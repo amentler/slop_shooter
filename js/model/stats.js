@@ -3,7 +3,7 @@
   'use strict';
   const SP = window.SP;
   const ATTR_CAP = SP.ATTR_MAX * SP.ATTR_PTS;   // höchste Punktzahl je Attribut
-  const EQ = SP.EQ_KINDS, CO = SP.CO_SLOT;
+  const CO = SP.CO_SLOT;
 
   /* ---------- Schiffswerte ---------- */
   /* Obergrenze eines Attributs in Stufen: attrMax des Schiffs, sonst ATTR_MAX. Mit Kennung attr: 0 für die Abklingzeit bei
@@ -19,43 +19,37 @@
     return more ? Math.max(have, Math.min(SP.attrMax(shipId, attr) * SP.ATTR_PTS, have + more)) : have;
   };
 
-  /* Welches Attribut verstärkt das Zusatzgerät der Art kind im Platz slot? (attrs = je Platz verschieden, sonst attr) */
-  SP.eqAttr = function (kind, slot) { const e = SP.EQUIP[kind]; return e.attrs ? e.attrs[slot] : e.attr; };
-  /* Verstärkung eines Attributs durch die Zusatzgeräte: Summe über alle eingebauten Geräte, die dieses Attribut
-     verstärken, je Gerätestufe EQ_STEP. Die Wirkung eines Attributpunkts ist Grundwirkung × (1 + attrAmp). */
-  SP.attrAmp = function (id, attr) {
-    const ship = SP.save.ships[id];
-    let s = 0;
-    EQ.forEach(function (k) {
-      for (let i = 0; i < ship.eq[k]; i++) if (SP.eqAttr(k, i) === attr) s += SP.EQUIP[k].scale * SP.EQ_STEP * ship.eqLvl[k][i];
-    });
-    return s;
-  };
+  /* Verstärkung eines Attributs durch die Geräte des Schiffs (Summe ihrer y): die Wirkung eines Attributpunkts ist
+     Grundwirkung × (1 + attrAmp). */
+  SP.attrAmp = function (id, attr) { return SP.gearSum(id).y[attr] || 0; };
 
-  /* Endwerte eines Schiffs: Grundwerte, Zusatzgeräte und Attributpunkte. */
+  /* Endwerte eines Schiffs. Ein Wert mit Attribut ist (Grundwert + Σ x) × (1 + Attributwirkung × (1 + Σ y)), einer ohne
+     Attribut (Grundwert + Σ x) × (1 + Σ y); x und y bringen die Geräte in den Fassungen (js/data/items.js). */
   SP.shipStats = function (id, extra) {
-    const d = SP.SHIPS[id], ship = SP.save.ships[id], eq = ship.eq, lv = ship.eqLvl, E = SP.EQUIP, EN = SP.ENERGY, f = {};
-    SP.ATTRS.forEach(function (a) { f[a.id] = a.per * SP.attrPoints(id, a.id, extra) / SP.ATTR_PTS * (1 + SP.attrAmp(id, a.id)); });
+    const d = SP.SHIPS[id], EN = SP.ENERGY, g = SP.gearSum(id), n = function (kind) { return SP.fitCount(id, kind); }, f = {};
+    SP.ATTRS.forEach(function (a) { f[a.id] = a.per * SP.attrPoints(id, a.id, extra) / SP.ATTR_PTS * (1 + (g.y[a.id] || 0)); });
+    const mit = function (base, wert, attr) { return (base + (g.x[wert] || 0)) * (1 + f[attr || wert]); };
+    const ohne = function (base, wert) { return (base + (g.x[wert] || 0)) * (1 + (g.y[wert] || 0)); };
     return {
-      hull: d.hull * (1 + E.armor.mul * eq.armor) * (1 + f.hull),
-      shield: d.shield * (1 + (eq.shield >= 1 ? E.shield.mul : 0)) * (1 + f.shield),
-      regen: d.regen * (1 + (eq.shield >= 2 ? E.shield.fast : 0)) * (1 + f.regen),
-      sDelay: SP.SHIELD_DELAY - (eq.shield >= 2 ? E.shield.delay : 0),
-      speed: d.speed * (1 + (eq.boost >= 1 ? E.boost.mul : 0)) * (1 + f.speed),
-      agility: Math.min(SP.AGILE_MAX, (d.agile || 1) * (1 + (eq.boost >= 2 ? E.boost.agile : 0)) * (1 + f.agile)),   // teilt Beschleunigungs- und Bremszeit
+      hull: mit(d.hull, 'hull'),
+      shield: mit(d.shield, 'shield'),
+      regen: mit(d.regen, 'regen'),
+      sDelay: Math.max(SP.SHIELD_DELAY_MIN, SP.SHIELD_DELAY + (g.fx.sDelay || 0)),
+      speed: mit(d.speed, 'speed'),
+      agility: Math.min(SP.AGILE_MAX, mit(d.agile || 1, 'agile')),   // teilt Beschleunigungs- und Bremszeit
       dmg: d.dmg,
       rate: d.rate,
       crit: d.crit,
       cd: d.skill ? d.skill.cd * (1 - f.cd) : 0,   // Schiffe ohne Fähigkeit: 0
-      cool: d.cool * (1 + E.cooler.mul * eq.cooler) * (1 + f.cool),
-      repair: eq.repair ? E.repair.rate * (1 + E.repair.per * (lv.repair[0] - 1)) : 0,
-      drawRepair: eq.repair ? EN.repair : 0,
-      reach: SP.PICKUP_REACH * (eq.tractor ? E.tractor.reach + E.tractor.per * (lv.tractor[0] - 1) : 1),
-      coDmg: 1 + E.copilot.per * (lv.copilot[0] - 1),
-      energyGen: EN.gen * (1 + E.gen.mul * eq.gen) * (1 + f.energy),
-      energyCap: EN.cap + EN.capPerGen * eq.gen,
-      drawBoost: EN.boostBase + EN.boostExtra * eq.boost,
-      drawShield: EN.shieldBase + EN.shieldExtra * eq.shield
+      cool: mit(d.cool, 'cool'),
+      repair: ohne(0, 'repair'),
+      drawRepair: EN.repair * n('repair'),
+      reach: ohne(SP.PICKUP_REACH, 'reach'),
+      coDmg: ohne(1, 'coDmg'),
+      energyGen: mit(EN.gen, 'energy'),
+      energyCap: EN.cap + (g.fx.cap || 0),
+      drawBoost: EN.boostBase + EN.boostExtra * n('boost'),
+      drawShield: EN.shieldBase + EN.shieldExtra * n('shield')
     };
   };
 
@@ -176,7 +170,7 @@
   };
   /* Bewaffnung des aktuellen Schiffs laut Spielstand. */
   SP.shipLoadout = function (st) {
-    return SP.loadout(SP.activeSlots(), st, SP.coSlot(), SP.save.ships[SP.save.ship].wcool, SP.save.ship);
+    return SP.loadout(SP.activeSlots(), st, SP.coSlot(), SP.wcoolOf(SP.save.ship), SP.save.ship);
   };
 
   /* ---------- Waffenplätze am Rumpf ---------- */

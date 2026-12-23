@@ -7,6 +7,7 @@
 <script src="../../js/data/weapons.js"></script>
 <script src="../../js/data/world.js"></script>
 <script src="../../js/data/levels.js"></script>
+<script src="../../js/data/items.js"></script>
 <script src="../../js/model/catalog.js"></script>
 <script src="../../js/model/stats.js"></script>
 <script src="../../js/model/save.js"></script>
@@ -14,6 +15,7 @@
 <script src="../../js/model/recipes.js"></script>
 <script src="../../js/model/actions.js"></script>
 <script src="../../js/model/refund.js"></script>
+<script src="../../js/model/items.js"></script>
 <script>
 (function () {
   const out = [], SP = window.SP;
@@ -54,7 +56,7 @@
     });
     T('v1 ohne modules/slots', function () { imp({ v: 1, credits: 100 }); return [SP.save.inv, SP.save.slots]; });
     T('v3 Export->Import identisch', function () {
-      SP.resetSave(); SP.save.credits = 4321; SP.invAdd('gewehr', 2, 3, 2, 1); SP.save.slots[1] = 'gewehr:2:2:1'; SP.save.ups.rate = 4; SP.newShip('corsair'); SP.save.ships.corsair.eq.copilot = 1; SP.save.ships.corsair.wcool[5] = 3; SP.save.ships.corsair.eqLvl.copilot[0] = 4; SP.save.ships.corsair.attrs.cool = 7;
+      SP.resetSave(); SP.save.credits = 4321; SP.invAdd('gewehr', 2, 3, 2, 1); SP.save.slots[1] = 'gewehr:2:2:1'; SP.save.ups.rate = 4; SP.newShip('corsair'); SP.devFit('corsair', { copilot: 1 }, 4, [0, 0, 0, 0, 0, 3]); SP.save.ships.corsair.attrs.cool = 7;
       const a = SP.exportSave(); const ok = SP.importSave(a); const b = SP.exportSave(); return [ok, a === b];
     });
     T('rate-Attribut im v3 wird beim Import zu Upgrades (Doppelzählung bei Re-Import?)', function () {
@@ -65,15 +67,15 @@
 
     // doppelt ausgerüstet über versteckten Co-Pilot-Platz
     T('Duplikat via Co-Platz', function () {
-      SP.resetSave(); const s = SP.save; SP.newShip('phantom'); s.ships.vanguard.eq.copilot = 1;
+      SP.resetSave(); const s = SP.save; SP.newShip('phantom'); SP.devFit('vanguard', { copilot: 1 });
       s.inv = { 'laser:1': 1 }; s.slots = [null, null, null, null, null, 'laser:1']; s.ship = 'vanguard';
       const a = SP.coSlot(); s.ship = 'phantom'; const free = SP.freeCount('laser:1'); const eq = SP.equip('laser:1', 0); s.ship = 'vanguard';
       return { coVorher: a, freiAufPhantom: free, equip: eq, slots: s.slots.slice(), frei: SP.freeCount('laser:1'), waffen: SP.shipLoadout(SP.shipStats('vanguard')).map(function (w) { return w.name; }) };
     });
     T('Duplikat via equipCo aus verstecktem Platz', function () {
-      SP.resetSave(); const s = SP.save; SP.newShip('aegis'); SP.newShip('corsair'); s.ships.corsair.eq.copilot = 1;
+      SP.resetSave(); const s = SP.save; SP.newShip('aegis'); SP.newShip('corsair'); SP.devFit('corsair', { copilot: 1 });
       s.inv = { 'laser:1': 1 }; s.slots = [null, null, null, null, 'laser:1', null]; s.ship = 'corsair';
-      const free = SP.freeCount('laser:1'); const eq = SP.equipCo('laser:1'); s.ships.aegis.eq.copilot = 1; s.ship = 'aegis';
+      const free = SP.freeCount('laser:1'); const eq = SP.equipCo('laser:1'); SP.devFit('aegis', { copilot: 1 }); s.ship = 'aegis';
       return { frei: free, equipCo: eq, slots: s.slots.slice(), waffen: SP.shipLoadout(SP.shipStats('aegis')).map(function (w) { return w.name; }) };
     });
     T('Upgrade-Knopf bei gewähltem Platz trifft freies Exemplar', function () {
@@ -119,7 +121,7 @@
     T('unfuse Dreifach gibt welchen Weg', function () { SP.resetSave(); const s = SP.save; s.inv = { 'gewehr_welle:2': 1, 'kanone:2': 1 }; const id = SP.fusionOf('gewehr_welle', 'kanone'); const k = SP.fuse(id, 2, 'gewehr_welle:2', 'kanone:2'); SP.unfuse(k); return [id, k, s.inv]; });
     T('Zerlegen-Kreislauf Credits', function () { return 'Fusion kostet ' + JSON.stringify(SP.FUSE_FEE) + ', Zerlegen gratis'; });
     T('Loadout ganz ohne Waffe', function () { SP.resetSave(); SP.save.slots = [null, null, null, null, null, null]; return SP.shipLoadout(SP.shipStats('vanguard')).map(function (w) { return w.key; }); });
-    T('Loadout nur Co-Waffe', function () { SP.resetSave(); const s = SP.save; s.ships.vanguard.eq.copilot = 1; s.ships.vanguard.eqLvl.copilot[0] = 4; s.slots = [null, null, null, null, null, 'pistole:1']; const st = SP.shipStats('vanguard'); const ws = SP.shipLoadout(st); return ws.map(function (w) { return [w.name, w.dps, SP.buildWeapon(w.key, st).dps]; }); });
+    T('Loadout nur Co-Waffe', function () { SP.resetSave(); const s = SP.save; SP.devFit('vanguard', { copilot: 1 }, 4); s.slots = [null, null, null, null, null, 'pistole:1']; const st = SP.shipStats('vanguard'); const ws = SP.shipLoadout(st); return ws.map(function (w) { return [w.name, w.dps, SP.buildWeapon(w.key, st).dps]; }); });
   }
 
   if (mode === 'table') {
@@ -138,11 +140,11 @@
     Object.keys(SP.SHIPS).forEach(function (id) {
       if (!SP.save.ships[id]) SP.newShip(id);
       const base = SP.shipStats(id), s = SP.save.ships[id];
-      SP.EQ_KINDS.forEach(function (k) { s.eq[k] = SP.SHIPS[id][SP.EQ_SLOT[k]]; });
+      const all = {}; SP.EQ_KINDS.forEach(function (k) { all[k] = 2; }); SP.devFit(id, all);
       const eq1 = SP.shipStats(id);
       SP.ATTRS.forEach(function (a) { s.attrs[a.id] = SP.ATTR_MAX * SP.ATTR_PTS; });
       const eqAttr = SP.shipStats(id);
-      SP.EQ_KINDS.forEach(function (k) { s.eqLvl[k] = [SP.EQ_MAX_LVL, SP.EQ_MAX_LVL]; });
+      SP.devFit(id, all, SP.EQ_MAX_LVL);
       const full = SP.shipStats(id);
       const pick = function (x) { return { hull: Math.round(x.hull), shield: Math.round(x.shield), regen: +x.regen.toFixed(1), speed: Math.round(x.speed), cd: +x.cd.toFixed(1), cool: +x.cool.toFixed(1), gen: +x.energyGen.toFixed(1), cap: x.energyCap, need: x.drawBoost + x.drawShield + x.drawRepair, repair: x.repair, coDmg: x.coDmg }; };
       log(id, 'Grund', pick(base)); log(id, 'alle Geräte St.1', pick(eq1)); log(id, '+Attribute voll', pick(eqAttr)); log(id, '+Geräte St.4', pick(full));
