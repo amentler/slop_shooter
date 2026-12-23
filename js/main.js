@@ -404,6 +404,33 @@
     ok('Z Fusionen mit Scharfschützengewehr erben das Zielen, andere Waffen nicht', close(z5.a, ang(80, -140)) && Math.abs(z6.a - ang(-100, -100)) < 0.06 && close(z7.a, zUp) && !z7.w.aimR &&
       z8.w.aimR === SP.AIM.radius && SP.buildWeapon('prisma:1').aimR === SP.AIM.radius && !SP.buildWeapon('streu:1').aimR && !SP.buildWeapon('laser_drohne:1').aimR);
 
+    /* K: Kanone (Kennung lader) – lädt auf, fusioniert nur mit Laser, Flammenwerfer und Energieblase; keine Regel-Fusionen */
+    const M = SP.MODULES, fo = SP.fusionOf;
+    ok('K Kanone ist eine neue Basiswaffe, die alte Kennung kanone bleibt das Schnellfeuer', !M.lader.from && M.lader.name === 'Kanone' && M.lader.price > 0 && M.kanone.name === 'Schnellfeuer' &&
+      SP.BASE_ORDER[SP.BASE_ORDER.length - 1] === 'lader' && SP.BASE_ORDER.slice(0, 9).join() === 'kanone,gewehr,streu,laser,blase,flamme,welle,rakete,drohne');
+    ok('K erlaubte Fusionen: Laser, Flammenwerfer, Energieblase', fo('lader', 'laser') === 'laserkanone' && fo('flamme', 'lader') === 'feuerkanone' && fo('lader', 'blase') === 'plasmakanone' &&
+      SP.fusionPartners('lader').sort().join() === 'blase,flamme,laser');
+    ok('K keine Fusion mit Projektilwaffen, keine Regel- und keine Dreifach-Fusion', ['pistole', 'kanone', 'gewehr', 'streu', 'welle', 'rakete', 'drohne', 'lader', 'rail', 'breit'].every(function (b) { return fo('lader', b) === null; }) &&
+      Object.keys(M).filter(function (id) { return (M[id].from || []).indexOf('lader') >= 0; }).sort().join() === 'feuerkanone,laserkanone,plasmakanone' &&
+      ['laserkanone', 'feuerkanone', 'plasmakanone'].every(function (id) { return SP.fusionPartners(id).length === 0 && SP.fusionLimited(id); }) && SP.fusionLimited('lader') && !SP.fusionLimited('laser'));
+    clear({ 'lader:1': 2, 'gewehr:1': 1, 'laser:1': 1, 'welle:1': 1 }); s.credits = 0; was = snap();
+    const kf = act.fusePair('lader:1', 'gewehr:1').why === 'nofusion' && act.fusePair('welle:1', 'lader:1').why === 'nofusion' && snap() === was;
+    r = act.fusePair('lader:1', 'laser:1');
+    ok('K Werkstatt: verbotene Fusion wird gemeldet und ändert nichts, erlaubte gelingt und lässt sich zerlegen', kf && r.ok && r.key === 'laserkanone:1' && act.fusePair('laserkanone:1', 'gewehr:1').why === 'nofusion' &&
+      act.unfuse('laserkanone:1').ok && n('lader:1') === 2 && n('laser:1') === 1 && act.merge('lader:1').key === 'lader:2');
+    const kw = SP.buildWeapon('lader:1'), kp = SP.buildWeapon('pistole:1'), kl = SP.loadout(['lader:1', 'pistole:1'])[0];
+    ok('K Kanone: stärkster Einzeltreffer, sehr langsam, beginnt ungeladen', kw.charge && !kp.charge && kw.dmg >= kp.dmg * 2.5 && kw.rate <= 0.5 && near(kl.fireT, 1 / kw.rate) && SP.buildWeapon('laserkanone:1').burst > 0 && SP.buildWeapon('feuerkanone:1').charge && SP.buildWeapon('plasmakanone:1').charge);
+    const charge = function (id, sec) {   // Testgelände ohne Gegner: Geschosse/Strahlen nach sec Sekunden und Schüsse bis dahin
+      SP.game.setTestMods([id]); SP.game.testLvl(1); s.ship = 'vanguard'; SP.game.start('test');
+      const D = SP.game.dev(); let shots = 0, beamT = 0;
+      for (let i = 0; i < Math.round(sec * 60); i++) { D.S.enemies.length = 0; const b0 = D.S.pb.length; D.update(1 / 60); if (D.S.pb.length > b0) shots++; if (D.S.beams.length) beamT += 1 / 60; }
+      const w = D.S.weapons[0], o = { shots: shots, beamT: beamT, k: 1 - w.fireT * w.rate }; SP.game.stop(); SP.game.setTestMods([]);
+      return o;
+    };
+    const c1 = charge('lader', 2), c2 = charge('lader', 2.8), c3 = charge('laserkanone', 2.5), c4 = charge('laserkanone', 4);
+    ok('K Flug: die Kanone lädt erst auf und feuert dann einmal; die Laserkanone entlädt sich in einem kurzen Strahl', c1.shots === 0 && c1.k > 0.7 && c1.k < 0.85 && c2.shots === 1 && c2.k < 0.2 &&
+      c3.beamT === 0 && Math.abs(c4.beamT - SP.buildWeapon('laserkanone:1').burst) < 0.04);
+
     /* A1: nur eigene Kennungen – Namen aus dem Prototyp sind keine Waffen und keine Schiffe */
     ok('A1 parseKey verwirft Prototyp-Namen', ['constructor:1', 'toString:1', '__proto__:1', 'hasOwnProperty:2', 'valueOf:1:0:0'].every(function (k) { return SP.parseKey(k) === null; }) && !!SP.parseKey('laser:1'));
     const evil = '{"v":3,"credits":9,"ship":"constructor","ships":{"constructor":{"attrs":{"hull":3}},"__proto__":{}},' +

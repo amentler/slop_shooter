@@ -167,12 +167,28 @@
       m: { rocket: 1, dmg: 2.6, rate: 0.45, speed: 0.45, explode: 55, size: 1.3, heat: 2.2 } },
     drohne: { name: 'Suchdrohnen', price: 600, unlock: 1, color: ['#b08cff'],
       desc: 'Kleine Drohnen, die sich ihr Ziel selbst suchen.',
-      m: { homing: 1, dmg: 0.85, rate: 0.7, speed: 0.55, size: 1.2 } }
+      m: { homing: 1, dmg: 0.85, rate: 0.7, speed: 0.55, size: 1.2 } },
+    /* Kanone: lädt sich sichtbar auf (charge) und feuert dann ein einzelnes, sehr starkes Geschoss. Reine Geschickwaffe –
+       langsam, dafür der stärkste Einzeltreffer. noRule: keine regelbasierten Fusionen; sie fusioniert nur mit Waffen
+       ohne Projektil (Laser, Flammenwerfer, Energieblase), die drei Fusionen stehen direkt darunter.
+       burst = Dauer des Strahls je Ladung in Sekunden (nur Strahlen). */
+    lader: { name: 'Kanone', price: 600, unlock: 1, noRule: true, color: ['#9fd0ff', '#ffffff', '#3d7dff'],
+      desc: 'Lädt sich sichtbar auf und feuert dann ein großes, sehr starkes Geschoss, das mehrere Ziele durchschlägt. Sehr langsam. Fusion nur mit Laser, Flammenwerfer und Energieblase.',
+      m: { charge: 1, dmg: 12, rate: 0.13, speed: 0.9, size: 3.2, pierce: 3, heat: 10 } },
+    laserkanone: { name: 'Laserkanone', from: ['laser', 'lader'], color: ['#ff4d6a', '#ffffff', '#9fd0ff'],
+      desc: 'Lädt sich auf und entlädt sich alle paar Sekunden in einem sehr kräftigen, breiten Laserstrahl, der alles durchschlägt.',
+      m: { form: 'beam', charge: 1, burst: 0.5, dmg: 17, rate: 0.11, width: 4.5, pierce: 99, heat: 9 } },
+    plasmakanone: { name: 'Plasmakanone', from: ['blase', 'lader'], color: ['#4da3ff', '#e6f4ff', '#9fd0ff'],
+      desc: 'Lädt sich auf und feuert eine riesige Energieblase, die beim Einschlag in einer großen Explosion zerplatzt.',
+      m: { form: 'orb', charge: 1, dmg: 13, rate: 0.12, speed: 0.55, size: 3.2, explode: 90, heat: 7 } },
+    feuerkanone: { name: 'Feuerkanone', from: ['flamme', 'lader'], color: ['#ff8a2e', '#ffc04d', '#ff3d1a'],
+      desc: 'Lädt sich auf und speit dann einen gewaltigen Feuerstoß, der alles im Kegel trifft und in Brand setzt.',
+      m: { form: 'flame', charge: 1, count: 13, arc: 0.55, dmg: 0.9, rate: 0.15, speed: 0.8, range: 1.8, size: 2, jitter: 0.06, burn: 14, heat: 2.4 } }
   };
 
   /* Reihenfolge der Basiswaffen in den IDs erzeugter Fusionen (kanone_welle, gewehr_laser_rakete, …). Diese IDs stehen in
      Spielständen: die Reihenfolge nie ändern, neue Basiswaffen nur hinten ergänzen. */
-  SP.BASE_ORDER = ['kanone', 'gewehr', 'streu', 'laser', 'blase', 'flamme', 'welle', 'rakete', 'drohne'];
+  SP.BASE_ORDER = ['kanone', 'gewehr', 'streu', 'laser', 'blase', 'flamme', 'welle', 'rakete', 'drohne', 'lader'];
 
   /* Regelwerte der erzeugten Fusionen (das Programm dazu steht in js/model/catalog.js).
      base – je Basiswaffe mit kombinierbarer Eigenschaft: pre = Namensvorsatz, tip = Halbsatz der Beschreibung, dazu Faktoren:

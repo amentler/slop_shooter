@@ -329,12 +329,12 @@
     if (g.drohne) return 'shotDrone';
     if (w.form === 'flame') return 'shotFlame';
     if (w.form === 'orb') return 'shotOrb';
-    return g.kanone ? 'shotCannon' : g.streu ? 'shotSpread' : g.gewehr ? 'shotRifle' : g.laser ? 'shotLaser' : 'shotBullet';
+    return g.kanone || g.lader ? 'shotCannon' : g.streu ? 'shotSpread' : g.gewehr ? 'shotRifle' : g.laser ? 'shotLaser' : 'shotBullet';
   }
   A.shot = function (w) {
     count('shot');
     if (muted || !w || !ready()) return;
-    try { trigger(shotKind(w), { k: pitchOf(w) * (0.97 + Math.random() * 0.06), vol: Math.max(0.5, Math.min(1, 1.15 - (w.rate || 1) / 14)) }); } catch (err) { fail(err); }
+    try { trigger(shotKind(w), { k: pitchOf(w) * (0.97 + Math.random() * 0.06) * (w.charge ? 0.6 : 1), vol: Math.max(0.5, Math.min(1, 1.15 - (w.rate || 1) / 14)) }); } catch (err) { fail(err); }
   };
   A.beam = function (w) {
     count('beam');

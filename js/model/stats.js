@@ -69,6 +69,7 @@
     w.wave = m.wave || 0; w.rocket = !!m.rocket; w.homing = (form === 'bullet' || form === 'orb') && !!m.homing;
     if (m.homing && !w.homing) w.aim = true;   // Strahlen und Flammen richten sich selbst aus
     if (w.tg.gewehr) w.aimR = SP.AIM.radius;   // Scharfschützengewehr: zielt beim Abfeuern im Umkreis selbst
+    w.charge = !!m.charge; w.burst = m.burst || 0;   // Kanone: lädt sichtbar auf; burst = Strahldauer je Ladung
     if (st) { w.dmg *= st.dmg; w.rate *= st.rate; w.burn *= st.dmg; }
     /* Hitze pro Sekunde = Hitze je Geschoss × Schüsse pro Sekunde × Geschosse pro Schuss */
     w.heatShot = H[form] * (m.heat || 1) * (!d.from ? 1 : d.from.length === 2 ? H.fusion : H.dreifach);
@@ -105,13 +106,14 @@
     const out = list.map(function (e, i) {
       const w = cooled(SP.buildWeapon(e.k, st), e.c);
       w.fireT = 0.3 + i * 0.07;   // alle Waffen feuern aus derselben Mündung, leicht zeitversetzt
+      if (w.charge) w.fireT = 1 / w.rate;   // Ladewaffen beginnen leer
       return w;
     });
     if (coKey && SP.parseKey(coKey)) {   // Waffe des Co-Piloten: zielt selbstständig
       const w = cooled(SP.buildWeapon(coKey, st), wcool && wcool[CO]);
       const cm = (st && st.coDmg) || 1;   // Stufe des Co-Pilot-Sitzes
       w.dmg *= cm; w.burn *= cm; w.dps *= cm;
-      w.aim = true; w.name = 'Co: ' + w.name; w.fireT = 0.5;
+      w.aim = true; w.name = 'Co: ' + w.name; w.fireT = w.charge ? 1 / w.rate : 0.5;
       out.push(w);
     }
     return out;

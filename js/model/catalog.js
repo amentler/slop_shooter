@@ -31,6 +31,7 @@
   const make = function (set) {
     const olds = set.filter(function (b) { return OLD.indexOf(b) >= 0; }), has = function (b) { return set.indexOf(b) >= 0; };
     if (olds.length === set.length) return;   // Kombinationen ohne Eigenschaft sind von Hand definiert
+    if (set.some(function (b) { return M[b].noRule; })) return;   // Waffen ohne Regel-Fusionen (Kanone): nur die von Hand definierten
     const core = olds.length === 2 ? M[pairOf(olds[0], olds[1])] : olds.length === 1 ? M[olds[0]] : null;
     const m = {}, src = core ? core.m : {};
     Object.keys(src).forEach(function (k) { m[k] = src[k]; });
@@ -91,6 +92,12 @@
   SP.fusionRoutes = function (id) { return SP.has(ROUTES, id) ? ROUTES[id].map(function (r) { return r.slice(); }) : []; };
   /* Welche Fusion entsteht aus diesen beiden Waffen? (null = keine) */
   SP.fusionOf = function (idA, idB) { const k = idA + '|' + idB; return SP.has(PAIRS, k) ? PAIRS[k] : null; };
+  /* Mit welchen Basiswaffen lässt sich die Waffe id fusionieren? (leer = mit keiner) */
+  SP.fusionPartners = function (id) {
+    return Object.keys(M).filter(function (b) { return !M[b].from && b !== id && SP.fusionOf(id, b); });
+  };
+  /* Ist die Waffe id in ihren Fusionen eingeschränkt (sie oder eine ihrer Zutaten ist von den Regel-Fusionen ausgenommen)? */
+  SP.fusionLimited = function (id) { return (M[id].from || [id]).some(function (b) { return !!M[b].noRule; }); };
 
   /* ---------- Waffenschlüssel ---------- */
   /* Waffen werden als "id:stufe" geführt, z. B. "gewehr:2"; mit eingebauten Upgrades als

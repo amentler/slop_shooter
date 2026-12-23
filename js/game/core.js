@@ -463,6 +463,7 @@
       return;
     }
     const sp = Math.sqrt(b.vx * b.vx + b.vy * b.vy) || 1, ux = b.vx / sp, uy = b.vy / sp, r = b.r, x = b.x, y = b.y;
+    if (g.lader) drawChargeShot(c, b, t, col, c2, ux, uy);   // Kanone: Leuchtschweif und Stoßring
     if (g.flamme) {   // Glutschweif hinter dem Geschoss
       const L = r * (3.2 + 1.6 * Math.sin(t * 40 + ph)), w = r * 0.9;
       c.globalAlpha = 0.7; c.fillStyle = c3;
@@ -549,6 +550,7 @@
     const ox = bm.x, oy = bm.y, ux = Math.cos(bm.a), uy = Math.sin(bm.a), ex = ox + ux * bm.len, ey = oy + uy * bm.len, fl = 0.85 + 0.15 * Math.sin(t * 60);
     const line = function () { c.beginPath(); c.moveTo(ox, oy); c.lineTo(ex, ey); c.stroke(); };
     if (g.flamme) { c.strokeStyle = c3; c.globalAlpha = 0.3; c.lineWidth = bm.half * 3.2 * (0.8 + 0.3 * Math.sin(t * 37)) + 5; line(); }
+    if (g.lader) { c.strokeStyle = c3; c.globalAlpha = 0.22; c.lineWidth = bm.half * 4.4 + 8 * fl; line(); c.strokeStyle = col; c.globalAlpha = 0.3; c.lineWidth = bm.half * 3; line(); }   // Kanone: breiter Lichthof
     c.strokeStyle = col; c.globalAlpha = 0.55; c.lineWidth = bm.half * 2 * fl + 3; line();
     c.strokeStyle = c2; c.globalAlpha = 0.95; c.lineWidth = Math.max(1.5, bm.half * 0.7 * fl);
     if (g.kanone) { c.setLineDash([12, 9]); c.lineDashOffset = -t * 420; }   // Pulse laufen den Strahl entlang
@@ -645,11 +647,12 @@
 
   function shoot(w) {
     const p = S.p, n = w.count, a0 = w.aim ? S.aimA : w.aimR ? snipeAngle(w) : -Math.PI / 2;
+    if (w.charge) { w.flashT = 0.22; w.flashA = a0; S.shake = Math.max(S.shake, 3); }
     SP.audio.shot(w);
     for (let i = 0; i < n; i++) {
       const a = a0 + (n > 1 ? (i / (n - 1) - 0.5) * w.arc : 0) + rand(-w.jitter, w.jitter);
       const flame = w.form === 'flame';
-      const sp = w.speed * (flame ? rand(0.8, 1.1) : 1);
+      const sp = w.speed * (flame ? (w.charge ? rand(0.45, 1.15) : rand(0.8, 1.1)) : 1);   // Feuerstoß der Kanone: weit auseinandergezogen
       const life = flame ? 0.55 * w.range * rand(0.85, 1.1) : w.homing ? 5 : 4;
       S.pb.push({
         x: p.x + (n > 1 && w.arc < 0.05 ? (i - (n - 1) / 2) * 5 : 0), y: p.y - 16,   // alle Waffen feuern aus der Bugmündung
@@ -661,6 +664,65 @@
       });
     }
   }
+  /* ---------- Kanone (Ladewaffen, w.charge) ----------
+     Die Waffe lädt zwischen zwei Schüssen sichtbar auf: w.fireT läuft von 1/rate auf 0, der Ladestand ist 1 − fireT × rate.
+     Geschosse, Blasen und Flammen feuern über shoot(); ein Strahl (Laserkanone) entlädt sich je Ladung w.burst Sekunden
+     lang mit dem gesamten Schaden der Ladung. */
+  function chargeBeam(dt, boost, w) {
+    w.fireT -= dt * boost;
+    if (w.fireT <= 0) { w.fireT += 1 / w.rate; w.burstT = w.burst; w.flashT = 0.22; w.flashA = -Math.PI / 2; S.shake = Math.max(S.shake, 4); SP.audio.shot(w); }
+    if (w.burstT > 0) {
+      const d = Math.min(dt, w.burstT);
+      w.burstT -= d;
+      updateBeam(d, 1 / (w.rate * w.burst), w);   // Schaden je Sekunde über den ganzen Takt bleibt dmg × rate
+    }
+  }
+  /* Ladeanzeige am Bug: wachsender Leuchtkern, ein Ring, der sich zusammenzieht, und einströmende Funken; beim Schuss
+     ein Mündungsblitz. Eigene kleine Zeichenroutine – unabhängig vom Partikelsystem. */
+  function drawCharge(c, t) {
+    const p = S.p, x = p.x, y = p.y - 22;
+    c.globalCompositeOperation = 'lighter';
+    for (const w of S.weapons) {
+      if (!w.charge) continue;
+      const big = Math.min(1.6, 0.75 + 0.25 * Math.sqrt(w.size * w.width)), col = w.color;
+      if (w.flashT > 0) {   // Mündungsblitz: heller Kern, Stoßring, Strahlenkranz
+        const k = w.flashT / 0.22, R = 26 * big * (1.25 - 0.6 * k);
+        c.globalAlpha = 0.85 * k; c.fillStyle = '#ffffff'; c.beginPath(); c.arc(x, y, 9 * big * k + 3, 0, TAU); c.fill();
+        c.globalAlpha = 0.6 * k; c.fillStyle = col; c.beginPath(); c.arc(x, y, 16 * big * k + 4, 0, TAU); c.fill();
+        c.globalAlpha = 0.8 * k; c.strokeStyle = w.c2; c.lineWidth = 2; c.beginPath(); c.arc(x, y, R, 0, TAU); c.stroke();
+        c.lineWidth = 1.5; c.beginPath();
+        for (let i = 0; i < 8; i++) { const a = i * TAU / 8 + 0.4; c.moveTo(x + Math.cos(a) * R * 0.55, y + Math.sin(a) * R * 0.55); c.lineTo(x + Math.cos(a) * R * 1.15, y + Math.sin(a) * R * 1.15); }
+        c.stroke();
+      }
+      if (!w.on || p.overheat || w.burstT > 0) continue;
+      const k = Math.max(0, Math.min(1, 1 - w.fireT * w.rate)), full = k > 0.85 ? (k - 0.85) / 0.15 : 0;
+      if (k <= 0.02) continue;
+      const r = (1.5 + 6 * k) * big, pulse = 1 + 0.12 * Math.sin(t * (10 + 26 * k));
+      c.globalAlpha = 0.25 + 0.3 * k; c.fillStyle = col; c.beginPath(); c.arc(x, y, r * 1.7 * pulse, 0, TAU); c.fill();
+      c.globalAlpha = 0.5 + 0.5 * k; c.fillStyle = w.c2; c.beginPath(); c.arc(x, y, r * 0.75 * pulse, 0, TAU); c.fill();
+      c.globalAlpha = 0.25 + 0.6 * k; c.strokeStyle = col; c.lineWidth = 1.5;   // Ring zieht sich mit dem Ladestand zusammen
+      c.beginPath(); c.arc(x, y, (30 - 17 * k) * big, t * 3, t * 3 + TAU * (0.2 + 0.8 * k)); c.stroke();
+      c.fillStyle = w.c2;                                                      // Funken strömen zum Kern
+      for (let i = 0; i < 6; i++) {
+        const f = (t * (1.1 + 1.6 * k) + i / 6) % 1, a = i * TAU / 6 + t * 1.7, d = (34 - 28 * f) * big;
+        c.globalAlpha = 0.75 * f * k; c.beginPath(); c.arc(x + Math.cos(a) * d, y + Math.sin(a) * d, 1.1 + 1.1 * f, 0, TAU); c.fill();
+      }
+      if (full > 0) { c.globalAlpha = 0.5 * full * (0.6 + 0.4 * Math.sin(t * 50)); c.strokeStyle = '#ffffff'; c.lineWidth = 2; c.beginPath(); c.arc(x, y, r * 2.3, 0, TAU); c.stroke(); }
+    }
+    c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
+  }
+  /* Geschoss der Kanone: Leuchtschweif und pulsierender Stoßring um das Geschoss (zusätzlich zur Form der übrigen Zutaten). */
+  function drawChargeShot(c, b, t, col, c2, ux, uy) {
+    const r = b.r, x = b.x, y = b.y, L = r * 4.2, w = r * 1.05, ph = b.ph || 0;
+    c.globalAlpha = 0.3; c.fillStyle = col;
+    c.beginPath(); c.moveTo(x - uy * w, y + ux * w); c.lineTo(x + uy * w, y - ux * w); c.lineTo(x - ux * L, y - uy * L); c.fill();
+    c.globalAlpha = 0.55; c.fillStyle = c2;
+    c.beginPath(); c.moveTo(x - uy * w * 0.45, y + ux * w * 0.45); c.lineTo(x + uy * w * 0.45, y - ux * w * 0.45); c.lineTo(x - ux * L * 0.6, y - uy * L * 0.6); c.fill();
+    c.globalAlpha = 0.28; c.fillStyle = col; c.beginPath(); c.arc(x, y, r * 2.1, 0, TAU); c.fill();
+    c.globalAlpha = 0.8; c.strokeStyle = c2; c.lineWidth = 1.6;
+    c.beginPath(); c.arc(x, y, r * (1.55 + 0.2 * Math.sin(t * 22 + ph)), 0, TAU); c.stroke();
+  }
+
   function hitEnemy(b, e) {
     let d = b.dmg, crit = false;
     if (!b.nocrit && Math.random() < (b.crit === undefined ? S.crit : b.crit)) { d *= 2; crit = true; }
@@ -1469,7 +1531,8 @@
         for (const w of S.weapons) {
           if (!w.on) continue;
           if (!over) p.heat += w.heatBase * (1 - w.cut * p.pf) * dt;   // ohne Strom kühlt der Waffenkühler nicht
-          if (w.form === 'beam') { updateBeam(dt, boost, w); continue; }
+          if (w.form === 'beam' && !w.charge) { updateBeam(dt, boost, w); continue; }
+          if (w.form === 'beam') { chargeBeam(dt, boost, w); continue; }
           w.fireT -= dt * boost;
           let guard = 0;
           while (w.fireT <= 0 && guard++ < 6) { shoot(w); w.fireT += 1 / w.rate; }
@@ -1480,6 +1543,7 @@
     if (!S.over) SP.audio.flags(p.overheat, p.pf < 1 && !p.dead, p.cd <= 0);
 
     for (const w of S.weapons) if (w.aimFx > 0) w.aimFx -= dt;   // Zielanzeige des Scharfschützengewehrs verblasst
+    for (const w of S.weapons) if (w.flashT > 0) w.flashT -= dt;   // Mündungsblitz der Kanone
     /* Spielergeschosse */
     for (const b of S.pb) {
       if (b.homing || b.rocket || b.wave) steerShot(b, dt);
@@ -1670,6 +1734,7 @@
     /* Spieler */
     if (!p.dead) {
       drawAim(c);
+      drawCharge(c, t);
       c.globalAlpha = p.skill === 'phase' ? 0.4 : (p.inv > 0 && (t * 30 | 0) % 2 ? 0.5 : 1);
       SP.drawShip(c, S.shipId, p.x, p.y, 1, t, p.bank);
       for (const w of S.wings) {
