@@ -772,6 +772,19 @@ das Ergebnis im Lager.
 **Platz für Eigenschaftssymbole (`WAFFEN.md`, BAU-0):** im Ergebnisblatt die Zeile `.fit-e` (heute Kurztext), auf der Kachel der
 Streifen über dem Namen.
 
+### 6.1b Rezepte beim Händler (umgesetzt)
+
+Gilt vor 6.2, wo beides sich widerspricht. Code: `js/ui/bench.js`, Prüfungen in `js/tests/einbau.js`.
+
+Der Händler hat fünf Bereiche: **Waffen** (Basiswaffen, Geräte) · **Meine Rezepte** · **Neue Rezepte** (zehn unbekannte zum
+Kaufen) · **Werkbank** · **Verkauf**.
+
+- **Meine Rezepte** zeigt alles Entdeckte und Gekaufte als fertige Waffe, das zuletzt Entdeckte vorn mit „Neu". Die Reihenfolge
+  kommt aus `save.recipes`. Entdeckt ist für immer: Verbrauch, Verkauf, Zerlegen und Neuladen ändern nichts daran.
+- Zu teuer: graue Kachel mit Preis. Fehlt eine noch gesperrte Basiswaffe: graue Kachel mit „ab Mission n"; das Blatt nennt sie.
+- Ab neun Rezepten steht oben die Auswahl „Baustein" (nur Rezepte mit dieser Basiswaffe, mit Anzahl).
+- Nach einer Entdeckung steht im Ergebnisblatt „Rezept entdeckt, ab jetzt beim Händler" mit „Zum Rezept".
+
 ### 6.2 Rezeptbuch
 
 ```
