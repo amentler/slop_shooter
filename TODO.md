@@ -23,10 +23,17 @@ Was das Spiel sein soll, steht in `SPIELDEFINITION.md`. Diese Datei hält fest, 
 - [x] Effekte: Partikelsystem, Explosionsstufen, Brand, Treffer- und Waffenwirkung (VFX 1 und 2)
 - [x] Ton und Musik
 - [x] Code aufgeteilt: Daten, Modell, Engine, Grafik, Oberfläche (ARCHITEKTUR R0–R3)
+- [x] Alles im Flug Gefundene bleibt bei jedem Ausgang erhalten; die Abrechnung listet es auf
+- [x] Geräte ohne Fassung werden beim Laden einmalig erstattet
 - [x] Spielstand mit Export, Import, Umrechnung alter Fassungen und Aufheben unlesbarer Stände
 
 ## In Arbeit
 - [ ] **Werkbank mit Rezeptbuch, Händler-Regal, Verkauf und Entwicklermodus**. Im Hauptordner ist davon noch nichts; die Werkstatt zeigt weiter alle Fusionen.
+- [ ] [A] Werkbank im Händler integriert, Preis direkt am Rezept; Aufwerten direkt an der Waffe aus Lager plus Händler
+- [ ] [A] Wingmen
+- [ ] [A] Attribute gehören zum Schiff, eigene Obergrenze je Schiff
+- [ ] [A] Gegner und ihre Geschosse schneller; Mission 2 darf im ersten Versuch scheitern
+- [ ] [A] Mindestdrop je Gegner; kleine Upgrades häufiger, Vanguard nach Mission 2 ausgereizt
 
 ## Danach
 In dieser Reihenfolge:
@@ -47,9 +54,9 @@ Ohne festen Platz in der Reihenfolge:
 - [ ] UIUX A4 (Beschriftung der Balken) und A6 (Testgelände, Lesbarkeit)
 
 Abweichungen des Codes von Anforderungen, die ein Paket oben nicht von selbst behebt:
-- [ ] Die Kanone ist erst nach dem Sieg in Mission 1 kaufbar; nach einem gescheiterten ersten Flug ist keine Superwaffe möglich (Abschnitt 10)
-- [ ] Phasenmodus der Phantom: schnelleres Feuer ohne mehr Hitze (Abschnitt 5)
-- [ ] In den 0,35 s nach einem Treffer werden Gegner beim Zusammenstoß nicht zerstört (Abschnitt 4)
+- [x] Die Kanone ist von Anfang an kaufbar (Abschnitt 10)
+- [x] Phasenmodus der Phantom: schnelleres Feuer erzeugt entsprechend mehr Hitze (Abschnitt 5)
+- [x] Auch in den 0,35 s nach einem Treffer zerstört ein Zusammenstoß den Gegner (Abschnitt 4)
 
 Konzepte, die ihre Rolle nachziehen muss:
 - [ ] `WERKSTATT.md` 4.4, `SCHIFFE.md` 1.3 und 1.5, `WIRTSCHAFT.md` 3.2: Startschiff hat nur je eine Fassung für Schild und Antrieb, keine für Panzerung
