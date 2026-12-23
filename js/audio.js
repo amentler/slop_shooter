@@ -8,7 +8,8 @@
      begin()                   Missionsstart: Zustände zurücksetzen, Musik 'mission'
      pause(an)                 Spiel pausiert: Musik und Dauerton anhalten (Menüklicks bleiben hörbar)
      sim(an)                   Zeitraffer: solange an, wird nichts erzeugt
-     setVolume('fx'|'music', 0..3), getVolume(art), LEVELS   Lautstärke in Stufen; steht im Spielstand (volFx, volMu)
+     setVolume(), getVolume(art), LEVELS   Lautstärke in Stufen; steht im Spielstand (volFx, volMu). Geschrieben wird sie dort
+                               von SP.act.setVolume; setVolume() wendet den gespeicherten Wert nur an
      unlock()                  AudioContext starten (geschieht automatisch bei der ersten Nutzeraktion)
      stats()                   Zähler für die Prüfung;  selftest(fertig)  Prüf- und Vorhörlauf für ?audiotest=1
    Begrenzung: je Klang ein Mindestabstand, höchstens MAX_VOICES gleichzeitige Stimmen, unwichtige Klänge (Schüsse, Treffer)
@@ -367,12 +368,8 @@
     count('sim');
     if (v) { muted = true; beamStop(); } else { muted = false; A.pause(true); }
   };
-  A.setVolume = function (kind, v) {
-    const s = SP.save;
-    if (!s) return;
-    s[kind === 'music' ? 'volMu' : 'volFx'] = lvl(v, 2);
-    syncVol();
-  };
+  /* Wendet die Lautstärke aus dem Spielstand an; geschrieben wird sie von SP.act.setVolume. */
+  A.setVolume = function () { syncVol(); };
   A.getVolume = function (kind) { const s = SP.save || NO; return lvl(kind === 'music' ? s.volMu : s.volFx, 2); };
   A.stats = function () {
     return { calls: stat.calls, played: stat.played, dropped: stat.dropped, maxVoices: stat.maxVoices, errors: stat.errors, lastError: stat.lastError,

@@ -32,7 +32,7 @@ Es gibt 130 Waffen: Pistole, 9 Basiswaffen, 36 Zweier-Fusionen (15 von Hand, 21 
 
 ### 1.2 Tatsächliche Schnittstellen über `window.SP`
 
-**Daten (`data.js`)** – Konstanten: `ATTR_MAX, ATTR_PTS, MAX_SLOTS, ATTRS, EQ_MAX_LVL, EQ_STEP, EQ_UP, EQUIP, ENERGY, WCOOL, PICKUP_REACH, SHIPS, WEAPON_MAX_LVL, LVL_DMG, FUSE_FEE, HEAT, HEAT_RESUME, WUP_MAX, WUP, MODULES, DROP_EVERY, WING_MAX, PICKUPS, WEAPON_DROP, ENEMIES, BOSSES, TERRAIN, LEVELS`. Funktionen: `attrCost`, `eqUpCost`, `wcoolCut`, `wcoolUpCost`, `fusionRoutes`.
+**Daten (`data.js`)** – Konstanten: `ATTR_MAX, ATTR_PTS, MAX_SLOTS, ATTRS, EQ_MAX_LVL, EQ_STEP, EQ_UP, EQUIP, ENERGY, WCOOL, PICKUP_REACH, SHIPS, WEAPON_MAX_LVL, LVL_DMG, HEAT, HEAT_RESUME, WUP_MAX, WUP, MODULES, DROP_EVERY, WING_MAX, PICKUPS, WEAPON_DROP, ENEMIES, BOSSES, TERRAIN, LEVELS`. Funktionen: `attrCost`, `eqUpCost`, `wcoolCut`, `wcoolUpCost`, `fusionRoutes`.
 
 **Spielstand und Regeln (`save.js`)**
 - Zustand: `SP.save` (von überall les- und schreibbar), `EQ_KINDS`, `EQ_SLOT`, `CO_SLOT`; Helfer `has(objekt, schlüssel)`.
@@ -83,7 +83,7 @@ Besonderheiten, die man kennen muss:
 - `slots` gilt für **alle** Schiffe gemeinsam; ein Schiff nutzt die ersten `SHIPS[id].slots` Einträge, Index `MAX_SLOTS` ist der Co-Pilot. `wcool` dagegen gehört zum Schiff. Ob Waffenplätze je Schiff getrennt sein sollen, ist eine Spielregel-Frage (6.2), kein Refactoring.
 - `normalize` ist die einzige Stelle, die fremde Daten annimmt. Es rechnet v1 und v2 um, macht aus früheren Schiffsattributen `rate`/`crit` Upgrades und verwirft Schlüssel, die keine eigenen Einträge der Datentabellen sind (`SP.has`).
 - **Waffenschlüssel:** `"id:stufe"` oder `"id:stufe:feuerrate:krit"` (z. B. `gewehr:2:3:1`). Die Langform entsteht nur, wenn ein Upgrade eingebaut ist; gleiche Schlüssel stapeln sich. `parseKey` begrenzt Stufe (1..10) und Upgrades (0..10) und liefert `null` für unbekannte IDs.
-- **IDs erzeugter Fusionen** sind die Basis-IDs in fester Reihenfolge, mit `_` verbunden (`kanone_welle`, `gewehr_laser_rakete`; Reihenfolge: kanone, gewehr, streu, laser, blase, flamme, welle, rakete, drohne). Diese IDs stehen in Spielständen. **Die Reihenfolge darf nie geändert, nur hinten ergänzt werden.**
+- **IDs erzeugter Fusionen** sind die Basis-IDs in fester Reihenfolge, mit `_` verbunden (`kanone_welle`, `gewehr_laser_drohne`; Reihenfolge: kanone, gewehr, streu, laser, blase, flamme, welle, drohne, lader – `SP.BASE_ORDER`). Diese IDs stehen in Spielständen. **Die Reihenfolge darf nie geändert, nur hinten ergänzt werden.** Raketen gibt es nicht mehr; ihre Kennungen aus alten Spielständen wandelt `SP.migrateKey` beim Laden um.
 - **Reihenfolge von `MODULES`** ist bedeutungstragend: Sortierung im Inventar, Wahl des Kerns beim Erzeugen, `fusionOf` (erster Treffer), Zerlegen (erster Weg).
 - **Level** tragen neben `waves` optional `terrain: [...]` (Meteoritenfelder, Gänge, Plattformen); die Regeln dazu stehen in `SP.TERRAIN`. Gegner tragen Zusatzfelder (`gun, lay, guard, split, bay, fuse, blast, solid`), die das jeweilige Verhalten in `enemyAI` auswertet.
 
@@ -285,7 +285,7 @@ R0 ─┬─ R1 ─┬─ R2 ─┬─ R6 ─┐
 | R0 | Prüfwerkzeug und Vergleichswerte (läuft) | `tools/*`, `js/main.js`, `.gitignore` | R7 |
 | R1 | Daten und Modell aufteilen, Gerüst anlegen | `js/data.js`→`js/data/*`, `js/save.js`→`js/model/*`, `js/core.js`, alle Zieldateien als Gerüst, `index.html`, `js/main.js`; verschiebt `game.js` und `ui.js` | R7, Arbeit nur in `js/audio.js` |
 | R2 | Engine und Grafik aufteilen (erledigt) | `js/game/*`, `js/gfx/*`, `js/ui/hud.js`, eine Stelle in `js/main.js` | R3, R7 |
-| R3 | Oberfläche aufteilen, Handlungen benutzen | `js/ui/shell.js`, `views.js`, `workshop.js`, `testpanel.js`, eine Funktion in `js/audio.js` | R2, R7 |
+| R3 | Oberfläche aufteilen, Handlungen benutzen (erledigt) | `js/ui/shell.js`, `views.js`, `workshop.js`, `testpanel.js`, eine Funktion in `js/audio.js` | R2, R7 |
 | R4 | Schnittstelle Engine–Oberfläche umstellen | `js/game/core.js`, `js/ui/*`, `js/dev.js`, `js/main.js` | R6, R7 |
 | R5 | Spielwerte und Verhalten der Engine in Daten und Tabellen | `js/game/*`, `js/data/balance.js`, `ships.js`, `world.js`, `levels.js` | VFX 7, 3, 8; UI A1–A3, A5, A6; nicht mit VFX 1, 2, 4, 5, 6 |
 | R6 | Grafik: Effektsystem, Ebenen, Geschossmaler, Leistung | `js/gfx/*`, `js/data/weapons.js`, `js/model/catalog.js` (nur `look`) | R4, R7 |
@@ -396,7 +396,17 @@ Für alle R-Aufgaben gilt: Das Verhalten des Spiels ändert sich nicht (Ausnahme
 
 ---
 
-### R3 – Oberfläche aufteilen, Handlungen benutzen
+### R3 – Oberfläche aufteilen, Handlungen benutzen (erledigt)
+
+**Stand nach der Umsetzung** (was der Code jetzt tut, wo es über den Auftrag unten hinaus festgelegt werden musste):
+- `shell.js` legt `SP.ui.views` und `SP.ui.actions` an. Eine Ansicht darf `.after(wurzel)` tragen; `UI.render` ruft es nach dem Einsetzen auf (Hangar: Schiffsvorschau, Werkstatt: Icons).
+- Gemeinsame Helfer der Oberfläche hängen an `SP.ui.h`: `$, btn, cr, plural, pct, num, esc, bought` aus `shell.js`, dazu `weaponLine, heatText, energyText` aus `workshop.js` (Hangar und Testgelände benutzen sie). `SP.ui.toast(text)`, `SP.ui.view()` (Name der gezeigten Ansicht) und `SP.ui.swallow()` (nächsten Klick verschlucken, nach dem Ablegen) sind ebenfalls öffentlich.
+- Neu gezeichnet wird auf das Ereignis `save` hin. Aktionen laufen über `SP.ui.run(fn, …)` (Klick-Verteiler und Ablegen beim Ziehen): währenddessen wird das Zeichnen aufgeschoben und am Ende einmal nachgeholt – dann steht die neue Auswahl fest. Ist der Panel-Bildschirm nicht zu sehen (im Flug), wird nicht gezeichnet.
+- `h.bought(ergebnis)` ersetzt `pay`/`afford`: Kaufklang bei Erfolg, Fehlerklang und „Nicht genug Credits" bei `why: 'credits'`, sonst nichts.
+- Zwei Aktionen prüfen vor der Handlung selbst (nur lesend), weil `why: 'none'` mehrere Fälle zusammenfasst, die bisher verschieden gemeldet wurden: `fuse` (fehlende Zutaten: still; gescheiterte Fusion: Hinweis) und das Einbauen eines Upgrades (kein Upgrade im Inventar: eigener Hinweis).
+- `SP.audio.setVolume()` hat keine Parameter mehr: geschrieben wird über `SP.act.setVolume(art, wert)`, danach wendet `SP.audio.setVolume()` den gespeicherten Wert an.
+- Werkstatt: das Detailfeld trägt die Kennung `ws-detail`; `selW`, `selS`, `selU` erneuern nur dieses Feld und die Markierungen (`reselect`). Der Icon-Vorrat hält je Schlüssel und Größe eine Leinwand; Strahl-Icons, deren Zeichnung einen Zufallsanteil hat, sehen dadurch innerhalb einer Sitzung immer gleich aus.
+- Testgelände: `SP.ui.onWeapons` liegt in `testpanel.js`; der Skill-Knopf (`hud-skill`) wird bis R4 weiter in `shell.js` angebunden.
 
 **Ziel:** `js/ui/shell.js` ist nach 2.2 auf vier Dateien verteilt; die Oberfläche schreibt den Spielstand nur noch über `SP.act`; die Werkstatt bleibt auf dem Handy flüssig.
 
@@ -588,7 +598,7 @@ Aufruf in der Arbeitskopie: `powershell -ExecutionPolicy Bypass -File tools\prue
 | 8 | `?test=test&mods=prisma,flamme,blase_drohne&sim=20&seed=1` | 900×900 | Titel beginnt `SIM`, `"ended":false` |
 | 9 | `?audiotest=1` | 900×900 | Titel beginnt `AUDIOTEST OK`, `"fehler":0` |
 | 10 | `?view=hangar&credits=9999` | 900×1400 | Titel unverändert (Spielname), keine Fehlerleiste |
-| 11 | `?view=werkstatt&mods=laser,streu:2,welle_rakete&ups=3&credits=5000&sel=w%7Claser:1` | 900×1400 | ebenso |
+| 11 | `?view=werkstatt&mods=laser,streu:2,welle_drohne&ups=3&credits=5000&sel=w%7Claser:1` | 900×1400 | ebenso |
 | 12 | `?view=kampagne`, `?view=spielstand`, ohne Parameter | 520×900 | ebenso |
 | 13 | Nr. 1 über `file://` | 900×900 | wie Nr. 1 |
 
