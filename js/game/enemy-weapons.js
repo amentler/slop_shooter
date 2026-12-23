@@ -67,7 +67,7 @@
       if (b.style === 'beam') b.len = Math.min(V.H + 200, sys.terrainRay(b.x, b.y, Math.cos(b.a), Math.sin(b.a), V.H + 200));
       if (!hot(b)) continue;
       if (!was && b.style === 'beam') { S.shake = Math.max(S.shake, 3); }
-      if (!p.dead && onBeam(b, p.x, p.y, 5)) sys.hurt(b.dmg * S.L.dmgMul, b);
+      if (!p.dead && onBeam(b, p.x, p.y, S.ship.treff || 5)) sys.hurt(b.dmg * S.L.dmgMul, b);
     }
     if (S.ebeams.length) S.ebeams = S.ebeams.filter(sys.alive);
   }

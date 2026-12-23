@@ -80,9 +80,9 @@
           for (let r = 0; r < 2; r++) for (let i = 0; i < 10; i++) {
             if (i === e.gap || i === e.gap + 1) continue;
             const k = i < 5 ? i - 5 : i - 4, off = (k < 0 ? -1 : 1) * (29 + (Math.abs(k) - 1) * 14);
-            sys.eShot(e.x + off * Z, e.y + (26 - r * 16) * Z, DOWN - off * 0.0022, 150, { color: '#ffb03d', look: 'schwer', hit: { push: 0.8 } });
+            sys.eShot(e.x + off * Z, e.y + (26 - r * 16) * Z, DOWN - off * 0.0022, 150, { color: '#ffb03d', look: 'schwer', dmg: 14, hit: { push: 0.8 } });
           }
-          for (const off of [-11, 11]) if (e.gap !== 4) sys.eShot(e.x + off * Z, e.y + 34 * Z, DOWN, 150, { color: '#ffb03d', look: 'schwer', hit: { push: 0.8 } });
+          for (const off of [-11, 11]) if (e.gap !== 4) sys.eShot(e.x + off * Z, e.y + 34 * Z, DOWN, 150, { color: '#ffb03d', look: 'schwer', dmg: 14, hit: { push: 0.8 } });
           e.ports = 0; e.gap = undefined; e.t2 = ph === 1 ? 6 : 5; G.S.shake = Math.max(G.S.shake, 5);
         }
       }
@@ -315,10 +315,10 @@
       e.t1 -= dt; e.t2 -= dt; e.t3 -= dt;
       const shoot = function (n) {   // Ausrichten und Lanze; n − 1 weitere Bahnen fallen senkrecht von oben
         e.align = 0.001; e.lance = 1; e.la = toP(e.x, e.y);
-        sys.beams(e, e.arms[0].w, function () { return [e.x + Math.cos(e.la) * 24 * Z, e.y + Math.sin(e.la) * 24 * Z, e.la]; }, { n: 1, beam: { warn: 1.15, fire: 0.6, half: 12, dmg: 20, hit: { stun: 0.5 } } });
+        sys.beams(e, e.arms[0].w, function () { return [e.x + Math.cos(e.la) * 24 * Z, e.y + Math.sin(e.la) * 24 * Z, e.la]; }, { n: 1, beam: { warn: 1.15, fire: 0.6, half: 12, dmg: 28, hit: { stun: 0.5 } } });
         const k0 = cap(Math.floor(S.p.x / (W / 5)), 0, 4), ks = [k0];
         while (ks.length < n) { const k = Math.floor(SP.rng() * 5); if (ks.indexOf(k) < 0) ks.push(k); }
-        ks.slice(1).forEach(function (k) { sys.eBeam({ w: e.arms[0].w, src: e, x: (k + 0.5) * W / 5, y: -10, a: DOWN, warn: 1.15, fire: 0.5, half: 20, dmg: 20 }); });
+        ks.slice(1).forEach(function (k) { sys.eBeam({ w: e.arms[0].w, src: e, x: (k + 0.5) * W / 5, y: -10, a: DOWN, warn: 1.15, fire: 0.5, half: 20, dmg: 28 }); });
       };
       if (e.lance) {
         e.align += dt / 1.15;
@@ -339,7 +339,7 @@
       } else {
         if (e.t3 <= 0) { e.t3 = 3; shoot(2); }
         if (e.t1 <= 0) { e.t1 = 2.2; e.a += TAU / 28; sys.salvo(e.arms[1].w, e.x, e.y, e.a, { n: 14, arc: TAU * 13 / 14, sp: 92, r: 5 }); }
-        if (e.t2 <= 0) { e.t2 = 1.3; sys.eShot(e.x, e.y + 34 * Z, toP(e.x, e.y + 34 * Z), 215, { color: '#ffb03d' }); }
+        if (e.t2 <= 0) { e.t2 = 1.3; sys.eShot(e.x, e.y + 34 * Z, toP(e.x, e.y + 34 * Z), 215, { color: '#ffb03d', dmg: 26, r: 6.5, hit: { push: 0.9 } }); }
       }
       pose();
     }
