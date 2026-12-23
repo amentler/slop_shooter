@@ -200,8 +200,7 @@
   };
   /* Nächste offene Mission direkt aus dem Dock starten, ohne Umweg über Menü und Kampagne. */
   function goHtml() {
-    const i = Math.min(SP.save.unlocked, SP.LEVELS.length) - 1;
-    return '<button class="dock-go" data-act="start" data-arg="' + i + '"><small>Starten</small>Mission ' + (i + 1) + ' ▸</button>';
+    return UI.goButton();   // station.js: weiter mit der nächsten Etappe oder der nächsten Mission
   }
   /* Neu gezeichnet wird das ganze Dock; Raster und Detailblatt bleiben dabei auf ihrer Rollhöhe, solange sie dasselbe zeigen. */
   let kept = null, shownSel = '', shownPane = '';

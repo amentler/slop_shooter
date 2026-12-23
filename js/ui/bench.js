@@ -210,6 +210,11 @@
   B.shopHtml = function (mode, weapons) {
     const s = SP.save, offer = SP.offer(), price = SP.RECIPE_PRICE, left = SP.recipeList().length - SP.knownRecipes().length;
     const seg = function (v, label) { return '<button class="b-seg' + (S.shop === v ? ' on' : '') + '" data-act="shopSub" data-arg="' + v + '" aria-pressed="' + (S.shop === v) + '">' + label + '</button>'; };
+    const shut = UI.closedHtml();   // zwischen zwei Etappen: nur Bauen aus dem eigenen Lager (station.js)
+    if (shut) {
+      if (S.shop !== 'meine') S.shop = 'bank';
+      return shut + '<div class="b-segs">' + seg('bank', 'Werkbank') + seg('meine', 'Meine Rezepte') + '</div>' + (S.shop === 'bank' ? bankHtml(mode) : '<div class="b-scroll shop">' + builtHtml() + '</div>' + pickHtml());
+    }
     let h = '<div class="b-segs">' + seg('waffen', 'Waffen') + seg('meine', 'Meine Rezepte') + seg('rezepte', 'Neue Rezepte') + seg('bank', 'Werkbank') + seg('verkauf', 'Verkauf') + '</div>';
     if (S.shop === 'bank') return h + bankHtml(mode);
     if (S.shop === 'waffen') return h + '<div class="b-scroll shop">' + weapons + '</div>';
@@ -245,7 +250,7 @@
   /* Verkauft ein Exemplar; arg = Waffenschlüssel oder Upgrade-Art. */
   B.sell = function (arg) {
     const up = SP.has(SP.WUP, arg), name = up ? SP.WUP[arg].name : wname(arg), f = filled(), r = SP.act.sell(arg, 1);
-    if (!r.ok) { toast(r.why === 'last' ? 'Die letzte Waffe bleibt an Bord' : 'Das lässt sich nicht verkaufen'); SP.audio.play('error'); return false; }
+    if (!r.ok) { toast(r.why === 'closed' ? 'Händler erst nach der Mission wieder offen' : r.why === 'last' ? 'Die letzte Waffe bleibt an Bord' : 'Das lässt sich nicht verkaufen'); SP.audio.play('error'); return false; }
     SP.audio.play('buy');
     toast(name + ' verkauft: +◈ ' + SP.util.fmt(r.gain) + (filled() < f ? ' – eine Fassung ist jetzt leer' : ''));
     return true;

@@ -9,7 +9,7 @@
   const A = UI.actions;
   let view = 'menu', lastIdx = 0, toastT = 0, swallow = false;
   const $ = function (id) { return document.getElementById(id); };
-  const TITLES = { kampagne: 'Kampagne', hangar: 'Hangar', werkstatt: 'Werkstatt', spielstand: 'Spielstand' };
+  const TITLES = { kampagne: 'Kampagne', hangar: 'Hangar', werkstatt: 'Werkstatt', spielstand: 'Spielstand', station: 'Zwischenstation' };
 
   function screen(id) {
     document.querySelectorAll('.screen').forEach(function (el) { el.classList.toggle('on', el.id === 'scr-' + id); });
@@ -34,6 +34,7 @@
   function bought(r) {
     if (r.ok) SP.audio.play('buy');
     else if (r.why === 'credits') { SP.audio.play('error'); toast('Nicht genug Credits'); }
+    else if (r.why === 'closed') { SP.audio.play('error'); toast('Händler erst nach der Mission wieder offen'); }
     return r.ok;
   }
   /* Helfer für die anderen Dateien der Oberfläche */
@@ -85,7 +86,7 @@
       $('overlay').className = ''; $('overlay').innerHTML = '';
       document.body.classList.toggle('testing', lastIdx === 'test');
       $('testpanel').classList.remove('open');
-      screen('game'); SP.game.start(lastIdx);
+      screen('game'); SP.game.start(lastIdx, SP.runStage(lastIdx)); SP.runForce = null;
       if (lastIdx === 'test') UI.onWeapons();   // Seitenleiste des Testgeländes (testpanel.js)
     },
     toggleWeapon: function (i) { SP.game.toggleWeapon(+i); },
@@ -95,30 +96,30 @@
     resume: function () { SP.game.setPaused(false); },
     retry: function () { A.start(lastIdx); },
     next: function () { A.start(lastIdx + 1); },
-    quit: function () { leave(); UI.show(lastIdx === 'test' ? 'menu' : 'kampagne'); },
+    quit: function () { leave(); UI.show(lastIdx === 'test' ? 'menu' : SP.runLive() === lastIdx ? 'station' : 'kampagne'); },
     werkstatt: function () { leave(); UI.show('werkstatt'); }
   });
   function leave() { SP.game.stop(); document.body.classList.remove('testing'); $('testpanel').classList.remove('open'); }
 
   /* ---------- Rückmeldungen aus dem Spiel ---------- */
   UI.onPause = function (v) {
-    const o = $('overlay');
+    const o = $('overlay'), st = SP.runStage(lastIdx);
     if (!v) { o.className = ''; o.innerHTML = ''; return; }
     if ($('testpanel').classList.contains('open')) return;
     o.className = 'on';
-    o.innerHTML = '<div class="box"><h2>Pause</h2>' + btn('resume', '', 'Weiter', 'pri') + btn('retry', '', 'Neustart') + btn('quit', '', lastIdx === 'test' ? 'Testgelände verlassen' : 'Mission abbrechen') +
+    o.innerHTML = '<div class="box"><h2>Pause</h2>' + btn('resume', '', 'Weiter', 'pri') + btn('retry', '', st ? 'Etappe neu starten' : 'Neustart') + btn('quit', '', lastIdx === 'test' ? 'Testgelände verlassen' : SP.runLive() === lastIdx ? 'Zur Zwischenstation' : 'Mission abbrechen') +
       '<p class="dim">Steuerung: Ziehen oder WASD/Pfeiltasten · Skill: Schaltfläche oder Leertaste · Waffen schalten: 1–6 · Pause: P/Esc</p></div>';
   };
   UI.onMissionEnd = function (r) {
-    const o = $('overlay'), more = r.win && r.idx + 1 < SP.LEVELS.length;
+    const o = $('overlay'), more = r.win && r.idx + 1 < SP.LEVELS.length, st = SP.runStage(r.idx);
     o.className = 'on';
     o.innerHTML = '<div class="box ' + (r.win ? 'win' : 'lose') + '"><h2>' + (r.win ? 'Mission erfüllt' : 'Schiff zerstört') + '</h2>' +
       '<p class="bericht">Abschüsse: ' + r.kills + '<br>Eingesammelt: ' + cr(r.earned, true) + (r.reward ? '<br>Missionsprämie: ' + cr(r.reward, true) : '') +
-      (r.first ? '<br>Erstabschluss-Bonus: ' + cr(r.first, true) : '') + (r.bonus ? '<br>Summe: ' + cr(r.earned + r.bonus, true) : '') +
+      (r.first ? '<br>Erstabschluss-Bonus: ' + cr(r.first, true) : '') + (r.salvage ? '<br>Bergung: ' + cr(r.salvage, true) : '') + (r.bonus || r.salvage ? '<br>Summe: ' + cr(r.earned + r.bonus + (r.salvage || 0), true) : '') +
       '<br>Kontostand: ' + cr(SP.save.credits, true) +
       (r.found && r.found.length ? '<br>Gefunden: ' + r.found.map(function (f) { return f.name + (f.pts ? ' +' + f.n + (f.n === 1 ? ' Punkt' : ' Punkte') : f.n > 1 ? ' ×' + f.n : ''); }).join(', ') : '') + '</p>' +
-      '<p class="dim">' + 'Bleibt alles erhalten.' + '</p>' +
-      (more ? btn('next', '', 'Nächste Mission', 'pri') : '') + btn('retry', '', r.win ? 'Erneut spielen' : 'Neuer Versuch', more ? '' : 'pri') +
+      '<p class="dim">' + 'Bleibt alles erhalten.' + (st ? ' Weiter ab Etappe ' + (st + 1) + '.' : '') + '</p>' +
+      (more ? btn('next', '', 'Nächste Mission', 'pri') : '') + btn('retry', '', r.win ? 'Erneut spielen' : st ? 'Etappe ' + (st + 1) + ' erneut' : 'Neuer Versuch', more ? '' : 'pri') +
       btn('werkstatt', '', 'Werkstatt') + btn('quit', '', 'Kampagne') + '</div>';
   };
 

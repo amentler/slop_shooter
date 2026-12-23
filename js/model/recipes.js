@@ -100,7 +100,7 @@
     return sum * M[id].price;
   };
   SP.noteBought = function (id, n) { if (!SP.save.bought) SP.save.bought = {}; SP.save.bought[id] = boughtOf(id) + n; };
-  SP.shopOpen = function () { return true; };   // später: zwischen den Etappen einer Mission ist der Händler zu
+  SP.shopOpen = function () { return true; };   // zwischen den Etappen einer Mission ist der Händler zu: ersetzt in run.js
   SP.quote = function (t) {
     const s = SP.save, open = SP.shopOpen(), done = SP.completedCount();
     const out = function (ok, why, c, key) {

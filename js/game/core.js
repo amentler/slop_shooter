@@ -111,15 +111,16 @@
   sys.testUp = testUp; sys.testKeys = testKeys; sys.testCoKey = testCoKey;
   sys.auto = function () { return simulating || pilot; };   // Zeitraffer oder Simulations-Pilot: aufladende Waffen lösen selbst aus
 
-  G.start = function (idx) {
+  /* st = Etappe (0 = erste); sum = was frühere Etappen desselben Zeitraffers ergaben (G.simulate) */
+  G.start = function (idx, st0, sum) {
     bank();   // Neustart aus der Pause: der alte Flug endet hier
     const test = idx === 'test';
-    const save = SP.save, L = test ? TESTLVL : SP.LEVELS[idx], st = SP.shipStats(save.ship);
+    const save = SP.save, stage = test ? 0 : st0 || 0, L = test ? TESTLVL : SP.stageLevel(SP.LEVELS[idx], stage), st = SP.shipStats(save.ship);
     const queue = sys.buildQueue(L);
     resize();
     S = G.S = {
       blasts: [],   // geplante Nachexplosionen der Superwaffen: { t, x, y, r, dmg, color, burn }
-      idx: idx, L: L, st: st, ship: SP.SHIPS[save.ship], shipId: save.ship,
+      idx: idx, L: L, stage: stage, stages: test ? 1 : SP.stagesOf(SP.LEVELS[idx]).length, guard: null, sum: sum || null, st: st, ship: SP.SHIPS[save.ship], shipId: save.ship,
       test: test, weapons: test ? SP.loadout(testKeys(), st, testCoKey(), null, save.ship, true) : SP.shipLoadout(st), extra: {}, loot: [], queue: queue, qi: 0, t: 0,
       enemies: [], pb: [], eb: [], ebeams: [], thin: 0, texts: [], beams: [],
       boss: null, bossSpawned: false, credits: 0, paid: 0, bankT: BANK_EVERY, found: {}, kills: 0,   // credits = im Flug eingesammelt, paid = davon schon gutgeschrieben (bank)
@@ -129,7 +130,7 @@
       p: { x: W / 2, y: V.H - V.bot - 82, tx: W / 2, ty: V.H - V.bot - 82, vx: 0, vy: 0, bank: 0, hull: st.hull, shield: st.shield,
            sDelay: 0, inv: 0, hitT: 0, cd: 0, cdMax: st.cd, heat: 0, overheat: false, energy: st.energyCap, pf: 1, reflectT: 0, skill: null, skillT: 0, dead: false, flash: 0 }
     };
-    S.banner = { txt: L.name.toUpperCase(), life: 2.2 };
+    S.banner = sys.stageBanner(L, stage);
     FX.reset(S, W, V.H);
     SP.audio.begin();
     sys.initTerrain();
@@ -161,12 +162,26 @@
       for (const u of S.pickups) sys.keepPickup(u.type, u.w);
       S.coins.length = S.pickups.length = 0;
     }
-    const end = SP.act.missionEnd({ idx: S.idx, win: win, credits: S.credits - S.paid });   // Credits (was bank() schon gutgeschrieben hat, zählt nicht noch einmal), Prämie, Erstbonus, Abschluss und Freischaltung
+    if (win && S.stage + 1 < S.stages) {   // Etappe geschafft: weiter in der Zwischenstation (js/ui/station.js), im Zeitraffer sofort
+      const r = SP.act.stageEnd({ idx: S.idx, st: S.stage, credits: S.credits - S.paid });
+      if (still || simulating) return;
+      SP.audio.play('win'); SP.audio.music('menu');
+      SP.ui.onStageEnd({ earned: S.credits, reward: r.reward, kills: S.kills, idx: S.idx, found: foundList() });
+      return;
+    }
+    const end = SP.act.missionEnd({ idx: S.idx, win: win, credits: S.credits - S.paid, earned: S.credits });   // Credits (was bank() schon gutgeschrieben hat, zählt nicht noch einmal), Prämie, Erstbonus, Abschluss und Freischaltung
     if (still) return;
     SP.audio.play(win ? 'win' : 'lose'); SP.audio.music('menu');
     /* earned = im Flug eingesammelt; reward = Prämie, first = Bonus für den ersten Abschluss (0, wenn schon abgeschlossen),
        bonus = beides zusammen (für Anzeigen, die nur eine Zeile kennen) */
-    SP.ui.onMissionEnd({ win: win, earned: S.credits, bonus: end.bonus, reward: end.reward, first: end.first, kills: S.kills, idx: S.idx, found: Object.keys(S.found).map(function (k) { return S.found[k]; }) });
+    SP.ui.onMissionEnd({ win: win, earned: S.credits, bonus: end.bonus, reward: end.reward, first: end.first, salvage: end.salvage, kills: S.kills, idx: S.idx, found: foundList() });
+  }
+  function foundList() { return Object.keys(S.found).map(function (k) { return S.found[k]; }); }
+  /* Ergebnis der bisher geflogenen Etappen eines Zeitraffers; stages = [Sekunden, Abschüsse] je Etappe. */
+  function total() {
+    const a = S.sum || { t: 0, kills: 0, credits: 0, loot: [], ups: {}, stages: [] }, ups = {};
+    Object.keys(S.up).forEach(function (k) { ups[k] = S.up[k] + (a.ups[k] || 0); });
+    return { t: a.t + S.t, kills: a.kills + S.kills, credits: a.credits + S.credits, loot: a.loot.concat(S.loot), ups: ups, stages: a.stages.concat([[Math.round(S.t), S.kills]]) };
   }
 
   /* ---------- Simulation: Abfolge eines Schritts ---------- */
@@ -183,6 +198,7 @@
 
     if (pilot && !p.dead) pilotStep(dt);   // Simulations-Pilot (Balancing), nur als Entwicklerhilfe aktiv
     sys.updatePlayer(dt);                   // Flug, Energie, Wingmen, Hitze, Feuern
+    sys.stageOut(dt);                       // nach einer geschafften Etappe: Ausflug nach oben
     sys.updateBlasts();
     sys.updateShots(dt);                    // Spielergeschosse
     sys.updateEnemies(dt);
@@ -332,8 +348,9 @@
   /* Entwicklerhilfe für den Selbsttest: Zugriff auf den Missionszustand und einzelne Schritte der Simulation. */
   G.dev = function () { return { S: S, update: update, spawnEnemy: sys.spawnEnemy, shoot: sys.shoot, H: function () { return V.H; }, bot: function () { return V.bot; } }; };
 
-  /* Entwicklerhilfe: simuliert Sekunden im Zeitraffer (optional unverwundbar) und zeichnet danach ein Bild. */
-  G.simulate = function (sec, god, fxAll) {   // fxAll: Effekte den ganzen Lauf über erzeugen (Nachweis, dass sie die Simulation nicht berühren)
+  /* Entwicklerhilfe: simuliert Sekunden im Zeitraffer (optional unverwundbar) und zeichnet danach ein Bild. Nach einer Etappe
+     geht es ohne Pause mit der nächsten weiter; mit einzeln endet der Lauf an der Etappengrenze. */
+  G.simulate = function (sec, god, fxAll, einzeln) {   // fxAll: Effekte den ganzen Lauf über erzeugen (Nachweis, dass sie die Simulation nicht berühren)
     cancelAnimationFrame(raf); resize();
     SP.audio.sim(true);
     simulating = true;
@@ -345,11 +362,13 @@
       if (god === 1) S.p.inv = 1;
       if (god && i % 600 === 300) sys.useSkill();
       update(1 / 60);
+      if (S && S.ended && S.over === 'win' && S.stage + 1 < S.stages && !einzeln) { G.start(S.idx, S.stage + 1, total()); cancelAnimationFrame(raf); }
     }
     simulating = false;
     SP.audio.sim(false); FX.mute(false);
     if (S) { gfx.render(); sys.hud(); paused = true; last = performance.now(); raf = requestAnimationFrame(frame); }
-    return S ? { t: S.t, ended: S.ended, over: S.over, kills: S.kills, credits: S.credits, hull: Math.round(S.p.hull), heat: Math.round(S.p.heat), energy: Math.round(S.p.energy), loot: S.loot, wings: S.wings.length, weapons: S.weapons.map(function (w) { return w.key; }), ups: S.up, enemies: S.enemies.length, boss: S.boss ? S.boss.hp : null } : null;
+    const T = S && total();
+    return S ? Object.assign({ t: T.t, ended: S.ended, over: S.over, kills: T.kills, credits: T.credits, hull: Math.round(S.p.hull), heat: Math.round(S.p.heat), energy: Math.round(S.p.energy), loot: T.loot, wings: S.wings.length, weapons: S.weapons.map(function (w) { return w.key; }), ups: T.ups, enemies: S.enemies.length, boss: S.boss ? S.boss.hp : null }, S.stages > 1 ? { stages: T.stages } : null) : null;
   };
 
   function frame(ts) {

@@ -14,8 +14,8 @@
           '<div class="num">' + (i + 1) + '</div><div class="grow"><h3>' + l.name + (done ? ' <span class="ok">✓</span>' : '') + '</h3>' +
           '<p>' + l.desc + '</p><p class="dim">Endboss: ' + boss.name + ' · Prämie ' + cr(l.reward) + (done || !l.first ? '' : ' · Erstbonus ' + cr(l.first)) +
 
-          ' · Waffen-Drops bis Stufe ' + SP.dropMaxLvl(i + 1) + '</p></div>' +
-          (open ? btn('start', i, done ? 'Erneut' : 'Start', 'pri') : '<span class="lock">Gesperrt</span>') + '</div>';
+          ' · Waffen-Drops bis Stufe ' + SP.dropMaxLvl(i + 1) + '</p>' + UI.stageLine(i) + '</div>' +
+          (open ? UI.startButtons(i, done ? 'Erneut' : 'Start') : '<span class="lock">Gesperrt</span>') + '</div>';
       }).join('');
     },
 
