@@ -28,7 +28,6 @@ Diese Datei hält nur fest, was umgesetzt, geprüft und noch zu tun ist. Stand: 
 - [x] Lokaler Server `serve.ps1`, private gehostete Seite
 
 - [x] Selbsttest der Inventar-Regeln (`?selftest=1`): 53 Prüfungen bestanden; der Seitentitel nennt die mitgezählte Zahl
-- [x] Selbsttest der Inventar-Regeln (`?selftest=1`): 24 Prüfungen bestanden. Der Seitentitel meldet fälschlich „25 Prüfungen" (fest hingeschriebene Zahl in `js/main.js`; Behebung in Aufgabe R0)
 - [x] Alle sechs Missionen (4–6 mit Unverwundbarkeit) laufen in der Zeitraffer-Simulation fehlerfrei bis zum Sieg, auch mit Zusatzgeräten, Waffenkühlern, Co-Pilot und Corsair (Ausgangswerte: `ARCHITEKTUR.md`, Abschnitt 4.2)
 - [x] Selbsttest der Inventar-Regeln (`?selftest=1`): 53 Prüfungen bestanden; der Seitentitel nennt die mitgezählte Zahl
 - [x] Mission 1 mit der Standardpistole ohne Unverwundbarkeit bestanden (Simulation weicht nicht aus)
