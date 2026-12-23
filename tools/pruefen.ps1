@@ -1,0 +1,187 @@
+﻿# Standardprüfung (ARCHITEKTUR.md 5.2): Selbsttest mit Fingerabdruck, Zeitraffer aller sechs Missionen und des Testgeländes
+# mit festem Zufall, Tonprüfung, Ansichten. Je Prüfung eine Zeile OK / ABWEICHUNG / FEHLER mit Seitentitel, am Ende eine
+# Gesamtzeile. Rückgabewert 0 = kein Fehler (Abweichungen von tools\soll.txt zählen nicht als Fehler, gehören aber
+# begründet in den Bericht), 1 = mindestens ein Fehler.
+# Aufruf:  powershell -ExecutionPolicy Bypass -File tools\pruefen.ps1 [-port 8080] [-base <Adresse>] [-file]
+#                     [-merken <name>] [-vergleichen <name>] [-sollSchreiben]
+#   -base          Adresse der zu prüfenden Seite. Vorgabe: die Arbeitskopie, in der dieses Skript liegt. Gesucht wird sie
+#                  auf dem Server unter http://localhost:<port>/ und unter http://localhost:<port>/.claude/worktrees/<name>/.
+#                  Antwortet dort kein Server oder liefert er diesen Ordner nicht aus, startet das Skript für die Dauer der
+#                  Prüfung einen eigenen (serve.ps1, nächster freier Port) und beendet am Ende genau diesen Prozess;
+#                  gelingt auch das nicht, wird über file:// geprüft. Ein fremder Server wird nie beendet.
+#   -port          Port des lokalen Servers
+#   -file          prüft Selbsttest und Werkstatt zusätzlich über file://
+#   -merken        legt Titel (titel.txt) und Bilder unter tools\out\<name>\ ab
+#   -vergleichen   vergleicht die Titel mit tools\out\<name>\titel.txt und meldet abweichende als ABWEICHUNG
+#   -sollSchreiben schreibt Fingerabdruck und Zeitraffer-Titel dieses Laufs nach tools\soll.txt (nur ohne Fehler)
+#   -out           Ausgabeordner für Bilder und Protokolle; Vorgabe tools\out (steht in .gitignore)
+# Verglichen wird immer gegen tools\soll.txt (eingecheckt): Fingerabdruck und Titel der Zeitraffer-Läufe.
+# Nicht zwei Läufe gleichzeitig mit demselben -out (gemeinsames Browserprofil).
+param([int]$port = 8080, [string]$base = "", [switch]$file, [string]$merken = "", [string]$vergleichen = "", [switch]$sollSchreiben, [string]$out = "")
+
+$root = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot "..")).TrimEnd('\')
+$shot = Join-Path $PSScriptRoot "shot.ps1"
+$sollDatei = Join-Path $PSScriptRoot "soll.txt"
+if (-not $out) { $out = Join-Path $PSScriptRoot "out" }
+$outBasis = $out
+if ($merken) { $out = Join-Path $out $merken }
+New-Item -ItemType Directory -Force $out | Out-Null
+$fileBase = "file:///" + ($root -replace '\\', '/') + "/index.html"
+$utf8 = New-Object Text.UTF8Encoding($false)
+# Titel der Seite ohne Entwicklerparameter = Spielname aus index.html
+$spielname = [regex]::Match([IO.File]::ReadAllText((Join-Path $root "index.html"), $utf8), '(?s)<title>(.*?)</title>').Groups[1].Value
+
+# Prüfungen: Name, Adresse hinter der Basis, Fenster, Erwartung (selftest | win | laeuft | audio | ansicht), Basis (leer = Vorgabe)
+$aegis = "ship=aegis&mods=supernova,photonenfaecher,napalm,kugelhagel,breit"
+$liste = @(
+  @("selbsttest",       "?selftest=1", "900,900", "selftest", ""),
+  @("sim-m1",           "?test=0&sim=300&god=2&seed=1", "520,900", "win", ""),
+  @("sim-m2",           "?test=1&ship=corsair&mods=welle_rakete_drohne,gewehr_laser_rakete,kanone_welle,drohne&co=rail&eq=boost:2,gen:2,cooler:1&wcool=2&sim=400&god=1&seed=1", "520,900", "win", ""),
+  @("sim-m3",           "?test=2&$aegis&sim=400&god=1&seed=1", "520,900", "win", ""),
+  @("sim-m4",           "?test=3&$aegis&sim=600&god=1&seed=1", "520,900", "win", ""),
+  @("sim-m5",           "?test=4&$aegis&sim=600&god=1&seed=1", "520,900", "win", ""),
+  @("sim-m6",           "?test=5&ship=aegis&mods=supernova:3,photonenfaecher:3,napalm:3,kugelhagel:3,breit:3&sim=700&god=1&seed=1", "520,900", "win", ""),
+  @("sim-testgelaende", "?test=test&mods=prisma,flamme,blase_drohne&sim=20&seed=1", "900,900", "laeuft", ""),
+  @("audiotest",        "?audiotest=1", "900,900", "audio", ""),
+  @("hangar",           "?view=hangar&credits=9999", "900,1400", "ansicht", ""),
+  @("werkstatt",        "?view=werkstatt&mods=laser,streu:2,welle_rakete&ups=3&credits=5000&sel=w%7Claser:1", "900,1400", "ansicht", ""),
+  @("kampagne",         "?view=kampagne", "520,900", "ansicht", ""),
+  @("spielstand",       "?view=spielstand", "520,900", "ansicht", ""),
+  @("startseite",       "", "520,900", "ansicht", "")
+)
+if ($file) {
+  $liste += , @("datei-selbsttest", "?selftest=1", "900,900", "selftest", $fileBase)
+  $liste += , @("datei-werkstatt",  "?view=werkstatt&mods=laser,streu:2,welle_rakete&ups=3&credits=5000", "900,1400", "ansicht", $fileBase)
+}
+# Dieser Lauf wird ein zweites Mal gerechnet; der Titel muss derselbe sein (Zeitraffer wiederholbar).
+$doppelt = @("sim-m5")
+
+function Test-Antwort([string]$adresse) { try { return (Invoke-WebRequest -UseBasicParsing ($adresse + "index.html") -TimeoutSec 3).StatusCode -eq 200 } catch { return $false } }
+# Liefert die Adresse genau diesen Ordner aus? Verglichen werden index.html und alle Dateien unter js\ und css\.
+function Test-GleicherStand([string]$adresse) {
+  $wc = New-Object Net.WebClient
+  $dateien = @("index.html") + @(Get-ChildItem -LiteralPath (Join-Path $root "js"), (Join-Path $root "css") -Recurse -File | ForEach-Object { $_.FullName.Substring($root.Length + 1) -replace '\\', '/' })
+  foreach ($d in $dateien) {
+    try { $fern = [Convert]::ToBase64String($wc.DownloadData($adresse + $d)) } catch { return $false }
+    if ($fern -ne [Convert]::ToBase64String([IO.File]::ReadAllBytes((Join-Path $root $d)))) { return $false }
+  }
+  return $true
+}
+function Remove-Profil {
+  $prof = Join-Path $out "profil"
+  for ($i = 0; $i -lt 5 -and (Test-Path -LiteralPath $prof); $i++) {
+    try { Remove-Item -LiteralPath $prof -Recurse -Force -Confirm:$false -ErrorAction Stop } catch { Start-Sleep -Milliseconds 400 }
+  }
+}
+function Read-Titel([string]$datei) {
+  $t = @{}
+  if (Test-Path -LiteralPath $datei) {
+    foreach ($z in [IO.File]::ReadAllLines($datei, $utf8)) {
+      if ($z -match '^\s*#' -or $z.IndexOf("`t") -lt 0) { continue }
+      $p = $z.Split("`t", 2); $t[$p[0]] = $p[1]
+    }
+  }
+  return $t
+}
+
+$server = $null
+$fehler = 0; $abweichungen = 0
+$titel = [ordered]@{}
+try {
+  # --- Adresse der Arbeitskopie finden ---
+  if ($base) { "Geprüft wird $base (vorgegeben)." }
+  else {
+    $kandidaten = @("http://localhost:$port/")
+    $m = [regex]::Match($root, '\\\.claude\\worktrees\\([^\\]+)$')
+    if ($m.Success) { $kandidaten += "http://localhost:$port/.claude/worktrees/$($m.Groups[1].Value)/" }
+    foreach ($k in $kandidaten) { if ((Test-Antwort $k) -and (Test-GleicherStand $k)) { $base = $k + "index.html"; break } }   # index.html ausdrücklich: serve.ps1 liefert sie nur im Wurzelordner von selbst
+    if ($base) { "Geprüft wird $base (vorhandener Server)." }
+    else {
+      # eigener Server nur für diesen Lauf, auf dem ersten Port, auf dem niemand antwortet
+      for ($p = $port; $p -lt $port + 20 -and -not $base; $p++) {
+        if (Test-Antwort "http://localhost:$p/") { continue }
+        $server = Start-Process powershell -ArgumentList @("-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "`"$(Join-Path $root 'serve.ps1')`"", "-Port", "$p") -WindowStyle Hidden -PassThru
+        for ($i = 0; $i -lt 40 -and -not $server.HasExited -and -not (Test-Antwort "http://localhost:$p/"); $i++) { Start-Sleep -Milliseconds 250 }
+        if (-not $server.HasExited -and (Test-GleicherStand "http://localhost:$p/")) { $base = "http://localhost:$p/index.html" }
+        else { if (-not $server.HasExited) { Stop-Process -Id $server.Id -Force }; $server = $null }
+      }
+      if ($base) { "Geprüft wird $base (eigener Server für diesen Lauf, Prozess $($server.Id)); auf Port $port lief kein Server mit diesem Stand." }
+      else { $base = $fileBase; "Geprüft wird $base - kein Server erreichbar oder startbar." }
+    }
+  }
+
+  # --- Vergleichswerte ---
+  $soll = Read-Titel $sollDatei
+  if (-not $soll.Count) { "Hinweis: tools\soll.txt fehlt oder ist leer - kein Vergleich mit den Sollwerten." }
+  $alt = @{}
+  if ($vergleichen) {
+    $alt = Read-Titel (Join-Path (Join-Path $outBasis $vergleichen) "titel.txt")
+    if (-not $alt.Count) { "Hinweis: tools\out\$vergleichen\titel.txt fehlt - kein Vergleich mit gemerkten Titeln." }
+  }
+
+  # --- Prüfungen ---
+  Remove-Profil
+  foreach ($c in $liste) {
+    $name = $c[0]; $art = $c[3]
+    $b = $(if ($c[4]) { $c[4] } else { $base })
+    $r = & $shot -name $name -query $c[1] -size $c[2] -base $b -out $out -profilBehalten -objekt
+    $warum = @(); $anders = @()
+    if ($r.timeout) { $warum += "Zeitüberschreitung" }
+    if ($r.err) { $warum += "Fehlerleiste: $($r.err)" }
+    if ($r.console) { $warum += "Konsole: $($r.console)" }
+    $wert = $r.title   # was mit soll.txt verglichen wird
+    switch ($art) {
+      "selftest" { $fp = [regex]::Match($r.title, ' FP ([0-9a-f]{8})$')
+                   if (-not $r.title.StartsWith("SELFTEST OK")) { $warum += "Selbsttest nicht OK" }
+                   elseif (-not $fp.Success) { $warum += "Fingerabdruck fehlt" }
+                   $wert = $fp.Groups[1].Value }
+      "win"      { if (-not $r.title.StartsWith("SIM ") -or $r.title.IndexOf('"over":"win"') -lt 0) { $warum += "kein Sieg" } }
+      "laeuft"   { if (-not $r.title.StartsWith("SIM ") -or $r.title.IndexOf('"ended":false') -lt 0) { $warum += "Lauf nicht wie erwartet" } }
+      "audio"    { if (-not $r.title.StartsWith("AUDIOTEST OK") -or $r.title.IndexOf('"fehler":0') -lt 0) { $warum += "Tonprüfung nicht OK" } }
+      "ansicht"  { if ($r.title -ne $spielname) { $warum += "Titel ist nicht der Spielname" } }
+    }
+    $sollName = $(if ($art -eq "selftest") { "fingerabdruck" } else { $name })
+    if ($name -eq "datei-selbsttest") {
+      if ($titel.Contains("selbsttest") -and $titel["selbsttest"] -ne $r.title) { $warum += "weicht vom Selbsttest über den Server ab" }
+    }
+    if ($soll.ContainsKey($sollName) -and $soll[$sollName] -ne $wert) { $anders += "soll.txt: $($soll[$sollName])" }
+    if ($alt.ContainsKey($name) -and $alt[$name] -ne $r.title) { $anders += "gemerkt ($vergleichen): $($alt[$name])" }
+    $titel[$name] = $r.title
+    if ($doppelt -contains $name) {
+      $r2 = & $shot -name ($name + "-wdh") -query $c[1] -size $c[2] -base $b -out $out -profilBehalten -objekt -ohneBild
+      if ($r2.title -ne $r.title) { $warum += "zweiter Lauf liefert einen anderen Titel: $($r2.title)" }
+    }
+    if ($warum.Count) { $fehler++; "FEHLER      {0,-17} [{1}]  <- {2}" -f $name, $r.title, ($warum -join "; ") }
+    elseif ($anders.Count) { $abweichungen++; "ABWEICHUNG  {0,-17} [{1}]  <- {2}" -f $name, $r.title, ($anders -join "; ") }
+    else { "OK          {0,-17} [{1}]" -f $name, $r.title }
+  }
+
+  # --- Titel merken, Sollwerte schreiben ---
+  if ($merken) {
+    $zeilen = @("# Titel der Standardprüfung, geschrieben von tools\pruefen.ps1 -merken $merken. Je Zeile: Name, Tabulator, Seitentitel.")
+    foreach ($k in $titel.Keys) { $zeilen += ($k + "`t" + $titel[$k]) }
+    [IO.File]::WriteAllLines((Join-Path $out "titel.txt"), $zeilen, $utf8)
+    "Titel und Bilder unter $out abgelegt."
+  }
+  if ($sollSchreiben) {
+    if ($fehler) { "tools\soll.txt NICHT geschrieben: erst die Fehler beheben." }
+    else {
+      $zeilen = @("# Sollwerte der Standardprüfung: Fingerabdruck des Selbsttests und Seitentitel der Zeitraffer-Läufe mit festem seed.",
+                  "# Je Zeile: Name der Prüfung, Tabulator, Wert. Adressen und Fenstergrößen stehen in tools\pruefen.ps1.",
+                  "# Erneuern mit: powershell -ExecutionPolicy Bypass -File tools\pruefen.ps1 -sollSchreiben",
+                  "# Wer Spielwerte, Gegner oder Level ändert, erneuert diese Datei im selben Commit.",
+                  ("fingerabdruck`t" + [regex]::Match($titel["selbsttest"], ' FP ([0-9a-f]{8})$').Groups[1].Value))
+      foreach ($k in $titel.Keys) { if ($k -like "sim-*") { $zeilen += ($k + "`t" + $titel[$k]) } }
+      [IO.File]::WriteAllLines($sollDatei, $zeilen, $utf8)
+      "tools\soll.txt geschrieben."
+    }
+  }
+} finally {
+  Remove-Profil
+  if ($server -and -not $server.HasExited) { Stop-Process -Id $server.Id -Force; "Eigener Server (Prozess $($server.Id)) beendet." }
+  $n = $liste.Count
+  if ($fehler) { "GESAMT: FEHLER ($fehler von $n Prüfungen, $abweichungen Abweichungen)" }
+  elseif ($abweichungen) { "GESAMT: OK mit $abweichungen ABWEICHUNG(EN) von den Vergleichswerten ($n Prüfungen)" }
+  else { "GESAMT: OK ($n Prüfungen)" }
+}
+if ($fehler) { exit 1 } else { exit 0 }

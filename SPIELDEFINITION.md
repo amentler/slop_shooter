@@ -15,6 +15,9 @@ Konzeptdateien vertiefen einzelne Bereiche. Diese Datei verweist auf sie, statt 
 | `ARCHITEKTUR.md` | Aufbau des Codes: Ist-Analyse, Zielstruktur, Regeln, Prüfregeln | R0–R7 |
 | `UIUX.md` | Bedienung und Oberfläche: Befunde B1–B12, Zielbild | A1–A6 |
 | `VFX.md` | Effekte, Flächen und Texturen, Leistungsregeln | 1–8 |
+| `GEGNER.md` | Gegnerkonzept: 15 normale Gegnertypen, Gruppen und Formationen, 5 Zwischengegner, Verteilung auf die Missionen | G1–G6 |
+
+Das Balancing-Konzept `BALANCE.md` (Schwierigkeit, Drop-Häufigkeit und Drop-Stufen, Fortschrittskurve) ist in Arbeit und liegt noch nicht vor.
 
 `QM.md` ist kein Konzept, sondern der Bericht der Qualitätssicherung (Runde 1 vom 23.12.2026) mit den Befunden A1–A2, F1–F7, V1–V6 und U1–U7. Die Fehlerbehebung läuft; die Befunde werden hier nicht wiederholt.
 
@@ -116,10 +119,30 @@ Die Regeln für Inventar und Werkstatt stehen in Abschnitt 8.
   1. Trümmerfeld – Boss Goliath (schwerer Kreuzer mit Streufeuer)
   2. Ionen-Nebel – Boss Hydra (schneller Kommandant mit Zielprojektilen)
   3. Zitadelle – Boss Leviathan (mehrphasig, Sperrfeuer)
-- [V] Die Kampagne hat sechs Missionen. Die Missionen 4 bis 6 (Minengürtel, Schwarmträger, Schlund) hat das Leveldesign ergänzt; sie werden wie die ersten drei linear freigeschaltet und sind wiederholbar.
+- [A] Die Kampagne hat zehn Missionen. Gebaut sind heute sechs.
+- [V] Die Missionen 4 bis 6 (Minengürtel, Schwarmträger, Schlund) hat das Leveldesign ergänzt; sie werden wie die ersten drei linear freigeschaltet und sind wiederholbar.
+- [O] Die Missionen 7 bis 10 sind noch nicht entworfen: Namen, Bosse, Gelände, Faktoren und Wellenpläne fehlen. `GEGNER.md` und der heutige Code rechnen mit sechs Missionen.
 - [A] Schwierigkeit: Der Skill soll nicht ständig nötig sein. Manche Gegner fallen mit einem einzigen Schuss.
-- [A] Credits für besiegte Gegner und für erfolgreiche Missionen.
-- [O] Der Auftraggeber hat die Missionen 4 bis 6, die neuen Gegner und die neuen Bosse noch nicht bestätigt. Ebenso offen ist, ob danach weitere Level, Bosse und Gegnertypen folgen.
+- [A] Schwierigkeit: Man soll ein Level nicht fünfmal wiederholen müssen, um es zu schaffen. Wer gut spielt, schafft es direkt; wer schlecht spielt, braucht zwei bis drei Versuche. Deshalb sollen Verbesserungen substanziell sein oder oft droppen, damit man den Fortschritt spürt. Die Fortschrittsziele dazu stehen in Abschnitt 10.
+- [A] Credits für besiegte Gegner und für erfolgreiche Missionen (Münzen: siehe Abschnitt 10).
+- [O] Der Auftraggeber hat die Missionen 4 bis 6 sowie die Gegner und Bosse, die das Leveldesign ergänzt hat, noch nicht bestätigt.
+
+### Etappen
+
+- [A] Eine Mission kann bis zu drei Etappen haben.
+- [A] In jeder Etappe kann man die Werkstatt aufsuchen und craften.
+- [A] Der Wechsel zwischen Missionen erlaubt zusätzlich den Kauf neuer Dinge.
+- [A] Während des Flugs gibt es weder Werkstatt noch Crafting. Dort wirkt nur, was sich von selbst anwendet: eingesammelte Attribut-Verbesserungen (Abschnitt 7, „Drops im Flug") und gefundene Waffen, die in einen freien Waffenplatz kommen (Abschnitt 8, „Waffen finden").
+- [V] Auslegung: Die Werkstatt öffnet sich zwischen zwei Etappen, nicht mitten im Flug. Zwischen Etappen gibt es dort nur das Inventar und das Crafting (ausrüsten, verschmelzen, teilen, fusionieren, zerlegen, Waffen-Upgrades ein- und ausbauen), aber keinen Kauf. Zwischen Missionen stehen Werkstatt und Hangar vollständig offen.
+- [V] Etappen sind noch nicht umgesetzt: Heute besteht jede Mission aus einem Stück, und Werkstatt und Hangar sind nur zwischen Missionen erreichbar.
+- [O] Was zählt zwischen Etappen als Kauf? Zu entscheiden für Basiswaffen, Zusatzgeräte und ihre Aufwertung, Waffenkühler und ihre Aufwertung, Attributstufen, Schiffe und die Fusionsgebühr. Die Fusionsgebühr kostet Credits, gehört aber zum Crafting; ohne sie wäre zwischen Etappen nur Verschmelzen, Teilen und Zerlegen möglich.
+- [O] Darf man zwischen Etappen das Schiff wechseln?
+- [O] Bleiben Hülle, Schild, Hitze, Energie, die Abklingzeit des Skills und ein laufender Reflexionsschild zwischen Etappen erhalten, oder beginnt jede Etappe mit vollen Werten? Kehren verlorene Wingmen zur nächsten Etappe zurück?
+- [O] Was geschieht bei einer Niederlage in Etappe 2 oder 3: die ganze Mission neu oder Neustart ab der Etappe? Die eingesammelten Münzen bleiben in jedem Fall erhalten (Abschnitt 10).
+- [O] Womit endet eine Etappe: mit einem Boss, einem Zwischengegner oder ohne Kampf? Der Endboss der Mission steht am Ende der letzten Etappe (Abschnitt 1).
+- [O] Welche Missionen haben wie viele Etappen, und werden die sechs gebauten Missionen in Etappen geteilt?
+- [O] Wann wird gespeichert: nach jeder Etappe, sodass man eine Mission später an der Etappe fortsetzen kann, oder nur am Missionsende? Kann man eine Mission zwischen zwei Etappen abbrechen?
+- [O] Zählt die Missionsprämie einmal am Ende oder anteilig je Etappe?
 
 ### Missionen
 
@@ -139,7 +162,19 @@ Die Regeln für Inventar und Werkstatt stehen in Abschnitt 8.
 
 ### Gegner
 
-[V] Alle Werte und Namen sind Vorschläge. Das Leben ist der Grundwert; er wird mit dem Faktor der Mission multipliziert.
+Anforderungen an die Gegner:
+
+- [A] Es gibt Gegnergruppen und Gegnerformationen.
+- [A] Gegner haben unterschiedliche Waffen.
+- [A] Es gibt Selbstmord-Gegner.
+- [A] Es gibt Gegner, die sich an das Schiff heften und es schwächen. Sie gehen nur durch Hin-und-her-Fliegen wieder ab.
+- [A] Weitere ungewöhnliche Gegnertypen sind erwünscht.
+- [A] Vorerst gibt es 15 normale Gegnertypen.
+- [V] Das Gegnerkonzept steht in `GEGNER.md`: die 15 Typen (Abschnitt 2), Gruppen und Formationen (Abschnitt 3), ihre Verteilung auf die Missionen (Abschnitt 5) und die Aufgaben G1 bis G6. Es ist noch nicht umgesetzt und vom Auftraggeber nicht bestätigt. Zu den 15 zählt es die elf eigenständigen Typen von heute – Kamikaze, Panzer und Brutschiff überarbeitet – und vier neue: Klette (Anhefter), Koppler, Elster und Hüter. Mine und Scherbe gelten dort als Ableger, Meteorit und Geschütz als Gelände; sie zählen nicht mit.
+- [O] Die Entscheidungen, die `GEGNER.md` in Abschnitt 7 dem Auftraggeber vorlegt, darunter die Zählweise der 15 Typen, die Überarbeitung von Kamikaze und Panzer (ändert Mission 1 und den Kampf gegen Hydra), der Gruppenbonus sowie Namen und Farben.
+- [O] Widerspruch zur Anforderung „nur durch Hin-und-her-Fliegen": `GEGNER.md` schlägt vor, dass auch jeder Skill alle Kletten abwirft.
+
+Stand heute, bis `GEGNER.md` umgesetzt ist: [V] Alle Werte und Namen sind Vorschläge. Das Leben ist der Grundwert; er wird mit dem Faktor der Mission multipliziert.
 
 | Gegner | Leben | Credits | Verhalten |
 |---|---|---|---|
@@ -158,6 +193,34 @@ Die Regeln für Inventar und Werkstatt stehen in Abschnitt 8.
 | Stachel | 10 | 12 | richtet sich oben auf das Schiff aus (Ziellinie), rastet ein und stürzt senkrecht herab |
 | Meteorit (zerstörbar) | 26 | 2 | Teil eines Meteoritenfelds; Größe und Leben hängen vom Feld ab (siehe „Gelände") |
 | Geschütz | 60 | 22 | sitzt fest auf einer Gangwand oder Waffenplattform, dreht das Rohr zum Schiff und feuert alle 2,4 s in Rohrrichtung |
+
+### Zusammenstoß
+
+- [A] Stößt das Schiff gegen einen Gegner, verursacht der Gegner Schaden und wird zerstört.
+- [A] Dasselbe gilt für Wingmen: Ein Wingman, der mit einem Gegner zusammenstößt, wird zerstört.
+- [V] Einzelheiten der Umsetzung:
+
+| Thema | Regel [V] |
+|---|---|
+| Schaden am Schiff | 18 × Schadensfaktor der Mission, bei einem Boss 25 × Schadensfaktor; erst auf den Schild, dann auf die Hülle. |
+| Bosse | Ein Boss wird durch den Zusammenstoß nicht zerstört. Nach der Berührung ist das Schiff 0,7 s unverwundbar. |
+| Wingman | Der Zusammenstoß zerstört den Wingman und den Gegner; ein Boss überlebt. Der Wingman ist nur für den Rest der Mission verloren (siehe Abschnitt 7, „Wingmen"). |
+| Skills | Im Schutzimpuls zerstört die Berührung jeden Gegner außer Bossen, ohne dass das Schiff Schaden nimmt. Im Phasenmodus gibt es keinen Zusammenstoß. |
+| Gelände | Für die Berührung von Gelände gilt eine eigene Regel (siehe „Gelände"). |
+
+- [O] Nach jedem Treffer ist das Schiff 0,35 s unverwundbar. Gegner, die es in dieser Zeit berühren, machen heute keinen Schaden und werden auch nicht zerstört; sie fliegen durch das Schiff hindurch. Zu entscheiden: Sollen sie trotzdem zerstört werden?
+- [O] Soll der Zusammenstoß auch Zwischengegner nicht zerstören? `GEGNER.md` schlägt vor, sie hier wie Bosse zu behandeln, und sieht für den Anhefter eine Ausnahme vor (anheften statt zerstören).
+
+### Zwischengegner
+
+- [A] Es gibt Zwischengegner: Sie haben mehr Leben als normale Gegner, sind mobil und folgen keiner festen Formation, sondern fliegen frei wie der Spieler selbst; man muss sie bekämpfen.
+- [A] Vorerst gibt es fünf Zwischengegner. Sie kommen ein- bis zweimal pro Level vor.
+- [A] Sie sind etwas größer und nicht ganz so schnell.
+- [A] Ihr Leben ist ein Bruchteil des Lebens eines Endgegners, aber deutlich mehr als das der normalen Gegner. Als Größenordnung nennt der Auftraggeber rund 20 Schuss gegenüber rund 100 beim Endgegner; die Zahl ist ausdrücklich nicht bindend.
+- [A] Man sieht nicht genau, wie viel Leben sie haben. Sie haben drei Stufen der Zerstörung, die man an ihrem Aussehen erkennt.
+- [A] Mit jeder Stufe werden sie etwas schwächer: anfangs recht stark, dann zum Beispiel langsamer, mit einer Waffe weniger oder einem Wingman weniger.
+- [V] Die fünf Zwischengegner Sichel, Rottenführer, Köcher, Brennglas und Strudel, ihre Regeln (Leben als Anteil am Leben des Missionsbosses, freies Flugverhalten, Zerstörungsstufen, Auftritt, Abzug, Belohnung) und ihre Verteilung auf die Missionen stehen in `GEGNER.md`, Abschnitte 4 und 5. Sie sind noch nicht umgesetzt und vom Auftraggeber nicht bestätigt.
+- [O] Offen sind nach `GEGNER.md`, Abschnitt 7, unter anderem: Laufen die Wellen während eines Zwischengegners weiter? Zieht er nach einer Zeit ab und kehrt mit Restleben zurück, oder bleibt er bis zur Zerstörung? Bleiben die Schadenszahlen an ihm sichtbar, obwohl sie den zugefügten Schaden verraten?
 
 ### Bosse
 
@@ -292,12 +355,21 @@ Skills [V]:
 
 - [A] Upgrades droppen regelmäßig, etwa alle 10–20 Sekunden.
 - [A] Geforderte Drop-Arten: Tempo, kritische Treffer, Schussgeschwindigkeit, Schild, Reflexionsschild, Wingmen, Skill-Abklingzeit. [V] Dazu Kühlung und Energie.
-- [V] „Schussgeschwindigkeit" und „kritische Treffer" droppen als Waffen-Upgrades Feuerrate und Krit; sie wandern ins Inventar statt sofort zu wirken. Alle übrigen Attribut-Drops wirken sofort und dauerhaft.
+- [A] Eingesammelte Attribut-Verbesserungen (z. B. Schildstärke) wirken im Flug sofort und dauerhaft.
+- [V] „Schussgeschwindigkeit" und „kritische Treffer" droppen als Waffen-Upgrades Feuerrate und Krit; sie wandern ins Inventar statt sofort zu wirken.
 - [V] Der nächste Abschuss nach Ablauf der Zeit lässt den Drop fallen; fällt 4 s lang kein Gegner, kommt er von oben. Drops werden in der Nähe zum Schiff gezogen.
 - [V] Reflexionsschild: wirft 8 s lang gegnerische Geschosse als eigene zurück. Gilt nur für die laufende Mission.
-- [A] Wingmen sind dauerhaft, vorerst rudimentär.
-- [V] Höchstens 4 Wingmen, sie gelten für alle Schiffe, kommen als seltener Drop und feuern einfache Geschosse.
+- [O] Der Abstand von 10–20 Sekunden stammt aus einer früheren Anforderung. Seither verlangt der Auftraggeber, dass Verbesserungen substanziell sind oder oft droppen und dass Waffen häufiger droppen als heute (Abschnitte 4 und 10). Ob der Abstand bleibt, klärt das Balancing; ändern darf ihn nur der Auftraggeber.
 - Waffen als Drops: siehe „Waffen finden" in Abschnitt 8.
+
+### Wingmen
+
+- [A] Wingmen sind dauerhaft, vorerst rudimentär.
+- [V] Ein Zusammenstoß mit einem Gegner zerstört einen Wingman (Anforderung in Abschnitt 4, „Zusammenstoß"). Auslegung, die beide Anforderungen verbindet: Der zerstörte Wingman fehlt nur für den Rest der Mission. Zur nächsten Mission sind wieder alle dauerhaft gesammelten Wingmen da.
+- [O] Der Auftraggeber muss diese Auslegung bestätigen. Die Alternative ist, dass ein zerstörter Wingman dauerhaft verloren ist; das widerspräche „Wingmen sind dauerhaft".
+- [V] Gegnerische Geschosse und Gelände treffen Wingmen nicht.
+- [V] Höchstens 4 Wingmen, sie gelten für alle Schiffe, kommen als seltener Drop und feuern einfache Geschosse.
+- [V] Solange weniger als 4 Wingmen mitfliegen, kann der Wingman-Drop wieder fallen und einen in der Mission verlorenen ersetzen.
 
 ## 8. Waffen
 
@@ -307,7 +379,7 @@ Skills [V]:
 - [A] Man startet mit der Pistole und normaler Munition.
 - [A] Jeder Waffenplatz trägt eine eigene Waffe. Crafting erzeugt ein Ergebnis – eine Waffe –, die in einen Platz gesetzt wird.
 - [V] Alle ausgerüsteten Waffen feuern gleichzeitig.
-- [A] Einzelne Waffen lassen sich im Flug ein- und ausschalten.
+- [A] Einzelne Waffen lassen sich im Flug ein- und ausschalten. So schaltet man auch eine Waffe ab, die man nicht haben will, etwa eine automatisch ausgerüstete (siehe „Waffen finden").
 - [V] Die Belegung der Waffenplätze gilt für alle Schiffe gemeinsam: Ein Schiff nutzt so viele der Plätze, wie es hat. Die Waffenkühler gehören dagegen zum einzelnen Schiff (siehe „Hitze").
 - [O] Soll jedes Schiff seine eigene Belegung der Waffenplätze haben? Der Architekt hält die heutige Mischung (Plätze gemeinsam, Waffenkühler je Schiff) als Befund fest (`ARCHITEKTUR.md`, Abschnitt 5.2).
 
@@ -459,8 +531,15 @@ Von Hand festgelegte Dreifach-Fusionen (Photonenfächer und Photonenbombe sind [
 
 ### Waffen finden
 
-- [A] Waffen droppen im Flug. In Mission 1 und 2 findet man nur Waffen der Stufe 1, Waffen der Stufe 2 erst ab Mission 3.
-- [V] 30 % aller Drops sind Waffen. Es droppen nur freigeschaltete Basiswaffen. Ab Mission 3 sind 30 % der Waffen-Drops Stufe 2.
+- [A] Waffen droppen im Flug, und zwar häufiger als heute.
+- [A] Die Stufe der gefundenen Waffen steigt mit der Mission. In den Missionen 9 und 10 droppen auch Waffen der Stufe 9; diese beiden Missionen helfen deshalb am meisten beim Hochstufen, weil sich der Bedarf mit jeder Stufe verdoppelt.
+- [A] Waffen der Stufe 10 droppen nie. Man erhält sie nur durch Crafting.
+- [A] Die frühere Regel „in Mission 1 und 2 nur Stufe 1, Stufe 2 erst ab Mission 3" geht in der steigenden Drop-Stufe auf und gilt nicht mehr eigenständig.
+- [O] Welche Stufen in welcher Mission mit welcher Häufigkeit droppen und wie hoch der Anteil der Waffen an allen Drops wird, legt das Balancing in `BALANCE.md` fest (liegt noch nicht vor).
+- [V] Stand heute, bis das Balancing neue Werte liefert: 30 % aller Drops sind Waffen. Ab Mission 3 sind 30 % der Waffen-Drops Stufe 2, alle übrigen Stufe 1; höhere Stufen droppen nicht.
+- [V] Es droppen nur freigeschaltete Basiswaffen.
+- [A] Eine gefundene Waffe wird im Flug sofort ausgerüstet, falls ein Waffenplatz frei ist.
+- [V] Sie kommt in den ersten freien Waffenplatz des Schiffs und feuert sofort mit. Ist keiner frei, wandert sie ins Inventar.
 - [V] Gefundene Waffen und Waffen-Upgrades bleiben auch bei verlorener Mission erhalten.
 
 ### Hitze
@@ -491,9 +570,31 @@ Von Hand festgelegte Dreifach-Fusionen (Photonenfächer und Photonenbombe sind [
 ## 10. Wirtschaft
 
 - [A] Credits als Währung: für Abschüsse und Missionsprämien.
+- [A] In einer Mission droppen Münzen. Sie bleiben auch erhalten, wenn die Etappe oder die Mission scheitert, damit man sich mit ihnen aufrüsten kann.
+- [V] Münzen sind Credits, keine zweite Währung. Einzelheiten der Umsetzung:
+
+| Thema | Regel [V] |
+|---|---|
+| Herkunft | Jeder zerstörte Gegner und jeder Boss lässt seine Credits (Wert × Credit-Faktor der Mission) als wenige Münzen fallen. |
+| Einsammeln | Münzen zählen erst, wenn das Schiff sie einsammelt. In der Nähe werden sie zum Schiff gezogen; der Traktorstrahl vergrößert die Reichweite. Münzen, die unten aus dem Bild fallen, sind verloren. |
+| Niederlage | Alle bis dahin eingesammelten Credits bleiben erhalten. |
+| Sieg | Münzen, die beim Sieg noch im Bild sind, werden gutgeschrieben. |
+| Missionsprämie | Die Prämie gibt es nur bei einem Sieg. |
+
+- [O] Bei einer Niederlage kann man die Credits heute erst nach dem Ende der Mission ausgeben. Ob man sich schon nach einer gescheiterten Etappe aufrüsten kann, hängt an den offenen Fragen zu Etappen (Abschnitt 4): Neustart ab der Etappe oder der ganzen Mission, und was zwischen Etappen als Kauf zählt.
 - [V] Ausgaben: Schiffe, Zusatzgeräte und ihre Aufwertung, Waffenkühler, Attributstufen, Basiswaffen, Fusionsgebühr.
+- Wann gekauft werden darf, steht in Abschnitt 4, „Etappen".
 - [O] Eigene Crafting-Materialien statt nur Credits.
-- [O] Balancing von Wirtschaft, Schwierigkeit und Fortschrittskurve – alle Zahlen sind bisher ungespielte Schätzungen. Zuständig ist die Rolle Balancing (Abschnitt 12); sie darf nur [V]-Werte zur Disposition stellen. Ausgangsmaterial sind die Befunde V1 (Hitzebilanz: Waffen mit viel Hitze sind im Dauereinsatz Rückschritte; voll ausgebaute Schiffe kennen weder Hitze- noch Energienot) und V2 (Krit-Upgrades sind Feuerrate-Upgrades klar überlegen) aus `QM.md` sowie die ungespielten Punkte des Leveldesigns (Abschnitt 4, „Gelände").
+
+### Fortschrittsziel
+
+- [A] Am Ende der Kampagne soll man tatsächlich das höchste Schiff mit 5 Waffenplätzen haben, die meisten Waffen darauf auf Stufe 9 oder 10 und viele Attribute auf einem sehr hohen Wert.
+- [A] Das soll rechnerisch aufgehen, wenn man jedes Level etwa zwei- bis dreimal gespielt hat.
+- [A] Die Schwierigkeit dazu steht in Abschnitt 4 (direkt schaffbar für gute Spieler, sonst zwei bis drei Versuche), die Regeln der Waffen-Drops in Abschnitt 8, „Waffen finden".
+- [O] Welches Schiff ist „das höchste"? Heute hat nur die Aegis 5 Waffenplätze, und sie ist mit 1200 Credits das billigste Kaufschiff; das teuerste, die Corsair (3500), hat 4. Zu entscheiden: Preise und Reihenfolge der Schiffe ändern, ein weiteres Schiff mit 5 Plätzen ergänzen oder die Aegis als Ziel gelten lassen.
+- [O] Wer gut spielt, schafft jede Mission beim ersten Versuch und hat nach zehn Missionen nur ein Drittel bis die Hälfte der Durchläufe hinter sich, mit denen das Fortschrittsziel rechnet. Zu entscheiden: Erreicht dieser Spieler das Ziel erst durch freiwilliges Wiederholen, oder soll es schon nach einem Durchlauf erreichbar sein?
+- [O] Rechnerische Lücke, vom Balancing zu schließen: Eine Waffe der Stufe 9 entspricht 256 Waffen der Stufe 1, eine der Stufe 10 512. Bei heutiger Drop-Häufigkeit (ein Drop alle 10–20 Sekunden, davon 30 % Waffen) fallen in einer Mission rechnerisch nur etwa zwei bis vier Waffen; das Ziel ist nur erreichbar, wenn hohe Stufen direkt droppen.
+- [O] Balancing von Wirtschaft, Schwierigkeit und Fortschrittskurve – alle Zahlen sind bisher ungespielte Schätzungen. Zuständig ist die Rolle Balancing (Abschnitt 12); sie darf nur [V]-Werte zur Disposition stellen und legt ihr Ergebnis in `BALANCE.md` vor. Ausgangsmaterial sind die Anforderungen dieses Abschnitts, die Befunde V1 (Hitzebilanz: Waffen mit viel Hitze sind im Dauereinsatz Rückschritte; voll ausgebaute Schiffe kennen weder Hitze- noch Energienot) und V2 (Krit-Upgrades sind Feuerrate-Upgrades klar überlegen) aus `QM.md`, die ungespielten Punkte des Leveldesigns (Abschnitt 4, „Gelände") und die Startwerte aus `GEGNER.md`.
 
 ## 11. Später
 
@@ -517,8 +618,10 @@ Dieser Abschnitt beschreibt, wie am Spiel gearbeitet wird; er gehört nicht zu d
 | QM | ist dauerhaft für die Qualitätssicherung zuständig |
 | Balancing | tariert die Spielwerte aus (Schaden, Hitze, Energie, Preise, Gegnerstärke, Drops) |
 | Leveldesign | entwirft und baut Missionen, Gegner, Bosse und Gelände |
+| Gegnerdesign | denkt sich Gegnertypen, Gruppen, Formationen und Zwischengegner aus (`GEGNER.md`) und definiert Aufgaben für Umsetzer |
 | Sound | verantwortet Ton und Musik |
 
 - [A] Nicht alle Agenten setzen gleichzeitig um. Zwei bis drei Umsetzer arbeiten in getrennten Git-Arbeitskopien (worktrees), die regelmäßig zusammengeführt werden.
 - [A] Die Versionskontrolle ist nutzbar: Der Auftraggeber hat das vorhandene Git-Verzeichnis freigegeben; die Umsetzer arbeiten in Arbeitskopien unter `.claude/worktrees/`. Die Abschnitte 1.5, 4.1, 4.4 und 5.2 von `ARCHITEKTUR.md` (Sicherungskopien statt Git) sind damit überholt.
 - [V] Reihenfolge der Arbeiten, Prüfung nach jedem Schritt und Regeln für gleichzeitige Arbeit: `ARCHITEKTUR.md`, Abschnitte 3 und 4.
+- [V] Die Standardprüfung nach jedem Schritt ist `tools\pruefen.ps1`; Aufruf und Schalter stehen im Kopfkommentar des Skripts.
