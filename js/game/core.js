@@ -121,7 +121,7 @@
       blasts: [],   // geplante Nachexplosionen der Superwaffen: { t, x, y, r, dmg, color, burn }
       idx: idx, L: L, st: st, ship: SP.SHIPS[save.ship], shipId: save.ship,
       test: test, weapons: test ? SP.loadout(testKeys(), st, testCoKey(), null, save.ship, true) : SP.shipLoadout(st), extra: {}, loot: [], queue: queue, qi: 0, t: 0,
-      enemies: [], pb: [], eb: [], texts: [], beams: [],
+      enemies: [], pb: [], eb: [], ebeams: [], texts: [], beams: [],
       boss: null, bossSpawned: false, credits: 0, paid: 0, bankT: BANK_EVERY, found: {}, kills: 0,   // credits = im Flug eingesammelt, paid = davon schon gutgeschrieben (bank)
       over: null, overT: 0, ended: false, shake: 0, banner: null,
       up: Object.keys(SP.PICKUPS).reduce(function (o, k) { o[k] = 0; return o; }, {}),
@@ -245,12 +245,12 @@
       const rr = e.r + 9 + m + (e.boss ? 6 : 2);
       for (let tau = 0.05; tau <= P.look; tau += 0.1) {
         at(tau);
-        const dx = e.x + (e.pvx || 0) * tau - PX, dy = e.y + (e.pvy || 0) * tau - PY;
-        if (dx * dx + dy * dy < rr * rr) { cost += 180 * (1.3 - tau / P.look * 0.5); break; }
+        const sx = (e.pvx || 0) * tau, sy = (e.pvy || 0) * tau;
+        if (sys.near(e, PX - sx, PY - sy, rr - e.r)) { cost += 180 * (1.3 - tau / P.look * 0.5); break; }
       }
       if (e.def.ai === 'lance' && !e.mode && e.aimT > (P.lane ? 0.4 : 1.0) && Math.abs(cx - e.x) < 22 + m) cost += 150;
-      if (e.las) for (const x of e.las.xs) if (Math.abs(cx - x) < G.LANCE.half + 6 + m) cost += 220;
     }
+    for (const b of S.ebeams) if (b.fire > 0 && b.t > b.warn - (P.lane ? 1.2 : 0.55) && sys.onBeam(b, cx, cy, 11 + m)) cost += 220;   // angekündigte Strahlen und Fäden
     if (S.ter.length) {
       if (sys.terrainHit(cx, cy, 13 + m)) cost += 90;
       if (sys.terrainHit(p.x + dx0 * 0.5, p.y + dy0 * 0.5, 12)) cost += 60;

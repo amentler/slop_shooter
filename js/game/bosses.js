@@ -1,14 +1,16 @@
-/* Bosse: Auftritt, Schussfolgen und Phasen aller sechs Bosse, Lanzen des Erebos. */
+/* Bosse: Auftritt, Bewegung, Angriffe und Phasen. Jeder Boss hat eine eigene Bauart: seine KI bewegt die Teile (Türme, Köpfe,
+   Glieder, Beine, Blätter, Ringe), legt die Trefferflächen darauf (sys.setHits) und kündigt jeden Angriff an ihnen an;
+   gezeichnet werden dieselben Werte in js/gfx/boss-art.js. Waffen: SP.ARMS.boss über js/game/enemy-weapons.js. */
 (function () {
   'use strict';
   const SP = window.SP, G = SP.game, sys = G.sys, FX = SP.fx, V = SP.gfx.view, W = V.W;
-  const TAU = Math.PI * 2;
+  const TAU = Math.PI * 2, DOWN = Math.PI / 2;
   const rand = SP.util.rand;   // Zufall der Simulation (SP.rng)
 
   function spawnBoss() {
     const S = G.S;
     const id = S.L.boss, d = SP.BOSSES[id];
-    const e = { type: id, def: d, boss: true, x: W / 2, y: -80, hp: d.hp, maxhp: d.hp, r: d.r, t: 0,
+    const e = { type: id, def: d, boss: true, x: W / 2, y: -80, hp: d.hp, maxhp: d.hp, r: d.r, hit: d.hit, t: 0,
       burn: 0, burnT: 0, flash: 0, acc: 0, accT: 0, accCrit: false, rot: 0,
       phase: 1, a: 0, t1: 2, t2: 4, t3: 5, burst: 0, bt: 0 };
     S.enemies.push(e); S.boss = e; S.bossSpawned = true;
@@ -24,179 +26,329 @@
     }
   }
 
-  /* ---------- Boss-Verhalten ---------- */
-  function burst(e, dt, gap, fn) {
-    if (e.burst > 0) { e.bt -= dt; if (e.bt <= 0) { e.bt = gap; e.burst--; fn(); } }
-  }
-  const bossAI = {
-    goliath: function (e, dt) {
-      if (e.y < 120) { e.y += 60 * dt; return; }
-      e.x = W / 2 + Math.sin(e.t * 0.5) * 110;
-      const rage = e.hp < e.maxhp * 0.4;
-      e.t1 -= dt;
-      if (e.t1 <= 0) { e.t1 = rage ? 1.6 : 2.2; sys.fan(e.x, e.y + 30, sys.aimFrom(e.x, e.y) * 0.35 + Math.PI / 2 * 0.65, 5, 1.2, 140); }
-      e.t2 -= dt;
-      if (e.t2 <= 0) { e.t2 = 6; e.burst = rage ? 3 : 2; e.bt = 0; }
-      burst(e, dt, 0.22, function () {
-        sys.eShot(e.x - 44, e.y + 12, sys.aimFrom(e.x - 44, e.y + 12), 210, { color: '#ffb03d' });
-        sys.eShot(e.x + 44, e.y + 12, sys.aimFrom(e.x + 44, e.y + 12), 210, { color: '#ffb03d' });
-      });
-    },
-    hydra: function (e, dt) {
-      if (e.y < 110 && e.t < 4) { e.y += 70 * dt; return; }
-      e.x = W / 2 + Math.sin(e.t * 1.5) * 145;
-      e.y = 110 + Math.sin(e.t * 2.3) * 28;
-      const rage = e.hp < e.maxhp * 0.5;
-      e.t1 -= dt;
-      if (e.t1 <= 0) { e.t1 = rage ? 1.1 : 1.45; e.burst = 3; e.bt = 0; }
-      burst(e, dt, 0.11, function () { sys.eShot(e.x, e.y + 26, sys.aimFrom(e.x, e.y + 26), 275, { color: '#7dffd0' }); });
-      e.t2 -= dt;
-      if (e.t2 <= 0) {
-        e.t2 = 4.2;
-        sys.fan(e.x - 34, e.y + 10, Math.PI / 2 + 0.25, 5, 0.9, 150);
-        sys.fan(e.x + 34, e.y + 10, Math.PI / 2 - 0.25, 5, 0.9, 150);
-      }
-      if (rage) {
-        e.t3 -= dt;
-        if (e.t3 <= 0) { e.t3 = 5.5; sys.spawnBrood('kamikaze', e.x - 30, e.y); sys.spawnBrood('kamikaze', e.x + 30, e.y); }
-      }
-    },
-    leviathan: function (e, dt) {
-      const S = G.S;
-      if (e.y < 130) { e.y += 55 * dt; return; }
-      e.x = W / 2 + Math.sin(e.t * 0.4) * 90;
-      const f = e.hp / e.maxhp, ph = f > 0.66 ? 1 : f > 0.33 ? 2 : 3;
-      if (ph !== e.phase) {
-        e.phase = ph; S.eb.length = 0; e.t1 = 1.4; e.t2 = 1.8; e.t3 = 2;
-        FX.ring(e.x, e.y, 260, e.def.color, 0.7); S.shake = 10;
-        S.banner = { txt: 'PHASE ' + ph, life: 1.5, warn: true };
-      }
-      e.t1 -= dt;
-      if (ph === 1) {
-        if (e.t1 <= 0) { e.t1 = 0.13; e.a += 0.47; sys.eShot(e.x, e.y, e.a, 150); }
-      } else if (ph === 2) {
-        if (e.t1 <= 0) { e.t1 = 1.6; sys.fan(e.x, e.y + 30, Math.PI / 2, 9, 1.7, 160); }
-        e.t2 -= dt;
-        if (e.t2 <= 0) { e.t2 = 0.75; sys.eShot(e.x, e.y + 30, sys.aimFrom(e.x, e.y + 30), 240, { color: '#ffb03d' }); }
-      } else {
-        if (e.t1 <= 0) { e.t1 = 0.17; e.a += 0.39; sys.eShot(e.x, e.y, e.a, 165); sys.eShot(e.x, e.y, Math.PI - e.a, 165, { color: '#ffb03d' }); }
-        e.t3 -= dt;
-        if (e.t3 <= 0) { e.t3 = 4.5; for (let i = -1; i <= 1; i++) sys.spawnBrood('drone', e.x + i * 60, e.y + 20); }
-      }
-    }
-  };
-
-  /* ---------- Boss-Verhalten der Missionen 4–6 ---------- */
-  function bossPhase(e, ph) {   // Phasenwechsel wie beim Leviathan: Feld räumen, kurze Pause, Ansage
-    const S = G.S;
+  /* ---------- Gemeinsames ---------- */
+  function burst(e, dt, gap, fn) { if (e.burst > 0) { e.bt -= dt; if (e.bt <= 0) { e.bt = gap; e.burst--; fn(e.burst); } } }
+  /* Phase nach Lebensanteil (at = Schwellen, absteigend). Beim Wechsel: Feld räumen, kurze Pause, Ansage; an (bx, by) platzt etwas ab. */
+  function phase(e, at, bx, by) {
+    const S = G.S, f = e.hp / e.maxhp;
+    let ph = 1; for (const a of at) if (f <= a) ph++;
     if (ph === e.phase) return false;
-    e.phase = ph; S.eb.length = 0; e.t1 = 1.4; e.t2 = 2; e.t3 = 2.5; e.burst = 0;
+    e.phase = ph; S.eb.length = 0; S.ebeams.length = 0; e.t1 = 1.4; e.t2 = 2; e.t3 = 2.5; e.burst = 0;
     FX.ring(e.x, e.y, 260, e.def.color, 0.7); S.shake = 10;
+    FX.boom(e.x + (bx || 0), e.y + (by || 0), e.def.color, 3, 24); SP.audio.play('boomBig');
     S.banner = { txt: 'PHASE ' + ph, life: 1.5, warn: true };
     return true;
   }
-  /* Erebos: Lanzen sind senkrechte Strahlbahnen. Erst warn Sekunden Ankündigung (Bahn markiert), dann fire Sekunden Strahl. */
-  const LANCE = { warn: 1.0, fire: 0.45, half: 24, dmg: 22, lanes: 5 };
-  function lances(e, n) {   // n Bahnen, immer auch die des Spielers
-    const S = G.S;
-    const k0 = Math.max(0, Math.min(LANCE.lanes - 1, Math.floor(S.p.x / (W / LANCE.lanes)))), ks = [k0];
-    while (ks.length < n) { const k = Math.floor(SP.rng() * LANCE.lanes); if (ks.indexOf(k) < 0) ks.push(k); }
-    e.las = { xs: ks.map(function (k) { return (k + 0.5) * W / LANCE.lanes; }), t: 0 };
-  }
-  Object.assign(bossAI, {
-    /* Arachne (Mission 4): Minenweberin. 1 Minenreihen + Doppelschuss · 2 gekreuzte Fächer („Netz“) · 3 Ringe + Zielschüsse */
-    arachne: function (e, dt) {
-      if (e.y < 115) { e.y += 60 * dt; return; }
-      const f = e.hp / e.maxhp, ph = f > 0.6 ? 1 : f > 0.3 ? 2 : 3;
-      bossPhase(e, ph);
-      e.x = W / 2 + Math.sin(e.t * (ph === 3 ? 0.7 : 0.5)) * 120;
+  /* Einrichtung beim ersten Bild dieser Bossart (die Art kann im Selbsttest nachträglich wechseln). */
+  function ready(e, init) { if (e.made !== e.type) { e.made = e.type; e.arms = SP.ARMS.boss[e.type].map(sys.armOf); init(); } }
+  const toP = function (x, y) { return sys.aimFrom(x, y); };
+  const ease = function (v, to, k) { return v + (to - v) * Math.min(1, k); };
+  const cap = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
+
+  const bossAI = {
+    /* Goliath – Festung: breit und träge. Die Doppeltürme schwenken mit, laden und schießen Salven; die Breitseite ist eine
+       Geschosswand, deren Lücke man vorher an den dunklen Stückpforten sieht. Ab Phase 2 dazu die Kanone im Bug,
+       in Phase 3 fehlt der linke Turm, der rechte feuert schneller. */
+    goliath: function (e, dt) {
+      ready(e, function () { e.tur = [0, 1].map(function () { return { a: DOWN, chg: 0, kick: 0, n: 0, nt: 0 }; }); e.ports = 0; e.main = 0; e.side = 0; e.t2 = 5; });
+      sys.setHits(e, [[-90, 2, 24], [-58, 2, 28], [-24, 0, 28], [0, 6, 30], [24, 0, 28], [58, 2, 28], [90, 2, 24]]);
+      if (e.y < 126) { e.y += 60 * dt; return; }
+      if (phase(e, [0.66, 0.33], e.hp / e.maxhp > 0.33 ? -86 : -58, 5)) { e.ports = e.main = 0; e.gap = undefined; e.mainOn = false; e.tur.forEach(function (q) { q.chg = 0; q.on = false; q.n = 0; }); }
+      const ph = e.phase;
+      e.tur[0].dead = ph > 2;
+      e.x = W / 2 + Math.sin(e.t * 0.42) * 74;
       e.t1 -= dt; e.t2 -= dt; e.t3 -= dt;
-      if (e.t3 <= 0) {
-        e.t3 = ph === 1 ? 3.4 : 4.6;
-        if (sys.countType('mine') < 7) for (let i = -1; i <= 1; i++) sys.spawnBrood('mine', sys.clampX(e.x + i * 72, 24), e.y + 34);
+      if (e.t1 <= 0) {   // Turmsalve: Phase 1 abwechselnd, Phase 2 beide, Phase 3 nur noch rechts, dafür öfter
+        e.t1 = ph === 3 ? 1.9 : 2.3; e.side ^= 1;
+        e.tur.forEach(function (q, i) { if (!q.dead && (ph !== 1 || i === e.side)) q.on = true; });
       }
-      if (ph === 1) {
-        if (e.t1 <= 0) { e.t1 = 1.5; for (let s = -1; s <= 1; s += 2) sys.eShot(e.x + s * 44, e.y + 22, sys.aimFrom(e.x + s * 44, e.y + 22), 200, { color: '#ffd27a' }); }
-      } else if (ph === 2) {
-        if (e.t1 <= 0) { e.t1 = 1.6; e.flip = !e.flip; const s = e.flip ? 1 : -1; sys.fan(e.x + s * 50, e.y + 18, Math.PI / 2 + s * 0.4, 6, 1.1, 135); }
-        if (e.t2 <= 0) { e.t2 = 2.6; sys.eShot(e.x, e.y + 30, sys.aimFrom(e.x, e.y + 30), 210, { color: '#ffd27a' }); }
-      } else {
-        if (e.t1 <= 0) { e.t1 = 1.9; e.a += TAU / 32; for (let i = 0; i < 16; i++) sys.eShot(e.x, e.y, e.a + i / 16 * TAU, 125); }
-        if (e.t2 <= 0) { e.t2 = 0.95; sys.eShot(e.x, e.y + 30, sys.aimFrom(e.x, e.y + 30), 220, { color: '#ffd27a' }); }
+      e.tur.forEach(function (q, i) {
+        if (q.dead) { q.chg = 0; return; }
+        const x = e.x + (i ? 58 : -58), y = e.y + 2;
+        q.kick = Math.max(0, q.kick - 6 * dt);
+        if (q.chg < 0.6 && !q.n) q.a = cap(sys.turn(q.a, toP(x, y), 1.7 * dt), DOWN - 1.15, DOWN + 1.15);
+        if (q.on) { q.chg += dt / 0.85; if (q.chg >= 1) { q.on = false; q.chg = 0; q.n = ph === 3 ? 4 : 3; q.nt = 0; } }
+        if (q.n > 0) { q.nt -= dt; if (q.nt <= 0) { q.nt = 0.16; q.n--; q.kick = 1; sys.salvo(e.arms[0].w, x + Math.cos(q.a) * 36, y + Math.sin(q.a) * 36, q.a, { n: 2 + (q.n === 0 && ph > 1 ? 1 : 0), arc: 0.16 + 0.1 * ph, sp: 185 }); } }
+      });
+      if (e.t2 <= 0 && e.gap === undefined) { e.gap = Math.floor(SP.rng() * 9); e.ports = 0.001; }
+      if (e.ports > 0) {   // Breitseite: Pforten glühen auf, Lücke = zwei dunkle Pforten
+        e.ports += dt / 1.3;
+        if (e.ports >= 1) {
+          for (let r = 0; r < 2; r++) for (let i = 0; i < 10; i++) {
+            if (i === e.gap || i === e.gap + 1) continue;
+            const k = i < 5 ? i - 5 : i - 4, off = (k < 0 ? -1 : 1) * (29 + (Math.abs(k) - 1) * 14);
+            sys.eShot(e.x + off, e.y + 26 - r * 16, DOWN - off * 0.0022, 150, { color: '#ffb03d', look: 'schwer', hit: { push: 0.8 } });
+          }
+          for (const off of [-11, 11]) if (e.gap !== 4) sys.eShot(e.x + off, e.y + 34, DOWN, 150, { color: '#ffb03d', look: 'schwer', hit: { push: 0.8 } });
+          e.ports = 0; e.gap = undefined; e.t2 = ph === 1 ? 6 : 5; G.S.shake = Math.max(G.S.shake, 5);
+        }
+      }
+      if (ph > 1 && e.t3 <= 0) { e.t3 = ph === 3 ? 4.6 : 6; e.mainOn = true; }
+      if (e.mainOn) { e.main += dt / 1.3; if (e.main >= 1) { e.main = 0; e.mainOn = false; sys.salvo(e.arms[1].w, e.x, e.y + 38, toP(e.x, e.y + 38), { n: 1, r: 13, sp: 170 }); } }
+    },
+
+    /* Hydra – drei Köpfe an langen Hälsen, jeder mit eigener Waffe. Der feuernde Kopf zieht sich zurück und reißt das Maul auf;
+       zum Biss stößt er eine vorher markierte Bahn entlang. Mit jeder Phase platzt ein Kopf, die übrigen werden schneller. */
+    hydra: function (e, dt) {
+      ready(e, function () {
+        e.heads = [1, 0, 2].map(function (w, i) { return { x: (i - 1) * 60, y: 78, a: DOWN, open: 0, bow: 0, arm: e.arms[w].w, color: e.arms[w].w.color, st: 0, t: 0, n: 0 }; });
+        e.next = 1; e.turnN = 0;
+      });
+      const H = e.heads, S = G.S;
+      const pose = function () {
+        const L = [[0, 0, 32], [0, -18, 20]];
+        H.forEach(function (h, i) {
+          if (h.dead) return;
+          const bx = (i - 1) * 24, by = 14, mx = (bx + h.x) / 2 + h.bow, my = (by + h.y) / 2;
+          [0.4, 0.7].forEach(function (u) { const v = 1 - u; L.push([v * v * bx + 2 * u * v * mx + u * u * h.x, v * v * by + 2 * u * v * my + u * u * h.y, 9]); });
+          L.push([h.x, h.y, 17]);
+        });
+        sys.setHits(e, L);
+      };
+      const rest = function (h, i, k) {
+        const px = (i - 1) * 64 + Math.sin(e.t * 1.7 + i * 2.1) * 16, py = (i === 1 ? 84 : 66) + Math.sin(e.t * 2.3 + i * 1.7) * 9;
+        h.x = ease(h.x, px, k * dt); h.y = ease(h.y, py, k * dt); h.bow = (i - 1) * 16 + Math.sin(e.t * 2 + i) * 12;
+      };
+      if (e.y < 112) { e.y += 70 * dt; H.forEach(function (h, i) { rest(h, i, 5); }); pose(); return; }
+      if (phase(e, [0.66, 0.33], (e.hp / e.maxhp > 0.33 ? H[0] : H[2]).x, 70)) H.forEach(function (h) { h.st = 0; h.open = 0; h.n = 0; });
+      const ph = e.phase;
+      H[0].dead = ph > 1; H[2].dead = ph > 2;
+      e.x = W / 2 + Math.sin(e.t * 0.62) * 82; e.y = 112 + Math.sin(e.t * 1.1) * 8;
+      e.t1 -= dt;
+      if (e.t1 <= 0) {
+        for (let k = 0; k < 3; k++) { e.next = (e.next + 1) % 3; if (!H[e.next].dead) break; }
+        const h = H[e.next];
+        if (!h.st && !h.dead) { e.turnN++; h.st = e.turnN % 3 === 0 ? 3 : 1; h.t = 0; if (ph === 3) h.arm = e.arms[e.turnN % 3].w; h.color = h.arm.color; }
+        e.t1 = [1.65, 1.5, 1.45][ph - 1];
+      }
+      H.forEach(function (h, i) {
+        if (h.dead) return;
+        const hx = e.x + h.x, hy = e.y + h.y, aim = cap(toP(hx, hy), DOWN - 1.1, DOWN + 1.1);
+        h.t += dt;
+        if (h.st === 0) { rest(h, i, 5); h.a = sys.turn(h.a, aim, 2.4 * dt); h.open = Math.max(0, h.open - 4 * dt); }
+        else if (h.st === 1) {   // zurückziehen, Maul auf
+          h.x = ease(h.x, (i - 1) * 50 - Math.cos(h.a) * 18, 4 * dt); h.y = ease(h.y, 44, 4 * dt); h.open = Math.min(1, h.t / 0.8);
+          if (h.t < 0.5) h.a = sys.turn(h.a, aim, 3 * dt);
+          if (h.t >= 0.8) { h.st = 2; h.t = 0; h.n = sys.armKind(h.arm) === 'flame' ? 12 : 3; h.nt = 0;
+            if (sys.armKind(h.arm) === 'beam') { h.n = 0; sys.beams(e, h.arm, function () { return [e.x + h.x + Math.cos(h.a) * 20, e.y + h.y + Math.sin(h.a) * 20, h.a]; }, { beam: { warn: 0.5 } }); } }
+        } else if (h.st === 2) {
+          h.y = ease(h.y, 60, 6 * dt); h.nt -= dt;
+          if (h.n > 0 && h.nt <= 0) { h.n--; const fl = sys.armKind(h.arm) === 'flame'; h.nt = fl ? 0.06 : 0.2; sys.salvo(h.arm, hx + Math.cos(h.a) * 22, hy + Math.sin(h.a) * 22, h.a, { n: fl ? 1 : 3, arc: fl ? 0 : 0.7 }); }
+          if (h.n <= 0 && h.t > 0.7) { h.st = 0; h.t = 0; }
+        } else {   // Biss: Bahn markieren, zustoßen, zurück
+          const R = Math.min(330, V.H * 0.45);
+          if (h.t < 0.75) {
+            if (h.t < 0.4 || !h.lane) h.a = sys.turn(h.a, aim, 3.5 * dt);
+            if (!h.lane) h.lane = sys.eBeam({ style: 'mark', color: e.def.color, half: 17, warn: 0.95, fire: 0, len: R, src: e, at: function (b) { b.x = e.x + h.x; b.y = e.y + h.y; b.a = h.a; if (h.t > 0.75) return false; } });
+            h.open = Math.min(1, h.t / 0.5); h.y = ease(h.y, 40, 4 * dt); h.bx = h.x; h.by = h.y;
+          } else {
+            const u = (h.t - 0.75) / 0.95, k = u < 0.32 ? u / 0.32 : Math.max(0, 1 - (u - 0.32) / 0.68);
+            h.x = h.bx + Math.cos(h.a) * R * k; h.y = h.by + Math.sin(h.a) * R * k; h.open = u < 0.3 ? 1 : 0; h.bow = 14 * Math.sin(e.t * 9) * (1 - k);
+            if (u >= 1) { h.st = 0; h.t = 0; h.lane = null; }
+          }
+        }
+      });
+      if (ph > 1) { e.t3 -= dt; if (e.t3 <= 0) { e.t3 = 6; const q = H[0]; if (sys.countType('kamikaze') < 3) sys.spawnBrood('kamikaze', e.x + (q.dead ? -40 : 0), e.y + 30); } }
+      pose();
+    },
+
+    /* Leviathan – schwimmt in Bögen; sein langer Leib versperrt den Raum. Leuchtorgane füllen sich vom Schwanz zum Maul: dann
+       kommt ein Sonarring mit Lücke oder der Maulstrahl. Mit jeder Phase brechen Panzerglieder auf. */
+    leviathan: function (e, dt) {
+      const RR = [32, 31, 28, 24, 20, 15], D = 36;
+      ready(e, function () { e.seg = RR.map(function (r, i) { return { X: e.x, Y: e.y - (i + 1) * D, x: 0, y: -(i + 1) * D, r: r, a: DOWN }; }); e.dir = DOWN; e.lit = -1; e.jaw = 0; e.st = 0; e.n = 0; e.u = e.t; });
+      const S = G.S;
+      const chain = function () {
+        let px = e.x - Math.cos(e.dir) * 6, py = e.y - Math.sin(e.dir) * 6;
+        e.seg.forEach(function (s, i) {
+          s.Y -= 16 * dt; const dx = s.X - px, dy = s.Y - py, l = Math.sqrt(dx * dx + dy * dy) || 1, d = i ? D : D + 4;
+          s.X = px + dx / l * d; s.Y = py + dy / l * d; s.a = Math.atan2(py - s.Y, px - s.X); s.x = s.X - e.x; s.y = s.Y - e.y; px = s.X; py = s.Y;
+        });
+        sys.setHits(e, [[Math.cos(e.dir) * 16, Math.sin(e.dir) * 16, 28], [0, -4, 33]].concat(e.seg.map(function (s) { return [s.x, s.y, s.r * 0.9]; })));
+      };
+      if (e.y < 118 && !e.arr) { e.y += 62 * dt; chain(); return; }
+      if (!e.arr) { e.arr = 1; e.u = 0; e.y0 = e.y; }
+      if (phase(e, [0.66, 0.33], e.seg[2].x, e.seg[2].y)) { e.st = 0; e.lit = -1; e.jaw = 0; }
+      const ph = e.phase, slow = e.st === 2 ? 0.35 : 1;
+      e.u += dt * slow;
+      const x0 = e.x, tx = W / 2 + Math.sin(e.u * 0.62) * 128, ty = 165 + Math.sin(e.u * 1.24 - 1) * 58;
+      e.x = tx; e.y = ease(e.y, ty, 2 * dt);
+      const swim = DOWN - cap((e.x - x0) / dt / 80, -1, 1) * 0.75, aim = cap(toP(e.x, e.y), DOWN - 0.95, DOWN + 0.95);
+      e.t1 -= dt; e.t2 -= dt; e.t3 -= dt;
+      const mx = function () { return e.x + Math.cos(e.dir) * 46; }, my = function () { return e.y + Math.sin(e.dir) * 46; };
+      if (e.st === 0) {
+        e.dir = sys.turn(e.dir, swim, 1.3 * dt); e.jaw = Math.max(0, e.jaw - 3 * dt); e.lit = -1;
+        if (e.t1 <= 0) { e.st = 1; e.lit = 0; e.n++; e.beam = ph > 1 && e.n % 2 === 0; }
+      } else if (e.st === 1) {   // Licht läuft zum Maul
+        e.lit += dt / (e.beam ? 1.0 : 1.15); e.jaw = Math.max(0, (e.lit - 0.55) / 0.45); e.dir = sys.turn(e.dir, aim, 1.5 * dt);
+        if (e.lit >= 1) {
+          if (e.beam) {   // Maulstrahl: Warnlinie, dann schwenkt er langsam zum Spieler
+            e.st = 2; e.bt = 0; sys.beams(e, e.arms[0].w, function () { return [mx(), my(), e.dir]; }, { n: ph === 3 ? 3 : 1, sweep: true, beam: { warn: 0.8, fire: 1.3, half: 11 } });
+          } else {       // Sonar: Geschossring mit Lücke in der Nähe des Spielers
+            const n = 26, g = toP(e.x, e.y) + rand(-0.55, 0.55);
+            for (let r = 0; r < (ph === 3 ? 2 : 1); r++) for (let i = 0; i < n; i++) { const a = g + (i + 0.5) / n * TAU, q = Math.abs(sys.wrapA(a - g - r * 0.35)); if (q > 0.3) sys.eShot(mx(), my() - r * 12, a, 140 - r * 28, { color: '#8ffaff', look: 'ring' }); }
+            FX.ring(mx(), my(), 70, '#8ffaff', 0.5); e.st = 0; e.t1 = [2.0, 1.7, 1.6][ph - 1];
+          }
+        }
+      } else { e.bt += dt; e.jaw = 1; e.lit = 1; e.dir = sys.turn(e.dir, aim, (e.bt < 0.8 ? 0.9 : 0.24) * dt); if (e.bt > 2.15) { e.st = 0; e.t1 = 1.3; } }
+      if (e.t2 <= 0 && e.st < 2) { e.t2 = ph === 1 ? 2.6 : 3.1; e.burst = 4; e.bt = 0; }   // Seitenorgane speien Plasmakugeln
+      if (e.st < 2) burst(e, dt, 0.16, function (k) { const s = e.seg[k % 2], x = e.x + s.x, y = e.y + s.y; if (y > 10) sys.salvo(e.arms[1].w, x, y, toP(x, y), { n: 1 }); });
+      if (ph === 3 && e.t3 <= 0) { e.t3 = 5.5; if (sys.countType('drone') < 5) [2, 4].forEach(function (i) { const s = e.seg[i]; sys.spawnBrood('drone', sys.clampX(e.x + s.x, 20), Math.max(10, e.y + s.y)); }); }
+      chain();
+    },
+
+    /* Arachne – klein, huscht ruckweise auf acht Beinen. Sie setzt Netzknoten; die Fäden dazwischen sind erst gestrichelt, dann
+       glühend. Ein zerschossener Knoten löst seine Fäden. Von oben zielt sie mit dem Scharfschützengewehr (Ziellinie). */
+    arachne: function (e, dt) {
+      ready(e, function () {
+        e.legs = [0, 1, 2, 3, 4, 5, 6, 7].map(function (i) {
+          const s = i < 4 ? -1 : 1, k = i % 4, rx = s * [58, 92, 90, 60][k], ry = [62, 26, -28, -78][k];
+          return { s: s, k: k, hx: s * 13, hy: [14, 7, -2, -9][k], rx: rx, ry: ry, fx: e.x + rx, fy: e.y + ry, up: 0, top: s > 0 };
+        });
+        e.tx = e.x; e.ty = 145; e.dash = 1.2; e.aimK = 0; e.spin = 0; e.t1 = 1.5; e.t2 = 3; e.t3 = 1.2;
+      });
+      const S = G.S;
+      e.legs.forEach(function (l) {   // Schreiten: Fuß bleibt stehen, bis er zu weit von seinem Platz ist
+        const gx = e.x + l.rx, gy = e.y + l.ry, dx = gx - l.fx, dy = gy - l.fy, d = Math.sqrt(dx * dx + dy * dy);
+        if (!l.go && d > 26 + 5 * l.k) l.go = true;
+        if (l.go) { l.up = Math.min(1, d / 30); l.fx = ease(l.fx, gx, 13 * dt); l.fy = ease(l.fy, gy, 13 * dt); if (d < 5) { l.go = false; l.up = 0; } }
+      });
+      sys.setHits(e, [[0, 12, 17], [0, -20, 27], [0, -44, 19]]);
+      if (e.y < 142 && !e.arr) { e.y += 70 * dt; return; }
+      e.arr = 1;
+      if (phase(e, [0.66, 0.33], 0, -30)) { e.aimK = 0; e.spin = 0; }
+      const ph = e.phase;
+      e.legs.forEach(function (l) { l.dead = (ph > 1 && l.s < 0 && l.k === 3) || (ph > 1 && l.s > 0 && l.k === 1) || (ph > 2 && ((l.s < 0 && l.k === 1) || (l.s > 0 && l.k === 3))); });
+      e.t1 -= dt; e.t2 -= dt; e.t3 -= dt; e.dash -= dt;
+      if (e.dash <= 0 && e.aimK <= 0) {   // Sprung an einen neuen Platz
+        e.dash = [1.7, 1.45, 1.3][ph - 1]; let nx = rand(74, W - 74); if (Math.abs(nx - e.x) < 70) nx = e.x < W / 2 ? e.x + 110 : e.x - 110;
+        e.tx = nx; e.ty = rand(135, 195); e.hop = true;
+      }
+      const v = 420 * dt, dx = e.tx - e.x, dy = e.ty - e.y, l = Math.sqrt(dx * dx + dy * dy);
+      if (l > 2) { const s = Math.min(l, v * Math.min(1, 0.25 + l / 70)); e.x += dx / l * s; e.y += dy / l * s; }
+      else if (e.hop) { e.hop = false; if (ph > 1) for (let i = 0; i < 6; i++) sys.eShot(e.x, e.y + 24, DOWN + (i - 2.5) * 0.3, 135, { color: '#ffd27a', look: 'tropfen' }); }
+      if (e.t3 <= 0) {   // Netz: Hinterleib glüht, dann fliegen die Knoten auf ihre Plätze
+        e.spin += dt / 0.7;
+        if (e.spin >= 1) {
+          e.spin = 0; e.t3 = [6.2, 5.6, 5.2][ph - 1];
+          const n = ph === 1 ? 3 : 4, y = rand(V.H * 0.42, V.H * 0.6), left = SP.rng() < 0.5, dir = rand(-0.5, 0.5), kn = [];
+          for (let i = 0; i < n; i++) { const o = sys.spawnBrood('knoten', e.x, e.y - 40); o.tx = left ? 26 + i * 84 : W - 26 - i * 84; o.ty = y + (i % 2 ? 40 : -20) + i * 40 * dir; kn.push(o); }
+          for (let i = 1; i < n; i++) thread(kn[i - 1], kn[i], e);
+        }
+      }
+      if (e.t1 <= 0 && e.aimK <= 0 && !e.hop) {   // Scharfschuss: Ziellinie folgt, rastet ein, Schuss
+        const beam = ph === 3 && (e.shots = (e.shots || 0) + 1) % 2 === 0;
+        e.aimK = 0.001; e.aA = toP(e.x, e.y + 30); e.kindB = beam;
+        if (beam) sys.beams(e, e.arms[1].w, function () { return [e.x, e.y + 30, e.aA]; }, { n: 1, beam: { warn: 1.05, fire: 0.6 } });
+        else sys.eBeam({ style: 'mark', color: e.arms[0].w.color, half: 1.2, warn: 1.05, fire: 0, src: e, at: function (b) { b.x = e.x; b.y = e.y + 30; b.a = e.aA; } });
+      }
+      if (e.aimK > 0) {
+        e.aimK += dt / 1.05; e.dash = Math.max(e.dash, 0.35);
+        if (e.aimK < 0.66) e.aA = sys.turn(e.aA, toP(e.x, e.y + 30), 2.2 * dt);
+        if (e.aimK >= 1) { if (!e.kindB) sys.salvo(e.arms[0].w, e.x + Math.cos(e.aA) * 20, e.y + 30 + Math.sin(e.aA) * 20, e.aA, { n: 1, r: 8, sp: 330 }); e.aimK = 0; e.t1 = [1.5, 1.3, 1.1][ph - 1]; }
       }
     },
-    /* Matriarchin (Mission 5): Brutträgerin mit Schildzyklus. Schild zu (unverwundbar): Brut + langsamer Vorhang;
-       Schild offen: gezielte Dreiersalven, ab Phase 2 dazu Spirale. Phase 3: Schild bricht endgültig, Scherben. */
+
+    /* Matriarchin – Blütenkelch. Zu ist sie unverwundbar und lässt Brut und einen Vorhang aus Tropfen los; offen drehen sich
+       Geschossarme aus dem Kelch, dazu Feuerstöße und Suchschwärme. Sie verliert Blätter (6 → 4 → 2) und kann am Ende nicht mehr schließen. */
     matriarchin: function (e, dt) {
-      if (e.y < 120) { e.y += 55 * dt; e.block = true; return; }
+      ready(e, function () { e.petals = [1, 1, 1, 1, 1, 1]; e.open = 0; e.pr = 0; e.cyc = 0; e.main = 0; e.arr = 0; });
+      const pose = function () {
+        const o = e.open, L = [[0, 0, 24 + 6 * (1 - o)]], R = 20 + 38 * o;
+        for (let i = 0; i < 6; i++) if (e.petals[i]) { const a = e.pr + i * TAU / 6; L.push([Math.cos(a) * R, Math.sin(a) * R, 19]); if (o > 0.5) L.push([Math.cos(a) * (R + 22), Math.sin(a) * (R + 22), 11]); }
+        sys.setHits(e, L);
+      };
+      e.pr += (0.28 + 0.12 * e.phase) * dt * (e.flip ? -1 : 1);
+      if (e.y < 150) { e.y += 55 * dt; e.block = true; pose(); return; }
       if (!e.arr) { e.arr = 1; e.block = false; e.cyc = 0; }
-      const f = e.hp / e.maxhp, ph = f > 0.55 ? 1 : f > 0.22 ? 2 : 3;
-      bossPhase(e, ph);
-      e.x = W / 2 + Math.sin(e.t * 0.45) * 100;
+      if (phase(e, [0.6, 0.27], 40, 30)) { e.main = 0; e.nFire = 0; }
+      const ph = e.phase, S = G.S;
+      if (ph > 1) e.petals[1] = e.petals[4] = 0; if (ph > 2) e.petals[0] = e.petals[3] = 0;
+      e.x = W / 2 + Math.sin(e.t * 0.45) * 78;
       e.cyc += dt; e.t1 -= dt; e.t2 -= dt; e.t3 -= dt;
-      const shut = ph < 3 && e.cyc % 11 < 4;
-      if (shut !== e.block) {
-        e.block = shut; e.burst = 0; e.t1 = 0.8; e.t2 = 1.2;
-        FX.ring(e.x, e.y, 120, shut ? '#ffffff' : e.def.color, 0.5);
-        if (shut && sys.countType('drone') < 10) {
-          for (let i = -2; i <= 2; i++) if (i) sys.spawnBrood('drone', e.x + i * 34, e.y + 10);
-          if (ph === 2) { sys.spawnBrood('querlaeufer', W * 0.2); sys.spawnBrood('querlaeufer', W * 0.8); }
-        }
+      const c = e.cyc % 10.5, shut = ph < 3 && c > 7;
+      e.open = ease(e.open, shut ? 0 : 1, 3.2 * dt);
+      const bl = shut && e.open < 0.35;
+      if (bl !== e.block) {
+        e.block = bl; FX.ring(e.x, e.y, 120, bl ? '#ffffff' : e.def.color, 0.5);
+        if (bl) { e.t1 = 0.7; e.flip = !e.flip; if (sys.countType('drone') < 9) for (let i = 0; i < 4; i++) { const a = 0.5 + i * 0.7; sys.spawnBrood('drone', sys.clampX(e.x + Math.cos(a) * 60, 16), e.y + Math.sin(a) * 40); } }
       }
       if (shut) {
-        if (e.t1 <= 0) { e.t1 = 1.5; e.flip = !e.flip; sys.fan(e.x, e.y + 30, Math.PI / 2 + (e.flip ? 0.13 : -0.13), 7, 1.9, 115); }
-        return;
-      }
-      if (e.t2 <= 0) { e.t2 = ph === 3 ? 1.9 : 1.6; e.burst = 3; e.bt = 0; }
-      burst(e, dt, 0.12, function () { sys.eShot(e.x, e.y + 30, sys.aimFrom(e.x, e.y + 30), 250, { color: '#f0c8ff' }); });
-      if (ph >= 2 && e.t1 <= 0) {
-        e.t1 = ph === 3 ? 0.17 : 0.21; e.a += 0.45;
-        sys.eShot(e.x, e.y, e.a, 140); sys.eShot(e.x, e.y, e.a + Math.PI, 140, { color: '#ffb03d' });
-      }
-      if (ph === 3 && e.t3 <= 0) {
-        e.t3 = 5;
-        if (sys.countType('scherbe') < 6) for (let s = -1; s <= 1; s += 2) { const o = sys.spawnBrood('scherbe', e.x + s * 40, e.y + 10); o.vx = s * 110; }
-      }
-    },
-    /* Erebos (Mission 6): 1 Lanzen (3 Bahnen) + Fächer · 2 Spiralschübe mit Pausen + Stacheln ·
-       3 Geschosswände mit wandernder Lücke + Lanze · 4 Lanzen (2 Bahnen) + Ringe + Zielschüsse */
-    erebos: function (e, dt) {
-      const S = G.S;
-      const p = S.p;
-      if (e.y < 125) { e.y += 55 * dt; return; }
-      const f = e.hp / e.maxhp, ph = f > 0.75 ? 1 : f > 0.5 ? 2 : f > 0.25 ? 3 : 4;
-      if (bossPhase(e, ph)) { e.las = null; e.sp = 0; }
-      e.x = W / 2 + Math.sin(e.t * 0.35) * 70;
-      e.t1 -= dt; e.t2 -= dt; e.t3 -= dt;
-      if (e.las) {
-        e.las.t += dt;
-        if (e.las.t >= LANCE.warn + LANCE.fire) e.las = null;
-        else if (e.las.t >= LANCE.warn) {
-          if (!e.las.hot) { e.las.hot = true; S.shake = Math.max(S.shake, 5); }
-          if (!p.dead) for (const x of e.las.xs) if (Math.abs(p.x - x) < LANCE.half + 5) sys.hurt(LANCE.dmg * S.L.dmgMul);
+        e.main = 0; e.nFire = 0;
+        if (bl && e.t1 <= 0) { e.t1 = 1.25; e.sw = !e.sw; for (let i = 0; i < 8; i++) sys.eShot(e.x, e.y + 34, DOWN + (i - 3.5) * 0.27 + (e.sw ? 0.07 : -0.07), 115, { color: '#ffb0ea', look: 'tropfen' }); }
+      } else if (e.open > 0.8) {
+        if (e.t1 <= 0) {   // Spiralarme treten zwischen den Blättern aus
+          e.t1 = ph === 3 ? 0.2 : 0.26; const n = ph === 1 ? 2 : 3; e.a += 0.21 * (e.flip ? -1 : 1);
+          for (let i = 0; i < n; i++) sys.eShot(e.x + Math.cos(e.a + i / n * TAU) * 24, e.y + Math.sin(e.a + i / n * TAU) * 24, e.a + i / n * TAU, 128, { color: i % 2 ? '#b48aff' : '#ff8ae0', look: 'tropfen' });
         }
+        if (e.t2 <= 0 && !e.main && !(e.nFire > 0)) { e.main = 0.001; e.nn = (e.nn || 0) + 1; e.fa = toP(e.x, e.y); }
+        if (e.main > 0) {   // Kelch lädt weiß auf: Feuersturm oder Suchschwarm
+          e.main += dt / 0.9; if (e.main < 0.65) e.fa = sys.turn(e.fa, toP(e.x, e.y), 3 * dt);
+          if (e.main >= 1) { e.main = 0; e.t2 = ph === 3 ? 2.2 : 2.8; if (ph > 1 && e.nn % 2 === 0) sys.salvo(e.arms[1].w, e.x, e.y + 20, DOWN, { n: 5, arc: 1.9, sp: 120, r: 6 }); else { e.nFire = 16; e.nt = 0; } }
+        }
+        if (e.nFire > 0) { e.nt -= dt; if (e.nt <= 0) { e.nt = 0.05; e.nFire--; sys.salvo(e.arms[0].w, e.x + Math.cos(e.fa) * 26, e.y + Math.sin(e.fa) * 26, e.fa, { n: 3, arc: 0.75, sp: 260 }); } }
       }
+      if (ph === 3 && e.t3 <= 0) { e.t3 = 5; if (sys.countType('scherbe') < 6) for (let s = -1; s <= 1; s += 2) { const o = sys.spawnBrood('scherbe', e.x + s * 40, e.y + 10); o.vx = s * 110; } }
+      pose();
+    },
+
+    /* Erebos – schwarzer Kern in drei gegenläufigen, gebrochenen Ringen. Treffer gehen durch die Lücken zum Kern oder treffen
+       die Ringe. Vor der Sonnenlanze richten sich alle Lücken auf den Spieler aus. Je Phase brechen Ringbögen weg:
+       1 Lanze + zwei Seitenbahnen · 2 Geschossarme aus den Lücken + Stacheln · 3 Wände mit wandernder Lücke + Lanze · 4 alles schneller, Nova. */
+    erebos: function (e, dt) {
+      const RR = [42, 61, 81], RW = [10, 11, 13], S = G.S;
+      ready(e, function () { e.ra = [0.4, 1.9, 0]; e.rings = [2, 2, 2]; e.align = 0; e.sp = 0; });
+      const pose = function () {
+        const L = [[0, 0, 23]];
+        for (let i = 0; i < 3; i++) for (let k = 0; k < e.rings[i]; k++) { const n = i + 4; for (let q = 0; q < n; q++) { const a = e.ra[i] + k * Math.PI + ((q + 0.5) / n - 0.5) * 2.1; L.push([Math.cos(a) * RR[i], Math.sin(a) * RR[i], RW[i] * 0.62 + 1]); } }
+        sys.setHits(e, L);
+      };
+      const spin = function (k) { const v = [0.95, -0.65, 0.42]; for (let i = 0; i < 3; i++) e.ra[i] += v[i] * k * dt * (1 + 0.15 * e.phase); };
+      if (e.y < 158) { e.y += 55 * dt; spin(1); pose(); return; }
+      if (phase(e, [0.75, 0.5, 0.25], 60, -30)) { e.align = 0; e.lance = 0; e.sp = 0; }
+      const ph = e.phase;
+      e.rings = [[2, 2, 2], [2, 2, 1], [2, 1, 0], [1, 0, 0]][ph - 1];
+      e.x = W / 2 + Math.sin(e.t * 0.35) * 60;
+      e.t1 -= dt; e.t2 -= dt; e.t3 -= dt;
+      const shoot = function (n) {   // Ausrichten und Lanze; n − 1 weitere Bahnen fallen senkrecht von oben
+        e.align = 0.001; e.lance = 1; e.la = toP(e.x, e.y);
+        sys.beams(e, e.arms[0].w, function () { return [e.x + Math.cos(e.la) * 24, e.y + Math.sin(e.la) * 24, e.la]; }, { n: 1, beam: { warn: 1.15, fire: 0.6, half: 12, dmg: 20, hit: { stun: 0.5 } } });
+        const k0 = cap(Math.floor(S.p.x / (W / 5)), 0, 4), ks = [k0];
+        while (ks.length < n) { const k = Math.floor(SP.rng() * 5); if (ks.indexOf(k) < 0) ks.push(k); }
+        ks.slice(1).forEach(function (k) { sys.eBeam({ w: e.arms[0].w, src: e, x: (k + 0.5) * W / 5, y: -10, a: DOWN, warn: 1.15, fire: 0.5, half: 20, dmg: 20 }); });
+      };
+      if (e.lance) {
+        e.align += dt / 1.15;
+        if (e.align < 0.6) e.la = sys.turn(e.la, toP(e.x, e.y), 1.6 * dt);
+        for (let i = 0; i < 3; i++) { let d = sys.wrapA(e.la - DOWN - e.ra[i]); if (d > DOWN) d -= Math.PI; if (d < -DOWN) d += Math.PI; e.ra[i] += d * Math.min(1, 6 * dt); }   // Lücken liegen bei ± 90° zur Ringlage
+        if (e.align >= 1.55) { e.lance = 0; e.align = 0; }
+      } else spin(ph === 2 ? 1.25 : 1);
       if (ph === 1) {
-        if (e.t3 <= 0) { e.t3 = 3.3; lances(e, 3); }
-        if (e.t1 <= 0) { e.t1 = 2.1; sys.fan(e.x, e.y + 34, Math.PI / 2, 7, 1.6, 130); }
+        if (e.t3 <= 0) { e.t3 = 3.7; shoot(3); }
+        if (e.t1 <= 0) { e.t1 = 2.1; for (let i = 0; i < 7; i++) sys.eShot(e.x, e.y + 34, DOWN + (i - 3) * 0.27, 130, { color: '#ff7a6a', look: 'schwer' }); }
       } else if (ph === 2) {
-        e.sp = (e.sp || 0) + dt; if (e.sp > 4) e.sp = 0;
-        if (e.sp < 2.6 && e.t1 <= 0) { e.t1 = 0.15; e.a += 0.41; sys.eShot(e.x, e.y, e.a, 150); sys.eShot(e.x, e.y, e.a + Math.PI, 150, { color: '#ffb03d' }); }
+        e.sp += dt; if (e.sp > 4.4) e.sp = 0;
+        if (e.sp < 3 && e.t1 <= 0) { e.t1 = 0.15; for (let i = 0; i < 2; i++) for (let s = -1; s <= 1; s += 2) { const a = e.ra[i] + s * DOWN; sys.eShot(e.x + Math.cos(a) * 30, e.y + Math.sin(a) * 30, a, i ? 150 : 135, { color: i ? '#ffb03d' : '#ff5a4d', look: 'schwer' }); } }
         if (e.t3 <= 0) { e.t3 = 6.5; if (sys.countType('stachel') < 3) { sys.spawnBrood('stachel', W * 0.25); sys.spawnBrood('stachel', W * 0.75); } }
       } else if (ph === 3) {
-        if (e.t1 <= 0) {
-          e.t1 = 1.7; e.gx = sys.clampX((e.gx || W / 2) + rand(-110, 110), 56);
-          for (let x = 12; x < W; x += 25) if (Math.abs(x - e.gx) > 46) sys.eShot(x, -8, Math.PI / 2, 125, { color: '#ffb03d' });
-        }
-        if (e.t3 <= 0) { e.t3 = 3.6; lances(e, 1); }
+        if (e.t1 <= 0) { e.t1 = 1.8; e.gx = sys.clampX((e.gx || W / 2) + rand(-105, 105), 56); for (let x = 12; x < W; x += 25) if (Math.abs(x - e.gx) > 46) sys.eShot(x, -8, DOWN, 125, { color: '#ffb03d', look: 'schwer' }); }
+        if (e.t3 <= 0) { e.t3 = 4; shoot(1); }
       } else {
-        if (e.t3 <= 0) { e.t3 = 2.7; lances(e, 2); }
-        if (e.t1 <= 0) { e.t1 = 2.0; e.a += TAU / 28; for (let i = 0; i < 14; i++) sys.eShot(e.x, e.y, e.a + i / 14 * TAU, 135); }
-        if (e.t2 <= 0) { e.t2 = 1.15; sys.eShot(e.x, e.y + 34, sys.aimFrom(e.x, e.y + 34), 230, { color: '#ffb03d' }); }
+        if (e.t3 <= 0) { e.t3 = 3; shoot(2); }
+        if (e.t1 <= 0) { e.t1 = 2.2; e.a += TAU / 28; sys.salvo(e.arms[1].w, e.x, e.y, e.a, { n: 14, arc: TAU * 13 / 14, sp: 92, r: 5 }); }
+        if (e.t2 <= 0) { e.t2 = 1.3; sys.eShot(e.x, e.y + 34, toP(e.x, e.y + 34), 215, { color: '#ffb03d' }); }
       }
+      pose();
     }
-  });
+  };
+  /* Faden zwischen zwei Netzknoten: 1,4 s Warnung (gestrichelt), dann heiß, bis ein Knoten fällt oder vergeht. */
+  function thread(a, b, src) {
+    sys.eBeam({ style: 'thread', color: SP.BOSSES.arachne.color, half: 3, warn: 1.4, fire: 9, dmg: 11, hit: { root: 0.6 }, src: src, at: function (l) {
+      if (a.dead || b.dead) { if (!a.gone && !b.gone) FX.ring((a.x + b.x) / 2, (a.y + b.y) / 2, 20, SP.BOSSES.arachne.color, 0.25); return false; }
+      l.x = a.x; l.y = a.y; l.a = Math.atan2(b.y - a.y, b.x - a.x); l.len = Math.sqrt((b.x - a.x) * (b.x - a.x) + (b.y - a.y) * (b.y - a.y));
+    } });
+  }
 
-  G.BOSS_AI = bossAI; G.LANCE = LANCE;
+  G.BOSS_AI = bossAI;
   Object.assign(sys, { spawnBoss: spawnBoss, bossCheck: bossCheck });
 })();
