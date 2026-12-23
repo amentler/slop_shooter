@@ -7,13 +7,16 @@
   const EQ = SP.EQ_KINDS = ['boost', 'shield', 'gen', 'armor', 'cooler', 'repair', 'tractor', 'copilot'];
   const XSLOT = SP.EQ_SLOT = { boost: 'xBoost', shield: 'xShield', gen: 'xGen', armor: 'xArmor', cooler: 'xCooler', repair: 'xRepair', tractor: 'xTractor', copilot: 'xCopilot' };
   const CO = SP.MAX_SLOTS;   // Index des Co-Pilot-Waffenplatzes in save.slots
+  const KEY_BROKEN = KEY + '-defekt';   // hier wird ein unlesbarer Speicherinhalt aufgehoben
+  /* Nur eigene Schlüssel gelten als Kennung – "constructor", "toString" oder "__proto__" aus einem Spielstand nicht. */
+  const has = SP.has = function (o, k) { return !!o && Object.prototype.hasOwnProperty.call(o, k); };
 
   /* Waffen werden als "id:stufe" geführt, z. B. "gewehr:2"; mit eingebauten Upgrades als
      "id:stufe:feuerrate:krit", z. B. "gewehr:2:3:1". Gleiche Schlüssel stapeln sich im Inventar. */
   SP.key = function (id, lvl, rate, crit) { return id + ':' + lvl + (rate || crit ? ':' + (rate || 0) + ':' + (crit || 0) : ''); };
   SP.parseKey = function (k) {
     const p = String(k).split(':'), lvl = Math.floor(+p[1]), up = function (v) { return Math.min(SP.WUP_MAX, Math.max(0, Math.floor(+v || 0))); };
-    return SP.MODULES[p[0]] && lvl >= 1 && lvl <= SP.WEAPON_MAX_LVL ? { id: p[0], lvl: lvl, rate: up(p[2]), crit: up(p[3]) } : null;
+    return has(SP.MODULES, p[0]) && lvl >= 1 && lvl <= SP.WEAPON_MAX_LVL ? { id: p[0], lvl: lvl, rate: up(p[2]), crit: up(p[3]) } : null;
   };
   function norm(k) { const p = SP.parseKey(k); return p ? SP.key(p.id, p.lvl, p.rate, p.crit) : null; }
 
@@ -57,7 +60,7 @@
       ship.wcool = [];   // Waffenkühler je Waffenplatz (letzter Eintrag: Co-Pilot)
       for (let i = 0; i <= CO; i++) ship.wcool.push(Math.min(SP.EQ_MAX_LVL, Math.max(0, Math.floor(+(src && Array.isArray(src.wcool) && src.wcool[i]) || 0))));   // 0 = kein Kühler, sonst Stufe
     });
-    s.ship = s.ships[o.ship] ? o.ship : 'vanguard';
+    s.ship = typeof o.ship === 'string' && has(s.ships, o.ship) ? o.ship : 'vanguard';
 
     s.inv = {};
     if (o.inv && typeof o.inv === 'object')
@@ -65,7 +68,7 @@
         const p = SP.parseKey(k), n = Math.floor(+o.inv[k] || 0);
         if (p && n > 0) s.inv[norm(k)] = Math.min(9999, (s.inv[norm(k)] || 0) + n);
       });
-    const oldKey = function (id) { return o.modules && o.modules[id] ? SP.key(id, Math.min(3, Math.max(1, Math.floor(+o.modules[id])))) : null; };
+    const oldKey = function (id) { return has(SP.MODULES, id) && has(o.modules, id) && o.modules[id] ? SP.key(id, Math.min(3, Math.max(1, Math.floor(+o.modules[id])))) : null; };
     if (o.modules && typeof o.modules === 'object')   // alte Spielstände: je besessene Waffe ein Exemplar
       Object.keys(SP.MODULES).forEach(function (id) { const k = oldKey(id); if (k) s.inv[k] = 1; });
     if (!Object.keys(s.inv).length) s.inv['pistole:1'] = 1;
@@ -89,11 +92,23 @@
     return s;
   }
 
+  /* Ist der Speicherinhalt unlesbar, wird sein Rohtext unter einem zweiten Schlüssel aufgehoben, bevor ein neuer
+     Spielstand entsteht; das Menü „Spielstand" weist darauf hin. */
   SP.load = function () {
-    let raw = null;
-    try { raw = JSON.parse(localStorage.getItem(KEY)); } catch (e) { raw = null; }
+    let text = null, raw = null;
+    try { text = localStorage.getItem(KEY); } catch (e) { text = null; }
+    if (text !== null) {
+      try { raw = JSON.parse(text); } catch (e) { raw = null; }
+      if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+        raw = null;
+        try { localStorage.setItem(KEY_BROKEN, text); } catch (e) { /* Speicher voll oder gesperrt */ }
+      }
+    }
     normalize(raw);
   };
+  /* Rohtext eines aufgehobenen, unlesbaren Spielstands (null = keiner). */
+  SP.brokenSave = function () { try { return localStorage.getItem(KEY_BROKEN); } catch (e) { return null; } };
+  SP.dropBrokenSave = function () { try { localStorage.removeItem(KEY_BROKEN); } catch (e) { /* nichts zu tun */ } };
   SP.persist = function () {
     try { localStorage.setItem(KEY, JSON.stringify(SP.save)); return true; } catch (e) { return false; }
   };
@@ -140,7 +155,8 @@
     });
     return best;
   };
-  /* Kein Platz darf mehr Exemplare halten, als im Inventar liegen. */
+  /* Kein Platz darf mehr Exemplare halten, als im Inventar liegen – gezählt über alle Plätze, auch die, die das
+     aktuelle Schiff nicht nutzt (höhere Platznummern, Co-Pilot-Platz ohne Sitz). */
   SP.fixSlots = function () {
     const used = {}, s = SP.save;
     for (let i = 0; i <= CO; i++) {
@@ -152,16 +168,30 @@
   };
   /* Die Waffenplätze des aktuellen Schiffs (Länge = Platzzahl des Schiffs). */
   SP.activeSlots = function () { return SP.save.slots.slice(0, SP.SHIPS[SP.save.ship].slots); };
-  /* Exemplare, die nicht in einem Platz des aktuellen Schiffs stecken. */
+  /* Nutzt das aktuelle Schiff diesen Platz? */
+  function shown(i) { return i < SP.SHIPS[SP.save.ship].slots || (i === CO && SP.hasCopilot()); }
+  /* Exemplare, die nicht in einem Platz des aktuellen Schiffs stecken. Exemplare in Plätzen, die dieses Schiff nicht
+     nutzt, zählen als frei: place() holt sie von dort, sobald sie gebraucht werden. */
   SP.freeCount = function (k) {
-    return SP.invCount(k) - SP.activeSlots().filter(function (x) { return x === k; }).length - (SP.coSlot() === k ? 1 : 0);
+    return SP.invCount(k) - SP.save.slots.filter(function (x, i) { return x === k && shown(i); }).length;
   };
+  /* Setzt k in den Platz at. Stecken schon alle Exemplare in Plätzen, gibt ein Platz, den das aktuelle Schiff nicht
+     nutzt, seines ab – so hält nie ein Schlüssel mehr Plätze, als Exemplare im Inventar liegen. */
+  function place(k, at) {
+    const s = SP.save;
+    s.slots[at] = null;
+    for (let i = CO; i >= 0 && usedAll(k) >= SP.invCount(k); i--) if (s.slots[i] === k && !shown(i)) s.slots[i] = null;
+    if (usedAll(k) >= SP.invCount(k)) return false;
+    s.slots[at] = k;
+    return true;
+  }
   /* Co-Pilot: eigener Waffenplatz, nur wenn das aktuelle Schiff einen gekauften Co-Pilot-Sitz hat. */
   SP.hasCopilot = function () { return SP.save.ships[SP.save.ship].eq.copilot > 0; };
   SP.coSlot = function () { return SP.hasCopilot() ? SP.save.slots[CO] : null; };
   SP.equipCo = function (k) {
-    if (!SP.hasCopilot() || SP.freeCount(k) < 1) return false;
-    SP.save.slots[CO] = k; return true;
+    if (!SP.hasCopilot() || !SP.invCount(k)) return false;
+    if (SP.freeCount(k) + (SP.save.slots[CO] === k ? 1 : 0) < 1) return false;   // der Co-Platz gibt sein Exemplar frei
+    return place(k, CO);
   };
   SP.clearCo = function () { SP.save.slots[CO] = null; };
   /* Legt ein freies Exemplar in einen Platz des aktuellen Schiffs (slot = bestimmter Platz, sonst der erste freie). */
@@ -172,13 +202,24 @@
     if (at < 0 || !SP.invCount(k)) return false;
     const mine = s.slots[at] === k ? 1 : 0;   // der Zielplatz gibt sein Exemplar frei
     if (SP.freeCount(k) + mine < 1) return false;
-    s.slots[at] = null;
-    if (usedAll(k) >= SP.invCount(k))   // alle Exemplare stecken in Plätzen, die dieses Schiff nicht nutzt: von dort holen
-      for (let i = CO - 1; i >= n; i--) if (s.slots[i] === k) { s.slots[i] = null; break; }
-    s.slots[at] = k;
-    return true;
+    return place(k, at);
   };
 
+  /* Verschmelzen, Teilen und Fusion verbrauchen Exemplare. Steckte eines davon in einem Platz, wandert das Ergebnis
+     dorthin: consume() nimmt die Exemplare heraus und merkt sich die Belegung, refill() setzt das Ergebnis in den
+     frei gewordenen Platz (bei mehreren zuerst in einen, den das aktuelle Schiff nutzt). */
+  function consume(keys) {
+    const before = SP.save.slots.slice();
+    keys.forEach(takeStripped); SP.fixSlots();
+    return before;
+  }
+  function refill(before, nk) {
+    const s = SP.save;
+    let at = -1;
+    for (let i = 0; i <= CO; i++) if (before[i] && !s.slots[i] && (at < 0 || (shown(i) && !shown(at)))) at = i;
+    if (at >= 0 && usedAll(nk) < SP.invCount(nk)) s.slots[at] = nk;
+    return nk;
+  }
   /* Zwei Waffen gleichen Typs und gleicher Stufe -> eine der nächsten Stufe. Eingebaute Upgrades wandern zurück
      ins Inventar. mergePartner liefert das zweite Exemplar zu k (oder null). */
   SP.mergePartner = function (k) {
@@ -192,14 +233,15 @@
     const pa = SP.parseKey(a), pb = b && SP.parseKey(b);
     if (!pa || !pb || pa.id !== pb.id || pa.lvl !== pb.lvl || pa.lvl >= SP.WEAPON_MAX_LVL) return false;
     if (a === b ? SP.invCount(a) < 2 : SP.invCount(a) < 1 || SP.invCount(b) < 1) return false;
-    takeStripped(a); takeStripped(b); SP.fixSlots();
-    return SP.invAdd(pa.id, pa.lvl + 1, 1);
+    const before = consume([a, b]);
+    return refill(before, SP.invAdd(pa.id, pa.lvl + 1, 1));
   };
   /* Eine Waffe ab Stufe 2 -> zwei der Stufe darunter. */
   SP.split = function (k) {
     const p = SP.parseKey(k);
     if (!p || p.lvl < 2 || SP.invCount(k) < 1) return false;
-    takeStripped(k); SP.fixSlots(); SP.invAdd(p.id, p.lvl - 1, 2);
+    const before = consume([k]);
+    refill(before, SP.invAdd(p.id, p.lvl - 1, 2));   // eines der beiden Teile übernimmt den Platz
     return true;
   };
   /* Fusion: zwei Zutaten gleicher Stufe -> Fusionswaffe dieser Stufe. Liefert den nutzbaren Weg oder null. */
@@ -229,8 +271,8 @@
     }
     const pa = SP.parseKey(ka), pb = SP.parseKey(kb);
     if (!pa || !pb || pa.lvl !== lvl || pb.lvl !== lvl || SP.fusionOf(pa.id, pb.id) !== id || SP.invCount(ka) < 1 || SP.invCount(kb) < 1) return false;
-    takeStripped(ka); takeStripped(kb); SP.fixSlots();
-    return SP.invAdd(id, lvl, 1);
+    const before = consume([ka, kb]);
+    return refill(before, SP.invAdd(id, lvl, 1));
   };
   /* Fusionswaffe wieder in ihre beiden Zutaten (gleiche Stufe) zerlegen. */
   SP.unfuse = function (k) {
@@ -253,7 +295,7 @@
   /* Baut ein Upgrade (kind = 'rate' | 'crit') in ein Exemplar der Waffe k ein. Liefert den neuen Schlüssel. */
   SP.canUp = function (k, kind) {
     const p = SP.parseKey(k);
-    return !!p && !!SP.WUP[kind] && SP.save.ups[kind] > 0 && p[kind] < SP.WUP_MAX && SP.invCount(k) > 0;
+    return !!p && has(SP.WUP, kind) && SP.save.ups[kind] > 0 && p[kind] < SP.WUP_MAX && SP.invCount(k) > 0;
   };
   SP.applyUp = function (k, kind, slot) {
     if (!SP.canUp(k, kind)) return false;
@@ -264,7 +306,7 @@
   /* Baut ein Upgrade wieder aus; es liegt danach im Inventar. */
   SP.removeUp = function (k, kind, slot) {
     const p = SP.parseKey(k);
-    if (!p || !SP.WUP[kind] || p[kind] < 1 || SP.invCount(k) < 1) return false;
+    if (!p || !has(SP.WUP, kind) || p[kind] < 1 || SP.invCount(k) < 1) return false;
     p[kind]--; SP.save.ups[kind]++;
     return rekey(k, SP.key(p.id, p.lvl, p.rate, p.crit), slot);
   };

@@ -27,9 +27,10 @@ Diese Datei hält nur fest, was umgesetzt, geprüft und noch zu tun ist. Stand: 
 - [x] Spielstand in localStorage mit Export/Import; alte Spielstände (v1, v2) und alte Feuerrate-/Krit-Attributpunkte werden umgerechnet
 - [x] Lokaler Server `serve.ps1`, private gehostete Seite
 
-## Geprüft
+- [x] Selbsttest der Inventar-Regeln (`?selftest=1`): 53 Prüfungen bestanden; der Seitentitel nennt die mitgezählte Zahl
 - [x] Selbsttest der Inventar-Regeln (`?selftest=1`): 24 Prüfungen bestanden. Der Seitentitel meldet fälschlich „25 Prüfungen" (fest hingeschriebene Zahl in `js/main.js`; Behebung in Aufgabe R0)
 - [x] Alle sechs Missionen (4–6 mit Unverwundbarkeit) laufen in der Zeitraffer-Simulation fehlerfrei bis zum Sieg, auch mit Zusatzgeräten, Waffenkühlern, Co-Pilot und Corsair (Ausgangswerte: `ARCHITEKTUR.md`, Abschnitt 4.2)
+- [x] Selbsttest der Inventar-Regeln (`?selftest=1`): 53 Prüfungen bestanden; der Seitentitel nennt die mitgezählte Zahl
 - [x] Mission 1 mit der Standardpistole ohne Unverwundbarkeit bestanden (Simulation weicht nicht aus)
 - [x] Menüs, Werkstatt, Hangar, Testgelände, Anzeigen im Flug, Bosskampf und Missionsende als Bild geprüft, 520 und 1200 px breit sowie Querformat (`UIUX.md`); Befunde B1–B12 dort
 
@@ -54,7 +55,7 @@ Die Aufgaben stehen in den Konzeptdateien und werden hier nicht wiederholt. Kein
 | Effekte, Flächen, Texturen | `VFX.md`, Abschnitt 5 | 1–8 | Reihenfolge 1, 7, 2, 3, 8, 4, 5, 6; Aufgabe 8 erst nach Zusammenführung des Geländes; laut `ARCHITEKTUR.md` Umsetzung frühestens nach R2 |
 
 Weitere Arbeiten:
-- [ ] Fehler aus `QM.md` beheben (in Arbeit)
+- [x] Fehler aus `QM.md` behoben (A1, A2, F2–F7, V4); offen daraus: V3 Tempo je Eingabeart, V5, Balance V1/V2
 - [ ] Umbenennen des Spiels, sobald der Name entschieden ist (Refactoring-Agent; Ablauf in `ARCHITEKTUR.md`, Abschnitt 2.8)
 - [ ] Fusionsgebühr wird heute auch abgezogen, wenn die Fusion fehlschlägt (`ARCHITEKTUR.md`, Befund S4; Behebung in R1/R3)
 - [ ] Rollenbeschreibungen in `.claude/agents/` nach R1 an die neuen Dateinamen anpassen

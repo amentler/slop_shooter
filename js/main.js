@@ -18,11 +18,15 @@
          ?co=photon         Waffe des Co-Piloten (baut den Sitz ein)
          ?eq=boost:2,gen:1  Zusatzgeräte einbauen     ?wcool=2  alle Waffenkühler (Stufe)   ?eqlvl=3  Stufe aller Zusatzgeräte
          ?credits=9999      ?view=werkstatt   ?grant=wing,cool   ?sim=60&god=1 (Zeitraffer)
-         ?selftest=1        prüft die Inventar-Regeln und schreibt das Ergebnis in den Seitentitel
+         ?ups=5             legt je 5 Feuerrate- und Krit-Upgrades ins Inventar (noch auf keiner Waffe)
+         ?sel=w|laser:1     wählt in der Werkstatt aus, als wäre es angetippt: w|<Waffe> = Kachel im Inventar,
+                            s|<Platz> = Waffe in diesem Platz (0 = Platz 1, 5 = Co-Pilot), u|rate bzw. u|crit = Upgrade.
+                            Braucht ?view=werkstatt.
+         ?selftest=1        prüft die Inventar-Regeln und schreibt das Ergebnis samt Zahl der Prüfungen in den Seitentitel
          ?audiotest=1       prüft den Ton (jeder Klang einmal, alle Musikstimmungen, Ansturm) und schreibt das Ergebnis in den Seitentitel;
                             mit Ton zugleich ein Vorhörlauf. Zusammen mit ?test=… hängt es nach knapp einer Sekunde (?audiotest=4000: nach 4 s) die Ton-Zähler an den Seitentitel. */
     const q = new URLSearchParams(location.search);
-    const dev = ['test', 'ship', 'mods', 'co', 'eq', 'eqlvl', 'wcool', 'ups', 'credits', 'selftest', 'audiotest'].some(function (k) { return q.get(k) !== null; });
+    const dev = ['test', 'ship', 'mods', 'co', 'eq', 'eqlvl', 'wcool', 'ups', 'sel', 'credits', 'selftest', 'audiotest'].some(function (k) { return q.get(k) !== null; });
     if (!dev) { if (q.get('view')) SP.ui.show(q.get('view')); return; }
     SP.persist = function () { return true; };
     const s = SP.save;
@@ -32,15 +36,15 @@
     if (q.get('audiotest') && q.get('test') === null) { audiotest(); return; }
     if (q.get('credits')) s.credits = +q.get('credits');
     if (q.get('ups')) { s.ups.rate = +q.get('ups'); s.ups.crit = +q.get('ups'); }
-    if (q.get('sel')) window.setTimeout(function () { const b = document.querySelector('[data-act="' + (q.get('sel').charAt(0) === 'u' ? 'selU' : 'selW') + '"][data-arg="' + q.get('sel').slice(2) + '"]'); if (b) b.click(); }, 0);
-    if (q.get('ship') && SP.SHIPS[q.get('ship')]) {
+    if (q.get('sel')) window.setTimeout(function () { const b = document.querySelector('[data-act="' + ({ u: 'selU', s: 'selS' }[q.get('sel').charAt(0)] || 'selW') + '"][data-arg="' + q.get('sel').slice(2) + '"]'); if (b) b.click(); }, 0);
+    if (q.get('ship') && SP.has(SP.SHIPS, q.get('ship'))) {
       if (!s.ships[q.get('ship')]) SP.newShip(q.get('ship'));
       s.ship = q.get('ship');
     }
     const ship = s.ships[s.ship];
     if (q.get('eq')) q.get('eq').split(',').forEach(function (t) {
       const p = t.split(':');
-      if (SP.EQUIP[p[0]]) ship.eq[p[0]] = Math.min(SP.SHIPS[s.ship][SP.EQ_SLOT[p[0]]], +p[1] || 1);
+      if (SP.has(SP.EQUIP, p[0])) ship.eq[p[0]] = Math.min(SP.SHIPS[s.ship][SP.EQ_SLOT[p[0]]], +p[1] || 1);
     });
     if (q.get('wcool')) ship.wcool = ship.wcool.map(function () { return Math.min(SP.EQ_MAX_LVL, +q.get('wcool') || 1); });
     if (q.get('eqlvl')) SP.EQ_KINDS.forEach(function (k) { ship.eqLvl[k] = [+q.get('eqlvl'), +q.get('eqlvl')]; });
@@ -88,10 +92,12 @@
     (function hold() { if (document.title.indexOf('"render"') < 0 && n++ < 3000 && window.fetch) fetch('index.html?' + n).then(hold, function () {}); })();
   }
 
-  /* Prüft Verschmelzen, Teilen, Fusion und Zerlegen an einem leeren Inventar. */
+  /* Prüft Verschmelzen, Teilen, Fusion und Zerlegen an einem leeren Inventar, dazu Waffenplätze, Upgrades,
+     Fusionsgebühr und das Laden fremder oder unlesbarer Daten. Die Zahl der Prüfungen wird mitgezählt. */
   function selftest() {
-    const s = SP.save, fails = [];
-    const ok = function (name, cond) { if (!cond) fails.push(name); };
+    let s = SP.save, count = 0;
+    const fails = [];
+    const ok = function (name, cond) { count++; if (!cond) fails.push(name); };
     const n = function (k) { return SP.invCount(k); };
     s.inv = {}; s.slots = s.slots.map(function () { return null; });
     SP.invAdd('gewehr', 1, 8);
@@ -135,10 +141,143 @@
     ok('Feuerrate erhöht Hitze', near(wb.rate / wa.rate, 1.3) && near(wb.heat / wa.heat, 1.3));
     ok('Mehrfachschuss vervielfacht Hitze', wc.count === 3 && near(wc.heat, wp.heat * 3) && near(wc.heatShot, wp.heatShot));
     ok('Krit je Waffe', near(SP.buildWeapon(k2).crit - wa.crit, 0.05));
-    ok('Verschmelzen gibt Upgrades zurück', SP.merge(k1, k2) === 'gewehr:2' && s.ups.rate === 3 && s.ups.crit === 1 && s.slots[0] === null && Object.keys(s.inv).length === 2);
+    ok('Verschmelzen gibt Upgrades zurück, Ergebnis übernimmt den Platz', SP.merge(k1, k2) === 'gewehr:2' && s.ups.rate === 3 && s.ups.crit === 1 && s.slots[0] === 'gewehr:2' && Object.keys(s.inv).length === 2);
     SP.invAdd('laser', 2, 1, 2, 0);
     ok('Fusion aus bestimmten Exemplaren', SP.fusionOf('laser', 'gewehr') === 'rail' && SP.fuse('rail', 2, 'gewehr:2', 'laser:2:2:0') === 'rail:2' && s.ups.rate === 5);
     ok('Ausbauen', SP.applyUp('rail:2', 'rate') === 'rail:2:1:0' && SP.removeUp('rail:2:1:0', 'rate') === 'rail:2' && s.ups.rate === 5);
-    return fails.length ? 'FEHLER: ' + fails.join(' | ') : 'OK (25 Prüfungen)';
+
+    /* --- Hilfen für die folgenden Prüfungen --- */
+    const CO = SP.CO_SLOT;
+    const clear = function (inv, ship) { s.ship = ship || 'vanguard'; s.inv = inv; s.slots = s.slots.map(function () { return null; }); };
+    const noDup = function () {   // kein Schlüssel hält mehr Plätze, als Exemplare im Inventar liegen
+      const used = {};
+      s.slots.forEach(function (k) { if (k) used[k] = (used[k] || 0) + 1; });
+      return Object.keys(used).every(function (k) { return used[k] <= n(k); });
+    };
+    const press = function (act, arg) { const b = document.createElement('button'); b.dataset.act = act; b.dataset.arg = arg; b.hidden = true; document.body.appendChild(b); b.click(); b.remove(); };
+    const tap = function (q) { const b = document.querySelector(q); if (b && !b.disabled) b.click(); return !!b && !b.disabled; };
+    Object.keys(SP.SHIPS).forEach(function (id) {   // alle Schiffe anlegen, Co-Pilot-Sitz wo möglich
+      if (!s.ships[id]) SP.newShip(id);
+      s.ships[id].eq.copilot = SP.SHIPS[id].xCopilot > 0 ? 1 : 0;
+    });
+    const withCo = Object.keys(SP.SHIPS).filter(function (id) { return SP.SHIPS[id].xCopilot > 0; });
+    const noCo = Object.keys(SP.SHIPS).filter(function (id) { return !SP.SHIPS[id].xCopilot; });
+    const wide = Object.keys(SP.SHIPS).sort(function (a, b) { return SP.SHIPS[b].slots - SP.SHIPS[a].slots; })[0];
+    const narrowCo = withCo.filter(function (id) { return SP.SHIPS[id].slots < SP.SHIPS[wide].slots; })[0];
+
+    /* F2: dieselbe Waffe nie in mehr Plätzen als Exemplare – auch über Schiffswechsel und Co-Pilot-Platz */
+    ok('F2 Vorbedingung: Schiffe mit und ohne Co-Pilot-Sitz', withCo.length > 0 && noCo.length > 0 && !!narrowCo);
+    clear({ 'laser:1': 1 }, withCo[0]);
+    const a1 = SP.equipCo('laser:1'); s.ship = noCo[0];
+    const a2 = SP.freeCount('laser:1') === 1 && SP.equip('laser:1', 0); s.ship = withCo[0];
+    ok('F2 Co-Platz, dann anderes Schiff Platz 1', a1 && a2 && noDup() && s.slots[0] === 'laser:1' && s.slots[CO] === null && SP.freeCount('laser:1') === 0);
+    clear({ 'laser:1': 1 }, wide);
+    const last = SP.SHIPS[wide].slots - 1, b1 = SP.equip('laser:1', last); s.ship = narrowCo;
+    const b2 = SP.equipCo('laser:1'); s.ship = wide;
+    ok('F2 hoher Platz, dann anderes Schiff Co-Pilot', b1 && b2 && noDup() && s.slots[last] === null && s.slots[CO] === 'laser:1');
+    s.ship = narrowCo;
+    ok('F2 vergebenes Exemplar ist nicht frei', SP.freeCount('laser:1') === 0 && SP.equip('laser:1', 0) === false && s.slots[0] === null && SP.equipCo('laser:1') && noDup());
+    clear({ 'laser:1': 1, 'kanone:1': 2, 'gewehr:1:1:0': 1 });
+    const ids = Object.keys(SP.SHIPS), ks = ['laser:1', 'kanone:1', 'gewehr:1:1:0'];
+    let seed = 7, dupAt = -1, low = false;
+    const rnd = function (m) { seed = (seed * 1103515245 + 12345) % 2147483648; return Math.floor(seed / 65536) % m; };
+    for (let i = 0; i < 400 && dupAt < 0; i++) {
+      const what = rnd(4), k = ks[rnd(ks.length)];
+      if (what === 0) s.ship = ids[rnd(ids.length)];
+      else if (what === 1) SP.equipCo(k);
+      else SP.equip(k, rnd(CO + 2) - 1);   // −1 = erster freier Platz, CO = Co-Pilot
+      if (!noDup()) dupAt = i;
+      ks.forEach(function (x) { if (SP.freeCount(x) < 0) low = true; });
+    }
+    ok('F2 400 Schritte aus Schiffswechsel, equip und equipCo', dupAt < 0 && !low);
+
+    /* F5: Upgrades mit Platzangabe ändern genau diesen Platz, ohne Platzangabe das freie Exemplar */
+    clear({ 'gewehr:1': 2 }); s.ups = { rate: 1, crit: 0 }; s.slots[1] = 'gewehr:1';
+    ok('F5 einbauen mit Platz', SP.applyUp('gewehr:1', 'rate', 1) === 'gewehr:1:1:0' && s.slots[1] === 'gewehr:1:1:0' && n('gewehr:1') === 1 && n('gewehr:1:1:0') === 1);
+    clear({ 'gewehr:1:1:0': 2 }); s.ups = { rate: 0, crit: 0 }; s.slots[1] = 'gewehr:1:1:0';
+    ok('F5 ausbauen mit Platz', SP.removeUp('gewehr:1:1:0', 'rate', 1) === 'gewehr:1' && s.slots[1] === 'gewehr:1' && n('gewehr:1:1:0') === 1 && s.ups.rate === 1);
+    clear({ 'gewehr:1:1:0': 2 }); s.ups = { rate: 0, crit: 0 }; s.slots[1] = 'gewehr:1:1:0';
+    ok('F5 ausbauen ohne Platz trifft das freie Exemplar', SP.removeUp('gewehr:1:1:0', 'rate') === 'gewehr:1' && s.slots[1] === 'gewehr:1:1:0' && n('gewehr:1') === 1);
+    /* … und über die Oberfläche: Platz antippen, dann die Knöpfe im Detailfeld */
+    clear({ 'gewehr:1': 2 }); s.ups = { rate: 1, crit: 0 }; s.slots[0] = 'gewehr:1'; s.credits = 0;
+    SP.ui.show('werkstatt');
+    const t1 = tap('.slot[data-act="selS"][data-arg="0"]') && tap('[data-act="upAdd"][data-arg="rate|gewehr:1"]');
+    ok('F5 Knopf „einbauen" trifft die Waffe im gewählten Platz', t1 && s.slots[0] === 'gewehr:1:1:0' && n('gewehr:1') === 1 && !!document.querySelector('.slot.sel[data-arg="0"]'));
+    const t2 = tap('[data-act="upDel"][data-arg="rate|gewehr:1:1:0"]');
+    ok('F5 Knopf „ausbauen" trifft die Waffe im gewählten Platz', t2 && s.slots[0] === 'gewehr:1' && n('gewehr:1') === 2 && s.ups.rate === 1);
+    const t3 = tap('.tile[data-act="selW"][data-arg="gewehr:1"]') && tap('[data-act="upAdd"][data-arg="rate|gewehr:1"]');
+    ok('F5 über die Kachel gewählt: freies Exemplar', t3 && s.slots[0] === 'gewehr:1' && n('gewehr:1:1:0') === 1);
+
+    /* F3: Co-Pilot-Waffe mit Bonus des Sitzes – in der Bewaffnung und in der Platz-Anzeige */
+    clear({ 'pistole:1': 2 }, withCo[0]); s.ships[withCo[0]].eqLvl.copilot[0] = SP.EQ_MAX_LVL; s.slots[0] = 'pistole:1'; s.slots[CO] = 'pistole:1';
+    const cst = SP.shipStats(s.ship), lo = SP.shipLoadout(cst), plain = SP.buildWeapon('pistole:1', cst).dps;
+    ok('F3 Co-Waffe: DPS × Sitzbonus', cst.coDmg > 1 && lo.length === 2 && near(lo[0].dps, plain) && near(lo[1].dps, plain * cst.coDmg));
+    SP.ui.render();
+    const coBox = document.querySelector('.slot[data-drop="s|' + CO + '"]');
+    ok('F3 Platz-Anzeige des Co-Piloten enthält den Bonus', !!coBox && Math.round(plain) !== Math.round(plain * cst.coDmg) && coBox.textContent.indexOf('DPS ' + Math.round(plain * cst.coDmg) + ' ') >= 0);
+    s.ships[withCo[0]].eqLvl.copilot[0] = 1;
+    SP.ui.show('menu');
+
+    /* F6: das Ergebnis wandert in den frei gewordenen Platz */
+    clear({ 'kanone:1': 2 }); s.slots[1] = 'kanone:1';
+    ok('F6 Verschmelzen: Ergebnis im Platz', SP.merge('kanone:1') === 'kanone:2' && s.slots[1] === 'kanone:2' && noDup());
+    clear({ 'kanone:1': 3 }); s.slots[1] = 'kanone:1';
+    ok('F6 Verschmelzen nimmt zuerst freie Exemplare', SP.merge('kanone:1') === 'kanone:2' && s.slots[1] === 'kanone:1' && n('kanone:1') === 1 && s.slots.indexOf('kanone:2') < 0);
+    clear({ 'kanone:1': 2 }); s.slots[0] = 'kanone:1'; s.slots[1] = 'kanone:1';
+    ok('F6 Verschmelzen zweier ausgerüsteter', SP.merge('kanone:1') === 'kanone:2' && s.slots[0] === 'kanone:2' && s.slots[1] === null && noDup());
+    clear({ 'kanone:2:1:1': 1 }); s.ups = { rate: 0, crit: 0 }; s.slots[2] = 'kanone:2:1:1';
+    ok('F6 Teilen: ein Teil im Platz', SP.split('kanone:2:1:1') && s.slots[2] === 'kanone:1' && n('kanone:1') === 2 && s.ups.rate === 1 && s.ups.crit === 1 && noDup());
+    clear({ 'laser:1': 1, 'gewehr:1': 1 }); s.slots[2] = 'laser:1';
+    ok('F6 Fusion: Ergebnis im Platz', SP.fuse('rail', 1) === 'rail:1' && s.slots[2] === 'rail:1' && Object.keys(s.inv).length === 1);
+    clear({ 'laser:1': 1, 'gewehr:1': 1 }, withCo[0]); s.slots[CO] = 'gewehr:1';
+    ok('F6 Fusion aus dem Co-Platz', SP.fuse('rail', 1, 'laser:1', 'gewehr:1') === 'rail:1' && s.slots[CO] === 'rail:1');
+
+    /* V4: Fusionsgebühr erst nach gelungener Fusion */
+    const fee = SP.FUSE_FEE[2], realFuse = SP.fuse;
+    clear({ 'laser:1': 1, 'gewehr:1': 1 }); s.credits = 1000;
+    SP.fuse = function () { return false; };
+    press('fuse', 'rail');
+    SP.fuse = realFuse;
+    ok('V4 gescheiterte Fusion kostet nichts', s.credits === 1000 && n('laser:1') === 1 && n('gewehr:1') === 1);
+    s.credits = fee - 1; press('fuse', 'rail');
+    ok('V4 ohne Credits keine Fusion', s.credits === fee - 1 && n('laser:1') === 1 && !n('rail:1'));
+    s.credits = 1000; press('fuse', 'rail');
+    ok('V4 gelungene Fusion kostet genau die Gebühr', s.credits === 1000 - fee && n('rail:1') === 1 && !n('laser:1'));
+
+    /* A1: nur eigene Kennungen – Namen aus dem Prototyp sind keine Waffen und keine Schiffe */
+    ok('A1 parseKey verwirft Prototyp-Namen', ['constructor:1', 'toString:1', '__proto__:1', 'hasOwnProperty:2', 'valueOf:1:0:0'].every(function (k) { return SP.parseKey(k) === null; }) && !!SP.parseKey('laser:1'));
+    const evil = '{"v":3,"credits":9,"ship":"constructor","ships":{"constructor":{"attrs":{"hull":3}},"__proto__":{}},' +
+      '"inv":{"constructor:1":1,"toString:1":2,"__proto__:1":1,"laser:1":1},"slots":["constructor:1","__proto__:1","laser:1","toString"],"modules":{"toString":1}}';
+    ok('A1 Import verwirft fremde Kennungen', SP.importSave(evil) && SP.save.ship === 'vanguard' && Object.keys(SP.save.inv).join() === 'laser:1' &&
+      JSON.stringify(SP.save.slots.slice(0, 4)) === '[null,null,"laser:1",null]' && Object.keys(SP.save.ships).join() === 'vanguard');
+    s = SP.save;
+    ok('A1 Schiff "__proto__" fällt auf die Vanguard zurück', SP.importSave('{"v":3,"ship":"__proto__","inv":{"constructor:1":1}}') && SP.save.ship === 'vanguard' && Object.keys(SP.save.inv).join() === 'pistole:1');
+    s = SP.save;
+    let built = false;
+    try { SP.ui.show('werkstatt'); built = document.getElementById('panel-body').innerHTML.length > 500; SP.ui.show('menu'); } catch (e) { built = false; }
+    ok('A1 Werkstatt nach Import benutzbar', built && SP.shipLoadout(SP.shipStats(SP.save.ship)).length === 1);
+    ok('F2 Laden bereinigt doppelt vergebene Plätze', SP.importSave('{"v":3,"inv":{"laser:1":1},"slots":["laser:1",null,null,null,null,"laser:1"]}') && SP.save.slots[0] === 'laser:1' && SP.save.slots[CO] === null);
+    s = SP.save;
+
+    /* A2: unlesbarer Speicherinhalt wird aufgehoben, bevor ein neuer Spielstand entsteht (der Speicher wird danach zurückgestellt) */
+    const LS = 'starfall-protocol-save-v1', LSB = LS + '-defekt';
+    let a2ok = false, a2num = false;
+    try {
+      const keep = [localStorage.getItem(LS), localStorage.getItem(LSB)];
+      try {
+        localStorage.setItem(LS, '{nix'); localStorage.removeItem(LSB); SP.load();
+        a2ok = SP.brokenSave() === '{nix' && localStorage.getItem(LSB) === '{nix' && SP.save.credits === 300 && SP.save.inv['pistole:1'] === 1;
+        localStorage.setItem(LS, '42'); SP.load();
+        a2num = SP.brokenSave() === '42' && SP.save.credits === 300;
+        SP.dropBrokenSave(); a2num = a2num && SP.brokenSave() === null;
+        localStorage.setItem(LS, '{"v":3,"credits":77}'); SP.load();
+        a2num = a2num && SP.brokenSave() === null && SP.save.credits === 77;
+      } finally {
+        [LS, LSB].forEach(function (k, i) { if (keep[i] === null) localStorage.removeItem(k); else localStorage.setItem(k, keep[i]); });
+      }
+    } catch (e) { a2ok = false; }
+    ok('A2 unlesbarer Inhalt wird unter …-defekt aufgehoben', a2ok);
+    ok('A2 Inhalt „42", Verwerfen, lesbarer Inhalt', a2num);
+    return fails.length ? 'FEHLER (' + fails.length + ' von ' + count + '): ' + fails.join(' | ') : 'OK (' + count + ' Prüfungen)';
   }
 })();
