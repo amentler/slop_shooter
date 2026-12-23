@@ -27,7 +27,7 @@
   const ROCK = ['#ffd0a0', '#b98a66', '#6a4a36'];
   const GOLD = ['#ffffff', '#ffe066', '#ffb01a'];
   const WHITE = ['#ffffff'];
-  fx.FIRE = FIRE; fx.ROCK = ROCK; fx.GOLD = GOLD;
+  fx.FIRE = FIRE; fx.ROCK = ROCK; fx.GOLD = GOLD; fx.WHITE = WHITE;
 
   /* Explosionsstufen (VFX.md 2.3). r = Vorgabe-Radius, flash/ft = Lichtblitz (× r, Dauer), sf = Bildblitz,
      fl/f0/f1 = Feuerball (Stück, Größe von–bis), sp/v0/v1/l0/l1 = Funken, sh = Trümmer, em = Glut, sm = Rauch,

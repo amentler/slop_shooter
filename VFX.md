@@ -300,7 +300,7 @@ Der Gegner ist beim Abschuss sofort tot und harmlos; nur sein Abbild läuft nach
 
 - **Unbekannter Typ:** Radius ≤ 11 `verpuffen`, < 20 `knall`, sonst `mehrfach`. Der Selbsttest verlangt für jeden Eintrag in `SP.ENEMIES` und `SP.BOSSES` eine Zeile in `FX.deaths.MAP`. Die Tabelle steht nicht in `js/data/world.js`, weil dort jedes Feld in den Fingerabdruck eingeht.
 - **Todesursache:** Wer brennend stirbt, brennt aus statt zu verpuffen oder zu dematerialisieren; `knall` und `mehrfach` werden zur Feuerexplosion. Eis gibt es im Spiel noch nicht; kommt ein Zustand dazu, genügt eine Zeile in `die` (Kälte → `zersplittern`).
-- **Obergrenze:** 48 / 28 / 14 Hüllen je Qualitätsstufe, darüber nur ein Ring. Ab 10 Hüllen halbiert sich die Kette und Zusatzpartikel entfallen.
+- **Obergrenze:** 48 / 28 / 14 Hüllen je Qualitätsstufe, darüber nur ein Ring. Ab 10 Hüllen halbiert sich die Kette, ihre Explosionen schrumpfen auf Blitz, Ring und sechs Funken, der Knall auf höchstens Stufe 2, und Zusatzpartikel entfallen.
 - **Schonung:** Einzelne Gegner lösen keinen Bildblitz mehr aus, der Boss einen schwachen (0,08 statt 0,4). Verlangt das System „weniger Bewegung", entfallen Bildblitz, Zittern und Erschütterung der Todesarten.
 - **Ansehen:** Testgelände (Entwicklermodus), Abschnitt „Todesarten ansehen"; oder `?test=test&sim=1&god=1&boom=tod-arten:0.3` (weitere Formen im Kopf von `js/ui/deathtest.js`).
 

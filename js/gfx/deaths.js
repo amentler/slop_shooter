@@ -123,7 +123,7 @@
     verpuffen: {
       dur: 0.6,
       draw: function (c, b, u) {
-        const pale = mix(b.col, '#eef2ff', 0.45), r = b.r, e = 1 - (1 - u) * (1 - u) * (1 - u), n = FX.q ? 9 : 6;
+        const pale = mix(b.col, '#eef2ff', b.r > 34 ? 0.15 : 0.45), r = b.r, e = 1 - (1 - u) * (1 - u) * (1 - u), n = FX.q ? 9 : 6;
         if (u < 0.2) { const k = u / 0.2; c.globalAlpha = 0.8 * (1 - k); c.fillStyle = pale; body(c, b, 1 + 0.35 * k); c.fill(); }   // bläht sich auf
         const f = Math.min(1, u * 9) * Math.pow(1 - u, 1.15);
         for (let i = 0; i < n; i++) {   // Wolkenballen
@@ -131,7 +131,7 @@
           const x = b.x + Math.cos(a) * d, y = b.y + Math.sin(a) * d - 10 * u;
           FX.glow(c, x, y, q * 1.25, i % 3 ? pale : b.col, 0.62 * f);
         }
-        FX.glow(c, b.x, b.y - 6 * u, r * (1.1 + e), pale, 0.4 * f);
+        FX.glow(c, b.x, b.y - 6 * u, r * (1.1 + e), pale, (b.r > 34 ? 0.2 : 0.4) * f);
         c.strokeStyle = pale; c.lineWidth = 1.6; c.globalAlpha = 0.85 * f; c.beginPath();   // gebogene Wolkenkante
         for (let i = 0; i < n; i++) {
           const a = i / n * TAU + rnd(b, i) * 0.7, d = r * (0.25 + (0.95 + 0.5 * rnd(b, i + 20)) * e), q = r * (0.5 + 0.55 * rnd(b, i + 40)) * (0.6 + 0.75 * e) * 0.75;
@@ -220,7 +220,7 @@
         b.e1 += 46 * k * Math.sqrt(r / 14) * dt;
         while (b.e1 >= 1) {   // Flammen schlagen nach hinten weg
           b.e1--;
-          FX.part(FX.FLAME, b.x + fr(-r, r) * 0.5, b.y + fr(-r, r) * 0.5, -b.vx * 0.3 + fr(-14, 14), -b.vy * 0.3 + fr(-60, -20), fr(0.25, 0.5), { r0: r * 0.42, r1: r * 0.75, ramp: FX.FIRE, a: 0.32 * Math.min(1, 18 / r), g: -40, drag: 1 });
+          FX.part(FX.FLAME, b.x + fr(-r, r) * 0.65, b.y + fr(-r, r) * 0.65, -b.vx * 0.3 + fr(-14, 14), -b.vy * 0.3 + fr(-60, -20), fr(0.25, 0.5), { r0: r * 0.42, r1: r * 0.75, ramp: FX.FIRE, a: 0.32 * Math.min(1, 14 / r), g: -40, drag: 1 });
           if (FX.rand() < 0.5) FX.part(FX.EMBER, b.x, b.y, fr(-40, 40), fr(-50, 30), fr(0.5, 1), { g: 60, c: '#ffb03d', r0: 2, rot: fr(0, 6) });
         }
         b.e2 += 16 * k * dt;
@@ -286,7 +286,8 @@
       update: function (b) {
         while (b.n < b.num && b.t >= b.dur * Math.pow(b.n / b.num, 0.8)) {
           const p = b.at[b.n], boss = b.src.boss, cs = Math.cos(b.rot), sn = Math.sin(b.rot), x = b.x + (p[0] * cs - p[1] * sn) * b.s, y = b.y + (p[0] * sn + p[1] * cs) * b.s;
-          b.n++; b.hit = 1; b.lx = x; b.ly = y;
+          b.n++; b.hit = 1;
+          if (!boss && list.length > CROWD) { pop(x, y, b.n % 2 ? '#ffb03d' : b.col, b.r * 0.5); continue; }   // Gedränge: sparsame Fassung
           FX.boom(x, y, b.n % 2 ? '#ffb03d' : b.col, boss && b.n % 3 === 0 ? 2 : 1, boss ? 14 : Math.max(5, b.r * 0.28), { quiet: true, fire: b.src.fire, shake: calm ? 0.1 : boss ? 6 : 2.5 });
         }
         if (b.t >= b.dur) finale(b.src, b);
@@ -318,6 +319,12 @@
       }
     }
   };
+  /* Kleine Explosion der Kette, wenn viele zugleich sterben: Blitz, Ring, sechs Funken. */
+  function pop(x, y, col, r) {
+    FX.part(FX.GLOW, x, y, 0, 0, 0.14, { r0: r * 0.8, r1: r * 1.6, ramp: FX.WHITE });
+    FX.ring(x, y, r * 2.6, col, 0.28, { lw: 2 });
+    for (let i = 0; i < 6; i++) { const a = fr(0, TAU), v = fr(90, 260); FX.part(FX.SPARK, x, y, Math.cos(a) * v, Math.sin(a) * v, fr(0.2, 0.4), { drag: 4, c: i % 3 ? col : '#ffffff' }); }
+  }
   /* Risslinien von der Mitte zu jeder zweiten Ecke, k = gewachsener Anteil (legt nur den Pfad an). */
   function cracks(c, b, s, k) {
     const p = b.g.p, m = p.length / 2, st = Math.max(1, Math.round(m / 6)), cs = Math.cos(b.rot) * b.s * s, sn = Math.sin(b.rot) * b.s * s;
@@ -337,7 +344,7 @@
       FX.ring(x, y, 300, '#ffffff', 0.6, { lw: 4 });
       for (let i = 0, n = [16, 32, 50][FX.q]; i < n; i++) { const a = fr(0, TAU), v = fr(150, 520); FX.part(FX.SPARK, x, y, Math.cos(a) * v, Math.sin(a) * v, fr(0.4, 1), { drag: 2.5, c: i % 3 ? col : '#ffffff', must: true }); }
     } else {   // quiet: ohne Bildblitz; der Knall eines einzelnen Gegners soll nicht das ganze Bild aufhellen
-      FX.boom(x, y, col, src.st, src.r, { fire: src.fire, ramp: src.fire ? FX.FIRE : null, chain: false, quiet: true, shake: calm ? 0.1 : src.st * 2.5 });
+      FX.boom(x, y, col, list.length > CROWD ? Math.min(2, src.st) : src.st, src.r, { fire: src.fire, ramp: src.fire ? FX.FIRE : null, chain: false, quiet: true, shake: calm ? 0.1 : src.st * 2.5 });
       if (list.length <= CROWD) FX.stop(0.04);
     }
     if (src.fin && src.fin !== 'implodieren') add(src.fin, src);
