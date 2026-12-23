@@ -225,6 +225,7 @@
         if (dx * dx + dy * dy < rr * rr) {
           if (p.skill === 'schild') { if (!e.boss) sys.kill(e); }
           else if (p.inv <= 0) { sys.hurt((e.boss ? 25 : 18) * S.L.dmgMul); if (!e.boss) sys.kill(e); else p.inv = 0.7; }
+          else if (p.hitT > 0 && !e.boss) sys.kill(e);   // kurz nach einem Treffer: kein Schaden am Schiff, der Gegner zerschellt trotzdem
         }
       }
       /* Wingmen: ein Zusammenstoß zerstört den Wingman (für den Rest der Mission) und den Gegner */

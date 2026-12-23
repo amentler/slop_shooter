@@ -154,7 +154,7 @@
     const S = G.S;
     const p = S.p;
     if (S.test || p.dead || p.inv > 0 || p.skill === 'schild' || p.skill === 'phase' || S.over) return;
-    p.sDelay = S.st.sDelay; p.inv = 0.35; p.flash = 0.25; S.shake = Math.max(S.shake, 7); FX.stop(0.06);
+    p.sDelay = S.st.sDelay; p.inv = p.hitT = 0.35; p.flash = 0.25; S.shake = Math.max(S.shake, 7); FX.stop(0.06);
     SP.audio.play(p.shield >= d ? 'shieldHit' : 'hullHit');
     if (p.shield > 0) { const a = Math.min(p.shield, d); p.shield -= a; d -= a; }
     p.hull -= d;
@@ -386,6 +386,7 @@
       if (p.skillT > 0) { p.skillT -= dt; if (p.skillT <= 0) p.skill = null; }
       if (p.cd > 0) p.cd = Math.max(0, p.cd - dt);
       if (p.inv > 0) p.inv -= dt;
+      if (p.hitT > 0) p.hitT -= dt;   // Schutz nach einem echten Treffer – nur in ihm rammt das Schiff weiter (nicht bei god=1)
       if (p.flash > 0) p.flash -= dt;
       const phase = p.skill === 'phase';
       let kx = (keys.ArrowRight || keys.KeyD ? 1 : 0) - (keys.ArrowLeft || keys.KeyA ? 1 : 0);
@@ -461,7 +462,7 @@
         for (const w of S.weapons) {
           if (w.charge) { chargeStep(dt, boost, w, over); continue; }   // aufladende Waffen: laden immer, feuern auf Knopfdruck
           if (!w.on) continue;
-          if (!over) p.heat += w.heatBase * (1 - w.cut * p.pf) * dt;   // ohne Strom kühlt der Waffenkühler nicht
+          if (!over) p.heat += w.heatBase * (1 - w.cut * p.pf) * boost * dt;   // höhere Feuerrate (Phasenmodus) heizt entsprechend mehr; ohne Strom kühlt der Waffenkühler nicht
           if (w.form === 'beam') { updateBeam(dt, boost, w); continue; }
           w.fireT -= dt * boost;
           let guard = 0;

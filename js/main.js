@@ -596,6 +596,29 @@
     FD = fleet('vanguard', ['pistole', 'pistole', 'pistole', 'pistole', 'pistole']);
     ok('M Testgelände: mehr Waffen als Plätze teilen sich Plätze, alle feuern von gültigen Mündungen', FD.S.weapons.length === 5 && FD.S.weapons.every(function (w) { return w.mi >= 0 && w.mi < 3 && isFinite(w.mx) && isFinite(w.dirA); }));
     land();
+    /* R: Regelkorrekturen – Hitze im Phasenmodus, Rammen in der Unverwundbarkeit nach einem Treffer, Kanone von Anfang an */
+    if (!s.ships.phantom) SP.newShip('phantom');
+    const heatStep = function (skill) {
+      const D = fleet('phantom', ['pistole', 'laser']), p = D.S.p;
+      p.heat = 20; p.skill = skill; p.skillT = 4; D.update(1 / 60);
+      const h = p.heat - 20 + D.S.st.cool / 60; land();
+      return h;
+    };
+    const hn = heatStep(null), hph = heatStep('phase');
+    ok('R Phasenmodus: Feuerrate ×1,5 erzeugt ×1,5 Hitze', hn > 0 && near(hph, hn * 1.5));
+    const ram = function (inv, hitT, boss) {   // ein Panzer (oder der Boss) auf dem Schiff; liefert, ob er zerstört wurde und wie viel das Schiff verlor
+      s.ship = 'vanguard'; SP.game.start(0);
+      const D = SP.game.dev(), p = D.S.p, was0 = p.hull + p.shield;
+      D.S.enemies.length = 0; p.inv = inv; p.hitT = hitT; if (boss) SP.game.sys.spawnBoss(); else D.spawnEnemy('panzer', p.x, p.y);
+      const e = D.S.enemies[0]; e.x = p.x; e.y = p.y;
+      D.update(1 / 60);
+      const r = { dead: !!e.dead, lost: was0 - p.hull - p.shield, hitT: p.hitT }; land();
+      return r;
+    };
+    const rm1 = ram(0, 0), rm2 = ram(0.35, 0.35), rm3 = ram(1, 0), rm4 = ram(0.35, 0.35, true);
+    ok('R Zusammenstoß: zerstört den Gegner auch in den 0,35 s nach einem Treffer, dann ohne Schaden; Boss und god=1 unberührt', rm1.dead && rm1.lost > 0 && near(rm1.hitT, 0.35) && rm2.dead && near(rm2.lost, 0) && !rm3.dead && near(rm3.lost, 0) && !rm4.dead && near(rm4.lost, 0));
+    clear({ 'pistole:1': 1 }); s.completed = {}; s.credits = SP.MODULES.lader.price;
+    ok('R Kanone ist ohne abgeschlossene Mission kaufbar', SP.MODULES.lader.unlock === 0 && act.buyWeapon('lader').ok && n('lader:1') === 1 && s.credits === 0);
     /* Platzregel: leichte Fassungen (Ausleger der Aegis = Einträge 3 und 4) tragen keine aufladende Waffe */
     if (!s.ships.aegis) SP.newShip('aegis');
     clear({ 'lader:1': 1, 'pistole:1': 3, 'laser:1': 1 }, 'aegis'); was = snap();

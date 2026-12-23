@@ -168,7 +168,7 @@
     /* Kanone: lädt sich sichtbar auf (charge) und wird von Hand ausgelöst – ein einzelnes, sehr starkes Geschoss.
        Ihre Eigenschaft „aufladend" lässt sich mit jeder anderen Waffe kombinieren: die Fusion ist deren Superwaffe
        (Regeln in SP.TRAITS.base.lader, Programm in js/model/catalog.js). */
-    lader: { name: 'Kanone', price: 2000, unlock: 1, color: ['#9fd0ff', '#ffffff', '#3d7dff'],
+    lader: { name: 'Kanone', price: 2000, unlock: 0, color: ['#9fd0ff', '#ffffff', '#3d7dff'],
       desc: 'Lädt sich sichtbar auf und feuert auf Knopfdruck ein großes, sehr starkes Geschoss, das mehrere Ziele durchschlägt. Mit jeder anderen Waffe fusioniert, macht sie daraus deren Superwaffe.',
       m: { charge: 1, dmg: 12, rate: 0.13, speed: 0.9, size: 3.2, pierce: 3, heat: 10 } }
   };
