@@ -51,16 +51,20 @@
     });
     window.addEventListener('keyup', function (e) { keys[e.code] = false; });
     document.addEventListener('visibilitychange', function () {
-      if (document.hidden) { bank(); if (S && !S.ended && !paused) G.setPaused(true); }
+      if (document.hidden) { bank(true); if (S && !S.ended && !paused) G.setPaused(true); }
     });
-    window.addEventListener('pagehide', bank);
+    window.addEventListener('pagehide', function () { bank(true); });
   };
 
   /* Schreibt die im laufenden Flug eingesammelten Credits gut, ohne Prämie: bei Abbruch, Neustart und wenn die Seite
      verlassen oder verdeckt wird. S.paid hält fest, was schon auf dem Konto ist – Weiterspielen, wiederholtes Sichern und
-     das Missionsende (finish) zählen nichts doppelt. Testgelände und Entwicklerläufe (SP.saveReadonly) bleiben außen vor. */
-  function bank() {
-    if (!S || S.test || S.ended || SP.saveReadonly || S.credits <= S.paid) return;
+     das Missionsende (finish) zählen nichts doppelt. Testgelände und Entwicklerläufe (SP.saveReadonly) bleiben außen vor.
+     Ist der Boss schon besiegt, zählt der Flug als Sieg und wird ganz abgerechnet; zeigen = auch das Ergebnisfenster öffnen. */
+  const BANK_EVERY = 5;   // Sekunden: so oft wird auch während des Flugs gesichert, falls der Browser ohne Ankündigung endet
+  function bank(zeigen) {
+    if (!S || S.test || S.ended || SP.saveReadonly) return;
+    if (S.over === 'win') { finish(!zeigen); return; }
+    if (S.credits <= S.paid) return;
     const n = S.credits - S.paid;
     S.paid = S.credits;
     SP.act.bankCredits(n);
@@ -118,7 +122,7 @@
       idx: idx, L: L, st: st, ship: SP.SHIPS[save.ship], shipId: save.ship,
       test: test, weapons: test ? SP.loadout(testKeys(), st, testCoKey(), null, save.ship, true) : SP.shipLoadout(st), extra: {}, loot: [], queue: queue, qi: 0, t: 0,
       enemies: [], pb: [], eb: [], texts: [], beams: [],
-      boss: null, bossSpawned: false, credits: 0, paid: 0, kills: 0,   // credits = im Flug eingesammelt, paid = davon schon gutgeschrieben (bank)
+      boss: null, bossSpawned: false, credits: 0, paid: 0, bankT: BANK_EVERY, found: {}, kills: 0,   // credits = im Flug eingesammelt, paid = davon schon gutgeschrieben (bank)
       over: null, overT: 0, ended: false, shake: 0, banner: null,
       up: Object.keys(SP.PICKUPS).reduce(function (o, k) { o[k] = 0; return o; }, {}),
       pickups: [], coins: [], wings: [], wingT: 0, dropT: rand(6, 10), smallT: rand(2, 4), maxShield: st.shield, crit: st.crit, spT: 1, spK: 0,
@@ -149,16 +153,20 @@
   G.isPaused = function () { return paused; };
   G.skill = function () { if (S && !paused && !S.ended) sys.useSkill(); };
 
-  function finish() {
+  function finish(still) {   // still: ohne Klang und Ergebnisfenster (Abbruch oder Neustart nach dem Sieg über den Boss)
     const win = S.over === 'win';
     S.ended = true;
-    if (win) { for (const m of S.coins) S.credits += m.v; S.coins.length = 0; }   // nach dem Sieg geht keine Münze verloren
+    if (win) {   // nach dem Sieg geht keine Münze und kein Fundstück verloren, das noch im Bild ist
+      for (const m of S.coins) S.credits += m.v;
+      for (const u of S.pickups) sys.keepPickup(u.type, u.w);
+      S.coins.length = S.pickups.length = 0;
+    }
     const end = SP.act.missionEnd({ idx: S.idx, win: win, credits: S.credits - S.paid });   // Credits (was bank() schon gutgeschrieben hat, zählt nicht noch einmal), Prämie, Erstbonus, Abschluss und Freischaltung
+    if (still) return;
     SP.audio.play(win ? 'win' : 'lose'); SP.audio.music('menu');
     /* earned = im Flug eingesammelt; reward = Prämie, first = Bonus für den ersten Abschluss (0, wenn schon abgeschlossen),
        bonus = beides zusammen (für Anzeigen, die nur eine Zeile kennen) */
-    SP.ui.onMissionEnd({ win: win, earned: S.credits, bonus: end.bonus, reward: end.reward, first: end.first, kills: S.kills, idx: S.idx, loot: S.loot });
-
+    SP.ui.onMissionEnd({ win: win, earned: S.credits, bonus: end.bonus, reward: end.reward, first: end.first, kills: S.kills, idx: S.idx, found: Object.keys(S.found).map(function (k) { return S.found[k]; }) });
   }
 
   /* ---------- Simulation: Abfolge eines Schritts ---------- */
@@ -189,6 +197,7 @@
     S.pb = S.pb.filter(alive); S.eb = S.eb.filter(alive); S.enemies = S.enemies.filter(alive);
     S.texts = S.texts.filter(living);
 
+    if ((S.bankT -= dt) <= 0 && !S.over) { S.bankT = BANK_EVERY; bank(); }
     if (S.over) { S.overT -= dt; if (S.overT <= 0) finish(); }
   }
   function alive(o) { return !o.dead; }

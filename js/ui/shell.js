@@ -112,12 +112,11 @@
     const o = $('overlay'), more = r.win && r.idx + 1 < SP.LEVELS.length;
     o.className = 'on';
     o.innerHTML = '<div class="box ' + (r.win ? 'win' : 'lose') + '"><h2>' + (r.win ? 'Mission erfüllt' : 'Schiff zerstört') + '</h2>' +
-      '<p>Abschüsse: ' + r.kills + '<br>Eingesammelt: ' + cr(r.earned, true) + (r.reward ? '<br>Missionsprämie: ' + cr(r.reward, true) : '') +
+      '<p class="bericht">Abschüsse: ' + r.kills + '<br>Eingesammelt: ' + cr(r.earned, true) + (r.reward ? '<br>Missionsprämie: ' + cr(r.reward, true) : '') +
       (r.first ? '<br>Erstabschluss-Bonus: ' + cr(r.first, true) : '') + (r.bonus ? '<br>Summe: ' + cr(r.earned + r.bonus, true) : '') +
       '<br>Kontostand: ' + cr(SP.save.credits, true) +
-      (r.loot && r.loot.length ? '<br>Gefunden: ' + r.loot.join(', ') : '') + '</p>' +
-
-      '<p class="dim">' + (r.win ? 'Fortschritt gespeichert.' : 'Credits, Waffen und eingesammelte Upgrades bleiben erhalten.') + '</p>' +
+      (r.found && r.found.length ? '<br>Gefunden: ' + r.found.map(function (f) { return f.name + (f.pts ? ' +' + f.n + (f.n === 1 ? ' Punkt' : ' Punkte') : f.n > 1 ? ' ×' + f.n : ''); }).join(', ') : '') + '</p>' +
+      '<p class="dim">' + 'Bleibt alles erhalten.' + '</p>' +
       (more ? btn('next', '', 'Nächste Mission', 'pri') : '') + btn('retry', '', r.win ? 'Erneut spielen' : 'Neuer Versuch', more ? '' : 'pri') +
       btn('werkstatt', '', 'Werkstatt') + btn('quit', '', 'Kampagne') + '</div>';
   };

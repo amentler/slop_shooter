@@ -38,7 +38,9 @@ Die Kürzel W1 bis W6 kommen in drei Dateien vor. Deshalb wird immer die Datei m
 - [A] Vertikaler Scroll-Shooter als responsive Website für Smartphone, Tablet und PC.
 - [A] Es ist ein Handyspiel: Oberflächen werden zuerst für das Hochformat am Handy entworfen.
 - [A] Fortlaufende Kampagne mit dauerhaftem Fortschritt, wiederholbaren Missionen und einem eigenen Endboss je Mission.
-- [A] Ein verlorener Einsatz setzt den dauerhaften Fortschritt nicht zurück.
+- [A] Alles Gefundene bleibt immer erhalten: Waffen, Upgrades, Attributpunkte, Wingmen und Credits, auch nach Niederlage, Abbruch, Neustart und Schließen der Seite. Nach einem Sieg wird auch gutgeschrieben, was noch im Bild ist. Die Abrechnung nennt nach Sieg und Niederlage alles Gefundene.
+- [A] Der Tech- und Crafting-Baum ist groß.
+- [A] Das ganze Spiel in etwa 1–2 Stunden durchzuspielen ist völlig in Ordnung. Der Spieler hat ständig das Gefühl voranzukommen; langsame Schinderei gibt es nicht. Ältere Richtwerte, die dem widersprechen, sind überholt und werden vom Balancing angepasst.
 - [A] Läuft lokal (`localhost`) und als private gehostete Seite.
 - [A] Der frühere Name „Starfall Protocol" ist an ein anderes Spiel vergeben; das Spiel bekommt einen neuen, noch nicht vergebenen Namen.
 - [V] Das Spiel heißt **Vektorglut**. Der Name ist im Spiel umgesetzt, der Projektordner behält seinen alten Namen. Geprüft wurden Websuche, Steam, App Store und itch.io.
@@ -102,7 +104,7 @@ Das Aussehen der Waffen steht in Abschnitt 8.
 - [A] Die Kampagne hat zehn Missionen mit steigender Schwierigkeit. Sie werden der Reihe nach freigeschaltet und sind wiederholbar.
 - Gebaut sind sechs Missionen: Trümmerfeld, Ionen-Nebel und Zitadelle sind [A], Minengürtel, Schwarmträger und Schlund hat das Leveldesign ergänzt [V].
 - [O] Die Missionen 7 bis 10 sind nicht entworfen: Namen, Bosse, Gelände und Wellenpläne fehlen. Richtwerte für Einnahmen und Gegnerstärke stehen in `WIRTSCHAFT.md`, Abschnitte 1.2 und 5.2.
-- [A] Ein guter Spieler schafft eine Mission im ersten Versuch, ein schwacher braucht zwei bis drei Versuche. Verbesserungen sind deshalb substanziell oder droppen oft.
+- [A] Ein guter Spieler schafft eine Mission im ersten Versuch, ein schwacher braucht zwei bis drei Versuche. Verbesserungen sind deshalb substanziell oder droppen oft. Mission 2 darf auch einem guten Spieler im ersten Versuch misslingen (in Arbeit).
 - [A] Mission 1 ist etwas schwieriger als in der ersten Fassung. Gebaut: mehr und stärkere Gegner, darunter Panzer, und Schaden ×1,05.
 - [A] Der Skill soll nicht ständig nötig sein. Manche Gegner fallen mit einem einzigen Schuss.
 
@@ -140,6 +142,7 @@ Etappen sind nicht gebaut; heute besteht jede Mission aus einem Stück.
 - [A] Es gibt Selbstmord-Gegner und weitere ungewöhnliche Typen.
 - [A] Es gibt Gegner, die sich an das Schiff heften und es schwächen. Sie gehen nur durch Hin-und-her-Fliegen wieder ab.
 - [A] Gegner sind 5 % schneller als in der ersten Fassung. Gebaut für alle normalen Gegner, nicht für Bosse, Geschosse und Gelände.
+- [A] In Arbeit: Gegner und ihre Geschosse werden noch etwas schneller, weil das Spiel zu leicht ist.
 - [A] Gegner haben Anfälligkeiten gegen bestimmte Stoffe (Abschnitt 8, „Baukasten"). Entworfen in `CRAFTING.md`, Abschnitt 5.
 - [V] Entworfen in `GEGNER.md`: Die 15 Typen sind die elf eigenständigen von heute (Kamikaze, Panzer und Brutschiff überarbeitet) und die vier neuen Klette, Koppler, Elster und Hüter. Mine und Scherbe zählen als Ableger, Meteorit und Geschütz als Gelände.
 - [V] Zwei Vorschläge aus `GEGNER.md` gelten nicht, weil sie Anforderungen widersprechen: Skills werfen Kletten nicht ab, und eine Klette legt einen Wingman nicht nur lahm, sondern zerstört ihn wie jeder andere Gegner.
@@ -177,7 +180,7 @@ Gebaut sind heute diese Typen. [V] Das Leben ist der Grundwert vor dem Faktor de
 | Wingman | Der Zusammenstoß mit einem Gegner zerstört Wingman und Gegner. Gegnerische Geschosse und Gelände treffen Wingmen nicht. |
 | Skills | Im Schutzimpuls zerstört die Berührung jeden normalen Gegner ohne Schaden am Schiff. Im Phasenmodus gibt es keinen Zusammenstoß. |
 
-- Abweichung im Code: In den 0,35 s Unverwundbarkeit nach einem Treffer fliegen Gegner durch das Schiff hindurch, ohne zerstört zu werden.
+- Gebaut: Auch in den 0,35 s Unverwundbarkeit nach einem Treffer zerstört der Zusammenstoß den Gegner, dann ohne Schaden am Schiff.
 
 ### Zwischengegner
 
@@ -244,10 +247,8 @@ Gebaut sind vier Schiffe. [V] Alle Werte sind Vorschläge.
 
 Skills [V]:
 - Schutzimpuls: kurz unverwundbar, Schild voll, Druckwelle gegen Projektile und Gegner.
-- Phasenmodus: 4 s unangreifbar, schneller, Feuerrate ×1,5.
+- Phasenmodus: 4 s unangreifbar, schneller, Feuerrate ×1,5; die Hitze steigt entsprechend mit (Abschnitt 8, „Hitze").
 - Überladung: 5 s keine Hitze, Waffen kühlen sofort ab, Feuerrate ×1,3.
-
-Abweichung im Code: Im Phasenmodus feuert die Phantom schneller, ohne dass mehr Hitze entsteht. Das widerspricht der Anforderung zur Feuerrate (Abschnitt 8, „Hitze").
 
 ### Waffenlayout
 
@@ -342,11 +343,13 @@ Bis dahin gilt die alte Lösung, die von den Anforderungen oben abweicht: Zusatz
 | Kühlung | +10 % | ja |
 | Energie | +8 % Erzeugung | ja |
 
-- [V] Entworfen: Attribute gehören dem Piloten und gelten auf jedem Schiff; gekauft werden sie über die Pilotenleiste im Dock (`WERKSTATT.md`, Abschnitt 5.7). Gebaut: Attribute gehören dem einzelnen Schiff und werden im Hangar gekauft.
+- [A] Attribute gehören zum einzelnen Schiff. In Arbeit: Jedes Schiff hat seine eigene Obergrenze. Der ältere Entwurf mit Attributen des Piloten (`WERKSTATT.md`, Abschnitt 5.7) ist überholt. Gekauft werden sie im Hangar.
 
 ### Drops im Flug
 
 - [A] Upgrades droppen regelmäßig, etwa alle 10–20 Sekunden. [V] Gebaut: alle 10–15 Sekunden, beim nächsten Abschuss; fällt 4 s lang kein Gegner, kommt der Drop von oben.
+- [A] In Arbeit: Jeder Gegner lässt etwas fallen, mindestens ein wenig Geld.
+- [A] In Arbeit: Die kleinen Upgrades (Tempo, Hülle und so weiter) droppen häufiger. Spätestens am Ende von Mission 2 sind die Attribute der Vanguard ausgereizt.
 - [A] Geforderte Arten: Tempo, kritische Treffer, Schussgeschwindigkeit, Schild, Reflexionsschild, Wingmen, Skill-Abklingzeit. [V] Dazu Hülle, Wendigkeit, Kühlung und Energie.
 - [A] Attribut-Drops wirken im Flug sofort und dauerhaft.
 - [V] „Schussgeschwindigkeit" und „kritische Treffer" droppen als Waffen-Upgrades und wandern ins Lager.
@@ -448,6 +451,7 @@ Der Baukasten ist nicht gebaut. Er ersetzt die gebauten Basiswaffen und Fusionen
 
 Rezepte sind nicht gebaut; die Werkstatt zeigt noch alle Fusionen.
 
+- [A] In Arbeit: Die Werkbank ist Teil des Händlers. Ein entdecktes Rezept steht dort mit seinem Preis und lässt sich direkt bauen.
 - [A] Rezepte sind unsichtbar, bis man sie von Hand gefunden oder gekauft hat.
 - [A] Der Händler führt immer zehn unbekannte Rezepte, alle zum gleichen niedrigen Preis.
 - [A] Alle Rezepte sind nur in einem abschaltbaren Entwicklermodus sichtbar.
@@ -466,6 +470,7 @@ Rezepte sind nicht gebaut; die Werkstatt zeigt noch alle Fusionen.
 ### Waffen-Upgrades
 
 - [A] Ein Waffen-Upgrade wird im Flug eingesammelt, liegt im Lager und wird auf genau eine Waffe angewendet.
+- [A] In Arbeit: Eine Waffe lässt sich direkt an der Waffe aufwerten, ohne vorher alles zu kaufen. Was fehlt, wird aus dem Lager und vom Händler zusammengesucht; der Preis steht dabei.
 - [V] Zwei Arten, je Waffe höchstens zehn: Feuerrate (+15 % Frequenz und entsprechend mehr Hitze) und Krit (+4 Prozentpunkte Chance auf doppelten Schaden).
 - [V] Upgrades lassen sich kostenlos ausbauen. Beim Verschmelzen, Teilen, Fusionieren und Zerlegen wandern sie zurück ins Lager.
 - [V] Entworfen: Waffen-Upgrades sind auch kaufbar, mit steigendem Preis ab 1 500 (Feuerrate) und 800 (Krit) (`WIRTSCHAFT.md`, Abschnitt 2.4).
@@ -533,7 +538,8 @@ Aufteilung für Handy, Tablet und PC sowie die weitere Bedienung: `WERKSTATT.md`
 - [A] Im Flug droppen Münzen. Eingesammeltes bleibt auch nach einem Scheitern erhalten.
 - [A] Nach jedem Flug gibt es viel Geld. Richtwerte: rund 10 000 auch im gescheiterten ersten Flug, rund 5 Mio für die Maximalausstattung, 7 bis 10 Mio über die ganze Kampagne.
 - [A] Die meisten Waffen sind viel billiger als in der ersten Preisliste. Nach der ersten Runde sind eine Superwaffe und einige Upgrades bezahlbar.
-- Abweichung im Code: Die Kanone, ohne die es keine Superwaffe gibt, ist erst nach dem Sieg in Mission 1 kaufbar. Wer im ersten Flug scheitert, kann sich keine Superwaffe bauen.
+- Gebaut: Die Kanone, ohne die es keine Superwaffe gibt, ist von Anfang an kaufbar.
+- [V] Geräte, für die ein Schiff keine Fassung mehr hat, werden beim Laden einmalig zum heutigen Preis samt Aufwertungen erstattet; das Menü weist darauf hin.
 
 Gebaut [V]:
 
