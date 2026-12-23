@@ -185,14 +185,17 @@
   /* Schusswinkel der Waffe w von der Mündung (mx, my) aus. */
   function fireAngle(w, mx, my) { return w.aim ? aimAngle(w, mx, my) : w.aimR ? snipeAngle(w, mx, my) : w.dirA; }
 
-  function hurt(d) {
+  /* Treffer am Spielerschiff: d = Schaden; hit = Trefferwirkung { push, stun, root } oder null; dx, dy = Trefferrichtung. */
+  function hurt(d, hit, dx, dy) {
     const S = G.S;
     const p = S.p;
     if (S.test || p.dead || p.inv > 0 || p.skill === 'schild' || p.skill === 'phase' || S.over) return;
+    d = Math.min(d, SP.IMPACT.cap * (S.st.hull + S.maxShield));   // nie tödlich aus voller Gesundheit
     p.sDelay = S.st.sDelay; p.inv = p.hitT = 0.35; p.flash = 0.25; S.shake = Math.max(S.shake, 7); FX.stop(0.06);
     SP.audio.play(p.shield >= d ? 'shieldHit' : 'hullHit');
     if (p.shield > 0) { const a = Math.min(p.shield, d); p.shield -= a; d -= a; }
     p.hull -= d;
+    if (p.hull > 0) sys.impact(hit, dx, dy);
     if (p.hull <= 0) {
       p.hull = 0; p.dead = true;
       SP.audio.play('playerBoom'); SP.audio.music('none');
@@ -373,7 +376,7 @@
   function useSkill() {
     const S = G.S;
     const p = S.p;
-    if (!S.ship.skill || p.cd > 0 || p.dead || S.over) return;
+    if (!S.ship.skill || p.cd > 0 || p.dead || S.over || p.stunT > 0) return;
     p.cd = p.cdMax;
     const id = S.ship.skill.id, col = S.ship.color;
     SP.audio.play('skill', { id: id });
@@ -425,6 +428,7 @@
       if (p.inv > 0) p.inv -= dt;
       if (p.hitT > 0) p.hitT -= dt;   // Schutz nach einem echten Treffer – nur in ihm rammt das Schiff weiter (nicht bei god=1)
       if (p.flash > 0) p.flash -= dt;
+      const held = sys.impactStep(dt);   // Trefferwirkungen: Stoß, Betäubung, Festhalten – held = das Schiff nimmt keine Steuerung an
       const phase = p.skill === 'phase';
       let kx = (keys.ArrowRight || keys.KeyD ? 1 : 0) - (keys.ArrowLeft || keys.KeyA ? 1 : 0);
       let ky = (keys.ArrowDown || keys.KeyS ? 1 : 0) - (keys.ArrowUp || keys.KeyW ? 1 : 0);
@@ -449,7 +453,8 @@
          Verhältnis von Bremsen zu Vorhalten bleibt also gleich. Die Geschwindigkeit nähert sich dem Sollwert höchstens
          ganz an (k ≤ 1) und der Sollwert reicht je Bild nie über den Zielpunkt hinaus: das Schiff wird nie zurückgezogen. */
       let wx, wy, tau;
-      if (kx || ky) {
+      if (held) { wx = 0; wy = 0; tau = 0.05; p.tx = p.x; p.ty = p.y; }
+      else if (kx || ky) {
         const l = Math.sqrt(kx * kx + ky * ky);
         wx = kx / l * vmax * 1.4; wy = ky / l * vmax * 1.4; tau = 0.10 / st.agility;
         p.keyMode = true;
@@ -467,7 +472,7 @@
       const k = Math.min(1, dt / tau);
       p.vx += (wx - p.vx) * k; p.vy += (wy - p.vy) * k;
       p.x += p.vx * dt; p.y += p.vy * dt;
-      if (p.keyMode) { p.tx = p.x; p.ty = p.y; }
+      if (p.keyMode || held) { p.tx = p.x; p.ty = p.y; }
       if (p.x < 14) { p.x = 14; p.vx = 0; } else if (p.x > W - 14) { p.x = W - 14; p.vx = 0; }
       if (p.y < 50) { p.y = 50; p.vy = 0; } else if (p.y > V.H - V.bot) { p.y = V.H - V.bot; p.vy = 0; }
       sys.terrainPush(p);
@@ -494,7 +499,7 @@
       S.beams.length = 0;
       p.heat = Math.max(0, p.heat - st.cool * dt);
       if (p.overheat && p.heat <= SP.HEAT_RESUME) p.overheat = false;
-      if (!S.over && !p.overheat) {
+      if (!S.over && !p.overheat && !(p.stunT > 0)) {   // betäubt: die Waffen schweigen
         const over = p.skill === 'overcharge', boost = phase ? 1.5 : over ? 1.3 : 1;
         for (const w of S.weapons) {
           if (w.charge) { chargeStep(dt, boost, w, over); continue; }   // aufladende Waffen: laden immer, feuern auf Knopfdruck

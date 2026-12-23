@@ -32,8 +32,10 @@
     const S = G.S;
     o = o || {}; sp *= SP.ENEMY_SHOT_SPEED;
     S.eb.push({ x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r: o.r || 4.5,
-      dmg: (o.dmg || 10) * S.L.dmgMul, color: o.color || '#ff3d6e' });
+      dmg: (o.dmg || 10) * S.L.dmgMul, color: o.color || '#ff3d6e', hit: o.hit || null });
   }
+  /* Optionen eines Geschosses aus den Gegnerdaten f (fire, gun oder blast): Schaden, Größe, Trefferwirkung; dazu die Farbe. */
+  function shotOf(f, color) { return { dmg: f.dmg, r: f.r, hit: f.hit, color: color }; }
   function fan(x, y, center, n, arc, sp, o) {
     for (let i = 0; i < n; i++) eShot(x, y, center + (n > 1 ? (i / (n - 1) - 0.5) * arc : 0), sp, o);
   }
@@ -80,7 +82,7 @@
       }
       e.x += e.dir * d.speed * dt; e.y += 20 * dt;
       e.fireT -= dt;
-      if (e.fireT <= 0 && e.x > 20 && e.x < W - 20 && canFire(e)) { e.fireT = d.gun.every; eShot(e.x, e.y + 8, Math.PI / 2, d.gun.speed * lvlV()); }
+      if (e.fireT <= 0 && e.x > 20 && e.x < W - 20 && canFire(e)) { e.fireT = d.gun.every; eShot(e.x, e.y + 8, Math.PI / 2, d.gun.speed * lvlV(), shotOf(d.gun)); }
     },
     /* Minenleger: pendelt abwärts und setzt Minen ab */
     layer: function (e, dt, d) {
@@ -98,7 +100,7 @@
       e.y += d.speed * dt; e.rot += 1.2 * dt;
       if (e.t < d.fuse) return;
       e.dead = true; e.gone = true; FX.boom(e.x, e.y, '#ff7a2e', 1, e.r, { ringMax: 40 });
-      if (!S.p.dead && e.y < V.H) for (let i = 0; i < d.blast.n; i++) eShot(e.x, e.y, i / d.blast.n * TAU + 0.39, d.blast.speed, { color: '#ffb03d' });
+      if (!S.p.dead && e.y < V.H) for (let i = 0; i < d.blast.n; i++) eShot(e.x, e.y, i / d.blast.n * TAU + 0.39, d.blast.speed, shotOf(d.blast, d.blast.hit ? '#9fe8ff' : '#ffb03d'));
     },
     /* Bollwerk: Schild zu = unverwundbar; öffnet zum Feuern und ist dann verwundbar */
     bulwark: function (e, dt, d) {
@@ -110,7 +112,7 @@
       e.block = e.t % (g.up + g.down) < g.up;
       if (was && !e.block) {
         FX.ring(e.x, e.y, e.r + 14, '#ffffff', 0.3);
-        if (canFire(e)) fan(e.x, e.y + e.r, aimFrom(e.x, e.y), 3, 0.5, d.gun.speed * lvlV(), { color: '#c9dcff' });
+        if (canFire(e)) fan(e.x, e.y + e.r, aimFrom(e.x, e.y), 3, 0.5, d.gun.speed * lvlV(), shotOf(d.gun, '#c9dcff'));
       }
     },
     /* Scherbe: stiebt seitlich weg und fällt schnell */
@@ -155,7 +157,7 @@
       e.fireT -= dt;
       if (e.fireT <= 0) {
         e.fireT = d.gun.every;
-        eShot(e.x + Math.cos(e.ang) * 20, e.y + Math.sin(e.ang) * 20, e.ang, d.gun.speed * lvlV(), { color: '#ff9a6a' });
+        eShot(e.x + Math.cos(e.ang) * 20, e.y + Math.sin(e.ang) * 20, e.ang, d.gun.speed * lvlV(), shotOf(d.gun, '#ff9a6a'));
         S.eb[S.eb.length - 1].free = 0.25;   // kurz frei vom eigenen Sockel
       }
     }
@@ -209,9 +211,9 @@
           if (e.fireT <= 0) {
             e.fireT = d.fire.every;
             const v = d.fire.speed * (1 + 0.1 * S.idx);
-            if (d.fire.type === 'down') eShot(e.x, e.y + e.r, Math.PI / 2, v);
-            else if (d.fire.type === 'aim') eShot(e.x, e.y + e.r, aimFrom(e.x, e.y), v, { color: '#ff7ad9' });
-            else fan(e.x, e.y + e.r, aimFrom(e.x, e.y), 3, 0.5, v, { color: '#c9a6ff' });
+            if (d.fire.type === 'down') eShot(e.x, e.y + e.r, Math.PI / 2, v, shotOf(d.fire));
+            else if (d.fire.type === 'aim') eShot(e.x, e.y + e.r, aimFrom(e.x, e.y), v, shotOf(d.fire, '#ff7ad9'));
+            else fan(e.x, e.y + e.r, aimFrom(e.x, e.y), 3, 0.5, v, shotOf(d.fire, '#c9a6ff'));
           }
         }
         if (e.y > V.H + 50 || e.x < -60 || e.x > W + 60) { e.dead = true; e.gone = true; continue; }
@@ -225,10 +227,10 @@
       e.accT -= dt;
       if (e.acc > 0 && e.accT <= 0) sys.flushDmg(e);
       if (!p.dead && p.skill !== 'phase') {
-        const dx = e.x - p.x, dy = e.y - p.y, rr = e.r + 9;
+        const d = e.def, dx = e.x - p.x, dy = e.y - p.y, rr = e.r + 9;
         if (dx * dx + dy * dy < rr * rr) {
           if (p.skill === 'schild') { if (!e.boss) sys.kill(e); }
-          else if (p.inv <= 0) { sys.hurt((e.boss ? 25 : 18) * S.L.dmgMul); if (!e.boss) sys.kill(e); else p.inv = 0.7; }
+          else if (p.inv <= 0) { sys.hurt((e.boss ? SP.IMPACT.ramBoss : (d.ram || SP.IMPACT.ram)) * S.L.dmgMul, d.ramHit || SP.IMPACT.ramHit, -dx, -dy); if (!e.boss) sys.kill(e); else p.inv = 0.7; }
           else if (p.hitT > 0 && !e.boss) sys.kill(e);   // kurz nach einem Treffer: kein Schaden am Schiff, der Gegner zerschellt trotzdem
         }
       }
@@ -264,7 +266,7 @@
         continue;
       }
       const rr = b.r + 5;
-      if (dx * dx + dy * dy < rr * rr && p.skill !== 'phase') { if (p.inv <= 0) { sys.hurt(b.dmg); b.dead = true; } }
+      if (dx * dx + dy * dy < rr * rr && p.skill !== 'phase') { if (p.inv <= 0) { sys.hurt(b.dmg, b.hit, b.vx, b.vy); b.dead = true; } }
     }
   }
 

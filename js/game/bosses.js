@@ -38,8 +38,8 @@
       e.t2 -= dt;
       if (e.t2 <= 0) { e.t2 = 6; e.burst = rage ? 3 : 2; e.bt = 0; }
       burst(e, dt, 0.22, function () {
-        sys.eShot(e.x - 44, e.y + 12, sys.aimFrom(e.x - 44, e.y + 12), 210, { color: '#ffb03d' });
-        sys.eShot(e.x + 44, e.y + 12, sys.aimFrom(e.x + 44, e.y + 12), 210, { color: '#ffb03d' });
+        sys.eShot(e.x - 44, e.y + 12, sys.aimFrom(e.x - 44, e.y + 12), 210, { color: '#ffb03d', dmg: 26, r: 6.5, hit: { push: 45 } });
+        sys.eShot(e.x + 44, e.y + 12, sys.aimFrom(e.x + 44, e.y + 12), 210, { color: '#ffb03d', dmg: 26, r: 6.5, hit: { push: 45 } });
       });
     },
     hydra: function (e, dt) {
@@ -49,12 +49,12 @@
       const rage = e.hp < e.maxhp * 0.5;
       e.t1 -= dt;
       if (e.t1 <= 0) { e.t1 = rage ? 1.1 : 1.45; e.burst = 3; e.bt = 0; }
-      burst(e, dt, 0.11, function () { sys.eShot(e.x, e.y + 26, sys.aimFrom(e.x, e.y + 26), 275, { color: '#7dffd0' }); });
+      burst(e, dt, 0.11, function () { sys.eShot(e.x, e.y + 26, sys.aimFrom(e.x, e.y + 26), 275, { color: '#7dffd0', dmg: 14 }); });
       e.t2 -= dt;
       if (e.t2 <= 0) {
         e.t2 = 4.2;
-        sys.fan(e.x - 34, e.y + 10, Math.PI / 2 + 0.25, 5, 0.9, 150);
-        sys.fan(e.x + 34, e.y + 10, Math.PI / 2 - 0.25, 5, 0.9, 150);
+        sys.fan(e.x - 34, e.y + 10, Math.PI / 2 + 0.25, 5, 0.9, 150, { color: '#9fe8ff', hit: { stun: 0.4 } });
+        sys.fan(e.x + 34, e.y + 10, Math.PI / 2 - 0.25, 5, 0.9, 150, { color: '#9fe8ff', hit: { stun: 0.4 } });
       }
       if (rage) {
         e.t3 -= dt;
@@ -77,7 +77,7 @@
       } else if (ph === 2) {
         if (e.t1 <= 0) { e.t1 = 1.6; sys.fan(e.x, e.y + 30, Math.PI / 2, 9, 1.7, 160); }
         e.t2 -= dt;
-        if (e.t2 <= 0) { e.t2 = 0.75; sys.eShot(e.x, e.y + 30, sys.aimFrom(e.x, e.y + 30), 240, { color: '#ffb03d' }); }
+        if (e.t2 <= 0) { e.t2 = 0.75; sys.eShot(e.x, e.y + 30, sys.aimFrom(e.x, e.y + 30), 240, { color: '#ffb03d', dmg: 26, r: 6.5, hit: { push: 45 } }); }
       } else {
         if (e.t1 <= 0) { e.t1 = 0.17; e.a += 0.39; sys.eShot(e.x, e.y, e.a, 165); sys.eShot(e.x, e.y, Math.PI - e.a, 165, { color: '#ffb03d' }); }
         e.t3 -= dt;
@@ -96,7 +96,7 @@
     return true;
   }
   /* Erebos: Lanzen sind senkrechte Strahlbahnen. Erst warn Sekunden Ankündigung (Bahn markiert), dann fire Sekunden Strahl. */
-  const LANCE = { warn: 1.0, fire: 0.45, half: 24, dmg: 22, lanes: 5 };
+  const LANCE = { warn: 1.0, fire: 0.45, half: 24, dmg: 30, lanes: 5, hit: { stun: 0.5 } };
   function lances(e, n) {   // n Bahnen, immer auch die des Spielers
     const S = G.S;
     const k0 = Math.max(0, Math.min(LANCE.lanes - 1, Math.floor(S.p.x / (W / LANCE.lanes)))), ks = [k0];
@@ -116,13 +116,13 @@
         if (sys.countType('mine') < 7) for (let i = -1; i <= 1; i++) sys.spawnBrood('mine', sys.clampX(e.x + i * 72, 24), e.y + 34);
       }
       if (ph === 1) {
-        if (e.t1 <= 0) { e.t1 = 1.5; for (let s = -1; s <= 1; s += 2) sys.eShot(e.x + s * 44, e.y + 22, sys.aimFrom(e.x + s * 44, e.y + 22), 200, { color: '#ffd27a' }); }
+        if (e.t1 <= 0) { e.t1 = 1.5; for (let s = -1; s <= 1; s += 2) sys.eShot(e.x + s * 44, e.y + 22, sys.aimFrom(e.x + s * 44, e.y + 22), 200, { color: '#ffd27a', dmg: 14 }); }
       } else if (ph === 2) {
-        if (e.t1 <= 0) { e.t1 = 1.6; e.flip = !e.flip; const s = e.flip ? 1 : -1; sys.fan(e.x + s * 50, e.y + 18, Math.PI / 2 + s * 0.4, 6, 1.1, 135); }
-        if (e.t2 <= 0) { e.t2 = 2.6; sys.eShot(e.x, e.y + 30, sys.aimFrom(e.x, e.y + 30), 210, { color: '#ffd27a' }); }
+        if (e.t1 <= 0) { e.t1 = 1.6; e.flip = !e.flip; const s = e.flip ? 1 : -1; sys.fan(e.x + s * 50, e.y + 18, Math.PI / 2 + s * 0.4, 6, 1.1, 135, { color: '#e8f4ff', hit: { root: 0.6 } }); }
+        if (e.t2 <= 0) { e.t2 = 2.6; sys.eShot(e.x, e.y + 30, sys.aimFrom(e.x, e.y + 30), 210, { color: '#ffd27a', dmg: 26, r: 6.5, hit: { push: 45 } }); }
       } else {
         if (e.t1 <= 0) { e.t1 = 1.9; e.a += TAU / 32; for (let i = 0; i < 16; i++) sys.eShot(e.x, e.y, e.a + i / 16 * TAU, 125); }
-        if (e.t2 <= 0) { e.t2 = 0.95; sys.eShot(e.x, e.y + 30, sys.aimFrom(e.x, e.y + 30), 220, { color: '#ffd27a' }); }
+        if (e.t2 <= 0) { e.t2 = 0.95; sys.eShot(e.x, e.y + 30, sys.aimFrom(e.x, e.y + 30), 220, { color: '#ffd27a', dmg: 26, r: 6.5, hit: { push: 45 } }); }
       }
     },
     /* Matriarchin (Mission 5): Brutträgerin mit Schildzyklus. Schild zu (unverwundbar): Brut + langsamer Vorhang;
@@ -148,7 +148,7 @@
         return;
       }
       if (e.t2 <= 0) { e.t2 = ph === 3 ? 1.9 : 1.6; e.burst = 3; e.bt = 0; }
-      burst(e, dt, 0.12, function () { sys.eShot(e.x, e.y + 30, sys.aimFrom(e.x, e.y + 30), 250, { color: '#f0c8ff' }); });
+      burst(e, dt, 0.12, function () { sys.eShot(e.x, e.y + 30, sys.aimFrom(e.x, e.y + 30), 250, { color: '#f0c8ff', dmg: 14 }); });
       if (ph >= 2 && e.t1 <= 0) {
         e.t1 = ph === 3 ? 0.17 : 0.21; e.a += 0.45;
         sys.eShot(e.x, e.y, e.a, 140); sys.eShot(e.x, e.y, e.a + Math.PI, 140, { color: '#ffb03d' });
@@ -173,7 +173,7 @@
         if (e.las.t >= LANCE.warn + LANCE.fire) e.las = null;
         else if (e.las.t >= LANCE.warn) {
           if (!e.las.hot) { e.las.hot = true; S.shake = Math.max(S.shake, 5); }
-          if (!p.dead) for (const x of e.las.xs) if (Math.abs(p.x - x) < LANCE.half + 5) sys.hurt(LANCE.dmg * S.L.dmgMul);
+          if (!p.dead) for (const x of e.las.xs) if (Math.abs(p.x - x) < LANCE.half + 5) sys.hurt(LANCE.dmg * S.L.dmgMul, LANCE.hit, p.x - x, 0);
         }
       }
       if (ph === 1) {
@@ -192,7 +192,7 @@
       } else {
         if (e.t3 <= 0) { e.t3 = 2.7; lances(e, 2); }
         if (e.t1 <= 0) { e.t1 = 2.0; e.a += TAU / 28; for (let i = 0; i < 14; i++) sys.eShot(e.x, e.y, e.a + i / 14 * TAU, 135); }
-        if (e.t2 <= 0) { e.t2 = 1.15; sys.eShot(e.x, e.y + 34, sys.aimFrom(e.x, e.y + 34), 230, { color: '#ffb03d' }); }
+        if (e.t2 <= 0) { e.t2 = 1.15; sys.eShot(e.x, e.y + 34, sys.aimFrom(e.x, e.y + 34), 230, { color: '#ffb03d', dmg: 26, r: 6.5, hit: { push: 45 } }); }
       }
     }
   });

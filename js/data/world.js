@@ -9,19 +9,21 @@
        gun   – eigene Schussfolge der KI (every s, speed)        lay  – legt Gegner des Typs type ab (every s, höchstens max)
        guard – Schild: up s undurchdringlich, dann down s offen   split – zerfällt beim Abschuss in n Gegner des Typs type
        bay   – stößt je Start zwei Gegner des Typs type aus       fuse/blast – Mine: Zündzeit s, dann n Geschosse im Kreis
+       dmg, r, hit an fire/gun/blast – Schaden (× dmgMul, sonst 10), Größe und Trefferwirkung der Geschosse (SP.IMPACT);
+       ram, ramHit – Schaden und Wirkung beim Rammen (sonst SP.IMPACT.ram, ramHit)
        solid – wird als gefüllte Fläche gezeichnet (Meteorit, Geschütz) statt als Vektorlinie                       */
   SP.ENEMIES = {
     drone:    { name: 'Drohne',   hp: 7,   r: 13, speed: 105, ai: 'straight', credits: 5,  color: '#ff5566' },
     jaeger:   { name: 'Jäger',    hp: 20,  r: 14, speed: 85,  ai: 'sine',     credits: 10, color: '#ff9a3d', fire: { every: 2.9, type: 'down', speed: 160 } },
-    schuetze: { name: 'Schütze',  hp: 36,  r: 16, speed: 100, ai: 'hover',    credits: 16, color: '#ff4dc4', fire: { every: 2.5, type: 'aim',  speed: 170 } },
+    schuetze: { name: 'Schütze',  hp: 36,  r: 16, speed: 100, ai: 'hover',    credits: 16, color: '#ff4dc4', fire: { every: 2.5, type: 'aim',  speed: 170, dmg: 12 } },
     kamikaze: { name: 'Kamikaze', hp: 10,  r: 12, speed: 175, ai: 'home',     credits: 9,  color: '#ffe14d' },
-    panzer:   { name: 'Panzer',   hp: 110, r: 22, speed: 45,  ai: 'straight', credits: 40, color: '#a97dff', fire: { every: 3.3, type: 'fan3', speed: 145 } },
+    panzer:   { name: 'Panzer',   hp: 110, r: 22, speed: 45,  ai: 'straight', credits: 40, color: '#a97dff', fire: { every: 3.3, type: 'fan3', speed: 145, dmg: 18, r: 6.5, hit: { push: 40 } } },
     /* Querläufer: fliegt seitlich ein, kreuzt das Feld und lässt dabei Geschosse senkrecht fallen. Spalte < 0,5 = von links;
        je näher die Spalte an der Mitte, desto tiefer die Bahn. */
     querlaeufer: { name: 'Querläufer', hp: 14, r: 13, speed: 150, ai: 'cross',   credits: 12, color: '#ff7a5a', gun: { every: 0.9, speed: 150 } },
     /* Minenleger: pendelt langsam abwärts und setzt Minen ab. Minen treiben, blinken vor der Zündung und lassen sich abschießen. */
     minenleger:  { name: 'Minenleger', hp: 55, r: 17, speed: 48,  ai: 'layer',   credits: 26, color: '#ffb84d', lay: { type: 'mine', every: 2.3, max: 5 } },
-    mine:        { name: 'Mine',       hp: 6,  r: 9,  speed: 26,  ai: 'mine',    credits: 1,  color: '#ff7a2e', fuse: 4.5, blast: { n: 8, speed: 110 } },
+    mine:        { name: 'Mine',       hp: 6,  r: 9,  speed: 26,  ai: 'mine',    credits: 1,  color: '#ff7a2e', fuse: 4.5, blast: { n: 8, speed: 110, dmg: 14, hit: { stun: 0.4 } }, ram: 24, ramHit: { stun: 0.5 } },
     /* Bollwerk: Schild hält alles ab; öffnet ihn zum Feuern (Dreierfächer) und ist dann verwundbar. */
     bollwerk:    { name: 'Bollwerk',   hp: 44, r: 17, speed: 90,  ai: 'bulwark', credits: 28, color: '#8fb4ff', guard: { up: 2.6, down: 2.4 }, gun: { speed: 150 } },
     /* Spalter: zerbricht beim Abschuss in zwei schnelle Scherben, die auseinanderstieben. */
@@ -30,11 +32,11 @@
     /* Brutschiff: hält oben an und stößt in festen Abständen Drohnenpaare aus; die Schächte leuchten vorher auf. */
     brutschiff:  { name: 'Brutschiff', hp: 150, r: 24, speed: 55, ai: 'carrier', credits: 60, color: '#e05aff', bay: { type: 'drone', every: 3.2, max: 4 } },
     /* Stachel: richtet sich oben auf den Spieler aus (Ziellinie), rastet ein und stürzt dann senkrecht herab. */
-    stachel:     { name: 'Stachel',    hp: 10, r: 11, speed: 140, ai: 'lance',   credits: 12, color: '#ff3d3d' },
+    stachel:     { name: 'Stachel',    hp: 10, r: 11, speed: 140, ai: 'lance',   credits: 12, color: '#ff3d3d', ram: 30, ramHit: { push: 70 } },
     /* Gelände-Gegner: zerstörbarer Meteorit (Größe und Leben setzt das Meteoritenfeld) und stationäres Geschütz
        (sitzt auf einer Gangwand oder Waffenplattform, dreht das Rohr zum Spieler und feuert in Rohrrichtung). */
     meteor:      { name: 'Meteorit',   hp: 26, r: 20, speed: 70,  ai: 'rock',    credits: 2,  color: '#ffa45a', solid: 'rock' },
-    geschuetz:   { name: 'Geschütz',   hp: 60, r: 12, speed: 0,   ai: 'turret',  credits: 22, color: '#ff5a4d', solid: 'turret', gun: { every: 2.4, speed: 165, turn: 2.2 } }
+    geschuetz:   { name: 'Geschütz',   hp: 60, r: 12, speed: 0,   ai: 'turret',  credits: 22, color: '#ff5a4d', solid: 'turret', gun: { every: 2.4, speed: 165, turn: 2.2, dmg: 16, r: 6, hit: { push: 30 } } }
   };
 
   /* credits der Bosse sind feste Beträge (kein creditMul der Mission). */
