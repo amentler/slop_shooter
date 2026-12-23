@@ -848,7 +848,11 @@
     const W_c1 = SP.combine('laser:1', 'laser:1'), W_c2 = SP.combine('laser:1', 'gewehr:1'), W_c3 = SP.combine('laser:1', 'gewehr:2'), W_c4 = SP.combine('laser:1', 'pistole:1'),
       W_c5 = SP.combine('laser:10', 'laser:10'), W_c6 = SP.combine('rail:1', 'photon:1'), W_c7 = SP.combine('laser:1', 'laser:2');
     ok('W Ergebnisabfrage: Stufe, unbekannte Fusion', W_c1.ok && W_c1.kind === 'level' && W_c1.key === 'laser:2' && W_c1.known && W_c2.ok && W_c2.kind === 'fusion' && W_c2.id === 'rail' && W_c2.key === 'rail:1' && !W_c2.known);
-    ok('W Ergebnisabfrage: ungültig mit Grund', !W_c3.ok && W_c3.why === 'level' && /Stufen/.test(W_c3.text) && W_c4.why === 'solo' && /Pistole/.test(W_c4.text) && W_c5.why === 'max' && W_c6.why === 'nofusion' && !!W_c6.text && W_c7.why === 'level');
+    ok('W Ergebnisabfrage: ungültig – der Grund bleibt intern, gemeldet wird nur „Kombination nicht möglich"', !W_c3.ok && W_c3.why === 'level' && W_c4.why === 'solo' && W_c5.why === 'max' && W_c6.why === 'nofusion' && W_c7.why === 'level' &&
+      [W_c3, W_c4, W_c5, W_c6, W_c7, SP.combine('laser:2', 'streu:1')].every(function (c) { return !c.ok && c.text === 'Kombination nicht möglich'; }));
+    bench.set('laser:1', 'gewehr:2'); SP.ui.show('werkstatt'); SP.ui.wsTab('werkbank'); const W_mBank = (document.querySelector('.b-msg') || {}).textContent;
+    bench.set(null, null); SP.ui.wsTab('lager'); bench.quick('laser:1', 'gewehr:2'); SP.ui.show('menu'); const W_mLager = document.getElementById('toast').textContent;
+    ok('W Werkbank und Ziehen im Lager melden bei Ungültigem nur diesen Satz', W_mBank === 'Kombination nicht möglich' && W_mLager === W_mBank);
     s.credits = 0; was = snap(); r = act.craft('laser:1', 'pistole:1');
     ok('W ungültige Kombination verbraucht nichts', !r.ok && r.why === 'solo' && !!r.text && snap() === was && act.craft('laser:1', 'gewehr:2').why === 'level' && act.craft('kanone:1', 'laser:1').why === 'none' && snap() === was);
     r = act.craft('laser:1', 'gewehr:1');

@@ -36,27 +36,22 @@
      a, b = Waffenschlüssel der beiden Zutaten. Antwort:
        { ok: true,  kind: 'level',  id, lvl, key, known: true }    zwei gleiche Waffen gleicher Stufe → nächste Stufe
        { ok: true,  kind: 'fusion', id, lvl, key, known }          gültige Fusion; known = Rezept steht im Buch
-       { ok: false, why, text }                                    geht nicht – text begründet es verständlich
+       { ok: false, why, text }                                    geht nicht – text ist die Meldung für den Spieler, bewusst ohne Grund und Tipp
      why: 'none' Schlüssel ungültig · 'count' dasselbe Exemplar zweimal · 'level' verschiedene Stufen · 'max' höchste Stufe ·
           'solo' eine der Waffen lässt sich nie fusionieren · 'nofusion' diese beiden verbinden sich nicht
      Geprüft wird nur die Regel, nicht der Bestand – ob die Exemplare im Lager liegen, prüft die Handlung. */
   SP.combine = function (a, b) {
     const pa = SP.parseKey(a), pb = SP.parseKey(b);
-    const no = function (why, text) { return { ok: false, why: why, text: text }; };
-    if (!pa || !pb) return no('none', 'Das ist keine Waffe.');
-    const na = M[pa.id].name, nb = M[pb.id].name;
+    const no = function (why) { return { ok: false, why: why, text: 'Kombination nicht möglich' }; };
+    if (!pa || !pb) return no('none');
     if (pa.id === pb.id) {
-      if (pa.lvl !== pb.lvl) return no('level', 'Verschiedene Stufen (' + pa.lvl + ' und ' + pb.lvl + ') – zum Verschmelzen braucht es zwei ' + na + ' derselben Stufe.');
-      if (pa.lvl >= SP.WEAPON_MAX_LVL) return no('max', na + ' ist schon auf der höchsten Stufe ' + SP.WEAPON_MAX_LVL + '.');
+      if (pa.lvl !== pb.lvl) return no('level');
+      if (pa.lvl >= SP.WEAPON_MAX_LVL) return no('max');
       return { ok: true, kind: 'level', id: pa.id, lvl: pa.lvl + 1, key: SP.key(pa.id, pa.lvl + 1), known: true };
     }
     const id = SP.fusionOf(pa.id, pb.id);
-    if (!id) {
-      const solo = !USED[pa.id] ? na : !USED[pb.id] ? nb : '';
-      if (solo) return no('solo', solo + ' lässt sich nicht fusionieren.');
-      return no('nofusion', 'Diese beiden lassen sich nicht verbinden' + (M[pa.id].from && M[pb.id].from ? ' – zwei Fusionen ergeben keine neue.' : M[pa.id].from || M[pb.id].from ? ' – die Fusion enthält diese Zutat schon oder verträgt sie nicht.' : '.'));
-    }
-    if (pa.lvl !== pb.lvl) return no('level', 'Verschiedene Stufen (' + pa.lvl + ' und ' + pb.lvl + ') – beide Zutaten müssen dieselbe Stufe haben.');
+    if (!id) return no(!USED[pa.id] || !USED[pb.id] ? 'solo' : 'nofusion');
+    if (pa.lvl !== pb.lvl) return no('level');
     return { ok: true, kind: 'fusion', id: id, lvl: pa.lvl, key: SP.key(id, pa.lvl), known: SP.knows(id) };
   };
   /* Müsste zum Bauen aus a und b ein ausgerüstetes Exemplar verbraucht werden, weil kein freies da ist? */

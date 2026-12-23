@@ -102,7 +102,7 @@
       return { out: outBox('idle', null, 'Ergebnis'), cls: '', msg: msg, acts: acts || btn('benchGo', '', 'Bauen', 'pri', true) };
     }
     const c = SP.combine(S.a, S.b);
-    if (!c.ok) return { out: outBox('bad', null, 'passt nicht'), cls: 'warn', msg: c.text + ' <span class="b-cmp">Nichts wird verbraucht.</span>', acts: btn('benchGo', '', 'Bauen', 'pri', true) };
+    if (!c.ok) return { out: outBox('bad', null, 'Ergebnis'), cls: 'warn', msg: c.text, acts: btn('benchGo', '', 'Bauen', 'pri', true) };
     const d = SP.MODULES[c.id];
     if (c.kind === 'level') return { out: outBox('known', c.key, 'Stufe ' + c.lvl), cls: '', msg: '<b>' + plain(d.name) + ' Stufe ' + c.lvl + '</b> · ' + compare(S.a, S.b, c.key), acts: btn('benchGo', '', 'Verschmelzen → Stufe ' + c.lvl, 'pri') };
     if (!c.known) return { out: outBox('unknown', null, 'unbekannt', '#ffffff'), cls: 'ok', msg: '<b>Das passt zusammen</b> – was entsteht, ist noch unbekannt. Probier es aus: danach baut der Händler es dir fertig, und Zerlegen gibt beide Zutaten zurück.', acts: btn('benchGo', '', 'Ausprobieren', 'pri') };
