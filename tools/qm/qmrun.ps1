@@ -1,8 +1,14 @@
-param([string]$name, [string]$url, [int]$budget = 8000, [string]$size = "900,900")
+﻿param([string]$name, [string]$url, [int]$budget = 8000, [string]$size = "900,900", [string]$out = "")
 # QM: lädt eine Seite headless (ohne Same-Origin-Schranke, damit eine Testseite das Spiel im iframe steuern kann)
 # und gibt Titel und den Inhalt von <pre id="out"> aus.
+# Aufruf:  qmrun.ps1 -name qm_logic -url "qm_api.html?m=logic"
+#   -url   vollständige Adresse (http://… oder file:///…) oder ein Dateiname aus tools\qm\ samt Abfrage
+#   -out   Ablage von Protokollen und Browserprofil; Vorgabe tools\out\qm (steht in .gitignore)
 $edge = "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
-$out = "C:\Users\ament\AppData\Local\Temp\claude\s\642439638591\scratchpad"
+if (-not $out) { $out = Join-Path $PSScriptRoot "..\out\qm" }
+New-Item -ItemType Directory -Force $out | Out-Null
+$out = (Resolve-Path -LiteralPath $out).Path
+if ($url -notmatch '^[a-z]+:') { $url = "file:///" + ($PSScriptRoot -replace '\\', '/') + "/" + $url }
 $log = Join-Path $out ($name + ".log")
 $domf = Join-Path $out ($name + ".dom")
 $prof = Join-Path $out ("prof-" + $name)
