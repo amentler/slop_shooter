@@ -48,12 +48,13 @@
       if (b.arm) continue;
       const look = b.look || (b.color === '#ff3d6e' ? 'kugel' : 'pfeil'), k = Math.max(least, b.r / 4.5);
       art.put(c, shotPart(look, b.color), b.x, b.y, look === 'schwer' ? t * 5 + b.x * 0.05 : look === 'ring' || look === 'kugel' ? 0 : Math.atan2(b.vy, b.vx), k, k, 0);
+      gfx.leucht.loch(b.x, b.y, 10.5 * k);   // Loch in der Leuchtschicht in der gezeichneten Größe: vor Feuer und Blitz lesbar
     }
     /* Geschosse aus Spielerwaffen */
     c.fillStyle = DARK;
     for (const b of S.eb) if (b.arm && b.form !== 'flame') { c.globalAlpha = 0.6; c.beginPath(); c.arc(b.x, b.y, b.r + 5, 0, TAU); c.fill(); }
     c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
-    for (const b of S.eb) if (b.arm) gfx.drawShot(c, b, t);
+    for (const b of S.eb) if (b.arm) { gfx.drawShot(c, b, t); gfx.leucht.loch(b.x, b.y, b.r + (b.form === 'flame' ? 6 : 9)); }
     c.globalCompositeOperation = 'source-over';
     for (const b of S.eb) if (b.arm) {
       if (b.form === 'flame') { const k = b.life / b.max; c.globalAlpha = 0.8 * k; c.strokeStyle = FOE; c.lineWidth = 1.4; c.beginPath(); c.arc(b.x, b.y, b.r + 1, 0, TAU); c.stroke(); continue; }
@@ -71,7 +72,9 @@
     for (let i = 1; i < n; i++) { const o = amp * Math.sin(i * 12.9 + Math.floor(t * 24) * 7.7) * (i % 2 ? 1 : -1), d = b.len * i / n; c.lineTo(b.x + ux * d - uy * o, b.y + uy * d + ux * o); }
     c.lineTo(b.x + ux * b.len, b.y + uy * b.len); c.stroke();
   }
+  /* Liegt wie die Ankündigungen über allen Effekten: in der Leuchtschicht zuletzt und deckend (ohne WebGL zuletzt auf c). */
   gfx.drawEnemyBeams = function (c, t) {
+    c = gfx.leucht.stift(c);
     const S = SP.game.S;
     for (const b of S.ebeams) {
       const on = SP.game.sys.beamHot(b), k = Math.min(1, b.t / b.warn), ef = effectOf(b.hit);
@@ -131,6 +134,7 @@
   function armZ(e) { return (e.elite ? 1.25 : e.def.r < SP.ARMS.big ? 0.8 : 1.05) * SP.SIZE.foe; }
   /* Ankündigungen aller ladenden Gegnerwaffen: eigener Durchgang über den Effekten (render.js). Größe bleibt: Lesbarkeit. */
   gfx.drawArmTells = function (c, t) {
+    c = gfx.leucht.stift(c);
     c.globalCompositeOperation = 'source-over'; c.lineCap = 'butt';
     for (const e of SP.game.S.enemies) if (!e.boss && e.arm && e.arm.k > 0 && e.y > -140) tell(c, e, t);
     c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
