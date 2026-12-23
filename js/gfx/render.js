@@ -14,16 +14,18 @@
     for (let i = 0; i < 4; i++) { const c = document.createElement('canvas'); bl.push({ c: c, x: c.getContext('2d') }); }
     gfx.buildBg();
   };
-  /* Bestimmt die Größe von Spielfeld und Leinwand aus dem Fenster und schreibt die Maße nach gfx.view. */
+  /* Bestimmt die Größe von Spielfeld und Leinwand aus dem Fenster und schreibt die Maße nach gfx.view. gfx.fixed = [Breite,
+     Höhe]: das Spielfeld rechnet wie in einem Fenster dieser Größe, nur die Darstellung richtet sich nach dem echten (Zeitraffer). */
   gfx.resize = function () {
     const full = window.innerWidth || document.documentElement.clientWidth || 400;
     const vw = full - (document.body.classList.contains('testing') && full >= 760 ? 330 : 0);
     const vh = window.innerHeight || document.documentElement.clientHeight || 700;
-    V.H = Math.max(600, Math.min(860, Math.round(W * vh / vw)));
+    const fw = gfx.fixed ? gfx.fixed[0] : vw, fh = gfx.fixed ? gfx.fixed[1] : vh;
+    V.H = Math.max(600, Math.min(860, Math.round(W * fh / fw)));
     V.cssScale = Math.min(vw / W, vh / V.H);
     /* Waffenknöpfe unten: Größe nach Bühnenbreite; das Schiff bleibt oberhalb (bot = Höhe des Knopfstreifens in Spieleinheiten) */
-    const wb = Math.max(38, Math.min(60, Math.floor(W * V.cssScale * 0.125)));
-    stage.style.setProperty('--wb', wb + 'px'); V.bot = Math.max(28, Math.round((wb + 26) / V.cssScale));
+    const button = function (scale) { return Math.max(38, Math.min(60, Math.floor(W * scale * 0.125))); }, fs = gfx.fixed ? Math.min(fw / W, fh / V.H) : V.cssScale;
+    stage.style.setProperty('--wb', button(V.cssScale) + 'px'); V.bot = Math.max(28, Math.round((button(fs) + 26) / fs));
     stage.style.width = Math.floor(W * V.cssScale) + 'px';
     stage.style.height = Math.floor(V.H * V.cssScale) + 'px';
     const dpr = Math.min(window.devicePixelRatio || 1, 2);

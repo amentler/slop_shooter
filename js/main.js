@@ -31,6 +31,7 @@
                             Braucht ?view=werkstatt. Die Platznummer ist der Eintrag der Liste save.slots, nicht die Nummer der
                             Fassung am Schiff (Eintrag 0 = Hauptfassung, siehe SP.mountOrder).
          ?tab=haendler      öffnet in der Werkstatt den Reiter lager | werkbank | buch | haendler; dazu ?bank=, ?recipes=, ?dev=, ?build= (js/dev.js; schaltet das Speichern nicht ab)
+         ?feld=0            Zeitraffer in der Feldgröße des Fensters statt in der festen (520 × 900) – für Bilder im Handyformat
          ?seed=7            fester Zufall für ?test=…: Math.random wird unmittelbar vor dem Missionsstart durch einen festen
                             Zufallsgenerator (SP.rng) ersetzt. Der Zeitraffer (?sim=…) wird direkt nach dem Start gerechnet, ohne
                             ein Bild in Echtzeit davor; mit gleichem seed und gleicher Fenstergröße liefert er denselben Seitentitel.
@@ -93,6 +94,7 @@
     SP.fixSlots(); SP.fitSlots();
     if (q.get('view')) SP.ui.show(q.get('view'));
     if (q.get('test') !== null) {
+      if (q.get('sim') && q.get('feld') !== '0') SP.gfx.fixed = [520, 900];   // Zeitraffer: Ergebnis unabhängig von der Fenstergröße
       if (q.get('seed') !== null) SP.rng = Math.random = mulberry32(+q.get('seed') || 0);
       if (q.get('fx') !== null) SP.game.fxQuality(+q.get('fx'));
       if (q.get('bloom') === '0') s.bloom = false;
@@ -777,9 +779,12 @@
     const J1 = near(hp - e1.hp, 20 * SP.ENEMIES.hueter.ward.take); G.sys.kill(e2); for (let i = 0; i < 10; i++) ED.update(1 / 60); const hp2 = e1.hp; G.sys.damage(e1, 20, false); const J2 = near(hp2 - e1.hp, 20); G.stop();
     const TD = range(1), th = TD.spawnEnemy('elster', 200, 200); TD.S.pickups.push({ type: 'speed', x: 200, y: 230, t: 0 }); for (let i = 0; i < 60; i++) { TD.S.p.inv = 1; TD.update(1 / 60); }
     const J3 = !!th.loot && !TD.S.pickups.length; G.sys.kill(th); const J4 = TD.S.pickups.some(function (u) { return u.type === 'speed'; }); G.stop();
+    const FD = range(1), tf = FD.spawnEnemy('elster', 200, 200), own = JSON.stringify([s.inv, s.ups, s.gear, s.ships.vanguard.attrs]); FD.S.p.x = FD.S.p.tx = 380; FD.S.pickups.push({ type: 'speed', x: 60, y: 200, t: 0 });
+    for (let i = 0; i < 900 && !tf.dead; i++) { FD.S.p.inv = 1; FD.update(1 / 60); }
+    const J6 = tf.gone && !tf.loot && FD.S.pickups.length === 1 && FD.S.pickups[0].type === 'speed' && FD.S.pickups[0].y < 0 && own === JSON.stringify([s.inv, s.ups, s.gear, s.ships.vanguard.attrs]); G.stop();
     const KD = range(3), kp = KD.spawnEnemy('koppler', 200, 60); let arc = false; for (let i = 0; i < 240; i++) { KD.S.p.inv = 1; KD.update(1 / 60); arc = arc || KD.S.ebeams.some(function (b) { return G.sys.beamHot(b); }); }
     G.sys.kill(kp); KD.update(1 / 60); KD.update(1 / 60); const J5 = arc && kp.mate.solo && !KD.S.ebeams.length; G.stop();
-    ok('J Hüter schützt, solange er lebt; Elster gibt ihre Beute zurück; Koppler verliert mit dem Partner den Lichtbogen', J1 && J2 && J3 && J4 && J5);
+    ok('J Hüter schützt, solange er lebt; Elster lässt ihre Beute zurück, abgeschossen wie entkommen; Koppler verliert mit dem Partner den Lichtbogen', J1 && J2 && J3 && J4 && J5 && J6);
     s.credits = 0;
     }
     /* F: Alles im Flug Gefundene bleibt erhalten – geprüft im echten Speicher: nach jedem Ausgang wird neu geladen */

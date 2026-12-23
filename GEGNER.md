@@ -431,7 +431,7 @@ Stand 23.12.2026. Vorgabe des Auftraggebers: Gegner und Endgegner sollen sich de
 ### 8.3 Normale Gegner
 
 - Alle Typen sind neu gezeichnet: Drohne (Greifklauen), Jäger (Sichel), Schütze (Auge in drei Klingen), Kamikaze (Torpedo), Panzer (Rammbock mit Seitenplatten), Querläufer (Schwinge), Minenleger (Käfer), Bollwerk (Muschel), Spalter (zwei Hälften mit Plasmanaht), Brutschiff (Qualle), Stachel (Nadel), Geschütz.
-- Neu im Spiel: **Elster** (ab Mission 2) stiehlt kleine Upgrades, nie Waffen, und gibt sie beim Abschuss zurück. **Hüter** (ab 3) schützt die drei nächsten Gegner, sie nehmen nur 35 % Schaden. **Koppler** (ab 4) ist ein Paar mit Lichtbogen.
+- Neu im Spiel: **Elster** (ab Mission 2) stiehlt kleine Upgrades, die noch im Flug liegen, nie Waffen oder Besitz. Beim Abschuss lässt sie die Beute fallen; entkommt sie, fällt die Beute von oben wieder ins Bild. **Hüter** (ab 3) schützt die drei nächsten Gegner, sie nehmen nur 35 % Schaden. **Koppler** (ab 4) ist ein Paar mit Lichtbogen.
 - **Elitegegner**: 1,3-fach groß, 2,4-faches Leben, goldene Klammern, immer bewaffnet. Ein bis drei je Mission.
 - Schmuckteile (Beine, Fäden, Halsdornen, Wurzeln) sind dünn und dunkel und haben keine Trefferfläche.
 
