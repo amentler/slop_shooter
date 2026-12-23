@@ -16,8 +16,8 @@
   'use strict';
   const SP = window.SP, q = new URLSearchParams(location.search);
   if (q.get('dev') !== null) SP.devForce = q.get('dev') !== '0';
-  /* Die Seite kennt den Entwicklermodus an der Klasse dev am <body>: Elemente mit der Klasse devonly sind sonst verborgen. */
-  SP.syncDev = function () { if (document.body) document.body.classList.toggle('dev', SP.dev()); };
+  /* Die Seite kennt den Entwicklermodus an der Klasse devmode am <body>: Elemente mit der Klasse devonly sind sonst verborgen. */
+  SP.syncDev = function () { if (document.body) document.body.classList.toggle('devmode', SP.dev()); };
   SP.on('save', SP.syncDev);
 
   const bank = q.get('bank') !== null ? q.get('bank') : q.get('test') === null ? q.get('bench') : null, rec = q.get('recipes');

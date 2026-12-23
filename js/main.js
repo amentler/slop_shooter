@@ -808,13 +808,13 @@ s.recipes = {}; s.offer = []; SP.recipeList().slice(7).forEach(function (id) { S
     const W_df = SP.devForce; SP.devForce = null;
     const W_d0 = SP.dev(), W_g0 = act.devGive('rail').why;
     act.setDev(true);
-    const W_d1 = SP.dev() && document.body.classList.contains('dev') && SP.importSave(SP.exportSave()) && SP.save.dev === true;
+    const W_d1 = SP.dev() && document.body.classList.contains('devmode') && SP.importSave(SP.exportSave()) && SP.save.dev === true;
     s = SP.save; SP.ui.show('werkstatt'); SP.ui.wsTab('buch');
     const devN = all$('[data-act="devRecipe"]'), menuT = getComputedStyle(document.querySelector('#scr-menu [data-arg="test"]')).display;
     SP.devForce = false; SP.ui.render();
     const W_d2 = SP.dev() === false && all$('[data-act="devRecipe"]') === 0;
     SP.devForce = null; act.setDev(false); SP.ui.render();
-    ok('W Entwicklermodus: aus = keine Rezeptliste, kein Testgelände; an = alle Rezepte; ?dev= geht vor', W_d0 === false && W_g0 === 'locked' && W_d1 && devN === SP.recipeList().length && menuT !== 'none' && W_d2 && !SP.dev() && !document.body.classList.contains('dev') &&
+    ok('W Entwicklermodus: aus = keine Rezeptliste, kein Testgelände; an = alle Rezepte; ?dev= geht vor', W_d0 === false && W_g0 === 'locked' && W_d1 && devN === SP.recipeList().length && menuT !== 'none' && W_d2 && !SP.dev() && !document.body.classList.contains('devmode') &&
       all$('[data-act="devRecipe"]') === 0 && getComputedStyle(document.querySelector('#scr-menu [data-arg="test"]')).display === 'none' && act.buildRecipe('rail').why === 'unknown');
     SP.devForce = W_df;
     /* … und über die Oberfläche */

@@ -318,7 +318,7 @@ body.dragging .dock.narrow .detail, body.dragging .dock.short .detail { display:
    Handy zuerst: schmal liegen die Reiter unten am Daumen, mit offenem Reiter „Werkbank" oder „Händler" weicht das Schiff.
    Der Reiter „Werkbank" rollt nicht als Ganzes: oben Umschalter und Werkbank, in der Mitte rollt das Raster bzw. das
    Rezeptbuch, unten steht fest der Hauptknopf. Schrift hier nie unter 12 px, Ziele mindestens 44 px. */
-body:not(.dev) .devonly { display: none; }
+body:not(.devmode) .devonly { display: none; }
 body:has(#scr-panel.on[data-view="werkstatt"]) #toast { bottom: auto; top: calc(58px + env(safe-area-inset-top)); }
 .dock.narrow .dock-tabs { order: 9; border-bottom: 0; border-top: 1px solid rgba(var(--c-main-rgb),.3); padding-bottom: env(safe-area-inset-bottom); }
 .dock.narrow .dock-tab { min-height: 50px; border-bottom: 0; border-top: 2px solid transparent; }
@@ -328,7 +328,7 @@ body:has(#scr-panel.on[data-view="werkstatt"]) #toast { bottom: auto; top: calc(
 .dock-pane.p-werkbank, .dock-pane.p-haendler { padding: 0; overflow: hidden; }
 .dock-pane.p-werkbank.on, .dock-pane.p-haendler.on { display: flex; flex-direction: column; }
 .dock.narrow .dock-pane.p-werkbank, .dock.narrow .dock-pane.p-haendler { padding-bottom: 0; }
-.dock.narrow .dock-pane .inv { grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); gap: 6px; }
+.dock.narrow .dock-pane .inv { grid-template-columns: repeat(auto-fill, minmax(74px, 1fr)); gap: 6px; }
 /* Umschalter Werkbank | Rezeptbuch */
 .b-segs { flex: none; display: flex; gap: 6px; padding: 8px 10px 0; }
 .b-seg { flex: 1; min-height: 44px; padding: 0 6px; font: inherit; font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--c-dim); cursor: pointer;
@@ -389,7 +389,7 @@ body:has(#scr-panel.on[data-view="werkstatt"]) #toast { bottom: auto; top: calc(
 /* Kacheln in den Rastern von Werkbank und Händler: etwas höher, Schrift 12 px */
 .dock.narrow .dock-pane .tile, .b-grid .tile, .recs .tile, .sellgrid .tile, .book .tile { aspect-ratio: 1 / 1.36; }
 .dock.narrow .dock-pane .tile canvas, .b-grid .tile canvas, .recs .tile canvas, .sellgrid .tile canvas, .book .tile canvas { width: 62%; top: 3px; }
-.dock.narrow .dock-pane .t-name, .b-grid .t-name, .recs .t-name, .sellgrid .t-name, .book .t-name { font-size: 12px; letter-spacing: -.02em; bottom: 20px; left: 1px; right: 1px; hyphens: manual; overflow-wrap: break-word; }
+.dock.narrow .dock-pane .t-name, .b-grid .t-name, .recs .t-name, .sellgrid .t-name, .book .t-name { font-size: 12px; letter-spacing: -.03em; bottom: 20px; left: 1px; right: 1px; hyphens: manual; overflow-wrap: break-word; }
 .dock.narrow .dock-pane .t-name.long, .b-grid .t-name.long, .recs .t-name.long, .sellgrid .t-name.long, .book .t-name.long { letter-spacing: -.05em; }
 .dock.narrow .dock-pane .t-name.long { left: -6px; right: -6px; transform: scaleX(.86); }
 .dock.narrow .dock-pane .t-price, .b-grid .t-price, .recs .t-price, .sellgrid .t-price, .book .t-price { font-size: 12px; overflow: hidden; text-overflow: ellipsis; }
@@ -410,7 +410,7 @@ body:has(#scr-panel.on[data-view="werkstatt"]) #toast { bottom: auto; top: calc(
 .rec-b { flex: none; display: flex; gap: 6px; } .rec-b .btn { min-width: 48px; min-height: 44px; padding: 6px 10px; } .rec-b .lock { font-size: 12px; text-align: center; }
 .book .card { border-left-color: rgba(var(--c-line-rgb),.4); } .book h4 { margin-top: 16px; }
 /* Verkaufsfläche */
-.sellzone { --tint: var(--c-credits); flex: none; display: block; width: auto; min-height: 64px; margin: 8px 10px 0; padding: 9px 10px; font: inherit; text-align: center; color: var(--c-text); cursor: pointer;
+.sellzone { --tint: var(--c-credits); flex: none; display: block; width: calc(100% - 20px); min-height: 64px; margin: 8px 10px 0; padding: 9px 10px; font: inherit; text-align: center; color: var(--c-text); cursor: pointer;
   background: rgba(var(--c-card-rgb),.6); border: 2px dashed color-mix(in srgb, var(--c-credits) 55%, transparent); border-radius: var(--r-xl); }
 .sellzone b { display: block; font-size: 15px; color: var(--c-text-hi); } .sellzone small { display: block; font-size: 12px; color: var(--c-dim); }
 .sellzone.offer { border-style: solid; border-color: var(--tint); }
