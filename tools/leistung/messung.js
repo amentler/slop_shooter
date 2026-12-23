@@ -6,7 +6,7 @@
   if (window.top !== window || window.MESS) return;
   const M = window.MESS = {};
   let gate = true, held = null;
-  const raf = window.requestAnimationFrame.bind(window), caf = window.cancelAnimationFrame.bind(window);
+  const raf = window.__raf = window.requestAnimationFrame.bind(window), caf = window.cancelAnimationFrame.bind(window);
   /* Solange das Tor zu ist, laufen Bilder nur auf Befehl der Messung. */
   window.requestAnimationFrame = function (fn) { if (!gate) return raf(fn); held = fn; return -1; };
   window.cancelAnimationFrame = function (id) { if (id === -1) held = null; else caf(id); };

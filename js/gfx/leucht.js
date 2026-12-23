@@ -13,7 +13,7 @@
   const SP = window.SP, gfx = SP.gfx, V = gfx.view, W = V.W;
   const N = 4096, WENIG = 16, RAND = 8;   // Scheiben je Zug; bis WENIG lohnt der Umweg nicht; RAND = Zugabe für das Wackeln
   const buf = new ArrayBuffer(N * 80), F = new Float32Array(buf), U = new Uint32Array(buf);   // 4 Ecken zu 20 Byte: Ort, Lage in der Scheibe, Farbe
-  const D = new Float32Array(N * 4), K = new Array(N);   // x, y, r, a und Farbe je Scheibe
+  const D = new Float32Array(N * 6), K = new Array(N);   // x, y, r, a, dx, dy und Farbe; dx, dy ungleich 0 = Strich der Breite r
   let n = 0, rauch = false, cv = null, g = null, geht = null, uM = null, x0, y0, x1, y1;
   const L = gfx.leucht = { offen: false, letzte: 0, flaeche: 0, sparen: 1 };   // letzte/flaeche: Scheiben und Fläche (in Spielfeldern) des letzten Bildes; sparen: Auflösung der Schicht (Qualitätsstufe)
 
@@ -44,7 +44,7 @@
 
   /* ---------- WebGL ---------- */
   const VS = 'attribute vec2 p;attribute vec2 l;attribute vec4 f;uniform vec4 m;varying vec2 vl;varying vec4 vf;void main(){vl=l;vf=f;gl_Position=vec4(p*m.xy+m.zw,0.,1.);}';
-  const FS = 'precision mediump float;varying vec2 vl;varying vec4 vf;void main(){float d=length(vl);float a=d<.4?1.-d*1.3725:max(0.,(1.-d)*.7516);a*=vf.a;gl_FragColor=vec4(vf.rgb*a,a);}';   // Verlauf wie in L.bild
+  const FS = 'precision mediump float;varying vec2 vl;varying vec4 vf;void main(){float d=length(vl);float a=vl.x>5.?1.-smoothstep(.5,1.,abs(vl.y)):d<.4?1.-d*1.3725:max(0.,(1.-d)*.7516);a*=vf.a;gl_FragColor=vec4(vf.rgb*a,a);}';   // Verlauf wie in L.bild
   function bauen() {
     geht = false;
     try {
@@ -82,10 +82,18 @@
   };
   L.scheibe = function (x, y, r, col, a) {
     if (!(a > 0.003) || !(r > 0) || x + r < -RAND || x - r > W + RAND || y + r < -RAND || y - r > V.H + RAND || n >= N) return;
-    const o = n * 4;
-    D[o] = x; D[o + 1] = y; D[o + 2] = r; D[o + 3] = a > 1 ? 1 : a; K[n++] = col;
+    const o = n * 6;
+    D[o] = x; D[o + 1] = y; D[o + 2] = r; D[o + 3] = a > 1 ? 1 : a; D[o + 4] = D[o + 5] = 0; K[n++] = col;
     if (x - r < x0) x0 = x - r; if (x + r > x1) x1 = x + r; if (y - r < y0) y0 = y - r; if (y + r > y1) y1 = y + r;
     fl += r * r * 4;
+  };
+  /* Leuchtstrich (Funke, Glutpunkt) von (x, y) nach (x + dx, y + dy), Breite b. */
+  L.strich = function (x, y, dx, dy, b, col, a) {
+    if (!(a > 0.003) || x < -RAND || x > W + RAND || y < -RAND || y > V.H + RAND || n >= N) return;
+    const o = n * 6;
+    D[o] = x; D[o + 1] = y; D[o + 2] = b; D[o + 3] = a > 1 ? 1 : a; D[o + 4] = dx; D[o + 5] = dy || 0.001; K[n++] = col;
+    if (Math.min(x, x + dx) - 2 < x0) x0 = Math.min(x, x + dx) - 2; if (Math.max(x, x + dx) + 2 > x1) x1 = Math.max(x, x + dx) + 2;
+    if (Math.min(y, y + dy) - 2 < y0) y0 = Math.min(y, y + dy) - 2; if (Math.max(y, y + dy) + 2 > y1) y1 = Math.max(y, y + dy) + 2;
   };
   L.ende = function (c) {
     if (!L.offen) return;
@@ -93,15 +101,28 @@
     if (!n) return;
     c.globalCompositeOperation = rauch ? 'source-over' : 'lighter';
     if (!geht || n <= WENIG) {
-      for (let i = 0; i < n; i++) { const o = i * 4, r = D[o + 2]; c.globalAlpha = D[o + 3]; c.drawImage(L.bild(K[i]), D[o] - r, D[o + 1] - r, r * 2, r * 2); }
+      for (let i = 0; i < n; i++) {
+        const o = i * 6, r = D[o + 2]; c.globalAlpha = D[o + 3];
+        if (D[o + 5]) { c.strokeStyle = K[i]; c.lineWidth = r; c.beginPath(); c.moveTo(D[o], D[o + 1]); c.lineTo(D[o] + D[o + 4], D[o + 1] + D[o + 5]); c.stroke(); }
+        else c.drawImage(L.bild(K[i]), D[o] - r, D[o + 1] - r, r * 2, r * 2);
+      }
     } else {
-      const s = Math.min(1, V.scale > 1.3 ? V.scale / 2 : V.scale) * L.sparen, w = Math.ceil((W + 2 * RAND) * s), h = Math.ceil((V.H + 2 * RAND) * s);   // höchstens 1 Bildpunkt je Spieleinheit
+      const s = Math.min(1.5, V.scale * 0.75) * L.sparen, w = Math.ceil((W + 2 * RAND) * s), h = Math.ceil((V.H + 2 * RAND) * s);
       if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
       g.viewport(0, 0, w, h); g.clear(g.COLOR_BUFFER_BIT);
       g.blendFunc(g.ONE, rauch ? g.ONE_MINUS_SRC_ALPHA : g.ONE);
       g.uniform4f(uM, 2 * s / w, -2 * s / h, 2 * s * RAND / w - 1, 1 - 2 * s * RAND / h);
       for (let i = 0; i < n; i++) {
-        const o = i * 4, x = D[o], y = D[o + 1], r = D[o + 2], k = (pack(K[i]) | (D[o + 3] * 255 + 0.5 | 0) << 24) >>> 0, q = i * 20;
+        const o = i * 6, x = D[o], y = D[o + 1], r = D[o + 2], k = (pack(K[i]) | (D[o + 3] * 255 + 0.5 | 0) << 24) >>> 0, q = i * 20;
+        if (D[o + 5]) {   // Strich: Rechteck in Laufrichtung, weiche Kanten; dünner als ein Bildpunkt = blasser
+          const dx = D[o + 4], dy = D[o + 5], l = Math.sqrt(dx * dx + dy * dy), px = 1.4 / s, h = Math.max(r, px) * 0.68, ux = dx / l * h, uy = dy / l * h;
+          const j = r < px ? (pack(K[i]) | (D[o + 3] * 255 * r / px + 0.5 | 0) << 24) >>> 0 : k, ax = x - ux * 0.6, ay = y - uy * 0.6, bx = x + dx + ux * 0.6, by = y + dy + uy * 0.6;
+          F[q] = ax + uy; F[q + 1] = ay - ux; F[q + 2] = 9; F[q + 3] = -1; U[q + 4] = j;
+          F[q + 5] = bx + uy; F[q + 6] = by - ux; F[q + 7] = 9; F[q + 8] = -1; U[q + 9] = j;
+          F[q + 10] = ax - uy; F[q + 11] = ay + ux; F[q + 12] = 9; F[q + 13] = 1; U[q + 14] = j;
+          F[q + 15] = bx - uy; F[q + 16] = by + ux; F[q + 17] = 9; F[q + 18] = 1; U[q + 19] = j;
+          continue;
+        }
         F[q] = x - r; F[q + 1] = y - r; F[q + 2] = -1; F[q + 3] = -1; U[q + 4] = k;
         F[q + 5] = x + r; F[q + 6] = y - r; F[q + 7] = 1; F[q + 8] = -1; U[q + 9] = k;
         F[q + 10] = x - r; F[q + 11] = y + r; F[q + 12] = -1; F[q + 13] = 1; U[q + 14] = k;

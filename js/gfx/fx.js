@@ -591,15 +591,25 @@
       if (dx * dx + dy * dy < 1600) a *= 0.5;
       LEUCHT.scheibe(p.x, p.y, r, ramp[Math.min(ramp.length - 1, Math.sqrt(age) * ramp.length | 0)], a);   // Wurzel: schnell aus dem Weiß in die Farbe
     }
-    LEUCHT.ende(c);   // hier auflegen: Glut, Trümmer und Funken liegen darüber
     for (i = 0; i < n; i++) {   // Glut: eckige Punkte, flackern
       p = P[i];
       if (p.k !== EMBER || p.d > 0) continue;
       rest = p.life / p.max;
-      c.globalAlpha = Math.min(1, rest * 3) * (0.7 + 0.3 * Math.sin(clock * 30 + p.rot)) * damp;
-      c.fillStyle = p.c || '#ffb03d';
-      c.fillRect(p.x - p.r0 / 2, p.y - p.r0 / 2, p.r0, p.r0);
+      LEUCHT.strich(p.x - p.r0 * 0.3, p.y, p.r0 * 0.6, 0, p.r0, p.c || '#ffb03d', Math.min(1, rest * 3) * (0.7 + 0.3 * Math.sin(clock * 30 + p.rot)) * damp);
     }
+    for (i = 0; i < n; i++) {   // Funken mit Schweif
+      p = P[i];
+      if (p.k !== SPARK || p.d > 0) continue;
+      rest = p.life / p.max;
+      let tx = p.vx * 0.035, ty = p.vy * 0.035;
+      const l2 = tx * tx + ty * ty;
+      if (l2 > 400) { const f = 20 / Math.sqrt(l2); tx *= f; ty *= f; }
+      const b = 0.7 + 1.7 * rest, ty1 = -ty - 0.5, col = p.c || '#ffffff';
+      if (wide) LEUCHT.strich(p.x, p.y, -tx, ty1, b * 3, col, rest * 0.25 * damp);
+      LEUCHT.strich(p.x, p.y, -tx, ty1, b, col, Math.min(1, rest * 1.6) * damp);
+    }
+    LEUCHT.ende(c);   // alles Weiche und Feine in einem Zug; Trümmer liegen darüber
+    c.lineCap = 'round';
     c.lineJoin = 'round';
     for (i = 0; i < n; i++) {   // Trümmer
       p = P[i];
@@ -625,19 +635,6 @@
         c.fillStyle = '#40291c'; c.fill(); c.strokeStyle = p.c; c.lineWidth = 1.2; c.stroke();
         c.globalCompositeOperation = 'lighter';
       } else { c.strokeStyle = p.c; c.lineWidth = 1.4; c.stroke(); }
-    }
-    c.lineCap = 'round';
-    for (i = 0; i < n; i++) {   // Funken mit Schweif
-      p = P[i];
-      if (p.k !== SPARK || p.d > 0) continue;
-      rest = p.life / p.max;
-      let tx = p.vx * 0.035, ty = p.vy * 0.035;
-      const l2 = tx * tx + ty * ty;
-      if (l2 > 400) { const f = 20 / Math.sqrt(l2); tx *= f; ty *= f; }
-      c.strokeStyle = p.c || '#ffffff';
-      c.beginPath(); c.moveTo(p.x, p.y); c.lineTo(p.x - tx, p.y - ty - 0.5);
-      if (wide) { c.globalAlpha = rest * 0.25 * damp; c.lineWidth = (0.7 + 1.7 * rest) * 3; c.stroke(); }
-      c.globalAlpha = Math.min(1, rest * 1.6) * damp; c.lineWidth = 0.7 + 1.7 * rest; c.stroke();
     }
     c.globalAlpha = 1;
   };
