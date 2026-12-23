@@ -2,6 +2,7 @@
 (function () {
   'use strict';
   const SP = window.SP;
+  const FX = SP.fx;       // Effekte (js/gfx/fx.js): eigener Zufall, kein Einfluss auf die Simulation
   const W = 400;          // logische Spielfeldbreite
   let H = 700;            // logische Höhe, passt sich dem Seitenverhältnis an
   const TAU = Math.PI * 2;
@@ -126,6 +127,7 @@
     scale = cv.width / W;
     let d = 2;
     bl.forEach(function (b) { b.c.width = Math.max(2, cv.width / d | 0); b.c.height = Math.max(2, cv.height / d | 0); d *= 2; });
+    FX.view(W, H);
     if (S) { clampTarget(S.p); if (paused || S.ended) render(); }
   }
   function clampTarget(p) {
@@ -188,7 +190,7 @@
     S = {
       idx: idx, L: L, st: st, ship: SP.SHIPS[save.ship], shipId: save.ship,
       test: test, weapons: test ? SP.loadout(testKeys(), st, testCoKey()) : SP.shipLoadout(st), extra: {}, loot: [], aimA: -Math.PI / 2, queue: queue, qi: 0, t: 0,
-      enemies: [], pb: [], eb: [], parts: [], rings: [], texts: [], beams: [],
+      enemies: [], pb: [], eb: [], texts: [], beams: [],
       boss: null, bossSpawned: false, credits: 0, kills: 0,
       over: null, overT: 0, ended: false, shake: 0, banner: null,
       up: Object.keys(SP.PICKUPS).reduce(function (o, k) { o[k] = 0; return o; }, {}),
@@ -197,6 +199,7 @@
            sDelay: 0, inv: 0, fireT: 0.3, cd: 0, cdMax: st.cd, heat: 0, overheat: false, energy: st.energyCap, pf: 1, reflectT: 0, skill: null, skillT: 0, dead: false, flash: 0 }
     };
     S.banner = { txt: L.name.toUpperCase(), life: 2.2 };
+    FX.reset(S, W, H);
     SP.audio.begin();
     initTerrain();
     paused = false; drag = null;
@@ -244,17 +247,14 @@
   function fan(x, y, center, n, arc, sp, o) {
     for (let i = 0; i < n; i++) eShot(x, y, center + (n > 1 ? (i / (n - 1) - 0.5) * arc : 0), sp, o);
   }
-  function explosion(x, y, color, n, power) {
-    for (let i = 0; i < n; i++) {
-      const a = Math.random() * TAU, v = rand(40, 60 + power * 6), l = rand(0.25, 0.7);
-      S.parts.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: l, max: l, color: Math.random() < 0.3 ? '#ffffff' : color });
-    }
-    S.rings.push({ x: x, y: y, r: 4, max: power * 2.6, life: 0.4, t: 0.4, color: color });
-  }
-  function ring(x, y, max, color, life) { S.rings.push({ x: x, y: y, r: 4, max: max, life: life || 0.45, t: life || 0.45, color: color }); }
+  /* Effekte leben in SP.fx (js/gfx/fx.js). explosion und ring behalten ihre Signatur für alle bisherigen Aufrufer. */
+  function explosion(x, y, color, n, power) { FX.boom(x, y, color, FX.stageOf(power), power); }
+  function ring(x, y, max, color, life, o) { FX.ring(x, y, max, color, life, o); }
+  /* Schaden ohne weißes Aufblitzen (Brand, Strahl): sonst wäre der Gegner dauerhaft weiß. */
+  function dot(e, d) { const f = e.flash; damage(e, d, false); e.flash = f; }
   function text(x, y, txt, color, big) {
     if (S.texts.length > 45) S.texts.shift();
-    S.texts.push({ x: x, y: y, txt: txt, color: color, big: big, life: 0.65 });
+    S.texts.push({ x: x, y: y, txt: txt, color: color, big: big, life: big === 2 ? 0.8 : 0.65, t0: S.t });
   }
 
   function spawnEnemy(type, x, y) {
@@ -277,7 +277,7 @@
 
   /* ---------- Schaden ---------- */
   function flushDmg(e) {
-    if (e.acc >= 0.5) text(e.x + rand(-8, 8), e.y - e.r - 2, String(Math.round(e.acc)), e.accCrit ? '#ffe14d' : '#ffffff', e.accCrit);
+    if (e.acc >= 0.5) text(e.x + rand(-8, 8), e.y - e.r - 2, String(Math.round(e.acc)), e.accCrit ? '#ffe14d' : '#ffffff', e.accCrit ? 2 : false);   // 2 = Krit: groß, mit Kontur, springt auf
     e.acc = 0; e.accCrit = false; e.accT = 0.22;
   }
   function damage(e, d, crit) {
@@ -305,13 +305,13 @@
     dropCoins(e.x, e.y, c, e.boss); S.kills++;
     if (!e.boss && S.dropT <= 0 && e.y > 20 && e.y < H - 120) dropPickup(e.x, e.y);
     if (e.boss) {
-      for (let i = 0; i < 6; i++) explosion(e.x + rand(-50, 50), e.y + rand(-35, 35), i % 2 ? '#ffffff' : e.def.color, 26, 40);
+      FX.bossBoom(e.x, e.y, e.def.color);
       S.shake = 16; S.boss = null; S.eb.length = 0;
       SP.audio.music('none');
       S.enemies.forEach(function (o) { if (!o.dead) kill(o); });
       if (!S.over) { S.over = 'win'; S.overT = 2.6; S.banner = { txt: 'MISSION ERFÜLLT', life: 2.6 }; }
     } else {
-      explosion(e.x, e.y, e.def.color, 12, e.r);
+      FX.kill(e);
       if (e.def.split) splitEnemy(e);
       S.shake = Math.max(S.shake, 2);
     }
@@ -423,14 +423,14 @@
   function hurt(d) {
     const p = S.p;
     if (S.test || p.dead || p.inv > 0 || p.skill === 'schild' || p.skill === 'phase' || S.over) return;
-    p.sDelay = S.st.sDelay; p.inv = 0.35; p.flash = 0.25; S.shake = Math.max(S.shake, 7);
+    p.sDelay = S.st.sDelay; p.inv = 0.35; p.flash = 0.25; S.shake = Math.max(S.shake, 7); FX.stop(0.06);
     SP.audio.play(p.shield >= d ? 'shieldHit' : 'hullHit');
     if (p.shield > 0) { const a = Math.min(p.shield, d); p.shield -= a; d -= a; }
     p.hull -= d;
     if (p.hull <= 0) {
       p.hull = 0; p.dead = true;
       SP.audio.play('playerBoom'); SP.audio.music('none');
-      explosion(p.x, p.y, S.ship.color, 50, 36); explosion(p.x, p.y, '#ffffff', 20, 22);
+      FX.playerBoom(p.x, p.y, S.ship.color);
       S.shake = 18; S.over = 'lose'; S.overT = 1.9;
     }
   }
@@ -457,9 +457,10 @@
   function drawShot(c, b, t) {
     const g = b.tg || NOTAG, col = b.rb ? rainbow(t, b.ph) : b.color, c2 = b.c2 || '#ffffff', c3 = b.c3 || '#ff3d2e', ph = b.ph || 0;
     if (b.form === 'flame') {
-      const k = b.life / b.max, r = b.r * (1 + 2.2 * (1 - k));
-      c.globalAlpha = 0.5 * k; c.fillStyle = k > 0.6 ? c2 : k > 0.3 ? col : c3;
-      c.beginPath(); c.arc(b.x, b.y, r, 0, TAU); c.fill();
+      /* weiche Feuerwolke: wächst und dunkelt von der Kernfarbe über die Waffenfarbe nach Dunkelrot ab */
+      const k = b.life / b.max, r = b.r * (1.2 + 3 * (1 - k));
+      FX.glow(c, b.x, b.y, r, k > 0.72 ? c2 : k > 0.42 ? col : k > 0.18 ? c3 : '#5a1408', 0.6 * Math.pow(k, 0.7));
+      if (k > 0.72) FX.glow(c, b.x, b.y, r * 0.5, '#ffffff', 0.5 * k);
       return;
     }
     const sp = Math.sqrt(b.vx * b.vx + b.vy * b.vy) || 1, ux = b.vx / sp, uy = b.vy / sp, r = b.r, x = b.x, y = b.y;
@@ -511,6 +512,7 @@
     }
     if (g.rakete && b.form !== 'orb') {   // Raketenkörper mit Spitze, Leitwerk und Triebwerksflamme
       const L = r * 3.4, w = r * 0.95, fx = x - ux * L, fy = y - uy * L, fl = r * (2 + Math.sin(t * 50 + ph));
+      FX.glow(c, fx, fy, r * 2.5, c3, 0.8);   // Leuchten am Heck
       c.globalAlpha = 0.85; c.fillStyle = c3; c.beginPath(); c.moveTo(fx - uy * w * 0.8, fy + ux * w * 0.8); c.lineTo(fx + uy * w * 0.8, fy - ux * w * 0.8); c.lineTo(fx - ux * fl, fy - uy * fl); c.fill();
       c.globalAlpha = 0.95; c.strokeStyle = col; c.lineWidth = w * 2; c.lineCap = 'butt'; c.beginPath(); c.moveTo(x, y); c.lineTo(fx, fy); c.stroke(); c.lineCap = 'round';
       c.fillStyle = c2; c.globalAlpha = 1; c.beginPath(); c.moveTo(x + ux * r * 1.9, y + uy * r * 1.9); c.lineTo(x - uy * w, y + ux * w); c.lineTo(x + uy * w, y - ux * w); c.fill();
@@ -569,7 +571,10 @@
         else { c.beginPath(); c.moveTo(px - uy * w, py + ux * w); c.lineTo(px + uy * w, py - ux * w); c.stroke(); }
       }
     }
-    c.fillStyle = col; c.globalAlpha = 0.7; c.beginPath(); c.arc(ex, ey, bm.half + 4 + rand(0, 3), 0, TAU); c.fill();
+    const jit = FX.rand();
+    FX.glow(c, ox, oy, 7 + 3 * jit, c2, 0.85);                                   // Mündung
+    FX.glow(c, ex, ey, (3 * bm.half + 8) * (0.85 + 0.3 * jit), col, 0.8);         // Einschlag: farbiger Hof, heller Kern
+    FX.glow(c, ex, ey, (1.5 * bm.half + 4) * (0.85 + 0.3 * jit), c2, 0.95);
   }
 
   /* ---------- Icons fürs Inventar ----------
@@ -633,10 +638,10 @@
         b.vx = Math.cos(a) * sp; b.vy = Math.sin(a) * sp;
       }
     }
+    if (b.rocket) FX.rocketTrail(b, dt);
     if (b.rocket && sp < b.vmax) {
       const k = 1 + 2.4 * dt;
       b.vx *= k; b.vy *= k; sp *= k;
-      if (Math.random() < dt * 40) S.parts.push({ x: b.x, y: b.y, vx: -b.vx * 0.15 + rand(-20, 20), vy: -b.vy * 0.15 + rand(-20, 20), life: 0.25, max: 0.25, color: b.c3 || '#ffb01a' });
     }
     if (b.wave) {   // seitlicher Versatz als Differenz zweier Sinuswerte, damit die Grundrichtung erhalten bleibt
       const f = 11, d = (Math.sin(f * (b.age + dt)) - Math.sin(f * b.age)) * b.wave;
@@ -649,6 +654,7 @@
     const p = S.p, n = w.count, a0 = w.aim ? S.aimA : w.aimR ? snipeAngle(w) : -Math.PI / 2;
     if (w.charge) { w.flashT = 0.22; w.flashA = a0; S.shake = Math.max(S.shake, 3); }
     SP.audio.shot(w);
+    FX.muzzle(w, p.x, p.y - 16, a0, S.t);   // a0 = tatsächlicher Schusswinkel (auch Scharfschützengewehr und Kanone)
     for (let i = 0; i < n; i++) {
       const a = a0 + (n > 1 ? (i / (n - 1) - 0.5) * w.arc : 0) + rand(-w.jitter, w.jitter);
       const flame = w.form === 'flame';
@@ -730,18 +736,14 @@
     SP.audio.play('hit');
     if (b.burn && !e.dead) { e.burn = Math.max(e.burn, b.burn); e.burnT = 3; }
     if (b.explode) {
-      ring(b.x, b.y, b.explode, b.color, 0.3);
+      FX.blast(b.x, b.y, b.explode, b);
       for (const o of S.enemies) {
         if (o === e || o.dead || o.y < -o.r) continue;
         const dx = o.x - b.x, dy = o.y - b.y, rr = b.explode + o.r;
         if (dx * dx + dy * dy < rr * rr) damage(o, d * 0.5, false);
       }
     }
-    if (b.form !== 'flame')
-      for (let i = 0; i < 3; i++) {
-        const a = Math.random() * TAU, v = rand(40, 130), l = rand(0.12, 0.28);
-        S.parts.push({ x: b.x, y: b.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: l, max: l, color: b.color });
-      }
+    FX.hit(b, e, crit, d);
   }
   function updateBeam(dt, boost, w) {
     const p = S.p, n = w.count, oy = p.y - 16, bx = p.x, a0 = w.aim ? S.aimA : w.aimR ? snipeAngle(w) : -Math.PI / 2;
@@ -761,16 +763,14 @@
       while (hits.length && hits[hits.length - 1].d - hits[hits.length - 1].e.r > tl) hits.pop();
       let len = H + 200, cnt = 0;
       for (const h of hits) {
-        damage(h.e, dps * dt, false);
+        dot(h.e, dps * dt);
         if (w.burn && !h.e.dead) { h.e.burn = Math.max(h.e.burn, w.burn); h.e.burnT = 3; }
-        if (Math.random() < 0.5) {
-          const l = rand(0.1, 0.25), sa = Math.random() * TAU;
-          S.parts.push({ x: h.e.x + rand(-half, half), y: h.e.y + h.e.r * 0.5, vx: Math.cos(sa) * 90, vy: Math.sin(sa) * 90, life: l, max: l, color: w.color });
-        }
+        FX.beamTouch(h.e, bx + dx * h.d, oy + dy * h.d, dx, dy, w, dt, S.t);
         cnt++;
         if (cnt > w.pierce) { len = Math.max(10, h.d - h.e.r * 0.4); break; }
       }
       if (len > tl) len = tl;
+      FX.beam(bx, oy, dx, dy, len, len < H + 200, half, w, dt);
       S.beams.push({ a: a, len: len, half: half, x: bx, y: oy, color: w.color, c2: w.c2, c3: w.c3, tg: w.tg, rb: w.rb });
     }
   }
@@ -804,7 +804,7 @@
     S.eb = S.eb.filter(function (b) {
       const dx = b.x - x, dy = b.y - y;
       if (dx * dx + dy * dy > r * r) return true;
-      S.parts.push({ x: b.x, y: b.y, vx: 0, vy: -30, life: 0.3, max: 0.3, color: b.color });
+      FX.pop(b.x, b.y, b.color);
       return false;
     });
   }
@@ -935,7 +935,7 @@
     mine: function (e, dt, d) {
       e.y += d.speed * dt; e.rot += 1.2 * dt;
       if (e.t < d.fuse) return;
-      e.dead = true; e.gone = true; explosion(e.x, e.y, d.color, 14, 16);
+      e.dead = true; e.gone = true; FX.boom(e.x, e.y, '#ff7a2e', 1, e.r, { ringMax: 40 });
       if (!S.p.dead && e.y < H) for (let i = 0; i < d.blast.n; i++) eShot(e.x, e.y, i / d.blast.n * TAU + 0.39, d.blast.speed, { color: '#ffb03d' });
     },
     /* Bollwerk: Schild zu = unverwundbar; öffnet zum Feuern und ist dann verwundbar */
@@ -1261,14 +1261,14 @@
   function pbTerrain(b) {
     if (!S.ter.length || !terrainHit(b.x, b.y, 2)) return false;
     if (b.explode) {
-      ring(b.x, b.y, b.explode, b.color, 0.3);
+      FX.blast(b.x, b.y, b.explode, b);
       for (const o of S.enemies) {
         if (o.dead || o.y < -o.r) continue;
         const dx = o.x - b.x, dy = o.y - b.y, rr = b.explode + o.r;
         if (dx * dx + dy * dy < rr * rr) damage(o, b.dmg * 0.5, false);
       }
     }
-    if (b.form !== 'flame') { const l = rand(0.12, 0.25); S.parts.push({ x: b.x, y: b.y, vx: rand(-60, 60), vy: rand(20, 90), life: l, max: l, color: b.color }); }
+    FX.wallHit(b);
     return true;
   }
   /* Gegnergeschoss endet am Gelände (Geschützfeuer ist kurz frei vom eigenen Sockel). */
@@ -1409,7 +1409,8 @@
   function drawSolid(c, e, col) {
     if (e.def.solid === 'rock') {
       drawRock(c, e.x, e.y, e.r / ROCK_HIT, e.rot, false, e.v | 0);
-      if (e.flash > 0 || e.burnT > 0) { c.globalAlpha = 0.35; c.fillStyle = e.flash > 0 ? '#ffffff' : '#ff8a3d'; c.beginPath(); c.arc(e.x, e.y, e.r * 0.9, 0, TAU); c.fill(); c.globalAlpha = 1; }
+      if (e.flash > 0) { c.globalAlpha = 0.35; c.fillStyle = '#ffffff'; c.beginPath(); c.arc(e.x, e.y, e.r * 0.9, 0, TAU); c.fill(); c.globalAlpha = 1; }
+      fxBody(c, e);
       return;
     }
     c.save(); c.translate(e.x, e.y);
@@ -1419,15 +1420,21 @@
     c.fillStyle = '#232c48'; c.fillRect(2, -4, 18, 8); c.lineWidth = 1.5; c.strokeRect(2, -4, 18, 8);
     if (e.fireT < 0.45 && e.y > 20 && e.y < H * 0.8) { c.fillStyle = '#ffffff'; c.beginPath(); c.arc(21, 0, 3.2, 0, TAU); c.fill(); }   // lädt: Mündung glüht
     c.fillStyle = col; c.beginPath(); c.arc(0, 0, 4.5, 0, TAU); c.fill();
-    if (e.burnT > 0) { c.globalAlpha = 0.35; c.fillStyle = '#ff8a3d'; c.beginPath(); c.arc(0, 0, e.r * 0.8, 0, TAU); c.fill(); }
     c.restore();
+    fxBody(c, e);
+  }
+  /* Brand- und Strahlzustand über dem Körper: legt den Umriss als Pfad an, FX.body zeichnet Verkohlung und Kantenglühen. */
+  function fxBody(c, e) {
+    if (!(e.burnT > 0) && !(e.charEnd > S.t) && !(e.beamEnd > S.t)) return;
+    if (e.def.solid) { c.beginPath(); c.arc(e.x, e.y, e.r, 0, TAU); } else poly(c, SHAPES[e.type], e.x, e.y, 1, e.rot);
+    FX.body(c, e, S.t);
   }
 
   /* ---------- Simulation ---------- */
   function update(dt) {
     const p = S.p, st = S.st;
     S.t += dt;
-    if (S.shake > 0) S.shake = Math.max(0, S.shake - 40 * dt);
+    if (S.shake > 0) S.shake = Math.max(0, S.shake - 22 * dt);
     if (S.banner) { S.banner.life -= dt; if (S.banner.life <= 0) S.banner = null; }
 
     /* Wellen */
@@ -1548,7 +1555,7 @@
     for (const b of S.pb) {
       if (b.homing || b.rocket || b.wave) steerShot(b, dt);
       b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
-      if (b.form === 'flame') { b.vx *= 1 - 1.6 * dt; b.vy *= 1 - 1.6 * dt; }
+      if (b.form === 'flame') { b.vx *= 1 - 1.6 * dt; b.vy *= 1 - 1.6 * dt; FX.flameShot(b, dt); }
       if (b.life <= 0 || b.y < -30 || b.y > H + 30 || b.x < -30 || b.x > W + 30) { b.dead = true; continue; }
       const br = b.form === 'flame' ? b.r * (1 + 2.2 * (1 - b.life / b.max)) : b.r;
       for (const e of S.enemies) {
@@ -1603,9 +1610,9 @@
         if (e.y > H + 50 || e.x < -60 || e.x > W + 60) { e.dead = true; e.gone = true; continue; }
       }
       if (e.burnT > 0) {
-        e.burnT -= dt; damage(e, e.burn * dt, false);
+        e.burnT -= dt; dot(e, e.burn * dt);
         if (e.dead) continue;
-        if (Math.random() < 0.3) { const l = rand(0.2, 0.4); S.parts.push({ x: e.x + rand(-e.r, e.r) * 0.6, y: e.y, vx: rand(-15, 15), vy: rand(-70, -30), life: l, max: l, color: '#ff8a3d' }); }
+        FX.burn(e, dt);
         if (e.burnT <= 0) e.burn = 0;
       }
       e.accT -= dt;
@@ -1622,7 +1629,7 @@
         const w = S.wings[wi], dx = e.x - w.x, dy = e.y - w.y, rr = e.r + 6;
         if (dx * dx + dy * dy < rr * rr) {
           S.wings.splice(wi, 1);
-          explosion(w.x, w.y, S.ship.color, 14, 12); SP.audio.play('boom');
+          FX.boom(w.x, w.y, S.ship.color, 1, 10, { extra: 6, shake: 5 }); ring(w.x, w.y, 40, '#ff5566', 0.25); SP.audio.play('boom');
           S.texts.push({ x: w.x, y: w.y - 10, txt: 'WINGMAN VERLOREN', color: '#ff5566', big: true, life: 1.2 });
           if (!e.boss) { kill(e); break; }
         }
@@ -1673,14 +1680,13 @@
     }
     S.pickups = S.pickups.filter(alive);
 
-    /* Effekte */
-    for (const q of S.parts) { q.x += q.vx * dt; q.y += q.vy * dt; q.vx *= 1 - 2 * dt; q.vy *= 1 - 2 * dt; q.life -= dt; }
-    for (const r of S.rings) { r.life -= dt; r.r = r.max * (1 - Math.pow(r.life / r.t, 2)); }
+    /* Effekte: Partikel, Rauch, Ringe, Zeitplan, Bildblitz laufen in FX.update */
+    for (const b of S.pb) if (b.dead && b.form === 'orb') FX.orbPop(b);   // Energieblase platzt
+    FX.update(dt);
     for (const t of S.texts) { t.y -= 34 * dt; t.life -= dt; }
 
     S.pb = S.pb.filter(alive); S.eb = S.eb.filter(alive); S.enemies = S.enemies.filter(alive);
-    S.parts = S.parts.filter(living); S.rings = S.rings.filter(living); S.texts = S.texts.filter(living);
-    if (S.parts.length > 500) S.parts.splice(0, S.parts.length - 500);
+    S.texts = S.texts.filter(living);
 
     if (S.over) { S.overT -= dt; if (S.overT <= 0) finish(); }
   }
@@ -1693,7 +1699,7 @@
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
     c.fillStyle = '#03040b'; c.fillRect(0, 0, cv.width, cv.height);
-    const sx = S.shake ? rand(-S.shake, S.shake) * 0.5 : 0, sy = S.shake ? rand(-S.shake, S.shake) * 0.5 : 0;
+    const sa = Math.min(S.shake, 14) * 0.5, sx = Math.sin(t * 61) * sa, sy = Math.cos(t * 53) * sa;   // weiche Schwingung statt Zittern
     c.setTransform(scale, 0, 0, scale, sx * scale, sy * scale);
 
     /* Nebel + Sterne (Parallax) */
@@ -1717,6 +1723,7 @@
     /* Gegner */
     for (const e of S.enemies) {
       const col = e.flash > 0 ? '#ffffff' : e.def.color;
+      if (e.burnT > 0) FX.heat(c, e, t);
       if (e.def.solid) { drawSolid(c, e, col); continue; }
       poly(c, SHAPES[e.type], e.x, e.y, 1, e.rot);
       neon(c, col, e.boss ? 2.6 : 2, e.flash > 0 ? 0.5 : 0.18);
@@ -1728,7 +1735,7 @@
         c.strokeStyle = col; c.lineWidth = 1.5; c.beginPath(); c.arc(e.x, e.y, e.r * 0.4, 0, TAU); c.stroke();
       }
       if (enemyDraw[e.type]) enemyDraw[e.type](c, e, col, t);
-      if (e.burnT > 0) { c.globalAlpha = 0.35; c.fillStyle = '#ff8a3d'; c.beginPath(); c.arc(e.x, e.y, e.r * 0.8, 0, TAU); c.fill(); c.globalAlpha = 1; }
+      fxBody(c, e);
     }
 
     /* Spieler */
@@ -1754,6 +1761,8 @@
         c.stroke(); c.globalAlpha = 1;
       }
     }
+
+    FX.drawSmoke(c);   // Rauch: nicht additiv, über Gegnern und Spieler
 
     /* Münzen */
     for (const m of S.coins) {
@@ -1784,19 +1793,19 @@
     /* Leuchtende Elemente additiv */
     c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
     for (const bm of S.beams) drawBeam(c, bm, t);
+    if (!p.dead) for (const w of S.weapons) if (w.mz > t) FX.drawMuzzle(c, w, p.x, p.y - 16, t);   // Mündungsfeuer
     for (const b of S.pb) drawShot(c, b, t);
+    FX.draw(c, S.eb.length, p.x, p.y);
+    FX.drawRings(c);
+    /* Gegnergeschosse zuoberst und immer lesbar: dunkler Hof schneidet sie aus Feuer und Blitz, Farbring, weißer Kern */
+    c.globalCompositeOperation = 'source-over'; c.fillStyle = '#03040b'; c.globalAlpha = 0.55;
+    for (const b of S.eb) { c.beginPath(); c.arc(b.x, b.y, b.r + 3, 0, TAU); c.fill(); }
+    c.globalCompositeOperation = 'lighter'; c.lineWidth = 2;
     for (const b of S.eb) {
-      c.globalAlpha = 0.85; c.fillStyle = b.color; c.beginPath(); c.arc(b.x, b.y, b.r, 0, TAU); c.fill();
-      c.globalAlpha = 1; c.fillStyle = '#ffffff'; c.beginPath(); c.arc(b.x, b.y, b.r * 0.45, 0, TAU); c.fill();
-    }
-    c.lineWidth = 1.6;
-    for (const q of S.parts) {
-      c.globalAlpha = Math.max(0, q.life / q.max); c.strokeStyle = q.color;
-      c.beginPath(); c.moveTo(q.x, q.y); c.lineTo(q.x - q.vx * 0.04, q.y - q.vy * 0.04 - 0.5); c.stroke();
-    }
-    for (const r of S.rings) {
-      c.globalAlpha = Math.max(0, r.life / r.t); c.strokeStyle = r.color; c.lineWidth = 2.5;
-      c.beginPath(); c.arc(r.x, r.y, r.r, 0, TAU); c.stroke();
+      c.globalAlpha = 0.45; c.fillStyle = b.color; c.beginPath(); c.arc(b.x, b.y, b.r, 0, TAU); c.fill();
+      c.globalAlpha = 1; c.strokeStyle = b.color; c.stroke();
+      c.fillStyle = '#ffffff'; c.beginPath(); c.arc(b.x, b.y, b.r * 0.38, 0, TAU); c.fill();
+
     }
     c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
 
@@ -1804,6 +1813,13 @@
     c.textAlign = 'center';
     for (const x of S.texts) {
       c.globalAlpha = Math.min(1, x.life * 3); c.fillStyle = x.color;
+      if (x.big === 2) {   // Krit: springt groß auf und schrumpft, dunkle Kontur
+        const k = 1 + 0.6 * Math.max(0, 1 - (t - x.t0) / 0.12);
+        c.font = '700 ' + (18 * k).toFixed(1) + 'px system-ui, sans-serif';
+        c.lineWidth = 3; c.lineJoin = 'round'; c.strokeStyle = '#201400'; c.strokeText(x.txt, x.x, x.y);
+        c.fillText(x.txt, x.x, x.y);
+        continue;
+      }
       c.font = (x.big ? '700 15px' : '600 11px') + ' system-ui, sans-serif';
       c.fillText(x.txt, x.x, x.y);
     }
@@ -1816,6 +1832,7 @@
     }
     c.globalAlpha = 1;
 
+    FX.drawFlash(c, cv.width, cv.height);   // Bildblitz
     if (SP.save.bloom) bloom();
   }
   /* Bloom: Szene mehrfach verkleinern und weich additiv zurücklegen. */
@@ -1982,16 +1999,19 @@
   G.dev = function () { return { S: S, update: update, spawnEnemy: spawnEnemy, shoot: shoot }; };
 
   /* Entwicklerhilfe: simuliert Sekunden im Zeitraffer (optional unverwundbar) und zeichnet danach ein Bild. */
-  G.simulate = function (sec, god) {
+  G.simulate = function (sec, god, fxAll) {   // fxAll: Effekte den ganzen Lauf über erzeugen (Nachweis, dass sie die Simulation nicht berühren)
     cancelAnimationFrame(raf); resize();
     SP.audio.sim(true);
+    const fxFrom = sec * 60 - 150;   // Effekte entstehen nur in den letzten 2,5 s (für das Bild danach), davor billig übersprungen
     for (let i = 0; i < sec * 60 && S && !S.ended; i++) {
+      FX.mute(!fxAll && i < fxFrom);
+
       if (god) S.p.tx = W / 2 + Math.sin(S.t * 0.9) * 150;
       if (god === 1) S.p.inv = 1;
       if (god && i % 600 === 300) useSkill();
       update(1 / 60);
     }
-    SP.audio.sim(false);
+    SP.audio.sim(false); FX.mute(false);
     if (S) { render(); hud(); paused = true; last = performance.now(); raf = requestAnimationFrame(frame); }
     return S ? { t: S.t, ended: S.ended, over: S.over, kills: S.kills, credits: S.credits, hull: Math.round(S.p.hull), heat: Math.round(S.p.heat), energy: Math.round(S.p.energy), loot: S.loot, wings: S.wings.length, weapons: S.weapons.map(function (w) { return w.key; }), ups: S.up, enemies: S.enemies.length, boss: S.boss ? S.boss.hp : null } : null;
   };
@@ -2000,9 +2020,73 @@
     if (!S) return;
     const dt = Math.min(0.033, Math.max(0, (ts - last) / 1000));
     last = ts;
-    if (!paused && !S.ended) update(dt);
+    const t0 = performance.now();
+    if (!paused && !S.ended) update(FX.frameDt(dt));   // Treffer-Stopp: die Simulation steht kurz fast still
     if (!S) return;
     render(); hud();
+    if (!paused) frameMs += (performance.now() - t0 - frameMs) * 0.05;
     if (!S.ended) raf = requestAnimationFrame(frame);
   }
+
+  /* ---------- Entwicklerhilfen für Effekte (VFX.md, Aufgabe 1 D) ---------- */
+  let frameMs = 0;   // gleitender Mittelwert der Rechenzeit je Bild (Simulation + Zeichnen) in ms
+  G.fxQuality = function (v) { return FX.quality(v); };
+  G.fxStats = function () { const s = FX.stats(); s.ms = Math.round(frameMs * 100) / 100; return s; };
+  /* Zeigt einen Effekt bei (W/2, H × 0,42) im Alter von age Sekunden auf leerem Feld.
+     Arten: 1 2 3 4 stufen boss rock turret mine wing player · burn burnkill hit crit rocket orb beam */
+  G.fxDemo = function (art, age) {
+    if (!S) return;
+    const x = W / 2, y = Math.round(H * 0.42), col = SP.ENEMIES.panzer.color, wc = '#7df9ff';
+    const shot = { x: x, y: y + 20, vx: 0, vy: -600, r: 3, form: 'bullet', color: wc, c2: '#ffffff', c3: '#ff8a3d' };
+    let step = null;
+    S.enemies = []; S.eb = []; S.pb = []; S.coins = []; S.pickups = []; S.beams.length = 0; S.texts = []; S.shake = 0;
+    FX.clear(); FX.mute(false);
+    if (/^[1-4]$/.test(art)) FX.boom(x, y, col, +art);
+    else if (art === 'stufen') for (let i = 1; i <= 4; i++) FX.boom([40, 115, 205, 315][i - 1], y + (i - 2) * 40,
+
+ [SP.ENEMIES.drone.color, SP.ENEMIES.jaeger.color, col, SP.ENEMIES.schuetze.color][i - 1], i, 0, { quiet: i < 4 });
+    else if (art === 'boss') FX.bossBoom(x, y, SP.BOSSES.goliath.color);
+    else if (art === 'rock') FX.boom(x, y, '#ffb27a', 2, 20, { rock: true, ramp: FX.ROCK });
+    else if (art === 'turret') FX.boom(x, y, SP.ENEMIES.geschuetz.color, 2, 16, { barrel: true, ang: 1.2 });
+    else if (art === 'mine') FX.boom(x, y, '#ff7a2e', 1, 10, { ringMax: 40 });
+    else if (art === 'wing') { FX.boom(x, y, S.ship.color, 1, 10, { extra: 6, shake: 5 }); ring(x, y, 40, '#ff5566', 0.25); }
+    else if (art === 'player') FX.playerBoom(x, y, S.ship.color);
+    else if (art === 'burn' || art === 'burnkill') {
+      const e = spawnEnemy('panzer', x, y); e.burn = 10; e.burnT = 3;
+      if (art === 'burnkill') { e.dead = true; S.enemies = []; FX.kill(e); }
+      else step = function (dt) { e.y += 30 * dt; FX.burn(e, dt); };
+    } else if (art === 'hit' || art === 'crit') {
+      const e = spawnEnemy('panzer', x, y - 4);
+      FX.hit(shot, e, art === 'crit', art === 'crit' ? 48 : 24);
+      text(x + 4, y - 30, art === 'crit' ? '48' : '24', art === 'crit' ? '#ffe14d' : '#ffffff', art === 'crit' ? 2 : false);
+    } else if (art === 'rocket') FX.blast(x, y, 60, { color: '#ff9a3d', c2: '#ffffff', c3: '#ff3d2e' });
+    else if (art === 'orb') FX.orbPop({ x: x, y: y, r: 8, color: '#7dffd0', c2: '#eafff8' });
+    else if (art === 'beam') {   // Strahl vom Schiff auf einen Panzer
+      const p = S.p, e = spawnEnemy('panzer', p.x, y), w = { color: '#ff3d6e', c2: '#ffffff', c3: '#ff8a3d', tg: {} }, len = p.y - 16 - e.y - e.r * 0.4;
+      step = function (dt) { FX.beamTouch(e, e.x, e.y, 0, -1, w, dt, S.t); FX.beam(p.x, p.y - 16, 0, -1, len, true, 4.5, w, dt); };
+      S.beams.push({ a: -Math.PI / 2, len: len, half: 4.5, x: p.x, y: p.y - 16, color: w.color, c2: w.c2, c3: w.c3, tg: w.tg });
+    }
+
+    for (let i = 0, k = Math.round((+age || 0) * 60); i < k; i++) { if (step) step(1 / 60); FX.update(1 / 60); }
+    render();
+  };
+  /* Leistungsmessung: rechnet und zeichnet frames Bilder am Stück und misst die Zeit je Bild; storm = zusätzliche
+     Explosionen je Sekunde (Stufe 2–4 an wechselnden Orten) als Ansturm. */
+  G.fxBench = function (frames, storm) {
+    if (!S) return null;
+    FX.mute(false);
+    let sum = 0, max = 0, upd = 0, acc = 0, peak = 0, k = 0;
+    for (let i = 0; i < frames && S && !S.ended; i++) {
+      S.p.inv = 1;
+      acc += (storm || 0) / 60;
+      while (acc >= 1) { acc--; k++; FX.boom(40 + (k * 97) % (W - 80), 80 + (k * 61) % (H * 0.5), k % 2 ? '#ff5a8a' : '#7df9ff', 2 + k % 3); }
+      const t0 = performance.now(); update(1 / 60);
+      const t1 = performance.now(); if (!S) break; render();
+      const t2 = performance.now();
+      sum += t2 - t0; upd += t1 - t0; if (t2 - t0 > max) max = t2 - t0;
+      peak = Math.max(peak, FX.stats().n);
+    }
+    const r = function (v) { return Math.round(v * 100) / 100; }, s = FX.stats();
+    return { frames: frames, avg: r(sum / frames), max: r(max), update: r(upd / frames), render: r((sum - upd) / frames), peak: peak, dropped: s.dropped, q: s.q, px: cv.width + 'x' + cv.height };
+  };
 })();

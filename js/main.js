@@ -28,7 +28,18 @@
          ?selftest=1        prüft die Inventar-Regeln und schreibt das Ergebnis samt Zahl der Prüfungen in den Seitentitel,
                             dahinter „· FP" und den Fingerabdruck der Waffen- und Schiffswerte (acht Hex-Zeichen)
          ?audiotest=1       prüft den Ton (jeder Klang einmal, alle Musikstimmungen, Ansturm) und schreibt das Ergebnis in den Seitentitel;
-                            mit Ton zugleich ein Vorhörlauf. Zusammen mit ?test=… hängt es nach knapp einer Sekunde (?audiotest=4000: nach 4 s) die Ton-Zähler an den Seitentitel. */
+                            mit Ton zugleich ein Vorhörlauf. Zusammen mit ?test=… hängt es nach knapp einer Sekunde (?audiotest=4000: nach 4 s) die Ton-Zähler an den Seitentitel.
+         Effekte (nur mit ?test=…):
+         ?fx=0|1|2          Qualitätsstufe der Effekte (0 niedrig, 2 hoch)      ?bloom=0  Bloom aus (wird nicht gespeichert)
+         ?boom=3:0.12       nach dem Zeitraffer: zeigt den Effekt <art> im Alter von <sekunden> auf leerem Feld und hängt
+                            „ FX {…}" (lebende Partikel, Spitze, verworfene) an den Seitentitel. Arten: 1 2 3 4 stufen boss rock
+                            turret mine wing player burn burnkill hit crit rocket orb beam (SP.game.fxDemo)
+         ?bench=600:8       nach dem Zeitraffer: rechnet und zeichnet 600 Bilder am Stück, dazu 8 Explosionen je Sekunde als
+                            Ansturm, und hängt „ BENCH {…}" mit der Zeit je Bild in ms an den Seitentitel (SP.game.fxBench).
+                            Ohne ?boom= und ?bench= bleibt der Seitentitel unverändert.
+         ?fxsim=1           Zeitraffer mit Effekten über die ganze Laufzeit (sonst entstehen sie nur in den letzten 2,5 s);
+                            der SIM-Titel muss derselbe bleiben wie ohne und wie mit jedem ?fx=. */
+
     const q = new URLSearchParams(location.search);
     const dev = ['test', 'ship', 'mods', 'co', 'eq', 'eqlvl', 'wcool', 'ups', 'sel', 'credits', 'selftest', 'audiotest'].some(function (k) { return q.get(k) !== null; });
     if (!dev) { if (q.get('view')) SP.ui.show(q.get('view')); return; }
@@ -67,13 +78,17 @@
     if (q.get('view')) SP.ui.show(q.get('view'));
     if (q.get('test') !== null) {
       if (q.get('seed') !== null) SP.rng = Math.random = mulberry32(+q.get('seed') || 0);
+      if (q.get('fx') !== null) SP.game.fxQuality(+q.get('fx'));
+      if (q.get('bloom') === '0') s.bloom = false;
       const b = document.createElement('button');
       b.dataset.act = 'start'; b.dataset.arg = q.get('test'); b.hidden = true;
       document.body.appendChild(b); b.click(); b.remove();
       if (q.get('grant')) q.get('grant').split(',').forEach(function (t) { SP.game.grant(t); });
       if (q.get('audiotest')) window.addEventListener('load', function () { setTimeout(function () { document.title += ' AUDIO ' + JSON.stringify(SP.audio.stats()); }, +q.get('audiotest') > 1 ? +q.get('audiotest') : 900); });
       /* Zeitraffer sofort: zwischen Missionsstart und Simulation läuft kein Bild in Echtzeit, die Unverwundbarkeit gilt von Anfang an. */
-      if (q.get('sim')) document.title = 'SIM ' + JSON.stringify(SP.game.simulate(+q.get('sim'), +q.get('god') || 0));
+      if (q.get('sim')) document.title = 'SIM ' + JSON.stringify(SP.game.simulate(+q.get('sim'), +q.get('god') || 0, q.get('fxsim') === '1'));
+      if (q.get('bench')) { const b = q.get('bench').split(':'); document.title += ' BENCH ' + JSON.stringify(SP.game.fxBench(+b[0] || 300, +b[1] || 0)); }
+      if (q.get('boom')) { const b = q.get('boom').split(':'); SP.game.fxDemo(b[0], +b[1] || 0); document.title += ' FX ' + JSON.stringify(SP.game.fxStats()); }
     }
   });
 
