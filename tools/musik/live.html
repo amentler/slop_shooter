@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><title>Musik im Ablauf</title></head><body>
+<!-- Ablaufprobe in Echtzeit (tools\musik.ps1 -seite tools/musik/live.html): Menü, Mission, Pause, Boss, Sieg, Menü über die Schnittstelle SP.audio.
+     Gemeldet werden Zähler, Pegel am Ausgang und die längste Belegung des Hauptfadens. Braucht einen Browser, der Ton ohne Berührung erlaubt. -->
+<script>
+  const SP = window.SP = { save: { volFx: 2, volMu: 3 } };
+  const AC0 = window.AudioContext; let an = null, ctx = null;
+  /* Messpunkt vor dem Ausgang: der erste Anschluss an destination läuft durch einen AnalyserNode */
+  const con = AudioNode.prototype.connect;
+  AudioNode.prototype.connect = function (to) { if (to === this.context.destination && this.context instanceof AC0) { ctx = this.context; an = ctx.createAnalyser(); an.fftSize = 32768; con.call(this, an); return con.call(an, to); } return con.apply(this, arguments); };
+</script>
+<script src="../../js/audio/instrumente.js"></script><script src="../../js/audio/stuecke.js"></script><script src="../../js/audio/musik.js"></script><script src="../../js/audio.js"></script>
+<script>
+  const log = function (t) { return fetch('/post/log', { method: 'POST', body: t }); }, wait = function (ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); };
+  const A = SP.audio; let long = 0, n50 = 0;
+  new PerformanceObserver(function (l) { l.getEntries().forEach(function (e) { n50++; long = Math.max(long, e.duration); }); }).observe({ entryTypes: ['longtask'] });
+  const level = function () { const d = new Float32Array(32768); an.getFloatTimeDomainData(d); let e = 0, p = 0; for (const x of d) { e += x * x; p = Math.max(p, Math.abs(x)); } return Math.round(200 * Math.log10(Math.sqrt(e / d.length) + 1e-6)) / 10 + ' dB, Spitze ' + p.toFixed(2); };
+  const say = async function (n) { const s = A.stats(); await log(n + ': ' + ctx.currentTime.toFixed(1) + ' s, ' + level() + ' ' + JSON.stringify(s.music) + ' Fehler ' + s.errors + ' ' + s.lastError + ' lange Aufgaben ' + n50 + '/' + Math.round(long) + ' ms'); };
+  const until = async function (f, max) { const t = performance.now(); while (!f() && performance.now() - t < max) await wait(20); return Math.round(performance.now() - t); };
+  const song = function () { const m = A.stats().music; return m && m.playing >= 0 ? m.song : ''; };
+  (async function () {
+    try {
+      A.unlock();
+      await log('Menü spielt nach ' + await until(function () { return song() === 'leerlauf'; }, 30000) + ' ms, Zustand ' + ctx.state); await wait(4000); await say('Menü');
+      A.begin(0); await log('Mission spielt nach ' + await until(function () { return song() === 'zuendung'; }, 30000) + ' ms'); await wait(5000); await say('Mission');
+      let a = 0; const iv = setInterval(function () { A.action(14, 30); if (a++ % 6 === 0) A.shot({ form: 'bullet', rate: 8, key: 'laser:1' }); if (a % 40 === 0) A.play('boomBig'); }, 16);
+      await wait(6000); await say('dichte Welle'); clearInterval(iv);
+      A.pause(true); await wait(900); await say('Pause'); A.pause(false); await wait(1500); await say('weiter');
+      await until(function () { return A.stats().music.jobs === 0; }, 30000); await say('alles gerechnet');
+      A.play('bossWarn'); A.music('boss'); await log('Boss spielt nach ' + await until(function () { return song() === 'kernschmelze'; }, 9000) + ' ms'); await wait(5000); await say('Boss');
+      A.play('bossBoom'); A.music('none'); await wait(1500); await say('Schlussakkord'); await wait(1100);
+      A.play('win'); A.music('menu'); await wait(1800); await say('Fanfare'); await log('Menü wieder nach ' + (1800 + await until(function () { return song() === 'leerlauf'; }, 15000)) + ' ms'); await wait(1500); await say('Menü');
+      A.begin(1); await until(function () { return song() === 'schwerkraft'; }, 30000); await wait(2000); await say('Mission 2'); await until(function () { return A.stats().music.jobs === 0; }, 30000); await say('Mission 2 gerechnet');
+      SP.save.volMu = 0; await wait(1500); await say('Musik aus'); SP.save.volMu = 2; await wait(2500); await say('Musik an');
+      await ctx.suspend(); const t = ctx.currentTime; await wait(500); await log('angehalten: Uhr steht ' + (ctx.currentTime === t)); await ctx.resume(); await wait(1500); await say('fortgesetzt');
+    } catch (e) { await log('FEHLER ' + (e && e.stack || e)); }
+    fetch('/post/ende', { method: 'POST', body: '1' });
+  })();
+</script></body></html>

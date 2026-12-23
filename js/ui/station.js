@@ -48,7 +48,11 @@
     const c = root.querySelector('#st-ship');
     if (c) { const x = c.getContext('2d'); x.translate(60, 60); x.rotate(Math.PI / 2); SP.drawShip(x, SP.save.ship, 0, 0, 2, 0.03); }
   };
-  UI.onStageEnd = function (r) { last = r; UI.show('station'); };
+  UI.onStageEnd = function (r) {
+    const S = SP.game.S;
+    last = r; UI.show('station');
+    setTimeout(function () { if (S && SP.game.S === S) SP.game.stop(); }, 0);   // erst nach dem laufenden Bild
+  };
 
   /* ---------- Hinweise in den anderen Ansichten ---------- */
   /* Startknopf im Dock der Werkstatt: der Einsatz geht vor, sonst die nächste offene Mission (ab ihrem Wegpunkt) */

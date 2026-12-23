@@ -89,7 +89,8 @@
       screen('game'); SP.game.start(lastIdx, SP.runStage(lastIdx)); SP.runForce = null;
       if (lastIdx === 'test') UI.onWeapons();   // Seitenleiste des Testgeländes (testpanel.js)
     },
-    toggleWeapon: function (i) { SP.game.toggleWeapon(+i); },
+    toggleWeapon: function (i, el) { if (SP.game.toggleWeapon(+i)) fired(el); },
+    skill: function () { SP.game.skill(); },
 
     /* Spiel */
     pause: function () { SP.game.setPaused(true); },
@@ -123,16 +124,60 @@
       btn('werkstatt', '', 'Werkstatt') + btn('quit', '', 'Kampagne') + '</div>';
   };
 
+  /* ---------- Knöpfe im Flug ----------
+     Für einen zweiten Finger erzeugen Browser keinen click. Darum lösen die Knöpfe im HUD schon beim Aufsetzen aus
+     (pointerdown), die im Pause- und Ergebnisfenster für weitere Finger beim Abheben. Der click, der danach noch kommen
+     kann, wird genau einmal übergangen (ghost = bis wann); ein click ohne Berührung davor (Tastatur, Bedienhilfe) zählt. */
+  let ghost = 0;
+  const press = {};   // Zeigerkennung -> gedrückter Knopf
+  function trigger(el) {
+    const fn = A[el.dataset.act];
+    if (el.dataset.act !== 'skill') SP.audio.play('click');
+    if (fn) UI.run(fn, el.dataset.arg, el);
+  }
+  function release(id) {
+    if (!press[id]) return;
+    press[id].classList.remove('press'); delete press[id];
+    if (ghost === Infinity) ghost = performance.now() + 700;
+  }
+  function flightButtons() {
+    const stage = $('stage');
+    document.addEventListener('pointerdown', function (e) {
+      if (e.isPrimary) ghost = 0;
+      const el = e.target.closest('#stage [data-act]');
+      if (!el || el.disabled || e.button > 0) return;
+      release(e.pointerId);
+      press[e.pointerId] = el; el.classList.add('press');
+      if (el.closest('#hud')) { e.preventDefault(); ghost = Infinity; trigger(el); }
+    });
+    document.addEventListener('pointerup', function (e) {
+      const el = press[e.pointerId];
+      release(e.pointerId);
+      if (!el || e.isPrimary || el.closest('#hud') || !el.contains(document.elementFromPoint(e.clientX, e.clientY))) return;
+      ghost = performance.now() + 700; trigger(el);
+    });
+    document.addEventListener('pointercancel', function (e) { release(e.pointerId); });
+    document.addEventListener('visibilitychange', function () { if (document.hidden) Object.keys(press).forEach(release); });
+    /* Zoomen, Rollen, Textauswahl und langes Drücken aus dem Spiel halten; iOS Safari beachtet touch-action nicht überall. */
+    stage.addEventListener('touchstart', function (e) { if (e.cancelable && !e.target.closest('#overlay')) e.preventDefault(); }, { passive: false });
+    stage.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    ['gesturestart', 'gesturechange'].forEach(function (t) { document.addEventListener(t, function (e) { if ($('scr-game').classList.contains('on')) e.preventDefault(); }, { passive: false }); });
+  }
+  /* Eine aufgeladene Waffe hat ausgelöst: kurzer Lichtstoß am Knopf und, wo es das gibt, ein kurzes Vibrieren. */
+  function fired(el) {
+    if (el && el.animate) el.animate([{ transform: 'scale(1.22)', filter: 'brightness(2.2)' }, { transform: 'scale(1)', filter: 'brightness(1)' }], { duration: 260, easing: 'ease-out' });
+    try { if (navigator.vibrate) navigator.vibrate(25); } catch (err) { /* nicht erlaubt: ohne */ }
+  }
+
   UI.init = function () {
+    flightButtons();
     document.addEventListener('click', function (e) {
       const el = e.target.closest('[data-act]');
       if (swallow) { swallow = false; return; }
       if (!el || el.disabled) return;
-      const fn = A[el.dataset.act];
-      SP.audio.play('click');
-      if (fn) UI.run(fn, el.dataset.arg, el);
+      if (e.detail && performance.now() < ghost) { ghost = 0; return; }
+      trigger(el);
     });
-    $('hud-skill').addEventListener('pointerdown', function (e) { e.preventDefault(); SP.game.skill(); });
     UI.show('menu');
   };
 })();
