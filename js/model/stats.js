@@ -34,7 +34,7 @@
       regen: d.regen * (1 + (eq.shield >= 2 ? E.shield.fast : 0)) * (1 + f.regen),
       sDelay: SP.SHIELD_DELAY - (eq.shield >= 2 ? E.shield.delay : 0),
       speed: d.speed * (1 + (eq.boost >= 1 ? E.boost.mul : 0)) * (1 + f.speed),
-      agility: Math.min(SP.AGILE_MAX, (1 + (eq.boost >= 2 ? E.boost.agile : 0)) * (1 + f.agile)),   // teilt Beschleunigungs- und Bremszeit
+      agility: Math.min(SP.AGILE_MAX, (d.agile || 1) * (1 + (eq.boost >= 2 ? E.boost.agile : 0)) * (1 + f.agile)),   // teilt Beschleunigungs- und Bremszeit
       dmg: d.dmg,
       rate: d.rate,
       crit: d.crit,

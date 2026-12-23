@@ -408,7 +408,7 @@
     clear({ 'pistole:1': 1 }); s.slots[0] = 'pistole:1';
     const P = s.ships.phantom, agi = function (id) { return SP.shipStats(id || 'vanguard').agility; };
     V.attrs.agile = 0; const g0 = agi(); V.attrs.agile = SP.ATTR_PTS; const g1 = agi(); V.attrs.agile = SP.ATTR_MAX * SP.ATTR_PTS; const g10 = agi();
-    ok('W Wendigkeit wächst je Punkt', near(g0, 1) && near(g1, 1.15) && near(g10, 2.5) && SP.ATTRS.some(function (a) { return a.id === 'agile'; }) && SP.PICKUPS.agile.attr === 'agile');
+    ok('W Wendigkeit wächst je Punkt', near(g0, 1.3) && near(g1, 1.3 * 1.15) && near(g10, 1.3 * 2.5) && near(agi('aegis'), 1) && SP.ATTRS.some(function (a) { return a.id === 'agile'; }) && SP.PICKUPS.agile.attr === 'agile');
     P.attrs.agile = SP.ATTR_PTS; P.attrs.speed = SP.ATTR_PTS; P.eq.boost = 2; P.eqLvl.boost = [1, 3];
     const wm1 = SP.attrAmp('phantom', 'agile') === SP.EQ_STEP * 3 && SP.attrAmp('phantom', 'speed') === SP.EQ_STEP && near(agi('phantom'), 1.45 * (1 + 0.15 * 2.5));
     P.attrs.agile = SP.ATTR_MAX * SP.ATTR_PTS; P.eqLvl.boost = [1, SP.EQ_MAX_LVL];
@@ -428,7 +428,7 @@
     };
     const f0 = flight(0), f30 = flight(SP.ATTR_MAX * SP.ATTR_PTS);
     V.attrs.agile = 0;
-    ok('W Flug: wendiger heißt deutlich früher am Ziel, ohne Überschießen', f0.t > 0 && f30.t > 0 && f30.t <= f0.t * 0.75 && !f0.bad && !f30.bad && near(f30.a, 2.5));
+    ok('W Flug: wendiger heißt deutlich früher am Ziel, ohne Überschießen', f0.t > 0 && f30.t > 0 && f30.t <= f0.t * 0.75 && !f0.bad && !f30.bad && near(f30.a, 1.3 * 2.5));
     const oldSave = JSON.parse(SP.exportSave()); delete oldSave.ships.vanguard.attrs.agile; oldSave.ships.vanguard.attrs.hull = 6;
     ok('W alter Spielstand ohne Wendigkeit lädt mit 0 Punkten', SP.importSave(JSON.stringify(oldSave)) && SP.save.ships.vanguard.attrs.agile === 0 && SP.save.ships.vanguard.attrs.hull === 6);
     s = SP.save;

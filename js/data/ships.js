@@ -16,8 +16,8 @@
      haben noch keine Wirkung. */
   SP.SHIPS = {
     vanguard: {
-      name: 'Vanguard', role: 'Ausgewogener Jäger', price: 0, color: '#4dd8ff', slots: 3, xBoost: 1, xShield: 1, xGen: 1, xArmor: 1, xCopilot: 1, xCooler: 1, xRepair: 1, xTractor: 1,
-      hull: 100, shield: 50, speed: 300, regen: 9, cool: 14, dmg: 1, rate: 1, crit: 0.05,
+      name: 'Vanguard', role: 'Kleiner, wendiger Jäger', price: 0, color: '#4dd8ff', slots: 3, xBoost: 1, xShield: 1, xGen: 0, xArmor: 0, xCopilot: 0, xCooler: 0, xRepair: 0, xTractor: 0,
+      hull: 70, shield: 50, speed: 320, agile: 1.3, regen: 9, cool: 14, dmg: 1, rate: 1, crit: 0.05,
       mounts: [{ x: -9, y: 0, dir: 0, art: 'fluegel' }, { x: 0, y: -19, dir: 0, art: 'bug', haupt: true }, { x: 9, y: 0, dir: 0, art: 'fluegel' }],
       co: { x: 0, y: -4 },
       skill: null   // keine Fähigkeit mehr: die Nova-Salve ist jetzt die Superwaffe aus Kanone und Streulauf
