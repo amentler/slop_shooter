@@ -76,11 +76,13 @@ Das Aussehen der Waffen steht in Abschnitt 8.
 
 ### Ton und Musik
 
-[V] Ton und Musik sind gebaut (`js/audio.js`), vom Auftraggeber aber nicht eigens angefordert.
+[V] Ton und Musik sind gebaut (`js/audio.js`, `js/audio/`). Die Musik soll rockig und mitreißend sein [A].
 
 - [V] Alle Klänge und die Musik entstehen im Browser; es gibt keine Audiodateien.
 - [V] Es gibt Klänge für Schüsse (je Waffenart verschieden), Treffer, Explosionen, Schild und Hülle, Überhitzung, Energiemangel, Skill und geladene Waffe, Einsammeln, Boss-Warnung, Sieg und Niederlage sowie für Menü und Werkstatt.
-- [V] Die Musik hat drei Stimmungen: Menü, Mission und Boss.
+- [V] Die Musik ist Synth-Rock mit eigenen Stücken: „Leerlauf“ im Menü, „Zündung“, „Schwerkraft“ und „Überschall“ reihum in den Missionen 1 bis 3 und 4 bis 6, „Kernschmelze“ im Bosskampf, dazu eine Fanfare bei Sieg und eine bei Niederlage.
+- [V] Gewechselt wird im Takt, zum Boss mit einem Trommelwirbel. Bei dichten Wellen kommen Ebenen dazu; große Explosionen und Warnungen senken die Musik kurz ab.
+- [V] Die Stücke werden beim Spielen in kleinen Schritten vorausgerechnet. Das darf das Spiel nicht stocken lassen; bis ein Stück bereit ist, läuft das Spiel ohne Musik.
 - [V] Effekte und Musik sind getrennt in den Stufen aus, leise, mittel und laut einstellbar (Menü „Spielstand").
 - [V] Der Ton startet mit der ersten Eingabe. In der Pause hält die Musik an. Ohne Web Audio läuft das Spiel stumm weiter.
 - [O] Der Auftraggeber muss Effekte und Musik anhören und bestätigen (Vorhörlauf mit `?audiotest=1`).

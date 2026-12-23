@@ -99,6 +99,7 @@ Reihenfolge = Ladereihenfolge in `index.html`. Eine Datei darf **beim Laden** nu
 | `js/model/einbau.js` | Vom Bauen zum Einbauen: `act.craft`, `act.install`, Rücknahme `act.undo`, Marke „Neu“. | Waffen |
 | `js/model/actions.js` | Handlungen des Grundbestands und die Helfer `SP.actHelp` (U2). Neue Handlungsgruppen stehen in der Modell-Datei ihres Themas. | Kern |
 | `js/audio.js` | Ton und Musik. Liest die Lautstärke aus dem Spielstand, schreibt nie hinein. | Sound |
+| `js/audio/instrumente.js`, `stuecke.js`, `musik.js` | Musik: Instrumente vorab rechnen, Noten, taktgenaues Abspielen. Einziger Aufrufer ist `audio.js`. Zufall nur aus `SP.instr.rnd`. | Sound |
 | `js/gfx/shapes.js` | Silhouetten (`gfx.SHAPES`: Block Schiffe, Block Gegner, Block Bosse), `poly`, `neon`, `drawShip`, Icons. Legt `SP.gfx` und `SP.gfx.view` an. | Block Schiffe: Schiffe; übrige Blöcke: Gegner; `drawShip`: wer es laut Fahrplan sperrt |
 | `js/gfx/textures.js` | Vorgerenderte Kacheln und Sprites. | VFX |
 | `js/gfx/shots.js` | Aussehen von Geschossen und Strahlen, Waffen-Icon. | Waffen |
@@ -527,7 +528,7 @@ Jede Datei hat genau einen Besitzer (Spalte „Bahn" in 2.2). In einer Bahn läu
 | **Schiffe** | `js/data/ships.js`; `js/model/ship.js` (ab S1); `js/game/player.js`, `skills.js`; Block Schiffe in `js/gfx/shapes.js`; Hangar in `js/ui/views.js`, CSS Abschnitt 5; `js/tests/schiffe.js`, `flug.js` | U5, S1–S3 |
 | **VFX** | `js/gfx/fx.js`, `fx-boom.js`, `fx-hit.js`, `fx-boss.js`, `fx-elite.js`, `fx-schiff.js`, `fx-gelaende.js`, `render.js`, `background.js`, `textures.js`, `terrain.js` | U7, VFX-3 … VFX-10, R6 |
 | **Balancing** | Zahlen in allen `js/data/*` (nur an Messpunkten, 3.4), `js/data/balance.js`, `js/game/drops.js`, `tools/balance/*`, `BALANCE.md`, `js/tests/wirtschaft.js` | ECO-2 … ECO-5, C6 |
-| **Sound** | `js/audio.js` | Bestellungen aus den Berichten |
+| **Sound** | `js/audio.js`, `js/audio/*`, `tools/musik*` | Bestellungen aus den Berichten |
 | **Kern** | `js/core.js`, `js/main.js`, `js/dev.js`, `js/model/save.js`, `actions.js`, `js/game/core.js`, `pilot.js`, `fxdemo.js`, `js/ui/shell.js`, `hud.js`, `testpanel.js`, Spielstand-Ansicht in `views.js`, CSS Abschnitte 1–4, 7, 8, `index.html` außerhalb der Skriptliste, `tools/*`, `js/tests/handlungen.js`, `spielstand.js` | U1–U4, R4, ETAPPEN, UI-A4, UI-A6; sonst nur auf Auftrag der Hauptsitzung |
 
 Regeln zum Besitz:
