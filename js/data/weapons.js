@@ -23,27 +23,27 @@
 
   SP.MODULES = {
     /* Standardwaffe – keine Fusionszutat, aber stufbar */
-    pistole: { name: 'Pistole', price: 150, unlock: 0, color: ['#ffe066'],
+    pistole: { name: 'Pistole', price: 1500, unlock: 0, color: ['#ffe066'],
       desc: 'Standardwaffe: gut ein kräftiger Schuss pro Sekunde, geradeaus. Wer trifft, zerstört fast alles mit einem Treffer.',
       m: { dmg: 3.7, rate: 0.37, heat: 2.7 } },
     /* Basis – Läufe */
-    kanone: { name: 'Schnellfeuer', price: 350, unlock: 0, color: ['#ffa126', '#fff3c4'],
+    kanone: { name: 'Schnellfeuer', price: 3500, unlock: 0, color: ['#ffa126', '#fff3c4'],
       desc: 'Fast doppelte Schussfrequenz, dafür schwächere Einzeltreffer.',
       m: { rate: 1.9, dmg: 0.62, jitter: 0.04 } },
-    gewehr: { name: 'Scharfschützen\u00ADgewehr', /* \u00AD = weiches Trennzeichen: bricht nur in schmalen Kacheln um */ price: 400, unlock: 0, color: ['#66ff5a', '#eaffd0'],
+    gewehr: { name: 'Scharfschützen\u00ADgewehr', /* \u00AD = weiches Trennzeichen: bricht nur in schmalen Kacheln um */ price: 4000, unlock: 0, color: ['#66ff5a', '#eaffd0'],
       desc: 'Wenige, sehr schnelle und starke Einzelschüsse. Zielt beim Abfeuern selbst auf den nächsten Gegner in der Nähe, sonst geradeaus; durchschlägt ein Ziel.',
       m: { speed: 2.4, dmg: 4.5, rate: 0.2, pierce: 1, heat: 4 } },
-    streu: { name: 'Streulauf', price: 350, unlock: 0, color: ['#ff5ad9', '#ffe0f7'],
+    streu: { name: 'Streulauf', price: 3500, unlock: 0, color: ['#ff5ad9', '#ffe0f7'],
       desc: 'Zwei zusätzliche Geschosse im Fächer, jedes etwas schwächer.',
       m: { count: 2, arc: 0.34, dmg: 0.6 } },
-    laser: { name: 'Laser', price: 600, unlock: 1, color: ['#ff2e4d'],
+    laser: { name: 'Laser', price: 6000, unlock: 1, color: ['#ff2e4d'],
       desc: 'Gezielter Dauerstrahl, trifft sofort und ohne Streuung.',
       m: { form: 'beam', dmg: 1.25 } },
     /* Basis – Munition */
-    blase: { name: 'Energieblase', price: 400, unlock: 0, color: ['#2ea8ff', '#d6f0ff'],
+    blase: { name: 'Energieblase', price: 4000, unlock: 0, color: ['#2ea8ff', '#d6f0ff'],
       desc: 'Große, langsamere Energieprojektile mit viel Schaden und kleinem Flächeneffekt.',
       m: { form: 'orb', dmg: 1.6, speed: 0.65, size: 2, rate: 0.8, explode: 24 } },
-    flamme: { name: 'Flammenwerfer', price: 500, unlock: 1, color: ['#ff7a1a', '#ffe14d', '#ff2e1a'],
+    flamme: { name: 'Flammenwerfer', price: 5000, unlock: 1, color: ['#ff7a1a', '#ffe14d', '#ff2e1a'],
       desc: 'Kurze Reichweite, trifft alles im Kegel und setzt Gegner in Brand.',
       m: { form: 'flame', dmg: 0.3, rate: 5, speed: 0.6, jitter: 0.2, burn: 6 } },
 
@@ -159,16 +159,16 @@
 
     /* Basiswaffen mit kombinierbarer Eigenschaft (Wellenbahn, Rakete, Zielsuche). Ihre Fusionen mit allen anderen
        Waffen werden nach festen Regeln erzeugt. */
-    welle: { name: 'Wellenlauf', price: 450, unlock: 0, color: ['#3dffd0'],
+    welle: { name: 'Wellenlauf', price: 4500, unlock: 0, color: ['#3dffd0'],
       desc: 'Geschosse fliegen in Schlangenlinien und bestreichen so eine breite Bahn.',
       m: { wave: 1, dmg: 0.85, rate: 1.3 } },
-    drohne: { name: 'Suchdrohnen', price: 600, unlock: 1, color: ['#b08cff'],
+    drohne: { name: 'Suchdrohnen', price: 6000, unlock: 1, color: ['#b08cff'],
       desc: 'Kleine Drohnen, die sich ihr Ziel selbst suchen.',
       m: { homing: 1, dmg: 0.85, rate: 0.7, speed: 0.55, size: 1.2 } },
     /* Kanone: lädt sich sichtbar auf (charge) und wird von Hand ausgelöst – ein einzelnes, sehr starkes Geschoss.
        Ihre Eigenschaft „aufladend" lässt sich mit jeder anderen Waffe kombinieren: die Fusion ist deren Superwaffe
        (Regeln in SP.TRAITS.base.lader, Programm in js/model/catalog.js). */
-    lader: { name: 'Kanone', price: 600, unlock: 1, color: ['#9fd0ff', '#ffffff', '#3d7dff'],
+    lader: { name: 'Kanone', price: 6000, unlock: 1, color: ['#9fd0ff', '#ffffff', '#3d7dff'],
       desc: 'Lädt sich sichtbar auf und feuert auf Knopfdruck ein großes, sehr starkes Geschoss, das mehrere Ziele durchschlägt. Mit jeder anderen Waffe fusioniert, macht sie daraus deren Superwaffe.',
       m: { charge: 1, dmg: 12, rate: 0.13, speed: 0.9, size: 3.2, pierce: 3, heat: 10 } }
   };

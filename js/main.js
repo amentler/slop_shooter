@@ -33,7 +33,7 @@
          ?fx=0|1|2          Qualitätsstufe der Effekte (0 niedrig, 2 hoch)      ?bloom=0  Bloom aus (wird nicht gespeichert)
          ?boom=3:0.12       nach dem Zeitraffer: zeigt den Effekt <art> im Alter von <sekunden> auf leerem Feld und hängt
                             „ FX {…}" (lebende Partikel, Spitze, verworfene) an den Seitentitel. Arten: 1 2 3 4 stufen boss rock
-                            turret mine wing player burn burnkill hit crit rocket orb beam (SP.game.fxDemo)
+                            turret mine wing player burn burnkill hit crit rocket orb beam muenzen (SP.game.fxDemo)
          ?bench=600:8       nach dem Zeitraffer: rechnet und zeichnet 600 Bilder am Stück, dazu 8 Explosionen je Sekunde als
                             Ansturm, und hängt „ BENCH {…}" mit der Zeit je Bild in ms an den Seitentitel (SP.game.fxBench).
                             Ohne ?boom= und ?bench= bleibt der Seitentitel unverändert.
@@ -324,9 +324,9 @@
     clear({ 'pistole:1': 1 }); s.completed = {}; s.credits = 0; was = snap();
     r = act.buyWeapon('kanone');
     ok('H Kauf ohne Credits ändert nichts und meldet credits', !r.ok && r.why === 'credits' && snap() === was && saves === 0);
-    s.credits = 1000; r = act.buyWeapon('kanone');
-    ok('H Kauf zieht genau den Preis ab und meldet save', r.ok && r.cost === SP.MODULES.kanone.price && r.key === 'kanone:1' && s.credits === 1000 - r.cost && n('kanone:1') === 1 && saves === 1);
-    ok('H gesperrte Waffe, Fusion und Unbekanntes sind nicht kaufbar', act.buyWeapon('laser').why === 'locked' && act.buyWeapon('rail').why === 'none' && act.buyWeapon('toString').why === 'none' && s.credits === 1000 - r.cost);
+    s.credits = 9000; r = act.buyWeapon('kanone');
+    ok('H Kauf zieht genau den Preis ab und meldet save', r.ok && r.cost === SP.MODULES.kanone.price && r.key === 'kanone:1' && s.credits === 9000 - r.cost && n('kanone:1') === 1 && saves === 1);
+    ok('H gesperrte Waffe, Fusion und Unbekanntes sind nicht kaufbar', act.buyWeapon('laser').why === 'locked' && act.buyWeapon('rail').why === 'none' && act.buyWeapon('toString').why === 'none' && s.credits === 9000 - r.cost);
     delete s.ships.phantom; s.credits = SP.SHIPS.phantom.price - 1; was = snap();
     const h1 = act.buyShip('phantom'), h2 = snap() === was;
     s.credits++; r = act.buyShip('phantom');
@@ -337,8 +337,8 @@
     s.credits = SP.attrCost(0) + SP.EQUIP.boost.price[0] + SP.eqUpCost('boost', 0, 1) + SP.WCOOL.price + SP.wcoolUpCost(1);
     const h4 = act.buyAttr('hull').ok && act.buyEq('boost').slot === 0 && act.upEq('boost', 0).lvl === 2 && act.buyWcool(0).ok && act.upWcool(0).lvl === 2;
     ok('H Attribut, Zusatzgerät und Waffenkühler: ohne Credits nichts, sonst genau der Preis', h3 && h4 && s.credits === 0 && V.attrs.hull === SP.ATTR_PTS && V.eq.boost === 1 && V.eqLvl.boost[0] === 2 && V.wcool[0] === 2);
-    V.attrs.hull = SP.ATTR_MAX * SP.ATTR_PTS; s.credits = 99999;
-    ok('H voll ausgebaut meldet max bzw. full', act.buyAttr('hull').why === 'max' && act.buyEq('boost').why === 'full' && act.buyWcool(0).why === 'max' && act.upEq('boost', 1).why === 'none' && s.credits === 99999);
+    V.attrs.hull = SP.ATTR_MAX * SP.ATTR_PTS; s.credits = 999999;
+    ok('H voll ausgebaut meldet max bzw. full', act.buyAttr('hull').why === 'max' && act.buyEq('boost').why === 'full' && act.buyWcool(0).why === 'max' && act.upEq('boost', 1).why === 'none' && s.credits === 999999);
     V.attrs.hull = 0; V.eq.boost = 0; V.eqLvl.boost = [1, 1]; V.wcool[0] = 0;
     clear({ 'laser:1': 1, 'kanone:1': 1 });
     const h5 = act.equip('laser:1', 0).ok && act.equip('kanone:1').ok && s.slots[1] === 'kanone:1' && act.swapSlots(0, 1).ok && s.slots[0] === 'kanone:1' && s.slots[1] === 'laser:1';
@@ -363,7 +363,43 @@
     s.unlocked = 1; s.completed = {}; s.credits = 10;
     const h9 = act.missionEnd({ idx: 0, win: false, credits: 5 }).bonus === 0 && s.credits === 15 && s.unlocked === 1 && !s.completed[SP.LEVELS[0].id];
     r = act.missionEnd({ idx: 0, win: true, credits: 5 });
-    ok('H missionEnd: Credits bleiben immer, ein Sieg schaltet frei', h9 && r.bonus === SP.LEVELS[0].reward && s.credits === 20 + r.bonus && s.unlocked === 2 && s.completed[SP.LEVELS[0].id] === true);
+    ok('H missionEnd: Credits bleiben immer, ein Sieg schaltet frei', h9 && r.reward === SP.LEVELS[0].reward && r.bonus === r.reward + r.first && s.credits === 20 + r.bonus && s.unlocked === 2 && s.completed[SP.LEVELS[0].id] === true);
+    /* E: Wirtschaft (WIRTSCHAFT.md W1) – Erstbonus, Preise, Zahlenformat, Münzen; die Umrechnung alter Spielstände folgt bei A2 */
+    const L0 = SP.LEVELS[0], e1 = r.first === L0.first && r.total === 5 + L0.reward + L0.first;
+    s.credits = 0; r = act.missionEnd({ idx: 0, win: true, credits: 5 });
+    const e2 = r.first === 0 && r.bonus === L0.reward && s.credits === 5 + L0.reward;
+    s.credits = 0; const e3 = act.missionEnd({ idx: 1, win: false, credits: 7 }), e4 = act.missionEnd({ idx: 1, win: true, credits: 7 }), e5 = act.missionEnd({ idx: 1, win: true, credits: 7 });
+    ok('E Erstbonus nur beim ersten Abschluss einer Mission, eine Niederlage verbraucht ihn nicht', e1 && e2 && e3.first === 0 && e3.bonus === 0 && e4.first === SP.LEVELS[1].first && e5.first === 0 &&
+      s.credits === 21 + 2 * SP.LEVELS[1].reward + SP.LEVELS[1].first && act.missionEnd({ idx: 'test', win: true, credits: 3 }).bonus === 0);
+    const LV = SP.LEVELS, col = function (f) { return LV.map(function (l) { return l[f]; }).join(); };
+    ok('E Missionen: Prämie, Erstbonus und Boss-Credits nach WIRTSCHAFT.md', col('reward') === '4000,6600,10800,18000,30000,49000' && col('first') === '5000,8300,13500,22500,37500,61000' &&
+      LV.map(function (l) { return SP.BOSSES[l.boss].credits; }).join() === '3000,5000,8000,13500,22500,37000' && LV.every(function (l) { return l.creditMul >= 20; }));
+    const eBase = Object.keys(SP.MODULES).filter(function (id) { return !SP.MODULES[id].from; }), attrSum = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(SP.attrCost).reduce(function (a, b) { return a + b; }, 0);
+    ok('E Preise: Waffen, Schiffe, Attribute', eBase.map(function (id) { return SP.MODULES[id].price; }).sort(function (a, b) { return a - b; }).join() === '1500,3500,3500,4000,4000,4500,5000,6000,6000,6000' &&
+      SP.SHIPS.vanguard.price === 0 && SP.SHIPS.phantom.price === 45000 && SP.SHIPS.corsair.price === 170000 && SP.SHIPS.aegis.price === 450000 && SP.attrCost(0) === 500 && SP.attrCost(9) === 60000 && attrSum === 143600);
+    const EQP = SP.EQUIP, ups = function (k, i) { return [1, 2, 3].map(function (l) { return SP.eqUpCost(k, i, l); }).join(); };
+    ok('E Preise: Geräte (zweiter Platz doppelt), Aufwertung ×1,7 je Stufe gerundet, Waffenkühler', SP.EQ_KINDS.map(function (k) { return EQP[k].price.join('/'); }).join() === '2500/5000,3000/6000,2500/5000,3000/6000,3000/6000,4000,2000,15000' &&
+      ups('shield', 0) === '3000,5100,8700' && ups('shield', 1) === '6000,10000,17000' && ups('copilot', 0) === '15000,26000,43000' && SP.WCOOL.price === 2000 && [1, 2, 3].map(SP.wcoolUpCost).join() === '2000,3400,5800' &&
+      [9949, 9950, 99400, 99600, 999999, 1230000].map(SP.roundPrice).join() === '9900,10000,99000,100000,1000000,1250000');
+    const fmt = SP.util.fmt, NB = '\u202F';
+    ok('E Zahlenformat: Tausender mit schmalem Leerzeichen, ab 1 Mio kurz oder ausgeschrieben', fmt(0) === '0' && fmt(999) === '999' && fmt(1000) === '1' + NB + '000' && fmt(12450) === '12' + NB + '450' && fmt(999999) === '999' + NB + '999' &&
+      fmt(1000000) === '1,00\u00A0Mio' && fmt(1234567) === '1,23\u00A0Mio' && fmt(1999999) === '1,99\u00A0Mio' && fmt(12345678) === '12,34\u00A0Mio' && fmt(1234567, true) === '1' + NB + '234' + NB + '567' &&
+      fmt(-5000) === '\u22125' + NB + '000' && fmt(12.9) === '12' && fmt('x') === '0');
+    ok('E Münzen: sechs Aussehen nach Wert', SP.COINS.kinds.length === 6 && [0, 5, 99, 100, 499, 500, 2499, 2500, 9999, 10000, 99999, 100000, 5e6].map(SP.coinKind).join('') === '0001122334455');
+    const coinTest = function (idx, type) {   // Abschuss in einer echten Mission: Zahl, Wert und Aussehen der gefallenen Objekte
+      s.ship = 'vanguard'; SP.game.start(idx);
+      const D = SP.game.dev(), e = type ? D.spawnEnemy(type, 200, 200) : (SP.game.sys.spawnBoss(), D.S.boss);
+      SP.game.sys.kill(e);
+      const cs = D.S.coins.filter(function (m) { return m.x === e.x; }), o = { n: cs.length, sum: cs.reduce(function (a, m) { return a + m.v; }, 0), vs: cs.map(function (m) { return m.v; }),
+        ok: cs.every(function (m) { return m.v > 0 && m.v % SP.COINS.round === 0 && m.k === SP.coinKind(m.v); }) };
+      SP.game.stop();
+      return o;
+    };
+    const cD = coinTest(0, 'drone'), cP = coinTest(0, 'panzer'), cM = coinTest(1, 'minenleger'), cB = coinTest(3, 'brutschiff'), cG = coinTest(0, null), cE = coinTest(5, null), mul = function (i, t) { return Math.round(SP.ENEMIES[t].credits * LV[i].creditMul / 5) * 5; };
+    ok('E Münzen im Flug: 1 Objekt für kleine, 2 für mittlere, 3–5 für dicke Gegner; Summe = Wert des Abschusses', cD.ok && cP.ok && cM.ok && cB.ok && cD.n === 1 && cM.n === 2 && cP.n === 3 && cB.n === 5 &&
+      cD.sum === mul(0, 'drone') && cP.sum === mul(0, 'panzer') && cM.sum === mul(1, 'minenleger') && cB.sum === mul(3, 'brutschiff') && Math.max.apply(null, cP.vs) - Math.min.apply(null, cP.vs) < 15);
+    ok('E Boss: fester Betrag ohne Missionsfaktor, 16 Objekte, eines davon das Hauptstück', cG.ok && cE.ok && cG.n === SP.COINS.boss && cE.n === SP.COINS.boss && cG.sum === SP.BOSSES.goliath.credits && cE.sum === SP.BOSSES.erebos.credits &&
+      cG.vs[0] === SP.BOSSES.goliath.credits / 2 && SP.coinKind(cE.vs[0]) === 4 && SP.coinKind(cE.vs[5]) === 2);
     ok('H jede gelungene Handlung meldet save', saves > 20 && SP.saveReadonly === true);
 
     /* W: Wendigkeit – Attribut wie die anderen; verkürzt Beschleunigungs- und Bremszeit, ohne dass das Schiff je zurückgezogen wird */
@@ -498,23 +534,37 @@
 
     /* A2: unlesbarer Speicherinhalt wird aufgehoben, bevor ein neuer Spielstand entsteht (der Speicher wird danach zurückgestellt) */
     const LS = 'starfall-protocol-save-v1', LSB = LS + '-defekt';
-    let a2ok = false, a2num = false;
+    let a2ok = false, a2num = false, eco = false;
     try {
       const keep = [localStorage.getItem(LS), localStorage.getItem(LSB)];
       try {
         localStorage.setItem(LS, '{nix'); localStorage.removeItem(LSB); SP.load();
-        a2ok = SP.brokenSave() === '{nix' && localStorage.getItem(LSB) === '{nix' && SP.save.credits === 300 && SP.save.inv['pistole:1'] === 1;
+        a2ok = SP.brokenSave() === '{nix' && localStorage.getItem(LSB) === '{nix' && SP.save.credits === SP.START_CREDITS && SP.save.inv['pistole:1'] === 1;
         localStorage.setItem(LS, '42'); SP.load();
-        a2num = SP.brokenSave() === '42' && SP.save.credits === 300;
+        a2num = SP.brokenSave() === '42' && SP.save.credits === SP.START_CREDITS;
         SP.dropBrokenSave(); a2num = a2num && SP.brokenSave() === null;
-        localStorage.setItem(LS, '{"v":3,"credits":77}'); SP.load();
+        localStorage.setItem(LS, '{"v":3,"eco":1,"credits":77}'); SP.load();
         a2num = a2num && SP.brokenSave() === null && SP.save.credits === 77;
+        /* E: Spielstand aus der Zeit vor der Umstellung (ohne eco): Credits × 25, genau einmal – auch über Speichern und erneutes Laden */
+        localStorage.setItem(LS, '{"v":3,"credits":400,"completed":{"truemmer":true}}'); SP.load();
+        eco = SP.save.credits === 400 * SP.ECO.mul && SP.save.eco === SP.ECO.v && SP.save.completed.truemmer === true;
+        localStorage.setItem(LS, JSON.stringify(SP.save)); SP.load();
+        eco = eco && SP.save.credits === 400 * SP.ECO.mul;
       } finally {
         [LS, LSB].forEach(function (k, i) { if (keep[i] === null) localStorage.removeItem(k); else localStorage.setItem(k, keep[i]); });
       }
     } catch (e) { a2ok = false; }
     ok('A2 unlesbarer Inhalt wird unter …-defekt aufgehoben', a2ok);
     ok('A2 Inhalt „42", Verwerfen, lesbarer Inhalt', a2num);
+    ok('E alter Spielstand im Speicher: Credits × 25, beim nächsten Laden nicht noch einmal', eco);
+    const imp = function (o) { return SP.importSave(JSON.stringify(o)) ? SP.save.credits : -1; };
+    const m1 = imp({ v: 3, credits: 400 }), m2 = SP.importSave(SP.exportSave()) ? SP.save.credits : -1, m3 = SP.importSave(SP.exportSave()) ? SP.save.credits : -1;
+    ok('E Import: alter Stand × 25 (mindestens 3 000), Export und Import rechnen nicht erneut um', m1 === 10000 && m2 === 10000 && m3 === 10000 && SP.save.eco === SP.ECO.v &&
+      imp({ v: 3, credits: 10 }) === SP.ECO.min && imp({ v: 2, credits: 1000 }) === 25000 && imp({ v: 3, eco: 1, credits: 10 }) === 10 && imp({ v: 3, eco: 'x', credits: 200 }) === 5000);
+    SP.resetSave();
+    ok('E neuer Spielstand: Startkapital 3 000, ohne Umrechnung', SP.save.credits === 3000 && SP.START_CREDITS === 3000 && SP.save.eco === SP.ECO.v && (SP.resetSave(), SP.save.credits === 3000));
+    s = SP.save;
+
     return fails.length ? 'FEHLER (' + fails.length + ' von ' + count + '): ' + fails.join(' | ') : 'OK (' + count + ' Prüfungen)';
   }
 })();

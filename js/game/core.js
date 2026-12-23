@@ -141,9 +141,12 @@
     const win = S.over === 'win';
     S.ended = true;
     if (win) { for (const m of S.coins) S.credits += m.v; S.coins.length = 0; }   // nach dem Sieg geht keine Münze verloren
-    const bonus = SP.act.missionEnd({ idx: S.idx, win: win, credits: S.credits }).bonus;   // Credits, Prämie, Abschluss und Freischaltung
+    const end = SP.act.missionEnd({ idx: S.idx, win: win, credits: S.credits });   // Credits, Prämie, Erstbonus, Abschluss und Freischaltung
     SP.audio.play(win ? 'win' : 'lose'); SP.audio.music('menu');
-    SP.ui.onMissionEnd({ win: win, earned: S.credits, bonus: bonus, kills: S.kills, idx: S.idx, loot: S.loot });
+    /* earned = im Flug eingesammelt; reward = Prämie, first = Bonus für den ersten Abschluss (0, wenn schon abgeschlossen),
+       bonus = beides zusammen (für Anzeigen, die nur eine Zeile kennen) */
+    SP.ui.onMissionEnd({ win: win, earned: S.credits, bonus: end.bonus, reward: end.reward, first: end.first, kills: S.kills, idx: S.idx, loot: S.loot });
+
   }
 
   /* ---------- Simulation: Abfolge eines Schritts ---------- */
@@ -345,7 +348,8 @@
   G.fxQuality = function (v) { return FX.quality(v); };
   G.fxStats = function () { const s = FX.stats(); s.ms = Math.round(frameMs * 100) / 100; return s; };
   /* Zeigt einen Effekt bei (W/2, V.H × 0,42) im Alter von age Sekunden auf leerem Feld.
-     Arten: 1 2 3 4 stufen boss rock turret mine wing player · burn burnkill hit crit rocket orb beam */
+     Arten: 1 2 3 4 stufen boss rock turret mine wing player · burn burnkill hit crit rocket orb beam · muenzen */
+
   G.fxDemo = function (art, age) {
     if (!S) return;
     const x = W / 2, y = Math.round(V.H * 0.42), col = SP.ENEMIES.panzer.color, wc = '#7df9ff';
@@ -371,6 +375,12 @@
       const e = sys.spawnEnemy('panzer', x, y - 4);
       FX.hit(shot, e, art === 'crit', art === 'crit' ? 48 : 24);
       FX.text(x + 4, y - 30, art === 'crit' ? '48' : '24', art === 'crit' ? '#ffe14d' : '#ffffff', art === 'crit' ? 2 : false);
+    } else if (art === 'muenzen') {   // alle sechs Credit-Objekte nebeneinander, darunter ihr Mindestwert
+      SP.COINS.kinds.forEach(function (d, i) {
+        const cx = 45 + i * 62;
+        S.coins.push({ x: cx, y: y, vx: 0, vy: 0, v: Math.max(SP.COINS.round, d.min), k: i, t: (0.35 - cx) / 5 });
+        FX.text(cx, y + 34, SP.util.fmt(Math.max(SP.COINS.round, d.min)), d.color, false);
+      });
     } else if (art === 'rocket') FX.blast(x, y, 60, { color: '#ff9a3d', c2: '#ffffff', c3: '#ff3d2e' });
     else if (art === 'orb') FX.orbPop({ x: x, y: y, r: 8, color: '#7dffd0', c2: '#eafff8' });
     else if (art === 'beam') {   // Strahl vom Schiff auf einen Panzer

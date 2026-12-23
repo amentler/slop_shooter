@@ -287,17 +287,20 @@
     log('Summe aller Attributstufen eines Attributs: ' + [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(SP.attrCost).reduce(function (a, b) { return a + b; }, 0) + ' Credits');
     log('');
     log('## Missionen');
-    log('Nr | Gegner | Summe Leben (ohne Boss) | Boss-Leben | Wellen bis s | Credits Abschüsse | Boss+Prämie | Summe | schwächster Gegner (Leben) | Schüsse Pistole 1 / Schaden 12 / 14.4');
+    log('Nr | Gegner | Summe Leben (ohne Boss) | Boss-Leben | Wellen bis s | Credits Abschüsse (nur Wellen) | Boss+Prämie | Summe | Erstbonus | schwächster Gegner (Leben) | Schüsse Pistole 1 / Schaden 12 / 14.4');
     SP.LEVELS.forEach(function (L, i) {
       let n = 0, hp = 0, cr = 0, lastT = 0, minHp = 1e9;
-      L.waves.forEach(function (w) { const e = SP.ENEMIES[w[1]]; n += w[2]; hp += w[2] * e.hp * L.hpMul; cr += w[2] * Math.round(e.credits * L.creditMul); lastT = Math.max(lastT, w[0] + (w[2] - 1) * w[3]); minHp = Math.min(minHp, e.hp * L.hpMul); });
-      const b = SP.BOSSES[L.boss], bc = Math.round(b.credits * L.creditMul);
-      log((i + 1) + ' ' + L.name + ' | ' + n + ' | ' + Math.round(hp) + ' | ' + b.hp + ' | ' + Math.round(lastT) + ' | ' + cr + ' | ' + bc + '+' + L.reward + ' | ' + (cr + bc + L.reward) + ' | ' + f1(minHp) + ' | ' + Math.ceil(minHp / 10) + ' / ' + Math.ceil(minHp / 12) + ' / ' + Math.ceil(minHp / 14.4));
+      L.waves.forEach(function (w) { const e = SP.ENEMIES[w[1]]; n += w[2]; hp += w[2] * e.hp * L.hpMul; cr += w[2] * Math.round(e.credits * L.creditMul / SP.COINS.round) * SP.COINS.round; lastT = Math.max(lastT, w[0] + (w[2] - 1) * w[3]); minHp = Math.min(minHp, e.hp * L.hpMul); });
+      const b = SP.BOSSES[L.boss], bc = b.credits;   // Boss: fester Betrag
+      log((i + 1) + ' ' + L.name + ' | ' + n + ' | ' + Math.round(hp) + ' | ' + b.hp + ' | ' + Math.round(lastT) + ' | ' + cr + ' | ' + bc + '+' + L.reward + ' | ' + (cr + bc + L.reward) + ' | ' + L.first + ' | ' + f1(minHp) + ' | ' + Math.ceil(minHp / 10) + ' / ' + Math.ceil(minHp / 12) + ' / ' + Math.ceil(minHp / 14.4));
     });
     log('');
     log('## Preise');
     log('Basiswaffen: ' + Object.keys(M).filter(function (id) { return !M[id].from; }).map(function (id) { return M[id].name + ' ' + M[id].price + (M[id].unlock ? ' (ab ' + M[id].unlock + ')' : ''); }).join(', '));
     log('Geräte: ' + Object.keys(SP.EQUIP).map(function (k) { return SP.EQUIP[k].name + ' ' + SP.EQUIP[k].price.join('/'); }).join(', ') + ', Waffenkühler ' + SP.WCOOL.price + ', Fusion kostenlos');
+    log('Aufwertung Stufe 1→2 / 2→3 / 3→4: ' + Object.keys(SP.EQUIP).map(function (k) { return SP.EQUIP[k].name + ' ' + [1, 2, 3].map(function (l) { return SP.eqUpCost(k, 0, l); }).join('/'); }).join(', ') + ', Waffenkühler ' + [1, 2, 3].map(SP.wcoolUpCost).join('/'));
+    log('Attributstufen 1–10: ' + [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(SP.attrCost).join(' / ') + ' · Startkapital ' + SP.START_CREDITS);
+
     log('Drops: alle ' + SP.DROP_EVERY.join('–') + ' s');
     return 'tables';
   }
