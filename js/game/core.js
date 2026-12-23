@@ -149,7 +149,7 @@
       weapons: test ? SP.loadout(testKeys(), st, testCoKey(), null, save.ship, true) : SP.shipLoadout(st) });
     S.banner = { txt: L.name.toUpperCase(), life: 2.2 };
     FX.reset(S, W, V.H);
-    SP.audio.begin();
+    SP.audio.begin(idx);
     sys.initTerrain();
     paused = false;
     for (const k in keys) keys[k] = false;

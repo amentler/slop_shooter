@@ -107,6 +107,7 @@ h4 { font-size: 13px; letter-spacing: .16em; text-transform: uppercase; color: v
 .chip.on { color: var(--c-text-hi); border-color: var(--tint); background: rgba(var(--c-main-rgb),.16); box-shadow: 0 0 12px -2px var(--tint); }
 .chip.num { min-width: 30px; text-align: center; border-left-width: 1px; }
 .chip:disabled { opacity: .4; cursor: default; }
+.chip.vol { min-width: 64px; min-height: 44px; }
 
 /* Meldung und Fehlerleiste */
 #toast { position: fixed; left: 50%; bottom: 28px; transform: translate(-50%, 20px); background: rgba(var(--c-box-rgb),.96); border: 1px solid var(--c-main); color: var(--c-text-hi);
