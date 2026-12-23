@@ -65,6 +65,9 @@
         '<div class="btns">' + btn('copy', '', 'Text kopieren', 'pri') + btn('export', '', 'Als Datei exportieren') + '</div>' +
         '<textarea id="save-text" spellcheck="false" placeholder="Spielstand-Text hier einfügen …"></textarea>' +
         '<div class="btns">' + btn('importText', '', 'Text importieren') + '<label class="btn">Datei importieren<input type="file" id="save-file" accept=".json,application/json" hidden></label></div></div>' +
+        '<div class="card"><h3>Steuerung</h3><p>Waffenknöpfe im Flug</p><div class="chips">' + ['links', 'rechts'].map(function (v) {
+          return '<button class="chip wbside' + (s.wbSide === v ? ' on' : '') + '" data-act="wbSide" data-arg="' + v + '">' + v + '</button>';
+        }).join('') + '</div><p class="dim">Ein Daumen zieht das Schiff, der andere feuert. Wer mit links steuert, legt die Waffen nach rechts; der Knopf der Fähigkeit liegt gegenüber.</p></div>' +
         '<div class="card"><h3>Grafik</h3><div class="btns">' + btn('bloom', '', 'Bloom-Effekt: ' + (s.bloom ? 'an' : 'aus')) + '</div>' +
         '<p class="dim">Auf langsamen Geräten läuft das Spiel ohne Bloom flüssiger.</p></div>' +
         '<div class="card"><h3>Entwickler</h3><div class="btns">' + btn('devMode', '', 'Entwicklermodus: ' + (s.dev ? 'an' : 'aus')) + '</div>' +
@@ -121,6 +124,7 @@
     },
     /* Die Handlung schreibt die Lautstärke in den Spielstand, der Ton wendet sie von dort an. */
     vol: function (arg) { const p = arg.split(':'); SP.act.setVolume(p[0], +p[1]); SP.audio.setVolume(); SP.audio.play(p[0] === 'fx' ? 'pickUp' : 'click'); },
+    wbSide: function (v) { SP.act.setWbSide(v); },
     bloom: function () { SP.act.setBloom(!SP.save.bloom); },
     devMode: function () { SP.act.setDev(!SP.save.dev); toast('Entwicklermodus ' + (SP.save.dev ? 'an' : 'aus')); },
     reset: function (arg, el) {
