@@ -21,13 +21,13 @@
     beamFire: 0.55, beamMax: 11,   // Strahldauer in Sekunden, größte halbe Breite
     /* Beute: Quote, mit der ein Waffenträger beim Abschuss seine Waffe fallen lässt. Bosse lassen immer fallen – bossMost
        verschiedene ihrer Waffen. gap = Mindestabstand in Sekunden zwischen zwei Waffen normaler Träger. */
-    drop: { klein: 0.2, gross: 0.5, elite: 1, boss: 1 }, bossMost: 2, gap: 7,
+    drop: { klein: 0.08, gross: 0.22, elite: 0.8, boss: 1 }, bossMost: 2, gap: 12,
     big: 17,                       // ab diesem Radius gilt ein Gegner als „größer“ (Quote gross)
     /* Stufe der Beute: Gewichte für die getragene Stufe, eine, zwei, drei darunter. Es zählen nur Stufen, die in der Mission
        fallen dürfen (SP.WEAPON_DROP.lvl). Beispiel Laser 3 in Mission 4: Laser 2 (50 %), 1 (38 %), selten 3 (12 %). */
     lvl: [1, 4, 3, 1],
     /* Elitegegner: größer, zäher, golden gezeichnet, immer bewaffnet */
-    elite: { size: 1.3, hp: 2.4, credits: 2, every: 0.75 },
+    elite: { size: 1.3, hp: 2.4, credits: 1.3, every: 0.75 },
     /* Sitz der sichtbar montierten Waffe [x, y] am Körper; ohne Eintrag am Bug */
     mount: { drone: [0, 6], jaeger: [0, 6], schuetze: [0, 0], panzer: [0, -4], querlaeufer: [0, 3], minenleger: [0, 5], bollwerk: [0, 6], spalter: [0, 2], brutschiff: [0, -6], geschuetz: [0, 0] },
     /* Wer trägt was, je Mission: Typ → [Anteil der Träger, Waffen zur Auswahl] */
