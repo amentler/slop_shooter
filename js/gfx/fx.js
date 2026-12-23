@@ -63,25 +63,15 @@
   fx.rand = fxRand; fx.fr = fr;
 
   /* ---------- Leuchtsprites und Farbverläufe ---------- */
-  const GT = {}, RAMP = {};
-  let gtN = 0;
-  function glowTex(col) {
-    let t = GT[col];
-    if (t) return t;
-    if (typeof col !== 'string' || col.length !== 7 || col.charCodeAt(0) !== 35) return glowTex('#ffffff');   // Regenbogen (hsl) → Weiß
-    if (gtN >= 160) { for (const k in GT) delete GT[k]; gtN = 0; }
-    t = document.createElement('canvas'); t.width = t.height = 48;
-    const x = t.getContext('2d'), g = x.createRadialGradient(24, 24, 0, 24, 24, 24);
-    g.addColorStop(0, col); g.addColorStop(0.4, col + '73'); g.addColorStop(1, col + '00');
-    x.fillStyle = g; x.fillRect(0, 0, 48, 48);
-    gtN++;
-    return (GT[col] = t);
-  }
+  const RAMP = {}, LEUCHT = SP.gfx.leucht, glowTex = LEUCHT.bild;   // js/gfx/leucht.js
   function objRamp(col) { return RAMP[col] || (RAMP[col] = ['#ffffff', '#fff2b0', col, col]); }
   function fireRamp(col) { return RAMP['x' + col] || (RAMP['x' + col] = ['#ffffff', '#fff2b0', col, col, '#7a1a0a']); }
-  /* Weiche Leuchtscheibe an (x, y): r = sichtbarer Radius. Für Zeichenroutinen außerhalb (Strahl, Flamme, Rakete). */
+  /* Weiche Leuchtscheibe an (x, y): r = sichtbarer Radius. Für Zeichenroutinen außerhalb (Strahl, Flamme, Rakete).
+     Zwischen LEUCHT.start und LEUCHT.ende gelten Spielfeld-Koordinaten, sonst die von c. */
   fx.glow = function (c, x, y, r, col, a) {
     const s = r * 1.35;
+    if (c.stift) { LEUCHT.scheibe(x, y, s, col, a, c.globalCompositeOperation !== 'lighter'); return; }   // Zeichenstift der Leuchtschicht
+    if (LEUCHT.offen) { LEUCHT.scheibe(x, y, s, col, a); return; }
     c.globalAlpha = a; c.drawImage(glowTex(col), x - s, y - s, s * 2, s * 2);
   };
 
@@ -343,10 +333,12 @@
       while (e.bt3 >= 1) { e.bt3--; smoke(e.x + fr(-r, r) * 0.4, e.y - r * 0.4, -0.3 * vx + fr(-10, 10), -0.3 * vy + fr(-46, -22), fr(0.8, 1.2), 4, 12, 0.28); }
     }
   };
+  function deckend(c) { const s = LEUCHT.stift(c); if (s !== c) s.globalCompositeOperation = 'source-over'; return s; }
   /* Wärmeschein hinter dem Körper (vor dem Gegner zeichnen). */
   fx.heat = function (c, e, t) {
     const I = burnI(e);
-    fx.glow(c, e.x, e.y, e.r * 1.8, '#ff6a1e', (0.16 + 0.09 * I) * (1 + 0.2 * Math.sin(t * 23 + e.x)));
+    const s = LEUCHT.stift(c);   // in der Leuchtschicht liegt der Schein über dem Körper: etwas schwächer
+    fx.glow(s, e.x, e.y, e.r * 1.8, '#ff6a1e', (s === c ? 1 : 0.7) * (0.16 + 0.09 * I) * (1 + 0.2 * Math.sin(t * 23 + e.x)));
     c.globalAlpha = 1;
   };
   /* Verkohlung, Glutscheibe, Kantenflackern, Strahl-Kantenglühen. Der Aufrufer hat den Umriss als Pfad angelegt. */
@@ -359,7 +351,7 @@
         c.globalAlpha = Math.min(0.55, 0.3 + 0.1 * I) * k; c.fillStyle = '#000000'; c.fill();
         c.globalAlpha = Math.min(0.8, 0.5 + 0.12 * I) * k; c.strokeStyle = '#120803'; c.lineWidth = 3; c.stroke();
       }
-      fx.glow(c, e.x, e.y, e.r * 0.7, '#ff5a1e', (rock ? 0.45 : 0.24) * k * (1 + 0.45 * Math.sin(t * 9 + e.y)));
+      fx.glow(deckend(c), e.x, e.y, e.r * 0.7, '#ff5a1e', (rock ? 0.45 : 0.24) * k * (1 + 0.45 * Math.sin(t * 9 + e.y)));
       if (burning) {
         c.globalCompositeOperation = 'lighter';
         c.globalAlpha = 0.25 + 0.45 * fxRand(); c.strokeStyle = '#ffb03d'; c.lineWidth = 2.5; c.stroke();
@@ -514,6 +506,7 @@
     sparks(x, y, 2, 140, 300, 0.08, 0.16, w.rb ? '#ffffff' : w.color, a, 0.35, 0.3);
   };
   fx.drawMuzzle = function (c, w, x, y, t) {
+    c = LEUCHT.stift(c);
     const flame = w.form === 'flame', k = Math.max(0, Math.min(1, (w.mz - t) / (flame ? 0.1 : 0.06)));
     if (!(k > 0)) return;
     const col = w.rb ? '#ffffff' : w.color, c2 = w.c2 || '#ffffff', a = w.mzA == null ? -Math.PI / 2 : w.mzA;
@@ -577,21 +570,21 @@
   /* Rauch: nicht additiv, direkt nach Gegnern und Spieler. */
   fx.drawSmoke = function (c) {
     if (!ns) return;
-    const tex = glowTex(LOOK.smoke);
+    LEUCHT.start(c, true);
     for (let i = 0; i < ns; i++) {
       const s = SM[i];
       if (s.d > 0) continue;
       const rest = s.life / s.max, age = 1 - rest, r = (s.r0 + (s.r1 - s.r0) * age) * 1.5;
-      c.globalAlpha = s.a * Math.min(1, age * 6) * Math.min(1, rest * 1.6);
-      c.drawImage(tex, s.x - r, s.y - r, r * 2, r * 2);
+      LEUCHT.scheibe(s.x, s.y, r, LOOK.smoke, s.a * Math.min(1, age * 6) * Math.min(1, rest * 1.6));
     }
-    c.globalAlpha = 1;
+    LEUCHT.ende(c);
   };
   /* Partikelschicht, additiv. ebN = Zahl der Gegnergeschosse (Dämpfung), (px, py) = Spielerschiff (Regel 6). */
   fx.draw = function (c, ebN, px, py) {
     if (!n) return;
     const damp = ebN > 60 ? 0.5 : ebN > 30 ? 0.7 : 1, wide = !SP.save.bloom;
     let i, p, rest, age;
+    if (!LEUCHT.offen) LEUCHT.start(c);
     for (i = 0; i < n; i++) {   // Lichtscheiben und Feuerwolken
       p = P[i];
       if (p.k < GLOW || p.d > 0) continue;
@@ -600,21 +593,31 @@
       let a = p.a * (p.k === FLAME ? Math.min(1, rest * 2.2) : rest) * damp;
       const dx = p.x - px, dy = p.y - py;
       if (dx * dx + dy * dy < 1600) a *= 0.5;
-      c.globalAlpha = a;
-      c.drawImage(glowTex(ramp[Math.min(ramp.length - 1, Math.sqrt(age) * ramp.length | 0)]), p.x - r, p.y - r, r * 2, r * 2);   // Wurzel: schnell aus dem Weiß in die Farbe
+      LEUCHT.scheibe(p.x, p.y, r, ramp[Math.min(ramp.length - 1, Math.sqrt(age) * ramp.length | 0)], a);   // Wurzel: schnell aus dem Weiß in die Farbe
     }
     for (i = 0; i < n; i++) {   // Glut: eckige Punkte, flackern
       p = P[i];
       if (p.k !== EMBER || p.d > 0) continue;
       rest = p.life / p.max;
-      c.globalAlpha = Math.min(1, rest * 3) * (0.7 + 0.3 * Math.sin(clock * 30 + p.rot)) * damp;
-      c.fillStyle = p.c || '#ffb03d';
-      c.fillRect(p.x - p.r0 / 2, p.y - p.r0 / 2, p.r0, p.r0);
+      LEUCHT.strich(p.x - p.r0 * 0.3, p.y, p.r0 * 0.6, 0, p.r0, p.c || '#ffb03d', Math.min(1, rest * 3) * (0.7 + 0.3 * Math.sin(clock * 30 + p.rot)) * damp);
     }
-    c.lineJoin = 'round';
+    for (i = 0; i < n; i++) {   // Funken mit Schweif
+      p = P[i];
+      if (p.k !== SPARK || p.d > 0) continue;
+      rest = p.life / p.max;
+      let tx = p.vx * 0.035, ty = p.vy * 0.035;
+      const l2 = tx * tx + ty * ty;
+      if (l2 > 400) { const f = 20 / Math.sqrt(l2); tx *= f; ty *= f; }
+      const b = 0.7 + 1.7 * rest, ty1 = -ty - 0.5, col = p.c || '#ffffff';
+      if (wide) LEUCHT.strich(p.x, p.y, -tx, ty1, b * 3, col, rest * 0.25 * damp);
+      LEUCHT.strich(p.x, p.y, -tx, ty1, b, col, Math.min(1, rest * 1.6) * damp);
+    }
+    LEUCHT.ende(c);   // alles Weiche und Feine in einem Zug; Trümmer liegen darüber
+    const canvas = c, licht = LEUCHT.stift(c); licht.lineCap = canvas.lineCap = 'round'; licht.lineJoin = canvas.lineJoin = 'round';
     for (i = 0; i < n; i++) {   // Trümmer
       p = P[i];
       if (p.k !== SHARD || p.d > 0) continue;
+      c = p.sh === 2 ? canvas : licht;
       rest = p.life / p.max;
       const s = p.r0, cs = Math.cos(p.rot), sn = Math.sin(p.rot);
       c.globalAlpha = Math.min(1, rest * 2.5) * damp;
@@ -637,23 +640,11 @@
         c.globalCompositeOperation = 'lighter';
       } else { c.strokeStyle = p.c; c.lineWidth = 1.4; c.stroke(); }
     }
-    c.lineCap = 'round';
-    for (i = 0; i < n; i++) {   // Funken mit Schweif
-      p = P[i];
-      if (p.k !== SPARK || p.d > 0) continue;
-      rest = p.life / p.max;
-      let tx = p.vx * 0.035, ty = p.vy * 0.035;
-      const l2 = tx * tx + ty * ty;
-      if (l2 > 400) { const f = 20 / Math.sqrt(l2); tx *= f; ty *= f; }
-      c.strokeStyle = p.c || '#ffffff';
-      c.beginPath(); c.moveTo(p.x, p.y); c.lineTo(p.x - tx, p.y - ty - 0.5);
-      if (wide) { c.globalAlpha = rest * 0.25 * damp; c.lineWidth = (0.7 + 1.7 * rest) * 3; c.stroke(); }
-      c.globalAlpha = Math.min(1, rest * 1.6) * damp; c.lineWidth = 0.7 + 1.7 * rest; c.stroke();
-    }
     c.globalAlpha = 1;
   };
   fx.drawRings = function (c) {
     if (!rn) return;
+    c = LEUCHT.stift(c);
     const wide = !SP.save.bloom;
     for (let i = 0; i < rn; i++) {
       const r = R[i];
@@ -681,6 +672,7 @@
   /* Bildblitz: weißes Vollrechteck additiv (Transform und Zustand setzt der Aufrufer zurück). */
   fx.drawFlash = function (c, w, h) {
     if (!(flashA > 0.004)) return;
+    if (LEUCHT.webgl()) { LEUCHT.blitz(flashA); return; }
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.globalCompositeOperation = 'lighter'; c.globalAlpha = flashA; c.fillStyle = '#ffffff'; c.fillRect(0, 0, w, h);
     c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
