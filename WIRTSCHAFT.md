@@ -156,6 +156,11 @@ Mittel 1 400. **Höhere Stufen direkt kaufen** (neu, Vorschlag): Preis(n) = Prei
 bis H = **Mission − 1** (mindestens 1, höchstens 8; Mission = höchste freigeschaltete), damit die fehlende Hälfte eines Paars immer
 kaufbar ist. Stufe 9 nur als Drop oder Crafting, Stufe 10 nur Crafting [A].
 
+**Gebaut (gilt, bis die 13 Bausteine kommen; der Faktor 1,7 oben ist nach „zu billig hochzustufen“ [A] überholt):** Bezahlt wird nach der
+Zahl der insgesamt gekauften Stücke einer Basiswaffe. Stück 1–2 kostet den Grundpreis, 3–4 das 3-, 5–8 das 8-, 9–16 das 20-, 17–32 das
+50-Fache (`SP.DEALER`). Eine Stufe aus dem Nichts kostet so das 1 / 2 / 6 / 23 / 99 / 449-Fache (Stufe 1–6) statt 1 / 2 / 4 / 8 / 16 / 32.
+Vorrat bis Stufe 2/3/3/4/4/5/6 nach 0–6 Missionen. Einzelkauf und Stufenkauf rechnen gleich, Verkaufen bringt nie Gewinn.
+
 | Stufe | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
 |---|---|---|---|---|---|---|---|---|
 | Faktor | 1 | 1,7 | 2,9 | 4,9 | 8,4 | 14,2 | 24,1 | 41 |
@@ -173,8 +178,8 @@ Entdeckerlohn (`CRAFTING.md` 6.1): 500, Meisterrezept 1 500.
 
 ### 2.4 Waffen-Upgrades (neu kaufbar)
 
-Preis steigt mit der Zahl der schon gekauften Upgrades derselben Art (n = 0, 1, 2 …): Feuerrate 1 500 + 200 n,
-Krit 800 + 100 n. Bedarf im Endzustand 60 statt 120, weil Upgrades bei der Fusion mitgehen (`WAFFEN.md` 1.3); aus Drops rund 20; gekauft
+Preis steigt mit der Zahl der schon gekauften Upgrades derselben Art (n = 0, 1, 2 …): Feuerrate 1 500 × 1,3^n,
+Krit 800 × 1,3^n (gebaut; vorher + 200 n und + 100 n, die Summen unten sind noch damit gerechnet). Bedarf im Endzustand 60 statt 120, weil Upgrades bei der Fusion mitgehen (`WAFFEN.md` 1.3); aus Drops rund 20; gekauft
 je 20: Feuerrate 68 000 + Krit 35 000 = **103 000**.
 
 ### 2.5 Attributpunkte
@@ -492,7 +497,7 @@ niemanden grob), mindestens 3 000. Gekauftes bleibt. Neue Spielstand-Version.
   `reward` 4 000 / 6 600 / 10 800 / 18 000 / 30 000 / 49 000; neu `first` 5 000 / 8 300 / 13 500 / 22 500 / 37 500 / 61 000.
   Besser: Feld `pot` (16 250 / 26 800 / 43 900 / 73 100 / 121 900 / 199 100), aus dem die Engine den Faktor beim
   Missionsstart selbst bildet – dann verschieben neue Wellen die Wirtschaft nicht.
-- `js/data/world.js`: Boss-Credits absolut 3 000 / 5 000 / 8 000 / 13 500 / 22 500 / 37 000, nicht mehr × `creditMul`.
+- `js/data/world.js`: Boss-Credits absolut 3 000 / 5 000 / 8 000 / 13 500 / 22 500 / 37 000, nicht mehr × `creditMul` (seit der Senkung des Münzgelds 10 % weniger, `BALANCE.md` 14).
 - `js/data/weapons.js`: Preise × 10. `js/data/balance.js`: `attrCost` nach 2.5; `EQUIP.price` erster Platz = Grundpreis aus 2.6,
   zweiter das Doppelte, Co-Pilot 15 000; `eqUpCost` (Stufe n → n+1) = Preis × 1,7^(n−1), also so viel wie später das zweite Stück; `WCOOL.price` 2 000.
 - `js/data/ships.js`: Phantom 25 000 (Vorgabe des Auftraggebers, vorher 45 000), Corsair 170 000, Aegis vorläufig 450 000 (bei sechs Missionen sind 1,14 Mio

@@ -82,17 +82,36 @@
      ein loses Waffen-Upgrade bringt fest UP_SELL. */
   SP.SELL = 0.5;
   SP.UP_SELL = 400;
-  /* Waffen-Upgrade direkt an der Waffe kaufen (wenn keines im Lager liegt): base + step je schon in DIESE Waffe eingebautem
-     Upgrade derselben Art (WIRTSCHAFT.md 2.4). */
-  SP.WUP_PRICE = { rate: { base: 1500, step: 200 }, crit: { base: 800, step: 100 } };
-  SP.upPrice = function (kind, have) { return SP.WUP_PRICE[kind].base + SP.WUP_PRICE[kind].step * (have || 0); };
+  /* Waffen-Upgrade direkt an der Waffe kaufen (wenn keines im Lager liegt): base × mul^(schon in DIESE Waffe eingebaute
+     Upgrades derselben Art), gerundet mit roundPrice (WIRTSCHAFT.md 2.4). */
+  SP.WUP_PRICE = { rate: { base: 1500, mul: 1.3 }, crit: { base: 800, mul: 1.3 } };
+  SP.upPrice = function (kind, have) { return SP.roundPrice(SP.WUP_PRICE[kind].base * Math.pow(SP.WUP_PRICE[kind].mul, have || 0)); };
+  /* Händler: Basiswaffen sind billig, Masse ist teuer. Gezählt wird je Basiswaffe, wie viele Stück der Spieler schon gekauft
+     hat (save.bought) – einzeln oder als Teil einer aufgewerteten oder gebauten Waffe, der Preis ist derselbe.
+       cap    – Höchststufe, bis zu der der Händler liefert, nach Zahl der geschafften Missionen (0, 1, 2, …; danach der letzte
+                Wert). Er verkauft je Basiswaffe insgesamt höchstens 2^cap − 1 Stück: daraus lässt sich auch durch eigenes
+                Verschmelzen nichts über cap bauen. Darüber hinaus zählen Funde.
+       factor – Preisfaktor des n-ten Stücks: 1.–3. Stück, 4.–7., 8.–15., 16.–31., 32.–63. (reicht jeweils für eine Stufe mehr) */
+  SP.DEALER = { cap: [2, 3, 3, 4, 4, 5, 6], factor: [1, 3, 8, 20, 50] };
+  SP.dealerCap = function () { const c = SP.DEALER.cap; return c[Math.min(c.length - 1, SP.completedCount())]; };
 
   /* Tempofaktor für die Bewegung aller normalen Gegner (jede Bewegungsart, auch Seitwärts- und Sturzflug). Gilt nicht für
      Bosse, Gegnergeschosse und Gelände (Meteoriten, Geschütze); Schussfolgen und Zündzeiten bleiben unverändert. */
-  SP.ENEMY_SPEED = 1.2;
+  SP.ENEMY_SPEED = 1.35;
   /* Tempofaktor für jedes Gegnergeschoss (Gegner, Geschütze, Minen, Bosse); wirkt an einer Stelle, in sys.eShot. Schussfolgen,
      Lücken in den Mustern und Vorwarnzeiten bleiben unverändert; die Lanzen des Erebos sind Strahlen ohne Flugzeit. */
-  SP.ENEMY_SHOT_SPEED = 1.25;
+  SP.ENEMY_SHOT_SPEED = 1.45;
+
+  /* ---------- Trefferwirkungen (js/game/impact.js) ----------
+     Geschoss, Strahl oder Gegner trägt ein optionales Feld hit: { push, stun, root }:
+       push – Stoß in Trefferrichtung, 1 = SP.IMPACT.push Einheiten Weg (Wendigkeit dämpft ihn), stun – Sekunden Betäubung (Steuerung und Waffen aus),
+       root – Sekunden Festhalten (Schiff steht, schießt aber weiter).
+     In den Gegnerdaten (world.js): fire/gun/blast.hit für Geschosse, hit und ram für das Rammen; Spielerwaffen der Gegner in arms.js; Bosse in js/game/bosses.js.
+       immune – Sekunden nach dem Ende einer Wirkung, in denen keine weitere greift; stunMax, rootMax, pushMax – Obergrenzen
+       tau    – Abklingzeit des Stoßes in s
+       cap    – ein einzelner Treffer kostet höchstens diesen Anteil von Hülle + Schild (nie tödlich aus voller Gesundheit)
+       ram, ramBoss, ramHit – Schaden (× dmgMul) und Wirkung beim Rammen, wenn der Gegner nichts Eigenes nennt */
+  SP.IMPACT = { immune: 2, stunMax: 0.6, rootMax: 0.8, push: 50, pushMax: 80, tau: 0.13, cap: 0.34, ram: 24, ramBoss: 34, ramHit: { push: 1.1 } };
 
   /* ---------- Waffenstufen, Hitze, Waffen-Upgrades ----------
      Stufen: zwei gleiche Waffen gleicher Stufe ergeben eine der nächsten Stufe (bis WEAPON_MAX_LVL),
@@ -138,8 +157,10 @@
      Jeder Abschuss durch den Spieler lässt mindestens ein Objekt im Wert von round fallen. Nachwuchs (Scherben, Minen,
      Drohnen aus Trägern, vom Boss gerufene Gegner) zählt unabhängig vom Typ nur mit dem Grundwert brood: ein Kleinstbetrag,
      damit Warten auf Nachschub keine Geldquelle ist. margin = Mindestabstand der Objekte zum Rand und zu Gangwänden.
+     Jeder thin-te Abschuss eines Gegners unter thinMax Grundwert lässt nur eine kleine Münze vom Wert round fallen (weniger
+     Geld und weniger Objekte im Bild; der Rest behält seinen Wert).
      kinds: Aussehen nach dem Wert des einzelnen Objekts (min = ab diesem Wert), r = Radius im Flug. */
-  SP.COINS = { round: 5, per: 12, most: 5, boss: 16, bossCore: 0.5, max: 40, brood: 1, margin: 8, kinds: [
+  SP.COINS = { round: 5, per: 12, most: 5, thin: 6, thinMax: 40, boss: 14, bossCore: 0.5, max: 40, brood: 1, margin: 8, kinds: [
     { id: 'klein',    name: 'Kleine Münze',   min: 0,      r: 3.6, color: '#e0a868' },
     { id: 'muenze',   name: 'Münze',          min: 100,    r: 4.8, color: '#ffd84d' },
     { id: 'gold',     name: 'Goldmünze',      min: 500,    r: 6.4, color: '#ffb020' },
