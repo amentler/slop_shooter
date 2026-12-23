@@ -94,9 +94,13 @@ Gezählte Tipps von „Werkstatt" nach dem Flug bis zum Start der nächsten Miss
 Außerdem beseitigt:
 - „Ausrüsten" war bei vollem Schiff gesperrt; „Einbauen" fragt jetzt nach dem Platz.
 - Raster und Detailblatt sprangen nach jedem Kauf an den Anfang; sie behalten ihre Rollhöhe.
-- Ein gekauftes Rezept musste man unter „Kaufen" suchen; sein Blatt zum Bauen öffnet sich gleich.
+- Ein gekauftes Rezept musste man beim Händler suchen; sein Blatt zum Bauen öffnet sich gleich.
 - Die nächste Mission lag drei Tipps entfernt; „Starten" steht jetzt in der Reiterleiste.
 - Am niedrigen Handy (360×640) schob sich das Detailblatt 9 px über die Reiter.
+
+### B14 – Entdecktes Rezept beim Händler nicht gefunden – BEHOBEN
+
+Auftraggeber: „es ist einfach nicht zu sehen …", danach „aaah ganz unten". Die Rezepte standen unter „Kaufen" hinter Basiswaffen und Geräten. Sie haben jetzt den eigenen Bereich „Meine Rezepte", das neueste vorn mit „Neu"; das Ergebnisblatt führt mit einem Tipp dorthin (`WERKSTATT.md`, Abschnitt 6.1b). Graue Kacheln waren mit 38 % Deckkraft kaum zu erkennen; hier bleiben Bild, Name und Preis lesbar.
 
 ### In Ordnung
 

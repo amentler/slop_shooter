@@ -125,6 +125,7 @@
         c.globalAlpha = big ? 0.9 : 0.12 + 0.3 * (p.shield / S.maxShield) * (p.flash > 0 ? 2 : 0.6);
         c.beginPath(); c.arc(p.x, p.y, big ? 30 + Math.sin(t * 20) * 2 : 24, 0, TAU); c.stroke(); c.globalAlpha = 1;
       }
+      SP.game.sys.drawImpact(c, t);   // Betäubung und Festhalten am Schiff (js/game/impact.js)
       if (p.reflectT > 0) { // Reflexionsschild: rotierendes Sechseck, blinkt kurz vor Ablauf
         c.globalAlpha = p.reflectT < 2 ? 0.4 + 0.5 * Math.abs(Math.sin(t * 12)) : 0.9;
         c.strokeStyle = '#9dffea'; c.lineWidth = 2; c.beginPath();
@@ -133,6 +134,7 @@
       }
     }
 
+    gfx.drawSkill(c, S, t);   // laufende Schiffsfähigkeit (skills.js)
     FX.drawSmoke(c);   // Rauch: nicht additiv, über Gegnern und Spieler
 
     /* Münzen und Kristalle (Aussehen nach dem Wert des Objekts) */
