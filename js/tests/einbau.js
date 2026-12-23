@@ -83,13 +83,38 @@
     ok('B Rücknahme nur direkt danach', (set({ 'laser:1': 2 }, ['laser:1']), act.craft('laser:1', 'laser:1').ok) && (SP.save.ups.rate++, act.undo().why === 'none') && n('laser:2') === 1);
 
     /* Händler und Werkbank führen auf dasselbe Blatt */
-    let s = set({ 'pistole:1': 1 }, ['pistole:1']); s.credits = 90000; s.completed = { 0: 1, 1: 1 }; SP.learn('rail'); UI.wsTab('kaufen');
+    let s = set({ 'pistole:1': 1 }, ['pistole:1']); s.credits = 90000; s.completed = { 0: 1, 1: 1 }; SP.learn('rail'); UI.wsTab('meine');
     const g1 = tap('[data-act="pickRecipe"][data-arg="rail"]') && tap('[data-act="pickBuild"]') && all('.fit .btn.pri[data-act="fitInto"]') === 1 && tap('.fit .btn.pri') && s.slots[1] === 'rail:1' && UI.ws.tab() !== '' && all('.sock.sel[data-arg="1"]') === 1;
     s.offer = []; UI.wsTab('rezepte'); const rid = (document.querySelector('[data-act="buyRecipe"]') || { dataset: {} }).dataset.arg;
     ok('B Händler: gebaute Waffe sofort einbauen; ein gekauftes Rezept öffnet gleich sein Blatt zum Bauen', g1 && tap('[data-act="buyRecipe"]') && SP.knows(rid) && UI.bench.state().pick.id === rid && all('[data-act="pickBuild"]') === 1);
     set({ 'pistole:1': 1, 'laser:1': 1, 'gewehr:1': 1 }, ['pistole:1']); UI.bench.set('laser:1', 'gewehr:1'); UI.wsTab('werkbank');
     ok('B Werkbank: bauen, zurücknehmen legt beide Zutaten wieder auf; „Weiter kombinieren" legt das Ergebnis auf', tap('[data-act="benchGo"]') && all('.fit') === 1 && tap('.fit [data-act="fitUndo"]') && UI.bench.state().a === 'laser:1' && UI.bench.state().b === 'gewehr:1' &&
       tap('[data-act="benchGo"]') && tap('[data-act="fitMore"]') && UI.bench.state().a === 'rail:1' && !UI.bench.state().b);
+
+    /* Entdeckt = für immer beim Händler, das Neueste vorn */
+    const first = function () { return (document.querySelector('.recs.built .tile') || { dataset: {} }).dataset.arg; }, has = function (id) { UI.wsTab('meine'); return all('.recs.built .tile[data-arg="' + id + '"]') === 1; };
+    s = set({ 'pistole:1': 1, 'laser:1': 1, 'gewehr:1': 1 }, ['pistole:1']); SP.learn('prisma');
+    tile('laser:1'); tap('[data-act="combine"]'); tile('gewehr:1');
+    const h1 = all('.fit-r') === 1 && tap('.fit-r [data-act="fitRecipe"]') && UI.bench.state().shop === 'meine' && UI.bench.state().pick.id === 'rail' && first() === 'rail' && all('.recs.built .t-neu') === 1 && all('.recs.built .tile.sel .t-neu') === 1 && n('rail:1') === 1;
+    ok('B Entdeckung: das Ergebnisblatt führt zum Rezept beim Händler, es steht dort vorn mit „Neu"', h1);
+    const h2 = act.unfuse('rail:1').ok && n('rail:1') === 0 && has('rail');
+    act.craft('laser:1', 'gewehr:1'); const h3 = act.sell('rail:1', 1).ok && n('rail:1') === 0 && has('rail');
+    SP.save.inv['rail:1'] = 2; const h4 = act.craft('rail:1', 'rail:1').ok && n('rail:1') === 0 && act.sell('rail:2', 1).ok && n('rail:2') === 0 && has('rail');
+    const h5 = SP.importSave(SP.exportSave()) && Object.keys(SP.save.inv).join() === 'pistole:1' && has('rail') && first() === 'rail' && SP.offer().indexOf('rail') < 0;
+    ok('B einmal entdeckt bleibt beim Händler: nach Zerlegen, Verkauf, Verbrauch und Neuladen', h2 && h3 && h4 && h5);
+    s = SP.save; s.completed = {}; s.credits = 90000; UI.render();
+    const price = function () { return txt('.recs.built .tile[data-arg="rail"] .t-price'); }, i1 = price() === 'ab Mission ' + (Math.max(SP.MODULES.laser.unlock, SP.MODULES.gewehr.unlock) + 1) && all('.recs.built .tile.none[data-arg="rail"]') === 1;
+    /* Höchststufe und Vorrat des Händlers gelten hier ebenso; die Kachel bleibt sichtbar */
+    s.completed = { 0: 1, 1: 1 }; s.bought = {}; UI.bench.showRecipe('rail'); for (let j = 0; j < SP.dealerCap(); j++) tap('[data-act="pickLvl"][data-arg="1"]');
+    const c2 = txt('.b-pick').indexOf('Händler liefert bis Stufe ' + SP.dealerCap()) > 0 && all('.b-pick [data-act="pickBuild"][disabled]') === 1 && txt('.b-pick [data-act="pickBuild"]') === 'Bis Stufe ' + SP.dealerCap();
+    s.bought = { laser: 99 }; UI.render(); const c3 = price() === 'ausverkauft' && all('.recs.built .tile.none[data-arg="rail"]') === 1;
+    ok('B Meine Rezepte: Höchststufe und Vorrat des Händlers gelten, die Kachel bleibt sichtbar', c2 && c3); tap('[data-act="pickClose"]'); s.bought = {};
+    s.completed = { 0: 1, 1: 1, 2: 1, 3: 1, 4: 1, 5: 1 }; s.credits = 0; UI.render();
+    const i2 = price().indexOf('◈') === 0 && all('.recs.built .tile.none[data-arg="rail"]') === 1, i3 = all('#mit') === 0;
+    SP.recipeList().slice(0, 30).forEach(SP.learn); UI.render();
+    const pickF = document.getElementById('mit'); if (pickF) { pickF.value = 'laser'; pickF.dispatchEvent(new Event('change', { bubbles: true })); }
+    const shown = [].map.call(document.querySelectorAll('.recs.built .tile'), function (e) { return e.dataset.arg; });
+    ok('B Meine Rezepte: Gesperrtes mit „ab Mission n", zu Teures grau mit Preis, Filter nach Baustein bei langer Liste', i1 && i2 && i3 && shown.length > 0 && shown.length < SP.knownRecipes().length && shown.every(function (id) { return SP.MODULES[id].from.indexOf('laser') >= 0; }));
     UI.bench.set(null, null); UI.bench.shop('waffen'); UI.wsTab('lager'); UI.show('menu'); SP.resetSave();
   });
 })();
