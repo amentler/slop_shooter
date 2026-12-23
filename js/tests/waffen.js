@@ -54,6 +54,72 @@
     } catch (e) { safe = false; }
     ok('B ein alter Verweis auf die Pistole stürzt nirgends ab', safe);
 
+    /* ---------- Träger, Rohstoffe, Formgeber ---------- */
+    const RAW = ['flamme', 'blitz', 'eis', 'licht'], CAR = ['blase', 'kanone', 'strahl'], FORM = ['streu', 'gewehr', 'welle', 'drohne', 'lader'], fo = SP.fusionOf, w1 = function (id) { return SP.buildWeapon(id + ':1'); };
+    const art = function (a) { return bases.filter(function (b) { return M[b].art === a; }).sort().join(); };
+    ok('B jede Basiswaffe hat eine Art', art('roh') === RAW.slice().sort().join() && art('traeger') === CAR.slice().sort().join() && art('form') === FORM.slice().sort().join());
+    const val = function (id) { const w = w1(id); return w.dps + w.burn; }, car = val('blase');
+    const weak = RAW.concat(FORM).filter(function (id) { return val(id) > car * (M[id].art === 'roh' ? 0.2 : 0.36); });
+    ok('B Rohstoffe sind allein nutzlos, Formgeber höchstens ein Drittel eines Trägers' + (weak.length ? ': ' + weak.map(function (i) { return i + ' ' + Math.round(val(i)); }).join() : ''), !weak.length);
+    const lack = [];
+    CAR.forEach(function (c) { RAW.concat(FORM).forEach(function (x) { const id = fo(c, x); if (!id) lack.push(c + '+' + x + ' fehlt'); else if (!M[id].m.charge && id !== 'flammenwerfer' && val(id) * Math.max(1, 1 + (M[id].m.chain || 0) * 0.6) < val(c) * 1.05 && !M[id].m.homing && !M[id].m.pierce) lack.push(id + ' ' + Math.round(val(id)) + ' < ' + Math.round(val(c))); }); });
+    ok('B jeder Träger nimmt jeden Rohstoff und Formgeber und wird dabei stärker' + (lack.length ? ': ' + lack.join(', ') : ''), !lack.length);
+    ok('B Rohstoffe: Raketen, Flammenwerfer, Elektroschuss, Photonengeschoss, Laser; ohne Träger entsteht nichts', fo('flamme', 'blase') === 'explosiv' && fo('flamme', 'strahl') === 'flammenwerfer' && fo('blitz', 'blase') === 'elektroschuss' && fo('licht', 'blase') === 'photon' && fo('licht', 'strahl') === 'laser' && fo('licht', 'kanone') === 'puls' &&
+      RAW.every(function (r) { return RAW.concat(FORM).every(function (x) { return !fo(r, x); }); }) && fo('flammenwerfer', 'gewehr') === 'lanze' && fo('flammenwerfer', 'blase') === 'explosiv');
+    const seen = {}, twins = [], all = Object.keys(M);
+    all.forEach(function (id) { const k = JSON.stringify(Object.keys(M[id].m).sort().map(function (x) { const v = M[id].m[x]; return x + (typeof v === 'number' ? Math.round(v * 1000) / 1000 : v); }).concat(w1(id).aimR || 0)); if (seen[k]) twins.push(seen[k] + '=' + id); seen[k] = id; });
+    ok('B keine zwei der ' + all.length + ' Waffen haben dasselbe Profil' + (twins.length ? ': ' + twins.join(', ') : ''), !twins.length);
+    ok('B Zerlegen und Verkaufen bringen nie mehr, als der Bau gekostet hat', all.every(function (id) {
+      if (!M[id].from) return true;
+      const r = SP.fusionRoutes(id)[0];
+      return SP.baseCost(r[0]) + SP.baseCost(r[1]) === SP.baseCost(id) && r[0] !== r[1];
+    }));
+
+    /* Umwandlung: alter Flammenwerfer, Gutschrift für ausgerüstete Formgeber, beides genau einmal */
+    const bad2 = [];
+    for (let l = 1; l <= SP.WEAPON_MAX_LVL; l++) ups.forEach(function (u) {
+      const a = SP.key('flamme', l, u[0], u[1]), z = SP.key('flammenwerfer', l, u[0], u[1]), inv = { 'blase:1': 1 };
+      inv[a] = 3;
+      const right = function () { const s = SP.save; return s.inv[z] === 3 && !s.inv[a] && s.slots[0] === z && s.slots[SP.CO_SLOT] === z && s.ships.vanguard.slots[1] === z && SP.knows('flammenwerfer') && s.arch === 1; };
+      if (!load({ v: 4, eco: 1, refunded: 1, ship: 'corsair', inv: inv, slots: [a, null, null, null, null, a], ships: { corsair: { eq: { copilot: 1 } }, vanguard: { slots: [null, a, null, null, null, null] } } }) || !right()) { bad2.push(a); return; }
+      const one = SP.exportSave(); SP.importSave(one); if (SP.exportSave() !== one || !right()) bad2.push(a + ' zweites Laden');
+    });
+    ok('B alte Flammenwerfer bleiben Flammenwerfer samt Stufe und Upgrades' + (bad2.length ? ': ' + bad2.slice(0, 4).join(' | ') : ''), !bad2.length);
+    SP.invAdd('flamme', 2, 1); SP.importSave(SP.exportSave());
+    ok('B der Rohstoff Feuer bleibt beim nächsten Laden Feuer', n('flamme:2') === 1);
+    load({ v: 4, eco: 1, refunded: 1, ship: 'vanguard', inv: { 'streu:3': 2, 'lader:1': 1, 'rail:2': 1, 'kanone:4': 1 }, slots: ['streu:3', 'streu:3', 'rail:2'], ships: { vanguard: {}, corsair: { slots: ['streu:3', 'kanone:4', 'lader:1', null, null, null] } } });
+    const g1 = n('blase:3') === 2 && n('blase:1') === 1 && n('blase:4') === 0 && SP.gifted === 3 && SP.giftText() !== '' && n('streu:3') === 2;
+    SP.importSave(SP.exportSave());
+    ok('B je ausgerüstetem Formgeber liegt einmalig eine Energieblase gleicher Stufe im Lager', g1 && n('blase:3') === 2 && n('blase:1') === 1 && SP.gifted === 0 && SP.giftText() === '');
+
+    /* Einstieg: nach dem ersten, gescheiterten Flug ist etwas zu kombinieren */
+    let first = true;
+    for (let i = 0; i < 20; i++) { SP.resetSave(); const r = act.missionEnd({ idx: 0, win: false, credits: 0 }); first = first && !!r.gift && SP.hasPair() && !act.missionEnd({ idx: 0, win: false, credits: 0 }).gift; }
+    ok('B nach dem ersten Flug, auch gescheitert, gibt es ein Paar zum Fusionieren', first);
+
+    /* Flug: Elektro springt und hält fest, Eis friert ein, Bosse nur kurz, Rohstoffe reichen nicht über das Schiff hinaus */
+    const G = SP.game, fly = function (id, f) { SP.save.ship = 'vanguard'; G.setTestMods([id]); G.testLvl(1); G.start('test'); const D = G.dev(); D.S.enemies.length = 0; D.S.spT = 1e9; try { return f(D, D.S, G.sys); } finally { G.stop(); G.setTestMods([]); } };
+    const foe = function (S, sys, x, y, boss) { const e = sys.spawnEnemy('panzer', x, y); e.hp = e.maxhp = 1e6; e.def = Object.assign({}, e.def, { speed: 0, ai: 'straight', fire: null }); e.arm = null; if (boss) e.boss = true; return e; };
+    const zap = fly('elektroschuss', function (D, S, sys) {
+      const a = foe(S, sys, S.p.x, S.p.y - 150), b = foe(S, sys, S.p.x + 90, S.p.y - 190), far = foe(S, sys, 20, 40);
+      let held = 0; for (let i = 0; i < 90 && a.hp === a.maxhp; i++) D.update(1 / 60);
+      SP.gfx.render(); const zeichnet = S.funken.length > 0 && !S.arcs;   // S.arcs gehört dem Skill Entladung
+      const hit = zeichnet && a.hp < a.maxhp, jump = b.hp < b.maxhp; for (let i = 0; i < 60; i++) { if (a.haltT > 0) held += 1 / 60; D.update(1 / 60); }
+      return hit && jump && far.hp === far.maxhp && held > 0.4 && held < 0.8 && !(b.haltT > 0);
+    });
+    ok('B Elektroschuss trifft, springt sofort auf einen weiteren Gegner und hält das Ziel kurz fest', zap);
+    const ice = fly('frostkugel', function (D, S, sys) {
+      const e = foe(S, sys, 100, 100), o = { frost: 2 }; sys.strike(o, e, 1); const cold = e.coldT > 0 && !(e.haltT > 0) && sys.flow(e, 0.01) < 0.01; sys.strike(o, e, 1);
+      const frozen = e.haltT > 0 && sys.flow(e, 0.01) === 0; for (let i = 0; i < 200; i++) sys.flow(e, 0.01); sys.strike(o, e, 1); sys.strike(o, e, 1); return cold && frozen && !(e.haltT > 0);
+    });
+    const boss = fly('frostkugel', function (D, S, sys) {
+      const e = { def: {}, boss: true }; for (let i = 0; i < 10; i++) sys.strike({ frost: 2, hold: 0.6 }, e, 1);
+      const t = e.haltT, imm = e.haltImm; for (let i = 0; i < 100; i++) sys.flow(e, 0.01); sys.strike({ hold: 0.6 }, e, 1); return t <= 0.25 && e.haltBy === 'blitz' && imm > 4 && !(e.haltT > 0) && sys.flow(e, 0.01) > 0.005;
+    });
+    ok('B Eis bremst, friert beim zweiten Treffer ein und danach eine Weile nicht wieder; Bosse nur kurz und mit Abklingzeit', ice && boss);
+    ok('B rohe Stoffe wirken nur am eigenen Schiff', RAW.every(function (id) { return fly(id, function (D, S, sys) { const e = foe(S, sys, S.p.x, S.p.y - 90); for (let i = 0; i < 120; i++) D.update(1 / 60); return e.hp === e.maxhp && !S.pb.length; }); }) &&
+      fly('flamme', function (D, S, sys) { const e = foe(S, sys, S.p.x + 40, S.p.y); for (let i = 0; i < 60; i++) D.update(1 / 60); return e.hp < e.maxhp; }));
+    {
     /* ---------- Fusionen aus vier Basiswaffen ---------- */
     const all = Object.keys(M), four = all.filter(function (id) { return M[id].from && M[id].from.length === 4; }), fo = SP.fusionOf, Q = 'streu_blase_flamme_drohne';
     const w4 = SP.buildWeapon(Q + ':1'), w3 = SP.buildWeapon('blase_flamme_drohne:1');
@@ -61,19 +127,18 @@
     ok('B dieselbe Waffe auf jedem Weg: aus jedem Dreier und dem Rest, aus zwei Zweiern', fo('streubomben', 'drohne') === Q && fo('streu_flamme_drohne', 'blase') === Q && fo('streu_blase_drohne', 'flamme') === Q && fo('explosiv', 'streu_drohne') === Q && fo('schrot', 'flamme_drohne') === Q && fo('feuersturm', 'blase_drohne') === Q);
     const wrong = [];
     four.forEach(function (id) {
-      const f = M[id].from, r = SP.fusionRoutes(id);
-      const parts = function (x) { return M[x].from || [x]; };
-      if (r.length < 4 || !r.every(function (p) { return fo(p[0], p[1]) === id && fo(p[1], p[0]) === id && parts(p[0]).concat(parts(p[1])).sort().join() === f.slice().sort().join(); })) wrong.push(id);
+      const r = SP.fusionRoutes(id);
+      const sum = function (p) { return SP.baseCost(p[0]) + SP.baseCost(p[1]); };
+      if (!r.length || sum(r[0]) !== SP.baseCost(id) || !r.every(function (p) { return fo(p[0], p[1]) === id && fo(p[1], p[0]) === id; })) wrong.push(id);
     });
     ok('B ' + four.length + ' Vierer: jeder Weg führt zur selben Waffe, jede Zutat gibt es' + (wrong.length ? ': ' + wrong.slice(0, 5).join(', ') : ''), four.length > 100 && !wrong.length);
-    ok('B Verbot: Feuer ohne Träger lässt sich nicht zu einem Vierer formen', !SP.has(M, 'gewehr_streu_flamme_welle') && !SP.combine('drachenfaecher:1', 'welle:1').ok && !SP.combine('feuersturm:1', 'gewehr_drohne:1').ok && !fo(Q, 'welle'));
     const seen = {}, twins = [];
     all.forEach(function (id) { const k = JSON.stringify(Object.keys(M[id].m).sort().map(function (x) { const v = M[id].m[x]; return x + (typeof v === 'number' ? Math.round(v * 1000) / 1000 : v); }).concat(SP.buildWeapon(id + ':1').aimR || 0, !!M[id].rainbow)); if (seen[k]) twins.push(seen[k] + '=' + id); seen[k] = id; });
     ok('B keine zwei der ' + all.length + ' Waffen haben dasselbe Profil' + (twins.length ? ': ' + twins.join(', ') : ''), !twins.length);
     /* Fund: bauen, zerlegen, Spielstand, Händler */
     SP.resetSave(); SP.save.inv = { 'blase_flamme_drohne:2': 1, 'streu:2': 1, 'blase:1': 1 }; SP.save.recipes = {};
     const known0 = SP.knownRecipes().length, total = SP.recipeList().length, c4 = act.craft('blase_flamme_drohne:2', 'streu:2');
-    ok('B Vierer bauen: entdeckt, getrennt gezählt, nie im Angebot', c4.ok && c4.fresh && c4.key === Q + ':2' && SP.knows(Q) && SP.knownFinds().join() === Q && SP.knownRecipes().length === known0 && total < 130 && SP.recipeList().indexOf(Q) < 0 && SP.offer().every(function (id) { return !SP.isFind(id); }));
+    ok('B Vierer bauen: entdeckt, getrennt gezählt, nie im Angebot', c4.ok && c4.fresh && c4.key === Q + ':2' && SP.knows(Q) && SP.knownFinds().join() === Q && SP.knownRecipes().length === known0 && total < 220 && SP.recipeList().indexOf(Q) < 0 && SP.offer().every(function (id) { return !SP.isFind(id); }));
     SP.importSave(SP.exportSave()); SP.save.credits = 90000; SP.save.completed = { 0: 1 };
     const q4 = SP.quote({ make: Q + ':1' }), b4 = act.build({ make: Q + ':1' });
     ok('B entdeckter Vierer übersteht das Laden und steht dauerhaft beim Händler', n(Q + ':2') === 1 && SP.knows(Q) && q4.ok && q4.price > 0 && b4.ok && n(Q + ':1') === 1);
@@ -99,6 +164,7 @@
     }); });
     G.setTestMods([]); G.testLvl(1);
     ok('B alle Vierer fliegen auf Stufe 1 und 9, höchstens ' + SP.SALVE.draw + ' Geschosse je Salve' + (crash.length ? ': ' + crash.slice(0, 4).join(' | ') : ' (' + most + ')'), !crash.length && most <= SP.SALVE.draw * 1 + 0);
+    }
     SP.resetSave();
   });
 })();

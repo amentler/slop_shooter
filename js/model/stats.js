@@ -67,7 +67,8 @@
       pierce: m.pierce || 0, size: m.size || 1, burn: (m.burn || 0) * boost, explode: m.explode || 0,
       range: m.range || 1, width: m.width || 1, on: true, c2: d.c2, c3: d.c3, rb: !!d.rainbow, tg: {}
     };
-    (d.from || [p.id]).forEach(function (b) { w.tg[b] = true; });   // enthaltene Basiswaffen bestimmen die Form der Geschosse
+    (d.from && !d.grund ? d.from : [p.id]).forEach(function (b) { w.tg[b] = true; });   // enthaltene Basiswaffen bestimmen die Form der Geschosse
+    w.art = d.art || ''; w.frost = m.frost || 0; w.chain = m.chain || 0; w.hold = m.hold || 0;
     w.wave = m.wave || 0; w.rocket = !!m.rocket; w.homing = (form === 'bullet' || form === 'orb') && !!m.homing;
     if (m.homing && !w.homing) w.aim = true;   // Strahlen und Flammen richten sich selbst aus
     if (w.tg.gewehr) w.aimR = SP.AIM.radius;   // Scharfschützengewehr: zielt beim Abfeuern im Umkreis selbst

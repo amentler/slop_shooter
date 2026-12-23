@@ -25,6 +25,7 @@
       slots: [START],            // Belegung des aktiven Schiffs (Waffenschlüssel oder null): Eintrag i sitzt im Platz SP.mountOrder(ship)[i] – Eintrag 0 ist die Hauptfassung –, der letzte Eintrag (CO_SLOT) gehört dem Co-Piloten.
                                  // Jedes Schiff merkt sich seine eigene Belegung (ships[id].slots, SP.setShip); ein Exemplar darf in mehreren Schiffen eingetragen sein.
       wing: 0,                   // dauerhafte Wingmen
+      arch: 1,                   // Merker: Umwandlung auf Träger, Rohstoffe und Formgeber ist geschehen (fehlt in älteren Ständen, siehe normalize)
       refunded: 1,               // Merker: Geräte aus dem Stand unter dem früheren Schlüssel sind abgerechnet (refund.js)
       recipes: {},               // bekannte Rezepte: Rezeptkennung (= Kennung der Fusionswaffe) -> 1; neuer Spieler: keines
       bought: {},                // beim Händler gekaufte Stück je Basiswaffe: bestimmt Preis und Vorrat (SP.DEALER)
@@ -42,7 +43,7 @@
      Kopie, gekürzt auf seine Plätze. Aufladende Waffen in leichten Fassungen ziehen um oder bleiben im Lager (SP.fitSlots). */
   function normalize(o, old) {   // old: Stand unter einem früheren Schlüssel, nur für die Erstattung (SP.refundLost)
     const s = fresh(), lists = {};
-    if (!o || typeof o !== 'object') o = { v: 4, eco: s.eco, credits: s.credits, inv: s.inv, slots: [START] };
+    if (!o || typeof o !== 'object') o = { v: 4, arch: 1, eco: s.eco, credits: s.credits, inv: s.inv, slots: [START] };
     s.credits = Math.max(0, Math.floor(+o.credits || 0));
     /* Spielstände aus der Zeit vor den neuen Einnahmen und Preisen: Credits einmal umrechnen. Das Feld eco hält fest,
        dass es geschehen ist – ein zweites Laden oder ein Export und Import rechnet nicht noch einmal. */
@@ -74,14 +75,16 @@
     });
     s.ship = typeof o.ship === 'string' && has(s.ships, o.ship) ? o.ship : 'vanguard';
 
+    /* Stände vor den Rohstoffen: flamme war der Flammenwerfer, heute ist es der Rohstoff Feuer. Gilt genau einmal (Merker arch). */
+    const alt = !(+o.arch >= 1), conv = function (k) { k = SP.migrateKey(k); return alt ? k.replace(/^flamme(?=:|$)/, 'flammenwerfer') : k; };
     s.inv = {};
     if (o.inv && typeof o.inv === 'object')
       Object.keys(o.inv).forEach(function (k0) {
-        const k = SP.migrateKey(k0), p = SP.parseKey(k), n = Math.floor(+o.inv[k0] || 0);   // migrateKey: Raketen-Waffen alter Spielstände
+        const k = conv(k0), p = SP.parseKey(k), n = Math.floor(+o.inv[k0] || 0);   // migrateKey: Raketen-Waffen alter Spielstände
         if (p && n > 0) s.inv[norm(k)] = Math.min(9999, (s.inv[norm(k)] || 0) + n);
       });
     const oldKey = function (id) {   // v1/v2: Waffen ohne Stufe im Schlüssel; entfallene Kennungen werden umgewandelt
-      const to = SP.migrateId(id);
+      const to = conv(id);
       return has(SP.MODULES, to) && o.modules && has(o.modules, id) && o.modules[id] ? SP.key(to, Math.min(3, Math.max(1, Math.floor(+o.modules[id]) || 1))) : null;
     };
     if (o.modules && typeof o.modules === 'object')   // alte Spielstände: je besessene Waffe ein Exemplar
@@ -92,7 +95,7 @@
       const out = [];
       for (let i = 0; i <= CO; i++) {
         const k0 = Array.isArray(a) ? a[i] : null;
-        let k = typeof k0 === 'string' ? SP.migrateKey(k0) : k0;
+        let k = typeof k0 === 'string' ? conv(k0) : k0;
         if (k && !SP.parseKey(k)) k = oldKey(k0);
         out.push(k ? norm(k) : null);
       }
@@ -107,6 +110,18 @@
         s.ships[id].slots = s.slots.map(function (k, i) { return i < n || (i === CO && co) ? k : null; });
       }
     });
+    /* Formgeber allein sind schwächer als früher: für jeden, der ausgerüstet ist, liegt einmalig eine Energieblase gleicher
+       Stufe im Lager. Dasselbe Exemplar in mehreren Schiffen zählt einmal. */
+    SP.gifted = 0;
+    if (alt) {
+      const best = {};
+      [s.slots].concat(Object.keys(s.ships).map(function (id) { return s.ships[id].slots || []; })).forEach(function (list) {
+        const now = {};
+        list.forEach(function (k) { const p = k && SP.parseKey(k); if (p && SP.MODULES[p.id].art === 'form') now[k] = Math.min(s.inv[k] || 0, (now[k] || 0) + 1); });
+        Object.keys(now).forEach(function (k) { best[k] = Math.max(best[k] || 0, now[k]); });
+      });
+      Object.keys(best).forEach(function (k) { const b = SP.key(SP.START_WEAPON, SP.parseKey(k).lvl); if (best[k]) { s.inv[b] = (s.inv[b] || 0) + best[k]; SP.gifted += best[k]; } });
+    }
     /* Waffen-Upgrades; früher waren Feuerrate und Krit Attribute des Schiffs: deren Punkte werden zu Upgrades. */
     Object.keys(SP.WUP).forEach(function (u) {
       let n = Math.floor(+(o.ups && o.ups[u]) || 0);
@@ -126,14 +141,17 @@
     if (o.recipes && typeof o.recipes === 'object' && !Array.isArray(o.recipes))
       Object.keys(o.recipes).forEach(function (id) { if (o.recipes[id] && isRecipe(id)) s.recipes[id] = 1; });
     Object.keys(s.inv).forEach(function (k) { const p = SP.parseKey(k); if (p && isRecipe(p.id)) s.recipes[p.id] = 1; });
+    if (alt && o.v) { s.recipes.laser = 1; s.recipes.flammenwerfer = 1; }   // beides war früher einzeln zu kaufen: jetzt baut es der Händler
     if (Array.isArray(o.offer))
       o.offer.forEach(function (id) { if (isRecipe(id) && !SP.isFind(id) && !s.recipes[id] && s.offer.indexOf(id) < 0 && s.offer.length < SP.RECIPE_OFFER.size) s.offer.push(id); });
-    if (o.bought && typeof o.bought === 'object') Object.keys(o.bought).forEach(function (id) { const n = Math.floor(+o.bought[id] || 0); if (has(SP.MODULES, id) && !SP.MODULES[id].from && n > 0) s.bought[id] = Math.min(9999, n); });
+    if (o.bought && typeof o.bought === 'object') Object.keys(o.bought).forEach(function (id) { if (alt && id === 'flamme') return; const n = Math.floor(+o.bought[id] || 0); if (has(SP.MODULES, id) && !SP.MODULES[id].from && n > 0) s.bought[id] = Math.min(9999, n); });
     if (Array.isArray(o.neu)) o.neu.forEach(function (k) { if (typeof k === 'string' && has(s.inv, k) && s.neu.indexOf(k) < 0) s.neu.push(k); });
     s.dev = o.dev === true;
     return s;
   }
 
+  /* Hinweis zur Gutschrift beim ersten Laden, sonst leer */
+  SP.giftText = function () { return SP.gifted ? 'Neu: Formgeber sind allein schwächer und stärken dafür Fusionen. ' + (SP.gifted > 1 ? SP.gifted + ' Energieblasen gleicher Stufe liegen' : 'Eine Energieblase gleicher Stufe liegt') + ' im Lager.' : ''; };
   /* Lesbarer Stand unter einem früheren Schlüssel oder null. */
   function oldSave() {
     for (let i = 0; i < SP.META.oldSaveKeys.length; i++) {

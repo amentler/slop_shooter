@@ -319,7 +319,7 @@
   function tables() {
     SP.resetSave();
     const M = SP.MODULES, st = SP.shipStats('vanguard');
-    const cost = function (id) { const d = M[id]; return d.from ? d.from.reduce(function (a, b) { return a + M[b].price; }, 0) : d.price; };
+    const cost = function (id) { return SP.baseCost(id); };
     log('## Waffen (Stufe 1, Vanguard, Kühlung ' + st.cool + ')');
     log('Waffe | Art | DPS | +Brand | Hitze/s | DPS je Hitze | Dauer | Kosten | beste Zutat (Dauer) | Fusion/Zutat');
     const rows = Object.keys(M).map(function (id) {
@@ -327,7 +327,7 @@
       const dauer = function (x) { return x.dps * Math.min(1, st.cool / x.heat); };
       let bestIn = 0;
       SP.fusionRoutes(id).forEach(function (r) { r.forEach(function (z) { bestIn = Math.max(bestIn, dauer(SP.buildWeapon(z + ':1', st))); }); });
-      return { id: id, name: d.name, kind: !d.from ? 'Basis' : d.from.length === 2 ? 'Zweier' : 'Dreier', gen: !!d.gen, dps: w.dps, burn: w.burn, heat: w.heat, dph: w.dps / w.heat, dauer: dauer(w), cost: cost(id), bestIn: bestIn };
+      return { id: id, name: d.name, kind: !d.from ? 'Basis' : ["", "", "Zweier", "Dreier", "Vierer"][d.from.length], gen: !!d.gen, dps: w.dps, burn: w.burn, heat: w.heat, dph: w.dps / w.heat, dauer: dauer(w), cost: cost(id), bestIn: bestIn };
     });
     const only = q.get('all') ? rows : rows.filter(function (r) { return !r.gen || q.get('gen'); });
     only.forEach(function (r) { log(r.name + ' | ' + r.kind + ' | ' + f1(r.dps) + ' | ' + f1(r.burn) + ' | ' + f1(r.heat) + ' | ' + f1(r.dph) + ' | ' + f1(r.dauer) + ' | ' + r.cost + ' | ' + (r.bestIn ? f1(r.bestIn) : '') + ' | ' + (r.bestIn ? (r.dauer / r.bestIn).toFixed(2) : '')); });

@@ -13,7 +13,7 @@
   let comb = null;      // Kombinieren läuft: { k = erste Zutat, slot = ihre Fassung oder −1 } – der nächste Tipp auf eine Waffe ist die zweite
   let shipsOpen = false;   // Leiste der besessenen Schiffe in der Bucht ist aufgeklappt
   const TABS = { lager: '<small>Lager</small>Waffen', geraete: '<small>Lager</small>Geräte', haendler: 'Händler' };
-  const FORMS = { bullet: 'Projektil', orb: 'Energieblase', flame: 'Flammen', beam: 'Strahl' };
+  const FORMS = { bullet: 'Projektil', orb: 'Energieblase', flame: 'Flammen', beam: 'Strahl', aura: 'Nur am eigenen Schiff' };
   /* Credits und Preise: große Zahlen über SP.util.fmt, sobald es das gibt. */
   function fmt(n) { return SP.util && SP.util.fmt ? SP.util.fmt(n) : n; }
   function cr(n) { return '<span class="cr">◈ ' + fmt(n) + '</span>'; }
@@ -42,13 +42,16 @@
     w.dmg *= cm; w.burn *= cm; w.dps *= cm;
     if (w.pierce > 0) fx.push(w.pierce > 50 ? 'durchdringt alles' : 'Durchschlag ' + w.pierce);
     if (w.burn > 0) fx.push('Brand ' + num(w.burn) + '/s');
-    if (w.explode > 0 && w.form !== 'flame' && w.form !== 'beam') fx.push('Explosion ' + w.explode);
+    if (w.chain) fx.push('springt auf ' + (w.chain > 1 ? w.chain + ' weitere Gegner' : 'einen weiteren Gegner'));
+    if (w.hold) fx.push('hält das Ziel ' + num(w.hold, 1) + ' s fest');
+    if (w.frost) fx.push(w.form === 'aura' ? 'bremst' : 'bremst und friert ein');
+    if (w.explode > 0 && w.form !== 'flame') fx.push('Explosion ' + w.explode);
     if (w.wave) fx.push(w.form === 'beam' ? 'schwenkt' : 'Wellenbahn');
     if (w.homing || (w.aim && !/^Co: /.test(w.name))) fx.push('zielsuchend');
     if (w.aimR) fx.push('zielt selbst im Umkreis ' + w.aimR + ' (Kegel ±' + SP.MOUNT.cone + '° um die Richtung der Fassung)');
     if (w.charge) fx.push('lädt ' + num(1 / w.rate, 1) + ' s auf, Auslösen von Hand' + (w.salvo > 1 ? ' · Salve aus ' + w.salvo : '') + (w.burst ? ' · Strahl ' + num(w.burst, 1) + ' s' : '') + (w.after ? ' · ' + w.after + ' Nachexplosionen' : ''));
     return FORMS[w.form] + ' · Schaden ' + num(w.dmg, 1) + ' · ' + num(w.rate, 1) + '/s' + (w.count > 1 ? ' · ' + w.count + ' Geschosse' : '') +
-      ' · DPS ' + num(w.dps) + ' · Hitze ' + num(w.heat, 1) + '/s' + (fx.length ? ' · ' + fx.join(' · ') : '');
+      ' · DPS ' + num(w.dps) + ' · Hitze ' + num(w.heat, 1) + '/s' + (fx.length ? ' · ' + fx.join(' · ') : '') + (w.art ? '<br><b>' + SP.ART[w.art].text + '</b>' : '');
   }
   function heatText(ws, st) {
     const h = SP.heatInfo(ws, st);
@@ -68,6 +71,14 @@
         : '<span class="warn">bei Dauerlast leer nach ' + num(st.energyCap / (need - st.energyGen)) + ' s</span>');
   }
 
+  /* Art einer Basiswaffe als kleines Schild auf der Kachel */
+  function artTag(id) { const a = SP.MODULES[id].art; return a ? '<span class="t-art ' + a + '">' + SP.ART[a].name + '</span>' : ''; }
+  /* Warnung, wenn im Schiff nur Rohstoffe stecken */
+  function rawWarn() {
+    const ks = SP.activeSlots().concat(SP.coSlot()).filter(Boolean);
+    return ks.length && ks.every(function (k) { return SP.MODULES[SP.parseKey(k).id].art === 'roh'; }) ? '<p class="warn small rawwarn">Nur Rohstoffe ausgerüstet: Sie schießen nicht. Setze einen Träger ein, etwa die Energieblase.</p>' : '';
+  }
+  H.artTag = artTag; H.rawWarn = rawWarn;
   H.weaponLine = weaponLine; H.tname = tname; H.shy = shy; H.heatText = heatText; H.energyText = energyText;
 
   /* ---------- Ansicht ---------- */

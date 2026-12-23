@@ -133,7 +133,16 @@
   /* Hitze entsteht pro Schuss: Hitze je Sekunde = Hitze je Geschoss (nach Geschossart) × Hitzefaktor der Waffe (m.heat, sonst 1) × Fusionsfaktor
      × Schüsse pro Sekunde × Geschosse pro Schuss. Mehr Feuerrate und Mehrfachschuss heizen also entsprechend stärker.
      Das Schiff führt cool pro Sekunde ab. Bei 100 überhitzt es und feuert erst unter HEAT_RESUME wieder. */
-  SP.HEAT = { bullet: 1.7, orb: 2.8, flame: 0.6, beam: 3, fusion: 1, dreifach: 1 };
+  SP.HEAT = { bullet: 1.7, orb: 2.8, flame: 0.6, beam: 3, aura: 0.4, fusion: 1, dreifach: 1 };
+  /* Zustände der Gegner (js/game/states.js), Zeiten in Sekunden.
+     kalt: slow = Tempo und Schussfolge, voll = Kälte bis zum Einfrieren (danach t gefroren, immun = so lange nicht wieder);
+     halt: festgehalten durch Elektro. Bosse frieren nie ein; Festhalten bremst sie nur kurz (boss).
+     kette: Sprungweite und Schadensanteil je Sprung; takt = Abstand der Sprünge (und Explosionen) eines Strahls.
+     aura: Reichweite roher Stoffe um die Schiffsmitte. */
+  SP.ZUSTAND = {
+    kalt: { t: 2.5, slow: 0.6, voll: 4, boss: 0.85 }, frost: { t: 1.5, immun: 4 },
+    halt: { immun: 2, boss: { t: 0.25, slow: 0.3, immun: 5 } }, kette: { reach: 130, dmg: 0.6, takt: 0.3 }, aura: 26
+  };
   /* Waffen-Upgrades: werden im Flug eingesammelt, liegen im Inventar und werden auf EINE Waffe angewendet
      (höchstens WUP_MAX je Art und Waffe). Sie lassen sich wieder ausbauen. */
   SP.WUP_MAX = 10;

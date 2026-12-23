@@ -125,12 +125,16 @@
     if (!q.ok && q.why !== 'credits') return q.why === 'locked' ? 'ab Mission ' + opens(id).n : q.why === 'stage' ? 'bis Stufe ' + SP.dealerCap() : q.why === 'stock' ? 'ausverkauft' : 'geht nicht';
     return q.price === 0 ? 'aus dem Lager' : cr(q.price);
   }
-  /* Ab welcher Mission der Händler alle Basiswaffen eines Rezepts führt (Mission n = n-1 geschafft) und welche zuletzt kommt.
-     Was frei im Lager liegt, zählt nur mit, wenn sonst nichts fehlt. */
+  /* Ab welcher Mission der Händler alle Basiswaffen eines Rezepts führt (Mission n = n-1 geschafft) und welche zuletzt kommt:
+     auf dem Weg, der am frühesten offen ist. Was frei im Lager liegt, zählt nur mit, wenn sonst nichts fehlt. */
   function opens(id) {
-    const done = SP.completedCount(), shut = SP.MODULES[id].from.filter(function (b) { return SP.MODULES[b].unlock > done; });
-    const miss = shut.filter(function (b) { return SP.spareCount(b + ':1') < 1; });
-    return (miss.length ? miss : shut).reduce(function (o, b) { const n = SP.MODULES[b].unlock + 1; return n > o.n ? { n: n, id: b } : o; }, { n: 0, id: '' });
+    const need = function (x, stock) {
+      if (stock && x !== id && SP.spareCount(x + ':1') > 0) return { n: 0, id: x };
+      if (!SP.MODULES[x].from) return { n: SP.MODULES[x].unlock + 1, id: x };
+      return SP.fusionRoutes(x).map(function (r) { const a = need(r[0], stock), b = need(r[1], stock); return b.n > a.n ? b : a; }).reduce(function (o, q) { return q.n < o.n ? q : o; });
+    };
+    const q = need(id, true);
+    return q.n > SP.completedCount() + 1 ? q : need(id, false);
   }
   /* Absage des Händlers als Satz ohne Punkt; '' = anderer Grund */
   B.dealerText = function (why) {

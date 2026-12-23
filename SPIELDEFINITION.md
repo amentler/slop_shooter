@@ -467,17 +467,29 @@ Geräte liegen als Gegenstände im Lager und stecken in Fassungen am Schiff. Ein
 
 [V] Preise und Werte sind Vorschläge; Hitze bei Stufe 1 auf der Vanguard.
 
-| Waffe | Wirkung | Preis | verfügbar | Hitze/s |
+- [A] In Stufe 1 gibt es nur wenige sinnvolle Waffen; die meisten werden erst durch Kombinieren nützlich. Rohstoffe bilden eine Eigenschaft ab und sind allein nutzlos.
+- [V] Gebaut sind drei Arten, die auf jeder Kachel stehen. **Träger** schießen allein brauchbar. **Rohstoffe** wirken nur am eigenen Schiff und brauchen einen Träger. **Formgeber** sind allein schwach, höchstens ein gutes Drittel eines Trägers, und formen andere Waffen. Stecken im Schiff nur Rohstoffe, warnt das Lager.
+
+| Waffe | Art | Wirkung | Preis | verfügbar |
 |---|---|---|---|---|
-| Energieblase | Startwaffe: eine große, kräftige Kugel pro Sekunde, geradeaus, mit kleinem Flächenschaden | 500 | Start | 5,1 |
-| Schnellfeuer | fast doppelte Frequenz, schwächere Treffer | 1 200 | Start | 9,7 |
-| Scharfschützengewehr | starke, schnelle Einzelschüsse; zielt selbst | 1 200 | Start | 4,1 |
-| Streulauf | Fächer aus drei Geschossen | 1 200 | Start | 15,3 |
-| Wellenlauf | Geschosse fliegen in Schlangenlinien | 1 500 | Start | 6,6 |
-| Flammenwerfer | kurzer Kegel, Brandschaden | 1 500 | nach Mission 1 | 9,0 |
-| Laser | Dauerstrahl | 2 000 | nach Mission 1 | 9,0 |
-| Suchdrohnen | Geschosse suchen ihr Ziel selbst | 2 000 | nach Mission 1 | 3,6 |
-| Kanone | lädt auf, wird von Hand ausgelöst | 2 000 | nach Mission 1 | 6,6 |
+| Energieblase | Träger | Startwaffe: eine große, kräftige Kugel pro Sekunde, geradeaus | 500 | Start |
+| Schnellfeuer | Träger | fast doppelte Frequenz, schwächere Treffer | 1 200 | Start |
+| Energiestrahl | Träger | Dauerstrahl, endet am ersten Gegner | 1 500 | nach Mission 1 |
+| Feuer | Rohstoff | macht Schüsse brennend und explosiv | 500 | Start |
+| Elektro | Rohstoff | springt auf weitere Gegner über, hält kurz fest | 500 | Start |
+| Licht | Rohstoff | lässt Schüsse durchdringen | 500 | Start |
+| Eis | Rohstoff | bremst und friert ein | 500 | nach Mission 1 |
+| Scharfschützengewehr | Formgeber | zielt selbst, durchschlägt | 1 200 | Start |
+| Streulauf | Formgeber | Fächer | 1 200 | Start |
+| Wellenlauf | Formgeber | Schlangenlinien | 1 500 | Start |
+| Kanone | Formgeber | lädt auf, wird von Hand ausgelöst | 2 000 | Start |
+| Suchdrohnen | Formgeber | Geschosse suchen ihr Ziel selbst | 2 000 | nach Mission 1 |
+
+- [A] Elektro + Energieblase ergibt einen Elektroschuss, der sofort auf einen weiteren Gegner überspringt und sein Ziel kurz festhält. [V] 0,6 s; Bosse bremst er nur 0,25 s, dann 5 s nicht wieder.
+- [A] Feuer + Energiestrahl ergibt den Flammenwerfer, Feuer + Energieblase eine ungesteuerte Rakete (Brandrakete) mit Explosion und Brand. [V] Raketen sind keine Basiswaffe.
+- [V] Licht + Energiestrahl ergibt den Laser. Eis friert Gegner ein (beim zweiten Treffer der Frostkugel), Bosse nie.
+- [V] Nach jedem Flug, auch einem gescheiterten, liegt ein Partner bei, wenn sich im Lager nichts kombinieren lässt.
+- [V] Alte Spielstände: Der frühere Flammenwerfer bleibt Flammenwerfer samt Stufe, Upgrades und Rezept, der Laser bleibt Laser. Für jeden ausgerüsteten einzelnen Formgeber liegt einmalig eine Energieblase gleicher Stufe im Lager.
 
 - [A] Das Scharfschützengewehr zielt in einem Umkreis selbst. [V] Umkreis 200, Zielkegel ±35° um die Richtung des Waffenplatzes; das Geschoss lenkt danach nicht.
 - [A] Der Streulauf bekommt mit jeder Kombination zwei weitere Schüsse, ohne Grenze: Jede Stufe bringt zwei mehr. [V] Das gilt für jede Waffe mit Streulauf darin: 1 + 2 × Stufe, auf Stufe 10 also 21. x Schüsse erzeugen x-fache Hitze je Salve; dafür sinkt die Salvenfolge (`WAFFEN.md`, Abschnitt 2.6.1). Abweichung im Code: Der Zuwachs endet bei 15, und die Zusatzgeschosse heizen nicht; behoben wird das mit BAU-0b.
@@ -501,16 +513,16 @@ Geräte liegen als Gegenstände im Lager und stecken in Fassungen am Schiff. Ein
 
 | Zutaten | Ergebnis |
 |---|---|
-| Flammen + Energieblase | Explosivgeschosse |
-| Laser + Energieblase | Photonengeschoss |
-| Schnellfeuer + Flammen | Brandgeschosse |
+| Feuer + Energieblase | Brandrakete (früher Explosivgeschosse) |
+| Laser oder Licht + Energieblase | Photonengeschoss |
+| Schnellfeuer + Feuer | Brandgeschosse |
 | Photonengeschoss + Streulauf | Photonenfächer |
 | Photonengeschoss + Schnellfeuer | Photonenbombe |
 
 - [V] Die Zutaten müssen dieselbe Stufe haben; das Ergebnis hat diese Stufe. Die Startwaffe lässt sich mit jeder anderen Grundwaffe fusionieren.
-- [A] Eine Waffe aus drei Zutaten lässt sich mit einer vierten kombinieren; Such-Explosivgeschosse + Streulauf ergeben mehrere suchende Raketen im Fächer. [V] Jeder Weg zu denselben Zutaten ergibt dieselbe Waffe. Mehr als vier gehen nicht; Feuer mit Streulauf, Gewehr, Welle, Zielsuche oder Aufladen ohne Schnellfeuer, Laser oder Energieblase auch nicht. Vierer sind „Eigene Funde": nie im Rezeptangebot, getrennt gezählt, einmal entdeckt dauerhaft beim Händler baubar.
+- [A] Eine Waffe aus drei Zutaten lässt sich mit einer vierten kombinieren; Such-Explosivgeschosse + Streulauf ergeben mehrere suchende Raketen im Fächer. [V] Jeder Weg zu denselben Zutaten ergibt dieselbe Waffe. Mehr als vier gehen nicht, zwei Rohstoffe in einer Waffe auch nicht (Ausnahme: Licht und Feuer, etwa im Hitzestrahl). Vierer sind „Eigene Funde": nie im Rezeptangebot, getrennt gezählt, einmal entdeckt dauerhaft beim Händler baubar.
 - [V] Von einer Salve fliegen höchstens neun Geschosse, bei mehr trägt jedes entsprechend mehr Schaden. Eine einzelne Ladung einer Superwaffe überhitzt das Schiff nie.
-- [V] Gebaut sind 245 Waffen: 9 Basiswaffen, 36 Zweier-, 84 Dreifach- und 116 Vierfach-Fusionen. Davon sind 15 und 20 von Hand festgelegt, die übrigen entstehen nach Regeln. Namen und Werte stehen in `js/data/weapons.js`.
+- [V] Gebaut sind 425 Waffen: 12 Basiswaffen, 187 Zweier- und Dreifach-Fusionen und 226 Vierer. Die häufigsten Zweier und Dreier sind von Hand festgelegt, die übrigen entstehen nach Regeln. Namen und Werte stehen in `js/data/weapons.js`.
 
 ### Superwaffen
 
@@ -521,7 +533,7 @@ Geräte liegen als Gegenstände im Lager und stecken in Fassungen am Schiff. Ein
 
 ### Baukasten aus Stoffen und Formgebern
 
-Der Baukasten ist nicht gebaut. Er ersetzt die gebauten Basiswaffen und Fusionen.
+Gebaut ist eine erste Fassung mit Rohstoffen, Trägern und Formgebern (oben). Mischstoffe, Nutzlast, mehrfache Zutaten und Reaktionen sind nicht gebaut.
 
 - [A] Der Crafting-Baum besteht aus Stoffen und Formgebern (Licht, Feuer, Eis und weitere), die zusammen Waffen ergeben. Stoffe mischen sich; Eis und Feuer ergeben Wasser.
 - [A] Dieselbe Zutat kann mehrfach in einer Waffe stecken.
