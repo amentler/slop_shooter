@@ -143,7 +143,7 @@
   }
 
   /* Prüft Verschmelzen, Teilen, Fusion und Zerlegen an einem leeren Inventar, dazu Waffenplätze, Upgrades,
-     Fusionsgebühr und das Laden fremder oder unlesbarer Daten. Die Zahl der Prüfungen wird mitgezählt. */
+     Fusionsgebühr, die Handlungen (SP.act) und das Laden fremder oder unlesbarer Daten. Die Zahl der Prüfungen wird mitgezählt. */
   function selftest() {
     let s = SP.save, count = 0;
     const fails = [];
@@ -293,6 +293,57 @@
     ok('V4 ohne Credits keine Fusion', s.credits === fee - 1 && n('laser:1') === 1 && !n('rail:1'));
     s.credits = 1000; press('fuse', 'rail');
     ok('V4 gelungene Fusion kostet genau die Gebühr', s.credits === 1000 - fee && n('rail:1') === 1 && !n('laser:1'));
+
+    /* H: Handlungen (SP.act) – prüfen, ändern, speichern, melden; scheitert eine Handlung, bleibt der Spielstand, wie er war */
+    const act = SP.act, snap = function () { return JSON.stringify(SP.save); }, V = s.ships.vanguard;
+    let saves = 0, was = '', r = null;
+    SP.on('save', function () { saves++; });
+    clear({ 'pistole:1': 1 }); s.completed = {}; s.credits = 0; was = snap();
+    r = act.buyWeapon('kanone');
+    ok('H Kauf ohne Credits ändert nichts und meldet credits', !r.ok && r.why === 'credits' && snap() === was && saves === 0);
+    s.credits = 1000; r = act.buyWeapon('kanone');
+    ok('H Kauf zieht genau den Preis ab und meldet save', r.ok && r.cost === SP.MODULES.kanone.price && r.key === 'kanone:1' && s.credits === 1000 - r.cost && n('kanone:1') === 1 && saves === 1);
+    ok('H gesperrte Waffe, Fusion und Unbekanntes sind nicht kaufbar', act.buyWeapon('laser').why === 'locked' && act.buyWeapon('rail').why === 'none' && act.buyWeapon('toString').why === 'none' && s.credits === 1000 - r.cost);
+    delete s.ships.phantom; s.credits = SP.SHIPS.phantom.price - 1; was = snap();
+    const h1 = act.buyShip('phantom'), h2 = snap() === was;
+    s.credits++; r = act.buyShip('phantom');
+    ok('H Schiff kaufen und wählen', h1.why === 'credits' && h2 && r.ok && s.credits === 0 && s.ship === 'phantom' && !!s.ships.phantom && act.buyShip('phantom').why === 'max' &&
+      act.selectShip('vanguard').ok && s.ship === 'vanguard' && act.selectShip('nix').why === 'locked');
+    V.attrs.hull = 0; V.eq.boost = 0; V.eqLvl.boost = [1, 1]; V.wcool[0] = 0; was = snap();
+    const h3 = [act.buyAttr('hull'), act.buyEq('boost'), act.buyWcool(0)].every(function (x) { return x.why === 'credits'; }) && snap() === was;
+    s.credits = SP.attrCost(0) + SP.EQUIP.boost.price[0] + SP.eqUpCost('boost', 0, 1) + SP.WCOOL.price + SP.wcoolUpCost(1);
+    const h4 = act.buyAttr('hull').ok && act.buyEq('boost').slot === 0 && act.upEq('boost', 0).lvl === 2 && act.buyWcool(0).ok && act.upWcool(0).lvl === 2;
+    ok('H Attribut, Zusatzgerät und Waffenkühler: ohne Credits nichts, sonst genau der Preis', h3 && h4 && s.credits === 0 && V.attrs.hull === SP.ATTR_PTS && V.eq.boost === 1 && V.eqLvl.boost[0] === 2 && V.wcool[0] === 2);
+    V.attrs.hull = SP.ATTR_MAX * SP.ATTR_PTS; s.credits = 99999;
+    ok('H voll ausgebaut meldet max bzw. full', act.buyAttr('hull').why === 'max' && act.buyEq('boost').why === 'full' && act.buyWcool(0).why === 'max' && act.upEq('boost', 1).why === 'none' && s.credits === 99999);
+    V.attrs.hull = 0; V.eq.boost = 0; V.eqLvl.boost = [1, 1]; V.wcool[0] = 0;
+    clear({ 'laser:1': 1, 'kanone:1': 1 });
+    const h5 = act.equip('laser:1', 0).ok && act.equip('kanone:1').ok && s.slots[1] === 'kanone:1' && act.swapSlots(0, 1).ok && s.slots[0] === 'kanone:1' && s.slots[1] === 'laser:1';
+    ok('H Plätze belegen, tauschen, leeren', h5 && act.unequip(1).ok && s.slots[1] === null && act.unequip(1).why === 'none' && act.equip('gewehr:1').why === 'none' && noDup());
+    clear({ 'gewehr:1': 2, 'laser:1': 1 }); s.ups = { rate: 1, crit: 0 };
+    const h6 = act.merge('gewehr:1').key === 'gewehr:2' && act.merge('gewehr:2').why === 'none' && act.split('laser:1').why === 'level' && act.split('gewehr:2').key === 'gewehr:1' && n('gewehr:1') === 2;
+    const h7 = act.applyUp('laser:1', 'rate').key === 'laser:1:1:0' && act.applyUp('laser:1:1:0', 'crit').why === 'none' && act.removeUp('laser:1:1:0', 'rate').key === 'laser:1' && s.ups.rate === 1;
+    ok('H Verschmelzen, Teilen, Upgrades', h6 && h7);
+    clear({ 'laser:1': 1, 'gewehr:1': 1, 'pistole:1': 1, 'streu:2': 1 }); s.credits = fee - 1; was = snap();
+    r = act.fusePair('laser:1', 'gewehr:1');
+    ok('H fusePair ohne Credits lässt Inventar und Credits unverändert', !r.ok && r.why === 'credits' && snap() === was);
+    s.credits = fee; r = act.fusePair('laser:1', 'gewehr:1');
+    ok('H Fusion kostet die Gebühr; falsches Paar und falsche Stufe werden gemeldet', r.ok && r.key === 'rail:1' && r.cost === fee && s.credits === 0 &&
+      act.fusePair('rail:1', 'pistole:1').why === 'nofusion' && act.fusePair('rail:1', 'streu:2').why === 'level' && act.fuse('pistole').why === 'nofusion' && act.fuse('sturm').why === 'none' &&
+      act.unfuse('rail:1').ok && n('laser:1') === 1 && n('gewehr:1') === 1 && act.unfuse('pistole:1').why === 'none');
+    act.setVolume('fx', 3); act.setVolume('music', 0);
+    const h8 = s.volFx === 3 && s.volMu === 0;
+    act.setVolume('fx', 'x'); act.setBloom(false);
+    ok('H setVolume und setBloom landen im Spielstand', h8 && s.volFx === 2 && s.bloom === false && act.setBloom(true).ok && s.bloom === true);
+    clear({}); s.ups = { rate: 0, crit: 0 }; s.wing = SP.WING_MAX - 1; V.attrs.speed = 0;
+    r = act.collectWeapon('kanone', 2);
+    ok('H eingesammelte Waffe, Upgrade, Attribut, Wingman', r.key === 'kanone:2' && r.equipped && s.slots[0] === 'kanone:2' && act.collectUp('rate').ok && s.ups.rate === 1 && act.collectUp('nix').why === 'none' &&
+      act.collectAttr('vanguard', 'speed').ok && V.attrs.speed === SP.DROP_PTS && act.collectWing().ok && s.wing === SP.WING_MAX && act.collectWing().why === 'max');
+    s.unlocked = 1; s.completed = {}; s.credits = 10;
+    const h9 = act.missionEnd({ idx: 0, win: false, credits: 5 }).bonus === 0 && s.credits === 15 && s.unlocked === 1 && !s.completed[SP.LEVELS[0].id];
+    r = act.missionEnd({ idx: 0, win: true, credits: 5 });
+    ok('H missionEnd: Credits bleiben immer, ein Sieg schaltet frei', h9 && r.bonus === SP.LEVELS[0].reward && s.credits === 20 + r.bonus && s.unlocked === 2 && s.completed[SP.LEVELS[0].id] === true);
+    ok('H jede gelungene Handlung meldet save', saves > 20 && SP.saveReadonly === true);
 
     /* A1: nur eigene Kennungen – Namen aus dem Prototyp sind keine Waffen und keine Schiffe */
     ok('A1 parseKey verwirft Prototyp-Namen', ['constructor:1', 'toString:1', '__proto__:1', 'hasOwnProperty:2', 'valueOf:1:0:0'].every(function (k) { return SP.parseKey(k) === null; }) && !!SP.parseKey('laser:1'));
