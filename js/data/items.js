@@ -14,25 +14,27 @@
            fx    – Zusatzeffekte { Name: Betrag je Exemplar }: cap = Energiespeicher, sDelay = Ladeverzögerung des Schilds in
                    Sekunden. Neue Geräte mit Zusatzeffekt: Eintrag hier, Wirkung dort, wo SP.gearSum(id).fx gelesen wird.
            unit  – Einheit hinter dem Wert von x (Anzeige)   zeigt – Sinnbild auf der Kachel (js/ui/gear.js)
-   Die Werte sind an der Corsair geeicht (dem Schiff mit allen Arten): dort wirken alle Geräte wie vor der Umstellung. */
+   Die x sind so bemessen, dass kein Schiff mit denselben Geräten mehr als 2 % schwächer dasteht als vor der Umstellung, als
+   Geräte einen Anteil des Grundwerts gaben (Prüfung in js/tests/ausruestung.js). Maßstab sind die Schiffe mit den größten
+   Grundwerten: Aegis für Schild, Hülle, Kühlung und Aufladung, Phantom für Tempo; kleinere Schiffe gewinnen etwas. */
 (function () {
   'use strict';
   const SP = window.SP;
 
   SP.ITEMS = {
-    schub:    { art: 'boost',   name: 'Schubdüse',           wert: 'speed',  attr: 'speed',  x: 42,   xl: 0,   y: 0.5, yl: 0.5, price: [2500, 5000], color: '#4dd8ff', unit: 'Tempo', zeigt: 'schub',
+    schub:    { art: 'boost',   name: 'Schubdüse',           wert: 'speed',  attr: 'speed',  x: 50,   xl: 0,   y: 0.5, yl: 0.5, price: [2500, 5000], color: '#4dd8ff', unit: 'Tempo', zeigt: 'schub',
       desc: 'Mehr Grundtempo; jeder Punkt Geschwindigkeit wirkt stärker.' },
     manoever: { art: 'boost',   name: 'Manöverdüse',         wert: 'agile',  attr: 'agile',  x: 0.45, xl: 0,   y: 0.5, yl: 0.5, price: [5000, 5000], color: '#7df9ff', unit: 'Wendigkeit', zeigt: 'manoever',
       desc: 'Das Schiff beschleunigt und bremst schneller.' },
-    kapgen:   { art: 'shield',  name: 'Kapazitätsgenerator', wert: 'shield', attr: 'shield', x: 30,   xl: 0,   y: 0.5, yl: 0.5, price: [3000, 6000], color: '#6ea8ff', unit: 'Schild', zeigt: 'schild',
+    kapgen:   { art: 'shield',  name: 'Kapazitätsgenerator', wert: 'shield', attr: 'shield', x: 43,   xl: 0,   y: 0.5, yl: 0.5, price: [3000, 6000], color: '#6ea8ff', unit: 'Schild', zeigt: 'schild',
       desc: 'Größerer Schild; jeder Punkt Schild wirkt stärker.' },
-    schnell:  { art: 'shield',  name: 'Schnelllader',        wert: 'regen',  attr: 'shield', x: 7.2,  xl: 0,   y: 0.5, yl: 0.5, price: [6000, 6000], color: '#8fb8ff', unit: 'Aufladung/s', zeigt: 'schnell', fx: { sDelay: -0.9 },
+    schnell:  { art: 'shield',  name: 'Schnelllader',        wert: 'regen',  attr: 'shield', x: 8.5,  xl: 0,   y: 0.5, yl: 0.5, price: [6000, 6000], color: '#8fb8ff', unit: 'Aufladung/s', zeigt: 'schnell', fx: { sDelay: -0.9 },
       desc: 'Der Schild lädt schneller und setzt nach Treffern 0,9 s früher wieder ein.' },
     energie:  { art: 'gen',     name: 'Energiegenerator',    wert: 'energy', attr: 'energy', x: 10,   xl: 0,   y: 0.5, yl: 0.5, price: [2500, 5000], color: '#ffe14d', unit: 'Energie/s', zeigt: 'blitz', fx: { cap: 50 },
       desc: 'Erzeugt mehr Energie und vergrößert den Speicher um 50.' },
-    panzer:   { art: 'armor',   name: 'Panzerplatte',        wert: 'hull',   attr: 'hull',   x: 50,   xl: 0,   y: 0.5, yl: 0.5, price: [3000, 6000], color: '#c3cfe6', unit: 'Hülle', zeigt: 'platte',
+    panzer:   { art: 'armor',   name: 'Panzerplatte',        wert: 'hull',   attr: 'hull',   x: 65,   xl: 0,   y: 0.5, yl: 0.5, price: [3000, 6000], color: '#c3cfe6', unit: 'Hülle', zeigt: 'platte',
       desc: 'Mehr Hüllenpunkte; jeder Punkt Hülle wirkt stärker.' },
-    kuehler:  { art: 'cooler',  name: 'Kühler',              wert: 'cool',   attr: 'cool',   x: 7.6,  xl: 0,   y: 0.5, yl: 0.5, price: [3000, 6000], color: '#7fe9ff', unit: 'Kühlung/s', zeigt: 'flocke',
+    kuehler:  { art: 'cooler',  name: 'Kühler',              wert: 'cool',   attr: 'cool',   x: 10.8, xl: 0,   y: 0.5, yl: 0.5, price: [3000, 6000], color: '#7fe9ff', unit: 'Kühlung/s', zeigt: 'flocke',
       desc: 'Mehr Wärmeabfuhr für alle Waffen.' },
     repair:   { art: 'repair',  name: 'Reparaturmodul',      wert: 'repair',                 x: 2,    xl: 1,   y: 0,   yl: 0,   price: [4000, 4000], color: '#5dff9a', unit: 'Hülle/s', zeigt: 'plus',
       desc: 'Repariert die Hülle im Flug. Braucht Energie.' },
