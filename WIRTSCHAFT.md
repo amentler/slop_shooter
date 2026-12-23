@@ -13,6 +13,9 @@ Vorgabe des Auftraggebers (Größenordnungen, die Verhältnisse zählen):
 
 **Alle neuen Werte sind gerechnet, nicht gemessen.** Gemessen ist nur der heutige Stand (Abschnitt 0).
 
+**Tempo:** Zehn Missionen in 1–2 Stunden. Gerechnet wird deshalb mit **1,5 Versuchen je Mission** (früher 2,5) und 8–10 Waffen je Sieg;
+das ergibt rund 80 Minuten (1.4). Die Gesamtausgaben sinken damit auf rund 6 Mio, unter die 7–10 Mio aus der älteren Vorgabe.
+
 ## 0. Messung des heutigen Stands
 
 `tools/balance`, `m=camp`, 6 Zufallsreihen, Pilot 2 (gut, kauft) und Pilot 1 (schwach, kauft nie), eigener Server-Port.
@@ -87,11 +90,22 @@ Je Mission: Sieg 1,25 W + (Versuche − 1) × 0,45 W.
 | Versuche je Mission | Faktor | Summe M1–10 | Summe M1–6 |
 |---|---|---|---|
 | 1 | 1,25 W | 5,68 Mio | 0,74 Mio |
+| **1,5 (Leitfall)** | 1,475 W | **6,70 Mio** | 0,87 Mio |
 | 2,5 | 1,925 W | 8,74 Mio | 1,14 Mio |
 | 4 | 2,6 W | 11,81 Mio | 1,54 Mio |
 
 Aufsummiert nach Mission (Tausend): 1 Versuch 25 / 66 / 134 / 246 / 434 / 740 / 1240 / 2065 / 3428 / 5678 ·
+**1,5 Versuche 30 / 78 / 158 / 291 / 512 / 873 / 1463 / 2437 / 4045 / 6700** ·
 2,5 Versuche 39 / 102 / 206 / 379 / 668 / 1140 / 1910 / 3180 / 5278 / 8743.
+
+Spielzeit im Leitfall:
+
+| Anteil | Minuten |
+|---|---|
+| Flug der zehn Siege (M1–6 gemessen 85–171 s, dazu Etappen; M7–10 geplant 260–290 s) | 34 |
+| fünf Niederlagen | 9 |
+| Werkstatt, 15 Besuche zu 2–3 min | 35 |
+| **zusammen** | **knapp 80** |
 
 Mission 9 und 10 liefern 64 % aller Credits – dasselbe Muster wie bei den Waffen-Äquivalenten (dort 80 %). Folge: Der
 Endausbau wird erst mit den Einnahmen aus Mission 10 fertig (Abschnitt 2.9).
@@ -132,35 +146,36 @@ Oberklasse (380 000) → Aegis (1 200 000) = 1,705 Mio.
 
 ### 2.2 Grundbausteine (13, nach `CRAFTING.md` Abschnitt 2)
 
-Stufe 1 = Preis aus `CRAFTING.md` × 10:
+Neu angesetzt für 1,5 Versuche und nach der Vorgabe „viel billiger" (gebaut sind 500–2 000), rund ein Drittel der früheren Preise:
 
 | Stoffe | Formgeber | Wirkungen |
 |---|---|---|
-| Licht 2 500 · Feuer 5 000 · Eis 5 000 · Blitz 5 500 | Energieblase 1 500 · Energiestrahl 4 500 · Schnellfeuer 3 500 | Streulauf 3 500 · Scharfschützengewehr 4 000 · Wellenlauf 4 500 · Suchdrohnen 6 000 · Marker 5 000 · Kanone 6 000 |
+| Licht 1 000 · Feuer 1 500 · Eis 1 500 · Blitz 1 500 | Energieblase 500 · Energiestrahl 1 500 · Schnellfeuer 1 200 | Streulauf 1 200 · Scharfschützengewehr 1 200 · Wellenlauf 1 500 · Suchdrohnen 2 000 · Marker 1 500 · Kanone 2 000 |
 
-Mittel 4 300. **Höhere Stufen direkt kaufen** (neu, Vorschlag): Preis(n) = Preis(1) × 1,7^(n−1). Der Händler führt Stufen
-bis H = Mission − 2 (mindestens 1, höchstens 8; Mission = höchste freigeschaltete). Stufe 9 nur als Drop oder Crafting,
-Stufe 10 nur Crafting [A].
+Mittel 1 400. **Höhere Stufen direkt kaufen** (neu, Vorschlag): Preis(n) = Preis(1) × 1,7^(n−1). Der Händler führt Stufen
+bis H = **Mission − 1** (mindestens 1, höchstens 8; Mission = höchste freigeschaltete), damit die fehlende Hälfte eines Paars immer
+kaufbar ist. Stufe 9 nur als Drop oder Crafting, Stufe 10 nur Crafting [A].
 
 | Stufe | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
 |---|---|---|---|---|---|---|---|---|
 | Faktor | 1 | 1,7 | 2,9 | 4,9 | 8,4 | 14,2 | 24,1 | 41 |
-| Preis im Mittel | 4 300 | 7 300 | 12 400 | 21 000 | 36 000 | 61 000 | 105 000 | 175 000 |
-| Credits je Äquivalent | 4 300 | 3 650 | 3 100 | 2 640 | 2 250 | 1 900 | 1 640 | 1 370 |
+| Preis im Mittel | 1 400 | 2 400 | 4 000 | 6 900 | 11 700 | 19 900 | 33 800 | 57 400 |
+| Credits je Äquivalent | 1 400 | 1 200 | 1 000 | 860 | 730 | 620 | 530 | 450 |
 
 Der Mengenrabatt ist gewollt: Selbst verschmelzen (×2 je Stufe) bleibt teurer als die fertige Stufe, also kauft man spät
 gezielt einen fehlenden Baustein, statt Stufe-1-Teile zu stapeln.
 
 ### 2.3 Rezepte
 
-1 500 je Rezept, immer 10 unbekannte (`WAFFEN.md` 4.4). Rund 234 kaufbare Rezepte = 351 000, üblich 60 Stück = 90 000.
+1 500 je Rezept, immer 10 unbekannte (`WAFFEN.md` 4.4). Die Liste hat 217 Rezepte (`CRAFTING.md` 3.10), alle zusammen 325 500; üblich 60 Stück = 90 000. Meisterrezepte erscheinen
+beim Händler nach Mission 5.
 Entdeckerlohn (`CRAFTING.md` 6.1): 500, Meisterrezept 1 500.
 
 ### 2.4 Waffen-Upgrades (neu kaufbar)
 
 Preis steigt mit der Zahl der schon gekauften Upgrades derselben Art (n = 0, 1, 2 …): Feuerrate 1 500 + 200 n,
-Krit 800 + 100 n. Bedarf Endzustand 6 Waffen × 20 = 120; aus Drops rund 35–50; gekauft je 35: Feuerrate 171 500 + Krit
-87 500 = **259 000**.
+Krit 800 + 100 n. Bedarf im Endzustand 60 statt 120, weil Upgrades bei der Fusion mitgehen (`WAFFEN.md` 1.3); aus Drops rund 20; gekauft
+je 20: Feuerrate 68 000 + Krit 35 000 = **103 000**.
 
 ### 2.5 Attributpunkte
 
@@ -240,12 +255,12 @@ Nur beim Händler, mit Rückkauf zum selben Preis bis zum Verlassen der Werkstat
 | Was | Erlös |
 |---|---|
 | Ausrüstungsgegenstände | 25 % des Händlerpreises ihrer Stufe (wie `WERKSTATT.md`) |
-| Waffen und Bausteine | **10 %** des Händlerpreises ihrer Stufe (Abweichung von `WERKSTATT.md`; Stufe 9 und 10 nach derselben Formel: Faktor 70 / 119) |
+| Waffen und Bausteine | **50 %** des Händlerpreises ihrer Stufe (`SPIELDEFINITION.md` 8, `SP.SELL`; Stufe 9 und 10 nach derselben Formel: Faktor 70 / 119) |
 | Schiffe, Rezepte, Attribute, Wingmen, Waffen-Upgrades | nicht verkäuflich |
 
-Waffen bringen wenig, weil sie in Massen gefunden werden: Alle Drops eines Siegflugs in Mission 10 (7,5 Stück, Stufe 8–9)
-ergeben verkauft rund 180 000 = 10 % von W(10); bei 25 % wären es 450 000 und Mission 10 würde zur Münzquelle. Kaufen und
-zurückverkaufen ist nach dem Verlassen der Werkstatt immer ein Verlust.
+Alle Drops eines Siegflugs in Mission 10 (9 Stück, Stufe 9) ergeben verkauft rund 440 000 = ein Viertel von W(10). Das ist mehr als
+die früher angesetzten 10 %, aber nur gut die Hälfte dessen, was eine Niederlage dort einbringt; wer alles verkauft, dem fehlen die Bausteine.
+Kaufen und zurückverkaufen ist nach dem Verlassen der Werkstatt immer ein Verlust.
 
 ### 2.9 Summen
 
@@ -256,43 +271,41 @@ zurückverkaufen ist nach dem Verlassen der Werkstatt immer ein Verlust.
 | Aegis | 1 200 000 |
 | Ausrüstung Stufe 8 in 16 Fassungen: 2 Schild 250 000 + 2 Energie 210 000 + 2 Panzer 250 000 + 2 Kühler 250 000 + 1 Reparatur 165 000 + 6 Waffenkühler 492 000 + Co-Pilot-Sitz Stufe 4 74 000 | 1 691 000 |
 | Attribute, 8 × 143 600 | 1 148 800 |
-| Gekaufte Bausteine: 3 × Stufe 8 | 525 000 |
-| Waffen-Upgrades (70 gekauft) | 259 000 |
+| Gekaufte Bausteine: 3 × Stufe 8 | 172 000 |
+| Waffen-Upgrades (40 gekauft) | 103 000 |
 | Wingmen (4) | 245 000 |
 | Rezepte (60) | 90 000 |
-| **Summe** | **5 158 800** |
+| **Summe** | **4 649 800** |
 
 Probe auf den Hinweis aus `WERKSTATT.md` („Stufe 4 kostet acht Stück"): Mit vier Stufen und Grundpreis 3 000 käme die
 Ausrüstung der Aegis auf 16 × 8 × 2 700 ≈ 350 000 – 7 % der Maximalausstattung und nach Mission 5 erledigt. Deshalb acht
 Stufen (2.6); dann trägt die Ausrüstung ein Drittel der 5 Mio.
 
-**Typische Kampagne** (2,5 Versuche je Mission):
+**Typische Kampagne** (1,5 Versuche je Mission):
 
 | Posten | Credits |
 |---|---|
-| Schiffe: Dynamo 125 000 + Nest 380 000 + Aegis 1 200 000 + Phantom zum Ausprobieren 45 000 | 1 750 000 |
+| Schiffe: Dynamo 125 000 + Nest 380 000 + Aegis 1 200 000 + Phantom zum Ausprobieren 25 000 | 1 730 000 |
 | Ausrüstung: Endstand 1 691 000, schrittweise gekauft × 1,3 = 2 198 000, davon ein Fünftel gefunden (−438 000), dazu Düsen und Traktor für die Schiffe davor 150 000 | 1 910 000 |
 | Attribute (gut die Hälfte gekauft, Rest Drops) | 750 000 |
-| Bausteine: früh 25 × Stufe 1 (108 000), Mitte 10 × Stufe 3–6 (250 000), spät 11 × Stufe 7–8 samt zweiter Waffenlinie fürs Klima (1 842 000) | 2 200 000 |
-| Waffen-Upgrades | 259 000 |
+| Bausteine: früh 25 × Stufe 1 (35 000), Mitte 10 × Stufe 3–6 (106 000), spät 7 × Stufe 8 für die zweite Waffenlinie (402 000) | 543 000 |
+| Waffen-Upgrades | 103 000 |
 | Rezepte | 90 000 |
 | Wingmen (1–2 gekauft) | 35 000 |
-| **Summe Pflichtweg** | **6 994 000** |
+| **Summe Pflichtweg** | **5 161 000** |
 | zweites Endspiel-Schiff (Hekate) nach Mission 10 | 900 000 |
-| **Summe mit Kür** | **7 894 000** |
+| **Summe mit Kür** | **6 061 000** |
 
-Gegenrechnung: Einnahmen 8 743 000 + Verkauf übriger Ausrüstung rund 50 000 + Waffenverkauf rund 150 000 + Entdeckerlohn
-30 000 + Startkapital 3 000 = 8 976 000. Rest 1 082 000 (12 %) – er fließt in weitere Stufe-8-Bausteine (je 175 000) oder
-in die Schiffssammlung. Weil Ausrüstung verschmolzen statt ersetzt wird, gibt es dort fast keinen Wertverlust; die
-Ausgaben über dem Endwert stammen aus überholten Schiffen (550 000), dem Aufpreis für schrittweises Kaufen und den
-Bausteinen.
+Gegenrechnung: Einnahmen 6 700 000 + Verkauf übriger Ausrüstung rund 50 000 + Verkauf übriger Waffen rund 270 000 + Entdeckerlohn
+30 000 + Startkapital 3 000 = 7 053 000. Rest 992 000 (14 %) – er fließt in weitere Stufe-8-Bausteine oder in die Schiffssammlung.
+Gespart wird gegenüber der Rechnung mit 2,5 Versuchen fast nur bei Bausteinen und Waffen-Upgrades: Mehr und höhere Funde ersetzen
+den Kauf. Schiffe, Ausrüstung und Attribute behalten ihre Preise, damit die Maximalausstattung bei rund 5 Mio bleibt.
 
-Zeitlicher Verlauf: Bis zum Sieg in Mission 10 sind 5,28 Mio + 1,5 Niederlagen × 0,81 Mio = 6,5 Mio eingenommen; der Sieg
-bringt weitere 2,25 Mio. Der letzte Teil des Ausbaus (Waffenkühler Stufe 8, Stufe-8-Bausteine für Stufe 10, zweites Schiff)
-fällt also in die Zeit nach dem ersten Sieg über Mission 10 – wie bei den Waffen, deren Stufe 10 auch erst dann entsteht.
+Zeitlicher Verlauf: Bis zum Sieg in Mission 10 sind 4,05 Mio + eine halbe Niederlage (0,4 Mio) = 4,45 Mio eingenommen; der Sieg
+bringt weitere 2,25 Mio. Der letzte Teil des Ausbaus (Waffenkühler Stufe 8, zweites Schiff) fällt also in die Zeit nach dem ersten
+Sieg über Mission 10 – wie bei den Waffen, deren Stufe 10 auch erst dann entsteht.
 
-Guter Spieler (1 Versuch, 5,68 Mio): Corsair 170 000 + Aegis 1 200 000, Ausrüstung 1 520 000, Attribute 600 000, Bausteine
-900 000, Upgrades 259 000, Rezepte 60 000 = 4 709 000 – rund 90 % der Maximalausstattung ohne Umwege, knapp 1 Mio Reserve.
+Guter Spieler (1 Versuch, 5,68 Mio): Der Pflichtweg ist auch ohne Niederlage bezahlt, mit rund 0,5 Mio Reserve.
 
 ## 3. Kaufkraft nach jedem Flug
 
@@ -305,7 +318,8 @@ Sieg-Einkäufe zu +32 % ergäben ×100 allein aus Käufen; dieses Konzept liefer
 
 ### 3.2 Einkaufskörbe
 
-Preise aus Abschnitt 2; Wirkung überschlagen. D = Dauerschaden, H = Haltbarkeit.
+Preise aus Abschnitt 2; Wirkung überschlagen. D = Dauerschaden, H = Haltbarkeit. Bausteine sind in dieser Tafel noch mit den alten,
+dreimal so hohen Preisen angesetzt: Jeder Korb wird mit 2.2 billiger, das Übrige reicht je Flug für ein bis zwei Posten mehr.
 
 | M | nach | Kasse | Korb | Summe | Wirkung |
 |---|---|---|---|---|---|
@@ -338,9 +352,9 @@ Sieg um 30–55 %. Die Spalte ist ein Überschlag; die Abnahme in W2 misst sie n
 
 - **Untergrenze:** Rezept 1 500, Attributstufe ab 500, Baustein ab 1 500, Krit-Upgrade ab 800. Selbst der früheste Tod in
   Mission 1 (≈ 2 000) reicht für zwei Posten; ab Mission 2 reicht jede Niederlage für mindestens vier.
-- **Obergrenze:** Angebot je Phase gegen aufsummierte Einnahmen (2,5 Versuche): nach Mission 4 sind 379 000 eingenommen;
+- **Obergrenze:** Angebot je Phase gegen aufsummierte Einnahmen (1,5 Versuche): nach Mission 4 sind 291 000 eingenommen;
   kaufbar sind sechs Mittelklasse-Schiffe (715 000), Gerätestufen bis 4 für neun Fassungen (≈ 165 000), Attribute bis
-  Stufe 7 (229 000) – zusammen knapp das Dreifache. Nach Mission 8: 3,18 Mio gegen 20 Schiffe (6,62 Mio), Ausrüstung bis Stufe 8 (1,7 Mio),
+  Stufe 7 (229 000) – zusammen knapp das Vierfache. Nach Mission 8: 2,44 Mio gegen 20 Schiffe (6,62 Mio), Ausrüstung bis Stufe 8 (1,7 Mio),
   Attribute (1,15 Mio), Bausteine.
 - **Nach Mission 10** bleibt der Bausteinkauf (Stufe 8 für weitere Stufe-10-Waffen) und die Schiffssammlung (6,62 Mio).
 - Jede Gerätestufe und jede Schiffsklasse erscheint dann, wenn eine Niederlage ein bis drei Stück und ein Sieg mehrere bezahlt.
@@ -349,24 +363,25 @@ Sieg um 30–55 %. Die Spalte ist ein Überschlag; die Abnahme in W2 misst sie n
 
 ### 4.1 Häufigkeit und Wert je Siegflug
 
-Alle 10–15 s ein Drop, die Hälfte Waffen (wie heute). Waffenwert = Händlerpreis der Stufe (2.2).
+Waffen: **8–10 je Sieg in jeder Mission** (gerechnet mit 9), rund die Hälfte davon Waffen, die Gegner getragen haben (`WAFFEN.md` 5.6); eine
+Fusion zählt so viel wie ihre Bausteine. Stufen mit 60 / 40 % bzw. 30 / 50 / 20 % verteilt. Waffenwert = Händlerpreis der Stufe (2.2).
 
 | M | Waffen-Drops | Stufen | Wert der Waffen (Händlerpreis) | zum Vergleich W | Attribut-Drops (je 2 Punkte) | Waffen-Upgrades | Ausrüstung |
 |---|---|---|---|---|---|---|---|
-| 1 | 4 | 1 | 17 000 | 20 000 | 2,0 | 1,0 | Boss: 1 × Stufe 1 |
-| 2 | 5 | 1 | 21 500 | 33 000 | 2,5 | 1,2 | 1 × Stufe 1–2 |
-| 3 | 5 | 1–2 | 27 500 | 54 000 | 2,4 | 1,2 | 1–2 × Stufe 2–3 |
-| 4 | 6 | 1–3 | 49 000 | 90 000 | 2,9 | 1,3 | 1–2 × Stufe 3–4 |
-| 5 | 6,5 | 2–4 | 91 000 | 150 000 | 3,1 | 1,4 | 2 × Stufe 4–5 |
-| 6 | 7 | 3–5 | 167 000 | 245 000 | 3,3 | 1,5 | 2 × Stufe 5–6 |
-| 7 | 7 | 4–6 | 284 000 | 400 000 | 3,3 | 1,5 | 2 × Stufe 6–7 |
-| 8 | 7 | 5–7 | 482 000 | 660 000 | 3,3 | 1,5 | 2 × Stufe 7–8 |
-| 9 | 7,5 | 7–9 | 1 244 000 | 1 090 000 | 3,5 | 1,6 | 2 × Stufe 8 |
-| 10 | 7,5 | 8–9 | 1 785 000 | 1 800 000 | 3,5 | 1,6 | 2–3 × Stufe 8, selten Variante mit Zusatzeffekt |
+| 1 | 9 | 1 | 13 000 | 20 000 | 2,0 | 1,0 | Boss: 1 × Stufe 1 |
+| 2 | 9 | 1 | 13 000 | 33 000 | 2,5 | 1,2 | 1 × Stufe 1–2 |
+| 3 | 9 | 1–2 | 16 000 | 54 000 | 2,4 | 1,2 | 1–2 × Stufe 2–3 |
+| 4 | 9 | 2–3 | 27 000 | 90 000 | 2,9 | 1,3 | 1–2 × Stufe 3–4 |
+| 5 | 9 | 3–4 | 46 000 | 150 000 | 3,1 | 1,4 | 2 × Stufe 4–5 |
+| 6 | 9 | 4–6 | 107 000 | 245 000 | 3,3 | 1,5 | 2 × Stufe 5–6 |
+| 7 | 9 | 5–7 | 182 000 | 400 000 | 3,3 | 1,5 | 2 × Stufe 6–7 |
+| 8 | 9 | 6–8 | 309 000 | 660 000 | 3,3 | 1,5 | 2 × Stufe 7–8 |
+| 9 | 9 | 8–9 | 663 000 | 1 090 000 | 3,5 | 1,6 | 2 × Stufe 8 |
+| 10 | 9 | 9 | 882 000 | 1 800 000 | 3,5 | 1,6 | 2–3 × Stufe 8, selten Variante mit Zusatzeffekt |
 
 Ausrüstung droppt nicht zufällig, sondern fest: Zwischengegner mit 50 %, Boss beim Sieg sicher. Stufe = die beim Händler
 gerade höchste (70 %) oder eine darüber (30 %); jedes Fundstück verschmilzt mit einem gleichen, nichts ist Abfall. Wingman-Drop wie heute
-(0,26 je Flug). Die Waffen-Drops sind über die Kampagne etwa so viel wert wie die Münzen.
+(0,26 je Flug). Die Waffen-Drops sind zu Händlerpreisen etwa halb so viel wert wie die Münzen.
 
 ### 4.2 Gefunden gegen gekauft
 
@@ -389,13 +404,13 @@ Haltbarkeit überwiegend aus Käufen.
 | Bedarf fünf Plätze (zwei Zweier Stufe 10, drei Dreier Stufe 9; `BALANCE.md` 6) | 4 352 |
 | Zweite Waffenlinie für zwei Plätze wegen Klima (zwei Dreier Stufe 9; `CRAFTING.md` 5.5) | 1 536 |
 | **Bedarf** | **5 888** |
-| Angebot aus Drops, 2,5 Versuche | 5 800–7 300 |
-| davon nutzbar (13 Bausteine statt 10: mehr Einzelstücke bleiben übrig, ≈ 75 %) | 4 350–5 475 |
-| **Lücke** | **400–1 500** |
+| Angebot aus Drops, 1,5 Versuche (9 je Sieg = 5 080, dazu Niederlagen mit 45 %) | 6 200 |
+| davon nutzbar (13 Bausteine, leichte Lenkung zu ausgerüsteten Bausteinen, `WAFFEN.md` 5.3: ≈ 80 %) | rund 5 000 |
+| **Lücke mit zweiter Linie** | **rund 900** |
 
-Die Lücke wird gekauft, am günstigsten als Stufe 8 (128 Äquivalente für 175 000): 3–12 Bausteine = 0,5–2,1 Mio. Das ist
-der Posten „Bausteine spät" in 2.9. Über Drops kommen also 75–93 % der Äquivalente, über Kauf 7–25 %. Wer nur eine
-Waffenlinie baut, braucht 4 352 und kommt fast ohne Kauf aus; die zweite Linie bringt im passenden Klima bis +12,5 %.
+Eine Waffenlinie (4 352) kommt also ohne Kauf aus. Die Lücke der zweiten wird gekauft, am günstigsten als Stufe 8 (128 Äquivalente
+für 57 400): sieben Bausteine = 402 000, der Posten „Bausteine spät" in 2.9. Die zweite Linie bringt im passenden Klima bis +12,5 %.
+Fast die Hälfte des Angebots fällt erst in Mission 10; Stufe 10 entsteht deshalb wie bisher am Ende.
 
 ## 5. Gegnerstärke passend zur Kaufkraft
 
@@ -417,6 +432,9 @@ bleibt). M7–M10 gerechnet: Plätze × Grundschaden (70–78) × 1,2^(Stufe−1
 | 9 | 4–5 | 7–8 | 1 900 | 1 500 | 2 500 |
 | 10 | 5 (Aegis) | 8–9 | 3 300 | 2 600 | 3 100 |
 | Ende | 5 | 9–10 | 4 500 | – | 3 500 |
+
+Mit 1,5 Versuchen und den höheren Drop-Stufen (4.1) liegt der Schaden zwischen beiden Spalten oder darüber; das misst W3 nach, bevor
+Faktoren aus 5.2 geändert werden.
 
 ### 5.2 Faktoren
 
@@ -447,8 +465,8 @@ Abweichung von `BALANCE.md` 8 (6 / 9 / 14 / 20, Boss ×1,5 je Mission):
   heutigen Ausrüstung bleiben die heutigen Werte. In M1–M6 ändert die sofortige Stufe **nichts** an hpMul und dmgMul.
 - Innerhalb einer Mission je Etappe ×1,0 / ×1,15 / ×1,3 (`BALANCE.md`) bleibt.
 - Heute verkraftet der kaufende Spieler in Mission 6 fast viermal so viele Treffer wie in Mission 1 und wird nie gefordert;
-  die neue Kurve setzt 2,2. Das ist die empfindlichste Zahl dieses Konzepts und muss gemessen werden (schwach B: 2–3
-  Versuche, nicht mehr).
+  die neue Kurve setzt 2,2. Das ist die empfindlichste Zahl dieses Konzepts und muss gemessen werden (Mittel aller Spielerklassen 1,5
+  Versuche, schwach B höchstens 3).
 
 ## 6. Darstellung, Name, Rundung
 
@@ -485,7 +503,7 @@ niemanden grob), mindestens 3 000. Gekauftes bleibt. Neue Spielstand-Version.
   eingesammelt je Sieg W ± 15 %; `m=tables` zeigt die neuen Preise; `tools\pruefen.ps1` ohne Fehler.
 
 **W2 – Wiederholungsfaktor, Verkauf, Kaufkraft-Bericht (sofort)**
-- `js/model/actions.js`, `js/game/core.js`: abgeschlossene Mission × 0,5; Verkauf von Waffen (10 %).
+- `js/model/actions.js`, `js/game/core.js`: abgeschlossene Mission × 0,5; Verkauf von Waffen (50 %).
 - `tools/balance/bal.js`: `m=camp` gibt je Mission aus: Einnahme Sieg und Niederlage, Kasse vor dem Einkauf, Zahl der
   bezahlbaren Posten, Schaden und Haltbarkeit vor und nach dem Einkauf.
 - Abnahme: nach jeder Niederlage ab Mission 2 mindestens vier bezahlbare Posten; K nach Niederlage +10–20 %, nach Sieg
@@ -493,8 +511,9 @@ niemanden grob), mindestens 3 000. Gekauftes bleibt. Neue Spielstand-Version.
 
 **W3 – Händler: Stufen-Bausteine, Waffen-Upgrades, Rezeptpreis (wartet auf `WAFFEN.md` W2 und `CRAFTING.md` C1)**
 - `js/data/weapons.js` (13 Bausteinpreise, `REZEPTE.price` 1 500, Entdeckerlohn), `js/data/balance.js` (Stufenfaktor 1,7,
-  Händlerstufe, Upgrade-Preise), `js/model/actions.js`.
-- Abnahme: Stufe n kostet weniger als zwei der Stufe n−1; Stufe 9 nicht kaufbar; Kaufen und Verkaufen immer Verlust.
+  Händlerstufe Mission − 1, Upgrade-Preise, `SP.WEAPON_DROP` mit 8–10 Waffen je Sieg und den Stufen aus 4.1), `js/model/actions.js`.
+- Abnahme: Stufe n kostet weniger als zwei der Stufe n−1; Stufe 9 nicht kaufbar; Kaufen und Verkaufen immer Verlust; Meisterrezepte erst nach
+  Mission 5 im Angebot; `m=camp`: 8–10 Waffen je Sieg, im Mittel 1,5 Versuche je Mission.
 
 **W4 – Ausrüstung als Gegenstände, acht Stufen (zusammen mit `WERKSTATT.md` W4/W5; braucht `SCHIFFE.md` 5.2 und Zwischengegner)**
 - `js/data/items.js` (x, y, Grundpreis), `js/data/balance.js` (Stufenkurve, Preisfaktor 1,7, Händlerstufe, Verkauf 25 %), `js/model/stats.js`, `js/model/inventory.js`, `js/model/save.js`,
@@ -504,8 +523,8 @@ niemanden grob), mindestens 3 000. Gekauftes bleibt. Neue Spielstand-Version.
 **W5 – 20 Schiffe, Missionen 7–10, Etappenprämie (wartet auf `SCHIFFE.md` S1 und das Leveldesign)**
 - `js/data/ships.js` (Preise 2.1, `unlock`), `js/data/levels.js` (W, hpMul, dmgMul, Boss-Leben aus 1.2 und 5.2,
   Prämie je Etappe), Aegis auf 1 200 000.
-- Abnahme: `m=camp` über zehn Missionen: Summe der Einnahmen bei 1 / 2,5 Versuchen 5,7 / 8,7 Mio ± 10 %; schwach B
-  höchstens 3 Versuche je Mission; Endstand nach 2,5 Versuchen: fünf Plätze, Waffen überwiegend Stufe 9–10.
+- Abnahme: `m=camp` über zehn Missionen: Summe der Einnahmen bei 1 / 1,5 Versuchen 5,7 / 6,7 Mio ± 10 %; schwach B
+  höchstens 3 Versuche je Mission; Endstand nach 1,5 Versuchen: fünf Plätze, Waffen überwiegend Stufe 9–10; Spielzeit 60–120 min.
 
 ## 8. Annahmen, Risiken, offene Punkte
 
@@ -515,26 +534,26 @@ niemanden grob), mindestens 3 000. Gekauftes bleibt. Neue Spielstand-Version.
 3. Fassungen nach `WERKSTATT.md` 4.4: Die Aegis hat 10 und 6 Waffenkühler-Fassungen. Platzfaktoren (Heck und Seite ×1,2, Turm ×0,8) sind im Schaden nicht eingerechnet.
 4. Ausrüstung hat acht Stufen statt vier, der Händler führt höhere Stufen, Kühler sind flacher (2.6); Σy-Deckel 5 als Vorschlag.
 5. Der Händler verkauft Bausteine höherer Stufe und Waffen-Upgrades – beides neue Regeln.
-6. 2,5 Versuche heißt 1,5 Niederlagen zu je 0,45 W und ein Sieg.
-7. Schiffe werden nicht verkauft; Ausrüstung zu 25 % mit Rückkauf, Waffen zu 10 %.
+6. 1,5 Versuche heißt eine halbe Niederlage zu 0,45 W und ein Sieg.
+7. Schiffe werden nicht verkauft; Ausrüstung zu 25 % mit Rückkauf, Waffen zu 50 %.
 8. Die Währung heißt Credits.
 
 **Risiken:**
 - **Inflation:** Zahlen ab Mission 8 sind siebenstellig; ein Feuerrate-Upgrade für 3 000 wirkt dann wie Kleingeld. Dagegen:
   steigende Stückpreise, Gerätestufen, Stufen-Bausteine – in jeder Phase kostet der wichtigste Posten 20–90 % eines Siegs.
-- **Endlastigkeit:** 40 % aller Credits kommen aus Mission 10. Wer danach aufhört, gibt nur rund 6,5 Mio aus.
+- **Endlastigkeit:** 40 % aller Credits kommen aus Mission 10. Wer danach aufhört, gibt nur rund 4,5 Mio aus.
 - **Farmen:** Fehlversuche zahlen voll. Wer absichtlich am Boss stirbt, verdient 0,75 W je Flug. Begrenzt sich selbst, ist
   aber der schnellste Weg zu Geld; falls es stört: ab dem vierten Fehlversuch einer Mission × 0,7.
 - **Kaufzwang:** Mit `dmgMul` bis 8 ist ein Schiff ohne Ausrüstung in späten Missionen nach zwei Treffern zerstört. Wer nie
   kauft, scheitert sicher; der Hinweis „Du hast … Credits" nach einer Niederlage (`BALANCE.md` 8.2) wird Pflicht.
 - **Fassungen entscheiden:** Bei Haltbarkeit ×7 aus Ausrüstung zählt die Zahl der Fassungen mehr als die Grundwerte eines
   Schiffs. Schiffe mit wenigen Fassungen brauchen höhere Grundwerte, sonst sind sie spät unbrauchbar.
-- **Zu schneller Durchmarsch:** Kaufbare Stufen-Bausteine können die Drop-Kurve aushebeln. Deshalb Händlerstufe =
-  Mission − 2 und höchstens 8.
+- **Zu schneller Durchmarsch:** Kaufbare Stufen-Bausteine können die Drop-Kurve aushebeln. Deshalb Händlerstufe höchstens
+  Mission − 1 und höchstens 8; das ist gewollt schneller als früher (Mission − 2).
 - **Kühlung:** Schon knapp ausreichend am Ende; mehr Kühler-Fassungen als zwei machen Hitze bedeutungslos.
 
 **Was nur ein Mensch beurteilen kann:**
-- Ob sich 25 000 nach Mission 1 wie viel anfühlt, wenn alles 1 500–6 000 kostet, und ob siebenstellige Preise am Ende
+- Ob sich 25 000 nach Mission 1 wie viel anfühlt, wenn alles 500–6 000 kostet, und ob siebenstellige Preise am Ende
   noch Gewicht haben.
 - Ob +10–20 % Kampfkraft nach einer Niederlage im Flug spürbar ist oder ob es die großen Sprünge (neuer Platz, neues Schiff)
   braucht.

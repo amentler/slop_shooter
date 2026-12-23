@@ -46,10 +46,10 @@ Kachelform im Inventar zeigt die Art: **Stoff = Kreis, Formgeber = Quadrat, Wirk
 
 | Stoff | Kennung | Allein heißt er … und tut | Träger roh | Profil St. 1 (V) | Handschrift in jeder Form | Preis | ab | Farbe |
 |---|---|---|---|---|---|---|---|---|
-| **Licht** | `licht` (neu) | **Streulicht**: Alle Gegner im Bild nehmen dauernd minimalen Schaden. Räumt nichts allein ab, aber nichts entkommt unversehrt. | Feld | 1,5/s je Gegner, Hitze 4/s | sofort bzw. sehr schnell, **durchdringt** alles, dafür schwächer je Treffer; stark gebündelt **blendet** es | 250 | Start | Weißgelb `#fff6c0` |
-| **Feuer** | `flamme` (bleibt) | **Flammenwerfer**: kurzer Kegel, trifft alles darin, setzt in Brand. | Kegel | wie heute (3 × 15 + Brand 6/s, Hitze 9) | **brennt** (Schaden über Zeit); eingeschlossen **sprengt** es | 500 | nach M1 | Orange `#ff7a1a` |
-| **Eis** | `eis` (neu) | **Frosthauch**: Kältering um das Schiff (Radius 90). Gegner darin werden langsam und frieren nach 2,5 s ein. | Aura | 4/s je Ziel, Kälteaufbau 40/s, Hitze 3,5/s | **bremst**, friert ein; Gefrorenes zerspringt unter Wucht | 500 | nach M2 | Eisblau `#a8f0ff` |
-| **Blitz** | `blitz` (neu) | **Funkenschlag**: Alle 0,5 s springt ein Funke auf den nächsten Gegner im Umkreis 120 und einmal weiter. | Aura (Einzelziel) | 7 je Funke = 14/s, Hitze 3,5/s | **springt über** (Kettenblitz), jeder Sprung 60 % | 550 | nach M3 | Violettweiß `#d9b3ff` |
+| **Licht** | `licht` (neu) | **Streulicht**: Alle Gegner im Bild nehmen dauernd minimalen Schaden. Räumt nichts allein ab, aber nichts entkommt unversehrt. | Feld | 1,5/s je Gegner, Hitze 4/s | sofort bzw. sehr schnell, **durchdringt** alles, dafür schwächer je Treffer; stark gebündelt **blendet** es | 1 000 | Start | Weißgelb `#fff6c0` |
+| **Feuer** | `flamme` (bleibt) | **Flammenwerfer**: kurzer Kegel, trifft alles darin, setzt in Brand. | Kegel | wie heute (3 × 15 + Brand 6/s, Hitze 9) | **brennt** (Schaden über Zeit); eingeschlossen **sprengt** es | 1 500 | nach M1 | Orange `#ff7a1a` |
+| **Eis** | `eis` (neu) | **Frosthauch**: Kältering um das Schiff (Radius 90). Gegner darin werden langsam und frieren nach 2,5 s ein. | Aura | 4/s je Ziel, Kälteaufbau 40/s, Hitze 3,5/s | **bremst**, friert ein; Gefrorenes zerspringt unter Wucht | 1 500 | nach M2 | Eisblau `#a8f0ff` |
+| **Blitz** | `blitz` (neu) | **Funkenschlag**: Alle 0,5 s springt ein Funke auf den nächsten Gegner im Umkreis 120 und einmal weiter. | Aura (Einzelziel) | 7 je Funke = 14/s, Hitze 3,5/s | **springt über** (Kettenblitz), jeder Sprung 60 % | 1 500 | nach M3 | Violettweiß `#d9b3ff` |
 
 Rohe Stoffe verlangen Position statt Zielen: Streulicht gar nichts (dafür fast kein Schaden), Flammenwerfer und Frosthauch
 Nähe, Funkenschlag mittlere Nähe. Sie feuern dauernd und heizen dauernd – abschalten, wenn nichts im Bild ist.
@@ -58,9 +58,9 @@ Nähe, Funkenschlag mittlere Nähe. Sie feuern dauernd und heizen dauernd – ab
 
 | Formgeber | Kennung | Macht aus einem Stoff | Allein heißt er … und tut | Profil St. 1 (V) | Zielart | Preis | ab | Farbe |
 |---|---|---|---|---|---|---|---|---|
-| **Energieblase** | `blase` (bleibt) | eine **Kugel**: groß, langsam, platzt beim Treffer (Radius 24), kann Nutzlast tragen | **Energieblase** – die Startwaffe. Ein Treffer zerstört in Mission 1 fast alles, die Dicken brauchen 2–3. | 37 × 1,11/s = 41 DPS, Tempo ×0,65, Hitze 5,1 (Profil der bisherigen Pistole) | Geschick | 150 | Start | Goldgelb `#ffe066` (übernimmt die Pistolenfarbe; Blau wird frei für Wasser) |
-| **Energiestrahl** | `strahl` (neu) | einen **Strahl**: trifft sofort, solange man in der Spalte steht | **Energiestrahl**: Dauerstrahl bis 60 % der Feldhöhe, endet am ersten Ziel. | 12,5 × 3 = 38 DPS, Hitze 9,0 (Profil des bisherigen Lasers) | Geschick | 450 | nach M1 | Türkis `#3de0ff` |
-| **Schnellfeuer** | `kanone` (bleibt) | einen **Geschosshagel**: klein, schnell, viele Treffer – trägt Zustände am schnellsten auf | **Schnellfeuer**: wie heute. | 6,2 × 5,7 = 35 DPS, Hitze 9,7 | Geschick | 350 | Start | Bernstein `#ffa126` |
+| **Energieblase** | `blase` (bleibt) | eine **Kugel**: groß, langsam, platzt beim Treffer (Radius 24), kann Nutzlast tragen | **Energieblase** – die Startwaffe. Ein Treffer zerstört in Mission 1 fast alles, die Dicken brauchen 2–3. | 37 × 1,11/s = 41 DPS, Tempo ×0,65, Hitze 5,1 (Profil der bisherigen Pistole) | Geschick | 500 | Start | Goldgelb `#ffe066` (übernimmt die Pistolenfarbe; Blau wird frei für Wasser) |
+| **Energiestrahl** | `strahl` (neu) | einen **Strahl**: trifft sofort, solange man in der Spalte steht | **Energiestrahl**: Dauerstrahl bis 60 % der Feldhöhe, endet am ersten Ziel. | 12,5 × 3 = 38 DPS, Hitze 9,0 (Profil des bisherigen Lasers) | Geschick | 1 500 | nach M1 | Türkis `#3de0ff` |
+| **Schnellfeuer** | `kanone` (bleibt) | einen **Geschosshagel**: klein, schnell, viele Treffer – trägt Zustände am schnellsten auf | **Schnellfeuer**: wie heute. | 6,2 × 5,7 = 35 DPS, Hitze 9,7 | Geschick | 1 200 | Start | Bernstein `#ffa126` |
 
 Projektilgröße und -tempo sind damit keine eigenen Bausteine, sondern die Wahl des Formgebers (groß/langsam – sofort –
 klein/schnell) plus Stoff (Licht ×2 Tempo) plus Aufladung.
@@ -69,27 +69,28 @@ klein/schnell) plus Stoff (Licht ×2 Tempo) plus Aufladung.
 
 | Wirkung | Kennung | Allein | In einer Waffe | Zielart | Spielerhandlung | Preis | ab | Farbe |
 |---|---|---|---|---|---|---|---|---|
-| **Streulauf** | `streu` | Fächer aus 3 Geschossen (wie heute, +2 je Stufe, höchstens 15) | Streufeuer: +2 Geschosse bzw. +2 Strahlen im Fächer | Geschick | Abstand wählen: nah = alles trifft ein Ziel, fern = Breite | 350 | Start | Pink `#ff5ad9` |
-| **Scharfschützengewehr** | `gewehr` | zielt beim Abfeuern selbst (Umkreis 200), schnell, Durchschlag 1 | richtet Geschoss/Strahl beim Abfeuern aufs nächste Ziel | zielt selbst 0,7 | in Reichweite bleiben | 400 | nach M2 | Grün `#66ff5a` |
-| **Wellenlauf** | `welle` | Geschosse pendeln in Schlangenlinie | Geschoss pendelt, Strahl schwenkt: bestreicht eine breite Bahn | Geschick | Bahn über die Gruppe legen | 450 | nach M3 | Minze `#3dffd0` |
-| **Suchdrohnen** | `drohne` | kleine Drohnen suchen ihr Ziel | Geschosse lenken nach; Strahlen richten sich aus | zielsuchend 0,55 (Strahl 0,7) | keine – dafür am schwächsten | 600 | nach M4 | Flieder `#b08cff` |
-| **Marker** | `marker` (neu) | Markiergeschoss: Ziel nimmt 6 s lang +20 % von allem | Treffer markieren; mit Suchdrohnen **markersuchend** (0,85) | Geschick | erst markieren, dann wirkt der Rest | 500 | nach M4 | Signalrot `#ff3d5a` |
-| **Kanone** | `lader` | lädt sichtbar, feuert von Hand ein großes Geschoss (120 je Ladung, 2,6 s) | macht aus jeder Waffe ihre Entladung (`WAFFEN.md` 6) | Geschick, von Hand | Zeitpunkt und Position des Auslösens | 600 | nach M1 | Stahlblau `#9fd0ff` |
+| **Streulauf** | `streu` | Fächer aus 3 Geschossen (wie heute); **jede Stufe zwei Schüsse mehr**, ohne Grenze (Stufe 10: 21) | dieselbe Zahl Kugeln, Geschosse oder Strahlen: 1 + 2 × Stufe (`WAFFEN.md` 2.6.1) | Geschick | Abstand wählen: nah = alles trifft ein Ziel, fern = Breite | 1 200 | Start | Pink `#ff5ad9` |
+| **Scharfschützengewehr** | `gewehr` | zielt beim Abfeuern selbst (Umkreis 200), schnell, Durchschlag 1 | richtet Geschoss/Strahl beim Abfeuern aufs nächste Ziel | zielt selbst 0,7 | in Reichweite bleiben | 1 200 | nach M2 | Grün `#66ff5a` |
+| **Wellenlauf** | `welle` | Geschosse pendeln in Schlangenlinie | Geschoss pendelt, Strahl schwenkt: bestreicht eine breite Bahn | Geschick | Bahn über die Gruppe legen | 1 500 | nach M3 | Minze `#3dffd0` |
+| **Suchdrohnen** | `drohne` | kleine Drohnen suchen ihr Ziel | Geschosse lenken nach; Strahlen richten sich aus | zielsuchend 0,55 (Strahl 0,7) | keine – dafür am schwächsten | 2 000 | nach M4 | Flieder `#b08cff` |
+| **Marker** | `marker` (neu) | Markiergeschoss: Ziel nimmt 6 s lang +20 % von allem | Treffer markieren; mit Suchdrohnen **markersuchend** (0,85) | Geschick | erst markieren, dann wirkt der Rest | 1 500 | nach M4 | Signalrot `#ff3d5a` |
+| **Kanone** | `lader` | lädt sichtbar, feuert von Hand ein großes Geschoss (120 je Ladung, 2,6 s) | macht aus jeder Waffe ihre Entladung (`WAFFEN.md` 6) | Geschick, von Hand | Zeitpunkt und Position des Auslösens | 2 000 | nach M1 | Stahlblau `#9fd0ff` |
 
-**Fingerabdruck der Grundbausteine** (erste Eigenschaft = Leiteigenschaft, geht in keiner Fusion verloren):
+**Fingerabdruck der Grundbausteine:**
 
 | Baustein | Eigenschaften auf Stufe 1 | beste Lage | Baustein | Eigenschaften auf Stufe 1 | beste Lage |
 |---|---|---|---|---|---|
-| Streulicht | Reichweite 3 · Blenden 1 | Gänge | Streulauf | Streuung 2 · Splitter 1 | Schwarm |
-| Flammenwerfer | Brand 2 · Größe 1 | Panzer | Scharfschützengewehr | Selbstzielen 2 · Durchschlag 1 · Tempo 1 | Gänge |
-| Frosthauch | Kälte 2 · Größe 1 | Flanken | Wellenlauf | Pendeln 2 · Durchschlag 1 | Schildträger |
+| Streulicht | Durchschlag 2 · Blenden 1 · Reichweite 1 | Gänge | Streulauf | Streuung 2 · Splitter 1 | Schwarm |
+| Flammenwerfer | Brand 2 · Explosion 1 | Panzer | Scharfschützengewehr | Selbstzielen 2 · Durchschlag 1 · Tempo 1 | Flanken |
+| Frosthauch | Kälte 2 · Splitter 1 | Flanken | Wellenlauf | Pendeln 2 · Durchschlag 1 | Schildträger |
 | Funkenschlag | Kettenblitz 2 · Selbstzielen 1 | Schwarm | Suchdrohnen | Zielsuche 2 · Explosion 1 | Schildträger |
 | Energieblase | Größe 2 · Explosion 1 | Schwarm | Marker | Markieren 2 · Tempo 1 | Boss |
 | Energiestrahl | Bohren 2 · Reichweite 1 | Panzer | Kanone | Größe 2 · Aufladen 1 | Panzer |
 | Schnellfeuer | Takt 2 · Tempo 1 | Boss | | | |
 
-Streulichts Leiteigenschaft Durchschlag wird auf der Fläche zu Reichweite: Es trifft ohnehin alles. In einer Form wird es wieder
-Durchschlag.
+Jede dieser Eigenschaften bleibt in jeder Fusion erhalten, höchstens schwächer. Einzige Ausnahme: Feuer und Eis löschen Brand und
+Kälte aus (`WAFFEN.md` 2.7). Roh heißt das: Im Flammenwerfer Zerstörtes verpufft, Gefrorenes im Frosthauch zerspringt, Streulicht
+dringt durch Schilde.
 
 ### 2.4 Was aus den heutigen Grundwaffen wird
 
@@ -142,6 +143,8 @@ Gemischt wird im Bauplan: Die Zutaten bleiben `flamme`, `eis` …, Schadensart u
 | Eis + Licht **Ü** | **Kristall** | **prallt ab** und **bricht**: Kugeln/Geschosse 2 Abpraller (je −25 %), Strahlen fächern hinter dem ersten Ziel in 3 Teilstrahlen (je 40 %) | **Splitterkranz**: 6 Kristalle kreisen ums Schiff, schneiden bei Berührung; jeder fängt ein Gegnergeschoss ab und wächst in 4 s nach | Licht bricht sich im Eis | schillernd (`rainbow`) |
 | Licht + Feuer, Licht + Blitz, Eis + Blitz | mischen **nicht**. Mit einem Formgeber bleiben beide nebeneinander, Schaden hälftig (Hitzestrahl). **Roh nicht möglich:** Das wäre nur eine Fläche mit zwei schwachen Wirkungen, ohne neue Eigenart. | – | – | – | zweifarbig |
 
+- **Mischstoffe behalten die Eigenarten ihrer Stoffe** in schwächerer Form (`WAFFEN.md` 2.2): Wasser und Dampf platzen und splittern noch,
+  Plasma springt noch über, Kristall bremst und durchdringt noch. Nur Brand und Kälte vergehen, wenn Feuer auf Eis trifft.
 - Höchstens **zwei Stoffe nach dem Mischen**. Drei Stoffe gehen mit Formgeber, wenn zwei davon mischen (Feuer + Eis + Licht = Wasser +
   Licht); roh nicht, weil dann zwei unvermischte übrig bleiben. Alle vier gehen nie: Es blieben immer drei übrig.
 - Wasser + Blitz und Wasser + Eis sind absichtlich **keine** Mischstoffe, sondern Reaktionen am Gegner (5.3).
@@ -183,7 +186,7 @@ sie am Schiff hängt. Diese vier Verbindungen unterschieden sich nur im Namen un
 
 | Wirkung | auf Geschoss und Kugel | auf Strahl |
 |---|---|---|
-| Streulauf | Fächer, dazu Splitter | mehrere Strahlen, die sich nur nah bündeln |
+| Streulauf | Fächer aus 1 + 2 × Stufe Schüssen, dazu Splitter | ebenso viele Strahlen (gezeichnet höchstens 5 breitere), die sich nur nah bündeln |
 | Scharfschützengewehr | richtet sich beim Abfeuern aus, Durchschlag, schnell | Strahl **schwenkt** aufs nächste Ziel im Umkreis |
 | Wellenlauf | pendelt; mit Zielsuche **umkreist** es das Ziel | schwenkt hin und her |
 | Suchdrohnen | lenkt nach und platzt | Strahl **biegt sich** zum Ziel |
@@ -267,6 +270,9 @@ Die vollständige Liste steht als Regel mit Rang 1 in `WAFFEN.md` 2.5 (`SP.PLAN.
 
 Fingerabdrücke auf Stufe 1, gerechnet nach `WAFFEN.md` 2.7. „Beste Lage" = Platz im Vergleich aller Zweier (`WAFFEN.md` 2.10).
 
+Der Verlust ist klein: Von 6540 durchgerechneten Fusionen verlieren 433 eine Eigenschaft ganz, immer Brand oder Kälte beim Mischen von
+Feuer und Eis. In dieser Tabelle sind das nur Schwall, Graupelguss und die Dampfwaffen; alle anderen tragen jede Eigenschaft beider Zutaten.
+
 **Gestrichen**, weil nur im Namen verschieden: Streulicht + Flammenwerfer, Streulicht + Funkenschlag, Frosthauch + Funkenschlag (alle
 roh); elf Dreier: die rohen aus nicht mischenden Stoffen und die Energieleine mit Streulauf, Scharfschützengewehr, Wellenlauf oder
 Suchdrohnen. **Geändert:** Scharfschützengewehr + Suchdrohnen war „ohne Gewinn" und ist jetzt das Spürgeschoss; Knickstrahl und
@@ -276,7 +282,7 @@ Zielstrahl unterscheiden sich durch Biegen gegen Schwenken.
 
 | Name | Kennung | Träger | Eigenschaften | beste Lage | fühlt sich anders an, weil … |
 |---|---|---|---|---|---|
-| Sturmgewehr | `kanone_gewehr` | Geschoss | Selbstzielen 2 · Takt 2 · Durchschlag 1 · Tempo 1 | Gänge | eine Garbe, die sich selbst ausrichtet: in Reichweite bleiben genügt |
+| Sturmgewehr | `kanone_gewehr` | Geschoss | Selbstzielen 2 · Tempo 2 · Takt 2 · Durchschlag 1 | Flanken | eine Garbe, die sich selbst ausrichtet: in Reichweite bleiben genügt |
 | Flak-Batterie | `kanone_streu` | Geschoss | Streuung 2 · Takt 2 · Splitter 1 · Tempo 1 | Schwarm | füllt die Breite mit vielen kleinen Splittern, trifft aus der Ferne wenig Einzelnes |
 | Repetierer | `kanone_blase` | Kugel | Größe 2 · Takt 2 · Explosion 1 · Tempo 1 | Boss | viele mittelgroße Kugeln statt einer großen: verzeiht Fehlschüsse |
 | Brandgeschosse | `kanone_flamme` | Geschoss | Brand 2 · Takt 2 · Explosion 1 · Tempo 1 | Boss | hält mehrere Ziele gleichzeitig am Brennen, indem man über sie hinwegzieht |
@@ -284,68 +290,68 @@ Zielstrahl unterscheiden sich durch Biegen gegen Schwenken.
 | Drohnenschwarm | `kanone_drohne` | Geschoss | Zielsuche 2 · Takt 2 · Explosion 1 · Tempo 1 | Flanken | ein steter Strom kleiner Sucher, die am Ziel platzen |
 | Geschosshagel | `kanone_lader` | Geschoss | Größe 2 · Takt 2 · Aufladen 1 · Tempo 1 | Boss | sammelt die Garbe an und entlädt sie im gewählten Augenblick |
 | Impulslauf | `kanone_strahl` | Geschoss | Bohren 2 · Tempo 2 · Takt 2 | Boss | bohrt wie der Strahl, aber als schnelle Impulse, die auch bewegte Ziele halten |
-| Lichtnadeln | `kanone_licht` | Geschoss | Durchschlag 2 · Takt 2 · Blenden 1 · Tempo 1 | Gänge | sehr schnelle Nadeln durch die ganze Reihe: hintereinander aufstellen lassen |
+| Lichtnadeln | `kanone_licht` | Geschoss | Durchschlag 2 · Tempo 2 · Takt 2 · Blenden 1 | Gänge | sehr schnelle Nadeln durch die ganze Reihe: hintereinander aufstellen lassen |
 | Eisnadeln | `kanone_eis` | Geschoss | Kälte 2 · Takt 2 · Splitter 1 · Tempo 1 | Flanken | friert am schnellsten ein, macht selbst wenig Schaden |
 | Funkenhagel | `kanone_blitz` | Geschoss | Kettenblitz 2 · Takt 2 · Selbstzielen 1 · Tempo 1 | Schwarm | jeder kleine Treffer springt weiter, lebt von dichten Gruppen |
-| Splitterlauf | `gewehr_streu` | Geschoss | Selbstzielen 2 · Streuung 2 · Durchschlag 1 · Tempo 1 | Flanken | ein Fächer, der sich aufs Ziel dreht: nah dran trifft er ganz |
-| Ionenlanze | `gewehr_blase` | Kugel | Selbstzielen 2 · Größe 2 · Durchschlag 1 · Tempo 1 | Gänge | eine schwere Kugel, die selbst zielt und ein Ziel durchschlägt |
-| Pendelschuss | `gewehr_welle` | Geschoss | Selbstzielen 2 · Pendeln 2 · Durchschlag 1 · Tempo 1 | Flanken | zielt auf den Nächsten und bestreicht dabei dessen Nachbarn |
-| Spürgeschoss | `gewehr_drohne` | Geschoss | Zielsuche 2 · Explosion 1 · Selbstzielen 1 · Durchschlag 1 · Tempo 1 | Flanken | durchschlägt sein Ziel und sucht sich danach das nächste |
-| Präzisionsschuss | `gewehr_lader` | Geschoss | Größe 2 · Selbstzielen 2 · Aufladen 1 · Tempo 1 | Flanken | der geladene Schuss findet den stärksten Gegner im Umkreis |
-| Zielstrahl | `gewehr_strahl` | Strahl | Selbstzielen 2 · Bohren 2 · Durchschlag 1 · Reichweite 1 | Gänge | der Strahl schwenkt selbst und bleibt zum Bohren auf dem Ziel |
-| Spähergewehr | `gewehr_marker` | Geschoss | Markieren 2 · Selbstzielen 2 · Tempo 1 · Durchschlag 1 | Boss | markiert von selbst, die anderen Plätze machen den Schaden |
+| Splitterlauf | `gewehr_streu` | Geschoss | Selbstzielen 2 · Streuung 2 · Durchschlag 1 · Tempo 1 · Splitter 1 | Flanken | ein Fächer, der sich aufs Ziel dreht: nah dran trifft er ganz |
+| Ionenlanze | `gewehr_blase` | Kugel | Selbstzielen 2 · Größe 2 · Durchschlag 1 · Tempo 1 · Explosion 1 | Gänge | eine schwere Kugel, die selbst zielt und ein Ziel durchschlägt |
+| Pendelschuss | `gewehr_welle` | Geschoss | Selbstzielen 2 · Durchschlag 2 · Pendeln 2 · Tempo 1 | Gänge | zielt auf den Nächsten und bestreicht dabei dessen Nachbarn |
+| Spürgeschoss | `gewehr_drohne` | Geschoss | Zielsuche 2 · Selbstzielen 2 · Explosion 1 · Durchschlag 1 · Tempo 1 | Flanken | durchschlägt sein Ziel und sucht sich danach das nächste |
+| Präzisionsschuss | `gewehr_lader` | Geschoss | Größe 2 · Selbstzielen 2 · Aufladen 1 · Durchschlag 1 · Tempo 1 | Gänge | der geladene Schuss findet den stärksten Gegner im Umkreis |
+| Zielstrahl | `gewehr_strahl` | Strahl | Selbstzielen 2 · Reichweite 2 · Bohren 2 · Durchschlag 1 | Gänge | der Strahl schwenkt selbst und bleibt zum Bohren auf dem Ziel |
+| Spähergewehr | `gewehr_marker` | Geschoss | Markieren 2 · Tempo 2 · Selbstzielen 2 · Durchschlag 1 | Boss | markiert von selbst, die anderen Plätze machen den Schaden |
 | Blasenschrot | `streu_blase` | Kugel | Streuung 2 · Größe 2 · Splitter 1 · Explosion 1 | Schwarm | drei Kugeln nebeneinander, die in Splitter zerfallen: Schwarmräumer |
 | Wellenfächer | `streu_welle` | Geschoss | Streuung 2 · Pendeln 2 · Splitter 1 · Durchschlag 1 | Schwarm | Fächer, dessen Bahnen sich kreuzen: keine sichere Lücke |
 | Drohnenrudel | `streu_drohne` | Geschoss | Zielsuche 2 · Streuung 2 · Explosion 1 · Splitter 1 | Flanken | jede Drohne nimmt sich ein eigenes Ziel |
 | Nova-Salve | `streu_lader` | Geschoss | Größe 2 · Streuung 2 · Aufladen 1 · Splitter 1 | Schwarm | einmal rundum auf Knopfdruck: Befreiungsschlag aus dem Gedränge |
-| Strahlenfächer | `streu_strahl` | Strahl | Streuung 2 · Bohren 2 · Größe 1 · Reichweite 1 | Panzer | mehrere Strahlen, die sich nur nah auf ein Ziel bündeln lassen |
+| Strahlenfächer | `streu_strahl` | Strahl | Streuung 2 · Bohren 2 · Splitter 1 · Reichweite 1 | Panzer | mehrere Strahlen, die sich nur nah auf ein Ziel bündeln lassen |
 | Sprengkopf | `blase_flamme` | Kugel | Brand 2 · Explosion 2 · Größe 2 | Schwarm | große Explosion, die alles darin anzündet |
 | Wellenblase | `blase_welle` | Kugel | Pendeln 2 · Größe 2 · Durchschlag 1 · Explosion 1 | Schildträger | schwere Kugel auf Schlangenbahn, kommt um Schilde herum |
 | Suchblase | `blase_drohne` | Kugel | Zielsuche 2 · Explosion 2 · Größe 2 | Schildträger | langsam, findet ihr Ziel aber immer und platzt dort groß |
-| Bombarde | `blase_lader` | Kugel | Größe 3 · Aufladen 1 · Explosion 1 | Schwarm | ein einziges riesiges Geschoss: Zeitpunkt und Ort zählen |
+| Bombarde | `blase_lader` | Kugel | Größe 3 · Aufladen 1 · Explosion 1 | Panzer | ein einziges riesiges Geschoss: Zeitpunkt und Ort zählen |
 | Energieleine | `blase_strahl` | Leine | Bohren 2 · Größe 2 · Reichweite 1 · Explosion 1 | Panzer | seitwärts fliegen zieht den Strahl zwischen Schiff und Kugel durch die Reihe |
-| Photonengeschoss | `blase_licht` | Kugel | Durchschlag 2 · Größe 2 · Blenden 1 · Tempo 1 | Gänge | große Kugel, die nicht platzt, sondern durch alles hindurchfliegt |
+| Photonengeschoss | `blase_licht` | Kugel | Durchschlag 2 · Größe 2 · Blenden 1 · Tempo 1 · Explosion 1 | Gänge | große Kugel, die durch alles hindurchfliegt und in jedem Ziel klein platzt |
 | Frostkugel | `blase_eis` | Kugel | Kälte 2 · Größe 2 · Splitter 1 · Explosion 1 | Schwarm | zwei Treffer frieren ein, danach zerspringt das Ziel |
 | Kugelblitz | `blase_blitz` | Kugel | Kettenblitz 2 · Größe 2 · Selbstzielen 1 · Explosion 1 | Schwarm | muss nicht treffen, vorbeifliegen genügt |
 | Markierkugel | `blase_marker` | Kugel | Markieren 2 · Größe 2 · Tempo 1 · Explosion 1 | Boss | ein sicherer großer Treffer macht das Ziel für alle Waffen weich |
-| Feuerstoß | `flamme_lader` | Kegel | Größe 3 · Brand 2 · Aufladen 1 | Boss | Flammenwalze auf Knopfdruck, wenn die Gruppe nah genug ist |
-| Feuerstrahl | `flamme_strahl` | Strahl | Brand 2 · Bohren 2 · Größe 1 · Reichweite 1 | Panzer | bohrt und brennt zugleich, stärkste Zweierwaffe gegen ein dickes Ziel |
-| Schwall | `flamme_eis` | Kegel | Nässe 2 · Größe 1 | Flanken | schiebt weg statt zu zerstören, löscht und durchnässt |
-| Bugglut | `flamme_blitz` | Aura | Schmelzen 2 · Brand 1 | Schildträger | Rammwaffe direkt am Bug, schmilzt Schilde |
+| Feuerstoß | `flamme_lader` | Kegel | Größe 2 · Brand 2 · Aufladen 1 · Explosion 1 | Panzer | Flammenwalze auf Knopfdruck, wenn die Gruppe nah genug ist |
+| Feuerstrahl | `flamme_strahl` | Strahl | Brand 2 · Bohren 2 · Explosion 1 · Reichweite 1 | Panzer | bohrt und brennt zugleich, stärkste Zweierwaffe gegen ein dickes Ziel |
+| Schwall | `flamme_eis` | Kegel | Nässe 2 · Größe 1 · Explosion 1 · Splitter 1 | Schwarm | schiebt weg statt zu zerstören, löscht und durchnässt |
+| Bugglut | `flamme_blitz` | Aura | Schmelzen 2 · Brand 1 · Kettenblitz 1 · Explosion 1 · Selbstzielen 1 | Schildträger | Rammwaffe direkt am Bug, schmilzt Schilde |
 | Umkreiser (bisher Wellendrohne) | `welle_drohne` | Geschoss | Zielsuche 2 · Pendeln 2 · Explosion 1 · Durchschlag 1 | Schildträger | umkreist das Ziel und trifft es von hinten, am Schild vorbei |
-| Wellenfront | `welle_lader` | Geschoss | Größe 2 · Pendeln 2 · Aufladen 1 · Durchschlag 1 | Schwarm | geladene Wand, die über die ganze Bahn schwingt |
+| Wellenfront | `welle_lader` | Geschoss | Größe 2 · Pendeln 2 · Aufladen 1 · Durchschlag 1 | Schildträger | geladene Wand, die über die ganze Bahn schwingt |
 | Schwenkstrahl | `welle_strahl` | Strahl | Pendeln 2 · Bohren 2 · Durchschlag 1 · Reichweite 1 | Gänge | wischt ohne Zutun hin und her, bohrt nur kurz |
 | Jagdrudel | `drohne_lader` | Geschoss | Größe 2 · Zielsuche 2 · Aufladen 1 · Explosion 1 | Schildträger | geladener Schwarm, den man auslösen kann, ohne zu zielen |
-| Knickstrahl | `drohne_strahl` | Strahl | Zielsuche 2 · Bohren 2 · Größe 1 · Reichweite 1 | Panzer | der Strahl biegt sich zum Ziel, auch schräg am Schiff vorbei |
+| Knickstrahl | `drohne_strahl` | Strahl | Zielsuche 2 · Bohren 2 · Explosion 1 · Reichweite 1 | Flanken | der Strahl biegt sich zum Ziel, auch schräg am Schiff vorbei |
 | Spürdrohnen | `drohne_marker` | Geschoss | Markieren 2 · Zielsuche 2 · Tempo 1 · Explosion 1 | Boss | folgen nur Markiertem, dort aber fast ohne Schadensabzug |
 | Strahlkanone | `lader_strahl` | Strahl | Größe 2 · Bohren 2 · Aufladen 1 · Reichweite 1 | Panzer | ein kurzer, breiter Strahlstoß statt Dauerfeuer |
-| Blendblitz | `lader_licht` | Feld | Reichweite 3 · Blenden 3 · Aufladen 1 | Flanken | trifft und blendet auf einmal alles im Bild |
-| Kältestoß | `lader_eis` | Aura | Größe 3 · Kälte 2 · Aufladen 1 | Panzer | friert die Umgebung ein, wenn es eng wird |
+| Blendblitz | `lader_licht` | Feld | Blenden 3 · Größe 2 · Durchschlag 2 · Aufladen 1 · Reichweite 1 | Gänge | trifft und blendet auf einmal alles im Bild |
+| Kältestoß | `lader_eis` | Aura | Größe 2 · Kälte 2 · Aufladen 1 · Splitter 1 | Panzer | friert die Umgebung ein, wenn es eng wird |
 | Donnerschlag | `lader_blitz` | Aura | Größe 2 · Kettenblitz 2 · Aufladen 1 · Selbstzielen 1 | Schwarm | ein Schlag, der durch die ganze Gruppe springt |
-| Laser | `strahl_licht` | Strahl | Durchschlag 2 · Bohren 2 · Blenden 1 · Reichweite 1 | Gänge | schneidet auf voller Höhe durch die ganze Spalte |
-| Eisstrahl | `strahl_eis` | Strahl | Kälte 2 · Bohren 2 · Größe 1 · Reichweite 1 | Panzer | hält ein einzelnes dickes Ziel fest und bohrt dabei |
+| Laser | `strahl_licht` | Strahl | Durchschlag 2 · Reichweite 2 · Bohren 2 · Blenden 1 | Gänge | schneidet auf voller Höhe durch die ganze Spalte |
+| Eisstrahl | `strahl_eis` | Strahl | Kälte 2 · Bohren 2 · Splitter 1 · Reichweite 1 | Panzer | hält ein einzelnes dickes Ziel fest und bohrt dabei |
 | Lichtbogen | `strahl_blitz` | Strahl | Kettenblitz 2 · Bohren 2 · Selbstzielen 1 · Reichweite 1 | Panzer | rastet am Ziel ein und springt auf dessen Nachbarn |
-| Splitterkranz | `licht_eis` | Aura | Abprallen 2 · Größe 1 | Gänge | Kristalle kreisen ums Schiff, Berührung schneidet und Geschosse prallen ab |
+| Splitterkranz | `licht_eis` | Aura | Abprallen 2 · Splitter 1 · Kälte 1 · Durchschlag 1 · Blenden 1 · Reichweite 1 | Gänge | Kristalle kreisen ums Schiff, Berührung schneidet und Geschosse prallen ab |
 
 #### Die 20 Meisterrezepte
 
-13 mit Doppelung. ◆ = Sondereintrag (`SP.EIGEN.sonder`), weil die Regel allein auf hohen Stufen zu nah an der einfachen Waffe läge:
+13 mit Doppelung. ◆ = Sondereintrag (`SP.EIGEN.sonder`), der etwas anhebt oder hinzufügt, weil die Regel allein auf hohen Stufen zu nah an der einfachen Waffe läge:
 
 | Name | Kennung | Eigenschaften auf Stufe 1 | fühlt sich anders an, weil … |
 |---|---|---|---|
-| Dampfschleier | `flamme2_eis` | Wolke 2 · Blenden 1 | die Wolke fliegt mit dem Schiff: Gegner schießen daneben |
-| Dampfkugel | `blase_flamme2_eis` | Wolke 2 · Größe 2 · Blenden 1 · Explosion 1 | legt Wolken dorthin, wo gleich jemand durchfliegt |
-| Dampfstrahl | `flamme2_strahl_eis` | Wolke 2 · Bohren 2 · Blenden 1 · Reichweite 1 | zieht eine Wolkenspur hinter der Strahlbahn her |
-| Dampfstöße (neu) | `kanone_flamme2_eis` | Wolke 2 · Takt 2 · Blenden 1 · Tempo 1 | viele kleine Wolken füllen einen Gang |
-| Graupelguss (neu) | `flamme_eis2` | Nässe 2 · Größe 2 · Kälte 1 | schiebt weg **und** bremst; bereitet das Einfrieren vor |
+| Dampfschleier | `flamme2_eis` | Wolke 2 · Blenden 1 · Nässe 1 · Größe 1 · Explosion 1 · Splitter 1 | die Wolke fliegt mit dem Schiff: Gegner schießen daneben |
+| Dampfkugel | `blase_flamme2_eis` | Größe 3 · Wolke 2 · Explosion 2 · Blenden 1 · Nässe 1 · Splitter 1 | legt Wolken dorthin, wo gleich jemand durchfliegt |
+| Dampfstrahl | `flamme2_strahl_eis` | Wolke 2 · Bohren 2 · Blenden 1 · Nässe 1 · Größe 1 · Explosion 1 · Splitter 1 · Reichweite 1 | zieht eine Wolkenspur hinter der Strahlbahn her |
+| Dampfstöße (neu) | `kanone_flamme2_eis` | Wolke 2 · Takt 2 · Blenden 1 · Nässe 1 · Größe 1 · Explosion 1 · Splitter 1 · Tempo 1 | viele kleine Wolken füllen einen Gang |
+| Graupelguss (neu) | `flamme_eis2` | Nässe 2 · Splitter 2 · Größe 1 · Explosion 1 · Kälte 1 | schiebt weg **und** bremst; bereitet das Einfrieren vor |
 | Schrapnellkopf | `blase2_flamme` | Brand 2 · Explosion 2 · Größe 2 · Splitter 2 | wirft nach der Explosion Splitter in die Umgebung |
-| Brandkopf | `blase_flamme2` | Brand 3 · Explosion 3 · Größe 2 | größter Feuerball; alles darin brennt aus |
-| Breitlaser | `strahl2_licht` | Bohren 3 · Durchschlag 2 · Blenden 1 · Reichweite 1 · Größe 1 | breit genug, um am Boss immer zu treffen |
-| Nova-Kranz ◆ | `streu2_lader` | Streuung 3 · Splitter 3 · Aufladen 1 · Größe 1 | voller Kreis aus kleinen Splittergeschossen statt weniger großer |
-| Fernlanze ◆ (neu) | `gewehr2_strahl_licht` | Selbstzielen 3 · Reichweite 3 · Durchschlag 2 · Bohren 2 | trifft den Gegner, sobald er oben ins Bild kommt |
-| Gewitterkugel ◆ (neu) | `blase_blitz2` | Kettenblitz 3 · Größe 2 · Blenden 2 · Explosion 1 · Selbstzielen 1 | springt durch die ganze Gruppe und blendet sie |
+| Brandkopf ◆ | `blase_flamme2` | Brand 3 · Explosion 3 · Größe 2 · Blenden 2 | größter Feuerball; alles darin brennt aus, der Blitz blendet den Rest |
+| Breitlaser | `strahl2_licht` | Bohren 3 · Durchschlag 2 · Reichweite 2 · Blenden 1 · Größe 1 | breit genug, um am Boss immer zu treffen |
+| Nova-Kranz ◆ | `streu2_lader` | Splitter 3 · Größe 2 · Streuung 2 · Explosion 2 · Aufladen 1 | voller Kreis, zwei Schüsse mehr als die Nova-Salve, jeder zerplatzt in Splitter |
+| Fernlanze ◆ (neu) | `gewehr2_strahl_licht` | Selbstzielen 3 · Durchschlag 3 · Reichweite 3 · Bohren 2 · Markieren 2 · Blenden 1 | trifft den Gegner, sobald er oben ins Bild kommt, und zeichnet ihn für die anderen Waffen |
+| Gewitterkugel ◆ (neu) | `blase_blitz2` | Kettenblitz 3 · Selbstzielen 2 · Größe 2 · Blenden 2 · Explosion 1 | springt durch die ganze Gruppe und blendet sie |
 | Feuerregen (neu) | `kanone2_flamme` | Takt 3 · Brand 2 · Tempo 2 · Explosion 1 | dichtester Hagel, zündet alles in der Spalte |
-| Jagdrotte ◆ (neu) | `gewehr_drohne2` | Zielsuche 3 · Splitter 2 · Explosion 1 · Selbstzielen 1 · Durchschlag 1 · Tempo 1 | wechselt nach jedem Treffer das Ziel und zersplittert dort |
+| Jagdrotte ◆ (neu) | `gewehr_drohne2` | Zielsuche 3 · Explosion 2 · Selbstzielen 2 · Splitter 2 · Durchschlag 1 · Tempo 1 | wechselt nach jedem Treffer das Ziel und zersplittert dort |
 
 7 mit Nutzlast (Träger ◂ Nutzlast, die Nutzlast eine Stufe oder mehr darunter); alle sind Sondereinträge:
 
@@ -354,52 +360,55 @@ Zielstrahl unterscheiden sich durch Biegen gegen Schwenken.
 | Splittersprengkopf | Sprengkopf ◂ Sprengkopf | Explosion 3 · Splitter 3 · Brand 2 · Größe 2 · Tempo 1 | die Splitter fliegen weit und explodieren selbst |
 | Strahlenkranz | Sprengkopf ◂ Laser | Brand 2 · Explosion 2 · Größe 2 · Splitter 2 · Durchschlag 2 | vom Einschlag gehen Strahlstiche nach allen Seiten |
 | Prismenbombe | Frostkugel ◂ Streulicht | Kälte 2 · Größe 2 · Wolke 2 · Splitter 1 · Explosion 1 · Blenden 1 | friert ein, dann bricht sich das Licht im Gefrorenen |
-| Gewitterbombe | Wasserbombe ◂ Funkenhagel | Größe 3 · Nässe 2 · Splitter 2 · Kettenblitz 2 · Explosion 1 | durchnässt, dann springt der Blitz verlustfrei |
+| Gewitterbombe | Wasserbombe ◂ Funkenhagel | Größe 3 · Nässe 2 · Explosion 2 · Splitter 2 · Kettenblitz 2 | durchnässt, dann springt der Blitz verlustfrei |
 | Glutfeldkopf | Sprengkopf ◂ Flammenwerfer | Brand 3 · Explosion 2 · Größe 2 · Wolke 2 | hinterlässt brennenden Boden |
 | Eisbrecher | Frostkugel ◂ Sprengkopf | Explosion 3 · Kälte 2 · Größe 2 · Splitter 2 | sprengt, was er eben eingefroren hat |
 | Markiersprengkopf | Sprengkopf ◂ Marker | Brand 2 · Explosion 2 · Größe 2 · Splitter 2 · Markieren 2 | ein Treffer macht die ganze Gruppe für alle Waffen weich |
 
 #### Die Muster der 147 Dreier
 
-Ein Dreier hat die drei Leiteigenschaften seiner Bausteine auf ●● und dazu ein bis drei Nebenpunkte. Weil jeder Baustein eine eigene
+Ein Dreier hat die drei Leiteigenschaften seiner Bausteine auf ●● und dazu alle Nebeneigenschaften, meist auf ●. Weil jeder Baustein eine eigene
 Leiteigenschaft hat, unterscheiden sich zwei Dreier mit einem verschiedenen Baustein schon um mindestens zwei Punkte. Geprüft
 wurden alle 147 (0 Verstöße); hier die Muster:
 
 | Muster | Beispiel | Eigenschaften | neu gegenüber dem Zweier |
 |---|---|---|---|
-| Stoff in Kugel + Streulauf | Photonenfächer | Streuung 2 · Durchschlag 2 · Größe 2 · Splitter 1 · Tempo 1 | Streuung, Splitter |
-| Stoff im Strahl + Scharfschützengewehr | Railgun | Selbstzielen 2 · Durchschlag 2 · Bohren 2 · Reichweite 1 · Blenden 1 | Selbstzielen |
-| Stoff in Kugel + Suchdrohnen | Suchsprengkopf | Zielsuche 2 · Explosion 2 · Brand 2 · Größe 2 | Zielsuche |
-| Stoff in Kugel + Wellenlauf | Frost-Wellenblase | Pendeln 2 · Kälte 2 · Größe 2 · Durchschlag 1 · Splitter 1 | Pendeln, Durchschlag |
-| Stoff in Kugel + Schnellfeuer | Photonenbombe | Durchschlag 2 · Größe 2 · Takt 2 · Blenden 1 · Tempo 1 | Takt |
-| Stoff im Strahl + Schnellfeuer | Pulslaser | Durchschlag 2 · Bohren 2 · Takt 2 · Blenden 1 · Tempo 1 | Takt |
+| Stoff in Kugel + Streulauf | Photonenfächer | Streuung 2 · Durchschlag 2 · Größe 2 · Splitter 1 · Blenden 1 · Tempo 1 · Explosion 1 | Streuung (drei Kugeln statt einer), Splitter |
+| Stoff im Strahl + Scharfschützengewehr | Railgun | Reichweite 3 · Selbstzielen 2 · Durchschlag 2 · Bohren 2 · Blenden 1 | Selbstzielen, Reichweite ●●● |
+| Stoff in Kugel + Suchdrohnen | Suchsprengkopf | Explosion 3 · Zielsuche 2 · Brand 2 · Größe 2 | Zielsuche, Explosion ●●● |
+| Stoff in Kugel + Wellenlauf | Frost-Wellenblase | Pendeln 2 · Kälte 2 · Größe 2 · Durchschlag 1 · Splitter 1 · Explosion 1 | Pendeln, Durchschlag |
+| Stoff in Kugel + Schnellfeuer | Photonenbombe | Durchschlag 2 · Tempo 2 · Größe 2 · Takt 2 · Blenden 1 · Explosion 1 | Takt, Tempo ●● |
+| Stoff im Strahl + Schnellfeuer | Pulslaser | Tempo 3 · Durchschlag 2 · Bohren 2 · Takt 2 · Blenden 1 | Takt, Tempo ●●● |
 | Kanone + Stoffkugel | Sprengkanone | Größe 3 · Brand 2 · Explosion 2 · Aufladen 1 | Aufladen, Größe ●●● |
-| Kanone + Stoffstrahl | Laserkanone | Größe 2 · Durchschlag 2 · Bohren 2 · Aufladen 1 · Reichweite 1 | Aufladen, Größe |
-| zwei Stoffe, die nicht mischen | Supernova | Brand 2 · Durchschlag 2 · Größe 2 · Explosion 1 · Tempo 1 | die zweite Handschrift |
-| Wasser in Form | Wasserbombe · Wasserwerfer · Sprühfeuer | Größe 3 Nässe 2 · Nässe 2 Bohren 2 · Nässe 2 Takt 2 | Nässe ersetzt Brand und Kälte |
-| Plasma in Form | Plasmakugel · Schneidstrahl · Plasmanadeln | Schmelzen 2 mit Größe 2 · Bohren 2 · Takt 2, je Brand 1 | Schmelzen |
-| Kristall in Form | Prallkugel · Prismenstrahl · Querschläger | Abprallen 2 mit Größe 2 · Bohren 2 · Takt 2 | Abprallen |
-| Leine mit Stoff | Feuerleine | Brand 2 · Bohren 2 · Größe 2 · Explosion 1 · Reichweite 1 | die Leine zündet |
-| drei Wirkungen | Such-Wellenfächer | Zielsuche 2 · Streuung 2 · Pendeln 2 · Explosion 1 · Splitter 1 | jede umkreist ihr eigenes Ziel |
+| Kanone + Stoffstrahl | Laserkanone | Größe 2 · Durchschlag 2 · Reichweite 2 · Bohren 2 · Aufladen 1 · Blenden 1 | Aufladen, Größe |
+| zwei Stoffe, die nicht mischen | Supernova | Brand 2 · Explosion 2 · Durchschlag 2 · Größe 2 · Blenden 1 · Tempo 1 | die zweite Handschrift |
+| Wasser in Form | Wasserbombe · Wasserwerfer · Sprühfeuer | Nässe 2 mit Größe 3, Explosion 2 · Bohren 2 · Takt 2; je Splitter 1 | Nässe ersetzt Brand und Kälte |
+| Plasma in Form | Plasmakugel · Schneidstrahl · Plasmanadeln | Schmelzen 2 mit Größe 2 · Bohren 2 · Takt 2; je Brand 1, Kettenblitz 1, Selbstzielen 1 | Schmelzen |
+| Kristall in Form | Prallkugel · Prismenstrahl · Querschläger | Abprallen 2 mit Größe 2 · Bohren 2 · Takt 2; je Splitter 1, Kälte 1, Durchschlag 1, Blenden 1 | Abprallen |
+| Leine mit Stoff | Feuerleine | Brand 2 · Explosion 2 · Bohren 2 · Größe 2 · Reichweite 1 | die Leine zündet |
+| drei Wirkungen | Such-Wellenfächer | Zielsuche 2 · Streuung 2 · Pendeln 2 · Explosion 1 · Splitter 1 · Durchschlag 1 | jede umkreist ihr eigenes Ziel |
 
-Ein Dreier verliert dafür Nebeneigenschaften, meist Tempo, Blenden oder Explosion. Deshalb bleibt der Zweier nützlich.
+Ein Dreier kann alles, was sein Zweier kann. Der Zweier bleibt nützlich, weil er halb so breit gefächert ist: Er kostet zwei statt drei
+Grundwaffen je Stufe und ist in seiner besten Lage je Baustein stärker (`WAFFEN.md` 2.10).
 
 #### Drei Ketten zum Mitlesen
 
-| Schritt | Waffe | neu | weg |
-|---|---|---|---|
-| Start | Energieblase: Größe 2 · Explosion 1 | | |
-| + Streulicht | **Photonengeschoss** | + Durchschlag ●● · + Blenden ● · + Tempo ● | − Explosion ● |
-| + Streulauf | **Photonenfächer** | + Streuung ●● · + Splitter ● | − Blenden ● |
-| Stufe 4 / 7 / 10 | | Durchschlag ●●● / Splitter ●● / Splitter ●●● | |
-| Start | Energiestrahl: Bohren 2 · Reichweite 1 | | |
-| + Streulicht | **Laser** | + Durchschlag ●● · + Blenden ● | |
-| + Scharfschützengewehr | **Railgun** | + Selbstzielen ●● | |
-| Stufe 4 / 7 / 10 | | Selbstzielen ●●● / Durchschlag ●●● / Bohren ●●● | |
-| Start | Energieblase: Größe 2 · Explosion 1 | | |
-| + Flammenwerfer | **Sprengkopf** | + Brand ●● · ▲ Explosion ●● | |
-| + Kanone | **Sprengkanone** | + Aufladen ● · ▲ Größe ●●● | |
-| Stufe 4 / 7 / 10 | | Aufladen ●● / Aufladen ●●● / Brand ●●● | |
+In keiner dieser Ketten verschwindet etwas:
+
+| Schritt | Waffe | neu oder stärker |
+|---|---|---|
+| Start | Energieblase: Größe 2 · Explosion 1 | |
+| + Streulicht | **Photonengeschoss** | + Durchschlag ●● · + Blenden ● · + Tempo ● (Explosion ● bleibt) |
+| + Streulauf | **Photonenfächer** | + Streuung ●● (3 Kugeln) · + Splitter ● |
+| Stufe 4 / 7 / 10 | 9 / 15 / 21 Kugeln | Streuung ●●●, Durchschlag ●●● / Größe ●●● / Splitter ●● |
+| Start | Energiestrahl: Bohren 2 · Reichweite 1 | |
+| + Streulicht | **Laser** | + Durchschlag ●● · + Blenden ● · ▲ Reichweite ●● |
+| + Scharfschützengewehr | **Railgun** | + Selbstzielen ●● · ▲ Reichweite ●●● |
+| Stufe 4 / 7 / 10 | | Selbstzielen ●●● / Durchschlag ●●● / Bohren ●●● |
+| Start | Energieblase: Größe 2 · Explosion 1 | |
+| + Flammenwerfer | **Sprengkopf** | + Brand ●● · ▲ Explosion ●● |
+| + Kanone | **Sprengkanone** | + Aufladen ● · ▲ Größe ●●● |
+| Stufe 4 / 7 / 10 | | Aufladen ●● / Aufladen ●●● / Brand ●●● |
 
 ---
 
@@ -416,7 +425,7 @@ Ein Dreier verliert dafür Nebeneigenschaften, meist Tempo, Blenden oder Explosi
 
 - **Rezeptliste:** 50 + 147 + 20 = **217** (vorher 53 + 158 + 14 = 225, geplant rund 240). Mit den Vierern sind es über **550 Waffen,
   keine zwei mit denselben Eigenschaften** – das ist der große Baum.
-- **Sinnvolle Tiefe: drei Ebenen.** Ein vierter Baustein bringt noch eine Leiteigenschaft, verdrängt aber fast alle Nebeneigenschaften.
+- **Sinnvolle Tiefe: drei Ebenen.** Ein vierter Baustein bringt noch eine Leiteigenschaft; danach überlappt fast alles, und die Kosten wachsen schneller als der Gewinn.
 - **Was den Baum begrenzt:** (1) Kosten – jeder Baustein muss die Stufe der Waffe haben, k Bausteine kosten k · 2^(n−1);
   „breit oder hoch" ist die eigentliche Entscheidung. (2) Punktebudget und Grenzen aus `WAFFEN.md` 1.5. (3) Fläche/Richtung.
   (4) Marker-Beschränkung. (5) Waffenplätze 1–5 und Hitze: Mehr als zwei Dauerfeld-Waffen (roh) sind auf keinem Schiff
@@ -624,13 +633,13 @@ dabei Waffen, Stufen oder Upgrades. Die übrigen 125 sind auf jeder Stufe versch
 | Risiko | Begrenzung |
 |---|---|
 | Zu viele Bausteine am Anfang | 4 zum Start, gestaffelte Freischaltung bis 13 nach Mission 4; Drops nur Freigeschaltetes |
-| 21 Eigenschaften überfordern | auf der Kachel nur die drei stärksten; vorhersagbar, weil jeder Baustein seine Leiteigenschaft behält |
+| 21 Eigenschaften überfordern, ein Dreier hat bis zu acht | auf der Kachel nur die drei stärksten; vorhersagbar, weil keine Zutat etwas verliert |
 | „Kombination nicht möglich" ohne Grund frustriert | Vorgabe; Ungültiges ist beim Ziehen schon abgedunkelt, nichts wird verbraucht |
 | Balance: 9 Schadensarten, 6 Zustände, Reaktionen | Energie neutral; Faktoren 0,6/1,5; je Prägung höchstens 25 %; Gesamtfaktor 0,25–3; Reaktionen bringen Verhalten, kaum Zahlen |
 | Streulicht skaliert mit der Gegnerzahl | 1,5/s je Ziel (4 % der Startwaffe); Vorschlag Deckel: höchstens 20 Ziele |
 | Rückstoß und Einfrieren hebeln Selbstmord-Gegner aus | nur normale Gegner; Unempfindlichkeit nach dem Auftauen; Rückstoß endet am oberen Rand (Gegner zieht dann ab, ohne Credits) |
 | Rechenlast | Feld = eine Schleife über Gegner alle 0,25 s; höchstens 6 Wolken/Zonen gleichzeitig; Sprünge 4, Abpraller 6, Splitter nach `WAFFEN.md` 1.5; Leine = ein Strahltest je Bild |
-| Kosten tiefer Baupläne | gewollt („breit oder hoch"); Drop-Lenkung aus `WAFFEN.md` 5.3 wird mit 13 Bausteinen wichtiger |
+| Kosten tiefer Baupläne | gewollt („breit oder hoch"); 8–10 Waffen je Sieg und die leichte Lenkung aus `WAFFEN.md` 5.3 gleichen es aus |
 | Bestand: zwei alte Fusionen ändern ihr Verhalten (Feuersturm, Thermallanze) | Ersatz E5 schenkt einen Baustein; betrifft nur Stände aus der Entwicklungszeit |
 
 ### 8.2 Annahmen (selbst entschieden)
@@ -648,7 +657,7 @@ dabei Waffen, Stufen oder Upgrades. Die übrigen 125 sind auf jeder Stufe versch
 7. Die Energieblase übernimmt das Profil der Pistole (37 × 1,11); neutrale Energie wird goldgelb.
 8. Freischaltstufen und Preise wie in Abschnitt 2 (Scharfschützengewehr, Wellenlauf und Suchdrohnen kommen später als heute).
 9. Die Missionen 7–10 bekommen ein Klima, obwohl sie noch nicht entworfen sind.
-10. Doppelte Zutaten nur in 13 Meisterrezepten; Dampf nur bei doppeltem Feuer mit einfachem Eis.
+10. Doppelte Zutaten nur in 13 Meisterrezepten; Dampf nur bei doppeltem Feuer mit einfachem Eis. Nutzlast vorerst nur in Waffen mit Energieblase.
 11. Die Energieleine nimmt keine Richtwirkung.
 
 ### 8.3 Datenvorgaben
