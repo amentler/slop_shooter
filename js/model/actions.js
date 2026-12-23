@@ -98,7 +98,7 @@
     if (!d || d.from) return no('none');
     if (d.unlock > SP.completedCount()) return no('locked');
     const r = {};
-    return buy(d.price, function () { r.key = SP.invAdd(id, 1, 1); }, r);
+    return buy(d.price, function () { r.key = SP.invAdd(id, 1, 1); SP.markNew(r.key); }, r);
   };
   /* Legt ein freies Exemplar in den Platz slot (CO_SLOT = Co-Pilot); ohne slot in den ersten freien Platz, in den die
      Waffe passt. */
@@ -165,18 +165,7 @@
   };
 
   /* ---------- Werkbank und Rezepte (Regeln in js/model/recipes.js) ---------- */
-  /* Baut aus den Exemplaren a und b, was SP.combine dafür nennt: nächste Stufe oder Fusion. Kostet nichts. Ein bis dahin
-     unbekanntes Rezept wird dabei bekannt (fresh). Scheitert es, wird nichts verbraucht; why kommt aus SP.combine
-     ('level', 'max', 'solo', 'nofusion', 'none') oder ist 'none', wenn die Exemplare nicht im Lager liegen. */
-  A.craft = function (a, b) {
-    const c = SP.combine(a, b);
-    if (!c.ok) return { ok: false, why: c.why, text: c.text };
-    if (!SP.combineInStock(a, b)) return no('none');
-    const fresh = c.kind === 'fusion' && !c.known;
-    const nk = c.kind === 'level' ? SP.merge(a, b) : SP.fuse(c.id, c.lvl, a, b);
-    if (!nk) return no('none');
-    return done({ key: nk, id: c.id, lvl: c.lvl, kind: c.kind, fresh: fresh });
-  };
+  /* Kombinieren zweier Exemplare (A.craft), Einbauen und Rücknahme stehen in einbau.js. */
   /* Baut, hebt oder rüstet auf, was SP.quote(t) anbietet – genau dieses Angebot, unteilbar: Zutaten aus dem Lager,
      Fehlendes vom Händler, eine Abbuchung. t und why siehe SP.quote. Liefert { key, price, uses, buys }. */
   A.build = function (t) {
@@ -184,6 +173,7 @@
     if (!q.ok) return { ok: false, why: q.why, price: q.price };
     const fresh = !!(t.make && SP.recipeOf(SP.parseKey(t.make).id) && !SP.knows(SP.parseKey(t.make).id));
     const nk = SP.fulfil(t, q);
+    if (t.make) SP.markNew(nk);
     return done({ key: nk, price: q.price, uses: q.uses, buys: q.buys, fresh: fresh });
   };
   /* Kauft ein Rezept aus dem Angebot des Händlers zum Festpreis; das Angebot rückt sofort nach.
@@ -269,8 +259,9 @@
   /* Gefundene Waffe: wandert ins Inventar und, wenn das aktuelle Schiff einen freien Platz hat, gleich dorthin. */
   A.collectWeapon = function (id, lvl) {
     if (!SP.parseKey(SP.key(id, lvl))) return no('none');
-    const k = SP.invAdd(id, lvl, 1);
-    return done({ key: k, equipped: SP.equip(k) });
+    const k = SP.invAdd(id, lvl, 1), on = SP.equip(k);
+    if (!on) SP.markNew(k);
+    return done({ key: k, equipped: on });
   };
   A.collectUp = function (kind) {
     if (!has(SP.WUP, kind)) return no('none');

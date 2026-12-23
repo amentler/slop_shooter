@@ -9,11 +9,11 @@
   const SP = window.SP, UI = SP.ui, H = UI.h, A = UI.actions;
   const btn = H.btn, cr = H.cr, num = H.num, esc = H.esc, toast = UI.toast;
   const B = UI.bench = {};
-  /* Zustand: a, b = Waffenschlüssel in den Fassungen · last = eben Gebautes { key, fresh, kind } · ask = Handlung, die ein
-     ausgerüstetes Exemplar verbrauchen würde und auf Bestätigung wartet ('craft' | 'split' | 'unfuse') ·
+  /* Zustand: a, b = Waffenschlüssel in den Fassungen · ask = Handlung, die ein
+     ausgerüstetes Exemplar verbrauchen würde und auf Bestätigung wartet ('split' | 'unfuse'; beim Bauen übernimmt das Ergebnis die Fassung, dort braucht es keine) ·
      shop = Bereich des Händlers: 'waffen' (Kaufen) | 'bank' (Werkbank) | 'rezepte' | 'verkauf' ·
      pick = unter „Kaufen" gewähltes Rezept { id, lvl } · sell = zum Verkauf vorgemerkt ("w|<Waffe>" oder "u|<Upgrade>") */
-  const S = { a: null, b: null, last: null, ask: '', sell: null, shop: 'waffen', pick: null };
+  const S = { a: null, b: null, ask: '', sell: null, shop: 'waffen', pick: null };
 
   function M(k) { return SP.MODULES[SP.parseKey(k).id]; }
   function wname(k) { const p = SP.parseKey(k); return SP.MODULES[p.id].name.replace(/\u00ad/g, '') + ' ' + p.lvl; }
@@ -22,13 +22,7 @@
   function tname(n) { return H.tname(n); }
   function shy(n) { return H.shy(n); }
   function filled() { return SP.save.slots.filter(Boolean).length; }
-  /* Neu zeichnen, ohne dass das Raster unter der Werkbank an den Anfang springt. */
-  function redraw() {
-    const q = '.dock-pane.on .b-scroll', g = document.querySelector(q), t = g ? g.scrollTop : 0;
-    UI.render();
-    const g2 = document.querySelector(q);
-    if (g2) g2.scrollTop = t;
-  }
+  function redraw() { UI.render(); }   // die Rollhöhe der Raster hält workshop.js
   function wsSel() { const v = UI.ws.sel(); return v && (v.charAt(0) === 'w' || v.charAt(0) === 'u') ? v : null; }
 
   /* Zustand bereinigen: was nicht mehr im Lager liegt, verschwindet von der Werkbank und aus der Verkaufsvormerkung. */
@@ -36,15 +30,14 @@
     if (S.a && SP.invCount(S.a) < 1) S.a = null;
     if (S.b && SP.invCount(S.b) < (S.b === S.a ? 2 : 1)) S.b = null;
     if (!S.a && S.b) { S.a = S.b; S.b = null; }
-    if (!S.a || (S.ask === 'craft' && !S.b)) S.ask = '';
-    if (S.last && SP.invCount(S.last.key) < 1) S.last = null;
+    if (!S.a) S.ask = '';
     if (S.pick && !(SP.knows(S.pick.id) || SP.dev())) S.pick = null;
     if (S.sell && (S.sell.charAt(0) === 'w' ? SP.invCount(S.sell.slice(2)) < 1 : !SP.save.ups[S.sell.slice(2)])) S.sell = null;
   };
   B.shop = function (v) { if (v === 'waffen' || v === 'bank' || v === 'rezepte' || v === 'verkauf') S.shop = v; };
-  B.state = function () { return { a: S.a, b: S.b, last: S.last, ask: S.ask, shop: S.shop, sell: S.sell, pick: S.pick }; };
+  B.state = function () { return { a: S.a, b: S.b, last: UI.fit.state(), ask: S.ask, shop: S.shop, sell: S.sell, pick: S.pick }; };
   /* Entwicklerparameter ?bank=a,b: legt beide Zutaten auf, ohne zu fragen. */
-  B.set = function (a, b) { S.a = a || null; S.b = b || null; S.last = null; S.ask = ''; S.shop = 'bank'; B.tidy(); };
+  B.set = function (a, b) { S.a = a || null; S.b = b || null; S.ask = ''; S.shop = 'bank'; B.tidy(); };
 
   /* ---------- Werkbank ---------- */
   /* Legt die Waffe k in die Fassung which ('a' | 'b'; ohne Angabe in die erste freie, sind beide belegt in B). */
@@ -54,7 +47,7 @@
     if (which === 'b' && !S.a) which = 'a';
     const other = which === 'a' ? S.b : S.a;
     if (other === k && SP.invCount(k) < 2) { toast('Davon liegt nur ein Exemplar im Lager'); SP.audio.play('error'); return false; }
-    S[which] = k; S.last = null; S.ask = ''; S.shop = 'bank';
+    S[which] = k; S.ask = ''; S.shop = 'bank';
     SP.audio.play('equip');
     redraw();
     return true;
@@ -81,15 +74,9 @@
   function view() {
     const wide = UI.ws.mode() === 'wide', how = wide ? 'Waffe im Lager antippen, dann eine Fassung – oder hierher ziehen.' : 'Unten eine Waffe antippen.';
     if (S.ask) {
-      const what = S.ask === 'craft' ? 'Bauen' : S.ask === 'split' ? 'Teilen' : 'Zerlegen';
+      const what = S.ask === 'split' ? 'Teilen' : 'Zerlegen';
       return { out: outBox('idle', null, 'Sicher?'), cls: 'warn', msg: 'Davon ist kein freies Exemplar mehr da: ' + what + ' verbraucht die <b>ausgerüstete</b> Waffe.' + (S.ask === 'unfuse' ? ' Ihre Fassung wird leer.' : ' Das Ergebnis übernimmt ihre Fassung.'),
         acts: btn('benchYes', '', 'Trotzdem ' + what.toLowerCase(), 'pri') + btn('benchNo', '', 'Abbrechen') };
-    }
-    if (S.last && !S.a) {
-      const k = S.last.key, d = M(k), free = SP.freeCount(k) > 0 && SP.activeSlots().indexOf(null) >= 0;
-      return { out: outBox('done' + (S.last.fresh ? ' fresh' : ''), k, d.name), cls: 'ok',
-        msg: (S.last.fresh ? '<b>Neues Rezept entdeckt: ' + plain(d.name) + '!</b> Der Händler baut es dir ab jetzt fertig. ' : '<b>' + wname(k) + '</b> liegt im Lager. ') + '<span class="b-cmp">' + H.weaponLine(k).split(' · ').slice(1, 4).join(' · ') + '</span>',
-        acts: btn('benchPut', k, 'Weiter kombinieren', 'pri') + (free ? btn('equipW', k, 'Ausrüsten') : SP.recipeOf(SP.parseKey(k).id) ? btn('pickRecipe', SP.parseKey(k).id, 'Beim Händler') : '') };
     }
     if (!S.a) return { out: outBox('idle', null, 'Ergebnis'), cls: '', msg: 'Zwei Waffen auflegen und sehen, was daraus wird. ' + how, acts: btn('benchGo', '', 'Bauen', 'pri', true) };
     if (!S.b) {
@@ -112,27 +99,19 @@
      Liegt A schon, nennt eine Kachel nur, was der Spieler schon weiß: nächste Stufe und bekannte Rezepte. Ob etwas
      Unbekanntes oder Ungültiges dahintersteckt, verrät sie nicht (keine Tipps). */
   function grid() {
-    const s = SP.save, order = Object.keys(SP.MODULES);
-    const keys = Object.keys(s.inv).sort(function (x, y) {
-      const px = SP.parseKey(x), py = SP.parseKey(y);
-      return order.indexOf(px.id) - order.indexOf(py.id) || py.lvl - px.lvl || (py.rate + py.crit) - (px.rate + px.crit);
-    });
+    const s = SP.save, keys = UI.lager.keys();
     const hintFor = S.a && !S.b && !S.ask ? S.a : null;
     return '<div class="inv b-grid">' + keys.map(function (k) {
       const p = SP.parseKey(k), d = SP.MODULES[p.id], n = s.inv[k], on = (S.a === k ? 1 : 0) + (S.b === k ? 1 : 0), rest = n - on;
-      let tag = ''; const dimmed = rest < 1;
-      if (hintFor && rest > 0) {
-        const c = SP.combine(hintFor, k);
-        if (c.ok && (c.kind === 'level' || c.known)) tag = c.kind === 'level' ? '→ Stufe ' + c.lvl : '= ' + plain(SP.MODULES[c.id].name);
-      }
-      return '<button class="tile shop' + (dimmed ? ' none' : '') + (on ? ' sel' : '') + '" style="--tint:' + esc(d.color) + '" data-act="benchTile" data-arg="' + esc(k) + '" data-drag="w|' + esc(k) + '" title="' + esc(d.name) + '">' +
+      const dimmed = rest < 1, tag = hintFor && rest > 0 ? UI.lager.hint(hintFor, k) : '';
+      return '<button class="tile shop' + (dimmed ? ' none' : tag ? ' mh' : '') + (on ? ' sel' : '') + '" style="--tint:' + esc(d.color) + '" data-act="benchTile" data-arg="' + esc(k) + '" data-drag="w|' + esc(k) + '" title="' + esc(d.name) + '">' +
         icon(k) + '<span class="t-lv">' + p.lvl + '</span>' + (n > 1 ? '<span class="t-n">×' + n + '</span>' : '') + '<span class="t-up">' + UI.dock.upBadge(p) + '</span>' +
-        (SP.freeCount(k) < n ? '<span class="t-eq" title="ausgerüstet">●</span>' : '') + tname(d.name) + '<span class="t-price' + (tag ? ' b-hint' : '') + '">' + (on ? 'liegt auf' : tag) + '</span></button>';
+        (SP.freeCount(k) < n ? '<span class="t-eq" title="ausgerüstet">●</span>' : '') + UI.lager.neu(k) + tname(d.name) + '<span class="t-price' + (tag ? ' b-hint' : '') + '">' + (on ? 'liegt auf' : tag) + '</span></button>';
     }).join('') + '</div>';
   }
   function bankHtml(mode) {
     const v = view();
-    return '<div class="bench' + (S.last && !S.a ? ' reveal' : '') + '"><div class="b-row">' + socket('a') + '<i class="b-op">+</i>' + socket('b') + '<i class="b-op arrow">▶</i>' + v.out + '</div>' +
+    return '<div class="bench"><div class="b-row">' + socket('a') + '<i class="b-op">+</i>' + socket('b') + '<i class="b-op arrow">▶</i>' + v.out + '</div>' +
       '<p class="b-msg ' + v.cls + '" role="status">' + v.msg + '</p></div>' +
       (mode === 'wide' ? '<div class="b-scroll"></div>' : '<div class="b-scroll">' + grid() + '</div>') +
       '<div class="b-act">' + v.acts + '</div>';
@@ -248,52 +227,34 @@
   };
 
   /* ---------- Bauen ---------- */
-  function celebrate(r) {
-    const d = SP.MODULES[r.id];
+  /* Baut aus a und b und zeigt das Ergebnisblatt (ergebnis.js). slot = Fassung, deren Exemplar gemeint ist: das Ergebnis
+     bleibt dort. from = woher ('bank' | 'lager') – dorthin führt „Weiter kombinieren" zurück. */
+  function craft(a, b, slot, from) {
+    const r = SP.act.craft(a, b, slot);
+    if (!r.ok) { toast(r.text || 'Davon liegt nur ein Exemplar im Lager'); SP.audio.play('error'); return false; }
     SP.audio.play(r.kind === 'level' ? 'merge' : 'fuse', r.kind === 'level' ? undefined : { delay: 0.1 });
     if (r.fresh) SP.audio.play('pickUp', { delay: 0.75 });
-    toast(r.fresh ? 'Neues Rezept: ' + plain(d.name) : plain(d.name) + ' Stufe ' + r.lvl + ' gebaut');
-  }
-  function craft() {
-    const f = filled(), r = SP.act.craft(S.a, S.b);
-    if (!r.ok) { toast(r.text || 'Das lässt sich nicht bauen'); SP.audio.play('error'); return; }
-    S.a = S.b = null; S.ask = ''; S.last = { key: r.key, fresh: r.fresh, kind: r.kind };
-    celebrate(r);
-    if (filled() < f) toast('Gebaut – eine Fassung am Schiff ist jetzt leer');
+    UI.ws.select(null);
+    UI.fit.show({ key: r.key, kind: r.kind, fresh: r.fresh, slot: r.slot, was: r.was, leer: r.leer, from: from, parts: [a, b] });
+    return true;
   }
   function split() {
     const k = S.a, r = SP.act.split(k);
     S.ask = '';
     if (!r.ok) { SP.audio.play('error'); return; }
-    S.a = S.b = SP.invCount(r.key) >= 2 ? r.key : null; S.last = null;   // die beiden Hälften liegen auf: nochmal bauen macht es rückgängig
+    S.a = S.b = SP.invCount(r.key) >= 2 ? r.key : null;   // die beiden Hälften liegen auf: nochmal bauen macht es rückgängig
     SP.audio.play('split');
   }
   function unfuse() {
     const k = S.a, bd = SP.breakdown(k), f = filled(), r = SP.act.unfuse(k);
     S.ask = '';
     if (!r.ok) { SP.audio.play('error'); return; }
-    S.a = bd.unfuse[0]; S.b = bd.unfuse[1]; S.last = null;               // die Zutaten liegen auf
+    S.a = bd.unfuse[0]; S.b = bd.unfuse[1];               // die Zutaten liegen auf
     SP.audio.play('split');
     toast((r.fresh ? 'Neues Rezept: ' : 'Zerlegt: ') + plain(SP.MODULES[r.id].name) + (filled() < f ? ' – eine Fassung ist jetzt leer' : ''));
   }
-  /* Abkürzung im Lager (Waffe auf Waffe gezogen): dieselben Regeln wie an der Werkbank. Müsste dafür ein ausgerüstetes
-     Exemplar verbraucht werden, liegen beide stattdessen auf der Werkbank und warten dort auf die Bestätigung. */
-  B.quick = function (a, b) {
-    const c = SP.combine(a, b);
-    if (!c.ok) { toast(c.text); SP.audio.play('error'); return; }
-    if (SP.combineUsesEquipped(a, b)) {
-      S.a = a; S.b = b; S.last = null; S.ask = 'craft'; S.shop = 'bank';
-      UI.ws.select(null);
-      toast('Liegt auf der Werkbank – dort bestätigen');
-      UI.wsTab('werkbank');
-      return;
-    }
-    const f = filled(), r = SP.act.craft(a, b);
-    if (!r.ok) { toast(r.text || 'Das lässt sich nicht bauen'); SP.audio.play('error'); return; }
-    celebrate(r);
-    UI.ws.select('w|' + r.key);
-    if (filled() < f) toast('Gebaut – eine Fassung am Schiff ist jetzt leer');
-  };
+  /* Kombinieren im Lager (zwei Tipps oder Waffe auf Waffe gezogen): dieselben Regeln wie an der Werkbank. */
+  B.quick = function (a, b, slot) { return craft(a, b, slot, 'lager'); };
 
   Object.assign(A, {
     /* Fassung antippen: belegt = zurücklegen; leer = die im Lager gewählte Waffe auflegen (Tipp-Tipp) */
@@ -309,22 +270,10 @@
       if (on && SP.invCount(k) - on < 1) { if (S.b === k) S.b = null; else S.a = null; S.ask = ''; B.tidy(); redraw(); return; }
       B.put(k);
     },
-    /* Knopf „Auf die Werkbank" im Detailblatt und „Weiter kombinieren" am Ergebnis */
-    benchPut: function (k) {
-      if (S.last && S.last.key === k && !S.a) { S.last = null; B.put(k, 'a'); return; }
-      if (!B.put(k)) return;
-      UI.ws.select(null);
-      if (UI.ws.tab() !== 'haendler') UI.wsTab('werkbank'); else redraw();
-    },
-    benchGo: function () {
-      if (!S.a || !S.b) return;
-      const c = SP.combine(S.a, S.b);
-      if (c.ok && SP.combineUsesEquipped(S.a, S.b)) { S.ask = 'craft'; redraw(); return; }
-      craft();
-    },
+    benchGo: function () { if (S.a && S.b && craft(S.a, S.b, -1, 'bank')) S.a = S.b = null; },
     benchSplit: function () { if (!S.a) return; if (SP.freeCount(S.a) < 1) { S.ask = 'split'; redraw(); return; } split(); },
     benchUnfuse: function () { if (!S.a) return; if (SP.freeCount(S.a) < 1) { S.ask = 'unfuse'; redraw(); return; } unfuse(); },
-    benchYes: function () { const w = S.ask; if (w === 'craft') craft(); else if (w === 'split') split(); else if (w === 'unfuse') unfuse(); if (S.ask) { S.ask = ''; redraw(); } },
+    benchYes: function () { const w = S.ask; if (w === 'split') split(); else if (w === 'unfuse') unfuse(); if (S.ask) { S.ask = ''; redraw(); } },
     benchNo: function () { S.ask = ''; redraw(); },
     /* Kaufen: Rezept wählen (öffnet das Blatt), Stufe ändern, bauen lassen */
     pickRecipe: function (id) {
@@ -340,7 +289,9 @@
       const k = SP.key(S.pick.id, S.pick.lvl), r = SP.act.build({ make: k });
       if (!r.ok) { toast(r.why === 'credits' ? 'Nicht genug Credits' : 'Das lässt sich gerade nicht bauen'); SP.audio.play('error'); return; }
       SP.audio.play(r.price ? 'buy' : 'equip'); SP.audio.play('fuse', { delay: 0.1 });
-      toast(wname(k) + ' gebaut – liegt im Lager' + (r.price ? ' (−◈ ' + SP.util.fmt(r.price) + ')' : ''));
+      if (r.price) toast(wname(k) + ' gebaut (−◈ ' + SP.util.fmt(r.price) + ')');
+      S.pick = null;
+      UI.fit.show({ key: r.key, kind: 'build', from: 'haendler' });
     },
     devRecipe: function (id) {
       if (!SP.dev()) return;
@@ -348,7 +299,9 @@
     },
     buyRecipe: function (id) {
       const r = SP.act.buyRecipe(id);
-      if (H.bought(r)) toast('Rezept gekauft: ' + plain(SP.MODULES[id].name) + ' – steht jetzt unter „Kaufen"');
+      if (!H.bought(r)) return;
+      toast('Rezept gekauft: ' + plain(SP.MODULES[id].name));
+      S.pick = { id: id, lvl: 1 }; S.shop = 'waffen';   // gleich weiter zum Bauen: Blatt mit Preis und Stufe
     },
     shopSub: function (v) { B.shop(v); redraw(); },
     sellTile: function (v) { S.sell = S.sell === v ? null : v; redraw(); },
