@@ -1,14 +1,22 @@
 # Starfall Protocol – Spieldefinition
 
 Diese Datei hält alle Anforderungen und Entscheidungen fest, damit das Spiel eindeutig definiert ist.
-Sie beschreibt den Soll-Zustand. Was davon umgesetzt und geprüft ist, steht in `TODO.md`.
+Sie beschreibt den Soll-Zustand. Was davon umgesetzt und geprüft ist, steht in `TODO.md`; dort steht auch die Sammelliste aller offenen Entscheidungen.
 
 Kennzeichnung:
 - **[A]** Anforderung des Auftraggebers
 - **[V]** Vorschlag der Umsetzung – gilt, bis er geändert wird (vor allem Zahlenwerte und Namen)
 - **[O]** offen, noch zu entscheiden
 
-Alle Zahlenwerte stehen als Daten in `js/data.js` und sind ohne Eingriff in die Spiellogik änderbar.
+Konzeptdateien vertiefen einzelne Bereiche. Diese Datei verweist auf sie, statt ihren Inhalt zu wiederholen. Alles, was dort steht, ist [V], solange es hier nicht als [A] geführt wird.
+
+| Datei | Inhalt | Aufgabenliste |
+|---|---|---|
+| `ARCHITEKTUR.md` | Aufbau des Codes: Ist-Analyse, Zielstruktur, Regeln, Prüfregeln | R0–R7 |
+| `UIUX.md` | Bedienung und Oberfläche: Befunde B1–B12, Zielbild | A1–A6 |
+| `VFX.md` | Effekte, Flächen und Texturen, Leistungsregeln | 1–8 |
+
+Alle Zahlenwerte sollen als Daten vorliegen und ohne Eingriff in die Spiellogik änderbar sein. Die meisten stehen in `js/data.js`; einige stehen noch im Programmcode (Grundwerte der Pistole, Skills, Wingmen, Bosse, Flugverhalten – siehe `ARCHITEKTUR.md`, Abschnitt 1.4, W1–W3).
 
 ---
 
@@ -19,32 +27,62 @@ Alle Zahlenwerte stehen als Daten in `js/data.js` und sind ohne Eingriff in die 
 - [A] Ein verlorener Einsatz setzt den dauerhaften Fortschritt nicht zurück.
 - [A] Läuft lokal (`localhost`) und als private gehostete Seite.
 - [A] Der Name „Starfall Protocol" ist bereits an ein anderes Spiel vergeben und gilt nur noch vorläufig. Das Spiel bekommt einen neuen Namen, der noch nicht vergeben ist; danach wird alles umbenannt.
-- [O] Der neue Name.
+- [O] Der neue Name. Die Namenssuche empfiehlt „Vektorglut", als englische Alternative „Smeltwave". Geprüft wurden Websuche, Steam, App Store und itch.io; die Markenregister wurden nicht geprüft. Der Auftraggeber hat noch nicht entschieden.
 
 ## 2. Technik
 
 - [A] HTML, CSS und JavaScript ohne externe Laufzeitabhängigkeiten.
 - [A] Level, Bosse, Schiffe, Fähigkeiten, Waffen und Upgrades sind als Daten strukturiert, damit Inhalte leicht ergänzt werden können.
 - [V] Eigene Canvas-2D-Engine. WebAssembly bringt hier nichts, weil das Zeichnen der Engpass ist. Falls die Leistung auf Handys nicht reicht, wird das Rendering auf WebGL (z. B. PixiJS) umgestellt.
+- [V] Kein Build-Schritt. Das Spiel läuft vom Server und direkt aus der Datei (`file://`); für die gehostete Fassung lassen sich alle Dateien mechanisch in eine einzige HTML-Datei einsetzen.
 - [V] Lokaler Webserver `serve.ps1` (reines PowerShell), weil weder Node.js noch Python installiert sind.
 - [A] Spielstand im Browser (`localStorage`), automatisch gespeichert; zusätzlich Export/Import als Text oder Datei für den Gerätewechsel.
-- [V] Spielstände älterer Fassungen werden beim Laden und beim Import in die aktuelle Form umgerechnet.
+- [V] Spielstände älterer Fassungen werden beim Laden und beim Import in die aktuelle Form umgerechnet. Das gilt auch nach der Umbenennung des Spiels: Der bisherige Speicherort wird weiter gelesen.
+- [V] Kennungen, die in Spielständen stehen (Waffen, Schiffe, Level, Attribute), werden nie umbenannt.
+- [V] Zielstruktur des Codes, Schichten und Schnittstellen: siehe `ARCHITEKTUR.md`, Abschnitt 2.
 
 ## 3. Grafik und Bedienung
 
+### Grafik
+
 - [A] Neon-Vektor-Look mit Bloom-Effekt, angelehnt an die Anmutung von „Radiant", aber glatter (weniger pixelig). Eigene Formen, kein Nachbau.
 - [A] Die Grafik soll beeindruckender sein als bisher.
-- [O] Umfang und Auswahl der zusätzlichen Effekte; der VFX-Agent entwirft sie (siehe Abschnitt 12).
-- [V] Bloom ist abschaltbar (Leistung).
+- [A] Die Grafik besteht nicht nur aus Strichen, sondern auch aus Flächen mit einfachen Texturen. Als Beispiele nennt der Auftraggeber Meteoriten und größere Raumschiffe (zum Spielinhalt dieser Beispiele siehe „Gelände" in Abschnitt 4).
+- [V] Gefüllte Körper für Schiffe, Gegner, Bosse und Gelände: dunkle, texturierte Füllung, Einfärbung in der Objektfarbe, Schattierung und Neonkante. Die Füllungen bleiben dunkel, damit Geschosse davor genauso leuchten wie vor dem Hintergrund. Einzelheiten: `VFX.md`, Abschnitt 3 „Flächen und Texturen".
+- [V] Was Schaden macht oder blockiert, hat eine helle Kante, und diese liegt genau auf der Kollisionsgrenze. Kulisse hat keine helle Kante.
+- [V] Zeichenfolge von hinten nach vorn: Hintergrund, Kulisse, Gelände, Gegner, Spieler, Drops, eigene Geschosse und Effekte, zuoberst die Gegnergeschosse.
+- [V] Alles wird im Browser gezeichnet; es gibt keine Bilddateien.
+- [V] Zusätzliche Effekte (unter anderem gestufte Explosionen, Trefferfunken, Mündungsfeuer, Triebwerk, Hintergrund mit Tiefe und eigener Kulisse je Level, Boss-Auftritt und Boss-Ende, Anzeige von Schild, Hitze und Energie am Schiff, Bahnspuren): Katalog und Reihenfolge in `VFX.md`, Abschnitte 2 und 5. Der Auftraggeber hat den Katalog noch nicht bestätigt.
+- [O] Treffer-Stopp: Soll das Bild bei großen Abschüssen und eigenen Treffern für 40–60 ms anhalten und beim Boss-Ende in Zeitlupe laufen (`VFX.md`, Abschnitt 6)?
+- [V] Bloom ist abschaltbar (Leistung). Kein Effekt hängt vom Bloom ab.
+- [V] Drei Qualitätsstufen der Effekte (hoch, mittel, niedrig); bei zu langsamen Bildern regelt das Spiel innerhalb einer Mission selbst herunter (`VFX.md`, Abschnitt 4).
+- [O] Eine Einstellung „Effekte: Auto/Hoch/Mittel/Niedrig" im Menü neben dem Bloom-Schalter.
+- [V] Wer im Betriebssystem reduzierte Bewegung eingestellt hat, bekommt schwächeres Wackeln, keinen Bildblitz und keinen Treffer-Stopp.
+
+Das Aussehen der Waffen steht in Abschnitt 8.
+
+### Steuerung
+
 - [A] Steuerung: Ziehen per Touch, WASD/Pfeiltasten am PC, automatisches Feuer.
 - [A] Flugverhalten leicht träge, „minimal wie ein echtes Flugzeug": Man spürt eine leichte Beschleunigung und ein leichtes Abbremsen, und das Schiff legt sich dezent in die Kurve.
 - [A] Kein Gummiband: Beim Abbremsen wird das Schiff nie dorthin zurückgezogen, wo es vorher war. Es rollt aus und bleibt stehen, wo es zum Stillstand kommt.
 - [V] Tasten: Loslassen bremst aus (ca. 0,13 s). Ziehen: Das Schiff fliegt zum Zielpunkt und bremst davor ab, ohne darüber hinauszuschießen.
-- [A] Anzeige von Hülle und Schild, Skill mit Abklingzeit, Pause und Neustart.
-- [V] Weitere Anzeigen: Hitze, Energie, Bossleben, Schadenszahlen, gesammelte Upgrades.
 - [V] Tasten: Leertaste = Skill, 1–6 = Waffe ein/aus, P/Esc = Pause.
 
-Das Aussehen der Waffen steht in Abschnitt 8.
+### Anzeigen und Menüs
+
+- [A] Anzeige von Hülle und Schild, Skill mit Abklingzeit, Pause und Neustart.
+- [V] Weitere Anzeigen: Hitze, Energie, Bossleben, Schadenszahlen, gesammelte Upgrades.
+- [V] Zielbild der Oberfläche (`UIUX.md`, Abschnitt 2), vom Auftraggeber noch nicht bestätigt:
+
+| Bereich | Zielbild [V] |
+|---|---|
+| Anzeigen im Flug | Vier beschriftete Balken (Hülle, Schild, Hitze, Energie); Waffenschalter als schmale Spalte aus Icon-Knöpfen am linken Rand; Skill-Name ohne Überlauf. |
+| Hangar | Drei Reiter: Schiff, Ausrüstung, Attribute. |
+| Werkstatt | Bewaffnungsleiste, die beim Scrollen sichtbar bleibt; drei Reiter: Inventar, Kaufen, Rezepte; Detailblatt am unteren Rand, ab 900 px Breite als rechte Spalte. |
+| Bedienelemente | Mindestens 44 px hoch, Schrift mindestens 11 px. |
+
+Die Regeln für Inventar und Werkstatt stehen in Abschnitt 8.
 
 ## 4. Kampagne und Gegner
 
@@ -56,6 +94,13 @@ Das Aussehen der Waffen steht in Abschnitt 8.
 - [V] Gegnertypen: Drohne (1 Treffer), Kamikaze (1 Treffer, verfolgt), Jäger, Schütze (zielt), Panzer.
 - [A] Credits für besiegte Gegner und für erfolgreiche Missionen.
 - [O] Weitere Level, Bosse und Gegnertypen.
+
+### Gelände
+
+- [A] Im Spielfeld gibt es Gelände. Als Beispiele nennt der Auftraggeber Meteoriten und größere Raumschiffe, durch die man hindurchfliegt: Sie haben Gänge, sodass man weniger Platz hat.
+- [A] Stationäre Kanonen, die an Waffenplattformen befestigt sind, können als weitere Gegner dazukommen.
+- [O] Die Spielregeln des Geländes: Wirkung einer Berührung (Schaden oder Blockieren), Breite der Gänge, ob Meteoriten zerstörbar sind, Werte und Feuerverhalten der Geschütze, und in welchen Missionen welches Gelände vorkommt. Der Leveldesign-Agent baut das Gelände gerade; seine Regeln sind noch nicht zusammengeführt und stehen deshalb hier noch nicht.
+- [V] Aussehen des Geländes (Fels- und Plattentextur, Warnstreifen an Engstellen, Geschütz mit drehendem Rohr und Vorwarnung vor dem Schuss, zerstörte Geschütze bleiben als Wrack stehen): `VFX.md`, Abschnitt 3 und Aufgabe 8. Diese Vorschläge ändern keine Spielregeln.
 
 ## 5. Schiffe
 
@@ -77,6 +122,8 @@ Skills [V]:
 - Schutzimpuls: kurz unverwundbar, Schild voll, Druckwelle.
 - Phasenmodus: 4 s unangreifbar, schneller, Schussfrequenz ×1,5.
 - Überladung: 5 s keine Hitze, Waffen kühlen sofort ab, Schussfrequenz ×1,3.
+
+- [O] Im Phasenmodus feuert die Phantom 1,5-mal so schnell, ohne dass dadurch mehr Hitze entsteht. Das widerspricht der Anforderung „Eine höhere Feuerrate erzeugt mehr Hitze" (Abschnitt 8, Hitze). Zu entscheiden: Ausnahme für den Skill oder entsprechend mehr Hitze.
 
 ## 6. Ausrüstung des Schiffs
 
@@ -167,6 +214,8 @@ Skills [V]:
 - [A] Jeder Waffenplatz trägt eine eigene Waffe. Crafting erzeugt ein Ergebnis – eine Waffe –, die in einen Platz gesetzt wird.
 - [V] Alle ausgerüsteten Waffen feuern gleichzeitig.
 - [A] Einzelne Waffen lassen sich im Flug ein- und ausschalten.
+- [V] Die Belegung der Waffenplätze gilt für alle Schiffe gemeinsam: Ein Schiff nutzt so viele der Plätze, wie es hat. Die Waffenkühler gehören dagegen zum einzelnen Schiff (siehe „Hitze").
+- [O] Soll jedes Schiff seine eigene Belegung der Waffenplätze haben? Der Architekt hält die heutige Mischung (Plätze gemeinsam, Waffenkühler je Schiff) als Befund fest (`ARCHITEKTUR.md`, Abschnitt 5.2).
 
 ### Aussehen
 
@@ -174,6 +223,7 @@ Skills [V]:
 - [A] Die Waffen sollen farbenfroh sein und sich im Aussehen deutlich unterscheiden.
 - [A] Normale Munition sieht wie Munition aus, nicht wie ein Laser (kurze Kugel statt Leuchtstrich).
 - [V] Jede Basiswaffe und jede von Hand festgelegte Fusion hat eine eigene Farbe; die Prismen-Railgun wechselt laufend die Farbe. Nach Regeln erzeugte Fusionen übernehmen die Hauptfarbe ihres Kerns und als Kernfarbe die Farbe ihrer ersten Eigenschaft (Welle, Rakete oder Zielsuche).
+- [O] Sollen auch die nach Regeln erzeugten Fusionen eigene Farben bekommen?
 - [V] Die Form der Geschosse ergibt sich aus den enthaltenen Basiswaffen: Gewehr = lange Nadel, Streulauf = Raute bzw. Ring, Kanone = kurze Kapsel bzw. Außenring, Laser = Funkelkreuz bzw. Seitenlinien, Flammen = Glutschweif bzw. Zackenkranz, Energieblase = Halo, Wellenlauf = Punktspur, Raketenwerfer = Triebwerksflamme, Suchdrohnen = umkreisende Punkte. Strahlen zeigen dieselben Merkmale als Pulse, Querstriche, Randlinien oder wandernde Kugeln.
 
 ### Basiswaffen
@@ -212,6 +262,7 @@ Die Hitze gilt ohne Waffen-Upgrades bei Schussfrequenz ×1,0 des Schiffs; die Fo
 - [V] Die Zutaten müssen dieselbe Stufe haben; die Fusion hat dann diese Stufe.
 - [V] Eine Dreifach-Fusion entsteht aus einer Zweier-Fusion plus der fehlenden dritten Basiswaffe. Alle Wege führen zum selben Ergebnis. Beim Zerlegen entsteht der erste in der Liste genannte Weg.
 - [V] Fusion kostet 300, Dreifach-Fusion 600 Credits. Zerlegen ist gratis. Die Pistole ist keine Fusionszutat.
+- [V] Die Gebühr wird nur fällig, wenn die Fusion gelingt.
 - [V] Aus den 9 Basiswaffen (ohne Pistole) ergeben sich 36 Zweier- und 84 Dreifach-Fusionen, mit Pistole und Basiswaffen zusammen 130 Waffen. 15 Zweier- und 20 Dreifach-Fusionen sind von Hand festgelegt (Tabellen unten), die übrigen 21 und 64 entstehen nach Regeln (siehe „Fusionen mit Wellenlauf, Raketenwerfer und Suchdrohnen").
 
 Von Hand festgelegte Zweier-Fusionen (die drei oben vorgegebenen sind [A], der Rest [V]):
@@ -297,16 +348,19 @@ Von Hand festgelegte Dreifach-Fusionen (Photonenfächer und Photonenbombe sind [
 
 | Gezogen | Abgelegt auf | Ergebnis |
 |---|---|---|
-| Waffe | Waffenplatz | ausrüsten |
-| Waffe | gleiche Waffe gleicher Stufe | Waffe der nächsten Stufe |
-| Waffe | andere Waffe gleicher Stufe | Fusion (kostet die Fusionsgebühr) |
+| Waffe aus dem Inventar | Waffenplatz | ausrüsten |
+| Waffe aus dem Inventar | gleiche Waffe gleicher Stufe | Waffe der nächsten Stufe |
+| Waffe aus dem Inventar | andere Waffe gleicher Stufe | Fusion (kostet die Fusionsgebühr) |
 | Upgrade | Waffe im Inventar oder im Platz | einbauen |
-| Waffenplatz | anderer Waffenplatz | Waffen tauschen |
-| Waffenplatz | Inventar | Waffe ablegen |
+| Waffe aus einem Waffenplatz | anderer Waffenplatz | Waffen tauschen |
+| Waffe aus einem Waffenplatz | Inventar, gleich an welcher Stelle – auch auf einer Waffenkachel | Waffe ablegen; es wird nie verschmolzen oder fusioniert |
 
 - [V] Antippen einer Kachel zeigt ein Detailfeld mit denselben Aktionen als Knöpfe (ausrüsten, an Co-Pilot, verschmelzen, teilen, zerlegen, Upgrade ein- und ausbauen).
 - [V] Am Touchscreen: kurz gedrückt halten, dann ziehen; sonst rollt die Seite.
-- [V] Darunter stehen die kaufbaren Basiswaffen und alle Fusionsrezepte als Kacheln; herstellbare Rezepte leuchten.
+- [V] Zielbild (`UIUX.md`, Aufgabe A2): Alles geht auch ohne Ziehen – erst die Quelle antippen, dann das Ziel. Gültige Ziele leuchten und zeigen vorab das Ergebnis an, ungültige sind abgedunkelt.
+- [O] Soll alles, was Credits kostet oder Waffen verbraucht, vor dem Auslösen einmal bestätigt werden – vor allem die Fusion? `UIUX.md` schlägt das vor; Verschmelzen zur nächsten Stufe bliebe sofort.
+- [V] Die Werkstatt zeigt außerdem die kaufbaren Basiswaffen und alle Fusionsrezepte als Kacheln; herstellbare Rezepte leuchten.
+- [V] Zielbild (`UIUX.md`, Aufgabe A3): Die Rezepte zeigen zuerst nur, was jetzt herstellbar ist; die übrigen lassen sich nach Zutat filtern. Zutaten sind als Icons sichtbar. Ein Kauf wird erst im Detailblatt ausgelöst.
 - [V] Die Werkstatt zeigt für die aktuelle Bewaffnung Schaden pro Sekunde, Hitze je Waffe und ob Dauerfeuer möglich ist oder nach wie vielen Sekunden sie überhitzt.
 
 ### Waffen finden
@@ -338,31 +392,40 @@ Von Hand festgelegte Dreifach-Fusionen (Photonenfächer und Photonenbombe sind [
 
 - [A] Ein Testmodus, in dem sich alle Waffen prüfen lassen; am PC steht dafür der Platz neben dem Spielfeld zur Verfügung.
 - [V] Endlose, harmlose Ziele. Bis zu 5 beliebige Waffen, Waffenstufe 1–10 wählbar, eine Waffe wahlweise als Co-Pilot, alle Drops per Knopf auslösbar. Waffen-Upgrades lassen sich einstellen und gelten dort für alle gewählten Waffen. Nichts wird gespeichert.
+- [V] Zielbild (`UIUX.md`, Aufgabe A6): Waffenauswahl als Icon-Kacheln mit Suchfeld; auf schmalen Bildschirmen läuft das Spiel bei geöffneter Auswahl weiter.
 
 ## 10. Wirtschaft
 
 - [A] Credits als Währung: für Abschüsse und Missionsprämien.
 - [V] Ausgaben: Schiffe, Zusatzgeräte und ihre Aufwertung, Waffenkühler, Attributstufen, Basiswaffen, Fusionsgebühr.
 - [O] Eigene Crafting-Materialien statt nur Credits.
-- [O] Balancing von Wirtschaft, Schwierigkeit und Fortschrittskurve – alle Zahlen sind bisher ungespielte Schätzungen.
+- [O] Balancing von Wirtschaft, Schwierigkeit und Fortschrittskurve – alle Zahlen sind bisher ungespielte Schätzungen. Zuständig ist die Rolle Balancing (Abschnitt 12); sie darf nur [V]-Werte zur Disposition stellen.
 
 ## 11. Später
 
 - [A] Wingmen mit eigenen, aufrüstbaren Schiffen.
 - [A] Mehr Schiffe, die sich auch durch ihre Basisausstattung unterscheiden.
-- [O] Sound, Cloud-Spielstände über Geräte hinweg.
+- [O] Sound und Musik. [V] Falls sie kommen: im Browser erzeugt, ohne Audiodateien; Lautstärke für Effekte und Musik einstellbar und im Spielstand gespeichert; ohne Ton läuft das Spiel fehlerfrei weiter.
+- [O] Cloud-Spielstände über Geräte hinweg.
 
 ## 12. Arbeitsweise
 
-Dieser Abschnitt beschreibt, wie am Spiel gearbeitet wird; er gehört nicht zu den Spielregeln.
+Dieser Abschnitt beschreibt, wie am Spiel gearbeitet wird; er gehört nicht zu den Spielregeln. Die Rollenbeschreibungen liegen in `.claude/agents/`.
 
 [A] Feste Agenten-Rollen:
 
 | Rolle | Aufgabe |
 |---|---|
 | Anforderungen | konsolidiert diese Datei nach jeder neuen Anforderung, vermeidet Doppelungen und Widersprüche |
-| Architekt (Modell Fable) | verantwortet das Architekturkonzept, definiert Aufgaben für andere Agenten und lässt sie umsetzen |
-| Refactoring | räumt den Code konsequent auf |
-| UI/UX | entwirft Bedienung und Oberfläche und lässt seine Vorgaben von anderen Agenten umsetzen |
-| VFX | denkt sich passende Effekte aus und gibt sie in Auftrag |
+| Architekt (Modell Fable) | verantwortet das Architekturkonzept (`ARCHITEKTUR.md`), definiert Aufgaben für andere Agenten und lässt sie umsetzen |
+| Refactoring | räumt den Code konsequent auf; übernimmt auch das Umbenennen |
+| UI/UX | entwirft Bedienung und Oberfläche (`UIUX.md`) und lässt seine Vorgaben von anderen Agenten umsetzen |
+| VFX | denkt sich passende Effekte aus (`VFX.md`) und gibt sie in Auftrag |
 | QM | ist dauerhaft für die Qualitätssicherung zuständig |
+| Balancing | tariert die Spielwerte aus (Schaden, Hitze, Energie, Preise, Gegnerstärke, Drops) |
+| Leveldesign | entwirft und baut Missionen, Gegner, Bosse und Gelände |
+| Sound | verantwortet Ton und Musik |
+
+- [A] Nicht alle Agenten setzen gleichzeitig um. Zwei bis drei Umsetzer arbeiten in getrennten Git-Arbeitskopien (worktrees), die regelmäßig zusammengeführt werden.
+- Die Versionskontrolle ist nutzbar: Der Auftraggeber hat das vorhandene Git-Verzeichnis freigegeben; die Umsetzer arbeiten in Arbeitskopien unter `.claude/worktrees/`. Die Abschnitte 1.5, 4.1, 4.4 und 5.2 von `ARCHITEKTUR.md` (Sicherungskopien statt Git) sind damit überholt.
+- [V] Reihenfolge der Arbeiten, Prüfung nach jedem Schritt und Regeln für gleichzeitige Arbeit: `ARCHITEKTUR.md`, Abschnitte 3 und 4.
