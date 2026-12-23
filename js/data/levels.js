@@ -1,0 +1,132 @@
+/* Missionen: Wellen und Gelände je Level. */
+(function () {
+  'use strict';
+  const SP = window.SP;
+
+  /* ---------- Level ----------
+     Welle: [Zeit s, Gegnertyp, Anzahl, Abstand s, Position]
+     Position: Zahl 0..1 = feste Spalte, 'r' zufällig, 's' Fächer links→rechts,
+               'z' rechts→links, 'v' abwechselnd links/rechts                     */
+  SP.LEVELS = [
+    {
+      id: 'truemmer', name: 'Trümmerfeld', boss: 'goliath', tint: '#2a6cff',
+      desc: 'Wrackteile einer alten Flotte. Der schwere Kreuzer Goliath bewacht den Durchgang.',
+      hpMul: 1, dmgMul: 1, creditMul: 1, reward: 200,
+      waves: [
+        [1, 'drone', 5, 0.45, 0.3], [5, 'drone', 5, 0.45, 0.7], [9, 'jaeger', 3, 0.8, 's'],
+        [14, 'drone', 8, 0.3, 'r'], [19, 'jaeger', 4, 0.7, 'z'], [24, 'schuetze', 2, 1.5, 'v'],
+        [29, 'drone', 10, 0.25, 's'], [34, 'kamikaze', 4, 0.6, 'r'], [39, 'jaeger', 5, 0.6, 'r'],
+        [44, 'schuetze', 3, 1.2, 'r'], [50, 'drone', 12, 0.22, 'z'], [55, 'panzer', 1, 0, 0.5],
+        [58, 'kamikaze', 5, 0.5, 'r'], [63, 'jaeger', 6, 0.5, 's']
+      ]
+    },
+    {
+      id: 'nebel', name: 'Ionen-Nebel', boss: 'hydra', tint: '#19c9a0',
+      desc: 'Elektrisch geladene Wolken stören die Sensoren. Kommandant Hydra jagt hier.',
+      hpMul: 1.4, dmgMul: 1.1, creditMul: 1, reward: 400,
+      waves: [
+        [1, 'jaeger', 5, 0.5, 's'], [5, 'kamikaze', 5, 0.45, 'r'], [9, 'schuetze', 3, 1, 'v'],
+        [13, 'drone', 12, 0.2, 'z'], [17, 'panzer', 1, 0, 0.3], [20, 'jaeger', 6, 0.45, 'r'],
+        [25, 'kamikaze', 6, 0.4, 'v'], [29, 'schuetze', 4, 0.9, 'r'], [34, 'panzer', 2, 2, 'v'],
+        [39, 'drone', 14, 0.18, 's'], [43, 'jaeger', 6, 0.45, 'z'], [48, 'kamikaze', 8, 0.35, 'r'],
+        [53, 'schuetze', 4, 0.8, 's'], [58, 'panzer', 2, 1.5, 'v'], [62, 'jaeger', 8, 0.4, 'r'],
+        [67, 'drone', 14, 0.16, 'z'],
+        /* neu: Querläufer als erste Bedrohung von der Seite – erst ein Paar, später vier */
+        [22.5, 'querlaeufer', 2, 1.4, 'v'], [50.5, 'querlaeufer', 4, 0.9, 'v']
+      ]
+    },
+    {
+      id: 'zitadelle', name: 'Zitadelle', boss: 'leviathan', tint: '#d0348a',
+      desc: 'Die Festung des Feindes. Im Kern wartet der Leviathan.',
+      hpMul: 1.7, dmgMul: 1.15, creditMul: 1, reward: 700,
+      waves: [
+        [1, 'schuetze', 4, 0.7, 's'], [5, 'kamikaze', 8, 0.35, 'r'], [9, 'panzer', 2, 1.5, 'v'],
+        [13, 'jaeger', 8, 0.35, 'z'], [17, 'drone', 16, 0.15, 'r'], [21, 'schuetze', 5, 0.7, 'r'],
+        [26, 'panzer', 3, 1.2, 's'], [31, 'kamikaze', 10, 0.3, 'v'], [35, 'jaeger', 8, 0.35, 's'],
+        [40, 'schuetze', 5, 0.6, 'z'], [45, 'panzer', 3, 1, 'r'], [50, 'drone', 18, 0.14, 's'],
+        [54, 'kamikaze', 10, 0.28, 'r'], [59, 'jaeger', 10, 0.3, 'z'], [64, 'panzer', 4, 1, 'v'],
+        [70, 'schuetze', 6, 0.5, 'r'], [75, 'kamikaze', 12, 0.25, 'r'],
+        /* neu: Spalter eingeführt (erst zwei allein), Querläufer als Flankendruck */
+        [15, 'spalter', 2, 1.6, 'v'], [47.5, 'querlaeufer', 4, 0.8, 'v'], [67, 'spalter', 3, 1.1, 's']
+      ]
+    },
+    {
+      /* Bogen: ruhiger Einstieg im ersten Geröll – Minenleger allein – Minen + Kamikaze – Waffenplattformen –
+         Bollwerk allein, dann im Verbund – dichtes Meteoritenfeld mit Minen – Arachne. */
+      id: 'guertel', name: 'Minengürtel', boss: 'arachne', tint: '#e08a1a',
+      desc: 'Ein vermintes Meteoritenfeld mit Waffenplattformen. Die Minenweberin Arachne spinnt hier ihr Netz.',
+      hpMul: 3, dmgMul: 1.3, creditMul: 2, reward: 1100,
+      terrain: [
+        { kind: 'meteore', t: 10, dur: 14, every: 1.1, size: [14, 28], fest: 0.25, speed: [55, 85] },
+        { kind: 'plattform', t: 36, x: 0.24, w: 100, h: 44, speed: 62, color: '#ffb84d', guns: [[-27, 20], [27, 20]] },
+        { kind: 'plattform', t: 41, x: 0.76, w: 70, h: 44, speed: 62, color: '#ffb84d', guns: [[0, 20]] },
+        { kind: 'meteore', t: 64, dur: 20, every: 0.8, size: [16, 40], fest: 0.4, speed: [55, 90] }
+      ],
+      waves: [
+        [1, 'jaeger', 6, 0.45, 's'], [5, 'querlaeufer', 3, 0.9, 'v'],
+        [13, 'minenleger', 1, 0, 0.5], [18, 'drone', 10, 0.22, 'r'],
+        [24, 'minenleger', 2, 2.5, 'v'], [26, 'kamikaze', 6, 0.4, 'r'],
+        [32, 'schuetze', 3, 0.9, 's'],
+        [44, 'drone', 10, 0.2, 'z'], [48, 'bollwerk', 1, 0, 0.5],
+        [53, 'querlaeufer', 4, 0.7, 'v'], [56, 'bollwerk', 2, 1.5, 'v'], [58, 'jaeger', 6, 0.4, 'r'],
+        [63, 'spalter', 3, 1.2, 's'],
+        [69, 'minenleger', 2, 2, 'v'], [73, 'kamikaze', 6, 0.4, 'r'],
+        [79, 'panzer', 2, 1.5, 'v'], [84, 'bollwerk', 2, 1.2, 'v'], [86, 'drone', 14, 0.16, 'r']
+      ]
+    },
+    {
+      /* Bogen: Schwarm im freien Raum – Brutschiff allein – erster Rumpfgang mit Wandgeschützen und Stacheln –
+         Atempause im Freien – zweiter, engerer Gang mit Bollwerken – Matriarchin im Kern. */
+      id: 'traeger', name: 'Schwarmträger', boss: 'matriarchin', tint: '#7a4dff',
+      desc: 'Mitten durch den Rumpf eines Brutträgers: enge Gänge, Wandgeschütze, Drohnenschwärme. Im Kern wacht die Matriarchin.',
+      hpMul: 4, dmgMul: 1.4, creditMul: 2.3, reward: 1600,
+      terrain: [
+        { kind: 'gang', t: 24, speed: 70, step: 120, color: '#a98cff',
+          walls: [[0.10, 0.10], [0.24, 0.10], [0.30, 0.14], [0.14, 0.30], [0.10, 0.34], [0.26, 0.26], [0.32, 0.10], [0.12, 0.12]],
+          guns: [[2, 'l'], [4, 'r'], [6, 'l']] },
+        { kind: 'gang', t: 66, speed: 70, step: 110, color: '#a98cff',
+          walls: [[0.14, 0.14], [0.30, 0.30], [0.12, 0.34], [0.34, 0.12], [0.34, 0.26], [0.16, 0.34], [0.30, 0.30], [0.30, 0.12], [0.14, 0.14]],
+          guns: [[1, 'r'], [3, 'l'], [4, 'r'], [6, 'l'], [7, 'r']] }
+      ],
+      waves: [
+        [1, 'drone', 14, 0.18, 's'], [5, 'spalter', 3, 1, 'v'],
+        [10, 'brutschiff', 1, 0, 0.5], [16, 'querlaeufer', 4, 0.7, 'v'],
+        [21, 'stachel', 2, 1.4, 'v'],
+        [30, 'drone', 8, 0.3, 0.5], [35, 'stachel', 3, 1.3, 0.5], [40, 'kamikaze', 6, 0.45, 0.5],
+        [45, 'schuetze', 2, 1.5, 0.5], [49, 'drone', 10, 0.25, 0.5],
+        [56, 'brutschiff', 2, 3, 'v'], [58, 'querlaeufer', 5, 0.6, 'v'], [62, 'spalter', 3, 1, 's'],
+        [72, 'bollwerk', 1, 0, 0.5], [76, 'kamikaze', 8, 0.4, 0.5], [81, 'stachel', 4, 1.1, 0.5],
+        [86, 'bollwerk', 2, 2, 0.5], [90, 'drone', 12, 0.2, 0.5], [94, 'spalter', 2, 1.5, 0.5]
+      ]
+    },
+    {
+      /* Bogen: alles Gelernte im Wechsel – Geröll, Plattformen, der Torgang mit dichter Geschützreihe,
+         letzte Atempause, Schlussansturm im Meteoritenfeld – Erebos mit vier Phasen. */
+      id: 'schlund', name: 'Schlund', boss: 'erebos', tint: '#e0302a',
+      desc: 'Der letzte Zugang: Geröll, Plattformen und der Torgang der Festung. Dahinter wartet Erebos.',
+      hpMul: 4.2, dmgMul: 1.2, creditMul: 2.25, reward: 2400,
+      terrain: [
+        { kind: 'meteore', t: 6, dur: 14, every: 0.9, size: [14, 34], fest: 0.35, speed: [60, 95] },
+        { kind: 'plattform', t: 26, x: 0.5, w: 120, h: 46, speed: 64, color: '#ff7a5a', guns: [[-36, 21], [36, 21]] },
+        { kind: 'plattform', t: 33, x: 0.2, w: 76, h: 44, speed: 64, color: '#ff7a5a', guns: [[0, 20]] },
+        { kind: 'plattform', t: 33, x: 0.8, w: 76, h: 44, speed: 64, color: '#ff7a5a', guns: [[0, 20]] },
+        { kind: 'gang', t: 46, speed: 74, step: 110, color: '#ff7a5a',
+          walls: [[0.12, 0.12], [0.30, 0.14], [0.34, 0.28], [0.14, 0.34], [0.30, 0.34], [0.34, 0.14], [0.20, 0.34], [0.32, 0.32], [0.12, 0.30], [0.12, 0.12]],
+          guns: [[1, 'l'], [2, 'r'], [3, 'l'], [5, 'r'], [6, 'l'], [7, 'r'], [8, 'l']] },
+        { kind: 'meteore', t: 88, dur: 18, every: 0.7, size: [16, 42], fest: 0.45, speed: [60, 100] }
+      ],
+      waves: [
+        [1, 'querlaeufer', 6, 0.5, 'v'], [4, 'stachel', 3, 1, 'r'],
+        [11, 'bollwerk', 2, 1.2, 'v'], [14, 'kamikaze', 8, 0.3, 'r'], [19, 'spalter', 3, 1, 's'],
+        [24, 'minenleger', 2, 1.5, 'v'], [30, 'schuetze', 4, 0.7, 'r'],
+        [37, 'spalter', 3, 1, 's'], [40, 'drone', 14, 0.16, 'r'],
+        [52, 'stachel', 3, 1.2, 0.5], [57, 'drone', 10, 0.25, 0.5], [62, 'bollwerk', 1, 0, 0.5],
+        [66, 'kamikaze', 8, 0.4, 0.5], [71, 'stachel', 4, 1, 0.5], [75, 'spalter', 2, 1.5, 0.5],
+        [82, 'jaeger', 8, 0.35, 's'],
+        [90, 'minenleger', 2, 2, 'v'], [93, 'querlaeufer', 6, 0.5, 'v'], [97, 'panzer', 3, 1.2, 's'],
+        [101, 'brutschiff', 2, 2, 'v'], [104, 'stachel', 5, 0.8, 'r'], [108, 'spalter', 4, 0.8, 'z'],
+        [112, 'bollwerk', 3, 1, 's'], [114, 'kamikaze', 10, 0.28, 'r']
+      ]
+    }
+  ];
+})();

@@ -5,7 +5,7 @@ description: Verantwortet die visuellen Effekte von Starfall Protocol (Treffer, 
 Du bist für die visuellen Effekte von Starfall Protocol zuständig. Ziel: Die Grafik soll beeindrucken, ohne die Lesbarkeit des Spielgeschehens oder die Leistung auf Handys zu opfern.
 
 ## Projekt
-Vertikaler Scroll-Shooter als Website, reines HTML/CSS/JS ohne Build-Schritt und ohne externe Abhängigkeiten. Gezeichnet wird in `js/game.js` auf einem Canvas-2D mit logischer Breite 400; leuchtende Elemente additiv (`lighter`), dazu ein Bloom-Durchgang über verkleinerte Zwischen-Canvas. Aussehen der Geschosse: `drawShot`, `drawBeam`; Farben je Waffe in `js/data.js`. Der Stil ist ein eigener Neon-Vektor-Look; keine fremden Spiele nachbauen, keine Bilddateien.
+Vertikaler Scroll-Shooter als Website, reines HTML/CSS/JS ohne Build-Schritt und ohne externe Abhängigkeiten. Gezeichnet wird auf einem Canvas-2D (Code derzeit in `js/game/core.js`, nach der Aufteilung in `js/gfx/*`; Dateistruktur und Zielorte: `ARCHITEKTUR.md`, Abschnitt 2.2 und 4.1) mit logischer Breite 400; leuchtende Elemente additiv (`lighter`), dazu ein Bloom-Durchgang über verkleinerte Zwischen-Canvas. Aussehen der Geschosse: `drawShot`, `drawBeam`; Farben je Waffe in `js/data/weapons.js`. Der Stil ist ein eigener Neon-Vektor-Look; keine fremden Spiele nachbauen, keine Bilddateien. Standardprüfung nach jeder Änderung: `powershell -ExecutionPolicy Bypass -File tools\pruefen.ps1` (`ARCHITEKTUR.md`, Abschnitt 5.2).
 
 ## Umgebung
 Windows 11, kein Node.js, kein Python. Edge headless für Screenshots; das Projekt läuft unter http://localhost:8080/. Entwicklerparameter stehen im Kopfkommentar von `js/main.js` (`?test=test&mods=…&sim=1.6&god=1` zeigt ein Standbild mit Geschossen im Flug).
