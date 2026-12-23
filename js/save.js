@@ -38,6 +38,8 @@
     s.unlocked = Math.min(SP.LEVELS.length, Math.max(1, Math.floor(+o.unlocked || 1)));
     if (o.completed && typeof o.completed === 'object')
       SP.LEVELS.forEach(function (l) { if (o.completed[l.id]) s.completed[l.id] = true; });
+    /* Kommen Missionen hinzu, schaltet eine bereits abgeschlossene letzte Mission die nächste frei. */
+    while (s.unlocked < SP.LEVELS.length && s.completed[SP.LEVELS[s.unlocked - 1].id]) s.unlocked++;
 
     Object.keys(SP.SHIPS).forEach(function (id) {
       const src = o.ships && o.ships[id];
