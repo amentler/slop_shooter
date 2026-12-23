@@ -10,6 +10,7 @@
     SP.load();
     SP.game.init();
     SP.ui.init();
+    SP.syncDev();   // Entwicklermodus aus dem geladenen Spielstand (js/dev.js)
 
     /* Entwicklerhilfe über die Adresszeile. Sobald einer dieser Parameter gesetzt ist, wird NICHT gespeichert.
          ?test=0            Mission 1 direkt starten (?test=test = Testgelände)
@@ -26,7 +27,7 @@
                             s|<Platz> = Waffe in diesem Platz (0 = Platz 1, 5 = Co-Pilot), u|rate bzw. u|crit = Upgrade.
                             Braucht ?view=werkstatt. Die Platznummer ist der Eintrag der Liste save.slots, nicht die Nummer der
                             Fassung am Schiff (Eintrag 0 = Hauptfassung, siehe SP.mountOrder).
-         ?tab=haendler      öffnet in der Werkstatt den Reiter lager | werkbank | haendler (js/dev.js; schaltet das Speichern nicht ab)
+         ?tab=haendler      öffnet in der Werkstatt den Reiter lager | werkbank | buch | haendler; dazu ?bank=, ?recipes=, ?dev=, ?build= (js/dev.js; schaltet das Speichern nicht ab)
          ?seed=7            fester Zufall für ?test=…: Math.random wird unmittelbar vor dem Missionsstart durch einen festen
                             Zufallsgenerator (SP.rng) ersetzt. Der Zeitraffer (?sim=…) wird direkt nach dem Start gerechnet, ohne
                             ein Bild in Echtzeit davor; mit gleichem seed und gleicher Fenstergröße liefert er denselben Seitentitel.
@@ -324,14 +325,15 @@
 
     /* V4: Fusion kostet nichts – Geld kosten nur die Basiswaffen */
     const realFuse = SP.fuse;
+    SP.learn('rail'); SP.learn('prisma');   // das Rezeptbuch baut nur Bekanntes
     clear({ 'laser:1': 1, 'gewehr:1': 1 }); s.credits = 1000;
     SP.fuse = function () { return false; };
-    press('fuse', 'rail');
+    SP.act.fuse('rail');
     SP.fuse = realFuse;
     ok('V4 gescheiterte Fusion ändert nichts', s.credits === 1000 && n('laser:1') === 1 && n('gewehr:1') === 1);
-    s.credits = 0; press('fuse', 'rail');
+    s.credits = 0; SP.act.fuse('rail');
     ok('V4 Fusion gelingt ohne Credits', s.credits === 0 && n('rail:1') === 1 && !n('laser:1') && !n('gewehr:1'));
-    clear({ 'laser:1': 1, 'gewehr:1': 1, 'streu:1': 1 }); s.credits = 1000; press('fuse', 'rail'); press('fuse', 'prisma');
+    clear({ 'laser:1': 1, 'gewehr:1': 1, 'streu:1': 1 }); s.credits = 1000; SP.act.fuse('rail'); SP.act.fuse('prisma');
     ok('V4 Zweier- und Dreifach-Fusion lassen die Credits unverändert', s.credits === 1000 && n('prisma:1') === 1 && !n('rail:1') && SP.FUSE_FEE === undefined);
 
     /* H: Handlungen (SP.act) – prüfen, ändern, speichern, melden; scheitert eine Handlung, bleibt der Spielstand, wie er war */
@@ -554,7 +556,7 @@
     SP.ui.show('werkstatt');
     const dq = function (q) { return document.querySelector(q); };
     const d1 = document.querySelectorAll('.dock-bay .sock').length === 5 && !!dq('.dock-bay canvas.dock-cv') && !!dq('.sock.main.full[data-drop="s|0"][data-m="1"]') && !dq('.sock.full:not(.main)') &&
-      dq('#panel-title').textContent === 'Dock · Corsair' && !!dq('.dock-stats') && document.querySelectorAll('.dock-pane').length === 3;
+      dq('#panel-title').textContent === 'Dock · Corsair' && !!dq('.dock-stats') && document.querySelectorAll('.dock-pane').length === 2;
     const d2 = tap('.tile[data-act="selW"][data-arg="laser:1"]') && !!dq('.dock-bay.arm') && tap('.sock[data-drop="s|3"]');
     ok('D Dock: Fassungen am Schiff, die erste Waffe sitzt in der Hauptfassung; Tipp auf Waffe, dann auf leere Fassung rüstet dort aus', d1 && d2 && s.slots[3] === 'laser:1' && !!dq('.sock.full.sel[data-drop="s|3"][data-m="2"]') && noDup());
     const d3 = tap('[data-act="clearSlot"][data-arg="3"]') && s.slots[3] === null && tap('#ws-detail [data-act="selNone"]') && tap('.sock[data-drop="s|2"]') && !!dq('.sock.sel[data-drop="s|2"]:not(.full)') && !!dq('#ws-detail [data-act="buyWcool"][data-arg="2"]');
@@ -837,6 +839,147 @@
       }
     } catch (e) { g.ausnahme = false; }
     ok('G Erstattung verlorener Geräte, Fehler bei: ' + Object.keys(g).filter(function (k) { return !g[k]; }).join(', '), Object.keys(g).length === 8 && Object.keys(g).every(function (k) { return g[k]; }));
+    /* W: Werkbank, Rezepte, Händler-Regal, Verkauf, Entwicklermodus (WERKSTATT.md 6, WAFFEN.md 4) */
+    const MD = SP.MODULES, bench = SP.ui.bench, all$ = function (q) { return document.querySelectorAll(q).length; };
+    SP.resetSave(); s = SP.save;
+    ok('W neuer Spielstand kennt kein Rezept', Object.keys(s.recipes).length === 0 && SP.knownRecipes().length === 0 && s.dev === false && s.offer.length === 0 &&
+      SP.recipeList().length === Object.keys(MD).filter(function (id) { return MD[id].from; }).length);
+    clear({ 'laser:1': 2, 'gewehr:1': 1, 'gewehr:2': 1, 'pistole:1': 1, 'laser:10': 2 }); s.recipes = {};
+    const W_c1 = SP.combine('laser:1', 'laser:1'), W_c2 = SP.combine('laser:1', 'gewehr:1'), W_c3 = SP.combine('laser:1', 'gewehr:2'), W_c4 = SP.combine('laser:1', 'pistole:1'),
+      W_c5 = SP.combine('laser:10', 'laser:10'), W_c6 = SP.combine('rail:1', 'photon:1'), W_c7 = SP.combine('laser:1', 'laser:2');
+    ok('W Ergebnisabfrage: Stufe, unbekannte Fusion', W_c1.ok && W_c1.kind === 'level' && W_c1.key === 'laser:2' && W_c1.known && W_c2.ok && W_c2.kind === 'fusion' && W_c2.id === 'rail' && W_c2.key === 'rail:1' && !W_c2.known);
+    ok('W Ergebnisabfrage: ungültig mit Grund', !W_c3.ok && W_c3.why === 'level' && /Stufen/.test(W_c3.text) && W_c4.why === 'solo' && /Pistole/.test(W_c4.text) && W_c5.why === 'max' && W_c6.why === 'nofusion' && !!W_c6.text && W_c7.why === 'level');
+    s.credits = 0; was = snap(); r = act.craft('laser:1', 'pistole:1');
+    ok('W ungültige Kombination verbraucht nichts', !r.ok && r.why === 'solo' && !!r.text && snap() === was && act.craft('laser:1', 'gewehr:2').why === 'level' && act.craft('kanone:1', 'laser:1').why === 'none' && snap() === was);
+    r = act.craft('laser:1', 'gewehr:1');
+    ok('W Bauen enthüllt das Rezept und trägt es ein, kostenlos', r.ok && r.fresh && r.kind === 'fusion' && r.key === 'rail:1' && SP.knows('rail') && s.credits === 0 && SP.combine('laser:1', 'gewehr:1').known && n('laser:1') === 1 && n('gewehr:1') === 0);
+    SP.invAdd('gewehr', 1, 1); r = act.craft('laser:1', 'gewehr:1');
+    const W_wk = r.ok && !r.fresh && n('rail:1') === 2; r = act.craft('rail:1', 'rail:1');
+    ok('W bekanntes Rezept ist nicht mehr neu; zwei gleiche ergeben die nächste Stufe', W_wk && r.ok && r.kind === 'level' && r.key === 'rail:2' && !r.fresh);
+    clear({ 'rail:1': 1 }); s.recipes = {};
+    const W_bd = SP.breakdown('rail:1'); r = act.unfuse('rail:1');
+    ok('W Zerlegen verrät die Zutaten: Rezept wird bekannt', !W_bd.known && W_bd.unfuse.length === 2 && W_bd.split === null && SP.breakdown('rail:3').split === 'rail:2' && r.ok && r.fresh && SP.knows('rail') && n('rail:1') === 0);
+    s.recipes = {};
+    ok('W Besitz = bekannt (gefundene Waffe)', act.collectWeapon('photon', 1).ok && SP.knows('photon') && !SP.knows('rail') && act.learn('rail').ok && act.learn('rail').why === 'known' && act.learn('laser').why === 'none');
+    const oldOk = SP.importSave(JSON.stringify({ v: 3, eco: 1, credits: 5, inv: { 'rail:2': 1, 'laser:1': 1, 'prisma:1': 1 }, slots: ['prisma:1'], recipes: { photon: 1, nix: 1, pistole: 1, constructor: 1 }, offer: ['rail', 'flak', 'flak', 'nix', 7] }));
+    s = SP.save;
+    ok('W alter Stand kennt die Rezepte seiner Waffen; recipes und offer werden geprüft übernommen', oldOk && SP.knows('rail') && SP.knows('prisma') && SP.knows('photon') && SP.knownRecipes().length === 3 && s.offer.join() === 'flak' && s.dev === false && s.v === 4 &&
+      SP.importSave(SP.exportSave()) && SP.knownRecipes().length === 3 && SP.save.offer.join() === 'flak');
+    SP.resetSave(); s = SP.save; s.credits = 4000;
+    const W_pair = function (id) { return MD[id].from.length === 2; }, W_open0 = function (id) { return MD[id].from.every(function (b) { return MD[b].unlock === 0; }); };
+    const of1 = SP.offer(), W_uniq = function (a) { return a.every(function (x, i) { return a.indexOf(x) === i; }); };
+    ok('W Händler bietet 10 verschiedene unbekannte Rezepte, freigeschaltete zuerst, mindestens 5 Zweier', of1.length === 10 && SP.RECIPE_OFFER.size === 10 && W_uniq(of1) && of1.every(function (id) { return SP.recipeOf(id) && !SP.knows(id); }) &&
+      of1.every(W_open0) && of1.filter(W_pair).length >= 5 && s.offer.join() === of1.join() && SP.offer().join() === of1.join());
+    r = act.buyRecipe(of1[0]);
+    const of2 = SP.offer(), W_other = SP.recipeList().filter(function (id) { return !SP.knows(id) && of2.indexOf(id) < 0; })[0];
+    ok('W Rezeptkauf: Festpreis 1 500, sofort bekannt, Angebot rückt nach', r.ok && r.cost === 1500 && SP.RECIPE_PRICE === 1500 && s.credits === 2500 && SP.knows(of1[0]) && of2.length === 10 && W_uniq(of2) && of2.indexOf(of1[0]) < 0 &&
+      of1.slice(1).every(function (id) { return of2.indexOf(id) >= 0; }));
+    s.credits = 1499; was = snap();
+    ok('W Rezeptkauf scheitert ohne Credits, für Bekanntes und für nicht Angebotenes', act.buyRecipe(of2[0]).why === 'credits' && snap() === was && act.buyRecipe(of1[0]).why === 'known' && act.buyRecipe(W_other).why === 'nooffer' && act.buyRecipe('laser').why === 'none' && snap() === was);
+s.recipes = {}; s.offer = []; SP.recipeList().slice(7).forEach(function (id) { SP.learn(id); });
+    const W_few = SP.offer().length; SP.recipeList().forEach(function (id) { SP.learn(id); });
+    ok('W mit 7 unbekannten zeigt das Angebot 7, mit keinem keines', W_few === 7 && SP.offer().length === 0);
+    s.recipes = {}; s.inv = { 'kanone:1': 1, 'gewehr:1': 1, 'streu:1': 1, 'blase:1': 1, 'welle:2': 1 };
+    const W_rng0 = SP.rng, W_roll = function (seed0) { let sd = seed0; SP.rng = function () { sd = (sd * 1103515245 + 12345) % 2147483648; return sd / 2147483648; }; act.missionEnd({ idx: 0, win: false, credits: 0 }); SP.rng = W_rng0; return s.offer.slice(); };
+    const W_o1 = W_roll(5), W_o2 = W_roll(5), W_o3 = W_roll(9), W_mine = function (id) { return MD[id].from.every(function (b) { return ['kanone', 'gewehr', 'streu', 'blase', 'welle'].indexOf(b) >= 0; }); };
+    s.offer = ['x']; act.missionEnd({ idx: 'test', win: true, credits: 0 });
+    ok('W Angebot wird nach jedem Flug über SP.rng neu gezogen, mindestens 6 mit dem Besitz baubar', W_o1.length === 10 && W_o1.join() === W_o2.join() && W_o1.join() !== W_o3.join() && W_o1.filter(W_mine).length >= 6 && W_o3.filter(W_mine).length >= 6 && s.offer.join() === 'x');
+    /* Angebot zum Bauen (SP.quote) und sein Vollzug (act.build) */
+    clear({ 'laser:2': 1, 'gewehr:2': 2, 'streu:2': 1, 'laser:1': 1, 'gewehr:1': 1 }); s.recipes = {}; s.offer = []; s.slots[0] = 'gewehr:2'; s.credits = 100000; s.completed = {};
+    const W_b0 = act.build({ make: 'rail:1' }).why === 'unknown' && SP.quote({ make: 'nix:1' }).why === 'none' && SP.quote({ make: 'laser:1' }).why === 'locked' && SP.quote({ raise: 'laser:9' }).why === 'none';
+    s.completed = { 0: 1 }; SP.learn('rail'); SP.learn('prisma');
+    let W_q = SP.quote({ make: 'rail:1' });
+    const W_b1 = W_q.ok && W_q.price === 0 && W_q.uses.length === 2 && W_q.buys.length === 0 && W_q.key === 'rail:1';
+    W_q = SP.quote({ make: 'prisma:2' }); r = act.build({ make: 'prisma:2' });
+    ok('W Angebot: nur Bekanntes; Lager geht vor Kauf, der Zwischenschritt wird mitgebaut, Ausgerüstetes bleibt', W_b0 && W_b1 && W_q.ok && W_q.price === 0 && r.ok && r.key === 'prisma:2' && r.price === 0 && n('prisma:2') === 1 && n('gewehr:2') === 1 && s.slots[0] === 'gewehr:2' &&
+      n('laser:2') === 0 && n('streu:2') === 0 && n('laser:1') === 1 && s.credits === 100000);
+    W_q = SP.quote({ make: 'rail:2' }); r = act.build({ make: 'rail:2' });
+    ok('W Angebot = Abbuchung: gemischt aus Lager und Kauf, andere Fusionen und Ausgerüstetes unberührt', W_q.ok && W_q.price === MD.laser.price + MD.gewehr.price && W_q.uses.length === 2 && W_q.buys.length === 2 && r.ok && r.price === W_q.price && s.credits === 100000 - W_q.price &&
+      n('rail:2') === 1 && n('laser:1') === 0 && n('gewehr:1') === 0 && n('gewehr:2') === 1 && s.slots[0] === 'gewehr:2' && n('prisma:2') === 1);
+    W_q = SP.quote({ make: 'rail:1' }); s.credits = W_q.price - 1; was = snap();
+    ok('W zu wenig Credits: nichts ändert sich', W_q.price === MD.laser.price + MD.gewehr.price && SP.quote({ make: 'rail:1' }).why === 'credits' && act.build({ make: 'rail:1' }).why === 'credits' && snap() === was);
+    clear({ 'laser:1:1:0': 1, 'laser:1': 1 }); s.credits = 50000;
+    W_q = SP.quote({ raise: 'laser:1' }); r = act.build({ raise: 'laser:1:1:0' });
+    ok('W Waffen mit Upgrades sind keine Zutat; die aufgewertete behält ihre', W_q.ok && W_q.price === MD.laser.price && W_q.uses.length === 0 && r.ok && r.price === 0 && r.key === 'laser:2:1:0' && n('laser:2:1:0') === 1 && n('laser:1') === 0 && s.credits === 50000 && s.ups.rate === SP.save.ups.rate);
+    clear({ 'kanone:1:0:2': 1, 'pistole:1': 1 }); s.slots[1] = 'kanone:1:0:2'; s.credits = 50000;
+    r = act.build({ raise: 'kanone:1:0:2', slot: 1 });
+    ok('W ausgerüstete Waffe steigt an ihrem Platz auf', r.ok && r.price === MD.kanone.price && s.slots[1] === 'kanone:2:0:2' && n('kanone:2:0:2') === 1 && n('kanone:1:0:2') === 0 && s.credits === 50000 - MD.kanone.price && n('pistole:1') === 1);
+    clear({ 'laser:3': 1, 'laser:2': 1, 'laser:1': 1 }); s.credits = 50000;
+    W_q = SP.quote({ raise: 'laser:3' }); r = act.build({ raise: 'laser:3' });
+    const W_m1 = W_q.ok && W_q.price === MD.laser.price && W_q.uses.length === 2 && r.ok && r.key === 'laser:4' && Object.keys(s.inv).join() === 'laser:4' && s.credits === 50000 - MD.laser.price;
+    W_q = SP.quote({ make: 'laser:4' });
+    ok('W mehrstufiger Aufbau aus gemischten Stufen; aus dem Nichts 2^(Stufe−1) Basiswaffen', W_m1 && W_q.ok && W_q.price === 8 * MD.laser.price && W_q.buys[0].n === 8 && W_q.uses.length === 0 && SP.quote({ raise: 'laser:4' }).price === 8 * MD.laser.price &&
+      !SP.quote({ make: 'laser:' + (SP.WEAPON_MAX_LVL + 1) }).ok && SP.quote({ raise: 'laser:' + SP.WEAPON_MAX_LVL }).why === 'none');
+    s.ups = { rate: 1, crit: 0 }; s.credits = 5000;
+    const W_p0 = SP.quote({ up: 'rate', key: 'laser:4' }).price; r = act.build({ up: 'rate', key: 'laser:4' });
+    const W_p1 = W_p0 === 0 && r.ok && r.key === 'laser:4:1:0' && s.ups.rate === 0 && s.credits === 5000;
+    r = act.build({ up: 'rate', key: 'laser:4:1:0' });
+    const W_p2 = r.ok && r.price === 1700 && SP.upPrice('rate', 0) === 1500 && SP.upPrice('crit', 2) === 1000 && r.key === 'laser:4:2:0' && s.credits === 3300 && s.ups.rate === 0;
+    r = act.build({ up: 'crit', key: 'laser:4:2:0' }); s.credits = 899; was = snap();
+    ok('W Upgrade an der Waffe: erst aus dem Lager, sonst gekauft (Preis steigt je eingebautem)', W_p1 && W_p2 && r.ok && r.price === 800 && r.key === 'laser:4:2:1' && act.build({ up: 'crit', key: 'laser:4:2:1' }).why === 'credits' && snap() === was);
+    const W_so = SP.shopOpen; SP.shopOpen = function () { return false; }; s.credits = 90000; s.inv['kanone:1'] = 2; was = snap();
+    const W_zu = SP.quote({ up: 'crit', key: 'laser:4:2:1' }).why === 'closed' && act.build({ make: 'laser:1' }).why === 'closed' && act.sell('kanone:1').why === 'closed' && snap() === was && SP.quote({ raise: 'kanone:1' }).ok;
+    SP.shopOpen = W_so;
+    ok('W ohne Händler (SP.shopOpen) geht nur, was das Lager hergibt', W_zu && SP.shopOpen() === true);
+    clear({ 'laser:1': 1, 'gewehr:1': 1 }); s.slots[0] = 'laser:1'; s.recipes = {};
+    ok('W steckt die Zutat im Schiff, fragt die Werkbank nach', SP.combineUsesEquipped('laser:1', 'gewehr:1') && (s.slots[0] = null, !SP.combineUsesEquipped('laser:1', 'gewehr:1')) && SP.combineUsesEquipped('gewehr:1', 'gewehr:1'));
+    /* Verkaufen */
+    clear({ 'laser:2:1:1': 1, 'rail:3': 1, 'pistole:1': 1 }); s.ups = { rate: 1, crit: 0 }; s.credits = 0;
+    const W_vL = SP.roundPrice(0.5 * MD.laser.price * 2), W_vR = SP.roundPrice(0.5 * (MD.gewehr.price + MD.laser.price) * 4);
+    ok('W Verkaufswert: halber Kaufpreis der Basiswaffen, je Stufe doppelt', SP.SELL === 0.5 && W_vL > 0 && SP.sellValue('laser:2:1:1') === W_vL && SP.sellValue('rail:3') === W_vR && SP.sellValue('pistole:1') === SP.roundPrice(MD.pistole.price / 2) && SP.sellValue('nix:1') === 0);
+    r = act.sell('laser:2:1:1');
+    ok('W Verkauf schreibt den Erlös gut, eingebaute Upgrades kommen zurück', r.ok && r.gain === W_vL && s.credits === W_vL && n('laser:2:1:1') === 0 && s.ups.rate === 2 && s.ups.crit === 1);
+    r = act.sell('rate', 2);
+    ok('W lose Upgrades bringen einen festen Erlös', r.ok && r.gain === 2 * SP.UP_SELL && s.credits === W_vL + 2 * SP.UP_SELL && s.ups.rate === 0 && act.sell('rate').why === 'none' && act.sell('nix:1').why === 'none' && act.sell('rail:3', 2).why === 'none');
+    s.slots[0] = 'pistole:1'; was = snap();
+    const W_l1 = act.sell('pistole:1').why === 'last' && snap() === was && act.sell('rail:3').ok && n('rail:3') === 0;
+    ok('W die letzte Waffe des Schiffs wird nicht verkauft', W_l1 && act.sell('pistole:1').why === 'last' && n('pistole:1') === 1 && s.slots[0] === 'pistole:1');
+    clear({ 'kanone:1': 2, 'laser:1': 1 }); s.slots[0] = 'kanone:1'; s.slots[1] = 'laser:1';
+    const e1s = act.sell('kanone:1').ok && s.slots[0] === 'kanone:1' && n('kanone:1') === 1;
+    ok('W ein ausgerüstetes Exemplar geht erst weg, wenn kein freies mehr da ist', e1s && act.sell('kanone:1').ok && s.slots[0] === null && s.slots[1] === 'laser:1' && act.sell('laser:1').why === 'last');
+    /* Entwicklermodus */
+    SP.resetSave(); s = SP.save;
+    const W_df = SP.devForce; SP.devForce = null;
+    const W_d0 = SP.dev(), W_g0 = act.devGive('rail').why;
+    act.setDev(true);
+    const W_d1 = SP.dev() && document.body.classList.contains('devmode') && SP.importSave(SP.exportSave()) && SP.save.dev === true;
+    s = SP.save; SP.ui.show('werkstatt'); SP.ui.wsTab('buch');
+    const devN = all$('[data-act="devRecipe"]'), menuT = getComputedStyle(document.querySelector('#scr-menu [data-arg="test"]')).display;
+    SP.devForce = false; SP.ui.render();
+    const W_d2 = SP.dev() === false && all$('[data-act="devRecipe"]') === 0;
+    SP.devForce = null; act.setDev(false); SP.ui.render();
+    ok('W Entwicklermodus: aus = keine Rezeptliste, kein Testgelände; an = alle Rezepte; ?dev= geht vor', W_d0 === false && W_g0 === 'locked' && W_d1 && devN === SP.recipeList().length && menuT !== 'none' && W_d2 && !SP.dev() && !document.body.classList.contains('devmode') &&
+      all$('[data-act="devRecipe"]') === 0 && getComputedStyle(document.querySelector('#scr-menu [data-arg="test"]')).display === 'none' && act.build({ make: 'rail:1' }).why === 'unknown');
+    SP.devForce = W_df;
+    /* … und über die Oberfläche */
+    clear({ 'laser:1': 1, 'gewehr:1': 1, 'pistole:1': 1 }); s.recipes = {}; bench.set(null, null); SP.ui.wsTab('werkbank');
+    const W_u0 = all$('.b-sock') === 2 && all$('.b-sock.full') === 0 && all$('[data-act="fuse"]') === 0;
+    const W_u1 = tap('[data-act="benchTile"][data-arg="laser:1"]') && tap('[data-act="benchTile"][data-arg="pistole:1"]'), W_u1b = all$('.b-out.s-bad') === 1 && !!document.querySelector('.b-act [data-act="benchGo"]:disabled');
+    const W_u2 = tap('.b-sock[data-arg="b"]') && all$('.b-sock.full') === 1 && tap('[data-act="benchTile"][data-arg="gewehr:1"]') && all$('.b-out.s-unknown') === 1 && n('laser:1') === 1 && n('gewehr:1') === 1;
+    const W_u3 = tap('.b-act [data-act="benchGo"]');
+    ok('W Werkbank: Tipp-Tipp legt auf, Antippen legt zurück, Ungültiges ist begründet, „?" bis zum Bauen, dann Enthüllung', W_u0 && W_u1 && W_u1b && W_u2 && W_u3 && n('rail:1') === 1 && SP.knows('rail') && all$('.b-out.fresh') === 1 && all$('.b-sock.full') === 0);
+    s.completed = { 0: 1 }; SP.ui.wsTab('kaufen');
+    const W_k0 = tap('.recs.built [data-act="pickRecipe"][data-arg="rail"]') && bench.state().shop === 'waffen' && all$('.recs.built .tile') === 1 && all$('[data-act="devRecipe"]') === 0 && document.querySelector('.b-count').textContent.indexOf('1 von ' + SP.recipeList().length) === 0;
+    s.credits = 9000; s.completed = { 0: 1 }; SP.ui.render();
+    const W_k1 = all$('.b-pick') === 1 && document.querySelector('.recs.built .t-price').textContent.indexOf(String(MD.laser.price + MD.gewehr.price).slice(0, 1)) >= 0 && tap('[data-act="pickLvl"][data-arg="1"]') && bench.state().pick.lvl === 2 && tap('[data-act="pickLvl"][data-arg="-1"]');
+    const W_k2 = tap('[data-act="pickBuild"]') && n('rail:1') === 2 && s.credits === 9000 - MD.laser.price - MD.gewehr.price;
+    SP.ui.wsTab('lager'); tap('[data-act="selW"][data-arg="rail:1"]');
+    const W_k3 = tap('[data-act="raiseW"][data-arg="rail:1"]') && n('rail:2') === 1 && n('rail:1') === 0 && all$('.detail .raise') === 1 && tap('[data-act="upAdd"][data-arg="crit|rail:2"]') && n('rail:2:0:1') === 1;
+    ok('W Händler baut Entdecktes fertig (Preis auf der Kachel, Blatt mit Stufe); im Detailblatt Stufe und Upgrade direkt kaufen', W_k0 && W_k1 && W_k2 && W_k3 && all$('.dock-tab') === 2);
+    clear({ 'laser:1': 1, 'gewehr:1': 1 }); s.slots[0] = 'laser:1'; bench.set('laser:1', 'gewehr:1'); SP.ui.wsTab('werkbank');
+    const W_q1 = all$('.b-out.s-known') === 1 && tap('.b-act [data-act="benchGo"]'), W_q2 = n('laser:1') === 1 && all$('[data-act="benchYes"]') === 1;
+    tap('[data-act="benchNo"]'); const W_q3 = n('laser:1') === 1 && all$('[data-act="benchYes"]') === 0;
+    tap('.b-act [data-act="benchGo"]'); tap('[data-act="benchYes"]');
+    ok('W ausgerüstete Zutat: Rückfrage im Feld, erst die Bestätigung verbraucht sie', W_q1 && W_q2 && W_q3 && n('rail:1') === 1 && n('laser:1') === 0 && s.slots[0] === 'rail:1');
+    s.credits = 5000; s.recipes = {}; s.offer = []; SP.ui.wsTab('regal');
+    const W_sh = all$('[data-act="buyRecipe"]'), W_first = W_sh ? document.querySelector('[data-act="buyRecipe"]').dataset.arg : '';
+    tap('[data-act="buyRecipe"][data-arg="' + W_first + '"]');
+    const W_sh2 = SP.knows(W_first) && s.credits === 3500 && all$('[data-act="buyRecipe"]') === 10;
+    clear({ 'laser:1': 2 }); s.slots[0] = 'laser:1'; s.credits = 0; SP.ui.wsTab('verkauf');
+    tap('[data-act="sellTile"][data-arg="w|laser:1"]'); const W_z1 = n('laser:1') === 2 && all$('.sellzone.armed') === 1; tap('#sellzone');
+    ok('W Händler: Regal mit 10 Rezepten, Kauf rückt nach; Verkaufen in zwei Schritten', W_sh === 10 && W_sh2 && W_z1 && n('laser:1') === 1 && s.credits === SP.sellValue('laser:1') && all$('.sellzone.armed') === 0);
+    bench.shop('waffen'); SP.ui.wsTab('lager'); SP.ui.show('menu');
+
     SP.resetSave();
     ok('E neuer Spielstand: Startkapital 3 000, ohne Umrechnung', SP.save.credits === 3000 && SP.START_CREDITS === 3000 && SP.save.eco === SP.ECO.v && (SP.resetSave(), SP.save.credits === 3000));
     s = SP.save;

@@ -4,6 +4,10 @@
           'full'    – kein freier Platz      'none'   – das Gemeinte gibt es nicht (Waffe, Exemplar, Upgrade, Platz, Gerät)
           'level'   – Stufe passt nicht      'nofusion' – aus diesen Waffen entsteht keine Fusion
           'max'     – schon vorhanden oder schon auf der höchsten Stufe
+          'unknown' – Rezept nicht bekannt   'known' – Rezept schon bekannt   'nooffer' – nicht im Angebot des Händlers
+          'last'    – die letzte Waffe wird nicht verkauft
+          'solo'    – diese Waffe lässt sich nie fusionieren (Begründung als text, siehe SP.combine)
+          'closed'  – der Händler ist nicht erreichbar (SP.shopOpen)
           'leicht'  – die Waffe passt nicht in diese Fassung: leichte Fassungen tragen keine aufladende Waffe */
 (function () {
   'use strict';
@@ -139,7 +143,83 @@
     if (pa.lvl !== pb.lvl) return no('level');
     return fused(id, pa.lvl, ka, kb);
   };
-  A.unfuse = function (k) { return SP.unfuse(k) ? done() : no('none'); };
+  /* Zerlegen verrät die Zutaten: fresh = das Rezept war bis dahin unbekannt. */
+  A.unfuse = function (k) {
+    const p = SP.parseKey(k), fresh = !!p && !!SP.recipeOf(p.id) && !SP.knows(p.id);
+    return SP.unfuse(k) ? done({ id: p.id, fresh: fresh }) : no('none');
+  };
+
+  /* ---------- Werkbank und Rezepte (Regeln in js/model/recipes.js) ---------- */
+  /* Baut aus den Exemplaren a und b, was SP.combine dafür nennt: nächste Stufe oder Fusion. Kostet nichts. Ein bis dahin
+     unbekanntes Rezept wird dabei bekannt (fresh). Scheitert es, wird nichts verbraucht; why kommt aus SP.combine
+     ('level', 'max', 'solo', 'nofusion', 'none') oder ist 'none', wenn die Exemplare nicht im Lager liegen. */
+  A.craft = function (a, b) {
+    const c = SP.combine(a, b);
+    if (!c.ok) return { ok: false, why: c.why, text: c.text };
+    if (!SP.combineInStock(a, b)) return no('none');
+    const fresh = c.kind === 'fusion' && !c.known;
+    const nk = c.kind === 'level' ? SP.merge(a, b) : SP.fuse(c.id, c.lvl, a, b);
+    if (!nk) return no('none');
+    return done({ key: nk, id: c.id, lvl: c.lvl, kind: c.kind, fresh: fresh });
+  };
+  /* Baut, hebt oder rüstet auf, was SP.quote(t) anbietet – genau dieses Angebot, unteilbar: Zutaten aus dem Lager,
+     Fehlendes vom Händler, eine Abbuchung. t und why siehe SP.quote. Liefert { key, price, uses, buys }. */
+  A.build = function (t) {
+    const q = SP.quote(t);
+    if (!q.ok) return { ok: false, why: q.why, price: q.price };
+    const fresh = !!(t.make && SP.recipeOf(SP.parseKey(t.make).id) && !SP.knows(SP.parseKey(t.make).id));
+    const nk = SP.fulfil(t, q);
+    return done({ key: nk, price: q.price, uses: q.uses, buys: q.buys, fresh: fresh });
+  };
+  /* Kauft ein Rezept aus dem Angebot des Händlers zum Festpreis; das Angebot rückt sofort nach.
+     why: 'known' – schon bekannt, 'nooffer' – steht nicht im Angebot, 'credits'. */
+  A.buyRecipe = function (rid) {
+    if (!SP.recipeOf(rid)) return no('none');
+    if (SP.knows(rid)) return no('known');
+    if (!SP.shopOpen()) return no('closed');
+    if (SP.offer().indexOf(rid) < 0) return no('nooffer');
+    return buy(SP.RECIPE_PRICE, function () { SP.learn(rid); SP.offer(); }, { id: rid });
+  };
+  /* Trägt ein Rezept als bekannt ein (Fund, Entwicklerhilfe). */
+  A.learn = function (rid) {
+    if (!SP.recipeOf(rid)) return no('none');
+    return SP.learn(rid) ? done({ id: rid }) : no('known');
+  };
+  /* Entwicklermodus ein- oder ausschalten (SP.dev). */
+  A.setDev = function (v) { SP.save.dev = !!v; return done(); };
+  /* Nur im Entwicklermodus: legt die Waffe id (Stufe 1) ohne Zutaten ins Lager. */
+  A.devGive = function (id) {
+    if (!SP.dev()) return no('locked');
+    if (!has(SP.MODULES, id)) return no('none');
+    return done({ key: SP.invAdd(id, 1, 1) });
+  };
+
+  /* ---------- Verkaufen (beim Händler) ---------- */
+  /* Verkauft n Exemplare der Waffe key – oder n lose Upgrades, wenn key 'rate' bzw. 'crit' ist. Erlös: SP.sellValue.
+     Eingebaute Upgrades wandern vorher zurück ins Lager. Ausgerüstete Exemplare gehen nur weg, wenn kein freies da ist;
+     die letzte Waffe im Lager und die letzte Waffe in den Fassungen des aktuellen Schiffs bleiben (why 'last'). */
+  A.sell = function (key, n) {
+    const s = SP.save;
+    n = Math.floor(+n || 1);
+    if (!(n >= 1)) return no('none');
+    if (!SP.shopOpen()) return no('closed');
+    if (has(SP.WUP, key)) {
+      if (s.ups[key] < n) return no('none');
+      s.ups[key] -= n;
+      s.credits = Math.min(SP.ECO.cap, s.credits + SP.UP_SELL * n);
+      return done({ gain: SP.UP_SELL * n });
+    }
+    if (!SP.parseKey(key) || SP.invCount(key) < n) return no('none');
+    let all = 0;
+    Object.keys(s.inv).forEach(function (k) { all += s.inv[k]; });
+    if (all - n < 1) return no('last');
+    const fromSlots = Math.max(0, n - SP.freeCount(key)), mounted = SP.activeSlots().filter(Boolean).length + (SP.coSlot() ? 1 : 0);
+    if (fromSlots > 0 && mounted - fromSlots < 1) return no('last');
+    const gain = SP.sellValue(key) * n;
+    for (let i = 0; i < n; i++) SP.invRemove(key);
+    s.credits = Math.min(SP.ECO.cap, s.credits + gain);
+    return done({ gain: gain });
+  };
   /* Upgrade (kind = 'rate' | 'crit') in ein Exemplar von k einbauen bzw. ausbauen; slot = Platz, dessen Exemplar gemeint ist. */
   A.applyUp = function (k, kind, slot) {
     const p = SP.parseKey(k);
@@ -210,6 +290,7 @@
       s.completed[L.id] = true;
       s.unlocked = Math.min(SP.LEVELS.length, Math.max(s.unlocked, r.idx + 2));
     }
+    if (L) SP.rollOffer();   // nach jedem Flug bietet der Händler andere Rezepte an (nicht nach dem Testgelände)
     return done({ bonus: reward + first, reward: reward, first: first, total: r.credits + reward + first });
   };
 

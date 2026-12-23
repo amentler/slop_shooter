@@ -314,6 +314,127 @@ body.dragging .dock.narrow .detail, body.dragging .dock.short .detail { display:
 .uprow b { min-width: 104px; } .uprow .dim { flex: 1; min-width: 150px; } .uprow .btn { padding: 5px 9px; font-size: 12.5px; }
 .uprow .cool { color: var(--c-cool); }
 @media (pointer: coarse) { .uprow .btn, .detail .btns .btn { min-height: 44px; } }
+/* --- Werkbank, Rezeptbuch, Rezept-Regal, Verkauf (js/ui/bench.js) und Entwicklermodus ---
+   Handy zuerst: schmal liegen die Reiter unten am Daumen, mit offenem Reiter „Werkbank" oder „Händler" weicht das Schiff.
+   Der Reiter „Werkbank" rollt nicht als Ganzes: oben Umschalter und Werkbank, in der Mitte rollt das Raster bzw. das
+   Rezeptbuch, unten steht fest der Hauptknopf. Schrift hier nie unter 12 px, Ziele mindestens 44 px. */
+body:not(.devmode) .devonly { display: none; }
+body:has(#scr-panel.on[data-view="werkstatt"]) #toast { bottom: auto; top: calc(58px + env(safe-area-inset-top)); }
+.dock.narrow .dock-tabs { order: 9; border-bottom: 0; border-top: 1px solid rgba(var(--c-main-rgb),.3); padding-bottom: env(safe-area-inset-bottom); }
+.dock.narrow .dock-tab { min-height: 50px; border-bottom: 0; border-top: 2px solid transparent; }
+.dock.narrow .dock-tab.on { border-top-color: var(--c-main); }
+.dock.narrow.t-werkbank .dock-bay, .dock.narrow.t-werkbank .dock-stats, .dock.narrow.t-haendler .dock-bay, .dock.narrow.t-haendler .dock-stats { display: none; }
+.dock.narrow .dock-pane { padding-bottom: 12px; }
+.dock-pane.p-werkbank, .dock-pane.p-haendler { padding: 0; overflow: hidden; }
+.dock-pane.p-werkbank.on, .dock-pane.p-haendler.on { display: flex; flex-direction: column; }
+.dock.narrow .dock-pane.p-werkbank, .dock.narrow .dock-pane.p-haendler { padding-bottom: 0; }
+.dock.narrow .dock-pane .inv { grid-template-columns: repeat(auto-fill, minmax(74px, 1fr)); gap: 6px; }
+/* Umschalter Werkbank | Rezeptbuch */
+.b-segs { flex: none; display: flex; gap: 6px; padding: 8px 10px 0; }
+.b-seg { flex: 1; min-height: 44px; padding: 0 6px; font: inherit; font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--c-dim); cursor: pointer;
+  background: rgba(var(--c-card-rgb),.7); border: 1px solid rgba(var(--c-line-rgb),.25); border-radius: var(--r-m); }
+.b-seg.on { color: var(--c-text-hi); border-color: var(--c-main); background: rgba(var(--c-main-rgb),.16); box-shadow: 0 0 12px -3px var(--c-main); }
+.b-seg .cnt { font-size: 12px; letter-spacing: 0; }
+/* die Werkbank: zwei Fassungen, Pfeil, Ergebnisfeld – im Stil der Schiffsbucht */
+.bench { flex: none; margin: 8px 10px 0; padding: 14px 8px 8px; border: 1px solid rgba(var(--c-main-rgb),.5); border-radius: var(--r-xl);
+  box-shadow: inset 0 0 30px -12px var(--c-main), 0 0 20px -8px var(--c-main);
+  background:
+    radial-gradient(80% 90% at 50% 30%, rgba(var(--c-blue-rgb),.2), transparent 75%),
+    repeating-linear-gradient(0deg, rgba(var(--c-line-rgb),.06) 0 1px, transparent 1px 24px),
+    repeating-linear-gradient(90deg, rgba(var(--c-line-rgb),.06) 0 1px, transparent 1px 24px), rgba(var(--c-bg-rgb),.55); }
+.b-row { display: flex; align-items: center; justify-content: center; gap: 2px; }
+.b-sock, .b-out { --tint: var(--c-main); position: relative; flex: 1 1 0; min-width: 0; max-width: 118px; height: 104px; padding: 0; font: inherit; color: var(--c-text); overflow: hidden;
+  background: rgba(var(--c-bg-rgb),.82); border: 2px dashed rgba(var(--c-line-rgb),.6); border-radius: 14px; user-select: none; -webkit-user-select: none; }
+.b-sock { cursor: pointer; }
+.b-sock.full { border-style: solid; border-color: var(--tint); box-shadow: 0 0 14px -2px var(--tint), inset 0 0 14px -6px var(--tint);
+  background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--tint) 20%, var(--c-tile)), var(--c-tile) 75%); }
+.b-sock canvas, .b-out canvas { position: absolute; left: 50%; top: 8px; width: 62px; height: 62px; transform: translateX(-50%); pointer-events: none; }
+.b-sock .plus { position: absolute; left: 0; right: 0; top: 16px; font-size: 38px; font-weight: 300; line-height: 1; color: rgba(var(--c-line-rgb),.85); }
+.b-tag { position: absolute; left: 5px; top: 4px; font-size: 12px; font-weight: 700; font-style: normal; color: var(--c-dim); }
+.b-lv { position: absolute; right: 5px; top: 5px; min-width: 20px; padding: 0 4px; font-size: 12px; font-weight: 700; font-style: normal; line-height: 18px; text-align: center; color: var(--c-ink); background: var(--c-ok); border-radius: 6px; }
+.b-eq { position: absolute; left: 6px; top: 22px; font-size: 12px; font-style: normal; color: var(--c-cool); text-shadow: 0 0 6px var(--c-cool); }
+.b-name { position: absolute; left: 3px; right: 3px; bottom: 5px; font-size: 12px; line-height: 1.12; text-align: center; color: var(--c-text-tile); hyphens: manual; overflow-wrap: break-word; letter-spacing: -.02em;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.b-name.dim { color: var(--c-dim); }
+.b-op { flex: none; width: 20px; font-size: 22px; font-style: normal; text-align: center; color: var(--c-main-soft); }
+.b-op.arrow { width: 24px; font-size: 18px; color: var(--c-main); text-shadow: 0 0 10px var(--c-main); }
+.b-out { border: 2px solid rgba(var(--c-line-rgb),.45); border-radius: 50% 50% 14px 14px / 38% 38% 14px 14px; }
+.b-out .q { position: absolute; left: 0; right: 0; top: 10px; font-size: 52px; font-weight: 800; line-height: 1.1; text-align: center; color: var(--c-text-hi); }
+.b-out .q.idle { color: rgba(var(--c-line-rgb),.4); }
+.b-out .q.x { color: var(--c-danger); text-shadow: 0 0 14px var(--c-danger); }
+.b-out.s-known, .b-out.s-done { border-color: var(--tint); box-shadow: 0 0 18px -2px var(--tint), inset 0 0 16px -6px var(--tint);
+  background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--tint) 24%, var(--c-tile)), var(--c-tile) 75%); }
+.b-out.s-unknown { border-color: var(--c-text-hi); background: radial-gradient(circle at 50% 42%, rgba(255,255,255,.22), var(--c-tile) 72%); box-shadow: 0 0 20px -2px #fff; }
+.b-out.s-unknown .q { text-shadow: 0 0 12px var(--c-main), 0 0 30px var(--c-accent); animation: bq 1.6s ease-in-out infinite alternate; }
+.b-out.s-bad { border-color: var(--c-danger); border-style: dashed; }
+.b-msg { margin: 8px 4px 0; min-height: 3.9em; font-size: 13px; line-height: 1.3; text-align: center; color: var(--c-text); }
+.b-msg b { color: var(--c-text-hi); }
+.b-msg.warn { color: var(--c-warn); }
+.b-msg.ok > b:first-child { color: var(--c-ok); }
+.b-cmp { color: var(--c-dim); } .b-msg .b-cmp b { color: var(--c-text-hi); }
+.bench.reveal .b-out { animation: brev .75s cubic-bezier(.2,1.5,.4,1); }
+.bench.reveal .b-out.fresh { box-shadow: 0 0 30px 2px var(--tint), 0 0 70px -6px var(--c-text-hi), inset 0 0 16px -6px var(--tint); }
+@keyframes brev { 0% { transform: scale(.3) rotate(-14deg); filter: brightness(3.5); } 55% { transform: scale(1.14); filter: brightness(1.7); } 100% { transform: none; filter: none; } }
+@keyframes bq { from { opacity: .65; transform: scale(.94); } to { opacity: 1; transform: scale(1.06); } }
+@media (prefers-reduced-motion: reduce) { .bench.reveal .b-out, .b-out.s-unknown .q { animation: none; } }
+/* rollender Teil (Raster bzw. Rezeptbuch) und fester Hauptknopf */
+.b-scroll { flex: 1 1 0; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 8px 10px; }
+.dock.wide .b-scroll:empty { display: none; }
+.dock.mid.t-werkbank .detail.none, .dock.mid.t-haendler .detail.none { display: none; }   /* ohne Auswahl gehört der Platz dem Raster */
+.dock-pane .b-scroll .inv { margin-bottom: 4px; }
+.b-act { flex: none; display: flex; gap: 8px; padding: 8px 10px max(8px, env(safe-area-inset-bottom)); border-top: 1px solid rgba(var(--c-main-rgb),.2); background: rgba(var(--c-box-rgb),.92); }
+.dock.narrow .b-act { padding-bottom: 8px; }
+.b-act .btn { flex: 1 1 0; min-height: 48px; padding: 6px 8px; font-size: 15px; white-space: normal; line-height: 1.15; }
+.dock.wide .b-act { border-top: 0; background: none; }
+/* Kacheln in den Rastern von Werkbank und Händler: etwas höher, Schrift 12 px */
+.dock.narrow .dock-pane .tile, .b-grid .tile, .recs .tile, .sellgrid .tile, .book .tile { aspect-ratio: 1 / 1.36; }
+.dock.narrow .dock-pane .tile canvas, .b-grid .tile canvas, .recs .tile canvas, .sellgrid .tile canvas, .book .tile canvas { width: 62%; top: 3px; }
+.dock.narrow .dock-pane .t-name, .b-grid .t-name, .recs .t-name, .sellgrid .t-name, .book .t-name { font-size: 12px; letter-spacing: -.03em; bottom: 20px; left: 1px; right: 1px; hyphens: manual; overflow-wrap: break-word; }
+.dock.narrow .dock-pane .t-name.long, .b-grid .t-name.long, .recs .t-name.long, .sellgrid .t-name.long, .book .t-name.long { letter-spacing: -.05em; }
+.dock.narrow .dock-pane .t-name.long { left: -6px; right: -6px; transform: scaleX(.86); }
+.dock.narrow .dock-pane .t-price, .b-grid .t-price, .recs .t-price, .sellgrid .t-price, .book .t-price { font-size: 12px; overflow: hidden; text-overflow: ellipsis; }
+.t-price.b-hint { color: var(--c-ok); font-weight: 700; }
+.b-grid .t-lv, .sellgrid .t-lv { font-size: 12px; } .b-grid .t-eq, .sellgrid .t-eq { font-size: 12px; }
+.dock.narrow .p-lager .tile:not(.shop) .t-name { bottom: 4px; }
+.dock.narrow .dock-pane .t-lv, .dock.narrow .dock-pane .t-eq, .dock.narrow .dock-pane .t-up i { font-size: 12px; }
+.dock .hint.small, .dock.narrow .detail .dim { font-size: 12px; }
+.tile.unk { opacity: .62; }
+.t-rc { position: absolute; left: 4px; top: 3px; padding: 0 5px; font-size: 12px; font-weight: 700; line-height: 17px; color: var(--c-ink); background: var(--c-credits); border-radius: 5px; }
+/* Rezeptbuch */
+.b-count { padding: 0 2px 8px; font-size: 13px; color: var(--c-dim); } .b-count b { color: var(--c-text-hi); font-size: 15px; }
+.rec { --tint: var(--c-main); display: flex; align-items: center; gap: 10px; padding: 7px 8px; margin-bottom: 8px; background: rgba(var(--c-card-rgb),.78);
+  border: 1px solid color-mix(in srgb, var(--tint) 40%, transparent); border-left: 3px solid var(--tint); border-radius: var(--r-l); }
+.rec canvas { flex: none; width: 46px; height: 46px; }
+.rec b { color: var(--c-text-hi); } .rec .dim { font-size: 12.5px; line-height: 1.25; } .rec .small { font-size: 12px; }
+.rec.off b { color: var(--c-text); }
+.rec-b { flex: none; display: flex; gap: 6px; } .rec-b .btn { min-width: 48px; min-height: 44px; padding: 6px 10px; } .rec-b .lock { font-size: 12px; text-align: center; }
+.book .card { border-left-color: rgba(var(--c-line-rgb),.4); } .book h4 { margin-top: 16px; }
+/* Verkaufsfläche */
+.sellzone { --tint: var(--c-credits); flex: none; display: block; width: calc(100% - 20px); min-height: 64px; margin: 8px 10px 0; padding: 9px 10px; font: inherit; text-align: center; color: var(--c-text); cursor: pointer;
+  background: rgba(var(--c-card-rgb),.6); border: 2px dashed color-mix(in srgb, var(--c-credits) 55%, transparent); border-radius: var(--r-xl); }
+.sellzone b { display: block; font-size: 15px; color: var(--c-text-hi); } .sellzone small { display: block; font-size: 12px; color: var(--c-dim); }
+.sellzone.offer { border-style: solid; border-color: var(--tint); }
+.sellzone.armed { border-style: solid; border-color: var(--c-danger-btn); background: rgba(var(--c-danger-btn-rgb),.16); box-shadow: 0 0 16px -4px var(--c-danger-btn); }
+.sellzone.armed small { color: #ffb3bb; }
+.dock-pane h4 .cnt { letter-spacing: 0; text-transform: none; font-size: 12px; }
+/* Händler mit vier Bereichen: schmal engere Umschalter; Blatt zum gewählten Rezept über dem Hauptknopf */
+.dock.narrow .b-seg, .dock.wide .b-seg { padding: 0 2px; font-size: 12px; letter-spacing: .03em; }
+.b-scroll.shop h4 { margin: 14px 2px 4px; } .b-scroll.shop .b-count { padding-bottom: 6px; }
+.b-pick { --tint: var(--c-main); flex: none; border-top: 2px solid var(--tint); background: rgba(var(--c-box-rgb),.96); box-shadow: 0 -8px 22px -12px var(--tint); }
+.b-pick-h { display: flex; align-items: center; gap: 8px; padding: 6px 10px 0; }
+.b-pick-h canvas { flex: none; width: 46px; height: 46px; }
+.b-pick-h b { display: block; color: var(--c-text-hi); font-size: 15px; } .b-pick-h .b-cmp { display: block; font-size: 12px; line-height: 1.25; }
+.b-pick-h .x { flex: none; width: 44px; height: 44px; font-size: 16px; color: var(--c-dim); background: none; border: 0; cursor: pointer; }
+.b-pick .b-msg { min-height: 0; margin: 4px 10px 0; text-align: left; font-size: 13px; }
+.b-pick .b-msg .cr, .raise .cr { white-space: nowrap; }
+.b-pick .b-act { border-top: 0; background: none; align-items: center; gap: 6px; }
+.b-act .btn.b-step { flex: 0 0 46px; font-size: 22px; padding: 0; }
+.b-plv { flex: none; min-width: 58px; text-align: center; font-size: 13px; color: var(--c-dim); } .b-plv b { color: var(--c-text-hi); font-size: 16px; }
+.t-rc.lg { background: var(--c-ok); }
+.recs.built .tile.sel { outline: 2px solid var(--tint); outline-offset: 1px; }
+/* Detailblatt: Vorschau zum Knopf „Stufe n+1" */
+.detail .raise { margin: 2px 0 6px; padding: 6px 8px; font-size: 12.5px; line-height: 1.35; border-left: 2px solid var(--c-ok); background: rgba(var(--c-card-rgb),.55); border-radius: 0 var(--r-m) var(--r-m) 0; }
+.detail .raise b { color: var(--c-text-hi); } .detail .raise .warn { color: var(--c-warn); }
 
 
 /* ===== 7 Spiel/HUD ===== */
