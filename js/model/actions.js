@@ -41,7 +41,7 @@
     const a = ship().attrs;
     if (!has(a, attr)) return no('none');
     const lvl = Math.floor(a[attr] / SP.ATTR_PTS);
-    if (lvl >= SP.ATTR_MAX) return no('max');
+    if (lvl >= SP.attrMax(SP.save.ship, attr)) return no('max');
     return buy(SP.attrCost(lvl), function () { SP.addAttrPoints(SP.save.ship, attr, SP.ATTR_PTS); }, { lvl: lvl + 1 });
   };
   /* Baut ein Zusatzgerät der Art kind in den nächsten freien Platz des aktuellen Schiffs; slot = belegter Platz (0 oder 1). */
