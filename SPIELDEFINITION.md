@@ -124,7 +124,7 @@ Die Regeln für Inventar und Werkstatt stehen in Abschnitt 8.
 - [O] Die Missionen 7 bis 10 sind noch nicht entworfen: Namen, Bosse, Gelände, Faktoren und Wellenpläne fehlen. `GEGNER.md` und der heutige Code rechnen mit sechs Missionen.
 - [A] Schwierigkeit: Der Skill soll nicht ständig nötig sein. Manche Gegner fallen mit einem einzigen Schuss.
 - [A] Schwierigkeit: Man soll ein Level nicht fünfmal wiederholen müssen, um es zu schaffen. Wer gut spielt, schafft es direkt; wer schlecht spielt, braucht zwei bis drei Versuche. Deshalb sollen Verbesserungen substanziell sein oder oft droppen, damit man den Fortschritt spürt. Die Fortschrittsziele dazu stehen in Abschnitt 10.
-- [A] Credits für besiegte Gegner und für erfolgreiche Missionen.
+- [A] Credits für besiegte Gegner und für erfolgreiche Missionen (Münzen: siehe Abschnitt 10).
 - [O] Der Auftraggeber hat die Missionen 4 bis 6 sowie die Gegner und Bosse, die das Leveldesign ergänzt hat, noch nicht bestätigt.
 
 ### Etappen
@@ -132,13 +132,13 @@ Die Regeln für Inventar und Werkstatt stehen in Abschnitt 8.
 - [A] Eine Mission kann bis zu drei Etappen haben.
 - [A] In jeder Etappe kann man die Werkstatt aufsuchen und craften.
 - [A] Der Wechsel zwischen Missionen erlaubt zusätzlich den Kauf neuer Dinge.
-- [A] Im Flug werden nur Attribut-Verbesserungen (z. B. Schildstärke) direkt angewendet und gefundene Waffen ausgerüstet, falls ein Waffenplatz frei ist. Wer eine Waffe nicht haben will, schaltet den Waffenplatz ab (siehe Abschnitt 7, „Drops im Flug", und Abschnitt 8, „Grundsatz" und „Waffen finden").
+- [A] Während des Flugs gibt es weder Werkstatt noch Crafting. Dort wirkt nur, was sich von selbst anwendet: eingesammelte Attribut-Verbesserungen (Abschnitt 7, „Drops im Flug") und gefundene Waffen, die in einen freien Waffenplatz kommen (Abschnitt 8, „Waffen finden").
 - [V] Auslegung: Die Werkstatt öffnet sich zwischen zwei Etappen, nicht mitten im Flug. Zwischen Etappen gibt es dort nur das Inventar und das Crafting (ausrüsten, verschmelzen, teilen, fusionieren, zerlegen, Waffen-Upgrades ein- und ausbauen), aber keinen Kauf. Zwischen Missionen stehen Werkstatt und Hangar vollständig offen.
 - [V] Etappen sind noch nicht umgesetzt: Heute besteht jede Mission aus einem Stück, und Werkstatt und Hangar sind nur zwischen Missionen erreichbar.
 - [O] Was zählt zwischen Etappen als Kauf? Zu entscheiden für Basiswaffen, Zusatzgeräte und ihre Aufwertung, Waffenkühler und ihre Aufwertung, Attributstufen, Schiffe und die Fusionsgebühr. Die Fusionsgebühr kostet Credits, gehört aber zum Crafting; ohne sie wäre zwischen Etappen nur Verschmelzen, Teilen und Zerlegen möglich.
 - [O] Darf man zwischen Etappen das Schiff wechseln?
 - [O] Bleiben Hülle, Schild, Hitze, Energie, die Abklingzeit des Skills und ein laufender Reflexionsschild zwischen Etappen erhalten, oder beginnt jede Etappe mit vollen Werten? Kehren verlorene Wingmen zur nächsten Etappe zurück?
-- [O] Was geschieht bei einer Niederlage in Etappe 2 oder 3: die ganze Mission neu oder Neustart ab der Etappe? Behält man die bis dahin verdienten Credits?
+- [O] Was geschieht bei einer Niederlage in Etappe 2 oder 3: die ganze Mission neu oder Neustart ab der Etappe? Die eingesammelten Münzen bleiben in jedem Fall erhalten (Abschnitt 10).
 - [O] Womit endet eine Etappe: mit einem Boss, einem Zwischengegner oder ohne Kampf? Der Endboss der Mission steht am Ende der letzten Etappe (Abschnitt 1).
 - [O] Welche Missionen haben wie viele Etappen, und werden die sechs gebauten Missionen in Etappen geteilt?
 - [O] Wann wird gespeichert: nach jeder Etappe, sodass man eine Mission später an der Etappe fortsetzen kann, oder nur am Missionsende? Kann man eine Mission zwischen zwei Etappen abbrechen?
@@ -355,8 +355,8 @@ Skills [V]:
 
 - [A] Upgrades droppen regelmäßig, etwa alle 10–20 Sekunden.
 - [A] Geforderte Drop-Arten: Tempo, kritische Treffer, Schussgeschwindigkeit, Schild, Reflexionsschild, Wingmen, Skill-Abklingzeit. [V] Dazu Kühlung und Energie.
-- [A] Eingesammelte Attribut-Verbesserungen werden im Flug direkt angewendet.
-- [V] „Schussgeschwindigkeit" und „kritische Treffer" droppen als Waffen-Upgrades Feuerrate und Krit; sie wandern ins Inventar statt sofort zu wirken. Alle übrigen Attribut-Drops wirken sofort und dauerhaft.
+- [A] Eingesammelte Attribut-Verbesserungen (z. B. Schildstärke) wirken im Flug sofort und dauerhaft.
+- [V] „Schussgeschwindigkeit" und „kritische Treffer" droppen als Waffen-Upgrades Feuerrate und Krit; sie wandern ins Inventar statt sofort zu wirken.
 - [V] Der nächste Abschuss nach Ablauf der Zeit lässt den Drop fallen; fällt 4 s lang kein Gegner, kommt er von oben. Drops werden in der Nähe zum Schiff gezogen.
 - [V] Reflexionsschild: wirft 8 s lang gegnerische Geschosse als eigene zurück. Gilt nur für die laufende Mission.
 - [O] Der Abstand von 10–20 Sekunden stammt aus einer früheren Anforderung. Seither verlangt der Auftraggeber, dass Verbesserungen substanziell sind oder oft droppen und dass Waffen häufiger droppen als heute (Abschnitte 4 und 10). Ob der Abstand bleibt, klärt das Balancing; ändern darf ihn nur der Auftraggeber.
@@ -365,8 +365,7 @@ Skills [V]:
 ### Wingmen
 
 - [A] Wingmen sind dauerhaft, vorerst rudimentär.
-- [A] Ein Wingman, der mit einem Gegner zusammenstößt, wird zerstört (Regel in Abschnitt 4, „Zusammenstoß").
-- [V] Auslegung, die beide Anforderungen verbindet: Der zerstörte Wingman fehlt nur für den Rest der Mission. Zur nächsten Mission sind wieder alle dauerhaft gesammelten Wingmen da.
+- [V] Ein Zusammenstoß mit einem Gegner zerstört einen Wingman (Anforderung in Abschnitt 4, „Zusammenstoß"). Auslegung, die beide Anforderungen verbindet: Der zerstörte Wingman fehlt nur für den Rest der Mission. Zur nächsten Mission sind wieder alle dauerhaft gesammelten Wingmen da.
 - [O] Der Auftraggeber muss diese Auslegung bestätigen. Die Alternative ist, dass ein zerstörter Wingman dauerhaft verloren ist; das widerspräche „Wingmen sind dauerhaft".
 - [V] Gegnerische Geschosse und Gelände treffen Wingmen nicht.
 - [V] Höchstens 4 Wingmen, sie gelten für alle Schiffe, kommen als seltener Drop und feuern einfache Geschosse.
@@ -540,7 +539,7 @@ Von Hand festgelegte Dreifach-Fusionen (Photonenfächer und Photonenbombe sind [
 - [V] Stand heute, bis das Balancing neue Werte liefert: 30 % aller Drops sind Waffen. Ab Mission 3 sind 30 % der Waffen-Drops Stufe 2, alle übrigen Stufe 1; höhere Stufen droppen nicht.
 - [V] Es droppen nur freigeschaltete Basiswaffen.
 - [A] Eine gefundene Waffe wird im Flug sofort ausgerüstet, falls ein Waffenplatz frei ist.
-- [V] Sie kommt in den ersten freien Waffenplatz des Schiffs. Ist keiner frei, wandert sie ins Inventar.
+- [V] Sie kommt in den ersten freien Waffenplatz des Schiffs und feuert sofort mit. Ist keiner frei, wandert sie ins Inventar.
 - [V] Gefundene Waffen und Waffen-Upgrades bleiben auch bei verlorener Mission erhalten.
 
 ### Hitze
@@ -571,8 +570,20 @@ Von Hand festgelegte Dreifach-Fusionen (Photonenfächer und Photonenbombe sind [
 ## 10. Wirtschaft
 
 - [A] Credits als Währung: für Abschüsse und Missionsprämien.
+- [A] In einer Mission droppen Münzen. Sie bleiben auch erhalten, wenn die Etappe oder die Mission scheitert, damit man sich mit ihnen aufrüsten kann.
+- [V] Münzen sind Credits, keine zweite Währung. Einzelheiten der Umsetzung:
+
+| Thema | Regel [V] |
+|---|---|
+| Herkunft | Jeder zerstörte Gegner und jeder Boss lässt seine Credits (Wert × Credit-Faktor der Mission) als wenige Münzen fallen. |
+| Einsammeln | Münzen zählen erst, wenn das Schiff sie einsammelt. In der Nähe werden sie zum Schiff gezogen; der Traktorstrahl vergrößert die Reichweite. Münzen, die unten aus dem Bild fallen, sind verloren. |
+| Niederlage | Alle bis dahin eingesammelten Credits bleiben erhalten. |
+| Sieg | Münzen, die beim Sieg noch im Bild sind, werden gutgeschrieben. |
+| Missionsprämie | Die Prämie gibt es nur bei einem Sieg. |
+
+- [O] Bei einer Niederlage kann man die Credits heute erst nach dem Ende der Mission ausgeben. Ob man sich schon nach einer gescheiterten Etappe aufrüsten kann, hängt an den offenen Fragen zu Etappen (Abschnitt 4): Neustart ab der Etappe oder der ganzen Mission, und was zwischen Etappen als Kauf zählt.
 - [V] Ausgaben: Schiffe, Zusatzgeräte und ihre Aufwertung, Waffenkühler, Attributstufen, Basiswaffen, Fusionsgebühr.
-- [A] Gekauft wird beim Wechsel zwischen Missionen, nicht zwischen den Etappen einer Mission (Abschnitt 4, „Etappen").
+- Wann gekauft werden darf, steht in Abschnitt 4, „Etappen".
 - [O] Eigene Crafting-Materialien statt nur Credits.
 
 ### Fortschrittsziel
@@ -582,7 +593,7 @@ Von Hand festgelegte Dreifach-Fusionen (Photonenfächer und Photonenbombe sind [
 - [A] Die Schwierigkeit dazu steht in Abschnitt 4 (direkt schaffbar für gute Spieler, sonst zwei bis drei Versuche), die Regeln der Waffen-Drops in Abschnitt 8, „Waffen finden".
 - [O] Welches Schiff ist „das höchste"? Heute hat nur die Aegis 5 Waffenplätze, und sie ist mit 1200 Credits das billigste Kaufschiff; das teuerste, die Corsair (3500), hat 4. Zu entscheiden: Preise und Reihenfolge der Schiffe ändern, ein weiteres Schiff mit 5 Plätzen ergänzen oder die Aegis als Ziel gelten lassen.
 - [O] Wer gut spielt, schafft jede Mission beim ersten Versuch und hat nach zehn Missionen nur ein Drittel bis die Hälfte der Durchläufe hinter sich, mit denen das Fortschrittsziel rechnet. Zu entscheiden: Erreicht dieser Spieler das Ziel erst durch freiwilliges Wiederholen, oder soll es schon nach einem Durchlauf erreichbar sein?
-- [O] Rechnerische Lücke, vom Balancing zu schließen: Eine Waffe der Stufe 9 entspricht 256 Waffen der Stufe 1, eine der Stufe 10 512. Bei heutiger Drop-Häufigkeit fallen in einer Mission nur wenige Waffen; das Ziel ist nur erreichbar, wenn hohe Stufen direkt droppen.
+- [O] Rechnerische Lücke, vom Balancing zu schließen: Eine Waffe der Stufe 9 entspricht 256 Waffen der Stufe 1, eine der Stufe 10 512. Bei heutiger Drop-Häufigkeit (ein Drop alle 10–20 Sekunden, davon 30 % Waffen) fallen in einer Mission rechnerisch nur etwa zwei bis vier Waffen; das Ziel ist nur erreichbar, wenn hohe Stufen direkt droppen.
 - [O] Balancing von Wirtschaft, Schwierigkeit und Fortschrittskurve – alle Zahlen sind bisher ungespielte Schätzungen. Zuständig ist die Rolle Balancing (Abschnitt 12); sie darf nur [V]-Werte zur Disposition stellen und legt ihr Ergebnis in `BALANCE.md` vor. Ausgangsmaterial sind die Anforderungen dieses Abschnitts, die Befunde V1 (Hitzebilanz: Waffen mit viel Hitze sind im Dauereinsatz Rückschritte; voll ausgebaute Schiffe kennen weder Hitze- noch Energienot) und V2 (Krit-Upgrades sind Feuerrate-Upgrades klar überlegen) aus `QM.md`, die ungespielten Punkte des Leveldesigns (Abschnitt 4, „Gelände") und die Startwerte aus `GEGNER.md`.
 
 ## 11. Später
