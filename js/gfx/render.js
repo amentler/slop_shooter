@@ -1,4 +1,218 @@
-/* Leinwand und Größe, Szene in fester Ebenenfolge, Spieler, Drops, Bloom. (Gerüst – Inhalt folgt mit dem Aufteilen der Engine.) */
+/* Leinwand und Größe, Szene in fester Reihenfolge (Kulisse, Gelände, Gegner, Spieler, Drops, Leuchtendes,
+   Gegnergeschosse, Texte, Bildblitz, Bloom), Zielanzeige und Ladeanzeige am Schiff. */
 (function () {
   'use strict';
+  const SP = window.SP, FX = SP.fx, gfx = SP.gfx, V = gfx.view, W = V.W, TAU = Math.PI * 2;
+  const SHAPES = gfx.SHAPES, poly = gfx.poly, neon = gfx.neon, drawShot = gfx.drawShot, drawBeam = gfx.drawBeam;
+  let stage, cv, ctx, bl = [];
+
+  /* ---------- Aufbau / Größe ---------- */
+  gfx.init = function () {
+    stage = document.getElementById('stage');
+    cv = document.getElementById('cv');
+    ctx = cv.getContext('2d', { alpha: false });
+    for (let i = 0; i < 4; i++) { const c = document.createElement('canvas'); bl.push({ c: c, x: c.getContext('2d') }); }
+    gfx.buildBg();
+  };
+  /* Bestimmt die Größe von Spielfeld und Leinwand aus dem Fenster und schreibt die Maße nach gfx.view. */
+  gfx.resize = function () {
+    const full = window.innerWidth || document.documentElement.clientWidth || 400;
+    const vw = full - (document.body.classList.contains('testing') && full >= 760 ? 330 : 0);
+    const vh = window.innerHeight || document.documentElement.clientHeight || 700;
+    V.H = Math.max(600, Math.min(860, Math.round(W * vh / vw)));
+    V.cssScale = Math.min(vw / W, vh / V.H);
+    /* Waffenknöpfe unten: Größe nach Bühnenbreite; das Schiff bleibt oberhalb (bot = Höhe des Knopfstreifens in Spieleinheiten) */
+    const wb = Math.max(38, Math.min(60, Math.floor(W * V.cssScale * 0.125)));
+    stage.style.setProperty('--wb', wb + 'px'); V.bot = Math.max(28, Math.round((wb + 26) / V.cssScale));
+    stage.style.width = Math.floor(W * V.cssScale) + 'px';
+    stage.style.height = Math.floor(V.H * V.cssScale) + 'px';
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = Math.round(W * V.cssScale * dpr); cv.height = Math.round(V.H * V.cssScale * dpr);
+    V.scale = cv.width / W;
+    let d = 2;
+    bl.forEach(function (b) { b.c.width = Math.max(2, cv.width / d | 0); b.c.height = Math.max(2, cv.height / d | 0); d *= 2; });
+    FX.view(W, V.H);
+  };
+
+  /* Zielanzeige des Scharfschützengewehrs: beim Feuern ein dünner Bogen auf dem Zielradius in Schussrichtung und eine
+     kleine Marke am erfassten Gegner; beides verblasst bis zum nächsten Schuss. */
+  function drawAim(c) {
+    const S = SP.game.S;
+    const p = S.p, mx = p.x, my = p.y - 16;
+    for (const w of S.weapons) {
+      if (!w.aimR || !w.on || !(w.aimFx > 0)) continue;
+      const k = w.aimFx / 0.4, e = w.aimT && !w.aimT.dead ? w.aimT : null;
+      const a = e ? Math.atan2(e.y - my, e.x - mx) : -Math.PI / 2;
+      c.strokeStyle = w.color; c.lineWidth = 1;
+      c.globalAlpha = 0.07 + 0.3 * k; c.beginPath(); c.arc(mx, my, w.aimR, a - 0.55, a + 0.55); c.stroke();
+      c.globalAlpha = 0.05 * k; c.beginPath(); c.arc(mx, my, w.aimR, 0, TAU); c.stroke();
+      if (e) {
+        const r = e.r + 5 + 6 * (1 - k);
+        c.globalAlpha = 0.75 * k; c.lineWidth = 1.5;
+        for (let i = 0; i < 4; i++) { const q = i * TAU / 4 + TAU / 8; c.beginPath(); c.arc(e.x, e.y, r, q - 0.3, q + 0.3); c.stroke(); }
+      }
+      c.globalAlpha = 1;
+    }
+  }
+  /* Ladeanzeige am Bug: wachsender Leuchtkern, ein Ring, der sich zusammenzieht, und einströmende Funken; beim Schuss
+     ein Mündungsblitz. Eigene kleine Zeichenroutine – unabhängig vom Partikelsystem. */
+  function drawCharge(c, t) {
+    const S = SP.game.S;
+    const p = S.p, x = p.x, y = p.y - 22;
+    c.globalCompositeOperation = 'lighter';
+    for (const w of S.weapons) {
+      if (!w.charge) continue;
+      const big = Math.min(1.6, 0.75 + 0.25 * Math.sqrt(w.size * w.width)), col = w.color;
+      if (w.flashT > 0) {   // Mündungsblitz: heller Kern, Stoßring, Strahlenkranz
+        const k = w.flashT / 0.22, R = 26 * big * (1.25 - 0.6 * k);
+        c.globalAlpha = 0.85 * k; c.fillStyle = '#ffffff'; c.beginPath(); c.arc(x, y, 9 * big * k + 3, 0, TAU); c.fill();
+        c.globalAlpha = 0.6 * k; c.fillStyle = col; c.beginPath(); c.arc(x, y, 16 * big * k + 4, 0, TAU); c.fill();
+        c.globalAlpha = 0.8 * k; c.strokeStyle = w.c2; c.lineWidth = 2; c.beginPath(); c.arc(x, y, R, 0, TAU); c.stroke();
+        c.lineWidth = 1.5; c.beginPath();
+        for (let i = 0; i < 8; i++) { const a = i * TAU / 8 + 0.4; c.moveTo(x + Math.cos(a) * R * 0.55, y + Math.sin(a) * R * 0.55); c.lineTo(x + Math.cos(a) * R * 1.15, y + Math.sin(a) * R * 1.15); }
+        c.stroke();
+      }
+      if (p.overheat || w.burstT > 0) continue;
+      const k = Math.max(0, Math.min(1, 1 - w.fireT * w.rate)), full = k > 0.85 ? (k - 0.85) / 0.15 : 0;
+      if (k <= 0.02) continue;
+      const r = (1.5 + 6 * k) * big, pulse = 1 + 0.12 * Math.sin(t * (10 + 26 * k));
+      c.globalAlpha = 0.25 + 0.3 * k; c.fillStyle = col; c.beginPath(); c.arc(x, y, r * 1.7 * pulse, 0, TAU); c.fill();
+      c.globalAlpha = 0.5 + 0.5 * k; c.fillStyle = w.c2; c.beginPath(); c.arc(x, y, r * 0.75 * pulse, 0, TAU); c.fill();
+      c.globalAlpha = 0.25 + 0.6 * k; c.strokeStyle = col; c.lineWidth = 1.5;   // Ring zieht sich mit dem Ladestand zusammen
+      c.beginPath(); c.arc(x, y, (30 - 17 * k) * big, t * 3, t * 3 + TAU * (0.2 + 0.8 * k)); c.stroke();
+      c.fillStyle = w.c2;                                                      // Funken strömen zum Kern
+      for (let i = 0; i < 6; i++) {
+        const f = (t * (1.1 + 1.6 * k) + i / 6) % 1, a = i * TAU / 6 + t * 1.7, d = (34 - 28 * f) * big;
+        c.globalAlpha = 0.75 * f * k; c.beginPath(); c.arc(x + Math.cos(a) * d, y + Math.sin(a) * d, 1.1 + 1.1 * f, 0, TAU); c.fill();
+      }
+      if (full > 0) { c.globalAlpha = 0.5 * full * (0.6 + 0.4 * Math.sin(t * 50)); c.strokeStyle = '#ffffff'; c.lineWidth = 2; c.beginPath(); c.arc(x, y, r * 2.3, 0, TAU); c.stroke(); }
+    }
+    c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
+  }
+
+  /* ---------- Rendering ---------- */
+  function render() {
+    const S = SP.game.S;
+    const c = ctx, p = S.p, t = S.t;
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
+    c.fillStyle = '#03040b'; c.fillRect(0, 0, cv.width, cv.height);
+    const sa = Math.min(S.shake, 14) * 0.5, sx = Math.sin(t * 61) * sa, sy = Math.cos(t * 53) * sa;   // weiche Schwingung statt Zittern
+    c.setTransform(V.scale, 0, 0, V.scale, sx * V.scale, sy * V.scale);
+
+    gfx.drawBg(c, t);          // Nebel + Sterne (Parallax)
+    gfx.drawTerrain(c);
+    gfx.drawEnemies(c, t);
+
+    /* Spieler */
+    if (!p.dead) {
+      drawAim(c);
+      drawCharge(c, t);
+      c.globalAlpha = p.skill === 'phase' ? 0.4 : (p.inv > 0 && (t * 30 | 0) % 2 ? 0.5 : 1);
+      gfx.drawShip(c, S.shipId, p.x, p.y, 1, t, p.bank);
+      for (const w of S.wings) {
+        poly(c, SHAPES.phantom, w.x, w.y, 0.5, 0); neon(c, S.ship.color, 1.5, 0.3);
+      }
+      c.globalAlpha = 1;
+      if (p.shield > 0 || p.skill === 'schild') {
+        const big = p.skill === 'schild';
+        c.strokeStyle = big ? '#ffffff' : '#6fd8ff'; c.lineWidth = big ? 3 : 1.5;
+        c.globalAlpha = big ? 0.9 : 0.12 + 0.3 * (p.shield / S.maxShield) * (p.flash > 0 ? 2 : 0.6);
+        c.beginPath(); c.arc(p.x, p.y, big ? 30 + Math.sin(t * 20) * 2 : 24, 0, TAU); c.stroke(); c.globalAlpha = 1;
+      }
+      if (p.reflectT > 0) { // Reflexionsschild: rotierendes Sechseck, blinkt kurz vor Ablauf
+        c.globalAlpha = p.reflectT < 2 ? 0.4 + 0.5 * Math.abs(Math.sin(t * 12)) : 0.9;
+        c.strokeStyle = '#9dffea'; c.lineWidth = 2; c.beginPath();
+        for (let i = 0; i <= 6; i++) { const a = t * 1.5 + i * TAU / 6; c.lineTo(p.x + Math.cos(a) * 30, p.y + Math.sin(a) * 30); }
+        c.stroke(); c.globalAlpha = 1;
+      }
+    }
+
+    FX.drawSmoke(c);   // Rauch: nicht additiv, über Gegnern und Spieler
+
+    /* Münzen */
+    for (const m of S.coins) {
+      const sq = Math.abs(Math.cos(m.t * 5 + m.x)), r = m.v >= 25 ? 6 : 4.5;
+      c.beginPath(); c.ellipse(m.x, m.y, Math.max(1.2, r * sq), r, 0, 0, TAU); neon(c, '#ffd84d', 1.6, 0.55);
+    }
+    /* Upgrade-Drops */
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    for (const u of S.pickups) {
+      const wd = u.type === 'weapon', d = wd ? SP.MODULES[u.w.id] : SP.PICKUPS[u.type], pr = 11 + Math.sin(u.t * 6) * 1.5;
+      const n = wd ? 4 : 6;   // Waffen als Raute, Upgrades als Sechseck
+      c.beginPath();
+      for (let i = 0; i < n; i++) { const a = (wd ? 0 : u.t * 1.2) + i * TAU / n; c.lineTo(u.x + Math.cos(a) * pr * (wd ? 1.2 : 1), u.y + Math.sin(a) * pr * (wd ? 1.2 : 1)); }
+      c.closePath(); neon(c, d.color, 2, 0.3);
+      c.fillStyle = '#ffffff'; c.font = '700 12px system-ui, sans-serif'; c.fillText(wd ? (u.w.lvl > 1 ? '+' + u.w.lvl : '+') : d.sym, u.x, u.y + 0.5);
+    }
+    c.textBaseline = 'alphabetic';
+    /* gesammelte Upgrades unten links */
+    let ux = 12;
+    c.textAlign = 'left'; c.font = '700 11px system-ui, sans-serif';
+    for (const key in S.up) {
+      const n = key === 'reflekt' ? (p.reflectT > 0 ? Math.ceil(p.reflectT) + 's' : 0) : S.up[key];
+      if (!n) continue;
+      const s = SP.PICKUPS[key].sym + n;
+      c.fillStyle = SP.PICKUPS[key].color; c.fillText(s, ux, V.H - V.bot - 4); ux += c.measureText(s).width + 9;
+    }
+
+    /* Leuchtende Elemente additiv */
+    c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
+    for (const bm of S.beams) drawBeam(c, bm, t);
+    if (!p.dead) for (const w of S.weapons) if (w.mz > t) FX.drawMuzzle(c, w, p.x, p.y - 16, t);   // Mündungsfeuer
+    for (const b of S.pb) drawShot(c, b, t);
+    FX.draw(c, S.eb.length, p.x, p.y);
+    FX.drawRings(c);
+    /* Gegnergeschosse zuoberst und immer lesbar: dunkler Hof schneidet sie aus Feuer und Blitz, Farbring, weißer Kern */
+    c.globalCompositeOperation = 'source-over'; c.fillStyle = '#03040b'; c.globalAlpha = 0.55;
+    for (const b of S.eb) { c.beginPath(); c.arc(b.x, b.y, b.r + 3, 0, TAU); c.fill(); }
+    c.globalCompositeOperation = 'lighter'; c.lineWidth = 2;
+    for (const b of S.eb) {
+      c.globalAlpha = 0.45; c.fillStyle = b.color; c.beginPath(); c.arc(b.x, b.y, b.r, 0, TAU); c.fill();
+      c.globalAlpha = 1; c.strokeStyle = b.color; c.stroke();
+      c.fillStyle = '#ffffff'; c.beginPath(); c.arc(b.x, b.y, b.r * 0.38, 0, TAU); c.fill();
+
+    }
+    c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
+
+    /* Schadenszahlen + Banner */
+    c.textAlign = 'center';
+    for (const x of S.texts) {
+      c.globalAlpha = Math.min(1, x.life * 3); c.fillStyle = x.color;
+      if (x.big === 2) {   // Krit: springt groß auf und schrumpft, dunkle Kontur
+        const k = 1 + 0.6 * Math.max(0, 1 - (t - x.t0) / 0.12);
+        c.font = '700 ' + (18 * k).toFixed(1) + 'px system-ui, sans-serif';
+        c.lineWidth = 3; c.lineJoin = 'round'; c.strokeStyle = '#201400'; c.strokeText(x.txt, x.x, x.y);
+        c.fillText(x.txt, x.x, x.y);
+        continue;
+      }
+      c.font = (x.big ? '700 15px' : '600 11px') + ' system-ui, sans-serif';
+      c.fillText(x.txt, x.x, x.y);
+    }
+    if (S.banner) {
+      const b = S.banner;
+      c.globalAlpha = Math.min(1, b.life * 2) * (b.warn ? 0.6 + 0.4 * Math.sin(t * 14) : 1);
+      c.fillStyle = b.warn ? '#ff5566' : '#bfeaff';
+      c.font = '700 24px system-ui, sans-serif';
+      c.fillText(b.txt, W / 2, V.H * 0.36);
+    }
+    c.globalAlpha = 1;
+
+    FX.drawFlash(c, cv.width, cv.height);   // Bildblitz
+    if (SP.save.bloom) bloom();
+  }
+  /* Bloom: Szene mehrfach verkleinern und weich additiv zurücklegen. */
+  function bloom() {
+    let src = cv;
+    for (const b of bl) { b.x.drawImage(src, 0, 0, b.c.width, b.c.height); src = b.c; }
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = 0.5; ctx.drawImage(bl[1].c, 0, 0, cv.width, cv.height);
+    ctx.globalAlpha = 0.5; ctx.drawImage(bl[2].c, 0, 0, cv.width, cv.height);
+    ctx.globalAlpha = 0.45; ctx.drawImage(bl[3].c, 0, 0, cv.width, cv.height);
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  }
+
+  gfx.render = render;
 })();

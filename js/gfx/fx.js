@@ -119,6 +119,13 @@
   fx.ring = ring;
   function later(t, fn) { if (!mute) seq.push({ t: t, fn: fn }); }
   fx.later = later;
+  /* Schadenszahlen und Hinweise im Spielfeld; big: true = groß, 2 = Krit (groß, mit Kontur, springt auf). Die Liste
+     liegt am Spielzustand (texts) und entsteht auch im Zeitraffer – wie bisher. */
+  fx.text = function (x, y, txt, color, big) {
+    const S = host;
+    if (S.texts.length > 45) S.texts.shift();
+    S.texts.push({ x: x, y: y, txt: txt, color: color, big: big, life: big === 2 ? 0.8 : 0.65, t0: S.t });
+  };
 
   function glowP(x, y, r0, r1, life, col, a, must) {
     const p = part(GLOW, x, y, 0, 0, life, must);

@@ -1,4 +1,523 @@
-/* Spieler, Energie, Hitze, Feuern, Geschosse, Treffer, Schaden, Drops, Skills, Wingmen. (Gerüst – Inhalt folgt mit dem Aufteilen der Engine.) */
+/* Spieler und Bewaffnung: Flug, Energie, Hitze, Feuern, aufladende Waffen, Geschosse und Strahlen, Treffer, Schaden,
+   Drops, Skills, Wingmen. */
 (function () {
   'use strict';
+  const SP = window.SP, G = SP.game, sys = G.sys, FX = SP.fx, V = SP.gfx.view, W = V.W;
+  const TAU = Math.PI * 2;
+  const rand = function (a, b) { return a + Math.random() * (b - a); };
+
+  /* Schaden ohne weißes Aufblitzen (Brand, Strahl): sonst wäre der Gegner dauerhaft weiß. */
+  function dot(e, d) { const f = e.flash; damage(e, d, false); e.flash = f; }
+  /* ---------- Schaden ---------- */
+  function flushDmg(e) {
+    if (e.acc >= 0.5) FX.text(e.x + rand(-8, 8), e.y - e.r - 2, String(Math.round(e.acc)), e.accCrit ? '#ffe14d' : '#ffffff', e.accCrit ? 2 : false);   // 2 = Krit: groß, mit Kontur, springt auf
+    e.acc = 0; e.accCrit = false; e.accT = 0.22;
+  }
+  function damage(e, d, crit) {
+    const S = G.S;
+    if (e.dead) return;
+    if (e.block) { e.blockT = S.t + 0.15; return; }   // Schild zu (Bollwerk, Matriarchin): kein Schaden
+    e.hp -= d; e.flash = 0.07; e.acc += d; if (crit) e.accCrit = true;
+    if (e.hp <= 0) kill(e);
+  }
+  /* Credits fallen als Münzen; der Wert wird auf wenige Münzen verteilt. */
+  function dropCoins(x, y, total, boss) {
+    const S = G.S;
+    if (total <= 0) return;
+    const n = boss ? 14 : Math.max(1, Math.min(5, Math.round(total / 12)));
+    let rest = total;
+    for (let i = 0; i < n; i++) {
+      const v = i === n - 1 ? rest : Math.floor(total / n); rest -= v;
+      const a = Math.random() * TAU, sp = rand(30, boss ? 220 : 110);
+      S.coins.push({ x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 30, v: v, t: 0 });
+    }
+  }
+  function kill(e) {
+    const S = G.S;
+    if (e.dead) return;
+    e.dead = true; flushDmg(e);
+    SP.audio.play(e.boss ? 'bossBoom' : e.r >= 18 ? 'boomBig' : 'boom');
+    const c = Math.round(e.def.credits * S.L.creditMul);
+    dropCoins(e.x, e.y, c, e.boss); S.kills++;
+    if (!e.boss && S.dropT <= 0 && e.y > 20 && e.y < V.H - 120) dropPickup(e.x, e.y);
+    if (e.boss) {
+      FX.bossBoom(e.x, e.y, e.def.color);
+      S.shake = 16; S.boss = null; S.eb.length = 0;
+      SP.audio.music('none');
+      S.enemies.forEach(function (o) { if (!o.dead) kill(o); });
+      if (!S.over) { S.over = 'win'; S.overT = 2.6; S.banner = { txt: 'MISSION ERFÜLLT', life: 2.6 }; }
+    } else {
+      FX.kill(e);
+      if (e.def.split) sys.splitEnemy(e);
+      S.shake = Math.max(S.shake, 2);
+    }
+  }
+  /* ---------- Upgrade-Drops ---------- */
+  function dropPickup(x, y) {
+    const S = G.S;
+    x = Math.max(20, Math.min(W - 20, x));
+    S.dropT = rand(SP.DROP_EVERY[0], SP.DROP_EVERY[1]);
+    if (Math.random() < SP.WEAPON_DROP.chance) { // Waffen-Drop
+      S.pickups.push({ type: 'weapon', w: SP.rollWeaponDrop(S.test ? 1 : S.idx + 1), x: x, y: y, t: 0 });
+      return;
+    }
+    const ids = Object.keys(SP.PICKUPS).filter(function (k) {
+      const d = SP.PICKUPS[k];
+      if (d.attr) return SP.attrPoints(S.shipId, d.attr, S.extra) < SP.ATTR_MAX * SP.ATTR_PTS;
+      return k !== 'wing' || S.wings.length < SP.WING_MAX;
+    });
+    let sum = 0, pick = ids[0];
+    ids.forEach(function (k) { sum += SP.PICKUPS[k].w; });
+    let r = Math.random() * sum;
+    for (const k of ids) { r -= SP.PICKUPS[k].w; if (r <= 0) { pick = k; break; } }
+    S.pickups.push({ type: pick, x: x, y: y, t: 0 });
+  }
+  function applyPickup(type, wpn) {
+    const S = G.S;
+    const p = S.p, u = S.up;
+    SP.audio.play(type === 'weapon' ? 'pickWeapon' : type === 'wing' ? 'pickWing' : 'pickUp');
+    if (type === 'weapon') { // gefundene Waffe wandert ins Inventar
+      const d = SP.MODULES[wpn.id], label = d.name.replace(/\u00AD/g, '') + (wpn.lvl > 1 ? ' ' + wpn.lvl : '');   // ohne weiche Trennzeichen: Text auf der Leinwand und in Listen
+      let auto = false;
+      if (!S.test) {
+        const k = SP.invAdd(wpn.id, wpn.lvl, 1), free = SP.activeSlots().indexOf(null);
+        if (free >= 0 && SP.equip(k, free)) { auto = true; refreshStats(); sys.weaponButtons(); } // freier Platz: sofort ausrüsten
+        SP.persist(); S.loot.push(label);
+      }
+      FX.text(p.x, p.y - 30, (auto ? 'Ausgerüstet: ' : 'Waffe: ') + label, d.color, true); FX.ring(p.x, p.y, 60, d.color, 0.4);
+      return;
+    }
+    const d = SP.PICKUPS[type];
+    u[type]++;
+    if (d.item) { // Waffen-Upgrade: wandert ins Inventar und wird in der Werkstatt auf eine Waffe angewendet
+      if (S.test) { sys.testUp[d.item] = Math.min(SP.WUP_MAX, sys.testUp[d.item] + 1); refreshStats(); }
+      else { SP.save.ups[d.item]++; SP.persist(); S.loot.push(d.name); }
+      FX.text(p.x, p.y - 30, d.name + (S.test ? '' : ' → Inventar'), d.color, true); FX.ring(p.x, p.y, 60, d.color, 0.4);
+      return;
+    }
+    if (d.attr) { // dauerhafte Verbesserung des Schiffs (im Testgelände nur für diesen Durchlauf)
+      if (S.test) S.extra[d.attr] = (S.extra[d.attr] || 0) + SP.DROP_PTS;
+      else if (SP.addAttrPoints(S.shipId, d.attr, SP.DROP_PTS)) SP.persist();
+      refreshStats();
+      if (type === 'shield') p.shield = S.maxShield;
+      if (type === 'cd') p.cd *= 0.5;
+      if (type === 'energy') p.energy = S.st.energyCap;
+    } else if (type === 'reflekt') p.reflectT = d.per;
+    else if (type === 'wing' && S.wings.length < SP.WING_MAX) { // dauerhafter Wingman
+      S.wings.push({ x: p.x, y: p.y + 20 });
+      if (!S.test) { SP.save.wing = Math.min(SP.WING_MAX, SP.save.wing + 1); SP.persist(); }
+    }
+    FX.text(p.x, p.y - 30, d.name, d.color, true);
+    FX.ring(p.x, p.y, 60, d.color, 0.4);
+  }
+  /* Winkel zum nächsten Gegner im Bild (für die Waffe des Co-Piloten); ohne Ziel geradeaus. */
+  function aimAngle() {
+    const S = G.S;
+    const p = S.p;
+    let best = null, bd = 1e9;
+    for (const e of S.enemies) {
+      if (e.dead || e.y < 0) continue;
+      const dx = e.x - p.x, dy = e.y - p.y, d2 = dx * dx + dy * dy;
+      if (d2 < bd) { bd = d2; best = e; }
+    }
+    return best ? Math.atan2(best.y - (p.y - 16), best.x - p.x) : -Math.PI / 2;
+  }
+
+  /* Scharfschützengewehr (w.aimR): Richtung auf den nächsten Gegner im Umkreis der Mündung, sonst geradeaus. Geschosse
+     halten vor (Bewegung des Gegners im letzten Bild), Strahlen zielen direkt. Merkt sich Ziel und Zeitpunkt für die
+     Zielanzeige (drawAim). */
+  function snipeAngle(w) {
+    const S = G.S;
+    const p = S.p, mx = p.x, my = p.y - 16, R = w.aimR;
+    let best = null, bd = R * R;
+    for (const e of S.enemies) {
+      if (e.dead || e.y < -e.r) continue;
+      const dx = e.x - mx, dy = e.y - my, d2 = dx * dx + dy * dy;
+      if (d2 < bd) { bd = d2; best = e; }
+    }
+    w.aimT = best; w.aimFx = 0.4;
+    if (!best) return -Math.PI / 2;
+    const lead = w.form === 'beam' ? 0 : Math.sqrt(bd) / w.speed;
+    return Math.atan2(best.y + (best.mvy || 0) * lead - my, best.x + (best.mvx || 0) * lead - mx);
+  }
+
+  function hurt(d) {
+    const S = G.S;
+    const p = S.p;
+    if (S.test || p.dead || p.inv > 0 || p.skill === 'schild' || p.skill === 'phase' || S.over) return;
+    p.sDelay = S.st.sDelay; p.inv = 0.35; p.flash = 0.25; S.shake = Math.max(S.shake, 7); FX.stop(0.06);
+    SP.audio.play(p.shield >= d ? 'shieldHit' : 'hullHit');
+    if (p.shield > 0) { const a = Math.min(p.shield, d); p.shield -= a; d -= a; }
+    p.hull -= d;
+    if (p.hull <= 0) {
+      p.hull = 0; p.dead = true;
+      SP.audio.play('playerBoom'); SP.audio.music('none');
+      FX.playerBoom(p.x, p.y, S.ship.color);
+      S.shake = 18; S.over = 'lose'; S.overT = 1.9;
+    }
+  }
+
+  /* ---------- Waffe ---------- */
+  /* Übernimmt geänderte Schiffswerte (eingesammelte Upgrades, Testwaffen) in die laufende Mission. */
+  function refreshStats() {
+    const S = G.S;
+    const p = S.p, old = S.weapons;
+    S.st = SP.shipStats(S.shipId, S.test ? S.extra : null);
+    S.weapons = S.test ? SP.loadout(sys.testKeys(), S.st, sys.testCoKey()) : SP.shipLoadout(S.st);
+    S.weapons.forEach(function (w) {
+      const o = old.filter(function (x) { return x.key === w.key && !x.aim === !w.aim; })[0];
+      if (o) { w.fireT = o.fireT; w.on = o.on; }
+    });
+    S.crit = S.st.crit; S.maxShield = S.st.shield; p.cdMax = S.st.cd; p.cd = Math.min(p.cd, p.cdMax);
+    S.beams.length = 0; sys.weaponButtons();
+  }
+  /* Besondere Flugbahnen: Zielsuche (dreht auf den nächsten Gegner ein), Rakete (beschleunigt), Welle (pendelt seitlich). */
+  function steerShot(b, dt) {
+    const S = G.S;
+    let sp = Math.sqrt(b.vx * b.vx + b.vy * b.vy) || 1;
+    if (b.homing) {
+      let best = null, bd = 1e9;
+      for (const e of S.enemies) {
+        if (e.dead || e.y < 0 || (b.hit && b.hit.indexOf(e) >= 0)) continue;
+        const dx = e.x - b.x, dy = e.y - b.y, d2 = dx * dx + dy * dy;
+        if (d2 < bd) { bd = d2; best = e; }
+      }
+      if (best) {
+        const cur = Math.atan2(b.vy, b.vx);
+        let da = Math.atan2(best.y - b.y, best.x - b.x) - cur;
+        while (da > Math.PI) da -= TAU;
+        while (da < -Math.PI) da += TAU;
+        const a = cur + Math.max(-b.homing * dt, Math.min(b.homing * dt, da));
+        b.vx = Math.cos(a) * sp; b.vy = Math.sin(a) * sp;
+      }
+    }
+    if (b.rocket) FX.rocketTrail(b, dt);
+    if (b.rocket && sp < b.vmax) {
+      const k = 1 + 2.4 * dt;
+      b.vx *= k; b.vy *= k; sp *= k;
+    }
+    if (b.wave) {   // seitlicher Versatz als Differenz zweier Sinuswerte, damit die Grundrichtung erhalten bleibt
+      const f = 11, d = (Math.sin(f * (b.age + dt)) - Math.sin(f * b.age)) * b.wave;
+      b.x += -b.vy / sp * d; b.y += b.vx / sp * d;
+    }
+    b.age += dt;
+  }
+
+  function shoot(w) {
+    const S = G.S;
+    const p = S.p, n = w.count, a0 = w.aim ? S.aimA : w.aimR ? snipeAngle(w) : -Math.PI / 2;
+    if (w.charge) { w.flashT = 0.22; w.flashA = a0; S.shake = Math.max(S.shake, 3); }
+    SP.audio.shot(w);
+    FX.muzzle(w, p.x, p.y - 16, a0, S.t);   // a0 = tatsächlicher Schusswinkel (auch Scharfschützengewehr und Kanone)
+    for (let i = 0; i < n; i++) {
+      const a = a0 + (n > 1 ? (i / (n - 1) - 0.5) * w.arc : 0) + rand(-w.jitter, w.jitter);
+      const flame = w.form === 'flame';
+      const sp = w.speed * (flame ? (w.charge ? rand(0.45, 1.15) : rand(0.8, 1.1)) : 1);   // Feuerstoß der Kanone: weit auseinandergezogen
+      const life = flame ? 0.55 * w.range * rand(0.85, 1.1) : w.homing ? 5 : 4;
+      S.pb.push({
+        x: p.x + (n > 1 && w.arc < 0.05 ? (i - (n - 1) / 2) * 5 : 0), y: p.y - 16,   // alle Waffen feuern aus der Bugmündung
+        vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, form: w.form, dmg: w.dmg,
+        r: (w.form === 'orb' ? 5 : flame ? 5 : 3) * w.size,
+        pierce: flame ? 999 : w.pierce, hit: null, life: life, max: life,
+        burn: w.burn, explode: flame ? 0 : w.explode, color: w.color, c2: w.c2, c3: w.c3, tg: w.tg, rb: w.rb, ph: rand(0, TAU), crit: w.crit,
+        age: 0, wave: w.wave ? (w.form === 'flame' ? 12 : 24) * w.wave * ((w.flip = !w.flip) ? 1 : -1) : 0, rocket: w.rocket, vmax: sp * 3.2, homing: w.homing ? 4.2 : 0,
+        tier: w.charge ? w.tier : 0, after: w.after, afterDmg: w.afterDmg
+      });
+    }
+  }
+  /* ---------- Kanone (Ladewaffen, w.charge) ----------
+     Die Waffe lädt zwischen zwei Schüssen sichtbar auf: w.fireT läuft von 1/rate auf 0, der Ladestand ist 1 − fireT × rate.
+     Geschosse, Blasen und Flammen feuern über shoot() (w.salvo Schüsse je Ladung); ein Strahl entlädt sich w.burst Sekunden
+     lang mit dem gesamten Schaden der Ladung. */
+  /* Aufladende Waffe: w.fireT läuft von 1/rate auf 0 (Ladestand = 1 − fireT × rate), dann ist sie bereit und wartet auf
+     den Knopf (G.toggleWeapon setzt w.trig). Im Zeitraffer, beim Simulations-Piloten und beim Co-Piloten löst sie von
+     selbst aus, sobald ein Gegner im Bild ist. Die Hitze der ganzen Ladung fällt beim Auslösen an. */
+  function enemyInView() { for (const e of G.S.enemies) if (!e.dead && e.y > 0 && e.y < V.H) return true; return false; }
+  function fireCharge(w, over) {
+    const S = G.S;
+    const p = S.p;
+    if (!over) p.heat += w.heatBase / w.rate * (1 - w.cut * p.pf);
+    w.fireT = 1 / w.rate; w.ready = false; w.flashT = 0.22; S.shake = Math.max(S.shake, 2 + 2 * w.tier);
+    if (w.tier > 1) FX.ring(p.x, p.y - 16, 50 + 45 * w.tier, w.color, 0.4);
+    if (w.form !== 'beam') { w.salvoN = w.salvo; w.salvoT = 0; return; }
+    w.burstT = w.burst; SP.audio.shot(w);
+    if (w.after) {   // höchste Ausbaustufe: Explosionen laufen den Strahl entlang
+      const a = w.aim ? S.aimA : w.aimR ? snipeAngle(w) : -Math.PI / 2;
+      for (let i = 0; i < w.after * 2; i++) S.blasts.push({ t: S.t + 0.14 * (i + 1), x: p.x + Math.cos(a) * (90 + i * 100), y: p.y - 16 + Math.sin(a) * (90 + i * 100), r: 70, dmg: w.dmg * w.afterDmg * 0.3, color: w.color, burn: w.burn });
+    }
+  }
+  function chargeStep(dt, boost, w, over) {
+    if (w.fireT > 0) { w.fireT -= dt * boost; if (w.fireT <= 0) { w.fireT = 0; w.ready = true; SP.audio.play('skillReady'); } }
+    else w.ready = true;
+    if (w.ready && (w.trig || ((sys.auto() || w.co) && enemyInView()))) fireCharge(w, over);
+    w.trig = false;
+    if (w.salvoN > 0) { w.salvoT -= dt; while (w.salvoN > 0 && w.salvoT <= 0) { shoot(w); w.salvoN--; w.salvoT += SP.TRAITS.base.lader.gap; } }
+    if (w.burstT > 0) {
+      const d = Math.min(dt, w.burstT);
+      w.burstT -= d;
+      updateBeam(d, 1 / (w.rate * w.burst), w);   // Schaden je Sekunde über den ganzen Takt bleibt dmg × rate
+    }
+  }
+  /* Treffer einer Superwaffe ab der zweiten Ausbaustufe: größere Explosion; in der höchsten folgen Nachexplosionen. */
+  function superHit(b, d) {
+    const S = G.S;
+    FX.boom(b.x, b.y, b.color, b.tier >= 3 ? 3 : 2, b.r);
+    const R = Math.max(b.explode || 0, 50);
+    for (let i = 0; i < (b.after || 0) && S.blasts.length < 40; i++)
+      S.blasts.push({ t: S.t + 0.12 * (i + 1), x: b.x + rand(-R, R) * 0.8, y: b.y + rand(-R, R) * 0.8, r: R, dmg: d * b.afterDmg, color: b.color, burn: b.burn });
+  }
+  function updateBlasts() {
+    const S = G.S;
+    for (let i = S.blasts.length - 1; i >= 0; i--) {
+      const q = S.blasts[i];
+      if (S.t < q.t) continue;
+      S.blasts.splice(i, 1);
+      FX.boom(q.x, q.y, q.color, 3, 22); SP.audio.play('boom');
+      for (const o of S.enemies) {
+        if (o.dead || o.y < -o.r) continue;
+        const dx = o.x - q.x, dy = o.y - q.y, rr = q.r + o.r;
+        if (dx * dx + dy * dy < rr * rr) { damage(o, q.dmg, false); if (q.burn && !o.dead) { o.burn = Math.max(o.burn, q.burn); o.burnT = 3; } }
+      }
+    }
+  }
+
+  function hitEnemy(b, e) {
+    const S = G.S;
+    let d = b.dmg, crit = false;
+    if (!b.nocrit && Math.random() < (b.crit === undefined ? S.crit : b.crit)) { d *= 2; crit = true; }
+    damage(e, d, crit);
+    SP.audio.play('hit');
+    if (b.burn && !e.dead) { e.burn = Math.max(e.burn, b.burn); e.burnT = 3; }
+    if (b.explode) {
+      FX.blast(b.x, b.y, b.explode, b);
+      for (const o of S.enemies) {
+        if (o === e || o.dead || o.y < -o.r) continue;
+        const dx = o.x - b.x, dy = o.y - b.y, rr = b.explode + o.r;
+        if (dx * dx + dy * dy < rr * rr) damage(o, d * 0.5, false);
+      }
+    }
+    FX.hit(b, e, crit, d);
+    if (b.tier > 1 && b.form !== 'flame') superHit(b, d);
+  }
+  function updateBeam(dt, boost, w) {
+    const S = G.S;
+    const p = S.p, n = w.count, oy = p.y - 16, bx = p.x, a0 = w.aim ? S.aimA : w.aimR ? snipeAngle(w) : -Math.PI / 2;
+    const dps = w.dmg * w.rate * boost * (1 + w.crit);
+    SP.audio.beam(w);
+    for (let i = 0; i < n; i++) {
+      const a = a0 + (n > 1 ? (i / (n - 1) - 0.5) * w.arc : 0) + (w.wave ? 0.24 * Math.sin(S.t * 3.4 + i * 1.3) : 0);
+      const dx = Math.cos(a), dy = Math.sin(a), half = 3 * w.width, hits = [];
+      for (const e of S.enemies) {
+        if (e.dead || e.y < -e.r) continue;
+        const rx = e.x - bx, ry = e.y - oy, along = rx * dx + ry * dy;
+        if (along < 0) continue;
+        if (Math.abs(rx * dy - ry * dx) < half + e.r) hits.push({ d: along, e: e });
+      }
+      hits.sort(function (u, v) { return u.d - v.d; });
+      const tl = sys.terrainRay(bx, oy, dx, dy, V.H + 200);   // Strahl endet am Gelände
+      while (hits.length && hits[hits.length - 1].d - hits[hits.length - 1].e.r > tl) hits.pop();
+      let len = V.H + 200, cnt = 0;
+      for (const h of hits) {
+        dot(h.e, dps * dt);
+        if (w.burn && !h.e.dead) { h.e.burn = Math.max(h.e.burn, w.burn); h.e.burnT = 3; }
+        FX.beamTouch(h.e, bx + dx * h.d, oy + dy * h.d, dx, dy, w, dt, S.t);
+        cnt++;
+        if (cnt > w.pierce) { len = Math.max(10, h.d - h.e.r * 0.4); break; }
+      }
+      if (len > tl) len = tl;
+      FX.beam(bx, oy, dx, dy, len, len < V.H + 200, half, w, dt);
+      S.beams.push({ a: a, len: len, half: half, x: bx, y: oy, color: w.color, c2: w.c2, c3: w.c3, tg: w.tg, rb: w.rb });
+    }
+  }
+  function useSkill() {
+    const S = G.S;
+    const p = S.p;
+    if (!S.ship.skill || p.cd > 0 || p.dead || S.over) return;
+    p.cd = p.cdMax;
+    const id = S.ship.skill.id, col = S.ship.color;
+    SP.audio.play('skill', { id: id });
+    if (id === 'nova') {
+      for (let i = 0; i < 32; i++) {
+        const a = i / 32 * TAU;
+        S.pb.push({ x: p.x, y: p.y, vx: Math.cos(a) * 520, vy: Math.sin(a) * 520, form: 'bullet', dmg: 10 * S.st.dmg * 4 + 20,
+          r: 4, pierce: 999, hit: null, life: 2, max: 2, burn: 0, explode: 0, color: col, nocrit: true });
+      }
+      clearBullets(p.x, p.y, 150); FX.ring(p.x, p.y, 150, col, 0.5); S.shake = 6;
+    } else if (id === 'schild') {
+      p.skill = 'schild'; p.skillT = 3.5; p.shield = S.maxShield;
+      clearBullets(p.x, p.y, 210); FX.ring(p.x, p.y, 210, col, 0.55);
+      for (const e of S.enemies) {
+        const dx = e.x - p.x, dy = e.y - p.y;
+        if (!e.dead && dx * dx + dy * dy < 210 * 210) damage(e, 60 * S.st.dmg, false);
+      }
+    } else if (id === 'phase') {
+      p.skill = 'phase'; p.skillT = 4; FX.ring(p.x, p.y, 90, col, 0.4);
+    } else if (id === 'overcharge') {
+      p.skill = 'overcharge'; p.skillT = 5; p.heat = 0; p.overheat = false; FX.ring(p.x, p.y, 110, col, 0.5);
+    }
+  }
+  function clearBullets(x, y, r) {
+    const S = G.S;
+    S.eb = S.eb.filter(function (b) {
+      const dx = b.x - x, dy = b.y - y;
+      if (dx * dx + dy * dy > r * r) return true;
+      FX.pop(b.x, b.y, b.color);
+      return false;
+    });
+  }
+
+  /* ---------- Schritte der Simulation (Aufruf aus update in core.js, in dieser Reihenfolge) ---------- */
+  /* Upgrade-Drops: beim nächsten Abschuss nach Ablauf, notfalls von oben */
+  function updateDropTimer(dt) {
+    const S = G.S;
+    S.dropT -= dt;
+    if (S.dropT < -4 && !S.over) dropPickup(rand(40, W - 40), -20);
+  }
+  function updatePlayer(dt) {
+    const S = G.S, p = S.p, st = S.st, keys = sys.keys;
+    /* Spieler */
+    if (!p.dead) {
+      if (p.skillT > 0) { p.skillT -= dt; if (p.skillT <= 0) p.skill = null; }
+      if (p.cd > 0) p.cd = Math.max(0, p.cd - dt);
+      if (p.inv > 0) p.inv -= dt;
+      if (p.flash > 0) p.flash -= dt;
+      const phase = p.skill === 'phase';
+      let kx = (keys.ArrowRight || keys.KeyD ? 1 : 0) - (keys.ArrowLeft || keys.KeyA ? 1 : 0);
+      let ky = (keys.ArrowDown || keys.KeyS ? 1 : 0) - (keys.ArrowUp || keys.KeyW ? 1 : 0);
+      /* Flug mit leichter Trägheit: die Geschwindigkeit nähert sich dem Sollwert an, statt sofort zu springen. */
+      /* Energie: Booster ziehen beim Schub, Schildgeneratoren beim Aufladen. Ist der Speicher leer,
+         laufen beide nur noch im Verhältnis Erzeugung/Bedarf (p.pf). */
+      const EN = SP.ENERGY, charging = p.sDelay <= 0 && p.shield < S.maxShield;
+      const vfull = st.speed * (phase ? 1.4 : 1);
+      const thrust = Math.min(1, Math.sqrt(p.vx * p.vx + p.vy * p.vy) / vfull);
+      const repairing = st.repair > 0 && p.hull < st.hull;
+      let demand = st.drawBoost * (0.15 + 0.85 * thrust) + (charging ? st.drawShield : 0) + (repairing ? st.drawRepair : 0);
+      if (!p.overheat && !S.over) for (const w of S.weapons) if (w.on) demand += w.draw;   // Waffenkühler
+      p.energy = Math.max(0, Math.min(st.energyCap, p.energy + (st.energyGen - demand) * dt));
+      p.pf = p.energy > 0 ? 1 : Math.min(1, st.energyGen / demand);
+      const vmax = vfull * (EN.BOOST_MIN + (1 - EN.BOOST_MIN) * p.pf);
+      if (repairing) p.hull = Math.min(st.hull, p.hull + st.repair * p.pf * dt);
+      /* Flug: leichte Beschleunigung und leichtes Abbremsen, aber kein Zurückfedern.
+         Tasten: Schub in Richtung der Tasten; ohne Taste bremst das Schiff aus und bleibt stehen, wo es ausrollt.
+         Ziehen: das Schiff fliegt zum Zielpunkt und bremst davor rechtzeitig ab (Bremsen greift schneller als
+         Beschleunigen, damit es nicht über das Ziel hinausschießt und zurückkommt).
+         Wendigkeit (st.agility: Attribut und Manöverdüse) teilt alle Zeiten – auch die Vorhaltezeit beim Ziehen, das
+         Verhältnis von Bremsen zu Vorhalten bleibt also gleich. Die Geschwindigkeit nähert sich dem Sollwert höchstens
+         ganz an (k ≤ 1) und der Sollwert reicht je Bild nie über den Zielpunkt hinaus: das Schiff wird nie zurückgezogen. */
+      let wx, wy, tau;
+      if (kx || ky) {
+        const l = Math.sqrt(kx * kx + ky * ky);
+        wx = kx / l * vmax * 1.4; wy = ky / l * vmax * 1.4; tau = 0.10 / st.agility;
+        p.keyMode = true;
+      } else if (p.keyMode) {
+        wx = 0; wy = 0; tau = 0.13 / st.agility;
+      } else {
+        const dx = p.tx - p.x, dy = p.ty - p.y;
+        const lead = Math.max(dt, 0.10 / st.agility);
+        wx = dx / lead; wy = dy / lead;
+        const wl = Math.sqrt(wx * wx + wy * wy), cap = vmax * 3;
+        if (wl > cap) { wx *= cap / wl; wy *= cap / wl; }
+        const braking = wx * wx + wy * wy < p.vx * p.vx + p.vy * p.vy;
+        tau = (braking ? 0.03 : 0.08) / st.agility;
+      }
+      const k = Math.min(1, dt / tau);
+      p.vx += (wx - p.vx) * k; p.vy += (wy - p.vy) * k;
+      p.x += p.vx * dt; p.y += p.vy * dt;
+      if (p.keyMode) { p.tx = p.x; p.ty = p.y; }
+      if (p.x < 14) { p.x = 14; p.vx = 0; } else if (p.x > W - 14) { p.x = W - 14; p.vx = 0; }
+      if (p.y < 50) { p.y = 50; p.vy = 0; } else if (p.y > V.H - V.bot) { p.y = V.H - V.bot; p.vy = 0; }
+      sys.terrainPush(p);
+      p.bank += (Math.max(-1, Math.min(1, p.vx / (vmax * 1.2))) - p.bank) * Math.min(1, dt / 0.12);
+      if (p.reflectT > 0) p.reflectT -= dt;
+      if (p.sDelay > 0) p.sDelay -= dt; else if (charging) p.shield = Math.min(S.maxShield, p.shield + st.regen * p.pf * dt);
+
+      /* Wingmen folgen versetzt und feuern Standardgeschosse */
+      for (let i = 0; i < S.wings.length; i++) {
+        const w = S.wings[i], side = i % 2 ? 1 : -1, rank = (i >> 1) + 1, f = Math.min(1, dt / 0.16);
+        w.x += (p.x + side * 28 * rank - w.x) * f; w.y += (p.y + 12 * rank - w.y) * f;
+      }
+      if (S.wings.length && !S.over) {
+        S.wingT -= dt;
+        if (S.wingT <= 0) {
+          S.wingT = 0.45;
+          SP.audio.play('wing');
+          for (const w of S.wings) S.pb.push({ x: w.x, y: w.y - 8, vx: 0, vy: -560, form: 'bullet', dmg: 6 * st.dmg, r: 2.5,
+            pierce: 0, hit: null, life: 3, max: 3, burn: 0, explode: 0, color: S.ship.color });
+        }
+      }
+
+      /* Hitze: aktive Waffen heizen auf, die Kühlung führt ab; bei 100 ist die Bewaffnung gesperrt. */
+      S.beams.length = 0;
+      p.heat = Math.max(0, p.heat - st.cool * dt);
+      if (p.overheat && p.heat <= SP.HEAT_RESUME) p.overheat = false;
+      if (!S.over && !p.overheat) {
+        const over = p.skill === 'overcharge', boost = phase ? 1.5 : over ? 1.3 : 1;
+        S.aimA = aimAngle();
+        for (const w of S.weapons) {
+          if (w.charge) { chargeStep(dt, boost, w, over); continue; }   // aufladende Waffen: laden immer, feuern auf Knopfdruck
+          if (!w.on) continue;
+          if (!over) p.heat += w.heatBase * (1 - w.cut * p.pf) * dt;   // ohne Strom kühlt der Waffenkühler nicht
+          if (w.form === 'beam') { updateBeam(dt, boost, w); continue; }
+          w.fireT -= dt * boost;
+          let guard = 0;
+          while (w.fireT <= 0 && guard++ < 6) { shoot(w); w.fireT += 1 / w.rate; }
+        }
+        if (p.heat >= 100) { p.heat = 100; p.overheat = true; S.beams.length = 0; FX.text(p.x, p.y - 34, 'ÜBERHITZT', '#ff5566', true); }
+      }
+    } else S.beams.length = 0;
+    if (!S.over) SP.audio.flags(p.overheat, p.pf < 1 && !p.dead, !!S.ship.skill && p.cd <= 0);
+
+    for (const w of S.weapons) if (w.aimFx > 0) w.aimFx -= dt;   // Zielanzeige des Scharfschützengewehrs verblasst
+    for (const w of S.weapons) if (w.flashT > 0) w.flashT -= dt;   // Mündungsblitz der Kanone
+  }
+  function updateShots(dt) {
+    const S = G.S;
+    /* Spielergeschosse */
+    for (const b of S.pb) {
+      if (b.homing || b.rocket || b.wave) steerShot(b, dt);
+      b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
+      if (b.form === 'flame') { b.vx *= 1 - 1.6 * dt; b.vy *= 1 - 1.6 * dt; FX.flameShot(b, dt); }
+      if (b.life <= 0 || b.y < -30 || b.y > V.H + 30 || b.x < -30 || b.x > W + 30) { b.dead = true; continue; }
+      const br = b.form === 'flame' ? b.r * (1 + 2.2 * (1 - b.life / b.max)) : b.r;
+      for (const e of S.enemies) {
+        if (e.dead || e.y < -e.r) continue;
+        const dx = e.x - b.x, dy = e.y - b.y, rr = e.r + br;
+        if (dx * dx + dy * dy > rr * rr) continue;
+        if (b.hit && b.hit.indexOf(e) >= 0) continue;
+        hitEnemy(b, e);
+        if (b.pierce > 0) { b.pierce--; (b.hit || (b.hit = [])).push(e); }
+        else { b.dead = true; break; }
+      }
+      if (!b.dead && sys.pbTerrain(b)) b.dead = true;
+    }
+  }
+  function updateDrops(dt) {
+    const S = G.S, p = S.p, st = S.st;   // st: Stand zu Beginn – ein eingesammeltes Upgrade ändert die Reichweite erst im nächsten Bild
+    /* Münzen: fallen aus zerstörten Gegnern, werden angezogen und zählen erst beim Einsammeln */
+    for (const m of S.coins) {
+      m.t += dt;
+      const dx = p.x - m.x, dy = p.y - m.y, d2 = dx * dx + dy * dy, reach = st.reach + 60, pull = S.over === 'win' || (!p.dead && d2 < reach * reach);
+      if (pull) { const d = Math.sqrt(d2) || 1, v = S.over === 'win' ? 620 : 340; m.x += dx / d * v * dt; m.y += dy / d * v * dt; m.vx = m.vy = 0; }
+      else { m.vx *= Math.pow(0.05, dt); m.vy += (60 - m.vy) * Math.min(1, dt * 3); m.x += m.vx * dt; m.y += m.vy * dt; }
+      if (m.x < 8) m.x = 8; else if (m.x > W - 8) m.x = W - 8;
+      if (!p.dead && d2 < 24 * 24) { m.dead = true; S.credits += m.v; SP.audio.play('pickUp', { vol: 0.35, k: 1.7 }); }
+      else if (m.y > V.H + 20) m.dead = true;
+    }
+    S.coins = S.coins.filter(sys.alive);
+
+    /* Upgrade-Drops einsammeln */
+    for (const u of S.pickups) {
+      u.t += dt;
+      const dx = p.x - u.x, dy = p.y - u.y, d2 = dx * dx + dy * dy;
+      if (!p.dead && d2 < st.reach * st.reach) { const d = Math.sqrt(d2) || 1; u.x += dx / d * 260 * dt; u.y += dy / d * 260 * dt; }
+      else u.y += 65 * dt;
+      if (!p.dead && d2 < 26 * 26) { u.dead = true; applyPickup(u.type, u.w); }
+      else if (u.y > V.H + 30) u.dead = true;
+    }
+    S.pickups = S.pickups.filter(sys.alive);
+  }
+
+  Object.assign(sys, { dot: dot, flushDmg: flushDmg, damage: damage, kill: kill, hurt: hurt, dropPickup: dropPickup, applyPickup: applyPickup,
+    refreshStats: refreshStats, shoot: shoot, useSkill: useSkill, updateBlasts: updateBlasts,
+    updateDropTimer: updateDropTimer, updatePlayer: updatePlayer, updateShots: updateShots, updateDrops: updateDrops });
 })();
