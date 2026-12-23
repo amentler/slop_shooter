@@ -150,6 +150,7 @@
     else if (type === 'wing' && S.wings.length < SP.WING_MAX) { // dauerhafter Wingman
       S.wings.push({ x: p.x, y: p.y + 20 });
       keepPickup(type);
+      if (!S.banner || !S.banner.warn) { S.banner = { txt: S.test ? 'Neuer Wingman' : 'Neuer Wingman, bleibt dauerhaft', life: 3, px: 19 }; FX.ring(p.x, p.y, 60, d.color, 0.4); return; }
     }
     FX.text(p.x, p.y - 30, d.name, d.color, true);
     FX.ring(p.x, p.y, 60, d.color, 0.4);

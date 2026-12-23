@@ -48,33 +48,48 @@
     if (lvl >= SP.attrMax(SP.save.ship, attr)) return no('max');
     return buy(SP.attrCost(lvl), function () { SP.addAttrPoints(SP.save.ship, attr, SP.ATTR_PTS); }, { lvl: lvl + 1 });
   };
-  /* Baut ein Zusatzgerät der Art kind in den nächsten freien Platz des aktuellen Schiffs; slot = belegter Platz (0 oder 1). */
-  A.buyEq = function (kind) {
-    if (!has(SP.EQUIP, kind)) return no('none');
-    const eq = ship().eq, n = eq[kind];
-    if (n >= SP.SHIPS[SP.save.ship][SP.EQ_SLOT[kind]]) return no('full');
-    return buy(SP.EQUIP[kind].price[n], function () { eq[kind]++; }, { slot: n });
+
+  /* ---------- Geräte (js/model/items.js) ---------- */
+  function fitOk(kind, slot) { return SP.fitThere(SP.save.ship, kind, slot); }
+  /* Kauft ein Gerät auf Stufe 1 ins Lager; mit slot sitzt es gleich in dieser Fassung des aktuellen Schiffs (was darin
+     steckte, liegt danach im Lager). */
+  A.buyItem = function (id, slot) {
+    if (!has(SP.ITEMS, id)) return no('none');
+    const kind = SP.ITEMS[id].art, into = slot !== undefined && slot !== null && slot >= 0;
+    if (into && !fitOk(kind, slot)) return no('full');
+    const r = { key: SP.gearKey(id, 1), kind: kind, slot: into ? slot : -1 };
+    return buy(SP.itemPrice(id), function () { SP.gearAdd(id, 1); if (into) SP.setFit(kind, slot, r.key); }, r);
   };
-  /* Wertet das Zusatzgerät der Art kind im Platz slot um eine Stufe auf. */
-  A.upEq = function (kind, slot) {
-    const s = ship();
-    if (!has(SP.EQUIP, kind) || !(slot >= 0 && slot < s.eq[kind])) return no('none');
-    const l = s.eqLvl[kind][slot];
-    if (l >= SP.EQ_MAX_LVL) return no('max');
-    return buy(SP.eqUpCost(kind, slot, l), function () { s.eqLvl[kind][slot]++; }, { lvl: l + 1 });
+  /* Baut ein Exemplar aus dem Lager ein; ohne slot in die erste leere Fassung seiner Art. */
+  A.fitItem = function (k, slot) {
+    const p = SP.parseGear(k);
+    if (!p || SP.gearCount(k) < 1) return no('none');
+    const at = slot >= 0 ? slot : SP.fitOpen(p.d.art);
+    if (at < 0 || !fitOk(p.d.art, at)) return no('full');
+    return SP.setFit(p.d.art, at, k) ? done({ key: k, kind: p.d.art, slot: at }) : no('none');
   };
-  /* Waffenkühler am Waffenplatz slot (CO_SLOT = Co-Pilot) einbauen bzw. aufwerten. */
-  A.buyWcool = function (slot) {
-    const wc = ship().wcool;
-    if (!slotOk(slot)) return no('none');
-    if (wc[slot]) return no('max');
-    return buy(SP.WCOOL.price, function () { wc[slot] = 1; }, { lvl: 1 });
+  A.unfitItem = function (kind, slot) {
+    if (!fitOk(kind, slot) || !SP.fitAt(SP.save.ship, kind, slot)) return no('none');
+    const k = SP.fitAt(SP.save.ship, kind, slot);
+    SP.setFit(kind, slot, null);
+    return done({ key: k });
   };
-  A.upWcool = function (slot) {
-    const wc = ship().wcool, l = slotOk(slot) ? wc[slot] : 0;
-    if (!l) return no('none');
-    if (l >= SP.EQ_MAX_LVL) return no('max');
-    return buy(SP.wcoolUpCost(l), function () { wc[slot]++; }, { lvl: l + 1 });
+  /* Wertet ein Exemplar von k um eine Stufe auf: das in der Fassung slot, ohne slot eines aus dem Lager. */
+  A.upItem = function (k, slot) {
+    const p = SP.parseGear(k), into = slot >= 0;
+    if (!p || (into ? !fitOk(p.d.art, slot) || SP.fitAt(SP.save.ship, p.d.art, slot) !== k : SP.gearFree(k) < 1)) return no('none');
+    if (p.lvl >= SP.EQ_MAX_LVL) return no('max');
+    const r = { lvl: p.lvl + 1 };
+    return buy(SP.itemUpCost(p.id, p.lvl), function () { r.key = SP.gearRaise(k, into ? { kind: p.d.art, slot: slot } : null); }, r);
+  };
+  /* Verkauft ein Exemplar, das in keinem Schiff steckt. */
+  A.sellItem = function (k) {
+    if (!SP.parseGear(k) || SP.gearSpare(k) < 1) return no('none');
+    if (!SP.shopOpen()) return no('closed');
+    const p = SP.parseGear(k), gain = SP.itemSell(k);
+    SP.gearAdd(p.id, p.lvl, -1); SP.fixFit();
+    SP.save.credits = Math.min(SP.ECO.cap, SP.save.credits + gain);
+    return done({ gain: gain });
   };
 
   /* ---------- Werkstatt ---------- */

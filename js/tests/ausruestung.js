@@ -1,0 +1,157 @@
+/* Selbsttest der Geräte als Gegenstände (?selftest=1, aufgerufen aus main.js): Umwandlung alter Spielstände, Formel, Einbau,
+   Ausbau, Kauf, Aufwertung, Verkauf, Schiffswechsel und der Weg durch die Oberfläche. t = { ok, near, tap }. */
+(function () {
+  'use strict';
+  const SP = window.SP;
+  (SP.selftests = SP.selftests || []).push(function (t) {
+    const ok = t.ok, near = t.near, tap = t.tap, act = SP.act, K = SP.EQ_KINDS, CO = SP.CO_SLOT, IT = SP.ITEMS, copy = function (o) { return JSON.parse(JSON.stringify(o)); };
+    const ids = Object.keys(IT), ids4 = Object.keys(SP.SHIPS);
+
+    /* Katalog */
+    ok('A Geräte: Art, Wert, endliche +x und ×y, Preise und Sinnbild sind vollständig', ids.every(function (id) {
+      const d = IT[id];
+      return (d.art === 'wcool' || K.indexOf(d.art) >= 0) && [1, 2, 3, 4].every(function (l) { return isFinite(SP.gearX(id, l)) && isFinite(SP.gearY(id, l)) && SP.gearX(id, l) + SP.gearY(id, l) >= (l > 1 ? SP.gearX(id, l - 1) + SP.gearY(id, l - 1) : 0); }) &&
+        d.price.length === 2 && d.price[0] > 0 && d.price[1] >= d.price[0] && d.name && d.desc && d.zeigt && (!d.attr || SP.ATTRS.some(function (a) { return a.id === d.attr; }));
+    }) && K.every(function (k) { return SP.ITEM_OF[k].every(function (id) { return IT[id].art === k; }); }));
+    ok('A Startschiff: nur Schild und Antrieb', K.filter(function (k) { return SP.SHIPS.vanguard[SP.EQ_SLOT[k]] > 0; }).sort().join() === 'boost,shield');
+
+    /* Umwandlung: jedes Schiff voll ausgerüstet, jede Stufe; nichts geht verloren, zweimal laden ändert nichts */
+    const bad = [];
+    [1, 2, 3, 4].forEach(function (l) {
+      const o = { v: 4, eco: 1, credits: 77, refunded: 1, ship: 'corsair', inv: { 'pistole:1': 1 }, slots: ['pistole:1'], ships: {} }, want = {}, put = function (k) { want[k] = (want[k] || 0) + 1; };
+      ids4.forEach(function (id, n) {
+        const d = SP.SHIPS[id], s = o.ships[id] = { attrs: {}, eq: {}, eqLvl: {}, wcool: [] };
+        K.forEach(function (k, j) {
+          s.eq[k] = d[SP.EQ_SLOT[k]]; s.eqLvl[k] = [l, (l + n + j) % 4 + 1];
+          for (let i = 0; i < s.eq[k]; i++) put(SP.ITEM_OF[k][i] + ':' + s.eqLvl[k][i]);
+        });
+        for (let i = 0; i <= CO; i++) { const w = i < d.slots || (i === CO && d.xCopilot) ? l : 0; s.wcool.push(w); if (w) put('wkuehler:' + w); }
+      });
+      if (!SP.importSave(JSON.stringify(o))) { bad.push('Import ' + l); return; }
+      const got = copy(SP.save.gear), one = SP.exportSave(), sum = function (g) { return Object.keys(g).sort().map(function (k) { return k + '×' + g[k]; }).join(); };
+      if (sum(got) !== sum(want)) bad.push('Bestand Stufe ' + l + ': ' + sum(got) + ' statt ' + sum(want));
+      ids4.forEach(function (id) {   // auch die geparkten Schiffe tragen jedes ihrer Geräte an seinem Platz
+        K.forEach(function (k) { SP.save.ships[id].fit[k].forEach(function (x, i) { if (x !== SP.ITEM_OF[k][i] + ':' + o.ships[id].eqLvl[k][i]) bad.push(id + ' ' + k + i); }); });
+        if (SP.wcoolOf(id).join() !== o.ships[id].wcool.join()) bad.push(id + ' Kühler');
+      });
+      if (SP.save.credits !== 77 || SP.save.v !== 4 || SP.refunded) bad.push('Credits, Version oder Erstattung ' + l);
+      SP.importSave(one); if (SP.exportSave() !== one) bad.push('zweites Laden ' + l);
+      SP.importSave(SP.exportSave()); if (SP.exportSave() !== one) bad.push('drittes Laden ' + l);
+    });
+    ok('A Umwandlung: alle Geräte, alle Stufen, alle Schiffe, mehrfach geladen' + (bad.length ? ': ' + bad.slice(0, 4).join(' | ') : ''), !bad.length);
+
+    /* v3 mit Geräten ohne Fassung: Erstattung und Umwandlung zusammen, ein zweites Laden erstattet nichts mehr */
+    const o3 = { v: 3, eco: 1, credits: 1000, ships: { vanguard: { attrs: { hull: 2 }, eq: { boost: 2, shield: 1, gen: 1, tractor: 1 }, eqLvl: { boost: [3, 2], gen: [2, 1] }, wcool: [2, 0, 1, 4, 0, 0] } } };
+    const back = IT.manoever.price[0] + SP.eqUpCost('boost', 1, 1) + SP.EQUIP.gen.price[0] + SP.eqUpCost('gen', 0, 1) + SP.EQUIP.tractor.price[0];
+    const v3 = function () { const s = SP.save, f = s.ships.vanguard.fit; return s.credits === 1000 + back && s.gear['schub:3'] === 1 && s.gear['kapgen:1'] === 1 && s.gear['wkuehler:4'] === 1 && !s.gear['manoever:2'] && f.boost.join() === 'schub:3' && f.shield.join() === 'kapgen:1' && f.wcool[0] === 'wkuehler:2' && f.wcool[2] === 'wkuehler:1' && !f.wcool[3]; };
+    let e3 = SP.importSave(JSON.stringify(o3)) && v3() && SP.refunded.items.length === 3;
+    e3 = e3 && SP.importSave(SP.exportSave()) && v3() && !SP.refunded;
+    const LS = SP.META.saveKey, LO = SP.META.oldSaveKeys[0]; let old = false;
+    try {
+      const keep = [localStorage.getItem(LS), localStorage.getItem(LO)];
+      try {
+        localStorage.removeItem(LS); localStorage.setItem(LO, JSON.stringify(o3)); SP.load(); old = v3() && SP.refunded.items.length === 3;
+        localStorage.setItem(LS, JSON.stringify(SP.save)); SP.load(); old = old && v3() && !SP.refunded;
+      } finally { [LS, LO].forEach(function (k, i) { if (keep[i] === null) localStorage.removeItem(k); else localStorage.setItem(k, keep[i]); }); }
+    } catch (e) { old = false; }
+    ok('A v3-Spielstand: ohne Fassung erstattet, der Rest eingebaut, überzählige Kühler im Lager – auch unter dem alten Schlüssel, nur einmal', e3 && old);
+    ok('A fremde Daten: Unbekanntes fliegt heraus, kein Gerät steckt öfter im Schiff, als es da ist, falsche Fassungen bleiben leer',
+      SP.importSave(JSON.stringify({ v: 4, eco: 1, credits: 5, gear: { 'schub:1': 1, 'schub:9': 3, 'nix:1': 1, 'toString:1': 2, 'kapgen:2': -1, 'panzer:1': 'x' }, ships: { vanguard: {}, corsair: { fit: { boost: ['schub:1', 'schub:1'], shield: ['schub:1'], gen: 'x' }, eq: { gen: 2 } } } })) &&
+      Object.keys(SP.save.gear).join() === 'schub:1' && SP.save.ships.corsair.fit.boost.join() === 'schub:1,' && SP.save.ships.corsair.fit.shield[0] === null && SP.save.credits === 5 && SP.fitCount('corsair', 'gen') === 0);
+
+    /* Formel */
+    SP.resetSave(); ids4.forEach(function (id) { if (!SP.save.ships[id]) SP.newShip(id); });
+    let s = SP.save;
+    const V = s.ships.vanguard, S = function (id) { return SP.shipStats(id || 'vanguard'); };
+    V.attrs.shield = 2 * SP.ATTR_PTS; SP.devFit('vanguard', { shield: 1, boost: 1 }, 2);
+    const f1 = near(S().shield, (50 + 30) * (1 + 0.16 * 2)) && near(S().speed, 320 + 42);
+    SP.devFit('aegis', { shield: 2, gen: 2, armor: 2, cooler: 2, repair: 1, copilot: 1 }, { repair: [3], copilot: [4] });
+    s.ships.aegis.attrs.hull = 3 * SP.ATTR_PTS; let a = S('aegis');
+    const f2 = near(a.hull, (170 + 100) * (1 + 0.24 * 2)) && near(a.shield, 120) && near(a.regen, 11 + 7.2) && near(a.sDelay, 1.7) && near(a.energyGen, 30) && a.energyCap === 200 && near(a.cool, 28 + 15.2) && near(a.repair, 4) && near(a.coDmg, 1.3) && a.drawShield === 15 && a.drawRepair === 4;
+    s.gear['schnell:1'] = 2; s.ships.aegis.fit.shield = ['schnell:1', 'schnell:1']; a = S('aegis');
+    ok('A Formel (Grundwert + Σ x) × (1 + Attribut × (1 + Σ y)), Zusatzeffekte, zwei gleiche Geräte, Mindestpause des Schilds', f1 && f2 && near(a.regen, 11 + 14.4) && near(a.sDelay, SP.SHIELD_DELAY_MIN) && near(a.shield, 90));
+    /* Corsair: Eichschiff – jede Kombination wie nach der alten Rechnung */
+    const C = SP.SHIPS.corsair, eich = [];
+    s.ships.corsair.attrs = {}; SP.ATTRS.forEach(function (x, i) { s.ships.corsair.attrs[x.id] = 3 + 2 * i; });
+    [1, 2, 3, 4].forEach(function (l) {
+      const at = function (n) { return SP.ATTRS.filter(function (x) { return x.id === n; })[0].per * s.ships.corsair.attrs[n] / SP.ATTR_PTS; };
+      SP.devFit('corsair', { boost: 2, shield: 1, gen: 2, armor: 1, cooler: 2, repair: 1, tractor: 1, copilot: 1 }, l);
+      const c = S('corsair'), y = 0.5 * l;
+      if (!(near(c.hull, C.hull * 1.4 * (1 + at('hull') * (1 + y))) && near(c.shield, C.shield * 1.5 * (1 + at('shield') * (1 + y))) && near(c.speed, C.speed * 1.15 * (1 + at('speed') * (1 + y))) &&
+        near(c.agility, Math.min(SP.AGILE_MAX, 1.45 * (1 + at('agile') * (1 + y)))) && near(c.cool, C.cool * 1.8 * (1 + at('cool') * (1 + 2 * y))) && near(c.energyGen, 30 * (1 + at('energy') * (1 + 2 * y))) && near(c.regen, C.regen * (1 + at('regen'))) &&
+        near(c.repair, 2 * (1 + 0.5 * (l - 1))) && near(c.reach, 110 * (2 + l)) && near(c.coDmg, 1 + 0.1 * (l - 1)) && c.energyCap === 200 && c.drawBoost === 16 && c.drawShield === 10)) eich.push(l);
+    });
+    ok('A Corsair fliegt mit jeder Ausrüstung wie vor der Umstellung' + (eich.length ? ', nicht auf Stufe ' + eich.join() : ''), !eich.length);
+
+    /* Kaufen, einbauen, aufwerten, ausbauen, verkaufen */
+    SP.resetSave(); s = SP.save; s.credits = 0;
+    let was = JSON.stringify(s); const same = function () { return JSON.stringify(SP.save) === was; };
+    const b1 = act.buyItem('kapgen', 0).why === 'credits' && act.buyItem('nix').why === 'none' && act.fitItem('kapgen:1', 0).why === 'none' && act.unfitItem('shield', 0).why === 'none' && act.upItem('kapgen:1', 0).why === 'none' && act.sellItem('kapgen:1').why === 'none' && same();
+    s.credits = 100000;
+    let r = act.buyItem('kapgen', 0);
+    const b2 = r.ok && r.cost === 3000 && s.credits === 97000 && s.ships.vanguard.fit.shield[0] === 'kapgen:1' && SP.gearFree('kapgen:1') === 0 && S().shield === 80;
+    const b3 = act.buyItem('kapgen').cost === 6000 && SP.gearCount('kapgen:1') === 2 && SP.gearFree('kapgen:1') === 1 && act.fitItem('kapgen:1').why === 'full' && act.buyItem('energie', 0).why === 'full' && act.fitItem('kapgen:1', 1).why === 'full';
+    r = act.upItem('kapgen:1', 0);
+    const b4 = r.ok && r.cost === 3000 && r.key === 'kapgen:2' && s.ships.vanguard.fit.shield[0] === 'kapgen:2' && SP.gearCount('kapgen:1') === 1;
+    const b5 = act.upItem('kapgen:2', 0).cost === 5100 && act.upItem('kapgen:3', 0).cost === 8700 && act.upItem('kapgen:4', 0).why === 'max' && act.fitItem('kapgen:1', 0).ok && SP.gearFree('kapgen:4') === 1 && S().shield === 80;
+    const c0 = s.credits, b6 = act.unfitItem('shield', 0).key === 'kapgen:1' && S().shield === 50 && s.credits === c0 && act.sellItem('kapgen:4').gain === 9900 && !SP.gearCount('kapgen:4') && s.credits === c0 + 9900;
+    ok('A Kauf mit und ohne Fassung, Aufwerten, Tauschen, Ausbauen kostenlos, Verkauf, zweites Exemplar doppelt', b1 && b2 && b3 && b4 && b5 && b6);
+    act.buyItem('wkuehler', 0); s.slots[0] = 'pistole:1'; const heat = SP.shipLoadout(S())[0];
+    ok('A Waffenkühler sitzt am Waffenplatz und wirkt nur dort', near(heat.cut, 0.4) && near(heat.heat, heat.heatBase * 0.6) && act.buyItem('wkuehler', 4).why === 'full' && act.buyItem('wkuehler', CO).why === 'full');
+
+    /* Schiffe: erster Flug nimmt die Geräte mit, jedes Schiff behält seine Fassungen, Aufwerten gilt überall, Verkauf nur freier Exemplare */
+    act.fitItem('kapgen:1', 0); s.credits = 1e6; act.buyShip('corsair'); s = SP.save;
+    const w1 = s.ship === 'corsair' && s.ships.corsair.fit.shield[0] === 'kapgen:1' && s.ships.vanguard.fit.shield[0] === 'kapgen:1' && s.ships.corsair.fit.wcool[0] === 'wkuehler:1' && act.sellItem('kapgen:1').why === 'none';
+    act.upItem('kapgen:1', 0); act.buyItem('copilot', 0);
+    const w2 = s.ships.corsair.fit.shield[0] === 'kapgen:2' && s.ships.vanguard.fit.shield[0] === 'kapgen:2' && SP.hasCopilot() && act.buyItem('wkuehler', CO).ok;
+    SP.invAdd('laser', 1, 1); act.equip('laser:1', CO); act.unfitItem('copilot', 0);
+    const w3 = !SP.hasCopilot() && s.ships.corsair.fit.wcool[CO] === null && SP.gearFree('wkuehler:1') === 1 && SP.freeCount('laser:1') === 1 && SP.shipLoadout(S('corsair')).every(function (w) { return !w.co; });
+    act.unfitItem('shield', 0); act.selectShip('vanguard');
+    ok('A Schiffswechsel, geparkte Schiffe, Co-Pilot-Sitz ausbauen', w1 && w2 && w3 && s.ships.vanguard.fit.shield[0] === 'kapgen:2' && (act.selectShip('corsair'), s.ships.corsair.fit.shield[0] === null));
+
+    /* Oberfläche: der ganze Weg durch Antippen */
+    SP.resetSave(); s = SP.save; s.credits = 50000;
+    const q = function (x) { return document.querySelector(x); };
+    SP.ui.show('werkstatt'); SP.ui.wsTab('geraete');
+    const F = '.gsock[data-kind="shield"]';
+    const u1 = document.querySelectorAll('.gsock').length === 2 && !q('.dock-bay .sock') && tap(F) && !!q(F + '.sel') && !!q('#ws-detail [data-act="gearBuy"][data-arg="schnell|0"]');
+    const u2 = tap('#ws-detail [data-act="gearBuy"][data-arg="kapgen|0"]') && !!q(F + '.full.sel') && tap('#ws-detail [data-act="gearUp"]') && s.ships.vanguard.fit.shield[0] === 'kapgen:2';
+    const u3 = tap('#ws-detail [data-act="gearOut"]') && s.ships.vanguard.fit.shield[0] === null && tap('#ws-detail [data-act="gearFit"]') && s.ships.vanguard.fit.shield[0] === 'kapgen:2';
+    tap('#ws-detail [data-act="gearOut"]'); tap('#ws-detail [data-act="selNone"]');
+    const u4 = tap('.tile[data-act="selG"]') && !!q(F + '.passt') && !!q('.gsock.nofit[data-kind="boost"]') && tap(F) && s.ships.vanguard.fit.shield[0] === 'kapgen:2';   // Tipp-Tipp aus dem Lager
+    SP.ui.gear.drop('f|shield|0', 'inv'); const u5 = s.ships.vanguard.fit.shield[0] === null; SP.ui.gear.drop('g|kapgen:2', 'f|boost|0'); const u6 = s.ships.vanguard.fit.boost[0] === null; SP.ui.gear.drop('g|kapgen:2', 'f|shield|0');
+    ok('A Oberfläche: leere Fassung → kaufen → aufwerten → ausbauen → einbauen; Tipp-Tipp und Ziehen', u1 && u2 && u3 && u4 && u5 && u6 && s.ships.vanguard.fit.shield[0] === 'kapgen:2');
+    SP.ui.wsTab('kaufen');
+    const u7 = document.querySelectorAll('.gears .tile').length === ids.length && !!q('.gears .tile.none[data-arg="panzer"]') && tap('.gears .tile[data-arg="schub"]') && tap('#ws-detail [data-act="gearBuy"][data-arg="schub|0"]') && s.ships.vanguard.fit.boost[0] === 'schub:1';
+    SP.ui.wsTab('lager'); s.slots[0] = 'pistole:1'; SP.ui.render(); const u8 = tap('.sock[data-arg="0"]') && tap('#ws-detail [data-act="gearBuy"][data-arg="wkuehler|0"]') && SP.wcoolOf('vanguard')[0] === 1 && !!q('.sock[data-arg="0"].sel');
+    SP.ui.show('hangar'); const u9 = !q('#panel-body [data-act="buyEq"]') && !!q('#panel-body [data-act="upAttr"]') && !!q('#panel-body [data-act="nav"][data-arg="werkstatt"]');
+    ok('A Kauf beim Händler, Waffenkühler im Blatt der Waffe, Hangar ohne Ausrüstung', u7 && u8 && u9);
+    /* Anordnung: alle Fassungen im Bild, ≥ 44 px, ohne Überlappung */
+    const eng = [];
+    ids4.forEach(function (id) { [[360, 190], [360, 300], [390, 363], [380, 283], [600, 690]].forEach(function (b) {
+      const P = SP.ui.dock.planGear(id, b[0], b[1]).items, n = SP.ui.gear.places(id).length;
+      if (P.length !== n || !P.every(function (x, i) { return x.w >= 44 && x.h >= 44 && x.x - x.w / 2 >= 0 && x.x + x.w / 2 <= b[0] && x.y - x.h / 2 >= 0 && x.y + x.h / 2 <= b[1] && P.every(function (y, j) { return j <= i || Math.abs(x.x - y.x) >= (x.w + y.w) / 2 || Math.abs(x.y - y.y) >= (x.h + y.h) / 2; }); })) eng.push(id + ' ' + b.join('×'));
+    }); });
+    ok('A Fassungen für Geräte: im Bild, mindestens 44 px, ohne Überlappung' + (eng.length ? ': ' + eng.join() : ''), !eng.length);
+    /* Wingmen: im Dock neben dem Schiff, ohne eine Fassung zu verdecken; beim Einsammeln sagt der Flug, dass sie bleiben */
+    const wb = [];
+    ids4.forEach(function (id) { [[390, 321], [360, 250], [600, 690]].forEach(function (b) {
+      const P = SP.ui.dock.plan(id, b[0], b[1], id === 'aegis' || id === 'corsair'), box = P.items.concat(P.co ? [P.co] : []).map(function (x) { return { x: P.cx + x.x, y: P.cy + x.y, w: x.r, h: x.r }; });
+      const W = SP.ui.dock.planWings(4, P, id, b[0], b[1], box), all = box.concat(W.map(function (x) { return { x: x.x, y: x.y, w: x.rx, h: x.ry }; }));
+      if (W.length < 2 || !W.every(function (x, i) { return x.x >= x.rx && x.x + x.rx <= b[0] && x.y >= x.ry && x.y + x.ry <= b[1] && all.every(function (y, j) { return j === box.length + i || Math.abs(y.x - x.x) >= y.w + x.rx || Math.abs(y.y - x.y) >= y.h + x.ry; }); })) wb.push(id + ' ' + b.join('×') + ' ' + W.length);
+    }); });
+    ok('A Wingmen stehen frei neben dem Schiff' + (wb.length ? ': ' + wb.join() : ''), !wb.length);
+    SP.game.start(0); SP.game.sys.applyPickup('wing'); const ban = SP.game.dev().S.banner; SP.game.stop();
+    ok('A Neuer Wingman wird gemeldet und bleibt', !!ban && ban.txt === 'Neuer Wingman, bleibt dauerhaft' && SP.save.wing === 1);
+
+    /* Werkbank ohne Tipps: Unbekanntes und Unmögliches sehen gleich aus, Bekanntes darf man erkennen */
+    SP.resetSave(); s = SP.save; s.inv = { 'laser:1': 2, 'gewehr:1': 1, 'blase:1': 1, 'pistole:1': 1, 'streu:2': 1 }; s.slots = s.slots.map(function () { return null; }); s.recipes = { photon: 1 };
+    SP.ui.show('werkstatt'); SP.ui.bench.set('laser:1', null); SP.ui.wsTab('werkbank');
+    const tile = function (k) { const e = q('.b-grid [data-arg="' + k + '"]'); return e ? (e.classList.contains('none') ? 'dunkel ' : '') + e.querySelector('.t-price').textContent : null; };
+    const grid = q('.b-grid');
+    ok('W Werkbank gibt keine Tipps: unbekannte Fusion und unmögliche Kombination sehen gleich aus', !grid || (tile('gewehr:1') === '' && tile('pistole:1') === '' && tile('streu:2') === '' && tile('blase:1').indexOf('= ') === 0 && tile('laser:1') === 'liegt auf'));
+    SP.ui.bench.set(null, null); SP.ui.bench.shop('waffen');
+
+    SP.ui.wsTab('lager'); SP.ui.show('menu'); SP.resetSave();
+  });
+})();
