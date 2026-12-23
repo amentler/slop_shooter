@@ -12,8 +12,12 @@
   const list = function (k, d) { return (q.get(k) || d).split(',').filter(Boolean); };
   const f1 = function (x) { return (Math.round(x * 10) / 10).toFixed(1); };
   let win, SP;
-  const SPEND = { 1: 0.5, 2: 1 };   // Anteil des Geldes, den die Güteklasse sinnvoll ausgibt (&spend1=, &spend2= überschreiben)
-  const SHOP = { 1: 1, 2: 2 };      // Werkstatt: 0 = nie (fliegt mit dem, was eingebaut ist), 1 = baut nur Gefundenes ein, 2 = kauft auch (&shop1=, &shop2=)
+  /* Güteklassen: eng = Simulations-Pilot des Spiels (js/game/core.js), set = abweichende Pilotenwerte. 3 = mittlerer Spieler:
+     Pilot 2 mit menschlicher Reaktionszeit, kürzerer Vorausschau und Unaufmerksamkeit (Begründung: BALANCE.md 14). */
+  const CLASS = { 1: { eng: 1 }, 2: { eng: 2 }, 3: { eng: 2, set: { react: 0.4, look: 0.5, sight: 200, margin: 3, aimErr: 18, pick: 0.6, skill: 0.6, miss: 0.35, emiss: 0.1, wob: 14 } } };
+  const SPEND = { 1: 0.5, 2: 1, 3: 0.7 };   // Anteil des Geldes, den die Güteklasse sinnvoll ausgibt (&spend1=, … überschreiben)
+  const SHOP = { 1: 1, 2: 2, 3: 2 };        // Werkstatt: 0 = nie (fliegt mit dem, was eingebaut ist), 1 = baut nur Gefundenes ein, 2 = kauft auch, 3 = kauft erst nach einer Niederlage (&shop1=, …)
+  let ENG = null;   // Pilotenwerte des Spiels, unverändert
 
   function seedRandom(seed) {   // mulberry32: macht jeden Lauf wiederholbar
     let a = seed >>> 0;
@@ -159,7 +163,11 @@
 
   /* ---------- ein Flug ---------- */
   function fly(idx, pilot) {
-    SP.game.pilot(pilot);
+    const c = CLASS[pilot], o = {};
+    (q.get('p' + pilot) || '').split(',').filter(Boolean).forEach(function (t) { const p = t.split(':'); o[p[0]] = +p[1]; });   // &p3=react:0.4,miss:0.3 überschreibt Pilotenwerte
+    if (!ENG) ENG = { 1: Object.assign({}, SP.game.pilotSet(1, {})), 2: Object.assign({}, SP.game.pilotSet(2, {})) };
+    SP.game.pilotSet(c.eng, Object.assign({}, ENG[c.eng], c.set, o));
+    SP.game.pilot(c.eng);
     SP.game.start(idx);
     const S = SP.game.dev().S, times = [0];   // Zeitpunkte, zu denen etwas Lohnendes ins Feld kommt: jedes Upgrade, jede Münze ab Grundwert 19 (Ersatz für volle Attribute, Boss)
     ['pickups', 'coins'].forEach(function (k) {
@@ -198,18 +206,20 @@
         seedRandom(seed * 1000 + pl);
         SP.resetSave();
         if (shipId !== 'vanguard') { SP.newShip(shipId); SP.save.ship = shipId; }
-        const line = [];
+        const line = [], hl = [];
         let drops = 0;   // eingesammelte Attribut-Drops (Stufen) des ganzen Spielstands
         for (let idx = 0; idx < SP.LEVELS.length; idx++) {
-          let tries = 0, won = false, lost = false, time = 0;
+          let tries = 0, won = false, lost = false, time = 0, fresh = false;
           while (tries < max && !won) {
             list('kauf', '').forEach(function (id) {   // &kauf=corsair,aegis: kauft ein Schiff, sobald die Kasse reicht, und fliegt es fortan
-              if (!SP.save.ships[id] && SP.save.credits >= SP.SHIPS[id].price) { SP.act.buyShip(id); SP.act.selectShip(id); }
+              if (!SP.save.ships[id] && idx + 1 >= (+q.get('ab') || 1) && SP.save.credits >= SP.SHIPS[id].price) { SP.act.buyShip(id); SP.act.selectShip(id); fresh = true; }   // &ab=3: frühestens vor Mission 3; danach einmal Einkauf in jeder Klasse
             });
-            const cr0 = SP.save.credits, mode = q.get('shop' + pl) === null ? SHOP[pl] : +q.get('shop' + pl), sh = mode ? shop(mode === 1 || (mode === 3 && !lost) ? Infinity : 1 / (+q.get('spend' + pl) || SPEND[pl])) : { bought: ['–'] }, lo = loadoutText(), r = fly(idx, pl);
+            const cr0 = SP.save.credits, mode = q.get('shop' + pl) === null ? SHOP[pl] : +q.get('shop' + pl), sh = mode || fresh ? shop(!fresh && (mode === 1 || (mode === 3 && !lost)) ? Infinity : 1 / (+q.get('spend' + pl) || SPEND[pl])) : { bought: ['–'] }, lo = loadoutText(), r = fly(idx, pl);
             Object.keys(r.ups).forEach(function (k) { if (SP.PICKUPS[k].attr) drops += r.ups[k] * SP.DROP_PTS / SP.ATTR_PTS; });
             time += r.t; sum[pl][idx].gap.push(r.every); sum[pl][idx].wait.push(r.wait);
             if (tries === 1) { sum[pl][idx].second[0]++; if (r.win) sum[pl][idx].second[1]++; }
+            fresh = false;
+            if (r.win) hl.push(Math.round(100 * (1 - r.hull / r.hullMax)) + ':' + Math.round(100 * r.dmg / (lo.hull + lo.shield)));
             tries++; won = r.win; lost = !r.win;
             sum[pl][idx][r.win ? 'crWin' : 'crLoss'].push(r.credits);
             if (r.win) { sum[pl][idx].lost.push(100 * (1 - r.hull / r.hullMax)); sum[pl][idx].dmgs.push(100 * r.dmg / (lo.hull + lo.shield)); }
@@ -219,10 +229,10 @@
           const m = sum[pl][idx], ast = attrState();
           m.time.push(time); m.attr.push(ast.pct); m.attrDrop.push(ast.top ? 100 * Math.min(ast.top, drops) / ast.top : 0); m.attrRest.push(ast.rest); m.cash.push(SP.save.credits);
           m.tries.push(won ? tries : max + 1); if (won && tries === 1) m.first++; if (!won) m.fail++;
-          line.push(won ? tries : '>' + max);
+          line.push(won ? tries : '>' + max); if (!won) hl.push('-');
           if (!won) { SP.save.completed[SP.LEVELS[idx].id] = true; SP.save.unlocked = Math.max(SP.save.unlocked, idx + 2); }   // weiter messen
         }
-        log('P' + pl + ' Saat ' + seed + ': Versuche je Mission ' + line.join(' / ') + '   Endstand: ' + SP.save.credits + ' cr, ' + JSON.stringify(loadoutText()) + ' Wing ' + SP.save.wing);
+        log('P' + pl + ' Saat ' + seed + ': Versuche je Mission ' + line.join(' / ') + '   Verlust ' + hl.join(' / ') + '   Endstand: ' + SP.save.credits + ' cr, ' + JSON.stringify(loadoutText()) + ' Wing ' + SP.save.wing);
       });
     });
     log('');
@@ -363,7 +373,6 @@
 
   function run() {
     win = document.getElementById('g').contentWindow; SP = win.SP;
-    [1, 2].forEach(function (v) { const o = {}; (q.get('p' + v) || '').split(',').filter(Boolean).forEach(function (t) { const p = t.split(':'); o[p[0]] = +p[1]; }); SP.game.pilotSet(v, o); });   // &p1=react:0.4,miss:0.3 überschreibt Pilotenwerte
     (q.get('set') || '').split(',').filter(Boolean).forEach(function (t) {   // &set=ENEMY_SPEED:1.2,LEVELS.1.dmgMul:1.4 überschreibt einzelne Zahlen in SP
       const p = t.split(':'), path = p[0].split('.'), last = path.pop();
       path.reduce(function (o, k) { return o[k]; }, SP)[last] = +p[1];
