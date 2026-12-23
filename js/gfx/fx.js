@@ -119,6 +119,13 @@
   fx.ring = ring;
   function later(t, fn) { if (!mute) seq.push({ t: t, fn: fn }); }
   fx.later = later;
+  /* Schadenszahlen und Hinweise im Spielfeld; big: true = groß, 2 = Krit (groß, mit Kontur, springt auf). Die Liste
+     liegt am Spielzustand (texts) und entsteht auch im Zeitraffer – wie bisher. */
+  fx.text = function (x, y, txt, color, big) {
+    const S = host;
+    if (S.texts.length > 45) S.texts.shift();
+    S.texts.push({ x: x, y: y, txt: txt, color: color, big: big, life: big === 2 ? 0.8 : 0.65, t0: S.t });
+  };
 
   function glowP(x, y, r0, r1, life, col, a, must) {
     const p = part(GLOW, x, y, 0, 0, life, must);
@@ -440,25 +447,6 @@
     if (mute) return;
     sparks(x, y, 3, 30, 110, 0.15, 0.3, col, 0, 9, 0.3);
     ring(x, y, 9, col, 0.2, { lw: 1.5, r0: 2 });
-  };
-  /* Rakete im Flug: Abgasperlen und Rauch am Heck (Zeitgeber am Geschoss). */
-  fx.rocketTrail = function (b, dt) {
-    if (mute) return;
-    const sp = Math.sqrt(b.vx * b.vx + b.vy * b.vy) || 1, ux = b.vx / sp, uy = b.vy / sp, tx = b.x - ux * b.r * 3.4, ty = b.y - uy * b.r * 3.4;
-    /* Abgasperlen nach Strecke statt nach Zeit (alle 7 px, entspricht 0,025 s beim Start): auch die schnelle Rakete zieht ein Band */
-    const gap = 7 / LOOK.k[fx.q];
-    b.gt = (b.gt || 0) + sp * dt;
-    for (let i = 0; b.gt >= gap && i < 5; i++) {
-      b.gt -= gap;
-      const p = part(GLOW, tx - ux * b.gt, ty - uy * b.gt, -ux * 40 + fr(-12, 12), -uy * 40 + fr(-12, 12), 0.45);
-      if (p) { p.r0 = 2.5; p.r1 = 6; p.ramp = RAMP['1' + (b.c3 || '#ffb01a')] || (RAMP['1' + (b.c3 || '#ffb01a')] = [b.c3 || '#ffb01a']); p.a = 0.5; }
-    }
-    if (b.gt > gap) b.gt = 0;
-
-    if (fx.q > 0) {
-      b.st = (b.st || 0) - dt;
-      if (b.st <= 0) { b.st = 0.06; smoke(tx, ty, -ux * 20 + fr(-8, 8), -uy * 20 + fr(-8, 8), 0.8, 3, 9, 0.26); }
-    }
   };
   /* Flammengeschoss im Flug: kleine Flammen und Glut füllen die Lücken zu einem geschlossenen Strahl. */
   fx.flameShot = function (b, dt) {
