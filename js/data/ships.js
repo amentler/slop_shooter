@@ -28,20 +28,20 @@
       mounts: [{ x: -26, y: 6, dir: 4, art: 'fluegel', leicht: true }, { x: -12, y: -4, dir: 0, art: 'fluegel' }, { x: 0, y: -15, dir: 0, art: 'bug', haupt: true },
         { x: 12, y: -4, dir: 0, art: 'fluegel' }, { x: 26, y: 6, dir: -4, art: 'fluegel', leicht: true }],
       co: { x: 0, y: -3 },
-      skill: { id: 'schild', name: 'Schutzimpuls', cd: 16, desc: 'Kurzzeitig unverwundbar, Schild voll, Druckwelle gegen Projektile und Gegner.' }
+      skill: { id: 'schild', name: 'Schutz\u00ADimpuls', cd: 16, desc: 'Kurzzeitig unverwundbar, Schild voll, Druckwelle gegen Projektile und Gegner.' }
     },
     phantom: {
       name: 'Phantom', role: 'Schneller Abfangjäger', price: 25000, color: '#c77dff', slots: 3, xBoost: 2, xShield: 0, xGen: 1, xArmor: 0, xCopilot: 0, xCooler: 0, xRepair: 0, xTractor: 1,
       hull: 70, shield: 40, speed: 390, regen: 9, cool: 11, dmg: 1.35, rate: 1.25, crit: 0.12,
       mounts: [{ x: -8, y: 3, dir: 0, art: 'fluegel' }, { x: 0, y: -21, dir: 0, art: 'bug', haupt: true }, { x: 8, y: 3, dir: 0, art: 'fluegel' }],
-      skill: { id: 'phase', name: 'Phasenmodus', cd: 12, desc: 'Vier Sekunden unangreifbar, schneller und mit erhöhter Feuerrate – die Waffen heizen dabei entsprechend mehr.' }
+      skill: { id: 'phase', name: 'Phasen\u00ADmodus', cd: 12, desc: 'Vier Sekunden unangreifbar, schneller und mit erhöhter Feuerrate – die Waffen heizen dabei entsprechend mehr.' }
     },
     corsair: {
       name: 'Corsair', role: 'Schweres Kanonenboot', price: 170000, color: '#ff9f43', slots: 4, xBoost: 2, xShield: 1, xGen: 2, xArmor: 1, xCopilot: 1, xCooler: 2, xRepair: 1, xTractor: 1,
       hull: 125, shield: 60, speed: 280, regen: 9, cool: 19, dmg: 0.95, rate: 1, crit: 0.07,
       mounts: [{ x: -17, y: 2, dir: 0, art: 'fluegel' }, { x: 0, y: -18, dir: 0, art: 'bug', haupt: true }, { x: 0, y: 11, dir: 180, art: 'heck' }, { x: 17, y: 2, dir: 0, art: 'fluegel' }],
       co: { x: 0, y: -3 }, duesen: [[-4, 14], [4, 14]],
-      skill: { id: 'overcharge', name: 'Überladung', cd: 18, desc: 'Fünf Sekunden lang entsteht keine Hitze, die Waffen kühlen sofort ab und feuern schneller.' }
+      skill: { id: 'overcharge', name: 'Über\u00ADladung', cd: 18, desc: 'Fünf Sekunden lang entsteht keine Hitze, die Waffen kühlen sofort ab und feuern schneller.' }
     }
   };
 })();
