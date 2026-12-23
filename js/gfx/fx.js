@@ -167,8 +167,9 @@
     }
   }
   function shake(v) { if (host && !mute && host.shake < v) host.shake = v; }
+  const calm = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);   // Systemeinstellung „weniger Bewegung“: kein Bildblitz
   function screenFlash(a, dur) {
-    if (mute || flashGap < 0.35) return;
+    if (mute || calm || flashGap < 0.35) return;
     flashA = Math.max(flashA, a); flashD = a / (dur || 0.18); flashGap = 0;
   }
   /* Treffer-Stopp: hält die Simulation für s Sekunden fast an (nur in frame, nie im Zeitraffer). */
@@ -251,26 +252,15 @@
   }
   fx.boom = boom;
   fx.stageOf = function (r) { return r <= 13 ? 1 : r <= 19 ? 2 : r <= 23 ? 3 : 4; };
-  /* Abschuss eines Gegners: Stufe nach Radius, Sonderfälle Meteorit, Geschütz, brennender Gegner. */
-  fx.kill = function (e) {
+  /* Abschuss eines Gegners: Stufe nach Radius, Sonderfälle Meteorit, Geschütz, brennender Gegner. Schlichte Fassung für
+     alle Typen; im Spiel gilt FX.kill aus js/gfx/deaths.js (Todesart je Typ), dort liegt auch der Abgang der Bosse. */
+  fx.kill = fx.killPlain = function (e) {
     if (mute) return;
     const st = fx.stageOf(e.r), col = e.def.color;
     if (e.def.solid === 'rock') boom(e.x, e.y, '#ffb27a', 2, e.r, { rock: true, ramp: ROCK });
     else if (e.burnT > 0) boom(e.x, e.y, col, Math.min(4, st + 1), e.r, { fire: true, ramp: FIRE, barrel: e.def.solid === 'turret', ang: e.ang });
     else if (e.def.solid === 'turret') boom(e.x, e.y, col, 2, e.r, { barrel: true, ang: e.ang });
     else boom(e.x, e.y, col, st, e.r);
-  };
-  /* Vorläufige Boss-Abfolge (bis VFX-Aufgabe 4 das Wrack bringt). */
-  fx.bossBoom = function (x, y, color) {
-    if (mute) return;
-    for (let i = 0; i < 8; i++) later(i * 0.15, function () { boom(x + fr(-60, 60), y + fr(-40, 40), i % 2 ? '#ffb03d' : color, 3, 22,
- { shake: 6, stop: 0, flash: 0, quiet: i > 0 && i % 3 !== 0 }); });
-    later(1.3, function () {
-      flashGap = 9;
-      boom(x, y, color, 4, 36, { ringMax: 420, flash: 0.4, shake: 14, stop: 0.12 });
-      ring(x, y, 300, '#ffffff', 0.6, { lw: 4 });
-      sparks(x, y, N(60), 150, 520, 0.4, 1.0, color, 0, 9, 0.4);
-    });
   };
   fx.playerBoom = function (x, y, color) {
     if (mute) return;
@@ -525,6 +515,12 @@
     c.globalAlpha = 1;
   };
 
+  /* Anmeldepunkt für eigene Effektschichten (js/gfx/deaths.js): update(dt), body(c) unter Gegnern und Spieler, clear(). */
+  const layers = [];
+  fx.layer = function (l) { layers.push(l); };
+  fx.drawBodies = function (c) { for (const l of layers) l.body(c); };
+  fx.muted = function () { return mute; };
+
   /* ---------- Fortschreiben ---------- */
   fx.update = function (dt) {
     born = 0; clock += dt; flashGap += dt;
@@ -571,6 +567,7 @@
       r.r = r.r0 + (r.max - r.r0) * (1 - k * k); r.x += r.vx * dt; r.y += r.vy * dt;
       i++;
     }
+    for (const l of layers) l.update(dt);
   };
 
   /* ---------- Zeichnen ---------- */
@@ -690,13 +687,13 @@
   /* Missionsstart: leert alle Effekte; s = Spielzustand (für Erschütterung, Zeit), w/h = logische Größe. */
   fx.reset = function (s, w, h) {
     host = s; W = w; H = h;
-    n = ns = rn = nb = born = peak = dropped = 0; seq = [];
+    n = ns = rn = nb = born = peak = dropped = 0; seq = []; for (const l of layers) l.clear();
     flashA = 0; flashGap = 9; stopT = 0; stopAt = -9; clock = 0; mute = false;
     burnSeen = 0; burnScale = 1; starBudget = 6; blastHeat = 0; accA = accB = accC = accD = 0;
     seed = 0x9e3779b9 | 0;
   };
   fx.view = function (w, h) { W = w; H = h; };
-  fx.clear = function () { n = ns = rn = nb = 0; seq = []; flashA = 0; stopT = 0; };
+  fx.clear = function () { n = ns = rn = nb = 0; seq = []; for (const l of layers) l.clear(); flashA = 0; stopT = 0; };
   fx.mute = function (v) { mute = !!v; };
   fx.quality = function (v) { if (v !== undefined && v !== null && !isNaN(v)) fx.q = Math.max(0, Math.min(2, v | 0)); return fx.q; };
   fx.stats = function () { return { n: n, smoke: ns, rings: rn, peak: peak, dropped: dropped, q: fx.q }; };
