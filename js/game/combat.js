@@ -267,7 +267,7 @@
         pierce: flame ? 999 : w.pierce, hit: null, life: life, max: life,
         burn: w.burn, explode: flame ? 0 : w.explode, color: w.color, c2: w.c2, c3: w.c3, tg: w.tg, rb: w.rb, ph: rand(0, TAU), crit: w.crit,
         age: 0, wave: w.wave ? (w.form === 'flame' ? 12 : 24) * w.wave * ((w.flip = !w.flip) ? 1 : -1) : 0, homing: w.homing ? 4.2 : 0,
-        tier: w.charge ? w.tier : 0, after: w.after, afterDmg: w.afterDmg
+        frost: w.frost, chain: w.chain, hold: w.hold, tier: w.charge ? w.tier : 0, after: w.after, afterDmg: w.afterDmg
       });
     }
   }
@@ -341,6 +341,7 @@
         if (sys.near(o, b.x, b.y, b.explode)) damage(o, d * 0.5, false);
       }
     }
+    if (b.frost || b.chain || b.hold) sys.strike(b, e, d);
     FX.hit(b, e, crit, d);
     if (b.tier > 1 && b.form !== 'flame') superHit(b, d);
   }
@@ -360,18 +361,31 @@
       hits.sort(function (u, v) { return u.d - v.d; });
       const tl = sys.terrainRay(bx, oy, dx, dy, V.H + 200);   // Strahl endet am Gelände
       while (hits.length && hits[hits.length - 1].d - hits[hits.length - 1].r > tl) hits.pop();
-      let len = V.H + 200, cnt = 0;
+      let len = V.H + 200, cnt = 0, first = null;
       for (const h of hits) {
         dot(h.e, dps * dt);
         if (w.burn && !h.e.dead) { h.e.burn = Math.max(h.e.burn, w.burn); h.e.burnT = 3; }
+        if (w.frost) sys.chill(h.e, w.frost * dt);
+        if (!first) first = h;
         FX.beamTouch(h.e, bx + dx * h.d, oy + dy * h.d, dx, dy, w, dt, S.t);
         cnt++;
         if (cnt > w.pierce) { len = Math.max(10, h.d - h.r * 0.4); break; }
       }
       if (len > tl) len = tl;
+      if (first && (w.chain || w.explode)) beamTick(w, i, first, bx + dx * first.d, oy + dy * first.d, dps);
       FX.beam(bx, oy, dx, dy, len, len < V.H + 200, half, w, dt);
       S.beams.push({ a: a, len: len, half: half, x: bx, y: oy, color: w.color, c2: w.c2, c3: w.c3, tg: w.tg, rb: w.rb });
     }
+  }
+  /* Strahl mit Kettensprung oder Explosion: beides im Takt SP.ZUSTAND.kette.takt am ersten Ziel; Schaden wie über die Zeit verteilt. */
+  function beamTick(w, i, h, x, y, dps) {
+    const S = G.S, T = SP.ZUSTAND.kette.takt, at = w.tickAt || (w.tickAt = []);
+    if (S.t < (at[i] || 0)) return;
+    at[i] = S.t + T;
+    if (w.chain) sys.strike({ chain: w.chain, color: w.color }, h.e, dps * T);
+    if (!w.explode) return;
+    FX.ring(x, y, w.explode, w.color, 0.25);
+    for (const o of S.enemies) if (o !== h.e && !o.dead && o.y > -o.r && sys.near(o, x, y, w.explode)) dot(o, dps * T * 0.5);
   }
   function useSkill() {
     const S = G.S;
@@ -504,6 +518,7 @@
           if (!over) p.heat += w.heatBase * (1 - w.cut * p.pf) * boost * dt;   // höhere Feuerrate (Phasenmodus) heizt entsprechend mehr; ohne Strom kühlt der Waffenkühler nicht
           if (w.form === 'beam') { updateBeam(dt, boost, w); continue; }
           w.fireT -= dt * boost;
+          if (w.form === 'aura') { if (w.fireT <= 0) { w.fireT = 1 / w.rate; sys.aura(w); } continue; }   // Rohstoff: nur am Schiff
           let guard = 0;
           while (w.fireT <= 0 && guard++ < 6) { shoot(w); w.fireT += 1 / w.rate; }
         }

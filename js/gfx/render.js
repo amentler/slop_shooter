@@ -163,6 +163,7 @@
     for (const bm of S.beams) drawBeam(c, bm, t);
     if (!p.dead) for (const w of S.weapons) if (w.mz > t) FX.drawMuzzle(c, w, p.x + w.mx, p.y + w.my, t);   // Mündungsfeuer
     for (const b of S.pb) drawShot(c, b, t);
+    gfx.drawElements(c, S, t);   // rohe Stoffe am Schiff, Eis und Elektro an Gegnern, Lichtbögen
     FX.draw(c, S.eb.length, p.x, p.y);
     FX.drawRings(c);
     /* Gegnergeschosse zuoberst und immer lesbar: Form und Farbe in enemy-shots.js */

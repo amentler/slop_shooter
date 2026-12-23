@@ -61,6 +61,23 @@
   /* Liegen die Exemplare für a + b im Lager (ausgerüstete zählen mit)? */
   SP.combineInStock = function (a, b) { return a === b ? SP.invCount(a) >= 2 : SP.invCount(a) >= 1 && SP.invCount(b) >= 1; };
 
+  /* ---------- Lenkung: es soll immer etwas zu kombinieren geben ---------- */
+  /* Liegt im Lager ein Paar, das eine Fusion ergibt? Ausgerüstete Waffen zählen mit. */
+  SP.hasPair = function () {
+    const ks = Object.keys(SP.save.inv).map(SP.parseKey);
+    return ks.some(function (a, i) { return a && ks.some(function (b, j) { return j > i && b && a.lvl === b.lvl && SP.fusionOf(a.id, b.id); }); });
+  };
+  /* Partner für eine vorhandene Waffe, solange es kein Paar gibt: { id, lvl } oder null. row = Stufen, die fallen dürfen. */
+  SP.partner = function (row) {
+    if (!SP.save || SP.hasPair()) return null;
+    const done = SP.completedCount(), out = [];
+    Object.keys(SP.save.inv).forEach(function (k) {
+      const p = SP.parseKey(k);
+      if (!p || !(row[p.lvl - 1] > 0)) return;
+      Object.keys(M).forEach(function (id) { if (!M[id].from && M[id].unlock <= done && M[id].art !== 'traeger' && SP.fusionOf(id, p.id)) out.push({ id: id, lvl: p.lvl }); });
+    });
+    return out.length ? out[Math.floor(Math.random() * out.length)] : null;
+  };
   /* ---------- Was ergibt das Auseinandernehmen von k? ----------
      { split: Schlüssel der Stufe darunter (es entstehen zwei) | null,
        unfuse: [Schlüssel, Schlüssel] der beiden Zutaten | null, id: Rezeptkennung | null, known } */
@@ -168,7 +185,10 @@
      Immer SP.RECIPE_OFFER.size unbekannte Rezepte (weniger, wenn weniger übrig sind). Bevorzugt werden Rezepte, deren
      Basiswaffen freigeschaltet sind; davon möglichst `buildable` Stück, deren Basiswaffen der Spieler alle besitzt, und
      `pairs` Zweier-Fusionen, solange welche unbekannt sind. Gezogen wird über SP.rng (Zeitraffer bleiben wiederholbar). */
-  function unlocked(rid) { const done = SP.completedCount(); return M[rid].from.every(function (b) { return M[b].unlock <= done; }); }
+  function unlocked(rid) {
+    const done = SP.completedCount(), can = function (id) { return M[id].from ? SP.fusionRoutes(id).some(function (r) { return can(r[0]) && can(r[1]); }) : M[id].unlock <= done; };
+    return can(rid);
+  }
   /* Besitzt der Spieler jede Basiswaffe des Rezepts – einzeln oder als Teil einer Fusion, die auf dem Weg dorthin liegt? */
   function owned(rid) {
     const have = {};
@@ -212,8 +232,6 @@
   SP.sellValue = function (k) {
     const p = SP.parseKey(k);
     if (!p) return 0;
-    let sum = 0;
-    (M[p.id].from || [p.id]).forEach(function (b) { sum += M[b].price || 0; });
-    return SP.roundPrice(SP.SELL * sum * Math.pow(2, p.lvl - 1));
+    return SP.roundPrice(SP.SELL * SP.baseCost(p.id) * Math.pow(2, p.lvl - 1));
   };
 })();

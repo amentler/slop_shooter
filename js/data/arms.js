@@ -32,9 +32,9 @@
     mount: { drone: [0, 6], jaeger: [0, 6], schuetze: [0, 0], panzer: [0, -4], querlaeufer: [0, 3], minenleger: [0, 5], bollwerk: [0, 6], spalter: [0, 2], brutschiff: [0, -6], geschuetz: [0, 0] },
     /* Wer trägt was, je Mission: Typ → [Anteil der Träger, Waffen zur Auswahl] */
     carry: [
-      { drone: [0.05, 'kanone:1'], jaeger: [0.2, 'kanone:1', 'welle:1'], schuetze: [0.5, 'gewehr:1', 'blase:1'], panzer: [1, 'streu:1', 'blase:1'] },
-      { jaeger: [0.14, 'welle:1', 'kanone:1'], schuetze: [0.35, 'laser:1', 'gewehr:1'], panzer: [1, 'flamme:1', 'blase:1', 'streu:2'], querlaeufer: [0.3, 'drohne:1'] },
-      { jaeger: [0.12, 'streu:2', 'welle:2'], schuetze: [0.3, 'laser:2', 'gewehr:2'], panzer: [0.9, 'flak:2', 'flamme:2', 'ion:2'], spalter: [0.4, 'welle:2'], querlaeufer: [0.3, 'blase:2'] },
+      { drone: [0.05, 'kanone:1'], jaeger: [0.2, 'kanone:1', 'welle:1'], schuetze: [0.5, 'gewehr:1', 'blase:1'], panzer: [1, 'schrot:1', 'blase:1'] },
+      { jaeger: [0.14, 'welle:1', 'kanone:1'], schuetze: [0.35, 'laser:1', 'gewehr:1'], panzer: [1, 'flammenwerfer:1', 'blase:1', 'schrot:2'], querlaeufer: [0.3, 'drohne:1'] },
+      { jaeger: [0.12, 'streu:2', 'welle:2'], schuetze: [0.3, 'laser:2', 'gewehr:2'], panzer: [0.9, 'flak:2', 'flammenwerfer:2', 'ion:2'], spalter: [0.4, 'welle:2'], querlaeufer: [0.3, 'blase:2'] },
       { jaeger: [0.14, 'kanone:3', 'streu:3'], schuetze: [0.5, 'laser:3', 'gewehr:3'], panzer: [1, 'schrot:3', 'explosiv:3'], minenleger: [0.7, 'blase:3'], bollwerk: [0.8, 'puls:3'], querlaeufer: [0.25, 'drohne:3'], spalter: [0.3, 'welle:3'], geschuetz: [0.5, 'laser:3'] },
       { jaeger: [0.2, 'kanone_welle:4'], schuetze: [0.6, 'photon:4', 'laser:4'], bollwerk: [0.8, 'feuersturm:4', 'puls:4'], brutschiff: [1, 'schrot:4'], querlaeufer: [0.25, 'brand:4'], spalter: [0.3, 'blase:4'], geschuetz: [0.4, 'laser:4'], drone: [0.04, 'kanone:4'] },
       { jaeger: [0.25, 'splitter:5'], schuetze: [0.5, 'rail:5', 'photon:5'], panzer: [1, 'breit:5', 'explosiv:5'], bollwerk: [0.8, 'gauss:5', 'lanze:5'], brutschiff: [1, 'ion:5'], minenleger: [0.8, 'schrot:5'], querlaeufer: [0.25, 'drohne:5'], spalter: [0.3, 'repet:5'], geschuetz: [0.4, 'laser:5'], drone: [0.04, 'streu:5'] }
