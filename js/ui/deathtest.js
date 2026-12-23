@@ -3,6 +3,7 @@
      ?test=test&boom=tod-panzer:0.3   Gegnertyp (auch Boss, geplanter Typ) 0,3 s nach dem Abschuss
      …&boom=tod-arten:0.2             je ein Vertreter jeder Todesart nebeneinander, beschriftet
      …&boom=tod-alle:0.2              alle heutigen Gegnertypen
+     …&boom=tod-elite:0.2             dieselben Waffenträger als Elitegegner
      …&boom=tod-reihe-panzer          ein Typ zu zwölf Zeitpunkten
      …&boom=tod-messung               20 Tode zugleich, bisherige und neue Fassung im Wechsel: „ TODE {…}" im Seitentitel */
 (function () {
@@ -10,8 +11,9 @@
   const SP = window.SP, UI = SP.ui, G = SP.game, FX = SP.fx, V = SP.gfx.view, D = FX.deaths;
   const NAMES = { verpuffen: 'Verpuffen', dematerialisieren: 'Dematerialisieren', zersplittern: 'Zersplittern', implodieren: 'Implodieren', ausbrennen: 'Ausbrennen', knall: 'Knall', broeckeln: 'Bröckeln', mehrfach: 'Mehrfachexplosion' };
   const def = function (t) { return SP.ENEMIES[t] || SP.BOSSES[t] || { name: t, r: 28, color: '#e8c46a' }; };
-  function kill(t, x, y) {
-    const d = def(t), e = { type: t, def: d, r: d.r * (SP.BOSSES[t] ? SP.SIZE.boss : SP.SIZE.foe), R: d.r, z: SP.BOSSES[t] ? SP.SIZE.boss : SP.SIZE.foe, x: x, y: y, rot: 0, ang: 1.2, burnT: 0, mvx: 0, mvy: Math.min(120, d.speed || 0), boss: !!SP.BOSSES[t] };
+  function kill(t, x, y, elite) {
+    const d = def(t), q = elite ? SP.ARMS.elite.size : 1, z = (SP.BOSSES[t] ? SP.SIZE.boss : SP.SIZE.foe) * q;
+    const e = { type: t, def: d, elite: !!elite, r: d.r * z, R: d.r * q, z: z, x: x, y: y, rot: 0, ang: 1.2, burnT: 0, mvx: 0, mvy: Math.min(120, d.speed || 0), boss: !!SP.BOSSES[t] };
     if (e.boss) FX.bossBoom(x, y, d.color, e); else FX.kill(e);
   }
   function label(x, y, s) { G.S.texts.push({ x: x, y: y, txt: s, color: '#ffffff', big: false, life: 1, t0: 0 }); }
@@ -43,12 +45,12 @@
     const what = art.slice(4), S = G.S, W = V.W;
     empty(); S.p.y = V.H - V.bot - 20;
     if (what === 'messung') { document.title += ' TODE ' + JSON.stringify(measure()); return; }
-    if (what === 'arten' || what === 'alle') {
-      const ts = what === 'alle' ? Object.keys(SP.ENEMIES) : D.KINDS.map(function (k) { return { verpuffen: 'drone', mehrfach: 'panzer' }[k] || Object.keys(SP.ENEMIES).filter(function (t) { return D.kindOf(t) === k; })[0]; });
-      const cols = what === 'alle' ? 3 : 2, rows = Math.ceil(ts.length / cols), h = (V.H - 150) / rows;
+    if (what === 'arten' || what === 'alle' || what === 'elite') {
+      const ts = what === 'elite' ? Object.keys(SP.ARMS.mount) : what === 'alle' ? Object.keys(SP.ENEMIES) : D.KINDS.map(function (k) { return { verpuffen: 'drone', mehrfach: 'panzer' }[k] || Object.keys(SP.ENEMIES).filter(function (t) { return D.kindOf(t) === k; })[0]; });
+      const cols = what !== 'arten' ? 3 : 2, rows = Math.ceil(ts.length / cols), h = (V.H - 150) / rows;
       ts.forEach(function (t, i) {
         const x = W * (i % cols + 0.5) / cols, y = 90 + h * ((i / cols | 0) + 0.4);
-        kill(t, x, y); label(x, y + h * 0.5, what === 'alle' ? def(t).name : NAMES[D.kindOf(t)]);
+        kill(t, x, y, what === 'elite'); label(x, y + h * 0.5, what !== 'arten' ? def(t).name : NAMES[D.kindOf(t)]);
       });
       run(age);
     } else if (what.indexOf('reihe-') === 0) {   // Zeitpunkte: versetzt gestartet, damit ein Bild alle zeigt

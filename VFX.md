@@ -282,6 +282,10 @@ Der Gegner ist beim Abschuss sofort tot und harmlos; nur sein Abbild läuft nach
 | Panzer, Minenleger, Brutschiff | mehrfach | groß bzw. voller Minen; Brutschiff am längsten |
 | Bollwerk | implodieren | Schildfeld bricht zusammen |
 | Spalter, Scherbe, Stachel | zersplittern | kristallin |
+| Netzknoten | zersplittern | Stern im Netz der Arachne |
+| Koppler | implodieren | Lichtbogen fällt in sich zusammen |
+| Elster, Hüter | dematerialisieren | Trickser, Energiefeld |
+| Elitegegner (jeder Typ) | mehrfach → Todesart des Typs | Kette in ihrer Größe, dazu goldene Ringe |
 | Meteorit | broeckeln | Fels |
 | Goliath | mehrfach (`seiten`) | klassischer Knall mit Rumpfplatten |
 | Hydra | mehrfach → ausbrennen | sinkt brennend weg |
@@ -290,8 +294,6 @@ Der Gegner ist beim Abschuss sofort tot und harmlos; nur sein Abbild läuft nach
 | Matriarchin | mehrfach (`innen`) → verpuffen | Blütenstaub |
 | Erebos | mehrfach (`innen`) → implodieren, dann Knall | dunkler Kern |
 | *geplant:* Klette | verpuffen | Sporen |
-| Koppler | implodieren | Lichtbogen fällt in sich zusammen |
-| Elster, Hüter | dematerialisieren | Trickser, Energiefeld |
 | Spürer | knall | Rakete |
 | Sichel, Brennglas | mehrfach → zersplittern | Klingen, Linse |
 | Rottenführer | mehrfach → ausbrennen | Flieger |
@@ -300,7 +302,7 @@ Der Gegner ist beim Abschuss sofort tot und harmlos; nur sein Abbild läuft nach
 
 - **Unbekannter Typ:** Radius ≤ 11 `verpuffen`, < 20 `knall`, sonst `mehrfach`. Der Selbsttest verlangt für jeden Eintrag in `SP.ENEMIES` und `SP.BOSSES` eine Zeile in `FX.deaths.MAP`. Die Tabelle steht nicht in `js/data/world.js`, weil dort jedes Feld in den Fingerabdruck eingeht.
 - **Todesursache:** Wer brennend stirbt, brennt aus statt zu verpuffen oder zu dematerialisieren; `knall` und `mehrfach` werden zur Feuerexplosion. Eis gibt es im Spiel noch nicht; kommt ein Zustand dazu, genügt eine Zeile in `die` (Kälte → `zersplittern`).
-- **Leistung:** Die Hüllen sind vorgerenderte Bildfolgen (`book`, je Typ einmal, beim Missionsstart gezeichnet), die Splitter vorgerenderte Bildchen (`atlas`); je Bild fallen nur `drawImage`-Aufrufe an. Nur der Boss wird direkt gezeichnet.
+- **Leistung:** Die Hüllen sind vorgerenderte Bildfolgen (`book`, je Typ einmal, beim Missionsstart gezeichnet), die Splitter vorgerenderte Bildchen (`atlas`); je Bild fallen nur `drawImage`-Aufrufe an. Nur der Boss wird direkt gezeichnet, aus einem Abbild seiner Gestalt im Augenblick des Todes (`snapshot`): Köpfe, Glieder, Beine, Blätter und Ringe bleiben während der Kette als dunkles Wrack stehen, Lichtfelder und Splitter kommen aus derselben Form.
 - **Voll oder knapp:** Jede Art hat zwei Fassungen, entschieden wird allein in `full(src)`. Kleine Gegner (Radius < 14) sind ab 5 laufenden Hüllen knapp, mittlere (< 20) ab 7, große, sobald 3 große (bei mehr als 7 Hüllen: eine) in voller Fassung laufen, der Boss nie; die Kette prüft vor jeder Explosion neu; bei niedriger Qualität früher. Knapp heißt: halb so viele Splitter, keine Rauchfahne, Flammen auf ein Drittel, Kette halbiert und aus Blitz, Ring und sechs Funken statt Explosion nach 2.3. Ein gemeinsames Effektbudget gehört genau an diese Stelle.
 - **Obergrenze:** 48 / 28 / 14 Hüllen je Qualitätsstufe, darüber nur ein Ring.
 - **Schonung:** Einzelne Gegner lösen keinen Bildblitz mehr aus, der Boss einen schwachen (0,08 statt 0,4). Verlangt das System „weniger Bewegung", entfallen Bildblitz, Zittern und Erschütterung der Todesarten.
