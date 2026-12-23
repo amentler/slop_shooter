@@ -1,10 +1,16 @@
-param([string]$name, [string]$query, [int]$budget = 20000, [string]$size = "1000,4000", [switch]$keep)
+﻿param([string]$name, [string]$query, [int]$budget = 20000, [string]$size = "1000,4000", [switch]$keep, [string]$base = "http://localhost:8080/", [string]$out = "")
 # QM: baut aus der aktuellen index.html des lokalen Servers eine Testseite (gleiche Seite + Prüfskript qm_ui.js) und führt sie headless aus.
+# Aufruf:  qmgame.ps1 -name qm_werk -query "?m=werk&credits=20000&view=werkstatt" [-base http://localhost:8080/.claude/worktrees/<name>/]
+#   -base  Adresse, unter der der Server das Spiel ausliefert (mit Schrägstrich am Ende)
+#   -out   Ablage von Testseite, Protokollen und Browserprofil; Vorgabe tools\out\qm (steht in .gitignore)
+# qm_ui.js wird aus dem Ordner dieses Skripts geladen.
 $edge = "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
-$out = "C:\Users\ament\AppData\Local\Temp\claude\s\642439638591\scratchpad"
-$html = (Invoke-WebRequest -UseBasicParsing "http://localhost:8080/index.html").Content
-$html = $html -replace '<head>', '<head><base href="http://localhost:8080/">'
-$html = $html -replace '</body>', ('<pre id="out" style="display:none"></pre><script src="file:///' + ($out -replace '\\','/') + '/qm_ui.js"></script></body>')
+if (-not $out) { $out = Join-Path $PSScriptRoot "..\out\qm" }
+New-Item -ItemType Directory -Force $out | Out-Null
+$out = (Resolve-Path -LiteralPath $out).Path
+$html = (Invoke-WebRequest -UseBasicParsing ($base + "index.html")).Content
+$html = $html -replace '<head>', ('<head><base href="' + $base + '">')
+$html = $html -replace '</body>', ('<pre id="out" style="display:none"></pre><script src="file:///' + ($PSScriptRoot -replace '\\','/') + '/qm_ui.js"></script></body>')
 $page = Join-Path $out "qm_game.html"
 [IO.File]::WriteAllText($page, $html, (New-Object Text.UTF8Encoding($false)))
 $log = Join-Path $out ($name + ".log"); $domf = Join-Path $out ($name + ".dom"); $prof = Join-Path $out ("prof-" + $name)

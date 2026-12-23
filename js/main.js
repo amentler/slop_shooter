@@ -22,7 +22,11 @@
          ?sel=w|laser:1     wählt in der Werkstatt aus, als wäre es angetippt: w|<Waffe> = Kachel im Inventar,
                             s|<Platz> = Waffe in diesem Platz (0 = Platz 1, 5 = Co-Pilot), u|rate bzw. u|crit = Upgrade.
                             Braucht ?view=werkstatt.
-         ?selftest=1        prüft die Inventar-Regeln und schreibt das Ergebnis samt Zahl der Prüfungen in den Seitentitel
+         ?seed=7            fester Zufall für ?test=…: Math.random wird unmittelbar vor dem Missionsstart durch einen festen
+                            Zufallsgenerator (SP.rng) ersetzt. Der Zeitraffer (?sim=…) wird direkt nach dem Start gerechnet, ohne
+                            ein Bild in Echtzeit davor; mit gleichem seed und gleicher Fenstergröße liefert er denselben Seitentitel.
+         ?selftest=1        prüft die Inventar-Regeln und schreibt das Ergebnis samt Zahl der Prüfungen in den Seitentitel,
+                            dahinter „· FP" und den Fingerabdruck der Waffen- und Schiffswerte (acht Hex-Zeichen)
          ?audiotest=1       prüft den Ton (jeder Klang einmal, alle Musikstimmungen, Ansturm) und schreibt das Ergebnis in den Seitentitel;
                             mit Ton zugleich ein Vorhörlauf. Zusammen mit ?test=… hängt es nach knapp einer Sekunde (?audiotest=4000: nach 4 s) die Ton-Zähler an den Seitentitel. */
     const q = new URLSearchParams(location.search);
@@ -32,7 +36,7 @@
     const s = SP.save;
     const key = function (t) { const p = t.split(':'), q2 = SP.parseKey(p[0] + ':' + (p[1] || 1) + ':' + (p[2] || 0) + ':' + (p[3] || 0)); return q2 ? SP.key(q2.id, q2.lvl, q2.rate, q2.crit) : null; };
 
-    if (q.get('selftest')) { document.title = 'SELFTEST ' + selftest(); return; }
+    if (q.get('selftest')) { document.title = 'SELFTEST ' + selftest() + ' · FP ' + fingerprint(); return; }
     if (q.get('audiotest') && q.get('test') === null) { audiotest(); return; }
     if (q.get('credits')) s.credits = +q.get('credits');
     if (q.get('ups')) { s.ups.rate = +q.get('ups'); s.ups.crit = +q.get('ups'); }
@@ -62,16 +66,62 @@
     SP.fixSlots();
     if (q.get('view')) SP.ui.show(q.get('view'));
     if (q.get('test') !== null) {
+      if (q.get('seed') !== null) SP.rng = Math.random = mulberry32(+q.get('seed') || 0);
       const b = document.createElement('button');
       b.dataset.act = 'start'; b.dataset.arg = q.get('test'); b.hidden = true;
       document.body.appendChild(b); b.click(); b.remove();
       if (q.get('grant')) q.get('grant').split(',').forEach(function (t) { SP.game.grant(t); });
       if (q.get('audiotest')) window.addEventListener('load', function () { setTimeout(function () { document.title += ' AUDIO ' + JSON.stringify(SP.audio.stats()); }, +q.get('audiotest') > 1 ? +q.get('audiotest') : 900); });
-      if (q.get('sim')) window.addEventListener('load', function () {
-        setTimeout(function () { document.title = 'SIM ' + JSON.stringify(SP.game.simulate(+q.get('sim'), +q.get('god') || 0)); }, 300);
-      });
+      /* Zeitraffer sofort: zwischen Missionsstart und Simulation läuft kein Bild in Echtzeit, die Unverwundbarkeit gilt von Anfang an. */
+      if (q.get('sim')) document.title = 'SIM ' + JSON.stringify(SP.game.simulate(+q.get('sim'), +q.get('god') || 0));
     }
   });
+
+  /* Fester Zufallsgenerator (mulberry32) für ?seed=…: gleiche Zahl, gleiche Folge. */
+  function mulberry32(a) {
+    return function () {
+      a = a + 0x6D2B79F5 | 0;
+      let t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+
+  /* Fingerabdruck: Prüfsumme (FNV-1a, 32 Bit) über Waffenliste, Fusionswege, Waffenprofile, Schiffswerte und Attributpreise
+     sowie Gegner, Bosse, Gelände-Regeln und Level als Ganzes,
+     berechnet an einem frischen Spielstand. Gleicher Fingerabdruck = diese Werte sind unverändert. Zahlen werden auf
+     neun Nachkommastellen gerundet. */
+  function fingerprint() {
+    SP.resetSave();
+    const s = SP.save, ids = Object.keys(SP.MODULES), shipIds = Object.keys(SP.SHIPS);
+    const F = ['key', 'name', 'form', 'color', 'c2', 'c3', 'rb', 'dmg', 'rate', 'count', 'crit', 'arc', 'jitter', 'speed', 'pierce', 'size', 'burn',
+      'explode', 'range', 'width', 'wave', 'rocket', 'homing', 'aim', 'heatShot', 'heat', 'dps'];
+    const profile = function (w) { return [F.map(function (f) { return w[f] === undefined ? null : w[f]; }), Object.keys(w.tg)]; };
+    shipIds.forEach(function (id) { if (!s.ships[id]) SP.newShip(id); });
+    const cor = SP.shipStats('corsair');
+    const weapons = ids.map(function (id) {
+      const d = SP.MODULES[id];
+      return [id, d.name, d.desc, d.from || null, d.price === undefined ? null : d.price, d.unlock === undefined ? null : d.unlock,
+        SP.fusionRoutes(id), profile(SP.buildWeapon(id + ':1')), profile(SP.buildWeapon(id + ':3:2:1', cor))];
+    });
+    const plain = shipIds.map(function (id) { return [id, SP.shipStats(id)]; });
+    const full = shipIds.map(function (id) {   // je ein Zusatzgerät jeder Art, die das Schiff aufnehmen kann, Stufe 2, vier Punkte je Attribut
+      const ship = s.ships[id];
+      SP.EQ_KINDS.forEach(function (k) { ship.eq[k] = SP.SHIPS[id][SP.EQ_SLOT[k]] > 0 ? 1 : 0; ship.eqLvl[k] = [2, 2]; });
+      SP.ATTRS.forEach(function (a) { ship.attrs[a.id] = 4; });
+      return [id, SP.shipStats(id)];
+    });
+    const costs = []; for (let i = 0; i < 10; i++) costs.push(SP.attrCost(i));
+    const text = JSON.stringify([ids, weapons, plain, full, costs, SP.ENEMIES, SP.BOSSES, SP.TERRAIN, SP.LEVELS], function (k, v) { return typeof v === 'number' ? Math.round(v * 1e9) / 1e9 : v; });
+    SP.resetSave();
+    let h = 0x811c9dc5;
+    for (let i = 0; i < text.length; i++) {   // je Zeichen zwei Bytes (UTF-16), niederwertiges zuerst
+      const c = text.charCodeAt(i);
+      h = Math.imul(h ^ (c & 255), 16777619);
+      h = Math.imul(h ^ (c >>> 8), 16777619);
+    }
+    return ('0000000' + (h >>> 0).toString(16)).slice(-8);
+  }
 
   /* Tonprüfung: Menüaktionen lösen Klänge aus, die Lautstärke landet im Spielstand; den Rest prüft SP.audio.selftest. */
   function audiotest() {

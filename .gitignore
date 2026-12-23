@@ -1,3 +1,4 @@
 # lokale Einstellungen und Arbeitskopien der Agenten
 .claude/settings.local.json
 .claude/worktrees/
+tools/out/
