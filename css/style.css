@@ -231,7 +231,7 @@ textarea { width: 100%; height: 90px; margin-top: 10px; background: rgba(0,0,0,.
 .sock.nofit, .dock-bay.arm .sock.nofit:not(.full):not(.locked) { opacity: .32; animation: none; box-shadow: none; border-color: rgba(var(--c-line-rgb),.6); }
 .sock.nofit::after { content: ''; position: absolute; left: 14%; right: 14%; top: calc(50% - 1px); border-top: 2px solid var(--c-danger); transform: rotate(-45deg); }
 .sock.nofit.zeig, .sock.nofit.droptarget { opacity: .9; outline: 2px solid var(--c-danger); outline-offset: 2px; box-shadow: 0 0 16px -2px var(--c-danger); }
-.dock-why { position: absolute; left: 50%; top: 6px; transform: translateX(-50%); z-index: 3; display: none; max-width: calc(100% - 16px); padding: 4px 10px; border-radius: 8px; font-size: 12.5px; font-weight: 600; text-align: center;
+.dock-why { position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%); z-index: 3; display: none; max-width: calc(100% - 16px); padding: 4px 10px; border-radius: 8px; font-size: 12.5px; font-weight: 600; text-align: center;
   color: #ffd0d6; background: rgba(var(--c-bg-rgb),.94); border: 1px solid var(--c-danger); pointer-events: none; }
 .dock-why.on { display: block; }
 /* Schiffswechsel im Dock: Knopf unten rechts in der Bucht, darüber die Leiste der besessenen Schiffe */
