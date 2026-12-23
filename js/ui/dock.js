@@ -99,19 +99,20 @@
     let sx = 0, top = 0, bot = 0;
     for (let i = 0; i < pts.length; i += 2) { sx = Math.max(sx, Math.abs(pts[i])); top = Math.min(top, pts[i + 1]); bot = Math.max(bot, pts[i + 1]); }
     dz.forEach(function (n) { bot = Math.max(bot, n[1] + 10); });   // Flamme im Leerlauf
+    const eng = h < 230, sMin = eng ? 1.5 : S_MIN, dMin = eng ? 44 : 54, cone = eng ? 8 : CONE;   // flache Bucht (über dem Blatt einer Waffe am Handy): kleinere Fassungen, kürzere Kegel
     for (let s = S_MAX; ; s -= 0.25) {
-      const d = Math.max(54, Math.min(68, Math.round(s * 6.2)));
-      const items = (ship.mounts || []).map(function (m) { return { ax: m.x * s, ay: m.y * s, x: m.x * s, y: m.y * s, r: (d + (m.haupt ? 8 : m.leicht ? -6 : 0)) / 2, m: m }; });
-      const co = withCo && ship.co ? { ax: ship.co.x * s, ay: ship.co.y * s, x: ship.co.x * s, y: ship.co.y * s, r: Math.max(24, (d - 8) / 2), co: true } : null;
+      const d = Math.max(dMin, Math.min(68, Math.round(s * 6.2)));
+      const items = (ship.mounts || []).map(function (m) { return { ax: m.x * s, ay: m.y * s, x: m.x * s, y: m.y * s, r: Math.max(eng ? 44 : 0, d + (m.haupt ? 8 : m.leicht ? -6 : 0)) / 2, m: m }; });
+      const co = withCo && ship.co ? { ax: ship.co.x * s, ay: ship.co.y * s, x: ship.co.x * s, y: ship.co.y * s, r: Math.max(eng ? 22 : 24, (d - 8) / 2), co: true } : null;
       relax(co ? items.concat([co]) : items);
       let ex = sx * s, t = top * s, b = bot * s;
       items.concat(co ? [co] : []).forEach(function (q) {
         ex = Math.max(ex, Math.abs(q.x) + q.r); t = Math.min(t, q.y - q.r); b = Math.max(b, q.y + q.r + (q.m && q.m.leicht ? 12 : 0));   // unter leichten Fassungen steht das Etikett
         if (q.co) return;
-        const u = aim(q.m.dir), tx = q.x + u.x * (q.r + CONE), ty = q.y + u.y * (q.r + CONE);   // Spitze des Feuerkegels
+        const u = aim(q.m.dir), tx = q.x + u.x * (q.r + cone), ty = q.y + u.y * (q.r + cone);   // Spitze des Feuerkegels
         ex = Math.max(ex, Math.abs(tx)); t = Math.min(t, ty); b = Math.max(b, ty);
       });
-      if ((2 * ex <= w - 2 * PAD && b - t <= h - 2 * PAD) || s <= S_MIN) {
+      if ((2 * ex <= w - 2 * PAD && b - t <= h - 2 * PAD) || s <= sMin) {
         return { s: s, cx: w / 2, cy: PAD - t + Math.max(0, (h - 2 * PAD - (b - t)) / 2), items: items, co: co, ex: ex, t: t, b: b };
       }
     }

@@ -301,6 +301,14 @@ body.dragging [data-drop]:not([data-drop="inv"]) { border-style: dashed; }
 .dock.narrow .detail, .dock.short .detail { max-height: 58%; border-top: 1px solid var(--tint, var(--c-main)); box-shadow: 0 -10px 24px -8px #000, 0 -1px 14px -4px var(--tint, var(--c-main));
   padding-bottom: max(10px, env(safe-area-inset-bottom)); }
 .dock.narrow .detail.none, .dock.short .detail.none { display: none; }
+/* Blatt einer Waffe am Handy: Schiffsbucht und Raster geben Platz ab, damit Stufe, Feuerrate und Krit samt Preis ohne Rollen zu sehen sind */
+.dock.narrow:has(.detail.waffe) .dock-bay { flex-basis: clamp(195px, 26vh, 300px); }
+.dock.narrow .detail.waffe { max-height: min(100%, max(275px, 76%)); }
+.dock.narrow .detail.waffe .btns:first-of-type { margin: 6px 0 4px; }
+.dock.narrow .detail .uprow { margin: 4px -34px 4px 0; }
+.dock.narrow .detail .uprow.two { display: grid; grid-template-columns: 1fr auto auto; gap: 0 6px; }
+.dock.narrow .uprow.two b { align-self: end; } .dock.narrow .uprow.two .dim { grid-area: 2 / 1; min-width: 0; align-self: start; line-height: 1.2; }
+.dock.narrow .uprow.two .btn { grid-row: 1 / 3; }
 /* beim Ziehen weicht das Blatt: das Raster darunter ist dann ganz als Ziel zu sehen */
 body.dragging .dock.narrow .detail, body.dragging .dock.short .detail { display: none; }
 .dock.mid:not(.short) .detail { flex: 0 0 236px; border-top: 1px solid rgba(var(--c-main-rgb),.2); }

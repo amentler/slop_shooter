@@ -94,7 +94,7 @@
      Schmal ist es ein Blatt über dem Reiterinhalt (ohne Auswahl verborgen), sonst ein fester Bereich. */
   function detailHtml() {
     const s = SP.save, ship = SP.SHIPS[s.ship], st = SP.shipStats(s.ship);
-    const open = function (tint) { return '<div class="card detail" id="ws-detail" style="--tint:' + esc(tint) + '"><button class="x" data-act="selNone" aria-label="Schließen">✕</button>'; };
+    const open = function (tint, cls) { return '<div class="card detail' + (cls || '') + '" id="ws-detail" style="--tint:' + esc(tint) + '"><button class="x" data-act="selNone" aria-label="Schließen">✕</button>'; };
     const mount = selSlot >= 0 && selSlot !== SP.CO_SLOT ? SP.mountAt(s.ship, selSlot) : null;
     const place = selSlot < 0 ? '' : selSlot === SP.CO_SLOT ? 'Kanzel (Co-Pilot) · zielt rundum' : 'Fassung ' + D.label(selSlot) + ' · ' + D.mountText(mount).join(' · ');
     if (sel === 'x|stats') {
@@ -113,26 +113,29 @@
     if (sel) {
       const k = sel.slice(2), p = SP.parseKey(k), d = SP.MODULES[p.id], n = s.inv[k], free = SP.freeCount(k), r = SP.fusionRoutes(p.id)[0], w = SP.buildWeapon(k, st);
       const inCo = selSlot === SP.CO_SLOT, mf = mount ? SP.mountDmg(mount, w) : 1;
+      /* Kopf des Blatts: was am Handy ohne Rollen zu sehen sein muss (Stufe, darunter Feuerrate und Krit mit Preis); der Rest folgt darunter */
+      const top = [], qr = p.lvl < SP.WEAPON_MAX_LVL ? SP.quote({ raise: k, slot: selSlot }) : null;
       let acts = '';
       if (free > 0) {
-        acts += btn('equipW', k, 'Ausrüsten', 'pri', !SP.activeSlots().some(function (x, i) { return !x && !SP.mountWhy(s.ship, i, k); }));   // braucht eine freie Fassung, in die die Waffe passt
+        const eq = btn('equipW', k, 'Ausrüsten', 'pri', !SP.activeSlots().some(function (x, i) { return !x && !SP.mountWhy(s.ship, i, k); }));   // braucht eine freie Fassung, in die die Waffe passt
+        if (selSlot < 0) top.push(eq); else acts += eq;
         if (SP.hasCopilot()) acts += btn('equipCo', k, 'An Co-Pilot');
       }
-      if (selSlot >= 0) acts += btn(inCo ? 'clearCo' : 'clearSlot', selSlot, 'Ablegen');
-      const qr = p.lvl < SP.WEAPON_MAX_LVL ? SP.quote({ raise: k, slot: selSlot }) : null;
-      if (qr) acts += btn('raiseW', k, 'Stufe ' + (p.lvl + 1) + ' · ' + (qr.price ? cr(qr.price) : qr.ok ? 'aus dem Lager' : 'geht nicht'), free > 0 ? '' : 'pri', !qr.ok);
+      if (selSlot >= 0) top.push(btn(inCo ? 'clearCo' : 'clearSlot', selSlot, 'Ablegen'));
+      if (qr) top.push(btn('raiseW', k, 'Stufe ' + (p.lvl + 1) + ' · ' + (qr.price ? cr(qr.price) : qr.ok ? 'aus dem Lager' : 'geht nicht'), free > 0 ? '' : 'pri', !qr.ok));
       if (p.lvl > 1) acts += btn('split', k, 'Teilen → 2× Stufe ' + (p.lvl - 1));
       if (r) acts += btn('unfuse', k, 'Zerlegen');
       acts += btn('benchPut', k, 'Auf die Werkbank') + btn('sellW', k, 'Verkaufen ' + cr(SP.sellValue(k)));
       const upRow = function (u) {
         const x = SP.WUP[u], have = p[u];
-        return '<div class="uprow"><b style="color:' + esc(x.color) + '">' + x.short + ' ' + have + '/' + SP.WUP_MAX + '</b><span class="dim">' +
+        return '<div class="uprow two"><b style="color:' + esc(x.color) + '">' + x.short + ' ' + have + '/' + SP.WUP_MAX + '</b><span class="dim">' +
           (u === 'rate' ? '+' + Math.round(x.per * have * 100) + ' % Schussfrequenz und Hitze' : '+' + Math.round(x.per * have * 100) + ' % Krit-Chance') + '</span>' +
           btn('upAdd', u + '|' + k, s.ups[u] > 0 || have >= SP.WUP_MAX ? '+ einbauen (' + s.ups[u] + ')' : '+ kaufen ' + cr(SP.upPrice(u, have)), '', !SP.quote({ up: u, key: k, slot: selSlot }).ok) + btn('upDel', u + '|' + k, '− ausbauen', '', have < 1) + '</div>';
       };
-      return open(d.color) + '<h3>' + d.name + ' <span class="lv">Stufe ' + p.lvl + '</span> <span class="cnt">× ' + n + '</span></h3>' +
+      return open(d.color, ' waffe') + '<h3>' + d.name + ' <span class="lv">Stufe ' + p.lvl + '</span> <span class="cnt">× ' + n + '</span></h3>' +
+        '<div class="btns">' + top.join('') + '</div>' + upRow('rate') + upRow('crit') + (qr ? raiseHtml(k, qr, st, inCo, mf) : '') +
         '<p class="dim">' + (place ? '<b class="where">' + place + '</b>' + (inCo ? ' (Werte mit Co-Pilot-Bonus)' : mf !== 1 ? ' (Werte mit Platzbonus ' + D.mul(mf) + ')' : '') + ' · ' : '') + (free < n ? (n - free) + ' ausgerüstet · ' : '') + weaponLine(k, st, inCo, mf) + '</p>' +
-        '<div class="btns">' + acts + '</div>' + (qr ? raiseHtml(k, qr, st, inCo, mf) : '') + (selSlot >= 0 ? wcoolRow(selSlot) : '') + upRow('rate') + upRow('crit') + '<p>' + d.desc + '</p>' +
+        '<div class="btns">' + acts + '</div>' + (selSlot >= 0 ? wcoolRow(selSlot) : '') + '<p>' + d.desc + '</p>' +
         (r ? '<p class="dim">Zerlegen ergibt: ' + SP.MODULES[r[0]].name + ' + ' + SP.MODULES[r[1]].name + ' (je Stufe ' + p.lvl + ')</p>' : '') +
         '<p class="dim">Krit ' + Math.round(w.crit * 100) + ' % · Hitze je Schuss ' + num(w.heatShot, 1) + '. Beim Verschmelzen, Teilen, Fusionieren und Zerlegen wandern eingebaute Upgrades zurück ins Lager. ' +
         'Steckt die verbrauchte Waffe in einer Fassung, übernimmt das Ergebnis diese Fassung; nur beim Zerlegen wird sie leer.</p></div>';
@@ -238,6 +241,7 @@
     body.querySelector('.dock-bay').classList.toggle('arm', armed());
     markSockets(armed() ? sel : '');
     old.outerHTML = detailHtml();
+    D.layout(body);          // am Handy macht die Bucht dem Blatt einer Waffe Platz
     UI.bench.onSelect(body);   // Verkaufsfläche und Werkbank zeigen, was mit der Auswahl ginge
     const t = body.querySelector('.dock-pane.on .tile.sel');   // das Blatt nimmt dem Raster Platz: die gewählte Kachel im Blick halten
     if (t && t.scrollIntoView) t.scrollIntoView({ block: 'nearest' });
