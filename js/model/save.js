@@ -21,6 +21,7 @@
       slots: ['pistole:1'],      // Belegung des aktiven Schiffs (Waffenschlüssel oder null): Eintrag i sitzt im Platz SP.mountOrder(ship)[i] – Eintrag 0 ist die Hauptfassung –, der letzte Eintrag (CO_SLOT) gehört dem Co-Piloten.
                                  // Jedes Schiff merkt sich seine eigene Belegung (ships[id].slots, SP.setShip); ein Exemplar darf in mehreren Schiffen eingetragen sein.
       wing: 0,                   // dauerhafte Wingmen
+      refunded: 1,               // Merker: Geräte aus dem Stand unter dem früheren Schlüssel sind abgerechnet (refund.js)
       bloom: true,
       volFx: 2, volMu: 2         // Lautstärke Effekte / Musik: 0 aus, 1 leise, 2 mittel, 3 laut
     };
@@ -30,7 +31,7 @@
      v1: Attribute als Stufen 0..5, Module verschmolzen zu einer Waffe.  v2: Waffen als modules {id: Stufe 1..3}.
      Bis v3 gab es eine gemeinsame Belegung für alle Schiffe: sie gilt für das aktive, jedes andere Schiff bekommt eine
      Kopie, gekürzt auf seine Plätze. Aufladende Waffen in leichten Fassungen ziehen um oder bleiben im Lager (SP.fitSlots). */
-  function normalize(o) {
+  function normalize(o, old) {   // old: Stand unter einem früheren Schlüssel, nur für die Erstattung (SP.refundLost)
     const s = fresh(), lists = {};
     if (!o || typeof o !== 'object') o = { v: 4, eco: s.eco, credits: s.credits, inv: s.inv, slots: ['pistole:1'] };
     s.credits = Math.max(0, Math.floor(+o.credits || 0));
@@ -60,6 +61,7 @@
       if (src && Array.isArray(src.slots)) lists[id] = src.slots;
       ship.wcool = [];   // Waffenkühler je Waffenplatz (letzter Eintrag: Co-Pilot)
       for (let i = 0; i <= CO; i++) ship.wcool.push(Math.min(SP.EQ_MAX_LVL, Math.max(0, Math.floor(+(src && Array.isArray(src.wcool) && src.wcool[i]) || 0))));   // 0 = kein Kühler, sonst Stufe
+      if (!SP.SHIPS[id][XSLOT.copilot]) ship.wcool[CO] = 0;   // ohne Platz für den Sitz: wird erstattet
     });
     s.ship = typeof o.ship === 'string' && has(s.ships, o.ship) ? o.ship : 'vanguard';
 
@@ -102,16 +104,26 @@
     s.wing = Math.min(SP.WING_MAX, Math.max(0, Math.floor(+o.wing || 0)));
     s.bloom = o.bloom !== false;
     ['volFx', 'volMu'].forEach(function (k) { const v = Math.floor(+o[k]); s[k] = o[k] != null && v >= 0 && v <= 3 ? v : 2; });   // fehlt in alten Spielständen: mittel
+    SP.refundLost(s, o, old);
     SP.save = s; SP.fixSlots(); SP.fitSlots();
     return s;
+  }
+
+  /* Lesbarer Stand unter einem früheren Schlüssel oder null. */
+  function oldSave() {
+    for (let i = 0; i < SP.META.oldSaveKeys.length; i++) {
+      try { const o = JSON.parse(localStorage.getItem(SP.META.oldSaveKeys[i])); if (o && typeof o === 'object' && !Array.isArray(o)) return o; } catch (e) { /* unlesbar: zählt nicht */ }
+    }
+    return null;
   }
 
   /* Ist der Speicherinhalt unlesbar, wird sein Rohtext unter einem zweiten Schlüssel aufgehoben, bevor ein neuer
      Spielstand entsteht; das Menü „Spielstand" weist darauf hin. */
   SP.load = function () {
-    let text = null, raw = null;
+    let text = null, raw = null, old = null;
     try {   // frühere Schlüssel werden nur gelesen, solange unter dem aktuellen nichts liegt
       text = localStorage.getItem(KEY);
+      if (text !== null) old = oldSave();
       for (let i = 0; text === null && i < SP.META.oldSaveKeys.length; i++) text = localStorage.getItem(SP.META.oldSaveKeys[i]);
     } catch (e) { text = null; }
     if (text !== null) {
@@ -121,7 +133,7 @@
         try { localStorage.setItem(KEY_BROKEN, text); } catch (e) { /* Speicher voll oder gesperrt */ }
       }
     }
-    normalize(raw);
+    normalize(raw, raw && old);
   };
   /* Rohtext eines aufgehobenen, unlesbaren Spielstands (null = keiner). */
   SP.brokenSave = function () { try { return localStorage.getItem(KEY_BROKEN); } catch (e) { return null; } };

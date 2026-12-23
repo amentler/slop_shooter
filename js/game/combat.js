@@ -78,15 +78,31 @@
     for (const k of ids) { r -= SP.PICKUPS[k].w; if (r <= 0) { pick = k; break; } }
     S.pickups.push({ type: pick, x: x, y: y, t: 0 });
   }
+  /* Schreibt ein Fundstück im Spielstand gut und hält es für die Abrechnung fest (S.found: Name -> Anzahl bzw. Attributpunkte).
+     Einzige Stelle dafür: beim Einsammeln und nach dem Sieg für alles, was noch im Bild ist (finish in core.js). */
+  function keepPickup(type, wpn) {
+    const S = G.S, d = SP.PICKUPS[type];
+    if (S.test) return { ok: false };
+    let name = d ? d.name : '', n = 1, r = { ok: false };
+    if (type === 'weapon') { name = weaponLabel(wpn); r = SP.act.collectWeapon(wpn.id, wpn.lvl); }
+    else if (d.item) r = SP.act.collectUp(d.item);
+    else if (d.attr) {
+      const pts = function () { return SP.save.ships[S.shipId].attrs[d.attr]; }, was = pts();
+      r = SP.act.collectAttr(S.shipId, d.attr); n = pts() - was; name = name.replace(/ [+−]$/, '');
+    } else if (type === 'wing') r = SP.act.collectWing();
+    if (r.ok) { const f = S.found[name] || (S.found[name] = { name: name, n: 0, pts: !!(d && d.attr) }); f.n += n; }
+    return r;
+  }
+  function weaponLabel(w) { return SP.MODULES[w.id].name.replace(/\u00AD/g, '') + (w.lvl > 1 ? ' ' + w.lvl : ''); }   // ohne weiche Trennzeichen: Text auf der Leinwand und in Listen
   function applyPickup(type, wpn) {
     const S = G.S;
     const p = S.p, u = S.up;
     SP.audio.play(type === 'weapon' ? 'pickWeapon' : type === 'wing' ? 'pickWing' : 'pickUp');
     if (type === 'weapon') { // gefundene Waffe wandert ins Inventar
-      const d = SP.MODULES[wpn.id], label = d.name.replace(/\u00AD/g, '') + (wpn.lvl > 1 ? ' ' + wpn.lvl : '');   // ohne weiche Trennzeichen: Text auf der Leinwand und in Listen
+      const d = SP.MODULES[wpn.id], label = weaponLabel(wpn);
       let auto = false;
       if (!S.test) {
-        if (SP.act.collectWeapon(wpn.id, wpn.lvl).equipped) { auto = true; refreshStats(); sys.weaponButtons(); } // freier Platz: sofort ausgerüstet
+        if (keepPickup(type, wpn).equipped) { auto = true; refreshStats(); sys.weaponButtons(); } // freier Platz: sofort ausgerüstet
         S.loot.push(label);
       }
       FX.text(p.x, p.y - 30, (auto ? 'Ausgerüstet: ' : 'Waffe: ') + label, d.color, true); FX.ring(p.x, p.y, 60, d.color, 0.4);
@@ -96,13 +112,13 @@
     u[type]++;
     if (d.item) { // Waffen-Upgrade: wandert ins Inventar und wird in der Werkstatt auf eine Waffe angewendet
       if (S.test) { sys.testUp[d.item] = Math.min(SP.WUP_MAX, sys.testUp[d.item] + 1); refreshStats(); }
-      else { SP.act.collectUp(d.item); S.loot.push(d.name); }
+      else { keepPickup(type); S.loot.push(d.name); }
       FX.text(p.x, p.y - 30, d.name + (S.test ? '' : ' → Inventar'), d.color, true); FX.ring(p.x, p.y, 60, d.color, 0.4);
       return;
     }
     if (d.attr) { // dauerhafte Verbesserung des Schiffs (im Testgelände nur für diesen Durchlauf)
       if (S.test) S.extra[d.attr] = (S.extra[d.attr] || 0) + SP.DROP_PTS;
-      else SP.act.collectAttr(S.shipId, d.attr);
+      else keepPickup(type);
       refreshStats();
       if (type === 'shield') p.shield = S.maxShield;
       if (type === 'cd') p.cd *= 0.5;
@@ -110,7 +126,7 @@
     } else if (type === 'reflekt') p.reflectT = d.per;
     else if (type === 'wing' && S.wings.length < SP.WING_MAX) { // dauerhafter Wingman
       S.wings.push({ x: p.x, y: p.y + 20 });
-      if (!S.test) SP.act.collectWing();
+      keepPickup(type);
     }
     FX.text(p.x, p.y - 30, d.name, d.color, true);
     FX.ring(p.x, p.y, 60, d.color, 0.4);
@@ -518,12 +534,12 @@
       if (!p.dead && d2 < st.reach * st.reach) { const d = Math.sqrt(d2) || 1; u.x += dx / d * 260 * dt; u.y += dy / d * 260 * dt; }
       else u.y += 65 * dt;
       if (!p.dead && d2 < 26 * 26) { u.dead = true; applyPickup(u.type, u.w); }
-      else if (u.y > V.H + 30) u.dead = true;
+      else if (u.y > V.H + 30 && S.over !== 'win') u.dead = true;   // nach dem Sieg geht kein Fundstück mehr verloren (finish)
     }
     S.pickups = S.pickups.filter(sys.alive);
   }
 
-  Object.assign(sys, { dot: dot, flushDmg: flushDmg, damage: damage, kill: kill, hurt: hurt, dropPickup: dropPickup, applyPickup: applyPickup,
+  Object.assign(sys, { dot: dot, flushDmg: flushDmg, damage: damage, kill: kill, hurt: hurt, dropPickup: dropPickup, applyPickup: applyPickup, keepPickup: keepPickup,
     refreshStats: refreshStats, shoot: shoot, useSkill: useSkill, updateBlasts: updateBlasts,
     updateDropTimer: updateDropTimer, updatePlayer: updatePlayer, updateShots: updateShots, updateDrops: updateDrops });
 })();

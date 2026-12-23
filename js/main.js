@@ -47,6 +47,10 @@
 
     const q = new URLSearchParams(location.search);
     const dev = ['test', 'ship', 'ships', 'mods', 'co', 'eq', 'eqlvl', 'wcool', 'ups', 'sel', 'credits', 'selftest', 'audiotest'].some(function (k) { return q.get(k) !== null; });
+    if (!dev) {
+      if (SP.refunded) SP.persist();   // Erstattung samt Merker sofort festhalten
+      refundNote(); SP.on('save', refundNote);
+    }
     if (!dev) { if (q.get('view')) SP.ui.show(q.get('view')); return; }
     SP.saveReadonly = true;
     const s = SP.save;
@@ -97,6 +101,12 @@
       if (q.get('boom')) { const b = q.get('boom').split(':'); SP.game.fxDemo(b[0], +b[1] || 0); document.title += ' FX ' + JSON.stringify(SP.game.fxStats()); }
     }
   });
+
+  /* Hinweis im Hauptmenü auf erstattete Geräte (js/model/refund.js), bis zum nächsten Start. */
+  function refundNote() {
+    const p = document.getElementById('menu-note'), t = SP.refundText();
+    p.textContent = t; p.hidden = !t;
+  }
 
   /* Fester Zufallsgenerator (mulberry32) für ?seed=…: gleiche Zahl, gleiche Folge. */
   function mulberry32(a) {
@@ -645,6 +655,50 @@
       ok('R Testgelände und Entwicklerläufe schreiben nichts gut', s.credits === 700);
     } finally { SP.saveReadonly = keepRo; SP.persist = keepPersist; document.getElementById('overlay').className = ''; document.getElementById('overlay').innerHTML = ''; }
     }
+    /* F: Alles im Flug Gefundene bleibt erhalten – geprüft im echten Speicher: nach jedem Ausgang wird neu geladen */
+    {
+    const keepRo = SP.saveReadonly, LK = SP.META.saveKey, keep = localStorage.getItem(LK), bad = [];
+    const G = SP.game, O = document.getElementById('overlay'), hide = function () { window.dispatchEvent(new Event('pagehide')); };
+    const D = function () { return G.dev().S; };
+    const state = function () { const v = SP.save; return { c: v.credits, w: v.inv['laser:2'] || 0, r: v.ups.rate, k: v.ups.crit, h: v.ships.vanguard.attrs.hull, g: v.wing, d: !!v.completed[SP.LEVELS[0].id] }; };
+    const flight = function (name, exit, more) {   // Flug mit je einem Fund jeder Art und 500 Credits, Ausgang, dann neu laden
+      SP.resetSave(); SP.persist(); G.start(0);
+      [['weapon', { id: 'laser', lvl: 2 }], ['rate'], ['crit'], ['hull'], ['wing']].forEach(function (x) { G.sys.applyPickup(x[0], x[1]); });
+      D().credits = 500;
+      exit(); SP.load();
+      const a = state(), m = more || 0, sum = SP.START_CREDITS + 500 + (m ? 70 + SP.LEVELS[0].reward + SP.LEVELS[0].first : 0);
+      if (!(a.w === 1 + m && a.r === 1 + m && a.k === 1 && a.h === SP.DROP_PTS * (1 + m) && a.g === 1 + m && a.c === sum && a.d === !!m)) bad.push(name + ' ' + JSON.stringify(a));
+    };
+    const left = function () {   // Boss besiegt, vier Fundstücke und eine Münze noch im Bild
+      const S = D(); S.over = 'win'; S.overT = 2;
+      S.coins.push({ x: 200, y: 100, vx: 0, vy: 0, v: 70, k: 0, t: 0 });
+      [['weapon', { id: 'laser', lvl: 2 }], ['rate'], ['hull'], ['wing']].forEach(function (x) { S.pickups.push({ type: x[0], w: x[1], x: 20, y: 60, t: 0 }); });
+    };
+    const end = function () { const S = D(); S.overT = 0; G.dev().update(1 / 60); G.stop(); };
+    let boxWin = '', boxLose = '';
+    try {
+      SP.saveReadonly = false;
+      flight('Niederlage', function () { D().over = 'lose'; end(); boxLose = O.textContent; });
+      flight('Abbruch', function () { G.setPaused(true); G.stop(); });
+      flight('Neustart', function () { G.setPaused(true); G.start(0); G.stop(); });
+      flight('Schließen', hide); G.stop();
+      flight('Absturz', function () { D().bankT = 0; G.dev().update(1 / 60); }); SP.saveReadonly = true; G.stop(); SP.saveReadonly = false;
+      flight('Schiffswechsel', function () { G.stop(); SP.newShip('phantom'); SP.act.selectShip('phantom'); SP.load(); SP.act.selectShip('vanguard'); });
+      flight('Sieg', function () { left(); end(); boxWin = O.textContent; }, 1);
+      flight('Fundstück fällt nach dem Sieg aus dem Bild', function () { left(); D().pickups.forEach(function (u) { u.y = 5000; }); G.dev().update(1 / 60); end(); }, 1);
+      O.innerHTML = '';
+      flight('Abbruch nach dem Sieg', function () { left(); G.stop(); }, 1);
+      flight('Neustart nach dem Sieg', function () { left(); G.start(0); if (O.innerHTML) bad.push('Fenster nach Neustart'); G.stop(); }, 1);
+      flight('Schließen nach dem Sieg', function () { left(); hide(); hide(); }, 1); G.stop();
+    } finally {
+      SP.saveReadonly = keepRo; O.className = ''; O.innerHTML = '';
+      if (keep === null) localStorage.removeItem(LK); else localStorage.setItem(LK, keep);
+      SP.save = s;
+    }
+    ok('F Gefundenes bleibt erhalten: ' + bad.join(' / '), !bad.length);
+    ok('F Abrechnung nennt alles Gefundene', [boxWin, boxLose].every(function (t) { return ['Laser 2', 'Feuerrate-Upgrade', 'Krit-Upgrade', 'Hülle +', 'Wingman', 'Bleibt alles erhalten'].every(function (x) { return t.indexOf(x) >= 0; }); }) &&
+      boxWin.indexOf('Wingman ×2') >= 0 && boxWin.indexOf('Hülle +' + 2 * SP.DROP_PTS + ' Punkte') >= 0);
+    }
     /* Platzregel: leichte Fassungen (Ausleger der Aegis = Einträge 3 und 4) tragen keine aufladende Waffe */
     if (!s.ships.aegis) SP.newShip('aegis');
     clear({ 'lader:1': 1, 'pistole:1': 3, 'laser:1': 1 }, 'aegis'); was = snap();
@@ -758,6 +812,31 @@
     const m1 = imp({ v: 3, credits: 400 }), m2 = SP.importSave(SP.exportSave()) ? SP.save.credits : -1, m3 = SP.importSave(SP.exportSave()) ? SP.save.credits : -1;
     ok('E Import: alter Stand × 25 (mindestens 3 000), Export und Import rechnen nicht erneut um', m1 === 10000 && m2 === 10000 && m3 === 10000 && SP.save.eco === SP.ECO.v &&
       imp({ v: 3, credits: 10 }) === SP.ECO.min && imp({ v: 2, credits: 1000 }) === 25000 && imp({ v: 3, eco: 1, credits: 10 }) === 10 && imp({ v: 3, eco: 'x', credits: 200 }) === 5000);
+    /* G: Erstattung von Geräten ohne Fassung */
+    const gOld = { v: 4, eco: 1, credits: 100, completed: { truemmer: true }, ships: { vanguard: { attrs: { hull: 4 }, eq: { boost: 1, gen: 1, armor: 1, copilot: 1 }, eqLvl: { armor: [3, 1] }, wcool: [1, 0, 0, 0, 0, 2] } } };
+    const gE = SP.EQUIP, gSum = gE.gen.price[0] + gE.copilot.price[0] + gE.armor.price[0] + SP.eqUpCost('armor', 0, 1) + SP.eqUpCost('armor', 0, 2), gCool = SP.WCOOL.price + SP.wcoolUpCost(1);
+    const LO = SP.META.oldSaveKeys[0], g = {};
+    try {
+      const keep = [localStorage.getItem(LS), localStorage.getItem(LO)];
+      const put = function (cur, old) { [[LS, cur], [LO, old]].forEach(function (x) { if (x[1]) localStorage.setItem(x[0], JSON.stringify(x[1])); else localStorage.removeItem(x[0]); }); SP.load(); return SP.save.credits; };
+      const again = function () { localStorage.setItem(LS, JSON.stringify(SP.save)); SP.load(); return SP.save.credits; };
+      const clean = JSON.parse(JSON.stringify(gOld)), v = clean.ships.vanguard;   // schon bereinigt gespeichert, seither weitergespielt
+      clean.credits = 500; v.attrs.hull = 6; v.eq = { boost: 1 }; v.eqLvl = {}; v.wcool = [1];
+      try {
+        g.neu = put(null, null) === SP.START_CREDITS && !SP.refunded && SP.refundText() === '' && again() === SP.START_CREDITS;
+        g.alt = put(gOld, null) === 100 + gSum + gCool && SP.refunded.items.length === 4 && SP.refundText().indexOf('Erstattet: ') === 0 && SP.save.ships.vanguard.eq.boost === 1 &&
+          SP.save.ships.vanguard.wcool[0] === 1 && again() === 100 + gSum + gCool && !SP.refunded;
+        g.alterSchluessel = put(null, gOld) === 100 + gSum + gCool && again() === 100 + gSum + gCool && !SP.refunded;
+        g.beide = put(gOld, gOld) === 100 + gSum + gCool && again() === 100 + gSum + gCool;
+        g.bereinigt = put(clean, gOld) === 500 + gSum && SP.save.ships.vanguard.attrs.hull === 6 && again() === 500 + gSum && !SP.refunded && localStorage.getItem(LO) === JSON.stringify(gOld);
+        g.neuBegonnen = put({ v: 4, eco: 1, credits: 50, ships: { vanguard: {} } }, gOld) === 50 && !SP.refunded;
+        put(clean, gOld); SP.resetSave(); g.zurueckgesetzt = again() === SP.START_CREDITS && !SP.refunded;
+        localStorage.setItem(LS, JSON.stringify(clean)); localStorage.setItem(LO, '{nix'); SP.load(); g.unlesbar = SP.save.credits === 500 && !SP.refunded;
+      } finally {
+        [LS, LO].forEach(function (k, i) { if (keep[i] === null) localStorage.removeItem(k); else localStorage.setItem(k, keep[i]); });
+      }
+    } catch (e) { g.ausnahme = false; }
+    ok('G Erstattung verlorener Geräte, Fehler bei: ' + Object.keys(g).filter(function (k) { return !g[k]; }).join(', '), Object.keys(g).length === 8 && Object.keys(g).every(function (k) { return g[k]; }));
     SP.resetSave();
     ok('E neuer Spielstand: Startkapital 3 000, ohne Umrechnung', SP.save.credits === 3000 && SP.START_CREDITS === 3000 && SP.save.eco === SP.ECO.v && (SP.resetSave(), SP.save.credits === 3000));
     s = SP.save;
