@@ -272,6 +272,12 @@
     SP.save.wing++;
     return done();
   };
+  /* Credits aus einem laufenden Flug gutschreiben (Abbruch, Neustart, Verlassen der Seite): keine Prämie, kein Abschluss. */
+  A.bankCredits = function (n) {
+    if (!(n > 0)) return no('none');
+    SP.save.credits = Math.min(SP.ECO.cap, SP.save.credits + n);
+    return done({ total: n });
+  };
   /* Missionsende: die eingesammelten Credits bleiben immer; ein Sieg bringt dazu die Prämie des Levels (reward) und beim
      ersten Abschluss dieser Mission einmalig den Erstbonus (first), schließt es ab und schaltet das nächste frei.
      idx = Index in SP.LEVELS (im Testgelände gibt es kein Level: nur die Credits zählen).
