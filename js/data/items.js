@@ -24,7 +24,7 @@
   SP.ITEMS = {
     schub:    { art: 'boost',   name: 'Schubdüse',           wert: 'speed',  attr: 'speed',  x: 50,   xl: 0,   y: 0.5, yl: 0.5, price: [2500, 5000], color: '#4dd8ff', unit: 'Tempo', zeigt: 'schub',
       desc: 'Mehr Grundtempo; jeder Punkt Geschwindigkeit wirkt stärker.' },
-    manoever: { art: 'boost',   name: 'Manöverdüse',         wert: 'agile',  attr: 'agile',  x: 0.45, xl: 0,   y: 0.5, yl: 0.5, price: [5000, 5000], color: '#7df9ff', unit: 'Wendigkeit', zeigt: 'manoever',
+    manoever: { art: 'boost',   name: 'Manöverdüse',         wert: 'agile',  attr: 'agile',  x: 0.5, xl: 0,   y: 0.5, yl: 0.5, price: [5000, 5000], color: '#7df9ff', unit: 'Wendigkeit', zeigt: 'manoever',
       desc: 'Das Schiff beschleunigt und bremst schneller.' },
     kapgen:   { art: 'shield',  name: 'Kapazitätsgenerator', wert: 'shield', attr: 'shield', x: 43,   xl: 0,   y: 0.5, yl: 0.5, price: [3000, 6000], color: '#6ea8ff', unit: 'Schild', zeigt: 'schild',
       desc: 'Größerer Schild; jeder Punkt Schild wirkt stärker.' },

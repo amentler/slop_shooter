@@ -17,6 +17,7 @@
     const S = G.S;
     if (e.dead) return;
     if (e.block) { e.blockT = S.t + 0.15; return; }   // Schild zu (Bollwerk, Matriarchin): kein Schaden
+    if (e.ward > S.t) d *= e.wardTake;   // vom Hüter geschützt
     e.hp -= d; e.flash = 0.07; e.acc += d; if (crit) e.accCrit = true;
     if (e.hp <= 0) kill(e);
   }
@@ -43,16 +44,19 @@
     if (e.dead) return;
     e.dead = true; flushDmg(e);
     SP.audio.play(e.boss ? 'bossBoom' : e.r >= 18 ? 'boomBig' : 'boom');
-    const q = SP.COINS.round, base = e.brood ? Math.min(SP.COINS.brood, e.def.credits) : e.def.credits;
+    const q = SP.COINS.round, base = (e.brood ? Math.min(SP.COINS.brood, e.def.credits) : e.def.credits) * (e.elite ? SP.ARMS.elite.credits : 1);
     const c = S.test ? 0 : e.boss ? base : Math.max(q, Math.round(base * S.L.creditMul / q) * q);   // Boss: fester Betrag ohne Missionsfaktor; jeder andere Abschuss mindestens eine kleine Münze (im Testgelände nichts)
     dropCoins(e.x, e.y, c, base, e.boss); S.kills++;
 
-    if (!e.boss && S.dropT <= 0 && e.y > 20 && e.y < V.H - 120) dropPickup(e.x, e.y);
+    const armed = sys.armLoot(e);   // Waffenträger: genau seine Waffe (js/game/enemy-weapons.js)
+    if (e.loot) S.pickups.push({ type: e.loot.type, x: Math.max(20, Math.min(W - 20, e.x)), y: Math.max(20, e.y), t: 0 });   // Beute der Elster
+    if (armed) { /* der Drop ist gefallen */ }
+    else if (!e.boss && S.dropT <= 0 && e.y > 20 && e.y < V.H - 120) dropPickup(e.x, e.y, !!e.arm);
     else if (!e.boss && S.smallT <= 0 && e.y > 20 && e.y < V.H - 120) dropSmall(e.x, e.y);
     if (e.boss && !S.test) for (let i = 0; i < SP.SMALL_DROP.boss; i++) dropSmall(e.x + (i - 1) * 40, e.y);
     if (e.boss) {
       FX.bossBoom(e.x, e.y, e.def.color);
-      S.shake = 16; S.boss = null; S.eb.length = 0;
+      S.shake = 16; S.boss = null; S.eb.length = 0; S.ebeams.length = 0;
       SP.audio.music('none');
       S.enemies.forEach(function (o) { if (!o.dead) kill(o); });
       if (!S.over) { S.over = 'win'; S.overT = 2.6; S.banner = { txt: 'MISSION ERFÜLLT', life: 2.6 }; }
@@ -63,11 +67,11 @@
     }
   }
   /* ---------- Upgrade-Drops ---------- */
-  function dropPickup(x, y) {
+  function dropPickup(x, y, plain) {   // plain: keine Waffe (Waffenträger lassen nie eine fremde fallen)
     const S = G.S;
     x = Math.max(20, Math.min(W - 20, x));
     S.dropT = rand(SP.DROP_EVERY[0], SP.DROP_EVERY[1]);
-    if (SP.rng() < SP.WEAPON_DROP.chance) { // Waffen-Drop
+    if (!plain && SP.rng() < SP.WEAPON_DROP.chance) { // Waffen-Drop
       S.pickups.push({ type: 'weapon', w: SP.rollWeaponDrop(S.test ? 1 : S.idx + 1), x: x, y: y, t: 0 });
       return;
     }
@@ -186,8 +190,9 @@
   /* Schusswinkel der Waffe w von der Mündung (mx, my) aus. */
   function fireAngle(w, mx, my) { return w.aim ? aimAngle(w, mx, my) : w.aimR ? snipeAngle(w, mx, my) : w.dirA; }
 
-  /* Treffer am Spielerschiff: d = Schaden; hit = Trefferwirkung { push, stun, root } oder null; dx, dy = Trefferrichtung. */
-  function hurt(d, hit, dx, dy) {
+  /* Schaden am Schiff; src = Geschoss, Strahl oder Gegner, von dem er kommt (trägt ggf. hit: { push, stun, root }).
+     dx, dy = Trefferrichtung; ohne Angabe ergibt sie sich aus src (js/game/impact.js). */
+  function hurt(d, src, dx, dy) {
     const S = G.S;
     const p = S.p;
     if (S.test || p.dead || p.inv > 0 || p.skill === 'schild' || p.skill === 'phase' || S.over) return;
@@ -196,7 +201,7 @@
     SP.audio.play(p.shield >= d ? 'shieldHit' : 'hullHit');
     if (p.shield > 0) { const a = Math.min(p.shield, d); p.shield -= a; d -= a; }
     p.hull -= d;
-    if (p.hull > 0) sys.impact(hit, dx, dy);
+    if (p.hull > 0) sys.impact(src, dx, dy);
     if (p.hull <= 0) {
       p.hull = 0; p.dead = true;
       SP.audio.play('playerBoom'); SP.audio.music('none');
@@ -320,8 +325,7 @@
       FX.boom(q.x, q.y, q.color, 3, 22); SP.audio.play('boom');
       for (const o of S.enemies) {
         if (o.dead || o.y < -o.r) continue;
-        const dx = o.x - q.x, dy = o.y - q.y, rr = q.r + o.r;
-        if (dx * dx + dy * dy < rr * rr) { damage(o, q.dmg, false); if (q.burn && !o.dead) { o.burn = Math.max(o.burn, q.burn); o.burnT = 3; } }
+        if (sys.near(o, q.x, q.y, q.r)) { damage(o, q.dmg, false); if (q.burn && !o.dead) { o.burn = Math.max(o.burn, q.burn); o.burnT = 3; } }
       }
     }
   }
@@ -337,8 +341,7 @@
       FX.blast(b.x, b.y, b.explode, b);
       for (const o of S.enemies) {
         if (o === e || o.dead || o.y < -o.r) continue;
-        const dx = o.x - b.x, dy = o.y - b.y, rr = b.explode + o.r;
-        if (dx * dx + dy * dy < rr * rr) damage(o, d * 0.5, false);
+        if (sys.near(o, b.x, b.y, b.explode)) damage(o, d * 0.5, false);
       }
     }
     FX.hit(b, e, crit, d);
@@ -354,20 +357,19 @@
       const dx = Math.cos(a), dy = Math.sin(a), half = 3 * w.width, hits = [];
       for (const e of S.enemies) {
         if (e.dead || e.y < -e.r) continue;
-        const rx = e.x - bx, ry = e.y - oy, along = rx * dx + ry * dy;
-        if (along < 0) continue;
-        if (Math.abs(rx * dy - ry * dx) < half + e.r) hits.push({ d: along, e: e });
+        const h = sys.ray(e, bx, oy, dx, dy, half);
+        if (h) { h.e = e; hits.push(h); }
       }
       hits.sort(function (u, v) { return u.d - v.d; });
       const tl = sys.terrainRay(bx, oy, dx, dy, V.H + 200);   // Strahl endet am Gelände
-      while (hits.length && hits[hits.length - 1].d - hits[hits.length - 1].e.r > tl) hits.pop();
+      while (hits.length && hits[hits.length - 1].d - hits[hits.length - 1].r > tl) hits.pop();
       let len = V.H + 200, cnt = 0;
       for (const h of hits) {
         dot(h.e, dps * dt);
         if (w.burn && !h.e.dead) { h.e.burn = Math.max(h.e.burn, w.burn); h.e.burnT = 3; }
         FX.beamTouch(h.e, bx + dx * h.d, oy + dy * h.d, dx, dy, w, dt, S.t);
         cnt++;
-        if (cnt > w.pierce) { len = Math.max(10, h.d - h.e.r * 0.4); break; }
+        if (cnt > w.pierce) { len = Math.max(10, h.d - h.r * 0.4); break; }
       }
       if (len > tl) len = tl;
       FX.beam(bx, oy, dx, dy, len, len < V.H + 200, half, w, dt);
@@ -392,8 +394,7 @@
       p.skill = 'schild'; p.skillT = 3.5; p.shield = S.maxShield;
       clearBullets(p.x, p.y, 210); FX.ring(p.x, p.y, 210, col, 0.55);
       for (const e of S.enemies) {
-        const dx = e.x - p.x, dy = e.y - p.y;
-        if (!e.dead && dx * dx + dy * dy < 210 * 210) damage(e, 60 * S.st.dmg, false);
+        if (!e.dead && sys.near(e, p.x, p.y, 210 - (e.hits ? 0 : e.r))) damage(e, 60 * S.st.dmg, false);
       }
     } else if (id === 'phase') {
       p.skill = 'phase'; p.skillT = 4; FX.ring(p.x, p.y, 90, col, 0.4);
@@ -530,8 +531,7 @@
       const br = b.form === 'flame' ? b.r * (1 + 2.2 * (1 - b.life / b.max)) : b.r;
       for (const e of S.enemies) {
         if (e.dead || e.y < -e.r) continue;
-        const dx = e.x - b.x, dy = e.y - b.y, rr = e.r + br;
-        if (dx * dx + dy * dy > rr * rr) continue;
+        if (!sys.near(e, b.x, b.y, br)) continue;
         if (b.hit && b.hit.indexOf(e) >= 0) continue;
         hitEnemy(b, e);
         if (b.pierce > 0) { b.pierce--; (b.hit || (b.hit = [])).push(e); }

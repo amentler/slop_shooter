@@ -150,7 +150,7 @@
       return [id, SP.shipStats(id)];
     });
     const costs = []; for (let i = 0; i < 10; i++) costs.push(SP.attrCost(i));
-    const text = JSON.stringify([ids, weapons, plain, full, costs, SP.ENEMIES, SP.BOSSES, SP.TERRAIN, SP.LEVELS, SP.ENEMY_SPEED, SP.ENEMY_SHOT_SPEED, SP.SMALL_DROP, SP.DROP_PTS, shipIds.map(function (id) { return SP.attrMax(id); }), SP.STREU, SP.AIM, SP.TRAITS.base.lader, SP.IMPACT, SP.DEALER, SP.ITEMS, SP.MOUNT, shipIds.map(function (id) { return [SP.SHIPS[id].mounts, SP.SHIPS[id].co || null]; })], function (k, v) { return typeof v === 'number' ? Math.round(v * 1e9) / 1e9 : v; });
+    const text = JSON.stringify([ids, weapons, plain, full, costs, SP.ENEMIES, SP.BOSSES, SP.TERRAIN, SP.LEVELS, SP.ARMS, SP.ENEMY_SPEED, SP.ENEMY_SHOT_SPEED, SP.SMALL_DROP, SP.DROP_PTS, shipIds.map(function (id) { return SP.attrMax(id); }), SP.STREU, SP.AIM, SP.TRAITS.base.lader, SP.IMPACT, SP.DEALER, SP.ITEMS, SP.MOUNT, shipIds.map(function (id) { return [SP.SHIPS[id].mounts, SP.SHIPS[id].co || null]; })], function (k, v) { return typeof v === 'number' ? Math.round(v * 1e9) / 1e9 : v; });
     SP.resetSave();
     let h = 0x811c9dc5;
     for (let i = 0; i < text.length; i++) {   // je Zeichen zwei Bytes (UTF-16), niederwertiges zuerst
@@ -434,7 +434,7 @@
     V.attrs.agile = 0; const g0 = agi(); V.attrs.agile = SP.ATTR_PTS; const g1 = agi(); V.attrs.agile = SP.ATTR_MAX * SP.ATTR_PTS; const g10 = agi();
     ok('W Wendigkeit wächst je Punkt', near(g0, 1.3) && near(g1, 1.3 * 1.15) && near(g10, 1.3 * 2.5) && near(agi('aegis'), 1) && SP.ATTRS.some(function (a) { return a.id === 'agile'; }) && SP.PICKUPS.agile.attr === 'agile');
     P.attrs.agile = SP.ATTR_PTS; P.attrs.speed = SP.ATTR_PTS; SP.devFit('phantom', { boost: 2 }, { boost: [1, 3] });
-    const wm1 = SP.attrAmp('phantom', 'agile') === 1.5 && SP.attrAmp('phantom', 'speed') === 0.5 && near(agi('phantom'), (SP.SHIPS.phantom.agile + 0.45) * (1 + 0.15 * 2.5));
+    const wm1 = SP.attrAmp('phantom', 'agile') === 1.5 && SP.attrAmp('phantom', 'speed') === 0.5 && near(agi('phantom'), (SP.SHIPS.phantom.agile + SP.ITEMS.manoever.x) * (1 + 0.15 * 2.5));
     P.attrs.agile = SP.ATTR_MAX * SP.ATTR_PTS; SP.devFit('phantom', { boost: 2 }, { boost: [1, SP.EQ_MAX_LVL] });
     ok('W Manöverdüse verstärkt Wendigkeit (Schubdüse das Tempo), Höchstwert gilt', wm1 && agi('phantom') === SP.AGILE_MAX);
     P.attrs.agile = 0; P.attrs.speed = 0; SP.devFit('phantom', { boost: 0 });
@@ -728,23 +728,77 @@
     ok('G Hüllen-Upgrade wirkt sofort im Flug', HD.S.p.hull > h0 && near(HD.S.p.hull, HD.S.st.hull)); G.stop();
     /* I: Trefferwirkungen (js/game/impact.js) */
     const im = function (idx) { const D = range(idx || 0), p = D.S.p; p.x = p.tx = 200; p.y = p.ty = 400; p.vx = p.vy = 0; return { D: D, p: p, go: function (sec) { for (let i = 0; i < sec * 60; i++) D.update(1 / 60); } }; };
-    let q = im(); q.p.shield = q.D.S.maxShield; G.sys.hurt(5, { push: 50 }, 1, 0); q.p.inv = 0; q.go(1);
+    let q = im(); q.p.shield = q.D.S.maxShield; G.sys.hurt(5, { hit: { push: 1 } }, 1, 0); q.p.inv = 0; q.go(1);
     const i1 = q.p.x > 215 && q.p.x <= 251 && Math.abs(q.p.y - 400) < 2 && Math.abs(q.p.tx - q.p.x) < 3, ix = q.p.x; q.go(1);
     ok('I Stoß wirft das Schiff in Trefferrichtung aus der Bahn, ohne Zurückfedern', i1 && Math.abs(q.p.x - ix) < 2); G.stop();
-    q = im(); q.p.x = q.p.tx = SP.gfx.view.W - 20; G.sys.hurt(5, { push: 80 }, 1, 0); q.go(1);
+    q = im(); q.p.x = q.p.tx = SP.gfx.view.W - 20; G.sys.hurt(5, { hit: { push: 1.6 } }, 1, 0); q.go(1);
     ok('I Stoß endet am Bildrand', q.p.x <= SP.gfx.view.W - 14 && q.p.x > SP.gfx.view.W - 40); G.stop();
-    q = im(); q.D.S.weapons = [SP.loadout(['pistole:1'], q.D.S.st)[0]]; G.sys.hurt(5, { stun: 0.4 }, 0, 1); q.p.tx = 300; q.go(0.3);
+    q = im(); q.D.S.weapons = [SP.loadout(['pistole:1'], q.D.S.st)[0]]; G.sys.hurt(5, { hit: { stun: 0.4 } }, 0, 1); q.p.tx = 300; q.go(0.3);
     const i2 = Math.abs(q.p.x - 200) < 1 && q.D.S.pb.length === 0 && q.p.stunT > 0; q.go(0.3);
     const i3 = !(q.p.stunT > 0); q.go(1);
     ok('I Betäubung: Steuerung und Waffen aus, danach endet sie', i2 && i3 && q.p.heat > 0); G.stop();
-    q = im(); q.D.S.weapons = [SP.loadout(['pistole:1'], q.D.S.st)[0]]; G.sys.hurt(5, { root: 0.6 }, 0, 1); q.p.tx = 300; q.go(0.5);
+    q = im(); q.D.S.weapons = [SP.loadout(['pistole:1'], q.D.S.st)[0]]; G.sys.hurt(5, { hit: { root: 0.6 } }, 0, 1); q.p.tx = 300; q.go(0.5);
     const i4 = Math.abs(q.p.x - 200) < 1 && q.D.S.pb.length > 0 && q.p.rootT > 0; q.go(0.2);
     ok('I Festhalten: das Schiff steht, schießt aber weiter, danach endet es', i4 && !(q.p.rootT > 0)); G.stop();
-    q = im(); G.sys.hurt(5, { stun: 0.4 }, 0, 1); q.go(1); q.p.inv = 0; G.sys.hurt(5, { stun: 0.4, push: 60 }, 1, 0); const i5 = !(q.p.stunT > 0) && !q.p.kvx; q.go(SP.IMPACT.immune); q.p.inv = 0; G.sys.hurt(5, { stun: 9 }, 1, 0);
+    q = im(); G.sys.hurt(5, { hit: { stun: 0.4 } }, 0, 1); q.go(1); q.p.inv = 0; G.sys.hurt(5, { hit: { stun: 0.4, push: 1.2 } }, 1, 0); const i5 = !(q.p.stunT > 0) && !q.p.kvx; q.go(SP.IMPACT.immune); q.p.inv = 0; G.sys.hurt(5, { hit: { stun: 9 } }, 1, 0);
     ok('I nach einer Wirkung kurz unempfindlich, keine Ketten; Dauer begrenzt', i5 && q.p.stunT > 0 && q.p.stunT <= SP.IMPACT.stunMax); G.stop();
     ok('I kein Treffer ist aus voller Gesundheit tödlich', SP.IMPACT.cap < 1 && SP.LEVELS.every(function (l, i) { const x = im(i), full = x.p.hull + x.p.shield; G.sys.hurt(1e6, null, 0, 1); const r2 = !x.p.dead && x.p.hull + x.p.shield >= full * 0.5; G.stop(); return r2; }));
-    ok('I leichte Kugeln ohne Wirkung, schwere, Minen und Rammen mit', !SP.ENEMIES.jaeger.fire.hit && SP.ENEMIES.panzer.fire.hit.push > 0 && SP.ENEMIES.mine.blast.hit.stun > 0 && SP.IMPACT.ramHit.push > 0 && SP.ENEMIES.panzer.fire.dmg > (SP.ENEMIES.jaeger.fire.dmg || 10));
+    ok('I leichte Kugeln ohne Wirkung, schwere, Minen und Rammen mit', !SP.ENEMIES.jaeger.fire.hit && SP.ENEMIES.panzer.fire.hit.push > 0 && SP.ENEMIES.mine.blast.hit.stun > 0 && SP.ENEMIES.mine.hit.stun > 0 && SP.IMPACT.ramHit.push > 0 && SP.ENEMIES.panzer.fire.dmg > (SP.ENEMIES.jaeger.fire.dmg || 10));
     Object.assign(va, keepA); s.credits = 0;
+    }
+    /* J: Waffen der Gegner, ihre Beute, Gestalt und Angriffe der Bosse */
+    {
+    const G = SP.game, A = SP.ARMS, keepRng = SP.rng, bad = [];
+    const range = function (idx) { s.ship = 'vanguard'; G.start(idx); const D = G.dev(), S = D.S; S.queue.length = 0; S.qi = 0; S.bossSpawned = true; S.terQ = []; S.weapons = []; S.wings = []; S.dropT = S.smallT = 1e9; return D; };
+    const lvlOk = function (w, key, nr) { const p = SP.parseKey(key); return w && w.id === p.id && w.lvl >= 1 && w.lvl <= p.lvl && w.lvl < SP.WEAPON_MAX_LVL && SP.dropLevels(nr)[w.lvl - 1] > 0; };
+    const keys = [];   // [Mission, Typ, Schlüssel]
+    A.carry.forEach(function (row, i) { Object.keys(row).forEach(function (t) { if (!SP.has(SP.ENEMIES, t)) bad.push(t); row[t].slice(1).forEach(function (k) { keys.push([i, t, k]); }); }); });
+    LV.forEach(function (l, i) { A.boss[l.boss].forEach(function (k) { keys.push([i, l.boss, k]); }); });
+    keys.forEach(function (q) { const p = SP.parseKey(q[2]); if (!p || !SP.gegnerTauglich(p.id)) { bad.push('Waffe ' + q[2]); return; } for (let i = 0; i < 40; i++) if (!lvlOk(SP.gegnerDrop(q[2], q[0] + 1), q[2], q[0] + 1)) { bad.push(q.join(' ')); break; } });
+    const lv = [0, 0, 0, 0]; SP.rng = mulberry32(3); for (let i = 0; i < 2000; i++) lv[SP.gegnerDrop('laser:3', 4).lvl]++; SP.rng = keepRng;
+    ok('J jede Gegnerwaffe ist eine Spielerwaffe; gefallen wird dieselbe Waffe in erlaubter Stufe, nie über der getragenen' + (bad.length ? ': ' + bad.slice(0, 6).join(', ') : ''), !bad.length && lv[1] > 500 && lv[2] > 700 && lv[3] > 100 && lv[3] < lv[1]);
+    bad.length = 0;
+    keys.filter(function (q) { return SP.has(SP.ENEMIES, q[1]); }).forEach(function (q) {   // Träger fallen lassen: Quote größer 0 und nie eine fremde Waffe, auch wenn der große Drop fällig ist
+      const D = range(q[0]), S = D.S; let n = 0;
+      for (let i = 0; i < 40; i++) { S.dropT = i % 2 ? 0 : 1e9; S.armT = -99; S.pickups.length = 0; G.sys.kill(G.sys.arm(D.spawnEnemy(q[1], 200, 200), q[2])); S.pickups.forEach(function (u) { if (u.type === 'weapon') { n++; if (!lvlOk(u.w, q[2], q[0] + 1)) bad.push(q.join(' ') + ' → ' + u.w.id); } }); }
+      if (!n) bad.push(q.join(' ') + ' lässt nie etwas fallen'); G.stop();
+    });
+    LV.forEach(function (l, i) {
+      const D = range(i), S = D.S; G.sys.spawnBoss(); S.boss.y = 150; G.sys.kill(S.boss);
+      const ws = S.pickups.filter(function (u) { return u.type === 'weapon'; });
+      if (ws.length !== Math.min(A.bossMost, A.boss[l.boss].length) || !ws.every(function (u) { return A.boss[l.boss].some(function (k) { return lvlOk(u.w, k, i + 1); }); })) bad.push(l.boss); G.stop();
+    });
+    ok('J jeder Waffenträger lässt nur seine Waffe fallen, jeder Boss immer seine' + (bad.length ? ': ' + bad.slice(0, 6).join(', ') : ''), !bad.length);
+    bad.length = 0;
+    keys.filter(function (q) { return q[1] === 'panzer' || q[1] === 'schuetze' || q[1] === 'bollwerk'; }).forEach(function (q) {   // Ankündigung: vor dem ersten Schuss lädt die Waffe sichtbar
+      const D = range(q[0]), S = D.S, e = G.sys.arm(D.spawnEnemy(q[1], 200, 120), q[2]); let tele = 0, shot = false;
+      for (let i = 0; i < 900 && !shot; i++) { S.p.inv = 1; e.hp = e.maxhp; e.y = Math.min(e.y, 200); if (e.arm.k > 0) tele += 1 / 60; D.update(1 / 60); shot = S.eb.length > 0 || S.ebeams.some(function (b) { return G.sys.beamHot(b); }); }
+      if (!shot || tele < 0.45) bad.push(q.join(' ') + ' ' + tele.toFixed(2)); G.stop();
+    });
+    ok('J jede getragene Waffe kündigt sich mindestens 0,45 s vorher an und feuert' + (bad.length ? ': ' + bad.slice(0, 6).join(', ') : ''), !bad.length);
+    bad.length = 0; const look = {}, sign = {}, cols = {}, ids = Object.keys(SP.BOSSES);
+    ids.forEach(function (id, i) {
+      const D = range(i), S = D.S, seen = new Set(), sg = {}, W2 = SP.gfx.view.W / 2; let rx = 0, ry = 0; SP.rng = mulberry32(9);
+      G.sys.spawnBoss(); const e = S.boss;
+      for (let k = 0; k < 1500; k++) {
+        S.p.inv = 1; e.hp = e.maxhp * (k < 800 ? 0.95 : 0.1); D.update(1 / 60);
+        if (e.y > 100) { rx = Math.max(rx, Math.abs(e.x - W2)); e.hits.forEach(function (h) { ry = Math.max(ry, Math.abs(h[1])); if (!isFinite(h[0] + h[1] + h[2])) bad.push(id + ' Trefferfläche'); }); }
+        S.eb.concat(S.ebeams).forEach(function (b) { if (seen.has(b)) return; seen.add(b); sg[(b.style || '') + (b.arm || b.w ? (b.arm || b.w).id : b.look || '') + (b.style ? '' : b.color)] = 1; if (b.hit && (b.hit.stun > 0.6 || b.hit.root > 0.8 || !(b.hit.push || b.hit.stun || b.hit.root))) bad.push(id + ' Wirkung'); });
+      }
+      look[e.hits.length + '|' + Math.round(e.hr)] = 1; sign[Object.keys(sg).sort().join()] = 1; cols[SP.BOSSES[id].color] = 1;
+      if (e.phase < 3 || Object.keys(sg).length < 3 || typeof SP.gfx.art.boss[id] !== 'function') bad.push(id + ' ' + e.phase + ' ' + Object.keys(sg).join('+'));
+      G.stop();
+    });
+    SP.rng = keepRng;
+    ok('J jeder Boss hat eigene Gestalt, Farbe und mindestens drei eigene Angriffe in mehreren Phasen' + (bad.length ? ': ' + bad.slice(0, 6).join(', ') : ''), !bad.length && [look, sign, cols].every(function (o) { return Object.keys(o).length === ids.length; }));
+    const ED = range(3), e1 = ED.spawnEnemy('panzer', 200, 200), e2 = ED.spawnEnemy('hueter', 200, 120); ED.update(1 / 60); const hp = e1.hp; G.sys.damage(e1, 20, false);
+    const J1 = near(hp - e1.hp, 20 * SP.ENEMIES.hueter.ward.take); G.sys.kill(e2); for (let i = 0; i < 10; i++) ED.update(1 / 60); const hp2 = e1.hp; G.sys.damage(e1, 20, false); const J2 = near(hp2 - e1.hp, 20); G.stop();
+    const TD = range(1), th = TD.spawnEnemy('elster', 200, 200); TD.S.pickups.push({ type: 'speed', x: 200, y: 230, t: 0 }); for (let i = 0; i < 60; i++) { TD.S.p.inv = 1; TD.update(1 / 60); }
+    const J3 = !!th.loot && !TD.S.pickups.length; G.sys.kill(th); const J4 = TD.S.pickups.some(function (u) { return u.type === 'speed'; }); G.stop();
+    const KD = range(3), kp = KD.spawnEnemy('koppler', 200, 60); let arc = false; for (let i = 0; i < 240; i++) { KD.S.p.inv = 1; KD.update(1 / 60); arc = arc || KD.S.ebeams.some(function (b) { return G.sys.beamHot(b); }); }
+    G.sys.kill(kp); KD.update(1 / 60); KD.update(1 / 60); const J5 = arc && kp.mate.solo && !KD.S.ebeams.length; G.stop();
+    ok('J Hüter schützt, solange er lebt; Elster gibt ihre Beute zurück; Koppler verliert mit dem Partner den Lichtbogen', J1 && J2 && J3 && J4 && J5);
+    s.credits = 0;
     }
     /* F: Alles im Flug Gefundene bleibt erhalten – geprüft im echten Speicher: nach jedem Ausgang wird neu geladen */
     {

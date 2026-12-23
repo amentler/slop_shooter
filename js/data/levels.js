@@ -27,7 +27,7 @@
     {
       id: 'nebel', name: 'Ionen-Nebel', boss: 'hydra', tint: '#19c9a0',
       desc: 'Elektrisch geladene Wolken stören die Sensoren. Kommandant Hydra jagt hier.',
-      hpMul: 1.4, dmgMul: 2.4, creditMul: 16, reward: 6600, first: 8300,
+      hpMul: 1.4, dmgMul: 4, creditMul: 16, reward: 6600, first: 8300,
       waves: [
         [1, 'jaeger', 8, 0.29, 's'], [5, 'kamikaze', 8, 0.26, 'r'], [9, 'schuetze', 5, 0.5, 'v'],
         [13, 'drone', 18, 0.13, 'z'], [17, 'panzer', 1, 0, 0.3], [20, 'jaeger', 9, 0.28, 'r'],
@@ -42,7 +42,7 @@
     {
       id: 'zitadelle', name: 'Zitadelle', boss: 'leviathan', tint: '#d0348a',
       desc: 'Die Festung des Feindes. Im Kern wartet der Leviathan.',
-      hpMul: 1.7, dmgMul: 2.4, creditMul: 13.5, reward: 10800, first: 13500,
+      hpMul: 1.7, dmgMul: 3.8, creditMul: 13.5, reward: 10800, first: 13500,
       waves: [
         [1, 'schuetze', 6, 0.42, 's'], [5, 'kamikaze', 12, 0.22, 'r'], [9, 'panzer', 3, 0.75, 'v'],
         [13, 'jaeger', 12, 0.22, 'z'], [17, 'drone', 24, 0.1, 'r'], [21, 'schuetze', 8, 0.4, 'r'],
@@ -83,7 +83,7 @@
          Atempause im Freien – zweiter, engerer Gang mit Bollwerken – Matriarchin im Kern. */
       id: 'traeger', name: 'Schwarmträger', boss: 'matriarchin', tint: '#7a4dff',
       desc: 'Mitten durch den Rumpf eines Brutträgers: enge Gänge, Wandgeschütze, Drohnenschwärme. Im Kern wacht die Matriarchin.',
-      hpMul: 4, dmgMul: 3.4, creditMul: 54, reward: 30000, first: 37500,
+      hpMul: 4, dmgMul: 3.6, creditMul: 54, reward: 30000, first: 37500,
       terrain: [
         { kind: 'gang', t: 24, speed: 70, step: 120, color: '#a98cff',
           walls: [[0.10, 0.10], [0.24, 0.10], [0.30, 0.14], [0.14, 0.30], [0.10, 0.34], [0.26, 0.26], [0.32, 0.10], [0.12, 0.12]],

@@ -164,16 +164,9 @@
     for (const b of S.pb) drawShot(c, b, t);
     FX.draw(c, S.eb.length, p.x, p.y);
     FX.drawRings(c);
-    /* Gegnergeschosse zuoberst und immer lesbar: dunkler Hof schneidet sie aus Feuer und Blitz, Farbring, weißer Kern */
-    c.globalCompositeOperation = 'source-over'; c.fillStyle = '#03040b'; c.globalAlpha = 0.55;
-    for (const b of S.eb) { c.beginPath(); c.arc(b.x, b.y, b.r + 3, 0, TAU); c.fill(); }
-    c.globalCompositeOperation = 'lighter'; c.lineWidth = 2;
-    for (const b of S.eb) {
-      c.globalAlpha = 0.45; c.fillStyle = b.color; c.beginPath(); c.arc(b.x, b.y, b.r, 0, TAU); c.fill();
-      c.globalAlpha = 1; c.strokeStyle = b.color; c.stroke();
-      c.fillStyle = '#ffffff'; c.beginPath(); c.arc(b.x, b.y, b.r * 0.38, 0, TAU); c.fill();
-
-    }
+    /* Gegnergeschosse zuoberst und immer lesbar: Form und Farbe in enemy-shots.js */
+    gfx.drawEnemyBeams(c, t);
+    gfx.drawEnemyShots(c, t);
     c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
 
     /* Schadenszahlen + Banner */

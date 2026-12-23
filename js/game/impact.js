@@ -1,7 +1,7 @@
 /* Trefferwirkungen am Spielerschiff: Stoß (aus der Bahn werfen), Betäubung (Steuerung und Waffen aus), Festhalten (Schiff
    steht, schießt aber weiter). Werte und Regeln: SP.IMPACT in js/data/balance.js.
-   Schnittstelle: Ein Geschoss (sys.eShot, Option hit), ein Strahl oder ein Gegner (ramHit) trägt hit: { push, stun, root };
-   sys.hurt(schaden, hit, dx, dy) ruft hier impact auf. Nach dem Ende einer Wirkung greift immune Sekunden lang keine weitere.
+   Schnittstelle: Geschosse, Strahlen und Gegner tragen hit: { push, stun, root } (push = Stärke, 1 = kräftig = SP.IMPACT.push
+   Einheiten Weg; stun, root in Sekunden); sys.hurt(schaden, quelle) ruft hier impact auf. Nach dem Ende einer Wirkung greift immune Sekunden lang keine weitere.
    Kein Zufall und keine Rückwirkung der Anzeige auf die Simulation: Zeitraffer bleiben wiederholbar. */
 (function () {
   'use strict';
@@ -13,12 +13,19 @@
   function reduced() { return SP.save.bloom === false || !!(calm && calm.matches); }
   function buzz(ms) { if (!sys.auto() && !reduced() && navigator.vibrate) { try { navigator.vibrate(ms); } catch (e) { /* nicht unterstützt */ } } }
 
-  /* Wendet die Wirkung hit auf das Schiff an; (dx, dy) = Trefferrichtung. Liefert true, wenn sie griff. */
-  function impact(hit, dx, dy) {
-    const S = G.S, p = S.p;
+  /* Trefferrichtung aus der Quelle: Gegner = von ihm weg, Strahl = quer zu ihm, Geschoss = Flugrichtung. */
+  function dirOf(src, p) {
+    if (src.def) return [p.x - src.x, p.y - src.y];
+    if (src.style) { const ux = Math.cos(src.a), uy = Math.sin(src.a), s = (p.x - src.x) * uy - (p.y - src.y) * ux < 0 ? -1 : 1; return [uy * s, -ux * s]; }
+    return [src.vx, src.vy];
+  }
+  /* Wendet die Wirkung der Quelle src auf das Schiff an; dx, dy = Trefferrichtung (freiwillig). Liefert true, wenn sie griff. */
+  function impact(src, dx, dy) {
+    const S = G.S, p = S.p, hit = src && (src.hit || (src.def ? I.ramHit : null));
+    if (hit && dx === undefined) { const q = dirOf(src, p); dx = q[0]; dy = q[1]; }
     if (!hit || p.dead || S.over || p.effT > 0) return false;
     const stun = Math.min(I.stunMax, hit.stun || 0), root = Math.min(I.rootMax, hit.root || 0);
-    let push = Math.min(I.pushMax, hit.push || 0);
+    let push = Math.min(I.pushMax, (hit.push || 0) * I.push);
     const l = Math.sqrt(dx * dx + dy * dy);
     if (!(l > 0)) push = 0;
     if (!stun && !root && !push) return false;

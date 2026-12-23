@@ -104,14 +104,14 @@
 
   /* ---------- Trefferwirkungen (js/game/impact.js) ----------
      Geschoss, Strahl oder Gegner trägt ein optionales Feld hit: { push, stun, root }:
-       push – Stoß in px in Trefferrichtung (Wendigkeit dämpft ihn), stun – Sekunden Betäubung (Steuerung und Waffen aus),
+       push – Stoß in Trefferrichtung, 1 = SP.IMPACT.push Einheiten Weg (Wendigkeit dämpft ihn), stun – Sekunden Betäubung (Steuerung und Waffen aus),
        root – Sekunden Festhalten (Schiff steht, schießt aber weiter).
-     In den Gegnerdaten (world.js): fire/gun/blast.hit für Geschosse, ram/ramHit für das Rammen; Bosse in js/game/bosses.js.
+     In den Gegnerdaten (world.js): fire/gun/blast.hit für Geschosse, hit und ram für das Rammen; Spielerwaffen der Gegner in arms.js; Bosse in js/game/bosses.js.
        immune – Sekunden nach dem Ende einer Wirkung, in denen keine weitere greift; stunMax, rootMax, pushMax – Obergrenzen
        tau    – Abklingzeit des Stoßes in s
        cap    – ein einzelner Treffer kostet höchstens diesen Anteil von Hülle + Schild (nie tödlich aus voller Gesundheit)
        ram, ramBoss, ramHit – Schaden (× dmgMul) und Wirkung beim Rammen, wenn der Gegner nichts Eigenes nennt */
-  SP.IMPACT = { immune: 2, stunMax: 0.6, rootMax: 0.8, pushMax: 80, tau: 0.13, cap: 0.34, ram: 24, ramBoss: 34, ramHit: { push: 55 } };
+  SP.IMPACT = { immune: 2, stunMax: 0.6, rootMax: 0.8, push: 50, pushMax: 80, tau: 0.13, cap: 0.34, ram: 24, ramBoss: 34, ramHit: { push: 1.1 } };
 
   /* ---------- Waffenstufen, Hitze, Waffen-Upgrades ----------
      Stufen: zwei gleiche Waffen gleicher Stufe ergeben eine der nächsten Stufe (bis WEAPON_MAX_LVL),
@@ -187,7 +187,7 @@
   /* Waffen-Drops: chance = Anteil an allen Drops. lvl = Stufenverteilung je Mission (Zeile 1 = Mission 1): Gewichte für
      Stufe 1, 2, 3, … Die Tabelle reicht bis Mission 10; spätere Missionen nutzen die letzte Zeile. Stufe 10 droppt nie –
      sie entsteht nur durch Verschmelzen. Rechnung dazu: BALANCE.md, Abschnitt „Waffenkurve". */
-  SP.WEAPON_DROP = { chance: 0.5, lvl: [
+  SP.WEAPON_DROP = { chance: 0.15, lvl: [
     [1],                              //  1: nur Stufe 1
     [1],                              //  2: nur Stufe 1
     [6, 4],                           //  3: Stufe 1–2
