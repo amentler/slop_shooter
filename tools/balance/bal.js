@@ -3,7 +3,7 @@
      tables            Waffen-, Schiffs- und Missionstabellen aus den Daten
      camp              Fortschritts-Durchlauf: Kampagne ab Mission 1 mit dem jeweils Gesammelten und fester Kaufstrategie
                        &pilot=1,2  Güteklassen   &seeds=1,2,3  Zufallsreihen   &max=6  Versuche je Mission   &ship=vanguard
-     fix               feste Bewaffnung: &mis=0&ship=vanguard&mods=pistole|gewehr,gewehr&pilot=1,2&seeds=1,2&attr=6 (Punkte je Attribut)
+     fix               feste Bewaffnung: &mis=0&ship=vanguard&mods=blase|gewehr,gewehr&pilot=1,2&seeds=1,2&attr=6 (Punkte je Attribut)
    Ergebnis steht in <pre id="out"> und (gekürzt) im Seitentitel. */
 (function () {
   'use strict';
@@ -178,7 +178,7 @@
     return res;
   }
   function loadoutText() {
-    const s = SP.save, st = SP.shipStats(s.ship), keys = SP.activeSlots().filter(Boolean), e = effOf(keys.length ? keys : ['pistole:1'], st, SP.wcoolOf(s.ship));
+    const s = SP.save, st = SP.shipStats(s.ship), keys = SP.activeSlots().filter(Boolean), e = effOf(keys.length ? keys : ['blase:1'], st, SP.wcoolOf(s.ship));
     return { w: keys.join(' '), dps: Math.round(e.dps), eff: Math.round(e.eff), heat: Math.round(e.heat), cool: Math.round(st.cool), hull: Math.round(st.hull), shield: Math.round(st.shield) };
   }
 
@@ -251,7 +251,7 @@
   /* ---------- Modus: feste Bewaffnung ---------- */
   function fixed() {
     const pilots = list('pilot', '1,2').map(Number), seeds = list('seeds', '1,2').map(Number), miss = list('mis', '0').map(Number), shipId = q.get('ship') || 'vanguard';
-    const sets = (q.get('mods') || 'pistole').split('|'), attr = +q.get('attr') || 0, wing = +q.get('wing') || 0;
+    const sets = (q.get('mods') || 'blase').split('|'), attr = +q.get('attr') || 0, wing = +q.get('wing') || 0;
     log('Schiff ' + shipId + ', Attributpunkte je Attribut ' + attr + ', Wingmen ' + wing);
     log('Mission | Waffen | Güte | Siege | Zeit (Siege) | Schaden/Leben | Boss-Rest bei Niederlage | überhitzt s');
     miss.forEach(function (idx) {
@@ -307,13 +307,13 @@
     log('## Waffen-Upgrades (' + SP.MODULES.gewehr.name + ' Stufe 1, Vanguard)');
     [0, 5, 10].forEach(function (n) { const a = SP.buildWeapon('gewehr:1:' + n + ':0', st), b = SP.buildWeapon('gewehr:1:0:' + n, st); log(n + ' Upgrades | Feuerrate: DPS ' + f1(a.dps) + ' Hitze ' + f1(a.heat) + ' | Krit: DPS ' + f1(b.dps) + ' Hitze ' + f1(b.heat)); });
     log('');
-    log('## Schiffe (Grundzustand; volle Plätze mit Pistole / mit ' + SP.MODULES.gewehr.name + ')');
-    log('Schiff | Preis | Plätze | Hülle | Schild | Regen | Tempo | Kühlung | Pistolen: DPS, Hitze/s, s bis Überhitzung, Dauer-DPS | Gewehre: DPS, Hitze/s, s, Dauer-DPS | Energie +/s, Bedarf (Schub+Schild)');
+    log('## Schiffe (Grundzustand; volle Plätze mit Energieblase / mit ' + SP.MODULES.gewehr.name + ')');
+    log('Schiff | Preis | Plätze | Hülle | Schild | Regen | Tempo | Kühlung | Energieblasen: DPS, Hitze/s, s bis Überhitzung, Dauer-DPS | Gewehre: DPS, Hitze/s, s, Dauer-DPS | Energie +/s, Bedarf (Schub+Schild)');
     Object.keys(SP.SHIPS).forEach(function (id) {
       if (!SP.save.ships[id]) SP.newShip(id);
       const d = SP.SHIPS[id], s2 = SP.shipStats(id);
       const cell = function (wid) { const keys = []; for (let i = 0; i < d.slots; i++) keys.push(wid + ':1'); const ws = SP.loadout(keys, s2), h = SP.heatInfo(ws, s2), dps = ws.reduce(function (a, w) { return a + w.dps; }, 0); return Math.round(dps) + ', ' + f1(h.gen) + ', ' + (isFinite(h.secs) ? f1(h.secs) : '∞') + ', ' + Math.round(dps * Math.min(1, s2.cool / h.gen)); };
-      log(d.name + ' | ' + d.price + ' | ' + d.slots + ' | ' + s2.hull + ' | ' + s2.shield + ' | ' + s2.regen + ' | ' + s2.speed + ' | ' + s2.cool + ' | ' + cell('pistole') + ' | ' + cell('gewehr') + ' | ' + s2.energyGen + ', ' + (s2.drawBoost + s2.drawShield));
+      log(d.name + ' | ' + d.price + ' | ' + d.slots + ' | ' + s2.hull + ' | ' + s2.shield + ' | ' + s2.regen + ' | ' + s2.speed + ' | ' + s2.cool + ' | ' + cell('blase') + ' | ' + cell('gewehr') + ' | ' + s2.energyGen + ', ' + (s2.drawBoost + s2.drawShield));
     });
     log('');
     log('## Attribute und Geräte (Vanguard)');
@@ -322,7 +322,7 @@
     log('Summe aller Attributstufen eines Attributs: ' + [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(SP.attrCost).reduce(function (a, b) { return a + b; }, 0) + ' Credits');
     log('');
     log('## Missionen');
-    log('Nr | Gegner | Summe Leben (ohne Boss) | Boss-Leben | Wellen bis s | Credits Abschüsse (nur Wellen) | Boss+Prämie | Summe | Erstbonus | schwächster Gegner (Leben) | Schüsse Pistole 1 / Schaden 12 / 14.4');
+    log('Nr | Gegner | Summe Leben (ohne Boss) | Boss-Leben | Wellen bis s | Credits Abschüsse (nur Wellen) | Boss+Prämie | Summe | Erstbonus | schwächster Gegner (Leben) | Schüsse Grundschuss 1 / Schaden 12 / 14.4');
     SP.LEVELS.forEach(function (L, i) {
       let n = 0, hp = 0, cr = 0, lastT = 0, minHp = 1e9;
       L.waves.forEach(function (w) { const e = SP.ENEMIES[w[1]]; n += w[2]; hp += w[2] * e.hp * L.hpMul; cr += w[2] * Math.round(e.credits * L.creditMul / SP.COINS.round) * SP.COINS.round; lastT = Math.max(lastT, w[0] + (w[2] - 1) * w[3]); minHp = Math.min(minHp, e.hp * L.hpMul); });

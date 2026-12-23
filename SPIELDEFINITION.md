@@ -245,7 +245,7 @@ Zwischengegner sind nicht gebaut.
 - [A] Er besteht immer aus Etappen; dazwischen kann man das Schiff in der Werkstatt pflegen.
 - [V] Er öffnet nach dem Abschluss von Mission 3. Die Etappen dauern 60–90 s und entstehen aus Wellen, Gegnern, Gelände und Bossen der abgeschlossenen Missionen; jede fünfte endet mit einem Boss.
 - [V] „Mit meinem Schiff" nutzt Schiff, Waffen, Lager und Kasse der Kampagne. Alles Gefundene und Verdiente bleibt dauerhaft.
-- [V] „Von null" beginnt mit Startschiff und Pistole und hat Lager und Kasse nur für diesen Lauf; vom Besitz der Kampagne fließt nichts hinein. Die Kampagne bekommt davon entdeckte Rezepte, einen Sold je Etappe, einmalige Meilensteine und eine Waffe als Andenken. Der übrige Besitz endet mit dem Lauf.
+- [V] „Von null" beginnt mit Startschiff und Energieblase und hat Lager und Kasse nur für diesen Lauf; vom Besitz der Kampagne fließt nichts hinein. Die Kampagne bekommt davon entdeckte Rezepte, einen Sold je Etappe, einmalige Meilensteine und eine Waffe als Andenken. Der übrige Besitz endet mit dem Lauf.
 - [V] Nach jeder Etappe sind Werkstatt und Händler offen, abweichend von den Etappen der Kampagne. Man wählt zwischen zwei nächsten Etappen mit unterschiedlicher Gefahr und Beute.
 - [V] Eine Rettungskapsel fängt die erste Zerstörung ab; ein besiegter Boss füllt sie auf. Danach endet der Lauf mit Auswertung und Bestwert je Art.
 - [V] Ein Lauf lässt sich unterbrechen und später fortsetzen, auch nach dem Schließen der Seite.
@@ -413,7 +413,7 @@ Geräte liegen als Gegenstände im Lager und stecken in Fassungen am Schiff. Ein
 
 - [A] Wenige Grundwaffen, die sich durch Kombinieren und Upgrades individualisieren lassen.
 - [A] Jeder Waffenplatz trägt eine eigene Waffe. Crafting ergibt immer genau eine Waffe.
-- [A] Man startet mit der Energieblase statt mit der Pistole. Abweichung im Code: Startwaffe ist noch die Pistole; umgestellt wird mit CRAFTING C1.
+- [A] Man startet mit der Energieblase statt mit der Pistole. Gebaut: Die Pistole gibt es nicht mehr. [V] Die Energieblase hat ihr Trefferprofil und ihre Hitze übernommen (37 Schaden, 1,11 Schüsse/s, Hitze 5,1/s) und ist Zutat wie jede andere Waffe. Pistolen aus alten Spielständen werden Energieblasen derselben Stufe samt Feuerrate und Krit, überall, wo sie stecken.
 - [A] Raketen gibt es nicht mehr. Gebaut für Spielerwaffen; Raketen aus alten Spielständen werden umgewandelt. [V] Auch die Gegner in `GEGNER.md` bekommen statt Raketen andere Geschosse.
 - [A] Einzelne Waffen lassen sich im Flug ein- und ausschalten.
 - [A] Je mehr eine Waffe selbst zielt, desto schwächer ist sie: Skillshots sind stärker als zielende Waffen, zielende stärker als zielsuchende.
@@ -431,11 +431,10 @@ Geräte liegen als Gegenstände im Lager und stecken in Fassungen am Schiff. Ein
 
 | Waffe | Wirkung | Preis | verfügbar | Hitze/s |
 |---|---|---|---|---|
-| Pistole | ein kräftiger Schuss pro Sekunde, geradeaus | 500 | Start | 5,1 |
+| Energieblase | Startwaffe: eine große, kräftige Kugel pro Sekunde, geradeaus, mit kleinem Flächenschaden | 500 | Start | 5,1 |
 | Schnellfeuer | fast doppelte Frequenz, schwächere Treffer | 1 200 | Start | 9,7 |
 | Scharfschützengewehr | starke, schnelle Einzelschüsse; zielt selbst | 1 200 | Start | 4,1 |
 | Streulauf | Fächer aus drei Geschossen | 1 200 | Start | 15,3 |
-| Energieblase | große, langsame Geschosse mit kleinem Flächenschaden | 1 200 | Start | 6,7 |
 | Wellenlauf | Geschosse fliegen in Schlangenlinien | 1 500 | Start | 6,6 |
 | Flammenwerfer | kurzer Kegel, Brandschaden | 1 500 | nach Mission 1 | 9,0 |
 | Laser | Dauerstrahl | 2 000 | nach Mission 1 | 9,0 |
@@ -467,8 +466,8 @@ Geräte liegen als Gegenstände im Lager und stecken in Fassungen am Schiff. Ein
 | Photonengeschoss + Streulauf | Photonenfächer |
 | Photonengeschoss + Schnellfeuer | Photonenbombe |
 
-- [V] Die Zutaten müssen dieselbe Stufe haben; das Ergebnis hat diese Stufe. Die Pistole ist keine Zutat.
-- [V] Gebaut sind 130 Waffen: 10 Basiswaffen, 36 Zweier- und 84 Dreifach-Fusionen. Davon sind 15 und 20 von Hand festgelegt, die übrigen entstehen nach Regeln. Namen und Werte stehen in `js/data/weapons.js`.
+- [V] Die Zutaten müssen dieselbe Stufe haben; das Ergebnis hat diese Stufe. Die Startwaffe lässt sich mit jeder anderen Grundwaffe fusionieren.
+- [V] Gebaut sind 129 Waffen: 9 Basiswaffen, 36 Zweier- und 84 Dreifach-Fusionen. Davon sind 15 und 20 von Hand festgelegt, die übrigen entstehen nach Regeln. Namen und Werte stehen in `js/data/weapons.js`.
 
 ### Superwaffen
 

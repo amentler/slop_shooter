@@ -10,6 +10,8 @@
 
   function norm(k) { const p = SP.parseKey(k); return p ? SP.key(p.id, p.lvl, p.rate, p.crit) : null; }
 
+  const START = SP.key(SP.START_WEAPON, 1);   // Startwaffe
+
   function fresh() {
     return {
       v: 4, credits: SP.START_CREDITS, unlocked: 1, completed: {}, ship: 'vanguard',
@@ -18,9 +20,9 @@
                                  //   eq, eqLvl, wcool: Abschrift der Geräte aus der Zeit vor den Fassungen (nur Umwandlung und Erstattung lesen sie),
                                  //   slots: Belegung dieses Schiffs, solange es nicht fliegt (aufgebaut wie slots unten; fehlt beim aktiven Schiff und bei einem, das noch nie geflogen ist) }
       gear: {},                  // Geräte: "id:stufe" -> Anzahl (eingebaute zählen mit); fehlt das Feld, wird aus eq/eqLvl/wcool umgewandelt
-      inv: { 'pistole:1': 1 },   // Waffeninventar: Waffenschlüssel ("id:stufe" oder "id:stufe:feuerrate:krit") -> Anzahl (ausgerüstete zählen mit)
+      inv: { [START]: 1 },       // Waffeninventar: Waffenschlüssel ("id:stufe" oder "id:stufe:feuerrate:krit") -> Anzahl (ausgerüstete zählen mit)
       ups: { rate: 0, crit: 0 }, // Waffen-Upgrades, die noch auf keiner Waffe sitzen
-      slots: ['pistole:1'],      // Belegung des aktiven Schiffs (Waffenschlüssel oder null): Eintrag i sitzt im Platz SP.mountOrder(ship)[i] – Eintrag 0 ist die Hauptfassung –, der letzte Eintrag (CO_SLOT) gehört dem Co-Piloten.
+      slots: [START],            // Belegung des aktiven Schiffs (Waffenschlüssel oder null): Eintrag i sitzt im Platz SP.mountOrder(ship)[i] – Eintrag 0 ist die Hauptfassung –, der letzte Eintrag (CO_SLOT) gehört dem Co-Piloten.
                                  // Jedes Schiff merkt sich seine eigene Belegung (ships[id].slots, SP.setShip); ein Exemplar darf in mehreren Schiffen eingetragen sein.
       wing: 0,                   // dauerhafte Wingmen
       refunded: 1,               // Merker: Geräte aus dem Stand unter dem früheren Schlüssel sind abgerechnet (refund.js)
@@ -38,7 +40,7 @@
      Kopie, gekürzt auf seine Plätze. Aufladende Waffen in leichten Fassungen ziehen um oder bleiben im Lager (SP.fitSlots). */
   function normalize(o, old) {   // old: Stand unter einem früheren Schlüssel, nur für die Erstattung (SP.refundLost)
     const s = fresh(), lists = {};
-    if (!o || typeof o !== 'object') o = { v: 4, eco: s.eco, credits: s.credits, inv: s.inv, slots: ['pistole:1'] };
+    if (!o || typeof o !== 'object') o = { v: 4, eco: s.eco, credits: s.credits, inv: s.inv, slots: [START] };
     s.credits = Math.max(0, Math.floor(+o.credits || 0));
     /* Spielstände aus der Zeit vor den neuen Einnahmen und Preisen: Credits einmal umrechnen. Das Feld eco hält fest,
        dass es geschehen ist – ein zweites Laden oder ein Export und Import rechnet nicht noch einmal. */
@@ -76,17 +78,20 @@
         const k = SP.migrateKey(k0), p = SP.parseKey(k), n = Math.floor(+o.inv[k0] || 0);   // migrateKey: Raketen-Waffen alter Spielstände
         if (p && n > 0) s.inv[norm(k)] = Math.min(9999, (s.inv[norm(k)] || 0) + n);
       });
-    const oldKey = function (id) { return has(SP.MODULES, id) && has(o.modules, id) && o.modules[id] ? SP.key(id, Math.min(3, Math.max(1, Math.floor(+o.modules[id])))) : null; };
+    const oldKey = function (id) {   // v1/v2: Waffen ohne Stufe im Schlüssel; entfallene Kennungen werden umgewandelt
+      const to = SP.migrateId(id);
+      return has(SP.MODULES, to) && o.modules && has(o.modules, id) && o.modules[id] ? SP.key(to, Math.min(3, Math.max(1, Math.floor(+o.modules[id]) || 1))) : null;
+    };
     if (o.modules && typeof o.modules === 'object')   // alte Spielstände: je besessene Waffe ein Exemplar
-      Object.keys(SP.MODULES).forEach(function (id) { const k = oldKey(id); if (k) s.inv[k] = 1; });
-    if (!Object.keys(s.inv).length) s.inv['pistole:1'] = 1;
+      Object.keys(o.modules).forEach(function (id) { const k = oldKey(id); if (k) s.inv[k] = (s.inv[k] || 0) + 1; });
+    if (!Object.keys(s.inv).length) s.inv[START] = 1;
 
     const slotList = function (a) {
       const out = [];
       for (let i = 0; i <= CO; i++) {
-        let k = Array.isArray(a) ? a[i] : null;
-        if (typeof k === 'string') k = SP.migrateKey(k);
-        if (k && !SP.parseKey(k)) k = oldKey(k);
+        const k0 = Array.isArray(a) ? a[i] : null;
+        let k = typeof k0 === 'string' ? SP.migrateKey(k0) : k0;
+        if (k && !SP.parseKey(k)) k = oldKey(k0);
         out.push(k ? norm(k) : null);
       }
       return out;

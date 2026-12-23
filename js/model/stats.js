@@ -53,10 +53,10 @@
     };
   };
 
-  /* Profil einer einzelnen Waffe (Waffenschlüssel): Pistolen-Grundwerte (WEAPON_BASE), verändert durch die Daten der Waffe.
+  /* Profil einer einzelnen Waffe (Waffenschlüssel): Grundschuss (WEAPON_BASE), verändert durch die Daten der Waffe.
      on und – erst in loadout gesetzt – fireT sind Laufzeitzustand der Engine. */
   SP.buildWeapon = function (k, st) {
-    const p = SP.parseKey(k) || { id: 'pistole', lvl: 1, rate: 0, crit: 0 }, d = SP.MODULES[p.id], m = d.m, H = SP.HEAT, B = SP.WEAPON_BASE;
+    const p = SP.parseKey(k) || { id: SP.START_WEAPON, lvl: 1, rate: 0, crit: 0 }, d = SP.MODULES[p.id], m = d.m, H = SP.HEAT, B = SP.WEAPON_BASE;
     const boost = Math.pow(SP.LVL_DMG, p.lvl - 1), form = m.form || 'bullet';
     const w = {
       key: SP.key(p.id, p.lvl, p.rate, p.crit), id: p.id, lvl: p.lvl, upRate: p.rate,
@@ -112,7 +112,7 @@
   };
 
   /* Fertige Bewaffnung aus den Waffenplätzen (Einträge "id:stufe" oder null); leere Plätze entfallen,
-     ganz ohne Waffe feuert eine Pistole. wcool = eingebaute Waffenkühler je Platz (letzter Eintrag: Co-Pilot). */
+     ganz ohne Waffe feuert die Startwaffe. wcool = eingebaute Waffenkühler je Platz (letzter Eintrag: Co-Pilot). */
   function cooled(w, lvl) {   // lvl = Stufe des Waffenkühlers an diesem Platz (0 = keiner)
     w.heatBase = w.heat; w.cut = SP.wcoolCut(lvl || 0); w.draw = lvl > 0 ? SP.WCOOL.draw : 0;
     w.heat = w.heatBase * (1 - w.cut);
@@ -135,7 +135,7 @@
     const d = shipId ? SP.SHIPS[shipId] : null, mounts = (d && d.mounts) || [], order = d ? SP.mountOrder(shipId) : [], taken = {};
     let list = [];
     keys.slice(0, SP.MAX_SLOTS).forEach(function (k, i) { if (k && SP.parseKey(k)) list.push({ k: k, c: wcool && wcool[i], e: i }); });
-    if (!list.length && !(coKey && SP.parseKey(coKey))) list = [{ k: 'pistole:1', c: wcool && wcool[0], e: 0 }];
+    if (!list.length && !(coKey && SP.parseKey(coKey))) list = [{ k: SP.START_WEAPON + ':1', c: wcool && wcool[0], e: 0 }];
     list.forEach(function (x, i) {
       x.w = cooled(SP.buildWeapon(x.k, st), x.c);
       x.mi = order.length ? order[x.e] : -1;

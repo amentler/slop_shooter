@@ -17,7 +17,7 @@
   /* ---------- Erzeugte Fusionen ----------
      Wellenlauf, Raketenwerfer und Suchdrohnen bringen je eine Eigenschaft mit (Wellenbahn, Rakete, Zielsuche), die sich
      mit jeder anderen Waffe kombinieren lässt. Ihre Fusionen werden nach festen Regeln erzeugt: Kern = die übrigen Zutaten
-     (Basiswaffe oder deren Zweier-Fusion, ohne Kern die Pistole), darauf kommen die Eigenschaften. Die Regelwerte stehen
+     (Basiswaffe oder deren Zweier-Fusion, ohne Kern der Grundschuss), darauf kommen die Eigenschaften. Die Regelwerte stehen
      in SP.TRAITS (js/data/weapons.js).
        wave   – Geschosse pendeln seitlich um die Flugbahn; Strahlen schwenken hin und her
        homing – Geschosse lenken auf das nächste Ziel; Strahlen und Flammen richten sich selbst aus                  */
@@ -112,6 +112,7 @@
   /* Raketen gibt es nicht mehr. Waffen aus alten Spielständen werden umgewandelt: der Raketenwerfer in die Fusion aus
      Energieblase und Flammenwerfer, eine Raketen-Fusion in ihre Waffe ohne den Raketen-Anteil. Andere Kennungen bleiben. */
   SP.migrateId = function (id) {
+    if (SP.has(SP.WEAPON_ALIAS, id)) return SP.WEAPON_ALIAS[id];
     const parts = String(id).split('_');
     if (parts.indexOf('rakete') < 0) return id;
     const rest = parts.filter(function (b) { return b !== 'rakete'; });
@@ -126,6 +127,7 @@
   SP.key = function (id, lvl, rate, crit) { return id + ':' + lvl + (rate || crit ? ':' + (rate || 0) + ':' + (crit || 0) : ''); };
   SP.parseKey = function (k) {
     const p = String(k).split(':'), lvl = Math.floor(+p[1]), up = function (v) { return Math.min(SP.WUP_MAX, Math.max(0, Math.floor(+v || 0))); };
+    if (SP.has(SP.WEAPON_ALIAS, p[0])) p[0] = SP.WEAPON_ALIAS[p[0]];
     return SP.has(SP.MODULES, p[0]) && lvl >= 1 && lvl <= SP.WEAPON_MAX_LVL ? { id: p[0], lvl: lvl, rate: up(p[2]), crit: up(p[3]) } : null;
   };
 

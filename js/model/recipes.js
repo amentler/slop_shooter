@@ -11,7 +11,7 @@
 
   /* ---------- Rezeptliste und Wissen ---------- */
   const LIST = Object.keys(M).filter(function (id) { return !!M[id].from; });
-  /* Waffen, die in keinem Rezept Zutat sind (heute: die Pistole) */
+  /* Waffen, die in keinem Rezept Zutat sind (heute: keine) */
   const USED = {};
   LIST.forEach(function (id) { SP.fusionRoutes(id).forEach(function (r) { USED[r[0]] = USED[r[1]] = true; }); });
 

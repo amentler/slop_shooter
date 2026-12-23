@@ -1,11 +1,11 @@
-/* Waffen: Pistolen-Grundwerte, Basiswaffen, von Hand definierte Fusionen und die Regelwerte der erzeugten Fusionen.
+/* Waffen: Grundschuss, Basiswaffen, von Hand definierte Fusionen und die Regelwerte der erzeugten Fusionen.
    Die erzeugten Fusionen selbst legt js/model/catalog.js beim Laden an. */
 (function () {
   'use strict';
   const SP = window.SP;
 
   /* ---------- Waffen ----------
-     Alle Waffen leiten sich von der Pistole ab (WEAPON_BASE); m verändert ihr Profil:
+     Alle Waffen leiten sich vom Grundschuss ab (WEAPON_BASE); m verändert ihr Profil:
        form   – Geschossart: bullet | orb | flame | beam
        dmg, rate, speed, size, range, width – Multiplikatoren
        count, arc, jitter, pierce, burn     – Zuschläge
@@ -19,13 +19,13 @@
      rainbow = Farbe wechselt laufend.
      Die Reihenfolge der Einträge trägt Bedeutung (Sortierung im Inventar, Wahl des Fusionswegs) und darf nicht
      geändert werden; Neues kommt ans Ende seiner Gruppe.                                                        */
-  SP.WEAPON_BASE = { dmg: 10, rate: 3, speed: 560, jitter: 0.012, crit: 0.05 };   // Pistole: Schaden, Schüsse/s, Geschosstempo, Streuung, Krit-Chance ohne Schiff
+  SP.WEAPON_BASE = { dmg: 10, rate: 3, speed: 560, jitter: 0.012, crit: 0.05 };   // Grundschuss: Schaden, Schüsse/s, Geschosstempo, Streuung, Krit-Chance ohne Schiff
 
+  SP.START_WEAPON = 'blase';   // damit beginnt jeder neue Spielstand; sie feuert auch, wenn alle Fassungen leer sind
+  /* Kennungen, die es nicht mehr gibt: alt → neu, gleiche Stufe und Upgrades. Gilt überall, wo ein Waffenschlüssel gelesen
+     wird (SP.parseKey, SP.migrateId), auch in alten Spielständen. */
+  SP.WEAPON_ALIAS = { pistole: 'blase' };
   SP.MODULES = {
-    /* Standardwaffe – keine Fusionszutat, aber stufbar */
-    pistole: { name: 'Pistole', price: 500, unlock: 0, color: ['#ffe066'],
-      desc: 'Standardwaffe: gut ein kräftiger Schuss pro Sekunde, geradeaus. Wer trifft, zerstört fast alles mit einem Treffer.',
-      m: { dmg: 3.7, rate: 0.37, heat: 2.7 } },
     /* Basis – Läufe */
     kanone: { name: 'Schnellfeuer', price: 1200, unlock: 0, color: ['#ffa126', '#fff3c4'],
       desc: 'Fast doppelte Schussfrequenz, dafür schwächere Einzeltreffer.',
@@ -40,9 +40,10 @@
       desc: 'Gezielter Dauerstrahl, trifft sofort und ohne Streuung.',
       m: { form: 'beam', dmg: 1.25 } },
     /* Basis – Munition */
-    blase: { name: 'Energieblase', price: 1200, unlock: 0, color: ['#2ea8ff', '#d6f0ff'],
-      desc: 'Große, langsamere Energieprojektile mit viel Schaden und kleinem Flächeneffekt.',
-      m: { form: 'orb', dmg: 1.6, speed: 0.65, size: 2, rate: 0.8, explode: 24 } },
+    /* Startwaffe: Schaden, Schussfolge und Hitze je Sekunde der früheren Pistole (37 × 1,11/s, 5,1/s) */
+    blase: { name: 'Energieblase', price: 500, unlock: 0, color: ['#ffe066', '#fff8d6'],
+      desc: 'Startwaffe: gut eine große Energiekugel pro Sekunde, geradeaus. Wer trifft, zerstört fast alles mit einem Treffer und streift, was dicht daneben fliegt.',
+      m: { form: 'orb', dmg: 3.7, speed: 0.65, size: 2, rate: 0.37, explode: 24, heat: 1.64 } },
     flamme: { name: 'Flammenwerfer', price: 1500, unlock: 1, color: ['#ff7a1a', '#ffe14d', '#ff2e1a'],
       desc: 'Kurze Reichweite, trifft alles im Kegel und setzt Gegner in Brand.',
       m: { form: 'flame', dmg: 0.3, rate: 5, speed: 0.6, jitter: 0.2, burn: 6 } },
@@ -188,7 +189,7 @@
      radius (logische Einheiten um die Mündung) und hält bei Geschossen vor; ohne Ziel geht der Schuss geradeaus. Das
      Geschoss fliegt danach gerade – es lenkt nicht. */
   SP.AIM = { radius: 200 };
-  /* Grundsatz: Je mehr die Waffe selbst zielt, desto schwächer der einzelne Treffer – reine Geschickwaffen (Pistole,
+  /* Grundsatz: Je mehr die Waffe selbst zielt, desto schwächer der einzelne Treffer – reine Geschickwaffen (Energieblase,
      Schnellfeuer, Kanone) treffen am härtesten, selbst ausrichtende (Scharfschützengewehr, Such-Strahlen und -Flammen)
      schwächer, zielsuchende Geschosse am schwächsten. */
   SP.HOMING_DMG = 0.55;   // Schadensfaktor zielsuchender Geschosse
@@ -199,7 +200,7 @@
       drohne: { pre: 'Such-', dmg: SP.HOMING_DMG, dmgAim: SP.AIMING_DMG, explode: 0.75, speed: 0.75, tip: 'sucht sich das Ziel selbst', tipAim: 'richtet sich selbst auf das nächste Ziel' },
       /* aufladend (Kanone): macht aus jeder Basiswaffe und jeder Zweier-Fusion deren Superwaffe – gleiche Art, aber als
          aufgeladener, von Hand ausgelöster Schuss.
-           time     – Ladezeit in Sekunden für eine Waffe von der Stärke der Pistole; sie wächst mit der Wurzel der Stärke
+           time     – Ladezeit in Sekunden für eine Waffe von der Stärke des Grundschusses; sie wächst mit der Wurzel der Stärke
                       (Schaden × Schussfrequenz × Geschosse der Automatik-Waffe), begrenzt auf timeMin..timeMax
            bonus    – eine Ladung enthält den Schaden, den die Automatik-Waffe in der Ladezeit macht, mal bonus
            heat     – Hitze einer Ladung im Verhältnis zur Hitze der Automatik-Waffe in der Ladezeit (fällt beim Auslösen an)
