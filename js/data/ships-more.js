@@ -22,7 +22,7 @@
     stilett: {
       name: 'Stilett', role: 'Scharfschütze', satz: 'eine einzige Waffe, die doppelt so hart trifft', plus: 'Wenig Hitze je Schaden – schon eine gute Waffe reicht',
       price: 12000, color: '#eef4ff', slots: 1, xBoost: 2, xShield: 1, xGen: 1, xArmor: 0, xCopilot: 0, xCooler: 0, xRepair: 0, xTractor: 1,
-      attrMax: 6, hull: 65, shield: 50, speed: 370, agile: 1.4, regen: 10, cool: 12, dmg: 2.2, rate: 1.1, crit: 0.10,
+      attrMax: 6, hull: 65, shield: 50, speed: 370, agile: 1.25, regen: 10, cool: 12, dmg: 2.2, rate: 1.1, crit: 0.10,
       mounts: [{ x: 0, y: -24, dir: 0, art: 'bug', haupt: true, name: 'Langrohr' }],
       treff: 4, duesen: [[0, 13]],
       skill: skill('fokus', 'Ziel\u00ADerfassung', 16, fokus)
@@ -47,7 +47,7 @@
     falke: {
       name: 'Falke', role: 'Krit-Jäger', satz: 'jeder vierte Schuss trifft doppelt', plus: 'Die Flügelwaffen laufen vor dem Bug zusammen',
       price: 80000, unlock: 3, color: '#ff5d5d', slots: 3, xBoost: 2, xShield: 1, xGen: 1, xArmor: 0, xCopilot: 0, xCooler: 1, xRepair: 0, xTractor: 1,
-      attrMax: 7, hull: 80, shield: 55, speed: 365, agile: 1.3, regen: 9, cool: 14, dmg: 1.25, rate: 1.1, crit: 0.25,
+      attrMax: 7, hull: 80, shield: 55, speed: 365, agile: 1.2, regen: 9, cool: 14, dmg: 1.25, rate: 1.1, crit: 0.25,
       mounts: [{ x: -16, y: -13, dir: 3, art: 'fluegel' }, { x: 0, y: -20, dir: 0, art: 'bug', haupt: true }, { x: 16, y: -13, dir: -3, art: 'fluegel' }],
       treff: 5, duesen: [[-3.5, 11], [3.5, 11]],
       skill: skill('fokus', 'Ziel\u00ADerfassung', 16, fokus)

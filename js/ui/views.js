@@ -20,18 +20,18 @@
     },
 
     hangar: function () {
-      const s = SP.save, cur = s.ship, st = SP.shipStats(cur), d = SP.SHIPS[cur], eq = s.ships[cur].eq;
+      const s = SP.save, cur = s.ship, st = SP.shipStats(cur), d = SP.SHIPS[cur];
       const amp = function (a) { return SP.attrAmp(cur, a); };
       let h = '<div class="ships">' + Object.keys(SP.SHIPS).map(function (id) {
         const x = SP.SHIPS[id], own = !!s.ships[id];
         const extras = SP.EQ_KINDS.filter(function (k) { return x[SP.EQ_SLOT[k]] > 0; }).map(function (k) {
           const n = x[SP.EQ_SLOT[k]];
-          return (n > 1 ? n + '× ' : '') + SP.EQUIP[k].name;
+          return (n > 1 ? n + '× ' : '') + SP.GEAR_KINDS[k].kurz;
         }).join(', ');
         return '<div class="card ship' + (id === cur ? ' sel' : '') + '" style="--tint:' + esc(x.color) + '">' +
           '<canvas class="prev" data-ship="' + esc(id) + '" width="120" height="100"></canvas>' +
           '<h3>' + x.name + '</h3><p class="dim">' + x.role + '<br>' + plural(x.slots, 'Waffenplatz', 'Waffenplätze') + ' · Tempo ' + x.speed + '</p>' +
-          '<p class="dim small">Zusatzplätze: ' + (extras || 'keine') + '</p>' +
+          '<p class="dim small">Fassungen: ' + (extras || 'keine') + '</p>' +
           (own ? (id === cur ? '<span class="ok">Aktiv</span>' : btn('selectShip', id, 'Wählen'))
                : btn('buyShip', id, cr(x.price), 'pri', s.credits < x.price)) + '</div>';
       }).join('') + '</div>';
@@ -39,34 +39,7 @@
       h += '<div class="card">' + (d.skill ? '<h3>' + d.skill.name + ' <span class="dim">· ' + num(st.cd, 1) + ' s</span></h3><p>' + d.skill.desc + '</p>' : '<h3>Keine Schiffsfähigkeit</h3><p>Dafür drei Waffenplätze für Superwaffen: Kanone mit einer anderen Waffe fusionieren und im Flug per Knopf auslösen.</p>') +
         '<p class="dim">Hülle ' + Math.round(st.hull) + ' · Schild ' + Math.round(st.shield) + ' (+' + num(st.regen, 1) + '/s) · Tempo ' + Math.round(st.speed) + ' · Wendigkeit ×' + num(st.agility, 2) +
         ' · Krit ' + Math.round(st.crit * 100) + ' % · Kühlung ' + num(st.cool, 1) + '/s</p><p class="dim">' + H.energyText(st, SP.shipLoadout(st)) + '</p>' +
-        '<p class="dim">Wingmen: ' + s.wing + '/' + SP.WING_MAX + ' – dauerhaft, kommen als seltener Drop im Flug und begleiten jedes Schiff.</p></div>';
-
-      h += '<h4>Ausrüstung – ' + d.name + '</h4><p class="dim pad">Booster, Schildgenerator und Energiegenerator sind als Basisgerät fest eingebaut. Zusatzplätze unterscheiden sich je Schiff und werden durch Kauf gefüllt. ' +
-        'Jedes Zusatzgerät lässt sich einzeln bis Stufe ' + SP.EQ_MAX_LVL + ' aufwerten: je Gerätestufe wirkt jeder Punkt des passenden Attributs um ' + Math.round(SP.EQ_STEP * 100) +
-        ' % der Grundwirkung stärker. Booster, Schild, Reparatur und Waffenkühler brauchen Energie.</p>' +
-        SP.EQ_KINDS.map(function (k) {
-          const e = SP.EQUIP[k], max = d[SP.EQ_SLOT[k]], have = eq[k], lv = s.ships[cur].eqLvl[k], base = k === 'boost' || k === 'shield' || k === 'gen';
-          let pips = base ? '<i class="on base" title="Basisgerät"></i>' : '', devs = '';
-          for (let i = 0; i < max; i++) pips += '<i class="' + (i < have ? 'on' : '') + '"></i>';
-          for (let i = 0; i < have; i++) {   // je eingebautem Gerät: Stufe, Wirkung, Aufwertung
-            const l = lv[i], top = l >= SP.EQ_MAX_LVL, cost = top ? 0 : SP.eqUpCost(k, i, l);
-            const at = SP.ATTRS.filter(function (a) { return a.id === SP.eqAttr(k, i); })[0];   // Attribut, das dieses Gerät verstärkt
-            const eff = function (n) {
-              if (at) return '+' + pct(at.per * SP.EQ_STEP * n) + ' % ' + at.name + ' je Attributstufe';
-              if (k === 'repair') return num(e.rate * (1 + e.per * (n - 1))) + ' ' + e.unit;
-              if (k === 'tractor') return String(Math.round((e.reach + e.per * (n - 1)) * 100) / 100).replace('.', ',') + e.unit;
-              return '+' + Math.round(e.per * (n - 1) * 100) + ' ' + e.unit;
-            };
-            devs += '<div class="dev"><div class="grow"><b>' + (e.names ? e.names[i] : e.name + (max > 1 ? ' ' + (i + 1) : '')) + '</b> <span class="lv">Stufe ' + l + '/' + SP.EQ_MAX_LVL + '</span>' +
-              '<p class="dim">' + (e.descs ? e.descs[i] + ' ' : '') + eff(l) + (top ? '' : ' → Stufe ' + (l + 1) + ': ' + eff(l + 1)) + '</p></div>' +
-              (top ? '<span class="ok">Max</span>' : btn('upEq', k + ':' + i, 'Aufwerten ' + cr(cost), '', s.credits < cost)) + '</div>';
-          }
-          const next = e.names ? e.names[have] : e.name, desc = e.descs ? e.descs[Math.min(have, e.descs.length - 1)] : e.desc;
-          return '<div class="row eqrow"><div class="grow"><b>' + e.name + '</b><span class="pips eq">' + pips + '</span>' +
-            '<p class="dim">' + (max === 0 ? 'Dieses Schiff hat dafür keinen Zusatzplatz.' : have >= max ? 'Alle Zusatzplätze belegt.'
-              : (e.names ? 'Nächster Platz: <b>' + next + '</b> – ' : '') + desc) + '</p></div>' +
-            (max === 0 ? '<span class="lock">–</span>' : have >= max ? '<span class="ok">Voll</span>' : btn('buyEq', k, cr(e.price[have]), '', s.credits < e.price[have])) + '</div>' + devs;
-        }).join('');
+        '<p class="dim">Wingmen: ' + s.wing + '/' + SP.WING_MAX + ' – dauerhaft, kommen als seltener Drop im Flug und begleiten jedes Schiff.</p><div class="btns">' + btn('nav', 'werkstatt', 'Waffen und Geräte: zur Werkstatt', 'pri') + '</div></div>';
 
       h += '<h4>Attribute – ' + d.name + '</h4><p class="dim pad">Im Flug eingesammelte Upgrades füllen die Attribute dieses Schiffs dauerhaft, je Upgrade um ' + plural(SP.DROP_PTS, 'Punkt', 'Punkte') + '. ' +
         'Hier lässt sich jeweils eine ganze Stufe (' + SP.ATTR_PTS + ' Punkte) kaufen. Schaden steigt nur über die Stufe der Waffen.</p>' + SP.ATTRS.filter(function (a) { return SP.attrMax(cur, a.id) > 0; }).map(function (a) {
@@ -76,7 +49,7 @@
           const fill = Math.max(0, Math.min(1, pts / SP.ATTR_PTS - i));
           pips += '<i class="' + (fill >= 1 ? 'on' : '') + '">' + (fill > 0 && fill < 1 ? '<u style="width:' + Math.round(fill * 100) + '%"></u>' : '') + '</i>';
         }
-        return '<div class="row"><div class="grow"><b>' + a.name + '</b><span class="pips">' + pips + '</span><p class="dim">' + a.unit + ' je Stufe' + (a.note ? ' (' + a.note + ')' : '') + (amp(a.id) ? ' · mit Zusatzgeräten <b>' + (a.id === 'cd' ? '−' : '+') + pct(a.per * (1 + amp(a.id))) + ' %</b>' : '') + ' · ' +
+        return '<div class="row"><div class="grow"><b>' + a.name + '</b><span class="pips">' + pips + '</span><p class="dim">' + a.unit + ' je Stufe' + (a.note ? ' (' + a.note + ')' : '') + (amp(a.id) ? ' · mit Geräten <b>' + (a.id === 'cd' ? '−' : '+') + pct(a.per * (1 + amp(a.id))) + ' %</b>' : '') + ' · ' +
           pts + '/' + top * SP.ATTR_PTS + ' Punkte</p></div>' +
           (max ? '<span class="ok">Max</span>' : btn('upAttr', a.id, cr(cost), '', s.credits < cost)) + '</div>';
       }).join('');
@@ -125,14 +98,6 @@
     selectShip: function (id) { const r = SP.act.selectShip(id); if (r.ok) UI.leftover(id, r.left); },
     buyShip: function (id) { const r = SP.act.buyShip(id); if (bought(r)) { toast(SP.SHIPS[id].name + ' gekauft'); UI.leftover(id, r.left); } },
     upAttr: function (id) { bought(SP.act.buyAttr(id)); },   // kauft eine ganze Stufe (ATTR_PTS Punkte)
-    buyEq: function (k) {
-      const r = SP.act.buyEq(k), e = SP.EQUIP[k];
-      if (bought(r)) toast((e.names ? e.names[r.slot] : e.name) + ' eingebaut');
-    },
-    upEq: function (arg) {   // einzelnes Zusatzgerät aufwerten ("art:platz")
-      const p = arg.split(':'), k = p[0], i = +p[1], r = SP.act.upEq(k, i);
-      if (bought(r)) toast((SP.EQUIP[k].names ? SP.EQUIP[k].names[i] : SP.EQUIP[k].name) + ' auf Stufe ' + r.lvl);
-    },
 
     /* Spielstand */
     'export': function () {

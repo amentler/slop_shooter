@@ -109,7 +109,8 @@
     return { out: outBox('known', c.key, d.name), cls: '', msg: '<b>' + wname(c.key) + '</b> · ' + compare(S.a, S.b, c.key), acts: btn('benchGo', '', 'Bauen', 'pri') };
   }
   /* Raster des Lagers unter der Werkbank (schmal und mittel; breit steht das Lager links daneben): antippen legt auf.
-     Liegt A schon, sagt jede Kachel, was sie mit A ergäbe – Ungültiges ist abgedunkelt. */
+     Liegt A schon, nennt eine Kachel nur, was der Spieler schon weiß: nächste Stufe und bekannte Rezepte. Ob etwas
+     Unbekanntes oder Ungültiges dahintersteckt, verrät sie nicht (keine Tipps). */
   function grid() {
     const s = SP.save, order = Object.keys(SP.MODULES);
     const keys = Object.keys(s.inv).sort(function (x, y) {
@@ -119,11 +120,10 @@
     const hintFor = S.a && !S.b && !S.ask ? S.a : null;
     return '<div class="inv b-grid">' + keys.map(function (k) {
       const p = SP.parseKey(k), d = SP.MODULES[p.id], n = s.inv[k], on = (S.a === k ? 1 : 0) + (S.b === k ? 1 : 0), rest = n - on;
-      let tag = '', dimmed = rest < 1;
+      let tag = ''; const dimmed = rest < 1;
       if (hintFor && rest > 0) {
         const c = SP.combine(hintFor, k);
-        if (!c.ok) dimmed = true;
-        else tag = c.kind === 'level' ? '→ Stufe ' + c.lvl : c.known ? '= ' + plain(SP.MODULES[c.id].name) : '= ?';
+        if (c.ok && (c.kind === 'level' || c.known)) tag = c.kind === 'level' ? '→ Stufe ' + c.lvl : '= ' + plain(SP.MODULES[c.id].name);
       }
       return '<button class="tile shop' + (dimmed ? ' none' : '') + (on ? ' sel' : '') + '" style="--tint:' + esc(d.color) + '" data-act="benchTile" data-arg="' + esc(k) + '" data-drag="w|' + esc(k) + '" title="' + esc(d.name) + '">' +
         icon(k) + '<span class="t-lv">' + p.lvl + '</span>' + (n > 1 ? '<span class="t-n">×' + n + '</span>' : '') + '<span class="t-up">' + UI.dock.upBadge(p) + '</span>' +

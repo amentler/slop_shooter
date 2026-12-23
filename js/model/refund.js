@@ -1,5 +1,6 @@
 /* Erstattung: Zusatzgeräte, für die ein Schiff keine Fassung (mehr) hat, werden beim Laden zum heutigen Preis samt
    Aufwertungen gutgeschrieben. Aufgerufen nur aus normalize in save.js; rechnet mit den rohen, noch nicht bereinigten Daten.
+   Gilt nur für Stände aus der Zeit vor den Fassungen (ohne das Feld gear).
    SP.refunded = { credits, items: [{ ship, name, lvl, value }] } der letzten Bereinigung oder null (Hinweis im Menü). */
 (function () {
   'use strict';
@@ -57,6 +58,7 @@
   /* Schreibt s die Geräte ohne Fassung aus o gut. old = Stand unter einem früheren Schlüssel (oder null): daraus zählen nur
      Geräte, die in o schon ersatzlos gestrichen sind, und nur, solange o den Merker refunded nicht trägt. */
   SP.refundLost = function (s, o, old) {
+    if (SP.gearDone(o)) { SP.refunded = null; return; }   // Geräte sind schon Gegenstände: was keine Fassung hat, liegt im Lager
     const items = lostEq(o);
     if (old && !o.refunded && follows(o, old)) {
       const seen = items.map(function (x) { return x.id; });

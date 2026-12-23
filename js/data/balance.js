@@ -22,7 +22,7 @@
     { id: 'cool',   name: 'Kühlung',            per: 0.10, unit: '+10 % Wärmeabfuhr' },
     { id: 'energy', name: 'Energie',            per: 0.08, unit: '+8 % Energieerzeugung' }
   ];
-  /* Wendigkeit teilt die Beschleunigungs- und Bremszeit des Schiffs (Tasten und Ziehen): Faktor = (1 + Manöverdüse) ×
+  /* Wendigkeit teilt die Beschleunigungs- und Bremszeit des Schiffs (Tasten und Ziehen): Faktor = (Grundwert + Manöverdüse) ×
      (1 + Attribut), höchstens AGILE_MAX. Das Schiff nähert sich seiner Sollgeschwindigkeit nur an, es schießt nie darüber hinaus. */
   SP.AGILE_MAX = 4;
   SP.attrCost = function (lvl) { return [500, 900, 1500, 2500, 4200, 7000, 12000, 20000, 35000, 60000][lvl]; };   // 500 × 1,7^Stufe, gerundet (WIRTSCHAFT.md 2.5)
@@ -31,50 +31,32 @@
 
 
   /* ---------- Ausrüstung ----------
-     Jedes Schiff hat Booster, Schildgenerator und Energiegenerator als Basisgerät fest eingebaut. Zusätzlich hat es
-     0–2 freie Plätze pro Art (xBoost, xShield, … in SHIPS), die durch Kauf gefüllt werden.
-     Jedes eingebaute Zusatzgerät hat eine eigene Stufe 1..EQ_MAX_LVL und wird einzeln aufgewertet.
-       mul   – fester Zuwachs des Grundwerts durch das Gerät (unabhängig von seiner Stufe)
-       scale – Geräte mit scale verstärken das passende Attribut (attr): je Gerätestufe wirkt jeder Attributpunkt
-               um EQ_STEP der Grundwirkung stärker (Stufe 1 = +50 %, Stufe 2 = +100 %, …)
-       attrs – statt attr: das verstärkte Attribut je Zusatzplatz (Booster: die Schubdüse verstärkt das Tempo,
-               die Manöverdüse die Wendigkeit)
-       per   – Geräte ohne Attribut: Zuwachs der eigenen Wirkung je weiterer Stufe
-       price – Preis des 1. und 2. Zusatzgeräts (das 2. kostet das Doppelte); Aufwertung von Stufe n auf n+1 kostet
-               price × EQ_UP^(n−1), gerundet mit roundPrice – die erste Aufwertung also so viel wie das Gerät selbst */
+     Jedes Schiff hat Booster, Schildgenerator und Energiegenerator als Basisgerät fest eingebaut, dazu 0–2 Fassungen je Art
+     (xBoost, xShield, … in SHIPS) für Geräte. Die Geräte selbst – Werte, Preise, Texte – stehen in js/data/items.js; jedes
+     hat eine Stufe 1..EQ_MAX_LVL. Aufwertung von Stufe n auf n+1: Preis × EQ_UP^(n−1), gerundet mit roundPrice. */
   SP.EQ_MAX_LVL = 4;
-  SP.EQ_STEP = 0.5;
   SP.EQ_UP = 1.7;
+  /* Namen und Preise der Zusatzgeräte aus der Zeit vor den Fassungen (1. und 2. Platz je Art): nur noch für die Erstattung
+     von Geräten, die ein Schiff nicht mehr tragen kann (js/model/refund.js). */
   SP.EQUIP = {
-    /* names/descs: Gerät im 1. und im 2. Zusatzplatz – der erste bringt die Grundwirkung, der zweite die Spezialisierung */
-    boost:  { name: 'Booster',          attrs: ['speed', 'agile'], mul: 0.15, scale: 1, price: [2500, 5000], agile: 0.45,
-      names: ['Schubdüse', 'Manöverdüse'],
-      descs: ['+15 % Grundtempo.', '+45 % Wendigkeit: das Schiff beschleunigt und bremst schneller.'] },
-    shield: { name: 'Schildgenerator',  attr: 'shield', mul: 0.5,  scale: 1, price: [3000, 6000], fast: 0.8, delay: 0.9,
-      names: ['Kapazitätsgenerator', 'Schnelllader'],
-      descs: ['+50 % Schildpunkte.', 'Schild lädt 80 % schneller und setzt nach Treffern früher wieder ein.'] },
-    gen:    { name: 'Energiegenerator', attr: 'energy', mul: 1,    scale: 1, price: [2500, 5000],
-      desc: 'Jeder Zusatzgenerator erzeugt so viel wie der Basisgenerator und vergrößert den Speicher.' },
-    armor:  { name: 'Panzerplatte',     attr: 'hull',   mul: 0.4,  scale: 1, price: [3000, 6000],
-      desc: '+40 % Hüllenpunkte je Platte.' },
-    cooler: { name: 'Kühler',           attr: 'cool',   mul: 0.4,  scale: 1, price: [3000, 6000],
-      desc: '+40 % Wärmeabfuhr für alle Waffen je Kühler.' },
-    repair: { name: 'Reparaturmodul',   mul: 0, scale: 0, price: [4000], rate: 2, per: 0.5, unit: 'Hülle/s',
-      desc: 'Repariert die Hülle im Flug. Braucht Energie.' },
-    tractor: { name: 'Traktorstrahl',   mul: 0, scale: 0, price: [2000], reach: 3, per: 1, unit: '-fache Einsammelweite',
-      desc: 'Zieht Drops aus größerer Entfernung an.' },
-    copilot: { name: 'Co-Pilot-Sitz',   mul: 0, scale: 0, price: [15000], per: 0.1, unit: '% Schaden der Co-Pilot-Waffe',
-      desc: 'Der Co-Pilot bedient einen eigenen Waffenplatz und zielt selbstständig auf den nächsten Gegner.' }
+    boost:   { name: 'Booster',          price: [2500, 5000], names: ['Schubdüse', 'Manöverdüse'] },
+    shield:  { name: 'Schildgenerator',  price: [3000, 6000], names: ['Kapazitätsgenerator', 'Schnelllader'] },
+    gen:     { name: 'Energiegenerator', price: [2500, 5000] },
+    armor:   { name: 'Panzerplatte',     price: [3000, 6000] },
+    cooler:  { name: 'Kühler',           price: [3000, 6000] },
+    repair:  { name: 'Reparaturmodul',   price: [4000] },
+    tractor: { name: 'Traktorstrahl',    price: [2000] },
+    copilot: { name: 'Co-Pilot-Sitz',    price: [15000] }
   };
   /* Arten von Zusatzgeräten in fester Reihenfolge und das Feld in SHIPS, das die Zahl der Plätze je Art nennt. */
   SP.EQ_KINDS = ['boost', 'shield', 'gen', 'armor', 'cooler', 'repair', 'tractor', 'copilot'];
   SP.EQ_SLOT = { boost: 'xBoost', shield: 'xShield', gen: 'xGen', armor: 'xArmor', cooler: 'xCooler', repair: 'xRepair', tractor: 'xTractor', copilot: 'xCopilot' };
   SP.eqUpCost = function (kind, slot, lvl) { return SP.roundPrice(SP.EQUIP[kind].price[slot] * Math.pow(SP.EQ_UP, lvl - 1)); };
-  SP.SHIELD_DELAY = 2.6;   // Sekunden nach einem Treffer, bis der Schild wieder lädt (der Schnelllader verkürzt sie um EQUIP.shield.delay)
-  /* Energie: Generatoren erzeugen gen pro Sekunde in einen Speicher (cap, + capPerGen je Zusatzgenerator).
+  SP.SHIELD_DELAY = 2.6;   // Sekunden nach einem Treffer, bis der Schild wieder lädt (der Schnelllader verkürzt sie, js/data/items.js)
+  /* Energie: Generatoren erzeugen gen pro Sekunde in einen Speicher (cap; Energiegeneratoren vergrößern ihn, js/data/items.js).
      Booster ziehen Energie beim Schub, Schildgeneratoren beim Aufladen. Ist der Speicher leer,
      arbeiten beide nur noch im Verhältnis Erzeugung/Bedarf; ohne Strom bleibt BOOST_MIN des Tempos. */
-  SP.ENERGY = { cap: 100, capPerGen: 50, gen: 10, boostBase: 4, boostExtra: 6, shieldBase: 5, shieldExtra: 5, repair: 4, BOOST_MIN: 0.55 };
+  SP.ENERGY = { cap: 100, gen: 10, boostBase: 4, boostExtra: 6, shieldBase: 5, shieldExtra: 5, repair: 4, BOOST_MIN: 0.55 };
   /* Waffenkühler: jeder Waffenplatz (auch der des Co-Piloten) hat einen eigenen Kühlplatz. Ein eingebauter Kühler
      senkt die Hitze dieser Waffe um cut, zieht aber draw Energie pro Sekunde, solange die Waffe feuert. */
   SP.WCOOL = { price: 2000, cut: 0.4, cutPer: 0.1, draw: 3 };   // cut bei Stufe 1, +cutPer je weiterer Stufe (bis EQ_MAX_LVL)

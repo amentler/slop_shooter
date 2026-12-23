@@ -150,12 +150,6 @@ textarea { width: 100%; height: 90px; margin-top: 10px; background: rgba(0,0,0,.
 .pips i { position: relative; overflow: hidden; width: 14px; height: 6px; border-radius: 2px; background: rgba(var(--c-line-rgb),.2); }
 .pips i.on { background: var(--c-main); box-shadow: 0 0 8px var(--c-main); }
 .pips u { position: absolute; left: 0; top: 0; bottom: 0; background: var(--c-main); opacity: .7; }
-.pips.eq i { width: 20px; height: 8px; }
-.pips.eq i.base { background: var(--c-ok); box-shadow: 0 0 8px var(--c-ok); }
-.row.eqrow { border-bottom: 0; }
-.dev { display: flex; align-items: center; gap: 10px; margin: 0 0 0 18px; padding: 6px 0 6px 12px; border-left: 2px solid rgba(var(--c-cool-rgb),.35); }
-.dev p { margin: 2px 0 0; }
-.dev .btn { padding: 6px 10px; font-size: 13px; white-space: nowrap; }
 
 /* Schiffsauswahl (js/ui/hangar.js), Handy zuerst: Reiter und Klassen, eine Reihe Kacheln, Schaubild, Vergleich; der Kaufknopf
    bleibt unten stehen. Alle Ziele mindestens 44 px. */
@@ -483,6 +477,40 @@ body:has(#scr-panel.on[data-view="werkstatt"]) #toast { bottom: auto; top: calc(
 .detail .raise { margin: 2px 0 6px; padding: 6px 8px; font-size: 12.5px; line-height: 1.35; border-left: 2px solid var(--c-ok); background: rgba(var(--c-card-rgb),.55); border-radius: 0 var(--r-m) var(--r-m) 0; }
 .detail .raise b { color: var(--c-text-hi); } .detail .raise .warn { color: var(--c-warn); }
 
+
+/* --- Geräte (js/ui/gear.js): Fassungen links und rechts vom Schiff, Kacheln, Auswahlzeilen im Blatt --- */
+.dock-tab > span:first-child { display: inline-block; vertical-align: middle; line-height: 1.1; }
+.dock-tab small { display: block; font-size: 11px; font-weight: 500; letter-spacing: .06em; text-transform: none; color: var(--c-dim); }
+.dock.narrow.l-geraete .dock-bay { flex-basis: clamp(300px, 43vh, 380px); }
+.gsock { --tint: var(--c-main); position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; transform: translate(-50%, -50%); padding: 0; display: flex; align-items: center; justify-content: center; gap: 5px;
+  font: inherit; color: var(--c-text); text-align: left; cursor: pointer; border-radius: 12px; background: rgba(var(--c-bg-rgb),.86); border: 2px dashed rgba(var(--c-line-rgb),.6);
+  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.gsock canvas { flex: none; width: 30px; height: 30px; pointer-events: none; }
+.gsock:not(.full) canvas { opacity: .6; }
+.gsock .g-t { display: none; }
+.dock-bay.named .gsock { justify-content: flex-start; padding: 0 6px; }
+.dock-bay.named .gsock .g-t { display: block; min-width: 0; flex: 1; line-height: 1.15; }
+.gsock .g-t b { display: block; font-size: 12.5px; color: var(--c-text-hi); overflow: hidden; text-overflow: ellipsis; } .gsock .g-t small { display: block; font-size: 12px; color: var(--c-dim); }
+.gsock.full { border-style: solid; border-color: var(--tint); box-shadow: 0 0 12px -3px var(--tint), inset 0 0 12px -6px var(--tint); }
+.gsock i { position: absolute; right: -5px; top: -6px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; font-size: 12px; font-weight: 700; line-height: 18px; font-style: normal; text-align: center; pointer-events: none; }
+.gsock .slv { color: var(--c-ink); background: var(--c-ok); }
+.gsock .g-plus { color: var(--c-text-hi); background: var(--c-bg); border: 1px solid rgba(var(--c-line-rgb),.8); line-height: 15px; }
+.gsock.sel { border-color: var(--c-text-hi); box-shadow: 0 0 0 3px rgba(255,255,255,.85), 0 0 18px 2px var(--tint); }
+.gsock.passt { border-color: var(--c-text-hi); animation: sockarm .6s ease-in-out infinite alternate; }
+.gsock.nofit { opacity: .35; }
+.gsock.ghost { position: fixed; z-index: 1000; transform: scale(1.08); }
+@media (prefers-reduced-motion: reduce) { .gsock.passt { animation: none; box-shadow: 0 0 14px 2px rgba(255,255,255,.6); } }
+/* Blatt eines Geräts: am hohen Handy bleibt die Bucht stehen, am niedrigen gibt sie Platz ab */
+.dock.narrow .detail.geraet { max-height: calc(100% - 24px); }
+.dock.narrow.t-haendler .detail.geraet { max-height: 62%; }
+@media (max-height: 740px) { .dock.narrow.l-geraete:has(.detail.geraet) .dock-bay { flex-basis: 190px; } }
+.gopt { --tint: var(--c-main); display: flex; align-items: center; gap: 8px; margin: 6px -34px 6px 0; padding: 6px 8px; background: rgba(var(--c-card-rgb),.7); border: 1px solid color-mix(in srgb, var(--tint) 45%, transparent); border-radius: var(--r-m); }
+.gopt canvas { flex: none; width: 34px; height: 34px; }
+.gopt .grow { min-width: 0; } .gopt b { color: var(--c-text-hi); } .gopt .dim { display: block; line-height: 1.25; }
+.gopt .btn { flex: none; min-height: 44px; padding: 5px 9px; font-size: 13px; }
+.detail.geraet h4 { margin: 10px 0 4px; }
+.tile.gear canvas { width: 58%; top: 8px; }
+.l-geraete .detail.none { display: none; }
 
 /* ===== 7 Spiel/HUD ===== */
 #scr-game { align-items: center; justify-content: center; background: #000; }

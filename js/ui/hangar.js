@@ -1,5 +1,5 @@
 /* Hangar: Schiffe ansehen, vergleichen, kaufen und wechseln. Ersetzt die Ansicht aus views.js; deren unterer Teil (Werte,
-   Ausrüstung, Attribute des aktiven Schiffs) erscheint unverändert im Reiter „Ausbau". Antippen einer Kachel zeigt ein Schiff
+   Fähigkeit, Attribute des aktiven Schiffs) erscheint unverändert im Reiter „Ausbau". Antippen einer Kachel zeigt ein Schiff
    nur an, gekauft und gewechselt wird mit dem Knopf unten. Die Klassen halten die Kachelreihe kurz: Platz für 20 Schiffe. */
 (function () {
   'use strict';
@@ -35,10 +35,9 @@
     d.mounts.forEach(function (m) { const w = W[m.art] || 'vorn'; n[w] = (n[w] || 0) + 1; });
     return Object.keys(n).map(function (w) { return n[w] + '× ' + w; }).join(', ') + (d.xCopilot ? ', Platz für Co-Pilot' : '');
   }
-  const SHORT = { boost: 'Antrieb', shield: 'Schild', gen: 'Generator', armor: 'Panzerung', cooler: 'Kühler', repair: 'Reparatur', tractor: 'Traktor', copilot: 'Co-Pilot' };
   function fits(d) {
     return SP.EQ_KINDS.filter(function (k) { return d[SP.EQ_SLOT[k]] > 0; }).map(function (k) {
-      return '<span class="hg-fit">' + (d[SP.EQ_SLOT[k]] > 1 ? d[SP.EQ_SLOT[k]] + '× ' : '') + (SHORT[k] || k) + '</span>';
+      return '<span class="hg-fit">' + (d[SP.EQ_SLOT[k]] > 1 ? d[SP.EQ_SLOT[k]] + '× ' : '') + SP.GEAR_KINDS[k].kurz + '</span>';
     }).join('');
   }
   function buyBar(id) {
@@ -81,7 +80,7 @@
     const pane = function (id, body) { return '<section class="hg-pane ' + id + (tab === id ? ' on' : '') + '"' + (tab === id ? '' : ' hidden') + '>' + body + '</section>'; };
     return '<div class="hg"><div class="hg-tabs" role="tablist">' + [['schiffe', 'Schiffe'], ['ausbau', 'Ausbau · ' + SP.SHIPS[cur].name]].map(function (t) {
       return '<button role="tab" class="hg-tab' + (tab === t[0] ? ' on' : '') + '" aria-selected="' + (tab === t[0]) + '" data-act="hgTab" data-arg="' + t[0] + '">' + t[1] + '</button>';
-    }).join('') + '</div>' + pane('schiffe', ships()) + pane('ausbau', html.slice(html.indexOf('<div class="card">'))) + '</div>';   // ohne die alten Schiffskarten
+    }).join('') + '</div>' + pane('schiffe', ships()) + pane('ausbau', html.slice(html.indexOf('<div class="card">'))) + '</div>';   // ohne die Schiffskarten aus views.js
   };
   UI.views.hangar.after = function (root) {
     root.querySelectorAll('canvas.hg-cv').forEach(function (c) {
