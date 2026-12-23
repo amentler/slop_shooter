@@ -176,7 +176,7 @@
         await step('Hangar-Text ' + ship, function () { return [].map.call(D.querySelectorAll('#panel-body .card p.dim'), function (p) { return p.textContent; }).slice(-3).join(' | '); });
         await step('Werkstatt ' + ship, function () { SP.ui.show('werkstatt'); const r = D.querySelectorAll('.dock-bay .sock').length + ' Fassungen ' + q('.dock-stats').textContent + err(); SP.ui.show('hangar'); return r; });
       }
-      await step('Kauf ohne Geld', function () { SP.save.credits = 10; SP.save.ships.vanguard.attrs.hull = 0; SP.ui.render(); const b = q('[data-act="upAttr"][data-arg="hull"]'); return 'disabled=' + b.disabled + ' cr=' + SP.save.credits; });
+      await step('Kauf ohne Geld', function () { SP.save.credits = 10; SP.save.ships[SP.save.ship].attrs.hull = 0; SP.ui.render(); const b = q('[data-act="upAttr"][data-arg="hull"]'); return 'disabled=' + b.disabled + ' cr=' + SP.save.credits; });
     }
 
     if (mode === 'save') {
