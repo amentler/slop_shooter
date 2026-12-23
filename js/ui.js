@@ -280,7 +280,7 @@
       if (a[0] === 's') { if (a[1] !== b[1]) { const t = s.slots[+b[1]]; s.slots[+b[1]] = k; s.slots[+a[1]] = t; changed(); } }
       else if (SP.equip(k, +b[1])) changed();
       else toast('Kein freies Exemplar dieser Waffe');
-    } else if (b[0] === 'inv') {              // aus einem Platz zurück ins Inventar
+    } else if (b[0] === 'inv' || a[0] === 's') {   // aus einem Platz zurück ins Inventar – auch wenn es auf einer Kachel landet
       if (a[0] === 's') { s.slots[+a[1]] = null; changed(); }
     } else if (b[0] === 'w') {                // Waffe auf Waffe: verschmelzen oder fusionieren
       const k2 = dst.slice(2), p = SP.parseKey(k), p2 = SP.parseKey(k2);
