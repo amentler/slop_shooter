@@ -80,9 +80,8 @@
       const d = SP.MODULES[wpn.id], label = d.name.replace(/\u00AD/g, '') + (wpn.lvl > 1 ? ' ' + wpn.lvl : '');   // ohne weiche Trennzeichen: Text auf der Leinwand und in Listen
       let auto = false;
       if (!S.test) {
-        const k = SP.invAdd(wpn.id, wpn.lvl, 1), free = SP.activeSlots().indexOf(null);
-        if (free >= 0 && SP.equip(k, free)) { auto = true; refreshStats(); sys.weaponButtons(); } // freier Platz: sofort ausrüsten
-        SP.persist(); S.loot.push(label);
+        if (SP.act.collectWeapon(wpn.id, wpn.lvl).equipped) { auto = true; refreshStats(); sys.weaponButtons(); } // freier Platz: sofort ausgerüstet
+        S.loot.push(label);
       }
       FX.text(p.x, p.y - 30, (auto ? 'Ausgerüstet: ' : 'Waffe: ') + label, d.color, true); FX.ring(p.x, p.y, 60, d.color, 0.4);
       return;
@@ -91,13 +90,13 @@
     u[type]++;
     if (d.item) { // Waffen-Upgrade: wandert ins Inventar und wird in der Werkstatt auf eine Waffe angewendet
       if (S.test) { sys.testUp[d.item] = Math.min(SP.WUP_MAX, sys.testUp[d.item] + 1); refreshStats(); }
-      else { SP.save.ups[d.item]++; SP.persist(); S.loot.push(d.name); }
+      else { SP.act.collectUp(d.item); S.loot.push(d.name); }
       FX.text(p.x, p.y - 30, d.name + (S.test ? '' : ' → Inventar'), d.color, true); FX.ring(p.x, p.y, 60, d.color, 0.4);
       return;
     }
     if (d.attr) { // dauerhafte Verbesserung des Schiffs (im Testgelände nur für diesen Durchlauf)
       if (S.test) S.extra[d.attr] = (S.extra[d.attr] || 0) + SP.DROP_PTS;
-      else if (SP.addAttrPoints(S.shipId, d.attr, SP.DROP_PTS)) SP.persist();
+      else SP.act.collectAttr(S.shipId, d.attr);
       refreshStats();
       if (type === 'shield') p.shield = S.maxShield;
       if (type === 'cd') p.cd *= 0.5;
@@ -105,7 +104,7 @@
     } else if (type === 'reflekt') p.reflectT = d.per;
     else if (type === 'wing' && S.wings.length < SP.WING_MAX) { // dauerhafter Wingman
       S.wings.push({ x: p.x, y: p.y + 20 });
-      if (!S.test) { SP.save.wing = Math.min(SP.WING_MAX, SP.save.wing + 1); SP.persist(); }
+      if (!S.test) SP.act.collectWing();
     }
     FX.text(p.x, p.y - 30, d.name, d.color, true);
     FX.ring(p.x, p.y, 60, d.color, 0.4);

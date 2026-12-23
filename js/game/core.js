@@ -138,16 +138,10 @@
   G.skill = function () { if (S && !paused && !S.ended) sys.useSkill(); };
 
   function finish() {
-    const win = S.over === 'win', save = SP.save;
-    const bonus = win ? S.L.reward : 0;
+    const win = S.over === 'win';
     S.ended = true;
     if (win) { for (const m of S.coins) S.credits += m.v; S.coins.length = 0; }   // nach dem Sieg geht keine Münze verloren
-    save.credits += S.credits + bonus;
-    if (win) {
-      save.completed[S.L.id] = true;
-      save.unlocked = Math.min(SP.LEVELS.length, Math.max(save.unlocked, S.idx + 2));
-    }
-    SP.persist();
+    const bonus = SP.act.missionEnd({ idx: S.idx, win: win, credits: S.credits }).bonus;   // Credits, Prämie, Abschluss und Freischaltung
     SP.audio.play(win ? 'win' : 'lose'); SP.audio.music('menu');
     SP.ui.onMissionEnd({ win: win, earned: S.credits, bonus: bonus, kills: S.kills, idx: S.idx, loot: S.loot });
   }
