@@ -242,6 +242,7 @@
 
   /* ---------- Einstellungen und Spielstand ---------- */
   A.setBloom = function (v) { SP.save.bloom = !!v; return done(); };
+  A.setWbSide = function (v) { SP.save.wbSide = v === 'rechts' ? 'rechts' : 'links'; return done(); };
   /* Lautstärke in Stufen 0..3 für Effekte ('fx') oder Musik ('music'); ein ungültiger Wert zählt als mittel. */
   A.setVolume = function (kind, v) {
     v = Math.floor(+v);

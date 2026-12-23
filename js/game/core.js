@@ -10,7 +10,7 @@
   let cv;
   let S = null, raf = 0, last = 0, paused = false, simulating = false;   // S ist zugleich SP.game.S
   const keys = {};
-  let drag = null;
+  const fing = [];   // Finger (oder Maus) auf der Leinwand in der Reihenfolge des Aufsetzens: { id, type, x, y }; der erste steuert
   const G = SP.game = { S: null };
   const sys = G.sys = { keys: keys, alive: alive };
 
@@ -21,24 +21,34 @@
     window.addEventListener('resize', resize);
     resize();
 
+    /* Es steuert der Finger, der zuerst auf der Leinwand lag, bis er abhebt; dann übernimmt der nächste. Jeder merkt sich
+       seine eigene letzte Stelle, auch in der Pause – so springt das Schiff weder beim Wechsel noch beim Weiterspielen.
+       Finger, die auf einem Knopf beginnen, kommen hier nie an. Der erste Finger eines Geräts (isPrimary) räumt liegen
+       gebliebene Einträge weg, deren Abheben der Browser verschluckt hat. */
+    window.addEventListener('pointerdown', function (e) {
+      if (e.isPrimary) for (let i = fing.length - 1; i >= 0; i--) if (fing[i].type === e.pointerType) fing.splice(i, 1);
+    }, true);
+    const finger = function (e) { return fing.findIndex(function (f) { return f.id === e.pointerId; }); };
     cv.addEventListener('pointerdown', function (e) {
-      if (!S || paused) return;
-      drag = { id: e.pointerId, x: e.clientX, y: e.clientY };
+      if (finger(e) < 0) fing.push({ id: e.pointerId, type: e.pointerType, x: e.clientX, y: e.clientY });
       try { cv.setPointerCapture(e.pointerId); } catch (err) { /* egal */ }
       e.preventDefault();
     });
     cv.addEventListener('pointermove', function (e) {
-      if (!drag || e.pointerId !== drag.id || !S || paused) return;
+      const i = finger(e);
+      if (i < 0) return;
+      const f = fing[i], dx = e.clientX - f.x, dy = e.clientY - f.y;
+      f.x = e.clientX; f.y = e.clientY;
+      if (i || !S || paused) return;
       const p = S.p;
       p.keyMode = false;
-      p.tx += (e.clientX - drag.x) / V.cssScale * 1.25;
-      p.ty += (e.clientY - drag.y) / V.cssScale * 1.25;
-      drag.x = e.clientX; drag.y = e.clientY;
+      p.tx += dx / V.cssScale * 1.25;
+      p.ty += dy / V.cssScale * 1.25;
       clampTarget(p);
       e.preventDefault();
     });
-    const up = function (e) { if (drag && e.pointerId === drag.id) drag = null; };
-    cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+    const up = function (e) { const i = finger(e); if (i >= 0) fing.splice(i, 1); };
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (t) { cv.addEventListener(t, up); });
     cv.addEventListener('contextmenu', function (e) { e.preventDefault(); });
 
     window.addEventListener('keydown', function (e) {
@@ -51,7 +61,7 @@
     });
     window.addEventListener('keyup', function (e) { keys[e.code] = false; });
     document.addEventListener('visibilitychange', function () {
-      if (document.hidden) { bank(true); if (S && !S.ended && !paused) G.setPaused(true); }
+      if (document.hidden) { fing.length = 0; bank(true); if (S && !S.ended && !paused) G.setPaused(true); }
     });
     window.addEventListener('pagehide', function () { bank(true); });
   };
@@ -101,11 +111,11 @@
   G.weapons = function () { return S ? S.weapons : []; };
   G.stats = function () { return S ? S.st : null; };
   /* Waffenknopf (auch Zifferntaste; die Knöpfe stehen in Platzreihenfolge von links nach rechts): eine normale Waffe ein- oder ausschalten (Hitzemanagement); eine aufladende Waffe
-     auslösen – nur wenn sie voll geladen ist. */
+     auslösen – nur wenn sie voll geladen ist. Liefert true, wenn eine aufgeladene Waffe ausgelöst wurde. */
   G.toggleWeapon = function (i) {
     if (!S || !S.weapons[i] || S.ended) return;
     const w = S.weapons[i];
-    if (w.charge) { if (w.ready && !S.p.overheat && !S.p.dead && !paused) w.trig = true; return; }
+    if (w.charge) { if (w.ready && !S.p.overheat && !S.p.dead && !paused) return w.trig = true; return; }
     w.on = !w.on; S.beams.length = 0; sys.weaponButtons();
   };
   sys.testUp = testUp; sys.testKeys = testKeys; sys.testCoKey = testCoKey;
@@ -140,7 +150,7 @@
     FX.reset(S, W, V.H);
     SP.audio.begin();
     sys.initTerrain();
-    paused = false; drag = null;
+    paused = false;
     for (const k in keys) keys[k] = false;
     cancelAnimationFrame(raf);
     last = performance.now();
@@ -151,7 +161,7 @@
   G.stop = function () { bank(); cancelAnimationFrame(raf); S = G.S = null; paused = false; SP.audio.pause(false); SP.audio.music('menu'); };
   G.setPaused = function (v) {
     if (!S || S.ended) return;
-    paused = v; drag = null;
+    paused = v;
     for (const k in keys) keys[k] = false;
     last = performance.now();
     SP.ui.onPause(v);

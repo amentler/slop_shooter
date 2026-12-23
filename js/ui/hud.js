@@ -12,6 +12,15 @@
   function weaponButtons() {
     const S = SP.game.S;
     const el = document.getElementById('hud-weapons');
+    document.getElementById('stage').classList.toggle('wb-rechts', SP.save.wbSide === 'rechts');
+    /* Dieselben Waffen: nur an/aus nachführen. Der Knopf unter dem Finger bleibt so bestehen (Rückmeldung, Berührung). */
+    const sig = S.weapons.map(function (w) { return [w.key, w.name, w.color, w.dir, !!w.co, !!w.charge].join(); }).join('|');
+    if (el.children.length === S.weapons.length && el.dataset.sig === sig) {
+      S.weapons.forEach(function (w, i) { el.children[i].classList.toggle('on', !!w.on); });
+      if (SP.ui.onWeapons) SP.ui.onWeapons();
+      return;
+    }
+    el.dataset.sig = sig;
     el.innerHTML = S.weapons.map(function (w, i) {
       return '<button class="wb' + (w.on ? ' on' : '') + (w.charge ? ' charge' : '') + (w.co ? ' co' : '') + '" style="--tint:' + w.color + '" data-act="toggleWeapon" data-arg="' + i + '" title="' + w.name + ' – ' + dirSay(w) + '">' +
         '<canvas width="96" height="96"></canvas><b>' + (i + 1) + '</b><i class="dir' + (w.co ? ' turm' : '') + '" style="--a:' + (w.co ? 0 : w.dir || 0) + 'deg"></i></button>';

@@ -88,6 +88,10 @@ Das Aussehen der Waffen steht in Abschnitt 8.
 ### Steuerung
 
 - [A] Ziehen per Touch, WASD oder Pfeiltasten am PC, automatisches Feuer. Aufladende Waffen werden von Hand ausgelöst (Abschnitt 8, „Superwaffen").
+- [A] Steuern und Auslösen gehen gleichzeitig mit zwei Händen: Ein Finger zieht das Schiff, ein anderer bedient Waffenknöpfe, Skill und Pause, ohne dass der erste loslassen muss.
+- [V] Es steuert der Finger, der zuerst auf dem Spielfeld lag. Hebt er ab, übernimmt ein anderer dort liegender Finger ohne Sprung. Ein Finger, der auf einem Knopf beginnt, steuert nie.
+- [V] Knöpfe im Flug lösen beim Aufsetzen aus, genau einmal je Berührung, und leuchten dabei auf. Das Auslösen einer aufgeladenen Waffe vibriert kurz, wo das Gerät es kann.
+- [V] Einstellung „Waffenknöpfe im Flug: links / rechts" unter Spielstand; der Skill-Knopf liegt auf der anderen Seite. Vorgabe: links.
 - [A] Flugverhalten leicht träge, „minimal wie ein echtes Flugzeug": leichte Beschleunigung, leichtes Abbremsen, dezente Schräglage in der Kurve.
 - [A] Kein Gummiband: Beim Abbremsen wird das Schiff nie zurückgezogen. Es rollt aus und bleibt stehen, wo es zum Stillstand kommt.
 - [V] Tasten: Leertaste = Skill, 1–5 = Waffenknöpfe von links nach rechts, 6 = Waffe des Co-Piloten, P oder Esc = Pause.
