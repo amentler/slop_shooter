@@ -122,7 +122,7 @@
         if (SP.hasCopilot()) acts += btn('equipCo', k, 'An Co-Pilot');
       }
       if (selSlot >= 0) top.push(btn(inCo ? 'clearCo' : 'clearSlot', selSlot, 'Ablegen'));
-      if (qr) top.push(btn('raiseW', k, 'Stufe ' + (p.lvl + 1) + ' · ' + (qr.price ? cr(qr.price) : qr.ok ? 'aus dem Lager' : 'geht nicht'), free > 0 ? '' : 'pri', !qr.ok));
+      if (qr) top.push(btn('raiseW', k, qr.why === 'stage' ? 'Händler liefert bis Stufe ' + SP.dealerCap() : 'Stufe ' + (p.lvl + 1) + ' · ' + (qr.why === 'stock' ? 'ausverkauft' : qr.price ? cr(qr.price) : qr.ok ? 'aus dem Lager' : 'geht nicht'), free > 0 ? '' : 'pri', !qr.ok));
       if (p.lvl > 1) acts += btn('split', k, 'Teilen → 2× Stufe ' + (p.lvl - 1));
       if (r) acts += btn('unfuse', k, 'Zerlegen');
       acts += btn('benchPut', k, 'Auf die Werkbank') + btn('sellW', k, 'Verkaufen ' + cr(SP.sellValue(k)));
@@ -192,10 +192,10 @@
     const s = SP.save, done = SP.completedCount();
     return '<div class="inv">' +
       Object.keys(SP.MODULES).filter(function (id) { return !SP.MODULES[id].from; }).map(function (id) {
-        const d = SP.MODULES[id], locked = d.unlock > done;
-        return '<button class="tile shop' + (locked ? ' none' : '') + '" style="--tint:' + esc(d.color) + '" data-act="buyW" data-arg="' + esc(id) + '"' + (locked || s.credits < d.price ? ' disabled' : '') + ' title="' + esc(d.desc) + '">' +
-          '<canvas class="wicon" data-k="' + esc(id) + ':1" width="96" height="96"></canvas>' + tname(d.name) + '<span class="t-price">' + (locked ? 'nach Mission ' + d.unlock : cr(d.price)) + '</span></button>';
-      }).join('') + '</div><p class="dim small hint">Basiswaffen, immer Stufe 1. Im Flug droppen dieselben Waffen, ab Mission 3 auch auf höheren Stufen (je Mission eine Stufe mehr).</p>';
+        const d = SP.MODULES[id], locked = d.unlock > done, price = SP.unitPrice(id, 1);
+        return '<button class="tile shop' + (locked || price === null ? ' none' : '') + '" style="--tint:' + esc(d.color) + '" data-act="buyW" data-arg="' + esc(id) + '"' + (locked || price === null || s.credits < price ? ' disabled' : '') + ' title="' + esc(d.desc) + '">' +
+          '<canvas class="wicon" data-k="' + esc(id) + ':1" width="96" height="96"></canvas>' + tname(d.name) + '<span class="t-price">' + (locked ? 'nach Mission ' + d.unlock : price === null ? 'ausverkauft' : cr(price)) + '</span></button>';
+      }).join('') + '</div><p class="dim small hint">Basiswaffen, immer Stufe 1. Jedes weitere Stück derselben Waffe wird teurer. Der Händler liefert bis Stufe ' + SP.dealerCap() + ', nach weiteren Missionen mehr. Im Flug droppen dieselben Waffen, ab Mission 3 auch auf höheren Stufen (je Mission eine Stufe mehr).</p>';
   }
   UI.views.werkstatt = function () {
     const s = SP.save, st = SP.shipStats(s.ship), ws = SP.shipLoadout(st), m = shownMode = mode();
@@ -488,7 +488,7 @@
     /* Detailblatt „Stufe n+1 · Preis": hebt das gewählte Exemplar; es bleibt in seiner Fassung und behält seine Upgrades */
     raiseW: function (k) {
       const p = SP.parseKey(k), hit = selSlot >= 0 && SP.save.slots[selSlot] === k, r = SP.act.build({ raise: k, slot: selSlot });
-      if (!r.ok) { toast(r.why === 'credits' ? 'Nicht genug Credits' : r.why === 'locked' ? 'Die Basiswaffe dafür gibt es beim Händler noch nicht' : 'Das geht gerade nicht'); SP.audio.play('error'); return; }
+      if (!r.ok) { toast(r.why === 'credits' ? 'Nicht genug Credits' : UI.bench.dealerText(r.why) ? UI.bench.dealerText(r.why) : r.why === 'locked' ? 'Die Basiswaffe dafür gibt es beim Händler noch nicht' : 'Das geht gerade nicht'); SP.audio.play('error'); return; }
       sel = 'w|' + r.key; selSlot = hit ? selSlot : -1;
       SP.audio.play('merge');
       toast(SP.MODULES[p.id].name + ' jetzt Stufe ' + (p.lvl + 1) + (r.price ? ' (−◈ ' + fmt(r.price) + ')' : ' – aus dem Lager'));

@@ -143,12 +143,17 @@
   /* Preisangabe auf der Kachel: „◈ 2 400", „aus dem Lager" (nichts zu kaufen); gemischt „◈ 1 200" mit der Marke „+ Lager"
      (in einer Zeile passt das am Handy nicht auf die Kachel) */
   function tag(q) {
-    if (!q.ok && q.why !== 'credits') return q.why === 'locked' ? 'gesperrt' : 'geht nicht';
+    if (!q.ok && q.why !== 'credits') return q.why === 'locked' ? 'gesperrt' : q.why === 'stage' ? 'bis Stufe ' + SP.dealerCap() : q.why === 'stock' ? 'ausverkauft' : 'geht nicht';
     return q.price === 0 ? 'aus dem Lager' : cr(q.price);
   }
+  /* Absage des Händlers als Satz ohne Punkt; '' = anderer Grund */
+  B.dealerText = function (why) {
+    const last = SP.completedCount() >= SP.DEALER.cap.length - 1;   // mehr gibt der Händler nicht mehr her
+    return why === 'stage' ? 'Händler liefert bis Stufe ' + SP.dealerCap() + (last ? ' – höhere Stufen nur aus Funden' : ' – mehr nach weiteren Missionen oder aus Funden') : why === 'stock' ? 'Beim Händler ausverkauft' + (last ? '' : ' – Nachschub nach weiteren Missionen') : '';
+  };
   function whyText(q) {
     return q.ok ? '' : q.why === 'credits' ? 'Dafür fehlen ' + cr(q.price - SP.save.credits) + '.' : q.why === 'locked' ? 'Eine Basiswaffe dafür gibt es beim Händler noch nicht.' :
-      q.why === 'closed' ? 'Kein Händler erreichbar – das Lager allein reicht nicht.' : q.why === 'max' ? 'Höchste Stufe erreicht.' : 'Das geht gerade nicht.';
+      q.why === 'closed' ? 'Kein Händler erreichbar – das Lager allein reicht nicht.' : B.dealerText(q.why) ? B.dealerText(q.why) + '.' : q.why === 'max' ? 'Höchste Stufe erreicht.' : 'Das geht gerade nicht.';
   }
   /* Was ein Angebot verbraucht und kauft, als Satz. */
   B.quoteText = function (q) {
@@ -338,7 +343,7 @@
     pickBuild: function () {
       if (!S.pick) return;
       const k = SP.key(S.pick.id, S.pick.lvl), r = SP.act.build({ make: k });
-      if (!r.ok) { toast(r.why === 'credits' ? 'Nicht genug Credits' : 'Das lässt sich gerade nicht bauen'); SP.audio.play('error'); return; }
+      if (!r.ok) { toast(r.why === 'credits' ? 'Nicht genug Credits' : B.dealerText(r.why) || 'Das lässt sich gerade nicht bauen'); SP.audio.play('error'); return; }
       SP.audio.play(r.price ? 'buy' : 'equip'); SP.audio.play('fuse', { delay: 0.1 });
       toast(wname(k) + ' gebaut – liegt im Lager' + (r.price ? ' (−◈ ' + SP.util.fmt(r.price) + ')' : ''));
     },
