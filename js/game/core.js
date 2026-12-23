@@ -339,7 +339,7 @@
     const p = S.p, u = S.up;
     SP.audio.play(type === 'weapon' ? 'pickWeapon' : type === 'wing' ? 'pickWing' : 'pickUp');
     if (type === 'weapon') { // gefundene Waffe wandert ins Inventar
-      const d = SP.MODULES[wpn.id], label = d.name + (wpn.lvl > 1 ? ' ' + wpn.lvl : '');
+      const d = SP.MODULES[wpn.id], label = d.name.replace(/\u00AD/g, '') + (wpn.lvl > 1 ? ' ' + wpn.lvl : '');   // ohne weiche Trennzeichen: Text auf der Leinwand und in Listen
       let auto = false;
       if (!S.test) {
         const k = SP.invAdd(wpn.id, wpn.lvl, 1), free = SP.activeSlots().indexOf(null);

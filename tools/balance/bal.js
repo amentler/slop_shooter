@@ -266,10 +266,10 @@
     log('Stärkste Dauerleistung: ' + byDauer.slice(0, 12).map(function (r) { return r.name + ' ' + f1(r.dauer); }).join(', '));
     log('Schwächste Dauerleistung: ' + byDauer.slice(-12).map(function (r) { return r.name + ' ' + f1(r.dauer); }).join(', '));
     log('');
-    log('## Waffen-Upgrades (Gewehrlauf Stufe 1, Vanguard)');
+    log('## Waffen-Upgrades (' + SP.MODULES.gewehr.name + ' Stufe 1, Vanguard)');
     [0, 5, 10].forEach(function (n) { const a = SP.buildWeapon('gewehr:1:' + n + ':0', st), b = SP.buildWeapon('gewehr:1:0:' + n, st); log(n + ' Upgrades | Feuerrate: DPS ' + f1(a.dps) + ' Hitze ' + f1(a.heat) + ' | Krit: DPS ' + f1(b.dps) + ' Hitze ' + f1(b.heat)); });
     log('');
-    log('## Schiffe (Grundzustand; volle Plätze mit Pistole / mit Gewehrlauf)');
+    log('## Schiffe (Grundzustand; volle Plätze mit Pistole / mit ' + SP.MODULES.gewehr.name + ')');
     log('Schiff | Preis | Plätze | Hülle | Schild | Regen | Tempo | Kühlung | Pistolen: DPS, Hitze/s, s bis Überhitzung, Dauer-DPS | Gewehre: DPS, Hitze/s, s, Dauer-DPS | Energie +/s, Bedarf (Schub+Schild)');
     Object.keys(SP.SHIPS).forEach(function (id) {
       if (!SP.save.ships[id]) SP.newShip(id);

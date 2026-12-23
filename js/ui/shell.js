@@ -8,7 +8,7 @@
   const isTouch = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
   const $ = function (id) { return document.getElementById(id); };
   const TITLES = { kampagne: 'Kampagne', hangar: 'Hangar', werkstatt: 'Werkstatt', spielstand: 'Spielstand' };
-  const FORMS = { bullet: 'Projektil', orb: 'Energieblase', flame: 'Flammenwerfer', beam: 'Strahl' };
+  const FORMS = { bullet: 'Projektil', orb: 'Energieblase', flame: 'Flammen', beam: 'Strahl' };
 
   function screen(id) {
     document.querySelectorAll('.screen').forEach(function (el) { el.classList.toggle('on', el.id === 'scr-' + id); });

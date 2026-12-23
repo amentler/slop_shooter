@@ -190,7 +190,7 @@ textarea { width: 100%; height: 90px; margin-top: 10px; background: rgba(0,0,0,.
 .tile.shop:disabled:not(.none) { opacity: .6; }
 .t-name { position: absolute; left: 3px; right: 3px; bottom: 3px; font-size: 10.5px; line-height: 1.15; text-align: center; color: var(--c-text-tile);
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.tile.shop .t-name { bottom: 17px; -webkit-line-clamp: 1; }
+.tile.shop .t-name { bottom: 17px; }
 .t-price { position: absolute; left: 2px; right: 2px; bottom: 3px; font-size: 10.5px; text-align: center; color: #9fb2d6; white-space: nowrap; }
 .t-lv { position: absolute; left: 4px; top: 3px; min-width: 17px; padding: 0 3px; font-size: 11px; font-weight: 700; text-align: center;
   color: var(--c-ink); background: var(--c-ok); border-radius: 5px; }
