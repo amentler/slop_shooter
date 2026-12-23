@@ -19,7 +19,7 @@ Konzeptdateien vertiefen einzelne Bereiche. Diese Datei verweist auf sie, statt 
 | `WERKSTATT.md` | Werkstatt als Dock, Waffenlayouts und Fassungen der 20 Schiffe, Ausrüstung als Gegenstände | W1–W7 |
 | `WIRTSCHAFT.md` | Einnahmen, Preise, Kaufkraft, Gegnerstärke je Mission | W1–W5 |
 | `SCHIFFE.md` | Grundwerte, Skills, Freischaltung und Silhouetten der 20 Schiffe | S1–S3 |
-| `GEGNER.md` | 15 normale Gegnertypen, Gruppen und Formationen, 5 Zwischengegner | G1–G6 |
+| `GEGNER.md` | Gestalt, Waffen und Beute der Gegner und Bosse (gebaut, Abschnitt 8); 15 normale Gegnertypen, Gruppen und Formationen, 5 Zwischengegner | G1–G6 |
 | `BALANCE.md` | Messverfahren, Messwerte und Begründung der gebauten Spielwerte | – |
 | `VFX.md` | Effekte, Flächen und Texturen, Leistungsregeln | 1–10 |
 | `UIUX.md` | Befunde und Zielbild der Oberfläche; für die Werkstatt durch `WERKSTATT.md`, Abschnitt 7.3, ersetzt | A1–A6 |
@@ -113,7 +113,7 @@ Das Aussehen der Waffen steht in Abschnitt 8.
 
 - [A] Abschussserien bringen Spielpunkte. Die Combo hat keinen Einfluss auf Credits, Beute oder Attributpunkte. Die Missionsauswertung wird erweitert.
 - [A] Pro Runde erscheint genau ein Schatzträger. Elitegegner, eigene Spielmechaniken je Mission und zusätzliche Ereignisse bringen Abwechslung ins Casual-Spiel.
-- [A] Neue Gegnerformen und sichtbare Schräglage beim seitlichen Flug erzeugen räumliche Tiefe. Gegnergeschosse bekommen unterschiedliche Formen. Jeder Endgegner braucht eine unverwechselbare Gestalt.
+- [A] Neue Gegnerformen und sichtbare Schräglage beim seitlichen Flug erzeugen räumliche Tiefe. Gegnergeschosse bekommen unterschiedliche Formen. Jeder Endgegner braucht eine unverwechselbare Gestalt. Gebaut für alle Gegner und die sechs Bosse (`GEGNER.md`, Abschnitt 8).
 - [V] Die konkreten Regeln, Motive und Testwerte stehen in `SPIELSPASS.md`.
 
 ### Etappen
@@ -155,6 +155,10 @@ Etappen sind nicht gebaut; heute besteht jede Mission aus einem Stück.
 - [V] Entworfen in `GEGNER.md`: Die 15 Typen sind die elf eigenständigen von heute (Kamikaze, Panzer und Brutschiff überarbeitet) und die vier neuen Klette, Koppler, Elster und Hüter. Mine und Scherbe zählen als Ableger, Meteorit und Geschütz als Gelände.
 - [V] Zwei Vorschläge aus `GEGNER.md` gelten nicht, weil sie Anforderungen widersprechen: Skills werfen Kletten nicht ab, und eine Klette legt einen Wingman nicht nur lahm, sondern zerstört ihn wie jeder andere Gegner.
 
+- [A] Gegner benutzen Waffen, die auch der Spieler benutzen kann, und lassen genau diese fallen, nicht immer in der getragenen Stufe, aber nie darüber. Gebaut: alle Bosse, Elitegegner und ein Teil der übrigen Gegner tragen eine sichtbare Spielerwaffe. [V] Bosse lassen immer zwei Waffen fallen, Elitegegner meistens, kleine Gegner selten; die Stufe hält sich an die Drop-Tabelle der Mission.
+- [V] Jeder Angriff mit einer Spielerwaffe kündigt sich mindestens 0,5 s vorher an; Strahlen zeigen vorher ihre Bahn.
+- [V] Elitegegner sind größer, zäher, golden umrandet und immer bewaffnet; ein bis drei je Mission.
+
 Gebaut sind heute diese Typen. [V] Das Leben ist der Grundwert vor dem Faktor der Mission, die Credits sind der Grundwert vor dem Credit-Faktor.
 
 | Gegner | Leben | Credits | Verhalten |
@@ -174,6 +178,10 @@ Gebaut sind heute diese Typen. [V] Das Leben ist der Grundwert vor dem Faktor de
 | Stachel | 10 | 12 | richtet sich oben aus, rastet ein und stürzt senkrecht herab |
 | Meteorit (zerstörbar) | 26 | 2 | Teil eines Meteoritenfelds; Leben hängt von der Größe ab |
 | Geschütz | 60 | 22 | sitzt auf Gangwand oder Waffenplattform und dreht das Rohr zum Schiff |
+| Elster | 26 | 24 | stiehlt kleine Upgrades und flieht nach oben; gibt sie beim Abschuss zurück |
+| Hüter | 34 | 26 | hält sich hinten und schützt die drei nächsten Gegner |
+| Koppler | 32 | 18 | Paar mit Lichtbogen dazwischen; fällt einer, stürzt der andere ab |
+| Netzknoten | 9 | 1 | nur bei Arachne: hält die Fäden des Netzes |
 
 ### Zusammenstoß
 
@@ -206,12 +214,12 @@ Zwischengegner sind nicht gebaut.
 
 | Boss | Mission | Leben | Credits | Ablauf |
 |---|---|---|---|---|
-| Goliath | 1 | 900 | 3 000 | [A] schwerer Kreuzer mit Streufeuer; [V] unter 40 % Leben schneller |
-| Hydra | 2 | 1 900 | 5 000 | [A] schneller Kommandant mit Zielprojektilen; [V] unter 50 % Leben schneller und mit Kamikaze-Paaren |
-| Leviathan | 3 | 3 400 | 8 000 | [A] mehrphasig, Sperrfeuer; [V] drei Phasen |
-| Arachne | 4 | 4 800 | 13 500 | [V] Minenweberin; drei Phasen mit Minenreihen, gekreuzten Fächern und Geschossringen |
-| Matriarchin | 5 | 5 400 | 22 500 | [V] Brutträgerin mit Schildzyklus; in Phase 3 bricht der Schild endgültig |
-| Erebos | 6 | 9 000 | 37 000 | [V] vier Phasen mit angekündigten Lanzen, Spiralen, Geschosswänden und Ringen |
+| Goliath | 1 | 900 | 3 000 | [A] schwerer Kreuzer mit Streufeuer; [V] drei Phasen; zwei Drehtürme, Breitseite mit angezeigter Lücke, Kanone im Bug |
+| Hydra | 2 | 1 900 | 5 000 | [A] schneller Kommandant mit Zielprojektilen; [V] drei Köpfe mit eigenen Waffen und Biss auf markierter Bahn; je Phase platzt ein Kopf |
+| Leviathan | 3 | 3 400 | 8 000 | [A] mehrphasig, Sperrfeuer; [V] gegliederter Wal, dessen Leib den Raum versperrt; Sonarringe mit Lücke und Maulstrahl |
+| Arachne | 4 | 4 800 | 13 500 | [V] huschende Spinne; spannt heiße Fäden zwischen zerstörbaren Knoten, zielt mit dem Scharfschützengewehr |
+| Matriarchin | 5 | 5 400 | 22 500 | [V] Blütenkelch, geschlossen unverwundbar; verliert je Phase zwei Blätter und kann in Phase 3 nicht mehr schließen |
+| Erebos | 6 | 9 000 | 37 000 | [V] Kern in drei drehenden Ringen; vier Phasen mit angekündigten Lanzen durch die Ringlücken, Spiralen, Geschosswänden und Nova |
 
 ### Gelände
 
@@ -323,16 +331,17 @@ Geräte liegen als Gegenstände im Lager und stecken in Fassungen am Schiff. Ein
 - [V] Mehrere gleiche Geräte sind möglich; das erste Exemplar kostet den ersten Preis, jedes weitere den zweiten.
 - [V] Aufwerten gegen Credits bis Stufe 4 bleibt vorerst: Stufe n auf n+1 kostet erster Preis × 1,7^(n−1). Freie Geräte lassen sich für 50 % verkaufen.
 - [V] Ein Gerät darf in mehreren Schiffen eingetragen sein, weil immer nur eines fliegt. Beim ersten Flug mit einem neuen Schiff ziehen die passenden Geräte mit um.
+- [V] Die festen Zuschläge sind so bemessen, dass kein Schiff mit denselben Geräten mehr als 2 % schwächer dasteht als vor der Umstellung.
 
 | Gerät (Fassung) | +x | Preis [V] |
 |---|---|---|
-| Schubdüse (Antrieb) | +42 Tempo | 2 500 / 5 000 |
+| Schubdüse (Antrieb) | +50 Tempo | 2 500 / 5 000 |
 | Manöverdüse (Antrieb) | +0,45 Wendigkeit | 5 000 |
-| Kapazitätsgenerator (Schild) | +30 Schild | 3 000 / 6 000 |
-| Schnelllader (Schild) | +7,2 Schild/s, lädt 0,9 s früher | 6 000 |
+| Kapazitätsgenerator (Schild) | +43 Schild | 3 000 / 6 000 |
+| Schnelllader (Schild) | +8,5 Schild/s, lädt 0,9 s früher | 6 000 |
 | Energiegenerator (Energie) | +10 Energie/s, +50 Speicher | 2 500 / 5 000 |
-| Panzerplatte (Panzerung) | +50 Hülle | 3 000 / 6 000 |
-| Kühler (Kühlung) | +7,6 Wärmeabfuhr | 3 000 / 6 000 |
+| Panzerplatte (Panzerung) | +65 Hülle | 3 000 / 6 000 |
+| Kühler (Kühlung) | +10,8 Wärmeabfuhr | 3 000 / 6 000 |
 | Reparaturmodul (Reparatur) | 2 Hülle/s, je Stufe +1 | 4 000 |
 | Traktorstrahl (Traktor) | dreifache Einsammelweite | 2 000 |
 | Co-Pilot-Sitz (Kanzel) | eigener Waffenplatz | 15 000 |

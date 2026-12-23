@@ -1,88 +1,73 @@
-/* Gegner und Bosse zeichnen: Grundkörper, Zusatzzeichnung je Typ (Schilde, Ankündigungen, Ziellinien, Warnbahnen der
-   Bosse), Brand- und Strahlzustand über dem Körper. */
+/* Gegner und Bosse zeichnen: Gestalt aus gfx.art (enemy-art.js, boss-art.js) mit Schräglage und Aufblitzen, Zier der
+   Elitegegner, montierte Waffe, Brand- und Strahlzustand, Ziellinie des Stachels, Lichtfäden des Hüters. */
 (function () {
   'use strict';
-  const SP = window.SP, FX = SP.fx, gfx = SP.gfx, V = gfx.view, TAU = Math.PI * 2;
-  const SHAPES = gfx.SHAPES, poly = gfx.poly, neon = gfx.neon;
+  const SP = window.SP, FX = SP.fx, gfx = SP.gfx, V = gfx.view, TAU = Math.PI * 2, art = gfx.art;
+  const SHAPES = gfx.SHAPES, poly = gfx.poly, GOLD = '#ffd84d';
 
-  /* Zusatzzeichnung je Typ (nach der Grundform): Schilde, Ankündigungen, Ziellinien. enemyDraw[typ](c, e, farbe, t). */
-  function shieldArc(c, x, y, r, t, hit) {
-    c.strokeStyle = hit ? '#ffffff' : '#bfe6ff'; c.lineWidth = hit ? 3.5 : 2.2; c.globalAlpha = 0.9;
-    c.beginPath(); c.arc(x, y, r, 0, TAU); c.stroke();
-    c.globalAlpha = 0.5; c.lineWidth = 1.2; c.setLineDash([6, 7]); c.lineDashOffset = -t * 30;
-    c.beginPath(); c.arc(x, y, r + 5, 0, TAU); c.stroke(); c.setLineDash([]);
-    c.globalAlpha = 0.1; c.fillStyle = '#bfe6ff'; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); c.globalAlpha = 1;
-  }
-  const enemyDraw = {
-    minenleger: function (c, e, col) { c.strokeStyle = col; c.lineWidth = 1.5; c.beginPath(); c.arc(e.x, e.y - 9, 4, 0, TAU); c.stroke(); },
-    mine: function (c, e, col, t) {
-      const left = e.def.fuse - e.t, hot = left < 1.1;
-      c.fillStyle = hot && (t * 12 | 0) % 2 ? '#ffffff' : col; c.beginPath(); c.arc(e.x, e.y, hot ? 3.5 : 2.5, 0, TAU); c.fill();
-      if (hot) { c.globalAlpha = 0.7; c.strokeStyle = '#ffffff'; c.lineWidth = 1.2; c.beginPath(); c.arc(e.x, e.y, 10 + 14 * Math.max(0, left / 1.1), 0, TAU); c.stroke(); c.globalAlpha = 1; }
-    },
-    bollwerk: function (c, e, col, t) {
-      if (e.block) shieldArc(c, e.x, e.y, e.r + 7, t, e.blockT > t);
-      else { c.fillStyle = '#ffffff'; c.beginPath(); c.arc(e.x, e.y, 3.5, 0, TAU); c.fill(); }
-    },
-    spalter: function (c, e, col) { c.strokeStyle = col; c.lineWidth = 1.2; c.globalAlpha = 0.7; c.beginPath(); c.moveTo(e.x, e.y - 14); c.lineTo(e.x, e.y + 18); c.stroke(); c.globalAlpha = 1; },
-    brutschiff: function (c, e, col) {
-      for (let s = -1; s <= 1; s += 2) {
-        c.strokeStyle = col; c.lineWidth = 1.5; c.beginPath(); c.arc(e.x + s * 14, e.y + 4, 5, 0, TAU); c.stroke();
-        if (e.open > 0) { c.globalAlpha = e.open; c.fillStyle = '#ffffff'; c.fill(); c.globalAlpha = 1; }
-      }
-    },
-    stachel: function (c, e, col) {
-      if (e.mode || !e.aimT) return;
-      const lock = e.aimT >= 1.0;
-      c.strokeStyle = lock ? '#ffffff' : col; c.lineWidth = lock ? 2 : 1; c.globalAlpha = lock ? 0.9 : 0.25 + 0.4 * e.aimT;
-      if (!lock) c.setLineDash([5, 8]);
-      c.beginPath(); c.moveTo(e.x, e.y + 20); c.lineTo(e.x, V.H); c.stroke(); c.setLineDash([]); c.globalAlpha = 1;
-    },
-    matriarchin: function (c, e, col, t) { if (e.block) shieldArc(c, e.x, e.y, e.r + 30, t, e.blockT > t); },
-    erebos: function (c, e, col, t) {
-      const l = e.las;
-      if (!l) return;
-      const hot = l.t >= SP.game.LANCE.warn, k = Math.min(1, l.t / SP.game.LANCE.warn), h = SP.game.LANCE.half;
-      for (const x of l.xs) {
-        if (hot) {
-          c.globalAlpha = 0.5; c.fillStyle = e.def.color; c.fillRect(x - h, 0, h * 2, V.H);
-          c.globalAlpha = 0.9; c.fillStyle = '#ffffff'; c.fillRect(x - h * 0.45, 0, h * 0.9, V.H);
-        } else {
-          const w = h * (2.2 - 1.2 * k);   // Randlinien laufen auf die Strahlbreite zusammen
-          c.globalAlpha = 0.06 + 0.14 * k; c.fillStyle = e.def.color; c.fillRect(x - h, 0, h * 2, V.H);
-          c.globalAlpha = 0.45 + 0.4 * Math.abs(Math.sin(t * 14)); c.strokeStyle = e.def.color; c.lineWidth = 1.2;
-          c.beginPath(); c.moveTo(x - w, 0); c.lineTo(x - w, V.H); c.moveTo(x + w, 0); c.lineTo(x + w, V.H); c.stroke();
-        }
-      }
-      c.globalAlpha = 1;
-    }
-  };
-  /* Brand- und Strahlzustand über dem Körper: legt den Umriss als Pfad an, FX.body zeichnet Verkohlung und Kantenglühen. */
+  /* Umrisse für Brand und Strahlkante (FX.body): Hauptkörper der neuen Gestalten */
+  const mir = art.mir;
+  Object.assign(SHAPES, {
+    drone: mir([0, 10, 8, 14, 13, 0, 9, -12, 0, -9]), jaeger: mir([0, 11, 3.6, 3, 9, 1.5, 15.5, 17, 19, 5, 14, -8, 5.5, -9, 3, -16, 0, -17]),
+    kamikaze: mir([0, 18, 5, 15, 6.5, 8, 3.4, 1, 3.4, -5, 12, -11, 12.5, -17, 3, -13, 0, -14]), panzer: mir([0, 25, 9, 24, 21, 18, 24, 6, 23, -10, 18, -20, 0, -21]),
+    querlaeufer: mir([0, 13, 3.5, 6, 13, 1, 22, -8, 14, -7, 4.5, -5, 2.2, -12, 6, -19, 0, -16]), minenleger: mir([0, 16, 4, 11, 9, 14.5, 15, 8, 18, -2, 14, -9, 6, -11, 0, -9]),
+    bollwerk: mir([0, 24, 10, 18, 15, 6, 15, -8, 10, -19, 0, -22]), spalter: mir([0, 20, 7, 8, 14, 14, 19, -4, 14, -9, 11, -18, 5, -8, 0, -15]),
+    scherbe: [0, 12, 7, 1, 9, -6, 2, -10, -3, -5, -7, -8, -5, 2], brutschiff: mir([0, -24, 12, -22, 22, -13, 28, 1, 26, 9, 20, 5, 15, 12, 9, 7, 4, 13, 0, 9]),
+    stachel: mir([0, 23, 2.8, 8, 4.8, -4, 3.4, -14, 0, -17]), elster: mir([0, 8, 5, 3, 21, 9, 22, 2, 10, -8, 3, -7, 0, -11]),
+    goliath: mir([0, 38, 15, 36, 21, 27, 56, 29, 64, 36, 92, 29, 106, 12, 106, -10, 94, -24, 66, -26, 58, -36, 26, -37, 19, -46, 0, -46]),
+    hydra: mir([0, 26, 12, 30, 26, 22, 36, 6, 44, -10, 32, -14, 38, -32, 20, -24, 10, -38, 0, -28]), leviathan: mir([0, 42, 14, 41, 27, 33, 36, 16, 38, -6, 32, -26, 18, -36, 0, -38]),
+    arachne: mir([0, 2, 9, 0, 21, -10, 28, -28, 22, -48, 9, -60, 0, -64])
+  });
   function fxBody(c, e) {
     const S = SP.game.S;
     if (!(e.burnT > 0) && !(e.charEnd > S.t) && !(e.beamEnd > S.t)) return;
-    if (e.def.solid) { c.beginPath(); c.arc(e.x, e.y, e.r, 0, TAU); } else poly(c, SHAPES[e.type], e.x, e.y, 1, e.rot);
+    const s = SHAPES[e.type];
+    if (e.def.solid || !s) { c.beginPath(); c.arc(e.x, e.y, e.boss ? 24 : e.r, 0, TAU); }
+    else poly(c, s, e.x, e.y, e.elite ? SP.ARMS.elite.size : 1, e.type === 'leviathan' ? (e.dir || Math.PI / 2) - Math.PI / 2 : e.rot);
     FX.body(c, e, S.t);
   }
+  function elite(c, e, t) {   // goldene Klammern, die den Körper umkreisen
+    c.strokeStyle = GOLD; c.lineWidth = 2; c.lineCap = 'round';
+    for (let i = 0; i < 3; i++) { const a = t * 1.1 + i * TAU / 3; c.beginPath(); c.arc(e.x, e.y, e.r + 7, a, a + 1.25); c.stroke(); art.glow(c, e.x + Math.cos(a + 1.25) * (e.r + 7), e.y + Math.sin(a + 1.25) * (e.r + 7), 4, GOLD, 0.9); }
+  }
+  /* Schräglage beim seitlichen Flug, geglättet; reine Anzeige (e.bk) */
+  function bank(e) { const b = Math.max(-1, Math.min(1, (e.mvx || 0) / 130)); return (e.bk = e.bk === undefined ? b : e.bk + (b - e.bk) * 0.14); }
 
   gfx.drawEnemies = function (c, t) {
     const S = SP.game.S;
-    for (const e of S.enemies) {
-      const col = e.flash > 0 ? '#ffffff' : e.def.color;
-      if (e.burnT > 0) FX.heat(c, e, t);
-      if (e.def.solid) { gfx.drawSolid(c, e, col); continue; }
-      poly(c, SHAPES[e.type], e.x, e.y, 1, e.rot);
-      neon(c, col, e.boss ? 2.6 : 2, e.flash > 0 ? 0.5 : 0.18);
-      if (e.boss) {
-        const pr = 9 + Math.sin(e.t * 4) * 2;
-        c.strokeStyle = '#ffffff'; c.lineWidth = 2; c.beginPath(); c.arc(e.x, e.y, pr, 0, TAU); c.stroke();
-        c.strokeStyle = col; c.lineWidth = 1.5; c.beginPath(); c.arc(e.x, e.y, pr + 8, e.t * 2, e.t * 2 + 4); c.stroke();
-      } else if (e.type === 'schuetze' || e.type === 'panzer') {
-        c.strokeStyle = col; c.lineWidth = 1.5; c.beginPath(); c.arc(e.x, e.y, e.r * 0.4, 0, TAU); c.stroke();
+    c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
+    for (const e of S.enemies) {   // Lichtfäden des Hüters unter allen Körpern
+      if (!e.links) continue;
+      for (const o of e.links) if (!o.dead) {
+        const mx = (e.x + o.x) / 2 + Math.sin(t * 5 + o.x) * 8, my = (e.y + o.y) / 2;
+        c.strokeStyle = e.def.color; c.lineWidth = 1.6; c.globalAlpha = 0.75; c.beginPath(); c.moveTo(e.x, e.y); c.quadraticCurveTo(mx, my, o.x, o.y); c.stroke();
+        c.globalAlpha = 0.55; c.lineWidth = 1.4; c.beginPath(); c.arc(o.x, o.y, o.r + 6, 0, TAU); c.stroke(); c.globalAlpha = 1;
       }
-      if (enemyDraw[e.type]) enemyDraw[e.type](c, e, col, t);
+    }
+    for (const e of S.enemies) {
+      if (e.y < -140) continue;
+      const fl = e.flash > 0 ? (e.boss ? 0.28 : 0.7) : 0;
+      if (e.burnT > 0) FX.heat(c, e, t);
+      if (e.def.solid === 'rock') { gfx.drawSolid(c, e); continue; }
+      if (e.elite) elite(c, e, t);
+      if (e.type === 'stachel' && !e.mode && e.aimT) {   // Ziellinie: erst gestrichelt, eingerastet weiß
+        const lock = e.aimT >= 1.0;
+        c.strokeStyle = lock ? '#ffffff' : e.def.color; c.lineWidth = lock ? 2 : 1; c.globalAlpha = lock ? 0.9 : 0.25 + 0.4 * e.aimT;
+        if (!lock) c.setLineDash([5, 8]);
+        c.beginPath(); c.moveTo(e.x, e.y + 20); c.lineTo(e.x, V.H); c.stroke(); c.setLineDash([]); c.globalAlpha = 1;
+      }
+      c.save(); c.translate(e.x, e.y);
+      if (e.boss) art.boss[e.type](c, e, t, fl);
+      else {
+        if (e.elite) c.scale(SP.ARMS.elite.size, SP.ARMS.elite.size);
+        if (e.rot && !e.def.solid) c.rotate(e.rot);
+        art.enemy[e.type](c, e, t, fl, e.rot ? 0 : bank(e));
+      }
+      c.restore(); c.globalAlpha = 1;
+      if (e.arm) gfx.drawArm(c, e, t);
       fxBody(c, e);
     }
+    c.lineCap = 'butt'; c.lineJoin = 'round';
   };
   gfx.fxBody = fxBody;
 })();

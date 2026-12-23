@@ -21,7 +21,7 @@
   function terrainBusy() { return G.S.ter.length > 0 || G.S.terI < G.S.terQ.length; }
   function addGun(host, ox, oy, mid) {
     const e = sys.spawnEnemy('geschuetz', host.x + ox, host.y + oy);
-    e.host = host; e.ox = ox; e.oy = oy; e.mid = mid; e.ang = mid == null ? Math.PI / 2 : mid; e.fireT = rand(0.8, 1.6);
+    e.host = host; e.ox = ox; e.oy = oy; e.mid = mid; e.ang = mid == null ? Math.PI / 2 : mid; e.fireT = rand(0.8, 1.6); sys.armRoll(e);
     return e;
   }
   function startTerrain(d) {

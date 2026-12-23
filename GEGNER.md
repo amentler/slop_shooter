@@ -2,9 +2,9 @@
 
 Stand: 23.12.2026. Verfasst vom Gegnerdesign-Agenten nach Lektüre von `js/data.js` (`SP.ENEMIES`, `SP.BOSSES`, `SP.TERRAIN`, `SP.LEVELS`), `js/game.js` (`G.start`, `spawnEnemy`, `update`, `enemyAI`, `bossAI`, `kill`, `hurt`, `enemyDraw`), `ARCHITEKTUR.md`, `VFX.md` und `QM.md`. Nichts davon wurde gespielt oder im Bild gesehen; alle Zahlen sind Startwerte **[V]** für Balancing und Auftraggeber.
 
-Dieses Dokument ändert keinen Code. Es legt fest: 15 normale Gegnertypen, Gruppen und Formationen als Daten, 5 Zwischengegner, ihre Verteilung auf die sechs Missionen und sechs Aufgaben für Umsetzer.
+**Was gebaut ist, steht in Abschnitt 8**; die Abschnitte 1 bis 7 sind der Entwurf davor. Der Entwurf legt fest: 15 normale Gegnertypen, Gruppen und Formationen als Daten, 5 Zwischengegner, ihre Verteilung auf die sechs Missionen und sechs Aufgaben für Umsetzer.
 
-Inhalt: 1 Bestandsaufnahme · 2 Die 15 normalen Typen · 3 Gruppen und Formationen · 4 Zwischengegner · 5 Verteilung auf die Missionen · 6 Aufgaben · 7 Offene Entscheidungen
+Inhalt: 1 Bestandsaufnahme · 2 Die 15 normalen Typen · 3 Gruppen und Formationen · 4 Zwischengegner · 5 Verteilung auf die Missionen · 6 Aufgaben · 7 Offene Entscheidungen · 8 Gebaut
 
 ---
 
@@ -396,3 +396,65 @@ Gemeinsames:
 - die Leistung auf einem echten Handy mit Formation, Zwischengegner und vielen Geschossen.
 
 Nicht geprüft: Alles in diesem Dokument ist aus dem Code abgeleitet. Kein Wert wurde simuliert, kein Bild gesehen.
+
+---
+
+## 8. Gebaut: neue Gestalten, Bosse, Waffenträger und Beute
+
+Stand 23.12.2026. Vorgabe des Auftraggebers: Gegner und Endgegner sollen sich deutlich unterscheiden, coole Waffen benutzen, die auch der Spieler hat, und genau diese fallen lassen. Dieser Abschnitt beschreibt, was im Spiel ist; die Abschnitte 1 bis 7 sind der ältere Entwurf.
+
+### 8.1 Dateien
+
+| Datei | Inhalt |
+|---|---|
+| `js/gfx/enemy-art.js` | Gestalt der normalen Gegner aus vorgerenderten Teilen, Schräglage, Malhilfen |
+| `js/gfx/boss-art.js` | Gestalt der sechs Bosse mit Schäden je Phase |
+| `js/gfx/enemy-shots.js` | Geschossformen, Strahlen, Fäden, montierte Waffen, Zeichen für Wirkungen |
+| `js/game/hits.js` | Trefferflächen aus mehreren Kreisen (`sys.setHits`, `near`, `ray`) |
+| `js/game/enemy-weapons.js` | Waffen laden, ankündigen, abfeuern; Strahlen (`S.ebeams`); Beute; Elite |
+| `js/data/arms.js` | alle Werte: wer trägt was, Schaden, Ankündigung, Quoten, Wirkungen |
+| `js/data/encounters.js` | zusätzliche Wellen mit neuen Typen und Elitegegnern |
+| `js/model/foes.js` | `SP.gegnerTauglich`, `SP.gegnerDrop` (Namen wie in `WAFFEN.md` 5.6) |
+| `tools/gegner/` | Gegnerschau: Farbblatt, Schattenrisse, Flugbilder, Bildzeit |
+
+### 8.2 Bosse
+
+| Boss | Gestalt und Farbe | Bewegung | Angriffe | Schäden | Waffen |
+|---|---|---|---|---|---|
+| Goliath | breiter Panzerkreuzer mit zwei Drehtürmen, orange | träge | Turmsalven; Breitseite, deren Lücke an dunklen Stückpforten vorher zu sehen ist; Kanone im Bug | Platte reißt ab, linker Turm brennt aus | Flak-Batterie 2, Kanone 2 |
+| Hydra | drei Schlangenhälse mit Köpfen, giftgrün | pendelt, Köpfe einzeln | jeder Kopf feuert seine Waffe; Biss auf markierter Bahn | je Phase platzt ein Kopf | Thermallanze 2, zwei Blasen-Fusionen 2 |
+| Leviathan | gegliederter Wal, tiefblau | schwimmt Bögen, der Leib versperrt den Raum | Sonarring mit Lücke, schwenkender Maulstrahl, Plasmakugeln; Licht läuft vorher zum Maul | Glieder brechen auf | Breitbandstrahl 3, Plasma-Repetierer 3 |
+| Arachne | kleiner gestreifter Leib auf acht Beinen, gelb | huscht ruckweise | Netz aus Knoten und Fäden (Knoten zerschießen löst den Faden), Scharfschuss mit Ziellinie | verliert Beine | Präzisionsschuss 4, Hitzestrahl 4 |
+| Matriarchin | Blütenkelch, magenta | dreht sich, öffnet und schließt | zu: unverwundbar, Brut und Vorhang; offen: Spiralarme, Feuerstoß, Suchschwarm | 6, 4, 2 Blätter; schließt am Ende nicht mehr | Feuersturm 5, Drohnenschwarm 5 |
+| Erebos | schwarzer Kern in drei gegenläufigen Ringen, rot | langsam | Lücken richten sich aus, dann Sonnenlanze; Geschossarme, Wände, Nova | Ringbögen brechen weg | Sonnenlanze 6, Nova-Salve 6 |
+
+### 8.3 Normale Gegner
+
+- Alle Typen sind neu gezeichnet: Drohne (Greifklauen), Jäger (Sichel), Schütze (Auge in drei Klingen), Kamikaze (Torpedo), Panzer (Rammbock mit Seitenplatten), Querläufer (Schwinge), Minenleger (Käfer), Bollwerk (Muschel), Spalter (zwei Hälften mit Plasmanaht), Brutschiff (Qualle), Stachel (Nadel), Geschütz.
+- Neu im Spiel: **Elster** (ab Mission 2) stiehlt kleine Upgrades, nie Waffen, und gibt sie beim Abschuss zurück. **Hüter** (ab 3) schützt die drei nächsten Gegner, sie nehmen nur 35 % Schaden. **Koppler** (ab 4) ist ein Paar mit Lichtbogen.
+- **Elitegegner**: 1,3-fach groß, 2,4-faches Leben, goldene Klammern, immer bewaffnet. Ein bis drei je Mission.
+- Schmuckteile (Beine, Fäden, Halsdornen, Wurzeln) sind dünn und dunkel und haben keine Trefferfläche.
+
+### 8.4 Waffen und Beute
+
+- Wer trägt: `SP.ARMS.carry` je Mission und Typ mit Anteil. Die Waffe sitzt sichtbar am Körper, ihr Geschoss sieht aus wie beim Spieler und hat zusätzlich einen roten Rand.
+- Ankündigung: Mündung lädt in Waffenfarbe auf (0,5 bis 1,3 s); Gewehr, Strahl, Flamme und Aufladung zeigen auch die Richtung. Nach 62 % der Zeit rastet die Richtung ein.
+- Der Schaden hängt nicht vom Waffenschaden des Spielers ab, sondern steht je Art in `SP.ARMS.dmg`.
+- Beute: Bosse lassen immer zwei ihrer Waffen fallen, Elitegegner zu 80 %, größere Träger zu 22 %, kleine zu 8 %. Ein Träger lässt nie eine fremde Waffe fallen. Freie Waffendrops sind dafür seltener (15 statt 50 %).
+- Stufe: nur, was in der Mission fallen darf, und nie über der getragenen. Laser 3 in Mission 4 fällt als Stufe 2 (50 %), 1 (38 %) oder 3 (12 %).
+- Abweichung von `WAFFEN.md` 5.6: Dort lässt jeder Träger sicher fallen und Träger sind selten. Hier tragen mehr Gegner eine Waffe, dafür fällt sie bei kleinen selten. Zwischengegner gibt es noch nicht.
+
+### 8.5 Wirkung von Treffern
+
+Das Feld `hit: { push, stun, root }` steht an Geschossen, Strahlen und Gegnern und wird mit dem Schaden weitergereicht (`sys.hurt(schaden, quelle)`). push = Stärke (1 = kräftig), stun und root in Sekunden. Was es bewirkt, legt `js/game/impact.js` fest (nicht Teil dieses Pakets).
+
+| Angriff | Wirkung | Zeichen |
+|---|---|---|
+| Breitseite des Goliath, Kanonenschüsse, Rammen von Panzer, Kamikaze, Stachel, Goliath, Hydra | Stoß 0,7 bis 1,5 | weiße Doppelwinkel vor dem Geschoss |
+| Lichtbogen des Kopplers, Ionenlanze, Sonnenlanze des Erebos | Betäubung 0,35 bis 0,5 s | gelbe Blitzzacken |
+| Fäden der Arachne | Festhalten 0,6 s | hellblaue Kristalle auf der Warnlinie |
+
+### 8.6 Offen
+
+- Klette, Gruppen und Formationen (Abschnitt 3) und die fünf Zwischengegner (Abschnitt 4).
+- Todeseffekte der neuen Typen Elster, Koppler, Hüter und Netzknoten in der Tabelle der Todesarten.
