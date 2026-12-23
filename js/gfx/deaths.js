@@ -17,14 +17,15 @@
 (function () {
   'use strict';
   const SP = window.SP, FX = SP.fx, gfx = SP.gfx, poly = gfx.poly, SHAPES = gfx.SHAPES, TAU = Math.PI * 2;
-  const fr = FX.fr;
+  const fr = FX.fr, GOLD = '#ffd84d';
 
   const MAP = {
     drone: 'verpuffen', jaeger: 'ausbrennen', schuetze: 'dematerialisieren', kamikaze: 'knall', panzer: 'mehrfach',
     querlaeufer: 'ausbrennen', minenleger: 'mehrfach', mine: 'knall', bollwerk: 'implodieren', spalter: 'zersplittern',
     scherbe: 'zersplittern', brutschiff: 'mehrfach', stachel: 'zersplittern', meteor: 'broeckeln', geschuetz: 'knall',
+    koppler: 'implodieren', elster: 'dematerialisieren', hueter: 'dematerialisieren', knoten: 'zersplittern',
     /* geplant (GEGNER.md) */
-    klette: 'verpuffen', koppler: 'implodieren', elster: 'dematerialisieren', hueter: 'dematerialisieren', spuerer: 'knall',
+    klette: 'verpuffen', spuerer: 'knall',
     sichel: { art: 'mehrfach', fin: 'zersplittern' }, rottenfuehrer: { art: 'mehrfach', fin: 'ausbrennen' }, koecher: 'mehrfach',
     brennglas: { art: 'mehrfach', fin: 'zersplittern' }, strudel: { art: 'mehrfach', fin: 'implodieren' },
     /* Bosse: Kette, großer Knall und ein eigener Ausklang; weg = Reihenfolge der Kette über den Rumpf */
@@ -37,6 +38,14 @@
     const m = has(MAP, type) ? MAP[type] : r <= 11 ? 'verpuffen' : r < 20 ? 'knall' : 'mehrfach';
     return typeof m === 'string' ? { art: m } : m;
   }
+  /* Elitegegner: erst eine Kette von Explosionen, dann der Ausklang ihres Typs; dazu goldene Ringe (finale). */
+  function eliteEntry(m) { return m.art === 'mehrfach' ? m : { art: 'mehrfach', fin: m.art === 'knall' ? undefined : m.art }; }
+  /* Umrisse der Typen, die in SHAPES keinen haben: regelmäßiger Stern aus n Punkten mit den Radien rs im Wechsel */
+  function star(n, rs, rot) { const p = []; for (let i = 0; i < n; i++) { const a = (rot || 0) + i / n * TAU, d = rs[i % rs.length]; p.push(Math.cos(a) * d, Math.sin(a) * d); } return p; }
+  const OUTLINE = {
+    schuetze: star(9, [19, 17, 11]), mine: star(16, [12.5, 7]), geschuetz: star(8, [14], TAU / 16), hueter: star(18, [18, 16.5, 16.5]),
+    koppler: star(16, [16, 15.5, 7.5, 15.5]), knoten: star(12, [10.5, 6]), matriarchin: star(12, [82, 42]), erebos: star(16, [25])
+  };
 
   const CAP = [14, 28, 48];      // gleichzeitige Hüllen je Qualitätsstufe; darüber nur ein kurzer Ring
   /* Einzige Stelle, die über volle (true) oder knappe Fassung entscheidet – hier später ein gemeinsames Budget anschließen.
@@ -63,7 +72,7 @@
   }
   function geo(type, r) {
     const g0 = GEO[type]; if (g0) return g0;
-    let p = SHAPES[type];
+    let p = SHAPES[type] || OUTLINE[type];
     if (!p) { p = []; const n = 9; for (let i = 0; i < n; i++) { const a = i / n * TAU, d = r * (0.85 + 0.25 * RN[i + 40]); p.push(Math.cos(a) * d, Math.sin(a) * d); } }
     let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
     for (let i = 0; i < p.length; i += 2) { x0 = Math.min(x0, p[i]); x1 = Math.max(x1, p[i]); y0 = Math.min(y0, p[i + 1]); y1 = Math.max(y1, p[i + 1]); }
@@ -85,6 +94,35 @@
     }
     return (GEO[type] = { p: p, g: g, cells: cells, parts: parts, x0: x0, x1: x1, y0: y0, y1: y1, r: r });
   }
+  /* Boss: Er hat viele bewegte Teile (Köpfe, Glieder, Beine, Blätter, Ringe). Deshalb ein Abbild seiner Gestalt im Augenblick
+     des Todes; Felder und Splitter kommen aus dem Abbild, der Umriss p (Risse, Ausklang) vom Hauptkörper. */
+  let snaps = 0;
+  function snapshot(e) {
+    const o = Object.assign({ t: 1, phase: 1, hp: 1, maxhp: 1, rot: 0 }, e), H = Math.min(260, Math.max(e.hr || 0, e.def.r * 1.6) + 34), z = dens(), col = e.def.color;
+    const t = sheet(H * 2 * z, H * 2 * z), d = sheet(H * 2 * z, H * 2 * z), c = t.getContext('2d'), k = d.getContext('2d'), F = 8, n = Math.ceil(H * 2 / F), m = sheet(n, n), q = m.getContext('2d');
+    c.setTransform(z, 0, 0, z, H * z, H * z); gfx.art.boss[e.type](c, o, o.t, 0);
+    k.drawImage(t, 0, 0); k.globalCompositeOperation = 'source-atop'; k.fillStyle = mix(col, '#0a0a12', 0.85); k.globalAlpha = 0.72; k.fillRect(0, 0, d.width, d.height);
+    q.drawImage(t, 0, 0, n, n);
+    const px = q.getImageData(0, 0, n, n).data, on = function (i, j) { return i >= 0 && j >= 0 && i < n && j < n && px[(j * n + i) * 4 + 3] > 90; };
+    const cells = [], parts = []; let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) if (on(i, j)) {
+      const x = (i + 0.5) * F - H, y = (j + 0.5) * F - H; cells.push(x, y);
+      x0 = Math.min(x0, x - F / 2); x1 = Math.max(x1, x + F / 2); y0 = Math.min(y0, y - F / 2); y1 = Math.max(y1, y + F / 2);
+    }
+    if (!cells.length) { cells.push(0, 0); x0 = y0 = -F; x1 = y1 = F; }
+    /* Platten: grobes Raster mit verschobenen Ecken, nur wo der Körper ist */
+    const G = Math.max(2, Math.round(Math.sqrt(cells.length / 2 / 34))), J = function (i, j, s) { return (RN[(i * 31 + j * 17 + s) & 255] - 0.5) * 0.75 * G * F; };
+    for (let j = 0; j < n; j += G) for (let i = 0; i < n; i += G) {
+      let h = 0; for (let v = 0; v < G; v++) for (let u = 0; u < G; u++) if (on(i + u, j + v)) h++;
+      if (h < G * G * 0.3) continue;
+      const X = (i + G / 2) * F - H, Y = (j + G / 2) * F - H, w = G * F / 2;
+      parts.push({ x: X, y: Y, q: [[0, 0], [1, 0], [1, 1], [0, 1]].reduce(function (a, v) { return a.concat((v[0] * 2 - 1) * w + J(i / G + v[0], j / G + v[1], 0), (v[1] * 2 - 1) * w + J(i / G + v[0], j / G + v[1], 9)); }, []) });
+    }
+    if (!parts.length) parts.push({ x: 0, y: 0, q: [-8, -8, 8, -8, 8, 8, -8, 8] });
+    const ro = e.type === 'leviathan' && o.dir !== undefined ? o.dir - Math.PI / 2 : 0, cs = Math.cos(ro), sn = Math.sin(ro), s = geo(e.type, e.def.r).p, p = [];
+    for (let i = 0; i < s.length; i += 2) p.push(s[i] * cs - s[i + 1] * sn, s[i] * sn + s[i + 1] * cs);
+    return { id: 'boss' + (++snaps), p: p, g: F, cells: cells, parts: parts, x0: x0, x1: x1, y0: y0, y1: y1, r: e.def.r, img: t, dark: d, H: H, dx: cs, dy: sn };
+  }
   function mix(a, b, k) {   // Farbe zwischen a und b
     const key = a + b + k; if (MIX[key]) return MIX[key];
     let s = '#';
@@ -99,7 +137,7 @@
   function add(kind, src, o) {
     const K = KINDS[kind];
     if (list.length >= CAP[FX.q]) { FX.ring(src.x, src.y, src.r * 1.8, src.col, 0.25, { lw: 2 }); return null; }
-    const g = geo(src.type, src.r), b = { k: K, kind: kind, x: src.x, y: src.y, r: src.r, s: src.s, rot: src.rot, vr: 0, vx: src.vx, vy: src.vy, col: src.col, g: g, src: src,
+    const g = src.geo || geo(src.type, src.r / src.s), b = { k: K, kind: kind, x: src.x, y: src.y, r: src.r, s: src.s, rot: src.rot, vr: 0, vx: src.vx, vy: src.vy, col: src.col, g: g, src: src,
       full: full(src), t: 0, dur: K.dur * (src.r > 34 ? 1.7 : src.r > 25 ? 1.3 : 1), i: FX.rand() * 256 | 0, a: 0, n: 0 };
     if (o) Object.assign(b, o);
     if (K.start) K.start(b);
@@ -114,7 +152,7 @@
   const dens = function () { return Math.max(1, Math.min(2, gfx.view.scale || 1)); };   // Bildpunkte je Spieleinheit
   function sheet(w, h) { const t = document.createElement('canvas'); t.width = Math.max(1, Math.ceil(w)); t.height = Math.max(1, Math.ceil(h)); return t; }
   function atlas(b, fill, fillA, edge, lw) {
-    const key = 'a' + b.src.type + fill + fillA + edge; if (SHEETS[key]) return SHEETS[key];
+    const key = 'a' + (b.g.id || b.src.type) + fill + fillA + edge; if (SHEETS[key]) return SHEETS[key];
     const ps = b.g.parts, z = dens(); let m = 0;
     for (const P of ps) for (let j = 0; j < P.q.length; j += 2) m = Math.max(m, Math.abs(P.q[j]), Math.abs(P.q[j + 1]));
     m += lw + 1;
@@ -141,10 +179,10 @@
   /* Bildfolge einer Hülle: K.frames Bilder von K.draw, einmal je Typ und Farbe gezeichnet, danach ein drawImage je Bild.
      K.box(r) = halbe Breite, Höhe oben, Höhe unten. Boss und gedrehte Körper ohne K.turn werden direkt gezeichnet. */
   function book(b) {
-    const K = b.k, key = b.kind + b.src.type + b.col; if (SHEETS[key]) return SHEETS[key];
+    const K = b.k, key = b.kind + b.src.type + b.col + b.s; if (SHEETS[key]) return SHEETS[key];
     const x = K.box(b.r), z = dens(), w = Math.ceil(x[0] * 2 * z), h = Math.ceil((x[1] + x[2]) * z), t = sheet(w * K.frames, h), c = t.getContext('2d');
     for (let i = 0; i < K.frames; i++) {
-      const u = (i + 0.5) / K.frames, p = Object.assign({}, b, { x: 0, y: 0, rot: 0, s: 1, i: 0, hit: 0, t: u * b.dur });
+      const u = (i + 0.5) / K.frames, p = Object.assign({}, b, { x: 0, y: 0, rot: 0, i: 0, hit: 0, t: u * b.dur });
       c.save(); c.beginPath(); c.rect(w * i, 0, w, h); c.clip();
       c.setTransform(z, 0, 0, z, w * i + w / 2, x[1] * z);
       K.draw(c, p, u); c.restore();
@@ -323,7 +361,7 @@
         const cl = b.g.cells, m = cl.length / 2, at = [], step = m / b.num;
         for (let i = 0; i < b.num; i++) { const j = Math.min(m - 1, (i + FX.rand()) * step | 0) * 2; at.push([cl[j], cl[j + 1]]); }
         const w = b.src.weg;
-        if (w === 'laengs') at.sort(function (p, q) { return p[1] - q[1]; });
+        if (w === 'laengs') { const g = b.g, ax = -(g.dy || 0), ay = g.dx || 1; at.sort(function (p, q) { return p[0] * ax + p[1] * ay - q[0] * ax - q[1] * ay; }); }   // vom Schwanz zum Bug
         else if (w === 'seiten') at.sort(function (p, q) { return p[0] - q[0]; }).sort(function (p, q) { return Math.abs(q[0]) - Math.abs(p[0]); });
         else if (w === 'innen') at.sort(function (p, q) { return (q[0] * q[0] + q[1] * q[1]) - (p[0] * p[0] + p[1] * p[1]); });
         else for (let i = at.length - 1; i > 0; i--) { const j = FX.rand() * (i + 1) | 0, h = at[i]; at[i] = at[j]; at[j] = h; }
@@ -342,9 +380,17 @@
         const j = calm ? 0 : (0.5 + 1.8 * u) * (b.src.boss ? 1.6 : 1), x = b.x, y = b.y;
         b.x += Math.sin(b.t * 91) * j; b.y += Math.cos(b.t * 77) * j; b.hit = Math.max(0, b.hit - 0.12);
         c.globalCompositeOperation = 'lighter'; FX.glow(c, b.x, b.y, b.r * (1.3 + 0.5 * u), '#ff6a1e', 0.12 + 0.3 * u); c.globalCompositeOperation = 'source-over';
-        body(c, b, 1); c.lineJoin = 'round';   // dunkler, toter Rumpf ohne Neonkante
-        c.globalAlpha = 0.95; c.fillStyle = mix(b.col, '#0a0a12', 0.8); c.fill();
-        c.globalAlpha = 0.55 + 0.4 * b.hit; c.strokeStyle = b.hit > 0.5 ? '#ffe9b0' : mix(b.col, '#3a1a10', 0.45); c.lineWidth = 2; c.stroke();
+        c.lineJoin = 'round';   // dunkler, toter Rumpf ohne Neonkante
+        if (b.g.dark) {   // Boss: sein Abbild, bei jeder Explosion flackert es noch einmal auf
+          const H = b.g.H; c.translate(b.x, b.y); c.rotate(b.rot);
+          c.globalAlpha = 1; c.drawImage(b.g.dark, -H, -H, H * 2, H * 2);
+          if (b.hit > 0) { c.globalAlpha = 0.6 * b.hit; c.drawImage(b.g.img, -H, -H, H * 2, H * 2); }
+          c.rotate(-b.rot); c.translate(-b.x, -b.y);
+        } else {
+          body(c, b, 1);
+          c.globalAlpha = 0.95; c.fillStyle = mix(b.col, '#0a0a12', 0.8); c.fill();
+          c.globalAlpha = 0.55 + 0.4 * b.hit; c.strokeStyle = b.hit > 0.5 ? '#ffe9b0' : mix(b.col, '#3a1a10', 0.45); c.lineWidth = 2; c.stroke();
+        }
         c.globalCompositeOperation = 'lighter'; c.strokeStyle = u > 0.7 ? '#fff2b0' : '#ff8a3d';   // glühende Risse wachsen vom Kern nach außen
         c.globalAlpha = 0.9; c.lineWidth = b.src.boss ? 2.6 : 1.6; cracks(c, b, 1, 0.25 + 0.75 * u); c.stroke();
         FX.glow(c, b.x, b.y, b.r * (0.25 + 0.55 * u * u), '#ffb03d', 0.15 + 0.7 * u * u); c.globalCompositeOperation = 'source-over';
@@ -384,6 +430,7 @@
   function finale(src, b) {
     if (b) { src.x = b.x; src.y = b.y; src.rot = b.rot; src.vx = b.vx; src.vy = b.vy; }
     const boss = src.boss, x = src.x, y = src.y, col = src.col;
+    if (b && src.elite) { FX.ring(x, y, src.r * 4, GOLD, 0.45, { lw: 3 }); FX.ring(x, y, src.r * 2.6, GOLD, 0.6, { lw: 1.6 }); }
     if (b && src.fin === 'implodieren') { add('implodieren', src, { big: true }); return; }
     if (boss) {
       FX.boom(x, y, col, 4, 36, { ringMax: 420, flash: 0.08, shake: calm ? 0.1 : 14, stop: 0.12, chain: false, quiet: calm });   // quiet: kein Bildblitz
@@ -399,11 +446,16 @@
 
   /* ---------- Aufruf aus dem Spiel ---------- */
   function die(e) {
-    const m = entry(e.type, e.r), fire = e.burnT > 0, solid = e.def.solid, st = FX.stageOf(e.r);
+    const m = e.elite ? eliteEntry(entry(e.type, e.r)) : entry(e.type, e.r), fire = e.burnT > 0, solid = e.def.solid, st = FX.stageOf(e.r);
     let art = m.art;
     if (fire && (art === 'verpuffen' || art === 'dematerialisieren')) art = 'ausbrennen';   // brennend gestorben: brennt aus
-    const v = 0.55, src = { type: e.type, x: e.x, y: e.y, r: e.r, col: e.def.color, rot: e.rot || 0, s: 1, vx: clamp(e.mvx * v, 90), vy: clamp(e.mvy * v, 90),
+    const v = 0.55, src = { type: e.type, x: e.x, y: e.y, r: e.r, col: e.def.color, rot: e.rot || 0, s: e.elite ? SP.ARMS.elite.size : 1, elite: !!e.elite, vx: clamp(e.mvx * v, 90), vy: clamp(e.mvy * v, 90),
       st: Math.min(4, solid === 'turret' ? 2 : fire ? st + 1 : st), fire: fire, boss: !!e.boss, barrel: solid === 'turret', ang: e.ang, fin: m.fin, weg: m.weg };
+    if (e.boss && gfx.art.boss[e.type]) {
+      src.geo = snapshot(e); src.rot = 0;
+      if (e.type === 'erebos') src.r = 40;   // Kern: Die Ringe zerspringen in der Kette, zusammen stürzt nur er
+    }
+    if (src.elite) FX.ring(e.x, e.y, e.r * 2, GOLD, 0.3, { lw: 2.4 });
     if (solid === 'rock') { src.col = '#ffb27a'; src.s = e.r / geo(e.type, e.r).r; }
     if (art !== 'knall' && art !== 'mehrfach') shake(e.r >= 16 ? 3 : 2);
     if (!add(art, src) && e.boss) finale(src, 0);   // voll: der Boss bekommt trotzdem seinen Knall
@@ -412,7 +464,7 @@
   FX.killPlain = FX.kill;   // schlichte Fassung aus fx.js, für den Vergleich in js/ui/deathtest.js
   FX.kill = function (e) { if (!muted) die(e); };
   FX.bossBoom = function (x, y, color, e) {
-    if (!muted) die(e || { type: 'goliath', def: { color: color }, x: x, y: y, r: 46, boss: true });
+    if (!muted) die(e || { type: 'goliath', def: { color: color, r: 60 }, x: x, y: y, r: 60, boss: true });
   };
 
   /* Einhängen in den Ablauf von js/gfx/fx.js, ohne die Datei zu ändern. */
@@ -458,16 +510,19 @@
       ok('Todesarten: unbekannter Typ nach Größe', good(D.kindOf('?', 9)) && good(D.kindOf('?', 15)) && D.kindOf('?', 30) === 'mehrfach');
       const c = document.createElement('canvas').getContext('2d'), rng = SP.rng, mr = Math.random, q = FX.q; let drawn = 0, calls = 0;
       SP.rng = Math.random = function () { calls++; return 0.5; };
-      for (const t of types.concat('unbekannt')) for (let k = 0; k < 2; k++) {
-        const d = SP.ENEMIES[t] || SP.BOSSES[t] || { r: 25, color: '#ffffff' }, e = { type: t, def: d, r: d.r, x: 200, y: 300, burnT: k, boss: !!SP.BOSSES[t] };
+      const elites = Object.keys(SP.ARMS.mount);
+      const noShape = Object.keys(SP.ENEMIES).filter(function (t) { return t !== 'meteor' && !SHAPES[t] && !OUTLINE[t]; });
+      ok('Todesarten: jeder Gegner hat seinen Umriss' + (noShape.length ? ' (' + noShape.join(', ') + ')' : ''), !noShape.length);
+      for (const t of types.concat('unbekannt', elites.map(function (t) { return '+' + t; }))) for (let k = 0; k < 2; k++) {
+        const el = t[0] === '+', id = el ? t.slice(1) : t, d = SP.ENEMIES[id] || SP.BOSSES[id] || { r: 25, color: '#ffffff' }, e = { type: id, def: d, elite: el, r: d.r * (el ? SP.ARMS.elite.size : 1), x: 200, y: 300, burnT: k, boss: !!SP.BOSSES[t] };
         FX.clear(); if (e.boss) FX.bossBoom(e.x, e.y, d.color, e); else FX.kill(e);
-        if (list.length) drawn++;
+        if (list.length && (!el || (list[0].kind === 'mehrfach' && list[0].s === SP.ARMS.elite.size))) drawn++;
         for (let i = 0; i < 260; i++) { FX.update(1 / 60); if (i % 6 === 0) FX.drawBodies(c); }
         if (list.length) drawn = -999;
       }
       FX.clear(); FX.quality(0); for (let i = 0; i < 60; i++) FX.kill({ type: 'brutschiff', def: SP.ENEMIES.brutschiff, r: 24, x: 200, y: 300, burnT: 0 });
       const n = list.length; FX.clear(); FX.quality(q); SP.rng = rng; Math.random = mr;
-      ok('Todesarten: jede läuft durch und endet, ohne Zufall des Spiels; Obergrenze hält', drawn === (types.length + 1) * 2 && calls === 0 && n === CAP[0]);
+      ok('Todesarten: jede läuft durch und endet, ohne Zufall des Spiels; Obergrenze hält', drawn === (types.length + 1 + elites.length) * 2 && calls === 0 && n === CAP[0]);
     }
   };
 })();

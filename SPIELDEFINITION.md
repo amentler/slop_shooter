@@ -178,7 +178,7 @@ Gebaut sind heute diese Typen. [V] Das Leben ist der Grundwert vor dem Faktor de
 | Stachel | 10 | 12 | richtet sich oben aus, rastet ein und stürzt senkrecht herab |
 | Meteorit (zerstörbar) | 26 | 2 | Teil eines Meteoritenfelds; Leben hängt von der Größe ab |
 | Geschütz | 60 | 22 | sitzt auf Gangwand oder Waffenplattform und dreht das Rohr zum Schiff |
-| Elster | 26 | 24 | stiehlt kleine Upgrades und flieht nach oben; gibt sie beim Abschuss zurück |
+| Elster | 26 | 24 | stiehlt kleine Upgrades und flieht nach oben; nimmt nie Besitz und lässt die Beute immer zurück: beim Abschuss sofort, beim Entkommen fällt sie von oben wieder ins Bild |
 | Hüter | 34 | 26 | hält sich hinten und schützt die drei nächsten Gegner |
 | Koppler | 32 | 18 | Paar mit Lichtbogen dazwischen; fällt einer, stürzt der andere ab |
 | Netzknoten | 9 | 1 | nur bei Arachne: hält die Fäden des Netzes |
@@ -454,6 +454,8 @@ Geräte liegen als Gegenstände im Lager und stecken in Fassungen am Schiff. Ein
 ### Fusion
 
 - [A] Verschiedene Waffen lassen sich kombinieren, auch drei. Fusionen verbrauchen die Ausgangswaffen und lassen sich wieder zerlegen.
+- [A] Das Ergebnis eines Kombinierens wird direkt eingebaut, ohne es im Lager zu suchen: Nach dem Bauen erscheint ein Ergebnisblatt mit „Einbauen“ für die nächste freie Fassung. Sind alle belegt, zeigt es je Fassung Schaden und Hitze alt → neu, ein Tipp tauscht; die alte Waffe kommt ins Lager.
+- [V] War eine Zutat ausgerüstet, übernimmt das Ergebnis ihre Fassung. Leer gewordene Fassungen nennt das Blatt, auch bei geparkten Schiffen. Kombinieren und Einbauen lassen sich direkt danach zurücknehmen. Bleibt das Ergebnis liegen, steht es vorn im Lager mit der Marke „Neu“.
 - [A] Eine Fusion bringt zusätzliche Eigenschaften, und keine zwei Waffen haben dieselben Eigenschaften in ähnlicher Stärke. Das Ergebnis hängt nur von den Zutaten ab, nicht von der Reihenfolge. [V] Eigenschaften der Zutaten werden höchstens schwächer; nur Brand und Kälte verschwinden, wenn Feuer auf Eis trifft (`WAFFEN.md`, Abschnitt 2.7).
 - [A] Die Fusionsregeln sind eine Rangfolge. Was keinen Sinn ergibt, geht nicht.
 - [A] Fusion kostet nichts. [V] Auch Verschmelzen, Teilen und Zerlegen sind kostenlos.

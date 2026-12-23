@@ -296,13 +296,13 @@ body.dragging [data-drop]:not([data-drop="inv"]) { border-style: dashed; }
   padding-bottom: max(10px, env(safe-area-inset-bottom)); }
 .dock.narrow .detail.none, .dock.short .detail.none { display: none; }
 /* Blatt einer Waffe am Handy: Schiffsbucht und Raster geben Platz ab, damit Stufe, Feuerrate und Krit samt Preis ohne Rollen zu sehen sind */
-.dock.narrow:has(.detail.waffe) .dock-bay { flex-basis: clamp(195px, 26vh, 300px); }
-.dock.narrow .detail.waffe { max-height: min(100%, max(275px, 76%)); }
-.dock.narrow .detail.waffe .btns:first-of-type { margin: 6px 0 4px; }
+.dock.narrow:has(.detail.waffe) .dock-bay, .dock.narrow:has(.detail.kombi) .dock-bay { flex-basis: clamp(195px, 26vh, 300px); }
+.dock.narrow .detail.waffe { max-height: min(calc(100% - 24px), max(275px, 76%)); }
+.dock.narrow .detail.waffe .btns.top { margin: 6px -34px 4px 0; }
 .dock .detail .uprow { margin: 4px -34px 4px 0; }
 .dock .detail .uprow.two { display: grid; grid-template-columns: 1fr auto auto; gap: 0 6px; }
 .dock .uprow.two b { align-self: end; } .dock .uprow.two .dim { grid-area: 2 / 1; min-width: 0; align-self: start; line-height: 1.2; }
-.dock .uprow.two .btn { grid-row: 1 / 3; }
+.dock .uprow.two .btn { grid-row: 1 / 3; min-height: 44px; }
 /* beim Ziehen weicht das Blatt: das Raster darunter ist dann ganz als Ziel zu sehen */
 body.dragging .dock.narrow .detail, body.dragging .dock.short .detail { display: none; }
 .dock.mid:not(.short) .detail { flex: 0 0 236px; border-top: 1px solid rgba(var(--c-main-rgb),.2); }
@@ -374,11 +374,9 @@ body:has(#scr-panel.on[data-view="werkstatt"]) #toast { bottom: auto; top: calc(
 .b-msg.warn { color: var(--c-warn); }
 .b-msg.ok > b:first-child { color: var(--c-ok); }
 .b-cmp { color: var(--c-dim); } .b-msg .b-cmp b { color: var(--c-text-hi); }
-.bench.reveal .b-out { animation: brev .75s cubic-bezier(.2,1.5,.4,1); }
-.bench.reveal .b-out.fresh { box-shadow: 0 0 30px 2px var(--tint), 0 0 70px -6px var(--c-text-hi), inset 0 0 16px -6px var(--tint); }
 @keyframes brev { 0% { transform: scale(.3) rotate(-14deg); filter: brightness(3.5); } 55% { transform: scale(1.14); filter: brightness(1.7); } 100% { transform: none; filter: none; } }
 @keyframes bq { from { opacity: .65; transform: scale(.94); } to { opacity: 1; transform: scale(1.06); } }
-@media (prefers-reduced-motion: reduce) { .bench.reveal .b-out, .b-out.s-unknown .q { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .b-out.s-unknown .q { animation: none; } }
 /* rollender Teil (Raster bzw. Rezeptbuch) und fester Hauptknopf */
 .b-scroll { flex: 1 1 0; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 8px 10px; }
 .dock.wide .b-scroll:empty { display: none; }
@@ -471,6 +469,67 @@ body:has(#scr-panel.on[data-view="werkstatt"]) #toast { bottom: auto; top: calc(
 .gopt .btn { flex: none; min-height: 44px; padding: 5px 9px; font-size: 13px; }
 .detail.geraet h4 { margin: 10px 0 4px; }
 .tile.gear canvas { width: 58%; top: 8px; }
+
+
+/* --- Vom Bauen zum Einbauen (js/ui/ergebnis.js, Kombinieren im Lager in workshop.js) ---
+   Das Ergebnisblatt liegt am Handy unten über Raster und Schiff, die Reiter bleiben frei; sonst füllt es die rechte Spalte.
+   Kopf und Knöpfe stehen fest, nur die Plätze dazwischen rollen. */
+.dock.narrow, .dock .c-side { position: relative; }
+.fit { --tint: var(--c-main); position: absolute; z-index: 6; left: 0; right: 0; bottom: 0; max-height: 100%; display: flex; flex-direction: column; padding: 10px 10px 8px;
+  background: radial-gradient(90% 120px at 50% 0, color-mix(in srgb, var(--tint) 16%, transparent), transparent), rgb(var(--c-box-rgb)); border-top: 2px solid var(--tint); box-shadow: 0 -14px 34px -6px #000, 0 -2px 20px -4px var(--tint); }
+.dock.narrow .fit { bottom: calc(51px + env(safe-area-inset-bottom)); max-height: calc(100% - 51px - env(safe-area-inset-bottom)); }
+.dock.wide .fit { top: 0; bottom: auto; border-bottom: 2px solid var(--tint); }
+.fit .x { position: absolute; right: 0; top: 0; width: 44px; height: 44px; font: inherit; font-size: 16px; color: var(--c-dim); background: none; border: 0; cursor: pointer; }
+.fit-h { flex: none; display: flex; align-items: center; gap: 12px; padding-right: 36px; }
+.fit-h .grow { min-width: 0; }
+.fit-ic { position: relative; flex: none; width: 82px; height: 82px; border: 2px solid var(--tint); border-radius: 50% 50% 14px 14px / 38% 38% 14px 14px; box-shadow: 0 0 18px -2px var(--tint), inset 0 0 16px -6px var(--tint);
+  background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--tint) 24%, var(--c-tile)), var(--c-tile) 75%); }
+.fit-ic canvas { position: absolute; inset: 8px; width: 62px; height: 62px; }
+.fit-h small { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--c-ok); }
+.fit-h h3 { font-size: 18px; line-height: 1.15; } .fit-h h3 .lv { white-space: nowrap; margin-left: 2px; }
+.fit-w { margin-top: 3px; font-size: 13px; color: var(--c-dim); } .fit-w b { color: var(--c-text-hi); font-size: 15px; }
+.fit-e { min-height: 18px; font-size: 12px; line-height: 1.3; color: var(--c-dim); }
+.fit-b { flex: 0 1 auto; min-height: 0; overflow: hidden auto; -webkit-overflow-scrolling: touch; margin: 8px 0 0; }
+.fit-m { font-size: 13px; line-height: 1.3; color: var(--c-text); } .fit-m b { color: var(--c-text-hi); } .fit-m b.ok { color: var(--c-ok); font-size: 15px; }
+.fit-n { flex: none; margin-top: 6px; font-size: 12.5px; color: var(--c-credits); }
+.fit-c { display: flex; flex-wrap: wrap; gap: 2px 12px; margin-top: 4px; font-size: 13px; color: var(--c-dim); }
+.fit-c > span:first-child { flex-basis: 100%; }
+.fit-g { display: grid; grid-template-columns: repeat(auto-fill, minmax(158px, 1fr)); gap: 6px; margin-top: 6px; }
+.fit-s { --tint: var(--c-main); position: relative; display: flex; align-items: center; gap: 6px; min-height: 60px; padding: 5px 6px 5px 8px; font: inherit; text-align: left; color: var(--c-text); cursor: pointer; border-radius: var(--r-l);
+  background: rgba(var(--c-card-rgb),.8); border: 1.5px dashed rgba(var(--c-line-rgb),.6); }
+.fit-s.full { border: 1.5px solid var(--tint); box-shadow: inset 0 0 14px -8px var(--tint); }
+.fit-s:active { background: rgba(var(--c-main-rgb),.25); }
+.fit-s:disabled { opacity: .45; cursor: default; }
+.fit-s canvas { flex: none; width: 34px; height: 34px; } .fit-s .plus { flex: none; width: 34px; font-size: 26px; font-weight: 300; text-align: center; color: rgba(var(--c-line-rgb),.85); }
+.fit-s .nr { position: absolute; left: 3px; top: 3px; min-width: 18px; height: 18px; padding: 0 3px; border-radius: 9px; font-size: 12px; font-weight: 700; line-height: 16px; font-style: normal; text-align: center; color: var(--c-text-hi); background: var(--c-bg); border: 1px solid rgba(var(--c-line-rgb),.7); }
+.fit-t { min-width: 0; overflow-wrap: anywhere; line-height: 1.25; } .fit-t > b { display: block; font-size: 12.5px; color: var(--c-text-hi); }
+.fit-v { display: block; font-size: 12px; color: var(--c-dim); } .fit-v b { color: var(--c-text-hi); } .fit-v b.ok { color: var(--c-ok); } .fit-v b.warn { color: var(--c-warn); }
+.fit-a { flex: none; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.fit-a .btn { flex: 1 1 0; min-height: 46px; padding: 6px 6px; font-size: 14px; line-height: 1.15; } .fit-a .btn.big1 { flex: 1 0 100%; min-height: 52px; font-size: 17px; }
+.fit.neu { animation: fitin .22s ease-out; } .fit.neu .fit-ic { animation: brev .75s cubic-bezier(.2,1.5,.4,1); }
+.fit.fresh .fit-ic { box-shadow: 0 0 26px 2px var(--tint), 0 0 60px -6px var(--c-text-hi), inset 0 0 16px -6px var(--tint); }
+@keyframes fitin { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .fit.neu, .fit.neu .fit-ic { animation: none; } }
+/* Detailblatt: Hauptknöpfe in einer Zeile, darüber die Rücknahme eines eben erfolgten Einbaus */
+.dock .detail .btns.top { display: flex; gap: 6px; margin-right: -34px; }
+.dock .detail .btns.top .btn { flex: 1 1 auto; min-height: 44px; padding: 5px 7px; font-size: 14px; line-height: 1.15; }
+.fit-u { display: flex; align-items: center; gap: 8px; margin: 4px -34px 0 0; font-size: 13px; } .fit-u span { flex: 1; min-width: 0; line-height: 1.2; } .fit-u .btn { min-height: 44px; padding: 5px 10px; font-size: 13px; }
+/* Kombinieren im Lager: schmale Zeile statt des Blatts, belegte Fassungen sind Ziele */
+.dock .detail.kombi { display: flex; align-items: center; gap: 10px; padding: 8px 10px; }
+.dock.mid:not(.short) .detail.kombi { flex: none; } .dock.wide .detail.kombi { min-height: 0; }
+.detail.kombi canvas { flex: none; width: 40px; height: 40px; } .detail.kombi p { flex: 1; min-width: 0; font-size: 13px; line-height: 1.25; } .detail.kombi b { color: var(--c-text-hi); font-size: 15px; }
+.detail.kombi .btn { min-height: 44px; }
+.dock:has(.detail.kombi) .sock.full:not(.sel) { animation: sockarm .6s ease-in-out infinite alternate; }
+/* Kachel mit Hinweis beim Kombinieren: statt des eigenen Namens steht das Ergebnis, auch zweizeilig */
+.dock .tile.mh .t-name { display: none; }
+.dock .dock-pane .tile.mh .t-price { font-size: 12px; line-height: 1.1; white-space: normal; overflow-wrap: break-word; letter-spacing: -.03em; }
+/* Marke „Neu": oben neben der Stufe; der untere Rand über dem Namen bleibt frei für die Eigenschaftssymbole */
+.t-neu { position: absolute; left: 27px; top: 3px; padding: 0 5px; font-size: 12px; font-weight: 700; line-height: 17px; color: var(--c-ink); background: var(--c-accent); border-radius: 5px; box-shadow: 0 0 10px var(--c-accent); }
+/* Nächste Mission aus dem Dock */
+.dock-go { flex: 0 0 auto; min-width: 88px; min-height: 44px; padding: 0 8px; font: inherit; font-size: 13px; font-weight: 700; line-height: 1.15; color: var(--c-text-hi); cursor: pointer; white-space: nowrap; background: rgba(var(--c-main-rgb),.2); border: 0; border-left: 1px solid var(--c-main); }
+.dock-go small { display: block; font-size: 11px; font-weight: 500; color: var(--c-dim); }
+.dock.narrow .dock-tab { letter-spacing: .05em; padding: 0 2px; }
+@media (prefers-reduced-motion: reduce) { .dock:has(.detail.kombi) .sock.full:not(.sel) { animation: none; } }
 .l-geraete .detail.none { display: none; }
 
 /* ===== 7 Spiel/HUD ===== */
