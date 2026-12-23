@@ -518,9 +518,9 @@
       const noShape = Object.keys(SP.ENEMIES).filter(function (t) { return t !== 'meteor' && !SHAPES[t] && !OUTLINE[t]; });
       ok('Todesarten: jeder Gegner hat seinen Umriss' + (noShape.length ? ' (' + noShape.join(', ') + ')' : ''), !noShape.length);
       for (const t of types.concat('unbekannt', elites.map(function (t) { return '+' + t; }))) for (let k = 0; k < 2; k++) {
-        const el = t[0] === '+', id = el ? t.slice(1) : t, d = SP.ENEMIES[id] || SP.BOSSES[id] || { r: 25, color: '#ffffff' }, e = { type: id, def: d, elite: el, r: d.r * (el ? SP.ARMS.elite.size : 1), x: 200, y: 300, burnT: k, boss: !!SP.BOSSES[t] };
+        const el = t[0] === '+', id = el ? t.slice(1) : t, d = SP.ENEMIES[id] || SP.BOSSES[id] || { r: 25, color: '#ffffff' }, R = d.r * (el ? SP.ARMS.elite.size : 1), z = R / d.r * (SP.BOSSES[t] ? K0.boss : K0.foe), e = { type: id, def: d, elite: el, r: d.r * z, R: R, z: z, x: 200, y: 300, burnT: k, boss: !!SP.BOSSES[t] };
         FX.clear(); if (e.boss) FX.bossBoom(e.x, e.y, d.color, e); else FX.kill(e);
-        if (list.length && (!el || (list[0].kind === 'mehrfach' && list[0].s === SP.ARMS.elite.size))) drawn++;
+        if (list.length && (!el || (list[0].kind === 'mehrfach' && list[0].s === z))) drawn++;
         for (let i = 0; i < 260; i++) { FX.update(1 / 60); if (i % 6 === 0) FX.drawBodies(c); }
         if (list.length) drawn = -999;
       }

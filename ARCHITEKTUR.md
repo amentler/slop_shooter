@@ -82,6 +82,7 @@ Reihenfolge = Ladereihenfolge in `index.html`. Eine Datei darf **beim Laden** nu
 | `js/data/balance.js` | Attribute, Energie, Hitze, Waffen-Upgrades, Drops, Münzen, Preisformeln, Platzregeln. Bekommt **keine neuen Themenblöcke** mehr (5.5). | Balancing |
 | `js/data/ships.js` | Schiffe mit Fassungen, Mündungen, Düsen, Skill-Parametern. | Schiffe |
 | `js/data/items.js` (DOCK-4a) | Ausrüstungsgegenstände und ihre Regeln (`SP.ITEMS`, Kategorien). | Dock |
+| `js/data/size.js` | Größen im Flug: ein Faktor je Gruppe (Schiff, Gegner, Boss, Schüsse, Beute, Effekte) und Mindestgrößen am Gerät (`SP.SIZE`). Radien und Mündungen in den übrigen Daten sind Maße vor diesem Faktor. | VFX |
 | `js/data/weapons.js` | Grundwerte, Bausteine, Handfusionen, `TRAITS`, `BASE_ORDER`; später `SP.PLAN`, `SP.REZEPTE`. | Waffen |
 | `js/data/damage.js` (C2) | Schadensarten, Zustände, Reaktionen. | Waffen |
 | `js/data/world.js` | Gegner, Bosse, Gelände-Regeln. | Gegner |
