@@ -17,7 +17,10 @@
   /* ---------- Erzeugte Fusionen ----------
      Wellenlauf, Raketenwerfer und Suchdrohnen bringen je eine Eigenschaft mit (Wellenbahn, Rakete, Zielsuche), die sich
      mit jeder anderen Waffe kombinieren lässt. Ihre Fusionen werden nach festen Regeln erzeugt: Kern = die übrigen Zutaten
-     (Basiswaffe oder deren Zweier-Fusion, ohne Kern der Grundschuss), darauf kommen die Eigenschaften. Die Regelwerte stehen
+     (Basiswaffe, deren Zweier- oder Dreier-Fusion, ohne Kern der Grundschuss), darauf kommen die Eigenschaften. Fusionen aus
+     vier Basiswaffen folgen denselben Regeln; steckt keine dieser Eigenschaften darin, liegt ein Formgeber (SP.TRAITS.formen)
+     auf der Dreier-Fusion der übrigen drei. Kennung = die Basiswaffen in der Folge von BASE_ORDER: sie hängt nur von den
+     Zutaten ab, nicht vom Weg. Die Regelwerte stehen
      in SP.TRAITS (js/data/weapons.js).
        wave   – Geschosse pendeln seitlich um die Flugbahn; Strahlen schwenken hin und her
        homing – Geschosse lenken auf das nächste Ziel; Strahlen und Flammen richten sich selbst aus                  */
@@ -26,6 +29,26 @@
   const OLD = BASES.filter(function (b) { return !SP.has(T, b); }), NEW = BASES.filter(function (b) { return SP.has(T, b); });
   const pairOf = function (a, b) {
     return Object.keys(M).filter(function (id) { const f = M[id].from; return f && f.length === 2 && f.indexOf(a) >= 0 && f.indexOf(b) >= 0; })[0];
+  };
+  /* Waffe aus genau diesen Basiswaffen (null = keine) */
+  const ofSet = function (set) {
+    if (set.length === 1) return M[set[0]];
+    const id = set.join('_');
+    if (SP.has(M, id)) return M[id];
+    return M[Object.keys(M).filter(function (x) { const f = M[x].from; return f && f.length === set.length && set.every(function (b) { return f.indexOf(b) >= 0; }); })[0]] || null;
+  };
+  /* Verbote für Vierer (WAFFEN.md 2.5): Feuer braucht einen Träger, erst dann lässt es sich streuen, lenken oder zielen. */
+  const banned = function (set) { return set.indexOf('flamme') >= 0 && !['kanone', 'blase', 'laser'].some(function (b) { return set.indexOf(b) >= 0; }); };
+  /* Formgeber auf der Fusion der übrigen Zutaten */
+  const FORMER = ['streu', 'gewehr', 'kanone'];
+  const formed = function (set) {
+    const f = FORMER.filter(function (b) { return set.indexOf(b) >= 0; })[0], F = SP.TRAITS.formen[f];
+    const core = ofSet(set.filter(function (b) { return b !== f; })), m = {}, id = set.join('_');
+    Object.keys(core.m).forEach(function (k) { m[k] = core.m[k]; });
+    ['dmg', 'heat', 'rate', 'speed'].forEach(function (k) { if (F[k]) m[k] = (m[k] || 1) * F[k]; });
+    if (F.arc) m.arc = F.arc;
+    Object.keys(F.plus || {}).forEach(function (k) { m[k] = (m[k] || 0) + F.plus[k]; });
+    M[id] = { name: F.pre + core.name, from: set.slice(), gen: true, color: core.color, c2: M[f].color, c3: core.c3, desc: core.name + ': ' + F.tip + '.', m: m };
   };
   /* Superwaffe: die Waffe src (Basiswaffe oder Zweier-Fusion) als aufgeladener, von Hand ausgelöster Schuss. Eine Ladung
      enthält den Schaden der Automatik-Waffe über die Ladezeit mal bonus; die Form der Entladung folgt aus Art und Zutaten. */
@@ -51,14 +74,14 @@
   };
   const make = function (set) {
     if (set.indexOf('lader') >= 0) {   // aufladend: Superwaffe der Waffe aus den übrigen Zutaten
-      const id = set.join('_'), src = M[set.filter(function (b) { return b !== 'lader'; }).join('_')] || M[pairOf(set[0], set[1])];
+      const id = set.join('_'), src = ofSet(set.filter(function (b) { return b !== 'lader'; }));
       M[id] = { name: SP.TRAITS.names[id] || T.lader.pre + src.name, from: set.slice(), gen: true, color: src.color, c2: src.c2, c3: src.c3,
         desc: src.name + ': ' + T.lader.tip + '.', m: superOf(src, set) };
       return;
     }
     const olds = set.filter(function (b) { return OLD.indexOf(b) >= 0; }), has = function (b) { return set.indexOf(b) >= 0; };
-    if (olds.length === set.length) return;   // Kombinationen ohne Eigenschaft sind von Hand definiert
-    const core = olds.length === 2 ? M[pairOf(olds[0], olds[1])] : olds.length === 1 ? M[olds[0]] : null;
+    if (olds.length === set.length) { if (set.length > 3) formed(set); return; }   // Kombinationen ohne Eigenschaft: bis drei Zutaten von Hand definiert
+    const core = olds.length ? ofSet(olds) : null;
     const m = {}, src = core ? core.m : {};
     Object.keys(src).forEach(function (k) { m[k] = src[k]; });
     m.form = m.form || 'bullet';
@@ -80,12 +103,21 @@
   };
   for (let a = 0; a < BASES.length; a++) for (let b = a + 1; b < BASES.length; b++) make([BASES[a], BASES[b]]);
   for (let a = 0; a < BASES.length; a++) for (let b = a + 1; b < BASES.length; b++) for (let c = b + 1; c < BASES.length; c++) make([BASES[a], BASES[b], BASES[c]]);
+  for (let a = 0; a < BASES.length; a++) for (let b = a + 1; b < BASES.length; b++) for (let c = b + 1; c < BASES.length; c++) for (let d = c + 1; d < BASES.length; d++) {
+    const set = [BASES[a], BASES[b], BASES[c], BASES[d]];
+    if (banned(set)) continue;
+    make(set);
+    const m = M[set.join('_')].m;
+    if (!m.charge) m.dmg = (m.dmg || 1) * SP.TRAITS.vierer;
+  }
 
   /* ---------- Fusionswege ----------
      Einmal beim Laden berechnet: ROUTES[Fusion] = Liste von Zutaten-Paaren [Waffe, Waffe]; PAIRS['a|b'] = Fusion, die aus
      diesem Paar entsteht (bei mehreren die erste in der Reihenfolge von MODULES). Eine Zweier-Fusion entsteht aus ihren
-     beiden Basiswaffen, eine Dreifach-Fusion aus jeder Zweier-Fusion ihrer Basiswaffen plus der fehlenden dritten. */
+     beiden Basiswaffen, eine Dreifach-Fusion aus jeder Zweier-Fusion ihrer Basiswaffen plus der fehlenden dritten, ein
+     Vierer aus jeder Dreifach-Fusion plus der fehlenden vierten oder aus zwei Zweier-Fusionen. */
   const ROUTES = {}, PAIRS = {};
+  const idOf = function (set) { const d = ofSet(set); return d ? Object.keys(M).filter(function (x) { return M[x] === d; })[0] : null; };
   const routesOf = function (id) {
     const d = M[id];
     if (!d.from) return [];
@@ -93,8 +125,9 @@
     const out = [];
     Object.keys(M).forEach(function (t) {
       const f = M[t].from;
-      if (!f || f.length !== 2 || d.from.indexOf(f[0]) < 0 || d.from.indexOf(f[1]) < 0) return;
-      out.push([t, d.from.filter(function (b) { return f.indexOf(b) < 0; })[0]]);
+      if (!f || f.length >= d.from.length || f.some(function (b) { return d.from.indexOf(b) < 0; })) return;
+      const rest = d.from.filter(function (b) { return f.indexOf(b) < 0; }), r = rest.length === 1 ? rest[0] : rest.length === f.length ? idOf(rest) : null;
+      if (r && !out.some(function (x) { return x[0] === r && x[1] === t; })) out.push([t, r]);
     });
     return out;
   };

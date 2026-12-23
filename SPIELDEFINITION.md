@@ -453,6 +453,8 @@ Geräte liegen als Gegenstände im Lager und stecken in Fassungen am Schiff. Ein
 ### Fusion
 
 - [A] Verschiedene Waffen lassen sich kombinieren, auch drei. Fusionen verbrauchen die Ausgangswaffen und lassen sich wieder zerlegen.
+- [A] Das Ergebnis eines Kombinierens wird direkt eingebaut, ohne es im Lager zu suchen: Nach dem Bauen erscheint ein Ergebnisblatt mit „Einbauen“ für die nächste freie Fassung. Sind alle belegt, zeigt es je Fassung Schaden und Hitze alt → neu, ein Tipp tauscht; die alte Waffe kommt ins Lager.
+- [V] War eine Zutat ausgerüstet, übernimmt das Ergebnis ihre Fassung. Leer gewordene Fassungen nennt das Blatt, auch bei geparkten Schiffen. Kombinieren und Einbauen lassen sich direkt danach zurücknehmen. Bleibt das Ergebnis liegen, steht es vorn im Lager mit der Marke „Neu“.
 - [A] Eine Fusion bringt zusätzliche Eigenschaften, und keine zwei Waffen haben dieselben Eigenschaften in ähnlicher Stärke. Das Ergebnis hängt nur von den Zutaten ab, nicht von der Reihenfolge. [V] Eigenschaften der Zutaten werden höchstens schwächer; nur Brand und Kälte verschwinden, wenn Feuer auf Eis trifft (`WAFFEN.md`, Abschnitt 2.7).
 - [A] Die Fusionsregeln sind eine Rangfolge. Was keinen Sinn ergibt, geht nicht.
 - [A] Fusion kostet nichts. [V] Auch Verschmelzen, Teilen und Zerlegen sind kostenlos.
@@ -467,7 +469,9 @@ Geräte liegen als Gegenstände im Lager und stecken in Fassungen am Schiff. Ein
 | Photonengeschoss + Schnellfeuer | Photonenbombe |
 
 - [V] Die Zutaten müssen dieselbe Stufe haben; das Ergebnis hat diese Stufe. Die Startwaffe lässt sich mit jeder anderen Grundwaffe fusionieren.
-- [V] Gebaut sind 129 Waffen: 9 Basiswaffen, 36 Zweier- und 84 Dreifach-Fusionen. Davon sind 15 und 20 von Hand festgelegt, die übrigen entstehen nach Regeln. Namen und Werte stehen in `js/data/weapons.js`.
+- [A] Eine Waffe aus drei Zutaten lässt sich mit einer vierten kombinieren; Such-Explosivgeschosse + Streulauf ergeben mehrere suchende Raketen im Fächer. [V] Jeder Weg zu denselben Zutaten ergibt dieselbe Waffe. Mehr als vier gehen nicht; Feuer mit Streulauf, Gewehr, Welle, Zielsuche oder Aufladen ohne Schnellfeuer, Laser oder Energieblase auch nicht. Vierer sind „Eigene Funde": nie im Rezeptangebot, getrennt gezählt, einmal entdeckt dauerhaft beim Händler baubar.
+- [V] Von einer Salve fliegen höchstens neun Geschosse, bei mehr trägt jedes entsprechend mehr Schaden. Eine einzelne Ladung einer Superwaffe überhitzt das Schiff nie.
+- [V] Gebaut sind 245 Waffen: 9 Basiswaffen, 36 Zweier-, 84 Dreifach- und 116 Vierfach-Fusionen. Davon sind 15 und 20 von Hand festgelegt, die übrigen entstehen nach Regeln. Namen und Werte stehen in `js/data/weapons.js`.
 
 ### Superwaffen
 

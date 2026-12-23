@@ -28,6 +28,7 @@
       refunded: 1,               // Merker: Geräte aus dem Stand unter dem früheren Schlüssel sind abgerechnet (refund.js)
       recipes: {},               // bekannte Rezepte: Rezeptkennung (= Kennung der Fusionswaffe) -> 1; neuer Spieler: keines
       offer: [],                 // Rezept-Angebot des Händlers: bis zu SP.RECIPE_OFFER.size unbekannte Rezeptkennungen (js/model/recipes.js)
+      neu: [],                   // Marke „Neu" im Lager: Waffenschlüssel, neueste zuerst (js/model/einbau.js)
       dev: false,                // Entwicklermodus (SP.dev): zeigt alle Rezepte und das Testgelände
       bloom: true,
       volFx: 2, volMu: 2         // Lautstärke Effekte / Musik: 0 aus, 1 leise, 2 mittel, 3 laut
@@ -125,7 +126,8 @@
       Object.keys(o.recipes).forEach(function (id) { if (o.recipes[id] && isRecipe(id)) s.recipes[id] = 1; });
     Object.keys(s.inv).forEach(function (k) { const p = SP.parseKey(k); if (p && isRecipe(p.id)) s.recipes[p.id] = 1; });
     if (Array.isArray(o.offer))
-      o.offer.forEach(function (id) { if (isRecipe(id) && !s.recipes[id] && s.offer.indexOf(id) < 0 && s.offer.length < SP.RECIPE_OFFER.size) s.offer.push(id); });
+      o.offer.forEach(function (id) { if (isRecipe(id) && !SP.isFind(id) && !s.recipes[id] && s.offer.indexOf(id) < 0 && s.offer.length < SP.RECIPE_OFFER.size) s.offer.push(id); });
+    if (Array.isArray(o.neu)) o.neu.forEach(function (k) { if (typeof k === 'string' && has(s.inv, k) && s.neu.indexOf(k) < 0) s.neu.push(k); });
     s.dev = o.dev === true;
     return s;
   }

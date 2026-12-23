@@ -10,13 +10,17 @@
   const SP = window.SP, has = SP.has, M = SP.MODULES;
 
   /* ---------- Rezeptliste und Wissen ---------- */
-  const LIST = Object.keys(M).filter(function (id) { return !!M[id].from; });
+  const EVERY = Object.keys(M).filter(function (id) { return !!M[id].from; });
+  /* Rezepte des Händlers und des Zählers: Fusionen aus zwei oder drei Basiswaffen. Vierer sind „Eigene Funde": Man entdeckt sie
+     nur selbst; danach baut sie der Händler wie jedes andere bekannte Rezept. */
+  const LIST = EVERY.filter(function (id) { return M[id].from.length < 4; }), FINDS = EVERY.filter(function (id) { return M[id].from.length > 3; });
   /* Waffen, die in keinem Rezept Zutat sind (heute: keine) */
   const USED = {};
-  LIST.forEach(function (id) { SP.fusionRoutes(id).forEach(function (r) { USED[r[0]] = USED[r[1]] = true; }); });
+  EVERY.forEach(function (id) { SP.fusionRoutes(id).forEach(function (r) { USED[r[0]] = USED[r[1]] = true; }); });
 
-  /* Alle Rezeptkennungen in der Reihenfolge der Waffenliste (eine Kopie). */
+  /* Rezeptkennungen in der Reihenfolge der Waffenliste (eine Kopie), ohne eigene Funde. */
   SP.recipeList = function () { return LIST.slice(); };
+  SP.isFind = function (id) { return has(M, id) && !!M[id].from && M[id].from.length > 3; };
   /* Rezeptkennung einer Waffe (null = Basiswaffe oder unbekannte Kennung). */
   SP.recipeOf = function (id) { return has(M, id) && M[id].from ? id : null; };
   SP.knows = function (rid) { return !!(SP.save.recipes && has(SP.save.recipes, rid) && SP.save.recipes[rid]); };
@@ -31,6 +35,7 @@
     return true;
   };
   SP.knownRecipes = function () { return LIST.filter(SP.knows); };
+  SP.knownFinds = function () { return FINDS.filter(SP.knows); };
 
   /* ---------- Was ergibt A + B? ----------
      a, b = Waffenschlüssel der beiden Zutaten. Antwort:
@@ -203,7 +208,7 @@
   /* Das aktuelle Angebot: Bekanntes fällt heraus, Lücken rücken sofort nach. */
   SP.offer = function () {
     const s = SP.save;
-    s.offer = fill((Array.isArray(s.offer) ? s.offer : []).filter(function (id, i, a) { return SP.recipeOf(id) && !SP.knows(id) && a.indexOf(id) === i; }).slice(0, SP.RECIPE_OFFER.size));
+    s.offer = fill((Array.isArray(s.offer) ? s.offer : []).filter(function (id, i, a) { return SP.recipeOf(id) && !SP.isFind(id) && !SP.knows(id) && a.indexOf(id) === i; }).slice(0, SP.RECIPE_OFFER.size));
     return s.offer.slice();
   };
 

@@ -227,6 +227,15 @@
           { from: 7, size: 1.5, more: 2, blast: 1.8, blastMin: 70, burst: 1.8, time: 1.3, heat: 1.3, after: 3, afterDmg: 0.35, burn: 0.12 }
         ] }
     },
+    /* Schadenszuschlag für Fusionen aus vier Basiswaffen (ohne Superwaffen, die wachsen schon mit ihrem Kern) */
+    vierer: 1.4,
+    /* Formgeber auf einer fertigen Fusion (Vierer ohne Welle, Zielsuche und Aufladen, js/model/catalog.js): Faktoren auf ihr
+       Profil, plus = Zuschläge */
+    formen: {
+      streu:  { pre: 'Streu-', tip: 'drei auf einmal im Fächer', dmg: 0.5, heat: 0.55, arc: 0.36, plus: { count: 2 } },
+      gewehr: { pre: 'Ziel-', tip: 'zielt selbst auf den nächsten Gegner in der Nähe', dmg: 1.2, speed: 1.6, plus: { pierce: 1 } },
+      kanone: { pre: 'Schnell-', tip: 'in doppelter Folge', dmg: 0.65, rate: 2, heat: 0.7 }
+    },
     /* Eigennamen erzeugter Fusionen; ohne Eintrag heißt eine Superwaffe „Super-" + Name der Waffe, aus der sie entsteht. */
     names: { streu_lader: 'Nova-Salve', kanone_lader: 'Geschosshagel', gewehr_lader: 'Präzisionsschuss', laser_lader: 'Laserkanone', blase_lader: 'Plasmakanone',
       flamme_lader: 'Feuerstoß', welle_lader: 'Wellenfront', drohne_lader: 'Drohnenschwarm', blase_flamme_lader: 'Sprengkopf' },

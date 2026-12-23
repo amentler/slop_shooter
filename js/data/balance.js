@@ -107,6 +107,10 @@
      nur noch der Schaden je Geschoss. Der Fächer öffnet sich mit der Wurzel der Geschosszahl bis arcMax (Bogenmaß) –
      arc ist der Fächer bei drei Geschossen für Waffen ohne eigenen Wert (breite Strahlen). */
   SP.STREU = { perLvl: 2, max: 15, arc: 0.3, arcMax: 1.1 };
+  /* Höchstens so viele Geschosse einer Salve fliegen wirklich; sind es mehr, trägt jedes entsprechend mehr Schaden. Gilt nicht
+     für die Rundum-Salven der Superwaffen, außer sie suchen ihr Ziel und explodieren. knall = Explosionen derselben Waffe
+     innerhalb dieser Sekunden werden als eine gezeichnet (der Schaden zählt einzeln). */
+  SP.SALVE = { draw: 9, knall: 0.2 };
   /* Hitze entsteht pro Schuss: Hitze je Sekunde = Hitze je Geschoss (nach Geschossart) × Hitzefaktor der Waffe (m.heat, sonst 1) × Fusionsfaktor
      × Schüsse pro Sekunde × Geschosse pro Schuss. Mehr Feuerrate und Mehrfachschuss heizen also entsprechend stärker.
      Das Schiff führt cool pro Sekunde ab. Bei 100 überhitzt es und feuert erst unter HEAT_RESUME wieder. */
@@ -119,6 +123,7 @@
     crit: { name: 'Krit-Upgrade', short: 'Krit', per: 0.04, color: '#ff6ad5', sym: 'K', desc: '+4 % Chance auf kritische Treffer (doppelter Schaden) für eine Waffe.' }
   };
   SP.HEAT_RESUME = 70;
+  SP.HEAT_LADUNG = 90;   // höchste Hitze einer einzelnen Ladung (Superwaffen)
 
   /* ---------- Drops während einer Mission ----------
      attr:  erhöht dauerhaft das Attribut des geflogenen Schiffs um DROP_PTS Punkte (und wirkt sofort).

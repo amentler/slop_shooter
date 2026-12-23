@@ -973,7 +973,7 @@
     const MD = SP.MODULES, bench = SP.ui.bench, all$ = function (q) { return document.querySelectorAll(q).length; };
     SP.resetSave(); s = SP.save;
     ok('W neuer Spielstand kennt kein Rezept', Object.keys(s.recipes).length === 0 && SP.knownRecipes().length === 0 && s.dev === false && s.offer.length === 0 &&
-      SP.recipeList().length === Object.keys(MD).filter(function (id) { return MD[id].from; }).length);
+      SP.recipeList().length === Object.keys(MD).filter(function (id) { return MD[id].from && MD[id].from.length < 4; }).length);
     clear({ 'laser:1': 2, 'gewehr:1': 1, 'gewehr:2': 1, 'puls:1': 1, 'laser:10': 2 }); s.recipes = {};
     const W_c1 = SP.combine('laser:1', 'laser:1'), W_c2 = SP.combine('laser:1', 'gewehr:1'), W_c3 = SP.combine('laser:1', 'gewehr:2'), W_c4 = SP.combine('laser:1', 'puls:1'),
       W_c5 = SP.combine('laser:10', 'laser:10'), W_c6 = SP.combine('rail:1', 'photon:1'), W_c7 = SP.combine('laser:1', 'laser:2');
@@ -1056,7 +1056,7 @@ s.recipes = {}; s.offer = []; SP.recipeList().slice(7).forEach(function (id) { S
     SP.shopOpen = W_so;
     ok('W ohne Händler (SP.shopOpen) geht nur, was das Lager hergibt', W_zu && SP.shopOpen() === true);
     clear({ 'laser:1': 1, 'gewehr:1': 1 }); s.slots[0] = 'laser:1'; s.recipes = {};
-    ok('W steckt die Zutat im Schiff, fragt die Werkbank nach', SP.combineUsesEquipped('laser:1', 'gewehr:1') && (s.slots[0] = null, !SP.combineUsesEquipped('laser:1', 'gewehr:1')) && SP.combineUsesEquipped('gewehr:1', 'gewehr:1'));
+    ok('W steckt die Zutat im Schiff, sagt es SP.combineUsesEquipped', SP.combineUsesEquipped('laser:1', 'gewehr:1') && (s.slots[0] = null, !SP.combineUsesEquipped('laser:1', 'gewehr:1')) && SP.combineUsesEquipped('gewehr:1', 'gewehr:1'));
     /* Verkaufen */
     clear({ 'laser:2:1:1': 1, 'rail:3': 1, 'blase:1': 1 }); s.ups = { rate: 1, crit: 0 }; s.credits = 0;
     const W_vL = SP.roundPrice(0.5 * MD.laser.price * 2), W_vR = SP.roundPrice(0.5 * (MD.gewehr.price + MD.laser.price) * 4);
@@ -1091,7 +1091,7 @@ s.recipes = {}; s.offer = []; SP.recipeList().slice(7).forEach(function (id) { S
     const W_u1 = tap('[data-act="benchTile"][data-arg="laser:1"]') && tap('[data-act="benchTile"][data-arg="puls:1"]'), W_u1b = all$('.b-out.s-bad') === 1 && !!document.querySelector('.b-act [data-act="benchGo"]:disabled');
     const W_u2 = tap('.b-sock[data-arg="b"]') && all$('.b-sock.full') === 1 && tap('[data-act="benchTile"][data-arg="gewehr:1"]') && all$('.b-out.s-unknown') === 1 && n('laser:1') === 1 && n('gewehr:1') === 1;
     const W_u3 = tap('.b-act [data-act="benchGo"]');
-    ok('W Werkbank: Tipp-Tipp legt auf, Antippen legt zurück, Ungültiges ist begründet, „?" bis zum Bauen, dann Enthüllung', W_u0 && W_u1 && W_u1b && W_u2 && W_u3 && n('rail:1') === 1 && SP.knows('rail') && all$('.b-out.fresh') === 1 && all$('.b-sock.full') === 0);
+    ok('W Werkbank: Tipp-Tipp legt auf, Antippen legt zurück, Ungültiges ist begründet, „?" bis zum Bauen, dann Enthüllung', W_u0 && W_u1 && W_u1b && W_u2 && W_u3 && n('rail:1') === 1 && SP.knows('rail') && all$('.fit.fresh') === 1 && all$('.b-sock.full') === 0);
     s.completed = { 0: 1 }; SP.ui.wsTab('kaufen');
     const W_k0 = tap('.recs.built [data-act="pickRecipe"][data-arg="rail"]') && bench.state().shop === 'waffen' && all$('.recs.built .tile') === 1 && all$('[data-act="devRecipe"]') === 0 && document.querySelector('.b-count').textContent.indexOf('1 von ' + SP.recipeList().length) === 0;
     s.credits = 9000; s.completed = { 0: 1 }; SP.ui.render();
@@ -1101,14 +1101,12 @@ s.recipes = {}; s.offer = []; SP.recipeList().slice(7).forEach(function (id) { S
     const W_k3 = tap('[data-act="raiseW"][data-arg="rail:1"]') && n('rail:2') === 1 && n('rail:1') === 0 && all$('.detail .raise') === 1 && tap('[data-act="upAdd"][data-arg="crit|rail:2"]') && n('rail:2:0:1') === 1;
     ok('W Händler baut Entdecktes fertig (Preis auf der Kachel, Blatt mit Stufe); im Detailblatt Stufe und Upgrade direkt kaufen', W_k0 && W_k1 && W_k2 && W_k3 && all$('.dock-tab') >= 1);
     clear({ 'laser:1': 1, 'gewehr:1': 1 }); s.slots[0] = 'laser:1'; bench.set('laser:1', 'gewehr:1'); SP.ui.wsTab('werkbank');
-    const W_q1 = all$('.b-out.s-known') === 1 && tap('.b-act [data-act="benchGo"]'), W_q2 = n('laser:1') === 1 && all$('[data-act="benchYes"]') === 1;
-    tap('[data-act="benchNo"]'); const W_q3 = n('laser:1') === 1 && all$('[data-act="benchYes"]') === 0;
-    tap('.b-act [data-act="benchGo"]'); tap('[data-act="benchYes"]');
-    ok('W ausgerüstete Zutat: Rückfrage im Feld, erst die Bestätigung verbraucht sie', W_q1 && W_q2 && W_q3 && n('rail:1') === 1 && n('laser:1') === 0 && s.slots[0] === 'rail:1');
+    const W_q1 = all$('.b-out.s-known') === 1 && tap('.b-act [data-act="benchGo"]'), W_q2 = all$('[data-act="benchYes"]') === 0 && all$('.fit [data-act="fitDone"]') === 1;
+    ok('W ausgerüstete Zutat: keine Rückfrage, das Ergebnis sitzt in ihrer Fassung', W_q1 && W_q2 && n('rail:1') === 1 && n('laser:1') === 0 && s.slots[0] === 'rail:1');
     s.credits = 5000; s.recipes = {}; s.offer = []; SP.ui.wsTab('regal');
     const W_sh = all$('[data-act="buyRecipe"]'), W_first = W_sh ? document.querySelector('[data-act="buyRecipe"]').dataset.arg : '';
     tap('[data-act="buyRecipe"][data-arg="' + W_first + '"]');
-    const W_sh2 = SP.knows(W_first) && s.credits === 3500 && all$('[data-act="buyRecipe"]') === 10;
+    const W_sh2 = SP.knows(W_first) && s.credits === 3500 && SP.offer().length === 10 && bench.state().pick.id === W_first;
     clear({ 'laser:1': 2 }); s.slots[0] = 'laser:1'; s.credits = 0; SP.ui.wsTab('verkauf');
     tap('[data-act="sellTile"][data-arg="w|laser:1"]'); const W_z1 = n('laser:1') === 2 && all$('.sellzone.armed') === 1; tap('#sellzone');
     ok('W Händler: Regal mit 10 Rezepten, Kauf rückt nach; Verkaufen in zwei Schritten', W_sh === 10 && W_sh2 && W_z1 && n('laser:1') === 1 && s.credits === SP.sellValue('laser:1') && all$('.sellzone.armed') === 0);
@@ -1119,6 +1117,7 @@ s.recipes = {}; s.offer = []; SP.recipeList().slice(7).forEach(function (id) { S
     s = SP.save;
     (SP.selftests || []).forEach(function (t) { t({ ok: ok, near: near, tap: tap }); });   // Prüfungen aus js/tests/*
 
+    SP.fx.deaths.check(ok);
     return fails.length ? 'FEHLER (' + fails.length + ' von ' + count + '): ' + fails.join(' | ') : 'OK (' + count + ' Prüfungen)';
   }
 })();
