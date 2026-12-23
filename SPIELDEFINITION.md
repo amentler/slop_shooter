@@ -206,9 +206,9 @@ Gebaut sind heute diese Typen. [V] Das Leben ist der Grundwert vor dem Faktor de
 
 | Wirkung | Regel | Auslöser |
 |---|---|---|
-| Stoß | verschiebt das Schiff um 30–70 Einheiten, höchstens 80; nie durch Gelände oder aus dem Bild; ein wendiges Schiff fängt sich früher | Panzer, Geschütze, schwere Bossschüsse, Zusammenstoß |
-| Betäubung | 0,4–0,5 s ohne Steuerung, Waffen und Skill | Minen, Lanze, Hydra-Fächer |
-| Festhalten | 0,6 s ohne Steuerung, Waffen feuern weiter | Netz der Arachne |
+| Stoß | verschiebt das Schiff je nach Stärke um bis zu 80 Einheiten; nie durch Gelände oder aus dem Bild; ein wendiges Schiff fängt sich früher | Panzer, Geschütze, schwere Bossschüsse, aufladende Gegnerwaffen, Zusammenstoß |
+| Betäubung | 0,35–0,5 s ohne Steuerung, Waffen und Skill | Minen, Lichtbogen des Kopplers, Ionenwaffen, Lanze des Erebos |
+| Festhalten | 0,6 s ohne Steuerung, Waffen feuern weiter | Fäden der Arachne |
 | Unempfindlichkeit | 2 s nach dem Ende einer Wirkung greift keine weitere; Schaden bleibt | |
 
 - [V] Rückmeldung: Zeichen am Schiff mit Restzeit, Wort, Wackeln, Klang, Vibration am Handy; kein Vollbildblitz. Ohne „Leuchten“ oder bei „Bewegung reduzieren“ ohne Wackeln und Vibration.
@@ -229,12 +229,12 @@ Zwischengegner sind nicht gebaut.
 
 | Boss | Mission | Leben | Credits | Ablauf |
 |---|---|---|---|---|
-| Goliath | 1 | 900 | 3 000 | [A] schwerer Kreuzer mit Streufeuer; [V] drei Phasen; zwei Drehtürme, Breitseite mit angezeigter Lücke, Kanone im Bug |
-| Hydra | 2 | 1 900 | 5 000 | [A] schneller Kommandant mit Zielprojektilen; [V] drei Köpfe mit eigenen Waffen und Biss auf markierter Bahn; je Phase platzt ein Kopf |
-| Leviathan | 3 | 3 400 | 8 000 | [A] mehrphasig, Sperrfeuer; [V] gegliederter Wal, dessen Leib den Raum versperrt; Sonarringe mit Lücke und Maulstrahl |
-| Arachne | 4 | 4 800 | 13 500 | [V] huschende Spinne; spannt heiße Fäden zwischen zerstörbaren Knoten, zielt mit dem Scharfschützengewehr |
-| Matriarchin | 5 | 5 400 | 22 500 | [V] Blütenkelch, geschlossen unverwundbar; verliert je Phase zwei Blätter und kann in Phase 3 nicht mehr schließen |
-| Erebos | 6 | 9 000 | 37 000 | [V] Kern in drei drehenden Ringen; vier Phasen mit angekündigten Lanzen durch die Ringlücken, Spiralen, Geschosswänden und Nova |
+| Goliath | 1 | 900 | 2 700 | [A] schwerer Kreuzer mit Streufeuer; [V] drei Phasen; zwei Drehtürme, Breitseite mit angezeigter Lücke, Kanone im Bug |
+| Hydra | 2 | 1 900 | 4 500 | [A] schneller Kommandant mit Zielprojektilen; [V] drei Köpfe mit eigenen Waffen und Biss auf markierter Bahn; je Phase platzt ein Kopf |
+| Leviathan | 3 | 3 400 | 7 200 | [A] mehrphasig, Sperrfeuer; [V] gegliederter Wal, dessen Leib den Raum versperrt; Sonarringe mit Lücke und Maulstrahl |
+| Arachne | 4 | 4 800 | 12 150 | [V] huschende Spinne; spannt heiße Fäden zwischen zerstörbaren Knoten, zielt mit dem Scharfschützengewehr |
+| Matriarchin | 5 | 5 400 | 20 250 | [V] Blütenkelch, geschlossen unverwundbar; verliert je Phase zwei Blätter und kann in Phase 3 nicht mehr schließen |
+| Erebos | 6 | 9 000 | 33 300 | [V] Kern in drei drehenden Ringen; vier Phasen mit angekündigten Lanzen durch die Ringlücken, Spiralen, Geschosswänden und Nova |
 
 ### Gelände
 
@@ -601,6 +601,7 @@ Aufteilung für Handy, Tablet und PC sowie die weitere Bedienung: `WERKSTATT.md`
 
 - [A] Credits sind die einzige Währung. [V] Eigene Crafting-Materialien gibt es nicht.
 - [A] Im Flug droppen Münzen. Eingesammeltes bleibt auch nach einem Scheitern erhalten.
+- [A] Im Flug gibt es vorerst 10 % weniger Münzgeld. Gebaut [V]: Jeder sechste Abschuss eines kleinen oder mittleren Gegners lässt nur eine kleine Münze fallen, Bosse bringen 10 % weniger.
 - [A] Nach jedem Flug gibt es viel Geld. Richtwerte: rund 10 000 auch im gescheiterten ersten Flug, rund 5 Mio für die Maximalausstattung, 7 bis 10 Mio über die ganze Kampagne. [V] Mit 1,5 Versuchen je Mission sind es entworfen 6 bis 7 Mio.
 - [A] Die meisten Waffen sind viel billiger als in der ersten Preisliste. Nach der ersten Runde sind eine Superwaffe und einige Upgrades bezahlbar.
 - Gebaut: Die Kanone, ohne die es keine Superwaffe gibt, ist von Anfang an kaufbar.
@@ -611,7 +612,7 @@ Gebaut [V]:
 | Thema | Regel |
 |---|---|
 | Startkapital | 3 000 |
-| Einnahmen je Sieg, ohne Erstbonus | Zielwerte rund 20 000 / 33 000 / 54 000 / 90 000 / 150 000 / 245 000 in Mission 1 bis 6 |
+| Einnahmen je Sieg, ohne Erstbonus | gemessen rund 20 000 / 34 000 / 55 000 / 96 000 / 151 000 / 267 000 in Mission 1 bis 6, samt Prämie |
 | Münzen | sechs Aussehen nach Wert, von der kleinen Münze bis zum Sternkern; zählen erst beim Einsammeln, nach einem Sieg automatisch |
 | Prämie und Erstbonus | nur bei einem Sieg; der Erstbonus einmal je Mission |
 | Ausgaben | Schiffe, Zusatzgeräte und Aufwertung, Waffenkühler, Attributstufen, Basiswaffen |

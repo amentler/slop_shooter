@@ -497,7 +497,7 @@ niemanden grob), mindestens 3 000. Gekauftes bleibt. Neue Spielstand-Version.
   `reward` 4 000 / 6 600 / 10 800 / 18 000 / 30 000 / 49 000; neu `first` 5 000 / 8 300 / 13 500 / 22 500 / 37 500 / 61 000.
   Besser: Feld `pot` (16 250 / 26 800 / 43 900 / 73 100 / 121 900 / 199 100), aus dem die Engine den Faktor beim
   Missionsstart selbst bildet – dann verschieben neue Wellen die Wirtschaft nicht.
-- `js/data/world.js`: Boss-Credits absolut 3 000 / 5 000 / 8 000 / 13 500 / 22 500 / 37 000, nicht mehr × `creditMul`.
+- `js/data/world.js`: Boss-Credits absolut 3 000 / 5 000 / 8 000 / 13 500 / 22 500 / 37 000, nicht mehr × `creditMul` (seit der Senkung des Münzgelds 10 % weniger, `BALANCE.md` 14).
 - `js/data/weapons.js`: Preise × 10. `js/data/balance.js`: `attrCost` nach 2.5; `EQUIP.price` erster Platz = Grundpreis aus 2.6,
   zweiter das Doppelte, Co-Pilot 15 000; `eqUpCost` (Stufe n → n+1) = Preis × 1,7^(n−1), also so viel wie später das zweite Stück; `WCOOL.price` 2 000.
 - `js/data/ships.js`: Phantom 25 000 (Vorgabe des Auftraggebers, vorher 45 000), Corsair 170 000, Aegis vorläufig 450 000 (bei sechs Missionen sind 1,14 Mio
