@@ -192,7 +192,7 @@
       boss: null, bossSpawned: false, credits: 0, kills: 0,
       over: null, overT: 0, ended: false, shake: 0, banner: null,
       up: Object.keys(SP.PICKUPS).reduce(function (o, k) { o[k] = 0; return o; }, {}),
-      pickups: [], wings: [], wingT: 0, dropT: rand(6, 10), maxShield: st.shield, crit: st.crit, spT: 1, spK: 0,
+      pickups: [], coins: [], wings: [], wingT: 0, dropT: rand(6, 10), maxShield: st.shield, crit: st.crit, spT: 1, spK: 0,
       p: { x: W / 2, y: H - 110, tx: W / 2, ty: H - 110, vx: 0, vy: 0, bank: 0, hull: st.hull, shield: st.shield,
            sDelay: 0, inv: 0, fireT: 0.3, cd: 0, cdMax: st.cd, heat: 0, overheat: false, energy: st.energyCap, pf: 1, reflectT: 0, skill: null, skillT: 0, dead: false, flash: 0 }
     };
@@ -223,6 +223,7 @@
     const win = S.over === 'win', save = SP.save;
     const bonus = win ? S.L.reward : 0;
     S.ended = true;
+    if (win) { for (const m of S.coins) S.credits += m.v; S.coins.length = 0; }   // nach dem Sieg geht keine Münze verloren
     save.credits += S.credits + bonus;
     if (win) {
       save.completed[S.L.id] = true;
@@ -285,13 +286,23 @@
     e.hp -= d; e.flash = 0.07; e.acc += d; if (crit) e.accCrit = true;
     if (e.hp <= 0) kill(e);
   }
+  /* Credits fallen als Münzen; der Wert wird auf wenige Münzen verteilt. */
+  function dropCoins(x, y, total, boss) {
+    if (total <= 0) return;
+    const n = boss ? 14 : Math.max(1, Math.min(5, Math.round(total / 12)));
+    let rest = total;
+    for (let i = 0; i < n; i++) {
+      const v = i === n - 1 ? rest : Math.floor(total / n); rest -= v;
+      const a = Math.random() * TAU, sp = rand(30, boss ? 220 : 110);
+      S.coins.push({ x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 30, v: v, t: 0 });
+    }
+  }
   function kill(e) {
     if (e.dead) return;
     e.dead = true; flushDmg(e);
     SP.audio.play(e.boss ? 'bossBoom' : e.r >= 18 ? 'boomBig' : 'boom');
     const c = Math.round(e.def.credits * S.L.creditMul);
-    S.credits += c; S.kills++;
-    if (c) text(e.x, e.y + 6, '+' + c, '#7dffb0');
+    dropCoins(e.x, e.y, c, e.boss); S.kills++;
     if (!e.boss && S.dropT <= 0 && e.y > 20 && e.y < H - 120) dropPickup(e.x, e.y);
     if (e.boss) {
       for (let i = 0; i < 6; i++) explosion(e.x + rand(-50, 50), e.y + rand(-35, 35), i % 2 ? '#ffffff' : e.def.color, 26, 40);
@@ -1529,6 +1540,18 @@
       if (dx * dx + dy * dy < rr * rr && p.skill !== 'phase') { if (p.inv <= 0) { hurt(b.dmg); b.dead = true; } }
     }
 
+    /* Münzen: fallen aus zerstörten Gegnern, werden angezogen und zählen erst beim Einsammeln */
+    for (const m of S.coins) {
+      m.t += dt;
+      const dx = p.x - m.x, dy = p.y - m.y, d2 = dx * dx + dy * dy, reach = st.reach + 60, pull = S.over === 'win' || (!p.dead && d2 < reach * reach);
+      if (pull) { const d = Math.sqrt(d2) || 1, v = S.over === 'win' ? 620 : 340; m.x += dx / d * v * dt; m.y += dy / d * v * dt; m.vx = m.vy = 0; }
+      else { m.vx *= Math.pow(0.05, dt); m.vy += (60 - m.vy) * Math.min(1, dt * 3); m.x += m.vx * dt; m.y += m.vy * dt; }
+      if (m.x < 8) m.x = 8; else if (m.x > W - 8) m.x = W - 8;
+      if (!p.dead && d2 < 24 * 24) { m.dead = true; S.credits += m.v; SP.audio.play('pickUp', { vol: 0.35, k: 1.7 }); }
+      else if (m.y > H + 20) m.dead = true;
+    }
+    S.coins = S.coins.filter(alive);
+
     /* Upgrade-Drops einsammeln */
     for (const u of S.pickups) {
       u.t += dt;
@@ -1620,6 +1643,11 @@
       }
     }
 
+    /* Münzen */
+    for (const m of S.coins) {
+      const sq = Math.abs(Math.cos(m.t * 5 + m.x)), r = m.v >= 25 ? 6 : 4.5;
+      c.beginPath(); c.ellipse(m.x, m.y, Math.max(1.2, r * sq), r, 0, 0, TAU); neon(c, '#ffd84d', 1.6, 0.55);
+    }
     /* Upgrade-Drops */
     c.textAlign = 'center'; c.textBaseline = 'middle';
     for (const u of S.pickups) {
