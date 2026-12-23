@@ -4,8 +4,9 @@
      shot(waffe)               Schussklang passend zur Waffe (Projektil, Energieblase, Flamme, Rakete, Drohne)
      beam(waffe)               Dauerton des Strahls; in jedem Schritt aufrufen, solange der Strahl feuert – verstummt von selbst
      flags(ueberhitzt, energieLeer, skillBereit)   jeden Schritt aufrufen; Klänge entstehen nur beim Wechsel
-     music(stimmung)           'menu' | 'mission' | 'boss' | 'none' – blendet weich über
-     begin()                   Missionsstart: Zustände zurücksetzen, Musik 'mission'
+     music(stimmung)           'menu' | 'mission' | 'boss' | 'none' – wechselt im Takt (Spieler: js/audio/musik.js, Noten: js/audio/stuecke.js)
+     begin(nr)                 Missionsstart: Zustände zurücksetzen, Musik der Mission nr (0 …; sonst das erste Stück)
+     action(gegner, geschosse) jeden Schritt aufrufen: wie voll es ist; bei dichten Wellen kommen Ebenen der Musik dazu
      pause(an)                 Spiel pausiert: Musik und Dauerton anhalten (Menüklicks bleiben hörbar)
      sim(an)                   Zeitraffer: solange an, wird nichts erzeugt
      setVolume(), getVolume(art), LEVELS   Lautstärke in Stufen; steht im Spielstand (volFx, volMu). Geschrieben wird sie dort
@@ -13,23 +14,28 @@
      unlock()                  AudioContext starten (geschieht automatisch bei der ersten Nutzeraktion)
      stats()                   Zähler für die Prüfung;  selftest(fertig)  Prüf- und Vorhörlauf für ?audiotest=1
    Begrenzung: je Klang ein Mindestabstand, höchstens MAX_VOICES gleichzeitige Stimmen, unwichtige Klänge (Schüsse, Treffer)
-   zusätzlich höchstens BUDGET je Sekunde; Summe läuft über Kompressor und weichen Begrenzer. */
+   zusätzlich höchstens BUDGET je Sekunde; Effekte laufen über einen Kompressor, die Summe mit der Musik über einen weichen Begrenzer.
+   Große Explosionen und Warnungen senken die Musik kurz ab (DUCK). */
 (function () {
   'use strict';
   const SP = window.SP = window.SP || {};
   const A = SP.audio = {};
   const AC = window.AudioContext || window.webkitAudioContext;
-  const FX_VOL = [0, 0.3, 0.6, 1], MU_VOL = [0, 0.2, 0.4, 0.7];
-  const MAX_VOICES = 18, LOW_VOICES = 11, BUDGET = 26, FADE = 1.6;
+  const FX_VOL = [0, 0.3, 0.6, 1], MU_VOL = [0, 0.17, 0.35, 0.62];
+  const MAX_VOICES = 18, LOW_VOICES = 11, BUDGET = 26;
+  /* Absenkung der Musik: Klang -> [Pegel, Haltezeit in s] */
+  const DUCK = { boomBig: [0.6, 0.12], bossBoom: [0.3, 0.9], playerBoom: [0.3, 0.6], hullHit: [0.6, 0.1], overheat: [0.6, 0.3], bossWarn: [0.45, 1.2], shieldHit: [0.7, 0.08], pickWeapon: [0.7, 0.15], pickWing: [0.7, 0.2], skill: [0.6, 0.25] };
+  const MU = SP.music && SP.music.ok ? SP.music : null, BOSS = 'kernschmelze', MENU = 'leerlauf';
+  const rnd = MU ? SP.instr.rnd(20) : function () { return 0.5; };   // eigener Zufall: Math.random ist mit ?seed= der Zufall der Simulation
   const NO = {}, noop = function () {};
   A.LEVELS = ['aus', 'leise', 'mittel', 'laut'];
 
   let E = null;                 // laufende Klangkette (siehe build)
   let dead = !AC, unlocked = false, muted = false, paused = false, hidden = !!document.hidden, testMode = false, forceReady = false;
-  let wantMood = 'menu', seq = { mood: null, i: 0, next: 0 }, timer = 0;
+  let wantMood = 'menu', mission = 0, heat = 0, level = 0, duckT = -1, duckTo = 1, timer = 0;
   let bm = null, beamUntil = 0;
   const fl = { o: false, e: false, r: true, eT: -1e9 };
-  const stat = { calls: 0, played: 0, dropped: 0, maxVoices: 0, errors: 0, lastError: '', by: {}, steps: 0, mood: '' };
+  const stat = { calls: 0, played: 0, dropped: 0, maxVoices: 0, errors: 0, lastError: '', by: {} };
 
   function fail(err) {
     stat.errors++; stat.lastError = String(err && err.message || err);
@@ -42,7 +48,7 @@
 
   /* ---------- Klangkette ---------- */
   function build(ctx) {
-    const e = { ctx: ctx, voices: [], last: {}, bud: [], moods: {}, vf: -1, vm: -1 };
+    const e = { ctx: ctx, voices: [], last: {}, bud: [], vf: -1, vm: -1 };
     const comp = ctx.createDynamicsCompressor(), pre = ctx.createGain(), lim = ctx.createWaveShaper();
     comp.threshold.value = -18; comp.knee.value = 12; comp.ratio.value = 8; comp.attack.value = 0.003; comp.release.value = 0.2;
     const curve = new Float32Array(1025);   // weicher Begrenzer: unten linear, oben sanft auf ±1 gedeckelt
@@ -50,15 +56,11 @@
     lim.curve = curve; pre.gain.value = 0.62;
     comp.connect(pre); pre.connect(lim); lim.connect(ctx.destination);
     e.fx = ctx.createGain(); e.fx.connect(comp);
-    e.mu = ctx.createGain(); e.mu.connect(comp);
-    e.muPause = ctx.createGain(); e.muPause.connect(e.mu);
-    Object.keys(MUSIC).forEach(function (m) {   // je Stimmung ein eigener Zug mit Tiefpass, damit Übergänge überblenden können
-      const g = ctx.createGain(), f = ctx.createBiquadFilter();
-      g.gain.value = 0; f.type = 'lowpass'; f.frequency.value = MUSIC[m].lp; f.Q.value = 0.5;
-      g.connect(f); f.connect(e.muPause); e.moods[m] = g;
-    });
+    e.mu = ctx.createGain(); e.mu.connect(lim);   // am Kompressor vorbei: Effekte pumpen die Musik nicht, dafür gibt es duck()
+    e.duck = ctx.createGain(); e.duck.connect(e.mu);
+    e.out = lim;
     const sr = ctx.sampleRate, buf = ctx.createBuffer(1, sr, sr), d = buf.getChannelData(0);
-    for (let i = 0; i < sr; i++) d[i] = Math.random() * 2 - 1;
+    for (let i = 0; i < sr; i++) d[i] = rnd() * 2 - 1;
     e.noise = buf;
     return e;
   }
@@ -98,7 +100,7 @@
     f.type = ftype; f.Q.value = q || 0.7; f.frequency.setValueAtTime(f0, t);
     if (f1 && f1 !== f0) f.frequency.exponentialRampToValueAtTime(f1, t + dur);
     env(g, t, Math.min(a || 0.003, dur * 0.5), vol, dur);
-    s.connect(f); f.connect(g); g.connect(dst); s.start(t, Math.random() * 0.9); s.stop(t + dur + 0.02);
+    s.connect(f); f.connect(g); g.connect(dst); s.start(t, rnd() * 0.9); s.stop(t + dur + 0.02);
     if (t + dur > endT) endT = t + dur;
   }
   function notes(t, type, list, gap, dur, vol) { for (let i = 0; i < list.length; i++) tone(t + i * gap, type, hz(list[i]), 0, dur, vol, 0.006); }
@@ -222,75 +224,29 @@
     return Math.pow(2, (h % 7 - 3) / 12);
   }
 
-  /* ---------- Musik: Schrittfolgen in Sechzehnteln; eigene Tonfolgen ----------
-     Menü: ruhige Flächen mit perlender Figur (a-Moll).  Mission: treibender Bass mit schlichter Melodie (d-dorisch).
-     Boss: schneller, dunkler Puls mit Akzenten (e-phrygisch). */
-  const MENU = [
-    { p: [57, 64, 71], a: [69, 72, 76, 79, 83] }, { p: [53, 60, 69], a: [65, 69, 72, 76, 79] },
-    { p: [50, 57, 65], a: [62, 65, 69, 72, 77] }, { p: [52, 59, 67], a: [64, 67, 71, 74, 76] }
-  ], MENU_P = [0, 2, 1, 3, 2, 4, 3, 1];
-  const MI_ROOT = [38, 38, 34, 36, 38, 38, 41, 43], MI_BASS = [0, -1, -1, 0, -1, -1, 0, -1, 0, -1, -1, 0, -1, 7, -1, 12];
-  const MI_LEAD = [
-    { 0: 7, 3: 10, 6: 12, 10: 10, 12: 7, 16: 5, 19: 7, 22: 3, 28: 0, 30: 2 },
-    { 0: 8, 3: 5, 6: 3, 12: 0, 16: 10, 19: 7, 22: 5, 28: 7 },
-    { 0: 7, 3: 10, 6: 14, 10: 12, 12: 10, 16: 7, 19: 5, 22: 7, 28: 12 },
-    { 0: 10, 3: 7, 6: 3, 10: 7, 12: 10, 16: 12, 19: 9, 22: 5, 26: 9, 28: 14 }
-  ];
-  const BO_ROOT = [40, 40, 43, 41, 40, 40, 46, 47], BO_BASS = [0, 0, 12, 0, 0, 12, 0, 0, 0, 0, 12, 0, 0, 12, 1, 13];
-  const BO_LEAD = { 0: 12, 2: 13, 4: 12, 8: 7, 12: 8, 14: 7, 16: 12, 18: 13, 20: 15, 24: 13, 28: 12 };
-  const MUSIC = {
-    menu: { bpm: 84, len: 64, lp: 2400, step: function (i, t, sl) {
-      const bar = MENU[i >> 4], s = i & 15;
-      if (s === 0) {
-        bar.p.forEach(function (m) { pad(t, 'triangle', hz(m), sl * 17, 0.05, 0.7, 1.4); });
-        pad(t, 'sine', hz(bar.p[0] - 12), sl * 17, 0.1, 0.5, 1.4);
-      }
-      if (!(s & 1) && s !== 14) tone(t, 'sine', hz(bar.a[MENU_P[(s >> 1) & 7]]), 0, 0.55, 0.06, 0.012);
-    } },
-    mission: { bpm: 112, len: 128, lp: 3000, step: function (i, t, sl) {
-      const bar = i >> 4, s = i & 15, root = MI_ROOT[bar], b = MI_BASS[s], l = MI_LEAD[bar >> 1][i & 31];
-      if (b >= 0) { tone(t, 'sawtooth', hz(root + b), 0, sl * 1.8, 0.075, 0.008); tone(t, 'sine', hz(root + b), 0, sl * 1.8, 0.12, 0.008); }
-      if (!(s & 7)) tone(t, 'sine', 110, 45, 0.16, 0.24);
-      if ((s & 3) === 2) noise(t, 'bandpass', 2800, 0, 0.035, 0.05, 0.002, 1.5);
-      if (s === 0) [12, 19, 24].forEach(function (d) { pad(t, 'triangle', hz(root + d), sl * 16, 0.028, 0.3, 0.6); });
-      if (l !== undefined) { tone(t, 'triangle', hz(62 + l), 0, sl * 3.2, 0.075, 0.012); tone(t + sl * 3, 'triangle', hz(62 + l), 0, sl * 2.5, 0.022, 0.012); }
-    } },
-    boss: { bpm: 132, len: 128, lp: 3600, step: function (i, t, sl) {
-      const bar = i >> 4, s = i & 15, root = BO_ROOT[bar], l = bar >= 4 ? BO_LEAD[i & 31] : undefined;
-      tone(t, 'sawtooth', hz(root + BO_BASS[s]), 0, sl * 0.9, 0.07, 0.005); if (!(s & 1)) tone(t, 'sine', hz(root), 0, sl * 1.6, 0.1, 0.005);
-      if (!(s & 3)) tone(t, 'sine', 130, 42, 0.14, 0.28);
-      if ((s & 7) === 4) noise(t, 'bandpass', 1700, 0, 0.09, 0.11, 0.002, 1);
-      if ((bar & 1) && (s === 0 || s === 6 || s === 10)) [24, 27, 31].forEach(function (d) { tone(t, 'sawtooth', hz(root + d), 0, sl * 1.6, 0.032, 0.006); });
-      if (l !== undefined) tone(t, 'square', hz(64 + l), 0, sl * 1.8, 0.028, 0.01);
-    } }
-  };
-  function musicStep(e, m, i, t) { const d = MUSIC[m]; C = e; dst = e.moods[m]; d.step(i, t, 15 / d.bpm); }
-  function ramp(g, to, t, dur) {
-    try { g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(to, t + dur); } catch (err) { g.value = to; }
+  /* ---------- Musik ---------- */
+  function songOf(m) { return m === 'menu' ? MENU : m === 'boss' ? BOSS : m === 'mission' && MU ? SP.songs.missions[mission % SP.songs.missions.length] : null; }
+  function duck(name) {   // tiefste laufende Absenkung gewinnt; höchstens alle 60 ms neu
+    const d = DUCK[name], e = E;
+    if (!d || !e.vm) return;
+    const t = e.ctx.currentTime;
+    if (t < duckT && d[0] >= duckTo) return;
+    duckT = t + Math.max(0.06, d[1]); duckTo = d[0];
+    const G = e.duck.gain;
+    G.cancelScheduledValues(t); G.setTargetAtTime(d[0], t, 0.012); G.setTargetAtTime(1, t + d[1], 0.18);
   }
-  function setMood(m) {
-    const t = E.ctx.currentTime;
-    if (seq.mood) ramp(E.moods[seq.mood].gain, 0, t, FADE);
-    if (m) ramp(E.moods[m].gain, 1, t, FADE);
-    seq = { mood: m, i: 0, next: t + 0.08 };
-  }
-  /* Läuft alle 60 ms: Lautstärke abgleichen, Strahl überwachen, Musik ein Stück vorausplanen. */
+  /* Läuft alle 60 ms: Lautstärke abgleichen, Strahl überwachen, Musik vorausplanen. */
   function tick() {
     try {
       if (!E || dead) return;
       syncVol();
       if (bm && performance.now() > beamUntil) beamStop();
       if (E.ctx.state !== 'running' || paused || muted || testMode) return;
-      const want = MUSIC[wantMood] ? wantMood : null;
-      if (want !== seq.mood) setMood(want);
-      if (!seq.mood) return;
-      const now = E.ctx.currentTime, d = MUSIC[seq.mood], sl = 15 / d.bpm;
-      if (seq.next < now - 0.05) seq.next = now + 0.05;   // nach einer Unterbrechung nicht nachholen
-      let guard = 0;
-      while (seq.next < now + 0.25 && guard++ < 8) {
-        if (E.vm) { musicStep(E, seq.mood, seq.i, seq.next); stat.steps++; stat.mood = seq.mood; }
-        seq.next += sl; seq.i = (seq.i + 1) % d.len;
-      }
+      if (!MU) return;
+      if (!E.player) { if (!E.vm) return; E.player = MU.make(E.ctx, E.duck); }   // ohne Musik wird auch nichts gerechnet
+      E.player.want(E.vm ? songOf(wantMood) : null);
+      E.player.level(wantMood === 'boss' ? Math.max(1, level) : level);
+      E.player.tick();
     } catch (err) { fail(err); }
   }
 
@@ -322,7 +278,12 @@
   A.play = function (name, o) {
     count(name);
     if (muted || !ready()) return;
-    try { trigger(name, o); } catch (err) { fail(err); }
+    try {
+      if (name === 'bossBoom' && E.player) E.player.coda();
+      /* Sieg und Niederlage spielt die Musik als Fanfare; nur ohne Musik erklingt der kurze Effekt */
+      if ((name === 'win' || name === 'lose') && E.vm && E.player && E.player.jingle(name === 'win' ? 'sieg' : 'niederlage')) return;
+      if (trigger(name, o)) duck(name);
+    } catch (err) { fail(err); }
   };
   function shotKind(w) {
     const g = w.tg || NO;
@@ -335,7 +296,7 @@
   A.shot = function (w) {
     count('shot');
     if (muted || !w || !ready()) return;
-    try { trigger(shotKind(w), { k: pitchOf(w) * (0.97 + Math.random() * 0.06) * (w.charge ? 0.6 : 1), vol: Math.max(0.5, Math.min(1, 1.15 - (w.rate || 1) / 14)) }); } catch (err) { fail(err); }
+    try { trigger(shotKind(w), { k: pitchOf(w) * (0.97 + rnd() * 0.06) * (w.charge ? 0.6 : 1), vol: Math.max(0.5, Math.min(1, 1.15 - (w.rate || 1) / 14)) }); } catch (err) { fail(err); }
   };
   A.beam = function (w) {
     count('beam');
@@ -352,16 +313,20 @@
     if (empty !== fl.e) { fl.e = empty; if (empty && performance.now() - fl.eT > 3000) { fl.eT = performance.now(); A.play('energyEmpty'); } }
     if (rdy !== fl.r) { fl.r = rdy; if (rdy) A.play('skillReady'); }
   };
-  A.music = function (m) { count('music'); wantMood = MUSIC[m] ? m : null; };
-  A.begin = function () { count('begin'); fl.o = false; fl.e = false; fl.r = true; A.pause(false); wantMood = 'mission'; };
+  A.music = function (m) { count('music'); wantMood = m === 'menu' || m === 'mission' || m === 'boss' ? m : null; };
+  A.action = function (foes, shots) {   // geglättet über etwa zwei Sekunden, mit Abstand zwischen An und Aus
+    if (muted) return;
+    heat += (foes + shots * 0.15 - heat) * 0.008;
+    level = heat > (level > 1 ? 9 : 12) ? 2 : heat > (level ? 4 : 5.5) ? 1 : 0;
+  };
+  A.begin = function (nr) { count('begin'); mission = nr >= 0 ? nr | 0 : 0; heat = level = 0; fl.o = false; fl.e = false; fl.r = true; A.pause(false); wantMood = 'mission'; };
   A.pause = function (v) {
     count('pause');
     paused = !!v;
     if (!E || dead) return;
     try {
-      const t = E.ctx.currentTime;
       if (paused) beamStop();
-      E.muPause.gain.cancelScheduledValues(t); E.muPause.gain.setTargetAtTime(paused ? 0 : 1, t, 0.04);
+      if (E.player) E.player.hold(paused);
     } catch (err) { fail(err); }
   };
   A.sim = function (v) {   // nach dem Zeitraffer steht das Spiel in der Pause
@@ -373,22 +338,16 @@
   A.getVolume = function (kind) { const s = SP.save || NO; return lvl(kind === 'music' ? s.volMu : s.volFx, 2); };
   A.stats = function () {
     return { calls: stat.calls, played: stat.played, dropped: stat.dropped, maxVoices: stat.maxVoices, errors: stat.errors, lastError: stat.lastError,
-      state: dead ? 'ohne Ton' : E ? E.ctx.state : 'gesperrt', musicSteps: stat.steps, mood: stat.mood, by: stat.by };
+      state: dead ? 'ohne Ton' : E ? E.ctx.state : 'gesperrt', mood: wantMood, music: E && E.player ? E.player.stats() : null, by: stat.by };
   };
 
   /* ---------- Prüf- und Vorhörlauf (?audiotest=1) ----------
-     Spielt in Kette e ab t0 jeden Klang einmal, den Strahl und jede Musikstimmung; liefert die Abschnitte [Name, von, bis]. */
+     Spielt in Kette e ab t0 jeden Klang einmal und den Strahl; liefert die Abschnitte [Name, von, bis]. */
   function sequence(e, t0) {
     const segs = [];
     let t = t0;
     NAMES.forEach(function (n) { const end = emit(e, n, t, NO); segs.push([n, t, end]); t = Math.max(t + 0.5, end + 0.15); });
     const b = beamStart(e, t, 1); b.stop(t + 0.9); segs.push(['beam', t, t + 0.9]); t += 1.3;
-    Object.keys(MUSIC).forEach(function (m) {
-      const d = MUSIC[m], sl = 15 / d.bpm, g = e.moods[m].gain, len = 5;
-      g.setValueAtTime(1, t); g.setValueAtTime(1, t + len - 0.5); g.linearRampToValueAtTime(0, t + len);
-      for (let i = 0; i * sl < len - 0.3; i++) musicStep(e, m, i % d.len, t + i * sl);
-      segs.push(['music:' + m, t, t + len]); t += len + 0.3;
-    });
     segs.end = t;
     return segs;
   }
@@ -400,9 +359,19 @@
     ws.forEach(function (w) { A.shot(w); });
     A.flags(true, true, false); A.flags(false, false, true); A.flags();
     A.music('boss'); A.music('quatsch'); A.music(); A.music('menu'); A.music('none');
-    A.pause(true); A.pause(false); A.sim(true); A.play('click'); A.shot(ws[0]); A.beam(ws[0]); A.flags(true, true, true); A.sim(false); A.begin(); A.music('none');
+    A.pause(true); A.pause(false); A.sim(true); A.play('click'); A.shot(ws[0]); A.beam(ws[0]); A.flags(true, true, true); A.sim(false); A.begin(); A.begin('test'); A.begin(4); A.action(5, 40); A.action(0, 0); A.music('none');
     A.getVolume('fx'); A.getVolume('music'); A.getVolume(); A.stats();
   }
+  /* Ganzes Stück samt Summenkette in einen Offline-Kontext legen (tools/musik): Regler Musik auf „laut“ */
+  A.renderSong = function (ctx, id, o) {
+    const X = build(ctx); X.mu.gain.value = MU_VOL[o && o.vol || 3];
+    return MU.song(ctx, X.duck, id, o);
+  };
+  /* Effekte allein, gleichmäßig wiederholt: Vergleich der Lautheit mit der Musik (tools/musik) */
+  A.renderFx = function (ctx, names, rate, secs, vol) {
+    const X = build(ctx); X.fx.gain.value = FX_VOL[vol];
+    for (let i = 0; i < secs * rate; i++) emit(X, names[i % names.length], 0.05 + i / rate, NO);
+  };
   A.selftest = function (done) {
     const liveE = E;
     const r = { aufrufe: 0, klaenge: NAMES.length };
@@ -431,9 +400,13 @@
       r.ansturm = { aufrufe: stat.calls - c0, gespielt: stat.played - p0, stimmenMax: stat.maxVoices, grenze: MAX_VOICES };
       if (stat.maxVoices > MAX_VOICES) r.problem = 'Stimmengrenze überschritten';
       E = live0; forceReady = false; stat.maxVoices = Math.max(v0, stat.maxVoices); paused = false;
-      X.muPause.gain.cancelScheduledValues(0); X.muPause.gain.setValueAtTime(1, 0);
+      X.duck.gain.cancelScheduledValues(0); X.duck.gain.setValueAtTime(1, 0);
       const segs = sequence(X, 3.5);
-      if (segs.end > secs) r.problem = 'Prüflauf zu lang';
+      /* Musik: jedes Stück auflösen (Schreibfehler in den Noten fallen hier auf), die Siegfanfare wirklich rechnen und mischen */
+      if (MU) {
+        r.stuecke = {}; Object.keys(SP.songs.list).forEach(function (id) { r.stuecke[id] = Math.round(MU.length(id)) + ' s'; });
+        MU.plan('sieg');
+      }
       out();                                                      // Zwischenstand, falls das Rechnen nicht fertig wird
       const fin = function (buf) {
         try {
@@ -446,8 +419,15 @@
         } catch (err) { fail(err); }
         out();
       };
-      const pr = X.ctx.startRendering();
-      if (pr && pr.then) pr.then(fin, function (err) { fail(err); out(); }); else X.ctx.oncomplete = function (ev) { fin(ev.renderedBuffer); };
+      const go = function () {
+        try {
+          if (MU) { MU.song(X.ctx, X.duck, 'sieg', { at: segs.end + 0.3 }); segs.push(['musik:sieg', segs.end + 0.3, segs.end + 6]); segs.end += 7; }
+          if (segs.end > secs) r.problem = 'Prüflauf zu lang';
+          const pr = X.ctx.startRendering();
+          if (pr && pr.then) pr.then(fin, function (err) { fail(err); out(); }); else X.ctx.oncomplete = function (ev) { fin(ev.renderedBuffer); };
+        } catch (err) { fail(err); out(); }
+      };
+      if (MU) MU.load('sieg', X.ctx).then(go, function (err) { fail(err); out(); }); else go();
     } catch (err) { fail(err); if (E && E.ctx.startRendering) E = liveE; forceReady = false; out(); }
   };
 })();
