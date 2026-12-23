@@ -175,7 +175,7 @@
     const pilots = list('pilot', '1,2').map(Number), seeds = list('seeds', '1,2,3').map(Number), max = +q.get('max') || 6, shipId = q.get('ship') || 'vanguard';
     const verbose = q.get('v') !== '0', sum = {};
     pilots.forEach(function (pl) {
-      sum[pl] = SP.LEVELS.map(function () { return { tries: [], first: 0, fail: 0 }; });
+      sum[pl] = SP.LEVELS.map(function () { return { tries: [], first: 0, fail: 0, crWin: [], crLoss: [] }; });
       seeds.forEach(function (seed) {
         seedRandom(seed * 1000 + pl);
         SP.resetSave();
@@ -186,6 +186,7 @@
           while (tries < max && !won) {
             const cr0 = SP.save.credits, mode = q.get('shop' + pl) === null ? SHOP[pl] : +q.get('shop' + pl), sh = mode ? shop(mode === 1 || (mode === 3 && !lost) ? Infinity : 1 / (+q.get('spend' + pl) || SPEND[pl])) : { bought: ['–'] }, lo = loadoutText(), r = fly(idx, pl);
             tries++; won = r.win; lost = !r.win;
+            sum[pl][idx][r.win ? 'crWin' : 'crLoss'].push(r.credits);
             if (verbose) log('  P' + pl + ' S' + seed + ' M' + (idx + 1) + ' V' + tries + (r.win ? ' SIEG' : r.timeout ? ' ZEIT' : ' tot ') + ' t=' + r.t + ' Boss@' + r.bossT + (r.boss !== null ? ' Rest=' + r.boss : '') + ' Schaden=' + r.dmg + '/' + (lo.hull + lo.shield) + ' heiß=' + r.hot + 's +' + r.credits + 'cr Drops=' + JSON.stringify(r.ups).replace(/"|,?\w+:0/g, '') + ' Waffen+' + r.loot +
               ' | Kasse ' + cr0 + ' Kauf[' + sh.bought.join('; ') + '] | ' + lo.w + ' DPS ' + lo.dps + ' dauer ' + lo.eff + ' Hitze ' + lo.heat + '/' + lo.cool);
           }
@@ -200,11 +201,13 @@
     log('');
     log('Güte | Mission | Versuche (Mittel) | Verteilung | beim 1. Versuch | nicht geschafft');
     const short = [];
+    const mean = function (a) { return a.length ? Math.round(a.reduce(function (x, y) { return x + y; }, 0) / a.length) : '–'; };
     pilots.forEach(function (pl) {
       sum[pl].forEach(function (m, i) {
         const avg = m.tries.reduce(function (a, b) { return a + b; }, 0) / m.tries.length;
         log('P' + pl + ' | M' + (i + 1) + ' | ' + f1(avg) + ' | ' + m.tries.slice().sort().join(' ') + ' | ' + m.first + '/' + m.tries.length + ' | ' + m.fail);
       });
+      log('P' + pl + ' eingesammelt je Sieg (ohne Prämie und Erstbonus): ' + sum[pl].map(function (m) { return mean(m.crWin); }).join(' / ') + '   je Niederlage: ' + sum[pl].map(function (m) { return mean(m.crLoss) + ' (' + m.crLoss.length + ')'; }).join(' / '));
       short.push('P' + pl + ' ' + sum[pl].map(function (m) { return f1(m.tries.reduce(function (a, b) { return a + b; }, 0) / m.tries.length); }).join('/'));
     });
     return short.join(' ; ');
