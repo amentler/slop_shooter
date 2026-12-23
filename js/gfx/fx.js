@@ -70,7 +70,8 @@
      Zwischen LEUCHT.start und LEUCHT.ende gelten Spielfeld-Koordinaten, sonst die von c. */
   fx.glow = function (c, x, y, r, col, a) {
     const s = r * 1.35;
-    if (LEUCHT.offen) { LEUCHT.scheibe(x, y, s, col, a); return; }   // additive Schicht des Flugbilds: gesammelt zeichnen
+    if (c.stift) { LEUCHT.scheibe(x, y, s, col, a, c.globalCompositeOperation !== 'lighter'); return; }   // Zeichenstift der Leuchtschicht
+    if (LEUCHT.offen) { LEUCHT.scheibe(x, y, s, col, a); return; }
     c.globalAlpha = a; c.drawImage(glowTex(col), x - s, y - s, s * 2, s * 2);
   };
 
@@ -332,10 +333,12 @@
       while (e.bt3 >= 1) { e.bt3--; smoke(e.x + fr(-r, r) * 0.4, e.y - r * 0.4, -0.3 * vx + fr(-10, 10), -0.3 * vy + fr(-46, -22), fr(0.8, 1.2), 4, 12, 0.28); }
     }
   };
+  function deckend(c) { const s = LEUCHT.stift(c); if (s !== c) s.globalCompositeOperation = 'source-over'; return s; }
   /* Wärmeschein hinter dem Körper (vor dem Gegner zeichnen). */
   fx.heat = function (c, e, t) {
     const I = burnI(e);
-    fx.glow(c, e.x, e.y, e.r * 1.8, '#ff6a1e', (0.16 + 0.09 * I) * (1 + 0.2 * Math.sin(t * 23 + e.x)));
+    const s = LEUCHT.stift(c);   // in der Leuchtschicht liegt der Schein über dem Körper: etwas schwächer
+    fx.glow(s, e.x, e.y, e.r * 1.8, '#ff6a1e', (s === c ? 1 : 0.7) * (0.16 + 0.09 * I) * (1 + 0.2 * Math.sin(t * 23 + e.x)));
     c.globalAlpha = 1;
   };
   /* Verkohlung, Glutscheibe, Kantenflackern, Strahl-Kantenglühen. Der Aufrufer hat den Umriss als Pfad angelegt. */
@@ -348,7 +351,7 @@
         c.globalAlpha = Math.min(0.55, 0.3 + 0.1 * I) * k; c.fillStyle = '#000000'; c.fill();
         c.globalAlpha = Math.min(0.8, 0.5 + 0.12 * I) * k; c.strokeStyle = '#120803'; c.lineWidth = 3; c.stroke();
       }
-      fx.glow(c, e.x, e.y, e.r * 0.7, '#ff5a1e', (rock ? 0.45 : 0.24) * k * (1 + 0.45 * Math.sin(t * 9 + e.y)));
+      fx.glow(deckend(c), e.x, e.y, e.r * 0.7, '#ff5a1e', (rock ? 0.45 : 0.24) * k * (1 + 0.45 * Math.sin(t * 9 + e.y)));
       if (burning) {
         c.globalCompositeOperation = 'lighter';
         c.globalAlpha = 0.25 + 0.45 * fxRand(); c.strokeStyle = '#ffb03d'; c.lineWidth = 2.5; c.stroke();
@@ -503,6 +506,7 @@
     sparks(x, y, 2, 140, 300, 0.08, 0.16, w.rb ? '#ffffff' : w.color, a, 0.35, 0.3);
   };
   fx.drawMuzzle = function (c, w, x, y, t) {
+    c = LEUCHT.stift(c);
     const flame = w.form === 'flame', k = Math.max(0, Math.min(1, (w.mz - t) / (flame ? 0.1 : 0.06)));
     if (!(k > 0)) return;
     const col = w.rb ? '#ffffff' : w.color, c2 = w.c2 || '#ffffff', a = w.mzA == null ? -Math.PI / 2 : w.mzA;
@@ -609,11 +613,11 @@
       LEUCHT.strich(p.x, p.y, -tx, ty1, b, col, Math.min(1, rest * 1.6) * damp);
     }
     LEUCHT.ende(c);   // alles Weiche und Feine in einem Zug; Trümmer liegen darüber
-    c.lineCap = 'round';
-    c.lineJoin = 'round';
+    const canvas = c, licht = LEUCHT.stift(c); licht.lineCap = canvas.lineCap = 'round'; licht.lineJoin = canvas.lineJoin = 'round';
     for (i = 0; i < n; i++) {   // Trümmer
       p = P[i];
       if (p.k !== SHARD || p.d > 0) continue;
+      c = p.sh === 2 ? canvas : licht;
       rest = p.life / p.max;
       const s = p.r0, cs = Math.cos(p.rot), sn = Math.sin(p.rot);
       c.globalAlpha = Math.min(1, rest * 2.5) * damp;
@@ -640,6 +644,7 @@
   };
   fx.drawRings = function (c) {
     if (!rn) return;
+    c = LEUCHT.stift(c);
     const wide = !SP.save.bloom;
     for (let i = 0; i < rn; i++) {
       const r = R[i];

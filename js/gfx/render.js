@@ -28,7 +28,7 @@
     stage.style.setProperty('--wb', button(V.cssScale) + 'px'); V.bot = Math.max(28, Math.round((button(fs) + 26) / fs));
     stage.style.width = Math.floor(W * V.cssScale) + 'px';
     stage.style.height = Math.floor(V.H * V.cssScale) + 'px';
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const q = gfx.quality.stufe(), dpr = Math.min(window.devicePixelRatio || 1, q.dichte, q.punkte / V.cssScale);
     cv.width = Math.round(W * V.cssScale * dpr); cv.height = Math.round(V.H * V.cssScale * dpr);
     V.scale = cv.width / W;
     let d = 2;
@@ -113,7 +113,7 @@
     /* Spieler */
     if (!p.dead) {
       drawAim(c);
-      drawCharge(c, t);
+      drawCharge(gfx.leucht.stift(c), t);
       c.globalAlpha = p.skill === 'phase' ? 0.4 : (p.inv > 0 && (t * 30 | 0) % 2 ? 0.5 : 1);
       gfx.drawShip(c, S.shipId, p.x, p.y, 1, t, p.bank);
       for (const w of S.wings) {
@@ -163,9 +163,10 @@
     /* Leuchtende Elemente additiv */
     c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
     gfx.leucht.start(c);   // Leuchtscheiben und Funken ab hier gesammelt (js/gfx/leucht.js)
-    for (const bm of S.beams) drawBeam(c, bm, t);
+    const licht = gfx.leucht.stift(c);   // zeichnet dieselben Formen in die Leuchtschicht
+    for (const bm of S.beams) drawBeam(licht, bm, t);
     if (!p.dead) for (const w of S.weapons) if (w.mz > t) FX.drawMuzzle(c, w, p.x + w.mx, p.y + w.my, t);   // Mündungsfeuer
-    for (const b of S.pb) drawShot(c, b, t);
+    for (const b of S.pb) drawShot(licht, b, t);
     FX.draw(c, S.eb.length, p.x, p.y);
     gfx.leucht.ende(c);
     FX.drawRings(c);
@@ -199,7 +200,7 @@
 
     FX.drawFlash(c, cv.width, cv.height);   // Bildblitz
     for (const b of S.eb) gfx.leucht.loch(b.x, b.y, b.r + 6);   // Gegnergeschosse bleiben vor Feuer und Blitz lesbar
-    for (const x of S.texts) if (x.big) for (let i = -1; i < 2; i += 2) gfx.leucht.loch(x.x + i * 6, x.y - 5, x.big === 2 ? 15 : 11);   // ebenso große Schadenszahlen
+    for (const x of S.texts) if (x.big) for (let i = -1; i < 2; i += 2) gfx.leucht.loch(x.x + i * 6, x.y - 5, x.big === 2 ? 14 : 10, 0.6 * Math.min(1, x.life * 3));   // ebenso große Schadenszahlen
     if (!gfx.leucht.fertig(cv, SP.save.bloom) && SP.save.bloom) bloom();
   }
   /* Bloom ohne WebGL-Schicht: Szene in vier Schritten auf 1/16 verkleinern und die drei kleinen Stufen weich additiv zurücklegen (Anteile 0,5 / 0,5 / 0,45).

@@ -7,7 +7,8 @@
      gfx.leucht.strich(x, y, dx, dy, b, farbe, a)   feiner Leuchtstrich, Breite b
      gfx.leucht.ende(c)              Abschnitt zu Ende
      gfx.leucht.offen                wird gerade gesammelt?
-     gfx.leucht.loch(x, y, r)        hier nimmt die Schicht nichts dazu: Gegnergeschosse bleiben vor Feuer lesbar
+     gfx.leucht.stift(c)             Zeichenstift mit den Befehlen von c, der in die Schicht zeichnet (Striche, Ringe, einfache Flächen)
+     gfx.leucht.loch(x, y, r, a)     hier nimmt die Schicht nichts dazu: Gegnergeschosse bleiben vor Feuer lesbar
      gfx.leucht.blitz(a)             ganzes Bild um a (0..1) aufhellen
      gfx.leucht.fertig(cv, bloom)    einmal je Bild am Schluss: Schicht zeichnen; false = keine Schicht, Bloom selbst zeichnen
    Die Schicht rechnet mit vormultiplizierten Farben: Deckung 0 mit Farbe = additiv, Rauch deckt normal ab.
@@ -15,10 +16,10 @@
 (function () {
   'use strict';
   const SP = window.SP, gfx = SP.gfx, V = gfx.view, W = V.W;
-  const N = 6000, Z = 6, NL = 512;   // Scheiben und Striche je Bild, Zahlen je Ecke (Ort, Lage, Farbe, Art), Löcher
+  const N = 9000, Z = 7, NL = 512;   // Stücke je Bild, Zahlen je Ecke (Ort 2, Lage 2, Farbe, Art, Maß), Löcher
   const buf = new ArrayBuffer((N + NL) * Z * 16), F = new Float32Array(buf), U = new Uint32Array(buf);
   let n = 0, nl = 0, rauch = false, hell = 0, cv = null, g = null, geht = null, P = null, T = null, B = null, vb = null, qb = null, qui = null, klein = null, kx = null, fl = 0;
-  const HOLE = new Float32Array(NL * 3);
+  const HOLE = new Float32Array(NL * 4);
   const L = gfx.leucht = { offen: false, letzte: 0, flaeche: 0, aufloesung: 1 };   // letzte/flaeche: Stück und Fläche (in Spielfeldern) des letzten Bildes; aufloesung: Anteil (Qualitätsstufe)
 
   /* ---------- Farben und Einzelbilder ---------- */
@@ -27,11 +28,16 @@
   function pack(col) {   // '#rrggbb' → 0xbbggrr
     let v = PACK[col];
     if (v === undefined) {
+      if (typeof col === 'string' && col.charCodeAt(0) === 104) return (PACK[col] = hsl(parseInt(col.slice(4), 10) || 0));
       if (typeof col !== 'string' || col.length !== 7 || col.charCodeAt(0) !== 35) return 0xffffff;
       const h = parseInt(col.slice(1), 16);
       v = PACK[col] = (h & 255) << 16 | (h & 0xff00) | h >> 16;
     }
     return v;
+  }
+  function hsl(w) {   // Regenbogen aus shots.js: hsl(w, 100 %, 62 %)
+    const f = function (q) { const k = (q + w / 30) % 12; return Math.round(255 * (0.62 - 0.38 * Math.max(-1, Math.min(k - 3, 9 - k, 1)))); };
+    return f(4) << 16 | f(8) << 8 | f(0);
   }
   L.bild = function (col) {
     let t = TEX[col];
@@ -47,9 +53,11 @@
   };
 
   /* ---------- WebGL ---------- */
-  const VS = 'attribute vec2 p;attribute vec2 l;attribute vec4 f;attribute float k;uniform vec4 m;varying vec2 vl;varying vec4 vf;varying float vk;void main(){vl=l;vf=f;vk=k;gl_Position=vec4(p*m.xy+m.zw,0.,1.);}';
-  /* k: 0 = Scheibe additiv, 1 = Strich, 2 = Rauch (deckt ab), 3 = Loch. Verlauf der Scheibe wie in L.bild. */
-  const FS = 'precision mediump float;varying vec2 vl;varying vec4 vf;varying float vk;void main(){float d=length(vl);float a=d<.4?1.-d*1.3725:max(0.,(1.-d)*.7516);if(vk>2.5)a=1.-smoothstep(.72,1.,d);else if(vk>.5&&vk<1.5)a=1.-smoothstep(.5,1.,abs(vl.y));a*=vf.a;gl_FragColor=vec4(vf.rgb*a,vk>1.5?a:0.);}';
+  const VS = 'attribute vec2 p;attribute vec2 l;attribute vec4 f;attribute vec2 k;uniform vec4 m;varying vec2 vl;varying vec4 vf;varying vec2 vk;void main(){vl=l;vf=f;vk=k;gl_Position=vec4(p*m.xy+m.zw,0.,1.);}';
+  /* k.x: 0 = weiche Scheibe (Verlauf wie in L.bild) · 1 = Strich oder Fläche, l = halbe Breite und Abstand von der Mitte in Bildpunkten ·
+     2 = Ring, l = Abstand in Bildpunkten, k.y = Radius, Stärke in den Nachkommastellen von k.x (halbe Breite / 1000) · 3 = volle
+     Ellipse, k.y = kleiner Halbmesser in Bildpunkten · 5 = Loch (immer deckend). Dazu 8, wenn das Stück deckt statt zu leuchten. */
+  const FS = 'precision highp float;varying vec2 vl;varying vec4 vf;varying vec2 vk;void main(){float o=step(7.5,vk.x),k=vk.x-8.*o,d=length(vl),a;if(k<.5)a=d<.4?1.-d*1.3725:max(0.,(1.-d)*.7516);else if(k<1.5)a=clamp(vl.x-abs(vl.y)+.5,0.,1.);else if(k<2.9)a=clamp((k-2.)*1000.-abs(d-vk.y)+.5,0.,1.);else if(k<3.5)a=clamp((1.-d)*vk.y+.5,0.,1.);else a=1.-smoothstep(.72,1.,d);a*=vf.a;gl_FragColor=vec4(vf.rgb*a,a*o);}';
   const VQ = 'attribute vec2 p;varying vec2 t;void main(){t=p*.5+.5;gl_Position=vec4(p,0.,1.);}';
   const HF = 'precision mediump float;varying vec2 t;uniform sampler2D a,b,c,d;uniform vec4 w;uniform vec2 s;uniform float h;';
   const FM = HF + 'void main(){vec4 g=texture2D(b,t);gl_FragColor=vec4(texture2D(a,vec2(t.x,1.-t.y)).rgb*(1.-g.a)+g.rgb,1.);}';   // Szene + Schicht = was der Spieler sieht
@@ -107,26 +115,34 @@
     rauch = !!alsRauch; L.offen = true;
     if (geht) groesse(document.getElementById('cv')); else ab = n = 0;
   };
-  function eck(q, x, y, u, v, k, art) { F[q] = x; F[q + 1] = y; F[q + 2] = u; F[q + 3] = v; U[q + 4] = k; F[q + 5] = art; }
-  L.scheibe = function (x, y, r, col, a) {
+  function eck(q, x, y, u, v, k, art, m) { F[q] = x; F[q + 1] = y; F[q + 2] = u; F[q + 3] = v; U[q + 4] = k; F[q + 5] = art; F[q + 6] = m; }
+  function vier(x, y, ax, ay, bx, by, u, v, k, art, m) {   // Raute um (x, y) mit den Halbachsen a und b
+    const q = n++ * Z * 4;
+    eck(q, x - ax - bx, y - ay - by, -u, -v, k, art, m); eck(q + 7, x + ax - bx, y + ay - by, u, -v, k, art, m); eck(q + 14, x - ax + bx, y - ay + by, -u, v, k, art, m); eck(q + 21, x + ax + bx, y + ay + by, u, v, k, art, m);
+  }
+  function farbe(col, a) { return (pack(col) | ((a > 1 ? 1 : a) * 255 + 0.5 | 0) << 24) >>> 0; }
+  L.scheibe = function (x, y, r, col, a, deckt) {
     if (!(a > 0.003) || !(r > 0) || x + r < -8 || x - r > W + 8 || y + r < -8 || y - r > V.H + 8 || n >= N) return;
     if (a > 1) a = 1;
     fl += r * r * 4;
     if (!geht) { const o = n * 6; D[o] = x; D[o + 1] = y; D[o + 2] = r; D[o + 3] = a; D[o + 5] = 0; K[n++] = col; return; }
-    const k = (pack(col) | (a * 255 + 0.5 | 0) << 24) >>> 0, q = n++ * Z * 4, art = rauch ? 2 : 0;
-    eck(q, x - r, y - r, -1, -1, k, art); eck(q + 6, x + r, y - r, 1, -1, k, art); eck(q + 12, x - r, y + r, -1, 1, k, art); eck(q + 18, x + r, y + r, 1, 1, k, art);
+    vier(x, y, r, 0, 0, r, 1, 1, farbe(col, a), rauch || deckt ? 8 : 0, 0);
   };
+  function linie(x0, y0, x1, y1, b, k, deckt) {
+    if (n >= N) return;
+    let h = b * T.s / 2;   // halbe Breite in Bildpunkten der Schicht; dünner als einer: blasser statt lückenhaft
+    if (h < 0.5) { k = (k & 0xffffff | (k >>> 24) * h * 2 << 24) >>> 0; h = 0.5; }
+    const dx = x1 - x0, dy = y1 - y0, l = Math.sqrt(dx * dx + dy * dy) || 1e-6, m = (h + 1) / T.s, ux = dx / l, uy = dy / l, e = b * 0.35, q = n++ * Z * 4;
+    const ax = x0 - ux * e, ay = y0 - uy * e, bx = x1 + ux * e, by = y1 + uy * e, px = -uy * m, py = ux * m, art = 1 + deckt;
+    eck(q, ax - px, ay - py, h, -h - 1, k, art, 0); eck(q + 7, bx - px, by - py, h, -h - 1, k, art, 0); eck(q + 14, ax + px, ay + py, h, h + 1, k, art, 0); eck(q + 21, bx + px, by + py, h, h + 1, k, art, 0);
+  }
   L.strich = function (x, y, dx, dy, b, col, a) {
     if (!(a > 0.003) || x < -8 || x > W + 8 || y < -8 || y > V.H + 8 || n >= N) return;
     if (a > 1) a = 1;
     if (!geht) { const o = n * 6; D[o] = x; D[o + 1] = y; D[o + 2] = b; D[o + 3] = a; D[o + 4] = dx; D[o + 5] = dy || 0.001; K[n++] = col; return; }
-    const px = 1.4 / T.s;   // dünner als ein Bildpunkt der Schicht: blasser statt lückenhaft
-    if (b < px) { a *= b / px; b = px; }
-    const l = Math.sqrt(dx * dx + dy * dy) || 1, h = b * 0.68, ux = dx / l * h, uy = dy / l * h, k = (pack(col) | (a * 255 + 0.5 | 0) << 24) >>> 0, q = n++ * Z * 4;
-    const ax = x - ux * 0.6, ay = y - uy * 0.6, bx = x + dx + ux * 0.6, by = y + dy + uy * 0.6;
-    eck(q, ax + uy, ay - ux, 0, -1, k, 1); eck(q + 6, bx + uy, by - ux, 0, -1, k, 1); eck(q + 12, ax - uy, ay + ux, 0, 1, k, 1); eck(q + 18, bx - uy, by + ux, 0, 1, k, 1);
+    linie(x, y, x + dx, y + dy, b, farbe(col, a), 0);
   };
-  L.loch = function (x, y, r) { if (geht && nl < NL) { const o = nl++ * 3; HOLE[o] = x; HOLE[o + 1] = y; HOLE[o + 2] = r; } };
+  L.loch = function (x, y, r, a) { if (geht && nl < NL) { const o = nl++ * 4; HOLE[o] = x; HOLE[o + 1] = y; HOLE[o + 2] = r; HOLE[o + 3] = a === undefined ? 1 : a; } };
   L.blitz = function (a) { hell = Math.max(hell, a); };
   L.ende = function (c) {
     if (!L.offen) return;
@@ -142,13 +158,69 @@
     n = 0; c.globalAlpha = 1;
   };
 
+  /* ---------- Zeichenstift ----------
+     Kann, was die Zeichenroutinen für Leuchtendes von einem 2D-Kontext brauchen, und legt es in die Schicht: Linien, Kreise,
+     Ellipsen, einfache Flächen (sternförmig um ihre Mitte). Koordinaten des Spielfelds, keine Verschiebung. */
+  let sub = [], rund = [], strichel = [];   // offene Linienzüge [x, y, …], Kreise [x, y, rx, ry, Winkel]
+  const S = {
+    stift: true, globalAlpha: 1, globalCompositeOperation: 'lighter', strokeStyle: '#ffffff', fillStyle: '#ffffff', lineWidth: 1, lineCap: 'round', lineJoin: 'round', lineDashOffset: 0,
+    beginPath: function () { sub.length = rund.length = 0; },
+    moveTo: function (x, y) { sub.push([x, y]); },
+    lineTo: function (x, y) { if (sub.length) sub[sub.length - 1].push(x, y); else sub.push([x, y]); },
+    closePath: function () { const p = sub[sub.length - 1]; if (p) p.push(p[0], p[1]); },
+    rect: function (x, y, w, h) { sub.push([x, y, x + w, y, x + w, y + h, x, y + h, x, y]); },
+    arc: function (x, y, r, a, b, ccw) {
+      if (Math.abs(b - a) > 6.28) { rund.push([x, y, r, r, 0]); return; }
+      const m = Math.max(2, Math.ceil(Math.abs(b - a) * 3)); let p = sub[sub.length - 1];
+      if (!p || p.length > 2 || Math.abs(p[0] - x - Math.cos(a) * r) + Math.abs(p[1] - y - Math.sin(a) * r) > 0.01) { p = []; sub.push(p); } else p.length = 0;
+      for (let i = 0; i <= m; i++) p.push(x + Math.cos(a + (b - a) * i / m) * r, y + Math.sin(a + (b - a) * i / m) * r);
+    },
+    ellipse: function (x, y, rx, ry, w) { rund.push([x, y, rx, ry, w]); },
+    setLineDash: function (d) { strichel = d; },
+    fillRect: function (x, y, w, h) { flaeche([x, y, x + w, y, x + w, y + h, x, y + h], farbe(S.fillStyle, S.globalAlpha), deckt()); },
+    fill: function () {
+      const k = farbe(S.fillStyle, S.globalAlpha), d = deckt();
+      for (const p of sub) if (p.length > 4) flaeche(p, k, d);
+      for (const q of rund) if (n < N) { const e = 1 / T.s, r = Math.min(q[2], q[3]), g1 = 1 + e / r, cs = Math.cos(q[4]), sn = Math.sin(q[4]); vier(q[0], q[1], cs * q[2] * g1, sn * q[2] * g1, -sn * q[3] * g1, cs * q[3] * g1, g1, g1, k, 3 + d, r * T.s); }
+    },
+    stroke: function () {
+      const k = farbe(S.strokeStyle, S.globalAlpha), d = deckt(), b = S.lineWidth;
+      for (const p of sub) for (let i = 2; i < p.length; i += 2) strichel.length ? gestrichelt(p[i - 2], p[i - 1], p[i], p[i + 1], b, k, d) : linie(p[i - 2], p[i - 1], p[i], p[i + 1], b, k, d);
+      for (const q of rund) if (n < N) {
+        let h = b * T.s / 2, f = k; if (h < 0.5) { f = (k & 0xffffff | (k >>> 24) * h * 2 << 24) >>> 0; h = 0.5; }
+        const m = q[2] * T.s + h + 1, r = m / T.s; vier(q[0], q[1], r, 0, 0, r, m, m, f, 2 + d + Math.min(0.85, h / 1000), q[2] * T.s);
+      }
+    }
+  };
+  function deckt() { return S.globalCompositeOperation === 'lighter' ? 0 : 8; }
+  function gestrichelt(x0, y0, x1, y1, b, k, d) {
+    const dx = x1 - x0, dy = y1 - y0, l = Math.sqrt(dx * dx + dy * dy) || 1, an = strichel[0], um = an + strichel[1];
+    for (let s = -(((S.lineDashOffset % um) + um) % um); s < l; s += um) { const u = Math.max(0, s) / l, v = Math.min(l, s + an) / l; if (v > u) linie(x0 + dx * u, y0 + dy * u, x0 + dx * v, y0 + dy * v, b, k, d); }
+  }
+  function flaeche(p, k, d) {   // Fächer um die Mitte der Punkte
+    let m = p.length; if (p[0] === p[m - 2] && p[1] === p[m - 1]) m -= 2;
+    if (m === 8 && n < N) { const q = n++ * Z * 4, a = 1 + d; eck(q, p[0], p[1], 9, 0, k, a, 0); eck(q + 7, p[2], p[3], 9, 0, k, a, 0); eck(q + 14, p[6], p[7], 9, 0, k, a, 0); eck(q + 21, p[4], p[5], 9, 0, k, a, 0); return; }
+    let cx = 0, cy = 0; for (let i = 0; i < m; i += 2) { cx += p[i] * 2 / m; cy += p[i + 1] * 2 / m; }
+    for (let i = 0; i < m && n < N; i += 2) {
+      const j = (i + 2) % m, q = n++ * Z * 4;
+      eck(q, cx, cy, 9, 0, k, 1 + d, 0); eck(q + 7, p[i], p[i + 1], 9, 0, k, 1 + d, 0); eck(q + 14, p[j], p[j + 1], 9, 0, k, 1 + d, 0); eck(q + 21, p[j], p[j + 1], 9, 0, k, 1 + d, 0);
+    }
+  }
+  /* Stift für Leuchtendes, das auf c gezeichnet würde; ohne WebGL c selbst. */
+  L.stift = function (c) {
+    if (geht === null) bauen();
+    if (!geht) return c;
+    groesse(document.getElementById('cv')); S.globalCompositeOperation = 'lighter'; S.globalAlpha = 1; strichel = [];
+    return S;
+  };
+
   /* ---------- Schicht zeichnen ---------- */
   function groesse(feld) {
-    T.s = Math.min(1.5, V.scale * 0.75) * L.aufloesung;   // Bildpunkte der Schicht je Spieleinheit
+    T.s = Math.min(2.5, V.scale) * L.aufloesung;   // Bildpunkte der Schicht je Spieleinheit
     const w = Math.max(16, Math.round(W * T.s)), h = Math.max(16, Math.round(V.H * T.s));
     if (T.w === w && T.h === h) return;
     T.w = cv.width = w; T.h = cv.height = h;
-    klein.width = Math.max(4, Math.min(feld.width, w) / 2 | 0); klein.height = Math.max(4, Math.min(feld.height, h) / 2 | 0);
+    klein.width = Math.max(4, Math.min(feld.width >> 1, feldTeil(W, 3))); klein.height = Math.max(4, Math.min(feld.height >> 1, feldTeil(V.H, 3)));
     T.ziel.forEach(function (z, i) {
       const d = i ? 4 << (i - 1) : 1; z.w = Math.max(2, i ? feldTeil(W, d) : w); z.h = Math.max(2, i ? feldTeil(V.H, d) : h);
       g.bindTexture(g.TEXTURE_2D, z.t); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, z.w, z.h, 0, g.RGBA, g.UNSIGNED_BYTE, null);
@@ -164,8 +236,8 @@
     if (!geht || g.isContextLost()) { n = nl = 0; hell = 0; return false; }
     groesse(feld);
     for (let i = 0; i < nl; i++) {
-      const o = i * 3, x = HOLE[o], y = HOLE[o + 1], r = HOLE[o + 2], q = (n + i) * Z * 4, k = 0xffffffff;
-      eck(q, x - r, y - r, -1, -1, k, 3); eck(q + 6, x + r, y - r, 1, -1, k, 3); eck(q + 12, x - r, y + r, -1, 1, k, 3); eck(q + 18, x + r, y + r, 1, 1, k, 3);
+      const o = i * 4, x = HOLE[o], y = HOLE[o + 1], r = HOLE[o + 2], q = (n + i) * Z * 4, k = farbe('#ffffff', HOLE[o + 3]);
+      eck(q, x - r, y - r, -1, -1, k, 13, 0); eck(q + 7, x + r, y - r, 1, -1, k, 13, 0); eck(q + 14, x - r, y + r, -1, 1, k, 13, 0); eck(q + 21, x + r, y + r, 1, 1, k, 13, 0);
     }
     /* 1 sammeln */
     const z0 = T.ziel[0];
@@ -174,8 +246,8 @@
       g.useProgram(P.s.pr); g.uniform4f(P.s.m, 2 / W, -2 / V.H, 2 * (V.sx || 0) / W - 1, 1 - 2 * (V.sy || 0) / V.H);
       g.bindBuffer(g.ARRAY_BUFFER, vb); g.bufferSubData(g.ARRAY_BUFFER, 0, F.subarray(0, (n + nl) * Z * 4));
       for (let i = 1; i < 4; i++) g.enableVertexAttribArray(i);
-      g.enableVertexAttribArray(0); g.vertexAttribPointer(0, 2, g.FLOAT, false, 24, 0); g.vertexAttribPointer(1, 2, g.FLOAT, false, 24, 8);
-      g.vertexAttribPointer(2, 4, g.UNSIGNED_BYTE, true, 24, 16); g.vertexAttribPointer(3, 1, g.FLOAT, false, 24, 20);
+      g.enableVertexAttribArray(0); g.vertexAttribPointer(0, 2, g.FLOAT, false, 28, 0); g.vertexAttribPointer(1, 2, g.FLOAT, false, 28, 8);
+      g.vertexAttribPointer(2, 4, g.UNSIGNED_BYTE, true, 28, 16); g.vertexAttribPointer(3, 2, g.FLOAT, false, 28, 20);
       g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA);
       g.drawElements(g.TRIANGLES, n * 6, g.UNSIGNED_SHORT, 0);
       if (nl) { g.blendFunc(g.ZERO, g.ONE_MINUS_SRC_ALPHA); g.drawElements(g.TRIANGLES, nl * 6, g.UNSIGNED_SHORT, n * 12); }

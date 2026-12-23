@@ -47,6 +47,7 @@
     koppler: star(16, [16, 15.5, 7.5, 15.5]), knoten: star(12, [10.5, 6]), matriarchin: star(12, [82, 42]), erebos: star(16, [25])
   };
 
+  const LEUCHT = SP.gfx.leucht;
   const CAP = [14, 28, 48];      // gleichzeitige Hüllen je Qualitätsstufe; darüber nur ein kurzer Ring
   /* Einzige Stelle, die über volle (true) oder knappe Fassung entscheidet – hier später ein gemeinsames Budget anschließen.
      Kleine Gegner wechseln zuerst, große erst, wenn schon mehrere große in voller Fassung laufen (bei Andrang: eine), der
@@ -191,6 +192,10 @@
   }
   function show(c, b, u) {
     const K = b.k;
+    if (K.licht) {   // nur Leuchtendes: ohne Zwischenbild in die Leuchtschicht (js/gfx/leucht.js)
+      const q = LEUCHT.stift(c);
+      if (q !== c) { q.globalCompositeOperation = 'source-over'; K.draw(q, b, u); return; }
+    }
     if (!K.box || b.r > 34 || (b.rot && !K.turn)) { K.draw(c, b, u); return; }
     const S = book(b), i = Math.min(K.frames - 1, u * K.frames | 0), j = b.kind === 'mehrfach' && !calm ? 0.5 + 1.8 * u : 0;
     const X = b.x + Math.sin(b.t * 91) * j, Y = b.y + Math.cos(b.t * 77) * j;
@@ -203,7 +208,7 @@
 
   const KINDS = {
     verpuffen: {
-      dur: 0.6, frames: 14, box: function (r) { return [r * 3.4, r * 3.4 + 10, r * 3.2]; },
+      licht: true, dur: 0.6, frames: 14, box: function (r) { return [r * 3.4, r * 3.4 + 10, r * 3.2]; },
       draw: function (c, b, u) {
         const pale = mix(b.col, '#eef2ff', b.r > 34 ? 0.15 : 0.45), r = b.r, e = 1 - (1 - u) * (1 - u) * (1 - u), n = FX.q ? 9 : 6;
         if (u < 0.2) { const k = u / 0.2; c.globalAlpha = 0.8 * (1 - k); c.fillStyle = pale; body(c, b, 1 + 0.35 * k); c.fill(); }   // bläht sich auf
@@ -224,7 +229,7 @@
       }
     },
     dematerialisieren: {
-      dur: 0.85, frames: 24, box: function (r) { return [r * 1.4 + 14, r * 3.3 + 26, r * 1.3 + 6]; },
+      licht: true, dur: 0.85, frames: 24, box: function (r) { return [r * 1.4 + 14, r * 3.3 + 26, r * 1.3 + 6]; },
       draw: function (c, b, u) {
         const cl = b.g.cells, g = b.g, h = g.y1 - g.y0, cs = Math.cos(b.rot), sn = Math.sin(b.rot), z = g.g * 0.84 * b.s, rise = 16 + b.r * 1.5;
         c.globalCompositeOperation = 'lighter';
@@ -319,7 +324,7 @@
       }
     },
     knall: {
-      dur: 0.2, frames: 5, box: function (r) { return [r * 5.2, r * 5.2, r * 5.2]; },
+      licht: true, dur: 0.2, frames: 5, box: function (r) { return [r * 5.2, r * 5.2, r * 5.2]; },
       start: function (b) {
         const o = b.src;
         if (!b.full) { pop(b.x, b.y, b.col, b.r); return; }
@@ -478,7 +483,7 @@
     const ts = {}; if (!L) return;
     (L.waves || []).forEach(function (w) { const d = SP.ENEMIES[w[1]]; if (!d) return; ts[w[1]] = 1; [d.split, d.lay, d.bay].forEach(function (q) { if (q && q.type) ts[q.type] = 1; }); });
     Object.keys(ts).forEach(function (t) {
-      const d = SP.ENEMIES[t], k = KINDS[entry(t, d.r).art]; if (!k.box) return;
+      const d = SP.ENEMIES[t], k = KINDS[entry(t, d.r).art]; if (!k.box || (k.licht && LEUCHT.webgl())) return;
       const src = { type: t, r: d.r, col: d.color };
       book({ k: k, kind: entry(t, d.r).art, src: src, r: d.r, s: 1, col: d.color, g: geo(t, d.r), i: 0, dur: k.dur, a: 0, n: 0, hit: 0, rot: 0, x: 0, y: 0, t: 0 });
     });

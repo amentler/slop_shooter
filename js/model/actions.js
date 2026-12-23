@@ -240,6 +240,8 @@
 
   /* ---------- Einstellungen und Spielstand ---------- */
   A.setBloom = function (v) { SP.save.bloom = !!v; return done(); };
+  /* Grafik: 'auto' (Stufe nach Bildrate), 'hoch' oder 'spar'; anderes zählt als auto. */
+  A.setGrafik = function (v) { SP.save.grafik = v === 'hoch' || v === 'spar' ? v : 'auto'; return done(); };
   /* Lautstärke in Stufen 0..3 für Effekte ('fx') oder Musik ('music'); ein ungültiger Wert zählt als mittel. */
   A.setVolume = function (kind, v) {
     v = Math.floor(+v);

@@ -65,8 +65,8 @@
         '<div class="btns">' + btn('copy', '', 'Text kopieren', 'pri') + btn('export', '', 'Als Datei exportieren') + '</div>' +
         '<textarea id="save-text" spellcheck="false" placeholder="Spielstand-Text hier einfügen …"></textarea>' +
         '<div class="btns">' + btn('importText', '', 'Text importieren') + '<label class="btn">Datei importieren<input type="file" id="save-file" accept=".json,application/json" hidden></label></div></div>' +
-        '<div class="card"><h3>Grafik</h3><div class="btns">' + btn('bloom', '', 'Bloom-Effekt: ' + (s.bloom ? 'an' : 'aus')) + '</div>' +
-        '<p class="dim">Auf langsamen Geräten läuft das Spiel ohne Bloom flüssiger.</p></div>' +
+        '<div class="card"><h3>Grafik</h3><div class="btns">' + [['auto', 'Automatisch'], ['hoch', 'Hoch'], ['spar', 'Sparsam']].map(function (g) { return btn('grafik', g[0], g[1], s.grafik === g[0] ? 'pri' : ''); }).join('') + btn('bloom', '', 'Leuchten: ' + (s.bloom ? 'an' : 'aus')) + '</div>' +
+        '<p class="dim">Automatisch senkt Bildschärfe und Teilchenzahl nur, wenn das Bild sonst ruckelt. Sparsam schont Akku und langsame Geräte.</p></div>' +
         '<div class="card"><h3>Entwickler</h3><div class="btns">' + btn('devMode', '', 'Entwicklermodus: ' + (s.dev ? 'an' : 'aus')) + '</div>' +
         '<p class="dim">Zeigt Hilfen zum Ausprobieren: im Rezeptbuch alle Rezepte mit direktem Bauen, im Hauptmenü das Testgelände. Zum Spielen ausgeschaltet lassen.' +
         (SP.devForce !== null ? ' <span class="warn">Gerade durch die Adresszeile (?dev=) ' + (SP.devForce ? 'ein' : 'aus') + 'geschaltet.</span>' : '') + '</p></div>' +
@@ -122,6 +122,7 @@
     /* Die Handlung schreibt die Lautstärke in den Spielstand, der Ton wendet sie von dort an. */
     vol: function (arg) { const p = arg.split(':'); SP.act.setVolume(p[0], +p[1]); SP.audio.setVolume(); SP.audio.play(p[0] === 'fx' ? 'pickUp' : 'click'); },
     bloom: function () { SP.act.setBloom(!SP.save.bloom); },
+    grafik: function (v) { SP.act.setGrafik(v); SP.gfx.quality.neu(); },
     devMode: function () { SP.act.setDev(!SP.save.dev); toast('Entwicklermodus ' + (SP.save.dev ? 'an' : 'aus')); },
     reset: function (arg, el) {
       if (el.dataset.sure) { SP.act.resetSave(); toast('Spielstand gelöscht'); return; }
