@@ -55,7 +55,7 @@
     else if (!e.boss && S.smallT <= 0 && e.y > 20 && e.y < V.H - 120) dropSmall(e.x, e.y);
     if (e.boss && !S.test) for (let i = 0; i < SP.SMALL_DROP.boss; i++) dropSmall(e.x + (i - 1) * 40, e.y);
     if (e.boss) {
-      FX.bossBoom(e.x, e.y, e.def.color);
+      FX.bossBoom(e.x, e.y, e.def.color, e);
       S.shake = 16; S.boss = null; S.eb.length = 0; S.ebeams.length = 0;
       SP.audio.music('none');
       S.enemies.forEach(function (o) { if (!o.dead) kill(o); });
