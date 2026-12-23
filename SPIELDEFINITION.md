@@ -1,627 +1,588 @@
-# Starfall Protocol – Spieldefinition
+# Vektorglut – Spieldefinition
 
 Diese Datei hält alle Anforderungen und Entscheidungen fest, damit das Spiel eindeutig definiert ist.
-Sie beschreibt den Soll-Zustand. Was davon umgesetzt und geprüft ist, steht in `TODO.md`; dort steht auch die Sammelliste aller offenen Entscheidungen.
+Sie beschreibt den Soll-Zustand. Was geprüft, in Arbeit und noch zu tun ist, steht in `TODO.md`; dort steht auch die Sammelliste der offenen Punkte.
 
 Kennzeichnung:
 - **[A]** Anforderung des Auftraggebers
-- **[V]** Vorschlag der Umsetzung – gilt, bis er geändert wird (vor allem Zahlenwerte und Namen)
+- **[V]** Vorschlag oder Annahme der Umsetzung – gilt, bis der Auftraggeber sie ändert (vor allem Zahlenwerte und Namen)
 - **[O]** offen, noch zu entscheiden
 
-Konzeptdateien vertiefen einzelne Bereiche. Diese Datei verweist auf sie, statt ihren Inhalt zu wiederholen. Alles, was dort steht, ist [V], solange es hier nicht als [A] geführt wird.
+Umsetzungsstand: **Gebaut** heißt, dass es im Code steht (geprüft am 23.12.2026). **Entworfen** heißt, dass es nur in einer Konzeptdatei steht. Aussagen ohne diesen Hinweis sind gebaut oder reine Vorgaben; wo der Code von einer Anforderung abweicht, steht es dabei.
+
+Konzeptdateien vertiefen einzelne Bereiche. Diese Datei verweist auf sie, statt ihren Inhalt zu wiederholen. Alles, was dort steht, ist [V], solange es hier nicht als [A] geführt wird. Widerspricht ein Konzept dieser Datei, gilt diese Datei.
 
 | Datei | Inhalt | Aufgabenliste |
 |---|---|---|
-| `ARCHITEKTUR.md` | Aufbau des Codes: Ist-Analyse, Zielstruktur, Regeln, Prüfregeln | R0–R7 |
-| `UIUX.md` | Bedienung und Oberfläche: Befunde B1–B12, Zielbild | A1–A6 |
-| `VFX.md` | Effekte, Flächen und Texturen, Leistungsregeln | 1–8 |
-| `GEGNER.md` | Gegnerkonzept: 15 normale Gegnertypen, Gruppen und Formationen, 5 Zwischengegner, Verteilung auf die Missionen | G1–G6 |
+| `WAFFEN.md` | Mechanik der Waffen: Bauplan, Kombinieren, Zerlegen, Rezepte, Superwaffen | W1–W6 |
+| `CRAFTING.md` | Inhalt des Crafting-Baums: Grundbausteine, Kombinationstafeln, Zustände, Reaktionen, Anfälligkeiten | C1–C6 |
+| `WERKSTATT.md` | Werkstatt als Dock, Waffenlayouts und Fassungen der 20 Schiffe, Ausrüstung als Gegenstände | W1–W7 |
+| `WIRTSCHAFT.md` | Einnahmen, Preise, Kaufkraft, Gegnerstärke je Mission | W1–W5 |
+| `SCHIFFE.md` | Grundwerte, Skills, Freischaltung und Silhouetten der 20 Schiffe | S1–S3 |
+| `GEGNER.md` | 15 normale Gegnertypen, Gruppen und Formationen, 5 Zwischengegner | G1–G6 |
+| `BALANCE.md` | Messverfahren, Messwerte und Begründung der gebauten Spielwerte | – |
+| `VFX.md` | Effekte, Flächen und Texturen, Leistungsregeln | 1–10 |
+| `UIUX.md` | Befunde und Zielbild der Oberfläche; für die Werkstatt durch `WERKSTATT.md`, Abschnitt 7.3, ersetzt | A1–A6 |
+| `ARCHITEKTUR.md` | Aufbau des Codes, Regeln, Prüfregeln, Arbeit in Arbeitskopien | R0–R7 |
 
-Das Balancing-Konzept `BALANCE.md` (Schwierigkeit, Drop-Häufigkeit und Drop-Stufen, Fortschrittskurve) ist in Arbeit und liegt noch nicht vor.
+Die Kürzel W1 bis W6 kommen in drei Dateien vor. Deshalb wird immer die Datei mitgenannt, zum Beispiel „WERKSTATT W4".
 
-`QM.md` ist kein Konzept, sondern der Bericht der Qualitätssicherung (Runde 1 vom 23.12.2026) mit den Befunden A1–A2, F1–F7, V1–V6 und U1–U7. Die Fehlerbehebung läuft; die Befunde werden hier nicht wiederholt.
+`QM.md` ist kein Konzept, sondern der Bericht der Qualitätssicherung (Runde 1).
 
-Alle Zahlenwerte sollen als Daten vorliegen und ohne Eingriff in die Spiellogik änderbar sein. Die meisten stehen in den Dateien unter `js/data/` (Aufteilung: `ARCHITEKTUR.md`, Abschnitt 2.2); einige stehen noch im Programmcode (Skills, Wingmen, Abläufe der Bosse, Flugverhalten – siehe `ARCHITEKTUR.md`, Abschnitt 1.4, W1–W3; dazu Klänge und Musik in `js/audio.js`).
+[V] Alle Zahlenwerte sollen als Daten vorliegen und ohne Eingriff in die Spiellogik änderbar sein. Die meisten stehen in `js/data/`; einige stehen noch im Programmcode (Skills, Wingmen, Abläufe der Bosse, Flugverhalten – siehe `ARCHITEKTUR.md`, Aufgabe R5).
 
 ---
 
 ## 1. Grundkonzept
 
 - [A] Vertikaler Scroll-Shooter als responsive Website für Smartphone, Tablet und PC.
-- [A] Fortlaufende Kampagne mit dauerhaftem Fortschritt, wiederholbaren Missionen und einem eigenen Endboss pro Level.
+- [A] Es ist ein Handyspiel: Oberflächen werden zuerst für das Hochformat am Handy entworfen.
+- [A] Fortlaufende Kampagne mit dauerhaftem Fortschritt, wiederholbaren Missionen und einem eigenen Endboss je Mission.
 - [A] Ein verlorener Einsatz setzt den dauerhaften Fortschritt nicht zurück.
 - [A] Läuft lokal (`localhost`) und als private gehostete Seite.
-- [A] Der Name „Starfall Protocol" ist bereits an ein anderes Spiel vergeben und gilt nur noch vorläufig. Das Spiel bekommt einen neuen Namen, der noch nicht vergeben ist; danach wird alles umbenannt.
-- [O] Der neue Name. Die Namenssuche empfiehlt „Vektorglut", als englische Alternative „Smeltwave". Geprüft wurden Websuche, Steam, App Store und itch.io; die Markenregister wurden nicht geprüft. Der Auftraggeber hat noch nicht entschieden.
+- [A] Der frühere Name „Starfall Protocol" ist an ein anderes Spiel vergeben; das Spiel bekommt einen neuen, noch nicht vergebenen Namen.
+- [V] Das Spiel heißt **Vektorglut**. Der Name ist im Spiel umgesetzt, der Projektordner behält seinen alten Namen. Geprüft wurden Websuche, Steam, App Store und itch.io.
+- [O] Der Auftraggeber muss den Namen bestätigen. Die Markenregister wurden nicht geprüft.
 
 ## 2. Technik
 
 - [A] HTML, CSS und JavaScript ohne externe Laufzeitabhängigkeiten.
 - [A] Level, Bosse, Schiffe, Fähigkeiten, Waffen und Upgrades sind als Daten strukturiert, damit Inhalte leicht ergänzt werden können.
-- [V] Eigene Canvas-2D-Engine. WebAssembly bringt hier nichts, weil das Zeichnen der Engpass ist. Falls die Leistung auf Handys nicht reicht, wird das Rendering auf WebGL (z. B. PixiJS) umgestellt.
-- [V] Kein Build-Schritt. Das Spiel läuft vom Server und direkt aus der Datei (`file://`); für die gehostete Fassung lassen sich alle Dateien mechanisch in eine einzige HTML-Datei einsetzen.
+- [V] Eigene Canvas-2D-Engine. Falls die Leistung auf Handys nicht reicht, wird das Zeichnen auf WebGL (z. B. PixiJS) umgestellt.
+- [V] Kein Build-Schritt. Das Spiel läuft vom Server und direkt aus der Datei (`file://`).
 - [V] Lokaler Webserver `serve.ps1` (reines PowerShell), weil weder Node.js noch Python installiert sind.
-- [A] Spielstand im Browser (`localStorage`), automatisch gespeichert; zusätzlich Export/Import als Text oder Datei für den Gerätewechsel.
-- [V] Spielstände älterer Fassungen werden beim Laden und beim Import in die aktuelle Form umgerechnet. Das gilt auch nach der Umbenennung des Spiels: Der bisherige Speicherort wird weiter gelesen.
-- [V] Kennungen, die in Spielständen stehen (Waffen, Schiffe, Level, Attribute), werden nie umbenannt.
-- [V] Zielstruktur des Codes, Schichten und Schnittstellen: siehe `ARCHITEKTUR.md`, Abschnitt 2.
+- [A] Spielstand im Browser (`localStorage`), automatisch gespeichert; zusätzlich Export und Import als Text oder Datei für den Gerätewechsel.
+- [V] Spielstände älterer Fassungen werden beim Laden und beim Import umgerechnet. Der Speicherort aus der Zeit vor der Umbenennung wird weiter gelesen.
+- [V] Ein unlesbarer Spielstand wird aufgehoben, bevor ein neuer entsteht; das Menü „Spielstand" weist darauf hin.
+- [V] Kennungen, die in Spielständen stehen (Waffen, Schiffe, Missionen, Attribute), werden nie umbenannt. Entfällt etwas, wird es beim Laden umgewandelt.
 
 ## 3. Grafik, Ton und Bedienung
 
 ### Grafik
 
-- [A] Neon-Vektor-Look mit Bloom-Effekt, angelehnt an die Anmutung von „Radiant", aber glatter (weniger pixelig). Eigene Formen, kein Nachbau.
-- [A] Die Grafik soll beeindruckender sein als bisher.
-- [A] Die Grafik besteht nicht nur aus Strichen, sondern auch aus Flächen mit einfachen Texturen. Als Beispiele nennt der Auftraggeber Meteoriten und größere Raumschiffe (zum Spielinhalt dieser Beispiele siehe „Gelände" in Abschnitt 4).
-- [V] Gefüllte Körper für Schiffe, Gegner, Bosse und Gelände: dunkle, texturierte Füllung, Einfärbung in der Objektfarbe, Schattierung und Neonkante. Die Füllungen bleiben dunkel, damit Geschosse davor genauso leuchten wie vor dem Hintergrund. Einzelheiten: `VFX.md`, Abschnitt 3 „Flächen und Texturen".
-- [V] Was Schaden macht oder blockiert, hat eine helle Kante, und diese liegt genau auf der Kollisionsgrenze. Kulisse hat keine helle Kante.
-- [V] Zeichenfolge von hinten nach vorn: Hintergrund, Kulisse, Gelände, Gegner, Spieler, Drops, eigene Geschosse und Effekte, zuoberst die Gegnergeschosse.
+- [A] Neon-Vektor-Look mit Bloom-Effekt, angelehnt an die Anmutung von „Radiant", aber glatter. Eigene Formen, kein Nachbau.
+- [A] Die Grafik besteht nicht nur aus Strichen, sondern auch aus Flächen mit einfachen Texturen, etwa bei Meteoriten und größeren Raumschiffen.
+- [A] Effekte sind deutlich spektakulärer, mit Partikeln und Explosionen.
+- [V] Gebaut sind VFX-Aufgaben 1 und 2: Partikelsystem, Rauch, Ringe, gestufte Explosionen, Brand, Treffer- und Waffenwirkung, Mündungsfeuer, Bildblitz und Treffer-Stopp, dazu texturiertes Gelände.
+- [V] Entworfen sind die Aufgaben 3 bis 10, darunter gefüllte Schiffe, Gegner und Bosse, Kulissen je Mission, Boss-Auftritt und Boss-Ende sowie der sichtbare Schiffszustand (`VFX.md`, Abschnitt 5).
+- [V] Was Schaden macht oder blockiert, hat eine helle Kante auf der Kollisionsgrenze. Kulisse hat keine helle Kante. Gegnergeschosse liegen zuoberst und bleiben immer lesbar.
 - [V] Alles wird im Browser gezeichnet; es gibt keine Bilddateien.
-- [V] Zusätzliche Effekte (unter anderem gestufte Explosionen, Trefferfunken, Mündungsfeuer, Triebwerk, Hintergrund mit Tiefe und eigener Kulisse je Level, Boss-Auftritt und Boss-Ende, Anzeige von Schild, Hitze und Energie am Schiff, Bahnspuren): Katalog und Reihenfolge in `VFX.md`, Abschnitte 2 und 5. Der Auftraggeber hat den Katalog noch nicht bestätigt.
-- [O] Treffer-Stopp: Soll das Bild bei großen Abschüssen und eigenen Treffern für 40–60 ms anhalten und beim Boss-Ende in Zeitlupe laufen (`VFX.md`, Abschnitt 6)?
-- [V] Bloom ist abschaltbar (Leistung). Kein Effekt hängt vom Bloom ab.
-- [V] Drei Qualitätsstufen der Effekte (hoch, mittel, niedrig); bei zu langsamen Bildern regelt das Spiel innerhalb einer Mission selbst herunter (`VFX.md`, Abschnitt 4).
-- [O] Eine Einstellung „Effekte: Auto/Hoch/Mittel/Niedrig" im Menü neben dem Bloom-Schalter.
-- [V] Wer im Betriebssystem reduzierte Bewegung eingestellt hat, bekommt schwächeres Wackeln, keinen Bildblitz und keinen Treffer-Stopp.
+- [V] Bloom ist abschaltbar. Kein Effekt hängt vom Bloom ab. Es gibt drei Qualitätsstufen der Effekte; die selbsttätige Wahl der Stufe ist entworfen (`VFX.md`, Aufgabe 6).
 
 Das Aussehen der Waffen steht in Abschnitt 8.
 
 ### Ton und Musik
 
-Ton und Musik sind umgesetzt (`js/audio.js`). Der Auftraggeber hat sie nicht eigens angefordert und noch nicht gehört; alles hier ist deshalb [V].
+[V] Ton und Musik sind gebaut (`js/audio.js`), vom Auftraggeber aber nicht eigens angefordert.
 
-- [V] Alle Klänge und die Musik entstehen im Browser (Web Audio); es gibt keine Audiodateien.
-- [V] Effekte: 38 Klänge und ein Dauerton für Strahlwaffen.
-
-| Gruppe | Klänge [V] |
-|---|---|
-| Schüsse | je nach Waffe: Geschoss, Gewehr, Kanone, Streulauf, Laserimpuls, Energieblase, Flamme, Rakete, Suchdrohne; dazu Wingman. Jede Waffe ist leicht anders gestimmt. |
-| Treffer und Abschüsse | Treffer, zurückgeworfenes Geschoss, kleine und große Explosion, Boss-Ende, Zerstörung des eigenen Schiffs |
-| Eigenes Schiff | Schildtreffer (hell), Hüllentreffer (tief), Überhitzung, wieder abgekühlt, Energie leer, Skill ausgelöst, Skill bereit |
-| Einsammeln | Upgrade, Waffe, Wingman |
-| Ablauf | Boss-Warnung, Sieg, Niederlage |
-| Menü und Werkstatt | Klick, Kauf, Fehler, Ausrüsten, Verschmelzen, Teilen, Fusion, Upgrade ein- und ausbauen |
-
-- [V] Musik: drei Stimmungen, die weich ineinander überblenden – Menü (ruhig), Mission (treibend) und Boss (schnell, dunkel). Zwischen Boss-Ende bzw. eigener Zerstörung und dem Missionsende schweigt die Musik.
-- [V] Lautstärke: Effekte und Musik getrennt in den Stufen aus, leise, mittel und laut, einstellbar im Menü „Spielstand". Voreinstellung ist mittel. Die Einstellung steht im Spielstand; ältere Spielstände erhalten mittel.
-- [V] Der Ton startet mit dem ersten Tippen, Klicken oder Tastendruck, weil Browser ihn vorher sperren.
-- [V] In der Pause halten Musik und Strahl-Dauerton an; Menüklänge bleiben hörbar. Ist die Seite verdeckt, schweigt alles. Im Zeitraffer der Entwicklerhilfe entsteht kein Ton.
-- [V] Damit Dauerfeuer nicht übersteuert, erklingen höchstens 18 Stimmen gleichzeitig und höchstens 26 Schuss- und Trefferklänge je Sekunde; die Summe läuft über einen Begrenzer.
-- [V] Ohne Web Audio oder bei einem Tonfehler läuft das Spiel stumm und fehlerfrei weiter.
-- [O] Der Klang ist ungehört: Geprüft ist nur rechnerisch, dass jeder Klang hörbar ist und nichts übersteuert (`?audiotest=1`, zugleich ein Vorhörlauf). Der Auftraggeber muss Effekte und Musik anhören und bestätigen.
+- [V] Alle Klänge und die Musik entstehen im Browser; es gibt keine Audiodateien.
+- [V] Es gibt Klänge für Schüsse (je Waffenart verschieden), Treffer, Explosionen, Schild und Hülle, Überhitzung, Energiemangel, Skill und geladene Waffe, Einsammeln, Boss-Warnung, Sieg und Niederlage sowie für Menü und Werkstatt.
+- [V] Die Musik hat drei Stimmungen: Menü, Mission und Boss.
+- [V] Effekte und Musik sind getrennt in den Stufen aus, leise, mittel und laut einstellbar (Menü „Spielstand").
+- [V] Der Ton startet mit der ersten Eingabe. In der Pause hält die Musik an. Ohne Web Audio läuft das Spiel stumm weiter.
+- [O] Der Auftraggeber muss Effekte und Musik anhören und bestätigen (Vorhörlauf mit `?audiotest=1`).
 
 ### Steuerung
 
-- [A] Steuerung: Ziehen per Touch, WASD/Pfeiltasten am PC, automatisches Feuer.
-- [A] Flugverhalten leicht träge, „minimal wie ein echtes Flugzeug": Man spürt eine leichte Beschleunigung und ein leichtes Abbremsen, und das Schiff legt sich dezent in die Kurve.
-- [A] Kein Gummiband: Beim Abbremsen wird das Schiff nie dorthin zurückgezogen, wo es vorher war. Es rollt aus und bleibt stehen, wo es zum Stillstand kommt.
-- [V] Tasten: Loslassen bremst aus (ca. 0,13 s). Ziehen: Das Schiff fliegt zum Zielpunkt und bremst davor ab, ohne darüber hinauszuschießen.
-- [V] Tasten: Leertaste = Skill, 1–6 = Waffe ein/aus, P/Esc = Pause.
+- [A] Ziehen per Touch, WASD oder Pfeiltasten am PC, automatisches Feuer. Aufladende Waffen werden von Hand ausgelöst (Abschnitt 8, „Superwaffen").
+- [A] Flugverhalten leicht träge, „minimal wie ein echtes Flugzeug": leichte Beschleunigung, leichtes Abbremsen, dezente Schräglage in der Kurve.
+- [A] Kein Gummiband: Beim Abbremsen wird das Schiff nie zurückgezogen. Es rollt aus und bleibt stehen, wo es zum Stillstand kommt.
+- [V] Tasten: Leertaste = Skill, 1–5 = Waffenknöpfe von links nach rechts, 6 = Waffe des Co-Piloten, P oder Esc = Pause.
 
-### Anzeigen und Menüs
+### Anzeigen im Flug
 
 - [A] Anzeige von Hülle und Schild, Skill mit Abklingzeit, Pause und Neustart.
-- [V] Weitere Anzeigen: Hitze, Energie, Bossleben, Schadenszahlen, gesammelte Upgrades.
-- [V] Zielbild der Oberfläche (`UIUX.md`, Abschnitt 2), vom Auftraggeber noch nicht bestätigt:
-
-| Bereich | Zielbild [V] |
-|---|---|
-| Anzeigen im Flug | Vier beschriftete Balken (Hülle, Schild, Hitze, Energie); Waffenschalter als schmale Spalte aus Icon-Knöpfen am linken Rand; Skill-Name ohne Überlauf. |
-| Hangar | Drei Reiter: Schiff, Ausrüstung, Attribute. |
-| Werkstatt | Bewaffnungsleiste, die beim Scrollen sichtbar bleibt; drei Reiter: Inventar, Kaufen, Rezepte; Detailblatt am unteren Rand, ab 900 px Breite als rechte Spalte. |
-| Bedienelemente | Mindestens 44 px hoch, Schrift mindestens 11 px. |
-
-Die Regeln für Inventar und Werkstatt stehen in Abschnitt 8.
+- [A] Unten liegen bis zu fünf große runde Waffenknöpfe.
+- [V] Ein Knopf schaltet eine normale Waffe ein oder aus und löst eine geladene Superwaffe aus. Er zeigt Icon, Ladestand und Schussrichtung; die Knöpfe stehen in der Reihenfolge der Waffenplätze. Schiffe ohne Skill haben keinen Skill-Knopf.
+- [V] Weitere Anzeigen: Hitze, Energie, Credits, Bossleben, Schadenszahlen.
+- [O] Ein Schiff mit fünf Waffenplätzen und Co-Pilot (heute die Aegis) hat sechs Waffen und damit sechs Knöpfe. Das widerspricht der Höchstzahl von fünf. Zu entscheiden: Bekommt die Waffe des Co-Piloten keinen Knopf, oder gilt die Höchstzahl nur für die eigenen Waffen?
 
 ## 4. Kampagne und Gegner
 
-- [A] Drei fest konzipierte Level mit steigender Schwierigkeit, linear freigeschaltet, absolvierte Level erneut spielbar:
-  1. Trümmerfeld – Boss Goliath (schwerer Kreuzer mit Streufeuer)
-  2. Ionen-Nebel – Boss Hydra (schneller Kommandant mit Zielprojektilen)
-  3. Zitadelle – Boss Leviathan (mehrphasig, Sperrfeuer)
-- [A] Die Kampagne hat zehn Missionen. Gebaut sind heute sechs.
-- [V] Die Missionen 4 bis 6 (Minengürtel, Schwarmträger, Schlund) hat das Leveldesign ergänzt; sie werden wie die ersten drei linear freigeschaltet und sind wiederholbar.
-- [O] Die Missionen 7 bis 10 sind noch nicht entworfen: Namen, Bosse, Gelände, Faktoren und Wellenpläne fehlen. `GEGNER.md` und der heutige Code rechnen mit sechs Missionen.
-- [A] Schwierigkeit: Der Skill soll nicht ständig nötig sein. Manche Gegner fallen mit einem einzigen Schuss.
-- [A] Schwierigkeit: Man soll ein Level nicht fünfmal wiederholen müssen, um es zu schaffen. Wer gut spielt, schafft es direkt; wer schlecht spielt, braucht zwei bis drei Versuche. Deshalb sollen Verbesserungen substanziell sein oder oft droppen, damit man den Fortschritt spürt. Die Fortschrittsziele dazu stehen in Abschnitt 10.
-- [A] Credits für besiegte Gegner und für erfolgreiche Missionen (Münzen: siehe Abschnitt 10).
-- [O] Der Auftraggeber hat die Missionen 4 bis 6 sowie die Gegner und Bosse, die das Leveldesign ergänzt hat, noch nicht bestätigt.
+- [A] Die Kampagne hat zehn Missionen mit steigender Schwierigkeit. Sie werden der Reihe nach freigeschaltet und sind wiederholbar.
+- Gebaut sind sechs Missionen: Trümmerfeld, Ionen-Nebel und Zitadelle sind [A], Minengürtel, Schwarmträger und Schlund hat das Leveldesign ergänzt [V].
+- [O] Die Missionen 7 bis 10 sind nicht entworfen: Namen, Bosse, Gelände und Wellenpläne fehlen. Richtwerte für Einnahmen und Gegnerstärke stehen in `WIRTSCHAFT.md`, Abschnitte 1.2 und 5.2.
+- [A] Ein guter Spieler schafft eine Mission im ersten Versuch, ein schwacher braucht zwei bis drei Versuche. Verbesserungen sind deshalb substanziell oder droppen oft.
+- [A] Mission 1 ist etwas schwieriger als in der ersten Fassung. Gebaut: mehr und stärkere Gegner, darunter Panzer, und Schaden ×1,05.
+- [A] Der Skill soll nicht ständig nötig sein. Manche Gegner fallen mit einem einzigen Schuss.
 
 ### Etappen
 
-- [A] Eine Mission kann bis zu drei Etappen haben.
-- [A] In jeder Etappe kann man die Werkstatt aufsuchen und craften.
-- [A] Der Wechsel zwischen Missionen erlaubt zusätzlich den Kauf neuer Dinge.
-- [A] Während des Flugs gibt es weder Werkstatt noch Crafting. Dort wirkt nur, was sich von selbst anwendet: eingesammelte Attribut-Verbesserungen (Abschnitt 7, „Drops im Flug") und gefundene Waffen, die in einen freien Waffenplatz kommen (Abschnitt 8, „Waffen finden").
-- [V] Auslegung: Die Werkstatt öffnet sich zwischen zwei Etappen, nicht mitten im Flug. Zwischen Etappen gibt es dort nur das Inventar und das Crafting (ausrüsten, verschmelzen, teilen, fusionieren, zerlegen, Waffen-Upgrades ein- und ausbauen), aber keinen Kauf. Zwischen Missionen stehen Werkstatt und Hangar vollständig offen.
-- [V] Etappen sind noch nicht umgesetzt: Heute besteht jede Mission aus einem Stück, und Werkstatt und Hangar sind nur zwischen Missionen erreichbar.
-- [O] Was zählt zwischen Etappen als Kauf? Zu entscheiden für Basiswaffen, Zusatzgeräte und ihre Aufwertung, Waffenkühler und ihre Aufwertung, Attributstufen, Schiffe und die Fusionsgebühr. Die Fusionsgebühr kostet Credits, gehört aber zum Crafting; ohne sie wäre zwischen Etappen nur Verschmelzen, Teilen und Zerlegen möglich.
-- [O] Darf man zwischen Etappen das Schiff wechseln?
-- [O] Bleiben Hülle, Schild, Hitze, Energie, die Abklingzeit des Skills und ein laufender Reflexionsschild zwischen Etappen erhalten, oder beginnt jede Etappe mit vollen Werten? Kehren verlorene Wingmen zur nächsten Etappe zurück?
-- [O] Was geschieht bei einer Niederlage in Etappe 2 oder 3: die ganze Mission neu oder Neustart ab der Etappe? Die eingesammelten Münzen bleiben in jedem Fall erhalten (Abschnitt 10).
-- [O] Womit endet eine Etappe: mit einem Boss, einem Zwischengegner oder ohne Kampf? Der Endboss der Mission steht am Ende der letzten Etappe (Abschnitt 1).
-- [O] Welche Missionen haben wie viele Etappen, und werden die sechs gebauten Missionen in Etappen geteilt?
-- [O] Wann wird gespeichert: nach jeder Etappe, sodass man eine Mission später an der Etappe fortsetzen kann, oder nur am Missionsende? Kann man eine Mission zwischen zwei Etappen abbrechen?
-- [O] Zählt die Missionsprämie einmal am Ende oder anteilig je Etappe?
+Etappen sind nicht gebaut; heute besteht jede Mission aus einem Stück.
+
+- [A] Eine Mission hat bis zu drei Etappen.
+- [A] Zwischen den Etappen kann man craften. Kaufen kann man nur zwischen Missionen.
+- [A] Während des Flugs gibt es weder Werkstatt noch Crafting. Dort wirkt nur, was sich von selbst anwendet: Attribut-Drops und gefundene Waffen, die in einen freien Waffenplatz kommen.
+- [V] Zwischen Etappen offen: Lager, Werkbank, Rezeptbuch, Ein- und Ausbau von Waffen und Ausrüstung. Geschlossen: Händler, Kauf von Attributstufen und Schiffswechsel (`WERKSTATT.md`, Abschnitt 9).
+- [V] Die ersten Etappen einer Mission enden mit einem Zwischengegner, die letzte mit dem Endboss.
+- [V] Die Missionsprämie wird anteilig je Etappe gutgeschrieben: 25 / 25 / 50 % bei drei Etappen, 40 / 60 % bei zwei. Abgeschlossene Etappen zählen auch bei einer Niederlage (`WIRTSCHAFT.md`, Abschnitt 1.1).
+- [O] Noch nirgends festgelegt, vor dem Bau durch Leveldesign und Balancing zu bestimmen: Zahl der Etappen je Mission; ob Hülle, Schild, Hitze, Energie, Abklingzeiten und verlorene Wingmen zur nächsten Etappe zurückkehren; ob man nach einer Niederlage an der Etappe oder am Missionsanfang neu beginnt; ob man zwischen Etappen speichern und abbrechen kann.
 
 ### Missionen
 
-[V] Alle Werte und die Namen der Missionen 4 bis 6 sind Vorschläge. Die Faktoren einer Mission gelten für das Leben der Gegner, für den Schaden an der eigenen Hülle (auch bei Berührung von Gelände) und für die Credits je Abschuss.
+[V] Alle Werte sind Vorschläge. Die Faktoren gelten für das Leben der normalen Gegner, für den Schaden am eigenen Schiff und für die Credits je Abschuss normaler Gegner.
 
-| Nr. | Mission | Boss | Leben der Gegner | Schaden | Credits je Abschuss | Prämie | Gelände |
-|---|---|---|---|---|---|---|---|
-| 1 | Trümmerfeld | Goliath | ×1,0 | ×1,0 | ×1,0 | 200 | keines |
-| 2 | Ionen-Nebel | Hydra | ×1,4 | ×1,15 | ×1,5 | 400 | keines |
-| 3 | Zitadelle | Leviathan | ×2,0 | ×1,3 | ×2,2 | 700 | keines |
-| 4 | Minengürtel | Arachne | ×2,7 | ×1,45 | ×3,0 | 1100 | zwei Meteoritenfelder, zwei Waffenplattformen (zusammen 3 Geschütze) |
-| 5 | Schwarmträger | Matriarchin | ×3,5 | ×1,6 | ×4,0 | 1600 | zwei Gänge durch den Rumpf eines Brutträgers (3 und 5 Wandgeschütze) |
-| 6 | Schlund | Erebos | ×4,5 | ×1,8 | ×5,2 | 2400 | zwei Meteoritenfelder, drei Waffenplattformen (zusammen 4 Geschütze), ein Gang (7 Wandgeschütze) |
+| Nr. | Mission | Boss | Leben | Schaden | Credit-Faktor | Prämie je Sieg | Erstbonus | Gelände |
+|---|---|---|---|---|---|---|---|---|
+| 1 | Trümmerfeld | Goliath | ×1,0 | ×1,05 | ×20 | 4 000 | 5 000 | keines |
+| 2 | Ionen-Nebel | Hydra | ×1,4 | ×1,1 | ×22 | 6 600 | 8 300 | keines |
+| 3 | Zitadelle | Leviathan | ×1,7 | ×1,15 | ×22 | 10 800 | 13 500 | keines |
+| 4 | Minengürtel | Arachne | ×3,0 | ×1,3 | ×67 | 18 000 | 22 500 | zwei Meteoritenfelder, zwei Waffenplattformen |
+| 5 | Schwarmträger | Matriarchin | ×4,0 | ×1,4 | ×77 | 30 000 | 37 500 | zwei Gänge durch den Rumpf eines Brutträgers |
+| 6 | Schlund | Erebos | ×4,2 | ×1,2 | ×105 | 49 000 | 61 000 | zwei Meteoritenfelder, drei Waffenplattformen, ein Gang |
 
-- [V] Neue Gegnertypen werden schrittweise eingeführt: Querläufer ab Mission 2, Spalter ab Mission 3, Minenleger und Bollwerk ab Mission 4, Brutschiff und Stachel ab Mission 5. Ein neuer Typ erscheint zuerst allein oder in kleiner Zahl.
-- [V] Der Wellenplan jeder Mission (Zeitpunkt, Gegnertyp, Anzahl, Abstand, Position) steht in `js/data/levels.js` und wird hier nicht wiederholt.
+- [V] Neue Gegnertypen werden schrittweise eingeführt: Querläufer ab Mission 2, Spalter ab Mission 3, Minenleger und Bollwerk ab Mission 4, Brutschiff und Stachel ab Mission 5.
+- [V] Die Wellenpläne stehen in `js/data/levels.js`.
 
 ### Gegner
 
-Anforderungen an die Gegner:
-
-- [A] Es gibt Gegnergruppen und Gegnerformationen.
-- [A] Gegner haben unterschiedliche Waffen.
-- [A] Es gibt Selbstmord-Gegner.
+- [A] Es gibt 15 normale Gegnertypen mit unterschiedlichen Waffen, dazu Gegnergruppen und Formationen.
+- [A] Es gibt Selbstmord-Gegner und weitere ungewöhnliche Typen.
 - [A] Es gibt Gegner, die sich an das Schiff heften und es schwächen. Sie gehen nur durch Hin-und-her-Fliegen wieder ab.
-- [A] Weitere ungewöhnliche Gegnertypen sind erwünscht.
-- [A] Vorerst gibt es 15 normale Gegnertypen.
-- [V] Das Gegnerkonzept steht in `GEGNER.md`: die 15 Typen (Abschnitt 2), Gruppen und Formationen (Abschnitt 3), ihre Verteilung auf die Missionen (Abschnitt 5) und die Aufgaben G1 bis G6. Es ist noch nicht umgesetzt und vom Auftraggeber nicht bestätigt. Zu den 15 zählt es die elf eigenständigen Typen von heute – Kamikaze, Panzer und Brutschiff überarbeitet – und vier neue: Klette (Anhefter), Koppler, Elster und Hüter. Mine und Scherbe gelten dort als Ableger, Meteorit und Geschütz als Gelände; sie zählen nicht mit.
-- [O] Die Entscheidungen, die `GEGNER.md` in Abschnitt 7 dem Auftraggeber vorlegt, darunter die Zählweise der 15 Typen, die Überarbeitung von Kamikaze und Panzer (ändert Mission 1 und den Kampf gegen Hydra), der Gruppenbonus sowie Namen und Farben.
-- [O] Widerspruch zur Anforderung „nur durch Hin-und-her-Fliegen": `GEGNER.md` schlägt vor, dass auch jeder Skill alle Kletten abwirft.
+- [A] Gegner sind 5 % schneller als in der ersten Fassung. Gebaut für alle normalen Gegner, nicht für Bosse, Geschosse und Gelände.
+- [A] Gegner haben Anfälligkeiten gegen bestimmte Stoffe (Abschnitt 8, „Baukasten"). Entworfen in `CRAFTING.md`, Abschnitt 5.
+- [V] Entworfen in `GEGNER.md`: Die 15 Typen sind die elf eigenständigen von heute (Kamikaze, Panzer und Brutschiff überarbeitet) und die vier neuen Klette, Koppler, Elster und Hüter. Mine und Scherbe zählen als Ableger, Meteorit und Geschütz als Gelände.
+- [V] Zwei Vorschläge aus `GEGNER.md` gelten nicht, weil sie Anforderungen widersprechen: Skills werfen Kletten nicht ab, und eine Klette legt einen Wingman nicht nur lahm, sondern zerstört ihn wie jeder andere Gegner.
 
-Stand heute, bis `GEGNER.md` umgesetzt ist: [V] Alle Werte und Namen sind Vorschläge. Das Leben ist der Grundwert; er wird mit dem Faktor der Mission multipliziert.
+Gebaut sind heute diese Typen. [V] Das Leben ist der Grundwert vor dem Faktor der Mission, die Credits sind der Grundwert vor dem Credit-Faktor.
 
 | Gegner | Leben | Credits | Verhalten |
 |---|---|---|---|
-| Drohne | 10 | 5 | fliegt geradeaus; fällt in Mission 1 mit einem Treffer |
-| Kamikaze | 10 | 9 | verfolgt das Schiff; fällt in Mission 1 mit einem Treffer |
+| Drohne | 7 | 5 | fliegt geradeaus |
+| Kamikaze | 10 | 9 | verfolgt das Schiff |
 | Jäger | 20 | 10 | fliegt in Schlangenlinie, schießt nach unten |
 | Schütze | 36 | 16 | hält oben an, schießt gezielt |
 | Panzer | 110 | 40 | langsam, schießt einen Dreierfächer |
-| Querläufer | 14 | 12 | fliegt von der Seite ein, kreuzt das Feld und lässt Geschosse senkrecht fallen |
+| Querläufer | 14 | 12 | kreuzt das Feld von der Seite und lässt Geschosse fallen |
 | Minenleger | 55 | 26 | pendelt langsam abwärts und setzt bis zu 5 Minen ab |
-| Mine | 8 | 1 | treibt, blinkt vor der Zündung und zerplatzt nach 4,5 s in 8 Geschosse im Kreis; lässt sich vorher abschießen |
-| Bollwerk | 44 | 28 | Schild hält 2,6 s lang alles ab; dann öffnet es ihn für 2,4 s, feuert einen Dreierfächer und ist verwundbar |
+| Mine | 6 | 1 | blinkt vor der Zündung und zerplatzt nach 4,5 s in 8 Geschosse; lässt sich vorher abschießen |
+| Bollwerk | 44 | 28 | Schild hält 2,6 s lang alles ab und ist dann 2,4 s offen; feuert nur bei offenem Schild |
 | Spalter | 40 | 18 | zerbricht beim Abschuss in zwei Scherben |
-| Scherbe | 8 | 4 | stiebt seitlich weg und fällt schnell |
-| Brutschiff | 150 | 60 | hält oben an und stößt viermal ein Drohnenpaar aus; die Schächte leuchten vorher auf |
-| Stachel | 10 | 12 | richtet sich oben auf das Schiff aus (Ziellinie), rastet ein und stürzt senkrecht herab |
-| Meteorit (zerstörbar) | 26 | 2 | Teil eines Meteoritenfelds; Größe und Leben hängen vom Feld ab (siehe „Gelände") |
-| Geschütz | 60 | 22 | sitzt fest auf einer Gangwand oder Waffenplattform, dreht das Rohr zum Schiff und feuert alle 2,4 s in Rohrrichtung |
+| Scherbe | 5 | 4 | stiebt seitlich weg und fällt schnell |
+| Brutschiff | 150 | 60 | hält oben an und stößt viermal ein Drohnenpaar aus |
+| Stachel | 10 | 12 | richtet sich oben aus, rastet ein und stürzt senkrecht herab |
+| Meteorit (zerstörbar) | 26 | 2 | Teil eines Meteoritenfelds; Leben hängt von der Größe ab |
+| Geschütz | 60 | 22 | sitzt auf Gangwand oder Waffenplattform und dreht das Rohr zum Schiff |
 
 ### Zusammenstoß
 
-- [A] Stößt das Schiff gegen einen Gegner, verursacht der Gegner Schaden und wird zerstört.
-- [A] Dasselbe gilt für Wingmen: Ein Wingman, der mit einem Gegner zusammenstößt, wird zerstört.
-- [V] Einzelheiten der Umsetzung:
+- [A] Stößt das Schiff gegen einen Gegner, nimmt es Schaden und der Gegner wird zerstört.
+- [A] Ein getroffener Wingman wird zerstört.
+- [V] Einzelheiten:
 
 | Thema | Regel [V] |
 |---|---|
-| Schaden am Schiff | 18 × Schadensfaktor der Mission, bei einem Boss 25 × Schadensfaktor; erst auf den Schild, dann auf die Hülle. |
-| Bosse | Ein Boss wird durch den Zusammenstoß nicht zerstört. Nach der Berührung ist das Schiff 0,7 s unverwundbar. |
-| Wingman | Der Zusammenstoß zerstört den Wingman und den Gegner; ein Boss überlebt. Der Wingman ist nur für den Rest der Mission verloren (siehe Abschnitt 7, „Wingmen"). |
-| Skills | Im Schutzimpuls zerstört die Berührung jeden Gegner außer Bossen, ohne dass das Schiff Schaden nimmt. Im Phasenmodus gibt es keinen Zusammenstoß. |
-| Gelände | Für die Berührung von Gelände gilt eine eigene Regel (siehe „Gelände"). |
+| Schaden am Schiff | 18 × Schadensfaktor der Mission, bei einem Boss 25 × Schadensfaktor; erst Schild, dann Hülle |
+| Bosse und Zwischengegner | werden durch den Zusammenstoß nicht zerstört |
+| Wingman | Der Zusammenstoß mit einem Gegner zerstört Wingman und Gegner. Gegnerische Geschosse und Gelände treffen Wingmen nicht. |
+| Skills | Im Schutzimpuls zerstört die Berührung jeden normalen Gegner ohne Schaden am Schiff. Im Phasenmodus gibt es keinen Zusammenstoß. |
 
-- [O] Nach jedem Treffer ist das Schiff 0,35 s unverwundbar. Gegner, die es in dieser Zeit berühren, machen heute keinen Schaden und werden auch nicht zerstört; sie fliegen durch das Schiff hindurch. Zu entscheiden: Sollen sie trotzdem zerstört werden?
-- [O] Soll der Zusammenstoß auch Zwischengegner nicht zerstören? `GEGNER.md` schlägt vor, sie hier wie Bosse zu behandeln, und sieht für den Anhefter eine Ausnahme vor (anheften statt zerstören).
+- Abweichung im Code: In den 0,35 s Unverwundbarkeit nach einem Treffer fliegen Gegner durch das Schiff hindurch, ohne zerstört zu werden.
 
 ### Zwischengegner
 
-- [A] Es gibt Zwischengegner: Sie haben mehr Leben als normale Gegner, sind mobil und folgen keiner festen Formation, sondern fliegen frei wie der Spieler selbst; man muss sie bekämpfen.
-- [A] Vorerst gibt es fünf Zwischengegner. Sie kommen ein- bis zweimal pro Level vor.
-- [A] Sie sind etwas größer und nicht ganz so schnell.
-- [A] Ihr Leben ist ein Bruchteil des Lebens eines Endgegners, aber deutlich mehr als das der normalen Gegner. Als Größenordnung nennt der Auftraggeber rund 20 Schuss gegenüber rund 100 beim Endgegner; die Zahl ist ausdrücklich nicht bindend.
-- [A] Man sieht nicht genau, wie viel Leben sie haben. Sie haben drei Stufen der Zerstörung, die man an ihrem Aussehen erkennt.
-- [A] Mit jeder Stufe werden sie etwas schwächer: anfangs recht stark, dann zum Beispiel langsamer, mit einer Waffe weniger oder einem Wingman weniger.
-- [V] Die fünf Zwischengegner Sichel, Rottenführer, Köcher, Brennglas und Strudel, ihre Regeln (Leben als Anteil am Leben des Missionsbosses, freies Flugverhalten, Zerstörungsstufen, Auftritt, Abzug, Belohnung) und ihre Verteilung auf die Missionen stehen in `GEGNER.md`, Abschnitte 4 und 5. Sie sind noch nicht umgesetzt und vom Auftraggeber nicht bestätigt.
-- [O] Offen sind nach `GEGNER.md`, Abschnitt 7, unter anderem: Laufen die Wellen während eines Zwischengegners weiter? Zieht er nach einer Zeit ab und kehrt mit Restleben zurück, oder bleibt er bis zur Zerstörung? Bleiben die Schadenszahlen an ihm sichtbar, obwohl sie den zugefügten Schaden verraten?
+Zwischengegner sind nicht gebaut.
+
+- [A] Es gibt fünf Zwischengegner, ein bis zwei je Mission.
+- [A] Sie sind etwas größer und etwas langsamer, fliegen frei wie der Spieler selbst und müssen bekämpft werden.
+- [A] Ihr Leben ist ein Bruchteil des Lebens eines Endgegners, aber deutlich mehr als das normaler Gegner (Größenordnung 20 gegenüber 100 Schuss, nicht bindend).
+- [A] Man sieht nicht genau, wie viel Leben sie haben. Ihr Aussehen zeigt drei Stufen der Zerstörung, und mit jeder Stufe werden sie schwächer.
+- [V] Entworfen sind Sichel, Rottenführer, Köcher, Brennglas und Strudel samt Verhalten und Verteilung (`GEGNER.md`, Abschnitte 4 und 5). Ihre Belohnung beträgt 10 % der Einnahmen der Mission (`WIRTSCHAFT.md`, Abschnitt 1.1).
 
 ### Bosse
 
-[V] Alle Werte, die Namen der Bosse 4 bis 6 und die Abläufe sind Vorschläge. Das Leben der Bosse wird nicht mit dem Faktor der Mission multipliziert. Bei jedem Phasenwechsel werden die gegnerischen Geschosse vom Feld geräumt und die Phase wird angesagt.
+[V] Das Leben der Bosse wird nicht mit dem Faktor der Mission multipliziert; ihre Credits sind feste Beträge. Bei jedem Phasenwechsel werden die gegnerischen Geschosse vom Feld geräumt.
 
 | Boss | Mission | Leben | Credits | Ablauf |
 |---|---|---|---|---|
-| Goliath | 1 | 900 | 150 | Fächer und gezielte Doppelsalven; unter 40 % Leben schneller |
-| Hydra | 2 | 1900 | 300 | schnell und beweglich, gezielte Dreiersalven und Doppelfächer; unter 50 % Leben schneller und mit Kamikaze-Paaren |
-| Leviathan | 3 | 3400 | 500 | drei Phasen: Spirale, Fächer mit Zielschüssen, Doppelspirale mit Drohnen |
-| Arachne | 4 | 4800 | 750 | Minenweberin, legt in allen Phasen Minenreihen; drei Phasen: gezielte Doppelschüsse, gekreuzte Fächer („Netz"), Geschossringe mit Zielschüssen |
-| Matriarchin | 5 | 5400 | 1100 | Brutträgerin mit Schildzyklus: bei geschlossenem Schild unverwundbar, stößt Drohnen aus und feuert einen langsamen Vorhang; bei offenem Schild gezielte Dreiersalven, ab Phase 2 dazu eine Spirale; in Phase 3 bricht der Schild endgültig und sie wirft Scherben |
-| Erebos | 6 | 9000 | 1600 | vier Phasen: Lanzen auf drei Bahnen mit Fächern; Spiralschübe mit Pausen und Stacheln; Geschosswände mit wandernder Lücke und einer Lanze; Lanzen auf zwei Bahnen mit Ringen und Zielschüssen |
-
-- [V] Lanzen des Erebos sind senkrechte Strahlbahnen: Das Feld ist in 5 Bahnen geteilt, die Bahn des Schiffs ist immer dabei. Eine Bahn wird 1 s lang angekündigt und brennt dann 0,45 s.
+| Goliath | 1 | 900 | 3 000 | [A] schwerer Kreuzer mit Streufeuer; [V] unter 40 % Leben schneller |
+| Hydra | 2 | 1 900 | 5 000 | [A] schneller Kommandant mit Zielprojektilen; [V] unter 50 % Leben schneller und mit Kamikaze-Paaren |
+| Leviathan | 3 | 3 400 | 8 000 | [A] mehrphasig, Sperrfeuer; [V] drei Phasen |
+| Arachne | 4 | 4 800 | 13 500 | [V] Minenweberin; drei Phasen mit Minenreihen, gekreuzten Fächern und Geschossringen |
+| Matriarchin | 5 | 5 400 | 22 500 | [V] Brutträgerin mit Schildzyklus; in Phase 3 bricht der Schild endgültig |
+| Erebos | 6 | 9 000 | 37 000 | [V] vier Phasen mit angekündigten Lanzen, Spiralen, Geschosswänden und Ringen |
 
 ### Gelände
 
-- [A] Im Spielfeld gibt es Gelände. Als Beispiele nennt der Auftraggeber Meteoriten und größere Raumschiffe, durch die man hindurchfliegt: Sie haben Gänge, sodass man weniger Platz hat.
-- [A] Stationäre Kanonen, die an Waffenplattformen befestigt sind, können als weitere Gegner dazukommen.
-- [V] Es gibt drei Arten von Gelände: Meteoritenfelder, Gänge durch ein Großschiff und Waffenplattformen. Gelände zieht von oben nach unten durchs Bild. Welche Mission welches Gelände hat, steht in der Tabelle unter „Missionen"; Mission 1 bis 3 haben keines.
-- [V] Die Regeln des Geländes, vom Auftraggeber noch nicht bestätigt:
+- [A] Im Spielfeld gibt es Gelände, zum Beispiel Meteoriten und größere Raumschiffe, durch deren Gänge man fliegt und in denen man weniger Platz hat.
+- [A] Stationäre Kanonen auf Waffenplattformen können als weitere Gegner dazukommen.
+- [V] Gebaut sind Meteoritenfelder, Gänge durch ein Großschiff und Waffenplattformen:
 
 | Thema | Regel [V] |
 |---|---|
-| Berührung | Sie kostet Schild bzw. Hülle (8 × Schadensfaktor der Mission je Treffer) und schiebt das Schiff aus dem Gelände heraus. Sie zerstört das Schiff nicht sofort. |
-| Geschosse und Strahlen | Geschosse beider Seiten und Strahlen enden am Gelände. Explosivgeschosse zünden dort. |
-| Gegner | Gegner überfliegen das Gelände. |
-| Gänge | Ein Gang lässt an jeder Stelle mindestens 36 % der Feldbreite frei. |
-| Meteoriten | Unzerstörbare Meteoriten sind kalt grau-blau, zerstörbare warm braun. Der Anteil der unzerstörbaren liegt je Feld zwischen 25 % und 45 %; sie halten Abstand zueinander, sodass immer eine Lücke bleibt. Zerstörbare Meteoriten sind Gegner; ihr Leben wächst mit ihrer Größe. |
-| Geschütze | Geschütze sitzen auf Gangwänden und an der Unterkante von Waffenplattformen und sind zerstörbar. Wandgeschütze schwenken nur in den Gang hinein. Verlässt ihr Gelände das Bild, verschwinden sie mit. |
-| Ankündigung | Jeder Geländeabschnitt wird mit einem Warnbanner angekündigt („METEORITENFELD", „ENGSTELLE VORAUS", „WAFFENPLATTFORM"). |
-| Boss | Der Boss erscheint erst, wenn alle Wellen gestartet sind und das Gelände durchgezogen ist. |
+| Berührung | kostet 8 × Schadensfaktor der Mission und schiebt das Schiff heraus; kein sofortiger Tod |
+| Geschosse und Strahlen | enden am Gelände, auch die eigenen |
+| Gegner | überfliegen das Gelände |
+| Gänge | lassen mindestens 36 % der Feldbreite frei |
+| Meteoriten | unzerstörbare sind kalt grau, zerstörbare warm mit glühenden Rissen |
+| Ankündigung | Warnbanner vor jedem Abschnitt |
+| Boss | erscheint erst, wenn das Gelände durchgezogen ist |
 
-- [O] Der Co-Pilot und zielsuchende Waffen zielen auch auf zerstörbare Meteoriten und auf Geschütze, weil beide als Gegner gelten. Der Auftraggeber muss entscheiden, ob das gewollt ist.
-- [O] Die Fairness von Stachel, Lanzen und Gängen sowie das Leben der Bosse sind ungespielt und Aufgabe des Balancings (Abschnitt 10).
-- [V] Aussehen des Geländes (Fels- und Plattentextur, Warnstreifen an Engstellen, Geschütz mit drehendem Rohr und Vorwarnung vor dem Schuss, zerstörte Geschütze bleiben als Wrack stehen): `VFX.md`, Abschnitt 3 und Aufgabe 8. Diese Vorschläge ändern keine Spielregeln.
+- [V] Selbst zielende und zielsuchende Waffen zielen auch auf zerstörbare Meteoriten und Geschütze.
 
 ## 5. Schiffe
 
-- [A] Schiffe unterscheiden sich in Tempo, Attributen, Zahl der Waffenplätze und Zahl der Zusatzplätze. Später auch durch ihre Basisgeräte (z. B. besserer Schild-, Tempo- oder Energie-Booster).
-- [A] Es gibt vier Schiffe; später sollen mehr dazukommen.
-- [A] Höchstens 5 Waffenplätze pro Schiff. Plätze werden nicht einzeln hinzugekauft; die Zahl gehört zum Schiff.
+- [A] Es gibt 20 Schiffe mit verschiedenen Basiswerten, Fassungen und Waffenlayouts.
+- [A] Ein Schiff hat höchstens fünf Waffenplätze. Die Zahl gehört zum Schiff; Plätze werden nicht hinzugekauft.
+- [A] Nicht alle Waffen feuern aus der Mitte; eine Waffe kann auch am Heck sitzen und nach hinten feuern.
+- [A] Das Startschiff ist klein und wendig und hat wenig Hülle. Es hat drei Waffenplätze und je eine Fassung für Schild und Antrieb. Antrieb und leichte Panzerung sind vorinstalliert. Seine Panzerung lässt sich nur über das Attribut Hülle verbessern, nicht über eine Fassung.
 
-| Schiff | Rolle | Preis | Waffenplätze | Hülle | Schild | Tempo | Kühlung | Schaden je Waffe | Schussfrequenz | Krit-Chance | Skill (Abklingzeit) |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| Vanguard | ausgewogener Jäger | Start | 3 | 100 | 50 | 300 | 14 | ×1,0 | ×1,0 | 5 % | Nova-Salve (14 s) |
-| Aegis | gepanzerter Kreuzer | 1200 | 5 | 170 | 90 | 230 | 22 | ×0,7 | ×0,9 | 4 % | Schutzimpuls (16 s) |
-| Phantom | schneller Abfangjäger | 2000 | 2 | 70 | 40 | 390 | 11 | ×1,35 | ×1,25 | 12 % | Phasenmodus (12 s) |
-| Corsair | schweres Kanonenboot | 3500 | 4 | 125 | 60 | 280 | 17 | ×0,85 | ×1,0 | 7 % | Überladung (18 s) |
+### Gebaute Schiffe
 
-[V] Alle Werte und die Namen sind Vorschläge. Schiffe mit mehr Waffenplätzen haben weniger Schaden je Waffe. Schussfrequenz und Krit-Chance des Schiffs sind feste Grundwerte für alle seine Waffen; verbessern lassen sie sich nur je Waffe über Waffen-Upgrades (Abschnitt 8).
+Gebaut sind vier Schiffe. [V] Alle Werte sind Vorschläge.
+
+| Schiff | Rolle | Preis | Waffenplätze | Hülle | Schild | Tempo | Wendigkeit | Kühlung | Schaden | Feuerrate | Krit | Skill (Abklingzeit) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Vanguard | kleiner, wendiger Jäger | Start | 3 | 70 | 50 | 320 | ×1,3 | 14 | ×1,0 | ×1,0 | 5 % | keiner |
+| Phantom | schneller Abfangjäger | 45 000 | 2 | 70 | 40 | 390 | ×1,0 | 11 | ×1,35 | ×1,25 | 12 % | Phasenmodus (12 s) |
+| Corsair | schweres Kanonenboot | 170 000 | 4 | 125 | 60 | 280 | ×1,0 | 19 | ×0,95 | ×1,0 | 7 % | Überladung (18 s) |
+| Aegis | gepanzerter Kreuzer | 450 000 | 5 | 170 | 90 | 230 | ×1,0 | 28 | ×0,9 | ×1,0 | 5 % | Schutzimpuls (16 s) |
+
+- [V] Der Preis der Aegis gilt vorläufig für sechs Missionen; mit zehn Missionen kostet sie 1 200 000.
+- [V] Die leichte Panzerung der Vanguard steckt heute nur in ihrem Hüllenwert, nicht in einem sichtbaren Gerät.
 
 Skills [V]:
-- Nova-Salve: Ring durchschlagender Geschosse, löscht nahe Projektile.
-- Schutzimpuls: kurz unverwundbar, Schild voll, Druckwelle.
-- Phasenmodus: 4 s unangreifbar, schneller, Schussfrequenz ×1,5.
-- Überladung: 5 s keine Hitze, Waffen kühlen sofort ab, Schussfrequenz ×1,3.
+- Schutzimpuls: kurz unverwundbar, Schild voll, Druckwelle gegen Projektile und Gegner.
+- Phasenmodus: 4 s unangreifbar, schneller, Feuerrate ×1,5.
+- Überladung: 5 s keine Hitze, Waffen kühlen sofort ab, Feuerrate ×1,3.
 
-- [O] Im Phasenmodus feuert die Phantom 1,5-mal so schnell, ohne dass dadurch mehr Hitze entsteht. Das widerspricht der Anforderung „Eine höhere Feuerrate erzeugt mehr Hitze" (Abschnitt 8, Hitze). Zu entscheiden: Ausnahme für den Skill oder entsprechend mehr Hitze.
+Abweichung im Code: Im Phasenmodus feuert die Phantom schneller, ohne dass mehr Hitze entsteht. Das widerspricht der Anforderung zur Feuerrate (Abschnitt 8, „Hitze").
 
-## 6. Ausrüstung des Schiffs
+### Waffenlayout
 
-- [A] Jedes Schiff hat fest eingebaut: einen Basis-Booster, einen Basis-Schildgenerator und einen Basis-Energiegenerator.
-- [A] Zusatzplätze sind ausschließlich **zusätzlich**. Ein gekauftes Zusatzgerät soll einen deutlichen Fortschritt bringen, und man profitiert danach stärker von Upgrades.
-- [A] Bis zu 2 Zusatzplätze für Booster, bis zu 2 für Schildgeneratoren, bis zu 2 für Energiegeneratoren. Wie viele ein Schiff hat, gehört zum Schiff.
-- [A] Der eine Schildplatz erhöht die Kapazität, der andere das Aufladen; der eine Booster das Tempo, der andere die Wendigkeit.
-- [V] Die Reihenfolge ist fest (erst Grundwirkung, dann Spezialisierung). [O] Alternativ könnte man je Platz frei wählen.
+[V] Jede Waffe feuert von der Mündung ihres Platzes in dessen Richtung. Gebaut:
 
-| Gerät | Zusatzplatz 1 | Zusatzplatz 2 | Energie | Preis |
-|---|---|---|---|---|
-| Booster [A] | Schubdüse: +15 % Tempo | Manöverdüse: wendiger | ja | 900 / 1800 |
-| Schildgenerator [A] | Kapazitätsgenerator: +50 % Schild | Schnelllader: lädt 80 % schneller, setzt früher ein | ja | 1000 / 2000 |
-| Energiegenerator [A] | Erzeugung ×2, Speicher +50 | Erzeugung ×3, Speicher +100 | – | 800 / 1600 |
-| Panzerplatte [A] | +40 % Hülle | +80 % Hülle | – | 800 / 1600 |
-| Kühler [A] | +40 % Wärmeabfuhr | +80 % Wärmeabfuhr | – | 700 / 1400 |
-| Reparaturmodul [A] | repariert 2 Hülle/s | – | ja | 1500 |
-| Traktorstrahl [A] | Drops aus 3-facher Entfernung | – | – | 600 |
-| Co-Pilot-Sitz [A] | eigener, selbst zielender Waffenplatz | – | – | 2500 |
+| Schiff | Plätze von links nach rechts |
+|---|---|
+| Vanguard | Flügel, Bug, Flügel |
+| Phantom | Bug und Rückenrohr dahinter, beide auf der Mittelachse |
+| Corsair | Flügel, Bug, Heck (feuert nach hinten), Flügel |
+| Aegis | leichter Ausleger, Flügel, Bug, Flügel, leichter Ausleger; die Ausleger sind 4° nach innen gedreht |
 
-[V] Die Zahlen und Gerätenamen der Tabelle sind Vorschläge. Welche Zusatzplätze die vier Schiffe haben:
+| Platzregel | Wert [V] |
+|---|---|
+| Heck- und Seitenplätze | Schaden ×1,2, außer bei Rundum-Salven |
+| Leichte Fassungen | tragen keine aufladende Waffe |
+| Hauptfassung | eine je Schiff; nimmt die erste Waffe auf |
 
-| Schiff | Booster | Schild | Energie | Panzer | Kühler | Reparatur | Traktor | Co-Pilot |
-|---|---|---|---|---|---|---|---|---|
-| Vanguard | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
-| Aegis | 0 | 2 | 2 | 2 | 2 | 1 | 0 | 1 |
-| Phantom | 2 | 0 | 1 | 0 | 0 | 0 | 1 | 0 |
-| Corsair | 2 | 1 | 2 | 1 | 2 | 1 | 1 | 1 |
+- [V] Jedes Schiff merkt sich seine Belegung. Dieselbe Waffe darf in mehreren Schiffen eingetragen sein.
 
-- [O] Weitere vorgeschlagene, noch nicht entschiedene Plätze: Energiespeicher, Zielcomputer (Krit), Skill-Modul, Frachtraum.
+### Entworfene Schiffe
 
-### Aufwerten der Zusatzgeräte
+- [V] Grundwerte, Freischaltung und Silhouetten der 16 weiteren Schiffe stehen in `SCHIFFE.md`, Waffenlayouts und Fassungen in `WERKSTATT.md`, Abschnitte 4.2 und 4.4, Preise in `WIRTSCHAFT.md`, Abschnitt 2.1. Für die Vanguard gilt statt dieser Angaben die Anforderung oben.
+- [O] `SCHIFFE.md` gibt mehreren neuen Schiffen die Nova-Salve als Skill (Tandem, Dynamo, Orakel, Gletscher). Sie ist kein Skill mehr (Abschnitt 8, „Superwaffen"); die Schiffe brauchen einen anderen Skill oder keinen.
 
-- [A] Jedes eingebaute Zusatzgerät lässt sich einzeln aufwerten. Das gilt für alle Plätze.
-- [A] Mit mehr und besseren Geräten wirken die passenden Attribut-Upgrades stärker: Tempo je Booster, Schild je Schildgenerator, [V] ebenso Hülle je Panzerplatte, Kühlung je Kühler und Energie je Energiegenerator. Ein frisch gekauftes Gerät verstärkt sein Attribut erst wenig, nach einer Aufwertung doppelt so stark (Beispiel: erst +2 %, dann +4 % je Attributpunkt).
-- [V] Gerätestufen 1 bis 4. Je Gerätestufe wirkt jeder Punkt des passenden Attributs um 50 % seiner Grundwirkung stärker. Beispiel Schild (Grundwirkung +8 % je Attributstufe): ohne Zusatzgerät +8 %, Kapazitätsgenerator Stufe 1 +12 %, Stufe 2 +16 %, Stufe 4 +24 %; ein zweiter Generator zählt genauso dazu.
-- [V] Der feste Zuwachs eines Geräts (z. B. +50 % Schild, +15 % Tempo, Wendigkeit, Schnellladen) hängt nicht von seiner Stufe ab.
-- [V] Geräte ohne Attribut werden direkt stärker: Reparaturmodul 2 / 3 / 4 / 5 Hülle/s, Traktorstrahl 3- / 4- / 5- / 6-fache Einsammelweite, Co-Pilot-Sitz +0 / 10 / 20 / 30 % Schaden der Co-Pilot-Waffe.
-- [V] Aufwertung von Stufe n auf n+1 kostet den halben Kaufpreis des Geräts × n (Schubdüse: 450, 900, 1350).
+## 6. Ausrüstung
+
+- [A] Jedes Schiff hat fest eingebaut einen Basis-Booster, einen Basis-Schildgenerator und einen Basis-Energiegenerator.
+- [A] Alle Ausrüstung läuft über die Werkstatt, nicht über den Hangar.
+- [A] Module wie Schildgeneratoren sind kaufbare Gegenstände, die in Fassungen am Schiff sitzen.
+- [A] Jeder Gegenstand hat einen festen Zuschlag +x und einen Multiplikator ×y, später auch Zusatzeffekte. Mit besseren Geräten wirken die passenden Attribut-Upgrades stärker.
+- [A] Die Zahl der Fassungen je Kategorie ist von Schiff zu Schiff verschieden und kann null sein.
+- [A] Es gibt Geräte für Antrieb (Tempo, Wendigkeit), Schild (Kapazität, Aufladen), Energie, Panzerung, Kühlung, Reparatur, Traktorstrahl und Co-Pilot-Sitz.
+- [A] Jede Waffe hat einen eigenen Kühlplatz für einen Waffenkühler, der Energie braucht.
+
+### Entworfen: Ausrüstung als Gegenstände
+
+[V] Maßgeblich ist `WERKSTATT.md`, Abschnitt 5 (Formel, Varianten, Besitz, Umwandlung alter Spielstände), mit diesen Festlegungen:
+
+| Thema | Festlegung [V] |
+|---|---|
+| Stufen | acht Stufen; zwei gleiche Gegenstände gleicher Stufe verschmelzen zur nächsten (`WIRTSCHAFT.md`, Abschnitt 2.6, statt vier Stufen in `WERKSTATT.md`) |
+| Aufwerten gegen Credits | entfällt; der Händler führt stattdessen auch höhere Stufen |
+| Waffenkühler | ist ein Gegenstand in der Kühlerfassung des Waffenplatzes |
+| Varianten | jede Fassung nimmt jede Variante ihrer Kategorie auf, zum Beispiel Kapazitätsgenerator oder Schnelllader |
+
+### Gebaut: Zusatzgeräte im Hangar
+
+Bis dahin gilt die alte Lösung, die von den Anforderungen oben abweicht: Zusatzgeräte werden im Hangar in feste Plätze gekauft und dort gegen Credits bis Stufe 4 aufgewertet.
+
+| Gerät | Platz 1 | Platz 2 | Preis [V] | Vanguard | Phantom | Corsair | Aegis |
+|---|---|---|---|---|---|---|---|
+| Booster | +15 % Tempo | +45 % Wendigkeit | 2 500 / 5 000 | 1 | 2 | 2 | 0 |
+| Schildgenerator | +50 % Schild | lädt 80 % schneller | 3 000 / 6 000 | 1 | 0 | 1 | 2 |
+| Energiegenerator | Erzeugung ×2 | Erzeugung ×3 | 2 500 / 5 000 | 0 | 1 | 2 | 2 |
+| Panzerplatte | +40 % Hülle | +80 % Hülle | 3 000 / 6 000 | 0 | 0 | 1 | 2 |
+| Kühler | +40 % Wärmeabfuhr | +80 % Wärmeabfuhr | 3 000 / 6 000 | 0 | 0 | 2 | 2 |
+| Reparaturmodul | 2 Hülle/s | – | 4 000 | 0 | 0 | 1 | 1 |
+| Traktorstrahl | 3-fache Einsammelweite | – | 2 000 | 0 | 1 | 1 | 0 |
+| Co-Pilot-Sitz | eigener Waffenplatz | – | 15 000 | 0 | 0 | 1 | 1 |
+| Waffenkühler (je Waffenplatz) | −40 % Hitze der Waffe, bis −70 % | – | 2 000 | ja | ja | ja | ja |
+
+- [V] Je Gerätestufe wirkt das passende Attribut um 50 % seiner Grundwirkung stärker. Die Aufwertung von Stufe n auf n+1 kostet Preis × 1,7^(n−1).
 
 ### Energie
 
 - [A] Booster und Schild brauchen Energie, und die ist endlich. Sie wird vom Energiegenerator erzeugt.
-- [V] Speicher 100 (+50 je Zusatzgenerator), Erzeugung 10/s je Generator.
-- [V] Verbrauch pro Sekunde: Basis-Booster 4, je Zusatz-Booster 6 (nur beim Schub); Basis-Schildgenerator 5, je Zusatz 5 (nur beim Aufladen); Reparaturmodul 4 (nur beim Reparieren); Waffenkühler 3 je feuernder Waffe.
+- [V] Speicher 100 (+50 je Zusatzgenerator), Erzeugung 10/s je Generator. Verbrauch je Sekunde: Basis-Booster 4, je Zusatz-Booster 6; Basis-Schildgenerator 5, je Zusatz 5; Reparatur 4; Waffenkühler 3 je feuernder Waffe.
 - [V] Ist der Speicher leer, arbeiten alle Verbraucher nur noch im Verhältnis Erzeugung zu Bedarf. Ganz ohne Strom bleiben 55 % des Tempos.
-- [V] Die Basisausstattung allein kommt nie in Energienot.
 
 ### Co-Pilot
 
 - [A] Ein Schiff kann einen Co-Pilot-Sitz bekommen. Der Co-Pilot feuert eine einzelne Waffe an seinem eigenen Platz gezielt ab.
-- [V] Er zielt selbstständig auf den nächsten Gegner im Bild. Seine Waffe zählt für die Hitze mit.
+- [V] Der Platz heißt Kanzel. Die Waffe zielt selbst rundum auf den nächsten Gegner, löst sich geladen von selbst aus und zählt für die Hitze mit.
 
-## 7. Attribute des Schiffs und Drops
+## 7. Attribute und Drops
 
-- [A] Attribute eines Schiffs lassen sich durch Einsammeln oder durch Kauf verbessern, beides dauerhaft. Wer im Flug „Tempo" einsammelt, hat dauerhaft mehr Tempo.
-- [A] Schaden ist kein Attribut. Mehr Schaden gibt es nur über die Stufe der Waffen.
-- [A] Verbesserungen an Waffen wirken nie auf alle Waffen zugleich, sondern immer nur auf eine. Feuerrate ist deshalb kein Attribut des Schiffs, sondern ein Waffen-Upgrade (Abschnitt 8). [V] Dasselbe gilt für kritische Treffer.
-- [V] Jedes Attribut hat 10 Stufen zu je 3 Punkten. Ein eingesammeltes Upgrade gibt 1 Punkt für das gerade geflogene Schiff, ein Kauf im Hangar eine ganze Stufe (100 bis 1360 Credits).
+- [A] Attribute lassen sich durch Einsammeln oder durch Kauf verbessern, beides dauerhaft.
+- [A] Schaden ist kein Attribut. Mehr Schaden gibt es nur über die Waffen.
+- [A] Wendigkeit ist ein Attribut.
+- [A] Verbesserungen an Waffen wirken immer nur auf eine Waffe; Feuerrate ist deshalb ein Waffen-Upgrade (Abschnitt 8).
+- [V] Jedes Attribut hat 10 Stufen zu je 3 Punkten. Ein Drop gibt 2 Punkte, ein Kauf eine ganze Stufe. Die Stufen kosten 500 / 900 / 1 500 / 2 500 / 4 200 / 7 000 / 12 000 / 20 000 / 35 000 / 60 000, zusammen 143 600.
 
 | Attribut | Wirkung je Stufe [V] | als Drop |
 |---|---|---|
-| Hülle | +8 % (verstärkt durch Panzerplatten) | nein |
-| Schild | +8 % (verstärkt durch Schildgeneratoren) | ja |
-| Geschwindigkeit | +4 % (verstärkt durch Booster) | ja |
+| Hülle | +8 % | ja |
+| Schild | +8 % | ja |
+| Geschwindigkeit | +4 % | ja |
+| Wendigkeit | +15 %, insgesamt höchstens ×4 | ja |
 | Schildregeneration | +10 % | nein |
 | Skill-Abklingzeit | −4 % | ja |
-| Kühlung | +10 % (verstärkt durch Kühler) | ja |
-| Energie | +8 % Erzeugung (verstärkt durch Energiegeneratoren) | ja |
+| Kühlung | +10 % | ja |
+| Energie | +8 % Erzeugung | ja |
+
+- [V] Entworfen: Attribute gehören dem Piloten und gelten auf jedem Schiff; gekauft werden sie über die Pilotenleiste im Dock (`WERKSTATT.md`, Abschnitt 5.7). Gebaut: Attribute gehören dem einzelnen Schiff und werden im Hangar gekauft.
 
 ### Drops im Flug
 
-- [A] Upgrades droppen regelmäßig, etwa alle 10–20 Sekunden.
-- [A] Geforderte Drop-Arten: Tempo, kritische Treffer, Schussgeschwindigkeit, Schild, Reflexionsschild, Wingmen, Skill-Abklingzeit. [V] Dazu Kühlung und Energie.
-- [A] Eingesammelte Attribut-Verbesserungen (z. B. Schildstärke) wirken im Flug sofort und dauerhaft.
-- [V] „Schussgeschwindigkeit" und „kritische Treffer" droppen als Waffen-Upgrades Feuerrate und Krit; sie wandern ins Inventar statt sofort zu wirken.
-- [V] Der nächste Abschuss nach Ablauf der Zeit lässt den Drop fallen; fällt 4 s lang kein Gegner, kommt er von oben. Drops werden in der Nähe zum Schiff gezogen.
-- [V] Reflexionsschild: wirft 8 s lang gegnerische Geschosse als eigene zurück. Gilt nur für die laufende Mission.
-- [O] Der Abstand von 10–20 Sekunden stammt aus einer früheren Anforderung. Seither verlangt der Auftraggeber, dass Verbesserungen substanziell sind oder oft droppen und dass Waffen häufiger droppen als heute (Abschnitte 4 und 10). Ob der Abstand bleibt, klärt das Balancing; ändern darf ihn nur der Auftraggeber.
-- Waffen als Drops: siehe „Waffen finden" in Abschnitt 8.
+- [A] Upgrades droppen regelmäßig, etwa alle 10–20 Sekunden. [V] Gebaut: alle 10–15 Sekunden, beim nächsten Abschuss; fällt 4 s lang kein Gegner, kommt der Drop von oben.
+- [A] Geforderte Arten: Tempo, kritische Treffer, Schussgeschwindigkeit, Schild, Reflexionsschild, Wingmen, Skill-Abklingzeit. [V] Dazu Hülle, Wendigkeit, Kühlung und Energie.
+- [A] Attribut-Drops wirken im Flug sofort und dauerhaft.
+- [V] „Schussgeschwindigkeit" und „kritische Treffer" droppen als Waffen-Upgrades und wandern ins Lager.
+- [V] Der Reflexionsschild wirft 8 s lang gegnerische Geschosse zurück.
+- Waffen als Drops: siehe Abschnitt 8, „Waffen finden".
 
 ### Wingmen
 
 - [A] Wingmen sind dauerhaft, vorerst rudimentär.
-- [V] Ein Zusammenstoß mit einem Gegner zerstört einen Wingman (Anforderung in Abschnitt 4, „Zusammenstoß"). Auslegung, die beide Anforderungen verbindet: Der zerstörte Wingman fehlt nur für den Rest der Mission. Zur nächsten Mission sind wieder alle dauerhaft gesammelten Wingmen da.
-- [O] Der Auftraggeber muss diese Auslegung bestätigen. Die Alternative ist, dass ein zerstörter Wingman dauerhaft verloren ist; das widerspräche „Wingmen sind dauerhaft".
-- [V] Gegnerische Geschosse und Gelände treffen Wingmen nicht.
-- [V] Höchstens 4 Wingmen, sie gelten für alle Schiffe, kommen als seltener Drop und feuern einfache Geschosse.
-- [V] Solange weniger als 4 Wingmen mitfliegen, kann der Wingman-Drop wieder fallen und einen in der Mission verlorenen ersetzen.
+- [V] Ein zerstörter Wingman fehlt nur für den Rest der Mission; danach sind wieder alle dauerhaft gesammelten da. So gelten beide Anforderungen, „dauerhaft" und „wird zerstört".
+- [V] Höchstens vier Wingmen für alle Schiffe. Sie kommen als seltener Drop.
+- [V] Entworfen: Wingmen sind auch kaufbar, für 10 000 / 25 000 / 60 000 / 150 000 (`WIRTSCHAFT.md`, Abschnitt 2.7).
 
 ## 8. Waffen
 
 ### Grundsatz
 
-- [A] Wenige Standardwaffen, die sich durch Upgrades und Munition individualisieren lassen. Dazu ein System aus Waffen, Upgrades und Crafting.
-- [A] Man startet mit der Pistole und normaler Munition.
-- [A] Jeder Waffenplatz trägt eine eigene Waffe. Crafting erzeugt ein Ergebnis – eine Waffe –, die in einen Platz gesetzt wird.
-- [V] Alle ausgerüsteten Waffen feuern gleichzeitig.
-- [A] Einzelne Waffen lassen sich im Flug ein- und ausschalten. So schaltet man auch eine Waffe ab, die man nicht haben will, etwa eine automatisch ausgerüstete (siehe „Waffen finden").
-- [V] Die Belegung der Waffenplätze gilt für alle Schiffe gemeinsam: Ein Schiff nutzt so viele der Plätze, wie es hat. Die Waffenkühler gehören dagegen zum einzelnen Schiff (siehe „Hitze").
-- [O] Soll jedes Schiff seine eigene Belegung der Waffenplätze haben? Der Architekt hält die heutige Mischung (Plätze gemeinsam, Waffenkühler je Schiff) als Befund fest (`ARCHITEKTUR.md`, Abschnitt 5.2).
+- [A] Wenige Grundwaffen, die sich durch Kombinieren und Upgrades individualisieren lassen.
+- [A] Jeder Waffenplatz trägt eine eigene Waffe. Crafting ergibt immer genau eine Waffe.
+- [A] Man startet mit der Energieblase statt mit der Pistole. Abweichung im Code: Startwaffe ist noch die Pistole; umgestellt wird mit CRAFTING C1.
+- [A] Raketen gibt es nicht mehr. Gebaut für Spielerwaffen; Raketen aus alten Spielständen werden umgewandelt. [V] Auch die Gegner in `GEGNER.md` bekommen statt Raketen andere Geschosse.
+- [A] Einzelne Waffen lassen sich im Flug ein- und ausschalten.
+- [A] Je mehr eine Waffe selbst zielt, desto schwächer ist sie: Skillshots sind stärker als zielende Waffen, zielende stärker als zielsuchende.
+- [V] Gebaute Faktoren: selbst ausrichtende Strahlen und Flammen ×0,7, zielsuchende Geschosse ×0,55. Entworfen kommt markersuchend mit ×0,85 dazu (`WAFFEN.md`, Abschnitt 7).
 
 ### Aussehen
 
-- [A] Alle Waffen feuern aus derselben Quelle (der Bugmündung des Schiffs), auch die des Co-Piloten.
-- [A] Die Waffen sollen farbenfroh sein und sich im Aussehen deutlich unterscheiden.
-- [A] Normale Munition sieht wie Munition aus, nicht wie ein Laser (kurze Kugel statt Leuchtstrich).
-- [V] Jede Basiswaffe und jede von Hand festgelegte Fusion hat eine eigene Farbe; die Prismen-Railgun wechselt laufend die Farbe. Nach Regeln erzeugte Fusionen übernehmen die Hauptfarbe ihres Kerns und als Kernfarbe die Farbe ihrer ersten Eigenschaft (Welle, Rakete oder Zielsuche).
-- [O] Sollen auch die nach Regeln erzeugten Fusionen eigene Farben bekommen?
-- [V] Die Form der Geschosse ergibt sich aus den enthaltenen Basiswaffen: Gewehr = lange Nadel, Streulauf = Raute bzw. Ring, Kanone = kurze Kapsel bzw. Außenring, Laser = Funkelkreuz bzw. Seitenlinien, Flammen = Glutschweif bzw. Zackenkranz, Energieblase = Halo, Wellenlauf = Punktspur, Raketenwerfer = Triebwerksflamme, Suchdrohnen = umkreisende Punkte. Strahlen zeigen dieselben Merkmale als Pulse, Querstriche, Randlinien oder wandernde Kugeln.
+- [A] Die Waffen sind farbenfroh und unterscheiden sich im Aussehen deutlich.
+- [A] Normale Munition sieht wie Munition aus, nicht wie ein Laser.
+- [V] Jede Basiswaffe und jede von Hand festgelegte Fusion hat eine eigene Farbe; die Geschossform folgt aus den Zutaten.
 
-### Basiswaffen
+### Gebaute Basiswaffen
 
-- [A] Jede funktioniert für sich allein.
-- [A] Es gibt eine Waffe, die in Kurven feuert (sinusförmig), es gibt Raketen und es gibt zielsuchende Drohnen. Alle drei sind mit den anderen Waffen kombinierbar.
+[V] Preise und Werte sind Vorschläge; Hitze bei Stufe 1 auf der Vanguard.
 
-| Waffe | Art | Wirkung [V] | Preis [V] | verfügbar [V] | Hitze/s [V] |
-|---|---|---|---|---|---|
-| Pistole | Standard | normale Munition | 150 | Start | 5,1 |
-| Schnellfeuer-Kanone | Lauf | fast doppelte Frequenz, schwächere Treffer | 350 | Start | 9,7 |
-| Gewehrlauf | Lauf | schnelle, starke, durchschlagende Geschosse | 400 | Start | 4,1 |
-| Streulauf | Lauf | Fächer aus 3 Geschossen | 350 | Start | 15,3 |
-| Laser-Fokus | Lauf | gezielter Dauerstrahl | 600 | nach Mission 1 | 9,0 |
-| Energieblase | Munition | große, langsame Energieprojektile | 400 | Start | 8,4 |
-| Flammen-Munition | Munition | Flammenwerfer, Brandschaden | 500 | nach Mission 1 | 9,0 |
-| Wellenlauf | Lauf | Geschosse fliegen in Schlangenlinie | 450 | Start | 6,6 |
-| Raketenwerfer | Lauf | langsame Raketen, die beschleunigen und explodieren | 600 | nach Mission 1 | 5,0 |
-| Suchdrohnen | Lauf | Geschosse suchen sich ihr Ziel selbst | 600 | nach Mission 1 | 3,6 |
+| Waffe | Wirkung | Preis | verfügbar | Hitze/s |
+|---|---|---|---|---|
+| Pistole | ein kräftiger Schuss pro Sekunde, geradeaus | 500 | Start | 5,1 |
+| Schnellfeuer | fast doppelte Frequenz, schwächere Treffer | 1 200 | Start | 9,7 |
+| Scharfschützengewehr | starke, schnelle Einzelschüsse; zielt selbst | 1 200 | Start | 4,1 |
+| Streulauf | Fächer aus drei Geschossen | 1 200 | Start | 15,3 |
+| Energieblase | große, langsame Geschosse mit kleinem Flächenschaden | 1 200 | Start | 6,7 |
+| Wellenlauf | Geschosse fliegen in Schlangenlinien | 1 500 | Start | 6,6 |
+| Flammenwerfer | kurzer Kegel, Brandschaden | 1 500 | nach Mission 1 | 9,0 |
+| Laser | Dauerstrahl | 2 000 | nach Mission 1 | 9,0 |
+| Suchdrohnen | Geschosse suchen ihr Ziel selbst | 2 000 | nach Mission 1 | 3,6 |
+| Kanone | lädt auf, wird von Hand ausgelöst | 2 000 | nach Mission 1 | 6,6 |
 
-Die Hitze gilt ohne Waffen-Upgrades bei Schussfrequenz ×1,0 des Schiffs; die Formel steht unter „Hitze".
+- [A] Das Scharfschützengewehr zielt in einem Umkreis selbst. [V] Umkreis 200, Zielkegel ±35° um die Richtung des Waffenplatzes; das Geschoss lenkt danach nicht.
+- [A] Der Streulauf bekommt mit jeder Kombination zwei weitere Schüsse. [V] Gebaut als +2 Geschosse je Waffenstufe, höchstens 15; Schaden und Hitze je Salve verteilen sich auf die Geschosse. Entworfen gilt dasselbe je weiterem Streulauf im Bauplan.
+- [A] Der Streulauf lässt sich nicht mit Waffen kombinieren, die ohnehin in die Fläche wirken. Abweichung im Code: Streulauf und Flammenwerfer ergeben noch den Feuersturm; behoben wird das mit CRAFTING C1.
 
 ### Stufen
 
-- [A] Zwei Waffen gleichen Typs und gleicher Stufe ergeben eine Waffe der nächsten Stufe mit höherem Schaden.
-- [A] Es braucht immer zwei für die nächste Stufe: 2 für Stufe 2, 4 für Stufe 3, 8 für Stufe 4 und so weiter, bis Stufe 10 (512 Stück).
-- [A] Jede Waffe lässt sich wieder teilen: Stufe n ergibt zwei Waffen der Stufe n−1. Das gilt auch für gefundene Waffen.
-- [V] Jede Stufe erhöht den Schaden um 20 % (Stufe 10 ≈ ×5,2). Hitze und Frequenz bleiben gleich.
-- [V] Verschmelzen und Teilen kosten nichts.
+- [A] Zwei gleiche Waffen gleicher Stufe ergeben eine der nächsten Stufe mit höherem Schaden, bis Stufe 10 (512 Stück). Jede Waffe lässt sich wieder teilen.
+- [V] Jede Stufe erhöht den Schaden um 20 %.
 
-### Fusion (Crafting)
+### Fusion
 
-- [A] Verschiedene Waffen lassen sich kombinieren. Vorgegeben: Flammen + Energieblase = Explosivgeschosse, Laser + Energieblase = Photonengeschoss, Kanone + Flammen = Brandgeschosse.
-- [A] Auch drei lassen sich kombinieren. Vorgegeben: Photonengeschoss + Streulauf = mehrfaches Photonengeschoss (Photonenfächer), Photonengeschoss + Kanone = Photonenbombe.
-- [A] Fusionen verbrauchen die Ausgangswaffen, lassen sich aber wieder zerlegen.
-- [V] Die Zutaten müssen dieselbe Stufe haben; die Fusion hat dann diese Stufe.
-- [V] Eine Dreifach-Fusion entsteht aus einer Zweier-Fusion plus der fehlenden dritten Basiswaffe. Alle Wege führen zum selben Ergebnis. Beim Zerlegen entsteht der erste in der Liste genannte Weg.
-- [V] Fusion kostet 300, Dreifach-Fusion 600 Credits. Zerlegen ist gratis. Die Pistole ist keine Fusionszutat.
-- [V] Die Gebühr wird nur fällig, wenn die Fusion gelingt.
-- [V] Aus den 9 Basiswaffen (ohne Pistole) ergeben sich 36 Zweier- und 84 Dreifach-Fusionen, mit Pistole und Basiswaffen zusammen 130 Waffen. 15 Zweier- und 20 Dreifach-Fusionen sind von Hand festgelegt (Tabellen unten), die übrigen 21 und 64 entstehen nach Regeln (siehe „Fusionen mit Wellenlauf, Raketenwerfer und Suchdrohnen").
-
-Von Hand festgelegte Zweier-Fusionen (die drei oben vorgegebenen sind [A], der Rest [V]):
-
-| | Gewehr | Streulauf | Laser | Flammen | Energieblase |
-|---|---|---|---|---|---|
-| **Kanone** | Sturmgewehr | Flak-Batterie | Pulslaser | Brandgeschosse | Plasma-Repetierer |
-| **Gewehr** | | Splitterlauf | Railgun | Thermallanze | Ionenlanze |
-| **Streulauf** | | | Breitbandstrahl | Feuersturm | Plasmaschrot |
-| **Laser** | | | | Hitzestrahl | Photonengeschoss |
-| **Flammen** | | | | | Explosivgeschosse |
-
-Von Hand festgelegte Dreifach-Fusionen (Photonenfächer und Photonenbombe sind [A], der Rest [V]):
-
-| Basiswaffen | Ergebnis |
-|---|---|
-| Kanone + Gewehr + Streulauf | Kugelhagel |
-| Kanone + Gewehr + Laser | Gauss-Repetierer |
-| Kanone + Gewehr + Flammen | Drachenatem-Gewehr |
-| Kanone + Gewehr + Energieblase | Ionensturm |
-| Kanone + Streulauf + Laser | Pulsfächer |
-| Kanone + Streulauf + Flammen | Brandhagel |
-| Kanone + Streulauf + Energieblase | Plasmasturm |
-| Kanone + Laser + Flammen | Thermopuls |
-| Kanone + Laser + Energieblase | Photonenbombe |
-| Kanone + Flammen + Energieblase | Napalmwerfer |
-| Gewehr + Streulauf + Laser | Prismen-Railgun |
-| Gewehr + Streulauf + Flammen | Drachenfächer |
-| Gewehr + Streulauf + Energieblase | Ionenfächer |
-| Gewehr + Laser + Flammen | Sonnenlanze |
-| Gewehr + Laser + Energieblase | Photonenlanze |
-| Gewehr + Flammen + Energieblase | Panzerbrecher |
-| Streulauf + Laser + Flammen | Glutvorhang |
-| Streulauf + Laser + Energieblase | Photonenfächer |
-| Streulauf + Flammen + Energieblase | Streubomben |
-| Laser + Flammen + Energieblase | Supernova |
-
-- [O] Namen und Wirkungen der [V]-Kombinationen gemeinsam festlegen.
-
-### Fusionen mit Wellenlauf, Raketenwerfer und Suchdrohnen
-
-[V] Jede dieser drei Basiswaffen bringt eine Eigenschaft mit. Jede Fusion, die mindestens eine von ihnen enthält, wird nach festen Regeln erzeugt: Der **Kern** sind die übrigen Zutaten (eine Basiswaffe oder die Zweier-Fusion zweier Basiswaffen), darauf kommen die Eigenschaften.
-
-| Eigenschaft | Geschosse und Energieblasen | Strahl- und Flammenwaffen | Änderung der Werte |
-|---|---|---|---|
-| Welle (Wellenlauf) | pendeln seitlich um die Flugbahn | Strahlen schwenken hin und her; Flammen pendeln | Schaden ×1,15 |
-| Rakete (Raketenwerfer) | starten langsam, beschleunigen bis auf das 3,2-Fache und explodieren | der Kern wird zum Gefechtskopf einer Rakete, die Waffe verschießt dann Geschosse | Frequenz halbiert, Schaden ×2,3, Explosionsradius mindestens 60, Hitze je Geschoss ×2,2 |
-| Zielsuche (Suchdrohnen) | lenken auf das nächste Ziel, fliegen 25 % langsamer | richten sich selbst auf das nächste Ziel aus | Schaden ×0,9 |
-
-- [V] Namen: Vorsilben in der Reihenfolge „Such-", „Wellen-", „Raketen-" vor dem Namen des Kerns, z. B. „Such-Wellen-Railgun".
-- [V] Fusionen ohne Kern bauen auf den Werten der Pistole auf und haben eigene Namen:
+- [A] Verschiedene Waffen lassen sich kombinieren, auch drei. Fusionen verbrauchen die Ausgangswaffen und lassen sich wieder zerlegen.
+- [A] Fusion kostet nichts. [V] Auch Verschmelzen, Teilen und Zerlegen sind kostenlos.
+- [A] Vorgegebene Fusionen, die auch im Baukasten erhalten bleiben:
 
 | Zutaten | Ergebnis |
 |---|---|
-| Wellenlauf + Raketenwerfer | Wellenrakete |
-| Wellenlauf + Suchdrohnen | Wellendrohne |
-| Raketenwerfer + Suchdrohnen | Suchrakete |
-| Wellenlauf + Raketenwerfer + Suchdrohnen | Schlangenrakete |
+| Flammen + Energieblase | Explosivgeschosse |
+| Laser + Energieblase | Photonengeschoss |
+| Schnellfeuer + Flammen | Brandgeschosse |
+| Photonengeschoss + Streulauf | Photonenfächer |
+| Photonengeschoss + Schnellfeuer | Photonenbombe |
+
+- [V] Die Zutaten müssen dieselbe Stufe haben; das Ergebnis hat diese Stufe. Die Pistole ist keine Zutat.
+- [V] Gebaut sind 130 Waffen: 10 Basiswaffen, 36 Zweier- und 84 Dreifach-Fusionen. Davon sind 15 und 20 von Hand festgelegt, die übrigen entstehen nach Regeln. Namen und Werte stehen in `js/data/weapons.js`.
+
+### Superwaffen
+
+- [A] Die aufladende Kanone macht jede Waffenart zur Superwaffe, die von Hand ausgelöst wird und mit Stufe und Kombination stark wächst.
+- [A] Die Nova-Salve ist eine solche Kombination (Kanone + Streulauf) und kein Schiffs-Skill mehr.
+- [V] Gebaut: Eine Ladung enthält das 1,25-Fache des Schadens, den die normale Waffe in der Ladezeit macht. Die Ladezeit beträgt 2,4 bis 6 s, vor den Ausbaustufen. Ab Waffenstufe 4 und 7 folgen Ausbaustufen mit größerer Wirkung, zuletzt mit Nachexplosionen und Brand.
+- [V] Die Form der Entladung folgt der Waffe, zum Beispiel Laserkanone (Strahl), Geschosshagel (Schnellfeuer), Plasmakanone (Energieblase), Feuerstoß (Flammen) oder Drohnenschwarm (Suchdrohnen).
+
+### Baukasten aus Stoffen und Formgebern
+
+Der Baukasten ist nicht gebaut. Er ersetzt die gebauten Basiswaffen und Fusionen.
+
+- [A] Der Crafting-Baum besteht aus Stoffen und Formgebern (Licht, Feuer, Eis und weitere), die zusammen Waffen ergeben. Stoffe mischen sich; Eis und Feuer ergeben Wasser.
+- [A] Dieselbe Zutat kann mehrfach in einer Waffe stecken.
+- [A] Eine schwächere Waffe kann als Nutzlast in eine andere eingesetzt werden.
+- [A] Gewünschte Eigenschaften: Projektilgeschwindigkeit, abprallend, Kettenblitz, einfrierend oder betäubend, markierend samt einer Waffe Marker.
+- [V] `WAFFEN.md` legt die Mechanik fest (Bauplan aus gestapelten Bausteinen, höchstens einer Nutzlast und einer Stufe), `CRAFTING.md` den Inhalt. Bei Widersprüchen im Inhalt gilt `CRAFTING.md`; so sind Abprallen und Kettenblitz Eigenschaften von Kristall und Blitz, keine eigenen Bausteine.
+
+| Art | Grundbausteine [V] |
+|---|---|
+| Stoffe | Licht, Feuer, Eis, Blitz |
+| Formgeber | Energieblase, Energiestrahl, Schnellfeuer |
+| Wirkungen | Streulauf, Scharfschützengewehr, Wellenlauf, Suchdrohnen, Marker, Kanone |
+
+### Rezepte
+
+Rezepte sind nicht gebaut; die Werkstatt zeigt noch alle Fusionen.
+
+- [A] Rezepte sind unsichtbar, bis man sie von Hand gefunden oder gekauft hat.
+- [A] Der Händler führt immer zehn unbekannte Rezepte, alle zum gleichen niedrigen Preis.
+- [A] Alle Rezepte sind nur in einem abschaltbaren Entwicklermodus sichtbar.
+- [V] Das Rezeptbuch zeigt nur Bekanntes, dazu die Zahl der gefundenen Rezepte. Eine Mustertafel mit „?"-Feldern (`CRAFTING.md`, Abschnitt 6.1) gibt es deshalb nicht.
+- [V] Bekannte Rezepte lassen sich aus dem Buch in einem Zug bauen, auch über mehrere Stufen (`WERKSTATT.md`, Abschnitt 6.2). Ausgerüstete Waffen werden dabei nicht verbraucht.
+- [V] Festpreis 1 500 je Rezept, Entdeckerlohn 500, für Meisterrezepte 1 500 (`WIRTSCHAFT.md`, Abschnitt 2.3). Weil die Waffen seither billiger wurden, prüft das Balancing diese Werte.
+- [V] Regeln an der Werkbank, wo die Konzepte sich widersprechen:
+
+| Frage | Festlegung [V] |
+|---|---|
+| unbekannte, aber gültige Kombination | Die Werkbank zeigt „passt zusammen, Ergebnis unbekannt" (`WAFFEN.md`, `CRAFTING.md`). |
+| ungültige Kombination | Sie wird mit Begründung abgelehnt; nichts wird verbraucht. |
+| Rezept beim Händler | Die Kachel zeigt das Ergebnis; die Zutaten bleiben bis zum Kauf verdeckt (`WERKSTATT.md`). |
+| Rückfrage vor einer Fusion | entfällt, weil Fusion kostenlos und umkehrbar ist (`WERKSTATT.md`). |
 
 ### Waffen-Upgrades
 
-- [A] Ein Waffen-Upgrade wird im Flug eingesammelt, liegt danach im Inventar und wird dort auf genau eine Waffe angewendet. Es wirkt nur auf diese eine Waffe.
-- [A] Feuerrate ist ein Waffen-Upgrade.
-- [V] Krit ist ebenfalls ein Waffen-Upgrade.
-
-| Upgrade | Wirkung je Upgrade [V] | Höchstzahl je Waffe [V] |
-|---|---|---|
-| Feuerrate | +15 % Schussfrequenz, entsprechend mehr Hitze | 10 (zusammen +150 %) |
-| Krit | +5 Prozentpunkte Chance auf kritische Treffer (doppelter Schaden), zusätzlich zur Krit-Chance des Schiffs | 10 (zusammen +50 Prozentpunkte) |
-
-- [V] Ein Upgrade sitzt in einem einzelnen Exemplar einer Waffe und lässt sich jederzeit kostenlos wieder ausbauen.
-- [V] Beim Verschmelzen, Teilen, Fusionieren und Zerlegen wandern die eingebauten Upgrades zurück ins Inventar.
-- [V] Waffen-Upgrades gelten für alle Schiffe, weil sie an der Waffe hängen. Sie gibt es nur als Drop, nicht zu kaufen.
-- [V] Spielstände aus der Zeit, als Feuerrate und Krit Attribute waren: Jeder alte Attributpunkt wird beim Laden zu einem Upgrade im Inventar.
-- [O] Sollen Waffen-Upgrades auch kaufbar sein, und soll es weitere Arten geben?
-
-### Inventar und Werkstatt
-
-- [A] Das Inventar ist ein richtiges Inventar und keine Liste. Jede Waffe hat ein eigenes Icon, das im Inventar sichtbar ist.
-- [A] Upgrades lassen sich auf Waffen ziehen. Das Inventar funktioniert wie Crafting.
-- [V] Raster aus Kacheln. Eine Waffenkachel zeigt das Icon (die echten Geschosse der Waffe), Stufe, Anzahl, Marken für eingebaute Upgrades und ob ein Exemplar ausgerüstet ist. Die Waffen-Upgrades liegen als eigene Kacheln im selben Raster.
-- [V] Ziehen und Ablegen:
-
-| Gezogen | Abgelegt auf | Ergebnis |
-|---|---|---|
-| Waffe aus dem Inventar | Waffenplatz | ausrüsten |
-| Waffe aus dem Inventar | gleiche Waffe gleicher Stufe | Waffe der nächsten Stufe |
-| Waffe aus dem Inventar | andere Waffe gleicher Stufe | Fusion (kostet die Fusionsgebühr) |
-| Upgrade | Waffe im Inventar oder im Platz | einbauen |
-| Waffe aus einem Waffenplatz | anderer Waffenplatz | Waffen tauschen |
-| Waffe aus einem Waffenplatz | Inventar, gleich an welcher Stelle – auch auf einer Waffenkachel | Waffe ablegen; es wird nie verschmolzen oder fusioniert |
-
-- [V] Antippen einer Kachel zeigt ein Detailfeld mit denselben Aktionen als Knöpfe (ausrüsten, an Co-Pilot, verschmelzen, teilen, zerlegen, Upgrade ein- und ausbauen).
-- [V] Am Touchscreen: kurz gedrückt halten, dann ziehen; sonst rollt die Seite.
-- [V] Zielbild (`UIUX.md`, Aufgabe A2): Alles geht auch ohne Ziehen – erst die Quelle antippen, dann das Ziel. Gültige Ziele leuchten und zeigen vorab das Ergebnis an, ungültige sind abgedunkelt.
-- [O] Soll alles, was Credits kostet oder Waffen verbraucht, vor dem Auslösen einmal bestätigt werden – vor allem die Fusion? `UIUX.md` schlägt das vor; Verschmelzen zur nächsten Stufe bliebe sofort.
-- [V] Die Werkstatt zeigt außerdem die kaufbaren Basiswaffen und alle Fusionsrezepte als Kacheln; herstellbare Rezepte leuchten.
-- [V] Zielbild (`UIUX.md`, Aufgabe A3): Die Rezepte zeigen zuerst nur, was jetzt herstellbar ist; die übrigen lassen sich nach Zutat filtern. Zutaten sind als Icons sichtbar. Ein Kauf wird erst im Detailblatt ausgelöst.
-- [V] Die Werkstatt zeigt für die aktuelle Bewaffnung Schaden pro Sekunde, Hitze je Waffe und ob Dauerfeuer möglich ist oder nach wie vielen Sekunden sie überhitzt.
+- [A] Ein Waffen-Upgrade wird im Flug eingesammelt, liegt im Lager und wird auf genau eine Waffe angewendet.
+- [V] Zwei Arten, je Waffe höchstens zehn: Feuerrate (+15 % Frequenz und entsprechend mehr Hitze) und Krit (+4 Prozentpunkte Chance auf doppelten Schaden).
+- [V] Upgrades lassen sich kostenlos ausbauen. Beim Verschmelzen, Teilen, Fusionieren und Zerlegen wandern sie zurück ins Lager.
+- [V] Entworfen: Waffen-Upgrades sind auch kaufbar, mit steigendem Preis ab 1 500 (Feuerrate) und 800 (Krit) (`WIRTSCHAFT.md`, Abschnitt 2.4).
 
 ### Waffen finden
 
-- [A] Waffen droppen im Flug, und zwar häufiger als heute.
-- [A] Die Stufe der gefundenen Waffen steigt mit der Mission. In den Missionen 9 und 10 droppen auch Waffen der Stufe 9; diese beiden Missionen helfen deshalb am meisten beim Hochstufen, weil sich der Bedarf mit jeder Stufe verdoppelt.
-- [A] Waffen der Stufe 10 droppen nie. Man erhält sie nur durch Crafting.
-- [A] Die frühere Regel „in Mission 1 und 2 nur Stufe 1, Stufe 2 erst ab Mission 3" geht in der steigenden Drop-Stufe auf und gilt nicht mehr eigenständig.
-- [O] Welche Stufen in welcher Mission mit welcher Häufigkeit droppen und wie hoch der Anteil der Waffen an allen Drops wird, legt das Balancing in `BALANCE.md` fest (liegt noch nicht vor).
-- [V] Stand heute, bis das Balancing neue Werte liefert: 30 % aller Drops sind Waffen. Ab Mission 3 sind 30 % der Waffen-Drops Stufe 2, alle übrigen Stufe 1; höhere Stufen droppen nicht.
-- [V] Es droppen nur freigeschaltete Basiswaffen.
-- [A] Eine gefundene Waffe wird im Flug sofort ausgerüstet, falls ein Waffenplatz frei ist.
-- [V] Sie kommt in den ersten freien Waffenplatz des Schiffs und feuert sofort mit. Ist keiner frei, wandert sie ins Inventar.
-- [V] Gefundene Waffen und Waffen-Upgrades bleiben auch bei verlorener Mission erhalten.
+- [A] Waffen droppen häufig, und ihre Stufe steigt mit der Mission. In den Missionen 9 und 10 droppen Waffen der Stufe 9.
+- [A] Stufe 10 entsteht nur durch Crafting.
+- [A] Eine gefundene Waffe wird im Flug sofort ausgerüstet, falls ein passender Waffenplatz frei ist; sonst kommt sie ins Lager.
+- [V] Gebaut: Die Hälfte aller Drops sind Waffen. Es droppen nur freigeschaltete Basiswaffen. Sie bleiben auch nach einer Niederlage erhalten.
+
+| Mission | 1–2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+|---|---|---|---|---|---|---|---|---|---|
+| Stufe der Waffen-Drops [V] | 1 | 1–2 | 1–3 | 2–4 | 3–5 | 4–6 | 5–7 | 7–9 | 8–9 |
 
 ### Hitze
 
-- [A] Jeder Schuss erzeugt Hitze, die abtransportiert werden muss, damit ein Schiff mit vielen Waffen nicht übermächtig wird. Mit vielen Waffen überhitzt das Schiff schnell, mit wenigen langsam oder gar nicht (Dauerfeuer).
-- [A] Eine höhere Feuerrate erzeugt mehr Hitze. Mehrfachschuss erzeugt so viel mal mehr Hitze, wie Geschosse gleichzeitig abgefeuert werden.
+- [A] Jeder Schuss erzeugt Hitze, die abtransportiert werden muss. Mit vielen Waffen überhitzt das Schiff schnell, mit wenigen langsam oder gar nicht.
+- [A] Eine höhere Feuerrate erzeugt mehr Hitze. Mehrfachschuss erzeugt so viel mal mehr Hitze, wie Geschosse gleichzeitig abgefeuert werden. Ausgenommen sind die Zusatzgeschosse des Streulaufs durch höhere Stufen [V].
 - [A] Auch für die Kühlung gibt es Upgrades.
-- [A] Jede Waffe hat einen eigenen Kühlplatz für einen Waffenkühler, der Energie braucht.
-- [V] Hitze je Sekunde einer Waffe = Hitze je Geschoss × Fusionsfaktor × Schüsse pro Sekunde × Geschosse pro Schuss. Die Schüsse pro Sekunde enthalten die Schussfrequenz des Schiffs und die Feuerrate-Upgrades der Waffe.
+- [V] Hitze je Geschoss: Geschoss 1,7, Energieblase 2,8, Flamme 0,6, Strahl 3,0, jeweils mal dem Hitzefaktor der Waffe.
+- [V] Bei 100 ist die gesamte Bewaffnung gesperrt, bis die Hitze auf 70 gefallen ist. Superwaffen heizen erst beim Auslösen.
 
-| Geschossart | Hitze je Geschoss [V] |
-|---|---|
-| Geschoss | 1,7 |
-| Energieblase | 3,5 |
-| Flamme | 0,6 |
-| Strahl | 3,0 |
+## 9. Werkstatt, Hangar und Testgelände
 
-- [V] Fusionsfaktor: Basiswaffe ×1, Zweier-Fusion ×1,15, Dreifach-Fusion ×1,3. Raketen zusätzlich ×2,2.
-- [V] Das Schiff führt je Sekunde so viel Hitze ab, wie seine Kühlung angibt. Bei 100 ist die gesamte Bewaffnung gesperrt, bis die Hitze auf 40 gefallen ist.
-- [V] Waffenkühler: 600 Credits je Platz, senkt die Hitze dieser Waffe um 40 %, aufwertbar bis Stufe 4 (50 / 60 / 70 %; Aufwertung 300, 600, 900 Credits), zieht 3 Energie/s beim Feuern. Er gehört zum Platz des Schiffs, nicht zur Waffe. Ohne Strom kühlt er nicht.
+### Werkstatt
 
-## 9. Testgelände
+- [A] Die Werkstatt ist grafisch: Das Schiff liegt groß in der Mitte, die Fassungen sitzen am Rumpf.
+- [A] Es gibt ein echtes Inventar statt Listen; jede Waffe hat ein eigenes Icon. Upgrades lassen sich auf Waffen ziehen.
+- [A] Gefundene Waffen lassen sich verkaufen. [V] Erlös: 50 % des Händlerpreises der jeweiligen Stufe. Noch nicht gebaut.
+
+| Bereich | Gebaut [V] | Entworfen [V] |
+|---|---|---|
+| Schiffsbucht | großes Schiff, Waffenfassungen, Kanzel, Feuerkegel in Schussrichtung, Kennzahlen, Schiffswechsel | Ausrüstung am Schiff, Schussbahnen, Probefeuer |
+| Lager | Raster aus Waffen und Waffen-Upgrades | ein Raster für allen Besitz mit Filtern |
+| Werkbank | Liste aller Fusionen | zwei Zutaten und Ergebnis, Rezeptbuch |
+| Händler | Basiswaffen der Stufe 1 | Geräte, höhere Stufen, zehn Rezepte, Verkauf mit Rückkauf |
+| Pilotenleiste | – | Attribute kaufen |
+
+[V] Ziehen und Ablegen; alles geht auch durch Antippen:
+
+| Gezogen | Abgelegt auf | Ergebnis |
+|---|---|---|
+| Waffe aus dem Lager | Fassung | ausrüsten |
+| Waffe aus dem Lager | gleiche Waffe gleicher Stufe | Waffe der nächsten Stufe |
+| Waffe aus dem Lager | andere Waffe gleicher Stufe | Fusion |
+| Upgrade | Waffe im Lager oder in einer Fassung | einbauen |
+| Waffe aus einer Fassung | andere Fassung | tauschen |
+| Waffe aus einer Fassung | Lager, auch auf eine Kachel | ablegen, nie verschmelzen |
+
+Aufteilung für Handy, Tablet und PC sowie die weitere Bedienung: `WERKSTATT.md`, Abschnitte 1 und 2.
+
+### Hangar
+
+- [V] Entworfen: Der Hangar dient nur noch dem Vergleichen, Kaufen und Wählen von Schiffen. Gebaut enthält er noch Ausrüstung und Attribute.
+
+### Testgelände
 
 - [A] Ein Testmodus, in dem sich alle Waffen prüfen lassen; am PC steht dafür der Platz neben dem Spielfeld zur Verfügung.
-- [V] Endlose, harmlose Ziele. Bis zu 5 beliebige Waffen, Waffenstufe 1–10 wählbar, eine Waffe wahlweise als Co-Pilot, alle Drops per Knopf auslösbar. Waffen-Upgrades lassen sich einstellen und gelten dort für alle gewählten Waffen. Nichts wird gespeichert.
-- [V] Zielbild (`UIUX.md`, Aufgabe A6): Waffenauswahl als Icon-Kacheln mit Suchfeld; auf schmalen Bildschirmen läuft das Spiel bei geöffneter Auswahl weiter.
+- [V] Endlose, harmlose Ziele, bis zu fünf beliebige Waffen, Stufe und Upgrades wählbar, alle Drops per Knopf. Nichts wird gespeichert.
 
-## 10. Wirtschaft
+## 10. Wirtschaft und Fortschritt
 
-- [A] Credits als Währung: für Abschüsse und Missionsprämien.
-- [A] In einer Mission droppen Münzen. Sie bleiben auch erhalten, wenn die Etappe oder die Mission scheitert, damit man sich mit ihnen aufrüsten kann.
-- [V] Münzen sind Credits, keine zweite Währung. Einzelheiten der Umsetzung:
+- [A] Credits sind die einzige Währung. [V] Eigene Crafting-Materialien gibt es nicht.
+- [A] Im Flug droppen Münzen. Eingesammeltes bleibt auch nach einem Scheitern erhalten.
+- [A] Nach jedem Flug gibt es viel Geld. Richtwerte: rund 10 000 auch im gescheiterten ersten Flug, rund 5 Mio für die Maximalausstattung, 7 bis 10 Mio über die ganze Kampagne.
+- [A] Die meisten Waffen sind viel billiger als in der ersten Preisliste. Nach der ersten Runde sind eine Superwaffe und einige Upgrades bezahlbar.
+- Abweichung im Code: Die Kanone, ohne die es keine Superwaffe gibt, ist erst nach dem Sieg in Mission 1 kaufbar. Wer im ersten Flug scheitert, kann sich keine Superwaffe bauen.
 
-| Thema | Regel [V] |
+Gebaut [V]:
+
+| Thema | Regel |
 |---|---|
-| Herkunft | Jeder zerstörte Gegner und jeder Boss lässt seine Credits (Wert × Credit-Faktor der Mission) als wenige Münzen fallen. |
-| Einsammeln | Münzen zählen erst, wenn das Schiff sie einsammelt. In der Nähe werden sie zum Schiff gezogen; der Traktorstrahl vergrößert die Reichweite. Münzen, die unten aus dem Bild fallen, sind verloren. |
-| Niederlage | Alle bis dahin eingesammelten Credits bleiben erhalten. |
-| Sieg | Münzen, die beim Sieg noch im Bild sind, werden gutgeschrieben. |
-| Missionsprämie | Die Prämie gibt es nur bei einem Sieg. |
+| Startkapital | 3 000 |
+| Einnahmen je Sieg, ohne Erstbonus | Zielwerte rund 20 000 / 33 000 / 54 000 / 90 000 / 150 000 / 245 000 in Mission 1 bis 6 |
+| Münzen | sechs Aussehen nach Wert, von der kleinen Münze bis zum Sternkern; zählen erst beim Einsammeln, nach einem Sieg automatisch |
+| Prämie und Erstbonus | nur bei einem Sieg; der Erstbonus einmal je Mission |
+| Ausgaben | Schiffe, Zusatzgeräte und Aufwertung, Waffenkühler, Attributstufen, Basiswaffen |
 
-- [O] Bei einer Niederlage kann man die Credits heute erst nach dem Ende der Mission ausgeben. Ob man sich schon nach einer gescheiterten Etappe aufrüsten kann, hängt an den offenen Fragen zu Etappen (Abschnitt 4): Neustart ab der Etappe oder der ganzen Mission, und was zwischen Etappen als Kauf zählt.
-- [V] Ausgaben: Schiffe, Zusatzgeräte und ihre Aufwertung, Waffenkühler, Attributstufen, Basiswaffen, Fusionsgebühr.
-- Wann gekauft werden darf, steht in Abschnitt 4, „Etappen".
-- [O] Eigene Crafting-Materialien statt nur Credits.
+Entworfen [V]:
+
+- Eine bereits abgeschlossene Mission bringt beim Wiederholen die Hälfte (`WIRTSCHAFT.md`, Abschnitt 1.3).
+- Der Händler verkauft Bausteine auch in höheren Stufen (`WIRTSCHAFT.md`, Abschnitt 2.2). Die dortigen Grundpreise von 1 500 bis 6 000 sind durch die Anforderung „viel billiger" überholt; neue Bausteine orientieren sich an den gebauten 1 200 bis 2 000.
+- Die Summen für Maximalausstattung und Kampagne stehen in `WIRTSCHAFT.md`, Abschnitt 2.9, und sind mit den neuen Waffenpreisen und dem Verkaufserlös von 50 % neu zu rechnen. Dort warnt das Balancing, dass schon 25 % Erlös Mission 10 zur Münzquelle machen.
 
 ### Fortschrittsziel
 
-- [A] Am Ende der Kampagne soll man tatsächlich das höchste Schiff mit 5 Waffenplätzen haben, die meisten Waffen darauf auf Stufe 9 oder 10 und viele Attribute auf einem sehr hohen Wert.
-- [A] Das soll rechnerisch aufgehen, wenn man jedes Level etwa zwei- bis dreimal gespielt hat.
-- [A] Die Schwierigkeit dazu steht in Abschnitt 4 (direkt schaffbar für gute Spieler, sonst zwei bis drei Versuche), die Regeln der Waffen-Drops in Abschnitt 8, „Waffen finden".
-- [O] Welches Schiff ist „das höchste"? Heute hat nur die Aegis 5 Waffenplätze, und sie ist mit 1200 Credits das billigste Kaufschiff; das teuerste, die Corsair (3500), hat 4. Zu entscheiden: Preise und Reihenfolge der Schiffe ändern, ein weiteres Schiff mit 5 Plätzen ergänzen oder die Aegis als Ziel gelten lassen.
-- [O] Wer gut spielt, schafft jede Mission beim ersten Versuch und hat nach zehn Missionen nur ein Drittel bis die Hälfte der Durchläufe hinter sich, mit denen das Fortschrittsziel rechnet. Zu entscheiden: Erreicht dieser Spieler das Ziel erst durch freiwilliges Wiederholen, oder soll es schon nach einem Durchlauf erreichbar sein?
-- [O] Rechnerische Lücke, vom Balancing zu schließen: Eine Waffe der Stufe 9 entspricht 256 Waffen der Stufe 1, eine der Stufe 10 512. Bei heutiger Drop-Häufigkeit (ein Drop alle 10–20 Sekunden, davon 30 % Waffen) fallen in einer Mission rechnerisch nur etwa zwei bis vier Waffen; das Ziel ist nur erreichbar, wenn hohe Stufen direkt droppen.
-- [O] Balancing von Wirtschaft, Schwierigkeit und Fortschrittskurve – alle Zahlen sind bisher ungespielte Schätzungen. Zuständig ist die Rolle Balancing (Abschnitt 12); sie darf nur [V]-Werte zur Disposition stellen und legt ihr Ergebnis in `BALANCE.md` vor. Ausgangsmaterial sind die Anforderungen dieses Abschnitts, die Befunde V1 (Hitzebilanz: Waffen mit viel Hitze sind im Dauereinsatz Rückschritte; voll ausgebaute Schiffe kennen weder Hitze- noch Energienot) und V2 (Krit-Upgrades sind Feuerrate-Upgrades klar überlegen) aus `QM.md`, die ungespielten Punkte des Leveldesigns (Abschnitt 4, „Gelände") und die Startwerte aus `GEGNER.md`.
+- [A] Am Ende der Kampagne soll man das höchste Schiff mit fünf Waffenplätzen haben, die meisten Waffen darauf auf Stufe 9 oder 10 und viele Attribute auf einem sehr hohen Wert.
+- [A] Das soll aufgehen, wenn man jede Mission etwa zwei- bis dreimal gespielt hat.
+- [V] Das höchste Schiff ist die Aegis. Ein guter Spieler, der jede Mission im ersten Versuch schafft, erreicht rund 90 % der Maximalausstattung und den Rest durch freiwilliges Wiederholen (`WIRTSCHAFT.md`, Abschnitt 2.9).
 
 ## 11. Später
 
 - [A] Wingmen mit eigenen, aufrüstbaren Schiffen.
-- [A] Mehr Schiffe, die sich auch durch ihre Basisausstattung unterscheiden.
+- [A] Schiffe, die sich auch durch ihre Basisausstattung unterscheiden.
 - [O] Cloud-Spielstände über Geräte hinweg.
 
 ## 12. Arbeitsweise
 
-Dieser Abschnitt beschreibt, wie am Spiel gearbeitet wird; er gehört nicht zu den Spielregeln. Die Rollenbeschreibungen liegen in `.claude/agents/`.
+Dieser Abschnitt beschreibt, wie am Spiel gearbeitet wird. Die Rollenbeschreibungen liegen in `.claude/agents/`.
 
-[A] Feste Agenten-Rollen:
+- [A] Gestaltung wird ohne Rückfrage entschieden: Die Umsetzung trifft eine Wahl, nennt die Annahme, und der Auftraggeber korrigiert am Ergebnis.
+- [A] Die Hauptsitzung orchestriert nur und setzt nichts selbst um.
+- [A] Zwei bis drei Umsetzer arbeiten parallel in getrennten Git-Arbeitskopien, die regelmäßig zusammengeführt werden. Regeln dazu: `ARCHITEKTUR.md`, Abschnitt 5.4.
+- [V] Nach jedem Schritt läuft die Standardprüfung `tools\pruefen.ps1` (`ARCHITEKTUR.md`, Abschnitt 5.2).
+
+Feste Agenten-Rollen [A]:
 
 | Rolle | Aufgabe |
 |---|---|
-| Anforderungen | konsolidiert diese Datei nach jeder neuen Anforderung, vermeidet Doppelungen und Widersprüche |
-| Architekt (Modell Fable) | verantwortet das Architekturkonzept (`ARCHITEKTUR.md`), definiert Aufgaben für andere Agenten und lässt sie umsetzen |
-| Refactoring | räumt den Code konsequent auf; übernimmt auch das Umbenennen |
-| UI/UX | entwirft Bedienung und Oberfläche (`UIUX.md`) und lässt seine Vorgaben von anderen Agenten umsetzen |
-| VFX | denkt sich passende Effekte aus (`VFX.md`) und gibt sie in Auftrag |
-| QM | ist dauerhaft für die Qualitätssicherung zuständig |
-| Balancing | tariert die Spielwerte aus (Schaden, Hitze, Energie, Preise, Gegnerstärke, Drops) |
-| Leveldesign | entwirft und baut Missionen, Gegner, Bosse und Gelände |
-| Gegnerdesign | denkt sich Gegnertypen, Gruppen, Formationen und Zwischengegner aus (`GEGNER.md`) und definiert Aufgaben für Umsetzer |
+| Anforderungen | hält diese Datei und `TODO.md` aktuell und widerspruchsfrei |
+| Architekt (Modell Fable) | verantwortet `ARCHITEKTUR.md` und definiert Aufgaben für andere Agenten |
+| Refactoring | räumt den Code auf |
+| UI/UX | entwirft Bedienung und Oberfläche (`UIUX.md`, `WERKSTATT.md`) |
+| VFX | entwirft Effekte (`VFX.md`) |
+| QM | sichert dauerhaft die Qualität |
+| Balancing | tariert die Spielwerte und die Wirtschaft aus (`BALANCE.md`, `WIRTSCHAFT.md`) |
+| Leveldesign | entwirft und baut Missionen, Bosse und Gelände |
+| Gegnerdesign | entwirft Gegner, Formationen und Zwischengegner (`GEGNER.md`) |
+| Waffendesign | entwirft Waffen und Crafting |
 | Sound | verantwortet Ton und Musik |
-
-- [A] Nicht alle Agenten setzen gleichzeitig um. Zwei bis drei Umsetzer arbeiten in getrennten Git-Arbeitskopien (worktrees), die regelmäßig zusammengeführt werden.
-- [A] Die Versionskontrolle ist nutzbar: Der Auftraggeber hat das vorhandene Git-Verzeichnis freigegeben; die Umsetzer arbeiten in Arbeitskopien unter `.claude/worktrees/`. Die Abschnitte 1.5, 4.1, 4.4 und 5.2 von `ARCHITEKTUR.md` (Sicherungskopien statt Git) sind damit überholt.
-- [V] Reihenfolge der Arbeiten, Prüfung nach jedem Schritt und Regeln für gleichzeitige Arbeit: `ARCHITEKTUR.md`, Abschnitte 3 und 4.
-- [V] Die Standardprüfung nach jedem Schritt ist `tools\pruefen.ps1`; Aufruf und Schalter stehen im Kopfkommentar des Skripts.
