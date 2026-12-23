@@ -8,18 +8,21 @@
   const XSLOT = SP.EQ_SLOT = { boost: 'xBoost', shield: 'xShield', gen: 'xGen', armor: 'xArmor', cooler: 'xCooler', repair: 'xRepair', tractor: 'xTractor', copilot: 'xCopilot' };
   const CO = SP.MAX_SLOTS;   // Index des Co-Pilot-Waffenplatzes in save.slots
 
-  /* Waffen werden als "id:stufe" geführt, z. B. "gewehr:2". */
-  SP.key = function (id, lvl) { return id + ':' + lvl; };
+  /* Waffen werden als "id:stufe" geführt, z. B. "gewehr:2"; mit eingebauten Upgrades als
+     "id:stufe:feuerrate:krit", z. B. "gewehr:2:3:1". Gleiche Schlüssel stapeln sich im Inventar. */
+  SP.key = function (id, lvl, rate, crit) { return id + ':' + lvl + (rate || crit ? ':' + (rate || 0) + ':' + (crit || 0) : ''); };
   SP.parseKey = function (k) {
-    const p = String(k).split(':'), lvl = Math.floor(+p[1]);
-    return SP.MODULES[p[0]] && lvl >= 1 && lvl <= SP.WEAPON_MAX_LVL ? { id: p[0], lvl: lvl } : null;
+    const p = String(k).split(':'), lvl = Math.floor(+p[1]), up = function (v) { return Math.min(SP.WUP_MAX, Math.max(0, Math.floor(+v || 0))); };
+    return SP.MODULES[p[0]] && lvl >= 1 && lvl <= SP.WEAPON_MAX_LVL ? { id: p[0], lvl: lvl, rate: up(p[2]), crit: up(p[3]) } : null;
   };
+  function norm(k) { const p = SP.parseKey(k); return p ? SP.key(p.id, p.lvl, p.rate, p.crit) : null; }
 
   function fresh() {
     return {
       v: 3, credits: 300, unlocked: 1, completed: {}, ship: 'vanguard',
       ships: {},                 // Schiff-ID -> { attrs: {Attribut: Punkte}, eq: {boost, shield, gen: gekaufte Zusatzgeräte} }
       inv: { 'pistole:1': 1 },   // Waffeninventar: "id:stufe" -> Anzahl (ausgerüstete zählen mit)
+      ups: { rate: 0, crit: 0 }, // Waffen-Upgrades, die noch auf keiner Waffe sitzen
       slots: [],                 // Waffenplätze ("id:stufe" oder null); ein Schiff nutzt die ersten SHIPS[id].slots
       wing: 0,                   // dauerhafte Wingmen
       bloom: true
@@ -39,13 +42,17 @@
     Object.keys(SP.SHIPS).forEach(function (id) {
       const src = o.ships && o.ships[id];
       if (!src && id !== 'vanguard') return;
-      const ship = s.ships[id] = { attrs: {}, eq: {} }, a = (src && src.attrs) || {}, e = (src && src.eq) || {};
+      const ship = s.ships[id] = { attrs: {}, eq: {}, eqLvl: {} }, a = (src && src.attrs) || {}, e = (src && src.eq) || {};
       SP.ATTRS.forEach(function (at) {
         ship.attrs[at.id] = Math.min(ATTR_CAP, Math.max(0, Math.floor(+a[at.id] || 0) * (o.v === 1 ? 6 : 1)));
       });
       EQ.forEach(function (k) { ship.eq[k] = Math.min(SP.SHIPS[id][XSLOT[k]], Math.max(0, Math.floor(+e[k] || 0))); });
+      EQ.forEach(function (k) {   // Stufe jedes Zusatzgeräts (1..EQ_MAX_LVL), je Platz einzeln
+        const l = (src && src.eqLvl && src.eqLvl[k]) || [];
+        ship.eqLvl[k] = [0, 1].map(function (i) { return Math.min(SP.EQ_MAX_LVL, Math.max(1, Math.floor(+l[i] || 1))); });
+      });
       ship.wcool = [];   // Waffenkühler je Waffenplatz (letzter Eintrag: Co-Pilot)
-      for (let i = 0; i <= CO; i++) ship.wcool.push(src && Array.isArray(src.wcool) && src.wcool[i] ? 1 : 0);
+      for (let i = 0; i <= CO; i++) ship.wcool.push(Math.min(SP.EQ_MAX_LVL, Math.max(0, Math.floor(+(src && Array.isArray(src.wcool) && src.wcool[i]) || 0))));   // 0 = kein Kühler, sonst Stufe
     });
     s.ship = s.ships[o.ship] ? o.ship : 'vanguard';
 
@@ -53,7 +60,7 @@
     if (o.inv && typeof o.inv === 'object')
       Object.keys(o.inv).forEach(function (k) {
         const p = SP.parseKey(k), n = Math.floor(+o.inv[k] || 0);
-        if (p && n > 0) s.inv[SP.key(p.id, p.lvl)] = Math.min(9999, n);
+        if (p && n > 0) s.inv[norm(k)] = Math.min(9999, (s.inv[norm(k)] || 0) + n);
       });
     const oldKey = function (id) { return o.modules && o.modules[id] ? SP.key(id, Math.min(3, Math.max(1, Math.floor(+o.modules[id])))) : null; };
     if (o.modules && typeof o.modules === 'object')   // alte Spielstände: je besessene Waffe ein Exemplar
@@ -64,8 +71,14 @@
     for (let i = 0; i <= CO; i++) {
       let k = Array.isArray(o.slots) ? o.slots[i] : null;
       if (k && !SP.parseKey(k)) k = oldKey(k);
-      s.slots.push(k && SP.parseKey(k) ? k : null);
+      s.slots.push(k ? norm(k) : null);
     }
+    /* Waffen-Upgrades; früher waren Feuerrate und Krit Attribute des Schiffs: deren Punkte werden zu Upgrades. */
+    Object.keys(SP.WUP).forEach(function (u) {
+      let n = Math.floor(+(o.ups && o.ups[u]) || 0);
+      Object.keys(o.ships || {}).forEach(function (id) { n += Math.floor(+(o.ships[id] && o.ships[id].attrs && o.ships[id].attrs[u]) || 0) * (o.v === 1 ? 6 : 1); });
+      s.ups[u] = Math.min(9999, Math.max(0, n));
+    });
     s.wing = Math.min(SP.WING_MAX, Math.max(0, Math.floor(+o.wing || 0)));
     s.bloom = o.bloom !== false;
     SP.save = s; SP.fixSlots();
@@ -94,16 +107,35 @@
 
   /* ---------- Waffeninventar ---------- */
   SP.invCount = function (k) { return SP.save.inv[k] || 0; };
-  SP.invAdd = function (id, lvl, n) {
-    const k = SP.key(id, lvl);
+  SP.invAdd = function (id, lvl, n, rate, crit) {
+    const k = SP.key(id, lvl, rate, crit);
     SP.save.inv[k] = (SP.save.inv[k] || 0) + (n || 1);
+    return k;
   };
-  function invTake(k, n) {
+  function take(k) {
     const inv = SP.save.inv;
-    inv[k] = (inv[k] || 0) - n;
+    inv[k] = (inv[k] || 0) - 1;
     if (inv[k] <= 0) delete inv[k];
-    SP.fixSlots();
   }
+  /* Nimmt ein Exemplar heraus und legt seine eingebauten Upgrades zurück ins Inventar. */
+  function takeStripped(k) {
+    const p = SP.parseKey(k);
+    take(k); SP.save.ups.rate += p.rate; SP.save.ups.crit += p.crit;
+    return p;
+  }
+  function usedAll(k) { return SP.save.slots.filter(function (x) { return x === k; }).length; }
+  /* Ein Exemplar dieser Waffe und Stufe: bevorzugt ein nicht ausgerüstetes, dann das mit den wenigsten Upgrades.
+     not = Schlüssel, von dem ein Exemplar schon anderweitig verplant ist. */
+  SP.findKey = function (id, lvl, not) {
+    let best = null, score = 0;
+    Object.keys(SP.save.inv).forEach(function (k) {
+      const p = SP.parseKey(k), n = SP.save.inv[k] - (k === not ? 1 : 0);
+      if (!p || p.id !== id || p.lvl !== lvl || n < 1) return;
+      const sc = (usedAll(k) < n ? 0 : 100) + p.rate + p.crit;
+      if (best === null || sc < score) { best = k; score = sc; }
+    });
+    return best;
+  };
   /* Kein Platz darf mehr Exemplare halten, als im Inventar liegen. */
   SP.fixSlots = function () {
     const used = {}, s = SP.save;
@@ -128,37 +160,49 @@
     SP.save.slots[CO] = k; return true;
   };
   SP.clearCo = function () { SP.save.slots[CO] = null; };
-  /* Legt ein freies Exemplar in den ersten freien Platz des aktuellen Schiffs. */
-  SP.equip = function (k) {
-    const s = SP.save, n = SP.SHIPS[s.ship].slots, free = SP.activeSlots().indexOf(null);
-    if (free < 0 || SP.freeCount(k) < 1) return false;
-    const used = s.slots.filter(function (x) { return x === k; }).length;
-    if (used >= SP.invCount(k))   // alle Exemplare stecken in Plätzen, die dieses Schiff nicht nutzt: von dort holen
+  /* Legt ein freies Exemplar in einen Platz des aktuellen Schiffs (slot = bestimmter Platz, sonst der erste freie). */
+  SP.equip = function (k, slot) {
+    const s = SP.save, n = SP.SHIPS[s.ship].slots;
+    if (slot === CO) return SP.equipCo(k);
+    const at = slot >= 0 && slot < n ? slot : SP.activeSlots().indexOf(null);
+    if (at < 0 || !SP.invCount(k)) return false;
+    const mine = s.slots[at] === k ? 1 : 0;   // der Zielplatz gibt sein Exemplar frei
+    if (SP.freeCount(k) + mine < 1) return false;
+    s.slots[at] = null;
+    if (usedAll(k) >= SP.invCount(k))   // alle Exemplare stecken in Plätzen, die dieses Schiff nicht nutzt: von dort holen
       for (let i = CO - 1; i >= n; i--) if (s.slots[i] === k) { s.slots[i] = null; break; }
-    s.slots[free] = k;
+    s.slots[at] = k;
     return true;
   };
 
-  /* Zwei gleiche Waffen gleicher Stufe -> eine der nächsten Stufe. */
-  SP.canMerge = function (k) { const p = SP.parseKey(k); return !!p && p.lvl < SP.WEAPON_MAX_LVL && SP.invCount(k) >= 2; };
-  SP.merge = function (k) {
-    if (!SP.canMerge(k)) return false;
+  /* Zwei Waffen gleichen Typs und gleicher Stufe -> eine der nächsten Stufe. Eingebaute Upgrades wandern zurück
+     ins Inventar. mergePartner liefert das zweite Exemplar zu k (oder null). */
+  SP.mergePartner = function (k) {
     const p = SP.parseKey(k);
-    invTake(k, 2); SP.invAdd(p.id, p.lvl + 1, 1);
-    return true;
+    if (!p || p.lvl >= SP.WEAPON_MAX_LVL || SP.invCount(k) < 1) return null;
+    return SP.findKey(p.id, p.lvl, k);
+  };
+  SP.canMerge = function (k) { return !!SP.mergePartner(k); };
+  SP.merge = function (a, b) {
+    b = b || SP.mergePartner(a);
+    const pa = SP.parseKey(a), pb = b && SP.parseKey(b);
+    if (!pa || !pb || pa.id !== pb.id || pa.lvl !== pb.lvl || pa.lvl >= SP.WEAPON_MAX_LVL) return false;
+    if (a === b ? SP.invCount(a) < 2 : SP.invCount(a) < 1 || SP.invCount(b) < 1) return false;
+    takeStripped(a); takeStripped(b); SP.fixSlots();
+    return SP.invAdd(pa.id, pa.lvl + 1, 1);
   };
   /* Eine Waffe ab Stufe 2 -> zwei der Stufe darunter. */
   SP.split = function (k) {
     const p = SP.parseKey(k);
     if (!p || p.lvl < 2 || SP.invCount(k) < 1) return false;
-    invTake(k, 1); SP.invAdd(p.id, p.lvl - 1, 2);
+    takeStripped(k); SP.fixSlots(); SP.invAdd(p.id, p.lvl - 1, 2);
     return true;
   };
   /* Fusion: zwei Zutaten gleicher Stufe -> Fusionswaffe dieser Stufe. Liefert den nutzbaren Weg oder null. */
   SP.fuseRoute = function (id, lvl) {
     const rs = SP.fusionRoutes(id);
     for (let i = 0; i < rs.length; i++)
-      if (SP.invCount(SP.key(rs[i][0], lvl)) >= 1 && SP.invCount(SP.key(rs[i][1], lvl)) >= 1) return rs[i];
+      if (SP.findKey(rs[i][0], lvl) && SP.findKey(rs[i][1], lvl)) return rs[i];
     return null;
   };
   /* Höchste Stufe, auf der die Fusion gerade möglich ist (0 = gar nicht). */
@@ -166,18 +210,59 @@
     for (let l = SP.WEAPON_MAX_LVL; l >= 1; l--) if (SP.fuseRoute(id, l)) return l;
     return 0;
   };
-  SP.fuse = function (id, lvl) {
-    const r = SP.fuseRoute(id, lvl);
-    if (!r) return false;
-    invTake(SP.key(r[0], lvl), 1); invTake(SP.key(r[1], lvl), 1); SP.invAdd(id, lvl, 1);
-    return true;
+  /* Welche Fusion entsteht aus diesen beiden Waffen? (null = keine) */
+  SP.fusionOf = function (idA, idB) {
+    return Object.keys(SP.MODULES).filter(function (id) {
+      return SP.fusionRoutes(id).some(function (r) { return (r[0] === idA && r[1] === idB) || (r[0] === idB && r[1] === idA); });
+    })[0] || null;
+  };
+  /* ka/kb = bestimmte Exemplare (sonst werden passende gesucht). Upgrades der Zutaten wandern zurück ins Inventar. */
+  SP.fuse = function (id, lvl, ka, kb) {
+    if (!ka || !kb) {
+      const r = SP.fuseRoute(id, lvl);
+      if (!r) return false;
+      ka = SP.findKey(r[0], lvl); kb = SP.findKey(r[1], lvl);
+    }
+    const pa = SP.parseKey(ka), pb = SP.parseKey(kb);
+    if (!pa || !pb || pa.lvl !== lvl || pb.lvl !== lvl || SP.fusionOf(pa.id, pb.id) !== id || SP.invCount(ka) < 1 || SP.invCount(kb) < 1) return false;
+    takeStripped(ka); takeStripped(kb); SP.fixSlots();
+    return SP.invAdd(id, lvl, 1);
   };
   /* Fusionswaffe wieder in ihre beiden Zutaten (gleiche Stufe) zerlegen. */
   SP.unfuse = function (k) {
     const p = SP.parseKey(k), rs = p ? SP.fusionRoutes(p.id) : [];
     if (!rs.length || SP.invCount(k) < 1) return false;
-    invTake(k, 1); SP.invAdd(rs[0][0], p.lvl, 1); SP.invAdd(rs[0][1], p.lvl, 1);
+    takeStripped(k); SP.fixSlots(); SP.invAdd(rs[0][0], p.lvl, 1); SP.invAdd(rs[0][1], p.lvl, 1);
     return true;
+  };
+
+  /* ---------- Waffen-Upgrades ---------- */
+  /* Tauscht ein Exemplar von k gegen nk. slot = Platz, dessen Exemplar gemeint ist; sonst ein freies Exemplar,
+     und nur wenn alle ausgerüstet sind, das im ersten Platz. */
+  function rekey(k, nk, slot) {
+    const s = SP.save;
+    if (slot >= 0 && s.slots[slot] === k) s.slots[slot] = nk;
+    else if (usedAll(k) >= SP.invCount(k)) s.slots[s.slots.indexOf(k)] = nk;
+    take(k); s.inv[nk] = (s.inv[nk] || 0) + 1;
+    return nk;
+  }
+  /* Baut ein Upgrade (kind = 'rate' | 'crit') in ein Exemplar der Waffe k ein. Liefert den neuen Schlüssel. */
+  SP.canUp = function (k, kind) {
+    const p = SP.parseKey(k);
+    return !!p && !!SP.WUP[kind] && SP.save.ups[kind] > 0 && p[kind] < SP.WUP_MAX && SP.invCount(k) > 0;
+  };
+  SP.applyUp = function (k, kind, slot) {
+    if (!SP.canUp(k, kind)) return false;
+    const p = SP.parseKey(k);
+    p[kind]++; SP.save.ups[kind]--;
+    return rekey(k, SP.key(p.id, p.lvl, p.rate, p.crit), slot);
+  };
+  /* Baut ein Upgrade wieder aus; es liegt danach im Inventar. */
+  SP.removeUp = function (k, kind, slot) {
+    const p = SP.parseKey(k);
+    if (!p || !SP.WUP[kind] || p[kind] < 1 || SP.invCount(k) < 1) return false;
+    p[kind]--; SP.save.ups[kind]++;
+    return rekey(k, SP.key(p.id, p.lvl, p.rate, p.crit), slot);
   };
   /* Zufälliger Waffen-Drop für eine Mission (missionNr 1-basiert): nur freigeschaltete Basiswaffen. */
   SP.rollWeaponDrop = function (missionNr) {
@@ -199,31 +284,44 @@
     return true;
   };
   SP.newShip = function (id) {
-    const ship = SP.save.ships[id] = { attrs: {}, eq: {}, wcool: [] };
+    const ship = SP.save.ships[id] = { attrs: {}, eq: {}, eqLvl: {}, wcool: [] };
     for (let i = 0; i <= CO; i++) ship.wcool.push(0);
-    EQ.forEach(function (k) { ship.eq[k] = 0; });
+    EQ.forEach(function (k) { ship.eq[k] = 0; ship.eqLvl[k] = [1, 1]; });
     SP.ATTRS.forEach(function (a) { ship.attrs[a.id] = 0; });
+  };
+
+  /* Verstärkung eines Attributs durch die Zusatzgeräte: Summe über alle eingebauten Geräte der passenden Art,
+     je Gerätestufe EQ_STEP. Die Wirkung eines Attributpunkts ist Grundwirkung × (1 + attrAmp). */
+  SP.attrAmp = function (id, attr) {
+    const ship = SP.save.ships[id];
+    let s = 0;
+    EQ.forEach(function (k) {
+      if (SP.EQUIP[k].attr !== attr) return;
+      for (let i = 0; i < ship.eq[k]; i++) s += SP.EQUIP[k].scale * SP.EQ_STEP * ship.eqLvl[k][i];
+    });
+    return s;
   };
 
   /* Endwerte eines Schiffs: Grundwerte, Zusatzgeräte und Attributpunkte. */
   SP.shipStats = function (id, extra) {
-    const d = SP.SHIPS[id], eq = SP.save.ships[id].eq, E = SP.EQUIP, EN = SP.ENERGY, f = {};
-    SP.ATTRS.forEach(function (a) { f[a.id] = a.per * SP.attrPoints(id, a.id, extra) / SP.ATTR_PTS; });
+    const d = SP.SHIPS[id], ship = SP.save.ships[id], eq = ship.eq, lv = ship.eqLvl, E = SP.EQUIP, EN = SP.ENERGY, f = {};
+    SP.ATTRS.forEach(function (a) { f[a.id] = a.per * SP.attrPoints(id, a.id, extra) / SP.ATTR_PTS * (1 + SP.attrAmp(id, a.id)); });
     return {
-      hull: d.hull * (1 + E.armor.mul * eq.armor) * (1 + f.hull * (1 + E.armor.scale * eq.armor)),
-      shield: d.shield * (1 + (eq.shield >= 1 ? E.shield.mul : 0)) * (1 + f.shield * (1 + E.shield.scale * eq.shield)),
+      hull: d.hull * (1 + E.armor.mul * eq.armor) * (1 + f.hull),
+      shield: d.shield * (1 + (eq.shield >= 1 ? E.shield.mul : 0)) * (1 + f.shield),
       regen: d.regen * (1 + (eq.shield >= 2 ? E.shield.fast : 0)) * (1 + f.regen),
       sDelay: 2.6 - (eq.shield >= 2 ? E.shield.delay : 0),
-      speed: d.speed * (1 + (eq.boost >= 1 ? E.boost.mul : 0)) * (1 + f.speed * (1 + E.boost.scale * eq.boost)),
+      speed: d.speed * (1 + (eq.boost >= 1 ? E.boost.mul : 0)) * (1 + f.speed),
       agility: 1 + (eq.boost >= 2 ? E.boost.agile : 0),
       dmg: d.dmg,
-      rate: d.rate * (1 + f.rate),
-      crit: d.crit + f.crit,
+      rate: d.rate,
+      crit: d.crit,
       cd: d.skill.cd * (1 - f.cd),
-      cool: d.cool * (1 + E.cooler.mul * eq.cooler) * (1 + f.cool * (1 + E.cooler.scale * eq.cooler)),
-      repair: eq.repair ? E.repair.rate : 0,
+      cool: d.cool * (1 + E.cooler.mul * eq.cooler) * (1 + f.cool),
+      repair: eq.repair ? E.repair.rate * (1 + E.repair.per * (lv.repair[0] - 1)) : 0,
       drawRepair: eq.repair ? EN.repair : 0,
-      reach: SP.PICKUP_REACH * (eq.tractor ? E.tractor.reach : 1),
+      reach: SP.PICKUP_REACH * (eq.tractor ? E.tractor.reach + E.tractor.per * (lv.tractor[0] - 1) : 1),
+      coDmg: 1 + E.copilot.per * (lv.copilot[0] - 1),
       energyGen: EN.gen * (1 + E.gen.mul * eq.gen) * (1 + f.energy),
       energyCap: EN.cap + EN.capPerGen * eq.gen,
       drawBoost: EN.boostBase + EN.boostExtra * eq.boost,
@@ -233,18 +331,25 @@
 
   /* Profil einer einzelnen Waffe ("id:stufe"): Pistolen-Grundwerte, verändert durch die Daten der Waffe. */
   SP.buildWeapon = function (k, st) {
-    const p = SP.parseKey(k) || { id: 'pistole', lvl: 1 }, d = SP.MODULES[p.id], m = d.m;
-    const boost = Math.pow(SP.LVL_DMG, p.lvl - 1);
+    const p = SP.parseKey(k) || { id: 'pistole', lvl: 1, rate: 0, crit: 0 }, d = SP.MODULES[p.id], m = d.m, H = SP.HEAT;
+    const boost = Math.pow(SP.LVL_DMG, p.lvl - 1), form = m.form || 'bullet';
     const w = {
-      key: SP.key(p.id, p.lvl), id: p.id, lvl: p.lvl, name: d.name + (p.lvl > 1 ? ' ' + p.lvl : ''), form: m.form || 'bullet', color: d.color,
-      dmg: 10 * (m.dmg || 1) * boost, rate: 3 * (m.rate || 1), count: 1 + (m.count || 0),
+      key: SP.key(p.id, p.lvl, p.rate, p.crit), id: p.id, lvl: p.lvl, upRate: p.rate, upCrit: p.crit,
+      name: d.name + (p.lvl > 1 ? ' ' + p.lvl : ''), form: form, color: d.color,
+      dmg: 10 * (m.dmg || 1) * boost, rate: 3 * (m.rate || 1) * (1 + SP.WUP.rate.per * p.rate), count: 1 + (m.count || 0),
+      crit: (st ? st.crit : 0.05) + SP.WUP.crit.per * p.crit,
       arc: m.arc || 0, jitter: 0.012 + (m.jitter || 0), speed: 560 * (m.speed || 1),
       pierce: m.pierce || 0, size: m.size || 1, burn: (m.burn || 0) * boost, explode: m.explode || 0,
-      range: m.range || 1, width: m.width || 1, fireT: 0.3, ox: 0, on: true,
-      heat: m.heat || (p.id === 'pistole' ? SP.HEAT.pistole : !d.from ? SP.HEAT.basis : d.from.length === 2 ? SP.HEAT.fusion : SP.HEAT.dreifach)
+      range: m.range || 1, width: m.width || 1, fireT: 0.3, ox: 0, on: true, c2: d.c2, c3: d.c3, rb: !!d.rainbow, tg: {}
     };
+    (d.from || [p.id]).forEach(function (b) { w.tg[b] = true; });   // enthaltene Basiswaffen bestimmen die Form der Geschosse
+    w.wave = m.wave || 0; w.rocket = !!m.rocket; w.homing = (form === 'bullet' || form === 'orb') && !!m.homing;
+    if (m.homing && !w.homing) w.aim = true;   // Strahlen und Flammen richten sich selbst aus
     if (st) { w.dmg *= st.dmg; w.rate *= st.rate; w.burn *= st.dmg; }
-    w.dps = w.dmg * w.rate * w.count;
+    /* Hitze pro Sekunde = Hitze je Geschoss × Schüsse pro Sekunde × Geschosse pro Schuss */
+    w.heatShot = H[form] * (m.heat || 1) * (!d.from ? 1 : d.from.length === 2 ? H.fusion : H.dreifach);
+    w.heat = w.heatShot * w.rate * w.count;
+    w.dps = w.dmg * w.rate * w.count * (1 + w.crit);
     return w;
   };
 
@@ -258,10 +363,9 @@
 
   /* Fertige Bewaffnung aus den Waffenplätzen (Einträge "id:stufe" oder null); leere Plätze entfallen,
      ganz ohne Waffe feuert eine Pistole. wcool = eingebaute Waffenkühler je Platz (letzter Eintrag: Co-Pilot). */
-  const MUZZLES = [[0], [-9, 9], [0, -13, 13], [-7, 7, -19, 19], [0, -10, 10, -20, 20]];
-  function cooled(w, on) {
-    w.heatBase = w.heat; w.cooled = !!on; w.draw = on ? SP.WCOOL.draw : 0;
-    if (on) w.heat = w.heatBase * (1 - SP.WCOOL.cut);
+  function cooled(w, lvl) {   // lvl = Stufe des Waffenkühlers an diesem Platz (0 = keiner)
+    w.heatBase = w.heat; w.cooled = lvl > 0; w.cut = SP.wcoolCut(lvl || 0); w.draw = lvl > 0 ? SP.WCOOL.draw : 0;
+    w.heat = w.heatBase * (1 - w.cut);
     return w;
   }
   SP.loadout = function (keys, st, coKey, wcool) {
@@ -270,11 +374,13 @@
     if (!list.length && !(coKey && SP.parseKey(coKey))) list = [{ k: 'pistole:1', c: wcool && wcool[0] }];
     const out = list.map(function (e, i) {
       const w = cooled(SP.buildWeapon(e.k, st), e.c);
-      w.ox = MUZZLES[list.length - 1][i]; w.fireT = 0.3 + i * 0.07;
+      w.fireT = 0.3 + i * 0.07;   // alle Waffen feuern aus derselben Mündung, leicht zeitversetzt
       return w;
     });
     if (coKey && SP.parseKey(coKey)) {   // Waffe des Co-Piloten: zielt selbstständig
       const w = cooled(SP.buildWeapon(coKey, st), wcool && wcool[CO]);
+      const cm = (st && st.coDmg) || 1;   // Stufe des Co-Pilot-Sitzes
+      w.dmg *= cm; w.burn *= cm; w.dps *= cm;
       w.aim = true; w.name = 'Co: ' + w.name; w.fireT = 0.5;
       out.push(w);
     }

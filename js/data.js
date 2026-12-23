@@ -11,11 +11,9 @@
   SP.ATTR_PTS = 3;
   SP.MAX_SLOTS = 5;   // höchste Zahl an Waffenplätzen; jedes Schiff legt seine eigene Zahl fest (slots)
   SP.ATTRS = [
-    { id: 'rate',   name: 'Feuerrate',          per: 0.05, unit: '+5 % Schussfrequenz' },
-    { id: 'hull',   name: 'Hülle',              per: 0.08, unit: '+8 % Hüllenpunkte je Panzerung' },
-    { id: 'shield', name: 'Schild',             per: 0.08, unit: '+8 % Schildpunkte je Schildgenerator' },
-    { id: 'speed',  name: 'Geschwindigkeit',    per: 0.04, unit: '+4 % Tempo je Booster' },
-    { id: 'crit',   name: 'Kritische Treffer',  per: 0.025, unit: '+2,5 % Krit-Chance' },
+    { id: 'hull',   name: 'Hülle',              per: 0.08, unit: '+8 % Hüllenpunkte' },
+    { id: 'shield', name: 'Schild',             per: 0.08, unit: '+8 % Schildpunkte' },
+    { id: 'speed',  name: 'Geschwindigkeit',    per: 0.04, unit: '+4 % Tempo' },
     { id: 'regen',  name: 'Schildregeneration', per: 0.10, unit: '+10 % Regeneration' },
     { id: 'cd',     name: 'Skill-Abklingzeit',  per: 0.04, unit: '−4 % Abklingzeit' },
     { id: 'cool',   name: 'Kühlung',            per: 0.10, unit: '+10 % Wärmeabfuhr' },
@@ -23,42 +21,49 @@
   ];
   SP.attrCost = function (lvl) { return [100, 160, 240, 340, 460, 600, 760, 940, 1140, 1360][lvl]; };
 
-  /* ---------- Ausrüstung: Booster, Schildgeneratoren, Energiegeneratoren ----------
-     Jedes Schiff hat je ein Basisgerät fest eingebaut. Zusätzlich hat es 0–2 freie Plätze pro Art
-     (xBoost, xShield, xGen, xArmor, xCopilot in SHIPS), die durch Kauf gefüllt werden.
-       mul   – Zuwachs des Grundwerts je Zusatzgerät
-       scale – um so viel stärker wirken die passenden Attribut-Upgrades je Zusatzgerät
-       price – Preis des 1. und 2. Zusatzgeräts                                                   */
+  /* ---------- Ausrüstung ----------
+     Jedes Schiff hat Booster, Schildgenerator und Energiegenerator als Basisgerät fest eingebaut. Zusätzlich hat es
+     0–2 freie Plätze pro Art (xBoost, xShield, … in SHIPS), die durch Kauf gefüllt werden.
+     Jedes eingebaute Zusatzgerät hat eine eigene Stufe 1..EQ_MAX_LVL und wird einzeln aufgewertet.
+       mul   – fester Zuwachs des Grundwerts durch das Gerät (unabhängig von seiner Stufe)
+       scale – Geräte mit scale verstärken das passende Attribut: je Gerätestufe wirkt jeder Attributpunkt
+               um EQ_STEP der Grundwirkung stärker (Stufe 1 = +50 %, Stufe 2 = +100 %, …)
+       per   – Geräte ohne Attribut: Zuwachs der eigenen Wirkung je weiterer Stufe
+       price – Preis des 1. und 2. Zusatzgeräts; Aufwertung von Stufe n auf n+1 kostet price × EQ_UP × n */
+  SP.EQ_MAX_LVL = 4;
+  SP.EQ_STEP = 0.5;
+  SP.EQ_UP = 0.5;
   SP.EQUIP = {
     /* names/descs: Gerät im 1. und im 2. Zusatzplatz – der erste bringt die Grundwirkung, der zweite die Spezialisierung */
-    boost:  { name: 'Booster',          attr: 'Tempo',   mul: 0.15, scale: 1,   price: [900, 1800], agile: 0.45,
+    boost:  { name: 'Booster',          attr: 'speed',  mul: 0.15, scale: 1, price: [900, 1800], agile: 0.45,
       names: ['Schubdüse', 'Manöverdüse'],
-      descs: ['+15 % Grundtempo, Tempo-Upgrades wirken doppelt.',
-              'Deutlich wendiger: das Schiff reagiert direkter. Tempo-Upgrades wirken dreifach.'] },
-    shield: { name: 'Schildgenerator',  attr: 'Schild',  mul: 0.5,  scale: 1,   price: [1000, 2000], fast: 0.8, delay: 0.9,
+      descs: ['+15 % Grundtempo.', 'Deutlich wendiger: das Schiff reagiert direkter.'] },
+    shield: { name: 'Schildgenerator',  attr: 'shield', mul: 0.5,  scale: 1, price: [1000, 2000], fast: 0.8, delay: 0.9,
       names: ['Kapazitätsgenerator', 'Schnelllader'],
-      descs: ['+50 % Schildpunkte, Schild-Upgrades wirken doppelt.',
-              'Schild lädt 80 % schneller und setzt nach Treffern früher wieder ein. Schild-Upgrades wirken dreifach.'] },
-    armor:  { name: 'Panzerplatte',     attr: 'Hülle',   mul: 0.4,  scale: 1,   price: [800, 1600],
-      desc: 'Deutlich mehr Hüllenpunkte, Hüllen-Upgrades wirken pro Platte erneut.' },
-    copilot: { name: 'Co-Pilot-Sitz',   attr: 'Waffe',   mul: 0,    scale: 0,   price: [2500],
-      desc: 'Der Co-Pilot bedient einen eigenen Waffenplatz und zielt selbstständig auf den nächsten Gegner.' },
-    cooler: { name: 'Kühler',           attr: 'Kühlung', mul: 0.4,  scale: 1,   price: [700, 1400],
-      desc: '+40 % Wärmeabfuhr für alle Waffen, Kühlungs-Upgrades wirken pro Kühler erneut.' },
-    repair: { name: 'Reparaturmodul',   attr: 'Hülle',   mul: 0,    scale: 0,   price: [1500], rate: 2,
-      desc: 'Repariert die Hülle im Flug langsam (2 pro Sekunde). Braucht Energie.' },
-    tractor: { name: 'Traktorstrahl',   attr: 'Drops',   mul: 0,    scale: 0,   price: [600], reach: 3,
-      desc: 'Zieht Drops aus dreifacher Entfernung an.' },
-    gen:    { name: 'Energiegenerator', attr: 'Energie', mul: 1,    scale: 0,   price: [800, 1600],
-      desc: 'Verdoppelt bzw. verdreifacht die Energieerzeugung und vergrößert den Speicher.' }
+      descs: ['+50 % Schildpunkte.', 'Schild lädt 80 % schneller und setzt nach Treffern früher wieder ein.'] },
+    gen:    { name: 'Energiegenerator', attr: 'energy', mul: 1,    scale: 1, price: [800, 1600],
+      desc: 'Jeder Zusatzgenerator erzeugt so viel wie der Basisgenerator und vergrößert den Speicher.' },
+    armor:  { name: 'Panzerplatte',     attr: 'hull',   mul: 0.4,  scale: 1, price: [800, 1600],
+      desc: '+40 % Hüllenpunkte je Platte.' },
+    cooler: { name: 'Kühler',           attr: 'cool',   mul: 0.4,  scale: 1, price: [700, 1400],
+      desc: '+40 % Wärmeabfuhr für alle Waffen je Kühler.' },
+    repair: { name: 'Reparaturmodul',   mul: 0, scale: 0, price: [1500], rate: 2, per: 0.5, unit: 'Hülle/s',
+      desc: 'Repariert die Hülle im Flug. Braucht Energie.' },
+    tractor: { name: 'Traktorstrahl',   mul: 0, scale: 0, price: [600], reach: 3, per: 1, unit: '-fache Einsammelweite',
+      desc: 'Zieht Drops aus größerer Entfernung an.' },
+    copilot: { name: 'Co-Pilot-Sitz',   mul: 0, scale: 0, price: [2500], per: 0.1, unit: '% Schaden der Co-Pilot-Waffe',
+      desc: 'Der Co-Pilot bedient einen eigenen Waffenplatz und zielt selbstständig auf den nächsten Gegner.' }
   };
+  SP.eqUpCost = function (kind, slot, lvl) { return Math.round(SP.EQUIP[kind].price[slot] * SP.EQ_UP * lvl); };
   /* Energie: Generatoren erzeugen gen pro Sekunde in einen Speicher (cap, + capPerGen je Zusatzgenerator).
      Booster ziehen Energie beim Schub, Schildgeneratoren beim Aufladen. Ist der Speicher leer,
      arbeiten beide nur noch im Verhältnis Erzeugung/Bedarf; ohne Strom bleibt BOOST_MIN des Tempos. */
   SP.ENERGY = { cap: 100, capPerGen: 50, gen: 10, boostBase: 4, boostExtra: 6, shieldBase: 5, shieldExtra: 5, repair: 4, BOOST_MIN: 0.55 };
   /* Waffenkühler: jeder Waffenplatz (auch der des Co-Piloten) hat einen eigenen Kühlplatz. Ein eingebauter Kühler
      senkt die Hitze dieser Waffe um cut, zieht aber draw Energie pro Sekunde, solange die Waffe feuert. */
-  SP.WCOOL = { price: 600, cut: 0.5, draw: 3 };
+  SP.WCOOL = { price: 600, cut: 0.4, cutPer: 0.1, draw: 3 };   // cut bei Stufe 1, +cutPer je weiterer Stufe (bis EQ_MAX_LVL)
+  SP.wcoolCut = function (lvl) { return lvl > 0 ? SP.WCOOL.cut + SP.WCOOL.cutPer * (lvl - 1) : 0; };
+  SP.wcoolUpCost = function (lvl) { return Math.round(SP.WCOOL.price * SP.EQ_UP * lvl); };
   SP.PICKUP_REACH = 110;   // Entfernung, ab der Drops zum Schiff gezogen werden
 
   /* ---------- Schiffe ----------
@@ -103,9 +108,17 @@
   SP.WEAPON_MAX_LVL = 10;
   SP.LVL_DMG = 1.2;
   SP.FUSE_FEE = { 2: 300, 3: 600 };   // Credits je Fusion (Zweier-/Dreifach-Fusion); Stufen-Verschmelzen und Zerlegen sind gratis
-  /* Hitze: jede feuernde Waffe erzeugt Hitze pro Sekunde (Feld heat in m, sonst nach Fusionsstufe).
+  /* Hitze entsteht pro Schuss: Hitze je Sekunde = Hitze je Geschoss (nach Geschossart) × Fusionsfaktor
+     × Schüsse pro Sekunde × Geschosse pro Schuss. Mehr Feuerrate und Mehrfachschuss heizen also entsprechend stärker.
      Das Schiff führt cool pro Sekunde ab. Bei 100 überhitzt es und feuert erst unter HEAT_RESUME wieder. */
-  SP.HEAT = { pistole: 5, basis: 9, fusion: 12, dreifach: 15 };
+  SP.HEAT = { bullet: 1.7, orb: 3.5, flame: 0.6, beam: 3, fusion: 1.15, dreifach: 1.3 };
+  /* Waffen-Upgrades: werden im Flug eingesammelt, liegen im Inventar und werden auf EINE Waffe angewendet
+     (höchstens WUP_MAX je Art und Waffe). Sie lassen sich wieder ausbauen. */
+  SP.WUP_MAX = 10;
+  SP.WUP = {
+    rate: { name: 'Feuerrate-Upgrade', short: 'Feuerrate', per: 0.15, color: '#ffe066', sym: 'F', desc: '+15 % Schussfrequenz für eine Waffe – und entsprechend mehr Hitze.' },
+    crit: { name: 'Krit-Upgrade', short: 'Krit', per: 0.05, color: '#ff6ad5', sym: 'K', desc: '+5 % Chance auf kritische Treffer (doppelter Schaden) für eine Waffe.' }
+  };
   SP.HEAT_RESUME = 40;
 
   SP.MODULES = {
@@ -266,8 +279,8 @@
   SP.DROP_EVERY = [10, 20];   // Sekunden zwischen zwei Drops
   SP.WING_MAX = 4;
   SP.PICKUPS = {
-    rate:    { name: 'Feuerrate +',        sym: 'F', color: '#ffe066', attr: 'rate',   w: 3 },
-    crit:    { name: 'Krit-Chance +',      sym: 'K', color: '#ff6ad5', attr: 'crit',   w: 2 },
+    rate:    { name: 'Feuerrate-Upgrade',  sym: 'F', color: '#ffe066', item: 'rate',   w: 3 },
+    crit:    { name: 'Krit-Upgrade',       sym: 'K', color: '#ff6ad5', item: 'crit',   w: 2 },
     speed:   { name: 'Tempo +',            sym: 'T', color: '#7dffb0', attr: 'speed',  w: 2 },
     cd:      { name: 'Skill-Abklingzeit −', sym: 'C', color: '#c9a6ff', attr: 'cd',     w: 2 },
     shield:  { name: 'Schild +',           sym: 'S', color: '#4dd8ff', attr: 'shield', w: 3 },
@@ -338,4 +351,86 @@
       ]
     }
   ];
+})();
+
+/* ---------- Farben der Waffen ----------
+   [Hauptfarbe, Kernfarbe, Glutfarbe] – jede Waffe hat eine eigene Hauptfarbe. Die Form der Geschosse ergibt sich
+   aus den enthaltenen Basiswaffen (siehe drawShot in game.js). rainbow = Farbe wechselt laufend. */
+(function () {
+  'use strict';
+  const L = {
+    pistole: ['#ffe066'], kanone: ['#ffa126', '#fff3c4'], gewehr: ['#66ff5a', '#eaffd0'], streu: ['#ff5ad9', '#ffe0f7'],
+    laser: ['#ff2e4d'], blase: ['#2ea8ff', '#d6f0ff'], flamme: ['#ff7a1a', '#ffe14d', '#ff2e1a'],
+    sturm: ['#b6ff3d', '#ffffff'], flak: ['#ff8a6a', '#fff0c8'], puls: ['#ff4da6', '#ffe0f0'], brand: ['#ffb01a', '#fff3c4', '#ff3d1a'],
+    repet: ['#2ef0ff', '#e0ffff'], splitter: ['#d8ff4d', '#ffffff'], rail: ['#9d6bff', '#e6dcff'], lanze: ['#ffd21a', '#ffffff', '#ff5a1a'],
+    ion: ['#2effc0', '#e0fff5'], breit: ['#ff3dd0', '#ffe6fa'], feuersturm: ['#ff8a3d', '#ffe14d', '#ff2e6a'], schrot: ['#5a7dff', '#dce6ff'],
+    hitze: ['#ff3d2e', '#ffd23d', '#ff8a1a'], photon: ['#dff0ff', '#6ab8ff'], explosiv: ['#ff4d8a', '#ffe14d', '#ff8a1a'],
+    kugelhagel: ['#eaff4d', '#ffffff'], gauss: ['#c04dff', '#f0dcff'], drachen: ['#7dff3d', '#fff3c4', '#ff5a1a'], ionensturm: ['#2effe6', '#ffffff'],
+    pulsfaecher: ['#ff4d7a', '#ffe6ee'], brandhagel: ['#ffa31a', '#fff3c4', '#ff2e4d'], plasmasturm: ['#4d6aff', '#e0e6ff'],
+    thermopuls: ['#ff2e5a', '#ffd23d', '#ff8a1a'], photonenbombe: ['#ffffff', '#3dc8ff'], napalm: ['#b6ff3d', '#ffe14d', '#ff5a1a'],
+    prisma: ['#ff9df0', '#ffffff'], drachenfaecher: ['#ffc21a', '#ffffff', '#ff2e6a'], ionenfaecher: ['#4dffd0', '#ffffff'],
+    sonnenlanze: ['#ffe14d', '#ffffff', '#ff5a1a'], photonenlanze: ['#c8dcff', '#9d6bff'], panzerbrecher: ['#ff7a4d', '#3db8ff', '#ffd23d'],
+    glutvorhang: ['#ff5a3d', '#ff5ad9', '#ffb01a'], photonenfaecher: ['#f0f8ff', '#ff6ad5'], streubomben: ['#ff8a5a', '#6a8cff', '#ffd23d'],
+    supernova: ['#fff0c8', '#ff3d8a', '#ffb01a']
+  };
+  Object.keys(L).forEach(function (id) {
+    const m = window.SP.MODULES[id];
+    if (!m) throw new Error('Farbe für unbekannte Waffe: ' + id);
+    m.color = L[id][0]; m.c2 = L[id][1] || '#ffffff'; m.c3 = L[id][2] || '#ff3d2e';
+  });
+  Object.keys(window.SP.MODULES).forEach(function (id) { if (!L[id]) throw new Error('Waffe ohne Farbe: ' + id); });
+  window.SP.MODULES.prisma.rainbow = true;
+})();
+
+/* ---------- Wellenlauf, Raketenwerfer, Suchdrohnen und ihre Fusionen ----------
+   Diese drei Basiswaffen bringen je eine Eigenschaft mit (Wellenbahn, Rakete, Zielsuche), die sich mit jeder anderen
+   Waffe kombinieren lässt. Ihre Fusionen werden nach festen Regeln erzeugt: Kern = die übrigen Zutaten
+   (Basiswaffe oder deren Zweier-Fusion, ohne Kern die Pistole), darauf kommen die Eigenschaften.
+     wave   – Geschosse pendeln seitlich um die Flugbahn; Strahlen schwenken hin und her
+     rocket – langsamer Start, beschleunigt, explodiert; Strahl- und Flammenkerne werden zum Gefechtskopf der Rakete
+     homing – Geschosse lenken auf das nächste Ziel; Strahlen und Flammen richten sich selbst aus                  */
+(function () {
+  'use strict';
+  const SP = window.SP, M = SP.MODULES, OLD = ['kanone', 'gewehr', 'streu', 'laser', 'blase', 'flamme'], NEW = ['welle', 'rakete', 'drohne'];
+  M.welle = { name: 'Wellenlauf', cat: 'Lauf', price: 450, unlock: 0, color: '#3dffd0', c2: '#ffffff', c3: '#ff3d2e',
+    desc: 'Geschosse fliegen in Schlangenlinien und bestreichen so eine breite Bahn.', m: { wave: 1, dmg: 0.85, rate: 1.3 } };
+  M.rakete = { name: 'Raketenwerfer', cat: 'Lauf', price: 600, unlock: 1, color: '#ff5a3d', c2: '#fff3c4', c3: '#ffb01a',
+    desc: 'Langsame Raketen, die beschleunigen und beim Einschlag explodieren.', m: { rocket: 1, dmg: 2.6, rate: 0.45, speed: 0.45, explode: 55, size: 1.3, heat: 2.2 } };
+  M.drohne = { name: 'Suchdrohnen', cat: 'Lauf', price: 600, unlock: 1, color: '#b08cff', c2: '#ffffff', c3: '#ff3d2e',
+    desc: 'Kleine Drohnen, die sich ihr Ziel selbst suchen.', m: { homing: 1, dmg: 1.0, rate: 0.7, speed: 0.55, size: 1.2 } };
+  const BASES = OLD.concat(NEW);
+  const pairOf = function (a, b) {
+    return Object.keys(M).filter(function (id) { const f = M[id].from; return f && f.length === 2 && f.indexOf(a) >= 0 && f.indexOf(b) >= 0; })[0];
+  };
+  const SOLO = { welle_rakete: 'Wellenrakete', welle_drohne: 'Wellendrohne', rakete_drohne: 'Suchrakete', welle_rakete_drohne: 'Schlangenrakete' };
+  const make = function (set) {
+    const olds = set.filter(function (b) { return OLD.indexOf(b) >= 0; }), has = function (b) { return set.indexOf(b) >= 0; };
+    if (olds.length === set.length) return;   // reine Alt-Kombinationen sind von Hand definiert
+    const core = olds.length === 2 ? M[pairOf(olds[0], olds[1])] : olds.length === 1 ? M[olds[0]] : null;
+    const m = {}, src = core ? core.m : {};
+    Object.keys(src).forEach(function (k) { m[k] = src[k]; });
+    m.form = m.form || 'bullet';
+    const tips = [];
+    if (has('rakete')) {
+      const power = (m.dmg || 1) * (m.rate || 1);
+      if (m.form === 'beam' || m.form === 'flame') { m.form = 'bullet'; m.rate = 0.5; m.dmg = power / 0.5 * 1.15; delete m.width; delete m.range; delete m.jitter; m.speed = 0.5; }
+      else { m.rate = (m.rate || 1) * 0.5; m.dmg = (m.dmg || 1) * 2.3; m.speed = (m.speed || 1) * 0.5; }
+      m.explode = Math.max(m.explode || 0, 45) + 15; m.size = (m.size || 1) * 1.2; m.rocket = 1; m.heat = 2.2;
+      tips.push('Raketen mit Explosion');
+    }
+    if (has('welle')) { m.wave = 1; m.dmg = (m.dmg || 1) * 1.15; tips.push(m.form === 'beam' ? 'der Strahl schwenkt hin und her' : 'fliegt in Schlangenlinien'); }
+    if (has('drohne')) {
+      m.homing = 1; m.dmg = (m.dmg || 1) * 0.9;
+      if (m.form === 'bullet' || m.form === 'orb') m.speed = (m.speed || 1) * 0.75;
+      tips.push(m.form === 'beam' || m.form === 'flame' ? 'richtet sich selbst auf das nächste Ziel' : 'sucht sich das Ziel selbst');
+    }
+    const id = set.join('_'), first = NEW.filter(has)[0];
+    M[id] = {
+      name: core ? (has('drohne') ? 'Such-' : '') + (has('welle') ? 'Wellen-' : '') + (has('rakete') ? 'Raketen-' : '') + core.name : SOLO[id],
+      from: set.slice(), gen: true, color: core ? core.color : M[first].color, c2: core ? M[first].color : '#ffffff', c3: core ? core.c3 : M[first].c3,
+      desc: (core ? core.name + ': ' : '') + tips.join(', ') + '.', m: m
+    };
+  };
+  for (let a = 0; a < BASES.length; a++) for (let b = a + 1; b < BASES.length; b++) make([BASES[a], BASES[b]]);
+  for (let a = 0; a < BASES.length; a++) for (let b = a + 1; b < BASES.length; b++) for (let c = b + 1; c < BASES.length; c++) make([BASES[a], BASES[b], BASES[c]]);
 })();

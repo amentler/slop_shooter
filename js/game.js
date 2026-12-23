@@ -88,6 +88,7 @@
     cv.addEventListener('pointermove', function (e) {
       if (!drag || e.pointerId !== drag.id || !S || paused) return;
       const p = S.p;
+      p.keyMode = false;
       p.tx += (e.clientX - drag.x) / cssScale * 1.25;
       p.ty += (e.clientY - drag.y) / cssScale * 1.25;
       drag.x = e.clientX; drag.y = e.clientY;
@@ -135,8 +136,11 @@
   /* ---------- Missionsstart / -ende ---------- */
   const TESTLVL = { id: 'test', name: 'Testgelände', tint: '#4a5a9a', hpMul: 1, dmgMul: 1, creditMul: 0, reward: 0, waves: [] };
   let testMods = [], testLvl = 1, testCo = false;
-  function testKeys() { return (testCo ? testMods.slice(0, -1) : testMods).map(function (id) { return SP.key(id, testLvl); }); }
-  function testCoKey() { return testCo && testMods.length ? SP.key(testMods[testMods.length - 1], testLvl) : null; }
+  const testUp = { rate: 0, crit: 0 };   // Waffen-Upgrades im Testgelände: gelten für alle gewählten Waffen
+  function tkey(id) { return SP.key(id, testLvl, testUp.rate, testUp.crit); }
+  G.testUp = function (kind, v) { if (v !== undefined) { testUp[kind] = Math.max(0, Math.min(SP.WUP_MAX, v)); if (S && S.test) refreshStats(); } return testUp[kind]; };
+  function testKeys() { return (testCo ? testMods.slice(0, -1) : testMods).map(tkey); }
+  function testCoKey() { return testCo && testMods.length ? tkey(testMods[testMods.length - 1]) : null; }
   G.testLvl = function (v) { if (v) { testLvl = v; if (S && S.test) refreshStats(); } return testLvl; };
   G.testCo = function (v) { if (v !== undefined) { testCo = !!v && testMods.length > 1; if (S && S.test) refreshStats(); } return testCo; };
   G.isTest = function () { return !!(S && S.test); };
@@ -321,6 +325,12 @@
     }
     const d = SP.PICKUPS[type];
     u[type]++;
+    if (d.item) { // Waffen-Upgrade: wandert ins Inventar und wird in der Werkstatt auf eine Waffe angewendet
+      if (S.test) { testUp[d.item] = Math.min(SP.WUP_MAX, testUp[d.item] + 1); refreshStats(); }
+      else { SP.save.ups[d.item]++; SP.persist(); S.loot.push(d.name); }
+      text(p.x, p.y - 30, d.name + (S.test ? '' : ' → Inventar'), d.color, true); ring(p.x, p.y, 60, d.color, 0.4);
+      return;
+    }
     if (d.attr) { // dauerhafte Verbesserung des Schiffs (im Testgelände nur für diesen Durchlauf)
       if (S.test) S.extra[d.attr] = (S.extra[d.attr] || 0) + 1;
       else if (SP.addAttrPoints(S.shipId, d.attr, 1)) SP.persist();
@@ -374,25 +384,221 @@
     S.crit = S.st.crit; S.maxShield = S.st.shield; p.cdMax = S.st.cd; p.cd = Math.min(p.cd, p.cdMax);
     S.beams.length = 0; weaponButtons();
   }
+  /* ---------- Aussehen der Geschosse ----------
+     Jede Waffe hat eine eigene Farbe (color), eine Kernfarbe (c2) und eine Form, die sich aus ihren Zutaten ergibt
+     (tg = enthaltene Basiswaffen): Gewehr = lange Nadel, Streulauf = Raute/Ring, Kanone = kurze Kapsel bzw. Außenring,
+     Laser = Funkelkreuz/Seitenlinien, Flammen = Glutschweif/Zackenkranz, Energieblase = Halo. */
+  const NOTAG = {};
+  function rainbow(t, ph) { return 'hsl(' + Math.floor((t * 260 + (ph || 0) * 57) % 360) + ',100%,62%)'; }
+  function drawShot(c, b, t) {
+    const g = b.tg || NOTAG, col = b.rb ? rainbow(t, b.ph) : b.color, c2 = b.c2 || '#ffffff', c3 = b.c3 || '#ff3d2e', ph = b.ph || 0;
+    if (b.form === 'flame') {
+      const k = b.life / b.max, r = b.r * (1 + 2.2 * (1 - k));
+      c.globalAlpha = 0.5 * k; c.fillStyle = k > 0.6 ? c2 : k > 0.3 ? col : c3;
+      c.beginPath(); c.arc(b.x, b.y, r, 0, TAU); c.fill();
+      return;
+    }
+    const sp = Math.sqrt(b.vx * b.vx + b.vy * b.vy) || 1, ux = b.vx / sp, uy = b.vy / sp, r = b.r, x = b.x, y = b.y;
+    if (g.flamme) {   // Glutschweif hinter dem Geschoss
+      const L = r * (3.2 + 1.6 * Math.sin(t * 40 + ph)), w = r * 0.9;
+      c.globalAlpha = 0.7; c.fillStyle = c3;
+      c.beginPath(); c.moveTo(x - uy * w, y + ux * w); c.lineTo(x + uy * w, y - ux * w); c.lineTo(x - ux * L, y - uy * L); c.fill();
+    }
+    if (b.form === 'orb') {
+      if (g.rakete) { const fl = r * (2.6 + Math.sin(t * 50 + ph)); c.globalAlpha = 0.8; c.fillStyle = c3; c.beginPath(); c.moveTo(x - uy * r * 0.8, y + ux * r * 0.8); c.lineTo(x + uy * r * 0.8, y - ux * r * 0.8); c.lineTo(x - ux * fl, y - uy * fl); c.fill(); }
+      if (g.drohne) { const a = t * 14 + ph, R = r * 1.9; c.globalAlpha = 0.9; c.fillStyle = c2; c.beginPath(); c.arc(x + Math.cos(a) * R, y + Math.sin(a) * R, r * 0.3, 0, TAU); c.arc(x - Math.cos(a) * R, y - Math.sin(a) * R, r * 0.3, 0, TAU); c.fill(); }
+      if (g.welle) { c.fillStyle = c2; for (let i = 1; i <= 3; i++) { const o = Math.sin(i * 1.9 + ph) * r; c.globalAlpha = 0.6 - i * 0.15; c.beginPath(); c.arc(x - ux * i * r * 1.7 - uy * o, y - uy * i * r * 1.7 + ux * o, r * 0.3, 0, TAU); c.fill(); } }
+      const pr = r * (1 + 0.14 * Math.sin(t * 18 + ph));
+      if (g.streu) {            // hohler Ring
+        c.globalAlpha = 0.95; c.strokeStyle = col; c.lineWidth = r * 0.55; c.beginPath(); c.arc(x, y, pr, 0, TAU); c.stroke();
+        c.globalAlpha = 1; c.fillStyle = c2; c.beginPath(); c.arc(x, y, r * 0.32, 0, TAU); c.fill();
+      } else if (g.gewehr) {    // gestreckter Bolzen
+        const a = Math.atan2(uy, ux);
+        c.globalAlpha = 0.8; c.fillStyle = col; c.beginPath(); c.ellipse(x, y, r * 2.3, r * 0.8, a, 0, TAU); c.fill();
+        c.globalAlpha = 1; c.fillStyle = c2; c.beginPath(); c.ellipse(x, y, r * 1.3, r * 0.35, a, 0, TAU); c.fill();
+      } else {                  // volle Kugel
+        c.globalAlpha = 0.75; c.fillStyle = col; c.beginPath(); c.arc(x, y, pr, 0, TAU); c.fill();
+        c.globalAlpha = 1; c.fillStyle = c2; c.beginPath(); c.arc(x, y, r * 0.5, 0, TAU); c.fill();
+      }
+      if (g.kanone) { c.globalAlpha = 0.6; c.strokeStyle = col; c.lineWidth = 1.3; c.beginPath(); c.arc(x, y, r * 1.75, 0, TAU); c.stroke(); }
+      if (g.laser) {            // rotierendes Funkelkreuz
+        const a = t * 6 + ph, L = r * 2.2;
+        c.globalAlpha = 0.9; c.strokeStyle = c2; c.lineWidth = 1.4; c.beginPath();
+        c.moveTo(x - Math.cos(a) * L, y - Math.sin(a) * L); c.lineTo(x + Math.cos(a) * L, y + Math.sin(a) * L);
+        c.moveTo(x + Math.sin(a) * L, y - Math.cos(a) * L); c.lineTo(x - Math.sin(a) * L, y + Math.cos(a) * L); c.stroke();
+      }
+      if (g.flamme) {           // Zackenkranz
+        c.globalAlpha = 0.85; c.strokeStyle = c3; c.lineWidth = 1.5; c.beginPath();
+        for (let i = 0; i < 6; i++) { const a = -t * 5 + ph + i * TAU / 6; c.moveTo(x + Math.cos(a) * r * 1.15, y + Math.sin(a) * r * 1.15); c.lineTo(x + Math.cos(a) * r * 1.9, y + Math.sin(a) * r * 1.9); }
+        c.stroke();
+      }
+      return;
+    }
+    /* Projektile */
+    if (g.welle) {              // drei verblassende Punkte in Schlangenlinie hinter dem Geschoss
+      c.fillStyle = c2;
+      for (let i = 1; i <= 3; i++) { const o = Math.sin(i * 1.9 + ph) * r * 1.3; c.globalAlpha = 0.6 - i * 0.15; c.beginPath(); c.arc(x - ux * i * r * 2.1 - uy * o, y - uy * i * r * 2.1 + ux * o, r * 0.42, 0, TAU); c.fill(); }
+    }
+    if (g.drohne) {             // zwei kreisende Rotorpunkte
+      const a = t * 14 + ph, R = r * 2;
+      c.globalAlpha = 0.9; c.fillStyle = c2;
+      c.beginPath(); c.arc(x + Math.cos(a) * R, y + Math.sin(a) * R, r * 0.4, 0, TAU); c.arc(x - Math.cos(a) * R, y - Math.sin(a) * R, r * 0.4, 0, TAU); c.fill();
+    }
+    if (g.rakete && b.form !== 'orb') {   // Raketenkörper mit Spitze, Leitwerk und Triebwerksflamme
+      const L = r * 3.4, w = r * 0.95, fx = x - ux * L, fy = y - uy * L, fl = r * (2 + Math.sin(t * 50 + ph));
+      c.globalAlpha = 0.85; c.fillStyle = c3; c.beginPath(); c.moveTo(fx - uy * w * 0.8, fy + ux * w * 0.8); c.lineTo(fx + uy * w * 0.8, fy - ux * w * 0.8); c.lineTo(fx - ux * fl, fy - uy * fl); c.fill();
+      c.globalAlpha = 0.95; c.strokeStyle = col; c.lineWidth = w * 2; c.lineCap = 'butt'; c.beginPath(); c.moveTo(x, y); c.lineTo(fx, fy); c.stroke(); c.lineCap = 'round';
+      c.fillStyle = c2; c.globalAlpha = 1; c.beginPath(); c.moveTo(x + ux * r * 1.9, y + uy * r * 1.9); c.lineTo(x - uy * w, y + ux * w); c.lineTo(x + uy * w, y - ux * w); c.fill();
+      c.fillStyle = col; c.beginPath(); c.moveTo(fx - uy * w * 2.1, fy + ux * w * 2.1); c.lineTo(fx + uy * w * 2.1, fy - ux * w * 2.1); c.lineTo(fx + ux * r * 1.5, fy + uy * r * 1.5); c.fill();
+    } else if (g.drohne && b.form !== 'orb' && !g.gewehr && !g.streu && !g.kanone) {   // kleine Dreiecksdrohne
+      const a = r * 2.1, w = r * 1.5;
+      c.globalAlpha = 0.95; c.strokeStyle = col; c.lineWidth = 1.8; c.beginPath();
+      c.moveTo(x + ux * a, y + uy * a); c.lineTo(x - ux * a - uy * w, y - uy * a + ux * w); c.lineTo(x - ux * a * 0.4, y - uy * a * 0.4); c.lineTo(x - ux * a + uy * w, y - uy * a - ux * w); c.closePath(); c.stroke();
+      c.globalAlpha = 1; c.fillStyle = c2; c.beginPath(); c.arc(x, y, r * 0.5, 0, TAU); c.fill();
+    } else
+    if (g.gewehr) {             // lange Nadel mit heller Spitze
+      const L = Math.min(30, sp * 0.03);
+      c.globalAlpha = 0.9; c.strokeStyle = col; c.lineWidth = r * 1.1; c.beginPath(); c.moveTo(x, y); c.lineTo(x - ux * L, y - uy * L); c.stroke();
+      c.globalAlpha = 1; c.strokeStyle = c2; c.lineWidth = r * 0.45; c.beginPath(); c.moveTo(x, y); c.lineTo(x - ux * L * 0.55, y - uy * L * 0.55); c.stroke();
+    } else if (g.streu) {       // Raute
+      const a = r * 1.9, w = r * 1.1;
+      c.globalAlpha = 0.9; c.fillStyle = col; c.beginPath();
+      c.moveTo(x + ux * a, y + uy * a); c.lineTo(x - uy * w, y + ux * w); c.lineTo(x - ux * a, y - uy * a); c.lineTo(x + uy * w, y - ux * w); c.fill();
+      c.globalAlpha = 1; c.fillStyle = c2; c.beginPath(); c.arc(x, y, r * 0.45, 0, TAU); c.fill();
+    } else if (g.kanone) {      // kurze, dicke Kapsel
+      c.globalAlpha = 0.9; c.strokeStyle = col; c.lineWidth = r * 1.9; c.beginPath(); c.moveTo(x, y); c.lineTo(x - ux * 7, y - uy * 7); c.stroke();
+      c.globalAlpha = 1; c.strokeStyle = c2; c.lineWidth = r * 0.7; c.beginPath(); c.moveTo(x, y); c.lineTo(x - ux * 3, y - uy * 3); c.stroke();
+    } else {                    // einfache Kugel (Pistole, Wingmen, Skill)
+      c.globalAlpha = 0.9; c.fillStyle = col; c.beginPath(); c.arc(x, y, r * 1.2, 0, TAU); c.fill();
+      c.globalAlpha = 1; c.fillStyle = c2; c.beginPath(); c.arc(x, y, r * 0.55, 0, TAU); c.fill();
+    }
+    if (g.laser) {              // zwei Seitenlinien wie ein Energiebolzen
+      const L = 12, w = r * 1.5;
+      c.globalAlpha = 0.8; c.strokeStyle = c2; c.lineWidth = 1.2; c.beginPath();
+      c.moveTo(x - uy * w, y + ux * w); c.lineTo(x - uy * w - ux * L, y + ux * w - uy * L);
+      c.moveTo(x + uy * w, y - ux * w); c.lineTo(x + uy * w - ux * L, y - ux * w - uy * L); c.stroke();
+    }
+    if (g.blase) { c.globalAlpha = 0.55; c.strokeStyle = c2; c.lineWidth = 1.3; c.beginPath(); c.arc(x, y, r * 2.1, 0, TAU); c.stroke(); }
+  }
+  function drawBeam(c, bm, t) {
+    const g = bm.tg || NOTAG, col = bm.rb ? rainbow(t, 0) : bm.color, c2 = bm.c2 || '#ffffff', c3 = bm.c3 || '#ff3d2e';
+    const ox = bm.x, oy = bm.y, ux = Math.cos(bm.a), uy = Math.sin(bm.a), ex = ox + ux * bm.len, ey = oy + uy * bm.len, fl = 0.85 + 0.15 * Math.sin(t * 60);
+    const line = function () { c.beginPath(); c.moveTo(ox, oy); c.lineTo(ex, ey); c.stroke(); };
+    if (g.flamme) { c.strokeStyle = c3; c.globalAlpha = 0.3; c.lineWidth = bm.half * 3.2 * (0.8 + 0.3 * Math.sin(t * 37)) + 5; line(); }
+    c.strokeStyle = col; c.globalAlpha = 0.55; c.lineWidth = bm.half * 2 * fl + 3; line();
+    c.strokeStyle = c2; c.globalAlpha = 0.95; c.lineWidth = Math.max(1.5, bm.half * 0.7 * fl);
+    if (g.kanone) { c.setLineDash([12, 9]); c.lineDashOffset = -t * 420; }   // Pulse laufen den Strahl entlang
+    line(); c.setLineDash([]);
+    if (g.streu) {              // helle Randlinien
+      const w = bm.half + 1.5;
+      c.globalAlpha = 0.7; c.lineWidth = 1.2; c.beginPath();
+      c.moveTo(ox - uy * w, oy + ux * w); c.lineTo(ex - uy * w, ey + ux * w); c.moveTo(ox + uy * w, oy - ux * w); c.lineTo(ex + uy * w, ey - ux * w); c.stroke();
+    }
+    if (g.gewehr || g.blase) {  // Ringe (Gewehr: Querstriche, Energieblase: Kugeln) wandern den Strahl entlang
+      const step = g.blase ? 46 : 30, off = (t * 380) % step, w = bm.half + 5;
+      c.globalAlpha = 0.85; c.strokeStyle = g.blase ? col : c2; c.fillStyle = c2; c.lineWidth = 1.5;
+      for (let d = off; d < bm.len; d += step) {
+        const px = ox + ux * d, py = oy + uy * d;
+        if (g.blase) { c.beginPath(); c.arc(px, py, bm.half * 0.9 + 3, 0, TAU); c.fill(); }
+        else { c.beginPath(); c.moveTo(px - uy * w, py + ux * w); c.lineTo(px + uy * w, py - ux * w); c.stroke(); }
+      }
+    }
+    c.fillStyle = col; c.globalAlpha = 0.7; c.beginPath(); c.arc(ex, ey, bm.half + 4 + rand(0, 3), 0, TAU); c.fill();
+  }
+
+  /* ---------- Icons fürs Inventar ----------
+     Das Icon einer Waffe zeigt ihre echten Geschosse (dieselben Zeichenroutinen wie im Flug), schräg nach rechts oben. */
+  SP.drawWeaponIcon = function (c, k, s) {
+    const w = SP.buildWeapon(k), n = Math.min(w.count, 3), A = -Math.PI / 4, ox = 13, oy = 51;
+    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, s, s);
+    c.save(); c.scale(s / 64, s / 64); c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
+    const base = { color: w.color, c2: w.c2, c3: w.c3, tg: w.tg, rb: false, ph: 0.6, form: w.form };
+    for (let i = 0; i < n; i++) {
+      const a = A + (n > 1 ? (i / (n - 1) - 0.5) * Math.max(0.6, Math.min(1.1, w.arc * 2)) : 0), ux = Math.cos(a), uy = Math.sin(a);
+      if (w.form === 'beam') {
+        const bm = Object.assign({}, base, { x: ox, y: oy, a: a, len: 46, half: Math.min(6, 2.2 * w.width) });
+        drawBeam(c, bm, 0.31);
+      } else if (w.form === 'flame') {
+        for (let d = 6; d <= 44; d += 6.5) {
+          const k2 = 1 - d / 50;
+          drawShot(c, Object.assign({}, base, { x: ox + ux * d, y: oy + uy * d, vx: ux, vy: uy, r: 3.4 * Math.min(1.6, w.range), life: k2, max: 1 }), 0.3);
+        }
+      } else {
+        const r = Math.min(10, (w.form === 'orb' ? 6.5 : 5) * Math.sqrt(w.size)), far = n > 1 ? 32 : 36;
+        const shot = function (d) { drawShot(c, Object.assign({}, base, { x: ox + ux * d, y: oy + uy * d, vx: ux * w.speed, vy: uy * w.speed, r: r, life: 1, max: 1 }), 0.3); };
+        if (w.rate / (1 + SP.WUP.rate.per * w.upRate) >= 4.5 && n === 1) shot(far - 20);   // Schnellfeuer: zwei Geschosse hintereinander
+        shot(far);
+      }
+    }
+    c.restore(); c.globalAlpha = 1;
+  };
+  SP.drawUpIcon = function (c, kind, s) {
+    const col = SP.WUP[kind].color;
+    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, s, s);
+    c.save(); c.scale(s / 64, s / 64); c.globalCompositeOperation = 'lighter'; c.lineCap = 'round'; c.lineJoin = 'round';
+    c.strokeStyle = col; c.fillStyle = col; c.lineWidth = 5;
+    if (kind === 'rate') {   // drei Pfeilspitzen nach oben
+      for (let i = 0; i < 3; i++) { const y = 20 + i * 13; c.globalAlpha = 1 - i * 0.25; c.beginPath(); c.moveTo(18, y + 10); c.lineTo(32, y - 4); c.lineTo(46, y + 10); c.stroke(); }
+    } else {                 // Fadenkreuz mit Stern
+      c.lineWidth = 3; c.beginPath(); c.arc(32, 32, 17, 0, TAU); c.stroke();
+      c.beginPath(); c.moveTo(32, 8); c.lineTo(32, 20); c.moveTo(32, 44); c.lineTo(32, 56); c.moveTo(8, 32); c.lineTo(20, 32); c.moveTo(44, 32); c.lineTo(56, 32); c.stroke();
+      c.beginPath(); for (let i = 0; i < 8; i++) { const a = i * TAU / 8, r = i % 2 ? 3.5 : 10; c.lineTo(32 + Math.cos(a) * r, 32 + Math.sin(a) * r); } c.closePath(); c.fill();
+      c.fillStyle = '#ffffff'; c.beginPath(); c.arc(32, 32, 2.5, 0, TAU); c.fill();
+    }
+    c.restore(); c.globalAlpha = 1;
+  };
+
+  /* Besondere Flugbahnen: Zielsuche (dreht auf den nächsten Gegner ein), Rakete (beschleunigt), Welle (pendelt seitlich). */
+  function steerShot(b, dt) {
+    let sp = Math.sqrt(b.vx * b.vx + b.vy * b.vy) || 1;
+    if (b.homing) {
+      let best = null, bd = 1e9;
+      for (const e of S.enemies) {
+        if (e.dead || e.y < 0 || (b.hit && b.hit.indexOf(e) >= 0)) continue;
+        const dx = e.x - b.x, dy = e.y - b.y, d2 = dx * dx + dy * dy;
+        if (d2 < bd) { bd = d2; best = e; }
+      }
+      if (best) {
+        const cur = Math.atan2(b.vy, b.vx);
+        let da = Math.atan2(best.y - b.y, best.x - b.x) - cur;
+        while (da > Math.PI) da -= TAU;
+        while (da < -Math.PI) da += TAU;
+        const a = cur + Math.max(-b.homing * dt, Math.min(b.homing * dt, da));
+        b.vx = Math.cos(a) * sp; b.vy = Math.sin(a) * sp;
+      }
+    }
+    if (b.rocket && sp < b.vmax) {
+      const k = 1 + 2.4 * dt;
+      b.vx *= k; b.vy *= k; sp *= k;
+      if (Math.random() < dt * 40) S.parts.push({ x: b.x, y: b.y, vx: -b.vx * 0.15 + rand(-20, 20), vy: -b.vy * 0.15 + rand(-20, 20), life: 0.25, max: 0.25, color: b.c3 || '#ffb01a' });
+    }
+    if (b.wave) {   // seitlicher Versatz als Differenz zweier Sinuswerte, damit die Grundrichtung erhalten bleibt
+      const f = 11, d = (Math.sin(f * (b.age + dt)) - Math.sin(f * b.age)) * b.wave;
+      b.x += -b.vy / sp * d; b.y += b.vx / sp * d;
+    }
+    b.age += dt;
+  }
+
   function shoot(w) {
     const p = S.p, n = w.count;
     for (let i = 0; i < n; i++) {
       const a = (w.aim ? S.aimA : -Math.PI / 2) + (n > 1 ? (i / (n - 1) - 0.5) * w.arc : 0) + rand(-w.jitter, w.jitter);
       const flame = w.form === 'flame';
       const sp = w.speed * (flame ? rand(0.8, 1.1) : 1);
-      const life = flame ? 0.55 * w.range * rand(0.85, 1.1) : 4;
+      const life = flame ? 0.55 * w.range * rand(0.85, 1.1) : w.homing ? 5 : 4;
       S.pb.push({
-        x: p.x + w.ox + (n > 1 ? (i - (n - 1) / 2) * 5 : 0), y: p.y - 16 + Math.abs(w.ox) * 0.5,
+        x: p.x + (n > 1 && w.arc < 0.05 ? (i - (n - 1) / 2) * 5 : 0), y: p.y - 16,   // alle Waffen feuern aus der Bugmündung
         vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, form: w.form, dmg: w.dmg,
         r: (w.form === 'orb' ? 5 : flame ? 5 : 3) * w.size,
         pierce: flame ? 999 : w.pierce, hit: null, life: life, max: life,
-        burn: w.burn, explode: flame ? 0 : w.explode, color: w.color
+        burn: w.burn, explode: flame ? 0 : w.explode, color: w.color, c2: w.c2, c3: w.c3, tg: w.tg, rb: w.rb, ph: rand(0, TAU), crit: w.crit,
+        age: 0, wave: w.wave ? (w.form === 'flame' ? 12 : 24) * w.wave * ((w.flip = !w.flip) ? 1 : -1) : 0, rocket: w.rocket, vmax: sp * 3.2, homing: w.homing ? 4.2 : 0
       });
     }
   }
   function hitEnemy(b, e) {
     let d = b.dmg, crit = false;
-    if (!b.nocrit && Math.random() < S.crit) { d *= 2; crit = true; }
+    if (!b.nocrit && Math.random() < (b.crit === undefined ? S.crit : b.crit)) { d *= 2; crit = true; }
     damage(e, d, crit);
     if (b.burn && !e.dead) { e.burn = Math.max(e.burn, b.burn); e.burnT = 3; }
     if (b.explode) {
@@ -410,10 +616,10 @@
       }
   }
   function updateBeam(dt, boost, w) {
-    const p = S.p, n = w.count, oy = p.y - 16 + Math.abs(w.ox) * 0.5, bx = p.x + w.ox;
-    const dps = w.dmg * w.rate * boost * (1 + S.crit);
+    const p = S.p, n = w.count, oy = p.y - 16, bx = p.x;
+    const dps = w.dmg * w.rate * boost * (1 + w.crit);
     for (let i = 0; i < n; i++) {
-      const a = (w.aim ? S.aimA : -Math.PI / 2) + (n > 1 ? (i / (n - 1) - 0.5) * w.arc : 0);
+      const a = (w.aim ? S.aimA : -Math.PI / 2) + (n > 1 ? (i / (n - 1) - 0.5) * w.arc : 0) + (w.wave ? 0.24 * Math.sin(S.t * 3.4 + i * 1.3) : 0);
       const dx = Math.cos(a), dy = Math.sin(a), half = 3 * w.width, hits = [];
       for (const e of S.enemies) {
         if (e.dead || e.y < -e.r) continue;
@@ -433,7 +639,7 @@
         cnt++;
         if (cnt > w.pierce) { len = Math.max(10, h.d - h.e.r * 0.4); break; }
       }
-      S.beams.push({ a: a, len: len, half: half, x: bx, y: oy, color: w.color });
+      S.beams.push({ a: a, len: len, half: half, x: bx, y: oy, color: w.color, c2: w.c2, c3: w.c3, tg: w.tg, rb: w.rb });
     }
   }
   function useSkill() {
@@ -578,20 +784,29 @@
       p.pf = p.energy > 0 ? 1 : Math.min(1, st.energyGen / demand);
       const vmax = vfull * (EN.BOOST_MIN + (1 - EN.BOOST_MIN) * p.pf);
       if (repairing) p.hull = Math.min(st.hull, p.hull + st.repair * p.pf * dt);
+      /* Flug: leichte Beschleunigung und leichtes Abbremsen, aber kein Zurückfedern.
+         Tasten: Schub in Richtung der Tasten; ohne Taste bremst das Schiff aus und bleibt stehen, wo es ausrollt.
+         Ziehen: das Schiff fliegt zum Zielpunkt und bremst davor rechtzeitig ab (Bremsen greift schneller als
+         Beschleunigen, damit es nicht über das Ziel hinausschießt und zurückkommt). */
       let wx, wy, tau;
       if (kx || ky) {
         const l = Math.sqrt(kx * kx + ky * ky);
-        wx = kx / l * vmax * 1.4; wy = ky / l * vmax * 1.4; tau = 0.11 / st.agility;
-        p.tx = p.x; p.ty = p.y;
+        wx = kx / l * vmax * 1.4; wy = ky / l * vmax * 1.4; tau = 0.10 / st.agility;
+        p.keyMode = true;
+      } else if (p.keyMode) {
+        wx = 0; wy = 0; tau = 0.13 / st.agility;
       } else {
         const dx = p.tx - p.x, dy = p.ty - p.y;
-        wx = dx / 0.09; wy = dy / 0.09; tau = 0.07 / st.agility;
+        wx = dx / 0.10; wy = dy / 0.10;
         const wl = Math.sqrt(wx * wx + wy * wy), cap = vmax * 3;
         if (wl > cap) { wx *= cap / wl; wy *= cap / wl; }
+        const braking = wx * wx + wy * wy < p.vx * p.vx + p.vy * p.vy;
+        tau = (braking ? 0.03 : 0.08) / st.agility;
       }
       const k = Math.min(1, dt / tau);
       p.vx += (wx - p.vx) * k; p.vy += (wy - p.vy) * k;
       p.x += p.vx * dt; p.y += p.vy * dt;
+      if (p.keyMode) { p.tx = p.x; p.ty = p.y; }
       if (p.x < 14) { p.x = 14; p.vx = 0; } else if (p.x > W - 14) { p.x = W - 14; p.vx = 0; }
       if (p.y < 50) { p.y = 50; p.vy = 0; } else if (p.y > H - 28) { p.y = H - 28; p.vy = 0; }
       p.bank += (Math.max(-1, Math.min(1, p.vx / (vmax * 1.2))) - p.bank) * Math.min(1, dt / 0.12);
@@ -621,7 +836,7 @@
         S.aimA = aimAngle();
         for (const w of S.weapons) {
           if (!w.on) continue;
-          if (!over) p.heat += w.heatBase * (w.cooled ? 1 - SP.WCOOL.cut * p.pf : 1) * dt;   // ohne Strom kühlt der Waffenkühler nicht
+          if (!over) p.heat += w.heatBase * (1 - w.cut * p.pf) * dt;   // ohne Strom kühlt der Waffenkühler nicht
           if (w.form === 'beam') { updateBeam(dt, boost, w); continue; }
           w.fireT -= dt * boost;
           let guard = 0;
@@ -633,6 +848,7 @@
 
     /* Spielergeschosse */
     for (const b of S.pb) {
+      if (b.homing || b.rocket || b.wave) steerShot(b, dt);
       b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
       if (b.form === 'flame') { b.vx *= 1 - 1.6 * dt; b.vy *= 1 - 1.6 * dt; }
       if (b.life <= 0 || b.y < -30 || b.y > H + 30 || b.x < -30 || b.x > W + 30) { b.dead = true; continue; }
@@ -831,31 +1047,8 @@
 
     /* Leuchtende Elemente additiv */
     c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
-    for (const bm of S.beams) {
-      const ox = bm.x, oy = bm.y, ex = ox + Math.cos(bm.a) * bm.len, ey = oy + Math.sin(bm.a) * bm.len, fl = 0.85 + 0.15 * Math.sin(t * 60);
-      c.strokeStyle = bm.color; c.globalAlpha = 0.55; c.lineWidth = bm.half * 2 * fl + 3;
-      c.beginPath(); c.moveTo(ox, oy); c.lineTo(ex, ey); c.stroke();
-      c.strokeStyle = '#ffffff'; c.globalAlpha = 0.95; c.lineWidth = Math.max(1.5, bm.half * 0.7 * fl);
-      c.beginPath(); c.moveTo(ox, oy); c.lineTo(ex, ey); c.stroke();
-      c.fillStyle = bm.color; c.globalAlpha = 0.7; c.beginPath(); c.arc(ex, ey, bm.half + 4 + rand(0, 3), 0, TAU); c.fill();
-    }
-    for (const b of S.pb) {
-      if (b.form === 'flame') {
-        const k = b.life / b.max, r = b.r * (1 + 2.2 * (1 - k));
-        c.globalAlpha = 0.5 * k; c.fillStyle = k > 0.6 ? '#fff0a0' : k > 0.3 ? b.color : '#ff3d2e';
-        c.beginPath(); c.arc(b.x, b.y, r, 0, TAU); c.fill();
-      } else if (b.form === 'orb') {
-        c.globalAlpha = 0.75; c.fillStyle = b.color; c.beginPath(); c.arc(b.x, b.y, b.r, 0, TAU); c.fill();
-        c.globalAlpha = 1; c.fillStyle = '#ffffff'; c.beginPath(); c.arc(b.x, b.y, b.r * 0.5, 0, TAU); c.fill();
-      } else {
-        // normale Munition als kurze Kugel, nur sehr schnelle Geschosse ziehen einen Leuchtstreifen
-        const l = (b.vx * b.vx + b.vy * b.vy > 800 * 800) ? 0.022 : 0.007, tx = b.x - b.vx * l, ty = b.y - b.vy * l;
-        c.globalAlpha = 0.9; c.strokeStyle = b.color; c.lineWidth = b.r * 1.5;
-        c.beginPath(); c.moveTo(b.x, b.y); c.lineTo(tx, ty); c.stroke();
-        c.globalAlpha = 1; c.strokeStyle = '#ffffff'; c.lineWidth = b.r * 0.6;
-        c.beginPath(); c.moveTo(b.x, b.y); c.lineTo(b.x - b.vx * l * 0.5, b.y - b.vy * l * 0.5); c.stroke();
-      }
-    }
+    for (const bm of S.beams) drawBeam(c, bm, t);
+    for (const b of S.pb) drawShot(c, b, t);
     for (const b of S.eb) {
       c.globalAlpha = 0.85; c.fillStyle = b.color; c.beginPath(); c.arc(b.x, b.y, b.r, 0, TAU); c.fill();
       c.globalAlpha = 1; c.fillStyle = '#ffffff'; c.beginPath(); c.arc(b.x, b.y, b.r * 0.45, 0, TAU); c.fill();

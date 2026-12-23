@@ -16,18 +16,20 @@
          ?ship=aegis        Schiff wählen (wird bei Bedarf angelegt)
          ?mods=laser,streu:2  Waffen ins Inventar legen und ausrüsten (":2" = Stufe)
          ?co=photon         Waffe des Co-Piloten (baut den Sitz ein)
-         ?eq=boost:2,gen:1  Zusatzgeräte einbauen     ?wcool=1  alle Waffenkühler
+         ?eq=boost:2,gen:1  Zusatzgeräte einbauen     ?wcool=2  alle Waffenkühler (Stufe)   ?eqlvl=3  Stufe aller Zusatzgeräte
          ?credits=9999      ?view=werkstatt   ?grant=wing,cool   ?sim=60&god=1 (Zeitraffer)
          ?selftest=1        prüft die Inventar-Regeln und schreibt das Ergebnis in den Seitentitel */
     const q = new URLSearchParams(location.search);
-    const dev = ['test', 'ship', 'mods', 'co', 'eq', 'wcool', 'credits', 'selftest'].some(function (k) { return q.get(k) !== null; });
+    const dev = ['test', 'ship', 'mods', 'co', 'eq', 'eqlvl', 'wcool', 'ups', 'credits', 'selftest'].some(function (k) { return q.get(k) !== null; });
     if (!dev) { if (q.get('view')) SP.ui.show(q.get('view')); return; }
     SP.persist = function () { return true; };
     const s = SP.save;
-    const key = function (t) { const p = t.split(':'); return SP.MODULES[p[0]] ? SP.key(p[0], Math.max(1, +p[1] || 1)) : null; };
+    const key = function (t) { const p = t.split(':'), q2 = SP.parseKey(p[0] + ':' + (p[1] || 1) + ':' + (p[2] || 0) + ':' + (p[3] || 0)); return q2 ? SP.key(q2.id, q2.lvl, q2.rate, q2.crit) : null; };
 
     if (q.get('selftest')) { document.title = 'SELFTEST ' + selftest(); return; }
     if (q.get('credits')) s.credits = +q.get('credits');
+    if (q.get('ups')) { s.ups.rate = +q.get('ups'); s.ups.crit = +q.get('ups'); }
+    if (q.get('sel')) window.setTimeout(function () { const b = document.querySelector('[data-act="' + (q.get('sel').charAt(0) === 'u' ? 'selU' : 'selW') + '"][data-arg="' + q.get('sel').slice(2) + '"]'); if (b) b.click(); }, 0);
     if (q.get('ship') && SP.SHIPS[q.get('ship')]) {
       if (!s.ships[q.get('ship')]) SP.newShip(q.get('ship'));
       s.ship = q.get('ship');
@@ -37,16 +39,18 @@
       const p = t.split(':');
       if (SP.EQUIP[p[0]]) ship.eq[p[0]] = Math.min(SP.SHIPS[s.ship][SP.EQ_SLOT[p[0]]], +p[1] || 1);
     });
-    if (q.get('wcool')) ship.wcool = ship.wcool.map(function () { return 1; });
+    if (q.get('wcool')) ship.wcool = ship.wcool.map(function () { return Math.min(SP.EQ_MAX_LVL, +q.get('wcool') || 1); });
+    if (q.get('eqlvl')) SP.EQ_KINDS.forEach(function (k) { ship.eqLvl[k] = [+q.get('eqlvl'), +q.get('eqlvl')]; });
     if (q.get('mods')) {
       const keys = q.get('mods').split(',').map(key).filter(Boolean);
-      keys.forEach(function (k) { const p = SP.parseKey(k); SP.invAdd(p.id, p.lvl, 1); });
+      keys.forEach(function (k) { const p = SP.parseKey(k); SP.invAdd(p.id, p.lvl, 1, p.rate, p.crit); });
       for (let i = 0; i < SP.MAX_SLOTS; i++) s.slots[i] = keys[i] || null;
       SP.game.setTestMods(keys.map(function (k) { return SP.parseKey(k).id; }));
+      if (keys[0]) { SP.game.testUp('rate', SP.parseKey(keys[0]).rate); SP.game.testUp('crit', SP.parseKey(keys[0]).crit); }
     }
     if (q.get('co') && key(q.get('co'))) {
       const p = SP.parseKey(key(q.get('co')));
-      ship.eq.copilot = 1; SP.invAdd(p.id, p.lvl, 1); s.slots[SP.CO_SLOT] = SP.key(p.id, p.lvl);
+      ship.eq.copilot = 1; s.slots[SP.CO_SLOT] = SP.invAdd(p.id, p.lvl, 1, p.rate, p.crit);
     }
     SP.fixSlots();
     if (q.get('view')) SP.ui.show(q.get('view'));
@@ -92,6 +96,26 @@
     s.ships.vanguard.eq.boost = 1; s.ships.vanguard.eq.gen = 1; s.ships.vanguard.eq.armor = 1;
     const up = SP.shipStats('vanguard');
     ok('Zusatzgeräte wirken', up.speed > base.speed && up.energyGen === base.energyGen * 2 && up.hull > base.hull);
-    return fails.length ? 'FEHLER: ' + fails.join(' | ') : 'OK (15 Prüfungen)';
+    s.ships.vanguard.attrs.shield = SP.ATTR_PTS; s.ships.vanguard.eq.shield = 0;
+    const sh = function () { return SP.shipStats('vanguard').shield / SP.SHIPS.vanguard.shield; };
+    const s0 = sh(); s.ships.vanguard.eq.shield = 1; const s1 = sh() / 1.5; s.ships.vanguard.eqLvl.shield[0] = 2; const s2 = sh() / 1.5;
+    const near = function (a, b) { return Math.abs(a - b) < 1e-9; };
+    ok('Gerätestufe verstärkt Attribut', near(s0, 1.08) && near(s1, 1.12) && near(s2, 1.16));
+    ok('Waffenkühler-Stufen', near(SP.wcoolCut(0), 0) && near(SP.wcoolCut(1), 0.4) && near(SP.wcoolCut(4), 0.7));
+    /* Waffen-Upgrades */
+    s.inv = { 'gewehr:1': 2, 'laser:1': 1 }; s.ups = { rate: 3, crit: 1 }; s.slots = s.slots.map(function () { return null; }); s.slots[0] = 'gewehr:1';
+    const k1 = SP.applyUp('gewehr:1', 'rate');
+    ok('Upgrade trifft freies Exemplar', k1 === 'gewehr:1:1:0' && n('gewehr:1') === 1 && n(k1) === 1 && s.slots[0] === 'gewehr:1' && s.ups.rate === 2);
+    const k2 = SP.applyUp('gewehr:1', 'crit', 0);
+    ok('Upgrade auf Platz', k2 === 'gewehr:1:0:1' && s.slots[0] === k2 && s.ups.crit === 0 && !SP.applyUp(k2, 'crit'));
+    const wa = SP.buildWeapon('gewehr:1'), wb = SP.buildWeapon('gewehr:1:2:0'), wc = SP.buildWeapon('streu:1'), wp = SP.buildWeapon('pistole:1');
+    ok('Feuerrate erhöht Hitze', near(wb.rate / wa.rate, 1.3) && near(wb.heat / wa.heat, 1.3));
+    ok('Mehrfachschuss vervielfacht Hitze', wc.count === 3 && near(wc.heat, wp.heat * 3) && near(wc.heatShot, wp.heatShot));
+    ok('Krit je Waffe', near(SP.buildWeapon(k2).crit - wa.crit, 0.05));
+    ok('Verschmelzen gibt Upgrades zurück', SP.merge(k1, k2) === 'gewehr:2' && s.ups.rate === 3 && s.ups.crit === 1 && s.slots[0] === null && Object.keys(s.inv).length === 2);
+    SP.invAdd('laser', 2, 1, 2, 0);
+    ok('Fusion aus bestimmten Exemplaren', SP.fusionOf('laser', 'gewehr') === 'rail' && SP.fuse('rail', 2, 'gewehr:2', 'laser:2:2:0') === 'rail:2' && s.ups.rate === 5);
+    ok('Ausbauen', SP.applyUp('rail:2', 'rate') === 'rail:2:1:0' && SP.removeUp('rail:2:1:0', 'rate') === 'rail:2' && s.ups.rate === 5);
+    return fails.length ? 'FEHLER: ' + fails.join(' | ') : 'OK (25 Prüfungen)';
   }
 })();
