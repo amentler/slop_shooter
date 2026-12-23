@@ -18,8 +18,10 @@
     const t = $('toast'); t.textContent = msg; t.classList.add('on');
     clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove('on'); }, 2200);
   }
+  /* Maskiert Text aus den Daten für HTML – alles, was in ein Attribut geschrieben wird, läuft hier durch. */
+  function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   function btn(act, arg, label, cls, disabled) {
-    return '<button class="btn ' + (cls || '') + '" data-act="' + act + '" data-arg="' + (arg == null ? '' : arg) + '"' + (disabled ? ' disabled' : '') + '>' + label + '</button>';
+    return '<button class="btn ' + (cls || '') + '" data-act="' + act + '" data-arg="' + (arg == null ? '' : esc(arg)) + '"' + (disabled ? ' disabled' : '') + '>' + label + '</button>';
   }
   function cr(n) { return '<span class="cr">◈ ' + n + '</span>'; }
   function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
@@ -35,7 +37,7 @@
   }
   /* Helfer für die anderen Dateien der Oberfläche */
   UI.toast = toast;
-  UI.h = { $: $, btn: btn, cr: cr, plural: plural, pct: pct, num: num, bought: bought };
+  UI.h = { $: $, btn: btn, cr: cr, plural: plural, pct: pct, num: num, esc: esc, bought: bought };
   /* Name der gezeigten Ansicht ('menu', 'kampagne', 'hangar', 'werkstatt', 'spielstand') */
   UI.view = function () { return view; };
   /* Den nächsten Klick verschlucken: nach dem Ablegen beim Ziehen folgt sonst ein Klick auf das Ziel. */

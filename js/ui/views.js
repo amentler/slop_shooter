@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const SP = window.SP, UI = SP.ui, H = UI.h;
-  const $ = H.$, btn = H.btn, cr = H.cr, plural = H.plural, pct = H.pct, num = H.num, toast = UI.toast, bought = H.bought;
+  const $ = H.$, btn = H.btn, cr = H.cr, plural = H.plural, pct = H.pct, num = H.num, toast = UI.toast, bought = H.bought, esc = H.esc;
 
   /* ---------- Ansichten ---------- */
   Object.assign(UI.views, {
@@ -10,7 +10,7 @@
       const s = SP.save;
       return SP.LEVELS.map(function (l, i) {
         const open = i < s.unlocked, done = s.completed[l.id], boss = SP.BOSSES[l.boss];
-        return '<div class="card level' + (open ? '' : ' locked') + '" style="--tint:' + l.tint + '">' +
+        return '<div class="card level' + (open ? '' : ' locked') + '" style="--tint:' + esc(l.tint) + '">' +
           '<div class="num">' + (i + 1) + '</div><div class="grow"><h3>' + l.name + (done ? ' <span class="ok">✓</span>' : '') + '</h3>' +
           '<p>' + l.desc + '</p><p class="dim">Endboss: ' + boss.name + ' · Prämie ' + cr(l.reward) +
           ' · Waffen-Drops bis Stufe ' + SP.dropMaxLvl(i + 1) + '</p></div>' +
@@ -19,19 +19,19 @@
     },
 
     hangar: function () {
-      const s = SP.save, sel = s.ship, st = SP.shipStats(sel), d = SP.SHIPS[sel], eq = s.ships[sel].eq;
-      const amp = function (a) { return SP.attrAmp(sel, a); };
+      const s = SP.save, cur = s.ship, st = SP.shipStats(cur), d = SP.SHIPS[cur], eq = s.ships[cur].eq;
+      const amp = function (a) { return SP.attrAmp(cur, a); };
       let h = '<div class="ships">' + Object.keys(SP.SHIPS).map(function (id) {
         const x = SP.SHIPS[id], own = !!s.ships[id];
         const extras = SP.EQ_KINDS.filter(function (k) { return x[SP.EQ_SLOT[k]] > 0; }).map(function (k) {
           const n = x[SP.EQ_SLOT[k]];
           return (n > 1 ? n + '× ' : '') + SP.EQUIP[k].name;
         }).join(', ');
-        return '<div class="card ship' + (id === sel ? ' sel' : '') + '" style="--tint:' + x.color + '">' +
-          '<canvas class="prev" data-ship="' + id + '" width="120" height="100"></canvas>' +
+        return '<div class="card ship' + (id === cur ? ' sel' : '') + '" style="--tint:' + esc(x.color) + '">' +
+          '<canvas class="prev" data-ship="' + esc(id) + '" width="120" height="100"></canvas>' +
           '<h3>' + x.name + '</h3><p class="dim">' + x.role + '<br>' + plural(x.slots, 'Waffenplatz', 'Waffenplätze') + ' · Tempo ' + x.speed + '</p>' +
           '<p class="dim small">Zusatzplätze: ' + (extras || 'keine') + '</p>' +
-          (own ? (id === sel ? '<span class="ok">Aktiv</span>' : btn('selectShip', id, 'Wählen'))
+          (own ? (id === cur ? '<span class="ok">Aktiv</span>' : btn('selectShip', id, 'Wählen'))
                : btn('buyShip', id, cr(x.price), 'pri', s.credits < x.price)) + '</div>';
       }).join('') + '</div>';
 
@@ -44,7 +44,7 @@
         'Jedes Zusatzgerät lässt sich einzeln bis Stufe ' + SP.EQ_MAX_LVL + ' aufwerten: je Gerätestufe wirkt jeder Punkt des passenden Attributs um ' + Math.round(SP.EQ_STEP * 100) +
         ' % der Grundwirkung stärker. Booster, Schild, Reparatur und Waffenkühler brauchen Energie.</p>' +
         SP.EQ_KINDS.map(function (k) {
-          const e = SP.EQUIP[k], max = d[SP.EQ_SLOT[k]], have = eq[k], lv = s.ships[sel].eqLvl[k], base = k === 'boost' || k === 'shield' || k === 'gen';
+          const e = SP.EQUIP[k], max = d[SP.EQ_SLOT[k]], have = eq[k], lv = s.ships[cur].eqLvl[k], base = k === 'boost' || k === 'shield' || k === 'gen';
           let pips = base ? '<i class="on base" title="Basisgerät"></i>' : '', devs = '';
           for (let i = 0; i < max; i++) pips += '<i class="' + (i < have ? 'on' : '') + '"></i>';
           for (let i = 0; i < have; i++) {   // je eingebautem Gerät: Stufe, Wirkung, Aufwertung
@@ -69,7 +69,7 @@
 
       h += '<h4>Attribute – ' + d.name + '</h4><p class="dim pad">Im Flug eingesammelte Upgrades füllen die Attribute dieses Schiffs dauerhaft, je Upgrade um ' + plural(SP.DROP_PTS, 'Punkt', 'Punkte') + '. ' +
         'Hier lässt sich jeweils eine ganze Stufe (' + SP.ATTR_PTS + ' Punkte) kaufen. Schaden steigt nur über die Stufe der Waffen.</p>' + SP.ATTRS.map(function (a) {
-        const pts = s.ships[sel].attrs[a.id], l = Math.floor(pts / SP.ATTR_PTS), max = l >= SP.ATTR_MAX, cost = max ? 0 : SP.attrCost(l);
+        const pts = s.ships[cur].attrs[a.id], l = Math.floor(pts / SP.ATTR_PTS), max = l >= SP.ATTR_MAX, cost = max ? 0 : SP.attrCost(l);
         let pips = '';
         for (let i = 0; i < SP.ATTR_MAX; i++) {
           const fill = Math.max(0, Math.min(1, pts / SP.ATTR_PTS - i));
@@ -134,7 +134,7 @@
       $('save-text').value = SP.exportSave();
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([SP.exportSave()], { type: 'application/json' }));
-      a.download = 'starfall-protocol-spielstand.json';
+      a.download = SP.META.exportFile;
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
     },
