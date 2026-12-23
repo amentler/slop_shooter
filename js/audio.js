@@ -1,4 +1,4 @@
-/* Starfall Protocol – Ton und Musik, vollständig im Browser erzeugt (Web Audio API, keine Audiodateien).
+/* Vektorglut – Ton und Musik, vollständig im Browser erzeugt (Web Audio API, keine Audiodateien).
    Schnittstelle SP.audio (jeder Aufruf ist gefahrlos – auch ohne Web Audio, vor dem Entsperren und im Zeitraffer):
      play(name, {k, vol, id})  einzelner Klang; Namen siehe SND unten. k = Tonhöhenfaktor, vol = Lautstärkefaktor
      shot(waffe)               Schussklang passend zur Waffe (Projektil, Energieblase, Flamme, Rakete, Drohne)

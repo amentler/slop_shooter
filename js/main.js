@@ -1,4 +1,4 @@
-/* Starfall Protocol – Start. */
+/* Vektorglut – Start. */
 (function () {
   'use strict';
   const SP = window.SP;
@@ -570,7 +570,7 @@
     s = SP.save;
 
     /* A2: unlesbarer Speicherinhalt wird aufgehoben, bevor ein neuer Spielstand entsteht (der Speicher wird danach zurückgestellt) */
-    const LS = 'starfall-protocol-save-v1', LSB = LS + '-defekt';
+    const LS = SP.META.saveKey, LSB = LS + '-defekt';
     let a2ok = false, a2num = false, eco = false;
     try {
       const keep = [localStorage.getItem(LS), localStorage.getItem(LSB)];

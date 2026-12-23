@@ -4,10 +4,10 @@
   const SP = window.SP;
 
   SP.META = {
-    name: 'Starfall Protocol',
-    saveKey: 'starfall-protocol-save-v1',   // localStorage-Schlüssel des Spielstands (trägt trotz Format v3 die Endung -v1)
-    oldSaveKeys: [],                        // frühere Schlüssel: werden gelesen, nie geschrieben
+    name: 'Vektorglut',
+    saveKey: 'vektorglut-save-v1',          // localStorage-Schlüssel des Spielstands (trägt trotz Format v3 die Endung -v1)
+    oldSaveKeys: ['starfall-protocol-save-v1'],                        // frühere Schlüssel: werden gelesen, nie geschrieben
     brokenSuffix: '-defekt',                // unter saveKey + brokenSuffix wird ein unlesbarer Inhalt aufgehoben
-    exportFile: 'starfall-protocol-spielstand.json'
+    exportFile: 'vektorglut-spielstand.json'
   };
 })();
