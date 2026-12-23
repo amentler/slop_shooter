@@ -1377,7 +1377,10 @@
       /* Flug: leichte Beschleunigung und leichtes Abbremsen, aber kein Zurückfedern.
          Tasten: Schub in Richtung der Tasten; ohne Taste bremst das Schiff aus und bleibt stehen, wo es ausrollt.
          Ziehen: das Schiff fliegt zum Zielpunkt und bremst davor rechtzeitig ab (Bremsen greift schneller als
-         Beschleunigen, damit es nicht über das Ziel hinausschießt und zurückkommt). */
+         Beschleunigen, damit es nicht über das Ziel hinausschießt und zurückkommt).
+         Wendigkeit (st.agility: Attribut und Manöverdüse) teilt alle Zeiten – auch die Vorhaltezeit beim Ziehen, das
+         Verhältnis von Bremsen zu Vorhalten bleibt also gleich. Die Geschwindigkeit nähert sich dem Sollwert höchstens
+         ganz an (k ≤ 1) und der Sollwert reicht je Bild nie über den Zielpunkt hinaus: das Schiff wird nie zurückgezogen. */
       let wx, wy, tau;
       if (kx || ky) {
         const l = Math.sqrt(kx * kx + ky * ky);
@@ -1387,7 +1390,8 @@
         wx = 0; wy = 0; tau = 0.13 / st.agility;
       } else {
         const dx = p.tx - p.x, dy = p.ty - p.y;
-        wx = dx / 0.10; wy = dy / 0.10;
+        const lead = Math.max(dt, 0.10 / st.agility);
+        wx = dx / lead; wy = dy / lead;
         const wl = Math.sqrt(wx * wx + wy * wy), cap = vmax * 3;
         if (wl > cap) { wx *= cap / wl; wy *= cap / wl; }
         const braking = wx * wx + wy * wy < p.vx * p.vx + p.vy * p.vy;
@@ -1869,6 +1873,9 @@
       if (danger && Math.random() < P.skill) { useSkill(); PS.skills++; }
     }
   }
+
+  /* Entwicklerhilfe für den Selbsttest: Zugriff auf den Missionszustand und einzelne Schritte der Simulation. */
+  G.dev = function () { return { S: S, update: update, spawnEnemy: spawnEnemy }; };
 
   /* Entwicklerhilfe: simuliert Sekunden im Zeitraffer (optional unverwundbar) und zeichnet danach ein Bild. */
   G.simulate = function (sec, god) {

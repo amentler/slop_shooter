@@ -143,7 +143,8 @@
   }
 
   /* Prüft Verschmelzen, Teilen, Fusion und Zerlegen an einem leeren Inventar, dazu Waffenplätze, Upgrades,
-     Fusionsgebühr, die Handlungen (SP.act) und das Laden fremder oder unlesbarer Daten. Die Zahl der Prüfungen wird mitgezählt. */
+     Fusionsgebühr, die Handlungen (SP.act), das Attribut Wendigkeit (auch im Flug) und das Laden fremder oder unlesbarer
+     Daten. Die Zahl der Prüfungen wird mitgezählt. */
   function selftest() {
     let s = SP.save, count = 0;
     const fails = [];
@@ -344,6 +345,35 @@
     r = act.missionEnd({ idx: 0, win: true, credits: 5 });
     ok('H missionEnd: Credits bleiben immer, ein Sieg schaltet frei', h9 && r.bonus === SP.LEVELS[0].reward && s.credits === 20 + r.bonus && s.unlocked === 2 && s.completed[SP.LEVELS[0].id] === true);
     ok('H jede gelungene Handlung meldet save', saves > 20 && SP.saveReadonly === true);
+
+    /* W: Wendigkeit – Attribut wie die anderen; verkürzt Beschleunigungs- und Bremszeit, ohne dass das Schiff je zurückgezogen wird */
+    clear({ 'pistole:1': 1 }); s.slots[0] = 'pistole:1';
+    const P = s.ships.phantom, agi = function (id) { return SP.shipStats(id || 'vanguard').agility; };
+    V.attrs.agile = 0; const g0 = agi(); V.attrs.agile = SP.ATTR_PTS; const g1 = agi(); V.attrs.agile = SP.ATTR_MAX * SP.ATTR_PTS; const g10 = agi();
+    ok('W Wendigkeit wächst je Punkt', near(g0, 1) && near(g1, 1.15) && near(g10, 2.5) && SP.ATTRS.some(function (a) { return a.id === 'agile'; }) && SP.PICKUPS.agile.attr === 'agile');
+    P.attrs.agile = SP.ATTR_PTS; P.attrs.speed = SP.ATTR_PTS; P.eq.boost = 2; P.eqLvl.boost = [1, 3];
+    const wm1 = SP.attrAmp('phantom', 'agile') === SP.EQ_STEP * 3 && SP.attrAmp('phantom', 'speed') === SP.EQ_STEP && near(agi('phantom'), 1.45 * (1 + 0.15 * 2.5));
+    P.attrs.agile = SP.ATTR_MAX * SP.ATTR_PTS; P.eqLvl.boost = [1, SP.EQ_MAX_LVL];
+    ok('W Manöverdüse verstärkt Wendigkeit (Schubdüse das Tempo), Höchstwert gilt', wm1 && agi('phantom') === SP.AGILE_MAX);
+    P.attrs.agile = 0; P.attrs.speed = 0; P.eq.boost = 0; P.eqLvl.boost = [1, 1];
+    s.credits = SP.attrCost(0); V.attrs.agile = 0;
+    ok('W Wendigkeit kaufen und einsammeln', act.buyAttr('agile').ok && V.attrs.agile === SP.ATTR_PTS && s.credits === 0 && act.collectAttr('vanguard', 'agile').ok && V.attrs.agile === SP.ATTR_PTS + SP.DROP_PTS);
+    /* Flug: 120 Einheiten nach rechts ziehen – mit Wendigkeit früher am Ziel, nie über das Ziel hinaus, nie rückwärts */
+    const flight = function (pts) {
+      V.attrs.agile = pts; s.ship = 'vanguard'; SP.game.start('test');
+      const D = SP.game.dev(), p = D.S.p, x0 = p.x, goal = x0 + 120;
+      let t90 = 0, bad = false;
+      p.keyMode = false; p.tx = goal; p.ty = p.y;
+      for (let i = 0; i < 90; i++) { D.update(1 / 60); if (p.x > goal + 0.01 || p.vx < -0.01) bad = true; if (!t90 && p.x >= x0 + 108) t90 = i + 1; }
+      SP.game.stop();
+      return { t: t90, bad: bad, a: D.S.st.agility };
+    };
+    const f0 = flight(0), f30 = flight(SP.ATTR_MAX * SP.ATTR_PTS);
+    V.attrs.agile = 0;
+    ok('W Flug: wendiger heißt deutlich früher am Ziel, ohne Überschießen', f0.t > 0 && f30.t > 0 && f30.t <= f0.t * 0.75 && !f0.bad && !f30.bad && near(f30.a, 2.5));
+    const oldSave = JSON.parse(SP.exportSave()); delete oldSave.ships.vanguard.attrs.agile; oldSave.ships.vanguard.attrs.hull = 6;
+    ok('W alter Spielstand ohne Wendigkeit lädt mit 0 Punkten', SP.importSave(JSON.stringify(oldSave)) && SP.save.ships.vanguard.attrs.agile === 0 && SP.save.ships.vanguard.attrs.hull === 6);
+    s = SP.save;
 
     /* A1: nur eigene Kennungen – Namen aus dem Prototyp sind keine Waffen und keine Schiffe */
     ok('A1 parseKey verwirft Prototyp-Namen', ['constructor:1', 'toString:1', '__proto__:1', 'hasOwnProperty:2', 'valueOf:1:0:0'].every(function (k) { return SP.parseKey(k) === null; }) && !!SP.parseKey('laser:1'));

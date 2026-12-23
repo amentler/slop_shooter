@@ -16,11 +16,15 @@
     { id: 'hull',   name: 'Hülle',              per: 0.08, unit: '+8 % Hüllenpunkte' },
     { id: 'shield', name: 'Schild',             per: 0.08, unit: '+8 % Schildpunkte' },
     { id: 'speed',  name: 'Geschwindigkeit',    per: 0.04, unit: '+4 % Tempo' },
-    { id: 'regen',  name: 'Schildregeneration', per: 0.10, unit: '+10 % Regeneration' },
+    { id: 'agile',  name: 'Wendigkeit',         per: 0.15, unit: '+15 % Wendigkeit', note: 'das Schiff beschleunigt und bremst schneller' },
+    { id: 'regen', name: 'Schildregeneration', per: 0.10, unit: '+10 % Regeneration' },
     { id: 'cd',     name: 'Skill-Abklingzeit',  per: 0.04, unit: '−4 % Abklingzeit' },
     { id: 'cool',   name: 'Kühlung',            per: 0.10, unit: '+10 % Wärmeabfuhr' },
     { id: 'energy', name: 'Energie',            per: 0.08, unit: '+8 % Energieerzeugung' }
   ];
+  /* Wendigkeit teilt die Beschleunigungs- und Bremszeit des Schiffs (Tasten und Ziehen): Faktor = (1 + Manöverdüse) ×
+     (1 + Attribut), höchstens AGILE_MAX. Das Schiff nähert sich seiner Sollgeschwindigkeit nur an, es schießt nie darüber hinaus. */
+  SP.AGILE_MAX = 4;
   SP.attrCost = function (lvl) { return [100, 160, 240, 340, 460, 600, 760, 940, 1140, 1360][lvl]; };
 
   /* ---------- Ausrüstung ----------
@@ -28,8 +32,10 @@
      0–2 freie Plätze pro Art (xBoost, xShield, … in SHIPS), die durch Kauf gefüllt werden.
      Jedes eingebaute Zusatzgerät hat eine eigene Stufe 1..EQ_MAX_LVL und wird einzeln aufgewertet.
        mul   – fester Zuwachs des Grundwerts durch das Gerät (unabhängig von seiner Stufe)
-       scale – Geräte mit scale verstärken das passende Attribut: je Gerätestufe wirkt jeder Attributpunkt
+       scale – Geräte mit scale verstärken das passende Attribut (attr): je Gerätestufe wirkt jeder Attributpunkt
                um EQ_STEP der Grundwirkung stärker (Stufe 1 = +50 %, Stufe 2 = +100 %, …)
+       attrs – statt attr: das verstärkte Attribut je Zusatzplatz (Booster: die Schubdüse verstärkt das Tempo,
+               die Manöverdüse die Wendigkeit)
        per   – Geräte ohne Attribut: Zuwachs der eigenen Wirkung je weiterer Stufe
        price – Preis des 1. und 2. Zusatzgeräts; Aufwertung von Stufe n auf n+1 kostet price × EQ_UP × n */
   SP.EQ_MAX_LVL = 4;
@@ -37,9 +43,9 @@
   SP.EQ_UP = 0.5;
   SP.EQUIP = {
     /* names/descs: Gerät im 1. und im 2. Zusatzplatz – der erste bringt die Grundwirkung, der zweite die Spezialisierung */
-    boost:  { name: 'Booster',          attr: 'speed',  mul: 0.15, scale: 1, price: [900, 1800], agile: 0.45,
+    boost:  { name: 'Booster',          attrs: ['speed', 'agile'], mul: 0.15, scale: 1, price: [900, 1800], agile: 0.45,
       names: ['Schubdüse', 'Manöverdüse'],
-      descs: ['+15 % Grundtempo.', 'Deutlich wendiger: das Schiff reagiert direkter.'] },
+      descs: ['+15 % Grundtempo.', '+45 % Wendigkeit: das Schiff beschleunigt und bremst schneller.'] },
     shield: { name: 'Schildgenerator',  attr: 'shield', mul: 0.5,  scale: 1, price: [1000, 2000], fast: 0.8, delay: 0.9,
       names: ['Kapazitätsgenerator', 'Schnelllader'],
       descs: ['+50 % Schildpunkte.', 'Schild lädt 80 % schneller und setzt nach Treffern früher wieder ein.'] },
@@ -107,6 +113,7 @@
     rate:    { name: 'Feuerrate-Upgrade',  sym: 'F', color: '#ffe066', item: 'rate',   w: 3 },
     crit:    { name: 'Krit-Upgrade',       sym: 'K', color: '#ff6ad5', item: 'crit',   w: 2 },
     speed:   { name: 'Tempo +',            sym: 'T', color: '#7dffb0', attr: 'speed',  w: 2 },
+    agile:   { name: 'Wendigkeit +',       sym: 'A', color: '#c8ff4d', attr: 'agile',  w: 2 },
     cd:      { name: 'Skill-Abklingzeit −', sym: 'C', color: '#c9a6ff', attr: 'cd',     w: 2 },
     shield:  { name: 'Schild +',           sym: 'S', color: '#4dd8ff', attr: 'shield', w: 3 },
     hull:    { name: 'Hülle +',            sym: 'P', color: '#ffd27a', attr: 'hull',   w: 2 },

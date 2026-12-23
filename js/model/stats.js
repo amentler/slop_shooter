@@ -11,14 +11,15 @@
     return Math.min(ATTR_CAP, SP.save.ships[shipId].attrs[attr] + ((extra && extra[attr]) || 0));
   };
 
-  /* Verstärkung eines Attributs durch die Zusatzgeräte: Summe über alle eingebauten Geräte der passenden Art,
-     je Gerätestufe EQ_STEP. Die Wirkung eines Attributpunkts ist Grundwirkung × (1 + attrAmp). */
+  /* Welches Attribut verstärkt das Zusatzgerät der Art kind im Platz slot? (attrs = je Platz verschieden, sonst attr) */
+  SP.eqAttr = function (kind, slot) { const e = SP.EQUIP[kind]; return e.attrs ? e.attrs[slot] : e.attr; };
+  /* Verstärkung eines Attributs durch die Zusatzgeräte: Summe über alle eingebauten Geräte, die dieses Attribut
+     verstärken, je Gerätestufe EQ_STEP. Die Wirkung eines Attributpunkts ist Grundwirkung × (1 + attrAmp). */
   SP.attrAmp = function (id, attr) {
     const ship = SP.save.ships[id];
     let s = 0;
     EQ.forEach(function (k) {
-      if (SP.EQUIP[k].attr !== attr) return;
-      for (let i = 0; i < ship.eq[k]; i++) s += SP.EQUIP[k].scale * SP.EQ_STEP * ship.eqLvl[k][i];
+      for (let i = 0; i < ship.eq[k]; i++) if (SP.eqAttr(k, i) === attr) s += SP.EQUIP[k].scale * SP.EQ_STEP * ship.eqLvl[k][i];
     });
     return s;
   };
@@ -33,7 +34,7 @@
       regen: d.regen * (1 + (eq.shield >= 2 ? E.shield.fast : 0)) * (1 + f.regen),
       sDelay: SP.SHIELD_DELAY - (eq.shield >= 2 ? E.shield.delay : 0),
       speed: d.speed * (1 + (eq.boost >= 1 ? E.boost.mul : 0)) * (1 + f.speed),
-      agility: 1 + (eq.boost >= 2 ? E.boost.agile : 0),
+      agility: Math.min(SP.AGILE_MAX, (1 + (eq.boost >= 2 ? E.boost.agile : 0)) * (1 + f.agile)),   // teilt Beschleunigungs- und Bremszeit
       dmg: d.dmg,
       rate: d.rate,
       crit: d.crit,
