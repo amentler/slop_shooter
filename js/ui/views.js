@@ -94,6 +94,9 @@
         '<div class="btns">' + btn('importText', '', 'Text importieren') + '<label class="btn">Datei importieren<input type="file" id="save-file" accept=".json,application/json" hidden></label></div></div>' +
         '<div class="card"><h3>Grafik</h3><div class="btns">' + btn('bloom', '', 'Bloom-Effekt: ' + (s.bloom ? 'an' : 'aus')) + '</div>' +
         '<p class="dim">Auf langsamen Geräten läuft das Spiel ohne Bloom flüssiger.</p></div>' +
+        '<div class="card"><h3>Entwickler</h3><div class="btns">' + btn('devMode', '', 'Entwicklermodus: ' + (s.dev ? 'an' : 'aus')) + '</div>' +
+        '<p class="dim">Zeigt Hilfen zum Ausprobieren: im Rezeptbuch alle Rezepte mit direktem Bauen, im Hauptmenü das Testgelände. Zum Spielen ausgeschaltet lassen.' +
+        (SP.devForce !== null ? ' <span class="warn">Gerade durch die Adresszeile (?dev=) ' + (SP.devForce ? 'ein' : 'aus') + 'geschaltet.</span>' : '') + '</p></div>' +
         '<div class="card"><h3>Ton</h3>' + volRow('fx', 'Effekte') + volRow('music', 'Musik') + '<p class="dim">Ton und Musik entstehen im Browser und starten mit dem ersten Tippen oder Klicken.</p></div>' +
         '<div class="card"><h3>Zurücksetzen</h3><p class="dim">Löscht Credits, Schiffe, Waffen und Kampagnenfortschritt.</p><div class="btns">' + btn('reset', '', 'Spielstand löschen', 'danger') + '</div></div>';
     }
@@ -154,6 +157,7 @@
     /* Die Handlung schreibt die Lautstärke in den Spielstand, der Ton wendet sie von dort an. */
     vol: function (arg) { const p = arg.split(':'); SP.act.setVolume(p[0], +p[1]); SP.audio.setVolume(); SP.audio.play(p[0] === 'fx' ? 'pickUp' : 'click'); },
     bloom: function () { SP.act.setBloom(!SP.save.bloom); },
+    devMode: function () { SP.act.setDev(!SP.save.dev); toast('Entwicklermodus ' + (SP.save.dev ? 'an' : 'aus')); },
     reset: function (arg, el) {
       if (el.dataset.sure) { SP.act.resetSave(); toast('Spielstand gelöscht'); return; }
       el.dataset.sure = '1'; el.textContent = 'Wirklich alles löschen? Nochmal tippen';

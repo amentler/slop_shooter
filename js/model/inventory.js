@@ -11,6 +11,7 @@
   SP.invAdd = function (id, lvl, n, rate, crit) {
     const k = SP.key(id, lvl, rate, crit);
     SP.save.inv[k] = (SP.save.inv[k] || 0) + (n || 1);
+    if (SP.learn) SP.learn(id);   // Besitz = bekannt (Rezeptbuch, js/model/recipes.js)
     return k;
   };
   function take(k) {
@@ -24,6 +25,13 @@
     take(k); SP.save.ups.rate += p.rate; SP.save.ups.crit += p.crit;
     return p;
   }
+  /* Entfernt ein Exemplar von k (Verkauf): eingebaute Upgrades wandern zurück ins Lager; hielt eine Fassung das letzte
+     Exemplar, wird sie leer. */
+  SP.invRemove = function (k) {
+    if (!SP.parseKey(k) || SP.invCount(k) < 1) return false;
+    takeStripped(k); SP.fixSlots();
+    return true;
+  };
   function usedAll(k) { return SP.save.slots.filter(function (x) { return x === k; }).length; }
   /* Ein Exemplar dieser Waffe und Stufe: bevorzugt ein nicht ausgerüstetes, dann das mit den wenigsten Upgrades.
      not = Schlüssel, von dem ein Exemplar schon anderweitig verplant ist. */
@@ -211,6 +219,7 @@
     const p = SP.parseKey(k), rs = p ? SP.fusionRoutes(p.id) : [];
     if (!rs.length || SP.invCount(k) < 1) return false;
     takeStripped(k); SP.fixSlots(); SP.invAdd(rs[0][0], p.lvl, 1); SP.invAdd(rs[0][1], p.lvl, 1);
+    if (SP.learn) SP.learn(p.id);   // Zerlegen verrät die Zutaten
     return true;
   };
 
@@ -228,6 +237,23 @@
     });
     return nk;
   }
+  /* Hebt ein Exemplar von k um eine Stufe – es bleibt in seiner Fassung und behält seine Upgrades (Aufwerten direkt an der
+     Waffe, SP.quote). slot wie bei rekey. Liefert den neuen Schlüssel. */
+  SP.raise = function (k, slot) {
+    const p = SP.parseKey(k);
+    if (!p || p.lvl >= SP.WEAPON_MAX_LVL || SP.invCount(k) < 1) return false;
+    return rekey(k, SP.key(p.id, p.lvl + 1, p.rate, p.crit), slot);
+  };
+  /* Exemplare von k, die in keinem Schiff stecken – weder im aktuellen noch in einem geparkten. Gezählt werden nur
+     Plätze, die das jeweilige Schiff nutzt (wie SP.freeCount). */
+  SP.spareCount = function (k) {
+    let most = SP.invCount(k) - SP.freeCount(k);
+    parked(function (id, list) {
+      const n = SP.SHIPS[id].slots, co = SP.save.ships[id].eq.copilot > 0;
+      most = Math.max(most, list.filter(function (x, i) { return x === k && (i < n || (i === CO && co)); }).length);
+    });
+    return Math.max(0, SP.invCount(k) - most);
+  };
   /* Baut ein Upgrade (kind = 'rate' | 'crit') in ein Exemplar der Waffe k ein. Liefert den neuen Schlüssel. */
   SP.canUp = function (k, kind) {
     const p = SP.parseKey(k);

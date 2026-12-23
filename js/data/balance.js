@@ -92,6 +92,18 @@
      ihre Credits × mul, mindestens min (WIRTSCHAFT.md 7); cap = höchster Kontostand, den ein Spielstand führen kann. */
   SP.START_CREDITS = 3000;
   SP.ECO = { v: 1, mul: 25, min: 3000, cap: 999999999 };
+  /* Rezepte beim Händler: Festpreis je Rezept (WIRTSCHAFT.md 2.3) und das Angebot: size Rezepte; buildable = so viele davon
+     sollen, wenn möglich, mit dem aktuellen Besitz baubar sein; pairs = so viele Zweier-Fusionen, solange welche fehlen. */
+  SP.RECIPE_PRICE = 1500;
+  SP.RECIPE_OFFER = { size: 10, buildable: 6, pairs: 5 };
+  /* Verkaufen: Erlös einer Waffe = SELL × Summe der Kaufpreise ihrer Basiswaffen × 2^(Stufe−1), gerundet mit roundPrice;
+     ein loses Waffen-Upgrade bringt fest UP_SELL. */
+  SP.SELL = 0.5;
+  SP.UP_SELL = 400;
+  /* Waffen-Upgrade direkt an der Waffe kaufen (wenn keines im Lager liegt): base + step je schon in DIESE Waffe eingebautem
+     Upgrade derselben Art (WIRTSCHAFT.md 2.4). */
+  SP.WUP_PRICE = { rate: { base: 1500, step: 200 }, crit: { base: 800, step: 100 } };
+  SP.upPrice = function (kind, have) { return SP.WUP_PRICE[kind].base + SP.WUP_PRICE[kind].step * (have || 0); };
 
   /* Tempofaktor für die Bewegung aller normalen Gegner (jede Bewegungsart, auch Seitwärts- und Sturzflug). Gilt nicht für
      Bosse, Gegnergeschosse und Gelände (Meteoriten, Geschütze); Schussfolgen und Zündzeiten bleiben unverändert. */
