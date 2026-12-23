@@ -14,16 +14,18 @@
     for (let i = 0; i < 4; i++) { const c = document.createElement('canvas'); bl.push({ c: c, x: c.getContext('2d') }); }
     gfx.buildBg();
   };
-  /* Bestimmt die Größe von Spielfeld und Leinwand aus dem Fenster und schreibt die Maße nach gfx.view. */
+  /* Bestimmt die Größe von Spielfeld und Leinwand aus dem Fenster und schreibt die Maße nach gfx.view. gfx.fixed = [Breite,
+     Höhe]: das Spielfeld rechnet wie in einem Fenster dieser Größe, nur die Darstellung richtet sich nach dem echten (Zeitraffer). */
   gfx.resize = function () {
     const full = window.innerWidth || document.documentElement.clientWidth || 400;
     const vw = full - (document.body.classList.contains('testing') && full >= 760 ? 330 : 0);
     const vh = window.innerHeight || document.documentElement.clientHeight || 700;
-    V.H = Math.max(600, Math.min(860, Math.round(W * vh / vw)));
+    const fw = gfx.fixed ? gfx.fixed[0] : vw, fh = gfx.fixed ? gfx.fixed[1] : vh;
+    V.H = Math.max(600, Math.min(860, Math.round(W * fh / fw)));
     V.cssScale = Math.min(vw / W, vh / V.H);
     /* Waffenknöpfe unten: Größe nach Bühnenbreite; das Schiff bleibt oberhalb (bot = Höhe des Knopfstreifens in Spieleinheiten) */
-    const wb = Math.max(38, Math.min(60, Math.floor(W * V.cssScale * 0.125)));
-    stage.style.setProperty('--wb', wb + 'px'); V.bot = Math.max(28, Math.round((wb + 26) / V.cssScale));
+    const button = function (scale) { return Math.max(38, Math.min(60, Math.floor(W * scale * 0.125))); }, fs = gfx.fixed ? Math.min(fw / W, fh / V.H) : V.cssScale;
+    stage.style.setProperty('--wb', button(V.cssScale) + 'px'); V.bot = Math.max(28, Math.round((button(fs) + 26) / fs));
     stage.style.width = Math.floor(W * V.cssScale) + 'px';
     stage.style.height = Math.floor(V.H * V.cssScale) + 'px';
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -104,6 +106,7 @@
 
     gfx.drawBg(c, t);          // Nebel + Sterne (Parallax)
     gfx.drawTerrain(c);
+    FX.drawBodies(c);          // Hüllen zerstörter Gegner (js/gfx/deaths.js), unter allem Lebenden
     gfx.drawEnemies(c, t);
 
     /* Spieler */
@@ -163,16 +166,9 @@
     for (const b of S.pb) drawShot(c, b, t);
     FX.draw(c, S.eb.length, p.x, p.y);
     FX.drawRings(c);
-    /* Gegnergeschosse zuoberst und immer lesbar: dunkler Hof schneidet sie aus Feuer und Blitz, Farbring, weißer Kern */
-    c.globalCompositeOperation = 'source-over'; c.fillStyle = '#03040b'; c.globalAlpha = 0.55;
-    for (const b of S.eb) { c.beginPath(); c.arc(b.x, b.y, b.r + 3, 0, TAU); c.fill(); }
-    c.globalCompositeOperation = 'lighter'; c.lineWidth = 2;
-    for (const b of S.eb) {
-      c.globalAlpha = 0.45; c.fillStyle = b.color; c.beginPath(); c.arc(b.x, b.y, b.r, 0, TAU); c.fill();
-      c.globalAlpha = 1; c.strokeStyle = b.color; c.stroke();
-      c.fillStyle = '#ffffff'; c.beginPath(); c.arc(b.x, b.y, b.r * 0.38, 0, TAU); c.fill();
-
-    }
+    /* Gegnergeschosse zuoberst und immer lesbar: Form und Farbe in enemy-shots.js */
+    gfx.drawEnemyBeams(c, t);
+    gfx.drawEnemyShots(c, t);
     c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
 
     /* Schadenszahlen + Banner */

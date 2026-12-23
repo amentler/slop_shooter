@@ -113,6 +113,9 @@ Reihenfolge = Ladereihenfolge in `index.html`. Eine Datei darf **beim Laden** nu
 | `js/game/status.js` (C2) | Zustände und Reaktionen an Gegnern. | Waffen |
 | `js/game/enemies.js` | Wellen, Erzeugen, Bewegung (`game.AI`), Feuer (`game.FIRE`), Gegnergeschosse, Zusammenstoß. | Gegner |
 | `js/game/bosses.js`, `js/game/elites.js` (G4) | Bosse (`game.BOSS_AI`); Zwischengegner (`game.ELITE_AI`). | Gegner |
+| `js/game/hits.js`, `js/game/enemy-weapons.js` | Trefferflächen aus Teilen; Spielerwaffen bei Gegnern, Strahlen (`S.ebeams`), Beute der Träger (`GEGNER.md` 8). | Gegner |
+| `js/gfx/enemy-art.js`, `boss-art.js`, `enemy-shots.js` | Gestalt der Gegner (`gfx.art`), der Bosse und ihrer Geschosse. | Gegner |
+| `js/data/arms.js`, `encounters.js`, `js/model/foes.js` | Werte der Gegnerwaffen, zusätzliche Wellen, Beute-Regel. | Gegner |
 | `js/game/terrain.js` | Gelände als Spielregel, Kollision. | Gegner |
 | `js/game/pilot.js`, `js/game/fxdemo.js` (U3) | Simulations-Pilot; Effekt-Prüfhilfen `fxDemo`, `fxBench`, `fxStats`. | Kern |
 | `js/ui/shell.js` | Bildschirmwechsel, Hinweis, Aktionsverteiler (`data-act`), Pause- und Missionsende-Fenster, HTML-Helfer `SP.ui.h`. | Kern |
