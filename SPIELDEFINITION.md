@@ -291,7 +291,7 @@ Skills [V]:
 - [A] Es gibt Geräte für Antrieb (Tempo, Wendigkeit), Schild (Kapazität, Aufladen), Energie, Panzerung, Kühlung, Reparatur, Traktorstrahl und Co-Pilot-Sitz.
 - [A] Jede Waffe hat einen eigenen Kühlplatz für einen Waffenkühler, der Energie braucht.
 
-### Entworfen: Ausrüstung als Gegenstände
+### Entworfen: Ausbau der Geräte
 
 [V] Maßgeblich ist `WERKSTATT.md`, Abschnitt 5 (Formel, Varianten, Besitz, Umwandlung alter Spielstände), mit diesen Festlegungen:
 
@@ -302,23 +302,37 @@ Skills [V]:
 | Waffenkühler | ist ein Gegenstand in der Kühlerfassung des Waffenplatzes |
 | Varianten | jede Fassung nimmt jede Variante ihrer Kategorie auf, zum Beispiel Kapazitätsgenerator oder Schnelllader |
 
-### Gebaut: Zusatzgeräte im Hangar
+### Gebaut: Geräte als Gegenstände im Dock
 
-Bis dahin gilt die alte Lösung, die von den Anforderungen oben abweicht: Zusatzgeräte werden im Hangar in feste Plätze gekauft und dort gegen Credits bis Stufe 4 aufgewertet.
+Geräte liegen als Gegenstände im Lager und stecken in Fassungen am Schiff. Eine leere Fassung antippen heißt: passendes Gerät aus dem Lager einbauen oder gleich kaufen. Ausbauen und Umstecken kosten nichts.
 
-| Gerät | Platz 1 | Platz 2 | Preis [V] | Vanguard | Phantom | Corsair | Aegis |
-|---|---|---|---|---|---|---|---|
-| Booster | +15 % Tempo | +45 % Wendigkeit | 2 500 / 5 000 | 1 | 2 | 2 | 0 |
-| Schildgenerator | +50 % Schild | lädt 80 % schneller | 3 000 / 6 000 | 1 | 0 | 1 | 2 |
-| Energiegenerator | Erzeugung ×2 | Erzeugung ×3 | 2 500 / 5 000 | 0 | 1 | 2 | 2 |
-| Panzerplatte | +40 % Hülle | +80 % Hülle | 3 000 / 6 000 | 0 | 0 | 1 | 2 |
-| Kühler | +40 % Wärmeabfuhr | +80 % Wärmeabfuhr | 3 000 / 6 000 | 0 | 0 | 2 | 2 |
-| Reparaturmodul | 2 Hülle/s | – | 4 000 | 0 | 0 | 1 | 1 |
-| Traktorstrahl | 3-fache Einsammelweite | – | 2 000 | 0 | 1 | 1 | 0 |
-| Co-Pilot-Sitz | eigener Waffenplatz | – | 15 000 | 0 | 0 | 1 | 1 |
-| Waffenkühler (je Waffenplatz) | −40 % Hitze der Waffe, bis −70 % | – | 2 000 | ja | ja | ja | ja |
+- [V] Rechnung: (Grundwert + Summe der x) × (1 + Attributbonus × (1 + Summe der y)). Jede Stufe eines Geräts bringt y = 0,5 für das passende Attribut.
+- [V] Mehrere gleiche Geräte sind möglich; das erste Exemplar kostet den ersten Preis, jedes weitere den zweiten.
+- [V] Aufwerten gegen Credits bis Stufe 4 bleibt vorerst: Stufe n auf n+1 kostet erster Preis × 1,7^(n−1). Freie Geräte lassen sich für 50 % verkaufen.
+- [V] Ein Gerät darf in mehreren Schiffen eingetragen sein, weil immer nur eines fliegt. Beim ersten Flug mit einem neuen Schiff ziehen die passenden Geräte mit um.
 
-- [V] Je Gerätestufe wirkt das passende Attribut um 50 % seiner Grundwirkung stärker. Die Aufwertung von Stufe n auf n+1 kostet Preis × 1,7^(n−1).
+| Gerät (Fassung) | +x | Preis [V] |
+|---|---|---|
+| Schubdüse (Antrieb) | +42 Tempo | 2 500 / 5 000 |
+| Manöverdüse (Antrieb) | +0,45 Wendigkeit | 5 000 |
+| Kapazitätsgenerator (Schild) | +30 Schild | 3 000 / 6 000 |
+| Schnelllader (Schild) | +7,2 Schild/s, lädt 0,9 s früher | 6 000 |
+| Energiegenerator (Energie) | +10 Energie/s, +50 Speicher | 2 500 / 5 000 |
+| Panzerplatte (Panzerung) | +50 Hülle | 3 000 / 6 000 |
+| Kühler (Kühlung) | +7,6 Wärmeabfuhr | 3 000 / 6 000 |
+| Reparaturmodul (Reparatur) | 2 Hülle/s, je Stufe +1 | 4 000 |
+| Traktorstrahl (Traktor) | dreifache Einsammelweite | 2 000 |
+| Co-Pilot-Sitz (Kanzel) | eigener Waffenplatz | 15 000 |
+| Waffenkühler (je Waffenplatz) | −40 % Hitze der Waffe, bis −70 % | 2 000 |
+
+| Fassungen | Antrieb | Schild | Energie | Panzerung | Kühlung | Reparatur | Traktor | Kanzel |
+|---|---|---|---|---|---|---|---|---|
+| Vanguard | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Phantom | 2 | 0 | 1 | 0 | 0 | 0 | 1 | 0 |
+| Corsair | 2 | 1 | 2 | 1 | 2 | 1 | 1 | 1 |
+| Aegis | 0 | 2 | 2 | 2 | 2 | 1 | 0 | 1 |
+
+- [V] Alte Spielstände werden beim Laden einmalig umgewandelt; jedes Gerät behält Stufe und Platz, auch in geparkten Schiffen. Waffenkühler ohne nutzbaren Platz liegen im Lager.
 
 ### Energie
 
@@ -367,6 +381,7 @@ Bis dahin gilt die alte Lösung, die von den Anforderungen oben abweicht: Zusatz
 
 - [A] Wingmen sind dauerhaft, vorerst rudimentär.
 - [V] Ein zerstörter Wingman fehlt nur für den Rest der Mission; danach sind wieder alle dauerhaft gesammelten da. So gelten beide Anforderungen, „dauerhaft" und „wird zerstört".
+- [V] Gebaut: Beim Einsammeln meldet das Spiel „Neuer Wingman, bleibt dauerhaft"; im Dock stehen die Wingmen neben dem Schiff.
 - [V] Höchstens vier Wingmen für alle Schiffe. Sie kommen als seltener Drop.
 - [V] Entworfen: Wingmen sind auch kaufbar, für 10 000 / 25 000 / 60 000 / 150 000 (`WIRTSCHAFT.md`, Abschnitt 2.7).
 
@@ -470,7 +485,7 @@ Rezepte sind nicht gebaut; die Werkstatt zeigt noch alle Fusionen.
 | Frage | Festlegung [V] |
 |---|---|
 | unbekannte, aber gültige Kombination | Die Werkbank zeigt „passt zusammen, Ergebnis unbekannt" (`WAFFEN.md`, `CRAFTING.md`). |
-| ungültige Kombination | Sie wird mit Begründung abgelehnt; nichts wird verbraucht. |
+| ungültige Kombination | [A] Das Spiel meldet nur „Kombination nicht möglich", vorerst ohne Tipps; nichts wird verbraucht. Auch die Kacheln verraten vorher nichts: Nur nächste Stufen und bekannte Rezepte sind gekennzeichnet. |
 | Rezept beim Händler | Die Kachel zeigt das Ergebnis; die Zutaten bleiben bis zum Kauf verdeckt (`WERKSTATT.md`). |
 | Rückfrage vor einer Fusion | entfällt, weil Fusion kostenlos und umkehrbar ist (`WERKSTATT.md`). |
 
@@ -511,10 +526,10 @@ Rezepte sind nicht gebaut; die Werkstatt zeigt noch alle Fusionen.
 
 | Bereich | Gebaut [V] | Entworfen [V] |
 |---|---|---|
-| Schiffsbucht | großes Schiff, Waffenfassungen, Kanzel, Feuerkegel in Schussrichtung, Kennzahlen, Schiffswechsel | Ausrüstung am Schiff, Schussbahnen, Probefeuer |
-| Lager | Raster aus Waffen und Waffen-Upgrades | ein Raster für allen Besitz mit Filtern |
+| Schiffsbucht | großes Schiff, Waffenfassungen, Kanzel, Feuerkegel in Schussrichtung, Kennzahlen, Schiffswechsel, Gerätefassungen, Wingmen | Schussbahnen, Probefeuer |
+| Lager | je ein Raster für Waffen mit Upgrades und für Geräte | ein Raster für allen Besitz mit Filtern |
 | Werkbank | Liste aller Fusionen | zwei Zutaten und Ergebnis, Rezeptbuch |
-| Händler | Basiswaffen der Stufe 1 | Geräte, höhere Stufen, zehn Rezepte, Verkauf mit Rückkauf |
+| Händler | Basiswaffen der Stufe 1, Geräte | höhere Stufen, zehn Rezepte, Verkauf mit Rückkauf |
 | Pilotenleiste | – | Attribute kaufen |
 
 [V] Ziehen und Ablegen; alles geht auch durch Antippen:
@@ -532,7 +547,7 @@ Aufteilung für Handy, Tablet und PC sowie die weitere Bedienung: `WERKSTATT.md`
 
 ### Hangar
 
-- [V] Entworfen: Der Hangar dient nur noch dem Vergleichen, Kaufen und Wählen von Schiffen. Gebaut enthält er noch Ausrüstung und Attribute.
+- [V] Entworfen: Der Hangar dient nur noch dem Vergleichen, Kaufen und Wählen von Schiffen. Gebaut enthält er dazu noch die Attribute; die Ausrüstung liegt in der Werkstatt.
 
 ### Testgelände
 
