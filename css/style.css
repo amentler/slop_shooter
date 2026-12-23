@@ -305,10 +305,10 @@ body.dragging [data-drop]:not([data-drop="inv"]) { border-style: dashed; }
 .dock.narrow:has(.detail.waffe) .dock-bay { flex-basis: clamp(195px, 26vh, 300px); }
 .dock.narrow .detail.waffe { max-height: min(100%, max(275px, 76%)); }
 .dock.narrow .detail.waffe .btns:first-of-type { margin: 6px 0 4px; }
-.dock.narrow .detail .uprow { margin: 4px -34px 4px 0; }
-.dock.narrow .detail .uprow.two { display: grid; grid-template-columns: 1fr auto auto; gap: 0 6px; }
-.dock.narrow .uprow.two b { align-self: end; } .dock.narrow .uprow.two .dim { grid-area: 2 / 1; min-width: 0; align-self: start; line-height: 1.2; }
-.dock.narrow .uprow.two .btn { grid-row: 1 / 3; }
+.dock .detail .uprow { margin: 4px -34px 4px 0; }
+.dock .detail .uprow.two { display: grid; grid-template-columns: 1fr auto auto; gap: 0 6px; }
+.dock .uprow.two b { align-self: end; } .dock .uprow.two .dim { grid-area: 2 / 1; min-width: 0; align-self: start; line-height: 1.2; }
+.dock .uprow.two .btn { grid-row: 1 / 3; }
 /* beim Ziehen weicht das Blatt: das Raster darunter ist dann ganz als Ziel zu sehen */
 body.dragging .dock.narrow .detail, body.dragging .dock.short .detail { display: none; }
 .dock.mid:not(.short) .detail { flex: 0 0 236px; border-top: 1px solid rgba(var(--c-main-rgb),.2); }
