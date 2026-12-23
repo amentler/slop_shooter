@@ -95,13 +95,14 @@
     const old = s.slots, n = SP.SHIPS[id].slots;
     let list = s.ships[id].slots;
     if (!Array.isArray(list)) {
+      SP.takeGear(s.ship, id);   // auch die Geräte ziehen beim ersten Flug mit um (js/model/items.js)
       list = old.map(function () { return null; });
       old.slice(0, SP.SHIPS[s.ship].slots).forEach(function (k) {
         if (!k) return;
         for (let j = 0; j < n; j++) if (!list[j] && !SP.mountWhy(id, j, k)) { list[j] = k; return; }
         left.push(k);
       });
-      if (SP.hasCopilot() && old[CO]) { if (s.ships[id].eq.copilot > 0) list[CO] = old[CO]; else left.push(old[CO]); }
+      if (SP.hasCopilot() && old[CO]) { if (SP.fitCount(id, 'copilot') > 0) list[CO] = old[CO]; else left.push(old[CO]); }
     }
     s.ships[s.ship].slots = old.slice();
     delete s.ships[id].slots;
@@ -129,7 +130,7 @@
     return true;
   }
   /* Co-Pilot: eigener Waffenplatz, nur wenn das aktuelle Schiff einen gekauften Co-Pilot-Sitz hat. */
-  SP.hasCopilot = function () { return SP.save.ships[SP.save.ship].eq.copilot > 0; };
+  SP.hasCopilot = function () { return SP.fitCount(SP.save.ship, 'copilot') > 0; };
   SP.coSlot = function () { return SP.hasCopilot() ? SP.save.slots[CO] : null; };
   SP.equipCo = function (k) {
     if (!SP.hasCopilot() || !SP.invCount(k)) return false;
@@ -249,7 +250,7 @@
   SP.spareCount = function (k) {
     let most = SP.invCount(k) - SP.freeCount(k);
     parked(function (id, list) {
-      const n = SP.SHIPS[id].slots, co = SP.save.ships[id].eq.copilot > 0;
+      const n = SP.SHIPS[id].slots, co = SP.fitCount(id, 'copilot') > 0;
       most = Math.max(most, list.filter(function (x, i) { return x === k && (i < n || (i === CO && co)); }).length);
     });
     return Math.max(0, SP.invCount(k) - most);

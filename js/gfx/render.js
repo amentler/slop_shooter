@@ -193,7 +193,7 @@
       const b = S.banner;
       c.globalAlpha = Math.min(1, b.life * 2) * (b.warn ? 0.6 + 0.4 * Math.sin(t * 14) : 1);
       c.fillStyle = b.warn ? '#ff5566' : '#bfeaff';
-      c.font = '700 24px system-ui, sans-serif';
+      c.font = '700 ' + (b.px || 24) + 'px system-ui, sans-serif';
       c.fillText(b.txt, W / 2, V.H * 0.36);
     }
     c.globalAlpha = 1;
