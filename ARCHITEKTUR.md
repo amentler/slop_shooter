@@ -122,7 +122,7 @@ Reihenfolge = Ladereihenfolge in `index.html`. Eine Datei darf **beim Laden** nu
 | `js/data/arms.js`, `encounters.js`, `js/model/foes.js` | Werte der Gegnerwaffen, zusätzliche Wellen, Beute-Regel. | Gegner |
 | `js/game/terrain.js` | Gelände als Spielregel, Kollision. | Gegner |
 | `js/game/pilot.js`, `js/game/fxdemo.js` (U3) | Simulations-Pilot; Effekt-Prüfhilfen `fxDemo`, `fxBench`, `fxStats`. | Kern |
-| `js/ui/shell.js` | Bildschirmwechsel, Hinweis, Aktionsverteiler (`data-act`), Pause- und Missionsende-Fenster, HTML-Helfer `SP.ui.h`. | Kern |
+| `js/ui/shell.js` | Bildschirmwechsel, Hinweis, Aktionsverteiler (`data-act`), Knöpfe im Flug je Finger, Pause- und Missionsende-Fenster, HTML-Helfer `SP.ui.h`. | Kern |
 | `js/ui/hud.js` | HUD im Flug. | Kern (einzelne Aufgaben sperren es) |
 | `js/ui/views.js` | Ansichten Kampagne, Hangar, Spielstand. | Hangar: Schiffe; Kampagne: Gegner; Spielstand: Kern |
 | `js/ui/hangar.js` | Hangar: Klassen, Vergleich, Kauf, Wechsel; Reiter Ausbau. | Schiffe |
