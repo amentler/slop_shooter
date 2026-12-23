@@ -19,4 +19,14 @@
        Nur Anzeige – auf sehr schmalen Handys wird größer gezeichnet als oben eingestellt. */
     min: { foeShot: 10, coin: 7, drop: 20, text: 10 }
   };
+  /* Licht am eigenen Schiff: Abschuss und Effekte dürfen es nicht überstrahlen. */
+  SP.GLANZ = {
+    muendung: 1,     // Helligkeit des Mündungsfeuers (0 = aus)
+    takt: 0.2,       // s: erst nach dieser Pause ist ein Abschuss voll hell; schnellere Folgen werden dunkler, kleiner, kürzer
+    gesamt: 1.6,     // so viele volle Mündungsfeuer leuchten höchstens zugleich, alle Waffen zusammen; Strahlen zählen ebenso
+    schiff: 0.92,    // so weit wird Licht über dem Schiffsumriss weggenommen (0 = nichts, 1 = ganz)
+    hof: 0.5,        // dasselbe weich im Umkreis des Schiffs
+    bloom: 0.6,      // um diesen Anteil schwächeres Überstrahlen (Bloom) am Schiff
+    super: 0.18      // s: so lange darf eine Superwaffe beim Auslösen das Schiff überstrahlen
+  };
 })();

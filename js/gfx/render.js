@@ -5,7 +5,7 @@
   const SP = window.SP, FX = SP.fx, gfx = SP.gfx, V = gfx.view, W = V.W, TAU = Math.PI * 2;
   const SHAPES = gfx.SHAPES, poly = gfx.poly, neon = gfx.neon, drawShot = gfx.drawShot, drawBeam = gfx.drawBeam;
   const K = SP.SIZE, KS = K.ship, KD = K.drop;   // Größenfaktoren (js/data/size.js)
-  let stage, cv, ctx, bl = [];
+  let stage, cv, ctx, bl = [], dim = 0;   // dim = Schwächung des Bloom am Schiff
   /* Schriftgröße im Flug: px Spieleinheiten, aber nie unter SP.SIZE.min.text Bildpunkten am Gerät */
   const type = function (px) { return Math.max(px, K.min.text / V.cssScale).toFixed(1) + 'px system-ui, sans-serif'; };
 
@@ -122,6 +122,31 @@
     c.globalAlpha = 1;
   }
 
+  function hull(c, t) {
+    const S = SP.game.S, p = S.p;
+    c.globalAlpha = p.skill === 'phase' ? 0.4 : (p.inv > 0 && (t * 30 | 0) % 2 ? 0.5 : 1);
+    gfx.drawShip(c, S.shipId, p.x, p.y, KS, t, p.bank); c.globalAlpha = 1;
+  }
+  /* Das eigene Schiff vor allen Effekten (SP.GLANZ): In der Leuchtschicht wird sein Umriss ausgespart, ohne WebGL wird es noch
+     einmal gezeichnet; der Bloom ist dort schwächer. Beim Auslösen einer Superwaffe darf es kurz überstrahlen. */
+  function clearHull(c, t) {
+    const S = SP.game.S, p = S.p, L = gfx.leucht, Q = SP.GLANZ; let k = 1;
+    for (const w of S.weapons) if (w.charge && w.tier > 1 && w.flashT > 0.22 - Q.super) k = Math.min(k, 1 - 0.75 * (w.flashT - 0.22 + Q.super) / Q.super);
+    L.daempfen(p.x, p.y, 34 * KS, Q.bloom * k); dim = Q.bloom * k;
+    if (L.webgl()) {
+      const s = SHAPES[S.shipId], z = KS * 1.12;
+      L.aussparen(function (q) {
+        FX.glow(q, p.x, p.y, 20 * KS, '#ffffff', Q.hof * k);
+        q.globalAlpha = Q.schiff * k; q.beginPath(); q.moveTo(p.x + s[0] * z, p.y + s[1] * z);
+        for (let i = 2; i < s.length; i += 2) q.lineTo(p.x + s[i] * z, p.y + s[i + 1] * z);
+        q.closePath(); q.fill();
+      });
+      return;
+    }
+    c.globalCompositeOperation = 'source-over'; FX.glow(c, p.x, p.y, 18 * KS, '#03040b', Q.schiff * k); hull(c, t);
+    c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
+  }
+
   /* ---------- Rendering ---------- */
   function render() {
     const S = SP.game.S;
@@ -142,8 +167,7 @@
     if (!p.dead) {
       drawAim(c);
       drawCharge(gfx.leucht.stift(c), t);
-      c.globalAlpha = p.skill === 'phase' ? 0.4 : (p.inv > 0 && (t * 30 | 0) % 2 ? 0.5 : 1);
-      gfx.drawShip(c, S.shipId, p.x, p.y, KS, t, p.bank);
+      hull(c, t);
       for (const w of S.wings) {
         poly(c, SHAPES.phantom, w.x, w.y, 0.5 * KS, 0); neon(c, S.ship.color, 1.5, 0.3);
       }
@@ -196,12 +220,14 @@
     c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
     gfx.leucht.start(c);   // Leuchtscheiben und Funken ab hier gesammelt (js/gfx/leucht.js)
     const licht = gfx.leucht.stift(c);   // zeichnet dieselben Formen in die Leuchtschicht
-    for (const bm of S.beams) drawBeam(licht, bm, t);
-    if (!p.dead) for (const w of S.weapons) if (w.mz > t) FX.drawMuzzle(c, w, p.x + w.mx * KS, p.y + w.my * KS, t);   // Mündungsfeuer
+    const bq = Math.min(1, SP.GLANZ.gesamt / S.beams.length), mq = FX.muzzleShare(S.weapons, t);   // viele Mündungen teilen sich das Licht
+    for (const bm of S.beams) { bm.mq = bq; drawBeam(licht, bm, t); }
+    if (!p.dead) for (const w of S.weapons) if (w.mz > t) FX.drawMuzzle(c, w, p.x + w.mx * KS, p.y + w.my * KS, t, mq);   // Mündungsfeuer
     for (const b of S.pb) drawShot(licht, b, t);
     FX.draw(c, S.eb.length, p.x, p.y);
     gfx.leucht.ende(c);
     FX.drawRings(c);
+    if (!p.dead) clearHull(c, t);   // ab hier liegt nichts Eigenes mehr über dem Schiff
     gfx.drawArmTells(c, t);   // Ankündigungen der Gegnerwaffen über allen Effekten
     /* Gegnergeschosse zuoberst und immer lesbar: Form und Farbe in enemy-shots.js */
     gfx.drawEnemyBeams(c, t);
@@ -234,6 +260,8 @@
       x.globalCompositeOperation = 'lighter'; x.globalAlpha = a; x.drawImage(q.c, 0, 0, w, h);
     };
     add(bl[2], bl[3], 0.5, 0.45); add(bl[1], bl[2], 0.5, 1);
+    const p = SP.game.S.p, q = bl[1];
+    if (!p.dead && dim > 0) { const s = q.c.width / W, r = 34 * KS * s, x = (p.x + V.sx) * s, y = (p.y + V.sy) * s; q.x.globalCompositeOperation = 'source-over'; q.x.globalAlpha = dim; q.x.drawImage(gfx.leucht.bild('#000000'), x - r, y - r, r * 2, r * 2); }
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 1;
     ctx.drawImage(bl[1].c, 0, 0, cv.width, cv.height);

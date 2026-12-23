@@ -508,22 +508,31 @@
       if (p) { p.r0 = 2.2; p.r1 = 1.2; p.ramp = RAMP['1' + c2] || (RAMP['1' + c2] = [c2]); p.a = 0.9; }
     }
   });
-  /* Mündungsfeuer: merkt Zeitpunkt und Richtung an der Waffe; Projektilwaffen werfen 2 Funken nach vorn. */
+  /* Mündungsfeuer: merkt Zeitpunkt, Richtung und Stärke an der Waffe (w.mz, mzA, mg). Die Stärke folgt der Pause seit dem
+     vorigen Schuss (SP.GLANZ.takt): Einzelschüsse blitzen kräftig, bei schneller Folge bleibt das Licht je Sekunde begrenzt. */
+  const GL = SP.GLANZ;
   fx.muzzle = at(K.hit, function (w, x, y, a, t) {
-    w.mz = t + (w.form === 'flame' ? 0.1 : 0.06); w.mzA = a;
+    w.mg = Math.max(0.15, Math.min(1, w.mt === undefined ? 1 : (t - w.mt) / GL.takt)); w.mt = t;
+    w.md = (w.form === 'flame' ? 0.1 : 0.06) * (0.6 + 0.4 * w.mg); w.mz = t + w.md; w.mzA = a;
     if (mute || w.form === 'flame') return;
-    sparks(x, y, 2, 140, 300, 0.08, 0.16, w.rb ? '#ffffff' : w.color, a, 0.35, 0.3);
+    const n = w.mg >= 1 ? 2 : fxRand() < 2 * w.mg ? 1 : 0;
+    if (n) sparks(x + Math.cos(a) * 4, y + Math.sin(a) * 4, n, 140, 300, 0.08, 0.16, w.rb ? '#ffffff' : w.color, a, 0.35, 0.3);
   });
-  fx.drawMuzzle = function (c, w, x, y, t) {
+  const glut = function (w, t) { return w.mz > t ? w.mg * Math.min(1, (w.mz - t) / w.md) : 0; };
+  /* Anteil, der jedem Mündungsfeuer bleibt, wenn viele zugleich leuchten */
+  fx.muzzleShare = function (ws, t) { let s = 0; for (const w of ws) s += glut(w, t); return s > GL.gesamt ? GL.gesamt / s : 1; };
+  /* Das Licht sitzt ganz vor der Mündung und strahlt nach vorn. */
+  fx.drawMuzzle = function (c, w, x, y, t, share) {
     c = LEUCHT.stift(c);
-    const flame = w.form === 'flame', k = Math.max(0, Math.min(1, (w.mz - t) / (flame ? 0.1 : 0.06)));
-    if (!(k > 0)) return;
-    const col = w.rb ? '#ffffff' : w.color, c2 = w.c2 || '#ffffff', a = w.mzA == null ? -Math.PI / 2 : w.mzA;
-    if (flame) { fx.glow(c, x + Math.cos(a) * 4, y + Math.sin(a) * 4, (7 + 3 * fxRand()) * K.hit, c2, 0.75); c.globalAlpha = 1; return; }
-    const ux = Math.cos(a), uy = Math.sin(a), q = K.hit, L = (20 * k + 4) * q, h = 3.5 * q;
-    fx.glow(c, x, y, (5 + 6 * k) * q, col, 0.8);
-    c.globalAlpha = 0.9 * k; c.fillStyle = c2;
-    c.beginPath(); c.moveTo(x - uy * h, y + ux * h); c.lineTo(x + ux * L, y + uy * L); c.lineTo(x + uy * h, y - ux * h); c.closePath(); c.fill();
+    const k = glut(w, t) / (w.mg || 1), s = w.mg * (share || 1) * GL.muendung;
+    if (!(k > 0) || !(s > 0)) return;
+    const flame = w.form === 'flame', col = w.rb ? '#ffffff' : w.color, c2 = w.c2 || '#ffffff', a = w.mzA == null ? -Math.PI / 2 : w.mzA;
+    const ux = Math.cos(a), uy = Math.sin(a), q = K.hit * (0.65 + 0.5 * w.mg), r = (flame ? 7 + 3 * fxRand() : 5 + 6 * k) * q, L = (20 * k + 4) * q, h = 3.5 * q;
+    fx.glow(c, x + ux * r, y + uy * r, r, flame ? c2 : col, (flame ? 0.75 : 0.85) * s);
+    if (!flame) {
+      c.globalAlpha = 0.95 * k * s; c.fillStyle = c2;
+      c.beginPath(); c.moveTo(x - uy * h, y + ux * h); c.lineTo(x + ux * L, y + uy * L); c.lineTo(x + uy * h, y - ux * h); c.closePath(); c.fill();
+    }
     c.globalAlpha = 1;
   };
 

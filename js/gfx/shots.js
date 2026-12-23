@@ -121,7 +121,7 @@
       }
     }
     const jit = SP.fx.rand();
-    SP.fx.glow(c, ox, oy, (7 + 3 * jit) * z, c2, 0.85);                                   // Mündung
+    SP.fx.glow(c, ox + ux * 6 * z, oy + uy * 6 * z, (7 + 3 * jit) * z, c2, 0.85 * (bm.mq || 1));   // Mündung; mq = Anteil bei mehreren Strahlen
     SP.fx.glow(c, ex, ey, (3 * bm.half + 8 * z) * z * (0.85 + 0.3 * jit), col, 0.8);         // Einschlag: farbiger Hof, heller Kern
     SP.fx.glow(c, ex, ey, (1.5 * bm.half + 4 * z) * z * (0.85 + 0.3 * jit), c2, 0.95);
   }
