@@ -378,6 +378,10 @@ body.dragging .dock.narrow .detail, body.dragging .dock.short .detail { display:
 .box h2 { letter-spacing: .14em; text-transform: uppercase; color: var(--c-text-hi); text-shadow: 0 0 12px var(--c-main); }
 .box.win { border-color: var(--c-hull); } .box.win h2 { text-shadow: 0 0 12px var(--c-hull); }
 .box.lose { border-color: var(--c-danger); } .box.lose h2 { text-shadow: 0 0 12px var(--c-danger); }
+/* lange Fundliste: nur der Bericht rollt, Überschrift und Knöpfe bleiben im Bild (im Querformat notfalls das ganze Fenster) */
+.box, .box .bericht { scrollbar-width: thin; scrollbar-color: var(--c-main) transparent; }
+.box { max-height: calc(100% - 24px); overflow-y: auto; touch-action: pan-y; } .box > * { flex: none; }
+.box .bericht { flex: 0 1 auto; min-height: 84px; overflow-y: auto; touch-action: pan-y; overscroll-behavior: contain; }
 
 
 /* ===== 8 Testgelände ===== */
