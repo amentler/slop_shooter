@@ -1092,8 +1092,8 @@ s.recipes = {}; s.offer = []; SP.recipeList().slice(7).forEach(function (id) { S
     const W_u2 = tap('.b-sock[data-arg="b"]') && all$('.b-sock.full') === 1 && tap('[data-act="benchTile"][data-arg="gewehr:1"]') && all$('.b-out.s-unknown') === 1 && n('laser:1') === 1 && n('gewehr:1') === 1;
     const W_u3 = tap('.b-act [data-act="benchGo"]');
     ok('W Werkbank: Tipp-Tipp legt auf, Antippen legt zurück, Ungültiges ist begründet, „?" bis zum Bauen, dann Enthüllung', W_u0 && W_u1 && W_u1b && W_u2 && W_u3 && n('rail:1') === 1 && SP.knows('rail') && all$('.fit.fresh') === 1 && all$('.b-sock.full') === 0);
-    s.completed = { 0: 1 }; SP.ui.wsTab('kaufen');
-    const W_k0 = tap('.recs.built [data-act="pickRecipe"][data-arg="rail"]') && bench.state().shop === 'waffen' && all$('.recs.built .tile') === 1 && all$('[data-act="devRecipe"]') === 0 && document.querySelector('.b-count').textContent.indexOf('1 von ' + SP.recipeList().length) === 0;
+    s.completed = { 0: 1 }; SP.ui.wsTab('meine');
+    const W_k0 = tap('.recs.built [data-act="pickRecipe"][data-arg="rail"]') && bench.state().shop === 'meine' && all$('.recs.built .tile') === 1 && all$('[data-act="devRecipe"]') === 0 && document.querySelector('.b-count').textContent.indexOf('1 von ' + SP.recipeList().length) === 0;
     s.credits = 9000; s.completed = { 0: 1 }; SP.ui.render();
     const W_k1 = all$('.b-pick') === 1 && document.querySelector('.recs.built .t-price').textContent.indexOf(String(MD.laser.price + MD.gewehr.price).slice(0, 1)) >= 0 && tap('[data-act="pickLvl"][data-arg="1"]') && bench.state().pick.lvl === 2 && tap('[data-act="pickLvl"][data-arg="-1"]');
     const W_k2 = tap('[data-act="pickBuild"]') && n('rail:1') === 2 && s.credits === 9000 - MD.laser.price - MD.gewehr.price;

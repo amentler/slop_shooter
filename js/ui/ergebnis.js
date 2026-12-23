@@ -52,7 +52,7 @@
   F.html = function () {
     if (!S) return '';
     const p = SP.parseKey(S.key), d = SP.MODULES[p.id], sits = S.slot >= 0, v = values(S.key, S.slot), line = H.weaponLine(S.key).split(' · ');
-    const head = S.fresh ? 'Neues Rezept entdeckt' : S.kind === 'level' ? 'Eine Stufe höher' : S.kind === 'wahl' ? 'Einbauen' : 'Gebaut';
+    const head = S.fresh ? 'Neu entdeckt' : S.kind === 'level' ? 'Eine Stufe höher' : S.kind === 'wahl' ? 'Einbauen' : 'Gebaut';
     const cls = anim ? ' neu' : ''; anim = false;
     let h = '<section class="fit' + cls + (S.fresh ? ' fresh' : '') + '" role="dialog" aria-label="' + esc(head + ': ' + name(S.key)) + '" style="--tint:' + esc(d.color) + '">' +
       '<button class="x" data-act="fitStore" aria-label="Schließen">✕</button><div class="fit-h"><div class="fit-ic">' + icon(S.key) + '<i class="b-lv">' + p.lvl + '</i></div><div class="grow"><small>' + head + '</small>' +
@@ -60,6 +60,7 @@
       '<p class="fit-e">' + [line[0]].concat(line.slice(1).filter(function (x) { return !/^(Schaden|DPS|Hitze) |\d\/s$/.test(x) || /^Brand/.test(x); })).slice(0, 4).join(' · ').replace(/ \(.*?\)/g, '') + '</p></div></div>';   // fit-e: Platz der Eigenschaftssymbole (WAFFEN.md, BAU-0)
     const more = btn('fitMore', '', 'Weiter kombinieren'), undo = S.parts && SP.undoKind() === 'craft' ? btn('fitUndo', '', 'Rückgängig') : '';
     if (S.parts && S.parts.some(function (k) { const q = SP.parseKey(k); return q.rate + q.crit > 0; })) h += '<p class="fit-n">Eingebaute Upgrades der Zutaten liegen wieder im Lager.</p>';
+    if (S.fresh) h += '<div class="fit-r"><span>Rezept entdeckt, ab jetzt beim Händler.</span>' + btn('fitRecipe', '', 'Zum Rezept') + '</div>';
     if (sits) {
       h += '<div class="fit-b"><p class="fit-m"><b class="ok">✓ Eingebaut in ' + place(S.slot) + '</b>' + (S.leer.length ? ' <span class="warn">' + S.leer.map(place).join(', ') + (S.leer.length > 1 ? ' sind' : ' ist') + ' jetzt leer.</span>' : '') + '</p>' +
         (S.was ? '<p class="fit-c"><span>' + name(S.was) + ' → ' + name(S.key) + '</span>' + change(S.was, S.key, S.slot) + '</p>' : '') + '</div>' +
@@ -106,6 +107,8 @@
       if (!s) return;
       if (s.from === 'bank') UI.bench.put(s.key, 'a'); else UI.ws.combine(s.key, s.slot);
     },
+    /* Frisch entdeckt: zeigt das Rezept beim Händler; die gebaute Waffe bleibt, wo sie ist. */
+    fitRecipe: function () { if (S) UI.bench.showRecipe(SP.parseKey(S.key).id); },
     fitUndo: function () {
       const kind = SP.undoKind(), s = S, l = last;
       if (!SP.act.undo().ok) { toast('Das lässt sich nicht mehr zurücknehmen'); SP.audio.play('error'); return; }
