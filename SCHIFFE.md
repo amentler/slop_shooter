@@ -1,6 +1,6 @@
 # Schiffe – Konzept für 20 Schiffe
 
-Stand: 23.12.2026, Balancing-Agent. Nur Konzept, kein Code. Grundlage: `SP.SHIPS` und `SHAPES`/`SP.drawShip` im Stand von
+Stand: 23.12.2026, Balancing-Agent. Abschnitt 0 ist gebaut, der Rest Konzept. Grundlage: `SP.SHIPS` und `SHAPES`/`SP.drawShip` im Stand von
 main, `BALANCE.md` (Credit-Kurve), `ARCHITEKTUR.md` (Zielstruktur), `UIUX.md` (A5).
 
 Vorgabe des Auftraggebers, wörtlich: „erzeuge mehr schiffe. es sollten 20 sein und mit unterschiedlichen basiswerten bzgl.
@@ -10,8 +10,54 @@ Weiter gültig: höchstens 5 Waffenplätze, kein Kauf von Plätzen; Basis-Booste
 Basis-Energiegenerator sind fest eingebaut; Zusatzplätze je Art je nach Schiff; am Ende der zehn Missionen fliegt man „das
 höchste Schiff mit 5 Waffenplätzen".
 
-**Alle Werte sind gerechnet, nicht gemessen.** Die Kampfwerte unten sind eine Überschlagsrechnung; vor der Übernahme gehört
+**Alle Werte ab Abschnitt 1 sind gerechnet, nicht gemessen.** Die Kampfwerte unten sind eine Überschlagsrechnung; vor der Übernahme gehört
 jedes Schiff einmal durch die Kampagnenmessung (`tools/balance`, `m=fix&ship=…`).
+
+## 0. Gebauter Stand (acht Schiffe, 23.12.2026)
+
+Gebaut sind Stilett, Elster, Igel, Falke, Tandem, Salamander, Dynamo und Bollwerk; mit Vanguard, Phantom, Corsair und Aegis
+stehen zwölf Schiffe im Hangar. Für die acht gilt **diese Tabelle**, nicht das Konzept darunter: Die Werte sind auf den
+heutigen Stand umgerechnet (Vanguard Hülle 70, Tempo 320, Wendigkeit 1,3; Preise nach `WIRTSCHAFT.md`) und nach einer ersten
+Messung nachgestellt. Die Zeilen der übrigen Schiffe in Abschnitt 1 sind weiter Konzept in alten Einheiten.
+
+| Schiff (Kennung) | Preis | frei nach | Waffen | attrMax | hull | shield | regen | speed | agile | cool | dmg | rate | crit | Trefferkreis |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Stilett (`stilett`) | 12 000 | Start | 1 | 6 | 65 | 50 | 10 | 370 | 1,25 | 12 | 2,2 | 1,1 | 0,10 | 4 |
+| Elster (`sammler`) | 20 000 | Start | 2 | 6 | 80 | 60 | 10 | 340 | 1,25 | 15 | 1,2 | 1,05 | 0,05 | 5,5 |
+| Igel (`igel`) | 24 000 | Start | 2 | 6 | 125 | 45 | 8 | 255 | 1 | 16 | 1,2 | 1 | 0,05 | 7 |
+| Falke (`falke`) | 80 000 | 3 Missionen | 3 | 7 | 80 | 55 | 9 | 365 | 1,2 | 14 | 1,25 | 1,1 | 0,25 | 5 |
+| Tandem (`tandem`) | 95 000 | 3 Missionen | 2 + Co | 7 | 115 | 75 | 10 | 325 | 1,2 | 17 | 1,5 | 1,05 | 0,06 | 5 |
+| Salamander (`salamander`) | 105 000 | 3 Missionen | 3 | 7 | 115 | 60 | 9 | 300 | 1,15 | 26 | 1,2 | 1,25 | 0,05 | 6 |
+| Dynamo (`dynamo`) | 125 000 | 3 Missionen | 3 | 7 | 100 | 65 | 11 | 325 | 1,2 | 16 | 1,15 | 1,1 | 0,06 | 6 |
+| Bollwerk (`schildwall`) | 140 000 | 3 Missionen | 3 + Co | 7 | 80 | 120 | 14 | 280 | 1,05 | 18 | 1,4 | 1,1 | 0,05 | 7 |
+
+| Schiff | Antrieb | Schild | Energie | Panzer | Kühlung | Reparatur | Traktor | Kanzel | Waffen am Rumpf | Fähigkeit | Sekunden |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Stilett | 2 | 1 | 1 | – | – | – | 1 | – | Langrohr im Bug | Zielerfassung (`fokus`) | 16 |
+| Elster | 1 | 1 | 1 | – | 1 | – | 1 | – | zwei Zinken nach vorn | Magnetpuls (`magnet`) | 20 |
+| Igel | – | 1 | 1 | 2 | 1 | 1 | – | – | Bug, Drehturm (zielt selbst, Schaden ×0,8) | Schutzimpuls (`schild`) | 18 |
+| Falke | 2 | 1 | 1 | – | 1 | – | 1 | – | Bug, zwei Flügel 3° nach innen | Zielerfassung (`fokus`) | 16 |
+| Tandem | 1 | 1 | 1 | 1 | 1 | – | 1 | 1 | Bug, Heck (×1,5), Kanzel | Doppelschlag (`doppel`) | 14 |
+| Salamander | 1 | 1 | – | 1 | 2 | – | – | – | Bug, zwei Flanken 8° nach außen | Überladung (`overcharge`) | 16 |
+| Dynamo | 2 | 1 | 2 | 1 | 1 | 1 | 1 | – | Bug, zwei Generatorgondeln | Entladung (`entladung`) | 12 |
+| Bollwerk | 1 | 2 | 2 | – | 1 | – | – | 1 | Bug, Breitseiten links und rechts (×1,2), Kanzel | Schutzimpuls (`schild`) | 14 |
+
+- **Kennungen:** Elster heißt im Code `sammler`, Bollwerk `schildwall`, weil Gegner die Namen `elster` und `bollwerk` tragen.
+- **Fassungen:** höchstens zwei je Art und eine für Reparatur, Traktor und Kanzel. `WERKSTATT.md` 4.4 sieht für Igel,
+  Salamander, Dynamo und Bollwerk je einmal drei und für die Elster zwei Traktoren vor; das ist nicht gebaut.
+- **Sonderfelder:** `reach` 1,6 (Elster), `coDmg` 2 (Tandem), `gen` 1,6 (Dynamo) wie in 1.4; dazu `treff` (Trefferkreis),
+  `unlock` (Freischaltung) und die Platzart `turm`. Rechnung in `js/model/ship-traits.js`.
+- **Zielerfassung:** 4 s ist jeder Treffer kritisch. **Magnetpuls:** 3 s fliegt alles Einsammelbare im Bild heran, nahe
+  Geschosse werden einmal weggestoßen. **Doppelschlag** und **Entladung** ersetzen die Nova-Salve: Der Co-Pilot feuert 3 s lang
+  Paare von Suchgeschossen (zusammen doppelter Waffenschaden je Sekunde, auch ohne Sitz); Blitze treffen die acht nächsten
+  Gegner mit bis zu 1,5 s Waffenschaden, löschen Geschosse auf ihrem Weg und kosten 40 % des Energiespeichers.
+- **Dateien:** `js/data/ships-more.js`, `js/gfx/ship-art.js` (Gestalt), `js/game/skills.js`, `js/gfx/skills.js`,
+  `js/ui/hangar.js` (Klassen, Vergleich, Kauf), Prüfungen `js/tests/schiffe.js`.
+- **Messung** mit den neuen Gegnern (guter Pilot, je 8 Flüge). Einstieg, Waffen Stufe 2 ohne Geräte, Siege in M2 / M3 / M4:
+  Vanguard 8 / 3 / 4, Phantom 8 / 6 / 7, Stilett 8 / 7 / 3, Elster 8 / 6 / 6, Igel 8 / 7 / 6. Mittelklasse voll ausgebaut mit Waffen
+  Stufe 3: alle Flüge in M5 und M6 gewonnen; mittlere Zeit in M6 Tandem 164 s, Falke 167 s, Dynamo 180 s, Salamander 185 s,
+  Bollwerk 195 s, zum Vergleich Corsair 183 s, Aegis 167 s. Der schwache Pilot gewinnt M5 mit der Mittelklasse in 0 bis 1 von
+  8 Flügen, mit der Corsair in 2, mit der Aegis in 8. Feinabstimmung nach dem Balancing.
 
 ## 1. Die 20 Schiffe
 
@@ -32,15 +78,7 @@ Die Kennungen `vanguard`, `aegis`, `phantom`, `corsair` bleiben. Geänderte Wert
 | Kennung | Name | Rolle | Preis | frei ab | bezahlbar nach | slots | hull | shield | regen | speed | cool | dmg | rate | crit |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | `vanguard` | Vanguard | Ausgewogener Jäger ohne Schwäche und ohne Glanzpunkt. | 0 | Start | – | 3 | 100 | 50 | 9 | 300 | 14 | 1 | 1 | 0.05 |
-| `stilett` | Stilett | Scharfschütze: ein einziger Waffenplatz mit mehr als doppeltem Schaden. | 1200 | Start | M2 | 1 | 75 | 45 | 10 | 350 | 12 | 2.2 | 1.1 | 0.10 |
-| `elster` | Elster | Sammler: große Einsammelweite und Magnetpuls, aber schwache Bewaffnung. | 1800 | Start | M3 | 2 | 90 | 55 | 10 | 320 | 13 | 0.9 | 1 | 0.05 |
-| `igel` | Igel | Kleiner Panzer: viel Hülle für wenig Geld, langsam, nur zwei Waffen. | 2500 | Start | M3 | 2 | 160 | 40 | 7 | 240 | 15 | 1 | 0.95 | 0.04 |
 | `phantom` | Phantom | Schneller Abfangjäger: Glaskanone mit zwei Plätzen. | 4000 | Start | M4 | 2 | 70 | 40 | 9 | 390 | 11 | 1.35 | 1.25 | 0.12 |
-| `falke` | Falke | Krit-Jäger: jeder fünfte Treffer kritisch, dünne Hülle. | 6500 | 3 | M5 | 3 | 85 | 45 | 9 | 340 | 13 | 1.2 | 1 | 0.20 |
-| `tandem` | Tandem | Zweisitzer: der Co-Pilot schießt doppelt so hart, dafür nur zwei eigene Plätze. | 7500 | 3 | M5 | 2 | 105 | 60 | 9 | 290 | 15 | 1.15 | 1 | 0.06 |
-| `salamander` | Salamander | Hitzespezialist: fast doppelte Kühlung und schnelle Schussfolge, aber kein Zusatzgenerator. | 8000 | 3 | M5 | 3 | 110 | 50 | 8 | 280 | 26 | 0.95 | 1.2 | 0.05 |
-| `dynamo` | Dynamo | Kraftwerk: Strom im Überfluss für Waffenkühler, Booster und Reparatur, aber schwache Grundkühlung. | 9000 | 3 | M6 | 3 | 100 | 60 | 10 | 310 | 13 | 1.1 | 1.1 | 0.06 |
-| `bollwerk` | Bollwerk | Schildschiff: größter Schild seiner Klasse, lädt schnell, kaum Hülle dahinter. | 10000 | 3 | M6 | 3 | 80 | 130 | 16 | 270 | 14 | 0.9 | 1 | 0.05 |
 | `corsair` | Corsair | Schweres Kanonenboot: vier Plätze und alle Zusatzplätze, in nichts Spitze. | 12000 | 3 | M6 | 4 | 125 | 60 | 9 | 280 | 19 | 0.9 | 1 | 0.07 |
 | `orakel` | Orakel | Skill-Schiff: Nova-Salve alle acht Sekunden, aber nur drei Plätze. | 16000 | 5 | M7 | 3 | 110 | 70 | 11 | 300 | 18 | 1.15 | 1 | 0.08 |
 | `mantikor` | Mantikor | Glaskanone mit vier Plätzen: hoher Schaden, keine Panzerung. | 18000 | 5 | M7 | 4 | 95 | 45 | 8 | 310 | 19 | 1.2 | 1 | 0.10 |
@@ -61,15 +99,7 @@ Ausrüstung ausgibt, den Preis zusammenhat (Rechnung in 2.1).
 | Kennung | xBoost | xShield | xGen | xArmor | xCooler | xRepair | xTractor | xCopilot | Summe | Skill (`id`) | `cd` |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | `vanguard` | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 8 | Nova-Salve (`nova`) | 14 |
-| `stilett` | 2 | 1 | 1 | 0 | 0 | 0 | 1 | 0 | 5 | Zielerfassung (`fokus`, neu) | 16 |
-| `elster` | 1 | 1 | 1 | 0 | 1 | 0 | 1 | 0 | 5 | Magnetpuls (`magnet`, neu) | 20 |
-| `igel` | 0 | 1 | 1 | 2 | 1 | 1 | 0 | 0 | 6 | Schutzimpuls (`schild`) | 18 |
 | `phantom` | 2 | 0 | 1 | 0 | 0 | 0 | 1 | 0 | 4 | Phasenmodus (`phase`) | 12 |
-| `falke` | 2 | 1 | 1 | 0 | 1 | 0 | 1 | 0 | 6 | Zielerfassung (`fokus`) | 16 |
-| `tandem` | 1 | 1 | 1 | 1 | 1 | 0 | 1 | 1 | 7 | Nova-Salve (`nova`) | 14 |
-| `salamander` | 1 | 1 | 0 | 1 | 2 | 0 | 0 | 0 | 5 | Überladung (`overcharge`) | 16 |
-| `dynamo` | 2 | 1 | 2 | 1 | 0 | 1 | 1 | 0 | 8 | Nova-Salve (`nova`) | 12 |
-| `bollwerk` | 1 | 2 | 2 | 0 | 1 | 0 | 0 | 1 | 7 | Schutzimpuls (`schild`) | 14 |
 | `corsair` | 2 | 1 | 2 | 1 | 2 | 1 | 1 | 1 | 11 | Überladung (`overcharge`) | 18 |
 | `orakel` | 1 | 1 | 2 | 1 | 1 | 0 | 1 | 1 | 8 | Nova-Salve (`nova`) | 8 |
 | `mantikor` | 2 | 1 | 1 | 0 | 1 | 0 | 1 | 0 | 6 | Phasenmodus (`phase`) | 13 |
