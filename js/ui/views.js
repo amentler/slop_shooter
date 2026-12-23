@@ -12,7 +12,8 @@
         const open = i < s.unlocked, done = s.completed[l.id], boss = SP.BOSSES[l.boss];
         return '<div class="card level' + (open ? '' : ' locked') + '" style="--tint:' + esc(l.tint) + '">' +
           '<div class="num">' + (i + 1) + '</div><div class="grow"><h3>' + l.name + (done ? ' <span class="ok">✓</span>' : '') + '</h3>' +
-          '<p>' + l.desc + '</p><p class="dim">Endboss: ' + boss.name + ' · Prämie ' + cr(l.reward) +
+          '<p>' + l.desc + '</p><p class="dim">Endboss: ' + boss.name + ' · Prämie ' + cr(l.reward) + (done || !l.first ? '' : ' · Erstbonus ' + cr(l.first)) +
+
           ' · Waffen-Drops bis Stufe ' + SP.dropMaxLvl(i + 1) + '</p></div>' +
           (open ? btn('start', i, done ? 'Erneut' : 'Start', 'pri') : '<span class="lock">Gesperrt</span>') + '</div>';
       }).join('');

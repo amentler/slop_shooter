@@ -183,15 +183,19 @@
     SP.save.wing++;
     return done();
   };
-  /* Missionsende: die eingesammelten Credits bleiben immer; ein Sieg bringt dazu die Prämie des Levels, schließt es ab
-     und schaltet das nächste frei. idx = Index in SP.LEVELS (im Testgelände gibt es kein Level: nur die Credits zählen). */
+  /* Missionsende: die eingesammelten Credits bleiben immer; ein Sieg bringt dazu die Prämie des Levels (reward) und beim
+     ersten Abschluss dieser Mission einmalig den Erstbonus (first), schließt es ab und schaltet das nächste frei.
+     idx = Index in SP.LEVELS (im Testgelände gibt es kein Level: nur die Credits zählen).
+     Meldet reward und first einzeln, bonus = beides zusammen, total = alles, was dieser Flug gutgeschrieben hat. */
   A.missionEnd = function (r) {
-    const s = SP.save, L = SP.LEVELS[r.idx], bonus = r.win && L ? L.reward : 0;
-    s.credits += r.credits + bonus;
-    if (r.win && L) {
+    const s = SP.save, L = SP.LEVELS[r.idx], win = !!(r.win && L);
+    const reward = win ? L.reward : 0, first = win && !s.completed[L.id] ? L.first || 0 : 0;
+    s.credits = Math.min(SP.ECO.cap, s.credits + r.credits + reward + first);
+    if (win) {
       s.completed[L.id] = true;
       s.unlocked = Math.min(SP.LEVELS.length, Math.max(s.unlocked, r.idx + 2));
     }
-    return done({ bonus: bonus });
+    return done({ bonus: reward + first, reward: reward, first: first, total: r.credits + reward + first });
   };
+
 })();

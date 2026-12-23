@@ -175,7 +175,7 @@
     const pilots = list('pilot', '1,2').map(Number), seeds = list('seeds', '1,2,3').map(Number), max = +q.get('max') || 6, shipId = q.get('ship') || 'vanguard';
     const verbose = q.get('v') !== '0', sum = {};
     pilots.forEach(function (pl) {
-      sum[pl] = SP.LEVELS.map(function () { return { tries: [], first: 0, fail: 0 }; });
+      sum[pl] = SP.LEVELS.map(function () { return { tries: [], first: 0, fail: 0, crWin: [], crLoss: [] }; });
       seeds.forEach(function (seed) {
         seedRandom(seed * 1000 + pl);
         SP.resetSave();
@@ -186,6 +186,7 @@
           while (tries < max && !won) {
             const cr0 = SP.save.credits, mode = q.get('shop' + pl) === null ? SHOP[pl] : +q.get('shop' + pl), sh = mode ? shop(mode === 1 || (mode === 3 && !lost) ? Infinity : 1 / (+q.get('spend' + pl) || SPEND[pl])) : { bought: ['–'] }, lo = loadoutText(), r = fly(idx, pl);
             tries++; won = r.win; lost = !r.win;
+            sum[pl][idx][r.win ? 'crWin' : 'crLoss'].push(r.credits);
             if (verbose) log('  P' + pl + ' S' + seed + ' M' + (idx + 1) + ' V' + tries + (r.win ? ' SIEG' : r.timeout ? ' ZEIT' : ' tot ') + ' t=' + r.t + ' Boss@' + r.bossT + (r.boss !== null ? ' Rest=' + r.boss : '') + ' Schaden=' + r.dmg + '/' + (lo.hull + lo.shield) + ' heiß=' + r.hot + 's +' + r.credits + 'cr Drops=' + JSON.stringify(r.ups).replace(/"|,?\w+:0/g, '') + ' Waffen+' + r.loot +
               ' | Kasse ' + cr0 + ' Kauf[' + sh.bought.join('; ') + '] | ' + lo.w + ' DPS ' + lo.dps + ' dauer ' + lo.eff + ' Hitze ' + lo.heat + '/' + lo.cool);
           }
@@ -200,11 +201,13 @@
     log('');
     log('Güte | Mission | Versuche (Mittel) | Verteilung | beim 1. Versuch | nicht geschafft');
     const short = [];
+    const mean = function (a) { return a.length ? Math.round(a.reduce(function (x, y) { return x + y; }, 0) / a.length) : '–'; };
     pilots.forEach(function (pl) {
       sum[pl].forEach(function (m, i) {
         const avg = m.tries.reduce(function (a, b) { return a + b; }, 0) / m.tries.length;
         log('P' + pl + ' | M' + (i + 1) + ' | ' + f1(avg) + ' | ' + m.tries.slice().sort().join(' ') + ' | ' + m.first + '/' + m.tries.length + ' | ' + m.fail);
       });
+      log('P' + pl + ' eingesammelt je Sieg (ohne Prämie und Erstbonus): ' + sum[pl].map(function (m) { return mean(m.crWin); }).join(' / ') + '   je Niederlage: ' + sum[pl].map(function (m) { return mean(m.crLoss) + ' (' + m.crLoss.length + ')'; }).join(' / '));
       short.push('P' + pl + ' ' + sum[pl].map(function (m) { return f1(m.tries.reduce(function (a, b) { return a + b; }, 0) / m.tries.length); }).join('/'));
     });
     return short.join(' ; ');
@@ -284,17 +287,20 @@
     log('Summe aller Attributstufen eines Attributs: ' + [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(SP.attrCost).reduce(function (a, b) { return a + b; }, 0) + ' Credits');
     log('');
     log('## Missionen');
-    log('Nr | Gegner | Summe Leben (ohne Boss) | Boss-Leben | Wellen bis s | Credits Abschüsse | Boss+Prämie | Summe | schwächster Gegner (Leben) | Schüsse Pistole 1 / Schaden 12 / 14.4');
+    log('Nr | Gegner | Summe Leben (ohne Boss) | Boss-Leben | Wellen bis s | Credits Abschüsse (nur Wellen) | Boss+Prämie | Summe | Erstbonus | schwächster Gegner (Leben) | Schüsse Pistole 1 / Schaden 12 / 14.4');
     SP.LEVELS.forEach(function (L, i) {
       let n = 0, hp = 0, cr = 0, lastT = 0, minHp = 1e9;
-      L.waves.forEach(function (w) { const e = SP.ENEMIES[w[1]]; n += w[2]; hp += w[2] * e.hp * L.hpMul; cr += w[2] * Math.round(e.credits * L.creditMul); lastT = Math.max(lastT, w[0] + (w[2] - 1) * w[3]); minHp = Math.min(minHp, e.hp * L.hpMul); });
-      const b = SP.BOSSES[L.boss], bc = Math.round(b.credits * L.creditMul);
-      log((i + 1) + ' ' + L.name + ' | ' + n + ' | ' + Math.round(hp) + ' | ' + b.hp + ' | ' + Math.round(lastT) + ' | ' + cr + ' | ' + bc + '+' + L.reward + ' | ' + (cr + bc + L.reward) + ' | ' + f1(minHp) + ' | ' + Math.ceil(minHp / 10) + ' / ' + Math.ceil(minHp / 12) + ' / ' + Math.ceil(minHp / 14.4));
+      L.waves.forEach(function (w) { const e = SP.ENEMIES[w[1]]; n += w[2]; hp += w[2] * e.hp * L.hpMul; cr += w[2] * Math.round(e.credits * L.creditMul / SP.COINS.round) * SP.COINS.round; lastT = Math.max(lastT, w[0] + (w[2] - 1) * w[3]); minHp = Math.min(minHp, e.hp * L.hpMul); });
+      const b = SP.BOSSES[L.boss], bc = b.credits;   // Boss: fester Betrag
+      log((i + 1) + ' ' + L.name + ' | ' + n + ' | ' + Math.round(hp) + ' | ' + b.hp + ' | ' + Math.round(lastT) + ' | ' + cr + ' | ' + bc + '+' + L.reward + ' | ' + (cr + bc + L.reward) + ' | ' + L.first + ' | ' + f1(minHp) + ' | ' + Math.ceil(minHp / 10) + ' / ' + Math.ceil(minHp / 12) + ' / ' + Math.ceil(minHp / 14.4));
     });
     log('');
     log('## Preise');
     log('Basiswaffen: ' + Object.keys(M).filter(function (id) { return !M[id].from; }).map(function (id) { return M[id].name + ' ' + M[id].price + (M[id].unlock ? ' (ab ' + M[id].unlock + ')' : ''); }).join(', '));
     log('Geräte: ' + Object.keys(SP.EQUIP).map(function (k) { return SP.EQUIP[k].name + ' ' + SP.EQUIP[k].price.join('/'); }).join(', ') + ', Waffenkühler ' + SP.WCOOL.price + ', Fusion kostenlos');
+    log('Aufwertung Stufe 1→2 / 2→3 / 3→4: ' + Object.keys(SP.EQUIP).map(function (k) { return SP.EQUIP[k].name + ' ' + [1, 2, 3].map(function (l) { return SP.eqUpCost(k, 0, l); }).join('/'); }).join(', ') + ', Waffenkühler ' + [1, 2, 3].map(SP.wcoolUpCost).join('/'));
+    log('Attributstufen 1–10: ' + [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(SP.attrCost).join(' / ') + ' · Startkapital ' + SP.START_CREDITS);
+
     log('Drops: alle ' + SP.DROP_EVERY.join('–') + ' s');
     return 'tables';
   }

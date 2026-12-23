@@ -23,7 +23,8 @@
   function btn(act, arg, label, cls, disabled) {
     return '<button class="btn ' + (cls || '') + '" data-act="' + act + '" data-arg="' + (arg == null ? '' : esc(arg)) + '"' + (disabled ? ' disabled' : '') + '>' + label + '</button>';
   }
-  function cr(n) { return '<span class="cr">◈ ' + n + '</span>'; }
+  /* Credits als Text mit Zeichen: Tausender getrennt, ab 1 Mio kurz („1,23 Mio“); voll = true schreibt immer aus (Abrechnung). */
+  function cr(n, voll) { return '<span class="cr">◈\u00A0' + SP.util.fmt(n, voll) + '</span>'; }
   function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
   function pct(x) { return String(Math.round(x * 1000) / 10).replace('.', ','); }
   /* Zahl mit d Nachkommastellen und Komma (deutsche Schreibweise). */
@@ -110,8 +111,11 @@
     const o = $('overlay'), more = r.win && r.idx + 1 < SP.LEVELS.length;
     o.className = 'on';
     o.innerHTML = '<div class="box ' + (r.win ? 'win' : 'lose') + '"><h2>' + (r.win ? 'Mission erfüllt' : 'Schiff zerstört') + '</h2>' +
-      '<p>Abschüsse: ' + r.kills + '<br>Credits: ' + cr(r.earned) + (r.bonus ? '<br>Missionsprämie: ' + cr(r.bonus) : '') +
+      '<p>Abschüsse: ' + r.kills + '<br>Eingesammelt: ' + cr(r.earned, true) + (r.reward ? '<br>Missionsprämie: ' + cr(r.reward, true) : '') +
+      (r.first ? '<br>Erstabschluss-Bonus: ' + cr(r.first, true) : '') + (r.bonus ? '<br>Summe: ' + cr(r.earned + r.bonus, true) : '') +
+      '<br>Kontostand: ' + cr(SP.save.credits, true) +
       (r.loot && r.loot.length ? '<br>Gefunden: ' + r.loot.join(', ') : '') + '</p>' +
+
       '<p class="dim">' + (r.win ? 'Fortschritt gespeichert.' : 'Credits, Waffen und eingesammelte Upgrades bleiben erhalten.') + '</p>' +
       (more ? btn('next', '', 'Nächste Mission', 'pri') : '') + btn('retry', '', r.win ? 'Erneut spielen' : 'Neuer Versuch', more ? '' : 'pri') +
       btn('werkstatt', '', 'Werkstatt') + btn('quit', '', 'Kampagne') + '</div>';

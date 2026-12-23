@@ -20,16 +20,21 @@
     e.hp -= d; e.flash = 0.07; e.acc += d; if (crit) e.accCrit = true;
     if (e.hp <= 0) kill(e);
   }
-  /* Credits fallen als Münzen; der Wert wird auf wenige Münzen verteilt. */
-  function dropCoins(x, y, total, boss) {
-    const S = G.S;
+  /* Credits fallen als Münzen und Kristalle (Regeln und Werte: SP.COINS). total = Wert des Abschusses, base = Grundwert
+     des Gegners ohne Missionsfaktor: er bestimmt die Zahl der Objekte. Der Wert verteilt sich gleichmäßig in Schritten
+     von COINS.round, der Rest liegt im letzten Objekt; beim Boss trägt das erste Objekt (Hauptstück) den Anteil bossCore. */
+  function dropCoins(x, y, total, base, boss) {
+    const S = G.S, C = SP.COINS, q = C.round;
     if (total <= 0) return;
-    const n = boss ? 14 : Math.max(1, Math.min(5, Math.round(total / 12)));
+    let n = boss ? C.boss : Math.max(1, Math.min(C.most, Math.round(base / C.per)));
+    if (!boss && S.coins.length + n > C.max) n = 1;
     let rest = total;
+    const core = boss && n > 1 ? Math.floor(total * C.bossCore / q) * q : 0, each = Math.floor((total - core) / (core ? n - 1 : n) / q) * q;
     for (let i = 0; i < n; i++) {
-      const v = i === n - 1 ? rest : Math.floor(total / n); rest -= v;
+      const v = i === n - 1 ? rest : core && i === 0 ? core : each; rest -= v;
+      if (v <= 0) continue;
       const a = SP.rng() * TAU, sp = rand(30, boss ? 220 : 110);
-      S.coins.push({ x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 30, v: v, t: 0 });
+      S.coins.push({ x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 30, v: v, k: SP.coinKind(v), t: 0 });
     }
   }
   function kill(e) {
@@ -37,8 +42,9 @@
     if (e.dead) return;
     e.dead = true; flushDmg(e);
     SP.audio.play(e.boss ? 'bossBoom' : e.r >= 18 ? 'boomBig' : 'boom');
-    const c = Math.round(e.def.credits * S.L.creditMul);
-    dropCoins(e.x, e.y, c, e.boss); S.kills++;
+    const q = SP.COINS.round, c = e.boss ? (S.test ? 0 : e.def.credits) : Math.round(e.def.credits * S.L.creditMul / q) * q;   // Boss: fester Betrag ohne Missionsfaktor (im Testgelände nichts)
+    dropCoins(e.x, e.y, c, e.def.credits, e.boss); S.kills++;
+
     if (!e.boss && S.dropT <= 0 && e.y > 20 && e.y < V.H - 120) dropPickup(e.x, e.y);
     if (e.boss) {
       FX.bossBoom(e.x, e.y, e.def.color);

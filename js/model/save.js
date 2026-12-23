@@ -12,7 +12,8 @@
 
   function fresh() {
     return {
-      v: 3, credits: 300, unlocked: 1, completed: {}, ship: 'vanguard',
+      v: 3, credits: SP.START_CREDITS, unlocked: 1, completed: {}, ship: 'vanguard',
+      eco: SP.ECO.v,             // Wirtschaftsstand, in dem die Credits zählen (fehlt in Spielständen vor der Umstellung: dort werden sie einmal umgerechnet)
       ships: {},                 // Schiff-ID -> { attrs: {Attribut: Punkte}, eq: {Art: Anzahl Zusatzgeräte}, eqLvl: {Art: [Stufe, Stufe]}, wcool: [Stufe je Waffenplatz, …, Co-Pilot] }
       inv: { 'pistole:1': 1 },   // Waffeninventar: Waffenschlüssel ("id:stufe" oder "id:stufe:feuerrate:krit") -> Anzahl (ausgerüstete zählen mit)
       ups: { rate: 0, crit: 0 }, // Waffen-Upgrades, die noch auf keiner Waffe sitzen
@@ -27,8 +28,13 @@
      v1: Attribute als Stufen 0..5, Module verschmolzen zu einer Waffe.  v2: Waffen als modules {id: Stufe 1..3}. */
   function normalize(o) {
     const s = fresh();
-    if (!o || typeof o !== 'object') o = { v: 3, credits: s.credits, inv: s.inv, slots: ['pistole:1'] };
+    if (!o || typeof o !== 'object') o = { v: 3, eco: s.eco, credits: s.credits, inv: s.inv, slots: ['pistole:1'] };
     s.credits = Math.max(0, Math.floor(+o.credits || 0));
+    /* Spielstände aus der Zeit vor den neuen Einnahmen und Preisen: Credits einmal umrechnen. Das Feld eco hält fest,
+       dass es geschehen ist – ein zweites Laden oder ein Export und Import rechnet nicht noch einmal. */
+    if (!(+o.eco >= SP.ECO.v)) s.credits = Math.max(SP.ECO.min, Math.floor(s.credits * SP.ECO.mul));
+    s.credits = Math.min(SP.ECO.cap, s.credits);
+
     s.unlocked = Math.min(SP.LEVELS.length, Math.max(1, Math.floor(+o.unlocked || 1)));
     if (o.completed && typeof o.completed === 'object')
       SP.LEVELS.forEach(function (l) { if (o.completed[l.id]) s.completed[l.id] = true; });

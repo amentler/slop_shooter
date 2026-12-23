@@ -13,17 +13,17 @@
       skill: null   // keine Fähigkeit mehr: die Nova-Salve ist jetzt die Superwaffe aus Kanone und Streulauf
     },
     aegis: {
-      name: 'Aegis', role: 'Gepanzerter Kreuzer', price: 45000, color: '#5dff9a', slots: 5, xBoost: 0, xShield: 2, xGen: 2, xArmor: 2, xCopilot: 1, xCooler: 2, xRepair: 1, xTractor: 0,
+      name: 'Aegis', role: 'Gepanzerter Kreuzer', price: 450000, color: '#5dff9a', slots: 5, xBoost: 0, xShield: 2, xGen: 2, xArmor: 2, xCopilot: 1, xCooler: 2, xRepair: 1, xTractor: 0,
       hull: 170, shield: 90, speed: 230, regen: 11, cool: 28, dmg: 0.9, rate: 1, crit: 0.05,
       skill: { id: 'schild', name: 'Schutzimpuls', cd: 16, desc: 'Kurzzeitig unverwundbar, Schild voll, Druckwelle gegen Projektile und Gegner.' }
     },
     phantom: {
-      name: 'Phantom', role: 'Schneller Abfangjäger', price: 5000, color: '#c77dff', slots: 2, xBoost: 2, xShield: 0, xGen: 1, xArmor: 0, xCopilot: 0, xCooler: 0, xRepair: 0, xTractor: 1,
+      name: 'Phantom', role: 'Schneller Abfangjäger', price: 45000, color: '#c77dff', slots: 2, xBoost: 2, xShield: 0, xGen: 1, xArmor: 0, xCopilot: 0, xCooler: 0, xRepair: 0, xTractor: 1,
       hull: 70, shield: 40, speed: 390, regen: 9, cool: 11, dmg: 1.35, rate: 1.25, crit: 0.12,
       skill: { id: 'phase', name: 'Phasenmodus', cd: 12, desc: 'Vier Sekunden unangreifbar, schneller und mit erhöhter Feuerrate.' }
     },
     corsair: {
-      name: 'Corsair', role: 'Schweres Kanonenboot', price: 14000, color: '#ff9f43', slots: 4, xBoost: 2, xShield: 1, xGen: 2, xArmor: 1, xCopilot: 1, xCooler: 2, xRepair: 1, xTractor: 1,
+      name: 'Corsair', role: 'Schweres Kanonenboot', price: 170000, color: '#ff9f43', slots: 4, xBoost: 2, xShield: 1, xGen: 2, xArmor: 1, xCopilot: 1, xCooler: 2, xRepair: 1, xTractor: 1,
       hull: 125, shield: 60, speed: 280, regen: 9, cool: 19, dmg: 0.95, rate: 1, crit: 0.07,
       skill: { id: 'overcharge', name: 'Überladung', cd: 18, desc: 'Fünf Sekunden lang entsteht keine Hitze, die Waffen kühlen sofort ab und feuern schneller.' }
     }

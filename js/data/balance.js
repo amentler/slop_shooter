@@ -25,7 +25,10 @@
   /* Wendigkeit teilt die Beschleunigungs- und Bremszeit des Schiffs (Tasten und Ziehen): Faktor = (1 + Manöverdüse) ×
      (1 + Attribut), höchstens AGILE_MAX. Das Schiff nähert sich seiner Sollgeschwindigkeit nur an, es schießt nie darüber hinaus. */
   SP.AGILE_MAX = 4;
-  SP.attrCost = function (lvl) { return [100, 160, 240, 340, 460, 600, 760, 940, 1140, 1360][lvl]; };
+  SP.attrCost = function (lvl) { return [500, 900, 1500, 2500, 4200, 7000, 12000, 20000, 35000, 60000][lvl]; };   // 500 × 1,7^Stufe, gerundet (WIRTSCHAFT.md 2.5)
+  /* Rundung berechneter Preise: unter 10 000 auf 100, unter 100 000 auf 1 000, unter 1 Mio auf 5 000, darüber auf 50 000. */
+  SP.roundPrice = function (n) { const s = n < 1e4 ? 100 : n < 1e5 ? 1000 : n < 1e6 ? 5000 : 50000; return Math.round(n / s + 1e-9) * s; };
+
 
   /* ---------- Ausrüstung ----------
      Jedes Schiff hat Booster, Schildgenerator und Energiegenerator als Basisgerät fest eingebaut. Zusätzlich hat es
@@ -37,35 +40,36 @@
        attrs – statt attr: das verstärkte Attribut je Zusatzplatz (Booster: die Schubdüse verstärkt das Tempo,
                die Manöverdüse die Wendigkeit)
        per   – Geräte ohne Attribut: Zuwachs der eigenen Wirkung je weiterer Stufe
-       price – Preis des 1. und 2. Zusatzgeräts; Aufwertung von Stufe n auf n+1 kostet price × EQ_UP × n */
+       price – Preis des 1. und 2. Zusatzgeräts (das 2. kostet das Doppelte); Aufwertung von Stufe n auf n+1 kostet
+               price × EQ_UP^(n−1), gerundet mit roundPrice – die erste Aufwertung also so viel wie das Gerät selbst */
   SP.EQ_MAX_LVL = 4;
   SP.EQ_STEP = 0.5;
-  SP.EQ_UP = 0.5;
+  SP.EQ_UP = 1.7;
   SP.EQUIP = {
     /* names/descs: Gerät im 1. und im 2. Zusatzplatz – der erste bringt die Grundwirkung, der zweite die Spezialisierung */
-    boost:  { name: 'Booster',          attrs: ['speed', 'agile'], mul: 0.15, scale: 1, price: [900, 1800], agile: 0.45,
+    boost:  { name: 'Booster',          attrs: ['speed', 'agile'], mul: 0.15, scale: 1, price: [2500, 5000], agile: 0.45,
       names: ['Schubdüse', 'Manöverdüse'],
       descs: ['+15 % Grundtempo.', '+45 % Wendigkeit: das Schiff beschleunigt und bremst schneller.'] },
-    shield: { name: 'Schildgenerator',  attr: 'shield', mul: 0.5,  scale: 1, price: [1000, 2000], fast: 0.8, delay: 0.9,
+    shield: { name: 'Schildgenerator',  attr: 'shield', mul: 0.5,  scale: 1, price: [3000, 6000], fast: 0.8, delay: 0.9,
       names: ['Kapazitätsgenerator', 'Schnelllader'],
       descs: ['+50 % Schildpunkte.', 'Schild lädt 80 % schneller und setzt nach Treffern früher wieder ein.'] },
-    gen:    { name: 'Energiegenerator', attr: 'energy', mul: 1,    scale: 1, price: [800, 1600],
+    gen:    { name: 'Energiegenerator', attr: 'energy', mul: 1,    scale: 1, price: [2500, 5000],
       desc: 'Jeder Zusatzgenerator erzeugt so viel wie der Basisgenerator und vergrößert den Speicher.' },
-    armor:  { name: 'Panzerplatte',     attr: 'hull',   mul: 0.4,  scale: 1, price: [800, 1600],
+    armor:  { name: 'Panzerplatte',     attr: 'hull',   mul: 0.4,  scale: 1, price: [3000, 6000],
       desc: '+40 % Hüllenpunkte je Platte.' },
-    cooler: { name: 'Kühler',           attr: 'cool',   mul: 0.4,  scale: 1, price: [700, 1400],
+    cooler: { name: 'Kühler',           attr: 'cool',   mul: 0.4,  scale: 1, price: [3000, 6000],
       desc: '+40 % Wärmeabfuhr für alle Waffen je Kühler.' },
-    repair: { name: 'Reparaturmodul',   mul: 0, scale: 0, price: [1500], rate: 2, per: 0.5, unit: 'Hülle/s',
+    repair: { name: 'Reparaturmodul',   mul: 0, scale: 0, price: [4000], rate: 2, per: 0.5, unit: 'Hülle/s',
       desc: 'Repariert die Hülle im Flug. Braucht Energie.' },
-    tractor: { name: 'Traktorstrahl',   mul: 0, scale: 0, price: [600], reach: 3, per: 1, unit: '-fache Einsammelweite',
+    tractor: { name: 'Traktorstrahl',   mul: 0, scale: 0, price: [2000], reach: 3, per: 1, unit: '-fache Einsammelweite',
       desc: 'Zieht Drops aus größerer Entfernung an.' },
-    copilot: { name: 'Co-Pilot-Sitz',   mul: 0, scale: 0, price: [2500], per: 0.1, unit: '% Schaden der Co-Pilot-Waffe',
+    copilot: { name: 'Co-Pilot-Sitz',   mul: 0, scale: 0, price: [15000], per: 0.1, unit: '% Schaden der Co-Pilot-Waffe',
       desc: 'Der Co-Pilot bedient einen eigenen Waffenplatz und zielt selbstständig auf den nächsten Gegner.' }
   };
   /* Arten von Zusatzgeräten in fester Reihenfolge und das Feld in SHIPS, das die Zahl der Plätze je Art nennt. */
   SP.EQ_KINDS = ['boost', 'shield', 'gen', 'armor', 'cooler', 'repair', 'tractor', 'copilot'];
   SP.EQ_SLOT = { boost: 'xBoost', shield: 'xShield', gen: 'xGen', armor: 'xArmor', cooler: 'xCooler', repair: 'xRepair', tractor: 'xTractor', copilot: 'xCopilot' };
-  SP.eqUpCost = function (kind, slot, lvl) { return Math.round(SP.EQUIP[kind].price[slot] * SP.EQ_UP * lvl); };
+  SP.eqUpCost = function (kind, slot, lvl) { return SP.roundPrice(SP.EQUIP[kind].price[slot] * Math.pow(SP.EQ_UP, lvl - 1)); };
   SP.SHIELD_DELAY = 2.6;   // Sekunden nach einem Treffer, bis der Schild wieder lädt (der Schnelllader verkürzt sie um EQUIP.shield.delay)
   /* Energie: Generatoren erzeugen gen pro Sekunde in einen Speicher (cap, + capPerGen je Zusatzgenerator).
      Booster ziehen Energie beim Schub, Schildgeneratoren beim Aufladen. Ist der Speicher leer,
@@ -73,10 +77,15 @@
   SP.ENERGY = { cap: 100, capPerGen: 50, gen: 10, boostBase: 4, boostExtra: 6, shieldBase: 5, shieldExtra: 5, repair: 4, BOOST_MIN: 0.55 };
   /* Waffenkühler: jeder Waffenplatz (auch der des Co-Piloten) hat einen eigenen Kühlplatz. Ein eingebauter Kühler
      senkt die Hitze dieser Waffe um cut, zieht aber draw Energie pro Sekunde, solange die Waffe feuert. */
-  SP.WCOOL = { price: 600, cut: 0.4, cutPer: 0.1, draw: 3 };   // cut bei Stufe 1, +cutPer je weiterer Stufe (bis EQ_MAX_LVL)
+  SP.WCOOL = { price: 2000, cut: 0.4, cutPer: 0.1, draw: 3 };   // cut bei Stufe 1, +cutPer je weiterer Stufe (bis EQ_MAX_LVL)
   SP.wcoolCut = function (lvl) { return lvl > 0 ? SP.WCOOL.cut + SP.WCOOL.cutPer * (lvl - 1) : 0; };
-  SP.wcoolUpCost = function (lvl) { return Math.round(SP.WCOOL.price * SP.EQ_UP * lvl); };
+  SP.wcoolUpCost = function (lvl) { return SP.roundPrice(SP.WCOOL.price * Math.pow(SP.EQ_UP, lvl - 1)); };
   SP.PICKUP_REACH = 110;   // Entfernung, ab der Drops zum Schiff gezogen werden
+  /* Credits: Startkapital eines neuen Spielstands. ECO: Stand der Wirtschaft (v) und Umrechnung älterer Spielstände –
+     ihre Credits × mul, mindestens min (WIRTSCHAFT.md 7); cap = höchster Kontostand, den ein Spielstand führen kann. */
+  SP.START_CREDITS = 3000;
+  SP.ECO = { v: 1, mul: 25, min: 3000, cap: 999999999 };
+
   /* Tempofaktor für die Bewegung aller normalen Gegner (jede Bewegungsart, auch Seitwärts- und Sturzflug). Gilt nicht für
      Bosse, Gegnergeschosse und Gelände (Meteoriten, Geschütze); Schussfolgen und Zündzeiten bleiben unverändert. */
   SP.ENEMY_SPEED = 1.05;
@@ -112,6 +121,22 @@
      wing:  dauerhafter Wingman (bis WING_MAX, gilt für alle Schiffe).
      reflekt: Reflexionsschild, nur für per Sekunden.  w = Häufigkeit.                          */
   SP.DROP_EVERY = [10, 15];   // Sekunden zwischen zwei Drops
+  /* Credits fallen als Münzen und Kristalle (alles Credits, keine zweite Währung). Ein Abschuss ist
+     credits × creditMul der Mission wert, gerundet auf round, und fällt in wenigen Objekten: je per Grundwert (credits des
+     Gegners) eines, höchstens most – kleine Gegner 1, mittlere 2, dicke 3–5. Der Wert verteilt sich gleichmäßig.
+     Ein Boss lässt boss Objekte fallen; eines davon ist das Hauptstück mit dem Anteil bossCore seines Werts.
+     Liegen schon max Objekte im Bild, fällt ein Abschuss als ein einziges Objekt.
+     kinds: Aussehen nach dem Wert des einzelnen Objekts (min = ab diesem Wert), r = Radius im Flug. */
+  SP.COINS = { round: 5, per: 12, most: 5, boss: 16, bossCore: 0.5, max: 40, kinds: [
+    { id: 'klein',    name: 'Kleine Münze',   min: 0,      r: 3.6, color: '#e0a868' },
+    { id: 'muenze',   name: 'Münze',          min: 100,    r: 4.8, color: '#ffd84d' },
+    { id: 'gold',     name: 'Goldmünze',      min: 500,    r: 6.4, color: '#ffb020' },
+    { id: 'kristall', name: 'Kristall',       min: 2500,   r: 7.5, color: '#5de8ff' },
+    { id: 'gross',    name: 'Großer Kristall', min: 10000, r: 10,  color: '#c58cff' },
+    { id: 'kern',     name: 'Sternkern',      min: 100000, r: 13,  color: '#fff6d8' }
+  ] };
+  SP.coinKind = function (v) { const k = SP.COINS.kinds; let i = k.length - 1; while (i > 0 && v < k[i].min) i--; return i; };   // Index in COINS.kinds
+
   SP.DROP_PTS = 2;            // Attributpunkte je eingesammeltem Attribut-Drop
   SP.WING_MAX = 4;
   SP.PICKUPS = {

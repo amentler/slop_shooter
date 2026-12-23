@@ -130,11 +130,9 @@
 
     FX.drawSmoke(c);   // Rauch: nicht additiv, über Gegnern und Spieler
 
-    /* Münzen */
-    for (const m of S.coins) {
-      const sq = Math.abs(Math.cos(m.t * 5 + m.x)), r = m.v >= 25 ? 6 : 4.5;
-      c.beginPath(); c.ellipse(m.x, m.y, Math.max(1.2, r * sq), r, 0, 0, TAU); neon(c, '#ffd84d', 1.6, 0.55);
-    }
+    /* Münzen und Kristalle (Aussehen nach dem Wert des Objekts) */
+    for (const m of S.coins) gfx.drawCoin(c, m.x, m.y, m.k, m.t * 5 + m.x);
+
     /* Upgrade-Drops */
     c.textAlign = 'center'; c.textBaseline = 'middle';
     for (const u of S.pickups) {

@@ -21,6 +21,8 @@
   function hud(reset) {
     const S = SP.game.S;
     if (reset || !H_.hull) {
+      H_.shown = null;
+
       ['hull', 'shield', 'heat', 'energy', 'credits', 'boss', 'bossbar', 'bossname', 'skill'].forEach(function (k) { H_[k] = document.getElementById('hud-' + k); });
       H_.skill.textContent = S.ship.skill ? S.ship.skill.name : ''; H_.skill.style.display = S.ship.skill ? '' : 'none';   // Schiffe ohne Fähigkeit haben keinen Knopf
     }
@@ -29,7 +31,7 @@
     H_.shield.style.width = (100 * p.shield / S.maxShield) + '%';
     H_.heat.style.width = p.heat + '%'; H_.heat.parentNode.classList.toggle('over', p.overheat);
     H_.energy.style.width = (100 * p.energy / S.st.energyCap) + '%'; H_.energy.parentNode.classList.toggle('over', p.pf < 1);
-    H_.credits.textContent = S.credits;
+    if (H_.shown !== S.credits) { H_.shown = S.credits; H_.credits.textContent = SP.util.fmt(S.credits); }
     if (S.ship.skill) { H_.skill.style.setProperty('--cd', (p.cd / p.cdMax).toFixed(3)); H_.skill.classList.toggle('ready', p.cd <= 0); }
     const wbs = document.getElementById('hud-weapons').children;
     for (let i = 0; i < S.weapons.length && i < wbs.length; i++) {
