@@ -162,7 +162,7 @@
     SP.game.pilot(pilot);
     SP.game.start(idx);
     const r = SP.game.simulate(480, 0), info = SP.game.pilotInfo() || {};
-    const res = { win: r.over === 'win', t: Math.round(r.t), kills: r.kills, credits: r.credits, boss: r.boss === null ? null : Math.round(r.boss), dmg: info.dmg, bossT: info.bossT, bossHull: info.bossHull, hot: info.hot, loot: r.loot.length, ups: r.ups, timeout: !r.ended };
+    const res = { win: r.over === 'win', t: Math.round(r.t), kills: r.kills, credits: r.credits, boss: r.boss === null ? null : Math.round(r.boss), dmg: info.dmg, bossT: info.bossT, bossHull: info.bossHull, hot: info.hot, hull: r.hull, hullMax: info.hullMax, loot: r.loot.length, ups: r.ups, timeout: !r.ended };
     SP.game.stop();
     return res;
   }
@@ -176,7 +176,7 @@
     const pilots = list('pilot', '1,2').map(Number), seeds = list('seeds', '1,2,3').map(Number), max = +q.get('max') || 6, shipId = q.get('ship') || 'vanguard';
     const verbose = q.get('v') !== '0', sum = {};
     pilots.forEach(function (pl) {
-      sum[pl] = SP.LEVELS.map(function () { return { tries: [], first: 0, fail: 0, crWin: [], crLoss: [] }; });
+      sum[pl] = SP.LEVELS.map(function () { return { tries: [], first: 0, fail: 0, lost: [], dmgs: [], crWin: [], crLoss: [] }; });
       seeds.forEach(function (seed) {
         seedRandom(seed * 1000 + pl);
         SP.resetSave();
@@ -188,6 +188,7 @@
             const cr0 = SP.save.credits, mode = q.get('shop' + pl) === null ? SHOP[pl] : +q.get('shop' + pl), sh = mode ? shop(mode === 1 || (mode === 3 && !lost) ? Infinity : 1 / (+q.get('spend' + pl) || SPEND[pl])) : { bought: ['–'] }, lo = loadoutText(), r = fly(idx, pl);
             tries++; won = r.win; lost = !r.win;
             sum[pl][idx][r.win ? 'crWin' : 'crLoss'].push(r.credits);
+            if (r.win) { sum[pl][idx].lost.push(100 * (1 - r.hull / r.hullMax)); sum[pl][idx].dmgs.push(100 * r.dmg / (lo.hull + lo.shield)); }
             if (verbose) log('  P' + pl + ' S' + seed + ' M' + (idx + 1) + ' V' + tries + (r.win ? ' SIEG' : r.timeout ? ' ZEIT' : ' tot ') + ' t=' + r.t + ' Boss@' + r.bossT + (r.boss !== null ? ' Rest=' + r.boss : '') + ' Schaden=' + r.dmg + '/' + (lo.hull + lo.shield) + ' heiß=' + r.hot + 's +' + r.credits + 'cr Drops=' + JSON.stringify(r.ups).replace(/"|,?\w+:0/g, '') + ' Waffen+' + r.loot +
               ' | Kasse ' + cr0 + ' Kauf[' + sh.bought.join('; ') + '] | ' + lo.w + ' DPS ' + lo.dps + ' dauer ' + lo.eff + ' Hitze ' + lo.heat + '/' + lo.cool);
           }
@@ -209,6 +210,7 @@
         log('P' + pl + ' | M' + (i + 1) + ' | ' + f1(avg) + ' | ' + m.tries.slice().sort().join(' ') + ' | ' + m.first + '/' + m.tries.length + ' | ' + m.fail);
       });
       log('P' + pl + ' eingesammelt je Sieg (ohne Prämie und Erstbonus): ' + sum[pl].map(function (m) { return mean(m.crWin); }).join(' / ') + '   je Niederlage: ' + sum[pl].map(function (m) { return mean(m.crLoss) + ' (' + m.crLoss.length + ')'; }).join(' / '));
+      log('P' + pl + ' bei Siegen verlorene Hülle in %: ' + sum[pl].map(function (m) { return mean(m.lost); }).join(' / ') + '   erlittener Schaden in % von Hülle + Schild: ' + sum[pl].map(function (m) { return mean(m.dmgs); }).join(' / '));
       short.push('P' + pl + ' ' + sum[pl].map(function (m) { return f1(m.tries.reduce(function (a, b) { return a + b; }, 0) / m.tries.length); }).join('/'));
     });
     return short.join(' ; ');
@@ -333,6 +335,10 @@
   function run() {
     win = document.getElementById('g').contentWindow; SP = win.SP;
     [1, 2].forEach(function (v) { const o = {}; (q.get('p' + v) || '').split(',').filter(Boolean).forEach(function (t) { const p = t.split(':'); o[p[0]] = +p[1]; }); SP.game.pilotSet(v, o); });   // &p1=react:0.4,miss:0.3 überschreibt Pilotenwerte
+    (q.get('set') || '').split(',').filter(Boolean).forEach(function (t) {   // &set=ENEMY_SPEED:1.2,LEVELS.1.dmgMul:1.4 überschreibt einzelne Zahlen in SP
+      const p = t.split(':'), path = p[0].split('.'), last = path.pop();
+      path.reduce(function (o, k) { return o[k]; }, SP)[last] = +p[1];
+    });
     let title;
     try {
       const m = q.get('m') || 'tables';
