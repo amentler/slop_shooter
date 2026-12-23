@@ -457,7 +457,7 @@
       const w = D.S.weapons[0], o = { shots: shots, beamT: beamT, ready: !!w.ready, k: 1 - w.fireT * w.rate, heat: D.S.p.heat, heat0: heat0, w: w }; SP.game.stop(); SP.game.setTestMods([]);
       return o;
     };
-    const kc1 = kfly('lader', 120, 60), kc2 = kfly('lader', 240, 0), kc3 = kfly('lader', 240, 200), kc4 = kfly('laser_lader', 400, 300), kc5 = kfly('streu_lader', 500, 420), kc6 = kfly('kanone_lader', 400, 300);
+    const kc1 = kfly('lader', 120, 60), kc2 = kfly('lader', 240, 0), kc3 = kfly('lader', 240, 200), kc4 = kfly('laser_lader', 400, 300, true), kc5 = kfly('streu_lader', 500, 420, true), kc6 = kfly('kanone_lader', 400, 300, true);
     ok('K Flug: lädt auf und wartet; zu frühes Drücken feuert nicht, volles Drücken feuert einmal', kc1.shots === 0 && !kc1.ready && kc1.k > 0.7 && kc2.shots === 0 && kc2.ready && near(kc2.k, 1) && kc3.shots === 1 && !kc3.ready && kc3.k < 0.4 && kc3.heat > 0);
     ok('K Flug: Laserkanone entlädt sich als kurzer Strahl, Nova-Salve rundum, Geschosshagel als Salve', Math.abs(kc4.beamT - kc4.w.burst) < 0.04 && kc5.shots === 24 && kc6.shots === 12 && kc2.heat === 0);
     ok('K ohne Schiffsfähigkeit: Vanguard hat keine Nova-Salve mehr, die anderen Schiffe behalten ihre', SP.SHIPS.vanguard.skill === null && SP.shipStats('vanguard').cd === 0 && ['aegis', 'phantom', 'corsair'].every(function (id) { return SP.SHIPS[id].skill && SP.SHIPS[id].skill.id !== 'nova'; }));
