@@ -358,8 +358,8 @@
       return;
     }
     if (d.attr) { // dauerhafte Verbesserung des Schiffs (im Testgelände nur für diesen Durchlauf)
-      if (S.test) S.extra[d.attr] = (S.extra[d.attr] || 0) + 1;
-      else if (SP.addAttrPoints(S.shipId, d.attr, 1)) SP.persist();
+      if (S.test) S.extra[d.attr] = (S.extra[d.attr] || 0) + SP.DROP_PTS;
+      else if (SP.addAttrPoints(S.shipId, d.attr, SP.DROP_PTS)) SP.persist();
       refreshStats();
       if (type === 'shield') p.shield = S.maxShield;
       if (type === 'cd') p.cd *= 0.5;
@@ -1752,8 +1752,8 @@
      Messverfahren und Kalibrierung: BALANCE.md, Messseite tools/balance/bal.html.
      ==================================================================================================== */
   const PILOTS = {
-    1: { react: 0.34, look: 0.40, sight: 130, margin: 0, aimErr: 36, pick: 0.3, lane: false, skill: 0.35, miss: 0.35, wob: 20, steps: [45, 110] },
-    2: { react: 0.12, look: 0.85, sight: 300, margin: 6, aimErr: 6, pick: 0.8, lane: true, skill: 1, miss: 0.08, wob: 5, steps: [30, 75, 150] }
+    1: { react: 0.5, look: 0.3, sight: 90, margin: 0, aimErr: 36, pick: 0.3, lane: false, skill: 0.35, miss: 0.8, emiss: 0, wob: 28, steps: [45, 110] },
+    2: { react: 0.12, look: 0.85, sight: 300, margin: 6, aimErr: 6, pick: 0.8, lane: true, skill: 1, miss: 0.08, emiss: 0, wob: 5, steps: [30, 75, 150] }
   };
   let pilot = PILOTS[new URLSearchParams(location.search).get('pilot')] && new URLSearchParams(location.search).get('test') !== null ? +new URLSearchParams(location.search).get('pilot') : 0;
   let PS = null;
@@ -1779,7 +1779,7 @@
       cost += near;
     }
     for (const e of S.enemies) {
-      if (e.dead || e.y < -40) continue;
+      if (e.dead || e.y < -40 || PS.blind) continue;
       const rr = e.r + 9 + m + (e.boss ? 6 : 2);
       for (let tau = 0.05; tau <= P.look; tau += 0.1) {
         at(tau);
@@ -1798,6 +1798,7 @@
     if (tg.e) cost += 12 * Math.min(200, Math.abs(cx - tg.x)) / 100;
     cost += 6 * Math.abs(cy - tg.home) / 100;
     if (tg.u) { const dx = cx - tg.u.x, dy = cy - tg.u.y; cost += P.pick * 14 * Math.sqrt(dx * dx + dy * dy) / 100; }
+    if (tg.c) { const dx = cx - tg.c.x, dy = cy - tg.c.y; cost += P.pick * 5 * Math.max(0, Math.sqrt(dx * dx + dy * dy) - 60) / 100; }   // Münzen: nur in ihre Nähe
     return cost;
   }
   let PX = 0, PY = 0;
@@ -1819,9 +1820,10 @@
     PS.t = P.react * rand(0.8, 1.2);
     PS.err = rand(-P.aimErr, P.aimErr);
     PS.n++;
+    PS.blind = Math.random() < (P.emiss || 0);   // übersieht bei dieser Entscheidung die Gegner als Hindernis
     for (const b of S.eb) if (Math.random() < P.miss) b.pm = PS.n;   // diese Geschosse übersieht der Pilot bei dieser Entscheidung
     /* Ziel: der Gegner, der am ehesten vor die Mündung passt (nah in x, tief im Bild); geschlossene Schilde zählen nicht */
-    const tg = { e: null, x: p.x, home: H - 120, u: null };
+    const tg = { e: null, x: p.x, home: H - 120, u: null, c: null };
     let bs = 1e9;
     for (const e of S.enemies) {
       if (e.dead || e.y < 5 || e.y > p.y - 12 || e.block) continue;
@@ -1836,6 +1838,12 @@
       if (u.y < 10) continue;
       const dx = u.x - p.x, dy = u.y - p.y, d2 = dx * dx + dy * dy;
       if (d2 < ud) { ud = d2; tg.u = u; }
+    }
+    let cd = 1e9;
+    for (const m of S.coins) {
+      if (m.y < 10) continue;
+      const dx = m.x - p.x, dy = m.y - p.y, d2 = dx * dx + dy * dy;
+      if (d2 < cd) { cd = d2; tg.c = m; }
     }
     const vT = S.st.speed * 1.6, top = H * 0.42;
     let best = null, bc = 1e9;

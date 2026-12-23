@@ -93,7 +93,7 @@
         return '<div class="card level' + (open ? '' : ' locked') + '" style="--tint:' + l.tint + '">' +
           '<div class="num">' + (i + 1) + '</div><div class="grow"><h3>' + l.name + (done ? ' <span class="ok">✓</span>' : '') + '</h3>' +
           '<p>' + l.desc + '</p><p class="dim">Endboss: ' + boss.name + ' · Prämie ' + cr(l.reward) +
-          ' · Waffen-Drops bis Stufe ' + (i + 1 >= SP.WEAPON_DROP.lvl2From ? 2 : 1) + '</p></div>' +
+          ' · Waffen-Drops bis Stufe ' + SP.dropMaxLvl(i + 1) + '</p></div>' +
           (open ? btn('start', i, done ? 'Erneut' : 'Start', 'pri') : '<span class="lock">Gesperrt</span>') + '</div>';
       }).join('');
     },
@@ -147,7 +147,7 @@
             (max === 0 ? '<span class="lock">–</span>' : have >= max ? '<span class="ok">Voll</span>' : btn('buyEq', k, cr(e.price[have]), '', s.credits < e.price[have])) + '</div>' + devs;
         }).join('');
 
-      h += '<h4>Attribute – ' + d.name + '</h4><p class="dim pad">Im Flug eingesammelte Upgrades füllen die Attribute dieses Schiffs dauerhaft, je Upgrade um einen Punkt. ' +
+      h += '<h4>Attribute – ' + d.name + '</h4><p class="dim pad">Im Flug eingesammelte Upgrades füllen die Attribute dieses Schiffs dauerhaft, je Upgrade um ' + plural(SP.DROP_PTS, 'Punkt', 'Punkte') + '. ' +
         'Hier lässt sich jeweils eine ganze Stufe (' + SP.ATTR_PTS + ' Punkte) kaufen. Schaden steigt nur über die Stufe der Waffen.</p>' + SP.ATTRS.map(function (a) {
         const pts = s.ships[sel].attrs[a.id], l = Math.floor(pts / SP.ATTR_PTS), max = l >= SP.ATTR_MAX, cost = max ? 0 : SP.attrCost(l);
         let pips = '';
@@ -243,7 +243,7 @@
       } else h += '<p class="dim pad">Nichts ausgewählt – eine Waffe oder ein Upgrade antippen.</p>';
 
       /* Kaufen */
-      h += '<h4>Basiswaffen kaufen</h4><p class="dim pad">Immer Stufe 1. Im Flug droppen dieselben Waffen, ab Mission ' + SP.WEAPON_DROP.lvl2From + ' auch auf Stufe 2.</p><div class="inv">' +
+      h += '<h4>Basiswaffen kaufen</h4><p class="dim pad">Immer Stufe 1. Im Flug droppen dieselben Waffen, ab Mission 3 auch auf höheren Stufen (je Mission eine Stufe mehr).</p><div class="inv">' +
         order.filter(function (id) { return !SP.MODULES[id].from; }).map(function (id) {
           const d = SP.MODULES[id], locked = d.unlock > done;
           return '<button class="tile shop' + (locked ? ' none' : '') + '" style="--tint:' + d.color + '" data-act="buyW" data-arg="' + id + '"' + (locked || s.credits < d.price ? ' disabled' : '') + ' title="' + d.desc + '">' +

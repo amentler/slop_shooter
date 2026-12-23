@@ -4,7 +4,7 @@
   const SP = window.SP = window.SP || {};
 
   /* ---------- Schiffsattribute ---------- */
-  /* Jedes Attribut hat 10 Stufen zu je 3 Punkten. Ein eingesammeltes Upgrade gibt dauerhaft 1 Punkt,
+  /* Jedes Attribut hat 10 Stufen zu je 3 Punkten. Ein eingesammeltes Upgrade gibt dauerhaft DROP_PTS Punkte,
      ein Kauf im Hangar eine ganze Stufe. Die Wirkung steigt mit jedem Punkt (per = Wirkung je Stufe).
      Schaden ist kein Attribut: er steigt nur über die Stufe der Waffe.                                 */
   SP.ATTR_MAX = 10;
@@ -76,18 +76,18 @@
       skill: { id: 'nova', name: 'Nova-Salve', cd: 14, desc: 'Ringförmige Salve durchschlagender Geschosse, löscht nahe Projektile.' }
     },
     aegis: {
-      name: 'Aegis', role: 'Gepanzerter Kreuzer', price: 1200, color: '#5dff9a', slots: 5, xBoost: 0, xShield: 2, xGen: 2, xArmor: 2, xCopilot: 1, xCooler: 2, xRepair: 1, xTractor: 0,
-      hull: 170, shield: 90, speed: 230, regen: 11, cool: 22, dmg: 0.7, rate: 0.9, crit: 0.04,
+      name: 'Aegis', role: 'Gepanzerter Kreuzer', price: 45000, color: '#5dff9a', slots: 5, xBoost: 0, xShield: 2, xGen: 2, xArmor: 2, xCopilot: 1, xCooler: 2, xRepair: 1, xTractor: 0,
+      hull: 170, shield: 90, speed: 230, regen: 11, cool: 28, dmg: 0.9, rate: 1, crit: 0.05,
       skill: { id: 'schild', name: 'Schutzimpuls', cd: 16, desc: 'Kurzzeitig unverwundbar, Schild voll, Druckwelle gegen Projektile und Gegner.' }
     },
     phantom: {
-      name: 'Phantom', role: 'Schneller Abfangjäger', price: 2000, color: '#c77dff', slots: 2, xBoost: 2, xShield: 0, xGen: 1, xArmor: 0, xCopilot: 0, xCooler: 0, xRepair: 0, xTractor: 1,
+      name: 'Phantom', role: 'Schneller Abfangjäger', price: 5000, color: '#c77dff', slots: 2, xBoost: 2, xShield: 0, xGen: 1, xArmor: 0, xCopilot: 0, xCooler: 0, xRepair: 0, xTractor: 1,
       hull: 70, shield: 40, speed: 390, regen: 9, cool: 11, dmg: 1.35, rate: 1.25, crit: 0.12,
       skill: { id: 'phase', name: 'Phasenmodus', cd: 12, desc: 'Vier Sekunden unangreifbar, schneller und mit erhöhter Feuerrate.' }
     },
     corsair: {
-      name: 'Corsair', role: 'Schweres Kanonenboot', price: 3500, color: '#ff9f43', slots: 4, xBoost: 2, xShield: 1, xGen: 2, xArmor: 1, xCopilot: 1, xCooler: 2, xRepair: 1, xTractor: 1,
-      hull: 125, shield: 60, speed: 280, regen: 9, cool: 17, dmg: 0.85, rate: 1, crit: 0.07,
+      name: 'Corsair', role: 'Schweres Kanonenboot', price: 14000, color: '#ff9f43', slots: 4, xBoost: 2, xShield: 1, xGen: 2, xArmor: 1, xCopilot: 1, xCooler: 2, xRepair: 1, xTractor: 1,
+      hull: 125, shield: 60, speed: 280, regen: 9, cool: 19, dmg: 0.95, rate: 1, crit: 0.07,
       skill: { id: 'overcharge', name: 'Überladung', cd: 18, desc: 'Fünf Sekunden lang entsteht keine Hitze, die Waffen kühlen sofort ab und feuern schneller.' }
     }
   };
@@ -108,18 +108,18 @@
   SP.WEAPON_MAX_LVL = 10;
   SP.LVL_DMG = 1.2;
   SP.FUSE_FEE = { 2: 300, 3: 600 };   // Credits je Fusion (Zweier-/Dreifach-Fusion); Stufen-Verschmelzen und Zerlegen sind gratis
-  /* Hitze entsteht pro Schuss: Hitze je Sekunde = Hitze je Geschoss (nach Geschossart) × Fusionsfaktor
+  /* Hitze entsteht pro Schuss: Hitze je Sekunde = Hitze je Geschoss (nach Geschossart) × Hitzefaktor der Waffe (m.heat, sonst 1) × Fusionsfaktor
      × Schüsse pro Sekunde × Geschosse pro Schuss. Mehr Feuerrate und Mehrfachschuss heizen also entsprechend stärker.
      Das Schiff führt cool pro Sekunde ab. Bei 100 überhitzt es und feuert erst unter HEAT_RESUME wieder. */
-  SP.HEAT = { bullet: 1.7, orb: 3.5, flame: 0.6, beam: 3, fusion: 1.15, dreifach: 1.3 };
+  SP.HEAT = { bullet: 1.7, orb: 2.8, flame: 0.6, beam: 3, fusion: 1, dreifach: 1 };
   /* Waffen-Upgrades: werden im Flug eingesammelt, liegen im Inventar und werden auf EINE Waffe angewendet
      (höchstens WUP_MAX je Art und Waffe). Sie lassen sich wieder ausbauen. */
   SP.WUP_MAX = 10;
   SP.WUP = {
     rate: { name: 'Feuerrate-Upgrade', short: 'Feuerrate', per: 0.15, color: '#ffe066', sym: 'F', desc: '+15 % Schussfrequenz für eine Waffe – und entsprechend mehr Hitze.' },
-    crit: { name: 'Krit-Upgrade', short: 'Krit', per: 0.05, color: '#ff6ad5', sym: 'K', desc: '+5 % Chance auf kritische Treffer (doppelter Schaden) für eine Waffe.' }
+    crit: { name: 'Krit-Upgrade', short: 'Krit', per: 0.04, color: '#ff6ad5', sym: 'K', desc: '+4 % Chance auf kritische Treffer (doppelter Schaden) für eine Waffe.' }
   };
-  SP.HEAT_RESUME = 40;
+  SP.HEAT_RESUME = 70;
 
   SP.MODULES = {
     /* Standardwaffe – keine Fusionszutat, aber stufbar */
@@ -132,7 +132,7 @@
       m: { rate: 1.9, dmg: 0.62, jitter: 0.04 } },
     gewehr: { name: 'Gewehrlauf', cat: 'Lauf', price: 400, unlock: 0, color: '#fff2b0',
       desc: 'Sehr schnelle, präzise Geschosse mit hohem Schaden, durchschlägt ein Ziel.',
-      m: { speed: 1.9, dmg: 1.7, rate: 0.8, pierce: 1 } },
+      m: { speed: 1.9, dmg: 1.55, rate: 0.8, pierce: 1, heat: 1.3 } },
     streu: { name: 'Streulauf', cat: 'Lauf', price: 350, unlock: 0, color: '#ffe066',
       desc: 'Zwei zusätzliche Geschosse im Fächer, jedes etwas schwächer.',
       m: { count: 2, arc: 0.34, dmg: 0.6 } },
@@ -153,13 +153,13 @@
       m: { form: 'bullet', prio: 5, rate: 1.8, dmg: 1.05, speed: 1.9, pierce: 1, jitter: 0.03 } },
     flak: { name: 'Flak-Batterie', from: ['kanone', 'streu'], craft: 600, color: '#ffc24d',
       desc: 'Schneller Splitterfächer, dessen Geschosse beim Einschlag detonieren.',
-      m: { form: 'bullet', prio: 5, rate: 1.7, count: 2, arc: 0.38, dmg: 0.5, explode: 22 } },
+      m: { form: 'bullet', prio: 5, rate: 1.7, count: 2, arc: 0.38, dmg: 0.5, explode: 22, heat: 0.77 } },
     puls: { name: 'Pulslaser', from: ['kanone', 'laser'], craft: 700, color: '#ff4d6d',
       desc: 'Rasend schnelle Laserimpulse, durchschlagen ein Ziel.',
       m: { form: 'bullet', prio: 5, rate: 2.4, dmg: 0.75, speed: 2.4, pierce: 1 } },
     brand: { name: 'Brandgeschosse', from: ['kanone', 'flamme'], craft: 700, color: '#ff8a3d',
       desc: 'Schnellfeuer mit brennenden Geschossen – starker Schaden über Zeit.',
-      m: { form: 'bullet', prio: 5, rate: 1.8, dmg: 0.65, burn: 14 } },
+      m: { form: 'bullet', prio: 5, rate: 1.8, dmg: 0.9, burn: 14 } },
     repet: { name: 'Plasma-Repetierer', from: ['kanone', 'blase'], craft: 700, color: '#4dd8ff',
       desc: 'Energieblasen in schneller Folge.',
       m: { form: 'orb', prio: 5, rate: 1.6, dmg: 1.15, size: 1.3, speed: 0.9, explode: 18 } },
@@ -177,79 +177,79 @@
       m: { form: 'orb', prio: 5, speed: 1.5, dmg: 2.2, pierce: 3, rate: 0.8, size: 1.5 } },
     breit: { name: 'Breitbandstrahl', from: ['streu', 'laser'], craft: 800, color: '#ff6ad5',
       desc: 'Breiter Strahl, der alles in seiner Bahn gleichzeitig trifft.',
-      m: { form: 'beam', prio: 5, dmg: 1.2, width: 5, pierce: 99 } },
+      m: { form: 'beam', prio: 5, dmg: 1.75, width: 5, pierce: 99 } },
     feuersturm: { name: 'Feuersturm', from: ['streu', 'flamme'], craft: 700, color: '#ff8a3d',
       desc: 'Weiter Flammenkegel, ideal gegen Schwärme auf kurze Distanz.',
-      m: { form: 'flame', prio: 5, count: 2, arc: 0.7, dmg: 0.2, rate: 5, speed: 0.6, jitter: 0.12, burn: 6 } },
+      m: { form: 'flame', prio: 5, count: 2, arc: 0.7, dmg: 0.2, rate: 5, speed: 0.6, jitter: 0.12, burn: 6, heat: 0.87 } },
     schrot: { name: 'Plasmaschrot', from: ['streu', 'blase'], craft: 700, color: '#4dd8ff',
       desc: 'Fächer aus drei Energieblasen.',
-      m: { form: 'orb', prio: 5, count: 2, arc: 0.4, dmg: 0.8, rate: 0.85, speed: 0.7, size: 1.6, explode: 20 } },
+      m: { form: 'orb', prio: 5, count: 2, arc: 0.4, dmg: 0.85, rate: 0.85, speed: 0.85, size: 1.6, explode: 20, heat: 0.75 } },
     hitze: { name: 'Hitzestrahl', from: ['laser', 'flamme'], craft: 800, color: '#ff8a3d',
       desc: 'Laserstrahl, der sein Ziel dauerhaft in Brand setzt.',
-      m: { form: 'beam', prio: 5, dmg: 1.1, burn: 16 } },
+      m: { form: 'beam', prio: 5, dmg: 1.6, burn: 16 } },
     photon: { name: 'Photonengeschoss', from: ['laser', 'blase'], craft: 800, color: '#e8f4ff',
       desc: 'Gleißende Lichtkugel, sehr schnell, durchdringt alle Ziele.',
       m: { form: 'orb', prio: 5, speed: 2, dmg: 2, pierce: 99, size: 1.4, rate: 0.9 } },
     explosiv: { name: 'Explosivgeschosse', from: ['flamme', 'blase'], craft: 800, color: '#ff6a3d',
       desc: 'Geschosse mit großem Explosionsradius und Brandwirkung.',
-      m: { form: 'bullet', prio: 5, dmg: 1.5, rate: 0.85, size: 1.4, explode: 70, burn: 5 } },
+      m: { form: 'bullet', prio: 5, dmg: 1.9, rate: 0.85, size: 1.4, explode: 70, burn: 5, heat: 1.45 } },
 
     /* Dreifach-Fusionen: from nennt die drei Basismodule. Herstellbar aus einer beliebigen
        Zweier-Fusion dieser Module plus dem fehlenden dritten Basismodul.                    */
     kugelhagel: { name: 'Kugelhagel', from: ['kanone', 'gewehr', 'streu'], craft: 1500, color: '#fff2b0',
       desc: 'Sturmgewehr im Dreierfächer: schnell, präzise, durchschlagend.',
-      m: { form: 'bullet', prio: 6, rate: 1.8, count: 2, arc: 0.22, dmg: 0.6, speed: 1.8, pierce: 1 } },
+      m: { form: 'bullet', prio: 6, rate: 1.8, count: 2, arc: 0.22, dmg: 0.6, speed: 1.8, pierce: 1, heat: 0.75 } },
     gauss: { name: 'Gauss-Repetierer', from: ['kanone', 'gewehr', 'laser'], craft: 1500, color: '#ff4d6d',
       desc: 'Extrem schnelle Laserimpulse, die mehrere Ziele durchschlagen.',
-      m: { form: 'bullet', prio: 6, rate: 2.6, dmg: 1.15, speed: 2.6, pierce: 3 } },
+      m: { form: 'bullet', prio: 6, rate: 2.6, dmg: 1.0, speed: 2.6, pierce: 3 } },
     drachen: { name: 'Drachenatem-Gewehr', from: ['kanone', 'gewehr', 'flamme'], craft: 1500, color: '#ff8a3d',
       desc: 'Schnelle, durchschlagende Brandgeschosse mit starkem Feuerschaden.',
-      m: { form: 'bullet', prio: 6, rate: 1.8, dmg: 1.0, speed: 1.9, pierce: 1, burn: 18 } },
+      m: { form: 'bullet', prio: 6, rate: 1.8, dmg: 1.25, speed: 1.9, pierce: 1, burn: 18 } },
     ionensturm: { name: 'Ionensturm', from: ['kanone', 'gewehr', 'blase'], craft: 1500, color: '#7df9ff',
       desc: 'Ionenlanzen in schneller Folge.',
       m: { form: 'orb', prio: 6, rate: 1.6, dmg: 1.6, speed: 1.5, pierce: 3, size: 1.3 } },
     pulsfaecher: { name: 'Pulsfächer', from: ['kanone', 'streu', 'laser'], craft: 1500, color: '#ff4d6d',
       desc: 'Dreierfächer aus rasenden Laserimpulsen.',
-      m: { form: 'bullet', prio: 6, rate: 2.2, count: 2, arc: 0.3, dmg: 0.5, speed: 2.4, pierce: 1 } },
+      m: { form: 'bullet', prio: 6, rate: 2.2, count: 2, arc: 0.3, dmg: 0.5, speed: 2.4, pierce: 1, heat: 0.67 } },
     brandhagel: { name: 'Brandhagel', from: ['kanone', 'streu', 'flamme'], craft: 1500, color: '#ffb03d',
       desc: 'Flak-Fächer, dessen Splitter detonieren und Gegner in Brand setzen.',
-      m: { form: 'bullet', prio: 6, rate: 1.7, count: 2, arc: 0.38, dmg: 0.5, burn: 12, explode: 24 } },
+      m: { form: 'bullet', prio: 6, rate: 1.7, count: 2, arc: 0.38, dmg: 0.5, burn: 12, explode: 24, heat: 0.67 } },
     plasmasturm: { name: 'Plasmasturm', from: ['kanone', 'streu', 'blase'], craft: 1500, color: '#4dd8ff',
       desc: 'Schneller Fächer aus Energieblasen.',
-      m: { form: 'orb', prio: 6, rate: 1.5, count: 2, arc: 0.4, dmg: 0.7, size: 1.3, speed: 0.9, explode: 20 } },
+      m: { form: 'orb', prio: 6, rate: 1.5, count: 2, arc: 0.4, dmg: 0.7, size: 1.3, speed: 0.9, explode: 20, heat: 0.57 } },
     thermopuls: { name: 'Thermopuls', from: ['kanone', 'laser', 'flamme'], craft: 1500, color: '#ff6a3d',
       desc: 'Laserimpulse im Schnellfeuer, die ihr Ziel entzünden.',
-      m: { form: 'bullet', prio: 6, rate: 2.4, dmg: 0.75, speed: 2.4, pierce: 1, burn: 18 } },
+      m: { form: 'bullet', prio: 6, rate: 2.4, dmg: 0.8, speed: 2.4, pierce: 1, burn: 18 } },
     photonenbombe: { name: 'Photonenbombe', from: ['kanone', 'laser', 'blase'], craft: 1500, color: '#e8f4ff',
       desc: 'Photonenladungen in rascher Folge, die mit großem Radius detonieren.',
       m: { form: 'orb', prio: 6, rate: 1.3, dmg: 2.0, speed: 1.6, size: 1.7, explode: 80 } },
     napalm: { name: 'Napalmwerfer', from: ['kanone', 'flamme', 'blase'], craft: 1500, color: '#ff6a3d',
       desc: 'Explosivgeschosse im Schnellfeuer mit kräftiger Brandwirkung.',
-      m: { form: 'bullet', prio: 6, rate: 1.5, dmg: 1.3, size: 1.3, explode: 65, burn: 10 } },
+      m: { form: 'bullet', prio: 6, rate: 1.5, dmg: 1.35, size: 1.3, explode: 65, burn: 10 } },
     prisma: { name: 'Prismen-Railgun', from: ['gewehr', 'streu', 'laser'], craft: 1500, color: '#b8a6ff',
       desc: 'Drei Railgun-Strahlen im Fächer, jeder durchdringt alles.',
-      m: { form: 'beam', prio: 6, count: 2, arc: 0.3, dmg: 0.85, pierce: 99 } },
+      m: { form: 'beam', prio: 6, count: 2, arc: 0.3, dmg: 0.85, pierce: 99, heat: 0.6 } },
     drachenfaecher: { name: 'Drachenfächer', from: ['gewehr', 'streu', 'flamme'], craft: 1500, color: '#ffb03d',
       desc: 'Drei weitreichende Flammenlanzen im Fächer.',
-      m: { form: 'flame', prio: 6, count: 2, arc: 0.5, dmg: 0.22, rate: 5, speed: 0.75, range: 1.6, jitter: 0.06, burn: 8 } },
+      m: { form: 'flame', prio: 6, count: 2, arc: 0.5, dmg: 0.22, rate: 5, speed: 0.75, range: 1.6, jitter: 0.06, burn: 8, heat: 0.76 } },
     ionenfaecher: { name: 'Ionenfächer', from: ['gewehr', 'streu', 'blase'], craft: 1500, color: '#7df9ff',
       desc: 'Drei schnelle Ionenladungen, die mehrere Ziele durchschlagen.',
-      m: { form: 'orb', prio: 6, count: 2, arc: 0.3, dmg: 1.2, rate: 0.85, speed: 1.4, pierce: 3, size: 1.4 } },
+      m: { form: 'orb', prio: 6, count: 2, arc: 0.3, dmg: 1.2, rate: 0.85, speed: 1.4, pierce: 3, size: 1.4, heat: 0.9 } },
     sonnenlanze: { name: 'Sonnenlanze', from: ['gewehr', 'laser', 'flamme'], craft: 1500, color: '#ffc24d',
       desc: 'Alles durchdringender Strahl, der jedes getroffene Ziel entzündet.',
-      m: { form: 'beam', prio: 6, dmg: 1.9, pierce: 99, width: 1.5, burn: 18 } },
+      m: { form: 'beam', prio: 6, dmg: 2.25, pierce: 99, width: 1.5, burn: 18 } },
     photonenlanze: { name: 'Photonenlanze', from: ['gewehr', 'laser', 'blase'], craft: 1500, color: '#e8f4ff',
       desc: 'Gewaltige Lichtladung mit extremem Tempo, durchdringt alle Ziele.',
-      m: { form: 'orb', prio: 6, speed: 2.4, dmg: 3.2, pierce: 99, size: 1.8, rate: 0.9 } },
+      m: { form: 'orb', prio: 6, speed: 2.4, dmg: 2.9, pierce: 99, size: 1.8, rate: 0.9, heat: 1.4 } },
     panzerbrecher: { name: 'Panzerbrecher', from: ['gewehr', 'flamme', 'blase'], craft: 1500, color: '#ff6a3d',
       desc: 'Schweres Hochgeschwindigkeitsgeschoss, das durchschlägt und explodiert.',
-      m: { form: 'bullet', prio: 6, speed: 1.8, dmg: 2.6, rate: 0.8, pierce: 1, explode: 60, burn: 8, size: 1.4 } },
+      m: { form: 'bullet', prio: 6, speed: 1.8, dmg: 2.8, rate: 0.8, pierce: 1, explode: 60, burn: 8, size: 1.4, heat: 2.15 } },
     glutvorhang: { name: 'Glutvorhang', from: ['streu', 'laser', 'flamme'], craft: 1500, color: '#ff8a3d',
       desc: 'Sehr breiter Strahl, der alles in seiner Bahn trifft und in Brand setzt.',
-      m: { form: 'beam', prio: 6, width: 5.5, dmg: 1.3, pierce: 99, burn: 14 } },
+      m: { form: 'beam', prio: 6, width: 5.5, dmg: 1.9, pierce: 99, burn: 14 } },
     photonenfaecher: { name: 'Photonenfächer', from: ['streu', 'laser', 'blase'], craft: 1500, color: '#e8f4ff',
       desc: 'Drei Photonengeschosse gleichzeitig, jedes durchdringt alle Ziele.',
-      m: { form: 'orb', prio: 6, count: 2, arc: 0.32, speed: 2, dmg: 1.15, pierce: 99, size: 1.3, rate: 0.9 } },
+      m: { form: 'orb', prio: 6, count: 2, arc: 0.32, speed: 2, dmg: 1.15, pierce: 99, size: 1.3, rate: 0.9, heat: 0.92 } },
     streubomben: { name: 'Streubomben', from: ['streu', 'flamme', 'blase'], craft: 1500, color: '#ff6a3d',
       desc: 'Fächer aus drei Explosivgeschossen.',
       m: { form: 'bullet', prio: 6, count: 2, arc: 0.4, dmg: 0.85, rate: 0.85, explode: 55, burn: 5, size: 1.3 } },
@@ -273,10 +273,11 @@
   };
 
   /* ---------- Drops während einer Mission ----------
-     attr:  erhöht dauerhaft das Attribut des geflogenen Schiffs um 1 Punkt (und wirkt sofort).
+     attr:  erhöht dauerhaft das Attribut des geflogenen Schiffs um DROP_PTS Punkte (und wirkt sofort).
      wing:  dauerhafter Wingman (bis WING_MAX, gilt für alle Schiffe).
      reflekt: Reflexionsschild, nur für per Sekunden.  w = Häufigkeit.                          */
-  SP.DROP_EVERY = [10, 20];   // Sekunden zwischen zwei Drops
+  SP.DROP_EVERY = [10, 15];   // Sekunden zwischen zwei Drops
+  SP.DROP_PTS = 2;            // Attributpunkte je eingesammeltem Attribut-Drop
   SP.WING_MAX = 4;
   SP.PICKUPS = {
     rate:    { name: 'Feuerrate-Upgrade',  sym: 'F', color: '#ffe066', item: 'rate',   w: 3 },
@@ -284,13 +285,27 @@
     speed:   { name: 'Tempo +',            sym: 'T', color: '#7dffb0', attr: 'speed',  w: 2 },
     cd:      { name: 'Skill-Abklingzeit −', sym: 'C', color: '#c9a6ff', attr: 'cd',     w: 2 },
     shield:  { name: 'Schild +',           sym: 'S', color: '#4dd8ff', attr: 'shield', w: 3 },
+    hull:    { name: 'Hülle +',            sym: 'P', color: '#ffd27a', attr: 'hull',   w: 2 },
     cool:    { name: 'Kühlung +',          sym: 'H', color: '#7df9ff', attr: 'cool',   w: 2 },
     energy:  { name: 'Energie +',          sym: 'E', color: '#b98cff', attr: 'energy', w: 2 },
     wing:    { name: 'Wingman',            sym: 'W', color: '#ffb03d', w: 1 },
     reflekt: { name: 'Reflexionsschild',   sym: 'R', color: '#9dffea', w: 2, per: 8 }
   };
-  /* Waffen-Drops: Anteil an allen Drops; Stufe 2 erst ab Mission lvl2From (1-basiert) mit lvl2Chance. */
-  SP.WEAPON_DROP = { chance: 0.3, lvl2From: 3, lvl2Chance: 0.3 };
+  /* Waffen-Drops: chance = Anteil an allen Drops. lvl = Stufenverteilung je Mission (Zeile 1 = Mission 1): Gewichte für
+     Stufe 1, 2, 3, … Die Tabelle reicht bis Mission 10; spätere Missionen nutzen die letzte Zeile. Stufe 10 droppt nie –
+     sie entsteht nur durch Verschmelzen. Rechnung dazu: BALANCE.md, Abschnitt „Waffenkurve". */
+  SP.WEAPON_DROP = { chance: 0.5, lvl: [
+    [1],                              //  1: nur Stufe 1
+    [1],                              //  2: nur Stufe 1
+    [6, 4],                           //  3: Stufe 1–2
+    [2, 5, 3],                        //  4: Stufe 1–3
+    [0, 2, 5, 3],                     //  5: Stufe 2–4
+    [0, 0, 2, 5, 3],                  //  6: Stufe 3–5
+    [0, 0, 0, 2, 5, 3],               //  7: Stufe 4–6
+    [0, 0, 0, 0, 2, 5, 3],            //  8: Stufe 5–7
+    [0, 0, 0, 0, 0, 0, 8, 9, 3],      //  9: Stufe 7–9
+    [0, 0, 0, 0, 0, 0, 0, 5, 5]       // 10: Stufe 8–9
+  ] };
 
   /* ---------- Gegner ----------
      ai = Bewegungsart (straight | sine | hover | home in game.js, alle weiteren in enemyAI in game.js).
@@ -300,7 +315,7 @@
        bay   – stößt je Start zwei Gegner des Typs type aus       fuse/blast – Mine: Zündzeit s, dann n Geschosse im Kreis
        solid – wird als gefüllte Fläche gezeichnet (Meteorit, Geschütz) statt als Vektorlinie                       */
   SP.ENEMIES = {
-    drone:    { name: 'Drohne',   hp: 10,  r: 13, speed: 105, ai: 'straight', credits: 5,  color: '#ff5566' },
+    drone:    { name: 'Drohne',   hp: 7,   r: 13, speed: 105, ai: 'straight', credits: 5,  color: '#ff5566' },
     jaeger:   { name: 'Jäger',    hp: 20,  r: 14, speed: 85,  ai: 'sine',     credits: 10, color: '#ff9a3d', fire: { every: 2.9, type: 'down', speed: 160 } },
     schuetze: { name: 'Schütze',  hp: 36,  r: 16, speed: 100, ai: 'hover',    credits: 16, color: '#ff4dc4', fire: { every: 2.5, type: 'aim',  speed: 170 } },
     kamikaze: { name: 'Kamikaze', hp: 10,  r: 12, speed: 175, ai: 'home',     credits: 9,  color: '#ffe14d' },
@@ -310,12 +325,12 @@
     querlaeufer: { name: 'Querläufer', hp: 14, r: 13, speed: 150, ai: 'cross',   credits: 12, color: '#ff7a5a', gun: { every: 0.9, speed: 150 } },
     /* Minenleger: pendelt langsam abwärts und setzt Minen ab. Minen treiben, blinken vor der Zündung und lassen sich abschießen. */
     minenleger:  { name: 'Minenleger', hp: 55, r: 17, speed: 48,  ai: 'layer',   credits: 26, color: '#ffb84d', lay: { type: 'mine', every: 2.3, max: 5 } },
-    mine:        { name: 'Mine',       hp: 8,  r: 9,  speed: 26,  ai: 'mine',    credits: 1,  color: '#ff7a2e', fuse: 4.5, blast: { n: 8, speed: 110 } },
+    mine:        { name: 'Mine',       hp: 6,  r: 9,  speed: 26,  ai: 'mine',    credits: 1,  color: '#ff7a2e', fuse: 4.5, blast: { n: 8, speed: 110 } },
     /* Bollwerk: Schild hält alles ab; öffnet ihn zum Feuern (Dreierfächer) und ist dann verwundbar. */
     bollwerk:    { name: 'Bollwerk',   hp: 44, r: 17, speed: 90,  ai: 'bulwark', credits: 28, color: '#8fb4ff', guard: { up: 2.6, down: 2.4 }, gun: { speed: 150 } },
     /* Spalter: zerbricht beim Abschuss in zwei schnelle Scherben, die auseinanderstieben. */
     spalter:     { name: 'Spalter',    hp: 40, r: 18, speed: 62,  ai: 'sine',    credits: 18, color: '#9dff5a', split: { type: 'scherbe', n: 2 } },
-    scherbe:     { name: 'Scherbe',    hp: 8,  r: 9,  speed: 125, ai: 'shard',   credits: 4,  color: '#c8ff7a' },
+    scherbe:     { name: 'Scherbe',    hp: 5,  r: 9,  speed: 125, ai: 'shard',   credits: 4,  color: '#c8ff7a' },
     /* Brutschiff: hält oben an und stößt in festen Abständen Drohnenpaare aus; die Schächte leuchten vorher auf. */
     brutschiff:  { name: 'Brutschiff', hp: 150, r: 24, speed: 55, ai: 'carrier', credits: 60, color: '#e05aff', bay: { type: 'drone', every: 3.2, max: 4 } },
     /* Stachel: richtet sich oben auf den Spieler aus (Ziellinie), rastet ein und stürzt dann senkrecht herab. */
@@ -372,7 +387,7 @@
     {
       id: 'nebel', name: 'Ionen-Nebel', boss: 'hydra', tint: '#19c9a0',
       desc: 'Elektrisch geladene Wolken stören die Sensoren. Kommandant Hydra jagt hier.',
-      hpMul: 1.4, dmgMul: 1.15, creditMul: 1.5, reward: 400,
+      hpMul: 1.4, dmgMul: 1.1, creditMul: 1, reward: 400,
       waves: [
         [1, 'jaeger', 5, 0.5, 's'], [5, 'kamikaze', 5, 0.45, 'r'], [9, 'schuetze', 3, 1, 'v'],
         [13, 'drone', 12, 0.2, 'z'], [17, 'panzer', 1, 0, 0.3], [20, 'jaeger', 6, 0.45, 'r'],
@@ -387,7 +402,7 @@
     {
       id: 'zitadelle', name: 'Zitadelle', boss: 'leviathan', tint: '#d0348a',
       desc: 'Die Festung des Feindes. Im Kern wartet der Leviathan.',
-      hpMul: 2, dmgMul: 1.3, creditMul: 2.2, reward: 700,
+      hpMul: 1.7, dmgMul: 1.15, creditMul: 1, reward: 700,
       waves: [
         [1, 'schuetze', 4, 0.7, 's'], [5, 'kamikaze', 8, 0.35, 'r'], [9, 'panzer', 2, 1.5, 'v'],
         [13, 'jaeger', 8, 0.35, 'z'], [17, 'drone', 16, 0.15, 'r'], [21, 'schuetze', 5, 0.7, 'r'],
@@ -404,7 +419,7 @@
          Bollwerk allein, dann im Verbund – dichtes Meteoritenfeld mit Minen – Arachne. */
       id: 'guertel', name: 'Minengürtel', boss: 'arachne', tint: '#e08a1a',
       desc: 'Ein vermintes Meteoritenfeld mit Waffenplattformen. Die Minenweberin Arachne spinnt hier ihr Netz.',
-      hpMul: 2.7, dmgMul: 1.45, creditMul: 3, reward: 1100,
+      hpMul: 3, dmgMul: 1.3, creditMul: 2, reward: 1100,
       terrain: [
         { kind: 'meteore', t: 10, dur: 14, every: 1.1, size: [14, 28], fest: 0.25, speed: [55, 85] },
         { kind: 'plattform', t: 36, x: 0.24, w: 100, h: 44, speed: 62, color: '#ffb84d', guns: [[-27, 20], [27, 20]] },
@@ -428,7 +443,7 @@
          Atempause im Freien – zweiter, engerer Gang mit Bollwerken – Matriarchin im Kern. */
       id: 'traeger', name: 'Schwarmträger', boss: 'matriarchin', tint: '#7a4dff',
       desc: 'Mitten durch den Rumpf eines Brutträgers: enge Gänge, Wandgeschütze, Drohnenschwärme. Im Kern wacht die Matriarchin.',
-      hpMul: 3.5, dmgMul: 1.6, creditMul: 4, reward: 1600,
+      hpMul: 4, dmgMul: 1.4, creditMul: 2.3, reward: 1600,
       terrain: [
         { kind: 'gang', t: 24, speed: 70, step: 120, color: '#a98cff',
           walls: [[0.10, 0.10], [0.24, 0.10], [0.30, 0.14], [0.14, 0.30], [0.10, 0.34], [0.26, 0.26], [0.32, 0.10], [0.12, 0.12]],
@@ -453,7 +468,7 @@
          letzte Atempause, Schlussansturm im Meteoritenfeld – Erebos mit vier Phasen. */
       id: 'schlund', name: 'Schlund', boss: 'erebos', tint: '#e0302a',
       desc: 'Der letzte Zugang: Geröll, Plattformen und der Torgang der Festung. Dahinter wartet Erebos.',
-      hpMul: 4.5, dmgMul: 1.8, creditMul: 5.2, reward: 2400,
+      hpMul: 4.2, dmgMul: 1.2, creditMul: 2.25, reward: 2400,
       terrain: [
         { kind: 'meteore', t: 6, dur: 14, every: 0.9, size: [14, 34], fest: 0.35, speed: [60, 95] },
         { kind: 'plattform', t: 26, x: 0.5, w: 120, h: 46, speed: 64, color: '#ff7a5a', guns: [[-36, 21], [36, 21]] },
@@ -524,7 +539,11 @@
   M.rakete = { name: 'Raketenwerfer', cat: 'Lauf', price: 600, unlock: 1, color: '#ff5a3d', c2: '#fff3c4', c3: '#ffb01a',
     desc: 'Langsame Raketen, die beschleunigen und beim Einschlag explodieren.', m: { rocket: 1, dmg: 2.6, rate: 0.45, speed: 0.45, explode: 55, size: 1.3, heat: 2.2 } };
   M.drohne = { name: 'Suchdrohnen', cat: 'Lauf', price: 600, unlock: 1, color: '#b08cff', c2: '#ffffff', c3: '#ff3d2e',
-    desc: 'Kleine Drohnen, die sich ihr Ziel selbst suchen.', m: { homing: 1, dmg: 1.0, rate: 0.7, speed: 0.55, size: 1.2 } };
+    desc: 'Kleine Drohnen, die sich ihr Ziel selbst suchen.', m: { homing: 1, dmg: 0.85, rate: 0.7, speed: 0.55, size: 1.2 } };
+  /* Regelwerte der erzeugten Fusionen: Schadensfaktor der Zielsuche; Raketen aus Strahl- und Flammenkernen
+     (Schadensfaktor je Kernart, Hitze je Sekunde im Verhältnis zum Kern). */
+  SP.HOMING_DMG = 0.7;
+  SP.ROCKET = { beam: 1.0, flame: 0.85, coreHeat: 1.1 };
   const BASES = OLD.concat(NEW);
   const pairOf = function (a, b) {
     return Object.keys(M).filter(function (id) { const f = M[id].from; return f && f.length === 2 && f.indexOf(a) >= 0 && f.indexOf(b) >= 0; })[0];
@@ -540,14 +559,19 @@
     const tips = [];
     if (has('rakete')) {
       const power = (m.dmg || 1) * (m.rate || 1);
-      if (m.form === 'beam' || m.form === 'flame') { m.form = 'bullet'; m.rate = 0.5; m.dmg = power / 0.5 * 1.15; delete m.width; delete m.range; delete m.jitter; m.speed = 0.5; }
-      else { m.rate = (m.rate || 1) * 0.5; m.dmg = (m.dmg || 1) * 2.3; m.speed = (m.speed || 1) * 0.5; }
-      m.explode = Math.max(m.explode || 0, 45) + 15; m.size = (m.size || 1) * 1.2; m.rocket = 1; m.heat = 2.2;
+      if (m.form === 'beam' || m.form === 'flame') {
+        /* Gefechtskopf: die Rakete heizt je Sekunde so stark wie ihr Kern (× ROCKET.coreHeat); Flammen geben für die
+           gewonnene Reichweite einen Teil ihres Nennschadens ab */
+        const R = SP.ROCKET, hs = SP.HEAT[m.form] * (m.heat || 1) * (m.rate || 1);
+        m.dmg = power / 0.5 * (m.form === 'flame' ? R.flame : R.beam); m.heat = hs * R.coreHeat / (SP.HEAT.bullet * 0.5);
+        m.form = 'bullet'; m.rate = 0.5; delete m.width; delete m.range; delete m.jitter; m.speed = 0.5;
+      } else { m.rate = (m.rate || 1) * 0.5; m.dmg = (m.dmg || 1) * 2.3; m.speed = (m.speed || 1) * 0.5; m.heat = (m.heat || 1) * 2.2; }
+      m.explode = Math.max(m.explode || 0, 45) + 15; m.size = (m.size || 1) * 1.2; m.rocket = 1;
       tips.push('Raketen mit Explosion');
     }
     if (has('welle')) { m.wave = 1; m.dmg = (m.dmg || 1) * 1.15; tips.push(m.form === 'beam' ? 'der Strahl schwenkt hin und her' : 'fliegt in Schlangenlinien'); }
     if (has('drohne')) {
-      m.homing = 1; m.dmg = (m.dmg || 1) * 0.9;
+      m.homing = 1; m.dmg = (m.dmg || 1) * SP.HOMING_DMG;
       if (m.form === 'bullet' || m.form === 'orb') m.speed = (m.speed || 1) * 0.75;
       tips.push(m.form === 'beam' || m.form === 'flame' ? 'richtet sich selbst auf das nächste Ziel' : 'sucht sich das Ziel selbst');
     }

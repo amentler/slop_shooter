@@ -13,7 +13,7 @@
   const f1 = function (x) { return (Math.round(x * 10) / 10).toFixed(1); };
   let win, SP;
   const SPEND = { 1: 0.5, 2: 1 };   // Anteil des Geldes, den die Güteklasse sinnvoll ausgibt (&spend1=, &spend2= überschreiben)
-  const SHOP = { 1: 2, 2: 2 };      // Werkstatt: 0 = nie (fliegt mit dem, was eingebaut ist), 1 = baut nur Gefundenes ein, 2 = kauft auch (&shop1=, &shop2=)
+  const SHOP = { 1: 1, 2: 2 };      // Werkstatt: 0 = nie (fliegt mit dem, was eingebaut ist), 1 = baut nur Gefundenes ein, 2 = kauft auch (&shop1=, &shop2=)
 
   function seedRandom(seed) {   // mulberry32: macht jeden Lauf wiederholbar
     let a = seed >>> 0;
@@ -182,10 +182,10 @@
         if (shipId !== 'vanguard') { SP.newShip(shipId); SP.save.ship = shipId; }
         const line = [];
         for (let idx = 0; idx < SP.LEVELS.length; idx++) {
-          let tries = 0, won = false;
+          let tries = 0, won = false, lost = false;
           while (tries < max && !won) {
-            const cr0 = SP.save.credits, mode = q.get('shop' + pl) === null ? SHOP[pl] : +q.get('shop' + pl), sh = mode ? shop(mode === 1 ? Infinity : 1 / (+q.get('spend' + pl) || SPEND[pl])) : { bought: ['–'] }, lo = loadoutText(), r = fly(idx, pl);
-            tries++; won = r.win;
+            const cr0 = SP.save.credits, mode = q.get('shop' + pl) === null ? SHOP[pl] : +q.get('shop' + pl), sh = mode ? shop(mode === 1 || (mode === 3 && !lost) ? Infinity : 1 / (+q.get('spend' + pl) || SPEND[pl])) : { bought: ['–'] }, lo = loadoutText(), r = fly(idx, pl);
+            tries++; won = r.win; lost = !r.win;
             if (verbose) log('  P' + pl + ' S' + seed + ' M' + (idx + 1) + ' V' + tries + (r.win ? ' SIEG' : r.timeout ? ' ZEIT' : ' tot ') + ' t=' + r.t + ' Boss@' + r.bossT + (r.boss !== null ? ' Rest=' + r.boss : '') + ' Schaden=' + r.dmg + '/' + (lo.hull + lo.shield) + ' heiß=' + r.hot + 's +' + r.credits + 'cr Drops=' + JSON.stringify(r.ups).replace(/"|,?\w+:0/g, '') + ' Waffen+' + r.loot +
               ' | Kasse ' + cr0 + ' Kauf[' + sh.bought.join('; ') + '] | ' + lo.w + ' DPS ' + lo.dps + ' dauer ' + lo.eff + ' Hitze ' + lo.heat + '/' + lo.cool);
           }
@@ -299,13 +299,37 @@
     return 'tables';
   }
 
+  /* ---------- Modus: Hitzevorschlag für die von Hand definierten Fusionen ----------
+     Regel (BALANCE.md): Dauerleistung bei Kühlung 14 mindestens 6 % über der stärksten Zutat; DPS je Hitze mindestens
+     4,0 (Zweier) bzw. 4,6 (Dreier), solange die Waffe allein überhitzt; höchstens 8. Gibt die nötigen Werte aus. */
+  function suggest() {
+    SP.resetSave();
+    const M = SP.MODULES, st = SP.shipStats('vanguard'), COOL = 14, r2 = function (x) { return Math.round(x * 100) / 100; };
+    const dauer = function (id) { const w = SP.buildWeapon(id + ':1', st); return w.dps * Math.min(1, COOL / w.heat); };
+    Object.keys(M).filter(function (id) { return !M[id].gen; }).sort(function (a, b) { return (M[a].from ? M[a].from.length : 1) - (M[b].from ? M[b].from.length : 1); }).forEach(function (id) {
+      const d = M[id], m = d.m, note = [];
+      let w = SP.buildWeapon(id + ':1', st);
+      if (d.from) {
+        let bestIn = 0;
+        SP.fusionRoutes(id).forEach(function (r) { r.forEach(function (z) { bestIn = Math.max(bestIn, dauer(z)); }); });
+        const need = bestIn * 1.06, minDph = d.from.length === 2 ? 4.0 : 4.6;
+        if (w.form !== 'flame' && w.dps < need) { m.dmg = Math.ceil((m.dmg || 1) * need / w.dps * 100) / 100; note.push('dmg: ' + m.dmg); w = SP.buildWeapon(id + ':1', st); }
+        const allowed = Math.max(COOL, Math.min(COOL * w.dps / need, w.dps / minDph));
+        if (w.heat > allowed * 1.001) { m.heat = Math.floor((m.heat || 1) * allowed / w.heat * 100) / 100; note.push('heat: ' + m.heat); w = SP.buildWeapon(id + ':1', st); }
+      }
+      if (w.dps / w.heat > 8) { m.heat = Math.ceil((m.heat || 1) * (w.dps / w.heat) / 8 * 100) / 100; note.push('heat: ' + m.heat + ' (Deckel)'); w = SP.buildWeapon(id + ':1', st); }
+      if (note.length) log(id + ' -> ' + note.join(', ') + '   [DPS ' + f1(w.dps) + ', Hitze ' + f1(w.heat) + ', je Hitze ' + f1(w.dps / w.heat) + ', Dauer ' + f1(dauer(id)) + ']');
+    });
+    return 'suggest';
+  }
+
   function run() {
     win = document.getElementById('g').contentWindow; SP = win.SP;
     [1, 2].forEach(function (v) { const o = {}; (q.get('p' + v) || '').split(',').filter(Boolean).forEach(function (t) { const p = t.split(':'); o[p[0]] = +p[1]; }); SP.game.pilotSet(v, o); });   // &p1=react:0.4,miss:0.3 überschreibt Pilotenwerte
     let title;
     try {
       const m = q.get('m') || 'tables';
-      title = m === 'camp' ? campaign() : m === 'fix' ? fixed() : tables();
+      title = m === 'camp' ? campaign() : m === 'fix' ? fixed() : m === 'suggest' ? suggest() : tables();
     } catch (e) { log('FEHLER ' + e.message + ' ' + (e.stack || '')); title = 'FEHLER ' + e.message; }
     document.getElementById('out').textContent = out.join('\n');
     document.title = 'BAL ' + title;

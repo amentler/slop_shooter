@@ -312,10 +312,16 @@
   };
   /* Zufälliger Waffen-Drop für eine Mission (missionNr 1-basiert): nur freigeschaltete Basiswaffen. */
   SP.rollWeaponDrop = function (missionNr) {
-    const done = SP.completedCount(), c = SP.WEAPON_DROP;
+    const done = SP.completedCount(), row = SP.dropLevels(missionNr);
     const ids = Object.keys(SP.MODULES).filter(function (id) { return !SP.MODULES[id].from && SP.MODULES[id].unlock <= done; });
-    return { id: ids[Math.floor(Math.random() * ids.length)], lvl: missionNr >= c.lvl2From && Math.random() < c.lvl2Chance ? 2 : 1 };
+    const id = ids[Math.floor(Math.random() * ids.length)];
+    let r = Math.random() * row.reduce(function (a, b) { return a + b; }, 0), lvl = 1;
+    for (let i = 0; i < row.length; i++) { r -= row[i]; if (r < 0) { lvl = i + 1; break; } }
+    return { id: id, lvl: Math.min(SP.WEAPON_MAX_LVL - 1, lvl) };   // die höchste Stufe entsteht nur durch Verschmelzen
   };
+  /* Stufenverteilung der Waffen-Drops einer Mission (Gewichte für Stufe 1, 2, …; SP.WEAPON_DROP.lvl) und die höchste Stufe darin. */
+  SP.dropLevels = function (missionNr) { const t = SP.WEAPON_DROP.lvl; return t[Math.max(0, Math.min(t.length, missionNr) - 1)]; };
+  SP.dropMaxLvl = function (missionNr) { let m = 1; SP.dropLevels(missionNr).forEach(function (w, i) { if (w > 0) m = i + 1; }); return m; };
 
   /* ---------- Schiffswerte ---------- */
   /* Attributpunkte eines Schiffs; extra = zusätzliche Punkte (nur Testgelände). */
