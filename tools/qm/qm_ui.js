@@ -154,9 +154,11 @@
 
     if (mode === 'hangar') {
       await open('?credits=9999999&view=hangar');
-      for (const ship of ['vanguard', 'aegis', 'phantom', 'corsair']) {
+      for (const ship of ['vanguard', 'aegis', 'phantom', 'corsair', 'stilett', 'sammler', 'igel', 'falke', 'tandem', 'salamander', 'dynamo', 'schildwall']) {
         await step('Hangar ' + ship, function () {
           const r = [];
+          SP.LEVELS.slice(0, 3).forEach(function (l) { SP.save.completed[l.id] = true; });   // Mittelklasse freigeschaltet
+          SP.ui.run(SP.ui.actions.hgLook, ship);   // Kachel antippen: erst dann steht der Kaufknopf da
           if (!SP.save.ships[ship]) r.push('kauf:' + click('[data-act="buyShip"][data-arg="' + ship + '"]')); else if (SP.save.ship !== ship) r.push('wahl:' + click('[data-act="selectShip"][data-arg="' + ship + '"]'));
           let n = 0, b;
           while (n < 600 && (b = q('#panel-body [data-act="upAttr"]:not([disabled])'))) { b.click(); n++; }
