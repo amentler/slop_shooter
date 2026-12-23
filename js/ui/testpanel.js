@@ -16,9 +16,9 @@
       }).join('') + '</div>';
     };
     $('testpanel').innerHTML = '<div class="tp-head"><h3>Testgelände</h3>' + btn('testPanel', '', 'Schließen', 'tp-close') + btn('quit', '', 'Beenden') + '</div>' +
-      '<p class="dim">Bis zu ' + SP.MAX_SLOTS + ' Waffen antippen, unabhängig vom Schiff. Nichts wird gespeichert, Gegner sind harmlos.</p>' +
+      '<p class="dim">Bis zu ' + SP.MAX_SLOTS + ' Waffen antippen. Sie verteilen sich der Reihe nach auf die Waffenplätze des Schiffs (Hauptfassung zuerst) und feuern von dort; mehr Waffen als Plätze teilen sich einen Platz. Nichts wird gespeichert, Gegner sind harmlos.</p>' +
       '<div class="card weapon">' + ws.map(function (w) {
-        return '<p style="color:' + esc(w.color) + '"><b>' + w.name + '</b></p><p class="dim">' + H.weaponLine(w.key, st, /^Co: /.test(w.name)) + '</p>';
+        return '<p style="color:' + esc(w.color) + '"><b>' + w.name + '</b></p><p class="dim">' + H.weaponLine(w.key, st, /^Co: /.test(w.name), w.mf) + '</p>';
       }).join('') + '<p class="dim"><b>Gesamt-DPS ' + num(dps) + '</b> · ' + H.heatText(ws, st) + '</p>' +
       (mods.length ? btn('testClear', '', 'Alle ablegen') : '') + '</div>' +
       '<h4>Waffenstufe</h4><div class="chips">' + lv + '</div>' +

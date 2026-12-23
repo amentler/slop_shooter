@@ -81,6 +81,13 @@
   SP.wcoolCut = function (lvl) { return lvl > 0 ? SP.WCOOL.cut + SP.WCOOL.cutPer * (lvl - 1) : 0; };
   SP.wcoolUpCost = function (lvl) { return SP.roundPrice(SP.WCOOL.price * Math.pow(SP.EQ_UP, lvl - 1)); };
   SP.PICKUP_REACH = 110;   // Entfernung, ab der Drops zum Schiff gezogen werden
+  /* Waffenplätze am Rumpf (WERKSTATT.md 3.2). Jede Waffe feuert von ihrem Platz in dessen Richtung.
+       dmg    – Schadensfaktor nach Platzart: Heck- und Seitenplätze treffen härter, weil selten etwas davorsteht
+                (ein einzelner Platz kann ihn mit seinem Feld dmg überschreiben)
+       rundum – ab diesem Fächer (Bogenmaß) gilt eine Waffe als richtungslos (Rundum-Salve): für sie zählt kein Platzbonus
+       cone   – Zielkegel der beim Abfeuern selbst zielenden Waffen (Scharfschützengewehr): ± Grad um die Platzrichtung
+     Leichte Fassungen (leicht in SHIPS[id].mounts) tragen keine aufladende Waffe. */
+  SP.MOUNT = { dmg: { heck: 1.2, seite: 1.2 }, rundum: 5, cone: 35 };
   /* Credits: Startkapital eines neuen Spielstands. ECO: Stand der Wirtschaft (v) und Umrechnung älterer Spielstände –
      ihre Credits × mul, mindestens min (WIRTSCHAFT.md 7); cap = höchster Kontostand, den ein Spielstand führen kann. */
   SP.START_CREDITS = 3000;

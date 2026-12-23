@@ -11,9 +11,9 @@
        x, y in den Einheiten der Silhouette (gfx.SHAPES: x nach rechts, y negativ = vorn), dir = Feuerrichtung in Grad
        (0 voraus, 180 achteraus), art = bug | fluegel | heck | seite | turm, haupt = die eine Hauptfassung (nimmt die erste
        Waffe auf), leicht = leichte Fassung, name = Eigenname.
-     co = Ort der Kanzel (Waffe des Co-Piloten); duesen = Triebwerksdüsen [x, y], fehlt das Feld: [[0, 10]].
-     Bisher zeigt nur das Dock der Werkstatt die Plätze: gefeuert wird weiter aus der Schiffsmitte, dir, art und leicht
-     haben noch keine Wirkung. */
+       Im Flug ist (x, y) die Mündung der Waffe (1 Einheit = 1 px) und dir ihre Schussrichtung. Regeln dazu (Bonus für
+       Heck und Seite, leichte Fassung ohne aufladende Waffe, Zielkegel): SP.MOUNT in balance.js.
+     co = Ort der Kanzel (Waffe des Co-Piloten, zielt rundum); duesen = Triebwerksdüsen [x, y], fehlt das Feld: [[0, 10]]. */
   SP.SHIPS = {
     vanguard: {
       name: 'Vanguard', role: 'Kleiner, wendiger Jäger', price: 0, color: '#4dd8ff', slots: 3, xBoost: 1, xShield: 1, xGen: 0, xArmor: 0, xCopilot: 0, xCooler: 0, xRepair: 0, xTractor: 0,

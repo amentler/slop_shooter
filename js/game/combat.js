@@ -115,36 +115,40 @@
     FX.text(p.x, p.y - 30, d.name, d.color, true);
     FX.ring(p.x, p.y, 60, d.color, 0.4);
   }
-  /* Winkel zum nächsten Gegner im Bild (für die Waffe des Co-Piloten); ohne Ziel geradeaus. */
-  function aimAngle() {
-    const S = G.S;
-    const p = S.p;
+  /* Jede Waffe feuert von der Mündung ihres Platzes am Schiff (w.mx, w.my relativ zur Schiffsmitte) in dessen Richtung
+     (w.dirA; SP.loadout). (mx, my) in den folgenden Funktionen ist dieser Mündungspunkt im Spielfeld. */
+  /* Winkel von der Mündung zum nächsten Gegner im Bild – für Waffen, die sich frei ausrichten (Waffe des Co-Piloten in
+     der Kanzel, Such-Strahlen und -Flammen); ohne Ziel in Platzrichtung. */
+  function aimAngle(w, mx, my) {
     let best = null, bd = 1e9;
-    for (const e of S.enemies) {
+    for (const e of G.S.enemies) {
       if (e.dead || e.y < 0) continue;
-      const dx = e.x - p.x, dy = e.y - p.y, d2 = dx * dx + dy * dy;
-      if (d2 < bd) { bd = d2; best = e; }
-    }
-    return best ? Math.atan2(best.y - (p.y - 16), best.x - p.x) : -Math.PI / 2;
-  }
-
-  /* Scharfschützengewehr (w.aimR): Richtung auf den nächsten Gegner im Umkreis der Mündung, sonst geradeaus. Geschosse
-     halten vor (Bewegung des Gegners im letzten Bild), Strahlen zielen direkt. Merkt sich Ziel und Zeitpunkt für die
-     Zielanzeige (drawAim). */
-  function snipeAngle(w) {
-    const S = G.S;
-    const p = S.p, mx = p.x, my = p.y - 16, R = w.aimR;
-    let best = null, bd = R * R;
-    for (const e of S.enemies) {
-      if (e.dead || e.y < -e.r) continue;
       const dx = e.x - mx, dy = e.y - my, d2 = dx * dx + dy * dy;
       if (d2 < bd) { bd = d2; best = e; }
     }
+    return best ? Math.atan2(best.y - my, best.x - mx) : w.dirA;
+  }
+
+  /* Scharfschützengewehr (w.aimR): Richtung auf den nächsten Gegner im Umkreis der Mündung, der im Zielkegel des Platzes
+     liegt (SP.MOUNT.cone Grad beiderseits der Platzrichtung) – sonst geradeaus in Platzrichtung. Geschosse halten vor
+     (Bewegung des Gegners im letzten Bild), Strahlen zielen direkt. Merkt sich Ziel und Zeitpunkt für die Zielanzeige
+     (drawAim). */
+  const CONE = Math.cos(SP.MOUNT.cone * Math.PI / 180);
+  function snipeAngle(w, mx, my) {
+    const R = w.aimR, ux = Math.cos(w.dirA), uy = Math.sin(w.dirA);
+    let best = null, bd = R * R;
+    for (const e of G.S.enemies) {
+      if (e.dead || e.y < -e.r) continue;
+      const dx = e.x - mx, dy = e.y - my, d2 = dx * dx + dy * dy;
+      if (d2 < bd && dx * ux + dy * uy >= CONE * Math.sqrt(d2)) { bd = d2; best = e; }
+    }
     w.aimT = best; w.aimFx = 0.4;
-    if (!best) return -Math.PI / 2;
+    if (!best) return w.dirA;
     const lead = w.form === 'beam' ? 0 : Math.sqrt(bd) / w.speed;
     return Math.atan2(best.y + (best.mvy || 0) * lead - my, best.x + (best.mvx || 0) * lead - mx);
   }
+  /* Schusswinkel der Waffe w von der Mündung (mx, my) aus. */
+  function fireAngle(w, mx, my) { return w.aim ? aimAngle(w, mx, my) : w.aimR ? snipeAngle(w, mx, my) : w.dirA; }
 
   function hurt(d) {
     const S = G.S;
@@ -168,7 +172,7 @@
     const S = G.S;
     const p = S.p, old = S.weapons;
     S.st = SP.shipStats(S.shipId, S.test ? S.extra : null);
-    S.weapons = S.test ? SP.loadout(sys.testKeys(), S.st, sys.testCoKey()) : SP.shipLoadout(S.st);
+    S.weapons = S.test ? SP.loadout(sys.testKeys(), S.st, sys.testCoKey(), null, S.shipId, true) : SP.shipLoadout(S.st);
     S.weapons.forEach(function (w) {
       const o = old.filter(function (x) { return x.key === w.key && !x.aim === !w.aim; })[0];
       if (o) { w.fireT = o.fireT; w.on = o.on; }
@@ -205,17 +209,18 @@
 
   function shoot(w) {
     const S = G.S;
-    const p = S.p, n = w.count, a0 = w.aim ? S.aimA : w.aimR ? snipeAngle(w) : -Math.PI / 2;
+    const p = S.p, n = w.count, mx = p.x + w.mx, my = p.y + w.my, a0 = fireAngle(w, mx, my);
+    const side = n > 1 && w.arc < 0.05 ? 5 : 0, qx = -Math.sin(a0), qy = Math.cos(a0);   // parallele Mehrfachschüsse: quer zur Schussrichtung versetzt
     if (w.charge) { w.flashT = 0.22; w.flashA = a0; S.shake = Math.max(S.shake, 3); }
     SP.audio.shot(w);
-    FX.muzzle(w, p.x, p.y - 16, a0, S.t);   // a0 = tatsächlicher Schusswinkel (auch Scharfschützengewehr und Kanone)
+    FX.muzzle(w, mx, my, a0, S.t);   // a0 = tatsächlicher Schusswinkel (Platzrichtung, Scharfschützengewehr, Co-Pilot)
     for (let i = 0; i < n; i++) {
       const a = a0 + (n > 1 ? (i / (n - 1) - 0.5) * w.arc : 0) + rand(-w.jitter, w.jitter);
       const flame = w.form === 'flame';
       const sp = w.speed * (flame ? (w.charge ? rand(0.45, 1.15) : rand(0.8, 1.1)) : 1);   // Feuerstoß der Kanone: weit auseinandergezogen
       const life = flame ? 0.55 * w.range * rand(0.85, 1.1) : w.homing ? 5 : 4;
       S.pb.push({
-        x: p.x + (n > 1 && w.arc < 0.05 ? (i - (n - 1) / 2) * 5 : 0), y: p.y - 16,   // alle Waffen feuern aus der Bugmündung
+        x: mx + qx * (i - (n - 1) / 2) * side, y: my + qy * (i - (n - 1) / 2) * side,   // jede Waffe feuert aus der Mündung ihres Platzes
         vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, form: w.form, dmg: w.dmg,
         r: (w.form === 'orb' ? 5 : flame ? 5 : 3) * w.size,
         pierce: flame ? 999 : w.pierce, hit: null, life: life, max: life,
@@ -238,12 +243,13 @@
     const p = S.p;
     if (!over) p.heat += w.heatBase / w.rate * (1 - w.cut * p.pf);
     w.fireT = 1 / w.rate; w.ready = false; w.flashT = 0.22; S.shake = Math.max(S.shake, 2 + 2 * w.tier);
-    if (w.tier > 1) FX.ring(p.x, p.y - 16, 50 + 45 * w.tier, w.color, 0.4);
+    const mx = p.x + w.mx, my = p.y + w.my;
+    if (w.tier > 1) FX.ring(mx, my, 50 + 45 * w.tier, w.color, 0.4);
     if (w.form !== 'beam') { w.salvoN = w.salvo; w.salvoT = 0; return; }
     w.burstT = w.burst; SP.audio.shot(w);
     if (w.after) {   // höchste Ausbaustufe: Explosionen laufen den Strahl entlang
-      const a = w.aim ? S.aimA : w.aimR ? snipeAngle(w) : -Math.PI / 2;
-      for (let i = 0; i < w.after * 2; i++) S.blasts.push({ t: S.t + 0.14 * (i + 1), x: p.x + Math.cos(a) * (90 + i * 100), y: p.y - 16 + Math.sin(a) * (90 + i * 100), r: 70, dmg: w.dmg * w.afterDmg * 0.3, color: w.color, burn: w.burn });
+      const a = fireAngle(w, mx, my);
+      for (let i = 0; i < w.after * 2; i++) S.blasts.push({ t: S.t + 0.14 * (i + 1), x: mx + Math.cos(a) * (90 + i * 100), y: my + Math.sin(a) * (90 + i * 100), r: 70, dmg: w.dmg * w.afterDmg * 0.3, color: w.color, burn: w.burn });
     }
   }
   function chargeStep(dt, boost, w, over) {
@@ -301,7 +307,7 @@
   }
   function updateBeam(dt, boost, w) {
     const S = G.S;
-    const p = S.p, n = w.count, oy = p.y - 16, bx = p.x, a0 = w.aim ? S.aimA : w.aimR ? snipeAngle(w) : -Math.PI / 2;
+    const p = S.p, n = w.count, oy = p.y + w.my, bx = p.x + w.mx, a0 = fireAngle(w, bx, oy);   // Strahl ab der Mündung des Platzes
     const dps = w.dmg * w.rate * boost * (1 + w.crit);
     SP.audio.beam(w);
     for (let i = 0; i < n; i++) {
@@ -452,7 +458,6 @@
       if (p.overheat && p.heat <= SP.HEAT_RESUME) p.overheat = false;
       if (!S.over && !p.overheat) {
         const over = p.skill === 'overcharge', boost = phase ? 1.5 : over ? 1.3 : 1;
-        S.aimA = aimAngle();
         for (const w of S.weapons) {
           if (w.charge) { chargeStep(dt, boost, w, over); continue; }   // aufladende Waffen: laden immer, feuern auf Knopfdruck
           if (!w.on) continue;
