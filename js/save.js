@@ -26,7 +26,7 @@
       ships: {},                 // Schiff-ID -> { attrs: {Attribut: Punkte}, eq: {boost, shield, gen: gekaufte Zusatzgeräte} }
       inv: { 'pistole:1': 1 },   // Waffeninventar: "id:stufe" -> Anzahl (ausgerüstete zählen mit)
       ups: { rate: 0, crit: 0 }, // Waffen-Upgrades, die noch auf keiner Waffe sitzen
-      slots: [],                 // Waffenplätze ("id:stufe" oder null); ein Schiff nutzt die ersten SHIPS[id].slots
+      slots: ['pistole:1'],      // Waffenplätze ("id:stufe" oder null); ein Schiff nutzt die ersten SHIPS[id].slots
       wing: 0,                   // dauerhafte Wingmen
       bloom: true,
       volFx: 2, volMu: 2         // Lautstärke Effekte / Musik: 0 aus, 1 leise, 2 mittel, 3 laut
