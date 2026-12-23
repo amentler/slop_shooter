@@ -262,7 +262,7 @@
     SP.audio.play(r.kind === 'level' ? 'merge' : 'fuse', r.kind === 'level' ? undefined : { delay: 0.1 });
     if (r.fresh) SP.audio.play('pickUp', { delay: 0.75 });
     UI.ws.select(null);
-    UI.fit.show({ key: r.key, kind: r.kind, fresh: r.fresh, slot: r.slot, was: r.was, leer: r.leer, from: from, parts: [a, b] });
+    UI.fit.show({ key: r.key, kind: r.kind, fresh: r.fresh, slot: r.slot, was: r.was, leer: r.leer, fremd: r.fremd, from: from, parts: [a, b] });
     return true;
   }
   function split() {

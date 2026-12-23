@@ -43,6 +43,12 @@
     let r = act.craft('laser:1', 'gewehr:1', 1);
     ok('B beide Zutaten ausgerüstet: Ergebnis in der gewählten Fassung, die andere wird gemeldet', r.ok && r.slot === 1 && r.was === 'gewehr:1' && r.leer.join() === '0' && slots().indexOf('-,rail:1,pistole:1') === 0 && act.undo().ok && slots().indexOf('laser:1,gewehr:1,pistole:1') === 0);
 
+    /* ein geparktes Schiff benutzt die Zutat mit: Hinweis im Ergebnisblatt, Rücknahme gibt sie ihm zurück */
+    let ps = set({ 'pistole:1': 1, 'laser:1': 1, 'gewehr:1': 1 }, ['pistole:1']); SP.newShip('phantom'); ps.ships.phantom.slots = ['laser:1', 'pistole:1'];
+    tile('laser:1'); tap('[data-act="combine"]'); tile('gewehr:1');
+    ok('B geparktes Schiff verliert eine Zutat: das Ergebnisblatt nennt Schiff und Fassung', !ps.ships.phantom.slots[0] && ps.ships.phantom.slots[1] === 'pistole:1' &&
+      txt('.fit').indexOf('Phantom hatte eine Zutat eingebaut: Fassung ' + (SP.mountOrder('phantom')[0] + 1) + ' ist dort jetzt leer') > 0 && tap('.fit [data-act="fitUndo"]') && SP.save.ships.phantom.slots[0] === 'laser:1');
+
     /* Schiff mit einem Platz */
     const V = SP.SHIPS.vanguard, had = V.slots; V.slots = 1;
     try {

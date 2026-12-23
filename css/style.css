@@ -302,7 +302,7 @@ body.dragging [data-drop]:not([data-drop="inv"]) { border-style: dashed; }
 .dock .detail .uprow { margin: 4px -34px 4px 0; }
 .dock .detail .uprow.two { display: grid; grid-template-columns: 1fr auto auto; gap: 0 6px; }
 .dock .uprow.two b { align-self: end; } .dock .uprow.two .dim { grid-area: 2 / 1; min-width: 0; align-self: start; line-height: 1.2; }
-.dock .uprow.two .btn { grid-row: 1 / 3; }
+.dock .uprow.two .btn { grid-row: 1 / 3; min-height: 44px; }
 /* beim Ziehen weicht das Blatt: das Raster darunter ist dann ganz als Ziel zu sehen */
 body.dragging .dock.narrow .detail, body.dragging .dock.short .detail { display: none; }
 .dock.mid:not(.short) .detail { flex: 0 0 236px; border-top: 1px solid rgba(var(--c-main-rgb),.2); }

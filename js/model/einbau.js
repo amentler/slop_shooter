@@ -55,12 +55,13 @@
      War eine Zutat ausgerüstet, übernimmt das Ergebnis ihre Fassung. slot = Fassung, deren Exemplar gemeint ist: dann sitzt
      das Ergebnis genau dort, auch wenn im Lager noch ein freies Exemplar der Zutat lag (das bleibt dafür im Lager).
      Liefert key, id, lvl, kind, fresh, slot (Fassung des Ergebnisses oder −1 = es liegt im Lager), was (Waffe, die vorher in
-     dieser Fassung steckte) und leer (Fassungen des Schiffs, die dabei leer wurden). */
+     dieser Fassung steckte), leer (Fassungen des Schiffs, die dabei leer wurden) und fremd (dasselbe bei geparkten Schiffen,
+     die eine Zutat mitbenutzt haben: [{ ship, slots }]). */
   A.craft = function (a, b, slot) {
     const c = SP.combine(a, b);
     if (!c.ok) return { ok: false, why: c.why, text: c.text };
     if (!SP.combineInStock(a, b)) return { ok: false, why: 'none' };
-    const s = SP.save, snap = state(), old = s.slots.slice(), fresh = c.kind === 'fusion' && !c.known;
+    const s = SP.save, snap = state(), old = s.slots.slice(), parked = JSON.parse(snap)[4], fresh = c.kind === 'fusion' && !c.known;
     const nk = c.kind === 'level' ? SP.merge(a, b) : SP.fuse(c.id, c.lvl, a, b);
     if (!nk) return { ok: false, why: 'none' };
     let at = -1;
@@ -72,10 +73,14 @@
     }
     const leer = [];
     for (let i = 0; i <= CO; i++) if (shown(i) && old[i] && !s.slots[i]) leer.push(i);
+    const fremd = Object.keys(parked).filter(function (id) { return id !== s.ship && parked[id]; }).map(function (id) {
+      const now = s.ships[id].slots || [];
+      return { ship: id, slots: parked[id].map(function (k, i) { return k && !now[i] ? i : -1; }).filter(function (i) { return i >= 0; }) };
+    }).filter(function (x) { return x.slots.length; });
     if (at < 0) SP.markNew(nk);
     remember('craft', snap);
     SP.commit();
-    return { ok: true, key: nk, id: c.id, lvl: c.lvl, kind: c.kind, fresh: fresh, slot: at, was: at < 0 ? null : old[at], leer: leer };
+    return { ok: true, key: nk, id: c.id, lvl: c.lvl, kind: c.kind, fresh: fresh, slot: at, was: at < 0 ? null : old[at], leer: leer, fremd: fremd };
   };
 
   /* ---------- Einbauen ---------- */

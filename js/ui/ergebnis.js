@@ -9,7 +9,7 @@
   const F = UI.fit = {};
   /* Zustand: key = Waffe · kind = 'level' | 'fusion' (selbst kombiniert) | 'build' (vom Händler gebaut) | 'wahl' (aus dem Lager)
      · fresh = Rezept eben entdeckt · slot = Fassung, in der sie schon sitzt, sonst −1 · was = Waffe, die dort vorher steckte ·
-     leer = Fassungen, die beim Bauen leer wurden · from = 'bank' | 'lager' | 'haendler' · parts = die beiden Zutaten */
+     leer = Fassungen, die beim Bauen leer wurden · fremd = dasselbe bei geparkten Schiffen [{ ship, slots }] · from = 'bank' | 'lager' | 'haendler' · parts = die beiden Zutaten */
   let S = null, anim = false;
   /* Letzter Einbau, solange seine Rücknahme angeboten wird: { key, slot, was, sheet = Blatt davor } */
   let last = null;
@@ -32,7 +32,7 @@
   function change(from, to, i) { const a = values(from, i), b = values(to, i); return step('Schaden/s', a.dps, b.dps, true) + step('Hitze', a.heat, b.heat, false, 1); }
 
   F.state = function () { return S; };
-  F.show = function (o) { S = Object.assign({ kind: 'wahl', fresh: false, slot: -1, was: null, leer: [], from: 'lager', parts: null }, o); anim = S.kind !== 'wahl'; UI.ws.uncombine(); };
+  F.show = function (o) { S = Object.assign({ kind: 'wahl', fresh: false, slot: -1, was: null, leer: [], fremd: [], from: 'lager', parts: null }, o); anim = S.kind !== 'wahl'; UI.ws.uncombine(); };
   F.close = function () { S = null; };
   /* Vor dem Zeichnen: Waffe weg oder nicht mehr dort, wo sie saß */
   F.tidy = function () {
@@ -61,6 +61,10 @@
     const more = btn('fitMore', '', 'Weiter kombinieren'), undo = S.parts && SP.undoKind() === 'craft' ? btn('fitUndo', '', 'Rückgängig') : '';
     if (S.parts && S.parts.some(function (k) { const q = SP.parseKey(k); return q.rate + q.crit > 0; })) h += '<p class="fit-n">Eingebaute Upgrades der Zutaten liegen wieder im Lager.</p>';
     if (S.fresh) h += '<div class="fit-r"><span>Rezept entdeckt, ab jetzt beim Händler.</span>' + btn('fitRecipe', '', 'Zum Rezept') + '</div>';
+    S.fremd.forEach(function (x) {
+      const order = SP.mountOrder(x.ship), at = x.slots.map(function (i) { return i === SP.CO_SLOT ? 'Kanzel' : 'Fassung ' + (order[i] + 1); });
+      h += '<p class="fit-n">' + SP.SHIPS[x.ship].name + ' hatte eine Zutat eingebaut: ' + at.join(', ') + (at.length > 1 ? ' sind' : ' ist') + ' dort jetzt leer.</p>';
+    });
     if (sits) {
       h += '<div class="fit-b"><p class="fit-m"><b class="ok">✓ Eingebaut in ' + place(S.slot) + '</b>' + (S.leer.length ? ' <span class="warn">' + S.leer.map(place).join(', ') + (S.leer.length > 1 ? ' sind' : ' ist') + ' jetzt leer.</span>' : '') + '</p>' +
         (S.was ? '<p class="fit-c"><span>' + name(S.was) + ' → ' + name(S.key) + '</span>' + change(S.was, S.key, S.slot) + '</p>' : '') + '</div>' +

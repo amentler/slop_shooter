@@ -34,7 +34,7 @@
       '<h4>Drops auslösen</h4><div class="chips">' + Object.keys(SP.PICKUPS).map(function (k) {
         const d = SP.PICKUPS[k];
         return '<button class="chip" style="--tint:' + esc(d.color) + '" data-act="testGrant" data-arg="' + esc(k) + '">' + d.sym + ' · ' + d.name + '</button>';
-      }).join('') + '</div>';
+      }).join('') + '</div>' + UI.testExtra();
   }
   UI.onWeapons = function () { if (document.body.classList.contains('testing')) renderTest(); };
 
