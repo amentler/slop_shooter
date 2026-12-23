@@ -31,8 +31,8 @@
       desc: 'Fast doppelte Schussfrequenz, dafür schwächere Einzeltreffer.',
       m: { rate: 1.9, dmg: 0.62, jitter: 0.04 } },
     gewehr: { name: 'Scharfschützen\u00ADgewehr', /* \u00AD = weiches Trennzeichen: bricht nur in schmalen Kacheln um */ price: 400, unlock: 0, color: ['#66ff5a', '#eaffd0'],
-      desc: 'Sehr schnelle, präzise Geschosse mit hohem Schaden, durchschlägt ein Ziel.',
-      m: { speed: 1.9, dmg: 1.55, rate: 0.8, pierce: 1, heat: 1.3 } },
+      desc: 'Wenige, sehr schnelle und starke Einzelschüsse. Zielt beim Abfeuern selbst auf den nächsten Gegner in der Nähe, sonst geradeaus; durchschlägt ein Ziel.',
+      m: { speed: 2.4, dmg: 4.5, rate: 0.2, pierce: 1, heat: 4 } },
     streu: { name: 'Streulauf', price: 350, unlock: 0, color: ['#ff5ad9', '#ffe0f7'],
       desc: 'Zwei zusätzliche Geschosse im Fächer, jedes etwas schwächer.',
       m: { count: 2, arc: 0.34, dmg: 0.6 } },
@@ -184,6 +184,10 @@
        drohne: dmg = Schadensfaktor der Zielsuche, speed = Tempofaktor für Geschosse und Blasen; tipAim = Beschreibung bei
                Strahlen und Flammen (sie richten sich selbst aus).
      solo – Namen der Fusionen, die nur aus diesen Basiswaffen bestehen (ohne Kern). */
+  /* Scharfschützengewehr und jede Fusion, in der es steckt: zielt beim Abfeuern selbst auf den nächsten Gegner im Umkreis
+     radius (logische Einheiten um die Mündung) und hält bei Geschossen vor; ohne Ziel geht der Schuss geradeaus. Das
+     Geschoss fliegt danach gerade – es lenkt nicht. */
+  SP.AIM = { radius: 200 };
   SP.HOMING_DMG = 0.7;
   SP.ROCKET = { beam: 1.0, flame: 0.85, coreHeat: 1.1 };
   SP.TRAITS = {

@@ -68,6 +68,7 @@
     (d.from || [p.id]).forEach(function (b) { w.tg[b] = true; });   // enthaltene Basiswaffen bestimmen die Form der Geschosse
     w.wave = m.wave || 0; w.rocket = !!m.rocket; w.homing = (form === 'bullet' || form === 'orb') && !!m.homing;
     if (m.homing && !w.homing) w.aim = true;   // Strahlen und Flammen richten sich selbst aus
+    if (w.tg.gewehr) w.aimR = SP.AIM.radius;   // Scharfschützengewehr: zielt beim Abfeuern im Umkreis selbst
     if (st) { w.dmg *= st.dmg; w.rate *= st.rate; w.burn *= st.dmg; }
     /* Hitze pro Sekunde = Hitze je Geschoss × Schüsse pro Sekunde × Geschosse pro Schuss */
     w.heatShot = H[form] * (m.heat || 1) * (!d.from ? 1 : d.from.length === 2 ? H.fusion : H.dreifach);

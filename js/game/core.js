@@ -384,6 +384,42 @@
     return best ? Math.atan2(best.y - (p.y - 16), best.x - p.x) : -Math.PI / 2;
   }
 
+  /* Scharfschützengewehr (w.aimR): Richtung auf den nächsten Gegner im Umkreis der Mündung, sonst geradeaus. Geschosse
+     halten vor (Bewegung des Gegners im letzten Bild), Strahlen zielen direkt. Merkt sich Ziel und Zeitpunkt für die
+     Zielanzeige (drawAim). */
+  function snipeAngle(w) {
+    const p = S.p, mx = p.x, my = p.y - 16, R = w.aimR;
+    let best = null, bd = R * R;
+    for (const e of S.enemies) {
+      if (e.dead || e.y < -e.r) continue;
+      const dx = e.x - mx, dy = e.y - my, d2 = dx * dx + dy * dy;
+      if (d2 < bd) { bd = d2; best = e; }
+    }
+    w.aimT = best; w.aimFx = 0.4;
+    if (!best) return -Math.PI / 2;
+    const lead = w.form === 'beam' ? 0 : Math.sqrt(bd) / w.speed;
+    return Math.atan2(best.y + (best.mvy || 0) * lead - my, best.x + (best.mvx || 0) * lead - mx);
+  }
+  /* Zielanzeige des Scharfschützengewehrs: beim Feuern ein dünner Bogen auf dem Zielradius in Schussrichtung und eine
+     kleine Marke am erfassten Gegner; beides verblasst bis zum nächsten Schuss. */
+  function drawAim(c) {
+    const p = S.p, mx = p.x, my = p.y - 16;
+    for (const w of S.weapons) {
+      if (!w.aimR || !w.on || !(w.aimFx > 0)) continue;
+      const k = w.aimFx / 0.4, e = w.aimT && !w.aimT.dead ? w.aimT : null;
+      const a = e ? Math.atan2(e.y - my, e.x - mx) : -Math.PI / 2;
+      c.strokeStyle = w.color; c.lineWidth = 1;
+      c.globalAlpha = 0.07 + 0.3 * k; c.beginPath(); c.arc(mx, my, w.aimR, a - 0.55, a + 0.55); c.stroke();
+      c.globalAlpha = 0.05 * k; c.beginPath(); c.arc(mx, my, w.aimR, 0, TAU); c.stroke();
+      if (e) {
+        const r = e.r + 5 + 6 * (1 - k);
+        c.globalAlpha = 0.75 * k; c.lineWidth = 1.5;
+        for (let i = 0; i < 4; i++) { const q = i * TAU / 4 + TAU / 8; c.beginPath(); c.arc(e.x, e.y, r, q - 0.3, q + 0.3); c.stroke(); }
+      }
+      c.globalAlpha = 1;
+    }
+  }
+
   function hurt(d) {
     const p = S.p;
     if (S.test || p.dead || p.inv > 0 || p.skill === 'schild' || p.skill === 'phase' || S.over) return;
@@ -608,10 +644,10 @@
   }
 
   function shoot(w) {
-    const p = S.p, n = w.count;
+    const p = S.p, n = w.count, a0 = w.aim ? S.aimA : w.aimR ? snipeAngle(w) : -Math.PI / 2;
     SP.audio.shot(w);
     for (let i = 0; i < n; i++) {
-      const a = (w.aim ? S.aimA : -Math.PI / 2) + (n > 1 ? (i / (n - 1) - 0.5) * w.arc : 0) + rand(-w.jitter, w.jitter);
+      const a = a0 + (n > 1 ? (i / (n - 1) - 0.5) * w.arc : 0) + rand(-w.jitter, w.jitter);
       const flame = w.form === 'flame';
       const sp = w.speed * (flame ? rand(0.8, 1.1) : 1);
       const life = flame ? 0.55 * w.range * rand(0.85, 1.1) : w.homing ? 5 : 4;
@@ -646,11 +682,11 @@
       }
   }
   function updateBeam(dt, boost, w) {
-    const p = S.p, n = w.count, oy = p.y - 16, bx = p.x;
+    const p = S.p, n = w.count, oy = p.y - 16, bx = p.x, a0 = w.aim ? S.aimA : w.aimR ? snipeAngle(w) : -Math.PI / 2;
     const dps = w.dmg * w.rate * boost * (1 + w.crit);
     SP.audio.beam(w);
     for (let i = 0; i < n; i++) {
-      const a = (w.aim ? S.aimA : -Math.PI / 2) + (n > 1 ? (i / (n - 1) - 0.5) * w.arc : 0) + (w.wave ? 0.24 * Math.sin(S.t * 3.4 + i * 1.3) : 0);
+      const a = a0 + (n > 1 ? (i / (n - 1) - 0.5) * w.arc : 0) + (w.wave ? 0.24 * Math.sin(S.t * 3.4 + i * 1.3) : 0);
       const dx = Math.cos(a), dy = Math.sin(a), half = 3 * w.width, hits = [];
       for (const e of S.enemies) {
         if (e.dead || e.y < -e.r) continue;
@@ -1443,6 +1479,7 @@
     } else S.beams.length = 0;
     if (!S.over) SP.audio.flags(p.overheat, p.pf < 1 && !p.dead, p.cd <= 0);
 
+    for (const w of S.weapons) if (w.aimFx > 0) w.aimFx -= dt;   // Zielanzeige des Scharfschützengewehrs verblasst
     /* Spielergeschosse */
     for (const b of S.pb) {
       if (b.homing || b.rocket || b.wave) steerShot(b, dt);
@@ -1488,6 +1525,7 @@
         /* Tempofaktor (SP.ENEMY_SPEED): der Weg dieses Bildes wird verlängert – so gilt er für jede Bewegungsart, ohne
            Schussfolgen zu ändern. Nicht für Gelände und nicht im ersten Bild (dort setzen manche Typen ihre Startposition). */
         if (!d.solid && e.t > dt * 1.5) { e.x += (e.x - mx) * (SP.ENEMY_SPEED - 1); e.y += (e.y - my) * (SP.ENEMY_SPEED - 1); }
+        if (e.t > dt * 1.5) { e.mvx = (e.x - mx) / dt; e.mvy = (e.y - my) / dt; }   // Bewegung dieses Bildes: Vorhalt des Scharfschützengewehrs
         if (d.fire && !S.test && e.y > 10 && e.y < H * 0.72 && !p.dead) {
           e.fireT -= dt;
           if (e.fireT <= 0) {
@@ -1631,6 +1669,7 @@
 
     /* Spieler */
     if (!p.dead) {
+      drawAim(c);
       c.globalAlpha = p.skill === 'phase' ? 0.4 : (p.inv > 0 && (t * 30 | 0) % 2 ? 0.5 : 1);
       SP.drawShip(c, S.shipId, p.x, p.y, 1, t, p.bank);
       for (const w of S.wings) {
@@ -1875,7 +1914,7 @@
   }
 
   /* Entwicklerhilfe für den Selbsttest: Zugriff auf den Missionszustand und einzelne Schritte der Simulation. */
-  G.dev = function () { return { S: S, update: update, spawnEnemy: spawnEnemy }; };
+  G.dev = function () { return { S: S, update: update, spawnEnemy: spawnEnemy, shoot: shoot }; };
 
   /* Entwicklerhilfe: simuliert Sekunden im Zeitraffer (optional unverwundbar) und zeichnet danach ein Bild. */
   G.simulate = function (sec, god) {

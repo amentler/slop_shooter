@@ -112,7 +112,7 @@
       return [id, SP.shipStats(id)];
     });
     const costs = []; for (let i = 0; i < 10; i++) costs.push(SP.attrCost(i));
-    const text = JSON.stringify([ids, weapons, plain, full, costs, SP.ENEMIES, SP.BOSSES, SP.TERRAIN, SP.LEVELS, SP.ENEMY_SPEED, SP.STREU], function (k, v) { return typeof v === 'number' ? Math.round(v * 1e9) / 1e9 : v; });
+    const text = JSON.stringify([ids, weapons, plain, full, costs, SP.ENEMIES, SP.BOSSES, SP.TERRAIN, SP.LEVELS, SP.ENEMY_SPEED, SP.STREU, SP.AIM], function (k, v) { return typeof v === 'number' ? Math.round(v * 1e9) / 1e9 : v; });
     SP.resetSave();
     let h = 0x811c9dc5;
     for (let i = 0; i < text.length; i++) {   // je Zeichen zwei Bytes (UTF-16), niederwertiges zuerst
@@ -379,6 +379,30 @@
     const oldSave = JSON.parse(SP.exportSave()); delete oldSave.ships.vanguard.attrs.agile; oldSave.ships.vanguard.attrs.hull = 6;
     ok('W alter Spielstand ohne Wendigkeit lädt mit 0 Punkten', SP.importSave(JSON.stringify(oldSave)) && SP.save.ships.vanguard.attrs.agile === 0 && SP.save.ships.vanguard.attrs.hull === 6);
     s = SP.save;
+
+    /* Z: Scharfschützengewehr – zielt beim Abfeuern auf den nächsten Gegner im Umkreis SP.AIM.radius, sonst geradeaus; das Geschoss lenkt nicht */
+    const snipe = function (ids, ex, ey, steps) {   // Gegner relativ zur Mündung setzen, einmal feuern: Flugrichtung des Geschosses
+      SP.game.setTestMods(ids); SP.game.testLvl(1); s.ship = 'vanguard'; SP.game.start('test');
+      const D = SP.game.dev(), p = D.S.p, w = D.S.weapons[0];
+      D.S.enemies.length = 0; D.S.pb.length = 0;
+      if (ex !== null) D.spawnEnemy('panzer', p.x + ex, p.y - 16 + ey);
+      let a;
+      if (w.form === 'beam') { D.update(1 / 60); a = D.S.beams.length ? D.S.beams[0].a : null; }
+      else {
+        D.shoot(w); const b = D.S.pb[D.S.pb.length - 1], a1 = Math.atan2(b.vy, b.vx);
+        for (let i = 0; i < (steps || 0); i++) { if (D.S.enemies[0]) D.S.enemies[0].x += 4; D.S.weapons.forEach(function (x) { x.on = false; }); D.update(1 / 60); }
+        a = Math.abs(Math.atan2(b.vy, b.vx) - a1) < 1e-9 ? a1 : null;   // null = das Geschoss hat gelenkt
+      }
+      const r = { a: a, w: w }; SP.game.stop(); SP.game.setTestMods([]);
+      return r;
+    };
+    const zUp = -Math.PI / 2, ang = function (x, y) { return Math.atan2(y, x); }, close = function (a, b) { return a !== null && Math.abs(a - b) < 0.02; };
+    const z1 = snipe(['gewehr'], 90, -120, 12), z2 = snipe(['gewehr'], 150, -150), z3 = snipe(['gewehr'], null), z4 = snipe(['gewehr'], -60, 80);
+    ok('Z Scharfschützengewehr zielt im Umkreis auf den nächsten Gegner und fliegt dann gerade', z1.w.aimR === SP.AIM.radius && !z1.w.homing && !z1.w.aim && close(z1.a, ang(90, -120)) && close(z4.a, ang(-60, 80)));
+    ok('Z außerhalb des Umkreises und ohne Gegner geht der Schuss geradeaus', close(z2.a, zUp) && close(z3.a, zUp) && Math.sqrt(150 * 150 * 2) > SP.AIM.radius);
+    const z5 = snipe(['rail'], 80, -140), z6 = snipe(['sturm'], -100, -100), z7 = snipe(['pistole'], 90, -120), z8 = snipe(['gewehr_welle'], 0, -50);
+    ok('Z Fusionen mit Scharfschützengewehr erben das Zielen, andere Waffen nicht', close(z5.a, ang(80, -140)) && Math.abs(z6.a - ang(-100, -100)) < 0.06 && close(z7.a, zUp) && !z7.w.aimR &&
+      z8.w.aimR === SP.AIM.radius && SP.buildWeapon('prisma:1').aimR === SP.AIM.radius && !SP.buildWeapon('streu:1').aimR && !SP.buildWeapon('laser_drohne:1').aimR);
 
     /* A1: nur eigene Kennungen – Namen aus dem Prototyp sind keine Waffen und keine Schiffe */
     ok('A1 parseKey verwirft Prototyp-Namen', ['constructor:1', 'toString:1', '__proto__:1', 'hasOwnProperty:2', 'valueOf:1:0:0'].every(function (k) { return SP.parseKey(k) === null; }) && !!SP.parseKey('laser:1'));
