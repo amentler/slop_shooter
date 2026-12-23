@@ -3,7 +3,7 @@
   'use strict';
   const SP = window.SP, G = SP.game, sys = G.sys, FX = SP.fx, V = SP.gfx.view, W = V.W;
   const TAU = Math.PI * 2;
-  const rand = function (a, b) { return a + Math.random() * (b - a); };
+  const rand = SP.util.rand;   // Zufall der Simulation (SP.rng)
 
   /* Wellenliste eines Levels: je Gegner Zeitpunkt, Typ und Spalte, nach Zeit sortiert. */
   function buildQueue(L) {
@@ -42,7 +42,7 @@
     const d = SP.ENEMIES[type], hp = d.hp * S.L.hpMul;
     const e = { type: type, def: d, x: x, y: y == null ? -30 : y, x0: x, hp: hp, maxhp: hp, r: d.r, t: 0,
       fireT: d.fire ? rand(0.4, 1) * d.fire.every : 0, burn: 0, burnT: 0, flash: 0, acc: 0, accT: 0, accCrit: false,
-      ty: rand(90, 240), vx: Math.random() < 0.5 ? 45 : -45, ang: Math.PI / 2, rot: 0 };
+      ty: rand(90, 240), vx: SP.rng() < 0.5 ? 45 : -45, ang: Math.PI / 2, rot: 0 };
     S.enemies.push(e);
     return e;
   }

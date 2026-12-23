@@ -4,7 +4,7 @@
   'use strict';
   const SP = window.SP, G = SP.game, sys = G.sys, FX = SP.fx, V = SP.gfx.view, W = V.W;
   const TAU = Math.PI * 2;
-  const rand = function (a, b) { return a + Math.random() * (b - a); };
+  const rand = SP.util.rand;   // Zufall der Simulation (SP.rng)
 
   /* Schaden ohne weißes Aufblitzen (Brand, Strahl): sonst wäre der Gegner dauerhaft weiß. */
   function dot(e, d) { const f = e.flash; damage(e, d, false); e.flash = f; }
@@ -28,7 +28,7 @@
     let rest = total;
     for (let i = 0; i < n; i++) {
       const v = i === n - 1 ? rest : Math.floor(total / n); rest -= v;
-      const a = Math.random() * TAU, sp = rand(30, boss ? 220 : 110);
+      const a = SP.rng() * TAU, sp = rand(30, boss ? 220 : 110);
       S.coins.push({ x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 30, v: v, t: 0 });
     }
   }
@@ -57,7 +57,7 @@
     const S = G.S;
     x = Math.max(20, Math.min(W - 20, x));
     S.dropT = rand(SP.DROP_EVERY[0], SP.DROP_EVERY[1]);
-    if (Math.random() < SP.WEAPON_DROP.chance) { // Waffen-Drop
+    if (SP.rng() < SP.WEAPON_DROP.chance) { // Waffen-Drop
       S.pickups.push({ type: 'weapon', w: SP.rollWeaponDrop(S.test ? 1 : S.idx + 1), x: x, y: y, t: 0 });
       return;
     }
@@ -68,7 +68,7 @@
     });
     let sum = 0, pick = ids[0];
     ids.forEach(function (k) { sum += SP.PICKUPS[k].w; });
-    let r = Math.random() * sum;
+    let r = SP.rng() * sum;
     for (const k of ids) { r -= SP.PICKUPS[k].w; if (r <= 0) { pick = k; break; } }
     S.pickups.push({ type: pick, x: x, y: y, t: 0 });
   }
@@ -283,7 +283,7 @@
   function hitEnemy(b, e) {
     const S = G.S;
     let d = b.dmg, crit = false;
-    if (!b.nocrit && Math.random() < (b.crit === undefined ? S.crit : b.crit)) { d *= 2; crit = true; }
+    if (!b.nocrit && SP.rng() < (b.crit === undefined ? S.crit : b.crit)) { d *= 2; crit = true; }
     damage(e, d, crit);
     SP.audio.play('hit');
     if (b.burn && !e.dead) { e.burn = Math.max(e.burn, b.burn); e.burnT = 3; }

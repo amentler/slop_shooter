@@ -5,7 +5,7 @@
   'use strict';
   const SP = window.SP, FX = SP.fx, gfx = SP.gfx, V = gfx.view, W = V.W;
   const TAU = Math.PI * 2;
-  const rand = function (a, b) { return a + Math.random() * (b - a); };
+  const rand = SP.util.rand;   // Zufall der Simulation (SP.rng)
 
   let cv;
   let S = null, raf = 0, last = 0, paused = false, simulating = false;   // S ist zugleich SP.game.S
@@ -258,8 +258,8 @@
     PS.t = P.react * rand(0.8, 1.2);
     PS.err = rand(-P.aimErr, P.aimErr);
     PS.n++;
-    PS.blind = Math.random() < (P.emiss || 0);   // übersieht bei dieser Entscheidung die Gegner als Hindernis
-    for (const b of S.eb) if (Math.random() < P.miss) b.pm = PS.n;   // diese Geschosse übersieht der Pilot bei dieser Entscheidung
+    PS.blind = SP.rng() < (P.emiss || 0);   // übersieht bei dieser Entscheidung die Gegner als Hindernis
+    for (const b of S.eb) if (SP.rng() < P.miss) b.pm = PS.n;   // diese Geschosse übersieht der Pilot bei dieser Entscheidung
     /* Ziel: der Gegner, der am ehesten vor die Mündung passt (nah in x, tief im Bild); geschlossene Schilde zählen nicht */
     const tg = { e: null, x: p.x, home: V.H - V.bot - 92, u: null, c: null };
     let bs = 1e9;
@@ -301,7 +301,7 @@
       let near = 0;
       for (const b of S.eb) { const dx = b.x - p.x, dy = b.y - p.y; if (dx * dx + dy * dy < 100 * 100) near++; }
       const danger = bc >= 90 || near >= (pilot === 2 ? 6 : 9) || (pilot === 2 && S.ship.skill && S.ship.skill.id === 'overcharge' && p.overheat);
-      if (danger && Math.random() < P.skill) { sys.useSkill(); PS.skills++; }
+      if (danger && SP.rng() < P.skill) { sys.useSkill(); PS.skills++; }
     }
   }
 

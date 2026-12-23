@@ -3,7 +3,7 @@
   'use strict';
   const SP = window.SP, G = SP.game, sys = G.sys, FX = SP.fx, V = SP.gfx.view, W = V.W;
   const TAU = Math.PI * 2;
-  const rand = function (a, b) { return a + Math.random() * (b - a); };
+  const rand = SP.util.rand;   // Zufall der Simulation (SP.rng)
 
   /* ====================================================================================================
      Gelände (Leveldesign) – zusammenhängender Block: Daten einlesen, Scrollen, Kollision, Zeichnen.
@@ -53,19 +53,19 @@
   function spawnRock(d) {
     const S = G.S;
     const r = rand(d.size[0], d.size[1]);
-    let solid = Math.random() < d.fest, x = 0, ok = false;
+    let solid = SP.rng() < d.fest, x = 0, ok = false;
     for (let k = 0; k < 6 && !ok; k++) {
       x = rand(r * 0.6, W - r * 0.6); ok = true;
       if (solid) for (const o of S.ter) if (o.kind === 'rock' && o.y < 190 && Math.abs(o.x - x) < o.r + r + 80) ok = false;
     }
     if (solid && !ok) solid = false;
     if (solid) {
-      S.ter.push({ kind: 'rock', x: x, y: -r - 4, r: r, speed: (d.speed[0] + d.speed[1]) / 2, rot: rand(0, TAU), spin: rand(-0.5, 0.5), v: Math.random() * 4 | 0 });
+      S.ter.push({ kind: 'rock', x: x, y: -r - 4, r: r, speed: (d.speed[0] + d.speed[1]) / 2, rot: rand(0, TAU), spin: rand(-0.5, 0.5), v: SP.rng() * 4 | 0 });
       return;
     }
     const e = sys.spawnEnemy('meteor', x, -r - 4), k = r / e.def.r;
     e.r = r; e.hp = e.maxhp = e.hp * k * k; e.vy = rand(d.speed[0], d.speed[1]); e.vxr = rand(-14, 14);
-    e.rot = rand(0, TAU); e.spin = rand(-0.9, 0.9); e.v = Math.random() * 4 | 0;
+    e.rot = rand(0, TAU); e.spin = rand(-0.9, 0.9); e.v = SP.rng() * 4 | 0;
   }
   function updateTerrain(dt) {
     const S = G.S;

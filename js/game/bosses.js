@@ -3,7 +3,7 @@
   'use strict';
   const SP = window.SP, G = SP.game, sys = G.sys, FX = SP.fx, V = SP.gfx.view, W = V.W;
   const TAU = Math.PI * 2;
-  const rand = function (a, b) { return a + Math.random() * (b - a); };
+  const rand = SP.util.rand;   // Zufall der Simulation (SP.rng)
 
   function spawnBoss() {
     const S = G.S;
@@ -100,7 +100,7 @@
   function lances(e, n) {   // n Bahnen, immer auch die des Spielers
     const S = G.S;
     const k0 = Math.max(0, Math.min(LANCE.lanes - 1, Math.floor(S.p.x / (W / LANCE.lanes)))), ks = [k0];
-    while (ks.length < n) { const k = Math.floor(Math.random() * LANCE.lanes); if (ks.indexOf(k) < 0) ks.push(k); }
+    while (ks.length < n) { const k = Math.floor(SP.rng() * LANCE.lanes); if (ks.indexOf(k) < 0) ks.push(k); }
     e.las = { xs: ks.map(function (k) { return (k + 0.5) * W / LANCE.lanes; }), t: 0 };
   }
   Object.assign(bossAI, {
