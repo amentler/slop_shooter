@@ -71,6 +71,9 @@
   SP.wcoolCut = function (lvl) { return lvl > 0 ? SP.WCOOL.cut + SP.WCOOL.cutPer * (lvl - 1) : 0; };
   SP.wcoolUpCost = function (lvl) { return Math.round(SP.WCOOL.price * SP.EQ_UP * lvl); };
   SP.PICKUP_REACH = 110;   // Entfernung, ab der Drops zum Schiff gezogen werden
+  /* Tempofaktor für die Bewegung aller normalen Gegner (jede Bewegungsart, auch Seitwärts- und Sturzflug). Gilt nicht für
+     Bosse, Gegnergeschosse und Gelände (Meteoriten, Geschütze); Schussfolgen und Zündzeiten bleiben unverändert. */
+  SP.ENEMY_SPEED = 1.05;
 
   /* ---------- Waffenstufen, Hitze, Waffen-Upgrades ----------
      Stufen: zwei gleiche Waffen gleicher Stufe ergeben eine der nächsten Stufe (bis WEAPON_MAX_LVL),

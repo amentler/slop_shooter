@@ -1465,7 +1465,7 @@
       if (e.flash > 0) e.flash -= dt;
       if (e.boss) bossAI[e.type](e, dt);
       else {
-        const d = e.def, sp = d.speed;
+        const d = e.def, sp = d.speed, mx = e.x, my = e.y;
         if (d.ai === 'straight') e.y += sp * dt;
         else if (d.ai === 'sine') { e.y += sp * dt; e.x = Math.max(14, Math.min(W - 14, e.x0 + Math.sin(e.t * 2.2) * 55)); }
         else if (d.ai === 'hover') {
@@ -1481,6 +1481,9 @@
           }
           e.x += Math.cos(e.ang) * sp * dt; e.y += Math.sin(e.ang) * sp * dt; e.rot = e.ang - Math.PI / 2;
         } else if (enemyAI[d.ai]) enemyAI[d.ai](e, dt, d, p);
+        /* Tempofaktor (SP.ENEMY_SPEED): der Weg dieses Bildes wird verlängert – so gilt er für jede Bewegungsart, ohne
+           Schussfolgen zu ändern. Nicht für Gelände und nicht im ersten Bild (dort setzen manche Typen ihre Startposition). */
+        if (!d.solid && e.t > dt * 1.5) { e.x += (e.x - mx) * (SP.ENEMY_SPEED - 1); e.y += (e.y - my) * (SP.ENEMY_SPEED - 1); }
         if (d.fire && !S.test && e.y > 10 && e.y < H * 0.72 && !p.dead) {
           e.fireT -= dt;
           if (e.fireT <= 0) {
