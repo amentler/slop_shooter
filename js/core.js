@@ -25,6 +25,13 @@
      eine feste Folge. */
   SP.rng = function () { return Math.random(); };
 
+  /* ---------- Entwicklermodus ----------
+     SP.dev() sagt, ob Entwicklerhilfen in der Oberfläche zu sehen sind (alle Rezepte, Testgelände im Hauptmenü). Der
+     Schalter steht im Spielstand (save.dev, Voreinstellung aus; Menü „Spielstand"); der Adressparameter ?dev=1|0
+     (js/dev.js) setzt SP.devForce und gilt dann vor dem Spielstand, ohne ihn zu ändern. */
+  SP.devForce = null;
+  SP.dev = function () { return SP.devForce !== null ? SP.devForce : !!(SP.save && SP.save.dev); };
+
   /* ---------- Kleine Helfer ---------- */
   SP.util = {
     clamp: function (v, lo, hi) { return Math.max(lo, Math.min(hi, v)); },

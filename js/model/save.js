@@ -19,6 +19,9 @@
       ups: { rate: 0, crit: 0 }, // Waffen-Upgrades, die noch auf keiner Waffe sitzen
       slots: ['pistole:1'],      // Waffenplätze (Waffenschlüssel oder null), eine Liste für alle Schiffe: ein Schiff nutzt die ersten SHIPS[id].slots, der letzte Eintrag gehört dem Co-Piloten
       wing: 0,                   // dauerhafte Wingmen
+      recipes: {},               // bekannte Rezepte: Rezeptkennung (= Kennung der Fusionswaffe) -> 1; neuer Spieler: keines
+      offer: [],                 // Rezept-Angebot des Händlers: bis zu SP.RECIPE_OFFER.size unbekannte Rezeptkennungen (js/model/recipes.js)
+      dev: false,                // Entwicklermodus (SP.dev): zeigt alle Rezepte und das Testgelände
       bloom: true,
       volFx: 2, volMu: 2         // Lautstärke Effekte / Musik: 0 aus, 1 leise, 2 mittel, 3 laut
     };
@@ -86,6 +89,16 @@
     s.bloom = o.bloom !== false;
     ['volFx', 'volMu'].forEach(function (k) { const v = Math.floor(+o[k]); s[k] = o[k] != null && v >= 0 && v <= 3 ? v : 2; });   // fehlt in alten Spielständen: mittel
     SP.save = s; SP.fixSlots();
+    /* Rezepte: was im Spielstand steht, dazu alles, was im Inventar liegt („Besitz = bekannt") – so kennen Spielstände aus
+       der Zeit vor dem Rezeptbuch die Rezepte ihrer Waffen (Plätze halten nur, was im Inventar liegt). Das Angebot des
+       Händlers wird übernommen, soweit es gültig und noch unbekannt ist; aufgefüllt wird es beim Öffnen des Händlers. */
+    const isRecipe = function (id) { return typeof id === 'string' && has(SP.MODULES, id) && !!SP.MODULES[id].from; };
+    if (o.recipes && typeof o.recipes === 'object' && !Array.isArray(o.recipes))
+      Object.keys(o.recipes).forEach(function (id) { if (o.recipes[id] && isRecipe(id)) s.recipes[id] = 1; });
+    Object.keys(s.inv).forEach(function (k) { const p = SP.parseKey(k); if (p && isRecipe(p.id)) s.recipes[p.id] = 1; });
+    if (Array.isArray(o.offer))
+      o.offer.forEach(function (id) { if (isRecipe(id) && !s.recipes[id] && s.offer.indexOf(id) < 0 && s.offer.length < SP.RECIPE_OFFER.size) s.offer.push(id); });
+    s.dev = o.dev === true;
     return s;
   }
 

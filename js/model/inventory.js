@@ -10,6 +10,7 @@
   SP.invAdd = function (id, lvl, n, rate, crit) {
     const k = SP.key(id, lvl, rate, crit);
     SP.save.inv[k] = (SP.save.inv[k] || 0) + (n || 1);
+    if (SP.learn) SP.learn(id);   // Besitz = bekannt (Rezeptbuch, js/model/recipes.js)
     return k;
   };
   function take(k) {
@@ -23,6 +24,13 @@
     take(k); SP.save.ups.rate += p.rate; SP.save.ups.crit += p.crit;
     return p;
   }
+  /* Entfernt ein Exemplar von k (Verkauf): eingebaute Upgrades wandern zurück ins Lager; hielt eine Fassung das letzte
+     Exemplar, wird sie leer. */
+  SP.invRemove = function (k) {
+    if (!SP.parseKey(k) || SP.invCount(k) < 1) return false;
+    takeStripped(k); SP.fixSlots();
+    return true;
+  };
   function usedAll(k) { return SP.save.slots.filter(function (x) { return x === k; }).length; }
   /* Ein Exemplar dieser Waffe und Stufe: bevorzugt ein nicht ausgerüstetes, dann das mit den wenigsten Upgrades.
      not = Schlüssel, von dem ein Exemplar schon anderweitig verplant ist. */
@@ -154,6 +162,7 @@
     const p = SP.parseKey(k), rs = p ? SP.fusionRoutes(p.id) : [];
     if (!rs.length || SP.invCount(k) < 1) return false;
     takeStripped(k); SP.fixSlots(); SP.invAdd(rs[0][0], p.lvl, 1); SP.invAdd(rs[0][1], p.lvl, 1);
+    if (SP.learn) SP.learn(p.id);   // Zerlegen verrät die Zutaten
     return true;
   };
 

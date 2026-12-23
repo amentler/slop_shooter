@@ -1,5 +1,6 @@
 /* Werkstatt als Dock: Aufteilung (schmal, mittel, breit), Kennzahlen, Reiter Lager / Werkbank / Händler, Detailblatt,
-   Ziehen-und-Ablegen und die Aktionen dazu. Die Schiffsbucht mit den Fassungen zeichnet dock.js. */
+   Ziehen-und-Ablegen und die Aktionen dazu. Die Schiffsbucht mit den Fassungen zeichnet dock.js; Werkbank, Rezeptbuch,
+   Rezept-Regal und Verkauf stehen in bench.js (SP.ui.bench) und werden hier nur eingebunden. */
 (function () {
   'use strict';
   const SP = window.SP, UI = SP.ui, H = UI.h, D = UI.dock;
@@ -26,10 +27,8 @@
   /* Name auf einer Kachel; lange Namen (ein Wort, das nicht umbricht) etwas kleiner. */
   /* lange zusammengesetzte Namen bekommen eine weiche Trennstelle, sonst bricht die Kachel mitten im Wort um */
   const SHY = /([a-zäöü]{4,})(geschosse?|gewehr|strahl|lanze|feuer|drohne|schrot|werfer|fächer|sturm|hagel)\b/g;
-  function tname(n) {
-    n = n.split(/([ -])/).map(function (w) { return w.length > 11 && w.indexOf('\u00ad') < 0 ? w.replace(SHY, '$1\u00ad$2') : w; }).join('');
-    return tname0(n);
-  }
+  function shy(n) { return n.split(/([ -])/).map(function (w) { return w.length > 11 && w.indexOf('\u00ad') < 0 ? w.replace(SHY, '$1\u00ad$2') : w; }).join(''); }
+  function tname(n) { return tname0(shy(n)); }
   function tname0(n) { return '<span class="t-name' + (n.length > 14 ? ' long' : '') + '">' + n + '</span>'; }
 
   /* Kennzahlen einer Waffe ("id:stufe") als Textzeile. co = sie steckt im Co-Pilot-Platz: Schaden, Brand und DPS
@@ -66,7 +65,7 @@
         : '<span class="warn">bei Dauerlast leer nach ' + num(st.energyCap / (need - st.energyGen)) + ' s</span>');
   }
 
-  H.weaponLine = weaponLine; H.heatText = heatText; H.energyText = energyText;
+  H.weaponLine = weaponLine; H.tname = tname; H.shy = shy; H.heatText = heatText; H.energyText = energyText;
 
   /* ---------- Ansicht ---------- */
   /* Auswahl bereinigen: Waffe nicht mehr vorhanden, Fassung gibt es auf diesem Schiff nicht, oder sie hält etwas anderes */
@@ -106,7 +105,8 @@
     if (sel && sel.charAt(0) === 'u') {
       const u = sel.slice(2), d = SP.WUP[u];
       return open(d.color) + '<h3>' + d.name + ' <span class="cnt">× ' + s.ups[u] + '</span></h3><p>' + d.desc + '</p>' +
-        '<p class="dim">Wird im Flug eingesammelt. Auf eine Waffe ziehen, um es einzubauen (höchstens ' + SP.WUP_MAX + ' je Waffe) – oder eine Waffe antippen und dort „einbauen" wählen. Eingebaute Upgrades lassen sich wieder ausbauen.</p></div>';
+        '<p class="dim">Wird im Flug eingesammelt. Auf eine Waffe ziehen, um es einzubauen (höchstens ' + SP.WUP_MAX + ' je Waffe) – oder eine Waffe antippen und dort „einbauen" wählen. Eingebaute Upgrades lassen sich wieder ausbauen.</p>' +
+        '<div class="btns">' + btn('sellW', u, 'Verkaufen ' + cr(SP.UP_SELL), '', !s.ups[u]) + '</div></div>';
     }
     if (sel) {
       const k = sel.slice(2), p = SP.parseKey(k), d = SP.MODULES[p.id], n = s.inv[k], free = SP.freeCount(k), r = SP.fusionRoutes(p.id)[0], w = SP.buildWeapon(k, st);
@@ -120,6 +120,7 @@
       if (p.lvl < SP.WEAPON_MAX_LVL) acts += btn('merge', k, '2 → Stufe ' + (p.lvl + 1), '', !SP.canMerge(k));
       if (p.lvl > 1) acts += btn('split', k, 'Teilen → 2× Stufe ' + (p.lvl - 1));
       if (r) acts += btn('unfuse', k, 'Zerlegen');
+      acts += btn('benchPut', k, 'Auf die Werkbank') + btn('sellW', k, 'Verkaufen ' + cr(SP.sellValue(k)));
       const upRow = function (u) {
         const x = SP.WUP[u], have = p[u];
         return '<div class="uprow"><b style="color:' + esc(x.color) + '">' + x.short + ' ' + have + '/' + SP.WUP_MAX + '</b><span class="dim">' +
@@ -169,7 +170,7 @@
         return '<button class="tile up' + (sel === 'u|' + u ? ' sel' : '') + (n ? '' : ' none') + '" style="--tint:' + esc(d.color) + '" data-act="selU" data-arg="' + esc(u) + '"' + (n ? ' data-drag="u|' + esc(u) + '"' : '') + ' title="' + esc(d.name) + '">' +
           '<canvas class="uicon" data-u="' + esc(u) + '" width="96" height="96"></canvas><span class="t-n">×' + n + '</span><span class="t-name">' + d.short + '</span></button>';
       }).join('') + '</div>' +
-      '<p class="dim small hint">Ziehen oder antippen: Waffe auf <b>Fassung</b> = ausrüsten · auf <b>gleiche Waffe</b> = nächste Stufe · auf <b>andere Waffe</b> = Fusion · <b>Upgrade</b> auf Waffe = einbauen.' +
+      '<p class="dim small hint">Ziehen oder antippen: Waffe auf <b>Fassung</b> = ausrüsten · auf <b>gleiche Waffe</b> = nächste Stufe · auf <b>andere Waffe</b> = kombinieren wie an der Werkbank · <b>Upgrade</b> auf Waffe = einbauen.' +
       ' Am Touchscreen zum Ziehen kurz gedrückt halten.</p>';
   }
   /* Händler: Basiswaffen kaufen */
@@ -182,24 +183,11 @@
           '<canvas class="wicon" data-k="' + esc(id) + ':1" width="96" height="96"></canvas>' + tname(d.name) + '<span class="t-price">' + (locked ? 'nach Mission ' + d.unlock : cr(d.price)) + '</span></button>';
       }).join('') + '</div>';
   }
-  /* Werkbank: Fusionsrezepte */
-  function werkbankHtml() {
-    const order = Object.keys(SP.MODULES);
-    const fusion = function (n) {
-      return '<div class="inv">' + order.filter(function (id) { return SP.MODULES[id].from && SP.MODULES[id].from.length === n; }).map(function (id) {
-        const d = SP.MODULES[id], lvl = SP.fuseLevel(id);
-        const routes = SP.fusionRoutes(id).map(function (r) { return SP.MODULES[r[0]].name + ' + ' + SP.MODULES[r[1]].name; }).join('  oder  ');
-        return '<button class="tile shop' + (lvl ? '' : ' none') + '" style="--tint:' + esc(d.color) + '" data-act="fuse" data-arg="' + esc(id) + '"' + (lvl ? '' : ' disabled') + ' title="' + esc(d.name + ': ' + routes + '. ' + d.desc) + '">' +
-          '<canvas class="wicon" data-k="' + esc(id) + ':1" width="96" height="96"></canvas>' + tname(d.name) + '<span class="t-price">' + (lvl ? 'Stufe ' + lvl + ' möglich' : 'Zutaten fehlen') + '</span></button>';
-      }).join('') + '</div>';
-    };
-    return '<h4>Fusion</h4><p class="dim small hint">Zwei verschiedene Waffen derselben Stufe verschmelzen zu einer neuen Waffe dieser Stufe. Fusion kostet nichts – Geld kosten nur die Basiswaffen. Die Zutaten werden verbraucht. ' +
-      'Leuchtende Rezepte sind mit dem Lager gerade möglich; die Zutaten stehen im Hinweistext (Maus darüber halten).</p>' + fusion(2) +
-      '<h4>Dreifach-Fusion</h4><p class="dim small hint">Eine Fusion plus eine dritte Basiswaffe derselben Stufe, ebenfalls kostenlos.</p>' + fusion(3);
-  }
+  /* Werkbank mit Rezeptbuch: js/ui/bench.js */
+  function werkbankHtml() { return UI.bench.html(shownMode); }
   UI.views.werkstatt = function () {
     const s = SP.save, st = SP.shipStats(s.ship), ws = SP.shipLoadout(st), m = shownMode = mode();
-    tidySel();
+    tidySel(); UI.bench.tidy();
     let count = 0;
     Object.keys(s.inv).forEach(function (k) { count += s.inv[k]; });
     Object.keys(s.ups).forEach(function (u) { count += s.ups[u]; });
@@ -211,16 +199,16 @@
       return '<button class="dock-tab' + (t === open ? ' on' : '') + '" role="tab" aria-selected="' + (t === open) + '" data-act="wsTab" data-arg="' + t + '">' + TABS[t] + (t === 'lager' ? ' <span class="cnt">' + count + '</span>' : '') + '</button>';
     }).join('') + '</div>';
     const shipPart = statsHtml(st, ws) + D.html({ selSlot: selSlot, arm: armed() });
-    const lager = pane('lager', lagerHtml()), rest = pane('werkbank', werkbankHtml()) + pane('haendler', haendlerHtml());
+    const lager = pane('lager', lagerHtml()), rest = pane('werkbank', werkbankHtml()) + pane('haendler', UI.bench.shopHtml(m, haendlerHtml()));
     if (m === 'wide') {
-      return '<div class="dock wide"><div class="dock-col c-lager"><div class="dock-head">Lager <span class="cnt">' + count + '</span></div>' + lager + '</div>' +
+      return '<div class="dock wide t-' + open + '"><div class="dock-col c-lager"><div class="dock-head">Lager <span class="cnt">' + count + '</span></div>' + lager + '</div>' +
         '<div class="dock-col c-ship">' + shipPart + '</div><div class="dock-col c-side">' + detailHtml() + tabs + rest + '</div></div>';
     }
     if (m === 'mid') {
-      return '<div class="dock mid' + (window.innerHeight < 560 ? ' short' : '') + '"><div class="dock-col c-ship">' + shipPart + '</div>' +
+      return '<div class="dock mid t-' + open + (window.innerHeight < 560 ? ' short' : '') + '"><div class="dock-col c-ship">' + shipPart + '</div>' +
         '<div class="dock-col c-side">' + tabs + '<div class="dock-body">' + lager + rest + detailHtml() + '</div></div></div>';
     }
-    return '<div class="dock narrow">' + shipPart + tabs + '<div class="dock-body">' + lager + rest + detailHtml() + '</div></div>';
+    return '<div class="dock narrow t-' + open + '">' + shipPart + tabs + '<div class="dock-body">' + lager + rest + detailHtml() + '</div></div>';
   };
   UI.views.werkstatt.after = function (root) {
     drawIcons(root);
@@ -238,15 +226,25 @@
     body.querySelector('.dock-stats').classList.toggle('sel', sel === 'x|stats');
     body.querySelector('.dock-bay').classList.toggle('arm', armed());
     old.outerHTML = detailHtml();
+    UI.bench.onSelect(body);   // Verkaufsfläche und Werkbank zeigen, was mit der Auswahl ginge
     const t = body.querySelector('.dock-pane.on .tile.sel');   // das Blatt nimmt dem Raster Platz: die gewählte Kachel im Blick halten
     if (t && t.scrollIntoView) t.scrollIntoView({ block: 'nearest' });
   }
   /* Reiter öffnen (auch über den Entwicklerparameter ?tab=). */
   UI.wsTab = function (t) {
-    t = { kaufen: 'haendler', rezepte: 'werkbank' }[t] || t;
+    if (t === 'buch' || t === 'rezepte') { UI.bench.sub('buch'); t = 'werkbank'; } else if (t === 'werkbank') UI.bench.sub('bank');
+    if (t === 'regal' || t === 'verkauf') { UI.bench.shop(t === 'regal' ? 'rezepte' : 'verkauf'); t = 'haendler'; }
+    t = { kaufen: 'haendler' }[t] || t;
     if (!SP.has(TABS, t)) return;
     tab = t;
     if (UI.view() === 'werkstatt') UI.render();
+  };
+  /* Für bench.js: Auswahl lesen und setzen, offener Reiter, Aufteilung. */
+  UI.ws = {
+    sel: function () { return sel; }, selSlot: function () { return selSlot; },
+    select: function (v) { sel = v; selSlot = -1; },
+    tab: function () { return shownMode === 'wide' && tab === 'lager' ? 'werkbank' : tab; },
+    mode: function () { return shownMode || mode(); }
   };
   window.addEventListener('resize', function () {
     if (UI.view() !== 'werkstatt' || !H.$('scr-panel').classList.contains('on')) return;
@@ -279,23 +277,25 @@
     const s = SP.save, a = src.split('|'), b = dst.split('|');
     const key = function (i) { return s.slots[+i]; };
     if (a[0] === 'u') {                       // Upgrade auf Waffe oder belegte Fassung
-      if (b[0] === 'w') addUp(a[1], dst.slice(2), -1);
+      if (b[0] === 'sell') UI.bench.sellPick(src);
+      else if (b[0] === 'w') addUp(a[1], dst.slice(2), -1);
       else if (b[0] === 's' && key(b[1])) addUp(a[1], key(b[1]), +b[1]);
       return;
     }
     const k = a[0] === 's' ? key(a[1]) : src.slice(2);
     if (!k) return;
+    if (b[0] === 'b') { UI.bench.put(k, b[1]); return; }          // Waffe auf eine Fassung der Werkbank
+    if (b[0] === 'sell') { UI.bench.sellPick('w|' + k); return; }   // Waffe auf die Verkaufsfläche: dort bestätigen
     if (b[0] === 's') {                       // Waffe auf Fassung: ausrüsten bzw. Fassungen tauschen
       if (a[0] === 's') SP.act.swapSlots(+a[1], +b[1]);
       else if (SP.act.equip(k, +b[1]).ok) SP.audio.play('equip');
       else { toast('Kein freies Exemplar dieser Waffe'); SP.audio.play('error'); }
     } else if (b[0] === 'inv' || a[0] === 's') {   // aus einer Fassung zurück ins Lager – auch wenn es auf einer Kachel landet
       if (a[0] === 's') SP.act.unequip(+a[1]);
-    } else if (b[0] === 'w') {                // Waffe auf Waffe: verschmelzen oder fusionieren
-      const k2 = dst.slice(2), p = SP.parseKey(k), p2 = SP.parseKey(k2);
+    } else if (b[0] === 'w') {                // Waffe auf Waffe: Abkürzung mit den Regeln der Werkbank
+      const k2 = dst.slice(2);
       if (k === k2 && SP.invCount(k) < 2) return;
-      if (p.id === p2.id) { if (p.lvl === p2.lvl) mergeKeys(k, k2); else { toast('Verschmelzen braucht zwei Waffen derselben Stufe'); SP.audio.play('error'); } }
-      else A.fusePair(k, k2);
+      UI.bench.quick(k, k2);
     }
   }
   function dragEnd() {
@@ -378,13 +378,6 @@
     const hit = slot >= 0 && SP.save.slots[slot] === k, r = SP.act.applyUp(k, u, slot);
     if (r.ok) { sel = 'w|' + r.key; selSlot = hit ? slot : -1; toast(SP.WUP[u].short + ' in ' + wname(k) + ' eingebaut'); SP.audio.play('install'); }
   }
-  /* Meldet das Ergebnis einer Fusion (SP.act.fuse / fusePair); f = belegte Fassungen davor.
-     Fusion kostet keine Credits – Geld kosten nur die Basiswaffen. */
-  function fused(r, f) {
-    if (!r.ok) { toast('Fusion nicht möglich'); SP.audio.play('error'); return; }
-    SP.audio.play('fuse', { delay: 0.12 });
-    sel = 'w|' + r.key; toast('Fusion erfolgreich: ' + SP.MODULES[r.id].name + ' Stufe ' + r.lvl + emptied(f));
-  }
   Object.assign(A, {
     wsTab: function (t) { UI.wsTab(t); },
     buyW: function (id) { if (bought(SP.act.buyWeapon(id))) toast(SP.MODULES[id].name + ' gekauft'); },
@@ -422,19 +415,10 @@
       const r = SP.act.removeUp(k, arg.slice(0, i), selSlot);
       if (r.ok) { sel = 'w|' + r.key; selSlot = hit ? selSlot : -1; SP.audio.play('remove'); }
     },
-    /* Fusion zweier bestimmter Waffen (Ziehen und Ablegen) */
-    fusePair: function (a, b) {
-      const pa = SP.parseKey(a), pb = SP.parseKey(b), f = filled(), r = SP.act.fusePair(a, b);
-      if (r.why === 'nofusion') { toast(SP.MODULES[pa.id].name + ' und ' + SP.MODULES[pb.id].name + ' lassen sich nicht fusionieren'); SP.audio.play('error'); return; }
-      if (r.why === 'level') { toast('Fusion braucht zwei Waffen derselben Stufe'); SP.audio.play('error'); return; }
-      fused(r, f);
-    },
-    /* Rezept antippen: stellt die Fusion auf der höchsten möglichen Stufe her. Fehlen die Zutaten, geschieht nichts. */
-    fuse: function (id) {
-      const d = SP.has(SP.MODULES, id) && SP.MODULES[id];
-      if (!d || !d.from || !SP.fuseLevel(id)) return;
-      const f = filled();
-      fused(SP.act.fuse(id), f);
+    /* Detailblatt: Verkaufen in zwei Schritten (erst Rückfrage im Knopf); arg = Waffenschlüssel oder Upgrade-Art */
+    sellW: function (arg, el) {
+      if (!el.dataset.sure) { el.dataset.sure = '1'; el.classList.add('danger'); el.innerHTML = 'Wirklich verkaufen? ' + cr(SP.has(SP.WUP, arg) ? SP.UP_SELL : SP.sellValue(arg)); return; }
+      UI.bench.sell(arg);
     }
   });
 
