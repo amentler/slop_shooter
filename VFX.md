@@ -262,14 +262,14 @@ Der Gegner ist beim Abschuss sofort tot und harmlos; nur sein Abbild läuft nach
 
 | Art | Was man sieht | Dauer | Mittel |
 |---|---|---|---|
-| `verpuffen` | Körper bläht sich auf, blasse Wolke in Gegnerfarbe mit gebogenen Kanten; kein Feuer, kein Blitz | 0,6 s | 10 Leuchtsprites, 1 Linienzug |
-| `dematerialisieren` | Lichtlinie läuft über den Körper, er zerfällt in ein Raster; die Felder steigen auf und erlöschen | 0,85 s | 3 Sammelpfade, rund 50–90 Felder |
-| `zersplittern` | springt in glasige Flächen, die sich drehen und aufblitzen; kein Feuer | 0,85 s | 2 Sammelpfade |
-| `implodieren` | Licht strömt nach innen, Körper stürzt drehend in einen schwarzen Punkt, dann dünner Ring | 0,72 s | Linien, 2 Sprites, 1 Ring |
-| `ausbrennen` | verkohlt, trudelt mit Restschwung brennend weiter, Rauchfahne | 1,05 s | 1 Körper, Flammen und Rauch aus dem Vorrat |
+| `verpuffen` | Körper bläht sich auf, blasse Wolke in Gegnerfarbe mit gebogenen Kanten; kein Feuer, kein Blitz | 0,6 s | Bildfolge |
+| `dematerialisieren` | Lichtlinie läuft über den Körper, er zerfällt in ein Raster; die Felder steigen auf und erlöschen | 0,85 s | Bildfolge |
+| `zersplittern` | springt in glasige Flächen, die sich drehen und aufblitzen; kein Feuer | 0,85 s | rund 15–25 Splitterbildchen |
+| `implodieren` | Licht strömt nach innen, Körper stürzt drehend in einen schwarzen Punkt, dann dünner Ring | 0,72 s | Bildfolge, 1 Ring |
+| `ausbrennen` | verkohlt, trudelt mit Restschwung brennend weiter, Rauchfahne | 1,05 s | Bildfolge, Flammen und Rauch aus dem Vorrat |
 | `knall` | gefüllter Zackenblitz und Explosion nach 2.3 | 0,2 s + 2.3 | Vorrat |
-| `broeckeln` | Fels bricht in gefüllte Brocken mit Staub | 1,0 s | 1 Sammelpfad, Rauch |
-| `mehrfach` | dunkler Rumpf mit wachsenden Glutrissen, Kette kleiner Explosionen in zunehmender Folge, großer Knall, Rumpfplatten | Kette 0,5–1,0 s nach Radius (3–8 Explosionen), Boss 1,3 s (11); Platten 1 s | Vorrat, 1 Sammelpfad |
+| `broeckeln` | Fels bricht in gefüllte Brocken mit Staub | 1,0 s | Splitterbildchen, Rauch |
+| `mehrfach` | dunkler Rumpf mit wachsenden Glutrissen, Kette kleiner Explosionen in zunehmender Folge, großer Knall, Rumpfplatten | Kette 0,5–1,0 s nach Radius (3–8 Explosionen), Boss 1,3 s (11); Platten 1 s | Bildfolge, Vorrat, Splitterbildchen |
 
 `mehrfach` kann mit `fin` in eine zweite Art übergehen und mit `weg` die Reihenfolge der Kette festlegen (`laengs` von der Schwanzflosse zum Bug, `seiten` außen im Wechsel nach innen, `innen` zur Mitte).
 
@@ -300,7 +300,9 @@ Der Gegner ist beim Abschuss sofort tot und harmlos; nur sein Abbild läuft nach
 
 - **Unbekannter Typ:** Radius ≤ 11 `verpuffen`, < 20 `knall`, sonst `mehrfach`. Der Selbsttest verlangt für jeden Eintrag in `SP.ENEMIES` und `SP.BOSSES` eine Zeile in `FX.deaths.MAP`. Die Tabelle steht nicht in `js/data/world.js`, weil dort jedes Feld in den Fingerabdruck eingeht.
 - **Todesursache:** Wer brennend stirbt, brennt aus statt zu verpuffen oder zu dematerialisieren; `knall` und `mehrfach` werden zur Feuerexplosion. Eis gibt es im Spiel noch nicht; kommt ein Zustand dazu, genügt eine Zeile in `die` (Kälte → `zersplittern`).
-- **Obergrenze:** 48 / 28 / 14 Hüllen je Qualitätsstufe, darüber nur ein Ring. Ab 10 Hüllen halbiert sich die Kette, ihre Explosionen schrumpfen auf Blitz, Ring und sechs Funken, der Knall auf höchstens Stufe 2, und Zusatzpartikel entfallen.
+- **Leistung:** Die Hüllen sind vorgerenderte Bildfolgen (`book`, je Typ einmal, beim Missionsstart gezeichnet), die Splitter vorgerenderte Bildchen (`atlas`); je Bild fallen nur `drawImage`-Aufrufe an. Nur der Boss wird direkt gezeichnet.
+- **Voll oder knapp:** Jede Art hat zwei Fassungen, entschieden wird allein in `full(src)`. Kleine Gegner (Radius < 14) sind ab 5 laufenden Hüllen knapp, mittlere (< 20) ab 7, große, sobald 3 große in voller Fassung laufen, der Boss nie; bei niedriger Qualität früher. Knapp heißt: halb so viele Splitter, keine Rauchfahne, Flammen auf ein Drittel, Kette halbiert und aus Blitz, Ring und sechs Funken statt Explosion nach 2.3. Ein gemeinsames Effektbudget gehört genau an diese Stelle.
+- **Obergrenze:** 48 / 28 / 14 Hüllen je Qualitätsstufe, darüber nur ein Ring.
 - **Schonung:** Einzelne Gegner lösen keinen Bildblitz mehr aus, der Boss einen schwachen (0,08 statt 0,4). Verlangt das System „weniger Bewegung", entfallen Bildblitz, Zittern und Erschütterung der Todesarten.
 - **Ansehen:** Testgelände (Entwicklermodus), Abschnitt „Todesarten ansehen"; oder `?test=test&sim=1&god=1&boom=tod-arten:0.3` (weitere Formen im Kopf von `js/ui/deathtest.js`).
 

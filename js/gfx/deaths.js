@@ -9,7 +9,9 @@
      broeckeln          Fels bricht in gefüllte Brocken
      mehrfach           Kette kleiner Explosionen über den Rumpf, dann der große Knall und Trümmerflächen; je größer, desto
                         länger. fin = Todesart, in die der Knall übergeht (Bosse).
-   Zufall nur aus FX.rand. Gezeichnet wird unter lebenden Gegnern, Spieler und Geschossen (Anmeldung über FX.layer).
+   Zufall nur aus FX.rand. Gezeichnet wird unter lebenden Gegnern, Spieler und Geschossen (FX.drawBodies in render.js).
+   Leistung: Hüllen kommen als Bildfolge (book) bzw. Splitterbildchen (atlas) aus vorgerenderten Leinwänden; Pfade je Bild gibt
+   es nur beim Boss. Jede Art hat eine volle und eine knappe Fassung; entschieden wird NUR in full().
    Die Zuordnung steht hier und nicht in SP.ENEMIES, weil sie kein Spielwert ist (Fingerabdruck).
    Öffentlich: FX.deaths = { KINDS, MAP, kindOf(typ, r), count(), check(ok) }; FX.kill und FX.bossBoom werden ersetzt. */
 (function () {
@@ -36,8 +38,16 @@
     return typeof m === 'string' ? { art: m } : m;
   }
 
-  const CAP = [14, 28, 48];      // gleichzeitige Hüllen je Qualitätsstufe; darüber nur ein kurzer Lichtpunkt
-  const CROWD = 10;              // ab so vielen Hüllen: halbe Kette, keine Zusatzpartikel
+  const CAP = [14, 28, 48];      // gleichzeitige Hüllen je Qualitätsstufe; darüber nur ein kurzer Ring
+  /* Einzige Stelle, die über volle (true) oder knappe Fassung entscheidet – hier später ein gemeinsames Budget anschließen.
+     Kleine Gegner wechseln zuerst, große erst, wenn schon mehrere große in voller Fassung laufen, der Boss nie. */
+  function full(src) {
+    if (src.boss) return true;
+    const q = FX.q;
+    if (src.r < 20) return list.length < (src.r < 14 ? [0, 3, 5] : [2, 4, 7])[q];
+    let big = 0; for (const b of list) if (b.full && b.r >= 20) big++;
+    return big < [1, 2, 3][q];
+  }
   const calm = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   let list = [];
 
@@ -88,8 +98,8 @@
   function add(kind, src, o) {
     const K = KINDS[kind];
     if (list.length >= CAP[FX.q]) { FX.ring(src.x, src.y, src.r * 1.8, src.col, 0.25, { lw: 2 }); return null; }
-    const g = geo(src.type, src.r), b = { k: K, x: src.x, y: src.y, r: src.r, s: src.s, rot: src.rot, vr: 0, vx: src.vx, vy: src.vy, col: src.col, g: g, src: src,
-      t: 0, dur: K.dur * (src.r > 34 ? 1.7 : src.r > 25 ? 1.3 : 1), i: FX.rand() * 256 | 0, a: 0, n: 0 };
+    const g = geo(src.type, src.r), b = { k: K, kind: kind, x: src.x, y: src.y, r: src.r, s: src.s, rot: src.rot, vr: 0, vx: src.vx, vy: src.vy, col: src.col, g: g, src: src,
+      full: full(src), t: 0, dur: K.dur * (src.r > 34 ? 1.7 : src.r > 25 ? 1.3 : 1), i: FX.rand() * 256 | 0, a: 0, n: 0 };
     if (o) Object.assign(b, o);
     if (K.start) K.start(b);
     list.push(b);
@@ -98,30 +108,63 @@
   const rnd = function (b, i) { return RN[(b.i + i) & 255]; };
 
   /* ---------- Bausteine ---------- */
-  /* Splitterflächen eines Körpers: ein Pfad für alle, dazu ein zweiter für die Stücke, die gerade aufblitzen. */
+  /* Splitter eines Körpers als Bildchen: eine Leinwand je Typ und Aussehen, ein Feld je Stück. */
+  let SHEETS = {};
+  const dens = function () { return Math.max(1, Math.min(2, gfx.view.scale || 1)); };   // Bildpunkte je Spieleinheit
+  function sheet(w, h) { const t = document.createElement('canvas'); t.width = Math.max(1, Math.ceil(w)); t.height = Math.max(1, Math.ceil(h)); return t; }
+  function atlas(b, fill, fillA, edge, lw) {
+    const key = 'a' + b.src.type + fill + fillA + edge; if (SHEETS[key]) return SHEETS[key];
+    const ps = b.g.parts, z = dens(); let m = 0;
+    for (const P of ps) for (let j = 0; j < P.q.length; j += 2) m = Math.max(m, Math.abs(P.q[j]), Math.abs(P.q[j + 1]));
+    m += lw + 1;
+    const D = Math.ceil(m * 2 * z), t = sheet(D * ps.length, D), c = t.getContext('2d');
+    c.lineJoin = 'round'; c.fillStyle = fill; c.strokeStyle = edge; c.lineWidth = lw;
+    ps.forEach(function (P, i) {
+      c.setTransform(z, 0, 0, z, D * i + D / 2, D / 2); c.beginPath();
+      for (let j = 0; j < P.q.length; j += 2) c.lineTo(P.q[j], P.q[j + 1]);
+      c.closePath(); c.globalAlpha = fillA; c.fill(); c.globalAlpha = 1; c.stroke();
+    });
+    return (SHEETS[key] = { t: t, D: D, m: m });
+  }
   function drawParts(c, b, dist, spin, scale, fill, fillA, edge, a, lw, glint) {
-    const ps = b.g.parts, cs = Math.cos(b.rot), sn = Math.sin(b.rot);
-    for (let pass = 0; pass < (glint ? 2 : 1); pass++) {
-      c.beginPath();
-      for (let i = 0; i < ps.length; i++) {
-        const w = Math.sin(b.t * 16 * (0.5 + rnd(b, i)) + i * 2.1);
-        if (glint && (w > 0.9) !== (pass === 1)) continue;
-        const P = ps[i], px = (P.x * cs - P.y * sn) * b.s, py = (P.x * sn + P.y * cs) * b.s, L = Math.sqrt(px * px + py * py) || 1;
-        const d = dist * (0.45 + 0.9 * rnd(b, i + 9)), da = (rnd(b, i + 60) - 0.5) * 0.7, ux = px / L, uy = py / L;
-        const X = b.x + px + (ux - uy * da) * d, Y = b.y + py + (uy + ux * da) * d;
-        const ro = b.rot + spin * (rnd(b, i + 30) - 0.5) * 2, co = Math.cos(ro) * scale * b.s, si = Math.sin(ro) * scale * b.s, q = P.q;
-        for (let j = 0; j < q.length; j += 2) { const x = X + q[j] * co - q[j + 1] * si, y = Y + q[j] * si + q[j + 1] * co; if (j) c.lineTo(x, y); else c.moveTo(x, y); }
-        c.closePath();
-      }
-      c.globalAlpha = a * (pass ? Math.min(1, fillA * 1.6) : fillA); c.fillStyle = pass ? '#ffffff' : fill; c.fill();
-      c.globalAlpha = a; c.strokeStyle = pass ? '#ffffff' : edge; c.lineWidth = lw; c.stroke();
+    const ps = b.g.parts, cs = Math.cos(b.rot), sn = Math.sin(b.rot), A = atlas(b, fill, fillA, edge, lw), B = glint ? atlas(b, '#ffffff', 0.6, '#ffffff', lw) : A;
+    c.globalAlpha = a;
+    for (let i = 0; i < ps.length; i += b.full ? 1 : 2) {
+      const P = ps[i], px = (P.x * cs - P.y * sn) * b.s, py = (P.x * sn + P.y * cs) * b.s, L = Math.sqrt(px * px + py * py) || 1;
+      const d = dist * (0.45 + 0.9 * rnd(b, i + 9)), da = (rnd(b, i + 60) - 0.5) * 0.7, ux = px / L, uy = py / L;
+      const X = b.x + px + (ux - uy * da) * d, Y = b.y + py + (uy + ux * da) * d, ro = b.rot + spin * (rnd(b, i + 30) - 0.5) * 2;
+      const S = Math.sin(b.t * 16 * (0.5 + rnd(b, i)) + i * 2.1) > 0.9 ? B : A, m = S.m * scale * b.s;
+      c.translate(X, Y); c.rotate(ro); c.drawImage(S.t, S.D * i, 0, S.D, S.D, -m, -m, m * 2, m * 2); c.rotate(-ro); c.translate(-X, -Y);
     }
   }
+  /* Bildfolge einer Hülle: K.frames Bilder von K.draw, einmal je Typ und Farbe gezeichnet, danach ein drawImage je Bild.
+     K.box(r) = halbe Breite, Höhe oben, Höhe unten. Boss und gedrehte Körper ohne K.turn werden direkt gezeichnet. */
+  function book(b) {
+    const K = b.k, key = b.kind + b.src.type + b.col; if (SHEETS[key]) return SHEETS[key];
+    const x = K.box(b.r), z = dens(), w = Math.ceil(x[0] * 2 * z), h = Math.ceil((x[1] + x[2]) * z), t = sheet(w * K.frames, h), c = t.getContext('2d');
+    for (let i = 0; i < K.frames; i++) {
+      const u = (i + 0.5) / K.frames, p = Object.assign({}, b, { x: 0, y: 0, rot: 0, s: 1, i: 0, hit: 0, t: u * b.dur });
+      c.save(); c.beginPath(); c.rect(w * i, 0, w, h); c.clip();
+      c.setTransform(z, 0, 0, z, w * i + w / 2, x[1] * z);
+      K.draw(c, p, u); c.restore();
+    }
+    return (SHEETS[key] = { t: t, w: w, h: h, x: x[0], y: x[1], W: x[0] * 2, H: x[1] + x[2] });
+  }
+  function show(c, b, u) {
+    const K = b.k;
+    if (!K.box || b.r > 34 || (b.rot && !K.turn)) { K.draw(c, b, u); return; }
+    const S = book(b), i = Math.min(K.frames - 1, u * K.frames | 0), j = b.kind === 'mehrfach' && !calm ? 0.5 + 1.8 * u : 0;
+    const X = b.x + Math.sin(b.t * 91) * j, Y = b.y + Math.cos(b.t * 77) * j;
+    c.globalAlpha = 1; c.translate(X, Y); if (K.turn) c.rotate(b.rot);
+    c.drawImage(S.t, S.w * i, 0, S.w, S.h, -S.x, -S.y, S.W, S.H);
+    if (K.turn) c.rotate(-b.rot); c.translate(-X, -Y);
+  }
+
   function body(c, b, s) { poly(c, b.g.p, b.x, b.y, b.s * s, b.rot); }
 
   const KINDS = {
     verpuffen: {
-      dur: 0.6,
+      dur: 0.6, frames: 14, box: function (r) { return [r * 3.4, r * 3.4 + 10, r * 3.2]; },
       draw: function (c, b, u) {
         const pale = mix(b.col, '#eef2ff', b.r > 34 ? 0.15 : 0.45), r = b.r, e = 1 - (1 - u) * (1 - u) * (1 - u), n = FX.q ? 9 : 6;
         if (u < 0.2) { const k = u / 0.2; c.globalAlpha = 0.8 * (1 - k); c.fillStyle = pale; body(c, b, 1 + 0.35 * k); c.fill(); }   // bläht sich auf
@@ -142,7 +185,7 @@
       }
     },
     dematerialisieren: {
-      dur: 0.85,
+      dur: 0.85, frames: 24, box: function (r) { return [r * 1.4 + 14, r * 3.3 + 26, r * 1.3 + 6]; },
       draw: function (c, b, u) {
         const cl = b.g.cells, g = b.g, h = g.y1 - g.y0, cs = Math.cos(b.rot), sn = Math.sin(b.rot), z = g.g * 0.84 * b.s, rise = 16 + b.r * 1.5;
         c.globalCompositeOperation = 'lighter';
@@ -179,7 +222,7 @@
       }
     },
     implodieren: {
-      dur: 0.72,
+      dur: 0.72, frames: 20, box: function (r) { return [r * 4, r * 4, r * 4]; },
       update: function (b) {
         if (b.t < b.dur * 0.42 || b.n) return;
         b.n = 1; FX.ring(b.x, b.y, b.r * 3.4, mix(b.col, '#ffffff', 0.5), 0.34, { lw: 1.8, r0: 2 });
@@ -211,18 +254,19 @@
       }
     },
     ausbrennen: {
-      dur: 1.05,
+      dur: 1.05, frames: 12, turn: true, box: function (r) { return [r * 2.4, r * 2.4, r * 2.4]; },
       start: function (b) { b.vr = (FX.rand() < 0.5 ? -1 : 1) * fr(1.6, 3); b.vy = Math.max(b.vy, 20) + 25; b.e1 = b.e2 = 0; },
       update: function (b, dt) {
         const u = b.t / b.dur, r = b.r; b.vy += 55 * dt;
         if (u > 0.85) return;
-        const k = (list.length > CROWD ? 0.4 : 1) * [0.4, 0.7, 1][FX.q];
+        const k = (b.full ? 1 : 0.35) * [0.4, 0.7, 1][FX.q];
         b.e1 += 46 * k * Math.sqrt(r / 14) * dt;
         while (b.e1 >= 1) {   // Flammen schlagen nach hinten weg
           b.e1--;
           FX.part(FX.FLAME, b.x + fr(-r, r) * 0.65, b.y + fr(-r, r) * 0.65, -b.vx * 0.3 + fr(-14, 14), -b.vy * 0.3 + fr(-60, -20), fr(0.25, 0.5), { r0: r * 0.42, r1: r * 0.75, ramp: FX.FIRE, a: 0.32 * Math.min(1, 14 / r), g: -40, drag: 1 });
           if (FX.rand() < 0.5) FX.part(FX.EMBER, b.x, b.y, fr(-40, 40), fr(-50, 30), fr(0.5, 1), { g: 60, c: '#ffb03d', r0: 2, rot: fr(0, 6) });
         }
+        if (!b.full) return;   // knapp: keine Rauchfahne
         b.e2 += 16 * k * dt;
         while (b.e2 >= 1) { b.e2--; FX.smoke(b.x + fr(-3, 3), b.y - r * 0.3, fr(-8, 8), fr(-20, -4), fr(0.6, 1), r * 0.35, r * 0.95, 0.42); }
       },
@@ -236,9 +280,10 @@
       }
     },
     knall: {
-      dur: 0.2,
+      dur: 0.2, frames: 5, box: function (r) { return [r * 5.2, r * 5.2, r * 5.2]; },
       start: function (b) {
         const o = b.src;
+        if (!b.full) { pop(b.x, b.y, b.col, b.r); return; }
         FX.boom(b.x, b.y, b.col, o.st, b.r, { fire: o.fire, ramp: o.fire ? FX.FIRE : null, barrel: o.barrel, ang: o.ang });
       },
       draw: function (c, b, u) {   // Zackenblitz: gefüllter Stern
@@ -256,8 +301,8 @@
       dur: 1.0,
       start: function (b) {
         b.spin = 1.6 + FX.rand();
-        for (let i = 0; i < 5; i++) FX.smoke(b.x + fr(-b.r, b.r) * 0.5, b.y + fr(-b.r, b.r) * 0.5, fr(-26, 26), fr(-20, 14), fr(0.6, 1), b.r * 0.4, b.r * 1.1, 0.4);
-        if (list.length < CROWD) for (let i = 0; i < 8; i++) FX.part(FX.SHARD, b.x, b.y, fr(-150, 150), fr(-130, 150), fr(0.5, 0.9), { r0: fr(2, 4), c: '#c08a62', sh: 1, vr: fr(-8, 8), drag: 1.4, rot: fr(0, 6) });
+        for (let i = 0; i < (b.full ? 5 : 1); i++) FX.smoke(b.x + fr(-b.r, b.r) * 0.5, b.y + fr(-b.r, b.r) * 0.5, fr(-26, 26), fr(-20, 14), fr(0.6, 1), b.r * 0.4, b.r * 1.1, 0.4);
+        if (b.full) for (let i = 0; i < 8; i++) FX.part(FX.SHARD, b.x, b.y, fr(-150, 150), fr(-130, 150), fr(0.5, 0.9), { r0: fr(2, 4), c: '#c08a62', sh: 1, vr: fr(-8, 8), drag: 1.4, rot: fr(0, 6) });
       },
       draw: function (c, b, u) {
         const e = 1 - (1 - u) * (1 - u), a = Math.min(1, (1 - u) * 2.4), hot = u < 0.4 ? '#ffb27a' : '#b98a66';
@@ -266,12 +311,12 @@
       }
     },
     mehrfach: {
-      dur: 1,   // aus der Größe, siehe start
+      dur: 1, frames: 12, turn: true, box: function (r) { return [r * 2.5, r * 2.5, r * 2.5]; },   // aus der Größe, siehe start
       start: function (b) {
         const r = b.r, boss = b.src.boss;
         b.num = boss ? 11 : Math.max(3, Math.min(8, Math.round((r - 11) / 2.4)));
         b.dur = boss ? 1.3 : 0.24 + 0.032 * (r - 9);
-        if (list.length > CROWD) { b.num = Math.max(2, b.num >> 1); b.dur *= 0.7; }
+        if (!b.full) { b.num = Math.max(2, b.num >> 1); b.dur *= 0.7; }
         b.vr = fr(-0.25, 0.25); b.vx *= 0.5; b.vy = b.vy * 0.4 + 10; b.hit = 0;
         /* Orte: gleichmäßig aus den Feldern des Körpers, dann nach Weg sortiert */
         const cl = b.g.cells, m = cl.length / 2, at = [], step = m / b.num;
@@ -287,7 +332,7 @@
         while (b.n < b.num && b.t >= b.dur * Math.pow(b.n / b.num, 0.8)) {
           const p = b.at[b.n], boss = b.src.boss, cs = Math.cos(b.rot), sn = Math.sin(b.rot), x = b.x + (p[0] * cs - p[1] * sn) * b.s, y = b.y + (p[0] * sn + p[1] * cs) * b.s;
           b.n++; b.hit = 1;
-          if (!boss && list.length > CROWD) { pop(x, y, b.n % 2 ? '#ffb03d' : b.col, b.r * 0.5); continue; }   // Gedränge: sparsame Fassung
+          if (!b.full) { pop(x, y, b.n % 2 ? '#ffb03d' : b.col, b.r * 0.5); continue; }   // Gedränge: sparsame Fassung
           FX.boom(x, y, b.n % 2 ? '#ffb03d' : b.col, boss && b.n % 3 === 0 ? 2 : 1, boss ? 14 : Math.max(5, b.r * 0.28), { quiet: true, fire: b.src.fire, shake: calm ? 0.1 : boss ? 6 : 2.5 });
         }
         if (b.t >= b.dur) finale(b.src, b);
@@ -309,7 +354,7 @@
       dur: 1.0, intern: true,
       start: function (b) { b.spin = 2 + FX.rand() * 2; b.e1 = 0; },
       update: function (b, dt) {
-        if (b.t > b.dur * 0.6 || list.length > CROWD) return;
+        if (b.t > b.dur * 0.6 || !b.full) return;
         b.e1 += 34 * [0.3, 0.6, 1][FX.q] * dt;
         while (b.e1 >= 1) { b.e1--; const a = fr(0, TAU), d = (b.r * 1.9 + 24) * (1 - Math.pow(1 - b.t / b.dur, 2.4)) * fr(0.7, 1.1) + b.r * 0.4; FX.part(FX.FLAME, b.x + Math.cos(a) * d, b.y + Math.sin(a) * d, 0, -10, 0.4, { r0: 5, r1: 2, ramp: FX.FIRE, a: 0.5 }); }
       },
@@ -321,7 +366,7 @@
   };
   /* Kleine Explosion der Kette, wenn viele zugleich sterben: Blitz, Ring, sechs Funken. */
   function pop(x, y, col, r) {
-    FX.part(FX.GLOW, x, y, 0, 0, 0.14, { r0: r * 0.8, r1: r * 1.6, ramp: FX.WHITE });
+    FX.part(FX.GLOW, x, y, 0, 0, 0.14, { r0: r * 0.8, r1: r * 1.6, ramp: ['#ffffff'] });
     FX.ring(x, y, r * 2.6, col, 0.28, { lw: 2 });
     for (let i = 0; i < 6; i++) { const a = fr(0, TAU), v = fr(90, 260); FX.part(FX.SPARK, x, y, Math.cos(a) * v, Math.sin(a) * v, fr(0.2, 0.4), { drag: 4, c: i % 3 ? col : '#ffffff' }); }
   }
@@ -340,13 +385,13 @@
     const boss = src.boss, x = src.x, y = src.y, col = src.col;
     if (b && src.fin === 'implodieren') { add('implodieren', src, { big: true }); return; }
     if (boss) {
-      FX.boom(x, y, col, 4, 36, { ringMax: 420, flash: 0.08, shake: calm ? 0.1 : 14, stop: 0.12, chain: false });
+      FX.boom(x, y, col, 4, 36, { ringMax: 420, flash: 0.08, shake: calm ? 0.1 : 14, stop: 0.12, chain: false, quiet: calm });   // quiet: kein Bildblitz
       FX.ring(x, y, 300, '#ffffff', 0.6, { lw: 4 });
       for (let i = 0, n = [16, 32, 50][FX.q]; i < n; i++) { const a = fr(0, TAU), v = fr(150, 520); FX.part(FX.SPARK, x, y, Math.cos(a) * v, Math.sin(a) * v, fr(0.4, 1), { drag: 2.5, c: i % 3 ? col : '#ffffff', must: true }); }
-    } else {   // quiet: ohne Bildblitz; der Knall eines einzelnen Gegners soll nicht das ganze Bild aufhellen
-      FX.boom(x, y, col, list.length > CROWD ? Math.min(2, src.st) : src.st, src.r, { fire: src.fire, ramp: src.fire ? FX.FIRE : null, chain: false, quiet: true, shake: calm ? 0.1 : src.st * 2.5 });
-      if (list.length <= CROWD) FX.stop(0.04);
-    }
+    } else if (b.full) {   // quiet: ohne Bildblitz; der Knall eines einzelnen Gegners soll nicht das ganze Bild aufhellen
+      FX.boom(x, y, col, src.st, src.r, { fire: src.fire, ramp: src.fire ? FX.FIRE : null, chain: false, quiet: true, shake: calm ? 0.1 : src.st * 2.5 });
+      FX.stop(0.04);
+    } else pop(x, y, col, src.r * 1.3);
     if (src.fin && src.fin !== 'implodieren') add(src.fin, src);
     if (!src.fin || src.fin === 'verpuffen' || src.fin === 'implodieren') add('truemmer', src);
   }
@@ -362,13 +407,30 @@
     if (art !== 'knall' && art !== 'mehrfach') shake(e.r >= 16 ? 3 : 2);
     if (!add(art, src) && e.boss) finale(src, 0);   // voll: der Boss bekommt trotzdem seinen Knall
   }
-  FX.kill = function (e) { if (!FX.muted()) die(e); };
+  let muted = false;
+  FX.killPlain = FX.kill;   // schlichte Fassung aus fx.js, für den Vergleich in js/ui/deathtest.js
+  FX.kill = function (e) { if (!muted) die(e); };
   FX.bossBoom = function (x, y, color, e) {
-    if (!FX.muted()) die(e || { type: 'goliath', def: { color: color }, x: x, y: y, r: 46, boss: true });
+    if (!muted) die(e || { type: 'goliath', def: { color: color }, x: x, y: y, r: 46, boss: true });
   };
 
-  FX.layer({
-    update: function (dt) {
+  /* Einhängen in den Ablauf von js/gfx/fx.js, ohne die Datei zu ändern. */
+  const base = { update: FX.update, clear: FX.clear, reset: FX.reset, mute: FX.mute };
+  FX.mute = function (v) { muted = !!v; base.mute(v); };
+  FX.clear = function () { list = []; base.clear(); };
+  FX.reset = function (s, w, h) { list = []; SHEETS = {}; muted = false; base.reset(s, w, h); warm(s && s.L); };
+  FX.update = function (dt) { base.update(dt); step(dt); };
+  /* Bildfolgen der Gegner einer Mission schon beim Start zeichnen, damit der erste Abschuss nicht stockt. */
+  function warm(L) {
+    const ts = {}; if (!L) return;
+    (L.waves || []).forEach(function (w) { const d = SP.ENEMIES[w[1]]; if (!d) return; ts[w[1]] = 1; [d.split, d.lay, d.bay].forEach(function (q) { if (q && q.type) ts[q.type] = 1; }); });
+    Object.keys(ts).forEach(function (t) {
+      const d = SP.ENEMIES[t], k = KINDS[entry(t, d.r).art]; if (!k.box) return;
+      const src = { type: t, r: d.r, col: d.color };
+      book({ k: k, kind: entry(t, d.r).art, src: src, r: d.r, s: 1, col: d.color, g: geo(t, d.r), i: 0, dur: k.dur, a: 0, n: 0, hit: 0, rot: 0, x: 0, y: 0, t: 0 });
+    });
+  }
+  function step(dt) {
       for (let i = 0; i < list.length; i++) {
         const b = list[i];
         b.t += dt;
@@ -376,14 +438,12 @@
         if (b.k.update) b.k.update(b, dt);
       }
       if (list.length) list = list.filter(function (b) { return b.t < b.dur; });
-    },
-    body: function (c) {
+  }
+  FX.drawBodies = function (c) {
       if (!list.length) return;
-      for (const b of list) b.k.draw(c, b, Math.min(1, b.t / b.dur));
+      for (const b of list) show(c, b, Math.min(1, b.t / b.dur));
       c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
-    },
-    clear: function () { list = []; }
-  });
+  };
 
   FX.deaths = {
     KINDS: Object.keys(KINDS).filter(function (k) { return !KINDS[k].intern; }), MAP: MAP,
