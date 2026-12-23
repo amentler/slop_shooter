@@ -161,9 +161,17 @@
   function fly(idx, pilot) {
     SP.game.pilot(pilot);
     SP.game.start(idx);
+    const S = SP.game.dev().S, times = [0];   // Zeitpunkte, zu denen etwas Lohnendes ins Feld kommt: jedes Upgrade, jede Münze ab Grundwert 19 (Ersatz für volle Attribute, Boss)
+    ['pickups', 'coins'].forEach(function (k) {
+      let list;
+      const watch = function (a) { list = a; a.push = function (o) { if (k === 'pickups' || o.v >= 19 * S.L.creditMul) times.push(S.t); return Array.prototype.push.call(a, o); }; };
+      watch(S[k]); Object.defineProperty(S, k, { get: function () { return list; }, set: watch });
+    });
     const r = SP.game.simulate(480, 0), info = SP.game.pilotInfo() || {};
     const res = { win: r.over === 'win', t: Math.round(r.t), kills: r.kills, credits: r.credits, boss: r.boss === null ? null : Math.round(r.boss), dmg: info.dmg, bossT: info.bossT, bossHull: info.bossHull, hot: info.hot, hull: r.hull, hullMax: info.hullMax, loot: r.loot.length, ups: r.ups, timeout: !r.ended };
     SP.game.stop();
+    times.push(r.t); res.every = r.t / Math.max(1, times.length - 2); res.wait = 0;
+    for (let i = 1; i < times.length; i++) res.wait = Math.max(res.wait, times[i] - times[i - 1]);
     return res;
   }
   function loadoutText() {
@@ -185,7 +193,7 @@
     const pilots = list('pilot', '1,2').map(Number), seeds = list('seeds', '1,2,3').map(Number), max = +q.get('max') || 6, shipId = q.get('ship') || 'vanguard';
     const verbose = q.get('v') !== '0', sum = {};
     pilots.forEach(function (pl) {
-      sum[pl] = SP.LEVELS.map(function () { return { tries: [], first: 0, fail: 0, lost: [], dmgs: [], attr: [], attrDrop: [], attrRest: [], cash: [], crWin: [], crLoss: [] }; });
+      sum[pl] = SP.LEVELS.map(function () { return { tries: [], first: 0, fail: 0, lost: [], dmgs: [], attr: [], attrDrop: [], attrRest: [], cash: [], time: [], gap: [], wait: [], second: [0, 0], crWin: [], crLoss: [] }; });
       seeds.forEach(function (seed) {
         seedRandom(seed * 1000 + pl);
         SP.resetSave();
@@ -193,10 +201,15 @@
         const line = [];
         let drops = 0;   // eingesammelte Attribut-Drops (Stufen) des ganzen Spielstands
         for (let idx = 0; idx < SP.LEVELS.length; idx++) {
-          let tries = 0, won = false, lost = false;
+          let tries = 0, won = false, lost = false, time = 0;
           while (tries < max && !won) {
+            list('kauf', '').forEach(function (id) {   // &kauf=corsair,aegis: kauft ein Schiff, sobald die Kasse reicht, und fliegt es fortan
+              if (!SP.save.ships[id] && SP.save.credits >= SP.SHIPS[id].price) { SP.act.buyShip(id); SP.act.selectShip(id); }
+            });
             const cr0 = SP.save.credits, mode = q.get('shop' + pl) === null ? SHOP[pl] : +q.get('shop' + pl), sh = mode ? shop(mode === 1 || (mode === 3 && !lost) ? Infinity : 1 / (+q.get('spend' + pl) || SPEND[pl])) : { bought: ['–'] }, lo = loadoutText(), r = fly(idx, pl);
             Object.keys(r.ups).forEach(function (k) { if (SP.PICKUPS[k].attr) drops += r.ups[k] * SP.DROP_PTS / SP.ATTR_PTS; });
+            time += r.t; sum[pl][idx].gap.push(r.every); sum[pl][idx].wait.push(r.wait);
+            if (tries === 1) { sum[pl][idx].second[0]++; if (r.win) sum[pl][idx].second[1]++; }
             tries++; won = r.win; lost = !r.win;
             sum[pl][idx][r.win ? 'crWin' : 'crLoss'].push(r.credits);
             if (r.win) { sum[pl][idx].lost.push(100 * (1 - r.hull / r.hullMax)); sum[pl][idx].dmgs.push(100 * r.dmg / (lo.hull + lo.shield)); }
@@ -204,7 +217,7 @@
               ' | Kasse ' + cr0 + ' Kauf[' + sh.bought.join('; ') + '] | ' + lo.w + ' DPS ' + lo.dps + ' dauer ' + lo.eff + ' Hitze ' + lo.heat + '/' + lo.cool);
           }
           const m = sum[pl][idx], ast = attrState();
-          m.attr.push(ast.pct); m.attrDrop.push(ast.top ? 100 * Math.min(ast.top, drops) / ast.top : 0); m.attrRest.push(ast.rest); m.cash.push(SP.save.credits);
+          m.time.push(time); m.attr.push(ast.pct); m.attrDrop.push(ast.top ? 100 * Math.min(ast.top, drops) / ast.top : 0); m.attrRest.push(ast.rest); m.cash.push(SP.save.credits);
           m.tries.push(won ? tries : max + 1); if (won && tries === 1) m.first++; if (!won) m.fail++;
           line.push(won ? tries : '>' + max);
           if (!won) { SP.save.completed[SP.LEVELS[idx].id] = true; SP.save.unlocked = Math.max(SP.save.unlocked, idx + 2); }   // weiter messen
@@ -225,6 +238,8 @@
       log('P' + pl + ' bei Siegen verlorene Hülle in %: ' + sum[pl].map(function (m) { return mean(m.lost); }).join(' / ') + '   erlittener Schaden in % von Hülle + Schild: ' + sum[pl].map(function (m) { return mean(m.dmgs); }).join(' / '));
       log('P' + pl + ' Attribute nach dem Sieg in %: ' + sum[pl].map(function (m) { return mean(m.attr); }).join(' / ') + '   nur durch Drops: ' + sum[pl].map(function (m) { return mean(m.attrDrop); }).join(' / ') +
         '   Kaufpreis des Rests: ' + sum[pl].map(function (m) { return mean(m.attrRest); }).join(' / ') + '   Kasse: ' + sum[pl].map(function (m) { return mean(m.cash); }).join(' / '));
+      log('P' + pl + ' Flugzeit je Mission in s (alle Versuche): ' + sum[pl].map(function (m) { return mean(m.time); }).join(' / ') + ' = ' + Math.round(sum[pl].reduce(function (n, m) { return n + mean(m.time); }, 0) / 60) + ' min   alle … s ein Upgrade oder eine größere Münze: ' + sum[pl].map(function (m) { return f1(m.gap.reduce(function (a, b) { return a + b; }, 0) / Math.max(1, m.gap.length)); }).join(' / ') + ' (längste Pause je Flug: ' + sum[pl].map(function (m) { return f1(m.wait.reduce(function (a, b) { return a + b; }, 0) / Math.max(1, m.wait.length)); }).join(' / ') + ')');
+      log('P' + pl + ' Siegquote in % beim 1. Versuch: ' + sum[pl].map(function (m) { return Math.round(100 * m.first / m.tries.length); }).join(' / ') + '   beim 2. Versuch: ' + sum[pl].map(function (m) { return m.second[0] ? Math.round(100 * m.second[1] / m.second[0]) + ' (' + m.second[0] + ')' : '–'; }).join(' / '));
       short.push('P' + pl + ' ' + sum[pl].map(function (m) { return f1(m.tries.reduce(function (a, b) { return a + b; }, 0) / m.tries.length); }).join('/'));
     });
     return short.join(' ; ');
