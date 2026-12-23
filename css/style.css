@@ -151,6 +151,45 @@ textarea { width: 100%; height: 90px; margin-top: 10px; background: rgba(0,0,0,.
 .pips i.on { background: var(--c-main); box-shadow: 0 0 8px var(--c-main); }
 .pips u { position: absolute; left: 0; top: 0; bottom: 0; background: var(--c-main); opacity: .7; }
 
+/* Schiffsauswahl (js/ui/hangar.js), Handy zuerst: Reiter und Klassen, eine Reihe Kacheln, Schaubild, Vergleich; der Kaufknopf
+   bleibt unten stehen. Alle Ziele mindestens 44 px. */
+#scr-panel[data-view="hangar"] #panel-body { padding: 8px 12px 0; }
+.hg-tabs, .hg-classes { display: flex; gap: 6px; }
+.hg-tab, .hg-class { flex: 1 1 0; min-height: 44px; padding: 4px; font: inherit; font-weight: 700; color: var(--c-dim); background: none; border: 0; border-bottom: 2px solid rgba(var(--c-line-rgb),.18); cursor: pointer; }
+.hg-tab.on { color: var(--c-text-hi); border-color: var(--c-main); }
+.hg-pane { padding-top: 6px; } .hg-pane.ausbau { padding: 12px 0 24px; }
+.hg-class { flex: 1 1 auto; font-size: 14px; font-weight: 600; border: 1px solid rgba(var(--c-line-rgb),.2); border-radius: var(--r-m); background: rgba(var(--c-card-rgb),.7); }
+.hg-class small { opacity: .75; } .hg-class.on { color: var(--c-text-hi); border-color: var(--c-main); background: rgba(var(--c-main-rgb),.16); }
+.hg-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(50px, 1fr)); gap: 4px; margin: 6px 0; }
+.hg-tile { --tint: var(--c-main); min-width: 0; padding: 3px 1px 4px; font: inherit; color: var(--c-text-tile); background: rgba(var(--c-card-rgb),.6); border: 1px solid rgba(var(--c-line-rgb),.18); border-radius: var(--r-m);
+  display: flex; flex-direction: column; align-items: center; cursor: pointer; line-height: 1.2; }
+.hg-tile canvas { width: 100%; max-width: 66px; height: auto; }
+.hg-tile b { font-size: 10.5px; letter-spacing: -.02em; max-width: 100%; overflow: hidden; text-overflow: ellipsis; } .hg-tile small { font-size: 10px; color: var(--c-dim); white-space: nowrap; }
+.hg-tile b.long { font-size: 9px; letter-spacing: -.05em; overflow: visible; }
+.hg-tile small .cr { font-weight: 600; } .hg-tile small.ok { color: var(--c-ok); } .hg-tile.shut b { color: var(--c-dim); }
+.hg-tile.on { border-color: var(--tint); box-shadow: inset 0 0 14px -4px var(--tint); background: rgba(var(--c-main-rgb),.1); }
+.hg-card { border-top: 1px solid color-mix(in srgb, var(--tint) 45%, transparent); padding-bottom: 8px; }
+.hg-stage { position: relative; height: clamp(126px, calc(40vh - 150px), 240px); display: flex; justify-content: center; align-items: center; touch-action: pan-y;
+  background: radial-gradient(ellipse at 50% 55%, color-mix(in srgb, var(--tint) 16%, transparent), transparent 62%); }
+.hg-stage canvas { height: 100%; max-width: 100%; object-fit: contain; }
+.hg-stage h3 { position: absolute; left: 0; top: 6px; font-size: 20px; color: var(--c-text-hi); } .hg-stage h3 small { display: block; font-size: 12px; font-weight: 600; }
+.hg-nav { position: absolute; top: 50%; margin-top: -24px; width: 44px; height: 48px; font: 300 34px/1 system-ui, sans-serif; color: var(--c-text-btn); background: none; border: 0; cursor: pointer; }
+.hg-nav.l { left: 0; } .hg-nav.r { right: 0; }
+.hg-role { font-size: 15.5px; line-height: 1.3; color: var(--c-text-hi); } .hg-card p + p, .hg-card div + p { margin-top: 3px; } .hg-card .dim { font-size: 13px; }
+.hg-guns { font-size: 14px; }
+.hg-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 18px; margin-top: 8px; }
+.hg-stat { display: grid; grid-template-columns: 1fr auto 40px; align-items: baseline; gap: 0 4px; font-size: 13px; }
+.hg-stat .n { color: var(--c-text-tile); } .hg-stat b { color: var(--c-text-hi); font-variant-numeric: tabular-nums; }
+.hg-stat .d { text-align: right; font-size: 12px; font-weight: 700; color: var(--c-dim); font-variant-numeric: tabular-nums; } .hg-stat .up { color: var(--c-ok); } .hg-stat .down { color: #ff8b98; }
+.hg-stat .bar { grid-column: 1 / -1; position: relative; height: 4px; margin-top: 2px; border-radius: 2px; background: rgba(var(--c-line-rgb),.16); }
+.hg-stat .bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 2px; background: var(--tint); } .hg-stat .bar u { position: absolute; top: -2px; width: 2px; height: 8px; margin-left: -1px; background: var(--c-text-hi); }
+.hg-fits { display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0; } .hg-fit { font-size: 12px; padding: 2px 7px; color: var(--c-text-tile); border: 1px solid rgba(var(--c-line-rgb),.25); border-radius: 10px; }
+.hg-skill { font-size: 13.5px; line-height: 1.35; }
+.hg-bar { position: sticky; bottom: 0; padding: 8px 0 max(10px, env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--c-bg) 12px); }
+.hg-go { width: 100%; min-height: 50px; font-size: 16px; }
+@media (max-width: 430px) { #scr-panel[data-view="werkstatt"] h2 { letter-spacing: .05em; } }   /* lange Schiffsnamen im Titel */
+@media (min-width: 700px) { .hg-stats { grid-template-columns: repeat(4, 1fr); } }
+
 
 /* ===== 6 Werkstatt/Inventar ===== */
 /* Dock: die Werkstatt füllt die ganze Fläche unter der Kopfzeile und rollt nur in ihren Bereichen.

@@ -70,9 +70,11 @@
     const f2 = near(a.hull, (170 + 2 * IT.panzer.x) * (1 + 0.24 * 2)) && near(a.shield, 90 + IT.kapgen.x) && near(a.regen, 11 + IT.schnell.x) && near(a.sDelay, 1.7) && near(a.energyGen, 30) && a.energyCap === 200 && near(a.cool, 28 + 2 * IT.kuehler.x) && near(a.repair, 4) && near(a.coDmg, 1.3) && a.drawShield === 15 && a.drawRepair === 4;
     s.gear['schnell:1'] = 2; s.ships.aegis.fit.shield = ['schnell:1', 'schnell:1']; a = S('aegis');
     ok('A Formel (Grundwert + Σ x) × (1 + Attribut × (1 + Σ y)), Zusatzeffekte, zwei gleiche Geräte, Mindestpause des Schilds', f1 && f2 && near(a.regen, 11 + 2 * IT.schnell.x) && near(a.sDelay, SP.SHIELD_DELAY_MIN) && near(a.shield, 90));
-    /* Kein Schiff steht mit denselben Geräten mehr als 2 % schwächer da als vor der Umstellung (alt = damalige Rechnung) */
+    /* Kein Schiff steht mit denselben Geräten mehr als 2 % schwächer da als vor der Umstellung (alt = damalige Rechnung).
+       Geprüft werden nur die vier Schiffe, die es vor der Umstellung gab: Für alle späteren (ships-more.js) gibt es kein Vorher, ein
+       Vergleich mit der alten Rechnung würde dort nur messen, wie gut ihre neu gewählten Werte zufällig zu ihr passen. */
     const weak = [];
-    ids4.forEach(function (id) { [1, 2, 3, 4].forEach(function (l) { [0, 1, 2].forEach(function (cap) {   // cap = höchstens so viele Geräte je Art
+    ['vanguard', 'aegis', 'phantom', 'corsair'].forEach(function (id) { [1, 2, 3, 4].forEach(function (l) { [0, 1, 2].forEach(function (cap) {   // cap = höchstens so viele Geräte je Art
       const d = SP.SHIPS[id], eq = {}, y = 0.5 * l, at = {}, one = function (n) { return n >= 1 ? 1 : 0; }, two = function (n) { return n >= 2 ? 1 : 0; };
       K.forEach(function (k) { eq[k] = Math.min(cap, d[SP.EQ_SLOT[k]]); });
       SP.ATTRS.forEach(function (x, i) { s.ships[id].attrs[x.id] = 3 + 2 * i; at[x.id] = x.per * (3 + 2 * i) / SP.ATTR_PTS; });
