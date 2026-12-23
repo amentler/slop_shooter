@@ -106,6 +106,7 @@
 
     gfx.drawBg(c, t);          // Nebel + Sterne (Parallax)
     gfx.drawTerrain(c);
+    FX.drawBodies(c);          // Hüllen zerstörter Gegner (js/gfx/deaths.js), unter allem Lebenden
     gfx.drawEnemies(c, t);
 
     /* Spieler */

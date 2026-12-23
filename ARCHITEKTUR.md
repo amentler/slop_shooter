@@ -95,6 +95,7 @@ Reihenfolge = Ladereihenfolge in `index.html`. Eine Datei darf **beim Laden** nu
 | `js/model/save.js` | Spielstand: neu, umrechnen, laden, speichern, Export/Import. Einzige Stelle mit `localStorage`. Ab U2 mit `SP.savePart`. | Kern |
 | `js/model/inventory.js` | Waffeninventar, Waffenplätze, Verschmelzen, Teilen, Fusion, Zerlegen, Upgrades – ohne Credits, ohne Speichern. | Waffen |
 | `js/model/items.js` (DOCK-4a) | Ausrüstung: Bestand, Ein- und Ausbau, Verschmelzen, Teilen, Verkauf und die Handlungen dazu. | Dock |
+| `js/model/einbau.js` | Vom Bauen zum Einbauen: `act.craft`, `act.install`, Rücknahme `act.undo`, Marke „Neu“. | Waffen |
 | `js/model/actions.js` | Handlungen des Grundbestands und die Helfer `SP.actHelp` (U2). Neue Handlungsgruppen stehen in der Modell-Datei ihres Themas. | Kern |
 | `js/audio.js` | Ton und Musik. Liest die Lautstärke aus dem Spielstand, schreibt nie hinein. | Sound |
 | `js/gfx/shapes.js` | Silhouetten (`gfx.SHAPES`: Block Schiffe, Block Gegner, Block Bosse), `poly`, `neon`, `drawShip`, Icons. Legt `SP.gfx` und `SP.gfx.view` an. | Block Schiffe: Schiffe; übrige Blöcke: Gegner; `drawShip`: wer es laut Fahrplan sperrt |
@@ -102,6 +103,7 @@ Reihenfolge = Ladereihenfolge in `index.html`. Eine Datei darf **beim Laden** nu
 | `js/gfx/shots.js` | Aussehen von Geschossen und Strahlen, Waffen-Icon. | Waffen |
 | `js/gfx/fx.js` | Effekt-Kern: Vorräte, Obergrenzen, Qualitätsstufe, Grundbausteine, Fortschreiben, Zeichnen. Ab U7 ohne die Themen. | VFX |
 | `js/gfx/fx-boom.js`, `fx-hit.js` (U7), weitere `fx-<thema>.js` | Effekte eines Themas; jede Bahn legt für ihr Thema eine eigene Datei an. | je Datei |
+| `js/gfx/deaths.js`, `js/ui/deathtest.js` | Todesarten je Gegnertyp (`FX.deaths`, `VFX.md` 2.7); Prüfhilfe dazu im Testgelände. | VFX |
 | `js/gfx/background.js`, `terrain.js`, `render.js` | Kulisse; Gelände zeichnen; Leinwand, Ebenenfolge, Spieler, Drops, Bloom. | VFX |
 | `js/gfx/enemies.js` | Gegner und Bosse zeichnen; Zusatzzeichnung je Typ in `gfx.ENEMY_DRAW` (U6). | Gegner |
 | `js/game/core.js` | Missionszustand, Start/Stopp/Pause, Bildschleife, Eingabe, Zeitraffer, Testgelände-Einstellungen. | Kern |
@@ -125,6 +127,7 @@ Reihenfolge = Ladereihenfolge in `index.html`. Eine Datei darf **beim Laden** nu
 | `js/ui/workshop.js` | Werkstatt: Rahmen, Reiter, Auswahl, Detailblatt. | Dock |
 | `js/ui/lager.js`, `haendler.js`, `drag.js` (U4) | Lager-Raster und Icons; Händler; Ziehen-und-Ablegen. | Dock |
 | `js/ui/bench.js` (DOCK-7) | Werkbank und Rezeptbuch. | Waffen |
+| `js/ui/ergebnis.js` | Ergebnisblatt nach dem Bauen und Platzwahl beim Einbauen (`SP.ui.fit`). | Dock |
 | `js/ui/testpanel.js` | Seitenleiste des Testgeländes. | Kern |
 | `js/dev.js` | Selbsttest-Läufer, Fingerabdruck, Tonprüfung (U1). Kein anderer Code hängt von ihm ab. | Kern |
 | `js/tests/<thema>.js` (U1) | Selbsttests eines Themas; melden sich an. | wie das Thema |

@@ -457,4 +457,3 @@ Das Feld `hit: { push, stun, root }` steht an Geschossen, Strahlen und Gegnern u
 ### 8.6 Offen
 
 - Klette, Gruppen und Formationen (Abschnitt 3) und die fünf Zwischengegner (Abschnitt 4).
-- Todeseffekte der neuen Typen Elster, Koppler, Hüter und Netzknoten in der Tabelle der Todesarten.

@@ -79,6 +79,25 @@ Belege: `ux_hangar_n_p0.png`, `ux_hangar_n_p1.png`.
 
 129 Text-Chips ohne Icons, Suche oder Filter (`ux_test_wtall_p0.png`). Schmal ist die Liste eine Vollbild-Überlagerung, die das Spiel pausiert (`A.testPanel`), sodass man die Wirkung einer Wahl nicht sofort sieht.
 
+### B13 – Nach dem Kombinieren musste man das Ergebnis erst im Lager suchen – BEHOBEN
+
+Auftraggeber: „wenn ich zwei kombiniere, dann will ich das ergebnis direkt einbauen, muss das aber erst im inventar finden." Der Ablauf steht in `WERKSTATT.md`, Abschnitt 6.1a.
+
+Gezählte Tipps von „Werkstatt" nach dem Flug bis zum Start der nächsten Mission, 390×844, mit Skript gegen alten und neuen Stand durchgespielt:
+
+| Ablauf | vorher | nachher |
+|---|---|---|
+| ausgerüstete Waffe mit einem Fund kombinieren, aufwerten, starten | 12 | 7 |
+| zwei Funde kombinieren, bei vollem Schiff einbauen, aufwerten, starten | 14 | 7 |
+| davon vom fertigen Ergebnis bis eingebaut (volles Schiff) | 5 | 1 |
+
+Außerdem beseitigt:
+- „Ausrüsten" war bei vollem Schiff gesperrt; „Einbauen" fragt jetzt nach dem Platz.
+- Raster und Detailblatt sprangen nach jedem Kauf an den Anfang; sie behalten ihre Rollhöhe.
+- Ein gekauftes Rezept musste man unter „Kaufen" suchen; sein Blatt zum Bauen öffnet sich gleich.
+- Die nächste Mission lag drei Tipps entfernt; „Starten" steht jetzt in der Reiterleiste.
+- Am niedrigen Handy (360×640) schob sich das Detailblatt 9 px über die Reiter.
+
 ### In Ordnung
 
 Hauptmenü, Kampagne, Missionsende (`ux_menu_n.png`, `ux_kamp_n.png`, `ux_kamp_w.png`, `ux_end_n.png`, `ux_end_w.png`). Die Waffen-Icons sind eigenständig und gut erkennbar; die Kachelgröße (≥ 92 px) ist fingertauglich.

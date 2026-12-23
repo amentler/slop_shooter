@@ -2,7 +2,7 @@
    machen dieselben Handlungen (SP.act); Auswahl und Fassungen über UI.ws. */
 (function () {
   'use strict';
-  const SP = window.SP, UI = SP.ui, toast = UI.toast, W = UI.ws;
+  const SP = window.SP, UI = SP.ui, W = UI.ws;
 
   /* ---------- Ziehen und Ablegen ----------
      Quelle (data-drag) und Ziel (data-drop) tragen "w|<Waffe>", "u|<Upgrade>", "s|<Eintrag>" (Fassung) oder "inv" (Lager);
@@ -26,10 +26,9 @@
     if (b[0] === 'b') { UI.bench.put(k, b[1]); return; }          // Waffe auf eine Fassung der Werkbank
     if (b[0] === 'sell') { UI.bench.sellPick('w|' + k); return; }   // Waffe auf die Verkaufsfläche: dort bestätigen
     if (b[0] === 's') {                       // Waffe auf Fassung: ausrüsten bzw. Fassungen tauschen
-      const r = a[0] === 's' ? SP.act.swapSlots(+a[1], +b[1]) : SP.act.equip(k, +b[1]);
-      if (r.ok) { if (a[0] !== 's') SP.audio.play('equip'); }
-      else if (r.why === 'leicht') W.refuse(r.why);
-      else if (a[0] !== 's') { toast('Kein freies Exemplar dieser Waffe'); SP.audio.play('error'); }
+      if (a[0] !== 's') { UI.fit.install(k, +b[1]); return; }
+      const r = SP.act.swapSlots(+a[1], +b[1]);
+      if (r.why === 'leicht') W.refuse(r.why);
     } else if (b[0] === 'inv' || a[0] === 's') {   // aus einer Fassung zurück ins Lager – auch wenn es auf einer Kachel landet
       if (a[0] === 's') SP.act.unequip(+a[1]);
     } else if (b[0] === 'w') {                // Waffe auf Waffe: Abkürzung mit den Regeln der Werkbank
