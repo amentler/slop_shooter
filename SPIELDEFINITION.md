@@ -234,12 +234,13 @@ Gebaut sind vier Schiffe. [V] Alle Werte sind Vorschläge.
 | Schiff | Rolle | Preis | Waffenplätze | Hülle | Schild | Tempo | Wendigkeit | Kühlung | Schaden | Feuerrate | Krit | Skill (Abklingzeit) |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | Vanguard | kleiner, wendiger Jäger | Start | 3 | 70 | 50 | 320 | ×1,3 | 14 | ×1,0 | ×1,0 | 5 % | keiner |
-| Phantom | schneller Abfangjäger | 45 000 | 2 | 70 | 40 | 390 | ×1,0 | 11 | ×1,35 | ×1,25 | 12 % | Phasenmodus (12 s) |
+| Phantom | schneller Abfangjäger | 25 000 | 2 | 70 | 40 | 390 | ×1,0 | 11 | ×1,35 | ×1,25 | 12 % | Phasenmodus (12 s) |
 | Corsair | schweres Kanonenboot | 170 000 | 4 | 125 | 60 | 280 | ×1,0 | 19 | ×0,95 | ×1,0 | 7 % | Überladung (18 s) |
 | Aegis | gepanzerter Kreuzer | 450 000 | 5 | 170 | 90 | 230 | ×1,0 | 28 | ×0,9 | ×1,0 | 5 % | Schutzimpuls (16 s) |
 
 - [V] Der Preis der Aegis gilt vorläufig für sechs Missionen; mit zehn Missionen kostet sie 1 200 000.
 - [V] Die leichte Panzerung der Vanguard steckt heute nur in ihrem Hüllenwert, nicht in einem sichtbaren Gerät.
+- [A] Das erste kaufbare Schiff kostet rund 25 000 Credits, damit man es sich spätestens nach der zweiten Mission samt einigen Upgrades leisten kann (Vorgabe des Auftraggebers). Heute ist das die Phantom.
 
 Skills [V]:
 - Schutzimpuls: kurz unverwundbar, Schild voll, Druckwelle gegen Projektile und Gegner.

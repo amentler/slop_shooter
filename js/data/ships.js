@@ -31,7 +31,7 @@
       skill: { id: 'schild', name: 'Schutzimpuls', cd: 16, desc: 'Kurzzeitig unverwundbar, Schild voll, Druckwelle gegen Projektile und Gegner.' }
     },
     phantom: {
-      name: 'Phantom', role: 'Schneller Abfangjäger', price: 45000, color: '#c77dff', slots: 2, xBoost: 2, xShield: 0, xGen: 1, xArmor: 0, xCopilot: 0, xCooler: 0, xRepair: 0, xTractor: 1,
+      name: 'Phantom', role: 'Schneller Abfangjäger', price: 25000, color: '#c77dff', slots: 2, xBoost: 2, xShield: 0, xGen: 1, xArmor: 0, xCopilot: 0, xCooler: 0, xRepair: 0, xTractor: 1,
       hull: 70, shield: 40, speed: 390, regen: 9, cool: 11, dmg: 1.35, rate: 1.25, crit: 0.12,
       mounts: [{ x: 0, y: -21, dir: 0, art: 'bug', haupt: true }, { x: 0, y: 6, dir: 0, art: 'bug', name: 'Rückenrohr' }],
       skill: { id: 'phase', name: 'Phasenmodus', cd: 12, desc: 'Vier Sekunden unangreifbar, schneller und mit erhöhter Feuerrate – die Waffen heizen dabei entsprechend mehr.' }
