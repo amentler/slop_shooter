@@ -8,7 +8,7 @@
   const K = G.SKILLS = {
     fokus: { time: 4 },
     magnet: { time: 3, push: 170, reach: 2000 },
-    doppel: { time: 3, every: 0.25, dmg: 1.5, min: 12, homing: 7, speed: 520 },   // dmg: Schaden je Sekunde als Vielfaches des Schadens aller Waffen
+    doppel: { time: 3, every: 0.25, dmg: 2, min: 12, homing: 7, speed: 520 },   // dmg: Schaden je Sekunde als Vielfaches des Schadens aller Waffen
     entladung: { n: 8, range: 330, dmg: 1.5, min: 30, clear: 26, cost: 0.4, show: 0.35 }   // dmg: je Ziel, in Sekunden Dauerfeuer aller Waffen; cost: Anteil des Speichers
   };
 
