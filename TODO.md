@@ -12,12 +12,17 @@ Diese Datei hält nur fest, was umgesetzt, geprüft und noch zu tun ist.
 - [x] Ausrüstung: Basis-Booster, -Schildgenerator, -Energiegenerator fest; kaufbare Zusatzplätze für Booster, Schild, Energie, Panzerplatte, Kühler, Reparaturmodul, Traktorstrahl, Co-Pilot-Sitz
 - [x] Jedes Zusatzgerät und jeder Waffenkühler einzeln bis Stufe 4 aufwertbar; Gerätestufe verstärkt die Wirkung der Attributpunkte
 - [x] Energie: Erzeugung, Speicher, Verbrauch durch Booster, Schild, Reparatur und Waffenkühler
-- [x] Attribute mit 10 Stufen zu je 3 Punkten, dauerhaft durch Drops oder Kauf; Schaden nur über Waffenstufe
-- [x] Drops alle 10–20 s: Attribut-Upgrades, Reflexionsschild, dauerhafte Wingmen, Waffen
-- [x] Waffen als Inventar: Stufen 1–10 durch Verschmelzen zweier gleicher, Teilen, 15 Fusionen, 20 Dreifach-Fusionen, Zerlegen
-- [x] Jeder Waffenplatz feuert eigenständig; Co-Pilot-Waffe zielt selbst; Waffen im Flug einzeln schaltbar
-- [x] Hitze mit Überhitzung, Waffenkühler je Platz
-- [x] Spielstand in localStorage mit Export/Import; alte Spielstände (v1, v2) werden umgerechnet
+- [x] Sieben Schiffsattribute mit 10 Stufen zu je 3 Punkten, dauerhaft durch Drops oder Kauf; Schaden nur über Waffenstufe
+- [x] Drops alle 10–20 s: Attribut-Upgrades, Waffen-Upgrades, Reflexionsschild, dauerhafte Wingmen, Waffen
+- [x] Waffen: Stufen 1–10 durch Verschmelzen zweier gleicher, Teilen, Fusion, Dreifach-Fusion, Zerlegen
+- [x] Zehn Basiswaffen einschließlich Wellenlauf, Raketenwerfer und Suchdrohnen; 36 Zweier- und 84 Dreifach-Fusionen (35 von Hand festgelegt, 85 nach Regeln erzeugt)
+- [x] Waffen-Upgrades Feuerrate und Krit: einsammeln, in ein einzelnes Waffenexemplar einbauen (höchstens 10 je Art), wieder ausbauen
+- [x] Inventar als Raster mit Waffen-Icons; Ziehen und Ablegen für Ausrüsten, Verschmelzen, Fusion, Upgrade-Einbau, Tauschen und Ablegen; Detailfeld mit Knöpfen; am Touchscreen gedrückt halten
+- [x] Jeder Waffenplatz feuert eigenständig; alle Waffen feuern aus der Bugmündung; Co-Pilot-Waffe zielt selbst; Waffen im Flug einzeln schaltbar
+- [x] Eigene Farbe je Basiswaffe und handdefinierter Fusion, Geschossform nach enthaltenen Basiswaffen
+- [x] Hitze je Schuss (Geschossart × Fusionsfaktor × Schussfrequenz × Geschosse pro Schuss) mit Überhitzung, Waffenkühler je Platz
+- [x] Flugverhalten ohne Zurückfedern
+- [x] Spielstand in localStorage mit Export/Import; alte Spielstände (v1, v2) und alte Feuerrate-/Krit-Attributpunkte werden umgerechnet
 - [x] Lokaler Server `serve.ps1`, private gehostete Seite
 
 ## Geprüft
@@ -35,6 +40,9 @@ Diese Datei hält nur fest, was umgesetzt, geprüft und noch zu tun ist.
 - [ ] Spielgefühl: Trägheit, Schwierigkeit, Hitze- und Energiebilanz – alle Zahlen sind ungespielte Schätzungen
 
 ## Offen (Entscheidungen, siehe SPIELDEFINITION.md)
+- [ ] Neuer, noch nicht vergebener Name für das Spiel; danach alles umbenennen
+- [ ] Grafik beeindruckender machen: Umfang und Auswahl der Effekte (Entwurf durch den VFX-Agenten)
+- [ ] Waffen-Upgrades auch kaufbar? Weitere Arten neben Feuerrate und Krit?
 - [ ] Namen und Wirkungen der vorgeschlagenen Fusionen festlegen
 - [ ] Zusatzplätze fest (Grundwirkung, dann Spezialisierung) oder je Platz frei wählbar?
 - [ ] Weitere Plätze: Energiespeicher, Zielcomputer, Skill-Modul, Frachtraum
