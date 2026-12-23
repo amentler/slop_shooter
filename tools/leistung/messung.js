@@ -167,6 +167,7 @@
     const z = M.szenen[name]; start(z.flug); z.vor();
     for (let i = 0; i < n; i++) { lenken(); z.je(i); upd(1 / 60); if (i > n - 3) { SP.gfx.render(); SP.game.sys.hud(); } }
     const c = document.getElementById('cv');
-    return { ende: [S.t.toFixed(3), S.kills, S.eb.length, S.pb.length, SP.fx.stats().n].join('/'), bild: c.toDataURL('image/png') };
+    const o = document.createElement('canvas'), x = o.getContext('2d'), l = document.getElementById('leucht'); o.width = c.width; o.height = c.height; x.drawImage(c, 0, 0); if (l && l.style.display !== 'none') x.drawImage(l, 0, 0, o.width, o.height);
+    return { ende: [S.t.toFixed(3), S.kills, S.eb.length, S.pb.length, SP.fx.stats().n].join('/'), bild: o.toDataURL('image/png') };
   };
 })();

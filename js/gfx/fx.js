@@ -667,6 +667,7 @@
   /* Bildblitz: weißes Vollrechteck additiv (Transform und Zustand setzt der Aufrufer zurück). */
   fx.drawFlash = function (c, w, h) {
     if (!(flashA > 0.004)) return;
+    if (LEUCHT.webgl()) { LEUCHT.blitz(flashA); return; }
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.globalCompositeOperation = 'lighter'; c.globalAlpha = flashA; c.fillStyle = '#ffffff'; c.fillRect(0, 0, w, h);
     c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';

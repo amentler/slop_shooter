@@ -102,6 +102,7 @@
     c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
     c.fillStyle = '#03040b'; c.fillRect(0, 0, cv.width, cv.height);
     const sa = Math.min(S.shake, 14) * 0.5, sx = Math.sin(t * 61) * sa, sy = Math.cos(t * 53) * sa;   // weiche Schwingung statt Zittern
+    V.sx = sx; V.sy = sy;
     c.setTransform(V.scale, 0, 0, V.scale, sx * V.scale, sy * V.scale);
 
     gfx.drawBg(c, t);          // Nebel + Sterne (Parallax)
@@ -161,7 +162,7 @@
 
     /* Leuchtende Elemente additiv */
     c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
-    gfx.leucht.start(c);   // Leuchtscheiben ab hier gesammelt; FX.draw legt sie auf
+    gfx.leucht.start(c);   // Leuchtscheiben und Funken ab hier gesammelt (js/gfx/leucht.js)
     for (const bm of S.beams) drawBeam(c, bm, t);
     if (!p.dead) for (const w of S.weapons) if (w.mz > t) FX.drawMuzzle(c, w, p.x + w.mx, p.y + w.my, t);   // Mündungsfeuer
     for (const b of S.pb) drawShot(c, b, t);
@@ -197,10 +198,11 @@
     c.globalAlpha = 1;
 
     FX.drawFlash(c, cv.width, cv.height);   // Bildblitz
-    if (SP.save.bloom) bloom();
-    gfx.leucht.bildEnde();
+    for (const b of S.eb) gfx.leucht.loch(b.x, b.y, b.r + 6);   // Gegnergeschosse bleiben vor Feuer und Blitz lesbar
+    for (const x of S.texts) if (x.big) for (let i = -1; i < 2; i += 2) gfx.leucht.loch(x.x + i * 6, x.y - 5, x.big === 2 ? 15 : 11);   // ebenso große Schadenszahlen
+    if (!gfx.leucht.fertig(cv, SP.save.bloom) && SP.save.bloom) bloom();
   }
-  /* Bloom: Szene in vier Schritten auf 1/16 verkleinern und die drei kleinen Stufen weich additiv zurücklegen (Anteile 0,5 / 0,5 / 0,45).
+  /* Bloom ohne WebGL-Schicht: Szene in vier Schritten auf 1/16 verkleinern und die drei kleinen Stufen weich additiv zurücklegen (Anteile 0,5 / 0,5 / 0,45).
      Gesammelt wird von der kleinsten zur größeren Stufe; über das ganze Bild geht dadurch nur ein Zug statt drei, und die
      schrittweise Vergrößerung ist auch ohne teure Filterung glatt. */
   function bloom() {
