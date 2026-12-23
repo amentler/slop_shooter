@@ -283,7 +283,7 @@ Vier Regeln, mehr nicht:
 
 1. **Ort und Richtung.** Jede Waffe feuert von ihrem Platz in dessen Richtung.
 2. **Leichte Fassung.** Nimmt keine aufladende Waffe (Superwaffe). Sitzt an dünnen Flügelspitzen und Auslegern.
-3. **Platzbonus.** Heck- und Seitenplätze: Schaden ×1,2 als Ausgleich dafür, dass selten etwas davorsteht. Gilt nicht für
+3. **Platzbonus.** Heckplätze: Schaden ×1,5, Seitenplätze ×1,2, als Ausgleich dafür, dass selten etwas davorsteht. Gilt nicht für
    Waffen ohne Richtung (Flächenwirkung).
 4. **Turm.** Zielt selbst auf den nächsten Gegner im Schwenkbereich, dreht mit begrenztem Tempo, Schaden ×0,8. Die Kanzel
    ist ein Rundum-Turm ohne diesen Abzug; ihr Schaden kommt vom Co-Pilot-Sitz (5.3).
@@ -339,8 +339,8 @@ l leichte Fassung. Koordinaten (x, y) in Einheiten der Silhouette, Plätze in Nu
 | Schiff | Plätze (x, y, dir) | Besonderheit |
 |---|---|---|
 | Vanguard (3 + Kanzel) | 1 (−9, 0, 0) · 2 H (0, −19, 0) · 3 (9, 0, 0) · Co (0, −4) | Drei parallele Spuren, 18 breit: fast alles trifft dasselbe Ziel. Das Lehrbuch-Layout. |
-| Phantom (2) | 1 H (0, −21, 0) · 2 (0, 6, 0) „Rückenrohr" | Beide Waffen auf der Mittelachse, eine einzige Spur: höchste Bündelung, keine Breite. Passt zur Glaskanone. |
-| Corsair (4 + Kanzel) | 1 (−17, 2, 0) · 2 H (0, −18, 0) · 3 (0, 11, 180) Heck ×1,2 · 4 (17, 2, 0) · Co (0, −3); `duesen` (±4, 14) | Flügelgeschütze 34 auseinander und ein Heckstand zwischen den zwei Triebwerken. Nach vorn nur drei Waffen, dafür Schutz nach hinten. |
+| Phantom (3) | 1 (−8, 3, 0) · 2 H (0, −21, 0) · 3 (8, 3, 0) | Drei enge parallele Spuren, 16 breit. Früher zwei Plätze auf der Mittelachse („Rückenrohr"); damit brauchte sie in der Messung mehr Versuche als die Vanguard. |
+| Corsair (4 + Kanzel) | 1 (−17, 2, 0) · 2 H (0, −18, 0) · 3 (0, 11, 180) Heck ×1,5 · 4 (17, 2, 0) · Co (0, −3); `duesen` (±4, 14) | Flügelgeschütze 34 auseinander und ein Heckstand zwischen den zwei Triebwerken. Nach vorn nur drei Waffen, dafür Schutz nach hinten. |
 | Aegis (5 + Kanzel) | 1 l (−26, 6, +4) · 2 (−12, −4, 0) · 3 H (0, −15, 0) · 4 (12, −4, 0) · 5 l (26, 6, −4) · Co (0, −3) | Breitestes Schiff: Ausleger 52 auseinander, um 4° nach innen gedreht, kreuzen rund 370 px voraus. Wand gegen Schwärme und Bosse; gegen ein kleines Einzelziel treffen meist nur drei. Ausleger tragen keine Superwaffe. |
 
 ### 4.2 Waffenlayouts aller 20
@@ -351,9 +351,9 @@ l leichte Fassung. Koordinaten (x, y) in Einheiten der Silhouette, Plätze in Nu
 | Stilett | 1 | Nadel; das Schiff ist das Rohr, eine übergroße Bugfassung | ↑H | 1 H (0, −23, 0) | 1,0 |
 | Elster | 2 | Hufeisen; je eine Fassung auf den Zangenspitzen, keine Mitte, Traktor-Emitter in der Kerbe | ↑H ↑ | 1 H (−9, −20, 0) · 2 (9, −20, 0) | 1,9 |
 | Igel | 2 | Achteck; Bugrohr und Rundum-Turm auf dem Rücken | ↑H ⟳ | 1 H (0, −13, 0) · 2 Turm (0, 5, arc 360) | 1,8 |
-| Phantom | 2 | Dart; eine Linie | ↑H ↑ hintereinander | siehe 4.1 | 2,0 |
+| Phantom | 3 | Dart; enger Dreizack | ↑ ↑H ↑ | siehe 4.1 | 3,0 |
 | Falke | 3 | vorgepfeilte Flügel; Brennpunkt: Spitzen 3° nach innen, alle drei Bahnen treffen sich rund 300 px voraus | ⤨ ↑H ⤨ | 1 (−16, −12, +3) · 2 H (0, −20, 0) · 3 (16, −12, −3) | 2,9 |
-| Tandem | 2 + ◎ | langer Rumpf; Bugrohr, Heckstand im Leitwerk, große Kanzel mit doppeltem Co-Schaden | ↑H ↓ ◎ | 1 H (0, −21, 0) · 2 (0, 12, 180) Heck ×1,2 · Co (0, −2); `duesen` (±5, 14) | 1,35 + Co |
+| Tandem | 2 + ◎ | langer Rumpf; Bugrohr, Heckstand im Leitwerk, große Kanzel mit doppeltem Co-Schaden | ↑H ↓ ◎ | 1 H (0, −21, 0) · 2 (0, 12, 180) Heck ×1,5 · Co (0, −2); `duesen` (±5, 14) | 1,35 + Co |
 | Salamander | 3 | Kühlrippen; fester Fächer aus den vorderen Rippen | ↖ ↑H ↗ (12°) | 1 (−12, −8, −12) · 2 H (0, −17, 0) · 3 (12, −8, +12) | 2,7 |
 | Dynamo | 3 | Gondeln an Auslegern; je ein Geschütz vorn auf den Gondeln, weit auseinander | ↑ ↑H ↑ (Spur 36) | 1 (−18, −6, 0) · 2 H (0, −16, 0) · 3 (18, −6, 0) | 2,8 |
 | Bollwerk | 3 + ◎ | Pilz mit breitem Schildbug; Bugrohr und zwei Seitengeschütze am Schildrand | ← ↑H → ◎ | 1 (−19, −6, −90) ×1,2 · 2 H (0, −12, 0) · 3 (19, −6, +90) ×1,2 · Co (0, −2) | 1,9 + Co |
@@ -376,7 +376,7 @@ gebündelte (Phantom, Falke, Seraph) und gefächerte Layouts (Salamander, Orakel
 
 **Wirkwert** = grobe Schätzung, wie viele „volle Bugwaffen" ein Layout gegen ein kleines Ziel voraus wert ist. Gewichte:
 Spur bis 10 neben der Mitte 1,0 · weiter außen 0,9 · nach innen gedreht 0,95 · schräg bis 15° 0,85 · schräg 25–45° 0,6 ·
-Seite 0,45 und Heck 0,35 (Bonus ×1,2 eingerechnet) · Turm 0,8. Geschätzt, nicht gemessen; gegen Bosse und Schwärme zählen
+Seite 0,45 und Heck 0,35 (noch mit Bonus ×1,2 gerechnet; Heck hat heute ×1,5) · Turm 0,8. Geschätzt, nicht gemessen; gegen Bosse und Schwärme zählen
 breite und schräge Plätze mehr, als die Zahl zeigt.
 
 - **Stärker macht:** enge Spuren (voller Schaden auf ein Ziel), Türme (treffen ohne Zielen), viele schwere Fassungen (mehr

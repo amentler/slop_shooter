@@ -529,7 +529,7 @@
     ok('D mountOrder enthält jeden Platz genau einmal, die Hauptfassung zuerst, Heck zuletzt', shipIds.every(function (id) {
       const o = SP.mountOrder(id), d = SP.SHIPS[id];
       return o.length === d.slots && o.slice().sort(function (a, b) { return a - b; }).every(function (v, i) { return v === i; }) && d.mounts[o[0]].haupt === true;
-    }) && SP.mountOrder('vanguard').join() === '1,0,2' && SP.mountOrder('corsair').join() === '1,0,3,2' && SP.mountOrder('aegis').join() === '2,1,3,0,4' && SP.mountOrder('phantom').join() === '0,1');
+    }) && SP.mountOrder('vanguard').join() === '1,0,2' && SP.mountOrder('corsair').join() === '1,0,3,2' && SP.mountOrder('aegis').join() === '2,1,3,0,4' && SP.mountOrder('phantom').join() === '1,0,2');
     ok('D Platzierung der Fassungen: endlicher Maßstab, keine Überdeckung, alles in der Bucht – für jedes Schiff in vier Buchtgrößen', shipIds.every(function (id) {
       return [[390, 320], [520, 342], [460, 660], [380, 300]].every(function (b) {
         const P = SP.ui.dock.plan(id, b[0], b[1], SP.SHIPS[id].xCopilot > 0), all = P.items.concat(P.co ? [P.co] : []);
@@ -663,8 +663,8 @@
     ok('M jedes Schiff merkt sich seine Belegung; beim ersten Wechsel übernimmt es die des bisherigen', b1 && b2 && b3);
     r = act.selectShip('aegis');
     const b4 = r.left.join() === 'lader:1' && s.slots.slice(0, 5).join() === 'laser:1,kanone:1,pistole:1,,';   // für die aufladende Waffe aus dem Heckstand sind nur noch leichte Fassungen frei
-    r = act.selectShip('phantom');
-    ok('M erster Wechsel: was nicht passt, bleibt im Lager und wird gemeldet (leichte Fassung, zu wenige Plätze)', b4 && r.left.join() === 'pistole:1' && s.slots.slice(0, 2).join() === 'laser:1,kanone:1' && s.slots[2] === null && n('pistole:1') === 1 && n('lader:1') === 1);
+    act.selectShip('corsair'); r = act.selectShip('phantom');
+    ok('M erster Wechsel: was nicht passt, bleibt im Lager und wird gemeldet (leichte Fassung, zu wenige Plätze)', b4 && r.left.join() === 'lader:1' && s.slots.slice(0, 4).join() === 'laser:1,kanone:1,pistole:1,' && n('pistole:1') === 1 && n('lader:1') === 1);
     const ex1 = SP.exportSave(), exS = JSON.stringify(s.slots), exC = JSON.stringify(s.ships.corsair.slots), exA = JSON.stringify(s.ships.aegis.slots), exOk = SP.importSave(ex1), ex2 = SP.exportSave(), exOk2 = SP.importSave(ex2); s = SP.save;   // ex1 und ex2 unterscheiden sich höchstens in der Reihenfolge der Schiffe
     ok('M Export und Import ohne Verlust: Belegung jedes Schiffs bleibt', exOk && s.ship === 'phantom' && JSON.stringify(s.slots) === exS && JSON.stringify(s.ships.corsair.slots) === exC && JSON.stringify(s.ships.aegis.slots) === exA && s.ships.phantom.slots === undefined && exOk2 && SP.exportSave() === ex2);
     s.ups = { rate: 1, crit: 0 };

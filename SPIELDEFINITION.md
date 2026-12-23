@@ -234,7 +234,7 @@ Gebaut sind vier Schiffe. [V] Alle Werte sind Vorschläge.
 | Schiff | Rolle | Preis | Waffenplätze | Hülle | Schild | Tempo | Wendigkeit | Kühlung | Schaden | Feuerrate | Krit | Skill (Abklingzeit) |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | Vanguard | kleiner, wendiger Jäger | Start | 3 | 70 | 50 | 320 | ×1,3 | 14 | ×1,0 | ×1,0 | 5 % | keiner |
-| Phantom | schneller Abfangjäger | 25 000 | 2 | 70 | 40 | 390 | ×1,0 | 11 | ×1,35 | ×1,25 | 12 % | Phasenmodus (12 s) |
+| Phantom | schneller Abfangjäger | 25 000 | 3 | 70 | 40 | 390 | ×1,0 | 11 | ×1,35 | ×1,25 | 12 % | Phasenmodus (12 s) |
 | Corsair | schweres Kanonenboot | 170 000 | 4 | 125 | 60 | 280 | ×1,0 | 19 | ×0,95 | ×1,0 | 7 % | Überladung (18 s) |
 | Aegis | gepanzerter Kreuzer | 450 000 | 5 | 170 | 90 | 230 | ×1,0 | 28 | ×0,9 | ×1,0 | 5 % | Schutzimpuls (16 s) |
 
@@ -256,7 +256,7 @@ Abweichung im Code: Im Phasenmodus feuert die Phantom schneller, ohne dass mehr 
 | Schiff | Plätze von links nach rechts |
 |---|---|
 | Vanguard | Flügel, Bug, Flügel |
-| Phantom | Bug und Rückenrohr dahinter, beide auf der Mittelachse |
+| Phantom | Rumpf links, Bug, Rumpf rechts; eng beieinander |
 | Corsair | Flügel, Bug, Heck (feuert nach hinten), Flügel |
 | Aegis | leichter Ausleger, Flügel, Bug, Flügel, leichter Ausleger; die Ausleger sind 4° nach innen gedreht |
 
