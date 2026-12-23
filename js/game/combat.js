@@ -4,6 +4,8 @@
   'use strict';
   const SP = window.SP, G = SP.game, sys = G.sys, FX = SP.fx, V = SP.gfx.view, W = V.W;
   const TAU = Math.PI * 2, K = SP.SIZE;   // Größenfaktoren (js/data/size.js)
+  /* Zielhilfe: Eigene Schüsse treffen Gegner so breit wie vor der Verkleinerung (wenige Einheiten neben dem Bild). */
+  const slack = function (e) { return e.boss ? 2 : e.R - e.r; };
   const rand = SP.util.rand;   // Zufall der Simulation (SP.rng)
 
   /* Schaden ohne weißes Aufblitzen (Brand, Strahl): sonst wäre der Gegner dauerhaft weiß. */
@@ -255,7 +257,7 @@
   function shoot(w) {
     const S = G.S;
     const p = S.p, n = w.count, mx = p.x + w.mx * K.ship, my = p.y + w.my * K.ship, a0 = fireAngle(w, mx, my);
-    const side = n > 1 && w.arc < 0.05 ? 5 * K.shot : 0, qx = -Math.sin(a0), qy = Math.cos(a0);   // parallele Mehrfachschüsse: quer zur Schussrichtung versetzt
+    const side = n > 1 && w.arc < 0.05 ? 5 : 0, qx = -Math.sin(a0), qy = Math.cos(a0);   // parallele Mehrfachschüsse: quer zur Schussrichtung versetzt
     if (w.charge) { w.flashT = 0.22; w.flashA = a0; S.shake = Math.max(S.shake, 3); }
     SP.audio.shot(w);
     FX.muzzle(w, mx, my, a0, S.t);   // a0 = tatsächlicher Schusswinkel (Platzrichtung, Scharfschützengewehr, Co-Pilot)
@@ -358,7 +360,7 @@
       const dx = Math.cos(a), dy = Math.sin(a), half = 3 * w.width, hits = [];
       for (const e of S.enemies) {
         if (e.dead || e.y < -e.r) continue;
-        const h = sys.ray(e, bx, oy, dx, dy, half);
+        const h = sys.ray(e, bx, oy, dx, dy, half + slack(e));
         if (h) { h.e = e; hits.push(h); }
       }
       hits.sort(function (u, v) { return u.d - v.d; });
@@ -532,7 +534,7 @@
       const br = (b.form === 'flame' ? b.r * (1 + 2.2 * (1 - b.life / b.max)) : b.r) / K.shot;   // trifft so breit wie vor der Verkleinerung
       for (const e of S.enemies) {
         if (e.dead || e.y < -e.r) continue;
-        if (!sys.near(e, b.x, b.y, br)) continue;
+        if (!sys.near(e, b.x, b.y, br + slack(e))) continue;
         if (b.hit && b.hit.indexOf(e) >= 0) continue;
         hitEnemy(b, e);
         if (b.pierce > 0) { b.pierce--; (b.hit || (b.hit = [])).push(e); }

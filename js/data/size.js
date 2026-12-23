@@ -6,7 +6,7 @@
   const SP = window.SP;
   SP.SIZE = {
     ship: 0.84,      // Spielerschiff, Wingmen, Schildringe; der Trefferkreis für Geschosse bleibt (gleiches Ausweichgefühl)
-    foe: 0.84,       // Gegner samt Elitegegnern und Geschützen
+    foe: 0.84,       // Gegner samt Elitegegnern und Geschützen; eigene Schüsse treffen sie so breit wie zuvor (slack in combat.js)
     rock: 0.88,      // Meteoriten
     boss: 0.9,       // Bosse: dürfen imposant bleiben
     shot: 0.78,      // eigene Geschosse und Strahlen, nur das Bild: sie treffen so breit wie zuvor
