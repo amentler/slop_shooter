@@ -55,15 +55,17 @@
       (wl ? '<i class="wcb" title="Waffenkühler Stufe ' + wl + '">' + wl + '</i>' : '') + tags + '</button>';
   }
   /* HTML der Bucht. o.selSlot = gewählter Eintrag (−1 = keiner), o.arm = im Lager ist eine Waffe mit freiem Exemplar
-     gewählt: leere Fassungen bieten sich an, o.extra = weiteres HTML in der Bucht (Schiffsleiste der Werkstatt). Orte und Größen setzt D.layout nach dem Einsetzen. */
+     gewählt: leere Fassungen bieten sich an, o.extra = weiteres HTML in der Bucht (Schiffsleiste der Werkstatt),
+     o.layer = 'geraete' zeigt statt der Waffenplätze die Fassungen für Geräte (gear.js). Orte und Größen setzt D.layout nach dem Einsetzen. */
   D.html = function (o) {
-    const s = SP.save, id = s.ship, ship = SP.SHIPS[id], st = SP.shipStats(id), order = SP.mountOrder(id), wcool = s.ships[id].wcool, slots = SP.activeSlots(), CO = SP.CO_SLOT;
-    let h = '<div class="dock-bay' + (o.arm ? ' arm' : '') + '" data-ship="' + esc(id) + '"><canvas class="dock-cv"></canvas>';
-    (ship.mounts || []).forEach(function (mount, m) {
+    const s = SP.save, id = s.ship, ship = SP.SHIPS[id], st = SP.shipStats(id), order = SP.mountOrder(id), wcool = SP.wcoolOf(id), gear = o.layer === 'geraete', slots = SP.activeSlots(), CO = SP.CO_SLOT;
+    let h = '<div class="dock-bay' + (o.arm ? ' arm' : '') + (gear ? ' geraete' : '') + '" data-ship="' + esc(id) + '"><canvas class="dock-cv"></canvas>';
+    if (gear) h += UI.gear.sockets();
+    else (ship.mounts || []).forEach(function (mount, m) {
       const i = order.indexOf(m);
       h += socket(slots[i], i, m, mount, st, wcool[i], o.selSlot === i);
     });
-    if (ship.xCopilot > 0 && ship.co) {
+    if (!gear && ship.xCopilot > 0 && ship.co) {
       h += SP.hasCopilot() ? socket(SP.coSlot(), CO, -1, null, st, wcool[CO], o.selSlot === CO)
         : '<button class="slot sock co locked" data-m="co" data-act="coInfo" aria-label="Kanzel: gesperrt, kein Co-Pilot-Sitz eingebaut"><i class="nr">Co</i></button>';
     }
@@ -117,6 +119,49 @@
       }
     }
   };
+
+  /* Wo am Rumpf eine Art von Gerät sitzt (Anteil der halben Breite bzw. der Länge ab dem Bug); die Führungslinie endet dort. */
+  const SITZ = { copilot: [0, 0.3], shield: [0.18, 0.42], armor: [0.55, 0.62], gen: [0.12, 0.6], cooler: [0.32, 0.72], repair: [0, 0.52], tractor: [0, 0.12], boost: [0.2, 0.95] };
+  /* Anordnung der Fassungen für Geräte: links und rechts vom Schiff, vom Bug zum Heck; zwei gleiche stehen sich gegenüber.
+     Reicht die Höhe, tragen sie ihren Namen (je Seite eine Spalte), sonst sind es Symbole in zwei Spalten. Alle ≥ 44 px. */
+  D.planGear = function (id, w, h) {
+    const pts = SP.gfx.SHAPES[id], list = UI.gear.places(id), S = [[], []];
+    list.forEach(function (q, i) {
+      const twin = q.slot > 0 || (list[i + 1] && list[i + 1].kind === q.kind);
+      S[twin ? q.slot % 2 : S[0].length <= S[1].length ? 0 : 1].push(q);
+    });
+    let sx = 0, top = 0, bot = 0;
+    for (let i = 0; i < pts.length; i += 2) { sx = Math.max(sx, Math.abs(pts[i])); top = Math.min(top, pts[i + 1]); bot = Math.max(bot, pts[i + 1]); }
+    (SP.SHIPS[id].mounts || []).forEach(function (m) { sx = Math.max(sx, Math.abs(m.x) + 3); });   // Ausleger ragen über den Rumpf hinaus
+    const most = Math.max(S[0].length, S[1].length), free = h - 38, ch = 44, named = most * 49 - 5 <= free, cw = named ? Math.min(124, Math.max(98, w * 0.29)) : 44, cols = named ? 1 : 2;
+    const side = cols * cw + (cols - 1) * 5 + PAD, s = Math.min(S_MAX, (h - 40) / (bot - top + 12), (w - 2 * side - 24) / (2 * sx)), cx = w / 2, cy = (h - 22) / 2 - (top + bot + 6) / 2 * s, out = [];
+    S.forEach(function (l, r) {
+      const rows = Math.ceil(l.length / cols), y0 = Math.max(4, (h - 34 - rows * ch - (rows - 1) * 5) / 2);
+      l.forEach(function (q, i) {
+        const col = i % cols, x = PAD + cw / 2 + col * (cw + 5), a = SITZ[q.kind], u = r ? 1 : -1;
+        out.push({ kind: q.kind, slot: q.slot, x: r ? w - x : x, y: y0 + ch / 2 + Math.floor(i / cols) * (ch + 5), w: cw, h: ch, r: r, ax: cx + u * a[0] * sx * s, ay: cy + (top + a[1] * (bot - top)) * s });
+      });
+    });
+    return { s: s, cx: cx, cy: cy, items: out, named: named };
+  };
+  /* Bild und Fassungen der Geräte-Ansicht */
+  function layoutGear(bay, c, id, w, h) {
+    const P = D.planGear(id, w, h);
+    bay.classList.toggle('named', P.named);
+    c.clearRect(0, 0, w, h);
+    SP.gfx.drawShip(c, id, P.cx, P.cy, P.s, IDLE);
+    P.items.forEach(function (q) {
+      const el = bay.querySelector('.gsock[data-kind="' + q.kind + '"][data-slot="' + q.slot + '"]');
+      if (!el) return;
+      el.style.left = q.x + 'px'; el.style.top = q.y + 'px'; el.style.width = q.w + 'px'; el.style.height = q.h + 'px';
+      const full = el.classList.contains('full'), col = full ? getComputedStyle(el).getPropertyValue('--tint').trim() : 'rgba(150,175,240,.55)', x0 = q.x + (q.r ? -1 : 1) * (q.w / 2 + 2);
+      c.strokeStyle = col; c.fillStyle = col; c.lineWidth = full ? 1.8 : 1.2; c.globalAlpha = full ? 0.9 : 0.7;
+      c.beginPath(); c.moveTo(x0, q.y); c.lineTo(x0 + (q.r ? -8 : 8), q.y); c.lineTo(q.ax, q.ay); c.stroke();
+      c.beginPath(); c.arc(q.ax, q.ay, full ? 4 : 3, 0, TAU); if (full) c.fill(); else c.stroke();
+    });
+    c.globalAlpha = 1;
+    return P;
+  }
 
   /* ---------- Zeichnen ---------- */
   function draw(c, id, P, w, h, bay) {
@@ -184,7 +229,7 @@
     if (!bay) return;
     const w = bay.clientWidth, h = bay.clientHeight, id = bay.dataset.ship, cv = bay.querySelector('.dock-cv');
     if (w < 60 || h < 60) return;
-    const P = D.plan(id, w, h, !!bay.querySelector('.sock.co')), dpr = Math.min(2, window.devicePixelRatio || 1);
+    const dpr = Math.min(2, window.devicePixelRatio || 1), gear = bay.classList.contains('geraete'), P = gear ? null : D.plan(id, w, h, !!bay.querySelector('.sock.co'));
     bay.querySelectorAll('.sock').forEach(function (el) {
       const q = el.dataset.m === 'co' ? P.co : P.items[+el.dataset.m];
       if (!q) return;
@@ -193,6 +238,7 @@
     cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
     const c = cv.getContext('2d');
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (gear) { layoutGear(bay, c, id, w, h); return; }
     draw(c, id, P, w, h, bay);
     bay.dataset.s = P.s;
   };

@@ -5,13 +5,16 @@
   const SP = window.SP, UI = SP.ui, toast = UI.toast, W = UI.ws;
 
   /* ---------- Ziehen und Ablegen ----------
-     Quelle (data-drag) und Ziel (data-drop) tragen "w|<Waffe>", "u|<Upgrade>", "s|<Eintrag>" (Fassung) oder "inv" (Lager).
+     Quelle (data-drag) und Ziel (data-drop) tragen "w|<Waffe>", "u|<Upgrade>", "s|<Eintrag>" (Fassung) oder "inv" (Lager);
+     Geräte "g|<Gerät>" und ihre Fassungen "f|<Art>|<Platz>" gehen an gear.js.
      Maus: ziehen. Touch im Lager: kurz gedrückt halten, dann ziehen (sonst würde das Rollen blockiert); die Schiffsbucht
      rollt nicht, dort beginnt das Ziehen sofort. */
   let dg = null;
   function onDrop(src, dst) {
     const s = SP.save, a = src.split('|'), b = dst.split('|');
     const key = function (i) { return s.slots[+i]; };
+    if (a[0] === 'g' || a[0] === 'f') { UI.gear.drop(src, dst); return; }
+    if (b[0] === 'f') return;
     if (a[0] === 'u') {                       // Upgrade auf Waffe oder belegte Fassung
       if (b[0] === 'sell') UI.bench.sellPick(src);
       else if (b[0] === 'w') W.addUp(a[1], dst.slice(2), -1);

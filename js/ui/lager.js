@@ -46,7 +46,8 @@
     if (!ICONS[id]) {
       const c = ICONS[id] = document.createElement('canvas');
       c.width = c.height = size;
-      (kind === 'w' ? SP.drawWeaponIcon : SP.drawUpIcon)(c.getContext('2d'), what, size);
+      if (kind === 'g') UI.gear.draw(c.getContext('2d'), what.split('|')[0], size, what.split('|')[1]);
+      else (kind === 'w' ? SP.drawWeaponIcon : SP.drawUpIcon)(c.getContext('2d'), what, size);
     }
     return ICONS[id];
   }
@@ -54,5 +55,6 @@
     const put = function (c, kind, what) { const x = c.getContext('2d'); x.clearRect(0, 0, c.width, c.height); x.drawImage(icon(kind, what, c.width), 0, 0); };
     root.querySelectorAll('canvas.wicon').forEach(function (c) { put(c, 'w', c.dataset.k); });
     root.querySelectorAll('canvas.uicon').forEach(function (c) { put(c, 'u', c.dataset.u); });
+    root.querySelectorAll('canvas.gicon').forEach(function (c) { put(c, 'g', c.dataset.g + '|' + c.dataset.c); });
   };
 })();
