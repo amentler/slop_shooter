@@ -60,7 +60,9 @@
     e.duck = ctx.createGain(); e.duck.connect(e.mu);
     e.out = lim;
     const sr = ctx.sampleRate, buf = ctx.createBuffer(1, sr, sr), d = buf.getChannelData(0);
-    for (let i = 0; i < sr; i++) d[i] = rnd() * 2 - 1;
+    /* Absichtlich Math.random: mit ?seed= zieht das aus dem Zufall der Simulation, und die Sollwerte der Zeitraffer-Läufe (tools/soll.txt)
+       sind so entstanden. Wer das auf rnd() umstellt, muss die Sollwerte im selben Schritt erneuern. */
+    for (let i = 0; i < sr; i++) d[i] = Math.random() * 2 - 1;
     e.noise = buf;
     return e;
   }
