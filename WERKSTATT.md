@@ -735,6 +735,43 @@ links nach rechts als Bauen, von rechts nach links als Zerlegen.
 Werkbank. Im Blatt der Waffe stehen je Upgrade-Art Zähler und die Knöpfe „+" und „−". Beim Verschmelzen, Bauen, Teilen und
 Zerlegen wandern eingebaute Upgrades zurück ins Lager; das Blatt sagt es vorher in einer Zeile.
 
+### 6.1a Vom Bauen zum Einbauen (umgesetzt)
+
+Gilt vor 6.1, wo beides sich widerspricht. Code: `js/model/einbau.js` (Handlungen), `js/ui/ergebnis.js` (Ergebnisblatt),
+`js/ui/workshop.js` (Kombinieren im Lager), Prüfungen in `js/tests/einbau.js`.
+
+**Kombinieren im Lager, zwei Tipps.** Im Detailblatt jeder Waffe steht „Kombinieren". Danach ist der nächste Tipp auf eine
+Waffe – Kachel oder Fassung am Schiff – die zweite Zutat, und es wird gebaut. Die Kacheln nennen dabei nur Bekanntes (nächste
+Stufe, entdeckte Rezepte). Ungültiges meldet „Kombination nicht möglich" und lässt die erste Zutat gewählt. Die Werkbank beim
+Händler bleibt als Weg mit Vorschau.
+
+**Ergebnisblatt.** Nach jedem Bauen (Lager, Ziehen, Werkbank, Händler) liegt das Ergebnis mit Schaden je Sekunde und Hitze
+offen da, die Hauptaktion steht darauf:
+
+| Lage | Blatt |
+|---|---|
+| eine Zutat war ausgerüstet | Das Ergebnis sitzt schon in deren Fassung, ohne Rückfrage. „Fertig" zeigt es am Schiff. |
+| eine Fassung ist frei | „Einbauen · Fassung n" (Hauptfassung zuerst, Kanzel zuletzt); die belegten Fassungen stehen klein darüber |
+| alles belegt | je Fassung eine Kachel mit der Waffe darin und Schaden, Hitze alt → neu; ein Tipp tauscht, die alte Waffe kommt ins Lager |
+| Fassung nimmt das Ergebnis nicht (aufladend in leichter Fassung) | gesperrte Kachel mit Grund |
+
+Daneben „Weiter kombinieren", „Ins Lager" und „Rückgängig". Dasselbe Blatt fragt nach dem Platz, wenn man eine Waffe aus dem
+Lager einbaut und alles belegt ist. Nach dem Einbau ist die Waffe am Schiff gewählt: dort geht es mit dem Aufwerten weiter.
+
+**Wird die Waffe in einer Fassung kombiniert**, bleibt das Ergebnis in genau dieser Fassung, auch wenn im Lager noch ein freies
+Exemplar derselben Waffe lag; das freie bleibt dann übrig.
+
+**Rücknahme** (`SP.act.undo`): Einbau und Kombinieren lassen sich zurücknehmen, solange sich an Waffen, Upgrades und Belegungen
+seither nichts geändert hat. Ein entdecktes Rezept bleibt bekannt. Käufe werden nie zurückgenommen.
+
+**Nichts geht verloren.** Jeder Schritt ist gespeichert, bevor das Blatt erscheint. Reiterwechsel, Schließen oder Neuladen lassen
+das Ergebnis im Lager.
+
+**Marke „Neu"** (`save.neu`): Gefundenes, Gekauftes und Gebautes steht im Lager vorn, bis man es antippt oder einbaut.
+
+**Platz für Eigenschaftssymbole (`WAFFEN.md`, BAU-0):** im Ergebnisblatt die Zeile `.fit-e` (heute Kurztext), auf der Kachel der
+Streifen über dem Namen.
+
 ### 6.2 Rezeptbuch
 
 ```
