@@ -284,8 +284,8 @@ R0 ─┬─ R1 ─┬─ R2 ─┬─ R6 ─┐
 |---|---|---|---|
 | R0 | Prüfwerkzeug und Vergleichswerte (läuft) | `tools/*`, `js/main.js`, `.gitignore` | R7 |
 | R1 | Daten und Modell aufteilen, Gerüst anlegen | `js/data.js`→`js/data/*`, `js/save.js`→`js/model/*`, `js/core.js`, alle Zieldateien als Gerüst, `index.html`, `js/main.js`; verschiebt `game.js` und `ui.js` | R7, Arbeit nur in `js/audio.js` |
-| R3 | Oberfläche aufteilen, Handlungen benutzen (erledigt) | `js/ui/shell.js`, `views.js`, `workshop.js`, `testpanel.js`, eine Funktion in `js/audio.js` | R2, R7 |
 | R2 | Engine und Grafik aufteilen (erledigt) | `js/game/*`, `js/gfx/*`, `js/ui/hud.js`, eine Stelle in `js/main.js` | R3, R7 |
+| R3 | Oberfläche aufteilen, Handlungen benutzen (erledigt) | `js/ui/shell.js`, `views.js`, `workshop.js`, `testpanel.js`, eine Funktion in `js/audio.js` | R2, R7 |
 | R4 | Schnittstelle Engine–Oberfläche umstellen | `js/game/core.js`, `js/ui/*`, `js/dev.js`, `js/main.js` | R6, R7 |
 | R5 | Spielwerte und Verhalten der Engine in Daten und Tabellen | `js/game/*`, `js/data/balance.js`, `ships.js`, `world.js`, `levels.js` | VFX 7, 3, 8; UI A1–A3, A5, A6; nicht mit VFX 1, 2, 4, 5, 6 |
 | R6 | Grafik: Effektsystem, Ebenen, Geschossmaler, Leistung | `js/gfx/*`, `js/data/weapons.js`, `js/model/catalog.js` (nur `look`) | R4, R7 |
