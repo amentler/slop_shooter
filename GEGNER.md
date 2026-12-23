@@ -446,7 +446,7 @@ Stand 23.12.2026. Vorgabe des Auftraggebers: Gegner und Endgegner sollen sich de
 
 ### 8.5 Wirkung von Treffern
 
-Das Feld `hit: { push, stun, root }` steht an Geschossen, Strahlen und Gegnern und wird mit dem Schaden weitergereicht (`sys.hurt(schaden, quelle)`). push = Stärke (1 = kräftig), stun und root in Sekunden. Was es bewirkt, legt `js/game/impact.js` fest (nicht Teil dieses Pakets).
+Das Feld `hit: { push, stun, root }` steht an Geschossen, Strahlen und Gegnern und wird mit dem Schaden weitergereicht (`sys.hurt(schaden, quelle)`). push = Stärke (1 = kräftig), stun und root in Sekunden. Was es bewirkt, legt `js/game/impact.js` fest: push 1 = 50 Einheiten Weg.
 
 | Angriff | Wirkung | Zeichen |
 |---|---|---|
