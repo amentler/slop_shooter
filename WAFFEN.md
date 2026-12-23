@@ -1,13 +1,21 @@
 # Waffen-Baukasten – mechanisches Modell
 
-Stand: 23.12.2026. Beschreibt den **Zielzustand** der Waffenmechanik nach den laufenden Umbauten (Umbenennungen, Fusion
-gratis, Streulauf je Stufe +2 Geschosse, Kanone/Superwaffen, Raketen entfernt – Arbeitskopie `agent-a6756e48442b01bcf`).
+Stand: 23.12.2026. Beschreibt den **Zielzustand** der Waffenmechanik: wie Bausteine zu Waffen werden, welche Eigenschaften
+eine Waffe hat, wie Fusion entscheidet, dazu Rezeptbuch, Händler, Spielstand, Formeln und Aufgaben.
 
-**Abgrenzung:** Dieses Dokument legt fest, *wie* Bausteine zu Waffen werden (Kodierung, Regeln, Rezeptbuch, Händler,
-Spielstand, Formeln, Grenzen). *Welche* Grundbausteine es gibt und was mit was was ergibt, legt `CRAFTING.md` fest (in
-Arbeit). Alle Bausteine, Namen und Zahlen der heutigen Waffen stehen hier nur als **Beispielbelegung** und sind
-austauschbar; Werte mit „(V)" sind Startwerte für das Balancing. Übernommene Zahlen aus der laufenden Arbeit: Pistole 37
-Schaden bei 1,11 Schuss/s, Scharfschützengewehr 45 bei 0,6/s, `HOMING_DMG` 0,55, `AIMING_DMG` 0,7, Superwaffen-Formel.
+**Abgrenzung:** `CRAFTING.md` legt fest, *welche* 13 Grundbausteine es gibt und *was mit was* was ergibt, samt Prüftabelle
+aller Zweier und Meisterrezepte (dort 3.10). Werte mit „(V)" sind Startwerte für das Balancing. Die Eigenschaftsregeln
+(2.6–2.10) sind mit einem Rechenmodell über alle Rezepte durchgerechnet; die Zahlen dazu stehen jeweils dabei. Im Spiel
+gemessen ist davon nichts.
+
+**Leitsätze des Auftraggebers:**
+
+1. Alle Waffen unterscheiden sich. Keine zwei haben dieselben Eigenschaften; sind es dieselben, dann in deutlich anderer Stärke.
+2. Eine Fusion bringt zusätzliche Eigenschaften, nie nur mehr Schaden.
+3. Das Ergebnis hängt von den Zutaten ab, nicht vom Weg: (a + b) + c = a + (b + c).
+4. Die Fusionsregeln sind eine Rangfolge. Was keinen Sinn ergibt, geht nicht; das Spiel meldet dann nur
+   **„Kombination nicht möglich"**, vorerst ohne Begründung und ohne Tipp.
+5. Der Spieler soll ständig vorankommen; zehn Missionen in 1–2 Stunden.
 
 Heutige Kennungen (stehen in Spielständen): `pistole`, `kanone` = Schnellfeuer, `gewehr` = Scharfschützengewehr, `streu`,
 `laser`, `blase`, `flamme`, `welle`, `drohne`, `lader` = Kanone (aufladend). Raketen gibt es endgültig nicht mehr – auch
@@ -23,177 +31,168 @@ Eine Waffe ist ein **Bauplan** mit Stufe:
 
 | Teil | Inhalt |
 |---|---|
-| Bausteine | Jeder Grundbaustein (= kaufbare/droppende Grundwaffe) kann in einem Bauplan stecken, mit **Stapelhöhe** 1–4. |
+| Bausteine | Menge verschiedener Grundbausteine. **Doppelt** steckt einer nur in den 13 benannten Meisterrezepten mit Doppelung (4.1). |
 | Nutzlast | höchstens eine eingesteckte, schwächere Waffe (eigener Bauplan + Stufe). Sie bestimmt, was die Splitter tun. |
-| Stufe | 1–10, Schaden ×1,2 je Stufe (wie bisher). |
-| Upgrades | Feuerrate, Krit je Exemplar (wie bisher). |
+| Stufe | 1–10, Schaden ×1,2 je Stufe; bei Stufe 4, 7 und 10 zusätzlich eine stärkere Eigenschaft (2.9). |
+| Upgrades | Feuerrate, Krit je Exemplar (höchstens 10 je Art). |
+| Schüsse | mit Streulauf darin 1 + 2 × Stufe (2.6.1); sonst 1 |
 
-Aus den Bausteinen **abgeleitet**, nie gewählt: Träger, Schadensart, „aufladend", Name, Icon, alle Werte.
+Aus den Bausteinen **abgeleitet**, nie gewählt: Träger, Eigenschaften mit Stärke, Schadensart, „aufladend", Name, Icon, alle
+Werte.
 
-Drei Arten von Grundbausteinen (Datenfeld `art`):
-
-| Art | bestimmt | heutige Beispiele (austauschbar) | künftig laut Auftraggeber z. B. |
-|---|---|---|---|
-| **Formgeber** (`form`) | den Träger: wie die Wirkung zum Gegner kommt | `blase` (Blase/Projektil), `laser` (Strahl), `flamme` (Kegel) – heute mit dem Stoff vermischt | Energieblase → Projektil, Energiestrahl → Strahl |
-| **Stoff** (`stoff`) | Schadensart und Zustand am Gegner; ohne Formgeber wirkt er **roh** (unfokussiert) | Feuer in `flamme`, Licht in `laser` | Licht, Feuer, Eis; Eis + Feuer = Wasser |
-| **Wirkung** (`wirkung`) | verändert Schussbild, Zielen, Folgewirkung | `kanone`, `gewehr`, `streu`, `welle`, `drohne`, `lader`; Vorschläge: markierend, abprallend, Kettenblitz | – |
-
-Ein Formgeber allein ist eine vollwertige Grundwaffe (die Startwaffe; die Pistole kann dadurch entfallen – Entscheidung
-`CRAFTING.md`).
+| Art | bestimmt | Bausteine |
+|---|---|---|
+| **Formgeber** (`form`) | den Träger: wie die Wirkung zum Gegner kommt | Energieblase, Energiestrahl, Schnellfeuer |
+| **Stoff** (`stoff`) | Schadensart und Zustand; ohne Formgeber wirkt er **roh**, in die Fläche | Licht, Feuer, Eis, Blitz |
+| **Wirkung** (`wirkung`) | Schussbild, Zielen, Folgewirkung | Streulauf, Scharfschützengewehr, Wellenlauf, Suchdrohnen, Marker, Kanone |
 
 ### 1.2 Vom Bauplan zum Waffenprofil
 
-1. **Träger** aus der Tabelle `SP.PLAN.traeger` (geordnete Regeln, erste passende gilt). Trägerarten sind eine offene Liste
-   in den Daten; jede hat Hitze je Geschoss (`SP.HEAT`), ein Flugverhalten (eine Funktion in `game/combat.js`) und einen
-   Maler (`gfx/shots.js`). Heute: Geschoss, Blase, Strahl, Flamme; neu denkbar: Feld (roher Stoff trifft alles schwach).
-2. **Schadensart** aus den Stoffen: Tabelle `SP.PLAN.misch` (Paar von Stoffen → Mischstoff, z. B. Eis + Feuer → Wasser).
-   Bleiben danach zwei Stoffe übrig, teilt sich der Schaden hälftig. Ohne Stoff: Schadensart des Formgebers (Energie).
-3. **Grundprofil:** Gibt es für die Menge der verschiedenen Bausteine einen Handeintrag (`SP.MODULES` mit `from`), gilt er
-   (heute 35 Handfusionen: Railgun, Photonengeschoss …). Sonst: Profil des Formgebers bzw. des rohen Stoffs × Faktoren der
-   übrigen Bausteine (Datenfelder, 2.1). Handeinträge sind Feinschliff, nie Voraussetzung.
-4. **Stapel, Stufe, Nutzlast, aufladend** als Regeln darauf (2.1, 2.3, 6, 7).
+1. **Fingerabdruck** (Träger + Eigenschaftsstärken) nach der Regelliste `SP.EIGEN.regeln` (2.7). Er allein entscheidet, *was*
+   die Waffe kann.
+2. **Werte:** Jede Eigenschaftsstärke hat feste Werte (2.6). Es gibt keine Sonderwerte an einzelnen Waffen vorbei am
+   Fingerabdruck.
+3. **Schaden** nach 7.1: alle Waffen mit gleich vielen Bausteinen sind über die sechs Einsatzlagen gemittelt gleich viel wert.
+4. **Handeinträge** (`SP.MODULES` mit `from`, heute 35) behalten Kennung, Name, Farbe und Aussehen und dürfen den Schaden um
+   höchstens ±10 % verschieben. Ihre Eigenschaften kommen aus denselben Regeln wie bei allen anderen.
+5. **Schadensart** aus den Stoffen (`SP.PLAN.misch`, `CRAFTING.md` 3.2). Zwei unvermischte Stoffe teilen den Schaden hälftig.
 
-Beispiel-Trägertabelle, die alle 35 heutigen Handfusionen richtig ergibt (ersetzbar durch „Formgeber bestimmt direkt"):
+Jede Trägerart hat Hitze je Geschoss (`SP.HEAT`), ein Flugverhalten (`js/game/combat.js`) und einen Maler (`js/gfx/shots.js`).
 
-| Bausteine | Träger |
+### 1.3 Fusion: die Rangfolge der Regeln
+
+Eine Bedienhandlung (A und B zusammenlegen). Die Regeln werden **von oben nach unten** geprüft; **die erste zutreffende
+entscheidet**. Stehen zwei im Widerspruch, gewinnt die höhere. Im Code ist das eine geordnete Liste (`SP.PLAN.regeln`), die
+`SP.combine` durchläuft – keine Sonderfälle an anderer Stelle.
+
+| Rang | Regel | trifft zu, wenn | Ergebnis |
+|---|---|---|---|
+| **1** | **Ergibt es Sinn?** | der Bauplan, der herauskäme, verstößt gegen ein Verbot aus 2.5: bei gleicher Stufe die Fusionsverbote, bei verschiedener Stufe die Nutzlastverbote | „Kombination nicht möglich" |
+| **2** | **Gleiches wird besser** | gleiche Stufe, und in der Summe steckt **jeder** Baustein in gerader Zahl | derselbe (halbierte) Bauplan, **Stufe +1**. Der Normalfall: zwei gleiche Waffen. |
+| **3** | **Besonderes Rezept** | gleiche Stufe, und die Summe ist ein Meisterrezept oder enthält ein Paar der Mischtabelle | dessen Eintrag: Eis + Feuer = Wasser, Sprengkopf + Energieblase = Schrapnellkopf |
+| **4** | **Verschiedenes verbindet sich** | gleiche Stufe | Fusion: Bausteine werden zusammengezählt (2.7) |
+| **5** | **Schwach steckt in stark** | verschiedene Stufen, und die stärkere Waffe explodiert (enthält die Energieblase) | die schwächere wird **Nutzlast** (2.3); eine vorhandene kommt ins Lager zurück |
+| **6** | **Sonst nichts** | alles Übrige, z. B. Laser 2 + Streulauf 1 | „Kombination nicht möglich" |
+
+Rang 1 steht oben, damit nichts Unsinniges entsteht, auch wenn eine tiefere Regel es erlauben würde. Rang 2 steht vor 3 und
+4, damit zwei gleiche immer eine Stufe geben und nie einen Stapel. Rang 5 kommt erst bei verschiedenen Stufen infrage.
+
+**Der Weg ist egal.** Für die Regeln 2–4 zählen nur die Summe der Bausteine und die Stufe. Deshalb gilt a + b = b + a und
+(a + b) + c = a + (b + c) = (a + c) + b, soweit der Weg erlaubt ist. Ein Weg darf gesperrt sein:
+
+| Zutaten (alle Stufe 1) | Wege |
 |---|---|
-| `blase` + `flamme`, ohne `laser` | Geschoss (Sprengkopf-Familie) |
-| `blase` sonst | Blase |
-| `laser` ohne `blase`, mit `kanone` | Geschoss (Impulse) |
-| `laser` ohne `blase`, ohne `kanone` | Strahl |
-| `flamme` ohne `laser`/`blase`, mit `kanone` | Geschoss |
-| `flamme` ohne `laser`/`blase`, ohne `kanone` | Flamme |
-| alles andere | Geschoss |
+| Licht, Energieblase, Streulauf | (Licht + Energieblase) + Streulauf und (Energieblase + Streulauf) + Licht ergeben beide den Photonenfächer. Licht + Streulauf geht nicht (Rang 1). |
+| Laser, Laser, Streulauf | Laser + (Laser + Streulauf) ist **nicht möglich**: Für diese Doppelung gibt es kein Meisterrezept (Rang 1). (Laser + Laser) + Streulauf ist auch nicht möglich: Stufe 2 trifft auf Stufe 1, und ein Laser explodiert nicht (Rang 6). |
+| Energieblase, Energieblase, Feuer | Energieblase + (Energieblase + Feuer) = **Schrapnellkopf**. (Energieblase + Energieblase) + Feuer ist Energieblase 2 mit Feuer als Nutzlast (Rang 5): keine Fusion, sondern Einstecken. |
+| je zweimal Energieblase und Feuer | jeder erlaubte Weg endet beim **Sprengkopf 2**: Sprengkopf + Sprengkopf; Energieblase 2 + Feuer 2; Schrapnellkopf + Feuer (Rang 2, weil dann alles doppelt ist) |
 
-### 1.3 Wie zwei Waffen zu einer werden
+**Die einzige Ausnahme** ist also die Nutzlast: Einstecken ist nicht Zusammenzählen. Sie ist jederzeit wieder ausbaubar und
+für den Spieler am Wort „einstecken" und am Mini-Icon erkennbar.
 
-Eine Bedienhandlung (A und B zusammenlegen); was geschieht, folgt eindeutig aus Bauplan und Stufe. Die Richtung ist egal.
+Durchgerechnet über alle 455 Dreier- und 1820 Vierer-Zusammenstellungen der 13 Grundbausteine gleicher Stufe: keine führt auf
+verschiedenen erlaubten Wegen zu verschiedenen Ergebnissen, und jede gültige Zusammenstellung ist auf mindestens einem Weg
+erreichbar.
 
-| | gleiche Stufe | verschiedene Stufe |
-|---|---|---|
-| **gleicher Bauplan** | **Stufe +1** (wie bisher) | **Nutzlast**: die schwächere steckt in der stärkeren |
-| **verschiedener Bauplan** | **Fusion**: Bausteine werden zusammengezählt | **Nutzlast**: die schwächere steckt in der stärkeren |
-
-- **Fusion = Zusammenzählen.** Railgun (`gewehr`+`laser`) + Photonengeschoss (`laser`+`blase`) = `gewehr`+`laser`×2+`blase`.
-  Kommt ein Baustein auf beiden Seiten vor, **stapelt** er: Sprengkopf (`blase`+`flamme`) + Energieblase =
-  `blase`×2+`flamme` („Explosion mit Schrapnell").
-- **Eindeutigkeit „zwei gleiche":** Zwei *identische* Baupläne gleicher Stufe ergeben immer die nächste Stufe, nie einen
-  Stapel. Streulauf + Streulauf = Streulauf 2. Ein Stapel entsteht nur aus *verschiedenen* Waffen. Wer
-  `blase`×2+`flamme`×2 will, legt nacheinander eine Energieblase und einen Flammenwerfer dazu.
-- **Nutzlast** geht nur, wenn die stärkere Waffe explodiert (Datenfeld `splitter` am Baustein, heute `blase`) – „nur was
-  explodiert, wirft Splitter". Sonst Meldung: „Stufen verschieden – erst angleichen (teilen oder hochstufen)". Eine
-  vorhandene Nutzlast wird getauscht.
-- Fusion kostet nichts. Fusion und Stapel werden einmal bestätigt (verbraucht Waffen, `UIUX.md` A2); Stufe und Nutzlast
-  wirken sofort.
-
-**Kosten bleiben erhalten:** Ein Bauplan mit Stapelsumme k auf Stufe n enthält k · 2^(n−1) Grundwaffen der Stufe 1, eine
-Nutzlast mit Summe j auf Stufe m weitere j · 2^(m−1). Nichts geht verloren (Anschluss an `BALANCE.md` 6).
+**Kosten, Upgrades, Nutzlast:** Fusion kostet nichts. Eingebaute Feuerrate- und Krit-Upgrades **gehen mit**: Sie werden je Art
+zusammengezählt, was über 10 hinausgeht, kommt ins Lager. Das ist auf jedem Weg gleich und nimmt dem Spieler nie etwas weg.
+Eine Nutzlast wandert bei jeder Fusion ins Lager zurück. Ein Bauplan mit k Bausteinen (doppelte zählen zweimal) auf Stufe n
+enthält k · 2^(n−1) Grundwaffen, eine Nutzlast weitere j · 2^(m−1); nichts geht verloren.
 
 ### 1.4 Zerlegen – die Umkehrung
 
 | Handlung | Ergebnis |
 |---|---|
-| Teilen | Stufe n → zwei Exemplare Stufe n−1 (wie bisher) |
-| Baustein herauslösen | Der Spieler wählt einen Baustein: ein Stapel davon kommt als Grundwaffe gleicher Stufe heraus, der Rest bleibt eine Waffe. Ersetzt das heutige „Zerlegen". |
-| Nutzlast ausbauen | Nutzlast liegt wieder als eigene Waffe im Inventar; kostenlos, jederzeit |
+| Teilen | Stufe n → zwei Exemplare Stufe n−1 |
+| Baustein herauslösen | Der Spieler wählt einen Baustein: Er kommt als Grundwaffe gleicher Stufe heraus, der Rest bleibt eine Waffe. Fällt der Formgeber weg, kommen Richtwirkungen und unverbundene Stoffe einzeln mit heraus – jeder Rest ist gültig. |
+| Nutzlast ausbauen | Nutzlast liegt wieder als eigene Waffe im Lager; kostenlos, jederzeit |
 
-Wie die Upgrades wandert auch die Nutzlast bei Stufe, Teilen, Fusion und Herauslösen zurück ins Inventar (vorhandenes
-Muster `takeStripped`). Alle Ausschlüsse sind **Paar-Regeln** (`SP.PLAN.bann`), damit jeder Rest eines gültigen Bauplans
-wieder gültig ist. Das ist eine Auflage an `CRAFTING.md`.
+Upgrades bleiben am größten Teil; passt etwas nicht, liegt es im Lager.
 
 ### 1.5 Obergrenzen (`SP.PLAN`, alle (V))
 
 | Grenze | Wert | Zweck |
 |---|---|---|
 | verschiedene Formgeber / Stoffe (nach Mischen) / Wirkungen | 2 / 2 / 3 | Lesbarkeit von Name und Verhalten |
-| Stapelhöhe | 4 (Wirkungen 3) | |
-| Stapelsumme des Bauplans | 8 | Kosten 8 · 2^(n−1) bremsen ohnehin |
-| Nutzlast | 1 Ebene; Stapelsumme ≤ 4; nicht aufladend; keine eigene Nutzlast; Stufe < Stufe des Trägers | keine Verschachtelung |
-| Geschosse je Salve | 15 (laufend, `SP.STREU.max`) | Rechenlast, Lesbarkeit |
+| doppelte Bausteine | nur in den 13 Meisterrezepten mit Doppelung, höchstens zweifach | jede Doppelung bleibt eine eigene Waffe mit Namen; sonst liefe sie mit der einfachen zusammen (2.8) |
+| Bausteine zusammen | 8 | |
+| Eigenschaftspunkte | 4 / 7 / 10 / 13 / 15 bei 1 / 2 / 3 / 4 / 5 und mehr Bausteinen, +2 für eine Doppelung, +1 je Meisterung. Gekürzt wird nur, was zwei Bausteine doppelt mitbringen; gestrichen wird dafür nichts (2.7) | keine Eigenschaft türmt sich durch viele Zutaten auf |
+| Nutzlast | 1 Ebene; höchstens 4 Bausteine; nicht aufladend; keine eigene Nutzlast; Stufe < Stufe des Trägers | keine Verschachtelung |
+| Schüsse je Salve | 1 + 2 × Stufe mit Streulauf (3 bis 21), Nova-Kranz 2 mehr (höchstens 23); **gezeichnet und geprüft** werden höchstens 9 Objekte je Salve, der Rest fliegt gebündelt (2.6.1) | der Zuwachs endet nie, die Rechenlast schon |
 | Splitter | je Explosion ≤ 12, je Salve zusammen ≤ 24 (Mindestzahl 2 je Explosion); 0,45 s Lebensdauer; werfen selbst keine Splitter; treffen das auslösende Ziel nicht | keine Kettenreaktion |
 | eigene Geschosse gleichzeitig | 260; darüber entstehen keine Splitter, ihr Schaden wird der Explosion als Flächenschaden zugeschlagen | Handy-Leistung |
-| Abpraller / Kettensprünge je Geschoss | 6 / 4 | |
-| Dauerschaden-Zuwachs durch Stapel | ≤ +10 % je Zusatzstapel, ≤ +60 % gesamt | Stapel bringen Wirkungsart, nicht rohen Schaden |
+| Dauerschaden durch Doppelung | ×1,08 | Doppeltes bringt Eigenart, nicht rohen Schaden |
 | Anfälligkeit × Zustände am Gegner | Gesamtfaktor 0,25–3 | kein Einschuss-Boss durch Elemente |
 
 ---
 
-## 2. Bausteine, Schadensarten, Zustände
+## 2. Bausteine, Eigenschaften, Zustände
 
 ### 2.1 Datenfelder eines Grundbausteins
 
-Jeder Grundbaustein ist ein Eintrag in `js/data/weapons.js`; neue Bausteine brauchen keinen Programmcode, solange sie
-vorhandene Verhaltensarten nutzen.
+Ein Eintrag je Grundbaustein in `js/data/weapons.js`; neue Bausteine brauchen keinen Programmcode, solange sie vorhandene
+Eigenschaften nutzen.
 
 | Feld | Bedeutung |
 |---|---|
 | `art` | `form`, `stoff` oder `wirkung` |
-| `m` | Profil als Grundwaffe allein auf Stufe 1 (Faktoren zum Grundschuss `WEAPON_BASE`, wie heute) |
-| `f` | Faktoren in einer Fusion (Stapel 1), wenn kein Handeintrag gilt: Schaden, Schussfolge, Tempo, Hitze, Zuschläge (Geschosse, Durchschlag …) |
-| `st` | Wirkung je weiterem Stapel und Höchstzahl; Auflage: Dauerschaden ≤ +10 % |
-| `nutz` | was Splitter tun, wenn der Baustein in der Nutzlast steckt |
-| `ziel` | Zielart: `geschick`, `markersuchend`, `selbst` (zielt selbst), `such` (zielsuchend) – setzt den Zielfaktor (7.1) |
-| `schaden`, `zustand` | nur Stoffe: Schadensart und Zustand, den Treffer auflegen (2.4) |
-| `splitter` | Baustein lässt die Waffe explodieren und kann Nutzlast tragen |
-| `lade` | Baustein macht die Waffe aufladend (6) |
-| `price`, `unlock`, `color`, `look` | wie heute |
+| `eig` | Beiträge zu den Eigenschaften: `{ leit: ['brand', 2], neben: { expl: 1 } }` (2.2) |
+| `doppel` | welche Eigenschaften der doppelte Baustein hebt (2.2) |
+| `rang` | Platz in der festen Rangfolge der Bausteine (2.7) |
+| `nutz` | was Splitter tun, wenn der Baustein in der Nutzlast steckt (2.3) |
+| `schaden`, `zustand` | nur Stoffe: Schadensart und Zustand (2.4) |
+| `price`, `unlock`, `color`, `look`, `pre` | wie heute; `pre` = Vorsilbe im Namen |
 
-### 2.2 Beispielbelegung mit den heutigen Waffen (austauschbar)
+### 2.2 Was jeder Baustein mitbringt
 
-Stufe 1, Vanguard, ohne Upgrades und Krit.
+**Leiteigenschaft** = seine Handschrift. **Nebeneigenschaften** werden zuerst schwächer, wenn es eng wird. Beide bleiben in jeder
+Fusion erhalten; einzige Ausnahme ist das Mischen von Feuer und Eis (2.7).
 
-| Grundwaffe (id) | Eigenschaft | Treffer × Schuss/s | DPS | Hitze/s | Zielart |
+| Rang | Baustein | Leiteigenschaft | Neben | doppelt bringt | als Nutzlast: Splitter … |
 |---|---|---|---|---|---|
-| Pistole (keine Zutat) | – | 37 × 1,11 | 41 | 5,1 | Geschick |
-| Schnellfeuer (`kanone`) | Schussfolge | 6,2 × 5,7 | 35 | 9,7 | Geschick |
-| Scharfschützengewehr (`gewehr`) | zielt selbst (Umkreis 200), Durchschlag 1, schnell | 45 × 0,6 | 27 | 4,1 | selbst |
-| Streulauf (`streu`) | Mehrfachschuss (3) | 3 × 6 × 3 | 54 | 15,3 | Geschick |
-| Laser (`laser`) | Strahl: trifft sofort | 12,5 × 3 | 38 | 9,0 | Geschick |
-| Energieblase (`blase`) | groß, langsam, explodierend (Radius 24) | 16 × 2,4 | 38 | 6,7 | Geschick |
-| Flammenwerfer (`flamme`) | setzt in Brand, Kegel, kurz | 3 × 15 + Brand 6/s | 45 | 9,0 | Geschick |
-| Wellenlauf (`welle`) | Sinusbahn | 8,5 × 3,9 | 33 | 6,6 | Geschick |
-| Suchdrohnen (`drohne`) | zielsuchend | 8,5 × 2,1 | 18 | 3,6 | such |
-| Kanone (`lader`) | aufladend, großes Geschoss | 120 je Ladung, 2,6 s | 47 | 6,6 | Geschick, von Hand |
-| *Vorschlag* Marker (`marker`) | markierend: Ziel nimmt 6 s lang +20 % Schaden von allem | 22 × 1,2 | 26 | 3,1 | Geschick |
-| *Vorschlag* Querschläger (`prall`) | abprallend: 2 Abpraller an Rand, Gelände, Gegnern, je −25 % | 15 × 2,25 | 34 | 4,2 | Geschick |
-| *Vorschlag* Blitzspule (`blitz`) | Kettenblitz: springt auf 2 Gegner im Umkreis 110, je 60 % | 14 × 2,1 | 29 | 4,5 | Geschick |
-| *Vorschlag* Eis (Stoff) | verlangsamend/einfrierend (Zustand „kalt", 2.4) | 12 × 2,7 | 32 | 5,0 | Geschick |
+| 1 | Kanone (`lader`) | Aufladen 1 | Größe 2 | nicht erlaubt | nicht erlaubt |
+| 2 | Marker (`marker`) | Markieren 2 | Tempo 1 | Markieren, Tempo | markieren 3 s |
+| 3 | Suchdrohnen (`drohne`) | Zielsuche 2 | Explosion 1 | Zielsuche, Explosion | suchen ihr Ziel (×0,55) |
+| 4 | Scharfschützengewehr (`gewehr`) | Selbstzielen 2 | Durchschlag 1, Tempo 1 | Selbstzielen, Durchschlag | zielen beim Entstehen (Umkreis 120, ×0,7) |
+| 5 | Streulauf (`streu`) | Streuung 2 (steigt mit der Schusszahl, 2.6.1) | Splitter 1 | Splitter +2, dazu 2 Schüsse | +4 Splitter, gleicher Gesamtschaden |
+| 6 | Wellenlauf (`welle`) | Pendeln 2 | Durchschlag 1 | Pendeln, Durchschlag | fliegen in Spiralen |
+| 7 | Blitz (`blitz`) | Kettenblitz 2 | Selbstzielen 1 | Kettenblitz, Selbstzielen | springen einmal über |
+| 8 | Eis (`eis`) | Kälte 2 | Splitter 1 | Kälte, Splitter | verlangsamen |
+| 9 | Feuer (`flamme`) | Brand 2 | Explosion 1 | Brand, Explosion | setzen in Brand |
+| 10 | Licht (`licht`) | Durchschlag 2 | Blenden 1, Tempo 1 | Durchschlag, Blenden | doppelt so schnell, Durchschlag 2 |
+| 11 | Energiestrahl (`strahl`) | Bohren 2 | Reichweite 1 | Bohren, Größe (Breite) | kurze Strahlstiche (Reichweite 80) |
+| 12 | Energieblase (`blase`) | Größe 2 | Explosion 1 | Splitter +2 (**Schrapnell**); gibt es schon Splitter: Splitter +1, Explosion +1 | einfache Splitter |
+| 13 | Schnellfeuer (`kanone`) | Takt 2 | Tempo 1 | Takt, Tempo | kommen in zwei Wellen (0 s, 0,2 s) |
 
-Pistole 1 (37 Schaden) in Mission 1: ein Treffer für Drohne 7, Scherbe 5, Mine 6, Kamikaze 10, Stachel 10, Querläufer 14,
-Jäger 20, Meteorit 26, Schütze 36; zwei für Spalter 40, Bollwerk 44, Minenleger 55, Geschütz 60; drei für Panzer 110; fünf
-für das Brutschiff 150 – „fast alles mit einem Treffer, die Dicken 2–3". Entfällt die Pistole, übernimmt die Startwaffe
-(Formgeber allein) dieses Profil.
+Doppelt kommen heute nur Feuer, Eis, Blitz, Streulauf, Scharfschützengewehr, Suchdrohnen, Energieblase, Energiestrahl und Schnellfeuer vor
+(13 Meisterrezepte, 4.1); die übrigen Einträge der Spalte „doppelt bringt" stehen für spätere bereit.
 
-**Projektilgeschwindigkeit** ist ein Wert jedes Bauplans, kein Baustein: Strahl = sofort; Geschosstempo = 560 × Profil ×
-Bausteinfaktoren, begrenzt auf 250–1500. Schnell = leicht zu treffen; langsame Träger bekommen dafür Größe und Fläche.
+Mischstoffe ersetzen ihre beiden Stoffe, stehen auf dem Rang des höheren und **behalten deren Eigenschaften** in schwächerer Form:
 
-Fusion, Stapel, Nutzlast (Felder `f`, `st`, `nutz`) am Beispiel:
+| Mischstoff | Leiteigenschaft | Neben | verschwindet |
+|---|---|---|---|
+| Wasser (Feuer + Eis) | Nässe 2 | Größe 1, Explosion 1, Splitter 1 | Brand und Kälte: Feuer und Eis löschen sich aus |
+| Plasma (Feuer + Blitz) | Schmelzen 2 | Brand 1, Kettenblitz 1, Explosion 1, Selbstzielen 1 | nichts |
+| Kristall (Eis + Licht) | Abprallen 2 | Splitter 1, Kälte 1, Durchschlag 1, Blenden 1, Tempo 1 | nichts |
+| Dampf (doppeltes Feuer + Eis) | Wolke 2 | Blenden 1, Nässe 1, Größe 1, Explosion 1, Splitter 1 | Brand und Kälte |
 
-| Baustein | in Fusion (Stapel 1) | je weiterem Stapel | als Nutzlast: Splitter … | Hitze |
-|---|---|---|---|---|
-| `kanone` | Schussfolge hoch (Handprofil) | Schussfolge ×1,25, Schaden je Schuss ×0,88 | kommen in zwei Wellen (0 s, 0,2 s) | ×1,10 je s |
-| `gewehr` | zielt beim Abfeuern selbst | Umkreis +60, Durchschlag +1, Tempo +15 %, Schaden ×1,05 | zielen beim Entstehen (Umkreis 120, ×0,7), Durchschlag 1 | ×1,05 |
-| `streu` | 3 Geschosse | +2 Geschosse, Salvenschaden ×1,08; zusätzlich je **Stufe** +2 (laufend); höchstens 15 | +2 Splitter (gleicher Gesamtschaden) | Salve ×1,08 |
-| `laser` | Strahl bzw. schnelles Geschoss | Strahl: Breite +40 %, Schaden ×1,08. Geschoss/Blase: Tempo +30 %, Durchschlag +2 | doppelt so schnell, Durchschlag 2 | ×1,10 |
-| `blase` | Explosion | Stapel 2: Radius +35 % und **Schrapnell** (6 einfache Splitter, zusammen 25 % des Treffers); danach Radius +20 %, +2 Splitter, +5 Prozentpunkte | explodieren (Radius 40) | ×1,10 |
-| `flamme` | Brand | Brand je s ×1,5, Dauer +1 s; Kegel: Reichweite +15 % | setzen in Brand | ×1,10 |
-| `welle` | Schaden ×1,15; pendelt/schwenkt | Ausschlag +30 %, abwechselnd links/rechts, Schaden ×1,08 | fliegen in Spiralen | ×1 |
-| `drohne` | Geschoss/Blase: zielsuchend ×0,55, Tempo ×0,75. Strahl/Flamme: richtet sich aus ×0,7 | Wendigkeit +50 %, Tempo +15 %, Schaden ×1,05 | suchen ihr Ziel (×0,55) | ×1 |
-| `marker` | Schaden ×0,85; direkte Treffer markieren. Mit `drohne`: **markersuchend** – lenkt nur auf Markierte, dafür ×0,85 statt ×0,55 | Dauer +3 s, Bonus +5 Prozentpunkte (20/25/30 %) | markieren 3 s | ×1 |
-| `prall` | Schaden ×0,9; 2 Abpraller | +2 Abpraller, Schaden ×1,05 | prallen einmal ab | ×1,10 |
-| `blitz` | Schaden ×0,8; 2 Sprünge zu 60 % | +1 Sprung, Umkreis +20 | springen einmal über | ×1,25 |
-| Eis | Schaden ×0,85; Zustand „kalt" | Verlangsamung +10 Prozentpunkte, Kälteaufbau ×1,5 | verlangsamen | ×1,10 |
-| `lader` | Superwaffe des übrigen Bauplans (6) | Ladung +35 % (Ladezeit ×1,2) | nicht erlaubt | siehe 6 |
-| Startwaffe | – | – | einfache Splitter (billigste Nutzlast) | – |
+Kommt zu Wasser oder Dampf Licht oder Blitz hinzu, bleibt das zuvor mögliche Gemisch als Spur erhalten: mit Licht Abprallen 1, mit
+Blitz Schmelzen 1. So verliert Prallkugel + Flammenwerfer das Abprallen nicht.
+
+Steckt ein gemischter Stoff doppelt darin, bringt der Überschuss seine Doppelungspunkte: doppeltes Eis + Feuer ist kaltes
+Wasser (Nässe 2, Kälte 1). Ausnahme Dampf: Das zweite Feuer ist dort verbraucht.
 
 ### 2.3 Nutzlast und Splitter
 
-- Jede Explosion des Trägers wirft Splitter: 4 bei Stapel 1 des explodierenden Bausteins, dann 6 / 8 / 10, begrenzt nach
-  1.5. Ohne Nutzlast gibt es Splitter erst ab Stapel 2 (einfaches Schrapnell).
+- Jede Explosion eines Trägers mit Nutzlast wirft mindestens 8 Splitter (Splitter 2); ohne Nutzlast entscheidet die
+  Eigenschaft Splitter (2.6).
 - **Nutzlastanteil** q = 0,5 × 1,2^−(n−1−m) (n = Stufe des Trägers, m = Stufe der Nutzlast): eine Stufe darunter tragen die
   Splitter zusammen 50 % des Trefferschadens, jede Stufe tiefer ÷1,2. Schaden je Splitter = Treffer × q ÷ Splitterzahl.
   Der Schaden hängt am Träger; die Nutzlast bestimmt **Verhalten**, Schadensart und Zustand der Splitter (Feld `nutz`).
-- Sprengkopf 2 ◂ Sprengkopf 1 = „Explosionskopf mit explosiven Schrapnellen" (4 Splitter, jeder explodiert und zündet).
+- Im Fingerabdruck zählt eine Nutzlast als Splitter 2 und dazu +2 auf die Eigenschaft ihres ranghöchsten Bausteins, höchstens
+  3. Diese Punkte gelten nur für die Splitter und werden mit einem kleinen „◂" gezeigt. Meisterrezepte mit Nutzlast haben
+  einen eigenen Eintrag (`CRAFTING.md` 3.10).
+- Sprengkopf 2 ◂ Sprengkopf 1 = **Splittersprengkopf** mit explosiven Schrapnellen.
 - Gegen ein Einzelziel bringt eine Nutzlast nichts; sie ist die Schwarm-Ausbaustufe von Explosivwaffen.
 
 ### 2.4 Schadensarten, Zustände, Anfälligkeit (alles Datenfelder)
@@ -211,124 +210,304 @@ Zwischengegner frieren nie ein und werden halb so stark verlangsamt. Auflage an 
 Gegnermischung einer Mission gemittelt liegt die Anfälligkeit jeder Schadensart zwischen 0,9 und 1,15 – Elemente belohnen
 die passende Wahl, sperren aber keine Waffe aus.
 
-### 2.5 Ausschlüsse (`SP.PLAN.bann`: Paar + Meldungstext)
+### 2.5 Verbote (`SP.PLAN.bann`: Muster + interner Grund)
 
-| Ausschluss (Beispiel) | Meldung |
+Alle Verbote gehören zu Rang 1. **Der Spieler sieht immer nur „Kombination nicht möglich"**, es wird nichts verbraucht. Der
+Grund ist eine interne Kennung für Selbsttests und den Entwicklermodus.
+
+| Grund (intern) | verboten ist | gilt für |
+|---|---|---|
+| `form` | Streulauf, Scharfschützengewehr, Wellenlauf, Suchdrohnen oder Marker zusammen mit einem Stoff **ohne** Formgeber (was schon in die Fläche wirkt, lässt sich nicht streuen, lenken oder zielen) | Fusion |
+| `verbinden` | zwei Stoffe, die sich nicht mischen, **ohne** Formgeber | Fusion |
+| `leine` | Energieblase + Energiestrahl (Energieleine) mit Streulauf, Scharfschützengewehr, Wellenlauf, Suchdrohnen oder Marker: Die Leine hängt am Schiff | Fusion |
+| `marker` | Marker mit etwas anderem als Energieblase, Scharfschützengewehr, Suchdrohnen | Fusion |
+| `formen`, `stoffe`, `wirkungen`, `summe` | Grenzen aus 1.5 überschritten | Fusion |
+| `doppelt` | ein Baustein mehrfach, ohne dass der Bauplan in `SP.REZEPTE.meister` steht | Fusion |
+| `max` | Ergebnis über Stufe 10 | Fusion |
+| `nutzlast` | aufladende Nutzlast, Nutzlast mit eigener Nutzlast oder mehr als vier Bausteinen | Nutzlast |
+
+Geprüft wird immer der Bauplan **nach** dem Zusammenfassen: Sprengkopf + Sprengkopf ist Sprengkopf 2, keine verbotene Doppelung.
+
+Verbote sind Eigenschaften der **Summe**, nicht des Wegs. Deshalb bleibt die Fusion wegunabhängig.
+
+### 2.6 Die 21 Eigenschaften und ihre Stärken
+
+Jede Eigenschaft hat Stärke 0–3. Jede Stufe davon muss im Flug sichtbar sein. Werte (V), auf Waffenstufe 1:
+
+| Gruppe | Eigenschaft (Feld) | ● | ●● | ●●● |
+|---|---|---|---|---|
+| Treffen | **Selbstzielen** (`ziel`): richtet sich beim Abfeuern aus | Umkreis 120 | 200 | 300 |
+| | **Zielsuche** (`such`): lenkt im Flug nach; Strahl biegt sich | träge, 2,5 rad/s | 4,2 rad/s | 7 rad/s, wechselt nach dem Treffer das Ziel |
+| | **Streuung** (`streu`): Schüsse im Fächer, je Waffenstufe 2 mehr (2.6.1) | 2 | 3–7 | ab 9 |
+| | **Pendeln** (`pendel`): Schlangenbahn, Strahl schwenkt | Ausschlag 24 | 45 | 70 |
+| Durchdringen und Ausbreiten | **Durchschlag** (`durch`): weitere Ziele | 1 | 3 | alle |
+| | **Explosion** (`expl`): Radius | 30 | 50 | 75 |
+| | **Splitter** (`split`): beim Einschlag, zusammen Anteil des Treffers | 4 / 20 % | 8 / 30 % | 12 / 40 % |
+| | **Kettenblitz** (`kette`): Sprünge zu je 60 %, Umkreis | 1 / 90 | 2 / 110 | 4 / 140 |
+| | **Abprallen** (`prall`): an Rand, Gelände, Gegner, je −25 %; Strahlen brechen | 1 | 2 | 4 |
+| | **Wolke** (`wolke`): bleibt am Einschlag, Dauer / Radius | 1,5 s / 30 | 2,5 s / 45 | 4 s / 65 |
+| Zustand | **Brand** (`brand`): Schaden je s über 3 s | 4 | 8 | 14 |
+| | **Kälte** (`kalt`): Tempo, friert ein | −15 %, nie | −30 %, 4. Treffer | −45 %, 2. Treffer |
+| | **Nässe** (`nass`): Rückstoß / Dauer des Zustands | 20 px / 3 s | 40 px / 5 s | 80 px / 8 s |
+| | **Schmelzen** (`schmelz`): Anteil durch geschlossene Schilde | 25 % | 50 % | 75 % |
+| | **Blenden** (`blend`): Schüsse streuen / Dauer | ±15°, 1 s | ±30°, 2,5 s | ±45°, 4 s |
+| | **Markieren** (`mark`): Schaden aller Waffen / Dauer | +10 %, 4 s | +20 %, 6 s | +30 %, 9 s |
+| Körper | **Bohren** (`bohr`): Zuwachs je s auf demselben Ziel / Deckel | +8 % / +25 % | +15 % / +50 % | +25 % / +80 % |
+| | **Takt** (`takt`): Schussfolge bei kleineren Treffern | ×1,5 | ×2 | ×2,8 |
+| | **Größe** (`gross`): Geschoss, Strahlbreite, Fläche | ×1,4 | ×2 | ×3 |
+| | **Tempo** (`tempo`): Geschoss; bei Strahl, Leine und Fläche heißt sie **Reichweite** | ×1,4 · 75 % des Felds | ×2 · 90 % | ×2,6 · ganz |
+| | **Aufladen** (`lade`): Ausbaustufe der Superwaffe (6) | 1 | 2 | 3 |
+
+Ohne Tempo fliegt ein Geschoss 560 (Kugel 360), ohne Reichweite endet ein Strahl bei 60 % der Feldhöhe. Bohren, Takt und
+Aufladen ändern die Verteilung des Schadens, nicht die Summe; das rechnet 7.1 ein.
+
+**Jede Eigenschaft bedeutet auf jedem Träger etwas** – deshalb muss keine wegfallen, wenn eine Waffe zum Strahl oder zur Fläche wird:
+
+| Eigenschaft | auf dem Strahl | auf der Fläche (Feld, Kegel, Aura) |
+|---|---|---|
+| Explosion, Splitter | am Auftreffpunkt, höchstens alle 0,5 s | wenn ein Gegner darin zerstört wird: Er verpufft bzw. zerspringt |
+| Durchschlag | trifft weitere Ziele in der Spalte | wirkt durch Schilde und Deckung hindurch: 25 / 50 / 100 % |
+| Abprallen, Kettenblitz, Wolke | vom Auftreffpunkt aus | vom getroffenen Gegner aus |
+
+**Fingerabdruck** = Träger + Stärken, z. B. Photonengeschoss: *Kugel · Durchschlag 2 · Größe 2 · Blenden 1 · Tempo 1 · Explosion 1*.
+
+#### 2.6.1 Streulauf: jede Stufe zwei Schüsse mehr, ohne Ende
+
+Vorgabe: Streulauf + Streulauf bringt mit **jeder** Verschmelzung zwei Schüsse mehr. Es gibt keinen Deckel; heute endet der Zuwachs ab
+Stufe 7 bei 15.
+
+| Regel | Festlegung |
 |---|---|
-| Startwaffe/Pistole als Zutat, solange es sie als eigene Waffe gibt | „Die Grundwaffe lässt sich stufen, bestücken und als Nutzlast einstecken." |
-| `prall` + Strahl- oder Kegel-Formgeber, `prall` + `drohne` | „Strahlen und Flammen prallen nicht ab." / „Ein suchendes Geschoss prallt nicht ab." |
-| Grenzen aus 1.5 überschritten | „Mehr passt in diese Waffe nicht." |
-| Nutzlast ohne explodierenden Baustein | „Nur was explodiert, kann Splitter werfen." |
-| Nutzlast aufladend, mit eigener Nutzlast oder Stapelsumme > 4 | „Zu groß für eine Nutzlast." |
+| Schüsse x | **1 + 2 × Stufe** für jede Waffe, in der ein Streulauf steckt, auch in Fusionen und bei Strahlen. Den Streulauf hineinzufusionieren bringt ebenfalls 2 je Stufe (Photonengeschoss 1 → Photonenfächer 3 Kugeln; auf Stufe 4 neun). Zweiter Streulauf (nur Nova-Kranz): 2 mehr. |
+| Hitze | x Schüsse = **x-fache Hitze je Salve**, ohne Ausnahme für Zusatzschüsse |
+| Salvenfolge | × x^−0,65 gegenüber derselben Waffe mit einem Schuss, nie unter 0,5 Salven je s (Strahlen: Trefferfolge, ohne Untergrenze). Hitze je Sekunde wächst dadurch nur mit x^0,35. Ohne diese Bremse käme Stufe 10 auf das Siebenfache der Hitze von Stufe 1 und wäre auf keinem Schiff zu kühlen. |
+| Schaden | Dauerschaden wie bei jeder Waffe ×1,2 je Stufe (7.1). Der einzelne Schuss wird dabei **nie schwächer**. |
+| Stärke der Streuung | folgt der Schusszahl: ●● bei 3–7, ●●● ab 9 (Stufe 4). Die Meisterung hebt deshalb nie die Streuung, sondern zusätzlich eine andere Eigenschaft. |
+| Aufladend | Schüsse nach derselben Formel; der Faktor der Ausbaustufe auf die Geschosszahl (6) entfällt dort. |
+| Fächer | wird mit x breiter, höchstens 1,1 rad; mehr Schüsse machen ihn danach dichter |
 
-Gegensätzliche Stoffe werden nicht ausgeschlossen, sondern gemischt (Eis + Feuer = Wasser, 1.2). Aufladend geht mit jeder
-Waffe. **Reserve** (nicht eingeplant): abstandsabhängig, verweilend, seitwärts feuernd, speichernd, schildbrechend,
-Geschosse abfangend – jede wäre ein weiterer Wirkungs-Baustein mit einer Datenzeile.
+| Streulauf, Stufe | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Schüsse | 3 | 5 | 7 | 9 | 11 | 13 | 15 | 17 | 19 | 21 |
+| Salvenfolge | 1 | 0,72 | 0,58 | 0,49 | 0,43 | 0,39 | 0,35 | 0,32 | 0,30 | 0,28 |
+| Schaden je Schuss | 1 | 1,00 | 1,07 | 1,18 | 1,32 | 1,49 | 1,70 | 1,95 | 2,25 | 2,61 |
+| Hitze je s | 1 | 1,20 | 1,35 | 1,47 | 1,58 | 1,67 | 1,76 | 1,84 | 1,91 | 1,98 |
+
+Der Streulauf heizt heute 15,3/s, auf Stufe 10 also rund 30/s – mehr als jede andere Einzelwaffe. Das ist sein Preis; ein Schiff mit
+gutem Kühler trägt ihn.
+
+**Flüssig am Handy:** Eine Salve besteht aus höchstens **9 Objekten**. Darüber fliegen Schüsse in Bündeln zu zweit und zu dritt: ein
+Objekt, eine Trefferprüfung, Schaden × Zahl, aber ein vorab gezeichnetes Bild, in dem jeder Schuss einzeln zu sehen ist. Bündel
+entstehen von der Mitte nach außen und immer symmetrisch (Stufe 5: 11 Schüsse = 7 einzelne und 2 Paare). Explosion, Splitter und Krit
+gelten je Bündel. Bei niedriger Grafikstufe oder mehr als 260 eigenen Geschossen sind es 5 Objekte mit bis zu 5 Schüssen; am
+Schaden ändert sich nichts. Strahlen zeichnen höchstens 5 entsprechend breitere Linien.
+
+### 2.7 Vererbung: die Rangfolge der Eigenschaften
+
+Berechnet wird immer aus dem ganzen Bauplan, nie aus den Zwischenwaffen. Haupt- und Nebenzutat nach Reihenfolge gibt es nicht;
+wo einer weichen muss, entscheidet der **feste Rang der Bausteine** aus 2.2 (1 = setzt sich durch). Auch diese Liste
+(`SP.EIGEN.regeln`) wird von oben nach unten abgearbeitet; was eine höhere Regel festlegt, ändert eine tiefere nicht mehr.
+
+| Rang | Regel | Inhalt |
+|---|---|---|
+| **E1** | Sondereintrag | Steht der Bauplan in `SP.EIGEN.sonder`, werden die genannten Eigenschaften auf mindestens diese Stärke **angehoben**; alles andere kommt aus den Regeln. Ein Sondereintrag nimmt nie etwas weg. Es gibt ihn für zwölf Meisterrezepte (`CRAFTING.md` 3.10), den Blendblitz (Blenden 3) und eine Trennung (2.8). |
+| **E2** | Träger | Energieblase + Energiestrahl → Leine; Energieblase → Kugel; Schnellfeuer → Geschoss (auch mit Energiestrahl: der Takt zerhackt ihn); Energiestrahl → Strahl; nur Stoff → Fläche (Feld, Kegel, Aura); sonst Geschoss. **Kugel schlägt Geschoss schlägt Strahl.** |
+| **E3** | Mischen | Wasser vor Plasma vor Kristall. Der Mischstoff ersetzt die Beiträge seiner Stoffe nach 2.2 und trägt sie schwächer weiter. |
+| **E4** | Zusammenzählen | Gleiche Eigenschaften addieren sich, höchstens 3. Streuung zählt nicht mit, sie folgt der Schusszahl (2.6.1). |
+| **E5** | Gegensätze | Diese Paare haben zusammen höchstens 4: Durchschlag–Explosion, Zielsuche–Durchschlag, Zielsuche–Tempo, Takt–Größe. Es weicht die Nebeneigenschaft, sonst der tiefere Rang – **nie unter 1**. |
+| **E6** | Überlappung kürzen | Budget 4 / 7 / 10 / 13 / 15 Punkte. Liegt die Summe darüber, sinkt, was mehrere Bausteine zugleich mitbringen, bis auf den höchsten Einzelbeitrag; der tiefste Rang zuerst, bei Gleichstand die Reihenfolge aus 2.2. Reicht das nicht, bleibt die Summe darüber. |
+| **E7** | Doppelung (Meisterrezepte) | +2 Punkte nach Spalte „doppelt bringt". Ist eine Eigenschaft voll oder durch E5 gesperrt, geht der Punkt an die ranghöchste andere, die Platz hat. |
+| **E8** | Meisterung | +1 bei Stufe 4, 7 und 10 (2.9). |
+
+Rechenbeispiel Laser + Scharfschützengewehr = **Railgun** (`gewehr`, `strahl`, `licht`): Träger Strahl. Beiträge:
+Selbstzielen 2, Durchschlag 1 + 2 = 3, Tempo 1 + 1 + 1 = 3, Bohren 2, Blenden 1 = 11 Punkte; erlaubt sind 10. Durchschlag bringen
+zwei Bausteine mit, er sinkt auf 2. Ergebnis: **Reichweite 3 · Selbstzielen 2 · Durchschlag 2 · Bohren 2 · Blenden 1.**
+
+**Zusage an den Spieler:** Wer fusioniert, bekommt etwas dazu und behält, was er hatte.
+
+| Geprüft an allen 6540 erlaubten Fusionen zwischen Grundwaffen, Zweiern, Dreiern und doppelten Meisterrezepten, Stufe 1, 4, 7, 10 | Ergebnis |
+|---|---|
+| Fusionen ohne neue oder stärkere Eigenschaft gegenüber **jeder** der beiden Zutaten | 0 |
+| Eigenschaften, die ganz verschwinden können | **2 von 21: Brand und Kälte**, nur wenn Feuer auf Eis trifft |
+| betroffene Fusionen | **433 von 6540** (Brand geht in 433 verloren, Kälte in 426) |
+| betroffene Rezepte der Liste | 9 von 217; sonst nur Vierer |
+
+Die 433 sind ein echter Widerspruch: Feuer und Eis heben sich auf, daraus wird Nässe oder Dampf. Sonst wird eine Eigenschaft höchstens
+schwächer, nie gestrichen; das Photonengeschoss behält also die Explosion der Energieblase. Schwächer wird, was als Gegensatz oder
+durch Mischen nachgeben muss. Eine Nutzlast geht bei der Fusion nicht verloren, sie liegt danach im Lager.
+
+### 2.8 Eindeutigkeit
+
+**Regel:** Keine zwei Baupläne haben denselben Fingerabdruck. Der Träger allein reicht nicht als Unterschied.
+
+```
+D(A, B) = Σ über alle 21 Eigenschaften |Stärke_A − Stärke_B|
+n(A, B) = Zahl der Eigenschaften mit verschiedener Stärke
+Verlangt: D ≥ 2,  und haben A und B dieselben Eigenschaften, zusätzlich n ≥ 2
+```
+
+Verglichen werden verschiedene **Zutatenmengen auf gleicher Waffenstufe** (1, 4, 7, 10), nicht verschiedene Wege zur selben
+Menge.
+
+**Auseinanderziehen** – in dieser Reihenfolge:
+
+1. Von selbst: Jeder Baustein hat eine eigene Leiteigenschaft; dadurch liegen fast alle Rezepte weit auseinander.
+2. Doppelungen sind nur als benanntes Meisterrezept erlaubt. Freie Doppelungen wären auf Stufe 1 fast alle verschieden, liefen durch
+   die Meisterungen (2.9) aber mit der einfachen Waffe zusammen.
+3. Liegt ein Bauplan trotzdem zu nah, bekommt er einen Sondereintrag (E1), der eine Eigenschaft anhebt oder hinzufügt.
+
+Die Sondereinträge schlägt der Selbsttest vor; sie stehen dann fest in den Daten. Beim Laden wird nichts verschoben – sonst
+änderten sich Waffen in Spielständen, sobald ein Rezept dazukommt.
+
+| Geprüft mit den Regeln aus 2.6.1 und 2.7 | Zahl | Verstöße |
+|---|---|---|
+| Grundwaffen, Zweier, Dreier, Vierer und die 20 Meisterrezepte, je auf Stufe 1, 4, 7 und 10 | 565 | 0, mit den Sondereinträgen |
+| Zutatenmengen aus drei und vier Grundwaffen, auf allen Wegen zusammengelegt | 2275, davon 558 gültig | 0 mehrdeutig, 0 unerreichbar |
+
+Sondereintrag eines Vierers: `blase_flamme_lader_eis` mit Explosion 3 · Splitter 2 (sonst wie die Flutwelle).
+
+### 2.9 Stufen: jede Stufe Schaden, drei Stufen eine Eigenschaft
+
+| Stufe | bringt |
+|---|---|
+| jede | Schaden ×1,2; mit Streulauf **zwei Schüsse mehr**, bis Stufe 10 (2.6.1) |
+| **4, 7, 10 (Meisterung)** | zusätzlich **+1 auf eine Eigenschaft**, über das Punktebudget hinaus |
+
+Welche Eigenschaft, steht fest: die ranghöchste Leiteigenschaft unter 3, die kein Gegensatz (E5) sperrt; sind alle voll, die
+ranghöchste Nebeneigenschaft. Gehoben wird nur, was die Waffe schon hat. Eine aufladende Waffe hebt deshalb bei 4 und 7 immer das
+Aufladen – genau dort liegen ihre Ausbaustufen. Beispiele: Sprengkopf 4 bekommt Brand 3, 7 Größe 3, 10 Explosion 3.
+Photonengeschoss 4: Durchschlag 3 (alle Ziele), 7: Größe 3, 10: Blenden 2. Drei der 223 Rezeptwaffen ohne Nutzlast (Streulauf, Drohnen-Repetierer
+`kanone_blase_drohne`, Brandkopf) haben auf Stufe 10 nichts mehr zu heben; sie bekommen dort nur den Schaden, der Streulauf dazu seine zwei Schüsse.
+
+Die Vorschau zeigt schon ab Stufe 1 „ab Stufe 4: Brand ●●●". Eine Meisterung senkt nie den Schaden: Für 7.1 zählen die Stärken
+auf Stufe 1. Zwischen den Meisterungen sorgen Upgrades, neue Rezepte und die Nutzlast für spürbare Schritte.
+
+### 2.10 Jede Waffe hat ihre Lage
+
+Sechs Einsatzlagen; je Punkt einer Eigenschaft steigt die Wirkung dort um den genannten Anteil (`SP.EIGEN.lage`, (V)):
+
+| Lage | was hilft (je Punkt) | beste Zweier |
+|---|---|---|
+| **Schwarm** | Explosion, Kettenblitz 0,30 · Streuung, Wolke 0,25 · Splitter, Pendeln 0,20 · Durchschlag 0,15 · Größe, Nässe, Abprallen 0,10 · Takt 0,05 | Blasenschrot, Wellenfächer, Kugelblitz |
+| **Panzer** (viel Leben, allein) | Bohren 0,30 · Schmelzen 0,25 · Brand 0,20 · Aufladen, Kälte, Markieren 0,15 · Größe 0,10 · Takt 0,05 | Strahlkanone, Feuerstrahl, Eisstrahl |
+| **Schildträger** | Schmelzen 0,35 · Wolke 0,25 · Kettenblitz, Explosion 0,20 · Pendeln, Durchschlag, Zielsuche 0,15 · Abprallen 0,10 | Bugglut, Umkreiser, Suchblase |
+| **Boss** | Markieren 0,30 · Bohren 0,25 · Brand, Aufladen 0,20 · Takt, Schmelzen 0,15 · Größe 0,05 | Impulslauf, Strahlkanone, Feuerstrahl |
+| **Gänge** | Abprallen 0,40 · Durchschlag 0,25 · Wolke 0,20 · Explosion 0,15 · Tempo, Splitter 0,10 · Bohren 0,05 | Splitterkranz, Lichtnadeln, Photonengeschoss |
+| **Flanken** (Stürmer, Querläufer, Nachzügler) | Zielsuche 0,35 · Nässe, Kälte 0,30 · Selbstzielen, Blenden 0,25 · Pendeln, Streuung, Tempo 0,15 · Kettenblitz 0,10 | Spürgeschoss, Splitterlauf, Drohnenrudel |
+
+Lagewert = 1 + Σ Anteil × Stärke. Der Grundschaden wird durch den **Mittelwert der sechs Lagen** geteilt (7.1). Eine Waffe mit
+vielen Eigenschaften ist damit vielseitig, trifft aber je Treffer schwächer; eine schmale ist in ihrer Lage besser. Im Modell
+ist unter Waffen gleicher Bausteinzahl keine einer anderen in allen sechs Lagen unterlegen, und jeder Zweier und Dreier steht
+in mindestens einer Lage im oberen Drittel oder knapp darunter (schlechtester bester Platz: 17 von 50, 47 von 147). Der
+Schadensausgleich bleibt mit 0,90–1,18 klein. Ob es im Flug so ist, misst BAU-6.
+
+Mehr Bausteine lohnen sich trotzdem: ein zweiter +30 %, ein dritter weitere +19 % Schaden (7.1) – bei doppelten bzw.
+anderthalbfachen Kosten. Deshalb ist „breit oder hoch" eine echte Wahl.
 
 ---
 
-## 3. Benennung und Icon
+## 3. Benennung, Icon, Darstellung der Eigenschaften
 
-**Name** = Vorsilben + Kernname + Stapelzusatz; Stufe und Nutzlast stehen getrennt.
+**Name** = Vorsilben + Kernname + Zusatz; Stufe und Nutzlast stehen getrennt.
 
 | Teil | Regel |
 |---|---|
-| Kernname | Name des Handeintrags für Formgeber + Stoffe (+ Wirkungen, soweit der Eintrag sie nennt): Railgun, Photonengeschoss … Ohne Handeintrag: Stoffname + Trägername („Feuerstrahl", „Eisgeschoss"), Felder `nameStoff`, `nameForm`. |
-| Vorsilben | je Wirkung ohne Handeintrag eine Vorsilbe (Feld `pre`) in der Reihenfolge von `BASE_ORDER`: Super-, Such-, Wellen-, Prall-, Blitz-, Markier- … Höchstens drei (Grenze 1.5). |
-| Stapelzusatz | „+n", n = Zahl aller Zusatzstapel: „Railgun+2". Welche Bausteine gestapelt sind, zeigt die Bauplanzeile. |
-| Stufe | hinter dem Namen bzw. als Eckmarke: „Railgun+2 · St. 4" |
+| Kernname | Name des Handeintrags bzw. aus `CRAFTING.md` 3.3 und 3.10: Railgun, Photonengeschoss … Sonst Stoffname + Trägername („Feuerstrahl"), Felder `nameStoff`, `nameForm`. |
+| Vorsilben | je Wirkung ohne Handeintrag eine Vorsilbe (Feld `pre`) nach Rang: Super-, Such-, Ziel-, Streu-, Wellen-. Höchstens drei. |
+| Doppelung | hat immer einen eigenen Namen (Meisterrezept); welcher Baustein doppelt ist, zeigt die Bauplanzeile |
+| Stufe | hinter dem Namen bzw. als Eckmarke: „Railgun · St. 4" |
 | Nutzlast | kurz „◂ Sprengkopf 3", lang „mit Sprengkopf-3-Splittern" |
-| Sondernamen | Tabelle `SP.TRAITS.names`, Schlüssel = Bauplan-Kennung, Vorrang vor der Regel. Enthält die laufenden Superwaffen-Namen (Nova-Salve `streu_lader`, Laserkanone, Plasmakanone, Feuerstoß …) und Meisterrezepte (4.1), z. B. `blase2_flamme` Schrapnellkopf. |
+| Sondernamen | Tabelle `SP.TRAITS.names`, Schlüssel = Bauplan-Kennung, Vorrang vor der Regel (Nova-Salve `streu_lader`, Schrapnellkopf `blase2_flamme` …) |
 
-Abweichung von der laufenden Arbeit: Dort heißt `blase_flamme_lader` „Sprengkopf". Der Auftraggeber nennt `blase`+`flamme`
-selbst Sprengkopf – deshalb heißt `explosiv` künftig **Sprengkopf** (Kennung bleibt), die Superwaffe **Sprengkanone**.
+`explosiv` heißt **Sprengkopf** (Kennung bleibt), die Superwaffe `blase_flamme_lader` **Sprengkanone**.
 
-**Bauplanzeile** (Detailblatt, Werkbank, Testgelände): Mini-Icons der Bausteine in fester Reihenfolge (Formgeber, Stoffe,
-Wirkungen), je Stapel ein Punkt darunter, dann „◂" und die Bauplanzeile der Nutzlast. Sie ist die vollständige, immer
-lesbare Beschreibung; der Name darf kürzen.
+**Bauplanzeile** (Detailblatt, Werkbank, Testgelände): Mini-Icons der Bausteine nach Art (Formgeber, Stoffe, Wirkungen), ein
+Punkt unter dem doppelten, dann „◂" und die Bauplanzeile der Nutzlast.
 
-**Icon** (weiter die echten Geschosse, `gfx.drawWeaponIcon`):
+**Icon** (weiter die echten Geschosse, `gfx.drawWeaponIcon`): Träger = Grundform (Kugel, Geschoss, Strahl, Leine, Kegel, Feld,
+Aura) · Stoff = Farbe und Füllung · Wirkungen = Erkennungszeichen (`look`), beim doppelten Baustein kräftiger · Nutzlast =
+Mini-Icon unten rechts (40 %) · aufladend = Ring · unbekanntes Rezept = Umriss des Trägers mit „?".
 
-| Merkmal | Darstellung |
+### 3.1 Eigenschaften sichtbar machen
+
+Jede der 21 Eigenschaften hat ein **einfarbiges Symbol** (Strichzeichnung, 16 × 16) und ein bis drei **Punkte**. Symbole sind
+Formen, keine Buchstaben: Pfeil durch Strich = Durchschlag, Fadenkreuz = Selbstzielen, gebogener Pfeil = Zielsuche, Fächer =
+Streuung, Schlangenlinie = Pendeln, Stern = Explosion, Bruchstück = Splitter, Zickzack = Kettenblitz, Winkel = Abprallen,
+Wolke, Flamme, Flocke, Tropfen, schmelzende Kante, Auge, Zielmarke, Bohrer, Doppelstrich = Takt, Kreis = Größe, Doppelpfeil =
+Tempo, Ring = Aufladen. Eine Datentabelle (`SP.EIGEN.liste`: Name, Kurzname, Gruppe, Symbol, Werte und Satz je Stärke) speist
+alle Stellen.
+
+| Ort | was steht da |
 |---|---|
-| Träger | Grundform (Kugel, Blase, Strahl, Kegel, Feld) |
-| Stoff | Farbe und Füllung (Feld `color`) |
-| Wirkungen | je Baustein sein Erkennungszeichen (`look`), wie heute Nadel, Raute, Punktspur, umkreisende Punkte … |
-| Stapel | Erkennungszeichen wiederholt/kräftiger (höchstens 3 sichtbar); unter dem Icon je Zusatzstapel ein Punkt (höchstens 5) |
-| Nutzlast | Mini-Icon der Nutzlast unten rechts (40 %) |
-| aufladend | Ring um das Icon |
-| unbekanntes Rezept | Umriss des Trägers mit „?" (4.2) |
+| **Kachel** (Lager, Fassung, Händler; ab 64 px) | die **drei stärksten** Eigenschaften als Symbole (14 px) mit Punkten darunter; bei Gleichstand der höhere Rang. Mehr: kleines „+2" |
+| **Detailblatt** | alle, je Zeile Symbol 20 px, Name, Punkte, Satz mit Wert: „Durchschlag ●● – durchdringt 3 Ziele"; grau darunter „ab Stufe 4: ●●●"; dazu die beste Lage: „stark gegen Schwärme" |
+| **Händler** | wie Detailblatt vor dem Kauf; bei bekannten Rezepten steht der Gesamtpreis daneben |
+| **Fusion, Stufe, Nutzlast** (Vorschau und Einblendung) | nur die Änderung: „**+** Durchschlag ●●" grün, „**▲** Brand ●● → ●●●" grün, „**▼** Durchschlag ●●● → ●●" grau, bei Streulauf „**+2** Schüsse"; „**−** Brand" kommt nur bei Feuer mit Eis vor; sortiert nach Gewinn; darunter Schaden vorher → nachher. Verglichen wird mit der Zutat, die man antippt; Vorgabe ist die stärkere. |
+| **Unbekanntes Ergebnis** | „?" ohne Eigenschaften; nach dem Herstellen erscheinen die neuen Eigenschaften nacheinander mit Klang |
+| **Filter** im Lager und Rezeptbuch | Tippen auf ein Symbol zeigt nur Waffen mit dieser Eigenschaft |
+
+Handy (ab 360 px Breite): Schrift mindestens 13 px, Punkte mindestens 4 px mit 2 px Abstand, Tippflächen 44 px. Gewinn und
+Verlust stehen nie nur in der Farbe, sondern immer auch im Zeichen (+, ▲, ▼, −). Eine Eigenschaft antippen zeigt ihren Satz.
 
 ---
 
 ## 4. Rezepte: entdecken, Rezeptbuch, Händler
 
-Vorgabe: Rezepte sind nicht mehr vorab sichtbar. Man kombiniert von Hand; was einmal funktioniert hat, ist sichtbar und
-lässt sich automatisch bauen. Der Händler verkauft immer 10 unbekannte Rezepte zum gleichen, niedrigen Preis.
+Vorgabe: Rezepte sind nicht vorab sichtbar. Man kombiniert von Hand; was einmal funktioniert hat, ist sichtbar und lässt sich
+automatisch bauen. Der Händler verkauft immer 10 unbekannte Rezepte zum gleichen, niedrigen Preis.
 
 ### 4.1 Was ein Rezept ist
 
-- **Rezept = Menge verschiedener Bausteine**, unabhängig von Stufe, Stapelhöhe und Nutzlast. Rezeptkennung = kanonische
-  Bauplan-Kennung mit allen Stapeln 1 – also genau die heutigen Kennungen (`rail`, `explosiv`, `gewehr_laser_drohne`).
-  Jeder Bauplan mit mindestens zwei verschiedenen Bausteinen gehört zu genau einem Rezept.
-- **Varianten** eines Rezepts: höhere Stapel, andere Stufe, mit Nutzlast. Wer das Rezept kennt, sieht alle Varianten in
-  der Vorschau.
-- **Meisterrezepte**: einzelne Varianten mit Sondernamen und eigenem Bucheintrag (Kennung mit Stapel bzw. Nutzlast-Art,
-  z. B. `blase2_flamme` Schrapnellkopf, `explosiv+explosiv` Sprengkopf mit Sprengsplittern). Liste in den Daten
-  (`SP.REZEPTE.meister`), Inhalt von `CRAFTING.md`; Größenordnung 20–40.
-- **Rezeptliste** (zählbar, für Buch und Händler): alle gültigen Zweier- und Dreier-Mengen plus Meisterrezepte. Bei 12–14
-  Grundbausteinen sind das **300–400** (mit den 13 Beispiel-Bausteinen: 75 Zweier + rund 250 Dreier + Meister).
-  `CRAFTING.md` darf Mengen aus der Liste streichen (`SP.REZEPTE.ohne`), sie bleiben baubar, zählen aber nicht mit.
-  Rezepte mit vier und mehr verschiedenen Bausteinen stehen nicht auf der Liste: Man entdeckt sie nur von Hand, sie
-  erscheinen danach im Buch unter „Eigene Funde".
+- **Rezept = Menge verschiedener Bausteine**, unabhängig von Stufe und Nutzlast. Rezeptkennung = kanonische Bauplan-Kennung
+  (`rail`, `explosiv`, `gewehr_blase_drohne`).
+- **Meisterrezepte**: 20 Baupläne mit Doppelung oder Nutzlast, die einen eigenen Namen und Bucheintrag haben
+  (`SP.REZEPTE.meister`, Inhalt `CRAFTING.md` 3.10): 13 mit Doppelung, 7 mit Nutzlast. Andere Doppelungen gibt es nicht; andere
+  Nutzlasten sind Varianten ihres Trägers.
+- **Rezeptliste** (zählbar, für Buch und Händler): **50 Zweier + 147 Dreier + 20 Meisterrezepte = 217**. Vorher waren es 53 + 158
+  und 14 von geplanten 30 Meisterrezepten (225, geplant rund 240). Weggefallen sind drei rohe Paare und elf Dreier, die sich nur
+  im Namen unterschieden; dazugekommen sind sechs Meisterrezepte.
+- Vier und mehr verschiedene Bausteine stehen nicht auf der Liste: Man entdeckt sie nur von Hand, sie erscheinen danach im Buch
+  unter „Eigene Funde" (335 gültige Vierer, darüber weitere).
 - **Grundregeln sind keine Rezepte** und von Anfang an im Buch erklärt: zwei gleiche → nächste Stufe; Teilen; Baustein
   herauslösen; Nutzlast einstecken.
 
 ### 4.2 Entdecken an der Werkbank
 
-Zwei Felder A und B, dazwischen das Ergebnisfeld. Die Vorschau hängt davon ab, was der Spieler kennt:
+Zwei Felder A und B, dazwischen das Ergebnisfeld:
 
 | Fall | Vorschau | kostet |
 |---|---|---|
-| Ergebnis ist Grundregel oder Variante/Rezept, das bekannt ist | volles Ergebnis: Icon, Name, Bauplanzeile, Kennzahlenvergleich vorher → nachher; Knopf „Herstellen" | nichts |
-| gültig, Rezept **unbekannt** | Umriss des Trägers mit „?", Text „Das passt zusammen – Ergebnis unbekannt"; kein Name, keine Werte; Knopf „Ausprobieren" | nichts |
-| ungültig | „Diese beiden passen nicht zusammen" + Grund aus 2.5; Felder bleiben belegt | nichts, verbraucht nichts |
+| Grundregel oder bekanntes Rezept | volles Ergebnis: Icon, Name, Bauplanzeile, Eigenschaftsänderung (3.1), Schaden vorher → nachher; Knopf „Herstellen" | nichts |
+| gültig, Rezept **unbekannt** | Umriss des Trägers mit „?", Text „Das passt zusammen – Ergebnis unbekannt"; Knopf „Ausprobieren" | nichts |
+| Rang 1 oder 6 | **„Kombination nicht möglich"**; Felder bleiben belegt | nichts, verbraucht nichts |
 
-- „Ausprobieren" stellt die Waffe her und **deckt das Rezept auf** (Einblendung „Neues Rezept: Railgun", Klang, Eintrag im
-  Buch). Gefällt das Ergebnis nicht: „Baustein herauslösen" gibt alles verlustfrei zurück – Probieren ist nie eine Falle.
-- Beim Ziehen im Inventar gelten dieselben Etiketten (`UIUX.md` A2): „→ Stufe 3", „Fusion: Railgun", „Fusion: ?",
-  „Nutzlast"; Ungültiges ist abgedunkelt. Dass zwei Waffen *passen*, darf man also sehen – die Entdeckerfreude liegt im
-  *Was*, nicht im Durchprobieren von Sackgassen.
-- Bekannt wird ein Rezept durch: selbst herstellen, beim Händler kaufen, oder eine Waffe dieses Rezepts auf irgendeinem
-  Weg besitzen (Grundsatz **„Besitz = bekannt"**, gilt auch für künftig droppende Fusionswaffen). Zerlegen verrät deshalb
-  nichts Neues.
+- „Ausprobieren" stellt die Waffe her und **deckt das Rezept auf** (Einblendung „Neues Rezept: Railgun", Klang, neue
+  Eigenschaften, Eintrag im Buch). Gefällt das Ergebnis nicht, gibt „Baustein herauslösen" alles verlustfrei zurück.
+- Beim Ziehen gelten dieselben Etiketten (`UIUX.md` A2): „→ Stufe 3", „Fusion: Railgun", „Fusion: ?", „einstecken";
+  Ungültiges ist abgedunkelt.
+- Bekannt wird ein Rezept durch Herstellen, durch Kauf oder durch Besitz einer solchen Waffe (**„Besitz = bekannt"**).
 
 ### 4.3 Rezeptbuch und automatisches Bauen
 
-- Reiter **Rezeptbuch** (ersetzt „Rezepte"): nur bekannte Rezepte als Kacheln mit Icon, Name, Zutaten als Mini-Icons;
-  Zähler „bekannt n von N" über die Rezeptliste; Filter über Baustein-Icons (`UIUX.md` A3). Abschnitt „Jetzt baubar" oben.
-  Unbekannte erscheinen nicht – auch nicht als Platzhalter.
-- **Automatisch bauen:** Antippen eines bekannten Rezepts öffnet das Blatt mit Stufenwahl (alle Stufen, für die von jedem
-  Baustein eine freie Grundwaffe dieser Stufe im Inventar liegt; Vorgabe: die höchste) und „Bauen". Ein Tipp führt alle
-  nötigen Fusionsschritte aus. Mehrfach bauen = erneut tippen. Meisterrezepte bauen ihre Stapel mit, Nutzlast-Meisterrezepte
-  setzen die höchste passende vorhandene Nutzlast ein. Zutaten werden nicht automatisch hochgestuft; ausgerüstete Waffen
-  werden nie verbraucht.
-- Detailblatt einer Waffe: „Fusioniert mit:" zeigt für Inventarpartner bekannte Ergebnisse mit Icon, unbekannte als „?".
+- **Rezeptbuch**: nur bekannte Rezepte als Kacheln mit Icon, Name, Zutaten und drei Eigenschaften; Zähler „bekannt n von 217";
+  Filter über Baustein- und Eigenschaftssymbole. Abschnitt „Jetzt baubar" oben. Unbekannte erscheinen nicht.
+- **Automatisch bauen:** Ein bekanntes Rezept öffnet das Blatt mit Stufenwahl und Gesamtpreis. „Bauen" führt alle Schritte auf
+  einem erlaubten Weg aus (die Suche nutzt `SP.combine`, nie eigene Regeln), nimmt Zutaten aus dem Lager und kauft Fehlendes
+  dazu, solange der Händler offen ist. Ausgerüstete Waffen werden nie verbraucht. Meisterrezepte bauen ihre Doppelung mit oder
+  setzen die höchste passende Nutzlast ein.
+- Detailblatt: „Fusioniert mit:" zeigt bekannte Ergebnisse mit Icon, unbekannte als „?".
 
 ### 4.4 Händler
 
-- Reiter **Händler** (bisher „Kaufen"): oben die Grundwaffen wie bisher, darunter **genau 10 Rezepte**, die der Spieler
-  nicht kennt. Kachel zeigt Name, Icon und Zutaten – man sieht, was man kauft.
-- **Preis:** einheitlich 200 Credits (V, `SP.REZEPTE.price`) – weniger als die billigste Grundwaffe (350); nach Mission 1
-  (rund 720 Credits) sind zwei bis drei Rezepte drin, später ist der Preis Kleingeld. Alle 350 Rezepte zu kaufen kostete
-  70.000 – Kaufen ist Abkürzung, Entdecken der Normalweg.
-- **Was erscheinen darf:** nur Rezepte der Rezeptliste, deren Bausteine alle freigeschaltet sind. Auswahl: 6 von 10 aus
-  Rezepten, deren Bausteine der Spieler alle besitzt (sofort baubar), 4 beliebige; Zweier vor Dreiern vor Meisterrezepten,
-  solange Zweier unbekannt sind (mindestens 5 Zweier).
-- **Wechsel:** Nach jedem beendeten Flug (Sieg oder Niederlage) wird neu gezogen. Ein gekauftes oder inzwischen selbst
-  entdecktes Rezept wird sofort durch ein neues ersetzt – es sind immer 10, solange genug unbekannte da sind.
-- **Weniger als 10 unbekannte:** alle verbleibenden zeigen; bei null der Text „Du kennst alle Rezepte des Händlers".
-- Ein gekauftes Rezept ist sofort im Buch sichtbar und automatisch baubar; die Waffe selbst kauft man nicht mit.
+- Oben die Grundbausteine, darunter bekannte Rezepte als fertige Waffen mit Gesamtpreis, darunter **genau 10 unbekannte
+  Rezepte**. Ergebnis sichtbar, Zutaten bis zum Kauf verdeckt (`SPIELDEFINITION.md` 8).
+- Aufwerten geht direkt an der Waffe: Das Spiel sucht Material aus Lager und Händler zusammen und zeigt den Preis; bei Stufe 4, 7
+  und 10 steht die neue Eigenschaft im Knopf.
+- **Preis:** einheitlich, `SP.RECIPE_OFFER.price` (`WIRTSCHAFT.md` 2.3).
+- **Was erscheinen darf:** nur Rezepte der Liste, deren Bausteine alle freigeschaltet sind; **Meisterrezepte nach Mission 5**. Auswahl: 6 von 10 aus Rezepten, deren
+  Bausteine der Spieler alle besitzt, 4 beliebige; mindestens 5 Zweier, solange welche unbekannt sind.
+- **Wechsel:** Nach jedem beendeten Flug wird neu gezogen; Gekauftes oder Entdecktes wird sofort ersetzt. Gibt es weniger als 10
+  unbekannte, werden alle gezeigt; bei null „Du kennst alle Rezepte des Händlers".
 
 ---
 
@@ -338,101 +517,117 @@ Zwei Felder A und B, dazwischen das Ergebnisfeld. Die Vorschau hängt davon ab, 
 
 ```
 schlüssel := bauplan ":" stufe [":" feuerrate ":" krit] ["+" bauplan ":" stufe]
-bauplan   := handkennung | teil ("_" teil)*        teil := bausteinkennung [2|3|4]
+bauplan   := handkennung | teil ("_" teil)*        teil := bausteinkennung [2]
 ```
 
-- Kanonisch: Bausteine in `BASE_ORDER`, Stapelhöhe als Ziffer am Baustein (`blase2_flamme`). Sind alle Stapel 1 und gibt es
-  für die Menge eine Handkennung, gilt diese (`rail`, `explosiv`) – wie heute. Alle heutigen Kennungen (Grundwaffen,
-  Handfusionen, erzeugte wie `gewehr_laser_drohne`, laufende wie `streu_lader`) sind damit bereits kanonisch.
-- Stoffe, Formgeber und Wirkungen stehen gleichberechtigt in derselben Liste; ihre Art steht in den Daten, nicht im
-  Schlüssel. „aufladend" und Träger werden abgeleitet und nicht gespeichert.
-- Beispiele: `gewehr:2:3:1` · `gewehr_laser2_blase:4` · `explosiv:6+explosiv:3` · `blase_flamme_lader:6:0:2+explosiv:3`.
-- Die Nutzlast trägt keine Upgrades (sie wandern beim Einstecken zurück ins Inventar).
-- `SP.parseKey` → `{ id, lvl, rate, crit, pay: { id, lvl } | null }`, nimmt nicht kanonische Schreibweisen an
-  (`gewehr_laser` → `rail`), `null` bei Regelverstoß. `SP.key(id, lvl, rate, crit, pay)` schreibt kanonisch.
-- Inventar unverändert `save.inv[schlüssel] = Anzahl`: gleiche Waffen stapeln sich von selbst. Sortierung: Zahl der
-  Bausteine, Kennung, Stufe.
+- Kanonisch: Bausteine in `BASE_ORDER`, die Doppelung als Ziffer am Baustein (`blase2_flamme`). Gibt es für die Menge ohne
+  Doppelung eine Handkennung, gilt diese (`rail`, `explosiv`). Alle heutigen Kennungen bleiben lesbar.
+- „aufladend", Träger und **Eigenschaften werden abgeleitet und nie gespeichert**: Eine Wertänderung braucht keine Umwandlung.
+- Beispiele: `gewehr:2:3:1` · `blase2_flamme:4` · `explosiv:6+explosiv:3` · `blase_flamme_lader:6:0:2+explosiv:3`.
+- Die Nutzlast trägt keine Upgrades (sie wandern beim Einstecken ins Lager).
+- `SP.parseKey` → `{ id, lvl, rate, crit, pay: { id, lvl } | null }`, nimmt nicht kanonische Schreibweisen an, `null` bei
+  Verstoß gegen 2.5. `SP.key(id, lvl, rate, crit, pay)` schreibt kanonisch.
 - `BASE_ORDER` wird nur hinten ergänzt. `SP.MODULES` enthält nur Grundbausteine und Handeinträge; alles andere liefert
-  `SP.weaponDef(id)` bei Bedarf (mit Zwischenspeicher). Niemand zählt mehr „alle Waffen" auf.
+  `SP.weaponDef(id)` bei Bedarf (mit Zwischenspeicher).
 
 ### 5.2 Spielstand
 
-Neue Felder (Vorgabe in `fresh()`, Übernahme in `normalize()`; `v` bleibt 3, alte Schlüssel sind gültige neue Schlüssel):
-
 | Feld | Inhalt | neuer Spieler |
 |---|---|---|
-| `recipes` | `{ rezeptkennung: 1 }` – bekannte Rezepte und Meisterrezepte | leer; nur die Grundregeln sind erklärt |
-| `offer` | Liste von bis zu 10 Rezeptkennungen des Händlers | beim ersten Öffnen gezogen |
+| `recipes` | `{ rezeptkennung: 1 }` – bekannte Rezepte und Meisterrezepte | leer |
+| `offer` | bis zu 10 Rezeptkennungen des Händlers | beim ersten Öffnen gezogen |
 
-**Umwandlung alter Stände:**
+**Umwandlung ohne Verlust** (Vorgabe: gefundene Waffen, Upgrades und Rezepte bleiben erhalten):
 
 | Alt | wird zu |
 |---|---|
-| Grundwaffen, Handfusionen, erzeugte Fusionen ohne `rakete` | unverändert |
-| `rakete` | `explosiv` (Sprengkopf) gleicher Stufe – laufend, `SP.migrateId` |
-| 36 Fusionen mit `rakete` | dieselbe Waffe ohne den Raketen-Baustein, gleiche Stufe und Upgrades – laufend. **Zusatz:** je umgewandelter Waffe eine Energieblase gleicher Stufe ins Inventar, damit kein Wert verloren geht |
-| künftig entfallende oder umgedeutete Grundbausteine (Pistole, Laser als Stoff + Formgeber …) | allgemeine **Ersatztabelle** `SP.PLAN.ersatz = { alteKennung: neuerBauplan }`, angewandt auf jeden Baustein eines Schlüssels. Auflage: gleiche Stufe, Stapelsumme mindestens wie vorher. Inhalt liefert `CRAFTING.md`. |
-| bekannte Rezepte | alle Rezepte der Waffen in Inventar und Plätzen (samt Nutzlast) nach der Umwandlung. Was der Spieler früher einmal besaß, ist nicht gespeichert und gilt als unbekannt. |
-| unbekannte oder ungültige Schlüssel | entfallen wie heute |
-
-Selbsttest: jede der 130 alten Kennungen auf Stufe 1 und 10 ergibt einen gültigen Schlüssel und ein bekanntes Rezept.
+| Grundwaffen, Handfusionen, erzeugte Fusionen | Regeln `SP.PLAN.ersatz` (`CRAFTING.md` 7, E1–E5): gleiche Stufe, gleiche Upgrades, mindestens gleich viele Bausteine. Alle heutigen Kennungen ergeben gültige Baupläne. |
+| vier Paare, die danach gleich sind | Thermallanze = Drachenatem-Gewehr, Feuersturm = Brandhagel, Wellen- und Such-Flammenwerfer = Wellen- und Such-Brandgeschosse. Die erste Waffe jedes Paars bekommt einen Baustein geschenkt; beide liegen danach als ein Stapel im Lager. |
+| `rakete` und Fusionen damit | erledigt (`SP.migrateId`) |
+| bekannte Rezepte | dieselbe Ersatzregel auf jede Rezeptkennung; dazu die Rezepte aller Waffen in Lager, Fassungen und Nutzlasten. Wächst ein Rezept dabei auf vier Bausteine, steht es unter „Eigene Funde". |
+| unbekannte oder ungültige Schlüssel | werden in die enthaltenen Grundwaffen gleicher Stufe zerlegt, nicht gelöscht; nur ganz Unlesbares entfällt |
 
 ### 5.3 Drops
 
-Unverändert droppen nur freigeschaltete **Grundwaffen** nach der Stufentabelle, nie Stufe 10. Sollte später eine
-Fusionswaffe droppen, schaltet sie ihr Rezept frei („Besitz = bekannt"). Mit mehr Grundbausteinen finden sich seltener
-Paare; Vorschlag (V, Entscheidung Balancing): 60 % der Waffen-Drops ziehen aus den Bausteinen der ausgerüsteten Waffen.
+8–10 Waffen je Sieg (7.3), nie Stufe 10, aus zwei Quellen:
+
+| Quelle | was fällt | Anteil |
+|---|---|---|
+| **Träger** (Gegner mit einer Waffe des Spielers, 5.6) | genau ihre Waffe, gleiche oder niedrigere Stufe, auch Fusionen | rund die Hälfte |
+| **freie Drops** | freigeschaltete **Grundwaffen** nach der Stufentabelle | der Rest |
+
+**Leichte Lenkung** der freien Drops (`SP.WEAPON_DROP.lenkung`, (V)): Mit 13 Grundbausteinen finden sich seltener Paare. Bausteine,
+die in ausgerüsteten Waffen stecken, haben deshalb **doppeltes Gewicht**, alle übrigen einfaches. Mit drei Zweiern im Schiff (sechs
+Bausteine) kommen so 63 % statt 46 % der freien Drops aus dem eigenen Bestand; Neues bleibt häufig genug.
 
 ### 5.4 Testgelände
 
-Entwicklerhilfe, darf alles, kennt keine Rezepte und speichert nichts. Statt einer Waffenliste ein **Baukasten** je Platz:
-Reihe aller Baustein-Icons mit Stapelzähler (Antippen +1, beim Höchstwert → 0), Stufe 1–10, Schalter „Nutzlast" (derselbe
-Baukasten für die Nutzlast). Darunter live: Name, Bauplanzeile, Kennzahlen, bei Regelverstoß der Meldungstext. Dazu
-„Zuletzt benutzt" (8 Kacheln) und der Adressparameter `mods=` mit Schlüsseln wie bisher.
+Entwicklerhilfe, darf alles, kennt keine Rezepte und speichert nichts. **Baukasten** je Platz: Reihe aller Baustein-Icons mit
+Zähler (0, 1, 2), Stufe 1–10, Schalter „Nutzlast". Darunter live: Name, Bauplanzeile, alle Eigenschaften mit Punkten,
+Kennzahlen, bei einem Verbot der interne Grund. Dazu „Zuletzt benutzt" (8 Kacheln) und der Adressparameter `mods=`.
 
-### 5.5 Werkstatt (abgestimmt mit `UIUX.md` A1–A3)
+### 5.5 Werkstatt (abgestimmt mit `WERKSTATT.md` 5 und 6)
 
-| Reiter | Inhalt |
+| Bereich | Inhalt |
 |---|---|
-| Inventar | wie A1; Kacheln zeigen zusätzlich Stapelpunkte, Nutzlast-Mini-Icon, Ladering |
-| **Werkbank** | Felder A und B, Ergebnisfeld nach 4.2; darunter das Inventar zum Antippen |
-| **Rezeptbuch** | 4.3; ersetzt die Rezeptwand und „Alle 120 anzeigen" aus A3 |
-| **Händler** | Grundwaffen und 10 Rezepte, 4.4; Kauf erst im Blatt (A3) |
+| Lager | Kacheln mit drei Eigenschaften, Punkt am doppelten Baustein, Nutzlast-Mini-Icon, Ladering |
+| Werkbank | Felder A und B, Ergebnisfeld nach 4.2 |
+| Rezeptbuch | 4.3 |
+| Händler | 4.4 |
 
-Grundlage ist eine Funktion ohne Nebenwirkung: `SP.combine(ka, kb)` →
-`{ ok, op: 'stufe' | 'fusion' | 'stapel' | 'nutzlast', key, recipe, known, why }`. A2s `dropResult(src, dst)` ruft sie
-auf. Detailblatt einer Waffe: Bauplanzeile, „Teilen", „Baustein herauslösen" (Antippen in der Bauplanzeile), „Nutzlast
-ausbauen", „Fusioniert mit:".
+Grundlage ist eine Funktion ohne Nebenwirkung, heute in `js/model/recipes.js`: `SP.combine(ka, kb)` →
+`{ ok, kind: 'level' | 'fusion' | 'nutzlast', id, lvl, key, known, regel, diff }` bzw. `{ ok: false, why, text }`.
+`text` ist immer „Kombination nicht möglich", `why` der interne Grund, `regel` der Rang aus 1.3, `diff` die
+Eigenschaftsänderung für 3.1. Oberfläche, Händler und automatisches Bauen fragen nur hier.
+
+### 5.6 Waffen der Gegner
+
+Vorgabe: Gegner benutzen Waffen, die auch der Spieler benutzen kann, und lassen genau diese fallen – in derselben oder einer niedrigeren
+Stufe. Welcher Gegner was trägt und wie er kämpft, steht in `GEGNER.md` und beim Leveldesign; hier steht, was der **Katalog** liefert.
+
+| Was | Funktion oder Feld | Festlegung |
+|---|---|---|
+| Darf ein Gegner sie tragen? | `SP.gegnerTauglich(id)` | ja: Kugel, Geschoss, Strahl, Leine, Kegel, auch mit Kanone; nein: Feld und Aura (dem Feld kann man nicht ausweichen, der Aura kommt man nicht nah), Waffen mit Marker, Nutzlasten |
+| Was trägt er? | `SP.gegnerWaffe(mission, rolle)` → Schlüssel | nur aus freigeschalteten Bausteinen. Träger: Grundwaffe, ab Mission 3 auch Zweier. Zwischengegner: Zweier, ab Mission 5 Dreier. Bosse: zwei bis drei feste Waffen aus den Missionsdaten, darunter ein Zweier oder Dreier. Stufe = oberes Ende der Drop-Tabelle (7.3), Boss +1, höchstens 10 |
+| Wie schießt sie? | `SP.gegnerProfil(key, mission)` | aus demselben Bauplan: Träger, Farbe, Schussbild und Eigenschaften gleich, damit man sie wiedererkennt. **Schaden nicht aus 7.1**, sondern aus dem Gegnerwert (`dmgMul`); die Waffe verteilt ihn nur auf ihre Schüsse. Die Stufe ändert Aussehen und Stärken, nicht den Schaden |
+| Grenzen, damit man ausweichen kann | `SP.EIGEN.gegner` | Geschosstempo × 0,45, höchstens 1,3 × normaler Gegnerschuss; Zielsuche höchstens ●, endet nach 1,5 s; Selbstzielen nur beim Abfeuern; Streulauf höchstens 7 Schüsse mit Lücke von Schiffsbreite; Strahl, Kegel und Aufladung mit 0,6 s Ankündigung; Durchschlag und Kettenblitz wirkungslos, solange nur ein Ziel da ist |
+| Zustände am Spieler | ebenda | Brand 2 s, Kälte −20 % Tempo 1,5 s, nie Einfrieren; Blenden, Nässe und Schmelzen wirken nicht |
+| Was fällt? | `SP.gegnerDrop(key, mission)` → Schlüssel | **dieselbe Waffe**, Stufe aus dem Band der Mission, nie über der getragenen, nie Stufe 10. Keine Umwandlung in Grundwaffen, keine Upgrades |
+| Woran erkennt man es vorher? | `SP.gegnerZeichen(key)` | Mündung und Leuchtfarbe der Waffe am Rumpf, Symbol im Boss-Balken; dasselbe Icon hat der Drop |
+
+- **Wie sicher:** Träger, Zwischengegner und Bosse lassen immer eine Waffe fallen; Bosse alle, die sie tragen. Beispiel aus der Vorgabe:
+  Wer Laser 3 trägt, lässt Laser 3, 2 oder 1 fallen, je nach Band der Mission.
+- **Menge:** Diese Drops zählen zu den 8–10 je Sieg. Richtwert je Mission: 2–3 Träger, ein bis zwei Zwischengegner, ein Boss mit zwei Waffen;
+  der Rest sind freie Drops. Alle übrigen Gegner behalten ihre einfachen Schüsse und lassen wie bisher Credits oder kleine Upgrades fallen.
+- **Rezept inklusive:** Eine gefundene Fusion macht ihr Rezept bekannt („Besitz = bekannt", 4.2). Rezepte der Streichliste
+  (`CRAFTING.md` 6.2) trägt nur ein Boss, dann als Belohnung.
+- **Nur Zugelassenes:** Die Auswahl läuft über `SP.combine`; ein Gegner trägt nie etwas, das der Spieler nicht bauen könnte.
+- **Mit den heutigen 130 Waffen geht es schon** (Aufgabe BAU-0c); der Baukasten ändert später nur das Innere der Funktionen.
 
 ---
 
 ## 6. Superwaffen
 
-- **aufladend** ist ein Baustein mit Feld `lade` (heute `lader`, Grundwaffe Kanone). Jeder Bauplan damit ist die Superwaffe
-  des übrigen Bauplans; die Nova-Salve ist `streu` + `lader` und entsteht nur so.
-- **Auslösen:** Unten liegen bis zu 5 große runde Knöpfe, einer je Waffenplatz. Normale Waffe: an/aus. Aufladende Waffe:
-  Der Ring füllt sich sichtbar; ist er voll, löst Antippen aus (Tasten 1–5). Eine volle Ladung bleibt stehen; überhitzt
-  löst nichts aus. Die Hitze der Ladung fällt beim Auslösen an. Der Co-Pilot löst von selbst aus, sobald geladen und ein
-  Ziel da ist.
-- **Ladung** (laufende Formel): Ladezeit t = 3 s × √(Stärke des übrigen Bauplans relativ zum Grundschuss), begrenzt auf
-  2,4–6 s. Eine Ladung = Dauerfeuer-Schaden des übrigen Bauplans über t × 1,25; Hitze = 0,8 × dessen Hitze über t.
-- **Form der Entladung** nach Träger und Wirkungen (laufend, Tabelle `TRAITS.base.lader`): Strahl = breiter Strahlstoß;
-  Kegel = Feuerstoß; mit Mehrfachschuss = Rundum-Salve; mit Schnellfeuer = Geschosshagel; zielsuchend = Schwarm; Welle =
-  Front; sonst ein großes Geschoss. Schadensart und Zustände kommen vom Stoff.
-- **Wachstum – schlicht → heftig.** Superpunkte P = Stufe + 2 × (Lade-Stapel − 1) + (Zahl verschiedener Bausteine − 2).
-  Für eine Zweier-Superwaffe ist P = Stufe (deckt sich mit den laufenden Ausbaustufen ab Stufe 4 und 7).
+- **aufladend** ist die Leiteigenschaft der Kanone. Jeder Bauplan damit ist die Superwaffe des übrigen Bauplans; die
+  Nova-Salve ist `streu` + `lader` und entsteht nur so.
+- **Auslösen:** Unten liegen bis zu 5 große runde Knöpfe. Normale Waffe: an/aus. Aufladende Waffe: Ist der Ring voll, löst
+  Antippen aus (Tasten 1–5). Eine volle Ladung bleibt stehen; überhitzt löst nichts aus. Die Hitze fällt beim Auslösen an. Der
+  Co-Pilot löst von selbst aus.
+- **Ladung:** Ladezeit t = 3 s × √(Stärke des übrigen Bauplans relativ zum Grundschuss), begrenzt auf 2,4–6 s. Eine Ladung =
+  Dauerfeuer-Schaden des übrigen Bauplans über t × 1,25; Hitze = 0,8 × dessen Hitze über t.
+- **Form der Entladung** nach Träger und Wirkungen (`TRAITS.base.lader`): Strahl = breiter Strahlstoß; Kegel = Feuerstoß;
+  Streuung = Rundum-Salve; Takt = Geschosshagel; Zielsuche = Schwarm; Pendeln = Front; sonst ein großes Geschoss.
+- **Wachstum:** Die Stärke von **Aufladen ist die Ausbaustufe**. Sie steigt durch die Meisterung bei Stufe 4 und 7.
 
-| Ausbaustufe | ab P | Wirkung (Dauerschaden gegen ein Einzelziel bleibt 1,25×) |
+| Aufladen | ab Waffenstufe | Wirkung (Dauerschaden gegen ein Einzelziel bleibt 1,25×) |
 |---|---|---|
-| 1 | – | gebündelter Schuss der Waffe, sonst nichts |
-| 2 | 4 | größer/breiter ×1,25, Geschosszahl bzw. Salve ×1,5, Explosionsradius ×1,35 (mindestens 40), Ladezeit und Ladung ×1,15 |
-| 3 | 7 | ×1,5 / ×2 / ×1,8 (mindestens 70), Ladezeit ×1,3; 3 Nachexplosionen je Treffer (je 35 %), Zustand des Stoffs auf allem im Radius |
-| 4 (neu) | 10 | 5 Nachexplosionen; **Kettenreaktion**: jeder Gegner, der an der Ladung stirbt, explodiert mit 20 % seiner Lebenspunkte als Flächenschaden (einmal, ohne Splitter) |
+| ● | 1 | gebündelter Schuss der Waffe, sonst nichts |
+| ●● | 4 | größer/breiter ×1,25, Geschosszahl bzw. Salve ×1,5 (nicht mit Streulauf: dort gilt 1 + 2 × Stufe), Explosionsradius ×1,35 (mindestens 40), Ladezeit und Ladung ×1,15 |
+| ●●● | 7 | ×1,5 / ×2 / ×1,8 (mindestens 70), Ladezeit ×1,3; 3 Nachexplosionen je Treffer (je 35 %), Zustand des Stoffs auf allem im Radius |
+| ●●● und Stufe 10 | 10 | dazu 5 Nachexplosionen und **Kettenreaktion**: Jeder Gegner, der an der Ladung stirbt, explodiert mit 20 % seiner Lebenspunkte als Flächenschaden (einmal, ohne Splitter) |
 
-  Auflage an die laufende Umsetzung: Nachexplosionen und Kettenreaktion treffen das auslösende Ziel nicht – sonst verdoppelt
-  Ausbaustufe 3 den Einzelzielschaden.
-- **Lade-Stapel:** je Stapel Ladung +35 % bei Ladezeit ×1,2 (Dauerschaden +12 %), +2 Superpunkte.
-- **Mit Nutzlast** (nur explodierende Baupläne): Splitterzahl verdoppelt, höchstens 24 je Ladung; q wie in 2.3.
+  Nachexplosionen und Kettenreaktion treffen das auslösende Ziel nicht – sonst verdoppelt Aufladen 3 den Einzelzielschaden.
+- **Mit Nutzlast** (nur mit Energieblase): Splitterzahl verdoppelt, höchstens 24 je Ladung; q wie in 2.3.
 
 ---
 
@@ -441,177 +636,245 @@ ausbauen", „Fusioniert mit:".
 ### 7.1 Formeln
 
 ```
-Treffer     D = 10 × d_Profil × ∏ f_Baustein × ∏ s_Stapel × 1,2^(Stufe−1) × Schiff
-Schussfolge R = 3 × r_Profil × ∏ Stapelfaktoren × (1 + 0,15 × Feuerrate-Upgrades) × Schiff
-Geschosse   N = N_Profil + Zuschläge aus Stapeln (und je Stufe bei Mehrfachschuss), höchstens 15;
-                Salvenschaden und Salvenhitze bleiben dabei gleich (× 1,08 je Zusatzstapel)
-DPS         = D × R × N × (1 + Krit)
-Hitze/s     = H_Träger × h_Profil × R × N × ∏ h_Baustein × ∏ h_Stapel × (1 + 0,3 × q)
-Splitter    = D × q ÷ Zahl,  q = 0,5 × 1,2^−(n−1−m)   (Schrapnell ohne Nutzlast: q = 0,25 + 0,05 je weiterem Stapel)
-Superwaffe:   t = begrenzt(3 × √rel, 2,4, 6) × 1,2^(Lade-Stapel−1) × Ausbaufaktor
-              Ladung = DPS_auto × t × (1,25 + 0,10 × (Lade-Stapel−1));  Hitze je Ladung = 0,8 × Hitze_auto × t × Ausbaufaktor²
-Am Gegner:    Schaden × anf[Schadensart] × ∏ mal der Zustände × (1 + Markierbonus), begrenzt auf 0,25–3
-Kosten      K = k × 2^(n−1) + j × 2^(m−1)   (in Grundwaffen der Stufe 1)
+DPS      = 40 × K(k) × B(k) ÷ m × Zielfaktor × 1,08^(Doppelung) × 1,2^(Stufe−1) × Hand × Schiff × (1 + 0,15 × Feuerrate) × (1 + Krit)
+           k = Zahl verschiedener Bausteine:   1     2     3     4     5+
+           K (Lohn für mehr Bausteine)         1     1,30  1,55  1,75  1,90
+           B (mittlerer Lagewert)              1,21  1,41  1,62  1,80  1,95
+           m = Mittel der sechs Lagewerte (2.10) aus den Stärken der Stufe 1;  Hand = 0,9–1,1 (Handeintrag, sonst 1)
+Schüsse  x = 1 ohne Streulauf;  1 + 2 × Stufe mit Streulauf (+2 beim Nova-Kranz)
+Schussfolge  = Grundfolge aus Träger und Takt × x^−0,65  (mindestens 0,5 Salven/s, Strahl ohne Untergrenze)
+Treffer  D = DPS ÷ (Schussfolge × x)
+Hitze/s    = H_Träger × h × Schussfolge × x × (1 + 0,3 × q)        (x Schüsse = x-fache Hitze je Salve)
+Splitter   = D × q ÷ Zahl;  q ohne Nutzlast 0,20 / 0,30 / 0,40, mit Nutzlast 0,5 × 1,2^−(n−1−m)
+Superwaffe:  t = begrenzt(3 × √rel, 2,4, 6) × Ausbaufaktor;  Ladung = DPS_auto × t × 1,25;  Hitze = 0,8 × Hitze_auto × t × Ausbaufaktor²
+Am Gegner:   Schaden × anf[Schadensart] × ∏ mal der Zustände × (1 + Markierbonus), begrenzt auf 0,25–3
+Kosten     = Bausteine × 2^(n−1) + Nutzlast j × 2^(m−1)   (in Grundwaffen der Stufe 1)
 ```
 
-Profilwerte: Handeintrag, sonst Formgeber/roher Stoff. Bausteinwerte: Felder `f`, `st` (2.1). H je Träger: `SP.HEAT`.
+**Zielfaktor** (es gilt der kleinste zutreffende, nie das Produkt; Stärke auf Stufe 1):
 
-**Zielfaktor** (Feld `ziel`; es gilt der kleinste zutreffende, nie das Produkt):
+| Zielart | ● | ●● | ●●● |
+|---|---|---|---|
+| Geschick (weder Selbstzielen noch Zielsuche) | 1,0 | | |
+| Selbstzielen | 0,85 | 0,7 | 0,65 |
+| Zielsuche | 0,65 | 0,55 | 0,5 |
+| markersuchend (Marker + Suchdrohnen) | 0,85 | 0,85 | 0,85 |
+| Fläche ohne Zielen | Feld ≤ 0,25 je Ziel; Kegel und Aura 1,0, weil man nah heran muss | | |
 
-| Zielart | Faktor | Beispiele |
-|---|---|---|
-| Geschick | 1,0 | Pistole/Startwaffe, Schnellfeuer, alle Superwaffen |
-| markersuchend | 0,85 | zielsuchend + markierend – verlangt erst einen eigenen Treffer |
-| zielt selbst | 0,7 | Scharfschützengewehr, Strahl/Kegel mit Zielsuche |
-| zielsuchend | 0,55 | Geschosse/Blasen mit Zielsuche |
-| roher Stoff (trifft alles ohne Zielen) | ≤ 0,25 je Ziel | unfokussiertes Licht |
-| Folgewirkung von selbst | 0,6 je Kettensprung · −25 % je Abpraller · Splitter nach q | |
+In der Lagenrechnung fehlt der Zielfaktor absichtlich: Er gleicht aus, dass Zielhilfen öfter treffen.
 
-Nachweis an den Grundwaffen: Pistole 41 DPS > Scharfschützengewehr 27 (0,66) > Suchdrohnen 18 (0,43).
+### 7.2 Beispiele (gerechnet, nicht gemessen)
 
-**Stapelregel:** Ein Zusatzstapel kostet bei k Bausteinen das (k+1)/k-Fache; eine Stufe kostet das Doppelte für ×1,2. Stapel
-dürfen den Dauerschaden deshalb höchstens um 10 % heben und bringen stattdessen Wirkungsart: Fläche, Durchschlag,
-Reichweite, Abpraller, Sprünge, Zustandsstärke. Die Hitze steigt je Stapel mit.
+Ohne Schiff, Upgrades und Krit, Anfälligkeit 1:
 
-### 7.2 Zehn Beispielbaupläne (heutige Waffen, austauschbar)
+| Waffe | Rechnung | DPS Einzelziel | Kosten | Vergleich heute |
+|---|---|---|---|---|
+| Energieblase 1 (Startwaffe) | 40 × 1,02 | 41 | 1 | Pistole 41 |
+| Scharfschützengewehr 1 | × 0,99 × 0,7 | 28 | 1 | 27 |
+| Suchdrohnen 1 | × 0,95 × 0,55 | 21 | 1 | 18 |
+| Sprengkopf 1 | 40 × 1,3 × 0,98 | 51 | 2 | 48 |
+| Schrapnellkopf 1 | 40 × 1,3 × 0,92 × 1,08 | 52 | 3 | 48 |
+| Sprengkopf 2 ◂ Sprengkopf 1 | Sprengkopf × 1,2, Splitter q = 0,5 | 61, im Schwarm rund 73 | 6 | 58 |
+| Photonengeschoss 4 | 40 × 1,3 × 0,97 × 1,73 | 87 | 16 | 95 |
+| Photonenfächer 4 (9 Kugeln) | 40 × 1,55 × 0,99 × 1,73 | 106, je Kugel ein Neuntel der Salve | 24 | – |
+| Suchsprengkopf 1 | 40 × 1,55 × 0,95 × 0,55 | 32 | 3 | 27 |
+| Railgun 5 (drei Bausteine) | 40 × 1,55 × 0,99 × 0,7 × 2,07 | 89 | 48 | 106 |
+| Sprengkanone 6 | 40 × 1,55 × 1,06 × 2,49 × 1,25 | 204 je s, von Hand | 96 | 151 |
 
-Vanguard, ohne Upgrades und Krit, Anfälligkeit 1. „DPS Schwarm" rechnet Splitter mit 40 % Trefferquote; Flächen- und
-Brandschaden sind nicht eingerechnet. Kosten in Grundwaffen der Stufe 1.
+Die Faktoren 0,92–1,06 sind B ÷ m. Befund: Die Formel trifft die heutigen Handwerte bei den Grundwaffen und Zweiern gut. Die Railgun
+liegt gewollt tiefer, weil sie selbst zielt, aber heute als Geschickwaffe rechnet; die Sprengkanone liegt ein Drittel höher und ist
+der erste Fall für das Balancing (Handfaktor 0,9).
 
-| # | Bauplan | Treffer × Schuss/s × Geschosse | DPS Einzelziel | DPS Schwarm | Hitze/s | Kosten | Urteil |
-|---|---|---|---|---|---|---|---|
-| 1 | Pistole 1 | 37 × 1,11 | 41 | 41 | 5,1 | 1 | Maßstab; 1 Treffer für fast alles |
-| 2 | Scharfschützengewehr 1 | 45 × 0,6 | 27 | 27 | 4,1 | 1 | zielt selbst → 0,66 der Pistole |
-| 3 | Suchdrohnen 1 | 8,5 × 2,1 | 18 | 18 | 3,6 | 1 | sucht selbst → 0,43 |
-| 4 | Streulauf 3 | 3,7 × 3 × 7 | 78 | 78 | 15,3 | 4 | = Streulauf 1 × 1,44; mehr Fächer, gleiche Hitze |
-| 5 | Railgun 4 (`gewehr`+`laser`) | 29,4 × 3 | 88 | 88 (durchdringt) | 9,0 | 16 | Handprofil × 1,73 |
-| 6 | Such-Wellen-Railgun 5 | 28,4 × 3 | 85 | 85 | 9,0 | 64 | 4-facher Preis von #5, weniger Schaden: Bequemlichkeit kostet |
-| 7 | Sprengkopf 1 (`blase`+`flamme`) | 19 × 2,55 | 48 | 48 + Fläche 70 | 6,3 | 2 | Handprofil |
-| 8 | Schrapnellkopf 1 (`blase2_flamme`) | 19 × 2,55, 6 Splitter zu 0,8 | 48 | 53 | 6,9 | 3 | +50 % Kosten für +10 % und Radius 95: unter dem Wert einer Stufe |
-| 9 | Sprengkopf 2 ◂ Sprengkopf 1 | 22,8 × 2,55, 4 Splitter zu 2,85 (explodieren) | 58 | 70 | 7,2 | 6 | Schwarm-DPS wie Sprengkopf 3 (70, Kosten 8), Einzelziel schwächer |
-| 10 | Sprengkanone 6 ◂ Sprengkopf 3 (`blase_flamme_lader:6+explosiv:3`) | 747 je Ladung alle 5,0 s, Radius 200, 8 Splitter zu 32 | 151 | 172 | 7,2 (36 je Ladung) | 104 | Ausbaustufe 3 (P = 7). Vergleich Panzerbrecher 6: 167 DPS Dauerfeuer bei Kosten 96 |
+### 7.3 Tempo: Welche Waffen wann (Hinweis an `WIRTSCHAFT.md`)
 
-Rechnung zu #10: Sprengkopf 6 im Dauerfeuer 48,45 × 1,2⁵ = 120,6 DPS. Ladezeit 3 × √1,615 = 3,81 s, Ausbaustufe 3 ×1,3 =
-4,96 s. Ladung 120,6 × 4,96 × 1,25 = 747. Nutzlast: q = 0,5 ÷ 1,2² = 0,35 → 259 Schaden auf 8 Splitter. Hitze je Ladung
-6,29 × 3,81 × 0,8 × 1,69 × 1,10 = 36 von 100.
+Zehn Missionen in 1–2 Stunden: Die reine Flugzeit aller Siege beträgt rund 34 min (Missionen 1–6 gemessen 85–171 s, dazu
+Etappen und Zwischengegner; 7–10 geplant 260–290 s). Mit **1,5 Versuchen** je Mission kommen etwa 9 min Niederlagen dazu, mit
+2–3 min Werkstatt je Besuch (15 Besuche) rund 35 min. Zusammen **knapp 80 min**. Mit 2,5 Versuchen wären es über zwei Stunden.
 
-Befund: Nichts entartet. Zielhilfen kosten 30–45 % Schaden; Stapel und Nutzlast liegen unter dem Wert einer Stufe für das
-gleiche Material und wirken nur über Fläche; die Superwaffe hält genau das 1,25-Fache ihrer Automatik-Waffe und kostet eine
-Hand am Knopf sowie Hitzespitzen (ein Drittel bis die Hälfte des Balkens je Ladung). Elemente verschieben den Schaden je
-Gegner um höchstens ×3 bzw. ÷4, im Missionsmittel um höchstens +15 %.
+Faustregel für den Spieler: **übliche Waffenstufe = Nummer der gewonnenen Mission.**
 
-Markierung (Überschlag): Ein Platz mit Marker 1 macht selbst 26 statt 41 DPS, hebt aber auf dem markierten Ziel vier andere
-Waffen um 20 % – gegen Bosse etwa 1,4 Plätze wert, gegen Schwärme etwa 0,7.
+| nach Mission | Bausteine frei | übliche Waffen | Stufe | neu daran |
+|---|---|---|---|---|
+| 1 | 7 | erster Zweier, zwei Grundwaffen | 1–2 | erste Fusion im ersten Werkstattbesuch |
+| 2 | 9 | zwei bis drei Zweier | 2 | jeder Platz trägt eine Fusion |
+| 3 | 11 | drei Zweier, erster Mischstoff | 3 | erste Superwaffe spätestens hier |
+| 4 | 13 | Zweier, erster Dreier | **4** | **erste Meisterung** |
+| 5–6 | alle | Zweier und Dreier in vier Plätzen | 5–6 | Nutzlast, Meisterrezepte |
+| 7 | alle | überwiegend Dreier | **7** | **zweite Meisterung**, Aufladen ●●● |
+| 8–9 | alle | vier bis fünf Waffen | 8–9 | zweite Linie fürs Klima |
+| 10 | alle | fünf Waffen | 9–**10** | dritte Meisterung |
 
-### 7.3 Anschluss an die Fortschrittsrechnung (`BALANCE.md` 6)
+**Mengen dafür** (festgelegt, zu messen; Rechnung in `WIRTSCHAFT.md` 4):
 
-- Stufe n = 2^(n−1) Grundwaffen bleibt; ein Bauplan kostet k × 2^(n−1). Angebot bis Kampagnenende 5800–7300.
-- Bisheriges Ziel: zwei Zweier auf Stufe 10 und drei Dreier auf Stufe 9 = 4352.
-- Neues übliches Endziel: fünf Baupläne mit vier Bausteinen auf Stufe 9 = 5120, mit drei Nutzlasten (zwei Bausteine,
-  Stufe 7) 5504 – am unteren Rand des Angebots. Mehr Grundbausteine heißt mehr übrig bleibende Einzelstücke; deshalb der
-  Drop-Vorschlag aus 5.3 oder `WEAPON_DROP.chance` 0,5 → 0,6.
-- Der größte denkbare Bauplan (Summe 8, Stufe 10, Nutzlast Summe 4, Stufe 9) kostet 5120 – so viel wie die ganze übliche
-  Bewaffnung. Die Kosten sind die eigentliche Bremse; die Grenzen in 1.5 schützen Lesbarkeit und Rechenlast.
-- Rezepte belasten die Kasse kaum: 200 je Stück gegen Einnahmen von 720 (M1) bis 7350 (M6) je Flug.
-- Die Handprofile mit `gewehr` sind noch auf das alte Gewehr austariert und zielen jetzt selbst; sie müssen mit Zielfaktor
-  0,7 nachgezogen werden (Aufgabe Balancing).
+| Größe | heute | künftig | warum |
+|---|---|---|---|
+| Waffen-Drops je Sieg | 4–7,5 | **8–10** in jeder Mission, Gegnerwaffen eingeschlossen (5.6) | sonst reichen 1,5 statt 2,5 Versuche nicht |
+| Stufe der Waffen-Drops, M1–2 · M3 … M10 | 1 · 1–2 · 1–3 · 2–4 · 3–5 · 4–6 · 5–7 · 7–9 · 8–9 | 1 · 1–2 · 2–3 · 3–4 · 4–6 · 5–7 · 6–8 · 8–9 · 9 | Drops liegen eine bis zwei Stufen unter den Waffen im Schiff und lassen sich sofort verwerten |
+| nutzbares Angebot bis zum Ende | 5800–7300 × 75 % bei 2,5 Versuchen | rund **5000** Grundwaffen bei 1,5 Versuchen (6200 × 80 %, dank Lenkung) | deckt zwei Zweier auf Stufe 10 und drei Dreier auf 9 (4352) |
+| Händlerstufe der Bausteine | – | **Mission − 1** | die fehlende Hälfte eines Paars ist immer kaufbar |
+| Einnahmen und Preise | auf 2,5 Versuche gerechnet (8,7 Mio) | auf **1,5 Versuche** (6,7 Mio): Bausteine kosten rund ein Drittel | |
+| Waffen-Upgrades | 120 im Endzustand | 60 genügen; sie gehen bei der Fusion mit | weniger Umbauen in der Werkstatt |
+
+Der Bedarf bleibt 2^(n−1) je Baustein – die Regel „zwei gleiche → nächste Stufe" ist Vorgabe. Beschleunigt wird deshalb über
+Menge und Stufe der Funde, nicht über die Regel.
 
 ---
 
 ## 8. Aufgaben für Umsetzer
 
-Reihenfolge W1 → W6, nach der laufenden Arbeit. Jede Aufgabe ist für sich abgeschlossen, danach ist das Spiel spielbar.
-W1–W3 und W6 brauchen `CRAFTING.md` nicht (sie laufen mit den heutigen Bausteinen); W4 und W5 setzen dessen Inhalt um.
-Für alle: `powershell -ExecutionPolicy Bypass -File tools\pruefen.ps1`; `?selftest=1` ohne Fehler; ändern sich Werte,
-`tools\soll.txt` neu schreiben und im Bericht nennen. Zahlen und Tabellen nur in `js/data/*`.
+Namen nach `ARCHITEKTUR.md` 3.1 (BAU-n = früher Wn), Reihenfolge und gesperrte Dateien nach dem Fahrplan dort (3.4). BAU-0 ist
+neu und hängt von nichts ab. Für alle: `powershell -ExecutionPolicy Bypass -File tools\pruefen.ps1`; `?selftest=1` ohne Fehler;
+geänderte Sollwerte im Bericht nennen, `tools\soll.txt` schreibt die Hauptsitzung. Zahlen und Tabellen nur in `js/data/*`.
 
-### W1 – Bauplan im Modell, datengetrieben (ohne neues Verhalten im Flug)
+### BAU-0 – Eigenschaften der heutigen Waffen zeigen, Zwillinge trennen (sofort, klein)
 
-- **Ziel:** Kennungen mit Stapeln; Regeln aus 1.2–1.5 als Tabellen; Waffenprofil aus Handeintrag oder Regel. Kein fester
-  Gesamtkatalog mehr.
-- **Dateien:** `js/data/weapons.js` (`art`, `f`, `st`, `ziel` an den heutigen Bausteinen; `SP.PLAN`: `traeger`, `misch`,
-  `bann`, `ersatz`, Grenzen); neue Datei `js/model/plan.js` (mit dem Architekten abstimmen, sonst in `catalog.js`):
-  `SP.planOf(id)`, `SP.planId(plan)`, `SP.weaponDef(id)`, `SP.planName(id)`, `SP.combine(ka, kb)`; `js/model/catalog.js`
-  (`parseKey`/`key` nach 5.1; die `make`-Schleifen entfallen; `fusionOf`/`fusionRoutes` als dünne Hüllen);
-  `js/model/stats.js` (`buildWeapon` über `weaponDef`, Stapelfaktoren); `js/model/inventory.js` (`fuse` über `combine`,
-  neu `extract(k, baustein)`; `unfuse` ruft `extract`); `js/model/actions.js` (`act.fusePair`, `act.extract`);
-  `js/model/save.js` (Ersatztabelle in `normalize`); `js/ui/workshop.js` nur so weit, dass Ziehen `combine` nutzt.
-- **Abgrenzung:** keine Nutzlast, keine Rezepte, keine neuen Bausteine, keine neue Oberfläche.
-- **Abnahme:** Selbsttest: (1) alle 130 alten Kennungen ladbar; (2) `rail:1`+`photon:1` → `gewehr_laser2_blase:1`;
-  (3) `streu:1`+`streu:1` → `streu:2`, nie `streu2`; (4) `extract` kehrt jede Fusion um, Summe der Grundwaffen bleibt
-  gleich; (5) jedes Paar aus `bann` liefert sein `why`; (6) Stapelsumme 9 wird abgelehnt; (7) Dauerschaden mit Zusatzstapel
-  ≤ 1,10 × ohne, für alle Handprofile × jeden Baustein; (8) `parseKey('gewehr_laser:1').id === 'rail'`; (9) die
-  Trägertabelle ergibt für alle 35 Handfusionen deren `form`. Zeitraffer aller Missionen gewonnen. Standbild
-  `?view=werkstatt&mods=rail,photon,gewehr_laser2_blase:2`.
+- **Ziel:** Alle heutigen 130 Waffen zeigen ihre Eigenschaften mit Punkten; keine zwei mit gleichem Träger sind mehr gleich.
+  Keine neue Fusion, keine neuen Bausteine, Spielstand unverändert.
+- **Stand:** `js/model/recipes.js` (`SP.combine`, `SP.quote`, `SP.recipeList`) und `js/ui/bench.js` gibt es; Ungültiges meldet schon nur
+  „Kombination nicht möglich". Die Aufgabe setzt darauf auf und ändert weder Rezepte noch Preise.
+- **Daten:** neu `js/data/traits.js` (nach `weapons.js` laden) mit `SP.EIGEN.liste` (21 Einträge nach 2.6 und 3.1) und den Schwellen,
+  die aus den heutigen Werten Stärken machen:
 
-### W2 – Rezepte: Werkbank, Rezeptbuch, Händler, Namen und Icons
+| Eigenschaft | aus heutigem Feld | ● / ●● / ●●● ab |
+|---|---|---|
+| Durchschlag | `pierce` (nicht bei Flammen) | 1 / 2 / 5 |
+| Explosion | `explode` | 1 / 35 / 65 |
+| Brand | `burn` in den Daten | 4 / 8 / 14 |
+| Streuung | Geschosse auf Stufe 1 | 2 / 3 / 5 |
+| Zielsuche, Pendeln | `homing` (lenkend), `wave` | ●● |
+| Selbstzielen | `aim`, `aimR` | ●● |
+| Tempo bzw. Reichweite | `speed`; bei Flammen `range` | 1,35 / 1,8 / 2,4 |
+| Größe | `size`; bei Strahlen `width` | 1,3 / 1,8 / 3 |
+| Takt | `rate` (Geschoss, Kugel; nicht aufladend) | 1,5 / 1,8 / 2,4 |
+| Aufladen | `tier` | 1 / 2 / 3 |
 
-- **Ziel:** Abschnitte 3, 4 und 5.5.
-- **Dateien:** `js/data/weapons.js` (`SP.REZEPTE`: `price`, `meister`, `ohne`); `js/model/plan.js` (`SP.recipeOf(id)`,
-  `SP.recipeList()`, `SP.recipeBuildLevels(rid)`); `js/model/save.js` (`recipes`, `offer`, Umwandlung nach 5.2);
-  `js/model/inventory.js` (`invAdd` trägt das Rezept ein – „Besitz = bekannt"; `buildRecipe(rid, lvl)`; `rollOffer()`);
-  `js/model/actions.js` (`act.buyRecipe`, `act.buildRecipe`; `missionEnd` zieht das Angebot neu; neue Gründe `known`,
-  `nooffer`); `js/ui/workshop.js` (Reiter Werkbank, Rezeptbuch, Händler; `dropResult`; Einblendung „Neues Rezept");
-  `js/gfx/shots.js` (`drawWeaponIcon`: Stapelpunkte, „?"-Umriss); `css/style.css`; `js/dev.js` (Adressparameter
-  `recipes=alle|keine|a,b`).
-- **Abgrenzung:** keine Regel- oder Wertänderung an Waffen. Baut auf `UIUX.md` A1 auf; fehlt A1, in der heutigen Seite.
-- **Abnahme:** Selbsttest: neuer Stand kennt kein Rezept; `fuse` deckt auf; `offer` hat 10 unbekannte, freigeschaltete,
-  verschiedene Einträge, mindestens 5 Zweier; Kauf kostet 200, rückt nach, bei zu wenig Credits `why: 'credits'`; mit 7
-  unbekannten zeigt das Angebot 7; alter Stand mit `rail:2` kennt `rail`; `buildRecipe('kugelhagel', 2)` verbraucht genau
-  drei freie Grundwaffen der Stufe 2 und nie ausgerüstete; `planName` für 20 feste Baupläne, nie länger als 34 Zeichen.
-  Standbilder 520×900 und 1200×800: Werkbank mit unbekanntem Ergebnis („?"), mit bekanntem (Kennzahlenvergleich), mit
-  ungültigem Paar; Rezeptbuch mit drei Einträgen; Händler mit 10 Rezepten.
+- **Funktionen:** neu `js/model/traits.js`: `SP.traitsOf(id, lvl)` → `{ traeger, v: { durch: 2, … } }`; `SP.traitDiff(vonKey, zuKey)` →
+  Liste `{ id, von, zu }`; `SP.traitDist(idA, idB)` nach 2.8. BAU-1 tauscht nur das Innere von `traitsOf` aus, die Oberfläche bleibt.
+- **Werte trennen** (Tabelle `SP.EIGEN.heute` = überschriebene Profilfelder je Kennung, in `js/model/catalog.js` nach dem Erzeugen
+  angewandt):
 
-### W3 – Nutzlast und Splitter
+| Zwillinge heute | geändert wird |
+|---|---|
+| Railgun = Such-Railgun; dazu Such-Breitbandstrahl fast gleich | `gewehr_laser_drohne`: `pierce` 3, `width` 1 · `streu_laser_drohne`: `pierce` 3 |
+| Thermallanze = Such-Thermallanze | `gewehr_flamme_drohne`: `burn` 14, `size` 1,4 |
+| Feuerstoß = Super-Feuersturm | `streu_flamme_lader`: `burn` 14, `size` 2 |
+| Super-Railgun = Super-Such-Laser | `laser_drohne_lader`: `width` 1 |
+| Ionenlanze ≈ Ionensturm | `ionensturm`: `rate` 1,8, `speed` 1,8 |
+| Plasmaschrot ≈ Plasmasturm | `plasmasturm`: `rate` 1,8 |
+| Nova-Salve ≈ Super-Flak-Batterie | `kanone_streu_lader`: `explode` 36 |
+| Breitbandstrahl ≈ Super-Breitbandstrahl ≈ Laserkanone | `streu_laser_lader`: `count` 2, `arc` 0,3 |
+| Such-Sturmgewehr ≈ Such-Pulslaser | `kanone_laser_drohne`: `pierce` 3 |
 
-- **Ziel:** Abschnitt 2.3: Schlüssel mit „+", Einstecken/Ausbauen, Schrapnell ab Stapel 2, Splitter im Flug.
-- **Dateien:** `js/model/catalog.js` (Schlüssel), `js/model/plan.js` (`combine` → `op: 'nutzlast'`), `js/model/
-  inventory.js` (`load`, `unload`; Nutzlast wandert bei `consume` zurück), `js/model/actions.js` (`act.load`,
-  `act.unload`), `js/model/stats.js` (`w.split = { n, dmg, … }` aus Feld `nutz`), `js/game/combat.js` (Splitter bei
-  Explosion, Grenzen aus 1.5), `js/gfx/shots.js`, `js/gfx/fx.js`, `js/ui/workshop.js` (Etikett, Mini-Icon, Knopf).
-- **Abnahme:** Selbsttest: `explosiv:2`+`explosiv:1` → `explosiv:2+explosiv:1`; `unload` gibt beide zurück; Nutzlast in
-  `rail:2` abgelehnt; q für (6, 3) = 0,347; Splitter je Salve ≤ 24 bei `streu4_blase_flamme`. Zeitraffer Testgelände 60 s
-  mit fünf × `streu_blase_flamme:5+explosiv:4`: nie mehr als 260 eigene Geschosse, Bildzeit im Bericht. Standbild
+  Bei `rate` und `count` wird `dmg` so mitgeändert, dass Dauerschaden und Hitze gleich bleiben (±2 %).
+- **Oberfläche:** `js/gfx/shapes.js` (`gfx.drawTrait`); `js/ui/workshop.js` (`lagerHtml` Kachel, `detailHtml` Blatt, `raiseHtml` Knopf zum
+  Aufwerten); `js/ui/bench.js` (`compare` = Vorschau mit Änderungszeilen, `builtHtml` und `pickHtml` = bekannte Rezepte mit dem Preis aus
+  `SP.quote`, `celebrate` = neue Eigenschaften nach der Entdeckung); Rezeptangebot in `B.shopHtml`. Dazu `css/style.css`, `index.html`
+  (zwei Skriptzeilen), Selbsttest in `js/main.js` (`selftest`).
+- **Abgrenzung:** keine Meisterung, keine neuen Eigenschaften im Flug; Bohren, Kälte usw. stehen in der Liste, kommen aber nicht vor.
+- **Abnahme:** Selbsttest: jede der 130 Waffen hat einen Fingerabdruck; kein Paar **mit gleichem Träger** verletzt 2.8 (vorher 12
+  Paare, davon 4 völlig gleich); 14 Paare mit verschiedenem Träger bleiben als Liste im Testbericht (Pistole ~ Laser, Wellenlauf ~
+  Wellen-Laser, Flammenwerfer-Reihe …) und verschwinden mit BAU-1/C1; Dauerschaden der geänderten Waffen ±2 %. Standbilder 390×844 und
+  1200×800: Lager mit Punkten; Blatt von `rail:4`; Vorschau `laser` + `blase` mit „+ Durchschlag ●●●".
+
+### BAU-0b – Streulauf ohne Deckel (sofort, klein)
+
+- **Ziel:** 2.6.1 im heutigen Spiel: 1 + 2 × Stufe bis Stufe 10, x-fache Hitze je Salve, Bündel statt Einzelgeschossen.
+- **Dateien:** `js/data/balance.js` (`SP.STREU` = `{ perLvl: 2, exp: 0.65, minRate: 0.5, objs: 9, objsLow: 5, arc, arcMax }`; `max` entfällt);
+  `js/model/stats.js` (`buildWeapon`, Block „Streulauf": `heatShot` nicht mehr teilen, `rate` × (n/n0)^−0,65, `dmg` so, dass der
+  Dauerschaden gleich bleibt; bei Superwaffen den Faktor `more` der Ausbaustufen auf `count` aussetzen); `js/game/combat.js` (`shoot`: Bündel mit Feld
+  `n`, Schaden × n); `js/gfx/shots.js` (zwischengespeichertes Bündelbild); Selbsttest `S` in `js/main.js`.
+- **Abgrenzung:** Grundwerte auf Stufe 1 bleiben, auch bei Fusionen, die heute mit einer anderen Schusszahl beginnen (dort +2 je Stufe). Kein anderer
+  Waffentyp ändert sich.
+- **Abnahme:** Selbsttest: `streu` hat auf Stufe 1–10 3, 5, … 21 Schüsse; Dauerschaden je Stufe ×1,2 (±1 %); Hitze je Salve = x × Hitze eines
+  Schusses; Hitze/s Stufe 10 ÷ Stufe 1 = 1,98 ± 0,02; Schaden je Schuss sinkt nie; nie mehr als 9 Objekte je Salve, ihre Summe n = x. Zeitraffer
+  Testgelände 60 s mit fünf × `streu:10`: höchstens 260 eigene Geschosse, Bildzeit nicht über der von fünf × `streu:7` heute. Standbild 390×844 von
+  `streu:10`: 21 Schüsse zählbar.
+
+### BAU-0c – Gegnerwaffen aus dem Katalog (nach BAU-0; Grundlage für das Gegner- und Leveldesign)
+
+- **Ziel:** die Funktionen aus 5.6 über den heutigen 130 Waffen und der Drop der getragenen Waffe. Welcher Gegner was trägt, liefert `GEGNER.md`.
+- **Dateien:** neu `js/model/enemyweapons.js` (`gegnerTauglich`, `gegnerWaffe`, `gegnerProfil`, `gegnerDrop`, `gegnerZeichen`); `js/data/traits.js` (`SP.EIGEN.gegner`);
+  `js/data/balance.js` (`SP.WEAPON_DROP.lvl` nach 7.3, `lenkung: 2`); `js/model/catalog.js` (`SP.rollWeaponDrop`: Lenkung);
+  `js/game/combat.js` (`dropPickup`: Träger lassen `gegnerDrop` fallen); `index.html`.
+- **Abgrenzung:** keine neuen Gegner, keine Wellen, kein neues Bossmuster.
+- **Abnahme:** Selbsttest: 1000 × `gegnerDrop('laser:3', m)` ergibt nur Laser der Stufen 1–3, nie Stufe 10; jede von `gegnerWaffe` gewählte Waffe ist tauglich und nur aus
+  freigeschalteten Bausteinen; ein Fund mit unbekanntem Rezept steht danach im Buch; `gegnerProfil` von Stufe 1 und 9 hat denselben Schaden je Sekunde;
+  Lenkung: 10 000 Drops bei sechs von 13 Bausteinen 63 % ± 2. Zeitraffer aller Missionen: 8–10 Waffen je Sieg im Mittel.
+
+### BAU-1 – Bauplan, Regelliste und Eigenschaften im Modell (ohne neues Verhalten im Flug)
+
+- **Ziel:** 1.2–1.5, 2.1, 2.2, 2.5–2.9 als Daten und ein Programm darüber. Kein fester Gesamtkatalog mehr.
+- **Dateien:** `js/data/weapons.js` (`art`, `eig`, `doppel`, `rang` an den Bausteinen; `SP.PLAN`: `regeln` (Rang 1–6), `traeger`, `misch`,
+  `bann`, `ersatz`, Grenzen), `js/data/traits.js` (`SP.EIGEN`: `regeln` (E1–E8), `gegen`, `budget`, `sonder`, `lage`, `werte`);
+  neu `js/model/plan.js`: `SP.planOf(id)`, `SP.planId(plan)`, `SP.planBann(plan)`, `SP.weaponDef(id)`, `SP.planName(id)`;
+  `js/model/traits.js` (`traitsOf` nach 2.7); `js/model/recipes.js` (`combine` durchläuft `SP.PLAN.regeln`; der Text
+  „Kombination nicht möglich" steht dort schon); `js/model/catalog.js` (Schlüssel nach 5.1, `make`-Schleifen entfallen); `js/model/stats.js`
+  (`buildWeapon` aus Fingerabdruck und 7.1); `js/model/inventory.js` (`fuse` über `combine`, Upgrades gehen mit, neu `extract`);
+  `js/model/save.js` (`ersatz`).
+- **Abgrenzung:** noch die heutigen Bausteine (Laser zählt vorübergehend als Formgeber Strahl mit Durchschlag 2); keine Nutzlast; Oberfläche
+  nur über `SP.act.fusePair`.
+- **Abnahme – Selbsttest über alle Rezepte** (`js/tests/waffen.js` nach `ARCHITEKTUR.md`, bis dahin `js/main.js`; läuft in unter 2 s):
+  1. **Wege:** jede Zusammenstellung aus drei und vier Grundwaffen gleicher Stufe (mit Wiederholung), auf allen Wegen zusammengelegt, ergibt höchstens **ein**
+     Ergebnis – gleicher Bauplan, gleiche Stufe, gleiche Upgrades, gleicher Überschuss im Lager; jede gültige hat mindestens einen Weg.
+     Eingebaut sind dabei Feuerrate 4, 5, 3 und Krit 1, 0, 6.
+  2. **Zugewinn und Erhalt:** jede erlaubte Fusion nach Rang 3 und 4 zwischen Waffen der Rezeptliste hat gegenüber beiden Zutaten mindestens eine höhere
+     Stärke, und keine Eigenschaft einer Zutat fällt auf 0 – außer Brand und Kälte bei Wasser oder Dampf (433 von 6540 Fusionen).
+  3. **Eindeutigkeit:** 2.8 für alle Grundwaffen, Zweier, Dreier, Vierer und Meisterrezepte auf Stufe 1, 4, 7, 10 (565 Waffen).
+     Bei Verstoß nennt der Test beide Waffen und einen Vorschlag für `sonder`.
+  4. **Lage:** unter Waffen gleicher Bausteinzahl ist keine einer anderen in allen sechs Lagen unterlegen; jede steht in einer unter den besten 40 %.
+  5. **Budget:** Gegensätze nach E5 (Ausnahme: beide schon auf 1); über dem Budget steht keine Eigenschaft mehr über ihrem höchsten Einzelbeitrag.
+  6. **Rangfolge:** `combine` nennt den Rang – `streu:1`+`streu:1` → 2; `explosiv:1`+`blase:1` → 3; `rail:1`+`blase:1` → 4; `laser:2`+`streu:1` → 6 mit
+     Text „Kombination nicht möglich"; `streu:1`+`flamme:1` → 1 mit demselben Text.
+  7. `extract` kehrt jede Fusion um; alle 130 alten Kennungen auf Stufe 1 und 10 laden mit mindestens gleich vielen Grundwaffen und gleichen Upgrades.
+
+  Zeitraffer aller Missionen gewonnen.
+
+### BAU-2 – Rezepte: was im Händler mit Werkbank noch fehlt
+
+- **Ziel:** Abschnitte 3 und 4, soweit nicht gebaut: Rezeptliste mit 217 Einträgen, Meisterrezepte, „Eigene Funde", Änderungszeilen, Filter nach
+  Eigenschaft, neue Eigenschaften in der Entdeckungs-Einblendung.
+- **Dateien:** `js/data/weapons.js` (`SP.REZEPTE.meister`), `js/model/recipes.js` (`recipeList` = gültige Zweier + Dreier + Meister), `js/ui/bench.js`,
+  `js/gfx/shots.js` (Punkt am doppelten Baustein), `css/style.css`.
+- **Abnahme:** Selbsttest: Liste hat 217 Einträge (vor C3 weniger, Zahl im Test aus den freigeschalteten Bausteinen); `offer` hat 10 unbekannte, mindestens 5
+  Zweier; alter Stand mit `rail:2` kennt `rail`; automatisches Bauen findet für jedes Listenrezept einen Weg; `planName` nie länger als 34 Zeichen und
+  für alle Listenrezepte verschieden. Standbilder 390×844: Werkbank unbekannt, bekannt mit Änderungszeilen, „Kombination nicht möglich".
+
+### BAU-3 – Nutzlast und Splitter
+
+- **Ziel:** 2.3 und Rang 5: Schlüssel mit „+", Einstecken/Ausbauen, Eigenschaft Splitter im Flug.
+- **Dateien:** `js/model/catalog.js`, `recipes.js` (`kind: 'nutzlast'`), `inventory.js` (`load`, `unload`), `actions.js`, `stats.js`
+  (`w.split = { n, dmg, … }`), `js/game/combat.js`, `js/gfx/shots.js`, `fx-waffen.js`, `js/ui/bench.js`.
+- **Abnahme:** Selbsttest: `explosiv:2`+`explosiv:1` → `explosiv:2+explosiv:1`; `unload` gibt beide zurück; `rail:2`+`rail:1` nicht möglich; Fusion einer
+  bestückten Waffe legt die Nutzlast ins Lager; q für (6, 3) = 0,347; Splitter je Salve ≤ 24; alle Nutzlast-Meisterrezepte erfüllen 2.8. Zeitraffer
+  Testgelände 60 s mit fünf × `streu_blase_flamme:5+explosiv:4`: nie mehr als 260 eigene Geschosse, Bildzeit im Bericht. Standbild
   `?test=1&mods=explosiv:2+explosiv:1` im Moment der Explosion.
 
-### W4 – Schadensarten, Zustände, Anfälligkeit; Stoffe und Formgeber laut `CRAFTING.md`
+### BAU-4 – Schadensarten, Zustände, Stoffe und Formgeber (= C2, C3)
 
-- **Ziel:** Abschnitt 2.4 im Flug; die Grundbausteine, Träger- und Mischtabelle aus `CRAFTING.md` als Daten; Ersatztabelle
-  für entfallende Kennungen.
-- **Dateien:** `js/data/weapons.js` (Bausteine, `SP.SCHADEN`, `SP.PLAN.*`), `js/data/balance.js` (`SP.ZUSTAND`),
-  `js/data/world.js` (`anf`, `immun`), `js/game/combat.js` (Schadensformel, Zustände auflegen/ablaufen; „brennend" zieht
-  in die Tabelle um), `js/game/enemies.js` und `js/game/bosses.js` (Tempo und Feuer achten auf verlangsamt/gefroren),
-  `js/gfx/enemies.js` und `js/gfx/fx.js` (Zustandszeichen), `js/gfx/shots.js` (neue Träger), `js/audio.js`.
-- **Abgrenzung:** Wirkungs-Bausteine folgen in W5.
-- **Abnahme:** Selbsttest: Gesamtfaktor am Gegner bleibt in 0,25–3; gleiche Zustände addieren nicht; Boss friert nie ein;
-  Mischtabelle symmetrisch; jede Kennung der Ersatztabelle ergibt einen gültigen Bauplan gleicher Stufe mit mindestens
-  gleicher Stapelsumme; Missionsmittel der Anfälligkeit je Schadensart in 0,9–1,15 für alle Missionen. Zeitraffer aller
-  Missionen mit der Startwaffe gewonnen. Standbilder: je Zustand ein Gegner.
+- **Ziel:** 2.4 und die Eigenschaften Kälte, Nässe, Schmelzen, Blenden, Kettenblitz, Abprallen, Wolke im Flug; Träger Leine, Feld, Aura.
+- **Dateien:** `js/data/weapons.js`, `js/data/damage.js`, `js/data/world.js` (`anf`, `immun`), `js/game/status.js`, `combat.js`, `js/gfx/status.js`,
+  `fx-status.js`, `shots.js`, `js/audio.js`.
+- **Abnahme:** wie `CRAFTING.md` C2 und C3; dazu je Eigenschaft ein Flugtest auf dem Testgelände, der die Werte aus 2.6 für ●, ●●, ●●● misst (getroffene Ziele,
+  Radius, Sprünge, Verlangsamung; ±5 %).
 
-### W5 – Neue Wirkungen: markierend/markersuchend, abprallend, Kettenblitz (und was `CRAFTING.md` ergänzt)
+### BAU-5 – Bohren, Markieren, Zielsuche für Strahlen, Umkreisen (in C3)
 
-- **Ziel:** die Wirkungs-Bausteine mit Fusion, Stapel und Nutzlast-Verhalten.
-- **Dateien:** `js/data/weapons.js`, `js/game/combat.js` (Zielwahl bevorzugt Markierte; Abprallen an Rand, Gelände, Gegner;
-  Kettensprung als Soforttreffer ohne Geschoss), `js/game/terrain.js` (Abprallwinkel), `js/gfx/shots.js`, `js/gfx/fx.js`
-  (Blitzbogen), `js/gfx/enemies.js`, `js/audio.js`.
-- **Abnahme:** Selbsttest: Markierbonus 20/25/30 % je Stapel, zwei Marker addieren nicht; markersuchendes Geschoss lenkt
-  ohne Markierung nicht; Abpraller-Schaden 100/75/56 %; Sprünge 2/3/4 je Stapel zu je 60 %; gebannte Paare abgelehnt.
-  Zeitraffer Mission 2 und 3 mit je einer neuen Waffe plus zwei Startwaffen gewonnen. Standbilder: markierter Gegner,
-  Abpraller am Gang-Gelände, Blitzkette über drei Gegner. Kein Raketen-Aussehen.
+- **Ziel:** die übrigen neuen Verhalten: Bohren (Zähler je Waffe und Ziel, fällt beim Zielwechsel auf 0), Markieren und markersuchend, der sich biegende Strahl
+  bei Zielsuche, Umkreisen bei Zielsuche + Pendeln.
+- **Dateien:** `js/game/combat.js`, `js/gfx/shots.js`, `fx-waffen.js`, `js/gfx/enemies.js`.
+- **Abnahme:** Selbsttest: Bohren +15 % je s bis +50 % bei ●●, Dauerschaden über 10 s gegen ein Ziel = 7.1 ±3 %; Markierbonus 10/20/30 %, zwei Marker addieren
+  nicht; markersuchendes Geschoss lenkt ohne Markierung nicht. Standbilder: Zielstrahl neben Knickstrahl auf dasselbe seitliche Ziel – sichtbar verschieden;
+  Umkreiser am Bollwerk.
 
-### W6 – Superwaffen im Bauplan, Testgelände-Baukasten, Nachmessung
+### BAU-6 – Superwaffen im Bauplan, Testgelände-Baukasten, Nachmessung
 
-- **Ziel:** Abschnitt 6 vollständig (beliebiger Bauplan, Lade-Stapel, Superpunkte, Ausbaustufe 4, Nutzlast); Abschnitt 5.4;
-  danach Messung.
-- **Dateien:** `js/data/weapons.js` (`TRAITS.base.lader`: `tiers` nach P, Stufe 4), `js/model/plan.js` (`superOf` auf
-  `weaponDef` des Bauplans ohne Lade-Baustein), `js/model/stats.js`, `js/game/combat.js` (Nachexplosionen ohne auslösendes
-  Ziel, Kettenreaktion), `js/ui/hud.js` (Ladering je Knopf), `js/ui/testpanel.js` (Baukasten), `tools/balance/bal.js`
-  (Tabelle für Baupläne).
-- **Abnahme:** Selbsttest: Dauerschaden jeder Superwaffe = 1,25 × Automatik (±2 %) in allen Ausbaustufen; P-Schwellen
-  4/7/10; die zehn Baupläne aus 7.2 liefern die Tabellenwerte (±3 %). Zeitraffer aller Missionen gewonnen. Standbilder:
-  Sprengkanone 6 ◂ Sprengkopf 3 beim Einschlag; HUD mit zwei Laderingen; Testgelände-Baukasten mit `blase2_flamme`.
-  Danach Auftrag an Balancing (Handprofile mit `gewehr`, Drop-Vorschlag, Rezeptpreis) und an den Anforderungs-Agenten
-  (`SPIELDEFINITION.md` Abschnitte 8–10).
+- **Ziel:** Abschnitt 6 (Ausbaustufe = Aufladen, Stufe 10 mit Kettenreaktion), 5.4; danach Messung.
+- **Dateien:** `js/data/weapons.js` (`TRAITS.base.lader.tiers`), `js/model/plan.js`, `stats.js`, `js/game/combat.js`, `js/ui/hud.js`, `js/ui/testpanel.js`,
+  `tools/balance/bal.js` (Tabelle der 217 Rezepte: DPS, Hitze, sechs Lagen).
+- **Abnahme:** Selbsttest: Dauerschaden jeder Superwaffe = 1,25 × Automatik (±2 %) in allen Ausbaustufen; Aufladen 1/2/3 auf Stufe 1/4/7. **Messung der Lagen:**
+  sechs Testaufstellungen auf dem Testgelände (15 Drohnen; ein Panzer; Bollwerk mit Hüter; Boss-Attrappe; Gang mit Geschützen; Querläufer und Kamikaze); je
+  Lage gehört die gemessen beste Zweierwaffe zu den ersten fünf der Rechnung, und keine Waffe ist in mehr als zwei Lagen die beste. Danach Auftrag an
+  Balancing (Handfaktoren, 7.3) und an den Anforderungs-Agenten (`SPIELDEFINITION.md` 8).
 
 ---
 
@@ -619,45 +882,32 @@ Für alle: `powershell -ExecutionPolicy Bypass -File tools\pruefen.ps1`; `?selft
 
 **Annahmen (selbst entschieden):**
 
-1. Zwei identische Waffen gleicher Stufe ergeben immer eine Stufe; Stapel entstehen nur aus verschiedenen Waffen.
-2. Verschiedene Stufe heißt immer Nutzlast; nur explodierende Waffen tragen eine; eine Ebene.
-3. Die Nutzlast bestimmt das Verhalten der Splitter, ihr Schaden hängt am Träger (Anteil q nach Stufenabstand).
-4. Ein Rezept ist die Menge verschiedener Bausteine; Stapel, Stufe und Nutzlast sind Varianten. Zählbare Rezeptliste =
-   Zweier + Dreier + Meisterrezepte (300–400).
-5. Unbekannte, aber gültige Kombinationen zeigen ein „?"; Ungültiges wird gemeldet und verbraucht nichts. Wer eine Waffe
-   besitzt, kennt ihr Rezept.
-6. Händler: 10 unbekannte Rezepte zu je 200 Credits, neu nach jedem Flug, sofortiges Nachrücken, 6 davon sofort baubar.
-7. Neuer Spieler kennt kein Rezept; alte Stände kennen die Rezepte ihrer vorhandenen Waffen.
-8. Automatisches Bauen nimmt freie Grundwaffen der gewählten Stufe und stuft nichts von selbst hoch.
-9. Gegensätzliche Stoffe werden gemischt, nicht ausgeschlossen; Ausschlüsse sind immer Paar-Regeln.
-10. `explosiv` heißt Sprengkopf, `blase_flamme_lader` Sprengkanone; Ausbaustufen nach Superpunkten, neue Ausbaustufe 4.
-11. Nutzlast wandert bei jedem Umbau zurück ins Inventar (wie Upgrades). Für entfallene Raketen-Bausteine gibt es eine
-    Energieblase gleicher Stufe zurück.
+1. Der Träger zählt beim Vergleich nicht: Zwei Waffen mit gleichen Eigenschaften gelten als gleich, auch wenn eine ein Strahl ist.
+2. Doppelte Bausteine nur in 13 Meisterrezepten. Vorher waren bis zu vier gleiche in jeder Waffe möglich; das hätte Zwillinge ergeben.
+3. Alles doppelt ist dasselbe wie die nächste Stufe (Rang 2) – nur so ist die Fusion wegunabhängig.
+4. Nutzlast ist Einstecken, keine Fusion, und darf deshalb vom Weg abhängen.
+5. Upgrades gehen bei der Fusion mit statt ins Lager zurück.
+6. Meisterung bei Stufe 4, 7 und 10; welche Eigenschaft, steht fest statt wählbar – sonst stapelten gleiche Waffen im Lager nicht mehr.
+7. „Bohren" ist eine neue Eigenschaft: Ohne sie unterschiede sich ein Strahl vom Geschoss nur im Aussehen.
+8. Das „?" für gültige, unbekannte Paare bleibt; ohne Tipps sind nur die unmöglichen.
+9. „x Schüsse = x-fache Hitze" gilt je Salve; dafür feuert ein größerer Fächer seltener (2.6.1). Sonst wäre hoher Streulauf unspielbar.
+10. Getragene Fusionen fallen als Fusion, nicht zerlegt; Gegnerschaden hängt nicht an der Waffenstufe (5.6).
+11. Die Drohnen heißen in ihren Fusionen mit Strahlen „Knickstrahl": Der Strahl biegt sich, statt wie beim Gewehr vom Schiff aus zu schwenken.
 
-**Was dieses Modell von `CRAFTING.md` braucht:**
+**Offen (hält die Umsetzung nicht auf):**
 
-- Liste der Grundbausteine mit `art`, Kennung (vorhandene Kennungen weiterverwenden, wo die Bedeutung bleibt), Profil
-  allein, Preis, Freischaltung; welcher Baustein die Startwaffe ist und ob die Pistole entfällt.
-- Trägertabelle (welcher Formgeber ergibt welchen Träger, was tut ein roher Stoff) und neue Trägerarten.
-- Mischtabelle der Stoffe; Schadensarten; Zustände mit Werten; Anfälligkeiten der Gegner (im Missionsmittel 0,9–1,15).
-- Je Baustein die drei Zeilen „in Fusion / je Stapel (≤ +10 % Dauerschaden) / als Nutzlast" und die Zielart.
-- Ausschlüsse als Paare mit Meldungstext; Sondernamen und Meisterrezepte; ggf. Streichliste für die Rezeptliste.
-- Ersatztabelle für jede Kennung, die entfällt oder umgedeutet wird (gleiche Stufe, Stapelsumme nicht kleiner).
+- Mit welcher Bildsprache man einem Gegner seine Waffe schon vor dem ersten Schuss ansieht (VFX, `GEGNER.md`).
 
-**Offen (für den Auftraggeber, hält die Umsetzung nicht auf):**
-
-- Reserve-Eigenschaften aus 2.5 – welche kommen dazu?
-- Drop-Lenkung auf ausgerüstete Bausteine oder höhere Drop-Quote?
-- Soll eine Nutzlast auch in Waffen ohne Explosion möglich werden (z. B. Splitter beim Durchschlag)?
-- Rezeptpreis 200 und ob der Händler auch Meisterrezepte führt.
-- Soll automatisches Bauen Zutaten auch hochstufen dürfen („bis Stufe n")?
+**Entschieden:** Nutzlast vorerst nur in Waffen, die explodieren (mit Energieblase). Freie Drops sind leicht zu ausgerüsteten Bausteinen
+gelenkt (5.3). Der Händler führt Meisterrezepte nach Mission 5 (4.4).
 
 **Nur ein Mensch kann beurteilen:**
 
-- Ob „gleiche Stufe = Fusion, verschiedene Stufe = Nutzlast" beim Zusammenlegen intuitiv ist.
-- Ob das „?" Neugier weckt oder ob man lieber gar keinen Hinweis hätte, dass etwas passt; ob 300–400 Rezepte Lust oder
-  Last sind.
-- Ob Schrapnell, Splitter und Zustandszeichen im Bild lesbar bleiben und Gegnergeschosse nicht verdecken.
-- Ob das Auslösen von bis zu fünf Laderingen am Handy neben dem Fliegen machbar ist.
-- Ob 0,55 (zielsuchend) und 0,7 (zielt selbst) sich fair anfühlen und die Einschuss-Startwaffe Spaß macht.
-- Ob Elemente (Anfälligkeit bis ×3) als Belohnung oder als Zwang zum Umrüsten empfunden werden.
+- Ob man 21 Symbole auseinanderhält und die Punkte am Handy im Vorbeigehen liest.
+- Ob ● gegen ●● im Flug wirklich auffällt, vor allem bei Selbstzielen, Bohren und Blenden.
+- Ob eine schwächer gewordene Nebeneigenschaft als Preis oder als Verlust empfunden wird, und ob sieben bis acht Eigenschaften an einem Dreier zu viele sind.
+- Ob 21 Schüsse in 9 Bündeln wie 21 Schüsse aussehen und ob der langsamere Takt stört.
+- Ob man eine Waffe beim Gegner wiedererkennt und sich auf ihren Fund freut.
+- Ob „Kombination nicht möglich" ohne Hinweis genügt oder frustriert, und ob „gleiche Stufe = Fusion, verschiedene Stufe = einstecken" von selbst klar wird.
+- Ob fünf Laderinge am Handy neben dem Fliegen zu bedienen sind.
+- Ob sich 80 Minuten für zehn Missionen nach ständigem Vorankommen oder nach Hetze anfühlen.

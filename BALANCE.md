@@ -507,3 +507,71 @@ Flug bringt also in der Messung immer den Sieg mit rund 25 000 samt Erstbonus.
 - Was nur ein Mensch beurteilen kann: ob sich sechs Münzgrößen im Getümmel unterscheiden lassen (die drei Münzen
   unterscheiden sich vor allem in der Größe), ob 25 000 nach Mission 1 viel wirken, ob der schwache Spieler den leichteren
   Wiedereinstieg nach einer Niederlage als angenehm oder als zu leicht empfindet.
+
+## 13. Schnellere Gegner, viele kleine Upgrades, dichtere Missionen 2–6
+
+Stand: `main` nach der Zusammenführung von `archiv/balancing`, samt Händler mit Werkbank und Geräte-Erstattung. Wo die
+Abschnitte 4, 7 und 12 andere Werte nennen, gelten diese hier.
+
+### Neue Werte
+
+| | M1 | M2 | M3 | M4 | M5 | M6 |
+|---|---|---|---|---|---|---|
+| `dmgMul` | unverändert | 1,1 → 2,4 | 1,15 → 2,3 | 1,3 → 3 | 1,4 → 3 | 1,2 → 2,3 |
+| `creditMul` | 26 | 22 → 16 | 22 → 13,5 | 67 → 38 | 77 → 54 | 105 → 74 |
+
+- Wellen in M2–M5 mit rund der Hälfte mehr Gegnern, in M6 mit gut einem Drittel mehr, dazu in kürzerem Abstand.
+  `hpMul`, Prämien und Boss-Beträge sind unverändert.
+- Tempo: Gegner ×1,05 → ×1,2 (`ENEMY_SPEED`), jedes Gegnergeschoss ×1,25 (`ENEMY_SHOT_SPEED`, wirkt in `sys.eShot`).
+  Schussfolgen und Vorwarnzeiten bleiben; die Lanzen des Erebos haben keine Flugzeit.
+- Jeder Abschuss lässt mindestens eine Münze im Wert von 5 fallen, immer im Bild und zwischen den Gangwänden. Nachwuchs
+  (Scherben, Minen, Drohnen, vom Boss Gerufene) zählt nur mit dem Grundwert 1.
+- Kleine Upgrades (`SMALL_DROP`): alle 4–6 s ein Attribut-Drop, der eine ganze Stufe gibt (`DROP_PTS` 2 → 3), beim Boss drei.
+  Neu ist ein Drop für die Schildregeneration. Volle Attribute fallen nicht mehr; ist alles voll, fällt ein
+  Waffen-Upgrade (35 %) oder eine größere Münze.
+- Obergrenze der Attribute je Schiff (`attrMax`, in Stufen): Vanguard 5 · Phantom 6 · Corsair 8 · Aegis 10. Punkte aus
+  alten Spielständen über der Grenze bleiben und wirken weiter.
+- Phantom: Kühlung 11 → 14.
+
+### Messung
+
+`m=camp`, 20 Reihen, höchstens 8 Versuche (nicht geschafft zählt als 9). Mittlere Versuche bis zum Sieg:
+
+| Schiff, Klasse | M1 | M2 | M3 | M4 | M5 | M6 |
+|---|---|---|---|---|---|---|
+| Vanguard, gut | 1,0 | 1,0 | 1,0 | 1,0 | 1,0 | 1,0 |
+| Vanguard, schwach B (üblich) | 1,1 | 1,9 | 1,7 | 2,1 | 1,8 | 1,9 |
+| Vanguard, schwach, kauft immer | 1,0 | 1,4 | 1,4 | 1,3 | 1,7 | 2,1 |
+| Vanguard, schwach A (kauft nie) | 1,1 | 3,4 | 4,8 | 4,0 | 4,9 | 7,9 |
+| Phantom, gut | 1,0 | 1,0 | 1,0 | 1,0 | 1,1 | 1,0 |
+| Phantom, schwach B | 1,1 | 2,7 | 2,2 | 1,9 | 2,8 | 4,5 |
+
+Siegquote schwach B mit der Vanguard in % (in Klammern Zahl der zweiten Versuche):
+
+| | M1 | M2 | M3 | M4 | M5 | M6 |
+|---|---|---|---|---|---|---|
+| 1. Versuch | 90 | 20 | 70 | 50 | 55 | 50 |
+| 2. Versuch | 100 (2) | 94 (16) | 83 (6) | 80 (10) | 56 (9) | 70 (10) |
+
+Eingesammelt je Sieg samt Prämie, ohne Erstbonus, Vanguard (in Klammern Abweichung vom Ziel W):
+
+| Klasse | M1 | M2 | M3 | M4 | M5 | M6 |
+|---|---|---|---|---|---|---|
+| gut | 21 160 (+6 %) | 34 586 (+5 %) | 55 831 (+3 %) | 93 339 (+4 %) | 153 623 (+2 %) | 253 768 (+4 %) |
+| schwach B | 20 243 (+1 %) | 36 420 (+10 %) | 55 406 (+3 %) | 92 650 (+3 %) | 155 082 (+3 %) | 261 237 (+7 %) |
+
+- Attribute der Vanguard nach dem Sieg: M1 rund 50 %, ab M2 100 % in allen Klassen; allein durch Drops nach M2 86–100 %.
+- Alle 2,4–4,7 s kommt ein Upgrade oder eine größere Münze ins Feld, die längste Pause je Flug liegt im Mittel unter 8 s.
+
+### Bewertung
+
+- **Erreicht:** M1; Obergrenze 3,5 für schwach B mit der Vanguard; Einnahmen ± 15 %; Attribute nach M2 ausgereizt; zweiter
+  Versuch in M2, M4 und M6 klar besser als der erste.
+- **Verfehlt: gut ab M2** (1,0 statt 1,3–1,7). Der gute Pilot verliert mit der Vanguard im Mittel keine Hülle. Mehr Schaden
+  allein trifft vor allem den schwachen Spieler. Der Pilot reagiert in 0,12 s; ein Mensch wird häufiger getroffen.
+- **Knapp verfehlt: schwach B** in M2, M3, M5 und M6 (1,7–1,9 statt 2–3).
+- **Verfehlt: Phantom.** Schwach B braucht in M3, M5 und M6 mehr Versuche als mit der Vanguard (M6 4,5, drei von 20 Reihen
+  nicht geschafft). Die Phantom fliegt in der Messung ab Mission 1, nicht erst nach dem Kauf.
+- **Schwach A** scheitert in M6 in 15 von 20 Reihen, mit rund 1,4 Mio ungenutzten Credits. Wer nach einer Niederlage kauft,
+  braucht dort 1,9 Versuche; deshalb wurde keine Mission zurückgenommen.
+- M3 und M5: Der Unterschied zwischen erstem und zweitem Versuch ist bei 6 und 9 Fällen nicht belastbar.
