@@ -71,6 +71,12 @@
     if (st) { w.dmg *= st.dmg; w.rate *= st.rate; w.burn *= st.dmg; }
     /* Hitze pro Sekunde = Hitze je Geschoss × Schüsse pro Sekunde × Geschosse pro Schuss */
     w.heatShot = H[form] * (m.heat || 1) * (!d.from ? 1 : d.from.length === 2 ? H.fusion : H.dreifach);
+    if (w.tg.streu && p.lvl > 1) {   // Streulauf: je Stufe mehr Geschosse; Schaden und Hitze je Salve bleiben gleich
+      const Z = SP.STREU, n0 = w.count, n = Math.max(n0, Math.min(Z.max, n0 + Z.perLvl * (p.lvl - 1)));
+      w.dmg *= n0 / n; w.heatShot *= n0 / n; w.count = n;
+      w.arc = Math.min(Z.arcMax, Math.max(w.arc, (m.arc || Z.arc) * Math.sqrt((n - 1) / 2)));
+      if (form === 'beam') w.width = Math.max(Math.min(1, w.width), w.width * Math.sqrt(n0 / n));   // breite Strahlen teilen sich auf, dünne bleiben wie sie sind
+    }
     w.heat = w.heatShot * w.rate * w.count;
     w.dps = w.dmg * w.rate * w.count * (1 + w.crit);
     return w;

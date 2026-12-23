@@ -89,6 +89,11 @@
   SP.WEAPON_MAX_LVL = 10;
   SP.LVL_DMG = 1.2;
   /* Fusion, Stufen-Verschmelzen und Zerlegen kosten nichts: Geld kosten nur die Basiswaffen. */
+  /* Streulauf und jede Fusion, in der er steckt: je Waffenstufe perLvl Geschosse (oder Strahlen) mehr je Salve, höchstens max.
+     Schaden und Hitze je Salve bleiben wie bei anderen Waffen (sie verteilen sich auf mehr Geschosse); über der Grenze wächst
+     nur noch der Schaden je Geschoss. Der Fächer öffnet sich mit der Wurzel der Geschosszahl bis arcMax (Bogenmaß) –
+     arc ist der Fächer bei drei Geschossen für Waffen ohne eigenen Wert (breite Strahlen). */
+  SP.STREU = { perLvl: 2, max: 15, arc: 0.3, arcMax: 1.1 };
   /* Hitze entsteht pro Schuss: Hitze je Sekunde = Hitze je Geschoss (nach Geschossart) × Hitzefaktor der Waffe (m.heat, sonst 1) × Fusionsfaktor
      × Schüsse pro Sekunde × Geschosse pro Schuss. Mehr Feuerrate und Mehrfachschuss heizen also entsprechend stärker.
      Das Schiff führt cool pro Sekunde ab. Bei 100 überhitzt es und feuert erst unter HEAT_RESUME wieder. */

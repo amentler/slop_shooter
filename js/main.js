@@ -14,7 +14,7 @@
     /* Entwicklerhilfe über die Adresszeile. Sobald einer dieser Parameter gesetzt ist, wird NICHT gespeichert.
          ?test=0            Mission 1 direkt starten (?test=test = Testgelände)
          ?ship=aegis        Schiff wählen (wird bei Bedarf angelegt)
-         ?mods=laser,streu:2  Waffen ins Inventar legen und ausrüsten (":2" = Stufe)
+         ?mods=laser,streu:2  Waffen ins Inventar legen und ausrüsten (":2" = Stufe; im Testgelände gilt die Stufe der ersten Waffe für alle)
          ?co=photon         Waffe des Co-Piloten (baut den Sitz ein)
          ?eq=boost:2,gen:1  Zusatzgeräte einbauen     ?wcool=2  alle Waffenkühler (Stufe)   ?eqlvl=3  Stufe aller Zusatzgeräte
          ?credits=9999      ?view=werkstatt   ?grant=wing,cool   ?sim=60&god=1 (Zeitraffer)
@@ -57,7 +57,7 @@
       keys.forEach(function (k) { const p = SP.parseKey(k); SP.invAdd(p.id, p.lvl, 1, p.rate, p.crit); });
       for (let i = 0; i < SP.MAX_SLOTS; i++) s.slots[i] = keys[i] || null;
       SP.game.setTestMods(keys.map(function (k) { return SP.parseKey(k).id; }));
-      if (keys[0]) { SP.game.testUp('rate', SP.parseKey(keys[0]).rate); SP.game.testUp('crit', SP.parseKey(keys[0]).crit); }
+      if (keys[0]) { SP.game.testLvl(SP.parseKey(keys[0]).lvl); SP.game.testUp('rate', SP.parseKey(keys[0]).rate); SP.game.testUp('crit', SP.parseKey(keys[0]).crit); }
     }
     if (q.get('co') && key(q.get('co'))) {
       const p = SP.parseKey(key(q.get('co')));
@@ -112,7 +112,7 @@
       return [id, SP.shipStats(id)];
     });
     const costs = []; for (let i = 0; i < 10; i++) costs.push(SP.attrCost(i));
-    const text = JSON.stringify([ids, weapons, plain, full, costs, SP.ENEMIES, SP.BOSSES, SP.TERRAIN, SP.LEVELS, SP.ENEMY_SPEED], function (k, v) { return typeof v === 'number' ? Math.round(v * 1e9) / 1e9 : v; });
+    const text = JSON.stringify([ids, weapons, plain, full, costs, SP.ENEMIES, SP.BOSSES, SP.TERRAIN, SP.LEVELS, SP.ENEMY_SPEED, SP.STREU], function (k, v) { return typeof v === 'number' ? Math.round(v * 1e9) / 1e9 : v; });
     SP.resetSave();
     let h = 0x811c9dc5;
     for (let i = 0; i < text.length; i++) {   // je Zeichen zwei Bytes (UTF-16), niederwertiges zuerst
@@ -191,6 +191,13 @@
     const wa = SP.buildWeapon('gewehr:1'), wb = SP.buildWeapon('gewehr:1:2:0'), wc = SP.buildWeapon('streu:1'), wp = SP.buildWeapon('pistole:1');
     ok('Feuerrate erhöht Hitze', near(wb.rate / wa.rate, 1.3) && near(wb.heat / wa.heat, 1.3));
     ok('Mehrfachschuss vervielfacht Hitze', wc.count === 3 && near(wc.heat, wp.heat * 3) && near(wc.heatShot, wp.heatShot));
+    /* S: Streulauf – je Stufe zwei Geschosse mehr (höchstens SP.STREU.max); Schaden und Hitze je Salve wachsen wie bei jeder anderen Waffe */
+    const bw = function (id, l) { return SP.buildWeapon(id + ':' + l); }, cnt = function (id, l) { return bw(id, l).count; };
+    ok('S Streulauf: Stufe 1 = 3, je Stufe +2, höchstens 15', cnt('streu', 1) === 3 && cnt('streu', 2) === 5 && cnt('streu', 4) === 9 && cnt('streu', 7) === 15 && cnt('streu', 10) === SP.STREU.max && cnt('pistole', 5) === 1 && cnt('laser', 5) === 1);
+    ok('S Fusionen mit Streulauf wachsen mit (auch Strahlen, Flammen und erzeugte)', cnt('flak', 3) === 7 && cnt('prisma', 2) === 5 && cnt('breit', 1) === 1 && cnt('breit', 3) === 5 && cnt('feuersturm', 2) === 5 && cnt('streu_rakete', 4) === 9 && cnt('streu_welle_drohne', 10) === 15);
+    ok('S Schaden und Hitze je Salve steigen wie bei anderen Waffen', ['streu', 'flak', 'breit', 'prisma', 'feuersturm', 'streu_drohne'].every(function (id) {
+      return [2, 4, 7, 10].every(function (l) { const a = bw(id, 1), b = bw(id, l), f = Math.pow(SP.LVL_DMG, l - 1); return near(b.dps, a.dps * f) && near(b.dmg * b.count, a.dmg * a.count * f) && near(b.heat, a.heat) && b.arc <= SP.STREU.arcMax + 1e-9 && b.arc >= a.arc; });
+    }) && near(bw('streu', 10).dmg, bw('streu', 7).dmg * Math.pow(SP.LVL_DMG, 3)) && near(bw('pistole', 4).heat, bw('pistole', 1).heat));
     ok('Krit je Waffe', near(SP.buildWeapon(k2).crit - wa.crit, SP.WUP.crit.per));
     ok('Verschmelzen gibt Upgrades zurück, Ergebnis übernimmt den Platz', SP.merge(k1, k2) === 'gewehr:2' && s.ups.rate === 3 && s.ups.crit === 1 && s.slots[0] === 'gewehr:2' && Object.keys(s.inv).length === 2);
     SP.invAdd('laser', 2, 1, 2, 0);
