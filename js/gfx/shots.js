@@ -27,7 +27,6 @@
       c.beginPath(); c.moveTo(x - uy * w, y + ux * w); c.lineTo(x + uy * w, y - ux * w); c.lineTo(x - ux * L, y - uy * L); c.fill();
     }
     if (b.form === 'orb') {
-      if (g.rakete) { const fl = r * (2.6 + Math.sin(t * 50 + ph)); c.globalAlpha = 0.8; c.fillStyle = c3; c.beginPath(); c.moveTo(x - uy * r * 0.8, y + ux * r * 0.8); c.lineTo(x + uy * r * 0.8, y - ux * r * 0.8); c.lineTo(x - ux * fl, y - uy * fl); c.fill(); }
       if (g.drohne) { const a = t * 14 + ph, R = r * 1.9; c.globalAlpha = 0.9; c.fillStyle = c2; c.beginPath(); c.arc(x + Math.cos(a) * R, y + Math.sin(a) * R, r * 0.3, 0, TAU); c.arc(x - Math.cos(a) * R, y - Math.sin(a) * R, r * 0.3, 0, TAU); c.fill(); }
       if (g.welle) { c.fillStyle = c2; for (let i = 1; i <= 3; i++) { const o = Math.sin(i * 1.9 + ph) * r; c.globalAlpha = 0.6 - i * 0.15; c.beginPath(); c.arc(x - ux * i * r * 1.7 - uy * o, y - uy * i * r * 1.7 + ux * o, r * 0.3, 0, TAU); c.fill(); } }
       const pr = r * (1 + 0.14 * Math.sin(t * 18 + ph));
@@ -66,14 +65,7 @@
       c.globalAlpha = 0.9; c.fillStyle = c2;
       c.beginPath(); c.arc(x + Math.cos(a) * R, y + Math.sin(a) * R, r * 0.4, 0, TAU); c.arc(x - Math.cos(a) * R, y - Math.sin(a) * R, r * 0.4, 0, TAU); c.fill();
     }
-    if (g.rakete && b.form !== 'orb') {   // Raketenkörper mit Spitze, Leitwerk und Triebwerksflamme
-      const L = r * 3.4, w = r * 0.95, fx = x - ux * L, fy = y - uy * L, fl = r * (2 + Math.sin(t * 50 + ph));
-      SP.fx.glow(c, fx, fy, r * 2.5, c3, 0.8);   // Leuchten am Heck
-      c.globalAlpha = 0.85; c.fillStyle = c3; c.beginPath(); c.moveTo(fx - uy * w * 0.8, fy + ux * w * 0.8); c.lineTo(fx + uy * w * 0.8, fy - ux * w * 0.8); c.lineTo(fx - ux * fl, fy - uy * fl); c.fill();
-      c.globalAlpha = 0.95; c.strokeStyle = col; c.lineWidth = w * 2; c.lineCap = 'butt'; c.beginPath(); c.moveTo(x, y); c.lineTo(fx, fy); c.stroke(); c.lineCap = 'round';
-      c.fillStyle = c2; c.globalAlpha = 1; c.beginPath(); c.moveTo(x + ux * r * 1.9, y + uy * r * 1.9); c.lineTo(x - uy * w, y + ux * w); c.lineTo(x + uy * w, y - ux * w); c.fill();
-      c.fillStyle = col; c.beginPath(); c.moveTo(fx - uy * w * 2.1, fy + ux * w * 2.1); c.lineTo(fx + uy * w * 2.1, fy - ux * w * 2.1); c.lineTo(fx + ux * r * 1.5, fy + uy * r * 1.5); c.fill();
-    } else if (g.drohne && b.form !== 'orb' && !g.gewehr && !g.streu && !g.kanone) {   // kleine Dreiecksdrohne
+    if (g.drohne && b.form !== 'orb' && !g.gewehr && !g.streu && !g.kanone) {   // kleine Dreiecksdrohne
       const a = r * 2.1, w = r * 1.5;
       c.globalAlpha = 0.95; c.strokeStyle = col; c.lineWidth = 1.8; c.beginPath();
       c.moveTo(x + ux * a, y + uy * a); c.lineTo(x - ux * a - uy * w, y - uy * a + ux * w); c.lineTo(x - ux * a * 0.4, y - uy * a * 0.4); c.lineTo(x - ux * a + uy * w, y - uy * a - ux * w); c.closePath(); c.stroke();

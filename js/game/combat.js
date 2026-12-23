@@ -170,10 +170,10 @@
     S.crit = S.st.crit; S.maxShield = S.st.shield; p.cdMax = S.st.cd; p.cd = Math.min(p.cd, p.cdMax);
     S.beams.length = 0; sys.weaponButtons();
   }
-  /* Besondere Flugbahnen: Zielsuche (dreht auf den nächsten Gegner ein), Rakete (beschleunigt), Welle (pendelt seitlich). */
+  /* Besondere Flugbahnen: Zielsuche (dreht auf den nächsten Gegner ein), Welle (pendelt seitlich). */
   function steerShot(b, dt) {
     const S = G.S;
-    let sp = Math.sqrt(b.vx * b.vx + b.vy * b.vy) || 1;
+    const sp = Math.sqrt(b.vx * b.vx + b.vy * b.vy) || 1;
     if (b.homing) {
       let best = null, bd = 1e9;
       for (const e of S.enemies) {
@@ -189,11 +189,6 @@
         const a = cur + Math.max(-b.homing * dt, Math.min(b.homing * dt, da));
         b.vx = Math.cos(a) * sp; b.vy = Math.sin(a) * sp;
       }
-    }
-    if (b.rocket) FX.rocketTrail(b, dt);
-    if (b.rocket && sp < b.vmax) {
-      const k = 1 + 2.4 * dt;
-      b.vx *= k; b.vy *= k; sp *= k;
     }
     if (b.wave) {   // seitlicher Versatz als Differenz zweier Sinuswerte, damit die Grundrichtung erhalten bleibt
       const f = 11, d = (Math.sin(f * (b.age + dt)) - Math.sin(f * b.age)) * b.wave;
@@ -219,7 +214,7 @@
         r: (w.form === 'orb' ? 5 : flame ? 5 : 3) * w.size,
         pierce: flame ? 999 : w.pierce, hit: null, life: life, max: life,
         burn: w.burn, explode: flame ? 0 : w.explode, color: w.color, c2: w.c2, c3: w.c3, tg: w.tg, rb: w.rb, ph: rand(0, TAU), crit: w.crit,
-        age: 0, wave: w.wave ? (w.form === 'flame' ? 12 : 24) * w.wave * ((w.flip = !w.flip) ? 1 : -1) : 0, rocket: w.rocket, vmax: sp * 3.2, homing: w.homing ? 4.2 : 0,
+        age: 0, wave: w.wave ? (w.form === 'flame' ? 12 : 24) * w.wave * ((w.flip = !w.flip) ? 1 : -1) : 0, homing: w.homing ? 4.2 : 0,
         tier: w.charge ? w.tier : 0, after: w.after, afterDmg: w.afterDmg
       });
     }
@@ -473,7 +468,7 @@
     const S = G.S;
     /* Spielergeschosse */
     for (const b of S.pb) {
-      if (b.homing || b.rocket || b.wave) steerShot(b, dt);
+      if (b.homing || b.wave) steerShot(b, dt);
       b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
       if (b.form === 'flame') { b.vx *= 1 - 1.6 * dt; b.vy *= 1 - 1.6 * dt; FX.flameShot(b, dt); }
       if (b.life <= 0 || b.y < -30 || b.y > V.H + 30 || b.x < -30 || b.x > W + 30) { b.dead = true; continue; }
