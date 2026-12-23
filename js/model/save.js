@@ -54,8 +54,8 @@
 
     s.inv = {};
     if (o.inv && typeof o.inv === 'object')
-      Object.keys(o.inv).forEach(function (k) {
-        const p = SP.parseKey(k), n = Math.floor(+o.inv[k] || 0);
+      Object.keys(o.inv).forEach(function (k0) {
+        const k = SP.migrateKey(k0), p = SP.parseKey(k), n = Math.floor(+o.inv[k0] || 0);   // migrateKey: Raketen-Waffen alter Spielstände
         if (p && n > 0) s.inv[norm(k)] = Math.min(9999, (s.inv[norm(k)] || 0) + n);
       });
     const oldKey = function (id) { return has(SP.MODULES, id) && has(o.modules, id) && o.modules[id] ? SP.key(id, Math.min(3, Math.max(1, Math.floor(+o.modules[id])))) : null; };
@@ -66,6 +66,7 @@
     s.slots = [];
     for (let i = 0; i <= CO; i++) {
       let k = Array.isArray(o.slots) ? o.slots[i] : null;
+      if (typeof k === 'string') k = SP.migrateKey(k);
       if (k && !SP.parseKey(k)) k = oldKey(k);
       s.slots.push(k ? norm(k) : null);
     }

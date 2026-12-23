@@ -11,7 +11,7 @@
        count, arc, jitter, pierce, burn     – Zuschläge
        explode – Explosionsradius
        heat   – Hitzefaktor (siehe SP.HEAT)
-       wave, rocket, homing – Eigenschaft der Basiswaffen Wellenlauf, Raketenwerfer, Suchdrohnen
+       wave, homing – Eigenschaft der Basiswaffen Wellenlauf und Suchdrohnen (rocket: Raketen gibt es nicht mehr)
      unlock = Anzahl abgeschlossener Missionen, ab der die Basiswaffe kaufbar ist und droppt.
      from   = Fusionsrezept (Basiswaffen).
      color  = [Hauptfarbe, Kernfarbe, Glutfarbe] – jede Waffe hat eine eigene Hauptfarbe; Kern (sonst Weiß) und Glut
@@ -24,8 +24,8 @@
   SP.MODULES = {
     /* Standardwaffe – keine Fusionszutat, aber stufbar */
     pistole: { name: 'Pistole', price: 150, unlock: 0, color: ['#ffe066'],
-      desc: 'Standardwaffe mit normaler Munition. Solide, ohne Besonderheiten.',
-      m: {} },
+      desc: 'Standardwaffe: gut ein kräftiger Schuss pro Sekunde, geradeaus. Wer trifft, zerstört fast alles mit einem Treffer.',
+      m: { dmg: 3.7, rate: 0.37, heat: 2.7 } },
     /* Basis – Läufe */
     kanone: { name: 'Schnellfeuer', price: 350, unlock: 0, color: ['#ffa126', '#fff3c4'],
       desc: 'Fast doppelte Schussfrequenz, dafür schwächere Einzeltreffer.',
@@ -91,7 +91,7 @@
       desc: 'Gleißende Lichtkugel, sehr schnell, durchdringt alle Ziele.',
       m: { form: 'orb', speed: 2, dmg: 2, pierce: 99, size: 1.4, rate: 0.9 } },
     explosiv: { name: 'Explosivgeschosse', from: ['flamme', 'blase'], color: ['#ff4d8a', '#ffe14d', '#ff8a1a'],
-      desc: 'Geschosse mit großem Explosionsradius und Brandwirkung.',
+      desc: 'Sprengkopf: Geschosse mit großem Explosionsradius und Brandwirkung – der Ersatz für die früheren Raketen.',
       m: { form: 'bullet', dmg: 1.9, rate: 0.85, size: 1.4, explode: 70, burn: 5, heat: 1.45 } },
 
     /* Dreifach-Fusionen: from nennt die drei Basismodule. Herstellbar aus einer beliebigen
@@ -162,57 +162,73 @@
     welle: { name: 'Wellenlauf', price: 450, unlock: 0, color: ['#3dffd0'],
       desc: 'Geschosse fliegen in Schlangenlinien und bestreichen so eine breite Bahn.',
       m: { wave: 1, dmg: 0.85, rate: 1.3 } },
-    rakete: { name: 'Raketenwerfer', price: 600, unlock: 1, color: ['#ff5a3d', '#fff3c4', '#ffb01a'],
-      desc: 'Langsame Raketen, die beschleunigen und beim Einschlag explodieren.',
-      m: { rocket: 1, dmg: 2.6, rate: 0.45, speed: 0.45, explode: 55, size: 1.3, heat: 2.2 } },
     drohne: { name: 'Suchdrohnen', price: 600, unlock: 1, color: ['#b08cff'],
       desc: 'Kleine Drohnen, die sich ihr Ziel selbst suchen.',
       m: { homing: 1, dmg: 0.85, rate: 0.7, speed: 0.55, size: 1.2 } },
-    /* Kanone: lädt sich sichtbar auf (charge) und feuert dann ein einzelnes, sehr starkes Geschoss. Reine Geschickwaffe –
-       langsam, dafür der stärkste Einzeltreffer. noRule: keine regelbasierten Fusionen; sie fusioniert nur mit Waffen
-       ohne Projektil (Laser, Flammenwerfer, Energieblase), die drei Fusionen stehen direkt darunter.
-       burst = Dauer des Strahls je Ladung in Sekunden (nur Strahlen). */
-    lader: { name: 'Kanone', price: 600, unlock: 1, noRule: true, color: ['#9fd0ff', '#ffffff', '#3d7dff'],
-      desc: 'Lädt sich sichtbar auf und feuert dann ein großes, sehr starkes Geschoss, das mehrere Ziele durchschlägt. Sehr langsam. Fusion nur mit Laser, Flammenwerfer und Energieblase.',
-      m: { charge: 1, dmg: 12, rate: 0.13, speed: 0.9, size: 3.2, pierce: 3, heat: 10 } },
-    laserkanone: { name: 'Laserkanone', from: ['laser', 'lader'], color: ['#ff4d6a', '#ffffff', '#9fd0ff'],
-      desc: 'Lädt sich auf und entlädt sich alle paar Sekunden in einem sehr kräftigen, breiten Laserstrahl, der alles durchschlägt.',
-      m: { form: 'beam', charge: 1, burst: 0.5, dmg: 17, rate: 0.11, width: 4.5, pierce: 99, heat: 9 } },
-    plasmakanone: { name: 'Plasmakanone', from: ['blase', 'lader'], color: ['#4da3ff', '#e6f4ff', '#9fd0ff'],
-      desc: 'Lädt sich auf und feuert eine riesige Energieblase, die beim Einschlag in einer großen Explosion zerplatzt.',
-      m: { form: 'orb', charge: 1, dmg: 13, rate: 0.12, speed: 0.55, size: 3.2, explode: 90, heat: 7 } },
-    feuerkanone: { name: 'Feuerkanone', from: ['flamme', 'lader'], color: ['#ff8a2e', '#ffc04d', '#ff3d1a'],
-      desc: 'Lädt sich auf und speit dann einen gewaltigen Feuerstoß, der alles im Kegel trifft und in Brand setzt.',
-      m: { form: 'flame', charge: 1, count: 13, arc: 0.55, dmg: 0.9, rate: 0.15, speed: 0.8, range: 1.8, size: 2, jitter: 0.06, burn: 14, heat: 2.4 } }
+    /* Kanone: lädt sich sichtbar auf (charge) und wird von Hand ausgelöst – ein einzelnes, sehr starkes Geschoss.
+       Ihre Eigenschaft „aufladend" lässt sich mit jeder anderen Waffe kombinieren: die Fusion ist deren Superwaffe
+       (Regeln in SP.TRAITS.base.lader, Programm in js/model/catalog.js). */
+    lader: { name: 'Kanone', price: 600, unlock: 1, color: ['#9fd0ff', '#ffffff', '#3d7dff'],
+      desc: 'Lädt sich sichtbar auf und feuert auf Knopfdruck ein großes, sehr starkes Geschoss, das mehrere Ziele durchschlägt. Mit jeder anderen Waffe fusioniert, macht sie daraus deren Superwaffe.',
+      m: { charge: 1, dmg: 12, rate: 0.13, speed: 0.9, size: 3.2, pierce: 3, heat: 10 } }
   };
 
-  /* Reihenfolge der Basiswaffen in den IDs erzeugter Fusionen (kanone_welle, gewehr_laser_rakete, …). Diese IDs stehen in
+  /* Reihenfolge der Basiswaffen in den IDs erzeugter Fusionen (kanone_welle, gewehr_laser_drohne, …). Diese IDs stehen in
      Spielständen: die Reihenfolge nie ändern, neue Basiswaffen nur hinten ergänzen. */
-  SP.BASE_ORDER = ['kanone', 'gewehr', 'streu', 'laser', 'blase', 'flamme', 'welle', 'rakete', 'drohne', 'lader'];
+  SP.BASE_ORDER = ['kanone', 'gewehr', 'streu', 'laser', 'blase', 'flamme', 'welle', 'drohne', 'lader'];
 
   /* Regelwerte der erzeugten Fusionen (das Programm dazu steht in js/model/catalog.js).
      base – je Basiswaffe mit kombinierbarer Eigenschaft: pre = Namensvorsatz, tip = Halbsatz der Beschreibung, dazu Faktoren:
-       rakete: rate, dmg, speed, heat, size multiplizieren den Kern; der Explosionsradius ist mindestens explodeMin und wächst
-               um explodeAdd. kopf = Rakete aus einem Strahl- oder Flammenkern (Gefechtskopf): feste Schussfrequenz und
-               festes Tempo (Faktoren zur Pistole), Schadensfaktor je Kernart (beam, flame), Hitze je Sekunde im Verhältnis
-               zum Kern (coreHeat).
        welle:  dmg = Schadensfaktor; tipBeam = Beschreibung bei Strahlen.
-       drohne: dmg = Schadensfaktor der Zielsuche, speed = Tempofaktor für Geschosse und Blasen; tipAim = Beschreibung bei
+       drohne: dmg = Schadensfaktor zielsuchender Geschosse, dmgAim = Schadensfaktor selbst ausrichtender Strahlen und Flammen,
+               explode = Faktor auf den Explosionsradius, speed = Tempofaktor für Geschosse und Blasen; tipAim = Beschreibung bei
                Strahlen und Flammen (sie richten sich selbst aus).
      solo – Namen der Fusionen, die nur aus diesen Basiswaffen bestehen (ohne Kern). */
   /* Scharfschützengewehr und jede Fusion, in der es steckt: zielt beim Abfeuern selbst auf den nächsten Gegner im Umkreis
      radius (logische Einheiten um die Mündung) und hält bei Geschossen vor; ohne Ziel geht der Schuss geradeaus. Das
      Geschoss fliegt danach gerade – es lenkt nicht. */
   SP.AIM = { radius: 200 };
-  SP.HOMING_DMG = 0.7;
-  SP.ROCKET = { beam: 1.0, flame: 0.85, coreHeat: 1.1 };
+  /* Grundsatz: Je mehr die Waffe selbst zielt, desto schwächer der einzelne Treffer – reine Geschickwaffen (Pistole,
+     Schnellfeuer, Kanone) treffen am härtesten, selbst ausrichtende (Scharfschützengewehr, Such-Strahlen und -Flammen)
+     schwächer, zielsuchende Geschosse am schwächsten. */
+  SP.HOMING_DMG = 0.55;   // Schadensfaktor zielsuchender Geschosse
+  SP.AIMING_DMG = 0.7;    // Schadensfaktor von Strahlen und Flammen, die sich selbst ausrichten
   SP.TRAITS = {
     base: {
       welle:  { pre: 'Wellen-', dmg: 1.15, tip: 'fliegt in Schlangenlinien', tipBeam: 'der Strahl schwenkt hin und her' },
-      rakete: { pre: 'Raketen-', rate: 0.5, dmg: 2.3, speed: 0.5, heat: 2.2, size: 1.2, explodeMin: 45, explodeAdd: 15, tip: 'Raketen mit Explosion',
-        kopf: { rate: 0.5, speed: 0.5, beam: SP.ROCKET.beam, flame: SP.ROCKET.flame, coreHeat: SP.ROCKET.coreHeat } },
-      drohne: { pre: 'Such-', dmg: SP.HOMING_DMG, speed: 0.75, tip: 'sucht sich das Ziel selbst', tipAim: 'richtet sich selbst auf das nächste Ziel' }
+      drohne: { pre: 'Such-', dmg: SP.HOMING_DMG, dmgAim: SP.AIMING_DMG, explode: 0.75, speed: 0.75, tip: 'sucht sich das Ziel selbst', tipAim: 'richtet sich selbst auf das nächste Ziel' },
+      /* aufladend (Kanone): macht aus jeder Basiswaffe und jeder Zweier-Fusion deren Superwaffe – gleiche Art, aber als
+         aufgeladener, von Hand ausgelöster Schuss.
+           time     – Ladezeit in Sekunden für eine Waffe von der Stärke der Pistole; sie wächst mit der Wurzel der Stärke
+                      (Schaden × Schussfrequenz × Geschosse der Automatik-Waffe), begrenzt auf timeMin..timeMax
+           bonus    – eine Ladung enthält den Schaden, den die Automatik-Waffe in der Ladezeit macht, mal bonus
+           heat     – Hitze einer Ladung im Verhältnis zur Hitze der Automatik-Waffe in der Ladezeit (fällt beim Auslösen an)
+           Form der Entladung nach Art der Waffe:
+           beam     – Strahl: burst Sekunden lang, width-mal so breit, durchdringt alles
+           flame    – Feuerstoß: salvo Stöße kurz nacheinander mit count zusätzlichen Flammen, größer und weiter
+           nova     – mit Streulauf: count Geschosse rundum
+           hail     – mit Schnellfeuer: salvo Schüsse kurz nacheinander
+           swarm    – mit Suchdrohnen: count Geschosse im Fächer arc
+           front    – mit Wellenlauf: count Geschosse im Fächer arc
+           single   – sonst ein einzelner großer Schuss: size-mal so groß, pierce zusätzliche Durchschläge, Explosionsradius × blast
+           gap      – Abstand der Schüsse einer Salve in Sekunden
+           tiers    – Ausbaustufen ab Waffenstufe from: size (Größe/Breite), more (Faktor auf Geschosszahl bzw. Salve),
+                      blast (Faktor auf den Explosionsradius, mindestens blastMin), burst (Faktor auf die Strahldauer),
+                      time und heat (Ladezeit und Hitze wachsen mit), after (Nachexplosionen je Treffer, je afterDmg des
+                      Treffers), burn (Brand je Sekunde als Anteil des Trefferschadens) */
+      lader: { pre: 'Super-', tip: 'lädt sich auf und entlädt sich auf Knopfdruck mit einem Vielfachen der Wirkung',
+        time: 3, timeMin: 2.4, timeMax: 6, bonus: 1.25, heat: 0.8, gap: 0.05,
+        beam: { burst: 1, width: 1.8 }, flame: { salvo: 8, count: 4, size: 1.6, range: 1.4, arc: 0.5 },
+        nova: { count: 24 }, hail: { salvo: 12, jitter: 0.08 }, swarm: { count: 8, arc: 1.6 }, front: { count: 7, arc: 0.9 },
+        single: { size: 1.8, pierce: 3, blast: 1.6 },
+        tiers: [
+          { from: 4, size: 1.25, more: 1.5, blast: 1.35, blastMin: 40, burst: 1.3, time: 1.15, heat: 1.15, after: 0, afterDmg: 0, burn: 0 },
+          { from: 7, size: 1.5, more: 2, blast: 1.8, blastMin: 70, burst: 1.8, time: 1.3, heat: 1.3, after: 3, afterDmg: 0.35, burn: 0.12 }
+        ] }
     },
-    solo: { welle_rakete: 'Wellenrakete', welle_drohne: 'Wellendrohne', rakete_drohne: 'Suchrakete', welle_rakete_drohne: 'Schlangenrakete' }
+    /* Eigennamen erzeugter Fusionen; ohne Eintrag heißt eine Superwaffe „Super-" + Name der Waffe, aus der sie entsteht. */
+    names: { streu_lader: 'Nova-Salve', kanone_lader: 'Geschosshagel', gewehr_lader: 'Präzisionsschuss', laser_lader: 'Laserkanone', blase_lader: 'Plasmakanone',
+      flamme_lader: 'Feuerstoß', welle_lader: 'Wellenfront', drohne_lader: 'Drohnenschwarm', blase_flamme_lader: 'Sprengkopf' },
+    solo: { welle_drohne: 'Wellendrohne' }
   };
 })();

@@ -10,7 +10,7 @@
     vanguard: {
       name: 'Vanguard', role: 'Ausgewogener Jäger', price: 0, color: '#4dd8ff', slots: 3, xBoost: 1, xShield: 1, xGen: 1, xArmor: 1, xCopilot: 1, xCooler: 1, xRepair: 1, xTractor: 1,
       hull: 100, shield: 50, speed: 300, regen: 9, cool: 14, dmg: 1, rate: 1, crit: 0.05,
-      skill: { id: 'nova', name: 'Nova-Salve', cd: 14, desc: 'Ringförmige Salve durchschlagender Geschosse, löscht nahe Projektile.' }
+      skill: null   // keine Fähigkeit mehr: die Nova-Salve ist jetzt die Superwaffe aus Kanone und Streulauf
     },
     aegis: {
       name: 'Aegis', role: 'Gepanzerter Kreuzer', price: 45000, color: '#5dff9a', slots: 5, xBoost: 0, xShield: 2, xGen: 2, xArmor: 2, xCopilot: 1, xCooler: 2, xRepair: 1, xTractor: 0,

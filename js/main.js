@@ -127,7 +127,7 @@
       return [id, SP.shipStats(id)];
     });
     const costs = []; for (let i = 0; i < 10; i++) costs.push(SP.attrCost(i));
-    const text = JSON.stringify([ids, weapons, plain, full, costs, SP.ENEMIES, SP.BOSSES, SP.TERRAIN, SP.LEVELS, SP.ENEMY_SPEED, SP.STREU, SP.AIM], function (k, v) { return typeof v === 'number' ? Math.round(v * 1e9) / 1e9 : v; });
+    const text = JSON.stringify([ids, weapons, plain, full, costs, SP.ENEMIES, SP.BOSSES, SP.TERRAIN, SP.LEVELS, SP.ENEMY_SPEED, SP.STREU, SP.AIM, SP.TRAITS.base.lader], function (k, v) { return typeof v === 'number' ? Math.round(v * 1e9) / 1e9 : v; });
     SP.resetSave();
     let h = 0x811c9dc5;
     for (let i = 0; i < text.length; i++) {   // je Zeichen zwei Bytes (UTF-16), niederwertiges zuerst
@@ -205,11 +205,11 @@
     ok('Upgrade auf Platz', k2 === 'gewehr:1:0:1' && s.slots[0] === k2 && s.ups.crit === 0 && !SP.applyUp(k2, 'crit'));
     const wa = SP.buildWeapon('gewehr:1'), wb = SP.buildWeapon('gewehr:1:2:0'), wc = SP.buildWeapon('streu:1'), wp = SP.buildWeapon('pistole:1');
     ok('Feuerrate erhöht Hitze', near(wb.rate / wa.rate, 1.3) && near(wb.heat / wa.heat, 1.3));
-    ok('Mehrfachschuss vervielfacht Hitze', wc.count === 3 && near(wc.heat, wp.heat * 3) && near(wc.heatShot, wp.heatShot));
+    ok('Mehrfachschuss vervielfacht Hitze', wc.count === 3 && near(wc.heat, wc.heatShot * wc.rate * 3) && near(wc.heatShot, SP.HEAT.bullet));
     /* S: Streulauf – je Stufe zwei Geschosse mehr (höchstens SP.STREU.max); Schaden und Hitze je Salve wachsen wie bei jeder anderen Waffe */
     const bw = function (id, l) { return SP.buildWeapon(id + ':' + l); }, cnt = function (id, l) { return bw(id, l).count; };
     ok('S Streulauf: Stufe 1 = 3, je Stufe +2, höchstens 15', cnt('streu', 1) === 3 && cnt('streu', 2) === 5 && cnt('streu', 4) === 9 && cnt('streu', 7) === 15 && cnt('streu', 10) === SP.STREU.max && cnt('pistole', 5) === 1 && cnt('laser', 5) === 1);
-    ok('S Fusionen mit Streulauf wachsen mit (auch Strahlen, Flammen und erzeugte)', cnt('flak', 3) === 7 && cnt('prisma', 2) === 5 && cnt('breit', 1) === 1 && cnt('breit', 3) === 5 && cnt('feuersturm', 2) === 5 && cnt('streu_rakete', 4) === 9 && cnt('streu_welle_drohne', 10) === 15);
+    ok('S Fusionen mit Streulauf wachsen mit (auch Strahlen, Flammen und erzeugte)', cnt('flak', 3) === 7 && cnt('prisma', 2) === 5 && cnt('breit', 1) === 1 && cnt('breit', 3) === 5 && cnt('feuersturm', 2) === 5 && cnt('streu_welle', 4) === 9 && cnt('streu_welle_drohne', 10) === 15);
     ok('S Schaden und Hitze je Salve steigen wie bei anderen Waffen', ['streu', 'flak', 'breit', 'prisma', 'feuersturm', 'streu_drohne'].every(function (id) {
       return [2, 4, 7, 10].every(function (l) { const a = bw(id, 1), b = bw(id, l), f = Math.pow(SP.LVL_DMG, l - 1); return near(b.dps, a.dps * f) && near(b.dmg * b.count, a.dmg * a.count * f) && near(b.heat, a.heat) && b.arc <= SP.STREU.arcMax + 1e-9 && b.arc >= a.arc; });
     }) && near(bw('streu', 10).dmg, bw('streu', 7).dmg * Math.pow(SP.LVL_DMG, 3)) && near(bw('pistole', 4).heat, bw('pistole', 1).heat));
@@ -419,32 +419,67 @@
     ok('Z Fusionen mit Scharfschützengewehr erben das Zielen, andere Waffen nicht', close(z5.a, ang(80, -140)) && Math.abs(z6.a - ang(-100, -100)) < 0.06 && close(z7.a, zUp) && !z7.w.aimR &&
       z8.w.aimR === SP.AIM.radius && SP.buildWeapon('prisma:1').aimR === SP.AIM.radius && !SP.buildWeapon('streu:1').aimR && !SP.buildWeapon('laser_drohne:1').aimR);
 
-    /* K: Kanone (Kennung lader) – lädt auf, fusioniert nur mit Laser, Flammenwerfer und Energieblase; keine Regel-Fusionen */
-    const M = SP.MODULES, fo = SP.fusionOf;
+    /* K: Kanone (Kennung lader) – lädt auf, wird von Hand ausgelöst; mit jeder anderen Waffe fusioniert ergibt sie deren Superwaffe */
+    const M = SP.MODULES, fo = SP.fusionOf, bwp = function (id, l) { return SP.buildWeapon(id + ':' + (l || 1)); };
     ok('K Kanone ist eine neue Basiswaffe, die alte Kennung kanone bleibt das Schnellfeuer', !M.lader.from && M.lader.name === 'Kanone' && M.lader.price > 0 && M.kanone.name === 'Schnellfeuer' &&
-      SP.BASE_ORDER[SP.BASE_ORDER.length - 1] === 'lader' && SP.BASE_ORDER.slice(0, 9).join() === 'kanone,gewehr,streu,laser,blase,flamme,welle,rakete,drohne');
-    ok('K erlaubte Fusionen: Laser, Flammenwerfer, Energieblase', fo('lader', 'laser') === 'laserkanone' && fo('flamme', 'lader') === 'feuerkanone' && fo('lader', 'blase') === 'plasmakanone' &&
-      SP.fusionPartners('lader').sort().join() === 'blase,flamme,laser');
-    ok('K keine Fusion mit Projektilwaffen, keine Regel- und keine Dreifach-Fusion', ['pistole', 'kanone', 'gewehr', 'streu', 'welle', 'rakete', 'drohne', 'lader', 'rail', 'breit'].every(function (b) { return fo('lader', b) === null; }) &&
-      Object.keys(M).filter(function (id) { return (M[id].from || []).indexOf('lader') >= 0; }).sort().join() === 'feuerkanone,laserkanone,plasmakanone' &&
-      ['laserkanone', 'feuerkanone', 'plasmakanone'].every(function (id) { return SP.fusionPartners(id).length === 0 && SP.fusionLimited(id); }) && SP.fusionLimited('lader') && !SP.fusionLimited('laser'));
-    clear({ 'lader:1': 2, 'gewehr:1': 1, 'laser:1': 1, 'welle:1': 1 }); s.credits = 0; was = snap();
-    const kf = act.fusePair('lader:1', 'gewehr:1').why === 'nofusion' && act.fusePair('welle:1', 'lader:1').why === 'nofusion' && snap() === was;
-    r = act.fusePair('lader:1', 'laser:1');
-    ok('K Werkstatt: verbotene Fusion wird gemeldet und ändert nichts, erlaubte gelingt und lässt sich zerlegen', kf && r.ok && r.key === 'laserkanone:1' && act.fusePair('laserkanone:1', 'gewehr:1').why === 'nofusion' &&
-      act.unfuse('laserkanone:1').ok && n('lader:1') === 2 && n('laser:1') === 1 && act.merge('lader:1').key === 'lader:2');
-    const kw = SP.buildWeapon('lader:1'), kp = SP.buildWeapon('pistole:1'), kl = SP.loadout(['lader:1', 'pistole:1'])[0];
-    ok('K Kanone: stärkster Einzeltreffer, sehr langsam, beginnt ungeladen', kw.charge && !kp.charge && kw.dmg >= kp.dmg * 2.5 && kw.rate <= 0.5 && near(kl.fireT, 1 / kw.rate) && SP.buildWeapon('laserkanone:1').burst > 0 && SP.buildWeapon('feuerkanone:1').charge && SP.buildWeapon('plasmakanone:1').charge);
-    const charge = function (id, sec) {   // Testgelände ohne Gegner: Geschosse/Strahlen nach sec Sekunden und Schüsse bis dahin
+      SP.BASE_ORDER.join() === 'kanone,gewehr,streu,laser,blase,flamme,welle,drohne,lader');
+    const others = SP.BASE_ORDER.filter(function (b) { return b !== 'lader'; });
+    ok('K Superwaffe mit jeder Basiswaffe und als dritte Zutat jeder Zweier-Fusion', others.every(function (b) { const id = fo('lader', b); return id && M[id].m.charge && M[id].from.length === 2; }) &&
+      Object.keys(M).filter(function (id) { return M[id].from && M[id].from.length === 2 && M[id].from.indexOf('lader') < 0; }).every(function (id) { const s3 = fo(id, 'lader'); return s3 && M[s3].m.charge && M[s3].from.length === 3; }) &&
+      fo('lader', 'pistole') === null && fo('lader', 'lader') === null && fo('streu', 'lader') === 'streu_lader' && M.streu_lader.name === 'Nova-Salve' && M.laser_lader.name === 'Laserkanone' && fo('explosiv', 'lader') === 'blase_flamme_lader' && fo('laser_lader', 'blase') === 'laser_blase_lader');
+    const nova = bwp('streu_lader'), hail = bwp('kanone_lader'), lk = bwp('laser_lader'), fs = bwp('flamme_lader'), ps = bwp('gewehr_lader');
+    ok('K Form der Entladung folgt der Waffe: Rundum-Salve, Geschosshagel, Strahl, Feuerstoß, Einzelschuss', nova.count === 24 && nova.arc > 6 && hail.salvo === 12 && hail.count === 1 && lk.form === 'beam' && near(lk.burst, 1) && lk.pierce === 99 &&
+      fs.form === 'flame' && fs.salvo === 8 && ps.count === 1 && ps.salvo === 1 && ps.aimR === SP.AIM.radius && ps.pierce >= 4 && bwp('drohne_lader').homing && bwp('welle_lader').wave > 0);
+    const L = SP.TRAITS.base.lader;
+    ok('K Regel: Dauerschaden = Automatik × Bonus, Ladezeit wächst mit der Stärke, Hitze unter der Automatik', others.concat(['rail', 'flak', 'kanone_welle']).every(function (b) {
+      const a = bwp(b), u = bwp(fo(b, 'lader')), t = 1 / u.rate;
+      return near(u.dps, a.dps * L.bonus) && near(u.heat, a.heat * L.heat) && t >= L.timeMin - 1e-9 && t <= L.timeMax + 1e-9 && u.charge;
+    }) && 1 / bwp('streu_lader').rate > 1 / bwp('drohne_lader').rate);
+    const q1 = bwp('blase_lader', 1), q5 = bwp('blase_lader', 5), q9 = bwp('blase_lader', 9), n5 = bwp('streu_lader', 5), n9 = bwp('streu_lader', 9), b9 = bwp('laser_lader', 9);
+    ok('K Superwaffen wachsen mit der Stufe in der Art: Ausbaustufen ab 4 und ab 7', q1.tier === 1 && q5.tier === 2 && q9.tier === 3 && q5.explode > q1.explode && q9.explode > q5.explode && q9.size > q5.size && q5.size > q1.size &&
+      q1.after === 0 && q5.after === 0 && q9.after === L.tiers[1].after && q9.burn > 0 && n5.count > nova.count && n9.count > n5.count && b9.burst > lk.burst && 1 / q9.rate > 1 / q5.rate && 1 / q5.rate > 1 / q1.rate &&
+      near(q5.dps, q1.dps * Math.pow(SP.LVL_DMG, 4)) && near(q9.dps, q1.dps * Math.pow(SP.LVL_DMG, 8)) && q9.heat > q5.heat && q5.heat > q1.heat && bwp('laser', 9).tier === 1 && !bwp('laser', 9).after);
+    clear({ 'lader:1': 2, 'gewehr:1': 1, 'laser:1': 1, 'streu:1': 1 }); s.credits = 0;
+    r = act.fusePair('lader:1', 'streu:1');
+    const kf = r.ok && r.key === 'streu_lader:1' && act.fusePair('streu_lader:1', 'laser:1').key === 'streu_laser_lader:1' && act.unfuse('streu_laser_lader:1').ok;
+    ok('K Werkstatt: Kanone fusioniert, die Superwaffe lässt sich weiter fusionieren, zerlegen und verschmelzen', kf && act.fusePair('lader:1', 'gewehr:1').key === 'gewehr_lader:1' && act.merge('lader:1').why === 'none' && s.credits === 0);
+    const kw = bwp('lader'), kp = bwp('pistole'), kl = SP.loadout(['lader:1', 'pistole:1'])[0];
+    ok('K Kanone: stärkster Einzeltreffer, sehr langsam, beginnt ungeladen', kw.charge && !kp.charge && kw.dmg >= kp.dmg * 2.5 && kw.rate <= 0.5 && near(kl.fireT, 1 / kw.rate));
+    /* Flug: laden, warten auf den Knopf, auslösen; zu frühes Drücken feuert nicht */
+    const kfly = function (id, steps, press, noEnemy) {   // press = Bild, in dem der Knopf gedrückt wird (0 = nie)
       SP.game.setTestMods([id]); SP.game.testLvl(1); s.ship = 'vanguard'; SP.game.start('test');
-      const D = SP.game.dev(); let shots = 0, beamT = 0;
-      for (let i = 0; i < Math.round(sec * 60); i++) { D.S.enemies.length = 0; const b0 = D.S.pb.length; D.update(1 / 60); if (D.S.pb.length > b0) shots++; if (D.S.beams.length) beamT += 1 / 60; }
-      const w = D.S.weapons[0], o = { shots: shots, beamT: beamT, k: 1 - w.fireT * w.rate }; SP.game.stop(); SP.game.setTestMods([]);
+      const D = SP.game.dev(); let shots = 0, beamT = 0, heat0 = 0;
+      for (let i = 1; i <= steps; i++) {
+        if (noEnemy) D.S.enemies.length = 0;
+        if (i === press) { heat0 = D.S.p.heat; SP.game.toggleWeapon(0); }
+        const b0 = D.S.pb.length; D.update(1 / 60); if (D.S.pb.length > b0) shots += D.S.pb.length - b0; if (D.S.beams.length) beamT += 1 / 60;
+      }
+      const w = D.S.weapons[0], o = { shots: shots, beamT: beamT, ready: !!w.ready, k: 1 - w.fireT * w.rate, heat: D.S.p.heat, heat0: heat0, w: w }; SP.game.stop(); SP.game.setTestMods([]);
       return o;
     };
-    const c1 = charge('lader', 2), c2 = charge('lader', 2.8), c3 = charge('laserkanone', 2.5), c4 = charge('laserkanone', 4);
-    ok('K Flug: die Kanone lädt erst auf und feuert dann einmal; die Laserkanone entlädt sich in einem kurzen Strahl', c1.shots === 0 && c1.k > 0.7 && c1.k < 0.85 && c2.shots === 1 && c2.k < 0.2 &&
-      c3.beamT === 0 && Math.abs(c4.beamT - SP.buildWeapon('laserkanone:1').burst) < 0.04);
+    const kc1 = kfly('lader', 120, 60), kc2 = kfly('lader', 240, 0), kc3 = kfly('lader', 240, 200), kc4 = kfly('laser_lader', 400, 300), kc5 = kfly('streu_lader', 500, 420), kc6 = kfly('kanone_lader', 400, 300);
+    ok('K Flug: lädt auf und wartet; zu frühes Drücken feuert nicht, volles Drücken feuert einmal', kc1.shots === 0 && !kc1.ready && kc1.k > 0.7 && kc2.shots === 0 && kc2.ready && near(kc2.k, 1) && kc3.shots === 1 && !kc3.ready && kc3.k < 0.4 && kc3.heat > 0);
+    ok('K Flug: Laserkanone entlädt sich als kurzer Strahl, Nova-Salve rundum, Geschosshagel als Salve', Math.abs(kc4.beamT - kc4.w.burst) < 0.04 && kc5.shots === 24 && kc6.shots === 12 && kc2.heat === 0);
+    ok('K ohne Schiffsfähigkeit: Vanguard hat keine Nova-Salve mehr, die anderen Schiffe behalten ihre', SP.SHIPS.vanguard.skill === null && SP.shipStats('vanguard').cd === 0 && ['aegis', 'phantom', 'corsair'].every(function (id) { return SP.SHIPS[id].skill && SP.SHIPS[id].skill.id !== 'nova'; }));
+    /* Knöpfe: je Waffe ein runder Knopf; normale Waffe an/aus, aufladende zeigt den Ladestand; kein Skill-Knopf ohne Fähigkeit */
+    SP.game.setTestMods(['pistole', 'lader', 'laser']); s.ship = 'vanguard'; SP.game.start('test');
+    const kwb = document.getElementById('hud-weapons').children, DD = SP.game.dev();
+    const kb1 = kwb.length === 3 && kwb[0].classList.contains('on') && !kwb[0].classList.contains('charge') && kwb[1].classList.contains('charge') && !!kwb[0].querySelector('canvas') && document.getElementById('hud-skill').style.display === 'none';
+    SP.game.toggleWeapon(0); SP.game.toggleWeapon(1);
+    const kb2 = !DD.S.weapons[0].on && !document.getElementById('hud-weapons').children[0].classList.contains('on') && DD.S.weapons[2].on && DD.S.pb.length === 0;
+    DD.S.p.ty = 99999; for (let i = 0; i < 90; i++) DD.update(1 / 60);
+    const kb3 = DD.S.p.y <= DD.H() - DD.bot() + 0.01 && DD.bot() >= 28;
+    SP.game.stop(); SP.game.setTestMods([]);
+    ok('K Waffenknöpfe: an/aus, Ladeknopf, kein Skill-Knopf; das Schiff bleibt über dem Knopfstreifen', kb1 && kb2 && kb3);
+    /* R: Raketen entfallen – Waffen alter Spielstände werden umgewandelt, Stufe, Upgrades und Platz bleiben */
+    ok('R keine Raketen mehr: nicht kaufbar, keine Rezepte, keine Kennung', !M.rakete && Object.keys(M).every(function (id) { return id.split('_').indexOf('rakete') < 0 && !M[id].m.rocket; }) && SP.parseKey('rakete:1') === null);
+    ok('R Umwandlung der Kennungen', SP.migrateId('rakete') === 'explosiv' && fo('blase', 'flamme') === 'explosiv' && SP.migrateId('welle_rakete') === 'welle' && SP.migrateId('rakete_drohne') === 'drohne' && SP.migrateId('welle_rakete_drohne') === 'welle_drohne' &&
+      SP.migrateId('kanone_rakete') === 'kanone' && SP.migrateId('gewehr_laser_rakete') === 'rail' && SP.migrateId('laser_welle_rakete') === 'laser_welle' && SP.migrateId('laser') === 'laser' && SP.migrateKey('rakete:3:2:1') === 'explosiv:3:2:1');
+    const rs = JSON.parse(SP.exportSave());
+    rs.inv = { 'rakete:3:2:1': 1, 'welle_rakete:2': 2, 'welle:2': 1, 'gewehr_laser_rakete:4': 1, 'pistole:1': 1 }; rs.slots = ['rakete:3:2:1', 'gewehr_laser_rakete:4', null, null, null, null];
+    const rOk = SP.importSave(JSON.stringify(rs)); s = SP.save;
+    ok('R alter Spielstand mit Raketen lädt: Stufe, Upgrades und Waffenplatz bleiben', rOk && n('explosiv:3:2:1') === 1 && n('welle:2') === 3 && n('rail:4') === 1 && n('pistole:1') === 1 && s.slots[0] === 'explosiv:3:2:1' && s.slots[1] === 'rail:4' &&
+      Object.keys(s.inv).every(function (k) { return k.indexOf('rakete') < 0; }));
 
     /* A1: nur eigene Kennungen – Namen aus dem Prototyp sind keine Waffen und keine Schiffe */
     ok('A1 parseKey verwirft Prototyp-Namen', ['constructor:1', 'toString:1', '__proto__:1', 'hasOwnProperty:2', 'valueOf:1:0:0'].every(function (k) { return SP.parseKey(k) === null; }) && !!SP.parseKey('laser:1'));

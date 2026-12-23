@@ -64,18 +64,12 @@
     if (w.pierce > 0) fx.push(w.pierce > 50 ? 'durchdringt alles' : 'Durchschlag ' + w.pierce);
     if (w.burn > 0) fx.push('Brand ' + num(w.burn) + '/s');
     if (w.explode > 0 && w.form !== 'flame' && w.form !== 'beam') fx.push('Explosion ' + w.explode);
-    if (w.rocket) fx.push('Rakete');
     if (w.wave) fx.push(w.form === 'beam' ? 'schwenkt' : 'Wellenbahn');
     if (w.homing || (w.aim && !/^Co: /.test(w.name))) fx.push('zielsuchend');
     if (w.aimR) fx.push('zielt selbst im Umkreis ' + w.aimR);
-    if (w.charge) fx.push('lädt ' + num(1 / w.rate, 1) + ' s auf');
+    if (w.charge) fx.push('lädt ' + num(1 / w.rate, 1) + ' s auf, Auslösen von Hand' + (w.salvo > 1 ? ' · Salve aus ' + w.salvo : '') + (w.burst ? ' · Strahl ' + num(w.burst, 1) + ' s' : '') + (w.after ? ' · ' + w.after + ' Nachexplosionen' : ''));
     return FORMS[w.form] + ' · Schaden ' + num(w.dmg, 1) + ' · ' + num(w.rate, 1) + '/s' + (w.count > 1 ? ' · ' + w.count + ' Geschosse' : '') +
       ' · DPS ' + num(w.dps) + ' · Hitze ' + num(w.heat, 1) + '/s' + (fx.length ? ' · ' + fx.join(' · ') : '');
-  }
-  /* Satz für eingeschränkt fusionierbare Waffen (Kanone): womit sie sich fusionieren lässt. */
-  function partners(id) {
-    const l = SP.fusionPartners(id).map(function (b) { return SP.MODULES[b].name; });
-    return SP.MODULES[id].name + (l.length ? ' fusioniert nur mit: ' + l.join(', ') : ' ist nicht weiter fusionierbar');
   }
   function heatText(ws, st) {
     const h = SP.heatInfo(ws, st);
@@ -122,7 +116,7 @@
                : btn('buyShip', id, cr(x.price), 'pri', s.credits < x.price)) + '</div>';
       }).join('') + '</div>';
 
-      h += '<div class="card"><h3>' + d.skill.name + ' <span class="dim">· ' + num(st.cd, 1) + ' s</span></h3><p>' + d.skill.desc + '</p>' +
+      h += '<div class="card">' + (d.skill ? '<h3>' + d.skill.name + ' <span class="dim">· ' + num(st.cd, 1) + ' s</span></h3><p>' + d.skill.desc + '</p>' : '<h3>Keine Schiffsfähigkeit</h3><p>Dafür drei Waffenplätze für Superwaffen: Kanone mit einer anderen Waffe fusionieren und im Flug per Knopf auslösen.</p>') +
         '<p class="dim">Hülle ' + Math.round(st.hull) + ' · Schild ' + Math.round(st.shield) + ' (+' + num(st.regen, 1) + '/s) · Tempo ' + Math.round(st.speed) + ' · Wendigkeit ×' + num(st.agility, 2) +
         ' · Krit ' + Math.round(st.crit * 100) + ' % · Kühlung ' + num(st.cool, 1) + '/s</p><p class="dim">' + energyText(st, SP.shipLoadout(st)) + '</p>' +
         '<p class="dim">Wingmen: ' + s.wing + '/' + SP.WING_MAX + ' – dauerhaft, kommen als seltener Drop im Flug und begleiten jedes Schiff.</p></div>';
@@ -244,7 +238,6 @@
         h += '<div class="card detail" style="--tint:' + d.color + '"><h3>' + d.name + ' <span class="lv">Stufe ' + p.lvl + '</span> <span class="cnt">× ' + n + '</span></h3>' +
           '<p class="dim">' + (where ? 'Gewählt: das Exemplar ' + where + (inCo ? ' (Werte mit Co-Pilot-Bonus)' : '') + ' · ' : '') + (free < n ? (n - free) + ' ausgerüstet · ' : '') + weaponLine(k, st, inCo) + '</p><p>' + d.desc + '</p>' +
           (r ? '<p class="dim">Zerlegen ergibt: ' + SP.MODULES[r[0]].name + ' + ' + SP.MODULES[r[1]].name + ' (je Stufe ' + p.lvl + ')</p>' : '') +
-          (SP.fusionLimited(p.id) ? '<p class="dim">' + partners(p.id) + '.</p>' : '') +
           upRow('rate') + upRow('crit') + '<div class="btns">' + acts + '</div>' +
           '<p class="dim">Krit ' + Math.round(w.crit * 100) + ' % · Hitze je Schuss ' + num(w.heatShot, 1) + '. Beim Verschmelzen, Teilen, Fusionieren und Zerlegen wandern eingebaute Upgrades zurück ins Inventar. ' +
           'Steckt die verbrauchte Waffe in einem Platz, übernimmt das Ergebnis diesen Platz; nur beim Zerlegen wird er leer.</p></div>';
@@ -506,7 +499,7 @@
     /* Fusion zweier bestimmter Waffen (Ziehen und Ablegen) */
     fusePair: function (a, b) {
       const pa = SP.parseKey(a), pb = SP.parseKey(b), id = SP.fusionOf(pa.id, pb.id);
-      if (!id) { toast(SP.MODULES[pa.id].name + ' und ' + SP.MODULES[pb.id].name + ' lassen sich nicht fusionieren' + (SP.fusionLimited(pa.id) ? ' – ' + partners(pa.id) : SP.fusionLimited(pb.id) ? ' – ' + partners(pb.id) : '')); SP.audio.play('error'); return; }
+      if (!id) { toast(SP.MODULES[pa.id].name + ' und ' + SP.MODULES[pb.id].name + ' lassen sich nicht fusionieren'); SP.audio.play('error'); return; }
       if (pa.lvl !== pb.lvl) { toast('Fusion braucht zwei Waffen derselben Stufe'); SP.audio.play('error'); return; }
       fused(id, pa.lvl, a, b);
     },

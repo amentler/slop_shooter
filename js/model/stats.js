@@ -38,7 +38,7 @@
       dmg: d.dmg,
       rate: d.rate,
       crit: d.crit,
-      cd: d.skill.cd * (1 - f.cd),
+      cd: d.skill ? d.skill.cd * (1 - f.cd) : 0,   // Schiffe ohne Fähigkeit: 0
       cool: d.cool * (1 + E.cooler.mul * eq.cooler) * (1 + f.cool),
       repair: eq.repair ? E.repair.rate * (1 + E.repair.per * (lv.repair[0] - 1)) : 0,
       drawRepair: eq.repair ? EN.repair : 0,
@@ -69,7 +69,7 @@
     w.wave = m.wave || 0; w.rocket = !!m.rocket; w.homing = (form === 'bullet' || form === 'orb') && !!m.homing;
     if (m.homing && !w.homing) w.aim = true;   // Strahlen und Flammen richten sich selbst aus
     if (w.tg.gewehr) w.aimR = SP.AIM.radius;   // Scharfschützengewehr: zielt beim Abfeuern im Umkreis selbst
-    w.charge = !!m.charge; w.burst = m.burst || 0;   // Kanone: lädt sichtbar auf; burst = Strahldauer je Ladung
+    w.charge = !!m.charge; w.burst = m.burst || 0; w.salvo = m.salvo || 1; w.tier = 1; w.after = 0;   // aufladend: burst = Strahldauer, salvo = Schüsse je Ladung
     if (st) { w.dmg *= st.dmg; w.rate *= st.rate; w.burn *= st.dmg; }
     /* Hitze pro Sekunde = Hitze je Geschoss × Schüsse pro Sekunde × Geschosse pro Schuss */
     w.heatShot = H[form] * (m.heat || 1) * (!d.from ? 1 : d.from.length === 2 ? H.fusion : H.dreifach);
@@ -79,8 +79,25 @@
       w.arc = Math.min(Z.arcMax, Math.max(w.arc, (m.arc || Z.arc) * Math.sqrt((n - 1) / 2)));
       if (form === 'beam') w.width = Math.max(Math.min(1, w.width), w.width * Math.sqrt(n0 / n));   // breite Strahlen teilen sich auf, dünne bleiben wie sie sind
     }
-    w.heat = w.heatShot * w.rate * w.count;
-    w.dps = w.dmg * w.rate * w.count * (1 + w.crit);
+    if (w.charge) {   // Superwaffen wachsen mit der Stufe auch in der Art (Ausbaustufen in SP.TRAITS.base.lader.tiers)
+      let Q = null;
+      SP.TRAITS.base.lader.tiers.forEach(function (q, i) { if (p.lvl >= q.from) { Q = q; w.tier = i + 2; } });
+      if (Q) {
+        const more = function (n) { return Math.max(n, Math.round(n * Q.more)); };
+        if (form === 'beam') { w.width *= Q.size; w.burst *= Q.burst; }
+        else {
+          w.size *= Q.size;
+          if (w.count > 1) { const n = more(w.count); w.dmg *= w.count / n; w.heatShot *= w.count / n; w.count = n; }
+          else if (w.salvo > 1) { const n = more(w.salvo); w.dmg *= w.salvo / n; w.heatShot *= w.salvo / n; w.salvo = n; }
+          if (form === 'flame') w.range *= Q.size; else w.explode = Math.max(Math.round(w.explode * Q.blast), Q.blastMin);
+        }
+        w.rate /= Q.time; w.dmg *= Q.time; w.heatShot *= Q.time * Q.heat;   // längere Ladung, gleicher Dauerschaden, mehr Hitze
+        w.after = Q.after; w.afterDmg = Q.afterDmg;
+        if (Q.burn) w.burn = Math.max(w.burn, w.dmg * (form === 'beam' ? w.rate : 1) * Q.burn);
+      }
+    }
+    w.heat = w.heatShot * w.rate * w.count * w.salvo;
+    w.dps = w.dmg * w.rate * w.count * w.salvo * (1 + w.crit);
     return w;
   };
 
@@ -113,7 +130,7 @@
       const w = cooled(SP.buildWeapon(coKey, st), wcool && wcool[CO]);
       const cm = (st && st.coDmg) || 1;   // Stufe des Co-Pilot-Sitzes
       w.dmg *= cm; w.burn *= cm; w.dps *= cm;
-      w.aim = true; w.name = 'Co: ' + w.name; w.fireT = w.charge ? 1 / w.rate : 0.5;
+      w.aim = true; w.co = true; w.name = 'Co: ' + w.name; w.fireT = w.charge ? 1 / w.rate : 0.5;
       out.push(w);
     }
     return out;

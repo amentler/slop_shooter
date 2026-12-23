@@ -20,7 +20,6 @@
      (Basiswaffe oder deren Zweier-Fusion, ohne Kern die Pistole), darauf kommen die Eigenschaften. Die Regelwerte stehen
      in SP.TRAITS (js/data/weapons.js).
        wave   – Geschosse pendeln seitlich um die Flugbahn; Strahlen schwenken hin und her
-       rocket – langsamer Start, beschleunigt, explodiert; Strahl- und Flammenkerne werden zum Gefechtskopf der Rakete
        homing – Geschosse lenken auf das nächste Ziel; Strahlen und Flammen richten sich selbst aus                  */
   const BASES = SP.BASE_ORDER, T = SP.TRAITS.base;
   BASES.forEach(function (b) { if (!SP.has(M, b) || M[b].from) throw new Error('Unbekannte Basiswaffe in BASE_ORDER: ' + b); });
@@ -28,36 +27,53 @@
   const pairOf = function (a, b) {
     return Object.keys(M).filter(function (id) { const f = M[id].from; return f && f.length === 2 && f.indexOf(a) >= 0 && f.indexOf(b) >= 0; })[0];
   };
+  /* Superwaffe: die Waffe src (Basiswaffe oder Zweier-Fusion) als aufgeladener, von Hand ausgelöster Schuss. Eine Ladung
+     enthält den Schaden der Automatik-Waffe über die Ladezeit mal bonus; die Form der Entladung folgt aus Art und Zutaten. */
+  const superOf = function (src, tags) {
+    const L = T.lader, B = SP.WEAPON_BASE, m = {}, has = function (b) { return tags.indexOf(b) >= 0; };
+    Object.keys(src.m).forEach(function (k) { m[k] = src.m[k]; });
+    m.form = m.form || 'bullet';
+    const n0 = 1 + (m.count || 0), rel = (m.dmg || 1) * (m.rate || 1) * n0, heatSec = (m.heat || 1) * (m.rate || 1) * n0 * L.heat;
+    const time = Math.max(L.timeMin, Math.min(L.timeMax, L.time * Math.sqrt(rel))), total = rel * B.rate * time * L.bonus;
+    let n = n0;
+    if (m.form === 'beam') { m.burst = L.beam.burst; m.width = (m.width || 1) * L.beam.width; m.pierce = 99; }
+    else if (m.form === 'flame') {
+      n = n0 + L.flame.count; m.salvo = L.flame.salvo; m.size = (m.size || 1) * L.flame.size; m.range = (m.range || 1) * L.flame.range; m.arc = Math.max(m.arc || 0, L.flame.arc);
+    } else if (has('streu')) { n = L.nova.count; m.arc = 2 * Math.PI * (n - 1) / n; m.pierce = (m.pierce || 0) + 2; }
+    else if (has('kanone')) { m.salvo = L.hail.salvo; m.jitter = (m.jitter || 0) + L.hail.jitter; }
+    else if (has('drohne')) { n = L.swarm.count; m.arc = L.swarm.arc; }
+    else if (has('welle')) { n = L.front.count; m.arc = L.front.arc; }
+    else { m.size = (m.size || 1) * L.single.size; m.pierce = (m.pierce || 0) + L.single.pierce; if (m.explode) m.explode = Math.round(m.explode * L.single.blast); }
+    m.count = n - 1; m.charge = 1; m.rate = 1 / (time * B.rate);
+    m.dmg = total / (n * (m.salvo || 1));
+    m.heat = heatSec / (m.rate * n * (m.salvo || 1));
+    return m;
+  };
   const make = function (set) {
+    if (set.indexOf('lader') >= 0) {   // aufladend: Superwaffe der Waffe aus den übrigen Zutaten
+      const id = set.join('_'), src = M[set.filter(function (b) { return b !== 'lader'; }).join('_')] || M[pairOf(set[0], set[1])];
+      M[id] = { name: SP.TRAITS.names[id] || T.lader.pre + src.name, from: set.slice(), gen: true, color: src.color, c2: src.c2, c3: src.c3,
+        desc: src.name + ': ' + T.lader.tip + '.', m: superOf(src, set) };
+      return;
+    }
     const olds = set.filter(function (b) { return OLD.indexOf(b) >= 0; }), has = function (b) { return set.indexOf(b) >= 0; };
     if (olds.length === set.length) return;   // Kombinationen ohne Eigenschaft sind von Hand definiert
-    if (set.some(function (b) { return M[b].noRule; })) return;   // Waffen ohne Regel-Fusionen (Kanone): nur die von Hand definierten
     const core = olds.length === 2 ? M[pairOf(olds[0], olds[1])] : olds.length === 1 ? M[olds[0]] : null;
     const m = {}, src = core ? core.m : {};
     Object.keys(src).forEach(function (k) { m[k] = src[k]; });
     m.form = m.form || 'bullet';
     const tips = [];
-    if (has('rakete')) {
-      const R = T.rakete, power = (m.dmg || 1) * (m.rate || 1);
-      if (m.form === 'beam' || m.form === 'flame') {
-        /* Gefechtskopf: die Rakete heizt je Sekunde so stark wie ihr Kern (× coreHeat); Flammen geben für die
-           gewonnene Reichweite einen Teil ihres Nennschadens ab */
-        const K = R.kopf, hs = SP.HEAT[m.form] * (m.heat || 1) * (m.rate || 1);
-        m.dmg = power / K.rate * (m.form === 'flame' ? K.flame : K.beam); m.heat = hs * K.coreHeat / (SP.HEAT.bullet * K.rate);
-        m.form = 'bullet'; m.rate = K.rate; delete m.width; delete m.range; delete m.jitter; m.speed = K.speed;
-      } else { m.rate = (m.rate || 1) * R.rate; m.dmg = (m.dmg || 1) * R.dmg; m.speed = (m.speed || 1) * R.speed; m.heat = (m.heat || 1) * R.heat; }
-      m.explode = Math.max(m.explode || 0, R.explodeMin) + R.explodeAdd; m.size = (m.size || 1) * R.size; m.rocket = 1;
-      tips.push(R.tip);
-    }
     if (has('welle')) { m.wave = 1; m.dmg = (m.dmg || 1) * T.welle.dmg; tips.push(m.form === 'beam' ? T.welle.tipBeam : T.welle.tip); }
     if (has('drohne')) {
-      m.homing = 1; m.dmg = (m.dmg || 1) * T.drohne.dmg;
-      if (m.form === 'bullet' || m.form === 'orb') m.speed = (m.speed || 1) * T.drohne.speed;
+      const steers = m.form === 'bullet' || m.form === 'orb';   // Geschosse lenken, Strahlen und Flammen richten sich nur aus
+      m.homing = 1; m.dmg = (m.dmg || 1) * (steers ? T.drohne.dmg : T.drohne.dmgAim);
+      if (steers) m.speed = (m.speed || 1) * T.drohne.speed;
+      if (m.explode) m.explode = Math.round(m.explode * T.drohne.explode);
       tips.push(m.form === 'beam' || m.form === 'flame' ? T.drohne.tipAim : T.drohne.tip);
     }
     const id = set.join('_'), first = NEW.filter(has)[0], pre = function (b) { return has(b) ? T[b].pre : ''; };
     M[id] = {
-      name: core ? pre('drohne') + pre('welle') + pre('rakete') + core.name : SP.TRAITS.solo[id],
+      name: core ? pre('drohne') + pre('welle') + core.name : SP.TRAITS.solo[id],
       from: set.slice(), gen: true, color: core ? core.color : M[first].color, c2: core ? M[first].color : '#ffffff', c3: core ? core.c3 : M[first].c3,
       desc: (core ? core.name + ': ' : '') + tips.join(', ') + '.', m: m
     };
@@ -92,12 +108,17 @@
   SP.fusionRoutes = function (id) { return SP.has(ROUTES, id) ? ROUTES[id].map(function (r) { return r.slice(); }) : []; };
   /* Welche Fusion entsteht aus diesen beiden Waffen? (null = keine) */
   SP.fusionOf = function (idA, idB) { const k = idA + '|' + idB; return SP.has(PAIRS, k) ? PAIRS[k] : null; };
-  /* Mit welchen Basiswaffen lässt sich die Waffe id fusionieren? (leer = mit keiner) */
-  SP.fusionPartners = function (id) {
-    return Object.keys(M).filter(function (b) { return !M[b].from && b !== id && SP.fusionOf(id, b); });
+
+  /* Raketen gibt es nicht mehr. Waffen aus alten Spielständen werden umgewandelt: der Raketenwerfer in die Fusion aus
+     Energieblase und Flammenwerfer, eine Raketen-Fusion in ihre Waffe ohne den Raketen-Anteil. Andere Kennungen bleiben. */
+  SP.migrateId = function (id) {
+    const parts = String(id).split('_');
+    if (parts.indexOf('rakete') < 0) return id;
+    const rest = parts.filter(function (b) { return b !== 'rakete'; });
+    if (!rest.length) return SP.fusionOf('blase', 'flamme');
+    return rest.length === 1 || SP.has(M, rest.join('_')) ? rest.join('_') : pairOf(rest[0], rest[1]) || id;
   };
-  /* Ist die Waffe id in ihren Fusionen eingeschränkt (sie oder eine ihrer Zutaten ist von den Regel-Fusionen ausgenommen)? */
-  SP.fusionLimited = function (id) { return (M[id].from || [id]).some(function (b) { return !!M[b].noRule; }); };
+  SP.migrateKey = function (k) { const p = String(k).split(':'); p[0] = SP.migrateId(p[0]); return p.join(':'); };
 
   /* ---------- Waffenschlüssel ---------- */
   /* Waffen werden als "id:stufe" geführt, z. B. "gewehr:2"; mit eingebauten Upgrades als
