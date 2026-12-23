@@ -63,25 +63,14 @@
   fx.rand = fxRand; fx.fr = fr;
 
   /* ---------- Leuchtsprites und Farbverläufe ---------- */
-  const GT = {}, RAMP = {};
-  let gtN = 0;
-  function glowTex(col) {
-    let t = GT[col];
-    if (t) return t;
-    if (typeof col !== 'string' || col.length !== 7 || col.charCodeAt(0) !== 35) return glowTex('#ffffff');   // Regenbogen (hsl) → Weiß
-    if (gtN >= 160) { for (const k in GT) delete GT[k]; gtN = 0; }
-    t = document.createElement('canvas'); t.width = t.height = 48;
-    const x = t.getContext('2d'), g = x.createRadialGradient(24, 24, 0, 24, 24, 24);
-    g.addColorStop(0, col); g.addColorStop(0.4, col + '73'); g.addColorStop(1, col + '00');
-    x.fillStyle = g; x.fillRect(0, 0, 48, 48);
-    gtN++;
-    return (GT[col] = t);
-  }
+  const RAMP = {}, LEUCHT = SP.gfx.leucht, glowTex = LEUCHT.bild;   // js/gfx/leucht.js
   function objRamp(col) { return RAMP[col] || (RAMP[col] = ['#ffffff', '#fff2b0', col, col]); }
   function fireRamp(col) { return RAMP['x' + col] || (RAMP['x' + col] = ['#ffffff', '#fff2b0', col, col, '#7a1a0a']); }
-  /* Weiche Leuchtscheibe an (x, y): r = sichtbarer Radius. Für Zeichenroutinen außerhalb (Strahl, Flamme, Rakete). */
+  /* Weiche Leuchtscheibe an (x, y): r = sichtbarer Radius. Für Zeichenroutinen außerhalb (Strahl, Flamme, Rakete).
+     Zwischen LEUCHT.start und LEUCHT.ende gelten Spielfeld-Koordinaten, sonst die von c. */
   fx.glow = function (c, x, y, r, col, a) {
     const s = r * 1.35;
+    if (LEUCHT.offen) { LEUCHT.scheibe(x, y, s, col, a); return; }   // additive Schicht des Flugbilds: gesammelt zeichnen
     c.globalAlpha = a; c.drawImage(glowTex(col), x - s, y - s, s * 2, s * 2);
   };
 
@@ -577,21 +566,21 @@
   /* Rauch: nicht additiv, direkt nach Gegnern und Spieler. */
   fx.drawSmoke = function (c) {
     if (!ns) return;
-    const tex = glowTex(LOOK.smoke);
+    LEUCHT.start(c, true);
     for (let i = 0; i < ns; i++) {
       const s = SM[i];
       if (s.d > 0) continue;
       const rest = s.life / s.max, age = 1 - rest, r = (s.r0 + (s.r1 - s.r0) * age) * 1.5;
-      c.globalAlpha = s.a * Math.min(1, age * 6) * Math.min(1, rest * 1.6);
-      c.drawImage(tex, s.x - r, s.y - r, r * 2, r * 2);
+      LEUCHT.scheibe(s.x, s.y, r, LOOK.smoke, s.a * Math.min(1, age * 6) * Math.min(1, rest * 1.6));
     }
-    c.globalAlpha = 1;
+    LEUCHT.ende(c);
   };
   /* Partikelschicht, additiv. ebN = Zahl der Gegnergeschosse (Dämpfung), (px, py) = Spielerschiff (Regel 6). */
   fx.draw = function (c, ebN, px, py) {
     if (!n) return;
     const damp = ebN > 60 ? 0.5 : ebN > 30 ? 0.7 : 1, wide = !SP.save.bloom;
     let i, p, rest, age;
+    if (!LEUCHT.offen) LEUCHT.start(c);
     for (i = 0; i < n; i++) {   // Lichtscheiben und Feuerwolken
       p = P[i];
       if (p.k < GLOW || p.d > 0) continue;
@@ -600,9 +589,9 @@
       let a = p.a * (p.k === FLAME ? Math.min(1, rest * 2.2) : rest) * damp;
       const dx = p.x - px, dy = p.y - py;
       if (dx * dx + dy * dy < 1600) a *= 0.5;
-      c.globalAlpha = a;
-      c.drawImage(glowTex(ramp[Math.min(ramp.length - 1, Math.sqrt(age) * ramp.length | 0)]), p.x - r, p.y - r, r * 2, r * 2);   // Wurzel: schnell aus dem Weiß in die Farbe
+      LEUCHT.scheibe(p.x, p.y, r, ramp[Math.min(ramp.length - 1, Math.sqrt(age) * ramp.length | 0)], a);   // Wurzel: schnell aus dem Weiß in die Farbe
     }
+    LEUCHT.ende(c);   // hier auflegen: Glut, Trümmer und Funken liegen darüber
     for (i = 0; i < n; i++) {   // Glut: eckige Punkte, flackern
       p = P[i];
       if (p.k !== EMBER || p.d > 0) continue;

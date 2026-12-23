@@ -158,10 +158,12 @@
 
     /* Leuchtende Elemente additiv */
     c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
+    gfx.leucht.start(c);   // Leuchtscheiben ab hier gesammelt; FX.draw legt sie auf
     for (const bm of S.beams) drawBeam(c, bm, t);
     if (!p.dead) for (const w of S.weapons) if (w.mz > t) FX.drawMuzzle(c, w, p.x + w.mx, p.y + w.my, t);   // Mündungsfeuer
     for (const b of S.pb) drawShot(c, b, t);
     FX.draw(c, S.eb.length, p.x, p.y);
+    gfx.leucht.ende(c);
     FX.drawRings(c);
     /* Gegnergeschosse zuoberst und immer lesbar: dunkler Hof schneidet sie aus Feuer und Blitz, Farbring, weißer Kern */
     c.globalCompositeOperation = 'source-over'; c.fillStyle = '#03040b'; c.globalAlpha = 0.55;
@@ -200,18 +202,24 @@
 
     FX.drawFlash(c, cv.width, cv.height);   // Bildblitz
     if (SP.save.bloom) bloom();
+    gfx.leucht.bildEnde();
   }
-  /* Bloom: Szene mehrfach verkleinern und weich additiv zurücklegen. */
+  /* Bloom: Szene in vier Schritten auf 1/16 verkleinern und die drei kleinen Stufen weich additiv zurücklegen (Anteile 0,5 / 0,5 / 0,45).
+     Gesammelt wird von der kleinsten zur größeren Stufe; über das ganze Bild geht dadurch nur ein Zug statt drei, und die
+     schrittweise Vergrößerung ist auch ohne teure Filterung glatt. */
   function bloom() {
     let src = cv;
-    for (const b of bl) { b.x.drawImage(src, 0, 0, b.c.width, b.c.height); src = b.c; }
+    for (const b of bl) { b.x.globalCompositeOperation = 'copy'; b.x.globalAlpha = 1; b.x.drawImage(src, 0, 0, b.c.width, b.c.height); src = b.c; }
+    const add = function (z, q, k, a) {   // z = z × k + q × a
+      const x = z.x, w = z.c.width, h = z.c.height;
+      x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1 - k; x.fillStyle = '#000000'; x.fillRect(0, 0, w, h);
+      x.globalCompositeOperation = 'lighter'; x.globalAlpha = a; x.drawImage(q.c, 0, 0, w, h);
+    };
+    add(bl[2], bl[3], 0.5, 0.45); add(bl[1], bl[2], 0.5, 1);
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
-    ctx.globalCompositeOperation = 'lighter';
-    ctx.globalAlpha = 0.5; ctx.drawImage(bl[1].c, 0, 0, cv.width, cv.height);
-    ctx.globalAlpha = 0.5; ctx.drawImage(bl[2].c, 0, 0, cv.width, cv.height);
-    ctx.globalAlpha = 0.45; ctx.drawImage(bl[3].c, 0, 0, cv.width, cv.height);
-    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+    ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 1;
+    ctx.drawImage(bl[1].c, 0, 0, cv.width, cv.height);
+    ctx.globalCompositeOperation = 'source-over';
   }
 
   gfx.render = render;
