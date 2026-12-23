@@ -133,6 +133,25 @@
       if (P.length !== n || !P.every(function (x, i) { return x.w >= 44 && x.h >= 44 && x.x - x.w / 2 >= 0 && x.x + x.w / 2 <= b[0] && x.y - x.h / 2 >= 0 && x.y + x.h / 2 <= b[1] && P.every(function (y, j) { return j <= i || Math.abs(x.x - y.x) >= (x.w + y.w) / 2 || Math.abs(x.y - y.y) >= (x.h + y.h) / 2; }); })) eng.push(id + ' ' + b.join('×'));
     }); });
     ok('A Fassungen für Geräte: im Bild, mindestens 44 px, ohne Überlappung' + (eng.length ? ': ' + eng.join() : ''), !eng.length);
+    /* Wingmen: im Dock neben dem Schiff, ohne eine Fassung zu verdecken; beim Einsammeln sagt der Flug, dass sie bleiben */
+    const wb = [];
+    ids4.forEach(function (id) { [[390, 321], [360, 250], [600, 690]].forEach(function (b) {
+      const P = SP.ui.dock.plan(id, b[0], b[1], id === 'aegis' || id === 'corsair'), box = P.items.concat(P.co ? [P.co] : []).map(function (x) { return { x: P.cx + x.x, y: P.cy + x.y, w: x.r, h: x.r }; });
+      const W = SP.ui.dock.planWings(4, P, id, b[0], b[1], box), all = box.concat(W.map(function (x) { return { x: x.x, y: x.y, w: x.rx, h: x.ry }; }));
+      if (W.length < 2 || !W.every(function (x, i) { return x.x >= x.rx && x.x + x.rx <= b[0] && x.y >= x.ry && x.y + x.ry <= b[1] && all.every(function (y, j) { return j === box.length + i || Math.abs(y.x - x.x) >= y.w + x.rx || Math.abs(y.y - x.y) >= y.h + x.ry; }); })) wb.push(id + ' ' + b.join('×') + ' ' + W.length);
+    }); });
+    ok('A Wingmen stehen frei neben dem Schiff' + (wb.length ? ': ' + wb.join() : ''), !wb.length);
+    SP.game.start(0); SP.game.sys.applyPickup('wing'); const ban = SP.game.dev().S.banner; SP.game.stop();
+    ok('A Neuer Wingman wird gemeldet und bleibt', !!ban && ban.txt === 'Neuer Wingman, bleibt dauerhaft' && SP.save.wing === 1);
+
+    /* Werkbank ohne Tipps: Unbekanntes und Unmögliches sehen gleich aus, Bekanntes darf man erkennen */
+    SP.resetSave(); s = SP.save; s.inv = { 'laser:1': 2, 'gewehr:1': 1, 'blase:1': 1, 'pistole:1': 1, 'streu:2': 1 }; s.slots = s.slots.map(function () { return null; }); s.recipes = { photon: 1 };
+    SP.ui.show('werkstatt'); SP.ui.bench.set('laser:1', null); SP.ui.wsTab('werkbank');
+    const tile = function (k) { const e = q('.b-grid [data-arg="' + k + '"]'); return e ? (e.classList.contains('none') ? 'dunkel ' : '') + e.querySelector('.t-price').textContent : null; };
+    const grid = q('.b-grid');
+    ok('W Werkbank gibt keine Tipps: unbekannte Fusion und unmögliche Kombination sehen gleich aus', !grid || (tile('gewehr:1') === '' && tile('pistole:1') === '' && tile('streu:2') === '' && tile('blase:1').indexOf('= ') === 0 && tile('laser:1') === 'liegt auf'));
+    SP.ui.bench.set(null, null); SP.ui.bench.shop('waffen');
+
     SP.ui.wsTab('lager'); SP.ui.show('menu'); SP.resetSave();
   });
 })();
