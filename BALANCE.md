@@ -1,0 +1,373 @@
+# Balancing – Starfall Protocol
+
+Stand: 23.12.2026, Zweig `worktree-agent-a2719a052ea142dd1`. Dieses Dokument hält Ziele, Messverfahren, Vorher-/Nachher-Werte,
+die geänderten Zahlen mit Begründung und die offenen Punkte fest. Alle Messwerte stammen aus der Zeitraffer-Simulation des
+echten Spiels; was sie nicht beantworten kann, steht in Abschnitt 9.
+
+## 1. Ziele
+
+Vorgaben des Auftraggebers (wörtlich):
+
+- „man sollte level nicht 5 mal wiederholen müssen, um sie zu schaffen, sondern vllt wenn man gut ist, den direkt schaffen und
+  wenn man schlecht ist 2-3 mal. deswegen sollten die updates auch substantiell sein oder oft droppen, damit man den
+  fortschritt auch spürt."
+- „waffen sollten auf alle fälle häufiger droppen als aktuell. am ende sollte man wirklich auch das höchste schiff mit 5
+  waffenplätzen und jeweils die meisten waffen auf stufe 9 oder 10 haben und viele attribute auf einem sehr hohen wert. dazu
+  sollte man die level jeweils etwa 2-3 mal probiert haben sollen - rein rechnerisch, damit man das auch schafft. dabei ist es
+  durch die exponentielle natur der waffen so, dass level 9 und 10 am meisten dabei helfen die waffen hoch zu leveln, weil dort
+  auch level 9 waffen droppen. level 10 waffen soll man nur durch craften herstellen können."
+- „und in einer mission müssen auch coins gedroppt werden, die auch nach einem scheitern der etappe oder mission erhalten
+  bleiben, damit man sich aufrüsten kann mit den coins."
+- Weiter gültig: Drops alle 10–20 s; Gegner eher leicht, manche fallen mit einem Schuss; Start mit Pistole; Schaden steigt nur
+  über Waffenstufen; mehr Feuerrate und Mehrfachschuss erzeugen entsprechend mehr Hitze; Attribute wirken je Gerätestufe
+  2 %/4 %/….
+
+Annahme (vom Koordinator bestätigt): „level 9 und 10" meint die Missionen 9 und 10, die Kampagne wächst also auf zehn
+Missionen. Gebaut sind sechs; die Tabellen in `js/data.js` reichen bereits bis Mission 10.
+
+Daraus abgeleitet:
+
+1. Ein guter Spieler gewinnt jede Mission beim ersten Versuch, ein schwacher nach 2–3 Versuchen. Jeder Fehlversuch bringt
+   Fortschritt.
+2. Fortschritt ist spürbar: mehr und stärkere Drops, Preise passend zu den Einnahmen.
+3. Keine Fusion ist im Dauerfeuer schlechter als ihre stärkste Zutat (QM V1); Krit schlägt Feuerrate nicht mehr pauschal (V2).
+4. Nach 2–3 Flügen je Mission (zehn Missionen) reicht das Gesammelte rechnerisch für das 5-Platz-Schiff mit Waffen
+   überwiegend auf Stufe 9/10 und viele hohe Attribute.
+
+## 2. Messverfahren
+
+### Werkzeuge (nur Entwicklerhilfe)
+
+- **Simulations-Pilot** in `js/game.js` (abgegrenzter Block vor `G.simulate`, eine Aufrufzeile in `update()`):
+  `?test=…&pilot=1|2`. Er steuert das Schiff wie ein Spieler per Zielpunkt, weicht Geschossen, Gegnern, Lanzen und Gelände
+  aus, zielt, sammelt Drops und Münzen und nutzt den Skill. Ohne `pilot` ist er wirkungslos.
+  - Pilot 2 (gut): Reaktion 0,12 s, Vorausschau 0,85 s, übersieht 8 % der Geschosse, sammelt gezielt.
+  - Pilot 1 (schwach): Reaktion 0,5 s, Vorausschau 0,3 s, übersieht 80 % der Geschosse, zielt ungenau, sammelt wenig.
+- **Messseite** `tools/balance/bal.html` + `bal.js`, Aufruf über `tools/balance/balrun.ps1 -name X -query "?m=…"`. Sie lädt
+  das Spiel in einem Rahmen mit festem Zufall (`seeds=`) und spielt echte Flüge.
+  - `m=tables[&gen=1]`: Tabellen aus den Daten (Waffen, Schiffe, Attribute, Missionen, Preise).
+  - `m=camp`: Kampagne ab Mission 1 mit dem, was gesammelt wurde, bis zu `max` Versuchen je Mission.
+    `shop1/shop2` = Werkstattverhalten (0 nie, 1 nur Gefundenes einbauen und verschmelzen, 2 kauft, 3 kauft erst nach einer
+    Niederlage), `spend1/spend2` = Anteil der Kasse, der sinnvoll ausgegeben wird.
+  - `m=fix`: feste Bewaffnung in einer Mission (`mis`, `mods=a,b,c|…`, `attr`, `ship`).
+  - `m=suggest`: Hitzevorschläge für Handfusionen.
+- Kaufstrategie der Messung: jeweils der Kauf mit dem größten Nutzen je Credit; Nutzen = ln(Dauerschaden) +
+  0,9·ln(Hülle + 1,5·Schild + 4·Regeneration). Kein Schiffskauf.
+
+### Wichtigste Erkenntnis zur Eichung
+
+Das Ergebnis hängt weit stärker vom Werkstattverhalten ab als vom Ausweichen. Mit den alten Werten gewann **jeder** Pilot,
+der kauft, fast alles beim ersten Versuch – sogar einer, der gar nicht ausweicht (1,0/1,4/1,5/1,0/1,0/1,5). Die „5 mal" des
+Auftraggebers ließen sich nur mit einem schwachen Spieler nachstellen, der seine Credits nicht ausgibt. Deshalb werden die
+Spielerklassen über Flugkönnen **und** Werkstattverhalten beschrieben:
+
+| Klasse | Pilot | Werkstatt |
+|---|---|---|
+| gut | 2 | kauft sinnvoll (ganze Kasse) |
+| gut, ohne Werkstatt | 2 | nie (nur was im Flug automatisch ausgerüstet wird) |
+| schwach B (üblich) | 1 | kauft erst nach einer Niederlage, mit halber Wirksamkeit |
+| schwach A (ungünstigster Fall) | 1 | baut nur Gefundenes ein, kauft nie |
+| schwach, kauft immer | 1 | kauft sinnvoll |
+
+Angabe je Mission: mittlere Zahl der Versuche bis zum Sieg über 20 Zufallsreihen, höchstens 8 Versuche (nicht geschafft
+zählt als 9).
+
+### Was bei einer Niederlage bleibt (im Code geprüft)
+
+Eingesammelte Credits, gefundene Waffen und Waffen-Upgrades, Attributpunkte und Wingmen bleiben. Verloren geht nur die
+Missionsprämie und die Boss-Belohnung. Das erfüllt die Vorgabe; eine Regeländerung ist dafür nicht nötig.
+
+## 3. Versuche bis zum Sieg – vorher und nachher
+
+Vorher = Stand von `main` (`7e861d4`, mit Münzen und automatischem Ausrüsten), nachher = dieser Zweig. Je 20 Zufallsreihen.
+
+| Klasse | | M1 | M2 | M3 | M4 | M5 | M6 |
+|---|---|---|---|---|---|---|---|
+| gut | vorher | 1,0 | 1,0 | 1,0 | 1,0 | 1,0 | 1,0 |
+| | nachher | 1,0 | 1,0 | 1,0 | 1,0 | 1,0 | 1,0 |
+| gut, ohne Werkstatt | vorher | 1,0 | 1,0 | 1,0 | 1,0 | 1,0 | 2,1 |
+| | nachher | 1,0 | 1,0 | 1,0 | 1,0 | 1,0 | 1,0 |
+| schwach B | vorher | 1,0 | 1,4 | 1,7 | 1,1 | 1,3 | 1,9 |
+| | nachher | 1,0 | 1,1 | 1,5 | 1,3 | 1,3 | 1,5 |
+| schwach A | vorher | 1,0 | 1,5 | 5,8 | 2,6 | 4,9 | nie (0 von 20) |
+| | nachher | 1,0 | 1,1 | 2,1 | 1,7 | 2,2 | 4,3 |
+| schwach, kauft immer | vorher | 1,0 | 1,2 | 1,1 | 1,0 | 1,0 | 1,1 |
+| | nachher | 1,0 | 1,0 | 1,0 | 1,0 | 1,0 | 1,0 |
+
+Einordnung:
+
+- Gut: unverändert erster Versuch, jetzt auch ohne Werkstattbesuch.
+- Schwach B: 1,0–1,5 Versuche; im ungünstigsten Einzelfall zwei.
+- Schwach A (kauft nie): Die Wand bei M3 (5,8) und M5 (4,9) ist weg, M6 war vorher unschaffbar und liegt jetzt bei 4,3
+  (Median 4; 2 von 20 Reihen schaffen es in 8 Versuchen nicht). Das ist über dem Ziel von 2–3. Wer mit über 10.000
+  ungenutzten Credits in Mission 6 antritt, lässt sich über Zahlen kaum weiter retten, ohne die Mission für alle anderen
+  belanglos zu machen – siehe Vorschlag 8.2.
+- Kehrseite: Wer regelmäßig kauft, wird nie gefordert (auch der schwache Pilot nicht). Ob das zu leicht ist, kann nur ein
+  Mensch am Gerät beurteilen (Abschnitt 9).
+
+Je Flug eingesammelt (Klasse gut, Mittel über 20 Reihen):
+
+| | M1 | M2 | M3 | M4 | M5 | M6 |
+|---|---|---|---|---|---|---|
+| Waffen vorher | 1,7 | 2,8 | 2,0 | 2,5 | 2,5 | 3,0 |
+| Waffen nachher | 2,8 | 3,8 | 3,9 | 4,6 | 4,5 | 5,9 |
+| Attribut-Drops nachher (je 2 Punkte) | 2,0 | 2,5 | 2,4 | 2,9 | 3,1 | 3,3 |
+| Credits vorher | 720 | 2116 | 4654 | 4969 | 9616 | 15895 |
+| Credits nachher | 721 | 1385 | 2204 | 3392 | 5629 | ca. 7350 |
+| Flugdauer nachher (s) | 85 | 126 | 109 | 133 | 146 | 163 |
+
+## 4. Tabellen in Kurzform
+
+### Waffen (Stufe 1, Vanguard, Kühlung 14)
+
+| | vorher | nachher |
+|---|---|---|
+| Schaden je Hitze, alle 130 Waffen | 1,6 – 12,4 (Median 4,1) | 2,6 – 9,5 (Median 5,0) |
+| Fusionen mit Dauerschaden unter der stärksten Zutat | 76 von 120 (Plasmasturm 0,44, Plasmaschrot 0,56 …) | 40 von 120 |
+| davon Handfusionen | 15 | 0 |
+
+Die verbleibenden 40 sind gewollt: 36 Zielsuch-Varianten (Faktor 0,7 – sie tauschen Schaden gegen sicheres Treffen) und vier
+Raketen-Flammen-Varianten (0,77–0,85 – sie tauschen Nennschaden gegen Reichweite).
+
+Auszug nachher (DPS / Hitze je s / DPS je Hitze / Dauer-DPS): Pistole 31,5/5,1/6,2/31,5 · Kanone 37,1/9,7/3,8/37,1 ·
+Gewehrlauf 39,1/5,3/7,4/39,1 · Streulauf 56,7/15,3/3,7/51,9 · Laser 39,4/9,0/4,4/39,4 · Energieblase 40,3/6,7/6,0/40,3 ·
+Flamme 47,3/9,0/5,3/47,3 · Sturmgewehr 59,5/9,2/6,5/59,5 · Flak 80,3/20,0/4,0/56,1 · Plasmaschrot 68,3/16,1/4,3/59,5 ·
+Kugelhagel 102,1/20,7/4,9/69,2 · Plasmasturm 99,2/21,5/4,6/64,5 · Gauss 81,9/13,3/6,2/81,9 · Photonenlanze
+82,2/10,6/7,8/82,2 · Panzerbrecher 70,6/8,8/8,0/70,6 · Suchdrohnen Dauer 18,7.
+
+Stärkste Dauerleistung: Photonenlanze 82,2, Gauss-Repetierer 81,9, Photonenbombe 81,9, Ionensturm 80,6. Stufe-1-Dreier
+liegen damit bei 60–82, Zweier bei 50–66, Basiswaffen bei 31–52.
+
+Im Flug nachgemessen (Mission 1, drei gleiche Waffen, Pilot 2, Flugdauer bis Sieg vorher → nachher): Plasmasturm 281 → 158 s,
+Plasmaschrot 262 → 193 s, Flak 209 → 165 s, Kugelhagel 153 → 122 s, Energieblase 180 → 160 s; Pistole 154 → 150 s,
+Gewehrlauf 104 s unverändert, Panzerbrecher 92 → 96 s, Raketen-Flamme 111 → 142 s.
+
+### Waffen-Upgrades (Gewehrlauf)
+
+10 Feuerrate-Upgrades: DPS 39 → 98, Hitze 5,3 → 13,3. 10 Krit-Upgrades: DPS 39 → 54, Hitze unverändert. Feuerrate bringt
+mehr Schaden und kostet Hitze, Krit bringt weniger und kostet keine – beide haben jetzt einen Platz.
+
+### Schiffe (volle Plätze mit Pistolen)
+
+| Schiff | Preis vorher → nachher | Plätze | Hülle/Schild | Kühlung | DPS | Dauer-DPS |
+|---|---|---|---|---|---|---|
+| Vanguard | 0 | 3 | 100/50 | 14 | 95 | 86 |
+| Phantom | 2000 → 5000 | 2 | 70/40 | 11 | 113 | 98 |
+| Corsair | 3500 → 14000 | 4 | 125/60 | 17 → 19 | 122 | 114 |
+| Aegis | 1200 → 45000 | 5 | 170/90 | 22 → 28 | 142 | 142 |
+
+Vorher war das Schiff mit den meisten Plätzen das billigste. Jetzt ist die Reihenfolge Vanguard → Phantom (Seitenweg) →
+Corsair → Aegis.
+
+### Attribute (Vanguard)
+
+Je Punkt 1,3–3,3 %, je Stufe 4–10 %, voll 40–100 %; alle Stufen eines Attributs kosten 6100 Credits. Ein Attribut-Drop gibt
+jetzt 2 Punkte (vorher 1), also zwei Drittel einer Stufe.
+
+### Missionen
+
+| Nr | Gegnerleben ohne Boss vorher → nachher | Boss | schwächster Gegner vorher → nachher | Schüsse Pistole 1 | Credits möglich vorher → nachher |
+|---|---|---|---|---|---|
+| 1 | 1140 → 1020 | 900 | 10 → 7 | 1 → 1 | 931 → 931 |
+| 2 | 2968 → 2800 | 1900 | 14 → 9,8 | 2 → 1 | 2483 → 1769 |
+| 3 | 7112 → 5872 | 3400 | 20 → 11,9 | 2 → 2 (1 ab Schaden 12) | 5606 → 2928 |
+| 4 | 4701 → 4917 | 4800 | 27 → 21 | 3 → 3 | 6152 → 4468 |
+| 5 | 6195 → 6552 | 5400 | 35 → 28 | 4 → 3 | 10008 → 6464 |
+| 6 | 12222 → 11105 | 9000 | 45 → 29,4 | 5 → 3 | 18780 → 9487 |
+
+Ein-Schuss-Regel: In Mission 1 und 2 fallen Drohnen, Scherben und Minen mit einem Schuss der Stufe-1-Pistole. Ab Mission 3
+gilt das nur mit den dort üblichen Waffenstufen (Stufe 2 droppt ab Mission 3), weil die Lebenspunkte aller Gegner mit
+`hpMul` wachsen – siehe Vorschlag 8.3.
+
+## 5. Geänderte Werte und Begründung
+
+Alle in `js/data.js`, sofern nicht anders genannt.
+
+### Hitze und Schaden der Waffen (QM V1)
+
+- `SP.HEAT`: Kugel (orb) 3,5 → 2,8; Fusionsfaktor 1,15 → 1; Dreifachfaktor 1,3 → 1. Die pauschalen Aufschläge machten jede
+  heiße Fusion zum Rückschritt. Die Hitze folgt weiter aus Feuerrate × Geschosszahl (Vorgabe); Unterschiede regelt jetzt ein
+  Hitzefaktor je Waffe (`m.heat`).
+- Hitzefaktoren: Gewehrlauf 1,3 · Flak 0,77 · Feuersturm 0,87 · Plasmaschrot 0,75 · Explosivgeschosse 1,45 · Kugelhagel 0,75 ·
+  Pulsfächer 0,67 · Brandhagel 0,67 · Plasmasturm 0,57 · Prismen-Railgun 0,6 · Drachenfächer 0,76 · Ionenfächer 0,9 ·
+  Photonenlanze 1,4 · Panzerbrecher 2,15 · Photonenfächer 0,92. Regel dahinter: Dauerschaden bei Kühlung 14 mindestens das
+  1,06-Fache der stärksten Zutat, Schaden je Hitze höchstens 8.
+- Schaden: Brandgeschosse 0,65 → 0,9 · Breitbandstrahl 1,2 → 1,75 · Hitzestrahl 1,1 → 1,6 · Explosivgeschosse 1,5 → 1,9 ·
+  Drachenatem 1,0 → 1,25 · Thermopuls 0,75 → 0,8 · Napalm 1,3 → 1,35 · Sonnenlanze 1,9 → 2,25 · Glutvorhang 1,3 → 1,9 ·
+  Plasmaschrot 0,8 → 0,85 (Tempo 0,7 → 0,85) – alle waren schwächer als eine Zutat.
+- Zu billig / zu stark: Gewehrlauf Schaden 1,7 → 1,55 und Hitze ×1,3 (war mit 12,4 Schaden je Hitze der Ausreißer) ·
+  Panzerbrecher Hitze ×2,15 bei Schaden 2,6 → 2,8 · Photonenlanze 3,2 → 2,9, Hitze ×1,4 · Gauss-Repetierer 1,15 → 1,0.
+- Raketen aus Strahl- und Flammenkernen (`SP.ROCKET`): heizen je Sekunde wie ihr Kern ×1,1 (vorher fester, viel zu kleiner
+  Wert); Schadensfaktor Strahl 1,0, Flamme 0,85 (vorher beide 1,15). Raketen aus Kugel-Kernen erben den Hitzefaktor des Kerns.
+- Zielsuche (`SP.HOMING_DMG`): Schadensfaktor 0,9 → 0,7, Suchdrohnen 1,0 → 0,85. Gemessen (Mission 2, schwacher Pilot):
+  3× Suchdrohnen 105 s und 31 Schaden gegen 3× Pistole 226 s und 391 Schaden. Nachher in Mission 4: Suchwaffen brauchen
+  10–35 % länger als ihr Kern, der schwache Pilot nimmt mit ihnen aber nur halb so viel Schaden (z. B. Such-Gewehrlauf
+  143 gegen Gewehrlauf 311). Sie bleiben die bequemere, nicht mehr die schnellere Wahl.
+- `SP.HEAT_RESUME` 40 → 70: Nach einer Überhitzung feuert das Schiff ab 70 statt ab 40 wieder. Die lange Sperre traf vor
+  allem schwache Spieler mit heißen Fundwaffen (schwach A in Mission 3: 4,3 → 2,4 Versuche allein dadurch). Der mittlere
+  Schaden bei Überhitzung bleibt Kühlung/Hitze; nur die Pausen werden kürzer.
+
+### Krit gegen Feuerrate (QM V2)
+
+- `SP.WUP.crit.per` 0,05 → 0,04 (Text „+4 %"). Zusammen mit der entschärften Hitze lohnt Feuerrate wieder, solange die
+  Kühlung reicht.
+
+### Drops
+
+- `SP.DROP_EVERY` [10, 20] → [10, 15] (bleibt in der Vorgabe 10–20 s).
+- `SP.WEAPON_DROP.chance` 0,3 → 0,5; neue Stufentabelle `lvl` je Mission (ersetzt `lvl2From`/`lvl2Chance`):
+  M1–2 nur Stufe 1 · M3 Stufe 1–2 (6:4) · M4 1–3 (2:5:3) · M5 2–4 · M6 3–5 · M7 4–6 · M8 5–7 (je 2:5:3) · M9 7–9 (8:9:3) ·
+  M10 8–9 (5:5). Stufe 10 droppt nie.
+- `SP.DROP_PTS` = 2 (neu, vorher fest 1 im Code): Attribut-Drops geben zwei Punkte.
+- Neuer Drop „Hülle +" (`SP.PICKUPS.hull`, Gewicht 2) über den vorhandenen Attribut-Mechanismus. **Das ist eine neue
+  Drop-Art und braucht die Zustimmung des Auftraggebers**; ohne sie fehlte dem Nichtkäufer jede Möglichkeit, Hülle zu
+  gewinnen.
+
+### Schiffe
+
+- Preise: Aegis 1200 → 45000, Corsair 3500 → 14000, Phantom 2000 → 5000 (Rechnung in Abschnitt 7).
+- Aegis: Kühlung 22 → 28, Schaden 0,7 → 0,9, Feuerrate 0,9 → 1, Krit 0,04 → 0,05. Corsair: Kühlung 17 → 19, Schaden
+  0,85 → 0,95. Das teuerste Schiff soll mit fünf Plätzen auch tatsächlich das stärkste sein; vorher hob der Abzug den
+  fünften Platz fast auf.
+
+### Gegner und Missionen
+
+- Leben: Drohne 10 → 7, Scherbe 8 → 5, Mine 8 → 6 (Ein-Schuss-Regel in Mission 1–2).
+- `hpMul` / `dmgMul` / `creditMul`:
+
+| Mission | vorher | nachher |
+|---|---|---|
+| 2 | 1,4 / 1,15 / 1,5 | 1,4 / 1,1 / 1 |
+| 3 | 2 / 1,3 / 2,2 | 1,7 / 1,15 / 1 |
+| 4 | 2,7 / 1,45 / 3 | 3 / 1,3 / 2 |
+| 5 | 3,5 / 1,6 / 4 | 4 / 1,4 / 2,3 |
+| 6 | 4,5 / 1,8 / 5,2 | 4,2 / 1,2 / 2,25 |
+
+  Mission 3 war die Wand (viele Gegner, erste Stufe-2-Waffen noch selten) und wurde entschärft. Mission 4 und 5 sind etwas
+  zäher, weil dort jetzt Stufe-2/3- bzw. Stufe-2–4-Waffen fallen. In Mission 6 sinkt vor allem der Gegnerschaden: schwache
+  Spieler starben dort vor dem Boss an der Menge der Geschosse, nicht an fehlendem Schaden. Die Credits wachsen jetzt
+  gleichmäßig (etwa ×1,4 je Mission) statt sprunghaft.
+- Boss-Leben und Prämien unverändert. Der Boss von Mission 6 fällt dem guten Käufer in 35–45 s, dem schwachen Käufer in
+  30–75 s. Der schwache Nichtkäufer scheitert meist schon vor dem Boss, vereinzelt auch an ihm.
+
+## 6. Waffenkurve in Pistolen-Äquivalenten
+
+Eine Waffe der Stufe n entspricht 2^(n−1) Stufe-1-Waffen. Mittlerer Wert eines Waffen-Drops nach der Stufentabelle:
+
+| Mission | 1–2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+|---|---|---|---|---|---|---|---|---|---|
+| Äquivalente je Waffen-Drop | 1 | 1,4 | 2,4 | 4,8 | 9,6 | 19,2 | 38,4 | 121,6 | 192 |
+
+Waffen je Flug: gemessen 2,8 (M1, 85 s) bis 5,9 (M6, 163 s); für M7–M10 mit Flügen von 170–200 s sind 6–7,5 zu erwarten.
+Mit 2,5 Flügen je Mission:
+
+| Mission | Waffen in 2,5 Flügen | Äquivalente |
+|---|---|---|
+| 1–4 | ca. 38 | ca. 50 |
+| 5 | 11 | 54 |
+| 6 | 15 | 142 |
+| 7 | 15–18 | 290–350 |
+| 8 | 15–19 | 580–730 |
+| 9 | 15–19 | 1820–2310 |
+| 10 | 15–19 | 2880–3650 |
+| Summe | | ca. 5800–7300 |
+
+Bedarf: fünf Plätze mit zwei Zweier-Fusionen auf Stufe 10 (2 × 2 × 512) und drei Dreier-Fusionen auf Stufe 9 (3 × 3 × 256)
+= 4352 Äquivalente; fünf Dreier auf Stufe 9 wären 3840. Die Reserve liegt beim 1,3- bis 1,7-Fachen. Sie wird gebraucht:
+Verschmelzen verlangt zwei gleiche Waffen, bei zehn Basiswaffen bleibt je Art und Stufe bis zu eine Waffe übrig.
+Die Missionen 9 und 10 liefern rund 80 % aller Äquivalente – wie verlangt. Stufe 10 entsteht nur aus zwei Stufe-9-Waffen.
+
+Fällt die Reserve im echten Spiel zu knapp aus (das zeigt sich erst mit gebauten Missionen 7–10), ist die erste Stellschraube
+`SP.WEAPON_DROP.chance` 0,5 → 0,6, die zweite die Zeile für Mission 10 (z. B. 3:7).
+
+## 7. Credits und Attributpunkte
+
+Credits kommen nur noch durch Einsammeln; der gute Pilot holt 75–80 % des Möglichen, der schwache 60–70 %.
+
+Mögliche Einnahmen je Sieg (Abschüsse + Boss + Prämie): M1 931 · M2 1769 · M3 2928 · M4 4468 · M5 6464 · M6 9487.
+Zielwerte für die noch zu bauenden Missionen: M7 12000 · M8 16000 · M9 21000 · M10 27000. Summe aller zehn ca. 102.000;
+mit Fehlversuchen (2,5 Flüge je Mission, Fehlversuche bringen etwa 40–50 %) ca. 160.000 möglich, eingesammelt ca. 125.000.
+
+Ausgaben bis zum Endzustand:
+
+| Posten | Credits |
+|---|---|
+| Aegis | 45.000 |
+| Corsair (Zwischenschritt) | 14.000 |
+| Attribute der Aegis, fünf von sieben auf Stufe 8 (je 3600), abzüglich Drops | ca. 10.000–18.000 |
+| Geräte der Aegis und ihre Aufwertungen | ca. 34.000 |
+| Waffenkühler für fünf Plätze mit Aufwertungen | ca. 10.000 |
+| Ausbau von Vanguard und Corsair unterwegs | ca. 15.000–25.000 |
+| Fusionsgebühren, gekaufte Waffen | ca. 10.000 |
+| Summe | ca. 138.000–156.000 |
+
+Das geht knapp auf: Wer alles will (auch die Phantom für 5000), muss einzelne Missionen ein weiteres Mal fliegen. Das ist
+gewollt – Geld soll bis zum Schluss etwas bedeuten. Vorher blieben dem guten Spieler nach sechs Missionen rund 20.000 Credits
+übrig, obwohl er alles Sinnvolle gekauft hatte, und die Aegis kostete weniger als die Einnahmen aus Mission 2.
+
+Attributpunkte: 2,0–3,3 Attribut-Drops je Flug, über 25 Flüge etwa 70 Drops = 140 Punkte bei 180 möglichen Punkten der
+sechs droppbaren Attribute (Schildregeneration droppt nicht). Zusammen mit den Käufen sind „viele Attribute auf sehr hohem
+Wert" erreichbar – **aber die Punkte gehören zum geflogenen Schiff**. Wer erst spät auf die Aegis wechselt, hat die meisten
+Drops auf Vanguard und Corsair gesammelt (siehe 8.4).
+
+## 8. Offene Punkte und Vorschläge (nicht umgesetzt)
+
+1. **Aegis ist mit sechs Missionen praktisch unerreichbar.** Ein Durchgang bringt rund 21.000 Credits, die Aegis kostet
+   45.000. Der Preis ist auf zehn Missionen gerechnet. Bis die Missionen 7–10 gebaut sind, entweder so lassen (die Aegis ist
+   das Fernziel) oder vorübergehend auf etwa 20.000 senken. Entscheidung des Auftraggebers.
+2. **Der Spieler, der nie kauft**, scheitert in Mission 6 weiterhin oft (4,3 Versuche). Zahlen helfen hier nur noch auf
+   Kosten aller anderen. Wirksamer wäre ein Hinweis nach einer Niederlage („Du hast 4200 Credits – Werkstatt öffnen") oder
+   ein Knopf „Empfohlen kaufen". Aufgabe für UI/UX.
+3. **Ein-Schuss-Regel ab Mission 3:** Kleine Gegner (Drohne, Scherbe, Mine) sollten nicht mit `hpMul` wachsen oder einen
+   eigenen, flacheren Faktor bekommen. Das ist eine Regeländerung in `js/game.js`.
+4. **Attributpunkte beim Schiffswechsel:** Vorschlag, gefundene Punkte für alle Schiffe gelten zu lassen (oder beim Kauf
+   eines Schiffs zur Hälfte zu übertragen). Sonst entwertet der Wechsel auf die Aegis den gesammelten Fortschritt.
+5. **Neuer Spielstand:** Die Start-Pistole liegt nicht im Platz 0 (alle Plätze leer, das Spiel feuert eine Ersatzpistole).
+   Die erste im Flug gefundene Waffe wird automatisch ausgerüstet und ersetzt damit die Pistole, statt neben ihr zu feuern.
+   Befund für den Koordinator, kein Balancing-Wert.
+6. **Neuer Drop „Hülle +"** braucht Zustimmung (siehe Abschnitt 5).
+7. **Voll ausgebaute Kühlung und Energie** (QM V1): Mit Kühler-Geräten auf hoher Stufe wird Hitze weiterhin bedeutungslos;
+   die Vorgabe „2 %/4 % je Gerätestufe" lässt keine Deckelung zu. Energie spielt außer beim Schub kaum eine Rolle
+   (Bilanz +10 gegen 9 Bedarf auf allen Schiffen). Vorschlag: Waffenkühler und Reparaturmodul deutlich mehr Energie ziehen
+   lassen.
+8. `SPIELDEFINITION.md` nennt noch die alten Werte (Drop-Abstand, Waffen-Drop-Stufen, Schiffspreise, Krit +5 %,
+   Attribut-Drop 1 Punkt). Aufgabe für den Anforderungs-Agenten.
+
+### Richtwerte für die Missionen 7–10 (für das Leveldesign)
+
+Der Spielerschaden wächst von Mission 6 (drei Plätze, Stufe 3–5, 250–350 DPS) bis zum Ende (fünf Plätze, Stufe 9/10,
+Upgrades) etwa um das Zehnfache; die Haltbarkeit (Aegis, Panzerung, Attribute) etwa um das Vier- bis Fünffache gegenüber dem
+Start.
+
+| Mission | hpMul | dmgMul | mögliche Credits | übliche Waffenstufe | Waffen-Drops |
+|---|---|---|---|---|---|
+| 7 | 6 | 1,3 | 12.000 | 4–6 | Stufe 4–6 |
+| 8 | 9 | 1,4 | 16.000 | 5–7 | Stufe 5–7 |
+| 9 | 14 | 1,5 | 21.000 | 7–8 | Stufe 7–9 |
+| 10 | 20 | 1,6 | 27.000 | 8–9 | Stufe 8–9 |
+
+Das sind Startwerte; sie müssen mit der Kampagnenmessung (`m=camp`) nachgezogen werden, sobald die Missionen stehen.
+Boss-Leben wächst nicht mit `hpMul` und sollte je Mission etwa dem Anderthalbfachen der vorherigen entsprechen (M6: 9000).
+Der Gegnerschaden sollte flach bleiben: Schwache Spieler scheitern an der Geschossmenge, nicht an zähen Gegnern.
+
+Etappen (noch nicht gebaut): Zwischen den Etappen darf verschmolzen, aber nicht gekauft werden. Das macht spätere Etappen
+leichter als die erste, weil die Drops der ersten Etappe schon wirken. Die Etappen einer Mission sollten deshalb ansteigen
+(etwa hpMul ×1,0 / ×1,15 / ×1,3 innerhalb der Mission), und die Drop-Menge je Mission sollte gleich bleiben, also nicht mit
+der Zahl der Etappen wachsen.
+
+## 9. Was nur ein Mensch beurteilen kann
+
+- Ob sich die Missionen für einen kaufenden Spieler zu leicht anfühlen. Die Simulation sagt nur, dass er nie verliert.
+- Ob der schwache Pilot (übersieht 80 % der Geschosse, 0,5 s Reaktion) einem echten schwachen Spieler am Handy entspricht.
+  Fingerbedienung, verdeckte Sicht und Hektik bildet er nicht ab.
+- Ob die kürzere Überhitzungssperre (ab 70 statt 40) sich gut anfühlt oder das Überhitzen zu billig macht.
+- Ob doppelt so viele Waffen-Drops das Inventar und die Werkstatt unübersichtlich machen.
+- Ob Zielsuchwaffen mit 70 % Schaden noch Spaß machen.
+- Ob der Weg zur Aegis (45.000) als Ziel oder als Schinderei empfunden wird.
+
+## 10. Prüfungen
+
+- `?selftest=1`: OK (53 Prüfungen). Angepasste Erwartung in `js/main.js`: „Krit je Waffe" prüft jetzt gegen
+  `SP.WUP.crit.per` statt gegen die feste Zahl 0,05.
+- `tools\pruefen.ps1`: alle 14 Prüfungen ohne Fehler, alle sechs Missionen im Zeitraffer gewonnen. Die acht Abweichungen
+  (Fingerabdruck und Zeitraffer-Titel) folgen aus den geänderten Werten; `tools\soll.txt` ist neu geschrieben.

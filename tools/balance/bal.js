@@ -1,0 +1,339 @@
+/* Starfall Protocol – Messseite des Balancings (Entwicklerwerkzeug, kein Teil des Spiels).
+   Modi (Parameter m):
+     tables            Waffen-, Schiffs- und Missionstabellen aus den Daten
+     camp              Fortschritts-Durchlauf: Kampagne ab Mission 1 mit dem jeweils Gesammelten und fester Kaufstrategie
+                       &pilot=1,2  Güteklassen   &seeds=1,2,3  Zufallsreihen   &max=6  Versuche je Mission   &ship=vanguard
+     fix               feste Bewaffnung: &mis=0&ship=vanguard&mods=pistole|gewehr,gewehr&pilot=1,2&seeds=1,2&attr=6 (Punkte je Attribut)
+   Ergebnis steht in <pre id="out"> und (gekürzt) im Seitentitel. */
+(function () {
+  'use strict';
+  const q = new URLSearchParams(location.search), out = [];
+  const log = function () { out.push([].slice.call(arguments).map(function (x) { return typeof x === 'string' ? x : JSON.stringify(x); }).join(' ')); };
+  const list = function (k, d) { return (q.get(k) || d).split(',').filter(Boolean); };
+  const f1 = function (x) { return (Math.round(x * 10) / 10).toFixed(1); };
+  let win, SP;
+  const SPEND = { 1: 0.5, 2: 1 };   // Anteil des Geldes, den die Güteklasse sinnvoll ausgibt (&spend1=, &spend2= überschreiben)
+  const SHOP = { 1: 1, 2: 2 };      // Werkstatt: 0 = nie (fliegt mit dem, was eingebaut ist), 1 = baut nur Gefundenes ein, 2 = kauft auch (&shop1=, &shop2=)
+
+  function seedRandom(seed) {   // mulberry32: macht jeden Lauf wiederholbar
+    let a = seed >>> 0;
+    win.Math.random = function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  }
+
+  /* ---------- Bewertung eines Spielstands (für die Kaufstrategie) ---------- */
+  const FORM_EFF = { flame: 0.6 };   // Flammen: kurze Reichweite, zählt für die Auswahl weniger
+  function effOf(keys, st, wcool) {
+    const ws = SP.loadout(keys, st, null, wcool);
+    let dps = 0, heat = 0;
+    ws.forEach(function (w) { dps += w.dps * (FORM_EFF[w.form] || 1) + (w.burn || 0) * 0.5; heat += w.heat; });
+    return { dps: dps, heat: heat, eff: dps * Math.min(1, st.cool / Math.max(0.01, heat)) };
+  }
+  /* Beste Belegung der Waffenplätze aus dem Inventar (gierig: jeweils die Waffe, die die Dauerleistung am meisten hebt). */
+  function bestSlots() {
+    const s = SP.save, st = SP.shipStats(s.ship), n = SP.SHIPS[s.ship].slots, wc = s.ships[s.ship].wcool;
+    const pool = [];
+    Object.keys(s.inv).forEach(function (k) { for (let i = 0; i < Math.min(n, s.inv[k]); i++) pool.push(k); });
+    const pick = [];
+    let cur = 0;
+    while (pick.length < n) {
+      let bi = -1, be = cur;
+      pool.forEach(function (k, i) { const e = effOf(pick.concat([k]), st, wc).eff; if (e > be * 1.001) { be = e; bi = i; } });
+      if (bi < 0) break;
+      pick.push(pool.splice(bi, 1)[0]); cur = be;
+    }
+    return { keys: pick, eff: cur, st: st };
+  }
+  function utility() {
+    const b = bestSlots(), st = b.st;
+    return Math.log(Math.max(1, b.eff)) + 0.9 * Math.log(st.hull + 1.5 * st.shield + 4 * st.regen);
+  }
+  function equipBest() {
+    const s = SP.save, b = bestSlots();
+    for (let i = 0; i <= SP.CO_SLOT; i++) s.slots[i] = b.keys[i] || null;
+    SP.fixSlots();
+    return b;
+  }
+  function stripUps() {
+    const s = SP.save;
+    Object.keys(s.inv).forEach(function (k) {
+      const p = SP.parseKey(k);
+      if (!p || (!p.rate && !p.crit)) return;
+      const n = s.inv[k]; delete s.inv[k];
+      s.ups.rate += p.rate * n; s.ups.crit += p.crit * n;
+      SP.invAdd(p.id, p.lvl, n);
+    });
+    s.slots = s.slots.map(function (k) { const p = k && SP.parseKey(k); return p ? SP.key(p.id, p.lvl) : null; });
+    SP.fixSlots();
+  }
+  /* Upgrades einbauen: Krit zuerst auf die stärkste Waffe; Feuerrate nur, solange die Dauerleistung steigt. */
+  function applyUps() {
+    const s = SP.save, st = SP.shipStats(s.ship), wc = s.ships[s.ship].wcool, n = SP.SHIPS[s.ship].slots;
+    const order = function () { return s.slots.slice(0, n).map(function (k, i) { return { i: i, k: k, d: k ? SP.buildWeapon(k, st).dps : 0 }; }).filter(function (x) { return x.k; }).sort(function (a, b) { return b.d - a.d; }); };
+    let guard = 0;
+    while (s.ups.crit > 0 && guard++ < 200) {
+      const t = order().filter(function (x) { return SP.parseKey(x.k).crit < SP.WUP_MAX; })[0];
+      if (!t || !SP.applyUp(t.k, 'crit', t.i)) break;
+    }
+    guard = 0;
+    while (s.ups.rate > 0 && guard++ < 200) {
+      const base = effOf(s.slots.slice(0, n), st, wc).eff;
+      let done = false;
+      for (const t of order()) {
+        if (SP.parseKey(t.k).rate >= SP.WUP_MAX) continue;
+        const nk = SP.applyUp(t.k, 'rate', t.i);
+        if (!nk) continue;
+        if (effOf(s.slots.slice(0, n), st, wc).eff > base * 1.01) { done = true; break; }
+        SP.removeUp(nk, 'rate', t.i);
+      }
+      if (!done) break;
+    }
+  }
+
+  /* ---------- Kaufstrategie: immer die Aktion mit dem größten Nutzen je Credit ---------- */
+  function settle() {   // kostenloses Verschmelzen, solange es nützt
+    let guard = 0, again = true;
+    while (again && guard++ < 40) {
+      again = false;
+      const u0 = utility();
+      for (const k of Object.keys(SP.save.inv)) {
+        if (!SP.canMerge(k)) continue;
+        const snap = JSON.stringify(SP.save);
+        SP.merge(k);
+        if (utility() > u0 + 1e-6) { again = true; break; }
+        SP.save = JSON.parse(snap);
+      }
+    }
+  }
+  function actions() {
+    const s = SP.save, ship = s.ships[s.ship], d = SP.SHIPS[s.ship], acts = [], done = SP.completedCount();
+    const bases = Object.keys(SP.MODULES).filter(function (id) { return !SP.MODULES[id].from && SP.MODULES[id].unlock <= done; });
+    bases.forEach(function (id) { acts.push({ n: 'Waffe ' + id, c: SP.MODULES[id].price, f: function () { SP.invAdd(id, 1, 1); } }); });
+    const keys = Object.keys(s.inv);
+    for (let a = 0; a < keys.length; a++) for (let b = a; b < keys.length; b++) {
+      const pa = SP.parseKey(keys[a]), pb = SP.parseKey(keys[b]);
+      if (pa.id === pb.id || pa.lvl !== pb.lvl) continue;
+      const fid = SP.fusionOf(pa.id, pb.id);
+      if (fid) acts.push({ n: 'Fusion ' + fid + ':' + pa.lvl, c: SP.FUSE_FEE[SP.MODULES[fid].from.length], f: function () { SP.fuse(fid, pa.lvl, keys[a], keys[b]); } });
+    }
+    bases.forEach(function (id) {   // kaufen und sofort mit einer vorhandenen Stufe-1-Waffe fusionieren
+      keys.forEach(function (k) {
+        const p = SP.parseKey(k);
+        if (p.lvl !== 1 || p.id === id) return;
+        const fid = SP.fusionOf(id, p.id);
+        if (fid) acts.push({ n: 'Waffe ' + id + ' + Fusion ' + fid, c: SP.MODULES[id].price + SP.FUSE_FEE[SP.MODULES[fid].from.length], f: function () { SP.invAdd(id, 1, 1); SP.fuse(fid, 1, SP.key(id, 1), k); } });
+      });
+    });
+    ['hull', 'shield', 'regen', 'cool'].forEach(function (a) {
+      const l = Math.floor(ship.attrs[a] / SP.ATTR_PTS);
+      if (l < SP.ATTR_MAX) acts.push({ n: 'Attribut ' + a + ' ' + (l + 1), c: SP.attrCost(l), f: function () { SP.addAttrPoints(SP.save.ship, a, SP.ATTR_PTS); } });
+    });
+    ['armor', 'shield', 'cooler'].forEach(function (k) {
+      const have = ship.eq[k];
+      if (have < d[SP.EQ_SLOT[k]]) acts.push({ n: 'Gerät ' + k, c: SP.EQUIP[k].price[have], f: function () { SP.save.ships[SP.save.ship].eq[k]++; } });
+      for (let i = 0; i < have; i++) if (ship.eqLvl[k][i] < SP.EQ_MAX_LVL) acts.push({ n: 'Gerät ' + k + ' Stufe ' + (ship.eqLvl[k][i] + 1), c: SP.eqUpCost(k, i, ship.eqLvl[k][i]), f: function () { SP.save.ships[SP.save.ship].eqLvl[k][i]++; } });
+    });
+    for (let i = 0; i < d.slots; i++) if (!ship.wcool[i]) acts.push({ n: 'Waffenkühler ' + (i + 1), c: SP.WCOOL.price, f: function () { SP.save.ships[SP.save.ship].wcool[i] = 1; } });
+    return acts;
+  }
+  function shop(waste) {   // waste = Preisaufschlag des Spielers, der nur einen Teil seines Geldes sinnvoll ausgibt (1 = keiner)
+    const bought = [];
+    stripUps(); settle();
+    for (let guard = 0; guard < 60; guard++) {
+      const u0 = utility(), snap = JSON.stringify(SP.save);
+      let best = null, br = 0;
+      actions().forEach(function (a, i) {
+        if (a.c * waste > SP.save.credits) return;
+        a.f(); settle();
+        const gain = utility() - u0;
+        SP.save = JSON.parse(snap);
+        if (gain > 0.01 && gain / a.c > br) { br = gain / a.c; best = i; }
+      });
+      if (best === null) break;
+      const a = actions()[best];
+      a.f(); SP.save.credits -= Math.round(a.c * waste); settle(); bought.push(a.n);
+    }
+    const b = equipBest(); applyUps();
+    return { bought: bought, st: b.st };
+  }
+
+  /* ---------- ein Flug ---------- */
+  function fly(idx, pilot) {
+    SP.game.pilot(pilot);
+    SP.game.start(idx);
+    const r = SP.game.simulate(480, 0), info = SP.game.pilotInfo() || {};
+    const res = { win: r.over === 'win', t: Math.round(r.t), kills: r.kills, credits: r.credits, boss: r.boss === null ? null : Math.round(r.boss), dmg: info.dmg, bossT: info.bossT, bossHull: info.bossHull, hot: info.hot, loot: r.loot.length, ups: r.ups, timeout: !r.ended };
+    SP.game.stop();
+    return res;
+  }
+  function loadoutText() {
+    const s = SP.save, st = SP.shipStats(s.ship), keys = SP.activeSlots().filter(Boolean), e = effOf(keys.length ? keys : ['pistole:1'], st, s.ships[s.ship].wcool);
+    return { w: keys.join(' '), dps: Math.round(e.dps), eff: Math.round(e.eff), heat: Math.round(e.heat), cool: Math.round(st.cool), hull: Math.round(st.hull), shield: Math.round(st.shield) };
+  }
+
+  /* ---------- Modus: Kampagne ---------- */
+  function campaign() {
+    const pilots = list('pilot', '1,2').map(Number), seeds = list('seeds', '1,2,3').map(Number), max = +q.get('max') || 6, shipId = q.get('ship') || 'vanguard';
+    const verbose = q.get('v') !== '0', sum = {};
+    pilots.forEach(function (pl) {
+      sum[pl] = SP.LEVELS.map(function () { return { tries: [], first: 0, fail: 0 }; });
+      seeds.forEach(function (seed) {
+        seedRandom(seed * 1000 + pl);
+        SP.resetSave();
+        if (shipId !== 'vanguard') { SP.newShip(shipId); SP.save.ship = shipId; }
+        const line = [];
+        for (let idx = 0; idx < SP.LEVELS.length; idx++) {
+          let tries = 0, won = false, lost = false;
+          while (tries < max && !won) {
+            const cr0 = SP.save.credits, mode = q.get('shop' + pl) === null ? SHOP[pl] : +q.get('shop' + pl), sh = mode ? shop(mode === 1 || (mode === 3 && !lost) ? Infinity : 1 / (+q.get('spend' + pl) || SPEND[pl])) : { bought: ['–'] }, lo = loadoutText(), r = fly(idx, pl);
+            tries++; won = r.win; lost = !r.win;
+            if (verbose) log('  P' + pl + ' S' + seed + ' M' + (idx + 1) + ' V' + tries + (r.win ? ' SIEG' : r.timeout ? ' ZEIT' : ' tot ') + ' t=' + r.t + ' Boss@' + r.bossT + (r.boss !== null ? ' Rest=' + r.boss : '') + ' Schaden=' + r.dmg + '/' + (lo.hull + lo.shield) + ' heiß=' + r.hot + 's +' + r.credits + 'cr Drops=' + JSON.stringify(r.ups).replace(/"|,?\w+:0/g, '') + ' Waffen+' + r.loot +
+              ' | Kasse ' + cr0 + ' Kauf[' + sh.bought.join('; ') + '] | ' + lo.w + ' DPS ' + lo.dps + ' dauer ' + lo.eff + ' Hitze ' + lo.heat + '/' + lo.cool);
+          }
+          const m = sum[pl][idx];
+          m.tries.push(won ? tries : max + 1); if (won && tries === 1) m.first++; if (!won) m.fail++;
+          line.push(won ? tries : '>' + max);
+          if (!won) { SP.save.completed[SP.LEVELS[idx].id] = true; SP.save.unlocked = Math.max(SP.save.unlocked, idx + 2); }   // weiter messen
+        }
+        log('P' + pl + ' Saat ' + seed + ': Versuche je Mission ' + line.join(' / ') + '   Endstand: ' + SP.save.credits + ' cr, ' + JSON.stringify(loadoutText()) + ' Wing ' + SP.save.wing);
+      });
+    });
+    log('');
+    log('Güte | Mission | Versuche (Mittel) | Verteilung | beim 1. Versuch | nicht geschafft');
+    const short = [];
+    pilots.forEach(function (pl) {
+      sum[pl].forEach(function (m, i) {
+        const avg = m.tries.reduce(function (a, b) { return a + b; }, 0) / m.tries.length;
+        log('P' + pl + ' | M' + (i + 1) + ' | ' + f1(avg) + ' | ' + m.tries.slice().sort().join(' ') + ' | ' + m.first + '/' + m.tries.length + ' | ' + m.fail);
+      });
+      short.push('P' + pl + ' ' + sum[pl].map(function (m) { return f1(m.tries.reduce(function (a, b) { return a + b; }, 0) / m.tries.length); }).join('/'));
+    });
+    return short.join(' ; ');
+  }
+
+  /* ---------- Modus: feste Bewaffnung ---------- */
+  function fixed() {
+    const pilots = list('pilot', '1,2').map(Number), seeds = list('seeds', '1,2').map(Number), miss = list('mis', '0').map(Number), shipId = q.get('ship') || 'vanguard';
+    const sets = (q.get('mods') || 'pistole').split('|'), attr = +q.get('attr') || 0, wing = +q.get('wing') || 0;
+    log('Schiff ' + shipId + ', Attributpunkte je Attribut ' + attr + ', Wingmen ' + wing);
+    log('Mission | Waffen | Güte | Siege | Zeit (Siege) | Schaden/Leben | Boss-Rest bei Niederlage | überhitzt s');
+    miss.forEach(function (idx) {
+      sets.forEach(function (set) {
+        pilots.forEach(function (pl) {
+          let wins = 0, tsum = 0, dmg = 0, hp = 0, hot = 0;
+          const rest = [];
+          seeds.forEach(function (seed) {
+            seedRandom(seed * 1000 + pl + idx * 77);
+            SP.resetSave();
+            const s = SP.save;
+            if (!s.ships[shipId]) SP.newShip(shipId);
+            s.ship = shipId; s.wing = wing; s.inv = {};
+            for (let i = 0; i < idx; i++) s.completed[SP.LEVELS[i].id] = true;
+            SP.ATTRS.forEach(function (a) { s.ships[shipId].attrs[a.id] = attr; });
+            (q.get('eq') || '').split(',').filter(Boolean).forEach(function (t) { const p = t.split(':'); s.ships[shipId].eq[p[0]] = +p[1] || 1; });
+            set.split(',').forEach(function (t, i) { const p = t.split(':'); s.slots[i] = SP.invAdd(p[0], +p[1] || 1, 1, +p[2] || 0, +p[3] || 0); });
+            const lo = loadoutText(), r = fly(idx, pl);
+            if (r.win) { wins++; tsum += r.t; } else rest.push(r.boss === null ? 'vor Boss t=' + r.t : r.boss);
+            dmg += r.dmg; hp = lo.hull + lo.shield; hot += r.hot;
+          });
+          log('M' + (idx + 1) + ' | ' + set + ' | P' + pl + ' | ' + wins + '/' + seeds.length + ' | ' + (wins ? Math.round(tsum / wins) + ' s' : '–') + ' | ' + Math.round(dmg / seeds.length) + '/' + hp + ' | ' + rest.join(', ') + ' | ' + f1(hot / seeds.length));
+        });
+      });
+    });
+    return 'fix';
+  }
+
+  /* ---------- Modus: Tabellen ---------- */
+  function tables() {
+    SP.resetSave();
+    const M = SP.MODULES, st = SP.shipStats('vanguard');
+    const cost = function (id) { const d = M[id]; return d.from ? d.from.reduce(function (a, b) { return a + M[b].price; }, 0) + (d.from.length === 2 ? SP.FUSE_FEE[2] : SP.FUSE_FEE[2] + SP.FUSE_FEE[3]) : d.price; };
+    log('## Waffen (Stufe 1, Vanguard, Kühlung ' + st.cool + ')');
+    log('Waffe | Art | DPS | +Brand | Hitze/s | DPS je Hitze | Dauer | Kosten | beste Zutat (Dauer) | Fusion/Zutat');
+    const rows = Object.keys(M).map(function (id) {
+      const w = SP.buildWeapon(id + ':1', st), d = M[id];
+      const dauer = function (x) { return x.dps * Math.min(1, st.cool / x.heat); };
+      let bestIn = 0;
+      SP.fusionRoutes(id).forEach(function (r) { r.forEach(function (z) { bestIn = Math.max(bestIn, dauer(SP.buildWeapon(z + ':1', st))); }); });
+      return { id: id, name: d.name, kind: !d.from ? 'Basis' : d.from.length === 2 ? 'Zweier' : 'Dreier', gen: !!d.gen, dps: w.dps, burn: w.burn, heat: w.heat, dph: w.dps / w.heat, dauer: dauer(w), cost: cost(id), bestIn: bestIn };
+    });
+    const only = q.get('all') ? rows : rows.filter(function (r) { return !r.gen || q.get('gen'); });
+    only.forEach(function (r) { log(r.name + ' | ' + r.kind + ' | ' + f1(r.dps) + ' | ' + f1(r.burn) + ' | ' + f1(r.heat) + ' | ' + f1(r.dph) + ' | ' + f1(r.dauer) + ' | ' + r.cost + ' | ' + (r.bestIn ? f1(r.bestIn) : '') + ' | ' + (r.bestIn ? (r.dauer / r.bestIn).toFixed(2) : '')); });
+    const fus = rows.filter(function (r) { return r.kind !== 'Basis'; }), worse = fus.filter(function (r) { return r.dauer < r.bestIn * 0.999; });
+    const dphs = rows.map(function (r) { return r.dph; }).sort(function (a, b) { return a - b; });
+    log('Alle ' + rows.length + ' Waffen: DPS je Hitze von ' + f1(dphs[0]) + ' bis ' + f1(dphs[dphs.length - 1]) + ', Median ' + f1(dphs[dphs.length >> 1]));
+    log('Fusionen mit Dauerleistung unter der stärksten Zutat: ' + worse.length + ' von ' + fus.length + (worse.length ? ' – ' + worse.sort(function (a, b) { return a.dauer / a.bestIn - b.dauer / b.bestIn; }).slice(0, 40).map(function (r) { return r.name + ' ' + (r.dauer / r.bestIn).toFixed(2); }).join(', ') : ''));
+    const byDauer = rows.slice().sort(function (a, b) { return b.dauer - a.dauer; });
+    log('Stärkste Dauerleistung: ' + byDauer.slice(0, 12).map(function (r) { return r.name + ' ' + f1(r.dauer); }).join(', '));
+    log('Schwächste Dauerleistung: ' + byDauer.slice(-12).map(function (r) { return r.name + ' ' + f1(r.dauer); }).join(', '));
+    log('');
+    log('## Waffen-Upgrades (Gewehrlauf Stufe 1, Vanguard)');
+    [0, 5, 10].forEach(function (n) { const a = SP.buildWeapon('gewehr:1:' + n + ':0', st), b = SP.buildWeapon('gewehr:1:0:' + n, st); log(n + ' Upgrades | Feuerrate: DPS ' + f1(a.dps) + ' Hitze ' + f1(a.heat) + ' | Krit: DPS ' + f1(b.dps) + ' Hitze ' + f1(b.heat)); });
+    log('');
+    log('## Schiffe (Grundzustand; volle Plätze mit Pistole / mit Gewehrlauf)');
+    log('Schiff | Preis | Plätze | Hülle | Schild | Regen | Tempo | Kühlung | Pistolen: DPS, Hitze/s, s bis Überhitzung, Dauer-DPS | Gewehre: DPS, Hitze/s, s, Dauer-DPS | Energie +/s, Bedarf (Schub+Schild)');
+    Object.keys(SP.SHIPS).forEach(function (id) {
+      if (!SP.save.ships[id]) SP.newShip(id);
+      const d = SP.SHIPS[id], s2 = SP.shipStats(id);
+      const cell = function (wid) { const keys = []; for (let i = 0; i < d.slots; i++) keys.push(wid + ':1'); const ws = SP.loadout(keys, s2), h = SP.heatInfo(ws, s2), dps = ws.reduce(function (a, w) { return a + w.dps; }, 0); return Math.round(dps) + ', ' + f1(h.gen) + ', ' + (isFinite(h.secs) ? f1(h.secs) : '∞') + ', ' + Math.round(dps * Math.min(1, s2.cool / h.gen)); };
+      log(d.name + ' | ' + d.price + ' | ' + d.slots + ' | ' + s2.hull + ' | ' + s2.shield + ' | ' + s2.regen + ' | ' + s2.speed + ' | ' + s2.cool + ' | ' + cell('pistole') + ' | ' + cell('gewehr') + ' | ' + s2.energyGen + ', ' + (s2.drawBoost + s2.drawShield));
+    });
+    log('');
+    log('## Attribute und Geräte (Vanguard)');
+    log('Attribut | je Punkt | je Stufe | Preis Stufe 1–3 | voll (30 Punkte)');
+    SP.ATTRS.forEach(function (a) { log(a.name + ' | ' + f1(a.per / SP.ATTR_PTS * 100) + ' % | ' + f1(a.per * 100) + ' % | ' + [0, 1, 2].map(SP.attrCost).join('/') + ' | ' + Math.round(a.per * SP.ATTR_MAX * 100) + ' %'); });
+    log('Summe aller Attributstufen eines Attributs: ' + [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(SP.attrCost).reduce(function (a, b) { return a + b; }, 0) + ' Credits');
+    log('');
+    log('## Missionen');
+    log('Nr | Gegner | Summe Leben (ohne Boss) | Boss-Leben | Wellen bis s | Credits Abschüsse | Boss+Prämie | Summe | schwächster Gegner (Leben) | Schüsse Pistole 1 / Schaden 12 / 14.4');
+    SP.LEVELS.forEach(function (L, i) {
+      let n = 0, hp = 0, cr = 0, lastT = 0, minHp = 1e9;
+      L.waves.forEach(function (w) { const e = SP.ENEMIES[w[1]]; n += w[2]; hp += w[2] * e.hp * L.hpMul; cr += w[2] * Math.round(e.credits * L.creditMul); lastT = Math.max(lastT, w[0] + (w[2] - 1) * w[3]); minHp = Math.min(minHp, e.hp * L.hpMul); });
+      const b = SP.BOSSES[L.boss], bc = Math.round(b.credits * L.creditMul);
+      log((i + 1) + ' ' + L.name + ' | ' + n + ' | ' + Math.round(hp) + ' | ' + b.hp + ' | ' + Math.round(lastT) + ' | ' + cr + ' | ' + bc + '+' + L.reward + ' | ' + (cr + bc + L.reward) + ' | ' + f1(minHp) + ' | ' + Math.ceil(minHp / 10) + ' / ' + Math.ceil(minHp / 12) + ' / ' + Math.ceil(minHp / 14.4));
+    });
+    log('');
+    log('## Preise');
+    log('Basiswaffen: ' + Object.keys(M).filter(function (id) { return !M[id].from; }).map(function (id) { return M[id].name + ' ' + M[id].price + (M[id].unlock ? ' (ab ' + M[id].unlock + ')' : ''); }).join(', '));
+    log('Geräte: ' + Object.keys(SP.EQUIP).map(function (k) { return SP.EQUIP[k].name + ' ' + SP.EQUIP[k].price.join('/'); }).join(', ') + ', Waffenkühler ' + SP.WCOOL.price + ', Fusion ' + SP.FUSE_FEE[2] + '/' + SP.FUSE_FEE[3]);
+    log('Drops: alle ' + SP.DROP_EVERY.join('–') + ' s');
+    return 'tables';
+  }
+
+  /* ---------- Modus: Hitzevorschlag für die von Hand definierten Fusionen ----------
+     Regel (BALANCE.md): Dauerleistung bei Kühlung 14 mindestens 6 % über der stärksten Zutat; DPS je Hitze mindestens
+     4,0 (Zweier) bzw. 4,6 (Dreier), solange die Waffe allein überhitzt; höchstens 8. Gibt die nötigen Werte aus. */
+  function suggest() {
+    SP.resetSave();
+    const M = SP.MODULES, st = SP.shipStats('vanguard'), COOL = 14, r2 = function (x) { return Math.round(x * 100) / 100; };
+    const dauer = function (id) { const w = SP.buildWeapon(id + ':1', st); return w.dps * Math.min(1, COOL / w.heat); };
+    Object.keys(M).filter(function (id) { return !M[id].gen; }).sort(function (a, b) { return (M[a].from ? M[a].from.length : 1) - (M[b].from ? M[b].from.length : 1); }).forEach(function (id) {
+      const d = M[id], m = d.m, note = [];
+      let w = SP.buildWeapon(id + ':1', st);
+      if (d.from) {
+        let bestIn = 0;
+        SP.fusionRoutes(id).forEach(function (r) { r.forEach(function (z) { bestIn = Math.max(bestIn, dauer(z)); }); });
+        const need = bestIn * 1.06, minDph = d.from.length === 2 ? 4.0 : 4.6;
+        if (w.form !== 'flame' && w.dps < need) { m.dmg = Math.ceil((m.dmg || 1) * need / w.dps * 100) / 100; note.push('dmg: ' + m.dmg); w = SP.buildWeapon(id + ':1', st); }
+        const allowed = Math.max(COOL, Math.min(COOL * w.dps / need, w.dps / minDph));
+        if (w.heat > allowed * 1.001) { m.heat = Math.floor((m.heat || 1) * allowed / w.heat * 100) / 100; note.push('heat: ' + m.heat); w = SP.buildWeapon(id + ':1', st); }
+      }
+      if (w.dps / w.heat > 8) { m.heat = Math.ceil((m.heat || 1) * (w.dps / w.heat) / 8 * 100) / 100; note.push('heat: ' + m.heat + ' (Deckel)'); w = SP.buildWeapon(id + ':1', st); }
+      if (note.length) log(id + ' -> ' + note.join(', ') + '   [DPS ' + f1(w.dps) + ', Hitze ' + f1(w.heat) + ', je Hitze ' + f1(w.dps / w.heat) + ', Dauer ' + f1(dauer(id)) + ']');
+    });
+    return 'suggest';
+  }
+
+  function run() {
+    win = document.getElementById('g').contentWindow; SP = win.SP;
+    [1, 2].forEach(function (v) { const o = {}; (q.get('p' + v) || '').split(',').filter(Boolean).forEach(function (t) { const p = t.split(':'); o[p[0]] = +p[1]; }); SP.game.pilotSet(v, o); });   // &p1=react:0.4,miss:0.3 überschreibt Pilotenwerte
+    let title;
+    try {
+      const m = q.get('m') || 'tables';
+      title = m === 'camp' ? campaign() : m === 'fix' ? fixed() : m === 'suggest' ? suggest() : tables();
+    } catch (e) { log('FEHLER ' + e.message + ' ' + (e.stack || '')); title = 'FEHLER ' + e.message; }
+    document.getElementById('out').textContent = out.join('\n');
+    document.title = 'BAL ' + title;
+  }
+  const fr = document.getElementById('g');
+  if (fr.contentWindow && fr.contentWindow.SP && fr.contentDocument.readyState === 'complete') run(); else fr.addEventListener('load', run);
+})();

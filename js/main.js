@@ -190,7 +190,7 @@
     const wa = SP.buildWeapon('gewehr:1'), wb = SP.buildWeapon('gewehr:1:2:0'), wc = SP.buildWeapon('streu:1'), wp = SP.buildWeapon('pistole:1');
     ok('Feuerrate erhöht Hitze', near(wb.rate / wa.rate, 1.3) && near(wb.heat / wa.heat, 1.3));
     ok('Mehrfachschuss vervielfacht Hitze', wc.count === 3 && near(wc.heat, wp.heat * 3) && near(wc.heatShot, wp.heatShot));
-    ok('Krit je Waffe', near(SP.buildWeapon(k2).crit - wa.crit, 0.05));
+    ok('Krit je Waffe', near(SP.buildWeapon(k2).crit - wa.crit, SP.WUP.crit.per));
     ok('Verschmelzen gibt Upgrades zurück, Ergebnis übernimmt den Platz', SP.merge(k1, k2) === 'gewehr:2' && s.ups.rate === 3 && s.ups.crit === 1 && s.slots[0] === 'gewehr:2' && Object.keys(s.inv).length === 2);
     SP.invAdd('laser', 2, 1, 2, 0);
     ok('Fusion aus bestimmten Exemplaren', SP.fusionOf('laser', 'gewehr') === 'rail' && SP.fuse('rail', 2, 'gewehr:2', 'laser:2:2:0') === 'rail:2' && s.ups.rate === 5);

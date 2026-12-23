@@ -358,8 +358,8 @@
       return;
     }
     if (d.attr) { // dauerhafte Verbesserung des Schiffs (im Testgelände nur für diesen Durchlauf)
-      if (S.test) S.extra[d.attr] = (S.extra[d.attr] || 0) + 1;
-      else if (SP.addAttrPoints(S.shipId, d.attr, 1)) SP.persist();
+      if (S.test) S.extra[d.attr] = (S.extra[d.attr] || 0) + SP.DROP_PTS;
+      else if (SP.addAttrPoints(S.shipId, d.attr, SP.DROP_PTS)) SP.persist();
       refreshStats();
       if (type === 'shield') p.shield = S.maxShield;
       if (type === 'cd') p.cd *= 0.5;
@@ -1351,6 +1351,7 @@
       if (S.enemies.length === 0 || S.t > lastT + 10) spawnBoss();
     }
 
+    if (pilot && !p.dead) pilotStep(dt);   // Simulations-Pilot (Balancing), nur als Entwicklerhilfe aktiv
     /* Spieler */
     if (!p.dead) {
       if (p.skillT > 0) { p.skillT -= dt; if (p.skillT <= 0) p.skill = null; }
@@ -1738,6 +1739,132 @@
       H_.boss.style.display = 'block'; H_.bossname.textContent = S.boss.def.name;
       H_.bossbar.style.width = Math.max(0, 100 * S.boss.hp / S.boss.maxhp) + '%';
     } else H_.boss.style.display = 'none';
+  }
+
+  /* ====================================================================================================
+     Simulations-Pilot (Balancing) – reine Entwicklerhilfe für Zeitraffer-Messungen, kein Teil des Spiels.
+     Aktiv nur nach SP.game.pilot(1|2) bzw. mit ?test=…&pilot=1|2 in der Adresszeile; sonst ist pilot = 0 und
+     der einzige Aufruf (in update, vor dem Abschnitt „Spieler") tut nichts.
+     Der Pilot setzt wie ein ziehender Finger den Zielpunkt des Schiffs: Er weicht Geschossen, Gegnern, Lanzen und
+     Gelände aus, stellt sich unter ein Ziel, sammelt Drops und löst den Skill bei Gefahr aus.
+       1 = schwacher Spieler: reagiert träge, sieht nur das Nahe, zielt ungenau, nutzt den Skill selten
+       2 = guter Spieler: reagiert schnell, plant knapp eine Sekunde voraus, hält Abstand, zielt genau
+     Messverfahren und Kalibrierung: BALANCE.md, Messseite tools/balance/bal.html.
+     ==================================================================================================== */
+  const PILOTS = {
+    1: { react: 0.5, look: 0.3, sight: 90, margin: 0, aimErr: 36, pick: 0.3, lane: false, skill: 0.35, miss: 0.8, emiss: 0, wob: 28, steps: [45, 110] },
+    2: { react: 0.12, look: 0.85, sight: 300, margin: 6, aimErr: 6, pick: 0.8, lane: true, skill: 1, miss: 0.08, emiss: 0, wob: 5, steps: [30, 75, 150] }
+  };
+  let pilot = PILOTS[new URLSearchParams(location.search).get('pilot')] && new URLSearchParams(location.search).get('test') !== null ? +new URLSearchParams(location.search).get('pilot') : 0;
+  let PS = null;
+  G.pilot = function (v) { if (v !== undefined) pilot = PILOTS[v] ? +v : 0; return pilot; };
+  G.pilotSet = function (v, o) { if (PILOTS[v]) Object.assign(PILOTS[v], o); return PILOTS[v]; };   // Kalibrierung von der Messseite aus
+  /* Messwerte des laufenden Flugs: erlittener Schaden, Zeit und Hülle beim Boss-Auftritt, überhitzte Zeit. */
+  G.pilotInfo = function () { return PS && S && PS.S === S ? { dmg: Math.round(PS.dmg), bossT: PS.bossT, bossHull: PS.bossHull, hot: Math.round(PS.hot * 10) / 10, skills: PS.skills, hullMax: Math.round(S.st.hull), shieldMax: Math.round(S.maxShield) } : null; };
+  function pilotCost(cx, cy, P, vT, tg) {
+    const p = S.p, dx0 = cx - p.x, dy0 = cy - p.y, dist = Math.sqrt(dx0 * dx0 + dy0 * dy0) || 0.001, m = P.margin;
+    let cost = dist * 0.006;
+    const at = function (tau) { const f = Math.min(1, tau * vT / dist); PX = p.x + dx0 * f; PY = p.y + dy0 * f; };
+    for (const b of S.eb) {
+      const sx = b.x - p.x, sy = b.y - p.y;
+      if (sx * sx + sy * sy > P.sight * P.sight || b.pm === PS.n) continue;   // außer Sicht oder übersehen
+      const rr = b.r + 5 + m, soft = rr + 12;
+      let near = 0;
+      for (let tau = 0.05; tau <= P.look; tau += 0.1) {
+        at(tau);
+        const dx = b.x + b.vx * tau - PX, dy = b.y + b.vy * tau - PY, d2 = dx * dx + dy * dy;
+        if (d2 < rr * rr) { near = 100 * (1.3 - tau / P.look * 0.5); break; }
+        if (d2 < soft * soft) near = Math.max(near, 6);
+      }
+      cost += near;
+    }
+    for (const e of S.enemies) {
+      if (e.dead || e.y < -40 || PS.blind) continue;
+      const rr = e.r + 9 + m + (e.boss ? 6 : 2);
+      for (let tau = 0.05; tau <= P.look; tau += 0.1) {
+        at(tau);
+        const dx = e.x + (e.pvx || 0) * tau - PX, dy = e.y + (e.pvy || 0) * tau - PY;
+        if (dx * dx + dy * dy < rr * rr) { cost += 180 * (1.3 - tau / P.look * 0.5); break; }
+      }
+      if (e.def.ai === 'lance' && !e.mode && e.aimT > (P.lane ? 0.4 : 1.0) && Math.abs(cx - e.x) < 22 + m) cost += 150;
+      if (e.las) for (const x of e.las.xs) if (Math.abs(cx - x) < LANCE.half + 6 + m) cost += 220;
+    }
+    if (S.ter.length) {
+      if (terrainHit(cx, cy, 13 + m)) cost += 90;
+      if (terrainHit(p.x + dx0 * 0.5, p.y + dy0 * 0.5, 12)) cost += 60;
+      if (terrainHit(cx, cy - 45, 13 + m)) cost += 40;
+      if (P.lane && terrainHit(cx, cy - 95, 14)) cost += 18;
+    }
+    if (tg.e) cost += 12 * Math.min(200, Math.abs(cx - tg.x)) / 100;
+    cost += 6 * Math.abs(cy - tg.home) / 100;
+    if (tg.u) { const dx = cx - tg.u.x, dy = cy - tg.u.y; cost += P.pick * 14 * Math.sqrt(dx * dx + dy * dy) / 100; }
+    if (tg.c) { const dx = cx - tg.c.x, dy = cy - tg.c.y; cost += P.pick * 5 * Math.max(0, Math.sqrt(dx * dx + dy * dy) - 60) / 100; }   // Münzen: nur in ihre Nähe
+    return cost;
+  }
+  let PX = 0, PY = 0;
+  function pilotStep(dt) {
+    const p = S.p, P = PILOTS[pilot];
+    if (!PS || PS.S !== S) PS = { S: S, t: 0, n: 0, err: 0, dmg: 0, hp: p.hull + p.shield, bossT: null, bossHull: null, hot: 0, skills: 0 };
+    const hp = p.hull + p.shield;
+    if (hp < PS.hp) PS.dmg += PS.hp - hp;
+    PS.hp = hp;
+    if (p.overheat) PS.hot += dt;
+    if (S.boss && PS.bossT === null) { PS.bossT = Math.round(S.t); PS.bossHull = Math.round(p.hull); }
+    for (const e of S.enemies) {   // Geschwindigkeit der Gegner aus der letzten Bewegung schätzen
+      if (e.lx !== undefined) { e.pvx = (e.x - e.lx) / dt; e.pvy = (e.y - e.ly) / dt; }
+      e.lx = e.x; e.ly = e.y;
+    }
+    p.keyMode = false;
+    PS.t -= dt;
+    if (PS.t > 0) return;
+    PS.t = P.react * rand(0.8, 1.2);
+    PS.err = rand(-P.aimErr, P.aimErr);
+    PS.n++;
+    PS.blind = Math.random() < (P.emiss || 0);   // übersieht bei dieser Entscheidung die Gegner als Hindernis
+    for (const b of S.eb) if (Math.random() < P.miss) b.pm = PS.n;   // diese Geschosse übersieht der Pilot bei dieser Entscheidung
+    /* Ziel: der Gegner, der am ehesten vor die Mündung passt (nah in x, tief im Bild); geschlossene Schilde zählen nicht */
+    const tg = { e: null, x: p.x, home: H - 120, u: null, c: null };
+    let bs = 1e9;
+    for (const e of S.enemies) {
+      if (e.dead || e.y < 5 || e.y > p.y - 12 || e.block) continue;
+      const sc = Math.abs(e.x - p.x) + 0.3 * (p.y - e.y) + (e.type === 'mine' || e.type === 'meteor' ? 120 : 0);
+      if (sc < bs) { bs = sc; tg.e = e; }
+    }
+    const w0 = S.weapons[0];
+    if (tg.e) tg.x = tg.e.x + (tg.e.pvx || 0) * (w0 && w0.form !== 'beam' ? Math.min(0.6, (p.y - tg.e.y) / w0.speed) : 0) + PS.err;
+    if (tg.e && S.weapons.every(function (w) { return w.form === 'flame'; })) tg.home = Math.max(H * 0.45, Math.min(H - 60, tg.e.y + 125));
+    let ud = 1e9;
+    for (const u of S.pickups) {
+      if (u.y < 10) continue;
+      const dx = u.x - p.x, dy = u.y - p.y, d2 = dx * dx + dy * dy;
+      if (d2 < ud) { ud = d2; tg.u = u; }
+    }
+    let cd = 1e9;
+    for (const m of S.coins) {
+      if (m.y < 10) continue;
+      const dx = m.x - p.x, dy = m.y - p.y, d2 = dx * dx + dy * dy;
+      if (d2 < cd) { cd = d2; tg.c = m; }
+    }
+    const vT = S.st.speed * 1.6, top = H * 0.42;
+    let best = null, bc = 1e9;
+    const tryAt = function (x, y) {
+      x = Math.max(14, Math.min(W - 14, x)); y = Math.max(top, Math.min(H - 28, y));
+      const c = pilotCost(x, y, P, vT, tg);
+      if (c < bc) { bc = c; best = [x, y]; }
+    };
+    tryAt(p.x, p.y);
+    for (const r of P.steps) for (let i = 0; i < 8; i++) tryAt(p.x + Math.cos(i * TAU / 8) * r, p.y + Math.sin(i * TAU / 8) * r);
+    tryAt(tg.x, tg.home);
+    tryAt(p.x + Math.max(-150, Math.min(150, tg.x - p.x)), p.y);
+    if (tg.u) tryAt(tg.u.x, tg.u.y);
+    p.tx = best[0] + rand(-P.wob, P.wob); p.ty = best[1] + rand(-P.wob, P.wob); clampTarget(p);
+    /* Skill: bei unausweichlicher Gefahr; der gute Pilot auch gegen Überhitzung (Corsair) und dichte Geschossfelder */
+    if (p.cd <= 0 && !S.over) {
+      let near = 0;
+      for (const b of S.eb) { const dx = b.x - p.x, dy = b.y - p.y; if (dx * dx + dy * dy < 100 * 100) near++; }
+      const danger = bc >= 90 || near >= (pilot === 2 ? 6 : 9) || (pilot === 2 && S.ship.skill.id === 'overcharge' && p.overheat);
+      if (danger && Math.random() < P.skill) { useSkill(); PS.skills++; }
+    }
   }
 
   /* Entwicklerhilfe: simuliert Sekunden im Zeitraffer (optional unverwundbar) und zeichnet danach ein Bild. */
