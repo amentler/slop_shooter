@@ -3,7 +3,8 @@
      why: 'credits' – zu wenig Credits      'locked' – noch nicht freigeschaltet bzw. nicht im Besitz
           'full'    – kein freier Platz      'none'   – das Gemeinte gibt es nicht (Waffe, Exemplar, Upgrade, Platz, Gerät)
           'level'   – Stufe passt nicht      'nofusion' – aus diesen Waffen entsteht keine Fusion
-          'max'     – schon vorhanden oder schon auf der höchsten Stufe */
+          'max'     – schon vorhanden oder schon auf der höchsten Stufe
+          'leicht'  – die Waffe passt nicht in diese Fassung: leichte Fassungen tragen keine aufladende Waffe */
 (function () {
   'use strict';
   const SP = window.SP, has = SP.has, A = SP.act = {};
@@ -27,13 +28,13 @@
   /* ---------- Hangar ---------- */
   A.selectShip = function (id) {
     if (!has(SP.save.ships, id)) return no('locked');
-    SP.save.ship = id;
-    return done();
+    return done({ left: SP.setShip(id) });   // left = Waffen, die beim ersten Wechsel auf dieses Schiff keinen Platz fanden
   };
   A.buyShip = function (id) {
     if (!has(SP.SHIPS, id)) return no('none');
     if (has(SP.save.ships, id)) return no('max');
-    return buy(SP.SHIPS[id].price, function () { SP.newShip(id); SP.save.ship = id; });
+    const r = {};
+    return buy(SP.SHIPS[id].price, function () { SP.newShip(id); r.left = SP.setShip(id); }, r);
   };
   /* Kauft eine ganze Stufe (ATTR_PTS Punkte) eines Attributs für das aktuelle Schiff. */
   A.buyAttr = function (attr) {
@@ -80,11 +81,17 @@
     const r = {};
     return buy(d.price, function () { r.key = SP.invAdd(id, 1, 1); }, r);
   };
-  /* Legt ein freies Exemplar in den Platz slot (CO_SLOT = Co-Pilot); ohne slot in den ersten freien Platz. */
+  /* Legt ein freies Exemplar in den Platz slot (CO_SLOT = Co-Pilot); ohne slot in den ersten freien Platz, in den die
+     Waffe passt. */
   A.equip = function (k, slot) {
+    const id = SP.save.ship;
     if (!SP.invCount(k)) return no('none');
+    if (slot >= 0 && SP.mountWhy(id, slot, k)) return no(SP.mountWhy(id, slot, k));
     if (SP.equip(k, slot)) return done();
-    return no(!(slot >= 0) && SP.activeSlots().indexOf(null) < 0 ? 'full' : 'none');
+    if (slot >= 0) return no('none');
+    const free = [];
+    SP.activeSlots().forEach(function (x, i) { if (!x) free.push(i); });
+    return no(!free.length ? 'full' : free.every(function (i) { return SP.mountWhy(id, i, k); }) ? 'leicht' : 'none');
   };
   A.unequip = function (slot) {
     if (!slotOk(slot) || !SP.save.slots[slot]) return no('none');
@@ -95,6 +102,8 @@
   A.swapSlots = function (a, b) {
     const s = SP.save.slots;
     if (!slotOk(a) || !slotOk(b) || a === b || !s[a]) return no('none');
+    const why = SP.mountWhy(SP.save.ship, b, s[a]) || SP.mountWhy(SP.save.ship, a, s[b]);
+    if (why) return no(why);
     const t = s[b]; s[b] = s[a]; s[a] = t;
     return done();
   };
@@ -165,8 +174,8 @@
   /* Gefundene Waffe: wandert ins Inventar und, wenn das aktuelle Schiff einen freien Platz hat, gleich dorthin. */
   A.collectWeapon = function (id, lvl) {
     if (!SP.parseKey(SP.key(id, lvl))) return no('none');
-    const k = SP.invAdd(id, lvl, 1), free = SP.activeSlots().indexOf(null);
-    return done({ key: k, equipped: free >= 0 && SP.equip(k, free) });
+    const k = SP.invAdd(id, lvl, 1);
+    return done({ key: k, equipped: SP.equip(k) });
   };
   A.collectUp = function (kind) {
     if (!has(SP.WUP, kind)) return no('none');

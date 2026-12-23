@@ -12,12 +12,14 @@
 
   function fresh() {
     return {
-      v: 3, credits: SP.START_CREDITS, unlocked: 1, completed: {}, ship: 'vanguard',
+      v: 4, credits: SP.START_CREDITS, unlocked: 1, completed: {}, ship: 'vanguard',
       eco: SP.ECO.v,             // Wirtschaftsstand, in dem die Credits zählen (fehlt in Spielständen vor der Umstellung: dort werden sie einmal umgerechnet)
-      ships: {},                 // Schiff-ID -> { attrs: {Attribut: Punkte}, eq: {Art: Anzahl Zusatzgeräte}, eqLvl: {Art: [Stufe, Stufe]}, wcool: [Stufe je Waffenplatz, …, Co-Pilot] }
+      ships: {},                 // Schiff-ID -> { attrs: {Attribut: Punkte}, eq: {Art: Anzahl Zusatzgeräte}, eqLvl: {Art: [Stufe, Stufe]}, wcool: [Stufe je Waffenplatz, …, Co-Pilot],
+                                 //   slots: Belegung dieses Schiffs, solange es nicht fliegt (aufgebaut wie slots unten; fehlt beim aktiven Schiff und bei einem, das noch nie geflogen ist) }
       inv: { 'pistole:1': 1 },   // Waffeninventar: Waffenschlüssel ("id:stufe" oder "id:stufe:feuerrate:krit") -> Anzahl (ausgerüstete zählen mit)
       ups: { rate: 0, crit: 0 }, // Waffen-Upgrades, die noch auf keiner Waffe sitzen
-      slots: ['pistole:1'],      // Waffenplätze (Waffenschlüssel oder null), eine Liste für alle Schiffe: ein Schiff nutzt die ersten SHIPS[id].slots, der letzte Eintrag gehört dem Co-Piloten
+      slots: ['pistole:1'],      // Belegung des aktiven Schiffs (Waffenschlüssel oder null): Eintrag i sitzt im Platz SP.mountOrder(ship)[i] – Eintrag 0 ist die Hauptfassung –, der letzte Eintrag (CO_SLOT) gehört dem Co-Piloten.
+                                 // Jedes Schiff merkt sich seine eigene Belegung (ships[id].slots, SP.setShip); ein Exemplar darf in mehreren Schiffen eingetragen sein.
       wing: 0,                   // dauerhafte Wingmen
       bloom: true,
       volFx: 2, volMu: 2         // Lautstärke Effekte / Musik: 0 aus, 1 leise, 2 mittel, 3 laut
@@ -25,10 +27,12 @@
   }
 
   /* Bringt beliebige (auch ältere oder importierte) Daten in eine gültige Form.
-     v1: Attribute als Stufen 0..5, Module verschmolzen zu einer Waffe.  v2: Waffen als modules {id: Stufe 1..3}. */
+     v1: Attribute als Stufen 0..5, Module verschmolzen zu einer Waffe.  v2: Waffen als modules {id: Stufe 1..3}.
+     Bis v3 gab es eine gemeinsame Belegung für alle Schiffe: sie gilt für das aktive, jedes andere Schiff bekommt eine
+     Kopie, gekürzt auf seine Plätze. Aufladende Waffen in leichten Fassungen ziehen um oder bleiben im Lager (SP.fitSlots). */
   function normalize(o) {
-    const s = fresh();
-    if (!o || typeof o !== 'object') o = { v: 3, eco: s.eco, credits: s.credits, inv: s.inv, slots: ['pistole:1'] };
+    const s = fresh(), lists = {};
+    if (!o || typeof o !== 'object') o = { v: 4, eco: s.eco, credits: s.credits, inv: s.inv, slots: ['pistole:1'] };
     s.credits = Math.max(0, Math.floor(+o.credits || 0));
     /* Spielstände aus der Zeit vor den neuen Einnahmen und Preisen: Credits einmal umrechnen. Das Feld eco hält fest,
        dass es geschehen ist – ein zweites Laden oder ein Export und Import rechnet nicht noch einmal. */
@@ -53,6 +57,7 @@
         const l = (src && src.eqLvl && src.eqLvl[k]) || [];
         ship.eqLvl[k] = [0, 1].map(function (i) { return Math.min(SP.EQ_MAX_LVL, Math.max(1, Math.floor(+l[i] || 1))); });
       });
+      if (src && Array.isArray(src.slots)) lists[id] = src.slots;
       ship.wcool = [];   // Waffenkühler je Waffenplatz (letzter Eintrag: Co-Pilot)
       for (let i = 0; i <= CO; i++) ship.wcool.push(Math.min(SP.EQ_MAX_LVL, Math.max(0, Math.floor(+(src && Array.isArray(src.wcool) && src.wcool[i]) || 0))));   // 0 = kein Kühler, sonst Stufe
     });
@@ -69,13 +74,25 @@
       Object.keys(SP.MODULES).forEach(function (id) { const k = oldKey(id); if (k) s.inv[k] = 1; });
     if (!Object.keys(s.inv).length) s.inv['pistole:1'] = 1;
 
-    s.slots = [];
-    for (let i = 0; i <= CO; i++) {
-      let k = Array.isArray(o.slots) ? o.slots[i] : null;
-      if (typeof k === 'string') k = SP.migrateKey(k);
-      if (k && !SP.parseKey(k)) k = oldKey(k);
-      s.slots.push(k ? norm(k) : null);
-    }
+    const slotList = function (a) {
+      const out = [];
+      for (let i = 0; i <= CO; i++) {
+        let k = Array.isArray(a) ? a[i] : null;
+        if (typeof k === 'string') k = SP.migrateKey(k);
+        if (k && !SP.parseKey(k)) k = oldKey(k);
+        out.push(k ? norm(k) : null);
+      }
+      return out;
+    };
+    s.slots = slotList(Array.isArray(o.slots) ? o.slots : lists[s.ship]);
+    Object.keys(s.ships).forEach(function (id) {   // Belegung der Schiffe, die gerade nicht fliegen
+      if (id === s.ship) return;
+      if (lists[id]) s.ships[id].slots = slotList(lists[id]);
+      else if (!(o.v >= 4)) {
+        const n = SP.SHIPS[id].slots, co = s.ships[id].eq.copilot > 0;
+        s.ships[id].slots = s.slots.map(function (k, i) { return i < n || (i === CO && co) ? k : null; });
+      }
+    });
     /* Waffen-Upgrades; früher waren Feuerrate und Krit Attribute des Schiffs: deren Punkte werden zu Upgrades. */
     Object.keys(SP.WUP).forEach(function (u) {
       let n = Math.floor(+(o.ups && o.ups[u]) || 0);
@@ -85,7 +102,7 @@
     s.wing = Math.min(SP.WING_MAX, Math.max(0, Math.floor(+o.wing || 0)));
     s.bloom = o.bloom !== false;
     ['volFx', 'volMu'].forEach(function (k) { const v = Math.floor(+o[k]); s[k] = o[k] != null && v >= 0 && v <= 3 ? v : 2; });   // fehlt in alten Spielständen: mittel
-    SP.save = s; SP.fixSlots();
+    SP.save = s; SP.fixSlots(); SP.fitSlots();
     return s;
   }
 
@@ -118,7 +135,7 @@
   SP.importSave = function (text) {
     let o;
     try { o = JSON.parse(text); } catch (e) { return false; }
-    if (!o || typeof o !== 'object' || [1, 2, 3].indexOf(o.v) < 0) return false;
+    if (!o || typeof o !== 'object' || [1, 2, 3, 4].indexOf(o.v) < 0) return false;
     normalize(o);
     SP.persist();
     return true;

@@ -220,6 +220,31 @@ textarea { width: 100%; height: 90px; margin-top: 10px; background: rgba(0,0,0,.
 .dock-bay.arm .sock:not(.full):not(.locked) .plus { color: var(--c-text-hi); }
 @keyframes sockarm { from { box-shadow: 0 0 4px rgba(255,255,255,.3); } to { box-shadow: 0 0 18px 3px rgba(255,255,255,.75); } }
 @media (prefers-reduced-motion: reduce) { .dock-bay.arm .sock:not(.full):not(.locked) { animation: none; box-shadow: 0 0 14px 2px rgba(255,255,255,.6); } }
+/* Art der Fassung: leicht = dünner Ring mit Kerbe und Etikett (trägt keine aufladende Waffe); Etikett „×1,2" = Schadensbonus des Platzes */
+.sock.leicht { border-width: 1.5px; }
+.sock.leicht::before { content: ''; position: absolute; left: calc(50% - 6px); top: -4px; width: 12px; height: 7px; background: var(--c-bg); border-radius: 0 0 6px 6px; border: 1.5px solid rgba(var(--c-line-rgb),.6); border-top: 0; }
+.sock .tag { left: 50%; top: calc(100% + 2px); transform: translateX(-50%); height: 15px; line-height: 13px; font-size: 10px; font-weight: 600; letter-spacing: .04em; white-space: nowrap;
+  color: var(--c-dim); background: var(--c-bg); border: 1px solid rgba(var(--c-line-rgb),.6); }
+.sock .tag.b { color: var(--c-ink); background: var(--c-warn); border-color: var(--c-warn); font-weight: 700; }
+.sock .tag.b.two { top: calc(100% + 19px); }
+/* Passt das Gezogene oder Gewählte nicht in eine Fassung, dunkelt sie ab; beim Darüberhalten steht der Grund oben in der Bucht */
+.sock.nofit, .dock-bay.arm .sock.nofit:not(.full):not(.locked) { opacity: .32; animation: none; box-shadow: none; border-color: rgba(var(--c-line-rgb),.6); }
+.sock.nofit::after { content: ''; position: absolute; left: 14%; right: 14%; top: calc(50% - 1px); border-top: 2px solid var(--c-danger); transform: rotate(-45deg); }
+.sock.nofit.zeig, .sock.nofit.droptarget { opacity: .9; outline: 2px solid var(--c-danger); outline-offset: 2px; box-shadow: 0 0 16px -2px var(--c-danger); }
+.dock-why { position: absolute; left: 50%; top: 6px; transform: translateX(-50%); z-index: 3; display: none; max-width: calc(100% - 16px); padding: 4px 10px; border-radius: 8px; font-size: 12.5px; font-weight: 600; text-align: center;
+  color: #ffd0d6; background: rgba(var(--c-bg-rgb),.94); border: 1px solid var(--c-danger); pointer-events: none; }
+.dock-why.on { display: block; }
+/* Schiffswechsel im Dock: Knopf unten rechts in der Bucht, darüber die Leiste der besessenen Schiffe */
+.dock-shipbtn { position: absolute; right: 6px; bottom: 4px; z-index: 4; min-height: 30px; padding: 3px 10px; font: inherit; font-size: 12px; color: var(--c-text-hi); cursor: pointer; border-radius: 8px;
+  background: rgba(var(--c-bg-rgb),.85); border: 1px solid rgba(var(--c-line-rgb),.6); }
+.dock-ships { position: absolute; left: 6px; right: 6px; bottom: 40px; z-index: 4; display: flex; gap: 6px; padding: 6px; overflow-x: auto; border-radius: 10px;
+  background: rgba(var(--c-bg-rgb),.95); border: 1px solid rgba(var(--c-line-rgb),.6); box-shadow: 0 6px 22px #000; }
+.dock-ship { --tint: var(--c-main); flex: 0 0 auto; min-width: 84px; min-height: 64px; padding: 4px 6px; display: grid; justify-items: center; align-content: center; gap: 2px; font: inherit; font-size: 12px; color: var(--c-text-hi);
+  cursor: pointer; border-radius: 8px; background: rgba(var(--c-bg-rgb),.6); border: 1px solid rgba(var(--c-line-rgb),.45); }
+.dock-ship canvas { width: 56px; height: 44px; pointer-events: none; }
+.dock-ship.on { border-color: var(--tint); box-shadow: 0 0 12px -2px var(--tint), inset 0 0 10px -4px var(--tint); }
+.dock-ship.more { max-width: 110px; color: var(--c-dim); border-style: dashed; }
+.dock.short .dock-shipbtn { bottom: 2px; }
 /* Text nur für Vorleseprogramme (und Prüfwerkzeuge) */
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
@@ -331,6 +356,11 @@ body.dragging .dock.narrow .detail, body.dragging .dock.short .detail { display:
 .wb.charge.ready { box-shadow: 0 0 16px var(--tint), inset 0 0 10px var(--tint); animation: wbready .45s ease-in-out infinite alternate; }
 .wb.charge.ready canvas { opacity: 1; }
 .wb.co { width: calc(var(--wb, 58px) * .78); height: calc(var(--wb, 58px) * .78); }
+/* Richtungsmarke am Rand des Knopfs: wohin der Waffenplatz feuert (--a in Grad, 0 = nach vorn/oben, 180 = Heckstand nach unten); Kanzel: Kreispfeil */
+.wb .dir { position: absolute; inset: -7px; pointer-events: none; transform: rotate(var(--a, 0deg)); }
+.wb .dir::before { content: ''; position: absolute; left: calc(50% - 6px); top: 0; border: 6px solid transparent; border-top: 0; border-bottom: 8px solid var(--tint); filter: drop-shadow(0 0 2px #000); }
+.wb:not(.on):not(.charge) .dir::before { border-bottom-color: var(--c-text-hi); }
+.wb .dir.turm::before { content: '⟳'; left: calc(50% - 7px); top: -4px; border: 0; width: 14px; height: 14px; font-size: 13px; line-height: 14px; font-style: normal; font-weight: 700; color: var(--tint); text-align: center; border-radius: 50%; background: rgba(var(--c-bg-rgb),.85); }
 @keyframes wbready { from { transform: scale(1); } to { transform: scale(1.08); } }
 
 /* Fähigkeit. Auch hier war „font: 700 10px/1.15 inherit" ungültig und hat nie gewirkt. */

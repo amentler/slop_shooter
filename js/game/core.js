@@ -46,7 +46,7 @@
       keys[e.code] = true;
       if (e.code === 'Space') { G.skill(); e.preventDefault(); }
       else if (e.code === 'Escape' || e.code === 'KeyP') { if (!S.ended) G.setPaused(!paused); }
-      else if (/^Digit[1-6]$/.test(e.code)) G.toggleWeapon(+e.code.slice(5) - 1);
+      else if (/^Digit[1-6]$/.test(e.code)) G.toggleWeapon(e.code === 'Digit6' && S.weapons.length && S.weapons[S.weapons.length - 1].co ? S.weapons.length - 1 : +e.code.slice(5) - 1);   // 6 = Waffe des Co-Piloten (immer der letzte Knopf)
       else if (e.code.indexOf('Arrow') === 0) e.preventDefault();
     });
     window.addEventListener('keyup', function (e) { keys[e.code] = false; });
@@ -85,7 +85,7 @@
   G.grant = function (type) { if (S && SP.PICKUPS[type]) { sys.applyPickup(type); sys.hud(); if (paused) gfx.render(); } };
   G.weapons = function () { return S ? S.weapons : []; };
   G.stats = function () { return S ? S.st : null; };
-  /* Waffenknopf (auch Zifferntaste): eine normale Waffe ein- oder ausschalten (Hitzemanagement); eine aufladende Waffe
+  /* Waffenknopf (auch Zifferntaste; die Knöpfe stehen in Platzreihenfolge von links nach rechts): eine normale Waffe ein- oder ausschalten (Hitzemanagement); eine aufladende Waffe
      auslösen – nur wenn sie voll geladen ist. */
   G.toggleWeapon = function (i) {
     if (!S || !S.weapons[i] || S.ended) return;
@@ -104,7 +104,7 @@
     S = G.S = {
       blasts: [],   // geplante Nachexplosionen der Superwaffen: { t, x, y, r, dmg, color, burn }
       idx: idx, L: L, st: st, ship: SP.SHIPS[save.ship], shipId: save.ship,
-      test: test, weapons: test ? SP.loadout(testKeys(), st, testCoKey()) : SP.shipLoadout(st), extra: {}, loot: [], aimA: -Math.PI / 2, queue: queue, qi: 0, t: 0,
+      test: test, weapons: test ? SP.loadout(testKeys(), st, testCoKey(), null, save.ship, true) : SP.shipLoadout(st), extra: {}, loot: [], queue: queue, qi: 0, t: 0,
       enemies: [], pb: [], eb: [], texts: [], beams: [],
       boss: null, bossSpawned: false, credits: 0, kills: 0,
       over: null, overT: 0, ended: false, shake: 0, banner: null,
@@ -271,7 +271,7 @@
       const sc = Math.abs(e.x - p.x) + 0.3 * (p.y - e.y) + (e.type === 'mine' || e.type === 'meteor' ? 120 : 0);
       if (sc < bs) { bs = sc; tg.e = e; }
     }
-    const w0 = S.weapons[0];
+    const w0 = S.weapons.filter(function (w) { return w.haupt; })[0] || S.weapons.filter(function (w) { return !w.dir; })[0] || S.weapons[0];   // die Waffe, mit der er zielt: Hauptfassung, sonst eine nach vorn
     if (tg.e) tg.x = tg.e.x + (tg.e.pvx || 0) * (w0 && w0.form !== 'beam' ? Math.min(0.6, (p.y - tg.e.y) / w0.speed) : 0) + PS.err;
     if (tg.e && S.weapons.every(function (w) { return w.form === 'flame'; })) tg.home = Math.max(V.H * 0.45, Math.min(V.H - V.bot - 32, tg.e.y + 125));
     let ud = 1e9;

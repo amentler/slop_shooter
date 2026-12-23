@@ -38,14 +38,15 @@
      kleine Marke am erfassten Gegner; beides verblasst bis zum nächsten Schuss. */
   function drawAim(c) {
     const S = SP.game.S;
-    const p = S.p, mx = p.x, my = p.y - 16;
+    const p = S.p, cone = SP.MOUNT.cone * Math.PI / 180;
     for (const w of S.weapons) {
       if (!w.aimR || !w.on || !(w.aimFx > 0)) continue;
+      const mx = p.x + w.mx, my = p.y + w.my;   // Mündung des Platzes; gezielt wird im Kegel um die Platzrichtung
       const k = w.aimFx / 0.4, e = w.aimT && !w.aimT.dead ? w.aimT : null;
-      const a = e ? Math.atan2(e.y - my, e.x - mx) : -Math.PI / 2;
+      const a = e ? Math.atan2(e.y - my, e.x - mx) : w.dirA;
       c.strokeStyle = w.color; c.lineWidth = 1;
-      c.globalAlpha = 0.07 + 0.3 * k; c.beginPath(); c.arc(mx, my, w.aimR, a - 0.55, a + 0.55); c.stroke();
-      c.globalAlpha = 0.05 * k; c.beginPath(); c.arc(mx, my, w.aimR, 0, TAU); c.stroke();
+      c.globalAlpha = 0.07 + 0.3 * k; c.beginPath(); c.arc(mx, my, w.aimR, a - 0.3, a + 0.3); c.stroke();
+      c.globalAlpha = 0.07 * k; c.beginPath(); c.arc(mx, my, w.aimR, w.dirA - cone, w.dirA + cone); c.stroke();
       if (e) {
         const r = e.r + 5 + 6 * (1 - k);
         c.globalAlpha = 0.75 * k; c.lineWidth = 1.5;
@@ -54,14 +55,15 @@
       c.globalAlpha = 1;
     }
   }
-  /* Ladeanzeige am Bug: wachsender Leuchtkern, ein Ring, der sich zusammenzieht, und einströmende Funken; beim Schuss
+  /* Ladeanzeige an der Mündung jeder aufladenden Waffe: wachsender Leuchtkern, ein Ring, der sich zusammenzieht, und einströmende Funken; beim Schuss
      ein Mündungsblitz. Eigene kleine Zeichenroutine – unabhängig vom Partikelsystem. */
   function drawCharge(c, t) {
     const S = SP.game.S;
-    const p = S.p, x = p.x, y = p.y - 22;
+    const p = S.p;
     c.globalCompositeOperation = 'lighter';
     for (const w of S.weapons) {
       if (!w.charge) continue;
+      const x = p.x + w.mx + Math.cos(w.dirA) * 6, y = p.y + w.my + Math.sin(w.dirA) * 6;   // knapp vor der Mündung des Platzes
       const big = Math.min(1.6, 0.75 + 0.25 * Math.sqrt(w.size * w.width)), col = w.color;
       if (w.flashT > 0) {   // Mündungsblitz: heller Kern, Stoßring, Strahlenkranz
         const k = w.flashT / 0.22, R = 26 * big * (1.25 - 0.6 * k);
@@ -157,7 +159,7 @@
     /* Leuchtende Elemente additiv */
     c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
     for (const bm of S.beams) drawBeam(c, bm, t);
-    if (!p.dead) for (const w of S.weapons) if (w.mz > t) FX.drawMuzzle(c, w, p.x, p.y - 16, t);   // Mündungsfeuer
+    if (!p.dead) for (const w of S.weapons) if (w.mz > t) FX.drawMuzzle(c, w, p.x + w.mx, p.y + w.my, t);   // Mündungsfeuer
     for (const b of S.pb) drawShot(c, b, t);
     FX.draw(c, S.eb.length, p.x, p.y);
     FX.drawRings(c);
