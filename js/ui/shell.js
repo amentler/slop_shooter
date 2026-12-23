@@ -22,27 +22,36 @@
     return '<button class="btn ' + (cls || '') + '" data-act="' + act + '" data-arg="' + (arg == null ? '' : arg) + '"' + (disabled ? ' disabled' : '') + '>' + label + '</button>';
   }
   function cr(n) { return '<span class="cr">◈ ' + n + '</span>'; }
-  function afford(cost) {
-    if (SP.save.credits >= cost) return true;
-    SP.audio.play('error'); toast('Nicht genug Credits'); return false;
-  }
-  function pay(cost) {
-    if (!afford(cost)) return false;
-    SP.audio.play('buy');
-    SP.save.credits -= cost; return true;
-  }
   function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
   function pct(x) { return String(Math.round(x * 1000) / 10).replace('.', ','); }
   /* Zahl mit d Nachkommastellen und Komma (deutsche Schreibweise). */
   function num(x, d) { return (+x).toFixed(d || 0).replace('.', ','); }
-  function changed() { SP.persist(); UI.render(); }
+  /* Ergebnis einer Kauf-Handlung melden: Kaufklang bei Erfolg, Fehlerklang und Hinweis bei zu wenig Credits; war der Kauf aus
+     einem anderen Grund nicht möglich, geschieht nichts. Liefert, ob gekauft wurde. */
+  function bought(r) {
+    if (r.ok) SP.audio.play('buy');
+    else if (r.why === 'credits') { SP.audio.play('error'); toast('Nicht genug Credits'); }
+    return r.ok;
+  }
   /* Helfer für die anderen Dateien der Oberfläche */
   UI.toast = toast;
-  UI.h = { $: $, btn: btn, cr: cr, plural: plural, pct: pct, num: num, afford: afford, pay: pay, changed: changed };
+  UI.h = { $: $, btn: btn, cr: cr, plural: plural, pct: pct, num: num, bought: bought };
   /* Name der gezeigten Ansicht ('menu', 'kampagne', 'hangar', 'werkstatt', 'spielstand') */
   UI.view = function () { return view; };
   /* Den nächsten Klick verschlucken: nach dem Ablegen beim Ziehen folgt sonst ein Klick auf das Ziel. */
   UI.swallow = function () { swallow = true; setTimeout(function () { swallow = false; }, 60); };
+
+  /* Neu gezeichnet wird auf das Ereignis save hin. Während einer Aktion der Oberfläche wird das Zeichnen bis zu deren Ende
+     aufgeschoben: dann stehen auch die neue Auswahl und der Hinweistext fest, und es wird nur einmal gezeichnet. */
+  let busy = 0, dirty = false;
+  UI.run = function (fn, a, b, c) {
+    busy++;
+    try { return fn(a, b, c); } finally { if (!--busy && dirty) { dirty = false; UI.render(); } }
+  };
+  SP.on('save', function () {
+    if (busy) dirty = true;
+    else if ($('scr-panel').classList.contains('on')) UI.render();   // im Flug bleibt die verdeckte Ansicht, wie sie ist
+  });
 
   UI.show = function (v) {
     view = v;
@@ -111,7 +120,7 @@
       if (!el || el.disabled) return;
       const fn = A[el.dataset.act];
       SP.audio.play('click');
-      if (fn) fn(el.dataset.arg, el);
+      if (fn) UI.run(fn, el.dataset.arg, el);
     });
     $('hud-skill').addEventListener('pointerdown', function (e) { e.preventDefault(); SP.game.skill(); });
     UI.show('menu');

@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const SP = window.SP, UI = SP.ui, H = UI.h;
-  const $ = H.$, btn = H.btn, cr = H.cr, plural = H.plural, pct = H.pct, num = H.num, toast = UI.toast, pay = H.pay, changed = H.changed;
+  const $ = H.$, btn = H.btn, cr = H.cr, plural = H.plural, pct = H.pct, num = H.num, toast = UI.toast, bought = H.bought;
 
   /* ---------- Ansichten ---------- */
   Object.assign(UI.views, {
@@ -113,29 +113,20 @@
     });
   }
 
-  /* ---------- Aktionen ---------- */
+  /* ---------- Aktionen ----------
+     Geändert wird der Spielstand nur über die Handlungen (SP.act); hier stehen Hinweistext und Klang dazu. */
   Object.assign(UI.actions, {
     /* Hangar */
-    selectShip: function (id) { if (SP.save.ships[id]) { SP.save.ship = id; changed(); } },
-    buyShip: function (id) {
-      const s = SP.save;
-      if (s.ships[id] || !pay(SP.SHIPS[id].price)) return;
-      SP.newShip(id); s.ship = id; toast(SP.SHIPS[id].name + ' gekauft'); changed();
-    },
-    upAttr: function (id) { // kauft eine ganze Stufe (ATTR_PTS Punkte)
-      const s = SP.save, lvl = Math.floor(s.ships[s.ship].attrs[id] / SP.ATTR_PTS);
-      if (lvl >= SP.ATTR_MAX || !pay(SP.attrCost(lvl))) return;
-      SP.addAttrPoints(s.ship, id, SP.ATTR_PTS); changed();
-    },
+    selectShip: function (id) { SP.act.selectShip(id); },
+    buyShip: function (id) { if (bought(SP.act.buyShip(id))) toast(SP.SHIPS[id].name + ' gekauft'); },
+    upAttr: function (id) { bought(SP.act.buyAttr(id)); },   // kauft eine ganze Stufe (ATTR_PTS Punkte)
     buyEq: function (k) {
-      const s = SP.save, e = SP.EQUIP[k], eq = s.ships[s.ship].eq, max = SP.SHIPS[s.ship][SP.EQ_SLOT[k]];
-      if (!e || eq[k] >= max || !pay(e.price[eq[k]])) return;
-      toast((e.names ? e.names[eq[k]] : e.name) + ' eingebaut'); eq[k]++; changed();
+      const r = SP.act.buyEq(k), e = SP.EQUIP[k];
+      if (bought(r)) toast((e.names ? e.names[r.slot] : e.name) + ' eingebaut');
     },
     upEq: function (arg) {   // einzelnes Zusatzgerät aufwerten ("art:platz")
-      const p = arg.split(':'), k = p[0], i = +p[1], s = SP.save, ship = s.ships[s.ship], l = ship.eqLvl[k] && ship.eqLvl[k][i];
-      if (!SP.EQUIP[k] || i >= ship.eq[k] || l >= SP.EQ_MAX_LVL || !pay(SP.eqUpCost(k, i, l))) return;
-      ship.eqLvl[k][i]++; toast((SP.EQUIP[k].names ? SP.EQUIP[k].names[i] : SP.EQUIP[k].name) + ' auf Stufe ' + (l + 1)); changed();
+      const p = arg.split(':'), k = p[0], i = +p[1], r = SP.act.upEq(k, i);
+      if (bought(r)) toast((SP.EQUIP[k].names ? SP.EQUIP[k].names[i] : SP.EQUIP[k].name) + ' auf Stufe ' + r.lvl);
     },
 
     /* Spielstand */
@@ -155,19 +146,20 @@
     importText: function () { doImport($('save-text').value); },
     showBroken: function () { const t = $('save-text'), b = SP.brokenSave(); if (b !== null) { t.value = b; t.select(); toast('Alter Inhalt steht im Textfeld'); } },
     dropBroken: function (arg, el) {
-      if (el.dataset.sure) { SP.dropBrokenSave(); toast('Alter Inhalt verworfen'); UI.render(); return; }
+      if (el.dataset.sure) { SP.act.dropBrokenSave(); toast('Alter Inhalt verworfen'); return; }
       el.dataset.sure = '1'; el.textContent = 'Wirklich verwerfen? Nochmal tippen';
     },
-    vol: function (arg) { const p = arg.split(':'); SP.audio.setVolume(p[0], +p[1]); changed(); SP.audio.play(p[0] === 'fx' ? 'pickUp' : 'click'); },
-    bloom: function () { SP.save.bloom = !SP.save.bloom; changed(); },
+    /* Die Handlung schreibt die Lautstärke in den Spielstand, der Ton wendet sie von dort an. */
+    vol: function (arg) { const p = arg.split(':'); SP.act.setVolume(p[0], +p[1]); SP.audio.setVolume(); SP.audio.play(p[0] === 'fx' ? 'pickUp' : 'click'); },
+    bloom: function () { SP.act.setBloom(!SP.save.bloom); },
     reset: function (arg, el) {
-      if (el.dataset.sure) { SP.resetSave(); toast('Spielstand gelöscht'); UI.render(); return; }
+      if (el.dataset.sure) { SP.act.resetSave(); toast('Spielstand gelöscht'); return; }
       el.dataset.sure = '1'; el.textContent = 'Wirklich alles löschen? Nochmal tippen';
-    },
+    }
   });
   function doImport(text) {
     if (!text || !text.trim()) { toast('Kein Spielstand-Text vorhanden'); return; }
-    if (SP.importSave(text)) { toast('Spielstand importiert'); UI.render(); }
+    if (SP.act.importSave(text).ok) toast('Spielstand importiert');
     else { toast('Ungültiger Spielstand'); SP.audio.play('error'); }
   }
   document.addEventListener('change', function (e) {

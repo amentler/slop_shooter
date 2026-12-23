@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const SP = window.SP, UI = SP.ui, H = UI.h;
-  const btn = H.btn, cr = H.cr, plural = H.plural, num = H.num, toast = UI.toast, pay = H.pay, changed = H.changed;
+  const btn = H.btn, cr = H.cr, plural = H.plural, num = H.num, toast = UI.toast, bought = H.bought, A = UI.actions;
   let sel = null;     // Auswahl im Inventar: "w|<Waffe>" oder "u|<Upgrade>"
   let selSlot = -1;   // wurde die Waffe über einen Platz angetippt: dessen Nummer – Knöpfe im Detailfeld meinen dann dieses Exemplar
   const isTouch = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
@@ -164,22 +164,22 @@
     const s = SP.save, a = src.split('|'), b = dst.split('|');
     const slotKey = function (i) { return s.slots[+i]; };
     if (a[0] === 'u') {                       // Upgrade auf Waffe oder belegten Platz
-      if (b[0] === 'w') A.upAdd(a[1] + '|' + dst.slice(2));
-      else if (b[0] === 's' && slotKey(b[1])) A.upAdd(a[1] + '|' + slotKey(b[1]), null, +b[1]);
+      if (b[0] === 'w') addUp(a[1], dst.slice(2), -1);
+      else if (b[0] === 's' && slotKey(b[1])) addUp(a[1], slotKey(b[1]), +b[1]);
       return;
     }
     const k = a[0] === 's' ? slotKey(a[1]) : src.slice(2);
     if (!k) return;
     if (b[0] === 's') {                       // Waffe auf Platz: ausrüsten bzw. Plätze tauschen
-      if (a[0] === 's') { if (a[1] !== b[1]) { const t = s.slots[+b[1]]; s.slots[+b[1]] = k; s.slots[+a[1]] = t; changed(); } }
-      else if (SP.equip(k, +b[1])) { changed(); SP.audio.play('equip'); }
+      if (a[0] === 's') SP.act.swapSlots(+a[1], +b[1]);
+      else if (SP.act.equip(k, +b[1]).ok) SP.audio.play('equip');
       else { toast('Kein freies Exemplar dieser Waffe'); SP.audio.play('error'); }
     } else if (b[0] === 'inv' || a[0] === 's') {   // aus einem Platz zurück ins Inventar – auch wenn es auf einer Kachel landet
-      if (a[0] === 's') { s.slots[+a[1]] = null; changed(); }
+      if (a[0] === 's') SP.act.unequip(+a[1]);
     } else if (b[0] === 'w') {                // Waffe auf Waffe: verschmelzen oder fusionieren
       const k2 = dst.slice(2), p = SP.parseKey(k), p2 = SP.parseKey(k2);
       if (k === k2 && SP.invCount(k) < 2) return;
-      if (p.id === p2.id) { if (p.lvl === p2.lvl) A.merge(k, null, k2); else { toast('Verschmelzen braucht zwei Waffen derselben Stufe'); SP.audio.play('error'); } }
+      if (p.id === p2.id) { if (p.lvl === p2.lvl) mergeKeys(k, k2); else { toast('Verschmelzen braucht zwei Waffen derselben Stufe'); SP.audio.play('error'); } }
       else A.fusePair(k, k2);
     }
   }
@@ -236,7 +236,7 @@
         const t = dropAt(e.clientX, e.clientY), src = dg.src;
         UI.swallow();
         dragEnd();
-        if (t) onDrop(src, t.dataset.drop);
+        if (t) UI.run(onDrop, src, t.dataset.drop);
       } else dragEnd();
     });
     document.addEventListener('pointercancel', dragEnd);
@@ -244,24 +244,35 @@
     document.addEventListener('contextmenu', function (e) { if (dg || e.target.closest('[data-drag]')) e.preventDefault(); });
   }
 
-  /* ---------- Aktionen ---------- */
-  const A = UI.actions;
+  /* ---------- Aktionen ----------
+     Geändert wird der Spielstand nur über die Handlungen (SP.act); hier stehen Auswahl, Hinweistext und Klang dazu. */
+  /* Steckt ein verbrauchtes Exemplar in einem Platz, setzt das Modell das Ergebnis dorthin; reicht das Ergebnis nicht für
+     alle frei gewordenen Plätze (oder wird zerlegt), sagt es die Meldung. b = bestimmtes zweites Exemplar (Ziehen und Ablegen). */
+  function mergeKeys(a, b) {
+    const p = SP.parseKey(a), f = filled(), r = SP.act.merge(a, b);
+    if (!r.ok) { toast('Dafür braucht es zwei gleiche Waffen derselben Stufe'); SP.audio.play('error'); return; }
+    SP.audio.play('merge');
+    sel = 'w|' + r.key; toast(SP.MODULES[p.id].name + ' Stufe ' + (p.lvl + 1) + ' hergestellt' + emptied(f));
+  }
+  /* Upgrade u in ein Exemplar der Waffe k einbauen; slot = Platz, dessen Exemplar gemeint ist, −1 = ein freies Exemplar. */
+  function addUp(u, k, slot) {
+    const p = SP.parseKey(k);
+    if (!SP.save.ups[u]) { toast('Kein ' + SP.WUP[u].name + ' im Inventar'); SP.audio.play('error'); return; }
+    if (p && p[u] >= SP.WUP_MAX) { toast('Diese Waffe hat schon ' + SP.WUP_MAX + ' davon'); SP.audio.play('error'); return; }
+    const hit = slot >= 0 && SP.save.slots[slot] === k, r = SP.act.applyUp(k, u, slot);
+    if (r.ok) { sel = 'w|' + r.key; selSlot = hit ? slot : -1; toast(SP.WUP[u].short + ' in ' + wname(k) + ' eingebaut'); SP.audio.play('install'); }
+  }
+  /* Meldet das Ergebnis einer Fusion (SP.act.fuse / fusePair); f = belegte Waffenplätze davor.
+     Fusion kostet keine Credits – Geld kosten nur die Basiswaffen. */
+  function fused(r, f) {
+    if (!r.ok) { toast('Fusion nicht möglich'); SP.audio.play('error'); return; }
+    SP.audio.play('fuse', { delay: 0.12 });
+    sel = 'w|' + r.key; toast('Fusion erfolgreich: ' + SP.MODULES[r.id].name + ' Stufe ' + r.lvl + emptied(f));
+  }
   Object.assign(A, {
-    buyW: function (id) {
-      const d = SP.MODULES[id];
-      if (!d || d.from || d.unlock > SP.completedCount() || !pay(d.price)) return;
-      SP.invAdd(id, 1, 1); toast(d.name + ' gekauft'); changed();
-    },
-    upWcool: function (i) {
-      const wc = SP.save.ships[SP.save.ship].wcool, l = wc[+i];
-      if (!l || l >= SP.EQ_MAX_LVL || !pay(SP.wcoolUpCost(l))) return;
-      wc[+i]++; toast('Waffenkühler auf Stufe ' + (l + 1)); changed();
-    },
-    buyWcool: function (i) {
-      const wc = SP.save.ships[SP.save.ship].wcool;
-      if (wc[+i] || !pay(SP.WCOOL.price)) return;
-      wc[+i] = 1; toast('Waffenkühler eingebaut'); changed();
-    },
+    buyW: function (id) { if (bought(SP.act.buyWeapon(id))) toast(SP.MODULES[id].name + ' gekauft'); },
+    upWcool: function (i) { const r = SP.act.upWcool(+i); if (bought(r)) toast('Waffenkühler auf Stufe ' + r.lvl); },
+    buyWcool: function (i) { if (bought(SP.act.buyWcool(+i))) toast('Waffenkühler eingebaut'); },
     selW: function (k) { sel = sel === 'w|' + k && selSlot < 0 ? null : 'w|' + k; selSlot = -1; UI.render(); },
     selS: function (i) {   // Waffe über ihren Platz antippen: die Auswahl merkt sich den Platz
       const k = SP.save.slots[+i];
@@ -269,57 +280,35 @@
       UI.render();
     },
     selU: function (u) { sel = sel === 'u|' + u ? null : 'u|' + u; selSlot = -1; UI.render(); },
-    equipW: function (k) { if (SP.equip(k)) { changed(); SP.audio.play('equip'); } else { toast('Kein freier Waffenplatz – erst einen Platz leeren'); SP.audio.play('error'); } },
-    equipCo: function (k) { if (SP.equipCo(k)) { changed(); SP.audio.play('equip'); } },
-    clearSlot: function (i) { SP.save.slots[+i] = null; changed(); },
-    clearCo: function () { SP.clearCo(); changed(); },
-    /* Steckt ein verbrauchtes Exemplar in einem Platz, setzt SP.merge/split/fuse das Ergebnis dorthin; reicht das
-       Ergebnis nicht für alle frei gewordenen Plätze (oder wird zerlegt), sagt es die Meldung. */
-    merge: function (a, el, b) {
-      const p = SP.parseKey(a), f = filled(), nk = SP.merge(a, b);
-      if (!nk) { toast('Dafür braucht es zwei gleiche Waffen derselben Stufe'); SP.audio.play('error'); return; }
-      SP.audio.play('merge');
-      sel = 'w|' + nk; toast(SP.MODULES[p.id].name + ' Stufe ' + (p.lvl + 1) + ' hergestellt' + emptied(f)); changed();
-    },
-    split: function (k) { const p = SP.parseKey(k); if (SP.split(k)) { sel = 'w|' + SP.key(p.id, p.lvl - 1); changed(); SP.audio.play('split'); } },
-    unfuse: function (k) { const f = filled(); if (SP.unfuse(k)) { sel = null; toast(wname(k) + ' zerlegt' + emptied(f)); changed(); SP.audio.play('split'); } },
-    /* slot = Platz, dessen Exemplar gemeint ist (Ziehen auf einen Platz). Über den Knopf im Detailfeld (el) gilt der
-       gewählte Platz; ohne gewählten Platz ein freies Exemplar. */
-    upAdd: function (arg, el, slot) {
-      const i = arg.indexOf('|'), u = arg.slice(0, i), k = arg.slice(i + 1), p = SP.parseKey(k);
-      if (slot == null) slot = el ? selSlot : -1;
-      if (!SP.save.ups[u]) { toast('Kein ' + SP.WUP[u].name + ' im Inventar'); SP.audio.play('error'); return; }
-      if (p && p[u] >= SP.WUP_MAX) { toast('Diese Waffe hat schon ' + SP.WUP_MAX + ' davon'); SP.audio.play('error'); return; }
-      const hit = slot >= 0 && SP.save.slots[slot] === k, nk = SP.applyUp(k, u, slot);
-      if (nk) { sel = 'w|' + nk; selSlot = hit ? slot : -1; toast(SP.WUP[u].short + ' in ' + wname(k) + ' eingebaut'); changed(); SP.audio.play('install'); }
-    },
-    upDel: function (arg, el) {
-      const i = arg.indexOf('|'), k = arg.slice(i + 1), slot = el ? selSlot : -1, hit = slot >= 0 && SP.save.slots[slot] === k;
-      const nk = SP.removeUp(k, arg.slice(0, i), slot);
-      if (nk) { sel = 'w|' + nk; selSlot = hit ? slot : -1; changed(); SP.audio.play('remove'); }
+    equipW: function (k) { if (SP.act.equip(k).ok) SP.audio.play('equip'); else { toast('Kein freier Waffenplatz – erst einen Platz leeren'); SP.audio.play('error'); } },
+    equipCo: function (k) { if (SP.act.equip(k, SP.CO_SLOT).ok) SP.audio.play('equip'); },
+    clearSlot: function (i) { SP.act.unequip(+i); },
+    clearCo: function () { SP.act.unequip(SP.CO_SLOT); },
+    merge: function (k) { mergeKeys(k); },
+    split: function (k) { const r = SP.act.split(k); if (r.ok) { sel = 'w|' + r.key; SP.audio.play('split'); } },
+    unfuse: function (k) { const f = filled(); if (SP.act.unfuse(k).ok) { sel = null; toast(wname(k) + ' zerlegt' + emptied(f)); SP.audio.play('split'); } },
+    /* Knöpfe im Detailfeld ("upgrade|waffe"): gemeint ist das Exemplar im gewählten Platz, ohne gewählten Platz ein freies. */
+    upAdd: function (arg) { const i = arg.indexOf('|'); addUp(arg.slice(0, i), arg.slice(i + 1), selSlot); },
+    upDel: function (arg) {
+      const i = arg.indexOf('|'), k = arg.slice(i + 1), hit = selSlot >= 0 && SP.save.slots[selSlot] === k;
+      const r = SP.act.removeUp(k, arg.slice(0, i), selSlot);
+      if (r.ok) { sel = 'w|' + r.key; selSlot = hit ? selSlot : -1; SP.audio.play('remove'); }
     },
     /* Fusion zweier bestimmter Waffen (Ziehen und Ablegen) */
     fusePair: function (a, b) {
-      const pa = SP.parseKey(a), pb = SP.parseKey(b), id = SP.fusionOf(pa.id, pb.id);
-      if (!id) { toast(SP.MODULES[pa.id].name + ' und ' + SP.MODULES[pb.id].name + ' lassen sich nicht fusionieren'); SP.audio.play('error'); return; }
-      if (pa.lvl !== pb.lvl) { toast('Fusion braucht zwei Waffen derselben Stufe'); SP.audio.play('error'); return; }
-      fused(id, pa.lvl, a, b);
+      const pa = SP.parseKey(a), pb = SP.parseKey(b), f = filled(), r = SP.act.fusePair(a, b);
+      if (r.why === 'nofusion') { toast(SP.MODULES[pa.id].name + ' und ' + SP.MODULES[pb.id].name + ' lassen sich nicht fusionieren'); SP.audio.play('error'); return; }
+      if (r.why === 'level') { toast('Fusion braucht zwei Waffen derselben Stufe'); SP.audio.play('error'); return; }
+      fused(r, f);
     },
+    /* Rezept antippen: stellt die Fusion auf der höchsten möglichen Stufe her. Fehlen die Zutaten, geschieht nichts. */
     fuse: function (id) {
-      const d = SP.has(SP.MODULES, id) && SP.MODULES[id], lvl = d && d.from ? SP.fuseLevel(id) : 0;
-      if (lvl) fused(id, lvl);
-    },
-
+      const d = SP.has(SP.MODULES, id) && SP.MODULES[id];
+      if (!d || !d.from || !SP.fuseLevel(id)) return;
+      const f = filled();
+      fused(SP.act.fuse(id), f);
+    }
   });
-  /* Fusion kostet keine Credits – Geld kosten nur die Basiswaffen. */
-  function fused(id, lvl, ka, kb) {
-    const d = SP.MODULES[id], f = filled();
-    const nk = SP.fuse(id, lvl, ka, kb);
-    if (!nk) { toast('Fusion nicht möglich'); SP.audio.play('error'); return false; }
-    SP.audio.play('fuse', { delay: 0.12 });
-    sel = 'w|' + nk; toast('Fusion erfolgreich: ' + d.name + ' Stufe ' + lvl + emptied(f)); changed();
-    return true;
-  }
 
   initDrag();
 })();
