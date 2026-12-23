@@ -141,7 +141,8 @@
       if (e.aimT < 1.0) { if (!p.dead) e.x += Math.max(-120 * dt, Math.min(120 * dt, p.x - e.x)); }
       else if (e.aimT >= 1.45) { e.mode = 1; e.vy = 120; }
     },
-    /* Elster: holt sich das nächste kleine Upgrade, flieht damit nach oben; ohne Beute kreist sie und zieht dann ab */
+    /* Elster: holt sich das nächste kleine Upgrade, flieht damit nach oben; ohne Beute kreist sie und zieht dann ab.
+       Sie nimmt nur, was noch im Flug liegt – nie Besitz –, und nichts geht verloren: abgeschossen oder entkommen lässt sie es zurück. */
     thief: function (e, dt, d) {
       const S = G.S, L = e.loot;
       let tx = W / 2 + Math.sin(e.t * 1.3 + e.x0) * 130, ty = 120 + Math.sin(e.t * 2.1) * 40, v = d.speed;
@@ -155,7 +156,10 @@
       const dx = tx - e.x, dy = ty - e.y, l = Math.sqrt(dx * dx + dy * dy) || 1, k = Math.min(1, 3 * dt);
       e.sx = (e.sx || 0) + (dx / l * v - (e.sx || 0)) * k; e.sy = (e.sy || 60) + (dy / l * v - (e.sy || 60)) * k;
       e.x += e.sx * dt; e.y += e.sy * dt;
-      if (e.y < -45 && e.t > 2) { e.dead = true; e.gone = true; }
+      if (e.y < -45 && e.t > 2) {   // entkommen: die Beute bleibt zurück und fällt von oben wieder ins Bild
+        e.dead = true; e.gone = true;
+        if (L) { S.pickups.push({ type: L.type, x: Math.max(20, Math.min(W - 20, e.x)), y: -20, t: 0 }); e.loot = null; }
+      }
     },
     /* Koppler: Paar mit Lichtbogen; dreht sich langsam umeinander und sinkt. Fällt einer, stürzt der andere ab. */
     pair: function (e, dt, d) {

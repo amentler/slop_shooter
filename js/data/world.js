@@ -35,7 +35,7 @@
        (sitzt auf einer Gangwand oder Waffenplattform, dreht das Rohr zum Spieler und feuert in Rohrrichtung). */
     meteor:      { name: 'Meteorit',   hp: 26, r: 20, speed: 70,  ai: 'rock',    credits: 2,  color: '#ffa45a', solid: 'rock' },
     geschuetz:   { name: 'Geschütz',   hp: 60, r: 12, speed: 0,   ai: 'turret',  credits: 22, color: '#ff5a4d', solid: 'turret', gun: { every: 2.4, speed: 165, turn: 2.2 } },
-    /* Elster: Diebin. Fliegt zum nächsten kleinen Upgrade, greift es und flieht nach oben; abgeschossen gibt sie es zurück (nie Waffen). */
+    /* Elster: Diebin. Fliegt zum nächsten kleinen Upgrade, greift es und flieht nach oben; abgeschossen oder entkommen lässt sie es zurück (nie Waffen). */
     elster:      { name: 'Elster',     hp: 26, r: 15, speed: 125, ai: 'thief',   credits: 24, color: '#cfd6ff' },
     /* Koppler: zwei Knoten, dazwischen ein Lichtbogen (on Sekunden an, off aus); fällt einer, stürzt der andere harmlos ab. */
     koppler:     { name: 'Koppler',    hp: 32, r: 13, speed: 50,  ai: 'pair',    credits: 18, color: '#3da5ff', arc: { on: 2.2, off: 1.4, gap: 128, dmg: 12 }, hit: { stun: 0.4 } },

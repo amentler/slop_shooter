@@ -178,7 +178,7 @@ Gebaut sind heute diese Typen. [V] Das Leben ist der Grundwert vor dem Faktor de
 | Stachel | 10 | 12 | richtet sich oben aus, rastet ein und stürzt senkrecht herab |
 | Meteorit (zerstörbar) | 26 | 2 | Teil eines Meteoritenfelds; Leben hängt von der Größe ab |
 | Geschütz | 60 | 22 | sitzt auf Gangwand oder Waffenplattform und dreht das Rohr zum Schiff |
-| Elster | 26 | 24 | stiehlt kleine Upgrades und flieht nach oben; gibt sie beim Abschuss zurück |
+| Elster | 26 | 24 | stiehlt kleine Upgrades und flieht nach oben; nimmt nie Besitz und lässt die Beute immer zurück: beim Abschuss sofort, beim Entkommen fällt sie von oben wieder ins Bild |
 | Hüter | 34 | 26 | hält sich hinten und schützt die drei nächsten Gegner |
 | Koppler | 32 | 18 | Paar mit Lichtbogen dazwischen; fällt einer, stürzt der andere ab |
 | Netzknoten | 9 | 1 | nur bei Arachne: hält die Fäden des Netzes |
