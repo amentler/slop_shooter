@@ -51,9 +51,20 @@
     });
     window.addEventListener('keyup', function (e) { keys[e.code] = false; });
     document.addEventListener('visibilitychange', function () {
-      if (document.hidden && S && !S.ended && !paused) G.setPaused(true);
+      if (document.hidden) { bank(); if (S && !S.ended && !paused) G.setPaused(true); }
     });
+    window.addEventListener('pagehide', bank);
   };
+
+  /* Schreibt die im laufenden Flug eingesammelten Credits gut, ohne Prämie: bei Abbruch, Neustart und wenn die Seite
+     verlassen oder verdeckt wird. S.paid hält fest, was schon auf dem Konto ist – Weiterspielen, wiederholtes Sichern und
+     das Missionsende (finish) zählen nichts doppelt. Testgelände und Entwicklerläufe (SP.saveReadonly) bleiben außen vor. */
+  function bank() {
+    if (!S || S.test || S.ended || SP.saveReadonly || S.credits <= S.paid) return;
+    const n = S.credits - S.paid;
+    S.paid = S.credits;
+    SP.act.bankCredits(n);
+  }
 
   /* Größe neu bestimmen; das Ziel des Schiffs bleibt im Feld, ein stehendes Bild wird neu gezeichnet. */
   function resize() {
@@ -97,6 +108,7 @@
   sys.auto = function () { return simulating || pilot; };   // Zeitraffer oder Simulations-Pilot: aufladende Waffen lösen selbst aus
 
   G.start = function (idx) {
+    bank();   // Neustart aus der Pause: der alte Flug endet hier
     const test = idx === 'test';
     const save = SP.save, L = test ? TESTLVL : SP.LEVELS[idx], st = SP.shipStats(save.ship);
     const queue = sys.buildQueue(L);
@@ -106,7 +118,7 @@
       idx: idx, L: L, st: st, ship: SP.SHIPS[save.ship], shipId: save.ship,
       test: test, weapons: test ? SP.loadout(testKeys(), st, testCoKey(), null, save.ship, true) : SP.shipLoadout(st), extra: {}, loot: [], queue: queue, qi: 0, t: 0,
       enemies: [], pb: [], eb: [], texts: [], beams: [],
-      boss: null, bossSpawned: false, credits: 0, kills: 0,
+      boss: null, bossSpawned: false, credits: 0, paid: 0, kills: 0,   // credits = im Flug eingesammelt, paid = davon schon gutgeschrieben (bank)
       over: null, overT: 0, ended: false, shake: 0, banner: null,
       up: Object.keys(SP.PICKUPS).reduce(function (o, k) { o[k] = 0; return o; }, {}),
       pickups: [], coins: [], wings: [], wingT: 0, dropT: rand(6, 10), maxShield: st.shield, crit: st.crit, spT: 1, spK: 0,
@@ -125,7 +137,7 @@
     for (let i = 0; i < (test ? 0 : save.wing); i++) S.wings.push({ x: W / 2, y: V.H - 80 });
     sys.weaponButtons(); sys.hud(true);
   };
-  G.stop = function () { cancelAnimationFrame(raf); S = G.S = null; paused = false; SP.audio.pause(false); SP.audio.music('menu'); };
+  G.stop = function () { bank(); cancelAnimationFrame(raf); S = G.S = null; paused = false; SP.audio.pause(false); SP.audio.music('menu'); };
   G.setPaused = function (v) {
     if (!S || S.ended) return;
     paused = v; drag = null;
@@ -141,7 +153,7 @@
     const win = S.over === 'win';
     S.ended = true;
     if (win) { for (const m of S.coins) S.credits += m.v; S.coins.length = 0; }   // nach dem Sieg geht keine Münze verloren
-    const end = SP.act.missionEnd({ idx: S.idx, win: win, credits: S.credits });   // Credits, Prämie, Erstbonus, Abschluss und Freischaltung
+    const end = SP.act.missionEnd({ idx: S.idx, win: win, credits: S.credits - S.paid });   // Credits (was bank() schon gutgeschrieben hat, zählt nicht noch einmal), Prämie, Erstbonus, Abschluss und Freischaltung
     SP.audio.play(win ? 'win' : 'lose'); SP.audio.music('menu');
     /* earned = im Flug eingesammelt; reward = Prämie, first = Bonus für den ersten Abschluss (0, wenn schon abgeschlossen),
        bonus = beides zusammen (für Anzeigen, die nur eine Zeile kennen) */

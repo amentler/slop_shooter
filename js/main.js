@@ -619,6 +619,32 @@
     ok('R Zusammenstoß: zerstört den Gegner auch in den 0,35 s nach einem Treffer, dann ohne Schaden; Boss und god=1 unberührt', rm1.dead && rm1.lost > 0 && near(rm1.hitT, 0.35) && rm2.dead && near(rm2.lost, 0) && !rm3.dead && near(rm3.lost, 0) && !rm4.dead && near(rm4.lost, 0));
     clear({ 'pistole:1': 1 }); s.completed = {}; s.credits = SP.MODULES.lader.price;
     ok('R Kanone ist ohne abgeschlossene Mission kaufbar', SP.MODULES.lader.unlock === 0 && act.buyWeapon('lader').ok && n('lader:1') === 1 && s.credits === 0);
+    /* R: Credits aus dem Flug bleiben bei Abbruch, Neustart und Verlassen der Seite, jeweils genau einmal */
+    {
+    const keepRo = SP.saveReadonly, keepPersist = SP.persist;
+    let saves = 0;
+    SP.persist = function () { saves++; return true; };   // der echte Speicher bleibt unberührt
+    try {
+      SP.saveReadonly = false; s.ship = 'vanguard'; s.completed = {}; s.credits = 100;
+      const G = SP.game, S0 = function () { return G.dev().S; }, hide = function () { window.dispatchEvent(new Event('pagehide')); };
+      G.start(0); S0().credits = 500; G.stop();
+      const c1 = s.credits === 600 && saves === 1 && !s.completed[SP.LEVELS[0].id]; G.stop();
+      G.start(0); S0().credits = 40; G.start(0);
+      const c2 = s.credits === 640 && S0().credits === 0; G.stop();
+      ok('R Abbruch und Neustart: eingesammelte Credits werden genau einmal gutgeschrieben, ohne Prämie', c1 && c2 && s.credits === 640);
+      G.start(0); S0().credits = 30; saves = 0; hide(); hide();
+      const c3 = s.credits === 670 && saves === 1;
+      S0().credits = 50; Object.defineProperty(document, 'hidden', { value: true, configurable: true });
+      document.dispatchEvent(new Event('visibilitychange')); delete document.hidden; document.dispatchEvent(new Event('visibilitychange'));
+      const c4 = s.credits === 690 && G.isPaused(); G.setPaused(false);
+      S0().credits = 60; S0().over = 'lose'; S0().overT = 0; G.dev().update(1 / 60);
+      const c5 = s.credits === 700 && S0().ended; hide(); G.stop();
+      ok('R Seite verlassen im Flug: sofort gesichert, Weiterspielen und Missionsende zählen nichts doppelt', c3 && c4 && c5 && s.credits === 700);
+      G.start('test'); S0().credits = 9; hide(); G.stop();
+      SP.saveReadonly = true; G.start(0); S0().credits = 9; hide(); G.stop();
+      ok('R Testgelände und Entwicklerläufe schreiben nichts gut', s.credits === 700);
+    } finally { SP.saveReadonly = keepRo; SP.persist = keepPersist; document.getElementById('overlay').className = ''; document.getElementById('overlay').innerHTML = ''; }
+    }
     /* Platzregel: leichte Fassungen (Ausleger der Aegis = Einträge 3 und 4) tragen keine aufladende Waffe */
     if (!s.ships.aegis) SP.newShip('aegis');
     clear({ 'lader:1': 1, 'pistole:1': 3, 'laser:1': 1 }, 'aegis'); was = snap();
