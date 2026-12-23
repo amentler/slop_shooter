@@ -159,6 +159,7 @@
     c.setTransform(V.scale, 0, 0, V.scale, sx * V.scale, sy * V.scale);
 
     gfx.drawBg(c, t);          // Nebel + Sterne (Parallax)
+    gfx.leucht.grund();
     gfx.drawTerrain(c);
     FX.drawBodies(c);          // Hüllen zerstörter Gegner (js/gfx/deaths.js), unter allem Lebenden
     gfx.drawEnemies(c, t);
