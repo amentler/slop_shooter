@@ -36,7 +36,7 @@ $aegis = "ship=aegis&mods=supernova,photonenfaecher,napalm,kugelhagel,breit"
 $liste = @(
   @("selbsttest",       "?selftest=1", "900,900", "selftest", ""),
   @("sim-m1",           "?test=0&sim=300&god=2&seed=1", "520,900", "win", ""),
-  @("sim-m2",           "?test=1&ship=corsair&mods=welle_rakete_drohne,gewehr_laser_rakete,kanone_welle,drohne&co=rail&eq=boost:2,gen:2,cooler:1&wcool=2&sim=400&god=1&seed=1", "520,900", "win", ""),
+  @("sim-m2",           "?test=1&ship=corsair&mods=welle_drohne,gewehr_laser_drohne,kanone_welle,streu_lader&co=rail&eq=boost:2,gen:2,cooler:1&wcool=2&sim=400&god=1&seed=1", "520,900", "win", ""),
   @("sim-m3",           "?test=2&$aegis&sim=400&god=1&seed=1", "520,900", "win", ""),
   @("sim-m4",           "?test=3&$aegis&sim=600&god=1&seed=1", "520,900", "win", ""),
   @("sim-m5",           "?test=4&$aegis&sim=600&god=1&seed=1", "520,900", "win", ""),
@@ -44,14 +44,14 @@ $liste = @(
   @("sim-testgelaende", "?test=test&mods=prisma,flamme,blase_drohne&sim=20&seed=1", "900,900", "laeuft", ""),
   @("audiotest",        "?audiotest=1", "900,900", "audio", ""),
   @("hangar",           "?view=hangar&credits=9999", "900,1400", "ansicht", ""),
-  @("werkstatt",        "?view=werkstatt&mods=laser,streu:2,welle_rakete&ups=3&credits=5000&sel=w%7Claser:1", "900,1400", "ansicht", ""),
+  @("werkstatt",        "?view=werkstatt&mods=laser,streu:2,welle_drohne&ups=3&credits=5000&sel=w%7Claser:1", "900,1400", "ansicht", ""),
   @("kampagne",         "?view=kampagne", "520,900", "ansicht", ""),
   @("spielstand",       "?view=spielstand", "520,900", "ansicht", ""),
   @("startseite",       "", "520,900", "ansicht", "")
 )
 if ($file) {
   $liste += , @("datei-selbsttest", "?selftest=1", "900,900", "selftest", $fileBase)
-  $liste += , @("datei-werkstatt",  "?view=werkstatt&mods=laser,streu:2,welle_rakete&ups=3&credits=5000", "900,1400", "ansicht", $fileBase)
+  $liste += , @("datei-werkstatt",  "?view=werkstatt&mods=laser,streu:2,welle_drohne&ups=3&credits=5000", "900,1400", "ansicht", $fileBase)
 }
 # Dieser Lauf wird ein zweites Mal gerechnet; der Titel muss derselbe sein (Zeitraffer wiederholbar).
 $doppelt = @("sim-m5")

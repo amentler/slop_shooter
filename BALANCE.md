@@ -298,8 +298,8 @@ Ausgaben bis zum Endzustand:
 | Geräte der Aegis und ihre Aufwertungen | ca. 34.000 |
 | Waffenkühler für fünf Plätze mit Aufwertungen | ca. 10.000 |
 | Ausbau von Vanguard und Corsair unterwegs | ca. 15.000–25.000 |
-| Fusionsgebühren, gekaufte Waffen | ca. 10.000 |
-| Summe | ca. 138.000–156.000 |
+| Gekaufte Basiswaffen (Fusion kostet seit dem Waffenpaket nichts mehr; vorher mit Gebühren ca. 10.000) | ca. 5.000 (geschätzt) |
+| Summe | ca. 133.000–151.000 |
 
 Das geht knapp auf: Wer alles will (auch die Phantom für 5000), muss einzelne Missionen ein weiteres Mal fliegen. Das ist
 gewollt – Geld soll bis zum Schluss etwas bedeuten. Vorher blieben dem guten Spieler nach sechs Missionen rund 20.000 Credits
@@ -371,3 +371,46 @@ der Zahl der Etappen wachsen.
   `SP.WUP.crit.per` statt gegen die feste Zahl 0,05.
 - `tools\pruefen.ps1`: alle 14 Prüfungen ohne Fehler, alle sechs Missionen im Zeitraffer gewonnen. Die acht Abweichungen
   (Fingerabdruck und Zeitraffer-Titel) folgen aus den geänderten Werten; `tools\soll.txt` ist neu geschrieben.
+
+## 11. Waffenpaket: Tempo, Wendigkeit, Scharfschützengewehr, Kanone und Superwaffen, ohne Raketen
+
+Geänderte Werte (alle in `js/data/`):
+
+- `SP.ENEMY_SPEED` 1,05: alle normalen Gegner 5 % schneller (nicht Bosse, Gegnergeschosse, Gelände).
+- Attribut Wendigkeit: +15 % je Stufe, Manöverdüse verstärkt es je Gerätestufe; Höchstwert `SP.AGILE_MAX` 4.
+- Fusion kostet nichts (`SP.FUSE_FEE` entfällt).
+- Streulauf (`SP.STREU`): je Waffenstufe +2 Geschosse, höchstens 15; Schaden und Hitze je Salve unverändert.
+- Grundsatz Schaden je Treffer: Geschickwaffe > selbst ausrichtend > zielsuchend.
+  - Pistole: 37 Schaden bei 1,11 Schüssen/s (vorher 10 bei 3/s); DPS 31,5 → 43,1, Hitze 5,1/s unverändert. In Mission 1
+    reicht ein Treffer für Drohne (7), Jäger (20), Kamikaze (10) und Schütze (36); der Panzer (110) braucht drei.
+  - Scharfschützengewehr: 45 Schaden bei 0,6/s, zielt im Umkreis 200 (`SP.AIM.radius`); DPS 39,1 → 28,4, Hitze 5,3 → 4,1/s.
+  - Zielsuchende Geschosse `SP.HOMING_DMG` 0,7 → 0,55; selbst ausrichtende Strahlen und Flammen `SP.AIMING_DMG` 0,7;
+    Explosionsradius zielsuchender Geschosse × 0,75.
+- Kanone (Kennung `lader`): 120 Schaden alle 2,6 s, von Hand ausgelöst; DPS bei perfektem Auslösen 49,1, Hitze 6,6/s.
+- Superwaffen (`SP.TRAITS.base.lader`): Ladung = Schaden der Automatik-Waffe über die Ladezeit × 1,25; Ladezeit
+  3 s × Wurzel der Stärke (2,4–6 s); Hitze der Ladung = 0,8 × Hitze der Automatik in der Ladezeit, fällt beim Auslösen an.
+  Ausbaustufen ab Waffenstufe 4 und 7 (größer, mehr Geschosse, größere Explosion, längerer Strahl, Nachexplosionen, Brand;
+  Ladezeit × 1,15 / 1,3, Hitze × 1,15 / 1,3).
+- Raketen entfallen; Explosivgeschosse (Energieblase + Flammenwerfer) übernehmen die Rolle des Sprengkopfs.
+- Vanguard hat keine Schiffsfähigkeit mehr (Nova-Salve ist die Superwaffe aus Kanone und Streulauf).
+
+Stufe 1, Vanguard (DPS / Hitze je s): Pistole 43,1 / 5,1 · Schnellfeuer 37,1 / 9,7 · Scharfschützengewehr 28,4 / 4,1 ·
+Streulauf 56,7 / 15,3 · Laser 39,4 / 9,0 · Energieblase 40,3 / 6,7 · Flammenwerfer 47,3 / 9,0 · Wellenlauf 34,8 / 6,6 ·
+Suchdrohnen 18,7 / 3,6 · Kanone 49,1 / 6,6 · Nova-Salve 70,9 / 12,2 · Laserkanone 49,2 / 7,2 · Explosivgeschosse 50,9 / 6,3.
+Fusionen unter der stärksten Zutat: 42 von 120 (vorher 40), alles erzeugte Fusionen mit Zielsuche.
+
+Versuche bis zum Sieg (20 Zufallsreihen, höchstens 8 Versuche; Simulations-Pilot löst geladene Waffen selbst aus):
+
+| Spieler | vorher M1–M6 | nachher M1–M6 |
+|---|---|---|
+| gut | 1,0 / 1,0 / 1,0 / 1,0 / 1,0 / 1,0 | 1,0 / 1,0 / 1,0 / 1,0 / 1,0 / 1,0 |
+| gut, kauft nichts | 1,0 / 1,0 / 1,0 / 1,0 / 1,0 / 1,0 | 1,0 / 1,0 / 1,0 / 1,0 / 1,0 / 1,1 |
+| schwach B | 1,0 / 1,1 / 1,5 / 1,3 / 1,3 / 1,5 | 1,0 / 1,1 / 1,8 / 1,2 / 1,4 / 1,7 |
+| schwach A | 1,0 / 1,1 / 2,1 / 1,7 / 2,2 / 4,3 | 1,0 / 1,1 / 1,8 / 1,3 / 2,2 / 2,7 |
+| schwach, kauft | 1,0 / 1,0 / 1,0 / 1,0 / 1,0 / 1,0 | 1,0 / 1,0 / 1,1 / 1,0 / 1,0 / 1,0 |
+
+Nicht durchgehend gleich gut oder besser: „schwach B" braucht in Mission 3 und 6 etwas mehr Versuche (1,5 → 1,8 und
+1,5 → 1,7), „schwach A" deutlich weniger (Mission 6: 4,3 → 2,7). Ursachen zusammen: Gegner 5 % schneller, die Vanguard
+ohne Nova-Salve, die langsamere Pistole gegen Schwärme. Ein Gegenversuch mit schnellerer Pistole (1,2/s) brachte keine
+Verbesserung; die Unterschiede liegen im Rauschen von 20 Zufallsreihen. Die Abschnitte 3 bis 6 oben beschreiben den Stand
+vor diesem Paket (dort stehen noch Raketen und die Fusionsgebühr).

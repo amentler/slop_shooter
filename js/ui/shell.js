@@ -8,7 +8,7 @@
   const isTouch = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
   const $ = function (id) { return document.getElementById(id); };
   const TITLES = { kampagne: 'Kampagne', hangar: 'Hangar', werkstatt: 'Werkstatt', spielstand: 'Spielstand' };
-  const FORMS = { bullet: 'Projektil', orb: 'Energieblase', flame: 'Flammenwerfer', beam: 'Strahl' };
+  const FORMS = { bullet: 'Projektil', orb: 'Energieblase', flame: 'Flammen', beam: 'Strahl' };
 
   function screen(id) {
     document.querySelectorAll('.screen').forEach(function (el) { el.classList.toggle('on', el.id === 'scr-' + id); });
@@ -64,9 +64,10 @@
     if (w.pierce > 0) fx.push(w.pierce > 50 ? 'durchdringt alles' : 'Durchschlag ' + w.pierce);
     if (w.burn > 0) fx.push('Brand ' + num(w.burn) + '/s');
     if (w.explode > 0 && w.form !== 'flame' && w.form !== 'beam') fx.push('Explosion ' + w.explode);
-    if (w.rocket) fx.push('Rakete');
     if (w.wave) fx.push(w.form === 'beam' ? 'schwenkt' : 'Wellenbahn');
     if (w.homing || (w.aim && !/^Co: /.test(w.name))) fx.push('zielsuchend');
+    if (w.aimR) fx.push('zielt selbst im Umkreis ' + w.aimR);
+    if (w.charge) fx.push('lädt ' + num(1 / w.rate, 1) + ' s auf, Auslösen von Hand' + (w.salvo > 1 ? ' · Salve aus ' + w.salvo : '') + (w.burst ? ' · Strahl ' + num(w.burst, 1) + ' s' : '') + (w.after ? ' · ' + w.after + ' Nachexplosionen' : ''));
     return FORMS[w.form] + ' · Schaden ' + num(w.dmg, 1) + ' · ' + num(w.rate, 1) + '/s' + (w.count > 1 ? ' · ' + w.count + ' Geschosse' : '') +
       ' · DPS ' + num(w.dps) + ' · Hitze ' + num(w.heat, 1) + '/s' + (fx.length ? ' · ' + fx.join(' · ') : '');
   }
@@ -115,8 +116,8 @@
                : btn('buyShip', id, cr(x.price), 'pri', s.credits < x.price)) + '</div>';
       }).join('') + '</div>';
 
-      h += '<div class="card"><h3>' + d.skill.name + ' <span class="dim">· ' + num(st.cd, 1) + ' s</span></h3><p>' + d.skill.desc + '</p>' +
-        '<p class="dim">Hülle ' + Math.round(st.hull) + ' · Schild ' + Math.round(st.shield) + ' (+' + num(st.regen, 1) + '/s) · Tempo ' + Math.round(st.speed) +
+      h += '<div class="card">' + (d.skill ? '<h3>' + d.skill.name + ' <span class="dim">· ' + num(st.cd, 1) + ' s</span></h3><p>' + d.skill.desc + '</p>' : '<h3>Keine Schiffsfähigkeit</h3><p>Dafür drei Waffenplätze für Superwaffen: Kanone mit einer anderen Waffe fusionieren und im Flug per Knopf auslösen.</p>') +
+        '<p class="dim">Hülle ' + Math.round(st.hull) + ' · Schild ' + Math.round(st.shield) + ' (+' + num(st.regen, 1) + '/s) · Tempo ' + Math.round(st.speed) + ' · Wendigkeit ×' + num(st.agility, 2) +
         ' · Krit ' + Math.round(st.crit * 100) + ' % · Kühlung ' + num(st.cool, 1) + '/s</p><p class="dim">' + energyText(st, SP.shipLoadout(st)) + '</p>' +
         '<p class="dim">Wingmen: ' + s.wing + '/' + SP.WING_MAX + ' – dauerhaft, kommen als seltener Drop im Flug und begleiten jedes Schiff.</p></div>';
 
@@ -125,11 +126,11 @@
         ' % der Grundwirkung stärker. Booster, Schild, Reparatur und Waffenkühler brauchen Energie.</p>' +
         SP.EQ_KINDS.map(function (k) {
           const e = SP.EQUIP[k], max = d[SP.EQ_SLOT[k]], have = eq[k], lv = s.ships[sel].eqLvl[k], base = k === 'boost' || k === 'shield' || k === 'gen';
-          const at = e.attr && SP.ATTRS.filter(function (a) { return a.id === e.attr; })[0];
           let pips = base ? '<i class="on base" title="Basisgerät"></i>' : '', devs = '';
           for (let i = 0; i < max; i++) pips += '<i class="' + (i < have ? 'on' : '') + '"></i>';
           for (let i = 0; i < have; i++) {   // je eingebautem Gerät: Stufe, Wirkung, Aufwertung
             const l = lv[i], top = l >= SP.EQ_MAX_LVL, cost = top ? 0 : SP.eqUpCost(k, i, l);
+            const at = SP.ATTRS.filter(function (a) { return a.id === SP.eqAttr(k, i); })[0];   // Attribut, das dieses Gerät verstärkt
             const eff = function (n) {
               if (at) return '+' + pct(at.per * SP.EQ_STEP * n) + ' % ' + at.name + ' je Attributstufe';
               if (k === 'repair') return num(e.rate * (1 + e.per * (n - 1))) + ' ' + e.unit;
@@ -155,7 +156,7 @@
           const fill = Math.max(0, Math.min(1, pts / SP.ATTR_PTS - i));
           pips += '<i class="' + (fill >= 1 ? 'on' : '') + '">' + (fill > 0 && fill < 1 ? '<u style="width:' + Math.round(fill * 100) + '%"></u>' : '') + '</i>';
         }
-        return '<div class="row"><div class="grow"><b>' + a.name + '</b><span class="pips">' + pips + '</span><p class="dim">' + a.unit + ' je Stufe' + (amp(a.id) ? ' · mit Zusatzgeräten <b>' + (a.id === 'cd' ? '−' : '+') + pct(a.per * (1 + amp(a.id))) + ' %</b>' : '') + ' · ' +
+        return '<div class="row"><div class="grow"><b>' + a.name + '</b><span class="pips">' + pips + '</span><p class="dim">' + a.unit + ' je Stufe' + (a.note ? ' (' + a.note + ')' : '') + (amp(a.id) ? ' · mit Zusatzgeräten <b>' + (a.id === 'cd' ? '−' : '+') + pct(a.per * (1 + amp(a.id))) + ' %</b>' : '') + ' · ' +
           pts + '/' + SP.ATTR_MAX * SP.ATTR_PTS + ' Punkte</p></div>' +
           (max ? '<span class="ok">Max</span>' : btn('upAttr', a.id, cr(cost), '', s.credits < cost)) + '</div>';
       }).join('');
@@ -253,15 +254,15 @@
       /* Fusionsrezepte */
       const fusion = function (n) {
         return '<div class="inv">' + order.filter(function (id) { return SP.MODULES[id].from && SP.MODULES[id].from.length === n; }).map(function (id) {
-          const d = SP.MODULES[id], lvl = SP.fuseLevel(id), fee = SP.FUSE_FEE[n];
+          const d = SP.MODULES[id], lvl = SP.fuseLevel(id);
           const routes = SP.fusionRoutes(id).map(function (r) { return SP.MODULES[r[0]].name + ' + ' + SP.MODULES[r[1]].name; }).join('  oder  ');
-          return '<button class="tile shop' + (lvl ? '' : ' none') + '" style="--tint:' + d.color + '" data-act="fuse" data-arg="' + id + '"' + (lvl && s.credits >= fee ? '' : ' disabled') + ' title="' + d.name + ': ' + routes + '. ' + d.desc + '">' +
-            '<canvas class="wicon" data-k="' + id + ':1" width="96" height="96"></canvas><span class="t-name">' + d.name + '</span><span class="t-price">' + (lvl ? 'Stufe ' + lvl + ' ' + cr(fee) : 'Zutaten fehlen') + '</span></button>';
+          return '<button class="tile shop' + (lvl ? '' : ' none') + '" style="--tint:' + d.color + '" data-act="fuse" data-arg="' + id + '"' + (lvl ? '' : ' disabled') + ' title="' + d.name + ': ' + routes + '. ' + d.desc + '">' +
+            '<canvas class="wicon" data-k="' + id + ':1" width="96" height="96"></canvas><span class="t-name">' + d.name + '</span><span class="t-price">' + (lvl ? 'Stufe ' + lvl + ' möglich' : 'Zutaten fehlen') + '</span></button>';
         }).join('') + '</div>';
       };
-      h += '<h4>Fusion</h4><p class="dim pad">Zwei verschiedene Waffen derselben Stufe verschmelzen zu einer neuen Waffe dieser Stufe (' + cr(SP.FUSE_FEE[2]) + '). Die Zutaten werden verbraucht. ' +
+      h += '<h4>Fusion</h4><p class="dim pad">Zwei verschiedene Waffen derselben Stufe verschmelzen zu einer neuen Waffe dieser Stufe. Fusion kostet nichts – Geld kosten nur die Basiswaffen. Die Zutaten werden verbraucht. ' +
         'Leuchtende Rezepte sind mit dem Inventar gerade möglich; die Zutaten stehen im Hinweistext (Maus darüber halten).</p>' + fusion(2);
-      h += '<h4>Dreifach-Fusion</h4><p class="dim pad">Eine Fusion plus eine dritte Basiswaffe derselben Stufe (' + cr(SP.FUSE_FEE[3]) + ').</p>' + fusion(3);
+      h += '<h4>Dreifach-Fusion</h4><p class="dim pad">Eine Fusion plus eine dritte Basiswaffe derselben Stufe, ebenfalls kostenlos.</p>' + fusion(3);
       return h;
     },
 
@@ -542,13 +543,11 @@
     quit: function () { leave(); UI.show(lastIdx === 'test' ? 'menu' : 'kampagne'); },
     werkstatt: function () { leave(); UI.show('werkstatt'); }
   };
-  /* Fusion mit Gebühr: Die Gebühr wird erst abgebucht, wenn die Fusion gelungen ist; scheitert sie, kostet sie nichts. */
+  /* Fusion kostet keine Credits – Geld kosten nur die Basiswaffen. */
   function fused(id, lvl, ka, kb) {
-    const d = SP.MODULES[id], fee = SP.FUSE_FEE[d.from.length], f = filled();
-    if (!afford(fee)) return false;
+    const d = SP.MODULES[id], f = filled();
     const nk = SP.fuse(id, lvl, ka, kb);
-    if (!nk) { toast('Fusion nicht möglich – es wurde nichts abgebucht'); SP.audio.play('error'); return false; }
-    pay(fee);
+    if (!nk) { toast('Fusion nicht möglich'); SP.audio.play('error'); return false; }
     SP.audio.play('fuse', { delay: 0.12 });
     sel = 'w|' + nk; toast('Fusion erfolgreich: ' + d.name + ' Stufe ' + lvl + emptied(f)); changed();
     return true;

@@ -9,7 +9,7 @@
   const rand = function (a, b) { return a + Math.random() * (b - a); };
 
   let stage, cv, ctx, bl = [], scale = 1, cssScale = 1;
-  let S = null, raf = 0, last = 0, paused = false;
+  let S = null, raf = 0, last = 0, paused = false, simulating = false, bot = 28
   const keys = {};
   let drag = null;
   const stars = [];
@@ -120,6 +120,9 @@
     const vh = window.innerHeight || document.documentElement.clientHeight || 700;
     H = Math.max(600, Math.min(860, Math.round(W * vh / vw)));
     cssScale = Math.min(vw / W, vh / H);
+    /* Waffenknöpfe unten: Größe nach Bühnenbreite; das Schiff bleibt oberhalb (bot = Höhe des Knopfstreifens in Spieleinheiten) */
+    const wb = Math.max(38, Math.min(60, Math.floor(W * cssScale * 0.125)));
+    stage.style.setProperty('--wb', wb + 'px'); bot = Math.max(28, Math.round((wb + 26) / cssScale));
     stage.style.width = Math.floor(W * cssScale) + 'px';
     stage.style.height = Math.floor(H * cssScale) + 'px';
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -132,7 +135,7 @@
   }
   function clampTarget(p) {
     p.tx = Math.max(14, Math.min(W - 14, p.tx));
-    p.ty = Math.max(50, Math.min(H - 28, p.ty));
+    p.ty = Math.max(50, Math.min(H - bot, p.ty));
   }
 
   /* ---------- Missionsstart / -ende ---------- */
@@ -155,16 +158,22 @@
   G.grant = function (type) { if (S && SP.PICKUPS[type]) { applyPickup(type); hud(); if (paused) render(); } };
   G.weapons = function () { return S ? S.weapons : []; };
   G.stats = function () { return S ? S.st : null; };
-  /* Einzelne Waffe im Flug ein- oder ausschalten (Hitzemanagement). */
+  /* Waffenknopf (auch Zifferntaste): eine normale Waffe ein- oder ausschalten (Hitzemanagement); eine aufladende Waffe
+     auslösen – nur wenn sie voll geladen ist. */
   G.toggleWeapon = function (i) {
     if (!S || !S.weapons[i] || S.ended) return;
-    S.weapons[i].on = !S.weapons[i].on; S.beams.length = 0; weaponButtons();
+    const w = S.weapons[i];
+    if (w.charge) { if (w.ready && !S.p.overheat && !S.p.dead && !paused) w.trig = true; return; }
+    w.on = !w.on; S.beams.length = 0; weaponButtons();
   };
+  /* Runde Waffenknöpfe unten am Bildrand: Icon und Ziffer; aufladende Waffen zeigen ihren Ladestand als Ring (hud()). */
   function weaponButtons() {
     const el = document.getElementById('hud-weapons');
     el.innerHTML = S.weapons.map(function (w, i) {
-      return '<button class="wbtn' + (w.on ? ' on' : '') + '" style="--tint:' + w.color + '" data-act="toggleWeapon" data-arg="' + i + '"><b>' + (i + 1) + '</b>' + w.name + '</button>';
+      return '<button class="wb' + (w.on ? ' on' : '') + (w.charge ? ' charge' : '') + (w.co ? ' co' : '') + '" style="--tint:' + w.color + '" data-act="toggleWeapon" data-arg="' + i + '" title="' + w.name + '">' +
+        '<canvas width="96" height="96"></canvas><b>' + (i + 1) + '</b></button>';
     }).join('');
+    S.weapons.forEach(function (w, i) { SP.drawWeaponIcon(el.children[i].firstChild.getContext('2d'), w.key, 96); });
     if (SP.ui.onWeapons) SP.ui.onWeapons();
   }
 
@@ -188,6 +197,7 @@
     queue.sort(function (a, b) { return a.t - b.t; });
     resize();
     S = {
+      blasts: [],   // geplante Nachexplosionen der Superwaffen: { t, x, y, r, dmg, color, burn }
       idx: idx, L: L, st: st, ship: SP.SHIPS[save.ship], shipId: save.ship,
       test: test, weapons: test ? SP.loadout(testKeys(), st, testCoKey()) : SP.shipLoadout(st), extra: {}, loot: [], aimA: -Math.PI / 2, queue: queue, qi: 0, t: 0,
       enemies: [], pb: [], eb: [], texts: [], beams: [],
@@ -195,7 +205,7 @@
       over: null, overT: 0, ended: false, shake: 0, banner: null,
       up: Object.keys(SP.PICKUPS).reduce(function (o, k) { o[k] = 0; return o; }, {}),
       pickups: [], coins: [], wings: [], wingT: 0, dropT: rand(6, 10), maxShield: st.shield, crit: st.crit, spT: 1, spK: 0,
-      p: { x: W / 2, y: H - 110, tx: W / 2, ty: H - 110, vx: 0, vy: 0, bank: 0, hull: st.hull, shield: st.shield,
+      p: { x: W / 2, y: H - bot - 82, tx: W / 2, ty: H - bot - 82, vx: 0, vy: 0, bank: 0, hull: st.hull, shield: st.shield,
            sDelay: 0, inv: 0, fireT: 0.3, cd: 0, cdMax: st.cd, heat: 0, overheat: false, energy: st.energyCap, pf: 1, reflectT: 0, skill: null, skillT: 0, dead: false, flash: 0 }
     };
     S.banner = { txt: L.name.toUpperCase(), life: 2.2 };
@@ -339,7 +349,7 @@
     const p = S.p, u = S.up;
     SP.audio.play(type === 'weapon' ? 'pickWeapon' : type === 'wing' ? 'pickWing' : 'pickUp');
     if (type === 'weapon') { // gefundene Waffe wandert ins Inventar
-      const d = SP.MODULES[wpn.id], label = d.name + (wpn.lvl > 1 ? ' ' + wpn.lvl : '');
+      const d = SP.MODULES[wpn.id], label = d.name.replace(/\u00AD/g, '') + (wpn.lvl > 1 ? ' ' + wpn.lvl : '');   // ohne weiche Trennzeichen: Text auf der Leinwand und in Listen
       let auto = false;
       if (!S.test) {
         const k = SP.invAdd(wpn.id, wpn.lvl, 1), free = SP.activeSlots().indexOf(null);
@@ -382,6 +392,42 @@
       if (d2 < bd) { bd = d2; best = e; }
     }
     return best ? Math.atan2(best.y - (p.y - 16), best.x - p.x) : -Math.PI / 2;
+  }
+
+  /* Scharfschützengewehr (w.aimR): Richtung auf den nächsten Gegner im Umkreis der Mündung, sonst geradeaus. Geschosse
+     halten vor (Bewegung des Gegners im letzten Bild), Strahlen zielen direkt. Merkt sich Ziel und Zeitpunkt für die
+     Zielanzeige (drawAim). */
+  function snipeAngle(w) {
+    const p = S.p, mx = p.x, my = p.y - 16, R = w.aimR;
+    let best = null, bd = R * R;
+    for (const e of S.enemies) {
+      if (e.dead || e.y < -e.r) continue;
+      const dx = e.x - mx, dy = e.y - my, d2 = dx * dx + dy * dy;
+      if (d2 < bd) { bd = d2; best = e; }
+    }
+    w.aimT = best; w.aimFx = 0.4;
+    if (!best) return -Math.PI / 2;
+    const lead = w.form === 'beam' ? 0 : Math.sqrt(bd) / w.speed;
+    return Math.atan2(best.y + (best.mvy || 0) * lead - my, best.x + (best.mvx || 0) * lead - mx);
+  }
+  /* Zielanzeige des Scharfschützengewehrs: beim Feuern ein dünner Bogen auf dem Zielradius in Schussrichtung und eine
+     kleine Marke am erfassten Gegner; beides verblasst bis zum nächsten Schuss. */
+  function drawAim(c) {
+    const p = S.p, mx = p.x, my = p.y - 16;
+    for (const w of S.weapons) {
+      if (!w.aimR || !w.on || !(w.aimFx > 0)) continue;
+      const k = w.aimFx / 0.4, e = w.aimT && !w.aimT.dead ? w.aimT : null;
+      const a = e ? Math.atan2(e.y - my, e.x - mx) : -Math.PI / 2;
+      c.strokeStyle = w.color; c.lineWidth = 1;
+      c.globalAlpha = 0.07 + 0.3 * k; c.beginPath(); c.arc(mx, my, w.aimR, a - 0.55, a + 0.55); c.stroke();
+      c.globalAlpha = 0.05 * k; c.beginPath(); c.arc(mx, my, w.aimR, 0, TAU); c.stroke();
+      if (e) {
+        const r = e.r + 5 + 6 * (1 - k);
+        c.globalAlpha = 0.75 * k; c.lineWidth = 1.5;
+        for (let i = 0; i < 4; i++) { const q = i * TAU / 4 + TAU / 8; c.beginPath(); c.arc(e.x, e.y, r, q - 0.3, q + 0.3); c.stroke(); }
+      }
+      c.globalAlpha = 1;
+    }
   }
 
   function hurt(d) {
@@ -428,6 +474,7 @@
       return;
     }
     const sp = Math.sqrt(b.vx * b.vx + b.vy * b.vy) || 1, ux = b.vx / sp, uy = b.vy / sp, r = b.r, x = b.x, y = b.y;
+    if (g.lader) drawChargeShot(c, b, t, col, c2, ux, uy);   // Kanone: Leuchtschweif und Stoßring
     if (g.flamme) {   // Glutschweif hinter dem Geschoss
       const L = r * (3.2 + 1.6 * Math.sin(t * 40 + ph)), w = r * 0.9;
       c.globalAlpha = 0.7; c.fillStyle = c3;
@@ -515,6 +562,7 @@
     const ox = bm.x, oy = bm.y, ux = Math.cos(bm.a), uy = Math.sin(bm.a), ex = ox + ux * bm.len, ey = oy + uy * bm.len, fl = 0.85 + 0.15 * Math.sin(t * 60);
     const line = function () { c.beginPath(); c.moveTo(ox, oy); c.lineTo(ex, ey); c.stroke(); };
     if (g.flamme) { c.strokeStyle = c3; c.globalAlpha = 0.3; c.lineWidth = bm.half * 3.2 * (0.8 + 0.3 * Math.sin(t * 37)) + 5; line(); }
+    if (g.lader) { c.strokeStyle = c3; c.globalAlpha = 0.22; c.lineWidth = bm.half * 4.4 + 8 * fl; line(); c.strokeStyle = col; c.globalAlpha = 0.3; c.lineWidth = bm.half * 3; line(); }   // Kanone: breiter Lichthof
     c.strokeStyle = col; c.globalAlpha = 0.55; c.lineWidth = bm.half * 2 * fl + 3; line();
     c.strokeStyle = c2; c.globalAlpha = 0.95; c.lineWidth = Math.max(1.5, bm.half * 0.7 * fl);
     if (g.kanone) { c.setLineDash([12, 9]); c.lineDashOffset = -t * 420; }   // Pulse laufen den Strahl entlang
@@ -613,13 +661,14 @@
   }
 
   function shoot(w) {
-    const p = S.p, n = w.count;
+    const p = S.p, n = w.count, a0 = w.aim ? S.aimA : w.aimR ? snipeAngle(w) : -Math.PI / 2;
+    if (w.charge) { w.flashT = 0.22; w.flashA = a0; S.shake = Math.max(S.shake, 3); }
     SP.audio.shot(w);
-    FX.muzzle(w, p.x, p.y - 16, w.aim ? S.aimA : -Math.PI / 2, S.t);
+    FX.muzzle(w, p.x, p.y - 16, a0, S.t);   // a0 = tatsächlicher Schusswinkel (auch Scharfschützengewehr und Kanone)
     for (let i = 0; i < n; i++) {
-      const a = (w.aim ? S.aimA : -Math.PI / 2) + (n > 1 ? (i / (n - 1) - 0.5) * w.arc : 0) + rand(-w.jitter, w.jitter);
+      const a = a0 + (n > 1 ? (i / (n - 1) - 0.5) * w.arc : 0) + rand(-w.jitter, w.jitter);
       const flame = w.form === 'flame';
-      const sp = w.speed * (flame ? rand(0.8, 1.1) : 1);
+      const sp = w.speed * (flame ? (w.charge ? rand(0.45, 1.15) : rand(0.8, 1.1)) : 1);   // Feuerstoß der Kanone: weit auseinandergezogen
       const life = flame ? 0.55 * w.range * rand(0.85, 1.1) : w.homing ? 5 : 4;
       S.pb.push({
         x: p.x + (n > 1 && w.arc < 0.05 ? (i - (n - 1) / 2) * 5 : 0), y: p.y - 16,   // alle Waffen feuern aus der Bugmündung
@@ -627,10 +676,109 @@
         r: (w.form === 'orb' ? 5 : flame ? 5 : 3) * w.size,
         pierce: flame ? 999 : w.pierce, hit: null, life: life, max: life,
         burn: w.burn, explode: flame ? 0 : w.explode, color: w.color, c2: w.c2, c3: w.c3, tg: w.tg, rb: w.rb, ph: rand(0, TAU), crit: w.crit,
-        age: 0, wave: w.wave ? (w.form === 'flame' ? 12 : 24) * w.wave * ((w.flip = !w.flip) ? 1 : -1) : 0, rocket: w.rocket, vmax: sp * 3.2, homing: w.homing ? 4.2 : 0
+        age: 0, wave: w.wave ? (w.form === 'flame' ? 12 : 24) * w.wave * ((w.flip = !w.flip) ? 1 : -1) : 0, rocket: w.rocket, vmax: sp * 3.2, homing: w.homing ? 4.2 : 0,
+        tier: w.charge ? w.tier : 0, after: w.after, afterDmg: w.afterDmg
       });
     }
   }
+  /* ---------- Kanone (Ladewaffen, w.charge) ----------
+     Die Waffe lädt zwischen zwei Schüssen sichtbar auf: w.fireT läuft von 1/rate auf 0, der Ladestand ist 1 − fireT × rate.
+     Geschosse, Blasen und Flammen feuern über shoot() (w.salvo Schüsse je Ladung); ein Strahl entlädt sich w.burst Sekunden
+     lang mit dem gesamten Schaden der Ladung. */
+  /* Aufladende Waffe: w.fireT läuft von 1/rate auf 0 (Ladestand = 1 − fireT × rate), dann ist sie bereit und wartet auf
+     den Knopf (G.toggleWeapon setzt w.trig). Im Zeitraffer, beim Simulations-Piloten und beim Co-Piloten löst sie von
+     selbst aus, sobald ein Gegner im Bild ist. Die Hitze der ganzen Ladung fällt beim Auslösen an. */
+  function enemyInView() { for (const e of S.enemies) if (!e.dead && e.y > 0 && e.y < H) return true; return false; }
+  function fireCharge(w, over) {
+    const p = S.p;
+    if (!over) p.heat += w.heatBase / w.rate * (1 - w.cut * p.pf);
+    w.fireT = 1 / w.rate; w.ready = false; w.flashT = 0.22; S.shake = Math.max(S.shake, 2 + 2 * w.tier);
+    if (w.tier > 1) ring(p.x, p.y - 16, 50 + 45 * w.tier, w.color, 0.4);
+    if (w.form !== 'beam') { w.salvoN = w.salvo; w.salvoT = 0; return; }
+    w.burstT = w.burst; SP.audio.shot(w);
+    if (w.after) {   // höchste Ausbaustufe: Explosionen laufen den Strahl entlang
+      const a = w.aim ? S.aimA : w.aimR ? snipeAngle(w) : -Math.PI / 2;
+      for (let i = 0; i < w.after * 2; i++) S.blasts.push({ t: S.t + 0.14 * (i + 1), x: p.x + Math.cos(a) * (90 + i * 100), y: p.y - 16 + Math.sin(a) * (90 + i * 100), r: 70, dmg: w.dmg * w.afterDmg * 0.3, color: w.color, burn: w.burn });
+    }
+  }
+  function chargeStep(dt, boost, w, over) {
+    if (w.fireT > 0) { w.fireT -= dt * boost; if (w.fireT <= 0) { w.fireT = 0; w.ready = true; SP.audio.play('skillReady'); } }
+    else w.ready = true;
+    if (w.ready && (w.trig || ((simulating || pilot || w.co) && enemyInView()))) fireCharge(w, over);
+    w.trig = false;
+    if (w.salvoN > 0) { w.salvoT -= dt; while (w.salvoN > 0 && w.salvoT <= 0) { shoot(w); w.salvoN--; w.salvoT += SP.TRAITS.base.lader.gap; } }
+    if (w.burstT > 0) {
+      const d = Math.min(dt, w.burstT);
+      w.burstT -= d;
+      updateBeam(d, 1 / (w.rate * w.burst), w);   // Schaden je Sekunde über den ganzen Takt bleibt dmg × rate
+    }
+  }
+  /* Treffer einer Superwaffe ab der zweiten Ausbaustufe: größere Explosion; in der höchsten folgen Nachexplosionen. */
+  function superHit(b, d) {
+    FX.boom(b.x, b.y, b.color, b.tier >= 3 ? 3 : 2, b.r);
+    const R = Math.max(b.explode || 0, 50);
+    for (let i = 0; i < (b.after || 0) && S.blasts.length < 40; i++)
+      S.blasts.push({ t: S.t + 0.12 * (i + 1), x: b.x + rand(-R, R) * 0.8, y: b.y + rand(-R, R) * 0.8, r: R, dmg: d * b.afterDmg, color: b.color, burn: b.burn });
+  }
+  function updateBlasts() {
+    for (let i = S.blasts.length - 1; i >= 0; i--) {
+      const q = S.blasts[i];
+      if (S.t < q.t) continue;
+      S.blasts.splice(i, 1);
+      FX.boom(q.x, q.y, q.color, 3, 22); SP.audio.play('boom');
+      for (const o of S.enemies) {
+        if (o.dead || o.y < -o.r) continue;
+        const dx = o.x - q.x, dy = o.y - q.y, rr = q.r + o.r;
+        if (dx * dx + dy * dy < rr * rr) { damage(o, q.dmg, false); if (q.burn && !o.dead) { o.burn = Math.max(o.burn, q.burn); o.burnT = 3; } }
+      }
+    }
+  }
+  /* Ladeanzeige am Bug: wachsender Leuchtkern, ein Ring, der sich zusammenzieht, und einströmende Funken; beim Schuss
+     ein Mündungsblitz. Eigene kleine Zeichenroutine – unabhängig vom Partikelsystem. */
+  function drawCharge(c, t) {
+    const p = S.p, x = p.x, y = p.y - 22;
+    c.globalCompositeOperation = 'lighter';
+    for (const w of S.weapons) {
+      if (!w.charge) continue;
+      const big = Math.min(1.6, 0.75 + 0.25 * Math.sqrt(w.size * w.width)), col = w.color;
+      if (w.flashT > 0) {   // Mündungsblitz: heller Kern, Stoßring, Strahlenkranz
+        const k = w.flashT / 0.22, R = 26 * big * (1.25 - 0.6 * k);
+        c.globalAlpha = 0.85 * k; c.fillStyle = '#ffffff'; c.beginPath(); c.arc(x, y, 9 * big * k + 3, 0, TAU); c.fill();
+        c.globalAlpha = 0.6 * k; c.fillStyle = col; c.beginPath(); c.arc(x, y, 16 * big * k + 4, 0, TAU); c.fill();
+        c.globalAlpha = 0.8 * k; c.strokeStyle = w.c2; c.lineWidth = 2; c.beginPath(); c.arc(x, y, R, 0, TAU); c.stroke();
+        c.lineWidth = 1.5; c.beginPath();
+        for (let i = 0; i < 8; i++) { const a = i * TAU / 8 + 0.4; c.moveTo(x + Math.cos(a) * R * 0.55, y + Math.sin(a) * R * 0.55); c.lineTo(x + Math.cos(a) * R * 1.15, y + Math.sin(a) * R * 1.15); }
+        c.stroke();
+      }
+      if (p.overheat || w.burstT > 0) continue;
+      const k = Math.max(0, Math.min(1, 1 - w.fireT * w.rate)), full = k > 0.85 ? (k - 0.85) / 0.15 : 0;
+      if (k <= 0.02) continue;
+      const r = (1.5 + 6 * k) * big, pulse = 1 + 0.12 * Math.sin(t * (10 + 26 * k));
+      c.globalAlpha = 0.25 + 0.3 * k; c.fillStyle = col; c.beginPath(); c.arc(x, y, r * 1.7 * pulse, 0, TAU); c.fill();
+      c.globalAlpha = 0.5 + 0.5 * k; c.fillStyle = w.c2; c.beginPath(); c.arc(x, y, r * 0.75 * pulse, 0, TAU); c.fill();
+      c.globalAlpha = 0.25 + 0.6 * k; c.strokeStyle = col; c.lineWidth = 1.5;   // Ring zieht sich mit dem Ladestand zusammen
+      c.beginPath(); c.arc(x, y, (30 - 17 * k) * big, t * 3, t * 3 + TAU * (0.2 + 0.8 * k)); c.stroke();
+      c.fillStyle = w.c2;                                                      // Funken strömen zum Kern
+      for (let i = 0; i < 6; i++) {
+        const f = (t * (1.1 + 1.6 * k) + i / 6) % 1, a = i * TAU / 6 + t * 1.7, d = (34 - 28 * f) * big;
+        c.globalAlpha = 0.75 * f * k; c.beginPath(); c.arc(x + Math.cos(a) * d, y + Math.sin(a) * d, 1.1 + 1.1 * f, 0, TAU); c.fill();
+      }
+      if (full > 0) { c.globalAlpha = 0.5 * full * (0.6 + 0.4 * Math.sin(t * 50)); c.strokeStyle = '#ffffff'; c.lineWidth = 2; c.beginPath(); c.arc(x, y, r * 2.3, 0, TAU); c.stroke(); }
+    }
+    c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
+  }
+  /* Geschoss der Kanone: Leuchtschweif und pulsierender Stoßring um das Geschoss (zusätzlich zur Form der übrigen Zutaten). */
+  function drawChargeShot(c, b, t, col, c2, ux, uy) {
+    const r = b.r, x = b.x, y = b.y, L = r * 4.2, w = r * 1.05, ph = b.ph || 0;
+    c.globalAlpha = 0.3; c.fillStyle = col;
+    c.beginPath(); c.moveTo(x - uy * w, y + ux * w); c.lineTo(x + uy * w, y - ux * w); c.lineTo(x - ux * L, y - uy * L); c.fill();
+    c.globalAlpha = 0.55; c.fillStyle = c2;
+    c.beginPath(); c.moveTo(x - uy * w * 0.45, y + ux * w * 0.45); c.lineTo(x + uy * w * 0.45, y - ux * w * 0.45); c.lineTo(x - ux * L * 0.6, y - uy * L * 0.6); c.fill();
+    c.globalAlpha = 0.28; c.fillStyle = col; c.beginPath(); c.arc(x, y, r * 2.1, 0, TAU); c.fill();
+    c.globalAlpha = 0.8; c.strokeStyle = c2; c.lineWidth = 1.6;
+    c.beginPath(); c.arc(x, y, r * (1.55 + 0.2 * Math.sin(t * 22 + ph)), 0, TAU); c.stroke();
+  }
+
   function hitEnemy(b, e) {
     let d = b.dmg, crit = false;
     if (!b.nocrit && Math.random() < (b.crit === undefined ? S.crit : b.crit)) { d *= 2; crit = true; }
@@ -646,13 +794,14 @@
       }
     }
     FX.hit(b, e, crit, d);
+    if (b.tier > 1 && b.form !== 'flame') superHit(b, d);
   }
   function updateBeam(dt, boost, w) {
-    const p = S.p, n = w.count, oy = p.y - 16, bx = p.x;
+    const p = S.p, n = w.count, oy = p.y - 16, bx = p.x, a0 = w.aim ? S.aimA : w.aimR ? snipeAngle(w) : -Math.PI / 2;
     const dps = w.dmg * w.rate * boost * (1 + w.crit);
     SP.audio.beam(w);
     for (let i = 0; i < n; i++) {
-      const a = (w.aim ? S.aimA : -Math.PI / 2) + (n > 1 ? (i / (n - 1) - 0.5) * w.arc : 0) + (w.wave ? 0.24 * Math.sin(S.t * 3.4 + i * 1.3) : 0);
+      const a = a0 + (n > 1 ? (i / (n - 1) - 0.5) * w.arc : 0) + (w.wave ? 0.24 * Math.sin(S.t * 3.4 + i * 1.3) : 0);
       const dx = Math.cos(a), dy = Math.sin(a), half = 3 * w.width, hits = [];
       for (const e of S.enemies) {
         if (e.dead || e.y < -e.r) continue;
@@ -678,7 +827,7 @@
   }
   function useSkill() {
     const p = S.p;
-    if (p.cd > 0 || p.dead || S.over) return;
+    if (!S.ship.skill || p.cd > 0 || p.dead || S.over) return;
     p.cd = p.cdMax;
     const id = S.ship.skill.id, col = S.ship.color;
     SP.audio.play('skill', { id: id });
@@ -1186,13 +1335,13 @@
       if (b.kind === 'rock') {
         let dx = p.x - b.x; const dy = p.y - b.y, rr = b.r * ROCK_HIT + 10;
         if (dx * dx + dy * dy >= rr * rr) continue;
-        if (p.y >= H - 29 && Math.abs(dx) < 4) dx = dx < 0 ? -4 : 4;   // am unteren Rand zur Seite ausweichen lassen
+        if (p.y >= H - bot - 1 && Math.abs(dx) < 4) dx = dx < 0 ? -4 : 4;   // am unteren Rand zur Seite ausweichen lassen
         const d = Math.sqrt(dx * dx + dy * dy) || 1;
         p.x = b.x + dx / d * rr; p.y = b.y + dy / d * rr; hit = true;
       } else if (b.kind === 'plattform') {
         const hw = b.w / 2 + 10, hh = b.h / 2 + 12, dx = p.x - b.x, dy = p.y - b.y;
         if (Math.abs(dx) >= hw || Math.abs(dy) >= hh) continue;
-        if (hw - Math.abs(dx) < hh - Math.abs(dy) || (dy > 0 && b.y + hh > H - 28)) p.x = b.x + (dx < 0 ? -hw : hw);
+        if (hw - Math.abs(dx) < hh - Math.abs(dy) || (dy > 0 && b.y + hh > H - bot)) p.x = b.x + (dx < 0 ? -hw : hw);
         else p.y = b.y + (dy < 0 ? -hh : hh);
         hit = true;
       } else if (b.kind === 'gang') {
@@ -1202,7 +1351,7 @@
       }
     }
     if (!hit) return;
-    p.x = Math.max(14, Math.min(W - 14, p.x)); p.y = Math.max(50, Math.min(H - 28, p.y));
+    p.x = Math.max(14, Math.min(W - 14, p.x)); p.y = Math.max(50, Math.min(H - bot, p.y));
     p.vx *= 0.5; p.vy *= 0.5;
     if (p.keyMode) { p.tx = p.x; p.ty = p.y; }
     hurt(SP.TERRAIN.touch * S.L.dmgMul);
@@ -1384,7 +1533,10 @@
       /* Flug: leichte Beschleunigung und leichtes Abbremsen, aber kein Zurückfedern.
          Tasten: Schub in Richtung der Tasten; ohne Taste bremst das Schiff aus und bleibt stehen, wo es ausrollt.
          Ziehen: das Schiff fliegt zum Zielpunkt und bremst davor rechtzeitig ab (Bremsen greift schneller als
-         Beschleunigen, damit es nicht über das Ziel hinausschießt und zurückkommt). */
+         Beschleunigen, damit es nicht über das Ziel hinausschießt und zurückkommt).
+         Wendigkeit (st.agility: Attribut und Manöverdüse) teilt alle Zeiten – auch die Vorhaltezeit beim Ziehen, das
+         Verhältnis von Bremsen zu Vorhalten bleibt also gleich. Die Geschwindigkeit nähert sich dem Sollwert höchstens
+         ganz an (k ≤ 1) und der Sollwert reicht je Bild nie über den Zielpunkt hinaus: das Schiff wird nie zurückgezogen. */
       let wx, wy, tau;
       if (kx || ky) {
         const l = Math.sqrt(kx * kx + ky * ky);
@@ -1394,7 +1546,8 @@
         wx = 0; wy = 0; tau = 0.13 / st.agility;
       } else {
         const dx = p.tx - p.x, dy = p.ty - p.y;
-        wx = dx / 0.10; wy = dy / 0.10;
+        const lead = Math.max(dt, 0.10 / st.agility);
+        wx = dx / lead; wy = dy / lead;
         const wl = Math.sqrt(wx * wx + wy * wy), cap = vmax * 3;
         if (wl > cap) { wx *= cap / wl; wy *= cap / wl; }
         const braking = wx * wx + wy * wy < p.vx * p.vx + p.vy * p.vy;
@@ -1405,7 +1558,7 @@
       p.x += p.vx * dt; p.y += p.vy * dt;
       if (p.keyMode) { p.tx = p.x; p.ty = p.y; }
       if (p.x < 14) { p.x = 14; p.vx = 0; } else if (p.x > W - 14) { p.x = W - 14; p.vx = 0; }
-      if (p.y < 50) { p.y = 50; p.vy = 0; } else if (p.y > H - 28) { p.y = H - 28; p.vy = 0; }
+      if (p.y < 50) { p.y = 50; p.vy = 0; } else if (p.y > H - bot) { p.y = H - bot; p.vy = 0; }
       terrainPush(p);
       p.bank += (Math.max(-1, Math.min(1, p.vx / (vmax * 1.2))) - p.bank) * Math.min(1, dt / 0.12);
       if (p.reflectT > 0) p.reflectT -= dt;
@@ -1434,6 +1587,7 @@
         const over = p.skill === 'overcharge', boost = phase ? 1.5 : over ? 1.3 : 1;
         S.aimA = aimAngle();
         for (const w of S.weapons) {
+          if (w.charge) { chargeStep(dt, boost, w, over); continue; }   // aufladende Waffen: laden immer, feuern auf Knopfdruck
           if (!w.on) continue;
           if (!over) p.heat += w.heatBase * (1 - w.cut * p.pf) * dt;   // ohne Strom kühlt der Waffenkühler nicht
           if (w.form === 'beam') { updateBeam(dt, boost, w); continue; }
@@ -1444,8 +1598,11 @@
         if (p.heat >= 100) { p.heat = 100; p.overheat = true; S.beams.length = 0; text(p.x, p.y - 34, 'ÜBERHITZT', '#ff5566', true); }
       }
     } else S.beams.length = 0;
-    if (!S.over) SP.audio.flags(p.overheat, p.pf < 1 && !p.dead, p.cd <= 0);
+    if (!S.over) SP.audio.flags(p.overheat, p.pf < 1 && !p.dead, !!S.ship.skill && p.cd <= 0);
 
+    for (const w of S.weapons) if (w.aimFx > 0) w.aimFx -= dt;   // Zielanzeige des Scharfschützengewehrs verblasst
+    for (const w of S.weapons) if (w.flashT > 0) w.flashT -= dt;   // Mündungsblitz der Kanone
+    updateBlasts();
     /* Spielergeschosse */
     for (const b of S.pb) {
       if (b.homing || b.rocket || b.wave) steerShot(b, dt);
@@ -1472,7 +1629,7 @@
       if (e.flash > 0) e.flash -= dt;
       if (e.boss) bossAI[e.type](e, dt);
       else {
-        const d = e.def, sp = d.speed;
+        const d = e.def, sp = d.speed, mx = e.x, my = e.y;
         if (d.ai === 'straight') e.y += sp * dt;
         else if (d.ai === 'sine') { e.y += sp * dt; e.x = Math.max(14, Math.min(W - 14, e.x0 + Math.sin(e.t * 2.2) * 55)); }
         else if (d.ai === 'hover') {
@@ -1488,6 +1645,10 @@
           }
           e.x += Math.cos(e.ang) * sp * dt; e.y += Math.sin(e.ang) * sp * dt; e.rot = e.ang - Math.PI / 2;
         } else if (enemyAI[d.ai]) enemyAI[d.ai](e, dt, d, p);
+        /* Tempofaktor (SP.ENEMY_SPEED): der Weg dieses Bildes wird verlängert – so gilt er für jede Bewegungsart, ohne
+           Schussfolgen zu ändern. Nicht für Gelände und nicht im ersten Bild (dort setzen manche Typen ihre Startposition). */
+        if (!d.solid && e.t > dt * 1.5) { e.x += (e.x - mx) * (SP.ENEMY_SPEED - 1); e.y += (e.y - my) * (SP.ENEMY_SPEED - 1); }
+        if (e.t > dt * 1.5) { e.mvx = (e.x - mx) / dt; e.mvy = (e.y - my) / dt; }   // Bewegung dieses Bildes: Vorhalt des Scharfschützengewehrs
         if (d.fire && !S.test && e.y > 10 && e.y < H * 0.72 && !p.dead) {
           e.fireT -= dt;
           if (e.fireT <= 0) {
@@ -1631,6 +1792,8 @@
 
     /* Spieler */
     if (!p.dead) {
+      drawAim(c);
+      drawCharge(c, t);
       c.globalAlpha = p.skill === 'phase' ? 0.4 : (p.inv > 0 && (t * 30 | 0) % 2 ? 0.5 : 1);
       SP.drawShip(c, S.shipId, p.x, p.y, 1, t, p.bank);
       for (const w of S.wings) {
@@ -1676,7 +1839,7 @@
       const n = key === 'reflekt' ? (p.reflectT > 0 ? Math.ceil(p.reflectT) + 's' : 0) : S.up[key];
       if (!n) continue;
       const s = SP.PICKUPS[key].sym + n;
-      c.fillStyle = SP.PICKUPS[key].color; c.fillText(s, ux, H - 12); ux += c.measureText(s).width + 9;
+      c.fillStyle = SP.PICKUPS[key].color; c.fillText(s, ux, H - bot - 4); ux += c.measureText(s).width + 9;
     }
 
     /* Leuchtende Elemente additiv */
@@ -1742,7 +1905,7 @@
   function hud(reset) {
     if (reset || !H_.hull) {
       ['hull', 'shield', 'heat', 'energy', 'credits', 'boss', 'bossbar', 'bossname', 'skill'].forEach(function (k) { H_[k] = document.getElementById('hud-' + k); });
-      H_.skill.textContent = S.ship.skill.name;
+      H_.skill.textContent = S.ship.skill ? S.ship.skill.name : ''; H_.skill.style.display = S.ship.skill ? '' : 'none';   // Schiffe ohne Fähigkeit haben keinen Knopf
     }
     const p = S.p;
     H_.hull.style.width = (100 * p.hull / S.st.hull) + '%';
@@ -1750,8 +1913,14 @@
     H_.heat.style.width = p.heat + '%'; H_.heat.parentNode.classList.toggle('over', p.overheat);
     H_.energy.style.width = (100 * p.energy / S.st.energyCap) + '%'; H_.energy.parentNode.classList.toggle('over', p.pf < 1);
     H_.credits.textContent = S.credits;
-    H_.skill.style.setProperty('--cd', (p.cd / p.cdMax).toFixed(3));
-    H_.skill.classList.toggle('ready', p.cd <= 0);
+    if (S.ship.skill) { H_.skill.style.setProperty('--cd', (p.cd / p.cdMax).toFixed(3)); H_.skill.classList.toggle('ready', p.cd <= 0); }
+    const wbs = document.getElementById('hud-weapons').children;
+    for (let i = 0; i < S.weapons.length && i < wbs.length; i++) {
+      const w = S.weapons[i];
+      if (!w.charge) continue;
+      wbs[i].style.setProperty('--k', Math.max(0, Math.min(1, 1 - w.fireT * w.rate)).toFixed(3));
+      wbs[i].classList.toggle('ready', !!w.ready && !p.overheat);
+    }
     if (S.boss) {
       H_.boss.style.display = 'block'; H_.bossname.textContent = S.boss.def.name;
       H_.bossbar.style.width = Math.max(0, 100 * S.boss.hp / S.boss.maxhp) + '%';
@@ -1840,7 +2009,7 @@
     PS.blind = Math.random() < (P.emiss || 0);   // übersieht bei dieser Entscheidung die Gegner als Hindernis
     for (const b of S.eb) if (Math.random() < P.miss) b.pm = PS.n;   // diese Geschosse übersieht der Pilot bei dieser Entscheidung
     /* Ziel: der Gegner, der am ehesten vor die Mündung passt (nah in x, tief im Bild); geschlossene Schilde zählen nicht */
-    const tg = { e: null, x: p.x, home: H - 120, u: null, c: null };
+    const tg = { e: null, x: p.x, home: H - bot - 92, u: null, c: null };
     let bs = 1e9;
     for (const e of S.enemies) {
       if (e.dead || e.y < 5 || e.y > p.y - 12 || e.block) continue;
@@ -1849,7 +2018,7 @@
     }
     const w0 = S.weapons[0];
     if (tg.e) tg.x = tg.e.x + (tg.e.pvx || 0) * (w0 && w0.form !== 'beam' ? Math.min(0.6, (p.y - tg.e.y) / w0.speed) : 0) + PS.err;
-    if (tg.e && S.weapons.every(function (w) { return w.form === 'flame'; })) tg.home = Math.max(H * 0.45, Math.min(H - 60, tg.e.y + 125));
+    if (tg.e && S.weapons.every(function (w) { return w.form === 'flame'; })) tg.home = Math.max(H * 0.45, Math.min(H - bot - 32, tg.e.y + 125));
     let ud = 1e9;
     for (const u of S.pickups) {
       if (u.y < 10) continue;
@@ -1865,7 +2034,7 @@
     const vT = S.st.speed * 1.6, top = H * 0.42;
     let best = null, bc = 1e9;
     const tryAt = function (x, y) {
-      x = Math.max(14, Math.min(W - 14, x)); y = Math.max(top, Math.min(H - 28, y));
+      x = Math.max(14, Math.min(W - 14, x)); y = Math.max(top, Math.min(H - bot, y));
       const c = pilotCost(x, y, P, vT, tg);
       if (c < bc) { bc = c; best = [x, y]; }
     };
@@ -1879,15 +2048,19 @@
     if (p.cd <= 0 && !S.over) {
       let near = 0;
       for (const b of S.eb) { const dx = b.x - p.x, dy = b.y - p.y; if (dx * dx + dy * dy < 100 * 100) near++; }
-      const danger = bc >= 90 || near >= (pilot === 2 ? 6 : 9) || (pilot === 2 && S.ship.skill.id === 'overcharge' && p.overheat);
+      const danger = bc >= 90 || near >= (pilot === 2 ? 6 : 9) || (pilot === 2 && S.ship.skill && S.ship.skill.id === 'overcharge' && p.overheat);
       if (danger && Math.random() < P.skill) { useSkill(); PS.skills++; }
     }
   }
+
+  /* Entwicklerhilfe für den Selbsttest: Zugriff auf den Missionszustand und einzelne Schritte der Simulation. */
+  G.dev = function () { return { S: S, update: update, spawnEnemy: spawnEnemy, shoot: shoot, H: function () { return H; }, bot: function () { return bot; } }; };
 
   /* Entwicklerhilfe: simuliert Sekunden im Zeitraffer (optional unverwundbar) und zeichnet danach ein Bild. */
   G.simulate = function (sec, god, fxAll) {   // fxAll: Effekte den ganzen Lauf über erzeugen (Nachweis, dass sie die Simulation nicht berühren)
     cancelAnimationFrame(raf); resize();
     SP.audio.sim(true);
+    simulating = true;
     const fxFrom = sec * 60 - 150;   // Effekte entstehen nur in den letzten 2,5 s (für das Bild danach), davor billig übersprungen
     for (let i = 0; i < sec * 60 && S && !S.ended; i++) {
       FX.mute(!fxAll && i < fxFrom);
@@ -1897,6 +2070,7 @@
       if (god && i % 600 === 300) useSkill();
       update(1 / 60);
     }
+    simulating = false;
     SP.audio.sim(false); FX.mute(false);
     if (S) { render(); hud(); paused = true; last = performance.now(); raf = requestAnimationFrame(frame); }
     return S ? { t: S.t, ended: S.ended, over: S.over, kills: S.kills, credits: S.credits, hull: Math.round(S.p.hull), heat: Math.round(S.p.heat), energy: Math.round(S.p.energy), loot: S.loot, wings: S.wings.length, weapons: S.weapons.map(function (w) { return w.key; }), ups: S.up, enemies: S.enemies.length, boss: S.boss ? S.boss.hp : null } : null;

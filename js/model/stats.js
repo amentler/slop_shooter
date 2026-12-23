@@ -11,14 +11,15 @@
     return Math.min(ATTR_CAP, SP.save.ships[shipId].attrs[attr] + ((extra && extra[attr]) || 0));
   };
 
-  /* Verstärkung eines Attributs durch die Zusatzgeräte: Summe über alle eingebauten Geräte der passenden Art,
-     je Gerätestufe EQ_STEP. Die Wirkung eines Attributpunkts ist Grundwirkung × (1 + attrAmp). */
+  /* Welches Attribut verstärkt das Zusatzgerät der Art kind im Platz slot? (attrs = je Platz verschieden, sonst attr) */
+  SP.eqAttr = function (kind, slot) { const e = SP.EQUIP[kind]; return e.attrs ? e.attrs[slot] : e.attr; };
+  /* Verstärkung eines Attributs durch die Zusatzgeräte: Summe über alle eingebauten Geräte, die dieses Attribut
+     verstärken, je Gerätestufe EQ_STEP. Die Wirkung eines Attributpunkts ist Grundwirkung × (1 + attrAmp). */
   SP.attrAmp = function (id, attr) {
     const ship = SP.save.ships[id];
     let s = 0;
     EQ.forEach(function (k) {
-      if (SP.EQUIP[k].attr !== attr) return;
-      for (let i = 0; i < ship.eq[k]; i++) s += SP.EQUIP[k].scale * SP.EQ_STEP * ship.eqLvl[k][i];
+      for (let i = 0; i < ship.eq[k]; i++) if (SP.eqAttr(k, i) === attr) s += SP.EQUIP[k].scale * SP.EQ_STEP * ship.eqLvl[k][i];
     });
     return s;
   };
@@ -33,11 +34,11 @@
       regen: d.regen * (1 + (eq.shield >= 2 ? E.shield.fast : 0)) * (1 + f.regen),
       sDelay: SP.SHIELD_DELAY - (eq.shield >= 2 ? E.shield.delay : 0),
       speed: d.speed * (1 + (eq.boost >= 1 ? E.boost.mul : 0)) * (1 + f.speed),
-      agility: 1 + (eq.boost >= 2 ? E.boost.agile : 0),
+      agility: Math.min(SP.AGILE_MAX, (1 + (eq.boost >= 2 ? E.boost.agile : 0)) * (1 + f.agile)),   // teilt Beschleunigungs- und Bremszeit
       dmg: d.dmg,
       rate: d.rate,
       crit: d.crit,
-      cd: d.skill.cd * (1 - f.cd),
+      cd: d.skill ? d.skill.cd * (1 - f.cd) : 0,   // Schiffe ohne Fähigkeit: 0
       cool: d.cool * (1 + E.cooler.mul * eq.cooler) * (1 + f.cool),
       repair: eq.repair ? E.repair.rate * (1 + E.repair.per * (lv.repair[0] - 1)) : 0,
       drawRepair: eq.repair ? EN.repair : 0,
@@ -67,11 +68,36 @@
     (d.from || [p.id]).forEach(function (b) { w.tg[b] = true; });   // enthaltene Basiswaffen bestimmen die Form der Geschosse
     w.wave = m.wave || 0; w.rocket = !!m.rocket; w.homing = (form === 'bullet' || form === 'orb') && !!m.homing;
     if (m.homing && !w.homing) w.aim = true;   // Strahlen und Flammen richten sich selbst aus
+    if (w.tg.gewehr) w.aimR = SP.AIM.radius;   // Scharfschützengewehr: zielt beim Abfeuern im Umkreis selbst
+    w.charge = !!m.charge; w.burst = m.burst || 0; w.salvo = m.salvo || 1; w.tier = 1; w.after = 0;   // aufladend: burst = Strahldauer, salvo = Schüsse je Ladung
     if (st) { w.dmg *= st.dmg; w.rate *= st.rate; w.burn *= st.dmg; }
     /* Hitze pro Sekunde = Hitze je Geschoss × Schüsse pro Sekunde × Geschosse pro Schuss */
     w.heatShot = H[form] * (m.heat || 1) * (!d.from ? 1 : d.from.length === 2 ? H.fusion : H.dreifach);
-    w.heat = w.heatShot * w.rate * w.count;
-    w.dps = w.dmg * w.rate * w.count * (1 + w.crit);
+    if (w.tg.streu && p.lvl > 1) {   // Streulauf: je Stufe mehr Geschosse; Schaden und Hitze je Salve bleiben gleich
+      const Z = SP.STREU, n0 = w.count, n = Math.max(n0, Math.min(Z.max, n0 + Z.perLvl * (p.lvl - 1)));
+      w.dmg *= n0 / n; w.heatShot *= n0 / n; w.count = n;
+      w.arc = Math.min(Z.arcMax, Math.max(w.arc, (m.arc || Z.arc) * Math.sqrt((n - 1) / 2)));
+      if (form === 'beam') w.width = Math.max(Math.min(1, w.width), w.width * Math.sqrt(n0 / n));   // breite Strahlen teilen sich auf, dünne bleiben wie sie sind
+    }
+    if (w.charge) {   // Superwaffen wachsen mit der Stufe auch in der Art (Ausbaustufen in SP.TRAITS.base.lader.tiers)
+      let Q = null;
+      SP.TRAITS.base.lader.tiers.forEach(function (q, i) { if (p.lvl >= q.from) { Q = q; w.tier = i + 2; } });
+      if (Q) {
+        const more = function (n) { return Math.max(n, Math.round(n * Q.more)); };
+        if (form === 'beam') { w.width *= Q.size; w.burst *= Q.burst; }
+        else {
+          w.size *= Q.size;
+          if (w.count > 1) { const n = more(w.count); w.dmg *= w.count / n; w.heatShot *= w.count / n; w.count = n; }
+          else if (w.salvo > 1) { const n = more(w.salvo); w.dmg *= w.salvo / n; w.heatShot *= w.salvo / n; w.salvo = n; }
+          if (form === 'flame') w.range *= Q.size; else w.explode = Math.max(Math.round(w.explode * Q.blast), Q.blastMin);
+        }
+        w.rate /= Q.time; w.dmg *= Q.time; w.heatShot *= Q.time * Q.heat;   // längere Ladung, gleicher Dauerschaden, mehr Hitze
+        w.after = Q.after; w.afterDmg = Q.afterDmg;
+        if (Q.burn) w.burn = Math.max(w.burn, w.dmg * (form === 'beam' ? w.rate : 1) * Q.burn);
+      }
+    }
+    w.heat = w.heatShot * w.rate * w.count * w.salvo;
+    w.dps = w.dmg * w.rate * w.count * w.salvo * (1 + w.crit);
     return w;
   };
 
@@ -97,13 +123,14 @@
     const out = list.map(function (e, i) {
       const w = cooled(SP.buildWeapon(e.k, st), e.c);
       w.fireT = 0.3 + i * 0.07;   // alle Waffen feuern aus derselben Mündung, leicht zeitversetzt
+      if (w.charge) w.fireT = 1 / w.rate;   // Ladewaffen beginnen leer
       return w;
     });
     if (coKey && SP.parseKey(coKey)) {   // Waffe des Co-Piloten: zielt selbstständig
       const w = cooled(SP.buildWeapon(coKey, st), wcool && wcool[CO]);
       const cm = (st && st.coDmg) || 1;   // Stufe des Co-Pilot-Sitzes
       w.dmg *= cm; w.burn *= cm; w.dps *= cm;
-      w.aim = true; w.name = 'Co: ' + w.name; w.fireT = 0.5;
+      w.aim = true; w.co = true; w.name = 'Co: ' + w.name; w.fireT = w.charge ? 1 / w.rate : 0.5;
       out.push(w);
     }
     return out;
