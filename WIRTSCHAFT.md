@@ -156,6 +156,11 @@ Mittel 1 400. **Höhere Stufen direkt kaufen** (neu, Vorschlag): Preis(n) = Prei
 bis H = **Mission − 1** (mindestens 1, höchstens 8; Mission = höchste freigeschaltete), damit die fehlende Hälfte eines Paars immer
 kaufbar ist. Stufe 9 nur als Drop oder Crafting, Stufe 10 nur Crafting [A].
 
+**Gebaut (gilt, bis die 13 Bausteine kommen; der Faktor 1,7 oben ist nach „zu billig hochzustufen“ [A] überholt):** Bezahlt wird nach der
+Zahl der insgesamt gekauften Stücke einer Basiswaffe. Stück 1–2 kostet den Grundpreis, 3–4 das 3-, 5–8 das 8-, 9–16 das 20-, 17–32 das
+50-Fache (`SP.DEALER`). Eine Stufe aus dem Nichts kostet so das 1 / 2 / 6 / 23 / 99 / 449-Fache (Stufe 1–6) statt 1 / 2 / 4 / 8 / 16 / 32.
+Vorrat bis Stufe 2/3/3/4/4/5/6 nach 0–6 Missionen. Einzelkauf und Stufenkauf rechnen gleich, Verkaufen bringt nie Gewinn.
+
 | Stufe | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
 |---|---|---|---|---|---|---|---|---|
 | Faktor | 1 | 1,7 | 2,9 | 4,9 | 8,4 | 14,2 | 24,1 | 41 |
@@ -173,8 +178,8 @@ Entdeckerlohn (`CRAFTING.md` 6.1): 500, Meisterrezept 1 500.
 
 ### 2.4 Waffen-Upgrades (neu kaufbar)
 
-Preis steigt mit der Zahl der schon gekauften Upgrades derselben Art (n = 0, 1, 2 …): Feuerrate 1 500 + 200 n,
-Krit 800 + 100 n. Bedarf im Endzustand 60 statt 120, weil Upgrades bei der Fusion mitgehen (`WAFFEN.md` 1.3); aus Drops rund 20; gekauft
+Preis steigt mit der Zahl der schon gekauften Upgrades derselben Art (n = 0, 1, 2 …): Feuerrate 1 500 × 1,3^n,
+Krit 800 × 1,3^n (gebaut; vorher + 200 n und + 100 n, die Summen unten sind noch damit gerechnet). Bedarf im Endzustand 60 statt 120, weil Upgrades bei der Fusion mitgehen (`WAFFEN.md` 1.3); aus Drops rund 20; gekauft
 je 20: Feuerrate 68 000 + Krit 35 000 = **103 000**.
 
 ### 2.5 Attributpunkte

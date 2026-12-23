@@ -575,3 +575,82 @@ Eingesammelt je Sieg samt Prämie, ohne Erstbonus, Vanguard (in Klammern Abweich
 - **Schwach A** scheitert in M6 in 15 von 20 Reihen, mit rund 1,4 Mio ungenutzten Credits. Wer nach einer Niederlage kauft,
   braucht dort 1,9 Versuche; deshalb wurde keine Mission zurückgenommen.
 - M3 und M5: Der Unterschied zwischen erstem und zweitem Versuch ist bei 6 und 9 Fällen nicht belastbar.
+
+## 14. Schwerer: teures Hochstufen, spürbare Treffer, Phantom
+
+Anlass: „zu einfach, zu billig hochzustufen, ein Treffer ist nicht schlimm genug“ [A]. Stand nach den Fassungen für Geräte.
+
+### Messverfahren
+
+- **Pilot 3 „mittel“** (neu, `?m=camp&pilot=3`): reagiert in 0,4 s, sieht 0,5 s voraus, zielt ungenau, übersieht manche Geschosse und
+  gibt 70 % seines Geldes aus. Pilot 2 „gut“ ist übermenschlich: Er gewinnt immer, auch mit 0,4 s Reaktionszeit, und taugt nur als Obergrenze.
+- `kauf=phantom&ab=3` kauft das Schiff erst vor Mission 3. Neue Aktion „Stufe kaufen“, neuer Modus `m=stufen`.
+- `shop1=2`: schwach kauft vor jedem Versuch; `shop1=3`: schwach B, kauft nur nach einer Niederlage.
+
+### Ursache Phantom
+
+Nicht Geld und nicht Hitze: Voll ausgebaut hatte sie 163 Punkte aus Hülle und Schild, die Vanguard 263, weil die Phantom keine
+Schildfassung hat.
+
+### Neue Werte
+
+| Wert | alt | neu |
+|---|---|---|
+| Phantom Hülle / Schild / Aufladung / Kühlung / Wendigkeit | 70 / 40 / 9 / 14 / 1,0 | 100 / 75 / 13 / 17 / 1,15 |
+| Preis des n-ten Stücks einer Basiswaffe | immer Grundpreis | ×1, 3, 8, 20, 50 je Stufenschritt |
+| Vorrat des Händlers bis Stufe (nach 0–6 Missionen) | unbegrenzt | 2/3/3/4/4/5/6 |
+| Feuerrate / Krit, n-tes Upgrade | +200 / +100 | ×1,3 |
+| Zusammenstoß / mit Boss | 18 / 25 | 24 / 34 |
+| Schwere Bossschüsse, Lanze | 22 (Lanze) | 26, Lanze 30 |
+| Deckel je Treffer | keiner | 34 % von Hülle + Schild |
+| Tempo Gegner / Geschosse | 1,2 / 1,25 | 1,35 / 1,45 |
+| Schadensfaktor M1–M6 | 1,05 / 2,4 / 2,3 / 3 / 3 / 2,3 | 1,05 / 2,4 / 2,4 / 3,7 / 3,4 / 2,2 |
+
+### Messung: Versuche je Mission
+
+80 Reihen, „gut“ 20. Phantom ab Mission 3.
+
+| Klasse | M1 | M2 | M3 | M4 | M5 | M6 |
+|---|---|---|---|---|---|---|
+| vorher: mittel, Vanguard | 1,00 | 1,02 | 1,39 | 1,14 | 1,05 | 1,04 |
+| vorher: schwach kauft, Vanguard | 1,01 | 1,41 | 1,65 | 1,74 | 1,86 | 1,98 |
+| vorher: schwach B, Vanguard | 1,06 | 2,02 | 2,00 | 1,74 | 1,89 | 2,01 |
+| vorher: schwach B, Phantom | 1,06 | 2,02 | 2,27 | 1,81 | 2,84 | 5,20 |
+| mittel, Vanguard | 1,00 | 1,40 | 1,34 | 1,25 | 1,19 | 1,23 |
+| mittel, Phantom | 1,00 | 1,40 | 1,31 | 1,10 | 1,04 | 1,09 |
+| mittel, kauft nur nach Niederlage, Vanguard | 1,00 | 1,76 | 1,35 | 1,29 | 1,16 | 1,43 |
+| schwach kauft, Vanguard | 1,00 | 2,23 | 2,34 | 2,66 | 2,71 | 2,52 |
+| schwach kauft, Phantom | 1,00 | 2,23 | 1,90 | 1,45 | 1,59 | 2,08 |
+| schwach B, Vanguard | 1,34 | 2,38 | 2,12 | 2,77 | 2,64 | 2,58 |
+| schwach B, Phantom | 1,34 | 2,38 | 1,71 | 1,34 | 1,75 | 1,86 |
+| gut, beide Schiffe | 1,00 | 1,00 | 1,00 | 1,00 | 1,00 | 1,00 |
+
+Der Mittelwert zählt nur geschaffte Missionen. In höchstens 8 von 80 Reihen (schwach, Vanguard, M4) gelang eine Mission gar nicht.
+
+Teile einzeln, frühere Zwischenstände (40 Reihen, mit damaligen Schadensfaktoren):
+
+| Vanguard | M1 | M2 | M3 | M4 | M5 | M6 |
+|---|---|---|---|---|---|---|
+| nur teures Hochstufen, mittel | 1,00 | 1,05 | 1,07 | 1,05 | 1,00 | 1,00 |
+| nur Treffer, mittel | 1,00 | 1,32 | 1,50 | 1,15 | 1,02 | 1,15 |
+| beides, mittel | 1,00 | 1,12 | 1,12 | 1,07 | 1,07 | 1,30 |
+| nur teures Hochstufen, schwach kauft | 1,00 | 1,20 | 1,25 | 1,20 | 1,40 | 1,45 |
+| nur Treffer, schwach kauft | 1,07 | 2,08 | 3,08 | 1,90 | 2,52 | 3,05 |
+| beides, schwach kauft | 1,07 | 1,75 | 1,80 | 1,73 | 1,90 | 3,52 |
+
+Siegquote beim 1. / 2. Versuch in % (Vanguard):
+
+| Klasse | M2 | M3 | M4 | M5 | M6 |
+|---|---|---|---|---|---|
+| mittel | 67 / 77 | 83 / 62 | 86 / 73 | 85 / 83 | 85 / 58 |
+| mittel, kauft nur nach Niederlage | 26 / 97 | 65 / 100 | 77 / 83 | 87 / 80 | 62 / 94 |
+| schwach B | 13 / 65 | 37 / 74 | 26 / 61 | 38 / 39 | 32 / 50 |
+| schwach kauft | 47 / 43 | 61 / 39 | 51 / 39 | 35 / 40 | 51 / 41 |
+
+### Bewertung
+
+- **Erreicht:** schwach 2–3 und nie über 3,5; Phantom ab M3 in jeder Klasse mindestens so gut wie die Vanguard; mittel in M2 und M3.
+- **Knapp verfehlt:** mittel in M4–M6 (1,19–1,25 statt 1,3–1,7), mit der Phantom dort nur 1,04–1,10. Noch mehr Schaden träfe vor allem den schwachen Spieler.
+- **Zweiter Versuch:** klar besser nur für Spieler, die erst nach der Niederlage kaufen. Wer schon vorher alles ausgibt, hat danach
+  wenig Neues; zudem spielen den zweiten Versuch nur die Reihen, die schon einmal verloren haben.
+- Die Teile sind mit früheren Schadensfaktoren gemessen; der Anteil der Treffer ist deutlich größer als der des Hochstufens.

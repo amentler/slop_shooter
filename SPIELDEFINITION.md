@@ -183,12 +183,27 @@ Gebaut sind heute diese Typen. [V] Das Leben ist der Grundwert vor dem Faktor de
 
 | Thema | Regel [V] |
 |---|---|
-| Schaden am Schiff | 18 × Schadensfaktor der Mission, bei einem Boss 25 × Schadensfaktor; erst Schild, dann Hülle |
+| Schaden am Schiff | 24 × Schadensfaktor der Mission (Stachel 30), bei einem Boss 34 × Schadensfaktor, höchstens 34 % von Hülle und Schild; erst Schild, dann Hülle |
 | Bosse und Zwischengegner | werden durch den Zusammenstoß nicht zerstört |
 | Wingman | Der Zusammenstoß mit einem Gegner zerstört Wingman und Gegner. Gegnerische Geschosse und Gelände treffen Wingmen nicht. |
 | Skills | Im Schutzimpuls zerstört die Berührung jeden normalen Gegner ohne Schaden am Schiff. Im Phasenmodus gibt es keinen Zusammenstoß. |
 
 - Gebaut: Auch in den 0,35 s Unverwundbarkeit nach einem Treffer zerstört der Zusammenstoß den Gegner, dann ohne Schaden am Schiff.
+
+### Trefferwirkungen
+
+- [A] Ein Treffer muss spürbar sein: Er kann das Schiff aus der Bahn werfen, kurz betäuben oder stillstehen lassen.
+- [V] Ein schwerer Treffer kostet etwa ein Viertel bis ein Drittel von Hülle und Schild eines zeitgemäßen Schiffs. Kein einzelner Treffer nimmt mehr als 34 % der vollen Werte; aus voller Gesundheit stirbt man nie an einem Treffer.
+- Gebaut [V] (`js/game/impact.js`, Werte in `SP.IMPACT`):
+
+| Wirkung | Regel | Auslöser |
+|---|---|---|
+| Stoß | verschiebt das Schiff um 30–70 Einheiten, höchstens 80; nie durch Gelände oder aus dem Bild; ein wendiges Schiff fängt sich früher | Panzer, Geschütze, schwere Bossschüsse, Zusammenstoß |
+| Betäubung | 0,4–0,5 s ohne Steuerung, Waffen und Skill | Minen, Lanze, Hydra-Fächer |
+| Festhalten | 0,6 s ohne Steuerung, Waffen feuern weiter | Netz der Arachne |
+| Unempfindlichkeit | 2 s nach dem Ende einer Wirkung greift keine weitere; Schaden bleibt | |
+
+- [V] Rückmeldung: Zeichen am Schiff mit Restzeit, Wort, Wackeln, Klang, Vibration am Handy; kein Vollbildblitz. Ohne „Leuchten“ oder bei „Bewegung reduzieren“ ohne Wackeln und Vibration.
 
 ### Zwischengegner
 
@@ -257,7 +272,7 @@ Gebaut sind vier Schiffe. [V] Alle Werte sind Vorschläge.
 | Schiff | Rolle | Preis | Waffenplätze | Hülle | Schild | Tempo | Wendigkeit | Kühlung | Schaden | Feuerrate | Krit | Skill (Abklingzeit) |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | Vanguard | kleiner, wendiger Jäger | Start | 3 | 70 | 50 | 320 | ×1,3 | 14 | ×1,0 | ×1,0 | 5 % | keiner |
-| Phantom | schneller Abfangjäger | 25 000 | 3 | 70 | 40 | 390 | ×1,0 | 11 | ×1,35 | ×1,25 | 12 % | Phasenmodus (12 s) |
+| Phantom | schneller Abfangjäger | 25 000 | 3 | 100 | 75 | 390 | ×1,15 | 17 | ×1,35 | ×1,25 | 12 % | Phasenmodus (12 s) |
 | Corsair | schweres Kanonenboot | 170 000 | 4 | 125 | 60 | 280 | ×1,0 | 19 | ×0,95 | ×1,0 | 7 % | Überladung (18 s) |
 | Aegis | gepanzerter Kreuzer | 450 000 | 5 | 170 | 90 | 230 | ×1,0 | 28 | ×0,9 | ×1,0 | 5 % | Schutzimpuls (16 s) |
 
@@ -441,6 +456,7 @@ Geräte liegen als Gegenstände im Lager und stecken in Fassungen am Schiff. Ein
 
 - [A] Zwei gleiche Waffen gleicher Stufe ergeben eine der nächsten Stufe mit höherem Schaden, bis Stufe 10 (512 Stück). Jede Waffe lässt sich wieder teilen.
 - [V] Jede Stufe erhöht den Schaden um 20 %.
+- [A] Hohe Stufen zu kaufen ist teuer: Stufe 2 ist günstig, danach steigt der Preis steil. Verschmelzen aus Vorhandenem bleibt kostenlos, Besitz wird nie abgewertet.
 
 ### Fusion
 
@@ -510,7 +526,7 @@ Rezepte sind nicht gebaut; die Werkstatt zeigt noch alle Fusionen.
 - [A] In Arbeit: Eine Waffe lässt sich direkt an der Waffe aufwerten, ohne vorher alles zu kaufen. Was fehlt, wird aus dem Lager und vom Händler zusammengesucht; der Preis steht dabei.
 - [V] Zwei Arten, je Waffe höchstens zehn: Feuerrate (+15 % Frequenz und entsprechend mehr Hitze) und Krit (+4 Prozentpunkte Chance auf doppelten Schaden).
 - [V] Upgrades lassen sich kostenlos ausbauen. Gebaut: Beim Verschmelzen, Teilen, Fusionieren und Zerlegen wandern sie zurück ins Lager. Entworfen: Beim Verschmelzen und Fusionieren gehen sie in die neue Waffe mit; was über zehn hinausgeht, kommt ins Lager (`WAFFEN.md`, Abschnitt 1.3).
-- [V] Entworfen: Waffen-Upgrades sind auch kaufbar, mit steigendem Preis ab 1 500 (Feuerrate) und 800 (Krit) (`WIRTSCHAFT.md`, Abschnitt 2.4).
+- [V] Gebaut: Waffen-Upgrades sind auch kaufbar, ab 1 500 (Feuerrate) und 800 (Krit), jedes weitere derselben Art 30 % teurer (`WIRTSCHAFT.md`, Abschnitt 2.4).
 
 ### Waffen finden
 
@@ -594,7 +610,7 @@ Gebaut [V]:
 Entworfen [V]:
 
 - Eine bereits abgeschlossene Mission bringt beim Wiederholen die Hälfte (`WIRTSCHAFT.md`, Abschnitt 1.3).
-- Der Händler verkauft Bausteine auch in höheren Stufen (`WIRTSCHAFT.md`, Abschnitt 2.2). Sie kosten auf Stufe 1 zwischen 500 und 2 000; der Händler führt Stufen bis eine unter der höchsten freigeschalteten Mission.
+- Der Händler verkauft Bausteine auch in höheren Stufen (`WIRTSCHAFT.md`, Abschnitt 2.2). Sie kosten auf Stufe 1 zwischen 500 und 2 000; der Händler führt Stufen bis eine unter der höchsten freigeschalteten Mission. Gebaut bis zur Umstellung auf die 13 Bausteine: Jedes weitere Stück derselben Basiswaffe wird teurer; nach 0/1/2/3/4/5/6 abgeschlossenen Missionen reicht der Vorrat bis Stufe 2/3/3/4/4/5/6. Höhere Stufen entstehen nur mit Funden.
 - Die Summen für Maximalausstattung und Kampagne stehen in `WIRTSCHAFT.md`, Abschnitt 2.9; gerechnet sind sie mit 1,5 Versuchen je Mission, Bausteinpreisen von 500 bis 2 000 und dem Verkaufserlös von 50 %.
 
 ### Fortschrittsziel
