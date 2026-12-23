@@ -69,7 +69,8 @@
     c.globalAlpha = 1;
   }
   const RAW = ['flamme', 'eis', 'blitz', 'licht'];
-  gfx.drawElements = function (c, S, t) {
+  /* extra: die Geschosse zeichnete der Stift der Leuchtschicht, der keine Bilder kann – ihre Stoffe folgen hier */
+  gfx.drawElements = function (c, S, t, extra) {
     const p = S.p;
     if (!p.dead && !p.overheat) for (const el of RAW) if (S.weapons.some(function (w) { return w.on && w.form === 'aura' && w.id === el; })) element(c, el, p.x, p.y, 1, t);
     for (const e of S.enemies) {
@@ -79,6 +80,7 @@
       else if (e.haltT > 0) { c.globalAlpha = 0.9; turned(c, spark((t * 16 | 0) % 3), e.x, e.y, s, (t * 16 | 0) * 1.7); }
       else { c.globalAlpha = 0.4; put(c, ice(), e.x, e.y, s); }
     }
+    if (extra) for (const b of S.pb) if (b.tg && b.form !== 'flame' && (b.tg.eis || b.tg.blitz)) gfx.shotElement(c, b, t);
     if (S.funken) for (const a of S.funken) {
       const k = 1 - (S.t - a.t) / 0.18;
       if (k <= 0) continue;

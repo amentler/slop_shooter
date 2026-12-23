@@ -165,6 +165,17 @@
     G.setTestMods([]); G.testLvl(1);
     ok('B alle Vierer fliegen auf Stufe 1 und 9, höchstens ' + SP.SALVE.draw + ' Geschosse je Salve' + (crash.length ? ': ' + crash.slice(0, 4).join(' | ') : ' (' + most + ')'), !crash.length && most <= SP.SALVE.draw * 1 + 0);
     }
+    /* Streulauf: höchstens 9 fliegende Geschosse bzw. Strahlen je Salve; zusammen stehen sie für alle Schüsse */
+    let bad = '';
+    ['streu', 'flak', 'prisma', 'streu_blase_flamme_drohne'].forEach(function (id) { [1, 4, 5, 10].forEach(function (l) {
+      SP.game.setTestMods([id]); SP.game.testLvl(l); SP.game.start('test');
+      const D = SP.game.dev(), w = D.S.weapons[0]; let list;
+      if (w.form === 'beam') { D.update(1 / 60); list = D.S.beams; } else { D.S.pb.length = 0; D.shoot(w); list = D.S.pb; }
+      if (list.length > SP.SALVE.draw || list.reduce(function (a, b) { return a + b.n; }, 0) !== w.count) bad += ' ' + id + ':' + l + '=' + list.length;
+      SP.game.stop();
+    }); });
+    SP.game.setTestMods([]); SP.game.testLvl(1);
+    ok('B Streulauf bis Stufe 10: höchstens ' + SP.SALVE.draw + ' fliegende Geschosse je Salve, zusammen alle Schüsse' + bad, !bad);
     SP.resetSave();
   });
 })();

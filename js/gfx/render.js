@@ -169,7 +169,7 @@
     for (const bm of S.beams) drawBeam(licht, bm, t);
     if (!p.dead) for (const w of S.weapons) if (w.mz > t) FX.drawMuzzle(c, w, p.x + w.mx, p.y + w.my, t);   // Mündungsfeuer
     for (const b of S.pb) drawShot(licht, b, t);
-      gfx.drawElements(c, S, t);   // rohe Stoffe am Schiff, Eis und Elektro an Gegnern, Lichtbögen
+      gfx.drawElements(c, S, t, licht !== c);   // rohe Stoffe am Schiff, Eis und Elektro an Gegnern, Lichtbögen
     FX.draw(c, S.eb.length, p.x, p.y);
     gfx.leucht.ende(c);
     FX.drawRings(c);
@@ -224,5 +224,5 @@
     ctx.globalCompositeOperation = 'source-over';
   }
 
-  gfx.render = render;
+  gfx.render = render; gfx.drawAim = drawAim; gfx.drawCharge = drawCharge;   // die beiden braucht auch der Schießstand (js/game/range.js)
 })();

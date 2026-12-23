@@ -10,7 +10,19 @@
      Laser = Funkelkreuz/Seitenlinien, Flammen = Glutschweif/Zackenkranz, Energieblase = Halo. */
   const NOTAG = {};
   function rainbow(t, ph) { return 'hsl(' + Math.floor((t * 260 + (ph || 0) * 57) % 360) + ',100%,62%)'; }
+  /* Bündel des Streulaufs (b.n > 1): ein Geschoss, das für n Schüsse steht, zeigt sie nebeneinander, damit man sie zählen kann.
+     Das erste zeichnet drawShot, die übrigen sind kurze Bolzen in einem Zug. */
+  function drawBundle(c, b, t) {
+    const sp = Math.sqrt(b.vx * b.vx + b.vy * b.vy) || 1, ux = b.vx / sp, uy = b.vy / sp, x = b.x, y = b.y, n = b.n, gap = b.r * 2.4 + 2, L = b.r * 1.5 + 3, o0 = (1 - n) / 2 * gap, col = b.rb ? rainbow(t, b.ph) : b.color;
+    const mid = n % 2 ? 0 : o0;
+    b.x = x - uy * mid; b.y = y + ux * mid; drawShot(c, b, t); b.x = x; b.y = y;
+    c.beginPath();
+    for (let i = 0; i < n; i++) { const o = o0 + i * gap; if (o === mid) continue; const px = x - uy * o - ux * Math.abs(o) * 0.35, py = y + ux * o - uy * Math.abs(o) * 0.35; c.moveTo(px + ux * L, py + uy * L); c.lineTo(px - ux * L, py - uy * L); }
+    c.globalAlpha = 0.9; c.strokeStyle = col; c.lineWidth = b.r * 1.5; c.stroke();
+    c.globalAlpha = 1; c.strokeStyle = b.c2 || '#ffffff'; c.lineWidth = b.r * 0.6; c.stroke();
+  }
   function drawShot(c, b, t) {
+    if (b.n > 1 && b.form !== 'flame' && !b.solo) { b.solo = true; drawBundle(c, b, t); b.solo = false; return; }
     const g = b.tg || NOTAG, col = b.rb ? rainbow(t, b.ph) : b.color, c2 = b.c2 || '#ffffff', c3 = b.c3 || '#ff3d2e', ph = b.ph || 0;
     if (b.form === 'flame') {
       /* weiche Feuerwolke: wächst und dunkelt von der Kernfarbe über die Waffenfarbe nach Dunkelrot ab */
@@ -20,7 +32,7 @@
       return;
     }
     const sp = Math.sqrt(b.vx * b.vx + b.vy * b.vy) || 1, ux = b.vx / sp, uy = b.vy / sp, r = b.r, x = b.x, y = b.y;
-    if (g.eis || g.blitz) gfx.shotElement(c, b, t);
+    if ((g.eis || g.blitz) && !c.stift) gfx.shotElement(c, b, t);
     if (g.lader) drawChargeShot(c, b, t, col, c2, ux, uy);   // Kanone: Leuchtschweif und Stoßring
     if (g.flamme) {   // Glutschweif hinter dem Geschoss
       const L = r * (3.2 + 1.6 * Math.sin(t * 40 + ph)), w = r * 0.9;
@@ -116,6 +128,11 @@
       const w = bm.half + 1.5;
       c.globalAlpha = 0.7; c.lineWidth = 1.2; c.beginPath();
       c.moveTo(ox - uy * w, oy + ux * w); c.lineTo(ex - uy * w, ey + ux * w); c.moveTo(ox + uy * w, oy - ux * w); c.lineTo(ex + uy * w, ey - ux * w); c.stroke();
+    }
+    if (bm.n > 1) {             // Bündel des Streulaufs: je Schuss eine Nebenlinie
+      c.globalAlpha = 0.9; c.strokeStyle = c2; c.lineWidth = 1.2; c.beginPath();
+      for (let i = 1; i < bm.n; i++) { const o = (i % 2 ? 1 : -1) * (bm.half + 2 + 2.6 * (i + 1 >> 1)); c.moveTo(ox - uy * o, oy + ux * o); c.lineTo(ex - uy * o, ey + ux * o); }
+      c.stroke();
     }
     if (g.gewehr || g.blase) {  // Ringe (Gewehr: Querstriche, Energieblase: Kugeln) wandern den Strahl entlang
       const step = g.blase ? 46 : 30, off = (t * 380) % step, w = bm.half + 5;
