@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>QM API</title></head><body><pre id="out"></pre>
+<script src="http://localhost:8080/js/data.js"></script>
+<script src="http://localhost:8080/js/save.js"></script>
+<script>
+(function () {
+  const out = [], SP = window.SP;
+  const log = function () { out.push([].slice.call(arguments).map(function (x) { return typeof x === 'string' ? x : JSON.stringify(x); }).join(' ')); };
+  const T = function (name, fn) { try { log(name + ' => ', fn()); } catch (e) { log(name + ' => EXCEPTION ' + e.message); } };
+  const mode = new URLSearchParams(location.search).get('m') || 'logic';
+  SP.persist = function () { return true; };
+  const imp = function (o) { return SP.importSave(JSON.stringify(o)); };
+  const snap = function () { const s = SP.save; return { credits: s.credits, ship: s.ship, inv: s.inv, slots: s.slots, ups: s.ups, ships: s.ships, wing: s.wing, unlocked: s.unlocked, completed: s.completed }; };
+
+  if (mode === 'logic') {
+    SP.load();
+    T('fresh', function () { return snap(); });
+    T('parseKey constructor', function () { return SP.parseKey('constructor:1'); });
+    T('parseKey toString', function () { return SP.parseKey('toString:2'); });
+    T('parseKey __proto__', function () { return SP.parseKey('__proto__:1'); });
+    T('buildWeapon constructor:1', function () { return SP.buildWeapon('constructor:1').dps; });
+    T('import inv constructor', function () { const r = imp({ v: 3, credits: 5, inv: { 'constructor:1': 1, 'pistole:1': 1 }, slots: ['constructor:1'] }); return [r, SP.save.inv, SP.save.slots]; });
+    T('loadout after bad import', function () { return SP.shipLoadout(SP.shipStats(SP.save.ship)).map(function (w) { return w.key; }); });
+    T('import ship constructor', function () { const r = imp({ v: 3, ship: 'constructor', inv: { 'pistole:1': 1 } }); return [r, SP.save.ship]; });
+    T('activeSlots ship constructor', function () { return SP.activeSlots(); });
+    SP.resetSave();
+    T('import v missing', function () { return imp({ credits: 5 }); });
+    T('import array', function () { return SP.importSave('[1,2]'); });
+    T('import string v', function () { return imp({ v: '3' }); });
+    T('import credits inf/neg', function () { imp({ v: 3, credits: 1e999 }); const a = SP.save.credits; imp({ v: 3, credits: -50 }); return [a, JSON.stringify(a), SP.save.credits]; });
+    T('import credits float/string', function () { imp({ v: 3, credits: '123.9' }); return SP.save.credits; });
+    // v2: modules {id: Stufe}, slots als ids, attrs als Punkte, rate/crit als Attribut
+    T('v2 Umrechnung', function () {
+      imp({ v: 2, credits: 777, unlocked: 2, completed: { truemmer: true }, ship: 'aegis',
+        ships: { vanguard: { attrs: { hull: 4, rate: 5, crit: 2, shield: 31 }, eq: { boost: 2, shield: 1, gen: 1 } }, aegis: { attrs: { cool: 3, rate: 1 }, eq: { shield: 2, gen: 3 } } },
+        modules: { laser: 3, gewehr: 1, rail: 2, pistole: 5 }, slots: ['laser', 'rail', 'gewehr', 'nix', 'laser'], wing: 9 });
+      return snap();
+    });
+    T('v1 Umrechnung', function () {
+      imp({ v: 1, credits: 100, ship: 'vanguard', ships: { vanguard: { attrs: { hull: 2, rate: 3, crit: 1, dmg: 4, speed: 5 } } }, modules: { kanone: 1, streu: 1 }, slots: ['kanone'] });
+      return snap();
+    });
+    T('v1 ohne modules/slots', function () { imp({ v: 1, credits: 100 }); return [SP.save.inv, SP.save.slots]; });
+    T('v3 Export->Import identisch', function () {
+      SP.resetSave(); SP.save.credits = 4321; SP.invAdd('gewehr', 2, 3, 2, 1); SP.save.slots[1] = 'gewehr:2:2:1'; SP.save.ups.rate = 4; SP.newShip('corsair'); SP.save.ships.corsair.eq.copilot = 1; SP.save.ships.corsair.wcool[5] = 3; SP.save.ships.corsair.eqLvl.copilot[0] = 4; SP.save.ships.corsair.attrs.cool = 7;
+      const a = SP.exportSave(); const ok = SP.importSave(a); const b = SP.exportSave(); return [ok, a === b];
+    });
+    T('rate-Attribut im v3 wird beim Import zu Upgrades (Doppelzählung bei Re-Import?)', function () {
+      imp({ v: 3, inv: { 'pistole:1': 1 }, ups: { rate: 2 }, ships: { vanguard: { attrs: { rate: 3 } } } }); const a = SP.save.ups.rate;
+      SP.importSave(SP.exportSave()); return [a, SP.save.ups.rate];
+    });
+    T('inv Schlüssel-Normalisierung', function () { imp({ v: 3, inv: { 'gewehr:1:0:0': 2, 'gewehr:1': 1, 'gewehr:2:99:-3': 1, 'gewehr:11': 1, 'gewehr:0': 1, 'laser:1.9': 1, 'x:1': 4 }, slots: ['gewehr:1:0:0', 'gewehr:2:99:0'] }); return [SP.save.inv, SP.save.slots]; });
+
+    // doppelt ausgerüstet über versteckten Co-Pilot-Platz
+    T('Duplikat via Co-Platz', function () {
+      SP.resetSave(); const s = SP.save; SP.newShip('phantom'); s.ships.vanguard.eq.copilot = 1;
+      s.inv = { 'laser:1': 1 }; s.slots = [null, null, null, null, null, 'laser:1']; s.ship = 'vanguard';
+      const a = SP.coSlot(); s.ship = 'phantom'; const free = SP.freeCount('laser:1'); const eq = SP.equip('laser:1', 0); s.ship = 'vanguard';
+      return { coVorher: a, freiAufPhantom: free, equip: eq, slots: s.slots.slice(), frei: SP.freeCount('laser:1'), waffen: SP.shipLoadout(SP.shipStats('vanguard')).map(function (w) { return w.name; }) };
+    });
+    T('Duplikat via equipCo aus verstecktem Platz', function () {
+      SP.resetSave(); const s = SP.save; SP.newShip('aegis'); SP.newShip('corsair'); s.ships.corsair.eq.copilot = 1;
+      s.inv = { 'laser:1': 1 }; s.slots = [null, null, null, null, 'laser:1', null]; s.ship = 'corsair';
+      const free = SP.freeCount('laser:1'); const eq = SP.equipCo('laser:1'); s.ships.aegis.eq.copilot = 1; s.ship = 'aegis';
+      return { frei: free, equipCo: eq, slots: s.slots.slice(), waffen: SP.shipLoadout(SP.shipStats('aegis')).map(function (w) { return w.name; }) };
+    });
+    T('Upgrade-Knopf bei gewähltem Platz trifft freies Exemplar', function () {
+      SP.resetSave(); const s = SP.save; s.inv = { 'gewehr:1': 2 }; s.slots = ['gewehr:1', null, null, null, null, null]; s.ups = { rate: 1, crit: 0 };
+      const nk = SP.applyUp('gewehr:1', 'rate'); return [nk, s.slots[0], s.inv];
+    });
+    T('rekey mit Platz, der nicht passt', function () {
+      SP.resetSave(); const s = SP.save; s.inv = { 'gewehr:1': 1, 'laser:1': 1 }; s.slots = ['laser:1', 'gewehr:1', null, null, null, null]; s.ups = { rate: 1, crit: 0 };
+      const nk = SP.applyUp('gewehr:1', 'rate', 0); return [nk, s.slots, s.inv];
+    });
+    T('Upgrades bis Max + Ausbau', function () {
+      SP.resetSave(); const s = SP.save; s.inv = { 'gewehr:1': 1 }; s.slots = ['gewehr:1', null, null, null, null, null]; s.ups = { rate: 12, crit: 12 }; let k = 'gewehr:1';
+      for (let i = 0; i < 12; i++) k = SP.applyUp(k, 'rate', 0) || k; for (let i = 0; i < 12; i++) k = SP.applyUp(k, 'crit') || k;
+      const a = [k, s.slots[0], JSON.stringify(s.ups), JSON.stringify(s.inv)];
+      SP.split(k); return a.concat([JSON.stringify(s.inv), JSON.stringify(s.ups)]);
+    });
+    T('merge: ausgerüstetes + freies, Platz danach', function () {
+      SP.resetSave(); const s = SP.save; s.inv = { 'gewehr:1': 2 }; s.slots = ['gewehr:1', null, null, null, null, null];
+      const r = SP.merge('gewehr:1'); return [r, s.slots, s.inv];
+    });
+    T('merge: 3 Exemplare, 1 ausgerüstet -> Platz bleibt', function () {
+      SP.resetSave(); const s = SP.save; s.inv = { 'gewehr:1': 3 }; s.slots = ['gewehr:1', null, null, null, null, null];
+      const r = SP.merge('gewehr:1'); return [r, s.slots, s.inv];
+    });
+    T('merge Stufe 10', function () { SP.resetSave(); SP.save.inv = { 'gewehr:10': 2 }; return [SP.canMerge('gewehr:10'), SP.merge('gewehr:10')]; });
+    T('merge a mit Upgrades, b ohne, verschiedene Schlüssel', function () { SP.resetSave(); const s = SP.save; s.inv = { 'gewehr:1:3:0': 1, 'gewehr:1': 1 }; s.ups = { rate: 0, crit: 0 }; return [SP.mergePartner('gewehr:1:3:0'), SP.merge('gewehr:1:3:0'), s.inv, s.ups]; });
+    T('fuse direkt mit falschem Paar', function () { SP.resetSave(); const s = SP.save; s.inv = { 'gewehr:1': 1, 'pistole:1': 1 }; return [SP.fusionOf('gewehr', 'pistole'), SP.fuse('sturm', 1, 'gewehr:1', 'pistole:1'), s.inv]; });
+    T('fusionOf Stichproben', function () { return [SP.fusionOf('welle', 'rakete'), SP.fusionOf('sturm', 'welle'), SP.fusionOf('kanone_welle', 'gewehr'), SP.fusionOf('welle_rakete', 'drohne'), SP.fusionOf('pistole', 'welle'), SP.fusionOf('sturm', 'kanone'), SP.fusionOf('sturm', 'flak')]; });
+    T('Fusionen eindeutig? (Paare mit mehr als einem Ergebnis)', function () {
+      const ids = Object.keys(SP.MODULES), bad = [];
+      for (let a = 0; a < ids.length; a++) for (let b = a + 1; b < ids.length; b++) {
+        const hits = ids.filter(function (id) { return SP.fusionRoutes(id).some(function (r) { return (r[0] === ids[a] && r[1] === ids[b]) || (r[0] === ids[b] && r[1] === ids[a]); }); });
+        if (hits.length > 1) bad.push(ids[a] + '+' + ids[b] + '=' + hits.join('/'));
+      }
+      return bad;
+    });
+    T('Zählung', function () { const m = SP.MODULES, ids = Object.keys(m); return { alle: ids.length, basis: ids.filter(function (i) { return !m[i].from; }).length, zweier: ids.filter(function (i) { return m[i].from && m[i].from.length === 2; }).length, dreier: ids.filter(function (i) { return m[i].from && m[i].from.length === 3; }).length, gen: ids.filter(function (i) { return m[i].gen; }).length }; });
+    T('Dreifach ohne Weg / Namen doppelt', function () {
+      const m = SP.MODULES, ids = Object.keys(m), names = {}, dup = [], noRoute = [];
+      ids.forEach(function (i) { if (names[m[i].name]) dup.push(m[i].name + ' (' + names[m[i].name] + ', ' + i + ')'); names[m[i].name] = i; if (m[i].from && !SP.fusionRoutes(i).length) noRoute.push(i); });
+      return { dup: dup, noRoute: noRoute };
+    });
+    T('unfuse Dreifach gibt welchen Weg', function () { SP.resetSave(); const s = SP.save; s.inv = { 'gewehr_welle:2': 1, 'kanone:2': 1 }; const id = SP.fusionOf('gewehr_welle', 'kanone'); const k = SP.fuse(id, 2, 'gewehr_welle:2', 'kanone:2'); SP.unfuse(k); return [id, k, s.inv]; });
+    T('Zerlegen-Kreislauf Credits', function () { return 'Fusion kostet ' + JSON.stringify(SP.FUSE_FEE) + ', Zerlegen gratis'; });
+    T('Loadout ganz ohne Waffe', function () { SP.resetSave(); SP.save.slots = [null, null, null, null, null, null]; return SP.shipLoadout(SP.shipStats('vanguard')).map(function (w) { return w.key; }); });
+    T('Loadout nur Co-Waffe', function () { SP.resetSave(); const s = SP.save; s.ships.vanguard.eq.copilot = 1; s.ships.vanguard.eqLvl.copilot[0] = 4; s.slots = [null, null, null, null, null, 'pistole:1']; const st = SP.shipStats('vanguard'); const ws = SP.shipLoadout(st); return ws.map(function (w) { return [w.name, w.dps, SP.buildWeapon(w.key, st).dps]; }); });
+  }
+
+  if (mode === 'table') {
+    SP.load();
+    const st = SP.shipStats('vanguard'), rows = [];
+    Object.keys(SP.MODULES).forEach(function (id) {
+      const d = SP.MODULES[id], w = SP.buildWeapon(id + ':1', st);
+      rows.push([id, d.name, d.from ? d.from.length : 1, d.gen ? 'gen' : 'hand', w.form, w.dmg.toFixed(1), w.rate.toFixed(2), w.count, w.dps.toFixed(1), w.heatShot.toFixed(2), w.heat.toFixed(2), (w.dps / w.heat).toFixed(2), w.burn, w.explode, w.pierce, (w.wave ? 'W' : '') + (w.rocket ? 'R' : '') + (w.homing ? 'H' : '') + (w.aim ? 'A' : ''), Math.round(w.speed)].join(';'));
+    });
+    log('id;name;n;art;form;dmg;rate;count;dps;heatShot;heat;dpsPerHeat;burn;explode;pierce;flags;speed');
+    rows.forEach(function (r) { log(r); });
+  }
+
+  if (mode === 'ships') {
+    SP.load();
+    Object.keys(SP.SHIPS).forEach(function (id) {
+      if (!SP.save.ships[id]) SP.newShip(id);
+      const base = SP.shipStats(id), s = SP.save.ships[id];
+      SP.EQ_KINDS.forEach(function (k) { s.eq[k] = SP.SHIPS[id][SP.EQ_SLOT[k]]; });
+      const eq1 = SP.shipStats(id);
+      SP.ATTRS.forEach(function (a) { s.attrs[a.id] = SP.ATTR_MAX * SP.ATTR_PTS; });
+      const eqAttr = SP.shipStats(id);
+      SP.EQ_KINDS.forEach(function (k) { s.eqLvl[k] = [SP.EQ_MAX_LVL, SP.EQ_MAX_LVL]; });
+      const full = SP.shipStats(id);
+      const pick = function (x) { return { hull: Math.round(x.hull), shield: Math.round(x.shield), regen: +x.regen.toFixed(1), speed: Math.round(x.speed), cd: +x.cd.toFixed(1), cool: +x.cool.toFixed(1), gen: +x.energyGen.toFixed(1), cap: x.energyCap, need: x.drawBoost + x.drawShield + x.drawRepair, repair: x.repair, coDmg: x.coDmg }; };
+      log(id, 'Grund', pick(base)); log(id, 'alle Geräte St.1', pick(eq1)); log(id, '+Attribute voll', pick(eqAttr)); log(id, '+Geräte St.4', pick(full));
+    });
+  }
+  document.getElementById('out').textContent = out.join('\n');
+  document.title = 'QM ' + mode + ' fertig (' + out.length + ' Zeilen)';
+})();
+</script></body></html>
