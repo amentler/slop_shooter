@@ -121,8 +121,9 @@
      Geändert wird der Spielstand nur über die Handlungen (SP.act); hier stehen Hinweistext und Klang dazu. */
   Object.assign(UI.actions, {
     /* Hangar */
-    selectShip: function (id) { SP.act.selectShip(id); },
-    buyShip: function (id) { if (bought(SP.act.buyShip(id))) toast(SP.SHIPS[id].name + ' gekauft'); },
+    /* Jedes Schiff merkt sich seine Bewaffnung; beim ersten Wechsel übernimmt es die des bisherigen, soweit sie passt. */
+    selectShip: function (id) { const r = SP.act.selectShip(id); if (r.ok) UI.leftover(id, r.left); },
+    buyShip: function (id) { const r = SP.act.buyShip(id); if (bought(r)) { toast(SP.SHIPS[id].name + ' gekauft'); UI.leftover(id, r.left); } },
     upAttr: function (id) { bought(SP.act.buyAttr(id)); },   // kauft eine ganze Stufe (ATTR_PTS Punkte)
     buyEq: function (k) {
       const r = SP.act.buyEq(k), e = SP.EQUIP[k];

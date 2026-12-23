@@ -23,7 +23,7 @@
   /* ---------- Bewertung eines Spielstands (für die Kaufstrategie) ---------- */
   const FORM_EFF = { flame: 0.6 };   // Flammen: kurze Reichweite, zählt für die Auswahl weniger
   function effOf(keys, st, wcool) {
-    const ws = SP.loadout(keys, st, null, wcool);
+    const ws = SP.loadout(keys, st, null, wcool, SP.save.ship);   // mit den Waffenplätzen des Schiffs (Heckbonus)
     let dps = 0, heat = 0;
     ws.forEach(function (w) { dps += w.dps * (FORM_EFF[w.form] || 1) + (w.burn || 0) * 0.5; heat += w.heat; });
     return { dps: dps, heat: heat, eff: dps * Math.min(1, st.cool / Math.max(0.01, heat)) };
@@ -49,8 +49,8 @@
   }
   function equipBest() {
     const s = SP.save, b = bestSlots();
-    for (let i = 0; i <= SP.CO_SLOT; i++) s.slots[i] = b.keys[i] || null;
-    SP.fixSlots();
+    for (let i = 0; i <= SP.CO_SLOT; i++) s.slots[i] = b.keys[i] || null;   // stärkste Waffe in die Hauptfassung, Heck und leichte Fassungen zuletzt (SP.mountOrder)
+    SP.fixSlots(); SP.fitSlots();   // aufladende Waffe aus einer leichten Fassung auf einen passenden Platz, sonst ins Lager
     return b;
   }
   function stripUps() {
@@ -142,7 +142,7 @@
       const u0 = utility(), snap = JSON.stringify(SP.save);
       let best = null, br = 0;
       actions().forEach(function (a, i) {
-        if (a.c * waste > SP.save.credits) return;
+        if (a.c && a.c * waste > SP.save.credits) return;   // Kostenloses (Fusion) geht immer, auch bei waste = Infinity
         a.f(); settle();
         const gain = utility() - u0;
         SP.save = JSON.parse(snap);
@@ -150,7 +150,8 @@
       });
       if (best === null) break;
       const a = actions()[best];
-      a.f(); SP.save.credits -= Math.round(a.c * waste); settle(); bought.push(a.n);
+      a.f(); SP.save.credits -= a.c ? Math.round(a.c * waste) : 0;   // 0 × Infinity wäre NaN und leerte die Kasse
+      settle(); bought.push(a.n);
     }
     const b = equipBest(); applyUps();
     return { bought: bought, st: b.st };

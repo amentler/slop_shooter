@@ -8,6 +8,9 @@
      ?bank=laser,gewehr:2   legt die Zutaten auf die Werkbank (":2" = Stufe; fehlt ein Exemplar im Lager, kommt es dazu) und
                             öffnet sie. Auch ?bench=… – außer zusammen mit ?test=, dort ist bench die Effekt-Messung.
      ?build=1           drückt danach den Hauptknopf der Werkbank (Bauen / Ausprobieren / Verschmelzen)
+     ?schiffe=1         klappt in der Werkstatt die Leiste der besessenen Schiffe auf (ohne Wirkung auf den Spielstand)
+     ?drag=w|lader:1    Standbild des Ziehens in der Werkstatt: Fassungen, in die die Quelle (w|<Waffe> oder s|<Eintrag>)
+                        nicht passt, sind abgedunkelt, und der Grund der ersten steht in der Bucht. Braucht ?view=werkstatt.
      ?recipes=all|none|rail,prisma   alle, keine bzw. genau diese Rezepte sind bekannt (auch: alle, keine) */
 (function () {
   'use strict';
@@ -21,6 +24,8 @@
   window.addEventListener('DOMContentLoaded', function () {   // läuft vor dem Start in main.js: die Werkstatt öffnet gleich mit diesem Reiter
     const t = q.get('tab');
     if (t && SP.ui && SP.ui.wsTab) SP.ui.wsTab(t);
+    if (q.get('schiffe') && SP.ui && SP.ui.wsShips) SP.ui.wsShips(true);
+    if (q.get('drag') && SP.ui && SP.ui.wsDrag) window.setTimeout(function () { SP.ui.wsDrag(q.get('drag')); }, 0);   // nach dem Start in main.js: die Ansicht steht dann
     if (bank === null && rec === null) return;
     SP.saveReadonly = true;
     window.setTimeout(function () {   // nach main.js: Spielstand geladen, ?mods= eingetragen

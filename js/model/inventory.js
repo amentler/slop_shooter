@@ -1,4 +1,5 @@
-/* Inventar und Waffenplätze: ausrüsten, verschmelzen, teilen, fusionieren, zerlegen, Upgrades ein- und ausbauen.
+/* Inventar und Waffenplätze: ausrüsten, verschmelzen, teilen, fusionieren, zerlegen, Upgrades ein- und ausbauen,
+   Belegung je Schiff (Schiffswechsel), Platzregel der leichten Fassungen.
    Bausteine ohne Credits und ohne Speichern. */
 (function () {
   'use strict';
@@ -44,16 +45,69 @@
     });
     return best;
   };
+  /* Geparkte Belegungen der Schiffe, die gerade nicht fliegen: fn(Schiff-ID, Liste). */
+  function parked(fn) {
+    const s = SP.save;
+    Object.keys(s.ships).forEach(function (id) { if (id !== s.ship && Array.isArray(s.ships[id].slots)) fn(id, s.ships[id].slots); });
+  }
   /* Kein Platz darf mehr Exemplare halten, als im Inventar liegen – gezählt über alle Plätze, auch die, die das
-     aktuelle Schiff nicht nutzt (höhere Platznummern, Co-Pilot-Platz ohne Sitz). */
+     aktuelle Schiff nicht nutzt (höhere Platznummern, Co-Pilot-Platz ohne Sitz). Gilt je Schiff für sich: dasselbe
+     Exemplar darf in mehreren Schiffen eingetragen sein; wird es verbraucht, leert sich der Platz in jedem Schiff, das es
+     nicht mehr decken kann. */
   SP.fixSlots = function () {
-    const used = {}, s = SP.save;
-    for (let i = 0; i <= CO; i++) {
-      const k = s.slots[i];
-      if (!k) { s.slots[i] = null; continue; }
-      used[k] = (used[k] || 0) + 1;
-      if (used[k] > SP.invCount(k)) s.slots[i] = null;
+    const fix = function (list) {
+      const used = {};
+      for (let i = 0; i <= CO; i++) {
+        const k = list[i];
+        if (!k) { list[i] = null; continue; }
+        used[k] = (used[k] || 0) + 1;
+        if (used[k] > SP.invCount(k)) list[i] = null;
+      }
+    };
+    fix(SP.save.slots);
+    parked(function (id, list) { fix(list); });
+  };
+  /* Leichte Fassungen tragen keine aufladende Waffe. Steckt doch eine darin (älterer Spielstand, Entwicklerparameter),
+     zieht sie in den ersten freien passenden Platz desselben Schiffs um; gibt es keinen, bleibt sie im Lager. Liefert
+     die Zahl der Waffen, die ihren Platz verlassen haben. */
+  SP.fitSlots = function () {
+    let moved = 0;
+    const fit = function (id, list) {
+      const n = SP.SHIPS[id].slots;
+      for (let i = 0; i < n; i++) {
+        const k = list[i];
+        if (!k || !SP.mountWhy(id, i, k)) continue;
+        list[i] = null; moved++;
+        for (let j = 0; j < n; j++) if (!list[j] && !SP.mountWhy(id, j, k)) { list[j] = k; break; }
+      }
+    };
+    fit(SP.save.ship, SP.save.slots);
+    parked(fit);
+    return moved;
+  };
+  /* Schiffswechsel: Jedes Schiff merkt sich seine Belegung. Die des bisherigen Schiffs wird geparkt
+     (save.ships[id].slots), die des neuen geholt. Fliegt das neue Schiff zum ersten Mal, übernimmt es die Waffen des
+     bisherigen in der Reihenfolge der Plätze (mountOrder: Hauptfassung zuerst), soweit Plätze da sind und die Waffe
+     hineinpasst. Liefert die Waffenschlüssel, die dabei keinen Platz fanden – sie liegen einfach im Lager. */
+  SP.setShip = function (id) {
+    const s = SP.save, left = [];
+    if (!has(s.ships, id) || id === s.ship) return left;
+    const old = s.slots, n = SP.SHIPS[id].slots;
+    let list = s.ships[id].slots;
+    if (!Array.isArray(list)) {
+      list = old.map(function () { return null; });
+      old.slice(0, SP.SHIPS[s.ship].slots).forEach(function (k) {
+        if (!k) return;
+        for (let j = 0; j < n; j++) if (!list[j] && !SP.mountWhy(id, j, k)) { list[j] = k; return; }
+        left.push(k);
+      });
+      if (SP.hasCopilot() && old[CO]) { if (s.ships[id].eq.copilot > 0) list[CO] = old[CO]; else left.push(old[CO]); }
     }
+    s.ships[s.ship].slots = old.slice();
+    delete s.ships[id].slots;
+    s.ship = id; s.slots = list.slice();
+    SP.fixSlots();
+    return left;
   };
   /* Die Waffenplätze des aktuellen Schiffs (Länge = Platzzahl des Schiffs). */
   SP.activeSlots = function () { return SP.save.slots.slice(0, SP.SHIPS[SP.save.ship].slots); };
@@ -83,12 +137,14 @@
     return place(k, CO);
   };
   SP.clearCo = function () { SP.save.slots[CO] = null; };
-  /* Legt ein freies Exemplar in einen Platz des aktuellen Schiffs (slot = bestimmter Platz, sonst der erste freie). */
+  /* Legt ein freies Exemplar in einen Platz des aktuellen Schiffs (slot = bestimmter Platz, sonst der erste freie, in
+     den die Waffe passt). Eine leichte Fassung nimmt keine aufladende Waffe (SP.mountWhy). */
   SP.equip = function (k, slot) {
     const s = SP.save, n = SP.SHIPS[s.ship].slots;
     if (slot === CO) return SP.equipCo(k);
-    const at = slot >= 0 && slot < n ? slot : SP.activeSlots().indexOf(null);
-    if (at < 0 || !SP.invCount(k)) return false;
+    let at = slot >= 0 && slot < n ? slot : -1;
+    if (at < 0) SP.activeSlots().some(function (x, i) { if (x || SP.mountWhy(s.ship, i, k)) return false; at = i; return true; });
+    if (at < 0 || !SP.invCount(k) || SP.mountWhy(s.ship, at, k)) return false;
     const mine = s.slots[at] === k ? 1 : 0;   // der Zielplatz gibt sein Exemplar frei
     if (SP.freeCount(k) + mine < 1) return false;
     return place(k, at);
@@ -96,7 +152,8 @@
 
   /* Verschmelzen, Teilen und Fusion verbrauchen Exemplare. Steckte eines davon in einem Platz, wandert das Ergebnis
      dorthin: consume() nimmt die Exemplare heraus und merkt sich die Belegung, refill() setzt das Ergebnis in den
-     frei gewordenen Platz (bei mehreren zuerst in einen, den das aktuelle Schiff nutzt). */
+     frei gewordenen Platz (bei mehreren zuerst in einen, den das aktuelle Schiff nutzt) – nur wenn es dort hineinpasst
+     (eine Superwaffe nicht in eine leichte Fassung). In Schiffen, die gerade nicht fliegen, wird der Platz leer. */
   function consume(keys) {
     const before = SP.save.slots.slice();
     keys.forEach(takeStripped); SP.fixSlots();
@@ -105,7 +162,7 @@
   function refill(before, nk) {
     const s = SP.save;
     let at = -1;
-    for (let i = 0; i <= CO; i++) if (before[i] && !s.slots[i] && (at < 0 || (shown(i) && !shown(at)))) at = i;
+    for (let i = 0; i <= CO; i++) if (before[i] && !s.slots[i] && !SP.mountWhy(s.ship, i, nk) && (at < 0 || (shown(i) && !shown(at)))) at = i;
     if (at >= 0 && usedAll(nk) < SP.invCount(nk)) s.slots[at] = nk;
     return nk;
   }
@@ -174,6 +231,10 @@
     if (slot >= 0 && s.slots[slot] === k) s.slots[slot] = nk;
     else if (usedAll(k) >= SP.invCount(k)) s.slots[s.slots.indexOf(k)] = nk;
     take(k); s.inv[nk] = (s.inv[nk] || 0) + 1;
+    parked(function (id, list) {   // ein anderes Schiff, das dieses Exemplar eingetragen hat, behält es
+      const cnt = function (x) { return list.filter(function (y) { return y === x; }).length; };
+      if (cnt(k) > SP.invCount(k) && cnt(nk) < SP.invCount(nk)) list[list.indexOf(k)] = nk;
+    });
     return nk;
   }
   /* Baut ein Upgrade (kind = 'rate' | 'crit') in ein Exemplar der Waffe k ein. Liefert den neuen Schlüssel. */

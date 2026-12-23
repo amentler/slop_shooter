@@ -122,7 +122,7 @@ Schiffe bleiben im Besitz; man kann jederzeit zurückwechseln. Attributpunkte, A
 
 | Klasse | frei ab | Schiffe und Preise |
 |---|---|---|
-| Einstieg | Start | Vanguard 0 · Stilett 12 000 · Elster 20 000 · Igel 28 000 · Phantom 45 000 |
+| Einstieg | Start | Vanguard 0 · Stilett 12 000 · Elster 20 000 · Igel 28 000 · Phantom 25 000 (Vorgabe des Auftraggebers) |
 | Mittelklasse | 3 Missionen | Falke 80 000 · Tandem 95 000 · Salamander 105 000 · Dynamo 125 000 · Bollwerk 140 000 · Corsair 170 000 |
 | Oberklasse | 5 | Orakel 280 000 · Mantikor 330 000 · Nest 380 000 · Koloss 430 000 · Sturmvogel 480 000 |
 | Endspiel | 7 (Aegis 8) | Seraph 800 000 · Hekate 900 000 · Gletscher 1 000 000 · Aegis 1 200 000 |
@@ -314,7 +314,7 @@ Preise aus Abschnitt 2; Wirkung überschlagen. D = Dauerschaden, H = Haltbarkeit
 | 2 | Niederlage | 14 900 | Energiestrahl 4 500 · Verbundplatte 3 000 · Feuerrate 1 700 · Rezept 1 500 · 2 Attributstufen 4 000 | 14 700 | D +15 %, H +22 % |
 | 2 | Sieg | 41 300 | Feuer 5 000 + Kanone 6 000 + Energiestrahl 4 500 · 2 Gerätestufen (1 → 2) 6 000 · Reaktor 2 500 · 2 Feuerrate 3 600 · 3 Attributstufen 8 200 · 2 Rezepte 3 000 | 38 800 | D +35 %, H +30 % |
 | 3 | Niederlage | 24 300 | Eis 5 000 (mit Feuer zu Wasser: beschlägt Spiegel-Gegner) · Gerätestufe 2 → 3 5 100 · Waffenkühler 2 000 · 2 Krit 1 700 · 2 Attributstufen 6 700 · Rezept 1 500 | 22 000 | D +15 %, H +12 % |
-| 3 | Sieg | 67 500 | 3 Gerätestufen 15 300 · 2 Waffenkühler 4 000 · 3 Bausteine 13 000 · 3 Feuerrate 6 300 · 4 Attributstufen 22 400 · 2 Rezepte 3 000 – oder Phantom 45 000 | 64 000 | D +30 %, H +25 % |
+| 3 | Sieg | 67 500 | 3 Gerätestufen 15 300 · 2 Waffenkühler 4 000 · 3 Bausteine 13 000 · 3 Feuerrate 6 300 · 4 Attributstufen 22 400 · 2 Rezepte 3 000 – oder Phantom 25 000 | 64 000 | D +30 %, H +25 % |
 | 4 | Niederlage | 40 500 | Baustein St. 2 7 300 · 2 Gerätestufen (3 → 4) 17 400 · 2 Attributstufen 14 000 · Rezept 1 500 | 40 200 | D +10 %, H +10 % |
 | 4 | Sieg | 112 500 | 4 Gerätestufen (bis 5) 46 800 · Blitz und Marker St. 2 18 000 · 3 Attributstufen 31 000 · 4 Upgrades 9 000 · 3 Rezepte 4 500 – oder Falke 80 000 | 109 300 | D +30 %, H +20 % |
 | 5 | Niederlage | 67 500 | Baustein St. 3 12 400 · 2 Gerätestufen (4 → 5) 29 400 · Attributstufe 12 000 · 3 Feuerrate 8 000 · 2 Rezepte 3 000 | 64 800 | D +12 %, H +8 % |
@@ -477,7 +477,7 @@ niemanden grob), mindestens 3 000. Gekauftes bleibt. Neue Spielstand-Version.
 - `js/data/world.js`: Boss-Credits absolut 3 000 / 5 000 / 8 000 / 13 500 / 22 500 / 37 000, nicht mehr × `creditMul`.
 - `js/data/weapons.js`: Preise × 10. `js/data/balance.js`: `attrCost` nach 2.5; `EQUIP.price` erster Platz = Grundpreis aus 2.6,
   zweiter das Doppelte, Co-Pilot 15 000; `eqUpCost` (Stufe n → n+1) = Preis × 1,7^(n−1), also so viel wie später das zweite Stück; `WCOOL.price` 2 000.
-- `js/data/ships.js`: Phantom 45 000, Corsair 170 000, Aegis vorläufig 450 000 (bei sechs Missionen sind 1,14 Mio
+- `js/data/ships.js`: Phantom 25 000 (Vorgabe des Auftraggebers, vorher 45 000), Corsair 170 000, Aegis vorläufig 450 000 (bei sechs Missionen sind 1,14 Mio
   erreichbar; 1 200 000 erst mit zehn).
 - `js/model/save.js`: Startkapital 3 000, Umrechnung × 25. `js/game/core.js`: `dropCoins` nach 1.5, Boss ohne Faktor,
   Erstbonus in der Abrechnung. `js/ui/*`: `SP.fmtCredits`.

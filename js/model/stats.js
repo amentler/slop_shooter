@@ -116,20 +116,51 @@
     w.heat = w.heatBase * (1 - w.cut);
     return w;
   }
-  SP.loadout = function (keys, st, coKey, wcool) {
+  /* Setzt die Waffe w in den Platz m (Nummer mi) des Schiffs: Mündung (mx, my) relativ zur Schiffsmitte in px,
+     Schussrichtung dirA im Bogenmaß (−π/2 = voraus), Schadensfaktor des Platzes mf. Ohne Platz (m = null, Aufruf ohne
+     Schiff): Bugmündung voraus, kein Faktor. */
+  function seat(w, m, mi) {
+    w.mi = mi; w.mx = m ? m.x : 0; w.my = m ? m.y : -16; w.dir = m ? m.dir || 0 : 0; w.dirA = (w.dir - 90) * Math.PI / 180;
+    w.art = m ? m.art : 'bug'; w.haupt = !m || !!m.haupt; w.mf = m ? SP.mountDmg(m, w) : 1;
+    w.dmg *= w.mf; w.burn *= w.mf; w.dps *= w.mf;
+    return w;
+  }
+  /* shipId = Schiff, dessen Waffenplätze gelten: Eintrag i von keys sitzt im Platz mountOrder(shipId)[i]. Die fertige
+     Liste läuft in Platzreihenfolge von links nach rechts (so stehen auch die Waffenknöpfe im Flug), die Waffe des
+     Co-Piloten zuletzt. frei = Testgelände: die Waffen verteilen sich der Reihe nach auf die Plätze (aufladende nicht in
+     leichte Fassungen, solange ein anderer Platz frei ist); sind es mehr Waffen als Plätze, teilen sich Waffen einen Platz. */
+  SP.loadout = function (keys, st, coKey, wcool, shipId, frei) {
+    const d = shipId ? SP.SHIPS[shipId] : null, mounts = (d && d.mounts) || [], order = d ? SP.mountOrder(shipId) : [], taken = {};
     let list = [];
-    keys.slice(0, SP.MAX_SLOTS).forEach(function (k, i) { if (k && SP.parseKey(k)) list.push({ k: k, c: wcool && wcool[i] }); });
-    if (!list.length && !(coKey && SP.parseKey(coKey))) list = [{ k: 'pistole:1', c: wcool && wcool[0] }];
-    const out = list.map(function (e, i) {
-      const w = cooled(SP.buildWeapon(e.k, st), e.c);
-      w.fireT = 0.3 + i * 0.07;   // alle Waffen feuern aus derselben Mündung, leicht zeitversetzt
+    keys.slice(0, SP.MAX_SLOTS).forEach(function (k, i) { if (k && SP.parseKey(k)) list.push({ k: k, c: wcool && wcool[i], e: i }); });
+    if (!list.length && !(coKey && SP.parseKey(coKey))) list = [{ k: 'pistole:1', c: wcool && wcool[0], e: 0 }];
+    list.forEach(function (x, i) {
+      x.w = cooled(SP.buildWeapon(x.k, st), x.c);
+      x.mi = order.length ? order[x.e] : -1;
+      if (frei && order.length) {
+        const open = order.filter(function (m) { return !taken[m]; });
+        const fit = open.filter(function (m) { return !(mounts[m].leicht && x.w.charge); });
+        const can = order.filter(function (m) { return !(mounts[m].leicht && x.w.charge); });   // sind nur noch leichte frei, teilt sich die aufladende Waffe einen anderen Platz
+        x.mi = fit.length ? fit[0] : can.length ? can[i % can.length] : order[i % order.length];
+        taken[x.mi] = true;
+      }
+      if (x.mi === undefined) x.mi = -1;
+      x.at = x.mi < 0 ? 100 + i : x.mi;
+    });
+    list.sort(function (a, b) { return a.at - b.at; });
+    const out = list.map(function (x, i) {
+      const w = seat(x.w, x.mi >= 0 ? mounts[x.mi] : null, x.mi);
+      w.fireT = 0.3 + i * 0.07;   // die Waffen feuern leicht zeitversetzt
       if (w.charge) w.fireT = 1 / w.rate;   // Ladewaffen beginnen leer
       return w;
     });
-    if (coKey && SP.parseKey(coKey)) {   // Waffe des Co-Piloten: zielt selbstständig
+    if (coKey && SP.parseKey(coKey)) {   // Waffe des Co-Piloten: sitzt in der Kanzel und zielt selbstständig rundum
       const w = cooled(SP.buildWeapon(coKey, st), wcool && wcool[CO]);
       const cm = (st && st.coDmg) || 1;   // Stufe des Co-Pilot-Sitzes
       w.dmg *= cm; w.burn *= cm; w.dps *= cm;
+      seat(w, null, -1);
+      if (d && d.co) { w.mx = d.co.x; w.my = d.co.y; }
+      w.art = 'turm'; w.haupt = false;
       w.aim = true; w.co = true; w.name = 'Co: ' + w.name; w.fireT = w.charge ? 1 / w.rate : 0.5;
       out.push(w);
     }
@@ -137,20 +168,39 @@
   };
   /* Bewaffnung des aktuellen Schiffs laut Spielstand. */
   SP.shipLoadout = function (st) {
-    return SP.loadout(SP.activeSlots(), st, SP.coSlot(), SP.save.ships[SP.save.ship].wcool);
+    return SP.loadout(SP.activeSlots(), st, SP.coSlot(), SP.save.ships[SP.save.ship].wcool, SP.save.ship);
   };
 
   /* ---------- Waffenplätze am Rumpf ---------- */
   /* Reihenfolge, in der die Waffenplätze (SP.SHIPS[id].mounts) belegt werden: zuerst die Hauptfassung, dann die übrigen
      nach Abstand zur Mittelachse von innen nach außen, Heck- und Seitenplätze zuletzt. Liefert die Nummern der Plätze;
-     Eintrag i der gemeinsamen Liste save.slots gehört zum Platz mountOrder(id)[i]. Die erste Waffe sitzt damit in der
-     Hauptfassung. */
+     Eintrag i der Belegung eines Schiffs (save.slots bzw. save.ships[id].slots) gehört zum Platz mountOrder(id)[i]. Die
+     erste Waffe sitzt damit in der Hauptfassung. */
+  const ORDER = {};
   SP.mountOrder = function (id) {
+    if (ORDER[id]) return ORDER[id];
     const d = SP.SHIPS[id], m = d.mounts || [], out = [];
     for (let i = 0; i < d.slots; i++) out.push(i);
     const rank = function (i) { const x = m[i]; return !x ? 3 : x.haupt ? 0 : x.art === 'heck' || x.art === 'seite' ? 2 : 1; };
-    return out.sort(function (a, b) {
+    return ORDER[id] = out.sort(function (a, b) {
       return rank(a) - rank(b) || (m[a] && m[b] ? Math.abs(m[a].x) - Math.abs(m[b].x) : 0) || a - b;
     });
+  };
+  /* Der Platz, zu dem Eintrag i der Belegung gehört (null: Kanzel oder kein solcher Eintrag). */
+  SP.mountAt = function (id, i) {
+    const d = SP.SHIPS[id], mi = SP.mountOrder(id)[i];
+    return (mi !== undefined && d.mounts && d.mounts[mi]) || null;
+  };
+  /* Schadensfaktor eines Platzes für die Waffe w (SP.MOUNT): Heck- und Seitenplätze treffen härter – außer mit Waffen
+     ohne Richtung (Rundum-Salve). */
+  SP.mountDmg = function (m, w) {
+    if (!m || (w && w.arc >= SP.MOUNT.rundum)) return 1;
+    return m.dmg || SP.MOUNT.dmg[m.art] || 1;
+  };
+  /* Passt die Waffe k in den Eintrag i der Belegung des Schiffs id? Liefert '' oder den Grund als Kennung:
+     'leicht' = leichte Fassung trägt keine aufladende Waffe. */
+  SP.mountWhy = function (id, i, k) {
+    const m = SP.mountAt(id, i), p = k && SP.parseKey(k);
+    return m && m.leicht && p && SP.MODULES[p.id].m.charge ? 'leicht' : '';
   };
 })();

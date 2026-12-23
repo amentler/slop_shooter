@@ -4,13 +4,17 @@
   'use strict';
   const SP = window.SP;
 
-  /* Runde Waffenknöpfe unten am Bildrand: Icon und Ziffer; aufladende Waffen zeigen ihren Ladestand als Ring (hud()). */
+  /* Runde Waffenknöpfe unten am Bildrand, in Platzreihenfolge von links nach rechts wie am Schiff (SP.loadout), die
+     Waffe des Co-Piloten zuletzt: Icon, Ziffer und am Rand eine kleine Richtungsmarke – wohin der Platz feuert (Pfeil
+     nach unten beim Heckstand, Kreispfeil für die rundum zielende Kanzel). Aufladende Waffen zeigen ihren Ladestand als
+     Ring (hud()). */
+  function dirSay(w) { return w.co ? 'zielt rundum' : Math.abs(w.dir) > 179 ? 'feuert nach hinten' : Math.abs(w.dir) > 20 ? 'feuert zur Seite' : 'feuert nach vorn'; }
   function weaponButtons() {
     const S = SP.game.S;
     const el = document.getElementById('hud-weapons');
     el.innerHTML = S.weapons.map(function (w, i) {
-      return '<button class="wb' + (w.on ? ' on' : '') + (w.charge ? ' charge' : '') + (w.co ? ' co' : '') + '" style="--tint:' + w.color + '" data-act="toggleWeapon" data-arg="' + i + '" title="' + w.name + '">' +
-        '<canvas width="96" height="96"></canvas><b>' + (i + 1) + '</b></button>';
+      return '<button class="wb' + (w.on ? ' on' : '') + (w.charge ? ' charge' : '') + (w.co ? ' co' : '') + '" style="--tint:' + w.color + '" data-act="toggleWeapon" data-arg="' + i + '" title="' + w.name + ' – ' + dirSay(w) + '">' +
+        '<canvas width="96" height="96"></canvas><b>' + (i + 1) + '</b><i class="dir' + (w.co ? ' turm' : '') + '" style="--a:' + (w.co ? 0 : w.dir || 0) + 'deg"></i></button>';
     }).join('');
     S.weapons.forEach(function (w, i) { SP.gfx.drawWeaponIcon(el.children[i].firstChild.getContext('2d'), w.key, 96); });
     if (SP.ui.onWeapons) SP.ui.onWeapons();
