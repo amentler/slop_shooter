@@ -26,7 +26,7 @@ Diese Datei hält nur fest, was umgesetzt, geprüft und noch zu tun ist. Stand: 
 - [x] Lokaler Server `serve.ps1`, private gehostete Seite
 
 ## Geprüft
-- [x] Selbsttest der Inventar-Regeln (`?selftest=1`): 24 Prüfungen bestanden. Der Seitentitel meldet fälschlich „25 Prüfungen" (fest hingeschriebene Zahl in `js/main.js`; Behebung in Aufgabe R0)
+- [x] Selbsttest der Inventar-Regeln (`?selftest=1`): 53 Prüfungen bestanden; der Seitentitel nennt die mitgezählte Zahl
 - [x] Alle drei Missionen laufen in der Zeitraffer-Simulation fehlerfrei bis zum Sieg, auch mit Zusatzgeräten, Waffenkühlern, Co-Pilot und Corsair (Ausgangswerte: `ARCHITEKTUR.md`, Abschnitt 4.2)
 - [x] Mission 1 mit der Standardpistole ohne Unverwundbarkeit bestanden (Simulation weicht nicht aus)
 - [x] Menüs, Werkstatt, Hangar, Testgelände, Anzeigen im Flug, Bosskampf und Missionsende als Bild geprüft, 520 und 1200 px breit sowie Querformat (`UIUX.md`); Befunde B1–B12 dort
