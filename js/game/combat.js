@@ -48,6 +48,8 @@
     dropCoins(e.x, e.y, c, base, e.boss); S.kills++;
 
     if (!e.boss && S.dropT <= 0 && e.y > 20 && e.y < V.H - 120) dropPickup(e.x, e.y);
+    else if (!e.boss && S.smallT <= 0 && e.y > 20 && e.y < V.H - 120) dropSmall(e.x, e.y);
+    if (e.boss && !S.test) for (let i = 0; i < SP.SMALL_DROP.boss; i++) dropSmall(e.x + (i - 1) * 40, e.y);
     if (e.boss) {
       FX.bossBoom(e.x, e.y, e.def.color);
       S.shake = 16; S.boss = null; S.eb.length = 0;
@@ -69,16 +71,30 @@
       S.pickups.push({ type: 'weapon', w: SP.rollWeaponDrop(S.test ? 1 : S.idx + 1), x: x, y: y, t: 0 });
       return;
     }
-    const ids = Object.keys(SP.PICKUPS).filter(function (k) {
-      const d = SP.PICKUPS[k];
-      if (d.attr) return SP.attrPoints(S.shipId, d.attr, S.extra) < SP.ATTR_MAX * SP.ATTR_PTS;
-      return k !== 'wing' || S.wings.length < SP.WING_MAX;
-    });
-    let sum = 0, pick = ids[0];
+    const k = pickKind(Object.keys(SP.PICKUPS).filter(function (k) { return k !== 'wing' || S.wings.length < SP.WING_MAX; }));
+    if (SP.PICKUPS[k].attr) dropSmall(x, y); else S.pickups.push({ type: k, x: x, y: y, t: 0 });
+  }
+  function pickKind(ids) {   // zufällige Art aus ids nach Häufigkeit w
+    let sum = 0;
     ids.forEach(function (k) { sum += SP.PICKUPS[k].w; });
     let r = SP.rng() * sum;
-    for (const k of ids) { r -= SP.PICKUPS[k].w; if (r <= 0) { pick = k; break; } }
-    S.pickups.push({ type: pick, x: x, y: y, t: 0 });
+    for (const k of ids) { r -= SP.PICKUPS[k].w; if (r <= 0) return k; }
+    return ids[0];
+  }
+  /* Kleines Upgrade: ein Attribut, das am geflogenen Schiff noch nicht voll ist (was schon im Bild liegt, zählt mit).
+     Ist alles voll, fällt stattdessen ein Waffen-Upgrade oder eine Münze (SP.SMALL_DROP); onlyAttr = dann nichts. */
+  function dropSmall(x, y, onlyAttr) {
+    const S = G.S, D = SP.SMALL_DROP;
+    x = Math.max(20, Math.min(W - 20, x));
+    S.smallT = rand(D.every[0], D.every[1]);
+    const open = Object.keys(SP.PICKUPS).filter(function (k) {
+      const a = SP.PICKUPS[k].attr;
+      return a && SP.attrPoints(S.shipId, a, S.extra) + SP.DROP_PTS * S.pickups.filter(function (u) { return u.type === k; }).length < SP.attrMax(S.shipId, a) * SP.ATTR_PTS;
+    });
+    if (open.length) S.pickups.push({ type: pickKind(open), x: x, y: y, t: 0 });
+    else if (onlyAttr) return;
+    else if (SP.rng() < D.up) S.pickups.push({ type: pickKind(['rate', 'crit']), x: x, y: y, t: 0 });
+    else dropCoins(x, y, Math.round(D.coin * S.L.creditMul / SP.COINS.round) * SP.COINS.round, D.coin);
   }
   function applyPickup(type, wpn) {
     const S = G.S;
@@ -103,9 +119,11 @@
       return;
     }
     if (d.attr) { // dauerhafte Verbesserung des Schiffs (im Testgelände nur für diesen Durchlauf)
+      const hull0 = S.st.hull;
       if (S.test) S.extra[d.attr] = (S.extra[d.attr] || 0) + SP.DROP_PTS;
       else SP.act.collectAttr(S.shipId, d.attr);
       refreshStats();
+      if (!p.dead) p.hull += S.st.hull - hull0;   // mehr Hüllenpunkte wirken sofort
       if (type === 'shield') p.shield = S.maxShield;
       if (type === 'cd') p.cd *= 0.5;
       if (type === 'energy') p.energy = S.st.energyCap;
@@ -380,6 +398,8 @@
     const S = G.S;
     S.dropT -= dt;
     if (S.dropT < -4 && !S.over) dropPickup(rand(40, W - 40), -20);
+    S.smallT -= dt;
+    if (S.smallT < -3 && !S.over && !S.test) dropSmall(rand(40, W - 40), -20, true);
   }
   function updatePlayer(dt) {
     const S = G.S, p = S.p, st = S.st, keys = sys.keys;
@@ -517,7 +537,8 @@
     for (const u of S.pickups) {
       u.t += dt;
       const dx = p.x - u.x, dy = p.y - u.y, d2 = dx * dx + dy * dy;
-      if (!p.dead && d2 < st.reach * st.reach) { const d = Math.sqrt(d2) || 1; u.x += dx / d * 260 * dt; u.y += dy / d * 260 * dt; }
+      const won = S.over === 'win';   // nach dem Sieg geht auch kein Upgrade verloren
+      if (!p.dead && (won || d2 < st.reach * st.reach)) { const d = Math.sqrt(d2) || 1, v = won ? 620 : 260; u.x += dx / d * v * dt; u.y += dy / d * v * dt; }
       else { u.y += 65 * dt; u.x = sys.freeX(u.x, u.y, 14); }
       if (!p.dead && d2 < 26 * 26) { u.dead = true; applyPickup(u.type, u.w); }
       else if (u.y > V.H + 30) u.dead = true;

@@ -144,11 +144,11 @@
   SP.completedCount = function () { return Object.keys(SP.save.completed).length; };
 
   /* ---------- Schiffe im Spielstand ---------- */
-  /* Erhöht ein Attribut dauerhaft um n Punkte. Liefert false, wenn es schon voll ist. */
+  /* Erhöht ein Attribut dauerhaft um n Punkte, höchstens bis zur Obergrenze des Schiffs. Liefert false, wenn es schon voll ist. */
   SP.addAttrPoints = function (shipId, attr, n) {
-    const a = SP.save.ships[shipId].attrs;
-    if (a[attr] >= ATTR_CAP) return false;
-    a[attr] = Math.min(ATTR_CAP, a[attr] + n);
+    const a = SP.save.ships[shipId].attrs, cap = SP.attrMax(shipId, attr) * SP.ATTR_PTS;
+    if (a[attr] >= cap) return false;
+    a[attr] = Math.min(cap, a[attr] + n);
     return true;
   };
   SP.newShip = function (id) {

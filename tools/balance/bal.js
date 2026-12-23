@@ -125,7 +125,7 @@
     });
     ['hull', 'shield', 'regen', 'cool'].forEach(function (a) {
       const l = Math.floor(ship.attrs[a] / SP.ATTR_PTS);
-      if (l < SP.ATTR_MAX) acts.push({ n: 'Attribut ' + a + ' ' + (l + 1), c: SP.attrCost(l), f: function () { SP.addAttrPoints(SP.save.ship, a, SP.ATTR_PTS); } });
+      if (l < SP.attrMax(s.ship, a)) acts.push({ n: 'Attribut ' + a + ' ' + (l + 1), c: SP.attrCost(l), f: function () { SP.addAttrPoints(SP.save.ship, a, SP.ATTR_PTS); } });
     });
     ['armor', 'shield', 'cooler'].forEach(function (k) {
       const have = ship.eq[k];
@@ -171,28 +171,40 @@
     return { w: keys.join(' '), dps: Math.round(e.dps), eff: Math.round(e.eff), heat: Math.round(e.heat), cool: Math.round(st.cool), hull: Math.round(st.hull), shield: Math.round(st.shield) };
   }
 
+  /* Attributstand des Schiffs: Anteil der erreichten Stufen in %, mögliche Stufen, Kaufpreis der fehlenden. */
+  function attrState() {
+    const s = SP.save; let have = 0, top = 0, rest = 0;
+    SP.ATTRS.forEach(function (a) {
+      const m = SP.attrMax(s.ship, a.id), l = Math.min(m, Math.floor(s.ships[s.ship].attrs[a.id] / SP.ATTR_PTS));
+      have += l; top += m; for (let i = l; i < m; i++) rest += SP.attrCost(i);
+    });
+    return { pct: 100 * have / top, top: top, rest: rest };
+  }
   /* ---------- Modus: Kampagne ---------- */
   function campaign() {
     const pilots = list('pilot', '1,2').map(Number), seeds = list('seeds', '1,2,3').map(Number), max = +q.get('max') || 6, shipId = q.get('ship') || 'vanguard';
     const verbose = q.get('v') !== '0', sum = {};
     pilots.forEach(function (pl) {
-      sum[pl] = SP.LEVELS.map(function () { return { tries: [], first: 0, fail: 0, lost: [], dmgs: [], crWin: [], crLoss: [] }; });
+      sum[pl] = SP.LEVELS.map(function () { return { tries: [], first: 0, fail: 0, lost: [], dmgs: [], attr: [], attrDrop: [], attrRest: [], cash: [], crWin: [], crLoss: [] }; });
       seeds.forEach(function (seed) {
         seedRandom(seed * 1000 + pl);
         SP.resetSave();
         if (shipId !== 'vanguard') { SP.newShip(shipId); SP.save.ship = shipId; }
         const line = [];
+        let drops = 0;   // eingesammelte Attribut-Drops (Stufen) des ganzen Spielstands
         for (let idx = 0; idx < SP.LEVELS.length; idx++) {
           let tries = 0, won = false, lost = false;
           while (tries < max && !won) {
             const cr0 = SP.save.credits, mode = q.get('shop' + pl) === null ? SHOP[pl] : +q.get('shop' + pl), sh = mode ? shop(mode === 1 || (mode === 3 && !lost) ? Infinity : 1 / (+q.get('spend' + pl) || SPEND[pl])) : { bought: ['–'] }, lo = loadoutText(), r = fly(idx, pl);
+            Object.keys(r.ups).forEach(function (k) { if (SP.PICKUPS[k].attr) drops += r.ups[k] * SP.DROP_PTS / SP.ATTR_PTS; });
             tries++; won = r.win; lost = !r.win;
             sum[pl][idx][r.win ? 'crWin' : 'crLoss'].push(r.credits);
             if (r.win) { sum[pl][idx].lost.push(100 * (1 - r.hull / r.hullMax)); sum[pl][idx].dmgs.push(100 * r.dmg / (lo.hull + lo.shield)); }
             if (verbose) log('  P' + pl + ' S' + seed + ' M' + (idx + 1) + ' V' + tries + (r.win ? ' SIEG' : r.timeout ? ' ZEIT' : ' tot ') + ' t=' + r.t + ' Boss@' + r.bossT + (r.boss !== null ? ' Rest=' + r.boss : '') + ' Schaden=' + r.dmg + '/' + (lo.hull + lo.shield) + ' heiß=' + r.hot + 's +' + r.credits + 'cr Drops=' + JSON.stringify(r.ups).replace(/"|,?\w+:0/g, '') + ' Waffen+' + r.loot +
               ' | Kasse ' + cr0 + ' Kauf[' + sh.bought.join('; ') + '] | ' + lo.w + ' DPS ' + lo.dps + ' dauer ' + lo.eff + ' Hitze ' + lo.heat + '/' + lo.cool);
           }
-          const m = sum[pl][idx];
+          const m = sum[pl][idx], ast = attrState();
+          m.attr.push(ast.pct); m.attrDrop.push(ast.top ? 100 * Math.min(ast.top, drops) / ast.top : 0); m.attrRest.push(ast.rest); m.cash.push(SP.save.credits);
           m.tries.push(won ? tries : max + 1); if (won && tries === 1) m.first++; if (!won) m.fail++;
           line.push(won ? tries : '>' + max);
           if (!won) { SP.save.completed[SP.LEVELS[idx].id] = true; SP.save.unlocked = Math.max(SP.save.unlocked, idx + 2); }   // weiter messen
@@ -211,6 +223,8 @@
       });
       log('P' + pl + ' eingesammelt je Sieg (ohne Prämie und Erstbonus): ' + sum[pl].map(function (m) { return mean(m.crWin); }).join(' / ') + '   je Niederlage: ' + sum[pl].map(function (m) { return mean(m.crLoss) + ' (' + m.crLoss.length + ')'; }).join(' / '));
       log('P' + pl + ' bei Siegen verlorene Hülle in %: ' + sum[pl].map(function (m) { return mean(m.lost); }).join(' / ') + '   erlittener Schaden in % von Hülle + Schild: ' + sum[pl].map(function (m) { return mean(m.dmgs); }).join(' / '));
+      log('P' + pl + ' Attribute nach dem Sieg in %: ' + sum[pl].map(function (m) { return mean(m.attr); }).join(' / ') + '   nur durch Drops: ' + sum[pl].map(function (m) { return mean(m.attrDrop); }).join(' / ') +
+        '   Kaufpreis des Rests: ' + sum[pl].map(function (m) { return mean(m.attrRest); }).join(' / ') + '   Kasse: ' + sum[pl].map(function (m) { return mean(m.cash); }).join(' / '));
       short.push('P' + pl + ' ' + sum[pl].map(function (m) { return f1(m.tries.reduce(function (a, b) { return a + b; }, 0) / m.tries.length); }).join('/'));
     });
     return short.join(' ; ');

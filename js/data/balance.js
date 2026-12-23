@@ -5,8 +5,8 @@
   const SP = window.SP;
 
   /* ---------- Schiffsattribute ---------- */
-  /* Jedes Attribut hat 10 Stufen zu je 3 Punkten. Ein eingesammeltes Upgrade gibt dauerhaft DROP_PTS Punkte,
-     ein Kauf im Hangar eine ganze Stufe. Die Wirkung steigt mit jedem Punkt (per = Wirkung je Stufe).
+  /* Jedes Attribut hat höchstens ATTR_MAX Stufen zu je 3 Punkten; wie viele davon ein Schiff nutzen kann, sagt attrMax in
+     SHIPS. Ein eingesammeltes Upgrade gibt dauerhaft DROP_PTS Punkte, ein Kauf im Hangar eine ganze Stufe. Die Wirkung steigt mit jedem Punkt (per = Wirkung je Stufe).
      Schaden ist kein Attribut: er steigt nur über die Stufe der Waffe.                                 */
   SP.ATTR_MAX = 10;
   SP.ATTR_PTS = 3;
@@ -131,6 +131,10 @@
      wing:  dauerhafter Wingman (bis WING_MAX, gilt für alle Schiffe).
      reflekt: Reflexionsschild, nur für per Sekunden.  w = Häufigkeit.                          */
   SP.DROP_EVERY = [10, 15];   // Sekunden zwischen zwei Drops
+  /* Kleine Upgrades (Attribut-Drops) haben einen eigenen, schnelleren Takt: every = Sekunden zwischen zwei Drops, boss = Zahl
+     beim Abschuss eines Bosses. Volle Attribute fallen nicht mehr; ist alles voll, wird daraus mit up ein Waffen-Upgrade,
+     sonst eine Münze vom Grundwert coin (× creditMul der Mission). */
+  SP.SMALL_DROP = { every: [4, 6], boss: 3, up: 0.1, coin: 4 };
   /* Credits fallen als Münzen und Kristalle (alles Credits, keine zweite Währung). Ein Abschuss ist
      credits × creditMul der Mission wert, gerundet auf round, und fällt in wenigen Objekten: je per Grundwert (credits des
      Gegners) eines, höchstens most – kleine Gegner 1, mittlere 2, dicke 3–5. Der Wert verteilt sich gleichmäßig.
@@ -150,7 +154,7 @@
   ] };
   SP.coinKind = function (v) { const k = SP.COINS.kinds; let i = k.length - 1; while (i > 0 && v < k[i].min) i--; return i; };   // Index in COINS.kinds
 
-  SP.DROP_PTS = 2;            // Attributpunkte je eingesammeltem Attribut-Drop
+  SP.DROP_PTS = 3;            // Attributpunkte je eingesammeltem Attribut-Drop: genau eine Stufe
   SP.WING_MAX = 4;
   SP.PICKUPS = {
     rate:    { name: 'Feuerrate-Upgrade',  sym: 'F', color: '#ffe066', item: 'rate',   w: 3 },
@@ -159,6 +163,7 @@
     agile:   { name: 'Wendigkeit +',       sym: 'A', color: '#c8ff4d', attr: 'agile',  w: 2 },
     cd:      { name: 'Skill-Abklingzeit −', sym: 'C', color: '#c9a6ff', attr: 'cd',     w: 2 },
     shield:  { name: 'Schild +',           sym: 'S', color: '#4dd8ff', attr: 'shield', w: 3 },
+    regen:   { name: 'Schildregeneration +', sym: 'G', color: '#8fb8ff', attr: 'regen', w: 2 },
     hull:    { name: 'Hülle +',            sym: 'P', color: '#ffd27a', attr: 'hull',   w: 2 },
     cool:    { name: 'Kühlung +',          sym: 'H', color: '#7df9ff', attr: 'cool',   w: 2 },
     energy:  { name: 'Energie +',          sym: 'E', color: '#b98cff', attr: 'energy', w: 2 },
