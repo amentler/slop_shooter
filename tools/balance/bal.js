@@ -35,7 +35,7 @@
   }
   /* Beste Belegung der Waffenplätze aus dem Inventar (gierig: jeweils die Waffe, die die Dauerleistung am meisten hebt). */
   function bestSlots() {
-    const s = SP.save, st = SP.shipStats(s.ship), n = SP.SHIPS[s.ship].slots, wc = s.ships[s.ship].wcool;
+    const s = SP.save, st = SP.shipStats(s.ship), n = SP.SHIPS[s.ship].slots, wc = SP.wcoolOf(s.ship);
     const pool = [];
     Object.keys(s.inv).forEach(function (k) { for (let i = 0; i < Math.min(n, s.inv[k]); i++) pool.push(k); });
     const pick = [];
@@ -72,7 +72,7 @@
   }
   /* Upgrades einbauen: Krit zuerst auf die stärkste Waffe; Feuerrate nur, solange die Dauerleistung steigt. */
   function applyUps() {
-    const s = SP.save, st = SP.shipStats(s.ship), wc = s.ships[s.ship].wcool, n = SP.SHIPS[s.ship].slots;
+    const s = SP.save, st = SP.shipStats(s.ship), wc = SP.wcoolOf(s.ship), n = SP.SHIPS[s.ship].slots;
     const order = function () { return s.slots.slice(0, n).map(function (k, i) { return { i: i, k: k, d: k ? SP.buildWeapon(k, st).dps : 0 }; }).filter(function (x) { return x.k; }).sort(function (a, b) { return b.d - a.d; }); };
     let guard = 0;
     while (s.ups.crit > 0 && guard++ < 200) {
@@ -138,12 +138,15 @@
       const l = Math.floor(ship.attrs[a] / SP.ATTR_PTS);
       if (l < SP.attrMax(s.ship, a)) acts.push({ n: 'Attribut ' + a + ' ' + (l + 1), c: SP.attrCost(l), f: function () { SP.addAttrPoints(SP.save.ship, a, SP.ATTR_PTS); } });
     });
-    ['armor', 'shield', 'cooler'].forEach(function (k) {
-      const have = ship.eq[k];
-      if (have < d[SP.EQ_SLOT[k]]) acts.push({ n: 'Gerät ' + k, c: SP.EQUIP[k].price[have], f: function () { SP.save.ships[SP.save.ship].eq[k]++; } });
-      for (let i = 0; i < have; i++) if (ship.eqLvl[k][i] < SP.EQ_MAX_LVL) acts.push({ n: 'Gerät ' + k + ' Stufe ' + (ship.eqLvl[k][i] + 1), c: SP.eqUpCost(k, i, ship.eqLvl[k][i]), f: function () { SP.save.ships[SP.save.ship].eqLvl[k][i]++; } });
+    ['panzer', 'kapgen', 'schnell', 'kuehler'].forEach(function (id) {   // Geräte: je Fassung kaufen, dann aufwerten
+      const kind = SP.ITEMS[id].art, at = SP.fitOpen(kind);
+      if (at >= 0 && !(id === 'schnell' && !at)) acts.push({ n: 'Gerät ' + id, c: SP.itemPrice(id), f: function () { SP.setFit(kind, at, SP.gearAdd(id, 1)); } });
+      ship.fit[kind].forEach(function (k, i) {
+        const p = SP.parseGear(k);
+        if (p && p.id === id && p.lvl < SP.EQ_MAX_LVL) acts.push({ n: 'Gerät ' + id + ' Stufe ' + (p.lvl + 1), c: SP.itemUpCost(id, p.lvl), f: function () { SP.gearRaise(k, { kind: kind, slot: i }); } });
+      });
     });
-    for (let i = 0; i < d.slots; i++) if (!ship.wcool[i]) acts.push({ n: 'Waffenkühler ' + (i + 1), c: SP.WCOOL.price, f: function () { SP.save.ships[SP.save.ship].wcool[i] = 1; } });
+    for (let i = 0; i < d.slots; i++) if (!ship.fit.wcool[i]) acts.push({ n: 'Waffenkühler ' + (i + 1), c: SP.itemPrice('wkuehler'), f: function () { SP.setFit('wcool', i, SP.gearAdd('wkuehler', 1)); } });
     return acts;
   }
   function shop(waste) {   // waste = Preisaufschlag des Spielers, der nur einen Teil seines Geldes sinnvoll ausgibt (1 = keiner)
@@ -190,7 +193,7 @@
     return res;
   }
   function loadoutText() {
-    const s = SP.save, st = SP.shipStats(s.ship), keys = SP.activeSlots().filter(Boolean), e = effOf(keys.length ? keys : ['pistole:1'], st, s.ships[s.ship].wcool);
+    const s = SP.save, st = SP.shipStats(s.ship), keys = SP.activeSlots().filter(Boolean), e = effOf(keys.length ? keys : ['pistole:1'], st, SP.wcoolOf(s.ship));
     return { w: keys.join(' '), dps: Math.round(e.dps), eff: Math.round(e.eff), heat: Math.round(e.heat), cool: Math.round(st.cool), hull: Math.round(st.hull), shield: Math.round(st.shield) };
   }
 
@@ -299,7 +302,7 @@
             s.ship = shipId; s.wing = wing; s.inv = {};
             for (let i = 0; i < idx; i++) s.completed[SP.LEVELS[i].id] = true;
             SP.ATTRS.forEach(function (a) { s.ships[shipId].attrs[a.id] = attr; });
-            (q.get('eq') || '').split(',').filter(Boolean).forEach(function (t) { const p = t.split(':'); s.ships[shipId].eq[p[0]] = +p[1] || 1; });
+            (q.get('eq') || '').split(',').filter(Boolean).forEach(function (t) { const p = t.split(':'); const e = {}; e[p[0]] = +p[1] || 1; SP.devFit(shipId, e); });
             set.split(',').forEach(function (t, i) { const p = t.split(':'); s.slots[i] = SP.invAdd(p[0], +p[1] || 1, 1, +p[2] || 0, +p[3] || 0); });
             const lo = loadoutText(), r = fly(idx, pl);
             if (r.win) { wins++; tsum += r.t; } else rest.push(r.boss === null ? 'vor Boss t=' + r.t : r.boss);
@@ -364,8 +367,8 @@
     log('');
     log('## Preise');
     log('Basiswaffen: ' + Object.keys(M).filter(function (id) { return !M[id].from; }).map(function (id) { return M[id].name + ' ' + M[id].price + (M[id].unlock ? ' (ab ' + M[id].unlock + ')' : ''); }).join(', '));
-    log('Geräte: ' + Object.keys(SP.EQUIP).map(function (k) { return SP.EQUIP[k].name + ' ' + SP.EQUIP[k].price.join('/'); }).join(', ') + ', Waffenkühler ' + SP.WCOOL.price + ', Fusion kostenlos');
-    log('Aufwertung Stufe 1→2 / 2→3 / 3→4: ' + Object.keys(SP.EQUIP).map(function (k) { return SP.EQUIP[k].name + ' ' + [1, 2, 3].map(function (l) { return SP.eqUpCost(k, 0, l); }).join('/'); }).join(', ') + ', Waffenkühler ' + [1, 2, 3].map(SP.wcoolUpCost).join('/'));
+    log('Geräte: ' + Object.keys(SP.ITEMS).map(function (k) { return SP.ITEMS[k].name + ' ' + SP.ITEMS[k].price.join('/'); }).join(', ') + ', Waffenkühler ' + SP.WCOOL.price + ', Fusion kostenlos');
+    log('Aufwertung Stufe 1→2 / 2→3 / 3→4: ' + Object.keys(SP.ITEMS).map(function (k) { return SP.ITEMS[k].name + ' ' + [1, 2, 3].map(function (l) { return SP.itemUpCost(k, l); }).join('/'); }).join(', ') + ', Waffenkühler ' + [1, 2, 3].map(SP.wcoolUpCost).join('/'));
     log('Attributstufen 1–10: ' + [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(SP.attrCost).join(' / ') + ' · Startkapital ' + SP.START_CREDITS);
 
     log('Drops: alle ' + SP.DROP_EVERY.join('–') + ' s');

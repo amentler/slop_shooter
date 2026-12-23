@@ -73,7 +73,7 @@
         SP.save.inv['laser:1'] = SP.save.inv['laser:1'] || 1; SP.save.slots[0] = 'laser:1'; SP.fixSlots(); SP.ui.render();
         const before = JSON.stringify(st()); return 'vorher ' + before + ' :: ' + await drag(slot(0), tile('blase:1')) + ' ' + JSON.stringify(st());
       });
-      await step('Waffenkühler kaufen + 4x aufwerten Platz 1', function () { pick(0); const r = [click('[data-act="buyWcool"][data-arg="0"]')]; for (let i = 0; i < 4; i++) r.push(click('[data-act="upWcool"][data-arg="0"]')); return r.join(',') + ' wcool=' + JSON.stringify(SP.save.ships[SP.save.ship].wcool) + ' cr=' + SP.save.credits + err(); });
+      await step('Waffenkühler kaufen + 4x aufwerten Platz 1', function () { pick(0); const r = [click('#ws-detail [data-act="gearBuy"]')]; for (let i = 0; i < 4; i++) r.push(click('#ws-detail [data-act="gearUp"]')); return r.join(',') + ' wcool=' + JSON.stringify(SP.wcoolOf(SP.save.ship)) + ' cr=' + SP.save.credits + err(); });
       await step('Ablegen-Knöpfe', function () { SP.save.slots[0] = Object.keys(SP.save.inv)[0]; SP.fixSlots(); SP.ui.render(); const r = [pick(0) + click('[data-act="clearSlot"][data-arg="0"]'), pick(5) + click('[data-act="clearCo"]')]; return r.join(',') + ' ' + JSON.stringify(SP.save.slots) + err(); });
       await step('Knopf Ausrüsten / An Co-Pilot', function () { const k = Object.keys(SP.save.inv)[0]; if (!q('.tile.sel')) click(tile(k)); const a = q('[data-act="equipCo"]'), r1 = click(a); if (!q('.card.detail')) click(tile(k)); const b = q('[data-act="equipW"]'), r2 = b ? click(b) : 'kein Knopf'; return r1 + ',' + r2 + ' ' + JSON.stringify(SP.save.slots) + err(); });
       await step('Touch: gedrückt halten und ziehen (blase -> Platz 3)', async function () { SP.save.inv['blase:1'] = 1; SP.save.slots[2] = null; SP.ui.render(); return await drag(tile('blase:1'), slot(2), 'touch') + ' ' + JSON.stringify(SP.save.slots); });
@@ -142,7 +142,7 @@
       await sleep(2500);
       await step('Platz 1 (gewehr) auf Kachel gewehr ziehen (gleiche Waffe)', async function () { const t = tile('gewehr:1'); return (t ? '' : 'keine freie gewehr-Kachel ') + await drag(slot(0), t) + ' ' + JSON.stringify(st()); });
       await step('Schiffswechsel-Duplikat über die Oberfläche', async function () {
-        SP.resetSave(); const s = SP.save; s.credits = 9000; SP.newShip('phantom'); s.ships.vanguard.eq.copilot = 1; s.inv = { 'laser:1': 1 }; s.slots = [null, null, null, null, null, 'laser:1'];
+        SP.resetSave(); const s = SP.save; s.credits = 9000; SP.newShip('phantom'); SP.devFit('vanguard', { copilot: 1 }); s.inv = { 'laser:1': 1 }; s.slots = [null, null, null, null, null, 'laser:1'];
         s.ship = 'phantom'; SP.ui.show('werkstatt'); const r = await drag(tile('laser:1'), slot(0)); s.ship = 'vanguard'; SP.ui.show('werkstatt');
         return r + ' ' + JSON.stringify(s.slots) + ' Plätze: ' + [].map.call(D.querySelectorAll('.dock-bay .sock .sr'), function (b) { return b.textContent.split(' · ')[0]; }).join(' | ') + ' Kachel ausgerüstet-Markierung=' + !!q('.tile.eq') + err();
       });
@@ -160,17 +160,23 @@
           const r = [];
           if (!SP.save.ships[ship]) r.push('kauf:' + click('[data-act="buyShip"][data-arg="' + ship + '"]')); else if (SP.save.ship !== ship) r.push('wahl:' + click('[data-act="selectShip"][data-arg="' + ship + '"]'));
           let n = 0, b;
-          while (n < 600 && (b = q('#panel-body [data-act="buyEq"]:not([disabled]), #panel-body [data-act="upEq"]:not([disabled]), #panel-body [data-act="upAttr"]:not([disabled])'))) { b.click(); n++; }
-          const s = SP.save.ships[ship], x = SP.SHIPS[ship];
-          const eqOk = SP.EQ_KINDS.every(function (k) { return s.eq[k] === x[SP.EQ_SLOT[k]]; }), atOk = SP.ATTRS.every(function (a) { return s.attrs[a.id] === 30; });
-          const lvOk = SP.EQ_KINDS.every(function (k) { return [0, 1].every(function (i) { return i >= s.eq[k] || s.eqLvl[k][i] === 4; }); });
-          const rest = D.querySelectorAll('#panel-body [data-act="buyEq"], #panel-body [data-act="upEq"], #panel-body [data-act="upAttr"]').length;
-          return r.join(',') + ' Klicks=' + n + ' aktiv=' + SP.save.ship + ' eqVoll=' + eqOk + ' stufenVoll=' + lvOk + ' attrVoll=' + atOk + ' übrigeKnöpfe=' + rest + ' cr=' + SP.save.credits + ' eqLvl=' + JSON.stringify(s.eqLvl) + err();
+          while (n < 600 && (b = q('#panel-body [data-act="upAttr"]:not([disabled])'))) { b.click(); n++; }
+          /* Geräte in der Werkstatt: jede Fassung antippen, kaufen, bis zur höchsten Stufe aufwerten */
+          SP.ui.show('werkstatt'); SP.ui.wsTab('geraete');
+          for (const g of SP.ui.gear.places(ship)) {
+            const f = '.gsock[data-arg="' + g.kind + '|' + g.slot + '"]'; click(f);
+            if (!click('#ws-detail [data-act="gearFit"], #ws-detail [data-act="gearBuy"]:not([disabled])')) continue;
+            for (let i = 0; i < 3 && q('#ws-detail [data-act="gearUp"]:not([disabled])'); i++) { click('#ws-detail [data-act="gearUp"]'); n++; }
+          }
+          SP.ui.wsTab('lager'); SP.ui.show('hangar');
+          const s = SP.save.ships[ship], places = SP.ui.gear.places(ship), full = places.filter(function (g) { return s.fit[g.kind][g.slot]; }).length;
+          const atOk = SP.ATTRS.every(function (a) { return s.attrs[a.id] >= SP.attrMax(ship, a.id) * SP.ATTR_PTS; });
+          return r.join(',') + ' Klicks=' + n + ' aktiv=' + SP.save.ship + ' Fassungen=' + full + '/' + places.length + ' attrVoll=' + atOk + ' cr=' + SP.save.credits + ' fit=' + JSON.stringify(s.fit) + err();
         });
         await step('Hangar-Text ' + ship, function () { return [].map.call(D.querySelectorAll('#panel-body .card p.dim'), function (p) { return p.textContent; }).slice(-3).join(' | '); });
         await step('Werkstatt ' + ship, function () { SP.ui.show('werkstatt'); const r = D.querySelectorAll('.dock-bay .sock').length + ' Fassungen ' + q('.dock-stats').textContent + err(); SP.ui.show('hangar'); return r; });
       }
-      await step('Kauf ohne Geld', function () { SP.save.credits = 10; SP.save.ships.vanguard.attrs.hull = 0; SP.ui.render(); const b = q('[data-act="upAttr"][data-arg="hull"]'); return 'disabled=' + b.disabled + ' cr=' + SP.save.credits; });
+      await step('Kauf ohne Geld', function () { SP.save.credits = 10; SP.save.ships[SP.save.ship].attrs.hull = 0; SP.ui.render(); const b = q('[data-act="upAttr"][data-arg="hull"]'); return 'disabled=' + b.disabled + ' cr=' + SP.save.credits; });
     }
 
     if (mode === 'save') {

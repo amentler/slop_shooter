@@ -14,8 +14,10 @@
     return {
       v: 4, credits: SP.START_CREDITS, unlocked: 1, completed: {}, ship: 'vanguard',
       eco: SP.ECO.v,             // Wirtschaftsstand, in dem die Credits zählen (fehlt in Spielständen vor der Umstellung: dort werden sie einmal umgerechnet)
-      ships: {},                 // Schiff-ID -> { attrs: {Attribut: Punkte}, eq: {Art: Anzahl Zusatzgeräte}, eqLvl: {Art: [Stufe, Stufe]}, wcool: [Stufe je Waffenplatz, …, Co-Pilot],
+      ships: {},                 // Schiff-ID -> { attrs: {Attribut: Punkte}, fit: {Art: [Gerät "id:stufe" oder null je Fassung]} (js/model/items.js),
+                                 //   eq, eqLvl, wcool: Abschrift der Geräte aus der Zeit vor den Fassungen (nur Umwandlung und Erstattung lesen sie),
                                  //   slots: Belegung dieses Schiffs, solange es nicht fliegt (aufgebaut wie slots unten; fehlt beim aktiven Schiff und bei einem, das noch nie geflogen ist) }
+      gear: {},                  // Geräte: "id:stufe" -> Anzahl (eingebaute zählen mit); fehlt das Feld, wird aus eq/eqLvl/wcool umgewandelt
       inv: { 'pistole:1': 1 },   // Waffeninventar: Waffenschlüssel ("id:stufe" oder "id:stufe:feuerrate:krit") -> Anzahl (ausgerüstete zählen mit)
       ups: { rate: 0, crit: 0 }, // Waffen-Upgrades, die noch auf keiner Waffe sitzen
       slots: ['pistole:1'],      // Belegung des aktiven Schiffs (Waffenschlüssel oder null): Eintrag i sitzt im Platz SP.mountOrder(ship)[i] – Eintrag 0 ist die Hauptfassung –, der letzte Eintrag (CO_SLOT) gehört dem Co-Piloten.
@@ -109,7 +111,8 @@
     s.bloom = o.bloom !== false;
     ['volFx', 'volMu'].forEach(function (k) { const v = Math.floor(+o[k]); s[k] = o[k] != null && v >= 0 && v <= 3 ? v : 2; });   // fehlt in alten Spielständen: mittel
     SP.refundLost(s, o, old);
-    SP.save = s; SP.fixSlots(); SP.fitSlots();
+    SP.loadGear(s, o);   // nach der Erstattung: s trägt nur noch Geräte, für die es eine Fassung gibt
+    SP.save = s; SP.fixFit(); SP.fixSlots(); SP.fitSlots();
     /* Rezepte: was im Spielstand steht, dazu alles, was im Inventar liegt („Besitz = bekannt") – so kennen Spielstände aus
        der Zeit vor dem Rezeptbuch die Rezepte ihrer Waffen (Plätze halten nur, was im Inventar liegt). Das Angebot des
        Händlers wird übernommen, soweit es gültig und noch unbekannt ist; aufgefüllt wird es beim Öffnen des Händlers. */
@@ -183,5 +186,6 @@
     for (let i = 0; i <= CO; i++) ship.wcool.push(0);
     EQ.forEach(function (k) { ship.eq[k] = 0; ship.eqLvl[k] = [1, 1]; });
     SP.ATTRS.forEach(function (a) { ship.attrs[a.id] = 0; });
+    SP.newFit(id);
   };
 })();
