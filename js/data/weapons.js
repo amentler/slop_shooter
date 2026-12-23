@@ -1,5 +1,5 @@
-/* Waffen: Pistolen-Grundwerte, Basiswaffen und von Hand definierte Fusionen. Die übrigen Fusionen erzeugt
-   js/model/catalog.js beim Laden nach festen Regeln. */
+/* Waffen: Pistolen-Grundwerte, Basiswaffen, von Hand definierte Fusionen und die Regelwerte der erzeugten Fusionen.
+   Die erzeugten Fusionen selbst legt js/model/catalog.js beim Laden an. */
 (function () {
   'use strict';
   const SP = window.SP;
@@ -170,8 +170,29 @@
       m: { homing: 1, dmg: 0.85, rate: 0.7, speed: 0.55, size: 1.2 } }
   };
 
-  /* Regelwerte der erzeugten Fusionen: Schadensfaktor der Zielsuche; Raketen aus Strahl- und Flammenkernen
-     (Schadensfaktor je Kernart, Hitze je Sekunde im Verhältnis zum Kern). */
+  /* Reihenfolge der Basiswaffen in den IDs erzeugter Fusionen (kanone_welle, gewehr_laser_rakete, …). Diese IDs stehen in
+     Spielständen: die Reihenfolge nie ändern, neue Basiswaffen nur hinten ergänzen. */
+  SP.BASE_ORDER = ['kanone', 'gewehr', 'streu', 'laser', 'blase', 'flamme', 'welle', 'rakete', 'drohne'];
+
+  /* Regelwerte der erzeugten Fusionen (das Programm dazu steht in js/model/catalog.js).
+     base – je Basiswaffe mit kombinierbarer Eigenschaft: pre = Namensvorsatz, tip = Halbsatz der Beschreibung, dazu Faktoren:
+       rakete: rate, dmg, speed, heat, size multiplizieren den Kern; der Explosionsradius ist mindestens explodeMin und wächst
+               um explodeAdd. kopf = Rakete aus einem Strahl- oder Flammenkern (Gefechtskopf): feste Schussfrequenz und
+               festes Tempo (Faktoren zur Pistole), Schadensfaktor je Kernart (beam, flame), Hitze je Sekunde im Verhältnis
+               zum Kern (coreHeat).
+       welle:  dmg = Schadensfaktor; tipBeam = Beschreibung bei Strahlen.
+       drohne: dmg = Schadensfaktor der Zielsuche, speed = Tempofaktor für Geschosse und Blasen; tipAim = Beschreibung bei
+               Strahlen und Flammen (sie richten sich selbst aus).
+     solo – Namen der Fusionen, die nur aus diesen Basiswaffen bestehen (ohne Kern). */
   SP.HOMING_DMG = 0.7;
   SP.ROCKET = { beam: 1.0, flame: 0.85, coreHeat: 1.1 };
+  SP.TRAITS = {
+    base: {
+      welle:  { pre: 'Wellen-', dmg: 1.15, tip: 'fliegt in Schlangenlinien', tipBeam: 'der Strahl schwenkt hin und her' },
+      rakete: { pre: 'Raketen-', rate: 0.5, dmg: 2.3, speed: 0.5, heat: 2.2, size: 1.2, explodeMin: 45, explodeAdd: 15, tip: 'Raketen mit Explosion',
+        kopf: { rate: 0.5, speed: 0.5, beam: SP.ROCKET.beam, flame: SP.ROCKET.flame, coreHeat: SP.ROCKET.coreHeat } },
+      drohne: { pre: 'Such-', dmg: SP.HOMING_DMG, speed: 0.75, tip: 'sucht sich das Ziel selbst', tipAim: 'richtet sich selbst auf das nächste Ziel' }
+    },
+    solo: { welle_rakete: 'Wellenrakete', welle_drohne: 'Wellendrohne', rakete_drohne: 'Suchrakete', welle_rakete_drohne: 'Schlangenrakete' }
+  };
 })();

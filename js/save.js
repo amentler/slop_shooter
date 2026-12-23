@@ -256,12 +256,6 @@
     for (let l = SP.WEAPON_MAX_LVL; l >= 1; l--) if (SP.fuseRoute(id, l)) return l;
     return 0;
   };
-  /* Welche Fusion entsteht aus diesen beiden Waffen? (null = keine) */
-  SP.fusionOf = function (idA, idB) {
-    return Object.keys(SP.MODULES).filter(function (id) {
-      return SP.fusionRoutes(id).some(function (r) { return (r[0] === idA && r[1] === idB) || (r[0] === idB && r[1] === idA); });
-    })[0] || null;
-  };
   /* ka/kb = bestimmte Exemplare (sonst werden passende gesucht). Upgrades der Zutaten wandern zurück ins Inventar. */
   SP.fuse = function (id, lvl, ka, kb) {
     if (!ka || !kb) {
