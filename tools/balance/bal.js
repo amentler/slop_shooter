@@ -1,6 +1,7 @@
 /* Starfall Protocol – Messseite des Balancings (Entwicklerwerkzeug, kein Teil des Spiels).
    Modi (Parameter m):
      tables            Waffen-, Schiffs- und Missionstabellen aus den Daten
+     stufen            welche Waffenstufe man nach jeder Mission beim Händler bezahlen kann, und der Preis je Stufe
      camp              Fortschritts-Durchlauf: Kampagne ab Mission 1 mit dem jeweils Gesammelten und fester Kaufstrategie
                        &pilot=1,2  Güteklassen   &seeds=1,2,3  Zufallsreihen   &max=6  Versuche je Mission   &ship=vanguard
      fix               feste Bewaffnung: &mis=0&ship=vanguard&mods=pistole|gewehr,gewehr&pilot=1,2&seeds=1,2&attr=6 (Punkte je Attribut)
@@ -111,7 +112,13 @@
   function actions() {
     const s = SP.save, ship = s.ships[s.ship], d = SP.SHIPS[s.ship], acts = [], done = SP.completedCount();
     const bases = Object.keys(SP.MODULES).filter(function (id) { return !SP.MODULES[id].from && SP.MODULES[id].unlock <= done; });
-    bases.forEach(function (id) { acts.push({ n: 'Waffe ' + id, c: SP.MODULES[id].price, f: function () { SP.invAdd(id, 1, 1); } }); });
+    const unit = function (id) { return SP.unitPrice ? SP.unitPrice(id, 1) : SP.MODULES[id].price; };   // null = beim Händler ausverkauft
+    const take = function (id) { SP.invAdd(id, 1, 1); if (SP.noteBought) SP.noteBought(id, 1); };
+    bases.forEach(function (id) { if (unit(id) !== null) acts.push({ n: 'Waffe ' + id, c: unit(id), f: function () { take(id); } }); });
+    if (q.get('raise') !== '0') s.slots.slice(0, d.slots).forEach(function (k, i) {   // Knopf „Stufe n+1" an den Waffen im Schiff
+      const x = k && s.inv[k] ? SP.quote({ raise: k, slot: i }) : null;
+      if (x && x.price > 0 && (x.ok || x.why === 'credits')) acts.push({ n: 'Stufe ' + x.key, c: x.price, f: function () { const c = SP.save.credits; SP.fulfil({ raise: k, slot: i }, x); SP.save.credits = c; } });
+    });
     const keys = Object.keys(s.inv);
     for (let a = 0; a < keys.length; a++) for (let b = a; b < keys.length; b++) {
       const pa = SP.parseKey(keys[a]), pb = SP.parseKey(keys[b]);
@@ -124,7 +131,7 @@
         const p = SP.parseKey(k);
         if (p.lvl !== 1 || p.id === id) return;
         const fid = SP.fusionOf(id, p.id);
-        if (fid) acts.push({ n: 'Waffe ' + id + ' + Fusion ' + fid, c: SP.MODULES[id].price, f: function () { SP.invAdd(id, 1, 1); SP.fuse(fid, 1, SP.key(id, 1), k); } });
+        if (fid && unit(id) !== null) acts.push({ n: 'Waffe ' + id + ' + Fusion ' + fid, c: unit(id), f: function () { take(id); SP.fuse(fid, 1, SP.key(id, 1), k); } });
       });
     });
     ['hull', 'shield', 'regen', 'cool'].forEach(function (a) {
@@ -141,7 +148,7 @@
   }
   function shop(waste) {   // waste = Preisaufschlag des Spielers, der nur einen Teil seines Geldes sinnvoll ausgibt (1 = keiner)
     const bought = [];
-    stripUps(); settle();
+    stripUps(); settle(); equipBest();
     for (let guard = 0; guard < 60; guard++) {
       const u0 = utility(), snap = JSON.stringify(SP.save);
       let best = null, br = 0;
@@ -155,7 +162,7 @@
       if (best === null) break;
       const a = actions()[best];
       a.f(); SP.save.credits -= a.c ? Math.round(a.c * waste) : 0;   // 0 × Infinity wäre NaN und leerte die Kasse
-      settle(); bought.push(a.n);
+      settle(); equipBest(); bought.push(a.n);
     }
     const b = equipBest(); applyUps();
     return { bought: bought, st: b.st };
@@ -253,6 +260,24 @@
       short.push('P' + pl + ' ' + sum[pl].map(function (m) { return f1(m.tries.reduce(function (a, b) { return a + b; }, 0) / m.tries.length); }).join('/'));
     });
     return short.join(' ; ');
+  }
+
+  /* ---------- Modus: Stufen ---------- kaufbare Stufe je Waffe nach jeder Mission, ohne Vorrat im Lager
+     links nur mit den Einnahmen des letzten Siegs, rechts mit allem bis dahin Verdienten; darunter der Preis je Stufe */
+  function stages() {
+    const W = [21000, 34500, 55500, 93000, 154000, 254000], ids = ['pistole', 'gewehr', 'laser', 'rail', 'supernova', 'prisma'];
+    SP.resetSave();
+    const s = SP.save, top = function (id) { let n = 0; for (let l = 1; l <= SP.WEAPON_MAX_LVL; l++) if (SP.quote({ make: id + ':' + l }).ok) n = l; return n; };
+    ids.forEach(function (id) { SP.learn(id); }); s.inv = {}; s.slots = s.slots.map(function () { return null; });
+    log('nach Mission | Credits Flug / gesamt | ' + ids.map(function (id) { return SP.MODULES[id].name; }).join(' | '));
+    let sum = SP.START_CREDITS;
+    SP.LEVELS.forEach(function (L, i) {
+      s.completed[L.id] = true; const one = W[i] + L.first; sum += one;
+      log('M' + (i + 1) + ' | ' + one + ' / ' + sum + ' | ' + ids.map(function (id) { s.credits = one; const a = top(id); s.credits = sum; return a + ' / ' + top(id); }).join(' | '));
+    });
+    s.credits = 1e9;
+    for (let l = 1; l <= SP.WEAPON_MAX_LVL; l++) log('Preis Stufe ' + l + ' | ' + ids.map(function (id) { const x = SP.quote({ make: id + ':' + l }); return x.ok ? x.price : x.why; }).join(' | '));
+    return 'stufen';
   }
 
   /* ---------- Modus: feste Bewaffnung ---------- */
@@ -377,10 +402,13 @@
       const p = t.split(':'), path = p[0].split('.'), last = path.pop();
       path.reduce(function (o, k) { return o[k]; }, SP)[last] = +p[1];
     });
+    list('dichte', '').forEach(function (k, i) {   // &dichte=1,1,1.2,1.2: Gegnerzahl je Welle in Mission 1, 2, … mal k, Abstände durch k
+      if (+k !== 1) SP.LEVELS[i].waves.forEach(function (w) { if (w[2] > 1) { w[2] = Math.round(w[2] * k); w[3] /= +k; } });
+    });
     let title;
     try {
       const m = q.get('m') || 'tables';
-      title = m === 'camp' ? campaign() : m === 'fix' ? fixed() : m === 'suggest' ? suggest() : tables();
+      title = m === 'stufen' ? stages() : m === 'camp' ? campaign() : m === 'fix' ? fixed() : m === 'suggest' ? suggest() : tables();
     } catch (e) { log('FEHLER ' + e.message + ' ' + (e.stack || '')); title = 'FEHLER ' + e.message; }
     document.getElementById('out').textContent = out.join('\n');
     document.title = 'BAL ' + title;
