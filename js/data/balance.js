@@ -87,7 +87,7 @@
        rundum – ab diesem Fächer (Bogenmaß) gilt eine Waffe als richtungslos (Rundum-Salve): für sie zählt kein Platzbonus
        cone   – Zielkegel der beim Abfeuern selbst zielenden Waffen (Scharfschützengewehr): ± Grad um die Platzrichtung
      Leichte Fassungen (leicht in SHIPS[id].mounts) tragen keine aufladende Waffe. */
-  SP.MOUNT = { dmg: { heck: 1.2, seite: 1.2 }, rundum: 5, cone: 35 };
+  SP.MOUNT = { dmg: { heck: 1.5, seite: 1.2 }, rundum: 5, cone: 35 };
   /* Credits: Startkapital eines neuen Spielstands. ECO: Stand der Wirtschaft (v) und Umrechnung älterer Spielstände –
      ihre Credits × mul, mindestens min (WIRTSCHAFT.md 7); cap = höchster Kontostand, den ein Spielstand führen kann. */
   SP.START_CREDITS = 3000;

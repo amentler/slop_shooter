@@ -6,7 +6,7 @@
    die des Platzes (von links nach rechts). Jede Waffe feuert im Flug von ihrem Platz in dessen Richtung: der Feuerkegel
    zeigt dorthin (Heckstand nach hinten, Ausleger leicht nach innen). Die Art der Fassung ist sichtbar: Hauptfassung mit
    doppeltem Ring, leichte Fassung kleiner mit Kerbe und Etikett „leicht" (trägt keine aufladende Waffe), Plätze mit
-   Schadensbonus mit Etikett „×1,2". */
+   Schadensbonus mit Etikett „×1,5" (Heck) bzw. „×1,2" (Seite). */
 (function () {
   'use strict';
   const SP = window.SP, UI = SP.ui, H = UI.h, esc = H.esc, num = H.num, TAU = Math.PI * 2;
@@ -21,7 +21,7 @@
   D.upBadge = function (p) { return (p.rate ? '<i class="uf">F' + p.rate + '</i>' : '') + (p.crit ? '<i class="uk">K' + p.crit + '</i>' : ''); };
   /* Warum eine Waffe nicht in eine Fassung passt (Kennungen von SP.mountWhy). */
   D.WHY = { leicht: 'Leichte Fassung: keine aufladende Waffe' };
-  /* Faktor als Text: 1.2 -> „×1,2". */
+  /* Faktor als Text: 1.5 -> „×1,5". */
   D.mul = function (f) { return '×' + String(Math.round(f * 100) / 100).replace('.', ','); };
   /* Richtung eines Platzes in Worten (dir in Grad: 0 voraus, 180 achteraus). */
   D.dirText = function (dir) {

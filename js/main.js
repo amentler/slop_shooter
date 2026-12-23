@@ -553,7 +553,7 @@
     SP.ui.show('menu'); s.ships.corsair.eq.copilot = SP.SHIPS.corsair.xCopilot > 0 ? 1 : 0; s.ship = 'vanguard';
 
     /* M: Waffenplätze im Flug (WERKSTATT.md W2) – jede Waffe feuert von der Mündung ihres Platzes in dessen Richtung; Heck
-       ×1,2; leichte Fassungen tragen keine aufladende Waffe; jedes Schiff merkt sich seine Belegung */
+       ×1,5; leichte Fassungen tragen keine aufladende Waffe; jedes Schiff merkt sich seine Belegung */
     {
     const MO = SP.SHIPS, rad = function (dir) { return (dir - 90) * Math.PI / 180; };
     ok('M loadout: je Platz endliche Mündung (mx, my) und Richtung dirA aus den Schiffsdaten, Liste von links nach rechts', shipIds.every(function (id) {
@@ -564,8 +564,8 @@
     clear({ 'pistole:1': 2, 'streu_lader:1': 1 }, 'corsair'); s.slots[0] = 'pistole:1'; s.slots[3] = 'pistole:1';
     const hst = SP.shipStats('corsair'), hlo = SP.shipLoadout(hst), hp = SP.buildWeapon('pistole:1', hst);
     s.slots[3] = 'streu_lader:1'; const hnova = SP.shipLoadout(hst)[1];
-    ok('M Heckstand der Corsair: feuert nach hinten, Schaden ×1,2 – nicht für die Rundum-Salve', hlo.length === 2 && hlo[0].art === 'bug' && near(hlo[0].mf, 1) && near(hlo[0].dps, hp.dps) && hlo[1].art === 'heck' && near(hlo[1].dirA, Math.PI / 2) &&
-      near(hlo[1].mf, 1.2) && near(hlo[1].dps, hp.dps * 1.2) && near(hlo[1].dmg, hp.dmg * 1.2) && SP.MOUNT.dmg.heck === 1.2 && SP.MOUNT.dmg.seite === 1.2 && hnova.art === 'heck' && near(hnova.mf, 1) && hnova.arc > SP.MOUNT.rundum);
+    ok('M Heckstand der Corsair: feuert nach hinten, Schaden ×1,5 – nicht für die Rundum-Salve', hlo.length === 2 && hlo[0].art === 'bug' && near(hlo[0].mf, 1) && near(hlo[0].dps, hp.dps) && hlo[1].art === 'heck' && near(hlo[1].dirA, Math.PI / 2) &&
+      near(hlo[1].mf, 1.5) && near(hlo[1].dps, hp.dps * 1.5) && near(hlo[1].dmg, hp.dmg * 1.5) && SP.MOUNT.dmg.heck === 1.5 && SP.MOUNT.dmg.seite === 1.2 && hnova.art === 'heck' && near(hnova.mf, 1) && hnova.arc > SP.MOUNT.rundum);
     const fleet = function (ship, ids) { SP.game.setTestMods(ids); SP.game.testLvl(1); s.ship = ship; SP.game.start('test'); const D = SP.game.dev(); D.S.enemies.length = 0; D.S.pb.length = 0; return D; };
     const land = function () { SP.game.stop(); SP.game.setTestMods([]); s.ship = 'vanguard'; };
     let FD = fleet('aegis', ['laser', 'laser', 'laser', 'laser', 'laser']); FD.update(1 / 60);
@@ -576,8 +576,8 @@
     FD = fleet('corsair', ['pistole', 'pistole', 'pistole', 'pistole']);
     const cm = MO.corsair.mounts, cs = FD.S.weapons.map(function (w) { FD.shoot(w); const b = FD.S.pb[FD.S.pb.length - 1]; return { b: b, a: Math.atan2(b.vy, b.vx), w: w }; }), cp = FD.S.p;
     const cbtn = document.getElementById('hud-weapons').children;
-    ok('M Flug Corsair: Geschosse starten an den Flügeln, am Bug und am Heck; der Heckstand feuert nach hinten mit ×1,2', cs.length === 4 && cs.every(function (x, i) { return near(x.b.x, cp.x + cm[i].x) && near(x.b.y, cp.y + cm[i].y) && Math.abs(x.a - rad(cm[i].dir)) < 0.15; }) &&
-      cs[2].b.vy > 0 && cs[0].b.vy < 0 && cs[1].b.vy < 0 && cs[3].b.vy < 0 && near(cs[2].b.dmg, cs[1].b.dmg * 1.2) && near(cs[0].b.dmg, cs[1].b.dmg));
+    ok('M Flug Corsair: Geschosse starten an den Flügeln, am Bug und am Heck; der Heckstand feuert nach hinten mit ×1,5', cs.length === 4 && cs.every(function (x, i) { return near(x.b.x, cp.x + cm[i].x) && near(x.b.y, cp.y + cm[i].y) && Math.abs(x.a - rad(cm[i].dir)) < 0.15; }) &&
+      cs[2].b.vy > 0 && cs[0].b.vy < 0 && cs[1].b.vy < 0 && cs[3].b.vy < 0 && near(cs[2].b.dmg, cs[1].b.dmg * 1.5) && near(cs[0].b.dmg, cs[1].b.dmg));
     ok('M Waffenknöpfe in Platzreihenfolge mit Richtungsmarke: Pfeil nach hinten beim Heckstand', cbtn.length === 4 && [0, 1, 3].every(function (i) { return cbtn[i].querySelector('i.dir').style.getPropertyValue('--a') === '0deg'; }) &&
       cbtn[2].querySelector('i.dir').style.getPropertyValue('--a') === '180deg' && /nach hinten/.test(cbtn[2].title));
     land();
@@ -617,8 +617,8 @@
     ok('M Dock: gesperrte Fassungen beim Ziehen und beim Tipp-Tipp abgedunkelt, mit Grund; Etikett „leicht"', l11 && l12 && l13 && !document.body.classList.contains('dragging'));
     clear({ 'pistole:1': 2 }, 'corsair'); s.slots[3] = 'pistole:1'; SP.ui.render();
     const lh = dq('.dock-bay .sock.a-heck');
-    ok('M Dock: der Heckstand zeigt „×1,2" und nennt Richtung und Bonus', !!lh && lh.querySelector('.tag.b').textContent === '×1,2' && /feuert nach hinten/.test(lh.getAttribute('aria-label')) && /Schaden ×1,2/.test(lh.getAttribute('aria-label')) &&
-      lh.textContent.indexOf('DPS ' + Math.round(SP.buildWeapon('pistole:1', SP.shipStats('corsair')).dps * 1.2) + ' ') >= 0);
+    ok('M Dock: der Heckstand zeigt „×1,5" und nennt Richtung und Bonus', !!lh && lh.querySelector('.tag.b').textContent === '×1,5' && /feuert nach hinten/.test(lh.getAttribute('aria-label')) && /Schaden ×1,5/.test(lh.getAttribute('aria-label')) &&
+      lh.textContent.indexOf('DPS ' + Math.round(SP.buildWeapon('pistole:1', SP.shipStats('corsair')).dps * 1.5) + ' ') >= 0);
     SP.ui.show('menu');
     /* Alte Spielstände (eine gemeinsame Liste): aufladende Waffe in leichter Fassung zieht um oder bleibt im Lager; jedes andere Schiff bekommt eine Kopie */
     const mi1 = SP.importSave(JSON.stringify({ v: 3, eco: 1, ship: 'aegis', ships: { vanguard: {}, aegis: {} }, inv: { 'pistole:1': 3, 'lader:1': 1, 'laser:1': 1 }, slots: ['pistole:1', null, 'pistole:1', 'lader:1', 'laser:1', null] }));
