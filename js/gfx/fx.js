@@ -201,7 +201,8 @@
     /* 3 Funken mit Schweif */
     sparks(x, y, N(T.sp), T.v0 * 1.6, T.v1 * 1.6, T.l0, T.l1, rock ? '#ffd0a0' : fire ? '#ffd24d' : color, 0, 9, 0.3);
     /* 4 Trümmer */
-    if (rock) shards(x, y, N(10), '#8a6248', 40, 190, 0.7, 1.3, -1, 4, 9, 1);
+    if (rock) { shards(x, y, N(14), '#c08a62', 50, 240, 0.7, 1.3, -1, 4, 9, 1); flames(x, y, N(6), r * 0.4, 10, 50, 6, 16, 0.3, 0.5, ROCK, -10, 0.2); }   // Felsbrocken und glühender Staub
+
     else shards(x, y, N(T.sh + (o.extra || 0)), fire ? '#ff8a3d' : color, 50, 230, fire ? 1.4 : 0.6, fire ? 1.9 : 1.4, fire ? 0.15 : 0.35, 4, 8, 0);
 
     if (o.barrel) { const p = part(SHARD, x, y, fr(-70, 70), fr(-110, -40), 1.2, true); if (p) { p.drag = 0.8; p.vr = 6; p.rot = o.ang || 0; p.c = color; p.sh = 2; p.trail = 0.05; p.tk = 0.3; } }
@@ -480,10 +481,11 @@
   fx.orbPop = function (b) {
     if (mute || b.x < 0 || b.x > W || b.y < 0 || b.y > H) return;
     const col = b.rb ? '#ffffff' : b.color, c2 = b.c2 || '#ffffff', r = b.r;
-    glowP(b.x, b.y, r * 2, r * 2.5, 0.08, c2, 1, true);
-    ring(b.x, b.y, r * 4, col, 0.25, { r0: r, lw: 2.5 });
-    for (let i = 0; i < N(10); i++) {
-      const a = fxRand() * TAU, v = fr(60, 200), p = part(SPARK, b.x, b.y, Math.cos(a) * v, Math.sin(a) * v, fr(0.18, 0.36));
+    glowP(b.x, b.y, r * 2, r * 2.5, 0.1, c2, 1, true);
+    glowP(b.x, b.y, r * 2.5, r * 4, 0.28, col, 0.45, true);
+    ring(b.x, b.y, r * 4, col, 0.25, { r0: r, lw: 3 });
+    for (let i = 0; i < N(12); i++) {
+      const a = fxRand() * TAU, v = fr(90, 300), p = part(SPARK, b.x, b.y, Math.cos(a) * v, Math.sin(a) * v, fr(0.22, 0.42));
       if (!p) break;
       p.drag = 2.5; p.c = i % 3 ? c2 : col;
     }
