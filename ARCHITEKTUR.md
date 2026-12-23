@@ -81,6 +81,7 @@ Reihenfolge = Ladereihenfolge in `index.html`. Eine Datei darf **beim Laden** nu
 | `js/data/meta.js` | Name des Spiels, Speicherschlüssel, Name der Exportdatei. | Kern |
 | `js/data/balance.js` | Attribute, Energie, Hitze, Waffen-Upgrades, Drops, Münzen, Preisformeln, Platzregeln. Bekommt **keine neuen Themenblöcke** mehr (5.5). | Balancing |
 | `js/data/ships.js` | Schiffe mit Fassungen, Mündungen, Düsen, Skill-Parametern. | Schiffe |
+| `js/data/ships-more.js`, `js/model/ship-traits.js` | Acht weitere Schiffe; ihre Besonderheiten und die Freischaltung nach Missionen. | Schiffe |
 | `js/data/items.js` (DOCK-4a) | Ausrüstungsgegenstände und ihre Regeln (`SP.ITEMS`, Kategorien). | Dock |
 | `js/data/weapons.js` | Grundwerte, Bausteine, Handfusionen, `TRAITS`, `BASE_ORDER`; später `SP.PLAN`, `SP.REZEPTE`. | Waffen |
 | `js/data/damage.js` (C2) | Schadensarten, Zustände, Reaktionen. | Waffen |
@@ -105,6 +106,7 @@ Reihenfolge = Ladereihenfolge in `index.html`. Eine Datei darf **beim Laden** nu
 | `js/gfx/fx-boom.js`, `fx-hit.js` (U7), weitere `fx-<thema>.js` | Effekte eines Themas; jede Bahn legt für ihr Thema eine eigene Datei an. | je Datei |
 | `js/gfx/deaths.js`, `js/ui/deathtest.js` | Todesarten je Gegnertyp (`FX.deaths`, `VFX.md` 2.7); Prüfhilfe dazu im Testgelände. | VFX |
 | `js/gfx/background.js`, `terrain.js`, `render.js` | Kulisse; Gelände zeichnen; Leinwand, Ebenenfolge, Spieler, Drops, Bloom. | VFX |
+| `js/gfx/ship-art.js`, `js/gfx/skills.js` | Gestalt der weiteren Schiffe; Darstellung der neuen Fähigkeiten. | Schiffe |
 | `js/gfx/enemies.js` | Gegner und Bosse zeichnen; Zusatzzeichnung je Typ in `gfx.ENEMY_DRAW` (U6). | Gegner |
 | `js/game/core.js` | Missionszustand, Start/Stopp/Pause, Bildschleife, Eingabe, Zeitraffer, Testgelände-Einstellungen. | Kern |
 | `js/game/combat.js` | Schaden, Abschuss, Zielen, Feuern, Geschosse, Strahlen, aufladende Waffen. | Waffen |
@@ -123,6 +125,7 @@ Reihenfolge = Ladereihenfolge in `index.html`. Eine Datei darf **beim Laden** nu
 | `js/ui/shell.js` | Bildschirmwechsel, Hinweis, Aktionsverteiler (`data-act`), Pause- und Missionsende-Fenster, HTML-Helfer `SP.ui.h`. | Kern |
 | `js/ui/hud.js` | HUD im Flug. | Kern (einzelne Aufgaben sperren es) |
 | `js/ui/views.js` | Ansichten Kampagne, Hangar, Spielstand. | Hangar: Schiffe; Kampagne: Gegner; Spielstand: Kern |
+| `js/ui/hangar.js` | Hangar: Klassen, Vergleich, Kauf, Wechsel; Reiter Ausbau. | Schiffe |
 | `js/ui/dock.js` | Schiffsbucht der Werkstatt: Schiff, Fassungen. | Dock |
 | `js/ui/workshop.js` | Werkstatt: Rahmen, Reiter, Auswahl, Detailblatt. | Dock |
 | `js/ui/lager.js`, `haendler.js`, `drag.js` (U4) | Lager-Raster und Icons; Händler; Ziehen-und-Ablegen. | Dock |

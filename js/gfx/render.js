@@ -134,6 +134,7 @@
       }
     }
 
+    gfx.drawSkill(c, S, t);   // laufende Schiffsfähigkeit (skills.js)
     FX.drawSmoke(c);   // Rauch: nicht additiv, über Gegnern und Spieler
 
     /* Münzen und Kristalle (Aussehen nach dem Wert des Objekts) */

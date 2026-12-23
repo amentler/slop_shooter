@@ -275,23 +275,38 @@ Zwischengegner sind nicht gebaut.
 
 ### Gebaute Schiffe
 
-Gebaut sind vier Schiffe. [V] Alle Werte sind Vorschläge.
+Gebaut sind zwölf Schiffe. [V] Alle Werte sind Vorschläge. „Frei nach“ nennt, wie viele Missionen geschafft sein müssen, bevor es das Schiff zu kaufen gibt.
 
-| Schiff | Rolle | Preis | Waffenplätze | Hülle | Schild | Tempo | Wendigkeit | Kühlung | Schaden | Feuerrate | Krit | Skill (Abklingzeit) |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Vanguard | kleiner, wendiger Jäger | Start | 3 | 70 | 50 | 320 | ×1,3 | 14 | ×1,0 | ×1,0 | 5 % | keiner |
-| Phantom | schneller Abfangjäger | 25 000 | 3 | 100 | 75 | 390 | ×1,15 | 17 | ×1,35 | ×1,25 | 12 % | Phasenmodus (12 s) |
-| Corsair | schweres Kanonenboot | 170 000 | 4 | 125 | 60 | 280 | ×1,0 | 19 | ×0,95 | ×1,0 | 7 % | Überladung (18 s) |
-| Aegis | gepanzerter Kreuzer | 450 000 | 5 | 170 | 90 | 230 | ×1,0 | 28 | ×0,9 | ×1,0 | 5 % | Schutzimpuls (16 s) |
+| Schiff | Rolle | Preis | Frei nach | Waffenplätze | Hülle | Schild | Tempo | Wendigkeit | Kühlung | Schaden | Feuerrate | Krit | Skill (Abklingzeit) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Vanguard | kleiner, wendiger Jäger | Start | – | 3 | 70 | 50 | 320 | ×1,3 | 14 | ×1,0 | ×1,0 | 5 % | keiner |
+| Stilett | Scharfschütze | 12 000 | – | 1 | 65 | 50 | 370 | ×1,25 | 12 | ×2,2 | ×1,1 | 10 % | Zielerfassung (16 s) |
+| Elster | Sammler | 20 000 | – | 2 | 80 | 60 | 340 | ×1,25 | 15 | ×1,2 | ×1,05 | 5 % | Magnetpuls (20 s) |
+| Igel | kleiner Panzer | 24 000 | – | 2 | 125 | 45 | 255 | ×1,0 | 16 | ×1,2 | ×1,0 | 5 % | Schutzimpuls (18 s) |
+| Phantom | schneller Abfangjäger | 25 000 | – | 3 | 100 | 75 | 390 | ×1,15 | 17 | ×1,35 | ×1,25 | 12 % | Phasenmodus (12 s) |
+| Falke | Krit-Jäger | 80 000 | 3 | 3 | 80 | 55 | 365 | ×1,2 | 14 | ×1,25 | ×1,1 | 25 % | Zielerfassung (16 s) |
+| Tandem | Zweisitzer | 95 000 | 3 | 2 | 115 | 75 | 325 | ×1,2 | 17 | ×1,5 | ×1,05 | 6 % | Doppelschlag (14 s) |
+| Salamander | Hitzespezialist | 105 000 | 3 | 3 | 115 | 60 | 300 | ×1,15 | 26 | ×1,2 | ×1,25 | 5 % | Überladung (16 s) |
+| Dynamo | Kraftwerk | 125 000 | 3 | 3 | 100 | 65 | 325 | ×1,2 | 16 | ×1,15 | ×1,1 | 6 % | Entladung (12 s) |
+| Bollwerk | Schildschiff | 140 000 | 3 | 3 | 80 | 120 | 280 | ×1,05 | 18 | ×1,4 | ×1,1 | 5 % | Schutzimpuls (14 s) |
+| Corsair | schweres Kanonenboot | 170 000 | – | 4 | 125 | 60 | 280 | ×1,0 | 19 | ×0,95 | ×1,0 | 7 % | Überladung (18 s) |
+| Aegis | gepanzerter Kreuzer | 450 000 | – | 5 | 170 | 90 | 230 | ×1,0 | 28 | ×0,9 | ×1,0 | 5 % | Schutzimpuls (16 s) |
 
+- [V] Besonderheiten: Die Elster sammelt 1,6-mal so weit; beim Tandem trifft die Waffe des Co-Piloten doppelt; der Dynamo erzeugt 1,6-mal so viel Energie; der Drehturm des Igels zielt selbst. Schmale Schiffe haben einen kleineren Trefferkreis (4 bis 7 statt einheitlich 5).
+- [V] Fassungen je Schiff stehen in `SCHIFFE.md`, Abschnitt 0.
+- [V] Die Schiffe Elster und Bollwerk heißen wie zwei Gegner; im Code tragen sie eigene Kennungen.
 - [V] Der Preis der Aegis gilt vorläufig für sechs Missionen; mit zehn Missionen kostet sie 1 200 000.
 - [V] Die leichte Panzerung der Vanguard steckt heute nur in ihrem Hüllenwert, nicht in einem sichtbaren Gerät.
-- [A] Das erste kaufbare Schiff kostet rund 25 000 Credits, damit man es sich spätestens nach der zweiten Mission samt einigen Upgrades leisten kann (Vorgabe des Auftraggebers). Heute ist das die Phantom.
+- [A] Das erste kaufbare Schiff kostet rund 25 000 Credits, damit man es sich spätestens nach der zweiten Mission samt einigen Upgrades leisten kann (Vorgabe des Auftraggebers). Heute sind das Phantom, Igel, Elster und das günstigere Stilett.
 
 Skills [V]:
 - Schutzimpuls: kurz unverwundbar, Schild voll, Druckwelle gegen Projektile und Gegner.
 - Phasenmodus: 4 s unangreifbar, schneller, Feuerrate ×1,5; die Hitze steigt entsprechend mit (Abschnitt 8, „Hitze").
 - Überladung: 5 s keine Hitze, Waffen kühlen sofort ab, Feuerrate ×1,3.
+- Zielerfassung: 4 s ist jeder Treffer kritisch.
+- Magnetpuls: stößt nahe Geschosse weg und holt 3 s lang alle Münzen und Upgrades im Bild heran.
+- Doppelschlag: 3 s feuert der Co-Pilot Paare von Suchgeschossen, auch ohne eingebauten Sitz.
+- Entladung: Blitze treffen die acht nächsten Gegner und löschen Geschosse auf ihrem Weg; stärker bei vollem Energiespeicher.
 
 ### Waffenlayout
 
@@ -301,6 +316,14 @@ Skills [V]:
 |---|---|
 | Vanguard | Flügel, Bug, Flügel |
 | Phantom | Rumpf links, Bug, Rumpf rechts; eng beieinander |
+| Stilett | ein Langrohr im Bug |
+| Elster | zwei Zinken nach vorn |
+| Igel | Bug, Drehturm (zielt rundum, Schaden ×0,8) |
+| Falke | Flügel, Bug, Flügel; die Flügel sind 3° nach innen gedreht |
+| Tandem | Bug, Heck (feuert nach hinten) |
+| Salamander | Flanke, Bug, Flanke; die Flanken sind 8° nach außen gedreht |
+| Dynamo | Gondel, Bug, Gondel |
+| Bollwerk | Breitseite links, Bug, Breitseite rechts |
 | Corsair | Flügel, Bug, Heck (feuert nach hinten), Flügel |
 | Aegis | leichter Ausleger, Flügel, Bug, Flügel, leichter Ausleger; die Ausleger sind 4° nach innen gedreht |
 
@@ -314,8 +337,8 @@ Skills [V]:
 
 ### Entworfene Schiffe
 
-- [V] Grundwerte, Freischaltung und Silhouetten der 16 weiteren Schiffe stehen in `SCHIFFE.md`, Waffenlayouts und Fassungen in `WERKSTATT.md`, Abschnitte 4.2 und 4.4, Preise in `WIRTSCHAFT.md`, Abschnitt 2.1. Für die Vanguard gilt statt dieser Angaben die Anforderung oben.
-- [O] `SCHIFFE.md` gibt mehreren neuen Schiffen die Nova-Salve als Skill (Tandem, Dynamo, Orakel, Gletscher). Sie ist kein Skill mehr (Abschnitt 8, „Superwaffen"); die Schiffe brauchen einen anderen Skill oder keinen.
+- [V] Grundwerte, Freischaltung und Silhouetten der acht noch nicht gebauten Schiffe stehen in `SCHIFFE.md`, Waffenlayouts und Fassungen in `WERKSTATT.md`, Abschnitte 4.2 und 4.4, Preise in `WIRTSCHAFT.md`, Abschnitt 2.1. Für die Vanguard gilt statt dieser Angaben die Anforderung oben.
+- [O] `SCHIFFE.md` gibt zwei noch nicht gebauten Schiffen die Nova-Salve als Skill (Orakel, Gletscher). Sie ist kein Skill mehr (Abschnitt 8, „Superwaffen"); die Schiffe brauchen einen anderen Skill oder keinen.
 
 ## 6. Ausrüstung
 
@@ -592,7 +615,7 @@ Aufteilung für Handy, Tablet und PC sowie die weitere Bedienung: `WERKSTATT.md`
 
 ### Hangar
 
-- [V] Entworfen: Der Hangar dient nur noch dem Vergleichen, Kaufen und Wählen von Schiffen. Gebaut enthält er dazu noch die Attribute; die Ausrüstung liegt in der Werkstatt.
+- [V] Entworfen: Der Hangar dient nur noch dem Vergleichen, Kaufen und Wählen von Schiffen. Gebaut: Reiter „Schiffe“ mit Klassen, Vergleich zum aktiven Schiff, Kauf (mit Rückfrage bei mehr als der Hälfte der Credits) und Wechsel; Reiter „Ausbau“ mit den Attributen. Gesperrte Schiffe nennen die Mission, ab der es sie gibt. Die Ausrüstung liegt in der Werkstatt.
 
 ### Testgelände
 

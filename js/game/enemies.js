@@ -318,7 +318,7 @@
         }
         continue;
       }
-      const rr = b.r + 5;
+      const rr = b.r + (S.ship.treff || 5);   // treff: Trefferkreis des Schiffs (ships-more.js)
       if (dx * dx + dy * dy < rr * rr && p.skill !== 'phase') { if (p.inv <= 0) { sys.hurt(b.dmg, b); b.dead = true; } }
     }
     sys.updateBeams(dt);   // Strahlen, Lichtbögen und Fäden der Gegner
