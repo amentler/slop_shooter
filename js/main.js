@@ -384,6 +384,7 @@
     const h8 = s.volFx === 3 && s.volMu === 0;
     act.setVolume('fx', 'x'); act.setBloom(false);
     ok('H setVolume und setBloom landen im Spielstand', h8 && s.volFx === 2 && s.bloom === false && act.setBloom(true).ok && s.bloom === true);
+    ok('H setGrafik kennt auto, hoch, spar', act.setGrafik('spar').ok && s.grafik === 'spar' && act.setGrafik('x').ok && s.grafik === 'auto');
     clear({}); s.ups = { rate: 0, crit: 0 }; s.wing = SP.WING_MAX - 1; V.attrs.speed = 0;
     r = act.collectWeapon('kanone', 2);
     ok('H eingesammelte Waffe, Upgrade, Attribut, Wingman', r.key === 'kanone:2' && r.equipped && s.slots[0] === 'kanone:2' && act.collectUp('rate').ok && s.ups.rate === 1 && act.collectUp('nix').why === 'none' &&

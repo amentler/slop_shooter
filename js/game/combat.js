@@ -542,6 +542,7 @@
       }
     } else S.beams.length = 0;
     if (!S.over) SP.audio.flags(p.overheat, p.pf < 1 && !p.dead, !!S.ship.skill && p.cd <= 0);
+    SP.audio.action(S.enemies.length, S.eb.length);
 
     for (const w of S.weapons) if (w.aimFx > 0) w.aimFx -= dt;   // Zielanzeige des Scharfschützengewehrs verblasst
     for (const w of S.weapons) if (w.flashT > 0) w.flashT -= dt;   // Mündungsblitz der Kanone

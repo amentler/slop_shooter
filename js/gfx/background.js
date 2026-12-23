@@ -15,6 +15,7 @@
     for (let i = 0; i < 2; i++) {
       const nx = W * (0.25 + 0.5 * i) + Math.sin(t * 0.07 + i * 2) * 60;
       const ny = ((t * (9 + i * 5) + i * 420) % (V.H + 500)) - 250;
+      if (gfx.leucht.webgl()) { gfx.leucht.scheibe(nx, ny, 250, S.L.tint, 0.14); continue; }   // große weiche Fläche: in die Leuchtschicht
       const g = c.createRadialGradient(nx, ny, 10, nx, ny, 250);
       g.addColorStop(0, S.L.tint); g.addColorStop(1, 'rgba(0,0,0,0)');
       c.globalAlpha = 0.13; c.fillStyle = g; c.fillRect(nx - 250, ny - 250, 500, 500);

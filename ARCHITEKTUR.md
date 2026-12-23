@@ -99,9 +99,12 @@ Reihenfolge = Ladereihenfolge in `index.html`. Eine Datei darf **beim Laden** nu
 | `js/model/einbau.js` | Vom Bauen zum Einbauen: `act.craft`, `act.install`, Rücknahme `act.undo`, Marke „Neu“. | Waffen |
 | `js/model/actions.js` | Handlungen des Grundbestands und die Helfer `SP.actHelp` (U2). Neue Handlungsgruppen stehen in der Modell-Datei ihres Themas. | Kern |
 | `js/audio.js` | Ton und Musik. Liest die Lautstärke aus dem Spielstand, schreibt nie hinein. | Sound |
+| `js/audio/instrumente.js`, `stuecke.js`, `musik.js` | Musik: Instrumente vorab rechnen, Noten, taktgenaues Abspielen. Einziger Aufrufer ist `audio.js`. Zufall nur aus `SP.instr.rnd`. | Sound |
 | `js/gfx/shapes.js` | Silhouetten (`gfx.SHAPES`: Block Schiffe, Block Gegner, Block Bosse), `poly`, `neon`, `drawShip`, Icons. Legt `SP.gfx` und `SP.gfx.view` an. | Block Schiffe: Schiffe; übrige Blöcke: Gegner; `drawShip`: wer es laut Fahrplan sperrt |
 | `js/gfx/textures.js` | Vorgerenderte Kacheln und Sprites. | VFX |
 | `js/gfx/shots.js` | Aussehen von Geschossen und Strahlen, Waffen-Icon. | Waffen |
+| `js/gfx/leucht.js` | Leuchtschicht (WebGL über dem Spielfeld): Scheiben, Striche, Rauch, Bloom, Blitz; Regeln in 2.12. | VFX |
+| `js/gfx/quality.js` | Qualitätsstufe, Bildtakt, Messanzeige. | Kern |
 | `js/gfx/fx.js` | Effekt-Kern: Vorräte, Obergrenzen, Qualitätsstufe, Grundbausteine, Fortschreiben, Zeichnen. Ab U7 ohne die Themen. | VFX |
 | `js/gfx/fx-boom.js`, `fx-hit.js` (U7), weitere `fx-<thema>.js` | Effekte eines Themas; jede Bahn legt für ihr Thema eine eigene Datei an. | je Datei |
 | `js/gfx/deaths.js`, `js/ui/deathtest.js` | Todesarten je Gegnertyp (`FX.deaths`, `VFX.md` 2.7); Prüfhilfe dazu im Testgelände. | VFX |
@@ -231,6 +234,18 @@ Strikter Modus, je Datei eine umschließende Funktion, Kommentare deutsch. Kopfk
 | Datentabellen | `SP.ENEMIES`, `SP.BOSSES`, `SP.SHIPS`, `SP.MODULES`, `SP.ITEMS`, … : neue Gruppe = neue Datei unter `js/data/`, die die Tabelle anlegt oder ergänzt | `js/data/*` | vorhanden |
 
 Reihenfolge-empfindlich sind `MODULES`, `BASE_ORDER`, `SHIPS` und `LEVELS` (1.3): dort nur hinten ergänzen bzw. die Ladereihenfolge der Dateien beachten.
+
+### 2.12 Leistung
+
+Gemessen wird mit `tools/leistung/messen.ps1` (Edge, Handybild, gedrosselt; zwei Stände abwechselnd) und `tools/leistung/firefox.ps1`. Firefox zeichnet die 2D-Leinwand auch auf dem PC meist mit dem Prozessor: Dort kostet jede große Fläche Zeit, ein einziger Zug über das ganze Bild 15–20 ms. Was dort flüssig läuft, läuft überall.
+
+- **Leuchtendes in die Leuchtschicht.** Scheiben, Funken, Striche, Ringe, Rauch, Bloom und Blitz zeichnet `js/gfx/leucht.js` mit WebGL in eine eigene Leinwand über dem Spielfeld. Neue Effekte benutzen `FX.part/ring/smoke/glow`; eigene Formen `const s = gfx.leucht.stift(c)` und dann dieselben Befehle wie auf `c` (Striche, Kreise, einfache Flächen; keine Verschiebung, keine Bilder). Ohne WebGL gibt `stift` einfach `c` zurück.
+- Im Flug auf der 2D-Leinwand: kein `shadowBlur`, kein `filter`, kein Verlauf je Bild, kein `drawImage` oder `fillRect` über das ganze Bild, nie `getImageData`.
+- Feste Gestalten kommen aus Zwischenbildern (`gfx.art.part` / `art.put`), gezeichnet in der Größe, in der sie erscheinen.
+- Über der 2D-Leinwand liegt nur Licht. Was davor lesbar bleiben muss, meldet `gfx.leucht.loch` (Gegnergeschosse, große Zahlen).
+- Seitenbaum im Flug nur bei sichtbarer Änderung anfassen (`setz`, `breite`, `klasse` in `js/ui/hud.js`).
+- Mengen hängen an `FX.q`; Stufe, Bildpunktzahl und Bildtakt regelt allein `js/gfx/quality.js`. Die Stufe ändert nie das Spiel und nie die Lesbarkeit der Gegnergeschosse. Im Entwicklermodus steht die Messanzeige unten links im Flug.
+- Die Bildschleife rechnet Schritte von höchstens 1/60 s und holt bis 0,1 s auf; `update(dt)` darf sich nie auf eine feste Bildrate verlassen.
 
 ---
 
@@ -527,7 +542,7 @@ Jede Datei hat genau einen Besitzer (Spalte „Bahn" in 2.2). In einer Bahn läu
 | **Schiffe** | `js/data/ships.js`; `js/model/ship.js` (ab S1); `js/game/player.js`, `skills.js`; Block Schiffe in `js/gfx/shapes.js`; Hangar in `js/ui/views.js`, CSS Abschnitt 5; `js/tests/schiffe.js`, `flug.js` | U5, S1–S3 |
 | **VFX** | `js/gfx/fx.js`, `fx-boom.js`, `fx-hit.js`, `fx-boss.js`, `fx-elite.js`, `fx-schiff.js`, `fx-gelaende.js`, `render.js`, `background.js`, `textures.js`, `terrain.js` | U7, VFX-3 … VFX-10, R6 |
 | **Balancing** | Zahlen in allen `js/data/*` (nur an Messpunkten, 3.4), `js/data/balance.js`, `js/game/drops.js`, `tools/balance/*`, `BALANCE.md`, `js/tests/wirtschaft.js` | ECO-2 … ECO-5, C6 |
-| **Sound** | `js/audio.js` | Bestellungen aus den Berichten |
+| **Sound** | `js/audio.js`, `js/audio/*`, `tools/musik*` | Bestellungen aus den Berichten |
 | **Kern** | `js/core.js`, `js/main.js`, `js/dev.js`, `js/model/save.js`, `actions.js`, `js/game/core.js`, `pilot.js`, `fxdemo.js`, `js/ui/shell.js`, `hud.js`, `testpanel.js`, Spielstand-Ansicht in `views.js`, CSS Abschnitte 1–4, 7, 8, `index.html` außerhalb der Skriptliste, `tools/*`, `js/tests/handlungen.js`, `spielstand.js` | U1–U4, R4, ETAPPEN, UI-A4, UI-A6; sonst nur auf Auftrag der Hauptsitzung |
 
 Regeln zum Besitz:

@@ -126,6 +126,7 @@
     const test = idx === 'test';
     const save = SP.save, L = test ? TESTLVL : SP.LEVELS[idx], st = SP.shipStats(save.ship);
     const queue = sys.buildQueue(L);
+    gfx.quality.neu();
     resize();
     S = G.S = {
       blasts: [],   // geplante Nachexplosionen der Superwaffen: { t, x, y, r, dmg, color, burn }
@@ -141,7 +142,7 @@
     };
     S.banner = { txt: L.name.toUpperCase(), life: 2.2 };
     FX.reset(S, W, V.H);
-    SP.audio.begin();
+    SP.audio.begin(idx);
     sys.initTerrain();
     paused = false;
     for (const k in keys) keys[k] = false;
@@ -363,21 +364,31 @@
     return S ? { t: S.t, ended: S.ended, over: S.over, kills: S.kills, credits: S.credits, hull: Math.round(S.p.hull), heat: Math.round(S.p.heat), energy: Math.round(S.p.energy), loot: S.loot, wings: S.wings.length, weapons: S.weapons.map(function (w) { return w.key; }), ups: S.up, enemies: S.enemies.length, boss: S.boss ? S.boss.hp : null } : null;
   };
 
+  /* Bildschleife. Die Simulation holt die wirklich vergangene Zeit auf: höchstens 1/60 s je Schritt, bei langsamen Bildern also
+     mehrere – so wird das Spiel weder langsamer, noch springen Geschosse durch Ziele. Über 0,1 s (Ruckler, Tabwechsel) bleibt es
+     lieber kurz stehen. Schnelle Bildschirme rechnen kürzere Schritte, nicht mehr Zeit. */
+  const PAUSENBILD = 500;   // ms: in der Pause steht das Bild; so oft wird es trotzdem aufgefrischt
   function frame(ts) {
     if (!S) return;
-    const dt = Math.min(0.033, Math.max(0, (ts - last) / 1000));
+    if (!gfx.quality.takt(ts)) { raf = requestAnimationFrame(frame); return; }
+    if (paused && ts - last < PAUSENBILD) { raf = requestAnimationFrame(frame); return; }
+    const abstand = ts - last, dt = Math.min(0.1, Math.max(0, abstand / 1000));
     last = ts;
     const t0 = performance.now();
-    if (!paused && !S.ended) update(FX.frameDt(dt));   // Treffer-Stopp: die Simulation steht kurz fast still
+    if (!paused && !S.ended) {
+      const g = FX.frameDt(dt), k = Math.max(1, Math.ceil(g * 60 - 0.25));   // Treffer-Stopp: die Simulation steht kurz fast still
+      for (let i = 0; i < k && S && !S.ended && !paused; i++) update(g / k);
+    }
     if (!S) return;
     gfx.render(); sys.hud();
-    if (!paused) frameMs += (performance.now() - t0 - frameMs) * 0.05;
+    const ms = performance.now() - t0;
+    if (!paused) { frameMs += (ms - frameMs) * 0.05; gfx.quality.bild(abstand, ms); }
     if (!S.ended) raf = requestAnimationFrame(frame);
   }
 
   /* ---------- Entwicklerhilfen für Effekte (VFX.md, Aufgabe 1 D) ---------- */
   let frameMs = 0;   // gleitender Mittelwert der Rechenzeit je Bild (Simulation + Zeichnen) in ms
-  G.fxQuality = function (v) { return FX.quality(v); };
+  G.fxQuality = function (v) { gfx.quality.halten(); return FX.quality(v); };
   G.fxStats = function () { const s = FX.stats(); s.ms = Math.round(frameMs * 100) / 100; return s; };
   /* Zeigt einen Effekt bei (W/2, V.H × 0,42) im Alter von age Sekunden auf leerem Feld.
      Arten: 1 2 3 4 stufen boss rock turret mine wing player · burn burnkill hit crit rocket orb beam · muenzen */
