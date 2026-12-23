@@ -23,6 +23,7 @@ Konzeptdateien vertiefen einzelne Bereiche. Diese Datei verweist auf sie, statt 
 | `BALANCE.md` | Messverfahren, Messwerte und Begründung der gebauten Spielwerte | – |
 | `VFX.md` | Effekte, Flächen und Texturen, Leistungsregeln | 1–10 |
 | `UIUX.md` | Befunde und Zielbild der Oberfläche; für die Werkstatt durch `WERKSTATT.md`, Abschnitt 7.3, ersetzt | A1–A6 |
+| `ENDLOS.md` | Endlosmodus: Lauf, Etappengenerator, Steigerung, Wirtschaft, Laufstand | END-1–END-7 |
 | `ARCHITEKTUR.md` | Aufbau des Codes, Regeln, Prüfregeln, Arbeit in Arbeitskopien | R0–R7 |
 
 Die Kürzel W1 bis W6 kommen in drei Dateien vor. Deshalb wird immer die Datei mitgenannt, zum Beispiel „WERKSTATT W4".
@@ -229,6 +230,18 @@ Zwischengegner sind nicht gebaut.
 | Boss | erscheint erst, wenn das Gelände durchgezogen ist |
 
 - [V] Selbst zielende und zielsuchende Waffen zielen auch auf zerstörbare Meteoriten und Geschütze.
+
+### Endlosmodus (entworfen)
+
+- [A] Es gibt einen Endlosmodus. Man spielt ihn mit seinem erspielten Schiff oder beginnt von null.
+- [A] Er besteht immer aus Etappen; dazwischen kann man das Schiff in der Werkstatt pflegen.
+- [V] Er öffnet nach dem Abschluss von Mission 3. Die Etappen dauern 60–90 s und entstehen aus Wellen, Gegnern, Gelände und Bossen der abgeschlossenen Missionen; jede fünfte endet mit einem Boss.
+- [V] „Mit meinem Schiff" nutzt Schiff, Waffen, Lager und Kasse der Kampagne. Alles Gefundene und Verdiente bleibt dauerhaft.
+- [V] „Von null" beginnt mit Startschiff und Pistole und hat Lager und Kasse nur für diesen Lauf; vom Besitz der Kampagne fließt nichts hinein. Die Kampagne bekommt davon entdeckte Rezepte, einen Sold je Etappe, einmalige Meilensteine und eine Waffe als Andenken. Der übrige Besitz endet mit dem Lauf.
+- [V] Nach jeder Etappe sind Werkstatt und Händler offen, abweichend von den Etappen der Kampagne. Man wählt zwischen zwei nächsten Etappen mit unterschiedlicher Gefahr und Beute.
+- [V] Eine Rettungskapsel fängt die erste Zerstörung ab; ein besiegter Boss füllt sie auf. Danach endet der Lauf mit Auswertung und Bestwert je Art.
+- [V] Ein Lauf lässt sich unterbrechen und später fortsetzen, auch nach dem Schließen der Seite.
+- [V] Die Steigerung kommt aus Dichte, Tempo, Elitegegnern, Waffenstufen und Verschärfungen, nicht nur aus Lebenspunkten. Regeln, Zahlen und Zielwerte stehen in `ENDLOS.md`.
 
 ## 5. Schiffe
 
