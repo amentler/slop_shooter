@@ -42,7 +42,7 @@
     {
       id: 'zitadelle', name: 'Zitadelle', boss: 'leviathan', tint: '#d0348a',
       desc: 'Die Festung des Feindes. Im Kern wartet der Leviathan.',
-      hpMul: 1.7, dmgMul: 3.8, creditMul: 13.5, reward: 10800, first: 13500,
+      hpMul: 1.7, dmgMul: 3.6, creditMul: 13.5, reward: 10800, first: 13500,
       waves: [
         [1, 'schuetze', 6, 0.42, 's'], [5, 'kamikaze', 12, 0.22, 'r'], [9, 'panzer', 3, 0.75, 'v'],
         [13, 'jaeger', 12, 0.22, 'z'], [17, 'drone', 24, 0.1, 'r'], [21, 'schuetze', 8, 0.4, 'r'],
@@ -59,7 +59,7 @@
          Bollwerk allein, dann im Verbund – dichtes Meteoritenfeld mit Minen – Arachne. */
       id: 'guertel', name: 'Minengürtel', boss: 'arachne', tint: '#e08a1a',
       desc: 'Ein vermintes Meteoritenfeld mit Waffenplattformen. Die Minenweberin Arachne spinnt hier ihr Netz.',
-      hpMul: 3, dmgMul: 3.7, creditMul: 38, reward: 18000, first: 22500,
+      hpMul: 3, dmgMul: 3.5, creditMul: 38, reward: 18000, first: 22500,
       terrain: [
         { kind: 'meteore', t: 10, dur: 14, every: 1.1, size: [14, 28], fest: 0.25, speed: [55, 85] },
         { kind: 'plattform', t: 36, x: 0.24, w: 100, h: 44, speed: 62, color: '#ffb84d', guns: [[-27, 20], [27, 20]] },

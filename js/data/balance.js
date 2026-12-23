@@ -157,8 +157,10 @@
      Jeder Abschuss durch den Spieler lässt mindestens ein Objekt im Wert von round fallen. Nachwuchs (Scherben, Minen,
      Drohnen aus Trägern, vom Boss gerufene Gegner) zählt unabhängig vom Typ nur mit dem Grundwert brood: ein Kleinstbetrag,
      damit Warten auf Nachschub keine Geldquelle ist. margin = Mindestabstand der Objekte zum Rand und zu Gangwänden.
+     Jeder thin-te Abschuss eines Gegners unter thinMax Grundwert lässt nur eine kleine Münze vom Wert round fallen (weniger
+     Geld und weniger Objekte im Bild; der Rest behält seinen Wert).
      kinds: Aussehen nach dem Wert des einzelnen Objekts (min = ab diesem Wert), r = Radius im Flug. */
-  SP.COINS = { round: 5, per: 12, most: 5, boss: 16, bossCore: 0.5, max: 40, brood: 1, margin: 8, kinds: [
+  SP.COINS = { round: 5, per: 12, most: 5, thin: 6, thinMax: 40, boss: 14, bossCore: 0.5, max: 40, brood: 1, margin: 8, kinds: [
     { id: 'klein',    name: 'Kleine Münze',   min: 0,      r: 3.6, color: '#e0a868' },
     { id: 'muenze',   name: 'Münze',          min: 100,    r: 4.8, color: '#ffd84d' },
     { id: 'gold',     name: 'Goldmünze',      min: 500,    r: 6.4, color: '#ffb020' },

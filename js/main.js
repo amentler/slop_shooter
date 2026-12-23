@@ -31,6 +31,7 @@
                             Braucht ?view=werkstatt. Die Platznummer ist der Eintrag der Liste save.slots, nicht die Nummer der
                             Fassung am Schiff (Eintrag 0 = Hauptfassung, siehe SP.mountOrder).
          ?tab=haendler      öffnet in der Werkstatt den Reiter lager | werkbank | buch | haendler; dazu ?bank=, ?recipes=, ?dev=, ?build= (js/dev.js; schaltet das Speichern nicht ab)
+         ?feld=0            Zeitraffer in der Feldgröße des Fensters statt in der festen (520 × 900) – für Bilder im Handyformat
          ?seed=7            fester Zufall für ?test=…: Math.random wird unmittelbar vor dem Missionsstart durch einen festen
                             Zufallsgenerator (SP.rng) ersetzt. Der Zeitraffer (?sim=…) wird direkt nach dem Start gerechnet, ohne
                             ein Bild in Echtzeit davor; mit gleichem seed und gleicher Fenstergröße liefert er denselben Seitentitel.
@@ -93,6 +94,7 @@
     SP.fixSlots(); SP.fitSlots();
     if (q.get('view')) SP.ui.show(q.get('view'));
     if (q.get('test') !== null) {
+      if (q.get('sim') && q.get('feld') !== '0') SP.gfx.fixed = [520, 900];   // Zeitraffer: Ergebnis unabhängig von der Fenstergröße
       if (q.get('seed') !== null) SP.rng = Math.random = mulberry32(+q.get('seed') || 0);
       if (q.get('fx') !== null) SP.game.fxQuality(+q.get('fx'));
       if (q.get('bloom') === '0') s.bloom = false;
@@ -399,7 +401,7 @@
       s.credits === 21 + 2 * SP.LEVELS[1].reward + SP.LEVELS[1].first && act.missionEnd({ idx: 'test', win: true, credits: 3 }).bonus === 0);
     const LV = SP.LEVELS, col = function (f) { return LV.map(function (l) { return l[f]; }).join(); };
     ok('E Missionen: Prämie, Erstbonus und Boss-Credits nach WIRTSCHAFT.md', col('reward') === '4000,6600,10800,18000,30000,49000' && col('first') === '5000,8300,13500,22500,37500,61000' &&
-      LV.map(function (l) { return SP.BOSSES[l.boss].credits; }).join() === '3000,5000,8000,13500,22500,37000' && LV.every(function (l) { return l.creditMul >= 10; }));
+      LV.map(function (l) { return SP.BOSSES[l.boss].credits; }).join() === '2700,4500,7200,12150,20250,33300' && LV.every(function (l) { return l.creditMul >= 10; }));
     const eBase = Object.keys(SP.MODULES).filter(function (id) { return !SP.MODULES[id].from; }), attrSum = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(SP.attrCost).reduce(function (a, b) { return a + b; }, 0);
     ok('E Preise: Waffen, Schiffe, Attribute', eBase.map(function (id) { return SP.MODULES[id].price; }).sort(function (a, b) { return a - b; }).join() === '500,1200,1200,1200,1200,1500,1500,2000,2000,2000' &&
       SP.SHIPS.vanguard.price === 0 && SP.SHIPS.phantom.price === 25000 && SP.SHIPS.corsair.price === 170000 && SP.SHIPS.aegis.price === 450000 && SP.attrCost(0) === 500 && SP.attrCost(9) === 60000 && attrSum === 143600);
@@ -424,7 +426,7 @@
     const cD = coinTest(0, 'drone'), cP = coinTest(0, 'panzer'), cM = coinTest(1, 'minenleger'), cB = coinTest(3, 'brutschiff'), cG = coinTest(0, null), cE = coinTest(5, null), mul = function (i, t) { return Math.round(SP.ENEMIES[t].credits * LV[i].creditMul / 5) * 5; };
     ok('E Münzen im Flug: 1 Objekt für kleine, 2 für mittlere, 3–5 für dicke Gegner; Summe = Wert des Abschusses', cD.ok && cP.ok && cM.ok && cB.ok && cD.n === 1 && cM.n === 2 && cP.n === 3 && cB.n === 5 &&
       cD.sum === mul(0, 'drone') && cP.sum === mul(0, 'panzer') && cM.sum === mul(1, 'minenleger') && cB.sum === mul(3, 'brutschiff') && Math.max.apply(null, cP.vs) - Math.min.apply(null, cP.vs) < 15);
-    ok('E Boss: fester Betrag ohne Missionsfaktor, 16 Objekte, eines davon das Hauptstück', cG.ok && cE.ok && cG.n === SP.COINS.boss && cE.n === SP.COINS.boss && cG.sum === SP.BOSSES.goliath.credits && cE.sum === SP.BOSSES.erebos.credits &&
+    ok('E Boss: fester Betrag ohne Missionsfaktor, 14 Objekte, eines davon das Hauptstück', cG.ok && cE.ok && cG.n === SP.COINS.boss && cE.n === SP.COINS.boss && cG.sum === SP.BOSSES.goliath.credits && cE.sum === SP.BOSSES.erebos.credits &&
       cG.vs[0] === SP.BOSSES.goliath.credits / 2 && SP.coinKind(cE.vs[0]) === 4 && SP.coinKind(cE.vs[5]) === 2);
     ok('H jede gelungene Handlung meldet save', saves > 20 && SP.saveReadonly === true);
 
@@ -795,9 +797,12 @@
     const J1 = near(hp - e1.hp, 20 * SP.ENEMIES.hueter.ward.take); G.sys.kill(e2); for (let i = 0; i < 10; i++) ED.update(1 / 60); const hp2 = e1.hp; G.sys.damage(e1, 20, false); const J2 = near(hp2 - e1.hp, 20); G.stop();
     const TD = range(1), th = TD.spawnEnemy('elster', 200, 200); TD.S.pickups.push({ type: 'speed', x: 200, y: 230, t: 0 }); for (let i = 0; i < 60; i++) { TD.S.p.inv = 1; TD.update(1 / 60); }
     const J3 = !!th.loot && !TD.S.pickups.length; G.sys.kill(th); const J4 = TD.S.pickups.some(function (u) { return u.type === 'speed'; }); G.stop();
+    const FD = range(1), tf = FD.spawnEnemy('elster', 200, 200), own = JSON.stringify([s.inv, s.ups, s.gear, s.ships.vanguard.attrs]); FD.S.p.x = FD.S.p.tx = 380; FD.S.pickups.push({ type: 'speed', x: 60, y: 200, t: 0 });
+    for (let i = 0; i < 900 && !tf.dead; i++) { FD.S.p.inv = 1; FD.update(1 / 60); }
+    const J6 = tf.gone && !tf.loot && FD.S.pickups.length === 1 && FD.S.pickups[0].type === 'speed' && FD.S.pickups[0].y < 0 && own === JSON.stringify([s.inv, s.ups, s.gear, s.ships.vanguard.attrs]); G.stop();
     const KD = range(3), kp = KD.spawnEnemy('koppler', 200, 60); let arc = false; for (let i = 0; i < 240; i++) { KD.S.p.inv = 1; KD.update(1 / 60); arc = arc || KD.S.ebeams.some(function (b) { return G.sys.beamHot(b); }); }
     G.sys.kill(kp); KD.update(1 / 60); KD.update(1 / 60); const J5 = arc && kp.mate.solo && !KD.S.ebeams.length; G.stop();
-    ok('J Hüter schützt, solange er lebt; Elster gibt ihre Beute zurück; Koppler verliert mit dem Partner den Lichtbogen', J1 && J2 && J3 && J4 && J5);
+    ok('J Hüter schützt, solange er lebt; Elster lässt ihre Beute zurück, abgeschossen wie entkommen; Koppler verliert mit dem Partner den Lichtbogen', J1 && J2 && J3 && J4 && J5 && J6);
     s.credits = 0;
     }
     /* F: Alles im Flug Gefundene bleibt erhalten – geprüft im echten Speicher: nach jedem Ausgang wird neu geladen */

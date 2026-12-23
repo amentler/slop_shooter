@@ -37,7 +37,7 @@
        (sitzt auf einer Gangwand oder Waffenplattform, dreht das Rohr zum Spieler und feuert in Rohrrichtung). */
     meteor:      { name: 'Meteorit',   hp: 26, r: 20, speed: 70,  ai: 'rock',    credits: 2,  color: '#ffa45a', solid: 'rock' },
     geschuetz:   { name: 'Geschütz',   hp: 60, r: 12, speed: 0,   ai: 'turret',  credits: 22, color: '#ff5a4d', solid: 'turret', gun: { every: 2.4, speed: 165, turn: 2.2, dmg: 16, r: 6, hit: { push: 0.6 } } },
-    /* Elster: Diebin. Fliegt zum nächsten kleinen Upgrade, greift es und flieht nach oben; abgeschossen gibt sie es zurück (nie Waffen). */
+    /* Elster: Diebin. Fliegt zum nächsten kleinen Upgrade, greift es und flieht nach oben; abgeschossen oder entkommen lässt sie es zurück (nie Waffen). */
     elster:      { name: 'Elster',     hp: 26, r: 15, speed: 125, ai: 'thief',   credits: 24, color: '#cfd6ff' },
     /* Koppler: zwei Knoten, dazwischen ein Lichtbogen (on Sekunden an, off aus); fällt einer, stürzt der andere harmlos ab. */
     koppler:     { name: 'Koppler',    hp: 32, r: 13, speed: 50,  ai: 'pair',    credits: 18, color: '#3da5ff', arc: { on: 2.2, off: 1.4, gap: 128, dmg: 12 }, hit: { stun: 0.4 } },
@@ -50,12 +50,12 @@
   /* credits der Bosse sind feste Beträge (kein creditMul der Mission). */
   SP.BOSSES = {
 
-    goliath:     { name: 'Goliath',     hp: 900,   r: 60, credits: 3000,  color: '#ff7a3d', hit: { push: 1.5 } },
-    hydra:       { name: 'Hydra',       hp: 1900,  r: 36, credits: 5000,  color: '#3dff8a', hit: { push: 1.2 } },
-    leviathan:   { name: 'Leviathan',   hp: 3400,  r: 44, credits: 8000,  color: '#4d7dff' },
-    arachne:     { name: 'Arachne',     hp: 4800,  r: 40, credits: 13500, color: '#ffe23d' },
-    matriarchin: { name: 'Matriarchin', hp: 5400,  r: 50, credits: 22500, color: '#ff6ad5' },
-    erebos:      { name: 'Erebos',      hp: 9000,  r: 87, credits: 37000, color: '#ff4d4d' }
+    goliath:     { name: 'Goliath',     hp: 900,   r: 60, credits: 2700,  color: '#ff7a3d', hit: { push: 1.5 } },
+    hydra:       { name: 'Hydra',       hp: 1900,  r: 36, credits: 4500,  color: '#3dff8a', hit: { push: 1.2 } },
+    leviathan:   { name: 'Leviathan',   hp: 3400,  r: 44, credits: 7200,  color: '#4d7dff' },
+    arachne:     { name: 'Arachne',     hp: 4800,  r: 40, credits: 12150, color: '#ffe23d' },
+    matriarchin: { name: 'Matriarchin', hp: 5400,  r: 50, credits: 20250, color: '#ff6ad5' },
+    erebos:      { name: 'Erebos',      hp: 9000,  r: 87, credits: 33300, color: '#ff4d4d' }
   };
 
   /* ---------- Gelände ----------
