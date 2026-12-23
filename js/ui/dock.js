@@ -223,6 +223,37 @@
       c.fillStyle = '#fff'; c.beginPath(); c.arc(cx + q.ax, cy + q.ay, 3, 0, TAU); c.fill();
     });
   }
+  /* Plätze der Wingmen neben dem Schiff: abwechselnd links und rechts, so nah wie möglich, ohne Fassungen (boxes: Mitte, halbe
+     Breite und Höhe), Schiff und Beschriftung zu verdecken. Liefert [{ x, y, s }] – höchstens n, bei Platzmangel weniger. */
+  D.planWings = function (n, P, id, w, h, boxes) {
+    const span = function (pts) { let x = 0, t = 0, b = 0; for (let i = 0; i < pts.length; i += 2) { x = Math.max(x, Math.abs(pts[i])); t = Math.min(t, pts[i + 1]); b = Math.max(b, pts[i + 1]); } return { x: x, t: t, b: b }; };
+    const A = span(SP.gfx.SHAPES[id]), W = span(SP.gfx.SHAPES.phantom), s = Math.max(0.9, Math.min(2, P.s * 0.32)), rx = W.x * s + 3, ry = (W.b - W.t) / 2 * s + 4, out = [];
+    const taken = boxes.concat([{ x: P.cx, y: P.cy + (A.t + A.b) / 2 * P.s, w: A.x * P.s * 0.8, h: (A.b - A.t) / 2 * P.s }, { x: w - 75, y: h - 18, w: 75, h: 20 }, { x: 95, y: h - 8, w: 95, h: 10 }]);
+    for (let i = 0; i < n; i++) {
+      let best = null, far = 1e9;
+      [i % 2 ? 1 : -1, i % 2 ? -1 : 1].forEach(function (u) {
+        if (best) return;
+        const tx = P.cx + u * (A.x * P.s + rx + 4), ty = P.cy + A.b * 0.6 * P.s;
+        for (let y = ry + 3; y <= h - ry - 3; y += 5) for (let x = rx + 3; x <= w - rx - 3; x += 5) {
+          const d = (x - tx) * (x - tx) + (y - ty) * (y - ty);
+          if (d < far && (x - P.cx) * u > 0 && taken.every(function (q) { return Math.abs(q.x - x) >= q.w + rx || Math.abs(q.y - y) >= q.h + ry; })) { far = d; best = { x: x, y: y, w: rx, h: ry }; }
+        }
+      });
+      if (!best) break;
+      taken.push(best); out.push({ x: best.x, y: best.y, s: s, cy: best.y - (W.t + W.b) / 2 * s, rx: rx, ry: ry });
+    }
+    return out;
+  };
+  /* Zeichnet die dauerhaften Wingmen auf ihren Stellplätzen – dieselbe Silhouette wie im Flug. */
+  function wingmen(c, P, id, w, h, boxes) {
+    const pts = SP.gfx.SHAPES.phantom, col = SP.SHIPS[id].color, list = D.planWings(SP.save.wing, P, id, w, h, boxes);
+    list.forEach(function (q) {
+      c.globalAlpha = 1; c.lineJoin = 'round'; c.strokeStyle = 'rgba(120,160,255,.45)'; c.lineWidth = 1.5;
+      [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (e) { const x = q.x + e[0] * q.rx, y = q.y + e[1] * q.ry; c.beginPath(); c.moveTo(x - e[0] * 6, y); c.lineTo(x, y); c.lineTo(x, y - e[1] * 6); c.stroke(); });
+      c.beginPath(); for (let i = 0; i < pts.length; i += 2) c.lineTo(q.x + pts[i] * q.s, q.cy + pts[i + 1] * q.s); c.closePath();
+      c.fillStyle = col; c.globalAlpha = 0.25; c.fill(); c.globalAlpha = 1; c.strokeStyle = col; c.lineWidth = 2; c.stroke();
+    });
+  }
   /* Setzt nach dem Einsetzen der Ansicht (und bei geänderter Fenstergröße) Maßstab, Orte der Fassungen und das Bild. */
   D.layout = function (root) {
     const bay = (root || document).querySelector('.dock-bay');
@@ -238,8 +269,9 @@
     cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
     const c = cv.getContext('2d');
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
-    if (gear) { layoutGear(bay, c, id, w, h); return; }
+    if (gear) { const Q = layoutGear(bay, c, id, w, h); wingmen(c, Q, id, w, h, Q.items.map(function (q) { return { x: q.x, y: q.y, w: q.w / 2 + 4, h: q.h / 2 + 4 }; })); return; }
     draw(c, id, P, w, h, bay);
+    wingmen(c, P, id, w, h, P.items.concat(P.co ? [P.co] : []).map(function (q) { return { x: P.cx + q.x, y: P.cy + q.y + (q.m && q.m.leicht ? 7 : 0), w: q.r + 5, h: q.r + (q.m && q.m.leicht ? 14 : 5) }; }));
     bay.dataset.s = P.s;
   };
 })();

@@ -21,6 +21,7 @@
          ?ships=aegis,corsair  weitere Schiffe in den Besitz legen (für die Schiffsleiste der Werkstatt, ?schiffe=1 in js/dev.js)
          ?co=photon         Waffe des Co-Piloten (baut den Sitz ein)
          ?eq=boost:2,gen:1  Geräte je Art einbauen (SP.devFit)     ?wcool=2  alle Waffenkühler (Stufe)   ?eqlvl=3  Stufe der Geräte aus ?eq=
+         ?wing=2            so viele Wingmen gehören dem Spieler
          ?gear=kapgen:2,schub  Geräte ins Lager legen (":2" = Stufe)
          ?credits=9999      ?view=werkstatt   ?grant=wing,cool   ?sim=60&god=1 (Zeitraffer)
          ?ups=5             legt je 5 Feuerrate- und Krit-Upgrades ins Inventar (noch auf keiner Waffe)
@@ -49,7 +50,7 @@
                             der SIM-Titel muss derselbe bleiben wie ohne und wie mit jedem ?fx=. */
 
     const q = new URLSearchParams(location.search);
-    const dev = ['test', 'ship', 'ships', 'mods', 'co', 'gear', 'eq', 'eqlvl', 'wcool', 'ups', 'sel', 'credits', 'selftest', 'audiotest'].some(function (k) { return q.get(k) !== null; });
+    const dev = ['test', 'ship', 'ships', 'mods', 'co', 'wing', 'gear', 'eq', 'eqlvl', 'wcool', 'ups', 'sel', 'credits', 'selftest', 'audiotest'].some(function (k) { return q.get(k) !== null; });
     if (!dev) {
       if (SP.refunded) SP.persist();   // Erstattung samt Merker sofort festhalten
       refundNote(); SP.on('save', refundNote);
@@ -62,6 +63,7 @@
     if (q.get('selftest')) { document.title = 'SELFTEST ' + selftest() + ' · FP ' + fingerprint(); return; }
     if (q.get('audiotest') && q.get('test') === null) { audiotest(); return; }
     if (q.get('credits')) s.credits = +q.get('credits');
+    if (q.get('wing')) s.wing = Math.min(SP.WING_MAX, +q.get('wing') || 0);
     if (q.get('ups')) { s.ups.rate = +q.get('ups'); s.ups.crit = +q.get('ups'); }
     if (q.get('sel')) window.setTimeout(function () { const b = document.querySelector('[data-act="' + ({ u: 'selU', s: 'selS', g: 'selG', f: 'selF', k: 'selK' }[q.get('sel').charAt(0)] || 'selW') + '"][data-arg="' + q.get('sel').slice(2) + '"]'); if (b) b.click(); }, 0);
     if (q.get('ship') && SP.has(SP.SHIPS, q.get('ship'))) {
