@@ -197,6 +197,7 @@
            sDelay: 0, inv: 0, fireT: 0.3, cd: 0, cdMax: st.cd, heat: 0, overheat: false, energy: st.energyCap, pf: 1, reflectT: 0, skill: null, skillT: 0, dead: false, flash: 0 }
     };
     S.banner = { txt: L.name.toUpperCase(), life: 2.2 };
+    SP.audio.begin();
     paused = false; drag = null;
     for (const k in keys) keys[k] = false;
     cancelAnimationFrame(raf);
@@ -205,13 +206,14 @@
     for (let i = 0; i < (test ? 0 : save.wing); i++) S.wings.push({ x: W / 2, y: H - 80 });
     weaponButtons(); hud(true);
   };
-  G.stop = function () { cancelAnimationFrame(raf); S = null; paused = false; };
+  G.stop = function () { cancelAnimationFrame(raf); S = null; paused = false; SP.audio.pause(false); SP.audio.music('menu'); };
   G.setPaused = function (v) {
     if (!S || S.ended) return;
     paused = v; drag = null;
     for (const k in keys) keys[k] = false;
     last = performance.now();
     SP.ui.onPause(v);
+    SP.audio.pause(v);
   };
   G.isPaused = function () { return paused; };
   G.skill = function () { if (S && !paused && !S.ended) useSkill(); };
@@ -226,6 +228,7 @@
       save.unlocked = Math.min(SP.LEVELS.length, Math.max(save.unlocked, S.idx + 2));
     }
     SP.persist();
+    SP.audio.play(win ? 'win' : 'lose'); SP.audio.music('menu');
     SP.ui.onMissionEnd({ win: win, earned: S.credits, bonus: bonus, kills: S.kills, idx: S.idx, loot: S.loot });
   }
 
@@ -267,6 +270,7 @@
       phase: 1, a: 0, t1: 2, t2: 4, t3: 5, burst: 0, bt: 0 };
     S.enemies.push(e); S.boss = e; S.bossSpawned = true;
     S.banner = { txt: 'WARNUNG · ' + d.name.toUpperCase(), life: 2.6, warn: true };
+    SP.audio.play('bossWarn'); SP.audio.music('boss');
   }
 
   /* ---------- Schaden ---------- */
@@ -282,6 +286,7 @@
   function kill(e) {
     if (e.dead) return;
     e.dead = true; flushDmg(e);
+    SP.audio.play(e.boss ? 'bossBoom' : e.r >= 18 ? 'boomBig' : 'boom');
     const c = Math.round(e.def.credits * S.L.creditMul);
     S.credits += c; S.kills++;
     if (c) text(e.x, e.y + 6, '+' + c, '#7dffb0');
@@ -289,6 +294,7 @@
     if (e.boss) {
       for (let i = 0; i < 6; i++) explosion(e.x + rand(-50, 50), e.y + rand(-35, 35), i % 2 ? '#ffffff' : e.def.color, 26, 40);
       S.shake = 16; S.boss = null; S.eb.length = 0;
+      SP.audio.music('none');
       S.enemies.forEach(function (o) { if (!o.dead) kill(o); });
       if (!S.over) { S.over = 'win'; S.overT = 2.6; S.banner = { txt: 'MISSION ERFÜLLT', life: 2.6 }; }
     } else {
@@ -317,6 +323,7 @@
   }
   function applyPickup(type, wpn) {
     const p = S.p, u = S.up;
+    SP.audio.play(type === 'weapon' ? 'pickWeapon' : type === 'wing' ? 'pickWing' : 'pickUp');
     if (type === 'weapon') { // gefundene Waffe wandert ins Inventar
       const d = SP.MODULES[wpn.id], label = d.name + (wpn.lvl > 1 ? ' ' + wpn.lvl : '');
       if (!S.test) { SP.invAdd(wpn.id, wpn.lvl, 1); SP.persist(); S.loot.push(label); }
@@ -362,10 +369,12 @@
     const p = S.p;
     if (S.test || p.dead || p.inv > 0 || p.skill === 'schild' || p.skill === 'phase' || S.over) return;
     p.sDelay = S.st.sDelay; p.inv = 0.35; p.flash = 0.25; S.shake = Math.max(S.shake, 7);
+    SP.audio.play(p.shield >= d ? 'shieldHit' : 'hullHit');
     if (p.shield > 0) { const a = Math.min(p.shield, d); p.shield -= a; d -= a; }
     p.hull -= d;
     if (p.hull <= 0) {
       p.hull = 0; p.dead = true;
+      SP.audio.play('playerBoom'); SP.audio.music('none');
       explosion(p.x, p.y, S.ship.color, 50, 36); explosion(p.x, p.y, '#ffffff', 20, 22);
       S.shake = 18; S.over = 'lose'; S.overT = 1.9;
     }
@@ -581,6 +590,7 @@
 
   function shoot(w) {
     const p = S.p, n = w.count;
+    SP.audio.shot(w);
     for (let i = 0; i < n; i++) {
       const a = (w.aim ? S.aimA : -Math.PI / 2) + (n > 1 ? (i / (n - 1) - 0.5) * w.arc : 0) + rand(-w.jitter, w.jitter);
       const flame = w.form === 'flame';
@@ -600,6 +610,7 @@
     let d = b.dmg, crit = false;
     if (!b.nocrit && Math.random() < (b.crit === undefined ? S.crit : b.crit)) { d *= 2; crit = true; }
     damage(e, d, crit);
+    SP.audio.play('hit');
     if (b.burn && !e.dead) { e.burn = Math.max(e.burn, b.burn); e.burnT = 3; }
     if (b.explode) {
       ring(b.x, b.y, b.explode, b.color, 0.3);
@@ -618,6 +629,7 @@
   function updateBeam(dt, boost, w) {
     const p = S.p, n = w.count, oy = p.y - 16, bx = p.x;
     const dps = w.dmg * w.rate * boost * (1 + w.crit);
+    SP.audio.beam(w);
     for (let i = 0; i < n; i++) {
       const a = (w.aim ? S.aimA : -Math.PI / 2) + (n > 1 ? (i / (n - 1) - 0.5) * w.arc : 0) + (w.wave ? 0.24 * Math.sin(S.t * 3.4 + i * 1.3) : 0);
       const dx = Math.cos(a), dy = Math.sin(a), half = 3 * w.width, hits = [];
@@ -647,6 +659,7 @@
     if (p.cd > 0 || p.dead || S.over) return;
     p.cd = p.cdMax;
     const id = S.ship.skill.id, col = S.ship.color;
+    SP.audio.play('skill', { id: id });
     if (id === 'nova') {
       for (let i = 0; i < 32; i++) {
         const a = i / 32 * TAU;
@@ -822,6 +835,7 @@
         S.wingT -= dt;
         if (S.wingT <= 0) {
           S.wingT = 0.45;
+          SP.audio.play('wing');
           for (const w of S.wings) S.pb.push({ x: w.x, y: w.y - 8, vx: 0, vy: -560, form: 'bullet', dmg: 6 * st.dmg, r: 2.5,
             pierce: 0, hit: null, life: 3, max: 3, burn: 0, explode: 0, color: S.ship.color });
         }
@@ -845,6 +859,7 @@
         if (p.heat >= 100) { p.heat = 100; p.overheat = true; S.beams.length = 0; text(p.x, p.y - 34, 'ÜBERHITZT', '#ff5566', true); }
       }
     } else S.beams.length = 0;
+    if (!S.over) SP.audio.flags(p.overheat, p.pf < 1 && !p.dead, p.cd <= 0);
 
     /* Spielergeschosse */
     for (const b of S.pb) {
@@ -929,6 +944,7 @@
           S.pb.push({ x: b.x, y: b.y, vx: -b.vx * 1.6, vy: -b.vy * 1.6, form: 'orb', dmg: b.dmg * 2 + 10, r: 4.5,
             pierce: 0, hit: null, life: 3, max: 3, burn: 0, explode: 0, color: '#9dffea', nocrit: true });
           ring(b.x, b.y, 16, '#9dffea', 0.2);
+          SP.audio.play('reflect');
         }
         continue;
       }
@@ -1119,12 +1135,14 @@
   /* Entwicklerhilfe: simuliert Sekunden im Zeitraffer (optional unverwundbar) und zeichnet danach ein Bild. */
   G.simulate = function (sec, god) {
     cancelAnimationFrame(raf); resize();
+    SP.audio.sim(true);
     for (let i = 0; i < sec * 60 && S && !S.ended; i++) {
       if (god) S.p.tx = W / 2 + Math.sin(S.t * 0.9) * 150;
       if (god === 1) S.p.inv = 1;
       if (god && i % 600 === 300) useSkill();
       update(1 / 60);
     }
+    SP.audio.sim(false);
     if (S) { render(); hud(); paused = true; last = performance.now(); raf = requestAnimationFrame(frame); }
     return S ? { t: S.t, ended: S.ended, over: S.over, kills: S.kills, credits: S.credits, hull: Math.round(S.p.hull), heat: Math.round(S.p.heat), energy: Math.round(S.p.energy), loot: S.loot, wings: S.wings.length, weapons: S.weapons.map(function (w) { return w.key; }), ups: S.up, enemies: S.enemies.length, boss: S.boss ? S.boss.hp : null } : null;
   };

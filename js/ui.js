@@ -21,7 +21,9 @@
   }
   function cr(n) { return '<span class="cr">◈ ' + n + '</span>'; }
   function pay(cost) {
+    if (SP.save.credits < cost) SP.audio.play('error');
     if (SP.save.credits < cost) { toast('Nicht genug Credits'); return false; }
+    SP.audio.play('buy');
     SP.save.credits -= cost; return true;
   }
   function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
@@ -253,10 +255,17 @@
         '<div class="btns">' + btn('importText', '', 'Text importieren') + '<label class="btn">Datei importieren<input type="file" id="save-file" accept=".json,application/json" hidden></label></div></div>' +
         '<div class="card"><h3>Grafik</h3><div class="btns">' + btn('bloom', '', 'Bloom-Effekt: ' + (s.bloom ? 'an' : 'aus')) + '</div>' +
         '<p class="dim">Auf langsamen Geräten läuft das Spiel ohne Bloom flüssiger.</p></div>' +
+        '<div class="card"><h3>Ton</h3>' + volRow('fx', 'Effekte') + volRow('music', 'Musik') + '<p class="dim">Ton und Musik entstehen im Browser und starten mit dem ersten Tippen oder Klicken.</p></div>' +
         '<div class="card"><h3>Zurücksetzen</h3><p class="dim">Löscht Credits, Schiffe, Waffen und Kampagnenfortschritt.</p><div class="btns">' + btn('reset', '', 'Spielstand löschen', 'danger') + '</div></div>';
     }
   };
 
+  /* Lautstärke in Stufen (aus / leise / mittel / laut) für Effekte ('fx') oder Musik ('music'). */
+  function volRow(kind, label) {
+    return '<p>' + label + '</p><div class="chips">' + SP.audio.LEVELS.map(function (n, i) {
+      return '<button class="chip' + (SP.audio.getVolume(kind) === i ? ' on' : '') + '" data-act="vol" data-arg="' + kind + ':' + i + '">' + n + '</button>';
+    }).join('') + '</div>';
+  }
   function drawIcons(root) {
     root.querySelectorAll('canvas.wicon').forEach(function (c) { SP.drawWeaponIcon(c.getContext('2d'), c.dataset.k, c.width); });
     root.querySelectorAll('canvas.uicon').forEach(function (c) { SP.drawUpIcon(c.getContext('2d'), c.dataset.u, c.width); });
@@ -278,14 +287,14 @@
     if (!k) return;
     if (b[0] === 's') {                       // Waffe auf Platz: ausrüsten bzw. Plätze tauschen
       if (a[0] === 's') { if (a[1] !== b[1]) { const t = s.slots[+b[1]]; s.slots[+b[1]] = k; s.slots[+a[1]] = t; changed(); } }
-      else if (SP.equip(k, +b[1])) changed();
-      else toast('Kein freies Exemplar dieser Waffe');
+      else if (SP.equip(k, +b[1])) { changed(); SP.audio.play('equip'); }
+      else { toast('Kein freies Exemplar dieser Waffe'); SP.audio.play('error'); }
     } else if (b[0] === 'inv') {              // aus einem Platz zurück ins Inventar
       if (a[0] === 's') { s.slots[+a[1]] = null; changed(); }
     } else if (b[0] === 'w') {                // Waffe auf Waffe: verschmelzen oder fusionieren
       const k2 = dst.slice(2), p = SP.parseKey(k), p2 = SP.parseKey(k2);
       if (k === k2 && SP.invCount(k) < 2) return;
-      if (p.id === p2.id) { if (p.lvl === p2.lvl) A.merge(k, null, k2); else toast('Verschmelzen braucht zwei Waffen derselben Stufe'); }
+      if (p.id === p2.id) { if (p.lvl === p2.lvl) A.merge(k, null, k2); else { toast('Verschmelzen braucht zwei Waffen derselben Stufe'); SP.audio.play('error'); } }
       else A.fusePair(k, k2);
     }
   }
@@ -428,40 +437,43 @@
     },
     selW: function (k) { sel = sel === 'w|' + k ? null : 'w|' + k; UI.render(); },
     selU: function (u) { sel = sel === 'u|' + u ? null : 'u|' + u; UI.render(); },
-    equipW: function (k) { if (SP.equip(k)) changed(); else toast('Kein freier Waffenplatz – erst einen Platz leeren'); },
-    equipCo: function (k) { if (SP.equipCo(k)) changed(); },
+    equipW: function (k) { if (SP.equip(k)) { changed(); SP.audio.play('equip'); } else { toast('Kein freier Waffenplatz – erst einen Platz leeren'); SP.audio.play('error'); } },
+    equipCo: function (k) { if (SP.equipCo(k)) { changed(); SP.audio.play('equip'); } },
     clearSlot: function (i) { SP.save.slots[+i] = null; changed(); },
     clearCo: function () { SP.clearCo(); changed(); },
     merge: function (a, el, b) {
       const p = SP.parseKey(a), nk = SP.merge(a, b);
-      if (!nk) { toast('Dafür braucht es zwei gleiche Waffen derselben Stufe'); return; }
+      if (!nk) { toast('Dafür braucht es zwei gleiche Waffen derselben Stufe'); SP.audio.play('error'); return; }
+      SP.audio.play('merge');
       sel = 'w|' + nk; toast(SP.MODULES[p.id].name + ' Stufe ' + (p.lvl + 1) + ' hergestellt'); changed();
     },
-    split: function (k) { const p = SP.parseKey(k); if (SP.split(k)) { sel = 'w|' + SP.key(p.id, p.lvl - 1); changed(); } },
-    unfuse: function (k) { if (SP.unfuse(k)) { sel = null; toast(wname(k) + ' zerlegt'); changed(); } },
+    split: function (k) { const p = SP.parseKey(k); if (SP.split(k)) { sel = 'w|' + SP.key(p.id, p.lvl - 1); changed(); SP.audio.play('split'); } },
+    unfuse: function (k) { if (SP.unfuse(k)) { sel = null; toast(wname(k) + ' zerlegt'); changed(); SP.audio.play('split'); } },
     upAdd: function (arg, el, slot) {
       const i = arg.indexOf('|'), u = arg.slice(0, i), k = arg.slice(i + 1), p = SP.parseKey(k);
-      if (!SP.save.ups[u]) { toast('Kein ' + SP.WUP[u].name + ' im Inventar'); return; }
-      if (p && p[u] >= SP.WUP_MAX) { toast('Diese Waffe hat schon ' + SP.WUP_MAX + ' davon'); return; }
+      if (!SP.save.ups[u]) { toast('Kein ' + SP.WUP[u].name + ' im Inventar'); SP.audio.play('error'); return; }
+      if (p && p[u] >= SP.WUP_MAX) { toast('Diese Waffe hat schon ' + SP.WUP_MAX + ' davon'); SP.audio.play('error'); return; }
       const nk = SP.applyUp(k, u, slot);
-      if (nk) { sel = 'w|' + nk; toast(SP.WUP[u].short + ' in ' + wname(k) + ' eingebaut'); changed(); }
+      if (nk) { sel = 'w|' + nk; toast(SP.WUP[u].short + ' in ' + wname(k) + ' eingebaut'); changed(); SP.audio.play('install'); }
     },
     upDel: function (arg) {
       const i = arg.indexOf('|'), nk = SP.removeUp(arg.slice(i + 1), arg.slice(0, i));
-      if (nk) { sel = 'w|' + nk; changed(); }
+      if (nk) { sel = 'w|' + nk; changed(); SP.audio.play('remove'); }
     },
     /* Fusion zweier bestimmter Waffen (Ziehen und Ablegen) */
     fusePair: function (a, b) {
       const pa = SP.parseKey(a), pb = SP.parseKey(b), id = SP.fusionOf(pa.id, pb.id);
-      if (!id) { toast(SP.MODULES[pa.id].name + ' und ' + SP.MODULES[pb.id].name + ' lassen sich nicht fusionieren'); return; }
-      if (pa.lvl !== pb.lvl) { toast('Fusion braucht zwei Waffen derselben Stufe'); return; }
+      if (!id) { toast(SP.MODULES[pa.id].name + ' und ' + SP.MODULES[pb.id].name + ' lassen sich nicht fusionieren'); SP.audio.play('error'); return; }
+      if (pa.lvl !== pb.lvl) { toast('Fusion braucht zwei Waffen derselben Stufe'); SP.audio.play('error'); return; }
       if (!pay(SP.FUSE_FEE[SP.MODULES[id].from.length])) return;
       const nk = SP.fuse(id, pa.lvl, a, b);
+      SP.audio.play('fuse', { delay: 0.12 });
       sel = 'w|' + nk; toast('Fusion erfolgreich: ' + SP.MODULES[id].name + ' Stufe ' + pa.lvl); changed();
     },
     fuse: function (id) {
       const d = SP.MODULES[id], lvl = SP.fuseLevel(id);
       if (!d.from || !lvl || !pay(SP.FUSE_FEE[d.from.length])) return;
+      SP.audio.play('fuse', { delay: 0.12 });
       sel = 'w|' + SP.fuse(id, lvl); toast('Fusion erfolgreich: ' + d.name + ' Stufe ' + lvl); changed();
     },
 
@@ -480,6 +492,7 @@
       else toast('Text markiert – bitte manuell kopieren');
     },
     importText: function () { doImport($('save-text').value); },
+    vol: function (arg) { const p = arg.split(':'); SP.audio.setVolume(p[0], +p[1]); changed(); SP.audio.play(p[0] === 'fx' ? 'pickUp' : 'click'); },
     bloom: function () { SP.save.bloom = !SP.save.bloom; changed(); },
     reset: function (arg, el) {
       if (el.dataset.sure) { SP.resetSave(); toast('Spielstand gelöscht'); UI.render(); return; }
@@ -498,7 +511,7 @@
   function doImport(text) {
     if (!text || !text.trim()) { toast('Kein Spielstand-Text vorhanden'); return; }
     if (SP.importSave(text)) { toast('Spielstand importiert'); UI.render(); }
-    else toast('Ungültiger Spielstand');
+    else { toast('Ungültiger Spielstand'); SP.audio.play('error'); }
   }
 
   /* Seitenleiste des Testgeländes: alle Waffen frei kombinierbar, nichts wird gespeichert. */
@@ -563,6 +576,7 @@
       if (swallow) { swallow = false; return; }
       if (!el || el.disabled) return;
       const fn = A[el.dataset.act];
+      SP.audio.play('click');
       if (fn) fn(el.dataset.arg, el);
     });
     document.addEventListener('change', function (e) {

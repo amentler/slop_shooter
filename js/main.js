@@ -18,15 +18,18 @@
          ?co=photon         Waffe des Co-Piloten (baut den Sitz ein)
          ?eq=boost:2,gen:1  Zusatzgeräte einbauen     ?wcool=2  alle Waffenkühler (Stufe)   ?eqlvl=3  Stufe aller Zusatzgeräte
          ?credits=9999      ?view=werkstatt   ?grant=wing,cool   ?sim=60&god=1 (Zeitraffer)
-         ?selftest=1        prüft die Inventar-Regeln und schreibt das Ergebnis in den Seitentitel */
+         ?selftest=1        prüft die Inventar-Regeln und schreibt das Ergebnis in den Seitentitel
+         ?audiotest=1       prüft den Ton (jeder Klang einmal, alle Musikstimmungen, Ansturm) und schreibt das Ergebnis in den Seitentitel;
+                            mit Ton zugleich ein Vorhörlauf. Zusammen mit ?test=… hängt es nach knapp einer Sekunde (?audiotest=4000: nach 4 s) die Ton-Zähler an den Seitentitel. */
     const q = new URLSearchParams(location.search);
-    const dev = ['test', 'ship', 'mods', 'co', 'eq', 'eqlvl', 'wcool', 'ups', 'credits', 'selftest'].some(function (k) { return q.get(k) !== null; });
+    const dev = ['test', 'ship', 'mods', 'co', 'eq', 'eqlvl', 'wcool', 'ups', 'credits', 'selftest', 'audiotest'].some(function (k) { return q.get(k) !== null; });
     if (!dev) { if (q.get('view')) SP.ui.show(q.get('view')); return; }
     SP.persist = function () { return true; };
     const s = SP.save;
     const key = function (t) { const p = t.split(':'), q2 = SP.parseKey(p[0] + ':' + (p[1] || 1) + ':' + (p[2] || 0) + ':' + (p[3] || 0)); return q2 ? SP.key(q2.id, q2.lvl, q2.rate, q2.crit) : null; };
 
     if (q.get('selftest')) { document.title = 'SELFTEST ' + selftest(); return; }
+    if (q.get('audiotest') && q.get('test') === null) { audiotest(); return; }
     if (q.get('credits')) s.credits = +q.get('credits');
     if (q.get('ups')) { s.ups.rate = +q.get('ups'); s.ups.crit = +q.get('ups'); }
     if (q.get('sel')) window.setTimeout(function () { const b = document.querySelector('[data-act="' + (q.get('sel').charAt(0) === 'u' ? 'selU' : 'selW') + '"][data-arg="' + q.get('sel').slice(2) + '"]'); if (b) b.click(); }, 0);
@@ -59,11 +62,31 @@
       b.dataset.act = 'start'; b.dataset.arg = q.get('test'); b.hidden = true;
       document.body.appendChild(b); b.click(); b.remove();
       if (q.get('grant')) q.get('grant').split(',').forEach(function (t) { SP.game.grant(t); });
+      if (q.get('audiotest')) window.addEventListener('load', function () { setTimeout(function () { document.title += ' AUDIO ' + JSON.stringify(SP.audio.stats()); }, +q.get('audiotest') > 1 ? +q.get('audiotest') : 900); });
       if (q.get('sim')) window.addEventListener('load', function () {
         setTimeout(function () { document.title = 'SIM ' + JSON.stringify(SP.game.simulate(+q.get('sim'), +q.get('god') || 0)); }, 300);
       });
     }
   });
+
+  /* Tonprüfung: Menüaktionen lösen Klänge aus, die Lautstärke landet im Spielstand; den Rest prüft SP.audio.selftest. */
+  function audiotest() {
+    const s = SP.save, fails = [], by = function (n) { return SP.audio.stats().by[n] || 0; };
+    const click = function (act, arg) { const b = document.createElement('button'); b.dataset.act = act; b.dataset.arg = arg; b.hidden = true; document.body.appendChild(b); b.click(); b.remove(); };
+    const expect = function (name, snd, fn) { const n = by(snd); fn(); if (by(snd) <= n) fails.push(name); };
+    s.credits = 0; expect('Fehlerklang', 'error', function () { click('buyW', 'kanone'); });
+    s.credits = 9999; expect('Kaufklang', 'buy', function () { click('buyW', 'kanone'); });
+    expect('Klick', 'click', function () { click('nav', 'spielstand'); });
+    SP.invAdd('gewehr', 1, 2); expect('Verschmelzen', 'merge', function () { click('merge', 'gewehr:1'); });
+    click('vol', 'fx:3'); click('vol', 'music:0');
+    if (s.volFx !== 3 || s.volMu !== 0 || SP.audio.getVolume('fx') !== 3) fails.push('Lautstärke speichern');
+    const old = JSON.parse(SP.exportSave()); delete old.volFx; old.volMu = 'x';
+    if (!SP.importSave(JSON.stringify(old)) || SP.save.volFx !== 2 || SP.save.volMu !== 2) fails.push('alter Spielstand');
+    SP.audio.selftest(function (res) { document.title = 'AUDIOTEST ' + (fails.length ? 'FEHLER Menü: ' + fails.join(' | ') + ' ' : '') + res; });
+    /* Edge ohne Fenster wartet nur, solange etwas geladen wird: kleine Abrufe halten die Seite offen, bis die Klänge durchgerechnet sind. */
+    let n = 0;
+    (function hold() { if (document.title.indexOf('"render"') < 0 && n++ < 3000 && window.fetch) fetch('index.html?' + n).then(hold, function () {}); })();
+  }
 
   /* Prüft Verschmelzen, Teilen, Fusion und Zerlegen an einem leeren Inventar. */
   function selftest() {
