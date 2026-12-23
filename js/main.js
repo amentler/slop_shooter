@@ -152,7 +152,7 @@
       return [id, SP.shipStats(id)];
     });
     const costs = []; for (let i = 0; i < 10; i++) costs.push(SP.attrCost(i));
-    const text = JSON.stringify([ids, weapons, plain, full, costs, SP.ENEMIES, SP.BOSSES, SP.TERRAIN, SP.LEVELS, SP.ARMS, SP.ENEMY_SPEED, SP.ENEMY_SHOT_SPEED, SP.SMALL_DROP, SP.DROP_PTS, shipIds.map(function (id) { return SP.attrMax(id); }), SP.STREU, SP.AIM, SP.TRAITS.base.lader, SP.ITEMS, SP.MOUNT, shipIds.map(function (id) { return [SP.SHIPS[id].mounts, SP.SHIPS[id].co || null]; })], function (k, v) { return typeof v === 'number' ? Math.round(v * 1e9) / 1e9 : v; });
+    const text = JSON.stringify([ids, weapons, plain, full, costs, SP.ENEMIES, SP.BOSSES, SP.TERRAIN, SP.LEVELS, SP.ARMS, SP.ENEMY_SPEED, SP.ENEMY_SHOT_SPEED, SP.SMALL_DROP, SP.DROP_PTS, shipIds.map(function (id) { return SP.attrMax(id); }), SP.STREU, SP.AIM, SP.TRAITS.base.lader, SP.IMPACT, SP.DEALER, SP.ITEMS, SP.MOUNT, shipIds.map(function (id) { return [SP.SHIPS[id].mounts, SP.SHIPS[id].co || null]; })], function (k, v) { return typeof v === 'number' ? Math.round(v * 1e9) / 1e9 : v; });
     SP.resetSave();
     let h = 0x811c9dc5;
     for (let i = 0; i < text.length; i++) {   // je Zeichen zwei Bytes (UTF-16), niederwertiges zuerst
@@ -401,7 +401,7 @@
       s.credits === 21 + 2 * SP.LEVELS[1].reward + SP.LEVELS[1].first && act.missionEnd({ idx: 'test', win: true, credits: 3 }).bonus === 0);
     const LV = SP.LEVELS, col = function (f) { return LV.map(function (l) { return l[f]; }).join(); };
     ok('E Missionen: Prämie, Erstbonus und Boss-Credits nach WIRTSCHAFT.md', col('reward') === '4000,6600,10800,18000,30000,49000' && col('first') === '5000,8300,13500,22500,37500,61000' &&
-      LV.map(function (l) { return SP.BOSSES[l.boss].credits; }).join() === '3000,5000,8000,13500,22500,37000' && LV.every(function (l) { return l.creditMul >= 10; }));
+      LV.map(function (l) { return SP.BOSSES[l.boss].credits; }).join() === '2700,4500,7200,12150,20250,33300' && LV.every(function (l) { return l.creditMul >= 10; }));
     const eBase = Object.keys(SP.MODULES).filter(function (id) { return !SP.MODULES[id].from; }), attrSum = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(SP.attrCost).reduce(function (a, b) { return a + b; }, 0);
     ok('E Preise: Waffen, Schiffe, Attribute', eBase.map(function (id) { return SP.MODULES[id].price; }).sort(function (a, b) { return a - b; }).join() === '500,1200,1200,1200,1200,1500,1500,2000,2000,2000' &&
       SP.SHIPS.vanguard.price === 0 && SP.SHIPS.phantom.price === 25000 && SP.SHIPS.corsair.price === 170000 && SP.SHIPS.aegis.price === 450000 && SP.attrCost(0) === 500 && SP.attrCost(9) === 60000 && attrSum === 143600);
@@ -426,7 +426,7 @@
     const cD = coinTest(0, 'drone'), cP = coinTest(0, 'panzer'), cM = coinTest(1, 'minenleger'), cB = coinTest(3, 'brutschiff'), cG = coinTest(0, null), cE = coinTest(5, null), mul = function (i, t) { return Math.round(SP.ENEMIES[t].credits * LV[i].creditMul / 5) * 5; };
     ok('E Münzen im Flug: 1 Objekt für kleine, 2 für mittlere, 3–5 für dicke Gegner; Summe = Wert des Abschusses', cD.ok && cP.ok && cM.ok && cB.ok && cD.n === 1 && cM.n === 2 && cP.n === 3 && cB.n === 5 &&
       cD.sum === mul(0, 'drone') && cP.sum === mul(0, 'panzer') && cM.sum === mul(1, 'minenleger') && cB.sum === mul(3, 'brutschiff') && Math.max.apply(null, cP.vs) - Math.min.apply(null, cP.vs) < 15);
-    ok('E Boss: fester Betrag ohne Missionsfaktor, 16 Objekte, eines davon das Hauptstück', cG.ok && cE.ok && cG.n === SP.COINS.boss && cE.n === SP.COINS.boss && cG.sum === SP.BOSSES.goliath.credits && cE.sum === SP.BOSSES.erebos.credits &&
+    ok('E Boss: fester Betrag ohne Missionsfaktor, 14 Objekte, eines davon das Hauptstück', cG.ok && cE.ok && cG.n === SP.COINS.boss && cE.n === SP.COINS.boss && cG.sum === SP.BOSSES.goliath.credits && cE.sum === SP.BOSSES.erebos.credits &&
       cG.vs[0] === SP.BOSSES.goliath.credits / 2 && SP.coinKind(cE.vs[0]) === 4 && SP.coinKind(cE.vs[5]) === 2);
     ok('H jede gelungene Handlung meldet save', saves > 20 && SP.saveReadonly === true);
 
@@ -436,7 +436,7 @@
     V.attrs.agile = 0; const g0 = agi(); V.attrs.agile = SP.ATTR_PTS; const g1 = agi(); V.attrs.agile = SP.ATTR_MAX * SP.ATTR_PTS; const g10 = agi();
     ok('W Wendigkeit wächst je Punkt', near(g0, 1.3) && near(g1, 1.3 * 1.15) && near(g10, 1.3 * 2.5) && near(agi('aegis'), 1) && SP.ATTRS.some(function (a) { return a.id === 'agile'; }) && SP.PICKUPS.agile.attr === 'agile');
     P.attrs.agile = SP.ATTR_PTS; P.attrs.speed = SP.ATTR_PTS; SP.devFit('phantom', { boost: 2 }, { boost: [1, 3] });
-    const wm1 = SP.attrAmp('phantom', 'agile') === 1.5 && SP.attrAmp('phantom', 'speed') === 0.5 && near(agi('phantom'), 1.45 * (1 + 0.15 * 2.5));
+    const wm1 = SP.attrAmp('phantom', 'agile') === 1.5 && SP.attrAmp('phantom', 'speed') === 0.5 && near(agi('phantom'), (SP.SHIPS.phantom.agile + SP.ITEMS.manoever.x) * (1 + 0.15 * 2.5));
     P.attrs.agile = SP.ATTR_MAX * SP.ATTR_PTS; SP.devFit('phantom', { boost: 2 }, { boost: [1, SP.EQ_MAX_LVL] });
     ok('W Manöverdüse verstärkt Wendigkeit (Schubdüse das Tempo), Höchstwert gilt', wm1 && agi('phantom') === SP.AGILE_MAX);
     P.attrs.agile = 0; P.attrs.speed = 0; SP.devFit('phantom', { boost: 0 });
@@ -728,6 +728,24 @@
     ok('G volle Attribute fallen nicht mehr, was schon im Bild liegt, zählt mit; ist alles voll, fallen Münzen oder Waffen-Upgrades', g4 && g5.a.length === 0 && g5.w + g5.c > 20);
     va.hull = 0; const HD = range(0), h0 = HD.S.p.hull; G.sys.applyPickup('hull');
     ok('G Hüllen-Upgrade wirkt sofort im Flug', HD.S.p.hull > h0 && near(HD.S.p.hull, HD.S.st.hull)); G.stop();
+    /* I: Trefferwirkungen (js/game/impact.js) */
+    const im = function (idx) { const D = range(idx || 0), p = D.S.p; p.x = p.tx = 200; p.y = p.ty = 400; p.vx = p.vy = 0; return { D: D, p: p, go: function (sec) { for (let i = 0; i < sec * 60; i++) D.update(1 / 60); } }; };
+    let q = im(); q.p.shield = q.D.S.maxShield; G.sys.hurt(5, { hit: { push: 1 } }, 1, 0); q.p.inv = 0; q.go(1);
+    const i1 = q.p.x > 215 && q.p.x <= 251 && Math.abs(q.p.y - 400) < 2 && Math.abs(q.p.tx - q.p.x) < 3, ix = q.p.x; q.go(1);
+    ok('I Stoß wirft das Schiff in Trefferrichtung aus der Bahn, ohne Zurückfedern', i1 && Math.abs(q.p.x - ix) < 2); G.stop();
+    q = im(); q.p.x = q.p.tx = SP.gfx.view.W - 20; G.sys.hurt(5, { hit: { push: 1.6 } }, 1, 0); q.go(1);
+    ok('I Stoß endet am Bildrand', q.p.x <= SP.gfx.view.W - 14 && q.p.x > SP.gfx.view.W - 40); G.stop();
+    q = im(); q.D.S.weapons = [SP.loadout(['pistole:1'], q.D.S.st)[0]]; G.sys.hurt(5, { hit: { stun: 0.4 } }, 0, 1); q.p.tx = 300; q.go(0.3);
+    const i2 = Math.abs(q.p.x - 200) < 1 && q.D.S.pb.length === 0 && q.p.stunT > 0; q.go(0.3);
+    const i3 = !(q.p.stunT > 0); q.go(1);
+    ok('I Betäubung: Steuerung und Waffen aus, danach endet sie', i2 && i3 && q.p.heat > 0); G.stop();
+    q = im(); q.D.S.weapons = [SP.loadout(['pistole:1'], q.D.S.st)[0]]; G.sys.hurt(5, { hit: { root: 0.6 } }, 0, 1); q.p.tx = 300; q.go(0.5);
+    const i4 = Math.abs(q.p.x - 200) < 1 && q.D.S.pb.length > 0 && q.p.rootT > 0; q.go(0.2);
+    ok('I Festhalten: das Schiff steht, schießt aber weiter, danach endet es', i4 && !(q.p.rootT > 0)); G.stop();
+    q = im(); G.sys.hurt(5, { hit: { stun: 0.4 } }, 0, 1); q.go(1); q.p.inv = 0; G.sys.hurt(5, { hit: { stun: 0.4, push: 1.2 } }, 1, 0); const i5 = !(q.p.stunT > 0) && !q.p.kvx; q.go(SP.IMPACT.immune); q.p.inv = 0; G.sys.hurt(5, { hit: { stun: 9 } }, 1, 0);
+    ok('I nach einer Wirkung kurz unempfindlich, keine Ketten; Dauer begrenzt', i5 && q.p.stunT > 0 && q.p.stunT <= SP.IMPACT.stunMax); G.stop();
+    ok('I kein Treffer ist aus voller Gesundheit tödlich', SP.IMPACT.cap < 1 && SP.LEVELS.every(function (l, i) { const x = im(i), full = x.p.hull + x.p.shield; G.sys.hurt(1e6, null, 0, 1); const r2 = !x.p.dead && x.p.hull + x.p.shield >= full * 0.5; G.stop(); return r2; }));
+    ok('I leichte Kugeln ohne Wirkung, schwere, Minen und Rammen mit', !SP.ENEMIES.jaeger.fire.hit && SP.ENEMIES.panzer.fire.hit.push > 0 && SP.ENEMIES.mine.blast.hit.stun > 0 && SP.ENEMIES.mine.hit.stun > 0 && SP.IMPACT.ramHit.push > 0 && SP.ENEMIES.panzer.fire.dmg > (SP.ENEMIES.jaeger.fire.dmg || 10));
     Object.assign(va, keepA); s.credits = 0;
     }
     /* J: Waffen der Gegner, ihre Beute, Gestalt und Angriffe der Bosse */
@@ -1038,17 +1056,41 @@ s.recipes = {}; s.offer = []; SP.recipeList().slice(7).forEach(function (id) { S
     clear({ 'kanone:1:0:2': 1, 'pistole:1': 1 }); s.slots[1] = 'kanone:1:0:2'; s.credits = 50000;
     r = act.build({ raise: 'kanone:1:0:2', slot: 1 });
     ok('W ausgerüstete Waffe steigt an ihrem Platz auf', r.ok && r.price === MD.kanone.price && s.slots[1] === 'kanone:2:0:2' && n('kanone:2:0:2') === 1 && n('kanone:1:0:2') === 0 && s.credits === 50000 - MD.kanone.price && n('pistole:1') === 1);
-    clear({ 'laser:3': 1, 'laser:2': 1, 'laser:1': 1 }); s.credits = 50000;
+    clear({ 'laser:3': 1, 'laser:2': 1, 'laser:1': 1 }); s.credits = 500000; s.bought = {}; s.completed = { 0: 1, 1: 1, 2: 1 };   // Händler bis Stufe 4
     W_q = SP.quote({ raise: 'laser:3' }); r = act.build({ raise: 'laser:3' });
-    const W_m1 = W_q.ok && W_q.price === MD.laser.price && W_q.uses.length === 2 && r.ok && r.key === 'laser:4' && Object.keys(s.inv).join() === 'laser:4' && s.credits === 50000 - MD.laser.price;
-    W_q = SP.quote({ make: 'laser:4' });
-    ok('W mehrstufiger Aufbau aus gemischten Stufen; aus dem Nichts 2^(Stufe−1) Basiswaffen', W_m1 && W_q.ok && W_q.price === 8 * MD.laser.price && W_q.buys[0].n === 8 && W_q.uses.length === 0 && SP.quote({ raise: 'laser:4' }).price === 8 * MD.laser.price &&
+    const W_m1 = W_q.ok && W_q.price === MD.laser.price && W_q.uses.length === 2 && r.ok && r.key === 'laser:4' && Object.keys(s.inv).join() === 'laser:4' && s.credits === 500000 - MD.laser.price;
+    s.bought = {}; W_q = SP.quote({ make: 'laser:4' });
+    ok('W mehrstufiger Aufbau aus gemischten Stufen; aus dem Nichts 2^(Stufe−1) Basiswaffen', W_m1 && W_q.ok && W_q.price === SP.unitPrice('laser', 8) && W_q.price > 8 * MD.laser.price && W_q.buys[0].n === 8 && W_q.uses.length === 0 && SP.quote({ raise: 'laser:4' }).why === 'stage' &&
       !SP.quote({ make: 'laser:' + (SP.WEAPON_MAX_LVL + 1) }).ok && SP.quote({ raise: 'laser:' + SP.WEAPON_MAX_LVL }).why === 'none');
+    /* Händler: Preis je Stufe, Höchststufe je Missionsstand, kein Umweg über Einzelkauf (SP.DEALER) */
+    clear({ 'pistole:1': 1 }); s.recipes = {}; s.credits = 1e8; s.completed = {}; SP.LEVELS.forEach(function (l) { s.completed[l.id] = true; }); s.bought = {};
+    const D_top = SP.dealerCap(), D_cost = []; for (let l = 1; l <= D_top; l++) D_cost.push(SP.quote({ make: 'gewehr:' + l }).price);
+    ok('P Preis steigt je Stufe: Stufe 2 kostet zwei Basiswaffen, danach steil', D_cost[0] === MD.gewehr.price && D_cost[1] === 2 * MD.gewehr.price && D_cost.slice(2).every(function (x, i) { return x >= 2.5 * D_cost[i + 1]; }));
+    let D_ok = true, D_sell = true;
+    for (let done = 0; done <= SP.LEVELS.length; done++) {   // alles einzeln kaufen, was der Händler je Missionsstand hergibt, und gratis verschmelzen
+      s.completed = {}; SP.LEVELS.slice(0, done).forEach(function (l) { s.completed[l.id] = true; });
+      if (!done) { s.inv = { 'pistole:1': 1 }; s.bought = {}; }
+      let guard = 0, paid = s.credits;
+      while (act.buyWeapon('gewehr').ok && guard++ < 999);
+      paid -= s.credits;
+      for (let l = 1; l < SP.WEAPON_MAX_LVL; l++) while (n('gewehr:' + l) > 1) SP.merge('gewehr:' + l);
+      let top = 0, worth = 0; Object.keys(s.inv).forEach(function (k) { const p = SP.parseKey(k); if (p.id === 'gewehr') { top = Math.max(top, p.lvl); worth += SP.sellValue(k); } });
+      if (top !== SP.dealerCap() || act.buyWeapon('gewehr').why !== 'stock' || !/^(stage|stock)$/.test(SP.quote({ raise: 'gewehr:' + top }).why)) D_ok = false;
+      if (!done && worth > paid) D_sell = false;
+    }
+    ok('P Höchststufe des Händlers ist auch mit Einzelkauf und eigenem Verschmelzen nicht zu umgehen', D_ok && D_top === SP.DEALER.cap[SP.LEVELS.length]);
+    clear({ 'gewehr:6': 2 }); s.credits = 0; r = act.build({ raise: 'gewehr:6' });
+    ok('P eigene Funde verschmelzen über die Höchststufe hinaus, kostenlos', r.ok && r.key === 'gewehr:7' && r.price === 0);
+    s.completed = {}; s.bought = {}; s.inv = { 'pistole:1': 1 }; s.credits = 1e6;
+    const D_a = act.build({ make: 'gewehr:2' }), D_b = act.sell('gewehr:2');
+    ok('P Kaufen und Verkaufen bringt keinen Gewinn; der Zähler übersteht Export und Import', D_sell && D_a.ok && D_b.ok && D_b.gain < D_a.price && SP.importSave(SP.exportSave()) && SP.save.bought.gewehr === 2);
+    s = SP.save;
+    clear({ 'laser:4': 1 }); s.completed = { 0: 1 }; s.bought = {};
     s.ups = { rate: 1, crit: 0 }; s.credits = 5000;
     const W_p0 = SP.quote({ up: 'rate', key: 'laser:4' }).price; r = act.build({ up: 'rate', key: 'laser:4' });
     const W_p1 = W_p0 === 0 && r.ok && r.key === 'laser:4:1:0' && s.ups.rate === 0 && s.credits === 5000;
     r = act.build({ up: 'rate', key: 'laser:4:1:0' });
-    const W_p2 = r.ok && r.price === 1700 && SP.upPrice('rate', 0) === 1500 && SP.upPrice('crit', 2) === 1000 && r.key === 'laser:4:2:0' && s.credits === 3300 && s.ups.rate === 0;
+    const W_p2 = r.ok && r.price === SP.upPrice('rate', 1) && r.price > 1500 && SP.upPrice('rate', 0) === 1500 && SP.upPrice('crit', 2) > SP.upPrice('crit', 1) && r.key === 'laser:4:2:0' && s.credits === 5000 - r.price && s.ups.rate === 0;
     r = act.build({ up: 'crit', key: 'laser:4:2:0' }); s.credits = 899; was = snap();
     ok('W Upgrade an der Waffe: erst aus dem Lager, sonst gekauft (Preis steigt je eingebautem)', W_p1 && W_p2 && r.ok && r.price === 800 && r.key === 'laser:4:2:1' && act.build({ up: 'crit', key: 'laser:4:2:1' }).why === 'credits' && snap() === was);
     const W_so = SP.shopOpen; SP.shopOpen = function () { return false; }; s.credits = 90000; s.inv['kanone:1'] = 2; was = snap();

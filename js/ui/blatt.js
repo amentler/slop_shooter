@@ -57,6 +57,6 @@
   H.node = function (o) {
     const q = o.q, end = q && q.why === 'max';
     return '<button class="node' + (end ? ' max' : '') + '" style="--tint:' + esc(o.tint) + ';--f:' + (o.fill || 0) + '" data-act="' + o.act + '" data-arg="' + esc(o.arg) + '"' + (q && q.ok ? '' : ' disabled') + ' aria-label="' + esc(o.say || o.name) + '">' +
-      '<i class="n-i">' + o.icon + '</i><b>' + o.name + '</b><small>' + (end ? 'voll' : q.price ? H.cr(q.price) : q.ok ? '<span class="ok">aus Lager</span>' : 'geht nicht') + '</small></button>';
+      '<i class="n-i">' + o.icon + '</i><b>' + o.name + '</b><small>' + (end ? 'voll' : q.why === 'stock' ? 'ausverkauft' : q.why === 'stage' ? 'später' : q.price ? H.cr(q.price) : q.ok ? '<span class="ok">aus Lager</span>' : 'geht nicht') + '</small></button>';
   };
 })();

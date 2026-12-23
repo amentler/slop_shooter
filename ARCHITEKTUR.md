@@ -113,6 +113,7 @@ Reihenfolge = Ladereihenfolge in `index.html`. Eine Datei darf **beim Laden** nu
 | `js/game/player.js` (U3) | Spieler: Flug, Energie, Hitze, Treffer am Schiff (`hurt`), `refreshStats`. | Schiffe |
 | `js/game/skills.js` (U3, Tabelle mit U5) | Skills: `game.SKILLS`, `useSkill`. | Schiffe |
 | `js/game/drops.js` (U3) | Münzen, Drops, Einsammeln. | Balancing |
+| `js/game/impact.js` | Trefferwirkungen am Spielerschiff: Stoß, Betäubung, Festhalten. | Balancing |
 | `js/game/status.js` (C2) | Zustände und Reaktionen an Gegnern. | Waffen |
 | `js/game/enemies.js` | Wellen, Erzeugen, Bewegung (`game.AI`), Feuer (`game.FIRE`), Gegnergeschosse, Zusammenstoß. | Gegner |
 | `js/game/bosses.js`, `js/game/elites.js` (G4) | Bosse (`game.BOSS_AI`); Zwischengegner (`game.ELITE_AI`). | Gegner |
@@ -129,12 +130,15 @@ Reihenfolge = Ladereihenfolge in `index.html`. Eine Datei darf **beim Laden** nu
 | `js/ui/workshop.js` | Werkstatt: Rahmen, Reiter, Auswahl, Detailblatt. | Dock |
 | `js/ui/lager.js`, `haendler.js`, `drag.js` (U4) | Lager-Raster und Icons; Händler; Ziehen-und-Ablegen. | Dock |
 | `js/ui/bench.js` (DOCK-7) | Werkbank und Rezeptbuch. | Waffen |
+| `js/game/range.js`, `js/ui/range.js` | Schießstand der Werkstatt (`SP.range`): eigener Zustand mit den Schritten des Flugs; Probefenster und Ansicht (`SP.ui.range`). | Dock |
+| `js/ui/blatt.js` | Balken, Pfeile, Ausbauknoten, „Details“ und „Mehr“ der Werkstatt-Blätter. | Dock |
 | `js/ui/ergebnis.js` | Ergebnisblatt nach dem Bauen und Platzwahl beim Einbauen (`SP.ui.fit`). | Dock |
 | `js/ui/testpanel.js` | Seitenleiste des Testgeländes. | Kern |
 | `js/dev.js` | Selbsttest-Läufer, Fingerabdruck, Tonprüfung (U1). Kein anderer Code hängt von ihm ab. | Kern |
 | `js/tests/<thema>.js` (U1) | Selbsttests eines Themas; melden sich an. | wie das Thema |
 | `js/main.js` | Start: Fehlerleiste, `load`, `init`, Grundparameter der Adresszeile. | Kern |
-| `css/style.css` | Alle Stile in nummerierten Abschnitten (1 Variablen, 2 Grundelemente, 3 Menü, 4 Panels, 5 Hangar, 6 Werkstatt, 7 Spiel/HUD, 8 Testgelände). | je Abschnitt (5.5) |
+| `css/werkstatt.css` | Stile der Werkstatt-Blätter und des Schießstands, nach `style.css` geladen. | Dock |
+| `css/style.css` | Alle übrigen Stile in nummerierten Abschnitten (1 Variablen, 2 Grundelemente, 3 Menü, 4 Panels, 5 Hangar, 6 Werkstatt, 7 Spiel/HUD, 8 Testgelände). | je Abschnitt (5.5) |
 | `tools/` | Prüfskripte, `tools/qm/`, `tools/balance/`. Gehört nicht zur gehosteten Seite. | Kern; `tools/balance`: Balancing |
 
 Keine Datei soll über etwa 400 Zeilen wachsen. Wird eine größer, teilt der Besitzer sie nicht selbst, sondern meldet es (Rückfrage an den Architekten); ein neues Thema bekommt von vornherein eine eigene Datei.

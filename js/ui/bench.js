@@ -126,7 +126,7 @@
   /* Preisangabe auf der Kachel: „◈ 2 400", „aus dem Lager" (nichts zu kaufen); gemischt „◈ 1 200" mit der Marke „+ Lager"
      (in einer Zeile passt das am Handy nicht auf die Kachel) */
   function tag(q, id) {
-    if (!q.ok && q.why !== 'credits') return q.why === 'locked' ? 'ab Mission ' + opens(id).n : 'geht nicht';
+    if (!q.ok && q.why !== 'credits') return q.why === 'locked' ? 'ab Mission ' + opens(id).n : q.why === 'stage' ? 'bis Stufe ' + SP.dealerCap() : q.why === 'stock' ? 'ausverkauft' : 'geht nicht';
     return q.price === 0 ? 'aus dem Lager' : cr(q.price);
   }
   /* Ab welcher Mission der Händler alle Basiswaffen eines Rezepts führt (Mission n = n-1 geschafft) und welche zuletzt kommt.
@@ -136,9 +136,14 @@
     const miss = shut.filter(function (b) { return SP.spareCount(b + ':1') < 1; });
     return (miss.length ? miss : shut).reduce(function (o, b) { const n = SP.MODULES[b].unlock + 1; return n > o.n ? { n: n, id: b } : o; }, { n: 0, id: '' });
   }
+  /* Absage des Händlers als Satz ohne Punkt; '' = anderer Grund */
+  B.dealerText = function (why) {
+    const last = SP.completedCount() >= SP.DEALER.cap.length - 1;   // mehr gibt der Händler nicht mehr her
+    return why === 'stage' ? 'Händler liefert bis Stufe ' + SP.dealerCap() + (last ? ' – höhere Stufen nur aus Funden' : ' – mehr nach weiteren Missionen oder aus Funden') : why === 'stock' ? 'Beim Händler ausverkauft' + (last ? '' : ' – Nachschub nach weiteren Missionen') : '';
+  };
   function whyText(q, id) {
     return q.ok ? '' : q.why === 'credits' ? 'Dafür fehlen ' + cr(q.price - SP.save.credits) + '.' : q.why === 'locked' ? (id ? plain(SP.MODULES[opens(id).id].name) + ' gibt es beim Händler ab Mission ' + opens(id).n + '.' : 'Eine Basiswaffe dafür gibt es beim Händler noch nicht.') :
-      q.why === 'closed' ? 'Kein Händler erreichbar – das Lager allein reicht nicht.' : q.why === 'max' ? 'Höchste Stufe erreicht.' : 'Das geht gerade nicht.';
+      q.why === 'closed' ? 'Kein Händler erreichbar – das Lager allein reicht nicht.' : B.dealerText(q.why) ? B.dealerText(q.why) + '.' : q.why === 'max' ? 'Höchste Stufe erreicht.' : 'Das geht gerade nicht.';
   }
   /* Was ein Angebot verbraucht und kauft, als Satz. */
   B.quoteText = function (q, id) {
@@ -192,11 +197,14 @@
     const id = S.pick.id, lvl = S.pick.lvl, k = SP.key(id, lvl), q = SP.quote({ make: k }), why = whyText(q, id);
     return pickSheet(k, 'pickClose', (why ? '<p class="b-msg warn" role="status">' + why + '</p>' : '') + '<p class="b-msg d-only">' + B.quoteText(q, id) + '</p>',
       btn('pickLvl', '-1', '−', 'b-step', lvl <= 1) + '<span class="b-plv">Stufe <b>' + lvl + '</b></span>' + btn('pickLvl', '1', '+', 'b-step', lvl >= SP.WEAPON_MAX_LVL) +
-      btn('pickBuild', '', q.why === 'locked' ? 'Ab Mission ' + opens(id).n : 'Bauen ' + (q.price ? cr(q.price) : '· aus dem Lager'), 'pri', !q.ok));
+      btn('pickBuild', '', q.why === 'locked' ? 'Ab Mission ' + opens(id).n : q.why === 'stage' ? 'Bis Stufe ' + SP.dealerCap() : q.why === 'stock' ? 'Ausverkauft' : 'Bauen ' + (q.price ? cr(q.price) : '· aus dem Lager'), 'pri', !q.ok));
   }
   function baseHtml() {
     const d = S.base && SP.MODULES[S.base];
-    return d ? pickSheet(S.base + ':1', 'pickBaseOff', '', btn('buyW', S.base, 'Kaufen ' + cr(d.price), 'pri', SP.save.credits < d.price)) : '';
+    if (!d) return '';
+    const price = SP.unitPrice(S.base, 1);   // jedes weitere Stück wird teurer; null = bis zur nächsten Mission ausverkauft
+    return pickSheet(S.base + ':1', 'pickBaseOff', '<p class="dim d-only">Jedes weitere Stück derselben Waffe wird teurer. Der Händler liefert bis Stufe ' + SP.dealerCap() + ', nach weiteren Missionen mehr.</p>',
+      btn('buyW', S.base, price === null ? 'Ausverkauft' : 'Kaufen ' + cr(price), 'pri', price === null || SP.save.credits < price));
   }
 
   /* ---------- Händler: Regal „Rezepte" und Verkaufsfläche ---------- */
@@ -299,7 +307,7 @@
   /* Der Händler baut die Waffe k (bekanntes Rezept) und zeigt sie. */
   B.make = function (k) {
     const r = SP.act.build({ make: k });
-    if (!r.ok) { toast(r.why === 'credits' ? 'Nicht genug Credits' : 'Das lässt sich gerade nicht bauen'); SP.audio.play('error'); return; }
+    if (!r.ok) { toast(r.why === 'credits' ? 'Nicht genug Credits' : B.dealerText(r.why) || 'Das lässt sich gerade nicht bauen'); SP.audio.play('error'); return; }
     SP.audio.play(r.price ? 'buy' : 'equip'); SP.audio.play('fuse', { delay: 0.1 });
     if (r.price) toast(wname(k) + ' gebaut (−◈ ' + SP.util.fmt(r.price) + ')');
     S.pick = null;

@@ -428,6 +428,8 @@ Stand 23.12.2026. Vorgabe des Auftraggebers: Gegner und Endgegner sollen sich de
 | Matriarchin | Blütenkelch, magenta | dreht sich, öffnet und schließt | zu: unverwundbar, Brut und Vorhang; offen: Spiralarme, Feuerstoß, Suchschwarm | 6, 4, 2 Blätter; schließt am Ende nicht mehr | Feuersturm 5, Drohnenschwarm 5 |
 | Erebos | schwarzer Kern in drei gegenläufigen Ringen, rot | langsam | Lücken richten sich aus, dann Sonnenlanze; Geschossarme, Wände, Nova | Ringbögen brechen weg | Sonnenlanze 6, Nova-Salve 6 |
 
+- Bewegung: Bosse folgen ihrer Bahn mit `enter` und `glide` (`js/game/bosses.js`). Die Bahnzeit `e.w` beginnt am Ende des Einflugs. Nie `e.x` direkt aus einer Zeitformel setzen; der Selbsttest K (`js/tests/bossbahn.js`) meldet jeden Sprung von Rumpf und Bauteilen.
+
 ### 8.3 Normale Gegner
 
 - Alle Typen sind neu gezeichnet: Drohne (Greifklauen), Jäger (Sichel), Schütze (Auge in drei Klingen), Kamikaze (Torpedo), Panzer (Rammbock mit Seitenplatten), Querläufer (Schwinge), Minenleger (Käfer), Bollwerk (Muschel), Spalter (zwei Hälften mit Plasmanaht), Brutschiff (Qualle), Stachel (Nadel), Geschütz.
@@ -446,7 +448,7 @@ Stand 23.12.2026. Vorgabe des Auftraggebers: Gegner und Endgegner sollen sich de
 
 ### 8.5 Wirkung von Treffern
 
-Das Feld `hit: { push, stun, root }` steht an Geschossen, Strahlen und Gegnern und wird mit dem Schaden weitergereicht (`sys.hurt(schaden, quelle)`). push = Stärke (1 = kräftig), stun und root in Sekunden. Was es bewirkt, legt `js/game/impact.js` fest (nicht Teil dieses Pakets).
+Das Feld `hit: { push, stun, root }` steht an Geschossen, Strahlen und Gegnern und wird mit dem Schaden weitergereicht (`sys.hurt(schaden, quelle)`). push = Stärke (1 = kräftig), stun und root in Sekunden. Was es bewirkt, legt `js/game/impact.js` fest: push 1 = 50 Einheiten Weg.
 
 | Angriff | Wirkung | Zeichen |
 |---|---|---|

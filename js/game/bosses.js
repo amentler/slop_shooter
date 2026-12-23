@@ -45,6 +45,22 @@
   const ease = function (v, to, k) { return v + (to - v) * Math.min(1, k); };
   const cap = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
 
+  /* Bewegung ohne Sprünge. enter: Einflug mit Tempo v bis zur Höhe to; danach zählt die Bahnzeit e.w ab 0 (nicht e.t, das schon
+     im Einflug läuft). glide: der Boss folgt dem Bahnpunkt (tx, ty) wie an einer gedämpften Feder und behält dabei sein Tempo –
+     Einflug, Phasenwechsel und jede Pause gehen so weich ineinander über. Bahnen nie direkt auf e.x schreiben. */
+  function enter(e, dt, v, to) {
+    if (e.arr) { e.w += dt; return false; }
+    if (e.y < to) { e.y += v * dt; return true; }
+    e.arr = 1; e.w = 0; e.gvx = 0; e.gvy = v; return false;
+  }
+  function glide(e, tx, ty, dt) {
+    const k = 4, q = 1 / ((1 + k * dt) * (1 + k * dt));
+    e.gvx = (e.gvx + k * k * dt * (tx - e.x)) * q; e.gvy = (e.gvy + k * k * dt * (ty - e.y)) * q;
+    e.x += e.gvx * dt; e.y += e.gvy * dt;
+  }
+  /* Wert v höchstens um m zum Ziel hin */
+  const toward = function (v, to, m) { return v + cap(to - v, -m, m); };
+
   const bossAI = {
     /* Goliath – Festung: breit und träge. Die Doppeltürme schwenken mit, laden und schießen Salven; die Breitseite ist eine
        Geschosswand, deren Lücke man vorher an den dunklen Stückpforten sieht. Ab Phase 2 dazu die Kanone im Bug,
@@ -52,11 +68,11 @@
     goliath: function (e, dt) {
       ready(e, function () { e.tur = [0, 1].map(function () { return { a: DOWN, chg: 0, kick: 0, n: 0, nt: 0 }; }); e.ports = 0; e.main = 0; e.side = 0; e.t2 = 5; });
       sys.setHits(e, [[-90, 2, 24], [-58, 2, 28], [-24, 0, 28], [0, 6, 30], [24, 0, 28], [58, 2, 28], [90, 2, 24]]);
-      if (e.y < 126) { e.y += 60 * dt; return; }
+      if (enter(e, dt, 60, 126)) return;
       if (phase(e, [0.66, 0.33], e.hp / e.maxhp > 0.33 ? -86 : -58, 5)) { e.ports = e.main = 0; e.gap = undefined; e.mainOn = false; e.tur.forEach(function (q) { q.chg = 0; q.on = false; q.n = 0; }); }
       const ph = e.phase;
       e.tur[0].dead = ph > 2;
-      e.x = W / 2 + Math.sin(e.t * 0.42) * 74;
+      glide(e, W / 2 + Math.sin(e.w * 0.42) * 74, 126, dt);
       e.t1 -= dt; e.t2 -= dt; e.t3 -= dt;
       if (e.t1 <= 0) {   // Turmsalve: Phase 1 abwechselnd, Phase 2 beide, Phase 3 nur noch rechts, dafür öfter
         e.t1 = ph === 3 ? 1.9 : 2.3; e.side ^= 1;
@@ -77,9 +93,9 @@
           for (let r = 0; r < 2; r++) for (let i = 0; i < 10; i++) {
             if (i === e.gap || i === e.gap + 1) continue;
             const k = i < 5 ? i - 5 : i - 4, off = (k < 0 ? -1 : 1) * (29 + (Math.abs(k) - 1) * 14);
-            sys.eShot(e.x + off, e.y + 26 - r * 16, DOWN - off * 0.0022, 150, { color: '#ffb03d', look: 'schwer', hit: { push: 0.8 } });
+            sys.eShot(e.x + off, e.y + 26 - r * 16, DOWN - off * 0.0022, 150, { color: '#ffb03d', look: 'schwer', dmg: 14, hit: { push: 0.8 } });
           }
-          for (const off of [-11, 11]) if (e.gap !== 4) sys.eShot(e.x + off, e.y + 34, DOWN, 150, { color: '#ffb03d', look: 'schwer', hit: { push: 0.8 } });
+          for (const off of [-11, 11]) if (e.gap !== 4) sys.eShot(e.x + off, e.y + 34, DOWN, 150, { color: '#ffb03d', look: 'schwer', dmg: 14, hit: { push: 0.8 } });
           e.ports = 0; e.gap = undefined; e.t2 = ph === 1 ? 6 : 5; G.S.shake = Math.max(G.S.shake, 5);
         }
       }
@@ -107,13 +123,13 @@
       };
       const rest = function (h, i, k) {
         const px = (i - 1) * 64 + Math.sin(e.t * 1.7 + i * 2.1) * 16, py = (i === 1 ? 84 : 66) + Math.sin(e.t * 2.3 + i * 1.7) * 9;
-        h.x = ease(h.x, px, k * dt); h.y = ease(h.y, py, k * dt); h.bow = (i - 1) * 16 + Math.sin(e.t * 2 + i) * 12;
+        const m = 480 * dt; h.x += cap((px - h.x) * Math.min(1, k * dt), -m, m); h.y += cap((py - h.y) * Math.min(1, k * dt), -m, m); h.bow = toward(h.bow, (i - 1) * 16 + Math.sin(e.t * 2 + i) * 12, 90 * dt);
       };
-      if (e.y < 112) { e.y += 70 * dt; H.forEach(function (h, i) { rest(h, i, 5); }); pose(); return; }
-      if (phase(e, [0.66, 0.33], (e.hp / e.maxhp > 0.33 ? H[0] : H[2]).x, 70)) H.forEach(function (h) { h.st = 0; h.open = 0; h.n = 0; });
+      if (enter(e, dt, 70, 112)) { H.forEach(function (h, i) { rest(h, i, 5); }); pose(); return; }
+      if (phase(e, [0.66, 0.33], (e.hp / e.maxhp > 0.33 ? H[0] : H[2]).x, 70)) H.forEach(function (h) { h.st = 0; h.n = 0; h.lane = null; });
       const ph = e.phase;
       H[0].dead = ph > 1; H[2].dead = ph > 2;
-      e.x = W / 2 + Math.sin(e.t * 0.62) * 82; e.y = 112 + Math.sin(e.t * 1.1) * 8;
+      glide(e, W / 2 + Math.sin(e.w * 0.62) * 82, 112 + Math.sin(e.w * 1.1) * 8, dt);
       e.t1 -= dt;
       if (e.t1 <= 0) {
         for (let k = 0; k < 3; k++) { e.next = (e.next + 1) % 3; if (!H[e.next].dead) break; }
@@ -142,8 +158,8 @@
             if (!h.lane) h.lane = sys.eBeam({ style: 'mark', color: e.def.color, half: 17, warn: 0.95, fire: 0, len: R, src: e, at: function (b) { b.x = e.x + h.x; b.y = e.y + h.y; b.a = h.a; if (h.t > 0.75) return false; } });
             h.open = Math.min(1, h.t / 0.5); h.y = ease(h.y, 40, 4 * dt); h.bx = h.x; h.by = h.y;
           } else {
-            const u = (h.t - 0.75) / 0.95, k = u < 0.32 ? u / 0.32 : Math.max(0, 1 - (u - 0.32) / 0.68);
-            h.x = h.bx + Math.cos(h.a) * R * k; h.y = h.by + Math.sin(h.a) * R * k; h.open = u < 0.3 ? 1 : 0; h.bow = 14 * Math.sin(e.t * 9) * (1 - k);
+            const u = (h.t - 0.75) / 0.95, z = Math.min(1, Math.max(0, (u - 0.32) / 0.68)), k = u < 0.32 ? u / 0.32 : 1 - z * z * (3 - 2 * z);
+            h.x = h.bx + Math.cos(h.a) * R * k; h.y = h.by + Math.sin(h.a) * R * k; h.open = toward(h.open, u < 0.3 ? 1 : 0, 10 * dt); h.bow = toward(h.bow, 14 * Math.sin(e.t * 9) * (1 - k), 90 * dt);
             if (u >= 1) { h.st = 0; h.t = 0; h.lane = null; }
           }
         }
@@ -166,13 +182,13 @@
         });
         sys.setHits(e, [[Math.cos(e.dir) * 16, Math.sin(e.dir) * 16, 28], [0, -4, 33]].concat(e.seg.map(function (s) { return [s.x, s.y, s.r * 0.9]; })));
       };
-      if (e.y < 118 && !e.arr) { e.y += 62 * dt; chain(); return; }
-      if (!e.arr) { e.arr = 1; e.u = 0; e.y0 = e.y; }
-      if (phase(e, [0.66, 0.33], e.seg[2].x, e.seg[2].y)) { e.st = 0; e.lit = -1; e.jaw = 0; }
-      const ph = e.phase, slow = e.st === 2 ? 0.35 : 1;
-      e.u += dt * slow;
+      if (enter(e, dt, 62, 118)) { chain(); return; }
+      if (!e.w) { e.u = 0; e.slow = 1; }
+      if (phase(e, [0.66, 0.33], e.seg[2].x, e.seg[2].y)) { e.st = 0; e.lit = -1; }
+      const ph = e.phase;
+      e.slow = ease(e.slow, e.st === 2 ? 0.35 : 1, 3 * dt); e.u += dt * e.slow;   // beim Strahl wird er langsamer
       const x0 = e.x, tx = W / 2 + Math.sin(e.u * 0.62) * 128, ty = 165 + Math.sin(e.u * 1.24 - 1) * 58;
-      e.x = tx; e.y = ease(e.y, ty, 2 * dt);
+      glide(e, tx, ty, dt);
       const swim = DOWN - cap((e.x - x0) / dt / 80, -1, 1) * 0.75, aim = cap(toP(e.x, e.y), DOWN - 0.95, DOWN + 0.95);
       e.t1 -= dt; e.t2 -= dt; e.t3 -= dt;
       const mx = function () { return e.x + Math.cos(e.dir) * 46; }, my = function () { return e.y + Math.sin(e.dir) * 46; };
@@ -180,7 +196,7 @@
         e.dir = sys.turn(e.dir, swim, 1.3 * dt); e.jaw = Math.max(0, e.jaw - 3 * dt); e.lit = -1;
         if (e.t1 <= 0) { e.st = 1; e.lit = 0; e.n++; e.beam = ph > 1 && e.n % 2 === 0; }
       } else if (e.st === 1) {   // Licht läuft zum Maul
-        e.lit += dt / (e.beam ? 1.0 : 1.15); e.jaw = Math.max(0, (e.lit - 0.55) / 0.45); e.dir = sys.turn(e.dir, aim, 1.5 * dt);
+        e.lit += dt / (e.beam ? 1.0 : 1.15); e.jaw = Math.max(e.jaw - 3 * dt, 0, (e.lit - 0.55) / 0.45); e.dir = sys.turn(e.dir, aim, 1.5 * dt);
         if (e.lit >= 1) {
           if (e.beam) {   // Maulstrahl: Warnlinie, dann schwenkt er langsam zum Spieler
             e.st = 2; e.bt = 0; sys.beams(e, e.arms[0].w, function () { return [mx(), my(), e.dir]; }, { n: ph === 3 ? 3 : 1, sweep: true, beam: { warn: 0.8, fire: 1.3, half: 11 } });
@@ -211,21 +227,23 @@
       e.legs.forEach(function (l) {   // Schreiten: Fuß bleibt stehen, bis er zu weit von seinem Platz ist
         const gx = e.x + l.rx, gy = e.y + l.ry, dx = gx - l.fx, dy = gy - l.fy, d = Math.sqrt(dx * dx + dy * dy);
         if (!l.go && d > 26 + 5 * l.k) l.go = true;
-        if (l.go) { l.up = Math.min(1, d / 30); l.fx = ease(l.fx, gx, 13 * dt); l.fy = ease(l.fy, gy, 13 * dt); if (d < 5) { l.go = false; l.up = 0; } }
+        l.up = toward(l.up, l.go ? Math.min(1, d / 30) : 0, 10 * dt);
+        if (l.go) { l.fx = ease(l.fx, gx, 13 * dt); l.fy = ease(l.fy, gy, 13 * dt); if (d < 5) l.go = false; }
       });
       sys.setHits(e, [[0, 12, 17], [0, -20, 27], [0, -44, 19]]);
-      if (e.y < 142 && !e.arr) { e.y += 70 * dt; return; }
-      e.arr = 1;
+      if (enter(e, dt, 70, 142)) return;
+      if (!e.w) e.run = 70;
       if (phase(e, [0.66, 0.33], 0, -30)) { e.aimK = 0; e.spin = 0; }
       const ph = e.phase;
       e.legs.forEach(function (l) { l.dead = (ph > 1 && l.s < 0 && l.k === 3) || (ph > 1 && l.s > 0 && l.k === 1) || (ph > 2 && ((l.s < 0 && l.k === 1) || (l.s > 0 && l.k === 3))); });
       e.t1 -= dt; e.t2 -= dt; e.t3 -= dt; e.dash -= dt;
       if (e.dash <= 0 && e.aimK <= 0) {   // Sprung an einen neuen Platz
         e.dash = [1.7, 1.45, 1.3][ph - 1]; let nx = rand(74, W - 74); if (Math.abs(nx - e.x) < 70) nx = e.x < W / 2 ? e.x + 110 : e.x - 110;
-        e.tx = nx; e.ty = rand(135, 195); e.hop = true;
+        e.tx = nx; e.ty = rand(135, 195); e.hop = true; e.run = 0;
       }
-      const v = 420 * dt, dx = e.tx - e.x, dy = e.ty - e.y, l = Math.sqrt(dx * dx + dy * dy);
-      if (l > 2) { const s = Math.min(l, v * Math.min(1, 0.25 + l / 70)); e.x += dx / l * s; e.y += dy / l * s; }
+      e.run = Math.min(420, e.run + 2400 * dt);   // Anlauf, vor dem Ziel wieder langsamer
+      const v = 420, dx = e.tx - e.x, dy = e.ty - e.y, l = Math.sqrt(dx * dx + dy * dy);
+      if (l > 1) { const s = Math.min(l, Math.min(e.run, v * Math.min(1, 0.06 + l / 70)) * dt); e.x += dx / l * s; e.y += dy / l * s; }
       else if (e.hop) { e.hop = false; if (ph > 1) for (let i = 0; i < 6; i++) sys.eShot(e.x, e.y + 24, DOWN + (i - 2.5) * 0.3, 135, { color: '#ffd27a', look: 'tropfen' }); }
       if (e.t3 <= 0) {   // Netz: Hinterleib glüht, dann fliegen die Knoten auf ihre Plätze
         e.spin += dt / 0.7;
@@ -252,19 +270,19 @@
     /* Matriarchin – Blütenkelch. Zu ist sie unverwundbar und lässt Brut und einen Vorhang aus Tropfen los; offen drehen sich
        Geschossarme aus dem Kelch, dazu Feuerstöße und Suchschwärme. Sie verliert Blätter (6 → 4 → 2) und kann am Ende nicht mehr schließen. */
     matriarchin: function (e, dt) {
-      ready(e, function () { e.petals = [1, 1, 1, 1, 1, 1]; e.open = 0; e.pr = 0; e.cyc = 0; e.main = 0; e.arr = 0; });
+      ready(e, function () { e.petals = [1, 1, 1, 1, 1, 1]; e.open = 0; e.pr = 0; e.cyc = 0; e.main = 0; e.prv = 0.4; });
       const pose = function () {
         const o = e.open, L = [[0, 0, 24 + 6 * (1 - o)]], R = 20 + 38 * o;
         for (let i = 0; i < 6; i++) if (e.petals[i]) { const a = e.pr + i * TAU / 6; L.push([Math.cos(a) * R, Math.sin(a) * R, 19]); if (o > 0.5) L.push([Math.cos(a) * (R + 22), Math.sin(a) * (R + 22), 11]); }
         sys.setHits(e, L);
       };
-      e.pr += (0.28 + 0.12 * e.phase) * dt * (e.flip ? -1 : 1);
-      if (e.y < 150) { e.y += 55 * dt; e.block = true; pose(); return; }
-      if (!e.arr) { e.arr = 1; e.block = false; e.cyc = 0; }
+      e.prv = ease(e.prv, (0.28 + 0.12 * e.phase) * (e.flip ? -1 : 1), 3 * dt); e.pr += e.prv * dt;
+      if (enter(e, dt, 55, 150)) { e.block = true; pose(); return; }
+      if (!e.w) { e.block = false; e.cyc = 0; }
       if (phase(e, [0.6, 0.27], 40, 30)) { e.main = 0; e.nFire = 0; }
       const ph = e.phase, S = G.S;
       if (ph > 1) e.petals[1] = e.petals[4] = 0; if (ph > 2) e.petals[0] = e.petals[3] = 0;
-      e.x = W / 2 + Math.sin(e.t * 0.45) * 78;
+      glide(e, W / 2 + Math.sin(e.w * 0.45) * 78, 150, dt);
       e.cyc += dt; e.t1 -= dt; e.t2 -= dt; e.t3 -= dt;
       const c = e.cyc % 10.5, shut = ph < 3 && c > 7;
       e.open = ease(e.open, shut ? 0 : 1, 3.2 * dt);
@@ -297,30 +315,31 @@
        1 Lanze + zwei Seitenbahnen · 2 Geschossarme aus den Lücken + Stacheln · 3 Wände mit wandernder Lücke + Lanze · 4 alles schneller, Nova. */
     erebos: function (e, dt) {
       const RR = [42, 61, 81], RW = [10, 11, 13], S = G.S;
-      ready(e, function () { e.ra = [0.4, 1.9, 0]; e.rings = [2, 2, 2]; e.align = 0; e.sp = 0; });
+      ready(e, function () { e.ra = [0.4, 1.9, 0]; e.rv = [0, 0, 0]; e.rings = [2, 2, 2]; e.align = 0; e.sp = 0; });
       const pose = function () {
         const L = [[0, 0, 23]];
         for (let i = 0; i < 3; i++) for (let k = 0; k < e.rings[i]; k++) { const n = i + 4; for (let q = 0; q < n; q++) { const a = e.ra[i] + k * Math.PI + ((q + 0.5) / n - 0.5) * 2.1; L.push([Math.cos(a) * RR[i], Math.sin(a) * RR[i], RW[i] * 0.62 + 1]); } }
         sys.setHits(e, L);
       };
-      const spin = function (k) { const v = [0.95, -0.65, 0.42]; for (let i = 0; i < 3; i++) e.ra[i] += v[i] * k * dt * (1 + 0.15 * e.phase); };
-      if (e.y < 158) { e.y += 55 * dt; spin(1); pose(); return; }
+      const turnRing = function (i, v) { e.rv[i] = ease(e.rv[i], v, 14 * dt); e.ra[i] += e.rv[i] * dt; };   // Ringe haben Schwung
+      const spin = function (k) { const v = [0.95, -0.65, 0.42]; for (let i = 0; i < 3; i++) turnRing(i, v[i] * k * (1 + 0.15 * e.phase)); };
+      if (enter(e, dt, 55, 158)) { spin(1); pose(); return; }
       if (phase(e, [0.75, 0.5, 0.25], 60, -30)) { e.align = 0; e.lance = 0; e.sp = 0; }
       const ph = e.phase;
       e.rings = [[2, 2, 2], [2, 2, 1], [2, 1, 0], [1, 0, 0]][ph - 1];
-      e.x = W / 2 + Math.sin(e.t * 0.35) * 60;
+      glide(e, W / 2 + Math.sin(e.w * 0.35) * 60, 158, dt);
       e.t1 -= dt; e.t2 -= dt; e.t3 -= dt;
       const shoot = function (n) {   // Ausrichten und Lanze; n − 1 weitere Bahnen fallen senkrecht von oben
         e.align = 0.001; e.lance = 1; e.la = toP(e.x, e.y);
-        sys.beams(e, e.arms[0].w, function () { return [e.x + Math.cos(e.la) * 24, e.y + Math.sin(e.la) * 24, e.la]; }, { n: 1, beam: { warn: 1.15, fire: 0.6, half: 12, dmg: 20, hit: { stun: 0.5 } } });
+        sys.beams(e, e.arms[0].w, function () { return [e.x + Math.cos(e.la) * 24, e.y + Math.sin(e.la) * 24, e.la]; }, { n: 1, beam: { warn: 1.15, fire: 0.6, half: 12, dmg: 28, hit: { stun: 0.5 } } });
         const k0 = cap(Math.floor(S.p.x / (W / 5)), 0, 4), ks = [k0];
         while (ks.length < n) { const k = Math.floor(SP.rng() * 5); if (ks.indexOf(k) < 0) ks.push(k); }
-        ks.slice(1).forEach(function (k) { sys.eBeam({ w: e.arms[0].w, src: e, x: (k + 0.5) * W / 5, y: -10, a: DOWN, warn: 1.15, fire: 0.5, half: 20, dmg: 20 }); });
+        ks.slice(1).forEach(function (k) { sys.eBeam({ w: e.arms[0].w, src: e, x: (k + 0.5) * W / 5, y: -10, a: DOWN, warn: 1.15, fire: 0.5, half: 20, dmg: 28 }); });
       };
       if (e.lance) {
         e.align += dt / 1.15;
         if (e.align < 0.6) e.la = sys.turn(e.la, toP(e.x, e.y), 1.6 * dt);
-        for (let i = 0; i < 3; i++) { let d = sys.wrapA(e.la - DOWN - e.ra[i]); if (d > DOWN) d -= Math.PI; if (d < -DOWN) d += Math.PI; e.ra[i] += d * Math.min(1, 6 * dt); }   // Lücken liegen bei ± 90° zur Ringlage
+        for (let i = 0; i < 3; i++) { let d = sys.wrapA(e.la - DOWN - e.ra[i]); if (d > DOWN) d -= Math.PI; if (d < -DOWN) d += Math.PI; turnRing(i, cap(d * 6, -3.4, 3.4)); }   // Lücken liegen bei ± 90° zur Ringlage
         if (e.align >= 1.55) { e.lance = 0; e.align = 0; }
       } else spin(ph === 2 ? 1.25 : 1);
       if (ph === 1) {
@@ -336,7 +355,7 @@
       } else {
         if (e.t3 <= 0) { e.t3 = 3; shoot(2); }
         if (e.t1 <= 0) { e.t1 = 2.2; e.a += TAU / 28; sys.salvo(e.arms[1].w, e.x, e.y, e.a, { n: 14, arc: TAU * 13 / 14, sp: 92, r: 5 }); }
-        if (e.t2 <= 0) { e.t2 = 1.3; sys.eShot(e.x, e.y + 34, toP(e.x, e.y + 34), 215, { color: '#ffb03d' }); }
+        if (e.t2 <= 0) { e.t2 = 1.3; sys.eShot(e.x, e.y + 34, toP(e.x, e.y + 34), 215, { color: '#ffb03d', dmg: 26, r: 6.5, hit: { push: 0.9 } }); }
       }
       pose();
     }

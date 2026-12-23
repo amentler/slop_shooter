@@ -136,7 +136,7 @@
         '<div class="nodes">' + H.node({ act: 'raiseW', arg: k, tint: 'var(--c-ok)', icon: '▲', name: p.lvl < SP.WEAPON_MAX_LVL ? 'Stufe ' + (p.lvl + 1) : 'Stufe', fill: p.lvl / SP.WEAPON_MAX_LVL, q: qr }) + upNode('rate') + upNode('crit') + '</div>' +
         '<div class="btns top">' + (selSlot < 0 && free > 0 ? btn('equipW', k, 'Einbauen', 'pri') : '') + btn('combine', k, 'Kombinieren', selSlot < 0 && free > 0 ? '' : 'pri') + '</div>' +
         '<div class="d-only"><p>' + d.desc + '</p><p class="dim">' + (place ? '<b class="where">' + place + '</b>' + (inCo ? ' (Werte mit Co-Pilot-Bonus)' : mf !== 1 ? ' (Werte mit Platzbonus ' + D.mul(mf) + ')' : '') + ' · ' : '') + (free < n ? (n - free) + ' ausgerüstet · ' : '') + weaponLine(k, st, inCo, mf) +
-          ' · Krit ' + Math.round(w.crit * 100) + ' % · Hitze je Schuss ' + num(w.heatShot, 1) + '</p>' + (qr.key ? raiseHtml(k, qr, st, inCo, mf) : '') + '<p class="dim">' + upLine('rate') + ' · ' + upLine('crit') + (r ? '<br>Zerlegen ergibt: ' + SP.MODULES[r[0]].name + ' + ' + SP.MODULES[r[1]].name : '') + '</p></div>' +
+          ' · Krit ' + Math.round(w.crit * 100) + ' % · Hitze je Schuss ' + num(w.heatShot, 1) + '</p>' + (qr.key ? raiseHtml(k, qr, st, inCo, mf) : '') + '<p class="dim">' + (UI.bench.dealerText(qr.why) ? UI.bench.dealerText(qr.why) + '.<br>' : '') + upLine('rate') + ' · ' + upLine('crit') + (r ? '<br>Zerlegen ergibt: ' + SP.MODULES[r[0]].name + ' + ' + SP.MODULES[r[1]].name : '') + '</p></div>' +
         '<div class="m-only"><div class="btns">' + acts + '</div>' + (selSlot >= 0 ? UI.gear.wcoolRow(selSlot) : '') + '</div>' + Q.foot() + '</div>';
     }
     if (selSlot >= 0) {
@@ -397,7 +397,7 @@
     /* Detailblatt „Stufe n+1 · Preis": hebt das gewählte Exemplar; es bleibt in seiner Fassung und behält seine Upgrades */
     raiseW: function (k) {
       const p = SP.parseKey(k), hit = selSlot >= 0 && SP.save.slots[selSlot] === k, r = SP.act.build({ raise: k, slot: selSlot });
-      if (!r.ok) { toast(r.why === 'credits' ? 'Nicht genug Credits' : r.why === 'locked' ? 'Die Basiswaffe dafür gibt es beim Händler noch nicht' : 'Das geht gerade nicht'); SP.audio.play('error'); return; }
+      if (!r.ok) { toast(r.why === 'credits' ? 'Nicht genug Credits' : UI.bench.dealerText(r.why) ? UI.bench.dealerText(r.why) : r.why === 'locked' ? 'Die Basiswaffe dafür gibt es beim Händler noch nicht' : 'Das geht gerade nicht'); SP.audio.play('error'); return; }
       sel = 'w|' + r.key; selSlot = hit ? selSlot : -1;
       SP.audio.play('merge');
       toast(SP.MODULES[p.id].name + ' jetzt Stufe ' + (p.lvl + 1) + (r.price ? ' (−◈ ' + fmt(r.price) + ')' : ' – aus dem Lager'));

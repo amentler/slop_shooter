@@ -4,6 +4,7 @@
      riss   dasselbe als schwarze Schattenrisse auf hellem Grund
      flug   Standbild aus dem Flug bei 390 × 844                       &was=goliath | jaeger,panzer,…   &sim=8 (Sekunden)   &hp=0.5   &mis=0
             &mods=laser:3,streu (eigene Bewaffnung; ohne: keine)       &seed=1
+     bahn   schnellste Bewegung je Boss und Bauteil in Pixel je Sekunde (SP.bossBahn)
      mess   Bildzeiten: &mis=2&ab=60&bilder=600&mods=…  (Zeitraffer bis ab, dann Bilder rechnen und zeichnen)
    Der Seitentitel nennt am Ende „SCHAU OK …“. */
 (function () {
@@ -103,10 +104,17 @@
     const r = SP.game.fxBench(+q.get('bilder') || 600, 0);
     r.gegner = S.enemies.length; r.eb = S.eb.length; return JSON.stringify(r);
   }
+  function track() {
+    return Object.keys(SP.BOSSES).map(function (id) {
+      const m = {};
+      for (let s = 1; s <= 4; s++) { const r = SP.bossBahn(id, s, 60); ["early", "body", "part", "kick"].forEach(function (k) { if (!m[k] || r[k][0] > m[k][0]) m[k] = r[k]; }); }
+      return id + " " + Object.keys(m).map(function (k) { return k + " " + m[k][0].toFixed(0) + (m[k][2] && k !== "early" ? " (" + m[k][2] + ", " + m[k][1] + " s)" : ""); }).join(" ");
+    }).concat(Object.keys(SP.ENEMIES).filter(function (id) { return SP.ENEMIES[id].ai !== 'turret'; }).map(function (id) { return id + ' ' + Math.max.apply(null, [1, 2, 3, 4].map(function (s) { return SP.gegnerBahn(id, s, 60)[0]; })).toFixed(0) + '/' + SP.ENEMIES[id].speed; })).join(' | ');
+  }
   function run() {
     win = fr.contentWindow; SP = win.SP;
     let t;
-    try { t = 'OK ' + (m === 'riss' ? sheet(true) : m === 'flug' ? flight() : m === 'mess' ? measure() : sheet(false)); } catch (e) { t = 'FEHLER ' + e.message + ' ' + (e.stack || ''); }
+    try { t = 'OK ' + (m === 'riss' ? sheet(true) : m === 'flug' ? flight() : m === 'mess' ? measure() : m === 'bahn' ? track() : sheet(false)); } catch (e) { t = 'FEHLER ' + e.message + ' ' + (e.stack || ''); }
     document.title = 'SCHAU ' + t;
   }
   if (fr.contentWindow && fr.contentWindow.SP && fr.contentDocument.readyState === 'complete') run(); else fr.addEventListener('load', run);

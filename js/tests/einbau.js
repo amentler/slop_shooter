@@ -104,6 +104,11 @@
     ok('B einmal entdeckt bleibt beim Händler: nach Zerlegen, Verkauf, Verbrauch und Neuladen', h2 && h3 && h4 && h5);
     s = SP.save; s.completed = {}; s.credits = 90000; UI.render();
     const price = function () { return txt('.recs.built .tile[data-arg="rail"] .t-price'); }, i1 = price() === 'ab Mission ' + (Math.max(SP.MODULES.laser.unlock, SP.MODULES.gewehr.unlock) + 1) && all('.recs.built .tile.none[data-arg="rail"]') === 1;
+    /* Höchststufe und Vorrat des Händlers gelten hier ebenso; die Kachel bleibt sichtbar */
+    s.completed = { 0: 1, 1: 1 }; s.bought = {}; UI.bench.showRecipe('rail'); for (let j = 0; j < SP.dealerCap(); j++) tap('[data-act="pickLvl"][data-arg="1"]');
+    const c2 = txt('.b-pick').indexOf('Händler liefert bis Stufe ' + SP.dealerCap()) > 0 && all('.b-pick [data-act="pickBuild"][disabled]') === 1 && txt('.b-pick [data-act="pickBuild"]') === 'Bis Stufe ' + SP.dealerCap();
+    s.bought = { laser: 99 }; UI.render(); const c3 = price() === 'ausverkauft' && all('.recs.built .tile.none[data-arg="rail"]') === 1;
+    ok('B Meine Rezepte: Höchststufe und Vorrat des Händlers gelten, die Kachel bleibt sichtbar', c2 && c3); tap('[data-act="pickClose"]'); s.bought = {};
     s.completed = { 0: 1, 1: 1, 2: 1, 3: 1, 4: 1, 5: 1 }; s.credits = 0; UI.render();
     const i2 = price().indexOf('◈') === 0 && all('.recs.built .tile.none[data-arg="rail"]') === 1, i3 = all('#mit') === 0;
     SP.recipeList().slice(0, 30).forEach(SP.learn); UI.render();

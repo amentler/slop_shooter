@@ -65,7 +65,7 @@
     if (!cur) return H.btn('rangeClose', '', 'Fertig', 'pri');
     const o = find(cur) || { k: cur, own: SP.invCount(cur) > 0 }, id = SP.parseKey(cur).id;
     if (o.own) return SP.freeCount(cur) > 0 ? H.btn('rangeFit', cur, 'Einbauen', 'pri') : H.btn('rangeClose', '', 'Fertig', 'pri');
-    if (o.buy) return H.btn('rangeBuy', id, 'Kaufen ' + H.cr(SP.MODULES[id].price), 'pri', SP.save.credits < SP.MODULES[id].price);
+    if (o.buy) { const price = SP.unitPrice(id, 1); return H.btn('rangeBuy', id, price === null ? 'Ausverkauft' : 'Kaufen ' + H.cr(price), 'pri', price === null || SP.save.credits < price); }
     if (!SP.knows(id)) return SP.offer().indexOf(id) < 0 ? H.btn('rangeClose', '', 'Fertig', 'pri') : H.btn('rangeRecipe', id, 'Rezept kaufen ' + H.cr(SP.RECIPE_PRICE), 'pri', SP.save.credits < SP.RECIPE_PRICE);
     const q = SP.quote({ make: cur });
     return H.btn('rangeMake', cur, 'Bauen ' + (q.price ? H.cr(q.price) : q.ok ? '· aus dem Lager' : ''), 'pri', !q.ok);

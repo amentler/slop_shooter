@@ -8,6 +8,7 @@
           'last'    – die letzte Waffe wird nicht verkauft
           'solo'    – diese Waffe lässt sich nie fusionieren (Begründung als text, siehe SP.combine)
           'closed'  – der Händler ist nicht erreichbar (SP.shopOpen)
+          'stage'   – der Händler liefert nur bis Stufe SP.dealerCap()   'stock' – bis zur nächsten Mission ausverkauft
           'leicht'  – die Waffe passt nicht in diese Fassung: leichte Fassungen tragen keine aufladende Waffe */
 (function () {
   'use strict';
@@ -97,8 +98,9 @@
     const d = has(SP.MODULES, id) && SP.MODULES[id];
     if (!d || d.from) return no('none');
     if (d.unlock > SP.completedCount()) return no('locked');
-    const r = {};
-    return buy(d.price, function () { r.key = SP.invAdd(id, 1, 1); SP.markNew(r.key); }, r);
+    const r = {}, price = SP.unitPrice(id, 1);
+    if (price === null) return no('stock');
+    return buy(price, function () { r.key = SP.invAdd(id, 1, 1); SP.noteBought(id, 1); SP.markNew(r.key); }, r);
   };
   /* Legt ein freies Exemplar in den Platz slot (CO_SLOT = Co-Pilot); ohne slot in den ersten freien Platz, in den die
      Waffe passt. */

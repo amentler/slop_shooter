@@ -119,7 +119,7 @@
       blasts: [],   // geplante Nachexplosionen der Superwaffen: { t, x, y, r, dmg, color, burn }
       idx: o.idx, L: o.L, st: st, ship: SP.SHIPS[o.shipId], shipId: o.shipId,
       test: o.test, weapons: o.weapons, extra: {}, loot: [], queue: o.queue, qi: 0, t: 0,
-      enemies: [], pb: [], eb: [], ebeams: [], texts: [], beams: [],
+      enemies: [], pb: [], eb: [], ebeams: [], thin: 0, texts: [], beams: [],
       boss: null, bossSpawned: false, credits: 0, paid: 0, bankT: BANK_EVERY, found: {}, kills: 0,   // credits = im Flug eingesammelt, paid = davon schon gutgeschrieben (bank)
       over: null, overT: 0, ended: false, shake: 0, banner: null,
       up: Object.keys(SP.PICKUPS).reduce(function (a, k) { a[k] = 0; return a; }, {}),
