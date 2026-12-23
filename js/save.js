@@ -25,7 +25,8 @@
       ups: { rate: 0, crit: 0 }, // Waffen-Upgrades, die noch auf keiner Waffe sitzen
       slots: [],                 // Waffenplätze ("id:stufe" oder null); ein Schiff nutzt die ersten SHIPS[id].slots
       wing: 0,                   // dauerhafte Wingmen
-      bloom: true
+      bloom: true,
+      volFx: 2, volMu: 2         // Lautstärke Effekte / Musik: 0 aus, 1 leise, 2 mittel, 3 laut
     };
   }
 
@@ -81,6 +82,7 @@
     });
     s.wing = Math.min(SP.WING_MAX, Math.max(0, Math.floor(+o.wing || 0)));
     s.bloom = o.bloom !== false;
+    ['volFx', 'volMu'].forEach(function (k) { const v = Math.floor(+o[k]); s[k] = o[k] != null && v >= 0 && v <= 3 ? v : 2; });   // fehlt in alten Spielständen: mittel
     SP.save = s; SP.fixSlots();
     return s;
   }
