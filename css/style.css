@@ -276,6 +276,8 @@ body.dragging [data-drop]:not([data-drop="inv"]) { border-style: dashed; }
 .dock.narrow .detail, .dock.short .detail { max-height: 58%; border-top: 1px solid var(--tint, var(--c-main)); box-shadow: 0 -10px 24px -8px #000, 0 -1px 14px -4px var(--tint, var(--c-main));
   padding-bottom: max(10px, env(safe-area-inset-bottom)); }
 .dock.narrow .detail.none, .dock.short .detail.none { display: none; }
+/* beim Ziehen weicht das Blatt: das Raster darunter ist dann ganz als Ziel zu sehen */
+body.dragging .dock.narrow .detail, body.dragging .dock.short .detail { display: none; }
 .dock.mid:not(.short) .detail { flex: 0 0 236px; border-top: 1px solid rgba(var(--c-main-rgb),.2); }
 .dock.wide .detail { flex: 0 1 auto; min-height: 120px; max-height: 52%; border-bottom: 1px solid rgba(var(--c-main-rgb),.2); }
 .detail .x { position: absolute; right: 0; top: 0; width: 44px; height: 44px; font: inherit; font-size: 16px; color: var(--c-dim); background: none; border: 0; cursor: pointer; }
