@@ -113,14 +113,14 @@
       const pa = SP.parseKey(keys[a]), pb = SP.parseKey(keys[b]);
       if (pa.id === pb.id || pa.lvl !== pb.lvl) continue;
       const fid = SP.fusionOf(pa.id, pb.id);
-      if (fid) acts.push({ n: 'Fusion ' + fid + ':' + pa.lvl, c: SP.FUSE_FEE[SP.MODULES[fid].from.length], f: function () { SP.fuse(fid, pa.lvl, keys[a], keys[b]); } });
+      if (fid) acts.push({ n: 'Fusion ' + fid + ':' + pa.lvl, c: 0, f: function () { SP.fuse(fid, pa.lvl, keys[a], keys[b]); } });
     }
     bases.forEach(function (id) {   // kaufen und sofort mit einer vorhandenen Stufe-1-Waffe fusionieren
       keys.forEach(function (k) {
         const p = SP.parseKey(k);
         if (p.lvl !== 1 || p.id === id) return;
         const fid = SP.fusionOf(id, p.id);
-        if (fid) acts.push({ n: 'Waffe ' + id + ' + Fusion ' + fid, c: SP.MODULES[id].price + SP.FUSE_FEE[SP.MODULES[fid].from.length], f: function () { SP.invAdd(id, 1, 1); SP.fuse(fid, 1, SP.key(id, 1), k); } });
+        if (fid) acts.push({ n: 'Waffe ' + id + ' + Fusion ' + fid, c: SP.MODULES[id].price, f: function () { SP.invAdd(id, 1, 1); SP.fuse(fid, 1, SP.key(id, 1), k); } });
       });
     });
     ['hull', 'shield', 'regen', 'cool'].forEach(function (a) {
@@ -246,7 +246,7 @@
   function tables() {
     SP.resetSave();
     const M = SP.MODULES, st = SP.shipStats('vanguard');
-    const cost = function (id) { const d = M[id]; return d.from ? d.from.reduce(function (a, b) { return a + M[b].price; }, 0) + (d.from.length === 2 ? SP.FUSE_FEE[2] : SP.FUSE_FEE[2] + SP.FUSE_FEE[3]) : d.price; };
+    const cost = function (id) { const d = M[id]; return d.from ? d.from.reduce(function (a, b) { return a + M[b].price; }, 0) : d.price; };
     log('## Waffen (Stufe 1, Vanguard, Kühlung ' + st.cool + ')');
     log('Waffe | Art | DPS | +Brand | Hitze/s | DPS je Hitze | Dauer | Kosten | beste Zutat (Dauer) | Fusion/Zutat');
     const rows = Object.keys(M).map(function (id) {
@@ -294,7 +294,7 @@
     log('');
     log('## Preise');
     log('Basiswaffen: ' + Object.keys(M).filter(function (id) { return !M[id].from; }).map(function (id) { return M[id].name + ' ' + M[id].price + (M[id].unlock ? ' (ab ' + M[id].unlock + ')' : ''); }).join(', '));
-    log('Geräte: ' + Object.keys(SP.EQUIP).map(function (k) { return SP.EQUIP[k].name + ' ' + SP.EQUIP[k].price.join('/'); }).join(', ') + ', Waffenkühler ' + SP.WCOOL.price + ', Fusion ' + SP.FUSE_FEE[2] + '/' + SP.FUSE_FEE[3]);
+    log('Geräte: ' + Object.keys(SP.EQUIP).map(function (k) { return SP.EQUIP[k].name + ' ' + SP.EQUIP[k].price.join('/'); }).join(', ') + ', Waffenkühler ' + SP.WCOOL.price + ', Fusion kostenlos');
     log('Drops: alle ' + SP.DROP_EVERY.join('–') + ' s');
     return 'tables';
   }

@@ -143,7 +143,7 @@
   }
 
   /* Prüft Verschmelzen, Teilen, Fusion und Zerlegen an einem leeren Inventar, dazu Waffenplätze, Upgrades,
-     Fusionsgebühr, die Handlungen (SP.act), das Attribut Wendigkeit (auch im Flug) und das Laden fremder oder unlesbarer
+     kostenlose Fusion, die Handlungen (SP.act), das Attribut Wendigkeit (auch im Flug) und das Laden fremder oder unlesbarer
      Daten. Die Zahl der Prüfungen wird mitgezählt. */
   function selftest() {
     let s = SP.save, count = 0;
@@ -283,17 +283,17 @@
     clear({ 'laser:1': 1, 'gewehr:1': 1 }, withCo[0]); s.slots[CO] = 'gewehr:1';
     ok('F6 Fusion aus dem Co-Platz', SP.fuse('rail', 1, 'laser:1', 'gewehr:1') === 'rail:1' && s.slots[CO] === 'rail:1');
 
-    /* V4: Fusionsgebühr erst nach gelungener Fusion */
-    const fee = SP.FUSE_FEE[2], realFuse = SP.fuse;
+    /* V4: Fusion kostet nichts – Geld kosten nur die Basiswaffen */
+    const realFuse = SP.fuse;
     clear({ 'laser:1': 1, 'gewehr:1': 1 }); s.credits = 1000;
     SP.fuse = function () { return false; };
     press('fuse', 'rail');
     SP.fuse = realFuse;
-    ok('V4 gescheiterte Fusion kostet nichts', s.credits === 1000 && n('laser:1') === 1 && n('gewehr:1') === 1);
-    s.credits = fee - 1; press('fuse', 'rail');
-    ok('V4 ohne Credits keine Fusion', s.credits === fee - 1 && n('laser:1') === 1 && !n('rail:1'));
-    s.credits = 1000; press('fuse', 'rail');
-    ok('V4 gelungene Fusion kostet genau die Gebühr', s.credits === 1000 - fee && n('rail:1') === 1 && !n('laser:1'));
+    ok('V4 gescheiterte Fusion ändert nichts', s.credits === 1000 && n('laser:1') === 1 && n('gewehr:1') === 1);
+    s.credits = 0; press('fuse', 'rail');
+    ok('V4 Fusion gelingt ohne Credits', s.credits === 0 && n('rail:1') === 1 && !n('laser:1') && !n('gewehr:1'));
+    clear({ 'laser:1': 1, 'gewehr:1': 1, 'streu:1': 1 }); s.credits = 1000; press('fuse', 'rail'); press('fuse', 'prisma');
+    ok('V4 Zweier- und Dreifach-Fusion lassen die Credits unverändert', s.credits === 1000 && n('prisma:1') === 1 && !n('rail:1') && SP.FUSE_FEE === undefined);
 
     /* H: Handlungen (SP.act) – prüfen, ändern, speichern, melden; scheitert eine Handlung, bleibt der Spielstand, wie er war */
     const act = SP.act, snap = function () { return JSON.stringify(SP.save); }, V = s.ships.vanguard;
@@ -325,11 +325,9 @@
     const h6 = act.merge('gewehr:1').key === 'gewehr:2' && act.merge('gewehr:2').why === 'none' && act.split('laser:1').why === 'level' && act.split('gewehr:2').key === 'gewehr:1' && n('gewehr:1') === 2;
     const h7 = act.applyUp('laser:1', 'rate').key === 'laser:1:1:0' && act.applyUp('laser:1:1:0', 'crit').why === 'none' && act.removeUp('laser:1:1:0', 'rate').key === 'laser:1' && s.ups.rate === 1;
     ok('H Verschmelzen, Teilen, Upgrades', h6 && h7);
-    clear({ 'laser:1': 1, 'gewehr:1': 1, 'pistole:1': 1, 'streu:2': 1 }); s.credits = fee - 1; was = snap();
+    clear({ 'laser:1': 1, 'gewehr:1': 1, 'pistole:1': 1, 'streu:2': 1 }); s.credits = 0;
     r = act.fusePair('laser:1', 'gewehr:1');
-    ok('H fusePair ohne Credits lässt Inventar und Credits unverändert', !r.ok && r.why === 'credits' && snap() === was);
-    s.credits = fee; r = act.fusePair('laser:1', 'gewehr:1');
-    ok('H Fusion kostet die Gebühr; falsches Paar und falsche Stufe werden gemeldet', r.ok && r.key === 'rail:1' && r.cost === fee && s.credits === 0 &&
+    ok('H Fusion ist kostenlos und ohne Credits möglich; falsches Paar und falsche Stufe werden gemeldet', r.ok && r.key === 'rail:1' && r.cost === undefined && s.credits === 0 &&
       act.fusePair('rail:1', 'pistole:1').why === 'nofusion' && act.fusePair('rail:1', 'streu:2').why === 'level' && act.fuse('pistole').why === 'nofusion' && act.fuse('sturm').why === 'none' &&
       act.unfuse('rail:1').ok && n('laser:1') === 1 && n('gewehr:1') === 1 && act.unfuse('pistole:1').why === 'none');
     act.setVolume('fx', 3); act.setVolume('music', 0);

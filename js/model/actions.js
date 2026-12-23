@@ -109,14 +109,11 @@
     if (p.lvl < 2) return no('level');
     return SP.split(k) ? done({ key: SP.key(p.id, p.lvl - 1) }) : no('none');
   };
-  /* Fusion mit Gebühr: Die Gebühr wird erst abgebucht, wenn die Fusion gelungen ist; scheitert sie, kostet sie nichts. */
+  /* Fusion kostet keine Credits – Geld kosten nur die Basiswaffen. */
   function fused(id, lvl, ka, kb) {
-    const fee = SP.FUSE_FEE[SP.MODULES[id].from.length];
-    if (!(SP.save.credits >= fee)) return no('credits');
     const nk = SP.fuse(id, lvl, ka, kb);
     if (!nk) return no('none');
-    SP.save.credits -= fee;
-    return done({ key: nk, id: id, lvl: lvl, cost: fee });
+    return done({ key: nk, id: id, lvl: lvl });
   }
   /* Stellt die Fusion id auf der höchsten Stufe her, für die Zutaten vorhanden sind. */
   A.fuse = function (id) {

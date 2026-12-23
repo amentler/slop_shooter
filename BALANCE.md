@@ -298,8 +298,8 @@ Ausgaben bis zum Endzustand:
 | Geräte der Aegis und ihre Aufwertungen | ca. 34.000 |
 | Waffenkühler für fünf Plätze mit Aufwertungen | ca. 10.000 |
 | Ausbau von Vanguard und Corsair unterwegs | ca. 15.000–25.000 |
-| Fusionsgebühren, gekaufte Waffen | ca. 10.000 |
-| Summe | ca. 138.000–156.000 |
+| Gekaufte Basiswaffen (Fusion kostet seit dem Waffenpaket nichts mehr; vorher mit Gebühren ca. 10.000) | ca. 5.000 (geschätzt) |
+| Summe | ca. 133.000–151.000 |
 
 Das geht knapp auf: Wer alles will (auch die Phantom für 5000), muss einzelne Missionen ein weiteres Mal fliegen. Das ist
 gewollt – Geld soll bis zum Schluss etwas bedeuten. Vorher blieben dem guten Spieler nach sechs Missionen rund 20.000 Credits

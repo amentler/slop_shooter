@@ -253,15 +253,15 @@
       /* Fusionsrezepte */
       const fusion = function (n) {
         return '<div class="inv">' + order.filter(function (id) { return SP.MODULES[id].from && SP.MODULES[id].from.length === n; }).map(function (id) {
-          const d = SP.MODULES[id], lvl = SP.fuseLevel(id), fee = SP.FUSE_FEE[n];
+          const d = SP.MODULES[id], lvl = SP.fuseLevel(id);
           const routes = SP.fusionRoutes(id).map(function (r) { return SP.MODULES[r[0]].name + ' + ' + SP.MODULES[r[1]].name; }).join('  oder  ');
-          return '<button class="tile shop' + (lvl ? '' : ' none') + '" style="--tint:' + d.color + '" data-act="fuse" data-arg="' + id + '"' + (lvl && s.credits >= fee ? '' : ' disabled') + ' title="' + d.name + ': ' + routes + '. ' + d.desc + '">' +
-            '<canvas class="wicon" data-k="' + id + ':1" width="96" height="96"></canvas><span class="t-name">' + d.name + '</span><span class="t-price">' + (lvl ? 'Stufe ' + lvl + ' ' + cr(fee) : 'Zutaten fehlen') + '</span></button>';
+          return '<button class="tile shop' + (lvl ? '' : ' none') + '" style="--tint:' + d.color + '" data-act="fuse" data-arg="' + id + '"' + (lvl ? '' : ' disabled') + ' title="' + d.name + ': ' + routes + '. ' + d.desc + '">' +
+            '<canvas class="wicon" data-k="' + id + ':1" width="96" height="96"></canvas><span class="t-name">' + d.name + '</span><span class="t-price">' + (lvl ? 'Stufe ' + lvl + ' möglich' : 'Zutaten fehlen') + '</span></button>';
         }).join('') + '</div>';
       };
-      h += '<h4>Fusion</h4><p class="dim pad">Zwei verschiedene Waffen derselben Stufe verschmelzen zu einer neuen Waffe dieser Stufe (' + cr(SP.FUSE_FEE[2]) + '). Die Zutaten werden verbraucht. ' +
+      h += '<h4>Fusion</h4><p class="dim pad">Zwei verschiedene Waffen derselben Stufe verschmelzen zu einer neuen Waffe dieser Stufe. Fusion kostet nichts – Geld kosten nur die Basiswaffen. Die Zutaten werden verbraucht. ' +
         'Leuchtende Rezepte sind mit dem Inventar gerade möglich; die Zutaten stehen im Hinweistext (Maus darüber halten).</p>' + fusion(2);
-      h += '<h4>Dreifach-Fusion</h4><p class="dim pad">Eine Fusion plus eine dritte Basiswaffe derselben Stufe (' + cr(SP.FUSE_FEE[3]) + ').</p>' + fusion(3);
+      h += '<h4>Dreifach-Fusion</h4><p class="dim pad">Eine Fusion plus eine dritte Basiswaffe derselben Stufe, ebenfalls kostenlos.</p>' + fusion(3);
       return h;
     },
 
@@ -542,13 +542,11 @@
     quit: function () { leave(); UI.show(lastIdx === 'test' ? 'menu' : 'kampagne'); },
     werkstatt: function () { leave(); UI.show('werkstatt'); }
   };
-  /* Fusion mit Gebühr: Die Gebühr wird erst abgebucht, wenn die Fusion gelungen ist; scheitert sie, kostet sie nichts. */
+  /* Fusion kostet keine Credits – Geld kosten nur die Basiswaffen. */
   function fused(id, lvl, ka, kb) {
-    const d = SP.MODULES[id], fee = SP.FUSE_FEE[d.from.length], f = filled();
-    if (!afford(fee)) return false;
+    const d = SP.MODULES[id], f = filled();
     const nk = SP.fuse(id, lvl, ka, kb);
-    if (!nk) { toast('Fusion nicht möglich – es wurde nichts abgebucht'); SP.audio.play('error'); return false; }
-    pay(fee);
+    if (!nk) { toast('Fusion nicht möglich'); SP.audio.play('error'); return false; }
     SP.audio.play('fuse', { delay: 0.12 });
     sel = 'w|' + nk; toast('Fusion erfolgreich: ' + d.name + ' Stufe ' + lvl + emptied(f)); changed();
     return true;
