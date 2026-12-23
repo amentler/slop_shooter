@@ -1,6 +1,6 @@
 # Architekturkonzept
 
-Stand: 23.12.2026, zweite Fassung – gilt für den zusammengeführten Stand `main` (Commit `50e9ab1`) mit Ton, Missionen 4–6, Gelände und den QM-Korrekturen.
+Stand: 23.12.2026, zweite Fassung – gilt für den zusammengeführten Stand `main` (Commit `50e9ab1`) mit Ton, Missionen 4–6, Gelände und den QM-Korrekturen. R0, R1 und R2 sind umgesetzt; Abschnitt 1 beschreibt den Stand davor, der Stand nach R2 steht am Ende der Aufgabe R2.
 Was das Spiel können soll, steht in `SPIELDEFINITION.md`; was umgesetzt und geprüft ist, in `TODO.md`; Effekte in `VFX.md`, Bedienung in `UIUX.md`, Befunde in `QM.md`.
 Diese Datei beschreibt, **wie der Code gebaut ist und gebaut werden soll**, enthält die Aufgabenliste für das Refactoring (R0–R7) und legt fest, wann die Aufgaben aus `VFX.md` und `UIUX.md` laufen dürfen und in welchen Dateien ihre Funktionen dann liegen.
 Der Spielname kommt hier absichtlich nicht vor (er wird geändert, siehe 2.9).
@@ -156,7 +156,7 @@ Reihenfolge = Ladereihenfolge in `index.html`. Eine Datei darf **beim Laden** nu
 | `js/model/inventory.js` | Inventar, Waffenplätze, Verschmelzen, Teilen, Fusion, Zerlegen, Upgrades ein-/ausbauen – ohne Credits, ohne Speichern. | `invCount … removeUp` (Namen wie bisher) |
 | `js/model/actions.js` | Alle Vorgänge, die den Spielstand ändern, als abgeschlossene Handlungen: prüfen, ändern, speichern, melden. | `act.*`, `commit` |
 | `js/audio.js` | Ton und Musik. Bleibt eine Datei und bleibt, wo sie ist. Liest die Lautstärke aus dem Spielstand, schreibt nie hinein. | `audio.*` |
-| `js/gfx/shapes.js` | Zeichen-Grundlagen: Silhouetten aller Schiffe, Gegner und Bosse, `sym`, `star`, `poly`, `neon`, Körper mit Füllung, Schiff, Upgrade-Icon. Nutzbar von Engine und UI. | `gfx.SHAPES, gfx.poly, gfx.neon, gfx.drawBody, gfx.drawShip, gfx.drawUpIcon` |
+| `js/gfx/shapes.js` | Zeichen-Grundlagen: Silhouetten aller Schiffe, Gegner und Bosse, `sym`, `star`, `poly`, `neon`, Körper mit Füllung, Schiff, Upgrade-Icon. Nutzbar von Engine und UI. Legt als erste Grafikdatei `SP.gfx` und `SP.gfx.view` an. | `gfx.view, gfx.SHAPES, gfx.poly, gfx.neon, gfx.drawBody, gfx.drawShip, gfx.drawUpIcon` |
 | `js/gfx/textures.js` | Vorgerenderte Kacheln und Sprites mit festem Zufallsstartwert: `texCanvas`, `seeded`, `hullPattern`, `rockSprite`; später Texturvorrat und Gegner-Sprites. | `gfx.TEX, gfx.buildTextures, gfx.buildSprites` |
 | `js/gfx/shots.js` | Aussehen von Geschossen und Strahlen, Waffen-Icon. | `gfx.drawShot, gfx.drawBeam, gfx.drawWeaponIcon` |
 | `js/gfx/fx.js` | Effekte ohne Einfluss auf das Spiel: Partikel, Ringe, Texte, Erschütterung, Banner, Explosionsstufen, Zeitplan für Abfolgen; Qualitätsstufe und Obergrenzen; Prüfhilfe `demo`. | `fx.*` |
@@ -164,13 +164,13 @@ Reihenfolge = Ladereihenfolge in `index.html`. Eine Datei darf **beim Laden** nu
 | `js/gfx/terrain.js` | Gelände zeichnen: `drawRock`, `drawGang`, `drawSlab`, `drawTerrain`, `drawSolid`. | `gfx.drawTerrain, gfx.drawSolid` |
 | `js/gfx/enemies.js` | Gegner und Bosse zeichnen: Grundkörper, Zusatzzeichnung je Typ (`enemyDraw`, `shieldArc`), Warnlinien der Bosse. | `gfx.drawEnemies` |
 | `js/gfx/render.js` | Leinwand und Größe, Szene in fester, benannter Ebenenfolge, Spieler, Drops, Bloom. | `gfx.init, gfx.resize, gfx.render, gfx.view, gfx.layers` |
-| `js/game/core.js` | Missionszustand, Start/Stopp/Pause, Bildschleife, Eingabe, Zeitraffer, Einstellungen des Testgeländes. | `game.*` (öffentliche Befehle) |
+| `js/game/core.js` | Missionszustand, Start/Stopp/Pause, Bildschleife, Eingabe, Zeitraffer, Einstellungen des Testgeländes; bis R4 auch Simulations-Pilot und Effekt-Prüfhilfen. | `game.*` (öffentliche Befehle), `game.S`, `game.sys` |
 | `js/game/combat.js` | Spieler, Energie, Hitze, Feuern, Geschosse, Flugbahnen, Treffer, Schaden, Drops, Skills, Wingmen. | `game.sys.*`, `game.SKILLS` |
 | `js/game/enemies.js` | Wellen, Erzeugen, Bewegung und Feuer aller Gegnertypen (`enemyAI`, `splitEnemy`), Gegnergeschosse (`eShot`, `fan`). | `game.sys.*`, `game.AI, game.FIRE` |
 | `js/game/bosses.js` | Bosse: `spawnBoss`, `burst`, `bossAI` aller sechs, `bossPhase`, `lances`. | `game.BOSS_AI` |
 | `js/game/terrain.js` | Gelände als Spielregel: `initTerrain`, `startTerrain`, `spawnRock`, `updateTerrain`, `addGun`, Kollision (`terrainHit`, `terrainRay`, `pbTerrain`, `ebTerrain`, `terrainPush`, `gangEdge`, `terrainBusy`). | `game.sys.*` |
 | `js/ui/shell.js` | Bildschirmwechsel, Hinweis-Einblendung, Aktionsverteiler (`data-act`), Pause- und Missionsende-Fenster, HTML-Helfer. | `ui.init, ui.show, ui.render, ui.start, ui.select, ui.toast, ui.actions, ui.views` |
-| `js/ui/hud.js` | HUD im Flug: Balken, Waffenschalter, Bossbalken, Skill-Knopf. | – (hört auf Ereignisse) |
+| `js/ui/hud.js` | HUD im Flug: Balken, Waffenschalter, Bossbalken, Skill-Knopf. | – (hört auf Ereignisse; bis R4 über `game.sys.hud`, `game.sys.weaponButtons`) |
 | `js/ui/views.js` | Ansichten Kampagne, Hangar, Spielstand (mit Lautstärke und Bloom) und ihre Aktionen. | trägt sich in `ui.views`/`ui.actions` ein |
 | `js/ui/workshop.js` | Werkstatt: Waffenplätze, Inventar, Details, Kauf, Rezepte, Ziehen-und-Ablegen. | ebenso |
 | `js/ui/testpanel.js` | Seitenleiste des Testgeländes. | ebenso |
@@ -284,7 +284,7 @@ R0 ─┬─ R1 ─┬─ R2 ─┬─ R6 ─┐
 |---|---|---|---|
 | R0 | Prüfwerkzeug und Vergleichswerte (läuft) | `tools/*`, `js/main.js`, `.gitignore` | R7 |
 | R1 | Daten und Modell aufteilen, Gerüst anlegen | `js/data.js`→`js/data/*`, `js/save.js`→`js/model/*`, `js/core.js`, alle Zieldateien als Gerüst, `index.html`, `js/main.js`; verschiebt `game.js` und `ui.js` | R7, Arbeit nur in `js/audio.js` |
-| R2 | Engine und Grafik aufteilen | `js/game/*`, `js/gfx/*`, `js/ui/hud.js`, eine Stelle in `js/main.js` | R3, R7 |
+| R2 | Engine und Grafik aufteilen (erledigt) | `js/game/*`, `js/gfx/*`, `js/ui/hud.js`, eine Stelle in `js/main.js` | R3, R7 |
 | R3 | Oberfläche aufteilen, Handlungen benutzen | `js/ui/shell.js`, `views.js`, `workshop.js`, `testpanel.js`, eine Funktion in `js/audio.js` | R2, R7 |
 | R4 | Schnittstelle Engine–Oberfläche umstellen | `js/game/core.js`, `js/ui/*`, `js/dev.js`, `js/main.js` | R6, R7 |
 | R5 | Spielwerte und Verhalten der Engine in Daten und Tabellen | `js/game/*`, `js/data/balance.js`, `ships.js`, `world.js`, `levels.js` | VFX 7, 3, 8; UI A1–A3, A5, A6; nicht mit VFX 1, 2, 4, 5, 6 |
@@ -346,7 +346,7 @@ Für alle R-Aufgaben gilt: Das Verhalten des Spiels ändert sich nicht (Ausnahme
 
 ---
 
-### R2 – Engine und Grafik aufteilen
+### R2 – Engine und Grafik aufteilen (erledigt)
 
 **Ziel:** Der Inhalt von `js/game/core.js` ist nach 2.2 auf `game/*`, `gfx/*` und `ui/hud.js` verteilt; Simulation, Zeichnen, Effekte, Gelände, Gegner und Bosse sind getrennt bearbeitbar; die Engine schreibt den Spielstand nur noch über `SP.act`.
 
@@ -381,6 +381,18 @@ Für alle R-Aufgaben gilt: Das Verhalten des Spiels ändert sich nicht (Ausnahme
 **Abnahme:** Standardprüfung `OK`; Fingerabdruck unverändert; nach den Teilschritten 2 und 3 Zeitraffer-Titel ohne `ABWEICHUNG`, nach Teilschritt 4 gegen die erneuerte `soll.txt`; Bilder von Mission 1 (Zeitraffer 20 s), einer Gelände-Mission (Gang, Meteoriten, Plattform je ein Bild), Testgelände und Werkstatt ohne sichtbaren Unterschied zu vorher; `?audiotest=1` meldet `AUDIOTEST OK`; keine Datei in `js/game/` und `js/gfx/` über 400 Zeilen; `document.` kommt in `js/game/*` nur in `core.js` vor (Leinwand, Tastatur, Sichtbarkeit) – das Erzeugen von Textur-Leinwänden liegt in `gfx/textures.js`; `SP.save` wird in `js/game/*` und `js/gfx/*` nur gelesen.
 
 **Abhängigkeiten:** R1. Vor dem Abzweigen muss alles in `main` sein, was andere an der Engine ändern.
+
+**Stand nach der Umsetzung (R2 erledigt)** – Abweichungen vom Plan oben, die spätere Aufgaben kennen müssen:
+- **Namensraum und Maße:** `js/gfx/shapes.js` legt als erste Grafikdatei `SP.gfx` und `SP.gfx.view` (`W`, `H`, `scale`, `cssScale`, `bot` = Höhe des Knopfstreifens) an; `gfx.resize` (`render.js`) hält die Werte aktuell. `js/game/core.js` legt `SP.game`, `SP.game.S` und `SP.game.sys` an.
+- **Brücke Engine → HUD:** `js/ui/hud.js` trägt `hud` und `weaponButtons` in `SP.game.sys` ein; die Engine ruft sie dort auf. R4 ersetzt das durch die Ereignisse `hud` und `weapons`. `hud.js` liest dafür noch `SP.game.S`.
+- **Tabellen der Engine:** `SP.game.AI` (neue Bewegungsarten), `SP.game.BOSS_AI`, `SP.game.LANCE`, `SP.game.ROCK_HIT` (die beiden letzten liest auch `gfx/*`). Die vier alten Bewegungsarten stehen als `if`-Kette in `updateEnemies` (`game/enemies.js`) – R5.
+- **Schritte der Simulation:** `update` in `core.js` ruft der Reihe nach `sys.updateWaves`, `updateTerrain`, `updateDropTimer`, `bossCheck`, (Pilot), `updatePlayer`, `updateBlasts`, `updateShots`, `updateEnemies`, `updateEnemyShots`, `updateDrops`. Die Reihenfolge bestimmt die Folge der Zufallszahlen und darf nicht geändert werden.
+- **Effekte:** `js/gfx/fx.js` war schon gefüllt (Partikelsystem). Neu ist dort nur `fx.text`. Die Listen `texts`, `shake` und `banner` liegen weiter am Missionszustand, werden in `core.js` (`update`) fortgeschrieben und in `render.js` gezeichnet; `game/*` setzt `S.shake` und `S.banner` noch direkt (R6: `fx.shake`, `fx.banner`).
+- **Zufall (Teilschritt 4):** `game/*` benutzt `SP.rng` bzw. `SP.util.rand`. `?seed=` setzt weiterhin `SP.rng` **und** `Math.random` auf denselben Generator, weil `rollWeaponDrop` (`model/catalog.js`) bis R5 Punkt 4 `Math.random` benutzt. Die Zeitraffer-Titel haben sich deshalb **nicht** geändert, `tools/soll.txt` wurde nicht erneuert. Sobald R5 Punkt 4 erledigt ist, kann `seed` nur noch `SP.rng` setzen (dann ändern sich die Titel nicht, solange `gfx/*` im Zeitraffer keinen Zufall zieht).
+- **Nicht entfernt:** `G.isPaused` (benutzt von `tools/qm/qm_ui.js`) und `G.isTest` (eingefrorene Schnittstelle während R3) – R4.
+- **Dateigrößen:** `js/game/combat.js` (rund 520 Zeilen) und `js/game/core.js` (rund 410) liegen über der Grenze von 400, weil seit dem Plan aufladende Waffen, Scharfschützengewehr, Simulations-Pilot (`pilotStep`, `pilotCost`) und die Effekt-Prüfhilfen (`G.fxDemo`, `G.fxBench`) dazugekommen sind. Vorschlag für R4 (dort darf `index.html`/`dev.js` geändert werden): Pilot und Effekt-Prüfhilfen nach `js/dev.js` oder in eine eigene Datei `js/game/pilot.js`, Drops (`dropCoins`, `dropPickup`, `applyPickup`, `updateDropTimer`, `updateDrops`) in eine eigene Datei `js/game/drops.js`. `js/gfx/fx.js` hat rund 700 Zeilen (Aufteilung: R6).
+- **Raketen:** Die Reste (`b.rocket`, `vmax`, `g.rakete`-Zweige in `drawShot`, `fx.rocketTrail`) sind aus `game/*` und `gfx/*` entfernt. `w.rocket` wird noch in `js/model/stats.js` gesetzt und in `js/audio.js` (`shotKind`) gelesen – ohne Wirkung, außerhalb von R2.
+- **Selbsttest:** Die Prüfung „K Flug: Laserkanone entlädt sich als kurzer Strahl, Nova-Salve rundum, Geschosshagel als Salve" (`js/main.js`) schlägt ohne festen Zufall gelegentlich fehl – auch auf dem Stand vor R2 (4 von 10 Läufen). Sie zählt Geschosse je Bild, während zufällig gestreute Schüsse im selben Bild treffen können. Zu beheben von der QM (fester Zufall im Selbsttest oder leeres Feld).
 
 ---
 
