@@ -1,0 +1,149 @@
+/* Waffen der Gegner: Spielerwaffen an Gegnern und Bossen (Werte: SP.ARMS), angekündigte Strahlen und Linien (S.ebeams),
+   Beute der Träger, Elitegegner.
+   Jeder Schuss läuft über sys.eShot, jeder Strahl über sys.eBeam – beide werden vorher angekündigt. */
+(function () {
+  'use strict';
+  const SP = window.SP, G = SP.game, sys = G.sys, FX = SP.fx, V = SP.gfx.view, W = V.W, A = SP.ARMS;
+  const TAU = Math.PI * 2, rand = SP.util.rand;
+  const wrap = function (a) { while (a > Math.PI) a -= TAU; while (a < -Math.PI) a += TAU; return a; };
+  const turn = function (a, to, max) { return a + Math.max(-max, Math.min(max, wrap(to - a))); };
+
+  /* ---------- Waffe eines Gegners ---------- */
+  function kindOf(w) { return w.charge ? 'charge' : w.form === 'beam' ? 'beam' : w.form === 'flame' ? 'flame' : w.tg.gewehr ? 'aim' : w.form === 'orb' ? 'orb' : 'bullet'; }
+  function armOf(key) { const w = SP.buildWeapon(key); return { key: key, w: w, kind: kindOf(w), hit: hitOf(w), a: Math.PI / 2, t: 0, k: 0, n: 0, nt: 0 }; }
+  /* Gibt e die Waffe key (id:stufe). Eigenes Feuer des Typs entfällt dann. */
+  function arm(e, key) {
+    e.arm = armOf(key); e.arm.t = A.every[e.arm.kind] * rand(0.25, 0.7);
+    const m = A.mount[e.type] || [0, e.r * 0.5]; e.arm.mx = m[0]; e.arm.my = m[1];
+    return e;
+  }
+  /* Bewaffnung nach der Tabelle der Mission (SP.ARMS.carry); ein Elitegegner trägt immer etwas. */
+  function armRoll(e, elite) {
+    const row = A.carry[G.S.idx] && A.carry[G.S.idx][e.type];
+    if (elite) makeElite(e);
+    if (row && (elite || SP.rng() < row[0])) arm(e, row[1 + Math.floor(SP.rng() * (row.length - 1))]);
+    return e;
+  }
+  function makeElite(e) { const E = A.elite; e.elite = true; e.r *= E.size; e.hp = e.maxhp = e.hp * E.hp; return e; }
+  /* Wirkung der Waffe w auf das Schiff (Feld hit: { push, stun, root }), nach Waffe oder Zutat; ohne Eintrag keine. */
+  function hitOf(w) { const H = A.hit; if (SP.has(H, w.id)) return H[w.id]; for (const b in w.tg) if (SP.has(H, b)) return H[b]; return undefined; }
+  const dmgOf = function (w, kind) { return A.dmg[kind === 'aim' ? 'bullet' : kind] * (1 + A.perLvl * (w.lvl - 1)); };
+
+  /* Eine Salve der Waffe w von (x, y) in Richtung a: Aussehen und Art wie beim Spieler, Zahl, Tempo und Schaden nach SP.ARMS.
+     o: n Geschosse, arc Fächer, sp Tempo, r Radius. */
+  function salvo(w, x, y, a, o) {
+    o = o || {};
+    const kind = kindOf(w), n = o.n || Math.min(A.most, w.count), arc = o.arc !== undefined ? o.arc : n > 1 ? Math.min(1.7, Math.max(w.arc, 0.2 * (n - 1))) : 0;
+    const sp = (o.sp || A.speed[kind] || 170) * (1 + 0.1 * (G.S.idx | 0)), base = { bullet: 4, aim: 4, orb: 6.5, flame: 6, charge: 9, beam: 5 }[kind];
+    for (let i = 0; i < n; i++) {
+      const b = sys.eShot(x, y, a + (n > 1 ? (i / (n - 1) - 0.5) * arc : 0) + (kind === 'flame' ? rand(-0.07, 0.07) : 0), sp, { r: o.r || (kind === 'charge' && n > 1 ? 5.5 : base), dmg: dmgOf(w, kind), color: w.color });
+      b.arm = w; b.form = kind === 'orb' || (w.form === 'orb') ? 'orb' : kind === 'flame' ? 'flame' : 'bullet'; b.tg = w.tg; b.c2 = w.c2; b.c3 = w.c3; b.rb = w.rb; b.ph = i * 1.7; b.age = 0; b.hit = o.hit || hitOf(w);
+      if (w.wave) b.wave = 16;
+      if (w.homing) { b.homing = 0.75; b.lead = 1.5; }   // lenkt schwach und nur kurz
+      if (kind === 'flame') b.life = b.max = 0.8;
+    }
+  }
+  /* ---------- Strahlen, Lichtbögen, Fäden und Warnlinien ----------
+     Strecke ab (x, y) in Richtung a mit Länge len. warn Sekunden Ankündigung (harmlos), dann fire Sekunden gefährlich
+     (Schaden dmg innerhalb half). style: 'beam' (Spielerstrahl w) · 'arc' Lichtbogen · 'thread' Faden · 'mark' nur Warnung.
+     at(b, dt) führt Ursprung und Richtung nach; liefert sie false oder ist src tot, endet die Strecke. */
+  function eBeam(o) {
+    const b = Object.assign({ x: 0, y: 0, a: Math.PI / 2, len: V.H + 200, half: 7, warn: A.tele.beam, fire: A.beamFire, t: 0, dmg: A.dmg.beam, style: 'beam', color: '#ff2e5e', src: null, at: null }, o);
+    if (b.w) { b.color = b.w.color; if (!o.dmg) b.dmg = dmgOf(b.w, 'beam'); if (!o.hit) b.hit = hitOf(b.w); if (!o.half) b.half = Math.min(A.beamMax, 4 * b.w.width + 2); }
+    G.S.ebeams.push(b); return b;
+  }
+  const hot = function (b) { return b.t >= b.warn && b.fire > 0; };
+  /* Trifft der Punkt (x, y) mit Radius r die Strecke b? */
+  function onBeam(b, x, y, r) {
+    const dx = x - b.x, dy = y - b.y, ux = Math.cos(b.a), uy = Math.sin(b.a), al = dx * ux + dy * uy;
+    return al > -r && al < b.len + r && Math.abs(dx * uy - dy * ux) < b.half + r;
+  }
+  function updateBeams(dt) {
+    const S = G.S, p = S.p;
+    for (const b of S.ebeams) {
+      const was = hot(b);
+      b.t += dt;
+      if (b.t >= b.warn + b.fire || (b.src && b.src.dead) || (b.at && b.at(b, dt) === false)) { b.dead = true; continue; }
+      if (b.style === 'beam') b.len = Math.min(V.H + 200, sys.terrainRay(b.x, b.y, Math.cos(b.a), Math.sin(b.a), V.H + 200));
+      if (!hot(b)) continue;
+      if (!was && b.style === 'beam') { S.shake = Math.max(S.shake, 3); }
+      if (!p.dead && onBeam(b, p.x, p.y, 5)) sys.hurt(b.dmg * S.L.dmgMul, b);
+    }
+    if (S.ebeams.length) S.ebeams = S.ebeams.filter(sys.alive);
+  }
+  /* Strahlfächer der Waffe w: bis zu drei Strahlen; of() liefert [x, y, Winkel] und wird bis zum Einrasten nachgeführt. */
+  function beams(src, w, of, o) {
+    o = o || {};
+    const n = o.n || Math.min(3, w.count), arc = n > 1 ? Math.max(0.5, w.arc) : 0;
+    for (let i = 0; i < n; i++) {
+      const off = n > 1 ? (i / (n - 1) - 0.5) * arc : 0, q = of();
+      const b = eBeam(Object.assign({ w: w, src: src, x: q[0], y: q[1], a: q[2] + off }, o.beam));
+      b.at = function (b) { const q = of(b); b.x = q[0]; b.y = q[1]; if (b.t < b.warn * A.lock || o.sweep) b.a = q[2] + off; };
+    }
+  }
+
+  /* ---------- Träger: laden, einrasten, feuern ---------- */
+  function updateArm(e, dt) {
+    const S = G.S, m = e.arm, p = S.p, T = A.tele[m.kind];
+    m.x = e.x + m.mx; m.y = e.y + m.my;
+    const aim = e.type === 'geschuetz' ? e.ang : sys.aimFrom(m.x, m.y);
+    if (m.n > 0) {   // laufende Salve
+      m.nt -= dt;
+      if (m.nt <= 0) { m.n--; m.nt = m.gap; salvo(m.w, m.x + Math.cos(m.a) * 10, m.y + Math.sin(m.a) * 10, m.a, m.o); free(e); }
+      return;
+    }
+    if (m.k === 0) {
+      m.t -= dt; if (!p.dead) m.a = turn(m.a, aim, 3 * dt);
+      if (m.t > 0 || e.block || S.test || p.dead || e.y < 14 || e.y > V.H * 0.62 || S.over) return;
+      m.k = 0.001;
+      const q = e.def.solid ? 26 : 14;   // Geschütz: Strahl beginnt außerhalb des Sockels
+      if (m.kind === 'beam') beams(e, m.w, function () { return [m.x + Math.cos(m.a) * q, m.y + Math.sin(m.a) * q, m.a]; });
+      return;
+    }
+    m.k = Math.min(1, m.k + dt / T);   // Ankündigung läuft: m.k = 0..1
+    if (m.k < A.lock && !p.dead) m.a = turn(m.a, aim, 2.4 * dt);
+    if (m.k < 1) return;
+    m.k = 0; m.t = A.every[m.kind] * rand(0.85, 1.15) * (e.elite ? A.elite.every : 1);
+    if (m.kind === 'beam') return;   // der Strahl selbst läuft in S.ebeams
+    m.o = {}; m.gap = 0.1; m.nt = 0;
+    m.n = m.kind === 'flame' ? 9 : m.kind === 'charge' && m.w.salvo > 1 ? 4 : m.w.tg.kanone && m.w.count < 3 ? 3 : 1;
+    if (m.kind === 'flame') { m.gap = 0.055; m.o = { n: Math.min(3, m.w.count) }; }
+    if (m.kind === 'charge') m.o = { n: Math.min(8, m.w.count) };
+  }
+  function free(e) { if (e.def.solid) G.S.eb[G.S.eb.length - 1].free = 0.25; }   // Geschütz: kurz frei vom eigenen Sockel
+  /* Besondere Flugbahnen der Gegnergeschosse (Wellenbahn, schwache Zielsuche, kurze Flammen) */
+  function steer(b, dt) {
+    const p = G.S.p, sp = Math.sqrt(b.vx * b.vx + b.vy * b.vy) || 1;
+    if (b.homing && b.age < b.lead && !p.dead) { const a = turn(Math.atan2(b.vy, b.vx), Math.atan2(p.y - b.y, p.x - b.x), b.homing * dt); b.vx = Math.cos(a) * sp; b.vy = Math.sin(a) * sp; }
+    if (b.wave) { const d = (Math.sin(6 * (b.age + dt)) - Math.sin(6 * b.age)) * b.wave; b.x += -b.vy / sp * d; b.y += b.vx / sp * d; }
+    b.age += dt;
+    if (b.max) { b.life -= dt; if (b.life <= 0) b.dead = true; }
+  }
+
+  /* ---------- Beute ---------- */
+  function dropArm(key, x, y) {
+    const S = G.S, w = SP.gegnerDrop(key, S.idx + 1);
+    if (!w) return false;
+    S.pickups.push({ type: 'weapon', w: w, x: Math.max(20, Math.min(W - 20, x)), y: Math.max(20, y), t: 0 });
+    return true;
+  }
+  /* Beim Abschuss eines Trägers (kill in combat.js): lässt er seine Waffe fallen, zählt das als großer Drop (S.dropT läuft neu). */
+  function armLoot(e) {
+    const S = G.S;
+    if (S.test) return false;
+    if (e.boss) {
+      const ks = A.boss[e.type].slice(), n = Math.min(A.bossMost, ks.length);
+      for (let i = 0; i < n; i++) dropArm(ks.splice(i ? Math.floor(SP.rng() * ks.length) : 0, 1)[0], e.x + (i - (n - 1) / 2) * 60, Math.min(V.H - V.bot - 40, e.y + 30));
+      return true;
+    }
+    if (!e.arm || e.y < 14 || e.y > V.H - 100) return false;
+    const q = e.elite ? A.drop.elite : e.def.r >= A.big ? A.drop.gross : A.drop.klein;
+    if (S.t - (S.armT === undefined ? -99 : S.armT) < A.gap && !e.elite) return false;
+    if (SP.rng() >= (S.dropT <= 0 ? Math.max(q, 0.35) : q) || !dropArm(e.arm.key, e.x, e.y)) return false;
+    S.armT = S.t; S.dropT = rand(SP.DROP_EVERY[0], SP.DROP_EVERY[1]);
+    return true;
+  }
+
+  Object.assign(sys, { arm: arm, armOf: armOf, armRoll: armRoll, armKind: kindOf, updateArm: updateArm, salvo: salvo, eBeam: eBeam, beams: beams, beamHot: hot, onBeam: onBeam,
+    updateBeams: updateBeams, steerEnemyShot: steer, armLoot: armLoot, hitOf: hitOf, turn: turn, wrapA: wrap });
+})();

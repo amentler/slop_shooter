@@ -168,7 +168,7 @@
   /* Waffen-Drops: chance = Anteil an allen Drops. lvl = Stufenverteilung je Mission (Zeile 1 = Mission 1): Gewichte für
      Stufe 1, 2, 3, … Die Tabelle reicht bis Mission 10; spätere Missionen nutzen die letzte Zeile. Stufe 10 droppt nie –
      sie entsteht nur durch Verschmelzen. Rechnung dazu: BALANCE.md, Abschnitt „Waffenkurve". */
-  SP.WEAPON_DROP = { chance: 0.5, lvl: [
+  SP.WEAPON_DROP = { chance: 0.15, lvl: [
     [1],                              //  1: nur Stufe 1
     [1],                              //  2: nur Stufe 1
     [6, 4],                           //  3: Stufe 1–2

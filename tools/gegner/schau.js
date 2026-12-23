@@ -1,0 +1,113 @@
+/* Gegnerschau: lädt das echte Spiel in einen Rahmen (mit Entwicklerparameter, also ohne Speichern) und macht Standbilder.
+   Modi (Parameter m):
+     blatt  alle Gegner und Bosse farbig auf einem Blatt              &nur=boss|klein   &t=2.3 (Zeitpunkt der Bewegung)   &vx=60 (Schräglage)
+     riss   dasselbe als schwarze Schattenrisse auf hellem Grund
+     flug   Standbild aus dem Flug bei 390 × 844                       &was=goliath | jaeger,panzer,…   &sim=8 (Sekunden)   &hp=0.5   &mis=0
+            &mods=laser:3,streu (eigene Bewaffnung; ohne: keine)       &seed=1
+     mess   Bildzeiten: &mis=2&ab=60&bilder=600&mods=…  (Zeitraffer bis ab, dann Bilder rechnen und zeichnen)
+   Der Seitentitel nennt am Ende „SCHAU OK …“. */
+(function () {
+  'use strict';
+  const q = new URLSearchParams(location.search), fr = document.getElementById('g'), m = q.get('m') || 'blatt';
+  let win, SP;
+  function seed(n) {
+    let a = n >>> 0;
+    win.Math.random = function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  }
+  function weapons() {
+    (q.get('mods') || '').split(',').filter(Boolean).forEach(function (t, i) { const p = t.split(':'); SP.save.slots[i] = SP.invAdd(p[0], +p[1] || 1, 1); });
+    if (q.get('mods')) { SP.fixSlots(); SP.fitSlots(); }
+  }
+  function empty(idx) {
+    const s = SP.save;
+    if (q.get('ship') && !s.ships[q.get('ship')]) SP.newShip(q.get('ship'));
+    if (q.get('ship')) s.ship = q.get('ship');
+    weapons();
+    SP.ui.actions.start(idx);
+    const D = SP.game.dev(), S = D.S;
+    S.queue.length = 0; S.qi = 0; S.terQ = []; S.dropT = S.smallT = 1e9; S.banner = null; S.bossSpawned = true;
+    if (!q.get('mods')) S.weapons = [];
+    return D;
+  }
+  function boss(D, id) {
+    const S = D.S; S.L = Object.assign({}, S.L, { boss: id }); SP.game.sys.spawnBoss(); S.banner = null;
+    return S.boss;
+  }
+  function sheet(black) {
+    const nur = q.get('nur'), bosses = Object.keys(SP.BOSSES), small = Object.keys(SP.ENEMIES);
+    const D = empty(0), S = D.S, T = +q.get('t') || 2.3, K = +q.get('k') || 1.6, cells = [];
+    if (nur !== 'klein') bosses.forEach(function (id) { cells.push([id, 230, 270]); });
+    if (nur !== 'boss') small.forEach(function (id) { cells.push([id, 92, 100]); });
+    const wide = +q.get('w') || 690; let x = 0, y = 0, row = 0;
+    const list = [];
+    cells.forEach(function (c) { if (x + c[1] > wide) { x = 0; y += row; row = 0; } list.push([c[0], x + c[1] / 2, y + c[2] / 2, c[1], c[2]]); x += c[1]; row = Math.max(row, c[2]); });
+    const H = y + row, cv = document.createElement('canvas'); cv.width = wide * K; cv.height = H * K;
+    const c = cv.getContext('2d'); c.scale(K, K);
+    S.enemies.length = 0;
+    list.forEach(function (o) {
+      let e;
+      if (SP.has(SP.BOSSES, o[0])) {
+        e = boss(D, o[0]); e.y = 200; e.x = 200; e.hp = e.maxhp * (+q.get('hp') || 1);
+        for (let i = 0; i < T * 60; i++) { S.p.inv = 1; S.enemies = [e]; D.update(1 / 60); }
+        S.eb.length = 0; S.ebeams.length = 0;
+      } else {
+        e = SP.game.sys.spawnEnemy(o[0], 200, 160); e.host = { x: 200, y: 160 }; e.ox = e.oy = 0; e.mode = 0;
+        if (e.def.ai !== 'mine' && e.def.ai !== 'lance') { const n = Math.min(T, 1.6) * 60; for (let i = 0; i < n; i++) { S.p.inv = 1; S.enemies = [e]; D.update(1 / 60); } }
+        e.dead = false; e.x = 200; e.y = 160;
+        if (q.get('vx')) { e.mvx = +q.get('vx'); e.bank = +q.get('vx') / 100; }
+      }
+      e.flash = 0; e.hp = Math.max(e.hp, 1);
+      e.sx = o[1]; e.sy = o[2] + (e.boss ? (e.type === 'leviathan' ? 60 : 10) : -6); o.push(e);
+    });
+    c.fillStyle = black ? 'rgba(0,0,0,0)' : '#03040b'; if (!black) c.fillRect(0, 0, wide, H);
+    list.forEach(function (o) {
+      const e = o[5];
+      c.save(); c.beginPath(); c.rect(o[1] - o[3] / 2, o[2] - o[4] / 2, o[3], o[4]); c.clip();
+      c.translate(e.sx - e.x, e.sy - e.y); S.enemies = [e]; S.eb = [];
+      SP.gfx.drawEnemies(c, S.t); c.restore();
+    });
+    if (black) {   // Deckung ab einem Drittel wird schwarz, Lichthöfe fallen weg
+      const im = c.getImageData(0, 0, cv.width, cv.height), d = im.data;
+      for (let i = 0; i < d.length; i += 4) { const on = d[i + 3] > 110; d[i] = d[i + 1] = d[i + 2] = on ? 0 : 235; d[i + 3] = 255; }
+      c.putImageData(im, 0, 0);
+    }
+    c.fillStyle = black ? '#555' : '#9fb4d8'; c.font = '10px system-ui'; c.textAlign = 'center';
+    list.forEach(function (o) { const d = SP.BOSSES[o[0]] || SP.ENEMIES[o[0]]; c.fillText(d.name, o[1], o[2] + o[4] / 2 - 5); });
+    SP.game.stop(); fr.remove(); cv.style.width = '100%'; document.body.appendChild(cv);
+    return cells.length + ' Körper';
+  }
+  function flight() {
+    seed(+q.get('seed') || 1);
+    const idx = +q.get('mis') || 0, D = empty(idx), S = D.S, sec = +q.get('sim') || 6, ids = (q.get('was') || 'goliath').split(',');
+    let b = null;
+    ids.forEach(function (id, i) {
+      if (SP.has(SP.BOSSES, id)) { b = boss(D, id); if (q.get('hp')) b.hp = b.maxhp * +q.get('hp'); }
+      else SP.game.sys.spawnEnemy(id, 400 * (i + 0.5) / ids.length, +q.get('y') || 40 + 60 * (i % 3));
+    });
+    const keep = +q.get('hp');
+    for (let i = 0; i < sec * 60 && !S.ended; i++) {
+      S.p.inv = 1; if (b && keep) b.hp = b.maxhp * keep;
+      S.p.tx = 200 + Math.sin(S.t * 0.8) * 120;
+      SP.fx.mute(i < sec * 60 - 150); D.update(1 / 60);
+    }
+    S.p.inv = 0; S.banner = null; SP.gfx.render(); SP.game.sys.hud(true); SP.game.setPaused(true);
+    win.document.getElementById('overlay').style.display = 'none';
+    return ids.join() + ' t=' + S.t.toFixed(1) + ' Geschosse ' + S.eb.length + ' Gegner ' + S.enemies.length;
+  }
+  function measure() {
+    seed(+q.get('seed') || 1); weapons();
+    if (q.get('ship')) { if (!SP.save.ships[q.get('ship')]) SP.newShip(q.get('ship')); SP.save.ship = q.get('ship'); weapons(); }
+    SP.game.start(+q.get('mis') || 0);
+    const S = SP.game.dev().S; if (q.get('ohne')) S.weapons = [];
+    SP.game.simulate(+q.get('ab') || 60, 1);
+    const r = SP.game.fxBench(+q.get('bilder') || 600, 0);
+    r.gegner = S.enemies.length; r.eb = S.eb.length; return JSON.stringify(r);
+  }
+  function run() {
+    win = fr.contentWindow; SP = win.SP;
+    let t;
+    try { t = 'OK ' + (m === 'riss' ? sheet(true) : m === 'flug' ? flight() : m === 'mess' ? measure() : sheet(false)); } catch (e) { t = 'FEHLER ' + e.message + ' ' + (e.stack || ''); }
+    document.title = 'SCHAU ' + t;
+  }
+  if (fr.contentWindow && fr.contentWindow.SP && fr.contentDocument.readyState === 'complete') run(); else fr.addEventListener('load', run);
+})();

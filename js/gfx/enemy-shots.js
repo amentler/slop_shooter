@@ -1,0 +1,143 @@
+/* Gegnergeschosse, angekündigte Strahlen, Lichtbögen, Fäden (S.ebeams) und die an Gegnern montierten Waffen.
+   Lesbarkeit vor Schmuck: jedes Gegnergeschoss hat einen dunklen Hof, eine kräftige Farbkante und einen weißen Kern. Die Form
+   verrät die Art: Pfeil = gezielt · Tropfen = Fächer und Vorhang · Kristall = schwere Wand · Ring = Sonar · Kugel = übrige.
+   Geschosse aus Spielerwaffen sehen aus wie beim Spieler, tragen aber zusätzlich den feindlichen Rand.
+   Angriffe mit Wirkung (Feld hit) tragen ein Zeichen in eigener Farbe (EFFECT): stoßend · betäubend · festhaltend. */
+(function () {
+  'use strict';
+  const SP = window.SP, gfx = SP.gfx, art = gfx.art, TAU = Math.PI * 2, FOE = '#ff2e5e', DARK = '#03040b';
+  const EFFECT = gfx.EFFECT = { push: '#ffffff', stun: '#fff04d', root: '#7fe9ff' };
+  const effectOf = function (h) { return !h ? null : h.root ? 'root' : h.stun ? 'stun' : h.push ? 'push' : null; };
+
+  /* ---------- Zwischenbilder der Geschosse (Farbe + Form), Spitze nach rechts, Grundradius 4,5 ---------- */
+  const FORM = {
+    kugel: function (c) { c.arc(0, 0, 4.9, 0, TAU); },
+    pfeil: function (c) { c.moveTo(10, 0); c.lineTo(-3, 5.2); c.lineTo(-7, 3); c.lineTo(-4.5, 0); c.lineTo(-7, -3); c.lineTo(-3, -5.2); c.closePath(); },
+    tropfen: function (c) { c.moveTo(-10, 0); c.quadraticCurveTo(-3, 4.6, 1, 4.6); c.arc(1, 0, 4.6, Math.PI / 2, -Math.PI / 2, true); c.quadraticCurveTo(-3, -4.6, -10, 0); c.closePath(); },
+    schwer: function (c) { c.moveTo(7.4, 0); c.lineTo(2, 5.8); c.lineTo(-7.4, 0); c.lineTo(-2, -5.8); c.closePath(); },
+    ring: function (c) { c.arc(0, 0, 5.6, 0, TAU); }
+  };
+  const seen = {};
+  function shotPart(look, col) {
+    const key = 'es-' + look + col;
+    if (!seen[key]) {
+      seen[key] = 1;
+      art.part(key, 17, 17, function (c) {
+        const f = function () { c.beginPath(); FORM[look](c); };
+        f(); c.strokeStyle = DARK; c.globalAlpha = 0.75; c.lineWidth = 7; c.stroke();
+        const g = c.createRadialGradient(0, 0, 3, 0, 0, 16); g.addColorStop(0, col + '44'); g.addColorStop(1, col + '00'); c.globalAlpha = 1; c.fillStyle = g; c.fillRect(-17, -17, 34, 34);
+        f(); c.fillStyle = look === 'ring' ? DARK : art.mix('#1a0410', col, 0.55); c.fill(); c.strokeStyle = col; c.lineWidth = 2.1; c.stroke();
+        c.fillStyle = '#ffffff'; c.beginPath(); c.arc(look === 'tropfen' ? 1 : 0, 0, look === 'ring' ? 1.7 : 2.3, 0, TAU); c.fill();
+      });
+    }
+    return key;
+  }
+  /* Zeichen der Wirkung um (x, y): push = Doppelwinkel voraus, stun = Blitzzacken, root = Eiskristall */
+  function mark(c, kind, x, y, r, a, t) {
+    c.strokeStyle = EFFECT[kind]; c.lineWidth = 1.8; c.globalAlpha = 0.95; c.beginPath();
+    if (kind === 'push') for (let i = 0; i < 2; i++) { const d = r + 3 + i * 4.5, q = 0.62; c.moveTo(x + Math.cos(a - q) * d, y + Math.sin(a - q) * d); c.lineTo(x + Math.cos(a) * (d + 3), y + Math.sin(a) * (d + 3)); c.lineTo(x + Math.cos(a + q) * d, y + Math.sin(a + q) * d); }
+    else if (kind === 'stun') { const n = 14, s = Math.floor(t * 18); for (let i = 0; i <= n; i++) { const w = i / n * TAU, d = r + (i % 2 ? 7 : 2.5) + (i + s) % 3; c.lineTo(x + Math.cos(w) * d, y + Math.sin(w) * d); } }
+    else for (let i = 0; i < 6; i++) { const w = i * TAU / 6 + t * 0.8, d = r + 7; c.moveTo(x + Math.cos(w) * r, y + Math.sin(w) * r); c.lineTo(x + Math.cos(w) * d, y + Math.sin(w) * d); c.moveTo(x + Math.cos(w - 0.28) * (d + 1), y + Math.sin(w - 0.28) * (d + 1)); c.lineTo(x + Math.cos(w) * (d - 3), y + Math.sin(w) * (d - 3)); c.lineTo(x + Math.cos(w + 0.28) * (d + 1), y + Math.sin(w + 0.28) * (d + 1)); }
+    c.stroke(); c.globalAlpha = 1;
+  }
+  gfx.drawEnemyShots = function (c, t) {
+    const S = SP.game.S;
+    c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
+    for (const b of S.eb) {
+      if (b.arm) continue;
+      const look = b.look || (b.color === '#ff3d6e' ? 'kugel' : 'pfeil'), k = b.r / 4.5;
+      art.put(c, shotPart(look, b.color), b.x, b.y, look === 'schwer' ? t * 5 + b.x * 0.05 : look === 'ring' || look === 'kugel' ? 0 : Math.atan2(b.vy, b.vx), k, k, 0);
+    }
+    /* Geschosse aus Spielerwaffen */
+    c.fillStyle = DARK;
+    for (const b of S.eb) if (b.arm && b.form !== 'flame') { c.globalAlpha = 0.6; c.beginPath(); c.arc(b.x, b.y, b.r + 5, 0, TAU); c.fill(); }
+    c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
+    for (const b of S.eb) if (b.arm) gfx.drawShot(c, b, t);
+    c.globalCompositeOperation = 'source-over';
+    for (const b of S.eb) if (b.arm) {
+      if (b.form === 'flame') { const k = b.life / b.max; c.globalAlpha = 0.8 * k; c.strokeStyle = FOE; c.lineWidth = 1.4; c.beginPath(); c.arc(b.x, b.y, b.r + 1, 0, TAU); c.stroke(); continue; }
+      c.globalAlpha = 1; c.strokeStyle = FOE; c.lineWidth = 1.8; c.beginPath(); c.arc(b.x, b.y, b.r + 3, 0, TAU); c.stroke();
+      c.fillStyle = '#ffffff'; c.beginPath(); c.arc(b.x, b.y, Math.max(1.8, b.r * 0.42), 0, TAU); c.fill();
+    }
+    for (const b of S.eb) if (b.hit) mark(c, effectOf(b.hit), b.x, b.y, b.r + 3, Math.atan2(b.vy, b.vx), t);
+    c.globalAlpha = 1;
+  };
+
+  /* ---------- Strahlen und Linien ---------- */
+  function line(c, b, w, off) { const ux = Math.cos(b.a), uy = Math.sin(b.a), ox = -uy * (off || 0), oy = ux * (off || 0); c.lineWidth = w; c.beginPath(); c.moveTo(b.x + ox, b.y + oy); c.lineTo(b.x + ux * b.len + ox, b.y + uy * b.len + oy); c.stroke(); }
+  function zap(c, b, w, t, amp) {   // gezackter Lichtbogen
+    const n = Math.max(3, Math.round(b.len / 13)), ux = Math.cos(b.a), uy = Math.sin(b.a); c.lineWidth = w; c.beginPath(); c.moveTo(b.x, b.y);
+    for (let i = 1; i < n; i++) { const o = amp * Math.sin(i * 12.9 + Math.floor(t * 24) * 7.7) * (i % 2 ? 1 : -1), d = b.len * i / n; c.lineTo(b.x + ux * d - uy * o, b.y + uy * d + ux * o); }
+    c.lineTo(b.x + ux * b.len, b.y + uy * b.len); c.stroke();
+  }
+  gfx.drawEnemyBeams = function (c, t) {
+    const S = SP.game.S;
+    for (const b of S.ebeams) {
+      const on = SP.game.sys.beamHot(b), k = Math.min(1, b.t / b.warn), ef = effectOf(b.hit);
+      c.globalCompositeOperation = 'source-over'; c.lineCap = 'butt'; c.strokeStyle = b.color;
+      if (!on) {   // Ankündigung: Bahn getönt, Randlinien laufen zusammen, zuletzt weiß blinkend
+        const last = k > SP.ARMS.lock;
+        if (b.style === 'arc') { c.globalAlpha = 0.25 + 0.4 * k; c.setLineDash([3, 9]); line(c, b, 1.6); c.setLineDash([]); }
+        else if (b.style === 'thread') { c.globalAlpha = 0.45 + 0.4 * k; c.setLineDash([6, 7]); c.lineDashOffset = -t * 20; line(c, b, 1.6); c.setLineDash([]); }
+        else if (b.half < 2) { c.globalAlpha = last ? 0.95 : 0.55; if (last) c.strokeStyle = '#ffffff'; else c.setLineDash([9, 7]); line(c, b, last ? 2 : 1.3); c.setLineDash([]); }
+        else {
+          c.globalAlpha = 0.07 + 0.15 * k; line(c, b, b.half * 2);
+          c.globalAlpha = last ? 0.6 + 0.4 * Math.sin(t * 34) : 0.55; if (last) c.strokeStyle = '#ffffff';
+          const w = b.half * (2 - k); line(c, b, 1.3, w); line(c, b, 1.3, -w);
+        }
+        if (ef) for (let d = 26 + (t * 90) % 60; d < b.len && d < 900; d += 60) mark(c, ef, b.x + Math.cos(b.a) * d, b.y + Math.sin(b.a) * d, 1.5, b.a, t);   // Zeichen laufen die Bahn entlang
+        c.globalAlpha = 1; continue;
+      }
+      if (b.style === 'arc') { c.strokeStyle = DARK; c.globalAlpha = 0.5; line(c, b, 11); c.globalCompositeOperation = 'lighter'; c.strokeStyle = b.color; c.globalAlpha = 0.8; zap(c, b, 4.5, t, 6); c.strokeStyle = ef ? EFFECT[ef] : '#ffffff'; c.globalAlpha = 1; zap(c, b, 1.8, t + 0.3, 5); }
+      else if (b.style === 'thread') { c.strokeStyle = DARK; c.globalAlpha = 0.5; line(c, b, 9); c.globalCompositeOperation = 'lighter'; c.strokeStyle = ef ? EFFECT[ef] : '#ff8a2e'; c.globalAlpha = 0.7 + 0.2 * Math.sin(t * 20); line(c, b, 5); c.strokeStyle = '#ffffff'; c.globalAlpha = 1; line(c, b, 1.8); }
+      else {
+        c.strokeStyle = DARK; c.globalAlpha = 0.55; line(c, b, b.half * 2 + 9);
+        c.globalCompositeOperation = 'lighter'; const u = Math.max(0.05, Math.min(1, (b.warn + b.fire - b.t) / 0.15, (b.t - b.warn) / 0.06 + 0.3));
+        gfx.drawBeam(c, { x: b.x, y: b.y, a: b.a, len: b.len, half: b.half * u, color: b.color, c2: b.w.c2, c3: b.w.c3, tg: b.w.tg, rb: b.w.rb }, t);
+        c.globalCompositeOperation = 'source-over'; c.strokeStyle = FOE; c.globalAlpha = 0.95; line(c, b, 1.6, b.half + 2); line(c, b, 1.6, -b.half - 2);
+      }
+      c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
+    }
+  };
+
+  /* ---------- Montierte Waffe ----------
+     Gehäuse und Lauf in Waffenfarbe; die Laufform folgt den Zutaten wie bei den Geschossen. */
+  function gunPart(w) {
+    const key = 'gun-' + w.id;
+    if (seen[key]) return key;
+    seen[key] = 1;
+    const g = w.tg, col = w.color, D = '#0c0f1c';
+    art.part(key, 24, 11, function (c) {
+      const tube = function (x, y, l, h, f) { c.fillStyle = f || D; c.fillRect(x, y - h / 2, l, h); c.strokeStyle = col; c.lineWidth = 1.2; c.strokeRect(x, y - h / 2, l, h); };
+      if (g.gewehr) { tube(3, 0, 18, 3); tube(17, 0, 4, 5, col); }
+      if (g.kanone) { tube(3, -2.9, 12, 2.8); tube(3, 2.9, 12, 2.8); }
+      if (g.streu) { c.fillStyle = D; c.strokeStyle = col; c.lineWidth = 1.3; c.beginPath(); c.moveTo(3, -2.5); c.lineTo(14, -7.5); c.lineTo(14, 7.5); c.lineTo(3, 2.5); c.closePath(); c.fill(); c.stroke(); c.beginPath(); c.moveTo(6, 0); c.lineTo(14, 0); c.stroke(); }
+      if (g.laser) { c.fillStyle = col; c.beginPath(); c.moveTo(3, -3.4); c.lineTo(16, -1.2); c.lineTo(16, 1.2); c.lineTo(3, 3.4); c.closePath(); c.fill(); c.fillStyle = '#ffffff'; c.fillRect(4, -0.8, 13, 1.6); }
+      if (g.flamme) { c.fillStyle = D; c.strokeStyle = w.c3; c.lineWidth = 1.5; c.beginPath(); c.moveTo(3, -3); c.lineTo(9, -3); c.lineTo(15, -6); c.lineTo(15, 6); c.lineTo(9, 3); c.lineTo(3, 3); c.closePath(); c.fill(); c.stroke(); }
+      if (g.blase) { c.strokeStyle = col; c.lineWidth = 1.6; c.beginPath(); c.arc(12, 0, 5, 0, TAU); c.fillStyle = D; c.fill(); c.stroke(); art.lamp(c, 12, 0, 3.4, col); }
+      if (g.welle) { c.strokeStyle = col; c.lineWidth = 2; c.beginPath(); c.arc(9, 0, 6.5, -1.3, 1.3); c.moveTo(16.2, -5.6); c.arc(8, 0, 10, -0.6, 0.6); c.stroke(); }
+      if (g.drohne) for (let s = -1; s <= 1; s += 2) { c.fillStyle = w.c2; c.beginPath(); c.moveTo(12, s * 5); c.lineTo(4, s * 2.4); c.lineTo(4, s * 7.8); c.closePath(); c.fill(); }
+      if (g.lader) { c.strokeStyle = col; c.lineWidth = 2.6; c.beginPath(); c.arc(11, 0, 6.5, 0.5, TAU - 0.5); c.stroke(); }
+      if (!Object.keys(g).some(function (k) { return k !== 'pistole'; })) tube(3, 0, 10, 4);
+      c.beginPath(); for (let i = 0; i < 6; i++) c.lineTo(Math.cos(i * TAU / 6) * 6.4, Math.sin(i * TAU / 6) * 6.4); c.closePath(); c.fillStyle = art.tone('#8b93b8', 0.4); c.fill(); c.strokeStyle = '#e8ecff'; c.lineWidth = 1.3; c.stroke(); art.lamp(c, 0, 0, 4, col);
+    });
+    return key;
+  }
+  gfx.drawArm = function (c, e, t) {
+    const m = e.arm, z = e.elite ? 1.25 : e.def.r < SP.ARMS.big ? 0.8 : 1.05, x = e.x + m.mx, y = e.y + m.my;
+    art.put(c, gunPart(m.w), x, y, m.a, z, z, 0);
+    if (!(m.k > 0)) return;
+    const mx = x + Math.cos(m.a) * 17 * z, my = y + Math.sin(m.a) * 17 * z, k = m.k, r = (m.kind === 'charge' ? 7 : 4) + 9 * k, ef = effectOf(m.hit);   // Ankündigung: Mündung lädt auf, Funken strömen ein
+    art.glow(c, mx, my, r, m.w.color, 0.9); art.glow(c, mx, my, r * 0.45, '#ffffff', k);
+    if (ef) mark(c, ef, mx, my, 5 + 5 * k, m.a, t);
+    c.fillStyle = m.w.c2; for (let i = 0; i < 4; i++) { const f = (t * 2.2 + i / 4) % 1, a = i * TAU / 4 + t * 2, d = 20 * (1 - f); c.globalAlpha = f * k; c.beginPath(); c.arc(mx + Math.cos(a) * d, my + Math.sin(a) * d, 1.5, 0, TAU); c.fill(); }
+    c.globalAlpha = 1;
+    if (m.kind === 'aim' || m.kind === 'flame' || m.kind === 'charge') {   // Richtung ansagen: Linie bzw. Flammenkegel
+      const lock = k > SP.ARMS.lock; c.strokeStyle = lock ? '#ffffff' : m.w.color; c.globalAlpha = lock ? 0.85 : 0.45; c.lineWidth = lock ? 1.8 : 1.2; if (!lock) c.setLineDash([7, 7]);
+      const s = m.kind === 'flame' ? 0.3 : 0, L = m.kind === 'flame' ? 150 : m.kind === 'aim' ? 900 : 130; c.beginPath();
+      for (let q = -1; q <= 1; q += 2) { c.moveTo(mx, my); c.lineTo(mx + Math.cos(m.a + s * q) * L, my + Math.sin(m.a + s * q) * L); }
+      c.stroke(); c.setLineDash([]); c.globalAlpha = 1;
+    }
+  };
+  gfx.drawEffectMark = mark;
+})();
