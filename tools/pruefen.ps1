@@ -35,7 +35,7 @@ $spielname = [regex]::Match([IO.File]::ReadAllText((Join-Path $root "index.html"
 $aegis = "ship=aegis&mods=supernova,photonenfaecher,napalm,kugelhagel,breit"
 $liste = @(
   @("selbsttest",       "?selftest=1", "900,900", "selftest", ""),
-  @("sim-m1",           "?test=0&sim=300&god=2&seed=1", "520,900", "win", ""),
+  @("sim-m1",           "?test=0&sim=300&pilot=2&seed=1", "520,900", "win", ""),
   @("sim-m2",           "?test=1&ship=corsair&mods=welle_drohne,gewehr_laser_drohne,kanone_welle,streu_lader&co=rail&eq=boost:2,gen:2,cooler:1&wcool=2&sim=400&god=1&seed=1", "520,900", "win", ""),
   @("sim-m3",           "?test=2&$aegis&sim=400&god=1&seed=1", "520,900", "win", ""),
   @("sim-m4",           "?test=3&$aegis&sim=600&god=1&seed=1", "520,900", "win", ""),

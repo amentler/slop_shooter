@@ -15,10 +15,10 @@
     {
       id: 'truemmer', name: 'Trümmerfeld', boss: 'goliath', tint: '#2a6cff',
       desc: 'Wrackteile einer alten Flotte. Der schwere Kreuzer Goliath bewacht den Durchgang.',
-      hpMul: 1, dmgMul: 1.2, creditMul: 19, reward: 4000, first: 5000,
+      hpMul: 1, dmgMul: 1.15, creditMul: 20, reward: 4000, first: 5000,
       waves: [
         [1, 'drone', 6, 0.4, 0.3], [5, 'drone', 6, 0.4, 0.7], [9, 'jaeger', 4, 0.7, 's'],
-        [14, 'drone', 9, 0.28, 'r'], [18, 'jaeger', 5, 0.6, 'z'], [22, 'kamikaze', 3, 0.7, 'v'], [24, 'schuetze', 3, 1.2, 'v'],
+        [14, 'drone', 9, 0.28, 'r'], [18, 'jaeger', 5, 0.6, 'z'], [24, 'schuetze', 2, 1.4, 'v'],
         [29, 'drone', 12, 0.22, 's'], [33, 'kamikaze', 5, 0.5, 'r'], [37, 'panzer', 1, 0, 0.3], [39, 'jaeger', 6, 0.5, 'r'],
         [44, 'schuetze', 4, 1, 'r'], [49, 'drone', 14, 0.2, 'z'], [54, 'panzer', 2, 2.5, 'v'],
         [58, 'kamikaze', 6, 0.45, 'r'], [61, 'schuetze', 3, 1, 's'], [63, 'jaeger', 7, 0.45, 's']
