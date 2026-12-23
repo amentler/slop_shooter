@@ -2,7 +2,8 @@
    Parameter liegen bis zur Umstellung der Schnittstelle in main.js.)
      ?dev=1|0           schaltet den Entwicklermodus für diesen Aufruf ein bzw. aus (SP.dev, js/core.js), ohne den Schalter im
                         Spielstand zu ändern; gespeichert wird dadurch nichts.
-     ?tab=werkbank      öffnet in der Werkstatt lager | haendler bzw. dort gleich kaufen | werkbank | rezepte | verkauf. Ändert
+     ?tab=werkbank      öffnet in der Werkstatt lager | haendler bzw. dort gleich waffen | meine | rezepte | werkbank | verkauf
+                        (meine = entdeckte Rezepte, rezepte = neue zum Kaufen). Ändert
                         den Spielstand nicht und zählt deshalb nicht zu den Parametern, die das Speichern abschalten.
    Die folgenden ändern den Spielstand im Speicher des Browsers nicht (SP.saveReadonly) und wirken nach ?mods= aus main.js:
      ?bank=laser,gewehr:2   legt die Zutaten auf die Werkbank (":2" = Stufe; fehlt ein Exemplar im Lager, kommt es dazu) und
@@ -13,7 +14,7 @@
                         nicht passt, sind abgedunkelt, und der Grund der ersten steht in der Bucht. Braucht ?view=werkstatt.
      ?recipes=all|none|rail,prisma   alle, keine bzw. genau diese Rezepte sind bekannt (auch: alle, keine)
      ?done=2            so viele Missionen gelten als geschafft (schaltet Basiswaffen beim Händler frei)
-     ?pick=rail:2       öffnet beim Händler unter „Kaufen" das Blatt zu diesem Rezept (":2" = Stufe) */
+     ?pick=rail:2       öffnet beim Händler unter „Meine Rezepte" das Blatt zu diesem Rezept (":2" = Stufe) */
 (function () {
   'use strict';
   const SP = window.SP, q = new URLSearchParams(location.search);

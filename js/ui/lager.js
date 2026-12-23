@@ -43,10 +43,10 @@
     const s = SP.save, done = SP.completedCount();
     return '<div class="inv">' +
       Object.keys(SP.MODULES).filter(function (id) { return !SP.MODULES[id].from; }).map(function (id) {
-        const d = SP.MODULES[id], locked = d.unlock > done;
-        return '<button class="tile shop' + (locked ? ' none' : '') + '" style="--tint:' + esc(d.color) + '" data-act="buyW" data-arg="' + esc(id) + '"' + (locked || s.credits < d.price ? ' disabled' : '') + ' title="' + esc(d.desc) + '">' +
-          '<canvas class="wicon" data-k="' + esc(id) + ':1" width="96" height="96"></canvas>' + tname(d.name) + '<span class="t-price">' + (locked ? 'nach Mission ' + d.unlock : cr(d.price)) + '</span></button>';
-      }).join('') + '</div><p class="dim small hint">Basiswaffen, immer Stufe 1. Im Flug droppen dieselben Waffen, ab Mission 3 auch auf höheren Stufen (je Mission eine Stufe mehr).</p>';
+        const d = SP.MODULES[id], locked = d.unlock > done, price = SP.unitPrice(id, 1);
+        return '<button class="tile shop' + (locked || price === null ? ' none' : '') + '" style="--tint:' + esc(d.color) + '" data-act="buyW" data-arg="' + esc(id) + '"' + (locked || price === null || s.credits < price ? ' disabled' : '') + ' title="' + esc(d.desc) + '">' +
+          '<canvas class="wicon" data-k="' + esc(id) + ':1" width="96" height="96"></canvas>' + tname(d.name) + '<span class="t-price">' + (locked ? 'ab Mission ' + (d.unlock + 1) : price === null ? 'ausverkauft' : cr(price)) + '</span></button>';
+      }).join('') + '</div><p class="dim small hint">Basiswaffen, immer Stufe 1. Jedes weitere Stück derselben Waffe wird teurer. Der Händler liefert bis Stufe ' + SP.dealerCap() + ', nach weiteren Missionen mehr. Im Flug droppen dieselben Waffen, ab Mission 3 auch auf höheren Stufen (je Mission eine Stufe mehr).</p>';
   };
 
   /* Icons: je Waffenschlüssel bzw. Upgrade und Größe einmal auf eine unsichtbare Leinwand gezeichnet, von dort kopiert. */
