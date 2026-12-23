@@ -95,7 +95,10 @@
 
   /* Tempofaktor für die Bewegung aller normalen Gegner (jede Bewegungsart, auch Seitwärts- und Sturzflug). Gilt nicht für
      Bosse, Gegnergeschosse und Gelände (Meteoriten, Geschütze); Schussfolgen und Zündzeiten bleiben unverändert. */
-  SP.ENEMY_SPEED = 1.05;
+  SP.ENEMY_SPEED = 1.155;
+  /* Tempofaktor für jedes Gegnergeschoss (Gegner, Geschütze, Minen, Bosse); wirkt an einer Stelle, in sys.eShot. Schussfolgen,
+     Lücken in den Mustern und Vorwarnzeiten bleiben unverändert; die Lanzen des Erebos sind Strahlen ohne Flugzeit. */
+  SP.ENEMY_SHOT_SPEED = 1.15;
 
   /* ---------- Waffenstufen, Hitze, Waffen-Upgrades ----------
      Stufen: zwei gleiche Waffen gleicher Stufe ergeben eine der nächsten Stufe (bis WEAPON_MAX_LVL),
@@ -133,8 +136,11 @@
      Gegners) eines, höchstens most – kleine Gegner 1, mittlere 2, dicke 3–5. Der Wert verteilt sich gleichmäßig.
      Ein Boss lässt boss Objekte fallen; eines davon ist das Hauptstück mit dem Anteil bossCore seines Werts.
      Liegen schon max Objekte im Bild, fällt ein Abschuss als ein einziges Objekt.
+     Jeder Abschuss durch den Spieler lässt mindestens ein Objekt im Wert von round fallen. Nachwuchs (Scherben, Minen,
+     Drohnen aus Trägern, vom Boss gerufene Gegner) zählt unabhängig vom Typ nur mit dem Grundwert brood: ein Kleinstbetrag,
+     damit Warten auf Nachschub keine Geldquelle ist. margin = Mindestabstand der Objekte zum Rand und zu Gangwänden.
      kinds: Aussehen nach dem Wert des einzelnen Objekts (min = ab diesem Wert), r = Radius im Flug. */
-  SP.COINS = { round: 5, per: 12, most: 5, boss: 16, bossCore: 0.5, max: 40, kinds: [
+  SP.COINS = { round: 5, per: 12, most: 5, boss: 16, bossCore: 0.5, max: 40, brood: 1, margin: 8, kinds: [
     { id: 'klein',    name: 'Kleine Münze',   min: 0,      r: 3.6, color: '#e0a868' },
     { id: 'muenze',   name: 'Münze',          min: 100,    r: 4.8, color: '#ffd84d' },
     { id: 'gold',     name: 'Goldmünze',      min: 500,    r: 6.4, color: '#ffb020' },

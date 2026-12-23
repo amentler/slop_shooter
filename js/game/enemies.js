@@ -27,9 +27,10 @@
 
   /* ---------- Hilfen ---------- */
   function aimFrom(x, y) { return Math.atan2(G.S.p.y - y, G.S.p.x - x); }
+  /* Einzige Quelle aller Gegnergeschosse: hier wirkt der Tempofaktor SP.ENEMY_SHOT_SPEED. */
   function eShot(x, y, a, sp, o) {
     const S = G.S;
-    o = o || {};
+    o = o || {}; sp *= SP.ENEMY_SHOT_SPEED;
     S.eb.push({ x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r: o.r || 4.5,
       dmg: (o.dmg || 10) * S.L.dmgMul, color: o.color || '#ff3d6e' });
   }
@@ -47,6 +48,9 @@
     return e;
   }
 
+  /* Nachwuchs: von einem Gegner oder Boss erzeugt, beim Abschuss nur einen Kleinstbetrag wert (SP.COINS.brood). */
+  function spawnBrood(type, x, y) { const e = spawnEnemy(type, x, y); e.brood = true; return e; }
+
   const clampX = function (x, m) { return Math.max(m, Math.min(W - m, x)); };
   const wrapA = function (a) { while (a > Math.PI) a -= TAU; while (a < -Math.PI) a += TAU; return a; };
   const lvlV = function () { return 1 + 0.1 * (G.S.idx | 0); };   // Geschosstempo steigt je Mission wie bei den alten Typen
@@ -60,7 +64,7 @@
     if (S.bossSpawned && !S.boss) return;
     if (Math.abs(e.x - p.x) < 46 && Math.abs(e.y - p.y) < 46) return;
     for (let i = 0; i < s.n; i++) {
-      const o = spawnEnemy(s.type, e.x + (i % 2 ? 9 : -9), e.y);
+      const o = spawnBrood(s.type, e.x + (i % 2 ? 9 : -9), e.y);
       o.vx = (i % 2 ? 1 : -1) * (95 + 30 * (i >> 1)); o.rot = rand(0, TAU);
     }
   }
@@ -85,7 +89,7 @@
       e.n = e.n || 0;
       if (e.y > 40 && e.y < V.H * 0.6 && e.n < d.lay.max && !S.p.dead) {
         e.fireT -= dt;
-        if (e.fireT <= 0) { e.fireT = d.lay.every; e.n++; spawnEnemy(d.lay.type, e.x, e.y - e.r); FX.ring(e.x, e.y - e.r, 16, d.color, 0.25); }
+        if (e.fireT <= 0) { e.fireT = d.lay.every; e.n++; spawnBrood(d.lay.type, e.x, e.y - e.r); FX.ring(e.x, e.y - e.r, 16, d.color, 0.25); }
       }
     },
     /* Mine: treibt, blinkt vor Ablauf der Zündzeit und zerplatzt dann in einen Geschosskreis; abschießbar */
@@ -125,7 +129,7 @@
       e.fireT -= dt; e.open = e.fireT < 0.7 ? 1 - Math.max(0, e.fireT) / 0.7 : 0;
       if (e.fireT <= 0) {
         e.fireT = b.every; e.n++;
-        if (!S.p.dead) for (let s = -1; s <= 1; s += 2) { spawnEnemy(b.type, e.x + s * 22, e.y + 6); FX.ring(e.x + s * 22, e.y + 6, 14, d.color, 0.25); }
+        if (!S.p.dead) for (let s = -1; s <= 1; s += 2) { spawnBrood(b.type, e.x + s * 22, e.y + 6); FX.ring(e.x + s * 22, e.y + 6, 14, d.color, 0.25); }
       }
     },
     /* Stachel: richtet sich aus (Ziellinie), rastet ein, stürzt senkrecht */
@@ -265,6 +269,6 @@
   }
 
   G.AI = enemyAI;
-  Object.assign(sys, { buildQueue: buildQueue, aimFrom: aimFrom, eShot: eShot, fan: fan, spawnEnemy: spawnEnemy, clampX: clampX, countType: countType,
+  Object.assign(sys, { buildQueue: buildQueue, aimFrom: aimFrom, eShot: eShot, fan: fan, spawnEnemy: spawnEnemy, spawnBrood: spawnBrood, clampX: clampX, countType: countType,
     splitEnemy: splitEnemy, updateWaves: updateWaves, updateEnemies: updateEnemies, updateEnemyShots: updateEnemyShots });
 })();

@@ -25,7 +25,8 @@
      von COINS.round, der Rest liegt im letzten Objekt; beim Boss trägt das erste Objekt (Hauptstück) den Anteil bossCore. */
   function dropCoins(x, y, total, base, boss) {
     const S = G.S, C = SP.COINS, q = C.round;
-    if (total <= 0) return;
+    if (total <= 0) return;   // nur im Testgelände: dort gibt es keine Credits
+    y = Math.max(C.margin, Math.min(V.H - V.bot, y)); x = sys.freeX(x, y, C.margin);   // nie außerhalb des Bildes oder in einer Gangwand
     let n = boss ? C.boss : Math.max(1, Math.min(C.most, Math.round(base / C.per)));
     if (!boss && S.coins.length + n > C.max) n = 1;
     let rest = total;
@@ -42,8 +43,9 @@
     if (e.dead) return;
     e.dead = true; flushDmg(e);
     SP.audio.play(e.boss ? 'bossBoom' : e.r >= 18 ? 'boomBig' : 'boom');
-    const q = SP.COINS.round, c = e.boss ? (S.test ? 0 : e.def.credits) : Math.round(e.def.credits * S.L.creditMul / q) * q;   // Boss: fester Betrag ohne Missionsfaktor (im Testgelände nichts)
-    dropCoins(e.x, e.y, c, e.def.credits, e.boss); S.kills++;
+    const q = SP.COINS.round, base = e.brood ? Math.min(SP.COINS.brood, e.def.credits) : e.def.credits;
+    const c = S.test ? 0 : e.boss ? base : Math.max(q, Math.round(base * S.L.creditMul / q) * q);   // Boss: fester Betrag ohne Missionsfaktor; jeder andere Abschuss mindestens eine kleine Münze (im Testgelände nichts)
+    dropCoins(e.x, e.y, c, base, e.boss); S.kills++;
 
     if (!e.boss && S.dropT <= 0 && e.y > 20 && e.y < V.H - 120) dropPickup(e.x, e.y);
     if (e.boss) {
@@ -505,7 +507,7 @@
       const dx = p.x - m.x, dy = p.y - m.y, d2 = dx * dx + dy * dy, reach = st.reach + 60, pull = S.over === 'win' || (!p.dead && d2 < reach * reach);
       if (pull) { const d = Math.sqrt(d2) || 1, v = S.over === 'win' ? 620 : 340; m.x += dx / d * v * dt; m.y += dy / d * v * dt; m.vx = m.vy = 0; }
       else { m.vx *= Math.pow(0.05, dt); m.vy += (60 - m.vy) * Math.min(1, dt * 3); m.x += m.vx * dt; m.y += m.vy * dt; }
-      if (m.x < 8) m.x = 8; else if (m.x > W - 8) m.x = W - 8;
+      m.x = sys.freeX(m.x, m.y, SP.COINS.margin);   // Gangwände schieben Münzen vor sich her: sie bleiben erreichbar
       if (!p.dead && d2 < 24 * 24) { m.dead = true; S.credits += m.v; SP.audio.play('pickUp', { vol: 0.35, k: 1.7 }); }
       else if (m.y > V.H + 20) m.dead = true;
     }
@@ -516,7 +518,7 @@
       u.t += dt;
       const dx = p.x - u.x, dy = p.y - u.y, d2 = dx * dx + dy * dy;
       if (!p.dead && d2 < st.reach * st.reach) { const d = Math.sqrt(d2) || 1; u.x += dx / d * 260 * dt; u.y += dy / d * 260 * dt; }
-      else u.y += 65 * dt;
+      else { u.y += 65 * dt; u.x = sys.freeX(u.x, u.y, 14); }
       if (!p.dead && d2 < 26 * 26) { u.dead = true; applyPickup(u.type, u.w); }
       else if (u.y > V.H + 30) u.dead = true;
     }

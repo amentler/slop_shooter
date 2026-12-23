@@ -58,7 +58,7 @@
       }
       if (rage) {
         e.t3 -= dt;
-        if (e.t3 <= 0) { e.t3 = 5.5; sys.spawnEnemy('kamikaze', e.x - 30, e.y); sys.spawnEnemy('kamikaze', e.x + 30, e.y); }
+        if (e.t3 <= 0) { e.t3 = 5.5; sys.spawnBrood('kamikaze', e.x - 30, e.y); sys.spawnBrood('kamikaze', e.x + 30, e.y); }
       }
     },
     leviathan: function (e, dt) {
@@ -81,7 +81,7 @@
       } else {
         if (e.t1 <= 0) { e.t1 = 0.17; e.a += 0.39; sys.eShot(e.x, e.y, e.a, 165); sys.eShot(e.x, e.y, Math.PI - e.a, 165, { color: '#ffb03d' }); }
         e.t3 -= dt;
-        if (e.t3 <= 0) { e.t3 = 4.5; for (let i = -1; i <= 1; i++) sys.spawnEnemy('drone', e.x + i * 60, e.y + 20); }
+        if (e.t3 <= 0) { e.t3 = 4.5; for (let i = -1; i <= 1; i++) sys.spawnBrood('drone', e.x + i * 60, e.y + 20); }
       }
     }
   };
@@ -113,7 +113,7 @@
       e.t1 -= dt; e.t2 -= dt; e.t3 -= dt;
       if (e.t3 <= 0) {
         e.t3 = ph === 1 ? 3.4 : 4.6;
-        if (sys.countType('mine') < 7) for (let i = -1; i <= 1; i++) sys.spawnEnemy('mine', sys.clampX(e.x + i * 72, 24), e.y + 34);
+        if (sys.countType('mine') < 7) for (let i = -1; i <= 1; i++) sys.spawnBrood('mine', sys.clampX(e.x + i * 72, 24), e.y + 34);
       }
       if (ph === 1) {
         if (e.t1 <= 0) { e.t1 = 1.5; for (let s = -1; s <= 1; s += 2) sys.eShot(e.x + s * 44, e.y + 22, sys.aimFrom(e.x + s * 44, e.y + 22), 200, { color: '#ffd27a' }); }
@@ -139,8 +139,8 @@
         e.block = shut; e.burst = 0; e.t1 = 0.8; e.t2 = 1.2;
         FX.ring(e.x, e.y, 120, shut ? '#ffffff' : e.def.color, 0.5);
         if (shut && sys.countType('drone') < 10) {
-          for (let i = -2; i <= 2; i++) if (i) sys.spawnEnemy('drone', e.x + i * 34, e.y + 10);
-          if (ph === 2) { sys.spawnEnemy('querlaeufer', W * 0.2); sys.spawnEnemy('querlaeufer', W * 0.8); }
+          for (let i = -2; i <= 2; i++) if (i) sys.spawnBrood('drone', e.x + i * 34, e.y + 10);
+          if (ph === 2) { sys.spawnBrood('querlaeufer', W * 0.2); sys.spawnBrood('querlaeufer', W * 0.8); }
         }
       }
       if (shut) {
@@ -155,7 +155,7 @@
       }
       if (ph === 3 && e.t3 <= 0) {
         e.t3 = 5;
-        if (sys.countType('scherbe') < 6) for (let s = -1; s <= 1; s += 2) { const o = sys.spawnEnemy('scherbe', e.x + s * 40, e.y + 10); o.vx = s * 110; }
+        if (sys.countType('scherbe') < 6) for (let s = -1; s <= 1; s += 2) { const o = sys.spawnBrood('scherbe', e.x + s * 40, e.y + 10); o.vx = s * 110; }
       }
     },
     /* Erebos (Mission 6): 1 Lanzen (3 Bahnen) + Fächer · 2 Spiralschübe mit Pausen + Stacheln ·
@@ -182,7 +182,7 @@
       } else if (ph === 2) {
         e.sp = (e.sp || 0) + dt; if (e.sp > 4) e.sp = 0;
         if (e.sp < 2.6 && e.t1 <= 0) { e.t1 = 0.15; e.a += 0.41; sys.eShot(e.x, e.y, e.a, 150); sys.eShot(e.x, e.y, e.a + Math.PI, 150, { color: '#ffb03d' }); }
-        if (e.t3 <= 0) { e.t3 = 6.5; if (sys.countType('stachel') < 3) { sys.spawnEnemy('stachel', W * 0.25); sys.spawnEnemy('stachel', W * 0.75); } }
+        if (e.t3 <= 0) { e.t3 = 6.5; if (sys.countType('stachel') < 3) { sys.spawnBrood('stachel', W * 0.25); sys.spawnBrood('stachel', W * 0.75); } }
       } else if (ph === 3) {
         if (e.t1 <= 0) {
           e.t1 = 1.7; e.gx = sys.clampX((e.gx || W / 2) + rand(-110, 110), 56);
