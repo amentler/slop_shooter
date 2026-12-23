@@ -111,24 +111,31 @@
   sys.testUp = testUp; sys.testKeys = testKeys; sys.testCoKey = testCoKey;
   sys.auto = function () { return simulating || pilot; };   // Zeitraffer oder Simulations-Pilot: aufladende Waffen lösen selbst aus
 
+  /* Frischer Zustand eines Flugs – für Missionen, Testgelände und den Schießstand der Werkstatt (range.js).
+     o: idx, L (Level), st (Schiffswerte), shipId, test, weapons, queue */
+  G.makeState = function (o) {
+    const st = o.st;
+    return {
+      blasts: [],   // geplante Nachexplosionen der Superwaffen: { t, x, y, r, dmg, color, burn }
+      idx: o.idx, L: o.L, st: st, ship: SP.SHIPS[o.shipId], shipId: o.shipId,
+      test: o.test, weapons: o.weapons, extra: {}, loot: [], queue: o.queue, qi: 0, t: 0,
+      enemies: [], pb: [], eb: [], ebeams: [], texts: [], beams: [],
+      boss: null, bossSpawned: false, credits: 0, paid: 0, bankT: BANK_EVERY, found: {}, kills: 0,   // credits = im Flug eingesammelt, paid = davon schon gutgeschrieben (bank)
+      over: null, overT: 0, ended: false, shake: 0, banner: null,
+      up: Object.keys(SP.PICKUPS).reduce(function (a, k) { a[k] = 0; return a; }, {}),
+      pickups: [], coins: [], wings: [], wingT: 0, dropT: rand(6, 10), smallT: rand(2, 4), maxShield: st.shield, crit: st.crit, spT: 1, spK: 0,
+      p: { x: W / 2, y: V.H - V.bot - 82, tx: W / 2, ty: V.H - V.bot - 82, vx: 0, vy: 0, bank: 0, hull: st.hull, shield: st.shield,
+           sDelay: 0, inv: 0, hitT: 0, cd: 0, cdMax: st.cd, heat: 0, overheat: false, energy: st.energyCap, pf: 1, reflectT: 0, skill: null, skillT: 0, dead: false, flash: 0 }
+    };
+  };
   G.start = function (idx) {
     bank();   // Neustart aus der Pause: der alte Flug endet hier
     const test = idx === 'test';
     const save = SP.save, L = test ? TESTLVL : SP.LEVELS[idx], st = SP.shipStats(save.ship);
     const queue = sys.buildQueue(L);
     resize();
-    S = G.S = {
-      blasts: [],   // geplante Nachexplosionen der Superwaffen: { t, x, y, r, dmg, color, burn }
-      idx: idx, L: L, st: st, ship: SP.SHIPS[save.ship], shipId: save.ship,
-      test: test, weapons: test ? SP.loadout(testKeys(), st, testCoKey(), null, save.ship, true) : SP.shipLoadout(st), extra: {}, loot: [], queue: queue, qi: 0, t: 0,
-      enemies: [], pb: [], eb: [], ebeams: [], texts: [], beams: [],
-      boss: null, bossSpawned: false, credits: 0, paid: 0, bankT: BANK_EVERY, found: {}, kills: 0,   // credits = im Flug eingesammelt, paid = davon schon gutgeschrieben (bank)
-      over: null, overT: 0, ended: false, shake: 0, banner: null,
-      up: Object.keys(SP.PICKUPS).reduce(function (o, k) { o[k] = 0; return o; }, {}),
-      pickups: [], coins: [], wings: [], wingT: 0, dropT: rand(6, 10), smallT: rand(2, 4), maxShield: st.shield, crit: st.crit, spT: 1, spK: 0,
-      p: { x: W / 2, y: V.H - V.bot - 82, tx: W / 2, ty: V.H - V.bot - 82, vx: 0, vy: 0, bank: 0, hull: st.hull, shield: st.shield,
-           sDelay: 0, inv: 0, hitT: 0, cd: 0, cdMax: st.cd, heat: 0, overheat: false, energy: st.energyCap, pf: 1, reflectT: 0, skill: null, skillT: 0, dead: false, flash: 0 }
-    };
+    S = G.S = G.makeState({ idx: idx, L: L, st: st, shipId: save.ship, test: test, queue: queue,
+      weapons: test ? SP.loadout(testKeys(), st, testCoKey(), null, save.ship, true) : SP.shipLoadout(st) });
     S.banner = { txt: L.name.toUpperCase(), life: 2.2 };
     FX.reset(S, W, V.H);
     SP.audio.begin();

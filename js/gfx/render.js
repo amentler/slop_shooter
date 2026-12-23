@@ -211,5 +211,5 @@
     ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
   }
 
-  gfx.render = render;
+  gfx.render = render; gfx.drawAim = drawAim; gfx.drawCharge = drawCharge;   // die beiden braucht auch der Schießstand (js/game/range.js)
 })();
