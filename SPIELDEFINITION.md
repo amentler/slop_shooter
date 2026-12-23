@@ -406,7 +406,7 @@ Bis dahin gilt die alte Lösung, die von den Anforderungen oben abweicht: Zusatz
 | Kanone | lädt auf, wird von Hand ausgelöst | 2 000 | nach Mission 1 | 6,6 |
 
 - [A] Das Scharfschützengewehr zielt in einem Umkreis selbst. [V] Umkreis 200, Zielkegel ±35° um die Richtung des Waffenplatzes; das Geschoss lenkt danach nicht.
-- [A] Der Streulauf bekommt mit jeder Kombination zwei weitere Schüsse. [V] Gebaut als +2 Geschosse je Waffenstufe, höchstens 15; Schaden und Hitze je Salve verteilen sich auf die Geschosse. Entworfen gilt dasselbe je weiterem Streulauf im Bauplan.
+- [A] Der Streulauf bekommt mit jeder Kombination zwei weitere Schüsse, ohne Grenze: Jede Stufe bringt zwei mehr. [V] Das gilt für jede Waffe mit Streulauf darin: 1 + 2 × Stufe, auf Stufe 10 also 21. x Schüsse erzeugen x-fache Hitze je Salve; dafür sinkt die Salvenfolge (`WAFFEN.md`, Abschnitt 2.6.1). Abweichung im Code: Der Zuwachs endet bei 15, und die Zusatzgeschosse heizen nicht; behoben wird das mit BAU-0b.
 - [A] Der Streulauf lässt sich nicht mit Waffen kombinieren, die ohnehin in die Fläche wirken. Abweichung im Code: Streulauf und Flammenwerfer ergeben noch den Feuersturm; behoben wird das mit CRAFTING C1.
 
 ### Stufen
@@ -417,6 +417,8 @@ Bis dahin gilt die alte Lösung, die von den Anforderungen oben abweicht: Zusatz
 ### Fusion
 
 - [A] Verschiedene Waffen lassen sich kombinieren, auch drei. Fusionen verbrauchen die Ausgangswaffen und lassen sich wieder zerlegen.
+- [A] Eine Fusion bringt zusätzliche Eigenschaften, und keine zwei Waffen haben dieselben Eigenschaften in ähnlicher Stärke. Das Ergebnis hängt nur von den Zutaten ab, nicht von der Reihenfolge. [V] Eigenschaften der Zutaten werden höchstens schwächer; nur Brand und Kälte verschwinden, wenn Feuer auf Eis trifft (`WAFFEN.md`, Abschnitt 2.7).
+- [A] Die Fusionsregeln sind eine Rangfolge. Was keinen Sinn ergibt, geht nicht.
 - [A] Fusion kostet nichts. [V] Auch Verschmelzen, Teilen und Zerlegen sind kostenlos.
 - [A] Vorgegebene Fusionen, die auch im Baukasten erhalten bleiben:
 
@@ -444,7 +446,7 @@ Der Baukasten ist nicht gebaut. Er ersetzt die gebauten Basiswaffen und Fusionen
 
 - [A] Der Crafting-Baum besteht aus Stoffen und Formgebern (Licht, Feuer, Eis und weitere), die zusammen Waffen ergeben. Stoffe mischen sich; Eis und Feuer ergeben Wasser.
 - [A] Dieselbe Zutat kann mehrfach in einer Waffe stecken.
-- [A] Eine schwächere Waffe kann als Nutzlast in eine andere eingesetzt werden.
+- [A] Eine schwächere Waffe kann als Nutzlast in eine andere eingesetzt werden. [V] Vorerst nur in Waffen, die explodieren.
 - [A] Gewünschte Eigenschaften: Projektilgeschwindigkeit, abprallend, Kettenblitz, einfrierend oder betäubend, markierend samt einer Waffe Marker.
 - [V] `WAFFEN.md` legt die Mechanik fest (Bauplan aus gestapelten Bausteinen, höchstens einer Nutzlast und einer Stufe), `CRAFTING.md` den Inhalt. Bei Widersprüchen im Inhalt gilt `CRAFTING.md`; so sind Abprallen und Kettenblitz Eigenschaften von Kristall und Blitz, keine eigenen Bausteine.
 
@@ -464,13 +466,13 @@ Rezepte sind nicht gebaut; die Werkstatt zeigt noch alle Fusionen.
 - [A] Alle Rezepte sind nur in einem abschaltbaren Entwicklermodus sichtbar.
 - [V] Das Rezeptbuch zeigt nur Bekanntes, dazu die Zahl der gefundenen Rezepte. Eine Mustertafel mit „?"-Feldern (`CRAFTING.md`, Abschnitt 6.1) gibt es deshalb nicht.
 - [V] Bekannte Rezepte lassen sich aus dem Buch in einem Zug bauen, auch über mehrere Stufen (`WERKSTATT.md`, Abschnitt 6.2). Ausgerüstete Waffen werden dabei nicht verbraucht.
-- [V] Festpreis 1 500 je Rezept, Entdeckerlohn 500, für Meisterrezepte 1 500 (`WIRTSCHAFT.md`, Abschnitt 2.3). Weil die Waffen seither billiger wurden, prüft das Balancing diese Werte.
+- [V] Festpreis 1 500 je Rezept, Entdeckerlohn 500, für Meisterrezepte 1 500 (`WIRTSCHAFT.md`, Abschnitt 2.3). Weil die Waffen seither billiger wurden, prüft das Balancing diese Werte. Entworfen sind 217 Rezepte (`CRAFTING.md`, Abschnitt 3.10); Meisterrezepte führt der Händler nach Mission 5.
 - [V] Regeln an der Werkbank, wo die Konzepte sich widersprechen:
 
 | Frage | Festlegung [V] |
 |---|---|
 | unbekannte, aber gültige Kombination | Die Werkbank zeigt „passt zusammen, Ergebnis unbekannt" (`WAFFEN.md`, `CRAFTING.md`). |
-| ungültige Kombination | Sie wird mit Begründung abgelehnt; nichts wird verbraucht. |
+| ungültige Kombination | [A] Das Spiel meldet nur „Kombination nicht möglich", ohne Begründung und ohne Tipp; nichts wird verbraucht. |
 | Rezept beim Händler | Die Kachel zeigt das Ergebnis; die Zutaten bleiben bis zum Kauf verdeckt (`WERKSTATT.md`). |
 | Rückfrage vor einer Fusion | entfällt, weil Fusion kostenlos und umkehrbar ist (`WERKSTATT.md`). |
 
@@ -479,7 +481,7 @@ Rezepte sind nicht gebaut; die Werkstatt zeigt noch alle Fusionen.
 - [A] Ein Waffen-Upgrade wird im Flug eingesammelt, liegt im Lager und wird auf genau eine Waffe angewendet.
 - [A] In Arbeit: Eine Waffe lässt sich direkt an der Waffe aufwerten, ohne vorher alles zu kaufen. Was fehlt, wird aus dem Lager und vom Händler zusammengesucht; der Preis steht dabei.
 - [V] Zwei Arten, je Waffe höchstens zehn: Feuerrate (+15 % Frequenz und entsprechend mehr Hitze) und Krit (+4 Prozentpunkte Chance auf doppelten Schaden).
-- [V] Upgrades lassen sich kostenlos ausbauen. Beim Verschmelzen, Teilen, Fusionieren und Zerlegen wandern sie zurück ins Lager.
+- [V] Upgrades lassen sich kostenlos ausbauen. Gebaut: Beim Verschmelzen, Teilen, Fusionieren und Zerlegen wandern sie zurück ins Lager. Entworfen: Beim Verschmelzen und Fusionieren gehen sie in die neue Waffe mit; was über zehn hinausgeht, kommt ins Lager (`WAFFEN.md`, Abschnitt 1.3).
 - [V] Entworfen: Waffen-Upgrades sind auch kaufbar, mit steigendem Preis ab 1 500 (Feuerrate) und 800 (Krit) (`WIRTSCHAFT.md`, Abschnitt 2.4).
 
 ### Waffen finden
@@ -487,16 +489,19 @@ Rezepte sind nicht gebaut; die Werkstatt zeigt noch alle Fusionen.
 - [A] Waffen droppen häufig, und ihre Stufe steigt mit der Mission. In den Missionen 9 und 10 droppen Waffen der Stufe 9.
 - [A] Stufe 10 entsteht nur durch Crafting.
 - [A] Eine gefundene Waffe wird im Flug sofort ausgerüstet, falls ein passender Waffenplatz frei ist; sonst kommt sie ins Lager.
+- [A] Gegner tragen Waffen, die auch der Spieler benutzen kann, und lassen genau diese fallen, in gleicher oder niedrigerer Stufe. [V] Was der Katalog dafür liefert, steht in `WAFFEN.md`, Abschnitt 5.6.
 - [V] Gebaut: Die Hälfte aller Drops sind Waffen. Es droppen nur freigeschaltete Basiswaffen. Sie bleiben auch nach einer Niederlage erhalten.
+- [V] Entworfen: 8 bis 10 Waffen je Sieg, die Waffen der Gegner eingeschlossen. Bausteine der ausgerüsteten Waffen fallen etwas häufiger (`WAFFEN.md`, Abschnitt 5.3).
 
 | Mission | 1–2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
 |---|---|---|---|---|---|---|---|---|---|
-| Stufe der Waffen-Drops [V] | 1 | 1–2 | 1–3 | 2–4 | 3–5 | 4–6 | 5–7 | 7–9 | 8–9 |
+| Stufe der Waffen-Drops, gebaut [V] | 1 | 1–2 | 1–3 | 2–4 | 3–5 | 4–6 | 5–7 | 7–9 | 8–9 |
+| Stufe der Waffen-Drops, entworfen [V] | 1 | 1–2 | 2–3 | 3–4 | 4–6 | 5–7 | 6–8 | 8–9 | 9 |
 
 ### Hitze
 
 - [A] Jeder Schuss erzeugt Hitze, die abtransportiert werden muss. Mit vielen Waffen überhitzt das Schiff schnell, mit wenigen langsam oder gar nicht.
-- [A] Eine höhere Feuerrate erzeugt mehr Hitze. Mehrfachschuss erzeugt so viel mal mehr Hitze, wie Geschosse gleichzeitig abgefeuert werden. Ausgenommen sind die Zusatzgeschosse des Streulaufs durch höhere Stufen [V].
+- [A] Eine höhere Feuerrate erzeugt mehr Hitze. Mehrfachschuss erzeugt so viel mal mehr Hitze, wie Geschosse gleichzeitig abgefeuert werden. [V] Gemeint ist die Hitze je Salve.
 - [A] Auch für die Kühlung gibt es Upgrades.
 - [V] Hitze je Geschoss: Geschoss 1,7, Energieblase 2,8, Flamme 0,6, Strahl 3,0, jeweils mal dem Hitzefaktor der Waffe.
 - [V] Bei 100 ist die gesamte Bewaffnung gesperrt, bis die Hitze auf 70 gefallen ist. Superwaffen heizen erst beim Auslösen.
@@ -543,7 +548,7 @@ Aufteilung für Handy, Tablet und PC sowie die weitere Bedienung: `WERKSTATT.md`
 
 - [A] Credits sind die einzige Währung. [V] Eigene Crafting-Materialien gibt es nicht.
 - [A] Im Flug droppen Münzen. Eingesammeltes bleibt auch nach einem Scheitern erhalten.
-- [A] Nach jedem Flug gibt es viel Geld. Richtwerte: rund 10 000 auch im gescheiterten ersten Flug, rund 5 Mio für die Maximalausstattung, 7 bis 10 Mio über die ganze Kampagne.
+- [A] Nach jedem Flug gibt es viel Geld. Richtwerte: rund 10 000 auch im gescheiterten ersten Flug, rund 5 Mio für die Maximalausstattung, 7 bis 10 Mio über die ganze Kampagne. [V] Mit 1,5 Versuchen je Mission sind es entworfen 6 bis 7 Mio.
 - [A] Die meisten Waffen sind viel billiger als in der ersten Preisliste. Nach der ersten Runde sind eine Superwaffe und einige Upgrades bezahlbar.
 - Gebaut: Die Kanone, ohne die es keine Superwaffe gibt, ist von Anfang an kaufbar.
 - [V] Geräte, für die ein Schiff keine Fassung mehr hat, werden beim Laden einmalig zum heutigen Preis samt Aufwertungen erstattet; das Menü weist darauf hin.
@@ -561,13 +566,13 @@ Gebaut [V]:
 Entworfen [V]:
 
 - Eine bereits abgeschlossene Mission bringt beim Wiederholen die Hälfte (`WIRTSCHAFT.md`, Abschnitt 1.3).
-- Der Händler verkauft Bausteine auch in höheren Stufen (`WIRTSCHAFT.md`, Abschnitt 2.2). Die dortigen Grundpreise von 1 500 bis 6 000 sind durch die Anforderung „viel billiger" überholt; neue Bausteine orientieren sich an den gebauten 1 200 bis 2 000.
-- Die Summen für Maximalausstattung und Kampagne stehen in `WIRTSCHAFT.md`, Abschnitt 2.9, und sind mit den neuen Waffenpreisen und dem Verkaufserlös von 50 % neu zu rechnen. Dort warnt das Balancing, dass schon 25 % Erlös Mission 10 zur Münzquelle machen.
+- Der Händler verkauft Bausteine auch in höheren Stufen (`WIRTSCHAFT.md`, Abschnitt 2.2). Sie kosten auf Stufe 1 zwischen 500 und 2 000; der Händler führt Stufen bis eine unter der höchsten freigeschalteten Mission.
+- Die Summen für Maximalausstattung und Kampagne stehen in `WIRTSCHAFT.md`, Abschnitt 2.9; gerechnet sind sie mit 1,5 Versuchen je Mission, Bausteinpreisen von 500 bis 2 000 und dem Verkaufserlös von 50 %.
 
 ### Fortschrittsziel
 
 - [A] Am Ende der Kampagne soll man das höchste Schiff mit fünf Waffenplätzen haben, die meisten Waffen darauf auf Stufe 9 oder 10 und viele Attribute auf einem sehr hohen Wert.
-- [A] Das soll aufgehen, wenn man jede Mission etwa zwei- bis dreimal gespielt hat.
+- [A] Das soll in 1–2 Stunden aufgehen; der frühere Richtwert von zwei bis drei Durchgängen je Mission ist damit überholt. [V] Gerechnet wird mit 1,5 Versuchen je Mission, zusammen rund 80 Minuten (`WIRTSCHAFT.md`, Abschnitt 1.4).
 - [V] Das höchste Schiff ist die Aegis. Ein guter Spieler, der jede Mission im ersten Versuch schafft, erreicht rund 90 % der Maximalausstattung und den Rest durch freiwilliges Wiederholen (`WIRTSCHAFT.md`, Abschnitt 2.9).
 
 ## 11. Später
