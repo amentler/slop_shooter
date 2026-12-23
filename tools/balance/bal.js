@@ -218,7 +218,7 @@
         if (shipId !== 'vanguard') { SP.newShip(shipId); SP.save.ship = shipId; }
         const line = [], hl = [];
         let drops = 0;   // eingesammelte Attribut-Drops (Stufen) des ganzen Spielstands
-        for (let idx = 0; idx < SP.LEVELS.length; idx++) {
+        for (let idx = 0; idx < Math.min(SP.LEVELS.length, +q.get('bis') || 99); idx++) {   // &bis=3: nur die ersten Missionen
           let tries = 0, won = false, lost = false, time = 0, fresh = false;
           while (tries < max && !won) {
             list('kauf', '').forEach(function (id) {   // &kauf=corsair,aegis: kauft ein Schiff, sobald die Kasse reicht, und fliegt es fortan
