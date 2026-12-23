@@ -61,21 +61,108 @@
     c.globalAlpha = 1;
     c.strokeStyle = color; c.lineWidth = lw || 2; c.stroke();
   }
-  /* Zeichnet ein Spielerschiff – wird auch vom Hangar für die Vorschau genutzt. */
+  /* Liegt der Punkt im Linienzug? (Gerade-ungerade-Regel) */
+  function inside(pts, x, y) {
+    let hit = false;
+    for (let i = 0, j = pts.length - 2; i < pts.length; j = i, i += 2) {
+      const xi = pts[i], yi = pts[i + 1], xj = pts[j], yj = pts[j + 1];
+      if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) hit = !hit;
+    }
+    return hit;
+  }
+  /* Halbe Breite des Linienzugs auf der Höhe y (0 = dort kein Rumpf). */
+  function halfWidth(pts, y) {
+    let w = 0;
+    for (let i = 0, j = pts.length - 2; i < pts.length; j = i, i += 2) {
+      const yi = pts[i + 1], yj = pts[j + 1];
+      if ((yi > y) !== (yj > y)) w = Math.max(w, Math.abs((pts[j] - pts[i]) * (y - yi) / (yj - yi) + pts[i]));
+    }
+    return w;
+  }
+  /* Waffenplätze eines Schiffs, die deutlich außerhalb des Rumpfs liegen: je [x, y, x des Ansatzes am Rumpf]. */
+  const OUT = {}, NOZZLE = [[0, 10]], POD = [0, -6, 2.2, -2.5, 2.2, 4, 0, 6, -2.2, 4, -2.2, -2.5];
+  function outriggers(id) {
+    if (!OUT[id]) {
+      const pts = SHAPES[id];
+      OUT[id] = (SP.SHIPS[id].mounts || []).filter(function (m) {
+        return Math.abs(m.x) > 2 && ![[0, 0], [0, 2.5], [0, -2.5], [m.x > 0 ? -2.5 : 2.5, 0]].some(function (o) { return inside(pts, m.x + o[0], m.y + o[1]); });
+      }).map(function (m) {
+        const step = m.x > 0 ? -0.5 : 0.5;
+        let ax = m.x;
+        while (Math.abs(ax) > 1 && !inside(pts, ax, m.y)) ax += step;
+        return [m.x, m.y, ax + step * 3];
+      });
+    }
+    return OUT[id];
+  }
+  /* Zeichnet ein Spielerschiff – im Flug, in der Hangar-Vorschau und groß im Dock der Werkstatt (derselbe Code: ab
+     Maßstab 4 kommen Einzelheiten dazu). Düsen und Mündungspunkte folgen duesen und mounts aus SP.SHIPS. */
   gfx.drawShip = function (c, id, x, y, s, t, bank) {
     if (bank) { // leichte Schräglage beim Kurvenflug
       c.save(); c.translate(x, y); c.rotate(bank * 0.16); c.scale(1 - 0.2 * Math.abs(bank), 1);
       gfx.drawShip(c, id, 0, 0, s, t, 0); c.restore(); return;
     }
-    const col = SP.SHIPS[id].color;
+    const d = SP.SHIPS[id], col = d.color, pts = SHAPES[id], dz = d.duesen || NOZZLE, mounts = d.mounts || [];
+    const fine = s >= 4;   // ab Maßstab 4 (Dock) mit Einzelheiten und dünneren Linien
+    const lw = fine ? 1.4 + s * 0.2 : 2 * Math.max(1, s * 0.8);
     const f = 0.7 + 0.3 * Math.sin((t || 0) * 40);
+    const X = function (u) { return x + u * s; }, Y = function (v) { return y + v * s; };
+    const line = function (x1, y1, x2, y2) { c.beginPath(); c.moveTo(X(x1), Y(y1)); c.lineTo(X(x2), Y(y2)); c.stroke(); };
+    /* Flamme je Düse; eine einzelne Düse brennt wie bisher, mehrere schmaler und kürzer */
+    const many = dz.length > 1, fw = many ? 2.8 : 4, fl = (6 + 10 * f) * (many ? 0.8 : 1);
     c.globalCompositeOperation = 'lighter';
     c.fillStyle = col; c.globalAlpha = 0.55;
-    c.beginPath(); c.moveTo(x - 4 * s, y + 10 * s); c.lineTo(x, y + (16 + 10 * f) * s); c.lineTo(x + 4 * s, y + 10 * s); c.fill();
+    dz.forEach(function (n) {
+      if (fine) { const g = c.createLinearGradient(0, Y(n[1]), 0, Y(n[1] + fl)); g.addColorStop(0, '#ffffff'); g.addColorStop(0.25, col); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; }
+      c.beginPath(); c.moveTo(X(n[0] - fw), Y(n[1])); c.lineTo(X(n[0]), Y(n[1] + fl)); c.lineTo(X(n[0] + fw), Y(n[1])); c.fill();
+    });
     c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
-    poly(c, SHAPES[id], x, y, s, 0); neon(c, col, 2 * Math.max(1, s * 0.8), 0.22);
-    c.strokeStyle = '#ffffff'; c.globalAlpha = 0.85; c.lineWidth = 1.4 * Math.max(1, s * 0.7);
-    c.beginPath(); c.moveTo(x, y - 9 * s); c.lineTo(x + 3 * s, y + 1 * s); c.lineTo(x - 3 * s, y + 1 * s); c.closePath(); c.stroke();
+    /* Ausleger: Strebe und Gondel für Waffenplätze außerhalb des Rumpfs (gehören nicht zur Trefferfläche) */
+    outriggers(id).forEach(function (o) {
+      c.strokeStyle = col; c.lineWidth = lw * 0.7; c.globalAlpha = 0.8;
+      line(o[0], o[1] - 1.5, o[2], o[1] - 4); line(o[0], o[1] + 1.5, o[2], o[1] + 1);
+      c.globalAlpha = 1;
+      poly(c, POD, X(o[0]), Y(o[1]), s, 0); neon(c, col, lw * 0.7, 0.3);
+    });
+    if (fine) { c.save(); c.shadowColor = col; c.shadowBlur = 10 + s; }
+    poly(c, pts, x, y, s, 0); neon(c, col, lw, 0.22);
+    if (fine) {
+      c.restore();
+      /* zweite, dunklere Innenfläche mit Plattenfugen zu den Ecken des Umrisses */
+      let cy = 0;
+      for (let i = 1; i < pts.length; i += 2) cy += pts[i] / (pts.length / 2);
+      const K = 0.58, iy = Y(cy * (1 - K));
+      poly(c, pts, x, iy, s * K, 0);
+      c.globalAlpha = 0.4; c.fillStyle = '#02030a'; c.fill();
+      c.globalAlpha = 0.45; c.strokeStyle = col; c.lineWidth = Math.max(1, lw * 0.45); c.lineJoin = 'round'; c.stroke();
+      c.globalAlpha = 0.22; c.beginPath();
+      for (let i = 0; i < pts.length; i += 2) { c.moveTo(X(pts[i]), Y(pts[i + 1])); c.lineTo(X(pts[i] * K), iy + pts[i + 1] * K * s); }
+      c.stroke();
+      /* Kühlrippen an den hinteren Flanken, Düsenfassungen, Kern */
+      c.globalAlpha = 0.5; c.lineCap = 'round';
+      for (let k = 0; k < 3; k++) {
+        const fy = 5 + k * 2.1, hw = halfWidth(pts, fy);
+        if (hw > 5) { line(hw * 0.5, fy + 0.7, hw * 0.74, fy - 0.2); line(-hw * 0.5, fy + 0.7, -hw * 0.74, fy - 0.2); }
+      }
+      c.globalAlpha = 0.9; c.lineWidth = Math.max(1, lw * 0.6);
+      dz.forEach(function (n) { c.beginPath(); c.moveTo(X(n[0] - fw * 0.9), Y(n[1] - 2.2)); c.lineTo(X(n[0] - fw), Y(n[1])); c.lineTo(X(n[0] + fw), Y(n[1])); c.lineTo(X(n[0] + fw * 0.9), Y(n[1] - 2.2)); c.stroke(); });
+      c.beginPath();
+      for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; c.lineTo(X(Math.sin(a) * 2.1), Y(4 + Math.cos(a) * 2.1)); }
+      c.closePath(); c.globalAlpha = 0.35; c.fillStyle = col; c.fill(); c.globalAlpha = 0.8; c.stroke();
+      if (d.co && d.xCopilot > 0) {   // Drehkranz der Kanzel
+        c.globalAlpha = 0.55; c.setLineDash([s * 0.7, s * 0.5]);
+        c.beginPath(); c.arc(X(d.co.x), Y(d.co.y), 3.3 * s, 0, TAU); c.stroke(); c.setLineDash([]);
+      }
+      c.globalAlpha = 1;
+    }
+    /* Cockpit */
+    c.strokeStyle = '#ffffff'; c.globalAlpha = 0.85; c.lineWidth = fine ? 1 + s * 0.14 : 1.4 * Math.max(1, s * 0.7);
+    c.beginPath(); c.moveTo(x, y - 9 * s); c.lineTo(x + 3 * s, y + 1 * s); c.lineTo(x - 3 * s, y + 1 * s); c.closePath();
+    if (fine) { c.fillStyle = 'rgba(255,255,255,.1)'; c.fill(); }
+    c.stroke();
+    /* Mündungen: ein heller Punkt je Waffenplatz */
+    c.fillStyle = '#ffffff'; c.globalAlpha = 0.9;
+    mounts.forEach(function (m) { c.beginPath(); c.arc(X(m.x), Y(m.y), fine ? 0.45 * s : 1.1 * Math.max(1, s * 0.6), 0, TAU); c.fill(); });
     c.globalAlpha = 1;
   };
   gfx.drawUpIcon = function (c, kind, s) {
