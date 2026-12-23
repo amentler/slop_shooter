@@ -329,8 +329,13 @@
     SP.audio.play(type === 'weapon' ? 'pickWeapon' : type === 'wing' ? 'pickWing' : 'pickUp');
     if (type === 'weapon') { // gefundene Waffe wandert ins Inventar
       const d = SP.MODULES[wpn.id], label = d.name + (wpn.lvl > 1 ? ' ' + wpn.lvl : '');
-      if (!S.test) { SP.invAdd(wpn.id, wpn.lvl, 1); SP.persist(); S.loot.push(label); }
-      text(p.x, p.y - 30, 'Waffe: ' + label, d.color, true); ring(p.x, p.y, 60, d.color, 0.4);
+      let auto = false;
+      if (!S.test) {
+        const k = SP.invAdd(wpn.id, wpn.lvl, 1), free = SP.activeSlots().indexOf(null);
+        if (free >= 0 && SP.equip(k, free)) { auto = true; refreshStats(); weaponButtons(); } // freier Platz: sofort ausrüsten
+        SP.persist(); S.loot.push(label);
+      }
+      text(p.x, p.y - 30, (auto ? 'Ausgerüstet: ' : 'Waffe: ') + label, d.color, true); ring(p.x, p.y, 60, d.color, 0.4);
       return;
     }
     const d = SP.PICKUPS[type];
