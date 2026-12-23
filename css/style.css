@@ -159,23 +159,82 @@ textarea { width: 100%; height: 90px; margin-top: 10px; background: rgba(0,0,0,.
 
 
 /* ===== 6 Werkstatt/Inventar ===== */
-/* Waffenplätze */
-.slots { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 8px; }
-.slotbox { flex: 1; min-width: 130px; display: flex; flex-direction: column; gap: 4px; }
-.slot { position: relative; flex: 1; min-width: 120px; min-height: 56px; display: flex; flex-direction: column; align-items: center;
-  font: inherit; font-weight: 600; color: var(--c-dim); background: rgba(0,0,0,.3); border: 1px dashed rgba(var(--c-line-rgb),.4); border-radius: var(--r-m); padding: 8px 6px;
-  cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-.slotbox .slot { width: 100%; }
-.slot small { display: block; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--c-dim); margin-bottom: 2px; }
-.slot span { display: block; font-size: 11px; font-weight: 400; color: var(--c-dim); margin-top: 2px; }
-.slot canvas { width: 54px; height: 54px; pointer-events: none; }
-.slot.full { border-style: solid; border-color: var(--tint); color: var(--c-text-hi); box-shadow: inset 0 0 14px -6px var(--tint); }
-.slot.sel { box-shadow: 0 0 0 2px var(--tint), 0 0 14px var(--tint); }
-.slot:disabled { cursor: default; }
-.wc { font: inherit; font-size: 11px; text-align: center; color: var(--c-dim); background: rgba(0,0,0,.25); border: 1px dashed rgba(var(--c-cool-rgb),.35);
-  border-radius: var(--r-s); padding: 4px 6px; cursor: pointer; }
-.wc.on { border-style: solid; border-color: var(--c-cool); color: #bff6ff; cursor: default; }
-.wc:disabled { opacity: .45; cursor: default; }
+/* Dock: die Werkstatt füllt die ganze Fläche unter der Kopfzeile und rollt nur in ihren Bereichen.
+   Aufteilung (Klasse an .dock, gesetzt von js/ui/workshop.js nach Fenstergröße):
+     narrow  unter 700 px breit: Kennzahlen, Schiffsbucht, Reiter, Reiterinhalt, Detailblatt untereinander
+     mid     700–1099 px oder unter 560 px hoch: links Kennzahlen und Schiff (45 %), rechts Reiter, Inhalt, Detail
+     wide    ab 1100 px: Lager (300 px) | Kennzahlen und Schiff | Detail, Reiter Werkbank/Händler (380 px) */
+#scr-panel[data-view="werkstatt"] #panel-body { max-width: none; padding: 0; overflow: hidden; display: flex; }
+#scr-panel[data-view="werkstatt"] h2 { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dock { flex: 1; min-width: 0; min-height: 0; display: flex; }
+.dock.narrow { flex-direction: column; }
+.dock-col, .dock-body { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.dock-body { flex: 1 1 0; }   /* Reiterinhalt und darunter das Detailblatt */
+.dock.mid .c-ship { flex: 45 1 0; } .dock.mid .c-side { flex: 55 1 0; border-left: 1px solid rgba(var(--c-main-rgb),.2); }
+.dock.wide .c-lager { flex: 0 0 300px; border-right: 1px solid rgba(var(--c-main-rgb),.2); }
+.dock.wide .c-ship { flex: 1 1 0; } .dock.wide .c-side { flex: 0 0 380px; border-left: 1px solid rgba(var(--c-main-rgb),.2); }
+.dock-head { padding: 12px 14px 8px; font-size: 13px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--c-main-soft); }
+
+/* Kennzahlenzeile (ein Knopf: antippen zeigt die Langfassung im Detailblatt) */
+.dock-stats { flex: none; display: flex; align-items: stretch; gap: 0; width: 100%; min-height: 44px; padding: 0; font: inherit; color: var(--c-text); text-align: left; cursor: pointer;
+  background: rgba(var(--c-card-rgb),.6); border: 0; border-bottom: 1px solid rgba(var(--c-main-rgb),.2); }
+.dock-stats > span { flex: 1 1 auto; padding: 5px 10px; white-space: nowrap; border-left: 1px solid rgba(var(--c-line-rgb),.14); font-size: 13px; }
+.dock-stats > span:first-child { border-left: 0; flex-grow: 0; }
+.dock-stats small { display: block; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--c-dim); }
+.dock-stats b { font-size: 15px; color: var(--c-text-hi); }
+.dock-stats i { font-style: normal; font-size: 12.5px; }
+.dock-stats.sel { background: rgba(var(--c-main-rgb),.14); }
+
+/* Schiffsbucht: Zeichenfläche mit dem Schiff, darüber die Fassungen als Knöpfe */
+.dock-bay { position: relative; flex: 1 1 0; min-height: 0; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none;
+  background:
+    radial-gradient(70% 60% at 50% 45%, rgba(var(--c-blue-rgb),.16), transparent 75%),
+    repeating-linear-gradient(0deg, rgba(var(--c-line-rgb),.055) 0 1px, transparent 1px 32px),
+    repeating-linear-gradient(90deg, rgba(var(--c-line-rgb),.055) 0 1px, transparent 1px 32px), rgba(var(--c-bg-rgb),.5); }
+.dock.narrow .dock-bay { flex: 0 0 clamp(250px, 38vh, 360px); }
+.dock-cv { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.dock-cap { position: absolute; left: 8px; bottom: 5px; font-size: 11px; letter-spacing: .06em; color: var(--c-dim); pointer-events: none; }
+.dock.short .dock-cap { display: none; }
+/* Fassung: runder Knopf, Mitte am Ort des Waffenplatzes (left/top und Größe setzt js/ui/dock.js) */
+.sock { --tint: var(--c-main); position: absolute; left: 50%; top: 50%; width: 54px; height: 54px; transform: translate(-50%, -50%); padding: 0; display: grid; place-items: center;
+  font: inherit; color: var(--c-dim); cursor: pointer; border-radius: 50%; background: rgba(var(--c-bg-rgb),.82); border: 2px dashed rgba(var(--c-line-rgb),.6);
+  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.sock canvas { width: 74%; height: 74%; pointer-events: none; }
+.sock.full { border-style: solid; border-color: var(--tint); box-shadow: 0 0 14px -2px var(--tint), inset 0 0 12px -5px var(--tint); }
+.sock.main { outline: 2px solid rgba(var(--c-line-rgb),.5); outline-offset: 3px; }
+.sock.main.full { outline-color: color-mix(in srgb, var(--tint) 60%, transparent); }
+.sock.sel { border-color: var(--c-text-hi); box-shadow: 0 0 0 3px rgba(255,255,255,.85), 0 0 20px 2px var(--tint); }
+.sock:focus-visible { outline: 2px solid var(--c-text-hi); outline-offset: 5px; }
+.sock i { position: absolute; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; font-size: 11px; font-weight: 700; line-height: 18px; font-style: normal; text-align: center; pointer-events: none; }
+.sock .nr { left: -5px; top: -5px; color: var(--c-text-hi); background: var(--c-bg); border: 1px solid rgba(var(--c-line-rgb),.7); line-height: 16px; }
+.sock .slv { right: -5px; top: -5px; color: var(--c-ink); background: var(--c-ok); }
+.sock .wcb { right: -5px; bottom: -3px; color: var(--c-ink); background: var(--c-cool); box-shadow: 0 0 8px var(--c-cool); }
+.sock .t-up { position: absolute; left: -5px; bottom: -3px; right: auto; top: auto; flex-direction: row; }
+.sock .t-up i { position: static; min-width: 0; height: 16px; line-height: 16px; border-radius: 5px; }
+.sock .plus { font-size: 24px; font-weight: 400; line-height: 1; color: rgba(var(--c-line-rgb),.85); }
+.sock.co { border-color: rgba(255,255,255,.55); }
+.sock.co.full { border-color: var(--tint); }
+.sock.locked { opacity: .55; cursor: default; }
+.sock.locked::after { content: ''; position: absolute; left: 16%; right: 16%; top: calc(50% - 1px); border-top: 2px solid rgba(var(--c-line-rgb),.8); transform: rotate(-45deg); }
+.dock-bay.arm .sock:not(.full):not(.locked) { border-color: var(--c-text-hi); animation: sockarm .6s ease-in-out infinite alternate; }
+.dock-bay.arm .sock:not(.full):not(.locked) .plus { color: var(--c-text-hi); }
+@keyframes sockarm { from { box-shadow: 0 0 4px rgba(255,255,255,.3); } to { box-shadow: 0 0 18px 3px rgba(255,255,255,.75); } }
+@media (prefers-reduced-motion: reduce) { .dock-bay.arm .sock:not(.full):not(.locked) { animation: none; box-shadow: 0 0 14px 2px rgba(255,255,255,.6); } }
+/* Text nur für Vorleseprogramme (und Prüfwerkzeuge) */
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Reiter und ihre Inhalte */
+.dock-tabs { flex: none; display: flex; border-bottom: 1px solid rgba(var(--c-main-rgb),.2); background: rgba(var(--c-card-rgb),.6); }
+.dock-tab { flex: 1; min-height: 44px; padding: 0 6px; font: inherit; font-size: 13px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--c-dim); cursor: pointer;
+  background: none; border: 0; border-bottom: 2px solid transparent; }
+.dock-tab.on { color: var(--c-text-hi); border-bottom-color: var(--c-main); text-shadow: 0 0 10px var(--c-main); }
+.dock-tab .cnt { font-size: 12px; letter-spacing: 0; }
+.dock-pane { display: none; flex: 1 1 0; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 10px 12px max(12px, env(safe-area-inset-bottom)); }
+.dock-pane.on { display: block; }
+.dock-pane h4 { margin: 6px 2px 6px; }
+.dock-pane h4 ~ h4 { margin-top: 14px; }
+.dock-pane .inv { margin: 0 0 10px; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); }
+.hint { padding: 0 2px 8px; }
 
 /* Inventar als Raster */
 .inv { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; margin: 6px 0 12px; }
@@ -188,8 +247,9 @@ textarea { width: 100%; height: 90px; margin-top: 10px; background: rgba(0,0,0,.
 .tile.none { opacity: .38; }
 .tile:disabled { cursor: default; }
 .tile.shop:disabled:not(.none) { opacity: .6; }
-.t-name { position: absolute; left: 3px; right: 3px; bottom: 3px; font-size: 10.5px; line-height: 1.15; text-align: center; color: var(--c-text-tile);
+.t-name { position: absolute; left: 3px; right: 3px; bottom: 3px; font-size: 10.5px; line-height: 1.15; text-align: center; color: var(--c-text-tile); overflow-wrap: anywhere; hyphens: auto;
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.t-name.long { font-size: 9.5px; letter-spacing: -.01em; }
 .tile.shop .t-name { bottom: 17px; }
 .t-price { position: absolute; left: 2px; right: 2px; bottom: 3px; font-size: 10.5px; text-align: center; color: #9fb2d6; white-space: nowrap; }
 .t-lv { position: absolute; left: 4px; top: 3px; min-width: 17px; padding: 0 3px; font-size: 11px; font-weight: 700; text-align: center;
@@ -197,22 +257,38 @@ textarea { width: 100%; height: 90px; margin-top: 10px; background: rgba(0,0,0,.
 .t-n { position: absolute; right: 5px; top: 3px; font-size: 12px; font-weight: 700; color: var(--c-credits); text-shadow: 0 0 4px #000; }
 .t-eq { position: absolute; left: 5px; top: 22px; font-size: 10px; color: var(--c-cool); text-shadow: 0 0 6px var(--c-cool); }
 .t-up { position: absolute; right: 4px; top: 20px; display: flex; flex-direction: column; gap: 2px; align-items: flex-end; }
-.t-up i, .slot .t-up i { font-style: normal; font-size: 9.5px; font-weight: 700; padding: 0 3px; border-radius: 4px; color: var(--c-ink); }
+.t-up i { font-style: normal; font-size: 9.5px; font-weight: 700; padding: 0 3px; border-radius: 4px; color: var(--c-ink); }
 .t-up .uf { background: var(--c-credits); } .t-up .uk { background: var(--c-accent); }
-.slot .t-up { position: absolute; right: 5px; top: 22px; }
+.sock .t-up i { font-size: 11px; }
 
 /* Ziehen und Ablegen */
-.droptarget { outline: 2px dashed #ffffff; outline-offset: 2px; box-shadow: 0 0 18px #ffffff88; }
-.ghost { position: fixed; z-index: 1000; pointer-events: none; opacity: .9; margin: 0; transform: scale(1.08); box-shadow: 0 8px 26px #000, 0 0 18px var(--tint, var(--c-main)); }
+.droptarget, .sock.droptarget { outline: 2px dashed #ffffff; outline-offset: 2px; box-shadow: 0 0 18px #ffffff88; }
+.ghost, .sock.ghost { position: fixed; z-index: 1000; pointer-events: none; opacity: .9; margin: 0; transform: scale(1.08); box-shadow: 0 8px 26px #000, 0 0 18px var(--tint, var(--c-main)); }
 body.dragging { cursor: grabbing; user-select: none; -webkit-user-select: none; }
 body.dragging [data-drop]:not([data-drop="inv"]) { border-style: dashed; }
 
-/* Detailkarte */
+/* Detailblatt: schmal (und im Querformat des Handys) ein Blatt über dem Reiterinhalt, höchstens 58 % von dessen Höhe und nie über
+   dem Schiff; mittel ein fester Bereich unten rechts; breit oben in der rechten Spalte. */
 .detail { border-left: 3px solid var(--tint, var(--c-main)); }
+.dock .detail { position: relative; flex: none; margin: 0; padding: 10px 44px 10px 12px; overflow-y: auto; -webkit-overflow-scrolling: touch; border-radius: 0;
+  border-width: 0 0 0 3px; background: rgba(var(--c-box-rgb),.96); }
+.dock .detail.none { padding: 12px; border-left-color: transparent; background: none; }
+.dock.narrow .detail, .dock.short .detail { max-height: 58%; border-top: 1px solid var(--tint, var(--c-main)); box-shadow: 0 -10px 24px -8px #000, 0 -1px 14px -4px var(--tint, var(--c-main));
+  padding-bottom: max(10px, env(safe-area-inset-bottom)); }
+.dock.narrow .detail.none, .dock.short .detail.none { display: none; }
+/* beim Ziehen weicht das Blatt: das Raster darunter ist dann ganz als Ziel zu sehen */
+body.dragging .dock.narrow .detail, body.dragging .dock.short .detail { display: none; }
+.dock.mid:not(.short) .detail { flex: 0 0 236px; border-top: 1px solid rgba(var(--c-main-rgb),.2); }
+.dock.wide .detail { flex: 0 1 auto; min-height: 120px; max-height: 52%; border-bottom: 1px solid rgba(var(--c-main-rgb),.2); }
+.detail .x { position: absolute; right: 0; top: 0; width: 44px; height: 44px; font: inherit; font-size: 16px; color: var(--c-dim); background: none; border: 0; cursor: pointer; }
+.detail .btns { margin: 8px 0; }
+.detail .where { color: var(--c-text-hi); }
 .lv { font-size: 12px; color: var(--c-ok); font-weight: 600; margin-left: 6px; }
 .cnt { color: var(--c-credits); font-weight: 700; font-size: 14px; margin-left: 4px; }
 .uprow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 6px 0; }
 .uprow b { min-width: 104px; } .uprow .dim { flex: 1; min-width: 150px; } .uprow .btn { padding: 5px 9px; font-size: 12.5px; }
+.uprow .cool { color: var(--c-cool); }
+@media (pointer: coarse) { .uprow .btn, .detail .btns .btn { min-height: 44px; } }
 
 
 /* ===== 7 Spiel/HUD ===== */

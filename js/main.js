@@ -21,7 +21,9 @@
          ?ups=5             legt je 5 Feuerrate- und Krit-Upgrades ins Inventar (noch auf keiner Waffe)
          ?sel=w|laser:1     wählt in der Werkstatt aus, als wäre es angetippt: w|<Waffe> = Kachel im Inventar,
                             s|<Platz> = Waffe in diesem Platz (0 = Platz 1, 5 = Co-Pilot), u|rate bzw. u|crit = Upgrade.
-                            Braucht ?view=werkstatt.
+                            Braucht ?view=werkstatt. Die Platznummer ist der Eintrag der Liste save.slots, nicht die Nummer der
+                            Fassung am Schiff (Eintrag 0 = Hauptfassung, siehe SP.mountOrder).
+         ?tab=haendler      öffnet in der Werkstatt den Reiter lager | werkbank | haendler (js/dev.js; schaltet das Speichern nicht ab)
          ?seed=7            fester Zufall für ?test=…: Math.random wird unmittelbar vor dem Missionsstart durch einen festen
                             Zufallsgenerator (SP.rng) ersetzt. Der Zeitraffer (?sim=…) wird direkt nach dem Start gerechnet, ohne
                             ein Bild in Echtzeit davor; mit gleichem seed und gleicher Fenstergröße liefert er denselben Seitentitel.
@@ -507,6 +509,41 @@
     const kb3 = DD.S.p.y <= DD.H() - DD.bot() + 0.01 && DD.bot() >= 28;
     SP.game.stop(); SP.game.setTestMods([]);
     ok('K Waffenknöpfe: an/aus, Ladeknopf, kein Skill-Knopf; das Schiff bleibt über dem Knopfstreifen', kb1 && kb2 && kb3);
+    /* D: Dock – Waffenplätze am Rumpf. Jedes Schiff hat so viele Plätze wie slots, genau eine Hauptfassung und Abstände, bei
+       denen die Fassungen nicht übereinander liegen; mountOrder ordnet die gemeinsame Liste save.slots den Plätzen zu. */
+    const shipIds = Object.keys(SP.SHIPS);
+    ok('D jedes Schiff: mounts.length === slots, genau eine Hauptfassung, Abstände ≥ 7, Kanzel wo ein Co-Pilot-Sitz möglich ist', shipIds.every(function (id) {
+      const d = SP.SHIPS[id], m = d.mounts;
+      return Array.isArray(m) && m.length === d.slots && m.filter(function (x) { return x.haupt; }).length === 1 &&
+        m.every(function (a, i) { return isFinite(a.x) && isFinite(a.y) && isFinite(a.dir) && m.every(function (b, j) { return j <= i || Math.sqrt((a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y)) >= 7; }); }) &&
+        (!d.xCopilot || (!!d.co && isFinite(d.co.x) && isFinite(d.co.y))) && (d.duesen || [[0, 10]]).every(function (z) { return isFinite(z[0]) && isFinite(z[1]); });
+    }));
+    ok('D mountOrder enthält jeden Platz genau einmal, die Hauptfassung zuerst, Heck zuletzt', shipIds.every(function (id) {
+      const o = SP.mountOrder(id), d = SP.SHIPS[id];
+      return o.length === d.slots && o.slice().sort(function (a, b) { return a - b; }).every(function (v, i) { return v === i; }) && d.mounts[o[0]].haupt === true;
+    }) && SP.mountOrder('vanguard').join() === '1,0,2' && SP.mountOrder('corsair').join() === '1,0,3,2' && SP.mountOrder('aegis').join() === '2,1,3,0,4' && SP.mountOrder('phantom').join() === '0,1');
+    ok('D Platzierung der Fassungen: endlicher Maßstab, keine Überdeckung, alles in der Bucht – für jedes Schiff in vier Buchtgrößen', shipIds.every(function (id) {
+      return [[390, 320], [520, 342], [460, 660], [380, 300]].every(function (b) {
+        const P = SP.ui.dock.plan(id, b[0], b[1], SP.SHIPS[id].xCopilot > 0), all = P.items.concat(P.co ? [P.co] : []);
+        return P.s >= 3 && all.length === SP.SHIPS[id].slots + (P.co ? 1 : 0) && all.every(function (a, i) {
+          return a.r >= 24 && P.cx + a.x - a.r >= 0 && P.cx + a.x + a.r <= b[0] && P.cy + a.y - a.r >= 0 && P.cy + a.y + a.r <= b[1] &&
+            all.every(function (c, j) { return j <= i || Math.sqrt((a.x - c.x) * (a.x - c.x) + (a.y - c.y) * (a.y - c.y)) >= a.r + c.r; });
+        });
+      });
+    }));
+    if (!s.ships.corsair) SP.newShip('corsair');
+    clear({ 'pistole:1': 1, 'laser:1': 1 }, 'corsair'); s.ships.corsair.eq.copilot = 1; s.slots[0] = 'pistole:1';
+    SP.ui.show('werkstatt');
+    const dq = function (q) { return document.querySelector(q); };
+    const d1 = document.querySelectorAll('.dock-bay .sock').length === 5 && !!dq('.dock-bay canvas.dock-cv') && !!dq('.sock.main.full[data-drop="s|0"][data-m="1"]') && !dq('.sock.full:not(.main)') &&
+      dq('#panel-title').textContent === 'Dock · Corsair' && !!dq('.dock-stats') && document.querySelectorAll('.dock-pane').length === 3;
+    const d2 = tap('.tile[data-act="selW"][data-arg="laser:1"]') && !!dq('.dock-bay.arm') && tap('.sock[data-drop="s|3"]');
+    ok('D Dock: Fassungen am Schiff, die erste Waffe sitzt in der Hauptfassung; Tipp auf Waffe, dann auf leere Fassung rüstet dort aus', d1 && d2 && s.slots[3] === 'laser:1' && !!dq('.sock.full.sel[data-drop="s|3"][data-m="2"]') && noDup());
+    const d3 = tap('[data-act="clearSlot"][data-arg="3"]') && s.slots[3] === null && tap('#ws-detail [data-act="selNone"]') && tap('.sock[data-drop="s|2"]') && !!dq('.sock.sel[data-drop="s|2"]:not(.full)') && !!dq('#ws-detail [data-act="buyWcool"][data-arg="2"]');
+    SP.ui.wsTab('haendler'); const d4 = !!dq('.dock-pane.p-haendler.on [data-act="buyW"]'); SP.ui.wsTab('lager');
+    ok('D Dock ohne Ziehen: Ablegen im Detailblatt, leere Fassung wählen zeigt ihren Waffenkühler, Reiter Händler', d3 && d4 && !!dq('.dock-pane.p-lager.on .inv[data-drop="inv"]'));
+    SP.ui.show('menu'); s.ships.corsair.eq.copilot = SP.SHIPS.corsair.xCopilot > 0 ? 1 : 0; s.ship = 'vanguard';
+
     /* R: Raketen entfallen – Waffen alter Spielstände werden umgewandelt, Stufe, Upgrades und Platz bleiben */
     ok('R keine Raketen mehr: nicht kaufbar, keine Rezepte, keine Kennung', !M.rakete && Object.keys(M).every(function (id) { return id.split('_').indexOf('rakete') < 0 && !M[id].m.rocket; }) && SP.parseKey('rakete:1') === null);
     ok('R Umwandlung der Kennungen', SP.migrateId('rakete') === 'explosiv' && fo('blase', 'flamme') === 'explosiv' && SP.migrateId('welle_rakete') === 'welle' && SP.migrateId('rakete_drohne') === 'drohne' && SP.migrateId('welle_rakete_drohne') === 'welle_drohne' &&

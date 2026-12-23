@@ -60,6 +60,7 @@
     view = v;
     if (v === 'menu') { screen('menu'); return; }
     screen('panel');
+    $('scr-panel').dataset.view = v;   // für Stile, die nur in einer Ansicht gelten (Dock der Werkstatt)
     $('panel-title').textContent = TITLES[v];
     UI.render();
     $('panel-body').scrollTop = 0;

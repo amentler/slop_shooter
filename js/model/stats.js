@@ -139,4 +139,18 @@
   SP.shipLoadout = function (st) {
     return SP.loadout(SP.activeSlots(), st, SP.coSlot(), SP.save.ships[SP.save.ship].wcool);
   };
+
+  /* ---------- Waffenplätze am Rumpf ---------- */
+  /* Reihenfolge, in der die Waffenplätze (SP.SHIPS[id].mounts) belegt werden: zuerst die Hauptfassung, dann die übrigen
+     nach Abstand zur Mittelachse von innen nach außen, Heck- und Seitenplätze zuletzt. Liefert die Nummern der Plätze;
+     Eintrag i der gemeinsamen Liste save.slots gehört zum Platz mountOrder(id)[i]. Die erste Waffe sitzt damit in der
+     Hauptfassung. */
+  SP.mountOrder = function (id) {
+    const d = SP.SHIPS[id], m = d.mounts || [], out = [];
+    for (let i = 0; i < d.slots; i++) out.push(i);
+    const rank = function (i) { const x = m[i]; return !x ? 3 : x.haupt ? 0 : x.art === 'heck' || x.art === 'seite' ? 2 : 1; };
+    return out.sort(function (a, b) {
+      return rank(a) - rank(b) || (m[a] && m[b] ? Math.abs(m[a].x) - Math.abs(m[b].x) : 0) || a - b;
+    });
+  };
 })();

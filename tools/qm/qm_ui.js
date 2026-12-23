@@ -13,6 +13,7 @@
   const tile = function (k) { return q('.inv[data-drop="inv"] [data-drag="w|' + k + '"]'); };
   const slot = function (i) { return q('[data-drop="s|' + i + '"]'); };
   const upT = function (u) { return q('[data-drag="u|' + u + '"]'); };
+  const pick = function (i) { if (!q('.sock.sel[data-arg="' + i + '"]')) click(slot(i)); return ''; };   // Fassung wählen: „Ablegen" und Waffenkühler stehen im Detailblatt der gewählten Fassung
   const ctr = function (el) { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
   const pe = function (type, target, p, ptype) { target.dispatchEvent(new W.PointerEvent(type, { bubbles: true, cancelable: true, clientX: p.x, clientY: p.y, pointerId: 7, button: 0, pointerType: ptype || 'mouse', isPrimary: true })); };
   const drag = async function (src, dst, ptype) {   // dst: Element oder Punkt
@@ -42,8 +43,8 @@
     if (mode === 'werk') {
       await open('?credits=20000&ups=5&eqlvl=4&view=werkstatt&mods=gewehr,gewehr,laser&co=pistole');
       await step('Start', function () { return st(); });
-      await step('Platz-Anzeige', function () { return [].map.call(D.querySelectorAll('.slotbox .slot'), function (b) { return b.textContent; }); });
-      await step('Gesamtzeile', function () { return q('.card.weapon > p.dim').textContent; });
+      await step('Platz-Anzeige', function () { return [].map.call(D.querySelectorAll('.dock-bay .sock'), function (b) { return b.textContent; }); });
+      await step('Gesamtzeile', function () { return q('.dock-stats').textContent; });
       await step('Loadout-DPS laut Logik', function () { return SP.shipLoadout(SP.shipStats(SP.save.ship)).map(function (w) { return w.name + ' ' + w.dps.toFixed(1); }); });
       await step('Kacheln', function () { return D.querySelectorAll('.tile').length + ' Kacheln, ' + D.querySelectorAll('canvas.wicon').length + ' Icons'; });
       await step('kaufen kanone,kanone,streu,welle,blase', function () { return ['kanone', 'kanone', 'streu', 'welle', 'blase'].map(function (id) { return click('[data-act="buyW"][data-arg="' + id + '"]'); }).join(',') + ' ' + JSON.stringify(st()) + err(); });
@@ -52,7 +53,7 @@
       await step('Ziehen: kanone -> Platz 1 (belegt mit gewehr)', async function () { return await drag(tile('kanone:1'), slot(0)) + ' ' + JSON.stringify(SP.save.slots); });
       await step('Ziehen: Platz 1 -> Platz 3 (tauschen)', async function () { return await drag(slot(0), slot(2)) + ' ' + JSON.stringify(SP.save.slots); });
       await step('Ziehen: Platz 2 -> Inventar-Fläche', async function () { const p = invPoint(); return (p ? '' : 'KEIN FREIER PUNKT ') + await drag(slot(1), p) + ' ' + JSON.stringify(SP.save.slots); });
-      await step('Ziehen: leerer Platz ist nicht ziehbar', function () { return slot(1).dataset.drag === undefined && slot(1).disabled; });
+      await step('Ziehen: leerer Platz ist nicht ziehbar', function () { return slot(1).dataset.drag === undefined; });
       await step('Ziehen: gewehr -> leerer Platz 2', async function () { return await drag(tile('gewehr:1'), slot(1)) + ' ' + JSON.stringify(SP.save.slots); });
       await step('Ziehen: Platz 1 -> Co-Platz (tauschen)', async function () { return await drag(slot(0), slot(5)) + ' ' + JSON.stringify(SP.save.slots); });
       await step('Ziehen: Feuerrate -> Kachel gewehr:1 (2 Stück, 1 ausgerüstet)', async function () { return await drag(upT('rate'), tile('gewehr:1')) + ' ' + JSON.stringify(st()); });
@@ -71,8 +72,8 @@
         SP.save.inv['laser:1'] = SP.save.inv['laser:1'] || 1; SP.save.slots[0] = 'laser:1'; SP.fixSlots(); SP.ui.render();
         const before = JSON.stringify(st()); return 'vorher ' + before + ' :: ' + await drag(slot(0), tile('blase:1')) + ' ' + JSON.stringify(st());
       });
-      await step('Waffenkühler kaufen + 4x aufwerten Platz 1', function () { const r = [click('[data-act="buyWcool"][data-arg="0"]')]; for (let i = 0; i < 4; i++) r.push(click('[data-act="upWcool"][data-arg="0"]')); return r.join(',') + ' wcool=' + JSON.stringify(SP.save.ships[SP.save.ship].wcool) + ' cr=' + SP.save.credits + err(); });
-      await step('Ablegen-Knöpfe', function () { SP.save.slots[0] = Object.keys(SP.save.inv)[0]; SP.fixSlots(); SP.ui.render(); const r = [click('[data-act="clearSlot"][data-arg="0"]'), click('[data-act="clearCo"]')]; return r.join(',') + ' ' + JSON.stringify(SP.save.slots) + err(); });
+      await step('Waffenkühler kaufen + 4x aufwerten Platz 1', function () { pick(0); const r = [click('[data-act="buyWcool"][data-arg="0"]')]; for (let i = 0; i < 4; i++) r.push(click('[data-act="upWcool"][data-arg="0"]')); return r.join(',') + ' wcool=' + JSON.stringify(SP.save.ships[SP.save.ship].wcool) + ' cr=' + SP.save.credits + err(); });
+      await step('Ablegen-Knöpfe', function () { SP.save.slots[0] = Object.keys(SP.save.inv)[0]; SP.fixSlots(); SP.ui.render(); const r = [pick(0) + click('[data-act="clearSlot"][data-arg="0"]'), pick(5) + click('[data-act="clearCo"]')]; return r.join(',') + ' ' + JSON.stringify(SP.save.slots) + err(); });
       await step('Knopf Ausrüsten / An Co-Pilot', function () { const k = Object.keys(SP.save.inv)[0]; if (!q('.tile.sel')) click(tile(k)); const a = q('[data-act="equipCo"]'), r1 = click(a); if (!q('.card.detail')) click(tile(k)); const b = q('[data-act="equipW"]'), r2 = b ? click(b) : 'kein Knopf'; return r1 + ',' + r2 + ' ' + JSON.stringify(SP.save.slots) + err(); });
       await step('Touch: gedrückt halten und ziehen (blase -> Platz 3)', async function () { SP.save.inv['blase:1'] = 1; SP.save.slots[2] = null; SP.ui.render(); return await drag(tile('blase:1'), slot(2), 'touch') + ' ' + JSON.stringify(SP.save.slots); });
       await step('Upgrade-Kachel antippen', function () { click('[data-act="selU"][data-arg="rate"]'); const d = q('.card.detail'); return d ? d.textContent.slice(0, 80) : 'KEIN DETAIL'; });
@@ -100,7 +101,7 @@
       await step('Schiffswechsel-Duplikat über die Oberfläche', async function () {
         SP.resetSave(); const s = SP.save; s.credits = 9000; SP.newShip('phantom'); s.ships.vanguard.eq.copilot = 1; s.inv = { 'laser:1': 1 }; s.slots = [null, null, null, null, null, 'laser:1'];
         s.ship = 'phantom'; SP.ui.show('werkstatt'); const r = await drag(tile('laser:1'), slot(0)); s.ship = 'vanguard'; SP.ui.show('werkstatt');
-        return r + ' ' + JSON.stringify(s.slots) + ' Plätze: ' + [].map.call(D.querySelectorAll('.slotbox .slot b'), function (b) { return b.textContent; }).join(' | ') + ' Kachel ausgerüstet-Markierung=' + !!q('.tile.eq') + err();
+        return r + ' ' + JSON.stringify(s.slots) + ' Plätze: ' + [].map.call(D.querySelectorAll('.dock-bay .sock .sr'), function (b) { return b.textContent.split(' · ')[0]; }).join(' | ') + ' Kachel ausgerüstet-Markierung=' + !!q('.tile.eq') + err();
       });
       await step('Lange Namen: breiteste Kachelbeschriftung', function () {
         SP.save.credits = 0; SP.ui.show('werkstatt'); let worst = '', over = 0;
@@ -124,7 +125,7 @@
           return r.join(',') + ' Klicks=' + n + ' aktiv=' + SP.save.ship + ' eqVoll=' + eqOk + ' stufenVoll=' + lvOk + ' attrVoll=' + atOk + ' übrigeKnöpfe=' + rest + ' cr=' + SP.save.credits + ' eqLvl=' + JSON.stringify(s.eqLvl) + err();
         });
         await step('Hangar-Text ' + ship, function () { return [].map.call(D.querySelectorAll('#panel-body .card p.dim'), function (p) { return p.textContent; }).slice(-3).join(' | '); });
-        await step('Werkstatt ' + ship, function () { SP.ui.show('werkstatt'); const r = D.querySelectorAll('.slotbox').length + ' Plätze ' + q('.card.weapon > p.dim').textContent + err(); SP.ui.show('hangar'); return r; });
+        await step('Werkstatt ' + ship, function () { SP.ui.show('werkstatt'); const r = D.querySelectorAll('.dock-bay .sock').length + ' Fassungen ' + q('.dock-stats').textContent + err(); SP.ui.show('hangar'); return r; });
       }
       await step('Kauf ohne Geld', function () { SP.save.credits = 10; SP.save.ships.vanguard.attrs.hull = 0; SP.ui.render(); const b = q('[data-act="upAttr"][data-arg="hull"]'); return 'disabled=' + b.disabled + ' cr=' + SP.save.credits; });
     }
