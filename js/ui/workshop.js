@@ -45,115 +45,145 @@
   H.weaponLine = weaponLine; H.heatText = heatText; H.energyText = energyText;
 
   /* ---------- Ansicht ---------- */
-  Object.assign(UI.views, {
-    werkstatt: function () {
-      const s = SP.save, ship = SP.SHIPS[s.ship], st = SP.shipStats(s.ship), done = SP.completedCount(), wcool = s.ships[s.ship].wcool;
-      const slots = SP.activeSlots(), co = SP.coSlot(), ws = SP.shipLoadout(st), hasFree = slots.indexOf(null) >= 0;
-      let dps = 0;
-      ws.forEach(function (w) { dps += w.dps; });
-      const upBadge = function (p) { return (p.rate ? '<i class="uf">F' + p.rate + '</i>' : '') + (p.crit ? '<i class="uk">K' + p.crit + '</i>' : ''); };
-
-      /* Auswahl bereinigen: Waffe nicht mehr vorhanden, oder der gemerkte Platz hält sie nicht mehr */
-      if (sel && sel.charAt(0) === 'w' && !s.inv[sel.slice(2)]) sel = null;
-      if (selSlot >= 0 && (!sel || (selSlot === SP.CO_SLOT ? co : slots[selSlot]) !== sel.slice(2))) selSlot = -1;
-      /* Waffenplätze: Ablageziel für Waffen und Upgrades; belegte Plätze lassen sich herausziehen.
-         Der Co-Pilot-Platz zeigt den DPS einschließlich des Bonus seines Sitzes. */
-      const slotBox = function (k, label, ci) {
-        const wl = wcool[ci], w = k && SP.buildWeapon(k, st), p = k && SP.parseKey(k), heat = w ? w.heat * (1 - SP.wcoolCut(wl)) : 0, up = SP.wcoolUpCost(wl);
-        const wdps = w ? w.dps * (ci === SP.CO_SLOT ? st.coDmg || 1 : 1) : 0;
-        return '<div class="slotbox"><button class="slot' + (k ? ' full' : '') + (k && selSlot === ci ? ' sel' : '') + '" style="--tint:' + esc(w ? w.color : '#4dd8ff') + '" data-drop="s|' + ci + '"' +
-          (k ? ' data-drag="s|' + ci + '" data-act="selS" data-arg="' + ci + '"' : ' disabled') + '><small>' + label + '</small>' +
-          (w ? '<canvas class="wicon" data-k="' + esc(k) + '" width="96" height="96"></canvas><b>' + w.name + '</b><span class="t-up">' + upBadge(p) + '</span><span>DPS ' + num(wdps) + ' · Hitze ' + num(heat, 1) + '</span>' : '<b class="dim">leer</b><span>Waffe hierher ziehen</span>') + '</button>' +
-          (k ? '<button class="wc" data-act="' + (ci === SP.CO_SLOT ? 'clearCo' : 'clearSlot') + '" data-arg="' + ci + '">✕ Ablegen</button>' : '') +
-          (wl ? '<span class="wc on">Waffenkühler ' + wl + ' · −' + Math.round(SP.wcoolCut(wl) * 100) + ' % Hitze</span>' +
-              (wl < SP.EQ_MAX_LVL ? '<button class="wc" data-act="upWcool" data-arg="' + ci + '"' + (s.credits < up ? ' disabled' : '') + '>Kühler aufwerten ' + cr(up) + '</button>' : '')
-            : '<button class="wc" data-act="buyWcool" data-arg="' + ci + '"' + (s.credits < SP.WCOOL.price ? ' disabled' : '') + '>Waffenkühler ' + cr(SP.WCOOL.price) + '</button>') + '</div>';
+  /* Auswahl bereinigen: Waffe nicht mehr vorhanden, oder der gemerkte Platz hält sie nicht mehr */
+  function tidySel() {
+    const s = SP.save, slots = SP.activeSlots(), co = SP.coSlot();
+    if (sel && sel.charAt(0) === 'w' && !s.inv[sel.slice(2)]) sel = null;
+    if (selSlot >= 0 && (!sel || (selSlot === SP.CO_SLOT ? co : slots[selSlot]) !== sel.slice(2))) selSlot = -1;
+  }
+  /* Detailfeld zur Auswahl: ein Element mit der Kennung ws-detail, damit es sich einzeln erneuern lässt (reselect). */
+  function detailHtml() {
+    const s = SP.save, st = SP.shipStats(s.ship), hasFree = SP.activeSlots().indexOf(null) >= 0;
+    let h = '';
+    if (sel && sel.charAt(0) === 'u') {
+      const u = sel.slice(2), d = SP.WUP[u];
+      h += '<div class="card detail" id="ws-detail" style="--tint:' + esc(d.color) + '"><h3>' + d.name + ' <span class="cnt">× ' + s.ups[u] + '</span></h3><p>' + d.desc + '</p>' +
+        '<p class="dim">Wird im Flug eingesammelt. Auf eine Waffe ziehen, um es einzubauen (höchstens ' + SP.WUP_MAX + ' je Waffe) – oder eine Waffe antippen und dort „einbauen" wählen. Eingebaute Upgrades lassen sich wieder ausbauen.</p></div>';
+    } else if (sel) {
+      const k = sel.slice(2), p = SP.parseKey(k), d = SP.MODULES[p.id], n = s.inv[k], free = SP.freeCount(k), r = SP.fusionRoutes(p.id)[0], w = SP.buildWeapon(k, st);
+      const inCo = selSlot === SP.CO_SLOT, where = selSlot < 0 ? '' : inCo ? 'im Co-Pilot-Platz' : 'in Platz ' + (selSlot + 1);
+      let acts = '';
+      if (free > 0) {
+        acts += btn('equipW', k, 'Ausrüsten', 'pri', !hasFree);
+        if (SP.hasCopilot()) acts += btn('equipCo', k, 'An Co-Pilot');
+      }
+      if (p.lvl < SP.WEAPON_MAX_LVL) acts += btn('merge', k, '2 → Stufe ' + (p.lvl + 1), '', !SP.canMerge(k));
+      if (p.lvl > 1) acts += btn('split', k, 'Teilen → 2× Stufe ' + (p.lvl - 1));
+      if (r) acts += btn('unfuse', k, 'Zerlegen');
+      const upRow = function (u) {
+        const x = SP.WUP[u], have = p[u];
+        return '<div class="uprow"><b style="color:' + esc(x.color) + '">' + x.short + ' ' + have + '/' + SP.WUP_MAX + '</b><span class="dim">' +
+          (u === 'rate' ? '+' + Math.round(x.per * have * 100) + ' % Schussfrequenz und Hitze' : '+' + Math.round(x.per * have * 100) + ' % Krit-Chance') + '</span>' +
+          btn('upAdd', u + '|' + k, '+ einbauen (' + s.ups[u] + ')', '', !SP.canUp(k, u)) + btn('upDel', u + '|' + k, '− ausbauen', '', have < 1) + '</div>';
       };
-      let h = '<div class="card weapon" style="--tint:' + esc(ship.color) + '"><h3>Bewaffnung – ' + ship.name +
-        ' <span class="dim">· ' + plural(ship.slots, 'Waffenplatz', 'Waffenplätze') + '</span></h3><div class="slots">';
-      slots.forEach(function (k, i) { h += slotBox(k, 'Platz ' + (i + 1), i); });
-      if (SP.hasCopilot()) h += slotBox(co, 'Co-Pilot · zielt selbst', SP.CO_SLOT);
-      h += '</div><p class="dim">Gesamt-DPS ' + num(dps) + ' · ' + heatText(ws, st) + '</p><p class="dim">' + energyText(st, ws) + '</p></div>';
+      h += '<div class="card detail" id="ws-detail" style="--tint:' + esc(d.color) + '"><h3>' + d.name + ' <span class="lv">Stufe ' + p.lvl + '</span> <span class="cnt">× ' + n + '</span></h3>' +
+        '<p class="dim">' + (where ? 'Gewählt: das Exemplar ' + where + (inCo ? ' (Werte mit Co-Pilot-Bonus)' : '') + ' · ' : '') + (free < n ? (n - free) + ' ausgerüstet · ' : '') + weaponLine(k, st, inCo) + '</p><p>' + d.desc + '</p>' +
+        (r ? '<p class="dim">Zerlegen ergibt: ' + SP.MODULES[r[0]].name + ' + ' + SP.MODULES[r[1]].name + ' (je Stufe ' + p.lvl + ')</p>' : '') +
+        upRow('rate') + upRow('crit') + '<div class="btns">' + acts + '</div>' +
+        '<p class="dim">Krit ' + Math.round(w.crit * 100) + ' % · Hitze je Schuss ' + num(w.heatShot, 1) + '. Beim Verschmelzen, Teilen, Fusionieren und Zerlegen wandern eingebaute Upgrades zurück ins Inventar. ' +
+        'Steckt die verbrauchte Waffe in einem Platz, übernimmt das Ergebnis diesen Platz; nur beim Zerlegen wird er leer.</p></div>';
+    } else h += '<p class="dim pad" id="ws-detail">Nichts ausgewählt – eine Waffe oder ein Upgrade antippen.</p>';
+    return h;
+  }
+  UI.views.werkstatt = function () {
+    const s = SP.save, ship = SP.SHIPS[s.ship], st = SP.shipStats(s.ship), done = SP.completedCount(), wcool = s.ships[s.ship].wcool;
+    const slots = SP.activeSlots(), co = SP.coSlot(), ws = SP.shipLoadout(st);
+    let dps = 0;
+    ws.forEach(function (w) { dps += w.dps; });
+    const upBadge = function (p) { return (p.rate ? '<i class="uf">F' + p.rate + '</i>' : '') + (p.crit ? '<i class="uk">K' + p.crit + '</i>' : ''); };
 
-      /* Inventar als Raster */
-      const order = Object.keys(SP.MODULES);
-      const keys = Object.keys(s.inv).sort(function (a, b) {
-        const pa = SP.parseKey(a), pb = SP.parseKey(b);
-        return order.indexOf(pa.id) - order.indexOf(pb.id) || pb.lvl - pa.lvl || (pb.rate + pb.crit) - (pa.rate + pa.crit);
-      });
-      h += '<h4>Inventar</h4><p class="dim pad">Ziehen und ablegen: Waffe auf einen <b>Platz</b> = ausrüsten · Waffe auf <b>gleiche Waffe</b> gleicher Stufe = nächste Stufe · ' +
-        'Waffe auf <b>andere Waffe</b> gleicher Stufe = Fusion · <b>Upgrade auf Waffe</b> = einbauen. Antippen zeigt Details und dieselben Aktionen als Knöpfe.' +
-        (isTouch ? ' Am Touchscreen zum Ziehen kurz gedrückt halten.' : '') + '</p><div class="inv" data-drop="inv">' +
-        keys.map(function (k) {
-          const p = SP.parseKey(k), d = SP.MODULES[p.id], n = s.inv[k], free = SP.freeCount(k);
-          return '<button class="tile' + (sel === 'w|' + k && selSlot < 0 ? ' sel' : '') + (free < n ? ' eq' : '') + '" style="--tint:' + esc(d.color) + '" data-act="selW" data-arg="' + esc(k) + '" data-drag="w|' + esc(k) + '" data-drop="w|' + esc(k) + '" title="' + esc(d.name) + '">' +
-            '<canvas class="wicon" data-k="' + esc(k) + '" width="96" height="96"></canvas><span class="t-lv">' + p.lvl + '</span>' + (n > 1 ? '<span class="t-n">×' + n + '</span>' : '') +
-            '<span class="t-up">' + upBadge(p) + '</span>' + (free < n ? '<span class="t-eq" title="ausgerüstet">●</span>' : '') + '<span class="t-name">' + d.name + '</span></button>';
-        }).join('') +
-        Object.keys(SP.WUP).map(function (u) {
-          const d = SP.WUP[u], n = s.ups[u];
-          return '<button class="tile up' + (sel === 'u|' + u ? ' sel' : '') + (n ? '' : ' none') + '" style="--tint:' + esc(d.color) + '" data-act="selU" data-arg="' + esc(u) + '"' + (n ? ' data-drag="u|' + esc(u) + '"' : '') + ' title="' + esc(d.name) + '">' +
-            '<canvas class="uicon" data-u="' + esc(u) + '" width="96" height="96"></canvas><span class="t-n">×' + n + '</span><span class="t-name">' + d.short + '</span></button>';
-        }).join('') + '</div>';
+    tidySel();
+    /* Waffenplätze: Ablageziel für Waffen und Upgrades; belegte Plätze lassen sich herausziehen.
+       Der Co-Pilot-Platz zeigt den DPS einschließlich des Bonus seines Sitzes. */
+    const slotBox = function (k, label, ci) {
+      const wl = wcool[ci], w = k && SP.buildWeapon(k, st), p = k && SP.parseKey(k), heat = w ? w.heat * (1 - SP.wcoolCut(wl)) : 0, up = SP.wcoolUpCost(wl);
+      const wdps = w ? w.dps * (ci === SP.CO_SLOT ? st.coDmg || 1 : 1) : 0;
+      return '<div class="slotbox"><button class="slot' + (k ? ' full' : '') + (k && selSlot === ci ? ' sel' : '') + '" style="--tint:' + esc(w ? w.color : '#4dd8ff') + '" data-drop="s|' + ci + '"' +
+        (k ? ' data-drag="s|' + ci + '" data-act="selS" data-arg="' + ci + '"' : ' disabled') + '><small>' + label + '</small>' +
+        (w ? '<canvas class="wicon" data-k="' + esc(k) + '" width="96" height="96"></canvas><b>' + w.name + '</b><span class="t-up">' + upBadge(p) + '</span><span>DPS ' + num(wdps) + ' · Hitze ' + num(heat, 1) + '</span>' : '<b class="dim">leer</b><span>Waffe hierher ziehen</span>') + '</button>' +
+        (k ? '<button class="wc" data-act="' + (ci === SP.CO_SLOT ? 'clearCo' : 'clearSlot') + '" data-arg="' + ci + '">✕ Ablegen</button>' : '') +
+        (wl ? '<span class="wc on">Waffenkühler ' + wl + ' · −' + Math.round(SP.wcoolCut(wl) * 100) + ' % Hitze</span>' +
+            (wl < SP.EQ_MAX_LVL ? '<button class="wc" data-act="upWcool" data-arg="' + ci + '"' + (s.credits < up ? ' disabled' : '') + '>Kühler aufwerten ' + cr(up) + '</button>' : '')
+          : '<button class="wc" data-act="buyWcool" data-arg="' + ci + '"' + (s.credits < SP.WCOOL.price ? ' disabled' : '') + '>Waffenkühler ' + cr(SP.WCOOL.price) + '</button>') + '</div>';
+    };
+    let h = '<div class="card weapon" style="--tint:' + esc(ship.color) + '"><h3>Bewaffnung – ' + ship.name +
+      ' <span class="dim">· ' + plural(ship.slots, 'Waffenplatz', 'Waffenplätze') + '</span></h3><div class="slots">';
+    slots.forEach(function (k, i) { h += slotBox(k, 'Platz ' + (i + 1), i); });
+    if (SP.hasCopilot()) h += slotBox(co, 'Co-Pilot · zielt selbst', SP.CO_SLOT);
+    h += '</div><p class="dim">Gesamt-DPS ' + num(dps) + ' · ' + heatText(ws, st) + '</p><p class="dim">' + energyText(st, ws) + '</p></div>';
 
-      /* Detailfeld zur Auswahl */
-      if (sel && sel.charAt(0) === 'u') {
-        const u = sel.slice(2), d = SP.WUP[u];
-        h += '<div class="card detail" style="--tint:' + esc(d.color) + '"><h3>' + d.name + ' <span class="cnt">× ' + s.ups[u] + '</span></h3><p>' + d.desc + '</p>' +
-          '<p class="dim">Wird im Flug eingesammelt. Auf eine Waffe ziehen, um es einzubauen (höchstens ' + SP.WUP_MAX + ' je Waffe) – oder eine Waffe antippen und dort „einbauen" wählen. Eingebaute Upgrades lassen sich wieder ausbauen.</p></div>';
-      } else if (sel) {
-        const k = sel.slice(2), p = SP.parseKey(k), d = SP.MODULES[p.id], n = s.inv[k], free = SP.freeCount(k), r = SP.fusionRoutes(p.id)[0], w = SP.buildWeapon(k, st);
-        const inCo = selSlot === SP.CO_SLOT, where = selSlot < 0 ? '' : inCo ? 'im Co-Pilot-Platz' : 'in Platz ' + (selSlot + 1);
-        let acts = '';
-        if (free > 0) {
-          acts += btn('equipW', k, 'Ausrüsten', 'pri', !hasFree);
-          if (SP.hasCopilot()) acts += btn('equipCo', k, 'An Co-Pilot');
-        }
-        if (p.lvl < SP.WEAPON_MAX_LVL) acts += btn('merge', k, '2 → Stufe ' + (p.lvl + 1), '', !SP.canMerge(k));
-        if (p.lvl > 1) acts += btn('split', k, 'Teilen → 2× Stufe ' + (p.lvl - 1));
-        if (r) acts += btn('unfuse', k, 'Zerlegen');
-        const upRow = function (u) {
-          const x = SP.WUP[u], have = p[u];
-          return '<div class="uprow"><b style="color:' + esc(x.color) + '">' + x.short + ' ' + have + '/' + SP.WUP_MAX + '</b><span class="dim">' +
-            (u === 'rate' ? '+' + Math.round(x.per * have * 100) + ' % Schussfrequenz und Hitze' : '+' + Math.round(x.per * have * 100) + ' % Krit-Chance') + '</span>' +
-            btn('upAdd', u + '|' + k, '+ einbauen (' + s.ups[u] + ')', '', !SP.canUp(k, u)) + btn('upDel', u + '|' + k, '− ausbauen', '', have < 1) + '</div>';
-        };
-        h += '<div class="card detail" style="--tint:' + esc(d.color) + '"><h3>' + d.name + ' <span class="lv">Stufe ' + p.lvl + '</span> <span class="cnt">× ' + n + '</span></h3>' +
-          '<p class="dim">' + (where ? 'Gewählt: das Exemplar ' + where + (inCo ? ' (Werte mit Co-Pilot-Bonus)' : '') + ' · ' : '') + (free < n ? (n - free) + ' ausgerüstet · ' : '') + weaponLine(k, st, inCo) + '</p><p>' + d.desc + '</p>' +
-          (r ? '<p class="dim">Zerlegen ergibt: ' + SP.MODULES[r[0]].name + ' + ' + SP.MODULES[r[1]].name + ' (je Stufe ' + p.lvl + ')</p>' : '') +
-          upRow('rate') + upRow('crit') + '<div class="btns">' + acts + '</div>' +
-          '<p class="dim">Krit ' + Math.round(w.crit * 100) + ' % · Hitze je Schuss ' + num(w.heatShot, 1) + '. Beim Verschmelzen, Teilen, Fusionieren und Zerlegen wandern eingebaute Upgrades zurück ins Inventar. ' +
-          'Steckt die verbrauchte Waffe in einem Platz, übernimmt das Ergebnis diesen Platz; nur beim Zerlegen wird er leer.</p></div>';
-      } else h += '<p class="dim pad">Nichts ausgewählt – eine Waffe oder ein Upgrade antippen.</p>';
+    /* Inventar als Raster */
+    const order = Object.keys(SP.MODULES);
+    const keys = Object.keys(s.inv).sort(function (a, b) {
+      const pa = SP.parseKey(a), pb = SP.parseKey(b);
+      return order.indexOf(pa.id) - order.indexOf(pb.id) || pb.lvl - pa.lvl || (pb.rate + pb.crit) - (pa.rate + pa.crit);
+    });
+    h += '<h4>Inventar</h4><p class="dim pad">Ziehen und ablegen: Waffe auf einen <b>Platz</b> = ausrüsten · Waffe auf <b>gleiche Waffe</b> gleicher Stufe = nächste Stufe · ' +
+      'Waffe auf <b>andere Waffe</b> gleicher Stufe = Fusion · <b>Upgrade auf Waffe</b> = einbauen. Antippen zeigt Details und dieselben Aktionen als Knöpfe.' +
+      (isTouch ? ' Am Touchscreen zum Ziehen kurz gedrückt halten.' : '') + '</p><div class="inv" data-drop="inv">' +
+      keys.map(function (k) {
+        const p = SP.parseKey(k), d = SP.MODULES[p.id], n = s.inv[k], free = SP.freeCount(k);
+        return '<button class="tile' + (sel === 'w|' + k && selSlot < 0 ? ' sel' : '') + (free < n ? ' eq' : '') + '" style="--tint:' + esc(d.color) + '" data-act="selW" data-arg="' + esc(k) + '" data-drag="w|' + esc(k) + '" data-drop="w|' + esc(k) + '" title="' + esc(d.name) + '">' +
+          '<canvas class="wicon" data-k="' + esc(k) + '" width="96" height="96"></canvas><span class="t-lv">' + p.lvl + '</span>' + (n > 1 ? '<span class="t-n">×' + n + '</span>' : '') +
+          '<span class="t-up">' + upBadge(p) + '</span>' + (free < n ? '<span class="t-eq" title="ausgerüstet">●</span>' : '') + '<span class="t-name">' + d.name + '</span></button>';
+      }).join('') +
+      Object.keys(SP.WUP).map(function (u) {
+        const d = SP.WUP[u], n = s.ups[u];
+        return '<button class="tile up' + (sel === 'u|' + u ? ' sel' : '') + (n ? '' : ' none') + '" style="--tint:' + esc(d.color) + '" data-act="selU" data-arg="' + esc(u) + '"' + (n ? ' data-drag="u|' + esc(u) + '"' : '') + ' title="' + esc(d.name) + '">' +
+          '<canvas class="uicon" data-u="' + esc(u) + '" width="96" height="96"></canvas><span class="t-n">×' + n + '</span><span class="t-name">' + d.short + '</span></button>';
+      }).join('') + '</div>';
 
-      /* Kaufen */
-      h += '<h4>Basiswaffen kaufen</h4><p class="dim pad">Immer Stufe 1. Im Flug droppen dieselben Waffen, ab Mission 3 auch auf höheren Stufen (je Mission eine Stufe mehr).</p><div class="inv">' +
-        order.filter(function (id) { return !SP.MODULES[id].from; }).map(function (id) {
-          const d = SP.MODULES[id], locked = d.unlock > done;
-          return '<button class="tile shop' + (locked ? ' none' : '') + '" style="--tint:' + esc(d.color) + '" data-act="buyW" data-arg="' + esc(id) + '"' + (locked || s.credits < d.price ? ' disabled' : '') + ' title="' + esc(d.desc) + '">' +
-            '<canvas class="wicon" data-k="' + esc(id) + ':1" width="96" height="96"></canvas><span class="t-name">' + d.name + '</span><span class="t-price">' + (locked ? 'nach Mission ' + d.unlock : cr(d.price)) + '</span></button>';
-        }).join('') + '</div>';
+    h += detailHtml();
 
-      /* Fusionsrezepte */
-      const fusion = function (n) {
-        return '<div class="inv">' + order.filter(function (id) { return SP.MODULES[id].from && SP.MODULES[id].from.length === n; }).map(function (id) {
-          const d = SP.MODULES[id], lvl = SP.fuseLevel(id);
-          const routes = SP.fusionRoutes(id).map(function (r) { return SP.MODULES[r[0]].name + ' + ' + SP.MODULES[r[1]].name; }).join('  oder  ');
-          return '<button class="tile shop' + (lvl ? '' : ' none') + '" style="--tint:' + esc(d.color) + '" data-act="fuse" data-arg="' + esc(id) + '"' + (lvl ? '' : ' disabled') + ' title="' + esc(d.name + ': ' + routes + '. ' + d.desc) + '">' +
-            '<canvas class="wicon" data-k="' + esc(id) + ':1" width="96" height="96"></canvas><span class="t-name">' + d.name + '</span><span class="t-price">' + (lvl ? 'Stufe ' + lvl + ' möglich' : 'Zutaten fehlen') + '</span></button>';
-        }).join('') + '</div>';
-      };
-      h += '<h4>Fusion</h4><p class="dim pad">Zwei verschiedene Waffen derselben Stufe verschmelzen zu einer neuen Waffe dieser Stufe. Fusion kostet nichts – Geld kosten nur die Basiswaffen. Die Zutaten werden verbraucht. ' +
-        'Leuchtende Rezepte sind mit dem Inventar gerade möglich; die Zutaten stehen im Hinweistext (Maus darüber halten).</p>' + fusion(2);
-      h += '<h4>Dreifach-Fusion</h4><p class="dim pad">Eine Fusion plus eine dritte Basiswaffe derselben Stufe, ebenfalls kostenlos.</p>' + fusion(3);
-      return h;
-    },
-  });
+    /* Kaufen */
+    h += '<h4>Basiswaffen kaufen</h4><p class="dim pad">Immer Stufe 1. Im Flug droppen dieselben Waffen, ab Mission 3 auch auf höheren Stufen (je Mission eine Stufe mehr).</p><div class="inv">' +
+      order.filter(function (id) { return !SP.MODULES[id].from; }).map(function (id) {
+        const d = SP.MODULES[id], locked = d.unlock > done;
+        return '<button class="tile shop' + (locked ? ' none' : '') + '" style="--tint:' + esc(d.color) + '" data-act="buyW" data-arg="' + esc(id) + '"' + (locked || s.credits < d.price ? ' disabled' : '') + ' title="' + esc(d.desc) + '">' +
+          '<canvas class="wicon" data-k="' + esc(id) + ':1" width="96" height="96"></canvas><span class="t-name">' + d.name + '</span><span class="t-price">' + (locked ? 'nach Mission ' + d.unlock : cr(d.price)) + '</span></button>';
+      }).join('') + '</div>';
+
+    /* Fusionsrezepte */
+    const fusion = function (n) {
+      return '<div class="inv">' + order.filter(function (id) { return SP.MODULES[id].from && SP.MODULES[id].from.length === n; }).map(function (id) {
+        const d = SP.MODULES[id], lvl = SP.fuseLevel(id);
+        const routes = SP.fusionRoutes(id).map(function (r) { return SP.MODULES[r[0]].name + ' + ' + SP.MODULES[r[1]].name; }).join('  oder  ');
+        return '<button class="tile shop' + (lvl ? '' : ' none') + '" style="--tint:' + esc(d.color) + '" data-act="fuse" data-arg="' + esc(id) + '"' + (lvl ? '' : ' disabled') + ' title="' + esc(d.name + ': ' + routes + '. ' + d.desc) + '">' +
+          '<canvas class="wicon" data-k="' + esc(id) + ':1" width="96" height="96"></canvas><span class="t-name">' + d.name + '</span><span class="t-price">' + (lvl ? 'Stufe ' + lvl + ' möglich' : 'Zutaten fehlen') + '</span></button>';
+      }).join('') + '</div>';
+    };
+    h += '<h4>Fusion</h4><p class="dim pad">Zwei verschiedene Waffen derselben Stufe verschmelzen zu einer neuen Waffe dieser Stufe. Fusion kostet nichts – Geld kosten nur die Basiswaffen. Die Zutaten werden verbraucht. ' +
+      'Leuchtende Rezepte sind mit dem Inventar gerade möglich; die Zutaten stehen im Hinweistext (Maus darüber halten).</p>' + fusion(2);
+    h += '<h4>Dreifach-Fusion</h4><p class="dim pad">Eine Fusion plus eine dritte Basiswaffe derselben Stufe, ebenfalls kostenlos.</p>' + fusion(3);
+    return h;
+  };
   UI.views.werkstatt.after = drawIcons;
+  /* Auswahl geändert: nur Markierungen und Detailfeld erneuern statt der ganzen Ansicht. */
+  function reselect() {
+    const body = document.getElementById('panel-body'), old = document.getElementById('ws-detail');
+    if (UI.view() !== 'werkstatt' || !old) { UI.render(); return; }
+    tidySel();
+    body.querySelectorAll('.slot.full').forEach(function (el) { el.classList.toggle('sel', +el.dataset.arg === selSlot); });
+    body.querySelectorAll('.tile[data-act="selW"]').forEach(function (el) { el.classList.toggle('sel', sel === 'w|' + el.dataset.arg && selSlot < 0); });
+    body.querySelectorAll('.tile[data-act="selU"]').forEach(function (el) { el.classList.toggle('sel', sel === 'u|' + el.dataset.arg); });
+    old.outerHTML = detailHtml();
+  }
 
+  /* Icons: je Waffenschlüssel bzw. Upgrade und Größe einmal auf eine unsichtbare Leinwand gezeichnet, von dort kopiert. */
+  const ICONS = {};
+  function icon(kind, what, size) {
+    const id = kind + '|' + what + '|' + size;
+    if (!ICONS[id]) {
+      const c = ICONS[id] = document.createElement('canvas');
+      c.width = c.height = size;
+      (kind === 'w' ? SP.drawWeaponIcon : SP.drawUpIcon)(c.getContext('2d'), what, size);
+    }
+    return ICONS[id];
+  }
   function drawIcons(root) {
-    root.querySelectorAll('canvas.wicon').forEach(function (c) { SP.drawWeaponIcon(c.getContext('2d'), c.dataset.k, c.width); });
-    root.querySelectorAll('canvas.uicon').forEach(function (c) { SP.drawUpIcon(c.getContext('2d'), c.dataset.u, c.width); });
+    const put = function (c, kind, what) { const x = c.getContext('2d'); x.clearRect(0, 0, c.width, c.height); x.drawImage(icon(kind, what, c.width), 0, 0); };
+    root.querySelectorAll('canvas.wicon').forEach(function (c) { put(c, 'w', c.dataset.k); });
+    root.querySelectorAll('canvas.uicon').forEach(function (c) { put(c, 'u', c.dataset.u); });
   }
 
   /* ---------- Ziehen und Ablegen im Inventar ----------
@@ -273,13 +303,13 @@
     buyW: function (id) { if (bought(SP.act.buyWeapon(id))) toast(SP.MODULES[id].name + ' gekauft'); },
     upWcool: function (i) { const r = SP.act.upWcool(+i); if (bought(r)) toast('Waffenkühler auf Stufe ' + r.lvl); },
     buyWcool: function (i) { if (bought(SP.act.buyWcool(+i))) toast('Waffenkühler eingebaut'); },
-    selW: function (k) { sel = sel === 'w|' + k && selSlot < 0 ? null : 'w|' + k; selSlot = -1; UI.render(); },
+    selW: function (k) { sel = sel === 'w|' + k && selSlot < 0 ? null : 'w|' + k; selSlot = -1; reselect(); },
     selS: function (i) {   // Waffe über ihren Platz antippen: die Auswahl merkt sich den Platz
       const k = SP.save.slots[+i];
       if (!k || selSlot === +i) { sel = null; selSlot = -1; } else { sel = 'w|' + k; selSlot = +i; }
-      UI.render();
+      reselect();
     },
-    selU: function (u) { sel = sel === 'u|' + u ? null : 'u|' + u; selSlot = -1; UI.render(); },
+    selU: function (u) { sel = sel === 'u|' + u ? null : 'u|' + u; selSlot = -1; reselect(); },
     equipW: function (k) { if (SP.act.equip(k).ok) SP.audio.play('equip'); else { toast('Kein freier Waffenplatz – erst einen Platz leeren'); SP.audio.play('error'); } },
     equipCo: function (k) { if (SP.act.equip(k, SP.CO_SLOT).ok) SP.audio.play('equip'); },
     clearSlot: function (i) { SP.act.unequip(+i); },

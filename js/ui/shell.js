@@ -63,12 +63,14 @@
     UI.render();
     $('panel-body').scrollTop = 0;
   };
+  /* Baut die gezeigte Ansicht neu auf; die Scrollposition bleibt dabei, wo sie war (UI.show setzt sie auf den Anfang). */
   UI.render = function () {
     if (!TITLES[view]) return;
-    const v = UI.views[view], body = $('panel-body');
+    const v = UI.views[view], body = $('panel-body'), top = body.scrollTop;
     $('panel-credits').innerHTML = cr(SP.save.credits);
     body.innerHTML = v();
     if (v.after) v.after(body);
+    body.scrollTop = top;
   };
 
   /* ---------- Aktionen: Navigation und Spiel ---------- */
