@@ -14,7 +14,7 @@
     const fly = function (mods) { G.setTestMods(mods); UI.actions.start('test'); const D = G.dev(); D.S.enemies.length = 0; return D; };
 
     SP.resetSave();
-    let D = fly(['pistole', 'lader']);
+    let D = fly(['blase', 'lader']);
     const S = D.S, k = 1.25 / SP.gfx.view.cssScale, wb = $('hud-weapons').children, iw = S.weapons.findIndex(function (w) { return !w.charge; }), il = 1 - iw;
     const w = S.weapons[iw], l = S.weapons[il], b = wb[iw];
     let x0 = S.p.tx;
@@ -67,7 +67,7 @@
 
     /* Seite der Waffenknöpfe */
     UI.show('spielstand'); const s1 = t.tap('[data-act="wbSide"][data-arg="rechts"]') && SP.save.wbSide === 'rechts' && SP.importSave(SP.exportSave()) && SP.save.wbSide === 'rechts';
-    SP.save.ship = 'vanguard'; D = fly(['pistole', 'lader']);
+    SP.save.ship = 'vanguard'; D = fly(['blase', 'lader']);
     const st = $('stage').getBoundingClientRect(), r = $('hud-weapons').getBoundingClientRect(), s2 = st.right - r.right < 12 && r.left > st.left + st.width / 2;
     UI.actions.quit(); SP.act.setWbSide('nix');
     ok('Z Einstellung Waffenknöpfe rechts: gespeichert, übernommen beim Import, im Flug am rechten Rand', s1 && s2 && SP.save.wbSide === 'links');
