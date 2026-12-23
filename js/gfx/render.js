@@ -28,7 +28,7 @@
     stage.style.setProperty('--wb', button(V.cssScale) + 'px'); V.bot = Math.max(28, Math.round((button(fs) + 26) / fs));
     stage.style.width = Math.floor(W * V.cssScale) + 'px';
     stage.style.height = Math.floor(V.H * V.cssScale) + 'px';
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const q = gfx.quality.stufe(), dpr = Math.min(window.devicePixelRatio || 1, q.dichte, q.punkte / V.cssScale);
     cv.width = Math.round(W * V.cssScale * dpr); cv.height = Math.round(V.H * V.cssScale * dpr);
     V.scale = cv.width / W;
     let d = 2;
@@ -102,6 +102,7 @@
     c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
     c.fillStyle = '#03040b'; c.fillRect(0, 0, cv.width, cv.height);
     const sa = Math.min(S.shake, 14) * 0.5, sx = Math.sin(t * 61) * sa, sy = Math.cos(t * 53) * sa;   // weiche Schwingung statt Zittern
+    V.sx = sx; V.sy = sy;
     c.setTransform(V.scale, 0, 0, V.scale, sx * V.scale, sy * V.scale);
 
     gfx.drawBg(c, t);          // Nebel + Sterne (Parallax)
@@ -112,7 +113,7 @@
     /* Spieler */
     if (!p.dead) {
       drawAim(c);
-      drawCharge(c, t);
+      drawCharge(gfx.leucht.stift(c), t);
       c.globalAlpha = p.skill === 'phase' ? 0.4 : (p.inv > 0 && (t * 30 | 0) % 2 ? 0.5 : 1);
       gfx.drawShip(c, S.shipId, p.x, p.y, 1, t, p.bank);
       for (const w of S.wings) {
@@ -163,10 +164,13 @@
 
     /* Leuchtende Elemente additiv */
     c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
-    for (const bm of S.beams) drawBeam(c, bm, t);
+    gfx.leucht.start(c);   // Leuchtscheiben und Funken ab hier gesammelt (js/gfx/leucht.js)
+    const licht = gfx.leucht.stift(c);   // zeichnet dieselben Formen in die Leuchtschicht
+    for (const bm of S.beams) drawBeam(licht, bm, t);
     if (!p.dead) for (const w of S.weapons) if (w.mz > t) FX.drawMuzzle(c, w, p.x + w.mx, p.y + w.my, t);   // Mündungsfeuer
-    for (const b of S.pb) drawShot(c, b, t);
+    for (const b of S.pb) drawShot(licht, b, t);
     FX.draw(c, S.eb.length, p.x, p.y);
+    gfx.leucht.ende(c);
     FX.drawRings(c);
     /* Gegnergeschosse zuoberst und immer lesbar: Form und Farbe in enemy-shots.js */
     gfx.drawEnemyBeams(c, t);
@@ -197,19 +201,26 @@
     c.globalAlpha = 1;
 
     FX.drawFlash(c, cv.width, cv.height);   // Bildblitz
-    if (SP.save.bloom) bloom();
+    for (const b of S.eb) gfx.leucht.loch(b.x, b.y, b.r + 6);   // Gegnergeschosse bleiben vor Feuer und Blitz lesbar
+    for (const x of S.texts) if (x.big) for (let i = -1; i < 2; i += 2) gfx.leucht.loch(x.x + i * 6, x.y - 5, x.big === 2 ? 14 : 10, 0.6 * Math.min(1, x.life * 3));   // ebenso große Schadenszahlen
+    if (!gfx.leucht.fertig(cv, SP.save.bloom) && SP.save.bloom) bloom();
   }
-  /* Bloom: Szene mehrfach verkleinern und weich additiv zurücklegen. */
+  /* Bloom ohne WebGL-Schicht: Szene in vier Schritten auf 1/16 verkleinern und die drei kleinen Stufen weich additiv zurücklegen (Anteile 0,5 / 0,5 / 0,45).
+     Gesammelt wird von der kleinsten zur größeren Stufe; über das ganze Bild geht dadurch nur ein Zug statt drei, und die
+     schrittweise Vergrößerung ist auch ohne teure Filterung glatt. */
   function bloom() {
     let src = cv;
-    for (const b of bl) { b.x.drawImage(src, 0, 0, b.c.width, b.c.height); src = b.c; }
+    for (const b of bl) { b.x.globalCompositeOperation = 'copy'; b.x.globalAlpha = 1; b.x.drawImage(src, 0, 0, b.c.width, b.c.height); src = b.c; }
+    const add = function (z, q, k, a) {   // z = z × k + q × a
+      const x = z.x, w = z.c.width, h = z.c.height;
+      x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1 - k; x.fillStyle = '#000000'; x.fillRect(0, 0, w, h);
+      x.globalCompositeOperation = 'lighter'; x.globalAlpha = a; x.drawImage(q.c, 0, 0, w, h);
+    };
+    add(bl[2], bl[3], 0.5, 0.45); add(bl[1], bl[2], 0.5, 1);
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
-    ctx.globalCompositeOperation = 'lighter';
-    ctx.globalAlpha = 0.5; ctx.drawImage(bl[1].c, 0, 0, cv.width, cv.height);
-    ctx.globalAlpha = 0.5; ctx.drawImage(bl[2].c, 0, 0, cv.width, cv.height);
-    ctx.globalAlpha = 0.45; ctx.drawImage(bl[3].c, 0, 0, cv.width, cv.height);
-    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+    ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 1;
+    ctx.drawImage(bl[1].c, 0, 0, cv.width, cv.height);
+    ctx.globalCompositeOperation = 'source-over';
   }
 
   gfx.render = render; gfx.drawAim = drawAim; gfx.drawCharge = drawCharge;   // die beiden braucht auch der Schießstand (js/game/range.js)
