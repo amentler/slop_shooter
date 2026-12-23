@@ -191,12 +191,27 @@ Gebaut sind heute diese Typen. [V] Das Leben ist der Grundwert vor dem Faktor de
 
 | Thema | Regel [V] |
 |---|---|
-| Schaden am Schiff | 18 × Schadensfaktor der Mission, bei einem Boss 25 × Schadensfaktor; erst Schild, dann Hülle |
+| Schaden am Schiff | 24 × Schadensfaktor der Mission (Stachel 30), bei einem Boss 34 × Schadensfaktor, höchstens 34 % von Hülle und Schild; erst Schild, dann Hülle |
 | Bosse und Zwischengegner | werden durch den Zusammenstoß nicht zerstört |
 | Wingman | Der Zusammenstoß mit einem Gegner zerstört Wingman und Gegner. Gegnerische Geschosse und Gelände treffen Wingmen nicht. |
 | Skills | Im Schutzimpuls zerstört die Berührung jeden normalen Gegner ohne Schaden am Schiff. Im Phasenmodus gibt es keinen Zusammenstoß. |
 
 - Gebaut: Auch in den 0,35 s Unverwundbarkeit nach einem Treffer zerstört der Zusammenstoß den Gegner, dann ohne Schaden am Schiff.
+
+### Trefferwirkungen
+
+- [A] Ein Treffer muss spürbar sein: Er kann das Schiff aus der Bahn werfen, kurz betäuben oder stillstehen lassen.
+- [V] Ein schwerer Treffer kostet etwa ein Viertel bis ein Drittel von Hülle und Schild eines zeitgemäßen Schiffs. Kein einzelner Treffer nimmt mehr als 34 % der vollen Werte; aus voller Gesundheit stirbt man nie an einem Treffer.
+- Gebaut [V] (`js/game/impact.js`, Werte in `SP.IMPACT`):
+
+| Wirkung | Regel | Auslöser |
+|---|---|---|
+| Stoß | verschiebt das Schiff je nach Stärke um bis zu 80 Einheiten; nie durch Gelände oder aus dem Bild; ein wendiges Schiff fängt sich früher | Panzer, Geschütze, schwere Bossschüsse, aufladende Gegnerwaffen, Zusammenstoß |
+| Betäubung | 0,35–0,5 s ohne Steuerung, Waffen und Skill | Minen, Lichtbogen des Kopplers, Ionenwaffen, Lanze des Erebos |
+| Festhalten | 0,6 s ohne Steuerung, Waffen feuern weiter | Fäden der Arachne |
+| Unempfindlichkeit | 2 s nach dem Ende einer Wirkung greift keine weitere; Schaden bleibt | |
+
+- [V] Rückmeldung: Zeichen am Schiff mit Restzeit, Wort, Wackeln, Klang, Vibration am Handy; kein Vollbildblitz. Ohne „Leuchten“ oder bei „Bewegung reduzieren“ ohne Wackeln und Vibration.
 
 ### Zwischengegner
 
@@ -214,12 +229,12 @@ Zwischengegner sind nicht gebaut.
 
 | Boss | Mission | Leben | Credits | Ablauf |
 |---|---|---|---|---|
-| Goliath | 1 | 900 | 3 000 | [A] schwerer Kreuzer mit Streufeuer; [V] drei Phasen; zwei Drehtürme, Breitseite mit angezeigter Lücke, Kanone im Bug |
-| Hydra | 2 | 1 900 | 5 000 | [A] schneller Kommandant mit Zielprojektilen; [V] drei Köpfe mit eigenen Waffen und Biss auf markierter Bahn; je Phase platzt ein Kopf |
-| Leviathan | 3 | 3 400 | 8 000 | [A] mehrphasig, Sperrfeuer; [V] gegliederter Wal, dessen Leib den Raum versperrt; Sonarringe mit Lücke und Maulstrahl |
-| Arachne | 4 | 4 800 | 13 500 | [V] huschende Spinne; spannt heiße Fäden zwischen zerstörbaren Knoten, zielt mit dem Scharfschützengewehr |
-| Matriarchin | 5 | 5 400 | 22 500 | [V] Blütenkelch, geschlossen unverwundbar; verliert je Phase zwei Blätter und kann in Phase 3 nicht mehr schließen |
-| Erebos | 6 | 9 000 | 37 000 | [V] Kern in drei drehenden Ringen; vier Phasen mit angekündigten Lanzen durch die Ringlücken, Spiralen, Geschosswänden und Nova |
+| Goliath | 1 | 900 | 2 700 | [A] schwerer Kreuzer mit Streufeuer; [V] drei Phasen; zwei Drehtürme, Breitseite mit angezeigter Lücke, Kanone im Bug |
+| Hydra | 2 | 1 900 | 4 500 | [A] schneller Kommandant mit Zielprojektilen; [V] drei Köpfe mit eigenen Waffen und Biss auf markierter Bahn; je Phase platzt ein Kopf |
+| Leviathan | 3 | 3 400 | 7 200 | [A] mehrphasig, Sperrfeuer; [V] gegliederter Wal, dessen Leib den Raum versperrt; Sonarringe mit Lücke und Maulstrahl |
+| Arachne | 4 | 4 800 | 12 150 | [V] huschende Spinne; spannt heiße Fäden zwischen zerstörbaren Knoten, zielt mit dem Scharfschützengewehr |
+| Matriarchin | 5 | 5 400 | 20 250 | [V] Blütenkelch, geschlossen unverwundbar; verliert je Phase zwei Blätter und kann in Phase 3 nicht mehr schließen |
+| Erebos | 6 | 9 000 | 33 300 | [V] Kern in drei drehenden Ringen; vier Phasen mit angekündigten Lanzen durch die Ringlücken, Spiralen, Geschosswänden und Nova |
 
 ### Gelände
 
@@ -268,7 +283,7 @@ Gebaut sind zwölf Schiffe. [V] Alle Werte sind Vorschläge. „Frei nach“ nen
 | Stilett | Scharfschütze | 12 000 | – | 1 | 65 | 50 | 370 | ×1,25 | 12 | ×2,2 | ×1,1 | 10 % | Zielerfassung (16 s) |
 | Elster | Sammler | 20 000 | – | 2 | 80 | 60 | 340 | ×1,25 | 15 | ×1,2 | ×1,05 | 5 % | Magnetpuls (20 s) |
 | Igel | kleiner Panzer | 24 000 | – | 2 | 125 | 45 | 255 | ×1,0 | 16 | ×1,2 | ×1,0 | 5 % | Schutzimpuls (18 s) |
-| Phantom | schneller Abfangjäger | 25 000 | – | 3 | 70 | 40 | 390 | ×1,0 | 14 | ×1,35 | ×1,25 | 12 % | Phasenmodus (12 s) |
+| Phantom | schneller Abfangjäger | 25 000 | – | 3 | 100 | 75 | 390 | ×1,15 | 17 | ×1,35 | ×1,25 | 12 % | Phasenmodus (12 s) |
 | Falke | Krit-Jäger | 80 000 | 3 | 3 | 80 | 55 | 365 | ×1,2 | 14 | ×1,25 | ×1,1 | 25 % | Zielerfassung (16 s) |
 | Tandem | Zweisitzer | 95 000 | 3 | 2 | 115 | 75 | 325 | ×1,2 | 17 | ×1,5 | ×1,05 | 6 % | Doppelschlag (14 s) |
 | Salamander | Hitzespezialist | 105 000 | 3 | 3 | 115 | 60 | 300 | ×1,15 | 26 | ×1,2 | ×1,25 | 5 % | Überladung (16 s) |
@@ -472,6 +487,7 @@ Geräte liegen als Gegenstände im Lager und stecken in Fassungen am Schiff. Ein
 
 - [A] Zwei gleiche Waffen gleicher Stufe ergeben eine der nächsten Stufe mit höherem Schaden, bis Stufe 10 (512 Stück). Jede Waffe lässt sich wieder teilen.
 - [V] Jede Stufe erhöht den Schaden um 20 %.
+- [A] Hohe Stufen zu kaufen ist teuer: Stufe 2 ist günstig, danach steigt der Preis steil. Verschmelzen aus Vorhandenem bleibt kostenlos, Besitz wird nie abgewertet.
 
 ### Fusion
 
@@ -545,7 +561,7 @@ Rezepte sind nicht gebaut; die Werkstatt zeigt noch alle Fusionen.
 - [A] In Arbeit: Eine Waffe lässt sich direkt an der Waffe aufwerten, ohne vorher alles zu kaufen. Was fehlt, wird aus dem Lager und vom Händler zusammengesucht; der Preis steht dabei.
 - [V] Zwei Arten, je Waffe höchstens zehn: Feuerrate (+15 % Frequenz und entsprechend mehr Hitze) und Krit (+4 Prozentpunkte Chance auf doppelten Schaden).
 - [V] Upgrades lassen sich kostenlos ausbauen. Gebaut: Beim Verschmelzen, Teilen, Fusionieren und Zerlegen wandern sie zurück ins Lager. Entworfen: Beim Verschmelzen und Fusionieren gehen sie in die neue Waffe mit; was über zehn hinausgeht, kommt ins Lager (`WAFFEN.md`, Abschnitt 1.3).
-- [V] Entworfen: Waffen-Upgrades sind auch kaufbar, mit steigendem Preis ab 1 500 (Feuerrate) und 800 (Krit) (`WIRTSCHAFT.md`, Abschnitt 2.4).
+- [V] Gebaut: Waffen-Upgrades sind auch kaufbar, ab 1 500 (Feuerrate) und 800 (Krit), jedes weitere derselben Art 30 % teurer (`WIRTSCHAFT.md`, Abschnitt 2.4).
 
 ### Waffen finden
 
@@ -611,6 +627,7 @@ Aufteilung für Handy, Tablet und PC sowie die weitere Bedienung: `WERKSTATT.md`
 
 - [A] Credits sind die einzige Währung. [V] Eigene Crafting-Materialien gibt es nicht.
 - [A] Im Flug droppen Münzen. Eingesammeltes bleibt auch nach einem Scheitern erhalten.
+- [A] Im Flug gibt es vorerst 10 % weniger Münzgeld. Gebaut [V]: Jeder sechste Abschuss eines kleinen oder mittleren Gegners lässt nur eine kleine Münze fallen, Bosse bringen 10 % weniger.
 - [A] Nach jedem Flug gibt es viel Geld. Richtwerte: rund 10 000 auch im gescheiterten ersten Flug, rund 5 Mio für die Maximalausstattung, 7 bis 10 Mio über die ganze Kampagne. [V] Mit 1,5 Versuchen je Mission sind es entworfen 6 bis 7 Mio.
 - [A] Die meisten Waffen sind viel billiger als in der ersten Preisliste. Nach der ersten Runde sind eine Superwaffe und einige Upgrades bezahlbar.
 - Gebaut: Die Kanone, ohne die es keine Superwaffe gibt, ist von Anfang an kaufbar.
@@ -621,7 +638,7 @@ Gebaut [V]:
 | Thema | Regel |
 |---|---|
 | Startkapital | 3 000 |
-| Einnahmen je Sieg, ohne Erstbonus | Zielwerte rund 20 000 / 33 000 / 54 000 / 90 000 / 150 000 / 245 000 in Mission 1 bis 6 |
+| Einnahmen je Sieg, ohne Erstbonus | gemessen rund 20 000 / 34 000 / 55 000 / 96 000 / 151 000 / 267 000 in Mission 1 bis 6, samt Prämie |
 | Münzen | sechs Aussehen nach Wert, von der kleinen Münze bis zum Sternkern; zählen erst beim Einsammeln, nach einem Sieg automatisch |
 | Prämie und Erstbonus | nur bei einem Sieg; der Erstbonus einmal je Mission |
 | Ausgaben | Schiffe, Zusatzgeräte und Aufwertung, Waffenkühler, Attributstufen, Basiswaffen |
@@ -629,7 +646,7 @@ Gebaut [V]:
 Entworfen [V]:
 
 - Eine bereits abgeschlossene Mission bringt beim Wiederholen die Hälfte (`WIRTSCHAFT.md`, Abschnitt 1.3).
-- Der Händler verkauft Bausteine auch in höheren Stufen (`WIRTSCHAFT.md`, Abschnitt 2.2). Sie kosten auf Stufe 1 zwischen 500 und 2 000; der Händler führt Stufen bis eine unter der höchsten freigeschalteten Mission.
+- Der Händler verkauft Bausteine auch in höheren Stufen (`WIRTSCHAFT.md`, Abschnitt 2.2). Sie kosten auf Stufe 1 zwischen 500 und 2 000; der Händler führt Stufen bis eine unter der höchsten freigeschalteten Mission. Gebaut bis zur Umstellung auf die 13 Bausteine: Jedes weitere Stück derselben Basiswaffe wird teurer; nach 0/1/2/3/4/5/6 abgeschlossenen Missionen reicht der Vorrat bis Stufe 2/3/3/4/4/5/6. Höhere Stufen entstehen nur mit Funden.
 - Die Summen für Maximalausstattung und Kampagne stehen in `WIRTSCHAFT.md`, Abschnitt 2.9; gerechnet sind sie mit 1,5 Versuchen je Mission, Bausteinpreisen von 500 bis 2 000 und dem Verkaufserlös von 50 %.
 
 ### Fortschrittsziel

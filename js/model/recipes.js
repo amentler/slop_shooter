@@ -86,13 +86,25 @@
      Antwort: { ok, why, price, uses: [{ key, n }] aus dem Lager, buys: [{ id, n, price }] vom Händler, key: Ergebnis }
        (beim Upgrade stehen in uses bzw. buys Einträge { up: Art, n, price }).
      why: 'credits' · 'locked' eine Basiswaffe ist noch nicht freigeschaltet · 'closed' der Händler ist nicht erreichbar
-          und das Lager reicht nicht · 'max' · 'unknown' Rezept nicht bekannt · 'none' das Gemeinte gibt es nicht
+          und das Lager reicht nicht · 'max' · 'unknown' Rezept nicht bekannt · 'stage' der Händler
+          liefert nur bis Stufe SP.dealerCap() · 'stock' eine Basiswaffe ist bis zur nächsten Mission ausverkauft · 'none' das Gemeinte gibt es nicht
      Gesucht wird so: passende Waffe im Lager → sonst zwei der Stufe darunter verschmelzen → eine Fusion aus ihren
-     Zutaten derselben Stufe → Basiswaffen der Stufe 1 beim Händler kaufen (zum normalen Preis, 2^(Stufe−1) Stück je
+     Zutaten derselben Stufe → Basiswaffen der Stufe 1 beim Händler kaufen (zum Preis von SP.unitPrice, 2^(Stufe−1) Stück je
      fehlender Waffe). Lager geht vor Kauf. Aus dem Lager kommen nur freie Exemplare ohne eingebaute Upgrades, die in
      keinem Schiff stecken, und zwar Basiswaffen und niedrigere Stufen der Zielwaffe selbst – andere fertige Fusionen
      bleiben unangetastet. Die Suche ist flach: wo das Lager nichts mehr hergibt, wird der Rest in einem Schritt
      berechnet statt Stufe für Stufe (auch Stufe 10 kostet nur wenige Schritte). */
+  /* Preis der nächsten n Stück der Basiswaffe id beim Händler (SP.DEALER: jedes weitere Stück wird teurer; plus = Stück,
+     die im selben Einkauf schon vorgemerkt sind). null = so viele liefert er beim heutigen Missionsstand nicht mehr. */
+  function boughtOf(id) { return (SP.save.bought && has(SP.save.bought, id) && SP.save.bought[id]) || 0; }
+  SP.unitPrice = function (id, n, plus) {
+    const from = boughtOf(id) + (plus || 0), F = SP.DEALER.factor;
+    if (from + n > Math.pow(2, SP.dealerCap()) - 1) return null;
+    let sum = 0;
+    for (let i = from; i < from + n; i++) sum += F[Math.min(F.length - 1, Math.max(0, Math.floor(Math.log2(i + 1)) - 1))];
+    return sum * M[id].price;
+  };
+  SP.noteBought = function (id, n) { if (!SP.save.bought) SP.save.bought = {}; SP.save.bought[id] = boughtOf(id) + n; };
   SP.shopOpen = function () { return true; };   // später: zwischen den Etappen einer Mission ist der Händler zu
   SP.quote = function (t) {
     const s = SP.save, open = SP.shopOpen(), done = SP.completedCount();
@@ -100,7 +112,7 @@
       const uses = [], buys = [];
       if (c) {
         Object.keys(c.uses).forEach(function (k) { uses.push({ key: k, n: c.uses[k] }); });
-        Object.keys(c.buys).forEach(function (id) { buys.push({ id: id, n: c.buys[id], price: c.buys[id] * M[id].price }); });
+        Object.keys(c.buys).forEach(function (id) { buys.push({ id: id, n: c.buys[id], price: SP.unitPrice(id, c.buys[id]) }); });
       }
       return { ok: ok, why: why, price: c ? c.price : 0, uses: uses, buys: buys, key: key || null };
     };
@@ -138,7 +150,9 @@
         if (!open) { c.why = 'closed'; return false; }
         if (d.unlock > done) { c.why = 'locked'; return false; }
         const n = Math.pow(2, lvl - 1);
-        c.buys[id] = (c.buys[id] || 0) + n; c.price += n * d.price;
+        const cost = SP.unitPrice(id, n, c.buys[id]);
+        if (cost === null) { c.why = 'stock'; return false; }
+        c.buys[id] = (c.buys[id] || 0) + n; c.price += cost;
         return true;
       }
       let best = null, why = '';
@@ -153,7 +167,10 @@
     const c = { st: st, uses: {}, buys: {}, price: 0, why: '' };
     const key = raise ? SP.key(p.id, p.lvl + 1, p.rate, p.crit) : SP.key(p.id, p.lvl);
     if (!raise) delete c.st[key];   // gebaut wird ein neues Exemplar – ein vorhandenes ist keine Zutat
-    if (!get(p.id, p.lvl, c)) return out(false, c.why || 'none', c, key);
+    const got = get(p.id, p.lvl, c);
+    /* über die Höchststufe des Händlers hinaus geht nur, was ganz aus dem Lager kommt */
+    if (p.lvl + (raise ? 1 : 0) > SP.dealerCap() && (got ? c.price > 0 : c.why === 'stock')) return out(false, 'stage', c, key);
+    if (!got) return out(false, c.why || 'none', c, key);
     if (s.credits < c.price) return out(false, 'credits', c, key);
     return out(true, '', c, key);
   };
@@ -165,6 +182,7 @@
       if (q.buys.length) s.ups[t.up]++;
       return SP.applyUp(t.key, t.up, t.slot);
     }
+    q.buys.forEach(function (b) { SP.noteBought(b.id, b.n); });
     q.uses.forEach(function (u) { for (let i = 0; i < u.n; i++) SP.invRemove(u.key); });
     return t.raise ? SP.raise(t.raise, t.slot) : SP.invAdd(SP.parseKey(t.make).id, SP.parseKey(t.make).lvl, 1);
   };
