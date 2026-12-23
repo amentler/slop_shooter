@@ -94,6 +94,17 @@ Von der Umsetzung festzulegen:
 - [ ] Ersatz für die Nova-Salve als Skill bei Tandem, Dynamo, Orakel und Gletscher (5) – Waffendesign, Balancing
 - [ ] Rezeptpreis und Verkaufserlös nach der Preissenkung prüfen (8, 10) – Balancing
 
+## Spielspaß und Lesbarkeit im Flug
+
+Entwürfe und Prüfkriterien in `SPIELSPASS.md`. Noch offen:
+
+- [ ] Combo mit separater Punktzahl, Missionsrekorde und erweiterte Auswertung nach Sieg und Niederlage
+- [ ] Genau ein Schatzträger je Runde, unabhängig von zufälligen Ereignissen
+- [ ] Elitevarianten und optionale Ereignisse entwerfen und im Flug testen
+- [ ] Missionsmechaniken zuerst im Trümmerfeld erproben, dann auf die übrigen Missionen übertragen
+- [ ] Neue Gegnersilhouetten, räumliche Schräglage und unterscheidbare Projektilformen auf dem Handy prüfen
+- [ ] Sechs eigenständige Bossmodelle mit charakteristischen Bewegungen und Angriffssignalen
+
 ## Später
 - [ ] Wingmen mit eigenen, aufrüstbaren Schiffen
 - [ ] Cloud-Spielstände

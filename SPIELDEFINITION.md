@@ -108,6 +108,13 @@ Das Aussehen der Waffen steht in Abschnitt 8.
 - [A] Mission 1 ist etwas schwieriger als in der ersten Fassung. Gebaut: mehr und stärkere Gegner, darunter Panzer, und Schaden ×1,05.
 - [A] Der Skill soll nicht ständig nötig sein. Manche Gegner fallen mit einem einzigen Schuss.
 
+### Spielspaß und Lesbarkeit im Flug (entworfen)
+
+- [A] Abschussserien bringen Spielpunkte. Die Combo hat keinen Einfluss auf Credits, Beute oder Attributpunkte. Die Missionsauswertung wird erweitert.
+- [A] Pro Runde erscheint genau ein Schatzträger. Elitegegner, eigene Spielmechaniken je Mission und zusätzliche Ereignisse bringen Abwechslung ins Casual-Spiel.
+- [A] Neue Gegnerformen und sichtbare Schräglage beim seitlichen Flug erzeugen räumliche Tiefe. Gegnergeschosse bekommen unterschiedliche Formen. Jeder Endgegner braucht eine unverwechselbare Gestalt.
+- [V] Die konkreten Regeln, Motive und Testwerte stehen in `SPIELSPASS.md`.
+
 ### Etappen
 
 Etappen sind nicht gebaut; heute besteht jede Mission aus einem Stück.
