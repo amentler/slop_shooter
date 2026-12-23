@@ -292,20 +292,65 @@
   /* Waffen-Drops: Anteil an allen Drops; Stufe 2 erst ab Mission lvl2From (1-basiert) mit lvl2Chance. */
   SP.WEAPON_DROP = { chance: 0.3, lvl2From: 3, lvl2Chance: 0.3 };
 
-  /* ---------- Gegner ---------- */
+  /* ---------- Gegner ----------
+     ai = Bewegungsart (straight | sine | hover | home in game.js, alle weiteren in enemyAI in game.js).
+     Zusatzfelder der neuen Typen:
+       gun   – eigene Schussfolge der KI (every s, speed)        lay  – legt Gegner des Typs type ab (every s, höchstens max)
+       guard – Schild: up s undurchdringlich, dann down s offen   split – zerfällt beim Abschuss in n Gegner des Typs type
+       bay   – stößt je Start zwei Gegner des Typs type aus       fuse/blast – Mine: Zündzeit s, dann n Geschosse im Kreis
+       solid – wird als gefüllte Fläche gezeichnet (Meteorit, Geschütz) statt als Vektorlinie                       */
   SP.ENEMIES = {
     drone:    { name: 'Drohne',   hp: 10,  r: 13, speed: 105, ai: 'straight', credits: 5,  color: '#ff5566' },
     jaeger:   { name: 'Jäger',    hp: 20,  r: 14, speed: 85,  ai: 'sine',     credits: 10, color: '#ff9a3d', fire: { every: 2.9, type: 'down', speed: 160 } },
     schuetze: { name: 'Schütze',  hp: 36,  r: 16, speed: 100, ai: 'hover',    credits: 16, color: '#ff4dc4', fire: { every: 2.5, type: 'aim',  speed: 170 } },
     kamikaze: { name: 'Kamikaze', hp: 10,  r: 12, speed: 175, ai: 'home',     credits: 9,  color: '#ffe14d' },
-    panzer:   { name: 'Panzer',   hp: 110, r: 22, speed: 45,  ai: 'straight', credits: 40, color: '#a97dff', fire: { every: 3.3, type: 'fan3', speed: 145 } }
+    panzer:   { name: 'Panzer',   hp: 110, r: 22, speed: 45,  ai: 'straight', credits: 40, color: '#a97dff', fire: { every: 3.3, type: 'fan3', speed: 145 } },
+    /* Querläufer: fliegt seitlich ein, kreuzt das Feld und lässt dabei Geschosse senkrecht fallen. Spalte < 0,5 = von links;
+       je näher die Spalte an der Mitte, desto tiefer die Bahn. */
+    querlaeufer: { name: 'Querläufer', hp: 14, r: 13, speed: 150, ai: 'cross',   credits: 12, color: '#ff7a5a', gun: { every: 0.9, speed: 150 } },
+    /* Minenleger: pendelt langsam abwärts und setzt Minen ab. Minen treiben, blinken vor der Zündung und lassen sich abschießen. */
+    minenleger:  { name: 'Minenleger', hp: 55, r: 17, speed: 48,  ai: 'layer',   credits: 26, color: '#ffb84d', lay: { type: 'mine', every: 2.3, max: 5 } },
+    mine:        { name: 'Mine',       hp: 8,  r: 9,  speed: 26,  ai: 'mine',    credits: 1,  color: '#ff7a2e', fuse: 4.5, blast: { n: 8, speed: 110 } },
+    /* Bollwerk: Schild hält alles ab; öffnet ihn zum Feuern (Dreierfächer) und ist dann verwundbar. */
+    bollwerk:    { name: 'Bollwerk',   hp: 44, r: 17, speed: 90,  ai: 'bulwark', credits: 28, color: '#8fb4ff', guard: { up: 2.6, down: 2.4 }, gun: { speed: 150 } },
+    /* Spalter: zerbricht beim Abschuss in zwei schnelle Scherben, die auseinanderstieben. */
+    spalter:     { name: 'Spalter',    hp: 40, r: 18, speed: 62,  ai: 'sine',    credits: 18, color: '#9dff5a', split: { type: 'scherbe', n: 2 } },
+    scherbe:     { name: 'Scherbe',    hp: 8,  r: 9,  speed: 125, ai: 'shard',   credits: 4,  color: '#c8ff7a' },
+    /* Brutschiff: hält oben an und stößt in festen Abständen Drohnenpaare aus; die Schächte leuchten vorher auf. */
+    brutschiff:  { name: 'Brutschiff', hp: 150, r: 24, speed: 55, ai: 'carrier', credits: 60, color: '#e05aff', bay: { type: 'drone', every: 3.2, max: 4 } },
+    /* Stachel: richtet sich oben auf den Spieler aus (Ziellinie), rastet ein und stürzt dann senkrecht herab. */
+    stachel:     { name: 'Stachel',    hp: 10, r: 11, speed: 140, ai: 'lance',   credits: 12, color: '#ff3d3d' },
+    /* Gelände-Gegner: zerstörbarer Meteorit (Größe und Leben setzt das Meteoritenfeld) und stationäres Geschütz
+       (sitzt auf einer Gangwand oder Waffenplattform, dreht das Rohr zum Spieler und feuert in Rohrrichtung). */
+    meteor:      { name: 'Meteorit',   hp: 26, r: 20, speed: 70,  ai: 'rock',    credits: 2,  color: '#ffa45a', solid: 'rock' },
+    geschuetz:   { name: 'Geschütz',   hp: 60, r: 12, speed: 0,   ai: 'turret',  credits: 22, color: '#ff5a4d', solid: 'turret', gun: { every: 2.4, speed: 165, turn: 2.2 } }
   };
 
   SP.BOSSES = {
-    goliath:   { name: 'Goliath',   hp: 900,  r: 46, credits: 150, color: '#ff7a3d' },
-    hydra:     { name: 'Hydra',     hp: 1900, r: 36, credits: 300, color: '#4dffb8' },
-    leviathan: { name: 'Leviathan', hp: 3400, r: 52, credits: 500, color: '#ff4d8a' }
+    goliath:     { name: 'Goliath',     hp: 900,   r: 46, credits: 150,  color: '#ff7a3d' },
+    hydra:       { name: 'Hydra',       hp: 1900,  r: 36, credits: 300,  color: '#4dffb8' },
+    leviathan:   { name: 'Leviathan',   hp: 3400,  r: 52, credits: 500,  color: '#ff4d8a' },
+    arachne:     { name: 'Arachne',     hp: 4800,  r: 46, credits: 750,  color: '#ffb03d' },
+    matriarchin: { name: 'Matriarchin', hp: 5400,  r: 50, credits: 1100, color: '#c77dff' },
+    erebos:      { name: 'Erebos',      hp: 9000,  r: 56, credits: 1600, color: '#ff4d4d' }
   };
+
+  /* ---------- Gelände ----------
+     Feste, gefüllte Flächen, die nach unten durchs Bild ziehen und den Flugraum einengen. Je Mission als Liste
+     terrain: [...] in den Level-Daten; t = Zeitpunkt in Sekunden, zu dem der Abschnitt angekündigt wird.
+       { kind: 'meteore', t, dur, every, size: [min, max], fest, speed: [min, max] }
+           Meteoritenfeld: dur Sekunden lang alle every Sekunden ein Brocken; Anteil fest ist unzerstörbar
+           (kalt, grau), der Rest zerstörbar (warm, glühende Risse; Gegnertyp meteor).
+       { kind: 'gang', t, speed, step, color, walls: [[links, rechts], ...], guns: [[Station, 'l'|'r'], ...] }
+           Flug durch ein Großschiff: Wandbreite links/rechts als Anteil der Feldbreite an Stationen im Abstand
+           step; dazwischen verlaufen die Wände gerade. Anfang und Ende laufen von selbst aus dem Bild.
+           Die Engine hält die freie Breite bei mindestens (1 − GANG_MAX) der Feldbreite.
+       { kind: 'plattform', t, x, w, h, speed, color, guns: [[dx, dy], ...] }
+           Waffenplattform: Platte um die Spalte x (0..1) mit Geschützen relativ zur Mitte (an der Unterkante, damit sie treffbar sind).
+     Regeln: Berührung kostet touch × dmgMul Hülle/Schild und schiebt das Schiff heraus (kein Soforttod);
+     Geschosse beider Seiten und Strahlen enden am Gelände; Gegner überfliegen es. Der Boss kommt erst,
+     wenn das Gelände durchgezogen ist.                                                                   */
+  SP.TERRAIN = { touch: 8, GANG_MAX: 0.64, lead: 180, warn: { meteore: 'METEORITENFELD', gang: 'ENGSTELLE VORAUS', plattform: 'WAFFENPLATTFORM' } };
 
   /* ---------- Level ----------
      Welle: [Zeit s, Gegnertyp, Anzahl, Abstand s, Position]
@@ -334,7 +379,9 @@
         [25, 'kamikaze', 6, 0.4, 'v'], [29, 'schuetze', 4, 0.9, 'r'], [34, 'panzer', 2, 2, 'v'],
         [39, 'drone', 14, 0.18, 's'], [43, 'jaeger', 6, 0.45, 'z'], [48, 'kamikaze', 8, 0.35, 'r'],
         [53, 'schuetze', 4, 0.8, 's'], [58, 'panzer', 2, 1.5, 'v'], [62, 'jaeger', 8, 0.4, 'r'],
-        [67, 'drone', 14, 0.16, 'z']
+        [67, 'drone', 14, 0.16, 'z'],
+        /* neu: Querläufer als erste Bedrohung von der Seite – erst ein Paar, später vier */
+        [22.5, 'querlaeufer', 2, 1.4, 'v'], [50.5, 'querlaeufer', 4, 0.9, 'v']
       ]
     },
     {
@@ -347,7 +394,87 @@
         [26, 'panzer', 3, 1.2, 's'], [31, 'kamikaze', 10, 0.3, 'v'], [35, 'jaeger', 8, 0.35, 's'],
         [40, 'schuetze', 5, 0.6, 'z'], [45, 'panzer', 3, 1, 'r'], [50, 'drone', 18, 0.14, 's'],
         [54, 'kamikaze', 10, 0.28, 'r'], [59, 'jaeger', 10, 0.3, 'z'], [64, 'panzer', 4, 1, 'v'],
-        [70, 'schuetze', 6, 0.5, 'r'], [75, 'kamikaze', 12, 0.25, 'r']
+        [70, 'schuetze', 6, 0.5, 'r'], [75, 'kamikaze', 12, 0.25, 'r'],
+        /* neu: Spalter eingeführt (erst zwei allein), Querläufer als Flankendruck */
+        [15, 'spalter', 2, 1.6, 'v'], [47.5, 'querlaeufer', 4, 0.8, 'v'], [67, 'spalter', 3, 1.1, 's']
+      ]
+    },
+    {
+      /* Bogen: ruhiger Einstieg im ersten Geröll – Minenleger allein – Minen + Kamikaze – Waffenplattformen –
+         Bollwerk allein, dann im Verbund – dichtes Meteoritenfeld mit Minen – Arachne. */
+      id: 'guertel', name: 'Minengürtel', boss: 'arachne', tint: '#e08a1a',
+      desc: 'Ein vermintes Meteoritenfeld mit Waffenplattformen. Die Minenweberin Arachne spinnt hier ihr Netz.',
+      hpMul: 2.7, dmgMul: 1.45, creditMul: 3, reward: 1100,
+      terrain: [
+        { kind: 'meteore', t: 10, dur: 14, every: 1.1, size: [14, 28], fest: 0.25, speed: [55, 85] },
+        { kind: 'plattform', t: 36, x: 0.24, w: 100, h: 44, speed: 62, color: '#ffb84d', guns: [[-27, 20], [27, 20]] },
+        { kind: 'plattform', t: 41, x: 0.76, w: 70, h: 44, speed: 62, color: '#ffb84d', guns: [[0, 20]] },
+        { kind: 'meteore', t: 64, dur: 20, every: 0.8, size: [16, 40], fest: 0.4, speed: [55, 90] }
+      ],
+      waves: [
+        [1, 'jaeger', 6, 0.45, 's'], [5, 'querlaeufer', 3, 0.9, 'v'],
+        [13, 'minenleger', 1, 0, 0.5], [18, 'drone', 10, 0.22, 'r'],
+        [24, 'minenleger', 2, 2.5, 'v'], [26, 'kamikaze', 6, 0.4, 'r'],
+        [32, 'schuetze', 3, 0.9, 's'],
+        [44, 'drone', 10, 0.2, 'z'], [48, 'bollwerk', 1, 0, 0.5],
+        [53, 'querlaeufer', 4, 0.7, 'v'], [56, 'bollwerk', 2, 1.5, 'v'], [58, 'jaeger', 6, 0.4, 'r'],
+        [63, 'spalter', 3, 1.2, 's'],
+        [69, 'minenleger', 2, 2, 'v'], [73, 'kamikaze', 6, 0.4, 'r'],
+        [79, 'panzer', 2, 1.5, 'v'], [84, 'bollwerk', 2, 1.2, 'v'], [86, 'drone', 14, 0.16, 'r']
+      ]
+    },
+    {
+      /* Bogen: Schwarm im freien Raum – Brutschiff allein – erster Rumpfgang mit Wandgeschützen und Stacheln –
+         Atempause im Freien – zweiter, engerer Gang mit Bollwerken – Matriarchin im Kern. */
+      id: 'traeger', name: 'Schwarmträger', boss: 'matriarchin', tint: '#7a4dff',
+      desc: 'Mitten durch den Rumpf eines Brutträgers: enge Gänge, Wandgeschütze, Drohnenschwärme. Im Kern wacht die Matriarchin.',
+      hpMul: 3.5, dmgMul: 1.6, creditMul: 4, reward: 1600,
+      terrain: [
+        { kind: 'gang', t: 24, speed: 70, step: 120, color: '#a98cff',
+          walls: [[0.10, 0.10], [0.24, 0.10], [0.30, 0.14], [0.14, 0.30], [0.10, 0.34], [0.26, 0.26], [0.32, 0.10], [0.12, 0.12]],
+          guns: [[2, 'l'], [4, 'r'], [6, 'l']] },
+        { kind: 'gang', t: 66, speed: 70, step: 110, color: '#a98cff',
+          walls: [[0.14, 0.14], [0.30, 0.30], [0.12, 0.34], [0.34, 0.12], [0.34, 0.26], [0.16, 0.34], [0.30, 0.30], [0.30, 0.12], [0.14, 0.14]],
+          guns: [[1, 'r'], [3, 'l'], [4, 'r'], [6, 'l'], [7, 'r']] }
+      ],
+      waves: [
+        [1, 'drone', 14, 0.18, 's'], [5, 'spalter', 3, 1, 'v'],
+        [10, 'brutschiff', 1, 0, 0.5], [16, 'querlaeufer', 4, 0.7, 'v'],
+        [21, 'stachel', 2, 1.4, 'v'],
+        [30, 'drone', 8, 0.3, 0.5], [35, 'stachel', 3, 1.3, 0.5], [40, 'kamikaze', 6, 0.45, 0.5],
+        [45, 'schuetze', 2, 1.5, 0.5], [49, 'drone', 10, 0.25, 0.5],
+        [56, 'brutschiff', 2, 3, 'v'], [58, 'querlaeufer', 5, 0.6, 'v'], [62, 'spalter', 3, 1, 's'],
+        [72, 'bollwerk', 1, 0, 0.5], [76, 'kamikaze', 8, 0.4, 0.5], [81, 'stachel', 4, 1.1, 0.5],
+        [86, 'bollwerk', 2, 2, 0.5], [90, 'drone', 12, 0.2, 0.5], [94, 'spalter', 2, 1.5, 0.5]
+      ]
+    },
+    {
+      /* Bogen: alles Gelernte im Wechsel – Geröll, Plattformen, der Torgang mit dichter Geschützreihe,
+         letzte Atempause, Schlussansturm im Meteoritenfeld – Erebos mit vier Phasen. */
+      id: 'schlund', name: 'Schlund', boss: 'erebos', tint: '#e0302a',
+      desc: 'Der letzte Zugang: Geröll, Plattformen und der Torgang der Festung. Dahinter wartet Erebos.',
+      hpMul: 4.5, dmgMul: 1.8, creditMul: 5.2, reward: 2400,
+      terrain: [
+        { kind: 'meteore', t: 6, dur: 14, every: 0.9, size: [14, 34], fest: 0.35, speed: [60, 95] },
+        { kind: 'plattform', t: 26, x: 0.5, w: 120, h: 46, speed: 64, color: '#ff7a5a', guns: [[-36, 21], [36, 21]] },
+        { kind: 'plattform', t: 33, x: 0.2, w: 76, h: 44, speed: 64, color: '#ff7a5a', guns: [[0, 20]] },
+        { kind: 'plattform', t: 33, x: 0.8, w: 76, h: 44, speed: 64, color: '#ff7a5a', guns: [[0, 20]] },
+        { kind: 'gang', t: 46, speed: 74, step: 110, color: '#ff7a5a',
+          walls: [[0.12, 0.12], [0.30, 0.14], [0.34, 0.28], [0.14, 0.34], [0.30, 0.34], [0.34, 0.14], [0.20, 0.34], [0.32, 0.32], [0.12, 0.30], [0.12, 0.12]],
+          guns: [[1, 'l'], [2, 'r'], [3, 'l'], [5, 'r'], [6, 'l'], [7, 'r'], [8, 'l']] },
+        { kind: 'meteore', t: 88, dur: 18, every: 0.7, size: [16, 42], fest: 0.45, speed: [60, 100] }
+      ],
+      waves: [
+        [1, 'querlaeufer', 6, 0.5, 'v'], [4, 'stachel', 3, 1, 'r'],
+        [11, 'bollwerk', 2, 1.2, 'v'], [14, 'kamikaze', 8, 0.3, 'r'], [19, 'spalter', 3, 1, 's'],
+        [24, 'minenleger', 2, 1.5, 'v'], [30, 'schuetze', 4, 0.7, 'r'],
+        [37, 'spalter', 3, 1, 's'], [40, 'drone', 14, 0.16, 'r'],
+        [52, 'stachel', 3, 1.2, 0.5], [57, 'drone', 10, 0.25, 0.5], [62, 'bollwerk', 1, 0, 0.5],
+        [66, 'kamikaze', 8, 0.4, 0.5], [71, 'stachel', 4, 1, 0.5], [75, 'spalter', 2, 1.5, 0.5],
+        [82, 'jaeger', 8, 0.35, 's'],
+        [90, 'minenleger', 2, 2, 'v'], [93, 'querlaeufer', 6, 0.5, 'v'], [97, 'panzer', 3, 1.2, 's'],
+        [101, 'brutschiff', 2, 2, 'v'], [104, 'stachel', 5, 0.8, 'r'], [108, 'spalter', 4, 0.8, 'z'],
+        [112, 'bollwerk', 3, 1, 's'], [114, 'kamikaze', 10, 0.28, 'r']
       ]
     }
   ];

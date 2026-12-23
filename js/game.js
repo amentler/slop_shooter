@@ -198,6 +198,7 @@
     };
     S.banner = { txt: L.name.toUpperCase(), life: 2.2 };
     SP.audio.begin();
+    initTerrain();
     paused = false; drag = null;
     for (const k in keys) keys[k] = false;
     cancelAnimationFrame(raf);
@@ -280,6 +281,7 @@
   }
   function damage(e, d, crit) {
     if (e.dead) return;
+    if (e.block) { e.blockT = S.t + 0.15; return; }   // Schild zu (Bollwerk, Matriarchin): kein Schaden
     e.hp -= d; e.flash = 0.07; e.acc += d; if (crit) e.accCrit = true;
     if (e.hp <= 0) kill(e);
   }
@@ -299,6 +301,7 @@
       if (!S.over) { S.over = 'win'; S.overT = 2.6; S.banner = { txt: 'MISSION ERFÜLLT', life: 2.6 }; }
     } else {
       explosion(e.x, e.y, e.def.color, 12, e.r);
+      if (e.def.split) splitEnemy(e);
       S.shake = Math.max(S.shake, 2);
     }
   }
@@ -640,6 +643,8 @@
         if (Math.abs(rx * dy - ry * dx) < half + e.r) hits.push({ d: along, e: e });
       }
       hits.sort(function (u, v) { return u.d - v.d; });
+      const tl = terrainRay(bx, oy, dx, dy, H + 200);   // Strahl endet am Gelände
+      while (hits.length && hits[hits.length - 1].d - hits[hits.length - 1].e.r > tl) hits.pop();
       let len = H + 200, cnt = 0;
       for (const h of hits) {
         damage(h.e, dps * dt, false);
@@ -651,6 +656,7 @@
         cnt++;
         if (cnt > w.pierce) { len = Math.max(10, h.d - h.e.r * 0.4); break; }
       }
+      if (len > tl) len = tl;
       S.beams.push({ a: a, len: len, half: half, x: bx, y: oy, color: w.color, c2: w.c2, c3: w.c3, tg: w.tg, rb: w.rb });
     }
   }
@@ -750,6 +756,559 @@
     }
   };
 
+  /* ====================================================================================================
+     Gegner und Bosse der Missionen 2–6 (Leveldesign) – zusammenhängender Block.
+     Formen, KI (enemyAI), Zerfall, Boss-Muster und Zusatzzeichnung (enemyDraw). Daten dazu in js/data.js.
+     ==================================================================================================== */
+  function star(n, ro, ri) {
+    const out = [];
+    for (let i = 0; i < n * 2; i++) { const a = i / (n * 2) * TAU, r = i % 2 ? ri : ro; out.push(Math.cos(a) * r, Math.sin(a) * r); }
+    return out;
+  }
+  Object.assign(SHAPES, {
+    querlaeufer: sym([0, 13, 4, 2, 17, -4, 15, -9, 5, -5, 0, -9]),
+    minenleger: sym([0, 12, 9, 15, 18, 4, 14, -12, 6, -8, 4, -16, 0, -13]),
+    mine: star(6, 10, 5),
+    bollwerk: sym([0, 17, 10, 12, 17, -2, 12, -15, 5, -10, 0, -14]),
+    spalter: sym([0, 19, 5, 6, 15, 12, 18, -6, 8, -17, 3, -4, 0, -15]),
+    scherbe: [0, 10, 7, -6, -2, -3, -7, -8],
+    brutschiff: sym([0, 20, 10, 24, 26, 12, 30, -8, 18, -20, 8, -14, 0, -22]),
+    stachel: sym([0, 20, 3, 4, 9, -8, 3, -6, 0, -14]),
+    arachne: sym([0, 38, 14, 26, 34, 44, 44, 20, 66, 30, 58, -4, 72, -26, 40, -18, 22, -36, 0, -28]),
+    matriarchin: sym([0, 50, 20, 44, 28, 26, 56, 34, 74, 4, 62, -26, 34, -40, 14, -30, 0, -44]),
+    erebos: sym([0, 62, 14, 34, 40, 52, 50, 18, 82, 28, 70, -16, 46, -30, 34, -56, 12, -38, 0, -52])
+  });
+  const clampX = function (x, m) { return Math.max(m, Math.min(W - m, x)); };
+  const wrapA = function (a) { while (a > Math.PI) a -= TAU; while (a < -Math.PI) a += TAU; return a; };
+  const lvlV = function () { return 1 + 0.1 * (S.idx | 0); };   // Geschosstempo steigt je Mission wie bei den alten Typen
+  const canFire = function (e) { return !S.test && !S.p.dead && e.y > 10 && e.y < H * 0.72; };
+  function countType(type) { let n = 0; for (const o of S.enemies) if (!o.dead && o.type === type) n++; return n; }
+
+  /* Zerfall beim Abschuss (def.split). Nicht, wenn der Boss gerade gefallen ist, und nicht direkt am Spieler. */
+  function splitEnemy(e) {
+    const s = e.def.split, p = S.p;
+    if (S.bossSpawned && !S.boss) return;
+    if (Math.abs(e.x - p.x) < 46 && Math.abs(e.y - p.y) < 46) return;
+    for (let i = 0; i < s.n; i++) {
+      const o = spawnEnemy(s.type, e.x + (i % 2 ? 9 : -9), e.y);
+      o.vx = (i % 2 ? 1 : -1) * (95 + 30 * (i >> 1)); o.rot = rand(0, TAU);
+    }
+  }
+
+  /* Bewegung und Feuer der neuen Gegnertypen: enemyAI[def.ai](e, dt, def, spieler). */
+  const enemyAI = {
+    /* Querläufer: kommt von der Seite, kreuzt und lässt Geschosse senkrecht fallen */
+    cross: function (e, dt, d) {
+      if (!e.init) {
+        const left = e.x0 < W / 2;
+        e.init = 1; e.dir = left ? 1 : -1; e.rot = -e.dir * 1.25; e.fireT = 0.45;
+        e.y = 70 + 190 * (left ? e.x0 : W - e.x0) / (W / 2); e.x = left ? -25 : W + 25;
+      }
+      e.x += e.dir * d.speed * dt; e.y += 20 * dt;
+      e.fireT -= dt;
+      if (e.fireT <= 0 && e.x > 20 && e.x < W - 20 && canFire(e)) { e.fireT = d.gun.every; eShot(e.x, e.y + 8, Math.PI / 2, d.gun.speed * lvlV()); }
+    },
+    /* Minenleger: pendelt abwärts und setzt Minen ab */
+    layer: function (e, dt, d) {
+      e.y += d.speed * dt; e.x = clampX(e.x0 + Math.sin(e.t * 1.1) * 80, 18);
+      e.n = e.n || 0;
+      if (e.y > 40 && e.y < H * 0.6 && e.n < d.lay.max && !S.p.dead) {
+        e.fireT -= dt;
+        if (e.fireT <= 0) { e.fireT = d.lay.every; e.n++; spawnEnemy(d.lay.type, e.x, e.y - e.r); ring(e.x, e.y - e.r, 16, d.color, 0.25); }
+      }
+    },
+    /* Mine: treibt, blinkt vor Ablauf der Zündzeit und zerplatzt dann in einen Geschosskreis; abschießbar */
+    mine: function (e, dt, d) {
+      e.y += d.speed * dt; e.rot += 1.2 * dt;
+      if (e.t < d.fuse) return;
+      e.dead = true; e.gone = true; explosion(e.x, e.y, d.color, 14, 16);
+      if (!S.p.dead && e.y < H) for (let i = 0; i < d.blast.n; i++) eShot(e.x, e.y, i / d.blast.n * TAU + 0.39, d.blast.speed, { color: '#ffb03d' });
+    },
+    /* Bollwerk: Schild zu = unverwundbar; öffnet zum Feuern und ist dann verwundbar */
+    bulwark: function (e, dt, d) {
+      if (e.t < 15) {
+        if (e.y < e.ty) e.y += d.speed * dt;
+        else { e.x += e.vx * 0.5 * dt; if (e.x < 30) e.vx = Math.abs(e.vx); else if (e.x > W - 30) e.vx = -Math.abs(e.vx); }
+      } else e.y += d.speed * 1.4 * dt;
+      const g = d.guard, was = e.block;
+      e.block = e.t % (g.up + g.down) < g.up;
+      if (was && !e.block) {
+        ring(e.x, e.y, e.r + 14, '#ffffff', 0.3);
+        if (canFire(e)) fan(e.x, e.y + e.r, aimFrom(e.x, e.y), 3, 0.5, d.gun.speed * lvlV(), { color: '#c9dcff' });
+      }
+    },
+    /* Scherbe: stiebt seitlich weg und fällt schnell */
+    shard: function (e, dt, d) {
+      e.x += e.vx * dt; e.vx *= 1 - 1.4 * dt; e.y += d.speed * dt; e.rot += 5 * dt;
+      if (e.x < 10) e.vx = Math.abs(e.vx); else if (e.x > W - 10) e.vx = -Math.abs(e.vx);
+    },
+    /* Brutschiff: hält oben, stößt Drohnenpaare aus (Schächte leuchten vorher), zieht danach ab */
+    carrier: function (e, dt, d) {
+      const b = d.bay;
+      e.n = e.n || 0;
+      if (e.n >= b.max) { e.y += d.speed * dt; e.open = 0; return; }
+      if (e.y < 100) { e.y += d.speed * dt; e.fireT = 1.6; return; }
+      e.x += e.vx * 0.4 * dt; if (e.x < 50) e.vx = Math.abs(e.vx); else if (e.x > W - 50) e.vx = -Math.abs(e.vx);
+      e.fireT -= dt; e.open = e.fireT < 0.7 ? 1 - Math.max(0, e.fireT) / 0.7 : 0;
+      if (e.fireT <= 0) {
+        e.fireT = b.every; e.n++;
+        if (!S.p.dead) for (let s = -1; s <= 1; s += 2) { spawnEnemy(b.type, e.x + s * 22, e.y + 6); ring(e.x + s * 22, e.y + 6, 14, d.color, 0.25); }
+      }
+    },
+    /* Stachel: richtet sich aus (Ziellinie), rastet ein, stürzt senkrecht */
+    lance: function (e, dt, d, p) {
+      if (e.mode) { e.vy = Math.min(640, e.vy + 1600 * dt); e.y += e.vy * dt; return; }
+      if (e.y < 62) { e.y += d.speed * dt; return; }
+      e.aimT = (e.aimT || 0) + dt;
+      if (e.aimT < 1.0) { if (!p.dead) e.x += Math.max(-120 * dt, Math.min(120 * dt, p.x - e.x)); }
+      else if (e.aimT >= 1.45) { e.mode = 1; e.vy = 120; }
+    },
+    /* zerstörbarer Meteorit (Gelände): treibt und dreht sich */
+    rock: function (e, dt, d) { e.y += (e.vy || d.speed) * dt; e.x += (e.vxr || 0) * dt; e.rot += (e.spin || 0.4) * dt; },
+    /* Geschütz: sitzt auf Gelände (e.host), dreht das Rohr begrenzt schnell zum Spieler und feuert in Rohrrichtung */
+    turret: function (e, dt, d, p) {
+      const h = e.host;
+      if (!h || h.dead) { e.dead = true; e.gone = true; return; }
+      e.x = h.x + e.ox; e.y = h.y + e.oy;
+      if (p.dead || e.y < -20) return;
+      e.ang += Math.max(-d.gun.turn * dt, Math.min(d.gun.turn * dt, wrapA(aimFrom(e.x, e.y) - e.ang)));
+      if (e.mid != null) e.ang = e.mid + Math.max(-1.35, Math.min(1.35, wrapA(e.ang - e.mid)));   // Wandgeschütz: nur in den Gang
+      if (S.test || e.y < 20 || e.y > H * 0.8) return;
+      e.fireT -= dt;
+      if (e.fireT <= 0) {
+        e.fireT = d.gun.every;
+        eShot(e.x + Math.cos(e.ang) * 20, e.y + Math.sin(e.ang) * 20, e.ang, d.gun.speed * lvlV(), { color: '#ff9a6a' });
+        S.eb[S.eb.length - 1].free = 0.25;   // kurz frei vom eigenen Sockel
+      }
+    }
+  };
+
+  /* ---------- Boss-Verhalten der Missionen 4–6 ---------- */
+  function bossPhase(e, ph) {   // Phasenwechsel wie beim Leviathan: Feld räumen, kurze Pause, Ansage
+    if (ph === e.phase) return false;
+    e.phase = ph; S.eb.length = 0; e.t1 = 1.4; e.t2 = 2; e.t3 = 2.5; e.burst = 0;
+    ring(e.x, e.y, 260, e.def.color, 0.7); S.shake = 10;
+    S.banner = { txt: 'PHASE ' + ph, life: 1.5, warn: true };
+    return true;
+  }
+  /* Erebos: Lanzen sind senkrechte Strahlbahnen. Erst warn Sekunden Ankündigung (Bahn markiert), dann fire Sekunden Strahl. */
+  const LANCE = { warn: 1.0, fire: 0.45, half: 24, dmg: 22, lanes: 5 };
+  function lances(e, n) {   // n Bahnen, immer auch die des Spielers
+    const k0 = Math.max(0, Math.min(LANCE.lanes - 1, Math.floor(S.p.x / (W / LANCE.lanes)))), ks = [k0];
+    while (ks.length < n) { const k = Math.floor(Math.random() * LANCE.lanes); if (ks.indexOf(k) < 0) ks.push(k); }
+    e.las = { xs: ks.map(function (k) { return (k + 0.5) * W / LANCE.lanes; }), t: 0 };
+  }
+  Object.assign(bossAI, {
+    /* Arachne (Mission 4): Minenweberin. 1 Minenreihen + Doppelschuss · 2 gekreuzte Fächer („Netz“) · 3 Ringe + Zielschüsse */
+    arachne: function (e, dt) {
+      if (e.y < 115) { e.y += 60 * dt; return; }
+      const f = e.hp / e.maxhp, ph = f > 0.6 ? 1 : f > 0.3 ? 2 : 3;
+      bossPhase(e, ph);
+      e.x = W / 2 + Math.sin(e.t * (ph === 3 ? 0.7 : 0.5)) * 120;
+      e.t1 -= dt; e.t2 -= dt; e.t3 -= dt;
+      if (e.t3 <= 0) {
+        e.t3 = ph === 1 ? 3.4 : 4.6;
+        if (countType('mine') < 7) for (let i = -1; i <= 1; i++) spawnEnemy('mine', clampX(e.x + i * 72, 24), e.y + 34);
+      }
+      if (ph === 1) {
+        if (e.t1 <= 0) { e.t1 = 1.5; for (let s = -1; s <= 1; s += 2) eShot(e.x + s * 44, e.y + 22, aimFrom(e.x + s * 44, e.y + 22), 200, { color: '#ffd27a' }); }
+      } else if (ph === 2) {
+        if (e.t1 <= 0) { e.t1 = 1.6; e.flip = !e.flip; const s = e.flip ? 1 : -1; fan(e.x + s * 50, e.y + 18, Math.PI / 2 + s * 0.4, 6, 1.1, 135); }
+        if (e.t2 <= 0) { e.t2 = 2.6; eShot(e.x, e.y + 30, aimFrom(e.x, e.y + 30), 210, { color: '#ffd27a' }); }
+      } else {
+        if (e.t1 <= 0) { e.t1 = 1.9; e.a += TAU / 32; for (let i = 0; i < 16; i++) eShot(e.x, e.y, e.a + i / 16 * TAU, 125); }
+        if (e.t2 <= 0) { e.t2 = 0.95; eShot(e.x, e.y + 30, aimFrom(e.x, e.y + 30), 220, { color: '#ffd27a' }); }
+      }
+    },
+    /* Matriarchin (Mission 5): Brutträgerin mit Schildzyklus. Schild zu (unverwundbar): Brut + langsamer Vorhang;
+       Schild offen: gezielte Dreiersalven, ab Phase 2 dazu Spirale. Phase 3: Schild bricht endgültig, Scherben. */
+    matriarchin: function (e, dt) {
+      if (e.y < 120) { e.y += 55 * dt; e.block = true; return; }
+      if (!e.arr) { e.arr = 1; e.block = false; e.cyc = 0; }
+      const f = e.hp / e.maxhp, ph = f > 0.55 ? 1 : f > 0.22 ? 2 : 3;
+      bossPhase(e, ph);
+      e.x = W / 2 + Math.sin(e.t * 0.45) * 100;
+      e.cyc += dt; e.t1 -= dt; e.t2 -= dt; e.t3 -= dt;
+      const shut = ph < 3 && e.cyc % 11 < 4;
+      if (shut !== e.block) {
+        e.block = shut; e.burst = 0; e.t1 = 0.8; e.t2 = 1.2;
+        ring(e.x, e.y, 120, shut ? '#ffffff' : e.def.color, 0.5);
+        if (shut && countType('drone') < 10) {
+          for (let i = -2; i <= 2; i++) if (i) spawnEnemy('drone', e.x + i * 34, e.y + 10);
+          if (ph === 2) { spawnEnemy('querlaeufer', W * 0.2); spawnEnemy('querlaeufer', W * 0.8); }
+        }
+      }
+      if (shut) {
+        if (e.t1 <= 0) { e.t1 = 1.5; e.flip = !e.flip; fan(e.x, e.y + 30, Math.PI / 2 + (e.flip ? 0.13 : -0.13), 7, 1.9, 115); }
+        return;
+      }
+      if (e.t2 <= 0) { e.t2 = ph === 3 ? 1.9 : 1.6; e.burst = 3; e.bt = 0; }
+      burst(e, dt, 0.12, function () { eShot(e.x, e.y + 30, aimFrom(e.x, e.y + 30), 250, { color: '#f0c8ff' }); });
+      if (ph >= 2 && e.t1 <= 0) {
+        e.t1 = ph === 3 ? 0.17 : 0.21; e.a += 0.45;
+        eShot(e.x, e.y, e.a, 140); eShot(e.x, e.y, e.a + Math.PI, 140, { color: '#ffb03d' });
+      }
+      if (ph === 3 && e.t3 <= 0) {
+        e.t3 = 5;
+        if (countType('scherbe') < 6) for (let s = -1; s <= 1; s += 2) { const o = spawnEnemy('scherbe', e.x + s * 40, e.y + 10); o.vx = s * 110; }
+      }
+    },
+    /* Erebos (Mission 6): 1 Lanzen (3 Bahnen) + Fächer · 2 Spiralschübe mit Pausen + Stacheln ·
+       3 Geschosswände mit wandernder Lücke + Lanze · 4 Lanzen (2 Bahnen) + Ringe + Zielschüsse */
+    erebos: function (e, dt) {
+      const p = S.p;
+      if (e.y < 125) { e.y += 55 * dt; return; }
+      const f = e.hp / e.maxhp, ph = f > 0.75 ? 1 : f > 0.5 ? 2 : f > 0.25 ? 3 : 4;
+      if (bossPhase(e, ph)) { e.las = null; e.sp = 0; }
+      e.x = W / 2 + Math.sin(e.t * 0.35) * 70;
+      e.t1 -= dt; e.t2 -= dt; e.t3 -= dt;
+      if (e.las) {
+        e.las.t += dt;
+        if (e.las.t >= LANCE.warn + LANCE.fire) e.las = null;
+        else if (e.las.t >= LANCE.warn) {
+          if (!e.las.hot) { e.las.hot = true; S.shake = Math.max(S.shake, 5); }
+          if (!p.dead) for (const x of e.las.xs) if (Math.abs(p.x - x) < LANCE.half + 5) hurt(LANCE.dmg * S.L.dmgMul);
+        }
+      }
+      if (ph === 1) {
+        if (e.t3 <= 0) { e.t3 = 3.3; lances(e, 3); }
+        if (e.t1 <= 0) { e.t1 = 2.1; fan(e.x, e.y + 34, Math.PI / 2, 7, 1.6, 130); }
+      } else if (ph === 2) {
+        e.sp = (e.sp || 0) + dt; if (e.sp > 4) e.sp = 0;
+        if (e.sp < 2.6 && e.t1 <= 0) { e.t1 = 0.15; e.a += 0.41; eShot(e.x, e.y, e.a, 150); eShot(e.x, e.y, e.a + Math.PI, 150, { color: '#ffb03d' }); }
+        if (e.t3 <= 0) { e.t3 = 6.5; if (countType('stachel') < 3) { spawnEnemy('stachel', W * 0.25); spawnEnemy('stachel', W * 0.75); } }
+      } else if (ph === 3) {
+        if (e.t1 <= 0) {
+          e.t1 = 1.7; e.gx = clampX((e.gx || W / 2) + rand(-110, 110), 56);
+          for (let x = 12; x < W; x += 25) if (Math.abs(x - e.gx) > 46) eShot(x, -8, Math.PI / 2, 125, { color: '#ffb03d' });
+        }
+        if (e.t3 <= 0) { e.t3 = 3.6; lances(e, 1); }
+      } else {
+        if (e.t3 <= 0) { e.t3 = 2.7; lances(e, 2); }
+        if (e.t1 <= 0) { e.t1 = 2.0; e.a += TAU / 28; for (let i = 0; i < 14; i++) eShot(e.x, e.y, e.a + i / 14 * TAU, 135); }
+        if (e.t2 <= 0) { e.t2 = 1.15; eShot(e.x, e.y + 34, aimFrom(e.x, e.y + 34), 230, { color: '#ffb03d' }); }
+      }
+    }
+  });
+
+  /* Zusatzzeichnung je Typ (nach der Grundform): Schilde, Ankündigungen, Ziellinien. enemyDraw[typ](c, e, farbe, t). */
+  function shieldArc(c, x, y, r, t, hit) {
+    c.strokeStyle = hit ? '#ffffff' : '#bfe6ff'; c.lineWidth = hit ? 3.5 : 2.2; c.globalAlpha = 0.9;
+    c.beginPath(); c.arc(x, y, r, 0, TAU); c.stroke();
+    c.globalAlpha = 0.5; c.lineWidth = 1.2; c.setLineDash([6, 7]); c.lineDashOffset = -t * 30;
+    c.beginPath(); c.arc(x, y, r + 5, 0, TAU); c.stroke(); c.setLineDash([]);
+    c.globalAlpha = 0.1; c.fillStyle = '#bfe6ff'; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); c.globalAlpha = 1;
+  }
+  const enemyDraw = {
+    minenleger: function (c, e, col) { c.strokeStyle = col; c.lineWidth = 1.5; c.beginPath(); c.arc(e.x, e.y - 9, 4, 0, TAU); c.stroke(); },
+    mine: function (c, e, col, t) {
+      const left = e.def.fuse - e.t, hot = left < 1.1;
+      c.fillStyle = hot && (t * 12 | 0) % 2 ? '#ffffff' : col; c.beginPath(); c.arc(e.x, e.y, hot ? 3.5 : 2.5, 0, TAU); c.fill();
+      if (hot) { c.globalAlpha = 0.7; c.strokeStyle = '#ffffff'; c.lineWidth = 1.2; c.beginPath(); c.arc(e.x, e.y, 10 + 14 * Math.max(0, left / 1.1), 0, TAU); c.stroke(); c.globalAlpha = 1; }
+    },
+    bollwerk: function (c, e, col, t) {
+      if (e.block) shieldArc(c, e.x, e.y, e.r + 7, t, e.blockT > t);
+      else { c.fillStyle = '#ffffff'; c.beginPath(); c.arc(e.x, e.y, 3.5, 0, TAU); c.fill(); }
+    },
+    spalter: function (c, e, col) { c.strokeStyle = col; c.lineWidth = 1.2; c.globalAlpha = 0.7; c.beginPath(); c.moveTo(e.x, e.y - 14); c.lineTo(e.x, e.y + 18); c.stroke(); c.globalAlpha = 1; },
+    brutschiff: function (c, e, col) {
+      for (let s = -1; s <= 1; s += 2) {
+        c.strokeStyle = col; c.lineWidth = 1.5; c.beginPath(); c.arc(e.x + s * 14, e.y + 4, 5, 0, TAU); c.stroke();
+        if (e.open > 0) { c.globalAlpha = e.open; c.fillStyle = '#ffffff'; c.fill(); c.globalAlpha = 1; }
+      }
+    },
+    stachel: function (c, e, col) {
+      if (e.mode || !e.aimT) return;
+      const lock = e.aimT >= 1.0;
+      c.strokeStyle = lock ? '#ffffff' : col; c.lineWidth = lock ? 2 : 1; c.globalAlpha = lock ? 0.9 : 0.25 + 0.4 * e.aimT;
+      if (!lock) c.setLineDash([5, 8]);
+      c.beginPath(); c.moveTo(e.x, e.y + 20); c.lineTo(e.x, H); c.stroke(); c.setLineDash([]); c.globalAlpha = 1;
+    },
+    matriarchin: function (c, e, col, t) { if (e.block) shieldArc(c, e.x, e.y, e.r + 30, t, e.blockT > t); },
+    erebos: function (c, e, col, t) {
+      const l = e.las;
+      if (!l) return;
+      const hot = l.t >= LANCE.warn, k = Math.min(1, l.t / LANCE.warn), h = LANCE.half;
+      for (const x of l.xs) {
+        if (hot) {
+          c.globalAlpha = 0.5; c.fillStyle = e.def.color; c.fillRect(x - h, 0, h * 2, H);
+          c.globalAlpha = 0.9; c.fillStyle = '#ffffff'; c.fillRect(x - h * 0.45, 0, h * 0.9, H);
+        } else {
+          const w = h * (2.2 - 1.2 * k);   // Randlinien laufen auf die Strahlbreite zusammen
+          c.globalAlpha = 0.06 + 0.14 * k; c.fillStyle = e.def.color; c.fillRect(x - h, 0, h * 2, H);
+          c.globalAlpha = 0.45 + 0.4 * Math.abs(Math.sin(t * 14)); c.strokeStyle = e.def.color; c.lineWidth = 1.2;
+          c.beginPath(); c.moveTo(x - w, 0); c.lineTo(x - w, H); c.moveTo(x + w, 0); c.lineTo(x + w, H); c.stroke();
+        }
+      }
+      c.globalAlpha = 1;
+    }
+  };
+
+  /* ====================================================================================================
+     Gelände (Leveldesign) – zusammenhängender Block: Daten einlesen, Scrollen, Kollision, Zeichnen.
+     Daten und Regeln: SP.TERRAIN und terrain: [...] je Level in js/data.js.
+     S.ter enthält die aktiven Körper:  meteore (Feld, erzeugt Brocken) · rock (unzerstörbarer Meteorit, Kreis) ·
+     gang (Wandprofil eines Großschiffs) · plattform (Rechteck). Zerstörbare Meteoriten und Geschütze sind Gegner.
+     ==================================================================================================== */
+  const ROCK_HIT = 0.88;   // Kollisionsradius im Verhältnis zum gezeichneten Radius
+  let GL = 0, GR = 0;      // Ergebnis von gangEdge: freie Spanne links/rechts
+  function initTerrain() {
+    S.ter = []; S.terI = 0;
+    S.terQ = (S.L.terrain || []).slice().sort(function (a, b) { return a.t - b.t; });
+  }
+  function terrainBusy() { return S.ter.length > 0 || S.terI < S.terQ.length; }
+  function addGun(host, ox, oy, mid) {
+    const e = spawnEnemy('geschuetz', host.x + ox, host.y + oy);
+    e.host = host; e.ox = ox; e.oy = oy; e.mid = mid; e.ang = mid == null ? Math.PI / 2 : mid; e.fireT = rand(0.8, 1.6);
+    return e;
+  }
+  function startTerrain(d) {
+    const T = SP.TERRAIN;
+    S.banner = { txt: T.warn[d.kind], life: 2, warn: true };
+    if (d.kind === 'meteore') { S.ter.push({ kind: 'meteore', d: d, end: S.t + d.dur, next: 1.5 }); return; }
+    if (d.kind === 'gang') {
+      const st = [[-0.06, -0.06]];
+      d.walls.forEach(function (w) {   // freie Breite sichern
+        const k = Math.min(1, T.GANG_MAX / Math.max(0.01, w[0] + w[1]));
+        st.push([w[0] * k, w[1] * k]);
+      });
+      st.push([-0.06, -0.06]);
+      const b = { kind: 'gang', x: 0, y: -T.lead, st: st, step: d.step, speed: d.speed, color: d.color || '#8fa6d8', len: (st.length - 1) * d.step };
+      S.ter.push(b);
+      (d.guns || []).forEach(function (g) {
+        const i = g[0] + 1, left = g[1] === 'l';
+        if (st[i] && i < st.length - 1) addGun(b, left ? st[i][0] * W + 5 : W - st[i][1] * W - 5, -i * d.step, left ? 0 : Math.PI);
+      });
+      return;
+    }
+    const b = { kind: 'plattform', x: d.x * W, y: -T.lead * 0.6 - d.h / 2, w: d.w, h: d.h, speed: d.speed, color: d.color || '#8fa6d8' };
+    S.ter.push(b);
+    (d.guns || []).forEach(function (g) { addGun(b, g[0], g[1]); });
+  }
+  /* Ein Brocken des Meteoritenfelds. Unzerstörbare fallen alle gleich schnell und halten Abstand zueinander,
+     damit immer eine Lücke bleibt; zerstörbare sind Gegner (Typ meteor) und dürfen überall erscheinen. */
+  function spawnRock(d) {
+    const r = rand(d.size[0], d.size[1]);
+    let solid = Math.random() < d.fest, x = 0, ok = false;
+    for (let k = 0; k < 6 && !ok; k++) {
+      x = rand(r * 0.6, W - r * 0.6); ok = true;
+      if (solid) for (const o of S.ter) if (o.kind === 'rock' && o.y < 190 && Math.abs(o.x - x) < o.r + r + 80) ok = false;
+    }
+    if (solid && !ok) solid = false;
+    if (solid) {
+      S.ter.push({ kind: 'rock', x: x, y: -r - 4, r: r, speed: (d.speed[0] + d.speed[1]) / 2, rot: rand(0, TAU), spin: rand(-0.5, 0.5), v: Math.random() * 4 | 0 });
+      return;
+    }
+    const e = spawnEnemy('meteor', x, -r - 4), k = r / e.def.r;
+    e.r = r; e.hp = e.maxhp = e.hp * k * k; e.vy = rand(d.speed[0], d.speed[1]); e.vxr = rand(-14, 14);
+    e.rot = rand(0, TAU); e.spin = rand(-0.9, 0.9); e.v = Math.random() * 4 | 0;
+  }
+  function updateTerrain(dt) {
+    while (S.terI < S.terQ.length && S.terQ[S.terI].t <= S.t) startTerrain(S.terQ[S.terI++]);
+    if (!S.ter.length) return;
+    for (const b of S.ter) {
+      if (b.kind === 'meteore') {
+        b.next -= dt;
+        if (b.next <= 0) { b.next = b.d.every * rand(0.7, 1.3); spawnRock(b.d); }
+        if (S.t > b.end) b.dead = true;
+        continue;
+      }
+      b.y += b.speed * dt;
+      if (b.kind === 'rock') { b.rot += b.spin * dt; if (b.y - b.r > H + 20) b.dead = true; }
+      else if (b.kind === 'gang') { if (b.y - b.len > H + 30) b.dead = true; }
+      else if (b.y - b.h / 2 > H + 30) b.dead = true;
+    }
+    S.ter = S.ter.filter(alive);
+  }
+  /* Freie Spanne eines Gangs auf Bildhöhe y: setzt GL/GR und liefert true, wenn dort Wand ist. */
+  function gangEdge(b, y) {
+    const s = (b.y - y) / b.step, i = Math.floor(s);
+    if (s < 0 || i >= b.st.length - 1) return false;
+    const f = s - i, a = b.st[i], z = b.st[i + 1];
+    GL = (a[0] + (z[0] - a[0]) * f) * W; GR = W - (a[1] + (z[1] - a[1]) * f) * W;
+    return true;
+  }
+  /* Liegt der Kreis (x, y, r) im Gelände? */
+  function terrainHit(x, y, r) {
+    for (const b of S.ter) {
+      if (b.kind === 'rock') { const dx = x - b.x, dy = y - b.y, rr = b.r * ROCK_HIT + r; if (dx * dx + dy * dy < rr * rr) return true; }
+      else if (b.kind === 'plattform') { if (Math.abs(x - b.x) < b.w / 2 + r && Math.abs(y - b.y) < b.h / 2 + r) return true; }
+      else if (b.kind === 'gang') { if (gangEdge(b, y) && (x - r < GL || x + r > GR)) return true; }
+    }
+    return false;
+  }
+  /* Strecke, nach der ein Strahl ab (x, y) in Richtung (dx, dy) auf Gelände trifft (höchstens max). */
+  function terrainRay(x, y, dx, dy, max) {
+    if (!S.ter.length) return max;
+    for (let d = 0; d < max; d += 8) if (terrainHit(x + dx * d, y + dy * d, 0)) return d;
+    return max;
+  }
+  /* Spielergeschoss endet am Gelände (Explosivgeschosse zünden dort). */
+  function pbTerrain(b) {
+    if (!S.ter.length || !terrainHit(b.x, b.y, 2)) return false;
+    if (b.explode) {
+      ring(b.x, b.y, b.explode, b.color, 0.3);
+      for (const o of S.enemies) {
+        if (o.dead || o.y < -o.r) continue;
+        const dx = o.x - b.x, dy = o.y - b.y, rr = b.explode + o.r;
+        if (dx * dx + dy * dy < rr * rr) damage(o, b.dmg * 0.5, false);
+      }
+    }
+    if (b.form !== 'flame') { const l = rand(0.12, 0.25); S.parts.push({ x: b.x, y: b.y, vx: rand(-60, 60), vy: rand(20, 90), life: l, max: l, color: b.color }); }
+    return true;
+  }
+  /* Gegnergeschoss endet am Gelände (Geschützfeuer ist kurz frei vom eigenen Sockel). */
+  function ebTerrain(b, dt) {
+    if (b.free > 0) { b.free -= dt; return false; }
+    return S.ter.length > 0 && terrainHit(b.x, b.y, 0);
+  }
+  /* Schiebt das Schiff aus dem Gelände; Berührung kostet Hülle/Schild, tötet aber nicht sofort. */
+  function terrainPush(p) {
+    if (!S.ter.length) return;
+    let hit = false;
+    for (const b of S.ter) {
+      if (b.kind === 'rock') {
+        let dx = p.x - b.x; const dy = p.y - b.y, rr = b.r * ROCK_HIT + 10;
+        if (dx * dx + dy * dy >= rr * rr) continue;
+        if (p.y >= H - 29 && Math.abs(dx) < 4) dx = dx < 0 ? -4 : 4;   // am unteren Rand zur Seite ausweichen lassen
+        const d = Math.sqrt(dx * dx + dy * dy) || 1;
+        p.x = b.x + dx / d * rr; p.y = b.y + dy / d * rr; hit = true;
+      } else if (b.kind === 'plattform') {
+        const hw = b.w / 2 + 10, hh = b.h / 2 + 12, dx = p.x - b.x, dy = p.y - b.y;
+        if (Math.abs(dx) >= hw || Math.abs(dy) >= hh) continue;
+        if (hw - Math.abs(dx) < hh - Math.abs(dy) || (dy > 0 && b.y + hh > H - 28)) p.x = b.x + (dx < 0 ? -hw : hw);
+        else p.y = b.y + (dy < 0 ? -hh : hh);
+        hit = true;
+      } else if (b.kind === 'gang') {
+        let l = -99, r = W + 99;
+        for (let o = -14; o <= 10; o += 12) if (gangEdge(b, p.y + o)) { l = Math.max(l, GL); r = Math.min(r, GR); }
+        if (p.x < l + 10) { p.x = l + 10; hit = true; } else if (p.x > r - 10) { p.x = r - 10; hit = true; }
+      }
+    }
+    if (!hit) return;
+    p.x = Math.max(14, Math.min(W - 14, p.x)); p.y = Math.max(50, Math.min(H - 28, p.y));
+    p.vx *= 0.5; p.vy *= 0.5;
+    if (p.keyMode) { p.tx = p.x; p.ty = p.y; }
+    hurt(SP.TERRAIN.touch * S.L.dmgMul);
+  }
+
+  /* ---------- Gelände zeichnen ----------
+     Gefüllte Flächen mit dunkler Füllung, einfacher Textur und heller Kante; normal (nicht additiv) hinter Schiffen
+     und Geschossen. Texturen entstehen einmal in Offscreen-Canvas (TEX) und werden wiederverwendet. */
+  const TEX = {};
+  function texCanvas(w, h) { const t = document.createElement('canvas'); t.width = w; t.height = h; return t; }
+  function seeded(seed) { let s = seed; return function () { s = s * 16807 % 2147483647; return s / 2147483647; }; }
+  /* Rumpfplatten: versetzte Plattenreihen mit Fugen, Nieten und einem Warnstreifen */
+  function hullPattern(c, color) {
+    const key = 'hull' + color;
+    if (TEX[key]) return TEX[key];
+    const t = texCanvas(96, 96), x = t.getContext('2d'), rnd = seeded(41);
+    x.fillStyle = '#090c16'; x.fillRect(0, 0, 96, 96);
+    for (let row = 0; row < 4; row++) {
+      const off = row % 2 ? 24 : 0;
+      for (let i = -1; i < 2; i++) {
+        const px = off + i * 48, py = row * 24;
+        x.globalAlpha = 0.02 + 0.07 * rnd(); x.fillStyle = color; x.fillRect(px, py, 48, 24);
+        x.globalAlpha = 0.2; x.strokeStyle = color; x.lineWidth = 1; x.strokeRect(px + 0.5, py + 0.5, 48, 24);
+        x.globalAlpha = 0.55; x.fillStyle = color;
+        x.fillRect(px + 4, py + 4, 2, 2); x.fillRect(px + 42, py + 4, 2, 2); x.fillRect(px + 4, py + 18, 2, 2); x.fillRect(px + 42, py + 18, 2, 2);
+      }
+    }
+    x.globalAlpha = 0.11; x.strokeStyle = color; x.lineWidth = 3;   // Warnstreifen in einer Plattenreihe
+    for (let i = -24; i < 96; i += 12) { x.beginPath(); x.moveTo(i, 71); x.lineTo(i + 10, 49); x.stroke(); }
+    return (TEX[key] = c.createPattern(t, 'repeat'));
+  }
+  /* Meteorit: unregelmäßiger Körper mit Lichtkante, Schraffur und Kratern; zerstörbare glühen in Rissen */
+  function rockSprite(solid, v) {
+    const key = 'rock' + (solid ? 's' : 'd') + v;
+    if (TEX[key]) return TEX[key];
+    const R = 48, C = 56, t = texCanvas(C * 2, C * 2), x = t.getContext('2d'), rnd = seeded(7 + v * 131 + (solid ? 977 : 0));
+    const n = 11, pts = [];
+    for (let i = 0; i < n; i++) { const a = (i + rnd() * 0.5) / n * TAU, rr = R * (0.8 + 0.2 * rnd()); pts.push(C + Math.cos(a) * rr, C + Math.sin(a) * rr); }
+    const path = function () { x.beginPath(); for (let i = 0; i < pts.length; i += 2) x.lineTo(pts[i], pts[i + 1]); x.closePath(); };
+    const g = x.createRadialGradient(C - 16, C - 18, 4, C, C, R);
+    if (solid) { g.addColorStop(0, '#6a7890'); g.addColorStop(0.55, '#2a3242'); g.addColorStop(1, '#10141d'); }
+    else { g.addColorStop(0, '#8f6648'); g.addColorStop(0.55, '#40291c'); g.addColorStop(1, '#1a100a'); }
+    path(); x.fillStyle = g; x.fill();
+    x.save(); x.clip();
+    x.globalAlpha = 0.16; x.strokeStyle = '#000000'; x.lineWidth = 1.5;   // Schraffur
+    for (let i = -C * 2; i < C * 2; i += 7) { x.beginPath(); x.moveTo(i, C * 2); x.lineTo(i + C * 2, 0); x.stroke(); }
+    for (let i = 0; i < 6; i++) {   // Krater
+      const a = rnd() * TAU, d = rnd() * R * 0.62, cx = C + Math.cos(a) * d, cy = C + Math.sin(a) * d, cr = 4 + rnd() * 8;
+      x.globalAlpha = 0.45; x.fillStyle = '#000000'; x.beginPath(); x.arc(cx, cy, cr, 0, TAU); x.fill();
+      x.globalAlpha = 0.4; x.strokeStyle = solid ? '#c8d6f0' : '#ffd0a0'; x.lineWidth = 1.5; x.beginPath(); x.arc(cx, cy, cr, 0.1, 1.9); x.stroke();
+    }
+    if (!solid) {   // glühende Risse
+      x.globalAlpha = 0.85; x.strokeStyle = '#ff8a3d'; x.lineWidth = 1.6;
+      for (let i = 0; i < 3; i++) {
+        let a = rnd() * TAU, px = C + rnd() * 10 - 5, py = C + rnd() * 10 - 5;
+        x.beginPath(); x.moveTo(px, py);
+        for (let k = 0; k < 4; k++) { a += rnd() * 1.2 - 0.6; px += Math.cos(a) * 13; py += Math.sin(a) * 13; x.lineTo(px, py); }
+        x.stroke();
+      }
+    }
+    x.restore();
+    path(); x.lineWidth = 2.5; x.lineJoin = 'round'; x.strokeStyle = solid ? '#aebcd6' : '#ffb27a'; x.stroke();
+    return (TEX[key] = t);
+  }
+  function drawRock(c, x, y, r, rot, solid, v) {
+    const s = rockSprite(solid, v), k = r / 48 * 56;
+    c.save(); c.translate(x, y); c.rotate(rot); c.drawImage(s, -k, -k, k * 2, k * 2); c.restore();
+  }
+  function drawGang(c, b) {
+    const n = b.st.length, pat = hullPattern(c, b.color);
+    c.save(); c.translate(0, b.y);   // Muster wandert mit dem Rumpf
+    for (let side = 0; side < 2; side++) {
+      const ex = function (i) { return side ? W - b.st[i][1] * W : b.st[i][0] * W; }, out = side ? W + 14 : -14;
+      c.beginPath(); c.moveTo(out, 0);
+      for (let i = 0; i < n; i++) c.lineTo(ex(i), -i * b.step);
+      c.lineTo(out, -(n - 1) * b.step); c.closePath();
+      c.fillStyle = '#090c16'; c.fill(); c.fillStyle = pat; c.fill();
+      c.beginPath();
+      for (let i = 0; i < n; i++) c.lineTo(ex(i), -i * b.step);
+      c.lineJoin = 'round'; c.strokeStyle = b.color;
+      c.globalAlpha = 0.2; c.lineWidth = 9; c.stroke(); c.globalAlpha = 1; c.lineWidth = 2; c.stroke();
+      c.fillStyle = '#ffffff';   // Positionslichter an den Stationen
+      for (let i = 1; i < n - 1; i++) c.fillRect(ex(i) + (side ? 6 : -9), -i * b.step - 1.5, 3, 3);
+    }
+    c.restore();
+  }
+  function drawSlab(c, b) {
+    const x = b.x - b.w / 2, y = b.y - b.h / 2;
+    c.save(); c.translate(x, y);
+    c.fillStyle = '#090c16'; c.fillRect(0, 0, b.w, b.h); c.fillStyle = hullPattern(c, b.color); c.fillRect(0, 0, b.w, b.h);
+    c.strokeStyle = b.color; c.lineJoin = 'round';
+    c.globalAlpha = 0.2; c.lineWidth = 8; c.strokeRect(0, 0, b.w, b.h); c.globalAlpha = 1; c.lineWidth = 2; c.strokeRect(0, 0, b.w, b.h);
+    c.fillStyle = '#ffffff'; c.fillRect(5, 5, 3, 3); c.fillRect(b.w - 8, 5, 3, 3);
+    c.restore();
+  }
+  function drawTerrain(c) {
+    if (!S.ter || !S.ter.length) return;
+    for (const b of S.ter) {
+      if (b.kind === 'gang') drawGang(c, b);
+      else if (b.kind === 'plattform') drawSlab(c, b);
+      else if (b.kind === 'rock') drawRock(c, b.x, b.y, b.r, b.rot, true, b.v);
+    }
+    c.globalAlpha = 1;
+  }
+  /* Gelände-Gegner als Flächen: zerstörbarer Meteorit und Geschütz (Sockel + drehbares Rohr). */
+  function drawSolid(c, e, col) {
+    if (e.def.solid === 'rock') {
+      drawRock(c, e.x, e.y, e.r / ROCK_HIT, e.rot, false, e.v | 0);
+      if (e.flash > 0 || e.burnT > 0) { c.globalAlpha = 0.35; c.fillStyle = e.flash > 0 ? '#ffffff' : '#ff8a3d'; c.beginPath(); c.arc(e.x, e.y, e.r * 0.9, 0, TAU); c.fill(); c.globalAlpha = 1; }
+      return;
+    }
+    c.save(); c.translate(e.x, e.y);
+    c.fillStyle = '#141a2a'; c.beginPath(); c.arc(0, 0, e.r, 0, TAU); c.fill();
+    c.strokeStyle = col; c.lineWidth = 2; c.stroke();
+    c.rotate(e.ang || 0);
+    c.fillStyle = '#232c48'; c.fillRect(2, -4, 18, 8); c.lineWidth = 1.5; c.strokeRect(2, -4, 18, 8);
+    if (e.fireT < 0.45 && e.y > 20 && e.y < H * 0.8) { c.fillStyle = '#ffffff'; c.beginPath(); c.arc(21, 0, 3.2, 0, TAU); c.fill(); }   // lädt: Mündung glüht
+    c.fillStyle = col; c.beginPath(); c.arc(0, 0, 4.5, 0, TAU); c.fill();
+    if (e.burnT > 0) { c.globalAlpha = 0.35; c.fillStyle = '#ff8a3d'; c.beginPath(); c.arc(0, 0, e.r * 0.8, 0, TAU); c.fill(); }
+    c.restore();
+  }
+
   /* ---------- Simulation ---------- */
   function update(dt) {
     const p = S.p, st = S.st;
@@ -767,10 +1326,11 @@
         spawnEnemy(k === 5 ? 'jaeger' : k === 8 ? 'schuetze' : k === 11 ? 'panzer' : 'drone', x);
       }
     }
+    updateTerrain(dt);
     /* Upgrade-Drops: beim nächsten Abschuss nach Ablauf, notfalls von oben */
     S.dropT -= dt;
     if (S.dropT < -4 && !S.over) dropPickup(rand(40, W - 40), -20);
-    if (!S.test && !S.bossSpawned && S.qi >= S.queue.length) {
+    if (!S.test && !S.bossSpawned && S.qi >= S.queue.length && !terrainBusy()) {
       const lastT = S.queue.length ? S.queue[S.queue.length - 1].t : 0;
       if (S.enemies.length === 0 || S.t > lastT + 10) spawnBoss();
     }
@@ -822,6 +1382,7 @@
       if (p.keyMode) { p.tx = p.x; p.ty = p.y; }
       if (p.x < 14) { p.x = 14; p.vx = 0; } else if (p.x > W - 14) { p.x = W - 14; p.vx = 0; }
       if (p.y < 50) { p.y = 50; p.vy = 0; } else if (p.y > H - 28) { p.y = H - 28; p.vy = 0; }
+      terrainPush(p);
       p.bank += (Math.max(-1, Math.min(1, p.vx / (vmax * 1.2))) - p.bank) * Math.min(1, dt / 0.12);
       if (p.reflectT > 0) p.reflectT -= dt;
       if (p.sDelay > 0) p.sDelay -= dt; else if (charging) p.shield = Math.min(S.maxShield, p.shield + st.regen * p.pf * dt);
@@ -877,6 +1438,7 @@
         if (b.pierce > 0) { b.pierce--; (b.hit || (b.hit = [])).push(e); }
         else { b.dead = true; break; }
       }
+      if (!b.dead && pbTerrain(b)) b.dead = true;
     }
 
     /* Gegner */
@@ -901,7 +1463,7 @@
             e.ang += Math.max(-1.8 * dt, Math.min(1.8 * dt, da));
           }
           e.x += Math.cos(e.ang) * sp * dt; e.y += Math.sin(e.ang) * sp * dt; e.rot = e.ang - Math.PI / 2;
-        }
+        } else if (enemyAI[d.ai]) enemyAI[d.ai](e, dt, d, p);
         if (d.fire && !S.test && e.y > 10 && e.y < H * 0.72 && !p.dead) {
           e.fireT -= dt;
           if (e.fireT <= 0) {
@@ -934,7 +1496,7 @@
     /* Gegnergeschosse */
     for (const b of S.eb) {
       b.x += b.vx * dt; b.y += b.vy * dt;
-      if (b.y > H + 20 || b.y < -40 || b.x < -20 || b.x > W + 20) { b.dead = true; continue; }
+      if (b.y > H + 20 || b.y < -40 || b.x < -20 || b.x > W + 20 || ebTerrain(b, dt)) { b.dead = true; continue; }
       if (p.dead) continue;
       const dx = b.x - p.x, dy = b.y - p.y;
       if (p.skill === 'schild') { if (dx * dx + dy * dy < 32 * 32) b.dead = true; continue; }
@@ -1003,9 +1565,11 @@
     }
     c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
 
+    drawTerrain(c);
     /* Gegner */
     for (const e of S.enemies) {
       const col = e.flash > 0 ? '#ffffff' : e.def.color;
+      if (e.def.solid) { drawSolid(c, e, col); continue; }
       poly(c, SHAPES[e.type], e.x, e.y, 1, e.rot);
       neon(c, col, e.boss ? 2.6 : 2, e.flash > 0 ? 0.5 : 0.18);
       if (e.boss) {
@@ -1015,6 +1579,7 @@
       } else if (e.type === 'schuetze' || e.type === 'panzer') {
         c.strokeStyle = col; c.lineWidth = 1.5; c.beginPath(); c.arc(e.x, e.y, e.r * 0.4, 0, TAU); c.stroke();
       }
+      if (enemyDraw[e.type]) enemyDraw[e.type](c, e, col, t);
       if (e.burnT > 0) { c.globalAlpha = 0.35; c.fillStyle = '#ff8a3d'; c.beginPath(); c.arc(e.x, e.y, e.r * 0.8, 0, TAU); c.fill(); c.globalAlpha = 1; }
     }
 
