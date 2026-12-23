@@ -1114,6 +1114,7 @@ s.recipes = {}; s.offer = []; SP.recipeList().slice(7).forEach(function (id) { S
     s = SP.save;
     (SP.selftests || []).forEach(function (t) { t({ ok: ok, near: near, tap: tap }); });   // Prüfungen aus js/tests/*
 
+    SP.fx.deaths.check(ok);
     return fails.length ? 'FEHLER (' + fails.length + ' von ' + count + '): ' + fails.join(' | ') : 'OK (' + count + ' Prüfungen)';
   }
 })();

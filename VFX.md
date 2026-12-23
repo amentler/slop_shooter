@@ -10,7 +10,7 @@ Die Abschnittsnummern 1–6 und die Aufgabennummern 1–8 sind gegenüber der er
 
 Inhalt:
 1. Bestandsaufnahme
-2. Effektkatalog (2.1 Übersicht · 2.2 Partikelsystem · 2.3 Explosionen · 2.4 Brand · 2.5 Waffenwirkung · 2.6 Neue Spielelemente)
+2. Effektkatalog (2.1 Übersicht · 2.2 Partikelsystem · 2.3 Explosionen · 2.4 Brand · 2.5 Waffenwirkung · 2.6 Neue Spielelemente · 2.7 Todesarten)
 3. Flächen und Texturen
 4. Leistungsregeln
 5. Aufgabenliste für Umsetzer
@@ -144,7 +144,8 @@ Sonderfälle:
 - **Mine** (`enemyAI.mine`): Stufe 1 in `#ff7a2e`, Ring bis 40 – deckt sich mit dem Kranz der 8 Geschosse.
 - **Wingman**: Stufe 1 in Schiffsfarbe, dazu 6 Trümmer.
 - **Spielertod**: Stufe 4 in Schiffsfarbe plus Stufe 3 in Weiß nach 0,12 s; Treffer-Stopp 0,12 s.
-- **Boss** (vorläufig, bis Aufgabe 4 das Wrack bringt): 8 × Stufe 3 im Bereich ±60/±40 im Abstand 0,15 s, danach bei 1,3 s einmal Stufe 4 mit Ring bis 420 und Bildblitz 0,4.
+- **Boss**: siehe 2.7 (Kette, großer Knall, eigener Ausklang je Boss).
+- **Todesart je Typ:** Die Stufen gelten seit 2.7 als Baustein; wie ein Gegner stirbt, legt 2.7 fest.
 - **Brennender Gegner**: Feuerexplosion, siehe 2.4.
 
 ### 2.4 Brand
@@ -254,6 +255,56 @@ Die Gegnergeschwindigkeit wird nur für die Optik bestimmt: letzte Position in `
 | Tod | Explosion Stufe 4, dazu zwei Nachexplosionen Stufe 2 nach 0,2 und 0,4 s; die restlichen Körperteile fliegen als 2–3 große brennende Trümmerstücke auseinander. | – |
 
 Brennt ein Zwischengegner zusätzlich, gilt 2.4 mit 6 Brandherden; die Bruchstellen zählen als Brandherde.
+
+### 2.7 Todesarten (umgesetzt in `js/gfx/deaths.js`)
+
+Der Gegner ist beim Abschuss sofort tot und harmlos; nur sein Abbild läuft nach. Es wird unter lebenden Gegnern, Spieler und Geschossen gezeichnet, zieht seinen Zufall aus `FX.rand` und verändert kein Spielobjekt außer der Erschütterung.
+
+| Art | Was man sieht | Dauer | Mittel |
+|---|---|---|---|
+| `verpuffen` | Körper bläht sich auf, blasse Wolke in Gegnerfarbe mit gebogenen Kanten; kein Feuer, kein Blitz | 0,6 s | Bildfolge |
+| `dematerialisieren` | Lichtlinie läuft über den Körper, er zerfällt in ein Raster; die Felder steigen auf und erlöschen | 0,85 s | Bildfolge |
+| `zersplittern` | springt in glasige Flächen, die sich drehen und aufblitzen; kein Feuer | 0,85 s | rund 15–25 Splitterbildchen |
+| `implodieren` | Licht strömt nach innen, Körper stürzt drehend in einen schwarzen Punkt, dann dünner Ring | 0,72 s | Bildfolge, 1 Ring |
+| `ausbrennen` | verkohlt, trudelt mit Restschwung brennend weiter, Rauchfahne | 1,05 s | Bildfolge, Flammen und Rauch aus dem Vorrat |
+| `knall` | gefüllter Zackenblitz und Explosion nach 2.3 | 0,2 s + 2.3 | Vorrat |
+| `broeckeln` | Fels bricht in gefüllte Brocken mit Staub | 1,0 s | Splitterbildchen, Rauch |
+| `mehrfach` | dunkler Rumpf mit wachsenden Glutrissen, Kette kleiner Explosionen in zunehmender Folge, großer Knall, Rumpfplatten | Kette 0,5–1,0 s nach Radius (3–8 Explosionen), Boss 1,3 s (11); Platten 1 s | Bildfolge, Vorrat, Splitterbildchen |
+
+`mehrfach` kann mit `fin` in eine zweite Art übergehen und mit `weg` die Reihenfolge der Kette festlegen (`laengs` von der Schwanzflosse zum Bug, `seiten` außen im Wechsel nach innen, `innen` zur Mitte).
+
+| Gegner | Todesart | Warum |
+|---|---|---|
+| Drohne | verpuffen | leichte Massenware, häufigster Tod: kurz und billig |
+| Jäger, Querläufer | ausbrennen | Flieger stürzen ab |
+| Schütze | dematerialisieren | Auge, Energiewesen |
+| Kamikaze, Mine, Geschütz | knall | Sprengladung, Munition (Geschütz verliert sein Rohr) |
+| Panzer, Minenleger, Brutschiff | mehrfach | groß bzw. voller Minen; Brutschiff am längsten |
+| Bollwerk | implodieren | Schildfeld bricht zusammen |
+| Spalter, Scherbe, Stachel | zersplittern | kristallin |
+| Meteorit | broeckeln | Fels |
+| Goliath | mehrfach (`seiten`) | klassischer Knall mit Rumpfplatten |
+| Hydra | mehrfach → ausbrennen | sinkt brennend weg |
+| Leviathan | mehrfach (`laengs`) → dematerialisieren | löst sich in Licht auf |
+| Arachne | mehrfach (`innen`) → zersplittern | Beine zerspringen |
+| Matriarchin | mehrfach (`innen`) → verpuffen | Blütenstaub |
+| Erebos | mehrfach (`innen`) → implodieren, dann Knall | dunkler Kern |
+| *geplant:* Klette | verpuffen | Sporen |
+| Koppler | implodieren | Lichtbogen fällt in sich zusammen |
+| Elster, Hüter | dematerialisieren | Trickser, Energiefeld |
+| Spürer | knall | Rakete |
+| Sichel, Brennglas | mehrfach → zersplittern | Klingen, Linse |
+| Rottenführer | mehrfach → ausbrennen | Flieger |
+| Köcher | mehrfach | Raketenvorrat geht hoch |
+| Strudel | mehrfach → implodieren | Sog |
+
+- **Unbekannter Typ:** Radius ≤ 11 `verpuffen`, < 20 `knall`, sonst `mehrfach`. Der Selbsttest verlangt für jeden Eintrag in `SP.ENEMIES` und `SP.BOSSES` eine Zeile in `FX.deaths.MAP`. Die Tabelle steht nicht in `js/data/world.js`, weil dort jedes Feld in den Fingerabdruck eingeht.
+- **Todesursache:** Wer brennend stirbt, brennt aus statt zu verpuffen oder zu dematerialisieren; `knall` und `mehrfach` werden zur Feuerexplosion. Eis gibt es im Spiel noch nicht; kommt ein Zustand dazu, genügt eine Zeile in `die` (Kälte → `zersplittern`).
+- **Leistung:** Die Hüllen sind vorgerenderte Bildfolgen (`book`, je Typ einmal, beim Missionsstart gezeichnet), die Splitter vorgerenderte Bildchen (`atlas`); je Bild fallen nur `drawImage`-Aufrufe an. Nur der Boss wird direkt gezeichnet.
+- **Voll oder knapp:** Jede Art hat zwei Fassungen, entschieden wird allein in `full(src)`. Kleine Gegner (Radius < 14) sind ab 5 laufenden Hüllen knapp, mittlere (< 20) ab 7, große, sobald 3 große (bei mehr als 7 Hüllen: eine) in voller Fassung laufen, der Boss nie; die Kette prüft vor jeder Explosion neu; bei niedriger Qualität früher. Knapp heißt: halb so viele Splitter, keine Rauchfahne, Flammen auf ein Drittel, Kette halbiert und aus Blitz, Ring und sechs Funken statt Explosion nach 2.3. Ein gemeinsames Effektbudget gehört genau an diese Stelle.
+- **Obergrenze:** 48 / 28 / 14 Hüllen je Qualitätsstufe, darüber nur ein Ring.
+- **Schonung:** Einzelne Gegner lösen keinen Bildblitz mehr aus, der Boss einen schwachen (0,08 statt 0,4). Verlangt das System „weniger Bewegung", entfallen Bildblitz, Zittern und Erschütterung der Todesarten.
+- **Ansehen:** Testgelände (Entwicklermodus), Abschnitt „Todesarten ansehen"; oder `?test=test&sim=1&god=1&boom=tod-arten:0.3` (weitere Formen im Kopf von `js/ui/deathtest.js`).
 
 ---
 
@@ -522,7 +573,7 @@ Fasst an: `spawnBoss`, `kill` (nur Boss-Zweig), `bossPhase`, `bossAI.leviathan` 
 
 1. Auftritt (`spawnBoss`): `S.bossIn = 2.6`, in `updateFx` herunterzählen. Solange es läuft, in `render`: zwei rote Balken (`#ff5566`, Alpha 0,18, Höhe 18) bei H × 0,30 und H × 0,42 mit Schrägschraffur, die 120 px/s seitlich läuft; Randabdunklung aus 2 Verläufen (transparent → `#200008`, Alpha 0,5, Breite 70) links und rechts. Der Boss zieht beim Einflug zwei Feuerschweife aus `FLAME` in Bossfarbe (30/s) und hat einen Ring (Radius 1,5 r, Linie 2, Alpha 0,4 pulsierend). Bei Ankunft einmal (Merker `e.arrived`): Ring bis 180 in 0,6 s, 40 Funken, `S.shake` 6.
 2. Phasenwechsel in `bossPhase` und im gleichartigen Zweig von `bossAI.leviathan`: weißer Lichtblitz Radius 90 für 0,15 s, zweiter Ring weiß bis 160 in 0,4 s, Bildblitz 0,25, Treffer-Stopp 0,12 s, 60 Funken, 12 Trümmer (Panzerplatten platzen ab). Vor dem Leeren von `S.eb`: für jedes Gegnergeschoss 2 Funken in dessen Farbe (höchstens 80). Goliath und Hydra: beim ersten Unterschreiten ihrer Wut-Schwelle (Variable `rage`, Merker `e.raged`, reine Optik) Ring bis 200 in 0,6 s, 30 Funken; danach Neonkante 3,2 statt 2,6, Kernring doppelt so schnell, 2 Funkenstöße je Sekunde am Körper.
-3. Tod (`kill`, Boss-Zweig): die vorläufige Abfolge aus Aufgabe 1 ersetzen. `S.wrecks.push({ type, x, y, color, life: 1.3 })`; das Wrack wird in `render` mit dem Boss-Sprite gezeichnet (normal und weiß im 0,08-s-Wechsel), zittert ±3 px, sinkt mit 12 px/s, brennt mit 6 Brandherden. Über `S.seq`: bei 0, 0,13 … 1,17 s je eine Explosion (abwechselnd Stufe 2 und 3, Ort ±60/±40, abwechselnd weiß und Bossfarbe, `S.shake` 5). Bei 1,3 s Endknall: Wrack weg, Bildblitz 0,55 mit 0,35 s Abklingen, Stufe 4 in Bossfarbe und Stufe 3 in Weiß, Ring Bossfarbe bis 420 in 0,9 s (Breite 6), Ring weiß bis 300 in 0,6 s, zusätzlich 120 Funken (150–520 px/s), 24 brennende Trümmer, 20 Glutpunkte, Nachglühen 2,5 s, `S.shake` 18, Treffer-Stopp 0,25 s. Danach regnen 2 s lang Glutpunkte durch das Bild (15/s von oben). Unverändert sofort bleiben: `S.boss = null`, `S.eb.length = 0`, das Töten der übrigen Gegner, `S.over`, `S.overT`, Banner, Münzen.
+3. Tod: umgesetzt mit 2.7 (`js/gfx/deaths.js`); der folgende Entwurf ist damit überholt. `S.wrecks.push({ type, x, y, color, life: 1.3 })`; das Wrack wird in `render` mit dem Boss-Sprite gezeichnet (normal und weiß im 0,08-s-Wechsel), zittert ±3 px, sinkt mit 12 px/s, brennt mit 6 Brandherden. Über `S.seq`: bei 0, 0,13 … 1,17 s je eine Explosion (abwechselnd Stufe 2 und 3, Ort ±60/±40, abwechselnd weiß und Bossfarbe, `S.shake` 5). Bei 1,3 s Endknall: Wrack weg, Bildblitz 0,55 mit 0,35 s Abklingen, Stufe 4 in Bossfarbe und Stufe 3 in Weiß, Ring Bossfarbe bis 420 in 0,9 s (Breite 6), Ring weiß bis 300 in 0,6 s, zusätzlich 120 Funken (150–520 px/s), 24 brennende Trümmer, 20 Glutpunkte, Nachglühen 2,5 s, `S.shake` 18, Treffer-Stopp 0,25 s. Danach regnen 2 s lang Glutpunkte durch das Bild (15/s von oben). Unverändert sofort bleiben: `S.boss = null`, `S.eb.length = 0`, das Töten der übrigen Gegner, `S.over`, `S.overT`, Banner, Münzen.
 4. `fxDemo`-Arten: `bossin`, `phase`, `boss` (legt ein Goliath-Wrack an und startet die Abfolge; ersetzt die Art aus Aufgabe 1).
 
 Abnahme:
@@ -586,7 +637,7 @@ Erst ausführbar nach Aufgabe G4 aus `GEGNER.md` (sie legt `spawnElite`, `eliteS
 1. Vor Beginn `GEGNER.md` Abschnitt 4 lesen: welches Teil je Typ in Stufe 2 und 3 fehlt, und wo die Bruchstelle liegt. Die Formen der Teilstücke als eigene Punktlisten anlegen (Körper = Mittelstück + Teil A + Teil B), sodass das fehlende Teil einfach nicht mehr gezeichnet wird.
 2. `breakOff(e, teil)` nach 2.6, Spalte „Übergang": Explosion an der Bruchstelle, das Teil als großes Trümmerstück (eigener Eintrag in `S.wrecks` mit Form, Tempo, Drehung 3 rad/s, Leuchtspur, 1,6 s), Bildblitz 0,08, Treffer-Stopp 0,05 s, `S.shake` 6, Ring bis 120. In Stufe 3 zusätzlich die 2 Nachexplosionen.
 3. Dauerzustand nach 2.6: Risslinien (je Typ feste Punktlisten, in Stufe 3 heller), Leuchtsprite und Funkenstöße an jeder Bruchstelle (Zeitgeber je Bruchstelle, Abstände aus `fxRand`), Rauchfahne in Stufe 3 (höchstens 8 `SMOKE` zugleich je Zwischengegner), Kernlicht, Kantenhelligkeit 100/80/60 %, Schieflage 0,15 rad in Stufe 3 (nur gezeichnet).
-4. Tod: Explosion Stufe 4 plus zwei Nachexplosionen Stufe 2 nach 0,2 und 0,4 s; verbleibende Teile als 2–3 brennende Trümmerstücke.
+4. Tod: Todesart aus 2.7 (die fünf Typen stehen schon in `FX.deaths.MAP`); `kill` ruft dafür nur `FX.kill(e)` auf.
 5. Brand nach 2.4 mit den Bruchstellen als Brandherden.
 
 Abnahme (Parameter aus `GEGNER.md`):
