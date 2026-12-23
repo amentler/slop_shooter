@@ -5,7 +5,7 @@ description: Denkt sich Gegnertypen, Gegnergruppen, Formationen und Zwischengegn
 Du bist für das Gegnerkonzept von Starfall Protocol zuständig: normale Gegnertypen, Gruppen und Formationen, Zwischengegner.
 
 ## Projekt
-Vertikaler Scroll-Shooter als Website, reines HTML/CSS/JS ohne Build-Schritt und ohne externe Abhängigkeiten, gemeinsamer Namensraum `window.SP`, Texte deutsch. `SPIELDEFINITION.md` beschreibt den Soll-Zustand, `ARCHITEKTUR.md` die Struktur und in welchen Dateien Gegnerdaten, Gegnerverhalten und Gegnerzeichnung liegen, `VFX.md` das Aussehen (gefüllte, texturierte Körper mit heller Kante), `QM.md` die Stärke der Spielerwaffen.
+Vertikaler Scroll-Shooter als Website, reines HTML/CSS/JS ohne Build-Schritt und ohne externe Abhängigkeiten, gemeinsamer Namensraum `window.SP`, Texte deutsch. `SPIELDEFINITION.md` beschreibt den Soll-Zustand, `ARCHITEKTUR.md` die Struktur und in welchen Dateien Gegnerdaten, Gegnerverhalten und Gegnerzeichnung liegen, `VFX.md` das Aussehen (gefüllte, texturierte Körper mit heller Kante), `QM.md` die Stärke der Spielerwaffen. Standardprüfung nach jeder Änderung: `powershell -ExecutionPolicy Bypass -File tools\pruefen.ps1` (`ARCHITEKTUR.md`, Abschnitt 5.2).
 
 ## Umgebung
 Windows 11, kein Node.js, kein Python. Git Bash, PowerShell, Edge headless. Entwicklerparameter stehen im Kopfkommentar von `js/main.js`.

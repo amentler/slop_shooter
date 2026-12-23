@@ -21,7 +21,7 @@ Das Balancing-Konzept `BALANCE.md` (Schwierigkeit, Drop-Häufigkeit und Drop-Stu
 
 `QM.md` ist kein Konzept, sondern der Bericht der Qualitätssicherung (Runde 1 vom 23.12.2026) mit den Befunden A1–A2, F1–F7, V1–V6 und U1–U7. Die Fehlerbehebung läuft; die Befunde werden hier nicht wiederholt.
 
-Alle Zahlenwerte sollen als Daten vorliegen und ohne Eingriff in die Spiellogik änderbar sein. Die meisten stehen in `js/data.js`; einige stehen noch im Programmcode (Grundwerte der Pistole, Skills, Wingmen, Abläufe der Bosse, Flugverhalten – siehe `ARCHITEKTUR.md`, Abschnitt 1.4, W1–W3; dazu Klänge und Musik in `js/audio.js`).
+Alle Zahlenwerte sollen als Daten vorliegen und ohne Eingriff in die Spiellogik änderbar sein. Die meisten stehen in den Dateien unter `js/data/` (Aufteilung: `ARCHITEKTUR.md`, Abschnitt 2.2); einige stehen noch im Programmcode (Skills, Wingmen, Abläufe der Bosse, Flugverhalten – siehe `ARCHITEKTUR.md`, Abschnitt 1.4, W1–W3; dazu Klänge und Musik in `js/audio.js`).
 
 ---
 
@@ -158,7 +158,7 @@ Die Regeln für Inventar und Werkstatt stehen in Abschnitt 8.
 | 6 | Schlund | Erebos | ×4,5 | ×1,8 | ×5,2 | 2400 | zwei Meteoritenfelder, drei Waffenplattformen (zusammen 4 Geschütze), ein Gang (7 Wandgeschütze) |
 
 - [V] Neue Gegnertypen werden schrittweise eingeführt: Querläufer ab Mission 2, Spalter ab Mission 3, Minenleger und Bollwerk ab Mission 4, Brutschiff und Stachel ab Mission 5. Ein neuer Typ erscheint zuerst allein oder in kleiner Zahl.
-- [V] Der Wellenplan jeder Mission (Zeitpunkt, Gegnertyp, Anzahl, Abstand, Position) steht in `js/data.js` und wird hier nicht wiederholt.
+- [V] Der Wellenplan jeder Mission (Zeitpunkt, Gegnertyp, Anzahl, Abstand, Position) steht in `js/data/levels.js` und wird hier nicht wiederholt.
 
 ### Gegner
 
