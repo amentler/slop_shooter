@@ -58,6 +58,7 @@
 
   UI.show = function (v) {
     view = v;
+    if (UI.fit) UI.fit.close();   // Ergebnisblatt der Werkstatt: das Gebaute liegt längst im Lager
     if (v === 'menu') { screen('menu'); return; }
     screen('panel');
     $('scr-panel').dataset.view = v;   // für Stile, die nur in einer Ansicht gelten (Dock der Werkstatt)
