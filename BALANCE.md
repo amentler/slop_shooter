@@ -414,3 +414,96 @@ Nicht durchgehend gleich gut oder besser: „schwach B" braucht in Mission 3 und
 ohne Nova-Salve, die langsamere Pistole gegen Schwärme. Ein Gegenversuch mit schnellerer Pistole (1,2/s) brachte keine
 Verbesserung; die Unterschiede liegen im Rauschen von 20 Zufallsreihen. Die Abschnitte 3 bis 6 oben beschreiben den Stand
 vor diesem Paket (dort stehen noch Raketen und die Fusionsgebühr).
+
+## 12. Wirtschaft W1: Einnahmen und Preise in neuer Größenordnung
+
+Umsetzung von `WIRTSCHAFT.md`, Aufgabe W1 (sechs Missionen, vier Schiffe). Gegnerstärke (`hpMul`, `dmgMul`, Boss-Leben),
+Drops und Waffenwerte sind unverändert. Die Preis- und Credit-Angaben der Abschnitte 4 und 7 gelten damit nicht mehr.
+
+### Neue Werte
+
+| | M1 | M2 | M3 | M4 | M5 | M6 |
+|---|---|---|---|---|---|---|
+| Ziel W (Sieg ohne Erstbonus) | 20 000 | 33 000 | 54 000 | 90 000 | 150 000 | 245 000 |
+| `creditMul` (vorher 1 / 1 / 1 / 2 / 2,3 / 2,25) | 26 | 22 | 22 | 67 | 77 | 105 |
+| Boss, fester Betrag ohne Faktor | 3 000 | 5 000 | 8 000 | 13 500 | 22 500 | 37 000 |
+| Prämie `reward` | 4 000 | 6 600 | 10 800 | 18 000 | 30 000 | 49 000 |
+| Erstbonus `first` (einmal je Mission) | 5 000 | 8 300 | 13 500 | 22 500 | 37 500 | 61 000 |
+
+- Basiswaffen × 10: Pistole 1 500 · Schnellfeuer 3 500 · Streulauf 3 500 · Scharfschützengewehr 4 000 · Energieblase 4 000 ·
+  Wellenlauf 4 500 · Flammenwerfer 5 000 · Laser, Suchdrohnen, Kanone 6 000.
+- Schiffe: Phantom 45 000 · Corsair 170 000 · Aegis 450 000 (vorläufig, 1 200 000 erst mit zehn Missionen).
+- Attributstufe 1–10: 500 / 900 / 1 500 / 2 500 / 4 200 / 7 000 / 12 000 / 20 000 / 35 000 / 60 000, Summe 143 600.
+- Geräte (erster / zweiter Platz): Booster und Energiegenerator 2 500 / 5 000 · Schildgenerator, Panzerplatte, Kühler
+  3 000 / 6 000 · Reparaturmodul 4 000 · Traktorstrahl 2 000 · Co-Pilot-Sitz 15 000 · Waffenkühler 2 000.
+- Aufwertung Stufe n → n+1: Preis × 1,7^(n−1), gerundet (`SP.roundPrice`): bei 3 000 also 3 000 / 5 100 / 8 700,
+  Waffenkühler 2 000 / 3 400 / 5 800. Vorher Preis × 0,5 × n.
+- Startkapital 3 000. Alte Spielstände: Credits × 25, mindestens 3 000, einmalig (Feld `eco` im Spielstand).
+- Münzen (`SP.COINS`): Wert des Abschusses = `credits` × `creditMul`, auf 5 gerundet. Zahl der Objekte nach dem Grundwert
+  des Gegners (je 12 eines, höchstens 5): kleine Gegner 1, mittlere 2 (Minenleger, Bollwerk, Spalter, Geschütz), Panzer 3,
+  Brutschiff 5; Boss 16. Aussehen nach dem Wert des Objekts: kleine Münze unter 100, Münze, Goldmünze ab 500, Kristall ab
+  2 500, großer Kristall ab 10 000, Sternkern ab 100 000. Mehr als 40 Objekte im Bild: der Abschuss fällt als eines.
+
+### Abweichungen von `WIRTSCHAFT.md`
+
+- **`creditMul` geeicht statt 28 / 25 / 25 / 78 / 120 / 128.** Die dortigen Faktoren nehmen an, dass 80 % der Münzen
+  eingesammelt werden und rechnen mit Gegnersummen ohne Nachwuchs (Brutschiff-Drohnen, Minen, Scherben, Geschütze,
+  Meteoriten). Gemessen sammeln die Piloten 87–95 %, und Mission 5 wirft gut ein Fünftel mehr ab als angenommen. Mit den
+  Faktoren von dort läge Mission 5 bei +34 % über W, die übrigen bei +6 bis +14 %.
+- **Hauptstück beim Boss.** Bei gleichmäßiger Verteilung auf 16 Objekte käme kein Boss der sechs Missionen über eine
+  Goldmünze hinaus (höchstens 2 312 je Objekt). Deshalb trägt ein Objekt die Hälfte des Werts: M1 Goldmünze 1 500, M2–M4
+  Kristall, M5 und M6 großer Kristall. Die Summe ändert sich nicht; der Sieg schreibt ohnehin alles gut.
+- **Feld `eco` statt neuer Spielstand-Version**: `v` bleibt 3, damit Export und Import alter Stände unverändert laufen.
+- **Abrechnung** zeigt Eingesammelt, Prämie, Erstbonus, Summe und Kontostand; Gegner und Boss werden nicht getrennt
+  ausgewiesen (die Engine zählt sie nicht getrennt).
+- Das Feld `pot` (Faktor aus einem Topf je Mission) ist nicht umgesetzt; es bleibt bei `creditMul`.
+
+### Messung
+
+`tools/balance`, `m=camp`, höchstens 8 Versuche, vorher = `main` vor W1. Versuche je Mission M1 / M2 / M3 / M4 / M5 / M6:
+
+| Klasse | 20 Reihen vorher | 20 Reihen nachher | 100 Reihen vorher | 100 Reihen nachher |
+|---|---|---|---|---|
+| gut | 1,0 / 1,0 / 1,0 / 1,0 / 1,0 / 1,0 | 1,0 / 1,0 / 1,0 / 1,0 / 1,0 / 1,0 | 1,0 / 1,0 / 1,0 / 1,0 / 1,0 / 1,0 | 1,0 / 1,0 / 1,0 / 1,0 / 1,0 / 1,0 |
+| gut, ohne Werkstatt | 1,0 / 1,0 / 1,0 / 1,0 / 1,0 / 1,1 | 1,0 / 1,0 / 1,0 / 1,0 / 1,0 / 1,0 | 1,0 / 1,0 / 1,0 / 1,0 / 1,0 / 1,0 | 1,0 / 1,0 / 1,0 / 1,0 / 1,0 / 1,0 |
+| schwach B | 1,0 / 1,1 / 1,8 / 1,2 / 1,4 / 1,7 | 1,0 / 1,1 / 1,3 / 1,3 / 1,3 / 1,2 | 1,0 / 1,1 / 1,6 / 1,2 / 1,3 / 1,6 | 1,0 / 1,2 / 1,5 / 1,1 / 1,2 / 1,2 |
+| schwach A | 1,0 / 1,1 / 1,8 / 1,3 / 2,2 / 2,7 | 1,0 / 1,1 / 2,0 / 1,7 / 2,3 / 3,3 | 1,0 / 1,2 / 2,1 / 1,4 / 1,9 / 3,1 | 1,0 / 1,2 / 2,2 / 1,5 / 1,9 / 2,9 |
+| schwach, kauft immer | 1,0 / 1,0 / 1,1 / 1,0 / 1,0 / 1,0 | 1,0 / 1,0 / 1,0 / 1,0 / 1,0 / 1,0 | 1,0 / 1,0 / 1,1 / 1,0 / 1,0 / 1,0 | 1,0 / 1,0 / 1,0 / 1,0 / 1,0 / 1,0 |
+
+- 20 Reihen lösen ± 0,3 bei den schwachen Klassen nicht auf: „schwach A" kauft nie, die Preise können bei ihm nichts
+  ändern, und trotzdem weichen M4 und M6 um +0,4 und +0,6 ab. Ursache ist die andere Zufallsfolge (der Boss wirft 16
+  statt 14 Objekte, in M4–M6 fallen weniger Münzen je Abschuss). Mit 100 Reihen liegt „schwach A" bei höchstens ± 0,2.
+- **Nicht eingehalten: „schwach B" in Mission 6, −0,4** (100 Reihen; mit 20 Reihen −0,5, dazu M3 −0,5, das mit 100 Reihen
+  auf −0,1 schrumpft). Das ist echt: Wer erst nach einer Niederlage kauft, bekommt für sein Geld jetzt mehr, weil Geräte
+  und ihre Aufwertungen nur auf das 2,5- bis 4-Fache gestiegen sind, die Einnahmen aber auf das 28-Fache. Die Flüge selbst
+  sind unverändert (Zeitraffer M1–M3 enden auf denselben Zeitpunkt mit derselben Zahl an Abschüssen wie vorher).
+- Alle anderen Klassen und Missionen liegen mit 100 Reihen innerhalb ± 0,2.
+
+Eingesammelt je Sieg samt Prämie, ohne Erstbonus (20 Reihen; in Klammern Abweichung von W):
+
+| Klasse | M1 | M2 | M3 | M4 | M5 | M6 |
+|---|---|---|---|---|---|---|
+| gut | 20 041 (+0 %) | 34 084 (+3 %) | 54 649 (+1 %) | 94 539 (+5 %) | 150 710 (+0 %) | 246 542 (+1 %) |
+| schwach B | 19 966 (−0 %) | 33 519 (+2 %) | 52 348 (−3 %) | 90 302 (+0 %) | 148 097 (−1 %) | 249 060 (+2 %) |
+| schwach A | 19 966 (−0 %) | 33 280 (+1 %) | 51 593 (−4 %) | 83 036 (−8 %) | 143 076 (−5 %) | 239 689 (−2 %) |
+| schwach, kauft immer | 19 865 (−1 %) | 34 020 (+3 %) | 54 336 (+1 %) | 90 466 (+1 %) | 149 876 (−0 %) | 250 924 (+2 %) |
+| gut, ohne Werkstatt | 20 474 (+2 %) | 30 741 (−7 %) | 42 583 (−21 %) | 66 409 (−26 %) | 108 135 (−28 %) | 148 769 (−39 %) |
+
+„Gut, ohne Werkstatt" liegt ab Mission 3 außerhalb von ± 15 %: Mit der schwachen Bewaffnung schießt diese Klasse weniger
+ab. Das war vorher im selben Verhältnis so (Mission 6: 4 923 gegen 7 011 der Klasse „gut") und ist kein Fehler der Eichung.
+
+Niederlage (schwach A, 100 Reihen): M2 14 250 · M3 20 500 · M4 37 400 · M5 61 300 · M6 106 200, das sind 38–43 % von W –
+etwas über den 35 %, die `WIRTSCHAFT.md` 1.2 ohne Etappenprämie erwartet. In Mission 1 scheitert keine Klasse; der erste
+Flug bringt also in der Messung immer den Sieg mit rund 25 000 samt Erstbonus.
+
+### Folgen und Vorschläge (nicht umgesetzt)
+
+- Kaufkraft: Nach dem Sieg in Mission 1 (25 000 + 3 000 Start) reichen die Credits für sechs bis acht Posten. Waffen sind
+  gegenüber den Einnahmen rund dreimal, Geräte rund achtmal billiger als vorher; späte Attributstufen sind teurer.
+- Die Aegis (450 000) ist mit einem Versuch je Mission erst nach Mission 6 bezahlbar (Summe der Siege mit Erstbonus rund
+  750 000, wenn sonst wenig gekauft wird).
+- Soll „schwach B" in Mission 6 bei 1,6 bleiben, braucht es die `dmgMul`-Spalte aus `WIRTSCHAFT.md` 5.2 (Aufgabe W4) oder
+  Gerätepreise beim Zwei- bis Dreifachen; beides ist nicht Teil von W1.
+- Was nur ein Mensch beurteilen kann: ob sich sechs Münzgrößen im Getümmel unterscheiden lassen (die drei Münzen
+  unterscheiden sich vor allem in der Größe), ob 25 000 nach Mission 1 viel wirken, ob der schwache Spieler den leichteren
+  Wiedereinstieg nach einer Niederlage als angenehm oder als zu leicht empfindet.
