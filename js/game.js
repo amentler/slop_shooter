@@ -1491,6 +1491,16 @@
           else if (p.inv <= 0) { hurt((e.boss ? 25 : 18) * S.L.dmgMul); if (!e.boss) kill(e); else p.inv = 0.7; }
         }
       }
+      /* Wingmen: ein Zusammenstoß zerstört den Wingman (für den Rest der Mission) und den Gegner */
+      if (!e.dead && !S.over) for (let wi = S.wings.length - 1; wi >= 0; wi--) {
+        const w = S.wings[wi], dx = e.x - w.x, dy = e.y - w.y, rr = e.r + 6;
+        if (dx * dx + dy * dy < rr * rr) {
+          S.wings.splice(wi, 1);
+          explosion(w.x, w.y, S.ship.color, 14, 12); SP.audio.play('boom');
+          S.texts.push({ x: w.x, y: w.y - 10, txt: 'WINGMAN VERLOREN', color: '#ff5566', big: true, life: 1.2 });
+          if (!e.boss) { kill(e); break; }
+        }
+      }
     }
 
     /* Gegnergeschosse */
