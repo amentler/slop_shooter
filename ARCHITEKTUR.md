@@ -236,7 +236,7 @@ Reihenfolge-empfindlich sind `MODULES`, `BASE_ORDER`, `SHIPS` und `LEVELS` (1.3)
 
 ### 2.12 Leistung
 
-Gemessen wird mit `tools/leistung/messen.ps1` (feste Szenen, zwei Stände abwechselnd). Firefox zeichnet die 2D-Leinwand auch auf dem PC meist mit dem Prozessor: Dort kostet jede große Fläche Zeit, ein einziger Zug über das ganze Bild 15–20 ms. Was dort flüssig läuft, läuft überall.
+Gemessen wird mit `tools/leistung/messen.ps1` (Edge, Handybild, gedrosselt; zwei Stände abwechselnd) und `tools/leistung/firefox.ps1`. Firefox zeichnet die 2D-Leinwand auch auf dem PC meist mit dem Prozessor: Dort kostet jede große Fläche Zeit, ein einziger Zug über das ganze Bild 15–20 ms. Was dort flüssig läuft, läuft überall.
 
 - **Leuchtendes in die Leuchtschicht.** Scheiben, Funken, Striche, Ringe, Rauch, Bloom und Blitz zeichnet `js/gfx/leucht.js` mit WebGL in eine eigene Leinwand über dem Spielfeld. Neue Effekte benutzen `FX.part/ring/smoke/glow`; eigene Formen `const s = gfx.leucht.stift(c)` und dann dieselben Befehle wie auf `c` (Striche, Kreise, einfache Flächen; keine Verschiebung, keine Bilder). Ohne WebGL gibt `stift` einfach `c` zurück.
 - Im Flug auf der 2D-Leinwand: kein `shadowBlur`, kein `filter`, kein Verlauf je Bild, kein `drawImage` oder `fillRect` über das ganze Bild, nie `getImageData`.
