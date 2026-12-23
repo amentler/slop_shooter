@@ -1,4 +1,115 @@
-/* Abgeleitete Werte ohne Seiteneffekte: Schiffswerte, Waffenprofil, Bewaffnung, Hitzebilanz. (Gerüst) */
+/* Abgeleitete Werte, nie gespeichert und ohne Seiteneffekte: Schiffswerte, Waffenprofil, Bewaffnung, Hitzebilanz. */
 (function () {
   'use strict';
+  const SP = window.SP;
+  const ATTR_CAP = SP.ATTR_MAX * SP.ATTR_PTS;   // höchste Punktzahl je Attribut
+  const EQ = SP.EQ_KINDS, CO = SP.CO_SLOT;
+
+  /* ---------- Schiffswerte ---------- */
+  /* Attributpunkte eines Schiffs; extra = zusätzliche Punkte (nur Testgelände). */
+  SP.attrPoints = function (shipId, attr, extra) {
+    return Math.min(ATTR_CAP, SP.save.ships[shipId].attrs[attr] + ((extra && extra[attr]) || 0));
+  };
+
+  /* Verstärkung eines Attributs durch die Zusatzgeräte: Summe über alle eingebauten Geräte der passenden Art,
+     je Gerätestufe EQ_STEP. Die Wirkung eines Attributpunkts ist Grundwirkung × (1 + attrAmp). */
+  SP.attrAmp = function (id, attr) {
+    const ship = SP.save.ships[id];
+    let s = 0;
+    EQ.forEach(function (k) {
+      if (SP.EQUIP[k].attr !== attr) return;
+      for (let i = 0; i < ship.eq[k]; i++) s += SP.EQUIP[k].scale * SP.EQ_STEP * ship.eqLvl[k][i];
+    });
+    return s;
+  };
+
+  /* Endwerte eines Schiffs: Grundwerte, Zusatzgeräte und Attributpunkte. */
+  SP.shipStats = function (id, extra) {
+    const d = SP.SHIPS[id], ship = SP.save.ships[id], eq = ship.eq, lv = ship.eqLvl, E = SP.EQUIP, EN = SP.ENERGY, f = {};
+    SP.ATTRS.forEach(function (a) { f[a.id] = a.per * SP.attrPoints(id, a.id, extra) / SP.ATTR_PTS * (1 + SP.attrAmp(id, a.id)); });
+    return {
+      hull: d.hull * (1 + E.armor.mul * eq.armor) * (1 + f.hull),
+      shield: d.shield * (1 + (eq.shield >= 1 ? E.shield.mul : 0)) * (1 + f.shield),
+      regen: d.regen * (1 + (eq.shield >= 2 ? E.shield.fast : 0)) * (1 + f.regen),
+      sDelay: SP.SHIELD_DELAY - (eq.shield >= 2 ? E.shield.delay : 0),
+      speed: d.speed * (1 + (eq.boost >= 1 ? E.boost.mul : 0)) * (1 + f.speed),
+      agility: 1 + (eq.boost >= 2 ? E.boost.agile : 0),
+      dmg: d.dmg,
+      rate: d.rate,
+      crit: d.crit,
+      cd: d.skill.cd * (1 - f.cd),
+      cool: d.cool * (1 + E.cooler.mul * eq.cooler) * (1 + f.cool),
+      repair: eq.repair ? E.repair.rate * (1 + E.repair.per * (lv.repair[0] - 1)) : 0,
+      drawRepair: eq.repair ? EN.repair : 0,
+      reach: SP.PICKUP_REACH * (eq.tractor ? E.tractor.reach + E.tractor.per * (lv.tractor[0] - 1) : 1),
+      coDmg: 1 + E.copilot.per * (lv.copilot[0] - 1),
+      energyGen: EN.gen * (1 + E.gen.mul * eq.gen) * (1 + f.energy),
+      energyCap: EN.cap + EN.capPerGen * eq.gen,
+      drawBoost: EN.boostBase + EN.boostExtra * eq.boost,
+      drawShield: EN.shieldBase + EN.shieldExtra * eq.shield
+    };
+  };
+
+  /* Profil einer einzelnen Waffe (Waffenschlüssel): Pistolen-Grundwerte (WEAPON_BASE), verändert durch die Daten der Waffe.
+     on und – erst in loadout gesetzt – fireT sind Laufzeitzustand der Engine. */
+  SP.buildWeapon = function (k, st) {
+    const p = SP.parseKey(k) || { id: 'pistole', lvl: 1, rate: 0, crit: 0 }, d = SP.MODULES[p.id], m = d.m, H = SP.HEAT, B = SP.WEAPON_BASE;
+    const boost = Math.pow(SP.LVL_DMG, p.lvl - 1), form = m.form || 'bullet';
+    const w = {
+      key: SP.key(p.id, p.lvl, p.rate, p.crit), id: p.id, lvl: p.lvl, upRate: p.rate,
+      name: d.name + (p.lvl > 1 ? ' ' + p.lvl : ''), form: form, color: d.color,
+      dmg: B.dmg * (m.dmg || 1) * boost, rate: B.rate * (m.rate || 1) * (1 + SP.WUP.rate.per * p.rate), count: 1 + (m.count || 0),
+      crit: (st ? st.crit : B.crit) + SP.WUP.crit.per * p.crit,
+      arc: m.arc || 0, jitter: B.jitter + (m.jitter || 0), speed: B.speed * (m.speed || 1),
+      pierce: m.pierce || 0, size: m.size || 1, burn: (m.burn || 0) * boost, explode: m.explode || 0,
+      range: m.range || 1, width: m.width || 1, on: true, c2: d.c2, c3: d.c3, rb: !!d.rainbow, tg: {}
+    };
+    (d.from || [p.id]).forEach(function (b) { w.tg[b] = true; });   // enthaltene Basiswaffen bestimmen die Form der Geschosse
+    w.wave = m.wave || 0; w.rocket = !!m.rocket; w.homing = (form === 'bullet' || form === 'orb') && !!m.homing;
+    if (m.homing && !w.homing) w.aim = true;   // Strahlen und Flammen richten sich selbst aus
+    if (st) { w.dmg *= st.dmg; w.rate *= st.rate; w.burn *= st.dmg; }
+    /* Hitze pro Sekunde = Hitze je Geschoss × Schüsse pro Sekunde × Geschosse pro Schuss */
+    w.heatShot = H[form] * (m.heat || 1) * (!d.from ? 1 : d.from.length === 2 ? H.fusion : H.dreifach);
+    w.heat = w.heatShot * w.rate * w.count;
+    w.dps = w.dmg * w.rate * w.count * (1 + w.crit);
+    return w;
+  };
+
+  /* Hitzebilanz einer Bewaffnung: Erzeugung und Kühlung pro Sekunde, Sekunden bis zur Überhitzung
+     (Infinity = Dauerfeuer möglich). */
+  SP.heatInfo = function (weapons, st) {
+    let gen = 0;
+    weapons.forEach(function (w) { if (w.on) gen += w.heat; });
+    return { gen: gen, cool: st.cool, secs: gen > st.cool ? 100 / (gen - st.cool) : Infinity };
+  };
+
+  /* Fertige Bewaffnung aus den Waffenplätzen (Einträge "id:stufe" oder null); leere Plätze entfallen,
+     ganz ohne Waffe feuert eine Pistole. wcool = eingebaute Waffenkühler je Platz (letzter Eintrag: Co-Pilot). */
+  function cooled(w, lvl) {   // lvl = Stufe des Waffenkühlers an diesem Platz (0 = keiner)
+    w.heatBase = w.heat; w.cut = SP.wcoolCut(lvl || 0); w.draw = lvl > 0 ? SP.WCOOL.draw : 0;
+    w.heat = w.heatBase * (1 - w.cut);
+    return w;
+  }
+  SP.loadout = function (keys, st, coKey, wcool) {
+    let list = [];
+    keys.slice(0, SP.MAX_SLOTS).forEach(function (k, i) { if (k && SP.parseKey(k)) list.push({ k: k, c: wcool && wcool[i] }); });
+    if (!list.length && !(coKey && SP.parseKey(coKey))) list = [{ k: 'pistole:1', c: wcool && wcool[0] }];
+    const out = list.map(function (e, i) {
+      const w = cooled(SP.buildWeapon(e.k, st), e.c);
+      w.fireT = 0.3 + i * 0.07;   // alle Waffen feuern aus derselben Mündung, leicht zeitversetzt
+      return w;
+    });
+    if (coKey && SP.parseKey(coKey)) {   // Waffe des Co-Piloten: zielt selbstständig
+      const w = cooled(SP.buildWeapon(coKey, st), wcool && wcool[CO]);
+      const cm = (st && st.coDmg) || 1;   // Stufe des Co-Pilot-Sitzes
+      w.dmg *= cm; w.burn *= cm; w.dps *= cm;
+      w.aim = true; w.name = 'Co: ' + w.name; w.fireT = 0.5;
+      out.push(w);
+    }
+    return out;
+  };
+  /* Bewaffnung des aktuellen Schiffs laut Spielstand. */
+  SP.shipLoadout = function (st) {
+    return SP.loadout(SP.activeSlots(), st, SP.coSlot(), SP.save.ships[SP.save.ship].wcool);
+  };
 })();

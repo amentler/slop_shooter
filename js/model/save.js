@@ -1,4 +1,136 @@
-/* Spielstand: neu anlegen, umrechnen, laden, speichern, Export und Import. (Gerüst) */
+/* Spielstand: neu anlegen, fremde und ältere Daten umrechnen, laden, speichern, Export und Import, unlesbare Stände.
+   Einzige Stelle, die localStorage benutzt. */
 (function () {
   'use strict';
+  const SP = window.SP, has = SP.has;
+  const KEY = SP.META.saveKey;
+  const KEY_BROKEN = KEY + SP.META.brokenSuffix;   // hier wird ein unlesbarer Speicherinhalt aufgehoben
+  const ATTR_CAP = SP.ATTR_MAX * SP.ATTR_PTS;      // höchste Punktzahl je Attribut
+  const EQ = SP.EQ_KINDS, XSLOT = SP.EQ_SLOT, CO = SP.CO_SLOT;
+
+  function norm(k) { const p = SP.parseKey(k); return p ? SP.key(p.id, p.lvl, p.rate, p.crit) : null; }
+
+  function fresh() {
+    return {
+      v: 3, credits: 300, unlocked: 1, completed: {}, ship: 'vanguard',
+      ships: {},                 // Schiff-ID -> { attrs: {Attribut: Punkte}, eq: {Art: Anzahl Zusatzgeräte}, eqLvl: {Art: [Stufe, Stufe]}, wcool: [Stufe je Waffenplatz, …, Co-Pilot] }
+      inv: { 'pistole:1': 1 },   // Waffeninventar: Waffenschlüssel ("id:stufe" oder "id:stufe:feuerrate:krit") -> Anzahl (ausgerüstete zählen mit)
+      ups: { rate: 0, crit: 0 }, // Waffen-Upgrades, die noch auf keiner Waffe sitzen
+      slots: ['pistole:1'],      // Waffenplätze (Waffenschlüssel oder null), eine Liste für alle Schiffe: ein Schiff nutzt die ersten SHIPS[id].slots, der letzte Eintrag gehört dem Co-Piloten
+      wing: 0,                   // dauerhafte Wingmen
+      bloom: true,
+      volFx: 2, volMu: 2         // Lautstärke Effekte / Musik: 0 aus, 1 leise, 2 mittel, 3 laut
+    };
+  }
+
+  /* Bringt beliebige (auch ältere oder importierte) Daten in eine gültige Form.
+     v1: Attribute als Stufen 0..5, Module verschmolzen zu einer Waffe.  v2: Waffen als modules {id: Stufe 1..3}. */
+  function normalize(o) {
+    const s = fresh();
+    if (!o || typeof o !== 'object') o = { v: 3, credits: s.credits, inv: s.inv, slots: ['pistole:1'] };
+    s.credits = Math.max(0, Math.floor(+o.credits || 0));
+    s.unlocked = Math.min(SP.LEVELS.length, Math.max(1, Math.floor(+o.unlocked || 1)));
+    if (o.completed && typeof o.completed === 'object')
+      SP.LEVELS.forEach(function (l) { if (o.completed[l.id]) s.completed[l.id] = true; });
+    /* Kommen Missionen hinzu, schaltet eine bereits abgeschlossene letzte Mission die nächste frei. */
+    while (s.unlocked < SP.LEVELS.length && s.completed[SP.LEVELS[s.unlocked - 1].id]) s.unlocked++;
+
+    Object.keys(SP.SHIPS).forEach(function (id) {
+      const src = o.ships && o.ships[id];
+      if (!src && id !== 'vanguard') return;
+      const ship = s.ships[id] = { attrs: {}, eq: {}, eqLvl: {} }, a = (src && src.attrs) || {}, e = (src && src.eq) || {};
+      SP.ATTRS.forEach(function (at) {
+        ship.attrs[at.id] = Math.min(ATTR_CAP, Math.max(0, Math.floor(+a[at.id] || 0) * (o.v === 1 ? 6 : 1)));
+      });
+      EQ.forEach(function (k) { ship.eq[k] = Math.min(SP.SHIPS[id][XSLOT[k]], Math.max(0, Math.floor(+e[k] || 0))); });
+      EQ.forEach(function (k) {   // Stufe jedes Zusatzgeräts (1..EQ_MAX_LVL), je Platz einzeln
+        const l = (src && src.eqLvl && src.eqLvl[k]) || [];
+        ship.eqLvl[k] = [0, 1].map(function (i) { return Math.min(SP.EQ_MAX_LVL, Math.max(1, Math.floor(+l[i] || 1))); });
+      });
+      ship.wcool = [];   // Waffenkühler je Waffenplatz (letzter Eintrag: Co-Pilot)
+      for (let i = 0; i <= CO; i++) ship.wcool.push(Math.min(SP.EQ_MAX_LVL, Math.max(0, Math.floor(+(src && Array.isArray(src.wcool) && src.wcool[i]) || 0))));   // 0 = kein Kühler, sonst Stufe
+    });
+    s.ship = typeof o.ship === 'string' && has(s.ships, o.ship) ? o.ship : 'vanguard';
+
+    s.inv = {};
+    if (o.inv && typeof o.inv === 'object')
+      Object.keys(o.inv).forEach(function (k) {
+        const p = SP.parseKey(k), n = Math.floor(+o.inv[k] || 0);
+        if (p && n > 0) s.inv[norm(k)] = Math.min(9999, (s.inv[norm(k)] || 0) + n);
+      });
+    const oldKey = function (id) { return has(SP.MODULES, id) && has(o.modules, id) && o.modules[id] ? SP.key(id, Math.min(3, Math.max(1, Math.floor(+o.modules[id])))) : null; };
+    if (o.modules && typeof o.modules === 'object')   // alte Spielstände: je besessene Waffe ein Exemplar
+      Object.keys(SP.MODULES).forEach(function (id) { const k = oldKey(id); if (k) s.inv[k] = 1; });
+    if (!Object.keys(s.inv).length) s.inv['pistole:1'] = 1;
+
+    s.slots = [];
+    for (let i = 0; i <= CO; i++) {
+      let k = Array.isArray(o.slots) ? o.slots[i] : null;
+      if (k && !SP.parseKey(k)) k = oldKey(k);
+      s.slots.push(k ? norm(k) : null);
+    }
+    /* Waffen-Upgrades; früher waren Feuerrate und Krit Attribute des Schiffs: deren Punkte werden zu Upgrades. */
+    Object.keys(SP.WUP).forEach(function (u) {
+      let n = Math.floor(+(o.ups && o.ups[u]) || 0);
+      Object.keys(o.ships || {}).forEach(function (id) { n += Math.floor(+(o.ships[id] && o.ships[id].attrs && o.ships[id].attrs[u]) || 0) * (o.v === 1 ? 6 : 1); });
+      s.ups[u] = Math.min(9999, Math.max(0, n));
+    });
+    s.wing = Math.min(SP.WING_MAX, Math.max(0, Math.floor(+o.wing || 0)));
+    s.bloom = o.bloom !== false;
+    ['volFx', 'volMu'].forEach(function (k) { const v = Math.floor(+o[k]); s[k] = o[k] != null && v >= 0 && v <= 3 ? v : 2; });   // fehlt in alten Spielständen: mittel
+    SP.save = s; SP.fixSlots();
+    return s;
+  }
+
+  /* Ist der Speicherinhalt unlesbar, wird sein Rohtext unter einem zweiten Schlüssel aufgehoben, bevor ein neuer
+     Spielstand entsteht; das Menü „Spielstand" weist darauf hin. */
+  SP.load = function () {
+    let text = null, raw = null;
+    try {   // frühere Schlüssel werden nur gelesen, solange unter dem aktuellen nichts liegt
+      text = localStorage.getItem(KEY);
+      for (let i = 0; text === null && i < SP.META.oldSaveKeys.length; i++) text = localStorage.getItem(SP.META.oldSaveKeys[i]);
+    } catch (e) { text = null; }
+    if (text !== null) {
+      try { raw = JSON.parse(text); } catch (e) { raw = null; }
+      if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+        raw = null;
+        try { localStorage.setItem(KEY_BROKEN, text); } catch (e) { /* Speicher voll oder gesperrt */ }
+      }
+    }
+    normalize(raw);
+  };
+  /* Rohtext eines aufgehobenen, unlesbaren Spielstands (null = keiner). */
+  SP.brokenSave = function () { try { return localStorage.getItem(KEY_BROKEN); } catch (e) { return null; } };
+  SP.dropBrokenSave = function () { try { localStorage.removeItem(KEY_BROKEN); } catch (e) { /* nichts zu tun */ } };
+  /* Schreibt den Spielstand in den Speicher. Mit SP.saveReadonly (Entwicklerparameter) wird nichts geschrieben. */
+  SP.persist = function () {
+    if (SP.saveReadonly) return true;
+    try { localStorage.setItem(KEY, JSON.stringify(SP.save)); return true; } catch (e) { return false; }
+  };
+  SP.exportSave = function () { return JSON.stringify(SP.save, null, 1); };
+  SP.importSave = function (text) {
+    let o;
+    try { o = JSON.parse(text); } catch (e) { return false; }
+    if (!o || typeof o !== 'object' || [1, 2, 3].indexOf(o.v) < 0) return false;
+    normalize(o);
+    SP.persist();
+    return true;
+  };
+  SP.resetSave = function () { normalize(null); SP.persist(); };
+  SP.completedCount = function () { return Object.keys(SP.save.completed).length; };
+
+  /* ---------- Schiffe im Spielstand ---------- */
+  /* Erhöht ein Attribut dauerhaft um n Punkte. Liefert false, wenn es schon voll ist. */
+  SP.addAttrPoints = function (shipId, attr, n) {
+    const a = SP.save.ships[shipId].attrs;
+    if (a[attr] >= ATTR_CAP) return false;
+    a[attr] = Math.min(ATTR_CAP, a[attr] + n);
+    return true;
+  };
+  SP.newShip = function (id) {
+    const ship = SP.save.ships[id] = { attrs: {}, eq: {}, eqLvl: {}, wcool: [] };
+    for (let i = 0; i <= CO; i++) ship.wcool.push(0);
+    EQ.forEach(function (k) { ship.eq[k] = 0; ship.eqLvl[k] = [1, 1]; });
+    SP.ATTRS.forEach(function (a) { ship.attrs[a.id] = 0; });
+  };
 })();

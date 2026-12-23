@@ -32,7 +32,7 @@
     const q = new URLSearchParams(location.search);
     const dev = ['test', 'ship', 'mods', 'co', 'eq', 'eqlvl', 'wcool', 'ups', 'sel', 'credits', 'selftest', 'audiotest'].some(function (k) { return q.get(k) !== null; });
     if (!dev) { if (q.get('view')) SP.ui.show(q.get('view')); return; }
-    SP.persist = function () { return true; };
+    SP.saveReadonly = true;
     const s = SP.save;
     const key = function (t) { const p = t.split(':'), q2 = SP.parseKey(p[0] + ':' + (p[1] || 1) + ':' + (p[2] || 0) + ':' + (p[3] || 0)); return q2 ? SP.key(q2.id, q2.lvl, q2.rate, q2.crit) : null; };
 
