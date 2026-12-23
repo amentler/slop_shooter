@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const SP = window.SP, G = SP.game, sys = G.sys, FX = SP.fx, V = SP.gfx.view, W = V.W;
-  const TAU = Math.PI * 2;
+  const TAU = Math.PI * 2, K = SP.SIZE;   // Größenfaktoren (js/data/size.js)
   const rand = SP.util.rand;   // Zufall der Simulation (SP.rng)
 
   /* Wellenliste eines Levels: je Gegner Zeitpunkt, Typ und Spalte, nach Zeit sortiert. */
@@ -31,7 +31,7 @@
   function eShot(x, y, a, sp, o) {
     const S = G.S;
     o = o || {}; sp *= SP.ENEMY_SHOT_SPEED;
-    const b = { x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r: o.r || 4.5, look: o.look, hit: o.hit,
+    const b = { x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r: (o.r || 4.5) * K.foeShot, look: o.look, hit: o.hit,
       dmg: (o.dmg || 10) * S.L.dmgMul, color: o.color || '#ff3d6e' };
     S.eb.push(b); return b;
   }
@@ -39,10 +39,11 @@
     for (let i = 0; i < n; i++) eShot(x, y, center + (n > 1 ? (i / (n - 1) - 0.5) * arc : 0), sp, o);
   }
 
+  /* e.z = Größenfaktor des Gegners, e.R = Radius davor (Stufe der Explosion, Klang), e.r = Trefferfläche. */
   function spawnEnemy(type, x, y) {
     const S = G.S;
     const d = SP.ENEMIES[type], hp = d.hp * S.L.hpMul;
-    const e = { type: type, def: d, x: x, y: y == null ? -30 : y, x0: x, hp: hp, maxhp: hp, r: d.r, hit: d.hit, t: 0,
+    const e = { type: type, def: d, x: x, y: y == null ? -30 : y, x0: x, hp: hp, maxhp: hp, r: d.r * K.foe, R: d.r, z: K.foe, hit: d.hit, t: 0,
       fireT: d.fire ? rand(0.4, 1) * d.fire.every : 0, burn: 0, burnT: 0, flash: 0, acc: 0, accT: 0, accCrit: false,
       ty: rand(90, 240), vx: SP.rng() < 0.5 ? 45 : -45, ang: Math.PI / 2, rot: 0 };
     S.enemies.push(e);
@@ -65,7 +66,7 @@
     if (S.bossSpawned && !S.boss) return;
     if (Math.abs(e.x - p.x) < 46 && Math.abs(e.y - p.y) < 46) return;
     for (let i = 0; i < s.n; i++) {
-      const o = spawnBrood(s.type, e.x + (i % 2 ? 9 : -9), e.y);
+      const o = spawnBrood(s.type, e.x + (i % 2 ? 9 : -9) * e.z, e.y);
       o.vx = (i % 2 ? 1 : -1) * (95 + 30 * (i >> 1)); o.rot = rand(0, TAU);
     }
   }
@@ -130,7 +131,7 @@
       e.fireT -= dt; e.open = e.fireT < 0.7 ? 1 - Math.max(0, e.fireT) / 0.7 : 0;
       if (e.fireT <= 0) {
         e.fireT = b.every; e.n++;
-        if (!S.p.dead) for (let s = -1; s <= 1; s += 2) { spawnBrood(b.type, e.x + s * 22, e.y + 6); FX.ring(e.x + s * 22, e.y + 6, 14, d.color, 0.25); }
+        if (!S.p.dead) for (let s = -1; s <= 1; s += 2) { spawnBrood(b.type, e.x + s * 22 * e.z, e.y + 6); FX.ring(e.x + s * 22 * e.z, e.y + 6, 14, d.color, 0.25); }
       }
     },
     /* Stachel: richtet sich aus (Ziellinie), rastet ein, stürzt senkrecht */
@@ -206,7 +207,7 @@
       e.fireT -= dt;
       if (e.fireT <= 0) {
         e.fireT = d.gun.every;
-        eShot(e.x + Math.cos(e.ang) * 20, e.y + Math.sin(e.ang) * 20, e.ang, d.gun.speed * lvlV(), { color: '#ff9a6a' });
+        eShot(e.x + Math.cos(e.ang) * 20 * e.z, e.y + Math.sin(e.ang) * 20 * e.z, e.ang, d.gun.speed * lvlV(), { color: '#ff9a6a' });
         S.eb[S.eb.length - 1].free = 0.25;   // kurz frei vom eigenen Sockel
       }
     }
@@ -277,7 +278,7 @@
       e.accT -= dt;
       if (e.acc > 0 && e.accT <= 0) sys.flushDmg(e);
       if (!p.dead && p.skill !== 'phase') {
-        if (sys.near(e, p.x, p.y, 9)) {
+        if (sys.near(e, p.x, p.y, 9 * K.ship)) {
           if (p.skill === 'schild') { if (!e.boss) sys.kill(e); }
           else if (p.inv <= 0) { sys.hurt((e.boss ? 25 : 18) * S.L.dmgMul, e); if (!e.boss) sys.kill(e); else p.inv = 0.7; }
           else if (p.hitT > 0 && !e.boss) sys.kill(e);   // kurz nach einem Treffer: kein Schaden am Schiff, der Gegner zerschellt trotzdem
@@ -286,10 +287,10 @@
       /* Wingmen: ein Zusammenstoß zerstört den Wingman (für den Rest der Mission) und den Gegner */
       if (!e.dead && !S.over) for (let wi = S.wings.length - 1; wi >= 0; wi--) {
         const w = S.wings[wi];
-        if (sys.near(e, w.x, w.y, 6)) {
+        if (sys.near(e, w.x, w.y, 6 * K.ship)) {
           S.wings.splice(wi, 1);
           FX.boom(w.x, w.y, S.ship.color, 1, 10, { extra: 6, shake: 5 }); FX.ring(w.x, w.y, 40, '#ff5566', 0.25); SP.audio.play('boom');
-          S.texts.push({ x: w.x, y: w.y - 10, txt: 'WINGMAN VERLOREN', color: '#ff5566', big: true, life: 1.2 });
+          S.texts.push({ x: w.x, y: w.y - 10, txt: 'WINGMAN VERLOREN', color: '#ff5566', big: 'fund', life: 1.6, t0: S.t });
           if (!e.boss) { sys.kill(e); break; }
         }
       }
@@ -308,7 +309,7 @@
       if (p.reflectT > 0 && p.skill !== 'phase') { // Reflexionsschild wirft Geschosse als eigene zurück
         if (dx * dx + dy * dy < 30 * 30) {
           b.dead = true;
-          S.pb.push({ x: b.x, y: b.y, vx: -b.vx * 1.6, vy: -b.vy * 1.6, form: 'orb', dmg: b.dmg * 2 + 10, r: 4.5,
+          S.pb.push({ x: b.x, y: b.y, vx: -b.vx * 1.6, vy: -b.vy * 1.6, form: 'orb', dmg: b.dmg * 2 + 10, r: 4.5 * K.shot, z: K.shot,
             pierce: 0, hit: null, life: 3, max: 3, burn: 0, explode: 0, color: '#9dffea', nocrit: true });
           FX.ring(b.x, b.y, 16, '#9dffea', 0.2);
           SP.audio.play('reflect');

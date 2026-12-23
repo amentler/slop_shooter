@@ -8,10 +8,11 @@
      Jede Waffe hat eine eigene Farbe (color), eine Kernfarbe (c2) und eine Form, die sich aus ihren Zutaten ergibt
      (tg = enthaltene Basiswaffen): Gewehr = lange Nadel, Streulauf = Raute/Ring, Kanone = kurze Kapsel bzw. Außenring,
      Laser = Funkelkreuz/Seitenlinien, Flammen = Glutschweif/Zackenkranz, Energieblase = Halo. */
+  /* Feste Längen und Strichstärken gelten mal b.z (Größenfaktor SP.SIZE.shot; ohne Angabe 1: Icons, Gegner). */
   const NOTAG = {};
   function rainbow(t, ph) { return 'hsl(' + Math.floor((t * 260 + (ph || 0) * 57) % 360) + ',100%,62%)'; }
   function drawShot(c, b, t) {
-    const g = b.tg || NOTAG, col = b.rb ? rainbow(t, b.ph) : b.color, c2 = b.c2 || '#ffffff', c3 = b.c3 || '#ff3d2e', ph = b.ph || 0;
+    const g = b.tg || NOTAG, col = b.rb ? rainbow(t, b.ph) : b.color, c2 = b.c2 || '#ffffff', c3 = b.c3 || '#ff3d2e', ph = b.ph || 0, z = b.z || 1;
     if (b.form === 'flame') {
       /* weiche Feuerwolke: wächst und dunkelt von der Kernfarbe über die Waffenfarbe nach Dunkelrot ab */
       const k = b.life / b.max, r = b.r * (1.2 + 3 * (1 - k));
@@ -41,10 +42,10 @@
         c.globalAlpha = 0.75; c.fillStyle = col; c.beginPath(); c.arc(x, y, pr, 0, TAU); c.fill();
         c.globalAlpha = 1; c.fillStyle = c2; c.beginPath(); c.arc(x, y, r * 0.5, 0, TAU); c.fill();
       }
-      if (g.kanone) { c.globalAlpha = 0.6; c.strokeStyle = col; c.lineWidth = 1.3; c.beginPath(); c.arc(x, y, r * 1.75, 0, TAU); c.stroke(); }
+      if (g.kanone) { c.globalAlpha = 0.6; c.strokeStyle = col; c.lineWidth = 1.3 * z; c.beginPath(); c.arc(x, y, r * 1.75, 0, TAU); c.stroke(); }
       if (g.laser) {            // rotierendes Funkelkreuz
         const a = t * 6 + ph, L = r * 2.2;
-        c.globalAlpha = 0.9; c.strokeStyle = c2; c.lineWidth = 1.4; c.beginPath();
+        c.globalAlpha = 0.9; c.strokeStyle = c2; c.lineWidth = 1.4 * z; c.beginPath();
         c.moveTo(x - Math.cos(a) * L, y - Math.sin(a) * L); c.lineTo(x + Math.cos(a) * L, y + Math.sin(a) * L);
         c.moveTo(x + Math.sin(a) * L, y - Math.cos(a) * L); c.lineTo(x - Math.sin(a) * L, y + Math.cos(a) * L); c.stroke();
       }
@@ -72,7 +73,7 @@
       c.globalAlpha = 1; c.fillStyle = c2; c.beginPath(); c.arc(x, y, r * 0.5, 0, TAU); c.fill();
     } else
     if (g.gewehr) {             // lange Nadel mit heller Spitze
-      const L = Math.min(30, sp * 0.03);
+      const L = Math.min(30, sp * 0.03) * z;
       c.globalAlpha = 0.9; c.strokeStyle = col; c.lineWidth = r * 1.1; c.beginPath(); c.moveTo(x, y); c.lineTo(x - ux * L, y - uy * L); c.stroke();
       c.globalAlpha = 1; c.strokeStyle = c2; c.lineWidth = r * 0.45; c.beginPath(); c.moveTo(x, y); c.lineTo(x - ux * L * 0.55, y - uy * L * 0.55); c.stroke();
     } else if (g.streu) {       // Raute
@@ -81,48 +82,48 @@
       c.moveTo(x + ux * a, y + uy * a); c.lineTo(x - uy * w, y + ux * w); c.lineTo(x - ux * a, y - uy * a); c.lineTo(x + uy * w, y - ux * w); c.fill();
       c.globalAlpha = 1; c.fillStyle = c2; c.beginPath(); c.arc(x, y, r * 0.45, 0, TAU); c.fill();
     } else if (g.kanone) {      // kurze, dicke Kapsel
-      c.globalAlpha = 0.9; c.strokeStyle = col; c.lineWidth = r * 1.9; c.beginPath(); c.moveTo(x, y); c.lineTo(x - ux * 7, y - uy * 7); c.stroke();
-      c.globalAlpha = 1; c.strokeStyle = c2; c.lineWidth = r * 0.7; c.beginPath(); c.moveTo(x, y); c.lineTo(x - ux * 3, y - uy * 3); c.stroke();
+      c.globalAlpha = 0.9; c.strokeStyle = col; c.lineWidth = r * 1.9; c.beginPath(); c.moveTo(x, y); c.lineTo(x - ux * 7 * z, y - uy * 7 * z); c.stroke();
+      c.globalAlpha = 1; c.strokeStyle = c2; c.lineWidth = r * 0.7; c.beginPath(); c.moveTo(x, y); c.lineTo(x - ux * 3 * z, y - uy * 3 * z); c.stroke();
     } else {                    // einfache Kugel (Pistole, Wingmen, Skill)
       c.globalAlpha = 0.9; c.fillStyle = col; c.beginPath(); c.arc(x, y, r * 1.2, 0, TAU); c.fill();
       c.globalAlpha = 1; c.fillStyle = c2; c.beginPath(); c.arc(x, y, r * 0.55, 0, TAU); c.fill();
     }
     if (g.laser) {              // zwei Seitenlinien wie ein Energiebolzen
-      const L = 12, w = r * 1.5;
-      c.globalAlpha = 0.8; c.strokeStyle = c2; c.lineWidth = 1.2; c.beginPath();
+      const L = 12 * z, w = r * 1.5;
+      c.globalAlpha = 0.8; c.strokeStyle = c2; c.lineWidth = 1.2 * z; c.beginPath();
       c.moveTo(x - uy * w, y + ux * w); c.lineTo(x - uy * w - ux * L, y + ux * w - uy * L);
       c.moveTo(x + uy * w, y - ux * w); c.lineTo(x + uy * w - ux * L, y - ux * w - uy * L); c.stroke();
     }
-    if (g.blase) { c.globalAlpha = 0.55; c.strokeStyle = c2; c.lineWidth = 1.3; c.beginPath(); c.arc(x, y, r * 2.1, 0, TAU); c.stroke(); }
+    if (g.blase) { c.globalAlpha = 0.55; c.strokeStyle = c2; c.lineWidth = 1.3 * z; c.beginPath(); c.arc(x, y, r * 1.9, 0, TAU); c.stroke(); }
   }
   function drawBeam(c, bm, t) {
     const g = bm.tg || NOTAG, col = bm.rb ? rainbow(t, 0) : bm.color, c2 = bm.c2 || '#ffffff', c3 = bm.c3 || '#ff3d2e';
-    const ox = bm.x, oy = bm.y, ux = Math.cos(bm.a), uy = Math.sin(bm.a), ex = ox + ux * bm.len, ey = oy + uy * bm.len, fl = 0.85 + 0.15 * Math.sin(t * 60);
+    const ox = bm.x, oy = bm.y, ux = Math.cos(bm.a), uy = Math.sin(bm.a), ex = ox + ux * bm.len, ey = oy + uy * bm.len, fl = 0.85 + 0.15 * Math.sin(t * 60), z = bm.z || 1;
     const line = function () { c.beginPath(); c.moveTo(ox, oy); c.lineTo(ex, ey); c.stroke(); };
-    if (g.flamme) { c.strokeStyle = c3; c.globalAlpha = 0.3; c.lineWidth = bm.half * 3.2 * (0.8 + 0.3 * Math.sin(t * 37)) + 5; line(); }
-    if (g.lader) { c.strokeStyle = c3; c.globalAlpha = 0.22; c.lineWidth = bm.half * 4.4 + 8 * fl; line(); c.strokeStyle = col; c.globalAlpha = 0.3; c.lineWidth = bm.half * 3; line(); }   // Kanone: breiter Lichthof
-    c.strokeStyle = col; c.globalAlpha = 0.55; c.lineWidth = bm.half * 2 * fl + 3; line();
+    if (g.flamme) { c.strokeStyle = c3; c.globalAlpha = 0.3; c.lineWidth = bm.half * 3.2 * (0.8 + 0.3 * Math.sin(t * 37)) + 5 * z; line(); }
+    if (g.lader) { c.strokeStyle = c3; c.globalAlpha = 0.22; c.lineWidth = bm.half * 4.4 + 8 * fl * z; line(); c.strokeStyle = col; c.globalAlpha = 0.3; c.lineWidth = bm.half * 3; line(); }   // Kanone: breiter Lichthof
+    c.strokeStyle = col; c.globalAlpha = 0.55; c.lineWidth = bm.half * 2 * fl + 3 * z; line();
     c.strokeStyle = c2; c.globalAlpha = 0.95; c.lineWidth = Math.max(1.5, bm.half * 0.7 * fl);
     if (g.kanone) { c.setLineDash([12, 9]); c.lineDashOffset = -t * 420; }   // Pulse laufen den Strahl entlang
     line(); c.setLineDash([]);
     if (g.streu) {              // helle Randlinien
-      const w = bm.half + 1.5;
+      const w = bm.half + 1.5 * z;
       c.globalAlpha = 0.7; c.lineWidth = 1.2; c.beginPath();
       c.moveTo(ox - uy * w, oy + ux * w); c.lineTo(ex - uy * w, ey + ux * w); c.moveTo(ox + uy * w, oy - ux * w); c.lineTo(ex + uy * w, ey - ux * w); c.stroke();
     }
     if (g.gewehr || g.blase) {  // Ringe (Gewehr: Querstriche, Energieblase: Kugeln) wandern den Strahl entlang
-      const step = g.blase ? 46 : 30, off = (t * 380) % step, w = bm.half + 5;
+      const step = g.blase ? 46 : 30, off = (t * 380) % step, w = bm.half + 5 * z;
       c.globalAlpha = 0.85; c.strokeStyle = g.blase ? col : c2; c.fillStyle = c2; c.lineWidth = 1.5;
       for (let d = off; d < bm.len; d += step) {
         const px = ox + ux * d, py = oy + uy * d;
-        if (g.blase) { c.beginPath(); c.arc(px, py, bm.half * 0.9 + 3, 0, TAU); c.fill(); }
+        if (g.blase) { c.beginPath(); c.arc(px, py, bm.half * 0.9 + 3 * z, 0, TAU); c.fill(); }
         else { c.beginPath(); c.moveTo(px - uy * w, py + ux * w); c.lineTo(px + uy * w, py - ux * w); c.stroke(); }
       }
     }
     const jit = SP.fx.rand();
-    SP.fx.glow(c, ox, oy, 7 + 3 * jit, c2, 0.85);                                   // Mündung
-    SP.fx.glow(c, ex, ey, (3 * bm.half + 8) * (0.85 + 0.3 * jit), col, 0.8);         // Einschlag: farbiger Hof, heller Kern
-    SP.fx.glow(c, ex, ey, (1.5 * bm.half + 4) * (0.85 + 0.3 * jit), c2, 0.95);
+    SP.fx.glow(c, ox, oy, (7 + 3 * jit) * z, c2, 0.85);                                   // Mündung
+    SP.fx.glow(c, ex, ey, (3 * bm.half + 8 * z) * z * (0.85 + 0.3 * jit), col, 0.8);         // Einschlag: farbiger Hof, heller Kern
+    SP.fx.glow(c, ex, ey, (1.5 * bm.half + 4 * z) * z * (0.85 + 0.3 * jit), c2, 0.95);
   }
   /* Geschoss der Kanone: Leuchtschweif und pulsierender Stoßring um das Geschoss (zusätzlich zur Form der übrigen Zutaten). */
   function drawChargeShot(c, b, t, col, c2, ux, uy) {

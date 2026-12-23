@@ -11,7 +11,7 @@
   const NAMES = { verpuffen: 'Verpuffen', dematerialisieren: 'Dematerialisieren', zersplittern: 'Zersplittern', implodieren: 'Implodieren', ausbrennen: 'Ausbrennen', knall: 'Knall', broeckeln: 'Bröckeln', mehrfach: 'Mehrfachexplosion' };
   const def = function (t) { return SP.ENEMIES[t] || SP.BOSSES[t] || { name: t, r: 28, color: '#e8c46a' }; };
   function kill(t, x, y) {
-    const d = def(t), e = { type: t, def: d, r: d.r, x: x, y: y, rot: 0, ang: 1.2, burnT: 0, mvx: 0, mvy: Math.min(120, d.speed || 0), boss: !!SP.BOSSES[t] };
+    const d = def(t), e = { type: t, def: d, r: d.r * (SP.BOSSES[t] ? SP.SIZE.boss : SP.SIZE.foe), R: d.r, z: SP.BOSSES[t] ? SP.SIZE.boss : SP.SIZE.foe, x: x, y: y, rot: 0, ang: 1.2, burnT: 0, mvx: 0, mvy: Math.min(120, d.speed || 0), boss: !!SP.BOSSES[t] };
     if (e.boss) FX.bossBoom(x, y, d.color, e); else FX.kill(e);
   }
   function label(x, y, s) { G.S.texts.push({ x: x, y: y, txt: s, color: '#ffffff', big: false, life: 1, t0: 0 }); }
