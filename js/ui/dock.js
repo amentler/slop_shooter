@@ -49,7 +49,7 @@
     return '<button class="slot sock' + (co ? ' co' : '') + (main ? ' main' : '') + (mount && mount.leicht ? ' leicht' : '') + (mount ? ' a-' + mount.art : '') + (k ? ' full' : '') + (sel ? ' sel' : '') + '" style="--tint:' + esc(w ? w.color : '#4dd8ff') + '"' +
       ' data-m="' + (co ? 'co' : m) + '" data-drop="s|' + slot + '" data-act="selS" data-arg="' + slot + '"' + (k ? ' data-drag="s|' + slot + '"' : '') + ' aria-label="' + esc(say) + '">' +
       '<i class="nr">' + (co ? 'Co' : m + 1) + '</i>' +
-      (w ? '<canvas class="wicon" data-k="' + esc(k) + '" width="96" height="96"></canvas><i class="slv">' + p.lvl + '</i><span class="t-up">' + D.upBadge(p) + '</span>' +
+      (w ? '<canvas class="wicon" data-k="' + esc(k) + '" width="96" height="96"></canvas><i class="slv' + (p.lvl > 1 ? '' : ' eins') + '">' + p.lvl + '</i><span class="t-up">' + D.upBadge(p) + '</span>' +
           '<span class="sr">' + w.name + ' · DPS ' + num(dps) + ' · Hitze ' + num(heat, 1) + '</span>'
         : '<b class="plus">+</b><span class="sr">leer</span>') +
       (wl ? '<i class="wcb" title="Waffenkühler Stufe ' + wl + '">' + wl + '</i>' : '') + tags + '</button>';
@@ -69,7 +69,7 @@
       h += SP.hasCopilot() ? socket(SP.coSlot(), CO, -1, null, st, wcool[CO], o.selSlot === CO)
         : '<button class="slot sock co locked" data-m="co" data-act="coInfo" aria-label="Kanzel: gesperrt, kein Co-Pilot-Sitz eingebaut"><i class="nr">Co</i></button>';
     }
-    return h + '<span class="dock-why" role="status"></span><span class="dock-cap">' + ship.role + (s.wing ? ' · Wingmen ' + s.wing + '/' + SP.WING_MAX : '') + '</span>' + (o.extra || '') + '</div>';
+    return h + '<span class="dock-why" role="status"></span><span class="dock-cap sr">' + ship.role + (s.wing ? ' · Wingmen ' + s.wing + '/' + SP.WING_MAX : '') + '</span>' + (o.extra || '') + '</div>';
   };
 
   /* ---------- Anordnung ---------- */
