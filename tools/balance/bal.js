@@ -142,7 +142,7 @@
       const u0 = utility(), snap = JSON.stringify(SP.save);
       let best = null, br = 0;
       actions().forEach(function (a, i) {
-        if (a.c * waste > SP.save.credits) return;
+        if (a.c && a.c * waste > SP.save.credits) return;   // Kostenloses (Fusion) geht immer, auch bei waste = Infinity
         a.f(); settle();
         const gain = utility() - u0;
         SP.save = JSON.parse(snap);
@@ -150,7 +150,8 @@
       });
       if (best === null) break;
       const a = actions()[best];
-      a.f(); SP.save.credits -= Math.round(a.c * waste); settle(); bought.push(a.n);
+      a.f(); SP.save.credits -= a.c ? Math.round(a.c * waste) : 0;   // 0 × Infinity wäre NaN und leerte die Kasse
+      settle(); bought.push(a.n);
     }
     const b = equipBest(); applyUps();
     return { bought: bought, st: b.st };
