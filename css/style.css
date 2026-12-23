@@ -417,6 +417,24 @@ body:has(#scr-panel.on[data-view="werkstatt"]) #toast { bottom: auto; top: calc(
 .sellzone.armed { border-style: solid; border-color: var(--c-danger-btn); background: rgba(var(--c-danger-btn-rgb),.16); box-shadow: 0 0 16px -4px var(--c-danger-btn); }
 .sellzone.armed small { color: #ffb3bb; }
 .dock-pane h4 .cnt { letter-spacing: 0; text-transform: none; font-size: 12px; }
+/* Händler mit vier Bereichen: schmal engere Umschalter; Blatt zum gewählten Rezept über dem Hauptknopf */
+.dock.narrow .b-seg, .dock.wide .b-seg { padding: 0 2px; font-size: 12px; letter-spacing: .03em; }
+.b-scroll.shop h4 { margin: 14px 2px 4px; } .b-scroll.shop .b-count { padding-bottom: 6px; }
+.b-pick { --tint: var(--c-main); flex: none; border-top: 2px solid var(--tint); background: rgba(var(--c-box-rgb),.96); box-shadow: 0 -8px 22px -12px var(--tint); }
+.b-pick-h { display: flex; align-items: center; gap: 8px; padding: 6px 10px 0; }
+.b-pick-h canvas { flex: none; width: 46px; height: 46px; }
+.b-pick-h b { display: block; color: var(--c-text-hi); font-size: 15px; } .b-pick-h .b-cmp { display: block; font-size: 12px; line-height: 1.25; }
+.b-pick-h .x { flex: none; width: 44px; height: 44px; font-size: 16px; color: var(--c-dim); background: none; border: 0; cursor: pointer; }
+.b-pick .b-msg { min-height: 0; margin: 4px 10px 0; text-align: left; font-size: 13px; }
+.b-pick .b-msg .cr, .raise .cr { white-space: nowrap; }
+.b-pick .b-act { border-top: 0; background: none; align-items: center; gap: 6px; }
+.b-act .btn.b-step { flex: 0 0 46px; font-size: 22px; padding: 0; }
+.b-plv { flex: none; min-width: 58px; text-align: center; font-size: 13px; color: var(--c-dim); } .b-plv b { color: var(--c-text-hi); font-size: 16px; }
+.t-rc.lg { background: var(--c-ok); }
+.recs.built .tile.sel { outline: 2px solid var(--tint); outline-offset: 1px; }
+/* Detailblatt: Vorschau zum Knopf „Stufe n+1" */
+.detail .raise { margin: 2px 0 6px; padding: 6px 8px; font-size: 12.5px; line-height: 1.35; border-left: 2px solid var(--c-ok); background: rgba(var(--c-card-rgb),.55); border-radius: 0 var(--r-m) var(--r-m) 0; }
+.detail .raise b { color: var(--c-text-hi); } .detail .raise .warn { color: var(--c-warn); }
 
 
 /* ===== 7 Spiel/HUD ===== */

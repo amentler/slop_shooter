@@ -77,57 +77,96 @@
       id: SP.recipeOf(p.id), known: !!r && SP.knows(p.id) };
   };
 
-  /* ---------- Bauen aus dem Rezeptbuch ----------
-     Gebaut wird nur aus freien Exemplaren (nie aus ausgerüsteten), zuerst aus denen ohne Upgrades. Fehlt einer
-     Dreifach-Fusion die Zweier-Fusion, wird sie aus ihren Basiswaffen mitgebaut. Stufen werden nicht angeglichen. */
-  function freeKey(id, lvl, used) {
-    let best = null, score = 0;
-    Object.keys(SP.save.inv).forEach(function (k) {
-      const p = SP.parseKey(k);
-      if (!p || p.id !== id || p.lvl !== lvl || SP.freeCount(k) - (used[k] || 0) < 1) return;
-      const sc = p.rate + p.crit;
-      if (best === null || sc < score) { best = k; score = sc; }
+  /* ---------- Angebot zum Bauen: was kostet es, das Ziel zu bekommen? ----------
+     Ein Kern für den Händler (entdeckte Rezepte als fertige Waffen) und das Aufwerten direkt an der Waffe. Ziel t:
+       { make: 'rail:2' }                 eine Waffe dieser Stufe neu bauen – sie liegt danach im Lager
+       { raise: <Schlüssel>, slot }       ein Exemplar dieser Waffe um eine Stufe heben; es bleibt in seiner Fassung und
+                                          behält seine Upgrades (slot = Fassung, deren Exemplar gemeint ist, sonst ein freies)
+       { up: 'rate'|'crit', key, slot }   ein Upgrade in die Waffe einbauen: eines aus dem Lager, sonst gekauft
+     Antwort: { ok, why, price, uses: [{ key, n }] aus dem Lager, buys: [{ id, n, price }] vom Händler, key: Ergebnis }
+       (beim Upgrade stehen in uses bzw. buys Einträge { up: Art, n, price }).
+     why: 'credits' · 'locked' eine Basiswaffe ist noch nicht freigeschaltet · 'closed' der Händler ist nicht erreichbar
+          und das Lager reicht nicht · 'max' · 'unknown' Rezept nicht bekannt · 'none' das Gemeinte gibt es nicht
+     Gesucht wird so: passende Waffe im Lager → sonst zwei der Stufe darunter verschmelzen → eine Fusion aus ihren
+     Zutaten derselben Stufe → Basiswaffen der Stufe 1 beim Händler kaufen (zum normalen Preis, 2^(Stufe−1) Stück je
+     fehlender Waffe). Lager geht vor Kauf. Aus dem Lager kommen nur freie Exemplare ohne eingebaute Upgrades, die in
+     keinem Schiff stecken, und zwar Basiswaffen und niedrigere Stufen der Zielwaffe selbst – andere fertige Fusionen
+     bleiben unangetastet. Die Suche ist flach: wo das Lager nichts mehr hergibt, wird der Rest in einem Schritt
+     berechnet statt Stufe für Stufe (auch Stufe 10 kostet nur wenige Schritte). */
+  SP.shopOpen = function () { return true; };   // später: zwischen den Etappen einer Mission ist der Händler zu
+  SP.quote = function (t) {
+    const s = SP.save, open = SP.shopOpen(), done = SP.completedCount();
+    const out = function (ok, why, c, key) {
+      const uses = [], buys = [];
+      if (c) {
+        Object.keys(c.uses).forEach(function (k) { uses.push({ key: k, n: c.uses[k] }); });
+        Object.keys(c.buys).forEach(function (id) { buys.push({ id: id, n: c.buys[id], price: c.buys[id] * M[id].price }); });
+      }
+      return { ok: ok, why: why, price: c ? c.price : 0, uses: uses, buys: buys, key: key || null };
+    };
+    if (!t || !s) return out(false, 'none');
+    if (t.up) {
+      const p = SP.parseKey(t.key), u = t.up;
+      if (!p || !has(SP.WUP, u) || SP.invCount(t.key) < 1) return out(false, 'none');
+      if (p[u] >= SP.WUP_MAX) return out(false, 'max');
+      const q = out(true, '', null, null), stock = s.ups[u] > 0, price = stock ? 0 : SP.upPrice(u, p[u]);
+      p[u]++; q.key = SP.key(p.id, p.lvl, p.rate, p.crit); q.price = price;
+      if (stock) q.uses.push({ up: u, n: 1 }); else q.buys.push({ up: u, n: 1, price: price });
+      if (!stock && !open) { q.ok = false; q.why = 'closed'; } else if (s.credits < price) { q.ok = false; q.why = 'credits'; }
+      return q;
+    }
+    const raise = !!t.raise, p = SP.parseKey(raise ? t.raise : t.make);
+    if (!p || (raise ? SP.invCount(t.raise) < 1 : p.rate || p.crit)) return out(false, 'none');
+    if (raise ? p.lvl >= SP.WEAPON_MAX_LVL : p.lvl > SP.WEAPON_MAX_LVL) return out(false, 'max');
+    if (!raise && M[p.id].from && !SP.knows(p.id) && !SP.dev()) return out(false, 'unknown');
+    const st = {};
+    Object.keys(s.inv).forEach(function (k) {
+      const x = SP.parseKey(k);
+      if (!x || x.rate || x.crit || (M[x.id].from && x.id !== p.id)) return;
+      const n = SP.spareCount(k);
+      if (n > 0) st[k] = n;
     });
-    return best;
-  }
-  /* Schritte, um die Waffe id auf Stufe lvl zu beschaffen: [] wenn (take) ein freies Exemplar da ist, sonst die nötigen
-     Fusionen [{ id, a, b }, …] in Reihenfolge; null = geht nicht. used zählt verplante Exemplare je Schlüssel. */
-  function steps(id, lvl, used, take) {
-    if (take) {
-      const k = freeKey(id, lvl, used);
-      if (k) { used[k] = (used[k] || 0) + 1; return { key: k, steps: [] }; }
-    }
-    const rs = SP.fusionRoutes(id);
-    for (let i = 0; i < rs.length; i++) {
-      const u = Object.assign({}, used), x = steps(rs[i][0], lvl, u, true), y = x && steps(rs[i][1], lvl, u, true);
-      if (!y) continue;
-      Object.keys(u).forEach(function (k) { used[k] = u[k]; });
-      return { key: SP.key(id, lvl), steps: x.steps.concat(y.steps, [{ id: id, a: x.key, b: y.key }]) };
-    }
-    return null;
-  }
-  /* Bauplan für das Rezept rid auf Stufe lvl: Liste der Fusionsschritte oder null. */
-  SP.recipePlan = function (rid, lvl) {
-    if (!SP.recipeOf(rid) || !(lvl >= 1 && lvl <= SP.WEAPON_MAX_LVL)) return null;
-    const r = steps(rid, lvl, {}, false);
-    return r ? r.steps : null;
+    /* das Exemplar, das aufsteigt, ist nicht seine eigene Zutat */
+    if (raise && st[t.raise] > 0 && !(t.slot >= 0 && s.slots[t.slot] === t.raise)) st[t.raise]--;
+    const lower = function (id, lvl, c) { for (let l = lvl - 1; l >= 1; l--) if (c.st[SP.key(id, l)] > 0) return true; return false; };
+    const copy = function (c) { return { st: Object.assign({}, c.st), uses: Object.assign({}, c.uses), buys: Object.assign({}, c.buys), price: c.price, why: '' }; };
+    const get = function (id, lvl, c) {
+      const k = SP.key(id, lvl), d = M[id];
+      if (c.st[k] > 0) { c.st[k]--; c.uses[k] = (c.uses[k] || 0) + 1; return true; }
+      if (lvl > 1 && lower(id, lvl, c)) return get(id, lvl - 1, c) && get(id, lvl - 1, c);
+      if (!d.from) {
+        if (!open) { c.why = 'closed'; return false; }
+        if (d.unlock > done) { c.why = 'locked'; return false; }
+        const n = Math.pow(2, lvl - 1);
+        c.buys[id] = (c.buys[id] || 0) + n; c.price += n * d.price;
+        return true;
+      }
+      let best = null, why = '';
+      SP.fusionRoutes(id).forEach(function (r) {
+        const x = copy(c);
+        if (get(r[0], lvl, x) && get(r[1], lvl, x)) { if (!best || x.price < best.price) best = x; } else why = why || x.why;
+      });
+      if (!best) { c.why = why || 'none'; return false; }
+      c.st = best.st; c.uses = best.uses; c.buys = best.buys; c.price = best.price;
+      return true;
+    };
+    const c = { st: st, uses: {}, buys: {}, price: 0, why: '' };
+    const key = raise ? SP.key(p.id, p.lvl + 1, p.rate, p.crit) : SP.key(p.id, p.lvl);
+    if (!raise) delete c.st[key];   // gebaut wird ein neues Exemplar – ein vorhandenes ist keine Zutat
+    if (!get(p.id, p.lvl, c)) return out(false, c.why || 'none', c, key);
+    if (s.credits < c.price) return out(false, 'credits', c, key);
+    return out(true, '', c, key);
   };
-  /* Stufen, auf denen sich das Rezept gerade aus dem Lager bauen lässt (aufsteigend). */
-  SP.recipeBuildLevels = function (rid) {
-    const out = [];
-    for (let l = 1; l <= SP.WEAPON_MAX_LVL; l++) if (SP.recipePlan(rid, l)) out.push(l);
-    return out;
-  };
-  /* Führt den Bauplan aus. Liefert den Schlüssel der gebauten Waffe oder false. */
-  SP.buildRecipe = function (rid, lvl) {
-    const plan = SP.recipePlan(rid, lvl);
-    if (!plan) return false;
-    let k = false;
-    for (let i = 0; i < plan.length; i++) {
-      k = SP.fuse(plan[i].id, lvl, plan[i].a, plan[i].b);
-      if (!k) return false;
+  /* Führt ein Angebot aus (ohne Prüfung und ohne Speichern – das macht SP.act.build). Liefert den Schlüssel des Ergebnisses. */
+  SP.fulfil = function (t, q) {
+    const s = SP.save;
+    s.credits -= q.price;
+    if (t.up) {
+      if (q.buys.length) s.ups[t.up]++;
+      return SP.applyUp(t.key, t.up, t.slot);
     }
-    return k;
+    q.uses.forEach(function (u) { for (let i = 0; i < u.n; i++) SP.invRemove(u.key); });
+    return t.raise ? SP.raise(t.raise, t.slot) : SP.invAdd(SP.parseKey(t.make).id, SP.parseKey(t.make).lvl, 1);
   };
 
   /* ---------- Angebot des Händlers ----------

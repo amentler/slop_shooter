@@ -7,6 +7,7 @@
           'unknown' – Rezept nicht bekannt   'known' – Rezept schon bekannt   'nooffer' – nicht im Angebot des Händlers
           'last'    – die letzte Waffe wird nicht verkauft
           'solo'    – diese Waffe lässt sich nie fusionieren (Begründung als text, siehe SP.combine)
+          'closed'  – der Händler ist nicht erreichbar (SP.shopOpen)
           'leicht'  – die Waffe passt nicht in diese Fassung: leichte Fassungen tragen keine aufladende Waffe */
 (function () {
   'use strict';
@@ -161,20 +162,21 @@
     if (!nk) return no('none');
     return done({ key: nk, id: c.id, lvl: c.lvl, kind: c.kind, fresh: fresh });
   };
-  /* Baut ein bekanntes Rezept aus freien Exemplaren des Lagers; ohne lvl auf der niedrigsten Stufe, die geht.
-     why: 'unknown' – Rezept nicht bekannt (im Entwicklermodus erlaubt), 'none' – Zutaten fehlen. */
-  A.buildRecipe = function (rid, lvl) {
-    if (!SP.recipeOf(rid)) return no('nofusion');
-    if (!SP.knows(rid) && !SP.dev()) return no('unknown');
-    if (!lvl) lvl = SP.recipeBuildLevels(rid)[0];
-    const nk = lvl ? SP.buildRecipe(rid, lvl) : false;
-    return nk ? done({ key: nk, id: rid, lvl: lvl }) : no('none');
+  /* Baut, hebt oder rüstet auf, was SP.quote(t) anbietet – genau dieses Angebot, unteilbar: Zutaten aus dem Lager,
+     Fehlendes vom Händler, eine Abbuchung. t und why siehe SP.quote. Liefert { key, price, uses, buys }. */
+  A.build = function (t) {
+    const q = SP.quote(t);
+    if (!q.ok) return { ok: false, why: q.why, price: q.price };
+    const fresh = !!(t.make && SP.recipeOf(SP.parseKey(t.make).id) && !SP.knows(SP.parseKey(t.make).id));
+    const nk = SP.fulfil(t, q);
+    return done({ key: nk, price: q.price, uses: q.uses, buys: q.buys, fresh: fresh });
   };
   /* Kauft ein Rezept aus dem Angebot des Händlers zum Festpreis; das Angebot rückt sofort nach.
      why: 'known' – schon bekannt, 'nooffer' – steht nicht im Angebot, 'credits'. */
   A.buyRecipe = function (rid) {
     if (!SP.recipeOf(rid)) return no('none');
     if (SP.knows(rid)) return no('known');
+    if (!SP.shopOpen()) return no('closed');
     if (SP.offer().indexOf(rid) < 0) return no('nooffer');
     return buy(SP.RECIPE_PRICE, function () { SP.learn(rid); SP.offer(); }, { id: rid });
   };
@@ -200,6 +202,7 @@
     const s = SP.save;
     n = Math.floor(+n || 1);
     if (!(n >= 1)) return no('none');
+    if (!SP.shopOpen()) return no('closed');
     if (has(SP.WUP, key)) {
       if (s.ups[key] < n) return no('none');
       s.ups[key] -= n;

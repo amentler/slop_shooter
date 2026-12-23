@@ -1,6 +1,6 @@
-/* Werkstatt als Dock: Aufteilung (schmal, mittel, breit), Kennzahlen, Reiter Lager / Werkbank / Händler, Detailblatt,
-   Ziehen-und-Ablegen und die Aktionen dazu. Die Schiffsbucht mit den Fassungen zeichnet dock.js; Werkbank, Rezeptbuch,
-   Rezept-Regal und Verkauf stehen in bench.js (SP.ui.bench) und werden hier nur eingebunden. */
+/* Werkstatt als Dock: Aufteilung (schmal, mittel, breit), Kennzahlen, Reiter Lager / Händler, Detailblatt,
+   Ziehen-und-Ablegen und die Aktionen dazu. Die Schiffsbucht mit den Fassungen zeichnet dock.js; der Händler (Kaufen,
+   Werkbank, Rezepte, Verkauf) steht in bench.js (SP.ui.bench) und wird hier nur eingebunden. */
 (function () {
   'use strict';
   const SP = window.SP, UI = SP.ui, H = UI.h, D = UI.dock;
@@ -10,7 +10,7 @@
   let tab = 'lager';    // offener Reiter
   let shownMode = '';   // Aufteilung, mit der zuletzt gezeichnet wurde
   let shipsOpen = false;   // Leiste der besessenen Schiffe in der Bucht ist aufgeklappt
-  const TABS = { lager: 'Lager', werkbank: 'Werkbank', haendler: 'Händler' };
+  const TABS = { lager: 'Lager', haendler: 'Händler' };
   const FORMS = { bullet: 'Projektil', orb: 'Energieblase', flame: 'Flammen', beam: 'Strahl' };
   /* Credits und Preise: große Zahlen über SP.util.fmt, sobald es das gibt. */
   function fmt(n) { return SP.util && SP.util.fmt ? SP.util.fmt(n) : n; }
@@ -119,7 +119,8 @@
         if (SP.hasCopilot()) acts += btn('equipCo', k, 'An Co-Pilot');
       }
       if (selSlot >= 0) acts += btn(inCo ? 'clearCo' : 'clearSlot', selSlot, 'Ablegen');
-      if (p.lvl < SP.WEAPON_MAX_LVL) acts += btn('merge', k, '2 → Stufe ' + (p.lvl + 1), '', !SP.canMerge(k));
+      const qr = p.lvl < SP.WEAPON_MAX_LVL ? SP.quote({ raise: k, slot: selSlot }) : null;
+      if (qr) acts += btn('raiseW', k, 'Stufe ' + (p.lvl + 1) + ' · ' + (qr.price ? cr(qr.price) : qr.ok ? 'aus dem Lager' : 'geht nicht'), free > 0 ? '' : 'pri', !qr.ok);
       if (p.lvl > 1) acts += btn('split', k, 'Teilen → 2× Stufe ' + (p.lvl - 1));
       if (r) acts += btn('unfuse', k, 'Zerlegen');
       acts += btn('benchPut', k, 'Auf die Werkbank') + btn('sellW', k, 'Verkaufen ' + cr(SP.sellValue(k)));
@@ -127,11 +128,11 @@
         const x = SP.WUP[u], have = p[u];
         return '<div class="uprow"><b style="color:' + esc(x.color) + '">' + x.short + ' ' + have + '/' + SP.WUP_MAX + '</b><span class="dim">' +
           (u === 'rate' ? '+' + Math.round(x.per * have * 100) + ' % Schussfrequenz und Hitze' : '+' + Math.round(x.per * have * 100) + ' % Krit-Chance') + '</span>' +
-          btn('upAdd', u + '|' + k, '+ einbauen (' + s.ups[u] + ')', '', !SP.canUp(k, u)) + btn('upDel', u + '|' + k, '− ausbauen', '', have < 1) + '</div>';
+          btn('upAdd', u + '|' + k, s.ups[u] > 0 || have >= SP.WUP_MAX ? '+ einbauen (' + s.ups[u] + ')' : '+ kaufen ' + cr(SP.upPrice(u, have)), '', !SP.quote({ up: u, key: k, slot: selSlot }).ok) + btn('upDel', u + '|' + k, '− ausbauen', '', have < 1) + '</div>';
       };
       return open(d.color) + '<h3>' + d.name + ' <span class="lv">Stufe ' + p.lvl + '</span> <span class="cnt">× ' + n + '</span></h3>' +
         '<p class="dim">' + (place ? '<b class="where">' + place + '</b>' + (inCo ? ' (Werte mit Co-Pilot-Bonus)' : mf !== 1 ? ' (Werte mit Platzbonus ' + D.mul(mf) + ')' : '') + ' · ' : '') + (free < n ? (n - free) + ' ausgerüstet · ' : '') + weaponLine(k, st, inCo, mf) + '</p>' +
-        '<div class="btns">' + acts + '</div>' + (selSlot >= 0 ? wcoolRow(selSlot) : '') + upRow('rate') + upRow('crit') + '<p>' + d.desc + '</p>' +
+        '<div class="btns">' + acts + '</div>' + (qr ? raiseHtml(k, qr, st, inCo, mf) : '') + (selSlot >= 0 ? wcoolRow(selSlot) : '') + upRow('rate') + upRow('crit') + '<p>' + d.desc + '</p>' +
         (r ? '<p class="dim">Zerlegen ergibt: ' + SP.MODULES[r[0]].name + ' + ' + SP.MODULES[r[1]].name + ' (je Stufe ' + p.lvl + ')</p>' : '') +
         '<p class="dim">Krit ' + Math.round(w.crit * 100) + ' % · Hitze je Schuss ' + num(w.heatShot, 1) + '. Beim Verschmelzen, Teilen, Fusionieren und Zerlegen wandern eingebaute Upgrades zurück ins Lager. ' +
         'Steckt die verbrauchte Waffe in einer Fassung, übernimmt das Ergebnis diese Fassung; nur beim Zerlegen wird sie leer.</p></div>';
@@ -144,6 +145,12 @@
         ' Jede Waffe feuert im Flug von ihrer Fassung in deren Richtung.</p>' + wcoolRow(selSlot) + '</div>';
     }
     return '<p class="dim detail none" id="ws-detail">Nichts ausgewählt – eine Fassung, eine Waffe oder ein Upgrade antippen.</p>';
+  }
+  /* Vorschau zum Knopf „Stufe n+1": neue Werte, und was dafür aus dem Lager kommt bzw. gekauft wird. */
+  function raiseHtml(k, q, st, co, mf) {
+    const cm = (co ? st.coDmg || 1 : 1) * (mf || 1), a = SP.buildWeapon(k, st), b = SP.buildWeapon(q.key, st);
+    return '<p class="dim raise"><b>Stufe ' + SP.parseKey(q.key).lvl + ':</b> Schaden ' + num(a.dmg * cm, 1) + ' → <b>' + num(b.dmg * cm, 1) + '</b> · DPS ' + num(a.dps * cm) + ' → <b>' + num(b.dps * cm) + '</b> · Hitze ' + num(a.heat, 1) + ' → <b>' + num(b.heat, 1) + '</b>/s<br>' +
+      UI.bench.quoteText(q) + '</p>';
   }
   /* Kennzahlenzeile über dem Schiff; antippen zeigt die Langfassung im Detailblatt. */
   function statsHtml(st, ws) {
@@ -174,28 +181,26 @@
         return '<button class="tile up' + (sel === 'u|' + u ? ' sel' : '') + (n ? '' : ' none') + '" style="--tint:' + esc(d.color) + '" data-act="selU" data-arg="' + esc(u) + '"' + (n ? ' data-drag="u|' + esc(u) + '"' : '') + ' title="' + esc(d.name) + '">' +
           '<canvas class="uicon" data-u="' + esc(u) + '" width="96" height="96"></canvas><span class="t-n">×' + n + '</span><span class="t-name">' + d.short + '</span></button>';
       }).join('') + '</div>' +
-      '<p class="dim small hint">Ziehen oder antippen: Waffe auf <b>Fassung</b> = ausrüsten · auf <b>gleiche Waffe</b> = nächste Stufe · auf <b>andere Waffe</b> = kombinieren wie an der Werkbank · <b>Upgrade</b> auf Waffe = einbauen.' +
+      '<p class="dim small hint">Ziehen oder antippen: Waffe auf <b>Fassung</b> = ausrüsten · auf <b>gleiche Waffe</b> = nächste Stufe · auf <b>andere Waffe</b> = kombinieren wie an der Werkbank · <b>Upgrade</b> auf Waffe = einbauen. Waffe antippen: Stufe und Upgrades lassen sich dort direkt kaufen.' +
       ' Am Touchscreen zum Ziehen kurz gedrückt halten.</p>';
   }
   /* Händler: Basiswaffen kaufen */
   function haendlerHtml() {
     const s = SP.save, done = SP.completedCount();
-    return '<p class="dim small hint">Basiswaffen, immer Stufe 1. Im Flug droppen dieselben Waffen, ab Mission 3 auch auf höheren Stufen (je Mission eine Stufe mehr).</p><div class="inv">' +
+    return '<div class="inv">' +
       Object.keys(SP.MODULES).filter(function (id) { return !SP.MODULES[id].from; }).map(function (id) {
         const d = SP.MODULES[id], locked = d.unlock > done;
         return '<button class="tile shop' + (locked ? ' none' : '') + '" style="--tint:' + esc(d.color) + '" data-act="buyW" data-arg="' + esc(id) + '"' + (locked || s.credits < d.price ? ' disabled' : '') + ' title="' + esc(d.desc) + '">' +
           '<canvas class="wicon" data-k="' + esc(id) + ':1" width="96" height="96"></canvas>' + tname(d.name) + '<span class="t-price">' + (locked ? 'nach Mission ' + d.unlock : cr(d.price)) + '</span></button>';
-      }).join('') + '</div>';
+      }).join('') + '</div><p class="dim small hint">Basiswaffen, immer Stufe 1. Im Flug droppen dieselben Waffen, ab Mission 3 auch auf höheren Stufen (je Mission eine Stufe mehr).</p>';
   }
-  /* Werkbank mit Rezeptbuch: js/ui/bench.js */
-  function werkbankHtml() { return UI.bench.html(shownMode); }
   UI.views.werkstatt = function () {
     const s = SP.save, st = SP.shipStats(s.ship), ws = SP.shipLoadout(st), m = shownMode = mode();
     tidySel(); UI.bench.tidy();
     let count = 0;
     Object.keys(s.inv).forEach(function (k) { count += s.inv[k]; });
     Object.keys(s.ups).forEach(function (u) { count += s.ups[u]; });
-    const open = m === 'wide' && tab === 'lager' ? 'werkbank' : tab;   // breit ist das Lager immer zu sehen, der Reiter entfällt
+    const open = m === 'wide' && tab === 'lager' ? 'haendler' : tab;   // breit ist das Lager immer zu sehen, der Reiter entfällt
     const pane = function (name, html) {
       return '<div class="dock-pane p-' + name + (name === open || (m === 'wide' && name === 'lager') ? ' on' : '') + '"' + (name === 'lager' ? ' data-drop="inv"' : '') + '>' + html + '</div>';
     };
@@ -203,7 +208,7 @@
       return '<button class="dock-tab' + (t === open ? ' on' : '') + '" role="tab" aria-selected="' + (t === open) + '" data-act="wsTab" data-arg="' + t + '">' + TABS[t] + (t === 'lager' ? ' <span class="cnt">' + count + '</span>' : '') + '</button>';
     }).join('') + '</div>';
     const shipPart = statsHtml(st, ws) + D.html({ selSlot: selSlot, arm: armed(), extra: shipsHtml() });
-    const lager = pane('lager', lagerHtml()), rest = pane('werkbank', werkbankHtml()) + pane('haendler', UI.bench.shopHtml(m, haendlerHtml()));
+    const lager = pane('lager', lagerHtml()), rest = pane('haendler', UI.bench.shopHtml(m, haendlerHtml()));
     if (m === 'wide') {
       return '<div class="dock wide t-' + open + '"><div class="dock-col c-lager"><div class="dock-head">Lager <span class="cnt">' + count + '</span></div>' + lager + '</div>' +
         '<div class="dock-col c-ship">' + shipPart + '</div><div class="dock-col c-side">' + detailHtml() + tabs + rest + '</div></div>';
@@ -289,9 +294,8 @@
   function refuse(why) { toast(D.WHY[why] || 'Passt nicht in diese Fassung'); SP.audio.play('error'); }
   /* Reiter öffnen (auch über den Entwicklerparameter ?tab=). */
   UI.wsTab = function (t) {
-    if (t === 'buch' || t === 'rezepte') { UI.bench.sub('buch'); t = 'werkbank'; } else if (t === 'werkbank') UI.bench.sub('bank');
-    if (t === 'regal' || t === 'verkauf') { UI.bench.shop(t === 'regal' ? 'rezepte' : 'verkauf'); t = 'haendler'; }
-    t = { kaufen: 'haendler' }[t] || t;
+    const part = { werkbank: 'bank', bank: 'bank', kaufen: 'waffen', buch: 'waffen', waffen: 'waffen', regal: 'rezepte', rezepte: 'rezepte', verkauf: 'verkauf' }[t];
+    if (part) { UI.bench.shop(part); t = 'haendler'; }
     if (!SP.has(TABS, t)) return;
     tab = t;
     if (UI.view() === 'werkstatt') UI.render();
@@ -300,7 +304,7 @@
   UI.ws = {
     sel: function () { return sel; }, selSlot: function () { return selSlot; },
     select: function (v) { sel = v; selSlot = -1; },
-    tab: function () { return shownMode === 'wide' && tab === 'lager' ? 'werkbank' : tab; },
+    tab: function () { return shownMode === 'wide' && tab === 'lager' ? 'haendler' : tab; },
     mode: function () { return shownMode || mode(); }
   };
   window.addEventListener('resize', function () {
@@ -431,13 +435,15 @@
     SP.audio.play('merge');
     sel = 'w|' + r.key; toast(SP.MODULES[p.id].name + ' Stufe ' + (p.lvl + 1) + ' hergestellt' + emptied(f));
   }
-  /* Upgrade u in ein Exemplar der Waffe k einbauen; slot = Fassung, deren Exemplar gemeint ist, −1 = ein freies Exemplar. */
-  function addUp(u, k, slot) {
+  /* Upgrade u in ein Exemplar der Waffe k einbauen; slot = Fassung, deren Exemplar gemeint ist, −1 = ein freies Exemplar.
+     Liegt keines im Lager, wird es dabei gekauft (SP.quote) – buy = false verlangt eines aus dem Lager (Ziehen). */
+  function addUp(u, k, slot, buy) {
     const p = SP.parseKey(k);
-    if (!SP.save.ups[u]) { toast('Kein ' + SP.WUP[u].name + ' im Lager'); SP.audio.play('error'); return; }
+    if (!SP.save.ups[u] && !buy) { toast('Kein ' + SP.WUP[u].name + ' im Lager'); SP.audio.play('error'); return; }
     if (p && p[u] >= SP.WUP_MAX) { toast('Diese Waffe hat schon ' + SP.WUP_MAX + ' davon'); SP.audio.play('error'); return; }
-    const hit = slot >= 0 && SP.save.slots[slot] === k, r = SP.act.applyUp(k, u, slot);
-    if (r.ok) { sel = 'w|' + r.key; selSlot = hit ? slot : -1; toast(SP.WUP[u].short + ' in ' + wname(k) + ' eingebaut'); SP.audio.play('install'); }
+    const hit = slot >= 0 && SP.save.slots[slot] === k, r = SP.act.build({ up: u, key: k, slot: slot });
+    if (r.ok) { sel = 'w|' + r.key; selSlot = hit ? slot : -1; toast(SP.WUP[u].short + (r.price ? ' gekauft und' : '') + ' in ' + wname(k) + ' eingebaut' + (r.price ? ' (−◈ ' + fmt(r.price) + ')' : '')); SP.audio.play(r.price ? 'buy' : 'install'); }
+    else { toast(r.why === 'credits' ? 'Nicht genug Credits' : 'Das geht gerade nicht'); SP.audio.play('error'); }
   }
   Object.assign(A, {
     wsTab: function (t) { UI.wsTab(t); },
@@ -475,10 +481,18 @@
     clearSlot: function (i) { SP.act.unequip(+i); },
     clearCo: function () { SP.act.unequip(SP.CO_SLOT); },
     merge: function (k) { mergeKeys(k); },
+    /* Detailblatt „Stufe n+1 · Preis": hebt das gewählte Exemplar; es bleibt in seiner Fassung und behält seine Upgrades */
+    raiseW: function (k) {
+      const p = SP.parseKey(k), hit = selSlot >= 0 && SP.save.slots[selSlot] === k, r = SP.act.build({ raise: k, slot: selSlot });
+      if (!r.ok) { toast(r.why === 'credits' ? 'Nicht genug Credits' : r.why === 'locked' ? 'Die Basiswaffe dafür gibt es beim Händler noch nicht' : 'Das geht gerade nicht'); SP.audio.play('error'); return; }
+      sel = 'w|' + r.key; selSlot = hit ? selSlot : -1;
+      SP.audio.play('merge');
+      toast(SP.MODULES[p.id].name + ' jetzt Stufe ' + (p.lvl + 1) + (r.price ? ' (−◈ ' + fmt(r.price) + ')' : ' – aus dem Lager'));
+    },
     split: function (k) { const r = SP.act.split(k); if (r.ok) { sel = 'w|' + r.key; SP.audio.play('split'); } },
     unfuse: function (k) { const f = filled(); if (SP.act.unfuse(k).ok) { sel = null; toast(wname(k) + ' zerlegt' + emptied(f)); SP.audio.play('split'); } },
     /* Knöpfe im Detailblatt ("upgrade|waffe"): gemeint ist das Exemplar in der gewählten Fassung, ohne gewählte Fassung ein freies. */
-    upAdd: function (arg) { const i = arg.indexOf('|'); addUp(arg.slice(0, i), arg.slice(i + 1), selSlot); },
+    upAdd: function (arg) { const i = arg.indexOf('|'); addUp(arg.slice(0, i), arg.slice(i + 1), selSlot, true); },
     upDel: function (arg) {
       const i = arg.indexOf('|'), k = arg.slice(i + 1), hit = selSlot >= 0 && SP.save.slots[selSlot] === k;
       const r = SP.act.removeUp(k, arg.slice(0, i), selSlot);
