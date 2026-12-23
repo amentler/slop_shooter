@@ -69,15 +69,15 @@
         }).join('');
 
       h += '<h4>Attribute – ' + d.name + '</h4><p class="dim pad">Im Flug eingesammelte Upgrades füllen die Attribute dieses Schiffs dauerhaft, je Upgrade um ' + plural(SP.DROP_PTS, 'Punkt', 'Punkte') + '. ' +
-        'Hier lässt sich jeweils eine ganze Stufe (' + SP.ATTR_PTS + ' Punkte) kaufen. Schaden steigt nur über die Stufe der Waffen.</p>' + SP.ATTRS.map(function (a) {
-        const pts = s.ships[cur].attrs[a.id], l = Math.floor(pts / SP.ATTR_PTS), max = l >= SP.ATTR_MAX, cost = max ? 0 : SP.attrCost(l);
+        'Hier lässt sich jeweils eine ganze Stufe (' + SP.ATTR_PTS + ' Punkte) kaufen. Schaden steigt nur über die Stufe der Waffen.</p>' + SP.ATTRS.filter(function (a) { return SP.attrMax(cur, a.id) > 0; }).map(function (a) {
+        const pts = s.ships[cur].attrs[a.id], l = Math.floor(pts / SP.ATTR_PTS), top = SP.attrMax(cur, a.id), max = l >= top, cost = max ? 0 : SP.attrCost(l);
         let pips = '';
-        for (let i = 0; i < SP.ATTR_MAX; i++) {
+        for (let i = 0; i < Math.max(top, Math.ceil(pts / SP.ATTR_PTS)); i++) {
           const fill = Math.max(0, Math.min(1, pts / SP.ATTR_PTS - i));
           pips += '<i class="' + (fill >= 1 ? 'on' : '') + '">' + (fill > 0 && fill < 1 ? '<u style="width:' + Math.round(fill * 100) + '%"></u>' : '') + '</i>';
         }
         return '<div class="row"><div class="grow"><b>' + a.name + '</b><span class="pips">' + pips + '</span><p class="dim">' + a.unit + ' je Stufe' + (a.note ? ' (' + a.note + ')' : '') + (amp(a.id) ? ' · mit Zusatzgeräten <b>' + (a.id === 'cd' ? '−' : '+') + pct(a.per * (1 + amp(a.id))) + ' %</b>' : '') + ' · ' +
-          pts + '/' + SP.ATTR_MAX * SP.ATTR_PTS + ' Punkte</p></div>' +
+          pts + '/' + top * SP.ATTR_PTS + ' Punkte</p></div>' +
           (max ? '<span class="ok">Max</span>' : btn('upAttr', a.id, cr(cost), '', s.credits < cost)) + '</div>';
       }).join('');
       return h;

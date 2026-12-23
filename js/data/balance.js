@@ -5,8 +5,8 @@
   const SP = window.SP;
 
   /* ---------- Schiffsattribute ---------- */
-  /* Jedes Attribut hat 10 Stufen zu je 3 Punkten. Ein eingesammeltes Upgrade gibt dauerhaft DROP_PTS Punkte,
-     ein Kauf im Hangar eine ganze Stufe. Die Wirkung steigt mit jedem Punkt (per = Wirkung je Stufe).
+  /* Jedes Attribut hat höchstens ATTR_MAX Stufen zu je 3 Punkten; wie viele davon ein Schiff nutzen kann, sagt attrMax in
+     SHIPS. Ein eingesammeltes Upgrade gibt dauerhaft DROP_PTS Punkte, ein Kauf im Hangar eine ganze Stufe. Die Wirkung steigt mit jedem Punkt (per = Wirkung je Stufe).
      Schaden ist kein Attribut: er steigt nur über die Stufe der Waffe.                                 */
   SP.ATTR_MAX = 10;
   SP.ATTR_PTS = 3;
@@ -107,7 +107,10 @@
 
   /* Tempofaktor für die Bewegung aller normalen Gegner (jede Bewegungsart, auch Seitwärts- und Sturzflug). Gilt nicht für
      Bosse, Gegnergeschosse und Gelände (Meteoriten, Geschütze); Schussfolgen und Zündzeiten bleiben unverändert. */
-  SP.ENEMY_SPEED = 1.05;
+  SP.ENEMY_SPEED = 1.2;
+  /* Tempofaktor für jedes Gegnergeschoss (Gegner, Geschütze, Minen, Bosse); wirkt an einer Stelle, in sys.eShot. Schussfolgen,
+     Lücken in den Mustern und Vorwarnzeiten bleiben unverändert; die Lanzen des Erebos sind Strahlen ohne Flugzeit. */
+  SP.ENEMY_SHOT_SPEED = 1.25;
 
   /* ---------- Waffenstufen, Hitze, Waffen-Upgrades ----------
      Stufen: zwei gleiche Waffen gleicher Stufe ergeben eine der nächsten Stufe (bis WEAPON_MAX_LVL),
@@ -140,13 +143,21 @@
      wing:  dauerhafter Wingman (bis WING_MAX, gilt für alle Schiffe).
      reflekt: Reflexionsschild, nur für per Sekunden.  w = Häufigkeit.                          */
   SP.DROP_EVERY = [10, 15];   // Sekunden zwischen zwei Drops
+  /* Kleine Upgrades (Attribut-Drops) haben einen eigenen, schnelleren Takt: every = Sekunden zwischen zwei Drops, boss = Zahl
+     beim Abschuss eines Bosses. Volle Attribute fallen nicht mehr; ist alles voll, wird daraus mit up ein Waffen-Upgrade,
+     sonst eine größere Münze vom Grundwert coin (× creditMul der Mission) – so liegt auch mit vollem Schiff alle paar
+     Sekunden etwas Lohnendes im Feld. Fällt after Sekunden nach Ablauf kein Gegner, kommt der Drop von oben. */
+  SP.SMALL_DROP = { every: [4, 6], after: 2, boss: 3, up: 0.35, coin: 20 };
   /* Credits fallen als Münzen und Kristalle (alles Credits, keine zweite Währung). Ein Abschuss ist
      credits × creditMul der Mission wert, gerundet auf round, und fällt in wenigen Objekten: je per Grundwert (credits des
      Gegners) eines, höchstens most – kleine Gegner 1, mittlere 2, dicke 3–5. Der Wert verteilt sich gleichmäßig.
      Ein Boss lässt boss Objekte fallen; eines davon ist das Hauptstück mit dem Anteil bossCore seines Werts.
      Liegen schon max Objekte im Bild, fällt ein Abschuss als ein einziges Objekt.
+     Jeder Abschuss durch den Spieler lässt mindestens ein Objekt im Wert von round fallen. Nachwuchs (Scherben, Minen,
+     Drohnen aus Trägern, vom Boss gerufene Gegner) zählt unabhängig vom Typ nur mit dem Grundwert brood: ein Kleinstbetrag,
+     damit Warten auf Nachschub keine Geldquelle ist. margin = Mindestabstand der Objekte zum Rand und zu Gangwänden.
      kinds: Aussehen nach dem Wert des einzelnen Objekts (min = ab diesem Wert), r = Radius im Flug. */
-  SP.COINS = { round: 5, per: 12, most: 5, boss: 16, bossCore: 0.5, max: 40, kinds: [
+  SP.COINS = { round: 5, per: 12, most: 5, boss: 16, bossCore: 0.5, max: 40, brood: 1, margin: 8, kinds: [
     { id: 'klein',    name: 'Kleine Münze',   min: 0,      r: 3.6, color: '#e0a868' },
     { id: 'muenze',   name: 'Münze',          min: 100,    r: 4.8, color: '#ffd84d' },
     { id: 'gold',     name: 'Goldmünze',      min: 500,    r: 6.4, color: '#ffb020' },
@@ -156,7 +167,7 @@
   ] };
   SP.coinKind = function (v) { const k = SP.COINS.kinds; let i = k.length - 1; while (i > 0 && v < k[i].min) i--; return i; };   // Index in COINS.kinds
 
-  SP.DROP_PTS = 2;            // Attributpunkte je eingesammeltem Attribut-Drop
+  SP.DROP_PTS = 3;            // Attributpunkte je eingesammeltem Attribut-Drop: genau eine Stufe
   SP.WING_MAX = 4;
   SP.PICKUPS = {
     rate:    { name: 'Feuerrate-Upgrade',  sym: 'F', color: '#ffe066', item: 'rate',   w: 3 },
@@ -165,6 +176,7 @@
     agile:   { name: 'Wendigkeit +',       sym: 'A', color: '#c8ff4d', attr: 'agile',  w: 2 },
     cd:      { name: 'Skill-Abklingzeit −', sym: 'C', color: '#c9a6ff', attr: 'cd',     w: 2 },
     shield:  { name: 'Schild +',           sym: 'S', color: '#4dd8ff', attr: 'shield', w: 3 },
+    regen:   { name: 'Schildregeneration +', sym: 'G', color: '#8fb8ff', attr: 'regen', w: 2 },
     hull:    { name: 'Hülle +',            sym: 'P', color: '#ffd27a', attr: 'hull',   w: 2 },
     cool:    { name: 'Kühlung +',          sym: 'H', color: '#7df9ff', attr: 'cool',   w: 2 },
     energy:  { name: 'Energie +',          sym: 'E', color: '#b98cff', attr: 'energy', w: 2 },

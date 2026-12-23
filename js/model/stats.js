@@ -6,9 +6,17 @@
   const EQ = SP.EQ_KINDS, CO = SP.CO_SLOT;
 
   /* ---------- Schiffswerte ---------- */
-  /* Attributpunkte eines Schiffs; extra = zusätzliche Punkte (nur Testgelände). */
+  /* Obergrenze eines Attributs in Stufen: attrMax des Schiffs, sonst ATTR_MAX. Mit Kennung attr: 0 für die Abklingzeit bei
+     Schiffen ohne Fähigkeit (dort hätte sie keine Wirkung und wird weder angeboten noch fallen gelassen). */
+  SP.attrMax = function (shipId, attr) {
+    const d = SP.SHIPS[shipId];
+    return attr === 'cd' && !d.skill ? 0 : Math.min(SP.ATTR_MAX, d.attrMax || SP.ATTR_MAX);
+  };
+  /* Attributpunkte eines Schiffs; extra = zusätzliche Punkte (nur Testgelände, höchstens bis attrMax). Punkte alter
+     Spielstände über attrMax wirken weiter, höchstens ATTR_MAX Stufen. */
   SP.attrPoints = function (shipId, attr, extra) {
-    return Math.min(ATTR_CAP, SP.save.ships[shipId].attrs[attr] + ((extra && extra[attr]) || 0));
+    const have = Math.min(ATTR_CAP, SP.save.ships[shipId].attrs[attr]), more = (extra && extra[attr]) || 0;
+    return more ? Math.max(have, Math.min(SP.attrMax(shipId, attr) * SP.ATTR_PTS, have + more)) : have;
   };
 
   /* Welches Attribut verstärkt das Zusatzgerät der Art kind im Platz slot? (attrs = je Platz verschieden, sonst attr) */

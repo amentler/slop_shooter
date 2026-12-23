@@ -25,7 +25,8 @@
      von COINS.round, der Rest liegt im letzten Objekt; beim Boss trägt das erste Objekt (Hauptstück) den Anteil bossCore. */
   function dropCoins(x, y, total, base, boss) {
     const S = G.S, C = SP.COINS, q = C.round;
-    if (total <= 0) return;
+    if (total <= 0) return;   // nur im Testgelände: dort gibt es keine Credits
+    y = Math.max(C.margin, Math.min(V.H - V.bot, y)); x = sys.freeX(x, y, C.margin);   // nie außerhalb des Bildes oder in einer Gangwand
     let n = boss ? C.boss : Math.max(1, Math.min(C.most, Math.round(base / C.per)));
     if (!boss && S.coins.length + n > C.max) n = 1;
     let rest = total;
@@ -42,10 +43,13 @@
     if (e.dead) return;
     e.dead = true; flushDmg(e);
     SP.audio.play(e.boss ? 'bossBoom' : e.r >= 18 ? 'boomBig' : 'boom');
-    const q = SP.COINS.round, c = e.boss ? (S.test ? 0 : e.def.credits) : Math.round(e.def.credits * S.L.creditMul / q) * q;   // Boss: fester Betrag ohne Missionsfaktor (im Testgelände nichts)
-    dropCoins(e.x, e.y, c, e.def.credits, e.boss); S.kills++;
+    const q = SP.COINS.round, base = e.brood ? Math.min(SP.COINS.brood, e.def.credits) : e.def.credits;
+    const c = S.test ? 0 : e.boss ? base : Math.max(q, Math.round(base * S.L.creditMul / q) * q);   // Boss: fester Betrag ohne Missionsfaktor; jeder andere Abschuss mindestens eine kleine Münze (im Testgelände nichts)
+    dropCoins(e.x, e.y, c, base, e.boss); S.kills++;
 
     if (!e.boss && S.dropT <= 0 && e.y > 20 && e.y < V.H - 120) dropPickup(e.x, e.y);
+    else if (!e.boss && S.smallT <= 0 && e.y > 20 && e.y < V.H - 120) dropSmall(e.x, e.y);
+    if (e.boss && !S.test) for (let i = 0; i < SP.SMALL_DROP.boss; i++) dropSmall(e.x + (i - 1) * 40, e.y);
     if (e.boss) {
       FX.bossBoom(e.x, e.y, e.def.color);
       S.shake = 16; S.boss = null; S.eb.length = 0;
@@ -67,16 +71,29 @@
       S.pickups.push({ type: 'weapon', w: SP.rollWeaponDrop(S.test ? 1 : S.idx + 1), x: x, y: y, t: 0 });
       return;
     }
-    const ids = Object.keys(SP.PICKUPS).filter(function (k) {
-      const d = SP.PICKUPS[k];
-      if (d.attr) return SP.attrPoints(S.shipId, d.attr, S.extra) < SP.ATTR_MAX * SP.ATTR_PTS;
-      return k !== 'wing' || S.wings.length < SP.WING_MAX;
-    });
-    let sum = 0, pick = ids[0];
+    const k = pickKind(Object.keys(SP.PICKUPS).filter(function (k) { return k !== 'wing' || S.wings.length < SP.WING_MAX; }));
+    if (SP.PICKUPS[k].attr) dropSmall(x, y); else S.pickups.push({ type: k, x: x, y: y, t: 0 });
+  }
+  function pickKind(ids) {   // zufällige Art aus ids nach Häufigkeit w
+    let sum = 0;
     ids.forEach(function (k) { sum += SP.PICKUPS[k].w; });
     let r = SP.rng() * sum;
-    for (const k of ids) { r -= SP.PICKUPS[k].w; if (r <= 0) { pick = k; break; } }
-    S.pickups.push({ type: pick, x: x, y: y, t: 0 });
+    for (const k of ids) { r -= SP.PICKUPS[k].w; if (r <= 0) return k; }
+    return ids[0];
+  }
+  /* Kleines Upgrade: ein Attribut, das am geflogenen Schiff noch nicht voll ist (was schon im Bild liegt, zählt mit).
+     Ist alles voll, fällt stattdessen ein Waffen-Upgrade oder eine Münze (SP.SMALL_DROP). */
+  function dropSmall(x, y) {
+    const S = G.S, D = SP.SMALL_DROP;
+    x = Math.max(20, Math.min(W - 20, x));
+    S.smallT = rand(D.every[0], D.every[1]);
+    const open = Object.keys(SP.PICKUPS).filter(function (k) {
+      const a = SP.PICKUPS[k].attr;
+      return a && SP.attrPoints(S.shipId, a, S.extra) + SP.DROP_PTS * S.pickups.filter(function (u) { return u.type === k; }).length < SP.attrMax(S.shipId, a) * SP.ATTR_PTS;
+    });
+    if (open.length) S.pickups.push({ type: pickKind(open), x: x, y: y, t: 0 });
+    else if (SP.rng() < D.up) S.pickups.push({ type: pickKind(['rate', 'crit']), x: x, y: y, t: 0 });
+    else dropCoins(x, y, Math.round(D.coin * S.L.creditMul / SP.COINS.round) * SP.COINS.round, SP.COINS.per);   // ein Objekt
   }
   /* Schreibt ein Fundstück im Spielstand gut und hält es für die Abrechnung fest (S.found: Name -> Anzahl bzw. Attributpunkte).
      Einzige Stelle dafür: beim Einsammeln und nach dem Sieg für alles, was noch im Bild ist (finish in core.js). */
@@ -117,9 +134,11 @@
       return;
     }
     if (d.attr) { // dauerhafte Verbesserung des Schiffs (im Testgelände nur für diesen Durchlauf)
+      const hull0 = S.st.hull;
       if (S.test) S.extra[d.attr] = (S.extra[d.attr] || 0) + SP.DROP_PTS;
       else keepPickup(type);
       refreshStats();
+      if (!p.dead) p.hull += S.st.hull - hull0;   // mehr Hüllenpunkte wirken sofort
       if (type === 'shield') p.shield = S.maxShield;
       if (type === 'cd') p.cd *= 0.5;
       if (type === 'energy') p.energy = S.st.energyCap;
@@ -394,6 +413,8 @@
     const S = G.S;
     S.dropT -= dt;
     if (S.dropT < -4 && !S.over) dropPickup(rand(40, W - 40), -20);
+    S.smallT -= dt;
+    if (S.smallT < -SP.SMALL_DROP.after && !S.over && !S.test) dropSmall(rand(40, W - 40), -20);
   }
   function updatePlayer(dt) {
     const S = G.S, p = S.p, st = S.st, keys = sys.keys;
@@ -521,7 +542,7 @@
       const dx = p.x - m.x, dy = p.y - m.y, d2 = dx * dx + dy * dy, reach = st.reach + 60, pull = S.over === 'win' || (!p.dead && d2 < reach * reach);
       if (pull) { const d = Math.sqrt(d2) || 1, v = S.over === 'win' ? 620 : 340; m.x += dx / d * v * dt; m.y += dy / d * v * dt; m.vx = m.vy = 0; }
       else { m.vx *= Math.pow(0.05, dt); m.vy += (60 - m.vy) * Math.min(1, dt * 3); m.x += m.vx * dt; m.y += m.vy * dt; }
-      if (m.x < 8) m.x = 8; else if (m.x > W - 8) m.x = W - 8;
+      m.x = sys.freeX(m.x, m.y, SP.COINS.margin);   // Gangwände schieben Münzen vor sich her: sie bleiben erreichbar
       if (!p.dead && d2 < 24 * 24) { m.dead = true; S.credits += m.v; SP.audio.play('pickUp', { vol: 0.35, k: 1.7 }); }
       else if (m.y > V.H + 20) m.dead = true;
     }
@@ -531,8 +552,9 @@
     for (const u of S.pickups) {
       u.t += dt;
       const dx = p.x - u.x, dy = p.y - u.y, d2 = dx * dx + dy * dy;
-      if (!p.dead && d2 < st.reach * st.reach) { const d = Math.sqrt(d2) || 1; u.x += dx / d * 260 * dt; u.y += dy / d * 260 * dt; }
-      else u.y += 65 * dt;
+      const won = S.over === 'win';   // nach dem Sieg geht auch kein Upgrade verloren
+      if (!p.dead && (won || d2 < st.reach * st.reach)) { const d = Math.sqrt(d2) || 1, v = won ? 620 : 260; u.x += dx / d * v * dt; u.y += dy / d * v * dt; }
+      else { u.y += 65 * dt; u.x = sys.freeX(u.x, u.y, 14); }
       if (!p.dead && d2 < 26 * 26) { u.dead = true; applyPickup(u.type, u.w); }
       else if (u.y > V.H + 30 && S.over !== 'win') u.dead = true;   // nach dem Sieg geht kein Fundstück mehr verloren (finish)
     }

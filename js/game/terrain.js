@@ -93,6 +93,12 @@
     GL = (a[0] + (z[0] - a[0]) * f) * W; GR = W - (a[1] + (z[1] - a[1]) * f) * W;
     return true;
   }
+  /* Nächste Spalte zu x, die auf Höhe y im Feld und zwischen den Gangwänden liegt, m = Abstand zum Rand (Münzen, Drops). */
+  function freeX(x, y, m) {
+    let l = m, r = W - m;
+    for (const b of G.S.ter) if (b.kind === 'gang' && gangEdge(b, y)) { l = Math.max(l, GL + m); r = Math.min(r, GR - m); }
+    return Math.max(l, Math.min(r, x));
+  }
   /* Liegt der Kreis (x, y, r) im Gelände? */
   function terrainHit(x, y, r) {
     const S = G.S;
@@ -163,6 +169,6 @@
   }
 
   G.ROCK_HIT = ROCK_HIT;
-  Object.assign(sys, { initTerrain: initTerrain, terrainBusy: terrainBusy, updateTerrain: updateTerrain, terrainHit: terrainHit, terrainRay: terrainRay,
+  Object.assign(sys, { initTerrain: initTerrain, terrainBusy: terrainBusy, freeX: freeX, updateTerrain: updateTerrain, terrainHit: terrainHit, terrainRay: terrainRay,
     pbTerrain: pbTerrain, ebTerrain: ebTerrain, terrainPush: terrainPush });
 })();

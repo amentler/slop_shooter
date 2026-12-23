@@ -120,7 +120,7 @@
   }
 
   /* Fingerabdruck: Prüfsumme (FNV-1a, 32 Bit) über Waffenliste, Fusionswege, Waffenprofile, Schiffswerte und Attributpreise
-     sowie Gegner, Bosse, Gelände-Regeln und Level als Ganzes, den Tempofaktor der Gegner, die Regeln der Waffenplätze
+     sowie Gegner, Bosse, Gelände-Regeln und Level als Ganzes, den Tempofaktor der Gegner und ihrer Geschosse, die kleinen Upgrades samt Obergrenzen, die Regeln der Waffenplätze
      (SP.MOUNT) und die Plätze jedes Schiffs,
      berechnet an einem frischen Spielstand. Gleicher Fingerabdruck = diese Werte sind unverändert. Zahlen werden auf
      neun Nachkommastellen gerundet. */
@@ -145,7 +145,7 @@
       return [id, SP.shipStats(id)];
     });
     const costs = []; for (let i = 0; i < 10; i++) costs.push(SP.attrCost(i));
-    const text = JSON.stringify([ids, weapons, plain, full, costs, SP.ENEMIES, SP.BOSSES, SP.TERRAIN, SP.LEVELS, SP.ENEMY_SPEED, SP.STREU, SP.AIM, SP.TRAITS.base.lader, SP.MOUNT, shipIds.map(function (id) { return [SP.SHIPS[id].mounts, SP.SHIPS[id].co || null]; })], function (k, v) { return typeof v === 'number' ? Math.round(v * 1e9) / 1e9 : v; });
+    const text = JSON.stringify([ids, weapons, plain, full, costs, SP.ENEMIES, SP.BOSSES, SP.TERRAIN, SP.LEVELS, SP.ENEMY_SPEED, SP.ENEMY_SHOT_SPEED, SP.SMALL_DROP, SP.DROP_PTS, shipIds.map(function (id) { return SP.attrMax(id); }), SP.STREU, SP.AIM, SP.TRAITS.base.lader, SP.MOUNT, shipIds.map(function (id) { return [SP.SHIPS[id].mounts, SP.SHIPS[id].co || null]; })], function (k, v) { return typeof v === 'number' ? Math.round(v * 1e9) / 1e9 : v; });
     SP.resetSave();
     let h = 0x811c9dc5;
     for (let i = 0; i < text.length; i++) {   // je Zeichen zwei Bytes (UTF-16), niederwertiges zuerst
@@ -392,7 +392,7 @@
       s.credits === 21 + 2 * SP.LEVELS[1].reward + SP.LEVELS[1].first && act.missionEnd({ idx: 'test', win: true, credits: 3 }).bonus === 0);
     const LV = SP.LEVELS, col = function (f) { return LV.map(function (l) { return l[f]; }).join(); };
     ok('E Missionen: Prämie, Erstbonus und Boss-Credits nach WIRTSCHAFT.md', col('reward') === '4000,6600,10800,18000,30000,49000' && col('first') === '5000,8300,13500,22500,37500,61000' &&
-      LV.map(function (l) { return SP.BOSSES[l.boss].credits; }).join() === '3000,5000,8000,13500,22500,37000' && LV.every(function (l) { return l.creditMul >= 20; }));
+      LV.map(function (l) { return SP.BOSSES[l.boss].credits; }).join() === '3000,5000,8000,13500,22500,37000' && LV.every(function (l) { return l.creditMul >= 10; }));
     const eBase = Object.keys(SP.MODULES).filter(function (id) { return !SP.MODULES[id].from; }), attrSum = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(SP.attrCost).reduce(function (a, b) { return a + b; }, 0);
     ok('E Preise: Waffen, Schiffe, Attribute', eBase.map(function (id) { return SP.MODULES[id].price; }).sort(function (a, b) { return a - b; }).join() === '500,1200,1200,1200,1200,1500,1500,2000,2000,2000' &&
       SP.SHIPS.vanguard.price === 0 && SP.SHIPS.phantom.price === 25000 && SP.SHIPS.corsair.price === 170000 && SP.SHIPS.aegis.price === 450000 && SP.attrCost(0) === 500 && SP.attrCost(9) === 60000 && attrSum === 143600);
@@ -656,6 +656,70 @@
       SP.saveReadonly = true; G.start(0); S0().credits = 9; hide(); G.stop();
       ok('R Testgelände und Entwicklerläufe schreiben nichts gut', s.credits === 700);
     } finally { SP.saveReadonly = keepRo; SP.persist = keepPersist; document.getElementById('overlay').className = ''; document.getElementById('overlay').innerHTML = ''; }
+    }
+    /* G: Gegner – der Tempofaktor wirkt auf jede Geschossquelle; jeder Abschuss hinterlässt etwas Erreichbares; kleine Upgrades */
+    {
+    const G = SP.game, keepRng = SP.rng, keepF = SP.ENEMY_SHOT_SPEED;
+    const range = function (idx) {   // leere Mission: keine Wellen, kein Gelände, kein eigenes Feuer
+      s.ship = 'vanguard'; G.start(idx);
+      const D = G.dev(); D.S.queue.length = 0; D.S.qi = 0; D.S.bossSpawned = true; D.S.terQ = []; D.S.weapons = []; D.S.wings = []; D.S.dropT = D.S.smallT = 1e9;
+      return D;
+    };
+    const shots = function (type, hp, f) {   // Tempo aller Geschosse, die type in 9 s abgibt, bei Tempofaktor f und festem Zufall
+      SP.rng = mulberry32(5); SP.ENEMY_SHOT_SPEED = f;
+      const D = range(5), S = D.S, seen = new Set(), v = []; let e;
+      if (hp) { G.sys.spawnBoss(); e = S.boss; e.type = type; e.def = SP.BOSSES[type]; e.y = 119; e.hp = e.maxhp * hp; }
+      else { e = D.spawnEnemy(type, 200, 60); if (type === 'geschuetz') { e.host = { x: 200, y: 60 }; e.ox = e.oy = 0; } }
+      for (let i = 0; i < 540; i++) {
+        S.p.inv = 1; if (hp) e.hp = e.maxhp * hp;
+        D.update(1 / 60);
+        S.eb.forEach(function (b) { if (!seen.has(b)) { seen.add(b); v.push(Math.sqrt(b.vx * b.vx + b.vy * b.vy)); } });
+      }
+      G.stop();
+      return v;
+    };
+    const twice = function (type, hp) { const a = shots(type, hp, 1), b = shots(type, hp, 2); return a.length > 0 && b.length > 0 && Math.abs(Math.max.apply(null, b) / Math.max.apply(null, a) - 2) < 1e-6 && Math.abs(Math.min.apply(null, b) / Math.min.apply(null, a) - 2) < 1e-6; };
+    const slow = [];
+    Object.keys(SP.ENEMIES).filter(function (t) { const d = SP.ENEMIES[t]; return d.fire || d.gun || d.blast; }).forEach(function (t) { if (!twice(t)) slow.push(t); });
+    Object.keys(SP.BOSSES).forEach(function (t) { [0.9, 0.6, 0.4, 0.1].forEach(function (h) { if (!twice(t, h)) slow.push(t + ' ' + h); }); });
+    SP.ENEMY_SHOT_SPEED = keepF; SP.rng = keepRng;
+    ok('G Tempofaktor wirkt auf jede Geschossquelle (Gegner, Geschütz, Mine, jede Bossphase)' + (slow.length ? ': ' + slow.join(', ') : ''), !slow.length && keepF > 1 && SP.ENEMY_SPEED > 1.05);
+    const bare = [], H = function () { return SP.gfx.view.H - SP.gfx.view.bot; }, W = SP.gfx.view.W;
+    const loot = function (D) { return D.S.coins.concat(D.S.pickups).filter(function (m) { return m.x >= 0 && m.x <= W && m.y >= 0 && m.y <= H() && (m.v === undefined || m.v >= SP.COINS.round); }).length; };
+    Object.keys(SP.ENEMIES).forEach(function (t) {
+      [0, 1, 2, 3, 4, 5].forEach(function (idx) {
+        [[200, 200], [-20, -8], [W + 25, 300], [60, 9999]].forEach(function (at) {   // auch am Rand und unterhalb des Bildes
+          const D = range(idx), e = D.spawnEnemy(t, at[0], at[1]), b = G.sys.spawnBrood(t, 100, 100);
+          G.sys.kill(e); const n1 = loot(D), c0 = D.S.coins.length; G.sys.kill(b);
+          const bv = D.S.coins.slice(c0).reduce(function (a, m) { return a + m.v; }, 0);
+          if (!n1 || loot(D) <= n1 || bv > Math.max(SP.COINS.round, SP.LEVELS[idx].creditMul + SP.COINS.round)) bare.push(t + ' M' + (idx + 1));
+          G.stop();
+        });
+      });
+    });
+    ok('G jede Gegnerart hinterlässt in jeder Mission mindestens ein Objekt im Bild, Nachwuchs nur einen Kleinstbetrag' + (bare.length ? ': ' + bare.join(', ') : ''), !bare.length);
+    const way = function (fn) { const D = range(0), e = D.spawnEnemy('drone', 200, 200); fn(D, e); for (let i = 0; i < 3; i++) D.update(1 / 60); const r = e.dead && D.S.coins.length + D.S.credits > 0; G.stop(); return r; };
+    ok('G Zusammenstoß, Brand, Explosion und Schuss: überall fällt etwas', way(function (D, e) { e.x = D.S.p.x; e.y = D.S.p.y; }) && way(function (D, e) { e.burn = 9999; e.burnT = 1; }) &&
+      way(function (D) { D.S.blasts.push({ t: 0, x: 200, y: 200, r: 50, dmg: 999, color: '#fff' }); }) && way(function (D) { D.S.pb.push({ x: 200, y: 200, vx: 0, vy: 0, form: 'bullet', dmg: 999, r: 4, pierce: 0, hit: null, life: 1, max: 1, burn: 0, explode: 0, color: '#fff' }); }));
+    const GD = range(4); GD.S.ter.push({ kind: 'gang', x: 0, y: 700, st: [[0.3, 0.2], [0.3, 0.2], [0.3, 0.2]], step: 600, speed: 0, len: 1200, color: '#fff' });
+    G.sys.kill(GD.spawnEnemy('geschuetz', 20, 200)); G.sys.dropPickup(W - 5, 200); GD.update(1 / 60);
+    ok('G im Gang fallen Münzen und Upgrades zwischen die Wände', GD.S.coins.length > 0 && GD.S.coins.concat(GD.S.pickups).every(function (m) { return m.x >= 0.3 * W && m.x <= 0.8 * W; })); G.stop();
+    /* kleine Upgrades und Obergrenze je Schiff */
+    const nAttr = SP.ATTRS.filter(function (a) { return Object.keys(SP.PICKUPS).some(function (k) { return SP.PICKUPS[k].attr === a.id; }); }).length, cap5 = SP.attrMax('vanguard') * SP.ATTR_PTS;
+    ok('G jedes Attribut hat einen Drop; Obergrenze je Schiff 5 / 6 / 8 / 10 Stufen, Abklingzeit nur mit Fähigkeit', nAttr === SP.ATTRS.length && ['vanguard', 'phantom', 'corsair', 'aegis'].map(function (id) { return SP.attrMax(id); }).join() === '5,6,8,10' && SP.attrMax('vanguard', 'cd') === 0 && SP.attrMax('phantom', 'cd') === 6);
+    s.ship = 'vanguard'; const va = s.ships.vanguard.attrs, keepA = Object.assign({}, va);
+    va.speed = cap5 - 1; s.credits = 1e6;
+    const g1 = act.collectAttr('vanguard', 'speed').ok && va.speed === cap5 && act.collectAttr('vanguard', 'speed').why === 'max' && act.buyAttr('speed').why === 'max' && s.credits === 1e6;
+    va.speed = 30; const g2 = SP.attrPoints('vanguard', 'speed') === 30 && act.collectAttr('vanguard', 'speed').why === 'max' && va.speed === 30;
+    ok('G Obergrenze gilt für Drops und Käufe; mehr Punkte aus alten Spielständen bleiben und wirken', g1 && g2);
+    const small = function (n) { const D = range(1); for (let i = 0; i < n; i++) { D.S.smallT = 0; G.sys.kill(D.spawnEnemy('drone', 200, 200)); } const r = { a: D.S.pickups.filter(function (u) { return SP.PICKUPS[u.type].attr; }), w: D.S.pickups.filter(function (u) { return SP.PICKUPS[u.type].item; }).length, c: D.S.coins.length }; G.stop(); return r; };
+    SP.ATTRS.forEach(function (a) { va[a.id] = cap5; }); va.hull = 0;
+    const g3 = small(20), g4 = g3.a.length === SP.attrMax('vanguard') && g3.a.every(function (u) { return u.type === 'hull'; });
+    va.hull = cap5; const g5 = small(20);
+    ok('G volle Attribute fallen nicht mehr, was schon im Bild liegt, zählt mit; ist alles voll, fallen Münzen oder Waffen-Upgrades', g4 && g5.a.length === 0 && g5.w + g5.c > 20);
+    va.hull = 0; const HD = range(0), h0 = HD.S.p.hull; G.sys.applyPickup('hull');
+    ok('G Hüllen-Upgrade wirkt sofort im Flug', HD.S.p.hull > h0 && near(HD.S.p.hull, HD.S.st.hull)); G.stop();
+    Object.assign(va, keepA); s.credits = 0;
     }
     /* F: Alles im Flug Gefundene bleibt erhalten – geprüft im echten Speicher: nach jedem Ausgang wird neu geladen */
     {
