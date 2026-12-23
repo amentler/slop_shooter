@@ -28,7 +28,7 @@
       for (const b of G.S.eb) {   // Geschosse in der Nähe fliegen vom Schiff weg
         const dx = b.x - p.x, dy = b.y - p.y, d = Math.sqrt(dx * dx + dy * dy) || 1;
         if (d > K.magnet.push) continue;
-        const v = Math.max(200, Math.sqrt(b.vx * b.vx + b.vy * b.vy) * 1.3); b.vx = dx / d * v; b.vy = dy / d * v;
+        const v = Math.max(200, Math.sqrt(b.vx * b.vx + b.vy * b.vy) * 1.3); b.vx = dx / d * v; b.vy = dy / d * v; b.homing = 0;
       }
     },
     doppel: function (p) { p.skill = 'doppel'; p.skillT = K.doppel.time; p.volley = 0; FX.ring(p.x, p.y, 70, G.S.ship.color, 0.35); },

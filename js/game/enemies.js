@@ -18,7 +18,7 @@
         else if (x === 's') fx = 0.12 + 0.76 * f;
         else if (x === 'z') fx = 0.88 - 0.76 * f;
         else fx = i % 2 ? 0.8 : 0.2;
-        queue.push({ t: t + i * gap, type: type, x: fx * W });
+        queue.push({ t: t + i * gap, type: type, x: fx * W, elite: w[5] === 'elite' });
       }
     });
     queue.sort(function (a, b) { return a.t - b.t; });
@@ -31,8 +31,9 @@
   function eShot(x, y, a, sp, o) {
     const S = G.S;
     o = o || {}; sp *= SP.ENEMY_SHOT_SPEED;
-    S.eb.push({ x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r: o.r || 4.5,
-      dmg: (o.dmg || 10) * S.L.dmgMul, color: o.color || '#ff3d6e' });
+    const b = { x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r: o.r || 4.5, look: o.look, hit: o.hit,
+      dmg: (o.dmg || 10) * S.L.dmgMul, color: o.color || '#ff3d6e' };
+    S.eb.push(b); return b;
   }
   function fan(x, y, center, n, arc, sp, o) {
     for (let i = 0; i < n; i++) eShot(x, y, center + (n > 1 ? (i / (n - 1) - 0.5) * arc : 0), sp, o);
@@ -41,7 +42,7 @@
   function spawnEnemy(type, x, y) {
     const S = G.S;
     const d = SP.ENEMIES[type], hp = d.hp * S.L.hpMul;
-    const e = { type: type, def: d, x: x, y: y == null ? -30 : y, x0: x, hp: hp, maxhp: hp, r: d.r, t: 0,
+    const e = { type: type, def: d, x: x, y: y == null ? -30 : y, x0: x, hp: hp, maxhp: hp, r: d.r, hit: d.hit, t: 0,
       fireT: d.fire ? rand(0.4, 1) * d.fire.every : 0, burn: 0, burnT: 0, flash: 0, acc: 0, accT: 0, accCrit: false,
       ty: rand(90, 240), vx: SP.rng() < 0.5 ? 45 : -45, ang: Math.PI / 2, rot: 0 };
     S.enemies.push(e);
@@ -80,7 +81,7 @@
       }
       e.x += e.dir * d.speed * dt; e.y += 20 * dt;
       e.fireT -= dt;
-      if (e.fireT <= 0 && e.x > 20 && e.x < W - 20 && canFire(e)) { e.fireT = d.gun.every; eShot(e.x, e.y + 8, Math.PI / 2, d.gun.speed * lvlV()); }
+      if (e.fireT <= 0 && !e.arm && e.x > 20 && e.x < W - 20 && canFire(e)) { e.fireT = d.gun.every; eShot(e.x, e.y + 8, Math.PI / 2, d.gun.speed * lvlV()); }
     },
     /* Minenleger: pendelt abwärts und setzt Minen ab */
     layer: function (e, dt, d) {
@@ -110,7 +111,7 @@
       e.block = e.t % (g.up + g.down) < g.up;
       if (was && !e.block) {
         FX.ring(e.x, e.y, e.r + 14, '#ffffff', 0.3);
-        if (canFire(e)) fan(e.x, e.y + e.r, aimFrom(e.x, e.y), 3, 0.5, d.gun.speed * lvlV(), { color: '#c9dcff' });
+        if (!e.arm && canFire(e)) fan(e.x, e.y + e.r, aimFrom(e.x, e.y), 3, 0.5, d.gun.speed * lvlV(), { color: '#c9dcff' });
       }
     },
     /* Scherbe: stiebt seitlich weg und fällt schnell */
@@ -140,6 +141,52 @@
       if (e.aimT < 1.0) { if (!p.dead) e.x += Math.max(-120 * dt, Math.min(120 * dt, p.x - e.x)); }
       else if (e.aimT >= 1.45) { e.mode = 1; e.vy = 120; }
     },
+    /* Elster: holt sich das nächste kleine Upgrade, flieht damit nach oben; ohne Beute kreist sie und zieht dann ab */
+    thief: function (e, dt, d) {
+      const S = G.S, L = e.loot;
+      let tx = W / 2 + Math.sin(e.t * 1.3 + e.x0) * 130, ty = 120 + Math.sin(e.t * 2.1) * 40, v = d.speed;
+      if (L) { tx = e.x + (e.x < W / 2 ? -30 : 30); ty = -200; v *= 0.8; }   // flieht langsamer, als sie kommt: Zeit zum Abschießen
+      else if (e.t > 14) { ty = -200; v *= 1.3; }
+      else {
+        let bd = 1e9, u = null;
+        for (const q of S.pickups) if (q.type !== 'weapon' && q.type !== 'wing' && q.y > 0) { const dd = (q.x - e.x) * (q.x - e.x) + (q.y - e.y) * (q.y - e.y); if (dd < bd) { bd = dd; u = q; } }
+        if (u) { tx = u.x; ty = u.y - 14; if (bd < 26 * 26) { e.loot = u; S.pickups.splice(S.pickups.indexOf(u), 1); FX.ring(e.x, e.y, 24, d.color, 0.3); } }
+      }
+      const dx = tx - e.x, dy = ty - e.y, l = Math.sqrt(dx * dx + dy * dy) || 1, k = Math.min(1, 3 * dt);
+      e.sx = (e.sx || 0) + (dx / l * v - (e.sx || 0)) * k; e.sy = (e.sy || 60) + (dy / l * v - (e.sy || 60)) * k;
+      e.x += e.sx * dt; e.y += e.sy * dt;
+      if (e.y < -45 && e.t > 2) { e.dead = true; e.gone = true; }
+    },
+    /* Koppler: Paar mit Lichtbogen; dreht sich langsam umeinander und sinkt. Fällt einer, stürzt der andere ab. */
+    pair: function (e, dt, d) {
+      const Q = d.arc;
+      if (!e.mate && !e.solo) {
+        const o = spawnEnemy(e.type, e.x, e.y); o.mate = e; e.mate = o; o.x0 = e.x0 = clampX(e.x, 84); e.side = -1; o.side = 1;
+      }
+      if (e.solo || e.mate.dead) { e.solo = true; e.rot += 9 * dt; e.y += d.speed * 4 * dt; e.x += e.side * 40 * dt; return; }
+      const a = 0.5 * Math.sin(e.t * 0.7), R = Math.min(1, e.t * 1.4) * Q.gap / 2;
+      e.cy = (e.cy === undefined ? e.y : e.cy) + d.speed * dt; e.x = e.x0 + e.side * Math.cos(a) * R; e.y = e.cy + e.side * Math.sin(a) * R;
+      if (e.side > 0) return;
+      e.fireT -= dt;
+      if (e.fireT <= 0 && e.y > 0 && !G.S.test) {
+        e.fireT = Q.on + Q.off; const m = e.mate;
+        sys.eBeam({ style: 'arc', color: d.color, half: 5, warn: Q.off * 0.7, fire: Q.on, dmg: Q.dmg, hit: d.hit, src: e, at: function (b) { if (m.dead) return false; b.x = e.x; b.y = e.y; b.a = Math.atan2(m.y - e.y, m.x - e.x); b.len = Math.sqrt((m.x - e.x) * (m.x - e.x) + (m.y - e.y) * (m.y - e.y)); } });
+      }
+    },
+    /* Hüter: bleibt im Hintergrund und legt Lichtfäden auf die nächsten Gegner (e.ward: sie nehmen weniger Schaden) */
+    ward: function (e, dt, d) {
+      const S = G.S, Q = d.ward;
+      if (e.t < 16) { if (e.y < 70) e.y += d.speed * dt; e.x = clampX(e.x0 + Math.sin(e.t * 0.8) * 90, 26); } else e.y -= d.speed * dt;
+      if (e.y < -40 && e.t > 16) { e.dead = true; e.gone = true; return; }
+      e.links = S.enemies.filter(function (o) { return !o.dead && !o.boss && o !== e && !o.def.ward && !o.def.solid && o.type !== 'mine' && (o.x - e.x) * (o.x - e.x) + (o.y - e.y) * (o.y - e.y) < Q.reach * Q.reach; })
+        .sort(function (a, b) { return (a.x - e.x) * (a.x - e.x) + (a.y - e.y) * (a.y - e.y) - (b.x - e.x) * (b.x - e.x) - (b.y - e.y) * (b.y - e.y); }).slice(0, Q.n);
+      for (const o of e.links) { o.ward = S.t + 0.05; o.wardTake = Q.take; }
+    },
+    /* Netzknoten der Arachne: gleitet auf seinen Platz (tx, ty), sinkt langsam, vergeht nach life Sekunden */
+    node: function (e, dt, d) {
+      if (e.tx !== undefined) { const k = Math.min(1, 6 * dt); e.x += (e.tx - e.x) * k; e.y += (e.ty - e.y) * k; e.ty += d.speed * dt; } else e.y += d.speed * dt;
+      if (e.t > d.life) { e.dead = true; e.gone = true; }
+    },
     /* zerstörbarer Meteorit (Gelände): treibt und dreht sich */
     rock: function (e, dt, d) { e.y += (e.vy || d.speed) * dt; e.x += (e.vxr || 0) * dt; e.rot += (e.spin || 0.4) * dt; },
     /* Geschütz: sitzt auf Gelände (e.host), dreht das Rohr begrenzt schnell zum Spieler und feuert in Rohrrichtung */
@@ -151,7 +198,7 @@
       if (p.dead || e.y < -20) return;
       e.ang += Math.max(-d.gun.turn * dt, Math.min(d.gun.turn * dt, wrapA(aimFrom(e.x, e.y) - e.ang)));
       if (e.mid != null) e.ang = e.mid + Math.max(-1.35, Math.min(1.35, wrapA(e.ang - e.mid)));   // Wandgeschütz: nur in den Gang
-      if (S.test || e.y < 20 || e.y > V.H * 0.8) return;
+      if (S.test || e.arm || e.y < 20 || e.y > V.H * 0.8) return;
       e.fireT -= dt;
       if (e.fireT <= 0) {
         e.fireT = d.gun.every;
@@ -165,7 +212,7 @@
   function updateWaves(dt) {
     const S = G.S;
     /* Wellen */
-    while (S.qi < S.queue.length && S.queue[S.qi].t <= S.t) { const q = S.queue[S.qi++]; spawnEnemy(q.type, q.x); }
+    while (S.qi < S.queue.length && S.queue[S.qi].t <= S.t) { const q = S.queue[S.qi++]; sys.armRoll(spawnEnemy(q.type, q.x), q.elite); }
     if (S.test) { // Testgelände: endlose, harmlose Ziele
       S.spT -= dt;
       if (S.spT <= 0 && S.enemies.length < 16) {
@@ -204,7 +251,8 @@
            Schussfolgen zu ändern. Nicht für Gelände und nicht im ersten Bild (dort setzen manche Typen ihre Startposition). */
         if (!d.solid && e.t > dt * 1.5) { e.x += (e.x - mx) * (SP.ENEMY_SPEED - 1); e.y += (e.y - my) * (SP.ENEMY_SPEED - 1); }
         if (e.t > dt * 1.5) { e.mvx = (e.x - mx) / dt; e.mvy = (e.y - my) / dt; }   // Bewegung dieses Bildes: Vorhalt des Scharfschützengewehrs
-        if (d.fire && !S.test && e.y > 10 && e.y < V.H * 0.72 && !p.dead) {
+        if (e.arm) sys.updateArm(e, dt);
+        else if (d.fire && !S.test && e.y > 10 && e.y < V.H * 0.72 && !p.dead) {
           e.fireT -= dt;
           if (e.fireT <= 0) {
             e.fireT = d.fire.every;
@@ -225,17 +273,16 @@
       e.accT -= dt;
       if (e.acc > 0 && e.accT <= 0) sys.flushDmg(e);
       if (!p.dead && p.skill !== 'phase') {
-        const dx = e.x - p.x, dy = e.y - p.y, rr = e.r + 9;
-        if (dx * dx + dy * dy < rr * rr) {
+        if (sys.near(e, p.x, p.y, 9)) {
           if (p.skill === 'schild') { if (!e.boss) sys.kill(e); }
-          else if (p.inv <= 0) { sys.hurt((e.boss ? 25 : 18) * S.L.dmgMul); if (!e.boss) sys.kill(e); else p.inv = 0.7; }
+          else if (p.inv <= 0) { sys.hurt((e.boss ? 25 : 18) * S.L.dmgMul, e); if (!e.boss) sys.kill(e); else p.inv = 0.7; }
           else if (p.hitT > 0 && !e.boss) sys.kill(e);   // kurz nach einem Treffer: kein Schaden am Schiff, der Gegner zerschellt trotzdem
         }
       }
       /* Wingmen: ein Zusammenstoß zerstört den Wingman (für den Rest der Mission) und den Gegner */
       if (!e.dead && !S.over) for (let wi = S.wings.length - 1; wi >= 0; wi--) {
-        const w = S.wings[wi], dx = e.x - w.x, dy = e.y - w.y, rr = e.r + 6;
-        if (dx * dx + dy * dy < rr * rr) {
+        const w = S.wings[wi];
+        if (sys.near(e, w.x, w.y, 6)) {
           S.wings.splice(wi, 1);
           FX.boom(w.x, w.y, S.ship.color, 1, 10, { extra: 6, shake: 5 }); FX.ring(w.x, w.y, 40, '#ff5566', 0.25); SP.audio.play('boom');
           S.texts.push({ x: w.x, y: w.y - 10, txt: 'WINGMAN VERLOREN', color: '#ff5566', big: true, life: 1.2 });
@@ -249,6 +296,7 @@
     /* Gegnergeschosse */
     for (const b of S.eb) {
       b.x += b.vx * dt; b.y += b.vy * dt;
+      if (b.arm) { sys.steerEnemyShot(b, dt); if (b.dead) continue; }
       if (b.y > V.H + 20 || b.y < -40 || b.x < -20 || b.x > W + 20 || sys.ebTerrain(b, dt)) { b.dead = true; continue; }
       if (p.dead) continue;
       const dx = b.x - p.x, dy = b.y - p.y;
@@ -264,8 +312,9 @@
         continue;
       }
       const rr = b.r + (S.ship.treff || 5);   // treff: Trefferkreis des Schiffs (ships-more.js)
-      if (dx * dx + dy * dy < rr * rr && p.skill !== 'phase') { if (p.inv <= 0) { sys.hurt(b.dmg); b.dead = true; } }
+      if (dx * dx + dy * dy < rr * rr && p.skill !== 'phase') { if (p.inv <= 0) { sys.hurt(b.dmg, b); b.dead = true; } }
     }
+    sys.updateBeams(dt);   // Strahlen, Lichtbögen und Fäden der Gegner
   }
 
   G.AI = enemyAI;

@@ -47,21 +47,9 @@
     c.globalAlpha = 1;
   }
   /* Gelände-Gegner als Flächen: zerstörbarer Meteorit und Geschütz (Sockel + drehbares Rohr). */
-  function drawSolid(c, e, col) {
-    if (e.def.solid === 'rock') {
-      drawRock(c, e.x, e.y, e.r / SP.game.ROCK_HIT, e.rot, false, e.v | 0);
-      if (e.flash > 0) { c.globalAlpha = 0.35; c.fillStyle = '#ffffff'; c.beginPath(); c.arc(e.x, e.y, e.r * 0.9, 0, TAU); c.fill(); c.globalAlpha = 1; }
-      gfx.fxBody(c, e);
-      return;
-    }
-    c.save(); c.translate(e.x, e.y);
-    c.fillStyle = '#141a2a'; c.beginPath(); c.arc(0, 0, e.r, 0, TAU); c.fill();
-    c.strokeStyle = col; c.lineWidth = 2; c.stroke();
-    c.rotate(e.ang || 0);
-    c.fillStyle = '#232c48'; c.fillRect(2, -4, 18, 8); c.lineWidth = 1.5; c.strokeRect(2, -4, 18, 8);
-    if (e.fireT < 0.45 && e.y > 20 && e.y < V.H * 0.8) { c.fillStyle = '#ffffff'; c.beginPath(); c.arc(21, 0, 3.2, 0, TAU); c.fill(); }   // lädt: Mündung glüht
-    c.fillStyle = col; c.beginPath(); c.arc(0, 0, 4.5, 0, TAU); c.fill();
-    c.restore();
+  function drawSolid(c, e) {   // zerstörbarer Meteorit; das Geschütz zeichnet enemy-art.js
+    drawRock(c, e.x, e.y, e.r / SP.game.ROCK_HIT, e.rot, false, e.v | 0);
+    if (e.flash > 0) { c.globalAlpha = 0.35; c.fillStyle = '#ffffff'; c.beginPath(); c.arc(e.x, e.y, e.r * 0.9, 0, TAU); c.fill(); c.globalAlpha = 1; }
     gfx.fxBody(c, e);
   }
 

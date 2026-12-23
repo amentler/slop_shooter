@@ -53,11 +53,11 @@ Messung nachgestellt. Die Zeilen der übrigen Schiffe in Abschnitt 1 sind weiter
   Gegner mit bis zu 1,5 s Waffenschaden, löschen Geschosse auf ihrem Weg und kosten 40 % des Energiespeichers.
 - **Dateien:** `js/data/ships-more.js`, `js/gfx/ship-art.js` (Gestalt), `js/game/skills.js`, `js/gfx/skills.js`,
   `js/ui/hangar.js` (Klassen, Vergleich, Kauf), Prüfungen `js/tests/schiffe.js`.
-- **Messung** (guter Pilot, Waffen Stufe 3, Schiff voll ausgebaut, M5 und M6 je 8 Flüge): alle acht gewinnen jeden Flug. Mittlere Zeit
-  in M6: Tandem 166 s, Falke 168 s, Dynamo 183 s, Salamander 194 s, Bollwerk 195 s; zum Vergleich Corsair 183 s, Aegis 167 s. Der
-  schwache Pilot gewinnt M5 mit der Mittelklasse in 5 bis 7 von 8 Flügen, mit der Corsair in 8 und der Aegis in 8. In der
-  ganzen Kampagne brauchen Stilett 16, Elster 14 und Igel 16 Minuten, die Phantom 11: Sie ist weiter das schnellste
-  Einstiegsschiff, die drei anderen sind billiger, halten mehr aus oder sammeln weiter. Feinabstimmung nach dem Balancing.
+- **Messung** mit den neuen Gegnern (guter Pilot, je 8 Flüge). Einstieg, Waffen Stufe 2 ohne Geräte, Siege in M2 / M3 / M4:
+  Vanguard 8 / 3 / 4, Phantom 8 / 6 / 7, Stilett 8 / 7 / 3, Elster 8 / 6 / 6, Igel 8 / 7 / 6. Mittelklasse voll ausgebaut mit Waffen
+  Stufe 3: alle Flüge in M5 und M6 gewonnen; mittlere Zeit in M6 Tandem 164 s, Falke 167 s, Dynamo 180 s, Salamander 185 s,
+  Bollwerk 195 s, zum Vergleich Corsair 183 s, Aegis 167 s. Der schwache Pilot gewinnt M5 mit der Mittelklasse in 0 bis 1 von
+  8 Flügen, mit der Corsair in 2, mit der Aegis in 8. Feinabstimmung nach dem Balancing.
 
 ## 1. Die 20 Schiffe
 
