@@ -323,16 +323,17 @@ Geräte liegen als Gegenstände im Lager und stecken in Fassungen am Schiff. Ein
 - [V] Mehrere gleiche Geräte sind möglich; das erste Exemplar kostet den ersten Preis, jedes weitere den zweiten.
 - [V] Aufwerten gegen Credits bis Stufe 4 bleibt vorerst: Stufe n auf n+1 kostet erster Preis × 1,7^(n−1). Freie Geräte lassen sich für 50 % verkaufen.
 - [V] Ein Gerät darf in mehreren Schiffen eingetragen sein, weil immer nur eines fliegt. Beim ersten Flug mit einem neuen Schiff ziehen die passenden Geräte mit um.
+- [V] Die festen Zuschläge sind so bemessen, dass kein Schiff mit denselben Geräten mehr als 2 % schwächer dasteht als vor der Umstellung.
 
 | Gerät (Fassung) | +x | Preis [V] |
 |---|---|---|
-| Schubdüse (Antrieb) | +42 Tempo | 2 500 / 5 000 |
+| Schubdüse (Antrieb) | +50 Tempo | 2 500 / 5 000 |
 | Manöverdüse (Antrieb) | +0,45 Wendigkeit | 5 000 |
-| Kapazitätsgenerator (Schild) | +30 Schild | 3 000 / 6 000 |
-| Schnelllader (Schild) | +7,2 Schild/s, lädt 0,9 s früher | 6 000 |
+| Kapazitätsgenerator (Schild) | +43 Schild | 3 000 / 6 000 |
+| Schnelllader (Schild) | +8,5 Schild/s, lädt 0,9 s früher | 6 000 |
 | Energiegenerator (Energie) | +10 Energie/s, +50 Speicher | 2 500 / 5 000 |
-| Panzerplatte (Panzerung) | +50 Hülle | 3 000 / 6 000 |
-| Kühler (Kühlung) | +7,6 Wärmeabfuhr | 3 000 / 6 000 |
+| Panzerplatte (Panzerung) | +65 Hülle | 3 000 / 6 000 |
+| Kühler (Kühlung) | +10,8 Wärmeabfuhr | 3 000 / 6 000 |
 | Reparaturmodul (Reparatur) | 2 Hülle/s, je Stufe +1 | 4 000 |
 | Traktorstrahl (Traktor) | dreifache Einsammelweite | 2 000 |
 | Co-Pilot-Sitz (Kanzel) | eigener Waffenplatz | 15 000 |
