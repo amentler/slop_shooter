@@ -16,7 +16,9 @@ Konzeptdateien vertiefen einzelne Bereiche. Diese Datei verweist auf sie, statt 
 | `UIUX.md` | Bedienung und Oberfläche: Befunde B1–B12, Zielbild | A1–A6 |
 | `VFX.md` | Effekte, Flächen und Texturen, Leistungsregeln | 1–8 |
 
-Alle Zahlenwerte sollen als Daten vorliegen und ohne Eingriff in die Spiellogik änderbar sein. Die meisten stehen in `js/data.js`; einige stehen noch im Programmcode (Grundwerte der Pistole, Skills, Wingmen, Bosse, Flugverhalten – siehe `ARCHITEKTUR.md`, Abschnitt 1.4, W1–W3).
+`QM.md` ist kein Konzept, sondern der Bericht der Qualitätssicherung (Runde 1 vom 23.12.2026) mit den Befunden A1–A2, F1–F7, V1–V6 und U1–U7. Die Fehlerbehebung läuft; die Befunde werden hier nicht wiederholt.
+
+Alle Zahlenwerte sollen als Daten vorliegen und ohne Eingriff in die Spiellogik änderbar sein. Die meisten stehen in `js/data.js`; einige stehen noch im Programmcode (Grundwerte der Pistole, Skills, Wingmen, Abläufe der Bosse, Flugverhalten – siehe `ARCHITEKTUR.md`, Abschnitt 1.4, W1–W3; dazu Klänge und Musik in `js/audio.js`).
 
 ---
 
@@ -41,7 +43,7 @@ Alle Zahlenwerte sollen als Daten vorliegen und ohne Eingriff in die Spiellogik 
 - [V] Kennungen, die in Spielständen stehen (Waffen, Schiffe, Level, Attribute), werden nie umbenannt.
 - [V] Zielstruktur des Codes, Schichten und Schnittstellen: siehe `ARCHITEKTUR.md`, Abschnitt 2.
 
-## 3. Grafik und Bedienung
+## 3. Grafik, Ton und Bedienung
 
 ### Grafik
 
@@ -60,6 +62,30 @@ Alle Zahlenwerte sollen als Daten vorliegen und ohne Eingriff in die Spiellogik 
 - [V] Wer im Betriebssystem reduzierte Bewegung eingestellt hat, bekommt schwächeres Wackeln, keinen Bildblitz und keinen Treffer-Stopp.
 
 Das Aussehen der Waffen steht in Abschnitt 8.
+
+### Ton und Musik
+
+Ton und Musik sind umgesetzt (`js/audio.js`). Der Auftraggeber hat sie nicht eigens angefordert und noch nicht gehört; alles hier ist deshalb [V].
+
+- [V] Alle Klänge und die Musik entstehen im Browser (Web Audio); es gibt keine Audiodateien.
+- [V] Effekte: 38 Klänge und ein Dauerton für Strahlwaffen.
+
+| Gruppe | Klänge [V] |
+|---|---|
+| Schüsse | je nach Waffe: Geschoss, Gewehr, Kanone, Streulauf, Laserimpuls, Energieblase, Flamme, Rakete, Suchdrohne; dazu Wingman. Jede Waffe ist leicht anders gestimmt. |
+| Treffer und Abschüsse | Treffer, zurückgeworfenes Geschoss, kleine und große Explosion, Boss-Ende, Zerstörung des eigenen Schiffs |
+| Eigenes Schiff | Schildtreffer (hell), Hüllentreffer (tief), Überhitzung, wieder abgekühlt, Energie leer, Skill ausgelöst, Skill bereit |
+| Einsammeln | Upgrade, Waffe, Wingman |
+| Ablauf | Boss-Warnung, Sieg, Niederlage |
+| Menü und Werkstatt | Klick, Kauf, Fehler, Ausrüsten, Verschmelzen, Teilen, Fusion, Upgrade ein- und ausbauen |
+
+- [V] Musik: drei Stimmungen, die weich ineinander überblenden – Menü (ruhig), Mission (treibend) und Boss (schnell, dunkel). Zwischen Boss-Ende bzw. eigener Zerstörung und dem Missionsende schweigt die Musik.
+- [V] Lautstärke: Effekte und Musik getrennt in den Stufen aus, leise, mittel und laut, einstellbar im Menü „Spielstand". Voreinstellung ist mittel. Die Einstellung steht im Spielstand; ältere Spielstände erhalten mittel.
+- [V] Der Ton startet mit dem ersten Tippen, Klicken oder Tastendruck, weil Browser ihn vorher sperren.
+- [V] In der Pause halten Musik und Strahl-Dauerton an; Menüklänge bleiben hörbar. Ist die Seite verdeckt, schweigt alles. Im Zeitraffer der Entwicklerhilfe entsteht kein Ton.
+- [V] Damit Dauerfeuer nicht übersteuert, erklingen höchstens 18 Stimmen gleichzeitig und höchstens 26 Schuss- und Trefferklänge je Sekunde; die Summe läuft über einen Begrenzer.
+- [V] Ohne Web Audio oder bei einem Tonfehler läuft das Spiel stumm und fehlerfrei weiter.
+- [O] Der Klang ist ungehört: Geprüft ist nur rechnerisch, dass jeder Klang hörbar ist und nichts übersteuert (`?audiotest=1`, zugleich ein Vorhörlauf). Der Auftraggeber muss Effekte und Musik anhören und bestätigen.
 
 ### Steuerung
 
@@ -90,16 +116,84 @@ Die Regeln für Inventar und Werkstatt stehen in Abschnitt 8.
   1. Trümmerfeld – Boss Goliath (schwerer Kreuzer mit Streufeuer)
   2. Ionen-Nebel – Boss Hydra (schneller Kommandant mit Zielprojektilen)
   3. Zitadelle – Boss Leviathan (mehrphasig, Sperrfeuer)
+- [V] Die Kampagne hat sechs Missionen. Die Missionen 4 bis 6 (Minengürtel, Schwarmträger, Schlund) hat das Leveldesign ergänzt; sie werden wie die ersten drei linear freigeschaltet und sind wiederholbar.
 - [A] Schwierigkeit: Der Skill soll nicht ständig nötig sein. Manche Gegner fallen mit einem einzigen Schuss.
-- [V] Gegnertypen: Drohne (1 Treffer), Kamikaze (1 Treffer, verfolgt), Jäger, Schütze (zielt), Panzer.
 - [A] Credits für besiegte Gegner und für erfolgreiche Missionen.
-- [O] Weitere Level, Bosse und Gegnertypen.
+- [O] Der Auftraggeber hat die Missionen 4 bis 6, die neuen Gegner und die neuen Bosse noch nicht bestätigt. Ebenso offen ist, ob danach weitere Level, Bosse und Gegnertypen folgen.
+
+### Missionen
+
+[V] Alle Werte und die Namen der Missionen 4 bis 6 sind Vorschläge. Die Faktoren einer Mission gelten für das Leben der Gegner, für den Schaden an der eigenen Hülle (auch bei Berührung von Gelände) und für die Credits je Abschuss.
+
+| Nr. | Mission | Boss | Leben der Gegner | Schaden | Credits je Abschuss | Prämie | Gelände |
+|---|---|---|---|---|---|---|---|
+| 1 | Trümmerfeld | Goliath | ×1,0 | ×1,0 | ×1,0 | 200 | keines |
+| 2 | Ionen-Nebel | Hydra | ×1,4 | ×1,15 | ×1,5 | 400 | keines |
+| 3 | Zitadelle | Leviathan | ×2,0 | ×1,3 | ×2,2 | 700 | keines |
+| 4 | Minengürtel | Arachne | ×2,7 | ×1,45 | ×3,0 | 1100 | zwei Meteoritenfelder, zwei Waffenplattformen (zusammen 3 Geschütze) |
+| 5 | Schwarmträger | Matriarchin | ×3,5 | ×1,6 | ×4,0 | 1600 | zwei Gänge durch den Rumpf eines Brutträgers (3 und 5 Wandgeschütze) |
+| 6 | Schlund | Erebos | ×4,5 | ×1,8 | ×5,2 | 2400 | zwei Meteoritenfelder, drei Waffenplattformen (zusammen 4 Geschütze), ein Gang (7 Wandgeschütze) |
+
+- [V] Neue Gegnertypen werden schrittweise eingeführt: Querläufer ab Mission 2, Spalter ab Mission 3, Minenleger und Bollwerk ab Mission 4, Brutschiff und Stachel ab Mission 5. Ein neuer Typ erscheint zuerst allein oder in kleiner Zahl.
+- [V] Der Wellenplan jeder Mission (Zeitpunkt, Gegnertyp, Anzahl, Abstand, Position) steht in `js/data.js` und wird hier nicht wiederholt.
+
+### Gegner
+
+[V] Alle Werte und Namen sind Vorschläge. Das Leben ist der Grundwert; er wird mit dem Faktor der Mission multipliziert.
+
+| Gegner | Leben | Credits | Verhalten |
+|---|---|---|---|
+| Drohne | 10 | 5 | fliegt geradeaus; fällt in Mission 1 mit einem Treffer |
+| Kamikaze | 10 | 9 | verfolgt das Schiff; fällt in Mission 1 mit einem Treffer |
+| Jäger | 20 | 10 | fliegt in Schlangenlinie, schießt nach unten |
+| Schütze | 36 | 16 | hält oben an, schießt gezielt |
+| Panzer | 110 | 40 | langsam, schießt einen Dreierfächer |
+| Querläufer | 14 | 12 | fliegt von der Seite ein, kreuzt das Feld und lässt Geschosse senkrecht fallen |
+| Minenleger | 55 | 26 | pendelt langsam abwärts und setzt bis zu 5 Minen ab |
+| Mine | 8 | 1 | treibt, blinkt vor der Zündung und zerplatzt nach 4,5 s in 8 Geschosse im Kreis; lässt sich vorher abschießen |
+| Bollwerk | 44 | 28 | Schild hält 2,6 s lang alles ab; dann öffnet es ihn für 2,4 s, feuert einen Dreierfächer und ist verwundbar |
+| Spalter | 40 | 18 | zerbricht beim Abschuss in zwei Scherben |
+| Scherbe | 8 | 4 | stiebt seitlich weg und fällt schnell |
+| Brutschiff | 150 | 60 | hält oben an und stößt viermal ein Drohnenpaar aus; die Schächte leuchten vorher auf |
+| Stachel | 10 | 12 | richtet sich oben auf das Schiff aus (Ziellinie), rastet ein und stürzt senkrecht herab |
+| Meteorit (zerstörbar) | 26 | 2 | Teil eines Meteoritenfelds; Größe und Leben hängen vom Feld ab (siehe „Gelände") |
+| Geschütz | 60 | 22 | sitzt fest auf einer Gangwand oder Waffenplattform, dreht das Rohr zum Schiff und feuert alle 2,4 s in Rohrrichtung |
+
+### Bosse
+
+[V] Alle Werte, die Namen der Bosse 4 bis 6 und die Abläufe sind Vorschläge. Das Leben der Bosse wird nicht mit dem Faktor der Mission multipliziert. Bei jedem Phasenwechsel werden die gegnerischen Geschosse vom Feld geräumt und die Phase wird angesagt.
+
+| Boss | Mission | Leben | Credits | Ablauf |
+|---|---|---|---|---|
+| Goliath | 1 | 900 | 150 | Fächer und gezielte Doppelsalven; unter 40 % Leben schneller |
+| Hydra | 2 | 1900 | 300 | schnell und beweglich, gezielte Dreiersalven und Doppelfächer; unter 50 % Leben schneller und mit Kamikaze-Paaren |
+| Leviathan | 3 | 3400 | 500 | drei Phasen: Spirale, Fächer mit Zielschüssen, Doppelspirale mit Drohnen |
+| Arachne | 4 | 4800 | 750 | Minenweberin, legt in allen Phasen Minenreihen; drei Phasen: gezielte Doppelschüsse, gekreuzte Fächer („Netz"), Geschossringe mit Zielschüssen |
+| Matriarchin | 5 | 5400 | 1100 | Brutträgerin mit Schildzyklus: bei geschlossenem Schild unverwundbar, stößt Drohnen aus und feuert einen langsamen Vorhang; bei offenem Schild gezielte Dreiersalven, ab Phase 2 dazu eine Spirale; in Phase 3 bricht der Schild endgültig und sie wirft Scherben |
+| Erebos | 6 | 9000 | 1600 | vier Phasen: Lanzen auf drei Bahnen mit Fächern; Spiralschübe mit Pausen und Stacheln; Geschosswände mit wandernder Lücke und einer Lanze; Lanzen auf zwei Bahnen mit Ringen und Zielschüssen |
+
+- [V] Lanzen des Erebos sind senkrechte Strahlbahnen: Das Feld ist in 5 Bahnen geteilt, die Bahn des Schiffs ist immer dabei. Eine Bahn wird 1 s lang angekündigt und brennt dann 0,45 s.
 
 ### Gelände
 
 - [A] Im Spielfeld gibt es Gelände. Als Beispiele nennt der Auftraggeber Meteoriten und größere Raumschiffe, durch die man hindurchfliegt: Sie haben Gänge, sodass man weniger Platz hat.
 - [A] Stationäre Kanonen, die an Waffenplattformen befestigt sind, können als weitere Gegner dazukommen.
-- [O] Die Spielregeln des Geländes: Wirkung einer Berührung (Schaden oder Blockieren), Breite der Gänge, ob Meteoriten zerstörbar sind, Werte und Feuerverhalten der Geschütze, und in welchen Missionen welches Gelände vorkommt. Der Leveldesign-Agent baut das Gelände gerade; seine Regeln sind noch nicht zusammengeführt und stehen deshalb hier noch nicht.
+- [V] Es gibt drei Arten von Gelände: Meteoritenfelder, Gänge durch ein Großschiff und Waffenplattformen. Gelände zieht von oben nach unten durchs Bild. Welche Mission welches Gelände hat, steht in der Tabelle unter „Missionen"; Mission 1 bis 3 haben keines.
+- [V] Die Regeln des Geländes, vom Auftraggeber noch nicht bestätigt:
+
+| Thema | Regel [V] |
+|---|---|
+| Berührung | Sie kostet Schild bzw. Hülle (8 × Schadensfaktor der Mission je Treffer) und schiebt das Schiff aus dem Gelände heraus. Sie zerstört das Schiff nicht sofort. |
+| Geschosse und Strahlen | Geschosse beider Seiten und Strahlen enden am Gelände. Explosivgeschosse zünden dort. |
+| Gegner | Gegner überfliegen das Gelände. |
+| Gänge | Ein Gang lässt an jeder Stelle mindestens 36 % der Feldbreite frei. |
+| Meteoriten | Unzerstörbare Meteoriten sind kalt grau-blau, zerstörbare warm braun. Der Anteil der unzerstörbaren liegt je Feld zwischen 25 % und 45 %; sie halten Abstand zueinander, sodass immer eine Lücke bleibt. Zerstörbare Meteoriten sind Gegner; ihr Leben wächst mit ihrer Größe. |
+| Geschütze | Geschütze sitzen auf Gangwänden und an der Unterkante von Waffenplattformen und sind zerstörbar. Wandgeschütze schwenken nur in den Gang hinein. Verlässt ihr Gelände das Bild, verschwinden sie mit. |
+| Ankündigung | Jeder Geländeabschnitt wird mit einem Warnbanner angekündigt („METEORITENFELD", „ENGSTELLE VORAUS", „WAFFENPLATTFORM"). |
+| Boss | Der Boss erscheint erst, wenn alle Wellen gestartet sind und das Gelände durchgezogen ist. |
+
+- [O] Der Co-Pilot und zielsuchende Waffen zielen auch auf zerstörbare Meteoriten und auf Geschütze, weil beide als Gegner gelten. Der Auftraggeber muss entscheiden, ob das gewollt ist.
+- [O] Die Fairness von Stachel, Lanzen und Gängen sowie das Leben der Bosse sind ungespielt und Aufgabe des Balancings (Abschnitt 10).
 - [V] Aussehen des Geländes (Fels- und Plattentextur, Warnstreifen an Engstellen, Geschütz mit drehendem Rohr und Vorwarnung vor dem Schuss, zerstörte Geschütze bleiben als Wrack stehen): `VFX.md`, Abschnitt 3 und Aufgabe 8. Diese Vorschläge ändern keine Spielregeln.
 
 ## 5. Schiffe
@@ -399,13 +493,12 @@ Von Hand festgelegte Dreifach-Fusionen (Photonenfächer und Photonenbombe sind [
 - [A] Credits als Währung: für Abschüsse und Missionsprämien.
 - [V] Ausgaben: Schiffe, Zusatzgeräte und ihre Aufwertung, Waffenkühler, Attributstufen, Basiswaffen, Fusionsgebühr.
 - [O] Eigene Crafting-Materialien statt nur Credits.
-- [O] Balancing von Wirtschaft, Schwierigkeit und Fortschrittskurve – alle Zahlen sind bisher ungespielte Schätzungen. Zuständig ist die Rolle Balancing (Abschnitt 12); sie darf nur [V]-Werte zur Disposition stellen.
+- [O] Balancing von Wirtschaft, Schwierigkeit und Fortschrittskurve – alle Zahlen sind bisher ungespielte Schätzungen. Zuständig ist die Rolle Balancing (Abschnitt 12); sie darf nur [V]-Werte zur Disposition stellen. Ausgangsmaterial sind die Befunde V1 (Hitzebilanz: Waffen mit viel Hitze sind im Dauereinsatz Rückschritte; voll ausgebaute Schiffe kennen weder Hitze- noch Energienot) und V2 (Krit-Upgrades sind Feuerrate-Upgrades klar überlegen) aus `QM.md` sowie die ungespielten Punkte des Leveldesigns (Abschnitt 4, „Gelände").
 
 ## 11. Später
 
 - [A] Wingmen mit eigenen, aufrüstbaren Schiffen.
 - [A] Mehr Schiffe, die sich auch durch ihre Basisausstattung unterscheiden.
-- [O] Sound und Musik. [V] Falls sie kommen: im Browser erzeugt, ohne Audiodateien; Lautstärke für Effekte und Musik einstellbar und im Spielstand gespeichert; ohne Ton läuft das Spiel fehlerfrei weiter.
 - [O] Cloud-Spielstände über Geräte hinweg.
 
 ## 12. Arbeitsweise
@@ -427,5 +520,5 @@ Dieser Abschnitt beschreibt, wie am Spiel gearbeitet wird; er gehört nicht zu d
 | Sound | verantwortet Ton und Musik |
 
 - [A] Nicht alle Agenten setzen gleichzeitig um. Zwei bis drei Umsetzer arbeiten in getrennten Git-Arbeitskopien (worktrees), die regelmäßig zusammengeführt werden.
-- Die Versionskontrolle ist nutzbar: Der Auftraggeber hat das vorhandene Git-Verzeichnis freigegeben; die Umsetzer arbeiten in Arbeitskopien unter `.claude/worktrees/`. Die Abschnitte 1.5, 4.1, 4.4 und 5.2 von `ARCHITEKTUR.md` (Sicherungskopien statt Git) sind damit überholt.
+- [A] Die Versionskontrolle ist nutzbar: Der Auftraggeber hat das vorhandene Git-Verzeichnis freigegeben; die Umsetzer arbeiten in Arbeitskopien unter `.claude/worktrees/`. Die Abschnitte 1.5, 4.1, 4.4 und 5.2 von `ARCHITEKTUR.md` (Sicherungskopien statt Git) sind damit überholt.
 - [V] Reihenfolge der Arbeiten, Prüfung nach jedem Schritt und Regeln für gleichzeitige Arbeit: `ARCHITEKTUR.md`, Abschnitte 3 und 4.
