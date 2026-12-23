@@ -40,13 +40,14 @@
 
   const CAP = [14, 28, 48];      // gleichzeitige Hüllen je Qualitätsstufe; darüber nur ein kurzer Ring
   /* Einzige Stelle, die über volle (true) oder knappe Fassung entscheidet – hier später ein gemeinsames Budget anschließen.
-     Kleine Gegner wechseln zuerst, große erst, wenn schon mehrere große in voller Fassung laufen, der Boss nie. */
-  function full(src) {
+     Kleine Gegner wechseln zuerst, große erst, wenn schon mehrere große in voller Fassung laufen (bei Andrang: eine), der
+     Boss nie. self = eigene Hülle: die Kette fragt vor jeder Explosion neu. */
+  function full(src, self) {
     if (src.boss) return true;
     const q = FX.q;
     if (src.r < 20) return list.length < (src.r < 14 ? [0, 3, 5] : [2, 4, 7])[q];
-    let big = 0; for (const b of list) if (b.full && b.r >= 20) big++;
-    return big < [1, 2, 3][q];
+    let big = 0; for (const b of list) if (b !== self && b.full && b.r >= 20) big++;
+    return big < (list.length > 7 ? 1 : [1, 2, 3][q]);
   }
   const calm = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   let list = [];
@@ -331,7 +332,7 @@
       update: function (b) {
         while (b.n < b.num && b.t >= b.dur * Math.pow(b.n / b.num, 0.8)) {
           const p = b.at[b.n], boss = b.src.boss, cs = Math.cos(b.rot), sn = Math.sin(b.rot), x = b.x + (p[0] * cs - p[1] * sn) * b.s, y = b.y + (p[0] * sn + p[1] * cs) * b.s;
-          b.n++; b.hit = 1;
+          b.n++; b.hit = 1; if (b.full) b.full = full(b.src, b);
           if (!b.full) { pop(x, y, b.n % 2 ? '#ffb03d' : b.col, b.r * 0.5); continue; }   // Gedränge: sparsame Fassung
           FX.boom(x, y, b.n % 2 ? '#ffb03d' : b.col, boss && b.n % 3 === 0 ? 2 : 1, boss ? 14 : Math.max(5, b.r * 0.28), { quiet: true, fire: b.src.fire, shake: calm ? 0.1 : boss ? 6 : 2.5 });
         }
