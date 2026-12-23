@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#03040b">
+<title>Starfall Protocol</title>
+<meta name="claude:search" content="Starfall Protocol ist ein vertikaler Weltraum-Shooter (Shoot 'em up) im Neon-Vektor-Look mit Bloom-Effekt, spielbar auf Smartphone, Tablet und PC. Man steuert ein Raumschiff durch drei Missionen mit Endbossen, verdient Credits, wertet Schiffe auf und baut in der Werkstatt aus einer Pistole per Modul-Fusion eigene Waffen. Der Fortschritt wird im Browser gespeichert.">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+
+  <section class="screen on" id="scr-menu">
+    <div class="menu">
+      <h1>STARFALL<span>PROTOCOL</span></h1>
+      <button class="btn pri big" data-act="nav" data-arg="kampagne">Kampagne</button>
+      <button class="btn big" data-act="nav" data-arg="hangar">Hangar</button>
+      <button class="btn big" data-act="nav" data-arg="werkstatt">Werkstatt</button>
+      <button class="btn big" data-act="start" data-arg="test">Testgelände</button>
+      <button class="btn big" data-act="nav" data-arg="spielstand">Spielstand</button>
+    </div>
+  </section>
+
+  <section class="screen" id="scr-panel">
+    <header>
+      <button class="btn" data-act="back">‹ Menü</button>
+      <h2 id="panel-title"></h2>
+      <span id="panel-credits"></span>
+    </header>
+    <div id="panel-body"></div>
+  </section>
+
+  <section class="screen" id="scr-game">
+    <div id="stage">
+      <canvas id="cv"></canvas>
+      <div id="hud">
+        <div class="bars">
+          <div class="bar hull"><i id="hud-hull"></i></div>
+          <div class="bar shield"><i id="hud-shield"></i></div>
+          <div class="bar heat"><i id="hud-heat"></i></div>
+          <div class="bar energy"><i id="hud-energy"></i></div>
+        </div>
+        <div class="top-right"><span class="cr">◈ <b id="hud-credits">0</b></span><button class="btn" data-act="pause" aria-label="Pause">II</button></div>
+        <div id="hud-boss"><span id="hud-bossname"></span><div class="bar boss"><i id="hud-bossbar"></i></div></div>
+        <div id="hud-weapons"></div>
+        <button id="hud-skill"></button>
+        <button class="btn" id="hud-test" data-act="testPanel">Waffen</button>
+      </div>
+      <div id="overlay"></div>
+    </div>
+    <aside id="testpanel"></aside>
+  </section>
+
+</div>
+<div id="toast"></div>
+<div id="err"></div>
+<script src="js/data.js"></script>
+<script src="js/save.js"></script>
+<script src="js/game.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
