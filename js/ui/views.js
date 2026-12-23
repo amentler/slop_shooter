@@ -79,7 +79,7 @@
   /* Lautstärke in Stufen (aus / leise / mittel / laut) für Effekte ('fx') oder Musik ('music'). */
   function volRow(kind, label) {
     return '<p>' + label + '</p><div class="chips">' + SP.audio.LEVELS.map(function (n, i) {
-      return '<button class="chip' + (SP.audio.getVolume(kind) === i ? ' on' : '') + '" data-act="vol" data-arg="' + kind + ':' + i + '">' + n + '</button>';
+      return '<button class="chip vol' + (SP.audio.getVolume(kind) === i ? ' on' : '') + '" data-act="vol" data-arg="' + kind + ':' + i + '">' + n + '</button>';
     }).join('') + '</div>';
   }
   function drawPreviews() {
