@@ -95,10 +95,10 @@
 
   /* Tempofaktor für die Bewegung aller normalen Gegner (jede Bewegungsart, auch Seitwärts- und Sturzflug). Gilt nicht für
      Bosse, Gegnergeschosse und Gelände (Meteoriten, Geschütze); Schussfolgen und Zündzeiten bleiben unverändert. */
-  SP.ENEMY_SPEED = 1.155;
+  SP.ENEMY_SPEED = 1.2;
   /* Tempofaktor für jedes Gegnergeschoss (Gegner, Geschütze, Minen, Bosse); wirkt an einer Stelle, in sys.eShot. Schussfolgen,
      Lücken in den Mustern und Vorwarnzeiten bleiben unverändert; die Lanzen des Erebos sind Strahlen ohne Flugzeit. */
-  SP.ENEMY_SHOT_SPEED = 1.15;
+  SP.ENEMY_SHOT_SPEED = 1.25;
 
   /* ---------- Waffenstufen, Hitze, Waffen-Upgrades ----------
      Stufen: zwei gleiche Waffen gleicher Stufe ergeben eine der nächsten Stufe (bis WEAPON_MAX_LVL),
@@ -133,8 +133,9 @@
   SP.DROP_EVERY = [10, 15];   // Sekunden zwischen zwei Drops
   /* Kleine Upgrades (Attribut-Drops) haben einen eigenen, schnelleren Takt: every = Sekunden zwischen zwei Drops, boss = Zahl
      beim Abschuss eines Bosses. Volle Attribute fallen nicht mehr; ist alles voll, wird daraus mit up ein Waffen-Upgrade,
-     sonst eine Münze vom Grundwert coin (× creditMul der Mission). */
-  SP.SMALL_DROP = { every: [4, 6], boss: 3, up: 0.1, coin: 4 };
+     sonst eine größere Münze vom Grundwert coin (× creditMul der Mission) – so liegt auch mit vollem Schiff alle paar
+     Sekunden etwas Lohnendes im Feld. Fällt after Sekunden nach Ablauf kein Gegner, kommt der Drop von oben. */
+  SP.SMALL_DROP = { every: [4, 6], after: 2, boss: 3, up: 0.35, coin: 20 };
   /* Credits fallen als Münzen und Kristalle (alles Credits, keine zweite Währung). Ein Abschuss ist
      credits × creditMul der Mission wert, gerundet auf round, und fällt in wenigen Objekten: je per Grundwert (credits des
      Gegners) eines, höchstens most – kleine Gegner 1, mittlere 2, dicke 3–5. Der Wert verteilt sich gleichmäßig.

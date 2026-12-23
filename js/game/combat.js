@@ -82,8 +82,8 @@
     return ids[0];
   }
   /* Kleines Upgrade: ein Attribut, das am geflogenen Schiff noch nicht voll ist (was schon im Bild liegt, zählt mit).
-     Ist alles voll, fällt stattdessen ein Waffen-Upgrade oder eine Münze (SP.SMALL_DROP); onlyAttr = dann nichts. */
-  function dropSmall(x, y, onlyAttr) {
+     Ist alles voll, fällt stattdessen ein Waffen-Upgrade oder eine Münze (SP.SMALL_DROP). */
+  function dropSmall(x, y) {
     const S = G.S, D = SP.SMALL_DROP;
     x = Math.max(20, Math.min(W - 20, x));
     S.smallT = rand(D.every[0], D.every[1]);
@@ -92,9 +92,8 @@
       return a && SP.attrPoints(S.shipId, a, S.extra) + SP.DROP_PTS * S.pickups.filter(function (u) { return u.type === k; }).length < SP.attrMax(S.shipId, a) * SP.ATTR_PTS;
     });
     if (open.length) S.pickups.push({ type: pickKind(open), x: x, y: y, t: 0 });
-    else if (onlyAttr) return;
     else if (SP.rng() < D.up) S.pickups.push({ type: pickKind(['rate', 'crit']), x: x, y: y, t: 0 });
-    else dropCoins(x, y, Math.round(D.coin * S.L.creditMul / SP.COINS.round) * SP.COINS.round, D.coin);
+    else dropCoins(x, y, Math.round(D.coin * S.L.creditMul / SP.COINS.round) * SP.COINS.round, SP.COINS.per);   // ein Objekt
   }
   function applyPickup(type, wpn) {
     const S = G.S;
@@ -399,7 +398,7 @@
     S.dropT -= dt;
     if (S.dropT < -4 && !S.over) dropPickup(rand(40, W - 40), -20);
     S.smallT -= dt;
-    if (S.smallT < -3 && !S.over && !S.test) dropSmall(rand(40, W - 40), -20, true);
+    if (S.smallT < -SP.SMALL_DROP.after && !S.over && !S.test) dropSmall(rand(40, W - 40), -20);
   }
   function updatePlayer(dt) {
     const S = G.S, p = S.p, st = S.st, keys = sys.keys;
