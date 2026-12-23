@@ -47,6 +47,7 @@ In dieser Reihenfolge:
 | 5 | 20 Schiffe | SCHIFFE S1–S3 mit Layouts und Fassungen aus WERKSTATT 4 |
 | 6 | Missionen 7–10 | noch zu entwerfen; Richtwerte in WIRTSCHAFT 1.2 und 5.2 |
 | 7 | Weitere Effekte | VFX 9 → 7 → 4 → 3 → 8 → 10 → 5 → 6 |
+| 8 | Endlosmodus | ENDLOS END-1 bis END-7, erst nach den Etappen (MISSIONEN E1–E4); spielbar ab END-3, beide Arten ab END-4 |
 
 Ohne festen Platz in der Reihenfolge:
 - [ ] WERKSTATT W3 (Zielvorschau, Tastatur) und W6 (Schussbahnen, Probefeuer); W7 geht in der Werkbank oben auf
@@ -79,6 +80,7 @@ Stützt sich auf abgelegte Ergebnisse, nicht auf einen neuen Lauf.
 - [ ] Missionen 4–6 von Hand spielen; Fairness von Stachel, Lanzen und Gängen
 - [ ] Schwierigkeit von Mission 1 und Spielgefühl der Einnahmen
 - [ ] Export und Import zwischen zwei Geräten, Umrechnung eines echten alten Spielstands
+- [ ] Endlosmodus, sobald gebaut: Takt aus Flug und Station, Lesbarkeit ab Gefahr 6, Verständlichkeit der Laufkasse (`ENDLOS.md`, Abschnitt 9.4)
 
 ## Offen
 Die Nummer in Klammern nennt den Abschnitt in `SPIELDEFINITION.md`.

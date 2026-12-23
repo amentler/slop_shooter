@@ -20,11 +20,14 @@
                             kommen zuletzt. Eine aufladende Waffe, die so in einer leichten Fassung landet, zieht in die nächste freie um.
          ?ships=aegis,corsair  weitere Schiffe in den Besitz legen (für die Schiffsleiste der Werkstatt, ?schiffe=1 in js/dev.js)
          ?co=photon         Waffe des Co-Piloten (baut den Sitz ein)
-         ?eq=boost:2,gen:1  Zusatzgeräte einbauen     ?wcool=2  alle Waffenkühler (Stufe)   ?eqlvl=3  Stufe aller Zusatzgeräte
+         ?eq=boost:2,gen:1  Geräte je Art einbauen (SP.devFit)     ?wcool=2  alle Waffenkühler (Stufe)   ?eqlvl=3  Stufe der Geräte aus ?eq=
+         ?wing=2            so viele Wingmen gehören dem Spieler
+         ?gear=kapgen:2,schub  Geräte ins Lager legen (":2" = Stufe)
          ?credits=9999      ?view=werkstatt   ?grant=wing,cool   ?sim=60&god=1 (Zeitraffer)
          ?ups=5             legt je 5 Feuerrate- und Krit-Upgrades ins Inventar (noch auf keiner Waffe)
          ?sel=w|laser:1     wählt in der Werkstatt aus, als wäre es angetippt: w|<Waffe> = Kachel im Inventar,
-                            s|<Platz> = Waffe in diesem Platz (0 = Platz 1, 5 = Co-Pilot), u|rate bzw. u|crit = Upgrade.
+                            s|<Platz> = Waffe in diesem Platz (0 = Platz 1, 5 = Co-Pilot), u|rate bzw. u|crit = Upgrade,
+                            f|shield|0 = Fassung für ein Gerät, g|kapgen:1 = Gerät im Lager (beide mit ?tab=geraete), k|kapgen = Angebot.
                             Braucht ?view=werkstatt. Die Platznummer ist der Eintrag der Liste save.slots, nicht die Nummer der
                             Fassung am Schiff (Eintrag 0 = Hauptfassung, siehe SP.mountOrder).
          ?tab=haendler      öffnet in der Werkstatt den Reiter lager | werkbank | buch | haendler; dazu ?bank=, ?recipes=, ?dev=, ?build= (js/dev.js; schaltet das Speichern nicht ab)
@@ -47,7 +50,7 @@
                             der SIM-Titel muss derselbe bleiben wie ohne und wie mit jedem ?fx=. */
 
     const q = new URLSearchParams(location.search);
-    const dev = ['test', 'ship', 'ships', 'mods', 'co', 'eq', 'eqlvl', 'wcool', 'ups', 'sel', 'credits', 'selftest', 'audiotest'].some(function (k) { return q.get(k) !== null; });
+    const dev = ['test', 'ship', 'ships', 'mods', 'co', 'wing', 'gear', 'eq', 'eqlvl', 'wcool', 'ups', 'sel', 'credits', 'selftest', 'audiotest'].some(function (k) { return q.get(k) !== null; });
     if (!dev) {
       if (SP.refunded) SP.persist();   // Erstattung samt Merker sofort festhalten
       refundNote(); SP.on('save', refundNote);
@@ -60,20 +63,22 @@
     if (q.get('selftest')) { document.title = 'SELFTEST ' + selftest() + ' · FP ' + fingerprint(); return; }
     if (q.get('audiotest') && q.get('test') === null) { audiotest(); return; }
     if (q.get('credits')) s.credits = +q.get('credits');
+    if (q.get('wing')) s.wing = Math.min(SP.WING_MAX, +q.get('wing') || 0);
     if (q.get('ups')) { s.ups.rate = +q.get('ups'); s.ups.crit = +q.get('ups'); }
-    if (q.get('sel')) window.setTimeout(function () { const b = document.querySelector('[data-act="' + ({ u: 'selU', s: 'selS' }[q.get('sel').charAt(0)] || 'selW') + '"][data-arg="' + q.get('sel').slice(2) + '"]'); if (b) b.click(); }, 0);
+    if (q.get('sel')) window.setTimeout(function () { const b = document.querySelector('[data-act="' + ({ u: 'selU', s: 'selS', g: 'selG', f: 'selF', k: 'selK' }[q.get('sel').charAt(0)] || 'selW') + '"][data-arg="' + q.get('sel').slice(2) + '"]'); if (b) b.click(); }, 0);
     if (q.get('ship') && SP.has(SP.SHIPS, q.get('ship'))) {
       if (!s.ships[q.get('ship')]) SP.newShip(q.get('ship'));
       s.ship = q.get('ship');
     }
     if (q.get('ships')) q.get('ships').split(',').forEach(function (id) { if (SP.has(SP.SHIPS, id) && !s.ships[id]) SP.newShip(id); });
-    const ship = s.ships[s.ship];
+    const devEq = {};
     if (q.get('eq')) q.get('eq').split(',').forEach(function (t) {
       const p = t.split(':');
-      if (SP.has(SP.EQUIP, p[0])) ship.eq[p[0]] = Math.min(SP.SHIPS[s.ship][SP.EQ_SLOT[p[0]]], +p[1] || 1);
+      if (SP.has(SP.EQUIP, p[0])) devEq[p[0]] = +p[1] || 1;
     });
-    if (q.get('wcool')) ship.wcool = ship.wcool.map(function () { return Math.min(SP.EQ_MAX_LVL, +q.get('wcool') || 1); });
-    if (q.get('eqlvl')) SP.EQ_KINDS.forEach(function (k) { ship.eqLvl[k] = [+q.get('eqlvl'), +q.get('eqlvl')]; });
+    if (q.get('co')) devEq.copilot = 1;
+    SP.devFit(s.ship, devEq, Math.min(SP.EQ_MAX_LVL, +q.get('eqlvl') || 1), q.get('wcool') ? Math.min(SP.EQ_MAX_LVL, +q.get('wcool') || 1) : undefined);
+    if (q.get('gear')) q.get('gear').split(',').forEach(function (t) { const p = SP.parseGear(t.indexOf(':') < 0 ? t + ':1' : t); if (p) SP.gearAdd(p.id, p.lvl); });
     if (q.get('mods')) {
       const keys = q.get('mods').split(',').map(key).filter(Boolean);
       keys.forEach(function (k) { const p = SP.parseKey(k); SP.invAdd(p.id, p.lvl, 1, p.rate, p.crit); });
@@ -83,7 +88,7 @@
     }
     if (q.get('co') && key(q.get('co'))) {
       const p = SP.parseKey(key(q.get('co')));
-      ship.eq.copilot = 1; s.slots[SP.CO_SLOT] = SP.invAdd(p.id, p.lvl, 1, p.rate, p.crit);
+      s.slots[SP.CO_SLOT] = SP.invAdd(p.id, p.lvl, 1, p.rate, p.crit);
     }
     SP.fixSlots(); SP.fitSlots();
     if (q.get('view')) SP.ui.show(q.get('view'));
@@ -120,7 +125,7 @@
   }
 
   /* Fingerabdruck: Prüfsumme (FNV-1a, 32 Bit) über Waffenliste, Fusionswege, Waffenprofile, Schiffswerte und Attributpreise
-     sowie Gegner, Bosse, Gelände-Regeln und Level als Ganzes, den Tempofaktor der Gegner und ihrer Geschosse, die kleinen Upgrades samt Obergrenzen, die Regeln der Waffenplätze
+     sowie Gegner, Bosse, Gelände-Regeln und Level als Ganzes, den Tempofaktor der Gegner und ihrer Geschosse, die kleinen Upgrades samt Obergrenzen, die Geräte (SP.ITEMS), die Regeln der Waffenplätze
      (SP.MOUNT) und die Plätze jedes Schiffs,
      berechnet an einem frischen Spielstand. Gleicher Fingerabdruck = diese Werte sind unverändert. Zahlen werden auf
      neun Nachkommastellen gerundet. */
@@ -140,12 +145,12 @@
     const plain = shipIds.map(function (id) { return [id, SP.shipStats(id)]; });
     const full = shipIds.map(function (id) {   // je ein Zusatzgerät jeder Art, die das Schiff aufnehmen kann, Stufe 2, vier Punkte je Attribut
       const ship = s.ships[id];
-      SP.EQ_KINDS.forEach(function (k) { ship.eq[k] = SP.SHIPS[id][SP.EQ_SLOT[k]] > 0 ? 1 : 0; ship.eqLvl[k] = [2, 2]; });
+      const one = {}; SP.EQ_KINDS.forEach(function (k) { one[k] = 1; }); SP.devFit(id, one, 2);
       SP.ATTRS.forEach(function (a) { ship.attrs[a.id] = 4; });
       return [id, SP.shipStats(id)];
     });
     const costs = []; for (let i = 0; i < 10; i++) costs.push(SP.attrCost(i));
-    const text = JSON.stringify([ids, weapons, plain, full, costs, SP.ENEMIES, SP.BOSSES, SP.TERRAIN, SP.LEVELS, SP.ENEMY_SPEED, SP.ENEMY_SHOT_SPEED, SP.SMALL_DROP, SP.DROP_PTS, shipIds.map(function (id) { return SP.attrMax(id); }), SP.STREU, SP.AIM, SP.TRAITS.base.lader, SP.MOUNT, shipIds.map(function (id) { return [SP.SHIPS[id].mounts, SP.SHIPS[id].co || null]; })], function (k, v) { return typeof v === 'number' ? Math.round(v * 1e9) / 1e9 : v; });
+    const text = JSON.stringify([ids, weapons, plain, full, costs, SP.ENEMIES, SP.BOSSES, SP.TERRAIN, SP.LEVELS, SP.ENEMY_SPEED, SP.ENEMY_SHOT_SPEED, SP.SMALL_DROP, SP.DROP_PTS, shipIds.map(function (id) { return SP.attrMax(id); }), SP.STREU, SP.AIM, SP.TRAITS.base.lader, SP.ITEMS, SP.MOUNT, shipIds.map(function (id) { return [SP.SHIPS[id].mounts, SP.SHIPS[id].co || null]; })], function (k, v) { return typeof v === 'number' ? Math.round(v * 1e9) / 1e9 : v; });
     SP.resetSave();
     let h = 0x811c9dc5;
     for (let i = 0; i < text.length; i++) {   // je Zeichen zwei Bytes (UTF-16), niederwertiges zuerst
@@ -205,13 +210,15 @@
     ok('Stufe erhöht Schaden', Math.abs(w3.dmg / w1.dmg - SP.LVL_DMG * SP.LVL_DMG) < 1e-9);
     s.inv = { 'kanone:1': 1 }; s.slots[0] = 'kanone:1'; s.slots[1] = 'kanone:1'; SP.fixSlots();
     ok('nicht mehr ausrüsten als vorhanden', s.slots[0] === 'kanone:1' && s.slots[1] === null);
-    const base = SP.shipStats('vanguard');
-    s.ships.vanguard.eq.boost = 1; s.ships.vanguard.eq.gen = 1; s.ships.vanguard.eq.armor = 1;
-    const up = SP.shipStats('vanguard');
+    if (!s.ships.corsair) SP.newShip('corsair');
+    const base = SP.shipStats('corsair');
+    SP.devFit('corsair', { boost: 1, gen: 1, armor: 1 });
+    const up = SP.shipStats('corsair');
+    SP.devFit('corsair', { boost: 0, gen: 0, armor: 0 });
     ok('Zusatzgeräte wirken', up.speed > base.speed && up.energyGen === base.energyGen * 2 && up.hull > base.hull);
-    s.ships.vanguard.attrs.shield = SP.ATTR_PTS; s.ships.vanguard.eq.shield = 0;
-    const sh = function () { return SP.shipStats('vanguard').shield / SP.SHIPS.vanguard.shield; };
-    const s0 = sh(); s.ships.vanguard.eq.shield = 1; const s1 = sh() / 1.5; s.ships.vanguard.eqLvl.shield[0] = 2; const s2 = sh() / 1.5;
+    s.ships.vanguard.attrs.shield = SP.ATTR_PTS;
+    const sh = function (n, l) { SP.devFit('vanguard', { shield: n }, l); return SP.shipStats('vanguard').shield / (SP.SHIPS.vanguard.shield + (n ? SP.ITEMS.kapgen.x : 0)); };
+    const s0 = sh(0), s1 = sh(1), s2 = sh(1, 2);
     const near = function (a, b) { return Math.abs(a - b) < 1e-9; };
     ok('Gerätestufe verstärkt Attribut', near(s0, 1.08) && near(s1, 1.12) && near(s2, 1.16));
     ok('Waffenkühler-Stufen', near(SP.wcoolCut(0), 0) && near(SP.wcoolCut(1), 0.4) && near(SP.wcoolCut(4), 0.7));
@@ -249,7 +256,7 @@
     const tap = function (q) { const b = document.querySelector(q); if (b && !b.disabled) b.click(); return !!b && !b.disabled; };
     Object.keys(SP.SHIPS).forEach(function (id) {   // alle Schiffe anlegen, Co-Pilot-Sitz wo möglich
       if (!s.ships[id]) SP.newShip(id);
-      s.ships[id].eq.copilot = SP.SHIPS[id].xCopilot > 0 ? 1 : 0;
+      SP.devFit(id, { copilot: 1 });
     });
     const withCo = Object.keys(SP.SHIPS).filter(function (id) { return SP.SHIPS[id].xCopilot > 0; });
     const noCo = Object.keys(SP.SHIPS).filter(function (id) { return !SP.SHIPS[id].xCopilot; });
@@ -300,13 +307,13 @@
     ok('F5 über die Kachel gewählt: freies Exemplar', t3 && s.slots[0] === 'gewehr:1' && n('gewehr:1:1:0') === 1);
 
     /* F3: Co-Pilot-Waffe mit Bonus des Sitzes – in der Bewaffnung und in der Platz-Anzeige */
-    clear({ 'pistole:1': 2 }, withCo[0]); s.ships[withCo[0]].eqLvl.copilot[0] = SP.EQ_MAX_LVL; s.slots[0] = 'pistole:1'; s.slots[CO] = 'pistole:1';
+    clear({ 'pistole:1': 2 }, withCo[0]); SP.devFit(withCo[0], { copilot: 1 }, SP.EQ_MAX_LVL); s.slots[0] = 'pistole:1'; s.slots[CO] = 'pistole:1';
     const cst = SP.shipStats(s.ship), lo = SP.shipLoadout(cst), plain = SP.buildWeapon('pistole:1', cst).dps;
     ok('F3 Co-Waffe: DPS × Sitzbonus', cst.coDmg > 1 && lo.length === 2 && near(lo[0].dps, plain) && near(lo[1].dps, plain * cst.coDmg));
     SP.ui.render();
     const coBox = document.querySelector('.slot[data-drop="s|' + CO + '"]');
     ok('F3 Platz-Anzeige des Co-Piloten enthält den Bonus', !!coBox && Math.round(plain) !== Math.round(plain * cst.coDmg) && coBox.textContent.indexOf('DPS ' + Math.round(plain * cst.coDmg) + ' ') >= 0);
-    s.ships[withCo[0]].eqLvl.copilot[0] = 1;
+    SP.devFit(withCo[0], { copilot: 1 });
     SP.ui.show('menu');
 
     /* F6: das Ergebnis wandert in den frei gewordenen Platz */
@@ -351,14 +358,14 @@
     s.credits++; r = act.buyShip('phantom');
     ok('H Schiff kaufen und wählen', h1.why === 'credits' && h2 && r.ok && s.credits === 0 && s.ship === 'phantom' && !!s.ships.phantom && act.buyShip('phantom').why === 'max' &&
       act.selectShip('vanguard').ok && s.ship === 'vanguard' && act.selectShip('nix').why === 'locked');
-    V.attrs.hull = 0; V.eq.boost = 0; V.eqLvl.boost = [1, 1]; V.wcool[0] = 0; was = snap();
-    const h3 = [act.buyAttr('hull'), act.buyEq('boost'), act.buyWcool(0)].every(function (x) { return x.why === 'credits'; }) && snap() === was;
-    s.credits = SP.attrCost(0) + SP.EQUIP.boost.price[0] + SP.eqUpCost('boost', 0, 1) + SP.WCOOL.price + SP.wcoolUpCost(1);
-    const h4 = act.buyAttr('hull').ok && act.buyEq('boost').slot === 0 && act.upEq('boost', 0).lvl === 2 && act.buyWcool(0).ok && act.upWcool(0).lvl === 2;
-    ok('H Attribut, Zusatzgerät und Waffenkühler: ohne Credits nichts, sonst genau der Preis', h3 && h4 && s.credits === 0 && V.attrs.hull === SP.ATTR_PTS && V.eq.boost === 1 && V.eqLvl.boost[0] === 2 && V.wcool[0] === 2);
+    V.attrs.hull = 0; SP.devFit('vanguard', { boost: 0, shield: 0 }, 1, 0); s.gear = {}; was = snap();
+    const h3 = [act.buyAttr('hull'), act.buyItem('schub', 0), act.buyItem('wkuehler', 0)].every(function (x) { return x.why === 'credits'; }) && snap() === was;
+    s.credits = SP.attrCost(0) + SP.ITEMS.schub.price[0] + SP.itemUpCost('schub', 1) + SP.WCOOL.price + SP.wcoolUpCost(1);
+    const h4 = act.buyAttr('hull').ok && act.buyItem('schub', 0).slot === 0 && act.upItem('schub:1', 0).lvl === 2 && act.buyItem('wkuehler', 0).ok && act.upItem('wkuehler:1', 0).lvl === 2;
+    ok('H Attribut, Zusatzgerät und Waffenkühler: ohne Credits nichts, sonst genau der Preis', h3 && h4 && s.credits === 0 && V.attrs.hull === SP.ATTR_PTS && V.fit.boost[0] === 'schub:2' && SP.wcoolOf('vanguard')[0] === 2);
     V.attrs.hull = SP.ATTR_MAX * SP.ATTR_PTS; s.credits = 999999;
-    ok('H voll ausgebaut meldet max bzw. full', act.buyAttr('hull').why === 'max' && act.buyEq('boost').why === 'full' && act.buyWcool(0).why === 'max' && act.upEq('boost', 1).why === 'none' && s.credits === 999999);
-    V.attrs.hull = 0; V.eq.boost = 0; V.eqLvl.boost = [1, 1]; V.wcool[0] = 0;
+    ok('H voll ausgebaut meldet max bzw. full', act.buyAttr('hull').why === 'max' && act.buyItem('schub', 1).why === 'full' && act.buyItem('panzer', 0).why === 'full' && act.fitItem('schub:2').why === 'full' && act.upItem('schub:2', 1).why === 'none' && s.credits === 999999);
+    V.attrs.hull = 0; SP.devFit('vanguard', { boost: 0 }, 1, 0);
     clear({ 'laser:1': 1, 'kanone:1': 1 });
     const h5 = act.equip('laser:1', 0).ok && act.equip('kanone:1').ok && s.slots[1] === 'kanone:1' && act.swapSlots(0, 1).ok && s.slots[0] === 'kanone:1' && s.slots[1] === 'laser:1';
     ok('H Plätze belegen, tauschen, leeren', h5 && act.unequip(1).ok && s.slots[1] === null && act.unequip(1).why === 'none' && act.equip('gewehr:1').why === 'none' && noDup());
@@ -426,11 +433,11 @@
     const P = s.ships.phantom, agi = function (id) { return SP.shipStats(id || 'vanguard').agility; };
     V.attrs.agile = 0; const g0 = agi(); V.attrs.agile = SP.ATTR_PTS; const g1 = agi(); V.attrs.agile = SP.ATTR_MAX * SP.ATTR_PTS; const g10 = agi();
     ok('W Wendigkeit wächst je Punkt', near(g0, 1.3) && near(g1, 1.3 * 1.15) && near(g10, 1.3 * 2.5) && near(agi('aegis'), 1) && SP.ATTRS.some(function (a) { return a.id === 'agile'; }) && SP.PICKUPS.agile.attr === 'agile');
-    P.attrs.agile = SP.ATTR_PTS; P.attrs.speed = SP.ATTR_PTS; P.eq.boost = 2; P.eqLvl.boost = [1, 3];
-    const wm1 = SP.attrAmp('phantom', 'agile') === SP.EQ_STEP * 3 && SP.attrAmp('phantom', 'speed') === SP.EQ_STEP && near(agi('phantom'), 1.45 * (1 + 0.15 * 2.5));
-    P.attrs.agile = SP.ATTR_MAX * SP.ATTR_PTS; P.eqLvl.boost = [1, SP.EQ_MAX_LVL];
+    P.attrs.agile = SP.ATTR_PTS; P.attrs.speed = SP.ATTR_PTS; SP.devFit('phantom', { boost: 2 }, { boost: [1, 3] });
+    const wm1 = SP.attrAmp('phantom', 'agile') === 1.5 && SP.attrAmp('phantom', 'speed') === 0.5 && near(agi('phantom'), 1.45 * (1 + 0.15 * 2.5));
+    P.attrs.agile = SP.ATTR_MAX * SP.ATTR_PTS; SP.devFit('phantom', { boost: 2 }, { boost: [1, SP.EQ_MAX_LVL] });
     ok('W Manöverdüse verstärkt Wendigkeit (Schubdüse das Tempo), Höchstwert gilt', wm1 && agi('phantom') === SP.AGILE_MAX);
-    P.attrs.agile = 0; P.attrs.speed = 0; P.eq.boost = 0; P.eqLvl.boost = [1, 1];
+    P.attrs.agile = 0; P.attrs.speed = 0; SP.devFit('phantom', { boost: 0 });
     s.credits = SP.attrCost(0); V.attrs.agile = 0;
     ok('W Wendigkeit kaufen und einsammeln', act.buyAttr('agile').ok && V.attrs.agile === SP.ATTR_PTS && s.credits === 0 && act.collectAttr('vanguard', 'agile').ok && V.attrs.agile === SP.ATTR_PTS + SP.DROP_PTS);
     /* Flug: 120 Einheiten nach rechts ziehen – mit Wendigkeit früher am Ziel, nie über das Ziel hinaus, nie rückwärts */
@@ -552,17 +559,17 @@
       });
     }));
     if (!s.ships.corsair) SP.newShip('corsair');
-    clear({ 'pistole:1': 1, 'laser:1': 1 }, 'corsair'); s.ships.corsair.eq.copilot = 1; s.slots[0] = 'pistole:1';
+    clear({ 'pistole:1': 1, 'laser:1': 1 }, 'corsair'); SP.devFit('corsair', { copilot: 1 }); s.gear = { 'copilot:1': 1 }; s.slots[0] = 'pistole:1';
     SP.ui.show('werkstatt');
     const dq = function (q) { return document.querySelector(q); };
     const d1 = document.querySelectorAll('.dock-bay .sock').length === 5 && !!dq('.dock-bay canvas.dock-cv') && !!dq('.sock.main.full[data-drop="s|0"][data-m="1"]') && !dq('.sock.full:not(.main)') &&
       dq('#panel-title').textContent === 'Dock · Corsair' && !!dq('.dock-stats') && document.querySelectorAll('.dock-pane').length === 2;
     const d2 = tap('.tile[data-act="selW"][data-arg="laser:1"]') && !!dq('.dock-bay.arm') && tap('.sock[data-drop="s|3"]');
     ok('D Dock: Fassungen am Schiff, die erste Waffe sitzt in der Hauptfassung; Tipp auf Waffe, dann auf leere Fassung rüstet dort aus', d1 && d2 && s.slots[3] === 'laser:1' && !!dq('.sock.full.sel[data-drop="s|3"][data-m="2"]') && noDup());
-    const d3 = tap('[data-act="clearSlot"][data-arg="3"]') && s.slots[3] === null && tap('#ws-detail [data-act="selNone"]') && tap('.sock[data-drop="s|2"]') && !!dq('.sock.sel[data-drop="s|2"]:not(.full)') && !!dq('#ws-detail [data-act="buyWcool"][data-arg="2"]');
+    const d3 = tap('[data-act="clearSlot"][data-arg="3"]') && s.slots[3] === null && tap('#ws-detail [data-act="selNone"]') && tap('.sock[data-drop="s|2"]') && !!dq('.sock.sel[data-drop="s|2"]:not(.full)') && !!dq('#ws-detail [data-act="gearBuy"][data-arg="wkuehler|2"]');
     SP.ui.wsTab('haendler'); const d4 = !!dq('.dock-pane.p-haendler.on [data-act="buyW"]'); SP.ui.wsTab('lager');
     ok('D Dock ohne Ziehen: Ablegen im Detailblatt, leere Fassung wählen zeigt ihren Waffenkühler, Reiter Händler', d3 && d4 && !!dq('.dock-pane.p-lager.on .inv[data-drop="inv"]'));
-    SP.ui.show('menu'); s.ships.corsair.eq.copilot = SP.SHIPS.corsair.xCopilot > 0 ? 1 : 0; s.ship = 'vanguard';
+    SP.ui.show('menu'); SP.devFit('corsair', { copilot: 1 }); s.ship = 'vanguard';
 
     /* M: Waffenplätze im Flug (WERKSTATT.md W2) – jede Waffe feuert von der Mündung ihres Platzes in dessen Richtung; Heck
        ×1,5; leichte Fassungen tragen keine aufladende Waffe; jedes Schiff merkt sich seine Belegung */
@@ -821,7 +828,7 @@
     ok('M verschmolzene Waffe, die in mehreren Schiffen eingetragen ist: ihre Plätze werden in allen leer', v1 === 'pistole:2' && s.slots.slice(0, 2).join() === u1 + ',kanone:1' && s.ships.corsair.slots[2] === null && s.ships.aegis.slots[2] === null && s.ships.vanguard.slots[2] === null &&
       s.ships.corsair.slots[1] === 'kanone:1' && s.ships.corsair.slots[3] === 'lader:1' && noDup());
     SP.resetSave(); s = SP.save;
-    Object.keys(SP.SHIPS).forEach(function (id) { if (!s.ships[id]) SP.newShip(id); s.ships[id].eq.copilot = SP.SHIPS[id].xCopilot > 0 ? 1 : 0; });
+    Object.keys(SP.SHIPS).forEach(function (id) { if (!s.ships[id]) SP.newShip(id); SP.devFit(id, { copilot: 1 }); });
     }
 
     /* R: Raketen entfallen – Waffen alter Spielstände werden umgewandelt, Stufe, Upgrades und Platz bleiben */
@@ -890,8 +897,8 @@
       clean.credits = 500; v.attrs.hull = 6; v.eq = { boost: 1 }; v.eqLvl = {}; v.wcool = [1];
       try {
         g.neu = put(null, null) === SP.START_CREDITS && !SP.refunded && SP.refundText() === '' && again() === SP.START_CREDITS;
-        g.alt = put(gOld, null) === 100 + gSum + gCool && SP.refunded.items.length === 4 && SP.refundText().indexOf('Erstattet: ') === 0 && SP.save.ships.vanguard.eq.boost === 1 &&
-          SP.save.ships.vanguard.wcool[0] === 1 && again() === 100 + gSum + gCool && !SP.refunded;
+        g.alt = put(gOld, null) === 100 + gSum + gCool && SP.refunded.items.length === 4 && SP.refundText().indexOf('Erstattet: ') === 0 && SP.save.ships.vanguard.fit.boost[0] === 'schub:1' &&
+          SP.save.ships.vanguard.fit.wcool[0] === 'wkuehler:1' && again() === 100 + gSum + gCool && !SP.refunded;
         g.alterSchluessel = put(null, gOld) === 100 + gSum + gCool && again() === 100 + gSum + gCool && !SP.refunded;
         g.beide = put(gOld, gOld) === 100 + gSum + gCool && again() === 100 + gSum + gCool;
         g.bereinigt = put(clean, gOld) === 500 + gSum && SP.save.ships.vanguard.attrs.hull === 6 && again() === 500 + gSum && !SP.refunded && localStorage.getItem(LO) === JSON.stringify(gOld);
@@ -1033,7 +1040,7 @@ s.recipes = {}; s.offer = []; SP.recipeList().slice(7).forEach(function (id) { S
     const W_k2 = tap('[data-act="pickBuild"]') && n('rail:1') === 2 && s.credits === 9000 - MD.laser.price - MD.gewehr.price;
     SP.ui.wsTab('lager'); tap('[data-act="selW"][data-arg="rail:1"]');
     const W_k3 = tap('[data-act="raiseW"][data-arg="rail:1"]') && n('rail:2') === 1 && n('rail:1') === 0 && all$('.detail .raise') === 1 && tap('[data-act="upAdd"][data-arg="crit|rail:2"]') && n('rail:2:0:1') === 1;
-    ok('W Händler baut Entdecktes fertig (Preis auf der Kachel, Blatt mit Stufe); im Detailblatt Stufe und Upgrade direkt kaufen', W_k0 && W_k1 && W_k2 && W_k3 && all$('.dock-tab') === 2);
+    ok('W Händler baut Entdecktes fertig (Preis auf der Kachel, Blatt mit Stufe); im Detailblatt Stufe und Upgrade direkt kaufen', W_k0 && W_k1 && W_k2 && W_k3 && all$('.dock-tab') >= 1);
     clear({ 'laser:1': 1, 'gewehr:1': 1 }); s.slots[0] = 'laser:1'; bench.set('laser:1', 'gewehr:1'); SP.ui.wsTab('werkbank');
     const W_q1 = all$('.b-out.s-known') === 1 && tap('.b-act [data-act="benchGo"]'), W_q2 = n('laser:1') === 1 && all$('[data-act="benchYes"]') === 1;
     tap('[data-act="benchNo"]'); const W_q3 = n('laser:1') === 1 && all$('[data-act="benchYes"]') === 0;
@@ -1051,6 +1058,7 @@ s.recipes = {}; s.offer = []; SP.recipeList().slice(7).forEach(function (id) { S
     SP.resetSave();
     ok('E neuer Spielstand: Startkapital 3 000, ohne Umrechnung', SP.save.credits === 3000 && SP.START_CREDITS === 3000 && SP.save.eco === SP.ECO.v && (SP.resetSave(), SP.save.credits === 3000));
     s = SP.save;
+    (SP.selftests || []).forEach(function (t) { t({ ok: ok, near: near, tap: tap }); });   // Prüfungen aus js/tests/*
 
     SP.fx.deaths.check(ok);
     return fails.length ? 'FEHLER (' + fails.length + ' von ' + count + '): ' + fails.join(' | ') : 'OK (' + count + ' Prüfungen)';

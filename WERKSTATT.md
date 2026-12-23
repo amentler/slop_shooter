@@ -433,6 +433,21 @@ Spielständen wandern die Geräte ins Lager (5.8).
 
 ## 5. Ein Inventar, Ausrüstung als Gegenstände
 
+**Stand der Umsetzung (W4, 23.12.2026).** Gebaut sind Katalog (`js/data/items.js`), Modell (`js/model/items.js`), Fassungen
+am Schiff und Händlerregal (`js/ui/gear.js`, `js/ui/dock.js`) und Selbsttests (`js/tests/ausruestung.js`). Abweichend von den
+folgenden Unterabschnitten gilt vorerst:
+
+- **Werte:** Die +x sind so gewählt, dass die Corsair genau wie vorher fliegt. Weil +x jetzt fest statt prozentual ist, ändern
+  sich mit Gerät: Vanguard Tempo −1,6 %, Schild +6,7 %; Phantom Tempo −3,7 %; Aegis Schild −11 %, Aufladung −8 %, Hülle −7,6 %
+  (zwei Platten −11,8 %), Kühlung −9 % (zwei Kühler −14 %).
+- **Stufen:** Aufwerten gegen Credits bleibt, kein Verschmelzen und Teilen. Verkauf freier Geräte für 50 %, ohne Rückkauf.
+- **Varianten:** nur die elf bisherigen Geräte. Zusatzeffekte stehen im Feld `fx`; Schnelllader und Energiegenerator nutzen es.
+- **Spielstand:** Version bleibt 4. Neu sind `gear` (Bestand je „Gerät:Stufe", eingebaute mitgezählt) und `ships[id].fit`
+  (Fassungen). Fehlt `gear`, wird aus `eq`, `eqLvl` und `wcool` umgewandelt; diese Felder bleiben als Abschrift stehen.
+- **Bedienung:** Reiter „Lager Waffen", „Lager Geräte" und „Händler"; der Reiter wechselt zugleich die Ebene am Schiff. Die
+  Fassungen sind beschriftete Schilder mit Linie zum Sitz am Rumpf, nicht 32-px-Ringe, damit sie am Handy lesbar bleiben.
+- **Offen:** Ausrüstung am Schiff und im Flug sichtbar zeichnen, Attribute aus dem Hangar in die Pilotenleiste (W5).
+
 ### 5.1 Grundsatz
 
 - Schildgeneratoren, Booster, Energiegeneratoren, Panzerplatten, Kühler, Reparaturmodule, Traktorstrahlen, Waffenkühler
@@ -889,6 +904,9 @@ die Ausleger sind abgedunkelt; `&sel=u|rate`: alle Waffen im Lager und am Schiff
 lässt sich eine Waffe einbauen und ablegen (von Hand prüfen, im Bericht bestätigen).
 
 ### W4 – Ausrüstung als Gegenstände
+
+**Stand:** gebaut mit den Abweichungen am Anfang von Abschnitt 5; die Abnahmepunkte zu Verschmelzen, Teilen und Düsen im
+Flug stehen aus.
 
 **Ziel:** Ausrüstung liegt als Kachel im Lager und steckt in Fassungen am Schiff; die Werte folgen der Formel aus 5.2.
 
