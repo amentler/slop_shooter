@@ -24,7 +24,13 @@
   function wname(k) { const p = SP.parseKey(k); return SP.MODULES[p.id].name + (p.lvl > 1 ? ' ' + p.lvl : ''); }
   function slotKey(i) { return i === SP.CO_SLOT ? SP.coSlot() : SP.activeSlots()[i] || null; }
   /* Name auf einer Kachel; lange Namen (ein Wort, das nicht umbricht) etwas kleiner. */
-  function tname(n) { return '<span class="t-name' + (n.length > 14 ? ' long' : '') + '">' + n + '</span>'; }
+  /* lange zusammengesetzte Namen bekommen eine weiche Trennstelle, sonst bricht die Kachel mitten im Wort um */
+  const SHY = /([a-zäöü]{4,})(geschosse?|gewehr|strahl|lanze|feuer|drohne|schrot|werfer|fächer|sturm|hagel)\b/g;
+  function tname(n) {
+    n = n.split(/([ -])/).map(function (w) { return w.length > 11 && w.indexOf('\u00ad') < 0 ? w.replace(SHY, '$1\u00ad$2') : w; }).join('');
+    return tname0(n);
+  }
+  function tname0(n) { return '<span class="t-name' + (n.length > 14 ? ' long' : '') + '">' + n + '</span>'; }
 
   /* Kennzahlen einer Waffe ("id:stufe") als Textzeile. co = sie steckt im Co-Pilot-Platz: Schaden, Brand und DPS
      enthalten dann den Bonus des Co-Pilot-Sitzes (wie in SP.loadout). */
