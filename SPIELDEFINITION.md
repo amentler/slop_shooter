@@ -749,6 +749,16 @@ Aufteilung für Handy, Tablet und PC sowie die weitere Bedienung: `WERKSTATT.md`
 - [A] Rückmeldung vom 24.12.2026: „Auch mal ein Level ohne das eigene Schiff, mit 5 Waffen und nur aufzuladende Schüsse und davon 3 Skillshots …“, dazu die Klarstellung: „… dass existierende Waffen (nicht zwingend schon entdeckt) vordefiniert in einem Flugzeug stecken (muss kein kaufbares sein) und dann muss man da fliegen.“ Keine neue Mechanik, keine neuen Waffen.
 - [V] Sondereinsätze (Probe, über den Prüfstand oberhalb der Szenarien): drei Flüge mit einem festen Leihflugzeug, das es nirgends zu kaufen gibt, je eine eigene Etappe von zwei bis drei Minuten mit Boss. Bedienung, Hitze und Energie wie im normalen Flug. „Fünf Schuss“ (Morgenstern): Donnerkeil, Sprengkopf, Schockwelle, Geschosshagel, Blitzwespen, alle nur aufgeladen. „Der Schwarm“ (Hornisse): nur Suchendes. „Auf Armlänge“ (Glutfaust): nur Flammen und Wellen. Vor dem Start sieht man Flugzeug und Waffen; der eigene Spielstand bleibt unberührt, und keine Waffe gilt danach als entdeckt. Offen: wohin die Einsätze endgültig kommen und was sie einbringen (Vorschlag: freiwillig in der Kampagne, mit eigener Belohnung).
 
+### Schleichflug „Schlafende Riesen“
+
+- [A] „Wie wäre es auch mit einem Schleichlevel, wo man mit Waffen auf keinen Fall weiterkommt, weil da übermächtige Gegner sind, die einen aber nicht angreifen.“ Man fliegt einfach hindurch, etwa mit Licht am Schiff und ohne Waffen; darauf muss man erst kommen, dann ist es einfach. Durchballern ist ziemlich schwierig.
+- [V] Vier Riesen: Schläfer, Zieher, Schleier und am Ende die Alte. Sie greifen nie von sich aus an. Friedlich, unruhig und wach unterscheiden sich in Farbe und Form (Augen geschlossen, Spalt, weit offen mit Stacheln).
+- [V] Eigene Schüsse machen unruhig, ein Treffer weckt sofort und schreckt Nachbarn auf. Nach 4 s Stille beruhigen sie sich. Wer aufwacht, ist übermächtig.
+- [V] Licht am Schiff: Die Riesen weichen aus, Berührungen bleiben folgenlos, Felsen werden sichtbar. Ohne jede Waffe geht es auch, nur dunkler; Rempler beunruhigen dann. Ruhige Riesen richten nie Schaden an, Felsen schon.
+- [V] Waffen ausbauen und Waffen im Flug ausschalten gelten gleich. Ein leeres Schiff bleibt hier leer (sonst feuert die Startwaffe). Wingmen schießen nur, wenn das Schiff schießt.
+- [V] Kein Text verrät die Lösung. Hinweise geben Glimmer, denen die Riesen Platz machen, und nach zwei Niederlagen ein Wrack mit brennender Lampe und leeren Waffenplätzen. Kein Boss: Die Alte wacht sanft auf und gibt den Weg frei.
+- [V] Als Probe im Prüfstand des Entwicklermodus, mit dem eigenen Schiff; ein Tipp führt in die Werkstatt und einer zurück. Die Probe ändert den Spielstand nicht. Später Mission 3 (`KAMPAGNE.md`).
+
 ### Testgelände
 
 - [A] Ein Testmodus, in dem sich alle Waffen prüfen lassen; am PC steht dafür der Platz neben dem Spielfeld zur Verfügung.
