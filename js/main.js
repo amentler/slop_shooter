@@ -7,7 +7,7 @@
     if (d) { d.style.display = 'block'; d.textContent = 'Fehler: ' + e.message + ' (' + String(e.filename).split('/').pop() + ':' + e.lineno + ')'; }
   });
   window.addEventListener('DOMContentLoaded', function () {
-    SP.load();
+    SP.load(); SP.gfx.quality.neu();
     SP.game.init();
     SP.ui.init();
     SP.syncDev();   // Entwicklermodus aus dem geladenen Spielstand (js/dev.js)

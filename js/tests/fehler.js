@@ -73,4 +73,25 @@
     try { const an = zaehle(true), aus = zaehle(false); t.ok('T Vibration aus gilt auch für die Waffenknöpfe (an ' + an + ', aus ' + aus + ')', an === '1,1' && aus === '0,0'); }
     finally { if (eigen) Object.defineProperty(navigator, 'vibrate', eigen); else delete navigator.vibrate; SP.importSave(keep); }
   });
+
+  T.push(function guete(t) {
+    const Q = SP.gfx.quality, keep = SP.exportSave(), TAG = 864e5; SP.resetSave();
+    const sitzung = function () { if (Q.sitzung) Q.sitzung(); }, spiele = function (s, ms) { for (let i = 0; i < s * 1000 / ms; i++) Q.bild(ms, ms > 20 ? 20 : 3); };
+    const r = [];
+    feld(0, function (D, S) {
+      Q.neu(); r.push(Q.level());
+      /* mitten im Gefecht wartet der Wechsel, höchstens rund drei Sekunden; in einer Pause zwischen den Wellen kommt er gleich */
+      for (let i = 0; i < 6; i++) D.spawnEnemy('drone', 40 + 50 * i, 200);
+      spiele(1.6, 40); r.push(Q.level()); S.enemies.length = 0; spiele(0.6, 40); r.push(Q.level());
+      for (let i = 0; i < 6; i++) D.spawnEnemy('drone', 40 + 50 * i, 200);
+      spiele(5, 40); r.push(Q.level() < r[2]);
+    });
+    Q.neu(); const tief = Q.level(); t.ok('T Qualität: gesenkt wird in der Ruhe zwischen den Wellen, im Gefecht erst nach rund 3 s: ' + r.join(), r[0] === 3 && r[1] === 3 && r[2] === 2 && r[3] === true);
+    sitzung(); const wieder = Q.level(); SP.act.setGrafik('hoch'); Q.neu(); const hoch = Q.level(); SP.act.setGrafik('auto'); Q.neu(); const zurueck = Q.level();
+    let morgen = -1; if (Q.lager) { Q.lager.schreiben(JSON.stringify({ v: tief, t: Date.now() - 2 * TAG })); sitzung(); morgen = Q.level(); }
+    feld(0, function () { Q.neu(); spiele(200, 16); }); const erholt = Q.level();
+    t.ok('T Qualität: die nächste Sitzung beginnt mit der gemerkten Stufe, einen Tag später eine höher, und sie steigt wieder: ' + [tief, wieder, hoch, zurueck, morgen, erholt].join(), !!Q.sitzung && tief < 3 && wieder === tief && hoch === 3 && zurueck === tief && morgen === tief + 1 && erholt === 3);
+    if (Q.lager) { ['kaputt', '{"v":99}', '{"v":"1","t":1}', 'null', null].forEach(function (x) { Q.lager.schreiben(x); sitzung(); if (Q.level() !== 3) t.ok('T Qualität: unlesbare Stufe ' + x + ' zählt als voll', false); }); }
+    SP.importSave(keep); sitzung();
+  });
 })();
