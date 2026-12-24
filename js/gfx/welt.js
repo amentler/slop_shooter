@@ -191,8 +191,9 @@
   /* ---------- Verlauf: liest den Flugzustand ---------- */
   const ruhig = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
   let flug = null;   // Zustand der Welt zum laufenden Flug
+  const wid = function (L) { return L.kulisse || L.id; };   // kulisse: Level außerhalb der Kampagne vor dem Bild einer vorhandenen Welt
   function neuerFlug(S) {
-    const w = SP.WELTEN[S.L.id];
+    const w = SP.WELTEN[wid(S.L)];
     let ende = 0; (S.L.waves || []).forEach(function (q) { ende = Math.max(ende, q[0]); });
     return { S: S, w: w, t: 0, T: S.t, ende: Math.max(20, ende + 8), px: 0, py: 0, boss: 0, bossAn: false, sieg: 0, phase: 1, puls: 0, gang: 0, ex: 200, ey: 300, ek: 0, ef: [1, 1, 1], weg: 0,
       blitzT: 3, blitzN: 1, blitz: 0, bx: 200, by: 300, bn: 0 };
@@ -332,9 +333,9 @@
   function da(id) { return SP.has(SP.WELTEN, id) && !!M[id]; }
   Welt.webgl = function (v) { if (v !== undefined) L.webgl(v); return bauen(); };
   Welt.bild = function (S) {
-    if (!da(S.L.id)) { if (cv) cv.style.display = 'none'; return false; }
+    if (!da(wid(S.L))) { if (cv) cv.style.display = 'none'; return false; }
     bauen();
-    const s = satz(S.L.id), z = verlauf(S), spar = z.sparsam;
+    const s = satz(wid(S.L)), z = verlauf(S), spar = z.sparsam;
     if (geht) { const frisch = P && P.neu; if (!bereit(z.sofort) || (frisch && !z.sofort)) return false; }   // bis dahin einfache Kulisse; Übersetzen und Rechnen nie im selben Bild
     else cv.style.display = '';
     /* Die Kulisse zieht langsam: 30 Bilder je Sekunde genügen (Sparsam 20). In einem der Bilder dazwischen wird gerechnet, was noch fehlt. */
@@ -345,7 +346,7 @@
     if (neu || !geht) rechne(s, S, neu ? 14 : 2.5);
     groesse(); if (neu) puffer = null;
     takt = 0; gezeigt = s; dran = true; Z = z; akt = s; nz = 0;
-    M[S.L.id].szene(z, B);
+    M[wid(S.L)].szene(z, B);
     if (geht) { malGL(z); L.kulisse = ziel.t; } else malJS(z, z.sofort ? 1e5 : 2);
     return true;
   };
@@ -396,7 +397,7 @@
     const S = SP.game && SP.game.S;
     if (S && S.t !== standT) { standT = S.t; seit = uhr(); }
     if (!SP.game || document.hidden || (S && uhr() - seit < 500)) { wecker = setTimeout(haeppchen, 600); return; }
-    const id = S ? S.L.id : naechste(), fertig = Welt.vor(id); if (fertig && Welt.ruhe) Welt.ruhe(id);
+    const id = S ? wid(S.L) : naechste(), fertig = Welt.vor(id); if (fertig && Welt.ruhe) Welt.ruhe(id);
     wecker = setTimeout(haeppchen, fertig ? 1000 : 24);   // in der Pause die laufende
   }
   window.addEventListener('load', function () { wecker = setTimeout(haeppchen, 250); });
