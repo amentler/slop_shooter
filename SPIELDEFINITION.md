@@ -55,7 +55,8 @@ Die Kürzel W1 bis W6 kommen in drei Dateien vor. Deshalb wird immer die Datei m
 - [V] Eigene Canvas-2D-Engine. Falls die Leistung auf Handys nicht reicht, wird das Zeichnen auf WebGL (z. B. PixiJS) umgestellt.
 - [V] Kein Build-Schritt. Das Spiel läuft vom Server und direkt aus der Datei (`file://`).
 - [V] Lokaler Webserver `serve.ps1` (reines PowerShell), weil weder Node.js noch Python installiert sind.
-- [A] Spielstand im Browser (`localStorage`), automatisch gespeichert; zusätzlich Export und Import als Text oder Datei für den Gerätewechsel.
+- [A] Spielstand im Browser (`localStorage`), automatisch gespeichert; zusätzlich Export und Import als Text oder Datei für den Gerätewechsel. Beide Fassungen enthalten zusätzlich die letzten Versuche (höchstens 40 und 20 000 Zeichen), damit wir das Austarieren am echten Spiel prüfen können.
+- [V] Das Spiel schreibt jeden Versuch still mit: Mission, Etappe, Ausgang, Dauer, Schiff und Ausrüstung, Treffer mit Verursachern, Überhitzung, Energie, Bosskampf, Geld. Nur örtlich, getrennt vom Spielstand, ohne Uhrzeit und Angaben zur Person; gesendet wird nichts.
 - [V] Spielstände älterer Fassungen werden beim Laden und beim Import umgerechnet. Der Speicherort aus der Zeit vor der Umbenennung wird weiter gelesen.
 - [V] Ein unlesbarer Spielstand wird aufgehoben, bevor ein neuer entsteht; das Menü „Optionen" weist darauf hin.
 - [V] Kennungen, die in Spielständen stehen (Waffen, Schiffe, Missionen, Attribute), werden nie umbenannt. Entfällt etwas, wird es beim Laden umgewandelt.
@@ -706,6 +707,12 @@ Aufteilung für Handy, Tablet und PC sowie die weitere Bedienung: `WERKSTATT.md`
 ### Hangar
 
 - [V] Entworfen: Der Hangar dient nur noch dem Vergleichen, Kaufen und Wählen von Schiffen. Gebaut: Reiter „Schiffe“ mit Klassen, Vergleich zum aktiven Schiff, Kauf (mit Rückfrage bei mehr als der Hälfte der Credits) und Wechsel; Reiter „Ausbau“ mit den Attributen. Gesperrte Schiffe nennen die Mission, ab der es sie gibt. Die Ausrüstung liegt in der Werkstatt.
+
+### Prüfstand (Entwicklermodus)
+
+- [A] Ein Schiff frei zusammenstellen und damit in eine beliebige Mission starten. [V] Wählbar sind Schiff, Waffen je Platz mit Stufe, Feuerrate, Krit und Kühler, Geräte, Ausbau, Wingmen; Schnellwahl „Alles leer", „Mittel", „Voll" und „Mein Schiff". Hitze gegen Kühlung und Energie stehen immer im Bild.
+- [V] Start in jeder Etappe jeder Mission oder direkt beim Wächter bzw. Boss. Danach zurück in den Prüfstand; die letzten acht Zusammenstellungen bleiben, jede lässt sich als Text weitergeben.
+- [V] Streng getrennt vom Spielstand: kein Geld, keine Beute, kein Fortschritt, auch nicht bei Absturz oder Neuladen. Im Bericht sind solche Flüge als Prüfstand vermerkt.
 
 ### Testgelände
 

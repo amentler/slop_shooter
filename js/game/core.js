@@ -140,7 +140,7 @@
   };
   /* st = Etappe (0 = erste); sum = was frühere Etappen desselben Zeitraffers ergaben (G.simulate) */
   G.start = function (idx, st0, sum) {
-    bank();   // Neustart aus der Pause: der alte Flug endet hier
+    bank(); sys.berichtEnde('abbruch');   // Neustart aus der Pause: der alte Flug endet hier
     const test = idx === 'test';
     const save = SP.save, stage = test ? 0 : st0 || 0, L = test ? TESTLVL : SP.stageLevel(SP.LEVELS[idx], stage), hilfe = test || stage !== SP.runStage(idx) ? 0 : SP.hilfe(idx), st = SP.verstaerkt(SP.shipStats(save.ship), hilfe);
     const queue = sys.buildQueue(L);
@@ -152,7 +152,7 @@
     S.banner = sys.stageBanner(L, stage);
     FX.reset(S, W, V.H); gfx.vorrat.mission(S);
     SP.audio.begin(idx);
-    sys.initTerrain();
+    sys.initTerrain(); sys.berichtStart();
     paused = false;
     for (const k in keys) keys[k] = false;
     cancelAnimationFrame(raf);
@@ -161,7 +161,7 @@
     for (let i = 0; i < (test ? 0 : save.wing); i++) S.wings.push({ x: W / 2, y: V.H - 80 });
     sys.weaponButtons(); sys.hud(true);
   };
-  G.stop = function () { bank(); cancelAnimationFrame(raf); S = G.S = null; paused = false; SP.audio.pause(false); SP.audio.music('menu'); };
+  G.stop = function () { bank(); sys.berichtEnde('abbruch'); cancelAnimationFrame(raf); S = G.S = null; paused = false; SP.audio.pause(false); SP.audio.music('menu'); };
   G.setPaused = function (v) {
     if (!S || S.ended) return;
     paused = v;
@@ -184,6 +184,7 @@
     }
     if (win && S.stage + 1 < S.stages) {   // Etappe geschafft: weiter in der Zwischenstation (js/ui/station.js), im Zeitraffer sofort
       const r = SP.act.stageEnd({ idx: S.idx, st: S.stage, credits: S.credits - S.paid });
+      sys.berichtEnde('etappe');
       if (r.gift) gift(r.gift);
       if (still || simulating) return;
       SP.audio.play('win'); SP.audio.music('menu');
@@ -191,6 +192,7 @@
       return;
     }
     const end = SP.act.missionEnd({ idx: S.idx, win: win, credits: S.credits - S.paid, earned: S.credits });   // Credits (was bank() schon gutgeschrieben hat, zählt nicht noch einmal), Prämie, Erstbonus, Abschluss und Freischaltung
+    sys.berichtEnde(win ? 'sieg' : 'verloren');
     if (end.gift) gift(end.gift);
     if (end.fund) S.found['fund'] = { name: SP.ITEMS[end.fund.id].name + (end.fund.neu ? ' eingebaut' : ' Stufe ' + end.fund.lvl), n: 1, pts: false };
     if (still) return;
@@ -212,6 +214,7 @@
   function update(dt) {
     const p = S.p;
     S.t += dt;
+    if (S.ber) sys.berichtSchritt(dt);
     if (S.shake > 0) S.shake = Math.max(0, S.shake - 22 * dt);
     if (S.banner) { S.banner.life -= dt; if (S.banner.life <= 0) S.banner = null; }
 
@@ -415,6 +418,7 @@
     const t0 = performance.now();
     if (!paused && !S.ended) {
       const g = FX.frameDt(dt), k = Math.max(1, Math.ceil(g * 60 - 0.25));   // Treffer-Stopp: die Simulation steht kurz fast still
+      if (S.ber) sys.berichtBild(abstand);
       for (let i = 0; i < k && S && !S.ended && !paused; i++) update(g / k);
     }
     if (!S) return;

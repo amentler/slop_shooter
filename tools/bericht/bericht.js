@@ -99,14 +99,14 @@
     const letzte = {};
     kopf('Verlauf (ältester zuerst)');
     tabelle(['Nr', 'Mission.Etappe', 'Ausgang', 'Zeit', 'Schiff', 'Geld vorher > nachher', 'Schaden/s mit Hitze', 'überhitzt', 'Energie <30 %', 'leer', 'Treffer/min', 'Verlust/min'], l.map(function (v, i) {
-      const r = werteVersuch(v), S = SP.SHIPS[v.schiff], g = L(v.geld), h = L(v.heiss), e = L(v.energie);
-      return [i + 1, v.m + '.' + v.e + (v.von > 1 ? '/' + v.von : ''), AUS[v.aus] || v.aus, zeit(v.t), S ? S.name : v.schiff, geld(g[0]) + ' > ' + geld(g[1]), r ? z(r.echt) : '–',
+      const r = werteVersuch(v), S = SP.SHIPS[v.schiff], P = v.pruefstand, g = L(v.geld), h = L(v.heiss), e = L(v.energie);
+      return [i + 1, v.m + '.' + v.e + (v.von > 1 ? '/' + v.von : '') + (P ? ' Prüfstand' : ''), AUS[v.aus] || v.aus, zeit(v.t), S ? S.name : v.schiff, P ? '–' : geld(g[0]) + ' > ' + geld(g[1]), r ? z(r.echt) : '–',
         pct(h[0], v.t) + ' (' + (h[1] || 0) + '×)', pct(e[0], v.t), pct(e[1], v.t), z(proMin(v.treffer, v.t), 1), z(proMin((+v.huelle || 0) + (+v.schild || 0), v.t)) + (r ? ' (' + pct(proMin((+v.huelle || 0) + (+v.schild || 0), v.t), r.st.hull + r.st.shield) + ')' : '')];
     }));
     zeile('Verlust = Hülle und Schild zusammen, in Klammern gemessen an Hülle + Schild des Schiffs.');
 
-    kopf('Je Mission');
-    const M = {}; l.forEach(function (v) { const m = M[v.m] || (M[v.m] = { n: 0, sieg: 0, etappe: 0, verloren: 0, abbruch: 0, t: 0, h: 0, e: 0, wer: {} }); m.n++; if (v.aus in m) m[v.aus]++; m.t += +v.t || 0; m.h += +L(v.heiss)[0] || 0; m.e += +L(v.energie)[1] || 0;
+    kopf('Je Mission (ohne Prüfstand)');
+    const M = {}; l.forEach(function (v) { if (v.pruefstand) return; const m = M[v.m] || (M[v.m] = { n: 0, sieg: 0, etappe: 0, verloren: 0, abbruch: 0, t: 0, h: 0, e: 0, wer: {} }); m.n++; if (v.aus in m) m[v.aus]++; m.t += +v.t || 0; m.h += +L(v.heiss)[0] || 0; m.e += +L(v.energie)[1] || 0;
       if (v.aus === 'verloren' && v.durch) m.wer[v.durch] = (m.wer[v.durch] || 0) + 1; });
     tabelle(['Mission', 'Flüge', 'Siege', 'Etappen', 'verloren', 'Abbrüche', 'Zeit', 'überhitzt', 'Energie leer', 'gescheitert an'], Object.keys(M).sort(function (a, b) { return a - b; }).map(function (k) {
       const m = M[k]; return [mission(+k), m.n, m.sieg, m.etappe, m.verloren, m.abbruch, zeit(m.t), pct(m.h, m.t), pct(m.e, m.t), Object.keys(m.wer).sort(function (a, b) { return m.wer[b] - m.wer[a]; }).map(function (w) { return w + (m.wer[w] > 1 ? ' ' + m.wer[w] + '×' : ''); }).join(', ') || '–'];
@@ -114,18 +114,21 @@
 
     kopf('Versuche einzeln');
     l.forEach(function (v, i) {
-      const r = werteVersuch(v), b = v.boss, wo = v.aus === 'verloren' || v.aus === 'abbruch' ? (b ? ' beim Boss' : ' in den Wellen') + ' nach ' + zeit(v.t) : ' in ' + zeit(v.t);
-      zeile((i + 1) + '. Mission ' + mission(v.m) + ', Etappe ' + v.e + ' von ' + v.von + ': ' + (AUS[v.aus] || v.aus) + wo + (v.durch ? ', letzter Treffer: ' + v.durch : '') + ', ' + satz(+v.kills || 0, 'Abschuss', 'Abschüsse') + (v.spiel ? '  [Spiel vom ' + v.spiel + ']' : ''));
-      if (b) zeile('   Bosskampf ' + zeit(b[0]) + (b[1] > 0 ? ', Boss hatte noch ' + b[1] + ' % Leben' : ', besiegt'));
+      const r = werteVersuch(v), b = v.boss, wo = v.aus === 'verloren' || v.aus === 'abbruch' ? (b && b[2] > 0 ? ' bei ' + b[0] : ' in den Wellen' + (L(v.welle)[1] ? ' (' + pct(v.welle[0], v.welle[1]) + ' der Gegner erschienen)' : '')) + ' nach ' + zeit(v.t) : ' in ' + zeit(v.t);
+      zeile((i + 1) + '. ' + (v.pruefstand ? 'PRÜFSTAND' + (v.direkt ? ' (direkt zum Boss)' : '') + ' ' : '') + 'Mission ' + mission(v.m) + ', Etappe ' + v.e + ' von ' + v.von + ': ' + (AUS[v.aus] || v.aus) + wo + (v.durch ? ', letzter Treffer: ' + v.durch : '') + ', ' + satz(+v.kills || 0, 'Abschuss', 'Abschüsse') + (v.spiel ? '  [Spiel vom ' + v.spiel + ']' : ''));
+      if (b) zeile('   ' + (v.e < v.von ? 'Wächter ' : 'Boss ') + b[0] + ': ' + zeit(b[1]) + (b[2] > 0 ? ', hatte noch ' + b[2] + ' % Leben' : ', besiegt'));
       const aus = JSON.stringify([v.schiff, v.waffen, v.kuehler, v.stufen, v.geraete]);
       if (letzte.aus !== aus) {
         zeile('   ' + (SP.SHIPS[v.schiff] || {}).name + ': ' + (L(v.waffen).map(function (k, j) { return k ? waffe(k) + (L(v.kuehler)[j] ? ' (Kühler ' + v.kuehler[j] + ')' : '') : null; }).filter(Boolean).join(', ') || 'ohne Waffen') + '; Geräte: ' + (L(v.geraete).map(geraet).join(', ') || 'keine'));
         zeile('   Ausbau: ' + (SP.ATTRS.map(function (a, j) { return L(v.stufen)[j] ? a.name + ' ' + v.stufen[j] : null; }).filter(Boolean).join(', ') || 'keiner') + (r ? '; überhitzt bei Dauerfeuer ' + (isFinite(r.secs) ? 'nach ' + z(r.secs, 1) + ' s' : 'nie') + ', Energie leer ' + (isFinite(r.leer) ? 'nach ' + z(r.leer) + ' s' : 'nie') : ''));
       } else zeile('   Ausrüstung wie zuvor');
       letzte.aus = aus;
-      zeile('   ' + satz(+v.treffer || 0, 'Treffer', 'Treffer') + ', Hülle −' + z(v.huelle) + ', Schild −' + z(v.schild) + (L(v.wer).length ? '; durch ' + v.wer.map(function (w) { return w[0] + ' ' + z(w[2]) + ' (' + w[1] + '×)'; }).join(', ') : ''));
+      zeile('   ' + satz(+v.treffer || 0, 'Treffer', 'Treffer') + ', Hülle −' + z(v.huelle) + ', Schild −' + z(v.schild) + (L(v.wer).length ? '; durch ' + v.wer.map(function (w) { return w[0] + ' ' + z(w[2]) + ' (' + w[1] + '×' + (L(v.max)[0] ? ', ' + pct(w[2], v.max[0]) + ' der Hülle' : '') + ')'; }).join(', ') : ''));
       if (L(v.minuten).length) zeile('   Verlust je Flugminute: ' + v.minuten.map(function (n) { return z(n); }).join(' | '));
-      zeile('   überhitzt ' + z(L(v.heiss)[0]) + ' s (' + (L(v.heiss)[1] || 0) + '×), Energie unter 30 %: ' + z(L(v.energie)[0]) + ' s, leer: ' + z(L(v.energie)[1]) + ' s, Geld ' + geld(L(v.geld)[0]) + ' > ' + geld(L(v.geld)[1]));
+      zeile('   überhitzt ' + z(L(v.heiss)[0]) + ' s (' + (L(v.heiss)[1] || 0) + '×), Energie unter 30 %: ' + z(L(v.energie)[0]) + ' s, leer: ' + z(L(v.energie)[1]) + ' s' + (L(v.energie).length > 2 ? ', tiefster Stand ' + v.energie[2] + ' %' : '') + (v.pruefstand ? '' : ', Geld ' + geld(L(v.geld)[0]) + ' > ' + geld(L(v.geld)[1])));
+      if (L(v.tun).length) zeile('   in Bewegung ' + v.tun[0] + ' % der Zeit, Dauerfeuer ' + v.tun[1] + ' %, Fähigkeit ' + (v.skill || 0) + '×' + (v.wdh ? ', Wiederholung einer geschafften Mission (Ertrag ' + geld(L(v.geld)[1] - L(v.geld)[0]) + ')' : ''));
+      if (L(v.kauf).length) zeile('   davor gekauft für ' + geld(v.kauf[0]) + ': ' + v.kauf[1]);
+      if (L(v.bild).length) zeile('   Bilder/s ' + v.bild[0] + ', schlechteste Sekunde ' + v.bild[1] + ', Bild ' + v.bild[2] + ' × ' + v.bild[3]);
     });
   }
 

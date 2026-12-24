@@ -267,7 +267,7 @@
     SP.emit('save');
     return { ok: true };
   };
-  A.resetSave = function () { SP.resetSave(); SP.emit('save'); return { ok: true }; };
+  A.resetSave = function () { SP.resetSave(); SP.bericht.loeschen(); SP.emit('save'); return { ok: true }; };
   A.dropBrokenSave = function () { SP.dropBrokenSave(); SP.emit('save'); return { ok: true }; };
 
   /* ---------- Aus der Mission ---------- */

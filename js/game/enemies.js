@@ -45,7 +45,7 @@
     const S = G.S;
     o = o || {}; sp *= SP.ENEMY_SHOT_SPEED * (sp < SP.FOE.langsam ? 1 : SP.foe('tempo', S.idx));
     const b = { x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r: (o.r || 4.5) * K.foeShot, look: o.look, hit: o.hit,
-      dmg: (o.dmg || 10) * S.L.dmgMul, color: o.color || '#ff3d6e' };
+      dmg: (o.dmg || 10) * S.L.dmgMul, color: o.color || '#ff3d6e', wer: S.wer };
     S.eb.push(b); return b;
   }
   /* Optionen eines Geschosses aus den Gegnerdaten f (fire, gun oder blast): Schaden, Größe, Trefferwirkung; dazu die Farbe. */
@@ -254,6 +254,7 @@
     /* Gegner */
     for (const e of S.enemies) {
       if (e.dead) continue;
+      S.wer = e.def.name;   // Urheber für den Bericht (bericht.js)
       const dt = sys.flow(e, real);   // Kälte und Festhalten: für den Gegner vergeht weniger oder keine Zeit
       const still = e.hold > S.t;     // Schütze mit eingerastetem Strahl: er bleibt stehen, damit der Strahl nicht wandert
       if (!still) e.t += dt;
