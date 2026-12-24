@@ -11,7 +11,7 @@
       const leer = function () { const n = document.createElement('canvas'); n.width = c.canvas.width; n.height = c.canvas.height; return n; }, a = leer(), b = leer(), x = a.getContext('2d'), y = b.getContext('2d'), s = c.canvas.width / 92;
       x.scale(s, s); x.translate(46, 46); gfx.drawShip(x, id, 0, 0, 1.45, 0, 0);
       y.drawImage(a, 0, 0); y.globalCompositeOperation = 'difference'; y.fillStyle = '#ffffff'; y.fillRect(0, 0, b.width, b.height);
-      y.globalCompositeOperation = 'multiply'; y.fillStyle = '#9fdcf0'; y.fillRect(0, 0, b.width, b.height);
+      y.globalCompositeOperation = 'multiply'; y.fillStyle = '#74b4cc'; y.fillRect(0, 0, b.width, b.height);
       y.globalCompositeOperation = 'destination-in'; y.drawImage(a, 0, 0);
       y.globalCompositeOperation = 'source-atop'; const g = y.createLinearGradient(0, 0, b.width, b.height); [[0, 0.1], [0.42, 0], [0.48, 0.55], [0.54, 0], [0.62, 0.3], [0.66, 0], [1, 0]].forEach(function (q) { g.addColorStop(q[0], 'rgba(255,255,255,' + q[1] + ')'); }); y.fillStyle = g; y.fillRect(0, 0, b.width, b.height);
       c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.shadowColor = '#e8fbff'; c.shadowBlur = 2.5 * s; c.drawImage(b, 0, 0); c.restore();
@@ -20,7 +20,7 @@
   }
   function schiff(c, k, e, t, fl, deckt) {
     const S = SP.game.S, a = c.globalAlpha; if (!S) return;
-    art.glow(c, 0, 0, 40 * k, '#7fd8ff', 0.28);
+    art.glow(c, 0, 0, 40 * k, '#7fd8ff', 0.2);
     c.globalAlpha = a * deckt; art.put(c, glas(S.shipId), 0, 0, 0, -k, -k, fl);
     c.globalAlpha = a * (0.35 + 0.2 * Math.sin(t * 3)); c.strokeStyle = B.farbe; c.lineWidth = 1.2; c.beginPath(); c.arc(0, 0, 33 * k, t * 0.7, t * 0.7 + 2); c.stroke(); c.beginPath(); c.arc(0, 0, 33 * k, t * 0.7 + Math.PI, t * 0.7 + 5.1); c.stroke(); c.globalAlpha = a;
   }
@@ -30,7 +30,7 @@
     schiff(c, 1, e, starr ? 0 : t, fl, e.block ? 0.55 : 1);
     if (e.phase > 1) { c.strokeStyle = '#ffffff'; c.globalAlpha = 0.7 * a; c.lineWidth = 1; c.beginPath(); c.moveTo(-16, -14); c.lineTo(-5, -4); c.lineTo(-9, 9); c.moveTo(-5, -4); c.lineTo(9, -10); c.stroke(); }
     if (starr) {   // im Eis gefangen
-      c.globalAlpha = 0.18 * a; c.fillStyle = '#dff8ff'; c.beginPath(); for (let i = 0; i < 8; i++) { const r = 36 + (i % 2) * 7, w = i / 8 * TAU; c.lineTo(Math.cos(w) * r, Math.sin(w) * r); } c.closePath(); c.fill();
+      c.globalAlpha = 0.4 * a; c.fillStyle = '#0b3346'; c.beginPath(); for (let i = 0; i < 8; i++) { const r = 36 + (i % 2) * 7, w = i / 8 * TAU; c.lineTo(Math.cos(w) * r, Math.sin(w) * r); } c.closePath(); c.fill();
       c.globalAlpha = 0.9 * a; c.strokeStyle = '#ffffff'; c.lineWidth = 1.6; c.stroke();
     }
     if (q && !q.an) { const k = q.t / q.vor; c.globalAlpha = 0.5 + 0.5 * k; c.strokeStyle = S.ship.color; c.lineWidth = 2.5; c.beginPath(); c.arc(0, 0, 70 - 32 * k, 0, TAU); c.stroke(); }
