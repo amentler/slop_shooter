@@ -312,7 +312,7 @@
         while (b.e1 >= 1) {   // Flammen schlagen nach hinten weg
           b.e1--;
           FX.part(FX.FLAME, b.x + fr(-r, r) * 0.65, b.y + fr(-r, r) * 0.65, -b.vx * 0.3 + fr(-14, 14), -b.vy * 0.3 + fr(-60, -20), fr(0.25, 0.5), { r0: r * 0.42, r1: r * 0.75, ramp: FX.FIRE, a: 0.32 * Math.min(1, 14 / r), g: -40, drag: 1 });
-          if (FX.rand() < 0.5) FX.part(FX.EMBER, b.x, b.y, fr(-40, 40), fr(-50, 30), fr(0.5, 1), { g: 60, c: '#ffb03d', r0: 2, rot: fr(0, 6) });
+          if (FX.rand() < 0.5) FX.part(FX.EMBER, b.x, b.y, fr(-40, 40), fr(-50, 30), fr(0.5, 1), { g: 60, c: '#ff6a2e', r0: 2, rot: fr(0, 6) });
         }
         if (!b.full) return;   // knapp: keine Rauchfahne
         b.e2 += 16 * k * dt;

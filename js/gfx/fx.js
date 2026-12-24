@@ -212,7 +212,7 @@
 
     if (o.barrel) { const p = part(SHARD, x, y, fr(-70, 70), fr(-110, -40), 1.2, true); if (p) { p.drag = 0.8; p.vr = 6; p.rot = o.ang || 0; p.c = color; p.sh = 2; p.trail = 0.05; p.tk = 0.3; } }
     /* 5 Glut */
-    embers(x, y, N(T.em), 10, 80, 60, 0.8, 1.4, '#ffb03d', false);
+    embers(x, y, N(T.em), 10, 80, 60, 0.8, 1.4, '#ff6a2e', false);
     if (fire) embers(x, y, N(10), 120, 260, 160, 0.9, 1.5, '#ffd24d', true);
     /* 6 Schockwellen */
     const rc = rock ? '#ffb27a' : fire ? '#ff8a3d' : color;
@@ -302,7 +302,7 @@
       e.wasBurn = false; if (host) e.charEnd = host.t + 0.5;
       if (mute) return;
       for (let i = 0; i < 5; i++) smoke(e.x + fr(-e.r, e.r) * 0.5, e.y + fr(-e.r, e.r) * 0.5, fr(-12, 12), fr(-34, -12), fr(0.8, 1.2), 4, 13);
-      embers(e.x, e.y, N(4), 20, 70, -40, 0.6, 1.1, '#ffb03d', true);
+      embers(e.x, e.y, N(4), 20, 70, -40, 0.6, 1.1, '#ff6a2e', true);
       return;
     }
     if (mute) return;
@@ -334,7 +334,7 @@
       burnSpot(e, PT);
       const p = part(EMBER, PT.x, PT.y, fr(-40, 40), fr(-140, -60), fr(0.6, 1.1));
       if (!p) break;
-      p.g = -40; p.c = fxRand() < 0.3 ? '#fff6c8' : '#ffb03d'; p.r0 = fxRand() < 0.5 ? 2 : 3; p.rot = fxRand() * 6; p.b = true; nb++;
+      p.g = -40; p.c = fxRand() < 0.3 ? '#ffd9c8' : '#ff6a2e'; p.r0 = fxRand() < 0.5 ? 2 : 3; p.rot = fxRand() * 6; p.b = true; nb++;
     }
     /* Rauchfahne */
     if (fx.q > 0) {
@@ -398,7 +398,7 @@
       e.kritAt = t;
       if (starBudget >= 1) { starBudget--; ring(x, y, 22, '#ffe14d', 0.2, { star: true }); glowP(x, y, 7, 10, 0.10, '#ffffff', 1, true); glowP(x, y, 16, 24, 0.16, '#ffe14d', 0.5, true); }
       ring(x, y, 26, '#ffe14d', 0.2, { lw: 2.5 });
-      sparks(x, y, N(12), 160, 420, 0.18, 0.4, '#ffe14d', 0, 9, 0.4);
+      sparks(x, y, N(12), 160, 420, 0.18, 0.4, '#ffffff', 0, 9, 0.4);
       shake(1.5);
     }
     if (b.form === 'orb') {   // Wellenring und tangentiale Tropfen

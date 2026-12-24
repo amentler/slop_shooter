@@ -161,44 +161,6 @@
     }
     c.restore(); c.globalAlpha = 1;
   };
-  /* Zeichnet ein Credit-Objekt des Flugs: k = Index in SP.COINS.kinds (kleine Münze, Münze, Goldmünze, Kristall, großer
-     Kristall, Sternkern), ph = Phase der Drehung, s = Größenfaktor. Münzen drehen sich um die Hochachse, Kristalle
-     wiegen sich, der Sternkern strahlt. Auch außerhalb des Flugs nutzbar (Abrechnung, Menüs). */
-  gfx.drawCoin = function (c, x, y, k, ph, s) {
-    const d = SP.COINS.kinds[k], r = d.r * (s || 1), col = d.color;
-    if (k <= 2) {   // Münzen: Scheibe, von der Seite gesehen schmal
-      const sq = Math.abs(Math.cos(ph)), w = Math.max(1.2, r * sq);
-      c.beginPath(); c.ellipse(x, y, w, r, 0, 0, TAU); neon(c, col, k === 0 ? 1.2 : k === 1 ? 1.6 : 2, k === 0 ? 0.35 : 0.55);
-      if (k === 2 && sq > 0.35) {   // Goldmünze: Prägering und Glanzpunkt
-        c.strokeStyle = '#fff3c4'; c.lineWidth = 1; c.globalAlpha = 0.8;
-        c.beginPath(); c.ellipse(x, y, w * 0.55, r * 0.55, 0, 0, TAU); c.stroke();
-        c.fillStyle = '#ffffff'; c.beginPath(); c.arc(x - w * 0.35, y - r * 0.4, 1.1, 0, TAU); c.fill();
-        c.globalAlpha = 1;
-      }
-      return;
-    }
-    if (k === 5) {   // Sternkern: Strahlenkranz, achtzackiger Stern, weißer Kern
-      const g = c.createRadialGradient(x, y, 0, x, y, r * 2.2);
-      g.addColorStop(0, 'rgba(255,240,190,0.55)'); g.addColorStop(1, 'rgba(255,200,90,0)');
-      c.fillStyle = g; c.beginPath(); c.arc(x, y, r * 2.2, 0, TAU); c.fill();
-      c.beginPath();
-      for (let i = 0; i < 16; i++) { const a = ph * 0.3 + i * TAU / 16, q = i % 2 ? r * 0.42 : i % 4 ? r * 0.8 : r * 1.25; c.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); }
-      c.closePath(); neon(c, '#ffd27a', 1.8, 0.45);
-      c.fillStyle = '#ffffff'; c.beginPath(); c.arc(x, y, r * 0.3, 0, TAU); c.fill();
-      return;
-    }
-    /* Kristalle: hohe Raute (k = 3) bzw. Sechseck-Prisma mit Schein (k = 4), mit Facettenlinien */
-    const a = Math.sin(ph * 0.5) * 0.3, ca = Math.cos(a), sa = Math.sin(a), w = r * (k === 3 ? 0.62 : 0.7);
-    const P = k === 3 ? [0, -r, w, 0, 0, r, -w, 0] : [0, -r, w, -r * 0.45, w, r * 0.45, 0, r, -w, r * 0.45, -w, -r * 0.45];
-    const px = function (i) { return x + P[i] * ca - P[i + 1] * sa; }, py = function (i) { return y + P[i] * sa + P[i + 1] * ca; };
-    if (k === 4) { c.globalAlpha = 0.22; c.fillStyle = col; c.beginPath(); c.arc(x, y, r * 1.5, 0, TAU); c.fill(); c.globalAlpha = 1; }
-    c.beginPath(); for (let i = 0; i < P.length; i += 2) c.lineTo(px(i), py(i)); c.closePath(); neon(c, col, k === 3 ? 1.8 : 2.2, 0.4);
-    c.strokeStyle = '#ffffff'; c.lineWidth = 1; c.globalAlpha = 0.7; c.beginPath();
-    if (k === 3) { c.moveTo(px(0), py(0)); c.lineTo(px(4), py(4)); c.moveTo(px(6), py(6)); c.lineTo(px(2), py(2)); }
-    else { c.moveTo(px(0), py(0)); c.lineTo(px(6), py(6)); c.moveTo(px(10), py(10)); c.lineTo(x, y - r * 0.1); c.lineTo(px(2), py(2)); c.moveTo(x, y - r * 0.1); c.lineTo(px(6), py(6)); }
-    c.stroke(); c.globalAlpha = 1;
-  };
-
   gfx.SHAPES = SHAPES; gfx.poly = poly; gfx.neon = neon;
 
   /* Verweise unter den bisherigen Namen für die Oberfläche (entfallen mit R4) */

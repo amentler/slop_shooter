@@ -428,7 +428,7 @@
     } else if (art === 'muenzen') {   // alle sechs Credit-Objekte nebeneinander, darunter ihr Mindestwert
       SP.COINS.kinds.forEach(function (d, i) {
         const cx = 45 + i * 62;
-        S.coins.push({ x: cx, y: y, vx: 0, vy: 0, v: Math.max(SP.COINS.round, d.min), k: i, t: (0.35 - cx) / 5 });
+        S.coins.push({ x: cx, y: y, vx: 0, vy: 0, v: Math.max(SP.COINS.round, d.min), k: i, t: (0.35 - cx) / 3 });
         FX.text(cx, y + 34, SP.util.fmt(Math.max(SP.COINS.round, d.min)), d.color, false);
       });
     } else if (art === 'rocket') FX.blast(x, y, 60, { color: '#ff9a3d', c2: '#ffffff', c3: '#ff3d2e' });
