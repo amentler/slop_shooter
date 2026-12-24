@@ -144,18 +144,19 @@
       };
       /* Am Schiff: alles auf einen Blick, ohne „Details" und „Mehr"; Teilen, Zerlegen und Verkaufen gibt es nach dem Ausbauen im Lager */
       const amSchiff = selSlot >= 0, raus = amSchiff ? '<button class="raus" data-act="' + (inCo ? 'clearCo' : 'clearSlot') + '" data-arg="' + selSlot + '" aria-label="Ausbauen: Waffe ins Lager legen" title="Ausbauen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11M7 9.5l5 5 5-5M4 15v5h16v-5"/></svg><small>Lager</small></button>' : '';
-      return open(d.color, ' waffe') + raus + '<div class="w-top">' + H.peek(k) + '<div class="grow"><h3>' + d.name + (p.lvl > 1 ? ' <span class="lv"><i>Stufe </i>' + p.lvl + '</span>' : '') + (n > 1 ? ' <span class="cnt">×' + n + '</span>' : '') + '</h3>' + H.bars(k, sitz) + '</div></div>' +
+      return open(d.color, ' waffe') + raus + '<div class="w-top">' + H.peek(k) + '<div class="grow"><h3' + (d.name.length > 16 ? ' class="lang"' : '') + '>' + shy(d.name) + (p.lvl > 1 ? ' <span class="lv"><i>Stufe </i>' + p.lvl + '</span>' : '') + (n > 1 ? ' <span class="cnt">×' + n + '</span>' : '') + '</h3>' + H.bars(k, sitz, true) + '</div></div>' +
         UI.fit.undoRow(selSlot) +
         '<div class="nodes waffe">' + H.node({ ecke: H.folgeEcke({ slot: qr.key ? sitz : -1, k: qr.key }), act: 'raiseW', arg: k, tint: 'var(--c-ok)', icon: '▲', name: p.lvl < SP.WEAPON_MAX_LVL ? 'Stufe ' + (p.lvl + 1) : 'Stufe', fill: p.lvl / SP.WEAPON_MAX_LVL, q: qr, ist: ist, vor: qr.key ? H.fuell(qr.key, sitz) : null, zeigt: 'wucht' }) + upNode('crit') + UI.gear.wcoolNode(sitz, k) + rateNode(k, p, sitz) +
         '<div class="btns top">' + (selSlot < 0 && free > 0 ? btn('equipW', k, 'Einbauen', 'pri') : '') + btn('combine', k, 'Kombinieren', selSlot < 0 && free > 0 ? '' : 'pri') + '</div></div>' + H.gewinn(k) + H.wild(k) +
         (selSlot < 0 && free > 0 ? H.folgeZeile({ slot: SP.fitDefault(k), k: k }) : '') +
         (selSlot < 0 && SP.spareCount(k) < free ? '<p class="dim small">Auch eingebaut in ' + esc(SP.otherShips(k).join(', ')) + '.</p>' : '') +
-        (amSchiff ? '</div>' : '<div class="d-only">' + H.traitList(k) + H.wildListe(k) + '<p>' + d.desc + '</p>' + (place || r || UI.bench.dealerText(qr.why) ? '<p class="dim">' + [place ? '<b class="where">' + place + '</b>' : '', UI.bench.dealerText(qr.why), r ? 'Zerlegen ergibt: ' + SP.MODULES[r[0]].name + ' + ' + SP.MODULES[r[1]].name : ''].filter(Boolean).join('<br>') + '</p>' : '') + '</div>' +
+        H.traitAll(k) + (amSchiff ? '</div>' : '<div class="d-only">' + H.traitList(k) + H.wildListe(k) + '<p>' + d.desc + '</p>' + (place || r || UI.bench.dealerText(qr.why) ? '<p class="dim">' + [place ? '<b class="where">' + place + '</b>' : '', UI.bench.dealerText(qr.why), r ? 'Zerlegen ergibt: ' + SP.MODULES[r[0]].name + ' + ' + SP.MODULES[r[1]].name : ''].filter(Boolean).join('<br>') + '</p>' : '') + '</div>' +
         '<div class="m-only"><div class="btns">' + acts + '</div></div>' + Q.foot() + '</div>');
     }
     if (selSlot >= 0) {
-      return open(ship.color) + '<h3>Leere Fassung</h3><p>Tippe jetzt eine Waffe an.</p><p class="dim d-only">' + place + '. Jede Waffe feuert im Flug von ihrer Fassung in deren Richtung.' +
-        (selSlot === 0 ? ' Hier landet auch die erste im Flug gefundene Waffe.' : mount && mount.leicht ? ' Leichte Fassungen tragen keine aufladende Waffe.' : '') + '</p><div class="nodes">' + UI.gear.wcoolNode(selSlot) + '</div>' + (SP.fitAt(s.ship, 'wcool', selSlot) ? '<div class="btns">' + btn('gearOut', 'wcool|' + selSlot, 'Kühler ausbauen') + '</div>' : '') + Q.foot(false) + '</div>';
+      const kuehler = SP.fitAt(s.ship, 'wcool', selSlot);
+      return open(ship.color) + '<h3>Leere Fassung</h3><p>' + (kuehler ? 'Der Kühler steckt noch.</p><div class="btns">' + btn('gearOut', 'wcool|' + selSlot, 'Kühler ausbauen') + '</div>' : 'Tippe jetzt eine Waffe an.</p>') + '<p class="dim d-only">' + place + '. Jede Waffe feuert im Flug von ihrer Fassung in deren Richtung.' +
+        (selSlot === 0 ? ' Hier landet auch die erste im Flug gefundene Waffe.' : mount && mount.leicht ? ' Leichte Fassungen tragen keine aufladende Waffe.' : '') + '</p><div class="nodes">' + UI.gear.wcoolNode(selSlot) + '</div>' + Q.foot(false) + '</div>';
     }
     return none;
   }
@@ -465,7 +466,10 @@
     wsShips: function () { comb = null; UI.wsShips(!shipsOpen); },
     dockShip: function (id) { shipsOpen = false; comb = null; UI.fit.close(); const r = SP.act.selectShip(id); if (r.ok) { SP.audio.play('equip'); UI.leftover(id, r.left); } else { UI.render(); if (r.why === 'closed') UI.toast('Schiffswechsel erst nach der Mission'); } },
     equipCo: function (k) { UI.fit.install(k, SP.CO_SLOT); },
-    clearSlot: function (i) { SP.act.unequip(+i); },
+    clearSlot: function (i) {
+      if (SP.fitAt(SP.save.ship, 'wcool', +i)) { sel = null; selSlot = +i; }   // der Kühler steckt noch: gleich die leere Fassung zeigen, dort lässt er sich ausbauen
+      SP.act.unequip(+i);
+    },
     clearCo: function () { SP.act.unequip(SP.CO_SLOT); },
     merge: function (k) { mergeKeys(k); },
     /* Detailblatt „Stufe n+1 · Preis": hebt das gewählte Exemplar; es bleibt in seiner Fassung und behält seine Upgrades */
