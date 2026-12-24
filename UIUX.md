@@ -102,7 +102,7 @@ Außerdem beseitigt:
 
 Auftraggeber: „es ist einfach nicht zu sehen …", danach „aaah ganz unten". Die Rezepte standen unter „Kaufen" hinter Basiswaffen und Geräten. Sie haben jetzt den eigenen Bereich „Meine Rezepte", das neueste vorn mit „Neu"; das Ergebnisblatt führt mit einem Tipp dorthin (`WERKSTATT.md`, Abschnitt 6.1b). Graue Kacheln waren mit 38 % Deckkraft kaum zu erkennen; hier bleiben Bild, Name und Preis lesbar.
 
-### B15 – Werkstatt wirkte wie eine Verwaltung – Schritt 1 BEHOBEN
+### B15 – Werkstatt wirkte wie eine Verwaltung – BEHOBEN
 
 Auftraggeber: „noch zu viel crud anwendung, zu wenig cooles spiel. viele werte müssen da nicht oder nicht auf anhieb stehen. die spieler sollen auch ihre waffenkombinationen ausprobieren.“ Regeln und Schießstand stehen in `SPIELDEFINITION.md`, Abschnitt „Werkstatt“; Bausteine in `js/ui/blatt.js`, Schießstand in `js/ui/range.js` und `js/game/range.js`, Stile in `css/werkstatt.css`.
 
@@ -114,14 +114,14 @@ Sichtbare Texte / Zahlen je Ansicht bei 390×844, gleicher Spielstand:
 | Waffe aus dem Lager gewählt | 71 / 51 | 41 / 10 |
 | Geräte | 57 / 9 | 36 / 3 |
 | Gerätefassung gewählt | 79 / 25 | 54 / 5 |
-| Händler, Waffen | 55 / 24 | 48 / 20 (Preise) |
-| Händler, meine Rezepte | 39 / 13 | 28 / 9 |
+| Händler, Waffen | 55 / 24 | 33 / 12 (Preise) |
+| Händler, meine Rezepte | 39 / 13 | 21 / 2 |
 | Händler, neue Rezepte | 50 / 15 | 31 / 3 |
-| Werkbank mit zwei Zutaten | 53 / 20 | 38 / 7 |
-| Ergebnisblatt | 38 / 9 | 30 / 3 |
-| Verkauf | 46 / 19 | 35 / 13 |
+| Werkbank mit zwei Zutaten | 53 / 20 | 31 / 4 |
+| Ergebnisblatt | 38 / 9 | 22 / 3 (von Hand gezählt) |
+| Verkauf | 46 / 19 | 27 / 13 (Preise) |
 
-Neue Ansichten halten sich daran: Zahlen in Elemente mit der Klasse `d-only`, seltene Handlungen in `m-only`, ein Hauptknopf je Blatt. Offen ist Schritt 2: Kombinieren als Ereignis und die Stimmung der Halle.
+Neue Ansichten halten sich daran: Zahlen in Elemente mit der Klasse `d-only`, seltene Handlungen in `m-only`, ein Hauptknopf je Blatt. Halle, Einrasten und Verschmelzen stehen in `js/ui/halle.js`; sie nutzen die Leuchtschicht über `js/gfx/buehne.js` und zeichnen nur, solange etwas geschieht.
 
 ### In Ordnung
 

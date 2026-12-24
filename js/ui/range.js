@@ -23,7 +23,8 @@
   function start(cv, fire) {
     const r = cv.getBoundingClientRect(), w = Math.round(r.width), h = Math.round(r.height);
     if (w < 20 || h < 20) return false;
-    if (!X.open({ canvas: cv, w: w, h: h, zoom: w / VIEW, grow: 1.25, weapon: cv.dataset.peek, target: 'probe', auto: SHOT, quality: 0, foot: 16 })) return false;
+    const big = !!cv.closest('.gross');   // Ergebnis: große Bühne, längerer Schuss
+    if (!X.open({ canvas: cv, w: w, h: h, zoom: big ? Math.max(h / 270, w / 400) : w / VIEW, grow: big ? 1.5 : 1.25, weapon: cv.dataset.peek, target: 'probe', auto: big ? SHOT * 1.5 : SHOT, quality: big ? 1 : 0, foot: big ? 34 : 16 })) return false;
     if (fire) X.run(); else X.close();
     return true;
   }
@@ -33,7 +34,7 @@
     cancelAnimationFrame(req);
     req = requestAnimationFrame(function () {
       req = 0;
-      if (box || $('scr-panel').dataset.view !== 'werkstatt' || !$('scr-panel').classList.contains('on')) return;
+      if (box || UI.halle.busy() || $('scr-panel').dataset.view !== 'werkstatt' || !$('scr-panel').classList.contains('on')) return;
       const l = document.querySelectorAll('#panel-body canvas[data-peek]');
       if (!l.length) { played = ''; return; }
       const cv = document.querySelector('.fit canvas[data-peek]') || l[l.length - 1], id = cv.dataset.peek + (cv.closest('.fit') ? '|fit' : '');
@@ -42,6 +43,9 @@
       if (start(cv, fire)) { played = id; cv.dataset.on = '1'; }
     });
   };
+
+  /* Verschmelzen beginnt: kein Probeschuss darunter, danach feuert das Ergebnis neu */
+  Z.quiet = function () { cancelAnimationFrame(req); req = 0; if (!box) X.close(); played = ''; document.querySelectorAll('canvas[data-peek]').forEach(function (c) { delete c.dataset.on; }); };
 
   /* ---------- Schießstand ---------- */
   const ICON = {

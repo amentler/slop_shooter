@@ -40,48 +40,57 @@
   const step = async function (name, fn) { try { const r = await fn(); log(name + ' => ', r === undefined ? '' : r); } catch (e) { log(name + ' => EXCEPTION ' + e.message); } };
 
   try {
-    if (mode === 'werk') {
-      await open('?credits=20000&ups=5&eqlvl=4&view=werkstatt&mods=gewehr,gewehr,laser&co=pistole');
-      await step('Start', function () { return st(); });
-      await step('Platz-Anzeige', function () { return [].map.call(D.querySelectorAll('.dock-bay .sock'), function (b) { return b.textContent; }); });
-      await step('Gesamtzeile', function () { return q('.dock-stats').textContent; });
-      await step('Loadout-DPS laut Logik', function () { return SP.shipLoadout(SP.shipStats(SP.save.ship)).map(function (w) { return w.name + ' ' + w.dps.toFixed(1); }); });
-      await step('Kacheln', function () { return D.querySelectorAll('.tile').length + ' Kacheln, ' + D.querySelectorAll('canvas.wicon').length + ' Icons'; });
-      await step('kaufen kanone,kanone,streu,welle,blase', function () { return ['kanone', 'kanone', 'streu', 'welle', 'blase'].map(function (id) { if (!q('[data-act="buyW"][data-arg="' + id + '"]')) click('[data-act="pickBase"][data-arg="' + id + '"]'); return click('[data-act="buyW"][data-arg="' + id + '"]'); }).join(',') + ' ' + JSON.stringify(st()) + err(); });
-      await step('kaufen gesperrt (laser, unlock 1)', function () { return click('[data-act="pickBase"][data-arg="laser"]'); });
-      await step('Kachel antippen -> Detail', function () { click(tile('kanone:1')); const d = q('.card.detail'); return d ? [].map.call(d.querySelectorAll('.btn'), function (b) { return b.textContent + (b.disabled ? '(aus)' : ''); }) : 'KEIN DETAIL'; });
-      await step('Ziehen: kanone -> Platz 1 (belegt mit gewehr)', async function () { return await drag(tile('kanone:1'), slot(0)) + ' ' + JSON.stringify(SP.save.slots); });
-      await step('Ziehen: Platz 1 -> Platz 3 (tauschen)', async function () { return await drag(slot(0), slot(2)) + ' ' + JSON.stringify(SP.save.slots); });
-      await step('Ziehen: Platz 2 -> Inventar-Fläche', async function () { const p = invPoint(); return (p ? '' : 'KEIN FREIER PUNKT ') + await drag(slot(1), p) + ' ' + JSON.stringify(SP.save.slots); });
-      await step('Ziehen: leerer Platz ist nicht ziehbar', function () { return slot(1).dataset.drag === undefined; });
-      await step('Ziehen: gewehr -> leerer Platz 2', async function () { return await drag(tile('gewehr:1'), slot(1)) + ' ' + JSON.stringify(SP.save.slots); });
-      await step('Ziehen: Platz 1 -> Co-Platz (tauschen)', async function () { return await drag(slot(0), slot(5)) + ' ' + JSON.stringify(SP.save.slots); });
-      await step('Ziehen: Feuerrate -> Kachel gewehr:1 (2 Stück, 1 ausgerüstet)', async function () { return await drag(upT('rate'), tile('gewehr:1')) + ' ' + JSON.stringify(st()); });
-      await step('Ziehen: Krit -> Platz 2', async function () { return await drag(upT('crit'), slot(1)) + ' ' + JSON.stringify(st()); });
-      await step('Platz 2 antippen, dann Knopf + einbauen (Feuerrate)', function () { click(slot(1)); const k = SP.save.slots[1]; const r = click('[data-act="upAdd"][data-arg="rate|' + k + '"]'); return r + ' vorher ' + k + ' ' + JSON.stringify(st()) + err(); });
-      await step('Knopf − ausbauen am gewählten', function () { const b = q('[data-act="upDel"]:not([disabled])'); const a = b ? b.dataset.arg : '-'; return click(b) + ' ' + a + ' ' + JSON.stringify(st()) + err(); });
-      await step('Ziehen: Kachel auf sich selbst (kanone ×?)', async function () { const n = SP.invCount('kanone:1'); const t = tile('kanone:1'), c = ctr(t); return 'Anzahl ' + n + ' ' + await drag(t, { x: c.x + 3, y: c.y + 3 }) + ' ' + JSON.stringify(SP.save.inv); });
-      await step('Ergebnisblatt schließen', function () { return click('[data-act="fitStore"]') + ' ' + JSON.stringify(st().inv); });
-      await step('Knopf Stufe 2 an kanone:1 (hebt das gewählte Exemplar, Partner aus dem Lager oder gekauft)', function () { if (!q('.tile.sel[data-arg="kanone:1"]')) click(tile('kanone:1')); const r = click('[data-act="raiseW"][data-arg="kanone:1"]'); return r + ' ' + toast() + ' ' + JSON.stringify(st()) + err(); });
-      await step('Knopf Teilen kanone:2', function () { const r = click('[data-act="split"][data-arg="kanone:2"]'); return r + ' ' + JSON.stringify(st()) + err(); });
-      await step('Ziehen: streu -> welle (Fusion, 300)', async function () { return await drag(tile('streu:1'), tile('welle:1')) + ' ' + JSON.stringify(st()); });
-      await step('Knopf Zerlegen', function () { const b = q('[data-act="unfuse"]'); return click(b) + ' ' + toast() + ' ' + JSON.stringify(st()) + err(); });
-      await step('Rezeptbuch: sturm bauen (FEHLT ist richtig, solange das Rezept unbekannt ist oder Zutaten fehlen)', function () { SP.ui.wsTab('buch'); const r = click('[data-act="fuse"][data-arg="sturm"]'); SP.ui.wsTab('lager'); return r + ' ' + toast() + ' ' + JSON.stringify(st()) + err(); });
-      await step('Ziehen: sturm -> streu (Dreifach, 600)', async function () { return await drag(tile('sturm:1'), tile('streu:1')) + ' ' + JSON.stringify(st()); });
-      await step('Ziehen: ungleiche Stufe / nicht fusionierbar (pistole -> blase)', async function () { return await drag(tile('pistole:1'), tile('blase:1')) + ' cr=' + SP.save.credits; });
-      await step('Ziehen: ausgerüstete Waffe aus Platz auf fremde Kachel (versehentliche Fusion?)', async function () {
-        SP.save.inv['laser:1'] = SP.save.inv['laser:1'] || 1; SP.save.slots[0] = 'laser:1'; SP.fixSlots(); SP.ui.render();
-        const before = JSON.stringify(st()); return 'vorher ' + before + ' :: ' + await drag(slot(0), tile('blase:1')) + ' ' + JSON.stringify(st());
-      });
-      await step('Waffenkühler kaufen + 4x aufwerten Platz 1', function () { pick(0); const r = [click('#ws-detail [data-act="gearBuy"]')]; for (let i = 0; i < 4; i++) r.push(click('#ws-detail [data-act="gearUp"]')); return r.join(',') + ' wcool=' + JSON.stringify(SP.wcoolOf(SP.save.ship)) + ' cr=' + SP.save.credits + err(); });
-      await step('Ablegen-Knöpfe', function () { SP.save.slots[0] = Object.keys(SP.save.inv)[0]; SP.fixSlots(); SP.ui.render(); const r = [pick(0) + click('[data-act="clearSlot"][data-arg="0"]'), pick(5) + click('[data-act="clearCo"]')]; return r.join(',') + ' ' + JSON.stringify(SP.save.slots) + err(); });
-      await step('Knopf Ausrüsten / An Co-Pilot', function () { const k = Object.keys(SP.save.inv)[0]; if (!q('.tile.sel')) click(tile(k)); const a = q('[data-act="equipCo"]'), r1 = click(a); if (!q('.card.detail')) click(tile(k)); const b = q('[data-act="equipW"]'), r2 = b ? click(b) : 'kein Knopf'; return r1 + ',' + r2 + ' ' + JSON.stringify(SP.save.slots) + err(); });
-      await step('Touch: gedrückt halten und ziehen (blase -> Platz 3)', async function () { SP.save.inv['blase:1'] = 1; SP.save.slots[2] = null; SP.ui.render(); return await drag(tile('blase:1'), slot(2), 'touch') + ' ' + JSON.stringify(SP.save.slots); });
-      await step('Upgrade-Kachel antippen', function () { click('[data-act="selU"][data-arg="rate"]'); const d = q('.card.detail'); return d ? d.textContent.slice(0, 80) : 'KEIN DETAIL'; });
-      await step('Ende', function () { return JSON.stringify(st()) + err(); });
+    if (mode === 'werk') {   // Dock der Werkstatt. Jeder Schritt setzt seinen Ausgangsstand selbst und endet mit OK oder FEHLER; der Titel nennt die Zahl der Fehler.
+      await open('');
+      let bad = 0;
+      const put = function (o) {
+        const s = SP.save; SP.ui.halle.stop();
+        s.inv = o.inv; s.slots = s.slots.map(function (x, i) { return (o.slots || [])[i] || null; }); s.ups = o.ups || { rate: 0, crit: 0 }; s.credits = o.cr === undefined ? 20000 : o.cr; s.recipes = {};
+        SP.fixSlots(); SP.ui.show('menu'); SP.ui.show('werkstatt'); SP.ui.wsTab(o.tab || 'lager'); if (q('#ws-detail [data-act="selNone"]')) click('#ws-detail [data-act="selNone"]');
+      };
+      const n = function (k) { return SP.save.inv[k] || 0; }, at = function (i) { return SP.save.slots[i]; };
+      const must = async function (name, o, fn) {   // fn liefert [Bedingung, Angaben]
+        let r; try { put(o); await sleep(60); r = await fn(); } catch (e) { r = [false, 'EXCEPTION ' + e.message]; }
+        const e = err(); if (!r[0] || e) bad++;
+        log((r[0] && !e ? 'OK      ' : 'FEHLER  ') + name + (r[1] === undefined ? '' : ' => ' + (typeof r[1] === 'string' ? r[1] : JSON.stringify(r[1]))) + (r[0] && !e ? '' : ' ' + JSON.stringify(st())) + e);
+      };
+      const fitted = async function () { SP.ui.halle.stop(); await sleep(60); return !!q('.fit'); };   // Verschmelzen überspringen, danach steht das Ergebnisblatt
+      const more = function () { const b = q('#ws-detail [data-act="sheetM"]'); if (b && b.getAttribute('aria-expanded') !== 'true') click(b); };
+      const inv = function () { return { 'blase:1': 1, 'kanone:1': 2, 'streu:1': 1 }; };
+
+      await must('Fassungen zeigen ihre Waffen, leere ein Plus', { inv: inv(), slots: ['blase:1'] }, function () { return [!!q('.sock.full[data-arg="0"]') && !!q('.sock:not(.full)[data-arg="1"] .plus'), D.querySelectorAll('.dock-bay .sock').length + ' Fassungen']; });
+      await must('Kachel antippen: Blatt mit Einbauen, Kombinieren und drei Ausbauknoten', { inv: inv() }, function () { click(tile('kanone:1')); return [!!q('#ws-detail [data-act="equipW"]') && !!q('#ws-detail [data-act="combine"]') && D.querySelectorAll('#ws-detail .node').length === 3]; });
+      await must('Knopf Einbauen', { inv: inv(), slots: ['blase:1'] }, function () { click(tile('kanone:1')); const r = click('#ws-detail [data-act="equipW"]'); return [r === 'ok' && SP.save.slots.indexOf('kanone:1') >= 0 && at(0) === 'blase:1', r]; });
+      await must('Ziehen: Kachel auf belegte Fassung ersetzt', { inv: inv(), slots: ['blase:1'] }, async function () { const r = await drag(tile('kanone:1'), slot(0)); return [at(0) === 'kanone:1' && n('blase:1') === 1, r]; });
+      await must('Ziehen: Kachel auf leere Fassung', { inv: inv(), slots: ['blase:1'] }, async function () { const r = await drag(tile('streu:1'), slot(1)); return [at(0) === 'blase:1' && at(1) === 'streu:1', r]; });
+      await must('Ziehen: Fassung auf Fassung tauscht', { inv: inv(), slots: ['blase:1', 'streu:1'] }, async function () { const r = await drag(slot(0), slot(1)); return [at(0) === 'streu:1' && at(1) === 'blase:1', r]; });
+      await must('Ziehen: Fassung ins Lager baut aus', { inv: inv(), slots: ['blase:1', 'streu:1'] }, async function () { const p = invPoint(); if (!p) return [false, 'KEIN FREIER PUNKT']; const r = await drag(slot(1), p); return [at(1) === null && n('streu:1') === 1, r]; });
+      await must('Touch: gedrückt halten und ziehen', { inv: inv(), slots: ['blase:1'] }, async function () { const r = await drag(tile('streu:1'), slot(1), 'touch'); return [at(1) === 'streu:1', r]; });
+      await must('Leere Fassung ist nicht ziehbar', { inv: inv(), slots: ['blase:1'] }, function () { return [slot(1).dataset.drag === undefined]; });
+      await must('Fassung antippen, unter „Mehr" ausbauen', { inv: inv(), slots: ['blase:1', 'streu:1'] }, function () { pick(1); more(); const r = click('#ws-detail [data-act="clearSlot"][data-arg="1"]'); return [r === 'ok' && at(1) === null, r]; });
+      await must('Knoten Stufe 2: zweites Exemplar aus dem Lager', { inv: inv(), slots: ['blase:1'] }, function () { click(tile('kanone:1')); const r = click('#ws-detail [data-act="raiseW"]'); return [r === 'ok' && n('kanone:2') === 1 && !n('kanone:1') && SP.save.credits === 20000, r]; });
+      await must('Teilen unter „Mehr" macht aus Stufe 2 zwei Waffen', { inv: { 'blase:1': 1, 'kanone:2': 1 }, slots: ['blase:1'] }, function () { click(tile('kanone:2')); more(); const r = click('#ws-detail [data-act="split"]'); return [r === 'ok' && n('kanone:1') === 2 && !n('kanone:2'), r]; });
+      await must('Feuerrate an der Waffe einbauen und unter „Mehr" ausbauen', { inv: inv(), ups: { rate: 1, crit: 0 } }, function () { click(tile('streu:1')); const r = click('#ws-detail [data-act="upAdd"][data-arg^="rate|"]'), a = n('streu:1:1:0') === 1 && !SP.save.ups.rate; more(); const r2 = click('#ws-detail [data-act="upDel"][data-arg^="rate|"]'); return [r === 'ok' && a && r2 === 'ok' && n('streu:1') === 1 && SP.save.ups.rate === 1, r + ',' + r2]; });
+      await must('Ohne Geld bleiben die Kaufknoten gesperrt', { inv: { 'blase:1': 1 }, cr: 0 }, function () { click(tile('blase:1')); const r = click('#ws-detail [data-act="upAdd"][data-arg^="rate|"]'); return [r === 'DISABLED', r]; });
+      await must('Ziehen: Kachel mit zwei gleichen Waffen auf sich selbst hebt die Stufe', { inv: inv() }, async function () { const t = tile('kanone:1'), c = ctr(t), r = await drag(t, { x: c.x + 3, y: c.y + 3 }); return [n('kanone:2') === 1 && await fitted(), r]; });
+      await must('Ziehen: Streulauf auf Energieblase wird Plasmaschrot, Ergebnisblatt', { inv: inv() }, async function () { const r = await drag(tile('streu:1'), tile('blase:1')); return [n('schrot:1') === 1 && !n('streu:1') && await fitted() && SP.knows('schrot'), r]; });
+      await must('Ergebnisblatt schließen: Ergebnis liegt im Lager', { inv: inv() }, async function () { await drag(tile('streu:1'), tile('blase:1')); await fitted(); const r = click('.fit [data-act="fitStore"]'); await sleep(60); return [r === 'ok' && !q('.fit') && !!tile('schrot:1'), r]; });
+      await must('Zerlegen unter „Mehr" gibt die Zutaten zurück', { inv: { 'kanone:1': 1, 'schrot:1': 1 } }, function () { click(tile('schrot:1')); more(); const r = click('#ws-detail [data-act="unfuse"]'); return [r === 'ok' && n('blase:1') === 1 && n('streu:1') === 1 && !n('schrot:1'), r]; });
+      await must('Ziehen: ungleiche Stufen verschmelzen nicht', { inv: { 'blase:1': 1, 'streu:2': 1 } }, async function () { const r = await drag(tile('streu:2'), tile('blase:1')); return [n('blase:1') === 1 && n('streu:2') === 1, r]; });
+      await must('Ziehen: eingebaute Waffe auf eine Kachel verschmilzt nicht versehentlich', { inv: inv(), slots: ['streu:1'] }, async function () { const r = await drag(slot(0), tile('blase:1')); return [n('streu:1') === 1 && n('blase:1') === 1 && !n('schrot:1'), r]; });
+      await must('Kombinieren im Blatt: zweite Waffe antippen', { inv: inv(), slots: ['kanone:1'] }, async function () { click(tile('streu:1')); const r = click('#ws-detail [data-act="combine"]'); await sleep(60); const r2 = click(q('.dock-pane.on .tile[data-arg="blase:1"]')); await sleep(60); const b = q('[data-act="benchGo"]'); if (b && !n('schrot:1')) click(b); return [n('schrot:1') === 1, r + ',' + r2]; });
+      await must('Händler: antippen, dann kaufen', { inv: inv(), tab: 'haendler' }, function () { const r = click('[data-act="pickBase"][data-arg="kanone"]'), r2 = click('.b-pick [data-act="buyW"][data-arg="kanone"]'); return [r === 'ok' && r2 === 'ok' && n('kanone:1') === 3 && SP.save.credits < 20000, r + ',' + r2]; });
+      await must('Händler: vor Mission 2 ist der Energiestrahl gesperrt', { inv: inv(), tab: 'haendler' }, function () { const r = click('[data-act="pickBase"][data-arg="strahl"]'); return [r === 'DISABLED', r]; });
+      await must('Waffenkühler in der Fassung kaufen und aufwerten', { inv: inv(), slots: ['blase:1'] }, function () { const w = function () { return SP.wcoolOf(SP.save.ship)[0] || 0; }, a = w(); pick(0); more(); const r = [click('#ws-detail ' + (a ? '[data-act="gearUp"]' : '[data-act="gearBuy"]'))]; more(); r.push(click('#ws-detail [data-act="gearUp"]')); return [w() === a + 2, r.join(',') + ' Stufe ' + w()]; });
+      await must('Rollen: Zeichen auf jeder Kachel, Wort im Blatt', { inv: { 'blase:1': 1, 'eis:1': 1, 'streu:1': 1 } }, function () { const z = ['traeger', 'roh', 'form'].map(function (a) { return D.querySelectorAll('.inv[data-drop="inv"] .t-art.' + a).length; }); click(tile('eis:1')); const w = (q('#ws-detail .e-art') || {}).textContent || ''; return [z.join() === '1,1,1' && /Rohstoff/.test(w), z.join() + ' ' + w]; });
+      await must('Eigenschaften: Symbole auf Kachel und Blatt', { inv: { 'streu:3': 1 } }, function () { const a = tile('streu:3').querySelectorAll('.eig').length; click(tile('streu:3')); return [a > 0 && D.querySelectorAll('#ws-detail .w-eig .eig').length > 0, (q('#ws-detail .eig .zahl') || {}).textContent]; });
+      await must('Nur Rohstoffe eingebaut: Hinweis im Lager und am Missionsknopf', { inv: { 'eis:1': 1, 'blase:1': 1 }, slots: ['eis:1'] }, function () { return [!!q('.rawwarn') && !!q('.dock-go .nurroh')]; });
+      await must('Mit Träger kein Hinweis', { inv: { 'eis:1': 1, 'blase:1': 1 }, slots: ['eis:1', 'blase:1'] }, function () { return [!q('.rawwarn') && !q('.dock-go .nurroh')]; });
+      await must('Schießstand öffnen und schließen, Bestand bleibt', { inv: inv(), slots: ['blase:1'] }, async function () { const a = JSON.stringify(st()), r = click('[data-act="rangeOpen"]'); await sleep(200); const on = SP.range.active(); click('[data-act="rangeClose"]'); return [on && !q('#range') && JSON.stringify(st()) === a, r]; });
+      log(bad ? bad + ' FEHLER' : 'alles OK'); D.title = 'QM UI werk: ' + (bad ? bad + ' FEHLER' : 'alles OK'); return;
     }
 
-    if (mode === 'bank') {   // Werkbank, Rezeptbuch, Rezept-Regal, Verkauf. Aufruf mit ?m=bank&credits=9000&ups=2&view=werkstatt&mods=laser,gewehr,gewehr,streu,kanone,kanone,pistole&recipes=none
+    if (mode === 'bank') {   // Werkbank, Rezeptbuch, Rezept-Regal, Verkauf. Aufruf mit ?m=bank&credits=9000&ups=2&view=werkstatt&mods=laser,gewehr,gewehr,streu,kanone,kanone,puls&recipes=none
       await open('');
       const B = function () { const b = SP.ui.bench.state(); return 'A=' + b.a + ' B=' + b.b + ' ask=' + b.ask + ' last=' + (b.last ? b.last.key + (b.last.fresh ? '(neu)' : '') : '-'); };
       const out = function () { const o = q('.b-out'); return o ? o.className.replace('b-out ', '') + ' [' + o.textContent.trim() + '] msg=[' + q('.b-msg').textContent.slice(0, 90) + '] knopf=[' + [].map.call(D.querySelectorAll('.b-act .btn'), function (b) { return b.textContent + (b.disabled ? '(aus)' : ''); }).join('|') + ']' : 'KEINE WERKBANK'; };
@@ -91,7 +100,7 @@
       await step('Reiter Werkbank', function () { return (SP.ui.wsTab('werkbank'), 'ok') + ' ' + out(); });
       await step('Zielgrößen Werkbank', function () { return small('.dock-pane.on button, .dock-tab'); });
       await step('kein waagerechtes Rollen', function () { const b = D.getElementById('panel-body'); return 'Breite ' + b.scrollWidth + ' <= ' + b.clientWidth + ': ' + (b.scrollWidth <= b.clientWidth) + ', Werkbank ganz sichtbar: ' + (q('.bench').getBoundingClientRect().bottom <= W.innerHeight && q('.b-act').getBoundingClientRect().bottom <= W.innerHeight); });
-      await step('Tipp: laser, dann pistole (ungültig)', function () { return click(bt('laser:1')) + ',' + click(bt('pistole:1')) + ' ' + B() + ' ' + out(); });
+      await step('Tipp: laser, dann puls (ungültig)', function () { return click(bt('laser:1')) + ',' + click(bt("puls:1")) + ' ' + B() + ' ' + out(); });
       await step('Bauen bei ungültig', function () { const a = JSON.stringify(st()); return click('.b-act [data-act="benchGo"]') + ' unverändert=' + (a === JSON.stringify(st())); });
       await step('Fassung B antippen (zurücklegen)', function () { return click(sock('b')) + ' ' + B(); });
       await step('Tipp: gewehr (unbekannte Fusion, eins ausgerüstet, eins frei?)', function () { return click(bt('gewehr:1')) + ' ' + B() + ' ' + out() + ' Kachelhinweise=' + [].map.call(D.querySelectorAll('.b-grid .b-hint'), function (x) { return x.textContent; }).join(','); });
@@ -116,8 +125,8 @@
       await step('Verkaufen: Upgrade auf die Fläche ziehen, bestätigen', async function () { const c = SP.save.credits; const r = await drag(q('.sellgrid [data-drag="u|rate"]'), q('#sellzone')); const z = q('#sellzone').className; click('#sellzone'); return r + ' ' + z + ' Erlös=' + (SP.save.credits - c) + ' ups=' + JSON.stringify(SP.save.ups); });
       await step('Lager: Detailblatt-Knöpfe Werkbank und Verkaufen', function () { click('[data-act="wsTab"][data-arg="lager"]'); const k = Object.keys(SP.save.inv)[0]; click(tile(k)); const d = q('.card.detail'); const names = d ? [].map.call(d.querySelectorAll('.btn'), function (b) { return b.textContent; }).join('|') : 'KEIN DETAIL'; const c = SP.save.credits; const a = click('[data-act="sellW"]'), t1 = q('[data-act="sellW"]').textContent, same = c === SP.save.credits; return names + ' :: 1. Tipp ' + a + ' [' + t1 + '] unverändert=' + same; });
       await step('Lager: Kombinieren (zweite Waffe antippen), abbrechen', function () { const r = click('.card.detail [data-act="combine"]'), b = q('.detail.kombi') ? q('.detail.kombi').textContent : 'KEINE ZEILE'; return r + ' ' + b + ' ' + click('[data-act="combineOff"]') + ' Reiter=' + SP.ui.ws.tab(); });
-      await step('Lager: Waffe auf Waffe ziehen (Abkürzung, unbekannt)', async function () { SP.save.inv = { 'blase:1': 1, 'flamme:1': 1, 'pistole:1': 1 }; SP.save.slots = SP.save.slots.map(function () { return null; }); SP.save.recipes = {}; click('[data-act="wsTab"][data-arg="lager"]'); SP.ui.render(); return await drag(tile('blase:1'), tile('flamme:1')) + ' ' + JSON.stringify(st().inv) + ' Rezepte=' + SP.knownRecipes().join(); });
-      await step('Lager: ungültig gezogen (pistole)', async function () { const k = Object.keys(SP.save.inv).filter(function (x) { return x.indexOf('pistole') < 0; })[0]; const a = JSON.stringify(st()); return await drag(tile('pistole:1'), tile(k)) + ' unverändert=' + (a === JSON.stringify(st())); });
+      await step('Lager: Waffe auf Waffe ziehen (Abkürzung, unbekannt)', async function () { SP.save.inv = { 'blase:1': 1, 'flamme:1': 1, 'explosiv:1': 1 }; SP.save.slots = SP.save.slots.map(function () { return null; }); SP.save.recipes = {}; click('[data-act="wsTab"][data-arg="lager"]'); SP.ui.render(); return await drag(tile('blase:1'), tile('flamme:1')) + ' ' + JSON.stringify(st().inv) + ' Rezepte=' + SP.knownRecipes().join(); });
+      await step('Lager: ungültig gezogen (Exemplar auf sich selbst)', async function () { const k = Object.keys(SP.save.inv).filter(function (x) { return x === 'explosiv:1'; })[0]; const a = JSON.stringify(st()); return await drag(tile('explosiv:1'), tile(k)) + ' unverändert=' + (a === JSON.stringify(st())); });
       await step('Entwicklermodus an: Liste aller Rezepte', function () { SP.act.setDev(true); (SP.ui.wsTab('werkbank'), 'ok'); (SP.ui.wsTab('meine'), 'ok'); const n = D.querySelectorAll('[data-act="devRecipe"]').length; const r = click('[data-act="devRecipe"][data-arg="prisma"]'); const res = n + ' Kacheln, ' + r + ' prisma im Lager=' + SP.invCount('prisma:1') + ' Menü Testgelände sichtbar=' + (W.getComputedStyle(q('#scr-menu [data-arg="test"]')).display !== 'none'); SP.act.setDev(false); return res + ' -> aus: ' + D.querySelectorAll('[data-act="devRecipe"]').length + ' Kacheln, Testgelände sichtbar=' + (W.getComputedStyle(q('#scr-menu [data-arg="test"]')).display !== 'none'); });
       await step('Ende', function () { return JSON.stringify(st()) + err(); });
     }
@@ -200,8 +209,8 @@
       const next = function () { localStorage.setItem('qm-phase', phase + 1); localStorage.setItem('qm-log', JSON.stringify(out)); location.reload(); };
       if (phase === 0) {
         log('Phase 0 Start ' + JSON.stringify(st()) + ' ls=' + (localStorage.getItem(LS) || '').length);
-        click('[data-act="nav"][data-arg="werkstatt"]'); click('[data-act="pickBase"][data-arg="pistole"]'); const r = click('[data-act="buyW"][data-arg="pistole"]');
-        log('Pistole gekauft: ' + r + ' ' + JSON.stringify(st()) + err()); next(); return;
+        click('[data-act="nav"][data-arg="werkstatt"]'); click('[data-act="pickBase"][data-arg="blase"]'); const r = click('[data-act="buyW"][data-arg="blase"]');
+        log('Energieblase gekauft: ' + r + ' ' + JSON.stringify(st()) + err()); next(); return;
       }
       if (phase === 1) {
         log('Phase 1 nach Neuladen ' + JSON.stringify(st()) + err());
@@ -262,7 +271,7 @@
 
     if (mode === 'bench') {   // Mission 1 mit je einer Waffe, unverwundbar: Zeit bis zum Sieg
       await open('?credits=1');
-      const ids = (new URLSearchParams(location.search).get('ids') || 'pistole').split(',');
+      const ids = (new URLSearchParams(location.search).get('ids') || 'blase').split(',');
       const lv = +(new URLSearchParams(location.search).get('lvl') || 1), mis = new URLSearchParams(location.search).get('mis') || '0';
       for (const id of ids) {
         await step('M' + (+mis + 1) + ' ' + id + ':' + lv, async function () {

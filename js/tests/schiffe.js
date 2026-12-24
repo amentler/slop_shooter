@@ -46,8 +46,8 @@
     ok('S Besonderheiten: Elster sammelt weiter, Tandem-Co-Pilot trifft doppelt, Dynamo erzeugt mehr Strom, die anderen unverändert', near(st('sammler').reach, SP.PICKUP_REACH * 1.6) && near(st('tandem').coDmg, 2) && near(st('dynamo').energyGen, SP.ENERGY.gen * 1.6) &&
       near(st('vanguard').reach, SP.PICKUP_REACH) && near(st('corsair').coDmg, 1) && near(st('vanguard').energyGen, SP.ENERGY.gen));
     const L = function (id, keys) { return SP.loadout(keys, st(id), null, null, id); };
-    const turm = L('igel', ['laser:1', 'kanone:1']).filter(function (w) { return w.art === 'turm'; })[0], seite = L('schildwall', ['pistole:1', 'pistole:1', 'pistole:1']);
-    ok('S Drehturm des Igels zielt selbst; Bollwerk feuert zu beiden Seiten, Tandem nach hinten', !!turm && turm.aim === true && !turm.co && near(turm.mf, 0.8) && !L('igel', ['laser:1'])[0].aim && seite.map(function (w) { return w.dir; }).join() === '-90,0,90' && L('tandem', ['pistole:1', 'pistole:1'])[1].dir === 180);
+    const turm = L('igel', ['laser:1', 'kanone:1']).filter(function (w) { return w.art === 'turm'; })[0], seite = L('schildwall', ['blase:1', 'blase:1', 'blase:1']);
+    ok('S Drehturm des Igels zielt selbst; Bollwerk feuert zu beiden Seiten, Tandem nach hinten', !!turm && turm.aim === true && !turm.co && near(turm.mf, 0.8) && !L('igel', ['laser:1'])[0].aim && seite.map(function (w) { return w.dir; }).join() === '-90,0,90' && L('tandem', ['blase:1', 'blase:1'])[1].dir === 180);
 
     /* Freischaltung und Kauf */
     s = wipe(); s.credits = 1e6; const r1 = act.buyShip('falke'), c1 = s.credits;
@@ -57,10 +57,10 @@
 
     /* Spielstand: Grundausstattung, Waffen bleiben beim Wechsel, Laden ohne Verlust */
     const lost = ids.filter(function (id) {
-      s = wipe(); s.inv = { 'laser:2': 1, 'kanone:1': 1, 'pistole:1': 1 }; s.slots[0] = 'laser:2'; s.slots[1] = 'kanone:1'; s.slots[2] = 'pistole:1'; SP.newShip(id);
+      s = wipe(); s.inv = { 'strahl:2': 1, 'kanone:1': 1, 'blase:1': 1 }; s.slots[0] = 'strahl:2'; s.slots[1] = 'kanone:1'; s.slots[2] = 'blase:1'; SP.newShip(id);
       const n0 = JSON.stringify(s.inv), r = act.selectShip(id), mine = s.slots.filter(Boolean).length, w = SP.shipLoadout(st(id));
-      const same = r.ok && JSON.stringify(s.inv) === n0 && s.slots[0] === 'laser:2' && mine + r.left.length === 3 && mine === Math.min(3, D[id].slots) && w.length === mine;
-      act.selectShip('vanguard'); const back = s.slots.slice(0, 3).join() === 'laser:2,kanone:1,pistole:1';
+      const same = r.ok && JSON.stringify(s.inv) === n0 && s.slots[0] === 'strahl:2' && mine + r.left.length === 3 && mine === Math.min(3, D[id].slots) && w.length === mine;
+      act.selectShip('vanguard'); const back = s.slots.slice(0, 3).join() === 'strahl:2,kanone:1,blase:1';
       const e1 = SP.exportSave(), im = SP.importSave(e1), full = SP.has(SP.save.ships, id) && Object.keys(SP.shipStats(id)).every(function (k) { return isFinite(SP.shipStats(id)[k]); });
       return !(same && back && im && flat(JSON.parse(SP.exportSave())) === flat(JSON.parse(e1)) && full);
     });

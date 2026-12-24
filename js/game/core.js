@@ -180,6 +180,7 @@
       S.coins.length = S.pickups.length = 0;
     }
     const end = SP.act.missionEnd({ idx: S.idx, win: win, credits: S.credits - S.paid });   // Credits (was bank() schon gutgeschrieben hat, zählt nicht noch einmal), Prämie, Erstbonus, Abschluss und Freischaltung
+    if (end.gift) S.found['gift'] = { name: SP.MODULES[end.gift.id].name.replace(/\u00AD/g, ''), n: 1, pts: false };
     if (still) return;
     SP.audio.play(win ? 'win' : 'lose'); SP.audio.music('menu');
     /* earned = im Flug eingesammelt; reward = Prämie, first = Bonus für den ersten Abschluss (0, wenn schon abgeschlossen),

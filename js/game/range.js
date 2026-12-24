@@ -45,7 +45,7 @@
   R.open = function (o) {
     R.close();
     if (G.S || !o.canvas) return false;
-    const id = SP.save.ship, st = SP.shipStats(id), next = SP.LEVELS[Math.min(SP.save.unlocked, SP.LEVELS.length) - 1] || {}, dpr = Math.min(o.auto ? 2 : 1.75, window.devicePixelRatio || 1);
+    const id = SP.save.ship, st = SP.shipStats(id), next = SP.LEVELS[Math.min(SP.save.unlocked, SP.LEVELS.length) - 1] || {}, dpr = Math.min(gfx.quality.stufe().dichte, window.devicePixelRatio || 1);   // Qualitätsstufe „Sparsam": weniger Bildpunkte und Teilchen
     O = { w: o.w, h: o.h, zoom: o.zoom, grow: o.grow || 1, auto: o.auto || 0, done: o.done, target: o.target || 'ziel', weapon: o.weapon || null, wait: 0, still: true,
       H: o.h / o.zoom, bot: 24 * (o.grow || 1) + (o.foot || 0) / o.zoom, px: o.zoom * dpr };
     cv = o.canvas; cv.width = Math.round(o.w * dpr); cv.height = Math.round(o.h * dpr);
@@ -55,12 +55,13 @@
       const L = { id: 'range', name: '', tint: '#4a5a9a', hpMul: next.hpMul || 1, dmgMul: 0, creditMul: 0, reward: 0, waves: [] };
       S = G.S = G.makeState({ idx: 0, L: L, st: st, shipId: id, test: true, queue: [], weapons: arms(st, id) });
       S.dropT = S.smallT = 1e9;
+      S.wuchs = O.grow;
       const p = S.p; p.x = p.tx = W / 2; p.y = p.ty = O.H - O.bot;
       sys.initTerrain(); FX.reset(S, W, O.H);
       setTargets();
     });
     O.still = false;
-    draw();
+    draw(true);
     return true;
   };
   /* Bewaffnung: eine einzelne Waffe sitzt in der Hauptfassung und feuert nach vorn, sonst alle in ihren Fassungen. Superwaffen beginnen geladen. */
@@ -70,7 +71,7 @@
     return l;
   }
   R.close = function () {
-    cancelAnimationFrame(raf); raf = 0;
+    cancelAnimationFrame(raf); raf = 0; gfx.buehne.ab();
     if (!S) return;
     S = O = null; cv = null; bg = null;
     if (!G.S) FX.clear();   // sonst gehört das Effektsystem schon dem neuen Flug
@@ -82,7 +83,7 @@
   R.info = function () { return O && { weapon: O.weapon, target: O.target, auto: O.auto }; };
 
   /* ---------- Bedienung ---------- */
-  R.run = function () { if (!S || raf) return; last = performance.now(); raf = requestAnimationFrame(frame); };
+  R.run = function () { if (!S || raf) return; gfx.buehne.auf(cv, O.w / 2 - W / 2 * O.zoom, W * O.zoom, O.h); draw(); last = performance.now(); raf = requestAnimationFrame(frame); };
   R.setTarget = function (t) {
     if (!S || !TARGETS[t]) return;
     O.target = t; S.enemies = []; S.blasts = [];
@@ -115,6 +116,7 @@
       S.t += dt;
       const over = O.auto && S.t > O.auto;
       S.enemies.forEach(function (e, i) {   // Ziele gleiten an ihren Platz und pendeln dort leicht
+        if (e.haltT > 0) return;   // festgehalten oder gefroren
         const k = Math.min(1, 7 * dt);
         e.y += (e.homeY - e.y) * k; e.x += (e.homeX + Math.sin(S.t * 0.9 + i * 0.4) * (O.auto ? 5 : 16) - e.x) * k;
       });
@@ -135,7 +137,7 @@
     if (G.S || !cv.isConnected) { R.close(); return; }   // ein Flug hat begonnen oder die Ansicht wurde neu gebaut
     const dt = Math.min(0.033, Math.max(0, (ts - last) / 1000)); last = ts;
     R.step(FX.frameDt(dt));
-    draw();
+    draw(O.auto && S.t > O.auto + 0.55);
     if (O.auto && S.t > O.auto + 0.55) { const f = O.done; R.close(); if (f) f(); return; }   // das letzte Bild bleibt stehen
     if (O.tick) O.tick(S);
     raf = requestAnimationFrame(frame);
@@ -166,30 +168,35 @@
     g.addColorStop(0, col + '55'); g.addColorStop(1, col + '00'); x.fillStyle = g; x.fillRect(0, 0, w, h);
     return c;
   }
-  function draw() { if (S && cv) gfx.leucht.ohne(function () { inside(paint); }); }   // eigene Leinwand: ohne die Leuchtschicht des Flugs
-  function paint() {
+  /* steht = das Bild bleibt ohne die Leuchtschicht stehen (Probefenster): sie wird eingebrannt */
+  function draw(steht) { if (S && cv) inside(function () { paint(steht); }); }
+  function paint(steht) {
     const c = cv.getContext('2d'), p = S.p, t = S.t, z = O.px, ox = cv.width / 2 - W / 2 * z;
     c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
     c.drawImage(bg || (bg = backdrop()), 0, 0);
     c.setTransform(z, 0, 0, z, ox, 0);
     FX.drawBodies(c);
     gfx.drawEnemies(c, t);
-    gfx.drawAim(c); gfx.drawCharge(c, t);
+    gfx.drawAim(c); gfx.drawCharge(gfx.leucht.stift(c), t);
     gfx.drawShip(c, S.shipId, p.x, p.y, O.grow, t, p.bank);
     c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
     FX.drawSmoke(c);
     c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
-    for (const b of S.beams) gfx.drawBeam(c, b, t);
+    gfx.leucht.start(c);
+    const licht = gfx.leucht.stift(c);
+    for (const b of S.beams) gfx.drawBeam(licht, b, t);
     for (const w of S.weapons) if (w.mz > t) FX.drawMuzzle(c, w, p.x + w.mx, p.y + w.my, t);
-    for (const b of S.pb) gfx.drawShot(c, b, t);
-    FX.draw(c, 0, p.x, p.y); FX.drawRings(c);
+    for (const b of S.pb) gfx.drawShot(licht, b, t);
+    gfx.drawElements(c, S, t);   // Stoffe am Schiff, Eis und Elektro an den Zielen
+    FX.draw(c, 0, p.x, p.y); gfx.leucht.ende(c); FX.drawRings(c);
     c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
     c.textAlign = 'center';
     if (!O.auto) for (const x of S.texts) {
       c.globalAlpha = Math.min(1, x.life * 3); c.fillStyle = x.color; c.font = (x.big ? '700 15px' : '600 11px') + ' system-ui, sans-serif'; c.fillText(x.txt, x.x, x.y);
     }
     c.globalAlpha = 1;
-    if (SP.save.bloom) glow(c);
+    if (!gfx.leucht.fertig(SP.save.bloom ? gfx.buehne.feld(cv, ox, W * z, O.H * z) : cv, SP.save.bloom)) { if (SP.save.bloom) glow(c); }
+    else if (steht) gfx.buehne.einbrennen(c, ox, W * z, O.H * z);
   }
   /* Leuchten: einmal stark verkleinert und weich zurückgelegt – die sparsame Fassung des Bloom aus render.js */
   function glow(c) {
