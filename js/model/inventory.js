@@ -8,8 +8,8 @@
 
   /* ---------- Waffeninventar ---------- */
   SP.invCount = function (k) { return SP.save.inv[k] || 0; };
-  SP.invAdd = function (id, lvl, n, rate, crit) {
-    const k = SP.key(id, lvl, rate, crit);
+  SP.invAdd = function (id, lvl, n, rate, crit, soll) {
+    const k = SP.key(id, lvl, rate, crit, soll);
     SP.save.inv[k] = (SP.save.inv[k] || 0) + (n || 1);
     if (!SP.save.had) SP.save.had = {};
     SP.save.had[id] = 1;
@@ -248,7 +248,7 @@
   SP.raise = function (k, slot) {
     const p = SP.parseKey(k);
     if (!p || p.lvl >= SP.WEAPON_MAX_LVL || SP.invCount(k) < 1) return false;
-    return rekey(k, SP.key(p.id, p.lvl + 1, p.rate, p.crit), slot);
+    return rekey(k, SP.key(p.id, p.lvl + 1, p.rate, p.crit, p.soll), slot);
   };
   /* Exemplare von k, die in keinem Schiff stecken – weder im aktuellen noch in einem geparkten. Gezählt werden nur
      Plätze, die das jeweilige Schiff nutzt (wie SP.freeCount). */
@@ -269,13 +269,22 @@
     if (!SP.canUp(k, kind)) return false;
     const p = SP.parseKey(k);
     p[kind]++; SP.save.ups[kind]--;
-    return rekey(k, SP.key(p.id, p.lvl, p.rate, p.crit), slot);
+    if (kind === 'rate') p.soll++;   // auch eine gedrosselte Waffe wird durch den Ausbau um eine Stufe schneller
+    return rekey(k, SP.keyOf(p), slot);
   };
   /* Baut ein Upgrade wieder aus; es liegt danach im Inventar. */
   SP.removeUp = function (k, kind, slot) {
     const p = SP.parseKey(k);
     if (!p || !has(SP.WUP, kind) || p[kind] < 1 || SP.invCount(k) < 1) return false;
     p[kind]--; SP.save.ups[kind]++;
-    return rekey(k, SP.key(p.id, p.lvl, p.rate, p.crit), slot);
+    return rekey(k, SP.keyOf(p), slot);
+  };
+  /* Stellt die Feuerrate eines Exemplars auf n (0 bis zur eingebauten Stufe). Eingebaut bleibt alles. */
+  SP.setRate = function (k, n, slot) {
+    const p = SP.parseKey(k);
+    if (!p || p.rate < 1 || SP.invCount(k) < 1 || !(n >= 0 && n <= p.rate)) return false;
+    p.soll = Math.floor(n);
+    const nk = SP.keyOf(p);
+    return nk === k ? k : rekey(k, nk, slot);
   };
 })();

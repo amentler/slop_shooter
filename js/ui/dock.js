@@ -17,8 +17,8 @@
   const S_MAX = 13, S_MIN = 3;  // größter und kleinster Maßstab des Schiffs (px je Einheit der Silhouette)
   const D = UI.dock = {};
 
-  /* Marken der eingebauten Waffen-Upgrades (F = Feuerrate, K = Krit) – auch für die Kacheln im Lager. */
-  D.upBadge = function (p) { return (p.rate ? '<i class="uf">F' + p.rate + '</i>' : '') + (p.crit ? '<i class="uk">K' + p.crit + '</i>' : ''); };
+  /* Marken der eingebauten Waffen-Upgrades (F = Feuerrate, gedrosselt „F3/7“, K = Krit) – auch für die Kacheln im Lager. */
+  D.upBadge = function (p) { return (p.rate ? '<i class="uf">F' + (p.soll < p.rate ? p.soll + '/' : '') + p.rate + '</i>' : '') + (p.crit ? '<i class="uk">K' + p.crit + '</i>' : ''); };
   /* Warum eine Waffe nicht in eine Fassung passt (Kennungen von SP.mountWhy). */
   D.WHY = { leicht: 'Leichte Fassung: keine aufladende Waffe' };
   /* Faktor als Text: 1.5 -> „×1,5". */

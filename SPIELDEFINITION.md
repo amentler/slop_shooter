@@ -105,7 +105,7 @@ Das Aussehen der Waffen steht in Abschnitt 8.
 - [A] Steuern und Auslösen gehen gleichzeitig mit zwei Händen: Ein Finger zieht das Schiff, ein anderer bedient Waffenknöpfe, Skill und Pause, ohne dass der erste loslassen muss.
 - [V] Es steuert der Finger, der zuerst auf dem Spielfeld lag. Hebt er ab, übernimmt ein anderer dort liegender Finger ohne Sprung. Ein Finger, der auf einem Knopf beginnt, steuert nie.
 - [V] Knöpfe im Flug lösen beim Aufsetzen aus, genau einmal je Berührung, und leuchten dabei auf. Das Auslösen einer aufgeladenen Waffe vibriert kurz, wo das Gerät es kann.
-- [V] Einstellung „Waffenknöpfe im Flug: links / rechts" unter Optionen; der Skill-Knopf liegt auf der anderen Seite. Vorgabe: links.
+- [A] Der Skill-Knopf liegt unten links, die Waffenknöpfe liegen unten rechts. [V] Unter Optionen lässt sich das mit „Waffenknöpfe im Flug: rechts / links" tauschen. Bestehende Spielstände bekommen die neue Vorgabe; wer danach umstellt, behält seine Wahl.
 - [A] Flugverhalten leicht träge, „minimal wie ein echtes Flugzeug": leichte Beschleunigung, leichtes Abbremsen, dezente Schräglage in der Kurve.
 - [A] Kein Gummiband: Beim Abbremsen wird das Schiff nie zurückgezogen. Es rollt aus und bleibt stehen, wo es zum Stillstand kommt.
 - [V] Tasten: Leertaste = Skill, 1–5 = Waffenknöpfe von links nach rechts, 6 = Waffe des Co-Piloten, P oder Esc = Pause.
@@ -644,6 +644,8 @@ Gebaut ist eine erste Fassung mit Rohstoffen, Trägern und Formgebern (oben). Mi
 - [A] Eine höhere Feuerrate erzeugt mehr Hitze. Mehrfachschuss erzeugt so viel mal mehr Hitze, wie Geschosse gleichzeitig abgefeuert werden. [V] Gemeint ist die Hitze je Salve.
 - [A] Auch für die Kühlung gibt es Upgrades.
 - [V] Hitze je Geschoss: Geschoss 2,1, Energieblase 3,5, Flamme 0,75, Strahl 3,75, jeweils mal dem Hitzefaktor der Waffe.
+- [A] Die eingebaute Feuerrate lässt sich je Waffe in der Werkstatt drosseln, auch an der Zwischenstation. [V] Kostenlos und jederzeit, von 0 bis zur eingebauten Stufe und zurück. Schaden, Hitze und Schussfolge folgen der gestellten Stufe; eingebaut, Besitz und Verkaufswert bleiben.
+- [A] Die Werkstatt warnt, wenn die Bewaffnung kein Dauerfeuer erlaubt, und rot, wenn sie zu schnell überhitzt. [V] Kein Hinweis bei Dauerfeuer, gelb mit einem Ausrufezeichen über 20 s, rot mit zwei bis 20 s, immer mit Sekunden und ohne Aufklappen. Der Knopf Feuerrate zeigt die Marke schon vor dem Kauf, wenn der Ausbau die Stufe verschlechtert.
 - [V] Bei 100 ist die gesamte Bewaffnung gesperrt, bis die Hitze auf 70 gefallen ist. Superwaffen heizen erst beim Auslösen.
 
 ## 9. Werkstatt, Hangar und Testgelände

@@ -118,8 +118,8 @@
     const place = selSlot < 0 ? '' : selSlot === SP.CO_SLOT ? 'Kanzel (Co-Pilot) · zielt rundum' : 'Fassung ' + D.label(selSlot) + ' · ' + D.mountText(mount).join(' · ');
     if (sel && 'gfk'.indexOf(sel.charAt(0)) >= 0) return UI.gear.detail(sel, open);
     if (sel === 'x|stats') {
-      const ws = SP.shipLoadout(st), hot = SP.heatInfo(ws, st).secs !== Infinity;
-      return open(ship.color) + '<h3>' + ship.name + '</h3>' + gauges(st, ws, true) + '<p class="' + (hot ? 'warn' : 'ok') + '">' + (hot ? 'Alle Waffen zusammen überhitzen. Kühler einbauen oder im Flug eine abschalten.' : 'Alle Waffen können dauernd feuern.') + '</p>' +
+      const ws = SP.shipLoadout(st), hz = SP.heatInfo(ws, st), hot = hz.secs !== Infinity;
+      return open(ship.color) + '<h3>' + ship.name + '</h3>' + gauges(st, ws, true) + hitzeZeile(hz) + '<p class="' + (hot ? 'warn' : 'ok') + '">' + (hot ? 'Alle Waffen zusammen überhitzen. Kühler einbauen, die Feuerrate senken oder im Flug eine abschalten.' : 'Alle Waffen können dauernd feuern.') + '</p>' +
         '<div class="d-only"><p class="dim">' + heatText(ws, st) + '</p><p class="dim">' + energyText(st, ws) + '</p></div>' + Q.foot(false) + '</div>';
     }
     if (sel && sel.charAt(0) === 'u') {
@@ -145,12 +145,13 @@
       acts += SP.spareCount(k) < 1 ? btn('sellW', k, 'Verkaufen: erst ausbauen', '', true) : btn('sellW', k, 'Verkaufen ' + cr(SP.sellValue(k)));
       const upNode = function (u) {
         const x = SP.WUP[u], q = SP.quote({ up: u, key: k, slot: selSlot }), vor = q.key && p[u] < SP.WUP_MAX ? H.fuell(q.key, sitz) : null;
-        return H.node({ act: 'upAdd', arg: u + '|' + k, tint: x.color, icon: '<canvas class="uicon" data-u="' + u + '" width="96" height="96"></canvas>', name: x.short, fill: p[u] / SP.WUP_MAX, q: q, ist: ist, vor: vor, zeigt: u === 'rate' && vor && vor.tempo > ist.tempo ? 'tempo' : 'wucht', say: x.name + ', ' + p[u] + ' von ' + SP.WUP_MAX + ' eingebaut' });
+        const heiss = u === 'rate' && vor && warnNach(st, k, q.key, sitz);
+        return H.node({ ecke: heiss ? marke('heat', SP.heatStufe(heiss.secs), sek(heiss.secs), ' ecke') : '', act: 'upAdd', arg: u + '|' + k, tint: x.color, icon: '<canvas class="uicon" data-u="' + u + '" width="96" height="96"></canvas>', name: x.short, fill: p[u] / SP.WUP_MAX, q: q, ist: ist, vor: vor, zeigt: u === 'rate' && vor && vor.tempo > ist.tempo ? 'tempo' : 'wucht', say: x.name + ', ' + p[u] + ' von ' + SP.WUP_MAX + ' eingebaut' + (heiss ? '. Vorsicht: Das Schiff überhitzt dann in ' + sek(heiss.secs) : '') });
       };
       return open(d.color, ' waffe') + '<div class="w-top">' + H.peek(k) + '<div class="grow"><h3>' + d.name + (p.lvl > 1 ? ' <span class="lv">Stufe ' + p.lvl + '</span>' : '') + (n > 1 ? ' <span class="cnt">×' + n + '</span>' : '') + '</h3>' + H.bars(k, sitz) + '</div></div>' +
         UI.fit.undoRow(selSlot) +
         '<div class="nodes">' + H.node({ act: 'raiseW', arg: k, tint: 'var(--c-ok)', icon: '▲', name: p.lvl < SP.WEAPON_MAX_LVL ? 'Stufe ' + (p.lvl + 1) : 'Stufe', fill: p.lvl / SP.WEAPON_MAX_LVL, q: qr, ist: ist, vor: qr.key ? H.fuell(qr.key, sitz) : null, zeigt: 'wucht' }) + upNode('rate') + upNode('crit') + UI.gear.wcoolNode(sitz, k) + '</div>' +
-        '<div class="btns top">' + (selSlot < 0 && free > 0 ? btn('equipW', k, 'Einbauen', 'pri') : '') + btn('combine', k, 'Kombinieren', selSlot < 0 && free > 0 ? '' : 'pri') + '</div>' +
+        '<div class="btns top' + (p.rate ? ' mit-dr' : '') + '">' + drossel(k, p) + (selSlot < 0 && free > 0 ? btn('equipW', k, 'Einbauen', 'pri') : '') + btn('combine', k, 'Kombinieren', selSlot < 0 && free > 0 ? '' : 'pri') + '</div>' +
         '<div class="d-only">' + H.traitList(k) + '<p>' + d.desc + '</p>' + (place || r || UI.bench.dealerText(qr.why) ? '<p class="dim">' + [place ? '<b class="where">' + place + '</b>' : '', UI.bench.dealerText(qr.why), r ? 'Zerlegen ergibt: ' + SP.MODULES[r[0]].name + ' + ' + SP.MODULES[r[1]].name : ''].filter(Boolean).join('<br>') + '</p>' : '') + '</div>' +
         '<div class="m-only"><div class="btns">' + acts + '</div></div>' + Q.foot() + '</div>';
     }
@@ -159,6 +160,23 @@
         (selSlot === 0 ? ' Hier landet auch die erste im Flug gefundene Waffe.' : mount && mount.leicht ? ' Leichte Fassungen tragen keine aufladende Waffe.' : '') + '</p><div class="nodes">' + UI.gear.wcoolNode(selSlot) + '</div>' + Q.foot(false) + '</div>';
     }
     return none;
+  }
+  /* Regler der Feuerrate: von 0 bis zur eingebauten Stufe, kostenlos. Nur an Waffen, die eine haben. */
+  function drossel(k, p) {
+    if (!p.rate) return '';
+    const b = function (n, t, say) { return '<button data-act="rateSet" data-arg="' + n + '|' + esc(k) + '" aria-label="' + say + '"' + (n < 0 || n > p.rate ? ' disabled' : '') + '>' + t + '</button>'; };
+    return '<div class="drossel' + (p.soll < p.rate ? ' zu' : '') + '" role="group" aria-label="Feuerrate einstellen">' + b(p.soll - 1, '−', 'Feuerrate senken') + '<span role="status"><small>Feuerrate</small><b>' + p.soll + '<i> von ' + p.rate + '</i></b></span>' + b(p.soll + 1, '+', 'Feuerrate erhöhen') + '</div>';
+  }
+  /* Warnmarke in der Kopfzeile: Symbol, Ausrufezeichen (gelb eines, rot zwei), Text – die Farbe ist nur Zugabe. id = Vorrat
+     (UI.zeichen: heat, energy), stufe 0…2; Stufe 0 zeigt nichts. Mehrere Marken stehen nebeneinander. */
+  function marke(id, stufe, text, cls) { return stufe ? '<span class="hz ' + id + (stufe > 1 ? ' rot' : '') + (cls || '') + '">' + UI.zeichen.svg(id) + '<i>' + (stufe > 1 ? '!!' : '!') + '</i>' + text + '</span>' : ''; }
+  function sek(s) { return Math.max(1, Math.round(s)) + ' s'; }
+  function hitzeZeile(h) { return '<span class="hzn">' + marke('heat', SP.heatStufe(h.secs), 'Überhitzt in ' + sek(h.secs)) + '</span>'; }
+  /* Hitze der Bewaffnung, wenn in der Fassung sitz statt k die Waffe nk säße – nur wenn sich die Warnstufe dadurch verschlechtert */
+  function warnNach(st, k, nk, sitz) {
+    if (!(sitz >= 0) || slotKey(sitz) !== k) return null;
+    const co = sitz === SP.CO_SLOT, id = SP.save.ship, h = SP.heatInfo(SP.loadout(SP.activeSlots().map(function (x, i) { return i === sitz ? nk : x; }), st, co ? nk : SP.coSlot(), SP.wcoolOf(id), id), st);
+    return SP.heatStufe(h.secs) > SP.heatStufe(SP.heatInfo(SP.shipLoadout(st), st).secs) ? h : null;
   }
   /* Schmales Blatt, solange die zweite Zutat gewählt wird: Lager und Schiff bleiben frei. */
   function combHtml() {
@@ -180,7 +198,7 @@
   /* Zeile über dem Schiff: Anzeigen (antippen erklärt sie) und der Weg in den Schießstand */
   function statsHtml(st, ws) {
     const h = SP.heatInfo(ws, st), eOk = st.energyGen >= energyNeed(st, ws);
-    return '<div class="dock-top"><button class="dock-stats' + (sel === 'x|stats' ? ' sel' : '') + '" data-act="selX" data-arg="stats" aria-label="Schiffswerte: ' + (h.secs === Infinity ? 'Dauerfeuer möglich' : 'überhitzt nach ' + num(h.secs) + ' Sekunden') + ', Energie ' + (eOk ? 'reicht' : 'zu knapp') + '">' + gauges(st, ws) + '</button>' +
+    return '<div class="dock-top"><button class="dock-stats' + (sel === 'x|stats' ? ' sel' : '') + '" data-act="selX" data-arg="stats" aria-label="Schiffswerte: ' + (h.secs === Infinity ? 'Dauerfeuer möglich' : 'überhitzt nach ' + num(h.secs) + ' Sekunden') + ', Energie ' + (eOk ? 'reicht' : 'zu knapp') + '">' + gauges(st, ws) + hitzeZeile(h) + '</button>' +
       '<button class="btn dock-test" data-act="rangeOpen">Schießstand</button></div>';
   }
   UI.views.werkstatt = function () {
@@ -423,6 +441,11 @@
       const i = arg.indexOf('|'), k = arg.slice(i + 1), hit = selSlot >= 0 && SP.save.slots[selSlot] === k;
       const r = SP.act.removeUp(k, arg.slice(0, i), selSlot);
       if (r.ok) { sel = 'w|' + r.key; selSlot = hit ? selSlot : -1; SP.audio.play('remove'); }
+    },
+    /* Regler der Feuerrate ("stufe|waffe"); gemeint ist dasselbe Exemplar wie bei upAdd */
+    rateSet: function (arg) {
+      const i = arg.indexOf('|'), k = arg.slice(i + 1), hit = selSlot >= 0 && SP.save.slots[selSlot] === k, r = SP.act.setRate(k, +arg.slice(0, i), selSlot);
+      if (r.ok) { sel = 'w|' + r.key; selSlot = hit ? selSlot : -1; }
     },
     /* Detailblatt: Verkaufen in zwei Schritten (erst Rückfrage im Knopf); arg = Waffenschlüssel oder Upgrade-Art */
     sellW: function (arg, el) {
