@@ -18,6 +18,7 @@ An diesen Dateien bitte nichts Größeres umbauen, ohne sich vorher abzustimmen.
 
 ## Zuletzt dazugekommen
 
+- Echo als Probe: `js/data/echo.js`, `js/game/echo.js`. Kleine Berührungspunkte: `sys.strahl` (Strahl für fremde Schützen, `combat.js`), `w.traeger` (`fronts.js`), `S.weltTempo` (`welt.js`), `L.probe` (`flugblatt.js`)
 - Kernschmelze als Probe (Prüfstand, Proben): `js/data/kern.js`, `js/game/kern.js`; langer Druck auf einen Waffenknopf schaltet überall alle Waffen stumm oder an (`js/ui/langdruck.js`). `SP.PROBEN` nimmt weitere Proben mit eigenem Schiff auf, z. B. Spiegelbild
 - Gummigeschoss als 14. Basiswaffe mit Kombinationen (`js/game/gummi.js`, Werte `SP.GUMMI` und `SP.TRAITS.gummi` in `js/data/weapons.js`): prallt von Gegnern, Gelände und Rand ab. 1258 Waffen, neuer Fingerabdruck
 - Endlosmodus: Sold 1,5 % und Meilensteine 10 % (12 %) von W(C), fünf Etappen „Von null“ bringen weniger als die Siegprämie der zuletzt geschafften Mission; `steig.schaden` an Mission 1, 4 und 5 angeglichen
