@@ -178,9 +178,12 @@
       return;
     }
     if (k === 5) {   // Sternkern: Strahlenkranz, achtzackiger Stern, weißer Kern
-      const g = c.createRadialGradient(x, y, 0, x, y, r * 2.2);
-      g.addColorStop(0, 'rgba(255,240,190,0.55)'); g.addColorStop(1, 'rgba(255,200,90,0)');
-      c.fillStyle = g; c.beginPath(); c.arc(x, y, r * 2.2, 0, TAU); c.fill();
+      if (c.stift) c.schein(x, y, r * 2.4, '#ffe6a0', 0.6);
+      else {
+        const g = c.createRadialGradient(x, y, 0, x, y, r * 2.2);
+        g.addColorStop(0, 'rgba(255,240,190,0.55)'); g.addColorStop(1, 'rgba(255,200,90,0)');
+        c.fillStyle = g; c.beginPath(); c.arc(x, y, r * 2.2, 0, TAU); c.fill();
+      }
       c.beginPath();
       for (let i = 0; i < 16; i++) { const a = ph * 0.3 + i * TAU / 16, q = i % 2 ? r * 0.42 : i % 4 ? r * 0.8 : r * 1.25; c.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); }
       c.closePath(); neon(c, '#ffd27a', 1.8, 0.45);

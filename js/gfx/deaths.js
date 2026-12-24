@@ -55,15 +55,15 @@
 
   const LEUCHT = SP.gfx.leucht;
   const CAP = [14, 28, 48];      // gleichzeitige Hüllen je Qualitätsstufe; darüber nur ein kurzer Ring
-  /* Einzige Stelle, die über volle (true) oder knappe Fassung entscheidet – hier später ein gemeinsames Budget anschließen.
+  /* Einzige Stelle, die über volle (true) oder knappe Fassung entscheidet – nach dem gemeinsamen Budget (FX.budget in fx.js).
      Kleine Gegner wechseln zuerst, große erst, wenn schon mehrere große in voller Fassung laufen (bei Andrang: eine), der
      Boss nie. self = eigene Hülle: die Kette fragt vor jeder Explosion neu. */
   function full(src, self) {
     if (src.boss) return true;
     const q = FX.q;
-    if (src.R < 20) return list.length < (src.R < 14 ? [0, 3, 5] : [2, 4, 7])[q];
+    if (src.R < 20) return FX.budget.voll(src.r) && list.length < (src.R < 14 ? [0, 3, 5] : [2, 4, 7])[q];
     let big = 0; for (const b of list) if (b !== self && b.full && b.R >= 20) big++;
-    return big < (list.length > 7 ? 1 : [1, 2, 3][q]);
+    return big < (!FX.budget.voll(src.r) || list.length > 7 ? 1 : [1, 2, 3][q]);
   }
   const calm = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   let list = [];
@@ -107,11 +107,16 @@
      des Todes; Felder und Splitter kommen aus dem Abbild, der Umriss p (Risse, Ausklang) vom Hauptkörper. */
   let snaps = 0;
   function snapshot(e) {
-    const o = Object.assign({ t: 1, phase: 1, hp: 1, maxhp: 1, rot: 0 }, e), H = Math.min(260, Math.max((e.hr || 0) / (e.z || 1), e.def.r * 1.6) + 34), z = dens(), col = e.def.color;
-    const t = sheet(H * 2 * z, H * 2 * z), d = sheet(H * 2 * z, H * 2 * z), c = t.getContext('2d'), k = d.getContext('2d'), F = 8, n = Math.ceil(H * 2 / F), m = sheet(n, n), q = m.getContext('2d');
-    c.setTransform(z, 0, 0, z, H * z, H * z); gfx.art.boss[e.type](c, o, o.t, 0);
-    k.drawImage(t, 0, 0); k.globalCompositeOperation = 'source-atop'; k.fillStyle = mix(col, '#0a0a12', 0.85); k.globalAlpha = 0.72; k.fillRect(0, 0, d.width, d.height);
-    q.drawImage(t, 0, 0, n, n);
+    const gl = LEUCHT.webgl(), o = Object.assign({ t: 1, phase: 1, hp: 1, maxhp: 1, rot: 0 }, e), H = Math.min(260, Math.max((e.hr || 0) / (e.z || 1), e.def.r * 1.6) + 34), z = dens(), col = e.def.color;
+    const F = 8, n = Math.ceil(H * 2 / F), q = sheet(n, n).getContext('2d', { willReadFrequently: true }), draw = function (c) { gfx.art.boss[e.type](c, o, o.t, 0); };
+    let t = null, d = null;
+    if (gl) { q.setTransform(1 / F, 0, 0, 1 / F, H / F, H / F); draw(q); }   // nur die Maske; Hülle und Aufflackern zeichnet mehrfach aus der Gestalt selbst
+    else {
+      t = sheet(H * 2 * z, H * 2 * z); d = sheet(H * 2 * z, H * 2 * z); const c = t.getContext('2d'), k = d.getContext('2d');
+      c.setTransform(z, 0, 0, z, H * z, H * z); draw(c);
+      k.drawImage(t, 0, 0); k.globalCompositeOperation = 'source-atop'; k.fillStyle = mix(col, '#0a0a12', 0.85); k.globalAlpha = 0.72; k.fillRect(0, 0, d.width, d.height);
+      q.drawImage(t, 0, 0, n, n);
+    }
     const px = q.getImageData(0, 0, n, n).data, on = function (i, j) { return i >= 0 && j >= 0 && i < n && j < n && px[(j * n + i) * 4 + 3] > 90; };
     const cells = [], parts = []; let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) if (on(i, j)) {
@@ -130,7 +135,7 @@
     if (!parts.length) parts.push({ x: 0, y: 0, q: [-8, -8, 8, -8, 8, 8, -8, 8] });
     const ro = e.type === 'leviathan' && o.dir !== undefined ? o.dir - Math.PI / 2 : 0, cs = Math.cos(ro), sn = Math.sin(ro), s = geo(e.type, e.def.r).p, p = [];
     for (let i = 0; i < s.length; i += 2) p.push(s[i] * cs - s[i + 1] * sn, s[i] * sn + s[i + 1] * cs);
-    return { id: 'boss' + (++snaps), p: p, g: F, cells: cells, parts: parts, x0: x0, x1: x1, y0: y0, y1: y1, r: e.def.r, img: t, dark: d, H: H, dx: cs, dy: sn };
+    return { id: 'boss' + (++snaps), p: p, g: F, cells: cells, parts: parts, x0: x0, x1: x1, y0: y0, y1: y1, r: e.def.r, img: t, dark: d, H: H, draw: gl ? draw : null, tot: mix(col, '#0a0a12', 0.85), dx: cs, dy: sn };
   }
   function mix(a, b, k) {   // Farbe zwischen a und b
     const key = a + b + k; if (MIX[key]) return MIX[key];
@@ -175,12 +180,18 @@
     return (SHEETS[key] = { t: t, D: D, m: m });
   }
   function drawParts(c, b, dist, spin, scale, fill, fillA, edge, a, lw, glint) {
-    const ps = b.g.parts, cs = Math.cos(b.rot), sn = Math.sin(b.rot), A = atlas(b, fill, fillA, edge, lw), B = glint ? atlas(b, '#ffffff', 0.6, '#ffffff', lw) : A;
+    const ps = b.g.parts, cs = Math.cos(b.rot), sn = Math.sin(b.rot), A = c.stift ? null : atlas(b, fill, fillA, edge, lw), B = glint && A ? atlas(b, '#ffffff', 0.6, '#ffffff', lw) : A;
     c.globalAlpha = a;
     for (let i = 0; i < ps.length; i += b.full ? 1 : 2) {
       const P = ps[i], px = (P.x * cs - P.y * sn) * b.s, py = (P.x * sn + P.y * cs) * b.s, L = Math.sqrt(px * px + py * py) || 1;
       const d = dist * (0.45 + 0.9 * rnd(b, i + 9)), da = (rnd(b, i + 60) - 0.5) * 0.7, ux = px / L, uy = py / L;
       const X = b.x + px + (ux - uy * da) * d, Y = b.y + py + (uy + ux * da) * d, ro = b.rot + spin * (rnd(b, i + 30) - 0.5) * 2;
+      if (!A) {   // Zeichenstift: Splitter als Vierecke, ohne Bildchen
+        const hell = glint && Math.sin(b.t * 16 * (0.5 + rnd(b, i)) + i * 2.1) > 0.9, q = scale * b.s, u = Math.cos(ro) * q, v = Math.sin(ro) * q;
+        c.beginPath(); for (let j = 0; j < P.q.length; j += 2) c.lineTo(X + P.q[j] * u - P.q[j + 1] * v, Y + P.q[j] * v + P.q[j + 1] * u); c.closePath();
+        c.globalAlpha = a * (hell ? 0.6 : fillA); c.fillStyle = hell ? '#ffffff' : fill; c.fill(); c.globalAlpha = a; c.strokeStyle = hell ? '#ffffff' : edge; c.lineWidth = lw * q; c.stroke();
+        continue;
+      }
       const S = Math.sin(b.t * 16 * (0.5 + rnd(b, i)) + i * 2.1) > 0.9 ? B : A, m = S.m * scale * b.s;
       c.translate(X, Y); c.rotate(ro); c.drawImage(S.t, S.D * i, 0, S.D, S.D, -m, -m, m * 2, m * 2); c.rotate(-ro); c.translate(-X, -Y);
     }
@@ -200,10 +211,7 @@
   }
   function show(c, b, u) {
     const K = b.k;
-    if (K.licht) {   // nur Leuchtendes: ohne Zwischenbild in die Leuchtschicht (js/gfx/leucht.js)
-      const q = LEUCHT.stift(c);
-      if (q !== c) { q.globalCompositeOperation = 'source-over'; K.draw(q, b, u); return; }
-    }
+    if (c.stift) { c.globalCompositeOperation = 'source-over'; K.draw(c, b, u); return; }   // WebGL-Schicht: ohne Zwischenbilder (js/gfx/leucht.js)
     if (!K.box || b.R > 34 || (b.rot && !K.turn)) { K.draw(c, b, u); return; }
     const S = book(b), i = Math.min(K.frames - 1, u * K.frames | 0), j = b.kind === 'mehrfach' && !calm ? 0.5 + 1.8 * u : 0;
     const X = b.x + Math.sin(b.t * 91) * j, Y = b.y + Math.cos(b.t * 77) * j;
@@ -216,7 +224,7 @@
 
   const KINDS = {
     verpuffen: {
-      licht: true, dur: 0.6, frames: 14, box: function (r) { return [r * 3.4, r * 3.4 + 10, r * 3.2]; },
+      dur: 0.6, frames: 14, box: function (r) { return [r * 3.4, r * 3.4 + 10, r * 3.2]; },
       draw: function (c, b, u) {
         const pale = mix(b.col, '#eef2ff', b.R > 34 ? 0.15 : 0.45), r = b.r * tight(b), e = 1 - (1 - u) * (1 - u) * (1 - u), n = FX.q ? 9 : 6;
         if (u < 0.2) { const k = u / 0.2; c.globalAlpha = 0.8 * (1 - k); c.fillStyle = pale; body(c, b, 1 + 0.35 * k); c.fill(); }   // bläht sich auf
@@ -237,7 +245,7 @@
       }
     },
     dematerialisieren: {
-      licht: true, dur: 0.85, frames: 24, box: function (r) { return [r * 1.4 + 14, r * 3.3 + 26, r * 1.3 + 6]; },
+      dur: 0.85, frames: 24, box: function (r) { return [r * 1.4 + 14, r * 3.3 + 26, r * 1.3 + 6]; },
       draw: function (c, b, u) {
         const cl = b.g.cells, g = b.g, h = g.y1 - g.y0, cs = Math.cos(b.rot), sn = Math.sin(b.rot), z = g.g * 0.84 * b.s, rise = (16 + b.r * 1.5) * tight(b);
         c.globalCompositeOperation = 'lighter';
@@ -332,7 +340,7 @@
       }
     },
     knall: {
-      licht: true, dur: 0.2, frames: 5, box: function (r) { return [r * 5.2, r * 5.2, r * 5.2]; },
+      dur: 0.2, frames: 5, box: function (r) { return [r * 5.2, r * 5.2, r * 5.2]; },
       start: function (b) {
         const o = b.src;
         if (!b.full) { pop(b.x, b.y, b.col, b.r); return; }
@@ -394,15 +402,17 @@
         b.x += Math.sin(b.t * 91) * j; b.y += Math.cos(b.t * 77) * j; b.hit = Math.max(0, b.hit - 0.12);
         c.globalCompositeOperation = 'lighter'; FX.glow(c, b.x, b.y, b.r * (1.3 + 0.5 * u), '#ff6a1e', 0.12 + 0.3 * u); c.globalCompositeOperation = 'source-over';
         c.lineJoin = 'round';   // dunkler, toter Rumpf ohne Neonkante
-        if (b.g.dark) {   // Boss: sein Abbild, bei jeder Explosion flackert es noch einmal auf
+        if (b.g.draw && c.stift) {   // Boss in der WebGL-Schicht: seine Gestalt, zum Dunklen gefärbt; das Aufflackern nimmt die Färbung kurz zurück
+          c.save(); c.translate(b.x, b.y); c.rotate(b.rot); c.scale(b.s, b.s); c.globalAlpha = 1; c.ton(b.g.tot, 0.72 * (1 - 0.6 * b.hit)); b.g.draw(c); c.ton(); c.restore();
+        } else if (b.g.dark) {   // Boss: sein Abbild, bei jeder Explosion flackert es noch einmal auf
           const H = b.g.H; c.translate(b.x, b.y); c.rotate(b.rot); c.scale(b.s, b.s);
           c.globalAlpha = 1; c.drawImage(b.g.dark, -H, -H, H * 2, H * 2);
           if (b.hit > 0) { c.globalAlpha = 0.6 * b.hit; c.drawImage(b.g.img, -H, -H, H * 2, H * 2); }
           c.scale(1 / b.s, 1 / b.s); c.rotate(-b.rot); c.translate(-b.x, -b.y);
         } else {
-          body(c, b, 1);
+          const hit = b.src.boss ? b.hit : 0.4 * b.hit; body(c, b, 1);
           c.globalAlpha = 0.95; c.fillStyle = mix(b.col, '#0a0a12', 0.8); c.fill();
-          c.globalAlpha = 0.55 + 0.4 * b.hit; c.strokeStyle = b.hit > 0.5 ? '#ffe9b0' : mix(b.col, '#3a1a10', 0.45); c.lineWidth = 2; c.stroke();
+          c.globalAlpha = 0.55 + 0.4 * hit; c.strokeStyle = hit > 0.5 ? '#ffe9b0' : mix(b.col, '#3a1a10', 0.45); c.lineWidth = 2; c.stroke();
         }
         c.globalCompositeOperation = 'lighter'; c.strokeStyle = u > 0.7 ? '#fff2b0' : '#ff8a3d';   // glühende Risse wachsen vom Kern nach außen
         c.globalAlpha = 0.9; c.lineWidth = b.src.boss ? 2.6 : 1.6; cracks(c, b, 1, 0.25 + 0.75 * u); c.stroke();
@@ -491,7 +501,7 @@
     const ts = {}; if (!L) return;
     (L.waves || []).forEach(function (w) { const d = SP.ENEMIES[w[1]]; if (!d) return; ts[w[1]] = 1; [d.split, d.lay, d.bay].forEach(function (q) { if (q && q.type) ts[q.type] = 1; }); });
     Object.keys(ts).forEach(function (t) {
-      const d = SP.ENEMIES[t], k = KINDS[entry(t, d.r).art]; if (!k.box || (k.licht && LEUCHT.webgl())) return;
+      const d = SP.ENEMIES[t], k = KINDS[entry(t, d.r).art]; if (!k.box || LEUCHT.webgl()) return;
       const src = { type: t, r: d.r * K0.foe, R: d.r, col: d.color };
       book({ k: k, kind: entry(t, d.r).art, src: src, r: d.r * K0.foe, R: d.r, s: K0.foe, col: d.color, g: geo(t, d.r), i: 0, dur: k.dur, a: 0, n: 0, hit: 0, rot: 0, x: 0, y: 0, t: 0 });
     });

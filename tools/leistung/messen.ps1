@@ -6,12 +6,13 @@
 #   -drossel   CPU-Drosselung (4 = etwa ein Mittelklassehandy)        -dichte  Pixeldichte (3)      -groesse "390,844"
 #   -szenen    nur diese Szenen, durch Komma getrennt                 -bilder  Bilder je Durchgang (300)
 #   -teile     Komma-Liste aus: zahl (Zähler), zeit (Logik/Zeichnen), live (echte Bildrate), speicher (neue Objekte), bild (Standbilder), schichten (Zeichenzeit ohne je eine Schicht), profil (Rechenzeit je Funktion)
+#   -q         zu -skript: andere Adresszeile, z. B. "?credits=9000" für die Menüs
 #   -skript    statt der Szenen diese JS-Datei (ein Ausdruck, auch ein Promise) in der geladenen Seite auswerten: für Einzelversuche
 #   -mods      Bewaffnung im Flug ("id:stufe,…"), z. B. "streu:10,streu:10,streu:10,streu:10,streu:10"
 #   -software  ohne Grafikkarte: die Zeichenzeit enthält dann das Füllen aller Flächen (strenger als jedes Handy)
 # Ergebnis: Tabelle in der Ausgabe, Rohwerte und Standbilder unter tools\out\leistung\.
 param([string]$vorher = "main", [int]$runden = 3, [double]$drossel = 4, [double]$dichte = 3, [string]$groesse = "390,844", [int]$bilder = 300,
-      [string]$szenen = "", [string]$teile = "zahl,zeit,live,speicher", [switch]$software, [int]$port = 8260, [string]$skript = "", [string]$mods = "supernova:3,photonenfaecher:3,napalm:3,kugelhagel:3,breit:3")
+      [string]$szenen = "", [string]$teile = "zahl,zeit,live,speicher", [switch]$software, [int]$port = 8260, [string]$skript = "", [string]$q = "", [string]$mods = "supernova:3,photonenfaecher:3,napalm:3,kugelhagel:3,breit:3")
 $ErrorActionPreference = "Stop"
 [Console]::OutputEncoding = New-Object Text.UTF8Encoding($false)
 $root = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot "..\..")).TrimEnd('\')
@@ -98,7 +99,7 @@ try {
   $null = Send-Cdp "Emulation.setDeviceMetricsOverride" @{ width = [int]$B; height = [int]$H; deviceScaleFactor = $dichte; mobile = $true }
   $null = Send-Cdp "Page.addScriptToEvaluateOnNewDocument" @{ source = $szenenJs }
   "Messung: $groesse, Dichte $dichte, CPU ${drossel}fach gedrosselt, $runden Durchgänge zu $bilder Bildern, $(if ($software) { 'ohne Grafikkarte' } else { 'mit Grafikkarte' }). Zeiten in ms: Median / 95. / 99. Perzentil."
-  if ($skript) { foreach ($st in $staende.Keys) { Open-Seite $staende[$st] $waffen; "${st}: " + $json.Serialize((Invoke-Seite ("(" + [IO.File]::ReadAllText($skript, [Text.Encoding]::UTF8) + ")"))) }; return }
+  if ($skript) { foreach ($st in $staende.Keys) { Open-Seite $staende[$st] $(if ($q) { $q } else { $waffen }); "${st}: " + $json.Serialize((Invoke-Seite ("(" + [IO.File]::ReadAllText($skript, [Text.Encoding]::UTF8) + ")"))) }; return }
   foreach ($sz in $flug) {
     $e = @{}; foreach ($st in $staende.Keys) { $e[$st] = @{ zeit = @(); live = @() } }
     foreach ($st in $staende.Keys) {
