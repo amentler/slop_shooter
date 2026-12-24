@@ -36,7 +36,8 @@ $common = @("--headless=new", "--disable-gpu", "--no-first-run", "--user-data-di
 $timeout = $false
 if (-not $ohneBild) {
   $p = Start-Process -FilePath $edge -ArgumentList ($common + @("--screenshot=`"$png`"", "`"$url`"")) -PassThru
-  if (-not $p.WaitForExit(90000)) { Stop-Process -Id $p.Id -Force; $timeout = $true }
+  # Üblich sind 5 bis 20 s. Bleibt Edge hängen, hilft nur ein neuer Versuch (pruefen.ps1 wiederholt)
+  if (-not $p.WaitForExit(45000)) { Stop-Process -Id $p.Id -Force; $timeout = $true }
 }
 if (-not $nurBild) {
   $p = Start-Process -FilePath $edge -ArgumentList ($common + @("--enable-logging=stderr", "--dump-dom", "`"$url`"")) -RedirectStandardError $log -RedirectStandardOutput $domf -PassThru
