@@ -33,22 +33,22 @@
   function dauer(s) { const m = Math.floor(s / 60), h = Math.floor(m / 60); return h ? h + ' h ' + (m % 60) + ' min' : m ? m + ' min' : Math.floor(s) + ' s'; }
   function html(r) {
     const s = SP.save, b = s.bilanz, w = SP.lieblingswaffe(), siege = SP.LEVELS.filter(function (l) { return s.completed[l.id]; });
-    let h = '<div class="ab"><div class="ab-blitz"></div><div class="ab-roll"><p class="ab-vor">Kampagne geschafft</p><h2>Das Herzwerk steht still</h2><div class="ab-bosse">';
+    let h = '<div class="ab"><div class="ab-blitz"></div><div class="ab-roll"><p class="ab-vor">Campaign complete</p><h2>The Heartworks stands still</h2><div class="ab-bosse">';
     SP.LEVELS.forEach(function (l, i) {
       const d = SP.BOSSES[l.boss], da = siege.indexOf(l) >= 0;
       h += '<figure class="' + (da ? '' : 'fehlt') + '" style="--f:' + esc(d.color) + ';--i:' + i + '"><span data-boss="' + l.boss + '"></span><figcaption>' + d.name + '</figcaption></figure>';
     });
-    h += '</div><dl class="ab-zahlen"><div><dt>Flugzeit</dt><dd>' + dauer(b.t) + '</dd></div><div><dt>Abschüsse</dt><dd>' + b.abschuesse.toLocaleString('de-DE') + '</dd></div><div><dt>Flüge</dt><dd>' + b.fluege + '</dd></div></dl>';
-    if (w) h += '<div class="ab-waffe"><canvas class="wicon" data-k="' + esc(w[0] + ':1') + '" width="96" height="96"></canvas><p><small>Lieblingswaffe</small><b>' + SP.MODULES[w[0]].name + '</b><small>' + dauer(w[1]) + ' an Bord</small></p></div>';
-    if (b.teil) h += '<p class="ab-klein">Zeit und Abschüsse zählen erst, seit es diesen Rückblick gibt.</p>';
-    if (r) h += '<p class="ab-lohn">' + cr(r.earned + r.bonus, true) + ' für diesen Flug</p>';
-    h += '<div class="ab-weiter"><b>Die Uhr läuft weiter</b><p>Schiffe, Waffen und Rezepte bleiben dir. Alle zehn Missionen kannst du wieder fliegen – mit allem, was du gebaut hast.</p><p class="ab-bald">Als Nächstes: der <b>Endlosmodus</b>. Etappe um Etappe, bis dich etwas aufhält.</p></div></div>' +
-      '<div class="ab-fuss">' + btn('abEnde', 'werkstatt', 'Werkstatt') + btn('abEnde', 'kampagne', 'Weiterfliegen', 'pri') + '</div></div>';
+    h += '</div><dl class="ab-zahlen"><div><dt>Flight time</dt><dd>' + dauer(b.t) + '</dd></div><div><dt>Kills</dt><dd>' + b.abschuesse.toLocaleString('en-US') + '</dd></div><div><dt>Flights</dt><dd>' + b.fluege + '</dd></div></dl>';
+    if (w) h += '<div class="ab-waffe"><canvas class="wicon" data-k="' + esc(w[0] + ':1') + '" width="96" height="96"></canvas><p><small>Favorite weapon</small><b>' + SP.MODULES[w[0]].name + '</b><small>' + dauer(w[1]) + ' on board</small></p></div>';
+    if (b.teil) h += '<p class="ab-klein">Time and kills only count from when this recap was added.</p>';
+    if (r) h += '<p class="ab-lohn">' + cr(r.earned + r.bonus, true) + ' for this flight</p>';
+    h += '<div class="ab-weiter"><b>The clock keeps ticking</b><p>Ships, weapons and recipes stay yours. You can fly all ten missions again – with everything you\'ve built.</p><p class="ab-bald">Up next: <b>Endless mode</b>. Stage after stage, until something stops you.</p></div></div>' +
+      '<div class="ab-fuss">' + btn('abEnde', 'werkstatt', 'Workshop') + btn('abEnde', 'kampagne', 'Keep flying', 'pri') + '</div></div>';
     return h;
   }
   function wirt() {   // eigene Ebene über allem: sie gehört weder zum Flug noch zu einer Ansicht
     let el = document.getElementById('abschluss');
-    if (!el) { el = document.createElement('div'); el.id = 'abschluss'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Rückblick auf die Kampagne'); document.body.appendChild(el); }
+    if (!el) { el = document.createElement('div'); el.id = 'abschluss'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Campaign recap'); document.body.appendChild(el); }
     return el;
   }
   UI.abschluss = function (r) {

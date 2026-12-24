@@ -18,22 +18,22 @@
   const D = UI.dock = {};
 
   /* Marken der eingebauten Waffen-Upgrades (F = Feuerrate, gedrosselt „F3/7“, K = Krit) – auch für die Kacheln im Lager. */
-  D.upBadge = function (p) { return (p.rate ? '<i class="uf">F' + (p.soll < p.rate ? p.soll + '/' : '') + p.rate + '</i>' : '') + (p.crit ? '<i class="uk">K' + p.crit + '</i>' : ''); };
+  D.upBadge = function (p) { return (p.rate ? '<i class="uf">F' + (p.soll < p.rate ? p.soll + '/' : '') + p.rate + '</i>' : '') + (p.crit ? '<i class="uk">C' + p.crit + '</i>' : ''); };
   /* Warum eine Waffe nicht in eine Fassung passt (Kennungen von SP.mountWhy). */
-  D.WHY = { leicht: 'Leichte Fassung: keine aufladende Waffe' };
+  D.WHY = { leicht: 'Light mount: no charging weapon' };
   /* Faktor als Text: 1.5 -> „×1,5". */
-  D.mul = function (f) { return '×' + String(Math.round(f * 100) / 100).replace('.', ','); };
+  D.mul = function (f) { return '×' + String(Math.round(f * 100) / 100); };
   /* Richtung eines Platzes in Worten (dir in Grad: 0 voraus, 180 achteraus). */
   D.dirText = function (dir) {
     const a = ((dir || 0) % 360 + 540) % 360 - 180, b = Math.abs(a);
-    return b < 1 ? 'nach vorn' : b > 179 ? 'nach hinten' : b <= 20 ? 'nach vorn, ' + num(b) + '° nach ' + (a > 0 ? 'rechts' : 'links') :
-      b >= 160 ? 'schräg nach hinten' : b > 70 && b < 110 ? 'zur Seite nach ' + (a > 0 ? 'rechts' : 'links') : 'schräg nach ' + (a > 0 ? 'rechts' : 'links');
+    return b < 1 ? 'forward' : b > 179 ? 'backward' : b <= 20 ? 'forward, ' + num(b) + '° to the ' + (a > 0 ? 'right' : 'left') :
+      b >= 160 ? 'diagonally backward' : b > 70 && b < 110 ? 'sideways to the ' + (a > 0 ? 'right' : 'left') : 'diagonally to the ' + (a > 0 ? 'right' : 'left');
   };
   /* Art, Richtung und Regeln eines Platzes als Textteile – für Blatt und Vorlesetext. */
   D.mountText = function (mount) {
-    const f = SP.mountDmg(mount), ART = { bug: 'Bug', fluegel: 'Flügel', heck: 'Heck', seite: 'Seite', turm: 'Turm' };
-    return [mount.name || ART[mount.art] || '', mount.haupt ? 'Hauptfassung' : '', mount.leicht ? 'leichte Fassung (keine aufladende Waffe)' : '',
-      'feuert ' + D.dirText(mount.dir), f !== 1 ? 'Schaden ' + D.mul(f) : ''].filter(Boolean);
+    const f = SP.mountDmg(mount), ART = { bug: 'Bow', fluegel: 'Wing', heck: 'Stern', seite: 'Side', turm: 'Turret' };
+    return [mount.name || ART[mount.art] || '', mount.haupt ? 'main mount' : '', mount.leicht ? 'light mount (no charging weapon)' : '',
+      'fires ' + D.dirText(mount.dir), f !== 1 ? 'damage ' + D.mul(f) : ''].filter(Boolean);
   };
   /* Nummer der Fassung, in der Eintrag slot der Belegung save.slots sitzt (1 = ganz links); 'Co' für die Kanzel. */
   D.label = function (slot) { return slot === SP.CO_SLOT ? 'Co' : String(SP.mountOrder(SP.save.ship)[slot] + 1); };
@@ -46,16 +46,16 @@
     const co = slot === SP.CO_SLOT, w = k && SP.buildWeapon(k, st), p = k && SP.parseKey(k), main = !!(mount && mount.haupt);
     const bonus = mount ? SP.mountDmg(mount) : 1, mf = mount ? SP.mountDmg(mount, w) : 1;   // Bonus des Platzes; mf = was davon für diese Waffe gilt
     const heat = w ? w.heat * (1 - (wp ? SP.vKuehl(wl, wp.v) : 0)) : 0, dps = w ? w.dps * (co ? SP.coFaktor(st, k) : mf) : 0;
-    const say = (co ? 'Kanzel, Waffe des Co-Piloten, zielt rundum' : 'Fassung ' + (m + 1) + ', ' + D.mountText(mount).join(', ')) + ': ' +
-      (w ? w.name + ', DPS ' + num(dps) : 'leer') + (wl ? ', Waffenkühler Stufe ' + wl + SP.vName(wp.v) : '');
-    const tags = mount ? (mount.leicht ? '<i class="tag l">leicht</i>' : '') + (bonus !== 1 ? '<i class="tag b' + (mount.leicht ? ' two' : '') + '">' + D.mul(bonus) + '</i>' : '') : '';
+    const say = (co ? 'Cockpit, co-pilot weapon, aims all around' : 'Mount ' + (m + 1) + ', ' + D.mountText(mount).join(', ')) + ': ' +
+      (w ? w.name + ', DPS ' + num(dps) : 'leer') + (wl ? ', weapon cooler level ' + wl + SP.vName(wp.v) : '');
+    const tags = mount ? (mount.leicht ? '<i class="tag l">light</i>' : '') + (bonus !== 1 ? '<i class="tag b' + (mount.leicht ? ' two' : '') + '">' + D.mul(bonus) + '</i>' : '') : '';
     return '<button class="slot sock' + (co ? ' co' : '') + (main ? ' main' : '') + (mount && mount.leicht ? ' leicht' : '') + (mount ? ' a-' + mount.art : '') + (k ? ' full' : '') + (sel ? ' sel' : '') + '" style="--tint:' + esc(w ? w.color : '#4dd8ff') + '"' +
       ' data-m="' + (co ? 'co' : m) + '" data-drop="s|' + slot + '" data-act="selS" data-arg="' + slot + '"' + (k ? ' data-drag="s|' + slot + '"' : '') + ' aria-label="' + esc(say) + '">' +
       '<i class="nr">' + (co ? 'Co' : m + 1) + '</i>' +
       (w ? '<canvas class="wicon" data-k="' + esc(k) + '" width="96" height="96"></canvas><i class="slv' + (p.lvl > 1 || p.v ? '' : ' eins') + '">' + H.stufe(p) + '</i>' + ring(p.lvl) + '<span class="t-up">' + D.upBadge(p) + '</span>' +
-          '<span class="sr">' + w.name + ' · DPS ' + num(dps) + ' · Hitze ' + num(heat, 1) + '</span>'
-        : '<b class="plus">+</b><span class="sr">leer</span>') +
-      (wl ? '<i class="wcb" title="Waffenkühler Stufe ' + wl + SP.vName(wp.v) + '">' + H.stufe(wp) + '</i>' : '') + tags + '</button>';
+          '<span class="sr">' + w.name + ' · DPS ' + num(dps) + ' · Heat ' + num(heat, 1) + '</span>'
+        : '<b class="plus">+</b><span class="sr">empty</span>') +
+      (wl ? '<i class="wcb" title="Weapon cooler level ' + wl + SP.vName(wp.v) + '">' + H.stufe(wp) + '</i>' : '') + tags + '</button>';
   }
   /* HTML der Bucht. o.selSlot = gewählter Eintrag (−1 = keiner), o.arm = im Lager ist eine Waffe mit freiem Exemplar
      gewählt: leere Fassungen bieten sich an, o.extra = weiteres HTML in der Bucht (Schiffsleiste der Werkstatt),
@@ -70,7 +70,7 @@
     });
     if (!gear && ship.xCopilot > 0 && ship.co) {
       h += SP.hasCopilot() ? socket(SP.coSlot(), CO, -1, null, st, wcool[CO], o.selSlot === CO)
-        : '<button class="slot sock co locked" data-m="co" data-act="coInfo" aria-label="Kanzel: gesperrt, kein Co-Pilot-Sitz eingebaut"><i class="nr">Co</i></button>';
+        : '<button class="slot sock co locked" data-m="co" data-act="coInfo" aria-label="Cockpit: locked, no Co-Pilot Seat installed"><i class="nr">Co</i></button>';
     }
     return h + '<span class="dock-why" role="status"></span><span class="dock-cap sr">' + ship.role + (s.wing ? ' · Wingmen ' + s.wing + '/' + SP.WING_MAX : '') + '</span>' + (o.extra || '') + '</div>';
   };

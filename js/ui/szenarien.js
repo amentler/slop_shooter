@@ -3,33 +3,33 @@
 (function () {
   'use strict';
   const SP = window.SP, UI = SP.ui, H = UI.h, A = UI.actions, P = SP.pruefstand, Z = SP.szenario, F = SP.flugblatt, FB = UI.flugblatt, $ = H.$, btn = H.btn, esc = H.esc, num = H.num;
-  const ART = { knapp: 'Knapp', passend: 'Passend', stark: 'Stark' }, KURZ = { leicht: 'leicht', richtig: 'richtig', schwer: 'schwer' };
+  const ART = { knapp: 'Tight', passend: 'Fitting', stark: 'Strong' }, KURZ = { leicht: 'easy', richtig: 'right', schwer: 'hard' };
   const name = function (id) { return SP.MODULES[id].name.replace(/\u00AD/g, ''); };
   let offen = null;   // aufgeklapptes Szenario
 
-  const waffe = function (k) { const p = SP.parseKey(k); return name(p.id) + ' ' + p.lvl + (p.rate || p.crit ? ' (F' + p.rate + ' K' + p.crit + ')' : ''); };
+  const waffe = function (k) { const p = SP.parseKey(k); return name(p.id) + ' ' + p.lvl + (p.rate || p.crit ? ' (F' + p.rate + ' C' + p.crit + ')' : ''); };
   function blatt(s) {
-    const L = SP.LEVELS[s.m], z = s.ziel, d = SP.SHIPS[s.schiff], von = function (a, k) { return num(a[0], k) + ' bis ' + num(a[1], k); };
-    const geraete = s.geraete.map(function (k) { const p = SP.parseGear(k); return SP.ITEMS[p.id].name + ' ' + p.lvl; }).join(', ') || 'keine';
-    return '<div class="sz-b"><p><b>' + d.name + '</b> · Attribute ' + (Array.isArray(s.attr) ? s.attr.join(' / ') : 'je ' + s.attr) + '</p><p>' + s.waffen.filter(Boolean).map(waffe).join(', ') + (s.co ? '<br>Co-Pilot: ' + waffe(s.co) : '') + '</p>' +
-      '<p>Geräte: ' + geraete + (s.kuehler ? '<br>Waffenkühler ' + (Array.isArray(s.kuehler) ? s.kuehler.join(' / ') : s.kuehler) : '') + '</p>' +
-      '<p class="dim">Ziel: ' + von(z.versuche, 1) + ' Versuche, ' + 'im schlimmsten Moment fehlen ' + von(z.verlust, 0) + ' % der Gesundheit. Die Feuerrate ist so gedrosselt, dass Dauerfeuer durchhält.</p>' +
-      '<div class="sz-k">' + btn('szStart', s.id + '|mission', 'Ganze Mission', 'pri') + btn('szStart', s.id + '|boss', SP.stagesOf(L).length > 1 ? 'Bossetappe' : 'Nur der Boss') + '</div>' + (Z.letzter(s.id) ? '<div class="sz-f">' + btn('szKopieVon', s.id, 'Letzten Bericht kopieren') + '</div>' : '') + '</div>';
+    const L = SP.LEVELS[s.m], z = s.ziel, d = SP.SHIPS[s.schiff], von = function (a, k) { return num(a[0], k) + ' to ' + num(a[1], k); };
+    const geraete = s.geraete.map(function (k) { const p = SP.parseGear(k); return SP.ITEMS[p.id].name + ' ' + p.lvl; }).join(', ') || 'none';
+    return '<div class="sz-b"><p><b>' + d.name + '</b> · Attributes ' + (Array.isArray(s.attr) ? s.attr.join(' / ') : 'each ' + s.attr) + '</p><p>' + s.waffen.filter(Boolean).map(waffe).join(', ') + (s.co ? '<br>Co-pilot: ' + waffe(s.co) : '') + '</p>' +
+      '<p>Gear: ' + geraete + (s.kuehler ? '<br>Weapon coolers ' + (Array.isArray(s.kuehler) ? s.kuehler.join(' / ') : s.kuehler) : '') + '</p>' +
+      '<p class="dim">Target: ' + von(z.versuche, 1) + ' attempts, ' + 'missing at the worst moment: ' + von(z.verlust, 0) + '% of health. Fire rate is throttled so that sustained fire holds.</p>' +
+      '<div class="sz-k">' + btn('szStart', s.id + '|mission', 'Whole mission', 'pri') + btn('szStart', s.id + '|boss', SP.stagesOf(L).length > 1 ? 'Boss stage' : 'Boss only') + '</div>' + (Z.letzter(s.id) ? '<div class="sz-f">' + btn('szKopieVon', s.id, 'Copy latest report') + '</div>' : '') + '</div>';
   }
   UI.views.szenarien = function () {
     if (!P.an()) return '';
-    let h = '<div class="sz"><p class="dim">Geliehene Schiffe: Dein Spielstand bleibt, wie er ist. Nach dem Flug urteilst du und kopierst den Bericht.</p>', m = -1; const da = Z.blaetter().length;
-    if (da) h += '<div class="sz-f">' + btn('szAlle', '', 'Alle Berichte kopieren (' + da + ')', 'fb-kopie') + '</div>';
+    let h = '<div class="sz"><p class="dim">Borrowed ships: your save stays as it is. After the flight you give your verdict and copy the report.</p>', m = -1; const da = Z.blaetter().length;
+    if (da) h += '<div class="sz-f">' + btn('szAlle', '', 'Copy all reports (' + da + ')', 'fb-kopie') + '</div>';
     SP.SZENARIEN.forEach(function (s) {
       if (s.m !== m) { m = s.m; h += '<h4>' + (m + 1) + ' · ' + SP.LEVELS[m].name + '</h4>'; }
       const u = Z.urteil(s.id), an = offen === s.id;
       h += '<div class="sz-s' + (an ? ' on' : '') + '"><button class="sz-z" data-act="szOffen" data-arg="' + s.id + '" aria-expanded="' + an + '"><em class="' + s.art + '">' + ART[s.art] + '</em><span><b>' + esc(s.name) + '</b><small>' + SP.SHIPS[s.schiff].name + '</small></span>' +
         (u ? '<i class="' + u + '">' + KURZ[u] + '</i>' : '') + '</button>' + (an ? blatt(s) : '') + '</div>';
     });
-    return h + '<div class="sz-f">' + btn('nav', 'pruefstand', 'Zum Prüfstand') + '</div></div>';
+    return h + '<div class="sz-f">' + btn('nav', 'pruefstand', 'To the Test Bench') + '</div></div>';
   };
   const ps = UI.views.pruefstand, nach = ps.after;   // Zugang: erste Zeile des Prüfstands
-  UI.views.pruefstand = function () { const h = ps(); return h && '<div class="sz-f">' + btn('nav', 'szenarien', 'Proben und ' + SP.SZENARIEN.length + ' Szenarien ▸') + '</div>' + h; };
+  UI.views.pruefstand = function () { const h = ps(); return h && '<div class="sz-f">' + btn('nav', 'szenarien', 'Trials and ' + SP.SZENARIEN.length + ' scenarios ▸') + '</div>' + h; };
   UI.views.pruefstand.after = nach;
 
   const fliege = function () { const c = P.jetzt(), s = Z.jetzt().s; if (s.sonder) SP.game.sonder = s.karte; SP.runForce = c.e; A.start(c.m); if (c.boss) P.zumBoss(SP.game.S); };
@@ -42,17 +42,17 @@
       const ok = Z.urteile(u);
       document.querySelectorAll('#overlay [data-act="szUrteil"]').forEach(function (b) { const an = ok && b.dataset.arg === u; b.classList.toggle('on', an); b.setAttribute('aria-pressed', an); });
       const n = $('sz-next'); if (n && ok) n.classList.add('pri');
-      const t = $('sz-dank'); if (t) t.textContent = ok ? 'Gemerkt.' : 'Nicht gespeichert.';
+      const t = $('sz-dank'); if (t) t.textContent = ok ? 'Noted.' : 'Not saved.';
     },
     szEinzel: function (arg) {
       const p = arg.split('|'), ok = Z.einzeln(p[0], p[1]), x = Z.eintrag(), e = x && x.einzel || {};
       document.querySelectorAll('#overlay [data-act="szEinzel"]').forEach(function (b) { const q = b.dataset.arg.split('|'), an = e[q[0]] === q[1]; b.classList.toggle('on', an); b.setAttribute('aria-pressed', an); });
-      const t = $('sz-dank'); if (t) t.textContent = ok ? 'Gemerkt.' : 'Nicht gespeichert.';
+      const t = $('sz-dank'); if (t) t.textContent = ok ? 'Noted.' : 'Not saved.';
     },
     szKopie: function (a, el) { notieren(); const D = Z.blatt(Z.eintrag()); if (D) FB.kopiere(F.text(D), el); },
     szTeilen: function () { notieren(); const D = Z.blatt(Z.eintrag()); if (D) FB.teilen(F.text(D)); },
     szKopieVon: function (id, el) { const D = Z.letzter(id); if (D) FB.kopiere(F.text(D), el); },
-    szAlle: function (a, el) { const l = Z.blaetter(); if (l.length) FB.kopiere(F.alle(l), el, l.length + (l.length === 1 ? ' Bericht' : ' Berichte')); }
+    szAlle: function (a, el) { const l = Z.blaetter(); if (l.length) FB.kopiere(F.alle(l), el, l.length + (l.length === 1 ? ' report' : ' reports')); }
   });
 
   /* Notiz: gemerkt nach kurzer Schreibpause und vor jedem Schritt weiter */
@@ -63,11 +63,11 @@
     const S = SP.game.S, v = S.letzter || {}, o = $('overlay'), q = Z.jetzt(), n = Z.naechstes(q.s.id), x = Z.eintrag() || {}, D = Z.blatt(Z.eintrag()), E = x.einzel || {};
     const knopf = function (act, arg, text, an, c) { return '<button class="btn ' + c + (an ? ' on' : '') + '" data-act="' + act + '" data-arg="' + arg + '" aria-pressed="' + !!an + '">' + text + '</button>'; };
     o.className = 'on';
-    o.innerHTML = '<div class="box ' + cls + ' sz-e"><h2>' + titel + '</h2><p class="sz-w">' + esc(q.s.name) + (v.von > 1 ? ' · Etappe ' + v.e + ' von ' + v.von : '') + '</p>' + (D ? FB.kacheln(D) : '') +
-      '<p class="sz-frage">Wie war es insgesamt?</p><div class="sz-u">' + Object.keys(Z.URTEILE).map(function (u) { return knopf('szUrteil', u, Z.URTEILE[u], x.urteil === u, u); }).join('') + '</div><p class="dim" id="sz-dank" role="status"></p>' +
+    o.innerHTML = '<div class="box ' + cls + ' sz-e"><h2>' + titel + '</h2><p class="sz-w">' + esc(q.s.name) + (v.von > 1 ? ' · Stage ' + v.e + ' of ' + v.von : '') + '</p>' + (D ? FB.kacheln(D) : '') +
+      '<p class="sz-frage">How was it overall?</p><div class="sz-u">' + Object.keys(Z.URTEILE).map(function (u) { return knopf('szUrteil', u, Z.URTEILE[u], x.urteil === u, u); }).join('') + '</div><p class="dim" id="sz-dank" role="status"></p>' +
       Object.keys(F.FRAGEN).map(function (k) { return '<div class="sz-t"><span>' + F.FRAGEN[k] + '</span>' + Object.keys(F.URTEILE[k]).map(function (u) { return knopf('szEinzel', k + '|' + u, F.URTEILE[k][u], E[k] === u, ''); }).join('') + '</div>'; }).join('') +
-      '<textarea id="sz-notiz" maxlength="' + Z.NOTIZ + '" placeholder="Notiz (tippen oder diktieren)" aria-label="Notiz zum Flug">' + esc(x.notiz || '') + '</textarea>' + (D ? FB.knoepfe('szKopie', 'szTeilen') + FB.mehr(D) : '') +
-      (weiter ? btn('szWeiter', '', 'Nächste Etappe', 'pri') : '') + (n ? '<button class="btn" id="sz-next" data-act="szNaechstes">Nächstes: ' + (n.karte ? esc(n.name) : 'Mission ' + (n.m + 1) + ' ' + n.art) + '</button>' : '') + btn('retry', '', 'Noch einmal', weiter ? '' : 'pri') + btn('quit', '', 'Zur Liste') + '</div>';
+      '<textarea id="sz-notiz" maxlength="' + Z.NOTIZ + '" placeholder="Note (type or dictate)" aria-label="Note about the flight">' + esc(x.notiz || '') + '</textarea>' + (D ? FB.knoepfe('szKopie', 'szTeilen') + FB.mehr(D) : '') +
+      (weiter ? btn('szWeiter', '', 'Next stage', 'pri') : '') + (n ? '<button class="btn" id="sz-next" data-act="szNaechstes">Next: ' + (n.karte ? esc(n.name) : 'Mission ' + (n.m + 1) + ' ' + n.art) + '</button>' : '') + btn('retry', '', 'Once more', weiter ? '' : 'pri') + btn('quit', '', 'To the list') + '</div>';
     const f = $('sz-notiz');
     f.addEventListener('input', function () { f.dataset.neu = 1; clearTimeout(notizT); notizT = setTimeout(notieren, 600); });
     f.addEventListener('change', notieren); f.addEventListener('contextmenu', function (e) { e.stopPropagation(); });   // das Spiel sperrt sonst das Menü zum Einfügen
@@ -75,9 +75,9 @@
   const retry = A.retry, quit = A.quit, pause = UI.onPause, ende = UI.onMissionEnd, etappe = UI.onStageEnd, zeig = UI.show;
   A.retry = function () { notieren(); if (Z.an()) { SP.game.stop(); Z.bereit(); fliege(); } else retry(); };
   A.quit = function () { notieren(); if (Z.an()) { SP.game.stop(); UI.show('szenarien'); } else quit(); };
-  UI.onPause = function (v) { pause(v); const q = v && Z.an() && $('overlay').querySelector('[data-act="quit"]'); if (q) q.textContent = 'Zu den Szenarien'; };
-  UI.onMissionEnd = function (r) { if (Z.an()) fenster(r.win ? 'Mission erfüllt' : 'Schiff zerstört', r.win ? 'win' : 'lose', false); else ende(r); };
-  UI.onStageEnd = function (r) { if (Z.an()) fenster('Etappe geschafft', 'win', true); else etappe(r); };
+  UI.onPause = function (v) { pause(v); const q = v && Z.an() && $('overlay').querySelector('[data-act="quit"]'); if (q) q.textContent = 'To the scenarios'; };
+  UI.onMissionEnd = function (r) { if (Z.an()) fenster(r.win ? 'Mission complete' : 'Ship destroyed', r.win ? 'win' : 'lose', false); else ende(r); };
+  UI.onStageEnd = function (r) { if (Z.an()) fenster('Stage cleared', 'win', true); else etappe(r); };
   UI.show = function (v) {
     notieren(); const war = Z.an();
     if (war && SP.game.S) SP.game.stop();   // Verlassen mitten im Flug: Der Abbruch zählt noch zum Szenario

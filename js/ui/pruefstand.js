@@ -8,7 +8,7 @@
 
   /* Auswahlfeld: was = Kennung der Änderung („attr:0"), w = [[Wert, Text]] */
   function wahl(was, wert, w, label) {
-    return '<label class="ps-w">' + (label ? '<span>' + label + '</span>' : '') + '<select data-ps="' + was + '" aria-label="' + esc(label || 'Auswahl') + '">' + w.map(function (x) {
+    return '<label class="ps-w">' + (label ? '<span>' + label + '</span>' : '') + '<select data-ps="' + was + '" aria-label="' + esc(label || 'Selection') + '">' + w.map(function (x) {
       return '<option value="' + esc(x[0]) + '"' + (String(x[0]) === String(wert) ? ' selected' : '') + '>' + esc(x[1]) + '</option>';
     }).join('') + '</select></label>';
   }
@@ -21,9 +21,9 @@
     const zeile = function (cls, titel, a, b, text, note) {
       return '<div class="ps-m ' + cls + '"><b>' + titel + '</b><span class="ps-bar"><i style="width:' + Math.min(100, 100 * a / Math.max(a, b, 0.01)) + '%"></i><u style="left:' + Math.min(100, 100 * b / Math.max(a, b, 0.01)) + '%"></u></span><span class="' + note + '">' + text + '</span></div>';
     };
-    return zeile('heiss', 'Hitze', h.gen, h.cool, num(h.gen, 1) + ' gegen ' + num(h.cool, 1) + '/s · ' + (h.secs === Infinity ? 'Dauerfeuer' : 'überhitzt ' + H.warnMarke('heat', h.secs)), h.secs === Infinity ? 'ok' : '') +
-      zeile('ps-strom', 'Energie', e.hoechst, e.ertrag, num(e.hoechst, 1) + ' gegen ' + num(e.ertrag, 1) + '/s · ' + (e.leerNach === Infinity ? 'reicht' : 'leer ' + H.warnMarke('energy', e.leerNach)), e.leerNach === Infinity ? 'ok' : '') +
-      '<p class="ps-z">Schaden/s <b>' + num(dps) + '</b>' + (anteil < 1 ? ' (mit Hitze ' + num(dps * anteil) + ')' : '') + ' · Hülle <b>' + num(st.hull) + '</b> · Schild <b>' + num(st.shield) + '</b> · Tempo <b>' + num(st.speed) + '</b></p>';
+    return zeile('heiss', 'Heat', h.gen, h.cool, num(h.gen, 1) + ' vs. ' + num(h.cool, 1) + '/s · ' + (h.secs === Infinity ? 'sustained fire' : 'overheats ' + H.warnMarke('heat', h.secs)), h.secs === Infinity ? 'ok' : '') +
+      zeile('ps-strom', 'Energy', e.hoechst, e.ertrag, num(e.hoechst, 1) + ' vs. ' + num(e.ertrag, 1) + '/s · ' + (e.leerNach === Infinity ? 'enough' :'empty ' + H.warnMarke('energy', e.leerNach)), e.leerNach === Infinity ? 'ok' : '') +
+      '<p class="ps-z">Damage/s <b>' + num(dps) + '</b>' + (anteil < 1 ? ' (with heat ' + num(dps * anteil) + ')' : '') + ' · Hull <b>' + num(st.hull) + '</b> · Shield <b>' + num(st.shield) + '</b> · Speed <b>' + num(st.speed) + '</b></p>';
   }
   function kacheln(c) {
     const such = E.such.trim().toLowerCase(), akt = c.waffen[E.platz] ? SP.parseKey(c.waffen[E.platz]).id : '';
@@ -31,21 +31,21 @@
     return '<div class="inv">' + l.slice(0, E.mehr).map(function (id) {
       const d = SP.MODULES[id], why = E.platz === CO ? '' : SP.mountWhy(c.schiff, E.platz, id + ':1');
       return '<button class="tile' + (id === akt ? ' sel' : '') + (why ? ' none' : '') + '" style="--tint:' + esc(d.color) + '" data-act="psWaffe" data-arg="' + esc(id) + '"' + (why ? ' disabled' : '') + ' title="' + esc(d.desc || '') + '"><canvas class="wicon" data-k="' + esc(id) + ':1" width="96" height="96"></canvas>' + H.tname(d.name) + '</button>';
-    }).join('') + '</div>' + (l.length > E.mehr ? btn('psMehr', '', 'Weitere ' + (l.length - E.mehr) + ' zeigen') : l.length ? '' : '<p class="dim">Keine Waffe mit diesem Namen.</p>');
+    }).join('') + '</div>' + (l.length > E.mehr ? btn('psMehr', '', 'Show ' + (l.length - E.mehr) + ' more') : l.length ? '' : '<p class="dim">No weapon with that name.</p>');
   }
   function platz(c, i) {
-    const k = c.waffen[i], p = SP.parseKey(k), offen = E.platz === i, m = i === CO ? null : SP.mountAt(c.schiff, i), ort = i === CO ? 'Kanzel' : { bug: 'Bug', fluegel: 'Flügel', heck: 'Heck', seite: 'Seite' }[m && m.art] || 'Platz';
+    const k = c.waffen[i], p = SP.parseKey(k), offen = E.platz === i, m = i === CO ? null : SP.mountAt(c.schiff, i), ort = i === CO ? 'Cockpit' : { bug: 'Bow', fluegel: 'Wing', heck: 'Stern', seite: 'Side' }[m && m.art] || 'Slot';
     return '<div class="ps-p' + (offen ? ' on' : '') + '"><button class="ps-k" data-act="psPlatz" data-arg="' + i + '" aria-expanded="' + offen + '">' + (p ? '<canvas class="wicon" data-k="' + esc(k) + '" width="96" height="96"></canvas>' : '<i class="ps-leer">+</i>') +
-      '<span><small>' + (i === CO ? '' : (i + 1) + ' · ') + ort + (m && m.leicht ? ' · leicht' : '') + '</small><b>' + (p ? name(p.id) : 'leer') + '</b></span>' + (p ? '<em>St. ' + p.lvl + (p.rate || p.crit ? ' · F' + (p.soll < p.rate ? p.soll + '/' : '') + p.rate + ' K' + p.crit : '') + '</em>' : '') + '</button>' +
-      (offen ? '<div class="ps-e">' + (p ? '<div class="ps-g vier">' + wahl('lvl:' + i, p.lvl, stufen(1, SP.WEAPON_MAX_LVL), 'Stufe') + wahl('rate:' + i, p.rate, stufen(0, SP.WUP_MAX), 'Feuerrate') + wahl('crit:' + i, p.crit, stufen(0, SP.WUP_MAX), 'Krit') +
-        wahl('kuehl:' + i, c.kuehler[i], stufen(0, SP.EQ_MAX_LVL), 'Kühler') + '</div>' : '') + '<div class="ps-s"><input id="ps-such" type="search" placeholder="Waffe suchen" aria-label="Waffe suchen" autocomplete="off" value="' + esc(E.such) + '">' +
-        (p ? btn('psWaffe', '', 'Leeren') : '') + '</div><div id="ps-liste">' + kacheln(c) + '</div></div>' : '') + '</div>';
+      '<span><small>' + (i === CO ? '' : (i + 1) + ' · ') + ort + (m && m.leicht ? ' · light' : '') + '</small><b>' + (p ? name(p.id) : 'leer') + '</b></span>' + (p ? '<em>Lv. ' + p.lvl + (p.rate || p.crit ? ' · F' + (p.soll < p.rate ? p.soll + '/' : '') + p.rate + ' K' + p.crit : '') + '</em>' : '') + '</button>' +
+      (offen ? '<div class="ps-e">' + (p ? '<div class="ps-g vier">' + wahl('lvl:' + i, p.lvl, stufen(1, SP.WEAPON_MAX_LVL), 'Level') + wahl('rate:' + i, p.rate, stufen(0, SP.WUP_MAX), 'Fire Rate') + wahl('crit:' + i, p.crit, stufen(0, SP.WUP_MAX), 'Crit') +
+        wahl('kuehl:' + i, c.kuehler[i], stufen(0, SP.EQ_MAX_LVL), 'Cooler') + '</div>' : '') + '<div class="ps-s"><input id="ps-such" type="search" placeholder="Find weapon" aria-label="Find weapon" autocomplete="off" value="' + esc(E.such) + '">' +
+        (p ? btn('psWaffe', '', 'Clear') : '') + '</div><div id="ps-liste">' + kacheln(c) + '</div></div>' : '') + '</div>';
   }
   function ziele(c) {
     const L = SP.LEVELS[c.m], l = [];
     SP.stagesOf(L).forEach(function (s, i, a) {
       const ende = i === a.length - 1, wer = ende ? SP.BOSSES[L.boss].name : s.guard ? s.guard.name : '';
-      l.push([i + ':0', a.length > 1 ? 'Etappe ' + (i + 1) + ' · ' + s.name : 'Ab Anfang']); if (wer) l.push([i + ':1', (ende ? 'Boss · ' : 'Wächter · ') + wer]);
+      l.push([i + ':0', a.length > 1 ? 'Stage ' + (i + 1) + ' · ' + s.name : 'From the start']); if (wer) l.push([i + ':1', (ende ? 'Boss · ' : 'Guardian · ') + wer]);
     });
     return l;
   }
@@ -59,15 +59,15 @@
     });
     const alt = P.letzte();
     return '<div class="ps"><div class="ps-anz">' + anzeige() + '</div>' +
-      '<div class="ps-g">' + wahl('schiff', c.schiff, Object.keys(SP.SHIPS).map(function (id) { return [id, SP.SHIPS[id].name + ' · ' + SP.SHIPS[id].slots + ' Waffen']; }), 'Schiff') + '<div class="ps-w"><span>Bestand</span>' + btn('psMeins', '', 'Mein Schiff') + '</div></div>' +
-      '<div class="ps-schnell">' + [['leer', 'Alles leer'], ['mittel', 'Mittel'], ['voll', 'Voll']].map(function (x) { return btn('psSchnell', x[0], x[1]); }).join('') + '</div>' +
-      '<h4>Waffen</h4>' + plaetze.map(function (i) { return platz(c, i); }).join('') +
-      '<h4>Geräte</h4><div class="ps-g">' + geraete + '</div>' +
-      '<h4>Ausbau</h4><div class="ps-g">' + SP.ATTRS.map(function (a, i) { const m = SP.attrMax(c.schiff, a.id); return m ? wahl('attr:' + i, Math.floor(c.punkte[i] / SP.ATTR_PTS), stufen(0, m), a.name) : ''; }).join('') + wahl('wing', c.wing, stufen(0, SP.WING_MAX), 'Wingmen') + '</div>' +
-      (alt.length ? '<h4>Zuletzt geflogen</h4>' + alt.map(function (o, i) { return btn('psAlt', i, '<b>' + SP.SHIPS[o.schiff].name + '</b> ' + (o.waffen.filter(Boolean).map(function (k) { const p = SP.parseKey(k); return name(p.id) + ' ' + p.lvl; }).join(', ') || 'ohne Waffen'), 'ps-alt'); }).join('') : '') +
-      '<h4>Als Text</h4><textarea id="ps-text" spellcheck="false" placeholder="Zusammenstellung hier einfügen …"></textarea><div class="btns">' + btn('psKopie', '', 'Text kopieren') + btn('psText', '', 'Text übernehmen') + '</div>' +
-      '<p class="dim">Der Prüfstand rührt deinen Spielstand nicht an: kein Geld, keine Beute, kein Fortschritt.</p>' +
-      '<div class="ps-fuss">' + wahl('m', c.m, SP.LEVELS.map(function (l, i) { return [i, (i + 1) + ' · ' + l.name]; }), 'Mission') + wahl('ziel', c.e + ':' + (c.boss ? 1 : 0), ziele(c), 'Ab') + btn('psStart', '', 'Start ▸', 'pri') + '</div></div>';
+      '<div class="ps-g">' + wahl('schiff', c.schiff, Object.keys(SP.SHIPS).map(function (id) { return [id, SP.SHIPS[id].name + ' · ' + SP.SHIPS[id].slots + ' weapons']; }), 'Ship') + '<div class="ps-w"><span>Current</span>' + btn('psMeins', '', 'My ship') + '</div></div>' +
+      '<div class="ps-schnell">' + [['leer', 'All empty'], ['mittel', 'Medium'], ['voll', 'Full']].map(function (x) { return btn('psSchnell', x[0], x[1]); }).join('') + '</div>' +
+      '<h4>Weapons</h4>' + plaetze.map(function (i) { return platz(c, i); }).join('') +
+      '<h4>Gear</h4><div class="ps-g">' + geraete + '</div>' +
+      '<h4>Upgrades</h4><div class="ps-g">' + SP.ATTRS.map(function (a, i) { const m = SP.attrMax(c.schiff, a.id); return m ? wahl('attr:' + i, Math.floor(c.punkte[i] / SP.ATTR_PTS), stufen(0, m), a.name) : ''; }).join('') + wahl('wing', c.wing, stufen(0, SP.WING_MAX), 'Wingmen') + '</div>' +
+      (alt.length ? '<h4>Recently flown</h4>' + alt.map(function (o, i) { return btn('psAlt', i, '<b>' + SP.SHIPS[o.schiff].name + '</b> ' + (o.waffen.filter(Boolean).map(function (k) { const p = SP.parseKey(k); return name(p.id) + ' ' + p.lvl; }).join(', ') || 'no weapons'), 'ps-alt'); }).join('') : '') +
+      '<h4>As text</h4><textarea id="ps-text" spellcheck="false" placeholder="Paste loadout here …"></textarea><div class="btns">' + btn('psKopie', '', 'Copy text') + btn('psText', '', 'Apply text') + '</div>' +
+      '<p class="dim">The Test Bench never touches your save: no credits, no loot, no progress.</p>' +
+      '<div class="ps-fuss">' + wahl('m', c.m, SP.LEVELS.map(function (l, i) { return [i, (i + 1) + ' · ' + l.name]; }), 'Mission') + wahl('ziel', c.e + ':' + (c.boss ? 1 : 0), ziele(c), 'From') + btn('psStart', '', 'Start ▸', 'pri') + '</div></div>';
   };
   UI.views.pruefstand.after = function (root) { UI.lager.icons(root); };
 
@@ -86,7 +86,7 @@
   document.addEventListener('input', function (e) { if (e.target.id === 'ps-such') { E.such = e.target.value; E.mehr = SEITE; filtern(); } });
 
   Object.assign(A, {
-    psMeins: function () { neu(P.meins()); UI.toast('Dein jetziges Schiff übernommen'); },
+    psMeins: function () { neu(P.meins()); UI.toast('Your current ship applied'); },
     psSchnell: function (art) { neu(P.schnell(P.jetzt(), art)); },
     psPlatz: function (i) { E.platz = E.platz === +i ? -1 : +i; E.such = ''; E.mehr = SEITE; UI.render(); },
     psMehr: function () { E.mehr += 80; filtern(); },
@@ -94,10 +94,10 @@
     psAlt: function (i) { const c = P.jetzt(), o = P.letzte()[+i]; if (o) neu(Object.assign(o, { m: c.m, e: c.e, boss: c.boss })); $('panel-body').scrollTop = 0; },
     psKopie: function () {
       const t = $('ps-text'); t.value = P.text(); t.select();
-      const hand = function () { UI.toast('Text markiert – bitte manuell kopieren'); };
-      if (navigator.clipboard) navigator.clipboard.writeText(t.value).then(function () { UI.toast('In die Zwischenablage kopiert'); }, hand); else hand();
+      const hand = function () { UI.toast('Text selected – please copy manually'); };
+      if (navigator.clipboard) navigator.clipboard.writeText(t.value).then(function () { UI.toast('Copied to the clipboard'); }, hand); else hand();
     },
-    psText: function () { const c = P.ausText($('ps-text').value); if (c) { neu(c); UI.toast('Zusammenstellung übernommen'); } else { UI.toast('Das ist keine Zusammenstellung'); SP.audio.play('error'); } },
+    psText: function () { const c = P.ausText($('ps-text').value); if (c) { neu(c); UI.toast('Loadout applied'); } else { UI.toast('That is not a loadout'); SP.audio.play('error'); } },
     psStart: function () {
       const c = P.jetzt(); if (!c) return;
       P.setze(c); P.merken();   // frischer Wegwerf-Stand: nichts aus dem letzten Flug bleibt
@@ -114,20 +114,20 @@
   A.quit = function () { if (P.an()) A.psZurueck(); else quit(); };
   UI.onPause = function (v) {
     pause(v); if (!P.an()) return;
-    const q = $('overlay').querySelector('[data-act="quit"]'); if (q) q.textContent = 'Zum Prüfstand';
+    const q = $('overlay').querySelector('[data-act="quit"]'); if (q) q.textContent = 'To the Test Bench';
   };
   function fenster(titel, cls, weiter) {
     const v = SP.game.S.letzter || {}, o = $('overlay'), h = v.heiss || [0, 0], en = v.energie || [0, 0];
     o.className = 'on';
-    o.innerHTML = '<div class="box ' + cls + '"><h2>' + titel + '</h2><p class="bericht">Prüfstand · ' + SP.LEVELS[SP.game.S.idx].name + (v.von > 1 ? ' · Etappe ' + v.e : '') + '<br>Zeit: ' + num(v.t || 0) + ' s · Abschüsse: ' + (v.kills || 0) +
-      (v.boss ? '<br>' + esc(v.boss[0]) + ': ' + v.boss[1] + ' s' + (v.boss[2] ? ', noch ' + v.boss[2] + ' % Leben' : '') : '') + '<br>Treffer: ' + (v.treffer || 0) + ' · Hülle −' + (v.huelle || 0) + ' · Schild −' + (v.schild || 0) +
-      (v.wer && v.wer.length ? '<br>Vor allem: ' + v.wer.map(function (w) { return esc(w[0]) + ' ' + w[2]; }).join(', ') : '') + '<br>Überhitzt: ' + num(h[0], 1) + ' s (' + h[1] + '×)<br>Energie unter 30 %: ' + num(en[0], 1) + ' s, leer: ' + num(en[1], 1) + ' s</p>' +
-      '<p class="dim">Dein Spielstand bleibt, wie er war.</p>' + (weiter ? btn('psWeiter', '', 'Nächste Etappe', 'pri') : '') + btn('retry', '', 'Noch einmal', weiter ? '' : 'pri') + btn('quit', '', 'Zum Prüfstand') + '</div>';
+    o.innerHTML = '<div class="box ' + cls + '"><h2>' + titel + '</h2><p class="bericht">Test Bench · ' + SP.LEVELS[SP.game.S.idx].name + (v.von > 1 ? ' · Stage ' + v.e : '') + '<br>Time: ' + num(v.t || 0) + ' s · Kills: ' + (v.kills || 0) +
+      (v.boss ? '<br>' + esc(v.boss[0]) + ': ' + v.boss[1] + ' s' + (v.boss[2] ? ', ' + v.boss[2] + '% health left' : '') : '') + '<br>Hits: ' + (v.treffer || 0) + ' · Hull −' + (v.huelle || 0) + ' · Shield −' + (v.schild || 0) +
+      (v.wer && v.wer.length ? '<br>Mainly: ' + v.wer.map(function (w) { return esc(w[0]) + ' ' + w[2]; }).join(', ') : '') + '<br>Overheated: ' + num(h[0], 1) + ' s (' + h[1] + '×)<br>Energy below 30%: ' + num(en[0], 1) + ' s, empty: ' + num(en[1], 1) + ' s</p>' +
+      '<p class="dim">Your save stays as it was.</p>' + (weiter ? btn('psWeiter', '', 'Next stage', 'pri') : '') + btn('retry', '', 'Once more', weiter ? '' : 'pri') + btn('quit', '', 'To the Test Bench') + '</div>';
   }
-  UI.onMissionEnd = function (r) { if (P.an()) fenster(r.win ? 'Mission erfüllt' : 'Schiff zerstört', r.win ? 'win' : 'lose', false); else ende(r); };
-  UI.onStageEnd = function (r) { if (P.an()) fenster('Etappe geschafft', 'win', true); else etappe(r); };
+  UI.onMissionEnd = function (r) { if (P.an()) fenster(r.win ? 'Mission complete' : 'Ship destroyed', r.win ? 'win' : 'lose', false); else ende(r); };
+  UI.onStageEnd = function (r) { if (P.an()) fenster('Stage cleared', 'win', true); else etappe(r); };
   UI.show = function (v) {
-    if (v === 'pruefstand' || v === 'szenarien') { if (!P.betreten()) { UI.toast('Den Prüfstand gibt es nur im Entwicklermodus'); v = 'spielstand'; } }
+    if (v === 'pruefstand' || v === 'szenarien') { if (!P.betreten()) { UI.toast('The Test Bench is only available in developer mode'); v = 'spielstand'; } }
     else if (P.an()) { P.verlassen(); SP.audio.setVolume(); SP.syncDev(); }
     zeig(v);
   };

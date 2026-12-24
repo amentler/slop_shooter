@@ -31,11 +31,11 @@
   function warnung(v) {
     if (art(v) === 'u') return '';
     const i = info(v), l = [];
-    if (im(v) > i.lose) l.push('steckt in ' + SP.otherShips(key(v), art(v) === 'g').join(', '));
-    if (letztes(v, i)) l.push('letztes Exemplar');
-    if (i.lvl >= HOCH) l.push('Stufe ' + i.lvl);
-    if (i.up) l.push('mit Upgrades');
-    if (i.v) l.push('veredelt' + SP.vName(i.v) + ' (wird erstattet)');
+    if (im(v) > i.lose) l.push('installed in ' + SP.otherShips(key(v), art(v) === 'g').join(', '));
+    if (letztes(v, i)) l.push('last copy');
+    if (i.lvl >= HOCH) l.push('Level ' + i.lvl);
+    if (i.up) l.push('with upgrades');
+    if (i.v) l.push('veredelt' + SP.vName(i.v) + ' (refunded)');
     return l.join(', ');
   }
   V.summe = function () { return stuecke().reduce(function (o, v) { o.n += korb[v]; o.gain += korb[v] * info(v).gain; return o; }, { n: 0, gain: 0 }); };
@@ -62,21 +62,21 @@
     const zurueck = !l.length && fertig && SP.undoKind() === 'sell';
     const inhalt = l.length ? l.map(function (v) {
       const i = info(v), w = warnung(v);
-      return '<button class="k-st' + (w ? ' warn' : '') + '" style="--tint:' + esc(i.color) + '" data-act="sellBack" data-arg="' + esc(v) + '" data-info="' + esc(v) + '" title="' + esc(plain(i.name) + (w ? ' – ' + w : '')) + '" aria-label="' + esc(plain(i.name)) + (w ? ', ' + w : '') + ', zurücklegen">' +
+      return '<button class="k-st' + (w ? ' warn' : '') + '" style="--tint:' + esc(i.color) + '" data-act="sellBack" data-arg="' + esc(v) + '" data-info="' + esc(v) + '" title="' + esc(plain(i.name) + (w ? ' – ' + w : '')) + '" aria-label="' + esc(plain(i.name)) + (w ? ', ' + w : '') + ', put back">' +
         i.bild + (i.lvl > 1 || i.v ? '<span class="t-lv">' + H.stufe(i) + '</span>' : '') + (korb[v] > 1 ? '<span class="t-n">×' + korb[v] + '</span>' : '') + (w ? '<span class="k-w">!</span>' : '') + '</button>';
-    }).join('') : zurueck ? '<span class="k-t ok">Verkauft: +' + cr(fertig) + '</span>' + btn('sellUndo', '', 'Rückgängig') : '<span class="k-t">Antippen legt in den Verkauf.<br><small>Gedrückt halten zeigt Details.</small></span>';
-    return '<div id="sellzone" class="korb' + (l.length ? ' voll' : '') + '" data-drop="sell"><div class="k-l">' + inhalt + (dop && !zurueck ? '<button class="b-chip k-dop" data-act="sellDup">Doppelte Stufe 1</button>' : '') + '</div>' +
-      btn('sellGo', '', sicher && warn.length ? '<span>Wirklich verkaufen? ' + cr(s.gain) + '</span><small>' + esc(kurz(warn)) + '</small>' : '<span>Alles verkaufen' + (s.n ? ' · ' + cr(s.gain) : '') + '</span>' + (s.n ? '<small>' + H.plural(s.n, 'Stück', 'Stück') + '</small>' : ''), sicher && warn.length ? 'danger' : 'pri', !s.n) + '</div>';
+    }).join('') : zurueck ? '<span class="k-t ok">Sold: +' + cr(fertig) + '</span>' + btn('sellUndo', '', 'Undo') : '<span class="k-t">Tap to put up for sale.<br><small>Press and hold for details.</small></span>';
+    return '<div id="sellzone" class="korb' + (l.length ? ' voll' : '') + '" data-drop="sell"><div class="k-l">' + inhalt + (dop && !zurueck ? '<button class="b-chip k-dop" data-act="sellDup">Duplicates level 1</button>' : '') + '</div>' +
+      btn('sellGo', '', sicher && warn.length ? '<span>Really sell? ' + cr(s.gain) + '</span><small>' + esc(kurz(warn)) + '</small>' : '<span>Sell all' + (s.n ? ' · ' + cr(s.gain) : '') + '</span>' + (s.n ? '<small>' + H.plural(s.n, 'item', 'items') + '</small>' : ''), sicher && warn.length ? 'danger' : 'pri', !s.n) + '</div>';
   }
   function kurz(warn) {
     const n = function (re) { return warn.filter(function (w) { return re.test(w); }).length; }, a = n(/letztes/), b = n(/Stufe/), c = n(/Upgrades/), e = n(/veredelt/), d = warn.map(function (w) { return (/steckt in ([^,]+)/.exec(w) || [])[1]; }).filter(function (x, i, l) { return x && l.indexOf(x) === i; });
-    return 'Dabei: ' + [d.length ? 'eingebaut in ' + d.join(', ') : '', a ? (a > 1 ? a + '× ' : '') + 'letztes Exemplar' : '', b ? 'hohe Stufe' : '', c ? 'Upgrades' : '', e ? 'Veredeltes (wird erstattet)' : ''].filter(Boolean).join(', ');
+    return 'Includes: ' + [d.length ? 'installed in ' + d.join(', ') : '', a ? (a > 1 ? a + '× ' : '') + 'last copy' : '', b ? 'high level' : '', c ? 'upgrades' : '', e ? 'refined items (refunded)' : ''].filter(Boolean).join(', ');
   }
   function kachel(v) {
     const i = info(v), rest = i.frei - im(v), fremd = i.lose < i.frei ? SP.otherShips(key(v), art(v) === 'g').join(', ') : '';
-    return '<button class="tile shop' + (rest < 1 ? ' none' : '') + '" style="--tint:' + esc(i.color) + '" data-act="sellTile" data-arg="' + esc(v) + '" data-info="' + esc(v) + '"' + (rest > 0 ? ' data-drag="' + esc(v) + '"' : '') + ' title="' + esc(plain(i.name)) + (fremd ? ' – eingebaut in ' + esc(fremd) : '') + '">' +
+    return '<button class="tile shop' + (rest < 1 ? ' none' : '') + '" style="--tint:' + esc(i.color) + '" data-act="sellTile" data-arg="' + esc(v) + '" data-info="' + esc(v) + '"' + (rest > 0 ? ' data-drag="' + esc(v) + '"' : '') + ' title="' + esc(plain(i.name)) + (fremd ? ' – installed in ' + esc(fremd) : '') + '">' +
       i.bild + (i.lvl ? '<span class="t-lv' + (i.lvl > 1 || i.v ? '' : ' eins') + '">' + H.stufe(i) + '</span>' : '') + (i.up ? '<span class="t-up">' + SP.ui.dock.upBadge(SP.parseKey(key(v))) + '</span>' : '') + (rest > 1 ? '<span class="t-n">×' + rest + '</span>' : '') + (fremd ? '<span class="t-eq">●</span>' : '') +
-      H.tname(i.name) + '<span class="t-price">' + (rest < 1 ? 'im Korb' : cr(i.gain)) + '</span></button>';
+      H.tname(i.name) + '<span class="t-price">' + (rest < 1 ? 'in basket' : cr(i.gain)) + '</span></button>';
   }
   function liste() {
     const g = Object.keys(SP.ITEMS), l = Object.keys(SP.save.inv).filter(function (k) { return SP.parseKey(k); }).map(function (k) { return 'w|' + k; })
@@ -86,13 +86,13 @@
   }
   function blattHtml() {
     if (!blatt) return '';
-    const i = info(blatt), k = key(blatt), w = art(blatt) === 'w', act = btn('sellTile', blatt, im(blatt) >= i.frei ? i.frei ? 'Liegt im Korb' : 'Am Schiff – unverkäuflich' : 'In den Verkauf · ' + cr(i.gain), 'pri', im(blatt) >= i.frei);
-    return '<div class="b-pick k-blatt" style="--tint:' + esc(i.color) + '"><button class="x" data-act="sellInfoOff" aria-label="Schließen">✕</button><div class="w-top">' + (w ? H.peek(k) : '') + '<div class="grow"><h3>' + plain(i.name) + (i.lvl > 1 || i.v ? ' <span class="lv">Stufe ' + H.stufe(i) + '</span>' : '') + '</h3>' +
+    const i = info(blatt), k = key(blatt), w = art(blatt) === 'w', act = btn('sellTile', blatt, im(blatt) >= i.frei ? i.frei ? 'In the basket' : 'On the ship – not for sale' : 'Put up for sale · ' + cr(i.gain), 'pri', im(blatt) >= i.frei);
+    return '<div class="b-pick k-blatt" style="--tint:' + esc(i.color) + '"><button class="x" data-act="sellInfoOff" aria-label="Close">✕</button><div class="w-top">' + (w ? H.peek(k) : '') + '<div class="grow"><h3>' + plain(i.name) + (i.lvl > 1 || i.v ? ' <span class="lv">Level ' + H.stufe(i) + '</span>' : '') + '</h3>' +
       (w ? H.bars(k) : '<p>' + (art(blatt) === 'g' ? SP.parseGear(k).d.desc : SP.WUP[k].name) + '</p>') + '</div></div>' + (w ? H.traitList(k) : '') + '<div class="b-act">' + act + '</div></div>';
   }
   V.html = function () {
     V.tidy(); const l = liste();
-    return korbHtml() + '<div class="b-scroll verk">' + (l.length ? UI.raster.html('verkauf', 'sellgrid', l, kachel) : '<p class="dim small hint">Nichts zu verkaufen – alles ist eingebaut.</p>') + '</div>' + blattHtml();
+    return korbHtml() + '<div class="b-scroll verk">' + (l.length ? UI.raster.html('verkauf', 'sellgrid', l, kachel) : '<p class="dim small hint">Nothing to sell – everything is installed.</p>') + '</div>' + blattHtml();
   };
 
   /* ---------- Ändern ---------- */
@@ -120,10 +120,10 @@
   /* Legt ein Exemplar in den Korb; true = es liegt drin. */
   V.put = function (v) {
     const i = info(v); if (!i) return false;
-    if (im(v) >= i.frei) { toast(i.frei < 1 ? 'Ausgerüstet – erst ausbauen' : 'Davon liegt schon alles im Verkauf'); SP.audio.play('error'); return false; }
+    if (im(v) >= i.frei) { toast(i.frei < 1 ? 'Equipped – remove it first' : 'All of these are already up for sale'); SP.audio.play('error'); return false; }
     if (art(v) === 'w') {
       const all = Object.keys(SP.save.inv).reduce(function (n, k) { return n + SP.save.inv[k] - im('w|' + k); }, 0);
-      if (all < 2) { toast('Die letzte Waffe bleibt an Bord'); SP.audio.play('error'); return false; }
+      if (all < 2) { toast('The last weapon stays on board'); SP.audio.play('error'); return false; }
     }
     const von = V.start(document.querySelector('.sellgrid [data-arg="' + v + '"] canvas'));
     korb[v] = im(v) + 1; sicher = false; fertig = 0; SP.audio.play('equip');
@@ -140,12 +140,12 @@
       if (!stuecke().length) return;
       if (!sicher && stuecke().some(warnung)) { sicher = true; neu('-'); return; }
       const r = SP.act.sellAll(korb);
-      if (!r.ok) { toast(r.why === 'closed' ? 'Händler zu' : r.why === 'last' ? 'Die letzte Waffe bleibt an Bord' : 'Das lässt sich nicht verkaufen'); SP.audio.play('error'); return; }
+      if (!r.ok) { toast(r.why === 'closed' ? 'Trader closed' : r.why === 'last' ? 'The last weapon stays on board' : 'This can\'t be sold'); SP.audio.play('error'); return; }
       V.leeren(); fertig = r.gain; SP.audio.play('buy'); UI.render();
     },
     sellUndo: function () {
-      if (SP.undoKind() !== 'sell' || !SP.act.undo().ok) { toast('Das lässt sich nicht mehr zurücknehmen'); SP.audio.play('error'); }
-      else { SP.audio.play('remove'); toast('Verkauf zurückgenommen'); }
+      if (SP.undoKind() !== 'sell' || !SP.act.undo().ok) { toast('This can no longer be undone'); SP.audio.play('error'); }
+      else { SP.audio.play('remove'); toast('Sale undone'); }
       fertig = 0; UI.render();
     },
     sellInfoOff: function () { blatt = null; UI.render(); }

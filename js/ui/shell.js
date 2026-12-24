@@ -9,7 +9,7 @@
   const A = UI.actions;
   let view = 'menu', lastIdx = 0, toastT = 0, swallow = false;
   const $ = function (id) { return document.getElementById(id); };
-  const TITLES = { kampagne: 'Kampagne', hangar: 'Hangar', werkstatt: 'Werkstatt', spielstand: 'Optionen', station: 'Station', pruefstand: 'Prüfstand', szenarien: 'Szenarien', endlos: 'Endlos' };   // Kennungen bleiben, auch in Adressen (?view=)
+  const TITLES = { kampagne: 'Campaign', hangar: 'Hangar', werkstatt: 'Workshop', spielstand: 'Options', station: 'Station', pruefstand: 'Test Bench', szenarien: 'Scenarios', endlos: 'Endless' };   // Kennungen bleiben, auch in Adressen (?view=)
   const ZAHNRAD = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 2.5h3.4l.5 2.7 1.9.8 2.3-1.6 2.4 2.4-1.6 2.3.8 1.9 2.7.5v3l-2.7.5-.8 1.9 1.6 2.3-2.4 2.4-2.3-1.6-1.9.8-.5 2.7h-3.4l-.5-2.7-1.9-.8-2.3 1.6-2.4-2.4 1.6-2.3-.8-1.9-2.7-.5v-3l2.7-.5.8-1.9-1.6-2.3 2.4-2.4 2.3 1.6 1.9-.8z"/><circle cx="12" cy="12" r="3.4"/></svg>';
 
   function screen(id) {
@@ -17,7 +17,7 @@
     $('app').dataset.ort = id === 'panel' ? view : id;
   }
   function toast(msg) {
-    if (vonNull()) msg = String(msg).replace('Nicht genug Credits', 'Nicht genug in der Laufkasse');
+    if (vonNull()) msg = String(msg).replace('Not enough credits', 'Not enough in the run fund');
     const t = $('toast'); t.textContent = msg; t.classList.add('on');
     clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove('on'); }, 2200);
   }
@@ -26,7 +26,7 @@
   /* Kennzeichnet die Laufkasse: Alle Credits tragen dann ihre Farbe (css/endlos.css), Kopfzeile und Flug dazu das Wort „Laufkasse". */
   function kasse() { const n = vonNull(); $('app').classList.toggle('laufkasse', n); return n; }
   /* Ab wann es etwas gibt: „Mission n", im Lauf von null die Etappe, mit der dasselbe erreicht ist (SP.ENDLOS_LAUF.jeMission) */
-  function wann(n) { return vonNull() ? 'Etappe ' + ((n - 1) * SP.ENDLOS_LAUF.jeMission + 1) : 'Mission ' + n; }
+  function wann(n) { return vonNull() ? 'Stage ' + ((n - 1) * SP.ENDLOS_LAUF.jeMission + 1) : 'Mission ' + n; }
   /* Maskiert Text aus den Daten für HTML – alles, was in ein Attribut geschrieben wird, läuft hier durch. */
   function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   function btn(act, arg, label, cls, disabled) {
@@ -35,15 +35,15 @@
   /* Credits als Text mit Zeichen: Tausender getrennt, ab 1 Mio kurz („1,23 Mio“); voll = true schreibt immer aus (Abrechnung). */
   function cr(n, voll) { return '<span class="cr">◈\u00A0' + SP.util.fmt(n, voll) + '</span>'; }
   function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
-  function pct(x) { return String(Math.round(x * 1000) / 10).replace('.', ','); }
+  function pct(x) { return String(Math.round(x * 1000) / 10); }
   /* Zahl mit d Nachkommastellen und Komma (deutsche Schreibweise). */
-  function num(x, d) { return (+x).toFixed(d || 0).replace('.', ','); }
+  function num(x, d) { return (+x).toFixed(d || 0); }
   /* Ergebnis einer Kauf-Handlung melden: Kaufklang bei Erfolg, Fehlerklang und Hinweis bei zu wenig Credits; war der Kauf aus
      einem anderen Grund nicht möglich, geschieht nichts. Liefert, ob gekauft wurde. */
   function bought(r) {
     if (r.ok) SP.audio.play('buy');
-    else if (r.why === 'credits') { SP.audio.play('error'); toast('Nicht genug Credits'); }
-    else if (r.why === 'closed') { SP.audio.play('error'); toast('Händler erst nach der Mission wieder offen'); }
+    else if (r.why === 'credits') { SP.audio.play('error'); toast('Not enough credits'); }
+    else if (r.why === 'closed') { SP.audio.play('error'); toast('Trader reopens after the mission'); }
     return r.ok;
   }
   /* Helfer für die anderen Dateien der Oberfläche */
@@ -85,7 +85,7 @@
     if (!TITLES[view]) return;
     if (zuletzt === true) dirty = false;
     const v = UI.views[view], body = $('panel-body'), top = body.scrollTop;
-    $('panel-credits').innerHTML = (kasse() ? '<small>Laufkasse</small>' : view === 'endlos' ? '<small>Kampagne</small>' : '') + cr(SP.save.credits);   // im Endlosmodus steht dabei, wessen Geld es ist
+    $('panel-credits').innerHTML = (kasse() ? '<small>Run fund</small>' : view === 'endlos' ? '<small>Campaign</small>' : '') + cr(SP.save.credits);   // im Endlosmodus steht dabei, wessen Geld es ist
     const R = UI.raster; let html; R.zeichnet = true; try { html = SP.amStueck(v); } finally { R.zeichnet = false; }
     if (!(v.ort && R.angleichen(body, html, v.ort()))) body.innerHTML = html;   // Ansichten mit .ort behalten ihre Elemente, soweit sie gleich bleiben
     SP.amStueck(function () { R.nach(body); });
@@ -122,7 +122,7 @@
   });
   function optionenImFlug() {
     const o = $('overlay'), alt = o.querySelector('.opt-flug'), top = alt ? alt.scrollTop : 0;
-    o.innerHTML = '<div class="box opt-flug"><h2>Optionen</h2>' + UI.optionen(true) + btn('optionsBack', '', 'Zurück', 'pri') + '</div>';
+    o.innerHTML = '<div class="box opt-flug"><h2>Options</h2>' + UI.optionen(true) + btn('optionsBack', '', 'Back', 'pri') + '</div>';
     o.firstChild.scrollTop = top;
   }
   function leave() { SP.game.stop(); document.body.classList.remove('testing'); $('testpanel').classList.remove('open'); }
@@ -133,23 +133,23 @@
     if (!v) { o.className = ''; o.innerHTML = ''; return; }
     if ($('testpanel').classList.contains('open')) return;
     o.className = 'on';
-    o.innerHTML = '<div class="box"><h2>Pause</h2>' + btn('resume', '', 'Weiter', 'pri') + btn('options', '', ZAHNRAD + 'Optionen') + btn('retry', '', st ? 'Etappe neu starten' : 'Neustart') + btn('quit', '', lastIdx === 'test' ? 'Testgelände verlassen' : SP.runLive() === lastIdx ? 'Zur Zwischenstation' : 'Mission abbrechen') +
-      UI.zeichen.legende() + '<p class="dim">Steuerung: Ziehen oder WASD/Pfeiltasten · Skill: Schaltfläche oder Leertaste · Waffen schalten: 1–6 · Pause: P/Esc</p></div>';
+    o.innerHTML = '<div class="box"><h2>Pause</h2>' + btn('resume', '', 'Resume', 'pri') + btn('options', '', ZAHNRAD + 'Options') + btn('retry', '', st ? 'Restart stage' : 'Restart') + btn('quit', '', lastIdx === 'test' ? 'Leave the Proving Ground' : SP.runLive() === lastIdx ? 'To the way station' : 'Abort mission') +
+      UI.zeichen.legende() + '<p class="dim">Controls: drag or WASD/arrow keys · Ability: button or Space · Toggle weapons: 1–6 · Pause: P/Esc</p></div>';
   };
   UI.onMissionEnd = function (r) {
     const o = $('overlay'), more = r.win && r.idx + 1 < SP.LEVELS.length, st = SP.runStage(r.idx);
     o.className = 'on';
     const hilfe = r.win ? 0 : SP.hilfe(r.idx), neu = r.win ? null : SP.bessereWahl();
-    o.innerHTML = '<div class="box ' + (r.win ? 'win' : 'lose') + '"><h2>' + (r.win ? 'Mission erfüllt' : 'Schiff zerstört') + '</h2>' +
-      '<p class="bericht">Abschüsse: ' + r.kills + '<br>Eingesammelt: ' + cr(r.earned, true) + (r.reward ? '<br>Missionsprämie: ' + cr(r.reward, true) : '') +
-      (r.first ? '<br>Erstabschluss-Bonus: ' + cr(r.first, true) : '') + (r.salvage ? '<br>Bergung: ' + cr(r.salvage, true) : '') + (r.bonus || r.salvage ? '<br>Summe: ' + cr(r.earned + r.bonus + (r.salvage || 0), true) : '') +
-      '<br>Kontostand: ' + cr(SP.save.credits, true) +
-      (r.found && r.found.length ? '<br>Gefunden: ' + r.found.map(function (f) { return f.name + (f.pts ? ' +' + f.n + (f.n === 1 ? ' Punkt' : ' Punkte') : f.n > 1 ? ' ×' + f.n : ''); }).join(', ') : '') + '</p>' +
-      '<p class="dim">' + 'Bleibt alles erhalten.' + (st ? ' Weiter ab Etappe ' + (st + 1) + '.' : '') + '</p>' +
-      (hilfe ? '<p class="ok">Verstärkung: +' + Math.round(hilfe * 100) + ' % ' + (SP.hilfeRegel(r.idx).mission ? 'Hülle, Schild und Schaden, bis die Mission' : 'Hülle und Schild, bis die Etappe') + ' geschafft ist.</p>' : '') +
-      (neu ? '<p class="ok">Du kannst dir ein stärkeres Schiff leisten: ' + SP.SHIPS[neu].name + ' für ' + cr(SP.SHIPS[neu].price, true) + '</p>' + btn('zumSchiff', neu, 'Schiff ansehen') : '') +
-      (more ? btn('next', '', 'Nächste Mission', 'pri') : '') + btn('retry', '', r.win ? 'Erneut spielen' : st ? 'Etappe ' + (st + 1) + ' erneut' : 'Neuer Versuch', more ? '' : 'pri') +
-      btn('werkstatt', '', 'Werkstatt') + btn('quit', '', 'Kampagne') + '</div>';
+    o.innerHTML = '<div class="box ' + (r.win ? 'win' : 'lose') + '"><h2>' + (r.win ? 'Mission complete' : 'Ship destroyed') + '</h2>' +
+      '<p class="bericht">Kills: ' + r.kills + '<br>Collected: ' + cr(r.earned, true) + (r.reward ? '<br>Mission reward: ' + cr(r.reward, true) : '') +
+      (r.first ? '<br>First-clear bonus: ' + cr(r.first, true) : '') + (r.salvage ? '<br>Salvage: ' + cr(r.salvage, true) : '') + (r.bonus || r.salvage ? '<br>Total: ' + cr(r.earned + r.bonus + (r.salvage || 0), true) : '') +
+      '<br>Balance: ' + cr(SP.save.credits, true) +
+      (r.found && r.found.length ? '<br>Found: ' + r.found.map(function (f) { return f.name + (f.pts ? ' +' + f.n + (f.n === 1 ? ' point' : ' points') : f.n > 1 ? ' ×' + f.n : ''); }).join(', ') : '') + '</p>' +
+      '<p class="dim">' + 'You keep all of it.' + (st ? ' Continue from stage ' + (st + 1) + '.' : '') + '</p>' +
+      (hilfe ? '<p class="ok">Reinforcement: +' + Math.round(hilfe * 100) + '% ' + (SP.hilfeRegel(r.idx).mission ? 'hull, shield and damage until the mission' : 'hull and shield until the stage') + ' is cleared.</p>' : '') +
+      (neu ? '<p class="ok">You can afford a stronger ship: ' + SP.SHIPS[neu].name + ' for ' + cr(SP.SHIPS[neu].price, true) + '</p>' + btn('zumSchiff', neu, 'View ship') : '') +
+      (more ? btn('next', '', 'Next mission', 'pri') : '') + btn('retry', '', r.win ? 'Play again' : st ? 'Stage ' + (st + 1) + ' again' : 'Try again', more ? '' : 'pri') +
+      btn('werkstatt', '', 'Workshop') + btn('quit', '', 'Campaign') + '</div>';
   };
 
   /* ---------- Knöpfe im Flug ----------

@@ -30,25 +30,25 @@
   function tafel(L, i, sel) {
     const s = SP.save, offen = i < s.unlocked, ok = !!s.completed[L.id], st = SP.runStage(i), lauf = SP.runLive() === i, neu = offen && !ok && i === s.unlocked - 1, w = beute(L), n = SP.stagesOf(L).length;
     return '<button class="ka-t' + (offen ? '' : ' zu') + (ok ? ' ok' : '') + (neu || lauf ? ' dran' : '') + (i === sel ? ' sel' : '') + '" style="' + farben(L) + '" data-act="kaWahl" data-arg="' + i + '" aria-pressed="' + (i === sel) + '" aria-label="Mission ' + (i + 1) + ', ' + L.name +
-      (offen ? '' : ', gesperrt') + (ok ? ', geschafft' : '') + (st ? ', Etappe ' + (st + 1) + ' von ' + n : '') + (w ? ', Bosswaffe erbeutet' : '') + '">' + bild(L.id) +
+      (offen ? '' : ', locked') + (ok ? ', completed' : '') + (st ? ', stage ' + (st + 1) + ' of ' + n : '') + (w ? ', boss weapon captured' : '') + '">' + bild(L.id) +
       '<b class="ka-nr">' + (i + 1) + '</b><span class="ka-zei">' + (w ? '<canvas class="wicon" data-k="' + esc(w) + '" width="96" height="96"></canvas>' : '') + (ok ? '<i class="ka-ok">✓</i>' : offen ? '' : SCHLOSS) + '</span>' +
       (st ? '<span class="ka-et">' + SP.stagesOf(L).map(function (x, j) { return '<i class="' + (j < st ? 'ok' : j === st ? 'on' : '') + '"></i>'; }).join('') + '</span>' : '') + '<span class="ka-n">' + L.name + '</span></button>';
   }
   function blatt(i) {
     const s = SP.save, L = SP.LEVELS[i], offen = i < s.unlocked, ok = s.completed[L.id], hilfe = offen ? SP.hilfe(i) : 0, neu = SP.bessereWahl(), w = beute(L), st = SP.runStage(i), n = SP.stagesOf(L).length;
-    const start = !offen ? '<button class="btn big" disabled>Erst Mission ' + i + ' schaffen</button>'
-      : btn('start', i, (st ? '<small>Weiter</small>Etappe ' + (st + 1) : ok ? 'Erneut fliegen' : 'Start') + ' ▸', 'pri big') + (st ? btn('runQuit', L.id, 'Von vorn') : '');
-    return '<section class="ka-b" style="' + farben(L) + '" aria-live="polite">' + bild(L.id) + '<div class="ka-luft"></div><p class="ka-vor">Mission ' + (i + 1) + (n > 1 ? ' · ' + (st ? 'Etappe ' + (st + 1) + ' von ' + n : n + ' Etappen') : '') + (ok ? ' · <b class="ok">geschafft</b>' : '') + '</p>' +
+    const start = !offen ? '<button class="btn big" disabled>Clear mission ' + i + ' first</button>'
+      : btn('start', i, (st ? '<small>Continue</small>Stage ' + (st + 1) : ok ? 'Fly again' : 'Start') + ' ▸', 'pri big') + (st ? btn('runQuit', L.id, 'Start over') : '');
+    return '<section class="ka-b" style="' + farben(L) + '" aria-live="polite">' + bild(L.id) + '<div class="ka-luft"></div><p class="ka-vor">Mission ' + (i + 1) + (n > 1 ? ' · ' + (st ? 'Stage ' + (st + 1) + ' of ' + n : n + ' stages') : '') + (ok ? ' · <b class="ok">completed</b>' : '') + '</p>' +
       '<h3>' + L.name + '</h3><p class="ka-text">' + L.desc + '</p>' +
-      '<p class="ka-daten"><span>Boss <b>' + SP.BOSSES[L.boss].name + '</b></span><span>Prämie ' + cr(L.reward) + '</span>' + (ok || !L.first ? '' : '<span>Erstbonus ' + cr(L.first) + '</span>') +
-      '<span>Waffen bis Stufe <b>' + SP.dropMaxLvl(i + 1) + '</b></span>' + (w ? '<span class="ok">Erbeutet: ' + SP.MODULES[SP.parseKey(w).id].name + '</span>' : '') +
-      (hilfe ? '<span class="ok">Verstärkung: +' + Math.round(hilfe * 100) + ' % ' + (SP.hilfeRegel(i).schaden ? 'Hülle, Schild, Schaden' : 'Hülle und Schild') + '</span>' : '') + '</p>' +
-      '<div class="ka-start' + (st ? ' st-btns' : '') + '">' + start + (neu ? '<button class="btn ka-schiff" data-act="zumSchiff" data-arg="' + esc(neu) + '" aria-label="Stärkeres Schiff bezahlbar: ' + SP.SHIPS[neu].name + ' ansehen"><small>Kaufbar</small>' + SP.SHIPS[neu].name + '</button>' : '') + '</div></section>';
+      '<p class="ka-daten"><span>Boss <b>' + SP.BOSSES[L.boss].name + '</b></span><span>Reward ' + cr(L.reward) + '</span>' + (ok || !L.first ? '' : '<span>First bonus ' + cr(L.first) + '</span>') +
+      '<span>Weapons up to level <b>' + SP.dropMaxLvl(i + 1) + '</b></span>' + (w ? '<span class="ok">Captured: ' + SP.MODULES[SP.parseKey(w).id].name + '</span>' : '') +
+      (hilfe ? '<span class="ok">Reinforcement: +' + Math.round(hilfe * 100) + '% ' + (SP.hilfeRegel(i).schaden ? 'hull, shield, damage' : 'hull and shield') + '</span>' : '') + '</p>' +
+      '<div class="ka-start' + (st ? ' st-btns' : '') + '">' + start + (neu ? '<button class="btn ka-schiff" data-act="zumSchiff" data-arg="' + esc(neu) + '" aria-label="Stronger ship affordable: view ' + SP.SHIPS[neu].name + '"><small>Available</small>' + SP.SHIPS[neu].name + '</button>' : '') + '</div></section>';
   }
   UI.views.kampagne = function () {
     const sel = wahl >= 0 && wahl < SP.LEVELS.length ? wahl : vorgabe(), fertig = SP.kampagneFertig();
     return '<div class="ka"><div class="ka-g' + (fertig ? ' fertig' : '') + '">' + SP.LEVELS.map(function (L, i) { return tafel(L, i, sel); }).join('') +
-      (fertig ? '<button class="ka-t ka-rueck" style="--tint:var(--c-credits)" data-act="rueckblick"><i class="ka-stern">★</i><span class="ka-n">Rückblick</span></button>' : '') + '</div>' + blatt(sel) + '</div>';
+      (fertig ? '<button class="ka-t ka-rueck" style="--tint:var(--c-credits)" data-act="rueckblick"><i class="ka-stern">★</i><span class="ka-n">Look Back</span></button>' : '') + '</div>' + blatt(sel) + '</div>';
   };
   UI.views.kampagne.after = function (root) { UI.lager.icons(root); };
   A.kaWahl = function (i) { wahl = +i; UI.render(); };
