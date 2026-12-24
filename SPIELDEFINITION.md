@@ -180,7 +180,7 @@ Gebaut für die Missionen 1 bis 6: Mission 1 hat eine Etappe, die Missionen 2 bi
 
 | Nr. | Mission | Boss | Leben | Schaden | Credit-Faktor | Prämie je Sieg | Erstbonus | Gelände |
 |---|---|---|---|---|---|---|---|---|
-| 1 | Trümmerfeld | Goliath | ×1,0 | ×1,05 | ×18,2 | 4 000 | 5 000 | keines |
+| 1 | Trümmerfeld | Goliath | ×1,0 | ×1,3 | ×18,2 | 4 000 | 5 000 | keines |
 | 2 | Ionen-Nebel | Hydra | ×1,4 | ×3,7 | ×14,5 | 6 600 | 8 300 | keines |
 | 3 | Zitadelle | Leviathan | ×1,7 | ×3,1 | ×13 | 10 800 | 13 500 | keines |
 | 4 | Minengürtel | Arachne | ×3,0 | ×3,6 | ×34,5 | 18 000 | 22 500 | zwei Meteoritenfelder, zwei Waffenplattformen |
@@ -282,7 +282,7 @@ Zwischengegner sind nicht gebaut.
 
 | Boss | Mission | Leben | Credits | Ablauf |
 |---|---|---|---|---|
-| Goliath | 1 | 900 | 2 700 | [A] schwerer Kreuzer mit Streufeuer; [V] drei Phasen; zwei Drehtürme, Breitseite mit angezeigter Lücke, Kanone im Bug |
+| Goliath | 1 | 900 | 2 700 | [A] schwerer Kreuzer mit Streufeuer; [V] drei Phasen; zwei Drehtürme, die mit Vorhalt zielen, Breitseite mit angezeigter Lücke, Kanone im Bug. Mit passender Ausrüstung kostet er rund 60 % von Hülle und Schild |
 | Hydra | 2 | 1 900 | 4 500 | [A] schneller Kommandant mit Zielprojektilen; [V] drei Köpfe mit eigenen Waffen und Biss auf markierter Bahn; je Phase platzt ein Kopf |
 | Leviathan | 3 | 3 400 | 7 200 | [A] mehrphasig, Sperrfeuer; [V] gegliederter Wal, dessen Leib den Raum versperrt; Sonarringe mit Lücke und Maulstrahl |
 | Arachne | 4 | 4 800 | 12 150 | [V] huschende Spinne; spannt heiße Fäden zwischen zerstörbaren Knoten, zielt mit dem Scharfschützengewehr |
@@ -335,17 +335,17 @@ Gebaut sind zwölf Schiffe. [V] Alle Werte sind Vorschläge. „Frei nach“ nen
 
 | Schiff | Rolle | Preis | Frei nach | Waffenplätze | Hülle | Schild | Tempo | Wendigkeit | Kühlung | Schaden | Feuerrate | Krit | Skill (Abklingzeit) |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Vanguard | kleiner, wendiger Jäger | Start | – | 2 | 70 | 50 | 320 | ×1,3 | 14 | ×1,0 | ×1,0 | 5 % | keiner |
-| Stilett | Scharfschütze | 12 000 | – | 1 | 65 | 50 | 370 | ×1,25 | 12 | ×2,0 | ×1,1 | 10 % | Zielerfassung (16 s) |
-| Elster | Sammler | 20 000 | – | 2 | 80 | 60 | 340 | ×1,25 | 15 | ×1,2 | ×1,05 | 5 % | Magnetpuls (20 s) |
-| Igel | kleiner Panzer | 24 000 | – | 2 | 105 | 40 | 255 | ×1,0 | 16 | ×1,1 | ×1,0 | 5 % | Schutzimpuls (18 s) |
-| Phantom | schneller Abfangjäger | 25 000 | – | 3 (1 hinten) | 100 | 75 | 390 | ×1,15 | 17 | ×1,35 | ×1,25 | 12 % | Phasenmodus (12 s) |
-| Falke | Krit-Jäger | 56 000 | 3 | 3 | 105 | 65 | 365 | ×1,2 | 14 | ×1,35 | ×1,1 | 25 % | Zielerfassung (16 s) |
-| Tandem | Zweisitzer | 66 000 | 3 | 2 | 105 | 65 | 325 | ×1,2 | 17 | ×1,3 | ×1,05 | 6 % | Doppelschlag (14 s) |
-| Salamander | Hitzespezialist | 74 000 | 3 | 3 | 115 | 60 | 300 | ×1,15 | 26 | ×1,2 | ×1,25 | 5 % | Überladung (16 s) |
-| Dynamo | Kraftwerk | 88 000 | 3 | 3 | 100 | 65 | 325 | ×1,2 | 16 | ×1,35 | ×1,1 | 6 % | Entladung (12 s) |
-| Bollwerk | Schildschiff | 98 000 | 3 | 3 | 80 | 140 | 280 | ×1,05 | 18 | ×1,35 | ×1,1 | 5 % | Schutzimpuls (14 s) |
-| Corsair | schweres Kanonenboot | 120 000 | – | 4 | 130 | 60 | 280 | ×1,0 | 19 | ×1,4 | ×1,0 | 7 % | Überladung (18 s) |
+| Vanguard | kleiner, wendiger Jäger | Start | – | 2 | 70 | 50 | 295 | ×1,3 | 15 | ×1,0 | ×1,0 | 5 % | keiner |
+| Stilett | Scharfschütze | 12 000 | – | 1 | 65 | 50 | 340 | ×1,25 | 12 | ×2,0 | ×1,1 | 10 % | Zielerfassung (16 s) |
+| Elster | Sammler | 20 000 | – | 2 | 80 | 60 | 315 | ×1,25 | 15 | ×1,2 | ×1,05 | 5 % | Magnetpuls (20 s) |
+| Igel | kleiner Panzer | 24 000 | – | 2 | 105 | 40 | 245 | ×1,0 | 16 | ×1,1 | ×1,0 | 5 % | Schutzimpuls (18 s) |
+| Phantom | schneller Abfangjäger | 25 000 | – | 3 (1 hinten) | 100 | 75 | 360 | ×1,15 | 17 | ×1,35 | ×1,25 | 12 % | Phasenmodus (12 s) |
+| Falke | Krit-Jäger | 56 000 | 3 | 3 | 105 | 65 | 335 | ×1,2 | 14 | ×1,35 | ×1,1 | 25 % | Zielerfassung (16 s) |
+| Tandem | Zweisitzer | 66 000 | 3 | 2 | 105 | 65 | 300 | ×1,2 | 17 | ×1,3 | ×1,05 | 6 % | Doppelschlag (14 s) |
+| Salamander | Hitzespezialist | 74 000 | 3 | 3 | 115 | 60 | 280 | ×1,15 | 26 | ×1,2 | ×1,25 | 5 % | Überladung (16 s) |
+| Dynamo | Kraftwerk | 88 000 | 3 | 3 | 100 | 65 | 300 | ×1,2 | 16 | ×1,35 | ×1,1 | 6 % | Entladung (12 s) |
+| Bollwerk | Schildschiff | 98 000 | 3 | 3 | 80 | 140 | 265 | ×1,05 | 18 | ×1,35 | ×1,1 | 5 % | Schutzimpuls (14 s) |
+| Corsair | schweres Kanonenboot | 120 000 | – | 4 | 130 | 60 | 265 | ×1,0 | 19 | ×1,4 | ×1,0 | 7 % | Überladung (18 s) |
 | Aegis | gepanzerter Kreuzer | 750 000 | – | 5 | 170 | 90 | 230 | ×1,0 | 28 | ×1,3 | ×1,0 | 5 % | Schutzimpuls (16 s) |
 
 - [V] Besonderheiten: Die Elster sammelt 1,6-mal so weit; beim Tandem trifft die Waffe des Co-Piloten doppelt; der Dynamo erzeugt 1,6-mal so viel Energie, Vanguard (2-mal, Speicher 150) und Salamander (3,2-mal, Speicher 200) gleichen damit ihre fehlende Generatorfassung aus; der Drehturm des Igels zielt selbst. Schmale Schiffe haben einen kleineren Trefferkreis (4 bis 7 statt einheitlich 5).
@@ -471,6 +471,7 @@ Geräte liegen als Gegenstände im Lager und stecken in Fassungen am Schiff. Ein
 - [A] Attribute lassen sich durch Einsammeln oder durch Kauf verbessern, beides dauerhaft.
 - [A] Schaden ist kein Attribut. Mehr Schaden gibt es nur über die Waffen.
 - [A] Wendigkeit ist ein Attribut.
+- [V] Tempo und Wendigkeit wachsen abgeflacht: Die ersten Stufen bleiben spürbar, voll ausgebaut mit Schubdüsen ist ein Schiff rund 20 bis 50 % schneller als frisch. Hangar und Werkstatt nennen den echten Wert vor und nach dem Kauf.
 - [A] Verbesserungen an Waffen wirken immer nur auf eine Waffe; Feuerrate ist deshalb ein Waffen-Upgrade (Abschnitt 8).
 - [V] Jedes Attribut hat 10 Stufen zu je 3 Punkten. Ein Drop gibt 2 Punkte (alle 3 bis 4,5 Sekunden einer), ein Kauf eine ganze Stufe. Die Stufen kosten 500 / 900 / 1 500 / 2 500 / 4 200 / 7 000 / 12 000 / 20 000 / 35 000 / 60 000, zusammen 143 600.
 
@@ -478,8 +479,8 @@ Geräte liegen als Gegenstände im Lager und stecken in Fassungen am Schiff. Ein
 |---|---|---|
 | Hülle | +8 % | ja |
 | Schild | +8 % | ja |
-| Geschwindigkeit | +4 % | ja |
-| Wendigkeit | +15 %, insgesamt höchstens ×4 | ja |
+| Geschwindigkeit | anfangs +4 %, danach immer weniger | ja |
+| Wendigkeit | anfangs +15 %, danach immer weniger | ja |
 | Schildregeneration | +10 % | nein |
 | Skill-Abklingzeit | −4 % | ja |
 | Kühlung | +10 % | ja |

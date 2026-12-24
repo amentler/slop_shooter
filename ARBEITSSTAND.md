@@ -15,6 +15,7 @@ An diesen Dateien bitte nichts Größeres umbauen, ohne sich vorher abzustimmen.
 
 ## Zuletzt dazugekommen
 
+- Schiffstempo: Ausbau wächst abgeflacht (`SP.FLACH`), Grundtempo 4 bis 8 % niedriger; Goliath gefährlicher (`turm`, `wand` in `js/data/world.js`, im Endlosmodus `bossEndlos`), siehe `BALANCE.md` 19
 - Mission 1 bis 6 nach den Szenarien eingestellt (`BALANCE.md` 18.5): `dmgMul` in Mission 1, 4 und 5 geändert (der Endlosmodus schreibt diese Werte ab), `bossDmg` in 2, 3 und 5; Wächter mit Leben und Panzerung (`zeit`), wirkt nur mit diesem Feld. Verstärkung bis Mission 6 ab der zweiten Niederlage je Mission, auch auf den Schaden; Mission 7 bis 10 unverändert
 - „Passend drosseln“ beachtet auch den Strom (`SP.drosselVorschlag`, neue Felder `grund` und `strom`)
 - Kürzere Ansagen vor allen Angriffen: `js/data/ansage.js`, `js/game/ansage.js`; `js/tests/ansage.js` rechnet nach, dass jedem angesagten Angriff auszuweichen ist
