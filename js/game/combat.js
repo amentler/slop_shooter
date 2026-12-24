@@ -66,7 +66,7 @@
       S.shake = 16; S.boss = null; S.eb.length = 0; S.ebeams.length = S.efronts.length = 0;
       SP.audio.music('none');
       S.enemies.forEach(function (o) { if (!o.dead) kill(o); });
-      if (!S.over) { S.over = 'win'; S.overT = 2.6; S.banner = { txt: 'MISSION ERFÜLLT', life: 2.6 }; }
+      if (!S.over) { S.over = 'win'; S.overT = 2.6; S.banner = { txt: 'MISSION ERFÜLLT', life: 2.6 }; if (armed.w) sys.signaturBeute(armed); }
     } else {
       FX.kill(e);
       if (e.guard) sys.guardKill();
@@ -644,6 +644,8 @@
 
     /* Upgrade-Drops einsammeln */
     for (const u of S.pickups) {
+      if (u.warten) continue;   // die zweite Bosswaffe liegt, bis finish sie einsammelt: Ein freier Platz gehört der Signaturwaffe
+      if (u.sig && u.t < 1.9) { u.t += dt; u.x += (W / 2 - u.x) * 3 * dt; u.y += (V.H * 0.46 - u.y) * 3 * dt; continue; }   // Signaturwaffe: schwebt erst in die Bildmitte (signatur.js)
       u.t += dt;
       const dx = p.x - u.x, dy = p.y - u.y, d2 = dx * dx + dy * dy;
       const won = S.over === 'win';   // nach dem Sieg geht auch kein Upgrade verloren

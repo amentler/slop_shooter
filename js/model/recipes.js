@@ -296,7 +296,7 @@
   }
   function fill(offer) {
     if (offer.length >= SP.RECIPE_OFFER.size) return offer;   // voll: kein Zufall verbraucht
-    const O = SP.RECIPE_OFFER, pool = shuffle(LIST.filter(function (id) { return !SP.knows(id) && offer.indexOf(id) < 0; }));
+    const O = SP.RECIPE_OFFER, pool = shuffle(LIST.filter(function (id) { return !SP.knows(id) && !SP.nurBeute(id) && offer.indexOf(id) < 0; }));
     const open = pool.filter(unlocked), can = {}, pair = function (id) { return M[id].from.length === 2; };
     open.concat(offer).forEach(function (id) { can[id] = owned(id); });
     const count = function (f) { return offer.filter(f).length; };
@@ -317,7 +317,7 @@
   /* Das aktuelle Angebot: Bekanntes fällt heraus, Lücken rücken sofort nach. */
   SP.offer = function () {
     const s = SP.save;
-    s.offer = fill((Array.isArray(s.offer) ? s.offer : []).filter(function (id, i, a) { return SP.recipeOf(id) && !SP.isFind(id) && !SP.knows(id) && a.indexOf(id) === i; }).slice(0, SP.RECIPE_OFFER.size));
+    s.offer = fill((Array.isArray(s.offer) ? s.offer : []).filter(function (id, i, a) { return SP.recipeOf(id) && !SP.isFind(id) && !SP.nurBeute(id) && !SP.knows(id) && a.indexOf(id) === i; }).slice(0, SP.RECIPE_OFFER.size));
     return s.offer.slice();
   };
 
@@ -326,6 +326,6 @@
   SP.sellValue = function (k) {
     const p = SP.parseKey(k);
     if (!p) return 0;
-    return SP.roundPrice(SP.SELL * SP.baseCost(p.id) * Math.pow(2, p.lvl - 1));
+    return SP.roundPrice(SP.SELL * (M[p.id].einzel ? SP.SIG.verkauf : 1) * SP.baseCost(p.id) * Math.pow(2, p.lvl - 1));
   };
 })();

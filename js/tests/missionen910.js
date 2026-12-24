@@ -68,7 +68,8 @@
     ok('V Kronos: fünf Phasen, im Stillstand steht jedes Geschoss, er holt Spiegel, Sonnensturm, Verfolger und Biss zurück und hat nie mehr als einen Strahl', Object.keys(ph).length === 5 && halt > 60 && !bewegt && was.spiegel && was.sturm && was.spur && was.biss && strahlen === 1);
     ok('V Kronos: im Überlauf schlägt der Takt schneller, aber nie unter 2,8 s', sys.takt().per <= 3.2 && sys.takt().per >= 2.8);
     const beute = function (id, i) { const D = leer(i), S = D.S, b = boss(D, id); lauf(D, 1); sys.kill(b); return S.pickups.filter(function (u) { return u.type === 'weapon'; }).map(function (u) { return u.w.id; }).sort().join(); };
-    ok('V Fenris und Kronos lassen genau ihre Waffen fallen', beute('fenris', M9) === SP.ARMS.boss.fenris.map(function (k) { return k.split(':')[0]; }).sort().join() && beute('kronos', M10) === SP.ARMS.boss.kronos.map(function (k) { return k.split(':')[0]; }).sort().join());
+    const eigen = function (id, i) { const ks = SP.ARMS.boss[id].map(function (k) { return k.split(':')[0]; }), b = beute(id, i).split(','); return b.length === 2 && b.indexOf(ks[0]) >= 0 && b.every(function (x) { return ks.indexOf(x) >= 0; }); };
+    ok('V Fenris und Kronos lassen beim ersten Sieg ihre Signaturwaffe und eine weitere fallen', eigen('fenris', M9) && eigen('kronos', M10));
 
     /* Grenzen: Ansagen, Mengen, Farben */
     let viel = 0, meng = 0, kurz = 9; const gelb = [];

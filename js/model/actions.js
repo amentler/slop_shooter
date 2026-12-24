@@ -273,7 +273,8 @@
   /* Gefundene Waffe: wandert ins Inventar und, wenn das aktuelle Schiff einen freien Platz hat, gleich dorthin. */
   A.collectWeapon = function (id, lvl) {
     if (!SP.parseKey(SP.key(id, lvl))) return no('none');
-    const k = SP.invAdd(id, lvl, 1), on = SP.equip(k);
+    const k = SP.invAdd(id, lvl, 1), on = SP.equip(k), sig = SP.signaturVon(id);
+    if (sig) SP.bossMerken(sig, 2);
     if (!on) SP.markNew(k);
     return done({ key: k, equipped: on });
   };

@@ -230,12 +230,22 @@
       return '<option value="' + esc(b) + '"' + (S.mit === b ? ' selected' : '') + '>' + esc(plain(SP.MODULES[b].name)) + ' (' + n[b] + ')</option>';
     }).join('') + '</select></label>';
   }
+  /* Waffen der Bosse, denen man begegnet ist: unbekannte als Schattenriss mit dem Namen des Trägers. Nur zum Ansehen: Die
+     großen (einzel) haben kein Rezept, die übrigen stehen nach der Entdeckung auch oben. */
+  function bossHtml() {
+    const list = SP.bossWaffen().filter(function (x) { return x.stand; });
+    if (!list.length) return '';
+    return '<h4>Waffen der Bosse · ' + list.filter(function (x) { return x.stand > 1; }).length + ' von ' + SP.LEVELS.length + '</h4><div class="inv recs bossw">' + list.map(function (x) {
+      const d = SP.MODULES[x.id], da = x.stand > 1, wer = 'trägt: ' + SP.BOSSES[x.boss].name;
+      return '<div class="tile shop' + (da ? '' : ' riss') + '" style="--tint:' + esc(da ? d.color : '#6d7aa8') + '" title="' + esc(da ? plain(d.name) + ': ' + d.desc : 'Unbekannte Waffe, ' + wer) + '">' + icon(x.id + ':1') + (da ? tname(d.name) : '<span class="t-name">' + esc(wer) + '</span>') + '</div>';
+    }).join('') + '</div>';
+  }
   function builtHtml() {
     const all = SP.recipeList(), known = found(), finds = SP.knownFinds().length, filter = filterHtml(known);
     let h = ('<div class="b-top' + (filter || finds ? '' : ' sr') + '"><p class="b-count"><b>' + (known.length - finds) + '</b> von ' + all.length + (finds ? ' · <b>' + finds + '</b> eigene' + (finds > 1 ? ' Funde' : 'r Fund') : '') + '</p>' + filter + '</div>');
-    if (!known.length) return h + '<p class="dim small hint">Probiere auf der Werkbank zwei Zutaten. Was du entdeckst, bleibt für immer hier.</p>';
+    if (!known.length) return h + '<p class="dim small hint">Probiere auf der Werkbank zwei Zutaten. Was du entdeckst, bleibt für immer hier.</p>' + bossHtml();
     const zeig = known.filter(mitBaustein);
-    return h + '<div class="inv recs built" data-n="' + zeig.length + '">' + zeig.slice(0, S.zahl).map(rezept).join('') + '</div>';
+    return h + '<div class="inv recs built" data-n="' + zeig.length + '">' + zeig.slice(0, S.zahl).map(rezept).join('') + '</div>' + bossHtml();
   }
   function mitBaustein(id) { return !S.mit || SP.MODULES[id].from.indexOf(S.mit) >= 0; }
   function rezept(id) {
