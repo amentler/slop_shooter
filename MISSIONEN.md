@@ -93,7 +93,9 @@ fortsetzen: Minengürtel, Etappe 2". Gutgeschriebenes wird gemerkt, damit das Et
 | Missionsprämie (20 % W) | 100 % | 40 / 60 % | 25 / 25 / 50 % |
 | Zwischengegner (10 % W je Mission) | gleichmäßig auf alle Zwischengegner der Mission | ebenso | ebenso |
 | Boss (15 % W), Erstbonus (25 % W) | nur beim Sieg | ebenso | ebenso |
-| **Bergung** bei Zerstörung, Anteil der in dieser Etappe eingesammelten Gegner-Münzen zusätzlich | 0 % | 50 % | 100 % |
+| **Bergung** bei Zerstörung, Anteil der in dieser Etappe eingesammelten Gegner-Münzen zusätzlich | 0 % | 40 % | 40 % |
+
+Die Bergung lag zuerst bei 50 und 100 %. Damit brachte absichtliches Verlieren in Mission 5 und 6 je Sekunde mehr ein als ein Sieg (1 207 gegen 908 und 1 565 gegen 1 414 Credits).
 
 - **Warum Bergung:** `WIRTSCHAFT.md` rechnet je Niederlage 0,45 W, weil die ganze Mission neu geflogen wird. Beim Einstieg an
   der Etappe blieben etwa 0,13 W, und die Kampagne brächte bei 2,5 Versuchen nur rund 6,6 Mio statt der verlangten 7–10 Mio.

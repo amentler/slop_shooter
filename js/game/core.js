@@ -190,6 +190,7 @@
     }
     const end = SP.act.missionEnd({ idx: S.idx, win: win, credits: S.credits - S.paid, earned: S.credits });   // Credits (was bank() schon gutgeschrieben hat, zählt nicht noch einmal), Prämie, Erstbonus, Abschluss und Freischaltung
     if (end.gift) gift(end.gift);
+    if (end.fund) S.found['fund'] = { name: SP.ITEMS[end.fund.id].name + (end.fund.neu ? ' eingebaut' : ' Stufe ' + end.fund.lvl), n: 1, pts: false };
     if (still) return;
     SP.audio.play(win ? 'win' : 'lose'); SP.audio.music('menu');
     /* earned = im Flug eingesammelt; reward = Prämie, first = Bonus für den ersten Abschluss (0, wenn schon abgeschlossen),
@@ -259,7 +260,7 @@
   G.pilot = function (v) { if (v !== undefined) pilot = PILOTS[v] ? +v : 0; return pilot; };
   G.pilotSet = function (v, o) { if (PILOTS[v]) Object.assign(PILOTS[v], o); return PILOTS[v]; };   // Kalibrierung von der Messseite aus
   /* Messwerte des laufenden Flugs: erlittener Schaden, Zeit und Hülle beim Boss-Auftritt, überhitzte Zeit. */
-  G.pilotInfo = function () { return PS && S && PS.S === S ? { dmg: Math.round(PS.dmg), bossT: PS.bossT, bossHull: PS.bossHull, hot: Math.round(PS.hot * 10) / 10, skills: PS.skills, hullMax: Math.round(S.st.hull), shieldMax: Math.round(S.maxShield) } : null; };
+  G.pilotInfo = function () { return PS && S && PS.S === S ? { dmg: Math.round(PS.dmg), bossT: PS.bossT, bossHull: PS.bossHull, hot: Math.round(PS.hot * 10) / 10, leer: Math.round(PS.leer * 10) / 10, hits: PS.hits, eMin: Math.round(PS.eMin * 100), eTief: Math.round(PS.eTief * 10) / 10, skills: PS.skills, hullMax: Math.round(S.st.hull), shieldMax: Math.round(S.maxShield) } : null; };
   function pilotCost(cx, cy, P, vT, tg) {
     const p = S.p, dx0 = cx - p.x, dy0 = cy - p.y, dist = Math.sqrt(dx0 * dx0 + dy0 * dy0) || 0.001, m = P.margin;
     let cost = dist * 0.006;
@@ -298,17 +299,20 @@
     if (tg.e) cost += 12 * Math.min(200, Math.abs(cx - tg.x)) / 100;
     cost += 6 * Math.abs(cy - tg.home) / 100;
     if (tg.u) { const dx = cx - tg.u.x, dy = cy - tg.u.y; cost += P.pick * 14 * Math.sqrt(dx * dx + dy * dy) / 100; }
-    if (tg.c) { const dx = cx - tg.c.x, dy = cy - tg.c.y; cost += P.pick * 5 * Math.max(0, Math.sqrt(dx * dx + dy * dy) - 60) / 100; }   // Münzen: nur in ihre Nähe
+    if (tg.c) { const dx = cx - tg.c.x, dy = cy - tg.c.y; cost += P.pick * 5 * Math.max(0, Math.sqrt(dx * dx + dy * dy) - 0.35 * S.st.coinReach) / 100; }   // Münzen: nur so nah, dass der Magnet sie holt
     return cost;
   }
   let PX = 0, PY = 0;
   function pilotStep(dt) {
     const p = S.p, P = PILOTS[pilot];
-    if (!PS || PS.S !== S) PS = { S: S, t: 0, n: 0, err: 0, dmg: 0, hp: p.hull + p.shield, bossT: null, bossHull: null, hot: 0, skills: 0 };
+    if (!PS || PS.S !== S) PS = { S: S, t: 0, n: 0, err: 0, dmg: 0, hp: p.hull + p.shield, bossT: null, bossHull: null, hot: 0, leer: 0, eMin: 1, eTief: 0, hits: 0, skills: 0 };
     const hp = p.hull + p.shield;
     if (hp < PS.hp) PS.dmg += PS.hp - hp;
+    if (hp < PS.hp - 0.5) PS.hits++;
     PS.hp = hp;
     if (p.overheat) PS.hot += dt;
+    if (p.energy <= 0) PS.leer += dt;
+    { const q = p.energy / S.st.energyCap; if (q < 0.3) PS.eTief += dt; if (q < PS.eMin) PS.eMin = q; }
     if (S.boss && PS.bossT === null) { PS.bossT = Math.round(S.t); PS.bossHull = Math.round(p.hull); }
     for (const e of S.enemies) {   // Geschwindigkeit der Gegner aus der letzten Bewegung schätzen
       if (e.lx !== undefined) { e.pvx = (e.x - e.lx) / dt; e.pvy = (e.y - e.ly) / dt; }

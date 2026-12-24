@@ -7,7 +7,7 @@
 
   SP.shipStats = function (id, extra) {
     const d = SP.SHIPS[id], st = stats(id, extra);
-    if (d.reach) st.reach *= d.reach;
+    if (d.reach) { st.reach *= d.reach; st.coinReach *= d.reach; }
     if (d.coDmg) st.coDmg *= d.coDmg;
     if (d.gen) st.energyGen *= d.gen;
     return st;

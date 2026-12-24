@@ -58,15 +58,20 @@
     /* Spielstand: Grundausstattung, Waffen bleiben beim Wechsel, Laden ohne Verlust */
     const ohne = function (x) { const o = JSON.parse(x); delete (o.save || o).had; return o; };   // „je besessen" füllt sich beim Laden aus dem Lager
     const lost = ids.filter(function (id) {
-      s = wipe(); s.inv = { 'strahl:2': 1, 'kanone:1': 1, 'blase:1': 1 }; s.slots[0] = 'strahl:2'; s.slots[1] = 'kanone:1'; s.slots[2] = 'blase:1'; SP.newShip(id);
+      s = wipe(); s.inv = { 'strahl:2': 1, 'kanone:1': 1, 'blase:1': 1 }; s.slots[0] = 'strahl:2'; s.slots[1] = 'kanone:1'; SP.newShip(id);
       const n0 = JSON.stringify(s.inv), r = act.selectShip(id), mine = s.slots.filter(Boolean).length, w = SP.shipLoadout(st(id));
-      const same = r.ok && JSON.stringify(s.inv) === n0 && s.slots[0] === 'strahl:2' && mine + r.left.length === 3 && mine === Math.min(3, D[id].slots) && w.length === mine;
-      act.selectShip('vanguard'); const back = s.slots.slice(0, 3).join() === 'strahl:2,kanone:1,blase:1';
+      const same = r.ok && JSON.stringify(s.inv) === n0 && s.slots[0] === 'strahl:2' && mine + r.left.length === 2 && mine === Math.min(2, D[id].slots) && w.length === mine;
+      act.selectShip('vanguard'); const back = s.slots.slice(0, 3).join() === 'strahl:2,kanone:1,';
       const e1 = SP.exportSave(), im = SP.importSave(e1), full = SP.has(SP.save.ships, id) && Object.keys(SP.shipStats(id)).every(function (k) { return isFinite(SP.shipStats(id)[k]); });
       return !(same && back && im && flat(ohne(SP.exportSave())) === flat(ohne(e1)) && full);
     });
     ok('S Wechsel auf jedes Schiff und zurück: Waffen, Lager und Belegung bleiben, Spielstand lädt gleich' + (lost.length ? ': ' + lost.join() : ''), !lost.length);
     ok('S alter Spielstand ohne die neuen Schiffe lädt unverändert', SP.importSave('{"v":4,"eco":1,"credits":77,"ship":"phantom","ships":{"vanguard":{},"phantom":{"attrs":{"hull":3}}},"inv":{"laser:1":1},"slots":["laser:1"]}') && Object.keys(SP.save.ships).sort().join() === 'phantom,vanguard' && SP.save.ship === 'phantom' && SP.save.ships.phantom.attrs.hull === 3 && SP.save.slots[0] === 'laser:1' && SP.save.credits === 77);
+
+    /* Münzmagnet: schwach am Anfang, wächst mit Attributstufen und Traktorstrahl; Fundstücke hängen nicht daran */
+    SP.resetSave(); SP.newShip('stilett'); const mg = function (id) { return SP.shipStats(id).coinReach; }, m0 = mg('vanguard'), g0 = mg('stilett');
+    SP.save.ships.vanguard.attrs.hull = 2 * SP.ATTR_PTS; const w1 = mg('vanguard'); SP.devFit('stilett', { tractor: 1 }, 1); const w2 = mg('stilett'); SP.devFit('stilett', { tractor: 1 }, 4);
+    ok('S Münzmagnet: ohne Ausbau höchstens halb so weit wie der für Fundstücke, wächst mit Attributen und Traktorstrahl', m0 <= SP.PICKUP_REACH / 2 && w1 > m0 && w2 > 2 * g0 && mg('stilett') > w2 && near(st('vanguard').reach, SP.PICKUP_REACH));
 
     /* Fähigkeiten: jede löst aus, wirkt und endet; ohne Gegner geht nichts schief */
     const dead = ids.filter(function (id) { const x = fly(id); G.skill(); const on = x.S.p.cd > 0; run(x, 6); const off = !x.S.p.skill; G.stop(); return !(on && off); });

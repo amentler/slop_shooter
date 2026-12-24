@@ -20,6 +20,10 @@
     if (e.dead) return;
     if (e.block) { e.blockT = S.t + 0.15; return; }   // Schild zu (Bollwerk, Matriarchin): kein Schaden
     if (e.ward > S.t) d *= e.wardTake;   // vom Hüter geschützt
+    if (e.boss && e.def.zeit) {   // Panzerung gegen sehr hohen Schaden (SP.BOSS_PANZER)
+      const Z = SP.BOSS_PANZER, r = e.maxhp / e.def.zeit; e.last = Math.max(0, (e.last || 0) - r * (S.t - (e.lastT || 0))); e.lastT = S.t;
+      const frei = Math.min(d, Math.max(0, r * Z.buf - e.last)); e.last += frei; d = frei + (d - frei) * Z.over;
+    }
     e.hp -= d; e.acc += d; if (!still) FX.mark(e, d, S.t); if (crit) e.accCrit = true;
     if (e.hp <= 0) kill(e);
   }
@@ -517,7 +521,7 @@
       const thrust = Math.min(1, Math.sqrt(p.vx * p.vx + p.vy * p.vy) / vfull);
       const repairing = st.repair > 0 && p.hull < st.hull;
       let demand = st.drawBoost * (0.15 + 0.85 * thrust) + (charging ? st.drawShield : 0) + (repairing ? st.drawRepair : 0);
-      if (!p.overheat && !S.over) for (const w of S.weapons) if (w.on) demand += w.draw;   // Waffenkühler
+      if (!p.overheat && !S.over) { const busy = S.enemies.length ? 1 : EN.idle; for (const w of S.weapons) if (w.on) demand += w.draw * busy; }   // Waffen und ihre Kühler; ohne Gegner Sparbetrieb
       p.energy = Math.max(0, Math.min(st.energyCap, p.energy + (st.energyGen - demand) * dt));
       p.pf = p.energy > 0 ? 1 : Math.min(1, st.energyGen / demand);
       const vmax = vfull * (EN.BOOST_MIN + (1 - EN.BOOST_MIN) * p.pf);
@@ -577,7 +581,7 @@
       p.heat = Math.max(0, p.heat - st.cool * (S.kuehl || 1) * dt);   // kuehl: Hitze oder Kälte des Umfelds (umfeld.js)
       if (p.overheat && p.heat <= SP.HEAT_RESUME) p.overheat = false;
       if (!S.over && !p.overheat && !(p.stunT > 0) && !(p.flingT > 0)) {   // betäubt oder geschleudert: die Waffen schweigen
-        const over = p.skill === 'overcharge', boost = phase ? 1.5 : over ? 1.3 : 1;
+        const over = p.skill === 'overcharge', boost = (phase ? 1.5 : over ? 1.3 : 1) * (SP.ENERGY.WEAPON_MIN + (1 - SP.ENERGY.WEAPON_MIN) * p.pf);   // ohne Strom feuern die Waffen langsamer
         for (const w of S.weapons) {
           if (w.charge) { chargeStep(dt, boost, w, over); continue; }   // aufladende Waffen: laden immer, feuern auf Knopfdruck
           if (!w.on) continue;
@@ -622,8 +626,8 @@
     /* Münzen: fallen aus zerstörten Gegnern, werden angezogen und zählen erst beim Einsammeln */
     for (const m of S.coins) {
       m.t += dt;
-      const dx = p.x - m.x, dy = p.y - m.y, d2 = dx * dx + dy * dy, reach = st.reach + 60, pull = S.over === 'win' || (!p.dead && d2 < reach * reach);
-      if (pull) { const d = Math.sqrt(d2) || 1, v = S.over === 'win' ? 620 : 340; m.x += dx / d * v * dt; m.y += dy / d * v * dt; m.vx = m.vy = 0; }
+      const dx = p.x - m.x, dy = p.y - m.y, d2 = dx * dx + dy * dy, reach = st.coinReach, pull = S.over === 'win' || (!p.dead && d2 < reach * reach);
+      if (pull) { const d = Math.sqrt(d2) || 1, v = S.over === 'win' ? 620 : Math.min(SP.COIN_MAGNET.max, SP.COIN_MAGNET.pull + reach); m.x += dx / d * v * dt; m.y += dy / d * v * dt; m.vx = m.vy = 0; }
       else { m.vx *= Math.pow(0.05, dt); m.vy += (60 - m.vy) * Math.min(1, dt * 3); m.x += m.vx * dt; m.y += m.vy * dt; }
       m.x = sys.freeX(m.x, m.y, SP.COINS.margin);   // Gangwände schieben Münzen vor sich her: sie bleiben erreichbar
       if (!p.dead && d2 < 24 * 24) { m.dead = true; S.credits += m.v; SP.audio.play('pickUp', { vol: 0.35, k: 1.7 }); }

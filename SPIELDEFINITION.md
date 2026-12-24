@@ -154,7 +154,7 @@ Gebaut für die Missionen 1 bis 6: Mission 1 hat eine Etappe, die Missionen 2 bi
 - [V] Die ersten Etappen einer Mission enden mit einem Wächter, die letzte mit dem Endboss. Der Wächter ist ein vergrößerter bekannter Gegner mit eigenem Namen, eigener Flugbahn und einer Spielerwaffe, die er immer fallen lässt; er bleibt, bis er fällt, und brennt nach 60 s von selbst aus.
 - [V] Nach einer geschafften Etappe folgt die Zwischenstation: Sie zeigt den Weg, das Gesicherte und die nächste Etappe und führt weiter, in die Werkstatt oder ins Menü. Solange der Einsatz dort steht, ist der Händler zu; auch nach dem Schließen der Seite geht es von dort weiter („Weiterspielen“ im Hauptmenü).
 - [V] Jede Etappe beginnt mit voller Hülle, vollem Schild, voller Energie, ohne Hitze, mit bereitem Skill und allen Wingmen. Dafür haben normale Gegner in der zweiten und dritten Etappe mehr Leben (Vorgabe ×1,15 und ×1,3).
-- [V] Nach einer Zerstörung beginnt man an derselben Etappe neu, und der Händler ist offen. Dazu gibt es die Bergung: 50 % (zwei Etappen) bzw. 100 % (drei Etappen) des in dieser Etappe Eingesammelten zusätzlich, höchstens dreimal je Mission bis zum Sieg.
+- [V] Nach einer Zerstörung beginnt man an derselben Etappe neu, und der Händler ist offen. Dazu gibt es die Bergung: 40 % des in dieser Etappe Eingesammelten zusätzlich, höchstens dreimal je Mission bis zum Sieg.
 - [V] „Von vorn“ bzw. „Mission aufgeben“ (mit Rückfrage) setzt auf Etappe 1 zurück und öffnet den Händler; ausgezahlte Etappenprämien gibt es bis zum Sieg nicht noch einmal. Auch der Flug einer anderen Mission beendet den laufenden Einsatz; der Wegpunkt bleibt.
 - [V] Mitten im Flug wird kein Zwischenstand gespeichert: Wer dort abbricht oder schließt, behält Credits und Funde und beginnt die Etappe neu.
 - [V] Die Missionsprämie wird anteilig je Etappe sofort gutgeschrieben: 25 / 25 / 50 % bei drei Etappen, 40 / 60 % bei zwei. Abgeschlossene Etappen zählen auch bei einer Niederlage (`WIRTSCHAFT.md`, Abschnitt 1.1).
@@ -162,16 +162,21 @@ Gebaut für die Missionen 1 bis 6: Mission 1 hat eine Etappe, die Missionen 2 bi
 
 ### Missionen
 
+- [A] Gegner und ihre Geschosse sind 10 % schneller als bisher (Tempofaktoren 1,485 und 1,595), und es kommen 10 % mehr Gegner je Welle. Die Erträge je Mission bleiben gleich.
+- [A] Gegner sollen das Schiff treffen: Vorbereitungszeiten sind kurz. [V] Normale Schüsse 0,22–0,32 s, schwere 0,42–0,55 s, große Bossangriffe 0,6–0,8 s. Gezielte Geschosse sind ab Mission 2 weitere 7–14 % schneller.
+- [V] Ab Mission 2 zielen Gegner mit Vorhalt, ihre Fächer sind enger, und angekündigte Angriffe vom Rand und aus dem Feld (Druck, 0,6 s Ansage) verhindern Stillstehen. Ein Schütze bleibt stehen, solange sein Strahl eingerastet ist.
+- [V] Ein einzelner Treffer kostet höchstens 30 % von Hülle und Schild. Bosse halten bei passender Ausrüstung 45 bis 100 s; sehr hoher Schaden wirkt an ihnen abgeschwächt.
+
 [V] Alle Werte sind Vorschläge. Die Faktoren gelten für das Leben der normalen Gegner, für den Schaden am eigenen Schiff und für die Credits je Abschuss normaler Gegner.
 
 | Nr. | Mission | Boss | Leben | Schaden | Credit-Faktor | Prämie je Sieg | Erstbonus | Gelände |
 |---|---|---|---|---|---|---|---|---|
-| 1 | Trümmerfeld | Goliath | ×1,0 | ×1,05 | ×20 | 4 000 | 5 000 | keines |
-| 2 | Ionen-Nebel | Hydra | ×1,4 | ×1,1 | ×22 | 6 600 | 8 300 | keines |
-| 3 | Zitadelle | Leviathan | ×1,7 | ×1,15 | ×22 | 10 800 | 13 500 | keines |
-| 4 | Minengürtel | Arachne | ×3,0 | ×1,3 | ×67 | 18 000 | 22 500 | zwei Meteoritenfelder, zwei Waffenplattformen |
-| 5 | Schwarmträger | Matriarchin | ×4,0 | ×1,4 | ×77 | 30 000 | 37 500 | zwei Gänge durch den Rumpf eines Brutträgers |
-| 6 | Schlund | Erebos | ×4,2 | ×1,2 | ×105 | 49 000 | 61 000 | zwei Meteoritenfelder, drei Waffenplattformen, ein Gang |
+| 1 | Trümmerfeld | Goliath | ×1,0 | ×1,05 | ×18,2 | 4 000 | 5 000 | keines |
+| 2 | Ionen-Nebel | Hydra | ×1,4 | ×3,7 | ×14,5 | 6 600 | 8 300 | keines |
+| 3 | Zitadelle | Leviathan | ×1,7 | ×3,1 | ×13 | 10 800 | 13 500 | keines |
+| 4 | Minengürtel | Arachne | ×3,0 | ×3,6 | ×34,5 | 18 000 | 22 500 | zwei Meteoritenfelder, zwei Waffenplattformen |
+| 5 | Schwarmträger | Matriarchin | ×4,0 | ×4,0 | ×54 | 30 000 | 37 500 | zwei Gänge durch den Rumpf eines Brutträgers |
+| 6 | Schlund | Erebos | ×4,2 | ×5,6 | ×67,3 | 49 000 | 61 000 | zwei Meteoritenfelder, drei Waffenplattformen, ein Gang |
 
 - [V] Neue Gegnertypen werden schrittweise eingeführt: Querläufer ab Mission 2, Spalter ab Mission 3, Minenleger und Bollwerk ab Mission 4, Brutschiff und Stachel ab Mission 5.
 - [V] Die Wellenpläne stehen in `js/data/levels.js`.
@@ -303,7 +308,7 @@ Zwischengegner sind nicht gebaut.
 - [A] Es gibt 20 Schiffe mit verschiedenen Basiswerten, Fassungen und Waffenlayouts.
 - [A] Ein Schiff hat höchstens fünf Waffenplätze. Die Zahl gehört zum Schiff; Plätze werden nicht hinzugekauft.
 - [A] Nicht alle Waffen feuern aus der Mitte; eine Waffe kann auch am Heck sitzen und nach hinten feuern.
-- [A] Das Startschiff ist klein und wendig und hat wenig Hülle. Es hat drei Waffenplätze und je eine Fassung für Schild und Antrieb. Antrieb und leichte Panzerung sind vorinstalliert. Seine Panzerung lässt sich nur über das Attribut Hülle verbessern, nicht über eine Fassung.
+- [A] Das Startschiff ist klein und wendig und hat wenig Hülle. Es hat zwei Waffenplätze (beide nach vorn) und je eine Fassung für Schild und Antrieb. Einstiegsschiffe haben ein oder zwei Plätze; nur der Phantom hat drei, sein dritter sitzt am Heck und feuert nach hinten. Antrieb und leichte Panzerung sind vorinstalliert. Seine Panzerung lässt sich nur über das Attribut Hülle verbessern, nicht über eine Fassung.
 
 ### Gebaute Schiffe
 
@@ -311,18 +316,18 @@ Gebaut sind zwölf Schiffe. [V] Alle Werte sind Vorschläge. „Frei nach“ nen
 
 | Schiff | Rolle | Preis | Frei nach | Waffenplätze | Hülle | Schild | Tempo | Wendigkeit | Kühlung | Schaden | Feuerrate | Krit | Skill (Abklingzeit) |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Vanguard | kleiner, wendiger Jäger | Start | – | 3 | 70 | 50 | 320 | ×1,3 | 14 | ×1,0 | ×1,0 | 5 % | keiner |
-| Stilett | Scharfschütze | 12 000 | – | 1 | 65 | 50 | 370 | ×1,25 | 12 | ×2,2 | ×1,1 | 10 % | Zielerfassung (16 s) |
+| Vanguard | kleiner, wendiger Jäger | Start | – | 2 | 70 | 50 | 320 | ×1,3 | 14 | ×1,0 | ×1,0 | 5 % | keiner |
+| Stilett | Scharfschütze | 12 000 | – | 1 | 65 | 50 | 370 | ×1,25 | 12 | ×2,0 | ×1,1 | 10 % | Zielerfassung (16 s) |
 | Elster | Sammler | 20 000 | – | 2 | 80 | 60 | 340 | ×1,25 | 15 | ×1,2 | ×1,05 | 5 % | Magnetpuls (20 s) |
-| Igel | kleiner Panzer | 24 000 | – | 2 | 125 | 45 | 255 | ×1,0 | 16 | ×1,2 | ×1,0 | 5 % | Schutzimpuls (18 s) |
-| Phantom | schneller Abfangjäger | 25 000 | – | 3 | 100 | 75 | 390 | ×1,15 | 17 | ×1,35 | ×1,25 | 12 % | Phasenmodus (12 s) |
-| Falke | Krit-Jäger | 80 000 | 3 | 3 | 80 | 55 | 365 | ×1,2 | 14 | ×1,25 | ×1,1 | 25 % | Zielerfassung (16 s) |
-| Tandem | Zweisitzer | 95 000 | 3 | 2 | 115 | 75 | 325 | ×1,2 | 17 | ×1,5 | ×1,05 | 6 % | Doppelschlag (14 s) |
+| Igel | kleiner Panzer | 24 000 | – | 2 | 105 | 40 | 255 | ×1,0 | 16 | ×1,1 | ×1,0 | 5 % | Schutzimpuls (18 s) |
+| Phantom | schneller Abfangjäger | 25 000 | – | 3 (1 hinten) | 100 | 75 | 390 | ×1,15 | 17 | ×1,35 | ×1,25 | 12 % | Phasenmodus (12 s) |
+| Falke | Krit-Jäger | 80 000 | 3 | 3 | 90 | 55 | 365 | ×1,2 | 14 | ×1,25 | ×1,1 | 25 % | Zielerfassung (16 s) |
+| Tandem | Zweisitzer | 95 000 | 3 | 2 | 105 | 65 | 325 | ×1,2 | 17 | ×1,3 | ×1,05 | 6 % | Doppelschlag (14 s) |
 | Salamander | Hitzespezialist | 105 000 | 3 | 3 | 115 | 60 | 300 | ×1,15 | 26 | ×1,2 | ×1,25 | 5 % | Überladung (16 s) |
-| Dynamo | Kraftwerk | 125 000 | 3 | 3 | 100 | 65 | 325 | ×1,2 | 16 | ×1,15 | ×1,1 | 6 % | Entladung (12 s) |
-| Bollwerk | Schildschiff | 140 000 | 3 | 3 | 80 | 120 | 280 | ×1,05 | 18 | ×1,4 | ×1,1 | 5 % | Schutzimpuls (14 s) |
-| Corsair | schweres Kanonenboot | 170 000 | – | 4 | 125 | 60 | 280 | ×1,0 | 19 | ×0,95 | ×1,0 | 7 % | Überladung (18 s) |
-| Aegis | gepanzerter Kreuzer | 450 000 | – | 5 | 170 | 90 | 230 | ×1,0 | 28 | ×0,9 | ×1,0 | 5 % | Schutzimpuls (16 s) |
+| Dynamo | Kraftwerk | 125 000 | 3 | 3 | 100 | 65 | 325 | ×1,2 | 16 | ×1,35 | ×1,1 | 6 % | Entladung (12 s) |
+| Bollwerk | Schildschiff | 140 000 | 3 | 3 | 80 | 120 | 280 | ×1,05 | 18 | ×1,25 | ×1,1 | 5 % | Schutzimpuls (14 s) |
+| Corsair | schweres Kanonenboot | 170 000 | – | 4 | 130 | 60 | 280 | ×1,0 | 19 | ×1,4 | ×1,0 | 7 % | Überladung (18 s) |
+| Aegis | gepanzerter Kreuzer | 450 000 | – | 5 | 170 | 90 | 230 | ×1,0 | 28 | ×1,3 | ×1,0 | 5 % | Schutzimpuls (16 s) |
 
 - [V] Besonderheiten: Die Elster sammelt 1,6-mal so weit; beim Tandem trifft die Waffe des Co-Piloten doppelt; der Dynamo erzeugt 1,6-mal so viel Energie; der Drehturm des Igels zielt selbst. Schmale Schiffe haben einen kleineren Trefferkreis (4 bis 7 statt einheitlich 5).
 - [V] Fassungen je Schiff stehen in `SCHIFFE.md`, Abschnitt 0.
@@ -410,10 +415,10 @@ Geräte liegen als Gegenstände im Lager und stecken in Fassungen am Schiff. Ein
 | Kapazitätsgenerator (Schild) | +43 Schild | 3 000 / 6 000 |
 | Schnelllader (Schild) | +8,5 Schild/s, lädt 0,9 s früher | 6 000 |
 | Energiegenerator (Energie) | +10 Energie/s, +50 Speicher | 2 500 / 5 000 |
-| Panzerplatte (Panzerung) | +65 Hülle | 3 000 / 6 000 |
+| Panzerplatte (Panzerung) | +45 Hülle | 3 000 / 6 000 |
 | Kühler (Kühlung) | +10,8 Wärmeabfuhr | 3 000 / 6 000 |
-| Reparaturmodul (Reparatur) | 2 Hülle/s, je Stufe +1 | 4 000 |
-| Traktorstrahl (Traktor) | dreifache Einsammelweite | 2 000 |
+| Reparaturmodul (Reparatur) | 2 Hülle/s, je Stufe +0,5 | 4 000 |
+| Traktorstrahl (Traktor) | dreifache Einsammelweite für Fundstücke, Münzmagnet 55 → 132 px (Stufe 4: 248) | 2 000 |
 | Co-Pilot-Sitz (Kanzel) | eigener Waffenplatz | 15 000 |
 | Waffenkühler (je Waffenplatz) | −40 % Hitze der Waffe, bis −70 % | 2 000 |
 
@@ -429,8 +434,8 @@ Geräte liegen als Gegenstände im Lager und stecken in Fassungen am Schiff. Ein
 ### Energie
 
 - [A] Booster und Schild brauchen Energie, und die ist endlich. Sie wird vom Energiegenerator erzeugt.
-- [V] Speicher 100 (+50 je Zusatzgenerator), Erzeugung 10/s je Generator. Verbrauch je Sekunde: Basis-Booster 4, je Zusatz-Booster 6; Basis-Schildgenerator 5, je Zusatz 5; Reparatur 4; Waffenkühler 3 je feuernder Waffe.
-- [V] Ist der Speicher leer, arbeiten alle Verbraucher nur noch im Verhältnis Erzeugung zu Bedarf. Ganz ohne Strom bleiben 55 % des Tempos.
+- [V] Speicher 100 (+50 je Zusatzgenerator), Erzeugung 10/s je Generator. Verbrauch je Sekunde: Basis-Booster 5, je Zusatz-Booster 8; Basis-Schildgenerator 7, je Zusatz 6; Reparatur 5; jede eingeschaltete Waffe 2,2, je weiterer Stufe 0,3, dazu Waffenkühler 4. Ohne Gegner im Feld ziehen Waffen nur ein Viertel, der Speicher erholt sich. Ein Skill kostet 20 Energie.
+- [V] Ist der Speicher leer, arbeiten alle Verbraucher nur noch im Verhältnis Erzeugung zu Bedarf. Ganz ohne Strom bleiben 55 % des Tempos und der Feuerrate.
 
 ### Co-Pilot
 
@@ -612,7 +617,7 @@ Gebaut ist eine erste Fassung mit Rohstoffen, Trägern und Formgebern (oben). Mi
 - [A] In Arbeit: Eine Waffe lässt sich direkt an der Waffe aufwerten, ohne vorher alles zu kaufen. Was fehlt, wird aus dem Lager und vom Händler zusammengesucht; der Preis steht dabei.
 - [V] Zwei Arten, je Waffe höchstens zehn: Feuerrate (+15 % Frequenz und entsprechend mehr Hitze) und Krit (+4 Prozentpunkte Chance auf doppelten Schaden).
 - [V] Upgrades lassen sich kostenlos ausbauen. Gebaut: Beim Verschmelzen, Teilen, Fusionieren und Zerlegen wandern sie zurück ins Lager. Entworfen: Beim Verschmelzen und Fusionieren gehen sie in die neue Waffe mit; was über zehn hinausgeht, kommt ins Lager (`WAFFEN.md`, Abschnitt 1.3).
-- [V] Gebaut: Waffen-Upgrades sind auch kaufbar, ab 1 500 (Feuerrate) und 800 (Krit), jedes weitere derselben Art 30 % teurer (`WIRTSCHAFT.md`, Abschnitt 2.4).
+- [V] Gebaut: Waffen-Upgrades sind auch kaufbar, ab 3 000 (Feuerrate) und 1 600 (Krit), jedes weitere derselben Art 30 % teurer (`WIRTSCHAFT.md`, Abschnitt 2.4).
 
 ### Waffen finden
 
@@ -633,7 +638,7 @@ Gebaut ist eine erste Fassung mit Rohstoffen, Trägern und Formgebern (oben). Mi
 - [A] Jeder Schuss erzeugt Hitze, die abtransportiert werden muss. Mit vielen Waffen überhitzt das Schiff schnell, mit wenigen langsam oder gar nicht.
 - [A] Eine höhere Feuerrate erzeugt mehr Hitze. Mehrfachschuss erzeugt so viel mal mehr Hitze, wie Geschosse gleichzeitig abgefeuert werden. [V] Gemeint ist die Hitze je Salve.
 - [A] Auch für die Kühlung gibt es Upgrades.
-- [V] Hitze je Geschoss: Geschoss 1,7, Energieblase 2,8, Flamme 0,6, Strahl 3,0, jeweils mal dem Hitzefaktor der Waffe.
+- [V] Hitze je Geschoss: Geschoss 2,1, Energieblase 3,5, Flamme 0,75, Strahl 3,75, jeweils mal dem Hitzefaktor der Waffe.
 - [V] Bei 100 ist die gesamte Bewaffnung gesperrt, bis die Hitze auf 70 gefallen ist. Superwaffen heizen erst beim Auslösen.
 
 ## 9. Werkstatt, Hangar und Testgelände

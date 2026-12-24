@@ -27,7 +27,7 @@
   }
   /* Schiffswerte, die sich ändern, wenn in der Fassung k steckte: „Schild 50 → 80". Ein Waffenkühler wirkt nur auf seine Waffe. */
   const VALS = [['hull', 'Hülle', 0], ['shield', 'Schild', 0], ['regen', 'Aufladung/s', 1], ['sDelay', 'Schildpause s', 1], ['speed', 'Tempo', 0], ['agility', 'Wendigkeit', 2], ['cool', 'Kühlung/s', 1],
-    ['energyGen', 'Energie/s', 1], ['energyCap', 'Speicher', 0], ['repair', 'Reparatur/s', 1], ['reach', 'Einsammelweite', 0]];
+    ['energyGen', 'Energie/s', 1], ['energyCap', 'Speicher', 0], ['repair', 'Reparatur/s', 1], ['reach', 'Einsammelweite', 0], ['coinReach', 'Münzmagnet', 0]];
   G.diff = function (kind, slot, k) {
     if (kind === 'wcool') {
       const cut = function (x) { const p = SP.parseGear(x); return p ? SP.gearX(p.id, p.lvl) : 0; };

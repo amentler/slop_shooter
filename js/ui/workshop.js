@@ -58,7 +58,7 @@
     return 'Hitze ' + num(h.gen, 1) + '/s bei Kühlung ' + num(h.cool, 1) + '/s – ' +
       (h.secs === Infinity ? '<span class="ok">Dauerfeuer möglich</span>' : '<span class="warn">überhitzt nach ' + num(h.secs) + ' s</span>');
   }
-  /* Energiebedarf bei voller Last: Schub, Schild lädt, Reparatur läuft, alle Waffenkühler aktiv. */
+  /* Energiebedarf bei voller Last: Schub, Schild lädt, Reparatur läuft, alle Waffen und ihre Kühler aktiv. */
   function energyNeed(st, ws) {
     let need = st.drawBoost + st.drawShield + st.drawRepair;
     (ws || []).forEach(function (w) { need += w.draw || 0; });
