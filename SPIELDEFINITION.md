@@ -214,7 +214,7 @@ Gebaut für die Missionen 1 bis 6: Mission 1 hat eine Etappe, die Missionen 2 bi
 - [A] Rückmeldung vom 24.12.2026: „Gerne mehr Gegner, auch mal von hinten, von der Seite.“ [V] Umgesetzt in Mission 1 bis 6, siehe oben in diesem Abschnitt; Mission 7 bis 10 folgen mit dem Umbau der Kampagne.
 - [A] Erstes Urteil zu einem Prüfszenario, 24.12.2026 (Mission 1 knapp, Vanguard): Die Gegner unterwegs waren richtig, der Boss zu leicht: Er hat „quasi nicht verletzt“, tiefster Stand 65 %. Das Schiff überhitzte ab und zu. „Oder das Flugzeug ist zu schnell, dann könnte ich nicht so schnell ausweichen.“ [V] In Arbeit: Tempo der Schiffe, Goliath gefährlicher.
 - [A] Bosse können gegen den stärksten Waffentyp des Spielers widerstandsfähig sein, zum Beispiel gegen Blitz, Feuer oder Licht. [V] Betroffen ist nur der Stoff mit dem größten Anteil am Schaden der eingebauten Waffen, er richtet 40 % weniger an; alle anderen wirken voll, und das Spiel zeigt die Resistenz beim Auftritt offen an. Noch nicht gebaut.
-- [A] Das Spiel ist komplett auf Englisch, ohne Sprachumschalter (Übersetzung in Arbeit). Kommentare und Dokumente bleiben deutsch.
+- [A] Das Spiel ist komplett auf Englisch, ohne Sprachumschalter. Kommentare und Dokumente bleiben deutsch.
 - [A] Das Spiel soll als Android-App im Play Store erscheinen.
 - [A] Es gibt Achievements. Ausgestaltung offen, Vorschlag in `IDEEN.md`. Noch nicht gebaut.
 - [A] Schleichflug „Schlafende Riesen“: so dunkel, dass man ohne Licht fast nichts sieht; mit Licht sieht man nur einen Teil des Bildschirms. Der Flug ist recht kurz, und man muss wirklich hoffen, die Riesen nicht zu wecken. Ein für diese Stelle viel zu starkes Schiff wie die Aegis darf sie töten. Umgebaut am 24.12.2026.
