@@ -87,16 +87,16 @@
   function drawBall(c, b, t, r, col, c2, a, koerper) {
     const x = b.x, y = b.y, q = b.platt > t ? (b.platt - t) * 10 : 0, lang = r * (1 - 0.38 * q), quer = r * (1 + 0.38 * q), roll = (b.ph || 0) + t * 9;
     if (koerper) {
-      c.globalAlpha = 0.85; c.fillStyle = col; c.beginPath(); c.ellipse(x, y, lang, quer, a, 0, TAU); c.fill();
-      c.globalAlpha = 0.9; c.fillStyle = c2; c.beginPath(); c.arc(x - r * 0.3, y - r * 0.35, r * 0.24, 0, TAU); c.fill();
+      c.globalAlpha = 0.28; c.fillStyle = col; c.beginPath(); c.ellipse(x, y, lang, quer, a, 0, TAU); c.fill();   // dunkler Bauch: Im Leuchten blieben sonst weder Farbe noch Naht
     }
-    c.globalAlpha = 0.95; c.strokeStyle = c2; c.lineWidth = Math.max(1, r * 0.22); c.beginPath(); c.ellipse(x, y, lang, quer, a, 0, TAU); c.stroke();
+    c.globalAlpha = 0.95; c.strokeStyle = col; c.lineWidth = Math.max(1.2, r * 0.3); c.beginPath(); c.ellipse(x, y, lang, quer, a, 0, TAU); c.stroke();
     c.beginPath();
     for (let s = -1; s < 2; s += 2) for (let i = 0; i <= 4; i++) {   // Naht: Bogen, der sich zur Mitte wölbt
       const u = (i / 4 - 0.5) * 1.5, v = s * (0.36 + 0.42 * u * u), px = x + (Math.cos(roll) * u - Math.sin(roll) * v) * r, py = y + (Math.sin(roll) * u + Math.cos(roll) * v) * r;
       if (i) c.lineTo(px, py); else c.moveTo(px, py);
     }
-    c.lineWidth = Math.max(0.9, r * 0.16); c.stroke();
+    c.lineWidth = Math.max(1, r * 0.2); c.stroke();
+    c.globalAlpha = 0.6; c.fillStyle = c2; c.beginPath(); c.arc(x - r * 0.42, y - r * 0.45, r * 0.16, 0, TAU); c.fill();
   }
   function drawShot(c, b, t) {
     if (b.n > 1 && b.form !== 'flame' && !b.solo) { b.solo = true; drawBundle(c, b, t); b.solo = false; return; }
@@ -145,7 +145,8 @@
         const a = Math.atan2(uy, ux);
         c.globalAlpha = 0.8; c.fillStyle = col; c.beginPath(); c.ellipse(x, y, r * 2.3, r * 0.8, a, 0, TAU); c.fill();
         c.globalAlpha = 1; c.fillStyle = c2; c.beginPath(); c.ellipse(x, y, r * 1.3, r * 0.35, a, 0, TAU); c.fill();
-      } else {                  // volle Kugel
+      } else if (g.gummi) drawBall(c, b, t, pr * 1.12, col, c2, Math.atan2(uy, ux), true);
+      else {                    // volle Kugel
         c.globalAlpha = 0.75; c.fillStyle = col; c.beginPath(); c.arc(x, y, pr, 0, TAU); c.fill();
         c.globalAlpha = 1; c.fillStyle = c2; c.beginPath(); c.arc(x, y, r * 0.5, 0, TAU); c.fill();
       }
@@ -161,7 +162,7 @@
         for (let i = 0; i < 6; i++) { const a = -t * 5 + ph + i * TAU / 6; c.moveTo(x + Math.cos(a) * r * 1.15, y + Math.sin(a) * r * 1.15); c.lineTo(x + Math.cos(a) * r * 1.9, y + Math.sin(a) * r * 1.9); }
         c.stroke();
       }
-      if (g.gummi) drawBall(c, b, t, pr * 1.12, col, c2, Math.atan2(uy, ux), false);
+      if (g.gummi && (g.streu || g.gewehr)) drawBall(c, b, t, pr * 1.12, col, c2, Math.atan2(uy, ux), false);
       return;
     }
     /* Projektile */
