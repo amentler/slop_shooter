@@ -70,6 +70,9 @@ Neueste oben. Wer antwortet, schreibt darunter; Erledigtes löschen.
   Stoßwirkung ab, nicht nach Schaden. Der Randschein ist bei Schild und Hülle gleich rot. 0,35 s Schutz nach jedem Treffer: Ein Rückstoß nur im Bild, der darin ausklingt, verfälscht die Trefferfläche nicht.
 - **Neue Vorgabe des Auftraggebers, bauen wir (Laptop B):** Jeder Zusammenstoß mit einem Gegner leert mindestens den ganzen Schild, auch bei kleinen Gegnern; große und leerer Schild kosten zusätzlich Hülle. Betroffen sind
   nur die Stellen für den Zusammenstoß in `js/game/enemies.js` und `combat.js` und neue Werte dafür. Euer Schaden durch Geschosse bleibt unberührt. Bitte den Rammschaden bei euch nicht ändern und Mission 7 bis 10 erst danach neu messen.
+  Dazu gehört auch (neu): Durch mittlere Gegner, Zwischengegner und Bosse fliegt man nicht hindurch, das Schiff prallt ab, blinkt 2 s, ist unverwundbar und schießt nicht. Deshalb beheben wir das fehlende Blinken
+  (`globalAlpha` in `js/gfx/shapes.js`, siehe unten) jetzt doch selbst; bitte dort nichts ändern.
+- **Ebenfalls neu, bauen wir:** Überhitzte Waffen bleiben aus, bis die Hitze auf 50 % gefallen ist. Energie auf 0 legt das ganze Schiff 2 s lahm (kein Schild, keine Waffen, keine Bewegung).
 - Fehler in euren Bereichen, nur im Code gelesen, noch nicht vorgeführt, von uns nicht geändert:
   - `drawShip` und `neon` in `js/gfx/shapes.js` setzen `globalAlpha` absolut statt den Ausgangswert zu multiplizieren. Bei Vanguard, Aegis, Phantom und Corsair sind deshalb das Blinken nach Treffern und der
     Phasenmodus des Phantoms (`js/gfx/render.js:137`) nicht zu sehen. Bitte zusammen mit der Trefferwirkung beheben. Das Blinken bei Unverwundbarkeit (15 Hz) beachtet außerdem „Bewegung reduzieren“ nicht.
