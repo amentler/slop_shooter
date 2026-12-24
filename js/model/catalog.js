@@ -46,9 +46,11 @@
   BASES.forEach(function (b) { if (!SP.has(M, b) || (M[b].from && !M[b].grund)) throw new Error('Unbekannte Basiswaffe in BASE_ORDER: ' + b); });
   const OLD = BASES.filter(function (b) { return !SP.has(T, b); }), NEW = BASES.filter(function (b) { return SP.has(T, b); });
   /* Kennung der Fusion aus genau diesen Basiswaffen (undefined = keine) */
-  const SETS = {}, setKey = function (set) { return set.slice().sort().join(); };
+  const BIT = {}, SETS = {};   // Zutaten als Bitmaske: unabhängig von der Reihenfolge und schnell
+  BASES.forEach(function (b, i) { BIT[b] = 1 << i; });
+  const setKey = function (set) { let m = 0; for (const b of set) m |= BIT[b]; return m; };
   Object.keys(M).forEach(function (id) { if (M[id].from) { const k = setKey(M[id].from); if (!SP.has(SETS, k)) SETS[k] = id; } });
-  const idOf = function (set) { const k = setKey(set); return SP.has(SETS, k) ? SETS[k] : undefined; };
+  const idOf = function (set) { return SETS[setKey(set)]; };
   const pairOf = function (a, b) { return idOf([a, b]); };
   /* Profil und Name, die eine Basiswaffe in erzeugte Fusionen einbringt (Feld kern) */
   const kern = function (b) {
@@ -154,7 +156,7 @@
       enter(set, { name: X.pre + core.name, from: set.slice(), gen: true, color: tint(core.color, ['stoss']), c2: M.stoss.color, c3: core.c3, desc: core.name + ': ' + X.tip + '.', m: m });
       return;
     }
-    const zu = Object.keys(F).filter(has), base = M.stoss.m, main = F[zu[0]];
+    const zu = Object.keys(F).filter(has), base = M.stoss.m, main = F[zu[0]], farbe = has('flamme') ? 'flamme' : zu[0];   // Feuer färbt jede Front: Violett oder Grün neben Glut ergäbe Pink oder Gold
     Object.keys(base).forEach(function (k) { m[k] = base[k]; });
     zu.forEach(function (b) {
       const q = F[b];
@@ -163,7 +165,7 @@
       Object.keys(q.min || {}).forEach(function (k) { m[k] = Math.max(m[k] || 0, q.min[k]); });
       Object.assign(m, q.setzt || {});
     });
-    enter(set, { name: zu.slice(1).reverse().map(function (b) { return F[b].pre; }).join('') + main.name, from: set.slice(), gen: true, color: zu.length > 1 ? tint(main.color, zu.slice(1)) : main.color,
+    enter(set, { name: zu.slice(1).reverse().map(function (b) { return F[b].pre; }).join('') + main.name, from: set.slice(), gen: true, color: zu.length > 1 ? tint(F[farbe].color, zu.filter(function (b) { return b !== farbe; })) : main.color,
       c2: '#ffffff', c3: has('flamme') ? M.flamme.c3 : M.stoss.c3, desc: 'Stoßwelle: ' + zu.map(function (b) { return F[b].tip; }).join('; ') + '.', m: m });
   };
   const make = function (set) {
@@ -282,8 +284,7 @@
   /* Herstellungswege einer Fusion: Liste von Zutaten-Paaren [Waffe, Waffe] (eine Kopie – der Aufrufer darf sie ändern). */
   SP.fusionRoutes = function (id) { return SP.has(ROUTES, id) ? ROUTES[id].map(function (r) { return r.slice(); }) : []; };
   /* Zutaten als Bitmaske. norm: Licht zählt als Laser; der Energiestrahl geht im Laser und neben Feuer im Flammenwerfer auf. */
-  const BIT = {}, MASK = {}, BYMASK = {};
-  BASES.forEach(function (b, i) { BIT[b] = 1 << i; });
+  const MASK = {}, BYMASK = {}, BITS = [];   // BITS = MASK in der Reihenfolge von ALL
   const norm = function (m) {
     if (m & BIT.licht) m = m & ~BIT.licht | BIT.laser;
     if (m & BIT.strahl && (m & BIT.laser || (m & BIT.flamme && m & ~(BIT.flamme | BIT.strahl)))) m &= ~BIT.strahl;
@@ -303,9 +304,12 @@
   };
   /* Alle Waffen, die in der Waffe id aufgehen können (Zutat auf irgendeinem Weg) */
   const ALL = Object.keys(M);
+  ALL.forEach(function (a) { BITS.push(MASK[a]); });
   SP.partsOf = function (id) {
-    const m = norm(MASK[id]);
-    return M[id].from ? ALL.filter(function (a) { return a !== id && norm(MASK[a] | m) === m; }) : [];
+    if (!M[id].from) return [];
+    const m = norm(MASK[id]), weit = ~(m | BIT.licht | BIT.strahl), out = [];   // weit = Zutaten, die sicher nicht darin aufgehen
+    for (let i = 0; i < ALL.length; i++) if (!(BITS[i] & weit) && ALL[i] !== id && norm(BITS[i] | m) === m) out.push(ALL[i]);
+    return out;
   };
 
   /* Raketen gibt es nicht mehr. Waffen aus alten Spielständen werden umgewandelt: der Raketenwerfer in die Fusion aus

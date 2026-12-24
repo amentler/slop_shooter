@@ -7,7 +7,7 @@
   /* Bogen im Abstand r: anteil = Teil der Öffnung (die Kante läuft an den Enden aus), wog = Ausschlag, art = Form des Randes */
   function bogen(c, f, a, r, anteil, wog, t) {
     if (r < 2) return;
-    const s = f.arc * anteil / 2, n = Math.max(6, Math.min(40, Math.ceil(r * s / 6))), voll = f.arc > 6.2 && anteil >= 1;
+    const s = f.arc * anteil / 2, n = Math.max(6, Math.ceil(s * 8), Math.min(40, Math.ceil(r * s / 6))), voll = f.arc > 6.2 && anteil >= 1;
     c.beginPath();
     for (let i = 0; i <= n; i++) {
       const u = i / n * 2 - 1, w = a + u * s, q = r + (wog ? wog(i, u, t) : 0);
@@ -21,15 +21,17 @@
   function drawFront(c, f, t, a, k0) {
     const g = f.tg, k = f.r / f.R, z = f.z || KS, ring = f.ring, bunt = f.symbol, ende = f.out ? Math.max(0, 1 - f.out / 0.16) : 1;
     const al = k0 * ende * (k < 0.55 ? 1 : 1 - 0.62 * (k - 0.55) / 0.45), dick = (ring ? 0.6 : 1) * z * (1.15 - 0.45 * k) * (g.kanone && !ring ? 0.75 : 1) * (f.tier ? 1.35 : 1), v = f.arc > 6.2 ? 1 : 0.94;
-    const amp = z * (1.5 + 2.5 * k), ph = f.ph || 0;
+    const amp = z * (1.5 + 2.5 * k) * (bunt === undefined ? 1 : 0.55), ph = f.ph || 0;
     const wog = ring ? null : g.flamme ? function (i) { return amp * 1.5 * Math.sin(i * 2.3 + t * 26 + ph); } : g.blitz ? function (i) { return amp * 1.4 * (i % 2 ? 1 : -1) * Math.abs(Math.sin(i * 12.9 + (t * 22 | 0) * 7.7)); } : g.welle ? function (i, u) { return amp * 2 * Math.sin(u * 9 + t * 14); } : null;
     if (al > 0.01) {
-      c.lineCap = 'round'; c.lineJoin = 'round'; c.strokeStyle = f.color;
-      c.globalAlpha = al * 0.16; c.lineWidth = 15 * dick; bogen(c, f, a, f.r - 4 * z, v, null, t);
-      c.globalAlpha = al * 0.75; c.lineWidth = 5 * dick; bogen(c, f, a, f.r, v, wog, t);
-      if (!ring) { c.globalAlpha = al * 0.42; c.lineWidth = 2.4 * dick; bogen(c, f, a, f.r - 11 * z, v * 0.86, wog, t + 0.1); }
-      if (!ring && !g.kanone) { c.globalAlpha = al * 0.24; c.lineWidth = 1.6 * dick; bogen(c, f, a, f.r - 21 * z, v * 0.7, null, t); }
-      c.strokeStyle = f.c2; c.globalAlpha = al * 0.95; c.lineWidth = 1.7 * dick; bogen(c, f, a, f.r + 0.8 * z, f.arc > 6.2 ? 1 : 0.8, wog, t);
+      const ganz = f.arc > 6.2;
+      c.lineCap = 'butt'; c.lineJoin = 'round'; c.strokeStyle = f.color;
+      if (!ring) { c.globalAlpha = al * 0.13; c.lineWidth = 26 * dick; bogen(c, f, a, f.r - 13 * z, ganz ? 1 : v * 0.92, null, t); }   // Druckkörper hinter der Kante
+      c.globalAlpha = al * 0.2; c.lineWidth = 15 * dick; bogen(c, f, a, f.r - 5 * z, v, null, t); c.lineCap = 'round';
+      c.globalAlpha = al * 0.8; c.lineWidth = 6.5 * dick; bogen(c, f, a, f.r, v, wog, t);
+      if (!ring) { c.globalAlpha = al * 0.42; c.lineWidth = 2.4 * dick; bogen(c, f, a, f.r - 11 * z, ganz ? 1 : v * 0.86, wog, t + 0.1); }
+      if (!ring && !g.kanone) { c.globalAlpha = al * 0.24; c.lineWidth = 1.6 * dick; bogen(c, f, a, f.r - 21 * z, ganz ? 1 : v * 0.7, null, t); }
+      c.strokeStyle = f.c2; c.globalAlpha = al * 0.95; c.lineWidth = 2.1 * dick; bogen(c, f, a, f.r + 0.8 * z, ganz ? 1 : 0.8, wog, t);
     }
     if (ring && !bunt) { c.globalAlpha = 1; return; }
     const s = f.arc / 2, r = f.r;

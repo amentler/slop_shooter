@@ -150,7 +150,7 @@ Neu angesetzt für 1,5 Versuche und nach der Vorgabe „viel billiger" (gebaut s
 
 | Stoffe | Formgeber | Wirkungen |
 |---|---|---|
-| Licht 1 000 · Feuer 1 500 · Eis 1 500 · Blitz 1 500 | Energieblase 500 · Energiestrahl 1 500 · Schnellfeuer 1 200 | Streulauf 1 200 · Scharfschützengewehr 1 200 · Wellenlauf 1 500 · Suchdrohnen 2 000 · Marker 1 500 · Kanone 2 000 |
+| Licht 1 000 · Feuer 1 500 · Eis 1 500 · Blitz 1 500 | Energieblase 500 · Energiestrahl 1 500 · Schnellfeuer 1 200 | Streulauf 1 200 · Scharfschützengewehr 1 200 · Pendellauf 1 500 · Suchdrohnen 2 000 · Marker 1 500 · Kanone 2 000 |
 
 Mittel 1 400. **Höhere Stufen direkt kaufen** (neu, Vorschlag): Preis(n) = Preis(1) × 1,7^(n−1). Der Händler führt Stufen
 bis H = **Mission − 1** (mindestens 1, höchstens 8; Mission = höchste freigeschaltete), damit die fehlende Hälfte eines Paars immer

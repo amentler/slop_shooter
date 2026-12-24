@@ -493,16 +493,19 @@ Geräte liegen als Gegenstände im Lager und stecken in Fassungen am Schiff. Ein
 | Energieblase | Träger | Startwaffe: eine große, kräftige Kugel pro Sekunde, geradeaus | 500 | Start |
 | Schnellfeuer | Träger | fast doppelte Frequenz, schwächere Treffer | 1 200 | Start |
 | Energiestrahl | Träger | Dauerstrahl, endet am ersten Gegner | 1 500 | nach Mission 1 |
+| Stoßwelle | Träger | breite Druckfront, trifft alles davor einmal, stark, aber kurze Reichweite | 1 500 | nach Mission 1 |
 | Feuer | Rohstoff | macht Schüsse brennend und explosiv | 500 | Start |
 | Elektro | Rohstoff | springt auf weitere Gegner über, hält kurz fest | 500 | Start |
 | Licht | Rohstoff | lässt Schüsse durchdringen | 500 | Start |
 | Eis | Rohstoff | bremst und friert ein | 500 | nach Mission 1 |
 | Scharfschützengewehr | Formgeber | zielt selbst, durchschlägt | 1 200 | Start |
 | Streulauf | Formgeber | Fächer | 1 200 | Start |
-| Wellenlauf | Formgeber | Schlangenlinien | 1 500 | Start |
+| Pendellauf | Formgeber | Schlangenlinien | 1 500 | Start |
 | Kanone | Formgeber | lädt auf, wird von Hand ausgelöst | 2 000 | Start |
 | Suchdrohnen | Formgeber | Geschosse suchen ihr Ziel selbst | 2 000 | nach Mission 1 |
 
+- [A] Die Stoßwelle deckt einen ganzen Bereich ab, ist recht stark und reicht nur begrenzt weit. [V] Reichweite gut ein Drittel des Bildes, jeder Gegner wird je Welle einmal getroffen, kleine werden zurückgeworfen. Mit Feuer, Eis, Elektro und Licht entstehen Feuerwalze, Frost-, Impuls- und Blendwelle; mit der Kanone eine bildschirmbreite Schockwelle; mit Energieblase und Energiestrahl lösen Treffer Ringwellen aus.
+- [V] Der Pendellauf hieß früher Wellenlauf; so ist er nicht mit der Stoßwelle zu verwechseln.
 - [A] Elektro + Energieblase ergibt einen Elektroschuss, der sofort auf einen weiteren Gegner überspringt und sein Ziel kurz festhält. [V] 0,6 s; Bosse bremst er nur 0,25 s, dann 5 s nicht wieder.
 - [A] Feuer + Energiestrahl ergibt den Flammenwerfer, Feuer + Energieblase eine ungesteuerte Rakete (Brandrakete) mit Explosion und Brand. [V] Raketen sind keine Basiswaffe.
 - [V] Licht + Energiestrahl ergibt den Laser. Eis friert Gegner ein (beim zweiten Treffer der Frostkugel), Bosse nie.
@@ -545,7 +548,7 @@ Geräte liegen als Gegenstände im Lager und stecken in Fassungen am Schiff. Ein
 - [V] Haben beide Zutaten dieselbe Stufe, hat das Ergebnis sie auch und kostet nichts. Die Startwaffe lässt sich mit jeder anderen Grundwaffe fusionieren.
 - [A] Eine Waffe aus drei Zutaten lässt sich mit einer vierten kombinieren; Such-Explosivgeschosse + Streulauf ergeben mehrere suchende Raketen im Fächer. [V] Jeder Weg zu denselben Zutaten ergibt dieselbe Waffe. Mehr als vier gehen nicht, zwei Rohstoffe in einer Waffe auch nicht (Ausnahme: Licht und Feuer, etwa im Hitzestrahl). Vierer sind „Eigene Funde": nie im Rezeptangebot, getrennt gezählt, einmal entdeckt dauerhaft beim Händler baubar.
 - [V] Von einer Salve fliegen höchstens neun Geschosse, bei mehr trägt jedes entsprechend mehr Schaden. Eine einzelne Ladung einer Superwaffe überhitzt das Schiff nie.
-- [V] Gebaut sind 425 Waffen: 12 Basiswaffen, 187 Zweier- und Dreifach-Fusionen und 226 Vierer. Die häufigsten Zweier und Dreier sind von Hand festgelegt, die übrigen entstehen nach Regeln. Namen und Werte stehen in `js/data/weapons.js`.
+- [V] Gebaut sind 914 Waffen: 13 Basiswaffen, der Rest Fusionen aus zwei bis vier davon. Die häufigsten Zweier und Dreier sind von Hand festgelegt, die übrigen entstehen nach Regeln. Namen und Werte stehen in `js/data/weapons.js`.
 
 ### Superwaffen
 
@@ -568,7 +571,7 @@ Gebaut ist eine erste Fassung mit Rohstoffen, Trägern und Formgebern (oben). Mi
 |---|---|
 | Stoffe | Licht, Feuer, Eis, Blitz |
 | Formgeber | Energieblase, Energiestrahl, Schnellfeuer |
-| Wirkungen | Streulauf, Scharfschützengewehr, Wellenlauf, Suchdrohnen, Marker, Kanone |
+| Wirkungen | Streulauf, Scharfschützengewehr, Pendellauf, Suchdrohnen, Marker, Kanone |
 
 ### Rezepte
 

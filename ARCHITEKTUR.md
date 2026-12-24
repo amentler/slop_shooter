@@ -116,6 +116,7 @@ Reihenfolge = Ladereihenfolge in `index.html`. Eine Datei darf **beim Laden** nu
 | `js/gfx/ship-art.js`, `js/gfx/skills.js` | Gestalt der weiteren Schiffe; Darstellung der neuen Fähigkeiten. | Schiffe |
 | `js/gfx/enemies.js` | Gegner und Bosse zeichnen; Zusatzzeichnung je Typ in `gfx.ENEMY_DRAW` (U6). | Gegner |
 | `js/game/core.js` | Missionszustand, Start/Stopp/Pause, Bildschleife, Eingabe, Zeitraffer, Testgelände-Einstellungen. | Kern |
+| `js/game/fronts.js`, `js/gfx/fronts.js` | Stoßwellen (Form `front`, `S.fronts`) und Ringwellen beim Einschlag: Ablauf und Zeichnung. | Waffen |
 | `js/game/states.js` | Zustände der Gegner durch Eis und Elektro, Kettensprung, rohe Stoffe am Schiff. | Waffen |
 | `js/game/combat.js` | Schaden, Abschuss, Zielen, Feuern, Geschosse, Strahlen, aufladende Waffen. | Waffen |
 | `js/game/player.js` (U3) | Spieler: Flug, Energie, Hitze, Treffer am Schiff (`hurt`), `refreshStats`. | Schiffe |

@@ -426,7 +426,7 @@ Stand 23.12.2026. Vorgabe des Auftraggebers: Gegner und Endgegner sollen sich de
 | Leviathan | gegliederter Wal, tiefblau | schwimmt Bögen, der Leib versperrt den Raum | Sonarring mit Lücke, schwenkender Maulstrahl, Plasmakugeln; Licht läuft vorher zum Maul | Glieder brechen auf | Breitbandstrahl 3, Plasma-Repetierer 3 |
 | Arachne | kleiner gestreifter Leib auf acht Beinen, gelb | huscht ruckweise | Netz aus Knoten und Fäden (Knoten zerschießen löst den Faden), Scharfschuss mit Ziellinie | verliert Beine | Präzisionsschuss 4, Hitzestrahl 4 |
 | Matriarchin | Blütenkelch, magenta | dreht sich, öffnet und schließt | zu: unverwundbar, Brut und Vorhang; offen: Spiralarme, Feuerstoß, Suchschwarm | 6, 4, 2 Blätter; schließt am Ende nicht mehr | Feuersturm 5, Drohnenschwarm 5 |
-| Erebos | schwarzer Kern in drei gegenläufigen Ringen, rot | langsam | Lücken richten sich aus, dann Sonnenlanze; Geschossarme, Wände, Nova | Ringbögen brechen weg | Sonnenlanze 6, Nova-Salve 6 |
+| Erebos | schwarzer Kern in drei gegenläufigen Ringen, rot | langsam | Lücken richten sich aus, dann Sonnenlanze; Geschossarme, Wände, Nova; jede dritte Nova ist eine angekündigte Schockwelle | Ringbögen brechen weg | Sonnenlanze 6, Nova-Salve 6, Schockwelle 6 |
 
 - Bewegung: Bosse folgen ihrer Bahn mit `enter` und `glide` (`js/game/bosses.js`). Die Bahnzeit `e.w` beginnt am Ende des Einflugs. Nie `e.x` direkt aus einer Zeitformel setzen; der Selbsttest K (`js/tests/bossbahn.js`) meldet jeden Sprung von Rumpf und Bauteilen.
 
