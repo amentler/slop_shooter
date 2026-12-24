@@ -67,19 +67,19 @@
   };
 
   /* ---------- WebGL ---------- */
-  const VS = 'attribute vec2 p;attribute vec2 l;attribute vec4 f;attribute vec2 k;uniform vec4 m;varying vec2 vl;varying vec4 vf;varying vec2 vk;void main(){vl=l;vf=f;vk=k;gl_Position=vec4(p*m.xy+m.zw,0.,1.);}';
+  const VS = 'attribute vec2 p;attribute vec2 l;attribute vec4 f;attribute vec2 k;uniform vec4 m;uniform vec2 v;varying vec2 vl;varying vec4 vf;varying vec3 vk;void main(){float z=step(15.5,k.x),q=k.x-16.*z,o=step(7.5,q);vl=l;vf=vec4(f.rgb,f.a*max(o,v.x));vk=vec3(q-8.*o,k.y,max(o,z*v.y));gl_Position=vec4(p*m.xy+m.zw,0.,1.);}';
   /* k.x: 0 = weiche Scheibe (Verlauf wie in L.bild) · 1 = Strich oder Fläche, l = halbe Breite und Abstand von der Mitte in Bildpunkten ·
      2 = Ring, l = Abstand in Bildpunkten, k.y = Radius, Stärke in den Nachkommastellen von k.x (halbe Breite / 1000) · 3 = volle
      Ellipse, k.y = kleiner Halbmesser in Bildpunkten · 4 = Bild, l = Ort im Atlas, k.y = Anteil, um den es zur Farbe hin gefärbt
      wird · 5 = Ellipsenrand, wie 2, k.y = beide Halbmesser · 6 = Muster (Kachel von 96 Punkten, Ort im Atlas in Rot und Grün).
-     Dazu 8, wenn das Stück deckt statt zu leuchten, oder 16, wenn es leuchtet und dabei ein wenig deckt (v.y, siehe deckeln).
+     Dazu 8, wenn das Stück deckt statt zu leuchten, oder 16, wenn es leuchtet und dabei ein wenig deckt (v.y, siehe deckeln); das löst der Eckenteil auf (vk.z = Deckung).
      v.x = Helligkeit des Leuchtenden: beim zweiten Zeichnen über dem Bloom ist das meiste davon schon da. */
-  const FS = 'precision highp float;varying vec2 vl;varying vec4 vf;varying vec2 vk;uniform sampler2D a;uniform vec2 s,v;void main(){float z=step(15.5,vk.x),k=vk.x-16.*z,o=step(7.5,k),d=length(vl),q;k-=8.*o;float h=max(o,z*v.y),i=max(o,v.x);' +
-    'if(k>3.5&&k<4.5){vec4 t=texture2D(a,vl);gl_FragColor=vec4(mix(t.rgb,vf.rgb*t.a,vk.y)*vf.a,t.a*vf.a*h)*i;return;}' +
+  const FS = 'precision highp float;varying vec2 vl;varying vec4 vf;varying vec3 vk;uniform sampler2D a;uniform vec2 s;void main(){float k=vk.x,d=length(vl),q;' +
+    'if(k>3.5&&k<4.5){vec4 t=texture2D(a,vl);gl_FragColor=vec4(mix(t.rgb,vf.rgb*t.a,vk.y)*vf.a,t.a*vf.a*vk.z);return;}' +
     'if(k>5.95){vec2 y=clamp(fract(vl/96.)*96.,.5,95.5);gl_FragColor=texture2D(a,(floor(vf.xy*255.+.5)*16.+y)*s)*vf.a;return;}' +
     'if(k<.5)q=d<.4?1.-d*1.3725:max(0.,(1.-d)*.7516);else if(k<1.5)q=clamp(vl.x-abs(vl.y)+.5,0.,1.);else if(k<2.9)q=clamp((k-2.)*1000.-abs(d-vk.y)+.5,0.,1.);else if(k<3.5)q=clamp((1.-d)*vk.y+.5,0.,1.);' +
     'else{float y=floor(vk.y/1024.+.0002),x=vk.y-y*1024.;vec2 e=vec2(max(x,1.),max(y,1.))/4.,w=vl/e;float g=length(w);q=clamp((k-5.)*1000.-abs(g*(g-1.)/max(length(w/e),.0001))+.5,0.,1.);}' +
-    'q*=vf.a*i;gl_FragColor=vec4(vf.rgb*q,q*h);}';
+    'q*=vf.a;gl_FragColor=vec4(vf.rgb*q,q*vk.z);}';
   const VQ = 'attribute vec2 p;varying vec2 t;void main(){t=p*.5+.5;gl_Position=vec4(p,0.,1.);}';
   const HF = 'precision mediump float;varying vec2 t;uniform sampler2D a,b,c,d;uniform vec4 w;uniform vec2 s;uniform float h;uniform vec4 o;uniform float j;';
   const FM = HF + 'void main(){vec4 g=texture2D(b,t);gl_FragColor=vec4(texture2D(a,vec2(t.x,1.-t.y)).rgb*(1.-g.a)+g.rgb,1.);}';   // Szene + Schicht = was der Spieler sieht
@@ -596,7 +596,7 @@
     tex(0, z0.t); tex(1, T.ziel[1].t); tex(2, T.ziel[2].t); tex(3, T.ziel[3].t);
     g.uniform1f(P.e.u, L.kulisse ? 1 : 0); if (L.kulisse) tex(4, L.kulisse); L.kulisse = null;
     voll(null);
-    if (zv > 0) stuecke(m, zv, T.atlas, '', SP.GLANZ.vorn);   // liegt noch im Puffer: nur ein weiterer Zug
+    if (zv > 0 && (bloom || hell > 0)) stuecke(m, zv, T.atlas, '', SP.GLANZ.vorn);   // liegt noch im Puffer: nur ein weiterer Zug
     L.letzte = gesamt; gesamt = 0; hell = 0; DIM[4] = 0;
     return true;
   };
