@@ -13,14 +13,14 @@
   SP.MAX_SLOTS = 5;   // höchste Zahl an Waffenplätzen; jedes Schiff legt seine eigene Zahl fest (slots)
   SP.CO_SLOT = SP.MAX_SLOTS;   // Index des Co-Pilot-Waffenplatzes in save.slots (hinter den Waffenplätzen)
   SP.ATTRS = [
-    { id: 'hull',   name: 'Hülle',              per: 0.08, unit: '+8 % Hüllenpunkte' },
-    { id: 'shield', name: 'Schild',             per: 0.08, unit: '+8 % Schildpunkte' },
-    { id: 'speed',  name: 'Geschwindigkeit',    per: 0.04, unit: 'bis +4 % Tempo' },
-    { id: 'agile',  name: 'Wendigkeit',         per: 0.15, unit: 'bis +15 % Wendigkeit', note: 'das Schiff beschleunigt und bremst schneller' },
-    { id: 'regen', name: 'Schildregeneration', per: 0.10, unit: '+10 % Regeneration' },
-    { id: 'cd',     name: 'Skill-Abklingzeit',  per: 0.04, unit: '−4 % Abklingzeit' },
-    { id: 'cool',   name: 'Kühlung',            per: 0.10, unit: '+10 % Wärmeabfuhr' },
-    { id: 'energy', name: 'Energie',            per: 0.08, unit: '+8 % Energieerzeugung' }
+    { id: 'hull',   name: 'Hull',              per: 0.08, unit: '+8% hull points' },
+    { id: 'shield', name: 'Shield',             per: 0.08, unit: '+8% shield points' },
+    { id: 'speed',  name: 'Speed',    per: 0.04, unit: 'up to +4% speed' },
+    { id: 'agile',  name: 'Agility',         per: 0.15, unit: 'up to +15% agility', note: 'the ship accelerates and brakes faster' },
+    { id: 'regen', name: 'Shield Regen', per: 0.10, unit: '+10% regeneration' },
+    { id: 'cd',     name: 'Ability Cooldown',  per: 0.04, unit: '−4% cooldown' },
+    { id: 'cool',   name: 'Cooling',            per: 0.10, unit: '+10% heat removal' },
+    { id: 'energy', name: 'Energy',            per: 0.08, unit: '+8% energy output' }
   ];
   /* Wendigkeit teilt die Beschleunigungs- und Bremszeit des Schiffs (Tasten und Ziehen): Faktor = (Grundwert + Manöverdüse) ×
      (1 + Attribut), höchstens AGILE_MAX. Das Schiff nähert sich seiner Sollgeschwindigkeit nur an, es schießt nie darüber hinaus. */
@@ -45,14 +45,14 @@
   /* Namen und Preise der Zusatzgeräte aus der Zeit vor den Fassungen (1. und 2. Platz je Art): nur noch für die Erstattung
      von Geräten, die ein Schiff nicht mehr tragen kann (js/model/refund.js). */
   SP.EQUIP = {
-    boost:   { name: 'Booster',          price: [2500, 5000], names: ['Schubdüse', 'Manöverdüse'] },
-    shield:  { name: 'Schildgenerator',  price: [3000, 6000], names: ['Kapazitätsgenerator', 'Schnelllader'] },
-    gen:     { name: 'Energiegenerator', price: [2500, 5000] },
-    armor:   { name: 'Panzerplatte',     price: [3000, 6000] },
-    cooler:  { name: 'Kühler',           price: [3000, 6000] },
-    repair:  { name: 'Reparaturmodul',   price: [4000] },
-    tractor: { name: 'Traktorstrahl',    price: [2000] },
-    copilot: { name: 'Co-Pilot-Sitz',    price: [15000] }
+    boost:   { name: 'Booster',          price: [2500, 5000], names: ['Thruster', 'Maneuvering Jet'] },
+    shield:  { name: 'Shield Generator',  price: [3000, 6000], names: ['Capacity Generator', 'Fast Charger'] },
+    gen:     { name: 'Energy Generator', price: [2500, 5000] },
+    armor:   { name: 'Armor Plate',     price: [3000, 6000] },
+    cooler:  { name: 'Cooler',           price: [3000, 6000] },
+    repair:  { name: 'Repair Module',   price: [4000] },
+    tractor: { name: 'Tractor Beam',    price: [2000] },
+    copilot: { name: 'Co-Pilot Seat',    price: [15000] }
   };
   /* Arten von Zusatzgeräten in fester Reihenfolge und das Feld in SHIPS, das die Zahl der Plätze je Art nennt. */
   SP.EQ_KINDS = ['boost', 'shield', 'gen', 'armor', 'cooler', 'repair', 'tractor', 'copilot'];
@@ -210,8 +210,8 @@
      (höchstens WUP_MAX je Art und Waffe). Sie lassen sich wieder ausbauen. */
   SP.WUP_MAX = 10;
   SP.WUP = {
-    rate: { name: 'Feuerrate-Upgrade', short: 'Feuerrate', per: 0.15, heat: 0.05, heat3: 0.0034, color: '#ffe066', sym: 'F', desc: '+15 % Schussfrequenz für eine Waffe – und noch deutlich mehr Hitze.' },
-    crit: { name: 'Krit-Upgrade', short: 'Krit', per: 0.04, color: '#ff6ad5', sym: 'K', desc: '+4 % Chance auf kritische Treffer (doppelter Schaden) für eine Waffe.' }
+    rate: { name: 'Fire Rate Upgrade', short: 'Fire Rate', per: 0.15, heat: 0.05, heat3: 0.0034, color: '#ffe066', sym: 'F', desc: '+15% rate of fire for one weapon – and a lot more heat.' },
+    crit: { name: 'Crit Upgrade', short: 'Crit', per: 0.04, color: '#ff6ad5', sym: 'C', desc: '+4% chance of critical hits (double damage) for one weapon.' }
   };
   SP.HEAT_RESUME = 70;
   SP.HEAT_LADUNG = 90;   // höchste Hitze einer einzelnen Ladung (Superwaffen)
@@ -238,30 +238,30 @@
      Geld und weniger Objekte im Bild; der Rest behält seinen Wert).
      kinds: Aussehen nach dem Wert des einzelnen Objekts (min = ab diesem Wert), r = Radius im Flug. */
   SP.COINS = { round: 5, per: 12, most: 5, thin: 6, thinMax: 40, boss: 14, bossCore: 0.5, max: 40, brood: 1, margin: 8, kinds: [
-    { id: 'klein',    name: 'Kleine Münze',   min: 0,      r: 3.6, color: '#e0a868' },
-    { id: 'muenze',   name: 'Münze',          min: 100,    r: 4.8, color: '#ffd84d' },
-    { id: 'gold',     name: 'Goldmünze',      min: 500,    r: 6.4, color: '#ffb020' },
-    { id: 'kristall', name: 'Kristall',       min: 2500,   r: 7.5, color: '#5de8ff' },
-    { id: 'gross',    name: 'Großer Kristall', min: 10000, r: 10,  color: '#c58cff' },
-    { id: 'kern',     name: 'Sternkern',      min: 100000, r: 13,  color: '#fff6d8' }
+    { id: 'klein',    name: 'Small Coin',   min: 0,      r: 3.6, color: '#e0a868' },
+    { id: 'muenze',   name: 'Coin',          min: 100,    r: 4.8, color: '#ffd84d' },
+    { id: 'gold',     name: 'Gold Coin',      min: 500,    r: 6.4, color: '#ffb020' },
+    { id: 'kristall', name: 'Crystal',       min: 2500,   r: 7.5, color: '#5de8ff' },
+    { id: 'gross',    name: 'Large Crystal', min: 10000, r: 10,  color: '#c58cff' },
+    { id: 'kern',     name: 'Star Core',      min: 100000, r: 13,  color: '#fff6d8' }
   ] };
   SP.coinKind = function (v) { const k = SP.COINS.kinds; let i = k.length - 1; while (i > 0 && v < k[i].min) i--; return i; };   // Index in COINS.kinds
 
   SP.DROP_PTS = 2;            // Attributpunkte je eingesammeltem Attribut-Drop (eine Stufe = ATTR_PTS)
   SP.WING_MAX = 4;
   SP.PICKUPS = {
-    rate:    { name: 'Feuerrate-Upgrade',  sym: 'F', color: '#ffe066', item: 'rate',   w: 3 },
-    crit:    { name: 'Krit-Upgrade',       sym: 'K', color: '#ff6ad5', item: 'crit',   w: 2 },
-    speed:   { name: 'Tempo +',            sym: 'T', color: '#7dffb0', attr: 'speed',  w: 2 },
-    agile:   { name: 'Wendigkeit +',       sym: 'A', color: '#c8ff4d', attr: 'agile',  w: 2 },
-    cd:      { name: 'Skill-Abklingzeit −', sym: 'C', color: '#c9a6ff', attr: 'cd',     w: 2 },
-    shield:  { name: 'Schild +',           sym: 'S', color: '#4dd8ff', attr: 'shield', w: 3 },
-    regen:   { name: 'Schildregeneration +', sym: 'G', color: '#8fb8ff', attr: 'regen', w: 2 },
-    hull:    { name: 'Hülle +',            sym: 'P', color: '#ffd27a', attr: 'hull',   w: 2 },
-    cool:    { name: 'Kühlung +',          sym: 'H', color: '#7df9ff', attr: 'cool',   w: 2 },
-    energy:  { name: 'Energie +',          sym: 'E', color: '#b98cff', attr: 'energy', w: 2 },
+    rate:    { name: 'Fire Rate Upgrade',  sym: 'F', color: '#ffe066', item: 'rate',   w: 3 },
+    crit:    { name: 'Crit Upgrade',       sym: 'C', color: '#ff6ad5', item: 'crit',   w: 2 },
+    speed:   { name: 'Speed +',            sym: 'V', color: '#7dffb0', attr: 'speed',  w: 2 },
+    agile:   { name: 'Agility +',       sym: 'A', color: '#c8ff4d', attr: 'agile',  w: 2 },
+    cd:      { name: 'Ability Cooldown −', sym: 'D', color: '#c9a6ff', attr: 'cd',     w: 2 },
+    shield:  { name: 'Shield +',           sym: 'S', color: '#4dd8ff', attr: 'shield', w: 3 },
+    regen:   { name: 'Shield Regen +', sym: 'G', color: '#8fb8ff', attr: 'regen', w: 2 },
+    hull:    { name: 'Hull +',            sym: 'H', color: '#ffd27a', attr: 'hull',   w: 2 },
+    cool:    { name: 'Cooling +',          sym: 'T', color: '#7df9ff', attr: 'cool',   w: 2 },
+    energy:  { name: 'Energy +',          sym: 'E', color: '#b98cff', attr: 'energy', w: 2 },
     wing:    { name: 'Wingman',            sym: 'W', color: '#ffb03d', w: 1 },
-    reflekt: { name: 'Reflexionsschild',   sym: 'R', color: '#9dffea', w: 2, per: 8 }
+    reflekt: { name: 'Reflect Shield',   sym: 'R', color: '#9dffea', w: 2, per: 8 }
   };
   /* Waffen-Drops: chance = Anteil an allen Drops; der erste Drop jedes Flugs ist immer eine Waffe – auch wer verliert, bringt
      etwas zum Kombinieren mit. lvl = Stufenverteilung je Mission (Zeile 1 = Mission 1): Gewichte für

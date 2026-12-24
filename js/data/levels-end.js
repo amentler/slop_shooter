@@ -11,7 +11,7 @@
      takt { per }: Herzschlag der Mission alle per Sekunden; an ihm hängen hub-Plattformen, Tore, Zahnlinge und Kronos.
      tor { spalten, speed }: Wand über das ganze Feld mit einer Lücke, die bei jedem Schlag zur nächsten Spalte springt.
      plattform mit hub: springt bei jedem Schlag um hub zur Seite und beim nächsten zurück. */
-  Object.assign(SP.TERRAIN.warn, { renner: 'VERFOLGER', biss: 'BISS VON UNTEN', takt: '', tor: 'TAKTTOR' });
+  Object.assign(SP.TERRAIN.warn, { renner: 'PURSUERS', biss: 'BITE FROM BELOW', takt: '', tor: 'TIMED GATE' });
   Object.assign(SP.TERRAIN, {
     renner: { warn: 1.2, v: 200, wende: 0.3, halb: 20, abstand: 90 },
     biss: { warn: 1.8, dur: 0.45, dmg: 15, tief: 26 },
@@ -22,11 +22,11 @@
   /* ---------- Neue Gegner ---------- */
   Object.assign(SP.ENEMIES, {
     /* Hetzer: kommt von hinten am Rand entlang, hält neben dem Schiff mit, schießt zweimal quer und setzt sich dann vor es. */
-    hetzer: { name: 'Hetzer', hp: 24, r: 15, speed: 150, ai: 'hetz', credits: 20, color: '#ff8a5a', gun: { every: 1.7, speed: 190, dmg: 11 }, salven: 2 },
+    hetzer: { name: 'Harrier', hp: 24, r: 15, speed: 150, ai: 'hetz', credits: 20, color: '#ff8a5a', gun: { every: 1.7, speed: 190, dmg: 11 }, salven: 2 },
     /* Zahnling: steht still und springt nur beim Taktschlag; nach dem Sprung ein gezielter Schuss. */
-    zahnling: { name: 'Zahnling', hp: 30, r: 16, speed: 60, ai: 'tick', credits: 18, color: '#7fd8c8', gun: { speed: 160, dmg: 12 }, sprung: 74 },
+    zahnling: { name: 'Toothling', hp: 30, r: 16, speed: 60, ai: 'tick', credits: 18, color: '#7fd8c8', gun: { speed: 160, dmg: 12 }, sprung: 74 },
     /* Welpe: Begleiter von Fenris (bosses-end.js) */
-    welpe: { name: 'Welpe', hp: 60, r: 17, speed: 120, ai: 'welpe', credits: 40, color: '#ff9a6a', gun: { every: 2.4, speed: 170, dmg: 11 } }
+    welpe: { name: 'Whelp', hp: 60, r: 17, speed: 120, ai: 'welpe', credits: 40, color: '#ff9a6a', gun: { every: 2.4, speed: 170, dmg: 11 } }
   });
   A.mount.hetzer = [0, 0]; A.mount.zahnling = [0, 0]; A.mount.welpe = [0, 8];
 
@@ -50,12 +50,12 @@
     {
       /* Bogen: zwei einzelne Überholer zum Lernen – das ganze Rudel – der erste Biss vom unteren Rand – mitten durch den Konvoi,
          Verfolger im Gang – Hetzer von beiden Seiten – Fenris, der selbst überholt. */
-      id: 'treibjagd', name: 'Treibjagd', boss: 'fenris', tint: '#ffc46b', muenzrand: true,
-      desc: 'Mit dem Schlüssel zum Herzwerk an Bord bist du die Beute. Die Meute kommt von hinten, und an ihrer Spitze jagt Fenris.',
+      id: 'treibjagd', name: 'The Hunt', boss: 'fenris', tint: '#ffc46b', muenzrand: true,
+      desc: 'With the key to the Heartworks on board, you are the prey. The pack comes from behind, and Fenris leads the chase.',
       hpMul: 10, dmgMul: 21, bossDmg: 0.37, creditMul: 124, reward: 218000, first: 273000, druck: { every: 4.2, boss: 7, art: ['jagd', 'flanke', 'peilung'] },
       stages: [
         {
-          name: 'Aufbruch', welt: 0, guard: { type: 'jaeger', name: 'Leithund', arm: 'drachen:8', hp: 6500, cr: 27000, way: 'acht', call: 'hetzer', every: 6 },
+          name: 'Departure', welt: 0, guard: { type: 'jaeger', name: 'Lead Hound', arm: 'drachen:8', hp: 6500, cr: 27000, way: 'acht', call: 'hetzer', every: 6 },
           terrain: [
             { kind: 'renner', t: 6, type: 'drone', n: 2, every: 1.6, x: 0.25 }, { kind: 'renner', t: 13, type: 'drone', n: 6, every: 0.75, x: 'p' },
             { kind: 'meteore', t: 20, dur: 12, every: 0.9, size: [14, 30], fest: 0.3, speed: [95, 125] },
@@ -67,7 +67,7 @@
           ]
         },
         {
-          name: 'Konvoi', welt: 1, guard: { type: 'panzer', name: 'Treiber', arm: 'streubomben:8', hp: 7400, cr: 27000, way: 'pendel', call: 'kamikaze', every: 5 },
+          name: 'Convoy', welt: 1, guard: { type: 'panzer', name: 'Drover', arm: 'streubomben:8', hp: 7400, cr: 27000, way: 'pendel', call: 'kamikaze', every: 5 },
           terrain: [
             { kind: 'gang', t: 4, speed: 100, step: 130, color: STAHL, walls: [[0.10, 0.10], [0.26, 0.10], [0.10, 0.28], [0.26, 0.22], [0.12, 0.30], [0.30, 0.12], [0.22, 0.22], [0.10, 0.10]], guns: [[1, 'l'], [2, 'r'], [5, 'l'], [6, 'r']] },
             { kind: 'renner', t: 11, type: 'drone', n: 4, every: 0.9, x: 0.5 },
@@ -80,7 +80,7 @@
           ]
         },
         {
-          name: 'Durchbruch', welt: 2,
+          name: 'Breakthrough', welt: 2,
           terrain: [
             { kind: 'meteore', t: 2, dur: 11, every: 0.75, size: [16, 36], fest: 0.35, speed: [100, 130] },
             { kind: 'renner', t: 8, type: 'drone', n: 6, every: 0.65, x: 'p' }, { kind: 'biss', t: 18, hoch: 0.26 }, { kind: 'renner', t: 23, type: 'stachel', n: 4, every: 0.9, x: 'p' }, { kind: 'biss', t: 32, hoch: 0.32 }
@@ -95,12 +95,12 @@
     {
       /* Bogen: der Takt, allein mit springenden Plattformen – das erste Tor – die Welten kehren wieder: Spiegel, Sonnensturm,
          Verfolger, Dämmerung, jede auf den Schlag – Kronos, der sie alle benutzt. */
-      id: 'herzwerk', name: 'Herzwerk', boss: 'kronos', tint: '#5fd0c4',
-      desc: 'Das Werk, das alle Flotten baut. In seinem Inneren schlägt ein Herz, und alles bewegt sich in seinem Takt.',
+      id: 'herzwerk', name: 'Heartworks', boss: 'kronos', tint: '#5fd0c4',
+      desc: 'The works that builds every fleet. Deep inside beats a heart, and everything moves to its rhythm.',
       hpMul: 14, dmgMul: 23.5, bossDmg: 0.25, creditMul: 165, reward: 360000, first: 450000, druck: { every: 5.5, boss: 8, art: ['flanke', 'peilung', 'jagd', 'zange'] },
       stages: [
         {
-          name: 'Ringwerft', welt: 0, dmg: 0.8, druck: { every: 8, boss: 8, art: ['flanke', 'peilung', 'jagd'] }, guard: { type: 'bollwerk', name: 'Türsteher', arm: 'photonenfaecher:9', hp: 11000, cr: 45000, way: 'kreuz', call: 'zahnling', every: 7 },
+          name: 'Ring Shipyard', welt: 0, dmg: 0.8, druck: { every: 8, boss: 8, art: ['flanke', 'peilung', 'jagd'] }, guard: { type: 'bollwerk', name: 'Doorman', arm: 'photonenfaecher:9', hp: 11000, cr: 45000, way: 'kreuz', call: 'zahnling', every: 7 },
           terrain: [
             { kind: 'takt', t: 0 },
             { kind: 'plattform', t: 5, x: 0.3, w: 100, h: 44, speed: 60, hub: 100, color: UHR, guns: [[-27, 20], [27, 20]] },
@@ -114,7 +114,7 @@
           ]
         },
         {
-          name: 'Weltenlauf', welt: 1, guard: { type: 'brutschiff', name: 'Amme', arm: 'ionenfaecher:9', hp: 12500, cr: 45000, way: 'acht', call: 'drone', every: 5 },
+          name: 'Rolling Mill', welt: 1, guard: { type: 'brutschiff', name: 'Nurse', arm: 'ionenfaecher:9', hp: 12500, cr: 45000, way: 'acht', call: 'drone', every: 5 },
           terrain: [
             { kind: 'takt', t: 0 },
             { kind: 'spiegel', t: 3, x: 0.28, w: 120, a: 50, speed: 66 }, { kind: 'spiegel', t: 3, x: 0.72, w: 120, a: -50, speed: 66 },
@@ -128,7 +128,7 @@
           ]
         },
         {
-          name: 'Herzkammer', welt: 2, dmg: 0.9,
+          name: 'Heart Chamber', welt: 2, dmg: 0.9,
           terrain: [
             { kind: 'takt', t: 0 }, { kind: 'tor', t: 4, speed: 78, spalten: [0.75, 0.5, 0.25, 0.5] },
             { kind: 'renner', t: 17, type: 'jaeger', n: 6, every: 0.7, x: 'p' }, { kind: 'spiegel', t: 23, x: 0.5, w: 120, a: 50, speed: 70 }, { kind: 'biss', t: 29, hoch: 0.3 }

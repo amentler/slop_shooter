@@ -25,16 +25,16 @@
   };
   /* Nicht aufzählbar: So gelten sie in keiner Liste (Begegnungen, Händler, Endlosmodus) als Gegner der Kampagne. */
   const stumm = function (o, k, v) { Object.defineProperty(o, k, { value: v, enumerable: false }); };
-  stumm(SP.ENEMIES, 'spiegelflug', { name: 'Ebenbild', hp: 10, r: 19, speed: 95, ai: 'spiegelflug', credits: 60, color: '#bff4ff' });
-  stumm(SP.BOSSES, 'spiegelbild', { name: 'Dein Spiegelbild', hp: 1000, zeit: 34, r: 30, credits: 164000, color: '#bff4ff', hit: { push: 1 } });
+  stumm(SP.ENEMIES, 'spiegelflug', { name: 'Likeness', hp: 10, r: 19, speed: 95, ai: 'spiegelflug', credits: 60, color: '#bff4ff' });
+  stumm(SP.BOSSES, 'spiegelbild', { name: 'Your mirror image', hp: 1000, zeit: 34, r: 30, credits: 164000, color: '#bff4ff', hit: { push: 1 } });
   stumm(SP.ARMS.boss, 'spiegelbild', SP.ARMS.boss.narziss);
   stumm(SP.WELTEN, 'spiegelbild', SP.WELTEN.spiegelmeer);
 
   SP.PROBEN.push({
-    id: 'spiegelbild', name: 'Spiegelbild', art: 'einsatz', eigen: true, m: 8, ziel: { versuche: [2, 3], treffer: [5, 14], verlust: [60, 95], boss: [60, 110], heiss: [0, 20] },
+    id: 'spiegelbild', name: 'Mirror Image', art: 'einsatz', eigen: true, m: 8, ziel: { versuche: [2, 3], treffer: [5, 14], verlust: [60, 95], boss: [60, 110], heiss: [0, 20] },
     karte: {
-      id: 'spiegelbild', name: 'Spiegelbild', boss: 'spiegelbild', tint: '#8ff0d0', spiegel: true, stages: undefined, muenzrand: false,
-      desc: 'Auf dem Eis wartet jemand, der genau so bewaffnet ist wie du.',
+      id: 'spiegelbild', name: 'Mirror Image', boss: 'spiegelbild', tint: '#8ff0d0', spiegel: true, stages: undefined, muenzrand: false,
+      desc: 'Someone is waiting on the ice, armed exactly like you.',
       hpMul: 10, dmgMul: 13, bossDmg: 0.4, creditMul: 124, reward: 218000, first: 273000, druck: null, terrain: [],
       bilder: [5, 86],   // von bis: Darin erscheinen die Ebenbilder, je Waffe eines, mindestens drei
       waves: [
