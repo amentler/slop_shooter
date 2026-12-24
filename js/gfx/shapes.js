@@ -37,9 +37,9 @@
   }
   function neon(c, color, lw, fillA) {
     c.lineJoin = 'round';
-    c.globalAlpha = fillA == null ? 0.18 : fillA;
+    const al = c.globalAlpha; c.globalAlpha = al * (fillA == null ? 0.18 : fillA);
     c.fillStyle = color; c.fill();
-    c.globalAlpha = 1;
+    c.globalAlpha = al;
     c.strokeStyle = color; c.lineWidth = lw || 2; c.stroke();
   }
   /* Liegt der Punkt im Linienzug? (Gerade-ungerade-Regel) */
@@ -83,6 +83,7 @@
       c.save(); c.translate(x, y); c.rotate(bank * 0.16); c.scale(1 - 0.2 * Math.abs(bank), 1);
       gfx.drawShip(c, id, 0, 0, s, t, 0); c.restore(); return;
     }
+    const al = c.globalAlpha;   // Deckkraft des Aufrufers (Blinken, Phase) gilt für jedes Teil
     const d = SP.SHIPS[id], col = d.color, pts = SHAPES[id], dz = d.duesen || NOZZLE, mounts = d.mounts || [];
     const fine = s >= 4;   // ab Maßstab 4 (Dock) mit Einzelheiten und dünneren Linien
     const lw = fine ? 1.4 + s * 0.2 : 2 * Math.max(1, s * 0.8);
@@ -92,17 +93,17 @@
     /* Flamme je Düse; eine einzelne Düse brennt wie bisher, mehrere schmaler und kürzer */
     const many = dz.length > 1, fw = many ? 2.8 : 4, fl = (6 + 10 * f) * (many ? 0.8 : 1);
     c.globalCompositeOperation = 'lighter';
-    c.fillStyle = col; c.globalAlpha = 0.55;
+    c.fillStyle = col; c.globalAlpha = al * 0.55;
     dz.forEach(function (n) {
       if (fine) { const g = c.createLinearGradient(0, Y(n[1]), 0, Y(n[1] + fl)); g.addColorStop(0, '#ffffff'); g.addColorStop(0.25, col); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; }
       c.beginPath(); c.moveTo(X(n[0] - fw), Y(n[1])); c.lineTo(X(n[0]), Y(n[1] + fl)); c.lineTo(X(n[0] + fw), Y(n[1])); c.fill();
     });
-    c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
+    c.globalAlpha = al; c.globalCompositeOperation = 'source-over';
     /* Ausleger: Strebe und Gondel für Waffenplätze außerhalb des Rumpfs (gehören nicht zur Trefferfläche) */
     outriggers(id).forEach(function (o) {
-      c.strokeStyle = col; c.lineWidth = lw * 0.7; c.globalAlpha = 0.8;
+      c.strokeStyle = col; c.lineWidth = lw * 0.7; c.globalAlpha = al * 0.8;
       line(o[0], o[1] - 1.5, o[2], o[1] - 4); line(o[0], o[1] + 1.5, o[2], o[1] + 1);
-      c.globalAlpha = 1;
+      c.globalAlpha = al;
       poly(c, POD, X(o[0]), Y(o[1]), s, 0); neon(c, col, lw * 0.7, 0.3);
     });
     if (fine) { c.save(); c.shadowColor = col; c.shadowBlur = 10 + s; }
@@ -114,37 +115,37 @@
       for (let i = 1; i < pts.length; i += 2) cy += pts[i] / (pts.length / 2);
       const K = 0.58, iy = Y(cy * (1 - K));
       poly(c, pts, x, iy, s * K, 0);
-      c.globalAlpha = 0.4; c.fillStyle = '#02030a'; c.fill();
-      c.globalAlpha = 0.45; c.strokeStyle = col; c.lineWidth = Math.max(1, lw * 0.45); c.lineJoin = 'round'; c.stroke();
-      c.globalAlpha = 0.22; c.beginPath();
+      c.globalAlpha = al * 0.4; c.fillStyle = '#02030a'; c.fill();
+      c.globalAlpha = al * 0.45; c.strokeStyle = col; c.lineWidth = Math.max(1, lw * 0.45); c.lineJoin = 'round'; c.stroke();
+      c.globalAlpha = al * 0.22; c.beginPath();
       for (let i = 0; i < pts.length; i += 2) { c.moveTo(X(pts[i]), Y(pts[i + 1])); c.lineTo(X(pts[i] * K), iy + pts[i + 1] * K * s); }
       c.stroke();
       /* Kühlrippen an den hinteren Flanken, Düsenfassungen, Kern */
-      c.globalAlpha = 0.5; c.lineCap = 'round';
+      c.globalAlpha = al * 0.5; c.lineCap = 'round';
       for (let k = 0; k < 3; k++) {
         const fy = 5 + k * 2.1, hw = halfWidth(pts, fy);
         if (hw > 5) { line(hw * 0.5, fy + 0.7, hw * 0.74, fy - 0.2); line(-hw * 0.5, fy + 0.7, -hw * 0.74, fy - 0.2); }
       }
-      c.globalAlpha = 0.9; c.lineWidth = Math.max(1, lw * 0.6);
+      c.globalAlpha = al * 0.9; c.lineWidth = Math.max(1, lw * 0.6);
       dz.forEach(function (n) { c.beginPath(); c.moveTo(X(n[0] - fw * 0.9), Y(n[1] - 2.2)); c.lineTo(X(n[0] - fw), Y(n[1])); c.lineTo(X(n[0] + fw), Y(n[1])); c.lineTo(X(n[0] + fw * 0.9), Y(n[1] - 2.2)); c.stroke(); });
       c.beginPath();
       for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; c.lineTo(X(Math.sin(a) * 2.1), Y(4 + Math.cos(a) * 2.1)); }
-      c.closePath(); c.globalAlpha = 0.35; c.fillStyle = col; c.fill(); c.globalAlpha = 0.8; c.stroke();
+      c.closePath(); c.globalAlpha = al * 0.35; c.fillStyle = col; c.fill(); c.globalAlpha = al * 0.8; c.stroke();
       if (d.co && d.xCopilot > 0) {   // Drehkranz der Kanzel
-        c.globalAlpha = 0.55; c.setLineDash([s * 0.7, s * 0.5]);
+        c.globalAlpha = al * 0.55; c.setLineDash([s * 0.7, s * 0.5]);
         c.beginPath(); c.arc(X(d.co.x), Y(d.co.y), 3.3 * s, 0, TAU); c.stroke(); c.setLineDash([]);
       }
-      c.globalAlpha = 1;
+      c.globalAlpha = al;
     }
     /* Cockpit */
-    c.strokeStyle = '#ffffff'; c.globalAlpha = 0.85; c.lineWidth = fine ? 1 + s * 0.14 : 1.4 * Math.max(1, s * 0.7);
+    c.strokeStyle = '#ffffff'; c.globalAlpha = al * 0.85; c.lineWidth = fine ? 1 + s * 0.14 : 1.4 * Math.max(1, s * 0.7);
     c.beginPath(); c.moveTo(x, y - 9 * s); c.lineTo(x + 3 * s, y + 1 * s); c.lineTo(x - 3 * s, y + 1 * s); c.closePath();
     if (fine) { c.fillStyle = 'rgba(255,255,255,.1)'; c.fill(); }
     c.stroke();
     /* Mündungen: ein heller Punkt je Waffenplatz */
-    c.fillStyle = '#ffffff'; c.globalAlpha = 0.9;
+    c.fillStyle = '#ffffff'; c.globalAlpha = al * 0.9;
     mounts.forEach(function (m) { c.beginPath(); c.arc(X(m.x), Y(m.y), fine ? 0.45 * s : 1.1 * Math.max(1, s * 0.6), 0, TAU); c.fill(); });
-    c.globalAlpha = 1;
+    c.globalAlpha = al;
   };
   gfx.drawUpIcon = function (c, kind, s) {
     const col = SP.WUP[kind].color;

@@ -278,4 +278,11 @@
     try { el.dispatchEvent(new Event('change', { bubbles: true })); } finally { FileReader.prototype.readAsText = lies; }
     t.ok('T dieselbe Datei lässt sich noch einmal importieren: das Feld ist nach dem Lesen leer', da && gelesen === 1 && el.files.length === 0); SP.ui.show('menu');
   });
+
+  T.push(function blinken(t) {
+    /* Das Blinken nach einem Treffer und die Phase zeichnen mit Deckkraft: jedes Schiff muss dabei wirklich blasser werden */
+    const cv = document.createElement('canvas'); cv.width = cv.height = 120; const c = cv.getContext('2d'), satt = function (id, al) { c.clearRect(0, 0, 120, 120); c.globalAlpha = al; SP.gfx.drawShip(c, id, 60, 60, 1.5, 0, 0); const nach = c.globalAlpha; c.globalAlpha = 1; const d = c.getImageData(0, 0, 120, 120).data; let n = 0; for (let i = 3; i < d.length; i += 4) n += d[i]; return [n, nach]; };
+    const fehl = Object.keys(SP.SHIPS).filter(function (id) { const a = satt(id, 1)[0], b = satt(id, 0.3); return !(a > 0 && b[0] < a * 0.45) || Math.abs(b[1] - 0.3) > 0.01; });
+    t.ok('T jedes Schiff wird beim Blinken durchscheinend: ' + fehl.join(), !fehl.length);
+  });
 })();
