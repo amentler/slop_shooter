@@ -301,6 +301,8 @@
     if (p.dead) gfx.leucht.vorn(); else clearHull(c, t);   // ab hier liegt nichts Eigenes mehr über dem Schiff
     gfx.drawEinschlaege(c, S);   // Gegnergeschosse zerplatzen am Schiff (einschlag.js)
     drawTexts(c, t, true);
+    gfx.drawEinfluege(c, S, t);
+    gfx.drawRaketen(c, S, t);   // Raketen der Kernschmelze sind Gegner, aber so gefährlich wie Geschosse (kern.js)
     gfx.drawArmTells(c, t);   // Ankündigungen der Gegnerwaffen über allen Effekten
     /* Gegnergeschosse zuoberst und immer lesbar: Form und Farbe in enemy-shots.js */
     gfx.drawEnemyBeams(c, t);
