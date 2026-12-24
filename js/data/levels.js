@@ -20,7 +20,7 @@
      share = Anteile der Missionsprämie je Etappe (Zeile = Zahl der Etappen) · salvage = Bergung nach einer Zerstörung: Anteil
      des in dieser Etappe Eingesammelten zusätzlich, höchstens salvageMax-mal je Mission · hp = Faktor auf hpMul je Etappe ·
      guardTime, guardLoss = ab so vielen Sekunden verliert der Wächter je Sekunde diesen Anteil seines Lebens */
-  SP.RUN = { share: [[1], [0.4, 0.6], [0.25, 0.25, 0.5]], salvage: [0, 0.5, 1], salvageMax: 3, hp: [1, 1.15, 1.3], guardTime: 60, guardLoss: 0.02 };
+  SP.RUN = { share: [[1], [0.4, 0.6], [0.25, 0.25, 0.5]], salvage: [0, 0.4, 0.4], salvageMax: 3, hp: [1, 1.15, 1.3], guardTime: 60, guardLoss: 0.02 };
 
   SP.LEVELS = [
     {
@@ -38,7 +38,7 @@
     {
       id: 'nebel', name: 'Ionen-Nebel', boss: 'hydra', tint: '#19c9a0',
       desc: 'Elektrisch geladene Wolken stören die Sensoren. Kommandant Hydra jagt hier.',
-      hpMul: 1.4, dmgMul: 7.8, creditMul: 16, reward: 6600, first: 8300,
+      hpMul: 1.4, dmgMul: 9.6, creditMul: 16, reward: 6600, first: 8300,
       stages: [
         { name: 'Nebelbank', guard: { type: 'panzer', name: 'Nebelwächter', arm: 'streu:2', hp: 420, cr: 1650, way: 'pendel', call: 'kamikaze', every: 5 } },
         { name: 'Gewitterkern', von: 33, ab: 32 }
@@ -110,7 +110,7 @@
       stages: [
         { name: 'Schleusentor', dmg: 1.05, guard: { type: 'schuetze', name: 'Schleusenwart', arm: 'photon:4', hp: 1150, cr: 3750, way: 'acht' } },
         { name: 'Brutkammern', von: 53, hp: 1, dmg: 0.7, guard: { type: 'brutschiff', name: 'Brutmutter', arm: 'schrot:4', hp: 1400, cr: 3750, way: 'pendel', call: 'drone', every: 3.5 } },
-        { name: 'Kern', dmg: 1.9, von: 89, ab: 74, dazu: [[2, 'querlaeufer', 4, 0.5, 'v'], [7, 'stachel', 3, 0.8, 'r'], [11, 'brutschiff', 1, 0, 0.5]] }
+        { name: 'Kern', dmg: 2.3, von: 89, ab: 74, dazu: [[2, 'querlaeufer', 4, 0.5, 'v'], [7, 'stachel', 3, 0.8, 'r'], [11, 'brutschiff', 1, 0, 0.5]] }
       ],
       terrain: [
         { kind: 'gang', t: 24, speed: 70, step: 120, color: '#a98cff',
@@ -139,8 +139,8 @@
       hpMul: 4.2, dmgMul: 2.9, creditMul: 74, reward: 49000, first: 61000,
       stages: [
         { name: 'Vorfeld', dmg: 1.2, guard: { type: 'bollwerk', name: 'Vorposten', arm: 'gauss:5', hp: 1700, cr: 6100, way: 'kreuz', call: 'kamikaze', every: 5 } },
-        { name: 'Torgang', dmg: 0.95, von: 45, guard: { type: 'panzer', name: 'Torbrecher', arm: 'breit:5', hp: 2000, cr: 6100, way: 'pendel', call: 'stachel', every: 6 } },
-        { name: 'Schlussansturm', dmg: 1.05, von: 85 }
+        { name: 'Torgang', dmg: 0.85, von: 45, guard: { type: 'panzer', name: 'Torbrecher', arm: 'breit:5', hp: 2000, cr: 6100, way: 'pendel', call: 'stachel', every: 6 } },
+        { name: 'Schlussansturm', dmg: 1.4, von: 85 }
       ],
       terrain: [
         { kind: 'meteore', t: 6, dur: 14, every: 0.9, size: [14, 34], fest: 0.35, speed: [60, 95] },

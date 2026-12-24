@@ -298,7 +298,7 @@
     if (tg.e) cost += 12 * Math.min(200, Math.abs(cx - tg.x)) / 100;
     cost += 6 * Math.abs(cy - tg.home) / 100;
     if (tg.u) { const dx = cx - tg.u.x, dy = cy - tg.u.y; cost += P.pick * 14 * Math.sqrt(dx * dx + dy * dy) / 100; }
-    if (tg.c) { const dx = cx - tg.c.x, dy = cy - tg.c.y; cost += P.pick * 5 * Math.max(0, Math.sqrt(dx * dx + dy * dy) - 60) / 100; }   // Münzen: nur in ihre Nähe
+    if (tg.c) { const dx = cx - tg.c.x, dy = cy - tg.c.y; cost += P.pick * 5 * Math.max(0, Math.sqrt(dx * dx + dy * dy) - 0.35 * S.st.coinReach) / 100; }   // Münzen: nur so nah, dass der Magnet sie holt
     return cost;
   }
   let PX = 0, PY = 0;

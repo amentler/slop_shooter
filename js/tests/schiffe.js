@@ -67,6 +67,11 @@
     ok('S Wechsel auf jedes Schiff und zurück: Waffen, Lager und Belegung bleiben, Spielstand lädt gleich' + (lost.length ? ': ' + lost.join() : ''), !lost.length);
     ok('S alter Spielstand ohne die neuen Schiffe lädt unverändert', SP.importSave('{"v":4,"eco":1,"credits":77,"ship":"phantom","ships":{"vanguard":{},"phantom":{"attrs":{"hull":3}}},"inv":{"laser:1":1},"slots":["laser:1"]}') && Object.keys(SP.save.ships).sort().join() === 'phantom,vanguard' && SP.save.ship === 'phantom' && SP.save.ships.phantom.attrs.hull === 3 && SP.save.slots[0] === 'laser:1' && SP.save.credits === 77);
 
+    /* Münzmagnet: schwach am Anfang, wächst mit Attributstufen und Traktorstrahl; Fundstücke hängen nicht daran */
+    SP.resetSave(); SP.newShip('stilett'); const mg = function (id) { return SP.shipStats(id).coinReach; }, m0 = mg('vanguard'), g0 = mg('stilett');
+    SP.save.ships.vanguard.attrs.hull = 2 * SP.ATTR_PTS; const w1 = mg('vanguard'); SP.devFit('stilett', { tractor: 1 }, 1); const w2 = mg('stilett'); SP.devFit('stilett', { tractor: 1 }, 4);
+    ok('S Münzmagnet: ohne Ausbau höchstens halb so weit wie der für Fundstücke, wächst mit Attributen und Traktorstrahl', m0 <= SP.PICKUP_REACH / 2 && w1 > m0 && w2 > 2 * g0 && mg('stilett') > w2 && near(st('vanguard').reach, SP.PICKUP_REACH));
+
     /* Fähigkeiten: jede löst aus, wirkt und endet; ohne Gegner geht nichts schief */
     const dead = ids.filter(function (id) { const x = fly(id); G.skill(); const on = x.S.p.cd > 0; run(x, 6); const off = !x.S.p.skill; G.stop(); return !(on && off); });
     ok('S jede Fähigkeit löst aus und endet, auch ohne Gegner' + (dead.length ? ': ' + dead.join() : ''), !dead.length);

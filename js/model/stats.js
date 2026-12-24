@@ -45,6 +45,7 @@
       repair: ohne(0, 'repair'),
       drawRepair: EN.repair * n('repair'),
       reach: ohne(SP.PICKUP_REACH, 'reach'),
+      coinReach: SP.COIN_MAGNET.base + SP.COIN_MAGNET.step * SP.ATTRS.reduce(function (n, a) { return n + Math.floor(SP.attrPoints(id, a.id, extra) / SP.ATTR_PTS); }, 0) + SP.COIN_MAGNET.gear * (g.x.reach || 0),
       coDmg: ohne(1, 'coDmg'),
       energyGen: mit(EN.gen, 'energy'),
       energyCap: EN.cap + (g.fx.cap || 0),

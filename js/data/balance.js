@@ -62,7 +62,11 @@
   SP.WCOOL = { price: 2000, cut: 0.4, cutPer: 0.1, draw: 3 };   // cut bei Stufe 1, +cutPer je weiterer Stufe (bis EQ_MAX_LVL)
   SP.wcoolCut = function (lvl) { return lvl > 0 ? SP.WCOOL.cut + SP.WCOOL.cutPer * (lvl - 1) : 0; };
   SP.wcoolUpCost = function (lvl) { return SP.roundPrice(SP.WCOOL.price * Math.pow(SP.EQ_UP, lvl - 1)); };
-  SP.PICKUP_REACH = 110;   // Entfernung, ab der Drops zum Schiff gezogen werden
+  SP.PICKUP_REACH = 110;   // Entfernung, ab der Fundstücke (Waffen, Upgrades) zum Schiff gezogen werden
+  /* Münzmagnet, getrennt von den Fundstücken und ohne Gerät schwach: base = Reichweite, step = je erreichter Attributstufe
+     dazu, gear = so viel vom +x des Traktorstrahls dazu, danach × Schiff (reach); Zug = Reichweite + pull, höchstens max.
+     Frisches Schiff 55, Traktorstrahl 1–4: 132/171/209/248, volle Attribute je nach Schiff +45 bis +90. */
+  SP.COIN_MAGNET = { base: 55, step: 1, gear: 0.35, pull: 120, max: 340 };
   /* Waffenplätze am Rumpf (WERKSTATT.md 3.2). Jede Waffe feuert von ihrem Platz in dessen Richtung.
        dmg    – Schadensfaktor nach Platzart: Heck- und Seitenplätze treffen härter, weil selten etwas davorsteht
                 (ein einzelner Platz kann ihn mit seinem Feld dmg überschreiben)

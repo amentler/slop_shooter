@@ -90,12 +90,12 @@
     });
   };
 
-  /* ---------- Bergung ----------
-     Nach jedem ernsthaften Flug bringt das Schiff ein Gerät mit, auch nach einer Niederlage (Regeln: SP.BERGUNG in items.js der
+  /* ---------- Gerätefund ----------
+     Nach jedem ernsthaften Flug bringt das Schiff ein Gerät mit, auch nach einer Niederlage (Regeln: SP.GEAR_FIND in items.js der
      Daten): erst füllt es eine leere Fassung, danach hebt es das niedrigste eingebaute Gerät um eine Stufe. Wer nichts kauft,
      bekommt so Schild, Hülle und Kühlung aus Funden. Meldet { id, lvl, neu } oder null, wenn alles voll ist. */
-  SP.salvage = function (credits, reward) {
-    const B = SP.BERGUNG, s = SP.save, id = s.ship, fit = s.ships[id].fit;
+  SP.gearFind = function (credits, reward) {
+    const B = SP.GEAR_FIND, s = SP.save, id = s.ship, fit = s.ships[id].fit;
     if (!(credits >= B.min * reward)) return null;
     for (const kind of B.order) {
       const at = SP.fitOpen(kind);

@@ -612,8 +612,8 @@
     /* Münzen: fallen aus zerstörten Gegnern, werden angezogen und zählen erst beim Einsammeln */
     for (const m of S.coins) {
       m.t += dt;
-      const dx = p.x - m.x, dy = p.y - m.y, d2 = dx * dx + dy * dy, reach = st.reach + 60, pull = S.over === 'win' || (!p.dead && d2 < reach * reach);
-      if (pull) { const d = Math.sqrt(d2) || 1, v = S.over === 'win' ? 620 : 340; m.x += dx / d * v * dt; m.y += dy / d * v * dt; m.vx = m.vy = 0; }
+      const dx = p.x - m.x, dy = p.y - m.y, d2 = dx * dx + dy * dy, reach = st.coinReach, pull = S.over === 'win' || (!p.dead && d2 < reach * reach);
+      if (pull) { const d = Math.sqrt(d2) || 1, v = S.over === 'win' ? 620 : Math.min(SP.COIN_MAGNET.max, SP.COIN_MAGNET.pull + reach); m.x += dx / d * v * dt; m.y += dy / d * v * dt; m.vx = m.vy = 0; }
       else { m.vx *= Math.pow(0.05, dt); m.vy += (60 - m.vy) * Math.min(1, dt * 3); m.x += m.vx * dt; m.y += m.vy * dt; }
       m.x = sys.freeX(m.x, m.y, SP.COINS.margin);   // Gangwände schieben Münzen vor sich her: sie bleiben erreichbar
       if (!p.dead && d2 < 24 * 24) { m.dead = true; S.credits += m.v; SP.audio.play('pickUp', { vol: 0.35, k: 1.7 }); }

@@ -309,7 +309,7 @@
     /* Nach jedem Flug gibt es etwas zu kombinieren – auch nach einem gescheiterten: fehlt ein Paar, liegt ein Partner bei. */
     const gift = L && SP.partner([1, 1, 1]);
     if (gift) SP.invAdd(gift.id, gift.lvl, 1);
-    const fund = L ? SP.salvage(r.earned === undefined ? r.credits : r.earned, L.reward) : null;   // geborgenes Gerät: gleich eingebaut (js/model/items.js)
+    const fund = L ? SP.gearFind(r.earned === undefined ? r.credits : r.earned, L.reward) : null;   // gefundenes Gerät: gleich eingebaut (js/model/items.js)
     if (L) SP.rollOffer();   // nach jedem Flug bietet der Händler andere Rezepte an (nicht nach dem Testgelände)
     return done({ bonus: reward + first, reward: reward, first: first, salvage: run.salvage, total: r.credits + reward + first + run.salvage, gift: gift || null, fund: fund });
   };

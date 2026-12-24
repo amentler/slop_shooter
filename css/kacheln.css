@@ -1,0 +1,70 @@
+/* Vektorglut – Kacheln für Waffen, Geräte und Rezepte (Lager, Händler, Werkbank, Verkauf). Wird nach werkstatt.css geladen.
+   Jede Kachel ist 80 px hoch (nur sehr lange Namen machen ihre Zeile höher), jedes Zeichen hat einen festen Platz, keines deckt ein anderes (geprüft in js/tests/kacheln.js):
+
+        ┌──── Neu ─────┐   auf dem Rahmen      Rand links   Stufe · Art · F/K        (16 px)
+        │2            ×3│                       Mitte        Bild, rund, 44 px
+        │▲     Bild    ✳│                       Rand rechts  Anzahl · bis zu drei Eigenschaften (16 px)
+        │F2            ➤│                       unten        Name, ein- oder zweizeilig, ohne Kürzung
+        │  Name, zwei   │                       mit Preis    Bild 36 px, darunter Name, Preis
+        └──── ▬▬ ──────┘   ausgerüstet
+
+   Breite je Kachel mindestens 78 px: vier je Zeile ab 360 px. Schrift ohne engere Laufweite und ohne Stauchen –
+   lange Namen trennen an den weichen Trennstellen (shy() in workshop.js). */
+.inv { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 10px 5px; margin: 6px 0 12px; }
+.dock-pane .inv { margin: 0 0 10px; }
+.dock.narrow .p-lager { padding-left: 8px; padding-right: 8px; } .dock.narrow .b-scroll { padding-left: 8px; padding-right: 8px; }
+.dock-pane .b-scroll .inv { margin-bottom: 4px; } .dock-pane .b-scroll .sellgrid { margin-top: 12px; }
+
+.tile { --bild: 44px; --mitte: 28px; --kopf: 52px; position: relative; display: flex; flex-direction: column; justify-content: flex-start; min-height: 80px; min-width: 0; padding: var(--kopf) 0 0; font: inherit; color: var(--c-text-tile); cursor: pointer; border-radius: var(--r-l);
+  background: radial-gradient(circle 46px at 50% var(--mitte), color-mix(in srgb, var(--tint, var(--c-main)) 30%, transparent), transparent), rgba(var(--c-card-rgb),.5);
+  border: 1px solid color-mix(in srgb, var(--tint, var(--c-main)) 28%, transparent);
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.tile canvas { position: absolute; left: 50%; top: var(--mitte); width: var(--bild); height: var(--bild); transform: translate(-50%, -50%); pointer-events: none;
+  -webkit-mask: radial-gradient(closest-side, #000 78%, transparent); mask: radial-gradient(closest-side, #000 78%, transparent); }
+.tile:active canvas { transform: translate(-50%, -50%) scale(.94); }
+.tile.sel { border-color: var(--c-text-hi); box-shadow: 0 0 14px -1px var(--tint, var(--c-main)), inset 0 0 14px -4px var(--tint, var(--c-main)); }
+.tile.sel .t-name { color: var(--c-text-hi); }
+.tile:disabled { cursor: default; }
+.tile.weg { display: none; } .tile.teuer { opacity: .6; } .tile.none { opacity: .45; } .tile.unk { opacity: .62; }
+
+/* unten: Name; beim Kombinieren steht dort das Ergebnis, im Verkauf der Erlös */
+.t-price { flex: none; height: 14px; font-size: 12px; line-height: 14px; text-align: center; white-space: nowrap; color: #9fb2d6; }
+.t-name, .tile.mh .t-price, .sellgrid .t-price { flex: none; height: auto; min-height: 26px; display: flex; align-items: center; justify-content: center;
+  font-size: 11.2px; line-height: 13px; text-align: center; white-space: normal; hyphens: manual; }
+.t-price.b-hint { color: var(--c-ok); font-weight: 600; }
+.t-price:empty, .tile .t-price.still, .tile.mh .t-name, .sellgrid .t-name, .b-grid .tile.sel:not(.mh) .t-price { display: none; }
+.sellgrid .t-price { font-size: 13px; }
+/* Name und Preis zugleich: kleineres Bild */
+.inv:not(.sellgrid) .tile:not(.mh):has(.t-price:not(.still):not(:empty)) { --bild: 36px; --mitte: 22px; --kopf: 40px; }
+.inv.b-grid .tile.tile.tile.sel { --bild: 44px; --mitte: 28px; --kopf: 52px; }
+
+/* Rand links: Stufe, Art, Feuerrate/Krit */
+.t-lv { position: absolute; left: 2px; top: 3px; min-width: 14px; padding: 0 2px; font-size: 11px; font-weight: 700; line-height: 13px; text-align: center; color: var(--c-ink); background: var(--c-ok); border-radius: 4px; }
+.t-art { --ac: var(--c-ok); position: absolute; left: 4px; top: 19px; width: 10px; height: 10px; font-size: 0; background: var(--ac); }
+.t-art.traeger { clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.t-art.roh { --ac: #ffb45e; border-radius: 50% 50% 50% 0; transform: rotate(135deg) scale(.86); }
+.t-art.form { --ac: #8fb8ff; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+.tile .t-up { left: 2px; right: auto; top: 31px; gap: 1px; align-items: flex-start; }
+.tile .t-up i { padding: 0 1px; font-size: 9.5px; line-height: 10px; border-radius: 3px; }
+
+/* Rand rechts: Anzahl, Eigenschaften (Stärke und Schusszahl stehen im Blatt) */
+.t-n { position: absolute; right: 3px; top: 3px; font-size: 11px; font-weight: 700; line-height: 13px; color: var(--c-credits); }
+.t-eig { position: absolute; right: 2px; top: 17px; display: grid; gap: 0; pointer-events: none; }
+.t-eig .eig { display: block; width: 12px; height: 12px; padding: 0; background: none; opacity: .85; } .t-eig .eig svg { display: block; width: 12px; height: 12px; stroke-width: 1.7; } .t-eig .eig small { display: none; }
+
+/* auf dem Rahmen: oben „Neu", unten der Streifen für ausgerüstete Waffen */
+.t-neu { position: absolute; left: 50%; top: -7px; padding: 0 5px; transform: translateX(-50%); font-size: 10.5px; font-weight: 700; line-height: 13px; color: var(--c-ink); background: var(--c-accent); border-radius: 6px; }
+.tile:has(.t-neu):not(.sel) { border-color: var(--c-accent); }
+.t-eq { position: absolute; left: 50%; bottom: -2px; width: 34px; height: 3px; margin-left: -17px; font-size: 0; background: var(--c-cool); border-radius: 2px; box-shadow: 0 0 6px var(--c-cool); }
+
+/* Rezepte: zu teuer oder noch gesperrt – grau, aber Name, Bild und Hinweis bleiben lesbar */
+.recs.built .tile.none { opacity: 1; border-color: rgba(var(--c-line-rgb),.3); } .recs.built .tile.none .wicon { filter: grayscale(.85); opacity: .7; } .recs.built .tile.none .t-name, .recs.built .tile.none .t-price { color: var(--c-dim); }
+/* Neue Rezepte: eben gekauft, bleibt mit Haken an seinem Platz */
+.t-da { position: absolute; right: 3px; top: 3px; width: 15px; font-size: 11px; font-weight: 700; line-height: 15px; text-align: center; color: var(--c-ink); background: var(--c-ok); border-radius: 50%; }
+.tile.da { border-color: var(--c-ok); } .b-da { flex: 1 1 0; font-size: 15px; font-weight: 700; text-align: center; }
+
+/* Bauen aus Zutaten verschiedener Stufe: je Stufe eine Zeile mit Verbrauch und Preis */
+.mix { display: grid; gap: 6px; text-align: left; } .mix-r { display: flex; align-items: center; gap: 8px; }
+.mix-t { flex: 1 1 0; min-width: 0; } .mix-t b { font-size: 14px; } .mix-t small { display: block; font-size: 12px; line-height: 1.25; color: var(--c-dim); } .mix-t small b { font-size: 12px; font-weight: 600; }
+.mix-r .btn { flex: none; min-width: 96px; min-height: 44px; padding: 5px 10px; font-size: 14px; white-space: nowrap; }
+.dock .detail.kombi.wahl { flex-wrap: wrap; } .detail.kombi.wahl p { padding-right: 34px; } .detail.kombi.wahl .mix { flex: 1 0 100%; }

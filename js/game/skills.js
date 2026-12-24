@@ -91,8 +91,8 @@
     if (p.skill === 'doppel' && !p.dead) volley(dt);
   };
   sys.updateDrops = function (dt) {
-    const S = G.S, st = S.st, r = st.reach;
+    const S = G.S, st = S.st, r = st.reach, c = st.coinReach;
     if (S.p.skill !== 'magnet') return drops0(dt);
-    st.reach = K.magnet.reach; drops0(dt); st.reach = r;   // ein dabei eingesammeltes Upgrade setzt S.st neu, hier zählt der alte Stand
+    st.reach = st.coinReach = K.magnet.reach; drops0(dt); st.reach = r; st.coinReach = c;   // ein dabei eingesammeltes Upgrade setzt S.st neu, hier zählt der alte Stand
   };
 })();
