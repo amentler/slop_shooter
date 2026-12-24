@@ -458,6 +458,13 @@
       SP.game.stop();
       return { t: t90, bad: bad, a: D.S.st.agility };
     };
+    /* Finger: n Bilder ziehen, zurückgelegter Weg; kleine Wege dürfen die Grenze SP.ZIEHEN nie spüren, weite schon */
+    const zug = function (weg, n, z) {
+      const alt = SP.ZIEHEN; SP.ZIEHEN = z; V.attrs.agile = 0; s.ship = 'vanguard'; SP.game.start('test'); const D = SP.game.dev(), p = D.S.p; p.x = 60; p.keyMode = false; let v = 0;
+      for (let i = 0; i < n; i++) { p.tx = 60 + weg; p.ty = p.y; D.update(1 / 60); v = Math.max(v, p.vx); }
+      const r = { x: p.x - 60, v: v / D.S.st.speed }; SP.game.stop(); SP.ZIEHEN = alt; return r;
+    };
+    ok('W Finger: kleine Wege sind mit und ohne Grenze gleich schnell, weite höchstens SP.ZIEHEN-mal so schnell wie das Schiff', near(zug(50, 6, SP.ZIEHEN).x, zug(50, 6, 99).x) && zug(50, 20, SP.ZIEHEN).x > 45 && zug(350, 30, SP.ZIEHEN).v <= SP.ZIEHEN + 1e-9 && zug(350, 30, SP.ZIEHEN).v > SP.ZIEHEN * 0.9 && zug(350, 10, SP.ZIEHEN).x < zug(350, 10, 99).x);
     const f0 = flight(0), f30 = flight(SP.ATTR_MAX * SP.ATTR_PTS);
     V.attrs.agile = 0;
     ok('W Flug: wendiger heißt deutlich früher am Ziel, ohne Überschießen', f0.t > 0 && f30.t > 0 && f30.t <= f0.t * 0.75 && !f0.bad && !f30.bad && near(f30.a, flach(1.3, 1.5)));

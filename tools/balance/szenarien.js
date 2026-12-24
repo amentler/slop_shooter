@@ -43,13 +43,13 @@
   };
 
   /* ?m=sztempo: Tempo, Wendigkeit und Zeit für eine halbe Feldbreite je Schiff, frisch, halb und voll ausgebaut (Schnellwahl des Prüfstands), im Flug gemessen;
-     ziehen = der Finger springt um die halbe Breite, Taste = gehaltene Pfeiltaste. Dazu das Tempo der Geschosse je Mission (Grundtempo 185). */
+     &weg=360 anderer Weg in Einheiten; ziehen = der Finger springt um diesen Weg, Taste = gehaltene Pfeiltaste. Dazu das Tempo der Geschosse je Mission (Grundtempo 185). */
   M.sztempo = function (T) {
-    const SP = T.SP, P = SP.pruefstand, HALB = SP.gfx.view.W / 2, z = [['Schiff', 'Tempo frisch', 'halb', 'voll', 'Zuwachs voll %', 'Wendigkeit frisch', 'halb', 'voll', 'ziehen s frisch', 'halb', 'voll', 'Taste s frisch', 'halb', 'voll']];
+    const SP = T.SP, P = SP.pruefstand, HALB = SP.gfx.view.W / 2, WEG = +(T.q.get('weg') || HALB), NAH = Math.min(12, WEG * 0.1), z = [['Schiff', 'Tempo frisch', 'halb', 'voll', 'Zuwachs voll %', 'Wendigkeit frisch', 'halb', 'voll', 'ziehen s frisch', 'halb', 'voll', 'Taste s frisch', 'halb', 'voll']];
     oeffnen(SP);
     const zeit = function (taste) {
-      SP.game.start('test'); const D = SP.game.dev(), p = D.S.p, keys = SP.game.sys.keys; p.x = p.tx = HALB / 2; p.keyMode = !!taste; let i = 0;
-      for (; i < 240 && p.x < HALB * 1.5 - 12; i++) { p.inv = 9; D.S.enemies.length = 0; if (taste) keys.ArrowRight = true; else { p.keyMode = false; p.tx = HALB * 1.5; } D.update(1 / 60); }
+      SP.game.start('test'); const D = SP.game.dev(), p = D.S.p, keys = SP.game.sys.keys; p.x = p.tx = HALB - WEG / 2; p.keyMode = !!taste; let i = 0;
+      for (; i < 240 && p.x < HALB + WEG / 2 - NAH; i++) { p.inv = 9; D.S.enemies.length = 0; if (taste) keys.ArrowRight = true; else { p.keyMode = false; p.tx = HALB + WEG / 2; } D.update(1 / 60); }
       keys.ArrowRight = false; SP.game.stop(); return i / 60;
     };
     Object.keys(SP.SHIPS).forEach(function (id) {

@@ -1079,7 +1079,7 @@ Abflachung macht späte Missionen also nicht messbar schwerer.
 
 **Grundtempo:** 5, 10 und 15 % weniger ändern in Mission 1 bis 3 nichts Messbares (acht Reihen, z. B. m1-knapp 1,0 / 1,0 / 1,1 / 1,0 Versuche). Der Pilot scheitert an der Reaktion, nicht am Tempo. Die Senkung
 folgt deshalb dem Eindruck des Auftraggebers, nicht einer Messung. Beim Ziehen fliegt das Schiff bis zum Dreifachen seines Tempos (Tasten 1,4-fach); fühlt es sich weiter zu schnell an, ist
-diese 3 in `js/game/combat.js` der stärkere Regler.
+diese 3 der stärkere Regler (seit 19.4: `SP.ZIEHEN`).
 
 ### 19.2 Goliath und Kühlung
 
@@ -1099,3 +1099,17 @@ Kühlung der Vanguard 14 → 15: Mit der Startbewaffnung (18,3 Hitze je Sekunde)
 Pilot 5 in `tools/balance/bal.js` ist an m1-knapp geeicht (Stand davor, zwölf Reihen: Einbruch 40 %, Auftraggeber 35 %; Pilot 4: 65 %). Es ist ein einziger Flug, also vorläufig. Verfahren für jeden weiteren Flug: dasselbe
 Szenario auf demselben Stand mit Pilot 4 und 5 messen, tiefsten Stand vergleichen und Reaktionszeit und übersehene Geschosse (`&p5=react:…,miss:…`) so weit verschieben, dass der Median aller Flüge passt. Pilot 4 bleibt
 als schwächerer Spieler: Er braucht für m1-knapp / passend / stark jetzt 4,5 / 3,4 / 1,8 Versuche.
+
+### 19.4 Ziehen mit dem Finger
+
+`SP.ZIEHEN` (js/data/balance.js) 3 → 2,5: Der Auftraggeber spielt mit dem Finger, dort ist das der eigentliche Regler. Zeit in s, frisch / halb / voll ausgebaut:
+
+| Schiff | 30 Einheiten, vorher und nachher | halbe Feldbreite (200) vorher | nachher | ganze (360) vorher | nachher |
+|---|---|---|---|---|---|
+| Vanguard | 0,18 / 0,13 / 0,12 | 0,30 / 0,23 / 0,22 | 0,35 / 0,27 / 0,23 | 0,48 / 0,38 / 0,33 | 0,57 / 0,43 / 0,38 |
+| Phantom | 0,20 / 0,12 / 0,08 | 0,30 / 0,18 / 0,17 | 0,32 / 0,22 / 0,18 | 0,45 / 0,30 / 0,27 | 0,50 / 0,35 / 0,30 |
+| Corsair | 0,23 / 0,12 / 0,10 | 0,37 / 0,23 / 0,20 | 0,40 / 0,27 / 0,22 | 0,57 / 0,38 / 0,33 | 0,65 / 0,43 / 0,38 |
+| Aegis | 0,23 / 0,15 / 0,13 | 0,40 / 0,30 / 0,27 | 0,43 / 0,35 / 0,32 | 0,63 / 0,50 / 0,45 | 0,72 / 0,58 / 0,53 |
+
+Pilot 5, sechs Reihen (11 bis 16), Versuche und tiefster Stand im Bosskampf vorher → nachher: m1-knapp 2,2 → 2,0 und 50 → 42 %, m1-passend 1,0 → 1,2 und 38 → 29 %, m6-stark 2,2 → 2,0 und 49 → 43 %.
+Die Unterschiede liegen in der Streuung.

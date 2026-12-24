@@ -616,7 +616,7 @@
         const dx = p.tx - p.x, dy = p.ty - p.y;
         const lead = Math.max(dt, 0.10 / agil);
         wx = dx / lead; wy = dy / lead;
-        const wl = Math.sqrt(wx * wx + wy * wy), cap = vmax * 3;
+        const wl = Math.sqrt(wx * wx + wy * wy), cap = vmax * SP.ZIEHEN;
         if (wl > cap) { wx *= cap / wl; wy *= cap / wl; }
         const braking = wx * wx + wy * wy < p.vx * p.vx + p.vy * p.vy;
         tau = (braking ? 0.03 : 0.08) / agil;
