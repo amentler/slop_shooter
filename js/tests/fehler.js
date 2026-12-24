@@ -270,4 +270,11 @@
     t.ok('T Entdeckerlohn auch beim Kombinieren verschiedener Stufen, genau einmal ' + [c.ok, c.known, da, eins, SP.save.credits].join(), c.ok && !c.known && da && eins === 100 && SP.save.credits === 100);
     SP.FIND_LOHN = vor; SP.importSave(keep); SP.ui.show('menu');
   });
+
+  T.push(function dateifeld(t) {
+    SP.ui.show('spielstand'); const el = document.getElementById('save-file'), d = new DataTransfer(); d.items.add(new File(['kein Spielstand'], 'a.json')); el.files = d.files; const da = el.files.length === 1;
+    const lies = FileReader.prototype.readAsText; let gelesen = 0; FileReader.prototype.readAsText = function (f) { if (f && f.size === 15) gelesen++; };
+    try { el.dispatchEvent(new Event('change', { bubbles: true })); } finally { FileReader.prototype.readAsText = lies; }
+    t.ok('T dieselbe Datei lässt sich noch einmal importieren: das Feld ist nach dem Lesen leer', da && gelesen === 1 && el.files.length === 0); SP.ui.show('menu');
+  });
 })();

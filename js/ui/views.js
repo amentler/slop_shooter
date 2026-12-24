@@ -163,5 +163,6 @@
     const fr = new FileReader();
     fr.onload = function () { doImport(String(fr.result)); };
     fr.readAsText(e.target.files[0]);
+    e.target.value = '';   // sonst meldet der Browser dieselbe Datei kein zweites Mal
   });
 })();
