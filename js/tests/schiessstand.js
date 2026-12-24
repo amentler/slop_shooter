@@ -47,7 +47,17 @@
     tap('#ws-detail [data-act="sheetD"]'); tap('#ws-detail [data-act="sheetM"]');
     const c1 = vis('#ws-detail .d-only') && ['sellW', 'split'].every(function (x) { return vis('#ws-detail [data-act="' + x + '"]'); }) && ['raiseW', 'upAdd', 'combine', 'equipW'].every(function (x) { return vis('#ws-detail [data-act="' + x + '"]'); });
     tap('.p-lager .tile[data-arg="laser:1"]');
-    ok('S Waffenblatt: Zahlen erst nach „Details", Seltenes erst nach „Mehr", andere Waffe klappt beides zu', c0 && c1 && !vis('#ws-detail .d-only'));
+    ok('S Waffenblatt: Beschreibung erst nach „Details", Seltenes erst nach „Mehr", andere Waffe klappt beides zu', c0 && c1 && !vis('#ws-detail .d-only'));
+    /* Kühler: ohne „Mehr" neben Stufe, Feuerrate und Krit; Vorschau am Balken; keine Zahlenwerte im Blatt */
+    s.inv = { 'laser:1': 1, 'kanone:1': 1 }; s.slots = s.slots.map(function () { return null; }); s.slots[0] = 'laser:1'; s.credits = 90000; SP.fixSlots(); SP.ui.show('menu'); SP.ui.show('werkstatt'); SP.ui.wsTab('lager');
+    const kuehl = function () { return SP.wcoolOf(s.ship)[0]; }, alt = kuehl(), breite = function () { return parseFloat(q('#ws-detail .w-top .wb-r.hitze b').style.width); };
+    tap('.dock-bay .sock[data-arg="0"]'); const nodes = all('#ws-detail .nodes .node').length === 4, kn = q('#ws-detail .node:last-child'), zu = !vis('#ws-detail .m-only') && vis('#ws-detail .node:last-child');
+    const h0 = breite(); kn.dispatchEvent(new Event('pointerover', { bubbles: true })); const h1 = breite(); kn.dispatchEvent(new Event('pointerout', { bubbles: true })); const h2 = breite();
+    kn.click(); const k1 = kuehl() > alt && !!q('#ws-detail .node:last-child'), h3 = breite(); q('#ws-detail .node:last-child').click();
+    ok('S Kühler steht mit einem Tipp neben den übrigen Aufrüstungen, die Vorschau senkt den Hitzebalken, der Kauf auch', nodes && zu && h1 < h0 && Math.abs(h2 - h0) < 0.1 && k1 && h3 < h0 && kuehl() === alt + 2);
+    tap('#ws-detail [data-act="sheetD"]'); tap('#ws-detail [data-act="sheetM"]');
+    ok('S Waffenblatt ohne Schaden, DPS und Geschosszahl, auch unter „Details"', !/DPS|Schaden\/s|Geschosse|Hitze je|\d\/s/.test(q('#ws-detail').textContent) && vis('#ws-detail [data-act="gearOut"]'));
+    tap('.p-lager .tile[data-arg="kanone:1"]'); ok('S Waffe im Lager: der Kühler sagt, dass sie erst eingebaut sein muss', /erst einbauen/.test(q('#ws-detail .node:last-child').textContent) && q('#ws-detail .node:last-child').disabled);
     /* Verschmelzen und Halle */
     s.inv = { "laser:1": 1, "gewehr:1": 1, "streu:1": 2 }; s.slots = s.slots.map(function () { return null; }); s.slots[0] = "laser:1"; s.recipes = {}; SP.fixSlots(); SP.ui.show("werkstatt");
     const F = SP.ui.halle, ruhig = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
