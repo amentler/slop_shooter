@@ -4,7 +4,7 @@
   'use strict';
   const SP = window.SP, FX = SP.fx, gfx = SP.gfx, V = gfx.view, W = V.W, TAU = Math.PI * 2;
   const SHAPES = gfx.SHAPES, poly = gfx.poly, neon = gfx.neon, drawShot = gfx.drawShot, drawBeam = gfx.drawBeam;
-  let stage, cv, ctx, bl = [];
+  let stage, cv, ctx, bl = [], leer = '';
 
   /* ---------- Aufbau / Größe ---------- */
   gfx.init = function () {
@@ -30,7 +30,7 @@
     stage.style.height = Math.floor(V.H * V.cssScale) + 'px';
     const q = gfx.quality.stufe(), dpr = Math.min(window.devicePixelRatio || 1, q.dichte, q.punkte / V.cssScale);
     cv.width = Math.round(W * V.cssScale * dpr); cv.height = Math.round(V.H * V.cssScale * dpr);
-    V.scale = cv.width / W;
+    V.scale = cv.width / W; leer = '';
     let d = 2;
     bl.forEach(function (b) { b.c.width = Math.max(2, cv.width / d | 0); b.c.height = Math.max(2, cv.height / d | 0); d *= 2; });
     FX.view(W, V.H);
@@ -97,13 +97,14 @@
   /* ---------- Rendering ---------- */
   function render() {
     const S = SP.game.S;
-    const c = ctx, p = S.p, t = S.t;
-    c.setTransform(1, 0, 0, 1, 0, 0);
-    c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
-    c.fillStyle = '#03040b'; c.fillRect(0, 0, cv.width, cv.height);
+    const p = S.p, t = S.t, c = gfx.leucht.stift(ctx);   // Zeichenstift der WebGL-Schicht, ohne WebGL ctx selbst
     const sa = Math.min(S.shake, 14) * 0.5, sx = Math.sin(t * 61) * sa, sy = Math.cos(t * 53) * sa;   // weiche Schwingung statt Zittern
     V.sx = sx; V.sy = sy;
-    c.setTransform(V.scale, 0, 0, V.scale, sx * V.scale, sy * V.scale);
+    if (c === ctx || leer !== cv.width + 'x' + cv.height) {   // unter der Schicht bleibt die Leinwand leer und wird nicht neu gezeichnet
+      ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+      ctx.fillStyle = '#03040b'; ctx.fillRect(0, 0, cv.width, cv.height);
+      ctx.setTransform(V.scale, 0, 0, V.scale, sx * V.scale, sy * V.scale); leer = c === ctx ? '' : cv.width + 'x' + cv.height;
+    }
 
     gfx.drawBg(c, t);          // Nebel + Sterne (Parallax)
     gfx.drawTerrain(c);
@@ -113,7 +114,7 @@
     /* Spieler */
     if (!p.dead) {
       drawAim(c);
-      drawCharge(gfx.leucht.stift(c), t);
+      drawCharge(c, t);
       c.globalAlpha = p.skill === 'phase' ? 0.4 : (p.inv > 0 && (t * 30 | 0) % 2 ? 0.5 : 1);
       gfx.drawShip(c, S.shipId, p.x, p.y, 1, t, p.bank);
       for (const w of S.wings) {
@@ -164,11 +165,10 @@
 
     /* Leuchtende Elemente additiv */
     c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
-    gfx.leucht.start(c);   // Leuchtscheiben und Funken ab hier gesammelt (js/gfx/leucht.js)
-    const licht = gfx.leucht.stift(c);   // zeichnet dieselben Formen in die Leuchtschicht
-    for (const bm of S.beams) drawBeam(licht, bm, t);
+    gfx.leucht.start(c);   // ohne WebGL: Leuchtscheiben und Funken ab hier gesammelt (js/gfx/leucht.js)
+    for (const bm of S.beams) drawBeam(c, bm, t);
     if (!p.dead) for (const w of S.weapons) if (w.mz > t) FX.drawMuzzle(c, w, p.x + w.mx, p.y + w.my, t);   // Mündungsfeuer
-    for (const b of S.pb) drawShot(licht, b, t);
+    for (const b of S.pb) drawShot(c, b, t);
     FX.draw(c, S.eb.length, p.x, p.y);
     gfx.leucht.ende(c);
     FX.drawRings(c);
@@ -201,9 +201,8 @@
     c.globalAlpha = 1;
 
     FX.drawFlash(c, cv.width, cv.height);   // Bildblitz
-    for (const b of S.eb) gfx.leucht.loch(b.x, b.y, b.r + 6);   // Gegnergeschosse bleiben vor Feuer und Blitz lesbar
-    for (const x of S.texts) if (x.big) for (let i = -1; i < 2; i += 2) gfx.leucht.loch(x.x + i * 6, x.y - 5, x.big === 2 ? 14 : 10, 0.6 * Math.min(1, x.life * 3));   // ebenso große Schadenszahlen
-    if (!gfx.leucht.fertig(cv, SP.save.bloom) && SP.save.bloom) bloom();
+    if (!gfx.leucht.fertig(SP.save.bloom) && SP.save.bloom) bloom();
+    gfx.vorrat.takt(1.5);   // Zwischenbilder kommender Gegner vorbereiten (js/gfx/vorrat.js)
   }
   /* Bloom ohne WebGL-Schicht: Szene in vier Schritten auf 1/16 verkleinern und die drei kleinen Stufen weich additiv zurücklegen (Anteile 0,5 / 0,5 / 0,45).
      Gesammelt wird von der kleinsten zur größeren Stufe; über das ganze Bild geht dadurch nur ein Zug statt drei, und die

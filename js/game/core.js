@@ -141,7 +141,7 @@
            sDelay: 0, inv: 0, hitT: 0, cd: 0, cdMax: st.cd, heat: 0, overheat: false, energy: st.energyCap, pf: 1, reflectT: 0, skill: null, skillT: 0, dead: false, flash: 0 }
     };
     S.banner = { txt: L.name.toUpperCase(), life: 2.2 };
-    FX.reset(S, W, V.H);
+    FX.reset(S, W, V.H); gfx.vorrat.mission(S);
     SP.audio.begin(idx);
     sys.initTerrain();
     paused = false;

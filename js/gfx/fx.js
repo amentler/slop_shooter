@@ -46,9 +46,21 @@
   let flashA = 0, flashD = 1, flashGap = 9, stopT = 0, stopAt = -9;
   let burnSeen = 0, burnScale = 1, starBudget = 6, blastHeat = 0;
   let accA = 0, accB = 0, accC = 0, accD = 0;   // Zeitgeber für Strahl-Partikel (Raten über dt)
-  for (let i = 0; i < 1600; i++) P.push({ k: 0, x: 0, y: 0, vx: 0, vy: 0, drag: 0, g: 0, life: 0, max: 1, r0: 2, r1: 2, ramp: WHITE, c: null, rot: 0, vr: 0, trail: 0, tt: 0, tk: 0.35, a: 1, sh: 0, d: 0, b: false });
+  for (let i = 0; i < 1600; i++) P.push({ k: 0, x: 0, y: 0, vx: 0, vy: 0, drag: 0, g: 0, life: 0, max: 1, r0: 2, r1: 2, ramp: WHITE, c: null, rot: 0, vr: 0, trail: 0, tt: 0, tk: 0.35, a: 1, sh: 0, d: 0, b: false, nr: 0 });
   for (let i = 0; i < 120; i++) SM.push({ x: 0, y: 0, vx: 0, vy: 0, life: 0, max: 1, r0: 4, r1: 14, a: 0.3, d: 0, b: false });
   for (let i = 0; i < 64; i++) R.push({ x: 0, y: 0, vx: 0, vy: 0, r: 4, r0: 4, max: 10, life: 0, t: 1, color: '#ffffff', lw: 2.5, delay: 0, star: false });
+
+  /* ---------- Gemeinsames Budget ----------
+     Teilchen und leuchtende Fläche des Bildes gegen die Grenze der Qualitätsstufe. Bei Andrang wird nicht alles dünner:
+     benachbarte Explosionen verschmelzen zu einer größeren, ältere und kleinere klingen schneller aus, die jüngste große
+     behält ihre volle Pracht, und große beginnen um wenige Bilder versetzt. Todesarten (deaths.js) fragen dieselbe Stelle. */
+  const BUDGET = { stueck: [240, 420, 620], flaeche: [2, 2.8, 3.6] };   // flaeche in Spielfeldern
+  let last = 0, nummer = 0, aktuell = 0, schutz = 0, knapp = 1, grosse = -9;
+  const STATT = [];   // Explosionen der letzten Zehntelsekunden: x, y, st, t
+  fx.budget = {
+    last: function () { return last; },                          // 1 = ausgeschöpft
+    voll: function (r) { return last < (r < 14 ? 0.8 : r < 20 ? 1 : 1.25); }   // darf ein Gegner dieser Größe in voller Fassung sterben?
+  };
 
   /* ---------- Eigener Zufall (mulberry32) ---------- */
   let seed = 0x9e3779b9 | 0;
@@ -59,7 +71,7 @@
     return ((t ^ t >>> 14) >>> 0) / 4294967296;
   }
   function fr(a, b) { return a + fxRand() * (b - a); }
-  function N(x) { return Math.max(1, Math.round(x * LOOK.k[fx.q])); }   // Stückzahl nach Qualität
+  function N(x) { return Math.max(1, Math.round(x * LOOK.k[fx.q] * knapp)); }   // Stückzahl nach Qualität
   fx.rand = fxRand; fx.fr = fr;
 
   /* ---------- Leuchtsprites und Farbverläufe ---------- */
@@ -70,7 +82,7 @@
      Zwischen LEUCHT.start und LEUCHT.ende gelten Spielfeld-Koordinaten, sonst die von c. */
   fx.glow = function (c, x, y, r, col, a) {
     const s = r * 1.35;
-    if (c.stift) { LEUCHT.scheibe(x, y, s, col, a, c.globalCompositeOperation !== 'lighter'); return; }   // Zeichenstift der Leuchtschicht
+    if (c.stift) { c.schein(x, y, s, col, a); return; }   // Zeichenstift der WebGL-Schicht
     if (LEUCHT.offen) { LEUCHT.scheibe(x, y, s, col, a); return; }
     c.globalAlpha = a; c.drawImage(glowTex(col), x - s, y - s, s * 2, s * 2);
   };
@@ -82,7 +94,7 @@
     if (!must) { if (born >= LOOK.born[fx.q]) { dropped++; return null; } born++; }
     const p = P[n++];
     p.k = k; p.x = x; p.y = y; p.vx = vx; p.vy = vy; p.life = p.max = life;
-    p.drag = 0; p.g = 0; p.r0 = 2; p.r1 = 2; p.ramp = WHITE; p.c = null; p.rot = 0; p.vr = 0; p.trail = 0; p.tt = 0; p.tk = 0.35; p.a = 1; p.sh = 0; p.d = 0; p.b = false;
+    p.drag = 0; p.g = 0; p.r0 = 2; p.r1 = 2; p.ramp = WHITE; p.c = null; p.rot = 0; p.vr = 0; p.trail = 0; p.tt = 0; p.tk = 0.35; p.a = 1; p.sh = 0; p.d = 0; p.b = false; p.nr = aktuell;
     if (n > peak) peak = n;
     return p;
   }
@@ -178,6 +190,24 @@
     if (mute) return;
     o = o || NONE;
     st = Math.max(1, Math.min(4, st | 0));
+    const frei = !o.ringMax && !o.stop && !o.flash;   // Boss und eigenes Schiff: immer unverändert
+    if (frei && st >= 3 && !o.spaeter) {   // große nicht im selben Bild beginnen lassen
+      const w = grosse + 0.05 - clock;
+      if (w > 0 && w < 0.2) { grosse += 0.05; const q = Object.assign({}, o, { spaeter: true }); later(w, function () { boom(x, y, color, st, r, q); }); return; }
+      grosse = clock;
+    }
+    while (STATT.length && (clock - STATT[0].t > 0.16 || clock < STATT[0].t)) STATT.shift();
+    if (frei && st < 3 && last > 0.7) for (const s of STATT) {   // Andrang: zwei benachbarte werden eine größere
+      const R = STAGE[Math.max(s.st, st)].r * 3.2, dx = s.x - x, dy = s.y - y;
+      if (s.eins || dx * dx + dy * dy > R * R) continue;
+      s.eins = true; x += dx / 2; y += dy / 2; st = Math.min(3, Math.max(s.st, st) + 1); r = 0; knapp = 0.6; break;
+    }
+    STATT.push({ x: x, y: y, st: st, t: clock, eins: knapp < 1 });
+    aktuell = ++nummer; if (st >= 3 || last < 1) schutz = nummer;
+    zuenden(x, y, color, st, r, o);
+    aktuell = 0; knapp = 1;
+  }
+  function zuenden(x, y, color, st, r, o) {
     const T = STAGE[st], fire = !!o.fire, rock = !!o.rock;
     r = r || T.r;
     const ramp = o.ramp || objRamp(color), gcol = fire ? '#ff5a1e' : color;
@@ -333,12 +363,10 @@
       while (e.bt3 >= 1) { e.bt3--; smoke(e.x + fr(-r, r) * 0.4, e.y - r * 0.4, -0.3 * vx + fr(-10, 10), -0.3 * vy + fr(-46, -22), fr(0.8, 1.2), 4, 12, 0.28); }
     }
   };
-  function deckend(c) { const s = LEUCHT.stift(c); if (s !== c) s.globalCompositeOperation = 'source-over'; return s; }
   /* Wärmeschein hinter dem Körper (vor dem Gegner zeichnen). */
   fx.heat = function (c, e, t) {
     const I = burnI(e);
-    const s = LEUCHT.stift(c);   // in der Leuchtschicht liegt der Schein über dem Körper: etwas schwächer
-    fx.glow(s, e.x, e.y, e.r * 1.8, '#ff6a1e', (s === c ? 1 : 0.7) * (0.16 + 0.09 * I) * (1 + 0.2 * Math.sin(t * 23 + e.x)));
+    fx.glow(c, e.x, e.y, e.r * 1.8, '#ff6a1e', (0.16 + 0.09 * I) * (1 + 0.2 * Math.sin(t * 23 + e.x)));
     c.globalAlpha = 1;
   };
   /* Verkohlung, Glutscheibe, Kantenflackern, Strahl-Kantenglühen. Der Aufrufer hat den Umriss als Pfad angelegt. */
@@ -351,7 +379,7 @@
         c.globalAlpha = Math.min(0.55, 0.3 + 0.1 * I) * k; c.fillStyle = '#000000'; c.fill();
         c.globalAlpha = Math.min(0.8, 0.5 + 0.12 * I) * k; c.strokeStyle = '#120803'; c.lineWidth = 3; c.stroke();
       }
-      fx.glow(deckend(c), e.x, e.y, e.r * 0.7, '#ff5a1e', (rock ? 0.45 : 0.24) * k * (1 + 0.45 * Math.sin(t * 9 + e.y)));
+      fx.glow(c, e.x, e.y, e.r * 0.7, '#ff5a1e', (rock ? 0.45 : 0.24) * k * (1 + 0.45 * Math.sin(t * 9 + e.y)));
       if (burning) {
         c.globalCompositeOperation = 'lighter';
         c.globalAlpha = 0.25 + 0.45 * fxRand(); c.strokeStyle = '#ffb03d'; c.lineWidth = 2.5; c.stroke();
@@ -506,7 +534,6 @@
     sparks(x, y, 2, 140, 300, 0.08, 0.16, w.rb ? '#ffffff' : w.color, a, 0.35, 0.3);
   };
   fx.drawMuzzle = function (c, w, x, y, t) {
-    c = LEUCHT.stift(c);
     const flame = w.form === 'flame', k = Math.max(0, Math.min(1, (w.mz - t) / (flame ? 0.1 : 0.06)));
     if (!(k > 0)) return;
     const col = w.rb ? '#ffffff' : w.color, c2 = w.c2 || '#ffffff', a = w.mzA == null ? -Math.PI / 2 : w.mzA;
@@ -523,6 +550,7 @@
     born = 0; clock += dt; flashGap += dt;
     if (flashA > 0) flashA = Math.max(0, flashA - flashD * dt);
     burnScale = burnSeen > 12 ? 12 / burnSeen : 1; burnSeen = 0;
+    const eile = last > 1 ? Math.min(2.5, 1 + (last - 1) * 3) : 1; let glut = 0;   // wie viel schneller Altes ausklingt
     starBudget = Math.min(6, starBudget + 12 * dt);
     blastHeat = Math.max(0, blastHeat - 12 * dt);
     for (let i = 0; i < seq.length; i++) {
@@ -533,7 +561,8 @@
     for (let i = 0; i < n;) {
       const p = P[i];
       if (p.d > 0) { p.d -= dt; i++; continue; }
-      p.life -= dt;
+      p.life -= eile > 1 && p.nr !== schutz && p.life < p.max * 0.75 ? dt * eile : dt;
+      if (p.k >= GLOW) glut += p.r1 * p.r1;
       if (p.life <= 0) { if (p.b) nb--; n--; P[i] = P[n]; P[n] = p; continue; }
       const f = 1 - p.drag * dt;
       p.vx *= f; p.vy = p.vy * f + p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt;
@@ -547,10 +576,11 @@
       }
       i++;
     }
+    last = Math.max(n / BUDGET.stueck[fx.q], glut * 5.2 / (W * H) / BUDGET.flaeche[fx.q]);
     for (let i = 0; i < ns;) {
       const s = SM[i];
       if (s.d > 0) { s.d -= dt; i++; continue; }
-      s.life -= dt;
+      s.life -= dt * eile;
       if (s.life <= 0) { ns--; SM[i] = SM[ns]; SM[ns] = s; continue; }
       s.vx *= 1 - 0.8 * dt; s.vy *= 1 - 0.8 * dt; s.x += s.vx * dt; s.y += s.vy * dt;
       i++;
@@ -613,11 +643,10 @@
       LEUCHT.strich(p.x, p.y, -tx, ty1, b, col, Math.min(1, rest * 1.6) * damp);
     }
     LEUCHT.ende(c);   // alles Weiche und Feine in einem Zug; Trümmer liegen darüber
-    const canvas = c, licht = LEUCHT.stift(c); licht.lineCap = canvas.lineCap = 'round'; licht.lineJoin = canvas.lineJoin = 'round';
+    c.lineCap = 'round'; c.lineJoin = 'round';
     for (i = 0; i < n; i++) {   // Trümmer
       p = P[i];
       if (p.k !== SHARD || p.d > 0) continue;
-      c = p.sh === 2 ? canvas : licht;
       rest = p.life / p.max;
       const s = p.r0, cs = Math.cos(p.rot), sn = Math.sin(p.rot);
       c.globalAlpha = Math.min(1, rest * 2.5) * damp;
@@ -644,7 +673,6 @@
   };
   fx.drawRings = function (c) {
     if (!rn) return;
-    c = LEUCHT.stift(c);
     const wide = !SP.save.bloom;
     for (let i = 0; i < rn; i++) {
       const r = R[i];
@@ -684,11 +712,12 @@
     host = s; W = w; H = h;
     n = ns = rn = nb = born = peak = dropped = 0; seq = [];
     flashA = 0; flashGap = 9; stopT = 0; stopAt = -9; clock = 0; mute = false;
+    last = 0; schutz = aktuell = 0; knapp = 1; grosse = -9; STATT.length = 0;
     burnSeen = 0; burnScale = 1; starBudget = 6; blastHeat = 0; accA = accB = accC = accD = 0;
     seed = 0x9e3779b9 | 0;
   };
   fx.view = function (w, h) { W = w; H = h; };
-  fx.clear = function () { n = ns = rn = nb = 0; seq = []; flashA = 0; stopT = 0; };
+  fx.clear = function () { last = 0; STATT.length = 0; n = ns = rn = nb = 0; seq = []; flashA = 0; stopT = 0; };
   fx.mute = function (v) { mute = !!v; };
   fx.quality = function (v) { if (v !== undefined && v !== null && !isNaN(v)) fx.q = Math.max(0, Math.min(2, v | 0)); return fx.q; };
   fx.stats = function () { return { n: n, smoke: ns, rings: rn, peak: peak, dropped: dropped, q: fx.q }; };
