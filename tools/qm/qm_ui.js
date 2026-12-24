@@ -293,6 +293,7 @@
         for (let i = 0; i < 4; i++) SP.save.completed[SP.LEVELS[i].id] = true; SP.save.unlocked = 5; SP.save.credits = 40000; SP.commit(); next(); return;
       }
       if (phase === 1) {
+        if (L()) { SP.resetSave(); SP.commit(); localStorage.removeItem('qm-phase'); localStorage.removeItem('qm-log'); location.reload(); return; }   // mitten in dieser Phase abgebrochen (-keep): von vorn, sonst fragt das Spiel nach dem offenen Lauf
         localStorage.setItem('qm-vor', JSON.stringify(kern()));   // nach dem Laden: erst dann ist der Stand in seiner gültigen Form
         soll('Menü → Endlos → Von null → Los', click('#menu-endlos') === 'ok' && kopf().indexOf('Kampagne') === 0 && click('[data-act="endlosNeu"][data-arg="neu"]') === 'ok' && SP.endlosAktiv() === 'neu' && !!SP.game.S);
         const w = await flieg(), l = L(); soll('Etappe 1 geflogen, Station', w === 'win' && l && l.nr === 2 && txt().indexOf('Für die Kampagne') >= 0 && kopf().indexOf('Laufkasse') === 0, { laufkasse: SP.save.credits, kampagne: SP.root.credits });
