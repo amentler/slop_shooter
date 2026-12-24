@@ -64,17 +64,41 @@
     const c = SP.combine(a, b);
     if (!c.ok) return { ok: false, why: c.why, text: c.text };
     if (!SP.combineInStock(a, b)) return { ok: false, why: 'none' };
-    const s = SP.save, snap = state(), old = s.slots.slice(), parked = JSON.parse(snap)[4], fresh = c.kind === 'fusion' && !c.known;
-    let nk, q = null;
-    if (c.uneven) {
-      const all = SP.mixOptions(a, b), o = all.filter(function (x) { return x.lvl === +lvl; })[0] || all[0];
-      q = o.q;
-      if (!q.ok) { if (fresh) { SP.learn(c.id); SP.commit(); } return { ok: false, why: q.why, price: q.price, id: c.id, fresh: fresh }; }
-      const keys = [];
+    const fresh = c.kind === 'fusion' && !c.known;
+    if (!c.uneven) return made(c, null, fresh, slot, a, b, function () { return c.kind === 'level' ? SP.merge(a, b) : SP.fuse(c.id, c.lvl, a, b); });
+    const all = SP.mixOptions(a, b), o = all.filter(function (x) { return x.lvl === +lvl; })[0] || all[0];
+    if (!o.q.ok) { if (fresh) { SP.learn(c.id); SP.commit(); } return { ok: false, why: o.q.why, price: o.q.price, id: c.id, fresh: fresh }; }
+    c.lvl = o.lvl;
+    return made(c, o.q, fresh, slot, a, b, null);
+  };
+  /* Forschen: a und b (Kennungen) probieren. Kostet und verbraucht nichts. Gültig: das Rezept ist für immer entdeckt (fresh =
+     eben erst). Ungültig: nur die Meldung, die Paarung bleibt als probiert vermerkt. */
+  A.research = function (a, b) {
+    if (!SP.isPart(a) || !SP.isPart(b)) return { ok: false, why: 'none' };
+    const id = a === b ? a : SP.fusionOf(a, b), s = SP.save;
+    s.used = [b, a].concat(s.used || []).filter(function (x, i, l) { return l.indexOf(x) === i; }).slice(0, 12);
+    if (!id) { SP.noteTried(a, b); SP.commit(); return { ok: false, why: 'nofusion', text: 'Kombination nicht möglich' }; }
+    const fresh = a !== b && SP.learn(id);
+    SP.commit();
+    return { ok: true, id: id, fresh: fresh };
+  };
+  /* Bauen auf der Werkbank: genau das Angebot SP.labQuote(a, b, lvl, auch), unteilbar. Antwort wie A.craft, dazu uses. */
+  A.labBuild = function (a, b, lvl, auch) {
+    const id = a === b ? a : SP.fusionOf(a, b);
+    if (!SP.isPart(a) || !SP.isPart(b) || !id || (a !== b && !SP.knows(id))) return { ok: false, why: 'none' };
+    const q = SP.labQuote(a, b, lvl, auch);
+    if (!q.ok) return { ok: false, why: q.why, price: q.price };
+    return made({ id: id, lvl: +lvl, kind: a === b ? 'level' : 'fusion' }, q, false, -1, null, null, null);
+  };
+  /* Kern beider Wege: verbraucht, bezahlt, setzt das Ergebnis in die Fassung und merkt sich den Schritt für die Rücknahme.
+     q = Angebot mit Verbrauch und Zukäufen (null: make erledigt den Verbrauch selbst) */
+  function made(c, q, fresh, slot, a, b, make) {
+    const s = SP.save, snap = state(), old = s.slots.slice(), parked = JSON.parse(snap)[4], keys = [];
+    if (q) {
       q.uses.forEach(function (u) { for (let i = 0; i < u.n; i++) keys.push(u.key); });
       s.credits -= q.price; q.buys.forEach(function (x) { SP.noteBought(x.id, x.n); });
-      nk = SP.mixFrom(keys, c.id, o.lvl); c.lvl = o.lvl;
-    } else nk = c.kind === 'level' ? SP.merge(a, b) : SP.fuse(c.id, c.lvl, a, b);
+    }
+    const nk = q ? SP.mixFrom(keys, c.id, c.lvl) : make();
     if (!nk) return { ok: false, why: 'none' };
     let at = -1;
     for (let i = 0; i <= CO && at < 0; i++) if (shown(i) && s.slots[i] === nk && old[i] !== nk) at = i;
@@ -92,8 +116,8 @@
     if (at < 0) SP.markNew(nk);
     remember('craft', snap, q);
     SP.commit();
-    return { ok: true, key: nk, id: c.id, lvl: c.lvl, kind: c.kind, fresh: fresh, slot: at, was: at < 0 ? null : old[at], leer: leer, fremd: fremd, price: q ? q.price : 0 };
-  };
+    return { ok: true, key: nk, id: c.id, lvl: c.lvl, kind: c.kind, fresh: fresh, slot: at, was: at < 0 ? null : old[at], leer: leer, fremd: fremd, price: q ? q.price : 0, uses: keys };
+  }
 
   /* ---------- Einbauen ---------- */
   /* Fassungen des aktuellen Schiffs in der Reihenfolge am Rumpf, die Kanzel zuletzt: { slot, k = Waffe darin oder null,

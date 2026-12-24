@@ -21,6 +21,7 @@
       else if (b[0] === 's' && key(b[1])) W.addUp(a[1], key(b[1]), +b[1]);
       return;
     }
+    if (a[0] === 'z') { if (b[0] === 'b') UI.bench.put(a[1], b[1]); return; }   // Zutat der Werkbank: nur dorthin
     const k = a[0] === 's' ? key(a[1]) : src.slice(2);
     if (!k) return;
     if (b[0] === 'b') { UI.bench.put(k, b[1]); return; }          // Waffe auf eine Fassung der Werkbank
@@ -52,12 +53,12 @@
     g.classList.add('ghost'); g.style.width = r.width + 'px'; g.style.height = r.height + 'px';
     document.body.appendChild(g); document.body.classList.add('dragging');
     dg.ghost = g; dg.on = true; dg.dx = dg.x - r.left; dg.dy = dg.y - r.top;
-    W.mark(dg.src);   // Fassungen, in die das Gezogene nicht passt, dunkeln ab
+    if (dg.src.charAt(0) !== 'z') W.mark(dg.src);   // Fassungen, in die das Gezogene nicht passt, dunkeln ab
     dragMove(dg.x, dg.y);
   }
   function dropAt(x, y) {
     const el = document.elementFromPoint(x, y), t = el && el.closest('[data-drop]');
-    if (!t) return null;
+    if (!t || (dg.src.charAt(0) === 'z' && t.dataset.drop.charAt(0) !== 'b')) return null;
     if (t !== dg.el || t.dataset.drop === 'inv') return t;
     /* die eigene Kachel ist nur dann ein Ziel, wenn der Stapel mindestens zwei Exemplare hält: verschmelzen */
     return dg.src.charAt(0) === 'w' && t.dataset.drop === dg.src && SP.invCount(dg.src.slice(2)) >= 2 ? t : null;

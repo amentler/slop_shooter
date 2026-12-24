@@ -156,7 +156,7 @@
     SP.ui.show('werkstatt'); SP.ui.bench.set('laser:1', null); SP.ui.wsTab('werkbank');
     const tile = function (k) { const e = q('.b-grid [data-arg="' + k + '"]'); return e ? (e.classList.contains('none') ? 'dunkel ' : '') + e.querySelector('.t-price').textContent : null; };
     const grid = q('.b-grid');
-    ok('W Werkbank gibt keine Tipps: unbekannte Fusion und unmögliche Kombination sehen gleich aus', !grid || (tile('gewehr:1') === '' && tile('puls:1') === '' && tile('streu:2') === '' && tile('blase:1').indexOf('= ') === 0 && tile('laser:1') === 'liegt auf'));
+    ok('W Werkbank gibt keine Tipps: unbekannte Fusion und unmögliche Kombination sehen gleich aus', !grid || (tile('gewehr') === '' && tile('puls') === '' && tile('streu') === '' && tile('blase').indexOf('= ') === 0));
     SP.ui.bench.set(null, null); SP.ui.bench.shop('waffen');
 
     SP.ui.wsTab('lager'); SP.ui.show('menu'); SP.resetSave();

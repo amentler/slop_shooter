@@ -68,3 +68,12 @@
 .mix-t { flex: 1 1 0; min-width: 0; } .mix-t b { font-size: 14px; } .mix-t small { display: block; font-size: 12px; line-height: 1.25; color: var(--c-dim); } .mix-t small b { font-size: 12px; font-weight: 600; }
 .mix-r .btn { flex: none; min-width: 96px; min-height: 44px; padding: 5px 10px; font-size: 14px; white-space: nowrap; }
 .dock .detail.kombi.wahl { flex-wrap: wrap; } .detail.kombi.wahl p { padding-right: 34px; } .detail.kombi.wahl .mix { flex: 1 0 100%; }
+
+/* Werkbank: Zutaten ohne Stufe, Filterzeile, Wahlmöglichkeiten beim Bauen */
+.b-fil { flex: none; display: flex; align-items: center; gap: 5px; padding: 6px 8px 0; overflow-x: auto; scrollbar-width: none; } .b-fil::-webkit-scrollbar { display: none; }
+.b-fil input { flex: 1 0 88px; min-width: 0; width: 88px; height: 44px; padding: 0 9px; font: inherit; font-size: 16px; color: var(--c-text-hi); background: rgb(var(--c-card-rgb)); border: 1px solid rgba(var(--c-main-rgb),.5); border-radius: 22px; }
+.b-chip { flex: none; min-height: 44px; padding: 0 9px; font: inherit; font-size: 13px; font-weight: 600; white-space: nowrap; color: var(--c-text); cursor: pointer; background: rgba(var(--c-card-rgb),.6); border: 1px solid rgba(var(--c-line-rgb),.45); border-radius: 22px; }
+.b-chip.on { color: var(--c-text-hi); border-color: var(--c-main); background: rgba(var(--c-main-rgb),.2); }
+.b-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 6px; }
+.b-neu { display: flex; gap: 10px; align-items: center; text-align: left; } .b-neu .grow { flex: 1 1 0; min-width: 0; } .b-neu .b-chips { justify-content: flex-start; } .dock .b-neu .peek { width: 92px; height: 108px; }
+.b-grid .tile.nix { opacity: .5; } .t-price.b-nix { color: var(--c-dim); }
