@@ -72,7 +72,7 @@
   const clampX = function (x, m) { return Math.max(m, Math.min(W - m, x)); };
   const wrapA = function (a) { while (a > Math.PI) a -= TAU; while (a < -Math.PI) a += TAU; return a; };
   /* Rang für alles, was selbst zielt oder sucht: Abstandsquadrat d2; Randgeschütze zählen doppelt, im Bosskampf viermal so weit entfernt. */
-  const zielRang = function (e, d2) { return e.def.rand ? d2 * (G.S.boss ? 16 : 4) : d2; };
+  const zielRang = function (e, d2) { return e.zu ? Infinity : e.def.rand ? d2 * (G.S.boss ? 16 : 4) : d2; };
   const lvlV = function () { return 1 + 0.1 * Math.min(SP.SHOT_IDX_MAX, G.S.idx | 0); };   // Geschosstempo steigt je Mission wie bei den alten Typen, höchstens bis Mission 6
   /* Grenzen des Endlosmodus (js/game/endlos.js; im Kampagnenflug ist S.endlos null): voll = Nachwuchs der Art typ setzt aus bzw. ohne typ wartet die Wellenuhr; dicht = zu viele Geschosse, normale Gegner verschieben den Schuss */
   const voll = function (typ) { return !!G.S.endlos && sys.endlosVoll(typ); };

@@ -70,10 +70,20 @@ Bis der Bauplan (Abschnitt 1) kommt, gilt `js/model/catalog.js`:
 - **Wachstum mit der Stufe** (`SP.WUCHS`), neben dem Schaden; das Waffenblatt nennt es vor dem Aufwerten („Nächste Stufe: +1 Sprung“, `SP.levelGain`). Leitlinie: Hohe Stufen
   dürfen übertrieben sein, gedeckelt wird das Gezeichnete, nicht die Wirkung. Mehr Wirkung gegen Gruppen, nicht mehr Schaden am einzelnen Ziel. Gegner bleiben unverändert.
   - Reichweite: Flammen auf Stufe 10 +80 %, Stoßwellen +40 %, gleichmäßig je Stufe, zusammen höchstens 540 Einheiten. Aufladende: der größere Wert aus Stufe und Ausbaustufe.
+  - Feuerzungen (`SP.FLAMME`): Jede Flammenwaffe wirft sechs Reihen je Sekunde aus ein bis sieben großen, gestreckten Zungen; ihre Zahl folgt aus Öffnung mal Reichweite. Schaden und
+    Hitze je Sekunde sind gleichmäßig darauf verteilt, der Balken „Tempo“ zeigt weiter die Salvenfolge (`w.folge`). Auf Stufe 10 ist auch der einfache Flammenwerfer eine breite Wand.
   - Blitzkette: Stufe 10 macht 8 Sprünge (9 bei zwei Sprüngen auf Stufe 1), jeder Gegner höchstens einmal. Erster Sprung 60 % des Treffers, danach je Sprung × 0,82, der neunte
     rund 12 %. Lähmen springt nicht mit. Die Bögen erscheinen nacheinander, höchstens 40 zugleich.
   - Rückstoß (`SP.STOSS.stoss`): kleine Gegner 80 px weg vom Ursprung der Welle, je Stufe 9 % mehr, Schockwellen das 1,4- bis 1,8-Fache, Ringwellen 60 %; mittlere und Elite die
     Hälfte, große ein Ruck, Bosse zucken nur im Bild. Jeder Stoß macht den nächsten schwächer. Wer gegen Wand oder Nachbarn kracht, nimmt 30 % des Treffers. Schockwellen löschen kleine Gegnergeschosse.
+- **Wild ab Stufe 7** (`SP.WILD`, `js/model/wild.js`, `js/game/wild.js`), bis Stufe 10 stärker, im Waffenblatt schon ab Stufe 1 angekündigt. Hängt am fertigen Profil, also erbt jede
+  Fusion es mit der Eigenschaft; nur Spielerwaffen. Gilt für Geschosse und Blasen, Eis und Aufladen für alle Formen, Explosion auch für Stoßwellen.
+  - Durchschlag: das Geschoss wächst je Gegner, bis auf das 2,6-Fache. Explosion: Tote explodieren weiter, 1, 2, 2, 3 Glieder auf Stufe 7 bis 10. Eis: Gefrorene zerspringen und
+    kühlen Nachbarn, auf Stufe 10 frieren sie sofort ein. Streuung: Schüsse zersplittern beim ersten Einschlag einmal, ab Stufe 9 die Splitter noch einmal.
+  - Zielsuche: ohne Ziel kreisen bis zu 14 Geschosse je Waffe ums Schiff und stürzen gemeinsam auf ein Ziel. Pendeln: kehrt oben um und schwingt breit zurück (60 % Schaden).
+    Aufladen: 0,12 bis 0,18 s Sog in einem Kreis von 70 bis 95 px um den vordersten Gegner auf der Schusslinie, der die Gruppe sammelt; die Zeit geht von der nächsten Ladung ab.
+  - Folgeknalle je Waffe: 12 auf Vorrat, 4 je Sekunde kommen nach. Gezeichnet giftgrün, von Gegner zu Gegner versetzt; Eisbruch türkis mit Scherben und gezacktem Ring.
+  - Deckel: 24 wartende Folgeknalle (3 je Zehntelsekunde gezeichnet), 45 Splitter, 36 Rückkehrer. Bosse bekommen von Folgeknallen und Rückkehrern ein Viertel, insgesamt höchstens +10 %.
 - **Suchstrahl** (`SP.SCHWENK`): Ein Dauerstrahl, der selbst zielt, bleibt an seinem Ziel, bis es fällt, und schwenkt dann in 0,13 s zum nächsten. Unterwegs trifft er, was er
   überstreicht; die Zeit ohne Treffer holt er am neuen Ziel nach, der Schaden je Sekunde bleibt gleich.
 - Vierer (`SP.TRAITS.vierer`): zielsuchende bekommen ×1,4 Schaden; jede andere ist mindestens 10 % stärker als ihre stärkste Zutat aus drei

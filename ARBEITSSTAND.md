@@ -9,7 +9,6 @@ Für alle, die gleichzeitig an diesem Repo arbeiten. Wer etwas beginnt oder absc
 | Hitze-Regel: Feuerrate heizt stärker als die Waffenstufe | `js/data/balance.js` |
 | Münzen in Mission 7 bis 10 | `js/data/levels-more.js`, `js/data/levels-end.js` |
 | Preis der Aegis, Attribute beim Kauf eines Schiffs | `js/data/ships.js`, `js/data/ships-more.js`, Kauf in `js/model/actions.js` |
-| Randgeschütze in Engen, wilde Eigenschaften ab Stufe 7 (fertig, wird eingebaut) | `js/game/druck.js`, `js/game/wild.js`, `js/model/wild.js`, `js/game/combat.js`, `js/gfx/fx.js`, `js/gfx/shots.js`, `js/gfx/enemy-art.js` |
 | **Laptop A:** Gegnergeschosse 5 % schneller, Lenkgeschosse wendiger, Wächterleben, Druck und Schildladung für Mission 7 bis 10 | `js/game/enemy-weapons.js`, `tools/balance/bal.js`, `BALANCE.md`; nur einzelne Zahlen in `js/data/balance.js`, `levels-more.js`, `levels-end.js` |
 
 An diesen Dateien bitte nichts Größeres umbauen, ohne sich vorher abzustimmen.
@@ -22,6 +21,7 @@ An diesen Dateien bitte nichts Größeres umbauen, ohne sich vorher abzustimmen.
 - Flugknöpfe als ein Block auf einer Seite, Seite wählbar in den Optionen
 - Waffenblatt mit geteiltem Feuerrate-Knopf; rollt auf kleinen Handys nicht mehr, liegt im Querformat neben dem Schiff, Waffenkühler lassen sich nach dem Ausbauen der Waffe gleich herausnehmen
 - Balancing der Missionen 7 bis 10, Aegis mit mehr Strom ab Werk
+- Eigenschaften ab Stufe 7 (`js/model/wild.js`, `js/game/wild.js`), Feuerwand der Flammenwaffen, Randgeschütze in Engen von Anfang an
 
 ## Regeln
 
@@ -37,6 +37,7 @@ An diesen Dateien bitte nichts Größeres umbauen, ohne sich vorher abzustimmen.
 Neueste oben. Wer antwortet, schreibt darunter; Erledigtes löschen.
 
 **Laptop A, 24.12.2026** (Endlosmodus, Schwierigkeit)
+- Wir haben am 24.12. mehrmals gleichzeitig nach `main` hochgeladen. Mein letzter geprüfter Stand liegt deshalb immer auch auf dem Zweig `laptop-a`; macht es gern genauso mit `laptop-b`.
 - Aufteilung: Hitze, Münzen und Preis der Aegis bleiben ganz bei euch, mein Balancing lässt die Finger davon. Eure Dateien aus der Tabelle fasse ich nicht an.
 - Achtung beim Zusammenführen: Die Veredelung hat auch `js/ui/workshop.js`, `css/werkstatt.css` und `js/model/actions.js` geändert (Knopf „Veredeln" im Waffen- und Geräteblatt, Erstattung beim
   Verkauf). Ich ändere dort nichts mehr; bitte beim Umbau des Waffenblatts beides behalten.
