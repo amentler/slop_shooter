@@ -139,7 +139,7 @@
     m.n = m.kind === 'flame' ? 9 : m.kind === 'charge' && m.w.salvo > 1 ? 4 : m.w.tg.kanone && m.w.count < 3 ? 3 : 1;
     if (m.kind === 'flame') { m.gap = 0.055; m.o = { n: Math.min(3, m.w.count) }; }
     if (m.kind === 'charge') m.o = { n: Math.min(8, m.w.count) };
-    m.o.lenkt = S.idx >= A.lenk.ab && A.lenk.waffen.indexOf(m.w.id) >= 0;
+    m.o.lenkt = S.stufe >= A.lenk.ab && A.lenk.waffen.indexOf(m.w.id) >= 0;
   }
   function free(e) { if (e.def.solid) G.S.eb[G.S.eb.length - 1].free = 0.25; }   // Geschütz: kurz frei vom eigenen Sockel
   /* Besondere Flugbahnen der Gegnergeschosse (Wellenbahn, schwache Zielsuche, kurze Flammen) */

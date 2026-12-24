@@ -112,14 +112,14 @@
       G.stop(); return voll;
     };
     const zaeh = [], lasch = [];
-    [['drohne', 1]].concat(A.lenk.waffen.map(function (id) { return [id, A.lenk.ab]; })).forEach(function (q) { for (let idx = q[1]; idx < LV.length; idx++) {
+    [['drohne', 1]].concat(A.lenk.waffen.map(function (id) { return [id, A.lenk.ab - 1]; })).forEach(function (q) { for (let idx = q[1]; idx < LV.length; idx++) {
       if (!schuss(idx, q[0], 0.65, true, 0)) zaeh.push(q[0] + ' M' + (idx + 1));
       if (schuss(idx, q[0], 0, true, 60)) lasch.push(q[0] + ' M' + (idx + 1));
     } });
     ok('X lenkende Gegnergeschosse: rechtzeitiges Ausweichen schüttelt sie ab, auch mit dem trägsten Schiff' + (zaeh.length ? ': ' + zaeh.join(', ') : ''), !zaeh.length);
     ok('X lenkende Gegnergeschosse treffen, wer stehen bleibt; ohne Lenken ginge der Schuss vorbei' + (lasch.length ? ': ' + lasch.join(', ') : ''), !lasch.length && schuss(6, 'frostkugel', 0, false, 60));
     const vorher = [1, 1.07, 1.09, 1.1, 1.12, 1.14, 1.14, 1.14, 1.14, 1.14], mehr = [1.05, 1.05, 1.1, 1.1, 1.1, 1.1, 1.1, 1.15, 1.15, 1.15];
-    ok('X Geschosstempo gegenüber früher: +5 % in M1 und M2, +10 % in M3 bis M7, +15 % ab M8', mehr.every(function (m, i) { return Math.abs(SP.ENEMY_SHOT_SPEED * SP.foe('tempo', i) / (1.595 * vorher[i]) - m) < 0.005; }));
+    ok('X Geschosstempo gegenüber früher: +5 % in M1 und M2, +10 % in M3 bis M7, +15 % ab M8', mehr.every(function (m, i) { return Math.abs(SP.ENEMY_SHOT_SPEED * SP.foe('tempo', i + 1) / (1.595 * vorher[i]) - m) < 0.005; }));
     ok('X lenkende Waffen feuern höchstens zwei Geschosse je Salve und werden im Lauf der Kampagne getragen', A.lenk.waffen.every(function (id) { return SP.buildWeapon(id + ':9').count <= 2; }) && [4, 5, 6, 7, 8, 9].every(function (i) { return Object.keys(A.carry[i]).some(function (t) { return A.carry[i][t].slice(1).some(function (k) { return A.lenk.waffen.indexOf(k.split(':')[0]) >= 0; }); }); }));
     SP.resetSave();
   });

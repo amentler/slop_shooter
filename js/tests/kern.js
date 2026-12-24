@@ -116,7 +116,7 @@
     const f1 = bester('heiss'), f2 = bester('kalt', 600), f3 = flug('m7-passend', 'alles', 'kalt', 0, true), f4 = flug('m7-passend', 'still', 'kalt', 0, true);
     ok('Z nur die Raketenwerfer: gelingt über den heißen und den kühlen Weg mit höchstens drei Hitzewellen (' + zeig(f1) + ' / ' + zeig(f2) + ')', f1.win && f2.win && f1.wellen <= 3 && f2.wellen <= 3 && f1.tB < f2.tB);
     ok('Z alles abschießen bringt mehrere Hitzewellen (' + zeig(f3) + ')', f3.wA >= 3 && f3.anlage < f2.anlage - 0.2);
-    ok('Z gar nicht schießen kommt nicht gut durch (' + zeig(f4) + ')', f4.anlage < f2.anlage - 0.2);
+    ok('Z gar nicht schießen kommt nicht gut durch (' + zeig(f4) + ')', !f4.tB || f4.anlage < f2.anlage - 0.2);   // vor dem Kern gestorben zählt auch
 
     /* ---------- Zeichnen ohne Zufall des Spiels ---------- */
     D = start(['kanone:1']); S = D.S; b = S.kern; const rng = SP.rng; let griff = 0;

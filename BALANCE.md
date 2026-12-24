@@ -1239,6 +1239,7 @@ Vor Paket 3 und den kürzeren Vorwarnzeiten, mit dichterem Druck, acht Reihen, v
 ### 21.5 Offen
 
 - Schaden je Treffer und `SP.IMPACT.cap` für Mission 7 bis 10, dazu Herzwerk und Kronos.
+- Kernschmelze (Stufe 7, + 10 % Tempo), Prüfpilot über den kühlen Weg, acht Flüge: weiter 8 von 8 Siege, Rest am Kern 52 bis 55 % → 33 bis 42 %; über den heißen Weg unverändert 84 %.
 - `SP.IMPACT.cap` gilt vor dem Zuschlag aus `eigenSchild` (`js/game/schild.js`): Strahlen zehren den Schild bis 1,5-mal so stark, ein Treffer kostet dann bis 45 % von Hülle + Schild statt 30 %.
 - Endlosmodus: Geschosse des Grundtempos 185 kommen jetzt ab Stufe 3 über die Grenze `steig.schuss.pxMax` 340 (rechnerisch 354, ab Stufe 8 387; vorher höchstens 336) und werden dort gekappt. Wer das höhere Tempo auch dort will, hebt sie an.
 - `reihe()` in `js/game/bosses-end.js` rechnet mit dem festen Faktor 1,65 statt mit dem wirklichen Tempo; schnelle Geschosse kommen ab Mission 8 deshalb rund 20 % früher an als dort angegeben (vorher 9 %). Der Selbsttest zum Ausweichen besteht.
