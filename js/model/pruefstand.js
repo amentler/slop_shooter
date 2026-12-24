@@ -83,6 +83,12 @@
     if (!geliehen) { const d = ablage(); d.jetzt = c; sichern(d); }
     return c;
   };
+  /* Das eigene Schiff, wie es in der Werkstatt steht, samt Veredelung und Lager als Kopie im Wegwerf-Stand: für Einsätze mit eigener Ausrüstung (SP.EIGENE) */
+  P.mitnehmen = function (m) {
+    if (!echt) return null;
+    SP.importSave(JSON.stringify(echt)); SP.save.run.at = {}; SP.save.unlocked = SP.LEVELS.length;
+    return (jetzt = Object.assign(P.aus(SP.save), { m: m, e: 0, boss: false }));
+  };
   P.jetzt = function () { return jetzt; };
   P.meins = function () { return echt ? Object.assign(P.aus(echt), { m: jetzt.m, e: jetzt.e, boss: jetzt.boss }) : null; };
 

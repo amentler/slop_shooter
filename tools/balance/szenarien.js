@@ -6,6 +6,7 @@
                     szenarien-pilot.json, der Vergleich für tools\bericht.ps1: szenarien.ps1 -query "?m=szpilot" -ziel tools\balance\szenarien-pilot.json
                     (&text=1: statt der Mittel jeden Durchgang als kopierbaren Bericht)
      ?m=sztempo     Tempo, Wendigkeit und Flugzeit je Schiff
+     ?m=spiegel     Einsatz „Spiegelbild“ mit eigener Ausrüstung: Schiff aus &von=m9-passend (mehrere möglich), davon die ersten 1, 2, 3 … Waffen (&waffen=0,1,3,9; 0 = Startwaffe)
      ?m=szwerte     nur rechnen: Schaden, Hitze, Leben und Neupreis jeder Ausrüstung
    Geflogen wird wie in der Kampagne: nach einer Niederlage dieselbe Etappe noch einmal, mit der Verstärkung nach SP.RUN.hilfe. Jeder Flug
    beginnt mit der Ausrüstung des Szenarios (nichts Eingesammeltes bleibt). Der Zufall hängt nur an Szenario, Reihe und Flug: Ein Szenario ergibt
@@ -104,6 +105,26 @@
     });
     return R;
   }
+  M.spiegel = function (T) {
+    const SP = T.SP, P = SP.pruefstand, Q = SP.szenario, q = T.q, seeds = T.list('seeds', '1,2,3').map(Number), max = +(q.get('max') || 5), pilot = +(q.get('pilot') || 5), z = [['Ausrüstung', 'Waffen', 'Schaden/s', 'Gesundheit', 'Versuche', 'Einbruch %', 'Treffer/Flug', 'Boss s', 'Flug s', 'heiß s', 'gestorben bei']];
+    const X = mitlesen(T.win, SP); SP.devForce = true;
+    T.list('von', 'm9-knapp,m9-passend,m9-stark').forEach(function (id) { T.list('waffen', '0,1,3,9').map(Number).forEach(function (n) {
+      const s = Object.assign({}, Q.von(id)); s.waffen = n ? s.waffen.filter(Boolean).slice(0, n) : ['blase:1']; if (n < 9) s.co = null;
+      oeffnen(SP); Q.laden(s); const text = JSON.stringify(SP.save); P.verlassen(); SP.importSave(text);
+      const w = werte(SP), R = { v: [], tief: [], hits: 0, boss: [], t: 0, hot: 0, n: 0, tot: [] };
+      seeds.forEach(function (seed) {
+        let tot = 0, sieg = false;
+        while (!sieg && tot < max) {
+          oeffnen(SP); Q.beginne('spiegelbild'); T.seedRandom(seed * 100003 + tot * 7 + 11); X.boss = 0; X.tief = X.tiefB = 1;
+          const r = T.fly(8, pilot, true); R.n++; R.t += r.t; R.hits += r.hits; R.hot += r.hot; Q.ende(); P.verlassen();
+          if (r.win) { sieg = true; R.boss.push(X.boss); R.tief.push(100 * (1 - X.tief)); } else { tot++; R.tot.push(X.boss ? 'D' + Math.round(X.boss) : 'W' + Math.round(r.t)); }
+        }
+        R.v.push(tot + (sieg ? 1 : 2));
+      });
+      z.push([id + ' × ' + n, SP.shipLoadout(w.st).map(function (x) { return x.id + (x.charge ? '*' : x.homing ? '~' : ''); }).join(' '), f0(w.dps), f0(w.hp), f1(mittel(R.v)), f0(mittel(R.tief)), f1(R.hits / R.n), f0(mittel(R.boss)), f0(R.t / R.n), f1(R.hot / R.n), R.tot.slice(0, 8).join(' ')]);
+    }); });
+    tabelle(T, z); return 'spiegel';
+  };
   /* Mittel der Berichtswerte über die Reihen, Siege bevorzugt */
   M.szpilot = function (T) {
     const SP = T.SP, F = SP.flugblatt, o = { stand: F.jetzt().slice(0, 10), daten: F.daten(), reihen: T.list('seeds', '1,2,3').length, szenarien: {} };

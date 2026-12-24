@@ -25,3 +25,7 @@
 .sz-e textarea { height: 64px; margin: 0; padding: 8px; font: inherit; font-size: 16px; user-select: text; -webkit-user-select: text; touch-action: auto; }
 .fb-hilf { position: fixed; left: 0; top: 0; width: 2px; height: 2px; padding: 0; margin: 0; border: 0; opacity: .01; font-size: 16px; user-select: text; -webkit-user-select: text; }
 #fb-text { position: fixed; inset: 0; z-index: 90; display: flex; align-items: center; justify-content: center; background: rgba(var(--c-bg-rgb),.86); } #fb-text textarea { height: 40vh; font-size: 16px; user-select: text; -webkit-user-select: text; }
+/* Spiegelbild (js/ui/spiegelbild.js) */
+.sb-zurueck { flex: none; display: block; margin: 6px 10px 0; min-height: 44px; } .sb-zurueck[hidden] { display: none; }
+.sb-g { display: flex; gap: 10px; align-items: center; margin: 6px 0; } .sb-g > canvas { width: 92px; height: 92px; flex: none; }
+.sb-w { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; } .sb-w span { width: 62px; font-size: 11px; text-align: center; line-height: 1.15; } .sb-w canvas { display: block; width: 40px; height: 40px; margin: 0 auto 2px; }

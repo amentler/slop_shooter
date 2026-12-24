@@ -1,0 +1,58 @@
+/* Selbsttest „Spiegelbild“ (?selftest=1): eigene Ausrüstung unverändert im Flug und im Gegner, Start, Umrüsten und Rückweg, Phasen, Lenken gegen Eiszapfen,
+   Obergrenzen mit den wildesten Waffen, Ausweichbarkeit, Spielstand unberührt. */
+(function () {
+  'use strict';
+  const SP = window.SP;
+  (SP.selftests = SP.selftests || []).push(function spiegelbild(t) {
+    const ok = t.ok, tap = t.tap, G = SP.game, sys = G.sys, UI = SP.ui, P = SP.pruefstand, Z = SP.szenario, A = UI.actions, B = SP.SPIEGEL, E = SP.EIGENE[0], V = SP.gfx.view, W = V.W;
+    const keep = SP.exportSave(), ro = SP.saveReadonly, KEY = SP.META.saveKey, kept = localStorage.getItem(KEY), q = function (s) { return document.querySelector(s); };
+    const laufe = function (s, fn) { for (let i = 0; i < s * 60 && G.S && !G.S.ended; i++) { G.S.p.inv = 1; G.dev().update(1 / 60); if (fn) fn(G.S); } };
+    ok('SB steht in keiner Liste der Kampagne: Gegner, Boss und Welt sind nicht aufzählbar', !!SP.BOSSES.spiegelbild && Object.keys(SP.BOSSES).indexOf('spiegelbild') < 0 && Object.keys(SP.ENEMIES).indexOf('spiegelflug') < 0 && Object.keys(SP.ARMS.boss).indexOf('spiegelbild') < 0);
+
+    /* Eigener Stand */
+    SP.saveReadonly = false; SP.resetSave(); const s = SP.save; s.dev = true; s.unlocked = 3; s.inv = { 'laser:4': 1, 'streu:3': 1 }; s.slots[0] = 'laser:4'; SP.importSave(JSON.stringify(s)); SP.persist();
+    const echt = SP.save, stand = SP.exportSave(), disk = localStorage.getItem(KEY), heil = function () { return SP.save === echt && !SP.saveReadonly && SP.exportSave() === stand && localStorage.getItem(KEY) === disk; };
+    const an = echt.slots.slice(0, SP.SHIPS[echt.ship].slots).filter(Boolean);
+    UI.show('pruefstand'); UI.show('szenarien');
+    ok('SB das Missionsblatt zeigt das Spiegelschiff und die eigenen Waffen', !!q('.sb canvas[data-sb="' + echt.ship + '"]') && document.querySelectorAll('.sb-w canvas').length === an.length);
+    tap('.sb [data-act="sbStart"]'); let S = G.S;
+    ok('SB es startet mit dem eigenen Schiff und seinen Waffen', !!S && S.L.spiegel && S.shipId === echt.ship && S.weapons.map(function (w) { return w.key; }).join() === an.join() && S.stages === 1);
+    ok('SB gespiegelt wird genau, was an Bord ist', S.sb.waffen.join() === an.join() && S.sb.plan.length === Math.max(3, an.length));
+    laufe(8); const b1 = S.enemies.filter(function (e) { return e.type === 'spiegelflug'; })[0];
+    ok('SB das erste Ebenbild trägt eine eigene Waffe', !!b1 && b1.arm.key === an[0]);
+    G.setPaused(true); const pk = q('#overlay [data-act="sbWerkstatt"]'); G.setPaused(false);
+    S.over = 'lose'; S.p.dead = true; S.overT = 0.05; laufe(1);
+    ok('SB nach der Niederlage: Umrüsten mit einem Tipp, Urteil und Bericht wie bei den Szenarien', !!pk && !!q('#overlay [data-act="szUrteil"]') && !!q('#overlay [data-act="retry"]') && tap('#overlay [data-act="sbWerkstatt"]') && UI.view() === 'werkstatt' && heil());
+    const r = q('#sb-zurueck'); ok('SB in der Werkstatt führt ein Knopf zurück in den Flug', !r.hidden && r.offsetHeight >= 44);
+    r.click(); ok('SB Rückweg startet den Einsatz', !!G.S && G.S.L.spiegel); A.quit(); UI.show('menu'); ok('SB Spielstand unverändert, Knopf weg', heil() && r.hidden);
+
+    /* Das Duell mit beliebigen Waffen */
+    const duell = function (keys, schiff) {
+      G.start(8); S = G.S; if (schiff) S.ship = SP.SHIPS[schiff]; S.queue.length = 0; S.terQ = []; S.L = Object.assign({}, S.L, E.karte); S.weapons = keys.map(function (k) { return SP.buildWeapon(k, S.st); }); sys.spiegelStart(S);
+      S.weapons = []; S.wings = []; S.dropT = S.smallT = 1e9; S.sb.i = 99; return S;
+    };
+    const WILD = Object.keys(SP.SIGNATUR).slice(-6).map(function (b) { return SP.SIGNATUR[b].key.split(':')[0] + ':10'; });
+    duell(WILD, 'aegis'); let dicht = 0, laden = 0, mitte = 0, n = 0; S.p.x = S.p.tx = 90;
+    laufe(20, function (S) { if (!S.boss || !S.boss.arr) return; dicht = Math.max(dicht, S.eb.length); laden = Math.max(laden, S.boss.mehr.filter(function (m) { return m.k > 0; }).length); if (S.t > 10) { n++; if (S.boss.x > W / 2 + 40) mitte++; } });
+    ok('SB das Bild fliegt spiegelverkehrt', n > 60 && mitte / n > 0.8);
+    const e = S.boss; e.hp = e.maxhp * 0.6; laufe(18, function (S) { dicht = Math.max(dicht, S.eb.length); laden = Math.max(laden, S.boss.mehr ? S.boss.mehr.filter(function (m) { return m.k > 0; }).length : 0); });
+    ok('SB Phase 1 zwei Waffen, Phase 2 alle; nie mehr als zwei laden zugleich, auch mit Stufe 10 bleibt es unter 75 Geschossen (' + dicht + ')', e.phase === 2 && e.mehr.length === WILD.length && laden <= B.zugleich && dicht < 75);
+    /* Lenken gegen den Zapfen: das Schiff steht an der Spiegelstelle */
+    e.sch = e.schMax || 0; let starr = false; e.zt = 0; laufe(9, function (S) { const z = S.ter.filter(function (b) { return b.kind === 'zapfen'; })[0]; if (z) S.p.tx = S.p.x = 2 * S.sb.ax - z.x; starr = starr || S.t < e.starr; });
+    ok('SB ein Eiszapfen in der Bahn zerschlägt den Schild und lähmt das Bild', starr && !(e.sch > 0));
+    e.hp = e.maxhp * 0.2; e.starr = 0; laufe(1); ok('SB Phase 3: Das Bild zerspringt in zwei schwache Teilbilder, dahinter kämpft Narziss', S.boss === e && e.type === 'narziss' && e.phase === 3 && S.enemies.filter(function (o) { return o.von === e; }).length === 2);
+    laufe(6); sys.kill(S.boss); ok('SB Sieg nach Narziss', S.over === 'win'); G.stop();
+    duell([]); let da = 0; laufe(12, function (S) { da = Math.max(da, S.eb.length); }); ok('SB auch ohne brauchbare Waffe wehrt sich das Bild', !!S.boss && da > 2); G.stop();
+
+    /* Ausweichbar: gemischte, zielende, wildeste Ausrüstung; ruhig stehend in beiden Hälften des Kampfs */
+    const zu = [], CREW = [['kanone:9', 'laser:9', 'drohne:9', 'streu:9'], ['rail:9', 'gewehr_laser_lader_blitz:9', 'flak:9'], WILD, ['glutvorhang:8', 'zwillingsgestirn:8', 'gewehr_streu_laser_blitz:8']], SCHIFFE = ['vanguard', 'phantom', 'aegis', 'phantom'];
+    let probe = 0; CREW.forEach(function (k, i) { [0.9, 0.5, 0.2].forEach(function (f, j) {
+      const x = [200, 70, 310][(i + j) % 3], R = SP.ausweichProbe({ mission: 8, x: x, y: 0.85, sek: 20, saat: 7 * i + j + 3, hoch: [640, 844, 560][j], f: f, auf: function (sys, S, D) {
+        S.ship = SP.SHIPS[SCHIFFE[i]]; S.L = Object.assign({}, S.L, E.karte, { druck: null }); S.weapons = k.map(function (w) { return SP.buildWeapon(w, S.st); }); sys.spiegelStart(S); S.weapons = []; S.sb.i = 99; sys.spawnBoss();
+      } }); probe += R.n; R.zu.forEach(function (z) { zu.push(SCHIFFE[i] + ' ' + f + ': ' + z); });
+    }); });
+    ok('SB jeder Treffer im Duell war auszuweichen (' + probe + ' geprüft)' + (zu.length ? ': ' + zu.slice(0, 4).join(' | ') : ''), probe > 30 && !zu.length);
+    if (G.S) G.stop();
+    SP.bericht.loeschen(); SP.saveReadonly = ro; if (kept === null) localStorage.removeItem(KEY); else localStorage.setItem(KEY, kept); q('#overlay').className = ''; q('#overlay').innerHTML = ''; SP.importSave(keep); SP.syncDev(); UI.show('menu');
+  });
+})();

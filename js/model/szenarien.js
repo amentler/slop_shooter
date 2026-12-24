@@ -13,7 +13,7 @@
   const Z = SP.szenario = { MAX: MAX, FLUEGE: FLUEGE, ZEICHEN: ZEICHEN, KEY: lager.key, NOTIZ: 1500, URTEILE: { leicht: 'zu leicht', richtig: 'genau richtig', schwer: 'zu schwer' } };
   let jetzt = null;   // { s: Szenario, e: Etappe ab 0, teil, boss: ohne Wellen gleich zum Boss, neu: noch kein Eintrag angelegt }
 
-  Z.von = function (id) { return SP.SZENARIEN.concat(SP.EINSAETZE).filter(function (s) { return s.id === id; })[0] || null; };
+  Z.von = function (id) { return SP.SZENARIEN.concat(SP.EINSAETZE, SP.EIGENE).filter(function (s) { return s.id === id; })[0] || null; };
   /* Zusammenstellung des Prüfstands: volle, ungedrosselte Feuerrate */
   Z.bau = function (s, e, boss) {
     const g = {}, w = s.waffen.slice(), d = SP.SHIPS[s.schiff]; SP.EQ_KINDS.forEach(function (k) { g[k] = []; });
@@ -26,6 +26,7 @@
   /* Lädt das Szenario in den Wegwerf-Stand und drosselt es. Nur bei offenem Prüfstand. */
   Z.laden = function (s, e, boss) {
     if (!P.an()) return null;
+    if (s.eigen) return P.mitnehmen(s.m);
     const c = P.setze(Z.bau(s, e, boss), true), r = SP.drosselVorschlag().raten;
     c.waffen = c.waffen.map(function (k, i) { return k && r[i] !== null ? SP.keyOf(Object.assign(SP.parseKey(k), { soll: r[i] })) : k; });
     return P.setze(c, true);
@@ -110,7 +111,7 @@
   /* Durchgang für den kopierten Bericht (js/model/flugblatt.js); Einträge älterer Fassungen ohne Messwerte: null */
   Z.blatt = function (x) { return x && x.kopf && x.fluege.some(function (v) { return v.mess; }) ? { v: F.V, sz: x.info, kopf: x.kopf, urteil: x.urteil, einzel: x.einzel, notiz: x.notiz, mehr: x.mehr, fluege: x.fluege } : null; };
   Z.letzter = function (id) { const l = Z.alle().filter(function (x) { return x.sz === id && Z.blatt(x); }); return l.length ? Z.blatt(l[l.length - 1]) : null; };
-  Z.blaetter = function () { return SP.SZENARIEN.concat(SP.EINSAETZE).map(function (s) { return Z.letzter(s.id); }).filter(Boolean); };
+  Z.blaetter = function () { return SP.SZENARIEN.concat(SP.EINSAETZE, SP.EIGENE).map(function (s) { return Z.letzter(s.id); }).filter(Boolean); };
   Z.urteil = function (id) { const l = Z.alle().filter(function (x) { return x.sz === id && x.urteil; }); return l.length ? l[l.length - 1].urteil : null; };   // das letzte zu diesem Szenario
 
   const text = SP.exportText, weg = B.loeschen;
