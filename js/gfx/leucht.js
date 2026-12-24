@@ -10,6 +10,7 @@
      gfx.leucht.start(c, rauch) … ende(c)           Sammeln ohne Umweg über den Stift, für die Teilchen (Koordinaten des Spielfelds)
      gfx.leucht.scheibe(x, y, r, farbe, a)          weiche Leuchtscheibe, r = Außenradius
      gfx.leucht.strich(x, y, dx, dy, b, farbe, a)   feiner Leuchtstrich, Breite b
+     gfx.leucht.daempfen(x, y, r, a) Bloom im Umkreis r um den Anteil a schwächen
      gfx.leucht.vorlegen(bild)       Bild schon jetzt in den Bildatlas laden
      gfx.leucht.blitz(a)             ganzes Bild um a (0..1) aufhellen
      gfx.leucht.fertig(feld, bloom)  einmal je Bild am Schluss: Schicht zeichnen; feld = Bild darunter, das mit in den Bloom soll (null = keins); false = keine Schicht, Bloom selbst zeichnen
@@ -22,6 +23,7 @@
   const N = 9000, Z = 7;   // Stücke je Zug, Zahlen je Ecke (Ort 2, Lage 2, Farbe, Art, Maß)
   const buf = new ArrayBuffer(N * Z * 16), F = new Float32Array(buf), U = new Uint32Array(buf);
   let n = 0, gesamt = 0, frisch = true, rauch = false, hell = 0, cv = null, g = null, geht = null, P = null, T = null, B = null, vb = null, qb = null, fl = 0;
+  const DIM = [0, 0, 1, 1, 0];   // Bloom-Dämpfung: Ort, Maß, Anteil
   const L = gfx.leucht = { offen: false, letzte: 0, flaeche: 0, geladen: 0, feld: null };   // letzte/flaeche: Stücke und Leuchtfläche (in Spielfeldern) des letzten Bildes; geladen: Bilder, die in den Atlas kamen
 
   /* ---------- Farben und Einzelbilder ---------- */
@@ -69,10 +71,10 @@
     'else{float y=floor(vk.y/1024.+.0002),x=vk.y-y*1024.;vec2 e=vec2(max(x,1.),max(y,1.))/4.,w=vl/e;float h=length(w);q=clamp((k-5.)*1000.-abs(h*(h-1.)/max(length(w/e),.0001))+.5,0.,1.);}' +
     'q*=vf.a;gl_FragColor=vec4(vf.rgb*q,q*o);}';
   const VQ = 'attribute vec2 p;varying vec2 t;void main(){t=p*.5+.5;gl_Position=vec4(p,0.,1.);}';
-  const HF = 'precision mediump float;varying vec2 t;uniform sampler2D a,b,c,d;uniform vec4 w;uniform vec2 s;uniform float h;';
+  const HF = 'precision mediump float;varying vec2 t;uniform sampler2D a,b,c,d;uniform vec4 w;uniform vec2 s;uniform float h;uniform vec4 o;uniform float j;';
   const FM = HF + 'void main(){vec4 g=texture2D(b,t);gl_FragColor=vec4(texture2D(a,vec2(t.x,1.-t.y)).rgb*(1.-g.a)+g.rgb,1.);}';   // Szene + Schicht = was der Spieler sieht
   const FD = HF + 'void main(){gl_FragColor=.25*(texture2D(a,t+s)+texture2D(a,t-s)+texture2D(a,t+vec2(s.x,-s.y))+texture2D(a,t+vec2(-s.x,s.y)));}';   // verkleinern
-  const FE = HF + 'void main(){vec4 g=texture2D(a,t);vec3 q=vec3(0.);if(w.x>0.){vec2 e=s;q=w.x*texture2D(b,t).rgb+w.y*.25*(texture2D(c,t+e).rgb+texture2D(c,t-e).rgb+texture2D(c,t+vec2(e.x,-e.y)).rgb+texture2D(c,t+vec2(-e.x,e.y)).rgb);e*=2.;q+=w.z*.25*(texture2D(d,t+e).rgb+texture2D(d,t-e).rgb+texture2D(d,t+vec2(e.x,-e.y)).rgb+texture2D(d,t+vec2(-e.x,e.y)).rgb);}gl_FragColor=vec4(g.rgb+q+h,g.a);}';
+  const FE = HF + 'void main(){vec4 g=texture2D(a,t);vec3 q=vec3(0.);if(w.x>0.){vec2 e=s;q=w.x*texture2D(b,t).rgb+w.y*.25*(texture2D(c,t+e).rgb+texture2D(c,t-e).rgb+texture2D(c,t+vec2(e.x,-e.y)).rgb+texture2D(c,t+vec2(-e.x,e.y)).rgb);e*=2.;q+=w.z*.25*(texture2D(d,t+e).rgb+texture2D(d,t-e).rgb+texture2D(d,t+vec2(e.x,-e.y)).rgb+texture2D(d,t+vec2(-e.x,e.y)).rgb);q*=1.-j*(1.-smoothstep(.5,1.,length((t-o.xy)*o.zw)));}gl_FragColor=vec4(g.rgb+q+h,g.a);}';
   function programm(vs, fs, namen) {
     const pr = g.createProgram();
     [[g.VERTEX_SHADER, vs], [g.FRAGMENT_SHADER, fs]].forEach(function (s) { const o = g.createShader(s[0]); g.shaderSource(o, s[1]); g.compileShader(o); g.attachShader(pr, o); });
@@ -101,7 +103,7 @@
       }
       g = cv.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, failIfMajorPerformanceCaveat: !L.erzwingen });
       if (!g) { cv.style.display = 'none'; return; }
-      P = { s: programm(VS, FS, ['m', 'a', 's']), m: programm(VQ, FM, ['a', 'b']), d: programm(VQ, FD, ['a', 's']), e: programm(VQ, FE, ['a', 'b', 'c', 'd', 'w', 's', 'h']) };
+      P = { s: programm(VS, FS, ['m', 'a', 's']), m: programm(VQ, FM, ['a', 'b']), d: programm(VQ, FD, ['a', 's']), e: programm(VQ, FE, ['a', 'b', 'c', 'd', 'w', 's', 'h', 'o', 'j']) };
       const ix = new Uint16Array(N * 6);
       for (let i = 0; i < N; i++) { const o = i * 6, e = i * 4; ix[o] = e; ix[o + 1] = ix[o + 3] = e + 1; ix[o + 2] = ix[o + 5] = e + 2; ix[o + 4] = e + 3; }
       g.bindBuffer(g.ELEMENT_ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ELEMENT_ARRAY_BUFFER, ix, g.STATIC_DRAW);
@@ -161,6 +163,7 @@
     if (!geht) { if (n >= N) return; const o = n * 6; D[o] = x; D[o + 1] = y; D[o + 2] = b; D[o + 3] = a; D[o + 4] = dx; D[o + 5] = dy || 0.001; K[n++] = col; return; }
     linie(x, y, x + dx, y + dy, b, farbe(col, a), 0);
   };
+  L.daempfen = function (x, y, r, a) { DIM[0] = (x + (V.sx || 0)) / W; DIM[1] = 1 - (y + (V.sy || 0)) / V.H; DIM[2] = W / r; DIM[3] = V.H / r; DIM[4] = a; };
   L.blitz = function (a) { hell = Math.max(hell, a); };
   L.ende = function (c) {
     if (!L.offen) return;
@@ -388,7 +391,7 @@
     const vk = tonK, vf = tonF; tonF = farbe(rand ? S.strokeStyle : S.fillStyle, 1) & 0xffffff; tonK = 1;
     for (const z of t) {
       if (z !== ' ') { const s = zeichen(b, z, g1, lw); if (nurLaden) lage(s.c); else S.drawImage(s.c, x - s.p * px, y - (0.92 + s.p) * px, s.w * px, s.h * px); }
-      x += b.w[z] * px;
+      x += weite(o, z);
     }
     tonK = vk; tonF = vf;
   }
@@ -454,11 +457,11 @@
       g.useProgram(P.d.pr);
       for (let i = 2; i < 4; i++) { const q = T.ziel[i - 1]; tex(0, q.t); g.uniform2f(P.d.s, 0.5 / q.w, 0.5 / q.h); voll(T.ziel[i]); }
     }
-    g.useProgram(P.e.pr); g.uniform1f(P.e.h, hell);
+    g.useProgram(P.e.pr); g.uniform1f(P.e.h, hell); g.uniform4f(P.e.o, DIM[0], DIM[1], DIM[2], DIM[3]); g.uniform1f(P.e.j, DIM[4]);
     g.uniform4f(P.e.w, bloom ? 0.5 : 0, 0.5, 0.45, 0); g.uniform2f(P.e.s, 0.5 / T.ziel[2].w, 0.5 / T.ziel[2].h);
     tex(0, z0.t); tex(1, T.ziel[1].t); tex(2, T.ziel[2].t); tex(3, T.ziel[3].t);
     voll(null);
-    L.letzte = gesamt; gesamt = 0; hell = 0;
+    L.letzte = gesamt; gesamt = 0; hell = 0; DIM[4] = 0;
     return true;
   };
 })();

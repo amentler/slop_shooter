@@ -80,20 +80,9 @@
 .sock .tag.b { width: 18px; min-width: 18px; height: 18px; padding: 0; font-size: 0; border-radius: 50%; } .sock .tag.b::after { content: '▲'; font-size: 11px; line-height: 16px; }
 .sock .tag.b.two { top: calc(100% + 2px); }
 
-/* ----- Waffen als leuchtende Gegenstände ----- */
-.dock .tile { background: none; border-color: transparent; overflow: visible; }
-.dock .tile::before { content: ''; position: absolute; left: 50%; bottom: 31%; width: 78%; height: 20%; transform: translateX(-50%); border-radius: 50%; pointer-events: none;
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--tint, var(--c-main)) 62%, transparent), transparent); border-bottom: 1.5px solid color-mix(in srgb, var(--tint, var(--c-main)) 70%, transparent); }
-.dock .tile canvas { filter: none; }
-.dock .tile.sel { box-shadow: none; } .dock .tile.sel::before { height: 34%; width: 96%; border-bottom-width: 3px; border-bottom-color: var(--c-text-hi); }
-.dock .tile.sel .t-name { color: var(--c-text-hi); font-weight: 700; }
-.dock .tile:active canvas { transform: translateX(-50%) scale(.94); }
-.tile.weg { display: none; } .tile.teuer { opacity: .6; }
-.dock .tile.none { opacity: .45; }
 
 /* ----- Händler ----- */
 .b-segs.zwei { padding-top: 6px; justify-content: center; } .b-seg.klein { flex: 0 1 120px; border-radius: 22px; }
-.dock .tile.rcp .t-name { bottom: 6px; }
 
 /* ----- Schießstand ----- */
 .rg { position: absolute; z-index: 20; inset: calc(58px + env(safe-area-inset-top)) 0 0; display: flex; flex-direction: column; align-items: center; background: var(--c-bg); }
@@ -122,14 +111,11 @@
 .rg-act { width: 100%; }
 @media (max-height: 560px) { .rg-rail { padding: 2px 10px; } .rg-ziel { grid-auto-flow: column; top: 6px; right: 54px; } }
 @media (prefers-reduced-motion: reduce) { .rg-g.charge.ready { animation: none; } }
-.dock .tile:has(.t-price)::before { bottom: 42%; } .dock .tile.sel { outline: 0 !important; border-color: transparent; }
 
 /* ----- Eigenschaften (js/ui/traits.js): Symbol mit Punkten ----- */
 .eig { position: relative; display: inline-grid; justify-items: center; width: 34px; padding: 3px 0 1px; font-style: normal; color: var(--c-text-hi); background: rgba(var(--c-line-rgb),.12); border-radius: 7px; }
 .eig svg { width: 19px; height: 19px; } .eig svg, .eig-l svg, .eig-n svg { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .eig small { font-size: 7px; line-height: 9px; letter-spacing: .5px; color: var(--tint, var(--c-main)); } .eig small.zahl { font-size: 11px; line-height: 10px; font-weight: 700; letter-spacing: 0; }
-.t-eig { position: absolute; left: 0; right: 0; top: 42%; display: flex; justify-content: center; gap: 1px; pointer-events: none; }
-.t-eig .eig { width: 19px; padding: 0; background: none; filter: drop-shadow(0 0 2px #000) drop-shadow(0 0 2px #000); } .t-eig .eig svg { width: 15px; height: 15px; } .t-eig .eig small { font-size: 5px; line-height: 6px; letter-spacing: 0; } .t-eig .eig small.zahl { font-size: 10px; line-height: 9px; }
 .eig-l { list-style: none; margin: 6px 0; padding: 0; font-size: 13px; } .eig-l li { display: flex; align-items: center; gap: 8px; padding: 2px 0; } .eig-l svg { flex: none; width: 18px; height: 18px; color: var(--tint); }
 .eig-ns { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 6px 0; } .b-msg .eig-ns { justify-content: center; margin: 0 0 4px; }
 .eig-n { display: inline-flex; align-items: center; gap: 5px; font-size: 14px; color: var(--c-ok); } .eig-n b { color: inherit; } .eig-n svg { width: 17px; height: 17px; }
@@ -146,7 +132,6 @@
 .sock.besser, .gsock.besser { animation: besser .7s ease-out; } @keyframes besser { 0% { box-shadow: 0 0 0 0 #fff, 0 0 40px 16px var(--tint); filter: brightness(1.9); } 100% { box-shadow: 0 0 0 26px transparent; filter: none; } }
 .sock .stufe { position: absolute; inset: -7px; width: calc(100% + 14px); height: calc(100% + 14px); transform: rotate(-90deg); pointer-events: none; }
 .stufe circle { fill: none; stroke: var(--tint); stroke-width: 4; } .sock.besser .stufe circle { stroke: #fff; }
-.dock .tile::before { width: calc(66% + var(--l, 1) * 3.4%); border-bottom-width: calc(1px + var(--l, 1) * .45px); }
 
 /* ===== Verschmelzen ===== */
 .fus { position: absolute; z-index: 30; inset: calc(58px + env(safe-area-inset-top)) 0 0; overflow: hidden; cursor: pointer; background: radial-gradient(circle at 50% 42%, rgba(8,14,40,.86), rgba(2,3,10,.97) 70%); animation: fusan .12s ease-out; }
@@ -170,17 +155,9 @@
 
 /* ===== Weniger Text: Namen und Preise erst, wo sie gebraucht werden ===== */
 .regal.zu, .t-price.still, .b-tag, .b-lv.eins { display: none; }
-.b-grid .tile.sel .t-price, .sellgrid .tile:not(.sel) .t-name, .sellzone:not(.armed):not(.offer) small { display: none; }
-.dock .tile:has(.t-price.still)::before { bottom: 31%; }
-.recs.built .tile .t-price:not(.still) { font-size: 12px; }
+.sellzone:not(.armed):not(.offer) small { display: none; }
 
 /* ===== Arten: Träger, Rohstoff, Formgeber – Zeichen auf der Kachel, Wort im Blatt ===== */
-.t-art { --ac: var(--c-ok); } .t-art.roh { --ac: #ffb45e; } .t-art.form { --ac: #8fb8ff; }
-.dock .tile .t-art { position: absolute; left: 5px; right: auto; top: auto; bottom: 44%; width: 11px; height: 11px; font-size: 0; background: var(--ac); }
-.dock .tile .t-art.traeger { clip-path: polygon(50% 0, 100% 100%, 0 100%); }
-.dock .tile .t-art.roh { border-radius: 50% 50% 50% 0; transform: rotate(135deg) scale(.86); }
-.dock .tile .t-art.form { clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
-.dock .tile .t-art + .t-eig { left: 14px; }   /* Platz für das Rollenzeichen */
 .dock .rawwarn { margin: 0 0 4px; font-size: 13px; }
 @media (prefers-reduced-motion: reduce) { .dock-bay.an .dock-cv, .dock-bay.an .sock, .dock-bay.an .gsock, .sock.rein, .gsock.rein, .sock.rein .wicon, .gsock.rein canvas, .sock.besser, .gsock.besser { animation: none; } }
 .sock .slv { z-index: 2; }

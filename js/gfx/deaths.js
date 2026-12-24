@@ -13,10 +13,12 @@
    Leistung: Hüllen kommen als Bildfolge (book) bzw. Splitterbildchen (atlas) aus vorgerenderten Leinwänden; Pfade je Bild gibt
    es nur beim Boss. Jede Art hat eine volle und eine knappe Fassung; entschieden wird NUR in full().
    Die Zuordnung steht hier und nicht in SP.ENEMIES, weil sie kein Spielwert ist (Fingerabdruck).
+   Größe: b.r und b.s (Körper) tragen den Faktor des Gegners (SP.SIZE.foe, boss), b.R ist der Radius davor und bestimmt Stufe,
+   Zahl und Dauer. Wolken, Blitze und Wurfweiten kleiner Gegner sind zusätzlich um SP.SIZE.fx.klein enger (tight).
    Öffentlich: FX.deaths = { KINDS, MAP, kindOf(typ, r), count(), check(ok) }; FX.kill und FX.bossBoom werden ersetzt. */
 (function () {
   'use strict';
-  const SP = window.SP, FX = SP.fx, gfx = SP.gfx, poly = gfx.poly, SHAPES = gfx.SHAPES, TAU = Math.PI * 2;
+  const SP = window.SP, FX = SP.fx, gfx = SP.gfx, poly = gfx.poly, SHAPES = gfx.SHAPES, TAU = Math.PI * 2, K0 = SP.SIZE;
   const fr = FX.fr, GOLD = '#ffd84d';
 
   const MAP = {
@@ -55,12 +57,14 @@
   function full(src, self) {
     if (src.boss) return true;
     const q = FX.q;
-    if (src.r < 20) return FX.budget.voll(src.r) && list.length < (src.r < 14 ? [0, 3, 5] : [2, 4, 7])[q];
-    let big = 0; for (const b of list) if (b !== self && b.full && b.r >= 20) big++;
-    return big < (!FX.budget.voll(src.r) ? 1 : list.length > 7 ? 1 : [1, 2, 3][q]);
+    if (src.R < 20) return FX.budget.voll(src.r) && list.length < (src.R < 14 ? [0, 3, 5] : [2, 4, 7])[q];
+    let big = 0; for (const b of list) if (b !== self && b.full && b.R >= 20) big++;
+    return big < (!FX.budget.voll(src.r) || list.length > 7 ? 1 : [1, 2, 3][q]);
   }
   const calm = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   let list = [];
+  /* Enge der Effekte um den Körper: kleine Gegner bleiben nahe am eigenen Umriss */
+  function tight(b) { return b.src.boss ? K0.fx.boss : b.R < 20 ? K0.fx.klein + 0.06 : K0.fx.gross; }
 
   /* ---------- Formen (je Typ einmal berechnet) ---------- */
   const RN = []; for (let i = 0; i < 256; i++) RN.push(FX.rand());   // fester Vorrat für die Streuung je Feld und Splitter
@@ -99,7 +103,7 @@
      des Todes; Felder und Splitter kommen aus dem Abbild, der Umriss p (Risse, Ausklang) vom Hauptkörper. */
   let snaps = 0;
   function snapshot(e) {
-    const gl = LEUCHT.webgl(), o = Object.assign({ t: 1, phase: 1, hp: 1, maxhp: 1, rot: 0 }, e), H = Math.min(260, Math.max(e.hr || 0, e.def.r * 1.6) + 34), z = dens(), col = e.def.color;
+    const gl = LEUCHT.webgl(), o = Object.assign({ t: 1, phase: 1, hp: 1, maxhp: 1, rot: 0 }, e), H = Math.min(260, Math.max((e.hr || 0) / (e.z || 1), e.def.r * 1.6) + 34), z = dens(), col = e.def.color;
     const F = 8, n = Math.ceil(H * 2 / F), q = sheet(n, n).getContext('2d', { willReadFrequently: true }), draw = function (c) { gfx.art.boss[e.type](c, o, o.t, 0); };
     let t = null, d = null;
     if (gl) { q.setTransform(1 / F, 0, 0, 1 / F, H / F, H / F); draw(q); }   // nur die Maske; Hülle und Aufflackern zeichnet mehrfach aus der Gestalt selbst
@@ -142,9 +146,9 @@
   /* ---------- Hülle anlegen ---------- */
   function add(kind, src, o) {
     const K = KINDS[kind];
-    if (list.length >= CAP[FX.q]) { FX.ring(src.x, src.y, src.r * 1.8, src.col, 0.25, { lw: 2 }); return null; }
-    const g = src.geo || geo(src.type, src.r / src.s), b = { k: K, kind: kind, x: src.x, y: src.y, r: src.r, s: src.s, rot: src.rot, vr: 0, vx: src.vx, vy: src.vy, col: src.col, g: g, src: src,
-      full: full(src), t: 0, dur: K.dur * (src.r > 34 ? 1.7 : src.r > 25 ? 1.3 : 1), i: FX.rand() * 256 | 0, a: 0, n: 0 };
+    if (list.length >= CAP[FX.q]) { FX.ring(src.x, src.y, src.r * 1.5, src.col, 0.25, { lw: 2 }); return null; }
+    const g = src.geo || geo(src.type, src.r / src.s), b = { k: K, kind: kind, x: src.x, y: src.y, r: src.r, R: src.R, s: src.s, rot: src.rot, vr: 0, vx: src.vx, vy: src.vy, col: src.col, g: g, src: src,
+      full: full(src), t: 0, dur: K.dur * (src.R > 34 ? 1.7 : src.R > 25 ? 1.3 : 1), i: FX.rand() * 256 | 0, a: 0, n: 0 };
     if (o) Object.assign(b, o);
     if (K.start) K.start(b);
     list.push(b);
@@ -204,7 +208,7 @@
   function show(c, b, u) {
     const K = b.k;
     if (c.stift) { c.globalCompositeOperation = 'source-over'; K.draw(c, b, u); return; }   // WebGL-Schicht: ohne Zwischenbilder (js/gfx/leucht.js)
-    if (!K.box || b.r > 34 || (b.rot && !K.turn)) { K.draw(c, b, u); return; }
+    if (!K.box || b.R > 34 || (b.rot && !K.turn)) { K.draw(c, b, u); return; }
     const S = book(b), i = Math.min(K.frames - 1, u * K.frames | 0), j = b.kind === 'mehrfach' && !calm ? 0.5 + 1.8 * u : 0;
     const X = b.x + Math.sin(b.t * 91) * j, Y = b.y + Math.cos(b.t * 77) * j;
     c.globalAlpha = 1; c.translate(X, Y); if (K.turn) c.rotate(b.rot);
@@ -218,7 +222,7 @@
     verpuffen: {
       dur: 0.6, frames: 14, box: function (r) { return [r * 3.4, r * 3.4 + 10, r * 3.2]; },
       draw: function (c, b, u) {
-        const pale = mix(b.col, '#eef2ff', b.r > 34 ? 0.15 : 0.45), r = b.r, e = 1 - (1 - u) * (1 - u) * (1 - u), n = FX.q ? 9 : 6;
+        const pale = mix(b.col, '#eef2ff', b.R > 34 ? 0.15 : 0.45), r = b.r * tight(b), e = 1 - (1 - u) * (1 - u) * (1 - u), n = FX.q ? 9 : 6;
         if (u < 0.2) { const k = u / 0.2; c.globalAlpha = 0.8 * (1 - k); c.fillStyle = pale; body(c, b, 1 + 0.35 * k); c.fill(); }   // bläht sich auf
         const f = Math.min(1, u * 9) * Math.pow(1 - u, 1.15);
         for (let i = 0; i < n; i++) {   // Wolkenballen
@@ -226,7 +230,7 @@
           const x = b.x + Math.cos(a) * d, y = b.y + Math.sin(a) * d - 10 * u;
           FX.glow(c, x, y, q * 1.25, i % 3 ? pale : b.col, 0.62 * f);
         }
-        FX.glow(c, b.x, b.y - 6 * u, r * (1.1 + e), pale, (b.r > 34 ? 0.2 : 0.4) * f);
+        FX.glow(c, b.x, b.y - 6 * u, r * (1.1 + e), pale, (b.R > 34 ? 0.2 : 0.4) * f);
         c.strokeStyle = pale; c.lineWidth = 1.6; c.globalAlpha = 0.85 * f; c.beginPath();   // gebogene Wolkenkante
         for (let i = 0; i < n; i++) {
           const a = i / n * TAU + rnd(b, i) * 0.7, d = r * (0.25 + (0.95 + 0.5 * rnd(b, i + 20)) * e), q = r * (0.5 + 0.55 * rnd(b, i + 40)) * (0.6 + 0.75 * e) * 0.75;
@@ -239,7 +243,7 @@
     dematerialisieren: {
       dur: 0.85, frames: 24, box: function (r) { return [r * 1.4 + 14, r * 3.3 + 26, r * 1.3 + 6]; },
       draw: function (c, b, u) {
-        const cl = b.g.cells, g = b.g, h = g.y1 - g.y0, cs = Math.cos(b.rot), sn = Math.sin(b.rot), z = g.g * 0.84 * b.s, rise = 16 + b.r * 1.5;
+        const cl = b.g.cells, g = b.g, h = g.y1 - g.y0, cs = Math.cos(b.rot), sn = Math.sin(b.rot), z = g.g * 0.84 * b.s, rise = (16 + b.r * 1.5) * tight(b);
         c.globalCompositeOperation = 'lighter';
         const front = (u - 0.04) / 0.55;   // Abtastlinie läuft von oben nach unten über den Körper
         for (let pass = 0; pass < 3; pass++) {   // 0 = noch fester Körper, 1 = eben gelöst (weiß), 2 = steigt auf
@@ -269,7 +273,7 @@
         const e = 1 - Math.pow(1 - u, 2.6), a = Math.min(1, (1 - u) * 1.9);
         if (b.t < 0.09) { c.globalAlpha = 1 - b.t / 0.09; c.fillStyle = '#ffffff'; body(c, b, 1.05); c.fill(); }
         c.globalCompositeOperation = 'lighter';
-        drawParts(c, b, (b.r * 2.4 + 16) * e, b.spin * e, 1.08 - 0.35 * u, b.col, 0.42, mix(b.col, '#ffffff', 0.55), a, 1.4, true);
+        drawParts(c, b, (b.r * 2.4 + 16) * tight(b) * e, b.spin * e, 1.08 - 0.35 * u, b.col, 0.42, mix(b.col, '#ffffff', 0.55), a, 1.4, true);
         c.globalCompositeOperation = 'source-over';
       }
     },
@@ -277,19 +281,19 @@
       dur: 0.72, frames: 20, box: function (r) { return [r * 4, r * 4, r * 4]; },
       update: function (b) {
         if (b.t < b.dur * 0.42 || b.n) return;
-        b.n = 1; FX.ring(b.x, b.y, b.r * 3.4, mix(b.col, '#ffffff', 0.5), 0.34, { lw: 1.8, r0: 2 });
-        shake(b.r > 34 ? 8 : 2);
+        b.n = 1; FX.ring(b.x, b.y, b.r * 3.4 * tight(b), mix(b.col, '#ffffff', 0.5), 0.34, { lw: 1.8, r0: 2 });
+        shake(b.R > 34 ? 8 : 2);
         if (b.big) finale(b.src, 0);   // Boss: aus dem Punkt kommt der große Knall
       },
       draw: function (c, b, u) {
-        const k = near0(u / 0.42), R = b.r * (3 - 2.6 * k * k);
+        const k = near0(u / 0.42), q0 = tight(b), R = b.r * (3 * q0 - (3 * q0 - 0.4) * k * k);
         if (k < 1) {
-          FX.glow(c, b.x, b.y, b.r * (2 - 1.1 * k), '#02030a', 0.9 * Math.min(1, k * 3));   // Umgebung verdunkelt
+          FX.glow(c, b.x, b.y, b.r * (2 * q0 - (2 * q0 - 0.9) * k), '#02030a', 0.9 * Math.min(1, k * 3));   // Umgebung verdunkelt
           c.globalCompositeOperation = 'lighter'; c.strokeStyle = b.col; c.lineWidth = 2;
           c.globalAlpha = 0.25 + 0.65 * k; c.beginPath(); c.arc(b.x, b.y, R, 0, TAU); c.stroke();
           c.beginPath();   // Licht strömt in Bögen nach innen
           for (let i = 0; i < 14; i++) {
-            const a = i / 14 * TAU + rnd(b, i) * 0.4 + k * 1.6, d = b.r * (3.2 - 3 * near0(k * (0.8 + 0.6 * rnd(b, i + 5)))), l = b.r * 0.7 * (1 - k * 0.4);
+            const a = i / 14 * TAU + rnd(b, i) * 0.4 + k * 1.6, d = b.r * q0 * (3.2 - 3 * near0(k * (0.8 + 0.6 * rnd(b, i + 5)))), l = b.r * q0 * 0.7 * (1 - k * 0.4);
             c.moveTo(b.x + Math.cos(a) * d, b.y + Math.sin(a) * d); c.lineTo(b.x + Math.cos(a - 0.22) * (d + l), b.y + Math.sin(a - 0.22) * (d + l));
           }
           c.globalAlpha = 0.8; c.lineWidth = 1.5; c.strokeStyle = mix(b.col, '#ffffff', 0.4); c.stroke();
@@ -324,7 +328,7 @@
       },
       draw: function (c, b, u) {
         const s = 1 - 0.35 * u, a = u < 0.7 ? 1 : (1 - u) / 0.3;
-        c.globalCompositeOperation = 'lighter'; FX.glow(c, b.x, b.y, b.r * 1.7, '#ff5a1e', 0.5 * a); c.globalCompositeOperation = 'source-over';
+        c.globalCompositeOperation = 'lighter'; FX.glow(c, b.x, b.y, b.r * 1.45, '#ff5a1e', 0.5 * a); c.globalCompositeOperation = 'source-over';
         body(c, b, s); c.lineJoin = 'round';
         c.globalAlpha = a; c.fillStyle = mix(b.col, '#150a06', near0(0.45 + u * 2)); c.fill();
         c.strokeStyle = u < 0.12 ? '#fff6c8' : u < 0.45 ? '#ffb03d' : u < 0.75 ? '#ff5a1e' : '#8a2410'; c.lineWidth = 2.4; c.stroke();
@@ -339,7 +343,7 @@
         FX.boom(b.x, b.y, b.col, o.st, b.r, { fire: o.fire, ramp: o.fire ? FX.FIRE : null, barrel: o.barrel, ang: o.ang });
       },
       draw: function (c, b, u) {   // Zackenblitz: gefüllter Stern
-        const R = b.r * (1.6 + 2.6 * Math.sqrt(u)), n = 9;
+        const R = b.r * (1.6 + 2.6 * Math.sqrt(u)) * tight(b), n = 9;
         c.globalCompositeOperation = 'lighter';
         for (let q = 0; q < 2; q++) {
           c.beginPath();
@@ -359,15 +363,15 @@
       draw: function (c, b, u) {
         const e = 1 - (1 - u) * (1 - u), a = Math.min(1, (1 - u) * 2.4), hot = u < 0.4 ? '#ffb27a' : '#b98a66';
         if (u < 0.3) { c.globalCompositeOperation = 'lighter'; FX.glow(c, b.x, b.y, b.r * 1.5, '#ff8a3d', 0.6 * (1 - u / 0.3)); c.globalCompositeOperation = 'source-over'; }
-        drawParts(c, b, (b.r * 1.5 + 8) * e, b.spin * e, 1 - 0.3 * u, '#40291c', 1, hot, a, 1.5, false);
+        drawParts(c, b, (b.r * 1.5 + 8) * tight(b) * e, b.spin * e, 1 - 0.3 * u, '#40291c', 1, hot, a, 1.5, false);
       }
     },
     mehrfach: {
       dur: 1, frames: 12, turn: true, box: function (r) { return [r * 2.5, r * 2.5, r * 2.5]; },   // aus der Größe, siehe start
       start: function (b) {
-        const r = b.r, boss = b.src.boss;
-        b.num = boss ? 11 : Math.max(3, Math.min(8, Math.round((r - 11) / 2.4)));
-        b.dur = boss ? 1.3 : 0.24 + 0.032 * (r - 9);
+        const boss = b.src.boss;
+        b.num = boss ? 11 : Math.max(3, Math.min(8, Math.round((b.R - 11) / 2.4)));
+        b.dur = boss ? 1.3 : 0.24 + 0.032 * (b.R - 9);
         if (!b.full) { b.num = Math.max(2, b.num >> 1); b.dur *= 0.7; }
         b.vr = fr(-0.25, 0.25); b.vx *= 0.5; b.vy = b.vy * 0.4 + 10; b.hit = 0;
         /* Orte: gleichmäßig aus den Feldern des Körpers, dann nach Weg sortiert */
@@ -385,7 +389,7 @@
           const p = b.at[b.n], boss = b.src.boss, cs = Math.cos(b.rot), sn = Math.sin(b.rot), x = b.x + (p[0] * cs - p[1] * sn) * b.s, y = b.y + (p[0] * sn + p[1] * cs) * b.s;
           b.n++; b.hit = 1; if (b.full) b.full = full(b.src, b);
           if (!b.full) { pop(x, y, b.n % 2 ? '#ffb03d' : b.col, b.r * 0.5); continue; }   // Gedränge: sparsame Fassung
-          FX.boom(x, y, b.n % 2 ? '#ffb03d' : b.col, boss && b.n % 3 === 0 ? 2 : 1, boss ? 14 : Math.max(5, b.r * 0.28), { quiet: true, fire: b.src.fire, shake: calm ? 0.1 : boss ? 6 : 2.5 });
+          FX.boom(x, y, b.n % 2 ? '#ffb03d' : b.col, boss && b.n % 3 === 0 ? 2 : 1, boss ? 14 : Math.max(5, b.R * 0.28), { z: boss ? K0.fx.boss : K0.fx.gross, quiet: true, fire: b.src.fire, shake: calm ? 0.1 : boss ? 6 : 2.5 });
         }
         if (b.t >= b.dur) finale(b.src, b);
       },
@@ -395,12 +399,12 @@
         c.globalCompositeOperation = 'lighter'; FX.glow(c, b.x, b.y, b.r * (1.3 + 0.5 * u), '#ff6a1e', 0.12 + 0.3 * u); c.globalCompositeOperation = 'source-over';
         c.lineJoin = 'round';   // dunkler, toter Rumpf ohne Neonkante
         if (b.g.draw && c.stift) {   // Boss in der WebGL-Schicht: seine Gestalt, zum Dunklen gefärbt; das Aufflackern nimmt die Färbung kurz zurück
-          c.save(); c.translate(b.x, b.y); c.rotate(b.rot); c.globalAlpha = 1; c.ton(b.g.tot, 0.72 * (1 - 0.6 * b.hit)); b.g.draw(c); c.ton(); c.restore();
+          c.save(); c.translate(b.x, b.y); c.rotate(b.rot); c.scale(b.s, b.s); c.globalAlpha = 1; c.ton(b.g.tot, 0.72 * (1 - 0.6 * b.hit)); b.g.draw(c); c.ton(); c.restore();
         } else if (b.g.dark) {   // Boss: sein Abbild, bei jeder Explosion flackert es noch einmal auf
-          const H = b.g.H; c.translate(b.x, b.y); c.rotate(b.rot);
+          const H = b.g.H; c.translate(b.x, b.y); c.rotate(b.rot); c.scale(b.s, b.s);
           c.globalAlpha = 1; c.drawImage(b.g.dark, -H, -H, H * 2, H * 2);
           if (b.hit > 0) { c.globalAlpha = 0.6 * b.hit; c.drawImage(b.g.img, -H, -H, H * 2, H * 2); }
-          c.rotate(-b.rot); c.translate(-b.x, -b.y);
+          c.scale(1 / b.s, 1 / b.s); c.rotate(-b.rot); c.translate(-b.x, -b.y);
         } else {
           const hit = b.src.boss ? b.hit : 0.4 * b.hit; body(c, b, 1);
           c.globalAlpha = 0.95; c.fillStyle = mix(b.col, '#0a0a12', 0.8); c.fill();
@@ -418,11 +422,11 @@
       update: function (b, dt) {
         if (b.t > b.dur * 0.6 || !b.full) return;
         b.e1 += 34 * [0.3, 0.6, 1][FX.q] * dt;
-        while (b.e1 >= 1) { b.e1--; const a = fr(0, TAU), d = (b.r * 1.9 + 24) * (1 - Math.pow(1 - b.t / b.dur, 2.4)) * fr(0.7, 1.1) + b.r * 0.4; FX.part(FX.FLAME, b.x + Math.cos(a) * d, b.y + Math.sin(a) * d, 0, -10, 0.4, { r0: 5, r1: 2, ramp: FX.FIRE, a: 0.5 }); }
+        while (b.e1 >= 1) { b.e1--; const a = fr(0, TAU), d = (b.r * 1.9 + 24) * tight(b) * (1 - Math.pow(1 - b.t / b.dur, 2.4)) * fr(0.7, 1.1) + b.r * 0.4; FX.part(FX.FLAME, b.x + Math.cos(a) * d, b.y + Math.sin(a) * d, 0, -10, 0.4, { r0: 5, r1: 2, ramp: FX.FIRE, a: 0.5 }); }
       },
       draw: function (c, b, u) {
         const e = 1 - Math.pow(1 - u, 2.4), a = Math.min(1, (1 - u) * 2);
-        drawParts(c, b, (b.r * 1.9 + 24) * e, b.spin * e, 1 - 0.25 * u, mix(b.col, '#0b0d18', 0.72), 0.95, u < 0.35 ? '#ffd24d' : u < 0.65 ? '#ff7a2e' : mix(b.col, '#3a1a10', 0.4), a, b.src.boss ? 2.2 : 1.7, false);
+        drawParts(c, b, (b.r * 1.9 + 24) * tight(b) * e, b.spin * e, 1 - 0.25 * u, mix(b.col, '#0b0d18', 0.72), 0.95, u < 0.35 ? '#ffd24d' : u < 0.65 ? '#ff7a2e' : mix(b.col, '#3a1a10', 0.4), a, b.src.boss ? 2.2 : 1.7, false);
       }
     }
   };
@@ -445,10 +449,10 @@
   function finale(src, b) {
     if (b) { src.x = b.x; src.y = b.y; src.rot = b.rot; src.vx = b.vx; src.vy = b.vy; }
     const boss = src.boss, x = src.x, y = src.y, col = src.col;
-    if (b && src.elite) { FX.ring(x, y, src.r * 4, GOLD, 0.45, { lw: 3 }); FX.ring(x, y, src.r * 2.6, GOLD, 0.6, { lw: 1.6 }); }
+    if (b && src.elite) { FX.ring(x, y, src.r * 3, GOLD, 0.45, { lw: 3 }); FX.ring(x, y, src.r * 2, GOLD, 0.6, { lw: 1.6 }); }
     if (b && src.fin === 'implodieren') { add('implodieren', src, { big: true }); return; }
     if (boss) {
-      FX.boom(x, y, col, 4, 36, { ringMax: 420, flash: 0.08, shake: calm ? 0.1 : 14, stop: 0.12, chain: false, quiet: calm });   // quiet: kein Bildblitz
+      FX.boom(x, y, col, 4, 36, { z: K0.fx.boss, ringMax: 420, flash: 0.08, shake: calm ? 0.1 : 14, stop: 0.12, chain: false, quiet: calm });   // quiet: kein Bildblitz
       FX.ring(x, y, 300, '#ffffff', 0.6, { lw: 4 });
       for (let i = 0, n = [16, 32, 50][FX.q]; i < n; i++) { const a = fr(0, TAU), v = fr(150, 520); FX.part(FX.SPARK, x, y, Math.cos(a) * v, Math.sin(a) * v, fr(0.4, 1), { drag: 2.5, c: i % 3 ? col : '#ffffff', must: true }); }
     } else if (b.full) {   // quiet: ohne Bildblitz; der Knall eines einzelnen Gegners soll nicht das ganze Bild aufhellen
@@ -461,18 +465,18 @@
 
   /* ---------- Aufruf aus dem Spiel ---------- */
   function die(e) {
-    const m = e.elite ? eliteEntry(entry(e.type, e.r)) : entry(e.type, e.r), fire = e.burnT > 0, solid = e.def.solid, st = FX.stageOf(e.r);
+    const m = e.elite ? eliteEntry(entry(e.type, e.R || e.r)) : entry(e.type, e.R || e.r), fire = e.burnT > 0, solid = e.def.solid, st = FX.stageOf(e.R || e.r);
     let art = m.art;
     if (fire && (art === 'verpuffen' || art === 'dematerialisieren')) art = 'ausbrennen';   // brennend gestorben: brennt aus
-    const v = 0.55, src = { type: e.type, x: e.x, y: e.y, r: e.r, col: e.def.color, rot: e.rot || 0, s: e.elite ? SP.ARMS.elite.size : 1, elite: !!e.elite, vx: clamp(e.mvx * v, 90), vy: clamp(e.mvy * v, 90),
+    const v = 0.55, src = { type: e.type, x: e.x, y: e.y, r: e.r, R: e.R || e.r, col: e.def.color, rot: e.rot || 0, s: e.z || 1, elite: !!e.elite, vx: clamp(e.mvx * v, 90), vy: clamp(e.mvy * v, 90),
       st: Math.min(4, solid === 'turret' ? 2 : fire ? st + 1 : st), fire: fire, boss: !!e.boss, barrel: solid === 'turret', ang: e.ang, fin: m.fin, weg: m.weg };
     if (e.boss && gfx.art.boss[e.type]) {
       src.geo = snapshot(e); src.rot = 0;
-      if (e.type === 'erebos') src.r = 40;   // Kern: Die Ringe zerspringen in der Kette, zusammen stürzt nur er
+      if (e.type === 'erebos') src.r = 40 * src.s;   // Kern: Die Ringe zerspringen in der Kette, zusammen stürzt nur er
     }
-    if (src.elite) FX.ring(e.x, e.y, e.r * 2, GOLD, 0.3, { lw: 2.4 });
+    if (src.elite) FX.ring(e.x, e.y, e.r * 1.6, GOLD, 0.3, { lw: 2.4 });
     if (solid === 'rock') { src.col = '#ffb27a'; src.s = e.r / geo(e.type, e.r).r; }
-    if (art !== 'knall' && art !== 'mehrfach') shake(e.r >= 16 ? 3 : 2);
+    if (art !== 'knall' && art !== 'mehrfach') shake((e.R || e.r) >= 16 ? 3 : 2);
     if (!add(art, src) && e.boss) finale(src, 0);   // voll: der Boss bekommt trotzdem seinen Knall
   }
   let muted = false;
@@ -494,8 +498,8 @@
     (L.waves || []).forEach(function (w) { const d = SP.ENEMIES[w[1]]; if (!d) return; ts[w[1]] = 1; [d.split, d.lay, d.bay].forEach(function (q) { if (q && q.type) ts[q.type] = 1; }); });
     Object.keys(ts).forEach(function (t) {
       const d = SP.ENEMIES[t], k = KINDS[entry(t, d.r).art]; if (!k.box || LEUCHT.webgl()) return;
-      const src = { type: t, r: d.r, col: d.color };
-      book({ k: k, kind: entry(t, d.r).art, src: src, r: d.r, s: 1, col: d.color, g: geo(t, d.r), i: 0, dur: k.dur, a: 0, n: 0, hit: 0, rot: 0, x: 0, y: 0, t: 0 });
+      const src = { type: t, r: d.r * K0.foe, R: d.r, col: d.color };
+      book({ k: k, kind: entry(t, d.r).art, src: src, r: d.r * K0.foe, R: d.r, s: K0.foe, col: d.color, g: geo(t, d.r), i: 0, dur: k.dur, a: 0, n: 0, hit: 0, rot: 0, x: 0, y: 0, t: 0 });
     });
   }
   function step(dt) {
@@ -529,9 +533,9 @@
       const noShape = Object.keys(SP.ENEMIES).filter(function (t) { return t !== 'meteor' && !SHAPES[t] && !OUTLINE[t]; });
       ok('Todesarten: jeder Gegner hat seinen Umriss' + (noShape.length ? ' (' + noShape.join(', ') + ')' : ''), !noShape.length);
       for (const t of types.concat('unbekannt', elites.map(function (t) { return '+' + t; }))) for (let k = 0; k < 2; k++) {
-        const el = t[0] === '+', id = el ? t.slice(1) : t, d = SP.ENEMIES[id] || SP.BOSSES[id] || { r: 25, color: '#ffffff' }, e = { type: id, def: d, elite: el, r: d.r * (el ? SP.ARMS.elite.size : 1), x: 200, y: 300, burnT: k, boss: !!SP.BOSSES[t] };
+        const el = t[0] === '+', id = el ? t.slice(1) : t, d = SP.ENEMIES[id] || SP.BOSSES[id] || { r: 25, color: '#ffffff' }, R = d.r * (el ? SP.ARMS.elite.size : 1), z = R / d.r * (SP.BOSSES[t] ? K0.boss : K0.foe), e = { type: id, def: d, elite: el, r: d.r * z, R: R, z: z, x: 200, y: 300, burnT: k, boss: !!SP.BOSSES[t] };
         FX.clear(); if (e.boss) FX.bossBoom(e.x, e.y, d.color, e); else FX.kill(e);
-        if (list.length && (!el || (list[0].kind === 'mehrfach' && list[0].s === SP.ARMS.elite.size))) drawn++;
+        if (list.length && (!el || (list[0].kind === 'mehrfach' && list[0].s === z))) drawn++;
         for (let i = 0; i < 260; i++) { FX.update(1 / 60); if (i % 6 === 0) FX.drawBodies(c); }
         if (list.length) drawn = -999;
       }

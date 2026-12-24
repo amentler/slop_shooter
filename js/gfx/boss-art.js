@@ -184,7 +184,7 @@
     const LG = e.legs || [], q = e.arms && e.aimK ? e.aimK : 0;
     c.lineCap = 'round'; c.lineJoin = 'round';
     LG.forEach(function (l) {   // zweigliedrige Beine: Hüfte – hohes Knie – Fuß; Fußpunkte bleiben stehen, bis der Leib zu weit weg ist
-      const hx = l.hx, hy = l.hy, fx = l.dead ? hx + (l.fx - e.x - hx) * 0.3 : l.fx - e.x, fy = l.dead ? hy + (l.fy - e.y - hy) * 0.3 : l.fy - e.y - 10 * (l.up || 0);
+      const X = (l.fx - e.x) / (e.z || 1), Y = (l.fy - e.y) / (e.z || 1), hx = l.hx, hy = l.hy, fx = l.dead ? hx + (X - hx) * 0.3 : X, fy = l.dead ? hy + (Y - hy) * 0.3 : Y - 10 * (l.up || 0);
       const dx = fx - hx, dy = fy - hy, d = Math.sqrt(dx * dx + dy * dy) || 1, b = Math.max(8, 62 - d * 0.32) * l.s, kx = hx + dx * 0.48 + dy / d * b * (l.top ? 1 : -1), ky = hy + dy * 0.48 - dx / d * b * (l.top ? 1 : -1);
       const leg = function () { c.beginPath(); c.moveTo(hx, hy); if (l.dead) c.lineTo(fx, fy); else { c.lineTo(kx, ky); c.lineTo(fx, fy); } c.stroke(); };
       c.strokeStyle = fl > 0 ? '#ffffff' : '#2a2208'; c.lineWidth = 5; leg(); c.strokeStyle = tone(AR, 0.5); c.lineWidth = 1.5; leg();

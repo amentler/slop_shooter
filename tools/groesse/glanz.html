@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>GLANZ läuft</title><style>body{margin:0;background:#03040b;overflow:hidden}iframe{border:0;display:block}</style></head><body>
+<!-- Abschusslicht am Schiff (Entwicklerwerkzeug): ?w=blase Standbild mit Messwert · ?gl=0 ohne WebGL · ?grafik=spar -->
+<iframe id="g" width="390" height="844" src="../../index.html?credits=300"></iframe>
+<script>
+const q = new URLSearchParams(location.search), g = document.getElementById('g');
+fetch('glanz.js').then(function (r) { return r.text(); }).then(function (js) {
+  const los = function () {
+    const w = g.contentWindow, L = w.SP.gfx.leucht;
+    try {
+      if (q.get('grafik')) w.SP.save.grafik = q.get('grafik');
+      if (L) { L.erzwingen = true; L.webgl(q.get('gl') !== '0'); }   // auch ohne Grafikkarte über WebGL
+      document.title = 'GLANZ ' + JSON.stringify((0, eval)(js.trim())(q.get('w'), w));
+    } catch (e) { document.title = 'GLANZ FEHLER ' + e.stack; }
+  };
+  if (g.contentWindow.SP && g.contentDocument.readyState === 'complete') los(); else g.addEventListener('load', los);
+});
+</script></body></html>

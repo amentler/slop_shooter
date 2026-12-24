@@ -123,9 +123,19 @@ Sichtbare Texte / Zahlen je Ansicht bei 390×844, gleicher Spielstand:
 
 Neue Ansichten halten sich daran: Zahlen in Elemente mit der Klasse `d-only`, seltene Handlungen in `m-only`, ein Hauptknopf je Blatt. Halle, Einrasten und Verschmelzen stehen in `js/ui/halle.js`; sie nutzen die Leuchtschicht über `js/gfx/buehne.js` und zeichnen nur, solange etwas geschieht.
 
+### B16 – Kacheln zu hoch, Schrift gestaucht, Zeichen übereinander – BEHOBEN
+
+Rückmeldung vom Handy. Die Stauchung kam aus `scaleX(.86)` samt enger Laufweite für lange Namen; beides ist weg, lange Namen trennen an weichen Trennstellen. Aufbau der Kachel: Kopf von `css/kacheln.css`. Ganz sichtbare Kacheln bei gleichem Bestand (vorher → nachher):
+
+| Fenster | Lager | Werkbank | Verkauf |
+|---|---|---|---|
+| 360×640 | 4 → 8 | 4 → 12 | 12 → 16 |
+| 390×844 | 8 → 16 | 12 → 20 | 16 → 24 |
+| 412×915 | 12 → 16 | 12 → 24 | 20 → 27 |
+
 ### In Ordnung
 
-Hauptmenü, Kampagne, Missionsende (`ux_menu_n.png`, `ux_kamp_n.png`, `ux_kamp_w.png`, `ux_end_n.png`, `ux_end_w.png`). Die Waffen-Icons sind eigenständig und gut erkennbar; die Kachelgröße (≥ 92 px) ist fingertauglich.
+Hauptmenü, Kampagne, Missionsende (`ux_menu_n.png`, `ux_kamp_n.png`, `ux_kamp_w.png`, `ux_end_n.png`, `ux_end_w.png`). Die Waffen-Icons sind eigenständig und gut erkennbar; die Kacheln sind mindestens 78 × 80 px groß.
 
 ### Hinweis für QM, kein UX-Thema
 

@@ -83,6 +83,7 @@ Reihenfolge = Ladereihenfolge in `index.html`. Eine Datei darf **beim Laden** nu
 | `js/data/ships.js` | Schiffe mit Fassungen, Mündungen, Düsen, Skill-Parametern. | Schiffe |
 | `js/data/ships-more.js`, `js/model/ship-traits.js` | Acht weitere Schiffe; ihre Besonderheiten und die Freischaltung nach Missionen. | Schiffe |
 | `js/data/items.js` (DOCK-4a) | Ausrüstungsgegenstände und ihre Regeln (`SP.ITEMS`, Kategorien). | Dock |
+| `js/data/size.js` | Größen im Flug: ein Faktor je Gruppe (Schiff, Gegner, Boss, Schüsse, Beute, Effekte) und Mindestgrößen am Gerät (`SP.SIZE`). Radien und Mündungen in den übrigen Daten sind Maße vor diesem Faktor. | VFX |
 | `js/data/weapons.js` | Grundwerte, Bausteine, Handfusionen, `TRAITS`, `BASE_ORDER`; später `SP.PLAN`, `SP.REZEPTE`. | Waffen |
 | `js/data/damage.js` (C2) | Schadensarten, Zustände, Reaktionen. | Waffen |
 | `js/data/world.js` | Gegner, Bosse, Gelände-Regeln. | Gegner |
@@ -147,6 +148,7 @@ Reihenfolge = Ladereihenfolge in `index.html`. Eine Datei darf **beim Laden** nu
 | `js/tests/<thema>.js` (U1) | Selbsttests eines Themas; melden sich an. | wie das Thema |
 | `js/main.js` | Start: Fehlerleiste, `load`, `init`, Grundparameter der Adresszeile. | Kern |
 | `css/werkstatt.css` | Stile der Werkstatt-Blätter und des Schießstands, nach `style.css` geladen. | Dock |
+| `css/kacheln.css` | Kacheln für Waffen, Geräte, Rezepte: fester Platz für jedes Zeichen. Geprüft in `js/tests/kacheln.js`. | Dock |
 | `css/style.css` | Alle übrigen Stile in nummerierten Abschnitten (1 Variablen, 2 Grundelemente, 3 Menü, 4 Panels, 5 Hangar, 6 Werkstatt, 7 Spiel/HUD, 8 Testgelände). | je Abschnitt (5.5) |
 | `tools/` | Prüfskripte, `tools/qm/`, `tools/balance/`. Gehört nicht zur gehosteten Seite. | Kern; `tools/balance`: Balancing |
 
@@ -251,7 +253,7 @@ Gemessen wird mit `tools/leistung/messen.ps1` (Edge, Handybild, gedrosselt; zwei
 - **Alles im Flug geht in die Leuchtschicht.** `js/gfx/leucht.js` zeichnet mit WebGL in eine eigene Leinwand über dem Spielfeld; `#cv` darunter bleibt leer. `render.js` holt sich zu Beginn einen Zeichenstift, `c = gfx.leucht.stift(ctx)`, und reicht ihn weiter. Er kennt die üblichen 2D-Befehle (Pfade, Flächen, Striche, Verschiebung, Drehung, Bilder, Schrift), aber keine Verläufe, Schatten und Schnittflächen; dafür gibt es `c.schein` und Zwischenbilder. Ohne WebGL gibt `stift` einfach `c` zurück: jede Zeichnung muss mit beiden laufen (Prüfung: `firefox.ps1 -prefs "user_pref('webgl.disabled',true);"`). Neue Effekte benutzen `FX.part/ring/smoke/glow`.
 - Im Flug auf der 2D-Leinwand: kein `shadowBlur`, kein `filter`, kein Verlauf je Bild, kein `drawImage` oder `fillRect` über das ganze Bild, nie `getImageData`.
 - Feste Gestalten kommen aus Zwischenbildern (`gfx.art.part` / `art.put`), gezeichnet in der Größe, in der sie erscheinen. In der Leuchtschicht liegen sie in einem gemeinsamen Bildatlas; ein Bild, das sich ändert, muss neu geladen werden und kostet Zeit. Was erst mitten im Flug gebraucht wird, meldet `gfx.vorrat` vorher an, sonst stockt das Spiel beim ersten Auftritt.
-- Die Reihenfolge der Aufrufe ist die Reihenfolge im Bild: was lesbar bleiben muss (Gegnergeschosse, große Zahlen), kommt zuletzt. Fremde Leinwände (Schießstand, Verschmelzen) leihen sich die Schicht über `gfx.buehne`.
+- Die Reihenfolge der Aufrufe ist die Reihenfolge im Bild. Eigene Effekte stehen vor `clearHull` (render.js), das Licht über dem eigenen Schiff abdunkelt und es noch einmal zeichnet; danach kommen große Schadenszahlen, Ankündigungen und Gegnergeschosse. Stellschrauben: `SP.GLANZ` in `js/data/size.js`, Messung: `tools/groesse/glanz.js`. Fremde Leinwände (Schießstand, Verschmelzen) leihen sich die Schicht über `gfx.buehne`.
 - Effektmenge: `FX.budget` begrenzt Teilchen und leuchtende Fläche je Bild. Bei Andrang verschmelzen nahe Explosionen zu einer größeren, große starten leicht versetzt, ältere klingen schneller aus; die jüngste große behält ihre volle Pracht. Todesarten fragen `FX.budget.voll(r)`.
 - Menüs zeichnen nur bei Änderung, nie in einer Dauerschleife.
 - Seitenbaum im Flug nur bei sichtbarer Änderung anfassen (`setz`, `breite`, `klasse` in `js/ui/hud.js`).
