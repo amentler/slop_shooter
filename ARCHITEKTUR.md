@@ -146,7 +146,8 @@ Reihenfolge = Ladereihenfolge in `index.html`. Eine Datei darf **beim Laden** nu
 | `js/ui/shell.js` | Bildschirmwechsel, Hinweis, Aktionsverteiler (`data-act`), Knöpfe im Flug je Finger, Pause- und Missionsende-Fenster, HTML-Helfer `SP.ui.h`. | Kern |
 | `js/ui/raster.js` | Kachelraster (`SP.ui.raster`): baut nur Sichtbares, lädt beim Rollen nach, gleicht die Werkstatt an, statt sie neu einzusetzen; Regeln in 2.12. | Kern |
 | `js/ui/hud.js` | HUD im Flug. | Kern (einzelne Aufgaben sperren es) |
-| `js/ui/views.js` | Ansichten Kampagne, Hangar, Spielstand. | Hangar: Schiffe; Kampagne: Gegner; Spielstand: Kern |
+| `js/ui/views.js` | Ansichten Hangar, Spielstand. | Hangar: Schiffe; Spielstand: Kern |
+| `js/ui/kampagne.js`, `css/kampagne.css` | Kampagne auf einer Seite: Tafeln der Missionen und Blatt der gewählten mit Startknopf. | Kampagne |
 | `js/ui/hangar.js` | Hangar: Klassen, Vergleich, Kauf, Wechsel; Reiter Ausbau. | Schiffe |
 | `js/ui/dock.js` | Schiffsbucht der Werkstatt: Schiff, Fassungen. | Dock |
 | `js/ui/workshop.js` | Werkstatt: Rahmen, Reiter, Auswahl, Detailblatt. | Dock |

@@ -20,6 +20,7 @@ An diesen Dateien bitte nichts Größeres umbauen, ohne sich vorher abzustimmen.
 
 ## Zuletzt dazugekommen
 
+- Kampagne auf einer Seite: `js/ui/kampagne.js`, `css/kampagne.css` (vorher in `views.js`)
 - „Passend drosseln“ an der Hitzemarke, einmaliger Hinweis zur stärkeren Hitze der Feuerrate
 - Balancing-Paket 3: Feuerrate heizt stärker als die Waffenstufe, weniger Münzen in Mission 5 bis 10, Aegis 750 000, neue Schiffe starten mit der Hälfte der Attributstufen, `SP.drosselVorschlag`, siehe `BALANCE.md` 17.7. `hpMul`, `dmgMul` und Prämien sind gegenüber Paket 2 unverändert
 - Endlosmodus: Etappengenerator, Läufe mit dem eigenen Schiff und „Von null" mit eigenem Spielstand (END-1 bis END-4), endlose Veredelung von Waffen und Geräten (END-8), siehe `ENDLOS.md`

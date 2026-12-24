@@ -1,0 +1,35 @@
+/* Kampagne: zehn Missionen (die letzte als breites Feld, nach dem Ende daneben der Rückblick) und das Blatt der gewählten Mission. Alles steht auf
+   einer Seite: hoch ab 360 × 560 untereinander, breiter als 600 px nebeneinander (Handy quer ab 300 px Höhe). */
+#scr-panel[data-view="kampagne"] #panel-body { display: flex; max-width: 1040px; padding: 8px 10px max(8px, env(safe-area-inset-bottom)); }
+.ka { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+.ka-g { flex: 1 1 0; min-height: 194px; max-height: 560px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(4, minmax(44px, 1fr)); gap: 6px; }
+.ka-t { position: relative; min-width: 0; overflow: hidden; padding: 0; font: inherit; color: var(--c-text-hi); text-align: left; cursor: pointer; touch-action: manipulation; border: 1px solid color-mix(in srgb, var(--tint) 55%, transparent); border-radius: 10px;
+  background: radial-gradient(90% 110% at 60% 30%, color-mix(in srgb, var(--a, var(--tint)) 45%, #050817), #050817 85%); }
+.ka-t[data-arg="9"] { grid-column: span 3; } .fertig .ka-t[data-arg="9"] { grid-column: span 2; }
+.ka-bild { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .8; } .ka-bild .a { fill: var(--a); } .ka-bild .b { fill: var(--b); stroke: none; } .ka-bild .b[fill="none"] { fill: none; stroke: var(--b); stroke-width: 2; }
+.ka-bild .l { fill: none; stroke: var(--b); stroke-width: 2; stroke-linecap: round; }
+.ka-t::after { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 25%, rgba(5,8,23,.92) 88%), linear-gradient(100deg, rgba(5,8,23,.6), transparent 45%); }
+.ka-nr, .ka-n, .ka-zei, .ka-et { position: absolute; z-index: 1; } .ka-nr { left: 7px; top: 2px; font-size: 20px; line-height: 1.2; font-weight: 800; text-shadow: 0 0 10px var(--tint), 0 1px 3px #000; }
+.ka-n { left: 7px; right: 4px; bottom: 4px; font-size: 12.5px; line-height: 1.15; font-weight: 700; white-space: nowrap; text-shadow: 0 1px 3px #000; }
+.ka-zei { right: 5px; top: 4px; display: flex; align-items: center; gap: 3px; } .ka-zei .wicon { width: 22px; height: 22px; border-radius: 50%; background: rgba(5,8,23,.75); }
+.ka-ok { width: 18px; height: 18px; font-style: normal; font-size: 12px; font-weight: 800; line-height: 18px; text-align: center; color: var(--c-ink); background: var(--c-ok); border-radius: 50%; }
+.ka-zu { width: 16px; height: 16px; fill: var(--c-text); } .ka-et { right: 6px; top: 28px; display: flex; gap: 3px; } .ka-et i { width: 11px; height: 5px; border-radius: 3px; background: rgba(255,255,255,.3); } .ka-et .ok { background: var(--c-ok); } .ka-et .on { background: var(--c-text-hi); }
+.ka-t:not(.ok) .ka-et { top: 10px; } .ka-t.zu { border-color: rgba(var(--c-line-rgb),.3); } .ka-t.zu .ka-bild { opacity: .22; filter: grayscale(.8); } .ka-t.zu .ka-nr, .ka-t.zu .ka-n { color: var(--c-text); text-shadow: none; }
+.ka-t.dran { border-color: var(--c-main); box-shadow: 0 0 14px -2px var(--c-main); } .ka-t.sel { border-color: var(--c-text-hi); box-shadow: 0 0 0 1px var(--c-text-hi), 0 0 18px var(--tint); } .ka-t:active .ka-bild { opacity: 1; }
+.ka-stern { position: absolute; left: 0; right: 0; top: 0; bottom: 14px; display: grid; place-content: center; z-index: 1; font-style: normal; font-size: 30px; color: var(--tint); text-shadow: 0 0 14px var(--tint); }
+/* Blatt der gewählten Mission */
+.ka-b { position: relative; flex: none; min-height: 206px; overflow: hidden; display: flex; flex-direction: column; padding: 9px 12px 10px; border: 1px solid var(--tint); border-radius: 12px; box-shadow: 0 0 22px -8px var(--tint); background: radial-gradient(80% 120% at 85% 10%, color-mix(in srgb, var(--a) 40%, #070b1c), #070b1c 75%); }
+.ka-b > .ka-bild { left: auto; width: 62%; height: 100%; opacity: .3; -webkit-mask: linear-gradient(90deg, transparent, #000 60%); mask: linear-gradient(90deg, transparent, #000 60%); } .ka-b > :not(.ka-bild) { position: relative; }
+.ka-vor { margin: 0; font-size: 12.5px; color: var(--c-text); } .ka-b h3 { margin: 0; font-size: 19px; line-height: 1.2; letter-spacing: .02em; } .ka-text { margin: 3px 0 0; font-size: 13px; line-height: 1.28; }
+.ka-daten { display: flex; flex-wrap: wrap; gap: 1px 12px; margin: 5px 0 7px; font-size: 12.5px; line-height: 1.35; color: var(--c-text); } .ka-daten span { white-space: nowrap; } .ka-daten b { color: var(--c-text-hi); }
+.ka-start { display: flex; flex-direction: row; gap: 8px; margin-top: auto; } .ka-start .btn { min-height: 48px; max-width: none; min-width: 0; padding: 4px 10px; line-height: 1.15; white-space: normal; } .ka-start .big { flex: 2.2 1 0; font-size: 17px; } .ka-start .btn:not(.big) { flex: 1 1 0; font-size: 13px; }
+.ka-start small { display: block; font-size: 11px; line-height: 1.1; letter-spacing: 0; text-transform: none; font-weight: 500; } .ka-start .btn { display: block; } .ka-schiff small { color: var(--c-ok); } .ka-start.st-btns .big { font-size: 15px; letter-spacing: .06em; } .ka-start .danger { flex-grow: 2; font-size: 12px; }
+@media (min-height: 760px) { .ka-n { font-size: 13.5px; } .ka-nr { font-size: 24px; } .ka-zei .wicon { width: 28px; height: 28px; } .ka-text { font-size: 14px; } .ka-t.ok .ka-et { top: 36px; } }
+@media (min-width: 600px) {
+  .ka { flex-direction: row; } .ka-g { flex: 1.25 1 0; } .ka-b { flex: 1 1 0; min-height: 0; max-height: 560px; } .ka-luft { flex: 1 1 0; }
+  .ka-b > .ka-bild { left: 0; width: 100%; height: 60%; top: 0; opacity: .5; -webkit-mask: linear-gradient(#000 40%, transparent); mask: linear-gradient(#000 40%, transparent); }
+}
+@media (min-width: 600px) and (max-height: 420px) { .ka-g { min-height: 0; } .ka-luft { display: none; } .ka-b { padding: 7px 10px 8px; } .ka-b > .ka-bild { opacity: .28; height: 100%; } .ka-b h3 { font-size: 17px; } }
+/* Hauptmenü ohne Rollen: niedrig (Browserleiste) enger, quer zweispaltig unter dem Schriftzug */
+@media (max-height: 660px) { .menu { gap: 8px; } .menu .btn.big { min-height: 50px; padding: 6px 12px; line-height: 1.2; } .menu #titel { width: min(95vw, 44vh); margin-bottom: 8px; } }
+@media (min-width: 600px) and (max-height: 460px) { .menu { display: grid; grid-template-columns: 1fr 1fr; width: min(620px, 92vw); } .menu #titel { grid-column: 1 / -1; justify-self: center; width: min(95vw, 60vh); margin: 0; } #menu-note { grid-column: 1 / -1; } }
