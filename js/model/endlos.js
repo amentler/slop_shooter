@@ -104,7 +104,8 @@
   /* Im betretenen Lauf von null zählen seine geschafften Etappen statt abgeschlossener Missionen (SP.completedCount); sonst null. */
   SP.endlosMissionen = function () { return aktiv() === 'neu' ? Math.floor(lauf('neu').sum.et / Z.jeMission) : null; };
   /* Waffen, die als Andenken in die Kampagne dürfen: [{ key: Exemplar im Lager des Laufs, als: so kommt es an }]. Die Stufe
-     ist auf die höchste Drop-Stufe von Mission C + 1 begrenzt, eingebaute Upgrades kommen mit. Leer vor ZAHLEN.andenkenAb Etappen. */
+     ist auf die höchste Drop-Stufe von Mission C + 1 begrenzt, eingebaute Upgrades kommen mit. Ihre Veredelung endet mit dem Lauf: Sie
+     kommt nicht mit und wird nicht erstattet. Leer vor ZAHLEN.andenkenAb Etappen. */
   SP.endlosAndenken = function () {
     const l = lauf('neu');
     if (!l || l.sum.et < Z.andenkenAb) return [];

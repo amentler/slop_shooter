@@ -52,19 +52,38 @@
     }
     return r2(Math.max(1, g));
   };
-  /* Wert einer Zeile aus SP.ENDLOS.steig bei der Gefahr g: zwischen ganzen Werten geometrisch (geo) oder linear, über der Tabelle je G mal bzw. plus mehr. */
-  function wert(zeile, g, geo, mehr, max) {
+  /* Wert einer Zeile aus SP.ENDLOS.steig bei der Gefahr g: zwischen ganzen Werten geometrisch (geo) oder linear, über der Tabelle je G plus mehr. */
+  function wert(zeile, g, geo, mehr) {
     const n = zeile.length;
-    let v;
-    if (g <= 1) v = zeile[0];
-    else if (g >= n) v = geo ? zeile[n - 1] * Math.pow(mehr, g - n) : zeile[n - 1] + mehr * (g - n);
-    else { const i = Math.floor(g) - 1, f = g - Math.floor(g), a = zeile[i], b = zeile[i + 1]; v = geo ? a * Math.pow(b / a, f) : a + (b - a) * f; }
-    return max ? Math.min(max, v) : v;
+    if (g <= 1) return zeile[0];
+    if (g >= n) return zeile[n - 1] + mehr * (g - n);
+    const i = Math.floor(g) - 1, f = g - Math.floor(g), a = zeile[i], b = zeile[i + 1];
+    return geo ? a * Math.pow(b / a, f) : a + (b - a) * f;
   }
   const hebel = function (h, g) { return r3(Math.min(h.max, 1 + h.je * (g - 1))); };
   const dichte = function (g) { return Math.min(E.budget.max, E.budget.start + E.budget.je * (g - 1)); };
-  /* Einnahme eines Siegs bei der Gefahr g (WIRTSCHAFT.md 1.1) */
-  function siegW(g) { const N = E.einnahme; return N.w0 * Math.pow(N.basis, Math.min(N.gMax, g) - 1); }   // ungerundet; SP.endlosW (js/model/endlos.js) rundet auf 5
+  /* Einnahme eines Siegs bei der Gefahr g (WIRTSCHAFT.md 1.1), über gMax gleichmäßig weiter. Ungerundet; SP.endlosW (js/model/endlos.js)
+     rechnet Sold und Meilensteine aus C ≤ 10 und bleibt über gMax stehen. */
+  function siegW(g) { const N = E.einnahme; return N.w0 * Math.pow(N.basis, Math.min(N.gMax, g) - 1) * (1 + N.mehr * Math.max(0, g - N.gMax)); }
+  /* Einnahme der Etappe nr aus der Gefahr g0 ohne Karte; mehr, als eine Kasse fasst, gibt es nie. c = klemmC(…) */
+  function einnahme(art, c, nr, g0) {
+    const N = E.einnahme;
+    return Math.min(SP.ECO.cap, N.grund[art] * siegW(art === 'schiff' && c < SP.LEVELS.length ? Math.min(g0, c + N.vorgriff) : g0) * E.plaetze[(nr - 1) % E.sektor].anteil);
+  }
+
+  /* ---------- Gegner im gleichen Maß (10.3) ----------
+     Die Referenz: ein Spieler, der in jeder Etappe davor feste Anteile der Einnahme gleichmäßig in Waffen und Geräte gesteckt hat
+     (SP.ENDLOS.veredelung.referenz; immer Karte A). Preis und Wirkung sind dieselben wie beim Veredeln (SP.vFuer, SP.vFaktor). Hängt nur
+     von Art, C und Etappe ab, nie von der Ausrüstung. n = Veredelung je Stück (gebrochen), f = ihr Faktor: waffen für Leben und Boss,
+     geraete für den Schaden der Gegner. summe = Einnahmen der Etappen davor. */
+  SP.endlosReferenz = function (art, c, nr) {
+    const R = E.veredelung.referenz;
+    art = art === 'neu' ? 'neu' : 'schiff'; c = klemmC(c);
+    let summe = 0;
+    for (let i = 1; i < nr; i++) summe += einnahme(art, c, i, SP.endlosGefahr(art, c, i));
+    const teil = function (anteil, stueck, paar) { const n = SP.vFuer(summe * anteil / stueck); return { n: n, f: SP.vFaktor(n * paar) }; };
+    return { summe: summe, waffen: teil(R.waffen, R.nWaffen, 1), geraete: teil(R.geraete, R.nGeraete, R.paar) };
+  };
 
   /* ---------- Startwerte und Verlauf ---------- */
   function mische(seed, nr, karte) {
@@ -247,12 +266,12 @@
     const bossId = boss ? (plan.ersatz ? E.ersatz.endboss : L.boss) : undefined, S = E.steig, N = E.einnahme;
     /* Einnahmen (5.1): die Karte hebt den Betrag, nicht die Gefahr, mit der W gerechnet wird */
     const rund = function (v) { return Math.round(v / SP.COINS.round) * SP.COINS.round; };
-    const gesamt = N.grund[art] * siegW(art === 'schiff' ? Math.min(g0, c + N.vorgriff) : g0) * P.anteil * K.cr, teil = N.teil[P.abschluss];
+    const gesamt = einnahme(art, c, nr, g0) * K.cr, teil = N.teil[P.abschluss], ref = SP.endlosReferenz(art, c, nr);
     const summe = waves.reduce(function (a, w) { return a + w[2] * SP.ENEMY_MORE * SP.ENEMIES[w[1]].credits; }, 0);
     const letzte = waves.reduce(function (a, w) { return Math.max(a, w[0]); }, 0);
     return {
       id: L.id, name: L.name, desc: L.desc, tint: L.tint, muenzrand: L.muenzrand, druck: L.druck, stageName: L.name, welt: plan.welt,
-      hpMul: r3(wert(S.leben, g, true, S.lebenMehr)), dmgMul: r3(wert(S.schaden, g, false, S.schadenMehr, S.schadenMax)), bossDmg: boss ? L.bossDmg : undefined,
+      hpMul: r3(wert(S.leben, g, true, S.lebenMehr) * ref.waffen.f), dmgMul: r3(wert(S.schaden, g, false, S.schadenMehr) * ref.geraete.f), bossDmg: boss ? L.bossDmg : undefined,
       creditMul: r3(gesamt * teil[0] / (summe * N.quote)), reward: rund(gesamt * teil[2]), first: 0,
       boss: bossId, guard: null, waves: waves, terrain: plan.gel.terrain,
       endlos: {
@@ -260,7 +279,8 @@
         thema: L.id, mission: m, g: g, g0: g0, stufe: Math.max(0, Math.min(SP.LEVELS.length - 1, Math.round(g) - 1)),
         dropZeile: Math.max(1, Math.round(art === 'schiff' ? Math.min(g, c + N.vorgriff) : g)),
         tempo: hebel(S.tempo, g), schuss: hebel(S.schuss, g), schussMax: S.schuss.pxMax, takt: hebel(S.takt, g),
-        bossHp: boss ? Math.round(wert(S.boss, g, true, S.bossMehr) / 10) * 10 : 0,
+        bossHp: boss ? Math.round(wert(S.boss, g, true, S.bossMehr) * ref.waffen.f / 10) * 10 : 0,
+        referenz: { waffen: r3(ref.waffen.f), geraete: r3(ref.geraete.f) },   // in hpMul, bossHp und dmgMul schon enthalten
         einnahme: { gesamt: rund(gesamt), muenzen: rund(gesamt * teil[0]), abschluss: rund(gesamt * teil[1]), praemie: rund(gesamt * teil[2]) }, summe: r2(summe),
         grenzen: E.grenzen, brennt: E.brennt, gelaende: plan.gel.art, gelaendeVon: plan.gel.von, gang: plan.gel.gang,
         abschnitte: plan.w.abschnitte, letzte: letzte, seed: saat, versuche: plan.versuche, locker: plan.locker, ersatz: plan.ersatz

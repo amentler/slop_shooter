@@ -8,8 +8,8 @@
 
   /* ---------- Waffeninventar ---------- */
   SP.invCount = function (k) { return SP.save.inv[k] || 0; };
-  SP.invAdd = function (id, lvl, n, rate, crit, soll) {
-    const k = SP.key(id, lvl, rate, crit, soll);
+  SP.invAdd = function (id, lvl, n, rate, crit, soll, v) {
+    const k = SP.key(id, lvl, rate, crit, soll, v);
     SP.save.inv[k] = (SP.save.inv[k] || 0) + (n || 1);
     if (!SP.save.had) SP.save.had = {};
     SP.save.had[id] = 1;
@@ -21,28 +21,30 @@
     inv[k] = (inv[k] || 0) - 1;
     if (inv[k] <= 0) delete inv[k];
   }
-  /* Nimmt ein Exemplar heraus und legt seine eingebauten Upgrades zurück ins Inventar. */
-  function takeStripped(k) {
+  /* Nimmt ein Exemplar heraus, legt seine eingebauten Upgrades zurück ins Inventar und erstattet den Preis seiner Veredelung –
+     außer mit bleibt: dann übernimmt sie das Ergebnis. */
+  function takeStripped(k, bleibt) {
     const p = SP.parseKey(k);
     take(k); SP.save.ups.rate += p.rate; SP.save.ups.crit += p.crit;
+    if (!bleibt) SP.vErstatten(p.v);
     return p;
   }
-  /* Entfernt ein Exemplar von k (Verkauf): eingebaute Upgrades wandern zurück ins Lager; hielt eine Fassung das letzte
-     Exemplar, wird sie leer. */
+  /* Entfernt ein Exemplar von k (Verkauf): eingebaute Upgrades wandern zurück ins Lager, der Preis der Veredelung in die Kasse; hielt
+     eine Fassung das letzte Exemplar, wird sie leer. */
   SP.invRemove = function (k) {
     if (!SP.parseKey(k) || SP.invCount(k) < 1) return false;
     takeStripped(k); SP.fixSlots();
     return true;
   };
   function usedAll(k) { return SP.save.slots.filter(function (x) { return x === k; }).length; }
-  /* Ein Exemplar dieser Waffe und Stufe: bevorzugt ein nicht ausgerüstetes, dann das mit den wenigsten Upgrades.
-     not = Schlüssel, von dem ein Exemplar schon anderweitig verplant ist. */
+  /* Ein Exemplar dieser Waffe und Stufe: bevorzugt ein unveredeltes (sonst das am wenigsten veredelte), dann ein nicht ausgerüstetes,
+     dann das mit den wenigsten Upgrades. not = Schlüssel, von dem ein Exemplar schon anderweitig verplant ist. */
   SP.findKey = function (id, lvl, not) {
     let best = null, score = 0;
     Object.keys(SP.save.inv).forEach(function (k) {
       const p = SP.parseKey(k), n = SP.save.inv[k] - (k === not ? 1 : 0);
       if (!p || p.id !== id || p.lvl !== lvl || n < 1) return;
-      const sc = (usedAll(k) < n ? 0 : 100) + p.rate + p.crit;
+      const sc = p.v * 1000 + (usedAll(k) < n ? 0 : 100) + p.rate + p.crit;
       if (best === null || sc < score) { best = k; score = sc; }
     });
     return best;
@@ -156,10 +158,12 @@
   /* Verschmelzen, Teilen und Fusion verbrauchen Exemplare. Steckte eines davon in einem Platz, wandert das Ergebnis
      dorthin: consume() nimmt die Exemplare heraus und merkt sich die Belegung, refill() setzt das Ergebnis in den
      frei gewordenen Platz (bei mehreren zuerst in einen, den das aktuelle Schiff nutzt) – nur wenn es dort hineinpasst
-     (eine Superwaffe nicht in eine leichte Fassung). In Schiffen, die gerade nicht fliegen, wird der Platz leer. */
-  function consume(keys) {
+     (eine Superwaffe nicht in eine leichte Fassung). In Schiffen, die gerade nicht fliegen, wird der Platz leer.
+     v = Veredelung, die das Ergebnis übernimmt: Ein Exemplar mit ihr wird nicht erstattet, alle anderen schon. */
+  function consume(keys, v) {
     const before = SP.save.slots.slice();
-    keys.forEach(takeStripped); SP.fixSlots();
+    keys.forEach(function (k) { const bleibt = v > 0 && SP.parseKey(k).v === v; if (bleibt) v = 0; takeStripped(k, bleibt); });
+    SP.fixSlots();
     return before;
   }
   function refill(before, nk) {
@@ -170,7 +174,7 @@
     return nk;
   }
   /* Zwei Waffen gleichen Typs und gleicher Stufe -> eine der nächsten Stufe. Eingebaute Upgrades wandern zurück
-     ins Inventar. mergePartner liefert das zweite Exemplar zu k (oder null). */
+     ins Inventar. Von zwei Veredelungen bleibt die höhere, die andere wird erstattet. mergePartner liefert das zweite Exemplar zu k (oder null). */
   SP.mergePartner = function (k) {
     const p = SP.parseKey(k);
     if (!p || p.lvl >= SP.WEAPON_MAX_LVL || SP.invCount(k) < 1) return null;
@@ -182,8 +186,8 @@
     const pa = SP.parseKey(a), pb = b && SP.parseKey(b);
     if (!pa || !pb || pa.id !== pb.id || pa.lvl !== pb.lvl || pa.lvl >= SP.WEAPON_MAX_LVL) return false;
     if (a === b ? SP.invCount(a) < 2 : SP.invCount(a) < 1 || SP.invCount(b) < 1) return false;
-    const before = consume([a, b]);
-    return refill(before, SP.invAdd(pa.id, pa.lvl + 1, 1));
+    const v = Math.max(pa.v, pb.v), before = consume([a, b], v);
+    return refill(before, SP.invAdd(pa.id, pa.lvl + 1, 1, 0, 0, 0, v));
   };
   /* Eine Waffe ab Stufe 2 -> zwei der Stufe darunter. */
   SP.split = function (k) {
@@ -218,8 +222,12 @@
     return refill(before, SP.invAdd(id, lvl, 1));
   };
   /* Aus den Exemplaren keys (Schlüssel, auch mehrfach) wird eine Waffe id der Stufe lvl: Verbrauch, Upgrades und Fassung wie bei
-     der Fusion. Was dazugekauft wurde, hat der Aufrufer bezahlt (SP.act.craft). */
-  SP.mixFrom = function (keys, id, lvl) { const before = consume(keys); return refill(before, SP.invAdd(id, lvl, 1)); };
+     der Fusion. Steigt dabei eine Waffe derselben Art auf, bleibt die höchste Veredelung wie beim Verschmelzen. Was dazugekauft wurde, hat
+     der Aufrufer bezahlt (SP.act.craft). */
+  SP.mixFrom = function (keys, id, lvl) {
+    const v = keys.reduce(function (m, k) { const p = SP.parseKey(k); return p.id === id ? Math.max(m, p.v) : m; }, 0), before = consume(keys, v);
+    return refill(before, SP.invAdd(id, lvl, 1, 0, 0, 0, v));
+  };
   /* Fusionswaffe wieder in ihre beiden Zutaten (gleiche Stufe) zerlegen. */
   SP.unfuse = function (k) {
     const p = SP.parseKey(k), rs = p && SP.zerlegbar(p.id) ? SP.fusionRoutes(p.id) : [];
@@ -243,12 +251,14 @@
     });
     return nk;
   }
-  /* Hebt ein Exemplar von k um eine Stufe – es bleibt in seiner Fassung und behält seine Upgrades (Aufwerten direkt an der
-     Waffe, SP.quote). slot wie bei rekey. Liefert den neuen Schlüssel. */
+  SP.invTausch = rekey;   // Veredeln (js/model/veredelung.js)
+  /* Hebt ein Exemplar von k um eine Stufe – es bleibt in seiner Fassung und behält seine Upgrades und seine Veredelung (Aufwerten
+     direkt an der Waffe, SP.quote). slot wie bei rekey. Liefert den neuen Schlüssel. */
   SP.raise = function (k, slot) {
     const p = SP.parseKey(k);
     if (!p || p.lvl >= SP.WEAPON_MAX_LVL || SP.invCount(k) < 1) return false;
-    return rekey(k, SP.key(p.id, p.lvl + 1, p.rate, p.crit, p.soll), slot);
+    p.lvl++;
+    return rekey(k, SP.keyOf(p), slot);
   };
   /* Exemplare von k, die in keinem Schiff stecken – weder im aktuellen noch in einem geparkten. Gezählt werden nur
      Plätze, die das jeweilige Schiff nutzt (wie SP.freeCount). */
