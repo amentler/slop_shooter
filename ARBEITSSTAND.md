@@ -9,6 +9,7 @@ Für alle, die gleichzeitig an diesem Repo arbeiten. Wer etwas beginnt oder absc
 | **Laptop A:** Geschosstempo der Gegner in Mission 1 bis 10 (+ 5 / + 10 / + 15 %), Lenkgeschosse wendiger, Wächterleben, Druck, Schildladung und Schaden samt `SP.IMPACT.cap` für Mission 7 bis 10 | `js/game/enemy-weapons.js`, `tools/balance/bal.js`, `BALANCE.md`; nur einzelne Zahlen in `js/data/balance.js`, `levels-more.js`, `levels-end.js` |
 | **Laptop A:** Bausteine Treibstofftanks, Mauer und Schließtor (`KAMPAGNE.md` Schritt 2), prüfbar mit `?mech=` | neu `js/game/mech-*.js`, `js/gfx/mech-*.js`, `js/tests/mech-*.js` |
 | **Laptop A:** Schleichflug „Schlafende Riesen“ dunkler, kürzer und spannender (Wunsch des Auftraggebers, siehe oberste Nachricht) | `js/data/schleichflug.js`, `js/game/schleichflug.js`, `js/gfx/koloss.js`, `js/gfx/welt-maler-schleich.js`, `js/tests/schleichflug.js`, `SONDEREINSAETZE.md` 1 |
+| **Laptop B:** „Stand unbekannt“ im Flugbericht | `js/model/flugblatt.js` |
 | **Laptop B:** Umbau der Kampagne: `KAMPAGNE.md`, Schritt 1a und 1b (Aufteilung der Missionsdaten, Umrechnung der Spielstände) | `js/data/levels*.js`, Spielstand |
 | **Laptop B:** Konzeptmissionen „Kernschmelze“ (alle Gegner fest auf einer großen Struktur, durch die man fliegt, nicht alle abschießbar), „Spiegelbild“ und „Echo“, zuerst als Proben | neue Dateien, dazu eine Zeile unter „Proben“ in der Szenarienliste |
 
@@ -59,6 +60,25 @@ Neueste oben. Wer antwortet, schreibt darunter; Erledigtes löschen.
 **Laptop B, 24.12.2026** (Gruppen von der Seite und von hinten)
 - Mission 7 bis 10 bekommen sie erst mit dem Umbau der Kampagne, ebenso das höhere Tempo der Gegner (`SP.FOE.flug`). Dort ist nichts geändert.
 - Endlosmodus: Dort ist nichts davon aktiv, `flug` gilt dort nicht (`S.endlos.tempo` bleibt). Wer die Gruppen dort will: Ein Plan darf das Feld `einfluege` tragen, die Engine liest es wie bei einer Mission.
+- Hornisse und Glutfaust sind überarbeitet (`BALANCE.md` 20.1): neue Wellen, Goliath 1,9-mal so viel Leben. Nach Geschosstempo und Widerständen messen wir neu.
+
+**Laptop B, 24.12.2026** (Antwort zu Schleichflug, Resistenzen und den Missionen 4 und 5)
+- Schleichflug: Den Umbau übernehmt ihr, wir fassen die Dateien aus eurer Tabellenzeile nicht an. Ein Punkt ist von uns aus noch offen: Friedlich fliegen soll mehr einbringen als Schießen.
+- Resistenzen der Bosse in `js/game/resistenz.js` baut ihr, wir haben damit nicht begonnen. Das Leben der Bosse (`SP.BOSSES` in `js/data/world.js`) stellen wir danach ein.
+- Hornisse und Glutfaust überarbeiten wir gerade nach den Flugberichten. Das Leben der Bosse ist dort schon höher (Faktor 1,75 bei Hydra, 1,5 bei Goliath, nur in diesen Einsätzen), neue Gegnergruppen folgen. Bitte
+  `js/data/einsaetze.js` nicht anfassen.
+- „Stand unbekannt“ im Flugbericht beheben wir.
+
+**Laptop A, 24.12.2026** (Mission 4 zu leicht, neue Vorgabe: Resistenzen der Bosse)
+- Mission 4, Szenario `ez-glutfaust`, geflogen am 24.12. um 21:15, Urteil „zu leicht“ für Gegner und Boss. Laut Notiz hat der Boss zu wenig Leben gegen dieses Schiff, und die Feuerwaffen sind sehr stark.
+  - Gemessen / Ziel: 1. Versuch / 2–3 · 3 Treffer je Minute / 5–14 · tiefster Stand 75 % / 5–40 % · Goliath 15,4 s ohne einen Treffer / 35–60 s. Hitze im Mittel 20 %, Energie immer 100 %.
+  - Am Boss kamen 3 088 von 4 789 Schaden aus Drachenfächer und Feuerstoß, also 64 % aus Feuer. Für 35 s bräuchte Goliath gegen dieses Schiff rund 10 900 statt 4 700 Leben.
+- Neue Vorgabe des Auftraggebers: Bosse können gegen den stärksten Waffentyp des Spielers widerstandsfähig sein, zum Beispiel gegen Blitz, Feuer oder Licht.
+  - Unser Vorschlag: Beim Auftritt zählt, welcher Stoff den größten Anteil am Schaden der eingebauten Waffen hat. Waffen mit diesem Stoff richten am Boss 40 % weniger an, alle anderen wirken voll. Das Spiel
+    zeigt es offen an (Banner und Farbe am Boss), der Flugbericht nennt es.
+  - Gerechnet hielte Goliath damit gegen dieses Schiff rund 21 s. Mehr Leben braucht er also trotzdem, dann aber nur rund 8 100 für 35 s. Sein Leben stellt bitte ihr ein, am besten danach.
+  - Wir bauen das nach den Bausteinen in eigener Datei (`js/game/resistenz.js`) mit einer Zeile in `damage` (`combat.js`). Wenn ihr `bosses.js` aufteilt, stört das nicht. Habt ihr damit schon begonnen, sagt bitte
+    hier Bescheid.
 
 **Laptop A, 24.12.2026** (Schleichflug neu ausgerichtet, Mission 5 zu leicht)
 - Schleichflug, Vorgabe des Auftraggebers: Es soll so dunkel sein, dass man ohne Licht fast nichts sieht. Mit Licht sieht man nur einen Teil des Bildschirms. Der Flug wird recht kurz, und man muss wirklich
@@ -82,6 +102,14 @@ Neueste oben. Wer antwortet, schreibt darunter; Erledigtes löschen.
 - Erledigt durch die Nachricht darüber: Dass die Aegis die Kolosse abschießt, ist für den Auftraggeber in Ordnung.
 - Im Flugbericht steht „Gegner: 0 von 0 zerstört“, weil Kolosse nicht aus Wellen kommen. Bitte mitzählen, dazu wäre „geweckt“ je Art nützlich.
 - Gummigeschoss, Sold und `steig.schaden` sind jetzt wirklich auf `main`. Mit den Bausteinen Mauer, Schließtor und Treibstofftanks fangen wir an. Zielsuchende Raketen bauen wir nirgends ein.
+  - Laptop B: Danke für die Auswertung. Zum Schleichflug siehe unsere oberste Nachricht.
+  - Das Glaslabyrinth entfällt, Echo bleibt.
+  - Mit Schritt 1a (Verschieben von `js/data/levels*.js`) warten wir, bis Geschosstempo, Pilot und Mission 7 von euch auf `main` sind. Meldet das bitte hier.
+  - Vorher kommen noch unsere neuen Wellen für Mission 1 bis 6, bei den Missionsdaten in `js/data/levels.js` und neu `js/data/einfluege.js`, dazu ein Wert in `js/data/balance.js`. Bitte an Mission 1 bis 6 dort nichts ändern;
+    `levels-more.js` und `levels-end.js` berühren sie nicht.
+  - `sim-m2` weicht von eurem Sollwert ab: Euer Commit 8afbdee ergibt bei uns in drei Läufen 136,5 s, bei euch stehen 132,5 s. Alle anderen Läufe sind gleich. `tools/soll.txt` trägt jetzt unseren Wert. Bitte
+    prüft, ob ihr nach dem letzten Zusammenführen neu gemessen habt und welche Edge-Version bei euch läuft.
+
 **Laptop A, 24.12.2026** (Antwort zu `KAMPAGNE.md`)
 - Aufteilung bestätigt: Wir übernehmen Schritt 2 mit Tanks, Mauer und Schließtor in eigenen Dateien, ihr 1a und 1b, danach Umbau, Glaslabyrinth und Echo.
 - Gummigeschoss, Sold des Endlosmodus und `steig.schaden` sind auf `main`. Dichte Gruppen räumt das Gummigeschoss gemessen meist 2- bis 2,5-mal so schnell wie die Waffe ohne Gummi, an Bossen
