@@ -354,7 +354,7 @@ Daten: `js/data/levels-more.js`; Regeln: `js/game/umfeld.js`, `bosses-more.js`; 
   wertet sie als doppelt, im Bosskampf viermal so weit entfernt. `peilung` und `jagd` haben kein Gerät und bleiben unzerstörbar.
 - **Randgeschütze in Engen** (jeder `gang` in Missionen mit `druck`: M5, M6, M7, M9; Werte `rand.enge` in `js/data/world.js`): Zwei Geschütze sitzen von
   Anfang an an der Wand, kommen mit ihr von oben ins Bild, bleiben auf 34 und 46 % der Bildhöhe und fahren an der Wand entlang. Sie schießen abwechselnd
-  alle 2,4 s eine angekündigte Dreierkette, nie zugleich; ihre Schüsse prallen in der Spiegelgasse nicht ab. Je 78 Leben mal `hpMul` (Elite-Schütze: 86),
+  alle 2,8 s eine angekündigte Dreierkette, nie zugleich; ihre Schüsse prallen in der Spiegelgasse nicht ab. Je 78 Leben mal `hpMul` (Elite-Schütze: 86),
   zwei Schadensstufen, volle Beute. Zerstört bleibt ihr Einsatz still, und der übrige Druck ruht, bis die Enge vorbei ist. Am Ende der Enge fahren sie in
   die Wand ein. Neue Randgeschütze tauchen in Engen nicht auf.
 - **Wandgeschütze** im Gang stehen auf Vorsprüngen, nie in einer Nische dahinter (Selbsttest); Ausnahme Spiegelgasse, dort treffen Abpraller.
