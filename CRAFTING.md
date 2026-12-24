@@ -35,6 +35,7 @@ Regeln: `js/model/catalog.js`, Zustände: `js/game/states.js` mit `SP.ZUSTAND`.
 - `flammenwerfer` und `laser` sind selbst Zutaten. In Kennungen stehen sie als `flamme` und `laser`, damit alte Kennungen gültig bleiben.
 - Eine Waffe hat höchstens einen Rohstoff; nur Licht und Feuer kommen auch gemeinsam vor. Nicht möglich sind Rohstoff + Rohstoff und
   Rohstoff + Formgeber ohne Träger.
+- Höchstens vier Zutaten. Suchdrohnen dürfen bei Waffen mit Geschossen als fünfte dazu (Frost-Photonenbombe + Suchdrohnen = Such-Frost-Photonenbombe).
 - Nicht gebaut: Mischstoffe, Reaktionen am Gegner, Anfälligkeiten, Marker, Nutzlast, mehrfache Zutaten.
 
 ---

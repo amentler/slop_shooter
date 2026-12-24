@@ -18,7 +18,7 @@
     ok('W Stoßwelle trifft jeden im Bereich je Welle genau einmal, nah am stärksten, dahinter und daneben nichts: ' + grund.l, grund.ok);
     const reach = SP.buildWeapon('stoss:1').reach / 700;
     ok('W Reichweite zwischen einem Drittel und zwei Fünfteln des Bildes', reach > 0.32 && reach < 0.42);
-    ok('W Rückstoß wirft kleine Gegner zurück, große nicht', fly('stoss', function (D, S, sys, w) { const k = foe(S, sys, 0, 120, 'drone'), g = foe(S, sys, 70, 120); const y = k.y, z = g.y; D.shoot(w); run(D, w, 50); return y - k.y > 12 && Math.abs(g.y - z) < 0.01; }));
+    ok('W Rückstoß wirft kleine Gegner zurück, große kaum', fly('stoss', function (D, S, sys, w) { const k = foe(S, sys, 0, 120, 'drone'), g = foe(S, sys, 70, 120); const y = k.y, z = g.y; D.shoot(w); run(D, w, 50); return y - k.y > 40 && z - g.y > 2 && z - g.y < 20; }));
     /* Fusionen */
     ok('W jede andere Basiswaffe geht mit der Stoßwelle zusammen, in beiden Reihenfolgen', SP.BASE_ORDER.every(function (b) { return b === 'stoss' || b === 'laser' || (fo(b, 'stoss') && fo(b, 'stoss') === fo('stoss', b)); }) && fo('licht', 'stoss') === 'laser_stoss' && fo('explosiv', 'stoss') === 'blase_flamme_stoss');
     const n = SP.STREU.perLvl;

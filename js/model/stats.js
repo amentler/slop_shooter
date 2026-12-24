@@ -58,6 +58,8 @@
     };
   };
 
+  /* So weit kommt eine Flamme in Spieleinheiten: Sie brennt 0,55 s × range und wird unterwegs langsamer (SP.FLAMME_BREMSE je Sekunde) */
+  SP.flameReach = function (w) { return w.speed / SP.FLAMME_BREMSE * (1 - Math.exp(-SP.FLAMME_BREMSE * 0.55 * w.range)); };
   /* Profil einer einzelnen Waffe (Waffenschlüssel): Grundschuss (WEAPON_BASE), verändert durch die Daten der Waffe.
      on und – erst in loadout gesetzt – fireT sind Laufzeitzustand der Engine. */
   SP.buildWeapon = function (k, st) {
@@ -76,6 +78,12 @@
     w.art = d.art || ''; w.frost = m.frost || 0; w.chain = m.chain || 0; w.hold = m.hold || 0;
     w.ring = m.ring || 0; w.blend = m.blend || 0; w.fern = form === 'front' && !!m.fern;
     if (form === 'front') { w.reach = SP.STOSS.reach * w.range * (0.5 + 0.5 * w.size); if (w.fern) w.arc = 2 * Math.PI; }
+    /* Reichweite und Kettensprünge wachsen mit der Stufe (SP.WUCHS) */
+    const X = SP.WUCHS, stufe = (p.lvl - 1) / (SP.WEAPON_MAX_LVL - 1), weit = form === 'flame' ? SP.flameReach(w) : form === 'front' ? w.reach : 0;
+    const mal = weit ? 1 + (Math.max(1, Math.min(form === 'flame' ? X.flamme : X.front, X.deckel / weit)) - 1) * stufe : 1;
+    if (!m.charge && form === 'front') w.reach *= mal;
+    if (form === 'flame') w.size *= 1 + (mal - 1) * 0.5;   // länger, nicht dünner
+    if (w.chain) w.chain = Math.round(w.chain + (Math.max(w.chain, Math.min(X.ketteMax, X.kette + w.chain - 1)) - w.chain) * stufe);
     w.wave = m.wave || 0; w.rocket = !!m.rocket; w.homing = (form === 'bullet' || form === 'orb') && !!m.homing;
     if (m.homing && !w.homing) w.aim = true;   // Strahlen und Flammen richten sich selbst aus
     if (w.tg.gewehr) w.aimR = SP.AIM.radius;   // Scharfschützengewehr: zielt beim Abfeuern im Umkreis selbst
@@ -109,13 +117,19 @@
           if (w.count > 1 && w.tg.streu) { /* wächst schon je Stufe um zwei Schüsse */ }
           else if (w.count > 1) { const n = more(w.count); w.dmg *= w.count / n; w.heatShot *= w.count / n; w.count = n; }
           else if (w.salvo > 1) { const n = more(w.salvo); w.dmg *= w.salvo / n; w.heatShot *= w.salvo / n; w.salvo = n; }
-          if (form === 'front') w.reach *= Q.size; else if (form === 'flame') w.range *= Q.size; else w.explode = Math.max(Math.round(w.explode * Q.blast), Q.blastMin);
+          if (form === 'front') w.reach *= Math.max(mal, Q.size); else if (form === 'flame') w.range *= Q.size; else w.explode = Math.max(Math.round(w.explode * Q.blast), Q.blastMin);
         }
         w.rate /= Q.time; w.dmg *= Q.time; w.heatShot *= Q.time * Q.heat;   // längere Ladung, gleicher Dauerschaden, mehr Hitze
         w.after = Q.after; w.afterDmg = Q.afterDmg;
         if (Q.burn) w.burn = Math.max(w.burn, w.dmg * (form === 'beam' ? w.rate : 1) * Q.burn);
-      }
+      } else if (form === 'front') w.reach *= mal;
     }
+    if (form === 'flame' && mal > 1) {   // teils längere Brenndauer, teils mehr Druck, sodass die Weite genau um mal wächst
+      if (!w.charge) w.range *= Math.pow(mal, 0.4);
+      w.speed *= Math.max(1, weit * mal / SP.flameReach(w));
+    }
+    /* Rückstoß in px für kleine Gegner (js/game/fronts.js) */
+    w.stoss = form === 'front' || w.ring ? Math.min(SP.STOSS.stoss.max, SP.STOSS.stoss.px * (1 + SP.STOSS.stoss.stufe * (p.lvl - 1)) * (form === 'front' ? 1 : SP.STOSS.stoss.ring) * (w.charge ? SP.STOSS.stoss.lade[w.tier - 1] : 1)) : 0;
     if (w.rail) w.burst = 0;
     w.shown = Math.min(w.count, w.charge && !(w.homing && w.explode > 0) ? Math.max(SP.SALVE.draw, 1 + (m.count || 0)) : SP.SALVE.draw);   // so viele Geschosse fliegen wirklich (Bündel)
     if (form === 'front') w.shown = Math.min(w.count, w.fern && w.charge ? SP.SALVE.draw : SP.STOSS.wellen);
@@ -123,6 +137,18 @@
     w.heat = w.heatShot * w.rate * w.count * w.salvo;
     w.dps = w.dmg * w.rate * w.count * w.salvo * (1 + w.crit);
     return w;
+  };
+
+  /* Was die nächste Stufe außer Schaden bringt: [['Reichweite', '+8 %'], ['Sprung', '+1'], ['Rückstoß', '+7 %']] – nur, was wirklich wächst */
+  SP.levelGain = function (k) {
+    const p = SP.parseKey(k), out = [];
+    if (!p || p.lvl >= SP.WEAPON_MAX_LVL) return out;
+    const a = SP.buildWeapon(SP.key(p.id, p.lvl)), b = SP.buildWeapon(SP.key(p.id, p.lvl + 1)), pro = function (n, x, y) { const q = Math.round((y / x - 1) * 100); if (q > 0) out.push([n, '+' + q + ' %']); };
+    if (b.count > a.count && a.tg.streu) out.push(['Schüsse', '+' + (b.count - a.count)]);
+    if (b.chain > a.chain) out.push([b.chain - a.chain > 1 ? 'Sprünge' : 'Sprung', '+' + (b.chain - a.chain)]);
+    if (a.form === 'flame') pro('Reichweite', SP.flameReach(a), SP.flameReach(b)); else if (a.form === 'front') pro('Reichweite', a.reach, b.reach);
+    if (a.stoss) pro('Rückstoß', a.stoss, b.stoss);
+    return out;
   };
 
   /* Hitzebilanz einer Bewaffnung: Erzeugung und Kühlung pro Sekunde, Sekunden bis zur Überhitzung

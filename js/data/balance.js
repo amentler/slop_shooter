@@ -182,11 +182,12 @@
   /* Zustände der Gegner (js/game/states.js), Zeiten in Sekunden.
      kalt: slow = Tempo und Schussfolge, voll = Kälte bis zum Einfrieren (danach t gefroren, immun = so lange nicht wieder);
      halt: festgehalten durch Elektro. Bosse frieren nie ein; Festhalten bremst sie nur kurz (boss).
-     kette: Sprungweite und Schadensanteil je Sprung; takt = Abstand der Sprünge (und Explosionen) eines Strahls.
+     kette: Sprungweite (weiter = je möglichem Sprung mehr), Schadensanteil des ersten Sprungs, danach je Sprung × sanft; folge = so viele
+     Sekunden später erscheint jeder weitere Bogen, bild = so oft zeigt sich höchstens eine Kette, max = Bögen zugleich; takt = Abstand der Sprünge (und Explosionen) eines Strahls.
      aura: Reichweite roher Stoffe um die Schiffsmitte. */
   SP.ZUSTAND = {
     kalt: { t: 2.5, slow: 0.6, voll: 4, boss: 0.85 }, frost: { t: 1.5, immun: 4 },
-    halt: { immun: 2, boss: { t: 0.25, slow: 0.3, immun: 5 } }, kette: { reach: 130, dmg: 0.6, takt: 0.3 }, aura: 26
+    halt: { immun: 2, boss: { t: 0.25, slow: 0.3, immun: 5 } }, kette: { reach: 130, weiter: 3, dmg: 0.6, sanft: 0.82, takt: 0.3, folge: 0.035, bild: 0.08, max: 40 }, aura: 26
   };
   /* Waffen-Upgrades: werden im Flug eingesammelt, liegen im Inventar und werden auf EINE Waffe angewendet
      (höchstens WUP_MAX je Art und Waffe). Sie lassen sich wieder ausbauen. */

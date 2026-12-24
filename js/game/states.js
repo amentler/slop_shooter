@@ -28,10 +28,11 @@
     if (e.haltT > 0) { e.haltT -= dt; k = e.boss ? Z.halt.boss.slow : 0; }
     return dt * k;
   }
-  /* Springt von e auf n weitere Gegner; d = Schaden des Treffers, jeder Sprung trägt den Anteil kette.dmg des vorigen. */
+  /* Springt von e auf n weitere Gegner, jeden höchstens einmal; d = Schaden des Treffers (Abnahme: SP.ZUSTAND.kette). Der Schaden fällt sofort,
+     gezeigt wird die Kette Bogen für Bogen und nicht öfter als alle bild Sekunden – jede gezeigte dafür ganz. */
   function jump(e, d, n, color, not) {   // not = Liste der Gegner, die schon getroffen sind
-    const S = G.S, R2 = Z.kette.reach * Z.kette.reach, seen = not ? not.slice() : [e];
-    let from = e;
+    const S = G.S, R = Z.kette.reach + Z.kette.weiter * n, R2 = R * R, zeig = S.t >= (S.funkeT || 0), seen = not ? not.slice() : [e];
+    let from = e; d *= Z.kette.dmg / Z.kette.sanft;
     for (let i = 0; i < n; i++) {
       let best = null, bd = R2;
       for (const o of S.enemies) {
@@ -40,14 +41,14 @@
         if (q < bd) { bd = q; best = o; }
       }
       if (!best) return;
-      d *= Z.kette.dmg; arc(from.x, from.y, best.x, best.y, color); seen.push(best); from = best;
+      d *= Z.kette.sanft; if (zeig) { arc(from.x, from.y, best.x, best.y, color, i * Z.kette.folge); S.funkeT = S.t + Z.kette.bild; } seen.push(best); from = best;
       sys.damage(best, d, false);
     }
   }
-  function arc(x1, y1, x2, y2, color) {
+  function arc(x1, y1, x2, y2, color, spaet) {
     const A = G.S.funken || (G.S.funken = []);
-    if (A.length >= 12) A.shift();
-    A.push({ x1: x1, y1: y1, x2: x2, y2: y2, t: G.S.t, color: color });
+    if (A.length >= Z.kette.max) A.shift();
+    A.push({ x1: x1, y1: y1, x2: x2, y2: y2, t: G.S.t + spaet, color: color });
   }
   /* Eis und Elektro eines Treffers; src = Geschoss oder Waffe. */
   function strike(src, e, d) {

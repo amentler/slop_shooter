@@ -29,7 +29,7 @@ Bis der Bauplan (Abschnitt 1) kommt, gilt `js/model/catalog.js`:
 
 - Signaturwaffen (`einzel: true` in weapons.js) sind von Hand gebaut, `from` darf beliebig lang sein. Es gibt sie nur fertig: kein Rezept, keine Fusion, kein
   Zerlegen, nicht unter den Zutaten der Werkbank. Zwei gleiche werden wie üblich eine Stufe höher.
-- Höchstens vier Basiswaffen. Kennung = die Basiswaffen in der Folge von `SP.BASE_ORDER`; Hand-Fusionen haben Eigennamen. Jeder Weg zu
+- Höchstens vier Basiswaffen; Suchdrohnen dürfen bei Waffen mit Geschossen als fünfte dazu. Kennung = die Basiswaffen in der Folge von `SP.BASE_ORDER`; Hand-Fusionen haben Eigennamen. Jeder Weg zu
   denselben Zutaten ergibt dieselbe Waffe, Zerlegen nennt den billigsten Weg.
 - Rohstoffe, Träger und Formgeber: `CRAFTING.md`, Abschnitt 0.
 - Namen: Auffällige erzeugte Dreier und Vierer haben Eigennamen (`SP.TRAITS.names`); was mit einem Rohstoff, Formgeber oder Aufladen darauf aufbaut, erbt sie.
@@ -41,7 +41,11 @@ Bis der Bauplan (Abschnitt 1) kommt, gilt `js/model/catalog.js`:
 - Was sich verbindet (gebaut): `SP.fusionOf` legt die Zutaten beider Waffen zusammen; gibt es dazu eine Waffe, geht die Paarung – in jeder Reihenfolge. Gemeinsames
   zählt einmal (Railgun + Splitterlauf = Prismen-Railgun). Licht wirkt überall als Laser, Feuer überall als Flammenwerfer, der Energiestrahl geht in beiden auf.
   Rohstoffe nehmen auch Formgeber und alles Gebaute an (`SP.TRAITS.stoff`: Frost-, Blitz-). Es bleiben vier Gründe für ein Nein: beide Waffen enthalten schon alles
-  gemeinsam (nichts Neues) · Feuer gegen Eis · zwei Rohstoffe allein · mehr als vier Zutaten.
+  gemeinsam (nichts Neues) · Feuer gegen Eis · zwei Rohstoffe allein · mehr als vier Zutaten (mit Suchdrohnen fünf).
+- **Fünfer** (`SP.fuenfer()`, 205 Stück): Jede Waffe aus vier Basiswaffen, die Geschosse schießt (Formen `bullet`, `orb`), nimmt Suchdrohnen als fünften Baustein, auch
+  wenn sie schon drin sind und ein anderer als fünfter kommt. Das Profil bleibt samt Aufladen und Fächer, dazu kommt die Zielsuche; der Schaden sinkt auf 77 %
+  (`drohne.dmg` × `vierer.such`), nie unter die stärkste suchende Waffe aus vieren der Bausteine. Strahlen, Flammen und Fronten bleiben bei vier. Beim Laden entstehen nur
+  Kennung und Maske, die Waffe erst beim ersten Zugriff. `Object.keys(SP.MODULES)` nennt sie deshalb nie: Wer alle Kennungen braucht, nimmt `SP.weaponIds()`.
 - Reihenfolge der Regeln: Kern (Hand-Fusion oder Rohstoff + Träger), dann Formgeber `SP.TRAITS.formen`, dann Welle und Zielsuche, zuletzt
   Aufladen (Superwaffe der übrigen Zutaten).
 - **Stoßwelle** (`stoss`, Form `front`, Werte `SP.STOSS`, Programm `js/game/fronts.js`, Zeichnung `js/gfx/fronts.js`): vierter Träger. Eine Bogenfront läuft von
@@ -53,11 +57,20 @@ Bis der Bauplan (Abschnitt 1) kommt, gilt `js/model/catalog.js`:
      zielt, reicht 419 · Streulauf = drei Wellen nacheinander, je Stufe zwei mehr, höchstens fünf laufen als Bündel · Suchdrohnen = Ring um den nächsten
      Gegner · Pendellauf = schwappt von Seite zu Seite · Schnellfeuer = kleiner, doppelte Folge · Feuer = Brand, der Weg glüht 0,9 s nach · Eis = zweite
      Welle friert ein · Elektro = hält fest, springt vom äußersten Getroffenen weiter · Licht = blitzschnell und blendet (Gegner feuern 1,3 s nicht, Bosse schon)
-     · Kanone = bildschirmbreite Schockwelle. Neue Eigenschaften: Druckwelle (Front 3, Ringwelle 2) und Blenden.
+     · Kanone = bildschirmbreite Schockwelle. Neue Eigenschaften: Rückstoß (Front 3, Ringwelle 2) und Blenden.
   Fronten zählen als Projektile (Farbregel). Bei Vierern misst sich eine Front nur an den Fronten unter ihren Zutaten.
 - Der frühere Wellenlauf heißt jetzt **Pendellauf** (Kennung `welle` bleibt), Vorsilbe Pendel-; Pendeldrohne, Natternfächer, Flammenwand sind umbenannt.
 - Gegner mit Stoßwelle (`sys.eFront`, `S.efronts`): Panzer in Mission 3, Bollwerk in Mission 5, Erebos als dritte Nova im letzten Abschnitt. Der Bogen zeigt
   gut eine halbe Sekunde lang (0,6 s) genau die Fläche, die getroffen wird; ein Treffer je Welle.
+- **Wachstum mit der Stufe** (`SP.WUCHS`), neben dem Schaden; das Waffenblatt nennt es vor dem Aufwerten („Nächste Stufe: +1 Sprung“, `SP.levelGain`). Leitlinie: Hohe Stufen
+  dürfen übertrieben sein, gedeckelt wird das Gezeichnete, nicht die Wirkung. Mehr Wirkung gegen Gruppen, nicht mehr Schaden am einzelnen Ziel. Gegner bleiben unverändert.
+  - Reichweite: Flammen auf Stufe 10 +80 %, Stoßwellen +40 %, gleichmäßig je Stufe, zusammen höchstens 540 Einheiten. Aufladende: der größere Wert aus Stufe und Ausbaustufe.
+  - Blitzkette: Stufe 10 macht 8 Sprünge (9 bei zwei Sprüngen auf Stufe 1), jeder Gegner höchstens einmal. Erster Sprung 60 % des Treffers, danach je Sprung × 0,82, der neunte
+    rund 12 %. Lähmen springt nicht mit. Die Bögen erscheinen nacheinander, höchstens 40 zugleich.
+  - Rückstoß (`SP.STOSS.stoss`): kleine Gegner 80 px weg vom Ursprung der Welle, je Stufe 9 % mehr, Schockwellen das 1,4- bis 1,8-Fache, Ringwellen 60 %; mittlere und Elite die
+    Hälfte, große ein Ruck, Bosse zucken nur im Bild. Jeder Stoß macht den nächsten schwächer. Wer gegen Wand oder Nachbarn kracht, nimmt 30 % des Treffers. Schockwellen löschen kleine Gegnergeschosse.
+- **Suchstrahl** (`SP.SCHWENK`): Ein Dauerstrahl, der selbst zielt, bleibt an seinem Ziel, bis es fällt, und schwenkt dann in 0,13 s zum nächsten. Unterwegs trifft er, was er
+  überstreicht; die Zeit ohne Treffer holt er am neuen Ziel nach, der Schaden je Sekunde bleibt gleich.
 - Vierer (`SP.TRAITS.vierer`): zielsuchende bekommen ×1,4 Schaden; jede andere ist mindestens 10 % stärker als ihre stärkste Zutat aus drei
   Bausteinen, darüber hinaus gibt es keinen Zuschlag. Sie sind „Eigene Funde", nicht im Angebot des Händlers.
 - Streulauf (BAU-0b, gebaut): 1 + 2 × Stufe nach 2.6.1. Aufladende Waffen laden dafür nicht langsamer. Fusionen ohne eigenen Fächer (Breitbandstrahl)
