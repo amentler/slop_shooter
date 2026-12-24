@@ -541,11 +541,14 @@
     FX.ring(x, y, w.explode, w.color, 0.25);
     for (const o of S.enemies) if (o !== h.e && !o.dead && o.y > -o.r && sys.near(o, x, y, w.explode)) dot(o, dps * T * 0.5);
   }
+  /* Energie auf einmal ausgeben (Fähigkeiten): nur, wenn danach noch etwas übrig ist */
+  function stromReicht(kosten) { const p = G.S.p; return !(p.aus > 0) && p.energy > kosten; }
+  function stromZahle(kosten) { const p = G.S.p; p.energy = Math.max(0, p.energy - kosten); }
   function useSkill() {
     const S = G.S;
     const p = S.p;
-    if (!S.ship.skill || p.cd > 0 || p.dead || S.over || p.stunT > 0 || p.flingT > 0) return;
-    p.cd = p.cdMax; p.energy = Math.max(0, p.energy - SP.ENERGY.skill); if (S.ber) S.ber.skill++;
+    if (!S.ship.skill || p.cd > 0 || p.dead || S.over || p.stunT > 0 || p.flingT > 0 || !sys.stromReicht(SP.ENERGY.skill)) return;
+    p.cd = p.cdMax; sys.stromZahle(SP.ENERGY.skill); if (S.ber) S.ber.skill++;
     const id = S.ship.skill.id, col = S.ship.color;
     SP.audio.play('skill', { id: id });
     if (id === 'nova') {
@@ -763,6 +766,6 @@
   }
 
   Object.assign(sys, { railTrail: railTrail, dot: dot, flushDmg: flushDmg, damage: damage, kill: kill, hurt: hurt, dropPickup: dropPickup, dropSmall: dropSmall, applyPickup: applyPickup, keepPickup: keepPickup,
-    refreshStats: refreshStats, shoot: shoot, strahl: updateBeam, fireAngle: fireAngle, useSkill: useSkill, updateBlasts: updateBlasts,
+    refreshStats: refreshStats, shoot: shoot, strahl: updateBeam, fireAngle: fireAngle, useSkill: useSkill, stromReicht: stromReicht, stromZahle: stromZahle, updateBlasts: updateBlasts,
     updateDropTimer: updateDropTimer, updatePlayer: updatePlayer, updateShots: updateShots, updateDrops: updateDrops });
 })();
