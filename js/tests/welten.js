@@ -9,7 +9,7 @@
     ok('H Welten: je Welt eigene Palette und eigene Szene, keine Farbe doppelt', ids.every(function (k) { return welt.maler[k] && welt.maler[k].szene && SP.WELTEN[k].farben.length === 4; }) &&
       new Set(pal).size === ids.length && new Set(einzeln).size === einzeln.length && new Set(ids.map(function (k) { return welt.maler[k].szene; })).size === ids.length);
     ok('H Welten: kein Gold, das ist die Farbe der Beute', einzeln.every(function (c) { const r = parseInt(c.substr(1, 2), 16), g = parseInt(c.substr(3, 2), 16), b = parseInt(c.substr(5, 2), 16); return !(r > 170 && g > 0.55 * r && g < 0.95 * r && b < 0.55 * r); }));
-    ok('H Welten: Missionen 1 bis 8 haben ihre Welt', SP.LEVELS.slice(0, 8).every(function (l) { return !!SP.WELTEN[l.id]; }));
+    ok('H Welten: Jede Mission hat ihre Welt', SP.LEVELS.every(function (l) { return !!SP.WELTEN[l.id]; }));
     /* Farben der Gegnergeschosse samt Bossen und dem feindlichen Rand (enemy-shots.js) */
     const f = { '#ff2e5e': 1, '#ff3d6e': 1, '#ff2ea6': 1, '#ff3df0': 1 };   // auf Karmin und Glut zählt besonders Rot bis Magenta
     for (const k in SP.ENEMIES) { const e = SP.ENEMIES[k]; if (e.fire || e.gun || e.blast || e.arc) f[e.color] = 1; }
@@ -23,7 +23,7 @@
       SP.rng = Math.random = function () { griff++; return 0.5; };
       [[2, null], [40, null], [60, { phase: 1, x: 200, y: 160 }]].forEach(function (z) {
         S.t = z[0]; S.boss = z[1]; welt.bild(S); for (let n = 0; n < (z[1] ? 40 : 3); n++) { S.t += 0.1; welt.sofort = n > 38; if (n > 36) welt.bild(S); else welt.lauf(S); } welt.sofort = false;
-        const m = welt.messen(S), k = (dunkel + 0.05) / (m.max + 0.05), km = (dunkel + 0.05) / (m.mitte + 0.05); hellste = Math.max(hellste, m.max); if (!(k >= 2) || !(km >= 3) || !(m.max > 0.004)) schlecht.push(l.id + ' ' + k.toFixed(2) + ' Mitte ' + km.toFixed(2));
+        const m = welt.messen(S), k = (dunkel + 0.05) / (m.max + 0.05), km = (dunkel + 0.05) / (m.mitte + 0.05); hellste = Math.max(hellste, m.max); const v = welt.messen(S, true); hellste = Math.max(hellste, v.max); if (v.unten > SP.WELT_DECKEL || v.ueber > 0.15) schlecht.push(l.id + ' Licht ' + v.unten.toFixed(3) + ' ' + v.ueber.toFixed(2)); if (!(k >= 2) || !(km >= 3) || !(m.max > 0.004)) schlecht.push(l.id + ' ' + k.toFixed(2) + ' Mitte ' + km.toFixed(2));
       });
       SP.rng = rng; Math.random = mr; speicher = Math.max(speicher, welt.speicher()); S.t = T; S.boss = null; G.stop();
     });

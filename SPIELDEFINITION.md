@@ -55,7 +55,8 @@ Die Kürzel W1 bis W6 kommen in drei Dateien vor. Deshalb wird immer die Datei m
 - [V] Eigene Canvas-2D-Engine. Falls die Leistung auf Handys nicht reicht, wird das Zeichnen auf WebGL (z. B. PixiJS) umgestellt.
 - [V] Kein Build-Schritt. Das Spiel läuft vom Server und direkt aus der Datei (`file://`).
 - [V] Lokaler Webserver `serve.ps1` (reines PowerShell), weil weder Node.js noch Python installiert sind.
-- [A] Spielstand im Browser (`localStorage`), automatisch gespeichert; zusätzlich Export und Import als Text oder Datei für den Gerätewechsel.
+- [A] Spielstand im Browser (`localStorage`), automatisch gespeichert; zusätzlich Export und Import als Text oder Datei für den Gerätewechsel. Beide Fassungen enthalten zusätzlich die letzten Versuche (höchstens 40 und 20 000 Zeichen), damit wir das Austarieren am echten Spiel prüfen können.
+- [V] Das Spiel schreibt jeden Versuch still mit: Mission, Etappe, Ausgang, Dauer, Schiff und Ausrüstung, Treffer mit Verursachern, Überhitzung, Energie, Bosskampf, Geld. Nur örtlich, getrennt vom Spielstand, ohne Uhrzeit und Angaben zur Person; gesendet wird nichts.
 - [V] Spielstände älterer Fassungen werden beim Laden und beim Import umgerechnet. Der Speicherort aus der Zeit vor der Umbenennung wird weiter gelesen.
 - [V] Ein unlesbarer Spielstand wird aufgehoben, bevor ein neuer entsteht; das Menü „Optionen" weist darauf hin.
 - [V] Kennungen, die in Spielständen stehen (Waffen, Schiffe, Missionen, Attribute), werden nie umbenannt. Entfällt etwas, wird es beim Laden umgewandelt.
@@ -70,7 +71,7 @@ Die Kürzel W1 bis W6 kommen in drei Dateien vor. Deshalb wird immer die Datei m
 - [V] Gebaut sind VFX-Aufgaben 1 und 2: Partikelsystem, Rauch, Ringe, gestufte Explosionen, Brand, Treffer- und Waffenwirkung, Mündungsfeuer, Bildblitz und Treffer-Stopp, dazu texturiertes Gelände.
 - [V] Entworfen sind die Aufgaben 3 bis 10, darunter gefüllte Schiffe, Gegner und Bosse, Kulissen je Mission, Boss-Auftritt und Boss-Ende sowie der sichtbare Schiffszustand (`VFX.md`, Abschnitt 5).
 - [A] Jede Mission hat einen eigenen Hintergrund mit eigener Farbe und eigener Kulisse, etwa Nebel oder ein Planet.
-- [A] Maßstab ist der Hintergrund von Mission 1: ruhig, natürlich, räumlich. Mission 3 zeigt eine glaubhafte Planetenoberfläche, Mission 5 einen stillen, gedämpften Nebel.
+- [A] Maßstab ist der Hintergrund von Mission 1: ruhig, natürlich, räumlich. Mission 3 zeigt eine glaubhafte Planetenoberfläche, Mission 5 einen stillen, gedämpften Nebel. Dunkles ist wirklich schwarz und Lichtquellen leuchten; über keinem Hintergrund liegt ein grauer Schleier.
 - [V] Die zehn Welten, ihr Verlauf über Mission und Etappe und das Umschlagen beim Boss stehen in `HINTERGRUENDE.md`. Gebaut sind die Welten der Missionen 1 bis 8 (Ringfriedhof, Gewitterdom, Rostland, Geknackter Planet, Im Leib, Das Loch, Polarlichtsee, Dämmerungsgrenze).
 - [V] Jedes Gegnergeschoss trägt einen schmalen dunklen Saum. Seine Farbe hat gegen den Saum mindestens 4,5 : 1 Kontrast, gegen die Kulisse mindestens 3 : 1 in der Spielfeldmitte und 2 : 1 am Rand und oben (ausgenommen Sterne und feine Linien unter 2 Einheiten).
 - [V] Die Welten zeigen sich deutlich: helle, satte Nebel mit klaren Kanten, Schleier in mehreren Tiefen, Blitze ohne Flackern, Wolken leuchten bei großen Explosionen mit, beim Boss schlägt die Stimmung um. Der Vordergrund bleibt immer davor.
@@ -106,7 +107,7 @@ Das Aussehen der Waffen steht in Abschnitt 8.
 - [A] Steuern und Auslösen gehen gleichzeitig mit zwei Händen: Ein Finger zieht das Schiff, ein anderer bedient Waffenknöpfe, Skill und Pause, ohne dass der erste loslassen muss.
 - [V] Es steuert der Finger, der zuerst auf dem Spielfeld lag. Hebt er ab, übernimmt ein anderer dort liegender Finger ohne Sprung. Ein Finger, der auf einem Knopf beginnt, steuert nie.
 - [V] Knöpfe im Flug lösen beim Aufsetzen aus, genau einmal je Berührung, und leuchten dabei auf. Das Auslösen einer aufgeladenen Waffe vibriert kurz, wo das Gerät es kann.
-- [V] Einstellung „Waffenknöpfe im Flug: links / rechts" unter Optionen; der Skill-Knopf liegt auf der anderen Seite. Vorgabe: links.
+- [A] Der Skill-Knopf liegt unten links, die Waffenknöpfe liegen unten rechts. [V] Unter Optionen lässt sich das mit „Waffenknöpfe im Flug: rechts / links" tauschen. Bestehende Spielstände bekommen die neue Vorgabe; wer danach umstellt, behält seine Wahl.
 - [A] Flugverhalten leicht träge, „minimal wie ein echtes Flugzeug": leichte Beschleunigung, leichtes Abbremsen, dezente Schräglage in der Kurve.
 - [A] Kein Gummiband: Beim Abbremsen wird das Schiff nie zurückgezogen. Es rollt aus und bleibt stehen, wo es zum Stillstand kommt.
 - [V] Tasten: Leertaste = Skill, 1–5 = Waffenknöpfe von links nach rechts, 6 = Waffe des Co-Piloten, P oder Esc = Pause.
@@ -647,6 +648,8 @@ Gebaut ist eine erste Fassung mit Rohstoffen, Trägern und Formgebern (oben). Mi
 - [A] Eine höhere Feuerrate erzeugt mehr Hitze. Mehrfachschuss erzeugt so viel mal mehr Hitze, wie Geschosse gleichzeitig abgefeuert werden. [V] Gemeint ist die Hitze je Salve.
 - [A] Auch für die Kühlung gibt es Upgrades.
 - [V] Hitze je Geschoss: Geschoss 2,1, Energieblase 3,5, Flamme 0,75, Strahl 3,75, jeweils mal dem Hitzefaktor der Waffe.
+- [A] Die eingebaute Feuerrate lässt sich je Waffe in der Werkstatt drosseln, auch an der Zwischenstation. [V] Kostenlos und jederzeit, von 0 bis zur eingebauten Stufe und zurück. Schaden, Hitze und Schussfolge folgen der gestellten Stufe; eingebaut, Besitz und Verkaufswert bleiben.
+- [A] Die Werkstatt warnt, wenn die Bewaffnung kein Dauerfeuer erlaubt, und rot, wenn sie zu schnell überhitzt. [V] Kein Hinweis bei Dauerfeuer, gelb mit einem Ausrufezeichen über 20 s, rot mit zwei bis 20 s, immer mit Sekunden und ohne Aufklappen. Der Knopf Feuerrate zeigt die Marke schon vor dem Kauf, wenn der Ausbau die Stufe verschlechtert.
 - [V] Bei 100 ist die gesamte Bewaffnung gesperrt, bis die Hitze auf 70 gefallen ist. Superwaffen heizen erst beim Auslösen.
 
 ## 9. Werkstatt, Hangar und Testgelände
@@ -667,8 +670,11 @@ Gebaut ist eine erste Fassung mit Rohstoffen, Trägern und Formgebern (oben). Mi
 - [A] Kacheln sind niedrig, damit viele auf den Schirm passen; kein Zeichen deckt ein anderes, das Bild oder den Namen. [V] Höhe 80 px, vier je Zeile ab 360 px Breite.
 - [V] Beim Auswählen einer Waffe läuft im Blatt ein kurzer Probeschuss, der danach stehen bleibt.
 - [A] Gefundene Waffen lassen sich verkaufen. [V] Erlös: 50 % des Händlerpreises der jeweiligen Stufe.
+- [A] Was im aktuellen Schiff eingebaut ist, erscheint nicht im Lager, weder Waffen noch Geräte; mehrfach Vorhandenes steht mit der übrigen Anzahl da. Was nur in einem anderen Schiff steckt, bleibt sichtbar und einbaubar. [V] Ein Streifen an der Kachel und das Blatt nennen das andere Schiff. An der Werkbank bleibt alles wählbar, ganz Eingebautes trägt „eingebaut“.
+- [A] Eingebaute Geräte wählt, wertet und baut man nur am Schiff aus; unten stehen allein freie. [V] Ein freies Gerät bietet dort Einbauen, Aufwerten und Verkaufen offen an. Ist keines frei, stehen ein kurzer Satz und die Angebote des Händlers für leere Fassungen da. Eine leere Fassung antippen öffnet die passenden Geräte.
+- [A] Beim Schiffswechsel sind die Waffen des vorigen Schiffs sofort wieder ausgerüstet, soweit Plätze da sind.
 - [A] Verkauft wird über einen Korb: Ein Tipp auf eine Kachel legt ein Exemplar hinein, ein Tipp im Korb legt es zurück, ein Knopf verkauft alles zusammen und nennt den Erlös. Der Korb bleibt beim Rollen sichtbar. Das gilt für Waffen, Geräte und lose Upgrades. Ziehen geht weiterhin, gedrückt halten zeigt das Blatt.
-- [A] Ausgerüstetes ist unverkäuflich, auch wenn es in einem geparkten Schiff steckt. Letztes Exemplar, hohe Stufe ([V] ab 4) und eingebaute Upgrades sind im Korb gezeichnet; nur dann folgt eine einzige Rückfrage. Danach lässt sich der ganze Verkauf zurücknehmen, [V] solange der Erlös noch da ist und sich am Lager nichts geändert hat.
+- [A] Was im aktuellen Schiff eingebaut ist, steht nicht zum Verkauf. Steckt etwas in einem anderen Schiff, ist es verkäuflich, und der Verkauf warnt vorher mit dem Namen des Schiffs. Letztes Exemplar, hohe Stufe ([V] ab 4) und eingebaute Upgrades sind im Korb gezeichnet; nur dann oder bei fremd Eingebautem folgt eine einzige Rückfrage. Danach lässt sich der ganze Verkauf zurücknehmen, [V] solange der Erlös noch da ist und sich am Lager nichts geändert hat.
 - [V] „Doppelte Stufe 1“ legt von jeder Waffe und jedem Gerät der Stufe 1 alles bis auf ein Exemplar in den Korb. Wer den Verkauf verlässt, leert den Korb, ohne etwas zu verlieren; Verkauftes bleibt Zutat an der Werkbank.
 
 | Bereich | Gebaut [V] | Entworfen [V] |
@@ -696,6 +702,12 @@ Aufteilung für Handy, Tablet und PC sowie die weitere Bedienung: `WERKSTATT.md`
 ### Hangar
 
 - [V] Entworfen: Der Hangar dient nur noch dem Vergleichen, Kaufen und Wählen von Schiffen. Gebaut: Reiter „Schiffe“ mit Klassen, Vergleich zum aktiven Schiff, Kauf (mit Rückfrage bei mehr als der Hälfte der Credits) und Wechsel; Reiter „Ausbau“ mit den Attributen. Gesperrte Schiffe nennen die Mission, ab der es sie gibt. Die Ausrüstung liegt in der Werkstatt.
+
+### Prüfstand (Entwicklermodus)
+
+- [A] Ein Schiff frei zusammenstellen und damit in eine beliebige Mission starten. [V] Wählbar sind Schiff, Waffen je Platz mit Stufe, Feuerrate, Krit und Kühler, Geräte, Ausbau, Wingmen; Schnellwahl „Alles leer", „Mittel", „Voll" und „Mein Schiff". Hitze gegen Kühlung und Energie stehen immer im Bild.
+- [V] Start in jeder Etappe jeder Mission oder direkt beim Wächter bzw. Boss. Danach zurück in den Prüfstand; die letzten acht Zusammenstellungen bleiben, jede lässt sich als Text weitergeben.
+- [V] Streng getrennt vom Spielstand: kein Geld, keine Beute, kein Fortschritt, auch nicht bei Absturz oder Neuladen. Im Bericht sind solche Flüge als Prüfstand vermerkt.
 
 ### Testgelände
 

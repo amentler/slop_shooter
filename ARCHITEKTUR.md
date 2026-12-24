@@ -54,7 +54,7 @@ Aus den Fachkonzepten erledigt: Dock-Gerüst (DOCK-1), Einnahmen und Preise (ECO
 ```
 
 - `normalize` ist die einzige Stelle, die fremde Daten annimmt. Sie verwirft Schlüssel, die keine eigenen Einträge der Datentabellen sind (`SP.has`), und rechnet alte Stände um.
-- **Waffenschlüssel:** `"id:stufe"` oder `"id:stufe:feuerrate:krit"`. Die Langform entsteht nur mit eingebautem Upgrade; gleiche Schlüssel stapeln sich. `parseKey` liefert `null` für unbekannte IDs. Kennungen aus alten Spielständen, die es nicht mehr gibt, wandelt `SP.migrateKey` beim Laden um.
+- **Waffenschlüssel:** `"id:stufe"` oder `"id:stufe:feuerrate:krit"`, gedrosselt mit einem fünften Teil (`":gestellt"`, kleiner als feuerrate; `parseKey` liefert ihn als `soll`, umgeschrieben wird mit `SP.keyOf`). Die Langform entsteht nur mit eingebautem Upgrade; gleiche Schlüssel stapeln sich. `parseKey` liefert `null` für unbekannte IDs. Kennungen aus alten Spielständen, die es nicht mehr gibt, wandelt `SP.migrateKey` beim Laden um.
 - **IDs erzeugter Fusionen** sind die Basis-IDs in der Reihenfolge `SP.BASE_ORDER`, mit `_` verbunden. Sie stehen in Spielständen: **Reihenfolge nie ändern, nur hinten ergänzen.**
 - **Reihenfolge von `MODULES`** ist bedeutungstragend (Sortierung, Kern beim Erzeugen, `fusionOf`, Zerlegen). Dasselbe gilt für `SHIPS` (Anzeige, Fingerabdruck) und `LEVELS` (Index = Mission).
 - **Abgeleitete Werte** (nie gespeichert): `shipStats(id, extra)`, `buildWeapon(k, st)`, `loadout(...)`, `mountOrder(id)`.
@@ -95,7 +95,7 @@ Reihenfolge = Ladereihenfolge in `index.html`. Eine Datei darf **beim Laden** nu
 | `js/model/ship.js` (U2) | Schiffswerte ohne Seiteneffekte: `attrPoints`, `attrAmp`, `shipStats`, Kühlerstufe je Platz. | Dock, später Schiffe |
 | `js/model/stats.js` | Waffenwerte ohne Seiteneffekte: `buildWeapon`, `loadout`, `shipLoadout`, `heatInfo`, `mountOrder`. | Waffen |
 | `js/model/paths.js` (DOCK-6) | Schussbahnen für das Dock (`SP.shotPaths`). | Dock |
-| `js/model/save.js` | Spielstand: neu, umrechnen, laden, speichern, Export/Import. Einzige Stelle mit `localStorage`. Ab U2 mit `SP.savePart`. | Kern |
+| `js/model/save.js` | Spielstand: neu, umrechnen, laden, speichern, Export/Import. Einzige Stelle mit `localStorage` außer `js/model/bericht.js`. Ab U2 mit `SP.savePart`. | Kern |
 | `js/model/inventory.js` | Waffeninventar, Waffenplätze, Verschmelzen, Teilen, Fusion, Zerlegen, Upgrades – ohne Credits, ohne Speichern. | Waffen |
 | `js/model/items.js` (DOCK-4a) | Ausrüstung: Bestand, Ein- und Ausbau, Verschmelzen, Teilen, Verkauf und die Handlungen dazu. | Dock |
 | `js/model/einbau.js` | Vom Bauen zum Einbauen: `act.craft`, `act.install`, Rücknahme `act.undo`, Marke „Neu“. | Waffen |
@@ -136,6 +136,9 @@ Reihenfolge = Ladereihenfolge in `index.html`. Eine Datei darf **beim Laden** nu
 | `js/data/levels-more.js`, `js/game/umfeld.js`, `druck.js`, `bosses-more.js`, `js/gfx/umfeld.js`, `boss-art-more.js`, `js/tests/missionen78.js`, `js/tests/druck.js` (Randgeschütze) | Missionen 7 und 8: Wellen, Gegner, Bosse und ihre Werte; Gelände über die Tabellen `G.TER` (Regeln) und `gfx.TER` (Bild). | Gegner |
 | `js/data/levels-end.js`, `js/game/umfeld-end.js`, `bosses-end.js`, `js/gfx/umfeld-end.js`, `boss-art-end.js`, `js/tests/missionen910.js` | Missionen 9 und 10 nach demselben Muster: Verfolger, Biss, Takt, Tore; Fenris, Kronos. `sys.takt()` liefert den Taktgeber, `S.halt` hält Gegnergeschosse an, `sys.umfeldZiel` nennt dem Simulations-Piloten Zielpunkte. | Gegner |
 | `js/model/bilanz.js`, `js/ui/abschluss.js`, `css/abschluss.css` | Bilanz im Spielstand (`bilanz`: Flugzeit, Flüge, Abschüsse, Sekunden je Waffe) und Rückblick nach dem Ende der Kampagne. | Kampagne |
+| `js/model/bericht.js`, `js/game/bericht.js`, `js/tests/bericht.js` | Mitschrift der Versuche (`S.ber` im Flug, eigener Speichereintrag, `SP.exportText`). Wer Schaden macht, steht in `S.wer` bzw. im Feld `wer` des Geschosses; neue Schadensquellen ohne Gegner setzen `S.wer` vor `sys.hurt`. | Kampagne |
+| `js/model/pruefstand.js`, `js/ui/pruefstand.js`, `css/pruefstand.css`, `js/tests/pruefstand.js` | Prüfstand des Entwicklermodus. Solange er offen ist, ist `SP.save` ein Wegwerf-Stand und `SP.saveReadonly` gesetzt; der Speicher hält den echten Stand. Betreten und Verlassen nur über `UI.show`. Eigene Einträge im Speicher über `SP.ablage`. | Kampagne |
+| `tools/bericht.ps1`, `tools/bericht/` | Auswerter: Spielstandtext hinein, lesbare Übersicht heraus. Spielstände von Spielern nie einchecken. | Balancing |
 | `js/data/arms.js`, `encounters.js`, `js/model/foes.js` | Werte der Gegnerwaffen, zusätzliche Wellen, Beute-Regel. | Gegner |
 | `js/game/terrain.js` | Gelände als Spielregel, Kollision. | Gegner |
 | `js/game/pilot.js`, `js/game/fxdemo.js` (U3) | Simulations-Pilot; Effekt-Prüfhilfen `fxDemo`, `fxBench`, `fxStats`. | Kern |

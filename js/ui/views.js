@@ -64,12 +64,13 @@
         '<div class="btns">' + btn('showBroken', '', 'Alten Inhalt ins Textfeld') + btn('dropBroken', '', 'Alten Inhalt verwerfen', 'danger') + '</div></div>') +
         UI.optionen(false) +
         '<div class="card opt-stand"><h3>Spielstand</h3><p>Wird automatisch in diesem Browser gespeichert. Für ein anderes Gerät: Text kopieren, übertragen und dort importieren.</p>' +
+        '<p class="dim">Text und Datei enthalten auch deine letzten Flüge (Ausrüstung, Treffer, Hitze, Energie) als Hilfe fürs Austarieren. Das Spiel sendet nichts; weiter gibst nur du sie.</p>' +
         '<div class="btns">' + btn('copy', '', 'Text kopieren', 'pri') + btn('export', '', 'Als Datei speichern') + '</div>' +
         '<textarea id="save-text" spellcheck="false" placeholder="Spielstand-Text hier einfügen …"></textarea>' +
         '<div class="btns">' + btn('importText', '', 'Text importieren') + '<label class="btn">Datei importieren<input type="file" id="save-file" accept=".json,application/json" hidden></label></div>' +
-        '<details class="opt-weg"><summary>Spielstand löschen …</summary><p>Löscht Credits, Schiffe, Waffen und Kampagnenfortschritt.</p>' + btn('reset', '', 'Spielstand löschen', 'danger') + '</details></div>' +
-        '<div class="card opt-dev"><h3>Entwickler</h3><div class="btns">' + btn('devMode', '', 'Entwicklermodus: ' + (s.dev ? 'an' : 'aus')) + '</div>' +
-        '<p class="dim">Zeigt Hilfen zum Ausprobieren: im Rezeptbuch alle Rezepte mit direktem Bauen, im Hauptmenü das Testgelände. Zum Spielen ausgeschaltet lassen.' +
+        '<details class="opt-weg"><summary>Spielstand löschen …</summary><p>Löscht Credits, Schiffe, Waffen, Kampagnenfortschritt und aufgezeichnete Flüge.</p>' + btn('reset', '', 'Spielstand löschen', 'danger') + '</details></div>' +
+        '<div class="card opt-dev"><h3>Entwickler</h3><div class="btns">' + btn('devMode', '', 'Entwicklermodus: ' + (s.dev ? 'an' : 'aus')) + (SP.dev() ? btn('nav', 'pruefstand', 'Prüfstand öffnen') : '') + '</div>' +
+        '<p class="dim">Zeigt Hilfen zum Ausprobieren: im Rezeptbuch alle Rezepte mit direktem Bauen, im Hauptmenü das Testgelände und den Prüfstand (freies Schiff in jeder Mission, ohne Wirkung auf den Spielstand). Zum Spielen ausgeschaltet lassen.' +
         (SP.devForce !== null ? ' <span class="warn">Gerade durch die Adresszeile (?dev=) ' + (SP.devForce ? 'ein' : 'aus') + 'geschaltet.</span>' : '') + '</p></div>';
     }
   });
@@ -84,8 +85,8 @@
       '<p>Leuchten</p><div class="chips">' + chip('bloom', 'an', 'an', !!s.bloom) + chip('bloom', 'aus', 'aus', !s.bloom) + '</div>' + say('Automatisch senkt Bildschärfe und Teilchenzahl nur, wenn das Bild sonst ruckelt. Sparsam schont Akku und langsame Geräte.') + '</div>' +
       '<div class="card"><h3>Treffer</h3><p>Bildwackeln</p><div class="chips">' + chip('shake', 'an', 'an', s.shake !== false) + chip('shake', 'aus', 'aus', s.shake === false) + '</div>' +
       '<p>Vibration</p><div class="chips">' + chip('vibe', 'an', 'an', s.vibe !== false) + chip('vibe', 'aus', 'aus', s.vibe === false) + '</div>' + say('Vibration gibt es nur auf Geräten und Browsern, die sie unterstützen.') + '</div>' +
-      '<div class="card"><h3>Steuerung</h3><p>Waffenknöpfe im Flug</p><div class="chips">' + ['links', 'rechts'].map(function (v) { return chip('wbSide', v, v, s.wbSide === v, ' wbside'); }).join('') + '</div>' +
-      say('Ein Daumen zieht das Schiff, der andere feuert. Wer mit links steuert, legt die Waffen nach rechts; der Knopf der Fähigkeit liegt gegenüber.') + '</div>';
+      '<div class="card"><h3>Steuerung</h3><p>Waffenknöpfe im Flug</p><div class="chips">' + ['rechts', 'links'].map(function (v) { return chip('wbSide', v, v, s.wbSide === v, ' wbside'); }).join('') + '</div>' +
+      say('Ein Daumen zieht das Schiff, der andere feuert. Der Knopf der Fähigkeit liegt den Waffen gegenüber: üblich ist Fähigkeit links, Waffen rechts.') + '</div>';
   };
 
   /* Lautstärke in Stufen (aus / leise / mittel / laut) für Effekte ('fx') oder Musik ('music'). */
@@ -113,15 +114,15 @@
 
     /* Spielstand */
     'export': function () {
-      $('save-text').value = SP.exportSave();
+      const text = $('save-text').value = SP.exportText();
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([SP.exportSave()], { type: 'application/json' }));
+      a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
       a.download = SP.META.exportFile;
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
     },
     copy: function () {
-      const t = $('save-text'); t.value = SP.exportSave(); t.select();
+      const t = $('save-text'); t.value = SP.exportText(); t.select();
       if (navigator.clipboard) navigator.clipboard.writeText(t.value).then(function () { toast('In die Zwischenablage kopiert'); }, function () { toast('Text markiert – bitte manuell kopieren'); });
       else toast('Text markiert – bitte manuell kopieren');
     },

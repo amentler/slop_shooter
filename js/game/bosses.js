@@ -132,14 +132,14 @@
           for (let r = 0; r < 2; r++) for (let i = 0; i < 10; i++) {
             if (i === e.gap || i === e.gap + 1) continue;
             const k = i < 5 ? i - 5 : i - 4, off = (k < 0 ? -1 : 1) * (29 + (Math.abs(k) - 1) * 14);
-            sys.eShot(e.x + off * Z, e.y + (26 - r * 16) * Z, DOWN - off * 0.0022, 150, { color: '#ffb03d', look: 'schwer', dmg: 14, hit: { push: 0.8 } });
+            sys.eShot(e.x + off * Z, e.y + (26 - r * 16) * Z, DOWN - off * 0.0022, 165, { color: '#ffb03d', look: 'schwer', dmg: 14, hit: { push: 0.8 } });
           }
-          for (const off of [-11, 11]) if (e.gap !== 4) sys.eShot(e.x + off * Z, e.y + 34 * Z, DOWN, 150, { color: '#ffb03d', look: 'schwer', dmg: 14, hit: { push: 0.8 } });
+          for (const off of [-11, 11]) if (e.gap !== 4) sys.eShot(e.x + off * Z, e.y + 34 * Z, DOWN, 165, { color: '#ffb03d', look: 'schwer', dmg: 14, hit: { push: 0.8 } });
           e.ports = 0; e.gap = undefined; e.t2 = ph === 1 ? 6 : 5; G.S.shake = Math.max(G.S.shake, 5);
         }
       }
       if (ph > 1 && e.t3 <= 0) { e.t3 = ph === 3 ? 4.6 : 6; e.mainOn = true; }
-      if (e.mainOn) { e.main += dt / 0.8; if (e.main >= 1) { e.main = 0; e.mainOn = false; sys.salvo(e.arms[1].w, e.x, e.y + 38 * Z, toP(e.x, e.y + 38 * Z), { n: 1, r: 13, sp: 170 }); } }
+      if (e.mainOn) { e.main += dt / 0.8; if (e.main >= 1) { e.main = 0; e.mainOn = false; sys.salvo(e.arms[1].w, e.x, e.y + 38 * Z, toP(e.x, e.y + 38 * Z), { n: 1, r: 13, sp: 200 }); } }
     },
 
     /* Hydra – drei Köpfe an langen Hälsen, jeder mit eigener Waffe. Der feuernde Kopf zieht sich zurück und reißt das Maul auf;
@@ -241,7 +241,7 @@
             e.st = 2; e.bt = 0; sys.beams(e, e.arms[0].w, function () { return [mx(), my(), e.dir]; }, { n: ph === 3 ? 3 : 1, sweep: true, beam: { warn: 0.6, fire: 1.3, half: 11 } });
           } else {       // Sonar: Geschossring mit Lücke in der Nähe des Spielers
             const n = 26, g = toP(e.x, e.y) + rand(-0.55, 0.55);
-            for (let r = 0; r < (ph === 3 ? 2 : 1); r++) for (let i = 0; i < n; i++) { const a = g + (i + 0.5) / n * TAU, q = Math.abs(sys.wrapA(a - g - r * 0.35)); if (q > 0.3) sys.eShot(mx(), my() - r * 12, a, 140 - r * 28, { color: '#8ffaff', look: 'ring' }); }
+            for (let r = 0; r < (ph === 3 ? 2 : 1); r++) for (let i = 0; i < n; i++) { const a = g + (i + 0.5) / n * TAU, q = Math.abs(sys.wrapA(a - g - r * 0.35)); if (q > 0.3) sys.eShot(mx(), my() - r * 12, a, 178 - r * 34, { color: '#8ffaff', look: 'ring' }); }
             FX.ring(mx(), my(), 70, '#8ffaff', 0.5); e.st = 0; e.t1 = [2.0, 1.7, 1.6][ph - 1];
           }
         }
@@ -278,7 +278,7 @@
       e.run = Math.min(420, e.run + 2400 * dt);   // Anlauf, vor dem Ziel wieder langsamer
       const v = 420, dx = e.tx - e.x, dy = e.ty - e.y, l = Math.sqrt(dx * dx + dy * dy);
       if (l > 1) { const s = Math.min(l, Math.min(e.run, v * Math.min(1, 0.06 + l / 70)) * dt); e.x += dx / l * s; e.y += dy / l * s; }
-      else if (e.hop) { e.hop = false; if (ph > 1) for (let i = 0; i < 6; i++) sys.eShot(e.x, e.y + 24 * Z, DOWN + (i - 2.5) * 0.3, 135, { color: '#ffd27a', look: 'tropfen' }); }
+      else if (e.hop) { e.hop = false; if (ph > 1) for (let i = 0; i < 6; i++) sys.eShot(e.x, e.y + 24 * Z, DOWN + (i - 2.5) * 0.3, 180, { color: '#ffd27a', look: 'tropfen' }); }
       if (e.t3 <= 0) {   // Netz: Hinterleib glüht, dann fliegen die Knoten auf ihre Plätze
         e.spin += dt / 0.7;
         if (e.spin >= 1) {
@@ -327,16 +327,16 @@
       }
       if (shut) {
         e.main = 0; e.nFire = 0;
-        if (bl && e.t1 <= 0) { e.t1 = 1.25; e.sw = !e.sw; for (let i = 0; i < 8; i++) sys.eShot(e.x, e.y + 34 * Z, DOWN + (i - 3.5) * 0.27 + (e.sw ? 0.07 : -0.07), 115, { color: '#ffb0ea', look: 'tropfen' }); }
+        if (bl && e.t1 <= 0) { e.t1 = 1.25; e.sw = !e.sw; for (let i = 0; i < 8; i++) sys.eShot(e.x, e.y + 34 * Z, DOWN + (i - 3.5) * 0.27 + (e.sw ? 0.07 : -0.07), 150, { color: '#ffb0ea', look: 'tropfen' }); }
       } else if (e.open > 0.8) {
         if (e.t1 <= 0) {   // Spiralarme treten zwischen den Blättern aus
           e.t1 = ph === 3 ? 0.2 : 0.26; const n = ph === 1 ? 2 : 3; e.a += 0.21 * (e.flip ? -1 : 1);
-          for (let i = 0; i < n; i++) sys.eShot(e.x + Math.cos(e.a + i / n * TAU) * 24 * Z, e.y + Math.sin(e.a + i / n * TAU) * 24 * Z, e.a + i / n * TAU, 128, { color: i % 2 ? '#b48aff' : '#ff8ae0', look: 'tropfen' });
+          for (let i = 0; i < n; i++) sys.eShot(e.x + Math.cos(e.a + i / n * TAU) * 24 * Z, e.y + Math.sin(e.a + i / n * TAU) * 24 * Z, e.a + i / n * TAU, 160, { color: i % 2 ? '#b48aff' : '#ff8ae0', look: 'tropfen' });
         }
         if (e.t2 <= 0 && !e.main && !(e.nFire > 0)) { e.main = 0.001; e.nn = (e.nn || 0) + 1; e.fa = toP(e.x, e.y); }
         if (e.main > 0) {   // Kelch lädt weiß auf: Feuersturm oder Suchschwarm
           e.main += dt / 0.65; if (e.main < 0.65) e.fa = sys.turn(e.fa, toP(e.x, e.y), 3 * dt);
-          if (e.main >= 1) { e.main = 0; e.t2 = ph === 3 ? 2.2 : 2.8; if (ph > 1 && e.nn % 2 === 0) sys.salvo(e.arms[1].w, e.x, e.y + 20 * Z, DOWN, { n: 5, arc: 1.9, sp: 120, r: 6 }); else { e.nFire = 16; e.nt = 0; } }
+          if (e.main >= 1) { e.main = 0; e.t2 = ph === 3 ? 2.2 : 2.8; if (ph > 1 && e.nn % 2 === 0) sys.salvo(e.arms[1].w, e.x, e.y + 20 * Z, DOWN, { n: 5, arc: 1.9, sp: 140, r: 6 }); else { e.nFire = 16; e.nt = 0; } }
         }
         if (e.nFire > 0) { e.nt -= dt; if (e.nt <= 0) { e.nt = 0.05; e.nFire--; sys.salvo(e.arms[0].w, e.x + Math.cos(e.fa) * 26 * Z, e.y + Math.sin(e.fa) * 26 * Z, e.fa, { n: 3, arc: 0.75, sp: 260 }); } }
       }
@@ -375,24 +375,24 @@
         if (e.align >= 1.9) { e.lance = 0; e.align = 0; }
       } else spin(ph === 2 ? 1.25 : 1);
       if (ph === 1) {
-        if (e.t3 <= 0) { e.t3 = 3.7; shoot(); }
-        if (e.t1 <= 0) { e.t1 = 2.1; for (let i = 0; i < 7; i++) sys.eShot(e.x, e.y + 34 * Z, DOWN + (i - 3) * 0.27, 130, { color: '#ff7a6a', look: 'schwer' }); }
-        if (e.t2 <= 0) { e.t2 = 2.6; const a = toP(e.x, e.y + 34 * Z); for (let s = -1; s <= 1; s += 2) sys.eShot(e.x + s * 30 * Z, e.y + 24 * Z, a + s * 0.1, 175, { color: '#ff7a6a', look: 'schwer', hit: { push: 0.6 } }); }
+        if (e.t3 <= 0) { e.t3 = 3.4; shoot(); }
+        if (e.t1 <= 0) { e.t1 = 1.9; for (let i = 0; i < 7; i++) sys.eShot(e.x, e.y + 34 * Z, DOWN + (i - 3) * 0.27, 170, { color: '#ff7a6a', look: 'schwer' }); }
+        if (e.t2 <= 0) { e.t2 = 2.3; const a = toP(e.x, e.y + 34 * Z); for (let s = -1; s <= 1; s += 2) sys.eShot(e.x + s * 30 * Z, e.y + 24 * Z, a + s * 0.1, 230, { color: '#ff7a6a', look: 'schwer', hit: { push: 0.6 } }); }
       } else if (ph === 2) {
-        e.sp += dt; if (e.sp > 4.4) e.sp = 0;
-        if (e.sp < 3 && e.t1 <= 0) { e.t1 = 0.15; for (let i = 0; i < 2; i++) for (let s = -1; s <= 1; s += 2) { const a = e.ra[i] + s * DOWN; sys.eShot(e.x + Math.cos(a) * 30 * Z, e.y + Math.sin(a) * 30 * Z, a, i ? 150 : 135, { color: i ? '#ffb03d' : '#ff5a4d', look: 'schwer' }); } }
+        e.sp += dt; if (e.sp > 4.1) e.sp = 0;
+        if (e.sp < 3 && e.t1 <= 0) { e.t1 = 0.15; for (let i = 0; i < 2; i++) for (let s = -1; s <= 1; s += 2) { const a = e.ra[i] + s * DOWN; sys.eShot(e.x + Math.cos(a) * 30 * Z, e.y + Math.sin(a) * 30 * Z, a, i ? 195 : 175, { color: i ? '#ffb03d' : '#ff5a4d', look: 'schwer' }); } }
         if (e.t3 <= 0) { e.t3 = 6.5; if (sys.countType('stachel') < 3) { sys.spawnBrood('stachel', W * 0.25); sys.spawnBrood('stachel', W * 0.75); } }
       } else if (ph === 3) {
-        if (e.t1 <= 0) { e.t1 = 1.8; e.gx = sys.clampX((e.gx || W / 2) + rand(-105, 105), 56); for (let x = 12; x < W; x += 25) if (Math.abs(x - e.gx) > 46) sys.eShot(x, -8, DOWN, 125, { color: '#ffb03d', look: 'schwer' }); }
-        if (e.t3 <= 0) { e.t3 = 4; shoot(); }
+        if (e.t1 <= 0) { e.t1 = 1.65; e.gx = sys.clampX((e.gx || W / 2) + rand(-105, 105), 56); for (let x = 12; x < W; x += 25) if (Math.abs(x - e.gx) > 46) sys.eShot(x, -8, DOWN, 162, { color: '#ffb03d', look: 'schwer' }); }
+        if (e.t3 <= 0) { e.t3 = 3.7; shoot(); }
       } else {
-        if (e.t3 <= 0) { e.t3 = 3; shoot(); }
+        if (e.t3 <= 0) { e.t3 = 2.8; shoot(); }
         if (e.t1 <= 0 && (e.nova = (e.nova || 0) + 1) % 3 === 0) {   // jede dritte Nova ist eine Schockwelle rundum: angekündigt, reicht nicht bis zum unteren Rand
-          e.t1 = 3; sys.eFront({ w: e.arms[2].w, src: e, x: e.x, y: e.y, arc: TAU, R: 330, warn: 1.4, sp: 260, dmg: 26, tier: 1, at: function (f) { f.x = e.x; f.y = e.y; } });
+          e.t1 = 2.7; sys.eFront({ w: e.arms[2].w, src: e, x: e.x, y: e.y, arc: TAU, R: 330, warn: 1.4, sp: 340, dmg: 26, tier: 1, at: function (f) { f.x = e.x; f.y = e.y; } });
         }
-        if (e.t1 <= 0) { e.t1 = 2.2; e.a += TAU / 28; sys.salvo(e.arms[1].w, e.x, e.y, e.a, { n: 14, arc: TAU * 13 / 14, sp: 92, r: 5 }); }
+        if (e.t1 <= 0) { e.t1 = 2; e.a += TAU / 28; sys.salvo(e.arms[1].w, e.x, e.y, e.a, { n: 14, arc: TAU * 13 / 14, sp: 120, r: 5 }); }
         e.t4 = (e.t4 === undefined ? 3 : e.t4) - dt; if (e.t4 <= 0) { e.t4 = 7; if (sys.countType('stachel') < 3) for (let s = -1; s <= 1; s += 2) sys.spawnBrood('stachel', W / 2 + s * W * 0.32); }
-        if (e.t2 <= 0) { e.t2 = 1.3; sys.eShot(e.x, e.y + 34 * Z, toP(e.x, e.y + 34 * Z), 215, { color: '#ffb03d', dmg: 26, r: 6.5, hit: { push: 0.9 } }); }
+        if (e.t2 <= 0) { e.t2 = 1.2; sys.eShot(e.x, e.y + 34 * Z, toP(e.x, e.y + 34 * Z), 280, { color: '#ffb03d', dmg: 26, r: 6.5, hit: { push: 0.9 } }); }
       }
       pose();
     }

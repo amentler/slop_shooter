@@ -354,7 +354,7 @@ body:has(#scr-panel.on[data-view="werkstatt"]) #toast { bottom: auto; top: calc(
 .dock.narrow .dock-tabs { order: 9; border-bottom: 0; border-top: 1px solid rgba(var(--c-main-rgb),.3); padding-bottom: env(safe-area-inset-bottom); }
 .dock.narrow .dock-tab { min-height: 50px; border-bottom: 0; border-top: 2px solid transparent; }
 .dock.narrow .dock-tab.on { border-top-color: var(--c-main); }
-.dock.narrow.t-werkbank .dock-bay, .dock.narrow.t-werkbank .dock-stats, .dock.narrow.t-haendler .dock-bay, .dock.narrow.t-haendler .dock-stats { display: none; }
+.dock.narrow.t-werkbank .dock-bay, .dock.narrow.t-werkbank .dock-stats, .dock.narrow.t-haendler .dock-bay { display: none; }
 .dock.narrow .dock-pane { padding-bottom: 12px; }
 .dock-pane.p-werkbank, .dock-pane.p-haendler { padding: 0; overflow: hidden; }
 .dock-pane.p-werkbank.on, .dock-pane.p-haendler.on { display: flex; flex-direction: column; }
@@ -623,7 +623,7 @@ body:has(#scr-panel.on[data-view="werkstatt"]) #toast { bottom: auto; top: calc(
 #stage .btn.press { background: rgba(var(--c-main-rgb),.4); }
 /* Knopf des Co-Piloten: kleiner gezeichnet, Trefferfläche trotzdem mindestens 44 Pixel */
 .wb.co::before { content: ''; position: absolute; inset: -7px -7px -7px -6px; }
-/* Einstellung „Waffenknöpfe rechts“ (Optionen): Waffen und Fähigkeit tauschen die Seiten, die Reihenfolge bleibt */
+/* Vorgabe: Waffen rechts, Fähigkeit links; ohne wb-rechts (Optionen) umgekehrt. Die Reihenfolge bleibt */
 #stage.wb-rechts #hud-weapons { left: auto; right: 8px; }
 #stage.wb-rechts #hud-skill { right: auto; left: 8px; }
 .chip.wbside { min-width: 96px; min-height: 44px; }

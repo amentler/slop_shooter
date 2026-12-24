@@ -135,8 +135,8 @@ Damit die zehn sofort unterscheidbar sind, hat jede nicht nur eine Farbe, sonder
 | 6 Schlund | **Das Loch** (3) | fast farblos, Kupferhauch | schwarzer Kreis, schräge Scheibe | Loch wächst | Tanzende Sonnen (6) |
 | 7 Spiegelmeer | **Polarlichtsee** (14) | blasses Eismint | waagerechter Horizont, Spiegelung | Vorhänge wehen | Diamantregen (13) |
 | 8 Zwielicht | **Dämmerungsgrenze** (4) | Orange gegen Blau | senkrecht geteilt | Grenze wandert | Mondparade (7) |
-| 9 Treibjagd | **Schwefelschlucht** (5) | Schwefelgelb | gewundenes dunkles Band | sehr schnell | Kometenritt (11) |
-| 10 Herzwerk | **Weltenuhr** (20) | Petrol mit Messing | Kreise in Kreisen | Drehung im Takt | Archiv (24) |
+| 9 Treibjagd | **Schwefelschlucht** (5) | stumpfes Schwefelgelb | gewundene, abgestufte Schlucht mit dunklem Grund, Dampf darüber | sehr schnell | Kometenritt (11) |
+| 10 Herzwerk | **Weltenuhr** (20) | Petrol mit blassem Kupfer | Staubscheibe um eine junge Sonne, Monde in den Rillen | sanftes Rücken alle zwei Sekunden | Archiv (24) |
 
 **Maßstab (Rückmeldung des Auftraggebers):** Mission 1 ist das Vorbild – ruhig, natürlich, räumlich, große weiche Formen. Für alle Welten gilt:
 
@@ -144,6 +144,7 @@ Damit die zehn sofort unterscheidbar sind, hat jede nicht nur eine Farbe, sonder
 - Keine Raster, Kacheln, Zielscheibenringe oder flächigen Vielecke.
 - Weiche Übergänge statt harter Flecken, abgestufte statt knallige Farben; satte Töne nur als Akzent.
 - In der Mitte Ruhe, Einzelheiten eher am Rand.
+- Kein grauer Schleier: dunkle Stellen sind wirklich schwarz (`tiefe` je Welt in welten.js). Eine Lichtquelle darf im oberen Bildteil über den Helligkeitsdeckel (`ueber`), höchstens 15 % der Fläche und nie in der unteren Hälfte; dort trägt der dunkle Saum die Geschosse.
 
 ### 3.2 Verlauf und Palette je Mission
 

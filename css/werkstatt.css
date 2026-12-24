@@ -68,11 +68,26 @@
 
 /* ----- Leiste über dem Schiff ----- */
 .dock-top { flex: none; display: flex; align-items: center; gap: 10px; padding: 6px 10px 0; }
-.dock-top .dock-stats { flex: 1 1 auto; width: auto; min-width: 0; display: block; padding: 6px 4px; background: none; border: 0; border-radius: 8px; }
+.dock-top .dock-stats { flex: 1 1 auto; width: auto; min-width: 0; display: block; padding: 1px 4px; background: none; border: 0; border-radius: 8px; }
 .dock-top .dock-stats > span { display: grid; padding: 0; border: 0; } .dock-top .wb-r { padding: 0; border: 0; }
 .dock-test { flex: none; min-height: 44px; padding: 0 14px; font-size: 14px; }
 .dock-test::before { content: '▶ '; color: var(--c-accent); }
-.dock.narrow.t-haendler .dock-top, .dock.narrow.t-werkbank .dock-top { display: none; }
+.dock.narrow.t-haendler .dock-top:not(:has(.hz)) { display: none; }
+/* Beim Händler ist am Handy kein Platz für die Leiste: dort bleibt nur, was warnt */
+.dock.narrow.t-haendler .dock-top { padding-top: 4px; } .dock.narrow.t-haendler .dock-top .wbars, .dock.narrow.t-haendler .dock-test { display: none; }
+.dock.narrow.t-haendler .dock-top .dock-stats { display: block; min-height: 0; padding: 0 4px; pointer-events: none; }
+/* Warnmarken (Hitze, Energie): Symbol, Ausrufezeichen, Text; gelb umrandet, rot gefüllt */
+.dock-top .dock-stats > .hzn, .detail > .hzn { display: flex; flex-wrap: wrap; gap: 4px 6px; padding: 0; border: 0; } .dock-top .dock-stats > .hzn:not(:empty) { margin-top: 4px; } .detail > .hzn { margin-top: 10px; }
+.hz { --hc: #ffd34d; display: inline-flex; align-items: center; gap: 4px; padding: 1px 7px 1px 5px; font-size: 12px; font-weight: 700; line-height: 14px; letter-spacing: 0; white-space: nowrap; color: var(--hc); border: 1px solid var(--hc); border-radius: 9px; background: rgba(var(--c-bg-rgb),.85); }
+.hz.rot { --hc: #ff4438; color: #fff; background: #b3211a; } .hz i { font-style: normal; } .hz .zei { width: 11px; height: 11px; fill: currentColor; }
+.node { position: relative; } .hz.ecke { position: absolute; top: -7px; right: -3px; z-index: 2; gap: 2px; padding: 0 5px 0 3px; font-size: 11px; }
+/* Regler der Feuerrate neben „Kombinieren“ */
+.drossel { flex: 1 0 146px; display: flex; align-items: stretch; min-height: 44px; border: 1px solid rgba(255,214,77,.45); border-radius: 8px; background: rgba(var(--c-card-rgb),.6); }
+.btns.top.mit-dr { flex-wrap: wrap; } .btns.top.mit-dr:has(.btn + .btn) .drossel { flex-basis: 100%; }
+.drossel button { flex: none; width: 44px; padding: 0; font-family: inherit; font-size: 22px; font-weight: 700; color: #ffd64d; background: none; border: 0; cursor: pointer; touch-action: manipulation; }
+.drossel button:disabled { opacity: .3; cursor: default; } .drossel button:active { background: rgba(255,214,77,.2); }
+.drossel span { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; justify-content: center; text-align: center; white-space: nowrap; line-height: 1.2; }
+.drossel small { font-size: 11px; color: var(--c-dim); } .drossel b { font-size: 15px; color: var(--c-text-hi); } .drossel b i { font-style: normal; font-weight: 400; font-size: 12px; color: var(--c-dim); } .drossel.zu b { color: #ffd64d; }
 
 /* ----- Schiffsbucht: nur zeigen, was zählt ----- */
 .sock .nr { display: none; } .dock:has(.fit-g button) .sock .nr { display: block; }
