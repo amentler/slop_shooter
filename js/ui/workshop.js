@@ -50,7 +50,7 @@
     if (w.homing || (w.aim && !/^Co: /.test(w.name))) fx.push('zielsuchend');
     if (w.aimR) fx.push('zielt selbst im Umkreis ' + w.aimR + ' (Kegel ±' + SP.MOUNT.cone + '° um die Richtung der Fassung)');
     if (w.charge) fx.push('lädt ' + num(1 / w.rate, 1) + ' s auf, Auslösen von Hand' + (w.salvo > 1 ? ' · Salve aus ' + w.salvo : '') + (w.burst ? ' · Strahl ' + num(w.burst, 1) + ' s' : '') + (w.after ? ' · ' + w.after + ' Nachexplosionen' : ''));
-    return FORMS[w.form] + ' · Schaden ' + num(w.dmg, 1) + ' · ' + num(w.rate, 1) + '/s' + (w.count > 1 ? ' · ' + w.count + ' Geschosse' : '') +
+    return (w.rail ? 'Einzelschuss über die ganze Bahn' : FORMS[w.form]) + ' · Schaden ' + num(w.dmg, 1) + ' · ' + num(w.rate, 1) + '/s' + (w.count > 1 ? ' · ' + w.count + ' Geschosse' : '') +
       ' · DPS ' + num(w.dps) + ' · Hitze ' + num(w.heat, 1) + '/s' + (fx.length ? ' · ' + fx.join(' · ') : '') + (w.art ? '<br><b>' + SP.ART[w.art].text + '</b>' : '');
   }
   function heatText(ws, st) {
@@ -214,8 +214,7 @@
   };
   /* Nächste offene Mission direkt aus dem Dock starten, ohne Umweg über Menü und Kampagne. */
   function goHtml() {
-    const i = Math.min(SP.save.unlocked, SP.LEVELS.length) - 1;
-    return '<button class="dock-go" data-act="start" data-arg="' + i + '">Mission ' + (i + 1) + ' ▸' + (H.rawWarn() ? '<small class="nurroh">schießt nicht</small>' : '') + '</button>';
+    return UI.goButton();   // station.js: weiter mit der nächsten Etappe oder der nächsten Mission
   }
   /* Neu gezeichnet wird das ganze Dock; Raster und Detailblatt bleiben dabei auf ihrer Rollhöhe, solange sie dasselbe zeigen. */
   let kept = null, shownSel = '', shownPane = '';
@@ -371,7 +370,7 @@
     if (p && p[u] >= SP.WUP_MAX) { toast('Diese Waffe hat schon ' + SP.WUP_MAX + ' davon'); SP.audio.play('error'); return; }
     const hit = slot >= 0 && SP.save.slots[slot] === k, r = SP.act.build({ up: u, key: k, slot: slot });
     if (r.ok) { sel = 'w|' + r.key; selSlot = hit ? slot : -1; toast(SP.WUP[u].short + (r.price ? ' gekauft und' : '') + ' in ' + wname(k) + ' eingebaut' + (r.price ? ' (−◈ ' + fmt(r.price) + ')' : '')); SP.audio.play(r.price ? 'buy' : 'install'); }
-    else { toast(r.why === 'credits' ? 'Nicht genug Credits' : 'Das geht gerade nicht'); SP.audio.play('error'); }
+    else { toast(r.why === 'credits' ? 'Nicht genug Credits' : r.why === 'closed' ? 'Händler erst nach der Mission wieder offen' : 'Das geht gerade nicht'); SP.audio.play('error'); }
   }
   Object.assign(A, {
     wsTab: function (t) { UI.wsTab(t); },
@@ -408,7 +407,7 @@
     coInfo: function () { UI.wsTab('geraete'); UI.ws.pick('f|copilot|0'); },   // gesperrte Kanzel: gleich zur Fassung für den Sitz
     equipW: function (k) { UI.fit.install(k); },   // ist alles belegt, öffnet sich das Ergebnisblatt mit den Plätzen
     wsShips: function () { comb = null; UI.wsShips(!shipsOpen); },
-    dockShip: function (id) { shipsOpen = false; comb = null; UI.fit.close(); const r = SP.act.selectShip(id); if (r.ok) { SP.audio.play('equip'); UI.leftover(id, r.left); } else UI.render(); },
+    dockShip: function (id) { shipsOpen = false; comb = null; UI.fit.close(); const r = SP.act.selectShip(id); if (r.ok) { SP.audio.play('equip'); UI.leftover(id, r.left); } else { UI.render(); if (r.why === 'closed') UI.toast('Schiffswechsel erst nach der Mission'); } },
     equipCo: function (k) { UI.fit.install(k, SP.CO_SLOT); },
     clearSlot: function (i) { SP.act.unequip(+i); },
     clearCo: function () { SP.act.unequip(SP.CO_SLOT); },

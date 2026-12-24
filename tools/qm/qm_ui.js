@@ -93,6 +93,36 @@
       log(bad ? bad + ' FEHLER' : 'alles OK'); D.title = 'QM UI werk: ' + (bad ? bad + ' FEHLER' : 'alles OK'); return;
     }
 
+    if (mode === 'etappen') {   // Mission in Etappen: Station, Werkstatt unterwegs, Schießstand und Verschmelzen bei laufendem Einsatz, Niederlage, Aufgeben
+      await open(''); let bad = 0;
+      const s = SP.save, L = SP.LEVELS[1], G = SP.game, view = function () { return SP.ui.view(); }, go = '#scr-panel [data-act="start"][data-arg="1"]';
+      const must = function (name, ok, info) { const e = err(); if (!ok || e) bad++; log((ok && !e ? 'OK      ' : 'FEHLER  ') + name + (info === undefined ? '' : ' => ' + JSON.stringify(info)) + e); };
+      const run = function () { return JSON.stringify(s.run); }, till = async function (f) { for (let i = 0; i < 300 && G.S && !G.S.ended && !f(); i++) G.dev().update(1 / 60); for (let i = 0; i < 400 && !f(); i++) await sleep(25); return f(); }   /* der Zeitraffer ersetzt die wenigen Bilder des Prüfbrowsers */;
+      s.unlocked = 2; s.credits = 20000; s.inv = { 'blase:1': 2, 'streu:1': 1 }; s.slots = s.slots.map(function (x, i) { return i ? null : 'blase:1'; }); SP.fixSlots(); SP.commit();
+      SP.ui.show('kampagne'); const c1 = click(go); await sleep(100); let S = G.S;
+      must('Kampagne startet Mission 2 bei Etappe 1 von 2', !!S && S.stage === 0 && S.stages === 2, c1);
+      S.queue.length = 0; S.qi = 0; S.terQ = []; S.terI = 0; S.enemies.length = 0; S.t = 99; G.sys.stageCheck(true); const w = S.guard;
+      must('Wächter erscheint, größer als ein gewöhnlicher Gegner', !!w && w.r > SP.ENEMIES[L.stages[0].guard.type].r * SP.SIZE.foe * 1.3, w && [w.def.name, Math.round(w.r)]);
+      S.p.inv = 99; if (w) G.sys.kill(w); await till(function () { return view() === 'station'; }); await sleep(100);
+      must('Etappe geschafft: Station, Händler zu', view() === 'station' && SP.runLive() === 1 && !SP.shopOpen() && !!q(go), run());
+      const r0 = run();
+      click('#scr-panel [data-act="nav"][data-arg="werkstatt"]'); SP.ui.wsTab('lager');
+      const o1 = click('[data-act="rangeOpen"]'); await sleep(200); const on = SP.range.active(); click('[data-act="rangeClose"]');
+      must('Schießstand unterwegs: öffnet, schließt, Einsatz bleibt', on && !q('#range') && run() === r0, [o1, on, SP.range.active(), run() === r0]);
+      const r = await drag(q('.dock-pane.on .tile[data-arg="streu:1"]'), q('.dock-pane.on .tile[data-arg="blase:1"]')); SP.ui.halle.stop(); await sleep(60);
+      must('Verschmelzen unterwegs: Plasmaschrot, Einsatz bleibt', s.inv['schrot:1'] === 1 && run() === r0, r); SP.ui.fit.close();
+      SP.ui.wsTab('haendler'); must('Reiter Händler: geschlossen, Werkbank bleibt', !!q('.st-closed') && !q('[data-act="pickBase"]'));
+      click('#scr-panel [data-act="back"]'); must('Zurück aus der Werkstatt führt zur Station', view() === 'station', view());
+      SP.ui.show('menu'); const m = click('#menu-run'); must('Hauptmenü: Weiterspielen führt zur Station', m === 'ok' && view() === 'station', m);
+      click(go); await sleep(100); S = G.S; must('Etappe 2 startet', !!S && S.stage === 1, S && S.stage);
+      SP.ui.actions.pause(); const p = click('#overlay [data-act="quit"]'); must('Pause: zur Zwischenstation, Wegpunkt bleibt', view() === 'station' && run() === r0, p);
+      click(go); await sleep(100); S = G.S; S.p.inv = 0; S.p.shield = 0; S.p.hull = 1; G.sys.hurt(9999, null, 0, 0); await till(function () { return !!q('#overlay [data-act="retry"]'); });
+      must('Niederlage in Etappe 2: Wegpunkt bleibt, Händler offen', SP.runStage(1) === 1 && SP.shopOpen() && /Etappe 2/.test((q('#overlay [data-act="retry"]') || {}).textContent), run());
+      SP.ui.actions.quit(); SP.ui.show('kampagne'); const a = q('#scr-panel [data-act="runQuit"]'); click(a); const erst = SP.runStage(1); click(q('#scr-panel [data-act="runQuit"]'));
+      must('Von vorn: erst beim zweiten Tippen, danach wieder Etappe 1', erst === 1 && SP.runStage(1) === 0, run());
+      log(bad ? bad + ' FEHLER' : 'alles OK'); D.title = 'QM UI etappen: ' + (bad ? bad + ' FEHLER' : 'alles OK'); return;
+    }
+
     if (mode === 'bank') {   // Werkbank, Rezeptbuch, Rezept-Regal, Verkauf. Aufruf mit ?m=bank&credits=9000&ups=2&view=werkstatt&mods=laser,gewehr,gewehr,streu,kanone,kanone,puls&recipes=none
       await open('');
       const B = function () { const b = SP.ui.bench.state(); return 'A=' + b.a + ' B=' + b.b + ' ask=' + b.ask + ' last=' + (b.last ? b.last.key + (b.last.fresh ? '(neu)' : '') : '-'); };
@@ -200,9 +230,9 @@
       await step('Import leer', async function () { q('#save-text').value = '  '; const r = click('[data-act="importText"]'); return r + ' toast=[' + toast() + ']' + err(); });
       await step('Import gültig (verändert)', async function () { const o = JSON.parse(SP.exportSave()); o.credits = 4242; o.inv = { 'rail:3:2:1': 2, 'welle_rakete_drohne:1': 1 }; o.slots = ['rail:3:2:1', 'rail:3:2:1', 'rail:3:2:1']; q('#save-text').value = JSON.stringify(o); const r = click('[data-act="importText"]'); return r + ' toast=[' + toast() + '] ' + JSON.stringify([SP.save.credits, SP.save.inv, SP.save.slots]) + err(); });
       await step('Werkstatt nach Import', function () { SP.ui.show('werkstatt'); const r = D.querySelectorAll('.inv[data-drop] .tile').length + ' Kacheln' + err(); SP.ui.show('spielstand'); return r; });
-      await step('Bloom', function () { const a = SP.save.bloom; click('[data-act="bloom"]'); return a + ' -> ' + SP.save.bloom + ' ' + q('[data-act="bloom"]').textContent; });
+      await step('Leuchten aus und an', function () { const a = SP.save.bloom; click('[data-act="bloom"][data-arg="aus"]'); const b = SP.save.bloom; click('[data-act="bloom"][data-arg="an"]'); return a + ' -> ' + b + ' -> ' + SP.save.bloom + ' Titel=' + D.getElementById('panel-title').textContent; });
       await step('Zurücksetzen 1. Tipp', function () { click('[data-act="reset"]'); return q('[data-act="reset"]').textContent + ' cr=' + SP.save.credits; });
-      await step('Zurücksetzen 2. Tipp', function () { click('[data-act="reset"]'); return 'cr=' + SP.save.credits + ' inv=' + JSON.stringify(SP.save.inv) + ' slots=' + JSON.stringify(SP.save.slots) + ' toast=[' + toast() + ']' + err(); });
+      await step('Zurücksetzen 2. Tipp', async function () { await sleep(800); click('[data-act="reset"]'); return 'cr=' + SP.save.credits + ' inv=' + JSON.stringify(SP.save.inv) + ' slots=' + JSON.stringify(SP.save.slots) + ' toast=[' + toast() + ']' + err(); });
       await step('Import Prototyp-Schlüssel über die Oberfläche', function () { q('#save-text').value = JSON.stringify({ v: 3, credits: 9, inv: { 'constructor:1': 1 } }); click('[data-act="importText"]'); const t = toast(); SP.ui.show('werkstatt'); return 'toast=[' + t + '] Werkstatt-Kacheln=' + D.querySelectorAll('.inv[data-drop] .tile').length + ' panel leer=' + (D.getElementById('panel-body').innerHTML.length < 50) + err(); });
     }
 

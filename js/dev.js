@@ -5,6 +5,7 @@
      ?tab=werkbank      öffnet in der Werkstatt lager | haendler bzw. dort gleich waffen | meine | rezepte | werkbank | verkauf
                         (meine = entdeckte Rezepte, rezepte = neue zum Kaufen). Ändert
                         den Spielstand nicht und zählt deshalb nicht zu den Parametern, die das Speichern abschalten.
+     ?etappe=2          zusammen mit ?test=<index>: startet die Mission bei dieser Etappe (ohne Angabe bei der ersten)
    Die folgenden ändern den Spielstand im Speicher des Browsers nicht (SP.saveReadonly) und wirken nach ?mods= aus main.js:
      ?bank=laser,gewehr:2   legt die Zutaten auf die Werkbank (":2" = Stufe; fehlt ein Exemplar im Lager, kommt es dazu) und
                             öffnet sie. Auch ?bench=… – außer zusammen mit ?test=, dort ist bench die Effekt-Messung.
@@ -25,6 +26,7 @@
 
   const bank = q.get('bank') !== null ? q.get('bank') : q.get('test') === null ? q.get('bench') : null, rec = q.get('recipes');
   window.addEventListener('DOMContentLoaded', function () {   // läuft vor dem Start in main.js: die Werkstatt öffnet gleich mit diesem Reiter
+    if (q.get('test') !== null) SP.runForce = Math.max(0, (+q.get('etappe') || 1) - 1);
     const t = q.get('tab');
     if (t && SP.ui && SP.ui.wsTab) SP.ui.wsTab(t);
     if (q.get('schiffe') && SP.ui && SP.ui.wsShips) SP.ui.wsShips(true);

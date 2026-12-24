@@ -239,7 +239,7 @@
     const f0 = rgb(z.w.farben[0]); g.clearColor(f0[0] * 0.6, f0[1] * 0.6, f0[2] * 0.6, 1); g.clear(g.COLOR_BUFFER_BIT);
     g.useProgram(P.pr); g.bindBuffer(g.ARRAY_BUFFER, qb); g.enableVertexAttribArray(0); g.vertexAttribPointer(0, 2, g.FLOAT, false, 0, 0);
     g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA); g.activeTexture(g.TEXTURE0); g.uniform1i(P.t, 0);
-    UV.set([2 / W, -2 / V.H, 2 * (V.sx || 0) * 0.5 / W - 1, 1 - 2 * (V.sy || 0) * 0.5 / V.H], 12); vier(44, SP.WELT_DECKEL * PUFFER, z.t % 3000, ohneSterne ? 0 : SPITZE, SP.WELT_RUHE);
+    UV.set([2 / W, -2 / V.H, 2 * (V.sx || 0) * 0.5 / W - 1, 1 - 2 * (V.sy || 0) * 0.5 / V.H], 12); vier(44, SP.WELT_DECKEL * PUFFER, z.t % 3000, ohneSterne ? 0 : SPITZE, z.w.ruhe || SP.WELT_RUHE);
     const bu = z.w.buehne;
     for (let i = 0; i < nz; i++) {
       const o = zuege[i], l = lichter(z, o), e = o.glut;
@@ -288,7 +288,7 @@
       if (e) { const q = Math.min(0.55, C[3]) * o.gh; R += e[0] * q; G += e[1] * q; Bl += e[2] * q; }
       for (let j = 0; j < 4; j += 2) { const f = l[j + 1]; if (f[0] + f[1] + f[2] > 0.004) { const dx = (x - l[j][0]) / l[j][2], dy = (y - l[j][1]) / l[j][2], q = (m + (j ? 0.06 : 0)) * Math.exp(-dx * dx - dy * dy); R += f[0] * q; G += f[1] * q; Bl += f[2] * q; } }
       const bx = (x - bu[0]) / bu[2], by = (y - bu[1]) / bu[2], q = 1 - 0.75 * z.boss * o.buehne * Math.exp(-bx * bx - by * by); R *= q; G *= q; Bl *= q;
-      const cx = (x - 200) / 125, cy = (y - V.H * 0.42) / (V.H * 0.27), D = SP.WELT_DECKEL * PUFFER * (1 - SP.WELT_RUHE * Math.exp(-cx * cx - cy * cy)), w = Math.pow(D / (lum(R, G, Bl) + D * 0.62), 0.5); R *= w; G *= w; Bl *= w;
+      const cx = (x - 200) / 125, cy = (y - V.H * 0.42) / (V.H * 0.27), D = SP.WELT_DECKEL * PUFFER * (1 - (z.w.ruhe || SP.WELT_RUHE) * Math.exp(-cx * cx - cy * cy)), w = Math.pow(D / (lum(R, G, Bl) + D * 0.62), 0.5); R *= w; G *= w; Bl *= w;
       aus[0] += (R - aus[0]) * A; aus[1] += (G - aus[1]) * A; aus[2] += (Bl - aus[2]) * A;
     }
   }

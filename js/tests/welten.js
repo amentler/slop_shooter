@@ -8,9 +8,10 @@
     const pal = ids.map(function (k) { return SP.WELTEN[k].farben.join(); }), einzeln = [].concat.apply([], ids.map(function (k) { return SP.WELTEN[k].farben; }));
     ok('H Welten: je Welt eigene Palette und eigene Szene, keine Farbe doppelt', ids.every(function (k) { return welt.maler[k] && welt.maler[k].szene && SP.WELTEN[k].farben.length === 4; }) &&
       new Set(pal).size === ids.length && new Set(einzeln).size === einzeln.length && new Set(ids.map(function (k) { return welt.maler[k].szene; })).size === ids.length);
+    ok('H Welten: kein Gold, das ist die Farbe der Beute', einzeln.every(function (c) { const r = parseInt(c.substr(1, 2), 16), g = parseInt(c.substr(3, 2), 16), b = parseInt(c.substr(5, 2), 16); return !(r > 170 && g > 0.55 * r && g < 0.95 * r && b < 0.55 * r); }));
     ok('H Welten: Missionen 1 bis 3 haben ihre Welt', SP.LEVELS.slice(0, 3).every(function (l) { return !!SP.WELTEN[l.id]; }));
     /* Farben der Gegnergeschosse samt Bossen und dem feindlichen Rand (enemy-shots.js) */
-    const f = { '#ff2e5e': 1, '#ff3d6e': 1 };   // größte erlaubte Leuchtdichte der Kulisse: 3 : 1 gegen die schwächste davon
+    const f = { '#ff2e5e': 1, '#ff3d6e': 1, '#ff2ea6': 1, '#ff3df0': 1 };   // größte erlaubte Leuchtdichte der Kulisse: 3 : 1 gegen die schwächste davon
     for (const k in SP.ENEMIES) { const e = SP.ENEMIES[k]; if (e.fire || e.gun || e.blast || e.arc) f[e.color] = 1; }
     for (const k in SP.BOSSES) f[SP.BOSSES[k].color] = 1;
     const dunkel = Math.min.apply(null, Object.keys(f).map(welt.leuchtdichte)), schlecht = [];

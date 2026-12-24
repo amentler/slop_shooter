@@ -186,10 +186,10 @@
         if (frei[j * nx + i]) continue;
         const a = r() < 0.3 && i < nx - 1 && !frei[j * nx + i + 1] ? 2 : 1, e = r() < 0.3 && j < ny - 1 ? 2 : 1;
         for (let n = 0; n < e; n++) for (let m = 0; m < a; m++) frei[(j + n) * nx + i + m] = 1;
-        const x0 = X[i] + br, y0 = Y[j] + br, x1 = X[i + a] - br + 1, y1 = Y[j + e] - br + 1, ho = 0.35 + 0.9 * r() * r(), tx = (4 + Math.floor(r() * 9)) * mass, ty = (4 + Math.floor(r() * 9)) * mass;
+        const x0 = X[i] + br, y0 = Y[j] + br, x1 = X[i + a] - br + 1, y1 = Y[j + e] - br + 1, ho = r() < 0.055 ? 1.9 : 0.35 + 0.8 * r() * r(), tx = (4 + Math.floor(r() * 9)) * mass, ty = (4 + Math.floor(r() * 9)) * mass;
         for (let y = y0 | 0; y < y1; y++) for (let x = x0 | 0; x < x1; x++) {
           const z = zufall(Math.floor((x - x0) / tx) * 57 + Math.floor((y - y0) / ty) * 131 + i * 7 + j * 977)(), li = x - x0 < mass || y - y0 < mass ? 1.5 : x1 - x < 2 * mass || y1 - y < 2 * mass ? 0.55 : 1;
-          haus[y * w + x] = ho * (0.45 + 0.75 * z) * li;
+          haus[y * w + x] = ho > 1.5 ? 1.45 + 0.25 * z : Math.min(1.2, ho * (0.45 + 0.75 * z) * li);   // über 1,4: hell erleuchteter Block
         }
       }
       yield;
@@ -204,7 +204,8 @@
     return { haus: haus, licht: licht };
   }
   /* Zwei Viertel mit verschieden gedrehten Netzen, dazwischen eine geschwungene Schnellstraße; Netze leicht gebogen. Farbe = Häuser,
-     Alphakanal = Glut der Straßen, volle Deckung = Fenster (die leuchten warm). */
+     Alphakanal = Glut der Straßen. Licht kommt aus wenigen ganzen Blöcken in Rubin, nicht aus Fensterpunkten: die sähen aus wie
+     Geschosse und Münzen. */
   function* stadtUnten(d, w, h) {
     yield* tafeln();
     const r = zufall(2024), A = yield* netz(w, h, r, 1), B = yield* netz(w, h, r, 2);
@@ -213,14 +214,13 @@
         const u = x / w, v = y / h, bx = 13 * Math.sin(TAU * v + 1) + 6 * Math.sin(TAU * (2 * v + u)), by = 12 * Math.sin(TAU * u + 2) + 6 * Math.sin(TAU * (2 * u - v)), n = Math.sin(TAU * (u + 0.12 * Math.sin(TAU * v + 0.7))) + Math.sin(TAU * (v + 0.10 * Math.sin(TAU * 2 * u))) - 0.25, alt = n > 0;
         const X = alt ? 2 * x + y + 2 * bx : x + bx, Y = alt ? 2 * y - x + 2 * by : y + by, k = (((Y | 0) % h + h) % h) * w + ((X | 0) % w + w) % w, N = alt ? B : A;
         let ha = N.haus[k], li = N.licht[k]; const e = Math.abs(n) * 60;   // Abstand zur Schnellstraße, etwa in Bildpunkten
-        if (e < 5) { ha = 0.12; li = e > 1.6 && e < 3.4 ? 0.8 : 0.16; } else li = Math.max(li, 0.4 * Math.exp(-(e - 5) / 3));
-        if (ha > 0.25 && li < 0.25 && r() < 0.065 * st(0.44, 0.66, wolke(u * 3 + 0.2, v * 3))) li = 2; else if (li < 0.25 && x && d[q * 4 - 1] === 255 && r() < 0.5) li = 2;
-        d[q * 4] = 118 * ha; d[q * 4 + 1] = 16 * ha; d[q * 4 + 2] = 52 * ha; d[q * 4 + 3] = li > 1 ? 255 : 138 * Math.min(1, li);
+        if (e < 5) { ha = 0.12; li = e > 1.6 && e < 3.4 ? 0.4 : 0.1; } else li = Math.max(li, 0.22 * Math.exp(-(e - 5) / 3));
+        const an = ha > 1.4 ? 1 : 0; d[q * 4] = 118 * ha + 60 * an; d[q * 4 + 1] = 14 * ha; d[q * 4 + 2] = 50 * ha; d[q * 4 + 3] = 138 * Math.min(1, li);
       }
       yield;
     }
   }
-  function* daecher(d, w, h) {   // Türme und Decks von oben: Dachfläche, Lichtkante links oben, Schlagschatten, matte Fensterreihen
+  function* daecher(d, w, h) {   // Türme und Decks von oben: Dachfläche, Lichtkante links oben, Schlagschatten, matte Lichtbänder
     yield* tafeln();
     const r = zufall(99), setz = function (x, y, c, a) { const q = (((y % h) + h) % h * w + ((x % w) + w) % w) * 4, A = d[q + 3] / 255, n = a + A * (1 - a); if (n <= 0) return; for (let k = 0; k < 3; k++) d[q + k] = (c[k] * a + d[q + k] * A * (1 - a)) / n; d[q + 3] = n * 255; };
     for (let i = 0; i < w * h; i++) { d[i * 4] = 14; d[i * 4 + 2] = 6; }
@@ -232,7 +232,7 @@
         setz(x + i, y + j, [136 * k + 70 * li, 20 * k + 18 * li, 56 * k + 26 * li], 1);
       } }
       yield;
-      if (p > 0.35 && b > 16 && t > 16) for (let j = 5; j < t - 5; j += 5) for (let i = 5; i < b - 5; i++) if (r() < 0.36) setz(x + i, y + j, [255, 170, 80], 0.9);
+      if (p > 0.6 && b > 22 && t > 22) for (let j = 7; j < t - 7; j++) for (let i = 7; i < b - 7; i++) if (j % 9 < 6) setz(x + i, y + j, [150, 20, 46], 0.55);   // Lichtbänder
     };
     for (let n = 0; n < 24; n++) {
       const x = Math.floor(r() * w), y = Math.floor(r() * h), b = 16 + Math.floor(r() * r() * 74), t = 16 + Math.floor(r() * r() * 74), ho = 0.55 + 0.5 * r();
@@ -247,12 +247,12 @@
       schacht: { w: 256, h: 128, malen: jePunkt(function (u, v, o) {   // Wandring des Schachts: Rippen, Platten, glimmende Innenkante
         const p = u * 16, i = Math.floor(p), f = p - i, z = zufall(i * 13 + 5)(), rippe = st(0.1, 0.03, Math.min(f, 1 - f)), n = wolke(u * 4, v), stu = v < 0.45 ? 0.75 : 1;
         misch(o, [24, 4, 12], [150, 26, 56], (0.25 + 0.45 * z * stu + 0.3 * n) * (0.35 + 0.65 * v)); dazu(o, [110, 24, 44], 0.5 * rippe * v); mal(o, 1 - 0.6 * st(0.03, 0.005, Math.abs(v - 0.45)));
-        const g = st(0.13, 0.03, Math.abs(v - 0.1)) * (0.25 + 0.75 * st(0.45, 0.55, zufall(i * 7 + 2)() + 0.15)); dazu(o, [255, 110, 60], 0.95 * g);
+        const g = st(0.13, 0.03, Math.abs(v - 0.1)) * (0.25 + 0.75 * st(0.45, 0.55, zufall(i * 7 + 2)() + 0.15)); dazu(o, [230, 50, 70], 0.95 * g);
       }) }
     },
     szene: function (z, b) {
       const n = z.boss, k = z.weg, bu = z.w.buehne, licht = 1 - 0.93 * n, H = z.H;
-      b.kachel('stadt', 560, 560, -z.px * 8, z.t * 15, { hell: 1.05 - 0.25 * n, glut: [1.3 * licht, 0.3 * licht, 0.2 * licht], fenster: 1.4 * licht, dreh: -0.16, echo: 1.2, buehne: 1 });
+      b.kachel('stadt', 560, 560, -z.px * 8, z.t * 15, { hell: 1.05 - 0.25 * n, glut: [1.05 * licht, 0.13 * licht, 0.22 * licht], dreh: -0.16, echo: 1.2, buehne: 1 });
       if (!z.sparsam) b.kachel('dach', 700, 700, -z.px * 15 + 120, z.t * 22, { hell: 0.85 - 0.35 * n, echo: 1, alpha: 0.94, dreh: 0.31 });
       /* Schacht: fünf Ringe in wachsender Tiefe, jeder folgt dem Schiff etwas weniger */
       const na = Math.max(0, Math.min(1, (k - 0.32) / 0.5)), e = Math.max(na * na * (3 - 2 * na), n);
