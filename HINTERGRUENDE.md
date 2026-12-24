@@ -121,7 +121,7 @@ Inhalt: 1 Sammlung · 2 Bewertung · 3 Auswahl je Mission, Menü, Werkstatt, End
 
 ### 3.1 Die Reise
 
-Drei Akte. **Ankunft** (1–3): draußen, im Sturm, über der Festung – Weite wird enger. **Abstieg** (4–6): Zerstörung, Eingeweide, Nichts – es wird körperlich, dann bleibt die Farbe weg. **Die andere Seite** (7–10): Stille, zwei Hälften, rasende Flucht, das Werk hinter allem. In der Weltenuhr der Mission 10 kreisen die neun besuchten Welten als kleine Modelle; das erste ist der Ringplanet, mit dem alles begann.
+Drei Akte. **Ankunft** (1–3): draußen, im Sturm, über der Festung – Weite wird enger. **Abstieg** (4–6): Zerstörung, Eingeweide, Nichts – es wird körperlich, dann bleibt die Farbe weg. **Die andere Seite** (7–10): Stille, zwei Hälften, rasende Flucht, das Werk hinter allem. In der Weltenuhr der Mission 10 laufen Monde im Takt um eine junge Sonne.
 
 Damit die zehn sofort unterscheidbar sind, hat jede nicht nur eine Farbe, sondern auch einen **eigenen Bildaufbau** und eine **eigene Bewegung**:
 
@@ -160,8 +160,8 @@ Farben sind die **ungedämpften** Grundtöne; auf dem Bildschirm sinken sie unte
 | **6 Das Loch** | 1 Vorfeld: kleines Loch hoch am Himmel. 2 Torgang: doppelt so groß, Sterne biegen sich am Rand. 3 Schlussansturm: füllt die Breite. | Das Loch rückt hinter Erebos. Der rote Boss steht vor vollkommenem Schwarz; unter ihm kippt die Scheibe. | `#07060a` · `#c98a5a` · `#fff1d6` · `#000000` |
 | **7 Polarlichtsee** | 1 Treibeis: tiefer Horizont, viel Himmel. 2 Spiegelgasse: Horizont in der Mitte. 3 Kabinett: fast nur noch Spiegelbild. | Das Spiegelbild macht nicht mehr mit: Die Vorhänge oben stehen, die unten wehen weiter. In Phase 3 läuft ein Sprung durch das Eis. | `#081418` · `#2b6a66` · `#c9f5ea` · `#04090c` |
 | **8 Dämmerungsgrenze** | 1 Tagseite: ganz Glut, flirrende Bahnen. 2 Nachtseite: ganz Blau, Lichter und Wolkenlücken. 3 Dämmerung: geteilt; die Kulisse folgt der echten Spielgrenze. | Die Grenze läuft durch Janus hindurch. Zerbricht er, dreht sich der Lichtsaum um 20° schräg. | `#1a0903` / `#030718` · `#ff7a2a` / `#1e3f9a` · Saum `#ffc9a0` |
-| **9 Schwefelschlucht** | 1 Aufbruch: Hochebene, Schlucht weit unten. 2 Konvoi: Schlucht füllt die Mitte. 3 Durchbruch: Wände ganz nah, Staubfahnen. | Man taucht in die Schlucht: Dunkelheit in der Mitte, gelbe Kanten rasen außen. Vor jedem Satz des Fenris huscht ein weicher Schatten über den Grund. | `#141304` · `#5a5215` · `#b7a62a` · `#0a0a02` |
-| **10 Weltenuhr** | 1 Ringwerft: einzelne Räder am Rand. 2 Taktwerk: Räder greifen ineinander. 3 Kern: die ganze Uhr mit neun Welten. | Je Phase bleibt eine Bahn stehen und wird dunkel. Beim letzten Schlag stehen alle; nach dem Sieg läuft die Uhr rückwärts, und das Ringmodell leuchtet auf. | `#020f10` · `#123a3a` · `#d9a33a` · `#010707` |
+| **9 Schwefelschlucht** | Schneller Tiefflug über die Schlucht. Mit jeder Etappe rücken die abgestuften Wände näher. | Der Dampf steht dicht, die Schlucht liegt im Dunkeln. | `#14150b` · `#6a6c36` · `#b0ae72` · `#0a0b06` |
+| **10 Weltenuhr** | Staubscheibe um eine junge Sonne, schräg von der Seite. Sie wächst und richtet sich auf; Monde laufen in ihren Rillen. | Kronos steht in der Mitte der Scheibe, ihr Licht ist gedämpft. | `#04181d` · `#1f5662` · `#a69486` · `#020a0d` |
 
 `tint` in `js/data/levels.js` färbt weiterhin die Missionskarte und bleibt unverändert (er steckt im Fingerabdruck). Weltfarben stehen in der eigenen Tabelle (5.2).
 
@@ -178,9 +178,9 @@ Alles liest den Spielzustand nur; nichts wirkt zurück.
 
 ### 3.4 Menü, Werkstatt, Endlosmodus
 
-- **Menü:** die Welt der nächsten offenen Mission als ruhendes Bild, dunkler als im Flug. So sieht man, wohin es geht. Wer alles geschafft hat, sieht die Weltenuhr. Beim Betrachten des Menüs wird die Welt zugleich für den Start vorgerechnet.
-- **Hangar:** Halle in Schiefer (`#0a0f1a`, `#24324a`) mit einem großen Tor; durch den Spalt sieht man dieselbe Welt.
-- **Werkstatt:** keine Kulisse hinter den Bauteilen, die Ansicht ist dicht genug. Höchstens ein stehender Verlauf mit feinem Lochblech, dunkler als jede Kachel. Farbe der aktuellen Welt nur als schmaler Schein am oberen Rand.
+- **Menü, Kampagne, Hangar, Optionen, Station:** die Welt der nächsten offenen Mission als Standbild, dunkler als im Flug (Deckkraft je Ansicht in css/ambiente.css). So sieht man, wohin es geht. Es wird einmal gezeichnet, sobald die Welt vorgerechnet ist (js/ui/ambiente.js), und kostet danach nichts. Text hat an der hellsten Stelle mindestens 4,5 : 1 (Selbsttest). Ohne WebGL bleibt der einfache Verlauf.
+- **Halle des Docks:** durch das Tor hinter dem Schiff sieht man dieselbe Welt.
+- **Werkstatt:** keine Kulisse hinter den Bauteilen, die Ansicht ist dicht genug. Stehendes feines Lochblech, dunkler als jede Kachel, und ein schmaler Schein in der Farbe der Welt am oberen Rand.
 - **Endlosmodus:** nur Welten abgeschlossener Missionen. Jede kann abgewandelt werden: gespiegelt, kopfüber (34), Farbton um höchstens ±15° verschoben, zufälliger Reiseabschnitt. Mit der Tiefe des Laufs sinkt die Sättigung, bis alle zehn Etappen das Loch wartet. Besiegte Bosse können als mattes Sternbild auftauchen (33). Größere Farbdrehungen verbieten sich, sonst verschwimmen die Welten.
 
 ## 4. Skizzen und Urteil

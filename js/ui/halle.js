@@ -26,6 +26,7 @@
     x.save(); x.beginPath(); [[-1, 1], [-1, 0.25], [-0.72, 0], [0.72, 0], [1, 0.25], [1, 1]].forEach(function (p) { x.lineTo(m + p[0] * tor, hz * (0.06 + 0.94 * p[1])); }); x.closePath();
     x.save(); x.clip(); g = x.createLinearGradient(0, 0, 0, hz); g.addColorStop(0, '#02030a'); g.addColorStop(1, '#152a5e'); x.fillStyle = g; x.fillRect(0, 0, w, hz);
     for (let i = 0; i < 46; i++) { x.fillStyle = 'rgba(210,230,255,' + (0.25 + (i * 37 % 60) / 100) + ')'; const s = i % 7 ? 1 : 1.8; x.fillRect(m - tor + (i * 113 % 200) / 100 * tor, (i * 71 % 100) / 100 * hz, s, s); }
+    if (UI.ambiente && UI.ambiente.bild) { const q = UI.ambiente.bild, b = tor * 2.1, e = b * q.height / q.width; x.globalAlpha = 0.95; x.drawImage(q, m - b / 2, Math.min(0, (hz - e) * 0.3), b, e); x.globalAlpha = 1; }   // die Welt der nächsten Mission
     x.restore(); x.strokeStyle = 'rgba(110,170,255,.45)'; x.lineWidth = 2; x.stroke(); x.restore();
     for (let s = -1; s < 2; s += 2) for (let i = 0; i < 4; i++) {   // Pfeiler, nach vorn größer
       const q = 0.36 + i * i * 0.075 + i * 0.04, px = m + s * w * q, b = 5 + i * 5, y1 = hz + (h - hz) * (0.05 + i * i * 0.1);
@@ -51,7 +52,7 @@
     return c;
   }
   Q.kulisse = function (c, w, h, boden, col) {
-    const id = [w, h, Math.round(boden), col].join();
+    const id = [w, h, Math.round(boden), col, UI.ambiente ? UI.ambiente.id : ''].join();
     if (id !== was) { was = id; bild = malen(w, h, boden, col); }
     c.drawImage(bild, 0, 0, w, h);
   };
