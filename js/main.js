@@ -37,6 +37,7 @@
                             ein Bild in Echtzeit davor; mit gleichem seed und gleicher Fenstergröße liefert er denselben Seitentitel.
          ?selftest=1        prüft die Inventar-Regeln und schreibt das Ergebnis samt Zahl der Prüfungen in den Seitentitel,
                             dahinter „· FP" und den Fingerabdruck der Waffen- und Schiffswerte (acht Hex-Zeichen)
+                            ?selftest=nur:ansage nur dieser Block, ?selftest=ohne:ansage,welten,blatt alles andere (so teilt tools/pruefen.ps1 auf)
          ?audiotest=1       prüft den Ton (jeder Klang einmal, alle Musikstimmungen, Ansturm) und schreibt das Ergebnis in den Seitentitel;
                             mit Ton zugleich ein Vorhörlauf. Zusammen mit ?test=… hängt es nach knapp einer Sekunde (?audiotest=4000: nach 4 s) die Ton-Zähler an den Seitentitel.
          Effekte (nur mit ?test=…):
@@ -61,7 +62,7 @@
     const s = SP.save;
     const key = function (t) { const p = t.split(':'), q2 = SP.parseKey(p[0] + ':' + (p[1] || 1) + ':' + (p[2] || 0) + ':' + (p[3] || 0) + (p[4] || p[5] ? ':' + (p[4] || '') : '') + (p[5] ? ':' + p[5] : '')); return q2 ? SP.keyOf(q2) : null; };
 
-    if (q.get('selftest')) { document.title = 'SELFTEST ' + selftest() + ' · FP ' + fingerprint(); return; }
+    if (q.get('selftest')) { document.title = 'SELFTEST ' + selftest(q.get('selftest')) + ' · FP ' + fingerprint(); return; }
     if (q.get('audiotest') && q.get('test') === null) { audiotest(); return; }
     if (q.get('credits')) s.credits = +q.get('credits');
     if (q.get('wing')) s.wing = Math.min(SP.WING_MAX, +q.get('wing') || 0);
@@ -185,11 +186,20 @@
   /* Prüft Verschmelzen, Teilen, Fusion und Zerlegen an einem leeren Inventar, dazu Waffenplätze, Upgrades,
      kostenlose Fusion, die Handlungen (SP.act), das Attribut Wendigkeit (auch im Flug) und das Laden fremder oder unlesbarer
      Daten. Die Zahl der Prüfungen wird mitgezählt. */
-  function selftest() {
+  function selftest(teil) {
     let s = SP.save, count = 0;
     const LOHN = SP.FIND_LOHN; SP.FIND_LOHN = 0;   // Entdeckerlohn aus, damit die Preisprüfungen glatt rechnen; geprüft wird er in js/tests/etappen.js
     const fails = [];
     const ok = function (name, cond) { count++; if (!cond) fails.push(name); };
+    /* Teilläufe: „nur:a,b" rechnet nur die so benannten Blöcke aus js/tests, „ohne:a,b" alles andere; zusammen dieselben Prüfungen wie „1" */
+    const wahl = /^(nur|ohne):(.+)$/.exec(teil || ''), namen = wahl ? wahl[2].split(',') : [];
+    const near = function (a, b) { return Math.abs(a - b) < 1e-9; };
+    const tap = function (q) { const b = document.querySelector(q), frei = !!b && !b.disabled; if (frei) b.click(); return frei; };   // vorher lesen: der Knopf bleibt beim Neuzeichnen stehen und kann danach gesperrt sein
+    const ergebnis = function () { return fails.length ? 'FEHLER (' + fails.length + ' von ' + count + '): ' + fails.join(' | ') : 'OK (' + count + ' Prüfungen)'; };
+    const bloecke = function () { (SP.selftests || []).forEach(function (t) { if (!wahl || (namen.indexOf(t.name) >= 0) === (wahl[1] === 'nur')) t({ ok: ok, near: near, tap: tap, lohn: LOHN }); }); };
+    const fremd = namen.filter(function (x) { return !(SP.selftests || []).some(function (t) { return t.name === x; }); });
+    if (fremd.length) return 'FEHLER: unbekannter Block ' + fremd.join(', ');
+    if (wahl && wahl[1] === 'nur') { bloecke(); return ergebnis(); }
     const n = function (k) { return SP.invCount(k); };
     s.inv = {}; s.slots = s.slots.map(function () { return null; });
     SP.invAdd('gewehr', 1, 8);
@@ -222,7 +232,6 @@
     s.ships.vanguard.attrs.shield = SP.ATTR_PTS;
     const sh = function (n, l) { SP.devFit('vanguard', { shield: n }, l); return SP.shipStats('vanguard').shield / (SP.SHIPS.vanguard.shield + (n ? SP.ITEMS.kapgen.x : 0)); };
     const s0 = sh(0), s1 = sh(1), s2 = sh(1, 2);
-    const near = function (a, b) { return Math.abs(a - b) < 1e-9; };
     ok('Gerätestufe verstärkt Attribut', near(s0, 1.08) && near(s1, 1 + 0.08 * (1 + SP.ITEMS.kapgen.y)) && near(s2, 1 + 0.08 * (1 + SP.ITEMS.kapgen.y + SP.ITEMS.kapgen.yl)));
     ok('Waffenkühler-Stufen', near(SP.wcoolCut(0), 0) && near(SP.wcoolCut(1), 0.4) && near(SP.wcoolCut(4), 0.7));
     /* Waffen-Upgrades */
@@ -258,7 +267,6 @@
       return Object.keys(used).every(function (k) { return used[k] <= n(k); });
     };
     const press = function (act, arg) { const b = document.createElement('button'); b.dataset.act = act; b.dataset.arg = arg; b.hidden = true; document.body.appendChild(b); b.click(); b.remove(); };
-    const tap = function (q) { const b = document.querySelector(q), frei = !!b && !b.disabled; if (frei) b.click(); return frei; };   // vorher lesen: der Knopf bleibt beim Neuzeichnen stehen und kann danach gesperrt sein
     Object.keys(SP.SHIPS).forEach(function (id) {   // alle Schiffe anlegen, Co-Pilot-Sitz wo möglich
       if (!s.ships[id]) SP.newShip(id);
       SP.devFit(id, { copilot: 1 });
@@ -1167,9 +1175,9 @@ s.recipes = {}; s.offer = []; SP.recipeList().filter(function (id) { return !SP.
     SP.resetSave();
     ok('E neuer Spielstand: Startkapital 3 000, ohne Umrechnung', SP.save.credits === 3000 && SP.START_CREDITS === 3000 && SP.save.eco === SP.ECO.v && (SP.resetSave(), SP.save.credits === 3000));
     s = SP.save;
-    (SP.selftests || []).forEach(function (t) { t({ ok: ok, near: near, tap: tap, lohn: LOHN }); });   // Prüfungen aus js/tests/*
+    bloecke();   // Prüfungen aus js/tests/*
 
     SP.fx.deaths.check(ok);
-    return fails.length ? 'FEHLER (' + fails.length + ' von ' + count + '): ' + fails.join(' | ') : 'OK (' + count + ' Prüfungen)';
+    return ergebnis();
   }
 })();

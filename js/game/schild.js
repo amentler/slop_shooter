@@ -39,7 +39,7 @@
     treffer(e, A.dring);
     if (A.dring) return d;
     const v = Math.min(e.sch, d * A.brech);
-    e.sch -= v; e.schAcc += v; e.schKraft = A.brech > 1; SP.audio.play('prallSchild');
+    e.sch -= v; if (S.ber) sys.mSchild(e, v); e.schAcc += v; e.schKraft = A.brech > 1; SP.audio.play('prallSchild');
     if (e.sch <= 1e-6) bruch(e);
     return 0;
   };

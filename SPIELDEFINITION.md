@@ -55,7 +55,7 @@ Die Kürzel W1 bis W6 kommen in drei Dateien vor. Deshalb wird immer die Datei m
 - [V] Eigene Canvas-2D-Engine. Falls die Leistung auf Handys nicht reicht, wird das Zeichnen auf WebGL (z. B. PixiJS) umgestellt.
 - [V] Kein Build-Schritt. Das Spiel läuft vom Server und direkt aus der Datei (`file://`).
 - [V] Lokaler Webserver `serve.ps1` (reines PowerShell), weil weder Node.js noch Python installiert sind.
-- [A] Spielstand im Browser (`localStorage`), automatisch gespeichert; zusätzlich Export und Import als Text oder Datei für den Gerätewechsel. Beide Fassungen enthalten zusätzlich die letzten Versuche (höchstens 40 und 20 000 Zeichen), damit wir das Austarieren am echten Spiel prüfen können.
+- [A] Spielstand im Browser (`localStorage`), automatisch gespeichert; zusätzlich Export und Import als Text oder Datei für den Gerätewechsel. Beide Fassungen enthalten zusätzlich die letzten Versuche (höchstens 20 und 60 000 Zeichen), damit wir das Austarieren am echten Spiel prüfen können.
 - [V] Das Spiel schreibt jeden Versuch still mit: Mission, Etappe, Ausgang, Dauer, Schiff und Ausrüstung, Treffer mit Verursachern, Überhitzung, Energie, Bosskampf, Geld. Nur örtlich, getrennt vom Spielstand, ohne Uhrzeit und Angaben zur Person; gesendet wird nichts.
 - [V] Spielstände älterer Fassungen werden beim Laden und beim Import umgerechnet. Der Speicherort aus der Zeit vor der Umbenennung wird weiter gelesen.
 - [V] Ein unlesbarer Spielstand wird aufgehoben, bevor ein neuer entsteht; das Menü „Optionen" weist darauf hin.
@@ -285,12 +285,12 @@ Zwischengegner sind nicht gebaut.
 
 | Boss | Mission | Leben | Credits | Ablauf |
 |---|---|---|---|---|
-| Goliath | 1 | 900 | 2 700 | [A] schwerer Kreuzer mit Streufeuer; [V] drei Phasen; zwei Drehtürme, Breitseite mit angezeigter Lücke, Kanone im Bug |
-| Hydra | 2 | 1 900 | 4 500 | [A] schneller Kommandant mit Zielprojektilen; [V] drei Köpfe mit eigenen Waffen und Biss auf markierter Bahn; je Phase platzt ein Kopf |
-| Leviathan | 3 | 3 400 | 7 200 | [A] mehrphasig, Sperrfeuer; [V] gegliederter Wal, dessen Leib den Raum versperrt; Sonarringe mit Lücke und Maulstrahl |
-| Arachne | 4 | 4 800 | 12 150 | [V] huschende Spinne; spannt heiße Fäden zwischen zerstörbaren Knoten, zielt mit dem Scharfschützengewehr |
-| Matriarchin | 5 | 5 400 | 20 250 | [V] Blütenkelch, geschlossen unverwundbar; verliert je Phase zwei Blätter und kann in Phase 3 nicht mehr schließen |
-| Erebos | 6 | 9 000 | 33 300 | [V] Kern in drei drehenden Ringen; vier Phasen mit angekündigten Lanzen durch die Ringlücken, Spiralen, Geschosswänden und Nova |
+| Goliath | 1 | 4 700 | 2 700 | [A] schwerer Kreuzer mit Streufeuer; [V] drei Phasen; zwei Drehtürme, Breitseite mit angezeigter Lücke, Kanone im Bug |
+| Hydra | 2 | 6 800 | 4 500 | [A] schneller Kommandant mit Zielprojektilen; [V] drei Köpfe mit eigenen Waffen und Biss auf markierter Bahn; je Phase platzt ein Kopf |
+| Leviathan | 3 | 11 000 | 7 200 | [A] mehrphasig, Sperrfeuer; [V] gegliederter Wal, dessen Leib den Raum versperrt; Sonarringe mit Lücke und Maulstrahl |
+| Arachne | 4 | 12 000 | 12 150 | [V] huschende Spinne; spannt heiße Fäden zwischen zerstörbaren Knoten, zielt mit dem Scharfschützengewehr |
+| Matriarchin | 5 | 29 000 | 20 250 | [V] Blütenkelch, geschlossen unverwundbar; verliert je Phase zwei Blätter und kann in Phase 3 nicht mehr schließen |
+| Erebos | 6 | 41 600 | 33 300 | [V] Kern in drei drehenden Ringen; vier Phasen mit angekündigten Lanzen durch die Ringlücken, Spiralen, Geschosswänden und Nova. [A] Er hat einen Schild. [V] Eine Korona steht zu Beginn und kehrt zu Beginn der Phasen 2 und 4 zurück, nie von selbst. Bricht sie, ist er 5 s angeschlagen: Er nimmt 40 % mehr Schaden und beginnt 1,2 s lang keinen neuen Angriff. Dafür hat er 20 % weniger Leben, der Kampf dauert mit normalen Waffen gleich lang, mit Laser und Railgun kürzer. Bis die Mission geschafft ist, erscheint einmal je Sitzung der Hinweis „Schild: Laser brechen ihn, Railguns durchdringen ihn“ |
 
 ### Gelände
 
@@ -744,7 +744,8 @@ Aufteilung für Handy, Tablet und PC sowie die weitere Bedienung: `WERKSTATT.md`
 - [A] Ein Schiff frei zusammenstellen und damit in eine beliebige Mission starten. [V] Wählbar sind Schiff, Waffen je Platz mit Stufe, Feuerrate, Krit und Kühler, Geräte, Ausbau, Wingmen; Schnellwahl „Alles leer", „Mittel", „Voll" und „Mein Schiff". Hitze gegen Kühlung und Energie stehen immer im Bild.
 - [V] Start in jeder Etappe jeder Mission oder direkt beim Wächter bzw. Boss. Danach zurück in den Prüfstand; die letzten acht Zusammenstellungen bleiben, jede lässt sich als Text weitergeben.
 - [V] Streng getrennt vom Spielstand: kein Geld, keine Beute, kein Fortschritt, auch nicht bei Absturz oder Neuladen. Im Bericht sind solche Flüge als Prüfstand vermerkt.
-- [V] Szenarien: Über den Prüfstand sind die 30 Prüfszenarien erreichbar, als ganze Mission oder nur die Bossetappe. Nach jedem Flug drei Knöpfe „zu leicht“, „genau richtig“, „zu schwer“; ein Tipp führt zum nächsten Szenario. Die Liste zeigt die eigenen Urteile; sie stehen samt Flugbericht im Exporttext.
+- [V] Szenarien: Über den Prüfstand sind die 30 Prüfszenarien erreichbar, als ganze Mission oder nur die Bossetappe. Nach jedem Flug stehen oben zehn Kennzahlen, darunter ein Gesamturteil („zu leicht“, „genau richtig“, „zu schwer“), freiwillig einzelne Urteile zu Gegnern, Boss und Geld, ein Notizfeld und aufklappbar alle Messwerte; ein Tipp führt zum nächsten Szenario. Die Liste zeigt die eigenen Urteile; sie stehen auch im Exporttext.
+- [A] Flugbericht, 24.12.2026: „Da müssten mehr Metriken drinstehen. Es fehlt eine Möglichkeit, dir die Metriken rüberzukopieren. Dauer, gesamter verursachter Schaden, gesammeltes Geld, gesammelte Upgrades, zerstörte Gegner, Dauer für Endgegner. Und weitere Metriken. Werde kreativ. Lieber zu viele Daten sammeln. Alles dokumentieren, auch Waffen, Schiff. Falls das Szenario mal geändert wird. Parameter des Szenarios, der Welt und Ausstattung, Preis der Ausstattung.“ [V] „Bericht kopieren“ (und „Teilen“, wo das Gerät es kann) nach jedem Szenario, „Alle Berichte kopieren“ in der Liste, je Szenario der letzte Flug. Der Text enthält Szenario mit Prüfsumme, Welt, Ausrüstung samt heutigen Neupreisen, Gerät, Messwerte je Abschnitt (Wellen, Wächter, Boss), Urteile und Notiz, sonst nichts über die Person. Nach Flügen der Kampagne gibt es den Knopf nur im Entwicklermodus. Gespeichert werden dort die letzten 20 Flüge, Verlauf und Ausrüstung im Einzelnen nur beim letzten. Das Mitschreiben ändert am Flug nichts.
 
 ### Testgelände
 
