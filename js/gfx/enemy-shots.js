@@ -5,7 +5,7 @@
    Angriffe mit Wirkung (Feld hit) tragen ein Zeichen in eigener Farbe (EFFECT): stoßend · betäubend · festhaltend. */
 (function () {
   'use strict';
-  const SP = window.SP, gfx = SP.gfx, art = gfx.art, TAU = Math.PI * 2, FOE = '#ff2e5e', DARK = '#03040b';
+  const SP = window.SP, gfx = SP.gfx, art = gfx.art, V = gfx.view, TAU = Math.PI * 2, FOE = '#ff2e5e', DARK = '#03040b';
   const EFFECT = gfx.EFFECT = { push: '#ffffff', stun: '#fff04d', root: '#7fe9ff' };
   const effectOf = function (h) { return !h ? null : h.root ? 'root' : h.stun ? 'stun' : h.push ? 'push' : null; };
 
@@ -42,17 +42,19 @@
   }
   gfx.drawEnemyShots = function (c, t) {
     const S = SP.game.S;
+    const least = SP.SIZE.min.foeShot / V.cssScale / 11.9;   // Mindestgröße am Gerät (Kugel: 11,9 Einheiten Durchmesser bei Radius 4,5)
     c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
     for (const b of S.eb) {
       if (b.arm) continue;
-      const look = b.look || (b.color === '#ff3d6e' ? 'kugel' : 'pfeil'), k = b.r / 4.5;
+      const look = b.look || (b.color === '#ff3d6e' ? 'kugel' : 'pfeil'), k = Math.max(least, b.r / 4.5);
       art.put(c, shotPart(look, b.color), b.x, b.y, look === 'schwer' ? t * 5 + b.x * 0.05 : look === 'ring' || look === 'kugel' ? 0 : Math.atan2(b.vy, b.vx), k, k, 0);
+      gfx.leucht.loch(b.x, b.y, 10.5 * k);   // Loch in der Leuchtschicht in der gezeichneten Größe: vor Feuer und Blitz lesbar
     }
     /* Geschosse aus Spielerwaffen */
     c.fillStyle = DARK;
     for (const b of S.eb) if (b.arm && b.form !== 'flame') { c.globalAlpha = 0.6; c.beginPath(); c.arc(b.x, b.y, b.r + 5, 0, TAU); c.fill(); }
     c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
-    for (const b of S.eb) if (b.arm) gfx.drawShot(c, b, t);
+    for (const b of S.eb) if (b.arm) { gfx.drawShot(c, b, t); gfx.leucht.loch(b.x, b.y, b.r + (b.form === 'flame' ? 6 : 9)); }
     c.globalCompositeOperation = 'source-over';
     for (const b of S.eb) if (b.arm) {
       if (b.form === 'flame') { const k = b.life / b.max; c.globalAlpha = 0.8 * k; c.strokeStyle = FOE; c.lineWidth = 1.4; c.beginPath(); c.arc(b.x, b.y, b.r + 1, 0, TAU); c.stroke(); continue; }
@@ -70,7 +72,9 @@
     for (let i = 1; i < n; i++) { const o = amp * Math.sin(i * 12.9 + Math.floor(t * 24) * 7.7) * (i % 2 ? 1 : -1), d = b.len * i / n; c.lineTo(b.x + ux * d - uy * o, b.y + uy * d + ux * o); }
     c.lineTo(b.x + ux * b.len, b.y + uy * b.len); c.stroke();
   }
+  /* Liegt wie die Ankündigungen über allen Effekten: in der Leuchtschicht zuletzt und deckend (ohne WebGL zuletzt auf c). */
   gfx.drawEnemyBeams = function (c, t) {
+    c = gfx.leucht.stift(c);
     const S = SP.game.S;
     for (const b of S.ebeams) {
       const on = SP.game.sys.beamHot(b), k = Math.min(1, b.t / b.warn), ef = effectOf(b.hit);
@@ -125,9 +129,19 @@
     return key;
   }
   gfx.drawArm = function (c, e, t) {
-    const m = e.arm, z = e.elite ? 1.25 : e.def.r < SP.ARMS.big ? 0.8 : 1.05, x = e.x + m.mx, y = e.y + m.my;
-    art.put(c, gunPart(m.w), x, y, m.a, z, z, 0);
-    if (!(m.k > 0)) return;
+    const m = e.arm, z = armZ(e);
+    art.put(c, gunPart(m.w), e.x + m.mx, e.y + m.my, m.a, z, z, 0);
+  };
+  function armZ(e) { return (e.elite ? 1.25 : e.def.r < SP.ARMS.big ? 0.8 : 1.05) * SP.SIZE.foe; }
+  /* Ankündigungen aller ladenden Gegnerwaffen: eigener Durchgang über den Effekten (render.js). Größe bleibt: Lesbarkeit. */
+  gfx.drawArmTells = function (c, t) {
+    c = gfx.leucht.stift(c);
+    c.globalCompositeOperation = 'source-over'; c.lineCap = 'butt';
+    for (const e of SP.game.S.enemies) if (!e.boss && e.arm && e.arm.k > 0 && e.y > -140) tell(c, e, t);
+    c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
+  };
+  function tell(c, e, t) {
+    const m = e.arm, z = armZ(e), x = e.x + m.mx, y = e.y + m.my;
     const mx = x + Math.cos(m.a) * 17 * z, my = y + Math.sin(m.a) * 17 * z, k = m.k, r = (m.kind === 'charge' ? 7 : 4) + 9 * k, ef = effectOf(m.hit);   // Ankündigung: Mündung lädt auf, Funken strömen ein
     art.glow(c, mx, my, r, m.w.color, 0.9); art.glow(c, mx, my, r * 0.45, '#ffffff', k);
     if (ef) mark(c, ef, mx, my, 5 + 5 * k, m.a, t);
@@ -139,6 +153,6 @@
       for (let q = -1; q <= 1; q += 2) { c.moveTo(mx, my); c.lineTo(mx + Math.cos(m.a + s * q) * L, my + Math.sin(m.a + s * q) * L); }
       c.stroke(); c.setLineDash([]); c.globalAlpha = 1;
     }
-  };
+  }
   gfx.drawEffectMark = mark;
 })();

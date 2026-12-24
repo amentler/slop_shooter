@@ -14,7 +14,7 @@
   /* Gibt e die Waffe key (id:stufe). Eigenes Feuer des Typs entfällt dann. */
   function arm(e, key) {
     e.arm = armOf(key); e.arm.t = A.every[e.arm.kind] * rand(0.25, 0.7);
-    const m = A.mount[e.type] || [0, e.r * 0.5]; e.arm.mx = m[0]; e.arm.my = m[1];
+    const m = A.mount[e.type] || [0, e.def.r * 0.5]; e.arm.mx = m[0] * e.z; e.arm.my = m[1] * e.z;
     return e;
   }
   /* Bewaffnung nach der Tabelle der Mission (SP.ARMS.carry); ein Elitegegner trägt immer etwas. */
@@ -24,7 +24,7 @@
     if (row && (elite || SP.rng() < row[0])) arm(e, row[1 + Math.floor(SP.rng() * (row.length - 1))]);
     return e;
   }
-  function makeElite(e) { const E = A.elite; e.elite = true; e.r *= E.size; e.hp = e.maxhp = e.hp * E.hp; return e; }
+  function makeElite(e) { const E = A.elite; e.elite = true; e.r *= E.size; e.R *= E.size; e.z *= E.size; e.hp = e.maxhp = e.hp * E.hp; return e; }
   /* Wirkung der Waffe w auf das Schiff (Feld hit: { push, stun, root }), nach Waffe oder Zutat; ohne Eintrag keine. */
   function hitOf(w) { const H = A.hit; if (SP.has(H, w.id)) return H[w.id]; for (const b in w.tg) if (SP.has(H, b)) return H[b]; return undefined; }
   const dmgOf = function (w, kind) { return A.dmg[kind === 'aim' ? 'bullet' : kind] * (1 + A.perLvl * (w.lvl - 1)); };
@@ -90,14 +90,14 @@
     const aim = e.type === 'geschuetz' ? e.ang : sys.aimFrom(m.x, m.y);
     if (m.n > 0) {   // laufende Salve
       m.nt -= dt;
-      if (m.nt <= 0) { m.n--; m.nt = m.gap; salvo(m.w, m.x + Math.cos(m.a) * 10, m.y + Math.sin(m.a) * 10, m.a, m.o); free(e); }
+      if (m.nt <= 0) { m.n--; m.nt = m.gap; salvo(m.w, m.x + Math.cos(m.a) * 10 * e.z, m.y + Math.sin(m.a) * 10 * e.z, m.a, m.o); free(e); }
       return;
     }
     if (m.k === 0) {
       m.t -= dt; if (!p.dead) m.a = turn(m.a, aim, 3 * dt);
       if (m.t > 0 || e.block || S.test || p.dead || e.y < 14 || e.y > V.H * 0.62 || S.over) return;
       m.k = 0.001;
-      const q = e.def.solid ? 26 : 14;   // Geschütz: Strahl beginnt außerhalb des Sockels
+      const q = (e.def.solid ? 26 : 14) * e.z;   // Geschütz: Strahl beginnt außerhalb des Sockels
       if (m.kind === 'beam') beams(e, m.w, function () { return [m.x + Math.cos(m.a) * q, m.y + Math.sin(m.a) * q, m.a]; });
       return;
     }

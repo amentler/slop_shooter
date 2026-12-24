@@ -143,7 +143,7 @@
 
   /* Jeder Seitenwechsel und jeder Missionsstart beendet Probeschuss und Schießstand. */
   const begin = SP.game.start;
-  SP.game.start = function (i) { Z.close(); return begin(i); };
+  SP.game.start = function () { Z.close(); return begin.apply(this, arguments); };
   const show = UI.show;
   UI.show = function (v) { Z.close(); played = ''; show(v); };
 
