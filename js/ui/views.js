@@ -67,8 +67,8 @@
         '<p class="dim">Text und Datei enthalten auch deine letzten Flüge (Ausrüstung, Treffer, Hitze, Energie) als Hilfe fürs Austarieren. Das Spiel sendet nichts; weiter gibst nur du sie.</p>' +
         '<div class="btns">' + btn('copy', '', 'Text kopieren', 'pri') + btn('export', '', 'Als Datei speichern') + '</div>' +
         '<textarea id="save-text" spellcheck="false" placeholder="Spielstand-Text hier einfügen …"></textarea>' +
-        '<div class="btns">' + btn('importText', '', 'Text importieren') + '<label class="btn">Datei importieren<input type="file" id="save-file" accept=".json,application/json" hidden></label></div>' +
-        '<details class="opt-weg"><summary>Spielstand löschen …</summary><p>Löscht Credits, Schiffe, Waffen, Kampagnenfortschritt und aufgezeichnete Flüge.</p>' + btn('reset', '', 'Spielstand löschen', 'danger') + '</details></div>' +
+        '<div class="btns">' + btn('importText', '', 'Text importieren') + '<label class="btn">Datei importieren<input type="file" id="save-file" accept=".json,application/json" hidden></label></div><div id="save-frage" role="alert"></div>' +
+        '<details class="opt-weg"><summary>Spielstand löschen …</summary><p>Löscht Credits, Schiffe, Waffen, Kampagnenfortschritt, Endlosläufe und aufgezeichnete Flüge.</p>' + btn('reset', '', 'Spielstand löschen', 'danger') + '</details></div>' +
         '<div class="card opt-dev"><h3>Entwickler</h3><div class="btns">' + btn('devMode', '', 'Entwicklermodus: ' + (s.dev ? 'an' : 'aus')) + (SP.dev() ? btn('nav', 'pruefstand', 'Prüfstand öffnen') : '') + '</div>' +
         '<p class="dim">Zeigt Hilfen zum Ausprobieren: im Rezeptbuch alle Rezepte mit direktem Bauen, im Hauptmenü das Testgelände und den Prüfstand (freies Schiff in jeder Mission, ohne Wirkung auf den Spielstand). Zum Spielen ausgeschaltet lassen.' +
         (SP.devForce !== null ? ' <span class="warn">Gerade durch die Adresszeile (?dev=) ' + (SP.devForce ? 'ein' : 'aus') + 'geschaltet.</span>' : '') + '</p></div>';
@@ -128,6 +128,8 @@
       else toast('Text markiert – bitte manuell kopieren');
     },
     importText: function () { doImport($('save-text').value); },
+    importJa: function () { const t = wartend; wartend = ''; $('save-frage').innerHTML = ''; doImport(t, true); },
+    importNein: function () { wartend = ''; $('save-frage').innerHTML = ''; },
     showBroken: function () { const t = $('save-text'), b = SP.brokenSave(); if (b !== null) { t.value = b; t.select(); toast('Alter Inhalt steht im Textfeld'); } },
     dropBroken: function (arg, el) {
       if (el.dataset.sure) { SP.act.dropBrokenSave(); toast('Alter Inhalt verworfen'); return; }
@@ -150,8 +152,17 @@
       setTimeout(function () { if (el.isConnected) { delete el.dataset.sure; el.textContent = 'Spielstand löschen'; } }, 6000);
     }
   });
-  function doImport(text) {
+  /* Ein Import ersetzt auch offene Läufe des Endlosmodus: dann erst die Rückfrage mit dem Export davor (sicher = bestätigt) */
+  let wartend = '';
+  function doImport(text, sicher) {
     if (!text || !text.trim()) { toast('Kein Spielstand-Text vorhanden'); return; }
+    const weg = sicher ? '' : UI.importVerlust(text), frage = $('save-frage');
+    if (weg && frage) {
+      wartend = text;
+      frage.innerHTML = '<p class="warn">Offener Endloslauf: ' + weg + '</p><div class="btns">' + btn('export', '', 'Vorher als Datei speichern') + btn('importJa', '', 'Trotzdem importieren', 'danger') + btn('importNein', '', 'Abbrechen') + '</div>';
+      frage.scrollIntoView({ block: 'nearest' });
+      return;
+    }
     if (SP.act.importSave(text).ok) toast('Spielstand importiert');
     else { toast('Ungültiger Spielstand'); SP.audio.play('error'); }
   }

@@ -52,7 +52,8 @@
     /* Freischaltung und Kauf */
     s = wipe(); s.credits = 1e6; const r1 = act.buyShip('falke'), c1 = s.credits;
     [0, 1, 2].forEach(function (i) { s.completed[SP.LEVELS[i].id] = true; });
-    const r2 = act.buyShip('falke');
+    s.ships.vanguard.attrs.hull = 5 * SP.ATTR_PTS; s.ships.vanguard.attrs.cool = SP.ATTR_PTS; const r2 = act.buyShip('falke'), sa = s.ships.falke.attrs;
+    ok('S Neues Schiff startet mit der Hälfte der Attributstufen, aufgerundet; das alte behält alles', sa.hull === Math.ceil(5 * SP.KAUF_ATTR) * SP.ATTR_PTS && sa.cool === SP.ATTR_PTS && sa.shield === 0 && s.ships.vanguard.attrs.hull === 5 * SP.ATTR_PTS);
     ok('S Freischaltung: vor drei geschafften Missionen gesperrt und kostenlos abgelehnt, danach kaufbar', r1.why === 'locked' && c1 === 1e6 && r2.ok && s.credits === 1e6 - D.falke.price && s.ship === 'falke' && SP.shipLock('falke') === 0);
 
     /* Spielstand: Grundausstattung, Waffen bleiben beim Wechsel, Laden ohne Verlust */

@@ -10,7 +10,7 @@
   R.keys = function () {
     const order = SP.weaponIds();
     return Object.keys(SP.save.inv).map(function (k) { return { k: k, p: SP.parseKey(k), neu: SP.newRank(k) }; }).sort(function (a, b) {
-      return (a.neu < 0 ? 99 : a.neu) - (b.neu < 0 ? 99 : b.neu) || order.indexOf(a.p.id) - order.indexOf(b.p.id) || b.p.lvl - a.p.lvl || (b.p.rate + b.p.crit) - (a.p.rate + a.p.crit);
+      return (a.neu < 0 ? 99 : a.neu) - (b.neu < 0 ? 99 : b.neu) || order.indexOf(a.p.id) - order.indexOf(b.p.id) || b.p.lvl - a.p.lvl || b.p.v - a.p.v || (b.p.rate + b.p.crit) - (a.p.rate + a.p.crit);
     }).map(function (x) { return x.k; });
   };
   R.neu = function (k) { return SP.newRank(k) >= 0 ? '<span class="t-neu">Neu</span>' : ''; };
@@ -27,7 +27,7 @@
       keys.map(function (k) {
         const p = SP.parseKey(k), d = SP.MODULES[p.id], n = SP.freeCount(k), fremd = SP.spareCount(k) < n ? SP.otherShips(k).join(', ') : '', only = comb && comb.k === k && s.inv[k] < 2, hint = comb ? only ? 'liegt auf' : R.hint(comb.k, k) : '';
         return '<button class="tile' + (sel === 'w|' + k && selSlot < 0 ? ' sel' : '') + (fremd ? ' eq' : '') + (comb ? ' shop' + (only ? ' none mh' : hint ? ' mh' : '') : '') + '" style="--tint:' + esc(d.color) + ';--l:' + p.lvl + '" data-act="selW" data-arg="' + esc(k) + '" data-drag="w|' + esc(k) + '" data-drop="w|' + esc(k) + '" title="' + esc(d.name) + (fremd ? ' – auch eingebaut in ' + esc(fremd) : '') + '">' +
-          '<canvas class="wicon" data-k="' + esc(k) + '" width="96" height="96"></canvas><span class="t-lv' + (p.lvl > 1 ? '' : ' eins') + '">' + p.lvl + '</span>' + (n > 1 ? '<span class="t-n">×' + n + '</span>' : '') +
+          '<canvas class="wicon" data-k="' + esc(k) + '" width="96" height="96"></canvas><span class="t-lv' + (p.lvl > 1 || p.v ? '' : ' eins') + '">' + H.stufe(p) + '</span>' + (n > 1 ? '<span class="t-n">×' + n + '</span>' : '') +
           '<span class="t-up">' + D.upBadge(p) + '</span>' + (fremd ? '<span class="t-eq">●</span>' : '') + R.neu(k) + H.traitTag(k) + tname(d.name) + (comb ? '<span class="t-price b-hint">' + hint + '</span>' : '') + '</button>';
       }).join('') +
       Object.keys(SP.WUP).map(function (u) {
@@ -91,13 +91,14 @@
       Object.keys(SP.MODULES).filter(function (id) { return !SP.MODULES[id].from; }).map(function (id) {
         const d = SP.MODULES[id], locked = d.unlock > done, price = SP.unitPrice(id, 1), out = locked || price === null;
         return '<button class="tile shop' + (out ? ' none' : s.credits < price ? ' teuer' : '') + (UI.bench.state().base === id ? ' sel' : '') + '" style="--tint:' + esc(d.color) + '" data-act="pickBase" data-arg="' + esc(id) + '"' + (locked ? ' disabled' : '') + ' title="' + esc(d.desc) + '">' +
-          '<canvas class="wicon" data-k="' + esc(id) + ':1" width="96" height="96"></canvas>' + H.artTag(id) + tname(d.name) + '<span class="t-price">' + (locked ? 'ab Mission ' + (d.unlock + 1) : price === null ? 'ausverkauft' : cr(price)) + '</span></button>';
+          '<canvas class="wicon" data-k="' + esc(id) + ':1" width="96" height="96"></canvas>' + H.artTag(id) + tname(d.name) + '<span class="t-price">' + (locked ? 'ab ' + H.wann(d.unlock + 1) : price === null ? 'ausverkauft' : cr(price)) + '</span></button>';
       }).join('') + '</div>';
   };
 
   /* Icons: je Waffenschlüssel bzw. Upgrade und Größe einmal auf eine unsichtbare Leinwand gezeichnet, von dort kopiert. */
   const ICONS = {};
   function icon(kind, what, size) {
+    if (kind === 'w') what = what.split(':').slice(0, 5).join(':');   // die Veredelung ändert das Bild nicht
     const id = kind + '|' + what + '|' + size;
     if (!ICONS[id]) {
       const c = ICONS[id] = document.createElement('canvas');

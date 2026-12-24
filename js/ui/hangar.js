@@ -11,7 +11,7 @@
   const classOf = UI.shipClass = function (id) { return CLASSES.findIndex(function (k) { return SP.SHIPS[id].price <= k[1]; }); };
   function shipsOf(n) { return Object.keys(SP.SHIPS).filter(function (id) { return classOf(id) === n; }).sort(function (a, b) { return SP.SHIPS[a].price - SP.SHIPS[b].price; }); }
   function sorted() { return CLASSES.reduce(function (l, k, n) { return l.concat(shipsOf(n)); }, []); }
-  function lockText(id) { const u = SP.SHIPS[id].unlock; return 'ab Mission ' + (u + 1); }
+  function lockText(id) { const u = SP.SHIPS[id].unlock; return 'ab ' + H.wann(u + 1); }
 
   /* Kennwerte im Vergleich: Grundwerte ohne Ausbau, damit sich Schiffe fair vergleichen lassen. max = volle Balkenlänge */
   const ROWS = [
@@ -45,7 +45,9 @@
     if (id === s.ship) return btn('nav', 'werkstatt', 'Aktives Schiff · zum Dock', 'hg-go');
     if (SP.has(s.ships, id)) return btn('selectShip', id, 'Mit ' + d.name + ' fliegen', 'pri hg-go');
     if (SP.shipLock(id) > 0) return '<button class="btn hg-go" disabled>Kaufbar ' + lockText(id) + ' · ' + H.cr(d.price) + '</button>';
-    return btn('buyShip', id, s.credits < d.price ? H.cr(d.price) + ' · es fehlen ' + H.cr(d.price - s.credits) : 'Kaufen für ' + H.cr(d.price), 'pri hg-go', s.credits < d.price);
+    const a = SP.startStufen(id), l = Object.keys(a).map(function (k) { return a[k]; }).filter(function (n) { return n > 0; }), von = Math.min.apply(null, l), bis = Math.max.apply(null, l);
+    const start = l.length ? '<p class="hg-start">startet mit Stufe ' + (von === bis ? '' : von + ' bis ') + bis + ' deiner Upgrades</p>' : '';
+    return start + btn('buyShip', id, s.credits < d.price ? H.cr(d.price) + ' · es fehlen ' + H.cr(d.price - s.credits) : 'Kaufen für ' + H.cr(d.price), 'pri hg-go', s.credits < d.price);
   }
   function ships() {
     const s = SP.save, cur = s.ship, id = look, d = SP.SHIPS[id], n = classOf(id), own = SP.has(s.ships, id), lock = SP.shipLock(id);
@@ -57,7 +59,7 @@
       const q = SP.SHIPS[x], mine = SP.has(s.ships, x), shut = SP.shipLock(x) > 0;
       return '<button class="hg-tile' + (x === id ? ' on' : '') + (shut ? ' shut' : '') + '" style="--tint:' + esc(q.color) + '" data-act="hgLook" data-arg="' + esc(x) + '" aria-pressed="' + (x === id) + '">' +
         '<canvas class="hg-cv" data-ship="' + esc(x) + '" data-s="1.45" width="132" height="112"></canvas><b' + (q.name.length > 9 ? ' class="long"' : '') + '>' + q.name + '</b>' +
-        '<small class="' + (x === cur ? 'ok' : '') + '">' + (x === cur ? 'aktiv' : mine ? 'im Besitz' : shut ? 'Mission ' + (q.unlock + 1) : H.cr(q.price)) + '</small></button>';
+        '<small class="' + (x === cur ? 'ok' : '') + '">' + (x === cur ? 'aktiv' : mine ? 'im Besitz' : shut ? H.wann(q.unlock + 1) : H.cr(q.price)) + '</small></button>';
     }).join('') + '</div>' +
     '<div class="hg-card" style="--tint:' + esc(d.color) + '">' +
       '<div class="hg-stage"><canvas class="hg-cv hg-big" data-ship="' + esc(id) + '" data-s="4.2" width="720" height="440"></canvas>' +

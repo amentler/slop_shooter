@@ -75,6 +75,7 @@
     if (!S || S.test || S.ended || SP.saveReadonly) return;
     if (S.over === 'win') { finish(!zeigen); return; }
     if (S.credits <= S.paid) return;
+    if (S.endlos) { sys.endlosBank(); return; }   // Etappe des Endlosmodus: sichert im Laufstand (js/game/endlos.js)
     const n = S.credits - S.paid;
     S.paid = S.credits;
     SP.act.bankCredits(n);
@@ -122,13 +123,14 @@
   sys.auto = function () { return simulating || pilot; };   // Zeitraffer oder Simulations-Pilot: aufladende Waffen lösen selbst aus
 
   /* Frischer Zustand eines Flugs – für Missionen, Testgelände und den Schießstand der Werkstatt (range.js).
-     o: idx, L (Level), st (Schiffswerte), shipId, test, weapons, queue, stage, stages (Etappe ab 0 und ihre Zahl), sum */
+     o: idx, L (Level), st (Schiffswerte), shipId, test, weapons, queue, stage, stages (Etappe ab 0 und ihre Zahl), sum,
+        endlos (Zustand einer Etappe des Endlosmodus, sonst null) */
   G.makeState = function (o) {
     const st = o.st;
     return {
       blasts: [],   // geplante Nachexplosionen der Superwaffen: { t, x, y, r, dmg, color, burn }
       idx: o.idx, L: o.L, stage: o.stage || 0, stages: o.stages || 1, guard: null, sum: o.sum || null, st: st, ship: SP.SHIPS[o.shipId], shipId: o.shipId,
-      test: o.test, weapons: o.weapons, extra: {}, loot: [], queue: o.queue, qi: 0, t: 0,
+      test: o.test, endlos: o.endlos || null, weapons: o.weapons, extra: {}, loot: [], queue: o.queue, qi: 0, t: 0,
       enemies: [], pb: [], fronts: [], eb: [], ebeams: [], efronts: [], thin: 0, texts: [], beams: [],
       boss: null, bossSpawned: false, credits: 0, paid: 0, bankT: BANK_EVERY, found: {}, kills: 0,   // credits = im Flug eingesammelt, paid = davon schon gutgeschrieben (bank)
       over: null, overT: 0, ended: false, shake: 0, banner: null,
@@ -138,20 +140,21 @@
            sDelay: 0, inv: 0, hitT: 0, cd: 0, cdMax: st.cd, heat: 0, overheat: false, kuehl: 0, zieht: false, energy: st.energyCap, pf: 1, reflectT: 0, kvx: 0, kvy: 0, kt: 0.13, effT: 0, stunT: 0, rootT: 0, flingT: 0, touchT: 0, softT: 0, joltT: 0, rot: 0, skill: null, skillT: 0, dead: false, flash: 0 }
     };
   };
-  /* st = Etappe (0 = erste); sum = was frühere Etappen desselben Zeitraffers ergaben (G.simulate) */
-  G.start = function (idx, st0, sum) {
+  /* st = Etappe (0 = erste); sum = was frühere Etappen desselben Zeitraffers ergaben (G.simulate);
+     el = { L, id }: eine fertige Etappe des Endlosmodus statt SP.LEVELS[idx] (G.endlosStart in js/game/endlos.js), idx ist dann ihre Stufe */
+  G.start = function (idx, st0, sum, el) {
     bank(); sys.berichtEnde('abbruch');   // Neustart aus der Pause: der alte Flug endet hier
-    const test = idx === 'test';
-    const save = SP.save, stage = test ? 0 : st0 || 0, L = test ? TESTLVL : SP.stageLevel(SP.LEVELS[idx], stage), hilfe = test || stage !== SP.runStage(idx) ? 0 : SP.hilfe(idx), st = SP.verstaerkt(SP.shipStats(save.ship), hilfe);
-    const queue = sys.buildQueue(L);
+    const test = idx === 'test', plan = el ? el.L : null;
+    const save = SP.save, stage = test || plan ? 0 : st0 || 0, L = test ? TESTLVL : plan || SP.stageLevel(SP.LEVELS[idx], stage), hilfe = test || plan || stage !== SP.runStage(idx) ? 0 : SP.hilfe(idx), st = SP.verstaerkt(SP.shipStats(save.ship), hilfe);
+    const queue = plan ? SP.withRng(plan.endlos.seed, function () { return sys.buildQueue(L); }) : sys.buildQueue(L);   // Endlos: auch die Zufallsspalten der Wellen folgen dem Startwert des Plans
     gfx.quality.neu();
     resize();
-    S = G.S = G.makeState({ idx: idx, L: L, st: st, shipId: save.ship, test: test, queue: queue, stage: stage, stages: test ? 1 : SP.stagesOf(SP.LEVELS[idx]).length, sum: sum,
+    S = G.S = G.makeState({ idx: idx, L: L, st: st, shipId: save.ship, test: test, queue: queue, stage: stage, stages: test || plan ? 1 : SP.stagesOf(SP.LEVELS[idx]).length, sum: sum, endlos: plan ? sys.endlosFlug(el) : null,
       weapons: test ? SP.loadout(testKeys(), st, testCoKey(), null, save.ship, true) : SP.shipLoadout(st) });
     S.hilfe = hilfe;   // Verstärkung: Aufschlag auf Hülle und Schild (js/model/run.js)
-    S.banner = sys.stageBanner(L, stage);
+    S.banner = plan ? sys.endlosBanner(L) : sys.stageBanner(L, stage);
     FX.reset(S, W, V.H); gfx.vorrat.mission(S);
-    SP.audio.begin(idx);
+    SP.audio.begin(plan ? plan.endlos.mission : idx);
     sys.initTerrain(); sys.berichtStart();
     paused = false;
     for (const k in keys) keys[k] = false;
@@ -184,6 +187,7 @@
       for (const u of S.pickups) sys.keepPickup(u.type, u.w);
       S.coins.length = S.pickups.length = 0;
     }
+    if (S.endlos) { sys.endlosEnde(win, still || simulating); return; }   // Etappe des Endlosmodus: bucht im Laufstand statt in der Mission
     if (win && S.stage + 1 < S.stages) {   // Etappe geschafft: weiter in der Zwischenstation (js/ui/station.js), im Zeitraffer sofort
       const r = SP.act.stageEnd({ idx: S.idx, st: S.stage, credits: S.credits - S.paid });
       sys.berichtEnde('etappe');
@@ -229,6 +233,7 @@
     if (pilot && !p.dead) pilotStep(dt);   // Simulations-Pilot (Balancing), nur als Entwicklerhilfe aktiv
     sys.updatePlayer(dt);                   // Flug, Energie, Wingmen, Hitze, Feuern
     sys.stageOut(dt);                       // nach einer geschafften Etappe: Ausflug nach oben
+    if (S.endlos) sys.endlosSchritt(dt);    // Endlosmodus: Grenzen messen, Boss brennt aus, Ende der Etappe
     sys.updateBlasts();
     sys.updateShots(dt);                    // Spielergeschosse
     sys.updateEnemies(dt);

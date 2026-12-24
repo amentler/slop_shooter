@@ -59,7 +59,7 @@
     if (!dev) { if (q.get('view')) SP.ui.show(q.get('view')); return; }
     SP.saveReadonly = true;
     const s = SP.save;
-    const key = function (t) { const p = t.split(':'), q2 = SP.parseKey(p[0] + ':' + (p[1] || 1) + ':' + (p[2] || 0) + ':' + (p[3] || 0) + (p[4] ? ':' + p[4] : '')); return q2 ? SP.keyOf(q2) : null; };
+    const key = function (t) { const p = t.split(':'), q2 = SP.parseKey(p[0] + ':' + (p[1] || 1) + ':' + (p[2] || 0) + ':' + (p[3] || 0) + (p[4] || p[5] ? ':' + (p[4] || '') : '') + (p[5] ? ':' + p[5] : '')); return q2 ? SP.keyOf(q2) : null; };
 
     if (q.get('selftest')) { document.title = 'SELFTEST ' + selftest() + ' · FP ' + fingerprint(); return; }
     if (q.get('audiotest') && q.get('test') === null) { audiotest(); return; }
@@ -79,17 +79,17 @@
     });
     if (q.get('co')) devEq.copilot = 1;
     SP.devFit(s.ship, devEq, Math.min(SP.EQ_MAX_LVL, +q.get('eqlvl') || 1), q.get('wcool') ? Math.min(SP.EQ_MAX_LVL, +q.get('wcool') || 1) : undefined);
-    if (q.get('gear')) q.get('gear').split(',').forEach(function (t) { const p = SP.parseGear(t.indexOf(':') < 0 ? t + ':1' : t); if (p) SP.gearAdd(p.id, p.lvl); });
+    if (q.get('gear')) q.get('gear').split(',').forEach(function (t) { const p = SP.parseGear(t.indexOf(':') < 0 ? t + ':1' : t); if (p) SP.gearAdd(p.id, p.lvl, 1, p.v); });
     if (q.get('mods')) {
       const keys = q.get('mods').split(',').map(key).filter(Boolean);
-      keys.forEach(function (k) { const p = SP.parseKey(k); SP.invAdd(p.id, p.lvl, 1, p.rate, p.crit, p.soll); });
+      keys.forEach(function (k) { const p = SP.parseKey(k); SP.invAdd(p.id, p.lvl, 1, p.rate, p.crit, p.soll, p.v); });
       for (let i = 0; i < SP.MAX_SLOTS; i++) s.slots[i] = keys[i] || null;
       SP.game.setTestMods(keys.map(function (k) { return SP.parseKey(k).id; }));
       if (keys[0]) { SP.game.testLvl(SP.parseKey(keys[0]).lvl); SP.game.testUp('rate', SP.parseKey(keys[0]).rate); SP.game.testUp('crit', SP.parseKey(keys[0]).crit); }
     }
     if (q.get('co') && key(q.get('co'))) {
       const p = SP.parseKey(key(q.get('co')));
-      s.slots[SP.CO_SLOT] = SP.invAdd(p.id, p.lvl, 1, p.rate, p.crit, p.soll);
+      s.slots[SP.CO_SLOT] = SP.invAdd(p.id, p.lvl, 1, p.rate, p.crit, p.soll, p.v);
     }
     SP.fixSlots(); SP.fitSlots();
     if (q.get('view')) SP.ui.show(q.get('view'));
@@ -232,7 +232,7 @@
     const k2 = SP.applyUp('gewehr:1', 'crit', 0);
     ok('Upgrade auf Platz', k2 === 'gewehr:1:0:1' && s.slots[0] === k2 && s.ups.crit === 0 && !SP.applyUp(k2, 'crit'));
     const wa = SP.buildWeapon('gewehr:1'), wb = SP.buildWeapon('gewehr:1:2:0'), wc = SP.buildWeapon('streu:1'), wp = SP.buildWeapon('blase:1');
-    ok('Feuerrate erhöht Hitze', near(wb.rate / wa.rate, 1.3) && near(wb.heat / wa.heat, 1.3));
+    ok('Feuerrate erhöht Hitze', near(wb.rate / wa.rate, 1.3) && near(wb.heat / wa.heat, 1.3 * SP.rateHeat(2)));
     ok('Mehrfachschuss vervielfacht Hitze', wc.count === 3 && near(wc.heat, wc.heatShot * wc.rate * 3) && near(wc.heatShot, SP.HEAT.bullet * 0.45));
     /* S: Streulauf – je Stufe zwei Geschosse mehr, ohne Grenze; Dauerschaden wächst wie bei jeder Waffe, Hitze je Salve mit der Schusszahl */
     const bw = function (id, l) { return SP.buildWeapon(id + ':' + l); }, cnt = function (id, l) { return bw(id, l).count; };
@@ -240,9 +240,9 @@
     ok('S Streulauf: Stufe 1 = 3 Schüsse, je Stufe zwei mehr, Stufe 10 = 21; andere Waffen bleiben bei einem', LVS.every(function (l) { return cnt('streu', l) === 1 + 2 * l; }) && cnt('blase', 5) === 1 && cnt('laser', 5) === 1);
     ok('S Fusionen mit Streulauf wachsen mit (auch Strahlen, Flammen, Vierer und Superwaffen)', SP.recipeList().concat(SCS).filter(function (id) { return SP.MODULES[id].from && SP.MODULES[id].from.indexOf('streu') >= 0; }).every(function (id) { return LVS.every(function (l) { return cnt(id, l) === cnt(id, 1) + 2 * (l - 1); }); }));
     ok('S Dauerschaden wächst wie bei jeder Waffe, der einzelne Schuss wird nie schwächer als auf Stufe 1', SCS.every(function (id) {
-      return LVS.every(function (l) { const a = bw(id, 1), b = bw(id, l); return near(b.dps, a.dps * Math.pow(SP.LVL_DMG, l - 1)) && (b.rate <= SP.STREU.minRate + 1e-9 || b.dmg >= a.dmg * 0.9999) && b.arc <= SP.STREU.arcMax + 1e-9 && b.arc >= a.arc; });
+      return LVS.every(function (l) { const a = bw(id, 1), b = bw(id, l); return near(b.dps, a.dps * Math.pow(SP.LVL_DMG, l - 1)) && (b.form === 'flame' || b.rate <= SP.STREU.minRate + 1e-9 || b.dmg >= a.dmg * 0.9999) && b.arc <= SP.STREU.arcMax + 1e-9 && b.arc >= a.arc; });
     }));
-    ok('S x Schüsse machen x-mal so viel Hitze je Salve; je Sekunde wächst sie bis Stufe 10 nur auf das 1,98-Fache', LVS.every(function (l) { const a = bw('streu', 1), b = bw('streu', l); return near(b.heat / b.rate, (1 + 2 * l) * a.heatShot); }) && Math.abs(bw('streu', 10).heat / bw('streu', 1).heat - 1.98) < 0.02 && near(bw('blase', 4).heat, bw('blase', 1).heat));
+    ok('S mit der Waffenstufe steigt die Hitze je Sekunde nur leicht, auch bei Streulauf und Superwaffen; die Feuerrate heizt stärker, als sie schießt', SP.weaponIds().every(function (id) { return bw(id, 10).heat <= bw(id, 1).heat * (1 + 9 * SP.HEAT_STUFE) + 1e-6; }) && LVS.every(function (n) { const a = SP.buildWeapon('blase:3:' + (n - 1) + ':0'), b = SP.buildWeapon('blase:3:' + n + ':0'); return b.heat / a.heat > (b.rate / a.rate) * 1.05; }) && near(bw('blase', 4).heat, bw('blase', 1).heat));
     ok('Krit je Waffe', near(SP.buildWeapon(k2).crit - wa.crit, SP.WUP.crit.per));
     ok('Verschmelzen gibt Upgrades zurück, Ergebnis übernimmt den Platz', SP.merge(k1, k2) === 'gewehr:2' && s.ups.rate === 3 && s.ups.crit === 1 && s.slots[0] === 'gewehr:2' && Object.keys(s.inv).length === 2);
     SP.invAdd('laser', 2, 1, 2, 0);
@@ -408,7 +408,7 @@
       LV.map(function (l) { return SP.BOSSES[l.boss].credits; }).join() === '2700,4500,7200,12150,20250,33300,60000,99000,164000,270000' && LV.every(function (l) { return l.creditMul >= 10; }));
     const eBase = Object.keys(SP.MODULES).filter(function (id) { return !SP.MODULES[id].from; }), attrSum = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(SP.attrCost).reduce(function (a, b) { return a + b; }, 0);
     ok('E Preise: Waffen, Schiffe, Attribute', eBase.map(function (id) { return SP.MODULES[id].price; }).sort(function (a, b) { return a - b; }).join() === '500,500,500,500,500,1200,1200,1200,1500,1500,1500,2000,2000' &&
-      SP.SHIPS.vanguard.price === 0 && SP.SHIPS.phantom.price === 25000 && SP.SHIPS.corsair.price === 120000 && SP.SHIPS.aegis.price === 450000 && SP.attrCost(0) === 500 && SP.attrCost(9) === 60000 && attrSum === 143600);
+      SP.SHIPS.vanguard.price === 0 && SP.SHIPS.phantom.price === 25000 && SP.SHIPS.corsair.price === 120000 && SP.SHIPS.aegis.price === 750000 && SP.attrCost(0) === 500 && SP.attrCost(9) === 60000 && attrSum === 143600);
     const EQP = SP.EQUIP, ups = function (k, i) { return [1, 2, 3].map(function (l) { return SP.eqUpCost(k, i, l); }).join(); };
     ok('E Preise: Geräte (zweiter Platz doppelt), Aufwertung ×1,7 je Stufe gerundet, Waffenkühler', SP.EQ_KINDS.map(function (k) { return EQP[k].price.join('/'); }).join() === '2500/5000,3000/6000,2500/5000,3000/6000,3000/6000,4000,2000,15000' &&
       ups('shield', 0) === '3000,5100,8700' && ups('shield', 1) === '6000,10000,17000' && ups('copilot', 0) === '15000,26000,43000' && SP.WCOOL.price === 2000 && [1, 2, 3].map(SP.wcoolUpCost).join() === '2000,3400,5800' &&

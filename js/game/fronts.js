@@ -123,12 +123,13 @@
     if (!e.dead) {
       if (w.burn) { e.burn = Math.max(e.burn, w.burn); e.burnT = 3; }
       if (w.blend && !e.boss) e.blind = S.t + w.blend;
-      if (w.frost || (w.hold && !f.ring)) sys.strike({ frost: f.ring ? w.frost * 0.5 : w.frost, hold: f.ring ? 0 : w.hold }, e, d);
+      if (w.frost || (w.hold && !f.ring)) sys.strike({ frost: f.ring ? w.frost * 0.5 : w.frost, hold: f.ring ? 0 : w.hold, w: w }, e, d);
       stoss(e, l < 6 ? 0 : ux, l < 6 ? -1 : uy, w.stoss, d);
     }
     if (w.explode && !f.ring && f.hit.length <= 4) {   // geerbte Explosion: die ersten Getroffenen reißen ihre Nachbarn mit
       FX.blast(e.x, e.y, w.explode, f);
-      for (const o of S.enemies) if (o !== e && !o.dead && o.y > -o.r && sys.near(o, e.x, e.y, w.explode)) sys.damage(o, d * 0.3, false);
+      for (const o of S.enemies) if (o !== e && !o.dead && o.y > -o.r && sys.near(o, e.x, e.y, w.explode)) { sys.damage(o, d * 0.3, false); if (o.dead) sys.nachknall(w, o, d * 0.3, 1); }
+      if (e.dead) sys.nachknall(w, e, d * 0.3, 1);
     }
     if (f.hit.length <= 6 || crit) FX.hit({ x: e.x - ux * e.r * 0.7, y: e.y - uy * e.r * 0.7, vx: ux * 300, vy: uy * 300, r: 3, form: 'bullet', color: f.color, c2: f.c2, c3: f.c3 }, e, crit, d);
   }

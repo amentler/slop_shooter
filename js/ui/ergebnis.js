@@ -14,8 +14,8 @@
   /* Letzter Einbau, solange seine Rücknahme angeboten wird: { key, slot, was, sheet = Blatt davor } */
   let last = null;
 
-  function name(k) { const p = SP.parseKey(k); return SP.MODULES[p.id].name.replace(/\u00ad/g, '') + ' ' + p.lvl; }
-  function shyName(k) { const p = SP.parseKey(k); return H.shy(SP.MODULES[p.id].name) + ' ' + p.lvl; }
+  function name(k) { const p = SP.parseKey(k); return SP.MODULES[p.id].name.replace(/\u00ad/g, '') + SP.stufenName(p, true); }
+  function shyName(k) { const p = SP.parseKey(k); return H.shy(SP.MODULES[p.id].name) + SP.stufenName(p, true); }
   function place(i) { return i === SP.CO_SLOT ? 'Kanzel' : 'Fassung ' + D.label(i); }
   function icon(k) { return '<canvas class="wicon" data-k="' + esc(k) + '" width="96" height="96"></canvas>'; }
   /* Schaden je Sekunde und Hitze der Waffe k in der Fassung i, mit Platzbonus, Co-Pilot und Waffenkühler (wie in der Bucht). */
@@ -23,7 +23,7 @@
     if (!k) return { dps: 0, heat: 0 };
     const id = SP.save.ship, st = SP.shipStats(id), w = SP.buildWeapon(k, st);
     if (!(i >= 0)) return { dps: w.dps, heat: w.heat };
-    return { dps: w.dps * (i === SP.CO_SLOT ? st.coDmg || 1 : SP.mountDmg(SP.mountAt(id, i), w)), heat: w.heat * (1 - SP.wcoolCut(SP.wcoolOf(id)[i])) };
+    return { dps: w.dps * (i === SP.CO_SLOT ? SP.coFaktor(st, k) : SP.mountDmg(SP.mountAt(id, i), w)), heat: w.heat * (1 - SP.kuehlAt(id, i)) };
   }
   /* Vergleich in derselben Fassung als Pfeile */
   function change(from, to, i) {
@@ -57,9 +57,11 @@
     UI.sheet.at('fit|' + S.key);
     let h = '<section class="fit' + UI.sheet.cls() + cls + (S.fresh ? ' fresh' : '') + (S.kind === 'wahl' ? '' : ' gross') + '" role="dialog" aria-label="' + esc(head + ': ' + name(S.key)) + '" style="--tint:' + esc(d.color) + '">' +
       '<button class="x" data-act="fitStore" aria-label="Schließen">✕</button><div class="w-top">' + H.peek(S.key) + '<div class="grow"><small class="fit-k">' + head + '</small>' +
-      '<h3>' + H.shy(d.name) + (p.lvl > 1 ? ' <span class="lv">Stufe ' + p.lvl + '</span>' : '') + '</h3>' + H.bars(S.key, S.slot) + '</div></div>' + (S.parts ? H.traitNews(S.parts, S.key) : '') + H.traitList(S.key);
+      '<h3>' + H.shy(d.name) + (p.lvl > 1 || p.v ? ' <span class="lv">Stufe ' + H.stufe(p) + '</span>' : '') + '</h3>' + H.bars(S.key, S.slot) + '</div></div>' + (S.parts ? H.traitNews(S.parts, S.key) : '') + H.traitList(S.key);
     const more = btn('fitMore', '', 'Weiter kombinieren'), undo = (S.parts && SP.undoKind() === 'craft') || (last && last.slot === S.slot && last.key === S.key && SP.undoKind() === 'install') ? btn('fitUndo', '', 'Rückgängig') : '';
     if (S.parts && (S.uses || S.parts).some(function (k) { const q = SP.parseKey(k); return q.rate + q.crit > 0; })) h += '<p class="fit-n">Upgrades der Zutaten liegen im Lager.</p>';
+    const vz = (S.uses || S.parts || []).reduce(function (n, k) { return n + SP.vWert(SP.parseKey(k).v); }, 0) - SP.vWert(p.v);   // was die Zutaten an Veredelung hatten und das Ergebnis nicht trägt
+    if (S.parts && vz > 0) h += '<p class="fit-n">Veredelung der Zutaten erstattet: +' + H.cr(vz) + '</p>';
     if (S.fresh) h += '<div class="fit-r"><span>Ab jetzt beim Händler.</span>' + btn('fitRecipe', '', 'Zum Rezept') + '</div>';
     S.fremd.forEach(function (x) {
       const order = SP.mountOrder(x.ship), at = x.slots.map(function (i) { return i === SP.CO_SLOT ? 'Kanzel' : 'Fassung ' + (order[i] + 1); });

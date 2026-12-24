@@ -4,7 +4,7 @@
 (function () {
   'use strict';
   const SP = window.SP, UI = SP.ui, H = UI.h, D = UI.dock;
-  const btn = H.btn, num = H.num, toast = UI.toast, bought = H.bought, esc = H.esc, A = UI.actions;
+  const btn = H.btn, num = H.num, pct = H.pct, toast = UI.toast, bought = H.bought, esc = H.esc, A = UI.actions;
   let sel = null;       // Auswahl: "w|<Waffe>", "u|<Upgrade>", "x|stats" (Kennzahlen) oder ein Gerät ("g|…", "f|…", "k|…", siehe gear.js)
   let selSlot = -1;     // gewählte Fassung (Eintrag der Liste save.slots, CO_SLOT = Kanzel). Mit Waffe: die Knöpfe im Detailblatt meinen dieses Exemplar; ohne sel: die leere Fassung ist gewählt
   let tab = 'lager';    // offener Reiter
@@ -25,7 +25,7 @@
   /* Belegte Waffenplätze – zum Melden, wenn eine Aktion einen Platz leert. */
   function filled() { return SP.save.slots.filter(Boolean).length; }
   function emptied(before) { return filled() < before ? ' – eine Fassung ist jetzt leer' : ''; }
-  function wname(k) { const p = SP.parseKey(k); return SP.MODULES[p.id].name + (p.lvl > 1 ? ' ' + p.lvl : ''); }
+  function wname(k) { const p = SP.parseKey(k); return SP.MODULES[p.id].name + SP.stufenName(p); }
   function slotKey(i) { return i === SP.CO_SLOT ? SP.coSlot() : SP.activeSlots()[i] || null; }
   /* Name auf einer Kachel; lange Namen (ein Wort, das nicht umbricht) etwas kleiner. */
   /* lange zusammengesetzte Namen bekommen eine weiche Trennstelle, sonst bricht die Kachel mitten im Wort um */
@@ -38,7 +38,7 @@
      enthalten dann den Bonus des Co-Pilot-Sitzes (wie in SP.loadout). mf = Schadensfaktor ihres Waffenplatzes (Heck). */
   function weaponLine(k, st, co, mf) {
     st = st || SP.shipStats(SP.save.ship);
-    const w = SP.buildWeapon(k, st), fx = [], cm = (co ? st.coDmg || 1 : 1) * (mf || 1);
+    const w = SP.buildWeapon(k, st), fx = [], cm = (co ? SP.coFaktor(st, k) : 1) * (mf || 1);
     w.dmg *= cm; w.burn *= cm; w.dps *= cm;
     if (w.pierce > 0) fx.push(w.pierce > 50 ? 'durchdringt alles' : 'Durchschlag ' + w.pierce);
     if (w.burn > 0) fx.push('Brand ' + num(w.burn) + '/s');
@@ -144,13 +144,13 @@
       };
       /* Am Schiff: alles auf einen Blick, ohne „Details" und „Mehr"; Teilen, Zerlegen und Verkaufen gibt es nach dem Ausbauen im Lager */
       const amSchiff = selSlot >= 0, raus = amSchiff ? '<button class="raus" data-act="' + (inCo ? 'clearCo' : 'clearSlot') + '" data-arg="' + selSlot + '" aria-label="Ausbauen: Waffe ins Lager legen" title="Ausbauen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11M7 9.5l5 5 5-5M4 15v5h16v-5"/></svg><small>Lager</small></button>' : '';
-      return open(d.color, ' waffe') + raus + '<div class="w-top">' + H.peek(k) + '<div class="grow"><h3' + (d.name.length > 16 ? ' class="lang"' : '') + '>' + shy(d.name) + (p.lvl > 1 ? ' <span class="lv"><i>Stufe </i>' + p.lvl + '</span>' : '') + (n > 1 ? ' <span class="cnt">×' + n + '</span>' : '') + '</h3>' + H.bars(k, sitz, true) + '</div></div>' +
+      return open(d.color, ' waffe') + raus + '<div class="w-top">' + H.peek(k) + '<div class="grow"><h3' + (d.name.length + (p.v ? String(p.v).length + 2 : 0) > 16 ? ' class="lang"' : '') + '>' + shy(d.name) + (p.lvl > 1 || p.v ? ' <span class="lv"><i>Stufe </i>' + H.stufe(p) + '</span>' : '') + (n > 1 ? ' <span class="cnt">×' + n + '</span>' : '') + '</h3>' + H.bars(k, sitz, true) + '</div></div>' +
         UI.fit.undoRow(selSlot) +
         '<div class="nodes waffe">' + H.node({ ecke: H.folgeEcke({ slot: qr.key ? sitz : -1, k: qr.key }), act: 'raiseW', arg: k, tint: 'var(--c-ok)', icon: '▲', name: p.lvl < SP.WEAPON_MAX_LVL ? 'Stufe ' + (p.lvl + 1) : 'Stufe', fill: p.lvl / SP.WEAPON_MAX_LVL, q: qr, ist: ist, vor: qr.key ? H.fuell(qr.key, sitz) : null, zeigt: 'wucht' }) + upNode('crit') + UI.gear.wcoolNode(sitz, k) + rateNode(k, p, sitz) +
-        '<div class="btns top">' + (selSlot < 0 && free > 0 ? btn('equipW', k, 'Einbauen', 'pri') : '') + btn('combine', k, 'Kombinieren', selSlot < 0 && free > 0 ? '' : 'pri') + '</div></div>' + H.gewinn(k) +
+        '<div class="btns top">' + (selSlot < 0 && free > 0 ? btn('equipW', k, 'Einbauen', 'pri') : '') + btn('combine', k, 'Kombinieren', selSlot < 0 && free > 0 ? '' : 'pri') + '</div>' + (SP.endlosAktiv() ? vKnoten(k, st, sitz) + '</div>' : '</div>' + vKnoten(k, st, sitz)) + H.gewinn(k) + H.wild(k) +
         (selSlot < 0 && free > 0 ? H.folgeZeile({ slot: SP.fitDefault(k), k: k }) : '') +
         (selSlot < 0 && SP.spareCount(k) < free ? '<p class="dim small">Auch eingebaut in ' + esc(SP.otherShips(k).join(', ')) + '.</p>' : '') +
-        H.traitAll(k) + (amSchiff ? '</div>' : '<div class="d-only">' + H.traitList(k) + '<p>' + d.desc + '</p>' + (place || r || UI.bench.dealerText(qr.why) ? '<p class="dim">' + [place ? '<b class="where">' + place + '</b>' : '', UI.bench.dealerText(qr.why), r ? 'Zerlegen ergibt: ' + SP.MODULES[r[0]].name + ' + ' + SP.MODULES[r[1]].name : ''].filter(Boolean).join('<br>') + '</p>' : '') + '</div>' +
+        H.traitAll(k) + (amSchiff ? '</div>' : '<div class="d-only">' + H.traitList(k) + H.wildListe(k) + '<p>' + d.desc + '</p>' + (place || r || UI.bench.dealerText(qr.why) ? '<p class="dim">' + [place ? '<b class="where">' + place + '</b>' : '', UI.bench.dealerText(qr.why), r ? 'Zerlegen ergibt: ' + SP.MODULES[r[0]].name + ' + ' + SP.MODULES[r[1]].name : ''].filter(Boolean).join('<br>') + '</p>' : '') + '</div>' +
         '<div class="m-only"><div class="btns">' + acts + '</div></div>' + Q.foot() + '</div>');
     }
     if (selSlot >= 0) {
@@ -159,6 +159,11 @@
         (selSlot === 0 ? ' Hier landet auch die erste im Flug gefundene Waffe.' : mount && mount.leicht ? ' Leichte Fassungen tragen keine aufladende Waffe.' : '') + '</p><div class="nodes">' + UI.gear.wcoolNode(selSlot) + '</div>' + Q.foot(false) + '</div>';
     }
     return UI.hitze.blatt() || none;
+  }
+  /* Veredeln: der wirkliche Zuwachs an Schaden dort, wo die Waffe sitzt (in der Kanzel zählt der Sitz mit) */
+  function vKnoten(k, st, sitz) {
+    const nk = SP.vAngebot('w', k).key, dps = function (x) { return SP.buildWeapon(x, st).dps * (sitz === SP.CO_SLOT ? SP.coFaktor(st, x) : 1); };
+    return H.vKnoten('w', k, selSlot >= 0 ? selSlot : undefined, '+' + pct(dps(nk) / dps(k) - 1) + ' % Schaden', H.fuell(nk, sitz));
   }
   /* Knopf „Feuerrate": oben Plus, unten Minus, dazwischen je eingebauter Stufe ein Feld (gedrosselte nur umrandet). Minus drosselt,
      Plus nimmt zuerst die Drosselung zurück (beides kostenlos: „auf 5"), erst danach baut es die nächste Stufe ein (Preis oder
@@ -481,8 +486,15 @@
       SP.audio.play('merge');
       toast(SP.MODULES[p.id].name + ' jetzt Stufe ' + (p.lvl + 1) + gain + (r.price ? ' (−◈ ' + fmt(r.price) + ')' : ' – aus dem Lager'));
     },
-    split: function (k) { const r = SP.act.split(k); if (r.ok) { sel = 'w|' + r.key; SP.audio.play('split'); } },
-    unfuse: function (k) { const f = filled(); if (SP.act.unfuse(k).ok) { sel = null; toast(wname(k) + ' zerlegt' + emptied(f)); SP.audio.play('split'); } },
+    /* „Veredeln +n": gemeint ist dasselbe Exemplar wie bei raiseW */
+    veredelW: function (k) {
+      const hit = selSlot >= 0 && SP.save.slots[selSlot] === k, r = SP.act.veredelWaffe(k, hit ? selSlot : undefined);
+      if (!r.ok) { toast(r.why === 'credits' ? 'Nicht genug Credits' : r.why === 'closed' ? 'Händler erst nach der Etappe wieder offen' : r.why === 'aus' ? 'Veredeln geht nur in einem Lauf' : 'Das geht gerade nicht'); SP.audio.play('error'); return; }
+      sel = 'w|' + r.key; selSlot = hit ? selSlot : -1;
+      SP.audio.play('merge'); toast(wname(r.key)); UI.render();
+    },
+    split: function (k) { const r = SP.act.split(k), v = SP.parseKey(k).v; if (r.ok) { sel = 'w|' + r.key; SP.audio.play('split'); if (v) toast(wname(k) + ' geteilt' + H.vZurueck(v)); } },
+    unfuse: function (k) { const f = filled(); if (SP.act.unfuse(k).ok) { sel = null; toast(wname(k) + ' zerlegt' + emptied(f) + H.vZurueck(SP.parseKey(k).v)); SP.audio.play('split'); } },
     /* Knöpfe im Detailblatt ("upgrade|waffe"): gemeint ist das Exemplar in der gewählten Fassung, ohne gewählte Fassung ein freies. */
     upAdd: function (arg) { const i = arg.indexOf('|'); if (arg.slice(0, i) === 'rate' && Date.now() - rateZeit < RATE_RUHE) return; addUp(arg.slice(0, i), arg.slice(i + 1), selSlot, true); },
     upDel: function (arg) {

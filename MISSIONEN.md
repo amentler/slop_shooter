@@ -185,7 +185,7 @@ Zwischenstation: `js/ui/station.js`; Prüfungen: `js/tests/etappen.js`; Bilder i
 | Boss-Leben / Credits | 25 000 / 60 000 | 38 000 / 99 000 | 60 000 / 164 000 | 100 000 / 270 000 |
 | Credits je Zwischengegner | 20 000 | 33 000 | 54 500 | 90 000 |
 | Prämie `reward` / Erstbonus `first` | 80 000 / 100 000 | 132 000 / 165 000 | 218 000 / 273 000 | 360 000 / 450 000 |
-| `creditMul` (Startwert) | 140 | 200 | 360 | 575 |
+| `creditMul` (Startwert; im Spiel 52 / 81 / 124 / 165, `BALANCE.md` 17.7) | 140 | 200 | 360 | 575 |
 | Gegner samt Drohnen der Träger, ohne Gelände | 142 | 177 | 155 | 158 |
 | Waffen-Drops, Stufe | 4–6 | 5–7 | 7–9 | 8–9 |
 | Ausrüstungs-Drops, Stufe | 2 × 6–7 | 2 × 7–8 | 2 × 8 | 2–3 × 8 |
@@ -348,10 +348,15 @@ Daten: `js/data/levels-more.js`; Regeln: `js/game/umfeld.js`, `bosses-more.js`; 
   in Bewegung halten: Randgeschütz mit Vorhalt am näheren Rand (`flanke`), drei Bahnen von links und rechts (`zange`), drei Strahlen
   nacheinander in Flugrichtung (`peilung`), Kette mit Vorhalt vom Boss oder einem Gegner (`jagd`). Ansage 0,95 s, die letzten 0,4 s steht die
   Linie still. Wer stehen bleibt, wird an jeder Stelle getroffen (Selbsttest). Gilt auch im Bosskampf.
-- **Randgeschütze sind Ziele** (`flanke`, `zange`; Gegnertyp `randgeschuetz`, 16 Leben mal `hpMul`): 0,7 s (bei drei Bahnen 0,4 s) vor der Linie zu
-  sehen, 1,2 s nach dem Feuern noch da. Ihre Mitte steht 22 im Bild, das Schiff kommt bis 14 an den Rand. Zerstört vor dem Feuern fällt der
+- **Randgeschütze sind Ziele** (`flanke`, `zange`; Gegnertyp `randgeschuetz`, 30 Leben mal `hpMul`): Am Bildrand schiebt sich eine Luke vor, die Klappen
+  gehen auf, der Arm fährt aus (0,75 s, erst dann angreifbar), danach Linie und Kette; 1,2 s nach dem Feuern fährt es ein und die Luke schließt. Ihre Mitte steht 22 im Bild, das Schiff kommt bis 14 an den Rand. Zerstört vor dem Feuern fällt der
   Angriff aus. Sie rammen nicht, geben nur einen Kleinstbetrag, zählen nicht als Abschuss und halten weder Boss noch Etappenende auf; die Zielsuche
   wertet sie als doppelt, im Bosskampf viermal so weit entfernt. `peilung` und `jagd` haben kein Gerät und bleiben unzerstörbar.
+- **Randgeschütze in Engen** (jeder `gang` in Missionen mit `druck`: M5, M6, M7, M9; Werte `rand.enge` in `js/data/world.js`): Zwei Geschütze sitzen von
+  Anfang an an der Wand, kommen mit ihr von oben ins Bild, bleiben auf 34 und 46 % der Bildhöhe und fahren an der Wand entlang. Sie schießen abwechselnd
+  alle 2,8 s eine angekündigte Dreierkette, nie zugleich; ihre Schüsse prallen in der Spiegelgasse nicht ab. Je 78 Leben mal `hpMul` (Elite-Schütze: 86),
+  zwei Schadensstufen, volle Beute. Zerstört bleibt ihr Einsatz still, und der übrige Druck ruht, bis die Enge vorbei ist. Am Ende der Enge fahren sie in
+  die Wand ein. Neue Randgeschütze tauchen in Engen nicht auf.
 - **Wandgeschütze** im Gang stehen auf Vorsprüngen, nie in einer Nische dahinter (Selbsttest); Ausnahme Spiegelgasse, dort treffen Abpraller.
 - Messlatte seit 24.12.2026: 2,5–3,5 Versuche für den Auftraggeber, der Mission 3 bis 6 beim ersten Mal schafft. Er liegt damit nahe am guten
   Piloten der Messung; der gemessene Wert gut/mittel klammert das Ziel ein. Stellschrauben: `dmgMul` der Mission (einziger Schadensfaktor, keine
@@ -502,7 +507,7 @@ Hinweise zum Zuschnitt:
    Schiff mit Tempo 126 von jeder Spalte einen Schatten; **M9** kein Überholer feuert unterhalb des Spielers; **M10** ein stehendes Schiff
    überlebt ein Schott (nur einmal Schaden, nicht festgeklemmt).
 
-Danach: Balancing `m=camp` über zehn Missionen (ECO-5), Sound und VFX nach 3.7, QM. Sind alle zehn da, steigt der Aegis-Preis auf 1 200 000.
+Danach: Balancing `m=camp` über zehn Missionen (ECO-5), Sound und VFX nach 3.7, QM. Sind alle zehn da, steigt der Aegis-Preis (gebaut: 750 000).
 
 ---
 

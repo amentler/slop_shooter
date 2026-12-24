@@ -45,6 +45,7 @@
         const i = g[0] + 1, left = g[1] === 'l';
         if (st[i] && i < st.length - 1) addGun(b, left ? st[i][0] * W + 5 : W - st[i][1] * W - 5, -i * d.step, left ? 0 : Math.PI);
       });
+      sys.engeStart(b);
       return;
     }
     const b = { kind: 'plattform', x: d.x * W, y: -T.lead * 0.6 - d.h / 2, w: d.w, h: d.h, speed: d.speed, color: d.color || '#8fa6d8', hub: d.hub || 0, x0: d.x * W };   // hub: springt im Takt (umfeld-end.js)
@@ -76,7 +77,7 @@
     while (S.terI < S.terQ.length && S.terQ[S.terI].t <= S.t) startTerrain(S.terQ[S.terI++]);
     S.wer = 'Hinterhalt';   // Urheber für den Bericht (bericht.js)
     if (S.L.druck) sys.druck(dt);   // Angriffe, die in Bewegung halten (druck.js)
-    if (!S.ter.length) return;
+    if (!S.ter.length) { sys.randOrt(dt); return; }
     for (const b of S.ter) {
       if (b.kind === 'meteore') {
         b.next -= dt;
@@ -90,6 +91,7 @@
       else if (b.kind === 'gang') { if (b.y - b.len > V.H + 30) b.dead = true; }
       else if (b.y - b.h / 2 > V.H + 30) b.dead = true;
     }
+    sys.randOrt(dt);
     S.ter = S.ter.filter(sys.alive);
   }
   /* Freie Spanne eines Gangs auf Bildhöhe y: setzt GL/GR und liefert true, wenn dort Wand ist. */
@@ -147,7 +149,7 @@
     const S = G.S;
     if (b.free > 0) { b.free -= dt; return false; }
     if (!S.ter.length) return false;
-    const m = sys.bounce(b, true, dt);
+    const m = b.matt ? 0 : sys.bounce(b, true, dt);
     return m === 2 || (!m && terrainHit(b.x, b.y, 0));
   }
   /* Schiebt das Schiff aus dem Gelände; Berührung kostet Hülle/Schild, tötet aber nicht sofort. */

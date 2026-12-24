@@ -60,10 +60,11 @@
   }
   const attr = function (id) { return (SP.ATTRS.filter(function (a) { return a.id === id; })[0] || {}).name; }, modul = function (id) { return SP.MODULES[id].name.replace(/\u00AD/g, ''); };
   const NAMEN = { buyShip: function (id) { return SP.SHIPS[id].name; }, buyAttr: function (id) { return attr(id); }, buyItem: function (id) { return SP.ITEMS[id].name; }, buyWeapon: modul, buyRecipe: function (id) { return 'Rezept ' + modul(id); },
-    upItem: function (k) { const p = SP.parseGear(k); return SP.ITEMS[p.id].name + ' ' + (p.lvl + 1); }, labBuild: function (a, b, lvl) { return modul(a === b ? a : SP.fusionOf(a, b)) + ' ' + lvl; } };
+    upItem: function (k) { const p = SP.parseGear(k); return SP.ITEMS[p.id].name + ' ' + (p.lvl + 1); }, veredelWaffe: function (k) { const p = SP.parseKey(k); return modul(p.id) + ' ' + p.lvl + SP.vName(p.v + 1); }, veredelGeraet: function (k) { const p = SP.parseGear(k); return SP.ITEMS[p.id].name + ' ' + p.lvl + SP.vName(p.v + 1); },
+    labBuild: function (a, b, lvl) { return modul(a === b ? a : SP.fusionOf(a, b)) + ' ' + lvl; } };
   Object.keys(NAMEN).forEach(function (f) {
     const alt = SP.act[f];
-    SP.act[f] = function (a, b, lvl) { const vor = SP.save.credits, r = alt.apply(this, arguments), preis = vor - SP.save.credits; if (r && r.ok && preis > 0 && !SP.saveReadonly) gekauft(NAMEN[f](a, b, lvl), preis); return r; };
+    SP.act[f] = function (a, b, lvl) { const vor = SP.save.credits, r = alt.apply(this, arguments), preis = vor - SP.save.credits; if (r && r.ok && preis > 0 && !SP.saveReadonly && SP.save === SP.root) gekauft(NAMEN[f](a, b, lvl), preis); return r; };
   });
 
   /* Tag der Veröffentlichung aus der Kopfzeile des Servers; ohne sie meldet der Browser die Ladezeit, dann bleibt es leer. */
@@ -73,5 +74,5 @@
   })();
 
   /* Text für „Text kopieren" und „Als Datei speichern": Spielstand und Versuche ohne Einrückung, damit er sich am Handy gut kopieren lässt. */
-  SP.exportText = function () { return JSON.stringify(Object.assign({}, SP.save, { bericht: { v: 1, versuche: B.alle() } })); };
+  SP.exportText = function () { return JSON.stringify(Object.assign({}, JSON.parse(SP.exportSave()), { bericht: { v: 1, versuche: B.alle() } })); };
 })();

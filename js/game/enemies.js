@@ -44,6 +44,7 @@
   function eShot(x, y, a, sp, o) {
     const S = G.S;
     o = o || {}; sp *= SP.ENEMY_SHOT_SPEED * (sp < SP.FOE.langsam ? 1 : SP.foe('tempo', S.idx));
+    if (S.endlos && sp > S.endlos.schussMax) sp = S.endlos.schussMax;   // Endlosmodus: kein Geschoss schneller als die Grenze des Plans
     const b = { x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r: (o.r || 4.5) * K.foeShot, look: o.look, hit: o.hit,
       dmg: (o.dmg || 10) * S.L.dmgMul, color: o.color || '#ff3d6e', wer: S.wer };
     S.eb.push(b); return b;
@@ -71,9 +72,12 @@
   const clampX = function (x, m) { return Math.max(m, Math.min(W - m, x)); };
   const wrapA = function (a) { while (a > Math.PI) a -= TAU; while (a < -Math.PI) a += TAU; return a; };
   /* Rang für alles, was selbst zielt oder sucht: Abstandsquadrat d2; Randgeschütze zählen doppelt, im Bosskampf viermal so weit entfernt. */
-  const zielRang = function (e, d2) { return e.def.rand ? d2 * (G.S.boss ? 16 : 4) : d2; };
+  const zielRang = function (e, d2) { return e.zu ? Infinity : e.def.rand ? d2 * (G.S.boss ? 16 : 4) : d2; };
   const lvlV = function () { return 1 + 0.1 * Math.min(SP.SHOT_IDX_MAX, G.S.idx | 0); };   // Geschosstempo steigt je Mission wie bei den alten Typen, höchstens bis Mission 6
-  const canFire = function (e) { return !G.S.test && !G.S.p.dead && !sys.blind(e) && e.y > 10 && e.y < V.H * 0.72; };
+  /* Grenzen des Endlosmodus (js/game/endlos.js; im Kampagnenflug ist S.endlos null): voll = Nachwuchs der Art typ setzt aus bzw. ohne typ wartet die Wellenuhr; dicht = zu viele Geschosse, normale Gegner verschieben den Schuss */
+  const voll = function (typ) { return !!G.S.endlos && sys.endlosVoll(typ); };
+  const dicht = function () { return !!G.S.endlos && sys.endlosDicht(); };
+  const canFire = function (e) { return !G.S.test && !G.S.p.dead && !sys.blind(e) && e.y > 10 && e.y < V.H * 0.72 && !dicht(); };
   function countType(type) { let n = 0; for (const o of G.S.enemies) if (!o.dead && o.type === type) n++; return n; }
 
   /* Zerfall beim Abschuss (def.split). Nicht, wenn der Boss gerade gefallen ist, und nicht direkt am Spieler. */
@@ -82,6 +86,7 @@
     const s = e.def.split, p = S.p;
     if (S.bossSpawned && !S.boss) return;
     if (Math.abs(e.x - p.x) < 46 && Math.abs(e.y - p.y) < 46) return;
+    if (voll(s.type)) return;
     for (let i = 0; i < s.n; i++) {
       const o = spawnBrood(s.type, e.x + (i % 2 ? 9 : -9) * e.z, e.y);
       o.vx = (i % 2 ? 1 : -1) * (95 + 30 * (i >> 1)); o.rot = rand(0, TAU);
@@ -108,7 +113,7 @@
       e.n = e.n || 0;
       if (e.y > 40 && e.y < V.H * 0.6 && e.n < d.lay.max && !S.p.dead) {
         e.fireT -= dt;
-        if (e.fireT <= 0) { e.fireT = d.lay.every; e.n++; spawnBrood(d.lay.type, e.x, e.y - e.r); FX.ring(e.x, e.y - e.r, 16, d.color, 0.25); }
+        if (e.fireT <= 0 && !voll(d.lay.type)) { e.fireT = d.lay.every; e.n++; spawnBrood(d.lay.type, e.x, e.y - e.r); FX.ring(e.x, e.y - e.r, 16, d.color, 0.25); }
       }
     },
     /* Mine: treibt, blinkt vor Ablauf der Zündzeit und zerplatzt dann in einen Geschosskreis; abschießbar */
@@ -117,7 +122,7 @@
       e.y += d.speed * dt; e.rot += 1.2 * dt;
       if (e.t < d.fuse) return;
       e.dead = true; e.gone = true; FX.boom(e.x, e.y, d.color, 1, e.r, { ringMax: 40 });
-      if (!S.p.dead && e.y < V.H) for (let i = 0; i < d.blast.n; i++) eShot(e.x, e.y, i / d.blast.n * TAU + 0.39, d.blast.speed, shotOf(d.blast, '#ffb03d'));
+      if (!S.p.dead && e.y < V.H && !dicht()) for (let i = 0; i < d.blast.n; i++) eShot(e.x, e.y, i / d.blast.n * TAU + 0.39, d.blast.speed, shotOf(d.blast, '#ffb03d'));
     },
     /* Bollwerk: Schild zu = unverwundbar; öffnet zum Feuern und ist dann verwundbar */
     bulwark: function (e, dt, d) {
@@ -146,7 +151,7 @@
       if (e.y < 100) { e.y += d.speed * dt; e.fireT = 1.6; return; }
       e.x += e.vx * 0.4 * dt; if (e.x < 50) e.vx = Math.abs(e.vx); else if (e.x > W - 50) e.vx = -Math.abs(e.vx);
       e.fireT -= dt; e.open = e.fireT < 0.7 ? 1 - Math.max(0, e.fireT) / 0.7 : 0;
-      if (e.fireT <= 0) {
+      if (e.fireT <= 0 && !voll(b.type)) {
         e.fireT = b.every; e.n++;
         if (!S.p.dead) for (let s = -1; s <= 1; s += 2) { spawnBrood(b.type, e.x + s * 22 * e.z, e.y + 6); FX.ring(e.x + s * 22 * e.z, e.y + 6, 14, d.color, 0.25); }
       }
@@ -223,7 +228,7 @@
       if (e.mid != null) e.ang = e.mid + Math.max(-1.35, Math.min(1.35, wrapA(e.ang - e.mid)));   // Wandgeschütz: nur in den Gang
       if (S.test || e.arm || e.y < 20 || e.y > V.H * 0.8) return;
       e.fireT -= dt;
-      if (e.fireT <= 0) {
+      if (e.fireT <= 0 && !dicht()) {
         e.fireT = d.gun.every * SP.foe('takt', G.S.idx);
         eShot(e.x + Math.cos(e.ang) * 20 * e.z, e.y + Math.sin(e.ang) * 20 * e.z, e.ang, d.gun.speed * lvlV(), shotOf(d.gun, '#ff9a6a'));
         S.eb[S.eb.length - 1].free = 0.25;   // kurz frei vom eigenen Sockel
@@ -235,7 +240,7 @@
   function updateWaves(dt) {
     const S = G.S;
     /* Wellen */
-    while (S.qi < S.queue.length && S.queue[S.qi].t <= S.t) { const q = S.queue[S.qi++]; sys.armRoll(spawnEnemy(q.type, q.x), q.elite); }
+    while (S.qi < S.queue.length && S.queue[S.qi].t <= S.t && !voll()) { const q = S.queue[S.qi++]; sys.armRoll(spawnEnemy(q.type, q.x), q.elite); }
     if (S.test) { // Testgelände: endlose, harmlose Ziele
       S.spT -= dt;
       if (S.spT <= 0 && S.enemies.length < 16) {
@@ -251,7 +256,7 @@
     p.avx = (p.avx || 0) + (Math.max(-300, Math.min(300, p.vx)) - (p.avx || 0)) * k; p.avy = (p.avy || 0) + (Math.max(-300, Math.min(300, p.vy)) - (p.avy || 0)) * k;
   }
   function updateEnemies(real) {
-    const S = G.S, p = S.p, bossAI = G.BOSS_AI;
+    const S = G.S, p = S.p, bossAI = G.BOSS_AI, schnell = SP.ENEMY_SPEED * (S.endlos ? S.endlos.tempo : 1) - 1;   // Endlosmodus: Tempo der Gegner nach der Gefahr
     trackShip(real);
     /* Gegner */
     for (const e of S.enemies) {
@@ -283,12 +288,12 @@
         } else if (enemyAI[d.ai]) enemyAI[d.ai](e, dt, d, p);
         /* Tempofaktor (SP.ENEMY_SPEED): der Weg dieses Bildes wird verlängert – so gilt er für jede Bewegungsart, ohne
            Schussfolgen zu ändern. Nicht für Gelände und nicht im ersten Bild (dort setzen manche Typen ihre Startposition). */
-        if (!d.solid && !d.rand && e.t > dt * 1.5) { e.x += (e.x - mx) * (SP.ENEMY_SPEED - 1); e.y += (e.y - my) * (SP.ENEMY_SPEED - 1); }
+        if (!d.solid && !d.rand && e.t > dt * 1.5) { e.x += (e.x - mx) * schnell; e.y += (e.y - my) * schnell; }
         if (e.t > dt * 1.5) { e.mvx = (e.x - mx) / dt; e.mvy = (e.y - my) / dt; }   // Bewegung dieses Bildes: Vorhalt des Scharfschützengewehrs
         if (e.arm) { if (!sys.blind(e)) sys.updateArm(e, dt); }
         else if (d.fire && !S.test && !sys.blind(e) && e.y > 10 && e.y < V.H * 0.72 && !p.dead) {
           e.fireT -= dt;
-          if (e.fireT <= 0) {
+          if (e.fireT <= 0 && !dicht()) {
             e.fireT = d.fire.every * SP.foe('takt', S.idx);
             const v = d.fire.speed * lvlV();
             if (d.fire.type === 'down') eShot(e.x, e.y + e.r, downAim(e.x, e.y, v), v, shotOf(d.fire));

@@ -9,7 +9,7 @@
   sys.berichtStart = function () {
     const S = G.S, id = S.shipId, ship = SP.save.ships[id];
     const P = SP.pruefstand;
-    if (S.test || (SP.saveReadonly && !P.an()) || sys.auto()) return;
+    if (S.test || S.endlos || (SP.saveReadonly && !P.an()) || sys.auto()) return;   // Etappen des Endlosmodus werden noch nicht mitgeschrieben
     const geraete = [], e = SP.energieBilanz(S.st, S.weapons);
     SP.EQ_KINDS.forEach(function (k) { (ship.fit[k] || []).forEach(function (x) { if (x) geraete.push(x); }); });
     S.ber = { geld: SP.save.credits, waffen: SP.save.slots.map(function (k, i) { return i < SP.SHIPS[id].slots || (i === SP.CO_SLOT && SP.hasCopilot()) ? k || null : null; }), kuehler: SP.wcoolOf(id),

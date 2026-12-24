@@ -19,7 +19,7 @@
   const S = { a: null, b: null, lvl: 0, ziel: 0, wege: [], auch: false, neu: null, frisch: [], liste: null, art: '', such: '', zahl: 48, shop: 'waffen', pick: null, mit: '', base: null, offer: null, regal: 'waffen', reihe: [], kauf: [] };
 
   function M(k) { return SP.MODULES[SP.parseKey(k).id]; }
-  function wname(k) { const p = SP.parseKey(k); return SP.MODULES[p.id].name.replace(/\u00ad/g, '') + ' ' + p.lvl; }
+  function wname(k) { const p = SP.parseKey(k); return SP.MODULES[p.id].name.replace(/\u00ad/g, '') + SP.stufenName(p, true); }
   function plain(n) { return n.replace(/\u00ad/g, ''); }
   function icon(k) { return '<canvas class="wicon" data-k="' + esc(k) + '" width="96" height="96"></canvas>'; }
   function tname(n) { return H.tname(n); }
@@ -204,7 +204,7 @@
   /* Preisangabe auf der Kachel: „◈ 2 400", „aus dem Lager" (nichts zu kaufen); gemischt „◈ 1 200" mit der Marke „+ Lager"
      (in einer Zeile passt das am Handy nicht auf die Kachel) */
   function tag(q, id) {
-    if (!q.ok && q.why !== 'credits') return q.why === 'locked' ? 'ab Mission ' + opens(id).n : H.warum(q);
+    if (!q.ok && q.why !== 'credits') return q.why === 'locked' ? 'ab ' + H.wann(opens(id).n) : H.warum(q);
     return q.price === 0 ? 'aus dem Lager' : cr(q.price);
   }
   /* Ab welcher Mission der Händler alle Basiswaffen eines Rezepts führt (Mission n = n-1 geschafft) und welche zuletzt kommt:
@@ -219,13 +219,14 @@
     const q = need(id, true);
     return q.n > SP.completedCount() + 1 ? q : need(id, false);
   }
+  function einheit() { return H.vonNull() ? 'Etappen' : 'Missionen'; }   // im Lauf von null zählen seine Etappen
   /* Absage des Händlers als Satz ohne Punkt; '' = anderer Grund */
   B.dealerText = function (why) {
     const last = SP.completedCount() >= SP.DEALER.cap.length - 1;   // mehr gibt der Händler nicht mehr her
-    return why === 'closed' ? 'Händler erst nach der Mission wieder offen' : why === 'stage' ? 'Händler liefert bis Stufe ' + SP.dealerCap() + (last ? ' – höhere Stufen nur aus Funden' : ' – mehr nach weiteren Missionen oder aus Funden') : why === 'stock' ? 'Beim Händler ausverkauft' + (last ? '' : ' – Nachschub nach weiteren Missionen') : '';
+    return why === 'closed' ? 'Händler erst nach der Mission wieder offen' : why === 'stage' ? 'Händler liefert bis Stufe ' + SP.dealerCap() + (last ? ' – höhere Stufen nur aus Funden' : ' – mehr nach weiteren ' + einheit() + ' oder aus Funden') : why === 'stock' ? 'Beim Händler ausverkauft' + (last ? '' : ' – Nachschub nach weiteren ' + einheit()) : '';
   };
   function whyText(q, id) {
-    return q.ok ? '' : q.why === 'credits' ? 'Dafür fehlen ' + cr(q.price - SP.save.credits) + '.' : q.why === 'locked' ? (id ? plain(SP.MODULES[opens(id).id].name) + ' gibt es beim Händler ab Mission ' + opens(id).n + '.' : 'Eine Basiswaffe dafür gibt es beim Händler noch nicht.') :
+    return q.ok ? '' : q.why === 'credits' ? 'Dafür fehlen ' + cr(q.price - SP.save.credits) + '.' : q.why === 'locked' ? (id ? plain(SP.MODULES[opens(id).id].name) + ' gibt es beim Händler ab ' + H.wann(opens(id).n) + '.' : 'Eine Basiswaffe dafür gibt es beim Händler noch nicht.') :
       q.why === 'closed' ? 'Dafür reicht dein Lager nicht.' : B.dealerText(q.why) ? B.dealerText(q.why) + '.' : q.why === 'max' ? 'Höchste Stufe erreicht.' : 'Das geht gerade nicht.';
   }
   /* Was ein Angebot verbraucht und kauft, als Satz. */
@@ -293,13 +294,13 @@
     const id = S.pick.id, lvl = S.pick.lvl, k = SP.key(id, lvl), q = SP.quote({ make: k }), why = whyText(q, id);
     return pickSheet(k, 'pickClose', (why ? '<p class="b-msg warn" role="status">' + why + '</p>' : '') + (abschlag(id) ? '<p class="b-msg">' + abschlag(id) + '</p>' : '') + '<p class="b-msg d-only">' + B.quoteText(q, id) + '</p>',
       btn('pickLvl', '-1', '−', 'b-step', lvl <= 1) + '<span class="b-plv">Stufe <b>' + lvl + '</b></span>' + btn('pickLvl', '1', '+', 'b-step', lvl >= SP.WEAPON_MAX_LVL) +
-      btn('pickBuild', '', q.why === 'locked' ? 'Ab Mission ' + opens(id).n : q.why === 'stage' ? 'Bis Stufe ' + SP.dealerCap() : q.why === 'stock' ? 'Ausverkauft' : 'Bauen ' + (q.price ? cr(q.price) : '· aus dem Lager'), 'pri', !q.ok));
+      btn('pickBuild', '', q.why === 'locked' ? 'Ab ' + H.wann(opens(id).n) : q.why === 'stage' ? 'Bis Stufe ' + SP.dealerCap() : q.why === 'stock' ? 'Ausverkauft' : 'Bauen ' + (q.price ? cr(q.price) : '· aus dem Lager'), 'pri', !q.ok));
   }
   function baseHtml() {
     const d = S.base && SP.MODULES[S.base];
     if (!d) return '';
     const price = SP.unitPrice(S.base, 1);   // jedes weitere Stück wird teurer; null = bis zur nächsten Mission ausverkauft
-    return pickSheet(S.base + ':1', 'pickBaseOff', '<p class="dim d-only">Jedes weitere Stück derselben Waffe wird teurer. Der Händler liefert bis Stufe ' + SP.dealerCap() + ', nach weiteren Missionen mehr.</p>',
+    return pickSheet(S.base + ':1', 'pickBaseOff', '<p class="dim d-only">Jedes weitere Stück derselben Waffe wird teurer. Der Händler liefert bis Stufe ' + SP.dealerCap() + ', nach weiteren ' + einheit() + ' mehr.</p>',
       btn('buyW', S.base, price === null ? 'Ausverkauft' : 'Kaufen ' + cr(price), 'pri', price === null || SP.save.credits < price));
   }
 

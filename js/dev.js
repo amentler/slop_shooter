@@ -15,6 +15,8 @@
                         nicht passt, sind abgedunkelt, und der Grund der ersten steht in der Bucht. Braucht ?view=werkstatt.
      ?recipes=all|none|rail,prisma   alle, keine bzw. genau diese Rezepte sind bekannt (auch: alle, keine)
      ?done=2            so viele Missionen gelten als geschafft (schaltet Basiswaffen beim Händler frei)
+     ?lauf=schiff|neu   beginnt einen Lauf des Endlosmodus (mit mindestens drei geschafften Missionen, sonst ?done=) und betritt ihn:
+                        In der Werkstatt lässt sich dann veredeln. Bei neu gilt danach dessen eigener Spielstand.
      ?abschluss=1       zeigt das Ende der Kampagne mit Beispielzahlen, 2 ohne Einblendung (zusammen mit ?done=10)
      ?pick=rail:2       öffnet beim Händler unter „Meine Rezepte" das Blatt zu diesem Rezept (":2" = Stufe) */
 (function () {
@@ -32,7 +34,7 @@
     if (t && SP.ui && SP.ui.wsTab) SP.ui.wsTab(t);
     if (q.get('schiffe') && SP.ui && SP.ui.wsShips) SP.ui.wsShips(true);
     if (q.get('drag') && SP.ui && SP.ui.wsDrag) window.setTimeout(function () { SP.ui.wsDrag(q.get('drag')); }, 0);   // nach dem Start in main.js: die Ansicht steht dann
-    if (bank === null && rec === null && q.get('pick') === null && q.get('done') === null) return;
+    if (bank === null && rec === null && q.get('pick') === null && q.get('done') === null && q.get('lauf') === null) return;
     SP.saveReadonly = true;
     window.setTimeout(function () {   // nach main.js: Spielstand geladen, ?mods= eingetragen
       const s = SP.save, keys = (bank || '').split(',').map(function (x) {
@@ -44,6 +46,7 @@
         if (SP.invCount(k) < need && (i === 0 || keys[0] !== k)) SP.invAdd(p.id, p.lvl, need - SP.invCount(k), p.rate, p.crit);
       });
       if (q.get('done') !== null) { s.completed = {}; SP.LEVELS.slice(0, +q.get('done') || 0).forEach(function (m) { s.completed[m.id] = true; }); s.unlocked = Math.min(SP.LEVELS.length, Math.max(s.unlocked, Object.keys(s.completed).length + 1)); }
+      if (q.get('lauf')) SP.act.endlosStart(q.get('lauf'), { ersetzen: true });
       if (rec !== null) {
         s.recipes = {};
         (rec === 'all' || rec === 'alle' ? SP.recipeList() : rec === 'none' || rec === 'keine' ? [] : rec.split(',')).forEach(function (id) { SP.learn(id); });

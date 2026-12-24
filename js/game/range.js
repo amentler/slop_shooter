@@ -50,7 +50,8 @@
   R.open = function (o) {
     R.close();
     if (G.S || !o.canvas) return false;
-    const id = SP.save.ship, st = SP.shipStats(id), next = SP.LEVELS[Math.min(SP.save.unlocked, SP.LEVELS.length) - 1] || {}, dpr = Math.min(gfx.quality.stufe().dichte, window.devicePixelRatio || 1);   // Qualitätsstufe „Sparsam": weniger Bildpunkte und Teilchen
+    const lauf = SP.endlosMissionen(),   // im Lauf von null zählen seine Etappen
+      id = SP.save.ship, st = SP.shipStats(id), next = SP.LEVELS[Math.min(lauf === null ? SP.save.unlocked : lauf + 1, SP.LEVELS.length) - 1] || {}, dpr = Math.min(gfx.quality.stufe().dichte, window.devicePixelRatio || 1);   // Qualitätsstufe „Sparsam": weniger Bildpunkte und Teilchen
     O = { w: o.w, h: o.h, zoom: o.zoom, grow: o.grow || 1, auto: o.auto || 0, done: o.done, target: o.target || 'ziel', weapon: o.weapon || null, wait: 0, still: true,
       H: o.h / o.zoom, bot: 24 * (o.grow || 1) + (o.foot || 0) / o.zoom, px: o.zoom * dpr };
     cv = o.canvas; cv.width = Math.round(o.w * dpr); cv.height = Math.round(o.h * dpr);
