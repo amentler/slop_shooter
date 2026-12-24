@@ -160,6 +160,9 @@
     });
     const still2 = Object.keys(stumm).filter(function (g) { return !stumm[g]; });
     SP.ansageBefund2 = { n: n2, zu: zu2, min: min2, stumm: stumm };
+    /* Ausnahmen, die hier niemand nachrechnet, und wo ihre Fairness stattdessen geprüft wird */
+    const AUSNAHMEN = { wand: 'soll unausweichlich sein: die aufgeladene Welle öffnet rechtzeitig eine Lücke (mechwand)', schott: 'Durchflug mit dem langsamsten Schiff aus jeder Ecke (mechschott)' }, NAME = { mauer: 'Mauer', tank: 'Tank' };
+    const offen = Object.keys(SP.MECH).filter(function (a) { return !AUSNAHMEN[a] && !(stumm[NAME[a]] > 0); }); t.ok('Z jeder Spielbaustein ist nachgerechnet oder eine benannte Ausnahme (' + Object.keys(AUSNAHMEN).join(', ') + ')' + (offen.length ? ': offen ' + offen.join(', ') : ''), !offen.length);
     t.ok('Z auch jedem anderen angesagten Angriff entkommt es: ' + faelle.length + ' Fälle, ' + n2 + ' Treffer nachgerechnet' + (zu2.length ? ': ' + zu2.length + ' – ' + zu2.slice(0, 8).join('; ') : '') + (still2.length ? ' · nie getroffen: ' + still2.join(', ') : ''), !zu2.length && !still2.length);
     t.ok('Z kürzeste Ansagen der Gegner und des Geländes: ' + Object.keys(min2).map(function (a) { return a + ' ' + min2[a].toFixed(2); }).join(', '), Object.keys(min2).every(function (a) { return min2[a] >= (a === 'linie' || a === 'bahn' ? A.min.ziel : a === 'front' || a === 'arc' || a === 'sturm' || a === 'biss' || a === 'spur' || a === 'einflug' ? A.min.voll : 0.35) - 1e-9; }));
     SP.game.start(0); const f0 = an(null, 1); SP.game.stop(); SP.game.start(2); const f2 = an(null, 1), f3 = an({ type: 'panzer' }, 1); SP.game.stop();

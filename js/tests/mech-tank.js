@@ -61,6 +61,7 @@
     lauf(D, 12, function (S, z) { S.p.inv = 1; if (z > 5 && !knall) { const e = S.enemies.filter(function (e) { return e.type === 'tank'; })[0]; if (e) sys.damage(e, 1, false); } S.ter.forEach(function (b) { if (b.knall && b.knall.length) knall++; }); if (Math.round(z * 60) % 12) return; SP.rng = function () { griff++; return 0.5; }; SP.gfx.render(); SP.rng = rng; });
     ok('M Tank, Lunte und Explosion lassen sich zeichnen, ohne den Zufall des Spiels zu berühren', griff === 0 && knall > 10); stop();
     ok('M im Prüfstand steht je Stufe eine Probe', SP.PROBEN.filter(function (s) { return s.karte.mech && s.karte.mech.indexOf('tank') === 0; }).length === 2);
+    ok('M die Proben stehen in der Liste und starten beim Antippen', Q.liste(t, 'tank') === 2);
     SP.importSave(keep); SP.saveReadonly = ro;
   });
 })();

@@ -66,6 +66,7 @@
     SP.saveReadonly = true;
     window.setTimeout(function () {
       const G = SP.game, zufall = Math.random, o = { idx: q.get('stark') === null ? undefined : +q.get('stark') };
+      const leih = (SP.MECH_PROBE[q.get('mech').split(':')[0]] || {}).leih; if (leih && !q.get('ship') && !q.get('mods')) { SP.devForce = true; if (SP.pruefstand.betreten()) SP.szenario.laden(SP.szenario.von(leih)); }   // z. B. Geschosswand: das Flugzeug, das sie öffnen kann
       const los = function () { SP.ui.h.screen('game'); if (!G.mech(q.get('mech'), o)) { SP.ui.show('menu'); return; } if (q.get('sim')) document.title = 'SIM ' + JSON.stringify(G.simulate(+q.get('sim'), +q.get('god') || 0)); };
       if (q.get('sim') && q.get('feld') !== '0') SP.gfx.fixed = [520, 900];
       if (q.get('pilot')) G.pilot(+q.get('pilot') || 0);

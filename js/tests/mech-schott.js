@@ -67,6 +67,7 @@
     lauf(D, 16, male); stop(); D = Q.start('schott:2', { hoch: 700, x: 14 }); lauf(D, 12, male); stop();
     ok('M alle Zustände lassen sich zeichnen, ohne den Zufall des Spiels zu berühren', griff === 0 && bilder > 30);
     ok('M im Prüfstand steht je Stufe eine Probe', SP.PROBEN.filter(function (s) { return s.karte.mech && s.karte.mech.indexOf('schott') === 0; }).length === 3);
+    ok('M die Proben stehen in der Liste und starten beim Antippen', Q.liste(t, 'schott') === 3);
     SP.importSave(keep); SP.saveReadonly = ro;
   });
 })();
