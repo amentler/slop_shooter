@@ -24,6 +24,12 @@
   F.summe = function (o) { const t = JSON.stringify(o); let h = 2166136261; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619); return ('0000000' + (h >>> 0).toString(16)).slice(-8); };
   let daten = '';   // Prüfsumme aller Spielwerte: gleiche Summe = gleiche Welt
   F.daten = function () { return daten || (daten = F.summe([SP.LEVELS, SP.RUN, SP.ENEMIES, SP.BOSSES, SP.ARMS, SP.SHIPS, SP.MODULES, SP.ITEMS, SP.IMPACT, SP.FOE, SP.HEAT, SP.ENERGY, SP.COINS, SP.PICKUPS, SP.WEAPON_BASE, SP.LVL_DMG, SP.ANSAGE])); };
+  /* Prüfsumme über alle Werte in Großbuchstaben (auch Proben, Schilde, Szenarien): enger als F.daten. Mit beiden findet tools\bericht.ps1 den Commit;
+     dafür braucht es weder Netz noch einen Server, der ein Datum mitschickt. Nur Daten und Regeln zählen (alles, was hier schon geladen ist). */
+  const NAMEN = Object.keys(SP).filter(function (k) { return /^[A-Z][A-Z0-9_]*$/.test(k); }).sort();
+  const still = function (o) { return Object.getOwnPropertyNames(o).filter(function (k) { return !o.propertyIsEnumerable(k); }).map(function (k) { return [k, o[k]]; }); };   // nicht aufzählbare Gegner der Proben (js/data/spiegelbild.js)
+  let alles = '';
+  F.alles = function () { return alles || (alles = F.summe(NAMEN.map(function (k) { return [k, SP[k]]; }).concat(still(SP.ENEMIES), still(SP.BOSSES)))); };
 
   F.szenario = function (s, teil) { return { id: s.id, name: s.name, art: s.art, summe: F.summe(s), ziel: s.ziel, teil: teil }; };
   /* Ausrüstung des Schiffs, das gerade fliegt, mit fertigen Werten und Preisen. ws = Waffen des Flugs, st = Schiffswerte des Flugs */
@@ -47,8 +53,9 @@
   F.welt = function (idx, st, L1, hilfe) {
     const M = L1.herde || L1.anlage ? L1 : SP.karte(idx), all = SP.stagesOf(M), n = {}, g = L1.guard, b = L1.boss && SP.BOSSES[L1.boss]; let leben = 0;
     L(L1.waves).forEach(function (w) { const d = SP.ENEMIES[w[1]]; n[d.name] = (n[d.name] || 0) + w[2]; leben += d.hp * L1.hpMul * w[2]; });
+    L(L1.einfluege).forEach(function (q) { const d = SP.ENEMIES[q[2]]; n[d.name] = (n[d.name] || 0) + q[3]; leben += d.hp * L1.hpMul * q[3]; });
     const o = { mission: M.name, etappe: all[st].name, hpMul: r1(L1.hpMul * 100) / 100, dmgMul: Math.round(L1.dmgMul * 100) / 100, creditMul: L1.creditMul, deckel: SP.IMPACT.cap, praemie: SP.stageShare(M, st), gegner: n, leben: Math.round(leben),
-      jeEtappe: all.map(function (s) { return s.waves.reduce(function (a, w) { return a + w[2]; }, 0); }) };
+      jeEtappe: all.map(function (s) { return s.waves.reduce(function (a, w) { return a + w[2]; }, 0) + s.einfluege.reduce(function (a, q) { return a + q[3]; }, 0); }) };
     if (b) { o.boss = [b.name, Math.round(b.hp * (L1.bossHp || 1)), b.zeit || 0]; o.bossDmg = L1.bossDmg || 1; } if (g) o.waechter = [g.name, g.hp, g.zeit || 0];
     if (L1.druck) o.druck = L1.druck; if (hilfe) o.hilfe = hilfe;
     return o;
@@ -59,7 +66,7 @@
   }
   const zwei = function (n) { return ('0' + n).slice(-2); };
   F.jetzt = function () { const d = new Date(); return d.getFullYear() + '-' + zwei(d.getMonth() + 1) + '-' + zwei(d.getDate()) + ' ' + zwei(d.getHours()) + ':' + zwei(d.getMinutes()); };
-  F.kopf = function (bau) { return { zeit: F.jetzt(), stand: SP.bericht.stand, daten: F.daten(), geraet: geraet(), bau: bau }; };
+  F.kopf = function (bau) { return { zeit: F.jetzt(), stand: SP.bericht.stand, daten: F.daten(), alles: F.alles(), geraet: geraet(), bau: bau }; };
 
   /* ---------- Zusammenfassen ---------- */
   /* Der letzte Flug jeder Etappe, in der Reihenfolge der Etappen */
@@ -94,6 +101,8 @@
     const t = o.t || 1; ['hitze', 'energie'].forEach(function (k) { o[k] /= t; }); o.bewegt = 100 * o.bewegt / t; o.feuer = 100 * o.feuer / t;
     o.erschienen = o.zerstoert + o.raus + o.rest; o.zerstoertProzent = 100 * o.zerstoert / (o.erschienen + o.offen || 1); o.dps = (o.schaden + o.schildSchaden) / (o.zielzeit || t); o.dpsSoll = dps / t;
     o.verpasst = o.rausGeld + o.liegen; o.geldProzent = 100 * o.geld / (o.geld + o.verpasst || 1); o.trefferMin = 60 * o.treffer / t; o.verlust = 100 * (o.huelle + o.schild) / (X.hp || 1); o.funde = Object.keys(X.funde).reduce(function (n, k) { return n + X.funde[k]; }, 0);
+    const Ko = Fl.map(function (v) { return v.mess.ko; }).filter(Boolean)[0]; X.ko = Ko || null; o.riesen = o.geweckt = o.getoetet = 0;   // Schleichflug
+    if (Ko) Object.keys(X.ko).forEach(function (k) { const q = X.ko[k]; o.riesen += q[0]; o.geweckt += q[1]; o.getoetet += q[2]; });
     let sch = 0, an = 0; Object.keys(X.wa).forEach(function (k) { if (k.indexOf(':') > 0) { sch += X.wa[k][1]; an += X.wa[k][2]; } }); o.quote = sch ? 100 * an / sch : 0;
     o.versuche = D.fluege.filter(function (v) { return v.aus === 'verloren'; }).length + (D.mehr || 0) + 1;
     Object.keys(o).forEach(function (k) { o[k] = r1(o[k]); });
@@ -116,7 +125,8 @@
     plus('Ergebnis', AUS[l.aus] + (l.von > 1 ? ' (Etappe ' + l.e + ' von ' + l.von + ')' : '') + ', ' + (w.versuche - (l.aus === 'verloren' ? 1 : 0)) + '. Versuch, Dauer ' + komma(w.t) + ' s' + (w.boss ? ', bis zum Boss ' + komma(w.bis) + ' s' : '') + (l.aus === 'verloren' && l.durch ? ', zerstört durch ' + l.durch + (l.art ? ' (' + l.art + ')' : '') : ''));
     if (b || w.waechter) plus('Boss', (b ? b[0] + ' ' + komma(w.boss) + ' s' + (b[2] ? ', noch ' + b[2] + ' % Leben' : ', besiegt') + ', tiefster Stand dabei ' + Math.round(w.tiefBoss) + ' %' : '') + (w.waechter ? (b ? ' · ' : '') + 'Wächter ' + komma(w.waechter) + ' s' : '') +
       letzte.map(function (v) { const p = v.mess && v.mess.teile.filter(function (a) { return a.ph; })[0]; return p && p.ph.length > 1 ? ' · je Phase ' + p.ph.map(komma).join(' / ') + ' s' : ''; }).join(''));
-    plus('Gegner', w.zerstoert + ' von ' + (w.erschienen + w.offen) + ' zerstört (' + Math.round(w.zerstoertProzent) + ' %), ' + w.raus + ' entkommen' + (w.raus ? ': ' + sorte(X.ge, 1).filter(function (k) { return X.ge[k][1]; }).map(function (k) { return k + ' ' + X.ge[k][1]; }).join(', ') : '') + (w.gerammt ? ', ' + w.gerammt + ' gerammt' : '') + (w.offen ? ', ' + w.offen + ' nicht mehr erschienen' : ''));
+    if (X.ko) plus('Kolosse', w.geweckt + ' von ' + w.riesen + ' geweckt, ' + w.getoetet + ' getötet (' + Object.keys(X.ko).map(function (k) { const q = X.ko[k]; return k + ' ' + q.join('/'); }).join(', ') + ' – da/geweckt/getötet)');
+    else plus('Gegner', w.zerstoert + ' von ' + (w.erschienen + w.offen) + ' zerstört (' + Math.round(w.zerstoertProzent) + ' %), ' + w.raus + ' entkommen' + (w.raus ? ': ' + sorte(X.ge, 1).filter(function (k) { return X.ge[k][1]; }).map(function (k) { return k + ' ' + X.ge[k][1]; }).join(', ') : '') + (w.gerammt ? ', ' + w.gerammt + ' gerammt' : '') + (w.offen ? ', ' + w.offen + ' nicht mehr erschienen' : ''));
     plus('Geld', zahl(w.geld) + ' eingesammelt' + (w.praemie ? ' + ' + zahl(w.praemie) + ' Prämie' : '') + ' · verpasst ' + zahl(w.verpasst) + ' (Entkommene ' + zahl(w.rausGeld) + ', liegen gelassen ' + zahl(w.liegen) + ')');
     const fu = Object.keys(X.funde), uv = Object.keys(X.uv); plus('Funde', (fu.map(function (k) { return k + (X.funde[k] > 1 ? ' ×' + X.funde[k] : ''); }).join(', ') || 'keine') + (uv.length ? ' · verpasst: ' + uv.map(function (k) { return k + (X.uv[k] > 1 ? ' ×' + X.uv[k] : ''); }).join(', ') : ''));
     const ges = w.schaden + w.schildSchaden; plus('Verursacht', zahl(ges) + ' Schaden' + (w.schildSchaden ? ' (davon ' + zahl(w.schildSchaden) + ' an Schilden)' : '') + (w.bossSchaden ? ', am Boss ' + zahl(w.bossSchaden) : '') + ', ' + zahl(w.dps) + ' je Sekunde mit Ziel (möglich ' + zahl(w.dpsSoll) + '), Trefferquote ' + Math.round(w.quote) + ' %, Überschuss ' + zahl(w.ueber) + ', Dauerfeuer ' + Math.round(w.feuer) + ' %');
@@ -150,7 +160,7 @@
   };
   const titel = function (D) {
     const l = D.fluege[D.fluege.length - 1], K = D.kopf || {}, m = (l.sonder ? 'Probe ' : 'Mission ' + l.m + ' ') + ((l.welt || {}).mission || SP.LEVELS[l.m - 1].name);
-    return (D.sz ? 'Szenario ' + D.sz.id + ' „' + D.sz.name + '" (' + m + ', ' + (D.sz.teil === 'boss' ? 'nur Boss' : 'ganze Mission') + ')' : m + (l.pruefstand ? ' (Prüfstand)' : ' (Kampagne)')) + '\nStand ' + (K.stand || 'unbekannt') + ', Spielwerte ' + (K.daten || '–') + (D.sz ? ', Szenario ' + D.sz.summe : '') + ', geflogen ' + (K.zeit || '–');
+    return (D.sz ? 'Szenario ' + D.sz.id + ' „' + D.sz.name + '" (' + m + ', ' + (D.sz.teil === 'boss' ? 'nur Boss' : 'ganze Mission') + ')' : m + (l.pruefstand ? ' (Prüfstand)' : ' (Kampagne)')) + '\nStand ' + (K.stand || 'nur als Prüfsumme') + ', Spielwerte ' + (K.daten || '–') + (K.alles ? '-' + K.alles : '') + (D.sz ? ', Szenario ' + D.sz.summe : '') + ', geflogen ' + (K.zeit || '–');
   };
   /* Nur, was zählt: ausführlich der letzte Flug je Etappe, frühere Versuche in Kurzform. Ausrüstung steht im Kopf. */
   function schlank(D, knapp) {
@@ -165,7 +175,7 @@
   }
   /* knapp: für „Alle": ohne Verlauf, nur die ersten Zeilen der Übersicht */
   F.text = function (D, knapp) {
-    const u = urteil(D), Z = F.zeilen(D), nur = ['Ergebnis', 'Boss', 'Gegner', 'Geld', 'Erlitten', 'Tiefster Stand', 'Schiff'];
+    const u = urteil(D), Z = F.zeilen(D), nur = ['Ergebnis', 'Boss', 'Gegner', 'Kolosse', 'Geld', 'Erlitten', 'Tiefster Stand', 'Schiff'];
     return 'BLASTAGEDDON FLUGBERICHT\n' + titel(D) + '\nUrteil: ' + (u || 'keins') + (D.notiz ? '\nNotiz: ' + D.notiz.replace(/\s+/g, ' ') : '') + '\n' + Z.filter(function (z) { return !knapp || nur.indexOf(z[0]) >= 0; }).map(function (z) { return z[0] + ': ' + z[1]; }).join('\n') + '\nDATEN ' + JSON.stringify(schlank(D, knapp));
   };
   F.alle = function (l) { return l.map(function (D) { return F.text(D, true); }).join('\n\n'); };

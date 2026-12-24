@@ -67,6 +67,7 @@
     anlage: { satz: ['WAFFEN SIND STUMM', 'Jeder Schuss heizt den Reaktor'], muenze: 700, wand: wand, inseln: inseln, gabeln: gabeln, teile: teile, kern: 7580,
       flucht: [[0, 14, 386], [240, 120, 280], [520, 40, 200], [860, 200, 360], [1200, 50, 220], [1520, 180, 345], [1860, 100, 300], [2060, -10, 410]] }
   };
-  /* Als Probe im Prüfstand (js/ui/kern.js): eigenes Schiff, Stärke wie Mission 7. Läuft über die Szenarien (js/model/szenarien.js). */
-  SP.PROBEN = [{ id: 'pr-kern', art: 'probe', name: 'Kernschmelze', eigen: true, m: 6, karte: SP.KERNWERK }];
+  /* Als Probe im Prüfstand (js/ui/kern.js): eigenes Schiff, Stärke wie Mission 7. Läuft über die Szenarien (js/model/szenarien.js).
+     eigen = eigenes Schiff · sonder = karte ist ein vollständiges Level und erbt nichts von der Mission m */
+  SP.PROBEN = [{ id: 'pr-kern', art: 'probe', name: 'Kernschmelze', eigen: true, sonder: true, m: 6, karte: SP.KERNWERK }];
 })();

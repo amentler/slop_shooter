@@ -11,8 +11,9 @@
   /* ====================== Verfolger ====================== */
   const R = T.renner;
   /* Eine Bahn in Spalte x: erst markiert, dann jagt der Gegner type darin nach oben. von: wessen Nachwuchs (Boss) */
-  sys.spur = function (x, type, von) {
-    const b = put({ kind: 'spur', x: x, t: 0, type: type, von: von || null, warn: sys.ansage(von || null, R.warn, 'voll') });
+  /* o: { halten: Sekunden vor dem Schiff nach dem Wenden (js/game/einfluege.js), ruhig: der übrige Druck wartet, zahm(e): stellt den Gegner ein } */
+  sys.spur = function (x, type, von, o) {
+    const b = put({ kind: 'spur', x: x, t: 0, type: type, von: von || null, warn: sys.ansage(von || null, R.warn, 'voll'), o: o || {} });
     if (von) sys.ansageTon(b.warn, 0.25); else SP.audio.play('bossWarn', { vol: 0.18 });
   };
   function spalte(d, i) {
@@ -39,14 +40,14 @@
       b.t += dt; if (b.t < b.warn || b.los) { if (b.t > b.warn + 0.5) b.dead = true; return; }
       b.los = true; if (G.S.p.dead || G.S.over) return;
       const e = sys.spawnEnemy(b.type, b.x, V.H + 36), d = e.def;
-      e.nach = d; e.def = REN[b.type] || (REN[b.type] = Object.assign({}, d, { ai: 'renner', fire: null })); e.rot = Math.PI; if (b.von) { e.brood = true; }
+      e.nach = d; e.def = REN[b.type] || (REN[b.type] = Object.assign({}, d, { ai: 'renner', fire: null })); e.rot = Math.PI; if (b.von) { e.brood = true; } if (b.o.zahm) b.o.zahm(e); e.halten = b.o.halten;
       SP.audio.play('skillReady', { vol: 0.25 });
     }
   };
   G.AI.renner = function (e, dt) {
     if (e.y > V.H * R.wende) { e.y -= R.v * dt; return; }
     e.wz = (e.wz || 0) + dt; e.y -= R.v * Math.max(0, 1 - e.wz * 2.5) * dt; e.rot = Math.PI * (1 - smooth(e.wz / 0.5));   // wendet
-    if (e.wz >= 0.5) { e.def = e.nach; e.rot = 0; e.t = 0.02; e.x0 = e.x; e.fireT = 0.8; }
+    if (e.wz >= 0.5) { e.def = e.nach; e.rot = 0; e.t = 0.02; e.x0 = e.x; e.fireT = 0.8; if (e.halten) sys.vorn(e, e.halten); }
   };
 
   /* ====================== Biss ====================== */

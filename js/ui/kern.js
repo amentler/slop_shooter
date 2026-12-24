@@ -15,9 +15,9 @@
     const w = Math.round(k * 200) / 2; if (b && w !== breit) { breit = w; balken.style.width = w + '%'; }
   };
 
-  const sz = UI.views.szenarien, nach = sz.after, KURZ = { leicht: 'leicht', richtig: 'richtig', schwer: 'schwer' }, an = function () { return Z.an() && Z.jetzt().s.eigen; };
+  const sz = UI.views.szenarien, nach = sz.after, KURZ = { leicht: 'leicht', richtig: 'richtig', schwer: 'schwer' }, an = function () { return Z.an() && Z.jetzt().s.sonder; };
   UI.views.szenarien = function () {
-    return sz().replace('<!--schleichflug-->', '<!--schleichflug-->' + SP.PROBEN.map(function (s) { const u = Z.urteil(s.id); return '<div class="sz-s"><button class="sz-z" data-act="prStart" data-arg="' + s.id + '"><span><b>' + s.name + '</b><small>mit deinem Schiff aus der Werkstatt</small></span>' + (u ? '<i class="' + u + '">' + KURZ[u] + '</i>' : '') + '<i class="los">Starten ▸</i></button></div>'; }).join(''));
+    return sz().replace('<!--schleichflug-->', '<!--schleichflug-->' + SP.PROBEN.filter(function (s) { return s.sonder; }).map(function (s) { const u = Z.urteil(s.id); return '<div class="sz-s"><button class="sz-z" data-act="prStart" data-arg="' + s.id + '"><span><b>' + s.name + '</b><small>mit deinem Schiff aus der Werkstatt</small></span>' + (u ? '<i class="' + u + '">' + KURZ[u] + '</i>' : '') + '<i class="los">Starten ▸</i></button></div>'; }).join(''));
   };
   UI.views.szenarien.after = nach;
   A.prStart = function (id) { if (G.S) G.stop(); if (P.betreten()) A.szStart(id + '|mission'); };

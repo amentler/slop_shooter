@@ -32,7 +32,7 @@
     id: 'schleich', name: 'Schlafende Riesen', tint: '#58d6ea', still: true, idx: 2,
     desc: 'Etwas Großes zieht durch die Dunkelheit. Es hat noch niemandem etwas getan.',
     /* friede = Zugabe, wenn bis zum Schluss niemand erwacht ist. Alle Münzen 15 400 + Friede 9 000 gegen Münzen + alle Abschüsse 22 300 */
-    hpMul: 1.7, dmgMul: 3.1, creditMul: 2.2, reward: 10800, first: 13500, muenze: 700, friede: 9000, waves: [], terrain: [],
+    hpMul: 1.7, dmgMul: 3.1, creditMul: 2.2, reward: 10800, first: 13500, muenze: 700, friede: 9000, tempo: 1, waves: [], terrain: [],
     herde: [
       /* Ein Schläfer allein; Glimmer ziehen an ihm vorbei, die Beute liegt dicht neben ihm */
       [0.5, 'schlaefer', 0.5, -70, 0, 46], [1.5, 'glimmer', [[0, 0.15, 1.05], [2.5, 0.42, 0.62], [5, 0.5, 0.3], [6.5, 0.5, 0.2], [10, 0.4, -0.1]]],

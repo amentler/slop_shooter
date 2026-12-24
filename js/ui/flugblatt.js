@@ -40,7 +40,8 @@
     const w = F.werte(D), l = D.fluege[D.fluege.length - 1], b = l.boss && l.e === l.von ? l.boss : null, n = F.zahl, k = [];
     k.push(['Dauer', Math.round(w.t) + ' s'], b ? [b[0], Math.round(w.boss) + ' s' + (b[2] ? ', noch ' + b[2] + ' %' : '')] : w.waechter ? ['Wächter', Math.round(w.waechter) + ' s'] : ['Versuch', String(w.versuche)]);
     k.push(['Tiefster Stand', Math.round(w.tief) + ' %', w.tief < 25 ? 'rot' : ''], w.boss ? ['Tiefster beim Boss', Math.round(w.tiefBoss) + ' %', w.tiefBoss < 25 ? 'rot' : ''] : ['Treffer je Minute', F.komma(w.trefferMin)]);
-    k.push(['Gegner zerstört', w.zerstoert + ' von ' + (w.erschienen + w.offen), ampel(w.zerstoertProzent, 85, 60)], ['Entkommen', String(w.raus)]);
+    if (w.listen.ko) k.push(['Riesen geweckt', w.geweckt + ' von ' + w.riesen, w.geweckt ? '' : 'gut'], ['Riesen getötet', String(w.getoetet)]);
+    else k.push(['Gegner zerstört', w.zerstoert + ' von ' + (w.erschienen + w.offen), ampel(w.zerstoertProzent, 85, 60)], ['Entkommen', String(w.raus)]);
     k.push(['Geld gesammelt', n(w.geld), 'gut'], ['Geld verpasst', n(w.verpasst), w.geldProzent < 75 ? 'rot' : '']);
     k.push(['Schaden verursacht', n(w.schaden + w.schildSchaden)], ['Schaden erlitten', n(w.huelle + w.schild) + ' (' + w.treffer + '×)']);
     return '<dl class="fb-z">' + k.map(function (x) { return '<div><dt>' + esc(x[0]) + '</dt><dd class="' + (x[2] || '') + '">' + esc(x[1]) + '</dd></div>'; }).join('') + '</dl>';
