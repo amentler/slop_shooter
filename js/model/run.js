@@ -30,13 +30,13 @@
   };
 
   /* ---------- Wegpunkte ---------- */
-  function levelOf(id) { return SP.LEVELS.filter(function (l) { return l.id === id; })[0]; }
+  function levelOf(id) { return SP.missionen().filter(function (l) { return l.id === id; })[0]; }
   function entry(id) { const at = SP.save.run.at; return at[id] || (at[id] = { st: 0, pz: 0, fails: 0, hier: 0 }); }
   SP.freshRun = function () { return { live: null, at: {} }; };
   /* Liest den Abschnitt aus fremden oder älteren Daten (fehlt er: kein Einsatz). */
   SP.normRun = function (o) {
     const r = SP.freshRun(), at = o && typeof o === 'object' && o.at, num = function (v, max) { return Math.min(max, Math.max(0, Math.floor(+v || 0))); };
-    if (at && typeof at === 'object') SP.LEVELS.forEach(function (l) {
+    if (at && typeof at === 'object') SP.missionen().forEach(function (l) {
       const e = has(at, l.id) && at[l.id], n = SP.stagesOf(l).length;
       if (e && typeof e === 'object') r.at[l.id] = { st: num(e.st, n - 1), pz: num(e.pz, n - 1), fails: num(e.fails, 999), hier: num(e.hier, 999) };
     });
