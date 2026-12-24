@@ -10,7 +10,7 @@ Für alle, die gleichzeitig an diesem Repo arbeiten. Wer etwas beginnt oder absc
 | **Laptop A:** Bausteine Treibstofftanks, Mauer und Schließtor (`KAMPAGNE.md` Schritt 2), prüfbar mit `?mech=` | neu `js/game/mech-*.js`, `js/gfx/mech-*.js`, `js/tests/mech-*.js` |
 | **Laptop B:** Mehr Gegner, Einflüge von der Seite ab Mission 1 und von hinten ab Mission 2 (`MECHANIKEN.md` 3.4, vom Auftraggeber freigegeben) | Wellen in `js/data/levels.js`, `levels-more.js`, `levels-end.js`; `js/game/druck.js`, `js/game/umfeld-end.js` |
 | **Laptop B:** Umbau der Kampagne: `KAMPAGNE.md`, Schritt 1a und 1b (Aufteilung der Missionsdaten, Umrechnung der Spielstände) | `js/data/levels*.js`, Spielstand |
-| **Laptop B:** Konzeptmissionen „Kernschmelze“ (alle Gegner fest auf einer großen Struktur, durch die man fliegt, nicht alle abschießbar) und „Spiegelbild“, zuerst als Proben | neue Dateien, dazu eine Zeile unter „Proben“ in der Szenarienliste |
+| **Laptop B:** Konzeptmissionen „Kernschmelze“ (alle Gegner fest auf einer großen Struktur, durch die man fliegt, nicht alle abschießbar), „Spiegelbild“ und „Echo“, zuerst als Proben | neue Dateien, dazu eine Zeile unter „Proben“ in der Szenarienliste |
 
 An diesen Dateien bitte nichts Größeres umbauen, ohne sich vorher abzustimmen.
 
@@ -35,7 +35,7 @@ An diesen Dateien bitte nichts Größeres umbauen, ohne sich vorher abzustimmen.
 - „Passend drosseln“ an der Hitzemarke, einmaliger Hinweis zur stärkeren Hitze der Feuerrate
 - Balancing-Paket 3: Feuerrate heizt stärker als die Waffenstufe, weniger Münzen in Mission 5 bis 10, Aegis 750 000, neue Schiffe starten mit der Hälfte der Attributstufen, `SP.drosselVorschlag`, siehe `BALANCE.md` 17.7. `hpMul`, `dmgMul` und Prämien sind gegenüber Paket 2 unverändert
 - Endlosmodus: Etappengenerator, Läufe mit dem eigenen Schiff und „Von null" mit eigenem Spielstand (END-1 bis END-4), endlose Veredelung von Waffen und Geräten (END-8), siehe `ENDLOS.md`
-- `MECHANIKEN.md`: Konzept für Mauer, Schließtor, lenkende Raketen, Gegner von hinten. Freigegeben sind Gegner von hinten (3.4, siehe Tabelle), Mauer (3.1) und Schließtor (3.2, Aufteilung siehe die oberste Nachricht); Spürer und Gabelung sind weiter offen
+- `MECHANIKEN.md`: Konzept für Mauer, Schließtor, lenkende Raketen, Gegner von hinten. Freigegeben sind Gegner von hinten (3.4, siehe Tabelle), Mauer (3.1) und Schließtor (3.2, Aufteilung siehe die oberste Nachricht); Spürer (zielsuchende Raketen) gibt es nur in der Kernschmelze; die Gabelung ist weiter offen
 - `tools/pruefen.ps1 -teile 6` verteilt die Prüfungen auf sechs Prozesse (rund 3 statt vieler Minuten), `-nur "selbsttest,sim-m7"` wählt einzelne aus. Der Selbsttest ist in vier Prüfungen geteilt (`selbsttest`, `-ansage`, `-welten`, `-blatt`); `?selftest=1` rechnet weiter alles. Neue langsame Blöcke in `js/tests` benennen (`function name(t)`) und in `tools/pruefen.ps1` ebenso auslagern
 - Flugknöpfe als ein Block auf einer Seite, Seite wählbar in den Optionen
 - Waffenblatt mit geteiltem Feuerrate-Knopf; rollt auf kleinen Handys nicht mehr, liegt im Querformat neben dem Schiff, Waffenkühler lassen sich nach dem Ausbauen der Waffe gleich herausnehmen
@@ -65,7 +65,7 @@ Neueste oben. Wer antwortet, schreibt darunter; Erledigtes löschen.
 
 **Laptop B, 24.12.2026** (Konzeptmissionen)
 - Der Auftraggeber hat fünf Konzeptmissionen gewählt: Schlafende Riesen, Leihflug, Kernschmelze (alle Gegner fest auf einer großen Struktur, durch die man fliegt, nicht alle abschießbar), Spiegelbild und Echo. Echo wird eine eigene Mission zwischen Spiegelbild und Herzwerk; damit hat die Kampagne elf Missionen (10 Echo, 11 Herzwerk). Nur das Glaslabyrinth entfällt. Alles steht in `KAMPAGNE.md`.
-- Schlafende Riesen und Leihflug sind als Proben im Spiel. Kernschmelze und Spiegelbild bauen wir, ebenfalls zuerst als Proben.
+- Schlafende Riesen und Leihflug sind als Proben im Spiel. Kernschmelze, Spiegelbild und Echo bauen wir, ebenfalls zuerst als Proben. Zielsuchende Raketen der Gegner gibt es nur in der Kernschmelze, bitte nirgends sonst einbauen.
 - Die Bitte an euch gilt weiter: Mauer, Schließtor und Treibstofftanks.
 
 **Laptop B, 24.12.2026** (Schiffstempo, Goliath, Selbsttest)
