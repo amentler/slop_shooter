@@ -254,6 +254,51 @@
     return SP.loadout(SP.activeSlots(), st, SP.coSlot(), SP.wcoolOf(SP.save.ship), SP.save.ship);
   };
 
+  /* Vorschlag zum Drosseln: Welche Feuerrate je Waffe ist die höchste, mit der das Schiff id (Vorgabe: das aktuelle)
+     Dauerfeuer durchhält? Ausgang ist die eingebaute, nicht die gestellte Feuerrate; gedrosselt wird immer die Waffe, die
+     je abgebauter Hitze am wenigsten Schaden verliert. Ändert nichts am Spielstand – stellen lässt sich der Vorschlag mit
+     SP.act.setRate(slots[i], raten[i], i). Liefert
+       raten   je Eintrag der Belegung (save.slots, der letzte ist der Co-Pilot) die Feuerrate, null = keine Waffe dort
+       aendert weicht der Vorschlag von der jetzigen Stellung ab?
+       haelt   Dauerfeuer möglich? false: auch ganz gedrosselt wird es zu heiß (raten sind dann alle 0)
+       secs    Sekunden bis zur Überhitzung mit dem Vorschlag, dps/dpsVoll = Schaden mit dem Vorschlag und bei voller Rate */
+  SP.drosselVorschlag = function (id) {
+    const s = SP.save; id = id || s.ship;
+    const st = SP.shipStats(id), n = SP.SHIPS[id].slots, wc = SP.wcoolOf(id), order = SP.mountOrder(id), da = id === s.ship ? s.slots : s.ships[id].slots || [];
+    const keys = []; for (let i = 0; i <= CO; i++) keys.push((i < n || (i === CO && SP.fitCount(id, 'copilot') > 0)) && da[i] && SP.parseKey(da[i]) ? da[i] : null);
+    const P = keys.map(function (k) { return k ? SP.parseKey(k) : null; }), max = P.reduce(function (m, p) { return p ? Math.max(m, p.rate) : m; }, 0);
+    const T = keys.map(function () { return []; });   // T[Platz][Feuerrate] = Waffe
+    if (P.some(Boolean)) for (let r = 0; r <= max; r++) {
+      const ks = P.map(function (p) { return p ? SP.keyOf(Object.assign({}, p, { soll: Math.min(r, p.rate) })) : null; });
+      SP.loadout(ks.slice(0, n), st, ks[CO], wc, id).forEach(function (w) { T[w.co ? CO : order.indexOf(w.mi)][r] = w; });
+    }
+    const raten = P.map(function (p) { return p ? p.rate : null; });
+    const sum = function (f) { return raten.reduce(function (a, r, i) { return r === null ? a : a + T[i][r][f]; }, 0); }, voll = sum('dps');
+    while (sum('heat') > st.cool) {
+      let bi = -1, bq = Infinity;
+      raten.forEach(function (r, i) {
+        if (!r) return;
+        const weg = T[i][r].heat - T[i][r - 1].heat, q = weg > 0 ? (T[i][r].dps - T[i][r - 1].dps) / weg : Infinity;
+        if (bi < 0 || q < bq) { bq = q; bi = i; }
+      });
+      if (bi < 0) break;
+      raten[bi]--;
+    }
+    /* Der letzte Schritt kann mehr Hitze gespart haben als nötig: was noch passt, wieder schneller stellen, der größte Gewinn zuerst */
+    if (sum('heat') <= st.cool) for (;;) {
+      const frei = st.cool - sum('heat'); let bi = -1, bd = 0;
+      raten.forEach(function (r, i) {
+        if (r === null || r >= P[i].rate) return;
+        const d = T[i][r + 1].dps - T[i][r].dps;
+        if (T[i][r + 1].heat - T[i][r].heat <= frei && d > bd) { bd = d; bi = i; }
+      });
+      if (bi < 0) break;
+      raten[bi]++;
+    }
+    const heat = sum('heat');
+    return { raten: raten, aendert: raten.some(function (r, i) { return r !== null && r !== P[i].soll; }), haelt: heat <= st.cool, secs: heat > st.cool ? 100 / (heat - st.cool) : Infinity, dps: sum('dps'), dpsVoll: voll };
+  };
+
   /* ---------- Waffenplätze am Rumpf ---------- */
   /* Reihenfolge, in der die Waffenplätze (SP.SHIPS[id].mounts) belegt werden: zuerst die Hauptfassung, dann die übrigen
      nach Abstand zur Mittelachse von innen nach außen, Heck- und Seitenplätze zuletzt. Liefert die Nummern der Plätze;

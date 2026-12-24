@@ -117,14 +117,8 @@
       }
       if (!done) break;
     }
-    /* Drosseln wie ein Spieler, der die Hitzewarnung sieht: die heißeste Waffe Stufe um Stufe, bis Dauerfeuer mindestens 15 s hält */
-    for (let g = 0; g < 80; g++) {
-      const W = SP.loadout(s.slots.slice(0, n), st, null, wc, s.ship);
-      if (SP.heatInfo(W, st).secs >= 15) break;
-      let bi = -1, h = 0;
-      s.slots.slice(0, n).forEach(function (k, i) { const p = k && SP.parseKey(k); if (!p || p.soll < 1) return; const w = SP.buildWeapon(k, st).heat * (1 - SP.wcoolCut(wc[i] || 0)); if (w > h) { h = w; bi = i; } });
-      if (bi < 0 || !SP.setRate(s.slots[bi], SP.parseKey(s.slots[bi]).soll - 1, bi)) break;
-    }
+    /* Drosseln wie ein Spieler, der vor dem Flug auf die Hitzewarnung hört („Passend drosseln") */
+    SP.drosselVorschlag().raten.forEach(function (r, i) { if (r !== null) SP.setRate(s.slots[i], r, i); });
   }
 
   /* ---------- Kaufstrategie: immer die Aktion mit dem größten Nutzen je Credit ---------- */

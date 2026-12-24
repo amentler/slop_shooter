@@ -27,7 +27,7 @@
     },
     aegis: {
       name: 'Aegis', role: 'Gepanzerter Kreuzer', price: 750000, color: '#5dff9a', slots: 5, xBoost: 0, xShield: 2, xGen: 2, xArmor: 2, xCopilot: 1, xCooler: 2, xRepair: 1, xTractor: 0,
-      attrMax: 10, hull: 170, shield: 90, speed: 230, regen: 11, cool: 28, dmg: 1.3, rate: 1, crit: 0.05, strom: 5,
+      attrMax: 10, hull: 170, shield: 90, speed: 230, regen: 11, cool: 28, dmg: 1.3, rate: 1, crit: 0.05, strom: 4,
       mounts: [{ x: -26, y: 6, dir: 4, art: 'fluegel', leicht: true }, { x: -12, y: -4, dir: 0, art: 'fluegel' }, { x: 0, y: -15, dir: 0, art: 'bug', haupt: true },
         { x: 12, y: -4, dir: 0, art: 'fluegel' }, { x: 26, y: 6, dir: -4, art: 'fluegel', leicht: true }],
       co: { x: 0, y: -3 },
