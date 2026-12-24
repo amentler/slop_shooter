@@ -1,0 +1,277 @@
+/* Etappengenerator des Endlosmodus (ENDLOS.md 2, 3, 5.1). Werte: SP.ENDLOS (js/data/endlos.js).
+   SP.endlosPlan(lauf, nr, karte) liefert die Etappe nr eines Laufs als Level-Objekt in der Form von SP.stageLevel (js/model/run.js):
+   id, name, tint, waves, terrain, hpMul, dmgMul, creditMul, boss … – dazu unter endlos alles, was nur der Endlosmodus kennt.
+   Der Plan hängt nur von lauf.seed, nr, karte, lauf.c, lauf.art und lauf.weg ab; er wird nie gespeichert. Der Generator erfindet
+   keine Wellen: Er zieht die Wellen aller abgeschlossenen Missionen als Karten und passt nur Zeit und Anzahl an. */
+(function () {
+  'use strict';
+  const SP = window.SP, E = SP.ENDLOS, has = SP.has;
+  const r2 = function (v) { return Math.round(v * 100) / 100; }, r3 = function (v) { return Math.round(v * 1000) / 1000; };
+  const kopie = function (o) { return JSON.parse(JSON.stringify(o)); };
+  const int = function (n) { return Math.floor(SP.rng() * n); };   // Zufallszahl 0 … n − 1 aus der festen Folge des Plans
+
+  /* ---------- Vorrat: alle Wellen und Geländevorlagen der Missionen, einmal gelesen ---------- */
+  let V = null;
+  function gangBis(d) { return d.t + (SP.TERRAIN.lead + (d.walls.length + 1) * d.step + E.gelaende.feldH + 30) / d.speed; }   // so lange ist der Gang im Bild
+  function vorrat() {
+    if (V && V.n === SP.LEVELS.length) return V;
+    const rolle = {}, karten = [], nachTyp = {}, erst = {}, gangTyp = {}, gel = [], G = E.gelaende;
+    Object.keys(E.rollen).forEach(function (r) { E.rollen[r].forEach(function (t) { rolle[t] = r; }); });
+    SP.LEVELS.forEach(function (L, m) {
+      const vor = [];
+      SP.stagesOf(L).forEach(function (s, si) {
+        const gaenge = s.terrain.filter(function (d) { return d.kind === 'gang'; }).map(function (d) { return [d.t, gangBis(d)]; });
+        s.waves.forEach(function (w) {
+          const im = w[4] === 0.5 && gaenge.some(function (g) { return w[0] >= g[0] && w[0] < g[1]; });
+          const k = { id: karten.length, m: m, typ: w[1], n: w[2], gap: w[3], x: w[4], elite: w[5] === 'elite', rolle: rolle[w[1]] || null };
+          karten.push(k); (nachTyp[k.typ] = nachTyp[k.typ] || []).push(k);
+          if (!has(erst, k.typ)) erst[k.typ] = m + 1;
+          if (im) gangTyp[k.typ] = true;
+        });
+        const arten = {};
+        s.terrain.forEach(function (d) { if (G.begleit.indexOf(d.kind) < 0) (arten[d.kind] = arten[d.kind] || []).push(d); });
+        Object.keys(arten).forEach(function (a) {
+          vor.push({ m: m, etappe: si, art: a, teile: arten[a], begleit: s.terrain.filter(function (d) { return G.begleit.indexOf(d.kind) >= 0; }) });
+        });
+      });
+      gel.push(vor);
+    });
+    return (V = { n: SP.LEVELS.length, rolle: rolle, karten: karten, nachTyp: nachTyp, erst: erst, gangTyp: gangTyp, gel: gel });
+  }
+  SP.endlosVorrat = vorrat;
+
+  /* ---------- Gefahr und Steigerung ---------- */
+  const klemmC = function (c) { return Math.max(E.abC, Math.min(SP.LEVELS.length, Math.floor(+c || 0))); };
+  /* Gefahr der Etappe nr (ab 1) für die Art 'schiff' | 'neu' bei C abgeschlossenen Missionen, ohne den Aufschlag einer Karte. */
+  SP.endlosGefahr = function (art, c, nr) {
+    const T = E.gefahr[art === 'neu' ? 'neu' : 'schiff'];
+    let g = T.start + (T.c ? klemmC(c) : 0), von = 1;
+    for (const z of T.bis) {
+      const bis = z[0] === null ? nr : Math.min(nr, z[0]);
+      if (bis > von) { g += (bis - von) * z[1]; von = bis; }
+    }
+    return r2(Math.max(1, g));
+  };
+  /* Wert einer Zeile aus SP.ENDLOS.steig bei der Gefahr g: zwischen ganzen Werten geometrisch (geo) oder linear, über der Tabelle je G mal bzw. plus mehr. */
+  function wert(zeile, g, geo, mehr, max) {
+    const n = zeile.length;
+    let v;
+    if (g <= 1) v = zeile[0];
+    else if (g >= n) v = geo ? zeile[n - 1] * Math.pow(mehr, g - n) : zeile[n - 1] + mehr * (g - n);
+    else { const i = Math.floor(g) - 1, f = g - Math.floor(g), a = zeile[i], b = zeile[i + 1]; v = geo ? a * Math.pow(b / a, f) : a + (b - a) * f; }
+    return max ? Math.min(max, v) : v;
+  }
+  const hebel = function (h, g) { return r3(Math.min(h.max, 1 + h.je * (g - 1))); };
+  const dichte = function (g) { return Math.min(E.budget.max, E.budget.start + E.budget.je * (g - 1)); };
+  /* Einnahme eines Siegs bei der Gefahr g (WIRTSCHAFT.md 1.1) */
+  function siegW(g) { const N = E.einnahme; return N.w0 * Math.pow(N.basis, Math.min(N.gMax, g) - 1); }   // ungerundet; SP.endlosW (js/model/endlos.js) rundet auf 5
+
+  /* ---------- Startwerte und Verlauf ---------- */
+  function mische(seed, nr, karte) {
+    let h = (seed >>> 0) ^ 0x9E3779B9;
+    h = Math.imul(h ^ (nr + 0x7F4A7C15), 0x85EBCA6B); h ^= h >>> 13;
+    h = Math.imul(h ^ (karte + 1), 0xC2B2AE35); h ^= h >>> 16;
+    return h >>> 0;
+  }
+  /* Der Verlauf als geprüfte Liste: nur Einträge früherer Etappen, älteste zuerst. */
+  function verlauf(lauf, nr) {
+    const w = lauf && Array.isArray(lauf.weg) ? lauf.weg : [];
+    return w.filter(function (e) { return e && typeof e === 'object' && +e.nr >= 1 && +e.nr < nr; }).sort(function (a, b) { return a.nr - b.nr; });
+  }
+  function mischen(l) { for (let i = l.length - 1; i > 0; i--) { const j = int(i + 1), x = l[i]; l[i] = l[j]; l[j] = x; } return l; }
+
+  /* ---------- Thema und Boss (2.4, 2.5) ----------
+     Beide Karten ziehen aus derselben gemischten Liste ohne Zurücklegen: Karte A das erste, Karte B das zweite Thema. Die Liste hängt
+     nur von Startwert, Nummer und Verlauf ab und rechnet mit der Gefahr ohne Aufschlag. In Platz 5 ist das Thema die Mission des Bosses. */
+  function themaWahl(seed, nr, karte, c, g0, platz, weg) {
+    const vor = weg.filter(function (e) { return e.nr === nr - 1; })[0], bosse = weg.filter(function (e) { return e.boss; });
+    const letzterBoss = bosse.length ? bosse[bosse.length - 1].boss : null, alle = [], bossPlatz = E.plaetze[platz].abschluss === 'boss';
+    let kand = [];
+    for (let m = 0; m < c; m++) alle.push(m);
+    if (bossPlatz) {
+      kand = alle.filter(function (m) { return SP.LEVELS[m].boss && g0 >= m + 1 - E.boss.vor; });
+      if (!kand.length) kand = [0];
+    } else kand = alle;
+    if (vor) { const ohne = kand.filter(function (m) { return SP.LEVELS[m].id !== vor.th; }); if (kand.length >= 3 && ohne.length >= 2) kand = ohne; }
+    if (bossPlatz) { const ohne = kand.filter(function (m) { return SP.LEVELS[m].boss !== letzterBoss; }); if (ohne.length >= 2) kand = ohne; }   // weicht zuerst: steht in 2.5 unter der Themenregel
+    SP.withRng(mische(seed, nr, 7), function () { mischen(kand); });
+    return kand[karte % kand.length];
+  }
+
+  /* ---------- Gelände (2.4) ---------- */
+  const SEITE = {
+    gang: function (d) { d.walls = d.walls.map(function (w) { return [w[1], w[0]]; }); d.guns = (d.guns || []).map(function (g) { return [g[0], g[1] === 'l' ? 'r' : 'l']; }); },
+    plattform: function (d) { d.x = r3(1 - d.x); d.guns = (d.guns || []).map(function (g) { return [-g[0], g[1]]; }); if (d.hub) d.hub = -d.hub; },
+    spiegel: function (d) { d.x = r3(1 - d.x); d.a = -d.a; },
+    sturm: function (d) { d.schilde = d.schilde.map(function (x) { return r3(1 - x); }); },
+    tor: function (d) { d.spalten = d.spalten.map(function (x) { return r3(1 - x); }); },
+    renner: function (d) { if (typeof d.x === 'number') d.x = r3(1 - d.x); }
+  };
+  function gelaendeWahl(m, platz, darf, vor) {
+    const G = E.gelaende, P = E.plaetze[platz], T = E.themen[SP.LEVELS[m].id] || { gelaende: [] }, leer = { terrain: [], art: null, von: null, gang: null };
+    const wurf = SP.rng(), seite = SP.rng() < 0.5, zeit = G.start[0] + int(G.start[1] - G.start[0] + 1);   // immer gleich viele Zufallszahlen
+    const kand = vorrat().gel[m].filter(function (v) {
+      return T.gelaende.indexOf(v.art) >= 0 && (P.ohne || []).indexOf(v.art) < 0 && !(v.art === 'gang' && vor && vor.gel === 'gang') &&
+        v.teile.every(function (d) { return !d.type || darf(d.type); });
+    });
+    const v = kand.length ? kand[int(kand.length)] : null;
+    if (!v || wurf >= P.gelaende) return leer;
+    const fest = G.fest.indexOf(v.art) >= 0, dt = fest ? 0 : zeit - v.teile[0].t, spiegeln = seite && G.spiegelbar.indexOf(v.art) >= 0, out = [];
+    v.begleit.concat(v.teile).forEach(function (d) {
+      const k = kopie(d), eigen = v.teile.indexOf(d) >= 0;
+      if (eigen) { k.t = r2(d.t + dt); if (k.t > G.spaet) return; }
+      if (spiegeln && SEITE[k.kind]) SEITE[k.kind](k);
+      out.push(k);
+    });
+    const gang = out.filter(function (d) { return d.kind === 'gang'; })[0];
+    return { terrain: out, art: v.art, von: { mission: v.m, etappe: v.etappe, art: v.art, dt: r2(dt), gespiegelt: spiegeln }, gang: gang ? [gang.t, gangBis(gang)] : null };
+  }
+
+  /* ---------- Wellen (2.3) ---------- */
+  function wellen(o) {
+    const Vr = vorrat(), B = E.budget, R = E.regeln, bau = E.bau[o.bau], grenze = o.boss ? E.grenzen.artenBoss : E.grenzen.arten;
+    const benutzt = {}, waves = [], abschnitte = [], fern = [], zahl = { traeger: 0, stuetze: 0 };
+    const cr = function (typ) { return SP.ENEMIES[typ].credits; };
+    const imGang = function (t) { return !!o.gang && t >= o.gang[0] && t < o.gang[1]; };
+    const fernNah = function (t) { let n = 0; for (const f of fern) if (Math.abs(f[0] - t) < R.fernFenster) n += f[1]; return n; };
+    for (let ai = 0; ai < bau.length; ai++) {
+      const A = bau[ai], ab = { id: A.id, von: A.von, bis: A.bis, budget: 0, kosten: 0, karten: [], wellen: [] };
+      abschnitte.push(ab);
+      if (!A.druck) continue;
+      ab.budget = Math.round((A.bis - A.von) * dichte(o.g) * A.druck * o.dichte);
+      const tabu = o.vor && Array.isArray(o.vor.w) && Array.isArray(o.vor.w[ai]) && !o.locker ? o.vor.w[ai] : [];
+      const sec = { rollen: {}, nRollen: 0, flanke: 0, sperre: null }, slots = [];
+      for (let t = A.von; t < A.bis - 1; t += E.takt) slots.push(t);
+      /* Quellen: Listen von Typen, zwischen denen die Wellen des Abschnitts wechseln */
+      let quellen;
+      if (A.typen) quellen = [A.typen];
+      else if (A.leit) quellen = o.leit.map(function (t) { return [o.darf(t) ? t : E.vertreter]; });
+      else {
+        const wahl = mischen(A.aus.filter(function (r) { return E.rollen[r].some(o.darf); })).slice(0, A.rollen);
+        quellen = wahl.map(function (r) { return E.rollen[r]; });
+        if (A.masse) quellen.unshift(E.rollen.masse);
+      }
+      if (!quellen.length) quellen = [E.rollen.masse];
+      let rest = ab.budget;
+      const tol = ab.budget * B.ueber;
+      /* eine Karte aus den Typen ziehen und auf den Anteil soll des Budgets bringen; null = keine passt */
+      const zieh = function (typen, t, soll, zwang) {
+        const kand = [];
+        for (const typ of typen) {
+          const ro = Vr.rolle[typ];
+          if (!ro || !o.darf(typ) || !has(Vr.nachTyp, typ)) continue;
+          if (!sec.rollen[ro] && sec.nRollen >= grenze) continue;
+          if (ro === 'flanke' && sec.flanke >= R.flanke) continue;
+          if (ro === 'sperre' && sec.sperre && sec.sperre !== typ) continue;
+          if (ro === 'traeger' && (zahl.traeger >= R.traeger || imGang(t))) continue;
+          if (ro === 'stuetze' && zahl.stuetze >= R.stuetze) continue;
+          if (imGang(t) && !Vr.gangTyp[typ]) continue;
+          for (const k of Vr.nachTyp[typ]) {
+            if (k.m >= o.c || (k.elite && !E.elite.aktiv) || benutzt[k.id] || tabu.indexOf(k.id) >= 0) continue;
+            if (imGang(t) && k.x !== 0.5) continue;
+            kand.push(k);
+          }
+        }
+        let not = null;
+        for (let v = 0; v < 8 && kand.length; v++) {
+          const k = kand.splice(int(kand.length), 1)[0], c1 = cr(k.typ);
+          const starr = R.starr.indexOf(k.rolle) >= 0, lo = starr ? k.n : Math.max(1, Math.ceil(k.n * B.von - 1e-9));
+          let hi = starr ? k.n : Math.max(1, Math.floor(k.n * B.bis + 1e-9));
+          if (k.rolle === 'fern') hi = Math.min(hi, R.fern - fernNah(t));
+          if (k.rolle === 'traeger') hi = Math.min(hi, R.traeger - zahl.traeger);
+          if (hi < lo) continue;
+          let n = Math.max(lo, Math.min(hi, Math.round(soll / c1)));
+          while (n > lo && n * c1 > rest + tol) n--;
+          if (n * c1 <= rest + tol) return { k: k, n: n };
+          if (!not || lo * c1 < not.n * cr(not.k.typ)) not = { k: k, n: lo };
+        }
+        return zwang ? not : null;
+      };
+      for (let si = 0; si < slots.length; si++) {
+        const t = slots[si], soll = rest / (slots.length - si), erste = !ab.wellen.length, letzter = si === slots.length - 1;
+        const z = zieh(quellen[si % quellen.length], t, soll, false) || zieh(E.rollen.masse, t, soll, false) ||
+          (erste && letzter ? zieh(quellen[si % quellen.length], t, soll, true) || zieh(E.rollen.masse, t, soll, true) : null);
+        if (!z) continue;
+        const k = z.k, n = z.n, ro = k.rolle, gap = n < 2 ? k.gap : Math.max(B.abstand, n > k.n ? r2(k.gap * (k.n - 1) / (n - 1)) : k.gap);
+        benutzt[k.id] = true; rest -= n * cr(k.typ); ab.kosten += n * cr(k.typ); ab.karten.push(k.id); ab.wellen.push(waves.length);
+        if (!sec.rollen[ro]) { sec.rollen[ro] = true; sec.nRollen++; }
+        if (ro === 'flanke') sec.flanke++;
+        if (ro === 'sperre') sec.sperre = k.typ;
+        if (ro === 'fern') fern.push([t, n]);
+        if (ro === 'traeger') zahl.traeger += n;
+        if (ro === 'stuetze') zahl.stuetze++;
+        waves.push([t, k.typ, n, gap, k.x]);
+      }
+      if (!ab.wellen.length) return null;   // ein Abschnitt blieb leer: neuer Anlauf
+    }
+    return { waves: waves, abschnitte: abschnitte };
+  }
+  /* Ersatzgruppe am Ende von Platz 3: eigene Wellen aus SP.ENDLOS.abschluss, kein Teil des Vorrats */
+  function gruppe(darf) {
+    const Q = E.abschluss.gruppe;
+    return Q.waves.map(function (w) { return darf(w[1]) ? w.slice() : [w[0], Q.statt, w[2] * Q.mal, r2(w[3] / Q.mal), w[4]]; });
+  }
+
+  /* ---------- Plan ---------- */
+  /* lauf = { art: 'schiff' | 'neu', seed, c, nr, weg } (ENDLOS.md 6.1) · nr = Etappe ab 1 (ohne Angabe lauf.nr) · karte = 0 (Kurs halten) | 1 (Umweg)
+     opt.ersatz = true erzwingt die Ersatzetappe (Selbsttest). Verbraucht keinen Zufall aus SP.rng. */
+  SP.endlosPlan = function (lauf, nr, karte, opt) {
+    lauf = lauf || {}; opt = opt || {};
+    nr = Math.max(1, Math.floor(+(nr === undefined ? lauf.nr : nr) || 1)); karte = karte ? 1 : 0;
+    const art = lauf.art === 'neu' ? 'neu' : 'schiff', c = klemmC(lauf.c), seed = lauf.seed >>> 0, K = E.karten[karte], Vr = vorrat();
+    const platz = (nr - 1) % E.sektor, P = E.plaetze[platz], g0 = SP.endlosGefahr(art, c, nr), g = r2(g0 + K.g), weg = verlauf(lauf, nr);
+    const vor = weg.filter(function (e) { return e.nr === nr - 1; })[0] || null, boss = P.abschluss === 'boss';
+    const darf = function (typ) { return has(Vr.erst, typ) && Vr.erst[typ] <= c && g >= Vr.erst[typ] - E.typAb; };
+    const saat = mische(seed, nr, karte);
+    let m = themaWahl(seed, nr, karte, c, g0, platz, weg), L = SP.LEVELS[m], T = E.themen[L.id] || { leit: [] };
+    const plan = SP.withRng(saat, function () {
+      const welt = int(SP.stagesOf(L).length);
+      for (let v = 0; v < E.versuche && !opt.ersatz; v++) {
+        const gel = boss ? { terrain: [], art: null, von: null, gang: null } : gelaendeWahl(m, platz, darf, vor);
+        const w = wellen({ bau: P.bau, boss: boss, g: g, c: c, dichte: P.dichte, darf: darf, leit: T.leit.length ? T.leit : [E.vertreter], gang: gel.gang, vor: vor, locker: v >= E.locker });
+        if (w) return { welt: welt, gel: gel, w: w, versuche: v + 1, locker: v >= E.locker, ersatz: false };
+      }
+      return null;
+    }) || (function () {   // Notnagel: fester Plan aus SP.ENDLOS.ersatz
+      const X = E.ersatz, bau = E.bau[P.bau];
+      m = Math.max(0, SP.LEVELS.findIndex(function (l) { return l.id === X.thema; })); L = SP.LEVELS[m]; T = E.themen[L.id] || { leit: [] };
+      const waves = X[P.bau].map(function (w) { return w.slice(); });
+      return { welt: 0, gel: { terrain: [], art: null, von: null, gang: null }, versuche: E.versuche, locker: true, ersatz: true, w: { waves: waves,
+        abschnitte: bau.map(function (A) {
+          const ab = { id: A.id, von: A.von, bis: A.bis, budget: Math.round((A.bis - A.von) * dichte(g) * A.druck * P.dichte), kosten: 0, karten: [], wellen: [] };
+          waves.forEach(function (w, i) { if (w[0] >= A.von && w[0] < A.bis) { ab.wellen.push(i); ab.kosten += w[2] * SP.ENEMIES[w[1]].credits; } });
+          return ab;
+        }) } };
+    })();
+    const waves = plan.w.waves.concat(P.abschluss === 'gruppe' ? gruppe(darf) : []);
+    const bossId = boss ? (plan.ersatz ? E.ersatz.endboss : L.boss) : undefined, S = E.steig, N = E.einnahme;
+    /* Einnahmen (5.1): die Karte hebt den Betrag, nicht die Gefahr, mit der W gerechnet wird */
+    const rund = function (v) { return Math.round(v / SP.COINS.round) * SP.COINS.round; };
+    const gesamt = N.grund[art] * siegW(art === 'schiff' ? Math.min(g0, c + N.vorgriff) : g0) * P.anteil * K.cr, teil = N.teil[P.abschluss];
+    const summe = waves.reduce(function (a, w) { return a + w[2] * SP.ENEMY_MORE * SP.ENEMIES[w[1]].credits; }, 0);
+    const letzte = waves.reduce(function (a, w) { return Math.max(a, w[0]); }, 0);
+    return {
+      id: L.id, name: L.name, desc: L.desc, tint: L.tint, muenzrand: L.muenzrand, druck: L.druck, stageName: L.name, welt: plan.welt,
+      hpMul: r3(wert(S.leben, g, true, S.lebenMehr)), dmgMul: r3(wert(S.schaden, g, false, S.schadenMehr, S.schadenMax)), bossDmg: boss ? L.bossDmg : undefined,
+      creditMul: r3(gesamt * teil[0] / (summe * N.quote)), reward: rund(gesamt * teil[2]), first: 0,
+      boss: bossId, guard: null, waves: waves, terrain: plan.gel.terrain,
+      endlos: {
+        v: 1, art: art, nr: nr, karte: karte, c: c, sektor: Math.floor((nr - 1) / E.sektor) + 1, platz: platz + 1, rolle: P.rolle, abschluss: P.abschluss,
+        thema: L.id, mission: m, g: g, g0: g0, stufe: Math.max(0, Math.min(SP.LEVELS.length - 1, Math.round(g) - 1)),
+        dropZeile: Math.max(1, Math.round(art === 'schiff' ? Math.min(g, c + N.vorgriff) : g)),
+        tempo: hebel(S.tempo, g), schuss: hebel(S.schuss, g), schussMax: S.schuss.pxMax, takt: hebel(S.takt, g),
+        bossHp: boss ? Math.round(wert(S.boss, g, true, S.bossMehr) / 10) * 10 : 0,
+        einnahme: { gesamt: rund(gesamt), muenzen: rund(gesamt * teil[0]), abschluss: rund(gesamt * teil[1]), praemie: rund(gesamt * teil[2]) }, summe: r2(summe),
+        grenzen: E.grenzen, brennt: E.brennt, gelaende: plan.gel.art, gelaendeVon: plan.gel.von, gang: plan.gel.gang,
+        abschnitte: plan.w.abschnitte, letzte: letzte, seed: saat, versuche: plan.versuche, locker: plan.locker, ersatz: plan.ersatz
+      }
+    };
+  };
+
+  /* Eintrag für lauf.weg aus einer geflogenen Etappe L (Ergebnis von SP.endlosPlan): Thema, Boss, Geländeart und die Wellenkarten je
+     Abschnitt. Der Laufstand hängt ihn hinten an und behält die letzten SP.ENDLOS.wegMax. Ändert nichts. */
+  SP.endlosWeg = function (L) {
+    const e = L.endlos;
+    return { nr: e.nr, karte: e.karte, th: e.thema, boss: L.boss || null, gel: e.gelaende, w: e.abschnitte.map(function (a) { return a.karten.slice(); }) };
+  };
+})();
