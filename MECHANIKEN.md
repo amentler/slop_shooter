@@ -196,6 +196,8 @@ letzten Moment quer – sie kommen nicht mehr herum. Oder man führt sie in eine
 
 ### 3.4 Gegner von hinten (M4)
 
+**Stand:** Teil B (Pfeil auf Höhe der Feldmitte, ohne Seitenton) ist gebaut, dazu Verfolger als normale Gruppen in Mission 2 bis 6, siehe `GEGNER.md` 3.4. Teil A (Endlosmodus) und Teil C sind offen.
+
 Drei Teile. Teil A ist fast nur Daten, Teil C ist neu.
 
 **A. Verfolger früher.** Heute sieht sie nur, wer Mission 9 erreicht; im Endlosmodus erst, wer sie abgeschlossen hat, weil Gelände nur aus geschafften Missionen kommt. Vorschlag: eigene Vorlagen

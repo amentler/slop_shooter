@@ -175,17 +175,22 @@ Gebaut für die Missionen 1 bis 6: Mission 1 hat eine Etappe, die Missionen 2 bi
 - [A] Gegner sollen das Schiff treffen: Vorbereitungszeiten sind kurz. [V] Normale Schüsse 0,22–0,32 s, schwere 0,35–0,55 s. [A] Auch alle übrigen Angriffe (Gegner, Randgeschütze, Gelände) sind kürzer angekündigt als zuvor, [V] ab Mission 3 rund 30 %, in Mission 1 und 2 höchstens 15 %. [A] Bossangriffe sind rund 35 % kürzer angekündigt als zuvor, [V] der Signaturangriff etwa 0,7 s, bei Goliath 0,9 s, in jeder späteren Phase noch etwas kürzer, nie unter 0,35 s (gezielt) oder 0,55 s (bildfüllend, Dauerstrahl). Zeichen, Aufladen und Ton laufen dabei schneller, brechen aber nicht ab; die Pausen dazwischen werden nicht länger. Das langsamste Schiff entkommt jedem angesagten Angriff mit 0,25 s Reaktionszeit, auch im Endlosmodus. Gezielte Geschosse sind ab Mission 2 weitere 7–14 % schneller.
 - [V] Ab Mission 2 zielen Gegner mit Vorhalt, ihre Fächer sind enger, und angekündigte Angriffe vom Rand und aus dem Feld (Druck, rund 0,4 bis 0,7 s Ansage) verhindern Stillstehen. [A] Geräte, die von links und rechts kommen, lassen sich abschießen. [V] Wer ein Randgeschütz vor dem Feuern zerstört, dem bleibt der Angriff erspart; Wandgeschütze stehen nur dort, wo man sie treffen kann. Ein Schütze bleibt stehen, solange sein Strahl eingerastet ist. [A] In Engen sitzen sie von Anfang an an der Wand, fahren an ihr entlang und schießen die ganze Enge über, bis man sie zerstört; sie halten einiges aus. [A] Sie tauchen nirgends plötzlich auf oder verschwinden, sondern fahren sichtbar aus und ein.
 - [V] Ein einzelner Treffer kostet höchstens 30 % von Hülle und Schild. Bosse halten bei passender Ausrüstung 45 bis 100 s; sehr hoher Schaden wirkt an ihnen abgeschwächt.
+- [A] Gegner kommen nicht nur von oben, sondern auch in Gruppen von der Seite und von hinten, und es sind mehr als bisher. [V] In Mission 1 bis 6 je rund 20 % mehr Gegner bei gleicher Etappendauer und gleichen Einnahmen je Mission. Die Gruppen sind normale, abschießbare Gegner mit Beute.
+- [V] Von der Seite: Querflüge, Schlangenlinien, Bögen, Überschläge, Zangen und schräge Keile, ab der Mitte von Mission 1 mit einer kleinen Gruppe, die nicht schießt. Ein Zeichen am Rand zeigt rund 0,55 bis 0,7 s vorher, wo die Gruppe kommt.
+- [V] Von hinten: ab Mission 2. Die Bahn ist rund 0,85 bis 1 s vorher markiert, mit einem Pfeil auf halber Höhe über dem Finger, höchstens drei zugleich. Auf dem Weg nach oben feuern sie nicht, danach setzen sie sich vor das Schiff und kämpfen dort. Waffen nach vorn genügen; Heckwaffen erwischen sie früher.
+- [V] Abwechslung: nie zweimal hintereinander derselbe Einflug, ab Mission 3 in jeder Etappe mindestens drei Richtungen. Niemand fliegt durch Wände oder erscheint am Schiff. Die Gruppen stehen als einzelne Bausteine an der Etappe und wandern mit ihr mit.
+- [A] Normale Gegner fliegen schneller: [V] Mission 1 rund 5 %, danach 8 bis 12 %. Bosse, Wächter und Geschosse bleiben gleich; im Endlosmodus gilt dessen eigenes Tempo.
 
 [V] Alle Werte sind Vorschläge. Die Faktoren gelten für das Leben der normalen Gegner, für den Schaden am eigenen Schiff und für die Credits je Abschuss normaler Gegner.
 
 | Nr. | Mission | Boss | Leben | Schaden | Credit-Faktor | Prämie je Sieg | Erstbonus | Gelände |
 |---|---|---|---|---|---|---|---|---|
-| 1 | Trümmerfeld | Goliath | ×1,0 | ×1,05 | ×18,2 | 4 000 | 5 000 | keines |
-| 2 | Ionen-Nebel | Hydra | ×1,4 | ×3,7 | ×14,5 | 6 600 | 8 300 | keines |
-| 3 | Zitadelle | Leviathan | ×1,7 | ×3,1 | ×13 | 10 800 | 13 500 | keines |
-| 4 | Minengürtel | Arachne | ×3,0 | ×3,6 | ×34,5 | 18 000 | 22 500 | zwei Meteoritenfelder, zwei Waffenplattformen |
-| 5 | Schwarmträger | Matriarchin | ×4,0 | ×4,0 | ×54 | 30 000 | 37 500 | zwei Gänge durch den Rumpf eines Brutträgers |
-| 6 | Schlund | Erebos | ×4,2 | ×5,6 | ×67,3 | 49 000 | 61 000 | zwei Meteoritenfelder, drei Waffenplattformen, ein Gang |
+| 1 | Trümmerfeld | Goliath | ×1,0 | ×1,05 | ×16,5 | 4 000 | 5 000 | keines |
+| 2 | Ionen-Nebel | Hydra | ×1,4 | ×3,7 | ×12,2 | 6 600 | 8 300 | keines |
+| 3 | Zitadelle | Leviathan | ×1,7 | ×3,1 | ×10,4 | 10 800 | 13 500 | keines |
+| 4 | Minengürtel | Arachne | ×3,0 | ×3,6 | ×30,5 | 18 000 | 22 500 | zwei Meteoritenfelder, zwei Waffenplattformen |
+| 5 | Schwarmträger | Matriarchin | ×4,0 | ×4,0 | ×37 | 30 000 | 37 500 | zwei Gänge durch den Rumpf eines Brutträgers |
+| 6 | Schlund | Erebos | ×4,2 | ×5,6 | ×35 | 49 000 | 61 000 | zwei Meteoritenfelder, drei Waffenplattformen, ein Gang |
 
 - [V] Neue Gegnertypen werden schrittweise eingeführt: Querläufer ab Mission 2, Spalter ab Mission 3, Minenleger und Bollwerk ab Mission 4, Brutschiff und Stachel ab Mission 5.
 - [V] Die Wellenpläne stehen in `js/data/levels.js`.

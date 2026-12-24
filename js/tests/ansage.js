@@ -16,7 +16,7 @@
     G.start(o.auf ? o.mission : SP.LEVELS.findIndex(function (l) { return l.boss === o.id; }));
     const D = G.dev(), S = D.S, R = S.ship.treff || 5; S.queue.length = 0; S.qi = 0; S.terQ = []; S.weapons = []; S.wings = []; S.dropT = S.smallT = 1e9; S.bossSpawned = true; S.L = Object.assign({}, S.L, { druck: null });
     if (o.auf) o.auf(sys, S, D); else { S.L.boss = o.id; sys.spawnBoss(); }
-    if (o.idx !== undefined) S.idx = o.idx; const e = S.boss, linien = [], quelle = [], spur = [], px = o.x, py = Math.min(V.H - V.bot, V.H * o.y), geb = new Map(), vorher = new Map(); let letzte = null;
+    if (o.idx !== undefined) S.idx = o.idx; const e = S.boss, linien = [], quelle = [], spur = [], einflug = new Map(), px = o.x, py = Math.min(V.H - V.bot, V.H * o.y), geb = new Map(), vorher = new Map(); let letzte = null;
     const kurz = function (k, v) { if (!(min[k] <= v)) min[k] = v; };
     for (let k = 0; k < o.sek * HZ; k++) {
       if (e) e.hp = e.maxhp * o.f; else S.enemies.forEach(function (g) { g.hp = g.maxhp; }); S.p.inv = 1; S.p.x = S.p.tx = px; S.p.y = S.p.ty = py; S.p.vx = S.p.vy = 0; S.p.keyMode = false; S.p.hull = S.st.hull;
@@ -44,7 +44,7 @@
         if (b.kind === 'glut' && b.t > SP.TERRAIN.glut.warn) L.push({ k: 'g', q: b, x: b.x, y: b.y, r: b.r + 3 });
         if (b.kind === 'biss') { if (!seen.has(b)) { seen.add(b); kurz('biss', b.warn); } if (b.t >= b.warn && b.t < b.warn + SP.TERRAIN.biss.dur) L.push({ k: 'z', q: b, y: b.y, a: t - b.t }); }
         if (b.kind === 'sturm') { if (!seen.has(b)) { seen.add(b); kurz('sturm', b.warn); } if (b.t >= b.warn && !b.dead) L.push({ k: 's', q: b, s: b.schild.map(function (s) { return [s.x, s.w / 2]; }), a: t - b.t }); }
-        if (b.kind === 'spur') sieh(b);
+        if (b.kind === 'spur') sieh(b); if (b.kind === 'einflug' && b.liste) { sieh(b); if (b.warn && !seen.has(b)) { seen.add(b); kurz('einflug', b.warn); } }
         if (b.kind === 'spur' && !seen.has(b)) { seen.add(b); kurz('spur', b.warn); }
       });
       bild.push(L);
@@ -52,6 +52,7 @@
     }
     /* Körper, die nach einer Ansage durchstoßen: Stachel (Ziellinie), Welpe und Verfolger (Bahn) */
     function ramm(g, sieh) {
+      if (g.def.ai === 'flug') { S.ter.forEach(function (b) { if (b.kind === 'einflug' && b.liste) b.liste.forEach(function (q) { einflug.set(q, b); }); }); return einflug.has(g.flug.q) ? geb.get(einflug.get(g.flug.q)) : undefined; }   // Einflug von der Seite: angesagt, seit die Marke am Rand steht
       if (g.def.ai === 'lance') { if (g.aimT) { const a = sieh(g); if (g.mode) return a; } }
       else if (g.def.ai === 'welpe') { if (g.satz) { const a = sieh(g.satz); if (g.satz.t >= g.satz.sek) return a; } }
       else if (g.def.ai === 'renner') { const b = S.ter.concat(spur).filter(function (q) { return q.kind === 'spur' && Math.abs(q.x - g.x) < 1; })[0]; if (b) { spur.push(b); return geb.get(b); } }
@@ -131,10 +132,15 @@
     fall('Verfolger', 8, function (sys) { sys.spur(200, 'jaeger'); }); fall('Biss', 8, function (sys) { sys.biss(0.32); }, 4);
     [0.05, 0.95].forEach(function (x) { fall('Verfolger am Rand', 8, function (sys) { sys.spur(26 + x * 348, 'drone'); }, 4); });
     SP.LEVELS.forEach(function (L, i) { SP.stagesOf(L).forEach(function (s) { (s.terrain || []).forEach(function (d) { if (d.kind === 'sturm') fall('Sturm', i, function () { SP.game.TER.sturm.start(d); }, 4); }); }); });
+    /* Einflüge (js/data/einfluege.js): jede Bahn, das Schiff steht am Rand, an dem sie hereinkommen, oder mitten im Feld (das obere Drittel rechnet die Probe nicht) */
+    const EF = SP.EINFLUG.bahn, einfall = function (name, i, d) { fall(name, i, function () { SP.game.TER.einflug.start(d); }, 7); faelle[faelle.length - 1].orte = d.bahn === 'heck' ? [[200, 1], [60, 0.85], [340, 0.7]] : [[30, Math.max(0.34, EF[d.bahn].hoch)], [370, Math.max(0.34, EF[d.bahn].hoch)], [200, 0.45], [120, 0.55]]; };
+    Object.keys(EF).forEach(function (b) { if (!EF[b].von) ['l', 'b'].forEach(function (o) { einfall('Einflug ' + b + ' ' + o, 5, { bahn: b, typ: 'drone', n: 6, ort: o }); }); });   // Mission 6: kürzeste Marke, höchstes Tempo
+    ['quer', 'schraeg', 'zange'].forEach(function (b) { einfall('Einflug ' + b, 0, { bahn: b, typ: 'drone', n: 6, ort: 'b' }); });
+    ['schiff', 'rand', 'treppe'].forEach(function (o) { [1, 5].forEach(function (i) { einfall('Heck ' + o, i, { bahn: 'heck', typ: 'drone', n: 4, ort: o }); }); });
     let zu2 = [], n2 = 0; const min2 = {}, stumm = {};
     faelle.forEach(function (o, k) {
       const gel = / (Sturm|Biss)/.test(o.name); let m = 0;
-      (gel ? [[200, 1], [14, 1], [386, 1], [100, 1], [300, 1]] : [[200, / welpe/.test(o.name) ? 0.6 : 1], [k % 2 ? 60 : 330, / welpe/.test(o.name) ? 0.55 : 0.85]]).forEach(function (q, j) {
+      (o.orte ? o.orte : gel ? [[200, 1], [14, 1], [386, 1], [100, 1], [300, 1]] : [[200, / welpe/.test(o.name) ? 0.6 : 1], [k % 2 ? 60 : 330, / welpe/.test(o.name) ? 0.55 : 0.85]]).forEach(function (q, j) {
         const r = SP.ausweichProbe({ name: o.name, mission: o.mission, auf: o.auf, x: q[0], y: q[1], sek: o.sek, saat: 5 * k + j + 1, tempo: j ? 1.15 : 1 });
         m += r.n; zu2 = zu2.concat(r.zu); Object.keys(r.min).forEach(function (a) { if (!(min2[a] <= r.min[a])) min2[a] = r.min[a]; });
       });
@@ -143,7 +149,7 @@
     const still2 = Object.keys(stumm).filter(function (g) { return !stumm[g]; });
     SP.ansageBefund2 = { n: n2, zu: zu2, min: min2, stumm: stumm };
     t.ok('Z auch jedem anderen angesagten Angriff entkommt es: ' + faelle.length + ' Fälle, ' + n2 + ' Treffer nachgerechnet' + (zu2.length ? ': ' + zu2.length + ' – ' + zu2.slice(0, 8).join('; ') : '') + (still2.length ? ' · nie getroffen: ' + still2.join(', ') : ''), !zu2.length && !still2.length);
-    t.ok('Z kürzeste Ansagen der Gegner und des Geländes: ' + Object.keys(min2).map(function (a) { return a + ' ' + min2[a].toFixed(2); }).join(', '), Object.keys(min2).every(function (a) { return min2[a] >= (a === 'linie' || a === 'bahn' ? A.min.ziel : a === 'front' || a === 'arc' || a === 'sturm' || a === 'biss' || a === 'spur' ? A.min.voll : 0.35) - 1e-9; }));
+    t.ok('Z kürzeste Ansagen der Gegner und des Geländes: ' + Object.keys(min2).map(function (a) { return a + ' ' + min2[a].toFixed(2); }).join(', '), Object.keys(min2).every(function (a) { return min2[a] >= (a === 'linie' || a === 'bahn' ? A.min.ziel : a === 'front' || a === 'arc' || a === 'sturm' || a === 'biss' || a === 'spur' || a === 'einflug' ? A.min.voll : 0.35) - 1e-9; }));
     SP.game.start(0); const f0 = an(null, 1); SP.game.stop(); SP.game.start(2); const f2 = an(null, 1), f3 = an({ type: 'panzer' }, 1); SP.game.stop();
     t.ok('Z Gegner und Gelände: M1 und M2 höchstens 15 % kürzer, ab M3 rund 30 %', nah(f0, 0.85) && nah(f2, 0.7) && nah(f3, 0.7) && an(null, 0.4) === 0.35);
 
