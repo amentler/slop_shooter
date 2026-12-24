@@ -41,11 +41,12 @@
     const feind = function (dy) { return fly('stoss', function (D, S, sys) {
       const A = SP.ARMS; S.test = false; S.L = Object.assign({}, S.L, { dmgMul: 1 }); S.weapons.length = 0; S.dropT = S.smallT = 1e9; const p = S.p; p.inv = 0;
       const f = sys.eFront({ w: SP.buildWeapon('stoss:2'), x: p.x, y: p.y - dy }); const h0 = p.hull + p.shield; let vor = 0, hits = 0, h = h0;
+      SP.gfx.render(); const ton = f.color === SP.gfx.FOE;
       for (let i = 0; i < 180 && !f.dead; i++) { sys.updateBeams(1 / 60); p.inv = 0; if (!f.on) vor += 1 / 60; if (p.hull + p.shield < h) { hits++; h = p.hull + p.shield; } }
-      S.test = true; return { vor: vor, hits: hits, ende: S.efronts.length === 0 && A.front.reach === f.R };
+      S.test = true; return { ton: ton, vor: vor, hits: hits, ende: S.efronts.length === 0 && A.front.reach === f.R };
     }); };
     const f1 = feind(120), f2 = feind(SP.ARMS.front.reach + 30);
-    ok('W Stoßwelle eines Gegners: eine Sekunde angekündigt, ein Treffer in der Fläche, keiner dahinter', f1.vor > 0.9 && f1.hits === 1 && f1.ende && f2.hits === 0 && f2.ende);
+    ok('W Stoßwelle eines Gegners: im Gefahrenton, eine Sekunde angekündigt, ein Treffer in der Fläche, keiner dahinter', f1.ton && f1.vor > 0.9 && f1.hits === 1 && f1.ende && f2.hits === 0 && f2.ende);
     /* Schießstand: das Ziel steht so nah, dass die Front es erreicht */
     ok('W im Probefenster und im Schießstand trifft die Stoßwelle', ['probe', 'ziel', 'schwarm'].every(function (ziel) {
       const c = document.createElement('canvas'); if (!SP.range.open({ canvas: c, w: 380, h: 520, zoom: 1, weapon: 'stoss:1', target: ziel, auto: ziel === 'probe' ? 1.7 : 0, foot: 40 })) return false;

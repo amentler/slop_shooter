@@ -85,6 +85,7 @@
     c.stroke();
   }
   function foeFront(c, f, t) {
+    if (f.color !== FOE) { f.color = FOE; f.c2 = HELL; f.c3 = TIEF; f.rb = false; }   // Fronten sind Projektile: immer im Gefahrenton
     c.globalCompositeOperation = 'source-over'; c.lineCap = 'butt';
     const k = Math.min(1, f.t / f.warn);
     if (k < 1) {
