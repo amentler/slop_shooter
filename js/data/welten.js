@@ -27,4 +27,5 @@
     herzwerk:  { name: 'Weltenuhr', farben: ['#04181d', '#1f5662', '#a69486', '#020a0d'], ruhe: 0.66, tiefe: 0.6, weg: [[0, 0.33], [0.33, 0.66], [0.66, 1]], buehne: [200, 195, 165] },
     schleich:  { name: 'Stille Tiefe', farben: ['#040716', '#2c2a68', '#3aa8b0', '#03050e'], tiefe: 0.6, weg: [[0, 1]], buehne: [200, 190, 160] }   // Schleichflug
   };
+  SP.WELTEN.kernschmelze = SP.WELTEN.zwielicht;   // Kraftwerk an der Dämmerungsgrenze (gemalt: js/gfx/kern.js)
 })();

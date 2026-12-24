@@ -18,7 +18,7 @@
   function damage(e, d, crit, still) {
     const S = G.S;
     if (e.dead || e.zu) return;   // zu: Randgeschütz noch in der Wand
-    if (e.def.koloss) d = sys.kolossTreffer(e, d);   // Schleichflug: jeder Schaden weckt
+    if (e.def.treffer && !(d = e.def.treffer(e, d))) return;   // eigene Regel für Treffer (schleichflug.js, kern.js)
     if (e.block && !(d = sys.blockNimmt(e, d))) { if (S.ber) sys.mAbprall(); return; }   // Schild zu (Bollwerk, Matriarchin): nur Durchdringendes (schild.js)
     if (!e.boss && !e.guard && !S.endlos && !S.test) d *= SP.SCHADEN_NORMAL[S.idx] || 1;   // nur normale Gegner
     if (e.ward > S.t) d *= e.wardTake;   // vom Hüter geschützt
@@ -373,6 +373,7 @@
     const S = G.S;
     const p = S.p;
     if (!over) p.heat += w.heatBase / w.rate * (1 - w.cut * p.pf);
+    if (S.kern) sys.kernHeizt(w, 1 / w.rate);   // Kernschmelze: jeder eigene Schuss heizt den Reaktor (js/game/kern.js)
     w.fireT = 1 / w.rate; w.ready = false; w.flashT = 0.22; S.shake = Math.max(S.shake, 2 + 2 * w.tier);
     const mx = p.x + w.mx * K.ship, my = p.y + w.my * K.ship;
     if (w.tier > 1) FX.ring(mx, my, 50 + 45 * w.tier, w.color, 0.4);
@@ -648,7 +649,7 @@
         S.wingT -= dt;
         if (S.wingT <= 0) {
           S.wingT = 0.45;
-          SP.audio.play('wing');
+          SP.audio.play('wing'); if (S.kern) sys.kernHeizt(null, 0.45, S.wings.length * 6 * st.dmg / 0.45);
           for (const w of S.wings) S.pb.push({ x: w.x, y: w.y - 8 * K.ship, vx: 0, vy: -560, form: 'bullet', dmg: 6 * st.dmg, r: 2.5 * K.shot, z: K.shot,
             pierce: 0, hit: null, life: 3, max: 3, burn: 0, explode: 0, color: SP.shotColor(S.ship.color) });
         }
@@ -664,6 +665,7 @@
         for (const w of S.weapons) {
           if (w.charge) { chargeStep(dt, boost, w, over); continue; }   // aufladende Waffen: laden immer, feuern auf Knopfdruck
           if (!w.on) continue;
+          if (S.kern) sys.kernHeizt(w, dt * boost);
           if (!over) p.heat += w.heatBase * (1 - w.cut * p.pf) * boost * dt;   // höhere Feuerrate (Phasenmodus) heizt entsprechend mehr; ohne Strom kühlt der Waffenkühler nicht
           if (w.form === 'beam' && !w.rail) { updateBeam(dt, boost, w); continue; }
           w.fireT -= dt * boost;

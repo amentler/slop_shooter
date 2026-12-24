@@ -32,7 +32,7 @@
   UI.views.pruefstand = function () { const h = ps(); return h && '<div class="sz-f">' + btn('nav', 'szenarien', 'Proben und ' + SP.SZENARIEN.length + ' Szenarien ▸') + '</div>' + h; };
   UI.views.pruefstand.after = nach;
 
-  const fliege = function () { const c = P.jetzt(); SP.runForce = c.e; A.start(c.m); if (c.boss) P.zumBoss(SP.game.S); };
+  const fliege = function () { const c = P.jetzt(), s = Z.jetzt().s; if (s.eigen) SP.game.sonder = s.karte; SP.runForce = c.e; A.start(c.m); if (c.boss) P.zumBoss(SP.game.S); };
   Object.assign(A, {
     szOffen: function (id) { offen = offen === id ? null : id; UI.render(); },
     szStart: function (arg) { const p = arg.split('|'); if (Z.beginne(p[0], p[1])) fliege(); },

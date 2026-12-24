@@ -84,7 +84,7 @@
     return c;
   };
   /* Das eigene Schiff, wie es in der Werkstatt steht, als Kopie im Wegwerf-Stand (Schleichflug): samt Veredelung und ganzem Lager. */
-  P.eigen = function () { return !!echt && SP.importSave(JSON.stringify(echt)); };
+  P.eigen = function (m) { if (!echt) return null; if (m !== undefined) jetzt = P.norm(Object.assign(P.aus(echt), { m: m })); return SP.importSave(JSON.stringify(echt)) ? jetzt || true : null; };
   P.jetzt = function () { return jetzt; };
   P.meins = function () { return echt ? Object.assign(P.aus(echt), { m: jetzt.m, e: jetzt.e, boss: jetzt.boss }) : null; };
 
