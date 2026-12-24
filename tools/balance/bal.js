@@ -384,15 +384,32 @@
     { id: 'phantom', wk: 4, fit: { gen: 4, boost: 1, tractor: 1 }, attrs: {}, waffen: ['brandhagel:3:10:7', 'schrot:2:0:10', 'laser:2'] },
     { id: 'schildwall', wk: 4, fit: { gen: [1, 4], cooler: 4, boost: 1, shield: 1 }, attrs: { shield: 3, regen: 3 }, waffen: ['brandhagel:3:10:7', 'kanone_blase_drohne:2:3:3', 'streu_laser_drohne:2:3:3'] }
   ];
+  function ausstatten(F, l) {   // Spielstand mit Schiff, Geräten, Kühlerstufe l und Waffen des Prüffalls F
+    SP.resetSave(); if (!SP.save.ships[F.id]) SP.newShip(F.id); SP.save.ship = F.id; const S = SP.save.ships[F.id];
+        SP.ATTRS.forEach(function (a) { S.attrs[a.id] = (F.attrs[a.id] === undefined ? SP.attrMax(F.id, a.id) : F.attrs[a.id]) * SP.ATTR_PTS; });
+        Object.keys(F.fit).concat(+l && F.fit.cooler === undefined && SP.SHIPS[F.id].xCooler ? ['cooler'] : []).forEach(function (k) { const e = {}; const v = F.fit[k]; e[k] = Array.isArray(v) ? v[0] : SP.SHIPS[F.id][SP.EQ_SLOT[k]]; SP.devFit(F.id, e, k === 'cooler' ? +l : Array.isArray(v) ? v[1] : v); });
+    SP.devFit(F.id, {}, 1, F.wk); SP.save.inv = {}; SP.save.slots = SP.save.slots.map(function () { return null; });
+    F.waffen.forEach(function (k, i) { const x = SP.parseKey(k); SP.save.slots[i] = SP.invAdd(x.id, x.lvl, 1, x.rate, x.crit); });
+  }
+  /* Modus flug: die Prüffälle fliegen je Etappe der Mission &mis=3 (ab 0): &fall=0,1 &l=0,1 (Kühlerstufe) &pilot=4 */
+  function fallFlug() {
+    list('fall', '0').forEach(function (f) { list('l', String(FALL[f].fit.cooler || 0)).forEach(function (l) { list('mis', '3').forEach(function (m) {
+      const A = { n: 0, w: 0, t: 0, hot: 0, leer: 0, tief: 0, min: 0 };
+      list('seeds', '1,2,3,4').forEach(function (seed) { SP.stagesOf(SP.LEVELS[m]).forEach(function (x, st) {
+        ausstatten(FALL[f], l); seedRandom(seed * 1000 + st); SP.save.run.at[SP.LEVELS[m].id] = { st: st, pz: st, fails: 0, hier: 0 }; const r = fly(+m, +(q.get('pilot') || 4), true);
+        A.n++; if (r.win) A.w++; A.t += r.t; A.hot += r.hot; A.leer += r.leer; A.tief += r.eTief; A.min += r.eMin;
+      }); });
+      log(FALL[f].id + ' Kühler ' + l + ' M' + (+m + 1) + ' | Etappen geschafft ' + A.w + '/' + A.n + ' | überhitzt ' + f1(100 * A.hot / A.t) + ' % | Energie unter 30 % ' + f1(100 * A.tief / A.t) + ' %, leer ' + f1(100 * A.leer / A.t) + ' %, tiefster Stand im Mittel ' + Math.round(A.min / A.n) + ' %');
+    }); }); });
+    return 'flug';
+  }
   function heatTab() {
     const lvl = +(q.get('stufe') || 3), attr = +(q.get('attr') || 4), wk = +(q.get('wk') || 0), M = SP.MODULES, base = Object.keys(M).filter(function (id) { return M[id].from && M[id].from.length < 4 && !M[id].gen; });
     log('Stufe ' + lvl + ', Kühlungsattribut ' + attr + ', Waffenkühler ' + wk + ' (' + base.length + ' Waffen)');
     log('Prüffälle (Ausrüstung des Auftraggebers nach M5) | Hitze/s : Kühlung | Dauerfeuer-Anteil | Schaden/s dauernd, je mit 1, 2, 3 Waffen | Energie: Ertrag gegen Volllast');
     FALL.forEach(function (F) {
       ['0', '1', '2', '3', '4'].filter(function (l) { return +l === (F.fit.cooler || 0) || F.id === 'phantom'; }).forEach(function (l) {
-        SP.resetSave(); if (!SP.save.ships[F.id]) SP.newShip(F.id); SP.save.ship = F.id; const S = SP.save.ships[F.id];
-        SP.ATTRS.forEach(function (a) { S.attrs[a.id] = (F.attrs[a.id] === undefined ? SP.attrMax(F.id, a.id) : F.attrs[a.id]) * SP.ATTR_PTS; });
-        Object.keys(F.fit).concat(+l && F.fit.cooler === undefined && SP.SHIPS[F.id].xCooler ? ['cooler'] : []).forEach(function (k) { const e = {}; const v = F.fit[k]; e[k] = Array.isArray(v) ? v[0] : SP.SHIPS[F.id][SP.EQ_SLOT[k]]; SP.devFit(F.id, e, k === 'cooler' ? +l : Array.isArray(v) ? v[1] : v); });
+        ausstatten(F, l);
         const st = SP.shipStats(F.id), ws = SP.loadout(F.waffen, st, null, F.waffen.map(function () { return F.wk; }), F.id), t = [1, 2, 3].map(function (n) { const w = ws.slice(0, n), g = w.reduce(function (a, x) { return a + x.heat; }, 0); return Math.round(w.reduce(function (a, x) { return a + x.dps; }, 0) * Math.min(1, st.cool / g)); });
         const g = ws.reduce(function (a, x) { return a + x.heat; }, 0), need = st.drawBoost + st.drawShield + ws.reduce(function (a, x) { return a + x.draw; }, 0);
         log(F.id + ' Kühler ' + l + ' | ' + f1(g) + ' : ' + f1(st.cool) + ' | ' + Math.round(100 * Math.min(1, st.cool / g)) + ' % | ' + t.join(' / ') + ' | ' + f1(st.energyGen) + ' gegen ' + f1(need) + ', Speicher ' + st.energyCap);
@@ -514,7 +531,7 @@
     let title;
     try {
       const m = q.get('m') || 'tables';
-      title = m === 'hitze' ? heatTab() : m === 'stufen' ? stages() : m === 'schiffe' ? ships() : m === 'camp' ? campaign() : m === 'fix' ? fixed() : m === 'suggest' ? suggest() : tables();
+      title = m === 'flug' ? fallFlug() : m === 'hitze' ? heatTab() : m === 'stufen' ? stages() : m === 'schiffe' ? ships() : m === 'camp' ? campaign() : m === 'fix' ? fixed() : m === 'suggest' ? suggest() : tables();
     } catch (e) { log('FEHLER ' + e.message + ' ' + (e.stack || '')); title = 'FEHLER ' + e.message; }
     document.getElementById('out').textContent = out.join('\n');
     document.title = 'BAL ' + title;

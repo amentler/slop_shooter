@@ -439,7 +439,6 @@ Geräte liegen als Gegenstände im Lager und stecken in Fassungen am Schiff. Ein
 
 - [A] Booster und Schild brauchen Energie, und die ist endlich. Sie wird vom Energiegenerator erzeugt.
 - [V] Speicher 100 (+50 je Zusatzgenerator), Erzeugung 10/s je Generator. Verbrauch je Sekunde: Basis-Booster 5, je Zusatz-Booster 8; Basis-Schildgenerator 7, je Zusatz 6; Reparatur 5; jede eingeschaltete Waffe 2,2, je weiterer Stufe 0,3, dazu Waffenkühler 4. Ohne Gegner im Feld ziehen Waffen nur ein Viertel, der Speicher erholt sich. Ein Skill kostet 20 Energie.
-- [V] Jede eingeschaltete Waffe zieht Strom: 2,2 je Sekunde und 0,3 je weiterer Stufe, davon je eingebautem Feuerraten-Upgrade 15 % mehr. Ein Waffenkühler zieht 4 zusätzlich.
 - [V] Ist der Speicher leer, arbeiten alle Verbraucher nur noch im Verhältnis Erzeugung zu Bedarf. Ganz ohne Strom bleiben 55 % des Tempos und der Feuerrate.
 
 ### Co-Pilot

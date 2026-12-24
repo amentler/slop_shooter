@@ -13,7 +13,6 @@
     const w0 = SP.buildWeapon('blase:1');
     ok('B neuer Spielstand: Energieblase in der Hauptfassung, keine Pistole im Katalog, beim Händler oder als Drop', SP.START_WEAPON === 'blase' && Object.keys(SP.save.inv).join() === 'blase:1' && SP.save.slots[0] === 'blase:1' &&
       !SP.has(M, 'pistole') && act.buyWeapon('pistole').ok === false && M.blase.unlock === 0 && M.blase.price === 500);
-    { const st = SP.shipStats('vanguard'), z = function (k) { return SP.loadout([k], st, null, [0], 'vanguard')[0].draw; }; ok('B Strombedarf wächst mit den Feuerraten-Upgrades, nicht mit Krit', near(z('blase:1:10:0'), z('blase:1') * (1 + 10 * SP.ENERGY.weaponRate)) && near(z('blase:1:0:10'), z('blase:1'))); }
     ok('B Energieblase hat Trefferprofil und Hitze der früheren Pistole', near(w0.dmg, B.dmg * 3.7) && near(w0.rate, B.rate * 0.37) && Math.abs(w0.heat - SP.HEAT.bullet * 2.7 * 1.11) < 0.1 && w0.explode > 0);
     ok('B die Startwaffe lässt sich mit jeder anderen Basiswaffe fusionieren', bases.filter(function (b) { return b !== 'blase'; }).every(function (b) {
       const c = SP.combine('blase:1', b + ':1'); return c.ok && c.kind === 'fusion' && SP.combine(b + ':1', 'blase:1').id === c.id;
