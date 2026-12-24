@@ -43,7 +43,8 @@
   /* ---------- Szenen im Flug ---------- */
   const G = function () { return SP.game; };
   let S, upd, flush = false, dom = null;
-  function start(idx, etappe) {   // etappe: Zahl ab 0, true = von vorn, sonst die letzte (Boss)
+  function start(idx, etappe) {   // etappe ab 0; ohne Angabe die letzte (Boss), true = von vorn
+    SP.runForce = null;
     if (SP.audio.sim) SP.audio.sim(true);
     gate = true; document.querySelector('[data-act="nav"]').blur();
     const a = document.createElement('button'); a.dataset.act = 'start'; a.dataset.arg = idx; a.hidden = true; document.body.appendChild(a);
