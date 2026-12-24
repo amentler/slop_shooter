@@ -169,26 +169,31 @@
     return c;
   }
   /* steht = das Bild bleibt ohne die Leuchtschicht stehen (Probefenster): sie wird eingebrannt */
-  function draw(steht) { if (S && cv) inside(function () { paint(steht); }); }
+  function draw(steht) {
+    if (!S || !cv) return;
+    const L = gfx.leucht, alt = L.feld; L.feld = cv;   // auch ein Standbild ohne Ausleihe zeichnet über die Schicht
+    try { inside(function () { paint(steht); }); } finally { L.feld = alt; }
+  }
   function paint(steht) {
-    const c = cv.getContext('2d'), p = S.p, t = S.t, z = O.px, ox = cv.width / 2 - W / 2 * z;
-    c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
-    c.drawImage(bg || (bg = backdrop()), 0, 0);
-    c.setTransform(z, 0, 0, z, ox, 0);
+    const u = cv.getContext('2d'), p = S.p, t = S.t, z = O.px, ox = cv.width / 2 - W / 2 * z;
+    u.setTransform(1, 0, 0, 1, 0, 0); u.globalAlpha = 1; u.globalCompositeOperation = 'source-over';
+    u.drawImage(bg || (bg = backdrop()), 0, 0);
+    u.setTransform(z, 0, 0, z, ox, 0);
+    const c = gfx.leucht.stift(u);   // Zeichenstift der WebGL-Schicht, sonst u selbst
     FX.drawBodies(c);
     gfx.drawRails(c, S, t);
     gfx.drawEnemies(c, t);
-    gfx.drawAim(c); gfx.drawCharge(gfx.leucht.stift(c), t);
+    gfx.drawAim(c); gfx.drawCharge(c, t);
     gfx.drawStoffe(c, S, t);
     gfx.drawShip(c, S.shipId, p.x, p.y, O.grow * KS, t, p.bank);
     c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
     FX.drawSmoke(c);
     c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
     gfx.leucht.start(c);
-    const licht = gfx.leucht.stift(c), bq = Math.min(1, SP.GLANZ.gesamt / S.beams.length), mq = FX.muzzleShare(S.weapons, t);
-    for (const b of S.beams) { b.mq = bq; gfx.drawBeam(licht, b, t); }
+    const bq = Math.min(1, SP.GLANZ.gesamt / S.beams.length), mq = FX.muzzleShare(S.weapons, t);
+    for (const b of S.beams) { b.mq = bq; gfx.drawBeam(c, b, t); }
     for (const w of S.weapons) if (w.mz > t) FX.drawMuzzle(c, w, p.x + w.mx * KS, p.y + w.my * KS, t, mq);
-    for (const b of S.pb) gfx.drawShot(licht, b, t);
+    for (const b of S.pb) gfx.drawShot(c, b, t);
     gfx.drawElements(c, S, t);   // Eis und Elektro an den Zielen
     FX.draw(c, 0, p.x, p.y);
     gfx.clearHull(c, t, O.grow * KS);   // das Schiff bleibt vor dem Abschusslicht
@@ -199,8 +204,8 @@
       c.globalAlpha = Math.min(1, x.life * 3); c.fillStyle = x.color; c.font = (x.big ? '700 15px' : '600 11px') + ' system-ui, sans-serif'; c.fillText(x.txt, x.x, x.y);
     }
     c.globalAlpha = 1;
-    if (!gfx.leucht.fertig(SP.save.bloom ? gfx.buehne.feld(cv, ox, W * z, O.H * z) : cv, SP.save.bloom)) { if (SP.save.bloom) glow(c); }
-    else if (steht) gfx.buehne.einbrennen(c, ox, W * z, O.H * z);
+    if (!gfx.leucht.fertig(SP.save.bloom ? gfx.buehne.feld(cv, ox, W * z, O.H * z) : cv, SP.save.bloom)) { if (SP.save.bloom) glow(u); }
+    else if (steht) gfx.buehne.einbrennen(u, ox, W * z, O.H * z);
   }
   /* Leuchten: einmal stark verkleinert und weich zurückgelegt – die sparsame Fassung des Bloom aus render.js */
   function glow(c) {

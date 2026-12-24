@@ -149,7 +149,7 @@
     S = G.S = G.makeState({ idx: idx, L: L, st: st, shipId: save.ship, test: test, queue: queue, stage: stage, stages: test ? 1 : SP.stagesOf(SP.LEVELS[idx]).length, sum: sum,
       weapons: test ? SP.loadout(testKeys(), st, testCoKey(), null, save.ship, true) : SP.shipLoadout(st) });
     S.banner = sys.stageBanner(L, stage);
-    FX.reset(S, W, V.H);
+    FX.reset(S, W, V.H); gfx.vorrat.mission(S);
     SP.audio.begin(idx);
     sys.initTerrain();
     paused = false;

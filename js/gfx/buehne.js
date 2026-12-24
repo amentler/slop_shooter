@@ -11,11 +11,12 @@
   B.auf = function (cv, x, w, h) {
     B.ab();
     if (!L.webgl()) return;
-    el = L.leinwand();
+    el = L.leinwand(); L.feld = cv;
     el.style.cssText = 'left:' + x + 'px;top:0;right:auto;bottom:auto;width:' + w + 'px;height:' + h + 'px';
     cv.parentNode.insertBefore(el, cv.nextSibling);
   };
   B.ab = function () {
+    L.feld = null;
     if (!el) return;
     const feld = document.getElementById('cv');
     el.style.cssText = ''; feld.parentNode.insertBefore(el, feld.nextSibling); el = null;
