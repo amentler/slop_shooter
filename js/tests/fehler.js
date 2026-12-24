@@ -28,4 +28,32 @@
     const boss = SP.audio.probe(function () { feld(0, function (D, S) { sys.druckStart.flanke(S.p); for (let i = 0; i < 180; i++) { S.p.inv = 1; D.update(1 / 60); } nur = SP.audio.stats().dropped; SP.audio.play('bossWarn'); nur = SP.audio.stats().dropped - nur; }); });
     t.ok('T leiser Hinweis der Randgeschütze lässt Musik und Bosswarnung in Ruhe (' + leise.klaenge.join(',') + ')', leise.klaenge.length > 0 && !leise.leiser && nur === 0 && boss.klaenge.indexOf('bossWarn') >= 0 && boss.leiser);
   });
+
+  T.push(function blitze(t) {
+    const keep = SP.exportSave(), FX = SP.fx, TER = SP.gfx.TER, W = V.W, cv = document.createElement('canvas'); cv.width = W; cv.height = 860;
+    /* Deckkraft der großen Flächen (mindestens so breit wie das Feld oder so hoch) in einem Zeichenaufruf */
+    const c = cv.getContext('2d'), fuell = c.fillRect; let flaechen = [];
+    c.fillRect = function (x, y, w, h) { if (w >= W || h >= V.H) flaechen.push(c.globalAlpha); return fuell.apply(c, arguments); };
+    const zeichne = function (f) { flaechen = []; c.globalAlpha = 1; f(); return flaechen.length ? Math.max.apply(null, flaechen) : 0; };
+    const messen = function (an) {
+      const r = {};
+      feld(0, function () { SP.save.blitze = an; FX.boom(200, 300, '#ffffff', 4, 36, { flash: 0.4 }); r.knall = FX.bildblitz(); });
+      SP.save.blitze = an;
+      G.sonder = SP.KERNWERK; G.start(6); const D = G.dev(); for (let i = 0; i < 120 && !D.S.kern; i++) D.update(1 / 60); const b = D.S.kern; SP.save.blitze = an; b.hitze = 0;
+      b.blitz = 1; r.welle = zeichne(function () { TER.anlage(c, b, 1); }); b.blitz = 0; b.alarm = 1;
+      const l = []; for (let i = 0; i < 40; i++) l.push(zeichne(function () { TER.anlage(c, b, i / 60); })); r.alarm = Math.max.apply(null, l) - Math.min.apply(null, l); G.stop();
+      r.takt = zeichne(function () { feld(0, function () { SP.save.blitze = an; TER.takt(c, { t: 1.9, per: 2, seit: 0, n: 0 }); }); });
+      const q = { L: { id: 'nebel', waves: [[50]] }, stage: 0, t: 0, p: { x: 200, y: 600 }, weapons: [], blasts: [] }; r.gewitter = 0;
+      for (let i = 0; i < 1200; i++) { q.t += 1 / 60; r.gewitter = Math.max(r.gewitter, SP.gfx.welt.lauf(q).blitz); }
+      return r;
+    };
+    const voll = messen(true), wenig = messen(false), zuviel = Object.keys(voll).filter(function (k) { return !(wenig[k] <= 0.2 * voll[k]); });
+    t.ok('T reduzierte Blitze wirken überall; noch zu hell: ' + zuviel.join(', ') + ' ' + JSON.stringify([voll, wenig]), !zuviel.length && voll.knall > 0.3 && voll.welle > 0.3 && voll.alarm > 0.1 && voll.takt > 0.5);
+    /* Schalter in den Einstellungen, bleibt im Spielstand, fehlt er dort: an */
+    SP.resetSave(); SP.ui.show('spielstand');
+    const an = SP.save.blitze === true, aus = t.tap('[data-act="blitze"][data-arg="aus"]') && SP.save.blitze === false && document.body.classList.contains('blitze-aus');
+    const bleibt = SP.importSave(SP.exportSave()) && SP.save.blitze === false, alt = JSON.parse(SP.exportSave()); delete alt.blitze;
+    t.ok('T Schalter für reduzierte Blitze steht in den Einstellungen und im Spielstand', an && aus && bleibt && SP.act.importSave(JSON.stringify(alt)).ok && SP.save.blitze === true && !document.body.classList.contains('blitze-aus'));
+    SP.importSave(keep); SP.ui.show('menu');
+  });
 })();

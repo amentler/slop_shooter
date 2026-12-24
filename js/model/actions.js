@@ -252,6 +252,7 @@
   A.setBloom = function (v) { SP.save.bloom = !!v; return done(); };
   A.setHilfe = function (v) { SP.save.hilfe = !!v; return done(); };
   A.setShake = function (v) { SP.save.shake = !!v; return done(); };
+  A.setBlitze = function (v) { SP.save.blitze = !!v; return done(); };
   A.setVibe = function (v) { SP.save.vibe = !!v; return done(); };
   /* Grafik: 'auto' (Stufe nach Bildrate), 'hoch' oder 'spar'; anderes zählt als auto. */
   A.setGrafik = function (v) { SP.save.grafik = v === 'hoch' || v === 'spar' ? v : 'auto'; return done(); };

@@ -58,6 +58,7 @@
       dev: false,                // Entwicklermodus (SP.dev): zeigt alle Rezepte und das Testgelände
       hilfe: true,               // Verstärkung nach mehreren Niederlagen (js/model/run.js)
       shake: true, vibe: true,   // Bildwackeln, Vibration am Handy (js/game/impact.js)
+      blitze: true,              // false = Blitze über das ganze Bild stark gedämpft (fx.blitzK, js/gfx/fx.js)
       bloom: true, grafik: 'auto',   // Grafik: auto | hoch | spar (js/gfx/quality.js)
       hand: 'rechts',            // mit welcher Hand man steuert; die Knöpfe im Flug liegen zusammen auf der anderen Seite. Das frühere wbSide wird nicht übernommen
       heiz: 1,                   // Merker: Hinweis auf die stärkere Hitze der Feuerrate ist erledigt (fehlt in älteren Ständen: dann erscheint er einmal, js/ui/hitze.js)
@@ -168,7 +169,7 @@
       s.ups[u] = Math.min(9999, Math.max(0, n));
     });
     s.wing = Math.min(SP.WING_MAX, Math.max(0, Math.floor(+o.wing || 0)));
-    s.hilfe = o.hilfe !== false; s.shake = o.shake !== false; s.vibe = o.vibe !== false; s.balken = o.balken ? 1 : 0; s.heiz = o.heiz ? 1 : 0; s.bloom = o.bloom !== false; s.hand = o.hand === 'links' ? 'links' : 'rechts';
+    s.hilfe = o.hilfe !== false; s.shake = o.shake !== false; s.vibe = o.vibe !== false; s.blitze = o.blitze !== false; s.balken = o.balken ? 1 : 0; s.heiz = o.heiz ? 1 : 0; s.bloom = o.bloom !== false; s.hand = o.hand === 'links' ? 'links' : 'rechts';
     s.grafik = o.grafik === 'hoch' || o.grafik === 'spar' ? o.grafik : 'auto';
     ['volFx', 'volMu'].forEach(function (k) { const v = Math.floor(+o[k]); s[k] = o[k] != null && v >= 0 && v <= 3 ? v : 2; });   // fehlt in alten Spielständen: mittel
     SP.refundLost(s, o, old);
