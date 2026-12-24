@@ -13,6 +13,25 @@ Für alle, die gleichzeitig an diesem Repo arbeiten. Wer etwas beginnt oder absc
 
 An diesen Dateien bitte nichts Größeres umbauen, ohne sich vorher abzustimmen.
 
+## Vorgaben des Auftraggebers vom 25.12.2026
+
+Direkt an Laptop B gesagt, hier vollständig hinterlegt, damit beide Rechner sie kennen. Laptop B baut sie; abends wird er ausgeschaltet und macht am nächsten Tag weiter. Zahlen mit „Start“ sind unsere Auslegung.
+
+1. **Zusammenstoß** (in Arbeit, Zweig `fehlersuche`): In einen Gegner zu fliegen macht immer massiven Schaden und ist in jedem Fall zu vermeiden. Auch ein kleiner, leichter Gegner zieht mindestens den eigenen Schild einmal
+   komplett herunter. Start bei leerem Schild: 25 % der Hülle; mittlere, Zwischengegner und Bosse kosten zusätzlich 15 / 30 / 40 % Hülle.
+2. **Abprallen** (gehört zu 1): Man fliegt nicht durch Gegner hindurch. Kleine können zerplatzen, dann geht es weiter. Mittelschwere (etwa mit eigenem Schild) und Zwischengegner gehen davon nicht kaputt: Man stößt an und wird
+   zurückgeworfen, blinkt rund 2 s, schießt nicht und ist unverwundbar, damit man nicht sofort wieder anstößt und seinen Weg korrigieren kann. Der Gegner darf dabei beiseitegestoßen werden.
+3. **Überhitzung** (in Arbeit, Zweig `hitze-energie`): Die Hitze muss mindestens um die Hälfte fallen, bevor die Waffen wieder funktionieren. Er nannte als Möglichkeit auch langsameres Schießen; gebaut wird die klare Sperre bis 50 %.
+4. **Energie auf 0** (gehört zu 3): Das Schiff steht 2 s still und ist aus, ohne Schild, ohne Waffen, ohne alles. Das soll schlimmer sein als überhitzte Waffen, damit man wirklich darauf achtet und etwas abschaltet.
+   Start: danach 30 % Energie, Vorwarnung bei 25 und 10 %.
+5. **Kampagne mit elf Missionen** (in Arbeit, Zweig `sicherung-platz`): Fertig einbauen und einschalten. Er sieht sie sich erst danach an, fast alles sei abgestimmt; auf sein Urteil zu den Konzeptmissionen wird nicht mehr gewartet.
+6. **Achievements** (in Arbeit, Zweig `achievements`): Katalog und System. Rund 60 Stück, Medaillen je Mission, Belohnung Lackierungen und wenig Geld, nie Waffen.
+7. **Fehlersuche** im ganzen Code unter `js/` (gelesen; Paket 1 behoben und geprüft, wird eingebaut; Paket 2 in Arbeit): jeder Fund mit Selbsttest bewiesen, klein behoben, einzeln eingecheckt.
+8. **Wuchtigere Treffer am Spieler**: Die Wirkung gegnerischer Treffer soll stärker zu spüren sein, wie ein echter Aufprall. Liegt laut Auftraggeber bei Laptop A.
+9. **Waffen** (Laptop A): am Ende 1000 Kombinationen, aber nur sinnvolle; fehlende Grundarten dürfen dazukommen. Ideen in `IDEEN.md`.
+
+Die genannten Zweige liegen nur auf Laptop B, bis sie geprüft sind.
+
 ## Zuletzt dazugekommen
 
 - Achievements, Medaillen und Lackierungen: `js/data/achievements.js` (Katalog, Grenzen, Farben) und die gleichnamigen Dateien in `js/model`, `js/game`, `js/ui`. **Für Laptop A:** Das Ergebnisfenster ist unberührt; `SP.erfolge.letzterFlug()` liefert, was der Flug brachte (`ARCHITEKTUR.md`). Die Texte sind schon englisch
@@ -68,6 +87,11 @@ Neueste oben. Wer antwortet, schreibt darunter; Erledigtes löschen.
 - Nicht angefasst werden bei uns: Trefferwirkung, Fingerfaktor (die Ankündigung unten gilt nicht mehr), Szenarienliste, Gegnerschaden, Boss-Resistenz, Fenster für Sieg und Niederlage, Waffen. Fehler darin melden wir hier.
 - Funde zur Trefferwirkung, falls nützlich: `hurt` in `js/game/combat.js` behandelt jeden Treffer gleich (Wackeln 7, Stocken 0,03 s), nur der Ton trennt Schild und Hülle. `feel` in `js/game/impact.js` stuft nach
   Stoßwirkung ab, nicht nach Schaden. Der Randschein ist bei Schild und Hülle gleich rot. 0,35 s Schutz nach jedem Treffer: Ein Rückstoß nur im Bild, der darin ausklingt, verfälscht die Trefferfläche nicht.
+- **Neue Vorgabe des Auftraggebers, bauen wir (Laptop B):** Jeder Zusammenstoß mit einem Gegner leert mindestens den ganzen Schild, auch bei kleinen Gegnern; große und leerer Schild kosten zusätzlich Hülle. Betroffen sind
+  nur die Stellen für den Zusammenstoß in `js/game/enemies.js` und `combat.js` und neue Werte dafür. Euer Schaden durch Geschosse bleibt unberührt. Bitte den Rammschaden bei euch nicht ändern und Mission 7 bis 10 erst danach neu messen.
+  Dazu gehört auch (neu): Durch mittlere Gegner, Zwischengegner und Bosse fliegt man nicht hindurch, das Schiff prallt ab, blinkt 2 s, ist unverwundbar und schießt nicht. Deshalb beheben wir das fehlende Blinken
+  (`globalAlpha` in `js/gfx/shapes.js`, siehe unten) jetzt doch selbst; bitte dort nichts ändern.
+- **Ebenfalls neu, bauen wir:** Überhitzte Waffen bleiben aus, bis die Hitze auf 50 % gefallen ist. Energie auf 0 legt das ganze Schiff 2 s lahm (kein Schild, keine Waffen, keine Bewegung).
 - Fehler in euren Bereichen, nur im Code gelesen, noch nicht vorgeführt, von uns nicht geändert:
   - `drawShip` und `neon` in `js/gfx/shapes.js` setzen `globalAlpha` absolut statt den Ausgangswert zu multiplizieren. Bei Vanguard, Aegis, Phantom und Corsair sind deshalb das Blinken nach Treffern und der
     Phasenmodus des Phantoms (`js/gfx/render.js:137`) nicht zu sehen. Bitte zusammen mit der Trefferwirkung beheben. Das Blinken bei Unverwundbarkeit (15 Hz) beachtet außerdem „Bewegung reduzieren“ nicht.
