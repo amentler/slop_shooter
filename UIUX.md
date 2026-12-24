@@ -102,6 +102,27 @@ Außerdem beseitigt:
 
 Auftraggeber: „es ist einfach nicht zu sehen …", danach „aaah ganz unten". Die Rezepte standen unter „Kaufen" hinter Basiswaffen und Geräten. Sie haben jetzt den eigenen Bereich „Meine Rezepte", das neueste vorn mit „Neu"; das Ergebnisblatt führt mit einem Tipp dorthin (`WERKSTATT.md`, Abschnitt 6.1b). Graue Kacheln waren mit 38 % Deckkraft kaum zu erkennen; hier bleiben Bild, Name und Preis lesbar.
 
+### B15 – Werkstatt wirkte wie eine Verwaltung – Schritt 1 BEHOBEN
+
+Auftraggeber: „noch zu viel crud anwendung, zu wenig cooles spiel. viele werte müssen da nicht oder nicht auf anhieb stehen. die spieler sollen auch ihre waffenkombinationen ausprobieren.“ Regeln und Schießstand stehen in `SPIELDEFINITION.md`, Abschnitt „Werkstatt“; Bausteine in `js/ui/blatt.js`, Schießstand in `js/ui/range.js` und `js/game/range.js`, Stile in `css/werkstatt.css`.
+
+Sichtbare Texte / Zahlen je Ansicht bei 390×844, gleicher Spielstand:
+
+| Ansicht | vorher | nachher |
+|---|---|---|
+| Waffen, nichts gewählt | 58 / 25 | 28 / 7 |
+| Waffe aus dem Lager gewählt | 71 / 51 | 41 / 10 |
+| Geräte | 57 / 9 | 36 / 3 |
+| Gerätefassung gewählt | 79 / 25 | 54 / 5 |
+| Händler, Waffen | 55 / 24 | 48 / 20 (Preise) |
+| Händler, meine Rezepte | 39 / 13 | 28 / 9 |
+| Händler, neue Rezepte | 50 / 15 | 31 / 3 |
+| Werkbank mit zwei Zutaten | 53 / 20 | 38 / 7 |
+| Ergebnisblatt | 38 / 9 | 30 / 3 |
+| Verkauf | 46 / 19 | 35 / 13 |
+
+Neue Ansichten halten sich daran: Zahlen in Elemente mit der Klasse `d-only`, seltene Handlungen in `m-only`, ein Hauptknopf je Blatt. Offen ist Schritt 2: Kombinieren als Ereignis und die Stimmung der Halle.
+
 ### In Ordnung
 
 Hauptmenü, Kampagne, Missionsende (`ux_menu_n.png`, `ux_kamp_n.png`, `ux_kamp_w.png`, `ux_end_n.png`, `ux_end_w.png`). Die Waffen-Icons sind eigenständig und gut erkennbar; die Kachelgröße (≥ 92 px) ist fingertauglich.

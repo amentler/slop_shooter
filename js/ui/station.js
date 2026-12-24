@@ -58,7 +58,7 @@
   /* Startknopf im Dock der Werkstatt: der Einsatz geht vor, sonst die nächste offene Mission (ab ihrem Wegpunkt) */
   UI.goButton = function () {
     const r = run(), i = r ? r.i : Math.min(SP.save.unlocked, SP.LEVELS.length) - 1, st = SP.runStage(i);
-    return '<button class="dock-go" data-act="start" data-arg="' + i + '"><small>' + (r ? 'Weiter' : 'Mission ' + (i + 1)) + '</small>' + (st ? 'Etappe ' + (st + 1) : 'Starten') + ' ▸</button>';
+    return '<button class="dock-go" data-act="start" data-arg="' + i + '">' + (st ? '<small>' + (r ? 'Weiter' : 'Mission ' + (i + 1)) + '</small>Etappe ' + (st + 1) : 'Mission ' + (i + 1)) + ' ▸</button>';
   };
   /* Hinweis im Reiter „Händler", solange er zu ist; '' = offen */
   UI.closedHtml = function () {

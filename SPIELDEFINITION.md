@@ -601,11 +601,15 @@ Rezepte sind nicht gebaut; die Werkstatt zeigt noch alle Fusionen.
 
 - [A] Die Werkstatt ist grafisch: Das Schiff liegt groß in der Mitte, die Fassungen sitzen am Rumpf.
 - [A] Es gibt ein echtes Inventar statt Listen; jede Waffe hat ein eigenes Icon. Upgrades lassen sich auf Waffen ziehen.
+- [A] Die Werkstatt soll sich wie ein Spiel anfühlen, nicht wie eine Verwaltung: Viele Werte stehen nicht oder nicht auf den ersten Blick da.
+- [V] Auf den ersten Blick stehen an einer Waffe nur Aussehen, Name, Stufe und drei Balken (Wucht, Tempo, Hitze), dazu Preise dort, wo man kauft. Vergleiche sind Pfeile. Genaue Zahlen und Beschreibungen stehen unter „Details“, seltene Handlungen (Zerlegen, Teilen, Verkaufen, Ausbauen) unter „Mehr“.
+- [A] Waffenkombinationen lassen sich in der Werkstatt ausprobieren. [V] Dafür gibt es den Schießstand: Das große Schiff feuert mit der Spiellogik des Flugs auf ein einzelnes Ziel, einen Schwarm oder einen Panzer; Superwaffen löst man von Hand aus. Er kostet nichts, verbraucht nichts und ändert keinen Spielstand. Ausprobieren lassen sich eigene Waffen, entdeckte Rezepte, Rezepte im Angebot und freigeschaltete Basiswaffen, auch vor dem Kauf. Unbekannte Kombinationen werden erst nach dem Bauen gezeigt.
+- [V] Beim Auswählen einer Waffe läuft im Blatt ein kurzer Probeschuss, der danach stehen bleibt.
 - [A] Gefundene Waffen lassen sich verkaufen. [V] Erlös: 50 % des Händlerpreises der jeweiligen Stufe. Noch nicht gebaut.
 
 | Bereich | Gebaut [V] | Entworfen [V] |
 |---|---|---|
-| Schiffsbucht | großes Schiff, Waffenfassungen, Kanzel, Feuerkegel in Schussrichtung, Kennzahlen, Schiffswechsel, Gerätefassungen, Wingmen | Schussbahnen, Probefeuer |
+| Schiffsbucht | großes Schiff, Waffenfassungen, Kanzel, Feuerkegel in Schussrichtung, Anzeigen für Wucht, Hitze und Energie, Schießstand, Schiffswechsel, Gerätefassungen, Wingmen | Schussbahnen |
 | Lager | je ein Raster für Waffen mit Upgrades und für Geräte | ein Raster für allen Besitz mit Filtern |
 | Werkbank | Liste aller Fusionen | zwei Zutaten und Ergebnis, Rezeptbuch |
 | Händler | Basiswaffen der Stufe 1, Geräte | höhere Stufen, zehn Rezepte, Verkauf mit Rückkauf |
