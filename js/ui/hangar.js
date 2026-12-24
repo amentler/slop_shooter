@@ -45,7 +45,9 @@
     if (id === s.ship) return btn('nav', 'werkstatt', 'Aktives Schiff · zum Dock', 'hg-go');
     if (SP.has(s.ships, id)) return btn('selectShip', id, 'Mit ' + d.name + ' fliegen', 'pri hg-go');
     if (SP.shipLock(id) > 0) return '<button class="btn hg-go" disabled>Kaufbar ' + lockText(id) + ' · ' + H.cr(d.price) + '</button>';
-    return btn('buyShip', id, s.credits < d.price ? H.cr(d.price) + ' · es fehlen ' + H.cr(d.price - s.credits) : 'Kaufen für ' + H.cr(d.price), 'pri hg-go', s.credits < d.price);
+    const a = SP.startStufen(id), l = Object.keys(a).map(function (k) { return a[k]; }).filter(function (n) { return n > 0; }), von = Math.min.apply(null, l), bis = Math.max.apply(null, l);
+    const start = l.length ? '<p class="hg-start">startet mit Stufe ' + (von === bis ? '' : von + ' bis ') + bis + ' deiner Upgrades</p>' : '';
+    return start + btn('buyShip', id, s.credits < d.price ? H.cr(d.price) + ' · es fehlen ' + H.cr(d.price - s.credits) : 'Kaufen für ' + H.cr(d.price), 'pri hg-go', s.credits < d.price);
   }
   function ships() {
     const s = SP.save, cur = s.ship, id = look, d = SP.SHIPS[id], n = classOf(id), own = SP.has(s.ships, id), lock = SP.shipLock(id);

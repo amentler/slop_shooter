@@ -21,6 +21,16 @@
     ok('R Ausbau und Stufe behalten die Stellung', up === 'streu:2:5:1:1' && run === 'streu:3:5:1:1' && ab === 'streu:3:4:1:1' && s.slots[0] === ab && s.ups.rate === 1);
     const alt = s.ups.rate; SP.split(ab);
     ok('R Teilen, Fusion und Verkauf geben alle eingebauten Upgrades zurück', s.ups.rate === alt + 4 && s.inv['streu:2'] === 2);
+    /* Vorschlag zum Drosseln */
+    { const H = 'streu:4:9:0', F = 'flamme:3:6:0'; s = setz({ [H]: 2, [F]: 1, 'blase:1': 1 }, [H, F, H], 'vanguard');
+      const vor = JSON.stringify(SP.save), D = SP.drosselVorschlag(), gleich = JSON.stringify(SP.save) === vor, L = function () { return SP.shipLoadout(SP.shipStats('vanguard')); }, H1 = function () { return SP.heatInfo(L(), SP.shipStats('vanguard')); }, voll = H1().secs;
+      D.raten.forEach(function (r, i) { if (r !== null) act.setRate(s.slots[i], r, i); });
+      const nach = H1(), dps = L().reduce(function (n, w) { return n + w.dps; }, 0), noch = SP.drosselVorschlag();
+      let knapp = true;   // keine einzelne Waffe ließe sich noch eine Stufe schneller stellen
+      D.raten.forEach(function (r, i) { if (r === null || r >= SP.parseKey(s.slots[i]).rate) return; const k = s.slots[i], nk = act.setRate(k, r + 1, i).key; if (H1().secs === Infinity) knapp = false; act.setRate(nk, r, i); });
+      ok('R Vorschlag zum Drosseln: ändert nichts von selbst, hält danach Dauerfeuer, so schnell wie möglich', gleich && voll < 60 && D.aendert && D.haelt && nach.secs === Infinity && near(dps, D.dps) && D.dps < D.dpsVoll && knapp && !noch.aendert);
+      s = setz({ 'blase:1:2:0:0': 1 }, ['blase:1:2:0:0'], 'vanguard'); const K = SP.drosselVorschlag();
+      ok('R Vorschlag stellt unnötig gedrosselte Waffen wieder hoch; ohne Waffe bleibt er leer', K.raten[0] === 2 && K.aendert && K.haelt && (s.slots[0] = null, SP.drosselVorschlag().raten.every(function (r) { return r === null; }))); }
     /* Spielstände */
     s = setz({ 'streu:2:4:1': 1, 'streu:2:4:1:1': 2, 'blase:1': 1 }, [Z, V]);
     const x = SP.exportSave(), im = SP.importSave(x) && SP.save.inv[Z] === 2 && SP.save.inv[V] === 1 && SP.save.slots[0] === Z;
