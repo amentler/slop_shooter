@@ -27,5 +27,5 @@
   /* Szenarien, Einsätze und Proben nennen ihre Mission als Platz in Fassung 1 */
   const platz = function (m) { return SP.missionIdx(ALT[m].id); };
   [SP.SZENARIEN, SP.EINSAETZE, SP.PROBEN].forEach(function (l) { l.forEach(function (s) { s.m = platz(s.m); }); });
-  SP.SCHLEICH.idx = platz(SP.SCHLEICH.idx); SP.MECH.idx = platz(SP.MECH.idx);
+  SP.SCHLEICH.idx = platz(SP.SCHLEICH.idx); SP.MECH_PROBE.idx = platz(SP.MECH_PROBE.idx);
 })();
