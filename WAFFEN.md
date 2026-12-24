@@ -660,6 +660,8 @@ Stufe. Welcher Gegner was trägt und wie er kämpft, steht in `GEGNER.md` und be
   Wer Laser 3 trägt, lässt Laser 3, 2 oder 1 fallen, je nach Band der Mission.
 - **Menge:** Diese Drops zählen zu den 8–10 je Sieg. Richtwert je Mission: 2–3 Träger, ein bis zwei Zwischengegner, ein Boss mit zwei Waffen;
   der Rest sind freie Drops. Alle übrigen Gegner behalten ihre einfachen Schüsse und lassen wie bisher Credits oder kleine Upgrades fallen.
+- **Signaturwaffen:** Jeder Boss trägt dazu eine eigene Fusion aus vier bis sechs Bausteinen (`SP.SIGNATUR`, `GEGNER.md` 8.2); sie fällt beim ersten
+  Sieg sicher, danach bei jedem vierten. Der Händler bietet nie ein Rezept an, das ein Gegner trägt (`SP.nurBeute`).
 - **Rezept inklusive:** Eine gefundene Fusion macht ihr Rezept bekannt („Besitz = bekannt", 4.2). Rezepte der Streichliste
   (`CRAFTING.md` 6.2) trägt nur ein Boss, dann als Belohnung.
 - **Nur Zugelassenes:** Die Auswahl läuft über `SP.combine`; ein Gegner trägt nie etwas, das der Spieler nicht bauen könnte.
