@@ -45,7 +45,7 @@
   };
   /* L1 = Mission in der Sicht der geflogenen Etappe beim Start (SP.stageLevel); hilfe = Verstärkung */
   F.welt = function (idx, st, L1, hilfe) {
-    const M = SP.karte(idx), all = SP.stagesOf(M), n = {}, g = L1.guard, b = L1.boss && SP.BOSSES[L1.boss]; let leben = 0;
+    const M = L1.herde ? L1 : SP.karte(idx), all = SP.stagesOf(M), n = {}, g = L1.guard, b = L1.boss && SP.BOSSES[L1.boss]; let leben = 0;
     L(L1.waves).forEach(function (w) { const d = SP.ENEMIES[w[1]]; n[d.name] = (n[d.name] || 0) + w[2]; leben += d.hp * L1.hpMul * w[2]; });
     const o = { mission: M.name, etappe: all[st].name, hpMul: r1(L1.hpMul * 100) / 100, dmgMul: Math.round(L1.dmgMul * 100) / 100, creditMul: L1.creditMul, deckel: SP.IMPACT.cap, praemie: SP.stageShare(M, st), gegner: n, leben: Math.round(leben),
       jeEtappe: all.map(function (s) { return s.waves.reduce(function (a, w) { return a + w[2]; }, 0); }) };
@@ -113,7 +113,7 @@
   F.zeilen = function (D) {
     const w = F.werte(D), X = w.listen, l = D.fluege[D.fluege.length - 1], K = D.kopf || {}, B = K.bau, z = [], letzte = F.zuletzt(D), b = letzte.map(function (v) { return v.boss && v.e === v.von ? v.boss : null; }).filter(Boolean)[0];
     const plus = function (a, t) { z.push([a, t]); };
-    plus('Ergebnis', AUS[l.aus] + (l.von > 1 ? ' (Etappe ' + l.e + ' von ' + l.von + ')' : '') + ', ' + w.versuche + '. Versuch, Dauer ' + komma(w.t) + ' s' + (w.boss ? ', bis zum Boss ' + komma(w.bis) + ' s' : '') + (l.aus === 'verloren' && l.durch ? ', zerstört durch ' + l.durch + (l.art ? ' (' + l.art + ')' : '') : ''));
+    plus('Ergebnis', AUS[l.aus] + (l.von > 1 ? ' (Etappe ' + l.e + ' von ' + l.von + ')' : '') + ', ' + (w.versuche - (l.aus === 'verloren' ? 1 : 0)) + '. Versuch, Dauer ' + komma(w.t) + ' s' + (w.boss ? ', bis zum Boss ' + komma(w.bis) + ' s' : '') + (l.aus === 'verloren' && l.durch ? ', zerstört durch ' + l.durch + (l.art ? ' (' + l.art + ')' : '') : ''));
     if (b || w.waechter) plus('Boss', (b ? b[0] + ' ' + komma(w.boss) + ' s' + (b[2] ? ', noch ' + b[2] + ' % Leben' : ', besiegt') + ', tiefster Stand dabei ' + Math.round(w.tiefBoss) + ' %' : '') + (w.waechter ? (b ? ' · ' : '') + 'Wächter ' + komma(w.waechter) + ' s' : '') +
       letzte.map(function (v) { const p = v.mess && v.mess.teile.filter(function (a) { return a.ph; })[0]; return p && p.ph.length > 1 ? ' · je Phase ' + p.ph.map(komma).join(' / ') + ' s' : ''; }).join(''));
     plus('Gegner', w.zerstoert + ' von ' + (w.erschienen + w.offen) + ' zerstört (' + Math.round(w.zerstoertProzent) + ' %), ' + w.raus + ' entkommen' + (w.raus ? ': ' + sorte(X.ge, 1).filter(function (k) { return X.ge[k][1]; }).map(function (k) { return k + ' ' + X.ge[k][1]; }).join(', ') : '') + (w.gerammt ? ', ' + w.gerammt + ' gerammt' : '') + (w.offen ? ', ' + w.offen + ' nicht mehr erschienen' : ''));
@@ -145,7 +145,7 @@
     return t.join(' · ');
   };
   const titel = function (D) {
-    const l = D.fluege[D.fluege.length - 1], K = D.kopf || {}, m = 'Mission ' + l.m + ' ' + ((l.welt || {}).mission || SP.LEVELS[l.m - 1].name);
+    const l = D.fluege[D.fluege.length - 1], K = D.kopf || {}, m = (l.sonder ? 'Probe ' : 'Mission ' + l.m + ' ') + ((l.welt || {}).mission || SP.LEVELS[l.m - 1].name);
     return (D.sz ? 'Szenario ' + D.sz.id + ' „' + D.sz.name + '" (' + m + ', ' + (D.sz.teil === 'boss' ? 'nur Boss' : 'ganze Mission') + ')' : m + (l.pruefstand ? ' (Prüfstand)' : ' (Kampagne)')) + '\nStand ' + (K.stand || 'unbekannt') + ', Spielwerte ' + (K.daten || '–') + (D.sz ? ', Szenario ' + D.sz.summe : '') + ', geflogen ' + (K.zeit || '–');
   };
   /* Nur, was zählt: ausführlich der letzte Flug je Etappe, frühere Versuche in Kurzform. Ausrüstung steht im Kopf. */

@@ -29,7 +29,7 @@
     return h + '<div class="sz-f">' + btn('nav', 'pruefstand', 'Zum Prüfstand') + '</div></div>';
   };
   const ps = UI.views.pruefstand, nach = ps.after;   // Zugang: erste Zeile des Prüfstands
-  UI.views.pruefstand = function () { const h = ps(); return h && '<div class="sz-f">' + btn('nav', 'szenarien', SP.SZENARIEN.length + ' Szenarien fliegen ▸') + '</div>' + h; };
+  UI.views.pruefstand = function () { const h = ps(); return h && '<div class="sz-f">' + btn('nav', 'szenarien', 'Proben und ' + SP.SZENARIEN.length + ' Szenarien ▸') + '</div>' + h; };
   UI.views.pruefstand.after = nach;
 
   const fliege = function () { const c = P.jetzt(); SP.runForce = c.e; A.start(c.m); if (c.boss) P.zumBoss(SP.game.S); };
