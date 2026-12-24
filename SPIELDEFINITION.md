@@ -106,7 +106,7 @@ Das Aussehen der Waffen steht in Abschnitt 8.
 - [A] Steuern und Auslösen gehen gleichzeitig mit zwei Händen: Ein Finger zieht das Schiff, ein anderer bedient Waffenknöpfe, Skill und Pause, ohne dass der erste loslassen muss.
 - [V] Es steuert der Finger, der zuerst auf dem Spielfeld lag. Hebt er ab, übernimmt ein anderer dort liegender Finger ohne Sprung. Ein Finger, der auf einem Knopf beginnt, steuert nie.
 - [V] Knöpfe im Flug lösen beim Aufsetzen aus, genau einmal je Berührung, und leuchten dabei auf. Das Auslösen einer aufgeladenen Waffe vibriert kurz, wo das Gerät es kann.
-- [V] Einstellung „Waffenknöpfe im Flug: links / rechts" unter Optionen; der Skill-Knopf liegt auf der anderen Seite. Vorgabe: links.
+- [A] Der Skill-Knopf liegt unten links, die Waffenknöpfe liegen unten rechts. [V] Unter Optionen lässt sich das mit „Waffenknöpfe im Flug: rechts / links" tauschen. Bestehende Spielstände bekommen die neue Vorgabe; wer danach umstellt, behält seine Wahl.
 - [A] Flugverhalten leicht träge, „minimal wie ein echtes Flugzeug": leichte Beschleunigung, leichtes Abbremsen, dezente Schräglage in der Kurve.
 - [A] Kein Gummiband: Beim Abbremsen wird das Schiff nie zurückgezogen. Es rollt aus und bleibt stehen, wo es zum Stillstand kommt.
 - [V] Tasten: Leertaste = Skill, 1–5 = Waffenknöpfe von links nach rechts, 6 = Waffe des Co-Piloten, P oder Esc = Pause.
@@ -647,6 +647,8 @@ Gebaut ist eine erste Fassung mit Rohstoffen, Trägern und Formgebern (oben). Mi
 - [A] Eine höhere Feuerrate erzeugt mehr Hitze. Mehrfachschuss erzeugt so viel mal mehr Hitze, wie Geschosse gleichzeitig abgefeuert werden. [V] Gemeint ist die Hitze je Salve.
 - [A] Auch für die Kühlung gibt es Upgrades.
 - [V] Hitze je Geschoss: Geschoss 2,1, Energieblase 3,5, Flamme 0,75, Strahl 3,75, jeweils mal dem Hitzefaktor der Waffe.
+- [A] Die eingebaute Feuerrate lässt sich je Waffe in der Werkstatt drosseln, auch an der Zwischenstation. [V] Kostenlos und jederzeit, von 0 bis zur eingebauten Stufe und zurück. Schaden, Hitze und Schussfolge folgen der gestellten Stufe; eingebaut, Besitz und Verkaufswert bleiben.
+- [A] Die Werkstatt warnt, wenn die Bewaffnung kein Dauerfeuer erlaubt, und rot, wenn sie zu schnell überhitzt. [V] Kein Hinweis bei Dauerfeuer, gelb mit einem Ausrufezeichen über 20 s, rot mit zwei bis 20 s, immer mit Sekunden und ohne Aufklappen. Der Knopf Feuerrate zeigt die Marke schon vor dem Kauf, wenn der Ausbau die Stufe verschlechtert.
 - [V] Bei 100 ist die gesamte Bewaffnung gesperrt, bis die Hitze auf 70 gefallen ist. Superwaffen heizen erst beim Auslösen.
 
 ## 9. Werkstatt, Hangar und Testgelände
@@ -667,8 +669,11 @@ Gebaut ist eine erste Fassung mit Rohstoffen, Trägern und Formgebern (oben). Mi
 - [A] Kacheln sind niedrig, damit viele auf den Schirm passen; kein Zeichen deckt ein anderes, das Bild oder den Namen. [V] Höhe 80 px, vier je Zeile ab 360 px Breite.
 - [V] Beim Auswählen einer Waffe läuft im Blatt ein kurzer Probeschuss, der danach stehen bleibt.
 - [A] Gefundene Waffen lassen sich verkaufen. [V] Erlös: 50 % des Händlerpreises der jeweiligen Stufe.
+- [A] Was im aktuellen Schiff eingebaut ist, erscheint nicht im Lager, weder Waffen noch Geräte; mehrfach Vorhandenes steht mit der übrigen Anzahl da. Was nur in einem anderen Schiff steckt, bleibt sichtbar und einbaubar. [V] Ein Streifen an der Kachel und das Blatt nennen das andere Schiff. An der Werkbank bleibt alles wählbar, ganz Eingebautes trägt „eingebaut“.
+- [A] Eingebaute Geräte wählt, wertet und baut man nur am Schiff aus; unten stehen allein freie. [V] Ein freies Gerät bietet dort Einbauen, Aufwerten und Verkaufen offen an. Ist keines frei, stehen ein kurzer Satz und die Angebote des Händlers für leere Fassungen da. Eine leere Fassung antippen öffnet die passenden Geräte.
+- [A] Beim Schiffswechsel sind die Waffen des vorigen Schiffs sofort wieder ausgerüstet, soweit Plätze da sind.
 - [A] Verkauft wird über einen Korb: Ein Tipp auf eine Kachel legt ein Exemplar hinein, ein Tipp im Korb legt es zurück, ein Knopf verkauft alles zusammen und nennt den Erlös. Der Korb bleibt beim Rollen sichtbar. Das gilt für Waffen, Geräte und lose Upgrades. Ziehen geht weiterhin, gedrückt halten zeigt das Blatt.
-- [A] Ausgerüstetes ist unverkäuflich, auch wenn es in einem geparkten Schiff steckt. Letztes Exemplar, hohe Stufe ([V] ab 4) und eingebaute Upgrades sind im Korb gezeichnet; nur dann folgt eine einzige Rückfrage. Danach lässt sich der ganze Verkauf zurücknehmen, [V] solange der Erlös noch da ist und sich am Lager nichts geändert hat.
+- [A] Was im aktuellen Schiff eingebaut ist, steht nicht zum Verkauf. Steckt etwas in einem anderen Schiff, ist es verkäuflich, und der Verkauf warnt vorher mit dem Namen des Schiffs. Letztes Exemplar, hohe Stufe ([V] ab 4) und eingebaute Upgrades sind im Korb gezeichnet; nur dann oder bei fremd Eingebautem folgt eine einzige Rückfrage. Danach lässt sich der ganze Verkauf zurücknehmen, [V] solange der Erlös noch da ist und sich am Lager nichts geändert hat.
 - [V] „Doppelte Stufe 1“ legt von jeder Waffe und jedem Gerät der Stufe 1 alles bis auf ein Exemplar in den Korb. Wer den Verkauf verlässt, leert den Korb, ohne etwas zu verlieren; Verkauftes bleibt Zutat an der Werkbank.
 
 | Bereich | Gebaut [V] | Entworfen [V] |

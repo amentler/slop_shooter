@@ -76,7 +76,7 @@
     if (a.ebene !== n.ebene) return;
     bay.querySelectorAll('.sock.full, .gsock.full').forEach(function (el) {
       const id = el.classList.contains('sock') ? 's' + el.dataset.arg : 'g' + el.dataset.kind + el.dataset.slot, x = a[id], y = n[id];
-      if (x === y || !y) return;
+      if (x === y || !y || (x && id.charAt(0) === 's' && x.split(':').slice(0, 4).join() === y.split(':').slice(0, 4).join())) return;   // nur die Feuerrate verstellt: dieselbe Waffe
       klasse(el, x && x.split(':')[0] === y.split(':')[0] && wert(y) > wert(x) ? 'besser' : 'rein');
     });
   };
