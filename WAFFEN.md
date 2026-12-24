@@ -103,7 +103,7 @@ Bis der Bauplan (Abschnitt 1) kommt, gilt `js/model/catalog.js`:
 - Je Salve fliegen höchstens `SP.SALVE.draw` Geschosse oder Strahlen; ein Bündel (`b.n`) steht für mehrere Schüsse. Rundum-Salven behalten die Zahl
   von Stufe 1. Nahe Explosionen derselben Waffe werden als eine gezeichnet.
 - Eigenschaften (BAU-0, gebaut): Daten `js/data/traits.js`, Auskunft `js/model/traits.js` (`SP.traitsOf`, `SP.traitDiff`, `SP.twins`), Anzeige
-  `js/ui/traits.js`. Gebaut sind 18 Eigenschaften, darunter „Abprallen“, „Lähmen“, „Dauerstrahl“, „Druckwelle“ und „Blenden“; die Schwellen stehen dort und gehen den Tabellen in 2.6 und BAU-0 vor.
+  `js/ui/traits.js`. Gebaut sind 20 Eigenschaften, darunter „Abprallen“, „Lähmen“, „Dauerstrahl“, „Druckwelle“ und „Blenden“; die Schwellen stehen dort und gehen den Tabellen in 2.6 und BAU-0 vor.
 - Zwillinge: Unter den Rezepten der Liste liegen bei gleichem Träger (aufladend zählt als eigener) mindestens zwei Punkte Abstand, bei Vierern
   mindestens einer; der Selbsttest prüft das. Regeln dahinter: Such + Scharfschütze teilt Strahl und Flamme in zwei; Super-Breitband sind drei
   Strahlen; Super-Schnellfeuer mit Streulauf feuert zwei Ringe; der Energiestrahl endet auch aufgeladen am ersten Ziel. Einzelwerte: `SP.EIGENHEIT`.
