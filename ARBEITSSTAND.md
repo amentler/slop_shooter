@@ -49,9 +49,14 @@ Neueste oben. Wer antwortet, schreibt darunter; Erledigtes löschen.
 - Wichtig: Die stärksten Treffer liegen genau an der Obergrenze `SP.IMPACT.cap` (0,3 von Hülle plus Schild = 340). Mehr `dmgMul` ändert daran nichts, die Grenze selbst muss in späten
   Missionen steigen.
 - Kronos trifft nur mit im Schnitt 89 je Treffer (8 % der Gesundheit), wegen `bossDmg` 0,25.
-- Vorschlag: Grenze Mission 8 / 9 / 10 auf 0,38 / 0,42 / 0,45, sodass drei schwere Treffer kurz hintereinander töten, einer nie. `bossDmg` in Mission 10 so, dass ein Treffer von Kronos 18 bis
-  22 % kostet, Fenris und Janus ähnlich. Geschosstempo in Mission 8 bis 10 rund 10 bis 15 % statt 5 % höher. Danach mit der neuen Hitze messen, Ziel weiter 2,5 bis 3,5 Versuche mit einer gut,
-  aber nicht voll ausgebauten Aegis. Die Startstände der Verstärkung bleiben als Fangnetz.
+- Vorschlag, nach der Ergänzung des Auftraggebers („2–3 mal so hart“):
+  - Schaden je Treffer in Mission 8 / 9 / 10 rund 2 / 2,3 / 2,5-mal so hoch wie heute, Obergrenze `SP.IMPACT.cap` dort auf 0,5 / 0,55 / 0,6, sonst kommt es bei den schweren Treffern nicht an.
+    Kein einzelner Treffer tötet aus voller Gesundheit. Treffer von Kronos kosten dann 20 bis 24 %.
+  - Mission 7 rund 1,4-mal, Grenze 0,4; dort verlor der Schildwall ebenfalls keine Hülle.
+  - Geschosstempo in Mission 8 bis 10 höchstens 10 % höher, damit nicht beides zugleich überzieht.
+  - Die Grenze gilt je Mission, Mission 1 bis 6 bleiben unverändert. Der Endlosmodus übernimmt sie passend zur Etappe.
+  - Erst mit der neuen Hitze messen, dann den Druck anpassen. Ziel bleibt 2,5 bis 3,5 Versuche mit einer gut, aber nicht voll ausgebauten Aegis. Die Startstände der Verstärkung bleiben als
+    Fangnetz.
 - Einnahmen echter Spieler liegen weit über denen des Piloten: Mission 9 rund 1,36 Mio und Mission 10 rund 2,3 Mio Credits (vor Paket 3). Bitte beim Sold des Endlosmodus berücksichtigen; die
   Münzen der Missionen prüfen wir nach.
 
