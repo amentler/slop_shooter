@@ -142,7 +142,7 @@
          letzte Atempause, Schlussansturm im Meteoritenfeld – Erebos mit vier Phasen. */
       id: 'schlund', name: 'Schlund', boss: 'erebos', tint: '#e0302a',
       desc: 'Der letzte Zugang: Geröll, Plattformen und der Torgang der Festung. Dahinter wartet Erebos.',
-      hpMul: 4.2, dmgMul: 5.6, bossDmg: 0.3, creditMul: 67.3, reward: 49000, first: 61000, druck: { every: 4.5, boss: 4.8, art: ['flanke', 'jagd', 'zange', 'peilung'] },
+      hpMul: 4.2, dmgMul: 5.6, bossDmg: 0.3, creditMul: 67.3, reward: 49000, first: 61000, druck: { every: 5, boss: 5.5, art: ['flanke', 'jagd', 'zange', 'peilung'] },
       stages: [
         { name: 'Vorfeld', dmg: 1.4, guard: { type: 'bollwerk', name: 'Vorposten', arm: 'gauss:5', hp: 1700, cr: 6100, way: 'kreuz', call: 'kamikaze', every: 5 } },
         { name: 'Torgang', dmg: 1.1, von: 45, guard: { type: 'panzer', name: 'Torbrecher', arm: 'breit:5', hp: 2000, cr: 6100, way: 'pendel', call: 'stachel', every: 6 } },
