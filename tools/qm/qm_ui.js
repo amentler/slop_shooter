@@ -322,7 +322,7 @@
       if (phase === 5) {
         const vor = JSON.parse(localStorage.getItem('qm-vor')), nach = kern(), als = localStorage.getItem('qm-als'), anders = Object.keys(Object.assign({}, vor, nach)).filter(function (x) { return JSON.stringify(vor[x]) !== JSON.stringify(nach[x]); });
         const plus = nach.credits - vor.credits, b = SP.endlosBest('neu'); nach.inv[als]--; if (!nach.inv[als]) delete nach.inv[als];
-        soll('Kampagne nach dem Lauf und dem Neuladen: nur Credits, Andenken (Lager, Marken) und Einstellungen anders', JSON.stringify(nach.inv) === JSON.stringify(vor.inv) && plus === 5 * SP.endlosSold(4) + SP.endlosMeilPraemie(4) && anders.every(function (x) { return ['credits', 'inv', 'had', 'neu'].concat(SP.ENDLOS_LAUF.einstellungen).indexOf(x) >= 0; }), { anders: anders, plus: plus, best: b.et });
+        soll('Kampagne nach dem Lauf und dem Neuladen: nur Credits, Andenken (Lager, Marken) und Einstellungen anders', JSON.stringify(nach.inv) === JSON.stringify(vor.inv) && plus === 5 * SP.endlosSold(4) + SP.endlosMeilPraemie(4) && anders.every(function (x) { return ['credits', 'inv', 'had', 'neu'].concat(SP.signaturVon(SP.parseKey(als).id) ? ['bossw'] : [], SP.ENDLOS_LAUF.einstellungen).indexOf(x) >= 0; }), { anders: anders, plus: plus, best: b.et });
         click('[data-act="nav"][data-arg="kampagne"]'); soll('Kampagne öffnet mit ihrer eigenen Kasse', SP.ui.view() === 'kampagne' && kopf().indexOf('Laufkasse') < 0, kopf());
       }
     }
