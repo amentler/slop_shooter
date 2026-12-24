@@ -21,7 +21,7 @@
       }
     } else if (p.skill === 'doppel') {
       const k = 0.5 + 0.5 * Math.sin(t * 50); c.globalAlpha = 0.35 + 0.5 * k; c.fillStyle = '#ffffff';
-      [-6, 6].forEach(function (x) { c.beginPath(); c.arc(p.x + x, p.y - 2, 2 + 2 * k, 0, TAU); c.fill(); });
+      [-6, 6].forEach(function (x) { c.beginPath(); c.arc(p.x + x * SP.SIZE.ship, p.y - 2 * SP.SIZE.ship, 2 + 2 * k, 0, TAU); c.fill(); });
     }
     if (S.arcs) {
       const P = S.arcs.path, k = Math.max(0, S.arcs.t / SP.game.SKILLS.entladung.show);

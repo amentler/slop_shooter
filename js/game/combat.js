@@ -3,7 +3,9 @@
 (function () {
   'use strict';
   const SP = window.SP, G = SP.game, sys = G.sys, FX = SP.fx, V = SP.gfx.view, W = V.W;
-  const TAU = Math.PI * 2;
+  const TAU = Math.PI * 2, K = SP.SIZE;   // Größenfaktoren (js/data/size.js)
+  /* Zielhilfe: Eigene Schüsse treffen Gegner so breit wie vor der Verkleinerung (wenige Einheiten neben dem Bild). */
+  const slack = function (e) { return e.boss ? 2 : e.R - e.r; };
   const rand = SP.util.rand;   // Zufall der Simulation (SP.rng)
 
   /* Schaden ohne weißes Aufblitzen (Brand, Strahl): sonst wäre der Gegner dauerhaft weiß. */
@@ -43,7 +45,7 @@
     const S = G.S;
     if (e.dead) return;
     e.dead = true; flushDmg(e);
-    SP.audio.play(e.boss ? 'bossBoom' : e.r >= 18 ? 'boomBig' : 'boom');
+    SP.audio.play(e.boss ? 'bossBoom' : e.R >= 18 ? 'boomBig' : 'boom');
     const q = SP.COINS.round, base = (e.brood ? Math.min(SP.COINS.brood, e.def.credits) : e.def.credits) * (e.elite ? SP.ARMS.elite.credits : 1);
     const c = S.test ? 0 : e.boss ? base : Math.max(q, Math.round(base * S.L.creditMul / q) * q);   // Boss: fester Betrag ohne Missionsfaktor; jeder andere Abschuss mindestens eine kleine Münze (im Testgelände nichts)
     const thin = !S.test && !e.boss && !e.elite && !e.brood && base < SP.COINS.thinMax && ++S.thin % SP.COINS.thin === 0;   // jeder thin-te kleine Abschuss: nur ein Kleinstbetrag
@@ -128,7 +130,7 @@
         if (keepPickup(type, wpn).equipped) { auto = true; refreshStats(); sys.weaponButtons(); } // freier Platz: sofort ausgerüstet
         S.loot.push(label);
       }
-      FX.text(p.x, p.y - 30, (auto ? 'Ausgerüstet: ' : 'Waffe: ') + label, d.color, true); FX.ring(p.x, p.y, 60, d.color, 0.4);
+      FX.text(p.x, p.y - 30, (auto ? 'Ausgerüstet: ' : 'Waffe: ') + label, d.color, 'fund'); FX.ring(p.x, p.y, 34, d.color, 0.35);
       return;
     }
     const d = SP.PICKUPS[type];
@@ -136,7 +138,7 @@
     if (d.item) { // Waffen-Upgrade: wandert ins Inventar und wird in der Werkstatt auf eine Waffe angewendet
       if (S.test) { sys.testUp[d.item] = Math.min(SP.WUP_MAX, sys.testUp[d.item] + 1); refreshStats(); }
       else { keepPickup(type); S.loot.push(d.name); }
-      FX.text(p.x, p.y - 30, d.name + (S.test ? '' : ' → Inventar'), d.color, true); FX.ring(p.x, p.y, 60, d.color, 0.4);
+      FX.text(p.x, p.y - 30, d.name + (S.test ? '' : ' → Inventar'), d.color, 'fund'); FX.ring(p.x, p.y, 34, d.color, 0.35);
       return;
     }
     if (d.attr) { // dauerhafte Verbesserung des Schiffs (im Testgelände nur für diesen Durchlauf)
@@ -152,12 +154,12 @@
     else if (type === 'wing' && S.wings.length < SP.WING_MAX) { // dauerhafter Wingman
       S.wings.push({ x: p.x, y: p.y + 20 });
       keepPickup(type);
-      if (!S.banner || !S.banner.warn) { S.banner = { txt: S.test ? 'Neuer Wingman' : 'Neuer Wingman, bleibt dauerhaft', life: 3, px: 19 }; FX.ring(p.x, p.y, 60, d.color, 0.4); return; }
+      if (!S.banner || !S.banner.warn) { S.banner = { txt: S.test ? 'Neuer Wingman' : 'Neuer Wingman, bleibt dauerhaft', life: 3, px: 19 }; FX.ring(p.x, p.y, 34, d.color, 0.35); return; }
     }
-    FX.text(p.x, p.y - 30, d.name, d.color, true);
-    FX.ring(p.x, p.y, 60, d.color, 0.4);
+    FX.text(p.x, p.y - 30, d.name, d.color, 'fund');
+    FX.ring(p.x, p.y, 34, d.color, 0.35);
   }
-  /* Jede Waffe feuert von der Mündung ihres Platzes am Schiff (w.mx, w.my relativ zur Schiffsmitte) in dessen Richtung
+  /* Jede Waffe feuert von der Mündung ihres Platzes am Schiff (w.mx, w.my relativ zur Schiffsmitte, im Flug mal SP.SIZE.ship) in dessen Richtung
      (w.dirA; SP.loadout). (mx, my) in den folgenden Funktionen ist dieser Mündungspunkt im Spielfeld. */
   /* Winkel von der Mündung zum nächsten Gegner im Bild – für Waffen, die sich frei ausrichten (Waffe des Co-Piloten in
      der Kanzel, Such-Strahlen und -Flammen); ohne Ziel in Platzrichtung. */
@@ -255,10 +257,44 @@
 
   /* Schüsse im i-ten von m Geschossen, wenn x Schüsse gleichmäßig verteilt werden (Summe = x) */
   function bundle(i, m, x) { return Math.floor((i + 1) * x / m + 0.5) - Math.floor(i * x / m + 0.5); }
+  /* Railgun: Der Schuss trifft sofort jeden Gegner auf der Bahn genau einmal und voll, bis zum Bildrand oder Gelände. */
+  function railShot(w) {
+    const S = G.S, p = S.p, ox = p.x + w.mx * K.ship, oy = p.y + w.my * K.ship, a0 = fireAngle(w, ox, oy), n = w.shown;
+    if (w.charge) { w.flashT = 0.22; w.flashA = a0; S.shake = Math.max(S.shake, 4); }
+    SP.audio.shot(w); FX.muzzle(w, ox, oy, a0, S.t); w.mz = S.t + 0.034;
+    for (let i = 0; i < n; i++) {
+      const a = a0 + (n > 1 ? (i / (n - 1) - 0.5) * w.arc : 0) + (w.wave ? 0.24 * Math.sin(S.t * 3.4 + i * 1.3) : 0), dx = Math.cos(a), dy = Math.sin(a), load = bundle(i, n, w.count);
+      const d = w.dmg * load * (1 + w.crit) * (1 + 2 * w.after * (w.afterDmg || 0) * 0.3);   // Krit als Mittelwert; die Nachexplosionen der höchsten Ausbaustufe stecken im Schuss
+      const len = sys.terrainRay(ox, oy, dx, dy, V.H + 200), hits = [];
+      for (const e of S.enemies) {
+        if (e.dead || e.y < -e.r) continue;
+        const h = sys.ray(e, ox, oy, dx, dy, 3 * w.width + slack(e));   // trifft so breit wie vor der Verkleinerung
+        if (h && h.d - h.r <= len) { h.e = e; hits.push(h); }
+      }
+      hits.sort(function (u, v) { return u.d - v.d; });
+      hits.forEach(function (h, j) {
+        const e = h.e, x = ox + dx * (h.d - h.r * 0.5), y = oy + dy * (h.d - h.r * 0.5);
+        damage(e, d, false);
+        if (w.burn && !e.dead) { e.burn = Math.max(e.burn, w.burn); e.burnT = 3; }
+        if (w.frost || w.hold || (w.chain && !j)) sys.strike({ frost: w.frost, hold: w.hold, chain: j ? 0 : w.chain, color: w.color }, e, d);   // der Funke springt nur vom ersten Ziel
+        if (j < 5) FX.hit({ x: x, y: y, vx: dx * 600, vy: dy * 600, r: 3, form: 'bullet', color: w.color, c2: w.c2, c3: w.c3 }, e, false, d);
+      });
+      railTrail(ox, oy, a, len, w, load, false, i);
+    }
+  }
+  /* Spur eines Railgun-Schusses: bleibt am Ort stehen, reine Darstellung ohne Wirkung. S.rails: { x, y, a, len, t0, life, foe, … } */
+  function railTrail(x, y, a, len, w, n, foe, i) {
+    const S = G.S, Q = SP.RAIL, R = (S.rails || []).filter(function (r) { return S.t < r.t0 + r.life; });
+    R.push({ x: x, y: y, a: a, len: len, t0: S.t, life: foe ? Q.foe : Q.trail, foe: foe, half: Math.min(7, 2 * w.width) * (foe ? K.foeShot : K.shot), n: n, color: w.rb ? 'hsl(' + (i * 47 + 200) % 360 + ',100%,74%)' : w.color, c2: w.c2, ph: (S.t * 7 + i) % 10 });
+    for (let k = 0; k < R.length - Q.max; k++) R[k].life = Math.min(R[k].life, S.t - R[k].t0 + Q.fade);
+    if (R.length > Q.max * 2) R.splice(0, R.length - Q.max * 2);
+    S.rails = R;
+  }
   function shoot(w) {
+    if (w.rail) { railShot(w); return; }
     const S = G.S;
     const n = w.shown;   // fliegende Geschosse; bei mehr Schüssen steht eines für mehrere (bundle)
-    const p = S.p, mx = p.x + w.mx, my = p.y + w.my, a0 = fireAngle(w, mx, my);
+    const p = S.p, mx = p.x + w.mx * K.ship, my = p.y + w.my * K.ship, a0 = fireAngle(w, mx, my);
     const side = n > 1 && w.arc < 0.05 ? 5 : 0, qx = -Math.sin(a0), qy = Math.cos(a0);   // parallele Mehrfachschüsse: quer zur Schussrichtung versetzt
     if (w.charge) { w.flashT = 0.22; w.flashA = a0; S.shake = Math.max(S.shake, 3); }
     SP.audio.shot(w);
@@ -271,7 +307,7 @@
       S.pb.push({
         x: mx + qx * (i - (n - 1) / 2) * side, y: my + qy * (i - (n - 1) / 2) * side,   // jede Waffe feuert aus der Mündung ihres Platzes
         vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, form: w.form, dmg: w.dmg * load, n: load, w: w,
-        r: (w.form === 'orb' ? 5 : flame ? 5 : 3) * w.size,
+        r: (w.form === 'orb' ? 5 : flame ? 5 : 3) * w.size * K.shot, z: K.shot,
         pierce: flame ? 999 : w.pierce, hit: null, life: life, max: life,
         burn: w.burn, explode: flame ? 0 : w.explode, color: w.color, c2: w.c2, c3: w.c3, tg: w.tg, rb: w.rb, ph: rand(0, TAU), crit: w.crit,
         age: 0, wave: w.wave ? (w.form === 'flame' ? 12 : 24) * w.wave * ((w.flip = !w.flip) ? 1 : -1) : 0, homing: w.homing ? 4.2 * (n > 3 ? 1 - 0.45 * Math.abs(2 * i / (n - 1) - 1) : 1) : 0,   // äußere Geschosse eines Schwarms drehen träger ein: er kommt aus der Breite
@@ -292,9 +328,9 @@
     const p = S.p;
     if (!over) p.heat += w.heatBase / w.rate * (1 - w.cut * p.pf);
     w.fireT = 1 / w.rate; w.ready = false; w.flashT = 0.22; S.shake = Math.max(S.shake, 2 + 2 * w.tier);
-    const mx = p.x + w.mx, my = p.y + w.my;
+    const mx = p.x + w.mx * K.ship, my = p.y + w.my * K.ship;
     if (w.tier > 1) FX.ring(mx, my, 50 + 45 * w.tier, w.color, 0.4);
-    if (w.form !== 'beam') { w.salvoN = w.salvo; w.salvoT = 0; return; }
+    if (w.form !== 'beam' || w.rail) { w.salvoN = w.salvo; w.salvoT = 0; return; }
     w.burstT = w.burst; SP.audio.shot(w);
     if (w.after) {   // höchste Ausbaustufe: Explosionen laufen den Strahl entlang
       const a = fireAngle(w, mx, my);
@@ -338,7 +374,7 @@
   /* Explosionen derselben Waffe dicht nacheinander werden als eine gezeichnet (SP.SALVE.knall): merkt Zeit und Ort an der Waffe. */
   function bang(b) {
     const w = b.w, t = G.S.t, q = w && w.bang;
-    if (!w || w.count < 2) return true;
+    if (!w) return true;
     if (q && t - q.t < SP.SALVE.knall && t >= q.t && (b.x - q.x) * (b.x - q.x) + (b.y - q.y) * (b.y - q.y) < b.explode * b.explode * 2.25) return false;
     w.bang = { t: t, x: b.x, y: b.y };
     return true;
@@ -358,13 +394,15 @@
         if (sys.near(o, b.x, b.y, b.explode)) damage(o, d * 0.5, false);
       }
     }
-    if (b.frost || b.chain || b.hold) sys.strike(b, e, d);
+    if (b.chain && b.form === 'flame') {   // Flammen treffen im Dauerlauf: der Funke springt im selben Takt wie beim Strahl
+      if (b.w && S.t >= (b.w.funkT || 0)) { b.w.funkT = S.t + SP.ZUSTAND.kette.takt; sys.strike(b, e, d * 3); }
+    } else if (b.frost || b.chain || b.hold) sys.strike(b, e, d);
     if (show || crit) FX.hit(b, e, crit, d);
     if (b.tier > 1 && b.form !== 'flame') superHit(b, d, show);
   }
   function updateBeam(dt, boost, w) {
     const S = G.S;
-    const p = S.p, n = w.shown, oy = p.y + w.my, bx = p.x + w.mx, a0 = fireAngle(w, bx, oy);   // Strahl ab der Mündung des Platzes
+    const p = S.p, n = w.shown, oy = p.y + w.my * K.ship, bx = p.x + w.mx * K.ship, a0 = fireAngle(w, bx, oy);   // Strahl ab der Mündung des Platzes
     const one = w.dmg * w.rate * boost * (1 + w.crit);
     SP.audio.beam(w);
     for (let i = 0; i < n; i++) {
@@ -372,7 +410,7 @@
       const dx = Math.cos(a), dy = Math.sin(a), half = 3 * w.width, hits = [], load = bundle(i, n, w.count), dps = one * load;
       for (const e of S.enemies) {
         if (e.dead || e.y < -e.r) continue;
-        const h = sys.ray(e, bx, oy, dx, dy, half);
+        const h = sys.ray(e, bx, oy, dx, dy, half + slack(e));
         if (h) { h.e = e; hits.push(h); }
       }
       hits.sort(function (u, v) { return u.d - v.d; });
@@ -389,9 +427,9 @@
         if (cnt > w.pierce) { len = Math.max(10, h.d - h.r * 0.4); break; }
       }
       if (len > tl) len = tl;
-      if (first && (w.chain || w.explode)) beamTick(w, i, first, bx + dx * first.d, oy + dy * first.d, dps);
-      FX.beam(bx, oy, dx, dy, len, len < V.H + 200, half, w, dt);
-      S.beams.push({ a: a, len: len, half: half, x: bx, y: oy, color: w.color, c2: w.c2, c3: w.c3, tg: w.tg, rb: w.rb, n: load });
+      if (first && (w.chain || w.hold || w.explode)) beamTick(w, i, first, bx + dx * first.d, oy + dy * first.d, dps);
+      FX.beam(bx, oy, dx, dy, len, len < V.H + 200, half * K.shot, w, dt);
+      S.beams.push({ a: a, len: len, half: half * K.shot, z: K.shot, x: bx, y: oy, color: w.color, c2: w.c2, c3: w.c3, tg: w.tg, rb: w.rb, n: load });
     }
   }
   /* Strahl mit Kettensprung oder Explosion: beides im Takt SP.ZUSTAND.kette.takt am ersten Ziel; Schaden wie über die Zeit verteilt. */
@@ -399,7 +437,7 @@
     const S = G.S, T = SP.ZUSTAND.kette.takt, at = w.tickAt || (w.tickAt = []);
     if (S.t < (at[i] || 0)) return;
     at[i] = S.t + T;
-    if (w.chain) sys.strike({ chain: w.chain, color: w.color }, h.e, dps * T);
+    if (w.chain || w.hold) sys.strike({ chain: w.chain, hold: w.hold, color: w.color }, h.e, dps * T);
     if (!w.explode) return;
     FX.ring(x, y, w.explode, w.color, 0.25);
     for (const o of S.enemies) if (o !== h.e && !o.dead && o.y > -o.r && sys.near(o, x, y, w.explode)) dot(o, dps * T * 0.5);
@@ -415,7 +453,7 @@
       for (let i = 0; i < 32; i++) {
         const a = i / 32 * TAU;
         S.pb.push({ x: p.x, y: p.y, vx: Math.cos(a) * 520, vy: Math.sin(a) * 520, form: 'bullet', dmg: 10 * S.st.dmg * 4 + 20,
-          r: 4, pierce: 999, hit: null, life: 2, max: 2, burn: 0, explode: 0, color: col, nocrit: true });
+          r: 4 * K.shot, z: K.shot, pierce: 999, hit: null, life: 2, max: 2, burn: 0, explode: 0, color: col, nocrit: true });
       }
       clearBullets(p.x, p.y, 150); FX.ring(p.x, p.y, 150, col, 0.5); S.shake = 6;
     } else if (id === 'schild') {
@@ -513,14 +551,14 @@
       /* Wingmen folgen versetzt und feuern Standardgeschosse */
       for (let i = 0; i < S.wings.length; i++) {
         const w = S.wings[i], side = i % 2 ? 1 : -1, rank = (i >> 1) + 1, f = Math.min(1, dt / 0.16);
-        w.x += (p.x + side * 28 * rank - w.x) * f; w.y += (p.y + 12 * rank - w.y) * f;
+        w.x += (p.x + side * 28 * K.ship * rank - w.x) * f; w.y += (p.y + 12 * K.ship * rank - w.y) * f;
       }
       if (S.wings.length && !S.over) {
         S.wingT -= dt;
         if (S.wingT <= 0) {
           S.wingT = 0.45;
           SP.audio.play('wing');
-          for (const w of S.wings) S.pb.push({ x: w.x, y: w.y - 8, vx: 0, vy: -560, form: 'bullet', dmg: 6 * st.dmg, r: 2.5,
+          for (const w of S.wings) S.pb.push({ x: w.x, y: w.y - 8 * K.ship, vx: 0, vy: -560, form: 'bullet', dmg: 6 * st.dmg, r: 2.5 * K.shot, z: K.shot,
             pierce: 0, hit: null, life: 3, max: 3, burn: 0, explode: 0, color: S.ship.color });
         }
       }
@@ -535,7 +573,7 @@
           if (w.charge) { chargeStep(dt, boost, w, over); continue; }   // aufladende Waffen: laden immer, feuern auf Knopfdruck
           if (!w.on) continue;
           if (!over) p.heat += w.heatBase * (1 - w.cut * p.pf) * boost * dt;   // höhere Feuerrate (Phasenmodus) heizt entsprechend mehr; ohne Strom kühlt der Waffenkühler nicht
-          if (w.form === 'beam') { updateBeam(dt, boost, w); continue; }
+          if (w.form === 'beam' && !w.rail) { updateBeam(dt, boost, w); continue; }
           w.fireT -= dt * boost;
           if (w.form === 'aura') { if (w.fireT <= 0) { w.fireT = 1 / w.rate; sys.aura(w); } continue; }   // Rohstoff: nur am Schiff
           let guard = 0;
@@ -558,10 +596,10 @@
       b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
       if (b.form === 'flame') { b.vx *= 1 - 1.6 * dt; b.vy *= 1 - 1.6 * dt; FX.flameShot(b, dt); }
       if (b.life <= 0 || b.y < -30 || b.y > V.H + 30 || b.x < -30 || b.x > W + 30) { b.dead = true; continue; }
-      const br = b.form === 'flame' ? b.r * (1 + 2.2 * (1 - b.life / b.max)) : b.r * (1 + 0.5 * ((b.n || 1) - 1));   // Bündel sind breiter
+      const br = b.r * (b.form === 'flame' ? 1 + 2.2 * (1 - b.life / b.max) : 1 + 0.5 * ((b.n || 1) - 1)) / K.shot;   // Bündel sind breiter; trifft so breit wie vor der Verkleinerung
       for (const e of S.enemies) {
         if (e.dead || e.y < -e.r) continue;
-        if (!sys.near(e, b.x, b.y, br)) continue;
+        if (!sys.near(e, b.x, b.y, br + slack(e))) continue;
         if (b.hit && b.hit.indexOf(e) >= 0) continue;
         hitEnemy(b, e);
         if (b.pierce > 0) { b.pierce--; (b.hit || (b.hit = [])).push(e); }
@@ -597,7 +635,7 @@
     S.pickups = S.pickups.filter(sys.alive);
   }
 
-  Object.assign(sys, { dot: dot, flushDmg: flushDmg, damage: damage, kill: kill, hurt: hurt, dropPickup: dropPickup, applyPickup: applyPickup, keepPickup: keepPickup,
+  Object.assign(sys, { railTrail: railTrail, dot: dot, flushDmg: flushDmg, damage: damage, kill: kill, hurt: hurt, dropPickup: dropPickup, applyPickup: applyPickup, keepPickup: keepPickup,
     refreshStats: refreshStats, shoot: shoot, useSkill: useSkill, updateBlasts: updateBlasts,
     updateDropTimer: updateDropTimer, updatePlayer: updatePlayer, updateShots: updateShots, updateDrops: updateDrops });
 })();

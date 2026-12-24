@@ -29,7 +29,11 @@ Bis der Bauplan (Abschnitt 1) kommt, gilt `js/model/catalog.js`:
 
 - Höchstens vier Basiswaffen. Kennung = die Basiswaffen in der Folge von `SP.BASE_ORDER`; Hand-Fusionen haben Eigennamen. Jeder Weg zu
   denselben Zutaten ergibt dieselbe Waffe, Zerlegen nennt den billigsten Weg.
-- Rohstoffe, Träger und Formgeber: `CRAFTING.md`, Abschnitt 0. Das Verbot „Stoff ohne Formgeber" (2.5) heißt dort „Rohstoff ohne Träger".
+- Rohstoffe, Träger und Formgeber: `CRAFTING.md`, Abschnitt 0.
+- Was sich verbindet (gebaut): `SP.fusionOf` legt die Zutaten beider Waffen zusammen; gibt es dazu eine Waffe, geht die Paarung – in jeder Reihenfolge. Gemeinsames
+  zählt einmal (Railgun + Splitterlauf = Prismen-Railgun). Licht wirkt überall als Laser, Feuer überall als Flammenwerfer, der Energiestrahl geht in beiden auf.
+  Rohstoffe nehmen auch Formgeber und alles Gebaute an (`SP.TRAITS.stoff`: Frost-, Blitz-). Es bleiben vier Gründe für ein Nein: beide Waffen enthalten schon alles
+  gemeinsam (nichts Neues) · Feuer gegen Eis · zwei Rohstoffe allein · mehr als vier Zutaten.
 - Reihenfolge der Regeln: Kern (Hand-Fusion oder Rohstoff + Träger), dann Formgeber `SP.TRAITS.formen`, dann Welle und Zielsuche, zuletzt
   Aufladen (Superwaffe der übrigen Zutaten).
 - Vierer (`SP.TRAITS.vierer`): zielsuchende bekommen ×1,4 Schaden; jede andere ist mindestens 10 % stärker als ihre stärkste Zutat aus drei
@@ -43,7 +47,15 @@ Bis der Bauplan (Abschnitt 1) kommt, gilt `js/model/catalog.js`:
 - Zwillinge: Unter den Rezepten der Liste liegen bei gleichem Träger (aufladend zählt als eigener) mindestens zwei Punkte Abstand, bei Vierern
   mindestens einer; der Selbsttest prüft das. Regeln dahinter: Such + Scharfschütze teilt Strahl und Flamme in zwei; Super-Breitband sind drei
   Strahlen; Super-Schnellfeuer mit Streulauf feuert zwei Ringe; der Energiestrahl endet auch aufgeladen am ersten Ziel. Einzelwerte: `SP.EIGENHEIT`.
-- Grenze: Eine Fusion kann heute noch eine Eigenschaft der Zutaten verlieren (Photonengeschoss: Explosion). Das behebt erst BAU-1.
+- Erbe (gebaut): Keine Fusion verliert eine Eigenschaft ihrer Zutaten, auf keinem Weg; sie wird höchstens schwächer. Was fehlt, trägt `js/model/traits.js`
+  beim Laden mit den Werten aus `SP.ERBE` ins Profil ein (Durchschlag 1, Explosion Radius 24, Größe 1,3, Tempo bzw. Reichweite 1,35, zwei Schüsse), Durchschlag und
+  Explosion gegen 4–6 % Abzug je Treffer. Es wirkt damit im Flug. Der Selbsttest prüft alle Paarungen. Feuer mit Eis ist nicht kombinierbar, also gibt es keine Ausnahme.
+- Übersetzung je Träger (zählt als erhalten): Zielsuche auf Strahl und Flamme ist Selbstzielen und umgekehrt; Tempo steckt im Strahl, der sofort da ist;
+  aus dem Dauerstrahl wird beim Geschoss Tempo, bei der Flamme ihr ununterbrochenes Brennen. Flammen gehen immer durch alles.
+- Railgun (gebaut): Jede Strahlwaffe mit Scharfschützengewehr und Laser (`w.rail`, Werte `SP.RAIL`) feuert Einzelschüsse statt eines Dauerstrahls: 0,7 je Sekunde bei
+  gleichem Schaden je Sekunde. Der Schuss trifft im selben Augenblick jeden Gegner auf der Bahn genau einmal und voll, bis zum Bildrand; Gelände hält ihn auf. Mehrere Bahnen
+  (Prismen-Railgun) zählen einzeln. Sichtbar bleibt 1,7 s eine zerfasernde Spur ohne Wirkung, höchstens 14 zugleich. Auch die Superwaffe ist ein einziger Schuss mit der ganzen
+  Ladung. Gegner kündigen wie bisher an, treffen nur im Augenblick des Schusses, ihre Spur ist blasser. Eigenschaft: Tempo ●●● statt Dauerstrahl.
 
 ---
 

@@ -120,6 +120,7 @@
     shotOrb:    [0, 110, function (t, o) { const k = o.k || 1; tone(t, 'sine', 260 * k, 560 * k, 0.13, 0.15, 0.012); tone(t, 'sine', 520 * k, 1120 * k, 0.1, 0.05, 0.012); }],
     shotFlame:  [0, 95, function (t, o) { const k = o.k || 1; noise(t, 'bandpass', 700 * k, 1300 * k, 0.18, 0.12, 0.05, 0.8); }],
     shotRocket: [0, 130, function (t, o) { const k = o.k || 1; noise(t, 'lowpass', 400, 2400, 0.3, 0.13, 0.03); tone(t, 'sawtooth', 130 * k, 70 * k, 0.25, 0.09, 0.01); }],
+    shotRail:   [0, 90, function (t, o) { const k = o.k || 1; noise(t, 'highpass', 2800 * k, 0, 0.045, 0.24, 0.001); tone(t, 'square', 1100 * k, 90, 0.05, 0.1, 0.001); tone(t, 'sine', 190, 48, 0.1, 0.26, 0.001); }],
     shotDrone:  [0, 120, function (t, o) { const k = o.k || 1; tone(t, 'square', 1400 * k, 0, 0.035, 0.06); tone(t + 0.045, 'square', 1760 * k, 0, 0.04, 0.06); }],
     wing:       [0, 200, function (t) { tone(t, 'sine', 1100, 700, 0.035, 0.05); }],
     /* Treffer und Abschüsse */
@@ -298,6 +299,7 @@
   };
   function shotKind(w) {
     const g = w.tg || NO;
+    if (w.rail) return 'shotRail';   // trockener Knall
     if (w.rocket) return 'shotRocket';
     if (g.drohne) return 'shotDrone';
     if (w.form === 'flame') return 'shotFlame';
