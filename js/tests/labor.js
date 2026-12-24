@@ -28,6 +28,8 @@
     /* Probieren: kostenlos, ohne die Waffen zu besitzen */
     s = set({ 'blase:1': 1 }, ['blase:1'], ['laser', 'gewehr'], 0); const w0 = besitz();
     const p1 = tile('laser') && tile('gewehr') && SP.knows('rail') && besitz() === w0 && all('.b-out.s-known') === 1 && all('.bench .peek') === 1 && !!q('.b-grid [data-arg="rail"]');
+    const w1 = p1 && tap('[data-act="benchOn"]') && bench.state().wege === 1 && tap('[data-act="benchBack"]') && bench.state().a === 'laser' && bench.state().b === 'gewehr' && !bench.state().wege && !q('[data-act="benchBack"]');
+    ok('L Zurück bringt die vorige Kombination, Weiterforschen ändert den Besitz nicht', w1 && besitz() === w0);
     ok('L Probieren kostet und verbraucht nichts, entdeckt das Rezept, zeigt den Probeschuss, und das Ergebnis ist sofort Zutat', p1 && tap('[data-act="benchOn"]') && bench.state().a === 'rail' && !bench.state().b);
     const gut = roh.filter(function (id) { return id !== nixA && id !== nixB && SP.fusionOf(nixA, id); })[0];
     s = set({ 'blase:1': 1 }, ['blase:1'], [nixA, nixB, gut]); tile(nixA);

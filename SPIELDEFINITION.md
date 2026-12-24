@@ -72,6 +72,7 @@ Die Kürzel W1 bis W6 kommen in drei Dateien vor. Deshalb wird immer die Datei m
 - [V] Entworfen sind die Aufgaben 3 bis 10, darunter gefüllte Schiffe, Gegner und Bosse, Kulissen je Mission, Boss-Auftritt und Boss-Ende sowie der sichtbare Schiffszustand (`VFX.md`, Abschnitt 5).
 - [A] Jede Mission hat einen eigenen Hintergrund mit eigener Farbe und eigener Kulisse, etwa Nebel oder ein Planet.
 - [A] Maßstab ist der Hintergrund von Mission 1: ruhig, natürlich, räumlich. Mission 3 zeigt eine glaubhafte Planetenoberfläche, Mission 5 einen stillen, gedämpften Nebel. Dunkles ist wirklich schwarz und Lichtquellen leuchten; über keinem Hintergrund liegt ein grauer Schleier.
+- [A] Hinter Menü, Kampagne und Hangar steht die Welt der nächsten offenen Mission als ruhiges, dunkles Bild; im Dock sieht man sie durch das Hallentor. Text bleibt überall gut lesbar.
 - [V] Die zehn Welten, ihr Verlauf über Mission und Etappe und das Umschlagen beim Boss stehen in `HINTERGRUENDE.md`. Gebaut sind die Welten der Missionen 1 bis 8 (Ringfriedhof, Gewitterdom, Rostland, Geknackter Planet, Im Leib, Das Loch, Polarlichtsee, Dämmerungsgrenze).
 - [V] Jedes Gegnergeschoss trägt einen schmalen dunklen Saum. Seine Farbe hat gegen den Saum mindestens 4,5 : 1 Kontrast, gegen die Kulisse mindestens 3 : 1 in der Spielfeldmitte und 2 : 1 am Rand und oben (ausgenommen Sterne und feine Linien unter 2 Einheiten).
 - [V] Die Welten zeigen sich deutlich: helle, satte Nebel mit klaren Kanten, Schleier in mehreren Tiefen, Blitze ohne Flackern, Wolken leuchten bei großen Explosionen mit, beim Boss schlägt die Stimmung um. Der Vordergrund bleibt immer davor.
@@ -333,7 +334,7 @@ Gebaut sind zwölf Schiffe. [V] Alle Werte sind Vorschläge. „Frei nach“ nen
 | Corsair | schweres Kanonenboot | 120 000 | – | 4 | 130 | 60 | 280 | ×1,0 | 19 | ×1,4 | ×1,0 | 7 % | Überladung (18 s) |
 | Aegis | gepanzerter Kreuzer | 450 000 | – | 5 | 170 | 90 | 230 | ×1,0 | 28 | ×1,3 | ×1,0 | 5 % | Schutzimpuls (16 s) |
 
-- [V] Besonderheiten: Die Elster sammelt 1,6-mal so weit; beim Tandem trifft die Waffe des Co-Piloten doppelt; der Dynamo erzeugt 1,6-mal so viel Energie; der Drehturm des Igels zielt selbst. Schmale Schiffe haben einen kleineren Trefferkreis (4 bis 7 statt einheitlich 5).
+- [V] Besonderheiten: Die Elster sammelt 1,6-mal so weit; beim Tandem trifft die Waffe des Co-Piloten doppelt; der Dynamo erzeugt 1,6-mal so viel Energie, Vanguard (1,25-mal) und Salamander (3-mal) gleichen damit ihre fehlende Generatorfassung aus; der Drehturm des Igels zielt selbst. Schmale Schiffe haben einen kleineren Trefferkreis (4 bis 7 statt einheitlich 5).
 - [A] Mittlere Schiffe sind rund 30 % billiger als zuerst, damit das dritte Schiff früher kommt. Der große Sprung vom zweiten zum dritten Schiff ist gewollt.
 - [V] Das Phantom hat eine kleine Kühlerfassung: Ein Kühler wirkt dort nur zu 25 %. Damit lohnen sich der zweite und dritte Waffenplatz, Hitze bleibt aber seine Schwäche.
 - [V] Fassungen je Schiff stehen in `SCHIFFE.md`, Abschnitt 0.
@@ -439,9 +440,12 @@ Geräte liegen als Gegenstände im Lager und stecken in Fassungen am Schiff. Ein
 
 ### Energie
 
-- [A] Booster und Schild brauchen Energie, und die ist endlich. Sie wird vom Energiegenerator erzeugt.
-- [V] Speicher 100 (+50 je Zusatzgenerator), Erzeugung 10/s je Generator. Verbrauch je Sekunde: Basis-Booster 5, je Zusatz-Booster 8; Basis-Schildgenerator 7, je Zusatz 6; Reparatur 5; jede eingeschaltete Waffe 2,2, je weiterer Stufe 0,3, dazu Waffenkühler 4. Ohne Gegner im Feld ziehen Waffen nur ein Viertel, der Speicher erholt sich. Ein Skill kostet 20 Energie.
-- [V] Ist der Speicher leer, arbeiten alle Verbraucher nur noch im Verhältnis Erzeugung zu Bedarf. Ganz ohne Strom bleiben 55 % des Tempos und der Feuerrate.
+- [A] Jede Komponente braucht Strom, je nachdem, wie stark sie gerade gebraucht wird: Antrieb beim Bewegen, Schild beim Laden, Kühlung nach Auslastung, Magnet beim Anziehen, Reparatur beim Reparieren, Waffen beim Feuern. Der Höchstverbrauch wächst mit der Stufe.
+- [A] Energie begrenzt Zahl und Ausbau der Komponenten, Hitze begrenzt die Waffen. Waffen selbst ziehen deshalb wenig, die Kühlung unter Volllast viel.
+- [A] Reicht der Generator nicht für den Maximalbetrieb aller Komponenten, warnt die Werkstatt. [V] Die Marke steht neben der Hitzewarnung und hat dieselben Stufen: keine, gelb über 20 s bis zum leeren Speicher, rot bis 20 s. Knöpfe und Angebote zeigen sie vor Kauf, Ausbau und Einbau, wenn sich die Stufe dadurch verschlechtert. Ein Tipp auf die Anzeige zeigt den Verbrauch je Komponente als kurze Balken und sagt, dass es um den Maximalbetrieb geht.
+- [V] Speicher 100 (+50 je Energiegenerator), Erzeugung 10/s, je Energiegenerator +10. Höchstverbrauch je Sekunde: eingebauter Antrieb 1,2, eingebauter Schild 1,5, Kühlung 0,42 je abgeführter Hitzeeinheit, jede Waffe 0,9 (+0,15 je Stufe). Je Gerät auf Stufe 1 und je weiterer Stufe: Antrieb 8,8 (+1,2), Schild 4,8 (+1), Reparatur 4 (+1), Traktorstrahl 2 (+1), Co-Pilot 2 (+0,5), Waffenkühler 3,1 (+0,8). Ohne Gegner im Feld ziehen Waffen nur ein Viertel. Ein Skill kostet 20 Energie.
+- [V] Das Startschiff läuft mit zwei Startwaffen ohne Mangel.
+- [V] Ist der Speicher leer, arbeiten Antrieb, Schild, Reparatur und Waffen nur noch im Verhältnis Erzeugung zu Bedarf. Mindestens 55 % des Tempos und der Feuerrate bleiben; die Kühlung fällt nie aus.
 
 ### Co-Pilot
 
@@ -610,7 +614,7 @@ Gebaut ist eine erste Fassung mit Rohstoffen, Trägern und Formgebern (oben). Mi
 - [V] Bekannte Rezepte lassen sich aus dem Buch in einem Zug bauen, auch über mehrere Stufen (`WERKSTATT.md`, Abschnitt 6.2). Ausgerüstete Waffen werden dabei nicht verbraucht.
 - [V] Festpreis 1 500 je Rezept, Entdeckerlohn 500, für Meisterrezepte 1 500 (`WIRTSCHAFT.md`, Abschnitt 2.3). Weil die Waffen seither billiger wurden, prüft das Balancing diese Werte. Entworfen sind 217 Rezepte (`CRAFTING.md`, Abschnitt 3.10); Meisterrezepte führt der Händler nach Mission 5.
 - [A] Die Werkbank ist ein Forschungslabor: Zutaten sind alle Waffen, die der Spieler je besaß, und alle bekannten Rezepte, auch nie gebaute – je Waffe eine Kachel ohne Stufe, unabhängig vom Lager und dauerhaft. Vorhandenes trägt die Anzahl.
-- [A] Kombinieren kostet dort nichts, verbraucht nichts und fragt nicht nach der Stufe. [V] Zwei aufgelegte Zutaten sind sofort probiert. Geht es, ist das Rezept für immer entdeckt, der Probeschuss läuft, und das Ergebnis steht selbst als Zutat bereit.
+- [A] Kombinieren kostet dort nichts, verbraucht nichts und fragt nicht nach der Stufe. [V] Zwei aufgelegte Zutaten sind sofort probiert. Geht es, ist das Rezept für immer entdeckt, der Probeschuss läuft, und das Ergebnis steht selbst als Zutat bereit. [A] Ein Tipp auf das bekannte Ergebnis legt es links auf, rechts wird frei: so forscht man damit weiter, ohne etwas zu bauen. [V] „Zurück“ holt die vorigen Kombinationen Schritt für Schritt wieder; eine von Hand gewählte Stufe gilt weiter, solange sie dort baubar ist.
 - [V] Gebaut wird danach mit einem Tipp auf wählbarer Stufe; vorgeschlagen ist die höchste, die ganz aus eigenen Zutaten entsteht. Freie eigene Waffen gehen zuerst, Fehlendes kommt zum Händlerpreis dazu, Verbrauch und Preis stehen vorher da. Eine höhere eigene Waffe wird nie für eine niedrigere Stufe verbraucht, eine ausgerüstete nur nach ausdrücklicher Wahl („Vom Schiff"). Eingebaute Upgrades bleiben erhalten. Bauen und Verkaufen bringt nie Gewinn.
 - [V] Kacheln tragen bei aufgelegter erster Zutat einen Haken, wenn das Ergebnis bekannt ist, und ein Kreuz, wenn die Paarung schon vergeblich probiert wurde; Unprobiertes trägt nichts. Zuletzt Benutztes steht beim Öffnen vorn, dazu Suche und Filter nach Art.
 - [V] Regeln an der Werkbank, wo die Konzepte sich widersprechen:
@@ -673,6 +677,7 @@ Gebaut ist eine erste Fassung mit Rohstoffen, Trägern und Formgebern (oben). Mi
 - [V] Beim Auswählen einer Waffe läuft im Blatt ein kurzer Probeschuss, der danach stehen bleibt.
 - [A] Gefundene Waffen lassen sich verkaufen. [V] Erlös: 50 % des Händlerpreises der jeweiligen Stufe.
 - [A] Was im aktuellen Schiff eingebaut ist, erscheint nicht im Lager, weder Waffen noch Geräte; mehrfach Vorhandenes steht mit der übrigen Anzahl da. Was nur in einem anderen Schiff steckt, bleibt sichtbar und einbaubar. [V] Ein Streifen an der Kachel und das Blatt nennen das andere Schiff. An der Werkbank bleibt alles wählbar, ganz Eingebautes trägt „eingebaut“.
+- [A] Liegt keine Waffe frei im Lager, zeigt der Reiter „Waffen“ statt Leere Vorschläge: bis zu vier Kacheln mit Basiswaffen des Händlers für freie Plätze und dem Ausbau eingebauter Waffen, darunter „Neue Waffe erforschen“ mit einer noch nicht versuchten Kombination aus vorhandenen Zutaten. Der Tipp legt sie nur auf; ob sie geht, bleibt offen. Bei geschlossenem Händler bleibt allein dieser Weg. [V] Ein Vorschlag lässt sich im Blatt ansehen, kaufen und in einem Zug einbauen.
 - [A] Eingebaute Geräte wählt, wertet und baut man nur am Schiff aus; unten stehen allein freie. [V] Ein freies Gerät bietet dort Einbauen, Aufwerten und Verkaufen offen an. Ist keines frei, stehen ein kurzer Satz und die Angebote des Händlers für leere Fassungen da. Eine leere Fassung antippen öffnet die passenden Geräte.
 - [A] Beim Schiffswechsel sind die Waffen des vorigen Schiffs sofort wieder ausgerüstet, soweit Plätze da sind.
 - [A] Verkauft wird über einen Korb: Ein Tipp auf eine Kachel legt ein Exemplar hinein, ein Tipp im Korb legt es zurück, ein Knopf verkauft alles zusammen und nennt den Erlös. Der Korb bleibt beim Rollen sichtbar. Das gilt für Waffen, Geräte und lose Upgrades. Ziehen geht weiterhin, gedrückt halten zeigt das Blatt.

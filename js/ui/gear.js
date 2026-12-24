@@ -33,28 +33,28 @@
       const cut = function (x) { const p = SP.parseGear(x); return p ? SP.gearX(p.id, p.lvl) : 0; };
       return 'Hitze der Waffe <b>−' + pct(cut(SP.fitAt(SP.save.ship, kind, slot))) + ' % → −' + pct(cut(k)) + ' %</b>';
     }
-    const a = SP.shipStats(SP.save.ship), b = SP.gearTry(kind, slot, k), t = [], need = function (s) { return s.drawBoost + s.drawShield + s.drawRepair; };
+    const a = SP.shipStats(SP.save.ship), b = SP.gearTry(kind, slot, k), t = [], need = function (s) { return s.drawBoost + s.drawShield + s.drawRepair + s.drawMagnet + s.drawCo + SP.ENERGY.cool * s.cool; };
     VALS.forEach(function (v) { if (Math.abs(a[v[0]] - b[v[0]]) > 1e-9) t.push(v[1] + ' <b>' + num(a[v[0]], v[2]) + ' → ' + num(b[v[0]], v[2]) + '</b>'); });
     if (kind === 'copilot') {
       const had = !!SP.fitAt(SP.save.ship, kind, slot);
       if (!had && k) t.push('<b>+1 Waffenplatz</b> (Kanzel)');
       if (Math.abs(a.coDmg - b.coDmg) > 1e-9) t.push('Schaden der Co-Waffe <b>×' + n1(a.coDmg) + ' → ×' + n1(b.coDmg) + '</b>');
     }
-    if (need(a) !== need(b)) t.push('Energiebedarf ' + need(a) + ' → ' + need(b) + '/s');
+    if (need(a) !== need(b)) t.push('Höchstverbrauch ' + num(need(a), 1) + ' → ' + num(need(b), 1) + '/s');
     return t.join(' · ');
   };
   /* Dasselbe als Pfeile: „Schild ▲▲". Für den ersten Blick; die Zahlen (G.diff) stehen unter „Details". */
   const LESS = { sDelay: 1 };   // hier ist weniger besser
   G.hint = function (kind, slot, k) {
     if (kind === 'wcool') { const cut = function (x) { const p = SP.parseGear(x); return p ? SP.gearX(p.id, p.lvl) : 0; }; return H.arrow('Hitze', 1 - cut(SP.fitAt(SP.save.ship, kind, slot)), 1 - cut(k), false); }
-    const a = SP.shipStats(SP.save.ship), b = SP.gearTry(kind, slot, k), need = function (s) { return s.drawBoost + s.drawShield + s.drawRepair; }, t = [];
+    const a = SP.shipStats(SP.save.ship), b = SP.gearTry(kind, slot, k), need = function (s) { return s.drawBoost + s.drawShield + s.drawRepair + s.drawMagnet + s.drawCo + SP.ENERGY.cool * s.cool; }, t = [];
     VALS.forEach(function (v) { t.push(H.arrow(v[1].replace(/\/s$| s$/, ''), a[v[0]] * Math.pow(10, v[2]), b[v[0]] * Math.pow(10, v[2]), !LESS[v[0]])); });
     if (kind === 'copilot' && k && !SP.fitAt(SP.save.ship, kind, slot)) t.push('<span class="arr ok">Waffenplatz ▲</span>');
     t.push(H.arrow('Verbrauch', need(a), need(b), false));
     return t.filter(Boolean).slice(0, 3).join('');
   };
   /* Pfeile, dahinter die Zahlen für „Details" */
-  function both(kind, slot, k) { return '<span class="arrs">' + G.hint(kind, slot, k) + '</span><span class="d-only">' + G.diff(kind, slot, k) + '</span>'; }
+  function both(kind, slot, k) { return '<span class="arrs">' + G.hint(kind, slot, k) + '</span><span class="d-only">' + G.diff(kind, slot, k) + '</span>' + H.folgeZeile({ kind: kind, slot: slot, k: k }); }
   /* Zusatz zur Vorschau einer Aufwertung: der Faktor wirkt auf Attributpunkte – ohne Punkte erst später */
   function attrNote(id, l0, l1) {
     const d = SP.ITEMS[id];
@@ -139,7 +139,7 @@
     const p = SP.parseGear(k), nk = SP.gearKey(p.id, p.lvl + 1);
     if (p.lvl >= SP.EQ_MAX_LVL) return { btn: '<span class="ok">Höchste Stufe</span>', text: '' };
     const c = SP.itemUpCost(p.id, p.lvl), now = slot >= 0 ? join([G.diff(p.d.art, slot, nk), attrNote(p.id, p.lvl, p.lvl + 1)]) : p.d.attr ? 'Attribut ' + attrName(p.d.attr) + ' <b>×' + n1(1 + SP.gearY(p.id, p.lvl)) + ' → ×' + n1(1 + SP.gearY(p.id, p.lvl + 1)) + '</b>' : effect(p.id, p.lvl) + ' → <b>' + effect(p.id, p.lvl + 1) + '</b>';
-    return { btn: btn('gearUp', k + '|' + (slot >= 0 ? slot : ''), 'Stufe ' + (p.lvl + 1) + ' · ' + cr(c), 'pri', broke(c)), text: (slot >= 0 ? '<p class="arrs">' + G.hint(p.d.art, slot, nk) + '</p>' : '') + '<p class="dim raise d-only"><b>Stufe ' + (p.lvl + 1) + ':</b> ' + now + '</p>' };
+    return { btn: btn('gearUp', k + '|' + (slot >= 0 ? slot : ''), 'Stufe ' + (p.lvl + 1) + ' · ' + cr(c), 'pri', broke(c)), text: (slot >= 0 ? '<p class="arrs">' + G.hint(p.d.art, slot, nk) + H.folgeZeile({ kind: p.d.art, slot: slot, k: nk }) + '</p>' : '') + '<p class="dim raise d-only"><b>Stufe ' + (p.lvl + 1) + ':</b> ' + now + '</p>' };
   }
   function placeName(kind, i) { return kind === 'wcool' ? (i === SP.CO_SLOT ? 'Waffe der Kanzel' : 'Waffe in Fassung ' + UI.dock.label(i)) : SP.GEAR_KINDS[kind].name; }
   /* Belegte Fassungen des Schiffs, in die k passt, zum Tauschen; bei Waffenkühlern auch die freien Kühlplätze. */
@@ -167,7 +167,7 @@
       const k = a[1], p = SP.parseGear(k), n = SP.gearCount(k), free = SP.gearFree(k), r = raise(k, -1), at = SP.fitOpen(p.d.art), none = !ship().fit[p.d.art].length;
       return open(p.d.color, ' geraet') + '<h3>' + p.d.name + ' <span class="lv">Stufe ' + p.lvl + '/' + SP.EQ_MAX_LVL + '</span> ' + (free > 1 ? '<span class="cnt">× ' + free + '</span>' : '') + '</h3><p>' + p.d.desc + '</p>' + (SP.gearSpare(k) < free ? '<p class="dim">Auch eingebaut in ' + esc(SP.otherShips(k, true).join(', ')) + '.</p>' : '') + '<p class="dim d-only">' + (free < n ? (n - free) + ' eingebaut · ' : '') + effect(p.id, p.lvl) + '</p>' +
         '<div class="btns">' + (free > 0 && at >= 0 && p.d.art !== 'wcool' ? btn('gearFit', k + '|' + at, 'Einbauen', 'pri') : '') + (free > 0 ? r.btn + btn('gearSell', k, 'Verkaufen ' + cr(SP.itemSell(k)), '', !SP.shopOpen()) : '') + '</div>' +
-        (none ? '<p class="warn">Die ' + shipName() + ' hat keine ' + SP.GEAR_KINDS[p.d.art].name + '.</p>' : '') + (free > 0 ? r.text : '<p class="dim">Eingebaut – Fassung am Schiff antippen.</p>') + (free > 0 ? targets(k) : '') + UI.sheet.foot(false) + '</div>';
+        (none ? '<p class="warn">Die ' + shipName() + ' hat keine ' + SP.GEAR_KINDS[p.d.art].name + '.</p>' : '') + (free > 0 ? (at >= 0 && p.d.art !== 'wcool' ? H.folgeZeile({ kind: p.d.art, slot: at, k: k }) : '') + r.text : '<p class="dim">Eingebaut – Fassung am Schiff antippen.</p>') + (free > 0 ? targets(k) : '') + UI.sheet.foot(false) + '</div>';
     }
     const id = a[1], d = SP.ITEMS[id], c = SP.itemPrice(id), at = SP.fitOpen(d.art), none = !ship().fit[d.art].length;
     return open(d.color, ' geraet') + '<h3>' + d.name + '</h3><p>' + d.desc + '</p><p class="dim d-only">' + effect(id, 1) + '</p><div class="btns">' +
@@ -189,6 +189,7 @@
     } else if (own) { neu = SP.parseGear(own).lvl; o.act = 'gearFit'; o.arg = own + '|' + i; o.q = { ok: true, price: 0 }; }
     else { const c = SP.itemPrice('wkuehler'); o.act = 'gearBuy'; o.arg = 'wkuehler|' + i; o.q = kauf(c); }
     if (k && o.q.why !== 'max') { o.ist = H.fuell(k, i); o.vor = H.fuell(k, i, neu); }
+    if (o.q.why !== 'max') { const dann = { kind: 'wcool', slot: i, k: SP.gearKey(p ? p.id : own ? SP.parseGear(own).id : 'wkuehler', neu) }; o.ecke = H.folgeEcke(dann); o.say += H.folgeSatz(dann); }
     return H.node(o);
   };
 

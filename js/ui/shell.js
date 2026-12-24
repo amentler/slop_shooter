@@ -14,6 +14,7 @@
 
   function screen(id) {
     document.querySelectorAll('.screen').forEach(function (el) { el.classList.toggle('on', el.id === 'scr-' + id); });
+    $('app').dataset.ort = id === 'panel' ? view : id;
   }
   function toast(msg) {
     const t = $('toast'); t.textContent = msg; t.classList.add('on');

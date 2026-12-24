@@ -47,6 +47,9 @@
     ok('P Sieg, nächste Etappe und Niederlage: Beute und Fortschritt bleiben draußen, der Bericht vermerkt den Prüfstand', b0 && b1 && b2 && b3 && b4 && b5 && heil());
     ok('P mitten im Flug steht im Speicher des Browsers der unveränderte Spielstand (Absturz, Neuladen)', mitten);
     UI.show('pruefstand'); A.psStart(); SP.save.volFx = 0; laufe(2); UI.show('kampagne'); const e1 = SP.save === echt && echt.volFx === 0 && JSON.parse(localStorage.getItem(KEY)).volFx === 0 && !G.S; echt.volFx = 2; SP.persist();
+    SP.act.setWbSide('links'); UI.show('pruefstand'); UI.show('kampagne'); const e2 = echt.wbSide === 'links' && echt.wbWahl === 1; echt.wbSide = 'rechts'; echt.wbWahl = 0; SP.persist();
+    const z = P.norm({ schiff: 'vanguard', waffen: ['streu:2:4:1:1'] }).waffen[0] === 'streu:2:4:1:1';
+    ok('P Selbst gewählte Knopfseite und gestellte Feuerrate überstehen den Prüfstand', e2 && z);
     ok('P Verlassen mitten im Flug beendet ihn; geänderte Einstellungen gelten weiter, sonst nichts', e1 && heil());
     UI.show('pruefstand'); const r1 = P.jetzt().schiff === 'phantom' && P.letzte().length === 1; for (let n = 0; n < 12; n++) { P.setze(P.norm({ schiff: 'vanguard', punkte: [n] })); P.merken(); }
     A.psMeins(); ok('P letzte Zusammenstellungen bleiben gespeichert und gedeckelt, das eigene Schiff lässt sich übernehmen', r1 && P.letzte().length === P.ALT && P.jetzt().schiff === echt.ship && P.jetzt().waffen[0] === echt.slots[0]);

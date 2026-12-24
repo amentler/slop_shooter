@@ -7,7 +7,7 @@
 (function () {
   'use strict';
   const SP = window.SP, has = SP.has, CO = SP.CO_SLOT, ALT = 8, lager = SP.ablage('-pruefstand');
-  const EINSTELLUNGEN = ['shake', 'vibe', 'bloom', 'grafik', 'wbSide', 'balken', 'volFx', 'volMu'];
+  const EINSTELLUNGEN = ['shake', 'vibe', 'bloom', 'grafik', 'wbSide', 'wbWahl', 'balken', 'volFx', 'volMu'];
   const FUELL = ['kanone', 'laser', 'streu', 'blase', 'gewehr', 'rail'];   // für leere Plätze bei „Mittel" und „Voll"
   const P = SP.pruefstand = { ALT: ALT };
   let echt = null, ro = false, jetzt = null, texte = null;
@@ -22,7 +22,7 @@
       for (let i = 0; i < d[SP.EQ_SLOT[kind]]; i++) { const p = typeof l[i] === 'string' ? SP.parseGear(l[i]) : null; c.geraete[kind].push(p && p.d.art === kind ? SP.gearKey(p.id, p.lvl) : null); }
     });
     for (let i = 0; i <= CO; i++) {
-      const da = P.platz(c, i), p = da && typeof liste(o.waffen)[i] === 'string' ? SP.parseKey(o.waffen[i]) : null, k = p ? SP.key(p.id, p.lvl, p.rate, p.crit) : null;
+      const da = P.platz(c, i), p = da && typeof liste(o.waffen)[i] === 'string' ? SP.parseKey(o.waffen[i]) : null, k = p ? SP.keyOf(p) : null;
       c.waffen.push(k && (i === CO || !SP.mountWhy(id, i, k)) ? k : null); c.kuehler.push(da ? ganz(liste(o.kuehler)[i], 0, SP.EQ_MAX_LVL) : 0);
     }
     c.punkte = SP.ATTRS.map(function (a, i) { return ganz(liste(o.punkte)[i], 0, SP.attrMax(id, a.id) * SP.ATTR_PTS); });
