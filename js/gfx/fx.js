@@ -347,29 +347,29 @@
   fx.heat = function (c, e, t) {
     const I = burnI(e);
     const s = LEUCHT.stift(c);   // in der Leuchtschicht liegt der Schein über dem Körper: etwas schwächer
-    fx.glow(s, e.x, e.y, e.r * 1.6, '#ff6a1e', (s === c ? 1 : 0.7) * (0.16 + 0.09 * I) * (1 + 0.2 * Math.sin(t * 23 + e.x)));
+    fx.glow(s, e.x, e.y, e.r * 1.6, '#ff6a1e', (s === c ? 1 : 0.7) * (0.16 + 0.09 * I) * (1 + 0.12 * Math.sin(t * 7 + e.x)));
     c.globalAlpha = 1;
   };
-  /* Verkohlung, Glutscheibe, Kantenflackern, Strahl-Kantenglühen. Der Aufrufer hat den Umriss als Pfad angelegt. */
+  /* Verkohlung, Glutscheibe, Glutrand, Rand in Waffenfarbe (FX.touch). Der Aufrufer hat den Umriss als Pfad angelegt. */
   fx.body = function (c, e, t) {
     const burning = e.burnT > 0, k = burning ? 1 : e.charEnd > t ? (e.charEnd - t) / 0.5 : 0;
     c.lineJoin = 'round';
     if (k > 0) {
       const I = burning ? burnI(e) : 0, rock = e.def.solid === 'rock';
       if (!rock) {
-        c.globalAlpha = Math.min(0.55, 0.3 + 0.1 * I) * k; c.fillStyle = '#000000'; c.fill();
+        c.globalAlpha = Math.min(0.4, 0.22 + 0.06 * I) * k; c.fillStyle = '#000000'; c.fill();
         c.globalAlpha = Math.min(0.8, 0.5 + 0.12 * I) * k; c.strokeStyle = '#120803'; c.lineWidth = 3; c.stroke();
       }
-      fx.glow(deckend(c), e.x, e.y, e.r * 0.7, '#ff5a1e', (rock ? 0.45 : 0.24) * k * (1 + 0.45 * Math.sin(t * 9 + e.y)));
+      fx.glow(deckend(c), e.x, e.y, e.r * 0.7, '#ff5a1e', (rock ? 0.45 : 0.24) * k * (1 + 0.25 * Math.sin(t * 6 + e.y)));
       if (burning) {
         c.globalCompositeOperation = 'lighter';
-        c.globalAlpha = 0.25 + 0.45 * fxRand(); c.strokeStyle = '#ffb03d'; c.lineWidth = 2.5; c.stroke();
+        c.globalAlpha = 0.42 + 0.1 * Math.sin(t * 8 + e.x); c.strokeStyle = '#ffb03d'; c.lineWidth = 2.5; c.stroke();
         c.globalCompositeOperation = 'source-over';
       }
     }
     if (e.beamEnd > t) {
       c.globalCompositeOperation = 'lighter';
-      c.globalAlpha = 0.5 * Math.min(1, (e.beamEnd - t) / 0.06); c.strokeStyle = e.beamCol || '#ffffff'; c.lineWidth = 2.5; c.stroke();
+      c.globalAlpha = SP.GLANZ.ziel.rand * Math.min(1, (e.beamEnd - t) / 0.2); c.strokeStyle = e.beamCol || '#ffffff'; c.lineWidth = 2.5; c.stroke();
       if (!SP.save.bloom) { c.globalAlpha *= 0.4; c.lineWidth = 7; c.stroke(); }
       c.globalCompositeOperation = 'source-over';
     }
@@ -379,20 +379,23 @@
   /* ---------- Treffer, Krit, Waffenwirkung (VFX.md 2.5) ---------- */
   /* Treffer eines Geschosses b auf Gegner e mit Schaden d. */
   fx.hit = at(K.hit, function (b, e, crit, d) {
-    if (mute) return;
-    const x = b.x, y = b.y, col = b.rb ? '#ffffff' : b.color, c2 = b.c2 || '#ffffff', br = b.r || 3;
+    const x = b.x, y = b.y, col = b.rb ? '#ffffff' : b.color, c2 = b.c2 || '#ffffff', br = b.r || 3, t = host ? host.t : 0;
+    fx.touch(e, col, t);
+    if (mute || !fx.hitRoom(e, t)) return;
+    const hell = 1 - 0.6 * (e.last || 0);   // unter Dauerfeuer weniger Licht je Treffer
     const back = Math.atan2(-b.vy, -b.vx);
     if (b.form === 'flame') {   // Feuer umspült den Gegner: 3 Flammen schlagen seitlich weg
       const ramp = RAMP['f' + col] || (RAMP['f' + col] = [c2, col, b.c3 || '#ff3d2e', '#5a1408']);
-      for (let i = 0; i < 3; i++) {
+      for (let i = 0; i < (hell < 0.7 ? 2 : 3); i++) {
         const s = i === 1 ? fr(-0.4, 0.4) : (i ? 1 : -1) * fr(0.9, 1.5), v = fr(50, 120);
         const p = part(FLAME, x, y, Math.cos(back + Math.PI + s) * v, Math.sin(back + Math.PI + s) * v, fr(0.22, 0.38));
         if (!p) break;
-        p.drag = 2; p.g = -50; p.r0 = br * 0.9; p.r1 = br * 2.2; p.ramp = ramp; p.a = 0.6;
+        p.drag = 2; p.g = -50; p.r0 = br * 0.9; p.r1 = br * 2.2; p.ramp = ramp; p.a = 0.6 * hell;
       }
       return;
     }
-    if (crit) {
+    if (crit && !(t - e.kritAt < 0.3)) {
+      e.kritAt = t;
       if (starBudget >= 1) { starBudget--; ring(x, y, 22, '#ffe14d', 0.2, { star: true }); glowP(x, y, 7, 10, 0.10, '#ffffff', 1, true); glowP(x, y, 16, 24, 0.16, '#ffe14d', 0.5, true); }
       ring(x, y, 26, '#ffe14d', 0.2, { lw: 2.5 });
       sparks(x, y, N(12), 160, 420, 0.18, 0.4, '#ffe14d', 0, 9, 0.4);
@@ -405,11 +408,11 @@
         if (!p) break;
         p.drag = 2.5; p.c = c2;
       }
-      glowP(x, y, br * 1.6, br * 2.4, 0.08, c2, 0.8, true);
+      glowP(x, y, br * 1.6, br * 2.4, 0.08, c2, 0.8 * hell, true);
       return;
     }
     sparks(x, y, N(6), 90, 280, 0.10, 0.28, col, back, 0.9, 0.2);
-    glowP(x, y, br * 2.4, br * 3.2, 0.07, c2, 0.9, true);
+    glowP(x, y, br * 2.4, br * 3.2, 0.07, c2, 0.9 * hell, true);
     if (d >= 20) ring(x, y, 10, col, 0.12, { lw: 2, r0: 2 });
   });
   /* Flächenschaden (Rakete, Sprenggeschoss) mit Explosionsradius E: der Ring zeigt die wahre Reichweite, das Feuer bleibt innen. */
@@ -417,8 +420,9 @@
     if (mute) return;
     blastHeat++;
     const m = blastHeat > 6 ? 0.5 : 1, col = b.rb ? '#ffffff' : b.color, ramp = objRamp(col);
-    glowP(x, y, E * 0.8, E * 1.1, 0.12, '#ffffff', 0.9, true);
-    glowP(x, y, E * 0.9, E * 1.2, 0.2, col, 0.45, true);
+    const g = Math.max(0.2, 1 - 0.2 * (blastHeat - 1));   // dichte Folgen: Farbe und Ringe statt weißer Fläche
+    glowP(x, y, E * 0.8, E * 1.1, 0.12, '#ffffff', 0.9 * g, true);
+    glowP(x, y, E * 0.9, E * 1.2, 0.2, col, 0.45 * Math.max(0.5, g), true);
     flames(x, y, N((8 + E / 8) * m), E * 0.6, 10, 60, Math.max(5, E * 0.14), Math.max(12, E * 0.38), 0.25, 0.5, ramp, -30);
     sparks(x, y, N(24 * m), 100, 360, 0.2, 0.5, col, 0, 9, 0.3);
     ring(x, y, E / Z, col, 0.3, { lw: 2.5 }); ring(x, y, E * 0.6, '#ffffff', 0.22, { lw: 2 });
@@ -482,7 +486,7 @@
   });
   /* Strahl berührt/durchschlägt einen Gegner an (px, py): Kantenglühen in Strahlfarbe, Funken am Eintritt. */
   fx.beamTouch = at(K.hit, function (e, px, py, dx, dy, w, dt, t) {
-    e.beamEnd = t + 0.1; e.beamCol = w.rb ? '#ffffff' : w.color;
+    fx.touch(e, w.rb ? '#ffffff' : w.color, t);
     if (mute) return;
     accD += 12 * LOOK.k[fx.q] * dt;
     while (accD >= 1) { accD--; sparks(px - dx * e.r * 0.6, py - dy * e.r * 0.6, 1, 100, 260, 0.12, 0.3, e.beamCol, Math.atan2(-dy, -dx), 1.3, 0.3); }

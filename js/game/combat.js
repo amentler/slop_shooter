@@ -9,18 +9,18 @@
   const rand = SP.util.rand;   // Zufall der Simulation (SP.rng)
 
   /* Schaden ohne weißes Aufblitzen (Brand, Strahl): sonst wäre der Gegner dauerhaft weiß. */
-  function dot(e, d) { const f = e.flash; damage(e, d, false); e.flash = f; }
+  function dot(e, d) { damage(e, d, false, true); }
   /* ---------- Schaden ---------- */
   function flushDmg(e) {
     if (e.acc >= 0.5) FX.text(e.x + rand(-8, 8), e.y - e.r - 2, String(Math.round(e.acc)), e.accCrit ? '#ffe14d' : '#ffffff', e.accCrit ? 2 : false);   // 2 = Krit: groß, mit Kontur, springt auf
     e.acc = 0; e.accCrit = false; e.accT = 0.22;
   }
-  function damage(e, d, crit) {
+  function damage(e, d, crit, still) {
     const S = G.S;
     if (e.dead) return;
     if (e.block) { e.blockT = S.t + 0.15; return; }   // Schild zu (Bollwerk, Matriarchin): kein Schaden
     if (e.ward > S.t) d *= e.wardTake;   // vom Hüter geschützt
-    e.hp -= d; e.flash = 0.07; e.acc += d; if (crit) e.accCrit = true;
+    e.hp -= d; e.acc += d; if (!still) FX.mark(e, d, S.t); if (crit) e.accCrit = true;
     if (e.hp <= 0) kill(e);
   }
   /* Credits fallen als Münzen und Kristalle (Regeln und Werte: SP.COINS). total = Wert des Abschusses, base = Grundwert

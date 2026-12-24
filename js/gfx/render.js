@@ -232,10 +232,12 @@
     for (const bm of S.beams) { bm.mq = bq; drawBeam(licht, bm, t); }
     if (!p.dead) for (const w of S.weapons) if (w.mz > t) FX.drawMuzzle(c, w, p.x + w.mx * KS, p.y + w.my * KS, t, mq);   // Mündungsfeuer
     for (const b of S.pb) drawShot(licht, b, t);
-    gfx.drawElements(c, S, t);   // Eis und Elektro an Gegnern, Lichtbögen
     FX.draw(c, S.eb.length, p.x, p.y);
     gfx.leucht.ende(c);
     FX.drawRings(c);
+    gfx.clearTargets(c, t);   // Gegner unter Beschuss bleiben erkennbar
+    gfx.drawElements(c, S, t);   // Eis und Elektro an Gegnern, Lichtbögen
+    c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
     if (!p.dead) clearHull(c, t);   // ab hier liegt nichts Eigenes mehr über dem Schiff
     gfx.drawArmTells(c, t);   // Ankündigungen der Gegnerwaffen über allen Effekten
     /* Gegnergeschosse zuoberst und immer lesbar: Form und Farbe in enemy-shots.js */

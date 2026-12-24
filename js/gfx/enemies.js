@@ -46,27 +46,30 @@
     }
     for (const e of S.enemies) {
       if (e.y < -140) continue;
-      const fl = e.flash > 0 ? (e.boss ? 0.28 : 0.7) : 0;
       if (e.burnT > 0) FX.heat(c, e, t);
-      if (e.def.solid === 'rock') { gfx.drawSolid(c, e); continue; }
-      if (e.elite) elite(c, e, t);
-      if (e.type === 'stachel' && !e.mode && e.aimT) {   // Ziellinie: erst gestrichelt, eingerastet weiß
-        const lock = e.aimT >= 1.0;
-        c.strokeStyle = lock ? '#ffffff' : e.def.color; c.lineWidth = lock ? 2 : 1; c.globalAlpha = lock ? 0.9 : 0.25 + 0.4 * e.aimT;
-        if (!lock) c.setLineDash([5, 8]);
-        c.beginPath(); c.moveTo(e.x, e.y + 20 * e.z); c.lineTo(e.x, V.H); c.stroke(); c.setLineDash([]); c.globalAlpha = 1;
-      }
-      c.save(); c.translate(e.x, e.y); if (e.z) c.scale(e.z, e.z);   // Größenfaktor (SP.SIZE) samt Elitezuschlag
-      if (e.boss) art.boss[e.type](c, e, t, fl);
-      else {
-        if (e.rot && !e.def.solid) c.rotate(e.rot);
-        art.enemy[e.type](c, e, t, fl, e.rot ? 0 : bank(e));
-      }
-      c.restore(); c.globalAlpha = 1;
-      if (e.arm) gfx.drawArm(c, e, t);
-      fxBody(c, e);
+      gfx.drawEnemy(c, e, t);
     }
     c.lineCap = 'butt'; c.lineJoin = 'round';
+  };
+  gfx.drawEnemy = function (c, e, t) {
+    const fl = FX.flashOf(e);
+    if (e.def.solid === 'rock') { gfx.drawSolid(c, e); return; }
+    if (e.elite) elite(c, e, t);
+    if (e.type === 'stachel' && !e.mode && e.aimT) {   // Ziellinie: erst gestrichelt, eingerastet weiß
+      const lock = e.aimT >= 1.0;
+      c.strokeStyle = lock ? '#ffffff' : e.def.color; c.lineWidth = lock ? 2 : 1; c.globalAlpha = lock ? 0.9 : 0.25 + 0.4 * e.aimT;
+      if (!lock) c.setLineDash([5, 8]);
+      c.beginPath(); c.moveTo(e.x, e.y + 20 * e.z); c.lineTo(e.x, V.H); c.stroke(); c.setLineDash([]); c.globalAlpha = 1;
+    }
+    c.save(); c.translate(e.x, e.y - 2.5 * fl); if (e.z) c.scale(e.z, e.z);   // Größenfaktor (SP.SIZE) samt Elitezuschlag
+    if (e.boss) art.boss[e.type](c, e, t, fl);
+    else {
+      if (e.rot && !e.def.solid) c.rotate(e.rot);
+      art.enemy[e.type](c, e, t, fl, e.rot ? 0 : bank(e));
+    }
+    c.restore(); c.globalAlpha = 1;
+    if (e.arm) gfx.drawArm(c, e, t);
+    fxBody(c, e);
   };
   gfx.fxBody = fxBody;
 })();

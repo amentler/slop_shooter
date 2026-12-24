@@ -9,7 +9,8 @@
      gfx.leucht.offen                wird gerade gesammelt?
      gfx.leucht.stift(c)             Zeichenstift mit den Befehlen von c, der in die Schicht zeichnet (Striche, Ringe, einfache Flächen)
      gfx.leucht.loch(x, y, r, a)     hier nimmt die Schicht nichts dazu: Gegnergeschosse bleiben vor Feuer lesbar
-     gfx.leucht.aussparen(fn)        was fn(stift) zeichnet, schneidet alles bis hierher Gesammelte aus (Schiff unter den Effekten)
+     gfx.leucht.aussparen(fn, bloom) was fn(stift) zeichnet, schneidet alles bis hierher Gesammelte aus (Schiff unter den Effekten);
+                                     bloom = true: dort überstrahlt auch die Umgebung nicht (Gegner unter Beschuss)
      gfx.leucht.daempfen(x, y, r, a) Bloom im Umkreis r um den Anteil a schwächen
      gfx.leucht.grund()              alles bisher Gesammelte ist Hintergrund und bleibt von Löchern verschont
      gfx.leucht.blitz(a)             ganzes Bild um a (0..1) aufhellen
@@ -23,7 +24,7 @@
   const buf = new ArrayBuffer((N + NL) * Z * 16), F = new Float32Array(buf), U = new Uint32Array(buf);
   let n = 0, ng = 0, nl = 0, rauch = false, hell = 0, cv = null, g = null, geht = null, P = null, T = null, B = null, vb = null, qb = null, qui = null, klein = null, kx = null, fl = 0;
   const HOLE = new Float32Array(NL * 4), DIM = [0, 0, 1, 1, 0];
-  let cuts = [];   // Aussparungen: Anfang und Ende in der Reihe der Stücke
+  let cuts = [], cutB = [];   // Aussparungen: Anfang und Ende in der Reihe der Stücke; cutB: die davon auch für den Bloom gelten
   const L = gfx.leucht = { offen: false, letzte: 0, flaeche: 0, aufloesung: 1 };   // letzte/flaeche: Stück und Fläche (in Spielfeldern) des letzten Bildes; aufloesung: Anteil (Qualitätsstufe)
 
   /* ---------- Farben und Einzelbilder ---------- */
@@ -147,7 +148,7 @@
     linie(x, y, x + dx, y + dy, b, farbe(col, a), 0);
   };
   L.loch = function (x, y, r, a) { if (geht && nl < NL) { const o = nl++ * 4; HOLE[o] = x; HOLE[o + 1] = y; HOLE[o + 2] = r; HOLE[o + 3] = a === undefined ? 1 : a; } };
-  L.aussparen = function (fn) { if (!geht) return; const a = n, s = L.stift(null); s.globalCompositeOperation = 'source-over'; fn(s); if (n > a) cuts.push(a, n); };
+  L.aussparen = function (fn, bloom) { if (!geht) return; const a = n, s = L.stift(null); s.globalCompositeOperation = 'source-over'; fn(s); if (n > a) { cuts.push(a, n); if (bloom) cutB.push(a, n); } };
   L.daempfen = function (x, y, r, a) { DIM[0] = (x + (V.sx || 0)) / W; DIM[1] = 1 - (y + (V.sy || 0)) / V.H; DIM[2] = W / r; DIM[3] = V.H / r; DIM[4] = a; };
   /* Was bisher gesammelt ist, gehört zum Hintergrund: Löcher sparen es nicht aus (sonst dunkle Höfe im Nebel). */
   L.grund = function () { if (geht) ng = n; };
@@ -238,10 +239,16 @@
   function feldTeil(v, d) { return Math.round(v * Math.min(2, V.scale) / d); }   // Bloom-Stufen: 1/4, 1/8, 1/16 des Bildes, höchstens von 2 Bildpunkten je Einheit
   function voll(z) { if (z) { g.bindFramebuffer(g.FRAMEBUFFER, z.f); g.viewport(0, 0, z.w, z.h); } else { g.bindFramebuffer(g.FRAMEBUFFER, null); g.viewport(0, 0, T.w, T.h); } g.drawArrays(g.TRIANGLE_STRIP, 0, 4); }
   function tex(i, t) { g.activeTexture(g.TEXTURE0 + i); g.bindTexture(g.TEXTURE_2D, t); }
+  function ecken() {
+    g.bindBuffer(g.ARRAY_BUFFER, vb);
+    for (let i = 0; i < 4; i++) g.enableVertexAttribArray(i);
+    g.vertexAttribPointer(0, 2, g.FLOAT, false, 28, 0); g.vertexAttribPointer(1, 2, g.FLOAT, false, 28, 8);
+    g.vertexAttribPointer(2, 4, g.UNSIGNED_BYTE, true, 28, 16); g.vertexAttribPointer(3, 2, g.FLOAT, false, 28, 20);
+  }
   L.fertig = function (feld, bloom) {
     L.flaeche = fl / (W * V.H); fl = 0;
     if (geht === null) bauen();
-    if (!geht || g.isContextLost()) { n = ng = nl = 0; hell = 0; cuts.length = 0; return false; }
+    if (!geht || g.isContextLost()) { n = ng = nl = 0; hell = 0; cuts.length = cutB.length = 0; return false; }
     groesse(feld);
     for (let i = 0; i < nl; i++) {
       const o = i * 4, x = HOLE[o], y = HOLE[o + 1], r = HOLE[o + 2], q = (n + i) * Z * 4, k = farbe('#ffffff', HOLE[o + 3]);
@@ -252,10 +259,7 @@
     g.bindFramebuffer(g.FRAMEBUFFER, z0.f); g.viewport(0, 0, z0.w, z0.h); g.clear(g.COLOR_BUFFER_BIT);
     if (n) {
       g.useProgram(P.s.pr); g.uniform4f(P.s.m, 2 / W, -2 / V.H, 2 * (V.sx || 0) / W - 1, 1 - 2 * (V.sy || 0) / V.H);
-      g.bindBuffer(g.ARRAY_BUFFER, vb); g.bufferSubData(g.ARRAY_BUFFER, 0, F.subarray(0, (n + nl) * Z * 4));
-      for (let i = 1; i < 4; i++) g.enableVertexAttribArray(i);
-      g.enableVertexAttribArray(0); g.vertexAttribPointer(0, 2, g.FLOAT, false, 28, 0); g.vertexAttribPointer(1, 2, g.FLOAT, false, 28, 8);
-      g.vertexAttribPointer(2, 4, g.UNSIGNED_BYTE, true, 28, 16); g.vertexAttribPointer(3, 2, g.FLOAT, false, 28, 20);
+      g.bindBuffer(g.ARRAY_BUFFER, vb); g.bufferSubData(g.ARRAY_BUFFER, 0, F.subarray(0, (n + nl) * Z * 4)); ecken();
       g.enable(g.BLEND);
       let ab0 = ng; const zug = function (bis, src) { if (bis > ab0) { g.blendFunc(src, g.ONE_MINUS_SRC_ALPHA); g.drawElements(g.TRIANGLES, (bis - ab0) * 6, g.UNSIGNED_SHORT, ab0 * 12); ab0 = bis; } };
       for (let i = 0; i < cuts.length; i += 2) { zug(cuts[i], g.ONE); zug(cuts[i + 1], g.ZERO); }
@@ -273,13 +277,22 @@
       tex(1, z0.t); g.useProgram(P.m.pr); voll(T.ziel[1]);
       g.useProgram(P.d.pr);
       for (let i = 2; i < 4; i++) { const q = T.ziel[i - 1]; tex(0, q.t); g.uniform2f(P.d.s, 0.5 / q.w, 0.5 / q.h); voll(T.ziel[i]); }
+      if (cutB.length) {   // über Gegnern unter Beschuss auch das Überstrahlen wegnehmen
+        g.useProgram(P.s.pr); ecken(); g.enable(g.BLEND); g.blendFunc(g.ZERO, g.ONE_MINUS_SRC_ALPHA);
+        for (let i = 2; i < 4; i++) {   // nur die weiten Stufen: der eigene enge Schein des Gegners bleibt
+          const q = T.ziel[i]; g.bindFramebuffer(g.FRAMEBUFFER, q.f); g.viewport(0, 0, q.w, q.h);
+          for (let j = 0; j < cutB.length; j += 2) g.drawElements(g.TRIANGLES, (cutB[j + 1] - cutB[j]) * 6, g.UNSIGNED_SHORT, cutB[j] * 12);
+        }
+        g.disable(g.BLEND); for (let i = 1; i < 4; i++) g.disableVertexAttribArray(i);
+        g.bindBuffer(g.ARRAY_BUFFER, qb); g.vertexAttribPointer(0, 2, g.FLOAT, false, 0, 0);
+      }
     }
     /* 3 auflegen */
     g.useProgram(P.e.pr); g.uniform1f(P.e.h, hell); g.uniform4f(P.e.o, DIM[0], DIM[1], DIM[2], DIM[3]); g.uniform1f(P.e.j, DIM[4]);
     g.uniform4f(P.e.w, bloom ? 0.5 : 0, 0.5, 0.45, 0); g.uniform2f(P.e.s, 0.5 / T.ziel[2].w, 0.5 / T.ziel[2].h);
     tex(0, z0.t); tex(1, T.ziel[1].t); tex(2, T.ziel[2].t); tex(3, T.ziel[3].t);
     voll(null);
-    L.letzte = n; n = ng = nl = 0; hell = 0; cuts.length = 0; DIM[4] = 0;
+    L.letzte = n; n = ng = nl = 0; hell = 0; cuts.length = cutB.length = 0; DIM[4] = 0;
     return true;
   };
 })();
