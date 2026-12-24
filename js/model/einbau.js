@@ -37,7 +37,7 @@
     steps.push({ kind: kind, before: before, after: state(), q: q && q.price ? q : null });
     if (steps.length > UNDO_MAX) steps.shift();
   }
-  /* Was ließe sich gerade zurücknehmen? 'craft' | 'install' | 'sell' | '' */
+  /* Was ließe sich gerade zurücknehmen? 'craft' | 'install' | 'sell' | 'drossel' | '' */
   SP.undoKind = function () {
     const x = steps[steps.length - 1];
     if (!x || x.after !== state()) return '';
@@ -53,6 +53,15 @@
     Object.keys(o[4]).forEach(function (id) { if (o[4][id]) s.ships[id].slots = o[4][id]; else delete s.ships[id].slots; });
     SP.commit();
     return { ok: true, kind: kind };
+  };
+
+  /* Feuerraten aller Fassungen auf einmal stellen: raten[i] gehört zu slots[i], null = unverändert (SP.drosselVorschlag). Kostenlos, ein Schritt für die Rücknahme. */
+  A.drosseln = function (raten) {
+    const s = SP.save, snap = state();
+    raten.forEach(function (r, i) { if (r !== null && s.slots[i]) SP.setRate(s.slots[i], r, i); });
+    if (state() === snap) return { ok: false, why: 'none' };
+    remember('drossel', snap); SP.commit();
+    return { ok: true };
   };
 
   /* ---------- Verkaufen ----------

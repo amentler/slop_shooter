@@ -8,6 +8,7 @@ Für alle, die gleichzeitig an diesem Repo arbeiten. Wer etwas beginnt oder absc
 |---|---|
 | Hitze-Regel: Feuerrate heizt stärker als die Waffenstufe | `js/data/balance.js` |
 | Münzen in Mission 7 bis 10 | `js/data/levels-more.js`, `js/data/levels-end.js` |
+| „Passend drosseln“ an der Hitzemarke, einmaliger Hinweis zur stärkeren Hitze (Zweig `ui-drosseln`) | `js/ui/hitze.js`, `js/ui/workshop.js`, `js/ui/station.js`, `js/model/einbau.js`, `js/model/save.js` |
 | Preis der Aegis, Attribute beim Kauf eines Schiffs | `js/data/ships.js`, `js/data/ships-more.js`, Kauf in `js/model/actions.js` |
 | Randgeschütze in Engen, wilde Eigenschaften ab Stufe 7 (fertig, wird eingebaut) | `js/game/druck.js`, `js/game/wild.js`, `js/model/wild.js`, `js/game/combat.js`, `js/gfx/fx.js`, `js/gfx/shots.js`, `js/gfx/enemy-art.js` |
 
