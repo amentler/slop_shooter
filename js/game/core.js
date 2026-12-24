@@ -392,6 +392,7 @@
       FX.mute(!fxAll && i < fxFrom);
 
       if (god) S.p.tx = W / 2 + Math.sin(S.t * 0.9) * 150;
+      if (god === 1 && !(S.p.flingT > 0) && S.p.y < V.H * 0.45) S.p.ty = V.H * 0.7;   // über den Boss geschleudert: zurücksteuern, wie es ein Spieler täte
       if (god === 1) S.p.inv = 1;
       if (god && i % 600 === 300) sys.useSkill();
       update(1 / 60);
