@@ -27,9 +27,9 @@
 
   /* ---------- Hilfen ---------- */
   function aimFrom(x, y) { return Math.atan2(G.S.p.y - y, G.S.p.x - x); }
-  /* Zielwinkel mit Vorhalt für ein Geschoss des Tempos sp (vor den Tempofaktoren): SP.FOE.vorhalt. k = Anteil davon. */
-  function leadFrom(x, y, sp, k) {
-    const S = G.S, p = S.p, q = (S.test ? 0 : SP.foe('vorhalt', S.idx)) * (k === undefined ? 1 : k);
+  /* Zielwinkel mit Vorhalt für ein Geschoss des Tempos sp (vor den Tempofaktoren): SP.FOE.vorhalt. k = Anteil davon; fest: k gilt selbst, unabhängig von der Mission. */
+  function leadFrom(x, y, sp, k, fest) {
+    const S = G.S, p = S.p, q = fest ? k : (S.test ? 0 : SP.foe('vorhalt', S.idx)) * (k === undefined ? 1 : k);
     if (!q || !(sp > 0)) return aimFrom(x, y);
     const dx = p.x - x, dy = p.y - y, t = q * Math.min(SP.FOE.vorhaltMax, Math.sqrt(dx * dx + dy * dy) / (sp * SP.ENEMY_SHOT_SPEED * SP.foe('tempo', S.idx)));
     return Math.atan2(Math.max(40, Math.min(V.H - V.bot, p.y + (p.avy || 0) * t)) - y, Math.max(10, Math.min(W - 10, p.x + (p.avx || 0) * t)) - x);

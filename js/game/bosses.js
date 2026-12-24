@@ -111,21 +111,21 @@
       sys.setHits(e, [[-90, 2, 24], [-58, 2, 28], [-24, 0, 28], [0, 6, 30], [24, 0, 28], [58, 2, 28], [90, 2, 24]]);
       if (enter(e, dt, 60, 126)) return;
       if (phase(e, [0.66, 0.33], e.hp / e.maxhp > 0.33 ? -86 : -58, 5)) { e.ports = e.main = 0; e.gap = undefined; e.mainOn = false; e.tur.forEach(function (q) { q.chg = 0; q.on = false; q.n = 0; }); }
-      const ph = e.phase;
+      const ph = e.phase, T = e.def.turm, B = e.def.wand;
       e.tur[0].dead = ph > 2;
       glide(e, W / 2 + Math.sin(e.w * 0.42) * 74, 126, dt);
       e.t1 -= dt; e.t2 -= dt; e.t3 -= dt;
       if (e.t1 <= 0) {   // Turmsalve: Phase 1 abwechselnd, Phase 2 beide, Phase 3 nur noch rechts, dafür öfter
-        e.t1 = ab(e, ph === 3 ? 1.9 : 2.3, 0.6); e.side ^= 1;
+        e.t1 = ab(e, ph === 3 ? T.wut : T.takt, 0.6); e.side ^= 1;
         e.tur.forEach(function (q, i) { if (!q.dead && (ph !== 1 || i === e.side)) q.on = true; });
       }
       e.tur.forEach(function (q, i) {
         if (q.dead) { q.chg = 0; return; }
         const x = e.x + (i ? 58 : -58) * Z, y = e.y + 2 * Z;
         q.kick = Math.max(0, q.kick - 6 * dt);
-        if (q.chg < 0.6 && !q.n) q.a = cap(sys.turn(q.a, toP(x, y), 1.7 * dt), DOWN - 1.15, DOWN + 1.15);
-        if (q.on) { q.chg += dt / an(e, 0.6); if (q.chg >= 1) { q.on = false; q.chg = 0; q.n = ph === 3 ? 4 : 3; q.nt = 0; } }
-        if (q.n > 0) { q.nt -= dt; if (q.nt <= 0) { q.nt = 0.16; q.n--; q.kick = 1; sys.salvo(e.arms[0].w, x + Math.cos(q.a) * 36 * Z, y + Math.sin(q.a) * 36 * Z, q.a, { n: 2 + (q.n === 0 && ph > 1 ? 1 : 0), arc: 0.16 + 0.1 * ph, sp: 185 }); } }
+        if (q.chg < 0.6 && !q.n) q.a = cap(sys.turn(q.a, T.vorhalt ? sys.leadFrom(x, y, T.tempo, T.vorhalt, true) : toP(x, y), 1.7 * dt), DOWN - 1.15, DOWN + 1.15);
+        if (q.on) { q.chg += dt / an(e, 0.6); if (q.chg >= 1) { q.on = false; q.chg = 0; q.n = T.n + (ph === 3 ? 1 : 0); q.nt = 0; } }
+        if (q.n > 0) { q.nt -= dt; if (q.nt <= 0) { q.nt = 0.16; q.n--; q.kick = 1; sys.salvo(e.arms[0].w, x + Math.cos(q.a) * 36 * Z, y + Math.sin(q.a) * 36 * Z, q.a, { n: T.breite + (q.n === 0 && ph > 1 ? 1 : 0), arc: 0.16 + 0.1 * ph, sp: T.tempo }); } }
       });
       if (e.t2 <= 0 && e.gap === undefined) { e.gap = Math.floor(SP.rng() * 9); e.ports = 0.001; }
       if (e.ports > 0) {   // Breitseite: Pforten glühen auf, Lücke = zwei dunkle Pforten
@@ -134,10 +134,10 @@
           for (let r = 0; r < 2; r++) for (let i = 0; i < 10; i++) {
             if (i === e.gap || i === e.gap + 1) continue;
             const k = i < 5 ? i - 5 : i - 4, off = (k < 0 ? -1 : 1) * (29 + (Math.abs(k) - 1) * 14);
-            sys.eShot(e.x + off * Z, e.y + (26 - r * 16) * Z, DOWN - off * 0.0022, 165, { color: '#ffb03d', look: 'schwer', dmg: 14, hit: { push: 0.8 } });
+            sys.eShot(e.x + off * Z, e.y + (26 - r * 16) * Z, DOWN - off * 0.0022, B.tempo, { color: '#ffb03d', look: 'schwer', dmg: B.dmg, hit: { push: 0.8 } });
           }
-          for (const off of [-11, 11]) if (e.gap !== 4) sys.eShot(e.x + off * Z, e.y + 34 * Z, DOWN, 165, { color: '#ffb03d', look: 'schwer', dmg: 14, hit: { push: 0.8 } });
-          e.ports = 0; e.gap = undefined; e.t2 = ph === 1 ? 6 : 5; G.S.shake = Math.max(G.S.shake, 5);
+          for (const off of [-11, 11]) if (e.gap !== 4) sys.eShot(e.x + off * Z, e.y + 34 * Z, DOWN, B.tempo, { color: '#ffb03d', look: 'schwer', dmg: B.dmg, hit: { push: 0.8 } });
+          e.ports = 0; e.gap = undefined; e.t2 = ph === 1 ? B.takt : B.wut; G.S.shake = Math.max(G.S.shake, 5);
         }
       }
       if (ph > 1 && e.t3 <= 0) { e.t3 = ab(e, ph === 3 ? 4.6 : 6, 0.8); e.mainOn = true; }

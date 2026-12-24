@@ -67,7 +67,7 @@
       '<p class="sz-frage">Wie war es insgesamt?</p><div class="sz-u">' + Object.keys(Z.URTEILE).map(function (u) { return knopf('szUrteil', u, Z.URTEILE[u], x.urteil === u, u); }).join('') + '</div><p class="dim" id="sz-dank" role="status"></p>' +
       Object.keys(F.FRAGEN).map(function (k) { return '<div class="sz-t"><span>' + F.FRAGEN[k] + '</span>' + Object.keys(F.URTEILE[k]).map(function (u) { return knopf('szEinzel', k + '|' + u, F.URTEILE[k][u], E[k] === u, ''); }).join('') + '</div>'; }).join('') +
       '<textarea id="sz-notiz" maxlength="' + Z.NOTIZ + '" placeholder="Notiz (tippen oder diktieren)" aria-label="Notiz zum Flug">' + esc(x.notiz || '') + '</textarea>' + (D ? FB.mehr(D) : '') +
-      (weiter ? btn('szWeiter', '', 'Nächste Etappe', 'pri') : '') + (n ? '<button class="btn" id="sz-next" data-act="szNaechstes">Nächstes: Mission ' + (n.m + 1) + ' ' + n.art + '</button>' : '') + btn('retry', '', 'Noch einmal', weiter ? '' : 'pri') + btn('quit', '', 'Zur Liste') + '</div>';
+      (weiter ? btn('szWeiter', '', 'Nächste Etappe', 'pri') : '') + (n ? '<button class="btn" id="sz-next" data-act="szNaechstes">Nächstes: ' + (n.karte ? esc(n.name) : 'Mission ' + (n.m + 1) + ' ' + n.art) + '</button>' : '') + btn('retry', '', 'Noch einmal', weiter ? '' : 'pri') + btn('quit', '', 'Zur Liste') + '</div>';
     const f = $('sz-notiz');
     f.addEventListener('input', function () { f.dataset.neu = 1; clearTimeout(notizT); notizT = setTimeout(notieren, 600); });
     f.addEventListener('change', notieren); f.addEventListener('contextmenu', function (e) { e.stopPropagation(); });   // das Spiel sperrt sonst das Menü zum Einfügen
@@ -82,7 +82,7 @@
     notieren(); const war = Z.an();
     if (war && SP.game.S) SP.game.stop();   // Verlassen mitten im Flug: Der Abbruch zählt noch zum Szenario
     Z.ende();
-    if (war && v === 'pruefstand') P.zurueck();   // die eigene Zusammenstellung statt der geliehenen
+    if ((war || UI.view() === 'szenarien') && v === 'pruefstand') P.zurueck();   // die eigene Zusammenstellung statt der geliehenen
     zeig(v);
   };
 })();

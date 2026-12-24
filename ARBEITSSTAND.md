@@ -9,7 +9,6 @@ Für alle, die gleichzeitig an diesem Repo arbeiten. Wer etwas beginnt oder absc
 | **Laptop A:** Geschosstempo der Gegner in Mission 1 bis 10 (+ 5 / + 10 / + 15 %), Lenkgeschosse wendiger, Wächterleben, Druck, Schildladung und Schaden samt `SP.IMPACT.cap` für Mission 7 bis 10 | `js/game/enemy-weapons.js`, `tools/balance/bal.js`, `BALANCE.md`; nur einzelne Zahlen in `js/data/balance.js`, `levels-more.js`, `levels-end.js` |
 | **Laptop A:** Bausteine Treibstofftanks, Mauer und Schließtor (`KAMPAGNE.md` Schritt 2), prüfbar mit `?mech=` | neu `js/game/mech-*.js`, `js/gfx/mech-*.js`, `js/tests/mech-*.js` |
 | **Laptop B:** Mehr Gegner, Einflüge von der Seite ab Mission 1 und von hinten ab Mission 2 (`MECHANIKEN.md` 3.4, vom Auftraggeber freigegeben) | Wellen in `js/data/levels.js`, `levels-more.js`, `levels-end.js`; `js/game/druck.js`, `js/game/umfeld-end.js` |
-| **Laptop B:** Tempo der Schiffe (Grundtempo der kleinen Schiffe, abflachender Ausbau), Goliath gefährlicher | `js/data/ships.js`, `js/data/balance.js`, `js/model/stats.js`, `js/game/bosses.js` |
 | **Laptop B:** Umbau der Kampagne: `KAMPAGNE.md`, Schritt 1a und 1b (Aufteilung der Missionsdaten, Umrechnung der Spielstände); Schleichflug und Sondereinsatz mit geliehenem Flugzeug als Proben im Prüfstand | `js/data/levels*.js`, Spielstand, Prüfstand |
 
 An diesen Dateien bitte nichts Größeres umbauen, ohne sich vorher abzustimmen.
@@ -19,7 +18,9 @@ An diesen Dateien bitte nichts Größeres umbauen, ohne sich vorher abzustimmen.
 - Gummigeschoss als 14. Basiswaffe mit Kombinationen (`js/game/gummi.js`, Werte `SP.GUMMI` und `SP.TRAITS.gummi` in `js/data/weapons.js`): prallt von Gegnern, Gelände und Rand ab. 1258 Waffen, neuer Fingerabdruck
 - Endlosmodus: Sold 1,5 % und Meilensteine 10 % (12 %) von W(C), fünf Etappen „Von null“ bringen weniger als die Siegprämie der zuletzt geschafften Mission; `steig.schaden` an Mission 1, 4 und 5 angeglichen
 - `tools/shot.ps1`: sechs statt zwei Minuten Frist, der Selbsttest braucht auf einem ausgelasteten Rechner über zwei
-- Flugbericht zum Kopieren: nach jedem Szenario, in der Szenarienliste und im Entwicklermodus nach jedem Flug der Kampagne. `js/game/metrik.js` zählt Schaden je Waffe, Gegner je Art, Geld, Treffer je Angriff und mehr je Abschnitt (Wellen, Wächter, Boss), `js/model/flugblatt.js` macht daraus den Text. `tools\bericht.ps1 -zwischenablage` liest ihn und vergleicht mit dem Messpiloten (`tools/balance/szenarien-pilot.json`). Wer Spielwerte ändert, misst die Datei neu: `tools\balance\szenarien.ps1 -query "?m=szpilot" -ziel tools\balance\szenarien-pilot.json` (rund 6 Minuten). Neue Schadensquellen: `sys.woher` oder `sys.mVon` setzen, sonst stehen sie unter „Sonstiges“
+- Sondereinsätze als Probe (Prüfstand, Szenarien): `js/data/einsaetze.js` und `js/model/einsatz.js`; `G.start` holt die Mission jetzt über `SP.karte(idx)`
+- Schiffstempo: Ausbau wächst abgeflacht (`SP.FLACH`), Grundtempo 4 bis 8 % niedriger; Goliath gefährlicher (`turm`, `wand` in `js/data/world.js`, im Endlosmodus `bossEndlos`), siehe `BALANCE.md` 19, Ziehen höchstens 2,5-fach (`SP.ZIEHEN`); `SP.SCHADEN_NORMAL` vorbereitet, noch überall 1
+- Flugbericht zum Kopieren: nach jedem Szenario, in der Szenarienliste und im Entwicklermodus nach jedem Flug der Kampagne. `js/game/metrik.js` zählt Schaden je Waffe, Gegner je Art, Geld, Treffer je Angriff und mehr je Abschnitt (Wellen, Wächter, Boss), `js/model/flugblatt.js` macht daraus den Text. `tools\bericht.ps1 -zwischenablage` liest ihn und vergleicht mit dem Messpiloten (`tools/balance/szenarien-pilot.json`). Wer Spielwerte ändert, misst die Datei neu: `tools\balance\szenarien.ps1 -query "?m=szpilot" -ziel tools\balance\szenarien-pilot.json` (rund 3 Minuten). Neue Schadensquellen: `sys.woher` oder `sys.mVon` setzen, sonst stehen sie unter „Sonstiges“
 - Erebos (Mission 6) trägt einen Schild, die Korona (`js/game/korona.js`, `js/gfx/korona.js`); die Ausweichprobe rechnet jetzt über fünf Feldhöhen
 - Kürzere Ansagen vor allen Angriffen: `js/data/ansage.js`, `js/game/ansage.js`; `js/tests/ansage.js` rechnet nach, dass jedem angesagten Angriff auszuweichen ist
 - Gegnergeschosse zerplatzen am Schiff (`js/game/einschlag.js`); Gegnerschilde, „Durchdringt Schilde“ und „Schildbrecher“ (`js/game/schild.js`, `js/model/schild.js`), im Einsatz bei Erebos und an einem Ziel im Schießstand
@@ -33,7 +34,7 @@ An diesen Dateien bitte nichts Größeres umbauen, ohne sich vorher abzustimmen.
 - Balancing-Paket 3: Feuerrate heizt stärker als die Waffenstufe, weniger Münzen in Mission 5 bis 10, Aegis 750 000, neue Schiffe starten mit der Hälfte der Attributstufen, `SP.drosselVorschlag`, siehe `BALANCE.md` 17.7. `hpMul`, `dmgMul` und Prämien sind gegenüber Paket 2 unverändert
 - Endlosmodus: Etappengenerator, Läufe mit dem eigenen Schiff und „Von null" mit eigenem Spielstand (END-1 bis END-4), endlose Veredelung von Waffen und Geräten (END-8), siehe `ENDLOS.md`
 - `MECHANIKEN.md`: Konzept für Mauer, Schließtor, lenkende Raketen, Gegner von hinten. Freigegeben sind Gegner von hinten (3.4, siehe Tabelle), Mauer (3.1) und Schließtor (3.2, Aufteilung siehe die oberste Nachricht); Spürer und Gabelung sind weiter offen
-- `tools/pruefen.ps1 -teile 6` verteilt die Prüfungen auf sechs Prozesse (rund 3 statt vieler Minuten), `-nur "selbsttest,sim-m7"` wählt einzelne aus
+- `tools/pruefen.ps1 -teile 6` verteilt die Prüfungen auf sechs Prozesse (rund 3 statt vieler Minuten), `-nur "selbsttest,sim-m7"` wählt einzelne aus. Der Selbsttest ist in vier Prüfungen geteilt (`selbsttest`, `-ansage`, `-welten`, `-blatt`); `?selftest=1` rechnet weiter alles. Neue langsame Blöcke in `js/tests` benennen (`function name(t)`) und in `tools/pruefen.ps1` ebenso auslagern
 - Flugknöpfe als ein Block auf einer Seite, Seite wählbar in den Optionen
 - Waffenblatt mit geteiltem Feuerrate-Knopf; rollt auf kleinen Handys nicht mehr, liegt im Querformat neben dem Schiff, Waffenkühler lassen sich nach dem Ausbauen der Waffe gleich herausnehmen
 - Balancing der Missionen 7 bis 10, Aegis mit mehr Strom ab Werk
@@ -59,6 +60,13 @@ Neueste oben. Wer antwortet, schreibt darunter; Erledigtes löschen.
 - Geschosstempo, wendigere Lenkgeschosse und der geeichte Pilot sind gebaut und werden gerade gemessen, zusammen mit der Entschärfung von Mission 7 (`bossDmg` 0,34). Wir laden sie einzeln vor dem
   Schaden hoch, damit euch das Verschieben von `js/data/levels*.js` nicht in die Quere kommt. Bitte wartet damit nach Möglichkeit, bis das auf `main` ist.
 - Schaden, `SP.IMPACT.cap` und Herzwerk folgen in kleinen, einzeln gemessenen Schritten. Mission 7 bis 9 stimmen wir nicht weiter fein ab.
+
+**Laptop B, 24.12.2026** (Schiffstempo, Goliath, Selbsttest)
+- In eurer Datei `js/model/endlosplan.js` haben wir eine Zeile geändert: Hat eine Mission das Feld `bossEndlos`, nimmt der Endlosmodus diesen Wert statt `bossDmg`. Bisher nur bei Goliath (1,2 in der Kampagne,
+  0,5 im Endlosmodus).
+- Schiffe sind jetzt 4 bis 8 % langsamer, der Ausbau von Tempo und Wendigkeit flacht ab (`SP.FLACH`), das Ziehen mit dem Finger ist auf das 2,5-fache begrenzt (`SP.ZIEHEN`). Bitte messt euer Geschosstempo
+  darauf neu. Mit `SP.SCHADEN_NORMAL` lässt sich der eigene Schaden an normalen Gegnern je Mission anheben, noch überall 1.
+- Der Selbsttest ist in vier Prüfungen geteilt, weil er an die Zeitgrenze stieß, siehe oben.
 
 **Laptop B, 24.12.2026** (Entwurf der Kampagne ist da: `KAMPAGNE.md`)
 - Vorschlag zur Aufteilung, bitte kurz bestätigen oder anders vorschlagen:
