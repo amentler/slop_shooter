@@ -74,7 +74,7 @@
     if (ph === 1) {   // Dreiersalve mit Vorhalt
       e.maul = e.burst > 0 ? 1 : cap(1 - e.t1 / 0.7, 0, 1);
       if (e.t1 <= 0) { e.t1 = 1.75; const m = maul(); e.ziel = sys.vorhalt(m[0], m[1], 190); e.burst = 3; e.bt = 0; }
-      Q.burst(e, dt, 0.13, function (i) { const m = maul(); for (let k = -1; k <= 1; k += 2) sys.salvo(e.arms[0].w, m[0], m[1], e.ziel + k * (0.05 + 0.04 * i), { n: 1, sp: 172, r: 5 }); });
+      Q.burst(e, dt, 0.13, function (i) { const m = maul(); for (let k = -1; k <= 1; k += 2) sys.salvo(e.arms[0].w, m[0], m[1], e.ziel + k * (0.05 + 0.04 * i), { n: 1, sp: 190, r: 5 }); });
     } else {
       if (!e.peitsche && e.t1 <= 0) { e.peitsche = { t: 0, x: cap(p.x + rand(-1, 1) * 120, 60, W - 60), y: cap(p.y, H * 0.6, H - V.bot) }; spalt(e, maul, e.peitsche.x, e.peitsche.y, D.gasse, 0.95); }
       if (e.peitsche) {
@@ -138,11 +138,11 @@
     e.lade = Math.max(0, e.lade - 2 * dt);
     if (ph === 1 || ph === 5) {
       const strahlt = ph === 1 || e.zahl % 2 === 1;
-      if (schlag) { if (strahlt) zeiger(e, ph === 1 ? 2.3 : Math.min(1.7, m.per - 1.45), (ph === 1 ? e.zahl : e.zahl >> 1) % 2 ? 1 : -1); else kreis(e, 26, 100); e.t1 = 1.6; if (ph === 5) m.per = Math.max(2.8, m.per - 0.3); }
-      if (e.t1 <= 0) { e.t1 = ph === 1 ? 1.4 : 1.9; const q = von(); sys.salvo(e.arms[1].w, q[0], q[1], toP(q[0], q[1]), { n: ph === 1 ? 5 : 3, arc: ph === 1 ? 1.1 : 0.5, sp: 118, r: 5.5 }); }
+      if (schlag) { if (strahlt) zeiger(e, ph === 1 ? 2.3 : Math.min(1.7, m.per - 1.45), (ph === 1 ? e.zahl : e.zahl >> 1) % 2 ? 1 : -1); else kreis(e, 26, 116); e.t1 = 1.6; if (ph === 5) m.per = Math.max(2.8, m.per - 0.3); }
+      if (e.t1 <= 0) { e.t1 = ph === 1 ? 1.4 : 1.9; const q = von(); sys.salvo(e.arms[1].w, q[0], q[1], toP(q[0], q[1]), { n: ph === 1 ? 5 : 3, arc: ph === 1 ? 1.1 : 0.5, sp: 138, r: 5.5 }); }
     } else if (ph === 2) {
       if (schlag) { S.halt = D.halt; SP.audio.play('reflect', { vol: 0.5, k: 0.6 }); FX.ring(e.x, e.y, 300, '#ffffff', 0.5); }
-      if (!(S.halt > 0) && !e.ring && e.t1 <= 0 && m.t > 1) { kreis(e, 24, 104); e.t1 = 1.75; }
+      if (!(S.halt > 0) && !e.ring && e.t1 <= 0 && m.t > 1) { kreis(e, 24, 118); e.t1 = 1.75; }
       if (!(S.halt > 0) && e.t2 <= 0) { e.t2 = 2.6; const q = von(), a = sys.vorhalt(q[0], q[1], 150); sys.salvo(e.arms[1].w, q[0], q[1], a, { n: 3, arc: 0.32, sp: 140, r: 5.5 }); }
     } else if (ph === 3) {
       if (schlag && e.zahl % 2 === 1) {
@@ -151,7 +151,7 @@
         else if (w === 'sturm') { const a = SP.rng() < 0.5; G.TER.sturm.start({ warn: 2.4, dur: 1.2, schilde: a ? [0.2, 0.7] : [0.3, 0.8] }); S.ter.forEach(function (b) { if (b.kind === 'sturm' || b.kind === 'schild') b.frei = true; }); }
         else { sys.spur(cap(p.x, 26, W - 26), 'drone', e); sys.biss(0.27).frei = true; }
       }
-      if (e.t1 <= 0 && !S.ter.some(function (b) { return b.kind === 'sturm'; })) { e.t1 = 1.7; const q = von(); sys.salvo(e.arms[1].w, q[0], q[1], sys.vorhalt(q[0], q[1], 140), { n: 5, arc: 1.3, sp: 122, r: 5.5 }); }
+      if (e.t1 <= 0 && !S.ter.some(function (b) { return b.kind === 'sturm'; })) { e.t1 = 1.7; const q = von(); sys.salvo(e.arms[1].w, q[0], q[1], sys.vorhalt(q[0], q[1], 140), { n: 5, arc: 1.3, sp: 142, r: 5.5 }); }
     } else {
       if (!e.wand && m.t < 0.95) { e.wand = { x: PENDEL[(e.zahl + 1) % 4] * W, y: cap(p.y, V.H * 0.6, V.H - V.bot) }; spalt(e, von, e.wand.x, e.wand.y, D.gasse, 0.95); }
       if (e.wand) e.lade = 1 - Math.min(0.95, m.t) / 0.95;

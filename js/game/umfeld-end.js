@@ -55,7 +55,7 @@
       if (b.t < b.warn) return;
       if (!b.zu) { b.zu = true; S.shake = Math.max(S.shake, 8); SP.audio.play('boomBig', { vol: 0.6 }); }
       if (b.t > b.warn + T.biss.dur) { if (b.t > b.warn + T.biss.dur + 0.5) b.dead = true; return; }
-      if (!b.traf && S.p.y > b.y + 6) { b.traf = true; sys.hurt(T.biss.dmg * S.L.dmgMul); }
+      if (!b.traf && S.p.y > b.y + 6) { b.traf = true; S.wer = 'Biss'; sys.hurt(T.biss.dmg * S.L.dmgMul); }
     }
   };
 
