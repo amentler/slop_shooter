@@ -738,6 +738,7 @@ Aufteilung für Handy, Tablet und PC sowie die weitere Bedienung: `WERKSTATT.md`
 - [A] Im Flug droppen Münzen. Eingesammeltes bleibt auch nach einem Scheitern erhalten.
 - [A] Im Flug gibt es vorerst 10 % weniger Münzgeld. Gebaut [V]: Jeder sechste Abschuss eines kleinen oder mittleren Gegners lässt nur eine kleine Münze fallen, Bosse bringen 10 % weniger.
 - [A] Nach jedem Flug gibt es viel Geld. Richtwerte: rund 10 000 auch im gescheiterten ersten Flug, rund 5 Mio für die Maximalausstattung, 7 bis 10 Mio über die ganze Kampagne. [V] Mit 1,5 Versuchen je Mission sind es entworfen 6 bis 7 Mio.
+- [A] Rückmeldung vom 24.12.2026: Die Aegis war zu schnell voll ausgebaut. Ab Mission 5 gibt es rund 20 % weniger Credits; die Summe über die Kampagne sinkt entsprechend.
 - [A] Die meisten Waffen sind viel billiger als in der ersten Preisliste. Nach der ersten Runde sind eine Superwaffe und einige Upgrades bezahlbar.
 - Gebaut: Die Kanone, ohne die es keine Superwaffe gibt, ist von Anfang an kaufbar.
 - [V] Geräte, für die ein Schiff keine Fassung mehr hat, werden beim Laden einmalig zum heutigen Preis samt Aufwertungen erstattet; das Menü weist darauf hin.
