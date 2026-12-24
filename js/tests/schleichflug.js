@@ -1,50 +1,64 @@
-/* Selbsttest des Schleichflugs (js/game/schleichflug.js, js/ui/schleichflug.js): Mit Licht und ohne Schuss tut kein Koloss etwas, ein Schuss
+/* Selbsttest des Schleichflugs (js/game/schleichflug.js, js/ui/schleichflug.js): Wer ruhig fliegt, weckt niemanden, Hast und Rempler stören, ein Schuss
    weckt, Stille besänftigt, ganz ohne Waffe kommt man durch, und die Probe rührt den Spielstand nicht an. */
 (function () {
   'use strict';
   const SP = window.SP;
-  (SP.selftests = SP.selftests || []).push(function (t) {
+  (SP.selftests = SP.selftests || []).push(function schleichflug(t) {
     const ok = t.ok, tap = t.tap, G = SP.game, sys = G.sys, K = SP.KOLOSS, V = SP.gfx.view, UI = SP.ui, P = SP.pruefstand, A = UI.actions, L0 = SP.SCHLEICH, keep = SP.exportSave(), ro = SP.saveReadonly, W = V.W;
     const waffen = function (l) { SP.save.slots = SP.save.slots.map(function (x, i) { return l[i] || null; }); };
     const start = function (l, L) { SP.resetSave(); waffen(l); G.schleich(L); return G.dev(); };
     const leer = function (l) { return start(l, Object.assign({}, L0, { herde: [] })); };
     const lauf = function (D, s, f) { for (let i = 0; i < s * 60 && !D.S.ended; i++) { if (f) f(D.S); D.update(1 / 60); } };
 
-    /* Durchflug: weg(S) setzt das Ziel; Nadeln weicht der Flug aus, Riesen nicht. Gemessen wird jeder Verlust außerhalb der Nadeln. */
-    const hin = function (S, frei) {
+    /* Vorsichtiger Durchflug: weicht Nadeln und Riesen aus, sieht aber nur bis weit voraus und fliegt ruhig (höchstens schritt je Ziel).
+       Gemessen wird jeder Verlust, jede Unruhe und jedes gegnerische Geschoss. */
+    const hin = function (S, weit, schritt) {
       const p = S.p; let x = 200, best = 1e9;
-      for (let q = 24; q <= W - 24; q += 16) {
+      for (let q = 24; q <= W - 24; q += 8) {
         let c = Math.abs(q - 200) * 0.05 + Math.abs(q - p.x) * 0.12;
-        for (const b of S.ter) if (b.kind === 'nadel' && b.y < p.y + 60 && b.y > p.y - 330) { const d = Math.abs(q - b.x) - b.r - 16; if (d < 0) c += 60 - d * 3 + (b.y > p.y - 170 ? 200 : 0); }
-        if (frei) for (const e of S.enemies) if (e.y < p.y + 80 && e.y > p.y - 380) { const d = Math.abs(q - e.x) - (e.art === 'zieher' ? 80 : 66) - 14; if (d < 0) c += 40 - d * 2 + (e.y > p.y - 220 ? 120 : 0); }
+        for (const b of S.ter) if (b.kind === 'nadel' && b.y < p.y + 60 && b.y + b.r > p.y - weit) { const d = Math.abs(q - b.x) - b.r - 16; if (d < 0) c += 60 - d * 3 + (b.y > p.y - 170 ? 200 : 0); }
+        for (const e of S.enemies) if (e.art !== 'alte' && e.y < p.y + 80 && e.y + e.r > p.y - weit) { const d = Math.abs(q - e.x - e.vx * 1.2) - (e.art === 'zieher' ? 80 : 60) - 14; if (d < 0) c += 40 - d * 2 + (e.y > p.y - 220 ? 120 : 0); }
         if (c < best) { best = c; x = q; }
       }
-      p.keyMode = false; p.tx = x; p.ty = V.H - V.bot - 90;
+      p.keyMode = false; p.tx = p.x + Math.max(-schritt, Math.min(schritt, x - p.x)); p.ty = V.H - V.bot - 90;
     };
-    const flug = function (l, frei, hoch) {
+    const flug = function (l, weit, hoch) {
       const D = start(l), S = D.S, r = { t: 0, koloss: 0, wach: 0, reiz: 0, win: false, voll: S.st.hull + S.maxShield, rest: 1 }; const alt = sys.hurt;
       if (hoch) V.H = hoch;
-      lauf(D, 170, function (S) { if (S.over) return; hin(S, frei); r.t = S.t; r.rest = Math.min(r.rest, (S.p.hull + S.p.shield) / r.voll); S.enemies.forEach(function (e) { if (e.wach) r.wach++; r.reiz = Math.max(r.reiz, e.reiz); }); if (S.eb.length || S.ebeams.length || S.efronts.length) r.koloss++; });
-      r.win = S.over === 'win'; r.waffen = S.weapons.length; r.schuss = S.pb.length; sys.hurt = alt; G.stop(); return r;
+      lauf(D, 120, function (S) { if (S.over) return; hin(S, weit, 13); r.t = S.t; r.rest = Math.min(r.rest, (S.p.hull + S.p.shield) / r.voll); S.enemies.forEach(function (e) { if (e.wach) r.wach++; r.reiz = Math.max(r.reiz, e.reiz); }); if (S.eb.length || S.ebeams.length || S.efronts.length) r.koloss++; });
+      r.win = S.over === 'win'; r.waffen = S.weapons.length; r.friede = S.schl.friede || 0; sys.hurt = alt; G.stop(); return r;
     };
-    const ohneNadel = function (h) { return Object.assign({}, L0, { herde: L0.herde.filter(function (q) { return q[1] !== 'nadel'; }).concat(h || []) }); };
+    const zeig = function (r) { return r.t.toFixed(0) + ' s, Rest ' + r.rest.toFixed(2) + ', Unruhe ' + r.reiz.toFixed(2); };
 
-    /* Mit Licht: mitten hindurch, ohne auf die Riesen zu achten */
-    let D = start(['licht:1'], ohneNadel()), S = D.S; const voll = S.p.hull + S.p.shield; let min = voll, wach = 0, reiz = 0;
-    lauf(D, 150, function (S) { if (!S.over) { S.p.keyMode = false; S.p.tx = 200 + 170 * Math.sin(S.t * 0.7); S.p.ty = V.H * 0.55 + V.H * 0.3 * Math.sin(S.t * 0.37); } min = Math.min(min, S.p.hull + S.p.shield); S.enemies.forEach(function (e) { if (e.wach) wach++; reiz = Math.max(reiz, e.reiz); }); });
-    ok('Y Schleichflug: mit Licht und ohne Schuss tun die Riesen nie etwas, auch wer kreuz und quer durch sie fliegt', S.over === 'win' && min === voll && !wach && !reiz); const tl = S.t; G.stop();
-    const l1 = flug(['licht:1'], false), l2 = flug(['licht:1'], false, 600), l3 = flug([], true), l4 = flug([], true, 600);
-    ok('Y mit Licht in 90 bis 125 s hindurch, ohne Kratzer (' + l1.t.toFixed(0) + ' und ' + l2.t.toFixed(0) + ' s, Rest ' + l1.rest.toFixed(2) + ' / ' + l2.rest.toFixed(2) + ')', l1.win && l2.win && l1.t > 85 && l1.t < 125 && l1.rest > 0.6 && l2.rest > 0.6 && !l1.koloss);
-    ok('Y ganz ohne Waffe geht es auch, nur langsamer: das Schiff bleibt leer (' + l3.t.toFixed(0) + ' und ' + l4.t.toFixed(0) + ' s, Rest ' + l3.rest.toFixed(2) + ' / ' + l4.rest.toFixed(2) + ')', l3.win && l4.win && l3.waffen === 0 && l3.t > l1.t && !l3.koloss);
+    let D, S;
+    const lw = K.sicht * 1.1, l1 = flug(['licht:1'], lw), l2 = flug(['licht:1'], lw, 600), l3 = flug([], 130), l4 = flug([], 130, 600);
+    ok('Y mit Licht und ruhiger Hand in 50 bis 65 s hindurch, ohne jemanden zu wecken (' + zeig(l1) + ' / ' + zeig(l2) + ')', [l1, l2].every(function (r) { return r.win && r.t > 48 && r.t < 65 && r.rest > 0.6 && !r.wach && !r.koloss && r.friede === L0.friede; }));
+    ok('Y ganz ohne Waffe und Licht geht es auch, nur langsamer (' + zeig(l3) + ' / ' + zeig(l4) + ')', l3.win && l4.win && l3.waffen === 0 && l3.t > l1.t && l3.t < 75);
 
+    /* Hast und Rempler: Nur die eigene Bewegung entscheidet */
+    const neben = function (l, tempo, s) { const D = leer(l), S = D.S, e = sys.kolossRein('schlaefer', 200, 300, 0, 0); let r = 0; S.p.x = S.p.tx = 200; S.p.y = S.p.ty = 395; lauf(D, s, function (S) { const p = S.p; p.keyMode = false; e.aus = 0; e.x = 200; p.tx = p.x + (Math.floor(S.t / 0.6) % 2 ? -1 : 1) * tempo * 0.1; p.ty = 395; r = Math.max(r, e.reiz); }); const w = e.wach; G.stop(); return [r, w]; };
+    const h1 = neben(['licht:1'], 120, 4), h2 = neben(['licht:1'], 480, 1.2), h3 = neben([], 480, 1.2), h4 = neben([], 480, 6);
+    ok('Y langsam neben einem Riesen stört nicht, Hast schon, im Dunkeln mehr, und lange genug weckt sie [' + [h1, h2, h3, h4].map(function (x) { return x[0].toFixed(2); }).join(' / ') + ']', h1[0] === 0 && h2[0] > 0.02 && h3[0] > h2[0] * 1.3 && !h2[1] && h4[1]);
+    const druck = function (l) { const D = leer(l), S = D.S, e = sys.kolossRein('schlaefer', 200, 300, 0, 0); let n = 0, vor = 0, w = false; lauf(D, 12, function (S) { const p = S.p; e.aus = 0; e.x = 200; w = w || e.wach; if (w) return; if (e.reiz > vor + 0.2) n++; vor = e.reiz; p.keyMode = false; p.x = p.tx = 200; p.y = p.ty = 345; p.vx = p.vy = 0; }); G.stop(); return w ? n + 1 : 0; };   // die weckende Berührung zählt mit
+    const d1 = druck(['licht:1']), d2 = druck([]);
+    ok('Y Rempler wecken nach mehreren Berührungen, im Dunkeln früher (' + d1 + ' gegen ' + d2 + ')', d1 >= 3 && d2 >= 2 && d2 < d1);
+
+    /* Finsternis: außerhalb des Ausschnitts fast nichts, Wache immer */
+    D = leer(['licht:1']); S = D.S; const f0 = S.schl.weite; lauf(D, 2); const f1a = S.schl.weite, mk = SP.gfx.dunkelheit.maske().getContext('2d'), px = function (x, y) { return mk.getImageData(x, y, 1, 1).data[3] / 255; };
+    const zu = sys.kolossRein('schlaefer', 80, 80, 0, 0); let hellste = 0; for (let i = 0; i < 200; i++) hellste = Math.max(hellste, SP.gfx.dunkelheit.sichtbar(S, zu, i * 0.05)); zu.wut = 1; const wachH = SP.gfx.dunkelheit.sichtbar(S, zu, 0); G.stop();
+    ok('Y Licht öffnet einen Ausschnitt, kleiner als das Feld; außerhalb ist es dunkel, Wache leuchten trotzdem', f0 === K.hof && f1a > K.sicht * 0.95 && K.sicht < W * 0.45 && px(128, 128) < 0.02 && px(2, 2) > 0.98 && K.dunkel > 0.95 && hellste < 0.2 && wachH === 1);
+
+    /* Friedlich lohnt sich mindestens so sehr wie Schießen */
+    let mz = 0, ab = 0; L0.herde.forEach(function (q) { if (q[1] === 'beute') mz += q[3] * L0.muenze; else if (K.arten[q[1]]) ab += K.arten[q[1]].credits * L0.creditMul; });
+    ok('Y friedlich bringt mehr als alle Abschüsse (' + Math.round(L0.friede) + ' gegen ' + Math.round(ab) + ', Münzen ' + mz + ')', L0.friede > ab && mz + L0.friede > 20000 && mz + ab < 46512);
     /* Ein Treffer weckt, Lärm auch, Stille besänftigt; ausgeschaltete Waffen zählen wie ausgebaute */
     D = leer(['kanone:1']); S = D.S; let e = sys.kolossRein('schlaefer', 200, 160, 0, 0); S.p.x = S.p.tx = 200; S.p.y = S.p.ty = V.H - 160;
     const f1 = !e.wach; lauf(D, 1.6); const f2 = e.wach && S.pb.length > 0; let ang = 0; lauf(D, 4, function (S) { S.p.hull = S.st.hull; ang = Math.max(ang, S.eb.length); });
     G.toggleWeapon(0); lauf(D, 12, function (S) { S.p.hull = S.st.hull; }); const f3 = !e.wach && e.reiz < 0.05 && e.hp < e.maxhp;
     ok('Y ein Treffer weckt einen Koloss, er greift an, und nach dem Ausschalten der Waffen beruhigt er sich', f1 && f2 && ang > 5 && f3);
     e.dead = true; const z = sys.kolossRein('zieher', 60, 120, 0, 0), y = sys.kolossRein('schleier', 260, 200, 0, 0); sys.damage(z, 1, false); ok('Y ein Erwachter schreckt seinen Nachbarn auf', z.wach && y.reiz > 0.3); G.stop();
-    const rempel = function (l) { const D = leer(l), S = D.S, e = sys.kolossRein('schlaefer', 200, 300, 0, 0); S.p.hull = S.st.hull; const v = S.p.hull + S.p.shield; lauf(D, 1.5, function (S) { S.p.keyMode = false; S.p.tx = 200; S.p.ty = 330; S.p.x = 200; S.p.y = Math.max(S.p.y, 340); }); const r = [e.reiz, S.p.hull + S.p.shield === v, e.wach]; G.stop(); return r; };
-    const r1 = rempel([]), r2 = rempel(['licht:1']); ok('Y Rempler im Dunkeln beunruhigen, schaden aber nicht; mit Licht bleiben sie folgenlos', r1[0] > 0.1 && r1[1] && !r1[2] && r2[0] === 0 && r2[1]);
+    const rempel = function (l) { const D = leer(l), S = D.S, e = sys.kolossRein('schlaefer', 200, 300, 0, 0); S.p.hull = S.st.hull; const v = S.p.hull + S.p.shield; S.p.x = 200; S.p.y = 345; lauf(D, 1, function (S) { const p = S.p; p.keyMode = false; p.x = p.tx = 200; p.y = p.ty = 345; p.vx = p.vy = 0; }); const r = [e.reiz, S.p.hull + S.p.shield === v, e.wach]; G.stop(); return r; };
+    const r1 = rempel([]), r2 = rempel(['licht:1']); ok('Y ein einzelner Rempler beunruhigt nur und schadet nicht, mit Licht weniger (' + r1[0].toFixed(2) + ' gegen ' + r2[0].toFixed(2) + ')', r1[0] > 0.1 && r1[1] && !r1[2] && r2[0] > 0.02 && r2[0] < r1[0] && r2[1] && !r2[2]);
 
     /* Wingmen, aufladende Waffen, Skills */
     D = leer(['licht:1']); S = D.S; S.wings = [{ x: 180, y: 600 }, { x: 220, y: 600 }]; lauf(D, 2); const w1 = !S.pb.length; G.stop();
@@ -53,8 +67,8 @@
     SP.resetSave(); waffen([]); G.start(0); const st = G.S.weapons.length; G.stop(); ok('Y außerhalb des Schleichflugs feuert ein leeres Schiff weiter die Startwaffe', st === 1);
 
     /* Ausweichen: jede Gestalt weicht dem Licht, keine dem dunklen Schiff */
-    const weicht = function (l, art) { const D = leer(l), S = D.S, e = sys.kolossRein(art, 200, 260, 0, 0); S.p.x = S.p.tx = 215; S.p.y = S.p.ty = 380; lauf(D, 1.2); const d = Math.abs(e.x - 200); G.stop(); return d; };
-    ok('Y jede Gestalt weicht dem Licht und nur ihm', ['schlaefer', 'zieher', 'schleier'].every(function (a) { return weicht(['licht:1'], a) > 25 && weicht([], a) < 1; }));
+    const weicht = function (l, art) { const D = leer(l), S = D.S, e = sys.kolossRein(art, 200, 260, 0, 0); S.p.x = S.p.tx = 215; S.p.y = S.p.ty = 350; lauf(D, 1.2); const d = Math.abs(e.x - 200); G.stop(); return d; };
+    const wd = ['schlaefer', 'zieher', 'schleier'].map(function (a) { return [weicht(['licht:1'], a), weicht([], a)]; }); ok('Y jede Gestalt weicht dem Licht träge und nur ihm [' + wd.map(function (q) { return q[0].toFixed(0); }).join(' / ') + ']', wd.every(function (q) { return q[0] > 10 && q[0] <= K.weit && q[1] < 1; }));
 
     /* Hinweis nach zwei Niederlagen */
     const wrack = function (n) { G.schleichFehl(n); const D = start([]); lauf(D, 5); const w = D.S.ter.some(function (b) { return b.kind === 'wrack'; }); G.stop(); return w; };

@@ -159,6 +159,8 @@
     }],
     skillReady: [1, 400, function (t) { notes(t, 'sine', [81, 88], 0.09, 0.16, 0.12); }],
     ansage:     [1, 200, function (t, o) { const d = o.d || 0.6; tone(t, 'sawtooth', 150, 420, d, 0.1, 0.03); tone(t, 'square', 75, 210, d, 0.05, 0.03); }],   // Bossangriff lädt auf: steigt o.d Sekunden lang an
+    unruhe:     [1, 250, function (t, o) { const k = o.k || 1; tone(t, 'sine', 62 * k, 96 * k, 0.7, 0.3, 0.12); tone(t + 0.05, 'triangle', 124 * k, 186 * k, 0.6, 0.08, 0.15); noise(t, 'lowpass', 180, 420 * k, 0.7, 0.1, 0.2); }],   // Schleichflug: ein Riese regt sich
+    seufzer:    [1, 600, function (t) { tone(t, 'sine', 92, 54, 1.1, 0.2, 0.2); noise(t, 'lowpass', 420, 140, 1.1, 0.09, 0.25); }],   // und schläft weiter
     bossWarn:   [2, 1500, function (t) { for (let i = 0; i < 3; i++) { tone(t + i * 0.5, 'sawtooth', 233, 196, 0.42, 0.11, 0.04); tone(t + i * 0.5, 'square', 116.5, 98, 0.42, 0.06, 0.04); } }],
     win:        [2, 2000, function (t) {
       notes(t, 'triangle', [74, 78, 81, 83], 0.14, 0.3, 0.16);
