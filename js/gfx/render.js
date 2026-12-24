@@ -187,6 +187,13 @@
     for (const bm of S.beams) { bm.mq = bq; if (dicht > 0 || bm.farben) strahlfarben(bm, i++, dicht, t); drawBeam(c, bm, t); }
   }
 
+  /* Einblendung mit dunklem Saum: aus denselben Zeichenbildern, die Kontur müsste erst angelegt werden */
+  function mitSaum(c, txt, x, y) {
+    const f = c.fillStyle; c.fillStyle = '#03040b';
+    for (let i = 0; i < 4; i++) c.fillText(txt, x + (i & 1 ? 1.6 : -1.6), y + (i & 2 ? 1.6 : -1.6));
+    c.fillStyle = f; c.fillText(txt, x, y);
+  }
+
   /* ---------- Rendering ---------- */
   let voll = 0;   // volle Bilder hintereinander, in denen der Vorrat gewartet hat
   function render() {
@@ -296,10 +303,10 @@
       c.globalAlpha = Math.min(1, b.life * 2) * (b.warn ? 0.6 + 0.4 * Math.sin(t * 14) : 1);
       c.fillStyle = b.warn ? '#ff5566' : '#bfeaff';
       c.font = bf;
-      c.fillText(b.txt, W / 2, V.H * (b.y || 0.36));
+      mitSaum(c, b.txt, W / 2, V.H * (b.y || 0.36));
     }
     if (b && b.zwei && gfx.leucht.schriftBereit('700 19px system-ui, sans-serif', b.zwei, 5)) {   // zweite Zeile, z. B. Verstärkung
-      c.globalAlpha = Math.min(1, b.life * 2); c.fillStyle = '#5dffb0'; c.font = '700 19px system-ui, sans-serif'; c.fillText(b.zwei, W / 2, V.H * (b.y || 0.36) + 30);
+      c.globalAlpha = Math.min(1, b.life * 2); c.fillStyle = '#5dffb0'; c.font = '700 19px system-ui, sans-serif'; mitSaum(c, b.zwei, W / 2, V.H * (b.y || 0.36) + 30);
     }
     c.globalAlpha = 1;
 

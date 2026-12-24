@@ -6,7 +6,7 @@
      abstand  = mittlerer Farbabstand in % (0 = nichts zu sehen): Median und schwächstes Zehntel · weg = % der Geschosse mit Abstand unter 6 oder Kontrast unter 3
      schiff   = Ähnlichkeit des Schiffsumrisses mit dem Bild ohne eigene Effekte (1 = unverdeckt) · weiss = % überstrahlter Bildpunkte vor dem Schiff
      bunt     = mittlere Farbsättigung (HSV) des Schussfelds in %
-   ?fall=m9-stark,wild1 · &mass=360,640 · &gl=0 ohne WebGL · &bloom=0 · &grafik=spar · &stand=<Adresse eines anderen Stands> · &bild=1 zeigt je Fall ein Bild · &n=30 Messungen */
+   ?fall=m9-stark,wild1,pr-echo,spiegelbild (Proben mit den Waffen aus m9-stark) · &mass=360,640 · &gl=0 ohne WebGL · &bloom=0 · &grafik=spar · &stand=<Adresse eines anderen Stands> · &bild=1 zeigt je Fall ein Bild · &n=30 Messungen */
 (function (q, w0, ziel) {
   const SP = w0.SP, G = SP.game, gfx = SP.gfx, V = gfx.view, L = gfx.leucht, P = SP.pruefstand, out = {}, N = +(q.get('n') || 24);
   const W = function (m, waffen, co) { return { m: m, schiff: 'aegis', waffen: waffen, co: co, kuehler: 4, geraete: ['kapgen:4', 'kapgen:4', 'energie:4', 'energie:4', 'panzer:4', 'copilot:4'], attr: 9 }; };
@@ -29,9 +29,9 @@
   if (q.get('grafik')) SP.save.grafik = q.get('grafik'); else gfx.quality.halten();
   SP.save.bloom = q.get('bloom') !== '0'; SP.devForce = true; if (!P.an() && !P.betreten()) throw new Error('Prüfstand geht nicht auf'); SP.save.bloom = q.get('bloom') !== '0';
   (q.get('fall') || 'm7-stark,m8-stark,m9-stark,m10-stark,wild1,wild2,wild3').split(',').forEach(function (id) {
-    const s = WILD[id] || SP.szenario.von(id); P.setze(SP.szenario.bau(s), true); SP.save.bloom = q.get('bloom') !== '0';
+    const probe = SP.PROBEN.filter(function (x) { return x.id === id; })[0], s = WILD[id] || SP.szenario.von(probe ? 'm9-stark' : id); P.setze(SP.szenario.bau(s), true); SP.save.bloom = q.get('bloom') !== '0';
     z = 5; SP.rng = rng; w0.Math.random = rng;
-    G.start(s.m, 0); const D = G.dev(); G.pilot(2);
+    if (probe) { G.sonder = probe.karte; G.start(probe.m, 0); } else G.start(s.m, 0); const D = G.dev(); G.pilot(2);
     const K = [], A = [], F = [], C = [], B = []; let last = null, nr = 0;
     for (let i = 0; nr < N && i < 9000; i++) {
       const S = G.S, p = S.p; if (!S || S.ended) break;
