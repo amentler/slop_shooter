@@ -319,9 +319,9 @@
       else if (!p.dead && p.skill !== 'phase' && (!e.def.rand || p.skill === 'schild')) {   // Randgeschütze rammen nicht: das Schiff darf dicht heran
         if (sys.near(e, p.x, p.y, 9 * K.ship)) {
           const d = e.def;
-          if (p.skill === 'schild') sys.kill(e);
-          else if (p.inv <= 0 && !(p.touchT > 0)) { sys.hurt((d.ram || SP.IMPACT.ram) * S.L.dmgMul, e); sys.kill(e); }
-          else if (p.hitT > 0) sys.kill(e);   // kurz nach einem Treffer: kein Schaden am Schiff, der Gegner zerschellt trotzdem
+          if (p.skill === 'schild') { if (!e.guard) sys.kill(e); }   // der Wächter hält wie ein Boss jeder Berührung stand
+          else if (p.inv <= 0 && !(p.touchT > 0)) { sys.hurt((d.ram || SP.IMPACT.ram) * S.L.dmgMul, e); if (e.guard) p.touchT = Math.max(p.touchT, SP.IMPACT.fling.touch); else sys.kill(e); }
+          else if (p.hitT > 0 && !e.guard) sys.kill(e);   // kurz nach einem Treffer: kein Schaden am Schiff, der Gegner zerschellt trotzdem
         }
       }
       /* Wingmen: ein Zusammenstoß zerstört den Wingman (für den Rest der Mission) und den Gegner */
@@ -331,7 +331,7 @@
           S.wings.splice(wi, 1);
           FX.boom(w.x, w.y, S.ship.color, 1, 10, { extra: 6, shake: 5 }); FX.ring(w.x, w.y, 40, '#ff5566', 0.25); SP.audio.play('boom');
           S.texts.push({ x: w.x, y: w.y - 10, txt: 'WINGMAN VERLOREN', color: '#ff5566', big: 'fund', life: 1.6, t0: S.t });
-          if (!e.boss) { sys.kill(e); break; }
+          if (!e.boss && !e.guard) { sys.kill(e); break; }
         }
       }
     }
