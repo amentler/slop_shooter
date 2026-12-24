@@ -218,7 +218,7 @@
     const d = SP.MODULES[SP.parseKey(k).id];
     UI.sheet.at('pick|' + k);
     return '<div class="b-pick' + UI.sheet.cls() + '" style="--tint:' + esc(d.color) + '">' + (close ? '<button class="x" data-act="' + close + '" aria-label="Schließen">✕</button>' : '') + '<div class="w-top">' + H.peek(k) +
-      '<div class="grow"><h3>' + plain(d.name) + '</h3>' + H.bars(k) + '</div></div>' + extra + H.traitList(k) + '<p class="dim d-only">' + d.desc + '<br>' + H.weaponLine(k) + '</p><div class="b-act">' + acts + '</div>' + UI.sheet.foot(false) + '</div>';
+      '<div class="grow"><h3>' + plain(d.name) + '</h3>' + H.bars(k) + '</div></div>' + extra + H.traitList(k) + '<p class="dim d-only">' + d.desc + '</p><div class="b-act">' + acts + '</div>' + UI.sheet.foot(false) + '</div>';
   }
   /* Rezept gewählt: Stufe wählen und bauen lassen; was dafür aus dem Lager kommt und was gekauft wird, steht unter „Details". */
   function pickHtml() {

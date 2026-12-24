@@ -121,7 +121,7 @@ Sichtbare Texte / Zahlen je Ansicht bei 390×844, gleicher Spielstand:
 | Ergebnisblatt | 38 / 9 | 22 / 3 (von Hand gezählt) |
 | Verkauf | 46 / 19 | 27 / 13 (Preise) |
 
-Neue Ansichten halten sich daran: Zahlen in Elemente mit der Klasse `d-only`, seltene Handlungen in `m-only`, ein Hauptknopf je Blatt. Halle, Einrasten und Verschmelzen stehen in `js/ui/halle.js`; sie nutzen die Leuchtschicht über `js/gfx/buehne.js` und zeichnen nur, solange etwas geschieht.
+Neue Ansichten halten sich daran: keine Zahlenwerte von Waffen (Balken und Pfeile), Beschreibungen in Elemente mit der Klasse `d-only`, seltene Handlungen in `m-only`, ein Hauptknopf je Blatt. Halle, Einrasten und Verschmelzen stehen in `js/ui/halle.js`; sie nutzen die Leuchtschicht über `js/gfx/buehne.js` und zeichnen nur, solange etwas geschieht.
 
 ### B16 – Kacheln zu hoch, Schrift gestaucht, Zeichen übereinander – BEHOBEN
 
@@ -136,6 +136,17 @@ Rückmeldung vom Handy. Die Stauchung kam aus `scaleX(.86)` samt enger Laufweite
 ### B17 – Einstellungen hießen „Spielstand" – BEHOBEN
 
 Der Bereich heißt „Optionen" (interne Kennung weiter `spielstand`), Reihenfolge Ton, Grafik, Steuerung, Spielstand, Entwickler. Löschen steckt in einem zugeklappten Abschnitt, braucht eine Bestätigung und nimmt keinen Doppeltipp an. In der Pause öffnet „Optionen" dieselben Einstellungen ohne Spielstand.
+
+### B18 – Kühler der Waffe nur unter „Mehr“ – BEHOBEN
+
+Kühler, Stufe, Feuerrate und Krit sind vier gleiche Knöpfe im Waffenblatt. Weg bis zum Kühlerausbau, Waffe am Schiff:
+
+| Fenster | vorher | nachher |
+|---|---|---|
+| 360×640 | 2 Tipps und 88 px rollen | 1 Tipp, kein Rollen |
+| 390×844 | 2 Tipps | 1 Tipp |
+
+Zahlenwerte sind aus Waffen-, Händler- und Ergebnisblatt entfernt (genaue Werte nur noch im Testgelände).
 
 ### In Ordnung
 
