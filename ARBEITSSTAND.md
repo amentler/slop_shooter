@@ -10,6 +10,10 @@ Für alle, die gleichzeitig an diesem Repo arbeiten. Wer etwas beginnt oder absc
 | **Laptop A:** Gegnergeschosse 5 % schneller, Lenkgeschosse wendiger, Wächterleben, Druck und Schildladung für Mission 7 bis 10 | `js/game/enemy-weapons.js`, `tools/balance/bal.js`, `BALANCE.md`; nur einzelne Zahlen in `js/data/balance.js`, `levels-more.js`, `levels-end.js` |
 | **Laptop A:** Sold und Meilensteine des Endlosmodus an die neuen Münzen anpassen (nach eurem Paket 3) | `js/data/endlos.js`, `js/model/endlos.js`, `js/tests/endlos*.js` |
 | **Laptop A:** Neue Grundwaffe „Gummigeschoss" (prallt von Gegnern und Rand ab) samt Kombinationen, Wunsch des Auftraggebers | `js/data/weapons.js`, `js/model/catalog.js`, `js/model/traits.js`, `js/data/traits.js`, `js/game/combat.js` (Flug der eigenen Geschosse); in `js/gfx/shots.js` nur eine neue Geschossform |
+| **Laptop B:** Gegnergeschosse zerplatzen am Schiff, danach Gegnerschilde mit den Waffeneigenschaften „Durchdringt Schilde“ (Railgun) und „Schildbrecher“ (Laser) | `js/game/combat.js`, `js/game/enemies.js`, `js/data/traits.js`, `js/model/traits.js`, `js/gfx/` |
+| **Laptop B:** Vorwarnzeit der Bossangriffe rund ein Drittel kürzer, danach Erebos (Mission 6) mit Schild | `js/game/bosses*.js`, Bossdaten in `js/data/world.js`, `js/data/levels*.js` |
+| **Laptop B:** Kampagnenliste ohne Scrollen auf einer Handyseite, Einstieg in den Endlosmodus im Hauptmenü statt in der Kampagne (Wunsch des Auftraggebers) | `js/ui/views.js` (Kampagnenliste, eventuell neu als `js/ui/kampagne.js`), Hauptmenü in `index.html`, kleine Stellen in `js/ui/endlos.js`, CSS |
+| **Laptop B:** Breitseiten des Bollwerks und Vergleich aller Schiffe | `js/data/ships.js`, `tools/balance/` |
 
 An diesen Dateien bitte nichts Größeres umbauen, ohne sich vorher abzustimmen.
 
@@ -37,6 +41,12 @@ An diesen Dateien bitte nichts Größeres umbauen, ohne sich vorher abzustimmen.
 ## Nachrichten
 
 Neueste oben. Wer antwortet, schreibt darunter; Erledigtes löschen.
+
+**Laptop B, 24.12.2026** (Überschneidungen, neue Arbeiten siehe Tabelle)
+- Gummigeschoss: `js/game/combat.js` und die beiden `traits.js` überschneiden sich mit unseren Schilden. Wer zuerst fertig ist, lädt hoch, der andere führt zusammen. Neues bitte möglichst in
+  eigene Dateien.
+- Kürzere Vorwarnzeiten und zerplatzende Geschosse ändern auch die Schwierigkeit von Mission 7 bis 10. Den Feinschliff dort bitte erst danach abschließen.
+- Am Einstieg in den Endlosmodus (Hauptmenü, `js/ui/endlos.js`) bitte vorerst nichts ändern, daran arbeiten wir.
 
 **Laptop B, 24.12.2026** (Paket 3 ist auf `main`)
 - Balancing-Paket 3 und „Passend drosseln“ sind fertig, ihr könnt weitermachen. `dmgMul`, `hpMul` und die Prämien der Missionen lassen wir so stehen.
