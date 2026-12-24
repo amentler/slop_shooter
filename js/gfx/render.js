@@ -122,18 +122,19 @@
     c.globalAlpha = 1;
   }
 
-  function hull(c, t) {
+  function hull(c, t, m) {   // m = Größe, Vorgabe die des Flugs
     const S = SP.game.S, p = S.p;
     c.globalAlpha = p.skill === 'phase' ? 0.4 : (p.inv > 0 && (t * 30 | 0) % 2 ? 0.5 : 1);
-    gfx.drawShip(c, S.shipId, p.x, p.y, KS, t, p.bank); c.globalAlpha = 1;
+    gfx.drawShip(c, S.shipId, p.x, p.y, m || KS, t, p.bank); c.globalAlpha = 1;
   }
   /* Das eigene Schiff vor allen Effekten (SP.GLANZ): In der Leuchtschicht wird sein Umriss ausgespart, ohne WebGL wird es noch
      einmal gezeichnet; der Bloom ist dort schwächer. Beim Auslösen einer Superwaffe darf es kurz überstrahlen. */
-  function clearHull(c, t) {
+  function clearHull(c, t, m) {
+    m = m || KS;
     const S = SP.game.S, p = S.p, L = gfx.leucht, Q = SP.GLANZ; let k = 1;
     for (const w of S.weapons) if (w.charge && w.tier > 1 && w.flashT > 0.22 - Q.super) k = Math.min(k, 1 - 0.75 * (w.flashT - 0.22 + Q.super) / Q.super);
-    L.daempfen(p.x, p.y, 34 * KS, Q.bloom * k); dim = Q.bloom * k;
-    const s = SHAPES[S.shipId], z = KS * 1.12;
+    L.daempfen(p.x, p.y, 34 * m, Q.bloom * k); dim = Q.bloom * k;
+    const s = SHAPES[S.shipId], z = m * 1.12;
     const form = function (q) {
       q.globalAlpha = Q.schiff * k; q.beginPath(); q.moveTo(p.x + s[0] * z, p.y + s[1] * z);
       for (let i = 2; i < s.length; i += 2) q.lineTo(p.x + s[i] * z, p.y + s[i + 1] * z);
@@ -141,14 +142,14 @@
     };
     if (L.webgl()) {
       L.aussparen(function (q) {
-        FX.glow(q, p.x, p.y, 20 * KS, '#ffffff', Q.hof * k);
+        FX.glow(q, p.x, p.y, 20 * m, '#ffffff', Q.hof * k);
         form(q);
       });
       return;
     }
-    c.globalCompositeOperation = 'source-over'; FX.glow(c, p.x, p.y, 20 * KS, '#03040b', Q.hof * k);
+    c.globalCompositeOperation = 'source-over'; FX.glow(c, p.x, p.y, 20 * m, '#03040b', Q.hof * k);
     if (p.skill !== 'phase') { c.fillStyle = '#03040b'; form(c); }
-    hull(c, t);
+    hull(c, t, m);
     c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
   }
 
@@ -274,5 +275,5 @@
     ctx.globalCompositeOperation = 'source-over';
   }
 
-  gfx.render = render;
+  gfx.render = render; gfx.drawAim = drawAim; gfx.drawCharge = drawCharge; gfx.clearHull = clearHull;   // die drei braucht auch der Schießstand (js/game/range.js)
 })();

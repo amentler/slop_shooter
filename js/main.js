@@ -570,7 +570,7 @@
     const d2 = tap('.tile[data-act="selW"][data-arg="laser:1"]') && !!dq('.dock-bay.arm') && tap('.sock[data-drop="s|3"]');
     ok('D Dock: Fassungen am Schiff, die erste Waffe sitzt in der Hauptfassung; Tipp auf Waffe, dann auf leere Fassung rüstet dort aus', d1 && d2 && s.slots[3] === 'laser:1' && !!dq('.sock.full.sel[data-drop="s|3"][data-m="2"]') && noDup());
     const d3 = tap('[data-act="clearSlot"][data-arg="3"]') && s.slots[3] === null && tap('#ws-detail [data-act="selNone"]') && tap('.sock[data-drop="s|2"]') && !!dq('.sock.sel[data-drop="s|2"]:not(.full)') && !!dq('#ws-detail [data-act="gearBuy"][data-arg="wkuehler|2"]');
-    SP.ui.wsTab('haendler'); const d4 = !!dq('.dock-pane.p-haendler.on [data-act="buyW"]'); SP.ui.wsTab('lager');
+    SP.ui.wsTab('haendler'); const d4 = tap('.dock-pane.p-haendler.on [data-act="pickBase"][data-arg="pistole"]') && !!dq('.b-pick .peek') && !!dq('.b-pick [data-act="buyW"][data-arg="pistole"]'); SP.ui.wsTab('lager');
     ok('D Dock ohne Ziehen: Ablegen im Detailblatt, leere Fassung wählen zeigt ihren Waffenkühler, Reiter Händler', d3 && d4 && !!dq('.dock-pane.p-lager.on .inv[data-drop="inv"]'));
     SP.ui.show('menu'); SP.devFit('corsair', { copilot: 1 }); s.ship = 'vanguard';
 
@@ -1147,7 +1147,7 @@ s.recipes = {}; s.offer = []; SP.recipeList().slice(7).forEach(function (id) { S
     const W_q1 = all$('.b-out.s-known') === 1 && tap('.b-act [data-act="benchGo"]'), W_q2 = all$('[data-act="benchYes"]') === 0 && all$('.fit [data-act="fitDone"]') === 1;
     ok('W ausgerüstete Zutat: keine Rückfrage, das Ergebnis sitzt in ihrer Fassung', W_q1 && W_q2 && n('rail:1') === 1 && n('laser:1') === 0 && s.slots[0] === 'rail:1');
     s.credits = 5000; s.recipes = {}; s.offer = []; SP.ui.wsTab('regal');
-    const W_sh = all$('[data-act="buyRecipe"]'), W_first = W_sh ? document.querySelector('[data-act="buyRecipe"]').dataset.arg : '';
+    const W_sh = all$('.recs [data-act="pickOffer"]'), W_first = W_sh ? document.querySelector('[data-act="buyRecipe"]').dataset.arg : '';
     tap('[data-act="buyRecipe"][data-arg="' + W_first + '"]');
     const W_sh2 = SP.knows(W_first) && s.credits === 3500 && SP.offer().length === 10 && bench.state().pick.id === W_first;
     clear({ 'laser:1': 2 }); s.slots[0] = 'laser:1'; s.credits = 0; SP.ui.wsTab('verkauf');

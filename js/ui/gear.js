@@ -43,6 +43,18 @@
     if (need(a) !== need(b)) t.push('Energiebedarf ' + need(a) + ' → ' + need(b) + '/s');
     return t.join(' · ');
   };
+  /* Dasselbe als Pfeile: „Schild ▲▲". Für den ersten Blick; die Zahlen (G.diff) stehen unter „Details". */
+  const LESS = { sDelay: 1 };   // hier ist weniger besser
+  G.hint = function (kind, slot, k) {
+    if (kind === 'wcool') { const cut = function (x) { const p = SP.parseGear(x); return p ? SP.gearX(p.id, p.lvl) : 0; }; return H.arrow('Hitze', 1 - cut(SP.fitAt(SP.save.ship, kind, slot)), 1 - cut(k), false); }
+    const a = SP.shipStats(SP.save.ship), b = SP.gearTry(kind, slot, k), need = function (s) { return s.drawBoost + s.drawShield + s.drawRepair; }, t = [];
+    VALS.forEach(function (v) { t.push(H.arrow(v[1].replace(/\/s$| s$/, ''), a[v[0]] * Math.pow(10, v[2]), b[v[0]] * Math.pow(10, v[2]), !LESS[v[0]])); });
+    if (kind === 'copilot' && k && !SP.fitAt(SP.save.ship, kind, slot)) t.push('<span class="arr ok">Waffenplatz ▲</span>');
+    t.push(H.arrow('Verbrauch', need(a), need(b), false));
+    return t.filter(Boolean).slice(0, 3).join('');
+  };
+  /* Pfeile, dahinter die Zahlen für „Details" */
+  function both(kind, slot, k) { return '<span class="arrs">' + G.hint(kind, slot, k) + '</span><span class="d-only">' + G.diff(kind, slot, k) + '</span>'; }
   /* Zusatz zur Vorschau einer Aufwertung: der Faktor wirkt auf Attributpunkte – ohne Punkte erst später */
   function attrNote(id, l0, l1) {
     const d = SP.ITEMS[id];
@@ -66,7 +78,7 @@
       const k = SP.fitAt(SP.save.ship, q.kind, q.slot), p = k && SP.parseGear(k), id = q.kind + '|' + q.slot, K = SP.GEAR_KINDS[q.kind];
       return '<button class="gsock' + (k ? ' full' : '') + (sel === 'f|' + id ? ' sel' : '') + (arm === q.kind ? ' passt' : '') + '" style="--tint:' + esc(p ? p.d.color : '#7f93c4') + '" data-kind="' + q.kind + '" data-slot="' + q.slot + '" data-act="selF" data-arg="' + id + '" data-sel="f|' + id + '" data-drop="f|' + id + '"' +
         (k ? ' data-drag="f|' + id + '"' : '') + ' aria-label="' + esc(K.name + ': ' + (k ? name(k) + ', Stufe ' + p.lvl : 'leer')) + '"><canvas class="gicon" data-g="' + (p ? p.d.zeigt : SP.ITEMS[SP.ITEM_OF[q.kind][0]].zeigt) + '" data-c="' + (p ? p.d.color : '#7f93c4') + '" width="64" height="64"></canvas>' +
-        '<span class="g-t"><b>' + K.kurz + '</b><small>' + (k ? 'Stufe ' + p.lvl : 'leer') + '</small></span>' + (k ? '<i class="slv">' + p.lvl + '</i>' : '<i class="g-plus">+</i>') + '</button>';
+        '<span class="g-t"><b>' + K.kurz + '</b><small class="sr">' + (k ? 'Stufe ' + p.lvl : 'leer') + '</small></span>' + (k ? '<i class="slv">' + p.lvl + '</i>' : '<i class="g-plus">+</i>') + '</button>';
     }).join('');
   };
   /* Beim Ziehen und nach einer Auswahl: passende Fassungen bieten sich an, andere dunkeln ab (src = "g|…", "f|…" oder ''). */
@@ -90,7 +102,7 @@
       const p = SP.parseGear(k), d = p.d, n = SP.save.gear[k], free = SP.gearFree(k);
       return '<button class="tile gear' + (sel === 'g|' + k ? ' sel' : '') + (free < n ? ' eq' : '') + '" style="--tint:' + d.color + '" data-act="selG" data-arg="' + k + '" data-sel="g|' + k + '"' + (free > 0 ? ' data-drag="g|' + k + '"' : '') + ' title="' + esc(d.name) + '">' +
         icon(d) + '<span class="t-lv">' + p.lvl + '</span>' + (n > 1 ? '<span class="t-n">×' + n + '</span>' : '') + (free < n ? '<span class="t-eq" title="eingebaut">●</span>' : '') + tname(d.name) + '</button>';
-    }).join('') + '</div>' + (l.length ? '<p class="dim small hint">Fassung am Schiff antippen: kaufen, einbauen, aufwerten, ausbauen. Oder ein Gerät hier antippen und dann eine leuchtende Fassung.</p>' : '<p class="hint">Noch keine Geräte. Eine leere Fassung am Schiff antippen und dort eines kaufen.</p>');
+    }).join('') + '</div>' + (l.length ? '' : '<p class="hint">Leere Fassung am Schiff antippen und ein Gerät kaufen.</p>');
   };
   /* Hat eines der eigenen Schiffe eine Fassung für diese Art? */
   function usable(kind) { return kind === 'wcool' || Object.keys(SP.save.ships).some(function (id) { return SP.SHIPS[id][SP.EQ_SLOT[kind]] > 0; }); }
@@ -112,16 +124,16 @@
   function options(kind, slot, except) {
     const cur = except && SP.parseGear(except), own = keys().filter(function (k) { return SP.parseGear(k).d.art === kind && k !== except && SP.gearFree(k) > 0; });
     let h = '';
-    if (own.length) h += '<h4>Aus dem Lager</h4>' + own.map(function (k) { const p = SP.parseGear(k); return row(p.d, name(k), G.diff(kind, slot, k), btn('gearFit', k + '|' + slot, cur ? 'Tauschen' : 'Einbauen', 'pri')); }).join('');
+    if (own.length) h += '<h4>Aus dem Lager</h4>' + own.map(function (k) { const p = SP.parseGear(k); return row(p.d, name(k), both(kind, slot, k), btn('gearFit', k + '|' + slot, cur ? 'Tauschen' : 'Einbauen', 'pri')); }).join('');
     const buy = SP.shopOpen() ? Object.keys(SP.ITEMS).filter(function (id) { return SP.ITEMS[id].art === kind && !(cur && cur.id === id); }) : [];
-    if (buy.length) h += '<h4>Kaufen</h4>' + buy.map(function (id) { const d = SP.ITEMS[id], c = SP.itemPrice(id); return row(d, d.name, G.diff(kind, slot, SP.gearKey(id, 1)), btn('gearBuy', id + '|' + slot, 'Kaufen ' + cr(c), own.length ? '' : 'pri', broke(c))); }).join('');
+    if (buy.length) h += '<h4>Kaufen</h4>' + buy.map(function (id) { const d = SP.ITEMS[id], c = SP.itemPrice(id); return row(d, d.name, both(kind, slot, SP.gearKey(id, 1)), btn('gearBuy', id + '|' + slot, 'Kaufen ' + cr(c), own.length ? '' : 'pri', broke(c))); }).join('');
     return h;
   }
   function raise(k, slot) {   // Aufwerten: Knopf und Vorschau
     const p = SP.parseGear(k), nk = SP.gearKey(p.id, p.lvl + 1);
     if (p.lvl >= SP.EQ_MAX_LVL) return { btn: '<span class="ok">Höchste Stufe</span>', text: '' };
     const c = SP.itemUpCost(p.id, p.lvl), now = slot >= 0 ? join([G.diff(p.d.art, slot, nk), attrNote(p.id, p.lvl, p.lvl + 1)]) : p.d.attr ? 'Attribut ' + attrName(p.d.attr) + ' <b>×' + n1(1 + SP.gearY(p.id, p.lvl)) + ' → ×' + n1(1 + SP.gearY(p.id, p.lvl + 1)) + '</b>' : effect(p.id, p.lvl) + ' → <b>' + effect(p.id, p.lvl + 1) + '</b>';
-    return { btn: btn('gearUp', k + '|' + (slot >= 0 ? slot : ''), 'Stufe ' + (p.lvl + 1) + ' · ' + cr(c), 'pri', broke(c)), text: '<p class="dim raise"><b>Stufe ' + (p.lvl + 1) + ':</b> ' + now + '</p>' };
+    return { btn: btn('gearUp', k + '|' + (slot >= 0 ? slot : ''), 'Stufe ' + (p.lvl + 1) + ' · ' + cr(c), 'pri', broke(c)), text: (slot >= 0 ? '<p class="arrs">' + G.hint(p.d.art, slot, nk) + '</p>' : '') + '<p class="dim raise d-only"><b>Stufe ' + (p.lvl + 1) + ':</b> ' + now + '</p>' };
   }
   function placeName(kind, i) { return kind === 'wcool' ? (i === SP.CO_SLOT ? 'Waffe der Kanzel' : 'Waffe in Fassung ' + UI.dock.label(i)) : SP.GEAR_KINDS[kind].name; }
   /* Belegte Fassungen des Schiffs, in die k passt, zum Tauschen; bei Waffenkühlern auch die freien Kühlplätze. */
@@ -131,7 +143,7 @@
     l.forEach(function (x, i) {
       if (!SP.fitThere(SP.save.ship, kind, i) || x === k || (!x && kind !== 'wcool')) return;
       const wk = kind === 'wcool' ? (i === SP.CO_SLOT ? SP.coSlot() : SP.save.slots[i]) : null;
-      h += row(x ? SP.parseGear(x).d : p.d, placeName(kind, i) + (wk ? ': ' + SP.MODULES[SP.parseKey(wk).id].name : ''), (x ? 'statt ' + name(x) + ' · ' : '') + G.diff(kind, i, k), btn('gearFit', k + '|' + i, x ? 'Tauschen' : 'Einbauen', x ? '' : 'pri'));
+      h += row(x ? SP.parseGear(x).d : p.d, placeName(kind, i) + (wk ? ': ' + SP.MODULES[SP.parseKey(wk).id].name : ''), both(kind, i, k), btn('gearFit', k + '|' + i, x ? 'Tauschen' : 'Einbauen', x ? '' : 'pri'));
     });
     return h;
   }
@@ -139,30 +151,30 @@
     const a = sel.split('|');
     if (a[0] === 'f') {
       const kind = a[1], slot = +a[2], K = SP.GEAR_KINDS[kind], k = SP.fitAt(SP.save.ship, kind, slot);
-      if (!k) return open('#7f93c4', ' geraet') + '<h3>' + K.name + ' <span class="lv">leer</span></h3>' + options(kind, slot, null) + '</div>';
+      if (!k) return open('#7f93c4', ' geraet') + '<h3>' + K.name + ' <span class="lv">leer</span></h3>' + options(kind, slot, null) + UI.sheet.foot(false) + '</div>';
       const p = SP.parseGear(k), r = raise(k, slot), more = options(kind, slot, k);
-      return open(p.d.color, ' geraet') + '<h3>' + p.d.name + ' <span class="lv">Stufe ' + p.lvl + '/' + SP.EQ_MAX_LVL + '</span></h3><p class="dim"><b class="where">' + K.name + '</b> · ' + effect(p.id, p.lvl) + '</p>' +
-        '<div class="btns">' + r.btn + btn('gearOut', kind + '|' + slot, 'Ausbauen') + '</div>' + r.text + '<p>' + p.d.desc + '</p>' + more + '</div>';
+      return open(p.d.color, ' geraet') + '<h3>' + p.d.name + ' <span class="lv">Stufe ' + p.lvl + '/' + SP.EQ_MAX_LVL + '</span></h3><div class="btns">' + r.btn + '</div>' + r.text +
+        '<p class="dim d-only"><b class="where">' + K.name + '</b> · ' + effect(p.id, p.lvl) + '<br>' + p.d.desc + '</p><div class="m-only"><div class="btns">' + btn('gearOut', kind + '|' + slot, 'Ausbauen') + '</div>' + more + '</div>' + UI.sheet.foot() + '</div>';
     }
     if (a[0] === 'g') {
       const k = a[1], p = SP.parseGear(k), n = SP.gearCount(k), free = SP.gearFree(k), r = raise(k, -1), at = SP.fitOpen(p.d.art), none = !ship().fit[p.d.art].length;
-      return open(p.d.color, ' geraet') + '<h3>' + p.d.name + ' <span class="lv">Stufe ' + p.lvl + '/' + SP.EQ_MAX_LVL + '</span> <span class="cnt">× ' + n + '</span></h3><p class="dim">' + (free < n ? (n - free) + ' eingebaut · ' : '') + effect(p.id, p.lvl) + '</p>' +
-        '<div class="btns">' + (free > 0 && at >= 0 && p.d.art !== 'wcool' ? btn('gearFit', k + '|' + at, 'Einbauen', 'pri') : '') + (free > 0 ? r.btn : '') + (SP.gearSpare(k) > 0 ? btn('gearSell', k, 'Verkaufen ' + cr(SP.itemSell(k))) : '') + '</div>' +
-        (none ? '<p class="warn">Die ' + shipName() + ' hat keine ' + SP.GEAR_KINDS[p.d.art].name + '.</p>' : '') + (free > 0 ? r.text : '<p class="dim">Zum Aufwerten oder Ausbauen die Fassung am Schiff antippen.</p>') + '<p>' + p.d.desc + '</p>' + (free > 0 ? targets(k) : '') + '</div>';
+      return open(p.d.color, ' geraet') + '<h3>' + p.d.name + ' <span class="lv">Stufe ' + p.lvl + '/' + SP.EQ_MAX_LVL + '</span> <span class="cnt">× ' + n + '</span></h3><p>' + p.d.desc + '</p><p class="dim d-only">' + (free < n ? (n - free) + ' eingebaut · ' : '') + effect(p.id, p.lvl) + '</p>' +
+        '<div class="btns">' + (free > 0 && at >= 0 && p.d.art !== 'wcool' ? btn('gearFit', k + '|' + at, 'Einbauen', 'pri') : '') + (free > 0 ? r.btn : '') + '</div>' + (SP.gearSpare(k) > 0 ? '<div class="btns m-only">' + btn('gearSell', k, 'Verkaufen ' + cr(SP.itemSell(k))) + '</div>' : '') +
+        (none ? '<p class="warn">Die ' + shipName() + ' hat keine ' + SP.GEAR_KINDS[p.d.art].name + '.</p>' : '') + (free > 0 ? r.text : '<p class="dim">Eingebaut – Fassung am Schiff antippen.</p>') + (free > 0 ? targets(k) : '') + UI.sheet.foot(SP.gearSpare(k) > 0) + '</div>';
     }
     const id = a[1], d = SP.ITEMS[id], c = SP.itemPrice(id), at = SP.fitOpen(d.art), none = !ship().fit[d.art].length;
-    return open(d.color, ' geraet') + '<h3>' + d.name + ' <span class="lv">Stufe 1</span></h3><p class="dim">' + effect(id, 1) + '</p><div class="btns">' +
+    return open(d.color, ' geraet') + '<h3>' + d.name + '</h3><p>' + d.desc + '</p><p class="dim d-only">' + effect(id, 1) + '</p><div class="btns">' +
       (at >= 0 ? btn('gearBuy', id + '|' + at, (d.art === 'wcool' ? 'Kaufen für ' + placeName('wcool', at) : 'Kaufen und einbauen') + ' ' + cr(c), 'pri', broke(c)) : '') + btn('gearBuy', id + '|', (at >= 0 ? 'Ins Lager' : 'Kaufen ') + ' ' + cr(c), at >= 0 ? '' : 'pri', broke(c) || !usable(d.art)) + '</div>' +
-      (at >= 0 ? '<p class="dim raise">' + G.diff(d.art, at, SP.gearKey(id, 1)) + '</p>' : '<p class="dim">' + (none ? 'Die ' + shipName() + ' hat keine ' + SP.GEAR_KINDS[d.art].name + '.' : 'Alle passenden Fassungen sind belegt – ein weiteres Exemplar liegt im Lager.') + '</p>') + '<p>' + d.desc + '</p></div>';
+      (at >= 0 ? '<p>' + both(d.art, at, SP.gearKey(id, 1)) + '</p>' : '<p class="dim">' + (none ? 'Die ' + shipName() + ' hat keine ' + SP.GEAR_KINDS[d.art].name + '.' : 'Alle passenden Fassungen sind belegt.') + '</p>') + UI.sheet.foot(false) + '</div>';
   };
   /* Zeile „Waffenkühler" im Blatt einer Waffenfassung */
   G.wcoolRow = function (i) {
     const k = SP.fitAt(SP.save.ship, 'wcool', i), up = k && SP.parseGear(k), own = keys().filter(function (x) { return SP.parseGear(x).d.art === 'wcool' && SP.gearFree(x) > 0; })[0], price = SP.itemPrice('wkuehler');
     if (k) {
       const c = up.lvl < SP.EQ_MAX_LVL ? SP.itemUpCost(up.id, up.lvl) : 0;
-      return '<div class="uprow"><b class="cool">' + name(k) + '</b><span class="dim">' + effect(up.id, up.lvl) + '</span>' + (c ? btn('gearUp', k + '|' + i, 'Kühler aufwerten ' + cr(c), '', broke(c)) : '') + btn('gearOut', 'wcool|' + i, 'Ausbauen') + '</div>';
+      return '<div class="uprow"><b class="cool">' + name(k) + '</b><span class="dim d-only">' + effect(up.id, up.lvl) + '</span>' + (c ? btn('gearUp', k + '|' + i, 'Kühler aufwerten ' + cr(c), '', broke(c)) : '') + btn('gearOut', 'wcool|' + i, 'Ausbauen') + '</div>';
     }
-    return '<div class="uprow"><b class="cool">Waffenkühler</b><span class="dim">senkt die Hitze der Waffe in dieser Fassung</span>' +
+    return '<div class="uprow"><b class="cool">Waffenkühler</b><span class="arrs"><span class="arr ok">Hitze ▼</span></span>' +
       (own ? btn('gearFit', own + '|' + i, name(own) + ' einbauen') : btn('gearBuy', 'wkuehler|' + i, 'Waffenkühler ' + cr(price), '', broke(price))) + '</div>';
   };
 
