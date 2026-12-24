@@ -46,6 +46,7 @@
     }
     for (const e of S.enemies) {
       if (e.y < -140) continue;
+      if (S.nacht > 0 && gfx.nachtlicht(c, e, t)) continue;   // Nachtseite: ferne Gegner sind nur Lichter (umfeld.js)
       const fl = e.flash > 0 ? (e.boss ? 0.28 : 0.7) : 0;
       if (e.burnT > 0) FX.heat(c, e, t);
       if (e.def.solid === 'rock') { gfx.drawSolid(c, e); continue; }

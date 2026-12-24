@@ -56,7 +56,7 @@
 
   const clampX = function (x, m) { return Math.max(m, Math.min(W - m, x)); };
   const wrapA = function (a) { while (a > Math.PI) a -= TAU; while (a < -Math.PI) a += TAU; return a; };
-  const lvlV = function () { return 1 + 0.1 * (G.S.idx | 0); };   // Geschosstempo steigt je Mission wie bei den alten Typen
+  const lvlV = function () { return 1 + 0.1 * Math.min(SP.SHOT_IDX_MAX, G.S.idx | 0); };   // Geschosstempo steigt je Mission wie bei den alten Typen, höchstens bis Mission 6
   const canFire = function (e) { return !G.S.test && !G.S.p.dead && e.y > 10 && e.y < V.H * 0.72; };
   function countType(type) { let n = 0; for (const o of G.S.enemies) if (!o.dead && o.type === type) n++; return n; }
 
@@ -202,7 +202,8 @@
       if (!h || h.dead) { e.dead = true; e.gone = true; return; }
       e.x = h.x + e.ox; e.y = h.y + e.oy;
       if (p.dead || e.y < -20) return;
-      e.ang += Math.max(-d.gun.turn * dt, Math.min(d.gun.turn * dt, wrapA(aimFrom(e.x, e.y) - e.ang)));
+      if (!(h.spiegel && e.fireT < SP.TERRAIN.spiegel.zeigen))   // Spiegelgasse: die gezeigte Bahn steht fest
+        e.ang += Math.max(-d.gun.turn * dt, Math.min(d.gun.turn * dt, wrapA(aimFrom(e.x, e.y) - e.ang)));
       if (e.mid != null) e.ang = e.mid + Math.max(-1.35, Math.min(1.35, wrapA(e.ang - e.mid)));   // Wandgeschütz: nur in den Gang
       if (S.test || e.arm || e.y < 20 || e.y > V.H * 0.8) return;
       e.fireT -= dt;
@@ -264,7 +265,7 @@
           e.fireT -= dt;
           if (e.fireT <= 0) {
             e.fireT = d.fire.every;
-            const v = d.fire.speed * (1 + 0.1 * S.idx);
+            const v = d.fire.speed * lvlV();
             if (d.fire.type === 'down') eShot(e.x, e.y + e.r, Math.PI / 2, v, shotOf(d.fire));
             else if (d.fire.type === 'aim') eShot(e.x, e.y + e.r, aimFrom(e.x, e.y), v, shotOf(d.fire, '#ff7ad9'));
             else fan(e.x, e.y + e.r, aimFrom(e.x, e.y), 3, 0.5, v, shotOf(d.fire, '#c9a6ff'));
@@ -306,6 +307,7 @@
     for (const b of S.eb) {
       b.x += b.vx * dt; b.y += b.vy * dt;
       if (b.arm) { sys.steerEnemyShot(b, dt); if (b.dead) continue; }
+      if (b.glut) { sys.glutball(b); if (b.dead) continue; }
       if (b.y > V.H + 20 || b.y < -40 || b.x < -20 || b.x > W + 20 || sys.ebTerrain(b, dt)) { b.dead = true; continue; }
       if (p.dead) continue;
       const dx = b.x - p.x, dy = b.y - p.y;
@@ -327,6 +329,6 @@
   }
 
   G.AI = enemyAI;
-  Object.assign(sys, { buildQueue: buildQueue, aimFrom: aimFrom, eShot: eShot, fan: fan, spawnEnemy: spawnEnemy, spawnBrood: spawnBrood, clampX: clampX, countType: countType,
+  Object.assign(sys, { buildQueue: buildQueue, shotV: lvlV, aimFrom: aimFrom, eShot: eShot, fan: fan, spawnEnemy: spawnEnemy, spawnBrood: spawnBrood, clampX: clampX, countType: countType,
     splitEnemy: splitEnemy, updateWaves: updateWaves, updateEnemies: updateEnemies, updateEnemyShots: updateEnemyShots });
 })();
