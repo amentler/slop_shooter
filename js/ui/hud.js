@@ -25,7 +25,8 @@
       return '<button class="wb' + (w.on ? ' on' : '') + (w.charge ? ' charge' : '') + (w.co ? ' co' : '') + '" style="--tint:' + w.color + '" data-act="toggleWeapon" data-arg="' + i + '" title="' + w.name + ' – ' + dirSay(w) + '">' +
         '<canvas width="96" height="96"></canvas><b>' + (i + 1) + '</b><i class="dir' + (w.co ? ' turm' : '') + '" style="--a:' + (w.co ? 0 : w.dir || 0) + 'deg"></i></button>';
     }).join('');
-    S.weapons.forEach(function (w, i) { SP.gfx.drawWeaponIcon(el.children[i].firstChild.getContext('2d'), w.key, 96); });
+    /* Symbole nacheinander: alle auf einmal kosten am Handy rund 20 ms im Startbild */
+    S.weapons.forEach(function (w, i) { const c = el.children[i].firstChild; setTimeout(function () { SP.gfx.drawWeaponIcon(c.getContext('2d'), w.key, 96); }, 20 + 25 * i); });
     if (SP.ui.onWeapons) SP.ui.onWeapons();
   }
 
