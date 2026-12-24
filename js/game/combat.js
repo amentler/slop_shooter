@@ -275,7 +275,7 @@
       const len = sys.terrainRay(ox, oy, dx, dy, V.H + 200), hits = [];
       for (const e of S.enemies) {
         if (e.dead || e.y < -e.r) continue;
-        const h = sys.ray(e, ox, oy, dx, dy, 3 * w.width);
+        const h = sys.ray(e, ox, oy, dx, dy, 3 * w.width + slack(e));   // trifft so breit wie vor der Verkleinerung
         if (h && h.d - h.r <= len) { h.e = e; hits.push(h); }
       }
       hits.sort(function (u, v) { return u.d - v.d; });
@@ -292,7 +292,7 @@
   /* Spur eines Railgun-Schusses: bleibt am Ort stehen, reine Darstellung ohne Wirkung. S.rails: { x, y, a, len, t0, life, foe, … } */
   function railTrail(x, y, a, len, w, n, foe, i) {
     const S = G.S, Q = SP.RAIL, R = (S.rails || []).filter(function (r) { return S.t < r.t0 + r.life; });
-    R.push({ x: x, y: y, a: a, len: len, t0: S.t, life: foe ? Q.foe : Q.trail, foe: foe, half: Math.min(7, 2 * w.width) * K.shot, n: n, color: w.rb ? 'hsl(' + (i * 47 + 200) % 360 + ',100%,74%)' : w.color, c2: w.c2, c3: w.c3, tg: w.tg, ph: (S.t * 7 + i) % 10 });
+    R.push({ x: x, y: y, a: a, len: len, t0: S.t, life: foe ? Q.foe : Q.trail, foe: foe, half: Math.min(7, 2 * w.width) * (foe ? K.foeShot : K.shot), n: n, color: w.rb ? 'hsl(' + (i * 47 + 200) % 360 + ',100%,74%)' : w.color, c2: w.c2, c3: w.c3, tg: w.tg, ph: (S.t * 7 + i) % 10 });
     for (let k = 0; k < R.length - Q.max; k++) R[k].life = Math.min(R[k].life, S.t - R[k].t0 + Q.fade);
     if (R.length > Q.max * 2) R.splice(0, R.length - Q.max * 2);
     S.rails = R;
@@ -590,7 +590,7 @@
       }
     } else S.beams.length = 0;
     if (!S.over) SP.audio.flags(p.overheat, p.pf < 1 && !p.dead, !!S.ship.skill && p.cd <= 0);
-    SP.audio.action(S.enemies.length, S.eb.length);
+    SP.audio.action(S);
 
     for (const w of S.weapons) if (w.aimFx > 0) w.aimFx -= dt;   // Zielanzeige des Scharfschützengewehrs verblasst
     for (const w of S.weapons) if (w.flashT > 0) w.flashT -= dt;   // Mündungsblitz der Kanone

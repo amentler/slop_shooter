@@ -133,6 +133,10 @@ Rückmeldung vom Handy. Die Stauchung kam aus `scaleX(.86)` samt enger Laufweite
 | 390×844 | 8 → 16 | 12 → 20 | 16 → 24 |
 | 412×915 | 12 → 16 | 12 → 24 | 20 → 27 |
 
+### B17 – Einstellungen hießen „Spielstand" – BEHOBEN
+
+Der Bereich heißt „Optionen" (interne Kennung weiter `spielstand`), Reihenfolge Ton, Grafik, Steuerung, Spielstand, Entwickler. Löschen steckt in einem zugeklappten Abschnitt, braucht eine Bestätigung und nimmt keinen Doppeltipp an. In der Pause öffnet „Optionen" dieselben Einstellungen ohne Spielstand.
+
 ### In Ordnung
 
 Hauptmenü, Kampagne, Missionsende (`ux_menu_n.png`, `ux_kamp_n.png`, `ux_kamp_w.png`, `ux_end_n.png`, `ux_end_w.png`). Die Waffen-Icons sind eigenständig und gut erkennbar; die Kacheln sind mindestens 78 × 80 px groß.
@@ -306,7 +310,7 @@ Reihenfolge A1 bis A6; jede Aufgabe ist für sich abgeschlossen.
 - Echtes Touch-Gerät: Langdruck, Verhältnis von Scrollen und Ziehen, iOS Safari (`pointercancel`, Kontextmenü, Textauswahl), Android-Langdruck-Vibration, Daumenreichweite, Sicherheitsränder (`env(safe-area-inset-*)`).
 - Ziehen und Ablegen in Bewegung, mit Maus wie mit Finger: Geisterbild, Zielmarkierung, Ablage. B1 (auch die Behebung), B3, B6 und B7 sind aus dem Code abgeleitet.
 - Breiten unter 520 px (headless nicht möglich). Die Aussagen zu 360 px sind aus dem CSS-Raster hochgerechnet.
-- Pause-Überlagerung, Toast-Meldungen, geöffnete Testgelände-Überlagerung auf schmalem Schirm, Spielstand-Ansicht, „Schiff zerstört"-Dialog: kein Parameter dafür bzw. nicht aufgenommen.
+- Pause-Überlagerung, Toast-Meldungen, geöffnete Testgelände-Überlagerung auf schmalem Schirm, Optionen-Ansicht, „Schiff zerstört"-Dialog: kein Parameter dafür bzw. nicht aufgenommen.
 - Skill-Knopf mit „Phasenmodus" und „Überladung", Hover- und Fokuszustände, Tastaturbedienung der Menüs, Leistung beim Rendern der 120 Icon-Canvas auf schwachen Geräten.
 
 ## 5. Offene Regelfrage
