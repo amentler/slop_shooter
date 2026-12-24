@@ -140,8 +140,6 @@
     fall('Verfolger', M9, function (sys) { sys.spur(200, 'jaeger'); }); fall('Biss', M9, function (sys) { sys.biss(0.32); }, 4);
     [0.05, 0.95].forEach(function (x) { fall('Verfolger am Rand', M9, function (sys) { sys.spur(26 + x * 348, 'drone'); }, 4); });
     SP.LEVELS.forEach(function (L, i) { SP.stagesOf(L).forEach(function (s) { (s.terrain || []).forEach(function (d) { if (d.kind === 'sturm') fall('Sturm', i, function () { SP.game.TER.sturm.start(d); }, 4); }); }); });
-    fall('Mauer', 2, function (sys) { sys.baustein({ kind: 'mauer', stufe: 1 }); }, 19); fall('Mauer', 8, function (sys) { sys.baustein({ kind: 'mauer', stufe: 2 }); }, 22);
-    fall('Tank', 2, function (sys) { sys.baustein({ kind: 'tank', stufe: 1, x: 0.5, liste: [[0, 0.5]] }); }, 16); fall('Tank', 9, function (sys) { sys.baustein({ kind: 'tank', stufe: 2, x: 0.5 }); }, 18);
     /* Einflüge (js/data/einfluege.js): jede Bahn, das Schiff steht am Rand, an dem sie hereinkommen, oder mitten im Feld (das obere Drittel rechnet die Probe nicht) */
     const EF = SP.EINFLUG.bahn, einfall = function (name, i, d) { fall(name, i, function () { SP.game.TER.einflug.start(d); }, 7); faelle[faelle.length - 1].orte = d.bahn === 'heck' ? [[200, 1], [60, 0.85], [340, 0.7]] : [[30, Math.max(0.34, EF[d.bahn].hoch)], [370, Math.max(0.34, EF[d.bahn].hoch)], [200, 0.45], [120, 0.55]]; };
     Object.keys(EF).forEach(function (b) { if (!EF[b].von) ['l', 'b'].forEach(function (o) { einfall('Einflug ' + b + ' ' + o, 5, { bahn: b, typ: 'drone', n: 6, ort: o }); }); });   // Mission 6: kürzeste Marke, höchstes Tempo
@@ -149,6 +147,8 @@
     ['schiff', 'rand', 'treppe'].forEach(function (o) { [1, 5].forEach(function (i) { einfall('Heck ' + o, i, { bahn: 'heck', typ: 'drone', n: 4, ort: o }); }); });
     /* Sondereinsatz „Der Schwarm“: Gegner 25 % schneller */
     const flott = SP.EINSAETZE.filter(function (e) { return e.karte.tempo > 1; })[0]; ['schiff', 'rand', 'treppe'].forEach(function (o) { einfall('Heck flott ' + o, flott.m, { bahn: 'heck', typ: 'drone', n: 4, ort: o }); const f = faelle[faelle.length - 1], auf = f.auf; f.auf = function (sys, S, D) { S.L.tempo = flott.karte.tempo; auf(sys, S, D); }; });
+    fall('Mauer', 2, function (sys) { sys.baustein({ kind: 'mauer', stufe: 1 }); }, 19); fall('Mauer', 8, function (sys) { sys.baustein({ kind: 'mauer', stufe: 2 }); }, 22);
+    fall('Tank', 2, function (sys) { sys.baustein({ kind: 'tank', stufe: 1, x: 0.5, liste: [[0, 0.5]] }); }, 16); fall('Tank', 9, function (sys) { sys.baustein({ kind: 'tank', stufe: 2, x: 0.5 }); }, 18);
     let zu2 = [], n2 = 0; const min2 = {}, stumm = {};
     faelle.forEach(function (o, k) {
       const gel = / (Sturm|Biss)/.test(o.name); let m = 0;

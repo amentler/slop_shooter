@@ -87,11 +87,7 @@
     if (!(+o.eco >= SP.ECO.v)) s.credits = Math.max(SP.ECO.min, Math.floor(s.credits * SP.ECO.mul));
     s.credits = Math.min(SP.ECO.cap, s.credits);
 
-    s.unlocked = Math.min(SP.LEVELS.length, Math.max(1, Math.floor(+o.unlocked || 1)));
-    if (o.completed && typeof o.completed === 'object')
-      SP.LEVELS.forEach(function (l) { if (o.completed[l.id]) s.completed[l.id] = true; });
-    /* Kommen Missionen hinzu, schaltet eine bereits abgeschlossene letzte Mission die nächste frei. */
-    while (s.unlocked < SP.LEVELS.length && s.completed[SP.LEVELS[s.unlocked - 1].id]) s.unlocked++;
+    SP.kampagneLesen(s, o);   // completed, unlocked, run und die Umrechnung zwischen den Fassungen der Kampagne (js/model/kampagne.js)
 
     SP.schiffIds(o.ship).forEach(function (id) {
       const src = o.ships && o.ships[id];
@@ -196,7 +192,7 @@
     if (o.bought && typeof o.bought === 'object') Object.keys(o.bought).forEach(function (id) { if (alt && id === 'flamme') return; const n = Math.floor(+o.bought[id] || 0); if (has(SP.MODULES, id) && !SP.MODULES[id].from && n > 0) s.bought[id] = Math.min(9999, n); });
     if (Array.isArray(o.neu)) o.neu.forEach(function (k) { if (typeof k === 'string' && has(s.inv, k) && s.neu.indexOf(k) < 0) s.neu.push(k); });
     s.bossw = SP.normBossw(o.bossw, s.completed);
-    s.run = SP.normRun(o.run); s.bilanz = SP.normBilanz(o.bilanz, Object.keys(s.completed).length > 0);
+    s.bilanz = SP.normBilanz(o.bilanz, Object.keys(s.completed).length > 0);
     s.dev = o.dev === true;
     PARTS.forEach(function (p) {
       if (innen && p.wurzel) return;
@@ -234,6 +230,7 @@
         try { localStorage.setItem(KEY_BROKEN, text); } catch (e) { /* Speicher voll oder gesperrt */ }
       }
     }
+    if (raw) SP.kampagneSichern(text, raw);
     normalize(raw, raw && old);
   };
   /* Rohtext eines aufgehobenen, unlesbaren Spielstands (null = keiner). */
@@ -252,6 +249,7 @@
     let o;
     try { o = JSON.parse(text); } catch (e) { return false; }
     if (!o || typeof o !== 'object' || [1, 2, 3, 4].indexOf(o.v) < 0) return false;
+    SP.kampagneSichern(text, o);
     normalize(o);
     SP.persist();
     return true;
