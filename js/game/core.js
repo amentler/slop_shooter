@@ -175,6 +175,7 @@
   function finish(still) {   // still: ohne Klang und Ergebnisfenster (Abbruch oder Neustart nach dem Sieg über den Boss)
     const win = S.over === 'win';
     S.ended = true;
+    if (S.idx !== 'test') SP.act.bilanz({ t: S.t, kills: S.kills, waffen: S.weapons.map(function (w) { return w.id; }) });
     if (win) {   // nach dem Sieg geht keine Münze und kein Fundstück verloren, das noch im Bild ist
       for (const m of S.coins) S.credits += m.v;
       for (const u of S.pickups) sys.keepPickup(u.type, u.w);

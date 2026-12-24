@@ -15,6 +15,7 @@
                         nicht passt, sind abgedunkelt, und der Grund der ersten steht in der Bucht. Braucht ?view=werkstatt.
      ?recipes=all|none|rail,prisma   alle, keine bzw. genau diese Rezepte sind bekannt (auch: alle, keine)
      ?done=2            so viele Missionen gelten als geschafft (schaltet Basiswaffen beim Händler frei)
+     ?abschluss=1       zeigt das Ende der Kampagne mit Beispielzahlen, 2 ohne Einblendung (zusammen mit ?done=10)
      ?pick=rail:2       öffnet beim Händler unter „Meine Rezepte" das Blatt zu diesem Rezept (":2" = Stufe) */
 (function () {
   'use strict';
@@ -50,6 +51,7 @@
       if (keys.length) { SP.ui.bench.set(keys[0], keys[1]); SP.ui.wsTab('werkbank'); }
       if (q.get('pick') && SP.recipeOf(q.get('pick').split(':')[0])) { SP.ui.actions.pickRecipe(q.get('pick').split(':')[0]); for (let i = 1; i < (+q.get('pick').split(':')[1] || 1); i++) SP.ui.actions.pickLvl(1); }
       if (SP.ui.view() !== 'menu') SP.ui.render();
+      if (q.get('abschluss')) { s.bilanz = { t: 6420, fluege: 41, abschuesse: 7312, waffen: { supernova: 2710, gauss: 1900 }, teil: false }; SP.ui.abschluss(q.get("abschluss") === "2" ? null : { earned: 640000, bonus: 810000 }); }
       if (q.get('build')) { const b = document.querySelector('.b-act .btn.pri'); if (b) b.click(); }
     }, 0);
   });
