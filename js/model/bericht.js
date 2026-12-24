@@ -19,6 +19,7 @@
   /* Eigener Eintrag im Speicher neben dem Spielstand, unter dessen Schlüssel mit Endung. Kann werfen (Speicher voll oder gesperrt).
      Im Selbsttest liegt er nur im Arbeitsspeicher, damit die Prüfung nichts Echtes verdrängt. */
   const PROBE = /[?&]selftest=/.test(location.search);
+  SP.probe = PROBE;
   SP.ablage = function (endung) {
     const KEY = SP.META.saveKey + endung; let probe = null;
     return {

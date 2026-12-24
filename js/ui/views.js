@@ -69,13 +69,18 @@
     const say = function (t) { return flug ? '' : '<p class="dim">' + t + '</p>'; };
     return '<div class="card"><h3>Ton</h3>' + volRow('fx', 'Effekte') + volRow('music', 'Musik') + '</div>' +
       '<div class="card"><h3>Grafik</h3><p>Qualität</p><div class="chips">' + [['auto', 'Automatisch'], ['hoch', 'Hoch'], ['spar', 'Sparsam']].map(function (g) { return chip('grafik', g[0], g[1], s.grafik === g[0]); }).join('') + '</div>' +
-      '<p>Leuchten</p><div class="chips">' + chip('bloom', 'an', 'an', !!s.bloom) + chip('bloom', 'aus', 'aus', !s.bloom) + '</div>' + say('Automatisch senkt Bildschärfe und Teilchenzahl nur, wenn das Bild sonst ruckelt. Sparsam schont Akku und langsame Geräte.') + '</div>' +
+      '<p>Leuchten</p><div class="chips">' + chip('bloom', 'an', 'an', !!s.bloom) + chip('bloom', 'aus', 'aus', !s.bloom) + '</div>' +
+      '<p>Flashes</p><div class="chips">' + chip('blitze', 'an', 'on', s.blitze !== false) + chip('blitze', 'aus', 'reduced', s.blitze === false) + '</div>' + say('Reduced dims everything that lights up the whole screen: explosions, alarms, lightning.') + say('Automatisch senkt Bildschärfe und Teilchenzahl nur, wenn das Bild sonst ruckelt. Sparsam schont Akku und langsame Geräte.') + '</div>' +
       '<div class="card"><h3>Treffer</h3><p>Bildwackeln</p><div class="chips">' + chip('shake', 'an', 'an', s.shake !== false) + chip('shake', 'aus', 'aus', s.shake === false) + '</div>' +
       '<p>Vibration</p><div class="chips">' + chip('vibe', 'an', 'an', s.vibe !== false) + chip('vibe', 'aus', 'aus', s.vibe === false) + '</div>' + say('Vibration gibt es nur auf Geräten und Browsern, die sie unterstützen.') + '</div>' +
       (flug ? '' : '<div class="card"><h3>Verstärkung</h3><div class="chips">' + chip('hilfe', 'an', 'an', s.hilfe !== false) + chip('hilfe', 'aus', 'aus', s.hilfe === false) + '</div>' + say('Nach zwei Niederlagen in einer Mission bekommt dein Schiff mehr Hülle, Schild und Schaden, mit jeder weiteren noch mehr, bis du sie geschafft hast. Ab Mission 7 gibt es nach drei Niederlagen in derselben Etappe mehr Hülle und Schild.') + '</div>') +
       '<div class="card"><h3>Steuerung</h3><p>Ich steuere mit</p><div class="chips">' + ['rechts', 'links'].map(function (v) { return chip('hand', v, v, s.hand === v, ' wbside'); }).join('') + '</div>' +
       say('Alle Knöpfe liegen zusammen unten auf der anderen Seite: Ein Daumen zieht das Schiff, der andere feuert.') + '</div>';
   };
+
+  /* Schalter „Flashes“ auch für das, was die Stilvorlagen zeichnen (body.blitze-aus) */
+  const blitzKlasse = function () { document.body.classList.toggle('blitze-aus', SP.save.blitze === false); };
+  SP.on('save', blitzKlasse); window.addEventListener('load', blitzKlasse);
 
   /* Lautstärke in Stufen (aus / leise / mittel / laut) für Effekte ('fx') oder Musik ('music'). */
   function volRow(kind, label) {
@@ -102,8 +107,7 @@
 
     /* Spielstand */
     'export': function () {
-      const text = $('save-text').value = SP.exportText();
-      const a = document.createElement('a');
+      const text = SP.exportText(), feld = $('save-text'), a = document.createElement('a'); if (feld) feld.value = text;
       a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
       a.download = SP.META.exportFile;
       document.body.appendChild(a); a.click(); a.remove();
@@ -127,6 +131,7 @@
     hand: function (v) { SP.act.setHand(v); $('stage').classList.toggle('hand-links', SP.save.hand === 'links'); SP.gfx.knopfblock(); },
     bloom: function (v) { SP.act.setBloom(v ? v === 'an' : !SP.save.bloom); },
     hilfe: function (v) { SP.act.setHilfe(v === 'an'); },
+    blitze: function (v) { SP.act.setBlitze(v === 'an'); },
     shake: function (v) { SP.act.setShake(v === 'an'); },
     vibe: function (v) { SP.act.setVibe(v === 'an'); if (v === 'an' && navigator.vibrate) navigator.vibrate(40); },
     grafik: function (v) { SP.act.setGrafik(v); SP.gfx.quality.neu(); },
@@ -150,7 +155,8 @@
       frage.scrollIntoView({ block: 'nearest' });
       return;
     }
-    if (SP.act.importSave(text).ok) toast('Spielstand importiert');
+    const r = SP.act.importSave(text);
+    if (r.ok) toast(r.gespeichert ? 'Spielstand importiert' : 'Imported, but this browser cannot save it');
     else { toast('Ungültiger Spielstand'); SP.audio.play('error'); }
   }
   document.addEventListener('change', function (e) {

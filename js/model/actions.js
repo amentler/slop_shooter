@@ -252,6 +252,7 @@
   A.setBloom = function (v) { SP.save.bloom = !!v; return done(); };
   A.setHilfe = function (v) { SP.save.hilfe = !!v; return done(); };
   A.setShake = function (v) { SP.save.shake = !!v; return done(); };
+  A.setBlitze = function (v) { SP.save.blitze = !!v; return done(); };
   A.setVibe = function (v) { SP.save.vibe = !!v; return done(); };
   /* Grafik: 'auto' (Stufe nach Bildrate), 'hoch' oder 'spar'; anderes zählt als auto. */
   A.setGrafik = function (v) { SP.save.grafik = v === 'hoch' || v === 'spar' ? v : 'auto'; return done(); };
@@ -266,7 +267,7 @@
   A.importSave = function (text) {
     if (!SP.importSave(text)) return no('none');
     SP.emit('save');
-    return { ok: true };
+    return { ok: true, gespeichert: SP.gespeichert };
   };
   A.resetSave = function () { SP.resetSave(); SP.bericht.loeschen(); SP.emit('save'); return { ok: true }; };
   A.dropBrokenSave = function () { SP.dropBrokenSave(); SP.emit('save'); return { ok: true }; };

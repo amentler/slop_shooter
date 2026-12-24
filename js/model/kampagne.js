@@ -91,11 +91,11 @@
       return a === text || ablegen(a === null ? ERSTE : LETZTE, text, text.length + RESERVE);
     } catch (e) { return false; }   // Speicher voll oder gesperrt: Die Umrechnung selbst lässt nichts weg
   };
-  /* Schreibt den Spielstand unter k; reicht der Platz nicht, weichen die Sicherungen, die entbehrlichste zuerst. Hilft auch das nicht
+  /* Schreibt den Spielstand unter k; reicht der Platz nicht, weichen Flugberichte und Sicherungen, die entbehrlichste zuerst. Hilft auch das nicht
      (Speicher gesperrt), kommen sie zurück. */
   SP.kampagneSpeichern = function (k, text) {
     const weg = [];
-    for (const x of [null, LETZTE, ERSTE]) {
+    for (const x of [null, SP.META.saveKey + '-bericht', LETZTE, ERSTE]) {   // zuerst die Flugberichte (js/model/bericht.js)
       try {
         if (x) { const t = localStorage.getItem(x); if (t === null) continue; weg.unshift([x, t]); localStorage.removeItem(x); }
         localStorage.setItem(k, text); return true;
@@ -116,7 +116,7 @@
     if (!ablegen(LETZTE, jetzt, Math.max(jetzt.length, t.length) + RESERVE)) return nein('voll');
     if (!SP.importSave(t)) { zurueck(); return nein('kaputt'); }
     try { setze(LETZTE, jetzt); } catch (e) { /* unten geprüft */ }
-    if (SP.kampagneSicherung().letzte !== jetzt) { SP.importSave(jetzt); zurueck(); return nein('voll'); }
+    if (SP.gespeichert === false || SP.kampagneSicherung().letzte !== jetzt) { SP.importSave(jetzt); zurueck(); return nein('voll'); }
     return { ok: true };
   };
   SP.KAMPAGNE_KEYS = [ERSTE, LETZTE];
