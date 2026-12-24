@@ -112,7 +112,7 @@ Rechnung für die schwächste Waffe bei G 3 (`hpMul` 1,7): Rissplatte 77 Leben, 
 - **Schiffe und Heck.** Keine Sonderregel. Eine Heckwaffe trägt nichts zur Bresche bei; Ausweg 1 deckt das.
 - **Zusammenspiel.** Gegner fliegen wie bisher über Gelände hinweg; ihre Schüsse enden an stehenden Platten. Keine Mauer im `gang`, bei `sturm`, `tor` oder `biss`. Der Boss wartet, bis die Mauer
   durch ist (`terrainBusy`, `terrain.js` 23).
-- **Wo.** Zuerst Endlosmodus ab G 2,5, Plätze „Mechanik" und „Ansturm". Später in der Kampagne passend: Mission 3 Zitadelle; das **ändert `sim-m3`** und braucht neues Balancing.
+- **Wo.** Zuerst Endlosmodus ab G 2,5, Plätze „Mechanik" und „Ansturm". Später in der Kampagne passend: Mission 3 Zitadelle; das **ändert `sim-zitadelle`** und braucht neues Balancing.
 - **Umsetzung.** Platten sind Gegner wie Meteoriten (`spawnRock`, `terrain.js` 56–72): neuer Typ `platte` in `world.js` mit `solid: 'wand'`, Trefferfläche aus drei Kreisen über `sys.setHits`. So
   wirken alle Waffenformen, Schadenszahlen und Drops ohne neue Trefferregel. Ein Trägerkörper `G.TER.mauer` in `S.ter` bewegt sie, lässt die Rissplatte zerfallen und hält den Boss auf. Er bekommt
   **kein** `hit`, sonst endeten durchschlagende Schüsse an ihm; Gegnerschüsse fragt eine eigene Zeile in `ebTerrain` (`terrain.js` 146) ab, Gegnerstrahlen eine in `terrainRay`. Platten zählen
@@ -149,7 +149,7 @@ Feldmitte sind es zur Gasse 1,3 s.
   Phase fliegen hindurch; nötig ist kein Skill.
 - **Zusammenspiel.** Spürer zerschellen am geschlossenen Tor. Nicht zusammen mit `sturm`, `tor`, `biss`, Mauer. Während des Schließens keine Welle vom Typ `kamikaze` oder `stachel`.
 - **Wo.** Endlosmodus, Plätze „Mechanik" und „Ansturm"; Schotts zusätzlich im Thema Schwarmträger. In der Kampagne nur auf Wunsch: Mission 10 Etappe 2 war dafür entworfen; das **ändert
-  `sim-m10`**.
+  `sim-herzwerk`**.
 - **Umsetzung.** `G.TER.schott` neben `K.tor` (`umfeld-end.js` 76–92) mit `step`, `hit`, `push`. `hit` stoppt Schüsse über `pbTerrain`/`ebTerrain` ohne weiteren Eingriff. `push` wie beim Takttor,
   das am unteren Rand schon zur Lücke schiebt; neu ist nur die Durchlässigkeit nach der ersten Berührung. Für den Simulations-Piloten je eine Zeile in `umfeldCost` und `umfeldZiel` (96–105). Name
   `schott`, weil `tor` vergeben ist.
@@ -243,7 +243,7 @@ zwei Geschütze, in der ruhigen Spur fliegt eine kleine Drohnengruppe. Wer unent
 | Waffen, Schiffe | Der Keil hält Schüsse auf: Wer eine Seite wählt, kämpft nur dort. Schwache Schiffe nehmen die ruhige Spur und verlieren nur die Kisten. |
 | Ausweg | Keine Spur schließt sich. Berührung des Keils wie jede Wand, einmal 8 × `dmgMul`. |
 | Zusammenspiel | Nicht mit `gang`, Schließtor, Netz. Wellen dieser Zeit nur in Spalte 0,2 und 0,8. |
-| Wo | Endlosmodus ab G 2,5, Plätze „Auftakt" und „Mechanik". Kampagne: Mission 4 böte sich an, **ändert `sim-m4`**. |
+| Wo | Endlosmodus ab G 2,5, Plätze „Auftakt" und „Mechanik". Kampagne: Mission 4 böte sich an, **ändert `sim-guertel`**. |
 | Umsetzung | `plattform` mit `x: 0.5, w: 60, h: 520` kann Schub, Treffer und Geschütze schon (`terrain.js` 154–175). Neu: Spitze im Bild, Zeichen im Banner, Kiste `fracht` als `solid`-Gegner mit 5 DL. |
 | Prüfen | Aus jeder Startspalte erreicht das langsamste Schiff jede Spur ohne Berührung. Zeitraffer mit Seed: Beide Spuren kommen vor. |
 
@@ -319,7 +319,7 @@ den Kreis, bleibt der Fortschritt stehen. Fliegt sie hinaus, ist sie weg.
 Regeln für alle Aufgaben:
 
 - Neue Werte stehen in einer eigenen Tabelle `SP.MECH` (`js/data/mechaniken.js`), der Code in `js/game/mechaniken.js`, die Zeichnung in `js/gfx/mechaniken.js`, Tests in `js/tests/mechaniken.js`.
-- `SP.ENEMIES` und `SP.TERRAIN` gehen in den Fingerabdruck ein (`js/main.js` 155). Neue Gegnertypen ändern ihn deshalb einmal zu Recht. **`sim-m1` bis `sim-m10` müssen gleich bleiben**; weicht
+- `SP.ENEMIES` und `SP.TERRAIN` gehen in den Fingerabdruck ein (`js/main.js` 155). Neue Gegnertypen ändern ihn deshalb einmal zu Recht. **`sim-truemmer` bis `sim-herzwerk` müssen gleich bleiben**; weicht
   einer ab, ist die Aufgabe nicht fertig.
 - Nach jeder Aufgabe läuft die Standardprüfung `tools\pruefen.ps1`. Handytauglichkeit und Spielgefühl prüft ein Mensch am Gerät.
 - END-4 (`js/ui`, `js/model/endlos.js`) und END-8 (`endlosplan.js`, `js/data/endlos.js`) sind gerade in Arbeit. MECH-1 bis MECH-4 berühren diese Dateien nicht; MECH-5 wartet auf END-8.
@@ -329,7 +329,7 @@ Regeln für alle Aufgaben:
 | **MECH-1** Gerüst | `SP.MECH`, neue Dateien, Skriptzeilen, Entwicklerparameter `?mech=<name>:<stufe>` (leerer Flug mit genau einer Vorlage, kombinierbar mit `sim`, `seed`, `pilot`) | neu `js/data/mechaniken.js`, `js/game/mechaniken.js`, `js/gfx/mechaniken.js`, `js/tests/mechaniken.js`; `index.html`, `js/dev.js` | – | `?mech=plattform:1&sim=20&seed=1` läuft zweimal mit gleichem Titel; Standardprüfung ohne `ABWEICHUNG` |
 | **MECH-2** Mauer | 3.1 leicht und mittel | die vier neuen; `world.js` (`platte`), je eine Zeile in `terrain.js` (`ebTerrain`, `terrainRay`), `enemies.js` (`zielRang`), `combat.js` (Abschusszahl) | MECH-1 | Prüfungen aus 3.1; durchschlagende Schüsse treffen dahinter; zwei Standbilder (heil, Bresche) |
 | **MECH-3** Schließtor | Einmaltor, Takttor, Doppeltor | die vier neuen | MECH-1 | Prüfungen aus 3.2 für H 600, 700, 860 und 13 Startspalten |
-| **MECH-4** Verfolger lesbar | 3.4 B, Ansagezeit je Vorlage | `js/gfx/umfeld-end.js`, `js/game/umfeld-end.js` | – | `sim-m9` und `sim-m10` gleich; Standbild mit Fingerfläche zeigt den Pfeilkopf frei |
+| **MECH-4** Verfolger lesbar | 3.4 B, Ansagezeit je Vorlage | `js/gfx/umfeld-end.js`, `js/game/umfeld-end.js` | – | `sim-treibjagd` und `sim-herzwerk` gleich; Standbild mit Fingerfläche zeigt den Pfeilkopf frei |
 | **MECH-5** Einbau in den Endlosmodus | Vorlagen `SP.MECH.endlos` mit `ab` (G), Plätzen, Ausschlüssen; der Generator zieht sie, wenn das Thema kein Gelände hat, sonst zu einem Drittel; Faktor 0,85 auf die Dichte dieser Etappe; Verfolger ab G 3 (3.4 A) | `js/model/endlosplan.js` (`gelaendeWahl`), `js/data/endlos.js`, `js/tests/endlosplan.js` | MECH-2 bis -4, **END-8** | Bei C 3 hat jede Etappe auf dem Platz „Mechanik" eine; Prüflauf über 500 Startwerte ohne Verstoß. Die Regel „Gelände ist keine Kopie" (Test, Zeile 100) wird auf Vorlagen erweitert. |
 | **MECH-6** Gabelung | 4.1 | die vier neuen; `world.js` (`fracht`) | MECH-1 | Prüfungen aus 4.1; Münzen aus Kisten höchstens 5 % der Etappe, sonst in die Einnahmesumme aufnehmen |
 | **MECH-7** Spürer | 3.3, nur Spürer mit Werfer in der Kernschmelze | die vier neuen; `world.js`, `js/game/endlos.js` (`KLEIN`) | MECH-2, MECH-3, **Entscheidung 1** | Prüfungen aus 3.3; nie mehr als vier zugleich |

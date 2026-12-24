@@ -2,7 +2,7 @@
 # Gelesen wird immer der heutige Stand von js\data\levels.js, levels-more.js, levels-end.js und encounters.js; der Text jeder Mission
 # (Kommentare, Umbrüche, Übersetzung) bleibt wörtlich erhalten. Es entsteht:
 #   js\data\missionen\<kennung>.js   je Mission SP.MISSION.<kennung> = { … }, mit dem Feld stufe und den Wellen aus encounters.js
-#   js\data\stufen.js                bekommt die Reihenfolge der Kampagne (SP.LEVELS) statt der Tabelle der Stufen
+#   js\data\stufen.js                bildet SP.LEVELS aus der Reihenfolge in js\data\kampagne.js und verliert die Tabelle der Stufen
 #   levels*.js                       behalten Etappenregeln, Gegner, Bosse und Gelände; encounters.js entfällt
 #   index.html                       lädt die neuen Dateien vor stufen.js
 # Nachweis: Edge lädt alle Datendateien beider Stände; Missionen (samt Reihenfolge der Felder), Stufen und alle übrigen Spieldaten
@@ -86,9 +86,9 @@ foreach ($q in @("levels.js", "levels-more.js", "levels-end.js")) {
 if ($mehr.Count) { throw "encounters.js: Wellen ohne Mission: $($mehr.Keys -join ', ')" }
 
 # --- Reihenfolge und Seite ---
-$liste = "  /* Die Kampagne: Reihenfolge der Missionen aus js/data/missionen/ */`n  SP.LEVELS = [" + (($folge | ForEach-Object { "'$_'" }) -join ", ") + "].map(function (id) { return SP.MISSION[id]; });`n"
+$liste = "  /* Die Kampagne: Reihenfolge aus js/data/kampagne.js, Missionen aus js/data/missionen/ */`n  SP.LEVELS = SP.KAMPAGNE.plan[SP.KAMPAGNE.aktiv].map(function (id) { return SP.MISSION[id]; });`n"
 $s = $stufen.Replace($tabelle.Value, $liste).Replace("  SP.LEVELS.forEach(function (L) { if (!L.stufe) L.stufe = STUFE[L.id]; });`n", "")
-$s = $s.Replace("Eine Mission darf das Feld stufe auch selbst tragen.`n   Steht hinter levels*.js und encounters.js; mit der Datendatei je Mission wandert das Feld dorthin. */", "Das Feld stufe`n   steht in der Datei der Mission (js/data/missionen/). */")
+$s = $s.Replace("SP.MISSION && SP.MISSION[id] || SP.LEVELS.filter(function (l) { return l.id === id; })[0]", "SP.MISSION[id]").Replace("Eine Mission darf das Feld stufe auch selbst tragen.`n   Steht hinter levels*.js und encounters.js; mit der Datendatei je Mission wandert das Feld dorthin. */", "Das Feld stufe`n   steht in der Datei der Mission (js/data/missionen/). */")
 if ($s -cmatch "\bSTUFE\b") { throw "stufen.js: unerwarteter Aufbau" }
 $neu["js\data\stufen.js"] = $s
 $html = [IO.File]::ReadAllText((Join-Path $root "index.html"), $utf8).Replace("`r`n", "`n")
@@ -115,7 +115,8 @@ $probe = @'
   const SP = window.SP, wert = function (k, v) { return typeof v === 'function' ? String(v) : v === undefined ? '(undefined)' : typeof v === 'number' && !isFinite(v) ? String(v) : v; };
   const stufen = SP.LEVELS.map(function (l) { return l.id + ':' + l.stufe; }).join();
   const teile = { missionen: SP.LEVELS.map(function (l) { const o = Object.assign({}, l); delete o.stufe; return o; }) };
-  Object.keys(SP).sort().forEach(function (k) { if (['LEVELS', 'MISSION', 'missionIdx', 'stufe'].indexOf(k) < 0) teile[k] = SP[k]; });
+  Object.keys(SP).sort().forEach(function (k) { if (['LEVELS', 'MISSION', 'missionIdx', 'stufe', 'ZUSATZ', 'ENDLOS_REIHE'].indexOf(k) < 0) teile[k] = SP[k]; });
+  ['ZUSATZ', 'ENDLOS_REIHE'].forEach(function (k) { teile[k] = SP[k].map(function (l) { return [l.id, SP.LEVELS.indexOf(l)]; }); });
   const p = document.createElement('pre'); p.id = 'daten'; p.textContent = stufen + '\n' + Object.keys(teile).map(function (k) { let t; try { t = JSON.stringify(teile[k], wert); } catch (e) { t = 'Kreis'; } return k + ' ' + t; }).join('\n');
   document.body.innerHTML = ''; document.body.appendChild(p); document.title = 'DATEN ' + SP.LEVELS.length + ' ' + Object.keys(teile).length;
 })();
