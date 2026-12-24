@@ -100,7 +100,7 @@
   };
 
   /* ---------- Gegner und Geld ---------- */
-  const ding = function (e) { return e.def.solid || e.def.rand || e.type === 'mine' || e.type === 'knoten'; };
+  const ding = function (e) { return e.def.solid && !e.def.koloss || e.def.rand || e.type === 'mine' || e.type === 'knoten'; };
   const art = function (a, e) { return zeile(ding(e) ? a.di : a.ge, (e.elite && !e.guard ? 'Elite ' : '') + e.def.name, 6); };
   /* Mittlerer Wert eines Abschusses (Regeln: kill in combat.js) */
   const wert = function (e) {
@@ -111,7 +111,7 @@
   sys.mTot = function (e) { const M = messe(); if (M) art(M.a, e)[e.hp > 0 ? 3 : 0]++; };
   sys.mRaus = function () {
     const S = G.S, M = messe(); if (!M) return;
-    for (const e of S.enemies) if (e.dead && e.gone) { const raus = e.y > V.H - 10 || e.y < -30 || e.x < -50 || e.x > W + 50, z = art(M.a, e); z[raus ? 1 : 2]++; if (raus) z[5] += wert(e); }
+    for (const e of S.enemies) if (e.dead && e.gone) { const raus = e.y > V.H - 10 || e.y < -30 || e.x < -50 || e.x > W + 50, z = art(M.a, e); z[raus ? 1 : 2]++; if (raus && !e.def.koloss) z[5] += wert(e); }
   };
   sys.mWeg = function (o) { const M = messe(); if (!M) return; if (o.type) { const n = o.type === 'weapon' ? 'Waffe ' + SP.MODULES[o.w.id].name.replace(/\u00AD/g, '') + ' ' + o.w.lvl : SP.PICKUPS[o.type].name; M.a.uv[n] = (M.a.uv[n] || 0) + 1; } else { M.a.mv[0]++; M.a.mv[1] += o.v; } };
 
