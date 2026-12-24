@@ -175,6 +175,7 @@
   function finish(still) {   // still: ohne Klang und Ergebnisfenster (Abbruch oder Neustart nach dem Sieg über den Boss)
     const win = S.over === 'win';
     S.ended = true;
+    if (S.idx !== 'test') SP.act.bilanz({ t: S.t, kills: S.kills, waffen: S.weapons.map(function (w) { return w.id; }) });
     if (win) {   // nach dem Sieg geht keine Münze und kein Fundstück verloren, das noch im Bild ist
       for (const m of S.coins) S.credits += m.v;
       for (const u of S.pickups) sys.keepPickup(u.type, u.w);
@@ -361,7 +362,7 @@
     tryAt(p.x, p.y);
     for (const r of P.steps) for (let i = 0; i < 8; i++) tryAt(p.x + Math.cos(i * TAU / 8) * r, p.y + Math.sin(i * TAU / 8) * r);
     tryAt(tg.x, tg.home);
-    for (const b of S.ter) if (b.kind === 'schild') tryAt(b.x, p.y);   // Schatten im Sonnensturm
+    for (const b of S.ter) if (b.kind === 'schild') tryAt(b.x, p.y); else sys.umfeldZiel(b, p, tryAt);   // Schatten im Sonnensturm
     tryAt(p.x + Math.max(-150, Math.min(150, tg.x - p.x)), p.y);
     if (tg.u) tryAt(tg.u.x, tg.u.y);
     p.tx = best[0] + rand(-P.wob, P.wob); p.ty = best[1] + rand(-P.wob, P.wob); clampTarget(p);
