@@ -17,15 +17,50 @@
   /* ---------- Erzeugte Fusionen ----------
      Wellenlauf, Raketenwerfer und Suchdrohnen bringen je eine Eigenschaft mit (Wellenbahn, Rakete, Zielsuche), die sich
      mit jeder anderen Waffe kombinieren lässt. Ihre Fusionen werden nach festen Regeln erzeugt: Kern = die übrigen Zutaten
-     (Basiswaffe oder deren Zweier-Fusion, ohne Kern die Pistole), darauf kommen die Eigenschaften. Die Regelwerte stehen
+     (Basiswaffe, deren Zweier- oder Dreier-Fusion, ohne Kern der Grundschuss), darauf kommen die Eigenschaften. Fusionen aus
+     vier Basiswaffen folgen denselben Regeln; steckt keine dieser Eigenschaften darin, liegt ein Formgeber (SP.TRAITS.formen)
+     auf der Fusion der übrigen Zutaten. Kennung = die Basiswaffen in der Folge von BASE_ORDER: sie hängt nur von den
+     Zutaten ab, nicht vom Weg. Die Regelwerte stehen
      in SP.TRAITS (js/data/weapons.js).
        wave   – Geschosse pendeln seitlich um die Flugbahn; Strahlen schwenken hin und her
        homing – Geschosse lenken auf das nächste Ziel; Strahlen und Flammen richten sich selbst aus                  */
   const BASES = SP.BASE_ORDER, T = SP.TRAITS.base;
-  BASES.forEach(function (b) { if (!SP.has(M, b) || M[b].from) throw new Error('Unbekannte Basiswaffe in BASE_ORDER: ' + b); });
+  BASES.forEach(function (b) { if (!SP.has(M, b) || (M[b].from && !M[b].grund)) throw new Error('Unbekannte Basiswaffe in BASE_ORDER: ' + b); });
   const OLD = BASES.filter(function (b) { return !SP.has(T, b); }), NEW = BASES.filter(function (b) { return SP.has(T, b); });
-  const pairOf = function (a, b) {
-    return Object.keys(M).filter(function (id) { const f = M[id].from; return f && f.length === 2 && f.indexOf(a) >= 0 && f.indexOf(b) >= 0; })[0];
+  /* Kennung der Fusion aus genau diesen Basiswaffen (undefined = keine) */
+  const SETS = {}, setKey = function (set) { return set.slice().sort().join(); };
+  Object.keys(M).forEach(function (id) { if (M[id].from) { const k = setKey(M[id].from); if (!SP.has(SETS, k)) SETS[k] = id; } });
+  const idOf = function (set) { const k = setKey(set); return SP.has(SETS, k) ? SETS[k] : undefined; };
+  const pairOf = function (a, b) { return idOf([a, b]); };
+  /* Profil und Name, die eine Basiswaffe in erzeugte Fusionen einbringt (Feld kern) */
+  const kern = function (b) {
+    const d = M[b], k = d.kern;
+    if (typeof k === 'string') return M[k];
+    return k ? { name: d.name, color: d.color, c2: d.c2, c3: d.c3, m: k } : d;
+  };
+  /* Profil der Waffe aus genau diesen Zutaten */
+  const ofSet = function (set) { return set.length === 1 ? kern(set[0]) : M[idOf(set)] || null; };
+  const enter = function (set, d) { const id = set.join('_'); M[id] = d; SETS[setKey(set)] = id; };
+  const inSet = function (set) { return function (b) { return set.indexOf(b) >= 0; }; };
+  /* Zutaten, die nur über einen Zweier oder als Zutat des Lasers in Fusionen kommen */
+  const RAW = ['eis', 'blitz'], CARRY = ['kanone', 'blase', 'strahl'], FORMER = ['streu', 'gewehr', 'kanone'];
+  /* Kombinationen mit den neuen Bausteinen: Licht steckt als Laser in den Kennungen (Umwege unten), Feuer mit Strahl ist der
+     Flammenwerfer; Eis und Elektro brauchen genau einen Träger (Schnellfeuer zählt neben der Energieblase als Formgeber). */
+  const allowed = function (set) {
+    const has = inSet(set), raw = set.filter(inSet(RAW)).length;
+    if (!raw && !has('strahl') && !has('licht')) return true;
+    if (has('licht') || has('laser') || has('flamme') || raw > 1) return false;
+    if (raw) return has('strahl') ? !has('kanone') && !has('blase') : has('blase') || has('kanone');
+    return !(set.length > 2 && has('kanone') && has('blase'));
+  };
+  /* Formgeber f auf der Fusion core */
+  const formed = function (set, core, f) {
+    const F = SP.TRAITS.formen[f], m = {};
+    Object.keys(core.m).forEach(function (k) { m[k] = core.m[k]; });
+    ['dmg', 'heat', 'rate', 'speed'].forEach(function (k) { if (F[k]) m[k] = (m[k] || 1) * F[k]; });
+    if (F.arc) m.arc = F.arc;
+    Object.keys(F.plus || {}).forEach(function (k) { m[k] = (m[k] || 0) + F.plus[k]; });
+    enter(set, { name: F.pre + core.name, from: set.slice(), gen: true, color: core.color, c2: M[f].color, c3: core.c3, desc: core.name + ': ' + F.tip + '.', m: m });
   };
   /* Superwaffe: die Waffe src (Basiswaffe oder Zweier-Fusion) als aufgeladener, von Hand ausgelöster Schuss. Eine Ladung
      enthält den Schaden der Automatik-Waffe über die Ladezeit mal bonus; die Form der Entladung folgt aus Art und Zutaten. */
@@ -36,10 +71,16 @@
     const n0 = 1 + (m.count || 0), rel = (m.dmg || 1) * (m.rate || 1) * n0, heatSec = (m.heat || 1) * (m.rate || 1) * n0 * L.heat;
     const time = Math.max(L.timeMin, Math.min(L.timeMax, L.time * Math.sqrt(rel))), total = rel * B.rate * time * L.bonus;
     let n = n0;
-    if (m.form === 'beam') { m.burst = L.beam.burst; m.width = (m.width || 1) * L.beam.width; m.pierce = 99; }
+    if (m.form === 'beam') {
+      m.burst = L.beam.burst; m.width = (m.width || 1) * L.beam.width; if (m.pierce) m.pierce = 99;   // der reine Energiestrahl endet auch aufgeladen am ersten Ziel
+      if (has('streu') && !m.count) { n = L.beam.streu; m.arc = L.beam.arc; m.width /= 2; }
+    }
     else if (m.form === 'flame') {
       n = n0 + L.flame.count; m.salvo = L.flame.salvo; m.size = (m.size || 1) * L.flame.size; m.range = (m.range || 1) * L.flame.range; m.arc = Math.max(m.arc || 0, L.flame.arc);
-    } else if (has('streu')) { n = L.nova.count; m.arc = 2 * Math.PI * (n - 1) / n; m.pierce = (m.pierce || 0) + 2; }
+    } else if (has('streu')) {
+      const ring = has('kanone') ? L.nova.zwei : L.nova.count;   // mit Schnellfeuer: zwei Ringe kurz nacheinander
+      n = ring; m.arc = 2 * Math.PI * (n - 1) / n; m.pierce = (m.pierce || 0) + 2; if (has('kanone')) m.salvo = 2;
+    }
     else if (has('kanone')) { m.salvo = L.hail.salvo; m.jitter = (m.jitter || 0) + L.hail.jitter; }
     else if (has('drohne')) { n = L.swarm.count; m.arc = L.swarm.arc; }
     else if (has('welle')) { n = L.front.count; m.arc = L.front.arc; }
@@ -51,14 +92,24 @@
   };
   const make = function (set) {
     if (set.indexOf('lader') >= 0) {   // aufladend: Superwaffe der Waffe aus den übrigen Zutaten
-      const id = set.join('_'), src = M[set.filter(function (b) { return b !== 'lader'; }).join('_')] || M[pairOf(set[0], set[1])];
-      M[id] = { name: SP.TRAITS.names[id] || T.lader.pre + src.name, from: set.slice(), gen: true, color: src.color, c2: src.c2, c3: src.c3,
-        desc: src.name + ': ' + T.lader.tip + '.', m: superOf(src, set) };
+      const id = set.join('_'), rest = set.filter(function (b) { return b !== 'lader'; });
+      const src = ofSet(rest);
+      if (!src || src.m.form === 'aura') return;
+      enter(set, { name: SP.TRAITS.names[id] || T.lader.pre + src.name, from: set.slice(), gen: true, color: src.color, c2: src.c2, c3: src.c3,
+        desc: src.name + ': ' + T.lader.tip + '.', m: superOf(src, set) });
       return;
     }
     const olds = set.filter(function (b) { return OLD.indexOf(b) >= 0; }), has = function (b) { return set.indexOf(b) >= 0; };
-    if (olds.length === set.length) return;   // Kombinationen ohne Eigenschaft sind von Hand definiert
-    const core = olds.length === 2 ? M[pairOf(olds[0], olds[1])] : olds.length === 1 ? M[olds[0]] : null;
+    if (olds.length === set.length) {   // Kombinationen ohne Eigenschaft sind von Hand definiert – außer Formgeber auf neuen Zweiern
+      if (set.length < 3 || idOf(set)) return;
+      for (let i = 0; i < FORMER.length; i++) {
+        const f = FORMER[i], rest = set.filter(function (b) { return b !== f; }), c = rest.length < set.length && ofSet(rest);
+        if (c && !(set.some(inSet(['strahl'])) && f === 'kanone' && c.m.form === 'beam')) { formed(set, c, f); return; }
+      }
+      return;
+    }
+    const core = olds.length ? ofSet(olds) : null;
+    if (olds.length && (!core || core.m.form === 'aura')) return;   // Rohstoff ohne Träger
     const m = {}, src = core ? core.m : {};
     Object.keys(src).forEach(function (k) { m[k] = src[k]; });
     m.form = m.form || 'bullet';
@@ -69,37 +120,77 @@
       m.homing = 1; m.dmg = (m.dmg || 1) * (steers ? T.drohne.dmg : T.drohne.dmgAim);
       if (steers) m.speed = (m.speed || 1) * T.drohne.speed;
       if (m.explode) m.explode = Math.round(m.explode * T.drohne.explode);
-      tips.push(m.form === 'beam' || m.form === 'flame' ? T.drohne.tipAim : T.drohne.tip);
+      const two = !steers && has('gewehr') && !m.count;   // zielt schon selbst: der Strahl teilt sich in zwei
+      if (two) { m.count = 1; m.arc = T.drohne.zwei.arc; m.dmg *= T.drohne.zwei.dmg; m.heat = (m.heat || 1) * T.drohne.zwei.heat; m.width = (m.width || 1) * T.drohne.zwei.width; }
+      tips.push(two ? T.drohne.tipZwei : steers ? T.drohne.tip : T.drohne.tipAim);
     }
     const id = set.join('_'), first = NEW.filter(has)[0], pre = function (b) { return has(b) ? T[b].pre : ''; };
-    M[id] = {
+    enter(set, {
       name: core ? pre('drohne') + pre('welle') + core.name : SP.TRAITS.solo[id],
       from: set.slice(), gen: true, color: core ? core.color : M[first].color, c2: core ? M[first].color : '#ffffff', c3: core ? core.c3 : M[first].c3,
       desc: (core ? core.name + ': ' : '') + tips.join(', ') + '.', m: m
-    };
+    });
   };
-  for (let a = 0; a < BASES.length; a++) for (let b = a + 1; b < BASES.length; b++) make([BASES[a], BASES[b]]);
-  for (let a = 0; a < BASES.length; a++) for (let b = a + 1; b < BASES.length; b++) for (let c = b + 1; c < BASES.length; c++) make([BASES[a], BASES[b], BASES[c]]);
+  const power = function (m) { return (m.dmg || 1) * (m.rate || 1) * (1 + (m.count || 0)); };
+  const combine = function (set) { if (allowed(set)) make(set); };
+  for (let a = 0; a < BASES.length; a++) for (let b = a + 1; b < BASES.length; b++) combine([BASES[a], BASES[b]]);
+  for (let a = 0; a < BASES.length; a++) for (let b = a + 1; b < BASES.length; b++) for (let c = b + 1; c < BASES.length; c++) combine([BASES[a], BASES[b], BASES[c]]);
+  for (let a = 0; a < BASES.length; a++) for (let b = a + 1; b < BASES.length; b++) for (let c = b + 1; c < BASES.length; c++) for (let d = c + 1; d < BASES.length; d++) {
+    const set = [BASES[a], BASES[b], BASES[c], BASES[d]];
+    combine(set);
+    /* Kein Vierer ist ein Rückschritt: Zielsuchende bekommen einen festen Zuschlag, die übrigen werden angehoben, bis sie
+       ihre stärkste Zutat um vierer.plus übertreffen – wer schon darüber liegt, bekommt nichts dazu. */
+    const w = M[set.join('_')], V4 = SP.TRAITS.vierer;
+    if (!w || w.m.charge) continue;
+    const best = Math.max.apply(null, set.map(function (b) { const t = ofSet(set.filter(function (x) { return x !== b; })); return t && !t.m.charge && t.m.form !== 'aura' ? power(t.m) : 0; }));
+    w.m.dmg = (w.m.dmg || 1) * (w.m.homing ? V4.such : Math.max(1, best * V4.plus / power(w.m)));
+  }
+
+  Object.keys(SP.EIGENHEIT).forEach(function (id) { if (!SP.has(M, id)) throw new Error('Unbekannte Waffe in EIGENHEIT: ' + id); Object.assign(M[id].m, SP.EIGENHEIT[id]); });
 
   /* ---------- Fusionswege ----------
      Einmal beim Laden berechnet: ROUTES[Fusion] = Liste von Zutaten-Paaren [Waffe, Waffe]; PAIRS['a|b'] = Fusion, die aus
      diesem Paar entsteht (bei mehreren die erste in der Reihenfolge von MODULES). Eine Zweier-Fusion entsteht aus ihren
-     beiden Basiswaffen, eine Dreifach-Fusion aus jeder Zweier-Fusion ihrer Basiswaffen plus der fehlenden dritten. */
-  const ROUTES = {}, PAIRS = {};
+     beiden Basiswaffen, eine Dreifach-Fusion aus jeder Zweier-Fusion ihrer Basiswaffen plus der fehlenden dritten, ein Vierer aus
+     jeder Dreifach-Fusion plus der fehlenden vierten oder aus zwei Zweier-Fusionen. Dazu:
+       Licht   leistet neben einem Träger dasselbe wie der Laser (Licht + Energieblase = Photonengeschoss);
+       Feuer   braucht einen Träger: neben einer Waffe ohne Träger steht an seiner Stelle der Flammenwerfer; neben einem
+               Träger geht beides.
+     Der billigste Weg steht vorn: ihn nennt auch das Zerlegen, sonst käme dabei mehr heraus, als hineingesteckt wurde. */
+  const ROUTES = {}, PAIRS = {}, COST = {}, ORDER = {};
+  Object.keys(M).forEach(function (id, i) { ORDER[id] = i; });
+  const carries = function (id) { return (M[id].from || [id]).some(function (b) { return CARRY.indexOf(b) >= 0 || b === 'laser'; }); };
   const routesOf = function (id) {
-    const d = M[id];
+    const d = M[id], base = [], out = [];
     if (!d.from) return [];
-    if (d.from.length === 2) return [d.from.slice()];
-    const out = [];
-    Object.keys(M).forEach(function (t) {
-      const f = M[t].from;
-      if (!f || f.length !== 2 || d.from.indexOf(f[0]) < 0 || d.from.indexOf(f[1]) < 0) return;
-      out.push([t, d.from.filter(function (b) { return f.indexOf(b) < 0; })[0]]);
+    if (d.from.length === 2) base.push(d.from.slice());
+    else {
+      d.from.forEach(function (b) { const t = idOf(d.from.filter(function (x) { return x !== b; })); if (t) base.push([t, b]); });
+      if (d.from.length === 4) for (let i = 1; i < 4; i++) {
+        const t = idOf([d.from[0], d.from[i]]), u = idOf(d.from.filter(function (x, j) { return j && j !== i; }));
+        if (t && u) base.push([t, u]);
+      }
+      base.sort(function (x, y) { return ORDER[x[0]] - ORDER[y[0]]; });
+    }
+    base.forEach(function (r) {
+      if (r[0] === 'flamme' || (r[0] === 'laser' && r[1] !== 'flamme')) r = [r[1], r[0]];   // die ersetzbare Zutat hinten; Flamme + Laser: Hitzestrahl
+      const a = r[0], b = r[1];
+      if (b === 'flamme' && id !== 'flammenwerfer') { if (carries(a)) out.push(r); out.push([a, 'flammenwerfer']); }
+      else out.push(r);
+      if (b === 'laser' && a !== 'laser') { if ((M[a].from || [a]).some(function (x) { return x === 'kanone' || x === 'blase'; })) out.push([a, 'licht']); }
+      if (a === 'laser' && b === 'flamme') out.push(['flammenwerfer', 'licht']);
     });
     return out;
   };
+  /* Wert der Bausteine einer Waffe: Kaufpreis, bei Fusionen der billigste Weg */
+  SP.baseCost = function (id) {
+    if (!SP.has(COST, id)) COST[id] = !M[id].from ? M[id].price : Math.min.apply(null, routesOf(id).map(function (r) { return SP.baseCost(r[0]) + SP.baseCost(r[1]); }));
+    return COST[id];
+  };
   Object.keys(M).forEach(function (id) {
-    ROUTES[id] = routesOf(id);
+    const sum = function (r) { return SP.baseCost(r[0]) + SP.baseCost(r[1]); };
+    ROUTES[id] = routesOf(id).map(function (r, i) { return { r: r, i: i }; }).sort(function (a, b) { return sum(a.r) - sum(b.r) || a.i - b.i; }).map(function (x) { return x.r; });
+    if (M[id].from && !ROUTES[id].length) throw new Error('Fusion ohne Weg: ' + id);
     ROUTES[id].forEach(function (r) {
       [r[0] + '|' + r[1], r[1] + '|' + r[0]].forEach(function (k) { if (!SP.has(PAIRS, k)) PAIRS[k] = id; });
     });
@@ -112,6 +203,7 @@
   /* Raketen gibt es nicht mehr. Waffen aus alten Spielständen werden umgewandelt: der Raketenwerfer in die Fusion aus
      Energieblase und Flammenwerfer, eine Raketen-Fusion in ihre Waffe ohne den Raketen-Anteil. Andere Kennungen bleiben. */
   SP.migrateId = function (id) {
+    if (SP.has(SP.WEAPON_ALIAS, id)) return SP.WEAPON_ALIAS[id];
     const parts = String(id).split('_');
     if (parts.indexOf('rakete') < 0) return id;
     const rest = parts.filter(function (b) { return b !== 'rakete'; });
@@ -126,6 +218,7 @@
   SP.key = function (id, lvl, rate, crit) { return id + ':' + lvl + (rate || crit ? ':' + (rate || 0) + ':' + (crit || 0) : ''); };
   SP.parseKey = function (k) {
     const p = String(k).split(':'), lvl = Math.floor(+p[1]), up = function (v) { return Math.min(SP.WUP_MAX, Math.max(0, Math.floor(+v || 0))); };
+    if (SP.has(SP.WEAPON_ALIAS, p[0])) p[0] = SP.WEAPON_ALIAS[p[0]];
     return SP.has(SP.MODULES, p[0]) && lvl >= 1 && lvl <= SP.WEAPON_MAX_LVL ? { id: p[0], lvl: lvl, rate: up(p[2]), crit: up(p[3]) } : null;
   };
 
@@ -133,7 +226,9 @@
   /* Zufälliger Waffen-Drop für eine Mission (missionNr 1-basiert): nur freigeschaltete Basiswaffen. */
   SP.rollWeaponDrop = function (missionNr) {
     const done = SP.completedCount(), row = SP.dropLevels(missionNr);
-    const ids = Object.keys(SP.MODULES).filter(function (id) { return !SP.MODULES[id].from && SP.MODULES[id].unlock <= done; });
+    let ids = Object.keys(SP.MODULES).filter(function (id) { return !SP.MODULES[id].from && SP.MODULES[id].unlock <= done; });
+    const help = SP.partner ? SP.partner(row) : null;   // noch nichts zu kombinieren: es fällt ein passender Partner (js/model/recipes.js)
+    if (help) return help;
     const id = ids[Math.floor(Math.random() * ids.length)];
     let r = Math.random() * row.reduce(function (a, b) { return a + b; }, 0), lvl = 1;
     for (let i = 0; i < row.length; i++) { r -= row[i]; if (r < 0) { lvl = i + 1; break; } }

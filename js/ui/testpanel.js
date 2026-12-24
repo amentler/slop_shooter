@@ -31,6 +31,7 @@
       group('Basiswaffen', function (d) { return !d.from; }) +
       group('Fusion', function (d) { return d.from && d.from.length === 2; }) +
       group('Dreifach-Fusion', function (d) { return d.from && d.from.length === 3; }) +
+      group('Eigene Funde (vier Zutaten)', function (d) { return d.from && d.from.length === 4; }) +
       '<h4>Drops auslösen</h4><div class="chips">' + Object.keys(SP.PICKUPS).map(function (k) {
         const d = SP.PICKUPS[k];
         return '<button class="chip" style="--tint:' + esc(d.color) + '" data-act="testGrant" data-arg="' + esc(k) + '">' + d.sym + ' · ' + d.name + '</button>';

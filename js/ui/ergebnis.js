@@ -29,7 +29,11 @@
     const x = num(a, d), y = num(b, d);
     return '<span class="fit-v">' + label + ' ' + x + ' → <b class="' + (x === y ? '' : (b > a) === up ? 'ok' : 'warn') + '">' + y + '</b>' + (unit || '') + '</span>';
   }
-  function change(from, to, i) { const a = values(from, i), b = values(to, i); return step('Schaden/s', a.dps, b.dps, true) + step('Hitze', a.heat, b.heat, false, 1); }
+  /* Vergleich in derselben Fassung: Pfeile, die Zahlen dazu stehen unter „Details" */
+  function change(from, to, i) {
+    const a = values(from, i), b = values(to, i);
+    return '<span class="arrs">' + H.arrow('Wucht', a.dps, b.dps, true) + H.arrow('Hitze', a.heat, b.heat, false) + '</span><span class="d-only">' + step('Schaden/s', a.dps, b.dps, true) + step('Hitze', a.heat, b.heat, false, 1) + '</span>';
+  }
 
   F.state = function () { return S; };
   F.show = function (o) { S = Object.assign({ kind: 'wahl', fresh: false, slot: -1, was: null, leer: [], fremd: [], from: 'lager', parts: null }, o); anim = S.kind !== 'wahl'; UI.ws.uncombine(); };
@@ -43,38 +47,40 @@
 
   /* Eine Fassung als Ziel: Nummer, Waffe darin, Schaden und Hitze alt → neu. Ein Tipp baut ein bzw. tauscht. */
   function target(p) {
-    const v = values(S.key, p.slot), d = p.k && SP.MODULES[SP.parseKey(p.k).id];
+    const d = p.k && SP.MODULES[SP.parseKey(p.k).id];
     return '<button class="fit-s' + (p.k ? ' full' : '') + '" style="--tint:' + esc(d ? d.color : '#4dd8ff') + '" data-act="fitInto" data-arg="' + p.slot + '"' + (p.why ? ' disabled' : '') +
       ' aria-label="' + esc(place(p.slot) + ', ' + (p.k ? name(p.k) + ' – austauschen' : 'leer – einbauen')) + '"><i class="nr">' + (p.slot === SP.CO_SLOT ? 'Co' : D.label(p.slot)) + '</i>' +
       (p.k ? icon(p.k) : '<b class="plus">+</b>') + '<span class="fit-t"><b>' + (p.k ? shyName(p.k) : 'leer') + '</b>' +
-      (p.why ? '<span class="fit-v">' + (D.WHY[p.why] || 'passt nicht') + '</span>' : p.k ? change(p.k, S.key, p.slot) : '<span class="fit-v">Schaden/s ' + num(v.dps) + '</span><span class="fit-v">Hitze ' + num(v.heat, 1) + '</span>') + '</span></button>';
+      (p.why ? '<span class="fit-v">' + (D.WHY[p.why] || 'passt nicht') + '</span>' : p.k ? change(p.k, S.key, p.slot) : '') + '</span></button>';
   }
   F.html = function () {
     if (!S) return '';
     const p = SP.parseKey(S.key), d = SP.MODULES[p.id], sits = S.slot >= 0, v = values(S.key, S.slot), line = H.weaponLine(S.key).split(' · ');
     const head = S.fresh ? 'Neu entdeckt' : S.kind === 'level' ? 'Eine Stufe höher' : S.kind === 'wahl' ? 'Einbauen' : 'Gebaut';
     const cls = anim ? ' neu' : ''; anim = false;
-    let h = '<section class="fit' + cls + (S.fresh ? ' fresh' : '') + '" role="dialog" aria-label="' + esc(head + ': ' + name(S.key)) + '" style="--tint:' + esc(d.color) + '">' +
-      '<button class="x" data-act="fitStore" aria-label="Schließen">✕</button><div class="fit-h"><div class="fit-ic">' + icon(S.key) + '<i class="b-lv">' + p.lvl + '</i></div><div class="grow"><small>' + head + '</small>' +
-      '<h3>' + H.shy(d.name) + ' <span class="lv">Stufe ' + p.lvl + '</span></h3><p class="fit-w">Schaden/s <b>' + num(v.dps) + '</b> · Hitze <b>' + num(v.heat, 1) + '</b>/s</p>' +
-      '<p class="fit-e">' + [line[0]].concat(line.slice(1).filter(function (x) { return !/^(Schaden|DPS|Hitze) |\d\/s$/.test(x) || /^Brand/.test(x); })).slice(0, 4).join(' · ').replace(/ \(.*?\)/g, '') + '</p></div></div>';   // fit-e: Platz der Eigenschaftssymbole (WAFFEN.md, BAU-0)
+    UI.sheet.at('fit|' + S.key);
+    let h = '<section class="fit' + UI.sheet.cls() + cls + (S.fresh ? ' fresh' : '') + (S.kind === 'wahl' ? '' : ' gross') + '" role="dialog" aria-label="' + esc(head + ': ' + name(S.key)) + '" style="--tint:' + esc(d.color) + '">' +
+      '<button class="x" data-act="fitStore" aria-label="Schließen">✕</button><div class="w-top">' + H.peek(S.key) + '<div class="grow"><small class="fit-k">' + head + '</small>' +
+      '<h3>' + H.shy(d.name) + (p.lvl > 1 ? ' <span class="lv">Stufe ' + p.lvl + '</span>' : '') + '</h3>' + H.bars(S.key) + '</div></div>' + (S.parts ? H.traitNews(S.parts, S.key) : '') + H.traitList(S.key) +
+      '<p class="fit-e d-only">Schaden/s ' + num(v.dps) + ' · Hitze ' + num(v.heat, 1) + '/s · ' + [line[0]].concat(line.slice(1).filter(function (x) { return !/^(Schaden|DPS|Hitze) |\d\/s$/.test(x) || /^Brand/.test(x); })).join(' · ') + '</p>';
     const more = btn('fitMore', '', 'Weiter kombinieren'), undo = S.parts && SP.undoKind() === 'craft' ? btn('fitUndo', '', 'Rückgängig') : '';
-    if (S.parts && S.parts.some(function (k) { const q = SP.parseKey(k); return q.rate + q.crit > 0; })) h += '<p class="fit-n">Eingebaute Upgrades der Zutaten liegen wieder im Lager.</p>';
-    if (S.fresh) h += '<div class="fit-r"><span>Rezept entdeckt, ab jetzt beim Händler.</span>' + btn('fitRecipe', '', 'Zum Rezept') + '</div>';
+    if (S.parts && S.parts.some(function (k) { const q = SP.parseKey(k); return q.rate + q.crit > 0; })) h += '<p class="fit-n">Upgrades der Zutaten liegen im Lager.</p>';
+    if (S.fresh) h += '<div class="fit-r"><span>Ab jetzt beim Händler.</span>' + btn('fitRecipe', '', 'Zum Rezept') + '</div>';
     S.fremd.forEach(function (x) {
       const order = SP.mountOrder(x.ship), at = x.slots.map(function (i) { return i === SP.CO_SLOT ? 'Kanzel' : 'Fassung ' + (order[i] + 1); });
       h += '<p class="fit-n">' + SP.SHIPS[x.ship].name + ' hatte eine Zutat eingebaut: ' + at.join(', ') + (at.length > 1 ? ' sind' : ' ist') + ' dort jetzt leer.</p>';
     });
     if (sits) {
       h += '<div class="fit-b"><p class="fit-m"><b class="ok">✓ Eingebaut in ' + place(S.slot) + '</b>' + (S.leer.length ? ' <span class="warn">' + S.leer.map(place).join(', ') + (S.leer.length > 1 ? ' sind' : ' ist') + ' jetzt leer.</span>' : '') + '</p>' +
-        (S.was ? '<p class="fit-c"><span>' + name(S.was) + ' → ' + name(S.key) + '</span>' + change(S.was, S.key, S.slot) + '</p>' : '') + '</div>' +
+        (S.was ? '<p class="fit-c">' + change(S.was, S.key, S.slot) + '</p>' : '') + '</div>' +
         '<div class="fit-a">' + btn('fitDone', '', 'Fertig', 'pri big1') + more + undo + '</div>';
     } else {
       const pre = SP.fitDefault(S.key), list = SP.fitPlaces(S.key).filter(function (q) { return q.k !== S.key; }), rest = list.filter(function (q) { return q.slot !== pre; }), open = list.some(function (q) { return !q.why; });
-      h += '<div class="fit-b"><p class="fit-m">' + (pre >= 0 ? (rest.length ? 'Oder gleich in eine andere Fassung:' : '') : open ? '<b>Einbauen im Tausch:</b> Fassung antippen – die alte Waffe kommt ins Lager.' : 'Dieses Schiff hat dafür keine passende Fassung.') + '</p>' +
+      h += '<div class="fit-b"><p class="fit-m">' + (pre >= 0 ? (rest.length ? 'Oder in eine andere Fassung:' : '') : open ? 'Gegen welche tauschen?' : 'Dieses Schiff hat dafür keine passende Fassung.') + '</p>' +
         '<div class="fit-g">' + rest.map(target).join('') + '</div></div>' +
         '<div class="fit-a">' + (pre >= 0 ? btn('fitInto', pre, 'Einbauen · ' + place(pre), 'pri big1') : '') + (S.kind === 'wahl' ? btn('fitStore', '', 'Abbrechen') : more + btn('fitStore', '', 'Ins Lager') + undo) + '</div>';
     }
+    h += UI.sheet.foot(false);
     return h + '</section>';
   };
   /* Zeile im Detailblatt der eben eingebauten Waffe: was geschah, und der Weg zurück. */

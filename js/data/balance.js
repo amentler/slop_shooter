@@ -121,15 +121,31 @@
   SP.WEAPON_MAX_LVL = 10;
   SP.LVL_DMG = 1.2;
   /* Fusion, Stufen-Verschmelzen und Zerlegen kosten nichts: Geld kosten nur die Basiswaffen. */
-  /* Streulauf und jede Fusion, in der er steckt: je Waffenstufe perLvl Geschosse (oder Strahlen) mehr je Salve, höchstens max.
-     Schaden und Hitze je Salve bleiben wie bei anderen Waffen (sie verteilen sich auf mehr Geschosse); über der Grenze wächst
-     nur noch der Schaden je Geschoss. Der Fächer öffnet sich mit der Wurzel der Geschosszahl bis arcMax (Bogenmaß) –
-     arc ist der Fächer bei drei Geschossen für Waffen ohne eigenen Wert (breite Strahlen). */
-  SP.STREU = { perLvl: 2, max: 15, arc: 0.3, arcMax: 1.1 };
+  /* Streulauf und jede Fusion, in der er steckt: je Waffenstufe perLvl Geschosse (oder Strahlen) mehr je Salve, ohne Grenze.
+     x-mal so viele Schüsse machen x-mal so viel Hitze je Salve; dafür sinkt die Salvenfolge mit x^−slow (nie unter minRate je
+     Sekunde), sodass die Hitze je Sekunde nur mit x^(1−slow) wächst. Der Dauerschaden wächst wie bei jeder Waffe, der
+     einzelne Schuss wird nie schwächer als auf Stufe 1. Aufladende Waffen laden nicht langsamer (ihre Ausbaustufen tun das
+     schon). Der Fächer öffnet sich mit der Wurzel der Geschosszahl bis arcMax (Bogenmaß) – arc ist der Fächer bei drei
+     Geschossen für Waffen ohne eigenen Wert (breite Strahlen). */
+  SP.STREU = { perLvl: 2, slow: 0.65, minRate: 0.5, arc: 0.3, arcMax: 1.1 };
+  /* Höchstens so viele Geschosse (Strahlen) einer Salve fliegen wirklich; sind es mehr, fliegen sie als Bündel: ein Geschoss
+     steht für n Schüsse, trägt deren Schaden und zeigt sie nebeneinander (b.n). Rundum-Salven der Superwaffen behalten die Zahl
+     von Stufe 1, außer sie suchen ihr Ziel und explodieren. knall = Explosionen derselben Waffe
+     innerhalb dieser Sekunden werden als eine gezeichnet (der Schaden zählt einzeln). */
+  SP.SALVE = { draw: 9, knall: 0.2 };
   /* Hitze entsteht pro Schuss: Hitze je Sekunde = Hitze je Geschoss (nach Geschossart) × Hitzefaktor der Waffe (m.heat, sonst 1) × Fusionsfaktor
      × Schüsse pro Sekunde × Geschosse pro Schuss. Mehr Feuerrate und Mehrfachschuss heizen also entsprechend stärker.
      Das Schiff führt cool pro Sekunde ab. Bei 100 überhitzt es und feuert erst unter HEAT_RESUME wieder. */
-  SP.HEAT = { bullet: 1.7, orb: 2.8, flame: 0.6, beam: 3, fusion: 1, dreifach: 1 };
+  SP.HEAT = { bullet: 1.7, orb: 2.8, flame: 0.6, beam: 3, aura: 0.4, fusion: 1, dreifach: 1 };
+  /* Zustände der Gegner (js/game/states.js), Zeiten in Sekunden.
+     kalt: slow = Tempo und Schussfolge, voll = Kälte bis zum Einfrieren (danach t gefroren, immun = so lange nicht wieder);
+     halt: festgehalten durch Elektro. Bosse frieren nie ein; Festhalten bremst sie nur kurz (boss).
+     kette: Sprungweite und Schadensanteil je Sprung; takt = Abstand der Sprünge (und Explosionen) eines Strahls.
+     aura: Reichweite roher Stoffe um die Schiffsmitte. */
+  SP.ZUSTAND = {
+    kalt: { t: 2.5, slow: 0.6, voll: 4, boss: 0.85 }, frost: { t: 1.5, immun: 4 },
+    halt: { immun: 2, boss: { t: 0.25, slow: 0.3, immun: 5 } }, kette: { reach: 130, dmg: 0.6, takt: 0.3 }, aura: 26
+  };
   /* Waffen-Upgrades: werden im Flug eingesammelt, liegen im Inventar und werden auf EINE Waffe angewendet
      (höchstens WUP_MAX je Art und Waffe). Sie lassen sich wieder ausbauen. */
   SP.WUP_MAX = 10;
@@ -138,6 +154,7 @@
     crit: { name: 'Krit-Upgrade', short: 'Krit', per: 0.04, color: '#ff6ad5', sym: 'K', desc: '+4 % Chance auf kritische Treffer (doppelter Schaden) für eine Waffe.' }
   };
   SP.HEAT_RESUME = 70;
+  SP.HEAT_LADUNG = 90;   // höchste Hitze einer einzelnen Ladung (Superwaffen)
 
   /* ---------- Drops während einer Mission ----------
      attr:  erhöht dauerhaft das Attribut des geflogenen Schiffs um DROP_PTS Punkte (und wirkt sofort).
@@ -186,7 +203,8 @@
     wing:    { name: 'Wingman',            sym: 'W', color: '#ffb03d', w: 1 },
     reflekt: { name: 'Reflexionsschild',   sym: 'R', color: '#9dffea', w: 2, per: 8 }
   };
-  /* Waffen-Drops: chance = Anteil an allen Drops. lvl = Stufenverteilung je Mission (Zeile 1 = Mission 1): Gewichte für
+  /* Waffen-Drops: chance = Anteil an allen Drops; der erste Drop jedes Flugs ist immer eine Waffe – auch wer verliert, bringt
+     etwas zum Kombinieren mit. lvl = Stufenverteilung je Mission (Zeile 1 = Mission 1): Gewichte für
      Stufe 1, 2, 3, … Die Tabelle reicht bis Mission 10; spätere Missionen nutzen die letzte Zeile. Stufe 10 droppt nie –
      sie entsteht nur durch Verschmelzen. Rechnung dazu: BALANCE.md, Abschnitt „Waffenkurve". */
   SP.WEAPON_DROP = { chance: 0.15, lvl: [

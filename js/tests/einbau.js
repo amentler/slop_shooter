@@ -18,99 +18,99 @@
     const total = function () { let a = 0; Object.keys(SP.save.inv).forEach(function (k) { a += SP.save.inv[k] * SP.MODULES[SP.parseKey(k).id].price || 0; }); return a; };
 
     /* freie Fassung: Waffe, „Kombinieren", zweite Waffe, „Einbauen" */
-    set({ 'pistole:1': 1, 'laser:1': 1, 'gewehr:1': 1 }, ['pistole:1']);
+    set({ 'blase:1': 1, 'laser:1': 1, 'gewehr:1': 1 }, ['blase:1']);
     const a1 = tile('laser:1') && tap('[data-act="combine"]') && all('.detail.kombi') === 1 && n('laser:1') === 1 && tile('gewehr:1');
     const a2 = all('.fit.fresh') === 1 && n('rail:1') === 1 && SP.freeCount('rail:1') === 1 && all('.fit .btn.pri[data-act="fitInto"]') === 1;
-    ok('B freie Fassung: vier Tipps vom Lager bis eingebaut, danach ist die Waffe am Schiff gewählt', a1 && a2 && tap('.fit .btn.pri') && slots().indexOf('pistole:1,rail:1,-') === 0 && all('.fit') === 0 && all('.sock.sel[data-arg="1"]') === 1 && all('[data-act="raiseW"]') === 1);
-    ok('B Rücknahme: erst der Einbau, dann das Kombinieren', tap('.fit-u [data-act="fitUndo"]') && slots().indexOf('pistole:1,-,-') === 0 && n('rail:1') === 1 && all('.fit') === 1 &&
+    ok('B freie Fassung: vier Tipps vom Lager bis eingebaut, danach ist die Waffe am Schiff gewählt', a1 && a2 && tap('.fit .btn.pri') && slots().indexOf('blase:1,rail:1,-') === 0 && all('.fit') === 0 && all('.sock.sel[data-arg="1"]') === 1 && all('[data-act="raiseW"]') === 1);
+    ok('B Rücknahme: erst der Einbau, dann das Kombinieren', tap('.fit-u [data-act="fitUndo"]') && slots().indexOf('blase:1,-,-') === 0 && n('rail:1') === 1 && all('.fit') === 1 &&
       tap('.fit [data-act="fitUndo"]') && n('rail:1') === 0 && n('laser:1') === 1 && n('gewehr:1') === 1 && SP.knows('rail') && all('.fit') === 0 && !act.undo().ok);
 
     /* alles belegt: Tausch mit einem Tipp, die alte Waffe bleibt */
-    set({ 'pistole:1': 1, 'streu:1': 1, 'kanone:1': 1, 'laser:1': 1, 'gewehr:1': 1 }, ['pistole:1', 'streu:1', 'kanone:1']);
+    set({ 'blase:1': 1, 'streu:1': 1, 'kanone:1': 1, 'laser:1': 1, 'gewehr:1': 1 }, ['blase:1', 'streu:1', 'kanone:1']);
     tile('laser:1'); tap('[data-act="combine"]'); tile('gewehr:1');
     const b1 = all('.fit-s') === 3 && all('.fit .btn.pri') === 0 && all('.fit-s .fit-v b') === 6;
-    ok('B alles belegt: jede Fassung zeigt Schaden und Hitze alt → neu, ein Tipp tauscht, die alte Waffe liegt im Lager', b1 && tap('.fit-s[data-arg="2"]') && slots().indexOf('pistole:1,streu:1,rail:1') === 0 && n('kanone:1') === 1 && SP.freeCount('kanone:1') === 1 &&
-      txt('.fit-u').indexOf(SP.MODULES.kanone.name + ' 1 liegt im Lager') > 0 && tap('.fit-u [data-act="fitUndo"]') && slots().indexOf('pistole:1,streu:1,kanone:1') === 0);
+    ok('B alles belegt: jede Fassung zeigt Schaden und Hitze alt → neu, ein Tipp tauscht, die alte Waffe liegt im Lager', b1 && tap('.fit-s[data-arg="2"]') && slots().indexOf('blase:1,streu:1,rail:1') === 0 && n('kanone:1') === 1 && SP.freeCount('kanone:1') === 1 &&
+      txt('.fit-u').indexOf(SP.MODULES.kanone.name + ' 1 liegt im Lager') > 0 && tap('.fit-u [data-act="fitUndo"]') && slots().indexOf('blase:1,streu:1,kanone:1') === 0);
 
     /* eine Zutat war ausgerüstet */
-    set({ 'pistole:1': 1, 'laser:1': 2, 'gewehr:1': 1 }, ['pistole:1', 'laser:1']);
+    set({ 'blase:1': 1, 'laser:1': 2, 'gewehr:1': 1 }, ['blase:1', 'laser:1']);
     const c1 = tap('.sock[data-arg="1"]') && tap('[data-act="combine"]') && tile('gewehr:1');
-    ok('B ausgerüstete Waffe kombiniert: das Ergebnis bleibt an ihrem Platz, auch wenn ein freies Exemplar da war', c1 && slots().indexOf('pistole:1,rail:1,-') === 0 && n('laser:1') === 1 && SP.freeCount('laser:1') === 1 && all('.fit [data-act="fitDone"]') === 1 &&
+    ok('B ausgerüstete Waffe kombiniert: das Ergebnis bleibt an ihrem Platz, auch wenn ein freies Exemplar da war', c1 && slots().indexOf('blase:1,rail:1,-') === 0 && n('laser:1') === 1 && SP.freeCount('laser:1') === 1 && all('.fit [data-act="fitDone"]') === 1 &&
       tap('[data-act="fitDone"]') && all('.sock.sel[data-arg="1"]') === 1);
-    set({ 'pistole:1': 1, 'laser:1': 1, 'gewehr:1': 1 }, ['pistole:1', 'laser:1']);
-    ok('B zweite Zutat am Schiff angetippt: das Ergebnis übernimmt deren Fassung', tile('gewehr:1') && tap('[data-act="combine"]') && tap('.sock[data-arg="1"]') && slots().indexOf('pistole:1,rail:1,-') === 0 && n('laser:1') === 0);
-    set({ 'laser:1': 1, 'gewehr:1': 1, 'pistole:1': 1 }, ['laser:1', 'gewehr:1', 'pistole:1']);
+    set({ 'blase:1': 1, 'laser:1': 1, 'gewehr:1': 1 }, ['blase:1', 'laser:1']);
+    ok('B zweite Zutat am Schiff angetippt: das Ergebnis übernimmt deren Fassung', tile('gewehr:1') && tap('[data-act="combine"]') && tap('.sock[data-arg="1"]') && slots().indexOf('blase:1,rail:1,-') === 0 && n('laser:1') === 0);
+    set({ 'laser:1': 1, 'gewehr:1': 1, 'blase:1': 1 }, ['laser:1', 'gewehr:1', 'blase:1']);
     let r = act.craft('laser:1', 'gewehr:1', 1);
-    ok('B beide Zutaten ausgerüstet: Ergebnis in der gewählten Fassung, die andere wird gemeldet', r.ok && r.slot === 1 && r.was === 'gewehr:1' && r.leer.join() === '0' && slots().indexOf('-,rail:1,pistole:1') === 0 && act.undo().ok && slots().indexOf('laser:1,gewehr:1,pistole:1') === 0);
+    ok('B beide Zutaten ausgerüstet: Ergebnis in der gewählten Fassung, die andere wird gemeldet', r.ok && r.slot === 1 && r.was === 'gewehr:1' && r.leer.join() === '0' && slots().indexOf('-,rail:1,blase:1') === 0 && act.undo().ok && slots().indexOf('laser:1,gewehr:1,blase:1') === 0);
 
     /* ein geparktes Schiff benutzt die Zutat mit: Hinweis im Ergebnisblatt, Rücknahme gibt sie ihm zurück */
-    let ps = set({ 'pistole:1': 1, 'laser:1': 1, 'gewehr:1': 1 }, ['pistole:1']); SP.newShip('phantom'); ps.ships.phantom.slots = ['laser:1', 'pistole:1'];
+    let ps = set({ 'blase:1': 1, 'laser:1': 1, 'gewehr:1': 1 }, ['blase:1']); SP.newShip('phantom'); ps.ships.phantom.slots = ['laser:1', 'blase:1'];
     tile('laser:1'); tap('[data-act="combine"]'); tile('gewehr:1');
-    ok('B geparktes Schiff verliert eine Zutat: das Ergebnisblatt nennt Schiff und Fassung', !ps.ships.phantom.slots[0] && ps.ships.phantom.slots[1] === 'pistole:1' &&
+    ok('B geparktes Schiff verliert eine Zutat: das Ergebnisblatt nennt Schiff und Fassung', !ps.ships.phantom.slots[0] && ps.ships.phantom.slots[1] === 'blase:1' &&
       txt('.fit').indexOf('Phantom hatte eine Zutat eingebaut: Fassung ' + (SP.mountOrder('phantom')[0] + 1) + ' ist dort jetzt leer') > 0 && tap('.fit [data-act="fitUndo"]') && SP.save.ships.phantom.slots[0] === 'laser:1');
 
     /* Schiff mit einem Platz */
     const V = SP.SHIPS.vanguard, had = V.slots; V.slots = 1;
     try {
-      set({ 'pistole:1': 1, 'laser:1': 1, 'gewehr:1': 1 }, ['pistole:1']);
+      set({ 'blase:1': 1, 'laser:1': 1, 'gewehr:1': 1 }, ['blase:1']);
       tile('laser:1'); tap('[data-act="combine"]'); tile('gewehr:1');
-      const d1 = all('.fit-s') === 1 && tap('.fit-s') && slots().indexOf('rail:1,-') === 0 && n('pistole:1') === 1;
+      const d1 = all('.fit-s') === 1 && tap('.fit-s') && slots().indexOf('rail:1,-') === 0 && n('blase:1') === 1;
       set({ 'laser:1': 1, 'gewehr:1': 1 }, ['laser:1']); r = act.craft('gewehr:1', 'laser:1');
       const d2 = r.slot === 0 && slots().indexOf('rail:1,-') === 0;
-      set({ 'pistole:1': 1, 'laser:1': 1 }, []); tile('laser:1');
+      set({ 'blase:1': 1, 'laser:1': 1 }, []); tile('laser:1');
       ok('B Schiff mit einem Platz: tauschen, übernehmen, direkt einbauen', d1 && d2 && tap('[data-act="equipW"]') && slots().indexOf('laser:1,-') === 0);
     } finally { V.slots = had; }
 
     /* leichte Fassung und Kanzel */
     const lad = Object.keys(SP.MODULES).filter(function (id) { return SP.MODULES[id].from && SP.MODULES[id].from.length === 2 && SP.MODULES[id].m.charge; })[0], w = SP.fusionRoutes(lad)[0].map(function (x) { return x + ':1'; });
-    const light = [0, 1, 2, 3, 4].filter(function (i) { const m = SP.mountAt('aegis', i); return m && m.leicht; })[0], inv = { 'pistole:1': 1 }; inv[w[0]] = 1; inv[w[1]] = 1;
+    const light = [0, 1, 2, 3, 4].filter(function (i) { const m = SP.mountAt('aegis', i); return m && m.leicht; })[0], inv = { 'blase:1': 1 }; inv[w[0]] = 1; inv[w[1]] = 1;
     const at = []; at[light] = w[0]; set(inv, at, 'aegis'); if (SP.mountWhy('aegis', light, w[0])) { SP.save.slots[light] = w[1]; }
     r = act.craft(w[0], w[1], light);
     ok('B aufladendes Ergebnis passt nicht in die leichte Fassung: es liegt im Lager, die Fassung ist gesperrt', r.ok && r.slot === -1 && r.leer[0] === light && SP.freeCount(lad + ':1') === 1 && act.install(lad + ':1', light).why === 'leicht' && SP.fitDefault(lad + ':1') === 0 && act.install(lad + ':1').slot === 0);
-    set({ 'pistole:1': 1, 'laser:1': 1 }, ['pistole:1'], 'aegis'); SP.devFit('aegis', { copilot: 1 });
+    set({ 'blase:1': 1, 'laser:1': 1 }, ['blase:1'], 'aegis'); SP.devFit('aegis', { copilot: 1 });
     ok('B Kanzel ist ein Ziel wie jede Fassung', SP.fitPlaces('laser:1').length === 6 && act.install('laser:1', CO).ok && SP.coSlot() === 'laser:1' && act.install('laser:1', 1).why === 'none');
 
     /* Liegenlassen, Abbruch, Ungültiges */
-    set({ 'pistole:1': 1, 'welle:1': 1, 'laser:1': 1, 'gewehr:1': 1 }, ['pistole:1']);
+    set({ 'blase:1': 1, 'welle:2': 1, 'laser:1': 1, 'gewehr:1': 1 }, ['blase:1']);
     tile('laser:1'); tap('[data-act="combine"]'); tile('gewehr:1'); const e0 = total(); UI.wsTab('geraete'); UI.show('menu'); UI.show('werkstatt'); UI.wsTab('lager');
     const e1 = n('rail:1') === 1 && all('.fit') === 0 && total() === e0 && (document.querySelector('.p-lager .tile') || { dataset: {} }).dataset.arg === 'rail:1' && all('.p-lager .tile .t-neu') === 1;
     const e2 = SP.importSave(SP.exportSave()) && SP.save.neu.join() === 'rail:1'; UI.render(); tile('rail:1'); UI.render();
     ok('B Ergebnis liegen gelassen: vorn im Lager mit Marke „Neu", auch nach dem Laden; ansehen nimmt sie weg', e1 && e2 && all('.t-neu') === 0);
     tap('[data-act="combine"]'); const before = JSON.stringify(SP.save.inv); UI.wsTab('haendler'); UI.wsTab('lager');
     const f1 = all('.detail.kombi') === 0 && JSON.stringify(SP.save.inv) === before;
-    tile('welle:1'); tap('[data-act="combine"]'); tile('pistole:1');
+    tile('welle:2'); tap('[data-act="combine"]'); tile('blase:1');
     ok('B Reiterwechsel mittendrin und Ungültiges verbrauchen nichts; nach „Kombination nicht möglich" geht es ohne Neuwahl weiter', f1 && JSON.stringify(SP.save.inv) === before && document.getElementById('toast').textContent === 'Kombination nicht möglich' && all('.detail.kombi') === 1 && tap('[data-act="combineOff"]') && all('.tile.sel') === 1);
     ok('B Rücknahme nur direkt danach', (set({ 'laser:1': 2 }, ['laser:1']), act.craft('laser:1', 'laser:1').ok) && (SP.save.ups.rate++, act.undo().why === 'none') && n('laser:2') === 1);
 
     /* Händler und Werkbank führen auf dasselbe Blatt */
-    let s = set({ 'pistole:1': 1 }, ['pistole:1']); s.credits = 90000; s.completed = { 0: 1, 1: 1 }; SP.learn('rail'); UI.wsTab('meine');
+    let s = set({ 'blase:1': 1 }, ['blase:1']); s.credits = 90000; s.completed = { 0: 1, 1: 1 }; SP.learn('rail'); UI.wsTab('meine');
     const g1 = tap('[data-act="pickRecipe"][data-arg="rail"]') && tap('[data-act="pickBuild"]') && all('.fit .btn.pri[data-act="fitInto"]') === 1 && tap('.fit .btn.pri') && s.slots[1] === 'rail:1' && UI.ws.tab() !== '' && all('.sock.sel[data-arg="1"]') === 1;
     s.offer = []; UI.wsTab('rezepte'); const rid = (document.querySelector('[data-act="buyRecipe"]') || { dataset: {} }).dataset.arg;
     ok('B Händler: gebaute Waffe sofort einbauen; ein gekauftes Rezept öffnet gleich sein Blatt zum Bauen', g1 && tap('[data-act="buyRecipe"]') && SP.knows(rid) && UI.bench.state().pick.id === rid && all('[data-act="pickBuild"]') === 1);
-    set({ 'pistole:1': 1, 'laser:1': 1, 'gewehr:1': 1 }, ['pistole:1']); UI.bench.set('laser:1', 'gewehr:1'); UI.wsTab('werkbank');
+    set({ 'blase:1': 1, 'laser:1': 1, 'gewehr:1': 1 }, ['blase:1']); UI.bench.set('laser:1', 'gewehr:1'); UI.wsTab('werkbank');
     ok('B Werkbank: bauen, zurücknehmen legt beide Zutaten wieder auf; „Weiter kombinieren" legt das Ergebnis auf', tap('[data-act="benchGo"]') && all('.fit') === 1 && tap('.fit [data-act="fitUndo"]') && UI.bench.state().a === 'laser:1' && UI.bench.state().b === 'gewehr:1' &&
       tap('[data-act="benchGo"]') && tap('[data-act="fitMore"]') && UI.bench.state().a === 'rail:1' && !UI.bench.state().b);
 
     /* Entdeckt = für immer beim Händler, das Neueste vorn */
     const first = function () { return (document.querySelector('.recs.built .tile') || { dataset: {} }).dataset.arg; }, has = function (id) { UI.wsTab('meine'); return all('.recs.built .tile[data-arg="' + id + '"]') === 1; };
-    s = set({ 'pistole:1': 1, 'laser:1': 1, 'gewehr:1': 1 }, ['pistole:1']); SP.learn('prisma');
-    tile('laser:1'); tap('[data-act="combine"]'); tile('gewehr:1');
-    const h1 = all('.fit-r') === 1 && tap('.fit-r [data-act="fitRecipe"]') && UI.bench.state().shop === 'meine' && UI.bench.state().pick.id === 'rail' && first() === 'rail' && all('.recs.built .t-neu') === 1 && all('.recs.built .tile.sel .t-neu') === 1 && n('rail:1') === 1;
+    s = set({ 'blase:1': 1, 'strahl:1': 1, 'gewehr:1': 1 }, ['blase:1']); SP.learn('prisma');
+    tile('strahl:1'); tap('[data-act="combine"]'); tile('gewehr:1');
+    const h1 = all('.fit-r') === 1 && tap('.fit-r [data-act="fitRecipe"]') && UI.bench.state().shop === 'meine' && UI.bench.state().pick.id === 'zielstrahl' && first() === 'zielstrahl' && all('.recs.built .t-neu') === 1 && all('.recs.built .tile.sel .t-neu') === 1 && n('zielstrahl:1') === 1;
     ok('B Entdeckung: das Ergebnisblatt führt zum Rezept beim Händler, es steht dort vorn mit „Neu"', h1);
-    const h2 = act.unfuse('rail:1').ok && n('rail:1') === 0 && has('rail');
-    act.craft('laser:1', 'gewehr:1'); const h3 = act.sell('rail:1', 1).ok && n('rail:1') === 0 && has('rail');
-    SP.save.inv['rail:1'] = 2; const h4 = act.craft('rail:1', 'rail:1').ok && n('rail:1') === 0 && act.sell('rail:2', 1).ok && n('rail:2') === 0 && has('rail');
-    const h5 = SP.importSave(SP.exportSave()) && Object.keys(SP.save.inv).join() === 'pistole:1' && has('rail') && first() === 'rail' && SP.offer().indexOf('rail') < 0;
+    const h2 = act.unfuse('zielstrahl:1').ok && n('zielstrahl:1') === 0 && has('zielstrahl');
+    act.craft('strahl:1', 'gewehr:1'); const h3 = act.sell('zielstrahl:1', 1).ok && n('zielstrahl:1') === 0 && has('zielstrahl');
+    SP.save.inv['zielstrahl:1'] = 2; const h4 = act.craft('zielstrahl:1', 'zielstrahl:1').ok && n('zielstrahl:1') === 0 && act.sell('zielstrahl:2', 1).ok && n('zielstrahl:2') === 0 && has('zielstrahl');
+    const h5 = SP.importSave(SP.exportSave()) && Object.keys(SP.save.inv).join() === 'blase:1' && has('zielstrahl') && first() === 'zielstrahl' && SP.offer().indexOf('zielstrahl') < 0;
     ok('B einmal entdeckt bleibt beim Händler: nach Zerlegen, Verkauf, Verbrauch und Neuladen', h2 && h3 && h4 && h5);
     s = SP.save; s.completed = {}; s.credits = 90000; UI.render();
-    const price = function () { return txt('.recs.built .tile[data-arg="rail"] .t-price'); }, i1 = price() === 'ab Mission ' + (Math.max(SP.MODULES.laser.unlock, SP.MODULES.gewehr.unlock) + 1) && all('.recs.built .tile.none[data-arg="rail"]') === 1;
+    const price = function () { return txt('.recs.built .tile[data-arg="zielstrahl"] .t-price'); }, i1 = price() === 'ab Mission ' + (Math.max(SP.MODULES.strahl.unlock, SP.MODULES.gewehr.unlock) + 1) && all('.recs.built .tile.none[data-arg="zielstrahl"]') === 1;
     /* Höchststufe und Vorrat des Händlers gelten hier ebenso; die Kachel bleibt sichtbar */
-    s.completed = { 0: 1, 1: 1 }; s.bought = {}; UI.bench.showRecipe('rail'); for (let j = 0; j < SP.dealerCap(); j++) tap('[data-act="pickLvl"][data-arg="1"]');
+    s.completed = { 0: 1, 1: 1 }; s.bought = {}; UI.bench.showRecipe('zielstrahl'); for (let j = 0; j < SP.dealerCap(); j++) tap('[data-act="pickLvl"][data-arg="1"]');
     const c2 = txt('.b-pick').indexOf('Händler liefert bis Stufe ' + SP.dealerCap()) > 0 && all('.b-pick [data-act="pickBuild"][disabled]') === 1 && txt('.b-pick [data-act="pickBuild"]') === 'Bis Stufe ' + SP.dealerCap();
-    s.bought = { laser: 99 }; UI.render(); const c3 = price() === 'ausverkauft' && all('.recs.built .tile.none[data-arg="rail"]') === 1;
+    s.bought = { strahl: 99 }; UI.render(); const c3 = price() === 'ausverkauft' && all('.recs.built .tile.none[data-arg="zielstrahl"]') === 1;
     ok('B Meine Rezepte: Höchststufe und Vorrat des Händlers gelten, die Kachel bleibt sichtbar', c2 && c3); tap('[data-act="pickClose"]'); s.bought = {};
     s.completed = { 0: 1, 1: 1, 2: 1, 3: 1, 4: 1, 5: 1 }; s.credits = 0; UI.render();
-    const i2 = price().indexOf('◈') === 0 && all('.recs.built .tile.none[data-arg="rail"]') === 1, i3 = all('#mit') === 0;
+    const i2 = price().indexOf('◈') === 0 && all('.recs.built .tile.none[data-arg="zielstrahl"]') === 1, i3 = all('#mit') === 0;
     SP.recipeList().slice(0, 30).forEach(SP.learn); UI.render();
     const pickF = document.getElementById('mit'); if (pickF) { pickF.value = 'laser'; pickF.dispatchEvent(new Event('change', { bubbles: true })); }
     const shown = [].map.call(document.querySelectorAll('.recs.built .tile'), function (e) { return e.dataset.arg; });

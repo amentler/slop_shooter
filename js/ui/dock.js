@@ -39,6 +39,8 @@
   D.label = function (slot) { return slot === SP.CO_SLOT ? 'Co' : String(SP.mountOrder(SP.save.ship)[slot] + 1); };
 
   /* ---------- Fassungen als Knöpfe ---------- */
+  /* Stufe als Ring aus Segmenten um die Fassung: jede Stufe schließt ein weiteres */
+  function ring(l) { let d = ''; for (let i = 0; i < l; i++) d += '7 3 '; return l > 1 ? '<svg class="stufe" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" pathLength="100" stroke-dasharray="' + d + '0 100"/></svg>' : ''; }
   function socket(k, slot, m, mount, st, wl, sel) {
     const co = slot === SP.CO_SLOT, w = k && SP.buildWeapon(k, st), p = k && SP.parseKey(k), main = !!(mount && mount.haupt);
     const bonus = mount ? SP.mountDmg(mount) : 1, mf = mount ? SP.mountDmg(mount, w) : 1;   // Bonus des Platzes; mf = was davon für diese Waffe gilt
@@ -49,7 +51,7 @@
     return '<button class="slot sock' + (co ? ' co' : '') + (main ? ' main' : '') + (mount && mount.leicht ? ' leicht' : '') + (mount ? ' a-' + mount.art : '') + (k ? ' full' : '') + (sel ? ' sel' : '') + '" style="--tint:' + esc(w ? w.color : '#4dd8ff') + '"' +
       ' data-m="' + (co ? 'co' : m) + '" data-drop="s|' + slot + '" data-act="selS" data-arg="' + slot + '"' + (k ? ' data-drag="s|' + slot + '"' : '') + ' aria-label="' + esc(say) + '">' +
       '<i class="nr">' + (co ? 'Co' : m + 1) + '</i>' +
-      (w ? '<canvas class="wicon" data-k="' + esc(k) + '" width="96" height="96"></canvas><i class="slv">' + p.lvl + '</i><span class="t-up">' + D.upBadge(p) + '</span>' +
+      (w ? '<canvas class="wicon" data-k="' + esc(k) + '" width="96" height="96"></canvas><i class="slv' + (p.lvl > 1 ? '' : ' eins') + '">' + p.lvl + '</i>' + ring(p.lvl) + '<span class="t-up">' + D.upBadge(p) + '</span>' +
           '<span class="sr">' + w.name + ' · DPS ' + num(dps) + ' · Hitze ' + num(heat, 1) + '</span>'
         : '<b class="plus">+</b><span class="sr">leer</span>') +
       (wl ? '<i class="wcb" title="Waffenkühler Stufe ' + wl + '">' + wl + '</i>' : '') + tags + '</button>';
@@ -69,7 +71,7 @@
       h += SP.hasCopilot() ? socket(SP.coSlot(), CO, -1, null, st, wcool[CO], o.selSlot === CO)
         : '<button class="slot sock co locked" data-m="co" data-act="coInfo" aria-label="Kanzel: gesperrt, kein Co-Pilot-Sitz eingebaut"><i class="nr">Co</i></button>';
     }
-    return h + '<span class="dock-why" role="status"></span><span class="dock-cap">' + ship.role + (s.wing ? ' · Wingmen ' + s.wing + '/' + SP.WING_MAX : '') + '</span>' + (o.extra || '') + '</div>';
+    return h + '<span class="dock-why" role="status"></span><span class="dock-cap sr">' + ship.role + (s.wing ? ' · Wingmen ' + s.wing + '/' + SP.WING_MAX : '') + '</span>' + (o.extra || '') + '</div>';
   };
 
   /* ---------- Anordnung ---------- */
@@ -148,7 +150,7 @@
   function layoutGear(bay, c, id, w, h) {
     const P = D.planGear(id, w, h);
     bay.classList.toggle('named', P.named);
-    c.clearRect(0, 0, w, h);
+    UI.halle.kulisse(c, w, h, h * 0.8, SP.SHIPS[id].color);
     SP.gfx.drawShip(c, id, P.cx, P.cy, P.s, IDLE);
     P.items.forEach(function (q) {
       const el = bay.querySelector('.gsock[data-kind="' + q.kind + '"][data-slot="' + q.slot + '"]');
@@ -169,10 +171,7 @@
     c.clearRect(0, 0, w, h);
     /* Dockrahmen: Eckwinkel um Schiff und Fassungen, zwei Haltearme von den Rändern der Bucht */
     const l = cx - P.ex - 6, r = cx + P.ex + 6, t = cy + P.t - 2, b = Math.min(h - 3, cy + P.b + 6), k = 16;
-    c.lineWidth = 2; c.strokeStyle = line + '.32)'; c.lineCap = 'round'; c.lineJoin = 'round';
-    [[l, t, 1, 1], [r, t, -1, 1], [l, b, 1, -1], [r, b, -1, -1]].forEach(function (q) {
-      c.beginPath(); c.moveTo(q[0] + q[2] * k, q[1]); c.lineTo(q[0], q[1]); c.lineTo(q[0], q[1] + q[3] * k); c.stroke();
-    });
+    UI.halle.kulisse(c, w, h, Math.min(h - 16, cy + P.b * 0.86), SP.SHIPS[id].color); c.lineCap = 'round'; c.lineJoin = 'round';
     const ay = Math.min(b - k - 6, cy + 14 * P.s);
     [[0, l], [w, r]].forEach(function (q) {
       const dir = q[0] < q[1] ? 1 : -1, len = Math.abs(q[1] - q[0]) - 4;

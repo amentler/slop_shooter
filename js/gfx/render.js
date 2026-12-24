@@ -169,6 +169,7 @@
     for (const bm of S.beams) drawBeam(c, bm, t);
     if (!p.dead) for (const w of S.weapons) if (w.mz > t) FX.drawMuzzle(c, w, p.x + w.mx, p.y + w.my, t);   // Mündungsfeuer
     for (const b of S.pb) drawShot(c, b, t);
+    gfx.drawElements(c, S, t);   // rohe Stoffe am Schiff, Eis und Elektro an Gegnern, Lichtbögen
     FX.draw(c, S.eb.length, p.x, p.y);
     gfx.leucht.ende(c);
     FX.drawRings(c);
@@ -201,7 +202,7 @@
     c.globalAlpha = 1;
 
     FX.drawFlash(c, cv.width, cv.height);   // Bildblitz
-    if (!gfx.leucht.fertig(SP.save.bloom) && SP.save.bloom) bloom();
+    if (!gfx.leucht.fertig(null, SP.save.bloom) && SP.save.bloom) bloom();
     gfx.vorrat.takt(1.5);   // Zwischenbilder kommender Gegner vorbereiten (js/gfx/vorrat.js)
   }
   /* Bloom ohne WebGL-Schicht: Szene in vier Schritten auf 1/16 verkleinern und die drei kleinen Stufen weich additiv zurücklegen (Anteile 0,5 / 0,5 / 0,45).
@@ -222,5 +223,5 @@
     ctx.globalCompositeOperation = 'source-over';
   }
 
-  gfx.render = render;
+  gfx.render = render; gfx.drawAim = drawAim; gfx.drawCharge = drawCharge;   // die beiden braucht auch der Schießstand (js/game/range.js)
 })();

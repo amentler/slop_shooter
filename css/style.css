@@ -310,6 +310,10 @@ textarea { width: 100%; height: 90px; margin-top: 10px; background: rgba(0,0,0,.
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .t-name.long { font-size: 9.5px; letter-spacing: -.01em; }
 .tile.shop .t-name { bottom: 17px; }
+/* Art einer Basiswaffe: Träger, Rohstoff, Formgeber */
+.t-art { position: absolute; left: 0; right: 0; top: 41%; font-size: 10px; line-height: 1; text-align: center; letter-spacing: -.02em; text-shadow: 0 0 4px #000, 0 0 4px #000; }
+.t-art.traeger { color: var(--c-ok); } .t-art.roh { color: #ffb45e; } .t-art.form { color: #8fb8ff; }
+.rawwarn { margin: 6px 0; }
 .t-price { position: absolute; left: 2px; right: 2px; bottom: 3px; font-size: 10.5px; text-align: center; color: #9fb2d6; white-space: nowrap; }
 .t-lv { position: absolute; left: 4px; top: 3px; min-width: 17px; padding: 0 3px; font-size: 11px; font-weight: 700; text-align: center;
   color: var(--c-ink); background: var(--c-ok); border-radius: 5px; }

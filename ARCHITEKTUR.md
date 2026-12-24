@@ -112,6 +112,7 @@ Reihenfolge = Ladereihenfolge in `index.html`. Eine Datei darf **beim Laden** nu
 | `js/gfx/ship-art.js`, `js/gfx/skills.js` | Gestalt der weiteren Schiffe; Darstellung der neuen Fähigkeiten. | Schiffe |
 | `js/gfx/enemies.js` | Gegner und Bosse zeichnen; Zusatzzeichnung je Typ in `gfx.ENEMY_DRAW` (U6). | Gegner |
 | `js/game/core.js` | Missionszustand, Start/Stopp/Pause, Bildschleife, Eingabe, Zeitraffer, Testgelände-Einstellungen. | Kern |
+| `js/game/states.js` | Zustände der Gegner durch Eis und Elektro, Kettensprung, rohe Stoffe am Schiff. | Waffen |
 | `js/game/combat.js` | Schaden, Abschuss, Zielen, Feuern, Geschosse, Strahlen, aufladende Waffen. | Waffen |
 | `js/game/player.js` (U3) | Spieler: Flug, Energie, Hitze, Treffer am Schiff (`hurt`), `refreshStats`. | Schiffe |
 | `js/game/skills.js` (U3, Tabelle mit U5) | Skills: `game.SKILLS`, `useSkill`. | Schiffe |
@@ -121,6 +122,7 @@ Reihenfolge = Ladereihenfolge in `index.html`. Eine Datei darf **beim Laden** nu
 | `js/game/enemies.js` | Wellen, Erzeugen, Bewegung (`game.AI`), Feuer (`game.FIRE`), Gegnergeschosse, Zusammenstoß. | Gegner |
 | `js/game/bosses.js`, `js/game/elites.js` (G4) | Bosse (`game.BOSS_AI`); Zwischengegner (`game.ELITE_AI`). | Gegner |
 | `js/game/hits.js`, `js/game/enemy-weapons.js` | Trefferflächen aus Teilen; Spielerwaffen bei Gegnern, Strahlen (`S.ebeams`), Beute der Träger (`GEGNER.md` 8). | Gegner |
+| `js/gfx/elements.js` | Aussehen von Feuer, Eis, Elektro und Licht: am Schiff, an Geschossen und an Gegnern; in der Leuchtschicht als Linien, sonst als vorgezeichnete Bilder. | VFX |
 | `js/gfx/enemy-art.js`, `boss-art.js`, `enemy-shots.js` | Gestalt der Gegner (`gfx.art`), der Bosse und ihrer Geschosse. | Gegner |
 | `js/data/arms.js`, `encounters.js`, `js/model/foes.js` | Werte der Gegnerwaffen, zusätzliche Wellen, Beute-Regel. | Gegner |
 | `js/game/terrain.js` | Gelände als Spielregel, Kollision. | Gegner |
@@ -133,12 +135,18 @@ Reihenfolge = Ladereihenfolge in `index.html`. Eine Datei darf **beim Laden** nu
 | `js/ui/workshop.js` | Werkstatt: Rahmen, Reiter, Auswahl, Detailblatt. | Dock |
 | `js/ui/lager.js`, `haendler.js`, `drag.js` (U4) | Lager-Raster und Icons; Händler; Ziehen-und-Ablegen. | Dock |
 | `js/ui/bench.js` (DOCK-7) | Werkbank und Rezeptbuch. | Waffen |
+| `js/game/range.js`, `js/ui/range.js` | Schießstand der Werkstatt (`SP.range`): eigener Zustand mit den Schritten des Flugs; Probefenster und Ansicht (`SP.ui.range`). | Dock |
+| `js/data/traits.js`, `js/model/traits.js`, `js/ui/traits.js` | Eigenschaften der Waffen: Schwellen und Symbole, Auskunft und Vergleich, Anzeige. | Waffen |
+| `js/ui/halle.js` | Halle hinter dem Schiff, Einrasten, Verschmelzen (`SP.ui.halle`). | Dock |
+| `js/gfx/buehne.js` | Leiht die Leuchtschicht an andere Leinwände aus (`gfx.buehne`). | Dock |
+| `js/ui/blatt.js` | Balken, Pfeile, Ausbauknoten, „Details“ und „Mehr“ der Werkstatt-Blätter. | Dock |
 | `js/ui/ergebnis.js` | Ergebnisblatt nach dem Bauen und Platzwahl beim Einbauen (`SP.ui.fit`). | Dock |
 | `js/ui/testpanel.js` | Seitenleiste des Testgeländes. | Kern |
 | `js/dev.js` | Selbsttest-Läufer, Fingerabdruck, Tonprüfung (U1). Kein anderer Code hängt von ihm ab. | Kern |
 | `js/tests/<thema>.js` (U1) | Selbsttests eines Themas; melden sich an. | wie das Thema |
 | `js/main.js` | Start: Fehlerleiste, `load`, `init`, Grundparameter der Adresszeile. | Kern |
-| `css/style.css` | Alle Stile in nummerierten Abschnitten (1 Variablen, 2 Grundelemente, 3 Menü, 4 Panels, 5 Hangar, 6 Werkstatt, 7 Spiel/HUD, 8 Testgelände). | je Abschnitt (5.5) |
+| `css/werkstatt.css` | Stile der Werkstatt-Blätter und des Schießstands, nach `style.css` geladen. | Dock |
+| `css/style.css` | Alle übrigen Stile in nummerierten Abschnitten (1 Variablen, 2 Grundelemente, 3 Menü, 4 Panels, 5 Hangar, 6 Werkstatt, 7 Spiel/HUD, 8 Testgelände). | je Abschnitt (5.5) |
 | `tools/` | Prüfskripte, `tools/qm/`, `tools/balance/`. Gehört nicht zur gehosteten Seite. | Kern; `tools/balance`: Balancing |
 
 Keine Datei soll über etwa 400 Zeilen wachsen. Wird eine größer, teilt der Besitzer sie nicht selbst, sondern meldet es (Rückfrage an den Architekten); ein neues Thema bekommt von vornherein eine eigene Datei.
@@ -242,7 +250,7 @@ Gemessen wird mit `tools/leistung/messen.ps1` (Edge, Handybild, gedrosselt; zwei
 - **Leuchtendes in die Leuchtschicht.** Scheiben, Funken, Striche, Ringe, Rauch, Bloom und Blitz zeichnet `js/gfx/leucht.js` mit WebGL in eine eigene Leinwand über dem Spielfeld. Neue Effekte benutzen `FX.part/ring/smoke/glow`; eigene Formen `const s = gfx.leucht.stift(c)` und dann dieselben Befehle wie auf `c` (Striche, Kreise, einfache Flächen; keine Verschiebung, keine Bilder). Ohne WebGL gibt `stift` einfach `c` zurück.
 - Im Flug auf der 2D-Leinwand: kein `shadowBlur`, kein `filter`, kein Verlauf je Bild, kein `drawImage` oder `fillRect` über das ganze Bild, nie `getImageData`.
 - Feste Gestalten kommen aus Zwischenbildern (`gfx.art.part` / `art.put`), gezeichnet in der Größe, in der sie erscheinen.
-- Über der 2D-Leinwand liegt nur Licht. Was davor lesbar bleiben muss, meldet `gfx.leucht.loch` (Gegnergeschosse, große Zahlen).
+- Über der 2D-Leinwand liegt nur Licht. Was davor lesbar bleiben muss, meldet `gfx.leucht.loch` (Gegnergeschosse, Gegnerstrahlen, große Zahlen). Nach dem Hintergrund ruft `render.js` `leucht.grund()`: Löcher sparen ihn nicht aus. Fremde Leinwände (Schießstand, Verschmelzen) leihen sich die Schicht über `gfx.buehne`.
 - Seitenbaum im Flug nur bei sichtbarer Änderung anfassen (`setz`, `breite`, `klasse` in `js/ui/hud.js`).
 - Mengen hängen an `FX.q`; Stufe, Bildpunktzahl und Bildtakt regelt allein `js/gfx/quality.js`. Die Stufe ändert nie das Spiel und nie die Lesbarkeit der Gegnergeschosse. Im Entwicklermodus steht die Messanzeige unten links im Flug.
 - Die Bildschleife rechnet Schritte von höchstens 1/60 s und holt bis 0,1 s auf; `update(dt)` darf sich nie auf eine feste Bildrate verlassen.

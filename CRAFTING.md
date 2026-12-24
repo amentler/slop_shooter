@@ -13,7 +13,31 @@ Inhalt: 1 Leitidee · 2 Grundbausteine · 3 Kombinationstafeln (3.10 Prüftabell
 
 ---
 
+## 0. Gebauter Stand
+
+Gebaut ist eine vereinfachte erste Fassung; sie gilt, wo sie von den Abschnitten unten abweicht. Daten: `js/data/weapons.js`,
+Regeln: `js/model/catalog.js`, Zustände: `js/game/states.js` mit `SP.ZUSTAND`.
+
+- **Träger** (`art: 'traeger'`): `blase`, `kanone` (Schnellfeuer), `strahl`. **Rohstoffe** (`roh`): `flamme` (Feuer), `eis`, `blitz`,
+  `licht`; sie wirken nur bei Berührung des eigenen Schiffs. **Formgeber** (`form`): `gewehr`, `streu`, `welle`, `drohne`, `lader`.
+- Ein Rohstoff braucht einen Träger:
+
+| | Energieblase | Schnellfeuer | Energiestrahl |
+|---|---|---|---|
+| Feuer | Brandrakete | Brandgeschosse | Flammenwerfer |
+| Licht | Photonengeschoss | Pulslaser | Laser |
+| Eis | Frostkugel | Frosthagel | Froststrahl |
+| Elektro | Elektroschuss | Funkenhagel | Lichtbogen |
+
+- `flammenwerfer` und `laser` sind selbst Zutaten. In Kennungen stehen sie als `flamme` und `laser`, damit alte Kennungen gültig bleiben.
+- Eine Waffe hat höchstens einen Rohstoff; nur Licht und Feuer kommen auch gemeinsam vor. Nicht möglich sind Rohstoff + Rohstoff und
+  Rohstoff + Formgeber ohne Träger.
+- Nicht gebaut: Mischstoffe, Reaktionen am Gegner, Anfälligkeiten, Marker, Nutzlast, mehrfache Zutaten.
+
+---
+
 ## 1. Leitidee
+
 
 Jede Waffe beantwortet drei Fragen: **Woraus** besteht sie (Stoff), **wie** verlässt sie das Schiff (Formgeber) und **wie
 fliegt oder zielt** sie (Wirkung). Ein Stoff allein ist roh: Er wirkt in die Fläche, trifft ohne Zielen und ist schwach.

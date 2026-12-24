@@ -4,7 +4,7 @@
    große Flächen auf dem Prozessor.
      gfx.leucht.stift(c)             Zeichenstift mit den Befehlen eines 2D-Kontexts (c.stift === true), der in die Schicht zeichnet. Kann
                                      Pfade, Striche, Flächen, Verschiebung/Drehung/Streckung, drawImage und Text – aber weder
-                                     Verläufe noch clip noch Schatten: solches gehört in ein Zwischenbild. Ohne WebGL (oder wenn c nicht zu #cv gehört) c selbst.
+                                     Verläufe noch clip noch Schatten: solches gehört in ein Zwischenbild. Ohne WebGL (oder wenn c nicht zur Leinwand unter der Schicht gehört, siehe buehne.js) c selbst.
        stift.ton(farbe, k)           bis ton() alles um k (0..1) zu farbe hin färben
        stift.hell                    so viel Weiß mischen folgende drawImage bei (Aufblitzen)
      gfx.leucht.start(c, rauch) … ende(c)           Sammeln ohne Umweg über den Stift, für die Teilchen (Koordinaten des Spielfelds)
@@ -12,7 +12,7 @@
      gfx.leucht.strich(x, y, dx, dy, b, farbe, a)   feiner Leuchtstrich, Breite b
      gfx.leucht.vorlegen(bild)       Bild schon jetzt in den Bildatlas laden
      gfx.leucht.blitz(a)             ganzes Bild um a (0..1) aufhellen
-     gfx.leucht.fertig(bloom)        einmal je Bild am Schluss: Schicht zeichnen; false = keine Schicht, Bloom selbst zeichnen
+     gfx.leucht.fertig(feld, bloom)  einmal je Bild am Schluss: Schicht zeichnen; feld = Bild darunter, das mit in den Bloom soll (null = keins); false = keine Schicht, Bloom selbst zeichnen
    Farben sind vormultipliziert: Deckung 0 mit Farbe = additiv ('lighter'), sonst deckt das Stück normal ab. Es gilt die Reihenfolge
    der Aufrufe. Bilder (Leinwände) wandern beim ersten Gebrauch in den Bildatlas und dürfen sich danach nicht mehr ändern.
    Ohne WebGL zeichnet ende dieselben Scheiben einzeln auf die 2D-Leinwand: gfx.leucht.bild(farbe). */
@@ -22,7 +22,7 @@
   const N = 9000, Z = 7;   // Stücke je Zug, Zahlen je Ecke (Ort 2, Lage 2, Farbe, Art, Maß)
   const buf = new ArrayBuffer(N * Z * 16), F = new Float32Array(buf), U = new Uint32Array(buf);
   let n = 0, gesamt = 0, frisch = true, rauch = false, hell = 0, cv = null, g = null, geht = null, P = null, T = null, B = null, vb = null, qb = null, fl = 0;
-  const L = gfx.leucht = { offen: false, letzte: 0, flaeche: 0, geladen: 0 };   // letzte/flaeche: Stücke und Leuchtfläche (in Spielfeldern) des letzten Bildes; geladen: Bilder, die in den Atlas kamen
+  const L = gfx.leucht = { offen: false, letzte: 0, flaeche: 0, geladen: 0, feld: null };   // letzte/flaeche: Stücke und Leuchtfläche (in Spielfeldern) des letzten Bildes; geladen: Bilder, die in den Atlas kamen
 
   /* ---------- Farben und Einzelbilder ---------- */
   const PACK = {}, DECK = {}, TEX = {};
@@ -400,7 +400,7 @@
   L.stift = function (c) {
     if (c.stift) return c;
     if (geht === null) bauen();
-    if (!geht || c.canvas.id !== 'cv') return c;
+    if (!geht || (L.feld ? c.canvas !== L.feld : c.canvas.id !== 'cv')) return c;
     groesse();
     ma = md = mq = 1; mb = mc = me = mf = 0; tief = 0; strichel = []; tonK = 0; S.hell = 0; S.lineDashOffset = 0;
     S.globalCompositeOperation = 'source-over'; S.globalAlpha = 1; S.lineWidth = 1; S.textAlign = 'left'; S.textBaseline = 'alphabetic';
@@ -441,7 +441,7 @@
     for (let i = 1; i < 4; i++) g.disableVertexAttribArray(i);
     gesamt += n; n = 0;
   }
-  L.fertig = function (bloom) {
+  L.fertig = function (feld, bloom) {
     L.flaeche = fl / (W * V.H); fl = 0;
     if (geht === null) bauen();
     if (!geht || g.isContextLost()) { n = 0; hell = 0; return false; }
@@ -449,7 +449,8 @@
     const z0 = T.ziel[0];
     g.bindBuffer(g.ARRAY_BUFFER, qb); g.enableVertexAttribArray(0); g.vertexAttribPointer(0, 2, g.FLOAT, false, 0, 0);
     if (bloom) {   // verkleinertes Bild in drei Stufen
-      tex(0, T.grund); tex(1, z0.t); g.useProgram(P.m.pr); voll(T.ziel[1]);
+      if (feld) { tex(0, T.szene || (T.szene = textur())); g.texImage2D(g.TEXTURE_2D, 0, g.RGB, g.RGB, g.UNSIGNED_BYTE, feld); }
+      tex(0, feld ? T.szene : T.grund); tex(1, z0.t); g.useProgram(P.m.pr); voll(T.ziel[1]);
       g.useProgram(P.d.pr);
       for (let i = 2; i < 4; i++) { const q = T.ziel[i - 1]; tex(0, q.t); g.uniform2f(P.d.s, 0.5 / q.w, 0.5 / q.h); voll(T.ziel[i]); }
     }

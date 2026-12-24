@@ -18,7 +18,7 @@
     /* Umwandlung: jedes Schiff voll ausgerüstet, jede Stufe; nichts geht verloren, zweimal laden ändert nichts */
     const bad = [];
     [1, 2, 3, 4].forEach(function (l) {
-      const o = { v: 4, eco: 1, credits: 77, refunded: 1, ship: 'corsair', inv: { 'pistole:1': 1 }, slots: ['pistole:1'], ships: {} }, want = {}, put = function (k) { want[k] = (want[k] || 0) + 1; };
+      const o = { v: 4, eco: 1, credits: 77, refunded: 1, ship: 'corsair', inv: { 'blase:1': 1 }, slots: ['blase:1'], ships: {} }, want = {}, put = function (k) { want[k] = (want[k] || 0) + 1; };
       ids4.forEach(function (id, n) {
         const d = SP.SHIPS[id], s = o.ships[id] = { attrs: {}, eq: {}, eqLvl: {}, wcool: [] };
         K.forEach(function (k, j) {
@@ -103,7 +103,7 @@
     const b5 = act.upItem('kapgen:2', 0).cost === 5100 && act.upItem('kapgen:3', 0).cost === 8700 && act.upItem('kapgen:4', 0).why === 'max' && act.fitItem('kapgen:1', 0).ok && SP.gearFree('kapgen:4') === 1 && S().shield === 50 + IT.kapgen.x;
     const c0 = s.credits, b6 = act.unfitItem('shield', 0).key === 'kapgen:1' && S().shield === 50 && s.credits === c0 && act.sellItem('kapgen:4').gain === 9900 && !SP.gearCount('kapgen:4') && s.credits === c0 + 9900;
     ok('A Kauf mit und ohne Fassung, Aufwerten, Tauschen, Ausbauen kostenlos, Verkauf, zweites Exemplar doppelt', b1 && b2 && b3 && b4 && b5 && b6);
-    act.buyItem('wkuehler', 0); s.slots[0] = 'pistole:1'; const heat = SP.shipLoadout(S())[0];
+    act.buyItem('wkuehler', 0); s.slots[0] = 'blase:1'; const heat = SP.shipLoadout(S())[0];
     ok('A Waffenkühler sitzt am Waffenplatz und wirkt nur dort', near(heat.cut, 0.4) && near(heat.heat, heat.heatBase * 0.6) && act.buyItem('wkuehler', 4).why === 'full' && act.buyItem('wkuehler', CO).why === 'full');
 
     /* Schiffe: erster Flug nimmt die Geräte mit, jedes Schiff behält seine Fassungen, Aufwerten gilt überall, Verkauf nur freier Exemplare */
@@ -130,7 +130,7 @@
     ok('A Oberfläche: leere Fassung → kaufen → aufwerten → ausbauen → einbauen; Tipp-Tipp und Ziehen', u1 && u2 && u3 && u4 && u5 && u6 && s.ships.vanguard.fit.shield[0] === 'kapgen:2');
     SP.ui.wsTab('kaufen');
     const u7 = document.querySelectorAll('.gears .tile').length === ids.length && !!q('.gears .tile.none[data-arg="panzer"]') && tap('.gears .tile[data-arg="schub"]') && tap('#ws-detail [data-act="gearBuy"][data-arg="schub|0"]') && s.ships.vanguard.fit.boost[0] === 'schub:1';
-    SP.ui.wsTab('lager'); s.slots[0] = 'pistole:1'; SP.ui.render(); const u8 = tap('.sock[data-arg="0"]') && tap('#ws-detail [data-act="gearBuy"][data-arg="wkuehler|0"]') && SP.wcoolOf('vanguard')[0] === 1 && !!q('.sock[data-arg="0"].sel');
+    SP.ui.wsTab('lager'); s.slots[0] = 'blase:1'; SP.ui.render(); const u8 = tap('.sock[data-arg="0"]') && tap('#ws-detail [data-act="gearBuy"][data-arg="wkuehler|0"]') && SP.wcoolOf('vanguard')[0] === 1 && !!q('.sock[data-arg="0"].sel');
     SP.ui.show('hangar'); const u9 = !q('#panel-body [data-act="buyEq"]') && !!q('#panel-body [data-act="upAttr"]') && !!q('#panel-body [data-act="nav"][data-arg="werkstatt"]');
     ok('A Kauf beim Händler, Waffenkühler im Blatt der Waffe, Hangar ohne Ausrüstung', u7 && u8 && u9);
     /* Anordnung: alle Fassungen im Bild, ≥ 44 px, ohne Überlappung */
@@ -152,11 +152,11 @@
     ok('A Neuer Wingman wird gemeldet und bleibt', !!ban && ban.txt === 'Neuer Wingman, bleibt dauerhaft' && SP.save.wing === 1);
 
     /* Werkbank ohne Tipps: Unbekanntes und Unmögliches sehen gleich aus, Bekanntes darf man erkennen */
-    SP.resetSave(); s = SP.save; s.inv = { 'laser:1': 2, 'gewehr:1': 1, 'blase:1': 1, 'pistole:1': 1, 'streu:2': 1 }; s.slots = s.slots.map(function () { return null; }); s.recipes = { photon: 1 };
+    SP.resetSave(); s = SP.save; s.inv = { 'laser:1': 2, 'gewehr:1': 1, 'blase:1': 1, 'puls:1': 1, 'streu:2': 1 }; s.slots = s.slots.map(function () { return null; }); s.recipes = { photon: 1 };
     SP.ui.show('werkstatt'); SP.ui.bench.set('laser:1', null); SP.ui.wsTab('werkbank');
     const tile = function (k) { const e = q('.b-grid [data-arg="' + k + '"]'); return e ? (e.classList.contains('none') ? 'dunkel ' : '') + e.querySelector('.t-price').textContent : null; };
     const grid = q('.b-grid');
-    ok('W Werkbank gibt keine Tipps: unbekannte Fusion und unmögliche Kombination sehen gleich aus', !grid || (tile('gewehr:1') === '' && tile('pistole:1') === '' && tile('streu:2') === '' && tile('blase:1').indexOf('= ') === 0 && tile('laser:1') === 'liegt auf'));
+    ok('W Werkbank gibt keine Tipps: unbekannte Fusion und unmögliche Kombination sehen gleich aus', !grid || (tile('gewehr:1') === '' && tile('puls:1') === '' && tile('streu:2') === '' && tile('blase:1').indexOf('= ') === 0 && tile('laser:1') === 'liegt auf'));
     SP.ui.bench.set(null, null); SP.ui.bench.shop('waffen');
 
     SP.ui.wsTab('lager'); SP.ui.show('menu'); SP.resetSave();
