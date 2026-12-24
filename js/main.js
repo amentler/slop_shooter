@@ -594,7 +594,7 @@
     const hst = SP.shipStats('corsair'), hlo = SP.shipLoadout(hst), hp = SP.buildWeapon('blase:1', hst);
     s.slots[3] = 'streu_lader:1'; const hnova = SP.shipLoadout(hst)[1];
     ok('M Heckstand der Corsair: feuert nach hinten, Schaden ×1,5 – nicht für die Rundum-Salve', hlo.length === 2 && hlo[0].art === 'bug' && near(hlo[0].mf, 1) && near(hlo[0].dps, hp.dps) && hlo[1].art === 'heck' && near(hlo[1].dirA, Math.PI / 2) &&
-      near(hlo[1].mf, 1.5) && near(hlo[1].dps, hp.dps * 1.5) && near(hlo[1].dmg, hp.dmg * 1.5) && SP.MOUNT.dmg.heck === 1.5 && SP.MOUNT.dmg.seite === 1.2 && hnova.art === 'heck' && near(hnova.mf, 1) && hnova.arc > SP.MOUNT.rundum);
+      near(hlo[1].mf, 1.5) && near(hlo[1].dps, hp.dps * 1.5) && near(hlo[1].dmg, hp.dmg * 1.5) && SP.MOUNT.dmg.heck === 1.5 && SP.MOUNT.dmg.seite === 1.5 && hnova.art === 'heck' && near(hnova.mf, 1) && hnova.arc > SP.MOUNT.rundum);
     const fleet = function (ship, ids) { SP.game.setTestMods(ids); SP.game.testLvl(1); s.ship = ship; SP.game.start('test'); const D = SP.game.dev(); D.S.enemies.length = 0; D.S.pb.length = 0; return D; };
     const land = function () { SP.game.stop(); SP.game.setTestMods([]); s.ship = 'vanguard'; };
     let FD = fleet('aegis', ['laser', 'laser', 'laser', 'laser', 'laser']); FD.update(1 / 60);

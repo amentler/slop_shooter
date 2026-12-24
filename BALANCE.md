@@ -832,16 +832,18 @@ Zwölf Reihen streuen um etwa ±0,4 Versuche. Reine Flugzeit bis zum Sieg in M10
 
 `SP.drosselVorschlag` rechnet die Drosselung aus; der Messpilot stellt sie vor jedem Flug ein, wie ein Spieler, der auf die Warnung hört.
 
-**Münzen.** `creditMul` M5 bis M10: 54 / 67,3 / 110 / 155 / 260 / 400 → 42 / 39 / 52 / 81 / 124 / 165; Prämien unverändert. Einnahmen je Sieg samt
-Prämie, ohne Erstbonus, in Tausend:
+**Münzen.** `creditMul` M5 bis M10: 54 / 67,3 / 110 / 155 / 260 / 400 → 42 / 39 / 52 / 81 / 124 / 165; Prämien unverändert. Einnahmen beim ersten
+Sieg über alle Etappen, samt Prämie und Erstbonus, in Tausend (Pilot vorher 12, jetzt 6 Reihen):
 
 | | M4 | M5 | M6 | M7 | M8 | M9 | M10 |
 |---|---|---|---|---|---|---|---|
-| vorher | 55 | 75 | 127 | 225 | 380 | 562 | 854 |
-| jetzt | 57 | 66 | 102 | 159 | 265 | 395 | 618 |
+| Auftraggeber, vorher | | | | 623 | 987 | 1 364 | 2 303 |
+| Pilot, vorher | 115 | 201 | 343 | 615 | 1 040 | 1 523 | 2 293 |
+| Pilot, jetzt | 117 | 175 | 263 | 417 | 725 | 1 038 | 1 610 |
 
-M5 und M6 zusammen rund 17 % weniger: M5 weniger gesenkt, sonst brächte sie kaum mehr als M4. M7 bis M10 rund 30 % weniger, aus zwei
-gemessenen Punkten gerechnet (gemessen mit 62 / 84 / 140 / 215: 170 / 270 / 415 / 669).
+Der Pilot verdient also etwa so viel wie der Auftraggeber. Weniger sind es in M5 13 %, M6 23 %, M7 bis M10 30 bis 32 %, beim Wiederholen (ohne
+Erstbonus) 36 bis 39 %. Die Aegis kauft er in M8 oder vor M9. M5 ist weniger gesenkt, damit sie klar über M4 bleibt. Eine frühere Fassung dieser Tabelle nannte die Münzen je
+Etappe als Einnahmen je Mission und lag ab M2 zu niedrig; `camp` weist jetzt beides getrennt aus.
 
 **Schiffe.** Aegis 750 000 statt 450 000, dazu `strom: 4` statt 8. Ein neues Schiff startet mit der Hälfte der Attributstufen des besten eigenen
 (`SP.KAUF_ATTR`). Verstärkung ab M7 bis +100 %.
@@ -856,19 +858,51 @@ gemessenen Punkten gerechnet (gemessen mit 62 / 84 / 140 / 215: 170 / 270 / 415 
 | Phantom, Corsair, Aegis | 1,0 (49) | 1,8 (58) | 1,1 (40) | 1,0 (65) | 1,3 (63) | 1,5 (63) | 3,2 (71) | 2,3 (74) | 2,3 | 1,5 | 38 min |
 | Phantom, Bollwerk, Aegis | 1,0 (49) | 1,8 (58) | 1,1 (40) | 1,0 (65) | 1,2 (94) | 3,4 (107) | 6,8 (120) | 4,2 (69) | 1,9 | 1,7 | 47 min |
 
-Mit Werkstatt sind das rund 1 bis 1,5 Stunden. Das Bollwerk fällt ab M6 zurück: Zwei seiner drei Waffen feuern zur Seite, und die Hülle ist
-dünn. Die Corsair kostet nur 22 000 mehr.
+Mit Werkstatt sind das rund 1 bis 1,5 Stunden. Das Bollwerk fiel ab M6 zurück (17.8).
 
-### 17.8 Offen
+### 17.8 Bollwerk, Vergleich der zwölf Schiffe
+
+`?m=schiffe&etappen=1&frei=1&pilot=4`: gleiches Geld neben dem Schiffspreis, gleiche Funde, passend gedrosselt, je Schiff 7 Reihen mal
+Etappen, Einzelflüge. Der Anteil schwankt um etwa ±10 Prozentpunkte.
+
+| M3, 12 000 Credits | geschafft | Dauerschaden/s | Leben |
+|---|---|---|---|
+| Vanguard | 21 % | 197 | 210 |
+| Stilett | 64 % | 317 | 206 |
+| Elster | 57 % | 235 | 233 |
+| Igel | 57 % | 178 | 300 |
+| Phantom | 50 % | 414 | 217 |
+
+| M6, 90 000 Credits | geschafft | Dauerschaden/s | Leben |
+|---|---|---|---|
+| Phantom | 52 % | 803 | 259 |
+| Falke, vorher → jetzt | 29 → 48 % | 795 → 859 | 318 → 360 |
+| Tandem | 33 % | 708 | 458 |
+| Salamander | 33 % | 655 | 480 |
+| Dynamo | 48 % | 647 | 454 |
+| Bollwerk, vorher → jetzt | 14 → 19 % | 566 → 702 | 552 → 593 |
+| Corsair | 52 % | 822 | 530 |
+
+- **Falke:** hatte bei gut doppeltem Preis weniger Erfolg als das Phantom. Hülle 90 → 105, Schild 55 → 65, Schaden 1,25 → 1,35.
+- **Bollwerk:** Breitseiten ×1,2 → ×1,5 (`SP.MOUNT.dmg.seite`), Schaden 1,25 → 1,35, Schild 120 → 140, Trefferkreis 7 → 6. Kampagne mit je 8
+  Reihen ohne Schiffswechsel, Bollwerk gegen Corsair: M5 1,4 : 1,1, M6 3,0 : 1,3, M7 4,9 : 4,0 Versuche. Vor der Änderung waren es (je 12 Reihen)
+  1,2 : 1,3, 3,4 : 1,5 und 6,8 : 3,2. In M7 hält es fast mit, in M6 nicht. Um 30° nach vorn gedrehte Breitseiten änderten M6 nicht (3,0) und
+  sind wieder verworfen. Der Auftraggeber kam mit dem alten Bollwerk gut durch M4 bis M7; stärker wird es deshalb erst, wenn er es vermisst.
+- **Aegis und Corsair** in M9, frisch gekauft: zu wenige Flüge für ein Urteil (0 und 2 von 9). Die Trefferstärke in M7 bis M10 ändert sich ohnehin.
+- **Messpilot:** Er weicht jetzt mit dem Trefferkreis seines Schiffs aus, vorher immer mit 5. Nach einer Niederlage gibt er alles aus, was die Kasse
+  hergibt, nach der zweiten kauft er auch ein größeres Schiff (`&auf=0` schaltet das ab). Auf die Aegis gespart hat er vorher nicht: Es war alles
+  ausgebaut, nur die nächste Waffenstufe kostete in M7 rund 400 000 Credits, mehr als die Kasse hergab (`&warum=1` zeigt es).
+
+### 17.9 Offen
+
+- Warum der Pilot mit dem Bollwerk in M6 mehr als doppelt so viele Versuche braucht, ist nicht geklärt. Schaden, Schild, Trefferkreis und
+  Schussrichtung sind es nicht allein.
 
 - Ein schwacher Pilot, der bei der Vanguard bleibt, kommt nicht durch: Käufer 1,0 / 1,3 / 8,5 / 4,8 / 9 / 9 Versuche, ohne jeden Einkauf
   1,8 / 2,2 / 8,9 / 7,8 / 9 / 9 (9 = nach acht nicht geschafft; gemessen kurz vor den letzten kleinen Senkungen in M5 und M6).
   Vorschlag, eine Regeländerung: je Niederlage an derselben Etappe 8 % weniger Schaden, höchstens 40 %.
   Kauft derselbe schwache Pilot Phantom und Corsair, sind es 1,0 / 1,5 / 3,8 / 1,6 / 3,4 / 7,5 (8 Reihen, Endstand); in M6 scheitern 5 von 8.
 - Rezepte: Seit Probieren nichts kostet, ist der Kauf für 1 500 nur eine Abkürzung. Vorschlag: 400 je Rezept, Meisterrezepte 1 500.
-- Bollwerk gegen Corsair (17.7): Es soll ab M6 mithalten, ohne die Corsair zu überholen. Der Pilot spart zudem für die Aegis und fliegt M7 mit
-  mehreren Hunderttausend Credits in der Kasse; ein Spieler gäbe sie eher aus.
-- Die zwölf Schiffe sind nach diesen Änderungen noch nicht neu verglichen; die Tabelle in 17.1 zeigt den Stand vor 17.4 bis 17.6.
 
 ## 18. 30 Szenarien als Maßstab für die Schwierigkeit (24.12.2026)
 
