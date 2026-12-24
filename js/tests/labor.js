@@ -87,6 +87,9 @@
     ok('L Station: Forschen geht, Bauen nur aus dem Lager', st1 && st2);
     ok('L Gesperrte Knöpfe im Waffenblatt: „Händler zu", „zu wenig Geld", „erst einbauen" [' + [st3, st4, st5].join(' | ') + ']', st3 === 'Händler zu,Händler zu,Händler zu,Händler zu' && st4 === 'zu wenig Geld,zu wenig Geld,zu wenig Geld,zu wenig Geld' && /erst einbauen$/.test(st5));
 
+    s = set({ 'blase:1': 1 }, ['blase:1'], ['laser', 'gewehr']); s.completed = {}; tile('laser'); tile('gewehr');
+    ok('L Gesperrtes nennt die Zutat, die fehlt, und ihre Mission', new RegExp(M.strahl.name + ' gibt es beim Händler ab Mission ' + (M.strahl.unlock + 1)).test(q('.b-msg').textContent));
+
     bench.set(null, null); bench.shop('waffen'); UI.ws.select(null); UI.wsTab('lager'); SP.importSave(keep); UI.show('menu');
   });
 })();

@@ -108,7 +108,7 @@
   function buildText(out, lvl, q) {
     const hoch = SP.labBest(S.a, S.b, true), min = S.a === S.b ? 2 : 1;
     const nutzt = !S.auch && [lvl, hoch].some(function (l) { const m = SP.labQuote(S.a, S.b, l, true), o = SP.labQuote(S.a, S.b, l); return eingebaut(m) && (!o.ok || m.price < o.price); });
-    const weg = q.uses.map(function (u) { return many(u.n) + wname(u.key) + (u.n > SP.spareCount(u.key) ? ' (am Schiff)' : ''); }).join(', '), dazu = q.buys.map(function (b) { return many(b.n) + nm(b.id); }).join(', '), why = whyText(q, out);
+    const weg = q.uses.map(function (u) { return many(u.n) + wname(u.key) + (u.n > SP.spareCount(u.key) ? ' (am Schiff)' : ''); }).join(', '), dazu = q.buys.map(function (b) { return many(b.n) + nm(b.id); }).join(', '), spaet = q.why === 'locked' && opens(S.b).n > opens(S.a).n ? S.b : S.a, why = whyText(q, spaet);   // gebaut wird aus genau diesen Zutaten
     const row = [weg ? 'Verbraucht: <b>' + weg + '</b>' : '', dazu ? 'Kauft dazu: ' + dazu : '', why ? '<span class="warn">' + why + '</span>' : ''].filter(Boolean).join('<br>');
     return '<span class="b-zeile">' + row + '</span><span class="b-chips">' + (S.neu === out ? '' : chip('tryOut" data-arg="' + SP.key(out, lvl), '▶ Testen')) + (lvl > min ? chip('benchLow', 'Stufe ' + min) : '') + (nutzt || S.auch ? chip('benchAuch', 'Vom Schiff', S.auch) : '') + chip('benchOn', 'Weiter ▸') + '</span>';
   }
