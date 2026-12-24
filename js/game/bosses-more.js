@@ -57,7 +57,7 @@
       if (e.t2 <= 0 && !e.winkel) e.winkel = zielen(e, P);
       if (e.winkel) {
         const q = e.winkel; q.t += dt;
-        if (q.t > 0.9) { q.nt -= dt; if (q.nt <= 0) { q.nt = 0.13; q.n--; sys.salvo(e.arms[0].w, x, y, q.a, { n: 1, sp: 150 }); if (!q.n) { e.winkel = null; e.t2 = 4; } } }
+        if (q.t > 0.9) { q.nt -= dt; if (q.nt <= 0) { q.nt = 0.13; q.n--; sys.salvo(e.arms[0].w, x, y, q.a, { n: 1, sp: 165 }); if (!q.n) { e.winkel = null; e.t2 = 4; } } }
       }
     } else if (ph === 2) {
       if (!e.bild || e.bild.dead) { if (!e.bild) e.bild = abbild(e); else if ((e.neu = (e.neu || 2) - dt) <= 0) { e.neu = 0; e.bild = abbild(e); } }
@@ -80,7 +80,7 @@
       if (e.t1 <= 0) {
         if (!e.luecke) { e.luecke = { t: 0, a: cap(toP(e.x, e.y) + rand(-0.55, 0.55), DOWN - 1, DOWN + 1) }; lueckeZeigen(e, function () { return [e.x, e.y]; }, e.luecke.a, D.luecke, 0.95); }
         e.luecke.t += dt; e.lade = Math.min(1, e.luecke.t / 0.95);
-        if (e.luecke.t >= 0.95) { ring(e.arms[0].w, e.x, e.y, e.luecke.a, D.luecke, 24, 92); e.luecke = null; e.lade = 0; e.t1 = 1.35; }
+        if (e.luecke.t >= 0.95) { ring(e.arms[0].w, e.x, e.y, e.luecke.a, D.luecke, 24, 110); e.luecke = null; e.lade = 0; e.t1 = 1.35; }
       }
       if (e.t2 <= 0) {
         e.t2 = 3.6; e.la = toP(x, y);
@@ -93,7 +93,7 @@
     if (e.t1 > 0) { e.lade = Math.max(0, 1 - e.t1 / 0.5); return; }
     e.t1 = takt; e.lade = 0;
     const a = DOWN + cap(toP(e.x, e.y) - DOWN, -0.25, 0.25);
-    von.forEach(function (q) { sys.salvo(e.arms[0].w, q[0], q[1], q[0] === e.x ? a : Math.PI - a, { n: 5, arc: 1.25, sp: 105 }); });
+    von.forEach(function (q) { sys.salvo(e.arms[0].w, q[0], q[1], q[0] === e.x ? a : Math.PI - a, { n: 5, arc: 1.25, sp: 128 }); });
   }
   /* Winkelschuss: Schusswinkel über die Platte, die das Schiff trifft (Spiegelbild des Schiffs an der Platte), und die Linie samt Knick */
   function zielen(e, P) {
@@ -148,7 +148,7 @@
       if (e.t1 <= 0) { e.t1 = 2.6; glut(e, A[0].w, 16, g.x - 24, g.x > W * 0.55 ? 3 : 2); }
       if (e.sp >= 1.5) {   // Frost: Bahnen im Abstand von mindestens 78 in der rechten Hälfte, jede zweite Salve versetzt
         e.sp = 0; e.vers = !e.vers; const b = W - g.x - 10, n = Math.max(2, Math.floor(b / 78));
-        for (let i = 0; i < n; i++) { const x = g.x + 14 + b * (i + (e.vers ? 0.25 : 0.75)) / n; sys.salvo(A[1].w, e.x + 24 * Z, e.y + 24 * Z, Math.atan2(p.y - e.y, x - e.x - 24 * Z), { n: 1, sp: 118 }); }
+        for (let i = 0; i < n; i++) { const x = g.x + 14 + b * (i + (e.vers ? 0.25 : 0.75)) / n; sys.salvo(A[1].w, e.x + 24 * Z, e.y + 24 * Z, Math.atan2(p.y - e.y, x - e.x - 24 * Z), { n: 1, sp: 138 }); }
       }
     } else entzweit(e, dt, D, A);
   };
@@ -164,7 +164,7 @@
   /* Siebenerfächer ohne Mitte: links und rechts drei Geschosse, dazwischen eine Gasse zum Schiff */
   function frost(e, w) {
     const x = e.x + 10 * Z, y = e.y + 24 * Z, a = cap(toP(x, y), DOWN - 0.8, DOWN + 0.8);
-    for (let s = -1; s <= 1; s += 2) sys.salvo(w, x, y, a + s * 0.42, { n: 3, arc: 0.44, sp: 118 });
+    for (let s = -1; s <= 1; s += 2) sys.salvo(w, x, y, a + s * 0.42, { n: 3, arc: 0.44, sp: 138 });
   }
   function entzweit(e, dt, D, A) {
     const S = G.S, z = e.zwei, R = D.kreis * Z, cx = W / 2 + Math.sin(e.w * 0.4) * 40, cy = 178;
@@ -189,10 +189,10 @@
     }
     e.lade[e.wer] = e.feuer ? cap(1 - e.t1 / 0.95, 0, 1) : 0; e.lade[1 - e.wer] = 0;
     if (e.t1 <= 0) {
-      if (e.wer) { ring(A[1].w, z.x, z.y, e.feuer.a, D.luecke, 20, 88); e.t1 = 1.9; } else { e.burst = 3; e.bt = 0; e.t1 = 1.9; }
+      if (e.wer) { ring(A[1].w, z.x, z.y, e.feuer.a, D.luecke, 20, 106); e.t1 = 1.9; } else { e.burst = 3; e.bt = 0; e.t1 = 1.9; }
       e.lade = [0, 0]; e.feuer = null; e.wer = 1 - e.wer;
     }
-    Q.burst(e, dt, 0.24, function () { sys.salvo(A[0].w, e.x, e.y + 10 * Z, toP(e.x, e.y), { n: 1, sp: 105, r: 8 }); });
+    Q.burst(e, dt, 0.24, function () { sys.salvo(A[0].w, e.x, e.y + 10 * Z, toP(e.x, e.y), { n: 1, sp: 130, r: 8 }); });
   }
   /* Glutkugeln (b.glut = Zielhöhe) platzen am Ziel zu einem Glutfleck; Aufruf je Schritt aus updateEnemyShots */
   sys.glutball = function (b) { if (b.y >= b.glut) { b.dead = true; sys.glut(b.x, b.y, 0); FX.ring(b.x, b.y, 26, '#ff8a3d', 0.25); } };
