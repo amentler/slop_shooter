@@ -20,8 +20,9 @@
     ok('A Energie: voll zurückgenommen, unter 60 % deutlich, ab 20 % „knapp", danach „leer"', e0 && e1 && e2 === 'Energie knapp' && e3 === 'Energie leertrue' && wort('energy') === '' && hat('energy', 'ruhig'));
     let n = 0; const mo = new MutationObserver(function () {}); mo.observe(q('#hud .bars'), { subtree: true, childList: true, attributes: true, characterData: true }); for (let i = 0; i < 30; i++) hud(); n = mo.takeRecords().length; mo.disconnect();
     ok('A Ohne Änderung bleibt der Seitenbaum unberührt', n === 0);
-    S.boss = { def: { name: 'Arachne' }, hp: 50, maxhp: 100 }; hud(); const b = q('#hud-boss').getBoundingClientRect(), a = q('#hud .bars').getBoundingClientRect(); S.boss = null; hud();
-    ok('A Der Bossbalken steht unter den vier Balken', b.height > 0 && b.top >= a.bottom);
+    S.boss = { def: { name: 'Arachne' }, hp: 50, maxhp: 100 }; const unten = function () { return Math.max.apply(null, Array.from(document.querySelectorAll("#hud .bars, #hud .bars *")).map(function (x) { return x.getBoundingClientRect().bottom; })); };
+    setz(0, 1); const a1 = unten(); setz(90, 0.1); const a2 = unten(), b = q('#hud-boss').getBoundingClientRect(); S.boss = null; setz(0, 1);
+    ok("A Der Bossbalken steht unter den vier Balken, auch wenn Hitze und Energie zugleich warnen (Luft " + (b.top - a2).toFixed(1) + " px)", b.height > 0 && b.top >= Math.max(a1, a2));
     G.setPaused(true); const l = document.querySelectorAll('#overlay .legende dt'); ok('A Die Pause erklärt alle vier Balken mit Zeichen', l.length === 4 && document.querySelectorAll('#overlay .legende svg').length === 4); G.setPaused(false);
     UI.actions.quit(); UI.show('werkstatt'); const m1 = !!q('.dock-stats .wb-r.hitze .zei.heat') && !!q('.dock-stats .wb-r.energie .zei.energy'); UI.show('hangar');
     ok('A Dieselben Zeichen stehen in Werkstatt und Hangar', m1 && !!q('.hg-stat .zei.hull') && !!q('.hg-stat .zei.shield'));
