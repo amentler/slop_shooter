@@ -218,4 +218,27 @@
     });
     t.ok('T überhitzende Ladung feuert ganz ab und später nicht von selbst weiter: ' + b, b === '4,0');
   });
+
+  T.push(function sicherungzurueck(t) {
+    /* Sicherung zurückholen neben zweitem Tab und gesperrtem Speicher */
+    speicher(function (KEY, set) {
+      const da = function () { return JSON.parse(localStorage.getItem(KEY)); }, frage = function () { return !!document.querySelector('#speicher.on'); }, ERSTE = SP.KAMPAGNE_KEYS[0], LETZTE = SP.KAMPAGNE_KEYS[1];
+      SP.resetSave(); SP.save.credits = 100; SP.persist(); const alt = SP.exportSave(); localStorage.setItem(ERSTE, alt);
+      SP.save.credits = 900; SP.persist();
+      Storage.prototype.setItem = function (k, v) { if (k === KEY) throw new Error('gesperrt'); return set.call(this, k, v); };
+      const r = SP.kampagneZurueck('erste'), a = r.why === 'voll' && SP.save.credits === 900 && da().credits === 900 && localStorage.getItem(ERSTE) === alt && localStorage.getItem(LETZTE) === null;
+      Storage.prototype.setItem = set; SP.ui.speicherNeu();
+      t.ok('T Sicherung zurückholen: nimmt der Browser den Stand nicht an, bleibt alles beim Alten ' + [r.why, a].join(), a);
+      const b = SP.kampagneZurueck('erste').ok && SP.save.credits === 100 && da().credits === 100 && JSON.parse(localStorage.getItem(LETZTE)).credits === 900 && !frage(); SP.act.setShake(false); const c = !frage() && da().credits === 100;
+      localStorage.setItem(KEY, JSON.stringify(Object.assign(da(), { credits: 7000 }))); SP.act.setShake(true); const d = frage() && da().credits === 7000;
+      t.ok('T Sicherung zurückholen: danach speichert dieser Tab weiter und erkennt einen zweiten ' + [b, c, d].map(Number).join(''), b && c && d);
+    });
+  });
+
+  T.push(function endlosblitze(t) {
+    const keep = SP.exportSave(), ro = SP.saveReadonly; SP.saveReadonly = true;
+    SP.resetSave(); ['truemmer', 'nebel', 'zitadelle', 'guertel'].forEach(function (id) { SP.save.completed[id] = true; }); SP.act.setBlitze(false); SP.act.endlosStart('neu');
+    const a = SP.save !== SP.root && SP.save.blitze === false; SP.act.setBlitze(true); SP.act.endlosVerlassen(); const b = SP.save === SP.root && SP.save.blitze === true;
+    SP.importSave(keep); SP.saveReadonly = ro; t.ok('T reduzierte Blitze gelten auch im Lauf „Von null“ und danach in der Kampagne', a && b);
+  });
 })();

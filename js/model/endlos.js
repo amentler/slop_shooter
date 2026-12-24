@@ -34,7 +34,7 @@
     jeMission: 2,                       // von null: so viele geschaffte Etappen zählen wie eine abgeschlossene Mission
     drops: { schiff: null, neu: [8, 12] },   // Sekunden zwischen zwei großen Drops (5.3); null = wie in der Kampagne (SP.DROP_EVERY)
     wegMax: 8,
-    einstellungen: ['dev', 'hilfe', 'shake', 'vibe', 'bloom', 'grafik', 'hand', 'balken', 'volFx', 'volMu']   // gelten in beiden Ständen
+    einstellungen: ['dev', 'hilfe', 'shake', 'vibe', 'blitze', 'bloom', 'grafik', 'hand', 'balken', 'volFx', 'volMu']   // gelten in beiden Ständen
   };
   const KEY_LAUF = SP.META.saveKey + SP.META.brokenSuffix + '-lauf';   // hier wird ein beschädigter Lauf aufgehoben
   const SEED_MAX = 2147483648;
