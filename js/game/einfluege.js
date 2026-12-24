@@ -113,7 +113,7 @@
     let n = 0; for (const e of G.S.enemies) if (!e.dead && !e.def.rand && !e.def.solid) n++;
     return n >= E.voll || G.S.eb.length > E.vollGeschosse;
   }
-  function zahm(e) { e.hp = e.maxhp = e.hp * E.leben[Math.min(E.leben.length - 1, G.S.idx)]; return e; }
+  function zahm(e) { e.hp = e.maxhp = e.hp * E.leben[Math.min(E.leben.length - 1, G.S.stufe - 1)]; return e; }
   const FLUG = {};   // Kopien der Gegnerdaten für den Weg
   function flieg(d, q) {
     const e = zahm(sys.spawnEnemy(d.typ, q.x, q.y)), k = d.typ + (E.bahn[d.bahn].stumm ? ' stumm' : '');

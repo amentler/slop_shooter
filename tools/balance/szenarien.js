@@ -63,7 +63,7 @@
       const f2 = function (x) { return x.toFixed(2).replace('.', ','); };
       z.push([SP.SHIPS[id].name].concat(v[0].map(f0), [f0(100 * (v[0][2] / v[0][0] - 1))], v[1].map(f2), v[2].map(f2), v[3].map(f2)));
     });
-    tabelle(T, z); T.log('Geschosstempo je Mission: ' + SP.LEVELS.map(function (l, i) { return f0(185 * SP.ENEMY_SHOT_SPEED * SP.foe('tempo', i)); }).join(' '));
+    tabelle(T, z); T.log('Geschosstempo je Mission: ' + SP.LEVELS.map(function (l) { return f0(185 * SP.ENEMY_SHOT_SPEED * SP.foe('tempo', l.stufe)); }).join(' '));
     return 'sztempo';
   };
 
@@ -164,6 +164,10 @@
       z.push([s.id, SP.SHIPS[s.schiff].name, f0(w.dps), f0(w.hp), von(Z.versuche), (R.offen ? '>' : '') + f1(v), a.t, von(Z.verlust), f0(weg), b.t, f0(mittel(R.summe)), von(Z.treffer), f1(tr), c.t, von(Z.boss), f0(bo), d.t, SP.stagesOf(SP.LEVELS[s.m]).length > 1 ? von(Z.waechter) : '–', f0(wa), f.t, f1(h) + (h > Z.heiss[1] ? ' ROT' : ''), f1(100 * R.leer / R.t), f0(100 * R.weg / R.da), f0(mittel(R.geld)), R.voll, R.eb, u]);
       R.etappen.forEach(function (E, i) { et.push([s.id, 'Etappe ' + (i + 1), E.n + ' Flüge', E.tot + ' verloren', f1(60 * E.hits / E.t) + ' Treffer/min', f0(mittel(E.weg)) + ' % Schaden', f0(mittel(E.tief)) + ' % tiefster Stand']); });
       T.log(s.id + ': Versuche je Reihe ' + R.versuche.join(' ') + ' · tiefster Stand im Bosskampf ' + f0(mittel(R.bossTief)) + ' % (' + R.bossTief.map(f0).join(' ') + ')' + (R.offen ? ' (' + R.offen + '× nach ' + (+(T.q.get('max') || 6)) + ' Niederlagen nicht geschafft)' : ''));
+      if (s.karte) {   // Sondereinsatz: Wellen getrennt vom Boss
+        const F = [].concat.apply([], R.durchgaenge.map(function (D) { return D.fluege; })).map(function (v) { return v.mess.teile; }), an = F.filter(function (l) { return l.length > 1; }), m = function (f) { return an.length ? mittel(an.map(f)) : 0; };
+        T.log(s.id + ': vor dem Boss ' + f1(m(function (l) { return l[0].tr || 0; })) + ' Treffer in ' + f0(m(function (l) { return l[0].t; })) + ' s, tiefster Stand ' + f0(m(function (l) { return l[0].ti[4]; })) + ' %; ' + (F.length - an.length) + ' von ' + F.length + ' Flügen enden vor ihm; am Boss ' + f1(m(function (l) { return l[1].tr || 0; })) + ' Treffer');
+      }
     });
     T.log(''); tabelle(T, z);
     if (T.q.get('etappen') === '1') { T.log(''); tabelle(T, et); }

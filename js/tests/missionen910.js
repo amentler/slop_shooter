@@ -20,7 +20,7 @@
       s.waves.forEach(function (w) { n += w[2]; z = Math.max(z, w[0] + w[2] * w[3]); at.push(w[0]); }); s.terrain.forEach(function (d) { at.push(d.t); if (d.kind === 'renner') n += d.n; });
       at.sort(function (a, b) { return a - b; }); const m = Math.round(n / z * 60); if (m < 90 || m > 125) bad.push(s.name + ' ' + m); for (let k = 1; k < at.length; k++) if (at[k] - at[k - 1] > 6) bad.push(s.name + ' Pause ' + at[k - 1]);
     });
-    ok('V Missionen 9 und 10 sind die letzten, je drei Etappen, 90 bis 125 Gegner je Minute, keine Pause über 6 s' + (bad.length ? ' (' + bad.join(', ') + ')' : ''), M9 === 8 && M10 === 9 && LV.length === 10 && !bad.length);
+    ok('V Missionen 9 und 10 sind die letzten, je drei Etappen, 90 bis 125 Gegner je Minute, keine Pause über 6 s' + (bad.length ? ' (' + bad.join(', ') + ')' : ''), M9 < M10 && M10 === LV.length - 1 && !bad.length);
     /* Der Sonnensturm verlangt eine Spalte, das Tor auch: nie beide zugleich */
     const streit = []; alle.forEach(function (s) { s.terrain.forEach(function (a) { if (a.kind === 'sturm') s.terrain.forEach(function (b) { if (b.kind === 'tor' && b.t < a.t + a.warn + a.dur && b.t + (860 + 46) / b.speed > a.t) streit.push(s.name); }); if (a.kind === 'tor') a.spalten.forEach(function (x, i) { if (Math.abs(x - a.spalten[(i + 1) % a.spalten.length]) * W > 126 * 2) streit.push('weit'); }); }); });
     ok('V Tor und Sonnensturm nie zugleich; die Lücke springt höchstens so weit, wie ein Schiff in einem halben Takt fliegt, und ist mindestens 90 breit', !streit.length && T.tor.luecke >= 90);
@@ -80,10 +80,10 @@
     ok('V neue Bosse: jeder Strahl und jede Bahn mindestens 0,55 s vorher gezeigt, höchstens 90 Geschosse und 24 Gegner (' + viel + ', ' + meng + ')', kurz >= SP.ANSAGE.min.voll - 1e-9 && viel <= 90 && meng <= 24);
 
     /* Ende der Kampagne */
-    SP.resetSave(); const s = SP.save, A = SP.act; s.unlocked = 10; LV.slice(0, 9).forEach(function (l) { s.completed[l.id] = true; }); SP.invAdd('rail', 9, 1); const vor = JSON.stringify(s.inv);
-    A.bilanz({ t: 100, kills: 50, waffen: ['blase', 'rail', 'rail'] }); A.bilanz({ t: 60, kills: 5, waffen: ['rail'] }); const nochNicht = SP.kampagneFertig(), r = A.missionEnd({ idx: 9, win: true, credits: 0, earned: 0 }), w = SP.lieblingswaffe();
+    SP.resetSave(); const s = SP.save, A = SP.act; s.unlocked = LV.length; LV.slice(0, M10).forEach(function (l) { s.completed[l.id] = true; }); SP.invAdd('rail', 9, 1); const vor = JSON.stringify(s.inv);
+    A.bilanz({ t: 100, kills: 50, waffen: ['blase', 'rail', 'rail'] }); A.bilanz({ t: 60, kills: 5, waffen: ['rail'] }); const nochNicht = SP.kampagneFertig(), r = A.missionEnd({ idx: M10, win: true, credits: 0, earned: 0 }), w = SP.lieblingswaffe();
     const da = SP.invCount(SP.key('rail', 9)) === 1;
-    ok('V Ende der Kampagne: Bilanz zählt Zeit, Abschüsse und Lieblingswaffe, der Sieg zahlt den Erstbonus, Besitz und alle Missionen bleiben', !nochNicht && SP.kampagneFertig() && r.first === 450000 && s.unlocked === 10 && da && vor.length > 0 && s.bilanz.t === 160 && s.bilanz.fluege === 2 && s.bilanz.abschuesse === 55 && w[0] === 'rail' && w[1] === 160);
+    ok('V Ende der Kampagne: Bilanz zählt Zeit, Abschüsse und Lieblingswaffe, der Sieg zahlt den Erstbonus, Besitz und alle Missionen bleiben', !nochNicht && SP.kampagneFertig() && r.first === 450000 && s.unlocked === LV.length && da && vor.length > 0 && s.bilanz.t === 160 && s.bilanz.fluege === 2 && s.bilanz.abschuesse === 55 && w[0] === 'rail' && w[1] === 160);
     const z = SP.normBilanz({ t: -5, abschuesse: 'x', waffen: { rail: 10, unsinn: 3 } }, true), z2 = SP.normBilanz(undefined, true), z3 = SP.normBilanz(undefined, false);
     ok('V Bilanz: unsinnige Werte fallen weg, ältere Stände mit Fortschritt sind als Teilzählung gekennzeichnet', z.t === 0 && z.abschuesse === 0 && Object.keys(z.waffen).join() === 'rail' && z2.teil && !z3.teil);
     ok('V Kampagne zeigt nach dem Ende den Rückblick und alle zehn Missionen', SP.ui.views.kampagne().indexOf('data-act="rueckblick"') > 0 && LV.every(function (l) { return SP.ui.views.kampagne().indexOf(l.name) > 0; }));

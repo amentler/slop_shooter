@@ -153,6 +153,8 @@ Reihenfolge = Ladereihenfolge in `index.html`. Eine Datei darf **beim Laden** nu
 | `tools/bericht.ps1`, `tools/bericht/` | Auswerter: Spielstandtext oder kopierter Flugbericht, lesbare Übersicht heraus. Spielstände von Spielern nie einchecken. | Balancing |
 | `js/data/ansage.js`, `js/game/ansage.js` | Dauer der Ankündigungen von Bossen, Gegnern, Druck und Gelände: `sys.ansage`, `sys.abstand`, `sys.ansageTon`; Selbsttest Z `js/tests/ansage.js` (`SP.ausweichProbe`). | Gegner |
 | `js/data/signatur.js`, `js/model/signatur.js`, `js/game/signatur.js` | Signaturwaffen der Bosse: Werte und Einträge (vor `catalog.js`), Beute, Begegnungen (`save.bossw`) und Händlersperre (`SP.nurBeute`), Angriffe (`sys.signatur`). | Gegner |
+| `js/data/stufen.js`, `js/tests/stufen.js` | Stufe (Stärke 1 bis `SP.STUFE_MAX`) getrennt vom Platz der Mission: im Flug `S.stufe`, sonst `SP.stufe(idx)`; `SP.FINALE`, `SP.missionIdx(kennung)`. Tabellen nach Stärke nie mit dem Index lesen. Der Test schiebt eine elfte Probemission ein. | Gegner |
+| `tools/missionen-teilen.ps1` | Teilt `levels*.js` und `encounters.js` auf eine Datei je Mission auf (`js/data/missionen/`) und weist nach, dass die Daten gleich bleiben; ohne `-ausfuehren` nur Probe. | Gegner |
 | `js/data/arms.js`, `encounters.js`, `js/model/foes.js` | Werte der Gegnerwaffen, zusätzliche Wellen, Beute-Regel. | Gegner |
 | `js/game/terrain.js` | Gelände als Spielregel, Kollision. | Gegner |
 | `js/game/pilot.js`, `js/game/fxdemo.js` (U3) | Simulations-Pilot; Effekt-Prüfhilfen `fxDemo`, `fxBench`, `fxStats`. | Kern |
@@ -564,7 +566,7 @@ Aufruf in der Arbeitskopie: `powershell -ExecutionPolicy Bypass -File tools\prue
 | Prüfung | erwartet |
 |---|---|
 | `selbsttest` (`?selftest=1`) | Titel beginnt `SELFTEST OK`; Fingerabdruck wie `soll.txt` |
-| `sim-m1` … `sim-m6` (je Mission ein Zeitraffer mit `seed=1`) | `"over":"win"`; Titel wie `soll.txt` |
+| `sim-<kennung>`, z. B. `sim-herzwerk` (je Mission ein Zeitraffer mit `seed=1`) | `"over":"win"`; Titel wie `soll.txt` |
 | `sim-testgelaende` | Titel beginnt `SIM`, `"ended":false`; Titel wie `soll.txt` |
 | `audiotest` | Titel beginnt `AUDIOTEST OK`, `"fehler":0` |
 | `hangar`, `werkstatt`, `kampagne`, `spielstand` | Titel = Spielname, keine Fehlerleiste |
