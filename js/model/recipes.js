@@ -37,6 +37,36 @@
   SP.knownRecipes = function () { return LIST.filter(SP.knows); };
   SP.knownFinds = function () { return FINDS.filter(SP.knows); };
 
+  /* ---------- Forschen auf der Werkbank ----------
+     Zutaten sind Waffenarten ohne Stufe: alles, was der Spieler je besaß, und jedes bekannte Rezept, auch nie gebaute.
+     Forschen kostet und verbraucht nichts (SP.act.research), gebaut wird danach (SP.labQuote, SP.act.labBuild). */
+  SP.isPart = function (id) { const s = SP.save; return has(M, id) && (!!(s.had && s.had[id]) || SP.knows(id) || Object.keys(s.inv).some(function (k) { return k.split(':')[0] === id; })); };
+  SP.parts = function () { const s = SP.save, own = {}; Object.keys(s.inv).forEach(function (k) { own[k.split(':')[0]] = 1; }); return Object.keys(M).filter(function (id) { return own[id] || (s.had && s.had[id]) || SP.knows(id); }); };
+  function pairKey(a, b) { return a <= b ? a + '+' + b : b + '+' + a; }
+  /* Was weiß der Spieler über das Paar? 'level' zwei gleiche · 'known' Ergebnis bekannt · 'nix' schon probiert, geht nicht ·
+     '' noch nicht probiert (die Oberfläche darf dann nichts verraten) */
+  SP.pairState = function (a, b) {
+    if (a === b) return 'level';
+    const id = SP.fusionOf(a, b);
+    return id && SP.knows(id) ? 'known' : !id && SP.save.tried && SP.save.tried[pairKey(a, b)] ? 'nix' : '';
+  };
+  SP.noteTried = function (a, b) { if (!SP.save.tried) SP.save.tried = {}; SP.save.tried[pairKey(a, b)] = 1; };
+  /* Angebot für das Ergebnis aus a und b auf Stufe lvl. auch = ausgerüstete Waffen dürfen mit verbraucht werden. */
+  SP.labQuote = function (a, b, lvl, auch) {
+    const id = a === b ? a : SP.fusionOf(a, b);
+    return SP.quote({ make: SP.key(id, lvl), mix: [a, b], auch: !!auch });
+  };
+  /* Vorgeschlagene Stufe: die höchste, die ganz aus eigenen Zutaten entsteht; sonst die, auf der eine eigene Zutat schon
+     steht und das Geld reicht; sonst die niedrigste. */
+  SP.labBest = function (a, b, auch) {
+    const up = a === b ? 1 : 0;
+    let own = 0, top = 0;
+    Object.keys(SP.save.inv).forEach(function (k) { const p = SP.parseKey(k); if (p && (p.id === a || p.id === b) && (auch ? SP.invCount(k) : SP.spareCount(k)) > 0) top = Math.max(top, p.lvl); });
+    for (let l = 1 + up; l <= SP.WEAPON_MAX_LVL; l++) { const q = SP.labQuote(a, b, l, auch); if (q.ok && !q.price) own = l; }
+    if (own) return own;
+    return top && top + up <= SP.WEAPON_MAX_LVL && SP.labQuote(a, b, top + up, auch).ok ? top + up : 1 + up;
+  };
+
   /* ---------- Was ergibt A + B? ----------
      a, b = Waffenschlüssel der beiden Zutaten. Antwort:
        { ok: true,  kind: 'level',  id, lvl, key, known: true }    zwei gleiche Waffen gleicher Stufe → nächste Stufe
@@ -114,6 +144,7 @@
        { make, mix: [id, id], take: [Schlüssel …] }   dasselbe aus genau diesen beiden Zutaten (Werkbank, SP.mixOptions). take =
                                           vom Spieler gewählte Exemplare: nur sie dürfen Upgrades tragen oder ausgerüstet sein
        { up: 'rate'|'crit', key, slot }   ein Upgrade in die Waffe einbauen: eines aus dem Lager, sonst gekauft
+       mit auch: true zählen dabei ausgerüstete Exemplare der beiden Zutaten mit, sie gehen als letzte weg
      Antwort: { ok, why, price, uses: [{ key, n }] aus dem Lager, buys: [{ id, n, price }] vom Händler, key: Ergebnis }
        (beim Upgrade stehen in uses bzw. buys Einträge { up: Art, n, price }).
      why: 'credits' · 'locked' eine Basiswaffe ist noch nicht freigeschaltet · 'closed' der Händler ist nicht erreichbar
@@ -137,6 +168,13 @@
   };
   SP.noteBought = function (id, n) { if (!SP.save.bought) SP.save.bought = {}; SP.save.bought[id] = boughtOf(id) + n; if (SP.save.bought[id] <= 0) delete SP.save.bought[id]; };
   SP.shopOpen = function () { return true; };   // zwischen den Etappen einer Mission ist der Händler zu: ersetzt in run.js
+  /* Alle Waffen, die beim Bauen von id auf irgendeinem Weg gebraucht werden können (samt id) – nur sie sieht sich SP.quote im
+     Lager an; bei Hunderten Waffen spart das fast die ganze Rechnung. */
+  const WEGE = {};
+  function wege(id) {
+    if (!WEGE[id]) { const o = WEGE[id] = {}; o[id] = 1; SP.fusionRoutes(id).forEach(function (r) { r.forEach(function (x) { Object.assign(o, wege(x)); }); }); }
+    return WEGE[id];
+  }
   SP.quote = function (t) {
     const s = SP.save, open = SP.shopOpen(), done = SP.completedCount();
     const out = function (ok, why, c, key) {
@@ -161,20 +199,26 @@
     const raise = !!t.raise, p = SP.parseKey(raise ? t.raise : t.make);
     if (!p || (raise ? SP.invCount(t.raise) < 1 : p.rate || p.crit)) return out(false, 'none');
     if (raise ? p.lvl >= SP.WEAPON_MAX_LVL : p.lvl > SP.WEAPON_MAX_LVL) return out(false, 'max');
-    const mix = t.mix, alias = {};
+    const mix = t.mix, pre = {}, post = {}, count = {};
     if (!raise && !mix && M[p.id].from && !SP.knows(p.id) && !SP.dev()) return out(false, 'unknown');
-    const st = {};
+    const st = {}, nur = mix ? Object.assign({}, wege(mix[0]), wege(mix[1])) : wege(p.id);
     Object.keys(s.inv).forEach(function (k) {
+      if (!nur[k.split(':')[0]]) return;
       const x = SP.parseKey(k);
       if (!x || x.rate || x.crit || (M[x.id].from && !M[x.id].zutat && x.id !== p.id && !(mix && mix.indexOf(x.id) >= 0))) return;
       const n = SP.spareCount(k);
       if (n > 0) st[k] = n;
     });
-    (t.take || []).forEach(function (k) {   // gewählte Exemplare: gerechnet wird ohne Upgrades, verbraucht genau dieses
-      const x = SP.parseKey(k), plain = SP.key(x.id, x.lvl);
-      if (k !== plain || !(st[plain] > 0)) st[plain] = (st[plain] || 0) + 1;
-      if (k !== plain) (alias[plain] = alias[plain] || []).push(k);
-    });
+    /* Zutaten der Werkbank mit Upgrades oder am Schiff: gerechnet wird ohne Upgrades (Schlüssel plain), verbraucht wird das
+       wirkliche Exemplar – gewählte zuerst, dann freie, dann solche mit Upgrades, zuletzt ausgerüstete. */
+    if (mix) {
+      Object.keys(st).forEach(function (k) { count[k] = st[k]; });
+      const more = function (list, k, n) { const x = SP.parseKey(k), plain = SP.key(x.id, x.lvl); for (let i = 0; i < n; i++) { st[plain] = (st[plain] || 0) + 1; (list[plain] = list[plain] || []).push(k); } };
+      (t.take || []).forEach(function (k) { if (!(count[k] > 0)) more(pre, k, 1); });
+      const extra = Object.keys(s.inv).filter(function (k) { const x = SP.parseKey(k); return x && mix.indexOf(x.id) >= 0 && (t.take || []).indexOf(k) < 0; });
+      extra.forEach(function (k) { if (!(count[k] > 0)) more(post, k, SP.spareCount(k)); });
+      if (t.auch) extra.forEach(function (k) { more(post, k, SP.invCount(k) - SP.spareCount(k)); });
+    }
     /* das Exemplar, das aufsteigt, ist nicht seine eigene Zutat */
     if (raise && st[t.raise] > 0 && !(t.slot >= 0 && s.slots[t.slot] === t.raise)) st[t.raise]--;
     const lower = function (id, lvl, c) { for (let l = lvl - 1; l >= 1; l--) if (c.st[SP.key(id, l)] > 0) return true; return false; };
@@ -205,7 +249,13 @@
     const key = raise ? SP.key(p.id, p.lvl + 1, p.rate, p.crit) : SP.key(p.id, p.lvl);
     if (!raise) delete c.st[key];   // gebaut wird ein neues Exemplar – ein vorhandenes ist keine Zutat
     const part = mix && mix[0] === mix[1] ? p.lvl - 1 : p.lvl, got = mix ? get(mix[0], part, c) && get(mix[1], part, c) : get(p.id, p.lvl, c);
-    Object.keys(alias).forEach(function (k) { alias[k].forEach(function (real) { if (!c.uses[k]) return; if (!--c.uses[k]) delete c.uses[k]; c.uses[real] = (c.uses[real] || 0) + 1; }); });
+    if (mix) Object.keys(c.uses).forEach(function (k) {
+      if (!pre[k] && !post[k]) return;
+      const n = c.uses[k], all = (pre[k] || []).slice();
+      for (let i = 0; i < (count[k] || 0); i++) all.push(k);
+      delete c.uses[k];
+      all.concat(post[k] || []).slice(0, n).forEach(function (real) { c.uses[real] = (c.uses[real] || 0) + 1; });
+    });
     /* über die Höchststufe des Händlers hinaus geht nur, was ganz aus dem Lager kommt */
     if (p.lvl + (raise ? 1 : 0) > SP.dealerCap() && (got ? c.price > 0 : c.why === 'stock')) return out(false, 'stage', c, key);
     if (!got) return out(false, c.why || 'none', c, key);

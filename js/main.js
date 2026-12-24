@@ -1002,7 +1002,7 @@
     ok('W Ergebnisabfrage: Stufe, unbekannte Fusion', W_c1.ok && W_c1.kind === 'level' && W_c1.key === 'strahl:2' && W_c1.known && W_c2.ok && W_c2.kind === 'fusion' && W_c2.id === 'zielstrahl' && W_c2.key === 'zielstrahl:1' && !W_c2.known);
     ok('W Ergebnisabfrage: ungültig – der Grund bleibt intern, gemeldet wird nur „Kombination nicht möglich"', W_c3.ok && W_c3.uneven && W_c3.key === 'zielstrahl:2' && W_c4.why === 'nofusion' && W_c5.why === 'max' && W_c6.why === 'nofusion' && W_c7.uneven && W_c7.key === 'strahl:3' &&
       [W_c4, W_c5, W_c6, SP.combine('strahl:2', 'impuls:1')].every(function (c) { return !c.ok && c.text === 'Kombination nicht möglich'; }));
-    bench.set('strahl:1', 'impuls:1'); SP.ui.show('werkstatt'); SP.ui.wsTab('werkbank'); const W_mBank = (document.querySelector('.b-msg') || {}).textContent;
+    bench.set('strahl:1', 'impuls:1'); SP.ui.show('werkstatt'); SP.ui.wsTab('werkbank'); SP.ui.actions.benchTry(); const W_mBank = (document.querySelector('.b-msg') || {}).textContent;
     bench.set(null, null); SP.ui.wsTab('lager'); bench.quick('strahl:1', 'impuls:1'); SP.ui.show('menu'); const W_mLager = document.getElementById('toast').textContent;
     ok('W Werkbank und Ziehen im Lager melden bei Ungültigem nur diesen Satz', W_mBank === 'Kombination nicht möglich' && W_mLager === W_mBank);
     s.credits = 0; was = snap(); r = act.craft('strahl:1', 'impuls:1');
@@ -1134,10 +1134,10 @@ s.recipes = {}; s.offer = []; SP.recipeList().slice(7).forEach(function (id) { S
     /* … und über die Oberfläche */
     clear({ 'strahl:1': 1, 'gewehr:1': 1, 'impuls:1': 1 }); s.recipes = {}; bench.set(null, null); SP.ui.wsTab('werkbank');
     const W_u0 = all$('.b-sock') === 2 && all$('.b-sock.full') === 0 && all$('[data-act="fuse"]') === 0;
-    const W_u1 = tap('[data-act="benchTile"][data-arg="strahl:1"]') && tap('[data-act="benchTile"][data-arg="impuls:1"]'), W_u1b = all$('.b-out.s-bad') === 1 && !!document.querySelector('.b-act [data-act="benchGo"]:disabled');
-    const W_u2 = tap('.b-sock[data-arg="b"]') && all$('.b-sock.full') === 1 && tap('[data-act="benchTile"][data-arg="gewehr:1"]') && all$('.b-out.s-unknown') === 1 && n('strahl:1') === 1 && n('gewehr:1') === 1;
-    const W_u3 = tap('.b-act [data-act="benchGo"]');
-    ok('W Werkbank: Tipp-Tipp legt auf, Antippen legt zurück, Ungültiges ist begründet, „?" bis zum Bauen, dann Enthüllung', W_u0 && W_u1 && W_u1b && W_u2 && W_u3 && n('zielstrahl:1') === 1 && SP.knows('zielstrahl') && all$('.fit.fresh') === 1 && all$('.b-sock.full') === 0);
+    const W_u1 = tap('[data-act="benchTile"][data-arg="strahl"]') && tap('[data-act="benchTile"][data-arg="impuls"]'), W_u1b = all$('.b-out.s-bad') === 1 && all$('[data-act="benchGo"]') === 0;
+    const W_u2 = tap('.b-sock[data-arg="b"]') && all$('.b-sock.full') === 1 && tap('[data-act="benchTile"][data-arg="gewehr"]') && all$('.b-out.s-known') === 1 && n('strahl:1') === 1 && n('gewehr:1') === 1 && SP.knows('zielstrahl');
+    SP.ui.halle.stop(); const W_u3 = tap('.b-act [data-act="benchGo"]'); SP.ui.halle.stop();
+    ok('W Werkbank: Tipp-Tipp probiert, Antippen legt zurück, Ungültiges ist begründet, dann bauen', W_u0 && W_u1 && W_u1b && W_u2 && W_u3 && n('zielstrahl:1') === 1 && all$('.fit.gross') === 1);
     s.completed = { 0: 1 }; SP.ui.wsTab('meine');
     const W_k0 = tap('.recs.built [data-act="pickRecipe"][data-arg="zielstrahl"]') && bench.state().shop === 'meine' && all$('.recs.built .tile') === 1 && all$('[data-act="devRecipe"]') === 0 && document.querySelector('.b-count').textContent.indexOf('1 von ' + SP.recipeList().length) === 0;
     s.credits = 9000; s.completed = { 0: 1 }; SP.ui.render();
@@ -1147,15 +1147,15 @@ s.recipes = {}; s.offer = []; SP.recipeList().slice(7).forEach(function (id) { S
     const W_k3 = tap('[data-act="raiseW"][data-arg="zielstrahl:1"]') && n('zielstrahl:2') === 1 && n('zielstrahl:1') === 0 && all$('.detail .node[data-vor]') >= 3 && tap('[data-act="upAdd"][data-arg="crit|zielstrahl:2"]') && n('zielstrahl:2:0:1') === 1;
     ok('W Händler baut Entdecktes fertig (Preis auf der Kachel, Blatt mit Stufe); im Detailblatt Stufe und Upgrade direkt kaufen', W_k0 && W_k1 && W_k2 && W_k3 && all$('.dock-tab') >= 1);
     clear({ 'strahl:1': 1, 'gewehr:1': 1 }); s.slots[0] = 'strahl:1'; bench.set('strahl:1', 'gewehr:1'); SP.ui.wsTab('werkbank');
-    const W_q1 = all$('.b-out.s-known') === 1 && tap('.b-act [data-act="benchGo"]'), W_q2 = all$('[data-act="benchYes"]') === 0 && all$('.fit [data-act="fitDone"]') === 1;
-    ok('W ausgerüstete Zutat: keine Rückfrage, das Ergebnis sitzt in ihrer Fassung', W_q1 && W_q2 && n('zielstrahl:1') === 1 && n('strahl:1') === 0 && s.slots[0] === 'zielstrahl:1');
+    const W_q1 = all$('.b-out.s-known') === 1 && tap('[data-act="benchAuch"]') && tap('.b-act [data-act="benchGo"]'), W_q2 = all$('.fit [data-act="fitDone"]') === 1;
+    ok('W ausgerüstete Zutat: nur nach ausdrücklicher Wahl, das Ergebnis sitzt in ihrer Fassung', W_q1 && W_q2 && n('zielstrahl:1') === 1 && n('strahl:1') === 0 && s.slots[0] === 'zielstrahl:1');
     s.credits = 5000; s.recipes = {}; s.offer = []; SP.ui.wsTab('regal');
     const W_sh = all$('.recs [data-act="pickOffer"]'), W_first = W_sh ? document.querySelector('[data-act="buyRecipe"]').dataset.arg : '';
     tap('[data-act="buyRecipe"][data-arg="' + W_first + '"]');
     const W_sh2 = SP.knows(W_first) && s.credits === 3500 && SP.offer().length === 10 && bench.state().shop === 'rezepte' && all$('.tile.da.sel') === 1;
     clear({ 'laser:1': 2 }); s.slots[0] = 'laser:1'; s.credits = 0; SP.ui.wsTab('verkauf');
-    tap('[data-act="sellTile"][data-arg="w|laser:1"]'); const W_z1 = n('laser:1') === 2 && all$('.sellzone.armed') === 1; tap('#sellzone');
-    ok('W Händler: Regal mit 10 Rezepten, Kauf rückt nach; Verkaufen in zwei Schritten', W_sh === 10 && W_sh2 && W_z1 && n('laser:1') === 1 && s.credits === SP.sellValue('laser:1') && all$('.sellzone.armed') === 0);
+    tap('[data-act="sellTile"][data-arg="w|laser:1"]'); const W_z1 = n('laser:1') === 2 && all$('.korb.voll') === 1; tap('[data-act="sellGo"]');
+    ok('W Händler: Regal mit 10 Rezepten, Kauf rückt nach; Verkaufen über den Korb', W_sh === 10 && W_sh2 && W_z1 && n('laser:1') === 1 && s.credits === SP.sellValue('laser:1') && all$('.korb.voll') === 0);
     bench.shop('waffen'); SP.ui.wsTab('lager'); SP.ui.show('menu');
 
     SP.resetSave();
