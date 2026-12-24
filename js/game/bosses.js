@@ -363,6 +363,7 @@
       const spin = function (k) { const v = [0.95, -0.65, 0.42]; for (let i = 0; i < 3; i++) turnRing(i, v[i] * k * (1 + 0.15 * e.phase)); };
       if (enter(e, dt, 55, 158)) { spin(1); pose(); return; }
       if (phase(e, [0.75, 0.5, 0.25], 60, -30)) { e.align = 0; e.lance = 0; e.sp = 0; }
+      sys.korona(e);   // js/game/korona.js
       const ph = e.phase;
       e.rings = [[2, 2, 2], [2, 2, 1], [2, 1, 0], [1, 0, 0]][ph - 1];
       glide(e, W / 2 + Math.sin(e.w * 0.42) * 85, 158, dt);
