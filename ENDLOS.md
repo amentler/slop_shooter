@@ -199,7 +199,7 @@ Zwischen ganzen Werten wird bei Leben geometrisch, sonst linear gerechnet.
 | G | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | darüber je +1 |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | Leben normaler Gegner × | 1 | 1,4 | 1,7 | 3 | 4 | 4,2 | 5 | 7 | 10 | 14 | +1,4 |
-| Schaden × | 1,05 | 3,3 | 3,3 | 3,6 | 4 | 5,6 | 10 | 12,4 | 13 | 18 | +0,8 |
+| Schaden × | 1,3 | 3,3 | 3,3 | 4,2 | 4,4 | 5,6 | 10 | 12,4 | 13 | 18 | +0,8 |
 | Boss-Leben (Tausend) | 3,8 | 5,5 | 7,8 | 10,5 | 15 | 22 | 29 | 39 | 52 | 70 | +3,5 |
 
 | Hebel | Formel | Obergrenze |
