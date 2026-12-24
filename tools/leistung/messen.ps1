@@ -7,10 +7,11 @@
 #   -szenen    nur diese Szenen, durch Komma getrennt                 -bilder  Bilder je Durchgang (300)
 #   -teile     Komma-Liste aus: zahl (Zähler), zeit (Logik/Zeichnen), live (echte Bildrate), speicher (neue Objekte), bild (Standbilder), schichten (Zeichenzeit ohne je eine Schicht), profil (Rechenzeit je Funktion)
 #   -skript    statt der Szenen diese JS-Datei (ein Ausdruck, auch ein Promise) in der geladenen Seite auswerten: für Einzelversuche
+#   -mods      Bewaffnung im Flug ("id:stufe,…"), z. B. "streu:10,streu:10,streu:10,streu:10,streu:10"
 #   -software  ohne Grafikkarte: die Zeichenzeit enthält dann das Füllen aller Flächen (strenger als jedes Handy)
 # Ergebnis: Tabelle in der Ausgabe, Rohwerte und Standbilder unter tools\out\leistung\.
 param([string]$vorher = "main", [int]$runden = 3, [double]$drossel = 4, [double]$dichte = 3, [string]$groesse = "390,844", [int]$bilder = 300,
-      [string]$szenen = "", [string]$teile = "zahl,zeit,live,speicher", [switch]$software, [int]$port = 8260, [string]$skript = "")
+      [string]$szenen = "", [string]$teile = "zahl,zeit,live,speicher", [switch]$software, [int]$port = 8260, [string]$skript = "", [string]$mods = "supernova:3,photonenfaecher:3,napalm:3,kugelhagel:3,breit:3")
 $ErrorActionPreference = "Stop"
 [Console]::OutputEncoding = New-Object Text.UTF8Encoding($false)
 $root = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot "..\..")).TrimEnd('\')
@@ -67,7 +68,7 @@ function Invoke-Seite([string]$js) {
   return $json.DeserializeObject($r.result.value)
 }
 $szenenJs = [IO.File]::ReadAllText((Join-Path $PSScriptRoot "messung.js"), [Text.Encoding]::UTF8)
-$waffen = "?test=5&ship=aegis&mods=supernova:3,photonenfaecher:3,napalm:3,kugelhagel:3,breit:3&seed=1"
+$waffen = "?test=5&ship=aegis&mods=$mods&seed=1"
 $menue = "?ship=aegis&ships=corsair,phantom&mods=supernova:3,photonenfaecher:3,napalm:3,laser,streu:2,welle_drohne&ups=3&credits=9000"
 function Open-Seite([string]$pfad, [string]$q) {
   $null = Send-Cdp "Emulation.setCPUThrottlingRate" @{ rate = 1 }
