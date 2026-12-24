@@ -11,7 +11,7 @@
      takt { per }: Herzschlag der Mission alle per Sekunden; an ihm hängen hub-Plattformen, Tore, Zahnlinge und Kronos.
      tor { spalten, speed }: Wand über das ganze Feld mit einer Lücke, die bei jedem Schlag zur nächsten Spalte springt.
      plattform mit hub: springt bei jedem Schlag um hub zur Seite und beim nächsten zurück. */
-  Object.assign(SP.TERRAIN.warn, { renner: 'VERFOLGER', biss: 'DIE MEUTE SCHNAPPT ZU', takt: '', tor: 'TAKTTOR' });
+  Object.assign(SP.TERRAIN.warn, { renner: 'VERFOLGER', biss: 'BISS VON UNTEN', takt: '', tor: 'TAKTTOR' });
   Object.assign(SP.TERRAIN, {
     renner: { warn: 1.2, v: 200, wende: 0.3, halb: 20, abstand: 90 },
     biss: { warn: 1.8, dur: 0.45, dmg: 15, tief: 26 },
@@ -62,8 +62,8 @@
             { kind: 'biss', t: 27, hoch: 0.24 }, { kind: 'renner', t: 34, type: 'jaeger', n: 6, every: 0.7, x: 'p' }, { kind: 'biss', t: 43, hoch: 0.28 }
           ],
           waves: [
-            [1, 'jaeger', 8, 0.34, 's'], [8, 'querlaeufer', 5, 0.45, 'v'], [16, 'schuetze', 4, 0.6, 's'], [19, 'hetzer', 2, 1, 'v'], [23, 'kamikaze', 8, 0.32, 'r'],
-            [30, 'drone', 10, 0.18, 'z'], [36, 'hetzer', 2, 0.8, 'v'], [39, 'spalter', 3, 0.7, 's'], [41, 'schuetze', 1, 0, 0.5, 'elite'], [46, 'jaeger', 9, 0.28, 'z'], [49, 'querlaeufer', 6, 0.4, 'v']
+            [1, 'jaeger', 10, 0.32, 's'], [8, 'querlaeufer', 6, 0.45, 'v'], [16, 'schuetze', 4, 0.6, 's'], [19, 'hetzer', 2, 1, 'v'], [23, 'kamikaze', 10, 0.3, 'r'],
+            [30, 'drone', 14, 0.18, 'z'], [36, 'hetzer', 2, 0.8, 'v'], [39, 'spalter', 3, 0.7, 's'], [41, 'schuetze', 1, 0, 0.5, 'elite'], [46, 'jaeger', 11, 0.26, 'z'], [49, 'querlaeufer', 6, 0.4, 'v']
           ]
         },
         {
@@ -75,8 +75,8 @@
             { kind: 'renner', t: 33, type: 'jaeger', n: 6, every: 0.7, x: 'p' }, { kind: 'biss', t: 41, hoch: 0.28 }
           ],
           waves: [
-            [1, 'drone', 12, 0.16, 'r'], [9, 'jaeger', 6, 0.35, 0.5], [16, 'stachel', 3, 0.9, 0.5], [20, 'drone', 9, 0.2, 0.5], [24, 'hetzer', 3, 0.8, 'v'],
-            [28, 'schuetze', 4, 0.6, 's'], [32, 'querlaeufer', 6, 0.4, 'v'], [37, 'spalter', 4, 0.6, 's'], [39, 'panzer', 1, 0, 0.5, 'elite'], [43, 'hetzer', 2, 0.8, 'v'], [45, 'bollwerk', 2, 1, 'v'], [48, 'kamikaze', 9, 0.25, 'r']
+            [1, 'drone', 14, 0.16, 'r'], [9, 'jaeger', 8, 0.35, 0.5], [16, 'stachel', 3, 0.9, 0.5], [20, 'drone', 12, 0.2, 0.5], [24, 'hetzer', 3, 0.8, 'v'],
+            [28, 'schuetze', 4, 0.6, 's'], [32, 'querlaeufer', 6, 0.4, 'v'], [37, 'spalter', 5, 0.5, 's'], [39, 'panzer', 1, 0, 0.5, 'elite'], [43, 'hetzer', 2, 0.8, 'v'], [45, 'bollwerk', 2, 1, 'v'], [48, 'kamikaze', 11, 0.22, 'r']
           ]
         },
         {

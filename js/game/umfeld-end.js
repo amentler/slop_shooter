@@ -16,11 +16,9 @@
     const S = G.S; let x = d.x;
     if (x === 'p') x = i % 2 ? 0.12 + 0.76 * SP.rng() : S.p.x / W; else if (x === 'v') x = i % 2 ? 0.88 : 0.12; else x = i % 2 ? 1 - x : x;
     x = cap(x * W, 26, W - 26);
-    for (let k = 0; k < 5; k++) {   // zwischen zwei Bahnen bleibt immer Platz
-      const o = S.ter.filter(function (b) { return b.kind === 'spur' && Math.abs(b.x - x) < R.abstand; })[0]; if (!o) break;
-      x = o.x + R.abstand * (x < o.x ? -1 : 1); if (x < 20) x = o.x + R.abstand; else if (x > W - 20) x = o.x - R.abstand;
-    }
-    return sys.freeX(x, V.H - 60, 24);
+    let best = null;   // nächste Spalte, die zu allen Bahnen Abstand hält und nicht in einer Wand liegt; null = später
+    for (let q = 26; q <= W - 26; q += 6) if ((best === null || Math.abs(q - x) < Math.abs(best - x)) && !S.ter.some(function (b) { return b.kind === 'spur' && Math.abs(b.x - q) < R.abstand; }) && Math.abs(sys.freeX(q, V.H - 60, 24) - q) < 1) best = q;
+    return best;
   }
   K.renner = {
     start: function (d) { put({ kind: 'renner', d: d, i: 0, nt: 0 }); },
@@ -28,7 +26,8 @@
       b.nt -= dt; if (b.nt > 0) return;
       if (b.i >= b.d.n || G.S.over) { b.dead = true; return; }
       if (G.S.ter.filter(function (q) { return q.kind === 'spur'; }).length > 2) { b.nt = 0.1; return; }
-      b.nt = b.d.every; sys.spur(spalte(b.d, b.i++), b.d.type);
+      const x = spalte(b.d, b.i); if (x === null) { b.nt = 0.1; return; }
+      b.i++; b.nt = b.d.every; sys.spur(x, b.d.type);
     }
   };
   const REN = {};   // Kopie der Gegnerdaten für den Lauf nach oben: feuert nicht, trägt nichts
