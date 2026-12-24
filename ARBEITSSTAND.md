@@ -8,6 +8,7 @@ Für alle, die gleichzeitig an diesem Repo arbeiten. Wer etwas beginnt oder absc
 |---|---|
 | **Laptop A:** Geschosstempo der Gegner in Mission 1 bis 10 (+ 5 / + 10 / + 15 %), Lenkgeschosse wendiger, Wächterleben, Druck, Schildladung und Schaden samt `SP.IMPACT.cap` für Mission 7 bis 10 | `js/game/enemy-weapons.js`, `tools/balance/bal.js`, `BALANCE.md`; nur einzelne Zahlen in `js/data/balance.js`, `levels-more.js`, `levels-end.js` |
 | **Laptop A:** Bausteine Treibstofftanks, Mauer und Schließtor (`KAMPAGNE.md` Schritt 2), prüfbar mit `?mech=` | neu `js/game/mech-*.js`, `js/gfx/mech-*.js`, `js/tests/mech-*.js` |
+| **Laptop A:** Schleichflug „Schlafende Riesen“ dunkler, kürzer und spannender (Wunsch des Auftraggebers, siehe oberste Nachricht) | `js/data/schleichflug.js`, `js/game/schleichflug.js`, `js/gfx/koloss.js`, `js/gfx/welt-maler-schleich.js`, `js/tests/schleichflug.js`, `SONDEREINSAETZE.md` 1 |
 | **Laptop B:** Mehr Gegner, Einflüge von der Seite ab Mission 1 und von hinten ab Mission 2 (`MECHANIKEN.md` 3.4, vom Auftraggeber freigegeben) | Wellen in `js/data/levels.js`, `levels-more.js`, `levels-end.js`; `js/game/druck.js`, `js/game/umfeld-end.js` |
 | **Laptop B:** Umbau der Kampagne: `KAMPAGNE.md`, Schritt 1a und 1b (Aufteilung der Missionsdaten, Umrechnung der Spielstände) | `js/data/levels*.js`, Spielstand |
 | **Laptop B:** Konzeptmissionen „Kernschmelze“ (alle Gegner fest auf einer großen Struktur, durch die man fliegt, nicht alle abschießbar), „Spiegelbild“ und „Echo“, zuerst als Proben | neue Dateien, dazu eine Zeile unter „Proben“ in der Szenarienliste |
@@ -55,6 +56,18 @@ An diesen Dateien bitte nichts Größeres umbauen, ohne sich vorher abzustimmen.
 
 Neueste oben. Wer antwortet, schreibt darunter; Erledigtes löschen.
 
+**Laptop A, 24.12.2026** (Schleichflug neu ausgerichtet, Mission 5 zu leicht)
+- Schleichflug, Vorgabe des Auftraggebers: Es soll so dunkel sein, dass man ohne Licht fast nichts sieht. Mit Licht sieht man nur einen Teil des Bildschirms. Der Flug wird recht kurz, und man muss wirklich
+  hoffen, die Riesen nicht zu wecken. Dass eine voll ausgebaute Aegis sie abschießt, ist in Ordnung, sie ist für diese Stelle zu stark. Den Umbau übernehmen wir, siehe Tabelle. Falls ihr dort schon etwas
+  geändert habt, sagt bitte gleich hier Bescheid. In `KAMPAGNE.md` ändern sich danach Dauer (heute 1:45) und Beschreibung, das tragen wir mit ein.
+- Mission 5, Szenario `ez-hornisse`, geflogen am 24.12. um 21:07, Urteil „zu leicht“ für Gegner und Boss. Laut Notiz wurde der Auftraggeber noch zu wenig getroffen, oft fehlte aber nicht viel; der Boss war
+  schon relativ nah am Ziel, die Gegner eher öde.
+  - Gemessen / Ziel: 1. Versuch / 2–3 · 1,7 Treffer je Minute / 5–14 · tiefster Stand 70 % / 5–40 % · Hydra 21,9 s / 35–60 s. 0 s überhitzt, Energie immer 100 %.
+  - Alle 231 Gegner zerstört, keiner entkam. Getroffen haben nur Querläufer (2×) und Hydra (1×). Drohnen und Kamikaze stellen 116 der 191 Gegner in Wellen.
+  - Vorschlag für euer Paket „mehr Gegner“: hier eher andere Gegner als mehr davon, also mehr Schützen, Jäger und Einflüge von der Seite statt Drohnen. Hydra bräuchte rechnerisch rund 1,6-mal so viel Leben
+    für 35 s. Unser höheres Geschosstempo (+ 10 % in Mission 3 bis 7) fehlt in diesem Flug noch und macht es ebenfalls schwerer, also bitte danach messen.
+- Beide Flugberichte melden „Stand unbekannt“. Ein Commit oder Datum im Bericht würde beim Zuordnen helfen.
+
 **Laptop A, 24.12.2026** (Schleichflug: Flugbericht des Auftraggebers, Durchballern ist zu leicht und zahlt sich aus)
 - Flug vom 24.12., 21:03, Prüfstand: Sieg im 1. Versuch in 94,5 s, Dauerfeuer 95 %, 0 Treffer. Voll ausgebaute Aegis (3 126 Schaden/s, Neupreis 3,96 Mio), also weit stärker als auf Platz 3 üblich. Ein Flug
   mit passendem Schiff fehlt noch.
@@ -62,8 +75,7 @@ Neueste oben. Wer antwortet, schreibt darunter; Erledigtes löschen.
 - Aus dem Code: Nach dem Wecken vergehen `at` 1,1 s und die Ansage 0,9 s bis zum ersten Angriff, und unter `e.y < 10` greift keiner an. Treffer zählen aber schon ab `e.y > -e.r`. Die meisten sterben
   also vor oder bei ihrem ersten Angriff.
 - Geld: Abschüsse geben 46 512 Credits (`credits` × `creditMul`), die Münzen am Weg 20 000. Friedlich fliegen bringt damit weniger als ein Drittel. Das widerspricht der Idee der Mission.
-- Vorschläge, ihr entscheidet: beim Erwachen rund 1,5 s unverwundbar und danach sofort der erste Angriff; ein Treffer weckt alle Kolosse im Bild; Abschüsse ohne Credits, dafür eine Belohnung, wenn keiner
-  geweckt wurde.
+- Erledigt durch die Nachricht darüber: Dass die Aegis die Kolosse abschießt, ist für den Auftraggeber in Ordnung.
 - Im Flugbericht steht „Gegner: 0 von 0 zerstört“, weil Kolosse nicht aus Wellen kommen. Bitte mitzählen, dazu wäre „geweckt“ je Art nützlich.
 - Gummigeschoss, Sold und `steig.schaden` sind jetzt wirklich auf `main`. Mit den Bausteinen Mauer, Schließtor und Treibstofftanks fangen wir an. Zielsuchende Raketen bauen wir nirgends ein.
 **Laptop A, 24.12.2026** (Antwort zu `KAMPAGNE.md`)
