@@ -56,4 +56,21 @@
     t.ok('T Schalter für reduzierte Blitze steht in den Einstellungen und im Spielstand', an && aus && bleibt && SP.act.importSave(JSON.stringify(alt)).ok && SP.save.blitze === true && !document.body.classList.contains('blitze-aus'));
     SP.importSave(keep); SP.ui.show('menu');
   });
+
+  T.push(function vibration(t) {
+    /* Jeder Weg, auf dem eine Waffe im Flug am Knopf bedient wird, achtet auf den Schalter „Vibration“ */
+    const keep = SP.exportSave(), eigen = Object.getOwnPropertyDescriptor(navigator, 'vibrate'), warte = window.setTimeout; let n = 0;
+    Object.defineProperty(navigator, 'vibrate', { configurable: true, value: function () { n++; return true; } });
+    const zaehle = function (an) {
+      SP.resetSave(); SP.save.vibe = an; SP.save.slots = ['kanone:1', 'kanone_lader:1'].concat(SP.save.slots.slice(2)); G.start(0);
+      const S = G.S, r = []; let lang = null;
+      const tu = function (i, typ) { document.querySelectorAll('#hud-weapons .wb')[i].dispatchEvent(new PointerEvent(typ, { bubbles: true, cancelable: true, pointerId: 78, button: 0 })); };
+      S.weapons[1].ready = true; n = 0; tu(1, 'pointerdown'); tu(1, 'pointerup'); r.push(n);                                    // Aufladewaffe ausgelöst
+      window.setTimeout = function (f, ms) { if (ms === 420) { lang = f; return 0; } return warte(f, ms); };
+      try { n = 0; tu(0, 'pointerdown'); lang(); tu(0, 'pointerup'); r.push(n); } finally { window.setTimeout = warte; }         // langer Druck: alle Waffen aus
+      G.stop(); return r.join();
+    };
+    try { const an = zaehle(true), aus = zaehle(false); t.ok('T Vibration aus gilt auch für die Waffenknöpfe (an ' + an + ', aus ' + aus + ')', an === '1,1' && aus === '0,0'); }
+    finally { if (eigen) Object.defineProperty(navigator, 'vibrate', eigen); else delete navigator.vibrate; SP.importSave(keep); }
+  });
 })();

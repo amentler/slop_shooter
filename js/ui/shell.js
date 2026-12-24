@@ -194,8 +194,10 @@
   /* Eine aufgeladene Waffe hat ausgelöst: kurzer Lichtstoß am Knopf und, wo es das gibt, ein kurzes Vibrieren. */
   function fired(el) {
     if (el && el.animate) el.animate([{ transform: 'scale(1.22)', filter: 'brightness(2.2)' }, { transform: 'scale(1)', filter: 'brightness(1)' }], { duration: 260, easing: 'ease-out' });
-    try { if (navigator.vibrate) navigator.vibrate(25); } catch (err) { /* nicht erlaubt: ohne */ }
+    UI.vibriere(25);
   }
+  /* Vibration der Bedienung; schweigt, wenn sie in den Einstellungen aus ist */
+  UI.vibriere = function (ms) { if (SP.save.vibe !== false && navigator.vibrate) { try { navigator.vibrate(ms); } catch (err) { /* nicht erlaubt: ohne */ } } };
 
   UI.init = function () {
     document.querySelector('.menu [data-arg="spielstand"]').insertAdjacentHTML('afterbegin', ZAHNRAD);
