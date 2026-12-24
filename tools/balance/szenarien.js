@@ -13,7 +13,7 @@
   const mittel = function (l) { return l.length ? l.reduce(function (a, b) { return a + b; }, 0) / l.length : null; };
   const wahl = function (T) {
     const q = T.q, teil = (q.get('teil') || '').split('/').map(Number), nur = T.list('nur', ''), mis = T.list('mis', '').map(Number), art = T.list('art', '');
-    return T.SP.SZENARIEN.filter(function (s) { return (!nur.length || nur.indexOf(s.id) >= 0) && (!mis.length || mis.indexOf(s.m + 1) >= 0) && (!art.length || art.indexOf(s.art) >= 0); })
+    return T.SP.SZENARIEN.concat(nur.length ? T.SP.EINSAETZE : []).filter(function (s) { return (!nur.length || nur.indexOf(s.id) >= 0) && (!mis.length || mis.indexOf(s.m + 1) >= 0) && (!art.length || art.indexOf(s.art) >= 0); })
       .filter(function (s, i) { return teil.length < 2 || i % teil[1] === teil[0] - 1; });
   };
   function tabelle(T, z) {
@@ -35,7 +35,7 @@
     wahl(T).forEach(function (s) {
       const c = SP.szenario.laden(s), w = werte(SP), p = SP.szenario.wert(s), k = 100 * Math.sqrt(w.dps * w.hp) / KRAFT[s.m];
       const fehlt = s.waffen.concat(s.co || []).filter(Boolean).length - c.waffen.filter(Boolean).length;
-      z.push([s.id, SP.SHIPS[s.schiff].name, f0(w.dps), f0(k) + (k < BAND[s.art][0] - 2 ? ' zu wenig' : k > BAND[s.art][1] + 2 ? ' zu viel' : ''), f1(w.H.gen) + ' : ' + f1(w.H.cool), w.E.leerNach === Infinity ? 'reicht' : 'leer ' + f0(w.E.leerNach) + ' s', f0(w.st.hull) + '/' + f0(w.st.shield), f0(p.summe / 1000), c.waffen.filter(Boolean).map(function (k) { const x = SP.parseKey(k); return x.soll + '/' + x.rate; }).join(' ') + (fehlt ? ' FEHLT ' + fehlt : '')]);
+      z.push([s.id, SP.SHIPS[s.schiff].name, f0(w.dps), f0(k) + (!BAND[s.art] ? '' : k < BAND[s.art][0] - 2 ? ' zu wenig' : k > BAND[s.art][1] + 2 ? ' zu viel' : ''), f1(w.H.gen) + ' : ' + f1(w.H.cool), w.E.leerNach === Infinity ? 'reicht' : 'leer ' + f0(w.E.leerNach) + ' s', f0(w.st.hull) + '/' + f0(w.st.shield), f0(p.summe / 1000), c.waffen.filter(Boolean).map(function (k) { const x = SP.parseKey(k); return x.soll + '/' + x.rate; }).join(' ') + (fehlt ? ' FEHLT ' + fehlt : '')]);
     });
     tabelle(T, z);
     return 'szwerte';
@@ -52,7 +52,7 @@
     return X;
   }
   function messen(T, s, X) {
-    const SP = T.SP, q = T.q, seeds = T.list('seeds', '1,2,3').map(Number), max = +(q.get('max') || 6), pilot = +(q.get('pilot') || 4), L = SP.LEVELS[s.m], n = SP.stagesOf(L).length;
+    const SP = T.SP, q = T.q, seeds = T.list('seeds', '1,2,3').map(Number), max = +(q.get('max') || 6), pilot = +(q.get('pilot') || 4), L = SP.LEVELS[s.m], n = s.karte ? 1 : SP.stagesOf(L).length;
     const R = { versuche: [], verlust: [], boss: [], waechter: [], summe: [], t: 0, hits: 0, hot: 0, leer: 0, offen: 0, etappen: [] };
     for (let e = 0; e < n; e++) R.etappen.push({ n: 0, tot: 0, t: 0, hits: 0, weg: [], tief: [] });
     seeds.forEach(function (seed) {
@@ -60,9 +60,9 @@
       for (let flug = 0; !sieg && tot < max; flug++) {
         const e = at ? at.st : 0;
         if (q.get('voll') === '1') SP.pruefstand.setze(SP.szenario.bau(s, e), true); else SP.szenario.laden(s, e);
-        if (at) SP.save.run.at[L.id] = at;
+        if (at && !s.karte) SP.save.run.at[L.id] = at;   // im Sondereinsatz gibt es keine Verstärkung
         const hp = werte(SP).hp * (1 + SP.hilfe(s.m));
-        T.seedRandom(seed * 100003 + (s.m + 1) * 1009 + { knapp: 1, passend: 2, stark: 3 }[s.art] * 101 + flug);
+        T.seedRandom(seed * 100003 + (s.m + 1) * 1009 + { knapp: 1, passend: 2, stark: 3, einsatz: 4 }[s.art] * 101 + flug);
         X.boss = X.wache = 0; X.tief = 1;
         const r = T.fly(s.m, pilot, true), E = R.etappen[e], v = 100 * r.dmg / hp;
         R.t += r.t; R.hits += r.hits; R.hot += r.hot; R.leer += r.leer; E.n++; E.t += r.t; E.hits += r.hits;

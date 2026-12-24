@@ -26,7 +26,7 @@
     SP.save.dev = true; SP.persist(); const echt = SP.save, stand = SP.exportSave(), disk = localStorage.getItem(KEY);
     const heil = function () { return SP.save === echt && !SP.saveReadonly && !P.an() && !Z.an() && SP.exportSave() === stand && localStorage.getItem(KEY) === disk; };
     UI.show('pruefstand'); P.setze(P.norm({ schiff: 'igel', waffen: ['streu:2'] })); UI.render(); const eigen = JSON.stringify(P.jetzt());
-    const z1 = tap('[data-act="nav"][data-arg="szenarien"]') && UI.view() === 'szenarien' && document.querySelectorAll('.sz-z').length === 30 && tap('[data-act="szOffen"][data-arg="m10-stark"]'), hoch = Array.from(document.querySelectorAll('.sz button')).every(function (b) { return b.offsetHeight >= 44; });
+    const z1 = tap('[data-act="nav"][data-arg="szenarien"]') && UI.view() === 'szenarien' && document.querySelectorAll('.sz-z').length === 30 + SP.EINSAETZE.length && tap('[data-act="szOffen"][data-arg="m10-stark"]'), hoch = Array.from(document.querySelectorAll('.sz button')).every(function (b) { return b.offsetHeight >= 44; });
     ok('Z Liste über den Prüfstand, alle Tippflächen mindestens 44 px', z1 && hoch);
 
     /* Flug: geliehene Ausrüstung, gedrosselt; ganze Mission mit Sieg, Etappe, Niederlage und Urteil */

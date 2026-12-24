@@ -18,6 +18,7 @@ An diesen Dateien bitte nichts Größeres umbauen, ohne sich vorher abzustimmen.
 
 ## Zuletzt dazugekommen
 
+- Sondereinsätze als Probe (Prüfstand, Szenarien): `js/data/einsaetze.js` und `js/model/einsatz.js`; `G.start` holt die Mission jetzt über `SP.karte(idx)`
 - Kürzere Ansagen vor allen Angriffen: `js/data/ansage.js`, `js/game/ansage.js`; `js/tests/ansage.js` rechnet nach, dass jedem angesagten Angriff auszuweichen ist
 - Gegnergeschosse zerplatzen am Schiff (`js/game/einschlag.js`); Gegnerschilde, „Durchdringt Schilde“ und „Schildbrecher“ (`js/game/schild.js`, `js/model/schild.js`), bisher trägt nur ein Ziel im Schießstand einen solchen Schild
 - Bollwerk und Falke stärker, Vergleich der Schiffe in `BALANCE.md` 17.8

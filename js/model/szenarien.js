@@ -11,7 +11,7 @@
   const Z = SP.szenario = { MAX: MAX, FLUEGE: FLUEGE, ZEICHEN: ZEICHEN, KEY: lager.key, URTEILE: { leicht: 'zu leicht', richtig: 'genau richtig', schwer: 'zu schwer' } };
   let jetzt = null;   // { s: Szenario, e: Etappe ab 0, teil, boss: ohne Wellen gleich zum Boss, neu: noch kein Eintrag angelegt }
 
-  Z.von = function (id) { return SP.SZENARIEN.filter(function (s) { return s.id === id; })[0] || null; };
+  Z.von = function (id) { return SP.SZENARIEN.concat(SP.EINSAETZE).filter(function (s) { return s.id === id; })[0] || null; };
   /* Zusammenstellung des Prüfstands: volle, ungedrosselte Feuerrate */
   Z.bau = function (s, e, boss) {
     const g = {}, w = s.waffen.slice(), d = SP.SHIPS[s.schiff]; SP.EQ_KINDS.forEach(function (k) { g[k] = []; });
@@ -46,12 +46,12 @@
   Z.jetzt = function () { return jetzt; };
   /* Das nächste nach id in der Liste, zuerst eines ohne Urteil; hinter dem letzten geht es vorn weiter. */
   Z.naechstes = function (id) {
-    const l = SP.SZENARIEN, i = l.findIndex(function (s) { return s.id === id; }), r = l.slice(i + 1).concat(l.slice(0, i));
+    const l = Z.von(id).karte ? SP.EINSAETZE : SP.SZENARIEN, i = l.findIndex(function (s) { return s.id === id; }), r = l.slice(i + 1).concat(l.slice(0, i));
     return r.filter(function (s) { return !Z.urteil(s.id); })[0] || r[0] || null;
   };
   /* Neuer Durchgang: teil 'mission' beginnt vorn, 'boss' mit der letzten Etappe; hat die Mission nur eine, geht es ohne Wellen zum Boss. */
   Z.beginne = function (id, teil) {
-    const s = Z.von(id), n = s && SP.stagesOf(SP.LEVELS[s.m]).length;
+    const s = Z.von(id), n = s && (s.karte ? 1 : SP.stagesOf(SP.LEVELS[s.m]).length);   // karte: Sondereinsatz (js/data/einsaetze.js)
     if (!s || !P.an()) return null;
     jetzt = { s: s, e: teil === 'boss' ? n - 1 : 0, teil: teil === 'boss' ? 'boss' : 'mission', boss: teil === 'boss' && n < 2, neu: true };
     return Z.bereit();

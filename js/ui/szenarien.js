@@ -52,7 +52,7 @@
     o.innerHTML = '<div class="box ' + cls + ' sz-e"><h2>' + titel + '</h2><p class="bericht">' + esc(q.s.name) + (v.von > 1 ? ' · Etappe ' + v.e + ' von ' + v.von : '') + '<br>Zeit: ' + num(v.t || 0) + ' s · Treffer: ' + (v.treffer || 0) +
       '<br>Tiefster Stand: ' + num(v.rest || 0) + ' % der Gesundheit' + (v.boss ? '<br>' + esc(v.boss[0]) + ': ' + v.boss[1] + ' s' + (v.boss[2] ? ', noch ' + v.boss[2] + ' % Leben' : '') : '') + '</p>' +
       '<p class="sz-frage">Wie war es?</p><div class="sz-u">' + Object.keys(Z.URTEILE).map(function (u) { return '<button class="btn ' + u + '" data-act="szUrteil" data-arg="' + u + '" aria-pressed="false">' + Z.URTEILE[u] + '</button>'; }).join('') + '</div><p class="dim" id="sz-dank" role="status"></p>' +
-      (weiter ? btn('szWeiter', '', 'Nächste Etappe', 'pri') : '') + (n ? '<button class="btn" id="sz-next" data-act="szNaechstes">Nächstes: Mission ' + (n.m + 1) + ' ' + n.art + '</button>' : '') + btn('retry', '', 'Noch einmal', weiter ? '' : 'pri') + btn('quit', '', 'Zur Liste') + '</div>';
+      (weiter ? btn('szWeiter', '', 'Nächste Etappe', 'pri') : '') + (n ? '<button class="btn" id="sz-next" data-act="szNaechstes">Nächstes: ' + (n.karte ? esc(n.name) : 'Mission ' + (n.m + 1) + ' ' + n.art) + '</button>' : '') + btn('retry', '', 'Noch einmal', weiter ? '' : 'pri') + btn('quit', '', 'Zur Liste') + '</div>';
   }
   const retry = A.retry, quit = A.quit, pause = UI.onPause, ende = UI.onMissionEnd, etappe = UI.onStageEnd, zeig = UI.show;
   A.retry = function () { if (Z.an()) { SP.game.stop(); Z.bereit(); fliege(); } else retry(); };
@@ -64,7 +64,7 @@
     const war = Z.an();
     if (war && SP.game.S) SP.game.stop();   // Verlassen mitten im Flug: Der Abbruch zählt noch zum Szenario
     Z.ende();
-    if (war && v === 'pruefstand') P.zurueck();   // die eigene Zusammenstellung statt der geliehenen
+    if ((war || UI.view() === 'szenarien') && v === 'pruefstand') P.zurueck();   // die eigene Zusammenstellung statt der geliehenen
     zeig(v);
   };
 })();
