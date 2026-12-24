@@ -1113,3 +1113,8 @@ als schwächerer Spieler: Er braucht für m1-knapp / passend / stark jetzt 4,5 /
 
 Pilot 5, sechs Reihen (11 bis 16), Versuche und tiefster Stand im Bosskampf vorher → nachher: m1-knapp 2,2 → 2,0 und 50 → 42 %, m1-passend 1,0 → 1,2 und 38 → 29 %, m6-stark 2,2 → 2,0 und 49 → 43 %.
 Die Unterschiede liegen in der Streuung.
+
+### 19.5 Schaden an normalen Gegnern (vorbereitet)
+
+`SP.SCHADEN_NORMAL` (js/data/balance.js): Faktor je Mission auf jeden Schaden an Gegnern, die weder Boss noch Wächter sind; im Endlosmodus und im Testgelände immer 1. Er steht überall auf 1 und wird gesetzt,
+wenn der Bedarf durch mehr Gegner je Mission gemessen ist. Ausprobieren: `&set=SCHADEN_NORMAL.0:1.2`.

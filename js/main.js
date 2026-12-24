@@ -465,6 +465,9 @@
       const r = { x: p.x - 60, v: v / D.S.st.speed }; SP.game.stop(); SP.ZIEHEN = alt; return r;
     };
     ok('W Finger: kleine Wege sind mit und ohne Grenze gleich schnell, weite höchstens SP.ZIEHEN-mal so schnell wie das Schiff', near(zug(50, 6, SP.ZIEHEN).x, zug(50, 6, 99).x) && zug(50, 20, SP.ZIEHEN).x > 45 && zug(350, 30, SP.ZIEHEN).v <= SP.ZIEHEN + 1e-9 && zug(350, 30, SP.ZIEHEN).v > SP.ZIEHEN * 0.9 && zug(350, 10, SP.ZIEHEN).x < zug(350, 10, 99).x);
+    { const alt = SP.SCHADEN_NORMAL, D = (SP.game.start(0), SP.game.dev()), nimmt = function (idx, was) { D.S.idx = idx; const e = D.spawnEnemy('panzer', 200, 200) || D.S.enemies[D.S.enemies.length - 1]; e.hp = e.maxhp = 1e4; if (was) e[was] = true; SP.game.sys.damage(e, 100); const r = 1e4 - e.hp; e.dead = true; return r; };
+      const vor = alt.every(function (x) { return x > 0; }) && alt.length === SP.LEVELS.length; SP.SCHADEN_NORMAL = [1, 1.5]; const n0 = nimmt(0), n1 = nimmt(1), b1 = nimmt(1, 'boss'), w1 = nimmt(1, 'guard'); D.S.idx = 0; SP.SCHADEN_NORMAL = alt; SP.game.stop();
+      ok('W Schaden an normalen Gegnern: Faktor der Mission, nicht für Bosse und Wächter', vor && near(n0, 100) && near(n1, 150) && near(b1, 100) && near(w1, 100)); }
     const f0 = flight(0), f30 = flight(SP.ATTR_MAX * SP.ATTR_PTS);
     V.attrs.agile = 0;
     ok('W Flug: wendiger heißt deutlich früher am Ziel, ohne Überschießen', f0.t > 0 && f30.t > 0 && f30.t <= f0.t * 0.75 && !f0.bad && !f30.bad && near(f30.a, flach(1.3, 1.5)));

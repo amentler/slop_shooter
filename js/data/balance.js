@@ -121,6 +121,9 @@
   /* Tempofaktor für die Bewegung aller normalen Gegner (jede Bewegungsart, auch Seitwärts- und Sturzflug). Gilt nicht für
      Bosse, Gegnergeschosse und Gelände (Meteoriten, Geschütze); Schussfolgen und Zündzeiten bleiben unverändert. */
   SP.ENEMY_SPEED = 1.485;
+  /* Schaden des Spielers an normalen Gegnern, Faktor je Mission: gleicht mehr Gegner aus, ohne dass Bosse und Wächter schneller fallen. Gilt für alle
+     Waffen gleich, Feuerrate und Hitze bleiben. Im Endlosmodus und im Testgelände 1. */
+  SP.SCHADEN_NORMAL = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1];
   /* Gegnerzahl je Welle gegenüber den Wellen in levels.js (creditMul gleicht die Erträge aus) */
   SP.ENEMY_MORE = 1.1;
   /* Tempofaktor für jedes Gegnergeschoss (Gegner, Geschütze, Minen, Bosse); wirkt an einer Stelle, in sys.eShot. Schussfolgen,

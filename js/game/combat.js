@@ -19,6 +19,7 @@
     const S = G.S;
     if (e.dead || e.zu) return;   // zu: Randgeschütz noch in der Wand
     if (e.block && !(d = sys.blockNimmt(e, d))) return;   // Schild zu (Bollwerk, Matriarchin): nur Durchdringendes (schild.js)
+    if (!e.boss && !e.guard && !S.endlos && !S.test) d *= SP.SCHADEN_NORMAL[S.idx] || 1;   // nur normale Gegner
     if (e.ward > S.t) d *= e.wardTake;   // vom Hüter geschützt
     if ((e.boss || e.guard) && e.def.zeit) {   // Panzerung gegen sehr hohen Schaden (SP.BOSS_PANZER)
       const Z = SP.BOSS_PANZER, r = e.maxhp / e.def.zeit; e.last = Math.max(0, (e.last || 0) - r * (S.t - (e.lastT || 0))); e.lastT = S.t;
