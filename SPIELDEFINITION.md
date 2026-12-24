@@ -171,7 +171,7 @@ Gebaut für die Missionen 1 bis 6: Mission 1 hat eine Etappe, die Missionen 2 bi
 
 - [A] Gegner und ihre Geschosse sind 10 % schneller als bisher (Tempofaktoren 1,485 und 1,595), und es kommen 10 % mehr Gegner je Welle. Die Erträge je Mission bleiben gleich.
 - [A] Gegner sollen das Schiff treffen: Vorbereitungszeiten sind kurz. [V] Normale Schüsse 0,22–0,32 s, schwere 0,42–0,55 s, große Bossangriffe 0,6–0,8 s. Gezielte Geschosse sind ab Mission 2 weitere 7–14 % schneller.
-- [V] Ab Mission 2 zielen Gegner mit Vorhalt, ihre Fächer sind enger, und angekündigte Angriffe vom Rand und aus dem Feld (Druck, 0,6 s Ansage) verhindern Stillstehen. Ein Schütze bleibt stehen, solange sein Strahl eingerastet ist.
+- [V] Ab Mission 2 zielen Gegner mit Vorhalt, ihre Fächer sind enger, und angekündigte Angriffe vom Rand und aus dem Feld (Druck, 0,6 s Ansage) verhindern Stillstehen. [A] Geräte, die von links und rechts kommen, lassen sich abschießen. [V] Wer ein Randgeschütz vor dem Feuern zerstört, dem bleibt der Angriff erspart; Wandgeschütze stehen nur dort, wo man sie treffen kann. Ein Schütze bleibt stehen, solange sein Strahl eingerastet ist.
 - [V] Ein einzelner Treffer kostet höchstens 30 % von Hülle und Schild. Bosse halten bei passender Ausrüstung 45 bis 100 s; sehr hoher Schaden wirkt an ihnen abgeschwächt.
 
 [V] Alle Werte sind Vorschläge. Die Faktoren gelten für das Leben der normalen Gegner, für den Schaden am eigenen Schiff und für die Credits je Abschuss normaler Gegner.
@@ -535,6 +535,8 @@ Geräte liegen als Gegenstände im Lager und stecken in Fassungen am Schiff. Ein
 | Kanone | Formgeber | lädt auf, wird von Hand ausgelöst | 2 000 | Start |
 | Suchdrohnen | Formgeber | Geschosse suchen ihr Ziel selbst | 2 000 | nach Mission 1 |
 
+- [A] Waffen dürfen am Ende lächerlich wild sein. Flammenwaffen (Drachenfächer, Feuersturm, Flammenwerfer) reichen mit jeder Stufe weiter; Blitzwaffen springen auf mehr Gegner über, auf Stufe 10 auf acht bis zehn, der letzte bekommt nur noch wenig Schaden. Wellenwaffen stoßen Gegner sichtbar zurück. [V] Flammen auf Stufe 10 +80 % Reichweite, Stoßwellen +40 %; Schockwellen löschen kleine Gegnergeschosse; Bosse weichen nicht. Das Waffenblatt zeigt, was die nächste Stufe bringt.
+- [A] Selbst zielende Strahlen wechseln das Ziel mit einer ganz kurzen Übergangszeit. [V] 0,13 s; am Ziel bleiben sie, bis es fällt.
 - [A] Die Stoßwelle deckt einen ganzen Bereich ab, ist recht stark und reicht nur begrenzt weit. [V] Reichweite gut ein Drittel des Bildes, jeder Gegner wird je Welle einmal getroffen, kleine werden zurückgeworfen. Mit Feuer, Eis, Elektro und Licht entstehen Feuerwalze, Frost-, Impuls- und Blendwelle; mit der Kanone eine bildschirmbreite Schockwelle; mit Energieblase und Energiestrahl lösen Treffer Ringwellen aus.
 - [V] Der Pendellauf hieß früher Wellenlauf; so ist er nicht mit der Stoßwelle zu verwechseln.
 - [A] Elektro + Energieblase ergibt einen Elektroschuss, der sofort auf einen weiteren Gegner überspringt und sein Ziel kurz festhält. [V] 0,6 s; Bosse bremst er nur 0,25 s, dann 5 s nicht wieder.
@@ -577,9 +579,9 @@ Geräte liegen als Gegenstände im Lager und stecken in Fassungen am Schiff. Ein
 
 - [A] Verschiedene Stufen verhindern das Kombinieren nicht. [V] Das Ergebnis hat die höhere Stufe; was der niedrigeren Zutat fehlt, kauft man zum Händlerpreis dazu, der Preis steht vorher am Knopf. Wahlweise entsteht die niedrigere Stufe, dann bleibt die höhere Waffe unberührt. Entdeckt ist das Rezept auch ohne Geld. Zwei gleiche Waffen verschiedener Stufe folgen derselben Regel. Die Rücknahme erstattet das Dazugekaufte.
 - [V] Haben beide Zutaten dieselbe Stufe, hat das Ergebnis sie auch und kostet nichts. Die Startwaffe lässt sich mit jeder anderen Grundwaffe fusionieren.
-- [A] Eine Waffe aus drei Zutaten lässt sich mit einer vierten kombinieren; Such-Explosivgeschosse + Streulauf ergeben mehrere suchende Raketen im Fächer. [V] Jeder Weg zu denselben Zutaten ergibt dieselbe Waffe. Mehr als vier gehen nicht, zwei Rohstoffe in einer Waffe auch nicht (Ausnahme: Licht und Feuer, etwa im Hitzestrahl). Vierer sind „Eigene Funde": nie im Rezeptangebot, getrennt gezählt, einmal entdeckt dauerhaft beim Händler baubar.
+- [A] Eine Waffe aus drei Zutaten lässt sich mit einer vierten kombinieren; Such-Explosivgeschosse + Streulauf ergeben mehrere suchende Raketen im Fächer. [V] Jeder Weg zu denselben Zutaten ergibt dieselbe Waffe. [A] Suchdrohnen lassen sich mit jeder Waffe kombinieren, die Einzelgeschosse verschießt. [V] Deshalb dürfen sie dort als fünfte Zutat dazu; sonst gehen mehr als vier nicht, zwei Rohstoffe in einer Waffe auch nicht (Ausnahme: Licht und Feuer, etwa im Hitzestrahl). Vierer sind „Eigene Funde": nie im Rezeptangebot, getrennt gezählt, einmal entdeckt dauerhaft beim Händler baubar.
 - [V] Von einer Salve fliegen höchstens neun Geschosse, bei mehr trägt jedes entsprechend mehr Schaden. Eine einzelne Ladung einer Superwaffe überhitzt das Schiff nie.
-- [V] Gebaut sind 914 Waffen: 13 Basiswaffen, der Rest Fusionen aus zwei bis vier davon. Die häufigsten Zweier und Dreier sind von Hand festgelegt, die übrigen entstehen nach Regeln. Namen und Werte stehen in `js/data/weapons.js`.
+- [V] Gebaut sind 914 Waffen: 13 Basiswaffen, der Rest Fusionen aus zwei bis vier davon; dazu 205 suchende Waffen aus fünf. Die häufigsten Zweier und Dreier sind von Hand festgelegt, die übrigen entstehen nach Regeln. Namen und Werte stehen in `js/data/weapons.js`.
 
 ### Superwaffen
 

@@ -348,6 +348,11 @@ Daten: `js/data/levels-more.js`; Regeln: `js/game/umfeld.js`, `bosses-more.js`; 
   in Bewegung halten: Randgeschütz mit Vorhalt am näheren Rand (`flanke`), drei Bahnen von links und rechts (`zange`), drei Strahlen
   nacheinander in Flugrichtung (`peilung`), Kette mit Vorhalt vom Boss oder einem Gegner (`jagd`). Ansage 0,95 s, die letzten 0,4 s steht die
   Linie still. Wer stehen bleibt, wird an jeder Stelle getroffen (Selbsttest). Gilt auch im Bosskampf.
+- **Randgeschütze sind Ziele** (`flanke`, `zange`; Gegnertyp `randgeschuetz`, 16 Leben mal `hpMul`): 0,7 s (bei drei Bahnen 0,4 s) vor der Linie zu
+  sehen, 1,2 s nach dem Feuern noch da. Ihre Mitte steht 22 im Bild, das Schiff kommt bis 14 an den Rand. Zerstört vor dem Feuern fällt der
+  Angriff aus. Sie rammen nicht, geben nur einen Kleinstbetrag, zählen nicht als Abschuss und halten weder Boss noch Etappenende auf; die Zielsuche
+  wertet sie als doppelt, im Bosskampf viermal so weit entfernt. `peilung` und `jagd` haben kein Gerät und bleiben unzerstörbar.
+- **Wandgeschütze** im Gang stehen auf Vorsprüngen, nie in einer Nische dahinter (Selbsttest); Ausnahme Spiegelgasse, dort treffen Abpraller.
 - Messlatte seit 24.12.2026: 2,5–3,5 Versuche für den Auftraggeber, der Mission 3 bis 6 beim ersten Mal schafft. Er liegt damit nahe am guten
   Piloten der Messung; der gemessene Wert gut/mittel klammert das Ziel ein. Stellschrauben: `dmgMul` der Mission (einziger Schadensfaktor, keine
   Faktoren je Etappe) und `druck.every`/`boss`.

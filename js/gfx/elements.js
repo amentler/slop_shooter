@@ -103,7 +103,7 @@
     }
     if (S.funken) for (const a of S.funken) {
       const k = 1 - (S.t - a.t) / 0.18;
-      if (k <= 0) continue;
+      if (k <= 0 || k > 1.001) continue;   // vorbei oder noch nicht dran
       const dx = a.x2 - a.x1, dy = a.y2 - a.y1;
       if (licht.stift) {
         const l = Math.sqrt(dx * dx + dy * dy) || 1, q = (t * 40 | 0) % 2 ? 18 : -18;

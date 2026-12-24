@@ -24,7 +24,7 @@
   const MAP = {
     drone: 'verpuffen', jaeger: 'ausbrennen', schuetze: 'dematerialisieren', kamikaze: 'knall', panzer: 'mehrfach',
     querlaeufer: 'ausbrennen', minenleger: 'mehrfach', mine: 'knall', bollwerk: 'implodieren', spalter: 'zersplittern',
-    scherbe: 'zersplittern', brutschiff: 'mehrfach', stachel: 'zersplittern', meteor: 'broeckeln', geschuetz: 'knall',
+    scherbe: 'zersplittern', brutschiff: 'mehrfach', stachel: 'zersplittern', meteor: 'broeckeln', geschuetz: 'knall', randgeschuetz: 'knall',
     koppler: 'implodieren', elster: 'dematerialisieren', hueter: 'dematerialisieren', knoten: 'zersplittern',
     /* geplant (GEGNER.md) */
     klette: 'verpuffen', spuerer: 'knall',
@@ -49,7 +49,7 @@
   /* Umrisse der Typen, die in SHAPES keinen haben: regelmäßiger Stern aus n Punkten mit den Radien rs im Wechsel */
   function star(n, rs, rot) { const p = []; for (let i = 0; i < n; i++) { const a = (rot || 0) + i / n * TAU, d = rs[i % rs.length]; p.push(Math.cos(a) * d, Math.sin(a) * d); } return p; }
   const OUTLINE = {
-    schuetze: star(9, [19, 17, 11]), mine: star(16, [12.5, 7]), geschuetz: star(8, [14], TAU / 16), hueter: star(18, [18, 16.5, 16.5]),
+    schuetze: star(9, [19, 17, 11]), mine: star(16, [12.5, 7]), geschuetz: star(8, [14], TAU / 16), randgeschuetz: star(6, [14]), hueter: star(18, [18, 16.5, 16.5]),
     koppler: star(16, [16, 15.5, 7.5, 15.5]), knoten: star(12, [10.5, 6]), matriarchin: star(12, [82, 42]), erebos: star(16, [25])
   };
 

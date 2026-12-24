@@ -155,7 +155,7 @@
     /* Rezepte: was im Spielstand steht, dazu alles, was im Inventar liegt („Besitz = bekannt") – so kennen Spielstände aus
        der Zeit vor dem Rezeptbuch die Rezepte ihrer Waffen (Plätze halten nur, was im Inventar liegt). Das Angebot des
        Händlers wird übernommen, soweit es gültig und noch unbekannt ist; aufgefüllt wird es beim Öffnen des Händlers. */
-    const isRecipe = function (id) { return typeof id === 'string' && has(SP.MODULES, id) && !!SP.MODULES[id].from; };
+    const isRecipe = function (id) { return typeof id === 'string' && !!SP.recipeOf(id); };
     if (o.recipes && typeof o.recipes === 'object' && !Array.isArray(o.recipes))
       Object.keys(o.recipes).forEach(function (id) { if (o.recipes[id] && isRecipe(id)) s.recipes[id] = 1; });
     Object.keys(s.inv).forEach(function (k) { const p = SP.parseKey(k); if (p && isRecipe(p.id)) s.recipes[p.id] = 1; });

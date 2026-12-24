@@ -24,7 +24,8 @@
 
   /* ---------- Startprüfung und Farben ----------
      Jede Waffe nennt color: [Hauptfarbe, Kernfarbe, Glutfarbe]; daraus werden color, c2 und c3. Fusionsrezepte
-     dürfen nur bekannte Waffen nennen. */
+     dürfen nur bekannte Waffen nennen. einzel: true = von Hand gebaute Waffe aus beliebig vielen Bausteinen (from), die es nur fertig
+     gibt: kein Rezept, keine Fusion, kein Zerlegen, kein Erbe. */
   Object.keys(M).forEach(function (id) {
     const d = M[id], c = d.color;
     if (!Array.isArray(c) || !c[0]) throw new Error('Waffe ohne Farbe: ' + id);
@@ -49,7 +50,7 @@
   const BIT = {}, SETS = {};   // Zutaten als Bitmaske: unabhängig von der Reihenfolge und schnell
   BASES.forEach(function (b, i) { BIT[b] = 1 << i; });
   const setKey = function (set) { let m = 0; for (const b of set) m |= BIT[b]; return m; };
-  Object.keys(M).forEach(function (id) { if (M[id].from) { const k = setKey(M[id].from); if (!SP.has(SETS, k)) SETS[k] = id; } });
+  Object.keys(M).forEach(function (id) { if (M[id].from && !M[id].einzel) { const k = setKey(M[id].from); if (!SP.has(SETS, k)) SETS[k] = id; } });
   const idOf = function (set) { return SETS[setKey(set)]; };
   const pairOf = function (a, b) { return idOf([a, b]); };
   /* Profil und Name, die eine Basiswaffe in erzeugte Fusionen einbringt (Feld kern) */
@@ -245,13 +246,14 @@
        Feuer   und Flammenwerfer leisten neben jeder Waffe dasselbe; zwei Rohstoffe allein verbinden sich nicht.
      SP.fusionOf nimmt darüber hinaus jedes Paar, dessen Zutaten zusammen eine Waffe ergeben, auch wenn beide etwas gemeinsam haben
      (Railgun + Splitterlauf = Prismen-Railgun); was doppelt ist, zählt einmal.
+     Suchdrohnen dürfen als fünfter Baustein dazu, siehe unten.
      Der billigste Weg steht vorn: ihn nennt auch das Zerlegen, sonst käme dabei mehr heraus, als hineingesteckt wurde. */
   const ROUTES = {}, COST = {}, ORDER = {};
   Object.keys(M).forEach(function (id, i) { ORDER[id] = i; });
   const raw = function (id) { return M[id].art === 'roh'; };
   const routesOf = function (id) {
     const d = M[id], base = [], out = [];
-    if (!d.from) return [];
+    if (!d.from || d.einzel) return [];
     if (d.from.length === 2) base.push(d.from.slice());
     else {
       d.from.forEach(function (b) { const t = idOf(d.from.filter(function (x) { return x !== b; })); if (t) base.push([t, b]); });
@@ -273,16 +275,17 @@
   };
   /* Wert der Bausteine einer Waffe: Kaufpreis, bei Fusionen der billigste Weg */
   SP.baseCost = function (id) {
-    if (!SP.has(COST, id)) COST[id] = !M[id].from ? M[id].price : Math.min.apply(null, routesOf(id).map(function (r) { return SP.baseCost(r[0]) + SP.baseCost(r[1]); }));
+    if (!SP.has(COST, id)) COST[id] = !M[id].from ? M[id].price : M[id].einzel ? M[id].from.reduce(function (s, b) { return s + SP.baseCost(b); }, 0) : Math.min.apply(null, routesOf(id).map(function (r) { return SP.baseCost(r[0]) + SP.baseCost(r[1]); }));
     return COST[id];
   };
-  Object.keys(M).forEach(function (id) {
+  const wege = function (id) {
     const sum = function (r) { return SP.baseCost(r[0]) + SP.baseCost(r[1]); };
     ROUTES[id] = routesOf(id).map(function (r, i) { return { r: r, i: i }; }).sort(function (a, b) { return sum(a.r) - sum(b.r) || a.i - b.i; }).map(function (x) { return x.r; });
-    if (M[id].from && !ROUTES[id].length) throw new Error('Fusion ohne Weg: ' + id);
-  });
+    if (M[id].from && !M[id].einzel && !ROUTES[id].length) throw new Error('Fusion ohne Weg: ' + id);
+  };
+  Object.keys(M).forEach(wege);
   /* Herstellungswege einer Fusion: Liste von Zutaten-Paaren [Waffe, Waffe] (eine Kopie – der Aufrufer darf sie ändern). */
-  SP.fusionRoutes = function (id) { return SP.has(ROUTES, id) ? ROUTES[id].map(function (r) { return r.slice(); }) : []; };
+  SP.fusionRoutes = function (id) { return SP.has(M, id) && M[id] && SP.has(ROUTES, id) ? ROUTES[id].map(function (r) { return r.slice(); }) : []; };
   /* Zutaten als Bitmaske. norm: Licht zählt als Laser; der Energiestrahl geht im Laser und neben Feuer im Flammenwerfer auf. */
   const MASK = {}, BYMASK = {}, BITS = [];   // BITS = MASK in der Reihenfolge von ALL
   const norm = function (m) {
@@ -292,9 +295,10 @@
   };
   Object.keys(M).forEach(function (id) {
     MASK[id] = SP.has(BIT, id) ? BIT[id] : M[id].from.reduce(function (s, b) { return s | BIT[b]; }, 0);
+    if (M[id].einzel) { delete MASK[id]; return; }   // gibt es nur fertig: verbindet sich mit nichts und entsteht aus nichts
     if (!raw(id) && !SP.has(BYMASK, MASK[id])) BYMASK[MASK[id]] = id;
   });
-  /* Welche Fusion entsteht aus diesen beiden Waffen? (null = keine: zwei Rohstoffe, Feuer gegen Eis, mehr als vier Zutaten
+  /* Welche Fusion entsteht aus diesen beiden Waffen? (null = keine: zwei Rohstoffe, Feuer gegen Eis, mehr als vier Zutaten ohne Suchdrohnen
      oder nichts, was nicht schon in einer der beiden steckt) */
   SP.fusionOf = function (idA, idB) {
     if (!SP.has(MASK, idA) || !SP.has(MASK, idB) || (raw(idA) && raw(idB))) return null;
@@ -304,13 +308,43 @@
   };
   /* Alle Waffen, die in der Waffe id aufgehen können (Zutat auf irgendeinem Weg) */
   const ALL = Object.keys(M);
-  ALL.forEach(function (a) { BITS.push(MASK[a]); });
+  ALL.forEach(function (a) { BITS.push(M[a].einzel ? ~0 : MASK[a]); });
   SP.partsOf = function (id) {
-    if (!M[id].from) return [];
+    if (!M[id].from || M[id].einzel) return [];
     const m = norm(MASK[id]), weit = ~(m | BIT.licht | BIT.strahl), out = [];   // weit = Zutaten, die sicher nicht darin aufgehen
     for (let i = 0; i < ALL.length; i++) if (!(BITS[i] & weit) && ALL[i] !== id && norm(BITS[i] | m) === m) out.push(ALL[i]);
     return out;
   };
+
+  /* ---------- Suchdrohnen als fünfter Baustein ----------
+     Jede Waffe aus vier Basiswaffen, die Geschosse schießt, nimmt Suchdrohnen noch dazu: Sie behält ihr Profil und lenkt selbst. Schaden wie bei den
+     suchenden Vierern (drohne.dmg × vierer.such), aber nie unter der stärksten suchenden Waffe aus vieren ihrer Bausteine; Tempo und Explosion sinken nur
+     innerhalb ihrer Eigenschaftsstufe. Beim Laden entstehen nur Kennung und Maske; die Waffe selbst baut sich beim ersten Zugriff auf M[Kennung]. Sie ist nicht
+     aufzählbar: Object.keys(SP.MODULES) nennt sie nie, SP.has findet sie, SP.weaponIds() nennt alle. */
+  const FUENF = [];
+  const f4 = function (set) { return set.filter(function (b) { return b !== 'drohne'; }).map(function (b) { return idOf(set.filter(function (x) { return x !== b; })); }).filter(Boolean); };   // die suchenden Vierer darin
+  const fuenfer = function (id, four, set) {
+    const q = M[four], m = Object.assign({}, q.m), D = T.drohne, feuer = set.indexOf('flamme') >= 0;
+    const kraft = function (m) { return power(m) * (m.salvo || 1); }, L = SP.EIGEN.liste;
+    const stufe = function (x, k, t) { return L[t].ab.reduce(function (y, a) { return x >= a ? Math.max(y, a) : y; }, x * k); };   // sinkt nicht unter die Schwelle
+    const best = Math.max.apply(null, f4(set).map(function (z) { return !M[z].m.charge === !m.charge ? kraft(M[z].m) : 0; }));
+    m.homing = 1; m.dmg = (m.dmg || 1) * Math.max(D.dmg * SP.TRAITS.vierer.such, best / kraft(q.m)); m.speed = stufe(m.speed || 1, D.speed, 'tempo');
+    if (m.explode) m.explode = Math.round(stufe(m.explode, D.explode, 'expl'));
+    Object.defineProperty(M, id, { configurable: true, writable: true, enumerable: false, value: { name: D.pre + q.name, from: set, gen: true,
+      color: SP.shotColor(tint(q.color, ['drohne']), feuer), c2: SP.shotColor(M.drohne.color), c3: q.c3, desc: q.name + ': ' + D.tip + '.', m: m } });
+    wege(id); SP.erben(id);
+    return M[id];
+  };
+  ALL.forEach(function (four) {
+    const f = M[four].from, form = M[four].m.form || 'bullet';
+    if (!f || M[four].einzel || f.length !== 4 || f.indexOf('drohne') >= 0 || (form !== 'bullet' && form !== 'orb')) return;
+    const set = BASES.filter(inSet(f.concat('drohne'))), id = set.join('_');
+    FUENF.push(id); MASK[id] = MASK[four] | BIT.drohne; BYMASK[MASK[id]] = id;
+    Object.defineProperty(M, id, { configurable: true, enumerable: false, get: function () { return fuenfer(id, four, set); } });
+  });
+  /* Alle Waffenkennungen, auch die aus fünf Bausteinen (ohne sie zu bauen) */
+  SP.weaponIds = function () { return ALL.concat(FUENF); };
+  SP.fuenfer = function () { return FUENF.slice(); };
 
   /* Raketen gibt es nicht mehr. Waffen aus alten Spielständen werden umgewandelt: der Raketenwerfer in die Fusion aus
      Energieblase und Flammenwerfer, eine Raketen-Fusion in ihre Waffe ohne den Raketen-Anteil. Andere Kennungen bleiben. */
