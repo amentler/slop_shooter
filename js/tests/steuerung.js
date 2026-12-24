@@ -70,6 +70,15 @@
     SP.save.ship = 'vanguard'; D = fly(['blase', 'lader']);
     const st = $('stage').getBoundingClientRect(), r = $('hud-weapons').getBoundingClientRect(), s2 = st.right - r.right < 12 && r.left > st.left + st.width / 2;
     UI.actions.quit(); SP.act.setWbSide('nix');
+    /* Optionen: Name, Reihenfolge, Löschen abseits, aus der Pause erreichbar */
+    UI.show('spielstand'); const h = [].map.call(document.querySelectorAll('#panel-body h3'), function (e) { return e.textContent; }), del = document.querySelector('[data-act="reset"]');
+    SP.save.credits = 77; del.click(); del.click();
+    ok('O Optionen: Name in Menü und Kopf, Reihenfolge, Löschen zugeklappt und ohne Doppeltipp', $('panel-title').textContent === 'Optionen' && document.querySelector('.menu [data-arg="spielstand"]').textContent === 'Optionen' && h.slice(-5).join() === 'Ton,Grafik,Steuerung,Spielstand,Entwickler' && !del.closest('details').open && SP.save.credits === 77);
+    D = fly(['blase', 'lader']); UI.actions.pause(); const F = SP.game.S;
+    const o1 = t.tap('#overlay [data-act="options"]') && !document.querySelector('#overlay [data-act="reset"], #overlay [data-act="importText"]'), o2 = t.tap('#overlay [data-act="wbSide"][data-arg="links"]') && !$('stage').classList.contains('wb-rechts') && t.tap('#overlay [data-act="vol"][data-arg="fx:1"]') && SP.save.volFx === 1 && !!document.querySelector('#overlay .vol.on[data-arg="fx:1"]');
+    const o3 = SP.game.isPaused() && SP.game.S === F && t.tap('#overlay [data-act="optionsBack"]') && t.tap('#overlay [data-act="resume"]') && !SP.game.isPaused() && SP.game.S === F && !$('overlay').className;
+    UI.actions.quit(); SP.act.setVolume('fx', 2);
+    ok('O Optionen aus der Pause: ohne Spielstand, wirken sofort, der Flug geht danach weiter', o1 && o2 && o3);
     ok('Z Einstellung Waffenknöpfe rechts: gespeichert, übernommen beim Import, im Flug am rechten Rand', s1 && s2 && SP.save.wbSide === 'links');
     G.setTestMods([]); UI.show('menu'); SP.resetSave();
   });
