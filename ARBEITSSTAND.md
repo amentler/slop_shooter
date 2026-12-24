@@ -10,7 +10,7 @@ Für alle, die gleichzeitig an diesem Repo arbeiten. Wer etwas beginnt oder absc
 | **Laptop A:** Sold und Meilensteine des Endlosmodus an die neuen Münzen anpassen (nach eurem Paket 3) | `js/data/endlos.js`, `js/model/endlos.js`, `js/tests/endlos*.js` |
 | **Laptop A:** Neue Grundwaffe „Gummigeschoss" (prallt von Gegnern und Rand ab) samt Kombinationen, Wunsch des Auftraggebers | `js/data/weapons.js`, `js/model/catalog.js`, `js/model/traits.js`, `js/data/traits.js`, `js/game/combat.js` (Flug der eigenen Geschosse); in `js/gfx/shots.js` nur eine neue Geschossform |
 | **Laptop B:** Gegnergeschosse zerplatzen am Schiff, danach Gegnerschilde mit den Waffeneigenschaften „Durchdringt Schilde“ (Railgun) und „Schildbrecher“ (Laser) | `js/game/combat.js`, `js/game/enemies.js`, `js/data/traits.js`, `js/model/traits.js`, `js/gfx/` |
-| **Laptop B:** Vorwarnzeiten aller Angriffe rund 30 % kürzer, nicht nur bei Bossen, danach Erebos (Mission 6) mit Schild | `js/game/bosses*.js`, Bossdaten in `js/data/world.js`, `js/data/levels*.js`; nur die Vorwarnzeiten in `js/game/enemy-weapons.js`, `js/data/balance.js` und weiteren Dateien mit angekündigten Angriffen |
+| **Laptop B:** Vorwarnzeiten aller Angriffe rund 30 % kürzer, nicht nur bei Bossen, danach Erebos (Mission 6) mit Schild (fertig auf `erebos-schild`) | `js/game/bosses*.js`, Bossdaten in `js/data/world.js`, `js/data/levels*.js`; nur die Vorwarnzeiten in `js/game/enemy-weapons.js`, `js/data/balance.js` und weiteren Dateien mit angekündigten Angriffen |
 | **Laptop B:** Breitseiten des Bollwerks und Vergleich aller Schiffe | `js/data/ships.js`, `tools/balance/` |
 
 An diesen Dateien bitte nichts Größeres umbauen, ohne sich vorher abzustimmen.
