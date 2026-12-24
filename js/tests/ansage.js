@@ -57,6 +57,7 @@
     function ramm(g, sieh) {
       if (g.def.ai === 'lance') { if (g.aimT) { const a = sieh(g); if (g.mode) return a; } }
       else if (g.def.ai === 'welpe') { if (g.satz) { const a = sieh(g.satz); if (g.satz.t >= g.satz.sek) return a; } }
+      else if (g.host && g.type === 'platte') return sieh(g.host);   // Mauer: angesagt, seit ihr Körper im Gelände steht
       else if (g.def.ai === 'renner') { const b = S.ter.concat(spur).filter(function (q) { return q.kind === 'spur' && Math.abs(q.x - g.x) < 1; })[0]; if (b) { spur.push(b); return geb.get(b); } }
     }
     function trifft(h, x, y) {
@@ -137,6 +138,7 @@
     fall('Verfolger', 8, function (sys) { sys.spur(200, 'jaeger'); }); fall('Biss', 8, function (sys) { sys.biss(0.32); }, 4);
     [0.05, 0.95].forEach(function (x) { fall('Verfolger am Rand', 8, function (sys) { sys.spur(26 + x * 348, 'drone'); }, 4); });
     SP.LEVELS.forEach(function (L, i) { SP.stagesOf(L).forEach(function (s) { (s.terrain || []).forEach(function (d) { if (d.kind === 'sturm') fall('Sturm', i, function () { SP.game.TER.sturm.start(d); }, 4); }); }); });
+    fall('Mauer', 2, function (sys) { sys.baustein({ kind: 'mauer', stufe: 1 }); }, 19); fall('Mauer', 8, function (sys) { sys.baustein({ kind: 'mauer', stufe: 2 }); }, 22);
     let zu2 = [], n2 = 0; const min2 = {}, stumm = {};
     faelle.forEach(function (o, k) {
       const gel = / (Sturm|Biss)/.test(o.name); let m = 0;

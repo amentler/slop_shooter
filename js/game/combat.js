@@ -58,7 +58,7 @@
     const q = SP.COINS.round, base = (e.brood ? Math.min(SP.COINS.brood, e.def.credits) : e.def.credits) * (e.elite ? SP.ARMS.elite.credits : 1);
     const c = S.test ? 0 : e.boss ? base : Math.max(q, Math.round(base * S.L.creditMul / q) * q);   // Boss: fester Betrag ohne Missionsfaktor; jeder andere Abschuss mindestens eine kleine Münze (im Testgelände nichts)
     const thin = !S.test && !e.boss && !e.elite && !e.brood && base < SP.COINS.thinMax && ++S.thin % SP.COINS.thin === 0;   // jeder thin-te kleine Abschuss: nur ein Kleinstbetrag
-    dropCoins(e.x, e.y, thin ? q : c, thin ? 1 : base, e.boss); if (!e.def.rand) S.kills++; if (S.ber) sys.mTot(e);
+    dropCoins(e.x, e.y, thin ? q : c, thin ? 1 : base, e.boss); if (!e.def.rand && !e.def.mech) S.kills++; if (S.ber) sys.mTot(e);
 
     const armed = sys.armLoot(e);   // Waffenträger: genau seine Waffe (js/game/enemy-weapons.js)
     if (e.loot) S.pickups.push({ type: e.loot.type, x: Math.max(20, Math.min(W - 20, e.x)), y: Math.max(20, e.y), t: 0 });   // Beute der Elster
@@ -754,7 +754,7 @@
     S.pickups = S.pickups.filter(sys.alive);
   }
 
-  Object.assign(sys, { railTrail: railTrail, dot: dot, flushDmg: flushDmg, damage: damage, kill: kill, hurt: hurt, dropPickup: dropPickup, applyPickup: applyPickup, keepPickup: keepPickup,
+  Object.assign(sys, { railTrail: railTrail, dot: dot, flushDmg: flushDmg, damage: damage, kill: kill, hurt: hurt, dropPickup: dropPickup, dropSmall: dropSmall, applyPickup: applyPickup, keepPickup: keepPickup,
     refreshStats: refreshStats, shoot: shoot, fireAngle: fireAngle, useSkill: useSkill, updateBlasts: updateBlasts,
     updateDropTimer: updateDropTimer, updatePlayer: updatePlayer, updateShots: updateShots, updateDrops: updateDrops });
 })();

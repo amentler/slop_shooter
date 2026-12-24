@@ -76,8 +76,8 @@
   }
   /* Vom Gegner e: weiter zum nächsten, sonst nach den Regeln des Aufpralls. Eine Flamme ohne nächstes Ziel brennt einfach durch ihn hindurch. */
   function gegner(b, e) {
-    const sp = Math.sqrt(b.vx * b.vx + b.vy * b.vy) || 1, px = b.x - b.vx * 0.012 - e.x, py = b.y - b.vy * 0.012 - e.y, l = Math.sqrt(px * px + py * py) || 1, n = [px / l, py / l];
-    const flamme = b.form === 'flame', z = ziel(b.x, b.y, (flamme ? 0.6 : (b.w && b.w.sprung) || 1) * Q.weite, flamme ? null : n, [e], b.war);
+    const sp = Math.sqrt(b.vx * b.vx + b.vy * b.vy) || 1, px = b.x - b.vx * 0.012 - e.x, py = b.y - b.vy * 0.012 - e.y, l = Math.sqrt(px * px + py * py) || 1, platte = e.def.solid === 'wand', n = platte ? [0, b.vy > 0 ? -1 : 1] : [px / l, py / l];   // Mauerplatte: flach und nicht gleich zur nächsten Platte
+    const flamme = b.form === 'flame', z = ziel(b.x, b.y, (flamme ? 0.6 : (b.w && b.w.sprung) || 1) * Q.weite, flamme ? null : n, platte ? G.S.enemies.filter(function (o) { return o.type === e.type; }) : [e], b.war);
     if (flamme && !z) { (b.hit || (b.hit = [])).push(e); return; }
     if (z) {   // hält vor
       const t = Math.sqrt((z.x - b.x) * (z.x - b.x) + (z.y - b.y) * (z.y - b.y)) / sp, dx = z.x + (z.mvx || 0) * t - b.x, dy = z.y + (z.mvy || 0) * t - b.y, d = Math.sqrt(dx * dx + dy * dy) || 1;

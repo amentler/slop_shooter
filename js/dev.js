@@ -18,6 +18,8 @@
      ?lauf=schiff|neu   beginnt einen Lauf des Endlosmodus (mit mindestens drei geschafften Missionen, sonst ?done=) und betritt ihn:
                         In der Werkstatt lässt sich dann veredeln. Bei neu gilt danach dessen eigener Spielstand.
      ?abschluss=1       zeigt das Ende der Kampagne mit Beispielzahlen, 2 ohne Einblendung (zusammen mit ?done=10)
+     ?mech=mauer:2      Probeflug mit genau diesem Spielbaustein (SP.MECH, js/data/mechaniken.js), mehrere mit Komma. Dazu wie bei ?test=: ship, mods, eq …,
+                        seed, pilot, god, sim=<Sekunden> (Seitentitel SIM {…}); stark=<index> = Stärke dieser Mission
      ?pick=rail:2       öffnet beim Händler unter „Meine Rezepte" das Blatt zu diesem Rezept (":2" = Stufe) */
 (function () {
   'use strict';
@@ -56,6 +58,18 @@
       if (SP.ui.view() !== 'menu') SP.ui.render();
       if (q.get('abschluss')) { s.bilanz = { t: 6420, fluege: 41, abschuesse: 7312, waffen: { supernova: 2710, gauss: 1900 }, teil: false }; SP.ui.abschluss(q.get("abschluss") === "2" ? null : { earned: 640000, bonus: 810000 }); }
       if (q.get('build')) { const b = document.querySelector('.b-act .btn.pri'); if (b) b.click(); }
+    }, 0);
+  });
+
+  /* ?mech=…: nach main.js, Schiff und Waffen stehen dann */
+  if (q.get('mech') !== null) window.addEventListener('DOMContentLoaded', function () {
+    SP.saveReadonly = true;
+    window.setTimeout(function () {
+      const G = SP.game, zufall = Math.random, o = { idx: q.get('stark') === null ? undefined : +q.get('stark') };
+      const los = function () { SP.ui.h.screen('game'); if (!G.mech(q.get('mech'), o)) { SP.ui.show('menu'); return; } if (q.get('sim')) document.title = 'SIM ' + JSON.stringify(G.simulate(+q.get('sim'), +q.get('god') || 0)); };
+      if (q.get('sim') && q.get('feld') !== '0') SP.gfx.fixed = [520, 900];
+      if (q.get('pilot')) G.pilot(+q.get('pilot') || 0);
+      if (q.get('seed') === null) los(); else SP.withRng(+q.get('seed') || 0, function () { Math.random = SP.rng; try { los(); } finally { Math.random = zufall; } });
     }, 0);
   });
 })();
