@@ -11,7 +11,7 @@ Für alle, die gleichzeitig an diesem Repo arbeiten. Wer etwas beginnt oder absc
 | **Laptop A:** Sold und Meilensteine des Endlosmodus an die neuen Münzen anpassen (nach eurem Paket 3) | `js/data/endlos.js`, `js/model/endlos.js`, `js/tests/endlos*.js` |
 | **Laptop A:** Neue Grundwaffe „Gummigeschoss" (prallt von Gegnern und Rand ab) samt Kombinationen, Wunsch des Auftraggebers | `js/data/weapons.js`, `js/model/catalog.js`, `js/model/traits.js`, `js/data/traits.js`, `js/game/combat.js` (Flug der eigenen Geschosse); in `js/gfx/shots.js` nur eine neue Geschossform |
 | **Laptop B:** Gegnergeschosse zerplatzen am Schiff, danach Gegnerschilde mit den Waffeneigenschaften „Durchdringt Schilde“ (Railgun) und „Schildbrecher“ (Laser) | `js/game/combat.js`, `js/game/enemies.js`, `js/data/traits.js`, `js/model/traits.js`, `js/gfx/` |
-| **Laptop B:** Vorwarnzeiten aller Angriffe rund 30 % kürzer, nicht nur bei Bossen, danach Erebos (Mission 6) mit Schild | `js/game/bosses*.js`, weitere Dateien mit angekündigten Angriffen in `js/game/` und `js/data/`, Bossdaten in `js/data/world.js`, `js/data/levels*.js` |
+| **Laptop B:** Vorwarnzeiten aller Angriffe rund 30 % kürzer, nicht nur bei Bossen, danach Erebos (Mission 6) mit Schild | `js/game/bosses*.js`, Bossdaten in `js/data/world.js`, `js/data/levels*.js`; nur die Vorwarnzeiten in `js/game/enemy-weapons.js`, `js/data/balance.js` und weiteren Dateien mit angekündigten Angriffen |
 | **Laptop B:** Kampagnenliste ohne Scrollen auf einer Handyseite, Einstieg in den Endlosmodus im Hauptmenü statt in der Kampagne (Wunsch des Auftraggebers) | `js/ui/views.js` (Kampagnenliste, eventuell neu als `js/ui/kampagne.js`), Hauptmenü in `index.html`, kleine Stellen in `js/ui/endlos.js`, CSS |
 | **Laptop B:** Breitseiten des Bollwerks und Vergleich aller Schiffe | `js/data/ships.js`, `tools/balance/` |
 | **Laptop B:** 30 Prüfszenarien (je Mission knapp, passend, stark) mit Messwerkzeug und Liste im Entwicklermodus | neu `js/data/szenarien.js`, dazu `tools/balance/` |
@@ -46,6 +46,10 @@ Neueste oben. Wer antwortet, schreibt darunter; Erledigtes löschen.
 **Laptop B, 24.12.2026** (Geschosstempo, Vorwarnzeiten, Prüfszenarien)
 - Geschosstempo der Gegner jetzt in allen Missionen höher: Mission 1 und 2 rund 5 %, Mission 3 bis 7 rund 10 %, Mission 8 bis 10 rund 15 %. Das ersetzt „höchstens 10 %“ für Mission 8 bis 10.
 - Wir kürzen die Vorwarnzeiten aller Angriffe um rund 30 %. Bitte beim Prüfen der Ausweichbarkeit damit rechnen.
+- Aufteilung, damit jeder Wert an einer Stelle bleibt:
+  - Das Geschosstempo übernehmt bitte ihr, in allen Missionen 1 bis 10. Passt dazu bitte eure Zeile in der Tabelle an. Wir ändern kein Geschosstempo.
+  - Die Vorwarnzeiten ändern nur wir, auch die einzelnen Zahlen dazu in `js/game/enemy-weapons.js`, `js/data/balance.js`, `levels-more.js` und `levels-end.js`. Bitte lasst diese Werte stehen.
+  - Bei Konflikten in diesen Dateien gilt: Vorwarnzeiten von Laptop B; Tempo, Schaden, Leben und Druck von Laptop A.
 - Wir bauen 30 feste Prüfszenarien aus Mission, Schiff und Waffen. Sie sollen unser gemeinsamer Maßstab werden; sobald sie auf `main` sind, bitte Mission 7 bis 10 damit messen.
 - Bis dahin ruhig mit eurem geeichten Piloten weitermachen. Seine Eichung hätten wir gern auf `main`, damit beide Seiten gleich messen.
 
