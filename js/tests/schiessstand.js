@@ -7,14 +7,14 @@
     const ok = t.ok, tap = t.tap, G = SP.game, X = SP.range, Z = SP.ui.range, V = SP.gfx.view, s = SP.save, keep = SP.exportSave(), rng = SP.rng;
     const q = function (x) { return document.querySelector(x); }, all = function (x) { return [].slice.call(document.querySelectorAll(x)); };
     const run = function (sec) { for (let i = 0; i < sec * 60 && X.active(); i++) X.step(1 / 60); };
-    s.inv = { 'pistole:1': 1, 'laser:1': 1, 'kanone:1': 2, 'streu:2': 1 }; s.slots = s.slots.map(function () { return null; }); s.slots[0] = 'pistole:1'; s.recipes = { rail: 1 }; s.offer = []; s.credits = 5000; s.completed = { 0: 1, 1: 1 }; SP.fixSlots();
+    s.inv = { 'blase:1': 1, 'laser:1': 1, 'kanone:1': 2, 'streu:2': 1 }; s.slots = s.slots.map(function () { return null; }); s.slots[0] = 'blase:1'; s.recipes = { rail: 1 }; s.offer = []; s.credits = 5000; s.completed = { 0: 1, 1: 1 }; SP.fixSlots();
     SP.ui.show('werkstatt'); SP.ui.wsTab('lager'); SP.offer();
 
     const before = SP.exportSave(), view = [V.H, V.bot, V.scale].join(), fxq = SP.fx.q;
     let hits = 0, clean = true;
     Z.show(null);
     ok('S Schießstand: öffnet mit dem ganzen Schiff, ohne einen Flug zu beginnen', Z.open() && X.active() && !G.S && X.state().weapons.length === SP.shipLoadout(SP.shipStats(s.ship)).length);
-    ['pistole', 'streu', 'laser', 'kanone', 'lader', 'rail', 'supernova', 'napalm', 'welle_drohne'].filter(function (id) { return SP.MODULES[id]; }).forEach(function (id) {
+    ['blase', 'streu', 'laser', 'kanone', 'lader', 'rail', 'supernova', 'napalm', 'welle_drohne', 'eis', 'flamme', 'blitz', 'licht'].filter(function (id) { return SP.MODULES[id]; }).forEach(function (id) {
       X.setWeapon(id + ':1');
       X.TARGETS.forEach(function (z) {
         X.setTarget(z); X.state().weapons.forEach(function (w) { if (w.charge) w.trig = true; });

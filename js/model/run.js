@@ -65,8 +65,10 @@
     const L = SP.LEVELS[r.idx], e = entry(L.id), prize = r.st >= e.pz ? share(L, r.st) : 0;
     add(r.credits + prize);
     e.pz = Math.max(e.pz, r.st + 1); e.st = r.st + 1; SP.save.run.live = L.id;
+    const gift = SP.partner([1, 1, 1]);   // auch in der Zwischenstation gibt es etwas zu kombinieren (wie in missionEnd)
+    if (gift) SP.invAdd(gift.id, gift.lvl, 1);
     SP.commit();
-    return { ok: true, reward: prize, next: e.st };
+    return { ok: true, reward: prize, next: e.st, gift: gift || null };
   };
   /* Teil von A.missionEnd (actions.js): schließt den Einsatz ab und liefert { reward: noch offene Missionsprämie, salvage: Bergung }.
      Bergung: bei einer Zerstörung ein Anteil dessen, was in dieser Etappe eingesammelt wurde (earned), noch einmal dazu. */

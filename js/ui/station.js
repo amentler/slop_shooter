@@ -39,7 +39,7 @@
       '<p class="st-mission">Mission ' + (r.i + 1) + ' · ' + r.L.name + '</p><h3 class="st-h">Etappe ' + r.st + ' geschafft</h3><div class="st-way">' + way + '</div>' +
       '<div class="card st-safe"><h3>Gesichert</h3>' + (rep ? '<p>' + cr(rep.earned) + ' eingesammelt' + (rep.reward ? ' · ' + cr(rep.reward) + ' Prämie' : '') + '</p>' + foundHtml(rep.found) : '<p>Alle Credits und Funde gehören dir.</p>') + '</div>' +
       '<div class="card st-next"><h3>Etappe ' + (r.st + 1) + ' von ' + n + ' · ' + next.name + '</h3><p>' + (end ? 'Endboss: ' : 'Wächter: ') + '<b>' + foe + '</b></p>' +
-      '<p class="dim">Wirst du zerstört, geht es wieder ab hier los.</p></div></div>' +
+      '<p class="dim">Wirst du zerstört, geht es wieder ab hier los.</p></div>' + H.rawWarn() + '</div>' +
       '<div class="st-foot">' + btn('nav', 'werkstatt', 'Werkstatt' + (neu ? '<em class="st-neu">' + neu + ' neu</em>' : ''), 'big') +
       btn('start', r.i, 'Weiter zu Etappe ' + (r.st + 1) + ' ▸', 'pri big') + '<button class="st-later" data-act="nav" data-arg="menu">Später weiterspielen</button></div></div>';
   };
@@ -58,7 +58,7 @@
   /* Startknopf im Dock der Werkstatt: der Einsatz geht vor, sonst die nächste offene Mission (ab ihrem Wegpunkt) */
   UI.goButton = function () {
     const r = run(), i = r ? r.i : Math.min(SP.save.unlocked, SP.LEVELS.length) - 1, st = SP.runStage(i);
-    return '<button class="dock-go" data-act="start" data-arg="' + i + '">' + (st ? '<small>' + (r ? 'Weiter' : 'Mission ' + (i + 1)) + '</small>Etappe ' + (st + 1) : 'Mission ' + (i + 1)) + ' ▸</button>';
+    return '<button class="dock-go" data-act="start" data-arg="' + i + '">' + (st ? '<small>' + (r ? 'Weiter' : 'Mission ' + (i + 1)) + '</small>Etappe ' + (st + 1) : 'Mission ' + (i + 1)) + ' ▸' + (H.rawWarn() ? '<small class="nurroh">schießt nicht</small>' : '') + '</button>';
   };
   /* Hinweis im Reiter „Händler", solange er zu ist; '' = offen */
   UI.closedHtml = function () {

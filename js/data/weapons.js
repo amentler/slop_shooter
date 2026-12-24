@@ -1,51 +1,61 @@
-/* Waffen: Pistolen-Grundwerte, Basiswaffen, von Hand definierte Fusionen und die Regelwerte der erzeugten Fusionen.
+/* Waffen: Grundschuss, Basiswaffen, von Hand definierte Fusionen und die Regelwerte der erzeugten Fusionen.
    Die erzeugten Fusionen selbst legt js/model/catalog.js beim Laden an. */
 (function () {
   'use strict';
   const SP = window.SP;
 
   /* ---------- Waffen ----------
-     Alle Waffen leiten sich von der Pistole ab (WEAPON_BASE); m verändert ihr Profil:
+     Alle Waffen leiten sich vom Grundschuss ab (WEAPON_BASE); m verändert ihr Profil:
        form   – Geschossart: bullet | orb | flame | beam
        dmg, rate, speed, size, range, width – Multiplikatoren
        count, arc, jitter, pierce, burn     – Zuschläge
        explode – Explosionsradius
        heat   – Hitzefaktor (siehe SP.HEAT)
        wave, homing – Eigenschaft der Basiswaffen Wellenlauf und Suchdrohnen (rocket: Raketen gibt es nicht mehr)
+       frost  – Kälte je Treffer (Strahl: je Sekunde), chain – Sprünge auf weitere Gegner, hold – Sekunden, die ein Treffer das
+                Ziel festhält (Werte der Zustände: SP.ZUSTAND in balance.js, Programm: js/game/states.js)
+       form 'aura' – wirkt nur am eigenen Schiff (rohe Stoffe)
+     art    = Rolle einer Basiswaffe: 'traeger' schießt allein brauchbar · 'roh' Rohstoff, allein praktisch nutzlos ·
+              'form' Formgeber, allein sichtbar, aber schwach. Der Wert von Rohstoff und Formgeber steckt in der Fusion.
+     kern   = Profil, das eine Basiswaffe in ihre erzeugten Fusionen einbringt (sonst m): ein Profil oder die Kennung einer
+              anderen Waffe. So bleiben Fusionen stark, obwohl die Zutat allein schwach ist.
+     grund  = Fusion, die in älteren Kennungen als Zutat steckt (laser in rail, breit, …) und dort wie eine Basiswaffe zählt.
+     zutat  = Fusion, die der Händler wie eine Basiswaffe aus dem Lager verbaut (andere fertige Fusionen rührt er nicht an).
      unlock = Anzahl abgeschlossener Missionen, ab der die Basiswaffe kaufbar ist und droppt.
-     from   = Fusionsrezept (Basiswaffen).
+     from   = Fusionsrezept (Basiswaffen); weitere Wege, etwa über Licht statt Laser, ergänzt js/model/catalog.js.
      color  = [Hauptfarbe, Kernfarbe, Glutfarbe] – jede Waffe hat eine eigene Hauptfarbe; Kern (sonst Weiß) und Glut
               (sonst Rot) sind optional. Die Form der Geschosse ergibt sich aus den enthaltenen Basiswaffen (drawShot).
      rainbow = Farbe wechselt laufend.
      Die Reihenfolge der Einträge trägt Bedeutung (Sortierung im Inventar, Wahl des Fusionswegs) und darf nicht
      geändert werden; Neues kommt ans Ende seiner Gruppe.                                                        */
-  SP.WEAPON_BASE = { dmg: 10, rate: 3, speed: 560, jitter: 0.012, crit: 0.05 };   // Pistole: Schaden, Schüsse/s, Geschosstempo, Streuung, Krit-Chance ohne Schiff
+  SP.WEAPON_BASE = { dmg: 10, rate: 3, speed: 560, jitter: 0.012, crit: 0.05 };   // Grundschuss: Schaden, Schüsse/s, Geschosstempo, Streuung, Krit-Chance ohne Schiff
 
+  SP.START_WEAPON = 'blase';   // damit beginnt jeder neue Spielstand; sie feuert auch, wenn alle Fassungen leer sind
+  /* Kennungen, die es nicht mehr gibt: alt → neu, gleiche Stufe und Upgrades. Gilt überall, wo ein Waffenschlüssel gelesen
+     wird (SP.parseKey, SP.migrateId), auch in alten Spielständen. */
+  SP.WEAPON_ALIAS = { pistole: 'blase' };
   SP.MODULES = {
-    /* Standardwaffe – keine Fusionszutat, aber stufbar */
-    pistole: { name: 'Pistole', price: 500, unlock: 0, color: ['#ffe066'],
-      desc: 'Standardwaffe: gut ein kräftiger Schuss pro Sekunde, geradeaus. Wer trifft, zerstört fast alles mit einem Treffer.',
-      m: { dmg: 3.7, rate: 0.37, heat: 2.7 } },
     /* Basis – Läufe */
-    kanone: { name: 'Schnellfeuer', price: 1200, unlock: 0, color: ['#ffa126', '#fff3c4'],
+    kanone: { name: 'Schnellfeuer', art: 'traeger', price: 1200, unlock: 0, color: ['#ffa126', '#fff3c4'],
       desc: 'Fast doppelte Schussfrequenz, dafür schwächere Einzeltreffer.',
       m: { rate: 1.9, dmg: 0.62, jitter: 0.04 } },
-    gewehr: { name: 'Scharfschützen\u00ADgewehr', /* \u00AD = weiches Trennzeichen: bricht nur in schmalen Kacheln um */ price: 1200, unlock: 0, color: ['#66ff5a', '#eaffd0'],
-      desc: 'Wenige, sehr schnelle und starke Einzelschüsse. Zielt beim Abfeuern selbst auf den nächsten Gegner in der Nähe, sonst geradeaus; durchschlägt ein Ziel.',
-      m: { speed: 2.4, dmg: 4.5, rate: 0.2, pierce: 1, heat: 4 } },
-    streu: { name: 'Streulauf', price: 1200, unlock: 0, color: ['#ff5ad9', '#ffe0f7'],
-      desc: 'Zwei zusätzliche Geschosse im Fächer, jedes etwas schwächer.',
-      m: { count: 2, arc: 0.34, dmg: 0.6 } },
-    laser: { name: 'Laser', price: 2000, unlock: 1, color: ['#ff2e4d'],
-      desc: 'Gezielter Dauerstrahl, trifft sofort und ohne Streuung.',
-      m: { form: 'beam', dmg: 1.25 } },
+    gewehr: { art: 'form', name: 'Scharfschützen\u00ADgewehr', /* \u00AD = weiches Trennzeichen: bricht nur in schmalen Kacheln um */ price: 1200, unlock: 0, color: ['#66ff5a', '#eaffd0'],
+      desc: 'Formgeber: ein seltener, dünner Schuss, der selbst auf den nächsten Gegner in der Nähe zielt und ein Ziel durchschlägt. Allein schwach; in einer Fusion zielt die ganze Waffe selbst.',
+      m: { speed: 2.4, dmg: 2.2, rate: 0.2, pierce: 1, heat: 2 }, kern: { speed: 2.4, dmg: 4.5, rate: 0.2, pierce: 1, heat: 4 } },
+    streu: { name: 'Streulauf', art: 'form', price: 1200, unlock: 0, color: ['#ff5ad9', '#ffe0f7'],
+      desc: 'Formgeber: drei schwache Kügelchen im Fächer. Allein kaum eine Waffe; in einer Fusion verschießt die ganze Waffe einen Fächer.',
+      m: { count: 2, arc: 0.34, dmg: 0.16, heat: 0.45 }, kern: { count: 2, arc: 0.34, dmg: 0.6 } },
+    laser: { name: 'Laser', from: ['strahl', 'licht'], grund: true, zutat: true, color: ['#ff2e4d'],
+      desc: 'Gebündeltes Licht: ein Dauerstrahl, der zwei Ziele durchdringt und das dritte trifft.',
+      m: { form: 'beam', dmg: 1.45, pierce: 2 } },
     /* Basis – Munition */
-    blase: { name: 'Energieblase', price: 1200, unlock: 0, color: ['#2ea8ff', '#d6f0ff'],
-      desc: 'Große, langsamere Energieprojektile mit viel Schaden und kleinem Flächeneffekt.',
-      m: { form: 'orb', dmg: 1.6, speed: 0.65, size: 2, rate: 0.8, explode: 24 } },
-    flamme: { name: 'Flammenwerfer', price: 1500, unlock: 1, color: ['#ff7a1a', '#ffe14d', '#ff2e1a'],
-      desc: 'Kurze Reichweite, trifft alles im Kegel und setzt Gegner in Brand.',
-      m: { form: 'flame', dmg: 0.3, rate: 5, speed: 0.6, jitter: 0.2, burn: 6 } },
+    /* Startwaffe: Schaden, Schussfolge und Hitze je Sekunde der früheren Pistole (37 × 1,11/s, 5,1/s) */
+    blase: { name: 'Energieblase', art: 'traeger', price: 500, unlock: 0, color: ['#ffe066', '#fff8d6'],
+      desc: 'Startwaffe: gut eine große Energiekugel pro Sekunde, geradeaus. Wer trifft, zerstört fast alles mit einem Treffer und streift, was dicht daneben fliegt.',
+      m: { form: 'orb', dmg: 3.7, speed: 0.65, size: 2, rate: 0.37, explode: 24, heat: 1.64 } },
+    flamme: { name: 'Feuer', art: 'roh', price: 500, unlock: 0, color: ['#ff7a1a', '#ffe14d', '#ff2e1a'],
+      desc: 'Rohstoff: Flammen züngeln um das eigene Schiff; nur wer es berührt, brennt. Mit der Energieblase wird daraus eine Rakete, mit dem Energiestrahl ein Flammenwerfer.',
+      m: { form: 'aura', dmg: 0.2, rate: 0.7, burn: 3 }, kern: 'flammenwerfer' },
 
     /* Fusionen */
     sturm: { name: 'Sturmgewehr', from: ['kanone', 'gewehr'], color: ['#b6ff3d', '#ffffff'],
@@ -87,11 +97,11 @@
     hitze: { name: 'Hitzestrahl', from: ['laser', 'flamme'], color: ['#ff3d2e', '#ffd23d', '#ff8a1a'],
       desc: 'Laserstrahl, der sein Ziel dauerhaft in Brand setzt.',
       m: { form: 'beam', dmg: 1.6, burn: 16 } },
-    photon: { name: 'Photonengeschoss', from: ['laser', 'blase'], color: ['#dff0ff', '#6ab8ff'],
+    photon: { name: 'Photonen\u00ADgeschoss', from: ['laser', 'blase'], color: ['#dff0ff', '#6ab8ff'],
       desc: 'Gleißende Lichtkugel, sehr schnell, durchdringt alle Ziele.',
       m: { form: 'orb', speed: 2, dmg: 2, pierce: 99, size: 1.4, rate: 0.9 } },
-    explosiv: { name: 'Explosivgeschosse', from: ['flamme', 'blase'], color: ['#ff4d8a', '#ffe14d', '#ff8a1a'],
-      desc: 'Sprengkopf: Geschosse mit großem Explosionsradius und Brandwirkung – der Ersatz für die früheren Raketen.',
+    explosiv: { name: 'Brandrakete', from: ['flamme', 'blase'], color: ['#ff4d8a', '#ffe14d', '#ff8a1a'],
+      desc: 'Ungesteuerte Rakete: fliegt geradeaus, explodiert mit großem Radius und setzt ihr Ziel in Brand.',
       m: { form: 'bullet', dmg: 1.9, rate: 0.85, size: 1.4, explode: 70, burn: 5, heat: 1.45 } },
 
     /* Dreifach-Fusionen: from nennt die drei Basismodule. Herstellbar aus einer beliebigen
@@ -159,23 +169,73 @@
 
     /* Basiswaffen mit kombinierbarer Eigenschaft (Wellenbahn, Rakete, Zielsuche). Ihre Fusionen mit allen anderen
        Waffen werden nach festen Regeln erzeugt. */
-    welle: { name: 'Wellenlauf', price: 1500, unlock: 0, color: ['#3dffd0'],
-      desc: 'Geschosse fliegen in Schlangenlinien und bestreichen so eine breite Bahn.',
-      m: { wave: 1, dmg: 0.85, rate: 1.3 } },
-    drohne: { name: 'Suchdrohnen', price: 2000, unlock: 1, color: ['#b08cff'],
-      desc: 'Kleine Drohnen, die sich ihr Ziel selbst suchen.',
-      m: { homing: 1, dmg: 0.85, rate: 0.7, speed: 0.55, size: 1.2 } },
+    welle: { name: 'Wellenlauf', art: 'form', price: 1500, unlock: 0, color: ['#3dffd0'],
+      desc: 'Formgeber: schwache Geschosse in Schlangenlinien. In einer Fusion bestreicht die ganze Waffe eine breite Bahn.',
+      m: { wave: 1, dmg: 0.42, rate: 0.9, heat: 0.7 }, kern: { wave: 1, dmg: 0.85, rate: 1.3 } },
+    drohne: { name: 'Suchdrohnen', art: 'form', price: 2000, unlock: 1, color: ['#b08cff'],
+      desc: 'Formgeber: kleine, schwache Drohnen, die sich ihr Ziel selbst suchen. In einer Fusion sucht die ganze Waffe.',
+      m: { homing: 1, dmg: 0.62, rate: 0.5, speed: 0.55, size: 1, heat: 0.8 }, kern: { homing: 1, dmg: 0.85, rate: 0.7, speed: 0.55, size: 1.2 } },
     /* Kanone: lädt sich sichtbar auf (charge) und wird von Hand ausgelöst – ein einzelnes, sehr starkes Geschoss.
        Ihre Eigenschaft „aufladend" lässt sich mit jeder anderen Waffe kombinieren: die Fusion ist deren Superwaffe
        (Regeln in SP.TRAITS.base.lader, Programm in js/model/catalog.js). */
-    lader: { name: 'Kanone', price: 2000, unlock: 0, color: ['#9fd0ff', '#ffffff', '#3d7dff'],
-      desc: 'Lädt sich sichtbar auf und feuert auf Knopfdruck ein großes, sehr starkes Geschoss, das mehrere Ziele durchschlägt. Mit jeder anderen Waffe fusioniert, macht sie daraus deren Superwaffe.',
-      m: { charge: 1, dmg: 12, rate: 0.13, speed: 0.9, size: 3.2, pierce: 3, heat: 10 } }
+    lader: { name: 'Kanone', art: 'form', price: 2000, unlock: 0, color: ['#9fd0ff', '#ffffff', '#3d7dff'],
+      desc: 'Formgeber: lädt sich sichtbar auf und feuert auf Knopfdruck einen kleinen Schuss. Ihr Wert steckt in der Fusion: Sie macht aus fast jeder Waffe deren Superwaffe.',
+      m: { charge: 1, dmg: 3.6, rate: 0.13, speed: 0.9, size: 1.8, pierce: 1, heat: 4 } },
+
+    /* ---------- Energiestrahl, Rohstoffe und ihre Zweier ---------- */
+    strahl: { name: 'Energiestrahl', art: 'traeger', price: 1500, unlock: 1, color: ['#3de0ff', '#f0fdff'],
+      desc: 'Dauerstrahl geradeaus: trifft sofort, solange du unter dem Ziel bleibst, und endet am ersten Gegner.',
+      m: { form: 'beam', dmg: 1.2 } },
+    eis: { name: 'Eis', art: 'roh', price: 500, unlock: 1, color: ['#a8f0ff', '#ffffff', '#5ab8ff'],
+      desc: 'Rohstoff: Reif überzieht das eigene Schiff; nur wer es berührt, wird langsamer. Mit einem Träger friert die Waffe Gegner ein.',
+      m: { form: 'aura', dmg: 0.1, rate: 0.7, frost: 1 } },
+    blitz: { name: 'Elektro', art: 'roh', price: 500, unlock: 0, color: ['#d9b3ff', '#ffffff', '#8a5aff'],
+      desc: 'Rohstoff: Funken laufen über das eigene Schiff und tun fast nichts. Mit einem Träger springt der Schuss von Gegner zu Gegner.',
+      m: { form: 'aura', dmg: 0.15, rate: 0.7 } },
+    licht: { name: 'Licht', art: 'roh', price: 500, unlock: 0, color: ['#fff6c0', '#ffffff'],
+      desc: 'Rohstoff: ein schwaches Leuchten um das eigene Schiff. Mit einem Träger durchdringt der Schuss seine Ziele.',
+      m: { form: 'aura', dmg: 0.05, rate: 0.7 } },
+    flammenwerfer: { name: 'Flammenwerfer', from: ['flamme', 'strahl'], zutat: true, color: ['#ff9a2e', '#ffe14d', '#ff2e1a'],
+      desc: 'Kurze Reichweite, trifft alles im Kegel und setzt Gegner in Brand.',
+      m: { form: 'flame', dmg: 0.3, rate: 5, speed: 0.6, jitter: 0.2, burn: 6 } },
+    impuls: { name: 'Impulslauf', from: ['kanone', 'strahl'], color: ['#5ac8ff', '#ffffff'],
+      desc: 'Der Strahl in Stücken: zwei Reihen schneller Impulse nebeneinander.',
+      m: { form: 'bullet', count: 1, arc: 0, rate: 1.5, dmg: 0.62, speed: 2.2, jitter: 0.004, heat: 0.62 } },
+    zielstrahl: { name: 'Zielstrahl', from: ['gewehr', 'strahl'], color: ['#4dffa0', '#f0fff6'],
+      desc: 'Dünner Strahl, der selbst auf den nächsten Gegner in der Nähe schwenkt und ein Ziel durchdringt.',
+      m: { form: 'beam', dmg: 1.5, width: 0.7, pierce: 1 } },
+    strahlfaecher: { name: 'Strahlenfächer', from: ['streu', 'strahl'], color: ['#7a9dff', '#ffe0f7'],
+      desc: 'Drei dünne Strahlen im Fächer, jeder endet an seinem ersten Ziel.',
+      m: { form: 'beam', count: 2, arc: 0.36, dmg: 0.62, width: 0.8, heat: 0.45 } },
+    berststrahl: { name: 'Berststrahl', from: ['blase', 'strahl'], color: ['#8dffe0', '#fff8d6'],
+      desc: 'Blasen laufen im Strahl mit und platzen am Ziel: Dauerschaden mit kleinen Explosionen.',
+      m: { form: 'beam', dmg: 1.45, explode: 44 } },
+    frostkugel: { name: 'Frostkugel', from: ['blase', 'eis'], color: ['#7ad8ff', '#ffffff', '#3d8aff'],
+      desc: 'Große Eiskugel: Der erste Treffer bremst, der zweite friert das Ziel ein.',
+      m: { form: 'orb', dmg: 4.2, speed: 0.7, size: 2.1, rate: 0.38, frost: 2, heat: 2.2 } },
+    froststrahl: { name: 'Froststrahl', from: ['strahl', 'eis'], color: ['#b0e4ff', '#ffffff', '#3d8aff'],
+      desc: 'Eisiger Dauerstrahl: bremst sofort und friert ein, was zwei Sekunden darin bleibt.',
+      m: { form: 'beam', dmg: 1.5, frost: 2 } },
+    frosthagel: { name: 'Frosthagel', from: ['kanone', 'eis'], color: ['#8af0f0', '#ffffff', '#3d8aff'],
+      desc: 'Schnelle Eissplitter: viele kleine Treffer bremsen und frieren nach und nach ein.',
+      m: { form: 'bullet', rate: 1.9, dmg: 0.8, jitter: 0.04, frost: 0.5 } },
+    elektroschuss: { name: 'Elektroschuss', from: ['blase', 'blitz'], color: ['#c58cff', '#ffffff', '#8a5aff'],
+      desc: 'Trifft, hält das Ziel kurz fest und springt sofort auf einen weiteren Gegner über.',
+      m: { form: 'orb', dmg: 4.0, speed: 1, size: 1.6, rate: 0.4, chain: 1, hold: 0.6, heat: 2.1 } },
+    lichtbogen: { name: 'Lichtbogen', from: ['strahl', 'blitz'], color: ['#a86aff', '#f6eaff', '#8a5aff'],
+      desc: 'Knisternder Strahl, der vom Ziel auf zwei weitere Gegner überspringt.',
+      m: { form: 'beam', dmg: 1.4, chain: 2 } },
+    funkenhagel: { name: 'Funkenhagel', from: ['kanone', 'blitz'], color: ['#e08cff', '#ffffff', '#8a5aff'],
+      desc: 'Schnellfeuer aus Funken: jeder Treffer springt auf einen Nachbarn über.',
+      m: { form: 'bullet', rate: 1.9, dmg: 0.74, jitter: 0.04, chain: 1 } }
   };
+  SP.ART = { traeger: { name: 'Träger', text: 'Träger: schießt allein brauchbar' },
+    roh: { name: 'Rohstoff', text: 'Rohstoff: braucht einen Träger' },
+    form: { name: 'Formgeber', text: 'Formgeber: schwach allein, formt andere Waffen' } };
 
   /* Reihenfolge der Basiswaffen in den IDs erzeugter Fusionen (kanone_welle, gewehr_laser_drohne, …). Diese IDs stehen in
      Spielständen: die Reihenfolge nie ändern, neue Basiswaffen nur hinten ergänzen. */
-  SP.BASE_ORDER = ['kanone', 'gewehr', 'streu', 'laser', 'blase', 'flamme', 'welle', 'drohne', 'lader'];
+  SP.BASE_ORDER = ['kanone', 'gewehr', 'streu', 'laser', 'blase', 'flamme', 'welle', 'drohne', 'lader', 'strahl', 'eis', 'blitz', 'licht'];
 
   /* Regelwerte der erzeugten Fusionen (das Programm dazu steht in js/model/catalog.js).
      base – je Basiswaffe mit kombinierbarer Eigenschaft: pre = Namensvorsatz, tip = Halbsatz der Beschreibung, dazu Faktoren:
@@ -188,7 +248,7 @@
      radius (logische Einheiten um die Mündung) und hält bei Geschossen vor; ohne Ziel geht der Schuss geradeaus. Das
      Geschoss fliegt danach gerade – es lenkt nicht. */
   SP.AIM = { radius: 200 };
-  /* Grundsatz: Je mehr die Waffe selbst zielt, desto schwächer der einzelne Treffer – reine Geschickwaffen (Pistole,
+  /* Grundsatz: Je mehr die Waffe selbst zielt, desto schwächer der einzelne Treffer – reine Geschickwaffen (Energieblase,
      Schnellfeuer, Kanone) treffen am härtesten, selbst ausrichtende (Scharfschützengewehr, Such-Strahlen und -Flammen)
      schwächer, zielsuchende Geschosse am schwächsten. */
   SP.HOMING_DMG = 0.55;   // Schadensfaktor zielsuchender Geschosse
@@ -199,7 +259,7 @@
       drohne: { pre: 'Such-', dmg: SP.HOMING_DMG, dmgAim: SP.AIMING_DMG, explode: 0.75, speed: 0.75, tip: 'sucht sich das Ziel selbst', tipAim: 'richtet sich selbst auf das nächste Ziel' },
       /* aufladend (Kanone): macht aus jeder Basiswaffe und jeder Zweier-Fusion deren Superwaffe – gleiche Art, aber als
          aufgeladener, von Hand ausgelöster Schuss.
-           time     – Ladezeit in Sekunden für eine Waffe von der Stärke der Pistole; sie wächst mit der Wurzel der Stärke
+           time     – Ladezeit in Sekunden für eine Waffe von der Stärke des Grundschusses; sie wächst mit der Wurzel der Stärke
                       (Schaden × Schussfrequenz × Geschosse der Automatik-Waffe), begrenzt auf timeMin..timeMax
            bonus    – eine Ladung enthält den Schaden, den die Automatik-Waffe in der Ladezeit macht, mal bonus
            heat     – Hitze einer Ladung im Verhältnis zur Hitze der Automatik-Waffe in der Ladezeit (fällt beim Auslösen an)
@@ -225,6 +285,16 @@
           { from: 4, size: 1.25, more: 1.5, blast: 1.35, blastMin: 40, burst: 1.3, time: 1.15, heat: 1.15, after: 0, afterDmg: 0, burn: 0 },
           { from: 7, size: 1.5, more: 2, blast: 1.8, blastMin: 70, burst: 1.8, time: 1.3, heat: 1.3, after: 3, afterDmg: 0.35, burn: 0.12 }
         ] }
+    },
+    /* Fusionen aus vier Basiswaffen (ohne Superwaffen, die wachsen schon mit ihrem Kern): such = Schadensfaktor der
+       zielsuchenden, plus = so viel stärker als ihre stärkste Zutat ist jede andere mindestens */
+    vierer: { such: 1.4, plus: 1.1 },
+    /* Formgeber auf einer fertigen Fusion (Vierer ohne Welle, Zielsuche und Aufladen, dazu Fusionen mit Energiestrahl, Eis und Elektro; js/model/catalog.js): Faktoren auf ihr
+       Profil, plus = Zuschläge */
+    formen: {
+      streu:  { pre: 'Streu-', tip: 'drei auf einmal im Fächer', dmg: 0.43, heat: 0.55, arc: 0.36, plus: { count: 2 } },
+      gewehr: { pre: 'Ziel-', tip: 'zielt selbst auf den nächsten Gegner in der Nähe', dmg: 1.2, speed: 1.6, plus: { pierce: 1 } },
+      kanone: { pre: 'Schnell-', tip: 'in doppelter Folge', dmg: 0.65, rate: 2, heat: 0.7 }
     },
     /* Eigennamen erzeugter Fusionen; ohne Eintrag heißt eine Superwaffe „Super-" + Name der Waffe, aus der sie entsteht. */
     names: { streu_lader: 'Nova-Salve', kanone_lader: 'Geschosshagel', gewehr_lader: 'Präzisionsschuss', laser_lader: 'Laserkanone', blase_lader: 'Plasmakanone',

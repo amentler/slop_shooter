@@ -182,18 +182,21 @@
     }
     if (win && S.stage + 1 < S.stages) {   // Etappe geschafft: weiter in der Zwischenstation (js/ui/station.js), im Zeitraffer sofort
       const r = SP.act.stageEnd({ idx: S.idx, st: S.stage, credits: S.credits - S.paid });
+      if (r.gift) gift(r.gift);
       if (still || simulating) return;
       SP.audio.play('win'); SP.audio.music('menu');
       SP.ui.onStageEnd({ earned: S.credits, reward: r.reward, kills: S.kills, idx: S.idx, found: foundList() });
       return;
     }
     const end = SP.act.missionEnd({ idx: S.idx, win: win, credits: S.credits - S.paid, earned: S.credits });   // Credits (was bank() schon gutgeschrieben hat, zählt nicht noch einmal), Prämie, Erstbonus, Abschluss und Freischaltung
+    if (end.gift) gift(end.gift);
     if (still) return;
     SP.audio.play(win ? 'win' : 'lose'); SP.audio.music('menu');
     /* earned = im Flug eingesammelt; reward = Prämie, first = Bonus für den ersten Abschluss (0, wenn schon abgeschlossen),
        bonus = beides zusammen (für Anzeigen, die nur eine Zeile kennen) */
     SP.ui.onMissionEnd({ win: win, earned: S.credits, bonus: end.bonus, reward: end.reward, first: end.first, salvage: end.salvage, kills: S.kills, idx: S.idx, found: foundList() });
   }
+  function gift(w) { S.found.gift = { name: SP.MODULES[w.id].name.replace(/\u00AD/g, ''), n: 1, pts: false, key: SP.key(w.id, w.lvl), type: 'weapon' }; }   // Partnerwaffe zum Kombinieren (actions.js)
   function foundList() { return Object.keys(S.found).map(function (k) { return S.found[k]; }); }
   /* Ergebnis der bisher geflogenen Etappen eines Zeitraffers; stages = [Sekunden, Abschüsse] je Etappe. */
   function total() {

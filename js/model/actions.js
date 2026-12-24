@@ -306,8 +306,11 @@
       s.completed[L.id] = true;
       s.unlocked = Math.min(SP.LEVELS.length, Math.max(s.unlocked, r.idx + 2));
     }
+    /* Nach jedem Flug gibt es etwas zu kombinieren – auch nach einem gescheiterten: fehlt ein Paar, liegt ein Partner bei. */
+    const gift = L && SP.partner([1, 1, 1]);
+    if (gift) SP.invAdd(gift.id, gift.lvl, 1);
     if (L) SP.rollOffer();   // nach jedem Flug bietet der Händler andere Rezepte an (nicht nach dem Testgelände)
-    return done({ bonus: reward + first, reward: reward, first: first, salvage: run.salvage, total: r.credits + reward + first + run.salvage });
+    return done({ bonus: reward + first, reward: reward, first: first, salvage: run.salvage, total: r.credits + reward + first + run.salvage, gift: gift || null });
   };
 
 })();
