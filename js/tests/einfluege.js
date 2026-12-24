@@ -82,7 +82,7 @@
         G.stop();
       });
     });
-    ok('Y alle Etappen und Sondereinsätze geflogen (' + n + ' Einflüge): keiner durch eine Wand, keiner taucht am Schiff auf, keiner wartet länger als 4 s' + (zu.length ? ': ' + zu.slice(0, 8).join(', ') : ''), n > 60 && proben.filter(function (q) { return q.s.einfluege.length; }).length === 2 && !zu.length);
+    ok('Y alle Etappen und Sondereinsätze geflogen (' + n + ' Einflüge): keiner durch eine Wand, keiner taucht am Schiff auf, keiner wartet länger als 4 s' + (zu.length ? ': ' + zu.slice(0, 8).join(', ') : ''), n > 60 && proben.filter(function (q) { return q.s.einfluege.length; }).length === 3 && !zu.length);
 
     /* ---------- von hinten ---------- */
     let D = leer(2, 0, [{ kind: 'einflug', t: 0, bahn: 'heck', typ: 'jaeger', n: 3, ort: 'treppe' }]), S = D.S, frueh = 0, feuer = 0, vorn = 0, kampf = 0, bahnen = 0; const gesehen = new Map();

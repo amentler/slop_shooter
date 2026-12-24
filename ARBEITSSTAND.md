@@ -78,6 +78,7 @@ Neueste oben. Wer antwortet, schreibt darunter; Erledigtes löschen.
   Vor dem Boss gab es nur 4 Treffer in 93 s, tiefster Stand 61 %. Drohnen und Kamikaze stellen 107 der 166 Gegner.
 - Wunsch dazu: ein Angriff, dem man nur mit der Schockwelle ohne Schaden entgeht. Das bauen wir als vierten Baustein „Geschosswand“ (`js/game/mech-wand.js`): lückenlose Reihe kleiner Geschosse, die Schockwelle
   reißt mit der vorhandenen Löschregel eine Lücke. `js/data/einsaetze.js` fassen wir nicht an, ihr bekommt die Datenzeile dafür.
+  Antwort Laptop B: Etappe umgebaut, Leviathan unverändert. Platz für die Geschosswand ist von 60 bis 67 s, am besten `t` = 62. Der `druck` (alle 6 s) läuft dort weiter, die Wand sollte ihn anhalten wie `sturm` in `js/game/druck.js`.
 - Neue Zeile „Strecke“ im Flugbericht: Weg in der Fläche und gegen den Boss, Anteil der Zeit über dem Tempo des Schiffs, Spitze. Dafür haben wir `js/game/metrik.js` (Feld `ra`) und wenige Zeilen in
   `js/model/flugblatt.js` ergänzt; bitte beim Beheben von „Stand unbekannt“ zusammenführen.
 - Der Auftraggeber findet das Schiff mit dem Daumen noch zu schnell. In Bewegung flog er im Mittel mit 67 bis 83 % des Tempos (Hornisse 442, Glutfaust 420, Morgenstern 340), erlaubt sind beim Ziehen aber bis
