@@ -190,6 +190,9 @@
       SP.game.stop(); SP.game.setTestMods([]); return o;
     };
     const r1 = rg('rail'), r2 = rg('gewehr_laser_lader'), nah = function (a, b) { return Math.abs(a - b) < 1e-6 * Math.max(1, b); };
+    const proj = Object.keys(SP.MODULES).filter(function (id) { const f = SP.MODULES[id].m.form || 'bullet'; return f === 'bullet' || f === 'orb'; }), tabu = function (hex) { const q = SP.hueOf(hex); return q.d > 14 && (q.h < 14 || q.h > 24 && q.h < 94 || q.h > 291); };
+    const gelb = proj.filter(function (id) { const d = SP.MODULES[id]; const q = SP.hueOf(d.color); return [d.color, d.c2, d.c3].some(tabu) || (SP.partsOf(id).indexOf('flamme') >= 0 && q.d > 14 && q.h > 24 && q.h < 169); }), schiff = Object.keys(SP.SHIPS).filter(function (id) { return tabu(SP.shotColor(SP.SHIPS[id].color)); });
+    ok('G keines der ' + proj.length + ' eigenen Projektile ist golden, rot oder magenta, auch nicht in Kern und Spur' + (gelb.length ? ': ' + gelb.slice(0, 5).join(', ') : ''), proj.length > 300 && !gelb.length && !schiff.length && tabu('#ffd84d') && tabu('#ff2e5e') && !tabu('#ff6a1f'));
     /* Such-Wellen-Waffen: großer Ausschlag im Anflug, läuft vor dem Ziel zusammen und trifft */
     const bahn = function (id) { return fly(id, function (D, S) {
       const p = S.p, w = S.weapons[0], e = D.spawnEnemy('panzer', p.x, Math.max(70, p.y - 460)); e.hp = e.maxhp = 1e6; S.pb.length = 0; w.fireT = 9; D.shoot(w);

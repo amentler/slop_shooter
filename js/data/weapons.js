@@ -36,13 +36,13 @@
   SP.WEAPON_ALIAS = { pistole: 'blase' };
   SP.MODULES = {
     /* Basis – Läufe */
-    kanone: { name: 'Schnellfeuer', art: 'traeger', price: 1200, unlock: 0, color: ['#ffa126', '#fff3c4'],
+    kanone: { name: 'Schnellfeuer', art: 'traeger', price: 1200, unlock: 0, color: ['#4d8dff', '#dbe8ff'],
       desc: 'Fast doppelte Schussfrequenz, dafür schwächere Einzeltreffer.',
       m: { rate: 1.9, dmg: 0.62, jitter: 0.04 } },
     gewehr: { art: 'form', name: 'Scharfschützen\u00ADgewehr', /* \u00AD = weiches Trennzeichen: bricht nur in schmalen Kacheln um */ price: 1200, unlock: 0, color: ['#66ff5a', '#eaffd0'],
       desc: 'Formgeber: ein seltener, dünner Schuss, der selbst auf den nächsten Gegner in der Nähe zielt und ein Ziel durchschlägt. Allein schwach; in einer Fusion zielt die ganze Waffe selbst.',
       m: { speed: 2.4, dmg: 2.2, rate: 0.2, pierce: 1, heat: 2 }, kern: { speed: 2.4, dmg: 4.5, rate: 0.2, pierce: 1, heat: 4 } },
-    streu: { name: 'Streulauf', art: 'form', price: 1200, unlock: 0, color: ['#ff5ad9', '#ffe0f7'],
+    streu: { name: 'Streulauf', art: 'form', price: 1200, unlock: 0, color: ['#cf6bff', '#f3e0ff'],
       desc: 'Formgeber: drei schwache Kügelchen im Fächer. Allein kaum eine Waffe; in einer Fusion verschießt die ganze Waffe einen Fächer.',
       m: { count: 2, arc: 0.34, dmg: 0.16, heat: 0.45 }, kern: { count: 2, arc: 0.34, dmg: 0.6 } },
     laser: { name: 'Laser', from: ['strahl', 'licht'], grund: true, zutat: true, color: ['#ff2e4d'],
@@ -50,7 +50,7 @@
       m: { form: 'beam', dmg: 1.45, pierce: 2 } },
     /* Basis – Munition */
     /* Startwaffe: Schaden, Schussfolge und Hitze je Sekunde der früheren Pistole (37 × 1,11/s, 5,1/s) */
-    blase: { name: 'Energieblase', art: 'traeger', price: 500, unlock: 0, color: ['#ffe066', '#fff8d6'],
+    blase: { name: 'Energieblase', art: 'traeger', price: 500, unlock: 0, color: ['#4de4ff', '#dcfaff'],
       desc: 'Startwaffe: gut eine große Energiekugel pro Sekunde, geradeaus. Wer trifft, zerstört fast alles mit einem Treffer und streift, was dicht daneben fliegt.',
       m: { form: 'orb', dmg: 3.7, speed: 0.65, size: 2, rate: 0.37, explode: 24, heat: 1.64 } },
     flamme: { name: 'Feuer', art: 'roh', price: 500, unlock: 0, color: ['#ff7a1a', '#ffe14d', '#ff2e1a'],
@@ -58,22 +58,22 @@
       m: { form: 'aura', dmg: 0.2, rate: 0.7, burn: 3 }, kern: 'flammenwerfer' },
 
     /* Fusionen */
-    sturm: { name: 'Sturmgewehr', from: ['kanone', 'gewehr'], color: ['#b6ff3d', '#ffffff'],
+    sturm: { name: 'Sturmgewehr', from: ['kanone', 'gewehr'], color: ['#45ff8a', '#ffffff'],
       desc: 'Superschnelles Gewehr: hohe Frequenz, schnelle durchschlagende Geschosse.',
       m: { form: 'bullet', rate: 1.8, dmg: 1.05, speed: 1.9, pierce: 1, jitter: 0.03 } },
-    flak: { name: 'Flak-Batterie', from: ['kanone', 'streu'], color: ['#ff8a6a', '#fff0c8'],
+    flak: { name: 'Flak-Batterie', from: ['kanone', 'streu'], color: ['#a9b4ff', '#eef0ff'],
       desc: 'Schneller Splitterfächer, dessen Geschosse beim Einschlag detonieren.',
       m: { form: 'bullet', rate: 1.7, count: 2, arc: 0.38, dmg: 0.5, explode: 22, heat: 0.77 } },
-    puls: { name: 'Pulslaser', from: ['kanone', 'laser'], color: ['#ff4da6', '#ffe0f0'],
+    puls: { name: 'Pulslaser', from: ['kanone', 'laser'], color: ['#df9bff', '#f6e6ff'],
       desc: 'Rasend schnelle Laserimpulse, durchschlagen ein Ziel.',
       m: { form: 'bullet', rate: 2.4, dmg: 0.75, speed: 2.4, pierce: 1 } },
-    brand: { name: 'Brandgeschosse', from: ['kanone', 'flamme'], color: ['#ffb01a', '#fff3c4', '#ff3d1a'],
+    brand: { name: 'Brandgeschosse', from: ['kanone', 'flamme'], color: ['#ff6a1f', '#ffffff', '#ff5a1a'],
       desc: 'Schnellfeuer mit brennenden Geschossen – starker Schaden über Zeit.',
       m: { form: 'bullet', rate: 1.8, dmg: 0.9, burn: 14 } },
     repet: { name: 'Plasma-Repetierer', from: ['kanone', 'blase'], color: ['#2ef0ff', '#e0ffff'],
       desc: 'Energieblasen in schneller Folge.',
       m: { form: 'orb', rate: 1.6, dmg: 1.15, size: 1.3, speed: 0.9, explode: 18 } },
-    splitter: { name: 'Splitterlauf', from: ['gewehr', 'streu'], color: ['#d8ff4d', '#ffffff'],
+    splitter: { name: 'Splitterlauf', from: ['gewehr', 'streu'], color: ['#b8ffb0', '#ffffff'],
       desc: 'Enger Fächer aus drei schnellen, durchschlagenden Geschossen.',
       m: { form: 'bullet', count: 2, arc: 0.22, dmg: 0.75, speed: 1.8, pierce: 1 } },
     rail: { name: 'Railgun', from: ['gewehr', 'laser'], color: ['#9d6bff', '#e6dcff'],
@@ -100,40 +100,40 @@
     photon: { name: 'Photonen\u00ADgeschoss', from: ['laser', 'blase'], color: ['#dff0ff', '#6ab8ff'],
       desc: 'Gleißende Lichtkugel, sehr schnell, durchdringt alle Ziele.',
       m: { form: 'orb', speed: 2, dmg: 2, pierce: 99, size: 1.4, rate: 0.9 } },
-    explosiv: { name: 'Brandrakete', from: ['flamme', 'blase'], color: ['#ff4d8a', '#ffe14d', '#ff8a1a'],
+    explosiv: { name: 'Brandrakete', from: ['flamme', 'blase'], color: ['#ff7a2e', '#ffffff', '#ff6a1a'],
       desc: 'Ungesteuerte Rakete: fliegt geradeaus, explodiert mit großem Radius und setzt ihr Ziel in Brand.',
       m: { form: 'bullet', dmg: 1.9, rate: 0.85, size: 1.4, explode: 70, burn: 5, heat: 1.45 } },
 
     /* Dreifach-Fusionen: from nennt die drei Basismodule. Herstellbar aus einer beliebigen
        Zweier-Fusion dieser Module plus dem fehlenden dritten Basismodul.                    */
-    kugelhagel: { name: 'Kugelhagel', from: ['kanone', 'gewehr', 'streu'], color: ['#eaff4d', '#ffffff'],
+    kugelhagel: { name: 'Kugelhagel', from: ['kanone', 'gewehr', 'streu'], color: ['#a8ffc8', '#ffffff'],
       desc: 'Sturmgewehr im Dreierfächer: schnell, präzise, durchschlagend.',
       m: { form: 'bullet', rate: 1.8, count: 2, arc: 0.22, dmg: 0.6, speed: 1.8, pierce: 1, heat: 0.75 } },
     gauss: { name: 'Gauss-Repetierer', from: ['kanone', 'gewehr', 'laser'], color: ['#c04dff', '#f0dcff'],
       desc: 'Extrem schnelle Laserimpulse, die mehrere Ziele durchschlagen.',
       m: { form: 'bullet', rate: 2.6, dmg: 1.0, speed: 2.6, pierce: 3 } },
-    drachen: { name: 'Drachenatem-Gewehr', from: ['kanone', 'gewehr', 'flamme'], color: ['#7dff3d', '#fff3c4', '#ff5a1a'],
+    drachen: { name: 'Drachenatem-Gewehr', from: ['kanone', 'gewehr', 'flamme'], color: ['#ff7038', '#d8ffd0', '#ff5a1a'],
       desc: 'Schnelle, durchschlagende Brandgeschosse mit starkem Feuerschaden.',
       m: { form: 'bullet', rate: 1.8, dmg: 1.25, speed: 1.9, pierce: 1, burn: 18 } },
     ionensturm: { name: 'Ionensturm', from: ['kanone', 'gewehr', 'blase'], color: ['#2effe6', '#ffffff'],
       desc: 'Ionenlanzen in schneller Folge.',
       m: { form: 'orb', rate: 1.8, dmg: 1.42, speed: 1.8, pierce: 3, size: 1.3, heat: 0.89 } },
-    pulsfaecher: { name: 'Pulsfächer', from: ['kanone', 'streu', 'laser'], color: ['#ff4d7a', '#ffe6ee'],
+    pulsfaecher: { name: 'Pulsfächer', from: ['kanone', 'streu', 'laser'], color: ['#d56bff', '#f6e6ff'],
       desc: 'Dreierfächer aus rasenden Laserimpulsen.',
       m: { form: 'bullet', rate: 2.2, count: 2, arc: 0.3, dmg: 0.5, speed: 2.4, pierce: 1, heat: 0.67 } },
-    brandhagel: { name: 'Brandhagel', from: ['kanone', 'streu', 'flamme'], color: ['#ffa31a', '#fff3c4', '#ff2e4d'],
+    brandhagel: { name: 'Brandhagel', from: ['kanone', 'streu', 'flamme'], color: ['#ff5f1f', '#ffffff', '#ff6a1a'],
       desc: 'Flak-Fächer, dessen Splitter detonieren und Gegner in Brand setzen.',
       m: { form: 'bullet', rate: 1.7, count: 2, arc: 0.38, dmg: 0.5, burn: 12, explode: 24, heat: 0.67 } },
     plasmasturm: { name: 'Plasmasturm', from: ['kanone', 'streu', 'blase'], color: ['#4d6aff', '#e0e6ff'],
       desc: 'Schneller Fächer aus Energieblasen.',
       m: { form: 'orb', rate: 1.8, count: 2, arc: 0.4, dmg: 0.584, size: 1.3, speed: 0.9, explode: 20, heat: 0.475 } },
-    thermopuls: { name: 'Thermopuls', from: ['kanone', 'laser', 'flamme'], color: ['#ff2e5a', '#ffd23d', '#ff8a1a'],
+    thermopuls: { name: 'Thermopuls', from: ['kanone', 'laser', 'flamme'], color: ['#ff7440', '#dbe8ff', '#ff5a1a'],
       desc: 'Laserimpulse im Schnellfeuer, die ihr Ziel entzünden.',
       m: { form: 'bullet', rate: 2.4, dmg: 0.8, speed: 2.4, pierce: 1, burn: 18 } },
     photonenbombe: { name: 'Photonenbombe', from: ['kanone', 'laser', 'blase'], color: ['#ffffff', '#3dc8ff'],
       desc: 'Photonenladungen in rascher Folge, die mit großem Radius detonieren.',
       m: { form: 'orb', rate: 1.3, dmg: 2.0, speed: 1.6, size: 1.7, explode: 80 } },
-    napalm: { name: 'Napalmwerfer', from: ['kanone', 'flamme', 'blase'], color: ['#b6ff3d', '#ffe14d', '#ff5a1a'],
+    napalm: { name: 'Napalmwerfer', from: ['kanone', 'flamme', 'blase'], color: ['#ff5f24', '#a9ffd0', '#ff5a1a'],
       desc: 'Explosivgeschosse im Schnellfeuer mit kräftiger Brandwirkung.',
       m: { form: 'bullet', rate: 1.5, dmg: 1.35, size: 1.3, explode: 65, burn: 10 } },
     prisma: { name: 'Prismen-Railgun', from: ['gewehr', 'streu', 'laser'], color: ['#ff9df0', '#ffffff'], rainbow: true,
@@ -151,19 +151,19 @@
     photonenlanze: { name: 'Photonenlanze', from: ['gewehr', 'laser', 'blase'], color: ['#c8dcff', '#9d6bff'],
       desc: 'Gewaltige Lichtladung mit extremem Tempo, durchdringt alle Ziele.',
       m: { form: 'orb', speed: 2.4, dmg: 2.9, pierce: 99, size: 1.8, rate: 0.9, heat: 1.4 } },
-    panzerbrecher: { name: 'Panzerbrecher', from: ['gewehr', 'flamme', 'blase'], color: ['#ff7a4d', '#3db8ff', '#ffd23d'],
+    panzerbrecher: { name: 'Panzerbrecher', from: ['gewehr', 'flamme', 'blase'], color: ['#ff7a4d', '#3db8ff', '#ff6a1a'],
       desc: 'Schweres Hochgeschwindigkeitsgeschoss, das durchschlägt und explodiert.',
       m: { form: 'bullet', speed: 1.8, dmg: 2.8, rate: 0.8, pierce: 1, explode: 60, burn: 8, size: 1.4, heat: 2.15 } },
     glutvorhang: { name: 'Glutvorhang', from: ['streu', 'laser', 'flamme'], color: ['#ff5a3d', '#ff5ad9', '#ffb01a'],
       desc: 'Drei breite Strahlen, die alles in ihrer Bahn treffen und in Brand setzen.',
       m: { form: 'beam', count: 2, arc: 0.24, width: 3.5, dmg: 0.65, pierce: 99, burn: 14, heat: 0.36 } },
-    photonenfaecher: { name: 'Photonenfächer', from: ['streu', 'laser', 'blase'], color: ['#f0f8ff', '#ff6ad5'],
+    photonenfaecher: { name: 'Photonenfächer', from: ['streu', 'laser', 'blase'], color: ['#f0f8ff', '#cf6bff'],
       desc: 'Drei Photonengeschosse gleichzeitig, jedes durchdringt alle Ziele.',
       m: { form: 'orb', count: 2, arc: 0.32, speed: 2, dmg: 1.15, pierce: 99, size: 1.3, rate: 0.9, heat: 0.92 } },
-    streubomben: { name: 'Streubomben', from: ['streu', 'flamme', 'blase'], color: ['#ff8a5a', '#6a8cff', '#ffd23d'],
+    streubomben: { name: 'Streubomben', from: ['streu', 'flamme', 'blase'], color: ['#ff8a5a', '#6a8cff', '#ff6a1a'],
       desc: 'Fächer aus drei Explosivgeschossen.',
       m: { form: 'bullet', count: 2, arc: 0.4, dmg: 0.85, rate: 0.85, explode: 55, burn: 5, size: 1.3 } },
-    supernova: { name: 'Supernova', from: ['laser', 'flamme', 'blase'], color: ['#fff0c8', '#ff3d8a', '#ffb01a'],
+    supernova: { name: 'Supernova', from: ['laser', 'flamme', 'blase'], color: ['#eaf2ff', '#ff7a2e', '#ff5a1a'],
       desc: 'Weißglühende Lichtkugel: durchdringt alles, detoniert bei jedem Treffer und verbrennt.',
       m: { form: 'orb', speed: 1.6, dmg: 2.2, rate: 0.9, pierce: 99, size: 1.6, explode: 50, burn: 14 } },
 
@@ -172,7 +172,7 @@
     welle: { name: 'Wellenlauf', art: 'form', price: 1500, unlock: 0, color: ['#3dffd0'],
       desc: 'Formgeber: schwache Geschosse in Schlangenlinien. In einer Fusion bestreicht die ganze Waffe eine breite Bahn.',
       m: { wave: 1, dmg: 0.42, rate: 0.9, heat: 0.7 }, kern: { wave: 1, dmg: 0.85, rate: 1.3 } },
-    drohne: { name: 'Suchdrohnen', art: 'form', price: 2000, unlock: 1, color: ['#b08cff'],
+    drohne: { name: 'Suchdrohnen', art: 'form', price: 2000, unlock: 1, color: ['#8e86ff', '#ffffff'],
       desc: 'Formgeber: kleine, schwache Drohnen, die sich ihr Ziel selbst suchen. In einer Fusion sucht die ganze Waffe.',
       m: { homing: 1, dmg: 0.62, rate: 0.5, speed: 0.55, size: 1, heat: 0.8 }, kern: { homing: 1, dmg: 0.85, rate: 0.7, speed: 0.55, size: 1.2 } },
     /* Kanone: lädt sich sichtbar auf (charge) und wird von Hand ausgelöst – ein einzelnes, sehr starkes Geschoss.
@@ -273,6 +273,13 @@
   SP.ERBE = { durch: { pierce: 1, dmg: 0.94 }, expl: { explode: 24, dmg: 0.96 }, gross: { size: 1.3, width: 1.3 }, tempo: { speed: 1.35, range: 1.35 }, streu: { count: 1, arc: 0.16 }, halt: { hold: 0.15 }, kalt: { frost: 0.15 }, kette: { chain: 1 } };
   SP.HOMING_DMG = 0.55;   // Schadensfaktor zielsuchender Geschosse
   SP.AIMING_DMG = 0.7;    // Schadensfaktor von Strahlen und Flammen, die sich selbst ausrichten
+  /* Farben eigener Projektile. Gold (Münzen) und Rot bis Magenta (Gegnerschüsse) sind tabu; Strahlen und Flammen sind frei. Jeder Eintrag:
+     Farbton von, bis -> neuer Farbton von, bis. Frei bleiben Glut (15–23) und Lindgrün über Blau bis Violett (95–290). matt = bis zu
+     dieser Buntheit (0–255) gilt eine Farbe als Weiß. glut = zusätzlich für Projektile mit
+     Feuer: Grün neben dem Glutschweif ergäbe im Leuchten Gold. Angewandt in SP.shotColor (catalog.js). */
+  SP.PROJEKTIL = { matt: 14, tabu: [[23, 45, 17, 23], [45, 95, 95, 112], [290, 325, 265, 289], [325, 375, 15, 21]],
+    glut: [[23, 170, 16, 23]] };
+
   SP.TRAITS = {
     base: {
       welle:  { pre: 'Wellen-', dmg: 1.15, such: 2,   // such = so viel weiter schlagen zielsuchende Geschosse aus
@@ -311,7 +318,7 @@
     },
     /* Fusionen aus vier Basiswaffen (ohne Superwaffen, die wachsen schon mit ihrem Kern): such = Schadensfaktor der
        zielsuchenden, plus = so viel stärker als ihre stärkste Zutat ist jede andere mindestens */
-    tint: 0.4,   // so weit verschiebt jede hinzugekommene Zutat die Farbe einer erzeugten Fusion zu ihrer eigenen
+    tint: 0.4,   // so weit verschieben die hinzugekommenen Zutaten zusammen die Farbe einer erzeugten Fusion zu ihrer eigenen
     vierer: { such: 1.4, plus: 1.1 },
     /* Formgeber auf einer fertigen Fusion (Vierer ohne Welle, Zielsuche und Aufladen, dazu Fusionen mit Energiestrahl, Eis und Elektro; js/model/catalog.js): Faktoren auf ihr
        Profil, plus = Zuschläge */

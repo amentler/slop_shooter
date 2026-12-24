@@ -460,7 +460,7 @@
       for (let i = 0; i < 32; i++) {
         const a = i / 32 * TAU;
         S.pb.push({ x: p.x, y: p.y, vx: Math.cos(a) * 520, vy: Math.sin(a) * 520, form: 'bullet', dmg: 10 * S.st.dmg * 4 + 20,
-          r: 4 * K.shot, z: K.shot, pierce: 999, hit: null, life: 2, max: 2, burn: 0, explode: 0, color: col, nocrit: true });
+          r: 4 * K.shot, z: K.shot, pierce: 999, hit: null, life: 2, max: 2, burn: 0, explode: 0, color: SP.shotColor(col), nocrit: true });
       }
       clearBullets(p.x, p.y, 150); FX.ring(p.x, p.y, 150, col, 0.5); S.shake = 6;
     } else if (id === 'schild') {
@@ -566,7 +566,7 @@
           S.wingT = 0.45;
           SP.audio.play('wing');
           for (const w of S.wings) S.pb.push({ x: w.x, y: w.y - 8 * K.ship, vx: 0, vy: -560, form: 'bullet', dmg: 6 * st.dmg, r: 2.5 * K.shot, z: K.shot,
-            pierce: 0, hit: null, life: 3, max: 3, burn: 0, explode: 0, color: S.ship.color });
+            pierce: 0, hit: null, life: 3, max: 3, burn: 0, explode: 0, color: SP.shotColor(S.ship.color) });
         }
       }
 

@@ -33,6 +33,8 @@ Bis der Bauplan (Abschnitt 1) kommt, gilt `js/model/catalog.js`:
 - Namen: Auffällige erzeugte Dreier und Vierer haben Eigennamen (`SP.TRAITS.names`); was mit einem Rohstoff, Formgeber oder Aufladen darauf aufbaut, erbt sie.
   Alle übrigen heißen nach ihrem Kern mit Vorsilben.
 - Aussehen: Jede hinzugekommene Zutat verschiebt die Farbe zu ihrer eigenen (`SP.TRAITS.tint`) und bringt ein festes Merkmal mit, siehe `VFX.md`.
+- Projektile sind nie gelb, golden, rot oder magenta, auch nicht in Kern und Spur (Münzen und Gegnerschüsse); `SP.PROJEKTIL` und `SP.shotColor` setzen
+  das für alle Waffen durch, Strahlen und Flammen sind frei. Schnellfeuer schießt kobaltblau.
 - Suche + Welle: Die Zielsuche lenkt die Mittellinie, die Welle liegt mit doppeltem Ausschlag darüber (`SP.TRAITS.base.welle.such`) und läuft vor dem Ziel zusammen.
 - Was sich verbindet (gebaut): `SP.fusionOf` legt die Zutaten beider Waffen zusammen; gibt es dazu eine Waffe, geht die Paarung – in jeder Reihenfolge. Gemeinsames
   zählt einmal (Railgun + Splitterlauf = Prismen-Railgun). Licht wirkt überall als Laser, Feuer überall als Flammenwerfer, der Energiestrahl geht in beiden auf.

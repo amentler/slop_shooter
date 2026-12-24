@@ -79,7 +79,7 @@
     [-1, 1].forEach(function (side, i) {
       const e = aims[i] || aims[0], x = p.x + side * 6 * SP.SIZE.ship, y = p.y - 2 * SP.SIZE.ship, a = e ? Math.atan2(e.y - y, e.x - x) + side * 0.25 : -Math.PI / 2 + side * 0.15;
       S.pb.push({ x: x, y: y, vx: Math.cos(a) * Q.speed, vy: Math.sin(a) * Q.speed, form: 'orb', dmg: dmg, r: 4.5 * SP.SIZE.shot, z: SP.SIZE.shot, pierce: 0, hit: null, life: 2.5, max: 2.5,
-        burn: 0, explode: 0, color: S.ship.color, homing: Q.homing, wave: 0, age: 0, ph: 0, tg: {}, nocrit: true });
+        burn: 0, explode: 0, color: SP.shotColor(S.ship.color), homing: Q.homing, wave: 0, age: 0, ph: 0, tg: {}, nocrit: true });
     });
     SP.audio.play('wing');
   }

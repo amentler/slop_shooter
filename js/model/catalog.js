@@ -4,6 +4,24 @@
   'use strict';
   const SP = window.SP, M = SP.MODULES;
 
+  /* Farbton 0–360 und Buntheit 0–255 einer Farbe #rrggbb */
+  SP.hueOf = function (hex) {
+    const n = parseInt(hex.slice(1), 16), r = n >> 16, g = n >> 8 & 255, b = n & 255, hi = Math.max(r, g, b), d = hi - Math.min(r, g, b);
+    return { h: d ? ((hi === r ? (g - b) / d : hi === g ? 2 + (b - r) / d : 4 + (r - g) / d) * 60 + 360) % 360 : 0, d: d, hi: hi };
+  };
+  /* Farbe eines eigenen Projektils: gleiche Helligkeit und Buntheit, aber nie Gold, Rot oder Magenta (SP.PROJEKTIL) */
+  SP.shotColor = function (hex, feuer) {
+    const q = SP.hueOf(hex);
+    if (q.d <= SP.PROJEKTIL.matt) return hex;
+    for (const t of (feuer ? SP.PROJEKTIL.glut : []).concat(SP.PROJEKTIL.tabu)) {
+      const h = q.h < 15 ? q.h + 360 : q.h;
+      if (h < t[0] || h >= t[1]) continue;
+      const z = t[2] + (h - t[0]) * (t[3] - t[2]) / (t[1] - t[0]);
+      return '#' + [5, 3, 1].map(function (n) { const k = (n + z / 60) % 6; return ('0' + Math.round(q.hi - q.d * Math.max(0, Math.min(k, 4 - k, 1))).toString(16)).slice(-2); }).join('');
+    }
+    return hex;
+  };
+
   /* ---------- Startprüfung und Farben ----------
      Jede Waffe nennt color: [Hauptfarbe, Kernfarbe, Glutfarbe]; daraus werden color, c2 und c3. Fusionsrezepte
      dürfen nur bekannte Waffen nennen. */
@@ -45,7 +63,7 @@
   const tint = function (color, bs) {
     const rgb = function (h) { return [1, 3, 5].map(function (i) { return parseInt(h.slice(i, i + 2), 16); }); };
     let v = rgb(color);
-    bs.forEach(function (b) { const q = rgb(M[b].art === 'roh' ? M[b].c3 : M[b].color); v = v.map(function (x, i) { return x + (q[i] - x) * SP.TRAITS.tint; }); });
+    bs.forEach(function (b) { const q = rgb(M[b].art === 'roh' ? M[b].c3 : M[b].color); v = v.map(function (x, i) { return x + (q[i] - x) * SP.TRAITS.tint / bs.length; }); });
     const lo = Math.min.apply(null, v), hi = Math.max.apply(null, v), top = Math.max(hi, 235), low = lo * 0.75;   // Mischen macht grau: Spreizung zurückholen
     return '#' + v.map(function (x) { return ('0' + Math.round(hi > lo ? low + (x - lo) * (top - low) / (hi - lo) : x).toString(16)).slice(-2); }).join('');
   };
@@ -176,6 +194,10 @@
     w.m.dmg = (w.m.dmg || 1) * (w.m.homing ? V4.such : Math.max(1, best * V4.plus / power(w.m)));
   }
 
+  Object.keys(M).forEach(function (id) {   // Projektile: Farben für Symbol, Knopf, Schuss und Spur zugleich
+    const d = M[id], f = d.m.form || 'bullet';
+    if (f === 'bullet' || f === 'orb') { d.color = SP.shotColor(d.color, (d.from || []).indexOf('flamme') >= 0); d.c2 = SP.shotColor(d.c2); d.c3 = SP.shotColor(d.c3); }
+  });
   Object.keys(SP.TRAITS.names).forEach(function (id) { if (!SP.has(M, id)) throw new Error('Eigenname ohne Waffe: ' + id); });
   Object.keys(SP.EIGENHEIT).forEach(function (id) { if (!SP.has(M, id)) throw new Error('Unbekannte Waffe in EIGENHEIT: ' + id); Object.assign(M[id].m, SP.EIGENHEIT[id]); });
 
