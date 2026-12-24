@@ -68,6 +68,9 @@
       for (const z of parts) if (!done[z]) inherit(z);
       const own = M[id].m.charge && routes.filter(function (r) { return r.indexOf('lader') >= 0; })[0];
       if (own) M[id].m.dmg *= cut[own[own[0] === 'lader' ? 1 : 0]] || 1;
+      fehlt(id, parts);
+    };
+    const fehlt = function (id, parts) {
       const seen = {};   // jede Eigenschaft nur einmal prüfen: Was die Waffe hat oder bekommt, verliert sie nicht wieder
       parts.forEach(function (z) {
         let neu = null;
@@ -79,6 +82,7 @@
       });
     };
     Object.keys(M).forEach(inherit);
+    SP.erben = function (id) { fehlt(id, SP.partsOf(id)); };   // Waffen, die erst bei Bedarf entstehen (catalog.js)
   })();
   /* Abstand zweier Waffen auf Stufe 1: d = Summe der Unterschiede, n = Zahl der verschiedenen Eigenschaften */
   SP.traitDist = function (a, b) {

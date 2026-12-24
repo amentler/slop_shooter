@@ -11,9 +11,9 @@
 
   /* ---------- Rezeptliste und Wissen ---------- */
   const EVERY = Object.keys(M).filter(function (id) { return !!M[id].from && !M[id].einzel; });
-  /* Rezepte des Händlers und des Zählers: Fusionen aus zwei oder drei Basiswaffen. Vierer sind „Eigene Funde": Man entdeckt sie
+  /* Rezepte des Händlers und des Zählers: Fusionen aus zwei oder drei Basiswaffen. Vierer (und mit Suchdrohnen Fünfer) sind „Eigene Funde": Man entdeckt sie
      nur selbst; danach baut sie der Händler wie jedes andere bekannte Rezept. */
-  const LIST = EVERY.filter(function (id) { return M[id].from.length < 4; }), FINDS = EVERY.filter(function (id) { return M[id].from.length > 3; });
+  const LIST = EVERY.filter(function (id) { return M[id].from.length < 4; }), FINDS = EVERY.filter(function (id) { return M[id].from.length > 3; }).concat(SP.fuenfer());
   /* Waffen, die in keinem Rezept Zutat sind (heute: keine) */
   const USED = {};
   EVERY.forEach(function (id) { SP.fusionRoutes(id).forEach(function (r) { USED[r[0]] = USED[r[1]] = true; }); });
@@ -41,7 +41,7 @@
      Zutaten sind Waffenarten ohne Stufe: alles, was der Spieler je besaß, und jedes bekannte Rezept, auch nie gebaute.
      Forschen kostet und verbraucht nichts (SP.act.research), gebaut wird danach (SP.labQuote, SP.act.labBuild). */
   SP.isPart = function (id) { const s = SP.save; return has(M, id) && (!!(s.had && s.had[id]) || SP.knows(id) || Object.keys(s.inv).some(function (k) { return k.split(':')[0] === id; })); };
-  SP.parts = function () { const s = SP.save, own = {}; Object.keys(s.inv).forEach(function (k) { own[k.split(':')[0]] = 1; }); return Object.keys(M).filter(function (id) { return !M[id].einzel && (own[id] || (s.had && s.had[id]) || SP.knows(id)); }); };
+  SP.parts = function () { const s = SP.save, own = {}; Object.keys(s.inv).forEach(function (k) { own[k.split(':')[0]] = 1; }); return SP.weaponIds().filter(function (id) { return !M[id].einzel && (own[id] || (s.had && s.had[id]) || SP.knows(id)); }); };
   function pairKey(a, b) { return a <= b ? a + '+' + b : b + '+' + a; }
   /* Was weiß der Spieler über das Paar? 'level' zwei gleiche · 'known' Ergebnis bekannt · 'nix' schon probiert, geht nicht ·
      '' noch nicht probiert (die Oberfläche darf dann nichts verraten) */

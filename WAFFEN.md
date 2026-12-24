@@ -29,7 +29,7 @@ Bis der Bauplan (Abschnitt 1) kommt, gilt `js/model/catalog.js`:
 
 - Signaturwaffen (`einzel: true` in weapons.js) sind von Hand gebaut, `from` darf beliebig lang sein. Es gibt sie nur fertig: kein Rezept, keine Fusion, kein
   Zerlegen, nicht unter den Zutaten der Werkbank. Zwei gleiche werden wie üblich eine Stufe höher.
-- Höchstens vier Basiswaffen. Kennung = die Basiswaffen in der Folge von `SP.BASE_ORDER`; Hand-Fusionen haben Eigennamen. Jeder Weg zu
+- Höchstens vier Basiswaffen; Suchdrohnen dürfen bei Waffen mit Geschossen als fünfte dazu. Kennung = die Basiswaffen in der Folge von `SP.BASE_ORDER`; Hand-Fusionen haben Eigennamen. Jeder Weg zu
   denselben Zutaten ergibt dieselbe Waffe, Zerlegen nennt den billigsten Weg.
 - Rohstoffe, Träger und Formgeber: `CRAFTING.md`, Abschnitt 0.
 - Namen: Auffällige erzeugte Dreier und Vierer haben Eigennamen (`SP.TRAITS.names`); was mit einem Rohstoff, Formgeber oder Aufladen darauf aufbaut, erbt sie.
@@ -41,7 +41,11 @@ Bis der Bauplan (Abschnitt 1) kommt, gilt `js/model/catalog.js`:
 - Was sich verbindet (gebaut): `SP.fusionOf` legt die Zutaten beider Waffen zusammen; gibt es dazu eine Waffe, geht die Paarung – in jeder Reihenfolge. Gemeinsames
   zählt einmal (Railgun + Splitterlauf = Prismen-Railgun). Licht wirkt überall als Laser, Feuer überall als Flammenwerfer, der Energiestrahl geht in beiden auf.
   Rohstoffe nehmen auch Formgeber und alles Gebaute an (`SP.TRAITS.stoff`: Frost-, Blitz-). Es bleiben vier Gründe für ein Nein: beide Waffen enthalten schon alles
-  gemeinsam (nichts Neues) · Feuer gegen Eis · zwei Rohstoffe allein · mehr als vier Zutaten.
+  gemeinsam (nichts Neues) · Feuer gegen Eis · zwei Rohstoffe allein · mehr als vier Zutaten (mit Suchdrohnen fünf).
+- **Fünfer** (`SP.fuenfer()`, 205 Stück): Jede Waffe aus vier Basiswaffen, die Geschosse schießt (Formen `bullet`, `orb`), nimmt Suchdrohnen als fünften Baustein, auch
+  wenn sie schon drin sind und ein anderer als fünfter kommt. Das Profil bleibt samt Aufladen und Fächer, dazu kommt die Zielsuche; der Schaden sinkt auf 77 %
+  (`drohne.dmg` × `vierer.such`), nie unter die stärkste suchende Waffe aus vieren der Bausteine. Strahlen, Flammen und Fronten bleiben bei vier. Beim Laden entstehen nur
+  Kennung und Maske, die Waffe erst beim ersten Zugriff. `Object.keys(SP.MODULES)` nennt sie deshalb nie: Wer alle Kennungen braucht, nimmt `SP.weaponIds()`.
 - Reihenfolge der Regeln: Kern (Hand-Fusion oder Rohstoff + Träger), dann Formgeber `SP.TRAITS.formen`, dann Welle und Zielsuche, zuletzt
   Aufladen (Superwaffe der übrigen Zutaten).
 - **Stoßwelle** (`stoss`, Form `front`, Werte `SP.STOSS`, Programm `js/game/fronts.js`, Zeichnung `js/gfx/fronts.js`): vierter Träger. Eine Bogenfront läuft von

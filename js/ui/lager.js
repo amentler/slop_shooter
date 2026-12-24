@@ -8,7 +8,7 @@
 
   /* Waffen im Lager in Anzeigereihenfolge: Neues zuerst (Gefundenes, Gekauftes, Gebautes, noch nicht angesehen), dann nach Art und Stufe. */
   R.keys = function () {
-    const order = Object.keys(SP.MODULES);
+    const order = SP.weaponIds();
     return Object.keys(SP.save.inv).map(function (k) { return { k: k, p: SP.parseKey(k), neu: SP.newRank(k) }; }).sort(function (a, b) {
       return (a.neu < 0 ? 99 : a.neu) - (b.neu < 0 ? 99 : b.neu) || order.indexOf(a.p.id) - order.indexOf(b.p.id) || b.p.lvl - a.p.lvl || (b.p.rate + b.p.crit) - (a.p.rate + a.p.crit);
     }).map(function (x) { return x.k; });
