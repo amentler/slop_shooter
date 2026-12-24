@@ -12,7 +12,7 @@
       s.completed = { 0: 1, 1: 1, 2: 1 }; s.recipes = {}; SP.fixSlots(); UI.ws.select(null); UI.show('menu'); UI.show('werkstatt'); UI.wsTab('lager'); return s;
     };
     const snap = function () { return JSON.stringify([SP.save.inv, SP.save.ups, SP.save.slots, SP.save.credits, SP.save.bought]); };
-    [['Such-Brandgeschosse', 'Wellenlauf'], ['Kanone', 'Wellenlauf']].forEach(function (names) {
+    [['Such-Brandgeschosse', 'Pendellauf'], ['Kanone', 'Pendellauf']].forEach(function (names) {
       const a = id(names[0]), b = id(names[1]), f = a && b && SP.fusionOf(a, b);
       [[1, 1], [1, 2], [2, 1]].forEach(function (l) {
         const ka = a + ':' + l[0], kb = b + ':' + l[1], inv = function () { const o = { 'blase:1': 1 }; o[ka] = 1; o[kb] = 1; return o; }, hi = Math.max(l[0], l[1]), oben = l[0] > l[1] ? ka : kb, unten = l[0] > l[1] ? kb : ka;

@@ -77,10 +77,37 @@
     for (let i = 1; i < n; i++) { const o = amp * Math.sin(i * 12.9 + Math.floor(t * 24) * 7.7) * (i % 2 ? 1 : -1), d = b.len * i / n; c.lineTo(b.x + ux * d - uy * o, b.y + uy * d + ux * o); }
     c.lineTo(b.x + ux * b.len, b.y + uy * b.len); c.stroke();
   }
+  /* Stoßwelle eines Gegners: erst die ganze Fläche als Bogen mit laufender Füllung, zuletzt weiß blinkend, dann die Front mit feindlichem Rand */
+  function sektor(c, f, r, kanten) {
+    const n = Math.max(8, Math.ceil(r * f.arc / 14)), voll = f.arc > 6.2;
+    c.beginPath(); if (kanten && !voll) c.moveTo(f.x, f.y);
+    for (let i = 0; i <= n; i++) { const w = f.a + (i / n - 0.5) * f.arc, x = f.x + Math.cos(w) * r, y = f.y + Math.sin(w) * r; if (i || (kanten && !voll)) c.lineTo(x, y); else c.moveTo(x, y); }
+    if (kanten && !voll) c.closePath();
+    c.stroke();
+  }
+  function foeFront(c, f, t) {
+    if (f.color !== FOE) { f.color = FOE; f.c2 = HELL; f.c3 = TIEF; f.rb = false; }   // Fronten sind Projektile: immer im Gefahrenton
+    c.globalCompositeOperation = 'source-over'; c.lineCap = 'butt';
+    const k = Math.min(1, f.t / f.warn);
+    if (k < 1) {
+      const last = k > SP.ARMS.lock;
+      c.strokeStyle = last ? '#ffffff' : FOE; c.globalAlpha = last ? 0.65 + 0.35 * Math.sin(t * 34) : 0.6; c.lineWidth = last ? 1.9 : 1.4;
+      if (!last) c.setLineDash([8, 7]); sektor(c, f, f.R, true); c.setLineDash([]);
+      c.strokeStyle = FOE; c.lineWidth = 5; c.globalAlpha = 0.16 + 0.12 * k; for (let i = 1; i <= 3; i++) sektor(c, f, f.R * k * i / 3.2, false);
+      if (f.hit) mark(c, effectOf(f.hit), f.x + Math.cos(f.a) * f.R * 0.6, f.y + Math.sin(f.a) * f.R * 0.6, 3, f.a, t);
+      c.globalAlpha = 1; return;
+    }
+    const q = Math.max(0, 1 - f.out / 0.16);
+    c.strokeStyle = DARK; c.globalAlpha = 0.5 * q; c.lineWidth = 14; sektor(c, f, f.r, false);
+    c.globalCompositeOperation = 'lighter'; gfx.drawFront(c, f, t, f.a, q);
+    c.globalCompositeOperation = 'source-over'; c.strokeStyle = FOE; c.globalAlpha = 0.95 * q; c.lineWidth = 2.4; sektor(c, f, f.r + 4, false);
+    c.globalAlpha = 1;
+  }
   /* Liegt wie die Ankündigungen über allen Effekten: in der Leuchtschicht zuletzt und deckend (ohne WebGL zuletzt auf c). */
   gfx.drawEnemyBeams = function (c, t) {
     c = gfx.leucht.stift(c);
     const S = SP.game.S;
+    for (const f of S.efronts) foeFront(c, f, t);
     for (const b of S.ebeams) {
       const on = SP.game.sys.beamHot(b), k = Math.min(1, b.t / b.warn), ef = effectOf(b.hit);
       c.globalCompositeOperation = 'source-over'; c.lineCap = 'butt'; c.strokeStyle = b.color;
@@ -126,6 +153,7 @@
       if (g.flamme) { c.fillStyle = D; c.strokeStyle = w.c3; c.lineWidth = 1.5; c.beginPath(); c.moveTo(3, -3); c.lineTo(9, -3); c.lineTo(15, -6); c.lineTo(15, 6); c.lineTo(9, 3); c.lineTo(3, 3); c.closePath(); c.fill(); c.stroke(); }
       if (g.blase) { c.strokeStyle = col; c.lineWidth = 1.6; c.beginPath(); c.arc(12, 0, 5, 0, TAU); c.fillStyle = D; c.fill(); c.stroke(); art.lamp(c, 12, 0, 3.4, col); }
       if (g.welle) { c.strokeStyle = col; c.lineWidth = 2; c.beginPath(); c.arc(9, 0, 6.5, -1.3, 1.3); c.moveTo(16.2, -5.6); c.arc(8, 0, 10, -0.6, 0.6); c.stroke(); }
+      if (g.stoss) { c.strokeStyle = col; c.lineWidth = 2.2; c.beginPath(); c.moveTo(3, 0); c.lineTo(9, 0); c.stroke(); c.beginPath(); c.arc(5, 0, 8, -0.95, 0.95); c.stroke(); c.beginPath(); c.arc(5, 0, 13, -0.75, 0.75); c.stroke(); }
       if (g.drohne) for (let s = -1; s <= 1; s += 2) { c.fillStyle = w.c2; c.beginPath(); c.moveTo(12, s * 5); c.lineTo(4, s * 2.4); c.lineTo(4, s * 7.8); c.closePath(); c.fill(); }
       if (g.lader) { c.strokeStyle = col; c.lineWidth = 2.6; c.beginPath(); c.arc(11, 0, 6.5, 0.5, TAU - 0.5); c.stroke(); }
       if (!Object.keys(g).length) tube(3, 0, 10, 4);

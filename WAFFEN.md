@@ -42,6 +42,20 @@ Bis der Bauplan (Abschnitt 1) kommt, gilt `js/model/catalog.js`:
   gemeinsam (nichts Neues) · Feuer gegen Eis · zwei Rohstoffe allein · mehr als vier Zutaten.
 - Reihenfolge der Regeln: Kern (Hand-Fusion oder Rohstoff + Träger), dann Formgeber `SP.TRAITS.formen`, dann Welle und Zielsuche, zuletzt
   Aufladen (Superwaffe der übrigen Zutaten).
+- **Stoßwelle** (`stoss`, Form `front`, Werte `SP.STOSS`, Programm `js/game/fronts.js`, Zeichnung `js/gfx/fronts.js`): vierter Träger. Eine Bogenfront läuft von
+  der Mündung aus, trifft jeden Gegner auf ihrem Weg genau einmal, am Rand der Reichweite (270 von rund 700) noch mit 60 % des Schadens, und wirft
+  kleine Gegner zurück. Gelände hält sie auf, ein geschlossener Schild bricht sie. Zwei Regeln für Fusionen (`stossen` in `catalog.js`):
+  1. Mit Energieblase oder Energiestrahl bleibt die andere Waffe, was sie ist, und jeder Treffer löst eine **Ringwelle** aus (`m.ring`, Vorsilbe Beben-,
+     halber Trefferschaden für Umstehende, gedrosselt).
+  2. Sonst wird jede Zutat Teil der Front (`SP.TRAITS.front`: Faktoren je Zutat, daher Reihenfolge egal und jede Kombination vorhersagbar): Gewehr = schmal,
+     zielt, reicht 419 · Streulauf = drei Wellen nacheinander, je Stufe zwei mehr, höchstens fünf laufen als Bündel · Suchdrohnen = Ring um den nächsten
+     Gegner · Pendellauf = schwappt von Seite zu Seite · Schnellfeuer = kleiner, doppelte Folge · Feuer = Brand, der Weg glüht 0,9 s nach · Eis = zweite
+     Welle friert ein · Elektro = hält fest, springt vom äußersten Getroffenen weiter · Licht = blitzschnell und blendet (Gegner feuern 1,3 s nicht, Bosse schon)
+     · Kanone = bildschirmbreite Schockwelle. Neue Eigenschaften: Druckwelle (Front 3, Ringwelle 2) und Blenden.
+  Fronten zählen als Projektile (Farbregel). Bei Vierern misst sich eine Front nur an den Fronten unter ihren Zutaten.
+- Der frühere Wellenlauf heißt jetzt **Pendellauf** (Kennung `welle` bleibt), Vorsilbe Pendel-; Pendeldrohne, Natternfächer, Flammenwand sind umbenannt.
+- Gegner mit Stoßwelle (`sys.eFront`, `S.efronts`): Panzer in Mission 3, Bollwerk in Mission 5, Erebos als dritte Nova im letzten Abschnitt. Der Bogen zeigt
+  gut eine halbe Sekunde lang (0,6 s) genau die Fläche, die getroffen wird; ein Treffer je Welle.
 - Vierer (`SP.TRAITS.vierer`): zielsuchende bekommen ×1,4 Schaden; jede andere ist mindestens 10 % stärker als ihre stärkste Zutat aus drei
   Bausteinen, darüber hinaus gibt es keinen Zuschlag. Sie sind „Eigene Funde", nicht im Angebot des Händlers.
 - Streulauf (BAU-0b, gebaut): 1 + 2 × Stufe nach 2.6.1. Aufladende Waffen laden dafür nicht langsamer. Fusionen ohne eigenen Fächer (Breitbandstrahl)
@@ -49,7 +63,7 @@ Bis der Bauplan (Abschnitt 1) kommt, gilt `js/model/catalog.js`:
 - Je Salve fliegen höchstens `SP.SALVE.draw` Geschosse oder Strahlen; ein Bündel (`b.n`) steht für mehrere Schüsse. Rundum-Salven behalten die Zahl
   von Stufe 1. Nahe Explosionen derselben Waffe werden als eine gezeichnet.
 - Eigenschaften (BAU-0, gebaut): Daten `js/data/traits.js`, Auskunft `js/model/traits.js` (`SP.traitsOf`, `SP.traitDiff`, `SP.twins`), Anzeige
-  `js/ui/traits.js`. Gebaut sind 15 Eigenschaften, darunter „Lähmen“ und „Dauerstrahl“; die Schwellen stehen dort und gehen den Tabellen in 2.6 und BAU-0 vor.
+  `js/ui/traits.js`. Gebaut sind 17 Eigenschaften, darunter „Lähmen“, „Dauerstrahl“, „Druckwelle“ und „Blenden“; die Schwellen stehen dort und gehen den Tabellen in 2.6 und BAU-0 vor.
 - Zwillinge: Unter den Rezepten der Liste liegen bei gleichem Träger (aufladend zählt als eigener) mindestens zwei Punkte Abstand, bei Vierern
   mindestens einer; der Selbsttest prüft das. Regeln dahinter: Such + Scharfschütze teilt Strahl und Flamme in zwei; Super-Breitband sind drei
   Strahlen; Super-Schnellfeuer mit Streulauf feuert zwei Ringe; der Energiestrahl endet auch aufgeladen am ersten Ziel. Einzelwerte: `SP.EIGENHEIT`.
@@ -87,7 +101,7 @@ Werte.
 |---|---|---|
 | **Formgeber** (`form`) | den Träger: wie die Wirkung zum Gegner kommt | Energieblase, Energiestrahl, Schnellfeuer |
 | **Stoff** (`stoff`) | Schadensart und Zustand; ohne Formgeber wirkt er **roh**, in die Fläche | Licht, Feuer, Eis, Blitz |
-| **Wirkung** (`wirkung`) | Schussbild, Zielen, Folgewirkung | Streulauf, Scharfschützengewehr, Wellenlauf, Suchdrohnen, Marker, Kanone |
+| **Wirkung** (`wirkung`) | Schussbild, Zielen, Folgewirkung | Streulauf, Scharfschützengewehr, Pendellauf, Suchdrohnen, Marker, Kanone |
 
 ### 1.2 Vom Bauplan zum Waffenprofil
 
@@ -198,7 +212,7 @@ Fusion erhalten; einzige Ausnahme ist das Mischen von Feuer und Eis (2.7).
 | 3 | Suchdrohnen (`drohne`) | Zielsuche 2 | Explosion 1 | Zielsuche, Explosion | suchen ihr Ziel (×0,55) |
 | 4 | Scharfschützengewehr (`gewehr`) | Selbstzielen 2 | Durchschlag 1, Tempo 1 | Selbstzielen, Durchschlag | zielen beim Entstehen (Umkreis 120, ×0,7) |
 | 5 | Streulauf (`streu`) | Streuung 2 (steigt mit der Schusszahl, 2.6.1) | Splitter 1 | Splitter +2, dazu 2 Schüsse | +4 Splitter, gleicher Gesamtschaden |
-| 6 | Wellenlauf (`welle`) | Pendeln 2 | Durchschlag 1 | Pendeln, Durchschlag | fliegen in Spiralen |
+| 6 | Pendellauf (`welle`) | Pendeln 2 | Durchschlag 1 | Pendeln, Durchschlag | fliegen in Spiralen |
 | 7 | Blitz (`blitz`) | Kettenblitz 2 | Selbstzielen 1 | Kettenblitz, Selbstzielen | springen einmal über |
 | 8 | Eis (`eis`) | Kälte 2 | Splitter 1 | Kälte, Splitter | verlangsamen |
 | 9 | Feuer (`flamme`) | Brand 2 | Explosion 1 | Brand, Explosion | setzen in Brand |
@@ -260,9 +274,9 @@ Grund ist eine interne Kennung für Selbsttests und den Entwicklermodus.
 
 | Grund (intern) | verboten ist | gilt für |
 |---|---|---|
-| `form` | Streulauf, Scharfschützengewehr, Wellenlauf, Suchdrohnen oder Marker zusammen mit einem Stoff **ohne** Formgeber (was schon in die Fläche wirkt, lässt sich nicht streuen, lenken oder zielen) | Fusion |
+| `form` | Streulauf, Scharfschützengewehr, Pendellauf, Suchdrohnen oder Marker zusammen mit einem Stoff **ohne** Formgeber (was schon in die Fläche wirkt, lässt sich nicht streuen, lenken oder zielen) | Fusion |
 | `verbinden` | zwei Stoffe, die sich nicht mischen, **ohne** Formgeber | Fusion |
-| `leine` | Energieblase + Energiestrahl (Energieleine) mit Streulauf, Scharfschützengewehr, Wellenlauf, Suchdrohnen oder Marker: Die Leine hängt am Schiff | Fusion |
+| `leine` | Energieblase + Energiestrahl (Energieleine) mit Streulauf, Scharfschützengewehr, Pendellauf, Suchdrohnen oder Marker: Die Leine hängt am Schiff | Fusion |
 | `marker` | Marker mit etwas anderem als Energieblase, Scharfschützengewehr, Suchdrohnen | Fusion |
 | `formen`, `stoffe`, `wirkungen`, `summe` | Grenzen aus 1.5 überschritten | Fusion |
 | `doppelt` | ein Baustein mehrfach, ohne dass der Bauplan in `SP.REZEPTE.meister` steht | Fusion |
@@ -456,7 +470,7 @@ anderthalbfachen Kosten. Deshalb ist „breit oder hoch" eine echte Wahl.
 | Teil | Regel |
 |---|---|
 | Kernname | Name des Handeintrags bzw. aus `CRAFTING.md` 3.3 und 3.10: Railgun, Photonengeschoss … Sonst Stoffname + Trägername („Feuerstrahl"), Felder `nameStoff`, `nameForm`. |
-| Vorsilben | je Wirkung ohne Handeintrag eine Vorsilbe (Feld `pre`) nach Rang: Super-, Such-, Ziel-, Streu-, Wellen-. Höchstens drei. |
+| Vorsilben | je Wirkung ohne Handeintrag eine Vorsilbe (Feld `pre`) nach Rang: Super-, Such-, Ziel-, Streu-, Pendel-. Höchstens drei. |
 | Doppelung | hat immer einen eigenen Namen (Meisterrezept); welcher Baustein doppelt ist, zeigt die Bauplanzeile |
 | Stufe | hinter dem Namen bzw. als Eckmarke: „Railgun · St. 4" |
 | Nutzlast | kurz „◂ Sprengkopf 3", lang „mit Sprengkopf-3-Splittern" |
@@ -817,7 +831,7 @@ geänderte Sollwerte im Bericht nennen, `tools\soll.txt` schreibt die Hauptsitzu
   (zwei Skriptzeilen), Selbsttest in `js/main.js` (`selftest`).
 - **Abgrenzung:** keine Meisterung, keine neuen Eigenschaften im Flug; Bohren, Kälte usw. stehen in der Liste, kommen aber nicht vor.
 - **Abnahme:** Selbsttest: jede der 130 Waffen hat einen Fingerabdruck; kein Paar **mit gleichem Träger** verletzt 2.8 (vorher 12
-  Paare, davon 4 völlig gleich); 14 Paare mit verschiedenem Träger bleiben als Liste im Testbericht (Pistole ~ Laser, Wellenlauf ~
+  Paare, davon 4 völlig gleich); 14 Paare mit verschiedenem Träger bleiben als Liste im Testbericht (Pistole ~ Laser, Pendellauf ~
   Wellen-Laser, Flammenwerfer-Reihe …) und verschwinden mit BAU-1/C1; Dauerschaden der geänderten Waffen ±2 %. Standbilder 390×844 und
   1200×800: Lager mit Punkten; Blatt von `rail:4`; Vorschau `laser` + `blase` mit „+ Durchschlag ●●●".
 

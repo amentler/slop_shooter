@@ -33,7 +33,7 @@
   });
 
   /* ---------- Erzeugte Fusionen ----------
-     Wellenlauf, Raketenwerfer und Suchdrohnen bringen je eine Eigenschaft mit (Wellenbahn, Rakete, Zielsuche), die sich
+     Pendellauf, Raketenwerfer und Suchdrohnen bringen je eine Eigenschaft mit (Wellenbahn, Rakete, Zielsuche), die sich
      mit jeder anderen Waffe kombinieren lässt. Ihre Fusionen werden nach festen Regeln erzeugt: Kern = die übrigen Zutaten
      (Basiswaffe, deren Zweier- oder Dreier-Fusion, ohne Kern der Grundschuss), darauf kommen die Eigenschaften. Fusionen aus
      vier Basiswaffen folgen denselben Regeln; steckt keine dieser Eigenschaften darin, liegt ein Formgeber (SP.TRAITS.formen)
@@ -46,9 +46,11 @@
   BASES.forEach(function (b) { if (!SP.has(M, b) || (M[b].from && !M[b].grund)) throw new Error('Unbekannte Basiswaffe in BASE_ORDER: ' + b); });
   const OLD = BASES.filter(function (b) { return !SP.has(T, b); }), NEW = BASES.filter(function (b) { return SP.has(T, b); });
   /* Kennung der Fusion aus genau diesen Basiswaffen (undefined = keine) */
-  const SETS = {}, setKey = function (set) { return set.slice().sort().join(); };
+  const BIT = {}, SETS = {};   // Zutaten als Bitmaske: unabhängig von der Reihenfolge und schnell
+  BASES.forEach(function (b, i) { BIT[b] = 1 << i; });
+  const setKey = function (set) { let m = 0; for (const b of set) m |= BIT[b]; return m; };
   Object.keys(M).forEach(function (id) { if (M[id].from) { const k = setKey(M[id].from); if (!SP.has(SETS, k)) SETS[k] = id; } });
-  const idOf = function (set) { const k = setKey(set); return SP.has(SETS, k) ? SETS[k] : undefined; };
+  const idOf = function (set) { return SETS[setKey(set)]; };
   const pairOf = function (a, b) { return idOf([a, b]); };
   /* Profil und Name, die eine Basiswaffe in erzeugte Fusionen einbringt (Feld kern) */
   const kern = function (b) {
@@ -112,7 +114,14 @@
     const n0 = 1 + (m.count || 0), rel = (m.dmg || 1) * (m.rate || 1) * n0, heatSec = (m.heat || 1) * (m.rate || 1) * n0 * L.heat;
     const time = Math.max(L.timeMin, Math.min(L.timeMax, L.time * Math.sqrt(rel))), total = rel * B.rate * time * L.bonus;
     let n = n0;
-    if (m.form === 'beam') {
+    if (m.ring) m.ring = Math.round(m.ring * L.druck.ring);
+    if (m.form === 'front') {
+      const D = L.druck;
+      n = n0 + (has('kanone') ? D.kanone : 0) + (has('streu') ? D.streu : 0) + (m.fern ? D.drohne : 0);
+      m.size = D.size; m.speed = (m.speed || 1) * D.speed;
+      if (!m.fern) { m.arc = has('gewehr') ? D.eng : D.arc; m.range = (m.range || 1) * D.range / (0.5 + 0.5 * D.size); }
+    }
+    else if (m.form === 'beam') {
       m.burst = L.beam.burst; m.width = (m.width || 1) * L.beam.width; if (m.pierce) m.pierce = 99;   // der reine Energiestrahl endet auch aufgeladen am ersten Ziel
       if (has('streu') && !m.count) { n = L.beam.streu; m.arc = L.beam.arc; m.width /= 2; }
       else if ((has('welle') || has('drohne')) && !m.count) { n = 2; m.arc = L.beam.arc / 2; m.width *= 0.7; }
@@ -135,6 +144,30 @@
     m.heat = heatSec / (m.rate * n * (m.salvo || 1));
     return m;
   };
+  /* Stoßwelle: mit Energieblase oder Energiestrahl trägt deren Waffe Ringwellen (ring), sonst wird jede Zutat Teil der Front */
+  const stossen = function (set) {
+    const rest = set.filter(function (b) { return b !== 'stoss'; }), has = inSet(set), m = {}, X = SP.TRAITS.ring, F = SP.TRAITS.front;
+    if (has('blase') || has('strahl')) {
+      const core = ofSet(rest);
+      if (!core) return;
+      Object.keys(core.m).forEach(function (k) { m[k] = core.m[k]; });
+      m.ring = m.form === 'beam' ? X.strahl : X.radius; m.dmg = (m.dmg || 1) * X.dmg;
+      if (has('laser')) m.blend = SP.ERBE.blend.blend;
+      enter(set, { name: X.pre + core.name, from: set.slice(), gen: true, color: tint(core.color, ['stoss']), c2: M.stoss.color, c3: core.c3, desc: core.name + ': ' + X.tip + '.', m: m });
+      return;
+    }
+    const zu = Object.keys(F).filter(has), base = M.stoss.m, main = F[zu[0]], farbe = has('flamme') ? 'flamme' : zu[0];   // Feuer färbt jede Front: Violett oder Grün neben Glut ergäbe Pink oder Gold
+    Object.keys(base).forEach(function (k) { m[k] = base[k]; });
+    zu.forEach(function (b) {
+      const q = F[b];
+      ['dmg', 'rate', 'heat', 'arc', 'range', 'speed'].forEach(function (k) { if (q[k]) m[k] = (m[k] || 1) * q[k]; });
+      Object.keys(q.plus || {}).forEach(function (k) { m[k] = (m[k] || 0) + q.plus[k]; });
+      Object.keys(q.min || {}).forEach(function (k) { m[k] = Math.max(m[k] || 0, q.min[k]); });
+      Object.assign(m, q.setzt || {});
+    });
+    enter(set, { name: zu.slice(1).reverse().map(function (b) { return F[b].pre; }).join('') + main.name, from: set.slice(), gen: true, color: zu.length > 1 ? tint(F[farbe].color, zu.filter(function (b) { return b !== farbe; })) : main.color,
+      c2: '#ffffff', c3: has('flamme') ? M.flamme.c3 : M.stoss.c3, desc: 'Stoßwelle: ' + zu.map(function (b) { return F[b].tip; }).join('; ') + '.', m: m });
+  };
   const make = function (set) {
     if (set.indexOf('lader') >= 0) {   // aufladend: Superwaffe der Waffe aus den übrigen Zutaten
       const rest = set.filter(function (b) { return b !== 'lader'; });
@@ -144,6 +177,7 @@
         desc: src.name + ': ' + T.lader.tip + '.', m: superOf(src, set) });
       return;
     }
+    if (set.indexOf('stoss') >= 0) { stossen(set); return; }
     const olds = set.filter(function (b) { return OLD.indexOf(b) >= 0; }), has = function (b) { return set.indexOf(b) >= 0; };
     if (olds.length === set.length) {   // Kombinationen ohne Eigenschaft sind von Hand definiert – außer Formgeber auf neuen Zweiern
       if (idOf(set)) return;
@@ -187,16 +221,17 @@
     const set = [BASES[a], BASES[b], BASES[c], BASES[d]];
     combine(set);
     /* Kein Vierer ist ein Rückschritt: Zielsuchende bekommen einen festen Zuschlag, die übrigen werden angehoben, bis sie
-       ihre stärkste Zutat um vierer.plus übertreffen – wer schon darüber liegt, bekommt nichts dazu. */
+       ihre stärkste Zutat um vierer.plus übertreffen – wer schon darüber liegt, bekommt nichts dazu. Eine Front trifft ganze Gruppen und misst sich nur an den Fronten unter ihren Zutaten. */
     const w = M[set.join('_')], V4 = SP.TRAITS.vierer;
     if (!w || w.m.charge) continue;
-    const best = Math.max.apply(null, set.map(function (b) { const t = ofSet(set.filter(function (x) { return x !== b; })); return t && !t.m.charge && t.m.form !== 'aura' ? power(t.m) : 0; }));
-    w.m.dmg = (w.m.dmg || 1) * (w.m.homing ? V4.such : Math.max(1, best * V4.plus / power(w.m)));
+    const best = Math.max.apply(null, set.map(function (b) { if (b === 'stoss' && w.m.form === 'front') return 0; const t = ofSet(set.filter(function (x) { return x !== b; })); return t && !t.m.charge && t.m.form !== 'aura' ? power(t.m) : 0; }));
+    const stoss = set.indexOf('stoss') >= 0 && (w.m.homing || w.m.fern);   // sucht selbst und bebt: fester Zuschlag
+    w.m.dmg = (w.m.dmg || 1) * (stoss ? V4.plus : w.m.homing ? V4.such : Math.max(1, best * V4.plus / power(w.m)));
   }
 
   Object.keys(M).forEach(function (id) {   // Projektile: Farben für Symbol, Knopf, Schuss und Spur zugleich
     const d = M[id], f = d.m.form || 'bullet';
-    if (f === 'bullet' || f === 'orb') { d.color = SP.shotColor(d.color, (d.from || []).indexOf('flamme') >= 0); d.c2 = SP.shotColor(d.c2); d.c3 = SP.shotColor(d.c3); }
+    if (f === 'bullet' || f === 'orb' || f === 'front') { d.color = SP.shotColor(d.color, (d.from || []).indexOf('flamme') >= 0); d.c2 = SP.shotColor(d.c2); d.c3 = SP.shotColor(d.c3); }
   });
   Object.keys(SP.TRAITS.names).forEach(function (id) { if (!SP.has(M, id)) throw new Error('Eigenname ohne Waffe: ' + id); });
   Object.keys(SP.EIGENHEIT).forEach(function (id) { if (!SP.has(M, id)) throw new Error('Unbekannte Waffe in EIGENHEIT: ' + id); Object.assign(M[id].m, SP.EIGENHEIT[id]); });
@@ -249,8 +284,7 @@
   /* Herstellungswege einer Fusion: Liste von Zutaten-Paaren [Waffe, Waffe] (eine Kopie – der Aufrufer darf sie ändern). */
   SP.fusionRoutes = function (id) { return SP.has(ROUTES, id) ? ROUTES[id].map(function (r) { return r.slice(); }) : []; };
   /* Zutaten als Bitmaske. norm: Licht zählt als Laser; der Energiestrahl geht im Laser und neben Feuer im Flammenwerfer auf. */
-  const BIT = {}, MASK = {}, BYMASK = {};
-  BASES.forEach(function (b, i) { BIT[b] = 1 << i; });
+  const MASK = {}, BYMASK = {}, BITS = [];   // BITS = MASK in der Reihenfolge von ALL
   const norm = function (m) {
     if (m & BIT.licht) m = m & ~BIT.licht | BIT.laser;
     if (m & BIT.strahl && (m & BIT.laser || (m & BIT.flamme && m & ~(BIT.flamme | BIT.strahl)))) m &= ~BIT.strahl;
@@ -270,9 +304,12 @@
   };
   /* Alle Waffen, die in der Waffe id aufgehen können (Zutat auf irgendeinem Weg) */
   const ALL = Object.keys(M);
+  ALL.forEach(function (a) { BITS.push(MASK[a]); });
   SP.partsOf = function (id) {
-    const m = norm(MASK[id]);
-    return M[id].from ? ALL.filter(function (a) { return a !== id && norm(MASK[a] | m) === m; }) : [];
+    if (!M[id].from) return [];
+    const m = norm(MASK[id]), weit = ~(m | BIT.licht | BIT.strahl), out = [];   // weit = Zutaten, die sicher nicht darin aufgehen
+    for (let i = 0; i < ALL.length; i++) if (!(BITS[i] & weit) && ALL[i] !== id && norm(BITS[i] | m) === m) out.push(ALL[i]);
+    return out;
   };
 
   /* Raketen gibt es nicht mehr. Waffen aus alten Spielständen werden umgewandelt: der Raketenwerfer in die Fusion aus
