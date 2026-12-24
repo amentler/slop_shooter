@@ -1,5 +1,5 @@
 /* Gegnergeschosse, angekündigte Strahlen, Lichtbögen, Fäden (S.ebeams) und die an Gegnern montierten Waffen.
-   Lesbarkeit vor Schmuck: jedes Gegnergeschoss hat einen dunklen Hof, eine kräftige Farbkante und einen weißen Kern. Die Form
+   Lesbarkeit vor Schmuck: jedes Gegnergeschoss hat einen dunklen Saum, eine kräftige Farbkante und einen weißen Kern. Die Form
    verrät die Art: Pfeil = gezielt · Tropfen = Fächer und Vorhang · Kristall = schwere Wand · Ring = Sonar · Kugel = übrige.
    Geschosse aus Spielerwaffen sehen aus wie beim Spieler, tragen aber zusätzlich den feindlichen Rand.
    Angriffe mit Wirkung (Feld hit) tragen ein Zeichen in eigener Farbe (EFFECT): stoßend · betäubend · festhaltend. */
@@ -24,8 +24,8 @@
       seen[key] = 1;
       art.part(key, 17, 17, function (c) {
         const f = function () { c.beginPath(); FORM[look](c); };
-        f(); c.strokeStyle = DARK; c.globalAlpha = 0.75; c.lineWidth = 7; c.stroke();
-        const g = c.createRadialGradient(0, 0, 3, 0, 0, 16); g.addColorStop(0, col + '44'); g.addColorStop(1, col + '00'); c.globalAlpha = 1; c.fillStyle = g; c.fillRect(-17, -17, 34, 34);
+        const g = c.createRadialGradient(0, 0, 3, 0, 0, 16); g.addColorStop(0, col + '44'); g.addColorStop(1, col + '00'); c.fillStyle = g; c.fillRect(-17, -17, 34, 34);
+        f(); c.strokeStyle = DARK; c.globalAlpha = 0.93; c.lineWidth = 7.2; c.stroke(); c.globalAlpha = 1;   // dunkler Saum: 4,5 : 1 auf jeder Kulisse (js/tests/welten.js)
         f(); c.fillStyle = look === 'ring' ? DARK : art.mix('#1a0410', col, 0.55); c.fill(); c.strokeStyle = col; c.lineWidth = 2.1; c.stroke();
         c.fillStyle = '#ffffff'; c.beginPath(); c.arc(look === 'tropfen' ? 1 : 0, 0, look === 'ring' ? 1.7 : 2.3, 0, TAU); c.fill();
       });
@@ -40,6 +40,7 @@
     else for (let i = 0; i < 6; i++) { const w = i * TAU / 6 + t * 0.8, d = r + 7; c.moveTo(x + Math.cos(w) * r, y + Math.sin(w) * r); c.lineTo(x + Math.cos(w) * d, y + Math.sin(w) * d); c.moveTo(x + Math.cos(w - 0.28) * (d + 1), y + Math.sin(w - 0.28) * (d + 1)); c.lineTo(x + Math.cos(w) * (d - 3), y + Math.sin(w) * (d - 3)); c.lineTo(x + Math.cos(w + 0.28) * (d + 1), y + Math.sin(w + 0.28) * (d + 1)); }
     c.stroke(); c.globalAlpha = 1;
   }
+  gfx.shotPart = shotPart;
   gfx.drawEnemyShots = function (c, t) {
     const S = SP.game.S;
     const least = SP.SIZE.min.foeShot / V.cssScale / 11.9;   // Mindestgröße am Gerät (Kugel: 11,9 Einheiten Durchmesser bei Radius 4,5)
@@ -52,7 +53,7 @@
     }
     /* Geschosse aus Spielerwaffen */
     c.fillStyle = DARK;
-    for (const b of S.eb) if (b.arm && b.form !== 'flame') { c.globalAlpha = 0.6; c.beginPath(); c.arc(b.x, b.y, b.r + 5, 0, TAU); c.fill(); }
+    for (const b of S.eb) if (b.arm && b.form !== 'flame') { c.globalAlpha = 0.9; c.beginPath(); c.arc(b.x, b.y, b.r + 6, 0, TAU); c.fill(); }
     c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
     for (const b of S.eb) if (b.arm) { gfx.drawShot(c, b, t); gfx.leucht.loch(b.x, b.y, b.r + (b.form === 'flame' ? 6 : 9)); }
     c.globalCompositeOperation = 'source-over';
