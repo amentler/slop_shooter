@@ -20,6 +20,7 @@ An diesen Dateien bitte nichts Größeres umbauen, ohne sich vorher abzustimmen.
 
 - Spiegelbild als Probe (Prüfstand, Proben): eigenes Schiff gegen seine Kopie, `js/data/spiegelbild.js` und `js/game/spiegelbild.js`. Weitere Proben mit eigenem Schiff kommen in `SP.PROBEN`; mit `sonder: true` fliegt `karte` für sich allein, sonst ergänzt sie die Mission `m` (`SP.karte`)
 - Kernschmelze als Probe (Prüfstand, Proben): `js/data/kern.js`, `js/game/kern.js`; langer Druck auf einen Waffenknopf schaltet überall alle Waffen stumm oder an (`js/ui/langdruck.js`).
+- Flugbericht nennt den Stand jetzt immer als Prüfsumme der Spielwerte (`Spielwerte 011529d8-…`), mit Datum nur, wenn der Server eines mitschickt. `tools\bericht.ps1` nennt dazu den Commit (vorher `git fetch`; der erste Aufruf rechnet bis zu einer Minute, danach aus `tools/out/staende.json`). Kolosse stehen je Art als da/geweckt/getötet im Bericht; gelesen werden nur `e.def.koloss`, `e.def.name`, `e.wach` und `e.gast`, der Schleichflug muss nichts melden
 - Gummigeschoss als 14. Basiswaffe mit Kombinationen (`js/game/gummi.js`, Werte `SP.GUMMI` und `SP.TRAITS.gummi` in `js/data/weapons.js`): prallt von Gegnern, Gelände und Rand ab. 1258 Waffen, neuer Fingerabdruck
 - Endlosmodus: Sold 1,5 % und Meilensteine 10 % (12 %) von W(C), fünf Etappen „Von null“ bringen weniger als die Siegprämie der zuletzt geschafften Mission; `steig.schaden` an Mission 1, 4 und 5 angeglichen
 - `tools/shot.ps1`: sechs statt zwei Minuten Frist, der Selbsttest braucht auf einem ausgelasteten Rechner über zwei
