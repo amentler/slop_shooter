@@ -23,6 +23,8 @@
 .wb-r { --bc: var(--c-main); } .wb-r.wucht { --bc: #ff5d8f; } .wb-r.hitze { --bc: #ff9a3d; } .wb-r.energie { --bc: #ffe14d; } .wb-r.zuviel { --bc: #ff4438; }
 .wbars.kurz { grid-auto-flow: column; grid-auto-columns: 1fr; gap: 12px; }
 .wbars.kurz .wb-r { grid-template-columns: 1fr; gap: 4px; } .wbars.kurz .wb-r small { font-size: 11px; line-height: 1; } .wbars.kurz .wb-b { height: 7px; }
+.dock-go small.nurroh { color: #ffb45e; }
+.e-art { font-size: 12px; } .e-art.traeger { color: var(--c-ok); } .e-art.roh { color: #ffb45e; } .e-art.form { color: #8fb8ff; }
 .w-eig { display: flex; flex-wrap: wrap; gap: 4px; min-height: 0; } .w-eig:not(:empty) { margin-top: 6px; }
 
 /* ----- Pfeile ----- */
@@ -131,3 +133,4 @@
 .eig-l { list-style: none; margin: 6px 0; padding: 0; font-size: 13px; } .eig-l li { display: flex; align-items: center; gap: 8px; padding: 2px 0; } .eig-l svg { flex: none; width: 18px; height: 18px; color: var(--tint); }
 .eig-ns { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 6px 0; } .b-msg .eig-ns { justify-content: center; margin: 0 0 4px; }
 .eig-n { display: inline-flex; align-items: center; gap: 5px; font-size: 14px; color: var(--c-ok); } .eig-n b { color: inherit; } .eig-n svg { width: 17px; height: 17px; }
+@media (max-height: 740px) { .dock.narrow .detail.waffe h3 { margin-bottom: 3px; font-size: 16px; } .dock.narrow .detail.waffe .w-eig { margin-top: 2px; } .dock.narrow .detail.waffe .wbars { gap: 3px; } }

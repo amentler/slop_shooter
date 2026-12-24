@@ -137,7 +137,9 @@
   window.addEventListener('resize', function () { if (box) go(); });
   document.addEventListener('keydown', function (e) { if (box && e.code === 'Escape') UI.run(A.rangeClose); });
 
-  /* Jeder Seitenwechsel beendet Probeschuss und Schießstand. */
+  /* Jeder Seitenwechsel und jeder Missionsstart beendet Probeschuss und Schießstand. */
+  const begin = SP.game.start;
+  SP.game.start = function (i) { Z.close(); return begin(i); };
   const show = UI.show;
   UI.show = function (v) { Z.close(); played = ''; show(v); };
 

@@ -55,6 +55,7 @@
       const L = { id: 'range', name: '', tint: '#4a5a9a', hpMul: next.hpMul || 1, dmgMul: 0, creditMul: 0, reward: 0, waves: [] };
       S = G.S = G.makeState({ idx: 0, L: L, st: st, shipId: id, test: true, queue: [], weapons: arms(st, id) });
       S.dropT = S.smallT = 1e9;
+      S.wuchs = O.grow;
       const p = S.p; p.x = p.tx = W / 2; p.y = p.ty = O.H - O.bot;
       sys.initTerrain(); FX.reset(S, W, O.H);
       setTargets();
@@ -115,6 +116,7 @@
       S.t += dt;
       const over = O.auto && S.t > O.auto;
       S.enemies.forEach(function (e, i) {   // Ziele gleiten an ihren Platz und pendeln dort leicht
+        if (e.haltT > 0) return;   // festgehalten oder gefroren
         const k = Math.min(1, 7 * dt);
         e.y += (e.homeY - e.y) * k; e.x += (e.homeX + Math.sin(S.t * 0.9 + i * 0.4) * (O.auto ? 5 : 16) - e.x) * k;
       });
@@ -166,7 +168,7 @@
     g.addColorStop(0, col + '55'); g.addColorStop(1, col + '00'); x.fillStyle = g; x.fillRect(0, 0, w, h);
     return c;
   }
-  function draw() { if (S && cv) inside(paint); }
+  function draw() { if (S && cv) gfx.leucht.ohne(function () { inside(paint); }); }   // eigene Leinwand: ohne die Leuchtschicht des Flugs
   function paint() {
     const c = cv.getContext('2d'), p = S.p, t = S.t, z = O.px, ox = cv.width / 2 - W / 2 * z;
     c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
@@ -182,7 +184,7 @@
     for (const b of S.beams) gfx.drawBeam(c, b, t);
     for (const w of S.weapons) if (w.mz > t) FX.drawMuzzle(c, w, p.x + w.mx, p.y + w.my, t);
     for (const b of S.pb) gfx.drawShot(c, b, t);
-    gfx.drawElements(c, S, t);
+    gfx.drawElements(c, S, t);   // Stoffe am Schiff, Eis und Elektro an den Zielen
     FX.draw(c, 0, p.x, p.y); FX.drawRings(c);
     c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
     c.textAlign = 'center';

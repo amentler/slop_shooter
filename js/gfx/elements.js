@@ -56,6 +56,20 @@
       twice(x, '#a86aff', 2.4, function () { x.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) x.lineTo(p[i], p[i + 1]); });
     });
   }
+  /* Dieselben Formen als Linien für den Stift der Leuchtschicht (er kann keine Bilder): [Linienzüge], Maß 1 = Kantenlänge.
+     Ohne die Schicht kommen die Bildchen. */
+  function drehen(z, w, dx) { const o = [], cs = Math.cos(w), sn = Math.sin(w); for (let j = 0; j < z.length; j += 2) { const u = z[j] + dx, v = z[j + 1]; o.push((u * cs - v * sn) / 96, (u * sn + v * cs) / 96); } return o; }
+  const FUNKEN = [0, 1, 2].map(function (i) { return [0, 1, 2, 3].map(function (k) { return drehen(drehen(ZIG[(i + k) % 3], 1.1, 0).map(function (v) { return v * 96; }), k * TAU / 4 + i * 0.7, 20); }); });
+  const ZACKEN = [0, 1, 2, 3, 4, 5, 6, 7, 8].map(function (k) { const r = 27 + (k % 3) * 2, L = 44 - (k % 2) * 7; return drehen([r, -r * 0.17, L, 0, r, r * 0.17], k * TAU / 9 + 0.2, 0); });
+  const BOGEN = [0, 0, 0.11, -0.25, 0.2, 0.16, 0.33, -0.19, 0.43, 0.25, 0.55, -0.22, 0.67, 0.13, 0.78, -0.25, 0.89, 0.19, 1, 0];
+  function zug(c, z, x, y, ux, uy, vx, vy) { c.moveTo(x + z[0] * ux + z[1] * vx, y + z[0] * uy + z[1] * vy); for (let j = 2; j < z.length; j += 2) c.lineTo(x + z[j] * ux + z[j + 1] * vx, y + z[j] * uy + z[j + 1] * vy); }
+  function lagen(c, l, x, y, s, a, col, al, b) {
+    const ux = Math.cos(a) * s, uy = Math.sin(a) * s;
+    c.beginPath(); for (const z of l) zug(c, z, x, y, ux, uy, -uy, ux);
+    c.strokeStyle = col; c.globalAlpha = al * 0.4; c.lineWidth = b * 3; c.stroke(); c.strokeStyle = '#ffffff'; c.globalAlpha = al * 0.95; c.lineWidth = b; c.stroke();
+  }
+  function funke(c, i, x, y, s, a, al) { if (c.stift) lagen(c, FUNKEN[i], x, y, s, a, '#b98aff', al, Math.max(0.6, s * 0.015)); else { c.globalAlpha = al; turned(c, spark(i), x, y, s, a); } }
+  function kranz(c, x, y, s, a, al) { if (c.stift) lagen(c, ZACKEN, x, y, s, a, '#8fdcff', al, Math.max(0.5, s * 0.013)); else { c.globalAlpha = al; turned(c, ice(), x, y, s, a); } }
   const put = function (c, img, x, y, s) { c.drawImage(img, x - s / 2, y - s / 2, s, s); };
   function turned(c, img, x, y, s, a) { c.save(); c.translate(x, y); c.rotate(a); c.drawImage(img, -s / 2, -s / 2, s, s); c.restore(); }
   const FL = [[-13, 10, 0], [13, 10, 2], [-7, -6, 4], [7, -6, 1], [0, 14, 3]];
@@ -69,22 +83,27 @@
     c.globalAlpha = 1;
   }
   const RAW = ['flamme', 'eis', 'blitz', 'licht'];
-  /* extra: die Geschosse zeichnete der Stift der Leuchtschicht, der keine Bilder kann – ihre Stoffe folgen hier */
-  gfx.drawElements = function (c, S, t, extra) {
-    const p = S.p;
-    if (!p.dead && !p.overheat) for (const el of RAW) if (S.weapons.some(function (w) { return w.on && w.form === 'aura' && w.id === el; })) element(c, el, p.x, p.y, 1, t);
+  /* S.wuchs = Größe des Schiffs gegenüber dem Flug (Schießstand) */
+  gfx.drawElements = function (c, S, t) {
+    const p = S.p, licht = gfx.leucht.stift(c);
+    if (!p.dead && !p.overheat) for (const el of RAW) if (S.weapons.some(function (w) { return w.on && w.form === 'aura' && w.id === el; })) element(c, el, p.x, p.y, S.wuchs || 1, t);
     for (const e of S.enemies) {
       if (e.dead || !(e.coldT > 0 || e.haltT > 0) || e.y < -e.r) continue;
       const s = Math.min(110, e.r * 2.9);
       if (e.haltT > 0 && e.haltBy === 'eis') { c.globalAlpha = 0.85; put(c, block(), e.x, e.y, s); }
-      else if (e.haltT > 0) { c.globalAlpha = 0.9; turned(c, spark((t * 16 | 0) % 3), e.x, e.y, s, (t * 16 | 0) * 1.7); }
+      else if (e.haltT > 0) funke(licht, (t * 16 | 0) % 3, e.x, e.y, s, (t * 16 | 0) * 1.7, 0.9);
       else { c.globalAlpha = 0.4; put(c, ice(), e.x, e.y, s); }
     }
-    if (extra) for (const b of S.pb) if (b.tg && b.form !== 'flame' && (b.tg.eis || b.tg.blitz)) gfx.shotElement(c, b, t);
     if (S.funken) for (const a of S.funken) {
       const k = 1 - (S.t - a.t) / 0.18;
       if (k <= 0) continue;
       const dx = a.x2 - a.x1, dy = a.y2 - a.y1;
+      if (licht.stift) {
+        const l = Math.sqrt(dx * dx + dy * dy) || 1, q = (t * 40 | 0) % 2 ? 18 : -18;
+        licht.beginPath(); zug(licht, BOGEN, a.x1, a.y1, dx, dy, -dy / l * q, dx / l * q);
+        licht.strokeStyle = '#a86aff'; licht.globalAlpha = 0.5 * k; licht.lineWidth = 5; licht.stroke(); licht.strokeStyle = '#ffffff'; licht.globalAlpha = k; licht.lineWidth = 1.6; licht.stroke();
+        continue;
+      }
       c.save(); c.translate(a.x1, a.y1); c.rotate(Math.atan2(dy, dx)); c.globalAlpha = k; c.drawImage(bolt(), 0, -9, Math.sqrt(dx * dx + dy * dy), (t * 40 | 0) % 2 ? 18 : -18 + 36); c.restore();
     }
     c.globalAlpha = 1;
@@ -92,8 +111,8 @@
   /* Zeichen des Stoffs an einem Geschoss */
   gfx.shotElement = function (c, b, t) {
     const g = b.tg;
-    if (g.eis) { c.globalAlpha = 0.9; turned(c, ice(), b.x, b.y, b.r * 5, t * 2 + (b.ph || 0)); }
-    if (g.blitz) { c.globalAlpha = 0.9; turned(c, spark((t * 18 + (b.ph || 0) | 0) % 3), b.x, b.y, b.r * 5.5, (t * 18 | 0) * 1.9); }
+    if (g.eis) kranz(c, b.x, b.y, b.r * 5, t * 2 + (b.ph || 0), 0.9);
+    if (g.blitz) funke(c, (t * 18 + (b.ph || 0) | 0) % 3, b.x, b.y, b.r * 5.5, (t * 18 | 0) * 1.9, 0.9);
     c.globalAlpha = 1;
   };
   gfx.element = element;

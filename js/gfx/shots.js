@@ -32,7 +32,7 @@
       return;
     }
     const sp = Math.sqrt(b.vx * b.vx + b.vy * b.vy) || 1, ux = b.vx / sp, uy = b.vy / sp, r = b.r, x = b.x, y = b.y;
-    if ((g.eis || g.blitz) && !c.stift) gfx.shotElement(c, b, t);
+    if (g.eis || g.blitz) gfx.shotElement(c, b, t);
     if (g.lader) drawChargeShot(c, b, t, col, c2, ux, uy);   // Kanone: Leuchtschweif und Stoßring
     if (g.flamme) {   // Glutschweif hinter dem Geschoss
       const L = r * (3.2 + 1.6 * Math.sin(t * 40 + ph)), w = r * 0.9;
@@ -166,7 +166,7 @@
     const w = SP.buildWeapon(k), n = Math.min(w.count, 3), A = -Math.PI / 4, ox = 13, oy = 51;
     c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, s, s);
     c.save(); c.scale(s / 64, s / 64); c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
-    if (w.form === 'aura') { gfx.element(c, w.id, 32, 26, 0.85, 0.2); c.restore(); return; }
+    if (w.form === 'aura') { gfx.element(c, w.id, 32, w.id === 'licht' ? 32 : 26, w.id === 'licht' ? 0.5 : 0.85, 0.2);  c.restore(); return; }
     const base = { color: w.color, c2: w.c2, c3: w.c3, tg: w.tg, rb: false, ph: 0.6, form: w.form };
     for (let i = 0; i < n; i++) {
       const a = A + (n > 1 ? (i / (n - 1) - 0.5) * Math.max(0.6, Math.min(1.1, w.arc * 2)) : 0), ux = Math.cos(a), uy = Math.sin(a);

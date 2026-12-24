@@ -14,7 +14,7 @@
     let hits = 0, clean = true;
     Z.show(null);
     ok('S Schießstand: öffnet mit dem ganzen Schiff, ohne einen Flug zu beginnen', Z.open() && X.active() && !G.S && X.state().weapons.length === SP.shipLoadout(SP.shipStats(s.ship)).length);
-    ['blase', 'streu', 'laser', 'kanone', 'lader', 'rail', 'supernova', 'napalm', 'welle_drohne'].filter(function (id) { return SP.MODULES[id]; }).forEach(function (id) {
+    ['blase', 'streu', 'laser', 'kanone', 'lader', 'rail', 'supernova', 'napalm', 'welle_drohne', 'eis', 'flamme', 'blitz', 'licht'].filter(function (id) { return SP.MODULES[id]; }).forEach(function (id) {
       X.setWeapon(id + ':1');
       X.TARGETS.forEach(function (z) {
         X.setTarget(z); X.state().weapons.forEach(function (w) { if (w.charge) w.trig = true; });

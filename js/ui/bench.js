@@ -171,7 +171,7 @@
   }
   function builtHtml() {
     const all = SP.recipeList(), known = found(), finds = SP.knownFinds().length, filter = filterHtml(known);
-    let h = ('<div class="b-top' + (filter ? '' : ' sr') + '"><p class="b-count"><b>' + (known.length - finds) + '</b> von ' + all.length + (finds ? ' · ' + finds + (finds > 1 ? ' eigene Funde' : ' eigener Fund') : '') + '</p>' + filter + '</div>');
+    let h = ('<div class="b-top' + (filter || finds ? '' : ' sr') + '"><p class="b-count"><b>' + (known.length - finds) + '</b> von ' + all.length + (finds ? ' · <b>' + finds + '</b> eigene' + (finds > 1 ? ' Funde' : 'r Fund') : '') + '</p>' + filter + '</div>');
     if (!known.length) return h + '<p class="dim small hint">Kombiniere zwei Waffen derselben Stufe. Was du entdeckst, bleibt für immer hier.</p>';
     return h + '<div class="inv recs built">' + known.filter(function (id) { return !S.mit || SP.MODULES[id].from.indexOf(S.mit) >= 0; }).map(function (id) {
       const d = SP.MODULES[id], q = SP.quote({ make: id + ':1' });

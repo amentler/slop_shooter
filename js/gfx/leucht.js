@@ -9,6 +9,7 @@
      gfx.leucht.offen                wird gerade gesammelt?
      gfx.leucht.stift(c)             Zeichenstift mit den Befehlen von c, der in die Schicht zeichnet (Striche, Ringe, einfache Flächen)
      gfx.leucht.loch(x, y, r, a)     hier nimmt die Schicht nichts dazu: Gegnergeschosse bleiben vor Feuer lesbar
+     gfx.leucht.grund()              alles bisher Gesammelte ist Hintergrund und bleibt von Löchern verschont
      gfx.leucht.blitz(a)             ganzes Bild um a (0..1) aufhellen
      gfx.leucht.fertig(cv, bloom)    einmal je Bild am Schluss: Schicht zeichnen; false = keine Schicht, Bloom selbst zeichnen
    Die Schicht rechnet mit vormultiplizierten Farben: Deckung 0 mit Farbe = additiv, Rauch deckt normal ab.
@@ -16,9 +17,9 @@
 (function () {
   'use strict';
   const SP = window.SP, gfx = SP.gfx, V = gfx.view, W = V.W;
-  const N = 9000, Z = 7, NL = 512;   // Stücke je Bild, Zahlen je Ecke (Ort 2, Lage 2, Farbe, Art, Maß), Löcher
+  const N = 9000, Z = 7, NL = 1000;   // Stücke je Bild, Zahlen je Ecke (Ort 2, Lage 2, Farbe, Art, Maß), Löcher
   const buf = new ArrayBuffer((N + NL) * Z * 16), F = new Float32Array(buf), U = new Uint32Array(buf);
-  let n = 0, nl = 0, rauch = false, hell = 0, cv = null, g = null, geht = null, P = null, T = null, B = null, vb = null, qb = null, qui = null, klein = null, kx = null, fl = 0;
+  let n = 0, ng = 0, nl = 0, rauch = false, hell = 0, cv = null, g = null, geht = null, P = null, T = null, B = null, vb = null, qb = null, qui = null, klein = null, kx = null, fl = 0;
   const HOLE = new Float32Array(NL * 4);
   const L = gfx.leucht = { offen: false, letzte: 0, flaeche: 0, aufloesung: 1 };   // letzte/flaeche: Stück und Fläche (in Spielfeldern) des letzten Bildes; aufloesung: Anteil (Qualitätsstufe)
 
@@ -105,6 +106,8 @@
   }
   /* Läuft die Schicht? v = false: ohne WebGL zeichnen (Prüfung des Ersatzwegs), true: wieder mit. */
   L.webgl = function (v) { if (v !== undefined) { geht = v ? null : false; if (cv) cv.style.display = v ? '' : 'none'; } if (geht === null) bauen(); return !!geht; };
+  /* fn zeichnet auf eine fremde Leinwand (Schießstand): dort gibt es keine Schicht darüber, alles geht über den Ersatzweg. */
+  L.ohne = function (fn) { if (geht === null) bauen(); const g0 = geht; geht = false; try { return fn(); } finally { if (g0 && !g.isContextLost()) geht = true; } };
   L.leinwand = function () { return geht ? cv : null; };
 
   /* ---------- Sammeln ---------- */
@@ -143,6 +146,8 @@
     linie(x, y, x + dx, y + dy, b, farbe(col, a), 0);
   };
   L.loch = function (x, y, r, a) { if (geht && nl < NL) { const o = nl++ * 4; HOLE[o] = x; HOLE[o + 1] = y; HOLE[o + 2] = r; HOLE[o + 3] = a === undefined ? 1 : a; } };
+  /* Was bisher gesammelt ist, gehört zum Hintergrund: Löcher sparen es nicht aus (sonst dunkle Höfe im Nebel). */
+  L.grund = function () { if (geht) ng = n; };
   L.blitz = function (a) { hell = Math.max(hell, a); };
   L.ende = function (c) {
     if (!L.offen) return;
@@ -233,7 +238,7 @@
   L.fertig = function (feld, bloom) {
     L.flaeche = fl / (W * V.H); fl = 0;
     if (geht === null) bauen();
-    if (!geht || g.isContextLost()) { n = nl = 0; hell = 0; return false; }
+    if (!geht || g.isContextLost()) { n = ng = nl = 0; hell = 0; return false; }
     groesse(feld);
     for (let i = 0; i < nl; i++) {
       const o = i * 4, x = HOLE[o], y = HOLE[o + 1], r = HOLE[o + 2], q = (n + i) * Z * 4, k = farbe('#ffffff', HOLE[o + 3]);
@@ -249,8 +254,9 @@
       g.enableVertexAttribArray(0); g.vertexAttribPointer(0, 2, g.FLOAT, false, 28, 0); g.vertexAttribPointer(1, 2, g.FLOAT, false, 28, 8);
       g.vertexAttribPointer(2, 4, g.UNSIGNED_BYTE, true, 28, 16); g.vertexAttribPointer(3, 2, g.FLOAT, false, 28, 20);
       g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA);
-      g.drawElements(g.TRIANGLES, n * 6, g.UNSIGNED_SHORT, 0);
+      if (n > ng) g.drawElements(g.TRIANGLES, (n - ng) * 6, g.UNSIGNED_SHORT, ng * 12);
       if (nl) { g.blendFunc(g.ZERO, g.ONE_MINUS_SRC_ALPHA); g.drawElements(g.TRIANGLES, nl * 6, g.UNSIGNED_SHORT, n * 12); }
+      if (ng) { g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA); g.drawElements(g.TRIANGLES, ng * 6, g.UNSIGNED_SHORT, 0); }
       g.disable(g.BLEND);
       for (let i = 1; i < 4; i++) g.disableVertexAttribArray(i);
     }
@@ -268,7 +274,7 @@
     g.uniform4f(P.e.w, bloom ? 0.5 : 0, 0.5, 0.45, 0); g.uniform2f(P.e.s, 0.5 / T.ziel[2].w, 0.5 / T.ziel[2].h);
     tex(0, z0.t); tex(1, T.ziel[1].t); tex(2, T.ziel[2].t); tex(3, T.ziel[3].t);
     voll(null);
-    L.letzte = n; n = nl = 0; hell = 0;
+    L.letzte = n; n = ng = nl = 0; hell = 0;
     return true;
   };
 })();

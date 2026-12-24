@@ -79,6 +79,8 @@
     return ks.length && ks.every(function (k) { return SP.MODULES[SP.parseKey(k).id].art === 'roh'; }) ? '<p class="warn small rawwarn">Nur Rohstoffe ausgerüstet: Sie schießen nicht. Setze einen Träger ein, etwa die Energieblase.</p>' : '';
   }
   H.artTag = artTag; H.rawWarn = rawWarn;
+  /* Dieselbe Art unter den Balken jedes Waffenblatts, beim Rohstoff mit dem Hinweis, was ihm fehlt */
+  H.artRow = function (k) { const a = SP.MODULES[SP.parseKey(k).id].art; return a ? '<span class="e-art ' + a + '">' + (a === 'roh' ? SP.ART[a].text : SP.ART[a].name) + '</span>' : ''; };
   H.weaponLine = weaponLine; H.tname = tname; H.shy = shy; H.heatText = heatText; H.energyText = energyText;
 
   /* ---------- Ansicht ---------- */
@@ -208,7 +210,7 @@
   /* Nächste offene Mission direkt aus dem Dock starten, ohne Umweg über Menü und Kampagne. */
   function goHtml() {
     const i = Math.min(SP.save.unlocked, SP.LEVELS.length) - 1;
-    return '<button class="dock-go" data-act="start" data-arg="' + i + '">Mission ' + (i + 1) + ' ▸</button>';
+    return '<button class="dock-go" data-act="start" data-arg="' + i + '">Mission ' + (i + 1) + ' ▸' + (H.rawWarn() ? '<small class="nurroh">schießt nicht</small>' : '') + '</button>';
   }
   /* Neu gezeichnet wird das ganze Dock; Raster und Detailblatt bleiben dabei auf ihrer Rollhöhe, solange sie dasselbe zeigen. */
   let kept = null, shownSel = '', shownPane = '';

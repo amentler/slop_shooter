@@ -44,7 +44,7 @@
       Object.keys(SP.MODULES).filter(function (id) { return !SP.MODULES[id].from; }).map(function (id) {
         const d = SP.MODULES[id], locked = d.unlock > done, price = SP.unitPrice(id, 1), out = locked || price === null;
         return '<button class="tile shop' + (out ? ' none' : s.credits < price ? ' teuer' : '') + (UI.bench.state().base === id ? ' sel' : '') + '" style="--tint:' + esc(d.color) + '" data-act="pickBase" data-arg="' + esc(id) + '"' + (locked ? ' disabled' : '') + ' title="' + esc(d.desc) + '">' +
-          '<canvas class="wicon" data-k="' + esc(id) + ':1" width="96" height="96"></canvas>' + tname(d.name) + '<span class="t-price">' + (locked ? 'ab Mission ' + (d.unlock + 1) : price === null ? 'ausverkauft' : cr(price)) + '</span></button>';
+          '<canvas class="wicon" data-k="' + esc(id) + ':1" width="96" height="96"></canvas>' + H.artTag(id) + tname(d.name) + '<span class="t-price">' + (locked ? 'ab Mission ' + (d.unlock + 1) : price === null ? 'ausverkauft' : cr(price)) + '</span></button>';
       }).join('') + '</div>';
   };
 
