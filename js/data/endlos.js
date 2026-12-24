@@ -109,7 +109,7 @@
        Teiler des Schussabstands); pxMax = kein Geschoss schneller als so viele px/s. */
     steig: {
       leben: [1, 1.4, 1.7, 3, 4, 4.2, 5, 7, 10, 14], lebenMehr: 1.4,
-      schaden: [1.05, 3.3, 3.3, 3.6, 4, 5.6, 10, 12.4, 13, 18], schadenMehr: 0.8,
+      schaden: [1.3, 3.3, 3.3, 4.2, 4.4, 5.6, 10, 12.4, 13, 18], schadenMehr: 0.8,
       boss: [3800, 5500, 7800, 10500, 15000, 22000, 29000, 39000, 52000, 70000], bossMehr: 3500,   // ab G 5 rund ein Drittel der Kampagne (dort 60–85 s Kampf), darunter weniger Abzug: Ziel 30–45 s (2.2)
       tempo: { je: 0.02, max: 1.2 }, schuss: { je: 0.08, max: 1.6, pxMax: 340 }, takt: { je: 0.03, max: 1.3 },
       traeger: [[1, 1], [4, 2], [7, 3]],   // END-6: Waffenträger je Etappe ab G

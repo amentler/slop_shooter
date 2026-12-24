@@ -558,6 +558,7 @@ Geräte liegen als Gegenstände im Lager und stecken in Fassungen am Schiff. Ein
 | Scharfschützengewehr | Formgeber | zielt selbst, durchschlägt | 1 200 | Start |
 | Streulauf | Formgeber | Fächer | 1 200 | Start |
 | Pendellauf | Formgeber | Schlangenlinien | 1 500 | Start |
+| Gummigeschoss | Formgeber | prallt von Gegnern, Gelände und Rand ab | 1 500 | nach Mission 1 |
 | Kanone | Formgeber | lädt auf, wird von Hand ausgelöst | 2 000 | Start |
 | Suchdrohnen | Formgeber | Geschosse suchen ihr Ziel selbst | 2 000 | nach Mission 1 |
 
@@ -611,7 +612,7 @@ Geräte liegen als Gegenstände im Lager und stecken in Fassungen am Schiff. Ein
 - [V] Haben beide Zutaten dieselbe Stufe, hat das Ergebnis sie auch und kostet nichts. Die Startwaffe lässt sich mit jeder anderen Grundwaffe fusionieren.
 - [A] Eine Waffe aus drei Zutaten lässt sich mit einer vierten kombinieren; Such-Explosivgeschosse + Streulauf ergeben mehrere suchende Raketen im Fächer. [V] Jeder Weg zu denselben Zutaten ergibt dieselbe Waffe. [A] Suchdrohnen lassen sich mit jeder Waffe kombinieren, die Einzelgeschosse verschießt. [V] Deshalb dürfen sie dort als fünfte Zutat dazu; sonst gehen mehr als vier nur bei den Signaturwaffen der Bosse (genau ihr Satz), zwei Rohstoffe in einer Waffe auch nicht (Ausnahme: Licht und Feuer, etwa im Hitzestrahl). Vierer sind „Eigene Funde": nie im Rezeptangebot, getrennt gezählt, einmal entdeckt dauerhaft beim Händler baubar.
 - [V] Von einer Salve fliegen höchstens neun Geschosse, bei mehr trägt jedes entsprechend mehr Schaden. Eine einzelne Ladung einer Superwaffe überhitzt das Schiff nie.
-- [V] Gebaut sind 914 Waffen: 13 Basiswaffen, der Rest Fusionen aus zwei bis vier davon; dazu 205 suchende Waffen aus fünf. Die häufigsten Zweier und Dreier sind von Hand festgelegt, die übrigen entstehen nach Regeln. Namen und Werte stehen in `js/data/weapons.js`.
+- [V] Gebaut sind 1258 Waffen: 14 Basiswaffen, der Rest Fusionen aus zwei bis vier davon; dazu 304 suchende Waffen aus fünf. Die häufigsten Zweier und Dreier sind von Hand festgelegt, die übrigen entstehen nach Regeln. Namen und Werte stehen in `js/data/weapons.js`.
 
 ### Superwaffen
 
@@ -629,7 +630,8 @@ Gebaut ist eine erste Fassung mit Rohstoffen, Trägern und Formgebern (oben). Mi
 - [A] Eine schwächere Waffe kann als Nutzlast in eine andere eingesetzt werden. [V] Vorerst nur in Waffen, die explodieren.
 - [A] Gewünschte Eigenschaften: Projektilgeschwindigkeit, abprallend, Kettenblitz, einfrierend oder betäubend, markierend samt einer Waffe Marker.
 - [A] Mehr Kombinationen für Waffen. Dazu ein Gummigeschoss, das von Gegnern und vom Rand abprallt. Mit Elektro kombiniert wirken beide Effekte: Getroffene werden geschockt, der Blitz springt weiter, und das Geschoss prallt ab. (24.12.2026)
-- [V] `WAFFEN.md` legt die Mechanik fest (Bauplan aus gestapelten Bausteinen, höchstens einer Nutzlast und einer Stufe), `CRAFTING.md` den Inhalt. Bei Widersprüchen im Inhalt gilt `CRAFTING.md`; so sind Abprallen und Kettenblitz Eigenschaften von Kristall und Blitz, keine eigenen Bausteine.
+- [V] Gebaut als eigener Formgeber: Das Gummigeschoss prallt vom seitlichen und oberen Rand, vom Gelände und von Gegnern ab, 2-mal auf Stufe 1, höchstens 5-mal, je Abprall mit 25 % weniger Schaden. Wer schon getroffen wurde, bekommt beim nächsten Treffer desselben Schusses nur 30 % davon. Strahlen knicken ab, Stoßwellen laufen als Echo zurück. Mit Elektro lähmt jeder Treffer, der Blitz springt über, und das Geschoss prallt weiter. 19 Kombinationen sind von Hand festgelegt.
+- [V] `WAFFEN.md` legt die Mechanik fest (Bauplan aus gestapelten Bausteinen, höchstens einer Nutzlast und einer Stufe), `CRAFTING.md` den Inhalt. Bei Widersprüchen im Inhalt gilt `CRAFTING.md`; so ist Kettenblitz eine Eigenschaft von Blitz, kein eigener Baustein. Abprallen ist seit dem Gummigeschoss ein eigener Formgeber.
 
 | Art | Grundbausteine [V] |
 |---|---|
