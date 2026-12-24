@@ -166,7 +166,7 @@
 
     /* Form und Wiederholbarkeit */
     const L1 = lauf('schiff', 12345, 6), p = plan(L1, 4, 0), q = plan(L1, 4, 1), muster = SP.stageLevel(SP.LEVELS[1], 0);
-    ok('EP der Plan hat die Form von SP.stageLevel: alle Felder einer Kampagnen-Etappe außer desc-losen Zusätzen', ['id', 'name', 'tint', 'hpMul', 'dmgMul', 'creditMul', 'reward', 'first', 'waves', 'terrain', 'guard', 'stageName', 'welt'].every(function (k) { return SP.has(p, k) && SP.has(muster, k); }) && p.endlos.v === 1);
+    ok('EP der Plan hat die Form von SP.stageLevel: er trägt die Felder, die die Engine an einer Kampagnen-Etappe liest', ['id', 'name', 'tint', 'hpMul', 'dmgMul', 'creditMul', 'reward', 'first', 'waves', 'terrain', 'guard', 'stageName', 'welt'].every(function (k) { return SP.has(p, k) && SP.has(muster, k); }) && p.endlos.v === 1);
     let n = 0; const zaehl = function () { n++; return 0.5; }; SP.rng = zaehl;
     const p2 = plan(L1, 4, 0), gleich = SP.rng === zaehl && n === 0; SP.rng = alt;
     ok('EP gleicher Startwert = gleicher Plan; der Generator verbraucht keinen Zufall der Simulation und lässt SP.rng, wie es war', js(p) === js(p2) && gleich && SP.rng === alt && js(plan(JSON.parse(js(L1)), 4, 0)) === js(p));
