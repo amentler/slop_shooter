@@ -33,7 +33,7 @@
     ok('R Warnstufe aus Hitze gegen Kühlung', h(100) === 0 && h(104) === 1 && h(106) === 2);
     /* Bedienung: heiße Waffe am Schiff, kein „mehr" */
     s = setz({ 'streu:3:10:0': 1, 'blase:1': 1 }, ['streu:3:10:0']); UI.show('menu'); UI.show('werkstatt'); UI.wsTab('lager');
-    const zeile = function () { const el = q('.dock-stats .hz'); return el ? el.textContent + (el.classList.contains('rot') ? ' rot' : '') : ''; };
+    const zeile = function () { const el = q('.dock-stats .hz.heat'); return el ? el.textContent + (el.classList.contains('rot') ? ' rot' : '') : ''; };
     const secs = function () { return SP.heatInfo(SP.shipLoadout(SP.shipStats(s.ship)), SP.shipStats(s.ship)).secs; };
     const z0 = zeile(), stufe0 = SP.heatStufe(secs()), passt = function () { const n = SP.heatStufe(secs()), z = zeile(); return n ? /\d+ s/.test(z) && /rot$/.test(z) === (n > 1) && z.indexOf(n > 1 ? '!!' : '!') >= 0 : z === ''; };
     let gut = stufe0 > 0 && passt(), i = 10; tap('.dock-bay .sock[data-arg="0"]');
@@ -49,7 +49,7 @@
     for (let n = 0; n < 10; n++) {
       s = setz({ 'blase:1': 1 }, []); const key = SP.key('streu', 3, n, 0); s.inv[key] = 1; s.slots[0] = key; UI.render(); tap('.dock-bay .sock[data-arg="0"]');
       const vor = SP.heatStufe(secs()); s.slots[0] = SP.key('streu', 3, n + 1, 0); const nach = SP.heatStufe(secs()); s.slots[0] = key;
-      const m = q('[data-act="upAdd"][data-arg^="rate|"] .hz.ecke');
+      const m = q('[data-act="upAdd"][data-arg^="rate|"] .ecken .hz.heat');
       if (nach > vor) treffer++; if (!!m !== nach > vor || (m && m.classList.contains('rot') !== nach > 1)) falsch++;
     }
     ok('R Knopf Feuerrate warnt vor dem Kauf genau dann, wenn der Ausbau die Stufe verschlechtert', treffer > 0 && !falsch);

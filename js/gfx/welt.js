@@ -180,7 +180,7 @@
        (zum Licht, z nach vorn), mal = Wiederholungen der Oberfläche rundum */
     kugel: function (name, x, y, r, w, o) {
       const c = Math.cos(w), s = Math.sin(w), p = kasten(x - r * 1.25, y - r * 1.25, x + r * 1.25, y + r * 1.25), n = o.sonne, l = Math.sqrt(n[0] * n[0] + n[1] * n[1] + n[2] * n[2]);
-      if (p) zug(name, 2, p, [c / r, s / r, -(c * x + s * y) / r, -s / r, c / r, -(-s * x + c * y) / r], [o.mal || 1, 1, 0, mod(o.dreh || 0, 1)], [o.luft[0], o.luft[1], o.luft[2], o.dunst || 16], { alpha: o.alpha, ton: o.ton, hell: o.hell, echo: o.echo, hof: 3 / r, buehne: o.buehne, sonne: [(c * n[0] + s * n[1]) / l, (-s * n[0] + c * n[1]) / l, n[2] / l, 0] });
+      if (p) zug(name, 2, p, [c / r, s / r, -(c * x + s * y) / r, -s / r, c / r, -(-s * x + c * y) / r], [o.mal || 1, 1, 0, mod(o.dreh || 0, 1)], [o.luft[0], o.luft[1], o.luft[2], o.dunst || 16], { alpha: o.alpha, ton: o.ton, hell: o.hell, echo: o.echo, ueber: o.ueber, hof: 3 / r, buehne: o.buehne, sonne: [(c * n[0] + s * n[1]) / l, (-s * n[0] + c * n[1]) / l, n[2] / l, 0] });
     }
   };
   function kasten(x0, y0, x1, y1) {
@@ -258,13 +258,13 @@
       UV.set(o.k); for (let j = 0; j < 3; j++) { UV[4 + j] = o.q[j]; UV[8 + j] = o.q[3 + j]; }
       vier(0, o.art, o.al, o.hof, ohneSterne ? 0 : o.sterne); UU.set(o.a, 4); UU.set(o.b, 8); vier(12, o.ton[0], o.ton[1], o.ton[2], V.H);
       if (e) vier(16, e[0] * o.gh, e[1] * o.gh, e[2] * o.gh, 1); else vier(16, o.glanz[0], o.glanz[1], o.glanz[2], o.fenster);
-      UU.set(l[0], 20); UU.set(l[2], 24); vier(28, bu[0], bu[1], bu[2], 0.75 * z.boss * o.buehne); UU.set(o.sonne, 32); UU.set(l[1], 36); UU.set(l[3], 40); UU[39] = o.deckel; UU[35] = ohneSterne && !voll ? 1 : o.ueber; UU[43] = z.w.tiefe || 0;
+      UU.set(l[0], 20); UU.set(l[2], 24); vier(28, bu[0], bu[1], bu[2], 0.75 * z.boss * o.buehne); UU.set(o.sonne, 32); UU.set(l[1], 36); UU.set(l[3], 40); UU[39] = o.deckel; UU[35] = ohneSterne && !voll ? 1 : Math.min(kappe, o.ueber); UU[43] = z.w.tiefe || 0;
       g.uniform4fv(P.v, UV); g.uniform4fv(P.u, UU);
       g.drawArrays(g.TRIANGLE_STRIP, 0, 4);
     }
     g.disable(g.BLEND); g.bindFramebuffer(g.FRAMEBUFFER, null);
   }
-  let ohneSterne = false, voll = false;
+  let ohneSterne = false, voll = false, kappe = 99;
 
   /* Ersatzweg: dieselbe Rechnung wie oben im Schattierer, ein grobes Bild, je Aufruf nur einige Zeilen */
   let puffer = null, zeile = 0, stand = null;
@@ -372,6 +372,18 @@
     const q = function (p) { return l[Math.min(l.length - 1, l.length * p | 0)]; };
     return { median: q(0.5), p99: q(0.99), max: q(1), mitte: mitte, unten: unten, ueber: ueber / l.length };
   };
+  /* Ein Standbild der fertig vorgerechneten Welt als eigene Leinwand (für Menüs), weg = Stand der Reise 0..1; null ohne WebGL */
+  Welt.standbild = function (id, weg) {
+    if (!da(id) || !bauen() || !bereit() || satz(id).fein.length) return null;
+    const alt = [flug, vorhin, takt, dran, gezeigt, Z, akt], w = SP.WELTEN[id], S = { L: { id: id, waves: [] }, t: 14, stages: 0, enemies: [], eb: [], weapons: [], blasts: [], p: { x: 200, y: V.H * 0.8 } };
+    flug = neuerFlug(S); flug.t = 14; flug.weg = weg; if (w.grenze) flug.grenze = w.grenze[2];
+    const z = verlauf(S); z.weg = weg; groesse(); Z = z; akt = satz(id); nz = 0; Welt.sofort = z.sofort = true; M[id].szene(z, B); kappe = 3; malGL(z); kappe = 99; Welt.sofort = false;   // Lichtquellen gedämpft: darüber steht Text
+    const d = new Uint8Array(breit * hoch * 4), c = document.createElement('canvas'), x = c.getContext('2d'); c.width = breit; c.height = hoch; const p = x.createImageData(breit, hoch), n = breit * 4;
+    g.bindFramebuffer(g.FRAMEBUFFER, ziel.f); g.readPixels(0, 0, breit, hoch, g.RGBA, g.UNSIGNED_BYTE, d); g.bindFramebuffer(g.FRAMEBUFFER, null);
+    for (let y = 0; y < hoch; y++) p.data.set(d.subarray((hoch - 1 - y) * n, (hoch - y) * n), y * n);
+    x.putImageData(p, 0, 0); flug = alt[0]; vorhin = alt[1]; takt = alt[2]; dran = alt[3]; gezeigt = alt[4]; Z = alt[5]; akt = alt[6];
+    return c;
+  };
   Welt.leuchtdichte = function (col) { const c = rgb(col); return lum(c[0], c[1], c[2]); };
   Welt.maler = M;
   Welt.stand = function () { return Z; };   // Zustand des letzten Bildes (Prüfhilfe)
@@ -384,7 +396,8 @@
     const S = SP.game && SP.game.S;
     if (S && S.t !== standT) { standT = S.t; seit = uhr(); }
     if (!SP.game || document.hidden || (S && uhr() - seit < 500)) { wecker = setTimeout(haeppchen, 600); return; }
-    wecker = setTimeout(haeppchen, Welt.vor(S ? S.L.id : naechste()) ? 1000 : 24);   // in der Pause die laufende
+    const id = S ? S.L.id : naechste(), fertig = Welt.vor(id); if (fertig && Welt.ruhe) Welt.ruhe(id);
+    wecker = setTimeout(haeppchen, fertig ? 1000 : 24);   // in der Pause die laufende
   }
   window.addEventListener('load', function () { wecker = setTimeout(haeppchen, 250); });
 })();

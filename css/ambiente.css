@@ -1,0 +1,15 @@
+/* Welt der nächsten Mission als Standbild hinter den Menüs (js/ui/ambiente.js). Deckkraft je Ansicht: Text bleibt überall mindestens
+   4,5 : 1 lesbar (Selbsttest „H Ambiente“ liest die Werte von hier). Im Flug und in der dichten Werkstatt gibt es das Bild nicht. */
+#app { --welt: var(--c-blue); position: relative; isolation: isolate; }
+#ambiente { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; opacity: 0; pointer-events: none; }
+#ambiente.da { opacity: .34; transition: opacity .7s; }
+#app[data-ort="menu"] #ambiente.da { opacity: .8; }
+#app[data-ort="menu"] .menu .btn { background: linear-gradient(rgba(var(--c-main-rgb),.08), rgba(var(--c-main-rgb),.08)), rgba(var(--c-bg-rgb),.62); }
+#app[data-ort="menu"] .menu .btn.pri { background: linear-gradient(rgba(var(--c-main-rgb),.2), rgba(var(--c-main-rgb),.2)), rgba(var(--c-bg-rgb),.62); }
+#menu-note { color: var(--c-text); }
+#app[data-ort="game"] #ambiente, #app[data-ort="werkstatt"] #ambiente { display: none; }
+@media (prefers-reduced-motion: reduce) { #ambiente.da { transition: none; } }
+
+/* Werkstatt: feines Lochblech, das nach unten im Dunkel verschwindet, oben ein schmaler Schein in der Farbe der Welt */
+#scr-panel[data-view="werkstatt"] { background: linear-gradient(color-mix(in srgb, var(--welt) 34%, transparent), transparent 76px),
+  linear-gradient(rgba(var(--c-bg-rgb),.55), rgba(var(--c-bg-rgb),.9)), radial-gradient(circle at 5px 5px, #000 1.3px, rgba(120,160,255,.10) 1.7px, transparent 2.4px) 0 0 / 10px 10px, #0b1122; }

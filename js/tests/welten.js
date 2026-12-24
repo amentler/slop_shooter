@@ -9,17 +9,26 @@
     ok('H Welten: je Welt eigene Palette und eigene Szene, keine Farbe doppelt', ids.every(function (k) { return welt.maler[k] && welt.maler[k].szene && SP.WELTEN[k].farben.length === 4; }) &&
       new Set(pal).size === ids.length && new Set(einzeln).size === einzeln.length && new Set(ids.map(function (k) { return welt.maler[k].szene; })).size === ids.length);
     ok('H Welten: kein Gold, das ist die Farbe der Beute', einzeln.every(function (c) { const r = parseInt(c.substr(1, 2), 16), g = parseInt(c.substr(3, 2), 16), b = parseInt(c.substr(5, 2), 16); return !(r > 170 && g > 0.55 * r && g < 0.95 * r && b < 0.55 * r); }));
-    ok('H Welten: Missionen 1 bis 8 haben ihre Welt', SP.LEVELS.slice(0, 8).every(function (l) { return !!SP.WELTEN[l.id]; }));
+    ok('H Welten: Jede Mission hat ihre Welt', SP.LEVELS.every(function (l) { return !!SP.WELTEN[l.id]; }));
     /* Farben der Gegnergeschosse samt Bossen und dem feindlichen Rand (enemy-shots.js) */
     const f = { '#ff2e5e': 1, '#ff3d6e': 1, '#ff2ea6': 1, '#ff3df0': 1 };   // auf Karmin und Glut zählt besonders Rot bis Magenta
     for (const k in SP.ENEMIES) { const e = SP.ENEMIES[k]; if (e.fire || e.gun || e.blast || e.arc) f[e.color] = 1; }
     for (const k in SP.BOSSES) f[SP.BOSSES[k].color] = 1;
     for (const k in SP.gfx.GEFAHR) f[SP.gfx.GEFAHR[k]] = 1;
     const dunkel = Math.min.apply(null, Object.keys(f).map(welt.leuchtdichte)), schlecht = [];
+    /* Standbild hinter den Menüs: Deckkraft aus css/ambiente.css, hellster Punkt des Bilds (Menütext: untere Hälfte), darauf der Text */
+    const deck = function (sel) { let v = null; for (const b of document.styleSheets) { let l; try { l = b.cssRules; } catch (e) { continue; } for (const q of l) if (q.selectorText === sel && q.style.opacity) v = +q.style.opacity; } return v; }, dA = deck('#ambiente.da'), dM = deck('#app[data-ort="menu"] #ambiente.da'), blass = [];
+    const css = function (n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }, auf = function (p, a) { return '#' + p.map(function (v) { return ('0' + Math.round(v * a).toString(16)).slice(-2); }).join(''); }, lesbar = function (text, grund) { return (welt.leuchtdichte(text) + 0.05) / (welt.leuchtdichte(grund) + 0.05); };
+    const pruefBild = function (id) {
+      const b = welt.standbild(id, SP.ui.ambiente.WEG); if (!b) { if (welt.webgl()) blass.push(id + ' fehlt'); return; }
+      const d = b.getContext('2d').getImageData(0, 0, b.width, b.height).data, top = [[0, 0, 0], [0, 0, 0]], hell = [0, 0];
+      for (let i = 0; i < d.length; i += 4) { const v = 0.21 * d[i] + 0.72 * d[i + 1] + 0.07 * d[i + 2], u = i >= d.length / 2 ? 1 : 0; if (v > hell[u]) { hell[u] = v; top[u] = [d[i], d[i + 1], d[i + 2]]; } }
+      const k = lesbar(css('--c-dim'), auf(hell[0] > hell[1] ? top[0] : top[1], dA)), m = lesbar(css('--c-text'), auf(top[1], dM)); if (!(k >= 4.5) || !(m >= 4.5) || Math.max(hell[0], hell[1]) < 20) blass.push(id + ' ' + k.toFixed(2) + ' ' + m.toFixed(2));
+    };
     let griff = 0, speicher = 0, hellste = 0;
     SP.LEVELS.forEach(function (l, i) {
       if (!SP.WELTEN[l.id]) return;
-      SP.ui.actions.start(i); const S = G.S, T = S.t; welt.fertig(l.id);
+      SP.ui.actions.start(i); const S = G.S, T = S.t; welt.fertig(l.id); pruefBild(l.id);
       SP.rng = Math.random = function () { griff++; return 0.5; };
       [[2, null], [40, null], [60, { phase: 1, x: 200, y: 160 }]].forEach(function (z) {
         S.t = z[0]; S.boss = z[1]; welt.bild(S); for (let n = 0; n < (z[1] ? 40 : 3); n++) { S.t += 0.1; welt.sofort = n > 38; if (n > 36) welt.bild(S); else welt.lauf(S); } welt.sofort = false;
@@ -28,6 +37,7 @@
       SP.rng = rng; Math.random = mr; speicher = Math.max(speicher, welt.speicher()); S.t = T; S.boss = null; G.stop();
     });
     ok('H Welten: Gegnergeschosse gegen den Hintergrund in der Mitte 3 : 1, am Rand 2 : 1 ' + schlecht.join(', '), !schlecht.length);
+    ok('H Ambiente: Text über dem Standbild der Menüs mindestens 4,5 : 1 ' + blass.join(', '), !blass.length && dA > 0 && dM > dA);
     /* Dunkler Saum: auf jedem Strahl von der Mitte nach außen liegt eine Stelle, gegen die die Farbe 4,5 : 1 hat – auf der hellsten Kulisse */
     const n = document.createElement('canvas'), c = n.getContext('2d', { willReadFrequently: true }), g = Math.round(255 * (1.055 * Math.pow(hellste, 1 / 2.4) - 0.055)), ohne = [], hex = function (v) { return ('0' + v.toString(16)).slice(-2); }; n.width = n.height = 40;
     ['kugel', 'pfeil', 'tropfen', 'schwer', 'ring'].forEach(function (look) {

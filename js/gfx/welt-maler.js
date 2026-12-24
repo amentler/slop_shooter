@@ -191,6 +191,20 @@
      Tiefflug über einen roten Planeten: Gebirge, Schluchten, Krater und Ebenen in einem Licht von links oben, mit Schlagschatten.
      Darüber ziehen Staubwolken, deren Schatten auf dem Boden liegen. Auf den Ebenen wenige kleine Siedlungen der Zitadelle.
      Beim Boss sinkt die Sonne: Die Schatten gewinnen, ein Staubsturm zieht auf. */
+  /* Beleuchtet ein Höhenfeld (nahtlos, HO[Zeile * w + Spalte]): Sonne links oben, weicher Schlagschatten; farbe(Höhe, u, v 0..2, C) nennt den Gesteinston */
+  function* relief(d, w, h, HO, farbe) {
+    const F = w / 512, S = 150 * F, C = [0, 0, 0], an = function (i, j) { return HO[((j + h) % h) * w + ((i + w) % w)]; };
+    for (let j = 0; j < h; j++) {
+      const v = (j + 0.5) / h * 2;
+      for (let i = 0; i < w; i++) {
+        const u = (i + 0.5) / w, z = HO[j * w + i], nx = (an(i - 1, j) - an(i + 1, j)) * S, ny = (an(i, j - 1) - an(i, j + 1)) * S, l = 1 / Math.sqrt(1 + nx * nx + ny * ny); let sch = 0;
+        for (let k = 1; k <= 9; k++) { const q = k * k * 0.45 * F + k * F, e = an(Math.round(i - q * 0.8), Math.round(j - q * 0.6)) - z - q / F * 0.0042; if (e > sch) sch = e; }
+        const licht = Math.max(0, (-0.62 * nx - 0.47 * ny + 0.63) * l) * (1 - 0.62 * st(0, 0.045, sch)), k = (0.2 + 1.12 * licht) * (0.96 + 0.08 * wolke(u * 9, v * 9)), q = (j * w + i) * 4;
+        farbe(z, u, v, C); d[q] = C[0] * k; d[q + 1] = C[1] * k; d[q + 2] = C[2] * k + 5; d[q + 3] = 255;
+      }
+      yield;
+    }
+  }
   function* land(d, w, h) {
     yield* tafeln();
     const n = w * h, HO = new Float32Array(n), B = new Float32Array(n), r = zufall(303), kr = [], F = w / 512;
@@ -224,18 +238,9 @@
       yield;
     }
     HO.set(Z);
-    const an = function (i, j) { return HO[((j + h) % h) * w + ((i + w) % w)]; }, S = 150 * F;
-    for (let j = 0; j < h; j++) {   // Licht: Neigung zur Sonne, weicher Schlagschatten, heller Dunst in den Tiefen
-      const v = (j + 0.5) / h * 2;
-      for (let i = 0; i < w; i++) {
-        const u = (i + 0.5) / w, z = HO[j * w + i], nx = (an(i - 1, j) - an(i + 1, j)) * S, ny = (an(i, j - 1) - an(i, j + 1)) * S, l = 1 / Math.sqrt(1 + nx * nx + ny * ny); let sch = 0;
-        for (let k = 1; k <= 9; k++) { const q = k * k * 0.45 * F + k * F, e = an(Math.round(i - q * 0.8), Math.round(j - q * 0.6)) - z - q / F * 0.0042; if (e > sch) sch = e; }
-        const licht = Math.max(0, (-0.62 * nx - 0.47 * ny + 0.63) * l) * (1 - 0.62 * st(0, 0.045, sch)), hoch = st(0.14, 0.5, z), art = wolke(u + 0.5, v * 0.5 + 0.2), q = (j * w + i) * 4, korn = 0.96 + 0.08 * wolke(u * 9, v * 9);
-        const R = 78 + 76 * hoch + 26 * st(0.42, 0.7, art), G = 30 + 48 * hoch + 12 * st(0.42, 0.7, art), Bl = 21 + 36 * hoch + 6 * st(0.55, 0.3, art), k = (0.2 + 1.12 * licht) * korn;
-        d[q] = R * k; d[q + 1] = G * k; d[q + 2] = Bl * k + 5; d[q + 3] = 255;
-      }
-      yield;
-    }
+    yield* relief(d, w, h, HO, function (z, u, v, C) {
+      const hoch = st(0.14, 0.5, z), art = wolke(u + 0.5, v * 0.5 + 0.2); C[0] = 78 + 76 * hoch + 26 * st(0.42, 0.7, art); C[1] = 30 + 48 * hoch + 12 * st(0.42, 0.7, art); C[2] = 21 + 36 * hoch + 6 * st(0.55, 0.3, art);
+    });
     /* Siedlungen: ein paar Dutzend matte Lichter in den Ebenen, klein und unregelmäßig */
     if (w < 256) return;
     for (let s = 0, vers = 0; s < 4 && vers < 400; vers++) {
@@ -243,6 +248,7 @@
       for (let i = 0; i < 46; i++) { const a = r() * TAU, e = 15 * F * r() * r(), X = (Math.round(x + Math.cos(a) * e * 1.5) + w) % w, Y = (Math.round(y + Math.sin(a) * e) + h) % h, q = (Y * w + X) * 4, k = 0.35 + 0.5 * r(); d[q] += (226 - d[q]) * k; d[q + 1] += (158 - d[q + 1]) * k; d[q + 2] += (150 - d[q + 2]) * k; }
     }
   }
+  M.h.relief = relief;
   M.zitadelle = {
     bilder: {
       land: { w: 512, h: 1024, malen: land },

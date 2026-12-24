@@ -16,7 +16,7 @@
      pick = unter „Meine Rezepte" gewähltes Rezept { id, lvl } · mit = Filter dort: nur Rezepte mit dieser Basiswaffe ('' = alle) ·
      base = angetippte Basiswaffe, offer = angetipptes neues Rezept: das Blatt darunter zeigt den Probeschuss und den Kaufknopf ·
      reihe = Reihenfolge der neuen Rezepte, solange dieser Bereich offen ist · kauf = dort eben gekaufte: sie bleiben mit Haken an ihrem Platz stehen */
-  const S = { a: null, b: null, lvl: 0, auch: false, neu: null, frisch: [], liste: null, art: '', such: '', zahl: 48, shop: 'waffen', pick: null, mit: '', base: null, offer: null, regal: 'waffen', reihe: [], kauf: [] };
+  const S = { a: null, b: null, lvl: 0, ziel: 0, wege: [], auch: false, neu: null, frisch: [], liste: null, art: '', such: '', zahl: 48, shop: 'waffen', pick: null, mit: '', base: null, offer: null, regal: 'waffen', reihe: [], kauf: [] };
 
   function M(k) { return SP.MODULES[SP.parseKey(k).id]; }
   function wname(k) { const p = SP.parseKey(k); return SP.MODULES[p.id].name.replace(/\u00ad/g, '') + ' ' + p.lvl; }
@@ -33,6 +33,7 @@
     if (S.a && !SP.isPart(S.a)) S.a = null;
     if (S.b && !SP.isPart(S.b)) S.b = null;
     if (!S.a && S.b) { S.a = S.b; S.b = null; }
+    if (!S.a) { S.wege = []; S.ziel = 0; }
     if (S.base && SP.MODULES[S.base].unlock > SP.completedCount()) S.base = null;
     if (S.shop === 'rezepte' && SP.offer().indexOf(S.offer) < 0 && S.kauf.indexOf(S.offer) < 0) S.offer = SP.offer()[0] || null;
     if (S.pick && !(SP.knows(S.pick.id) || SP.dev())) S.pick = null;
@@ -54,7 +55,7 @@
     return (S.reihe = l.concat(o.filter(function (id) { return l.indexOf(id) < 0; })));
   }
   B.state = function () { return { a: S.a, b: S.b, last: UI.fit.state(), get lvl() { return result() ? level() : 0; },   // teuer, darum nur auf Nachfrage
-     auch: S.auch, shop: S.shop, pick: S.pick, mit: S.mit, base: S.base, offer: S.offer }; };
+     auch: S.auch, wege: S.wege.length, shop: S.shop, pick: S.pick, mit: S.mit, base: S.base, offer: S.offer }; };
   /* Legt beide Zutaten auf, ohne zu forschen (Rücknahme, Entwicklerparameter ?bank=a,b). */
   B.set = function (a, b) { S.a = idOf(a); S.b = idOf(b); loose(); if (S.shop !== 'bank') { fort(); S.shop = 'bank'; } B.tidy(); };
 
@@ -64,7 +65,21 @@
   function idOf(x) { const id = x ? String(x).split(':')[0] : ''; return SP.has(SP.MODULES, id) ? id : null; }
   function nm(id) { return plain(SP.MODULES[id].name); }
   function result() { return S.a && S.b ? S.a === S.b ? S.a : SP.pairState(S.a, S.b) === 'known' ? SP.fusionOf(S.a, S.b) : null : null; }
-  function level() { return S.lvl || SP.labBest(S.a, S.b, S.auch); }
+  /* Stufe: von Hand gewählt, sonst die beim Weiterforschen mitgenommene, wenn sie hier baubar ist, sonst der Vorschlag */
+  function level() { return S.lvl || (S.ziel > (S.a === S.b ? 1 : 0) && SP.labQuote(S.a, S.b, S.ziel, S.auch).ok ? S.ziel : SP.labBest(S.a, S.b, S.auch)); }
+  /* Weiterforschen: das bekannte Ergebnis wandert nach links, rechts wird frei. S.wege merkt sich die Kombinationen davor. */
+  function weiter() {
+    const id = result(); if (!id || !SP.isPart(id)) return;
+    const von = UI.verkauf.start(document.querySelector('.b-out canvas')), z = S.lvl || S.ziel;
+    S.wege.push({ a: S.a, b: S.b, lvl: S.lvl, ziel: S.ziel, auch: S.auch }); S.b = null; B.put(id, 'a'); S.ziel = z;
+    UI.verkauf.flug(von, document.querySelector('.b-sock[data-arg="a"]'));
+  }
+  function zurueck() {
+    const w = S.wege.pop(); if (!w) return;
+    S.a = w.a; S.b = w.b; loose(); S.lvl = w.lvl; S.ziel = w.ziel; S.auch = w.auch;
+    SP.audio.play('equip'); redraw();
+  }
+  function zurueckChip() { return S.wege.length ? chip('benchBack', '↶ Zurück') : ''; }
   function loose() { S.lvl = 0; S.auch = false; S.neu = null; }
   /* Legt die Zutat k (Kennung oder Waffenschlüssel) in die Fassung which ('a' | 'b'; ohne Angabe in die erste freie, sind beide
      belegt in B: so lassen sich zu A viele Partner nacheinander probieren). Liegen beide, wird sofort geforscht. */
@@ -96,10 +111,10 @@
       (id ? icon(id + ':1') + '<span class="b-name">' + shy(d.name) + '</span>' : '<b class="plus">+</b><span class="b-name dim">Zutat</span>') + '</button>';
   }
   function outBox(state, k, label) {
-    const p = k && SP.parseKey(k);
-    return '<div class="b-out s-' + state + '" style="--tint:' + esc(k ? SP.MODULES[p.id].color : '#4dd8ff') + '">' +
-      (state === 'bad' ? '<b class="q x">✕</b>' : k ? icon(k) + '<i class="b-lv' + (p.lvl > 1 ? '' : ' eins') + '">' + p.lvl + '</i>' : '<b class="q' + (state === 'unknown' ? '' : ' idle') + '">?</b>') +
-      '<span class="b-name' + (k ? '' : ' dim') + '">' + shy(label) + '</span></div>';
+    const p = k && SP.parseKey(k), tag = k ? 'button' : 'div';   // ein bekanntes Ergebnis lässt sich antippen und wird zur linken Zutat
+    return '<' + tag + (k ? ' data-act="benchOn" aria-label="Ergebnis: ' + esc(nm(p.id)) + ' – antippen legt es links auf, um damit weiter zu forschen"' : '') + ' class="b-out s-' + state + '" style="--tint:' + esc(k ? SP.MODULES[p.id].color : '#4dd8ff') + '">' +
+      (state === 'bad' ? '<b class="q x">✕</b>' : k ? icon(k) + '<i class="b-weiter">◀</i><i class="b-lv' + (p.lvl > 1 ? '' : ' eins') + '">' + p.lvl + '</i>' : '<b class="q' + (state === 'unknown' ? '' : ' idle') + '">?</b>') +
+      '<span class="b-name' + (k ? '' : ' dim') + '">' + shy(label) + '</span></' + tag + '>';
   }
   function eingebaut(q) { return q.uses.some(function (u) { return u.n > SP.spareCount(u.key); }); }
   function chip(act, label, on) { return '<button class="b-chip' + (on ? ' on' : '') + '" data-act="' + act + '"' + (on === undefined ? '' : ' aria-pressed="' + on + '"') + '>' + label + '</button>'; }
@@ -109,7 +124,7 @@
     const nutzt = !S.auch && [lvl, hoch].some(function (l) { const m = SP.labQuote(S.a, S.b, l, true), o = SP.labQuote(S.a, S.b, l); return eingebaut(m) && (!o.ok || m.price < o.price); });
     const weg = q.uses.map(function (u) { return many(u.n) + wname(u.key) + (u.n > SP.spareCount(u.key) ? ' (am Schiff)' : ''); }).join(', '), dazu = q.buys.map(function (b) { return many(b.n) + nm(b.id); }).join(', '), spaet = q.why === 'locked' && opens(S.b).n > opens(S.a).n ? S.b : S.a, why = whyText(q, spaet);   // gebaut wird aus genau diesen Zutaten
     const row = [weg ? 'Verbraucht: <b>' + weg + '</b>' : '', dazu ? 'Kauft dazu: ' + dazu : '', why ? '<span class="warn">' + why + '</span>' : ''].filter(Boolean).join('<br>');
-    return '<span class="b-zeile">' + row + '</span><span class="b-chips">' + (S.neu === out ? '' : chip('tryOut" data-arg="' + SP.key(out, lvl), '▶ Testen')) + (lvl > min ? chip('benchLow', 'Stufe ' + min) : '') + (nutzt || S.auch ? chip('benchAuch', 'Vom Schiff', S.auch) : '') + chip('benchOn', 'Weiter ▸') + '</span>';
+    return '<span class="b-zeile">' + row + '</span><span class="b-chips">' + (S.neu === out ? '' : chip('tryOut" data-arg="' + SP.key(out, lvl), '▶ Testen')) + (lvl > min ? chip('benchLow', 'Stufe ' + min) : '') + (nutzt || S.auch ? chip('benchAuch', 'Vom Schiff', S.auch) : '') + zurueckChip() + '</span>';
   }
   /* Der Zustand der Werkbank als { out, msg, cls, acts } */
   function view() {
@@ -179,7 +194,7 @@
   function bankHtml() {
     const list = parts(), bar = filterBar(list), v = view();
     return '<div class="bench"><div class="b-row">' + socket('a') + '<i class="b-op">+</i>' + socket('b') + '<i class="b-op arrow">▶</i>' + v.out + '</div>' +
-      '<div class="b-msg ' + v.cls + '" role="status">' + v.msg + '</div></div>' + bar + '<div class="b-scroll zutaten">' + grid(list) + '</div>' + (v.acts ? '<div class="b-act">' + v.acts + '</div>' : '');
+      '<div class="b-msg ' + v.cls + '" role="status">' + v.msg + (v.cls !== 'bau' && S.wege.length ? ' ' + zurueckChip() : '') + '</div></div>' + bar + '<div class="b-scroll zutaten">' + grid(list) + '</div>' + (v.acts ? '<div class="b-act">' + v.acts + '</div>' : '');
   }
 
   /* ---------- Meine Rezepte: Entdecktes als fertige Waffen ---------- */
@@ -383,7 +398,8 @@
     benchLvl: function (d) { if (result()) { S.lvl = Math.max(S.a === S.b ? 2 : 1, Math.min(SP.WEAPON_MAX_LVL, level() + (+d))); redraw(); } },
     benchLow: function () { S.lvl = S.a === S.b ? 2 : 1; redraw(); },
     benchAuch: function () { S.auch = !S.auch; S.lvl = 0; redraw(); },
-    benchOn: function () { const id = result(); if (id) { S.b = null; B.put(id, 'a'); } },
+    benchOn: weiter,
+    benchBack: zurueck,
     benchArt: function (a) { S.art = a; S.zahl = SEITE; redraw(); const z = document.querySelector('.b-scroll.zutaten'); if (z) z.scrollTop = 0; },
     benchGo: labBuild,
     mixGo: function (lvl) { const c = UI.ws.comb(); if (c && c.b) craft(c.k, c.b, c.slot, 'lager', +lvl); },
