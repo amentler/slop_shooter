@@ -407,7 +407,7 @@
       LV.map(function (l) { return SP.BOSSES[l.boss].credits; }).join() === '2700,4500,7200,12150,20250,33300,60000,99000,164000,270000' && LV.every(function (l) { return l.creditMul >= 10; }));
     const eBase = Object.keys(SP.MODULES).filter(function (id) { return !SP.MODULES[id].from; }), attrSum = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(SP.attrCost).reduce(function (a, b) { return a + b; }, 0);
     ok('E Preise: Waffen, Schiffe, Attribute', eBase.map(function (id) { return SP.MODULES[id].price; }).sort(function (a, b) { return a - b; }).join() === '500,500,500,500,500,1200,1200,1200,1500,1500,1500,2000,2000' &&
-      SP.SHIPS.vanguard.price === 0 && SP.SHIPS.phantom.price === 25000 && SP.SHIPS.corsair.price === 170000 && SP.SHIPS.aegis.price === 450000 && SP.attrCost(0) === 500 && SP.attrCost(9) === 60000 && attrSum === 143600);
+      SP.SHIPS.vanguard.price === 0 && SP.SHIPS.phantom.price === 25000 && SP.SHIPS.corsair.price === 120000 && SP.SHIPS.aegis.price === 450000 && SP.attrCost(0) === 500 && SP.attrCost(9) === 60000 && attrSum === 143600);
     const EQP = SP.EQUIP, ups = function (k, i) { return [1, 2, 3].map(function (l) { return SP.eqUpCost(k, i, l); }).join(); };
     ok('E Preise: Geräte (zweiter Platz doppelt), Aufwertung ×1,7 je Stufe gerundet, Waffenkühler', SP.EQ_KINDS.map(function (k) { return EQP[k].price.join('/'); }).join() === '2500/5000,3000/6000,2500/5000,3000/6000,3000/6000,4000,2000,15000' &&
       ups('shield', 0) === '3000,5100,8700' && ups('shield', 1) === '6000,10000,17000' && ups('copilot', 0) === '15000,26000,43000' && SP.WCOOL.price === 2000 && [1, 2, 3].map(SP.wcoolUpCost).join() === '2000,3400,5800' &&

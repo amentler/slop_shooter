@@ -70,7 +70,8 @@ Die Kürzel W1 bis W6 kommen in drei Dateien vor. Deshalb wird immer die Datei m
 - [V] Gebaut sind VFX-Aufgaben 1 und 2: Partikelsystem, Rauch, Ringe, gestufte Explosionen, Brand, Treffer- und Waffenwirkung, Mündungsfeuer, Bildblitz und Treffer-Stopp, dazu texturiertes Gelände.
 - [V] Entworfen sind die Aufgaben 3 bis 10, darunter gefüllte Schiffe, Gegner und Bosse, Kulissen je Mission, Boss-Auftritt und Boss-Ende sowie der sichtbare Schiffszustand (`VFX.md`, Abschnitt 5).
 - [A] Jede Mission hat einen eigenen Hintergrund mit eigener Farbe und eigener Kulisse, etwa Nebel oder ein Planet.
-- [V] Die zehn Welten, ihr Verlauf über Mission und Etappe und das Umschlagen beim Boss stehen in `HINTERGRUENDE.md`. Gebaut sind die Welten der Missionen 1 bis 8 (Ringfriedhof, Gewitterdom, Stadt der Zitadelle, Geknackter Planet, Im Leib, Das Loch, Polarlichtsee, Dämmerungsgrenze).
+- [A] Maßstab ist der Hintergrund von Mission 1: ruhig, natürlich, räumlich. Mission 3 zeigt eine glaubhafte Planetenoberfläche, Mission 5 einen stillen, gedämpften Nebel.
+- [V] Die zehn Welten, ihr Verlauf über Mission und Etappe und das Umschlagen beim Boss stehen in `HINTERGRUENDE.md`. Gebaut sind die Welten der Missionen 1 bis 8 (Ringfriedhof, Gewitterdom, Rostland, Geknackter Planet, Im Leib, Das Loch, Polarlichtsee, Dämmerungsgrenze).
 - [V] Jedes Gegnergeschoss trägt einen schmalen dunklen Saum. Seine Farbe hat gegen den Saum mindestens 4,5 : 1 Kontrast, gegen die Kulisse mindestens 3 : 1 in der Spielfeldmitte und 2 : 1 am Rand und oben (ausgenommen Sterne und feine Linien unter 2 Einheiten).
 - [V] Die Welten zeigen sich deutlich: helle, satte Nebel mit klaren Kanten, Schleier in mehreren Tiefen, Blitze ohne Flackern, Wolken leuchten bei großen Explosionen mit, beim Boss schlägt die Stimmung um. Der Vordergrund bleibt immer davor.
 - [V] Jede Welt hat eine eigene Grundfarbe, die auch verkleinert sofort zu erkennen ist: 1 Eisblau, 2 Violett mit Türkis, 3 dunkles Karmin mit Lichtflächen in Rubin. Gold ist der Beute vorbehalten und kommt in keiner Welt vor.
@@ -323,15 +324,17 @@ Gebaut sind zwölf Schiffe. [V] Alle Werte sind Vorschläge. „Frei nach“ nen
 | Elster | Sammler | 20 000 | – | 2 | 80 | 60 | 340 | ×1,25 | 15 | ×1,2 | ×1,05 | 5 % | Magnetpuls (20 s) |
 | Igel | kleiner Panzer | 24 000 | – | 2 | 105 | 40 | 255 | ×1,0 | 16 | ×1,1 | ×1,0 | 5 % | Schutzimpuls (18 s) |
 | Phantom | schneller Abfangjäger | 25 000 | – | 3 (1 hinten) | 100 | 75 | 390 | ×1,15 | 17 | ×1,35 | ×1,25 | 12 % | Phasenmodus (12 s) |
-| Falke | Krit-Jäger | 80 000 | 3 | 3 | 90 | 55 | 365 | ×1,2 | 14 | ×1,25 | ×1,1 | 25 % | Zielerfassung (16 s) |
-| Tandem | Zweisitzer | 95 000 | 3 | 2 | 105 | 65 | 325 | ×1,2 | 17 | ×1,3 | ×1,05 | 6 % | Doppelschlag (14 s) |
-| Salamander | Hitzespezialist | 105 000 | 3 | 3 | 115 | 60 | 300 | ×1,15 | 26 | ×1,2 | ×1,25 | 5 % | Überladung (16 s) |
-| Dynamo | Kraftwerk | 125 000 | 3 | 3 | 100 | 65 | 325 | ×1,2 | 16 | ×1,35 | ×1,1 | 6 % | Entladung (12 s) |
-| Bollwerk | Schildschiff | 140 000 | 3 | 3 | 80 | 120 | 280 | ×1,05 | 18 | ×1,25 | ×1,1 | 5 % | Schutzimpuls (14 s) |
-| Corsair | schweres Kanonenboot | 170 000 | – | 4 | 130 | 60 | 280 | ×1,0 | 19 | ×1,4 | ×1,0 | 7 % | Überladung (18 s) |
+| Falke | Krit-Jäger | 56 000 | 3 | 3 | 90 | 55 | 365 | ×1,2 | 14 | ×1,25 | ×1,1 | 25 % | Zielerfassung (16 s) |
+| Tandem | Zweisitzer | 66 000 | 3 | 2 | 105 | 65 | 325 | ×1,2 | 17 | ×1,3 | ×1,05 | 6 % | Doppelschlag (14 s) |
+| Salamander | Hitzespezialist | 74 000 | 3 | 3 | 115 | 60 | 300 | ×1,15 | 26 | ×1,2 | ×1,25 | 5 % | Überladung (16 s) |
+| Dynamo | Kraftwerk | 88 000 | 3 | 3 | 100 | 65 | 325 | ×1,2 | 16 | ×1,35 | ×1,1 | 6 % | Entladung (12 s) |
+| Bollwerk | Schildschiff | 98 000 | 3 | 3 | 80 | 120 | 280 | ×1,05 | 18 | ×1,25 | ×1,1 | 5 % | Schutzimpuls (14 s) |
+| Corsair | schweres Kanonenboot | 120 000 | – | 4 | 130 | 60 | 280 | ×1,0 | 19 | ×1,4 | ×1,0 | 7 % | Überladung (18 s) |
 | Aegis | gepanzerter Kreuzer | 450 000 | – | 5 | 170 | 90 | 230 | ×1,0 | 28 | ×1,3 | ×1,0 | 5 % | Schutzimpuls (16 s) |
 
 - [V] Besonderheiten: Die Elster sammelt 1,6-mal so weit; beim Tandem trifft die Waffe des Co-Piloten doppelt; der Dynamo erzeugt 1,6-mal so viel Energie; der Drehturm des Igels zielt selbst. Schmale Schiffe haben einen kleineren Trefferkreis (4 bis 7 statt einheitlich 5).
+- [A] Mittlere Schiffe sind rund 30 % billiger als zuerst, damit das dritte Schiff früher kommt. Der große Sprung vom zweiten zum dritten Schiff ist gewollt.
+- [V] Das Phantom hat eine kleine Kühlerfassung: Ein Kühler wirkt dort nur zu 25 %. Damit lohnen sich der zweite und dritte Waffenplatz, Hitze bleibt aber seine Schwäche.
 - [V] Fassungen je Schiff stehen in `SCHIFFE.md`, Abschnitt 0.
 - [V] Die Schiffe Elster und Bollwerk heißen wie zwei Gegner; im Code tragen sie eigene Kennungen.
 - [V] Der Preis der Aegis gilt vorläufig für sechs Missionen; mit zehn Missionen kostet sie 1 200 000.
@@ -427,7 +430,7 @@ Geräte liegen als Gegenstände im Lager und stecken in Fassungen am Schiff. Ein
 | Fassungen | Antrieb | Schild | Energie | Panzerung | Kühlung | Reparatur | Traktor | Kanzel |
 |---|---|---|---|---|---|---|---|---|
 | Vanguard | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Phantom | 2 | 0 | 1 | 0 | 0 | 0 | 1 | 0 |
+| Phantom | 2 | 0 | 1 | 0 | 1 | 0 | 1 | 0 |
 | Corsair | 2 | 1 | 2 | 1 | 2 | 1 | 1 | 1 |
 | Aegis | 0 | 2 | 2 | 2 | 2 | 1 | 0 | 1 |
 

@@ -156,14 +156,15 @@
   SP.gearX = function (id, lvl) { const d = SP.ITEMS[id]; return d.x + d.xl * (lvl - 1); };
   SP.gearY = function (id, lvl) { const d = SP.ITEMS[id]; return d.y + d.yl * (lvl - 1); };
   /* Summe aller Geräte eines Schiffs: x je Schiffswert, y je Attribut (ohne Attribut: je Wert), fx je Zusatzeffekt. */
+  SP.fitScale = function (ship, kind) { const k = SP.SHIPS[ship].klein; return k && k[kind] || 1; };   // kleine Fassung: Anteil der Wirkung, den ein Gerät darin hat
   SP.gearSum = function (ship) {
     const r = { x: {}, y: {}, fx: {} }, f = SP.save.ships[ship].fit;
     SP.EQ_KINDS.forEach(function (kind) {
       f[kind].forEach(function (k) {
         const p = SP.parseGear(k);
         if (!p) return;
-        const d = p.d, at = d.attr || d.wert;
-        r.x[d.wert] = (r.x[d.wert] || 0) + SP.gearX(p.id, p.lvl); r.y[at] = (r.y[at] || 0) + SP.gearY(p.id, p.lvl);
+        const d = p.d, at = d.attr || d.wert, m = SP.fitScale(ship, kind);
+        r.x[d.wert] = (r.x[d.wert] || 0) + SP.gearX(p.id, p.lvl) * m; r.y[at] = (r.y[at] || 0) + SP.gearY(p.id, p.lvl) * m;
         Object.keys(d.fx || {}).forEach(function (e) { r.fx[e] = (r.fx[e] || 0) + d.fx[e]; });
       });
     });

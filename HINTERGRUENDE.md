@@ -129,14 +129,21 @@ Damit die zehn sofort unterscheidbar sind, hat jede nicht nur eine Farbe, sonder
 |---|---|---|---|---|---|
 | 1 Trümmerfeld | **Ringfriedhof** (1) | Blau | große Kugel rechts unten, Bogen schräg | Aufstieg zum Ring | Werft (23) |
 | 2 Ionen-Nebel | **Gewitterdom** (9), Boss im **Auge des Sturms** (10) | Violett mit Türkis | flächige Wolken, dann Spirale | Quellen, Blitzlicht | Leuchtpilzwald (18) |
-| 3 Zitadelle | **Stadt der Zitadelle** (19) | Karmin | Raster von oben, Ringe | Lichterfeld zieht | Versunkene Kathedrale (21) |
+| 3 Zitadelle | **Rostland** | Rost, Braunrot | Planetenoberfläche von oben | Boden zieht, Staub und Wolkenschatten schneller | Stadt der Zitadelle (19), vom Auftraggeber abgelehnt |
 | 4 Minengürtel | **Geknackter Planet** (2) | Umbra mit Glut | ganze Kugel mit senkrechtem Riss | der Riss öffnet sich | Sonnenbogen (8) |
-| 5 Schwarmträger | **Im Leib** (15) | Moosgrün | Wände links und rechts, freie Mitte | Atmen | Walzug (16) |
+| 5 Schwarmträger | **Im Leib** (15) | tiefes Blaugrün, Grün nur als Hauch | matte Ränder, dunkle freie Mitte | langsames Atmen | Walzug (16) |
 | 6 Schlund | **Das Loch** (3) | fast farblos, Kupferhauch | schwarzer Kreis, schräge Scheibe | Loch wächst | Tanzende Sonnen (6) |
 | 7 Spiegelmeer | **Polarlichtsee** (14) | blasses Eismint | waagerechter Horizont, Spiegelung | Vorhänge wehen | Diamantregen (13) |
 | 8 Zwielicht | **Dämmerungsgrenze** (4) | Orange gegen Blau | senkrecht geteilt | Grenze wandert | Mondparade (7) |
 | 9 Treibjagd | **Schwefelschlucht** (5) | Schwefelgelb | gewundenes dunkles Band | sehr schnell | Kometenritt (11) |
 | 10 Herzwerk | **Weltenuhr** (20) | Petrol mit Messing | Kreise in Kreisen | Drehung im Takt | Archiv (24) |
+
+**Maßstab (Rückmeldung des Auftraggebers):** Mission 1 ist das Vorbild – ruhig, natürlich, räumlich, große weiche Formen. Für alle Welten gilt:
+
+- Was zu sehen ist, erkennt man ohne Erklärung. Eine Oberfläche hat Gelände, einheitliches Licht von einer Seite und Schatten; darüber ziehen Dunst oder Wolken in anderer Geschwindigkeit.
+- Keine Raster, Kacheln, Zielscheibenringe oder flächigen Vielecke.
+- Weiche Übergänge statt harter Flecken, abgestufte statt knallige Farben; satte Töne nur als Akzent.
+- In der Mitte Ruhe, Einzelheiten eher am Rand.
 
 ### 3.2 Verlauf und Palette je Mission
 
@@ -146,9 +153,9 @@ Farben sind die **ungedämpften** Grundtöne; auf dem Bildschirm sinken sie unte
 |---|---|---|---|
 | **1 Ringfriedhof** (eine Etappe) | Planet und Ring liegen klein rechts unten. Bis zum Ende wächst der Planet auf das 1,6-Fache; man erkennt, dass der Ring aus Rümpfen besteht. | Der Planetenschatten zieht über den Ring, nur seine Kante glimmt. Goliath (orange) steht als einzige warme Farbe im Bild. | `#0a1430` · `#3f7be0` · `#7fa6e8` · `#050a1c` |
 | **2 Gewitterdom** | 1 Nebelbank: helle Oberseite der Wolken, fernes Leuchten ohne Schatten. 2 Gewitterkern: dunkler und dichter, zwei- bis dreimal stehen die Hälse im Blitz. | Die Wolken drehen sich zum Auge des Sturms. Hydra (grün) hängt vor der schwarzen Mitte; das Wesen im Nebel war sie. | `#0b0820` · `#4a2f8c` · `#7a5ad0`, Blitz `#4fd8d0` · `#060412` |
-| **3 Stadt der Zitadelle** | 1 Vorwerk: lockere Vororte, breite dunkle Lücken. 2 Innenhof: dichtes Raster, der Schacht mit seinen Ringen kommt näher. | Straße für Straße geht das Licht aus, nur die Ringe des Schachts glimmen langsam. Leviathan (blau) schwimmt über dem Loch. | `#14040c` · `#3a0a1e` · `#e0305a` · `#0a0206` |
+| **3 Rostland** | 1 Vorwerk: hoch über Gebirge, Schluchten und Kratern. 2 Innenhof: tiefer, das Gelände wird größer. Wenige kleine Siedlungen auf den Ebenen. | Die Sonne sinkt, die Schatten gewinnen, ein Staubsturm zieht auf. | `#1a0c0a` · `#7a3428` · `#a8605a` · `#0e0606` |
 | **4 Geknackter Planet** | 1 Geröllfeld: Spalt schmal, Splitter klein. 2 Das Netz: Kugel größer, Spalt breiter, erste Fäden. | Spinnfäden spannen sich zwischen den Hälften, als hielte Arachne die Welt zusammen. Bei jedem Phasenwechsel reißt einer, und der Spalt klafft weiter. | `#0d0908` · `#6b5244` · Glut `#b83a14` · Faden `#ffd696` |
-| **5 Im Leib** | 1 Schleusentor: Metall wird von Gewebe überwuchert. 2 Brutkammern: volle Eikammern an den Rändern. 3 Kern: Adern laufen zusammen. | Die Kammern pulsieren gemeinsam, einige sind leer. Matriarchin (rosa) ist die einzige Nicht-Grüne. | `#04140a` · `#17401c` · `#5fbf3a` · `#020a05` |
+| **5 Im Leib** | 1 bis 3: aus stillen blaugrünen Schwaden rücken die Ränder näher; Hautfalten, Adern und Kammern schimmern nur durch. | Feine Adern ziehen zum Kern, die Ränder pulsieren gemeinsam. | `#03141a` · `#1c6a62` · `#5fae8a` · `#020b0e` |
 | **6 Das Loch** | 1 Vorfeld: kleines Loch hoch am Himmel. 2 Torgang: doppelt so groß, Sterne biegen sich am Rand. 3 Schlussansturm: füllt die Breite. | Das Loch rückt hinter Erebos. Der rote Boss steht vor vollkommenem Schwarz; unter ihm kippt die Scheibe. | `#07060a` · `#c98a5a` · `#fff1d6` · `#000000` |
 | **7 Polarlichtsee** | 1 Treibeis: tiefer Horizont, viel Himmel. 2 Spiegelgasse: Horizont in der Mitte. 3 Kabinett: fast nur noch Spiegelbild. | Das Spiegelbild macht nicht mehr mit: Die Vorhänge oben stehen, die unten wehen weiter. In Phase 3 läuft ein Sprung durch das Eis. | `#081418` · `#2b6a66` · `#c9f5ea` · `#04090c` |
 | **8 Dämmerungsgrenze** | 1 Tagseite: ganz Glut, flirrende Bahnen. 2 Nachtseite: ganz Blau, Lichter und Wolkenlücken. 3 Dämmerung: geteilt; die Kulisse folgt der echten Spielgrenze. | Die Grenze läuft durch Janus hindurch. Zerbricht er, dreht sich der Lichtsaum um 20° schräg. | `#1a0903` / `#030718` · `#ff7a2a` / `#1e3f9a` · Saum `#ffc9a0` |
