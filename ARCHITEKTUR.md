@@ -105,7 +105,9 @@ Reihenfolge = Ladereihenfolge in `index.html`. Eine Datei darf **beim Laden** nu
 | `js/gfx/shapes.js` | Silhouetten (`gfx.SHAPES`: Block Schiffe, Block Gegner, Block Bosse), `poly`, `neon`, `drawShip`, Icons. Legt `SP.gfx` und `SP.gfx.view` an. | Block Schiffe: Schiffe; übrige Blöcke: Gegner; `drawShip`: wer es laut Fahrplan sperrt |
 | `js/gfx/textures.js` | Vorgerenderte Kacheln und Sprites. | VFX |
 | `js/gfx/shots.js` | Aussehen von Geschossen und Strahlen, Waffen-Icon. | Waffen |
-| `js/gfx/leucht.js` | Leuchtschicht (WebGL über dem Spielfeld): Scheiben, Striche, Rauch, Bloom, Blitz; Regeln in 2.12. | VFX |
+| `js/gfx/leucht.js` | Leuchtschicht (WebGL): zeichnet alles im Flug, mit Zeichenstift und Bildatlas; Regeln in 2.12. | VFX |
+| `js/gfx/vorrat.js` | Bereitet Zwischenbilder und Schrift in kleinen Portionen vor (`gfx.vorrat`). | VFX |
+| `js/gfx/stift-ersatz.js`, `js/tests/stift.js` | Rückfall des Zeichenstifts auf Canvas mit Warnung; Selbsttest, der jede Waffe, jeden Gegner, Boss und Tod über einen Prüfstift zeichnet. | VFX |
 | `js/gfx/quality.js` | Qualitätsstufe, Bildtakt, Messanzeige. | Kern |
 | `js/gfx/fx.js` | Effekt-Kern: Vorräte, Obergrenzen, Qualitätsstufe, Grundbausteine, Fortschreiben, Zeichnen. Ab U7 ohne die Themen. | VFX |
 | `js/gfx/fx-boom.js`, `fx-hit.js` (U7), weitere `fx-<thema>.js` | Effekte eines Themas; jede Bahn legt für ihr Thema eine eigene Datei an. | je Datei |
@@ -136,7 +138,8 @@ Reihenfolge = Ladereihenfolge in `index.html`. Eine Datei darf **beim Laden** nu
 | `js/ui/dock.js` | Schiffsbucht der Werkstatt: Schiff, Fassungen. | Dock |
 | `js/ui/workshop.js` | Werkstatt: Rahmen, Reiter, Auswahl, Detailblatt. | Dock |
 | `js/ui/lager.js`, `haendler.js`, `drag.js` (U4) | Lager-Raster und Icons; Händler; Ziehen-und-Ablegen. | Dock |
-| `js/ui/bench.js` (DOCK-7) | Werkbank und Rezeptbuch. | Waffen |
+| `js/ui/bench.js` (DOCK-7) | Händler, Rezeptbuch und Werkbank als Forschungslabor: Zutaten sind Kennungen ohne Stufe (`SP.parts`), Probieren `SP.act.research`, Bauen `SP.labQuote` / `SP.act.labBuild`; Spielstand: `had`, `tried`, `used`. | Waffen |
+| `js/ui/verkauf.js` | Verkaufskorb beim Händler: Antippen, Zurücklegen, Rückfrage, Blatt bei langem Drücken; verkauft über `SP.act.sellAll` (Rücknahme in `einbau.js`). | Dock |
 | `js/game/range.js`, `js/ui/range.js` | Schießstand der Werkstatt (`SP.range`): eigener Zustand mit den Schritten des Flugs; Probefenster und Ansicht (`SP.ui.range`). | Dock |
 | `js/data/traits.js`, `js/model/traits.js`, `js/ui/traits.js` | Eigenschaften der Waffen: Schwellen und Symbole, Auskunft und Vergleich, Anzeige. | Waffen |
 | `js/ui/halle.js` | Halle hinter dem Schiff, Einrasten, Verschmelzen (`SP.ui.halle`). | Dock |
@@ -248,12 +251,31 @@ Reihenfolge-empfindlich sind `MODULES`, `BASE_ORDER`, `SHIPS` und `LEVELS` (1.3)
 
 ### 2.12 Leistung
 
-Gemessen wird mit `tools/leistung/messen.ps1` (Edge, Handybild, gedrosselt; zwei Stände abwechselnd) und `tools/leistung/firefox.ps1`. Firefox zeichnet die 2D-Leinwand auch auf dem PC meist mit dem Prozessor: Dort kostet jede große Fläche Zeit, ein einziger Zug über das ganze Bild 15–20 ms. Was dort flüssig läuft, läuft überall.
+Gemessen wird mit `tools/leistung/messen.ps1` (Edge, Handybild, gedrosselt; zwei Stände abwechselnd, `MESS.stocken` sucht Aussetzer) und `tools/leistung/firefox.ps1`. Firefox zeichnet die 2D-Leinwand auch auf dem PC meist mit dem Prozessor: Dort kostet jede große Fläche Zeit, ein einziger Zug über das ganze Bild 15–20 ms. Was dort flüssig läuft, läuft überall.
 
-- **Leuchtendes in die Leuchtschicht.** Scheiben, Funken, Striche, Ringe, Rauch, Bloom und Blitz zeichnet `js/gfx/leucht.js` mit WebGL in eine eigene Leinwand über dem Spielfeld. Neue Effekte benutzen `FX.part/ring/smoke/glow`; eigene Formen `const s = gfx.leucht.stift(c)` und dann dieselben Befehle wie auf `c` (Striche, Kreise, einfache Flächen; keine Verschiebung, keine Bilder). Ohne WebGL gibt `stift` einfach `c` zurück.
+- **Alles im Flug geht in die Leuchtschicht.** `js/gfx/leucht.js` zeichnet mit WebGL in eine eigene Leinwand über dem Spielfeld; `#cv` darunter bleibt leer. `render.js` holt sich zu Beginn einen Zeichenstift, `c = gfx.leucht.stift(ctx)`, und reicht ihn weiter. Ohne WebGL gibt `stift` einfach `c` zurück: jede Zeichnung muss mit beiden laufen (Prüfung: `firefox.ps1 -prefs "user_pref('webgl.disabled',true);"`). Neue Effekte benutzen `FX.part/ring/smoke/glow`.
+- **Erlaubt im Flug:** Pfade (`moveTo` bis `bezierCurveTo`, `arc`, `ellipse`, `rect`, `roundRect`), `fill`, `stroke`, `setLineDash`, `fillRect`, `drawImage`, Text, `save`/`restore`, `translate`/`rotate`/`scale`, `globalAlpha`, die Mischarten `source-over` und `lighter`, einfarbige Stile. Dazu `FX.glow(c, x, y, r, farbe, a)` für weiches Licht.
+- **Nicht im Flug:** Verläufe, `clip`, `shadowBlur`, `filter`, andere Mischarten, Flächen mit Loch. Sie erscheinen richtig, laufen aber über einen langsamen Rückfall (`js/gfx/stift-ersatz.js`); mit `?dev=1` nennt die Konsole die Fundstelle, der Selbsttest (Gruppe Z) schlägt fehl. Stattdessen einmal in ein Zwischenbild zeichnen und dieses setzen:
+
+```js
+let bild = null;                                   // einmal je Farbe oder Welt, nie je Bild
+function sonne() {
+  if (bild) return bild;
+  bild = document.createElement('canvas'); bild.width = bild.height = 256;
+  const x = bild.getContext('2d'), v = x.createRadialGradient(128, 128, 0, 128, 128, 128);
+  v.addColorStop(0, '#ffd27a'); v.addColorStop(1, 'rgba(255,120,40,0)');
+  x.fillStyle = v; x.fillRect(0, 0, 256, 256);
+  return bild;
+}
+c.globalAlpha = 0.8; c.drawImage(sonne(), px - 90, py - 90, 180, 180);   // im Flug: nur setzen, drehen, strecken, blenden
+```
+
+  Das Bild danach nicht mehr verändern (es liegt im Atlas), höchstens etwa 1000 Bildpunkte je Seite. Wandernde Verläufe: das Bild verschieben. Pulsieren: `globalAlpha`. Gegnerteile: `gfx.art.part`. Große neue Bilder in `gfx.vorrat` anmelden.
 - Im Flug auf der 2D-Leinwand: kein `shadowBlur`, kein `filter`, kein Verlauf je Bild, kein `drawImage` oder `fillRect` über das ganze Bild, nie `getImageData`.
-- Feste Gestalten kommen aus Zwischenbildern (`gfx.art.part` / `art.put`), gezeichnet in der Größe, in der sie erscheinen.
-- Über der 2D-Leinwand liegt nur Licht. Was davor lesbar bleiben muss, meldet `gfx.leucht.loch` (Gegnergeschosse, große Zahlen). Nach dem Hintergrund ruft `render.js` `leucht.grund()`: Löcher sparen ihn nicht aus. Fremde Leinwände (Schießstand, Verschmelzen) leihen sich die Schicht über `gfx.buehne`. Ankündigungen und Gegnerstrahlen zeichnet der Stift dort zuletzt und deckend. Das eigene Schiff spart `gfx.leucht.aussparen` aus; eigene Effekte müssen deshalb vor `clearHull` (render.js) gezeichnet werden. Stellschrauben: `SP.GLANZ` in `js/data/size.js`, Messung: `tools/groesse/glanz.js`.
+- Feste Gestalten kommen aus Zwischenbildern (`gfx.art.part` / `art.put`), gezeichnet in der Größe, in der sie erscheinen. In der Leuchtschicht liegen sie in einem gemeinsamen Bildatlas; ein Bild, das sich ändert, muss neu geladen werden und kostet Zeit. Was erst mitten im Flug gebraucht wird, meldet `gfx.vorrat` vorher an, sonst stockt das Spiel beim ersten Auftritt.
+- Die Reihenfolge der Aufrufe ist die Reihenfolge im Bild. Eigene Effekte stehen vor `clearHull` (render.js), das Licht über dem eigenen Schiff abdunkelt und es noch einmal zeichnet; danach kommen große Schadenszahlen, Ankündigungen und Gegnergeschosse. Stellschrauben: `SP.GLANZ` in `js/data/size.js`, Messung: `tools/groesse/glanz.js`. Fremde Leinwände (Schießstand, Verschmelzen) leihen sich die Schicht über `gfx.buehne`.
+- Effektmenge: `FX.budget` begrenzt Teilchen und leuchtende Fläche je Bild. Bei Andrang verschmelzen nahe Explosionen zu einer größeren, große starten leicht versetzt, ältere klingen schneller aus; die jüngste große behält ihre volle Pracht. Todesarten fragen `FX.budget.voll(r)`.
+- Menüs zeichnen nur bei Änderung, nie in einer Dauerschleife.
 - Seitenbaum im Flug nur bei sichtbarer Änderung anfassen (`setz`, `breite`, `klasse` in `js/ui/hud.js`).
 - Mengen hängen an `FX.q`; Stufe, Bildpunktzahl und Bildtakt regelt allein `js/gfx/quality.js`. Die Stufe ändert nie das Spiel und nie die Lesbarkeit der Gegnergeschosse. Im Entwicklermodus steht die Messanzeige unten links im Flug.
 - Die Bildschleife rechnet Schritte von höchstens 1/60 s und holt bis 0,1 s auf; `update(dt)` darf sich nie auf eine feste Bildrate verlassen.

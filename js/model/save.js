@@ -29,6 +29,9 @@
       fass: 1,                   // Merker: Waffen aus dem weggefallenen dritten Platz der Vanguard liegen im Lager (siehe normalize)
       refunded: 1,               // Merker: Geräte aus dem Stand unter dem früheren Schlüssel sind abgerechnet (refund.js)
       recipes: {},               // bekannte Rezepte: Rezeptkennung (= Kennung der Fusionswaffe) -> 1; neuer Spieler: keines
+      had: { [SP.START_WEAPON]: 1 },   // je besessene Waffen (Kennungen): auf der Werkbank Zutaten für immer (SP.parts)
+      tried: {},                 // probierte Paarungen, die nichts ergeben: "id+id" (alphabetisch) -> 1
+      used: [],                  // zuletzt auf der Werkbank benutzte Zutaten, neueste zuerst
       bought: {},                // beim Händler gekaufte Stück je Basiswaffe: bestimmt Preis und Vorrat (SP.DEALER)
       offer: [],                 // Rezept-Angebot des Händlers: bis zu SP.RECIPE_OFFER.size unbekannte Rezeptkennungen (js/model/recipes.js)
       run: SP.freshRun(),        // Einsatz in Etappen: Wegpunkte je Mission (js/model/run.js)
@@ -151,6 +154,11 @@
     if (o.recipes && typeof o.recipes === 'object' && !Array.isArray(o.recipes))
       Object.keys(o.recipes).forEach(function (id) { if (o.recipes[id] && isRecipe(id)) s.recipes[id] = 1; });
     Object.keys(s.inv).forEach(function (k) { const p = SP.parseKey(k); if (p && isRecipe(p.id)) s.recipes[p.id] = 1; });
+    const known = function (id) { return typeof id === 'string' && has(SP.MODULES, id); };
+    if (o.had && typeof o.had === 'object') Object.keys(o.had).forEach(function (id) { if (o.had[id] && known(id)) s.had[id] = 1; });
+    Object.keys(s.inv).forEach(function (k) { const p = SP.parseKey(k); if (p) s.had[p.id] = 1; });   // Stände von früher: was da ist, war da
+    if (o.tried && typeof o.tried === 'object') Object.keys(o.tried).forEach(function (q) { const x = q.split('+'); if (o.tried[q] && x.length === 2 && x.every(known) && x[0] <= x[1]) s.tried[q] = 1; });
+    if (Array.isArray(o.used)) o.used.forEach(function (id) { if (known(id) && s.used.indexOf(id) < 0 && s.used.length < 12) s.used.push(id); });
     if (alt && o.v) { s.recipes.laser = 1; s.recipes.flammenwerfer = 1; }   // beides war früher einzeln zu kaufen: jetzt baut es der Händler
     if (Array.isArray(o.offer))
       o.offer.forEach(function (id) { if (isRecipe(id) && !SP.isFind(id) && !s.recipes[id] && s.offer.indexOf(id) < 0 && s.offer.length < SP.RECIPE_OFFER.size) s.offer.push(id); });

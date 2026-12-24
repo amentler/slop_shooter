@@ -11,6 +11,8 @@
   SP.invAdd = function (id, lvl, n, rate, crit) {
     const k = SP.key(id, lvl, rate, crit);
     SP.save.inv[k] = (SP.save.inv[k] || 0) + (n || 1);
+    if (!SP.save.had) SP.save.had = {};
+    SP.save.had[id] = 1;
     if (SP.learn) SP.learn(id);   // Besitz = bekannt (Rezeptbuch, js/model/recipes.js)
     return k;
   };

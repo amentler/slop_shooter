@@ -5,7 +5,7 @@
   const SP = window.SP, FX = SP.fx, gfx = SP.gfx, V = gfx.view, W = V.W, TAU = Math.PI * 2;
   const SHAPES = gfx.SHAPES, poly = gfx.poly, neon = gfx.neon, drawShot = gfx.drawShot, drawBeam = gfx.drawBeam;
   const K = SP.SIZE, KS = K.ship, KD = K.drop;   // Größenfaktoren (js/data/size.js)
-  let stage, cv, ctx, bl = [], dim = 0;   // dim = Schwächung des Bloom am Schiff
+  let stage, cv, ctx, bl = [], leer = '', dim = 0;   // dim = Schwächung des Bloom am Schiff
   /* Schriftgröße im Flug: px Spieleinheiten, aber nie unter SP.SIZE.min.text Bildpunkten am Gerät */
   const type = function (px) { return Math.max(px, K.min.text / V.cssScale).toFixed(1) + 'px system-ui, sans-serif'; };
 
@@ -33,7 +33,7 @@
     stage.style.height = Math.floor(V.H * V.cssScale) + 'px';
     const q = gfx.quality.stufe(), dpr = Math.min(window.devicePixelRatio || 1, q.dichte, q.punkte / V.cssScale);
     cv.width = Math.round(W * V.cssScale * dpr); cv.height = Math.round(V.H * V.cssScale * dpr);
-    V.scale = cv.width / W;
+    V.scale = cv.width / W; leer = '';
     let d = 2;
     bl.forEach(function (b) { b.c.width = Math.max(2, cv.width / d | 0); b.c.height = Math.max(2, cv.height / d | 0); d *= 2; });
     FX.view(W, V.H);
@@ -99,17 +99,18 @@
 
   /* Schadenszahlen (klein, halb durchsichtig) und Meldungen. Fundmeldungen stehen als Zeilen am linken unteren Rand über den
      gesammelten Upgrades statt am Schiff; die neueste unten, höchstens vier. */
-  function drawTexts(c, t) {
+  function drawTexts(c, t, gross) {   // gross = nur die großen Zahlen; sie kommen nach den eigenen Effekten, damit Feuer sie nicht überdeckt
     const S = SP.game.S; let row = 0;
+    c.globalCompositeOperation = 'source-over';
     c.textAlign = 'left'; c.font = '600 ' + type(11);
-    for (let i = S.texts.length - 1; i >= 0 && row < 4; i--) {
+    if (!gross) for (let i = S.texts.length - 1; i >= 0 && row < 4; i--) {
       const x = S.texts[i];
       if (x.big !== 'fund') continue;
       c.globalAlpha = 0.85 * Math.min(1, x.life * 3); c.fillStyle = x.color; c.fillText(x.txt, 12, V.H - V.bot - 20 - 14 * row++);
     }
     c.textAlign = 'center';
     for (const x of S.texts) {
-      if (x.big === 'fund') continue;
+      if (x.big === 'fund' || !x.big === !!gross) continue;
       const a = Math.min(1, x.life * 3);
       c.fillStyle = x.color;
       if (x.big === 2) {   // Krit: springt auf und schrumpft, dunkle Kontur
@@ -127,8 +128,8 @@
     c.globalAlpha = p.skill === 'phase' ? 0.4 : (p.inv > 0 && (t * 30 | 0) % 2 ? 0.5 : 1);
     gfx.drawShip(c, S.shipId, p.x, p.y, m || KS, t, p.bank); c.globalAlpha = 1;
   }
-  /* Das eigene Schiff vor allen Effekten (SP.GLANZ): In der Leuchtschicht wird sein Umriss ausgespart, ohne WebGL wird es noch
-     einmal gezeichnet; der Bloom ist dort schwächer. Beim Auslösen einer Superwaffe darf es kurz überstrahlen. */
+  /* Das eigene Schiff vor allen Effekten (SP.GLANZ): Licht über seinem Umriss wird abgedunkelt und es selbst noch einmal
+     gezeichnet; der Bloom ist dort schwächer. Beim Auslösen einer Superwaffe darf es kurz überstrahlen. */
   function clearHull(c, t, m) {
     m = m || KS;
     const S = SP.game.S, p = S.p, L = gfx.leucht, Q = SP.GLANZ; let k = 1;
@@ -140,13 +141,6 @@
       for (let i = 2; i < s.length; i += 2) q.lineTo(p.x + s[i] * z, p.y + s[i + 1] * z);
       q.closePath(); q.fill();
     };
-    if (L.webgl()) {
-      L.aussparen(function (q) {
-        FX.glow(q, p.x, p.y, 20 * m, '#ffffff', Q.hof * k);
-        form(q);
-      });
-      return;
-    }
     c.globalCompositeOperation = 'source-over'; FX.glow(c, p.x, p.y, 20 * m, '#03040b', Q.hof * k);
     if (p.skill !== 'phase') { c.fillStyle = '#03040b'; form(c); }
     hull(c, t, m);
@@ -156,16 +150,16 @@
   /* ---------- Rendering ---------- */
   function render() {
     const S = SP.game.S;
-    const c = ctx, p = S.p, t = S.t;
-    c.setTransform(1, 0, 0, 1, 0, 0);
-    c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
-    c.fillStyle = '#03040b'; c.fillRect(0, 0, cv.width, cv.height);
+    const p = S.p, t = S.t, c = gfx.leucht.stift(ctx);   // Zeichenstift der WebGL-Schicht, ohne WebGL ctx selbst
     const sa = Math.min(S.shake, 14) * 0.5, sx = Math.sin(t * 61) * sa, sy = Math.cos(t * 53) * sa;   // weiche Schwingung statt Zittern
     V.sx = sx; V.sy = sy;
-    c.setTransform(V.scale, 0, 0, V.scale, sx * V.scale, sy * V.scale);
+    if (c === ctx || leer !== cv.width + 'x' + cv.height) {   // unter der Schicht bleibt die Leinwand leer und wird nicht neu gezeichnet
+      ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+      ctx.fillStyle = '#03040b'; ctx.fillRect(0, 0, cv.width, cv.height);
+      ctx.setTransform(V.scale, 0, 0, V.scale, sx * V.scale, sy * V.scale); leer = c === ctx ? '' : cv.width + 'x' + cv.height;
+    }
 
     gfx.drawBg(c, t);          // Nebel + Sterne (Parallax)
-    gfx.leucht.grund();
     gfx.drawTerrain(c);
     gfx.drawRails(c, S, t);    // Spuren der Railgun, unter allen Schiffen
     FX.drawBodies(c);          // Hüllen zerstörter Gegner (js/gfx/deaths.js), unter allem Lebenden
@@ -174,7 +168,7 @@
     /* Spieler */
     if (!p.dead) {
       drawAim(c);
-      drawCharge(gfx.leucht.stift(c), t);
+      drawCharge(c, t);
       gfx.drawStoffe(c, S, t);
       hull(c, t);
       for (const w of S.wings) {
@@ -227,17 +221,17 @@
 
     /* Leuchtende Elemente additiv */
     c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
-    gfx.leucht.start(c);   // Leuchtscheiben und Funken ab hier gesammelt (js/gfx/leucht.js)
-    const licht = gfx.leucht.stift(c);   // zeichnet dieselben Formen in die Leuchtschicht
+    gfx.leucht.start(c);   // ohne WebGL: Leuchtscheiben und Funken ab hier gesammelt (js/gfx/leucht.js)
     const bq = Math.min(1, SP.GLANZ.gesamt / S.beams.length), mq = FX.muzzleShare(S.weapons, t);   // viele Mündungen teilen sich das Licht
-    for (const bm of S.beams) { bm.mq = bq; drawBeam(licht, bm, t); }
+    for (const bm of S.beams) { bm.mq = bq; drawBeam(c, bm, t); }
     if (!p.dead) for (const w of S.weapons) if (w.mz > t) FX.drawMuzzle(c, w, p.x + w.mx * KS, p.y + w.my * KS, t, mq);   // Mündungsfeuer
-    for (const b of S.pb) drawShot(licht, b, t);
+    for (const b of S.pb) drawShot(c, b, t);
     gfx.drawElements(c, S, t);   // Eis und Elektro an Gegnern, Lichtbögen
     FX.draw(c, S.eb.length, p.x, p.y);
     gfx.leucht.ende(c);
     FX.drawRings(c);
     if (!p.dead) clearHull(c, t);   // ab hier liegt nichts Eigenes mehr über dem Schiff
+    drawTexts(c, t, true);
     gfx.drawArmTells(c, t);   // Ankündigungen der Gegnerwaffen über allen Effekten
     /* Gegnergeschosse zuoberst und immer lesbar: Form und Farbe in enemy-shots.js */
     gfx.drawEnemyBeams(c, t);
@@ -255,8 +249,8 @@
     c.globalAlpha = 1;
 
     FX.drawFlash(c, cv.width, cv.height);   // Bildblitz
-    for (const x of S.texts) if (x.big && x.big !== 'fund') for (let i = -1; i < 2; i += 2) gfx.leucht.loch(x.x + i * 6, x.y - 5, 10, 0.6 * Math.min(1, x.life * 3));   // große Schadenszahlen bleiben vor Feuer lesbar
-    if (!gfx.leucht.fertig(cv, SP.save.bloom) && SP.save.bloom) bloom();
+    if (!gfx.leucht.fertig(null, SP.save.bloom) && SP.save.bloom) bloom();
+    gfx.vorrat.takt(1.5);   // Zwischenbilder kommender Gegner vorbereiten (js/gfx/vorrat.js)
   }
   /* Bloom ohne WebGL-Schicht: Szene in vier Schritten auf 1/16 verkleinern und die drei kleinen Stufen weich additiv zurücklegen (Anteile 0,5 / 0,5 / 0,45).
      Gesammelt wird von der kleinsten zur größeren Stufe; über das ganze Bild geht dadurch nur ein Zug statt drei, und die
