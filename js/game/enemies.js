@@ -256,8 +256,8 @@
     const p = G.S.p, k = Math.min(1, dt * 5);
     p.avx = (p.avx || 0) + (Math.max(-300, Math.min(300, p.vx)) - (p.avx || 0)) * k; p.avy = (p.avy || 0) + (Math.max(-300, Math.min(300, p.vy)) - (p.avy || 0)) * k;
   }
-  /* Faktor auf den Weg normaler Gegner: in der Kampagne nach der Mission, im Endlosmodus nach der Gefahr; flug am Level (Testgelände, Proben) geht vor */
-  sys.gegnerTempo = function () { return SP.ENEMY_SPEED * (G.S.endlos ? G.S.endlos.tempo : G.S.L.flug || SP.foe('flug', G.S.idx)); };
+  /* Faktor auf den Weg normaler Gegner: in der Kampagne nach der Mission, im Endlosmodus nach der Gefahr; tempo am Level (Testgelände, Proben) geht vor */
+  sys.gegnerTempo = function () { return SP.ENEMY_SPEED * (G.S.endlos ? G.S.endlos.tempo : G.S.L.tempo || SP.foe('flug', G.S.idx)); };
   function updateEnemies(real) {
     const S = G.S, p = S.p, bossAI = G.BOSS_AI, schnell = SP.ENEMY_SPEED * (S.endlos ? S.endlos.tempo : 1) - 1, flink = sys.gegnerTempo() / (1 + schnell);   // schnell: für Wächter und angesagte Stöße (Welpe, Verfolger eines Bosses, Stachel), flink: Zuschlag der Mission für alle übrigen
     trackShip(real); sys.updateSchilde(real);

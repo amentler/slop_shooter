@@ -132,7 +132,7 @@
   /* Wie gut die Gegner angreifen, je Mission (Zeile 1 = Mission 1; spätere nehmen die letzte):
        vorhalt – Anteil, mit dem gezielte Schüsse die Bewegung des Schiffs vorausnehmen (0 = zielt dorthin, wo es ist)
        zielt   – Anteil der sonst senkrechten Schüsse (Jäger, Querläufer), die auf das Schiff gehen, höchstens schraeg nach außen
-       flug    – Faktor auf ENEMY_SPEED: wie schnell normale Gegner fliegen (ab Mission 7 noch 1, bis die Kampagne umgebaut ist; flug am Level geht vor; nicht Wächter und Bosse; im Endlosmodus gilt stattdessen das Tempo seines Plans)
+       flug    – Faktor auf ENEMY_SPEED: wie schnell normale Gegner fliegen (ab Mission 7 noch 1, bis die Kampagne umgebaut ist; tempo am Level geht vor; nicht Wächter und Bosse; im Endlosmodus gilt stattdessen das Tempo seines Plans)
        faecher – Geschosse im Fächer von Panzer und Bollwerk, Abstand luecke (Bogenmaß): bei gerader Zahl liegt eine Lücke in der Mitte
        tempo   – Faktor auf ENEMY_SHOT_SPEED für Geschosse ab dem Grundtempo langsam (Flächenmuster bleiben langsam); takt – Faktor auf die Schusspausen gewöhnlicher Gegner */
   SP.FOE = { vorhalt: [0, 0.2, 0.45, 0.6, 0.7, 0.8, 0.85], zielt: [0, 0.15, 0.35, 0.45, 0.55, 0.65, 0.7], faecher: [3, 3, 3, 4, 5, 5], luecke: 0.24, langsam: 130, tempo: [1, 1.07, 1.09, 1.1, 1.12, 1.14], takt: [1, 0.95, 0.9, 0.85, 0.8, 0.78, 0.75], flug: [1.05, 1.08, 1.09, 1.1, 1.1, 1.11, 1],

@@ -6,7 +6,7 @@
   /* Die Mission, die G.start fliegt: mit einem Leihflugzeug dessen eigene Etappe, sonst SP.LEVELS[idx] */
   SP.karte = function (idx) {
     const e = mit(SP.save.ship);
-    return e ? Object.assign({}, SP.LEVELS[e.m], { stages: undefined, terrain: [], einfluege: [], flug: 1 }, e.karte) : SP.LEVELS[idx];
+    return e ? Object.assign({}, SP.LEVELS[e.m], { stages: undefined, terrain: [], einfluege: [], tempo: 1 }, e.karte) : SP.LEVELS[idx];
   };
   /* Welche Schiffe ein Stand haben darf: alle käuflichen, ein Leihflugzeug nur im Wegwerf-Stand des Prüfstands */
   SP.schiffIds = function (aktiv) { const e = SP.saveReadonly && mit(aktiv); return Object.keys(SP.SHIPS).concat(e ? [aktiv] : []); };

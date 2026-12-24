@@ -29,7 +29,7 @@
   SP.SCHLEICH = {
     id: 'schleich', name: 'Schlafende Riesen', tint: '#58d6ea', still: true, idx: 2,
     desc: 'Etwas Großes zieht durch die Dunkelheit. Es hat noch niemandem etwas getan.',
-    hpMul: 1.7, dmgMul: 3.1, creditMul: 11.4, reward: 10800, first: 13500, muenze: 500, flug: 1, waves: [], terrain: [],
+    hpMul: 1.7, dmgMul: 3.1, creditMul: 11.4, reward: 10800, first: 13500, muenze: 500, tempo: 1, waves: [], terrain: [],
     herde: [
       /* Ein Schläfer allein; Glimmer ziehen hindurch, und er macht ihnen Platz */
       [0.5, 'schlaefer', 0.5, -70, 0, 40], [2.5, 'glimmer', [[0, 0.15, 1.05], [2.5, 0.42, 0.62], [5, 0.5, 0.3], [6.5, 0.5, 0.2], [10, 0.4, -0.1]]],
