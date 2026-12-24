@@ -246,15 +246,19 @@
 
   /* ---------- Waffe ---------- */
   /* Übernimmt geänderte Schiffswerte (eingesammelte Upgrades, Testwaffen) in die laufende Mission. */
+  const LAUFEND = ['fireT', 'on', 'ready', 'flashT', 'flashA', 'salvoN', 'salvoT', 'burstT', 'sogT', 'sogD', 'sogX', 'sogY'];   // auch begonnene Entladungen
   function refreshStats() {
     const S = G.S;
     const p = S.p, old = S.weapons;
     S.st = SP.verstaerkt(SP.shipStats(S.shipId, S.test ? S.extra : null), S.hilfe, S.idx);
     S.weapons = S.test ? SP.loadout(sys.testKeys(), S.st, sys.testCoKey(), null, S.shipId, true) : SP.shipLoadout(S.st);
-    S.weapons.forEach(function (w) {
-      const o = old.filter(function (x) { return x.key === w.key && !x.aim === !w.aim; })[0];
-      if (o) { w.fireT = o.fireT; w.on = o.on; }
-    });
+    /* Zustand mitnehmen: jedes alte Exemplar genau einmal, zuerst das vom selben Platz */
+    const frei = old.slice(), nimm = function (w, platz) {
+      const i = frei.findIndex(function (x) { return x.key === w.key && !x.aim === !w.aim && (!platz || x.mi === w.mi); });
+      if (i >= 0) { const o = frei.splice(i, 1)[0]; LAUFEND.forEach(function (k) { if (o[k] !== undefined) w[k] = o[k]; }); }
+      return i >= 0;
+    };
+    S.weapons.filter(function (w) { return !nimm(w, true); }).forEach(function (w) { nimm(w, false); });
     S.crit = S.st.crit; S.maxShield = S.st.shield; p.cdMax = S.st.cd; p.cd = Math.min(p.cd, p.cdMax);
     S.beams.length = 0; sys.weaponButtons();
   }
