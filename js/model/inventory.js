@@ -215,6 +215,9 @@
     const before = consume([ka, kb]);
     return refill(before, SP.invAdd(id, lvl, 1));
   };
+  /* Aus den Exemplaren keys (Schlüssel, auch mehrfach) wird eine Waffe id der Stufe lvl: Verbrauch, Upgrades und Fassung wie bei
+     der Fusion. Was dazugekauft wurde, hat der Aufrufer bezahlt (SP.act.craft). */
+  SP.mixFrom = function (keys, id, lvl) { const before = consume(keys); return refill(before, SP.invAdd(id, lvl, 1)); };
   /* Fusionswaffe wieder in ihre beiden Zutaten (gleiche Stufe) zerlegen. */
   SP.unfuse = function (k) {
     const p = SP.parseKey(k), rs = p ? SP.fusionRoutes(p.id) : [];
