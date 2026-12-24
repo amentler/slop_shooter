@@ -31,7 +31,7 @@
     if (w.wave) { w.flip = !w.flip; f.sway = w.flip ? 1 : -1; }
     if (w.fern) {   // Fernbeben: am i-t-nächsten Gegner; ohne Ziel ein Stück voraus
       const l = [];
-      for (const e of S.enemies) { if (e.dead || e.y < 0) continue; const dx = e.x - f.x, dy = e.y - f.y, d = dx * dx + dy * dy; if (d < Q.fern * Q.fern) l.push([d, e]); }
+      for (const e of S.enemies) { if (e.dead || e.y < 0) continue; const dx = e.x - f.x, dy = e.y - f.y, d = dx * dx + dy * dy; if (d < Q.fern * Q.fern) l.push([sys.zielRang(e, d), e]); }
       l.sort(function (u, v) { return u[0] - v[0]; });
       const e = l.length ? l[f.i % l.length][1] : null;
       if (e) { S.funken = S.funken || []; f.x = e.x; f.y = e.y; } else { f.x += Math.cos(f.a) * 180; f.y += Math.sin(f.a) * 180; }

@@ -419,6 +419,21 @@ Stand 23.12.2026. Vorgabe des Auftraggebers: Gegner und Endgegner sollen sich de
 
 ### 8.2 Bosse
 
+Signaturwaffen (`js/data/signatur.js`, Angriff `js/game/signatur.js`, Beute `js/model/signatur.js`). Sie stehen in `SP.ARMS.boss` an erster Stelle; `e.arms` der Boss-KI enthält nur die übrigen, `e.sig` die Signaturwaffe.
+
+| Boss | Waffe | Bausteine | Angriff ab Phase 2 (Vorform in Phase 1) |
+|---|---|---|---|
+| Goliath | Schmiedeschlag | Schnellfeuer, Streulauf, Feuer, Stoßwelle | drei Feuerwellen nebeneinander, nacheinander (eine) |
+| Hydra | Hydrabiss | Energieblase, Pendellauf, Suchdrohnen, Elektro | drei suchende Kugeln, durch Blitze verbunden (zwei ohne Blitz) |
+| Leviathan | Tiefenecho | Pendellauf, Energiestrahl, Elektro, Stoßwelle | schwenkender Strahl, unter dem zwei Ringwellen aufbrechen (eine Ringwelle) |
+| Arachne | Spinnennetz | Scharfschützengewehr, Streulauf, Laser, Elektro | drei Bahnen zugleich, danach Blitzfäden dazwischen (eine Bahn) |
+| Matriarchin | Glutbrut | Energieblase, Feuer, Suchdrohnen, Stoßwelle | vier suchende Samen, die als Ringe platzen (zwei) |
+| Erebos | Schwarze Sonne | Laser, Energieblase, Feuer, Kanone, Stoßwelle | eine große Kugel, platzt als Druckwelle mit fünf Splittern (kleiner, ohne Splitter) |
+| Narziss | Kaleidoskop | Streulauf, Laser, Pendellauf, Eis, Elektro | drei gemeinsam schwingende Eisstrahlen, halten fest (einer) |
+| Janus | Zwillingsgestirn | Energieblase, Pendellauf, Eis, Elektro, Stoßwelle | zwei umeinander kreisende Kugeln mit Blitz dazwischen, platzen als Ringe (ohne Blitz und Ringe) |
+| Fenris | Fenrisrudel | Schnellfeuer, Scharfschützengewehr, Feuer, Pendellauf, Suchdrohnen, Elektro | fünf Bolzen abwechselnd von links und rechts, Funken zwischen nahen (drei) |
+| Kronos | Stundenschlag | Streulauf, Laser, Pendellauf, Eis, Elektro, Stoßwelle | drei Wellen im Pendelschlag, die mittlere hält fest (eine) |
+
 | Boss | Gestalt und Farbe | Bewegung | Angriffe | Schäden | Waffen |
 |---|---|---|---|---|---|
 | Goliath | breiter Panzerkreuzer mit zwei Drehtürmen, orange | träge | Turmsalven; Breitseite, deren Lücke an dunklen Stückpforten vorher zu sehen ist; Kanone im Bug | Platte reißt ab, linker Turm brennt aus | Flak-Batterie 2, Kanone 2 |

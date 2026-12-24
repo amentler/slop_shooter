@@ -171,7 +171,7 @@ Gebaut für die Missionen 1 bis 6: Mission 1 hat eine Etappe, die Missionen 2 bi
 
 - [A] Gegner und ihre Geschosse sind 10 % schneller als bisher (Tempofaktoren 1,485 und 1,595), und es kommen 10 % mehr Gegner je Welle. Die Erträge je Mission bleiben gleich.
 - [A] Gegner sollen das Schiff treffen: Vorbereitungszeiten sind kurz. [V] Normale Schüsse 0,22–0,32 s, schwere 0,42–0,55 s, große Bossangriffe 0,6–0,8 s. Gezielte Geschosse sind ab Mission 2 weitere 7–14 % schneller.
-- [V] Ab Mission 2 zielen Gegner mit Vorhalt, ihre Fächer sind enger, und angekündigte Angriffe vom Rand und aus dem Feld (Druck, 0,6 s Ansage) verhindern Stillstehen. Ein Schütze bleibt stehen, solange sein Strahl eingerastet ist.
+- [V] Ab Mission 2 zielen Gegner mit Vorhalt, ihre Fächer sind enger, und angekündigte Angriffe vom Rand und aus dem Feld (Druck, 0,6 s Ansage) verhindern Stillstehen. [A] Geräte, die von links und rechts kommen, lassen sich abschießen. [V] Wer ein Randgeschütz vor dem Feuern zerstört, dem bleibt der Angriff erspart; Wandgeschütze stehen nur dort, wo man sie treffen kann. Ein Schütze bleibt stehen, solange sein Strahl eingerastet ist.
 - [V] Ein einzelner Treffer kostet höchstens 30 % von Hülle und Schild. Bosse halten bei passender Ausrüstung 45 bis 100 s; sehr hoher Schaden wirkt an ihnen abgeschwächt.
 
 [V] Alle Werte sind Vorschläge. Die Faktoren gelten für das Leben der normalen Gegner, für den Schaden am eigenen Schiff und für die Credits je Abschuss normaler Gegner.
@@ -200,6 +200,9 @@ Gebaut für die Missionen 1 bis 6: Mission 1 hat eine Etappe, die Missionen 2 bi
 - [V] Zwei Vorschläge aus `GEGNER.md` gelten nicht, weil sie Anforderungen widersprechen: Skills werfen Kletten nicht ab, und eine Klette legt einen Wingman nicht nur lahm, sondern zerstört ihn wie jeder andere Gegner.
 
 - [A] Gegner benutzen Waffen, die auch der Spieler benutzen kann, und lassen genau diese fallen, nicht immer in der getragenen Stufe, aber nie darüber. Gebaut: alle Bosse, Elitegegner und ein Teil der übrigen Gegner tragen eine sichtbare Spielerwaffe. [V] Bosse lassen immer zwei Waffen fallen, Elitegegner meistens, kleine Gegner selten; die Stufe hält sich an die Drop-Tabelle der Mission.
+- [A] Jeder Endboss trägt eine eigene Fusionswaffe aus mindestens vier Waffen und lässt sie nach dem Kampf fallen. [V] Bis Mission 5 aus vier, ab Mission 6 aus fünf, bei Fenris und Kronos aus sechs Bausteinen; die Namen stehen bei den Bossen. Die fünf großen gibt es nur beim Boss: nicht baubar, nicht zerlegbar, nicht weiter verschmelzbar, aber aufwertbar.
+- [V] Der Angriff damit ist selten und angekündigt, in Phase 1 als einfache Vorform, danach ganz; es gelten die Schadenswerte der Gegner, höchstens fünf Geschosse je Salve, nur ein Teil des Angriffs betäubt oder hält fest.
+- [V] Beim ersten Sieg fällt die Waffe sicher, in der höchsten Stufe der Mission und ohne Ausbau, danach mit 25 % Wahrscheinlichkeit; dazu eine weitere Bosswaffe, sonst zwei. Wer den Boss schon vor dieser Neuerung besiegt hat, bekommt sie beim nächsten Sieg. Sie ist 10–25 % stärker als die beste andere Waffe gleicher Art und heißer. Ihr Verkauf bringt höchstens etwa die Hälfte der Missionsprämie.
 - [V] Jeder Angriff mit einer Spielerwaffe kündigt sich mindestens 0,5 s vorher an; Strahlen zeigen vorher ihre Bahn.
 - [V] Elitegegner sind größer, zäher, golden umrandet und immer bewaffnet; ein bis drei je Mission.
 
@@ -609,6 +612,8 @@ Gebaut ist eine erste Fassung mit Rohstoffen, Trägern und Formgebern (oben). Mi
 - [A] Die Werkbank ist Teil des Händlers. Ein entdecktes Rezept steht dort mit seinem Preis und lässt sich direkt bauen.
 - [A] Rezepte sind unsichtbar, bis man sie von Hand gefunden oder gekauft hat.
 - [A] Der Händler führt immer zehn unbekannte Rezepte, alle zum gleichen niedrigen Preis.
+- [A] Rezepte von Waffen, die ein Gegner oder Boss trägt, führt er nie: Man findet sie im Kampf oder entdeckt sie an der Werkbank. Grundwaffen bleiben kaufbar.
+- [V] Unter „Meine Rezepte“ stehen die Signaturwaffen der Bosse, denen man begegnet ist, unbekannte als Schattenriss mit „trägt: Hydra“.
 - [A] Alle Rezepte sind nur in einem abschaltbaren Entwicklermodus sichtbar.
 - [V] Das Rezeptbuch zeigt nur Bekanntes, dazu die Zahl der gefundenen Rezepte. Eine Mustertafel mit „?"-Feldern (`CRAFTING.md`, Abschnitt 6.1) gibt es deshalb nicht.
 - [V] Bekannte Rezepte lassen sich aus dem Buch in einem Zug bauen, auch über mehrere Stufen (`WERKSTATT.md`, Abschnitt 6.2). Ausgerüstete Waffen werden dabei nicht verbraucht.

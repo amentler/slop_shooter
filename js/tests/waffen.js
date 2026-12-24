@@ -69,8 +69,9 @@
     const seen = {}, twins = [], all = Object.keys(M);
     all.forEach(function (id) { const k = JSON.stringify(Object.keys(M[id].m).sort().map(function (x) { const v = M[id].m[x]; return x + (typeof v === 'number' ? Math.round(v * 1000) / 1000 : v); }).concat(w1(id).aimR || 0)); if (seen[k]) twins.push(seen[k] + '=' + id); seen[k] = id; });
     ok('B keine zwei der ' + all.length + ' Waffen haben dasselbe Profil' + (twins.length ? ': ' + twins.join(', ') : ''), !twins.length);
+    ok('B Signaturwaffen (einzel) gibt es nur fertig', all.filter(function (id) { return M[id].einzel; }).every(function (id) { return !SP.fusionRoutes(id).length && !SP.isFind(id) && !SP.breakdown(id + ':1').unfuse && SP.baseCost(id) > 0 && all.every(function (x) { return !fo(id, x) && !fo(x, id); }); }));
     ok('B Zerlegen und Verkaufen bringen nie mehr, als der Bau gekostet hat', all.every(function (id) {
-      if (!M[id].from) return true;
+      if (!M[id].from || M[id].einzel) return true;
       const r = SP.fusionRoutes(id)[0];
       return SP.baseCost(r[0]) + SP.baseCost(r[1]) === SP.baseCost(id) && r[0] !== r[1];
     }));
@@ -121,7 +122,7 @@
       fly('flamme', function (D, S, sys) { const e = foe(S, sys, S.p.x + 40, S.p.y); for (let i = 0; i < 60; i++) D.update(1 / 60); return e.hp < e.maxhp; }));
     {
     /* ---------- Fusionen aus vier Basiswaffen ---------- */
-    const all = Object.keys(M), four = all.filter(function (id) { return M[id].from && M[id].from.length === 4; }), fo = SP.fusionOf, Q = 'streu_blase_flamme_drohne';
+    const all = Object.keys(M), four = all.filter(function (id) { return M[id].from && !M[id].einzel && M[id].from.length === 4; }), fo = SP.fusionOf, Q = 'streu_blase_flamme_drohne';
     const w4 = SP.buildWeapon(Q + ':1'), w3 = SP.buildWeapon('blase_flamme_drohne:1');
     ok('B Such-Explosivgeschosse + Streulauf = zielsuchende Raketen im Fächer', fo('blase_flamme_drohne', 'streu') === Q && w4.homing && w4.explode > 0 && w4.burn > 0 && w4.count === 3 && w4.arc > 0.2 && w4.dps > w3.dps * 1.4 && w4.dps > SP.buildWeapon('blase:1').dps && w4.dps < w3.dps * 2.2);
     ok('B dieselbe Waffe auf jedem Weg: aus jedem Dreier und dem Rest, aus zwei Zweiern', fo('streubomben', 'drohne') === Q && fo('streu_flamme_drohne', 'blase') === Q && fo('streu_blase_drohne', 'flamme') === Q && fo('explosiv', 'streu_drohne') === Q && fo('schrot', 'flamme_drohne') === Q && fo('feuersturm', 'blase_drohne') === Q);

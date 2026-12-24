@@ -1022,10 +1022,10 @@
     ok('W Zerlegen verrät die Zutaten: Rezept wird bekannt', !W_bd.known && W_bd.unfuse.length === 2 && W_bd.split === null && SP.breakdown('zielstrahl:3').split === 'zielstrahl:2' && r.ok && r.fresh && SP.knows('zielstrahl') && n('zielstrahl:1') === 0);
     s.recipes = {};
     ok('W Besitz = bekannt (gefundene Waffe)', act.collectWeapon('berststrahl', 1).ok && SP.knows('berststrahl') && !SP.knows('zielstrahl') && act.learn('zielstrahl').ok && act.learn('zielstrahl').why === 'known' && act.learn('strahl').why === 'none');
-    const oldOk = SP.importSave(JSON.stringify({ v: 3, eco: 1, credits: 5, inv: { 'zielstrahl:2': 1, 'strahl:1': 1, 'gewehr_streu_strahl:1': 1 }, slots: ['gewehr_streu_strahl:1'], recipes: { berststrahl: 1, nix: 1, pistole: 1, constructor: 1 }, offer: ['zielstrahl', 'flak', 'flak', 'nix', 7] }));
+    const oldOk = SP.importSave(JSON.stringify({ v: 3, eco: 1, credits: 5, inv: { 'zielstrahl:2': 1, 'strahl:1': 1, 'gewehr_streu_strahl:1': 1 }, slots: ['gewehr_streu_strahl:1'], recipes: { berststrahl: 1, nix: 1, pistole: 1, constructor: 1 }, offer: ['zielstrahl', 'gewehr_welle', 'gewehr_welle', 'flak', 'nix', 7] }));   // flak trägt ein Gegner: kein Angebot
     s = SP.save;
-    ok('W alter Stand kennt die Rezepte seiner Waffen; recipes und offer werden geprüft übernommen', oldOk && SP.knows('zielstrahl') && SP.knows('gewehr_streu_strahl') && SP.knows('berststrahl') && SP.knownRecipes().length === 5 && s.offer.join() === 'flak' && s.dev === false && s.v === 4 &&
-      SP.importSave(SP.exportSave()) && SP.knownRecipes().length === 5 && SP.save.offer.join() === 'flak');
+    ok('W alter Stand kennt die Rezepte seiner Waffen; recipes und offer werden geprüft übernommen', oldOk && SP.knows('zielstrahl') && SP.knows('gewehr_streu_strahl') && SP.knows('berststrahl') && SP.knownRecipes().length === 5 && s.offer.join() === 'gewehr_welle' && s.dev === false && s.v === 4 &&
+      SP.importSave(SP.exportSave()) && SP.knownRecipes().length === 5 && SP.save.offer.join() === 'gewehr_welle');
     SP.resetSave(); s = SP.save; s.credits = 4000;
     const W_pair = function (id) { return MD[id].from.length === 2; }, W_open0 = function (id) { return MD[id].from ? SP.fusionRoutes(id).some(function (r) { return r.every(W_open0); }) : MD[id].unlock === 0; };
     const of1 = SP.offer(), W_uniq = function (a) { return a.every(function (x, i) { return a.indexOf(x) === i; }); };
@@ -1037,7 +1037,7 @@
       of1.slice(1).every(function (id) { return of2.indexOf(id) >= 0; }));
     s.credits = 399; was = snap();
     ok('W Rezeptkauf scheitert ohne Credits, für Bekanntes und für nicht Angebotenes', act.buyRecipe(of2[0]).why === 'credits' && snap() === was && act.buyRecipe(of1[0]).why === 'known' && act.buyRecipe(W_other).why === 'nooffer' && act.buyRecipe('strahl').why === 'none' && snap() === was);
-s.recipes = {}; s.offer = []; SP.recipeList().slice(7).forEach(function (id) { SP.learn(id); });
+s.recipes = {}; s.offer = []; SP.recipeList().filter(function (id) { return !SP.nurBeute(id); }).slice(7).forEach(function (id) { SP.learn(id); });
     const W_few = SP.offer().length; SP.recipeList().forEach(function (id) { SP.learn(id); });
     ok('W mit 7 unbekannten zeigt das Angebot 7, mit keinem keines', W_few === 7 && SP.offer().length === 0);
     s.recipes = {}; s.inv = { 'kanone:1': 1, 'gewehr:1': 1, 'streu:1': 1, 'blase:1': 1, 'welle:2': 1 };

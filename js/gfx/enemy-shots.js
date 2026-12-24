@@ -170,11 +170,11 @@
   gfx.drawArmTells = function (c, t) {
     c = gfx.leucht.stift(c);
     c.globalCompositeOperation = 'source-over'; c.lineCap = 'butt';
-    for (const e of SP.game.S.enemies) if (!e.boss && e.arm && e.arm.k > 0 && e.y > -140) tell(c, e, t);
+    for (const e of SP.game.S.enemies) { const m = e.boss ? e.sig : e.arm; if (m && m.k > 0 && e.y > -140) tell(c, e, t, m); }
     c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
   };
-  function tell(c, e, t) {
-    const m = e.arm, z = armZ(e), x = e.x + m.mx, y = e.y + m.my;
+  function tell(c, e, t, m) {
+    const z = armZ(e) * (e.boss ? 1.8 : 1), x = e.x + m.mx, y = e.y + m.my;
     const mx = x + Math.cos(m.a) * 17 * z, my = y + Math.sin(m.a) * 17 * z, k = m.k, r = (m.kind === 'charge' ? 7 : 4) + 9 * k, ef = effectOf(m.hit), col = m.kind === 'beam' || m.kind === 'flame' ? m.w.color : FOE;   // Ankündigung: Mündung lädt auf, Funken strömen ein
     art.glow(c, mx, my, r, col, 0.9); art.glow(c, mx, my, r * 0.45, '#ffffff', k);
     if (ef) mark(c, ef, mx, my, 5 + 5 * k, m.a, t);

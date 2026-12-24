@@ -14,7 +14,7 @@
       burn: 0, burnT: 0, flash: 0, acc: 0, accT: 0, accCrit: false, rot: 0,
       phase: 1, a: 0, t1: 2, t2: 4, t3: 5, burst: 0, bt: 0 };
     if (S.L.bossDmg) S.L = Object.assign({}, S.L, { dmgMul: S.L.dmgMul * S.L.bossDmg });   // langer Kampf: eigener Schadensfaktor, solange der Boss lebt
-    S.enemies.push(e); S.boss = e; S.bossSpawned = true;
+    S.enemies.push(e); S.boss = e; S.bossSpawned = true; if (!S.test) SP.bossMerken(id, 1);
     S.banner = { txt: 'WARNUNG · ' + d.name.toUpperCase(), life: 2.6, warn: true };
     SP.audio.play('bossWarn'); SP.audio.music('boss');
   }
@@ -23,7 +23,8 @@
     const S = G.S;
     if (!S.test && !S.bossSpawned && S.qi >= S.queue.length && !sys.terrainBusy()) {
       const lastT = S.queue.length ? S.queue[S.queue.length - 1].t : 0;
-      if (S.enemies.length === 0 || S.t > lastT + 10) { if (S.L.boss) spawnBoss(); else sys.stageCheck(S.enemies.length === 0); }   // ohne Boss: Ende der Etappe (stages.js)
+      const leer = S.enemies.every(function (e) { return e.def.rand; });   // Randgeschütze halten nichts auf
+      if (leer || S.t > lastT + 10) { if (S.L.boss) spawnBoss(); else sys.stageCheck(leer); }   // ohne Boss: Ende der Etappe (stages.js)
     }
   }
 
@@ -44,7 +45,7 @@
     return true;
   }
   /* Einrichtung beim ersten Bild dieser Bossart (die Art kann im Selbsttest nachträglich wechseln). */
-  function ready(e, init) { if (e.made !== e.type) { e.made = e.type; e.arms = SP.ARMS.boss[e.type].map(sys.armOf); init(); } }
+  function ready(e, init) { if (e.made !== e.type) { e.made = e.type; e.arms = SP.ARMS.boss[e.type].slice(1).map(sys.armOf); init(); } }
   const toP = function (x, y) { return sys.leadFrom(x, y, 170, 0.5); };   // mit halbem Vorhalt (SP.FOE)
   const ease = function (v, to, k) { return v + (to - v) * Math.min(1, k); };
   const cap = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
