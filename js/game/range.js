@@ -169,7 +169,11 @@
     return c;
   }
   /* steht = das Bild bleibt ohne die Leuchtschicht stehen (Probefenster): sie wird eingebrannt */
-  function draw(steht) { if (S && cv) inside(function () { paint(steht); }); }
+  function draw(steht) {
+    if (!S || !cv) return;
+    const L = gfx.leucht, alt = L.feld; L.feld = cv;   // auch ein Standbild ohne Ausleihe zeichnet über die Schicht
+    try { inside(function () { paint(steht); }); } finally { L.feld = alt; }
+  }
   function paint(steht) {
     const u = cv.getContext('2d'), p = S.p, t = S.t, z = O.px, ox = cv.width / 2 - W / 2 * z;
     u.setTransform(1, 0, 0, 1, 0, 0); u.globalAlpha = 1; u.globalCompositeOperation = 'source-over';
