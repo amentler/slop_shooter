@@ -3,8 +3,8 @@
    Bloom und Bildblitz. Einzeln auf der 2D-Leinwand kosten dieselben Aufrufe am Handy 50 µs je Stück, und Firefox rechnet
    große Flächen auf dem Prozessor.
      gfx.leucht.stift(c)             Zeichenstift mit den Befehlen eines 2D-Kontexts (c.stift === true), der in die Schicht zeichnet. Kann
-                                     Pfade, Striche, Flächen, Verschiebung/Drehung/Streckung, drawImage und Text – aber weder
-                                     Verläufe noch clip noch Schatten: solches gehört in ein Zwischenbild. Ohne WebGL (oder wenn c nicht zur Leinwand unter der Schicht gehört, siehe buehne.js) c selbst.
+                                     Pfade, Striche, Flächen, Verschiebung/Drehung/Streckung, drawImage und Text. Verläufe, clip und
+                                     Schatten gehen nur über einen langsamen Rückfall (stift-ersatz.js) und gehören in ein Zwischenbild. Ohne WebGL (oder wenn c nicht zur Leinwand unter der Schicht gehört, siehe buehne.js) c selbst.
        stift.ton(farbe, k)           bis ton() alles um k (0..1) zu farbe hin färben
        stift.hell                    so viel Weiß mischen folgende drawImage bei (Aufblitzen)
      gfx.leucht.start(c, rauch) … ende(c)           Sammeln ohne Umweg über den Stift, für die Teilchen (Koordinaten des Spielfelds)
@@ -28,13 +28,20 @@
 
   /* ---------- Farben und Einzelbilder ---------- */
   const PACK = {}, DECK = {}, TEX = {};
-  let tn = 0;
+  const NORM = document.createElement('canvas').getContext('2d');
+  let tn = 0, pn = 0;
   function pack(col) {   // '#rrggbb' → 0xbbggrr
     let v = PACK[col];
     if (v === undefined) {
-      if (typeof col === 'string' && col.charCodeAt(0) === 104) return (PACK[col] = hsl(parseInt(col.slice(4), 10) || 0));
-      if (typeof col === 'string' && col.charCodeAt(0) === 114) { const m = col.match(/[\d.]+/g); if (m[3] !== undefined) DECK[col] = +m[3]; return (PACK[col] = m[2] << 16 | m[1] << 8 | m[0]); }   // rgb(…), rgba(…)
-      if (typeof col !== 'string' || col.length !== 7 || col.charCodeAt(0) !== 35) return 0xffffff;
+      if (typeof col !== 'string') return 0xffffff;
+      if (/^hsl\(\d+,100%,62%\)$/.test(col)) return (PACK[col] = hsl(parseInt(col.slice(4), 10)));
+      if (++pn > 6000) { for (const q in PACK) { delete PACK[q]; delete DECK[q]; } pn = 0; }
+      if (col.indexOf('rgb') === 0) { const m = col.match(/[\d.]+/g); if (m[3] !== undefined) DECK[col] = +m[3]; return (PACK[col] = m[2] << 16 | m[1] << 8 | m[0]); }   // rgb(…), rgba(…)
+      if (col.length !== 7 || col.charCodeAt(0) !== 35) {   // andere Schreibweisen übersetzt der Browser
+        NORM.fillStyle = '#ffffff'; NORM.fillStyle = col; const q = NORM.fillStyle;
+        v = q === col ? 0xffffff : pack(q); if (DECK[q] !== undefined) DECK[col] = DECK[q];
+        return (PACK[col] = v);
+      }
       const h = parseInt(col.slice(1), 16);
       v = PACK[col] = (h & 255) << 16 | (h & 0xff00) | h >> 16;
     }
@@ -99,7 +106,6 @@
         cv = document.createElement('canvas'); cv.id = 'leucht'; feld.parentNode.insertBefore(cv, feld.nextSibling);
         cv.addEventListener('webglcontextlost', function (e) { e.preventDefault(); geht = false; cv.style.display = 'none'; });
         cv.addEventListener('webglcontextrestored', bauen);
-        
       }
       g = cv.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, failIfMajorPerformanceCaveat: !L.erzwingen });
       if (!g) { cv.style.display = 'none'; return; }
@@ -215,36 +221,47 @@
   /* ---------- Zeichenstift ----------
      Punkte werden beim Anlegen des Pfads verschoben und gedreht, wie im 2D-Kontext. Flächen dürfen einspringen, aber keine Löcher haben. */
   let ma = 1, mb = 0, mc = 0, md = 1, me = 0, mf = 0, mq = 1;   // Verschiebung, Drehung, Streckung; mq = mittlerer Maßstab
-  let X = new Float64Array(4096), xn = 0, sn = 0, rn = 0, strichel = [];
-  const ST = [], RU = new Float64Array(6 * 256);   // Anfänge der Linienzüge in X; ganze Kreise: Mitte, zwei Halbmesser, Winkel
+  let X = new Float64Array(4096), xn = 0, sn = 0, rn = 0, strichel = [], R;   // R = Rückfall auf Canvas (js/gfx/stift-ersatz.js)
+  const ST = [], ZR = 7;   // Anfänge der Linienzüge in X; ganze Kreise: Mitte, zwei Halbmesser, Winkel, Drehsinn (Teil von Loch)
+  let RU = new Float64Array(ZR * 256), loch = false;
   function punkt(x, y) { if (xn + 2 > X.length) { const a = new Float64Array(X.length * 2); a.set(X); X = a; } X[xn++] = ma * x + mc * y + me; X[xn++] = mb * x + md * y + mf; }
-  function rund(x, y, rx, ry, w) {
-    if (rn >= 256) return;
-    const o = rn++ * 6, l1 = Math.sqrt(ma * ma + mb * mb), l2 = Math.sqrt(mc * mc + md * md), eben = Math.abs(l1 - l2) < 0.02 * mq;
+  function rund(x, y, rx, ry, w, gegen) {
+    if ((rn + 1) * ZR > RU.length) { const a = new Float64Array(RU.length * 2); a.set(RU); RU = a; }
+    const o = rn++ * ZR, l1 = Math.sqrt(ma * ma + mb * mb), l2 = Math.sqrt(mc * mc + md * md), eben = Math.abs(l1 - l2) < 0.02 * mq;
+    RU[o + 6] = gegen ? 1 : 0; if (gegen) loch = true;
     RU[o] = ma * x + mc * y + me; RU[o + 1] = mb * x + md * y + mf;
     if (eben) { RU[o + 2] = rx * mq; RU[o + 3] = ry * mq; RU[o + 4] = w + Math.atan2(mb, ma); }   // Spiegelung ist bei w = 0 ohne Belang
     else { RU[o + 2] = rx * l1; RU[o + 3] = ry * l2; RU[o + 4] = w + Math.atan2(mb, ma); }
   }
-  const FELDER = ['globalAlpha', 'globalCompositeOperation', 'strokeStyle', 'fillStyle', 'lineWidth', 'lineCap', 'lineJoin', 'lineDashOffset', 'font', 'textAlign', 'textBaseline'], STAPEL = [];
+  const FELDER = ['globalAlpha', 'globalCompositeOperation', 'strokeStyle', 'fillStyle', 'lineWidth', 'lineCap', 'lineJoin', 'lineDashOffset', 'font', 'textAlign', 'textBaseline', 'shadowBlur', 'shadowColor', 'shadowOffsetX', 'shadowOffsetY', 'filter', 'miterLimit'], FN = FELDER.length, STAPEL = [];
   let tief = 0;
   function mass() { mq = Math.sqrt(Math.abs(ma * md - mb * mc)); }
   const S = {
     stift: true, globalAlpha: 1, globalCompositeOperation: 'source-over', strokeStyle: '#ffffff', fillStyle: '#ffffff', lineWidth: 1, lineCap: 'butt', lineJoin: 'miter', lineDashOffset: 0, font: '12px sans-serif', textAlign: 'left', textBaseline: 'alphabetic', hell: 0,
     save: function () {
       const o = STAPEL[tief] || (STAPEL[tief] = {}); tief++;
-      for (let i = 0; i < 11; i++) o[FELDER[i]] = S[FELDER[i]];
-      o.a = ma; o.b = mb; o.c = mc; o.d = md; o.e = me; o.f = mf; o.s = strichel;
+      for (let i = 0; i < FN; i++) o[FELDER[i]] = S[FELDER[i]];
+      o.a = ma; o.b = mb; o.c = mc; o.d = md; o.e = me; o.f = mf; o.s = strichel; o.k = R.schnitt();
     },
     restore: function () {
       if (!tief) return;
       const o = STAPEL[--tief];
-      for (let i = 0; i < 11; i++) S[FELDER[i]] = o[FELDER[i]];
-      ma = o.a; mb = o.b; mc = o.c; md = o.d; me = o.e; mf = o.f; strichel = o.s; mass();
+      for (let i = 0; i < FN; i++) S[FELDER[i]] = o[FELDER[i]];
+      ma = o.a; mb = o.b; mc = o.c; md = o.d; me = o.e; mf = o.f; strichel = o.s; R.schnitt(o.k); mass();
     },
     translate: function (x, y) { me += ma * x + mc * y; mf += mb * x + md * y; },
     rotate: function (w) { const c = Math.cos(w), s = Math.sin(w), a = ma, b = mb; ma = a * c + mc * s; mb = b * c + md * s; mc = mc * c - a * s; md = md * c - b * s; },
     scale: function (x, y) { ma *= x; mb *= x; mc *= y; md *= y; mass(); },
-    beginPath: function () { xn = sn = rn = 0; },
+    transform: function (a, b, c, d, e, f) { const q = ma, r = mb, s = mc, t = md; me += q * e + s * f; mf += r * e + t * f; ma = q * a + s * b; mb = r * a + t * b; mc = q * c + s * d; md = r * c + t * d; mass(); },
+    /* Angaben wie auf der Leinwand darunter, in deren Bildpunkten */
+    setTransform: function (a, b, c, d, e, f) {
+      if (typeof a === 'object') { f = a.f; e = a.e; d = a.d; c = a.c; b = a.b; a = a.a; }
+      if (a === undefined) { a = d = 1; b = c = e = f = 0; }
+      const s = V.scale; ma = a / s; mb = b / s; mc = c / s; md = d / s; me = e / s - (V.sx || 0); mf = f / s - (V.sy || 0); mass();
+    },
+    resetTransform: function () { S.setTransform(1, 0, 0, 1, 0, 0); },
+    getTransform: function () { const s = V.scale; return new DOMMatrix([ma * s, mb * s, mc * s, md * s, (me + (V.sx || 0)) * s, (mf + (V.sy || 0)) * s]); },
+    beginPath: function () { xn = sn = rn = 0; loch = false; },
     moveTo: function (x, y) { ST[sn++] = xn; punkt(x, y); },
     lineTo: function (x, y) { if (!sn) ST[sn++] = xn; punkt(x, y); },
     closePath: function () { if (sn) { const a = ST[sn - 1], x = X[a], y = X[a + 1]; if (xn - a > 2 && (X[xn - 2] !== x || X[xn - 1] !== y)) { punkt(0, 0); X[xn - 2] = x; X[xn - 1] = y; } } },
@@ -255,30 +272,57 @@
       const m = Math.max(2, Math.min(14, Math.ceil(Math.sqrt(Math.abs(px - 2 * qx + rx) + Math.abs(py - 2 * qy + ry)) * 0.9)));
       for (let i = 1; i <= m; i++) { const u = i / m, v = 1 - u; punkt(0, 0); X[xn - 2] = v * v * px + 2 * u * v * qx + u * u * rx; X[xn - 1] = v * v * py + 2 * u * v * qy + u * u * ry; }
     },
+    bezierCurveTo: function (x1, y1, x2, y2, x, y) {
+      if (!sn) S.moveTo(x1, y1);
+      const px = X[xn - 2], py = X[xn - 1], t = function (a, b) { return [ma * a + mc * b + me, mb * a + md * b + mf]; }, p = t(x1, y1), q = t(x2, y2), r = t(x, y);
+      const m = Math.max(3, Math.min(24, Math.ceil(Math.sqrt(Math.abs(px - 2 * p[0] + q[0]) + Math.abs(py - 2 * p[1] + q[1]) + Math.abs(p[0] - 2 * q[0] + r[0]) + Math.abs(p[1] - 2 * q[1] + r[1])) * 1.3)));
+      for (let i = 1; i <= m; i++) { const u = i / m, v = 1 - u, a = v * v * v, b = 3 * v * v * u, c = 3 * v * u * u, d = u * u * u; punkt(0, 0); X[xn - 2] = a * px + b * p[0] + c * q[0] + d * r[0]; X[xn - 1] = a * py + b * p[1] + c * q[1] + d * r[1]; }
+    },
+    arcTo: function (x1, y1, x2, y2, r) {   // Ecke bei (x1, y1) mit Halbmesser r abrunden
+      if (!sn) { S.moveTo(x1, y1); return; }
+      const e = ma * md - mb * mc || 1e-9, u = X[xn - 2] - me, v = X[xn - 1] - mf, x0 = (md * u - mc * v) / e, y0 = (ma * v - mb * u) / e;
+      const a = Math.atan2(y0 - y1, x0 - x1), b = Math.atan2(y2 - y1, x2 - x1); let w = b - a; w -= Math.round(w / 6.283185307) * 6.283185307;
+      const t = Math.abs(Math.tan(w / 2)); if (!(r > 0) || t < 1e-4 || t > 1e4) { S.lineTo(x1, y1); return; }
+      const l = r / t, z = r / Math.abs(Math.sin(w / 2)), cx = x1 + Math.cos(a + w / 2) * z, cy = y1 + Math.sin(a + w / 2) * z;
+      S.lineTo(x1 + Math.cos(a) * l, y1 + Math.sin(a) * l);
+      const p = Math.atan2(y1 + Math.sin(a) * l - cy, x1 + Math.cos(a) * l - cx); let k = Math.atan2(y1 + Math.sin(b) * l - cy, x1 + Math.cos(b) * l - cx) - p; k -= Math.round(k / 6.283185307) * 6.283185307;
+      for (let i = 1; i <= 8; i++) S.lineTo(cx + Math.cos(p + k * i / 8) * r, cy + Math.sin(p + k * i / 8) * r);
+    },
+    roundRect: function (x, y, w, h, r) {
+      r = Math.min(Array.isArray(r) ? r[0] || 0 : r || 0, Math.abs(w) / 2, Math.abs(h) / 2);
+      S.moveTo(x + r, y); S.lineTo(x + w - r, y); S.arcTo(x + w, y, x + w, y + h, r); S.lineTo(x + w, y + h - r); S.arcTo(x + w, y + h, x, y + h, r);
+      S.lineTo(x + r, y + h); S.arcTo(x, y + h, x, y, r); S.lineTo(x, y + r); S.arcTo(x, y, x + w, y, r); S.closePath();
+    },
     arc: function (x, y, r, a, b, ccw) {
       let w = b - a;
-      if (Math.abs(w) > 6.28) { rund(x, y, r, r, 0); return; }
+      if (Math.abs(w) > 6.28) { rund(x, y, r, r, 0, ccw); return; }
       if (!ccw && w < 0) w += Math.PI * 2; else if (ccw && w > 0) w -= Math.PI * 2;
       const m = Math.max(2, Math.ceil(Math.abs(w) * Math.sqrt(r * mq + 1)));
       if (!sn) ST[sn++] = xn;
       for (let i = 0; i <= m; i++) punkt(x + Math.cos(a + w * i / m) * r, y + Math.sin(a + w * i / m) * r);
     },
-    ellipse: function (x, y, rx, ry, w) { rund(x, y, rx, ry, w); },
+    ellipse: function (x, y, rx, ry, w, a, b, ccw) {
+      if (b === undefined || Math.abs(b - a) > 6.28) { rund(x, y, rx, ry, w, ccw); return; }
+      const k = [ma, mb, mc, md, me, mf]; S.translate(x, y); S.rotate(w); S.scale(rx, ry); S.arc(0, 0, 1, a, b, ccw);
+      ma = k[0]; mb = k[1]; mc = k[2]; md = k[3]; me = k[4]; mf = k[5]; mass();
+    },
     setLineDash: function (d) { strichel = d; },
     getLineDash: function () { return strichel; },
     fillRect: function (x, y, w, h) { S.beginPath(); S.rect(x, y, w, h); S.fill(); },
     strokeRect: function (x, y, w, h) { S.beginPath(); S.rect(x, y, w, h); S.stroke(); },
-    fill: function () {
-      const d = deckt();
+    fill: function (regel) {
+      const d = deckt(), wie = R.fremd(S.fillStyle) || (regel === 'evenodd' ? regel : loch && rn + sn > 1 ? 'Fläche mit Loch' : '');
+      if (wie) { R.flaeche(wie, regel); return; }
       if (typeof S.fillStyle !== 'string') { muster(S.fillStyle, d); return; }
       const k = farbe(S.fillStyle, S.globalAlpha);
       for (let i = 0; i < sn; i++) { const e = i + 1 < sn ? ST[i + 1] : xn; if (e - ST[i] > 4) flaeche(ST[i], e, k, d); }
       for (let i = 0; i < rn; i++) {
-        const o = i * 6, u = RU[o + 2], v = RU[o + 3], g1 = 1 / T.s, cs = Math.cos(RU[o + 4]), sw = Math.sin(RU[o + 4]), a = u + g1, b = v + g1, r = Math.min(u, v), q = 1 + g1 / r;
+        const o = i * ZR, u = RU[o + 2], v = RU[o + 3], g1 = 1 / T.s, cs = Math.cos(RU[o + 4]), sw = Math.sin(RU[o + 4]), a = u + g1, b = v + g1, r = Math.min(u, v), q = 1 + g1 / r;
         vier(RU[o], RU[o + 1], cs * a, sw * a, -sw * b, cs * b, q, q, k, 3 + d, r * T.s);
       }
     },
     stroke: function () {
+      const wie = R.fremd(S.strokeStyle); if (wie || typeof S.strokeStyle !== 'string') { R.strich(wie || 'Muster als Strich'); return; }
       const k = farbe(S.strokeStyle, S.globalAlpha), d = deckt(), b = S.lineWidth * mq;
       for (let j = 0; j < sn; j++) {
         const a = ST[j], e = j + 1 < sn ? ST[j + 1] : xn;
@@ -288,7 +332,7 @@
         }
       }
       for (let i = 0; i < rn; i++) {
-        const o = i * 6, u = RU[o + 2] * T.s, v = RU[o + 3] * T.s;
+        const o = i * ZR, u = RU[o + 2] * T.s, v = RU[o + 3] * T.s;
         let h = b * T.s / 2, f = k; if (h < 0.5) { f = (k & 0xffffff | (k >>> 24) * h * 2 << 24) >>> 0; h = 0.5; }
         const m = u + h + 1, w = v + h + 1, t = Math.min(0.85, h / 1000);
         if (Math.abs(u - v) < 0.3) vier(RU[o], RU[o + 1], m / T.s, 0, 0, m / T.s, m, m, f, 2 + d + t, u);
@@ -297,12 +341,14 @@
     },
     /* wie im 2D-Kontext: (bild, x, y) · (bild, x, y, w, h) · (bild, sx, sy, sw, sh, x, y, w, h) */
     drawImage: function (img, a, b, c, d, x, y, w, h) {
-      const z = lage(img); if (!z) return;
       if (y === undefined) { x = a; y = b; w = c === undefined ? img.width : c; h = c === undefined ? img.height : d; a = b = 0; c = img.width; d = img.height; }
+      const wie = R.fremd(); if (wie) { R.bild(wie, arguments, [x, y, w, h]); return; }
+      const z = lage(img); if (!z) return;
       bild(z, a, b, c, d, ma * x + mc * y + me, mb * x + md * y + mf, ma * w, mb * w, mc * h, md * h, S.hell);
     },
     /* Teil s = { n: Leinwand, hw, hh } um (x, y), gedreht um rot, gestreckt um sx, sy; fl = Aufblitzen (art.put). */
     teil: function (s, x, y, rot, sx, sy, fl) {
+      const wie = R.fremd(); if (wie) { R.teil(wie, s, x, y, rot, sx, sy); return; }
       const z = lage(s.n), cs = rot ? Math.cos(rot) : 1, sw = rot ? Math.sin(rot) : 0, u = 2 * s.hw * sx, v = 2 * s.hh * sy;
       const ax = (ma * cs + mc * sw) * u, ay = (mb * cs + md * sw) * u, bx = (mc * cs - ma * sw) * v, by = (md * cs - mb * sw) * v;
       bild(z, 0, 0, s.n.width, s.n.height, ma * x + mc * y + me - (ax + bx) / 2, mb * x + md * y + mf - (ay + by) / 2, ax, ay, bx, by, fl);
@@ -321,7 +367,9 @@
     eck(q, x, y, u, v, k, art, m); eck(q + 7, x + ax, y + ay, uu, v, k, art, m); eck(q + 14, x + bx, y + by, u, vv, k, art, m); eck(q + 21, x + ax + bx, y + ay + by, uu, vv, k, art, m);
   }
   function muster(p, d) {   // Fläche mit Kachelmuster (CanvasPattern mit Feld bild = Leinwand, 96 × 96), nur Vierecke, nur verschoben
-    const z = p && p.bild && lage(p.bild); if (!z) return;
+    let eben = !rn && Math.abs(mb) + Math.abs(mc) + Math.abs(ma - 1) + Math.abs(md - 1) < 1e-6; for (let i = 0; eben && i < sn; i++) { const m = (i + 1 < sn ? ST[i + 1] : xn) - ST[i]; eben = m === 8 || m === 10; }
+    if (!eben) { R.flaeche('Muster auf anderer Fläche als Viereck'); return; }
+    const z = p.bild && lage(p.bild); if (!z) return;
     const k = (z.x / 16 | z.y / 16 << 8 | (Math.min(1, S.globalAlpha) * 255 + 0.5 | 0) << 24) >>> 0;
     for (let i = 0; i < sn; i++) {
       const a = ST[i], q = platzFuer(), f = function (o, j) { eck(o, X[a + j], X[a + j + 1], X[a + j] - me, X[a + j + 1] - mf, k, 6 + d, 0); };
@@ -385,6 +433,7 @@
     return (b.z[key] = { c: c, p: p, w: c.width / g1, h: c.height / g1 });
   }
   function schrift(t, x, y, rand) {
+    const wie = !nurLaden && (R.fremd(rand ? S.strokeStyle : S.fillStyle) || (typeof (rand ? S.strokeStyle : S.fillStyle) !== 'string' ? 'Muster als Schriftfarbe' : '')); if (wie) { R.text(wie, t, x, y, rand); return; }
     const o = schriftart(), px = o.px, b = o.b, g1 = [16, 24, 36, 54, 80].find(function (v) { return v >= px * mq * T.s * 0.9; }) || 80, lw = rand ? Math.max(0.02, Math.round(S.lineWidth / px * 25) / 25) : 0;
     if (S.textAlign === 'center') x -= weite(o, t) / 2; else if (S.textAlign === 'right' || S.textAlign === 'end') x -= weite(o, t);
     if (S.textBaseline === 'middle') y += b.mitte * px;
@@ -400,17 +449,35 @@
     if (!geht) return; groesse();
     const alt = S.font, lw = S.lineWidth; S.font = font; S.lineWidth = rand || 1; ma = md = mq = 1; nurLaden = true; schrift(t, 0, 0, !!rand); nurLaden = false; S.font = alt; S.lineWidth = lw;
   };
+  /* Rückfall: fertiges Bild q an diese Stelle der Reihenfolge setzen; misch = Mischart wie im 2D-Kontext */
+  R = gfx.stiftErsatz(S, {
+    pfad: function () { return { X: X, xn: xn, ST: ST, sn: sn, RU: RU, rn: rn }; },
+    lage: function () { return [ma, mb, mc, md, me, mf]; }, mass: function () { return T.s; }, feld: function () { return [W, V.H, V.scale]; }, scheibe: L.bild,
+    einfuegen: function (q, x, y, w, h, misch) {
+      schub();
+      if (!T.hilf) T.hilf = textur(); else { g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_2D, T.hilf); }
+      g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, q);
+      const o = platzFuer(), k = 0xffffffff, art = misch === 'lighter' ? 4 : 12;
+      eck(o, x, y, 0, 0, k, art, 0); eck(o + 7, x + w, y, 1, 0, k, art, 0); eck(o + 14, x, y + h, 0, 1, k, art, 0); eck(o + 21, x + w, y + h, 1, 1, k, art, 0);
+      schub(T.hilf, misch);
+    }
+  });
+  L.pruefstift = null;   // gesetzt: stift() liefert ihn statt des eigenen (js/tests/stift.js)
+  L.probe = function () { return gfx.stiftErsatz.probe(S); };
   L.stift = function (c) {
     if (c.stift) return c;
+    if (L.pruefstift) return L.pruefstift;
     if (geht === null) bauen();
     if (!geht || (L.feld ? c.canvas !== L.feld : c.canvas.id !== 'cv')) return c;
     groesse();
-    ma = md = mq = 1; mb = mc = me = mf = 0; tief = 0; strichel = []; tonK = 0; S.hell = 0; S.lineDashOffset = 0;
+    ma = md = mq = 1; mb = mc = me = mf = 0; tief = 0; strichel = []; tonK = 0; S.hell = 0; S.lineDashOffset = 0; R.neu();
     S.globalCompositeOperation = 'source-over'; S.globalAlpha = 1; S.lineWidth = 1; S.textAlign = 'left'; S.textBaseline = 'alphabetic';
     return S;
   };
   /* Leuchtscheibe an der Stelle des Stifts (FX.glow) */
-  S.schein = function (x, y, r, col, a) { if (tonK) { const k = farbe(col, 1) & 0xffffff; col = '#' + ('00000' + ((k & 255) << 16 | k & 0xff00 | k >> 16).toString(16)).slice(-6); } L.scheibe(ma * x + mc * y + me, mb * x + md * y + mf, r * mq, col, a, S.globalCompositeOperation !== 'lighter'); };
+  S.schein = function (x, y, r, col, a) {
+    const wie = R.fremd(); if (wie) { R.schein(wie, x, y, r, col, a); return; }
+    if (tonK) { const k = farbe(col, 1) & 0xffffff; col = '#' + ('00000' + ((k & 255) << 16 | k & 0xff00 | k >> 16).toString(16)).slice(-6); } L.scheibe(ma * x + mc * y + me, mb * x + md * y + mf, r * mq, col, a, S.globalCompositeOperation !== 'lighter'); };
 
   /* ---------- Schicht zeichnen ---------- */
   function groesse() {
@@ -427,18 +494,18 @@
   function feldTeil(v, d) { return Math.round(v * Math.min(2, V.scale) / d); }   // Bloom-Stufen: 1/4, 1/8, 1/16 des Bildes, höchstens von 2 Bildpunkten je Einheit
   function voll(z) { if (z) { g.bindFramebuffer(g.FRAMEBUFFER, z.f); g.viewport(0, 0, z.w, z.h); } else { g.bindFramebuffer(g.FRAMEBUFFER, null); g.viewport(0, 0, T.w, T.h); } g.drawArrays(g.TRIANGLE_STRIP, 0, 4); }
   function tex(i, t) { g.activeTexture(g.TEXTURE0 + i); g.bindTexture(g.TEXTURE_2D, t); }
-  function schub() {   // gesammelte Stücke in die Schicht zeichnen
+  function schub(t, misch) {   // gesammelte Stücke in die Schicht zeichnen
     const z0 = T.ziel[0];
     g.bindFramebuffer(g.FRAMEBUFFER, z0.f); g.viewport(0, 0, z0.w, z0.h);
     if (frisch) { g.clear(g.COLOR_BUFFER_BIT); frisch = false; }
     if (!n) return;
     g.useProgram(P.s.pr); g.uniform4f(P.s.m, 2 / W, -2 / V.H, 2 * (V.sx || 0) / W - 1, 1 - 2 * (V.sy || 0) / V.H); g.uniform2f(P.s.s, 1 / A.w, 1 / A.h);
-    tex(0, T.atlas);
+    tex(0, t || T.atlas);
     g.bindBuffer(g.ARRAY_BUFFER, vb); g.bufferSubData(g.ARRAY_BUFFER, 0, F.subarray(0, n * Z * 4));
     for (let i = 0; i < 4; i++) g.enableVertexAttribArray(i);
     g.vertexAttribPointer(0, 2, g.FLOAT, false, 28, 0); g.vertexAttribPointer(1, 2, g.FLOAT, false, 28, 8);
     g.vertexAttribPointer(2, 4, g.UNSIGNED_BYTE, true, 28, 16); g.vertexAttribPointer(3, 2, g.FLOAT, false, 28, 20);
-    g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA);
+    g.enable(g.BLEND); g.blendFunc(misch === 'destination-out' ? g.ZERO : misch === 'multiply' ? g.DST_COLOR : g.ONE, misch === 'screen' ? g.ONE_MINUS_SRC_COLOR : g.ONE_MINUS_SRC_ALPHA);
     g.drawElements(g.TRIANGLES, n * 6, g.UNSIGNED_SHORT, 0);
     g.disable(g.BLEND);
     for (let i = 1; i < 4; i++) g.disableVertexAttribArray(i);
