@@ -65,6 +65,8 @@ Bis der Bauplan (Abschnitt 1) kommt, gilt `js/model/catalog.js`:
 - **Wachstum mit der Stufe** (`SP.WUCHS`), neben dem Schaden; das Waffenblatt nennt es vor dem Aufwerten („Nächste Stufe: +1 Sprung“, `SP.levelGain`). Leitlinie: Hohe Stufen
   dürfen übertrieben sein, gedeckelt wird das Gezeichnete, nicht die Wirkung. Mehr Wirkung gegen Gruppen, nicht mehr Schaden am einzelnen Ziel. Gegner bleiben unverändert.
   - Reichweite: Flammen auf Stufe 10 +80 %, Stoßwellen +40 %, gleichmäßig je Stufe, zusammen höchstens 540 Einheiten. Aufladende: der größere Wert aus Stufe und Ausbaustufe.
+  - Feuerzungen (`SP.FLAMME`): Jede Flammenwaffe wirft sechs Reihen je Sekunde aus ein bis sieben großen, gestreckten Zungen; ihre Zahl folgt aus Öffnung mal Reichweite. Schaden und
+    Hitze je Sekunde sind gleichmäßig darauf verteilt, der Balken „Tempo“ zeigt weiter die Salvenfolge (`w.folge`). Auf Stufe 10 ist auch der einfache Flammenwerfer eine breite Wand.
   - Blitzkette: Stufe 10 macht 8 Sprünge (9 bei zwei Sprüngen auf Stufe 1), jeder Gegner höchstens einmal. Erster Sprung 60 % des Treffers, danach je Sprung × 0,82, der neunte
     rund 12 %. Lähmen springt nicht mit. Die Bögen erscheinen nacheinander, höchstens 40 zugleich.
   - Rückstoß (`SP.STOSS.stoss`): kleine Gegner 80 px weg vom Ursprung der Welle, je Stufe 9 % mehr, Schockwellen das 1,4- bis 1,8-Fache, Ringwellen 60 %; mittlere und Elite die

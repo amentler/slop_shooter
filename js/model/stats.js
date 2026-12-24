@@ -82,7 +82,7 @@
     const X = SP.WUCHS, stufe = (p.lvl - 1) / (SP.WEAPON_MAX_LVL - 1), weit = form === 'flame' ? SP.flameReach(w) : form === 'front' ? w.reach : 0;
     const mal = weit ? 1 + (Math.max(1, Math.min(form === 'flame' ? X.flamme : X.front, X.deckel / weit)) - 1) * stufe : 1;
     if (!m.charge && form === 'front') w.reach *= mal;
-    if (form === 'flame') w.size *= 1 + (mal - 1) * 0.5;   // länger, nicht dünner
+    if (form === 'flame') w.size *= mal;   // länger, nicht dünner
     if (w.chain) w.chain = Math.round(w.chain + (Math.max(w.chain, Math.min(X.ketteMax, X.kette + w.chain - 1)) - w.chain) * stufe);
     w.wave = m.wave || 0; w.rocket = !!m.rocket; w.homing = (form === 'bullet' || form === 'orb') && !!m.homing;
     if (m.homing && !w.homing) w.aim = true;   // Strahlen und Flammen richten sich selbst aus
@@ -132,6 +132,12 @@
     w.stoss = form === 'front' || w.ring ? Math.min(SP.STOSS.stoss.max, SP.STOSS.stoss.px * (1 + SP.STOSS.stoss.stufe * (p.lvl - 1)) * (form === 'front' ? 1 : SP.STOSS.stoss.ring) * (w.charge ? SP.STOSS.stoss.lade[w.tier - 1] : 1)) : 0;
     if (w.rail) w.burst = 0;
     w.shown = Math.min(w.count, w.charge && !(w.homing && w.explode > 0) ? Math.max(SP.SALVE.draw, 1 + (m.count || 0)) : SP.SALVE.draw);   // so viele Geschosse fliegen wirklich (Bündel)
+    if (form === 'flame') {
+      const Y = SP.FLAMME, q = w.rate / Y.takt;
+      w.arc = Math.max(w.arc, (Y.breit[0] + (Y.breit[1] - Y.breit[0]) * stufe) * (w.tg.gewehr ? Y.eng : 1));
+      if (!w.charge) { w.folge = w.rate; w.rate = Y.takt; w.dmg *= q; w.heatShot *= q; }
+      w.shown = Math.max(1, Math.min(Y.max, Math.round(w.arc * SP.flameReach(w) / Y.je)));
+    }
     if (form === 'front') w.shown = Math.min(w.count, w.fern && w.charge ? SP.SALVE.draw : SP.STOSS.wellen);
     if (w.charge) w.heatShot = Math.min(w.heatShot, SP.HEAT_LADUNG / (w.count * w.salvo));   // eine Ladung allein überhitzt nie, sonst bräche sie mitten im Schuss ab
     w.heat = w.heatShot * w.rate * w.count * w.salvo;

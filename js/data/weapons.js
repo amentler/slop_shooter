@@ -284,6 +284,11 @@
   /* Wachstum mit der Waffenstufe, linear bis Stufe 10. flamme, front = Reichweite dort im Verhältnis zu Stufe 1; deckel = weiter (in
      Spieleinheiten) trägt das Wachstum nicht. Aufladende Waffen wachsen schon mit ihrer Ausbaustufe: Dort gilt der größere Wert, nicht beide.
      kette = so viele Sprünge macht ein Kettenblitz auf Stufe 10 (je Sprung mehr auf Stufe 1 einer mehr, höchstens ketteMax). */
+  /* Flammen fliegen als Feuerzungen: takt-mal je Sekunde eine Reihe, der Schaden je Sekunde und die Hitze verteilen sich gleichmäßig darauf
+     (auch bei Waffen, deren Salven mit der Stufe seltener werden). breit = Öffnung (Bogenmaß) einer Flamme ohne Fächer auf Stufe 1 und 10, eng = Anteil
+     davon mit Scharfschützengewehr; je = eine Zunge je so viel Breite am Ende der Flamme, höchstens max. Jede zweite Reihe fliegt um eine halbe
+     Lücke versetzt. */
+  SP.FLAMME = { takt: 6, breit: [0.08, 0.62], eng: 0.25, je: 58, max: 7 };
   SP.FLAMME_BREMSE = 1.6;   // je Sekunde verliert eine Flamme diesen Anteil ihres Tempos
   SP.WUCHS = { flamme: 1.8, front: 1.4, deckel: 540, kette: 8, ketteMax: 9 };
   SP.STOSS = { reach: 270, rand: 0.6, folge: 0.13, wellen: 5, pendel: 0.5, glut: 0.9, fern: 430, max: 40,

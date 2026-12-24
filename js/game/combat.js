@@ -332,9 +332,10 @@
     if (w.charge) { w.flashT = 0.22; w.flashA = a0; S.shake = Math.max(S.shake, 3); }
     SP.audio.shot(w);
     FX.muzzle(w, mx, my, a0, S.t);   // a0 = tatsächlicher Schusswinkel (Platzrichtung, Scharfschützengewehr, Co-Pilot)
+    const flame = w.form === 'flame', reihe = flame ? ((w.reihe = !w.reihe) ? 0.25 : 0.75) : 0;
     for (let i = 0; i < n; i++) {
-      const a = a0 + (n > 1 ? (i / (n - 1) - 0.5) * w.arc : 0) + rand(-w.jitter, w.jitter);
-      const flame = w.form === 'flame', load = bundle(i, n, w.count);
+      const a = a0 + (flame ? ((i + reihe) / n - 0.5) * w.arc * (w.count > 1 ? 1.4 : 1) : n > 1 ? (i / (n - 1) - 0.5) * w.arc : 0) + rand(-w.jitter, w.jitter) * (flame ? 0.4 : 1);
+      const load = flame ? w.count / n : bundle(i, n, w.count);
       const sp = w.speed * (flame ? (w.charge ? rand(0.45, 1.15) : rand(0.8, 1.1)) : 1);   // Feuerstoß der Kanone: weit auseinandergezogen
       const life = flame ? 0.55 * w.range * rand(0.85, 1.1) : w.homing ? 5 : 4;
       S.pb.push({
@@ -649,10 +650,12 @@
       b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
       if (b.form === 'flame') { b.vx *= 1 - SP.FLAMME_BREMSE * dt; b.vy *= 1 - SP.FLAMME_BREMSE * dt; FX.flameShot(b, dt); }
       if (b.life <= 0 || b.y < -30 || b.y > V.H + 30 || b.x < -30 || b.x > W + 30) { b.dead = true; continue; }
-      const br = b.r * (b.form === 'flame' ? 1 + 2.2 * (1 - b.life / b.max) : 1 + 0.5 * ((b.n || 1) - 1)) / K.shot;   // Bündel sind breiter; trifft so breit wie vor der Verkleinerung
+      let weit = 0, bx = b.x, by = b.y;   // Flammen suchen nur dreißigmal je Sekunde nach Treffern, dafür um die Mitte der seither geflogenen Strecke
+      if (b.form === 'flame' && b.w) { b.sucht = (b.sucht || 0) + dt; if (b.sucht < 0.0333) { if (sys.pbTerrain(b, dt)) b.dead = true; continue; } const q = b.sucht * 0.5; bx -= b.vx * q; by -= b.vy * q; weit = Math.sqrt(b.vx * b.vx + b.vy * b.vy) * q * 0.3; b.sucht = 0; }
+      const br = weit + b.r * (b.form === 'flame' ? 1 + 2.2 * (1 - b.life / b.max) : 1 + 0.5 * ((b.n || 1) - 1)) / K.shot;   // Bündel sind breiter; trifft so breit wie vor der Verkleinerung
       for (const e of S.enemies) {
         if (e.dead || e.y < -e.r) continue;
-        if (!sys.near(e, b.x, b.y, br + slack(e))) continue;
+        if (!sys.near(e, bx, by, br + slack(e))) continue;
         if (b.hit && b.hit.indexOf(e) >= 0) continue;
         hitEnemy(b, e);
         if (b.pierce > 0) { b.pierce--; (b.hit || (b.hit = [])).push(e); }

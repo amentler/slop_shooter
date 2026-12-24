@@ -361,7 +361,7 @@
       burnSpot(e, PT);
       const p = part(FLAME, PT.x, PT.y, -0.4 * vx + fr(-18, 18), -0.4 * vy + fr(-120, -50), fr(0.4, 0.75));
       if (!p) break;
-      const s = (0.28 + 0.08 * I) * Math.min(r, 30) * fr(0.8, 1.25);
+      const s = (0.28 + 0.08 * I) * Math.min(r, 30) * fr(0.8, 1.25) * (1.45 - 0.45 * burnScale);
       p.r0 = s; p.r1 = s * 1.9; p.ramp = FIRE; p.a = 0.36; p.g = -70; p.drag = 0.8; p.b = true; nb++;
 
     }
@@ -386,7 +386,8 @@
     fx.glow(c, e.x, e.y, e.r * 1.6, '#ff6a1e', (c.stift ? 0.75 : 1) * (0.16 + 0.09 * I) * (1 + 0.12 * Math.sin(t * 7 + e.x)));
     c.globalAlpha = 1;
   };
-  /* Verkohlung, Glutscheibe, Glutrand, Rand in Waffenfarbe (FX.touch). Der Aufrufer hat den Umriss als Pfad angelegt. */
+  /* Brennen viele zugleich (burnScale), entfallen dunkler Rand und Glutscheibe: der Glutrand genügt.
+     Verkohlung, Glutscheibe, Glutrand, Rand in Waffenfarbe (FX.touch). Der Aufrufer hat den Umriss als Pfad angelegt. */
   fx.body = function (c, e, t) {
     const burning = e.burnT > 0, k = burning ? 1 : e.charEnd > t ? (e.charEnd - t) / 0.5 : 0;
     c.lineJoin = 'round';
@@ -394,9 +395,9 @@
       const I = burning ? burnI(e) : 0, rock = e.def.solid === 'rock';
       if (!rock) {
         c.globalAlpha = Math.min(0.4, 0.22 + 0.06 * I) * k; c.fillStyle = '#000000'; c.fill();
-        c.globalAlpha = Math.min(0.8, 0.5 + 0.12 * I) * k; c.strokeStyle = '#120803'; c.lineWidth = 3; c.stroke();
+        if (burnScale > 0.6) { c.globalAlpha = Math.min(0.8, 0.5 + 0.12 * I) * k; c.strokeStyle = '#120803'; c.lineWidth = 3; c.stroke(); }
       }
-      fx.glow(c, e.x, e.y, e.r * 0.7, '#ff5a1e', (rock ? 0.45 : 0.24) * k * (1 + 0.25 * Math.sin(t * 6 + e.y)));
+      if (burnScale > 0.6) fx.glow(c, e.x, e.y, e.r * 0.7, '#ff5a1e', (rock ? 0.45 : 0.24) * k * (1 + 0.25 * Math.sin(t * 6 + e.y)));
       if (burning) {
         c.globalCompositeOperation = 'lighter';
         c.globalAlpha = 0.42 + 0.1 * Math.sin(t * 8 + e.x); c.strokeStyle = '#ffb03d'; c.lineWidth = 2.5; c.stroke();
@@ -420,9 +421,9 @@
     if (mute || !fx.hitRoom(e, t)) return;
     const hell = 1 - 0.6 * (e.last || 0);   // unter Dauerfeuer weniger Licht je Treffer
     const back = Math.atan2(-b.vy, -b.vx);
-    if (b.form === 'flame') {   // Feuer umspült den Gegner: 3 Flammen schlagen seitlich weg
+    if (b.form === 'flame') {   // Feuer umspült den Gegner: ein bis zwei Flammen schlagen seitlich weg
       const ramp = RAMP['f' + col] || (RAMP['f' + col] = [c2, col, b.c3 || '#ff3d2e', '#5a1408']);
-      for (let i = 0; i < (hell < 0.7 ? 2 : 3); i++) {
+      for (let i = 0; i < (hell < 0.7 ? 1 : 2); i++) {
         const s = i === 1 ? fr(-0.4, 0.4) : (i ? 1 : -1) * fr(0.9, 1.5), v = fr(50, 120);
         const p = part(FLAME, x, y, Math.cos(back + Math.PI + s) * v, Math.sin(back + Math.PI + s) * v, fr(0.22, 0.38));
         if (!p) break;
@@ -494,19 +495,12 @@
     sparks(x, y, 3, 30, 110, 0.15, 0.3, col, 0, 9, 0.3);
     ring(x, y, 9, col, 0.2, { lw: 1.5, r0: 2 });
   };
-  /* Flammengeschoss im Flug: kleine Flammen und Glut füllen die Lücken zu einem geschlossenen Strahl. */
+  /* Flammengeschoss im Flug: ein wenig Glut stiebt mit (die Zunge selbst zeichnet shots.js). */
   fx.flameShot = at(1, function (b, dt) {
     if (mute) return;
-    b.ct = (b.ct || 0) - dt;
-    if (b.ct <= 0) {
-      b.ct = 0.024 / LOOK.k[fx.q];
-      const col = b.rb ? '#ffffff' : b.color, k = 1 - b.life / b.max;
-      const p = part(FLAME, b.x + fr(-3, 3), b.y + fr(-3, 3), b.vx * 0.45 + fr(-24, 24), b.vy * 0.45 + fr(-24, 24), fr(0.22, 0.34));
-      if (p) { p.r0 = b.r * (0.7 + 1.6 * k); p.r1 = p.r0 * 1.7; p.ramp = RAMP['f' + col] || (RAMP['f' + col] = [b.c2 || '#ffffff', col, b.c3 || '#ff3d2e', '#5a1408']); p.a = 0.42; }
-    }
-    b.et = (b.et === undefined ? fxRand() * 0.15 : b.et) - dt;
+    b.et = (b.et === undefined ? fxRand() * 0.45 : b.et) - dt;
     if (b.et <= 0) {
-      b.et = 0.15;
+      b.et = 0.45;
       const p = part(EMBER, b.x, b.y, b.vx * 0.4 + fr(-50, 50), b.vy * 0.4 + fr(-50, 50), fr(0.3, 0.6));
       if (p) { p.g = -30; p.c = b.c2 || '#ffd24d'; p.r0 = 1.6; }
     }
@@ -585,7 +579,7 @@
   fx.update = function (dt) {
     born = 0; clock += dt; flashGap += dt;
     if (flashA > 0) flashA = Math.max(0, flashA - flashD * dt);
-    burnScale = burnSeen > 12 ? 12 / burnSeen : 1; burnSeen = 0;
+    burnScale = burnSeen > 7 ? 7 / burnSeen : 1; burnSeen = 0;
     const eile = last > 1 ? Math.min(2.5, 1 + (last - 1) * 3) : 1; let glut = 0;   // wie viel schneller Altes ausklingt
     starBudget = Math.min(6, starBudget + 12 * dt);
     blastHeat = Math.max(0, blastHeat - 12 * dt);
