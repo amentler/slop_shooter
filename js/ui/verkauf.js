@@ -92,7 +92,7 @@
   }
   V.html = function () {
     V.tidy(); const l = liste();
-    return korbHtml() + '<div class="b-scroll verk">' + (l.length ? '<div class="inv sellgrid">' + l.map(kachel).join('') + '</div>' : '<p class="dim small hint">Nichts zu verkaufen – alles ist eingebaut.</p>') + '</div>' + blattHtml();
+    return korbHtml() + '<div class="b-scroll verk">' + (l.length ? UI.raster.html('verkauf', 'sellgrid', l, kachel) : '<p class="dim small hint">Nichts zu verkaufen – alles ist eingebaut.</p>') + '</div>' + blattHtml();
   };
 
   /* ---------- Ändern ---------- */
@@ -102,10 +102,7 @@
     tmp.innerHTML = korbHtml(); const f = tmp.firstChild; z.replaceWith(f); UI.lager.icons(f);
     const st = v && f.querySelector('[data-arg="' + v + '"]'); f.querySelector('.k-l').scrollLeft = links;
     if (st) st.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-    document.querySelectorAll('.sellgrid .tile').forEach(function (e) {
-      if (v && e.dataset.arg !== v) return;
-      tmp.innerHTML = kachel(e.dataset.arg); UI.lager.icons(tmp); e.replaceWith(tmp.firstChild);
-    });
+    UI.raster.frisch('verkauf', v);
   }
   /* Das Bild einer Kachel fliegt zum Element z (Korb, linke Zutat der Werkbank); ohne Bewegungswunsch oder bei „Sparsam" entfällt es. */
   V.flug = function (von, z) {
@@ -117,7 +114,8 @@
   };
   V.start = function (e) {   // Bild e und sein Platz, bevor neu gezeichnet wird
     if (!e) return null;
-    const r = e.getBoundingClientRect(); return { canvas: e, x: r.left + r.width / 2 - 22, y: r.top + r.height / 2 - 22, animate: !!e.animate };
+    const r = e.getBoundingClientRect(), c = document.createElement('canvas'); c.width = e.width; c.height = e.height; c.getContext('2d').drawImage(e, 0, 0);   // eine Kopie: das Element kann gleich ein anderes Bild tragen
+    return { canvas: c, x: r.left + r.width / 2 - 22, y: r.top + r.height / 2 - 22, animate: !!e.animate };
   };
   /* Legt ein Exemplar in den Korb; true = es liegt drin. */
   V.put = function (v) {
