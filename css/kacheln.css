@@ -48,10 +48,11 @@
 
 /* Rand rechts: Anzahl, Eigenschaften (Stärke und Schusszahl stehen im Blatt) */
 .t-n { position: absolute; right: 3px; top: 3px; font-size: 11px; font-weight: 700; line-height: 13px; color: var(--c-credits); }
+.t-n.t-ein { font-size: 10px; letter-spacing: 0; color: var(--c-cool); }
 .t-eig { position: absolute; right: 2px; top: 17px; display: grid; gap: 0; pointer-events: none; }
 .t-eig .eig { display: block; width: 12px; height: 12px; padding: 0; background: none; opacity: .85; } .t-eig .eig svg { display: block; width: 12px; height: 12px; stroke-width: 1.7; } .t-eig .eig small { display: none; }
 
-/* auf dem Rahmen: oben „Neu", unten der Streifen für ausgerüstete Waffen */
+/* auf dem Rahmen: oben „Neu", unten der Streifen für Waffen, die auch in einem anderen Schiff stecken */
 .t-neu { position: absolute; left: 50%; top: -7px; padding: 0 5px; transform: translateX(-50%); font-size: 10.5px; font-weight: 700; line-height: 13px; color: var(--c-ink); background: var(--c-accent); border-radius: 6px; }
 .tile:has(.t-neu):not(.sel) { border-color: var(--c-accent); }
 .t-eq { position: absolute; left: 50%; bottom: -2px; width: 34px; height: 3px; margin-left: -17px; font-size: 0; background: var(--c-cool); border-radius: 2px; box-shadow: 0 0 6px var(--c-cool); }

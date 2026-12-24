@@ -408,7 +408,7 @@ Waffenkühler-Fassung.
 | Stilett | 2 | 1 | 1 | 0 | 0 | 0 | 1 | 0 | 5 | schnell und nackt |
 | Elster | 1 | 1 | 1 | 0 | 1 | 0 | **2** | 0 | 6 | zwei Traktorfassungen: der Sammler |
 | Igel | 0 | 1 | 1 | **3** | 1 | 1 | 0 | 0 | 7 | drei Panzerfassungen |
-| Phantom | **3** | 0 | 1 | 0 | 0 | 0 | 1 | 0 | 5 | drei Antriebsfassungen, kein Schild-Ausbau |
+| Phantom | **3** | 0 | 1 | 0 | 1 | 0 | 1 | 0 | 6 | drei Antriebsfassungen, kein Schild-Ausbau |
 | Falke | 2 | 1 | 1 | 0 | 1 | 0 | 1 | 0 | 6 | |
 | Tandem | 1 | 1 | 1 | 1 | 1 | 0 | 1 | 1 | 7 | |
 | Salamander | 1 | 1 | 0 | 1 | **3** | 0 | 0 | 0 | 6 | drei Kühler, kein Energie-Ausbau |
@@ -485,17 +485,17 @@ Wert ohne Attribut:   Wert = (Schiffsbasis + Summe aller +x) × (1 + Summe aller
 
 | Kategorie | Wert | Attribut | Fall | Schiffsbasis | Grundvariante: +x, ×(1+y) | Energie |
 |---|---|---|---|---|---|---|
-| Antrieb | Tempo | Geschwindigkeit | mit | `speed` | Schubdüse: +45, ×1,5 | 6/s beim Schub |
-| Antrieb | Wendigkeit | Wendigkeit | mit | 1,0 | Manöverdüse: +0,45, ×1,5 | 6/s beim Schub |
-| Schild | Schildpunkte | Schild | mit | `shield` | Kapazitätsgenerator: +25, ×1,5 | 5/s beim Laden |
-| Schild | Aufladung je Sekunde | Schildregeneration | mit | `regen` | Schnelllader: +7, ×1,5 | 5/s beim Laden |
+| Antrieb | Tempo | Geschwindigkeit | mit | `speed` | Schubdüse: +45, ×1,5 | 8,8/s beim Bewegen (+1,2 je Stufe) |
+| Antrieb | Wendigkeit | Wendigkeit | mit | 1,0 | Manöverdüse: +0,45, ×1,5 | 8,8/s beim Bewegen (+1,2) |
+| Schild | Schildpunkte | Schild | mit | `shield` | Kapazitätsgenerator: +25, ×1,5 | 4,8/s beim Laden (+1) |
+| Schild | Aufladung je Sekunde | Schildregeneration | mit | `regen` | Schnelllader: +7, ×1,5 | 4,8/s beim Laden (+1) |
 | Energie | Erzeugung je Sekunde | Energie | mit | 10 | Reaktor: +10, ×1,5 | – |
 | Panzer | Hüllenpunkte | Hülle | mit | `hull` | Verbundplatte: +40, ×1,5 | – |
-| Kühler | Wärmeabfuhr je Sekunde | Kühlung | mit | `cool` | Radiator: +6, ×1,5 | – |
-| Waffenkühler | Hitzeminderung dieser einen Waffe, in Prozentpunkten (höchstens 80) | – | ohne | 0 | Waffenkühler: +40, ×1,0 | 3/s beim Feuern |
-| Reparatur | Hülle je Sekunde | – | ohne | 0 | Reparaturdrohne: +2, ×1,0 | 4/s beim Reparieren |
-| Traktor | Einsammelweite in px | – | ohne | 110 | Traktorstrahl: +220, ×1,0 | – |
-| Kanzel | Schaden der Co-Pilot-Waffe | – | ohne | 100 % | Co-Pilot-Sitz: +0, ×1,0 | – |
+| Kühler | Wärmeabfuhr je Sekunde | Kühlung | mit | `cool` | Radiator: +6, ×1,5 | 0,42 je abgeführter Hitzeeinheit |
+| Waffenkühler | Hitzeminderung dieser einen Waffe, in Prozentpunkten (höchstens 80) | – | ohne | 0 | Waffenkühler: +40, ×1,0 | 3,1/s beim Feuern (+0,8) |
+| Reparatur | Hülle je Sekunde | – | ohne | 0 | Reparaturdrohne: +2, ×1,0 | 4/s beim Reparieren (+1) |
+| Traktor | Einsammelweite in px | – | ohne | 110 | Traktorstrahl: +220, ×1,0 | 2/s beim Anziehen (+1) |
+| Kanzel | Schaden der Co-Pilot-Waffe | – | ohne | 100 % | Co-Pilot-Sitz: +0, ×1,0 | 2/s, während seine Waffe feuert (+0,5) |
 
 Die Obergrenze der Wendigkeit (`AGILE_MAX`) bleibt. Für die Skill-Abklingzeit gibt es keine Kategorie (später denkbar:
 Skill-Modul).
@@ -594,7 +594,7 @@ erklärt, woher der Unterschied kommt. Bei mehreren Fassungen steht am Schiff di
   eingetragen sein, weil immer nur eines fliegt. Die Kachel trägt die Marke „E" für „im aktiven Schiff eingebaut".
 - Beim ersten Wechsel auf ein neues Schiff wird die Bestückung des alten übernommen, soweit Fassungen und Plätze passen
   (Waffen in der Reihenfolge aus 3.3). Was nicht passt, liegt einfach im Lager; eine Hinweiszeile nennt es: „Radiator 2
-  passt nicht – die Phantom hat keine Kühlerfassung."
+  passt nicht – die Vanguard hat keine Kühlerfassung."
 - Wird ein Exemplar verbraucht (verschmolzen, fusioniert, verkauft), leert sich die Fassung in jedem Schiff, das es nicht
   mehr decken kann; das Blatt warnt vorher.
 

@@ -30,7 +30,7 @@
       desc: 'Größerer Schild; jeder Punkt Schild wirkt stärker.' },
     schnell:  { art: 'shield',  name: 'Schnelllader',        wert: 'regen',  attr: 'shield', x: 8.5,  xl: 0,   y: 0.5, yl: 0.5, price: [6000, 6000], color: '#8fb8ff', unit: 'Aufladung/s', zeigt: 'schnell', fx: { sDelay: -0.9 },
       desc: 'Der Schild lädt schneller und setzt nach Treffern 0,9 s früher wieder ein.' },
-    energie:  { art: 'gen',     name: 'Energiegenerator',    wert: 'energy', attr: 'energy', x: 10,   xl: 0,   y: 0.3, yl: 0.15, price: [2500, 5000], color: '#b98cff', unit: 'Energie/s', zeigt: 'blitz', fx: { cap: 50 },
+    energie:  { art: 'gen',     name: 'Energiegenerator',    wert: 'energy', attr: 'energy', x: 10,   xl: 0,   y: 0.5, yl: 0.5, price: [2500, 5000], color: '#b98cff', unit: 'Energie/s', zeigt: 'blitz', fx: { cap: 50 },
       desc: 'Erzeugt mehr Energie und vergrößert den Speicher um 50.' },
     panzer:   { art: 'armor',   name: 'Panzerplatte',        wert: 'hull',   attr: 'hull',   x: 45,   xl: 0,   y: 0.2, yl: 0.1, price: [3000, 6000], color: '#5dff9a', unit: 'Hülle', zeigt: 'platte',
       desc: 'Mehr Hüllenpunkte; jeder Punkt Hülle wirkt stärker.' },

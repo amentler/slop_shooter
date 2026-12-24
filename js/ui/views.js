@@ -85,8 +85,8 @@
       '<div class="card"><h3>Treffer</h3><p>Bildwackeln</p><div class="chips">' + chip('shake', 'an', 'an', s.shake !== false) + chip('shake', 'aus', 'aus', s.shake === false) + '</div>' +
       '<p>Vibration</p><div class="chips">' + chip('vibe', 'an', 'an', s.vibe !== false) + chip('vibe', 'aus', 'aus', s.vibe === false) + '</div>' + say('Vibration gibt es nur auf Geräten und Browsern, die sie unterstützen.') + '</div>' +
       (flug ? '' : '<div class="card"><h3>Verstärkung</h3><div class="chips">' + chip('hilfe', 'an', 'an', s.hilfe !== false) + chip('hilfe', 'aus', 'aus', s.hilfe === false) + '</div>' + say('Nach drei Niederlagen in derselben Etappe bekommt dein Schiff mehr Hülle und Schild, mit jeder weiteren noch etwas mehr. Nach der geschafften Etappe ist alles wie vorher.') + '</div>') +
-      '<div class="card"><h3>Steuerung</h3><p>Waffenknöpfe im Flug</p><div class="chips">' + ['links', 'rechts'].map(function (v) { return chip('wbSide', v, v, s.wbSide === v, ' wbside'); }).join('') + '</div>' +
-      say('Ein Daumen zieht das Schiff, der andere feuert. Wer mit links steuert, legt die Waffen nach rechts; der Knopf der Fähigkeit liegt gegenüber.') + '</div>';
+      '<div class="card"><h3>Steuerung</h3><p>Waffenknöpfe im Flug</p><div class="chips">' + ['rechts', 'links'].map(function (v) { return chip('wbSide', v, v, s.wbSide === v, ' wbside'); }).join('') + '</div>' +
+      say('Ein Daumen zieht das Schiff, der andere feuert. Der Knopf der Fähigkeit liegt den Waffen gegenüber: üblich ist Fähigkeit links, Waffen rechts.') + '</div>';
   };
 
   /* Lautstärke in Stufen (aus / leise / mittel / laut) für Effekte ('fx') oder Musik ('music'). */

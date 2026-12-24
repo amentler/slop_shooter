@@ -135,7 +135,7 @@
       up: Object.keys(SP.PICKUPS).reduce(function (a, k) { a[k] = 0; return a; }, {}),
       pickups: [], coins: [], wings: [], wingT: 0, dropT: rand(6, 10), smallT: rand(2, 4), maxShield: st.shield, crit: st.crit, spT: 1, spK: 0,
       p: { x: W / 2, y: V.H - V.bot - 82, tx: W / 2, ty: V.H - V.bot - 82, vx: 0, vy: 0, bank: 0, hull: st.hull, shield: st.shield,
-           sDelay: 0, inv: 0, hitT: 0, cd: 0, cdMax: st.cd, heat: 0, overheat: false, energy: st.energyCap, pf: 1, reflectT: 0, kvx: 0, kvy: 0, kt: 0.13, effT: 0, stunT: 0, rootT: 0, flingT: 0, touchT: 0, softT: 0, joltT: 0, rot: 0, skill: null, skillT: 0, dead: false, flash: 0 }
+           sDelay: 0, inv: 0, hitT: 0, cd: 0, cdMax: st.cd, heat: 0, overheat: false, kuehl: 0, zieht: false, energy: st.energyCap, pf: 1, reflectT: 0, kvx: 0, kvy: 0, kt: 0.13, effT: 0, stunT: 0, rootT: 0, flingT: 0, touchT: 0, softT: 0, joltT: 0, rot: 0, skill: null, skillT: 0, dead: false, flash: 0 }
     };
   };
   /* st = Etappe (0 = erste); sum = was frühere Etappen desselben Zeitraffers ergaben (G.simulate) */
@@ -176,6 +176,7 @@
   function finish(still) {   // still: ohne Klang und Ergebnisfenster (Abbruch oder Neustart nach dem Sieg über den Boss)
     const win = S.over === 'win';
     S.ended = true;
+    if (S.idx !== 'test') SP.act.bilanz({ t: S.t, kills: S.kills, waffen: S.weapons.map(function (w) { return w.id; }) });
     if (win) {   // nach dem Sieg geht keine Münze und kein Fundstück verloren, das noch im Bild ist
       for (const m of S.coins) S.credits += m.v;
       for (const u of S.pickups) sys.keepPickup(u.type, u.w);
@@ -362,7 +363,7 @@
     tryAt(p.x, p.y);
     for (const r of P.steps) for (let i = 0; i < 8; i++) tryAt(p.x + Math.cos(i * TAU / 8) * r, p.y + Math.sin(i * TAU / 8) * r);
     tryAt(tg.x, tg.home);
-    for (const b of S.ter) if (b.kind === 'schild') tryAt(b.x, p.y);   // Schatten im Sonnensturm
+    for (const b of S.ter) if (b.kind === 'schild') tryAt(b.x, p.y); else sys.umfeldZiel(b, p, tryAt);   // Schatten im Sonnensturm
     tryAt(p.x + Math.max(-150, Math.min(150, tg.x - p.x)), p.y);
     if (tg.u) tryAt(tg.u.x, tg.u.y);
     p.tx = best[0] + rand(-P.wob, P.wob); p.ty = best[1] + rand(-P.wob, P.wob); clampTarget(p);
@@ -388,7 +389,7 @@
     for (let i = 0; i < sec * 60 && S && !S.ended; i++) {
       FX.mute(!fxAll && i < fxFrom);
 
-      if (god) S.p.tx = W / 2 + Math.sin(S.t * 0.9) * 150;
+      if (god) { S.p.tx = W / 2 + Math.sin(S.t * 0.9) * 150; S.p.ty = V.H - V.bot - 82; }   // auch die Höhe: Stöße schöben das Skriptschiff sonst über den Boss, wo es nichts mehr trifft
       if (god === 1) S.p.inv = 1;
       if (god && i % 600 === 300) sys.useSkill();
       update(1 / 60);

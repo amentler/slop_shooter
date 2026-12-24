@@ -55,7 +55,19 @@
   function misch(o, a, b, k) { for (let i = 0; i < 3; i++) o[i] = a[i] + (b[i] - a[i]) * k; }
   function dazu(o, c, k) { o[0] += c[0] * k; o[1] += c[1] * k; o[2] += c[2] * k; }
   function mal(o, k) { o[0] *= k; o[1] *= k; o[2] *= k; }
-  M.h = { wolke: wolke, grat: grat, st: st, hx: hx, jePunkt: jePunkt, tafeln: tafeln, misch: misch, dazu: dazu, mal: mal };
+  /* Große Schwaden mit Licht von links oben: Q = Dichte, Helligkeit, leuchtender Saum. p = Ausschnitt des Rauschens */
+  const Q = [0, 0, 0];
+  function schwade(u, v, p) {
+    const x = u + 0.4 * (wolke(u + 0.11 + p, v + 0.3) - 0.5), y = v + 0.4 * (wolke(u + 0.44, v + 0.62 + p) - 0.5), a = wolke(x + p, y + 0.2), b = grat(x * 2 + p, y * 2 + 0.2), d = a * 0.88 + b * 0.2;
+    const li = (a - wolke(x + p - 0.02, y + 0.176)) * 6 + (b - grat(x * 2 + p - 0.018, y * 2 + 0.172)) * 0.55;
+    Q[0] = st(0.42, 0.92, d); Q[1] = Math.max(0, Math.min(1, 0.36 + li * 1.4)); Q[2] = st(0.43, 0.53, d) * st(0.68, 0.54, d);
+  }
+  /* Wie schwade, aber ohne Kanten: große, weich auslaufende Massen */
+  function dunst(u, v, p) {
+    const x = u + 0.34 * (wolke(u + 0.11 + p, v + 0.3) - 0.5), y = v + 0.34 * (wolke(u + 0.44, v + 0.62 + p) - 0.5), a = wolke(x + p, y + 0.2), d = a * 0.95 + 0.07 * grat(x * 2 + p, y * 2 + 0.2);
+    Q[0] = st(0.32, 0.9, d); Q[1] = Math.max(0, Math.min(1, 0.42 + (a - wolke(x + p - 0.03, y + 0.165)) * 4)); Q[2] = 0.5 * st(0.36, 0.54, d) * st(0.78, 0.54, d);
+  }
+  M.h = { schwade: schwade, dunst: dunst, Q: Q, wolke: wolke, grat: grat, st: st, hx: hx, jePunkt: jePunkt, tafeln: tafeln, misch: misch, dazu: dazu, mal: mal };
 
   /* ---------- Welt 1: Ringfriedhof ----------
      Ein Gasriese mit einem Ring aus Wracks. Man steigt zu ihm auf; beim Boss wandert er in den eigenen Schatten. */
@@ -175,107 +187,76 @@
     }
   };
 
-  /* ---------- Welt 3: Stadt der Zitadelle ----------
-     Nachtflug: unten glühende Straßen, darüber die Dächer in zwei Tiefen, in der Mitte ein Schacht, der näher kommt.
-     Beim Boss erlischt die Stadt von außen nach innen, nur die Ringe des Schachts glimmen. */
-  /* Ein Straßennetz als nahtlose Kachel: Farbe der Häuser (Helligkeit 0..1) und Glut der Straßen; mass = Größe der Blöcke */
-  function* netz(w, h, r, mass) {
-    const linien = function (n) { const l = [0]; let p = 0; while (p < n - 46 * mass) { p += Math.floor((13 + r() * 31) * mass); l.push(p); } l.push(n); return l; }, X = linien(w), Y = linien(h), nx = X.length - 1, ny = Y.length - 1, frei = new Uint8Array(nx * ny), haus = new Float32Array(w * h), licht = new Float32Array(w * h), br = 2 * mass;
-    for (let j = 0; j < ny; j++) {   // Häuserblöcke; viele fassen mehrere Felder zusammen
-      for (let i = 0; i < nx; i++) {
-        if (frei[j * nx + i]) continue;
-        const a = r() < 0.3 && i < nx - 1 && !frei[j * nx + i + 1] ? 2 : 1, e = r() < 0.3 && j < ny - 1 ? 2 : 1;
-        for (let n = 0; n < e; n++) for (let m = 0; m < a; m++) frei[(j + n) * nx + i + m] = 1;
-        const x0 = X[i] + br, y0 = Y[j] + br, x1 = X[i + a] - br + 1, y1 = Y[j + e] - br + 1, ho = r() < 0.055 ? 1.9 : 0.35 + 0.8 * r() * r(), tx = (4 + Math.floor(r() * 9)) * mass, ty = (4 + Math.floor(r() * 9)) * mass;
-        for (let y = y0 | 0; y < y1; y++) for (let x = x0 | 0; x < x1; x++) {
-          const z = zufall(Math.floor((x - x0) / tx) * 57 + Math.floor((y - y0) / ty) * 131 + i * 7 + j * 977)(), li = x - x0 < mass || y - y0 < mass ? 1.5 : x1 - x < 2 * mass || y1 - y < 2 * mass ? 0.55 : 1;
-          haus[y * w + x] = ho > 1.5 ? 1.45 + 0.25 * z : Math.min(1.2, ho * (0.45 + 0.75 * z) * li);   // über 1,4: hell erleuchteter Block
+  /* ---------- Welt 3: Rostland ----------
+     Tiefflug über einen roten Planeten: Gebirge, Schluchten, Krater und Ebenen in einem Licht von links oben, mit Schlagschatten.
+     Darüber ziehen Staubwolken, deren Schatten auf dem Boden liegen. Auf den Ebenen wenige kleine Siedlungen der Zitadelle.
+     Beim Boss sinkt die Sonne: Die Schatten gewinnen, ein Staubsturm zieht auf. */
+  function* land(d, w, h) {
+    yield* tafeln();
+    const n = w * h, HO = new Float32Array(n), B = new Float32Array(n), r = zufall(303), kr = [], F = w / 512;
+    for (let i = 0; i < 34; i++) kr.push([r(), r() * 2, 0.012 + 0.045 * Math.pow(r(), 3)]);
+    kr.push([0.24, 0.42, 0.115], [0.78, 1.28, 0.15], [0.36, 1.74, 0.075], [0.84, 0.26, 0.06]);
+    for (let j = 0; j < h; j++) {   // Großformen; die Scherung (x + y / 2) lässt das Muster erst nach der ganzen Bildhöhe wiederkehren
+      const v = (j + 0.5) / h * 2;
+      for (let i = 0; i < w; i++) {
+        const u = (i + 0.5) / w, y = v + 0.1 * (wolke(u + 0.7 + v / 2, v + 0.1) - 0.5), x = u + v / 2 + 0.1 * (wolke(u + 0.13 + v / 2, v + 0.4) - 0.5), a = wolke(x, y + 0.3), berg = st(0.54, 0.7, a), g = grat(x + 0.2, y + 0.1), g2 = grat(x * 3, y * 3);
+        HO[j * w + i] = 0.36 * a + 0.06 * wolke(x + 0.5, y) + berg * (0.2 * g * Math.sqrt(g) + 0.06 * g2 * g + 0.006 * grat(x * 8, y * 8)); B[j * w + i] = berg;
+      }
+      yield;
+    }
+    /* Ebenen glätten: zweimal weichgezeichnet, das Gebirge behält seine Grate */
+    const G = Float32Array.from(HO), Z = new Float32Array(n), R = Math.max(1, Math.round(5 * F));
+    for (let k = 0; k < 2; k++) {
+      for (let j = 0; j < h; j++) { let s = 0; const o = j * w; for (let i = -R; i <= R; i++) s += G[o + (i + w) % w]; for (let i = 0; i < w; i++) { Z[o + i] = s / (2 * R + 1); s += G[o + (i + R + 1) % w] - G[o + (i - R + w) % w]; } if (j % 16 === 15) yield; }
+      for (let i = 0; i < w; i++) { let s = 0; for (let j = -R; j <= R; j++) s += Z[(j + h) % h * w + i]; for (let j = 0; j < h; j++) { G[j * w + i] = s / (2 * R + 1); s += Z[(j + R + 1) % h * w + i] - Z[(j - R + h) % h * w + i]; } if (i % 16 === 15) yield; }
+    }
+    for (let j = 0; j < h; j++) {   // Schluchten und Krater
+      const v = (j + 0.5) / h * 2;
+      for (let i = 0; i < w; i++) {
+        const u = (i + 0.5) / w, q = j * w + i, berg = B[q], un = wolke(u * 3, v * 3) - 0.5, c = Math.abs(wolke(u + v / 2 + 0.37 + 0.05 * un, v + 0.71) - 0.5), wo = st(0.5, 0.6, wolke(u + 0.8, v / 2 + 0.15)) * (1 - berg); let z = G[q] + (HO[q] - G[q]) * (0.1 + 0.9 * berg) + 0.0035 * wolke(u * 7, v * 7);
+        z -= wo * (0.03 * st(0.03, 0.02, c) + 0.045 * st(0.014, 0.005, c));
+        for (const k of kr) {
+          let dx = u - k[0], dy = v - k[1]; dx -= Math.round(dx); dy -= 2 * Math.round(dy / 2); const e = Math.sqrt(dx * dx + dy * dy) / k[2]; if (e > 1.8) continue;
+          const f = e + 0.2 * un, t = Math.min(0.1, k[2] * 1.1); z += t * (0.5 * Math.exp(-(f - 1) * (f - 1) * (f > 1 ? 9 : 40)) - 0.85 * st(1.0, 0.5, f) + (k[2] > 0.07 ? 0.3 * Math.exp(-f * f * 60) : 0)) * (1 - 0.7 * berg);
         }
+        Z[q] = z;
       }
       yield;
     }
-    /* Straßen: meist schmal und matt, einzelne Alleen; jede wird unterwegs heller und dunkler oder verlischt */
-    const strasse = function (quer, p, n, m) {
-      const allee = r() < 0.22, g = allee ? 1 : 0.2 + 0.25 * r(), o = r();
-      for (let s = 0; s < m; s++) { const f = g * st(0.3, 0.66, wolke(o, s / m * 2 + o)); for (let k = -7 * mass | 0; k <= 7 * mass; k++) { const e = Math.abs(k) / mass, q = quer ? ((p + k + n) % n) * w + s : s * w + (p + k + n) % n, v = f * (Math.exp(-e * (allee ? 0.75 : 1.6)) + (allee ? 0.2 * Math.exp(-e / 5) : 0)); if (v > licht[q]) licht[q] = v; } }
-    };
-    for (const x of X) { strasse(false, x, w, h); yield; }
-    for (const y of Y) { strasse(true, y, h, w); yield; }
-    return { haus: haus, licht: licht };
-  }
-  /* Zwei Viertel mit verschieden gedrehten Netzen, dazwischen eine geschwungene Schnellstraße; Netze leicht gebogen. Farbe = Häuser,
-     Alphakanal = Glut der Straßen. Licht kommt aus wenigen ganzen Blöcken in Rubin, nicht aus Fensterpunkten: die sähen aus wie
-     Geschosse und Münzen. */
-  function* stadtUnten(d, w, h) {
-    yield* tafeln();
-    const r = zufall(2024), A = yield* netz(w, h, r, 1), B = yield* netz(w, h, r, 2);
-    for (let y = 0, q = 0; y < h; y++) {
-      for (let x = 0; x < w; x++, q++) {
-        const u = x / w, v = y / h, bx = 13 * Math.sin(TAU * v + 1) + 6 * Math.sin(TAU * (2 * v + u)), by = 12 * Math.sin(TAU * u + 2) + 6 * Math.sin(TAU * (2 * u - v)), n = Math.sin(TAU * (u + 0.12 * Math.sin(TAU * v + 0.7))) + Math.sin(TAU * (v + 0.10 * Math.sin(TAU * 2 * u))) - 0.25, alt = n > 0;
-        const X = alt ? 2 * x + y + 2 * bx : x + bx, Y = alt ? 2 * y - x + 2 * by : y + by, k = (((Y | 0) % h + h) % h) * w + ((X | 0) % w + w) % w, N = alt ? B : A;
-        let ha = N.haus[k], li = N.licht[k]; const e = Math.abs(n) * 60;   // Abstand zur Schnellstraße, etwa in Bildpunkten
-        if (e < 5) { ha = 0.12; li = e > 1.6 && e < 3.4 ? 0.4 : 0.1; } else li = Math.max(li, 0.22 * Math.exp(-(e - 5) / 3));
-        const an = ha > 1.4 ? 1 : 0; d[q * 4] = 112 * ha + 60 * an; d[q * 4 + 1] = 6 * ha; d[q * 4 + 2] = 38 * ha; d[q * 4 + 3] = 138 * Math.min(1, li);
+    HO.set(Z);
+    const an = function (i, j) { return HO[((j + h) % h) * w + ((i + w) % w)]; }, S = 150 * F;
+    for (let j = 0; j < h; j++) {   // Licht: Neigung zur Sonne, weicher Schlagschatten, heller Dunst in den Tiefen
+      const v = (j + 0.5) / h * 2;
+      for (let i = 0; i < w; i++) {
+        const u = (i + 0.5) / w, z = HO[j * w + i], nx = (an(i - 1, j) - an(i + 1, j)) * S, ny = (an(i, j - 1) - an(i, j + 1)) * S, l = 1 / Math.sqrt(1 + nx * nx + ny * ny); let sch = 0;
+        for (let k = 1; k <= 9; k++) { const q = k * k * 0.45 * F + k * F, e = an(Math.round(i - q * 0.8), Math.round(j - q * 0.6)) - z - q / F * 0.0042; if (e > sch) sch = e; }
+        const licht = Math.max(0, (-0.62 * nx - 0.47 * ny + 0.63) * l) * (1 - 0.62 * st(0, 0.045, sch)), hoch = st(0.14, 0.5, z), art = wolke(u + 0.5, v * 0.5 + 0.2), q = (j * w + i) * 4, korn = 0.96 + 0.08 * wolke(u * 9, v * 9);
+        const R = 78 + 76 * hoch + 26 * st(0.42, 0.7, art), G = 30 + 48 * hoch + 12 * st(0.42, 0.7, art), Bl = 21 + 36 * hoch + 6 * st(0.55, 0.3, art), k = (0.2 + 1.12 * licht) * korn;
+        d[q] = R * k; d[q + 1] = G * k; d[q + 2] = Bl * k + 5; d[q + 3] = 255;
       }
       yield;
     }
-  }
-  function* daecher(d, w, h) {   // Türme und Decks von oben: Dachfläche, Lichtkante links oben, Schlagschatten, matte Lichtbänder
-    yield* tafeln();
-    const r = zufall(99), setz = function (x, y, c, a) { const q = (((y % h) + h) % h * w + ((x % w) + w) % w) * 4, A = d[q + 3] / 255, n = a + A * (1 - a); if (n <= 0) return; for (let k = 0; k < 3; k++) d[q + k] = (c[k] * a + d[q + k] * A * (1 - a)) / n; d[q + 3] = n * 255; };
-    for (let i = 0; i < w * h; i++) { d[i * 4] = 14; d[i * 4 + 2] = 6; }
-    const haus = function* (x, y, b, t, ho, sch) {
-      for (let j = 0; j < t + sch; j++) for (let i = 0; i < b + sch; i++) if (i >= b || j >= t) { const e = Math.max(i - b, j - t, 0) / sch; if (i > sch * 0.5 && j > sch * 0.5) setz(x + i, y + j, [4, 0, 3], 0.6 * (1 - e)); }
-      const m = 5 + Math.floor(r() * 6), p = r();
-      for (let j = 0; j < t; j++) { if (j % 12 === 11) yield; for (let i = 0; i < b; i++) {
-        const li = i < 2 || j < 2 ? 1 : 0, re = i > b - 3 || j > t - 3 ? 1 : 0, n = wolke((x + i) / w * 2, (y + j) / h * 2), fuge = (i % (m * 2) === 0 || j % (m * 3) === 0) ? 0.72 : 1, k = (0.5 + 0.5 * n + 0.45 * li - 0.32 * re) * fuge * ho;
-        setz(x + i, y + j, [128 * k + 80 * li, 10 * k + 12 * li, 42 * k + 24 * li], 1);
-      } }
-      yield;
-      if (p > 0.6 && b > 22 && t > 22) for (let j = 7; j < t - 7; j++) for (let i = 7; i < b - 7; i++) if (j % 9 < 6) setz(x + i, y + j, [150, 20, 46], 0.55);   // Lichtbänder
-    };
-    for (let n = 0; n < 24; n++) {
-      const x = Math.floor(r() * w), y = Math.floor(r() * h), b = 16 + Math.floor(r() * r() * 74), t = 16 + Math.floor(r() * r() * 74), ho = 0.55 + 0.5 * r();
-      yield* haus(x, y, b, t, ho, 11); yield;
-      if (b > 40 && t > 40) { yield* haus(x + Math.floor(b * 0.2), y + Math.floor(t * 0.2), Math.floor(b * 0.5), Math.floor(t * 0.5), ho * 1.25, 6); yield; }
+    /* Siedlungen: ein paar Dutzend matte Lichter in den Ebenen, klein und unregelmäßig */
+    if (w < 256) return;
+    for (let s = 0, vers = 0; s < 4 && vers < 400; vers++) {
+      const x = Math.floor(r() * w), y = Math.floor(r() * h); if (B[y * w + x] > 0.05) continue; s++;
+      for (let i = 0; i < 46; i++) { const a = r() * TAU, e = 15 * F * r() * r(), X = (Math.round(x + Math.cos(a) * e * 1.5) + w) % w, Y = (Math.round(y + Math.sin(a) * e) + h) % h, q = (Y * w + X) * 4, k = 0.35 + 0.5 * r(); d[q] += (226 - d[q]) * k; d[q + 1] += (158 - d[q + 1]) * k; d[q + 2] += (150 - d[q + 2]) * k; }
     }
   }
   M.zitadelle = {
     bilder: {
-      stadt: { w: 512, h: 512, malen: stadtUnten, grob: jePunkt(function (u, v, o) { const n = wolke(u * 3, v * 3), g = grat(u * 2, v * 2); o[0] = 70 * n; o[1] = 10 * n; o[2] = 32 * n; o[3] = 0.5 * st(0.55, 0.9, g); }) },
-      dach: { w: 512, h: 512, malen: daecher, grob: jePunkt(function (u, v, o) { o[0] = 40; o[1] = 5; o[2] = 16; o[3] = 0; }) },
-      dunst: { w: 256, h: 256, malen: jePunkt(function (u, v, o) {   // glühender Rauch über der Stadt
-        const a = wolke(u, v), b = wolke(u + 0.3 * a, v * 2 + 0.4), k = st(0.55, 0.86, a * 0.65 + b * 0.4); misch(o, [70, 4, 20], [230, 24, 50], b * k); o[3] = 0.6 * k;
-      }) },
-      kegel: { w: 64, h: 256, malen: jePunkt(function (u, v, o) {   // Lichtkegel eines Suchscheinwerfers: Quelle oben, nach unten breiter und schwächer
-        const x = Math.abs(u * 2 - 1), b = 0.10 + 0.8 * v; o[0] = 255; o[1] = 40; o[2] = 78; o[3] = 0.7 * st(b, b * 0.15, x) * st(1, 0.25, v) * st(0, 0.03, v) * (0.85 + 0.3 * wolke(u, v * 2));
-      }) },
-      schacht: { w: 256, h: 128, malen: jePunkt(function (u, v, o) {   // Wandring des Schachts: Rippen, Platten, glimmende Innenkante
-        const p = u * 16, i = Math.floor(p), f = p - i, z = zufall(i * 13 + 5)(), rippe = st(0.1, 0.03, Math.min(f, 1 - f)), n = wolke(u * 4, v), stu = v < 0.45 ? 0.75 : 1;
-        misch(o, [24, 4, 12], [150, 26, 56], (0.25 + 0.45 * z * stu + 0.3 * n) * (0.35 + 0.65 * v)); dazu(o, [110, 24, 44], 0.5 * rippe * v); mal(o, 1 - 0.6 * st(0.03, 0.005, Math.abs(v - 0.45)));
-        const g = st(0.13, 0.03, Math.abs(v - 0.1)) * (0.25 + 0.75 * st(0.45, 0.55, zufall(i * 7 + 2)() + 0.15)); dazu(o, [230, 50, 70], 0.95 * g);
+      land: { w: 512, h: 1024, malen: land },
+      staub: { w: 256, h: 256, malen: jePunkt(function (u, v, o) {   // lockere Staubwolken, von links oben beschienen
+        schwade(u, v, 0.52); const a = wolke(u + 0.52, v + 0.2); misch(o, [66, 28, 22], [184, 98, 80], Q[1]); o[3] = 0.9 * st(0.5, 0.86, a * 0.8 + 0.25 * grat(u * 2 + 0.3 * a, v * 2));
       }) }
     },
     szene: function (z, b) {
-      const n = z.boss, k = z.weg, bu = z.w.buehne, licht = 1 - 0.93 * n, H = z.H;
-      b.kachel('stadt', 560, 560, -z.px * 8, z.t * 15, { hell: 1 - 0.2 * n, glut: [1.5 * licht, 0.17 * licht, 0.3 * licht], dreh: -0.16, echo: 1.2, buehne: 1 });
-      if (!z.sparsam) b.kachel('dach', 700, 700, -z.px * 15 + 120, z.t * 22, { hell: 0.85 - 0.35 * n, echo: 1, alpha: 0.94, dreh: 0.31 });
-      /* Schacht: fünf Ringe in wachsender Tiefe, jeder folgt dem Schiff etwas weniger */
-      const na = Math.max(0, Math.min(1, (k - 0.32) / 0.5)), e = Math.max(na * na * (3 - 2 * na), n);
-      if (e > 0) {
-        const cy = bu[1] - (1 - e) * 360, R = 120 + 118 * e;
-        for (let i = 0; i < 6; i++) {
-          const t = i / 5, r = R * Math.pow(0.735, i), x = bu[0] - z.px * (16 - 15 * t), y = cy - z.py * (14 - 13 * t) + 12 * t, puls = 0.5 + 0.5 * Math.sin(z.t * 1.1 - i * 0.9);
-          b.ring('schacht', x, y, r, r, i * 0.5, { innen: i === 5 ? 0.3 : 0.70, mal: 2, lauf: (i % 2 ? -1 : 1) * z.t * 0.007 * (1 + i * 0.3), hof: i === 5 ? 0.4 : 0.015, tiefe: 0.999, echo: 0.7, hell: (1.15 - 0.17 * i) * (1 - n * (0.45 - 0.5 * puls * puls)) + 0.5 * z.puls, buehne: 0.35 });
-        }
-      }
-      if (!z.sparsam) {
-        for (let i = 0; i < 2 && n < 1; i++) {   // zwei Suchscheinwerfer schwenken von den Dächern aus
-          const L0 = 430, y0 = ((z.t * 22 + 150 + i * 520) % (H + 700)) - 250, x0 = (i ? 350 : 60) - z.px * 16, a = (i ? 0.75 : -0.75) + 0.42 * Math.sin(z.t * (0.33 + 0.09 * i) + i * 2);
-          b.bild('kegel', x0 - Math.sin(a) * L0 / 2, y0 + Math.cos(a) * L0 / 2, 150, L0, a, { alpha: 1 - n, hell: 1.5, buehne: 0 });
-        }
-        b.kachel('dunst', 900, 760, -z.px * 30, z.t * 48, { alpha: 0.75 - 0.35 * n, deckel: 0.7, echo: 1.6, dreh: -0.3, schwung: [0.02, 0.02, 0.010, z.t * 0.15] });
-      }
+      const n = z.boss, k = z.weg, br = 500 + 130 * k, y = z.t * 20, sx = -z.px * 26, sy = z.t * 33;
+      b.kachel('land', br, br * 2, -z.px * 9 + 200 * (1 - br / 500), y, { hell: 1.02 - 0.34 * n, echo: 1.1 });
+      const st0 = { alpha: 0.4 + 0.2 * n, ton: [0.03, 0.01, 0.01], dreh: 0.2, schwung: [0.012, 0.012, 0.012, z.t * 0.1] };
+      b.kachel('staub', 640, 560, sx + 34, sy + 46, st0);   // Wolkenschatten
+      b.kachel('staub', 640, 560, sx, sy, { alpha: 0.62 + 0.1 * n, hell: 0.85 - 0.2 * n, echo: 1.3, dreh: 0.2, schwung: st0.schwung });
+      if (!z.sparsam) b.kachel('staub', 1150, 1300, -z.px * 44 + 300, z.t * 62, { alpha: 0.3 + 0.35 * n, hell: 0.7, echo: 1.3, dreh: -0.4, schwung: [0.02, 0.015, 0.008, z.t * 0.16] });
     }
   };
 })();

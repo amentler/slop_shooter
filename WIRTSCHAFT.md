@@ -137,7 +137,7 @@ Schiffe bleiben im Besitz; man kann jederzeit zurückwechseln. Attributpunkte, A
 | Klasse | frei ab | Schiffe und Preise |
 |---|---|---|
 | Einstieg | Start | Vanguard 0 · Stilett 12 000 · Elster 20 000 · Igel 28 000 · Phantom 25 000 (Vorgabe des Auftraggebers) |
-| Mittelklasse | 3 Missionen | Falke 80 000 · Tandem 95 000 · Salamander 105 000 · Dynamo 125 000 · Bollwerk 140 000 · Corsair 170 000 |
+| Mittelklasse | 3 Missionen | Falke 56 000 · Tandem 66 000 · Salamander 74 000 · Dynamo 88 000 · Bollwerk 98 000 · Corsair 120 000 (Wunsch des Auftraggebers: rund 30 % billiger; die Rechnungen in 2.9 und 3 stehen noch auf den alten Preisen) |
 | Oberklasse | 5 | Orakel 280 000 · Mantikor 330 000 · Nest 380 000 · Koloss 430 000 · Sturmvogel 480 000 |
 | Endspiel | 7 (Aegis 8) | Seraph 800 000 · Hekate 900 000 · Gletscher 1 000 000 · Aegis 1 200 000 |
 
@@ -501,7 +501,7 @@ niemanden grob), mindestens 3 000. Gekauftes bleibt. Neue Spielstand-Version.
 - `js/data/world.js`: Boss-Credits absolut 3 000 / 5 000 / 8 000 / 13 500 / 22 500 / 37 000, nicht mehr × `creditMul` (seit der Senkung des Münzgelds 10 % weniger, `BALANCE.md` 14).
 - `js/data/weapons.js`: Preise × 10. `js/data/balance.js`: `attrCost` nach 2.5; `EQUIP.price` erster Platz = Grundpreis aus 2.6,
   zweiter das Doppelte, Co-Pilot 15 000; `eqUpCost` (Stufe n → n+1) = Preis × 1,7^(n−1), also so viel wie später das zweite Stück; `WCOOL.price` 2 000.
-- `js/data/ships.js`: Phantom 25 000 (Vorgabe des Auftraggebers, vorher 45 000), Corsair 170 000, Aegis vorläufig 450 000 (bei sechs Missionen sind 1,14 Mio
+- `js/data/ships.js`: Phantom 25 000 (Vorgabe des Auftraggebers, vorher 45 000), Corsair 120 000, Aegis vorläufig 450 000 (bei sechs Missionen sind 1,14 Mio
   erreichbar; 1 200 000 erst mit zehn).
 - `js/model/save.js`: Startkapital 3 000, Umrechnung × 25. `js/game/core.js`: `dropCoins` nach 1.5, Boss ohne Faktor,
   Erstbonus in der Abrechnung. `js/ui/*`: `SP.fmtCredits`.

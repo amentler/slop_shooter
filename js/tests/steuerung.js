@@ -66,10 +66,10 @@
     UI.actions.quit();
 
     /* Seite der Waffenknöpfe */
-    UI.show('spielstand'); const s1 = t.tap('[data-act="wbSide"][data-arg="rechts"]') && SP.save.wbSide === 'rechts' && SP.importSave(SP.exportSave()) && SP.save.wbSide === 'rechts';
+    const vorgabe = SP.save.wbSide === 'rechts'; UI.show('spielstand'); const s1 = vorgabe && t.tap('[data-act="wbSide"][data-arg="links"]') && SP.save.wbSide === 'links' && SP.importSave(SP.exportSave()) && SP.save.wbSide === 'links';
     SP.save.ship = 'vanguard'; D = fly(['blase', 'lader']);
-    const st = $('stage').getBoundingClientRect(), r = $('hud-weapons').getBoundingClientRect(), s2 = st.right - r.right < 12 && r.left > st.left + st.width / 2;
-    UI.actions.quit(); SP.act.setWbSide('nix');
+    const st = $('stage').getBoundingClientRect(), r = $('hud-weapons').getBoundingClientRect(), s2 = r.left - st.left < 12 && r.right < st.left + st.width / 2;
+    UI.actions.quit(); SP.act.setWbSide('nix'); const nix = SP.save.wbSide === 'rechts';
     /* Optionen: Name, Reihenfolge, Löschen abseits, aus der Pause erreichbar */
     UI.show('spielstand'); const h = [].map.call(document.querySelectorAll('#panel-body h3'), function (e) { return e.textContent; }), del = document.querySelector('[data-act="reset"]');
     SP.save.credits = 77; del.click(); del.click();
@@ -79,7 +79,7 @@
     const o3 = SP.game.isPaused() && SP.game.S === F && t.tap('#overlay [data-act="optionsBack"]') && t.tap('#overlay [data-act="resume"]') && !SP.game.isPaused() && SP.game.S === F && !$('overlay').className;
     UI.actions.quit(); SP.act.setVolume('fx', 2);
     ok('O Optionen aus der Pause: ohne Spielstand, wirken sofort, der Flug geht danach weiter', o1 && o2 && o3);
-    ok('Z Einstellung Waffenknöpfe rechts: gespeichert, übernommen beim Import, im Flug am rechten Rand', s1 && s2 && SP.save.wbSide === 'links');
+    ok('Z Einstellung Waffenknöpfe links: gespeichert, übernommen beim Import, im Flug am linken Rand; ungültig gilt rechts', s1 && s2 && nix);
     G.setTestMods([]); UI.show('menu'); SP.resetSave();
   });
 })();

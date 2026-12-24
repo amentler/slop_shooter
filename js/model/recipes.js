@@ -197,7 +197,7 @@
       if (!p || !has(SP.WUP, u) || SP.invCount(t.key) < 1) return out(false, 'none');
       if (p[u] >= SP.WUP_MAX) return out(false, 'max');
       const q = out(true, '', null, null), stock = s.ups[u] > 0, price = stock ? 0 : SP.upPrice(u, p[u]);
-      p[u]++; q.key = SP.key(p.id, p.lvl, p.rate, p.crit); q.price = price;
+      p[u]++; if (u === 'rate') p.soll++; q.key = SP.keyOf(p); q.price = price;
       if (stock) q.uses.push({ up: u, n: 1 }); else q.buys.push({ up: u, n: 1, price: price });
       if (!stock && !open) { q.ok = false; q.why = 'closed'; } else if (s.credits < price) { q.ok = false; q.why = 'credits'; }
       return q;
@@ -252,7 +252,7 @@
       return true;
     };
     const c = { st: st, uses: {}, buys: {}, price: 0, why: '' };
-    const key = raise ? SP.key(p.id, p.lvl + 1, p.rate, p.crit) : SP.key(p.id, p.lvl);
+    const key = raise ? SP.key(p.id, p.lvl + 1, p.rate, p.crit, p.soll) : SP.key(p.id, p.lvl);
     if (!raise) delete c.st[key];   // gebaut wird ein neues Exemplar – ein vorhandenes ist keine Zutat
     const part = mix && mix[0] === mix[1] ? p.lvl - 1 : p.lvl, got = mix ? get(mix[0], part, c) && get(mix[1], part, c) : get(p.id, p.lvl, c);
     if (mix) Object.keys(c.uses).forEach(function (k) {

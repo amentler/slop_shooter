@@ -54,15 +54,20 @@
   SP.eqUpCost = function (kind, slot, lvl) { return SP.roundPrice(SP.EQUIP[kind].price[slot] * Math.pow(SP.EQ_UP, lvl - 1)); };
   SP.SHIELD_DELAY = 2.6;   // Sekunden nach einem Treffer, bis der Schild wieder lädt (der Schnelllader verkürzt sie, js/data/items.js)
   /* Energie: Generatoren erzeugen gen pro Sekunde in einen Speicher (cap; Energiegeneratoren vergrößern ihn, js/data/items.js).
-     Booster ziehen Energie beim Schub, Schildgeneratoren beim Aufladen. Ist der Speicher leer,
-     arbeiten beide nur noch im Verhältnis Erzeugung/Bedarf; ohne Strom bleibt BOOST_MIN des Tempos.
-     Auch jede eingeschaltete Waffe zieht Strom: weapon + weaponLvl je weiterer Stufe, ohne Gegner im Feld nur idle davon –
-     in ruhigen Momenten füllt sich der Speicher. Bei leerem Speicher feuern die Waffen langsamer, nie unter WEAPON_MIN
-     (Hitze sinkt im selben Maß). skill = Energie je Einsatz der Schiffsfähigkeit. */
-  SP.ENERGY = { cap: 100, gen: 10, boostBase: 5, boostExtra: 8, shieldBase: 7, shieldExtra: 6, repair: 5, BOOST_MIN: 0.55, weapon: 2.2, weaponLvl: 0.42, idle: 0.25, WEAPON_MIN: 0.55, skill: 20 };
+     Jede Komponente zieht Strom, je nachdem, wie stark sie gerade gebraucht wird; ihr Höchstverbrauch wächst mit dem Ausbau:
+       boostBase, shieldBase – eingebauter Antrieb (beim Bewegen) und eingebauter Schild (beim Laden)
+       geraet – je Gerät [Stufe 1, je weiterer Stufe]: Antrieb, Schild, Reparatur (beim Reparieren), Traktorstrahl (beim
+                Anziehen), Sitz des Co-Piloten (während seine Waffe feuert)
+       cool   – Kühlung: Strom je abgeführter Hitzeeinheit, von 0 bis cool × Kühlung des Schiffs bei voller Auslastung
+       weapon, weaponLvl – jede eingeschaltete Waffe und je weitere Stufe; Waffenkühler: SP.WCOOL. Ohne Gegner im Feld nur idle davon
+     Ist der Speicher leer, arbeiten Antrieb, Schild, Reparatur und Waffen nur noch im Verhältnis Erzeugung/Bedarf, nie unter
+     BOOST_MIN des Tempos und WEAPON_MIN der Feuerrate (die Hitze sinkt mit); die Kühlung selbst fällt nie aus.
+     skill = Energie je Einsatz der Schiffsfähigkeit. Rechnung für Anzeige und Auswerter: SP.energieBilanz (js/model/stats.js). */
+  SP.ENERGY = { cap: 100, gen: 10, boostBase: 1.2, shieldBase: 1.5, cool: 0.42, weapon: 0.9, weaponLvl: 0.15, idle: 0.25, BOOST_MIN: 0.55, WEAPON_MIN: 0.55, skill: 20,
+    geraet: { boost: [8.8, 1.2], shield: [4.8, 1], repair: [4, 1], tractor: [2, 1], copilot: [2, 0.5] } };
   /* Waffenkühler: jeder Waffenplatz (auch der des Co-Piloten) hat einen eigenen Kühlplatz. Ein eingebauter Kühler
      senkt die Hitze dieser Waffe um cut, zieht aber draw Energie pro Sekunde, solange die Waffe feuert. */
-  SP.WCOOL = { price: 2000, cut: 0.4, cutPer: 0.1, draw: 4 };   // cut bei Stufe 1, +cutPer je weiterer Stufe (bis EQ_MAX_LVL)
+  SP.WCOOL = { price: 2000, cut: 0.4, cutPer: 0.1, draw: 3.1, drawPer: 0.8 };   // cut und draw bei Stufe 1, +cutPer und +drawPer je weiterer Stufe (bis EQ_MAX_LVL)
   SP.wcoolCut = function (lvl) { return lvl > 0 ? SP.WCOOL.cut + SP.WCOOL.cutPer * (lvl - 1) : 0; };
   SP.wcoolUpCost = function (lvl) { return SP.roundPrice(SP.WCOOL.price * Math.pow(SP.EQ_UP, lvl - 1)); };
   SP.PICKUP_REACH = 110;   // Entfernung, ab der Fundstücke (Waffen, Upgrades) zum Schiff gezogen werden
@@ -100,7 +105,7 @@
                 Wert). Er verkauft je Basiswaffe insgesamt höchstens 2^cap − 1 Stück: daraus lässt sich auch durch eigenes
                 Verschmelzen nichts über cap bauen. Darüber hinaus zählen Funde.
        factor – Preisfaktor des n-ten Stücks: 1.–3. Stück, 4.–7., 8.–15., 16.–31., 32.–63. (reicht jeweils für eine Stufe mehr) */
-  SP.DEALER = { cap: [2, 3, 3, 4, 4, 5, 6, 6, 6], factor: [1, 3, 8, 20, 50] };
+  SP.DEALER = { cap: [2, 3, 3, 4, 4, 5, 6, 6, 6, 6, 6], factor: [1, 3, 8, 20, 50] };
   SP.dealerCap = function () { const c = SP.DEALER.cap; return c[Math.min(c.length - 1, SP.completedCount())]; };
 
   /* Tempofaktor für die Bewegung aller normalen Gegner (jede Bewegungsart, auch Seitwärts- und Sturzflug). Gilt nicht für

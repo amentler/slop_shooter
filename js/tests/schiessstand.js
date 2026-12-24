@@ -49,7 +49,7 @@
     tap('.p-lager .tile[data-arg="laser:1"]');
     ok('S Waffenblatt: Beschreibung erst nach „Details", Seltenes erst nach „Mehr", andere Waffe klappt beides zu', c0 && c1 && !vis('#ws-detail .d-only'));
     /* Kühler: ohne „Mehr" neben Stufe, Feuerrate und Krit; Vorschau am Balken; keine Zahlenwerte im Blatt */
-    s.inv = { 'laser:1': 1, 'kanone:1': 1 }; s.slots = s.slots.map(function () { return null; }); s.slots[0] = 'laser:1'; s.credits = 90000; SP.fixSlots(); SP.ui.show('menu'); SP.ui.show('werkstatt'); SP.ui.wsTab('lager');
+    s.inv = { 'laser:1': 1, 'kanone:1': 1 }; s.slots = s.slots.map(function () { return null; }); s.slots[0] = 'laser:1'; s.credits = 90000; SP.fixSlots(); SP.ui.ws.select(null); SP.ui.show('menu'); SP.ui.show('werkstatt'); SP.ui.wsTab('lager');
     const kuehl = function () { return SP.wcoolOf(s.ship)[0]; }, alt = kuehl(), breite = function () { return parseFloat(q('#ws-detail .w-top .wb-r.hitze b').style.width); };
     tap('.dock-bay .sock[data-arg="0"]'); const nodes = all('#ws-detail .nodes .node').length === 4, kn = q('#ws-detail .node:last-child'), zu = !vis('#ws-detail .m-only') && vis('#ws-detail .node:last-child');
     const h0 = breite(); kn.dispatchEvent(new Event('pointerover', { bubbles: true })); const h1 = breite(); kn.dispatchEvent(new Event('pointerout', { bubbles: true })); const h2 = breite();

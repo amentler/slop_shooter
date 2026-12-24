@@ -144,7 +144,9 @@
     S.liste.forEach(function (id) { alt[id] = 1; });
     return (S.liste = all.filter(function (id) { return !alt[id]; }).concat(S.liste));
   }
-  function stock() { const o = {}; Object.keys(SP.save.inv).forEach(function (k) { const p = SP.parseKey(k); if (p) o[p.id] = (o[p.id] || 0) + SP.invCount(k); }); return o; }
+  /* davon nicht im aktuellen Schiff: ist es 0, trägt die Kachel „eingebaut“ */
+  let lose = {};
+  function stock() { lose = {}; Object.keys(SP.save.inv).forEach(function (k) { const p = SP.parseKey(k); if (p) lose[p.id] = (lose[p.id] || 0) + SP.freeCount(k); }); const o = {}; Object.keys(SP.save.inv).forEach(function (k) { const p = SP.parseKey(k); if (p) o[p.id] = (o[p.id] || 0) + SP.invCount(k); }); return o; }
   const ARTEN = [['', 'Alle'], ['traeger', 'Träger'], ['roh', 'Rohstoffe'], ['form', 'Formgeber'], ['rezept', 'Rezepte']];
   function passt(id) { return (!S.art || (SP.recipeOf(id) ? 'rezept' : SP.MODULES[id].art) === S.art) && (!S.such || nm(id).toLowerCase().indexOf(S.such.trim().toLowerCase()) >= 0); }
   function filterBar(list) {
@@ -154,7 +156,7 @@
     }).join('') + '</div>';
   }
   /* Liegt A schon, trägt eine Kachel nur, was der Spieler schon weiß: ✓ Ergebnis bekannt, ✕ vergeblich probiert. Ihr Name bleibt stehen.
-     Unprobiertes bleibt ohne jeden Hinweis (keine Tipps). ×n = so viele liegen im Lager, auf welcher Stufe auch immer. */
+     Unprobiertes bleibt ohne jeden Hinweis (keine Tipps). ×n = so viele liegen im Lager, auf welcher Stufe auch immer; „eingebaut“ = alle stecken im Schiff und werden nur mit „Vom Schiff“ verbraucht. */
   const SEITE = 48;   // so viele Kacheln stehen zuerst da; beim Rollen kommen weitere dazu (es können mehrere Hundert sein)
   function grid(list) {
     const own = stock(), zeig = list.filter(passt);
@@ -162,9 +164,9 @@
   }
   function zutat(id, own) {
     const d = SP.MODULES[id], w = S.a ? SP.pairState(S.a, id) : '', on = S.a === id || S.b === id;
-    const kennt = w === 'known', nix = w === 'nix';
-    return '<button class="tile shop' + (nix ? ' nix' : '') + (on ? ' sel' : '') + '" style="--tint:' + esc(d.color) + '" data-act="benchTile" data-arg="' + id + '" data-drag="z|' + id + '" title="' + esc(nm(id)) + (own[id] ? ', ' + own[id] + ' im Lager' : '') + (kennt ? ', ergibt ' + esc(nm(SP.fusionOf(S.a, id))) : nix ? ', geht nicht' : '') + '">' +
-      icon(id + ':1') + (kennt || nix ? '<span class="t-lv t-weiss' + (nix ? ' x' : '') + '">' + (nix ? '✕' : '✓') + '</span>' : '') + (own[id] ? '<span class="t-n">×' + own[id] + '</span>' : '') + (S.frisch.indexOf(id) >= 0 ? '<span class="t-neu">Neu</span>' : '') + H.traitTag(id + ':1') + tname(d.name) + '</button>';
+    const kennt = w === 'known', nix = w === 'nix', da = lose[id] || 0;
+    return '<button class="tile shop' + (nix ? ' nix' : '') + (on ? ' sel' : '') + '" style="--tint:' + esc(d.color) + '" data-act="benchTile" data-arg="' + id + '" data-drag="z|' + id + '" title="' + esc(nm(id)) + (da ? ', ' + da + ' im Lager' : '') + (own[id] > da ? ', ' + (own[id] - da) + ' eingebaut' : '') + (kennt ? ', ergibt ' + esc(nm(SP.fusionOf(S.a, id))) : nix ? ', geht nicht' : '') + '">' +
+      icon(id + ':1') + (kennt || nix ? '<span class="t-lv t-weiss' + (nix ? ' x' : '') + '">' + (nix ? '✕' : '✓') + '</span>' : '') + (da ? '<span class="t-n">×' + da + '</span>' : own[id] ? '<span class="t-n t-ein">eingebaut</span>' : '') + (S.frisch.indexOf(id) >= 0 ? '<span class="t-neu">Neu</span>' : '') + H.traitTag(id + ':1') + tname(d.name) + '</button>';
   }
   /* Nur das Raster neu (Suche) bzw. weitere Kacheln anhängen (Rollen) – das Suchfeld behält Eingabe und Tastatur */
   function gridNeu() { const z = document.querySelector('.b-scroll.zutaten'); if (z) { z.innerHTML = grid(parts()); z.scrollTop = 0; UI.lager.icons(z); } }

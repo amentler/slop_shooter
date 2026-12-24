@@ -6,6 +6,7 @@
   /* ---------- Schiffe ----------
      slots = Waffenplätze; xBoost, xShield, xGen, xArmor, xCooler, xRepair, xTractor, xCopilot = Plätze für Zusatzgeräte je Art (0–2).
      Später können Schiffe sich auch durch ihre Basisgeräte unterscheiden.
+     klein = { Geräteart: Anteil }: kleine Fassung, ein Gerät wirkt darin nur zu diesem Anteil (SP.fitScale).
      attrMax = Obergrenze jedes Attributs in Stufen (Abfrage: SP.attrMax; ohne Feld gilt SP.ATTR_MAX): das Startschiff ist
      nach Mission 2 ausgereizt, jedes weitere trägt mehr. */
   /* Waffenlayout (WERKSTATT.md 3.1):
@@ -19,7 +20,7 @@
   SP.SHIPS = {
     vanguard: {
       name: 'Vanguard', role: 'Kleiner, wendiger Jäger', price: 0, color: '#4dd8ff', slots: 2, xBoost: 1, xShield: 1, xGen: 0, xArmor: 0, xCopilot: 0, xCooler: 0, xRepair: 0, xTractor: 0,
-      attrMax: 5, hull: 70, shield: 50, speed: 320, agile: 1.3, regen: 9, cool: 14, dmg: 1, rate: 1, crit: 0.05,
+      attrMax: 5, hull: 70, shield: 50, speed: 320, agile: 1.3, regen: 9, cool: 14, dmg: 1, rate: 1, crit: 0.05, gen: 1.25,
       mounts: [{ x: -9, y: -1, dir: 0, art: 'fluegel', haupt: true }, { x: 9, y: -1, dir: 0, art: 'fluegel' }],
       co: { x: 0, y: -4 },
       skill: null   // keine Fähigkeit mehr: die Nova-Salve ist jetzt die Superwaffe aus Kanone und Streulauf
@@ -33,13 +34,13 @@
       skill: { id: 'schild', name: 'Schutz\u00ADimpuls', cd: 16, desc: 'Kurzzeitig unverwundbar, Schild voll, Druckwelle gegen Projektile und Gegner.' }
     },
     phantom: {
-      name: 'Phantom', role: 'Schneller Abfangjäger', price: 25000, color: '#c77dff', slots: 3, xBoost: 2, xShield: 0, xGen: 1, xArmor: 0, xCopilot: 0, xCooler: 0, xRepair: 0, xTractor: 1,
+      name: 'Phantom', role: 'Schneller Abfangjäger', price: 25000, color: '#c77dff', slots: 3, xBoost: 2, xShield: 0, xGen: 1, xArmor: 0, xCopilot: 0, xCooler: 1, klein: { cooler: 0.25 }, xRepair: 0, xTractor: 1,
       attrMax: 6, hull: 100, shield: 75, speed: 390, agile: 1.15, regen: 13, cool: 17, dmg: 1.35, rate: 1.25, crit: 0.12,
       mounts: [{ x: -8, y: 0, dir: 0, art: 'fluegel', haupt: true }, { x: 0, y: 12, dir: 180, art: 'heck', name: 'Heckgeschütz' }, { x: 8, y: 0, dir: 0, art: 'fluegel' }],
       skill: { id: 'phase', name: 'Phasen\u00ADmodus', cd: 12, desc: 'Vier Sekunden unangreifbar, schneller und mit erhöhter Feuerrate – die Waffen heizen dabei entsprechend mehr.' }
     },
     corsair: {
-      name: 'Corsair', role: 'Schweres Kanonenboot', price: 170000, color: '#ff9f43', slots: 4, xBoost: 2, xShield: 1, xGen: 2, xArmor: 1, xCopilot: 1, xCooler: 2, xRepair: 1, xTractor: 1,
+      name: 'Corsair', role: 'Schweres Kanonenboot', price: 120000, color: '#ff9f43', slots: 4, xBoost: 2, xShield: 1, xGen: 2, xArmor: 1, xCopilot: 1, xCooler: 2, xRepair: 1, xTractor: 1,
       attrMax: 8, hull: 130, shield: 60, speed: 280, regen: 9, cool: 19, dmg: 1.4, rate: 1, crit: 0.07,
       mounts: [{ x: -17, y: 2, dir: 0, art: 'fluegel' }, { x: 0, y: -18, dir: 0, art: 'bug', haupt: true }, { x: 0, y: 11, dir: 180, art: 'heck' }, { x: 17, y: 2, dir: 0, art: 'fluegel' }],
       co: { x: 0, y: -3 }, duesen: [[-4, 14], [4, 14]],

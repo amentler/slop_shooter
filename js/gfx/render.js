@@ -29,6 +29,8 @@
     /* Waffenknöpfe unten: Größe nach Bühnenbreite; das Schiff bleibt oberhalb (bot = Höhe des Knopfstreifens in Spieleinheiten) */
     const button = function (scale) { return Math.max(38, Math.min(60, Math.floor(W * scale * 0.125))); }, fs = gfx.fixed ? Math.min(fw / W, fh / V.H) : V.cssScale;
     stage.style.setProperty('--wb', button(V.cssScale) + 'px'); V.bot = Math.max(28, Math.round((button(fs) + 26) / fs));
+    /* Beuteanzeige unten links: über dem Fähigkeitsknopf, auch wenn ihn der Bildrand des Geräts (safe-area) anhebt */
+    const sk = document.getElementById('hud-skill'); V.beute = Math.max(V.bot, ((sk && parseFloat(getComputedStyle(sk).bottom) || 10) + button(V.cssScale) * 1.12 + 4) / V.cssScale);
     stage.style.width = Math.floor(W * V.cssScale) + 'px';
     stage.style.height = Math.floor(V.H * V.cssScale) + 'px';
     const q = gfx.quality.stufe(), dpr = Math.min(window.devicePixelRatio || 1, q.dichte, q.punkte / V.cssScale);
@@ -106,7 +108,7 @@
     if (!gross) for (let i = S.texts.length - 1; i >= 0 && row < 4; i--) {
       const x = S.texts[i];
       if (x.big !== 'fund') continue;
-      c.globalAlpha = 0.85 * Math.min(1, x.life * 3); c.fillStyle = x.color; c.fillText(x.txt, 12, V.H - V.bot - 20 - 14 * row++);
+      c.globalAlpha = 0.85 * Math.min(1, x.life * 3); c.fillStyle = x.color; c.fillText(x.txt, 12, V.H - V.beute - 20 - 14 * row++);
     }
     c.textAlign = 'center';
     for (const x of S.texts) {
@@ -208,6 +210,7 @@
     FX.drawSmoke(c);   // Rauch: nicht additiv, über Gegnern und Spieler
 
     /* Münzen und Kristalle (Aussehen nach dem Wert des Objekts) */
+    if (S.L.muenzrand) gfx.muenzrand(c, S, Math.max(KD, K.min.coin / V.cssScale / 2 / 6));   // vor gelbem Grund
     for (const m of S.coins) gfx.drawCoin(c, m.x, m.y, m.k, m.t * 3 + m.x, Math.max(KD, K.min.coin / V.cssScale / 2 / SP.COINS.kinds[m.k].r));
 
     /* Upgrade-Drops */
@@ -226,7 +229,7 @@
       const n = key === 'reflekt' ? (p.reflectT > 0 ? Math.ceil(p.reflectT) + 's' : 0) : S.up[key];
       if (!n) continue;
       const s = SP.PICKUPS[key].sym + n;
-      c.fillStyle = SP.PICKUPS[key].color; c.fillText(s, ux, V.H - V.bot - 4); ux += c.measureText(s).width + 9;
+      c.fillStyle = SP.PICKUPS[key].color; c.fillText(s, ux, V.H - V.beute - 4); ux += c.measureText(s).width + 9;
     }
     drawTexts(c, t);   // unter Schüssen und Gegnergeschossen: Zahlen verdecken nichts, was man treffen oder meiden muss
 

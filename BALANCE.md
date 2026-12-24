@@ -737,8 +737,8 @@ Phantom und Corsair. Auf dem Online-Stand 54d7d60 braucht er 1,0 / 2,0 / 1,0 / 1
 - **Treffer taten nicht weh:** Mit der Corsair springt das Leben von rund 270 (M5) auf 600 (M6), weil Panzerplatte und Attribut Hülle sich
   gegenseitig vervielfachen. Zugleich war der Schadensfaktor von M6 (×2,9) kleiner als der von M5 (×5,6). Panzerplatte +45 statt +65,
   Verstärkung durch Panzer- und Schildgeräte 0,2 + 0,1 je Stufe statt 0,5 + 0,5, Reparatur +0,5 statt +1 je Stufe.
-- **Energie sank nie:** Waffen zogen keinen Strom, nur Schub, Ladeschild, Reparatur und Waffenkühler. Jetzt zieht jede eingeschaltete Waffe
-  2,2 + 0,3 je weiterer Stufe, ohne Gegner im Feld nur ein Viertel; ein Skill kostet 20. Leerer Speicher senkt die Feuerrate bis auf 55 %.
+- **Energie sank nie:** Waffen zogen keinen Strom, nur Schub, Ladeschild, Reparatur und Waffenkühler. Zuerst zog jede eingeschaltete Waffe
+  2,2 + 0,3 je weiterer Stufe (heute gilt 17.5); ein Skill kostet 20. Leerer Speicher senkt die Feuerrate bis auf 55 %.
 - **Kaum Treffer:** Ansagen dauerten 0,5 bis 1,3 s und Schüsse zielten auf die Stelle, an der das Schiff war. Jetzt halbe Ansagen,
   Vorhalt, engere Fächer, Druck (`js/game/druck.js`) ab M2. Alle Zahlen: `SP.FOE`, `SP.DRUCK`, `SP.ARMS.tele`.
 
@@ -754,26 +754,47 @@ Phantom und Corsair. Auf dem Online-Stand 54d7d60 braucht er 1,0 / 2,0 / 1,0 / 1
 - Vanguard zwei statt drei Plätze; der dritte Platz des Phantoms sitzt am Heck. Sein Nutzen ist noch nicht gemessen.
 - Bergung 40 % statt 50 und 100 %, damit Verlieren nie mehr einbringt als Gewinnen.
 
-### 17.4 Vorschlag, nicht umgesetzt: Obergrenze der Kühlung je Schiff
+### 17.4 Rückmeldung nach dem Spielen: drittes Schiff früher, Phantom kühler
 
-Wärmeabfuhr je Sekunde bei vollem Attribut und Kühlern auf Stufe 4 (gerechnet), daneben die vorgeschlagene Obergrenze:
+Geprüft mit der Ausrüstung des Auftraggebers nach M5 (`bal.html?m=hitze`, Prüffälle in `tools/balance/bal.js`):
 
-| Schiff | heute voll | Grenze | Schiff | heute voll | Grenze |
-|---|---|---|---|---|---|
-| Vanguard | 21 | 21 | Tandem | 86 | 65 |
-| Stilett | 19 | 19 | Dynamo | 83 | 65 |
-| Phantom | 27 | 27 | Bollwerk | 89 | 65 |
-| Elster | 72 | 40 | Salamander | 214 | 130 |
-| Igel | 75 | 42 | Corsair | 203 | 110 |
-| Falke | 77 | 60 | Aegis | 298 | 170 |
+| Fall | Hitze/s gegen Kühlung | Dauerfeuer (gerechnet) | Schaden/s mit 1 / 2 / 3 Waffen | überhitzt im Flug M4 / M5 |
+|---|---|---|---|---|
+| Phantom vorher | 40,4 : 27,2 | 67 % | 651 / 693 / 673 | 31 / 29 % |
+| Phantom, Kühler Stufe 1 | 40,4 : 33,0 | 82 % | 651 / 799 / 816 | 17 / 18 % |
+| Phantom, Kühler Stufe 4 | 40,4 : 37,4 | 93 % | 651 / 799 / 926 | 6 / 7 % |
+| Bollwerk, Kühler Stufe 4 | 38,9 : 89,3 | 100 % | – | – / 0 % |
 
-- Wirkung: Nur wer die Grenze mit seinen Waffen überschreitet, verliert Dauerschaden, höchstens im Verhältnis Grenze zu heute (Elster
-  und Igel −44 %, Mittelklasse −22 bis −27 %, Corsair −46 %). Bosskämpfe dauern dann entsprechend länger.
-- Kaufanreiz: Der Sprung von Einstieg über Mittelklasse zu Corsair und Aegis wird in Stufen von je etwa ×1,5 sichtbar.
-- Risiken: Gekaufte Kühler verlieren rückwirkend Wirkung; das muss die Werkstatt zeigen. Salamander verliert sonst sein Merkmal,
-  deshalb liegt seine Grenze über der Corsair.
+Geschaffte Etappen in M5 (vier Zufallsreihen, je Etappe ein Versuch): Phantom 4 bis 7 von 12, Bollwerk 12 von 12.
 
-### 17.5 Offen
+- Preise: Falke 56 000, Tandem 66 000, Salamander 74 000, Dynamo 88 000, Bollwerk 98 000, Corsair 120 000 (rund −30 %).
+- Zeit bis zum Bollwerk: Ein weiterer Sieg in M4 bringt rund 56 000. Schiff und 20 000 Grundausstattung kosten 118 000 statt 160 000.
+  Wer nach dem ersten Sieg in M4 nur dessen Ertrag hat (rund 80 000), braucht einen statt zwei Flüge mehr, mit leerer Kasse drei statt drei.
+- Kühler der übrigen Schiffe bleiben unverändert. Vorschlag, nicht umgesetzt: Kühler y 0,5 / +0,5 → 0,4 / +0,25 je Stufe. Das Bollwerk
+  käme auf Stufe 4 von 89 auf rund 72, immer noch weit über den 39 dieser Bewaffnung.
+
+### 17.5 Energie: jede Komponente zieht nach Nutzung
+
+Vorgabe des Auftraggebers: Kühlung, Antrieb, Magnet, Waffen und alle übrigen Komponenten ziehen Strom, je nachdem, wie stark sie gebraucht
+werden. Energie begrenzt Zahl und Ausbau der Komponenten, Hitze begrenzt die Waffen. Das ersetzt den festen Verbrauch aus 17.2.
+Werte: `SP.ENERGY` und `SP.WCOOL`, Rechnung: `SP.energieBilanz(st, waffen)`, Tabelle aller Schiffe: `bal.html?m=energie`.
+
+| Fall | Ertrag/s | Höchstverbrauch/s | Speicher leer nach | davon Kühlung samt Waffenkühlern |
+|---|---|---|---|---|
+| Vanguard, zwei Startwaffen, keine Geräte | 12,5 | 9,9 | reicht | 5,4 |
+| Phantom des Auftraggebers, Generator 4 | 48,8 | 53,5 | 32 s | 27,9 |
+| Bollwerk des Auftraggebers, Generator 4 | 53,6 | 57,2 | 41 s | 32,8 |
+| Bollwerk mit zweitem Generator Stufe 1 | 88,8 | 57,2 | reicht | 32,8 |
+| Salamander, Geräte Stufe 2 | 46,8 | 59,2 | 8 s | 37,1 |
+
+- Im Flug mit dem Piloten „Auftraggeber" sinkt der Speicher von Phantom und Bollwerk in M4 bis M6 nie spürbar (tiefster Stand 100 %): Der Pilot
+  fliegt kurze Wege, deshalb laufen Antrieb, Schild und Magnet selten zugleich voll. Spürbar wird Energie mit schwächerem Generator.
+- Vanguard und Salamander haben keine Generatorfassung. Ohne Ausgleich war der Speicher mit Geräten in M1 zu 41 % (Vanguard) und in M4 zu 90 %
+  der Zeit (Salamander) leer. Ihr eingebauter Generator leistet deshalb das 1,25- und das 3-Fache: danach 12 % und 0 %.
+- Kampagne mit dem Piloten „Auftraggeber", 12 Zufallsreihen, Versuche M1 bis M5: nur Phantom 1,0 / 1,6 / 1,1 / 1,7 / 2,1, mit Bollwerk als
+  drittem Schiff 1,0 / 1,6 / 1,1 / 1,8 / 1,5. Speicher leer: M2 6 %, M3 4 %, M4 und M5 0 bis 3 % der Zeit; tiefster Stand im Mittel 74 bis 100 %.
+
+### 17.6 Offen
 
 - Ein schwacher Pilot, der bei der Vanguard bleibt, kommt nicht durch: Käufer 1,0 / 1,3 / 8,5 / 4,8 / 9 / 9 Versuche, ohne jeden Einkauf
   1,8 / 2,2 / 8,9 / 7,8 / 9 / 9 (9 = nach acht nicht geschafft; gemessen kurz vor den letzten kleinen Senkungen in M5 und M6).

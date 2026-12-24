@@ -54,7 +54,7 @@ Aus den Fachkonzepten erledigt: Dock-Gerüst (DOCK-1), Einnahmen und Preise (ECO
 ```
 
 - `normalize` ist die einzige Stelle, die fremde Daten annimmt. Sie verwirft Schlüssel, die keine eigenen Einträge der Datentabellen sind (`SP.has`), und rechnet alte Stände um.
-- **Waffenschlüssel:** `"id:stufe"` oder `"id:stufe:feuerrate:krit"`. Die Langform entsteht nur mit eingebautem Upgrade; gleiche Schlüssel stapeln sich. `parseKey` liefert `null` für unbekannte IDs. Kennungen aus alten Spielständen, die es nicht mehr gibt, wandelt `SP.migrateKey` beim Laden um.
+- **Waffenschlüssel:** `"id:stufe"` oder `"id:stufe:feuerrate:krit"`, gedrosselt mit einem fünften Teil (`":gestellt"`, kleiner als feuerrate; `parseKey` liefert ihn als `soll`, umgeschrieben wird mit `SP.keyOf`). Die Langform entsteht nur mit eingebautem Upgrade; gleiche Schlüssel stapeln sich. `parseKey` liefert `null` für unbekannte IDs. Kennungen aus alten Spielständen, die es nicht mehr gibt, wandelt `SP.migrateKey` beim Laden um.
 - **IDs erzeugter Fusionen** sind die Basis-IDs in der Reihenfolge `SP.BASE_ORDER`, mit `_` verbunden. Sie stehen in Spielständen: **Reihenfolge nie ändern, nur hinten ergänzen.**
 - **Reihenfolge von `MODULES`** ist bedeutungstragend (Sortierung, Kern beim Erzeugen, `fusionOf`, Zerlegen). Dasselbe gilt für `SHIPS` (Anzeige, Fingerabdruck) und `LEVELS` (Index = Mission).
 - **Abgeleitete Werte** (nie gespeichert): `shipStats(id, extra)`, `buildWeapon(k, st)`, `loadout(...)`, `mountOrder(id)`.
@@ -116,7 +116,7 @@ Reihenfolge = Ladereihenfolge in `index.html`. Eine Datei darf **beim Laden** nu
 | `js/gfx/background.js`, `terrain.js`, `render.js` | Kulisse; Gelände zeichnen; Leinwand, Ebenenfolge, Spieler, Drops, Bloom. | VFX |
 | `js/gfx/ziel.js` | Licht am getroffenen Gegner: Aufblitzen, Rand, Aussparung unter Dauerfeuer (`SP.GLANZ.ziel`); Messung `tools/groesse/ziel.html`. | VFX |
 | `js/gfx/beute.js` | Beute im Flug (Münzen, Kristalle, Upgrades, Waffen): Gold, eigene Form, ruhiger Schein; Gegenstück zum Gefahrenton in `enemy-shots.js`. Prüfung `js/tests/zeichen.js`, Bildtafel `tools/groesse/zeichen.html`. | VFX |
-| `js/gfx/welt.js`, `welt-maler.js`, `js/data/welten.js`, `tools/welten/` | Hintergrundwelten: im WebGL-Kontext der Leuchtschicht, unter allem, Bilder und Szenen, Zuordnung je Mission; Prüfbilder. | VFX |
+| `js/gfx/welt.js`, `welt-maler.js` (1–3), `welt-maler-2.js` (4–6), `welt-maler-3.js` (7, 8), `js/data/welten.js`, `tools/welten/` | Hintergrundwelten: im WebGL-Kontext der Leuchtschicht, unter allem, Bilder und Szenen, Zuordnung je Mission; Prüfbilder. | VFX |
 | `js/gfx/ship-art.js`, `js/gfx/skills.js` | Gestalt der weiteren Schiffe; Darstellung der neuen Fähigkeiten. | Schiffe |
 | `js/gfx/enemies.js` | Gegner und Bosse zeichnen; Zusatzzeichnung je Typ in `gfx.ENEMY_DRAW` (U6). | Gegner |
 | `js/game/core.js` | Missionszustand, Start/Stopp/Pause, Bildschleife, Eingabe, Zeitraffer, Testgelände-Einstellungen. | Kern |
@@ -134,6 +134,8 @@ Reihenfolge = Ladereihenfolge in `index.html`. Eine Datei darf **beim Laden** nu
 | `js/gfx/elements.js` | Aussehen von Feuer, Eis, Elektro und Licht: am Schiff, an Geschossen und an Gegnern; in der Leuchtschicht als Linien, sonst als vorgezeichnete Bilder. | VFX |
 | `js/gfx/enemy-art.js`, `boss-art.js`, `enemy-shots.js` | Gestalt der Gegner (`gfx.art`), der Bosse und ihrer Geschosse. | Gegner |
 | `js/data/levels-more.js`, `js/game/umfeld.js`, `druck.js`, `bosses-more.js`, `js/gfx/umfeld.js`, `boss-art-more.js`, `js/tests/missionen78.js` | Missionen 7 und 8: Wellen, Gegner, Bosse und ihre Werte; Gelände über die Tabellen `G.TER` (Regeln) und `gfx.TER` (Bild). | Gegner |
+| `js/data/levels-end.js`, `js/game/umfeld-end.js`, `bosses-end.js`, `js/gfx/umfeld-end.js`, `boss-art-end.js`, `js/tests/missionen910.js` | Missionen 9 und 10 nach demselben Muster: Verfolger, Biss, Takt, Tore; Fenris, Kronos. `sys.takt()` liefert den Taktgeber, `S.halt` hält Gegnergeschosse an, `sys.umfeldZiel` nennt dem Simulations-Piloten Zielpunkte. | Gegner |
+| `js/model/bilanz.js`, `js/ui/abschluss.js`, `css/abschluss.css` | Bilanz im Spielstand (`bilanz`: Flugzeit, Flüge, Abschüsse, Sekunden je Waffe) und Rückblick nach dem Ende der Kampagne. | Kampagne |
 | `js/data/arms.js`, `encounters.js`, `js/model/foes.js` | Werte der Gegnerwaffen, zusätzliche Wellen, Beute-Regel. | Gegner |
 | `js/game/terrain.js` | Gelände als Spielregel, Kollision. | Gegner |
 | `js/game/pilot.js`, `js/game/fxdemo.js` (U3) | Simulations-Pilot; Effekt-Prüfhilfen `fxDemo`, `fxBench`, `fxStats`. | Kern |

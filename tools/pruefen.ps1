@@ -1,4 +1,4 @@
-﻿# Standardprüfung (ARCHITEKTUR.md 5.2): Selbsttest mit Fingerabdruck, Zeitraffer aller acht Missionen und des Testgeländes
+﻿# Standardprüfung (ARCHITEKTUR.md 5.2): Selbsttest mit Fingerabdruck, Zeitraffer aller zehn Missionen und des Testgeländes
 # mit festem Zufall, Tonprüfung, Ansichten. Je Prüfung eine Zeile OK / ABWEICHUNG / FEHLER mit Seitentitel, am Ende eine
 # Gesamtzeile. Rückgabewert 0 = kein Fehler (Abweichungen von tools\soll.txt zählen nicht als Fehler, gehören aber
 # begründet in den Bericht), 1 = mindestens ein Fehler.
@@ -14,10 +14,12 @@
 #   -merken        legt Titel (titel.txt) und Bilder unter tools\out\<name>\ ab
 #   -vergleichen   vergleicht die Titel mit tools\out\<name>\titel.txt und meldet abweichende als ABWEICHUNG
 #   -sollSchreiben schreibt Fingerabdruck und Zeitraffer-Titel dieses Laufs nach tools\soll.txt (nur ohne Fehler)
+#   -bilder        auch Bilder von Selbsttest und Zeitraffern (mit -merken immer); sonst nur von den Ansichten. Alle Bilder entstehen
+#                  am Stück am Ende: jede Aufnahme hält den Bildschirm wach, die Prüfungen davor nicht (siehe shot.ps1)
 #   -out           Ausgabeordner für Bilder und Protokolle; Vorgabe tools\out (steht in .gitignore)
 # Verglichen wird immer gegen tools\soll.txt (eingecheckt): Fingerabdruck und Titel der Zeitraffer-Läufe.
 # Nicht zwei Läufe gleichzeitig mit demselben -out (gemeinsames Browserprofil).
-param([int]$port = 8080, [string]$base = "", [switch]$file, [string]$merken = "", [string]$vergleichen = "", [switch]$sollSchreiben, [string]$out = "")
+param([int]$port = 8080, [string]$base = "", [switch]$file, [string]$merken = "", [string]$vergleichen = "", [switch]$sollSchreiben, [switch]$bilder, [string]$out = "")
 
 $root = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot "..")).TrimEnd('\')
 $shot = Join-Path $PSScriptRoot "shot.ps1"
@@ -43,6 +45,8 @@ $liste = @(
   @("sim-m6",           "?test=5&ship=aegis&mods=supernova:3,photonenfaecher:3,napalm:3,kugelhagel:3,breit:3&eq=cooler:2,gen:2,shield:1,armor:1&eqlvl=3&wcool=3&sim=700&god=1&seed=1", "520,900", "win", ""),
   @("sim-m7",           "?test=6&ship=aegis&mods=supernova:5,photonenfaecher:5,gauss:5&sim=700&god=1&seed=1", "520,900", "win", ""),
   @("sim-m8",           "?test=7&ship=aegis&mods=supernova:5,photonenfaecher:5,gauss:5&sim=700&god=1&seed=1", "520,900", "win", ""),
+  @("sim-m9",           "?test=8&ship=aegis&mods=supernova:7,photonenfaecher:7,gauss:7,plasmasturm:7&eq=cooler:2,gen:2,shield:1,armor:1&eqlvl=3&wcool=3&sim=700&god=1&seed=1", "520,900", "win", ""),
+  @("sim-m10",          "?test=9&ship=aegis&mods=supernova:8,photonenfaecher:8,gauss:8,plasmasturm:8&eq=cooler:2,gen:2,shield:1,armor:1&eqlvl=3&wcool=3&sim=800&god=1&seed=1", "520,900", "win", ""),
   @("sim-testgelaende", "?test=test&mods=prisma,flamme,blase_drohne&sim=20&seed=1", "900,900", "laeuft", ""),
   @("audiotest",        "?audiotest=1", "900,900", "audio", ""),
   @("hangar",           "?view=hangar&credits=9999", "900,1400", "ansicht", ""),
@@ -126,7 +130,7 @@ try {
   foreach ($c in $liste) {
     $name = $c[0]; $art = $c[3]
     $b = $(if ($c[4]) { $c[4] } else { $base })
-    $r = & $shot -name $name -query $c[1] -size $c[2] -base $b -out $out -profilBehalten -objekt
+    $r = & $shot -name $name -query $c[1] -size $c[2] -base $b -out $out -profilBehalten -objekt -ohneBild
     $warum = @(); $anders = @()
     if ($r.timeout) { $warum += "Zeitüberschreitung" }
     if ($r.err) { $warum += "Fehlerleiste: $($r.err)" }
@@ -156,6 +160,14 @@ try {
     if ($warum.Count) { $fehler++; "FEHLER      {0,-17} [{1}]  <- {2}" -f $name, $r.title, ($warum -join "; ") }
     elseif ($anders.Count) { $abweichungen++; "ABWEICHUNG  {0,-17} [{1}]  <- {2}" -f $name, $r.title, ($anders -join "; ") }
     else { "OK          {0,-17} [{1}]" -f $name, $r.title }
+  }
+
+  # --- Bilder, zuletzt und am Stück ---
+  foreach ($c in $liste) {
+    if (-not ($bilder -or $merken) -and $c[3] -ne "ansicht") { continue }
+    $r = & $shot -name ($c[0] + "-bild") -query $c[1] -size $c[2] -base $(if ($c[4]) { $c[4] } else { $base }) -out $out -profilBehalten -objekt -nurBild
+    $png = Join-Path $out ($c[0] + ".png"); if (Test-Path -LiteralPath $png) { Remove-Item -LiteralPath $png -Force -Confirm:$false }
+    if ($r.timeout -or -not (Test-Path -LiteralPath $r.png)) { $fehler++; "FEHLER      {0,-17} kein Bild" -f $c[0] } else { Move-Item -LiteralPath $r.png -Destination $png }
   }
 
   # --- Titel merken, Sollwerte schreiben ---

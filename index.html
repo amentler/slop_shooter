@@ -5,9 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#03040b">
 <title>Blastageddon</title>
-<meta name="claude:search" content="Vertikaler Weltraum-Shooter (Shoot 'em up) im Neon-Vektor-Look mit Bloom-Effekt, spielbar auf Smartphone, Tablet und PC. Man steuert ein Raumschiff durch sechs Missionen mit Endbossen, verdient Credits, wertet Schiffe auf und baut in der Werkstatt aus einer Pistole per Modul-Fusion eigene Waffen. Der Fortschritt wird im Browser gespeichert.">
+<meta name="claude:search" content="Vertikaler Weltraum-Shooter (Shoot 'em up) im Neon-Vektor-Look mit Bloom-Effekt, spielbar auf Smartphone, Tablet und PC. Man steuert ein Raumschiff durch zehn Missionen mit Endbossen, verdient Credits, wertet Schiffe auf und baut in der Werkstatt aus einer Pistole per Modul-Fusion eigene Waffen. Der Fortschritt wird im Browser gespeichert.">
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/werkstatt.css">
+<link rel="stylesheet" href="css/abschluss.css">
 <link rel="stylesheet" href="css/kacheln.css">
 <link rel="stylesheet" href="css/titel.css">
 </head>
@@ -73,6 +74,7 @@
 <script src="js/data/arms.js"></script>
 <script src="js/data/encounters.js"></script>
 <script src="js/data/levels-more.js"></script>
+<script src="js/data/levels-end.js"></script>
 <script src="js/data/items.js"></script>
 <script src="js/data/size.js"></script>
 <script src="js/data/welten.js"></script>
@@ -93,6 +95,7 @@
 <script src="js/model/einbau.js"></script>
 <script src="js/model/ship-traits.js"></script>
 <script src="js/model/run.js"></script>
+<script src="js/model/bilanz.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/gfx/shapes.js"></script>
 <script src="js/gfx/textures.js"></script>
@@ -106,11 +109,15 @@
 <script src="js/gfx/background.js"></script>
 <script src="js/gfx/welt.js"></script>
 <script src="js/gfx/welt-maler.js"></script>
+<script src="js/gfx/welt-maler-2.js"></script>
+<script src="js/gfx/welt-maler-3.js"></script>
 <script src="js/gfx/terrain.js"></script>
 <script src="js/gfx/enemy-art.js"></script>
 <script src="js/gfx/boss-art.js"></script>
 <script src="js/gfx/umfeld.js"></script>
+<script src="js/gfx/umfeld-end.js"></script>
 <script src="js/gfx/boss-art-more.js"></script>
+<script src="js/gfx/boss-art-end.js"></script>
 <script src="js/gfx/enemy-shots.js"></script>
 <script src="js/gfx/vorrat.js"></script>
 <script src="js/gfx/enemies.js"></script>
@@ -132,7 +139,9 @@
 <script src="js/game/terrain.js"></script>
 <script src="js/game/umfeld.js"></script>
 <script src="js/game/druck.js"></script>
+<script src="js/game/umfeld-end.js"></script>
 <script src="js/game/bosses-more.js"></script>
+<script src="js/game/bosses-end.js"></script>
 <script src="js/game/skills.js"></script>
 <script src="js/gfx/buehne.js"></script>
 <script src="js/game/range.js"></script>
@@ -175,11 +184,15 @@
 <script src="js/ui/hangar.js"></script>
 <script src="js/tests/schiffe.js"></script>
 <script src="js/tests/steuerung.js"></script>
+<script src="js/tests/drossel.js"></script>
+<script src="js/tests/lager.js"></script>
 <script src="js/tests/welten.js"></script>
 <script src="js/ui/station.js"></script>
+<script src="js/ui/abschluss.js"></script>
 <script src="js/tests/etappen.js"></script>
 <script src="js/tests/titel.js"></script>
 <script src="js/tests/missionen78.js"></script>
+<script src="js/tests/missionen910.js"></script>
 <script src="js/tests/musik.js"></script>
 <script src="js/dev.js"></script>
 <script src="js/main.js"></script>

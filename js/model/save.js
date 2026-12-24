@@ -8,7 +8,7 @@
   const ATTR_CAP = SP.ATTR_MAX * SP.ATTR_PTS;      // höchste Punktzahl je Attribut
   const EQ = SP.EQ_KINDS, XSLOT = SP.EQ_SLOT, CO = SP.CO_SLOT;
 
-  function norm(k) { const p = SP.parseKey(k); return p ? SP.key(p.id, p.lvl, p.rate, p.crit) : null; }
+  function norm(k) { const p = SP.parseKey(k); return p ? SP.keyOf(p) : null; }
 
   const START = SP.key(SP.START_WEAPON, 1);   // Startwaffe
 
@@ -20,7 +20,7 @@
                                  //   eq, eqLvl, wcool: Abschrift der Geräte aus der Zeit vor den Fassungen (nur Umwandlung und Erstattung lesen sie),
                                  //   slots: Belegung dieses Schiffs, solange es nicht fliegt (aufgebaut wie slots unten; fehlt beim aktiven Schiff und bei einem, das noch nie geflogen ist) }
       gear: {},                  // Geräte: "id:stufe" -> Anzahl (eingebaute zählen mit); fehlt das Feld, wird aus eq/eqLvl/wcool umgewandelt
-      inv: { [START]: 1 },       // Waffeninventar: Waffenschlüssel ("id:stufe" oder "id:stufe:feuerrate:krit") -> Anzahl (ausgerüstete zählen mit)
+      inv: { [START]: 1 },       // Waffeninventar: Waffenschlüssel ("id:stufe" oder "id:stufe:feuerrate:krit", gedrosselt mit ":gestellt" dahinter) -> Anzahl (ausgerüstete zählen mit)
       ups: { rate: 0, crit: 0 }, // Waffen-Upgrades, die noch auf keiner Waffe sitzen
       slots: [START],            // Belegung des aktiven Schiffs (Waffenschlüssel oder null): Eintrag i sitzt im Platz SP.mountOrder(ship)[i] – Eintrag 0 ist die Hauptfassung –, der letzte Eintrag (CO_SLOT) gehört dem Co-Piloten.
                                  // Jedes Schiff merkt sich seine eigene Belegung (ships[id].slots, SP.setShip); ein Exemplar darf in mehreren Schiffen eingetragen sein.
@@ -34,13 +34,15 @@
       used: [],                  // zuletzt auf der Werkbank benutzte Zutaten, neueste zuerst
       bought: {},                // beim Händler gekaufte Stück je Basiswaffe: bestimmt Preis und Vorrat (SP.DEALER)
       offer: [],                 // Rezept-Angebot des Händlers: bis zu SP.RECIPE_OFFER.size unbekannte Rezeptkennungen (js/model/recipes.js)
+      bilanz: SP.freshBilanz(),  // Flugzeit, Flüge, Abschüsse, Flugzeit je Waffe für den Rückblick (js/model/bilanz.js)
       run: SP.freshRun(),        // Einsatz in Etappen: Wegpunkte je Mission (js/model/run.js)
       neu: [],                   // Marke „Neu" im Lager: Waffenschlüssel, neueste zuerst (js/model/einbau.js)
       dev: false,                // Entwicklermodus (SP.dev): zeigt alle Rezepte und das Testgelände
       hilfe: true,               // Verstärkung nach mehreren Niederlagen (js/model/run.js)
       shake: true, vibe: true,   // Bildwackeln, Vibration am Handy (js/game/impact.js)
       bloom: true, grafik: 'auto',   // Grafik: auto | hoch | spar (js/gfx/quality.js)
-      wbSide: 'links',           // Seite der Waffenknöpfe im Flug: 'links' oder 'rechts' (der Skill-Knopf liegt gegenüber)
+      wbSide: 'rechts',          // Seite der Waffenknöpfe im Flug: 'links' oder 'rechts' (der Skill-Knopf liegt gegenüber)
+      wbWahl: 0,                 // 1 = die Seite wurde selbst gewählt; ohne Merker (Stände, in denen links Vorgabe war) gilt rechts
       balken: 0,                 // 1 = der erste Flug hat die Namen der Balken schon gezeigt (js/ui/hud.js)
       volFx: 2, volMu: 2         // Lautstärke Effekte / Musik: 0 aus, 1 leise, 2 mittel, 3 laut
     };
@@ -144,7 +146,7 @@
       s.ups[u] = Math.min(9999, Math.max(0, n));
     });
     s.wing = Math.min(SP.WING_MAX, Math.max(0, Math.floor(+o.wing || 0)));
-    s.hilfe = o.hilfe !== false; s.shake = o.shake !== false; s.vibe = o.vibe !== false; s.balken = o.balken ? 1 : 0; s.bloom = o.bloom !== false; s.wbSide = o.wbSide === 'rechts' ? 'rechts' : 'links';
+    s.hilfe = o.hilfe !== false; s.shake = o.shake !== false; s.vibe = o.vibe !== false; s.balken = o.balken ? 1 : 0; s.bloom = o.bloom !== false; s.wbWahl = o.wbWahl ? 1 : 0; s.wbSide = s.wbWahl && o.wbSide === 'links' ? 'links' : 'rechts';
     s.grafik = o.grafik === 'hoch' || o.grafik === 'spar' ? o.grafik : 'auto';
     ['volFx', 'volMu'].forEach(function (k) { const v = Math.floor(+o[k]); s[k] = o[k] != null && v >= 0 && v <= 3 ? v : 2; });   // fehlt in alten Spielständen: mittel
     SP.refundLost(s, o, old);
@@ -167,7 +169,7 @@
       o.offer.forEach(function (id) { if (isRecipe(id) && !SP.isFind(id) && !s.recipes[id] && s.offer.indexOf(id) < 0 && s.offer.length < SP.RECIPE_OFFER.size) s.offer.push(id); });
     if (o.bought && typeof o.bought === 'object') Object.keys(o.bought).forEach(function (id) { if (alt && id === 'flamme') return; const n = Math.floor(+o.bought[id] || 0); if (has(SP.MODULES, id) && !SP.MODULES[id].from && n > 0) s.bought[id] = Math.min(9999, n); });
     if (Array.isArray(o.neu)) o.neu.forEach(function (k) { if (typeof k === 'string' && has(s.inv, k) && s.neu.indexOf(k) < 0) s.neu.push(k); });
-    s.run = SP.normRun(o.run);
+    s.run = SP.normRun(o.run); s.bilanz = SP.normBilanz(o.bilanz, Object.keys(s.completed).length > 0);
     s.dev = o.dev === true;
     return s;
   }

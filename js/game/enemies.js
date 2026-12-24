@@ -325,7 +325,8 @@
     }
   }
   function updateEnemyShots(dt) {
-    const S = G.S, p = S.p;
+    const S = G.S, p = S.p, real = dt;
+    if (S.halt > 0) { S.halt -= dt; dt = 0; }   // Stillstand (Kronos): Geschosse bleiben kurz stehen
     /* Gegnergeschosse */
     for (const b of S.eb) {
       b.x += b.vx * dt; b.y += b.vy * dt;
@@ -348,7 +349,7 @@
       const rr = b.r + (S.ship.treff || 5);   // treff: Trefferkreis des Schiffs (ships-more.js)
       if (dx * dx + dy * dy < rr * rr && p.skill !== 'phase') { if (p.inv <= 0) { sys.hurt(b.dmg, b); b.dead = true; } }
     }
-    sys.updateBeams(dt);   // Strahlen, Lichtbögen und Fäden der Gegner
+    sys.updateBeams(real);   // Strahlen, Lichtbögen und Fäden der Gegner
   }
 
   G.AI = enemyAI;

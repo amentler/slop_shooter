@@ -74,13 +74,13 @@
      1 = Ring oder Strudel (q = Ort in der Ringebene, Außenrand bei 1), 2 = Kugel mit drehender Oberfläche und Sonne. */
   const VS = 'attribute vec2 p;uniform vec4 v[4];varying vec2 w,q;void main(){w=mix(v[0].xy,v[0].zw,p);vec3 e=vec3(w,1.);q=vec2(dot(v[1].xyz,e),dot(v[2].xyz,e));gl_Position=vec4(w*v[3].xy+v[3].zw,0.,1.);}';
   const FS = 'precision highp float;varying vec2 w,q;uniform sampler2D t;uniform vec4 u[12];\n' +
-    '#define art u[0].x\n#define al u[0].y\n#define hof u[0].z\n#define sterne u[0].w\n#define p1 u[1]\n#define p2 u[2]\n#define ton u[3]\n#define em u[4]\n#define l1 u[5]\n#define l2 u[6]\n#define bu u[7]\n#define sonne u[8]\n#define f1 u[9].rgb\n#define f2 u[10].rgb\n#define deckel u[11].x\n#define zeit u[11].y\n#define spitz u[11].z\n#define ruhe u[11].w\n' +
+    '#define art u[0].x\n#define al u[0].y\n#define hof u[0].z\n#define sterne u[0].w\n#define p1 u[1]\n#define p2 u[2]\n#define ton u[3]\n#define em u[4]\n#define l1 u[5]\n#define l2 u[6]\n#define bu u[7]\n#define sonne u[8]\n#define f1 u[9].rgb\n#define f2 u[10].rgb\n#define deckel u[11].x\n#define tief u[10].w\n#define zeit u[11].y\n#define spitz u[11].z\n#define ruhe u[11].w\n' +
     'float hz(vec2 p){vec3 v=fract(vec3(p.xyx)*.1031);v+=dot(v,v.yzx+33.33);return fract((v.x+v.y)*v.z);}' +
     'float stern(vec2 p,float z,float s){vec2 i=floor(p/z),f=p-i*z;float h=hz(i+s);if(h<.45)return 0.;vec2 c=(.2+.6*vec2(hz(i+s+7.),hz(i+s+19.)))*z;float r=.45+.35*h*h;return (1.-smoothstep(r,r+.7,length(f-c)))*(.3+.7*h)*(.8+.2*sin(zeit*1.7+h*40.));}' +
     'float lum(vec3 c){c=c*(c*(c*.305306+.682171)+.0125229);return dot(c,vec3(.2126,.7152,.0722));}' +
     'void main(){vec4 c;float d=1.,sp=0.;' +
     'if(art<.5){vec2 uv=q+p1.xy*sin(w.yx*p1.z+p1.w);if(p2.x>.5&&(q.x<0.||q.y<0.||q.x>1.||q.y>1.))discard;c=texture2D(t,uv);}' +
-    'else if(art<1.5){float r=length(q);if(r>1.||r<p1.x||q.y*p2.w<0.)discard;float o=p2.z>.5?log(r)*p2.x+p2.y:(r-p1.x)/(1.-p1.x)*p2.x+p2.y;c=texture2D(t,vec2(atan(q.y,q.x)*.1591549*p1.y+p1.z*log(r)+p1.w,o));d=smoothstep(p1.x,p1.x+hof,r)*(1.-smoothstep(1.-hof,1.,r));}' +
+    'else if(art<1.5){float r=length(q);if(r>1.||r<p1.x||q.y*p2.w<0.)discard;float o=p2.z>.5?log(r)*p2.x+p2.y:(r-p1.x)/(1.-p1.x)*p2.x+p2.y;c=texture2D(t,vec2(atan(q.y,q.x)*.1591549*p1.y+p1.z*log(r)+p1.w,o));d=smoothstep(p1.x,p1.x+hof,r)*(1.-smoothstep(1.-hof,1.,r));if(abs(p2.w)>1.5)d*=smoothstep(0.,.7,q.y*p2.w);}' +
     'else{float r=length(q);if(r>1.25)discard;vec3 n=vec3(q,sqrt(max(0.,1.-r*r)));if(r>1.)n.xy/=r;float s=dot(n,sonne.xyz),h=smoothstep(-.12,1.,s);' +
     'if(r<1.){c=texture2D(t,vec2(atan(n.x,n.z)*.1591549*p1.x+p1.w,asin(clamp(n.y,-1.,1.))*.3183099*p1.y+.5));c.rgb*=h*h*.75+h*.4;float k=1.-n.z;c.rgb+=p2.rgb*k*k*(.25+k)*smoothstep(-.35,.6,s);c.a=1.;}' +
     'else{c=vec4(p2.rgb,exp(-(r-1.)*p2.w)*(1.-smoothstep(1.15,1.25,r))*smoothstep(-.4,.7,s)*.8);}' +
@@ -89,7 +89,7 @@
     'if(em.w>.5){o+=em.rgb*min(c.a,.55);}else if(em.w>0.){sp=em.w*2.*smoothstep(.975,1.,c.a);o+=em.rgb*sp;}' +
     'vec2 e=(w-l1.xy)/l1.z;o+=f1*m*exp(-dot(e,e));e=(w-l2.xy)/l2.z;o+=f2*(m+.14)*exp(-dot(e,e));' +
     'e=(w-bu.xy)/bu.z;o*=1.-bu.w*exp(-dot(e,e));' +
-    'e=(w-vec2(200.,ton.w*.5))/vec2(170.,ton.w*.42);e.x=dot(e,e);float D=deckel*u[9].w*(1.-ruhe*exp(-e.x*e.x))*(1.+spitz*sp);o*=pow(D/(lum(o)+D*.62),.5);' +
+    'e=(w-vec2(200.,ton.w*.5))/vec2(170.,ton.w*.42);e.x=dot(e,e);float D=deckel*u[9].w*mix(sonne.w,1.,smoothstep(.36,.5,w.y/ton.w))*(1.-ruhe*exp(-e.x*e.x))*(1.+spitz*sp);o*=pow(D/(lum(o)+D*.62),.5);float q0=1.-min(1.,lum(o)/D);o*=1.-tief*q0*q0;' +
     'if(sterne>0.){float s=stern(w+vec2(0.,-zeit*7.),46.,3.)*.7+stern(w+vec2(0.,-zeit*15.),71.,31.);o+=vec3(.62,.74,1.)*s*sterne*max(0.,1.-m*2.2);}' +
     'o+=(fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5)/255.;gl_FragColor=vec4(max(o,0.)*z,z);}';
   const NAMEN = ['v', 't', 'u'], UV = new Float32Array(16), UU = new Float32Array(48);   // je Ebene genau zwei Übergaben: Lage und Werte (in Firefox kostet jeder Aufruf)
@@ -140,7 +140,8 @@
   const LEER = [0, 0, 0, 0], EINS = [1, 1, 1], EIS = [0.7, 0.92, 1];
   /* o: alpha, ton [r, g, b] (Vorgabe 0,45 × Helligkeit der Szene), sterne, blitz (Anteil am Blitzlicht), echo (Anteil am Schein der
      Superwaffen), glut [r, g, b] (das Bild deckt ganz, sein Alphakanal leuchtet in dieser Farbe), fenster 0..0,5 (volle Deckung im Bild glänzt in der Farbe glanz:
-     Linien unter 2 Einheiten), deckel (Anteil am Helligkeitsdeckel, für Ebenen, die sich zurückhalten sollen) */
+     Linien unter 2 Einheiten), deckel (Anteil am Helligkeitsdeckel, für Ebenen, die sich zurückhalten sollen),
+     ueber (Vielfaches des Deckels für einzelne Lichtquellen; läuft zur Bildmitte aus, wirkt also nur oben; dort trägt der Saum die Geschosse) */
   function zug(name, art, k, q, a, b, o) {
     const bild = akt.bilder[name];
     if (!bild || !(bild.fein || bild.grob)) return;
@@ -152,13 +153,16 @@
   }
   function lege(bild, art, k, q, a, b, o, al) {
     const h = 1.1 * Z.hell * (o.hell === undefined ? 1 : o.hell), t = o.ton || EINS;
-    zuege[nz++] = { bild: bild, art: art, k: k, q: q, a: a, b: b, al: al, hof: o.hof || 0.02, ton: [t[0] * h, t[1] * h, t[2] * h], sterne: o.sterne || 0, blitz: o.blitz || 0, echo: o.echo || 0, glut: o.glut || null, fenster: o.fenster || 0, glanz: o.glanz || EIS, deckel: o.deckel || 1, gh: Z.hell, sonne: o.sonne || LEER, buehne: o.buehne === undefined ? 1 : o.buehne };
+    zuege[nz++] = { bild: bild, art: art, k: k, q: q, a: a, b: b, al: al, hof: o.hof || 0.02, ton: [t[0] * h, t[1] * h, t[2] * h], sterne: o.sterne || 0, blitz: o.blitz || 0, echo: o.echo || 0, glut: o.glut || null, fenster: o.fenster || 0, glanz: o.glanz || EIS, deckel: o.deckel || 1, ueber: o.ueber || 1, gh: Z.hell, sonne: o.sonne || LEER, buehne: o.buehne === undefined ? 1 : o.buehne };
   }
   function mod(v, m) { return ((v % m) + m) % m; }
   function drehen(b, h, dx, dy, w) { const c = Math.cos(w), s = Math.sin(w); return [c / b, s / b, -mod((c * dx + s * dy) / b, 1), -s / h, c / h, -mod((-s * dx + c * dy) / h, 1)]; }
+  const GANZ = [-1e4, -1e4, 1e4, 1e4]; let feld = GANZ;
   const B = {
+    /* Ausschnitt [x0, y0, x1, y1] für alle folgenden Ebenen (Horizont, Dämmerungsgrenze); ohne Angabe wieder das ganze Bild */
+    feld: function (x0, y0, x1, y1) { feld = x0 === undefined ? GANZ : [x0, y0, x1, y1]; },
     /* bildfüllende Kachel der Größe b × h, verschoben um dx, dy, um o.dreh gedreht; o.schwung [Weite x, Weite y, Dichte, Lauf]: weiches Wehen */
-    kachel: function (name, b, h, dx, dy, o) { zug(name, 0, [-RAND, -RAND, W + RAND, V.H + RAND], drehen(b, h, dx, dy, o.dreh || 0), o.schwung || LEER, LEER, o); },
+    kachel: function (name, b, h, dx, dy, o) { const p = kasten(-RAND, -RAND, W + RAND, V.H + RAND); if (p) zug(name, 0, p, drehen(b, h, dx, dy, o.dreh || 0), o.schwung || LEER, LEER, o); },
     /* einzelnes Bild um (x, y), gedreht um w */
     bild: function (name, x, y, b, h, w, o) {
       const c = Math.cos(w), s = Math.sin(w), ex = (Math.abs(c) * b + Math.abs(s) * h) / 2, ey = (Math.abs(s) * b + Math.abs(c) * h) / 2;
@@ -167,7 +171,7 @@
     },
     /* Ring um (x, y): Halbmesser rx, gestaucht auf ry, geneigt um w. innen = Innenrand (Anteil), mal = Wiederholungen rundum,
        lauf = Drehung (in Bildbreiten), zug = Windung (Strudel), tiefe = Wiederholungen nach außen, weit = Verschiebung nach außen,
-       log = Abstand logarithmisch, seite = 1 nur vordere, -1 nur hintere Hälfte */
+       log = Abstand logarithmisch, seite = 1 nur vordere, -1 nur hintere Hälfte (±2: mit weichem Übergang) */
     ring: function (name, x, y, rx, ry, w, o) {
       const c = Math.cos(w), s = Math.sin(w), ex = Math.sqrt(c * c * rx * rx + s * s * ry * ry), ey = Math.sqrt(s * s * rx * rx + c * c * ry * ry), p = kasten(x - ex, y - ey, x + ex, y + ey);
       if (p) zug(name, 1, p, [c / rx, s / rx, -(c * x + s * y) / rx, -s / ry, c / ry, -(-s * x + c * y) / ry], [o.innen || 0.01, o.mal || 1, o.zug || 0, mod(o.lauf || 0, 1)], [o.tiefe || 1, mod(o.weit || 0, 1), o.log ? 1 : 0, o.seite || 0], o);
@@ -180,7 +184,7 @@
     }
   };
   function kasten(x0, y0, x1, y1) {
-    x0 = Math.max(-RAND, x0); y0 = Math.max(-RAND, y0); x1 = Math.min(W + RAND, x1); y1 = Math.min(V.H + RAND, y1);
+    x0 = Math.max(-RAND, x0, feld[0]); y0 = Math.max(-RAND, y0, feld[1]); x1 = Math.min(W + RAND, x1, feld[2]); y1 = Math.min(V.H + RAND, y1, feld[3]);
     return x1 > x0 && y1 > y0 ? [x0, y0, x1, y1] : null;
   }
 
@@ -209,8 +213,9 @@
     if (S.over === 'win') f.sieg = Math.min(1, f.sieg + dt / 1.5);
     if (S.boss && S.boss.phase && S.boss.phase !== f.phase) { f.phase = S.boss.phase; f.puls = 1; }
     f.puls = Math.max(0, f.puls - dt); f.ek = Math.max(0, f.ek - dt / 1.1 * Math.max(0.35, f.ek));
-    let gang = 0; if (S.ter) for (const b of S.ter) if (b.kind === 'gang') gang = 1;   // echte Wände im Bild: Kulissenwände treten zurück
+    let gang = 0, gr = null; if (S.ter) for (const b of S.ter) { if (b.kind === 'gang') gang = 1; else if (b.kind === 'grenze') gr = b.x; }   // echte Wände im Bild: Kulissenwände treten zurück
     f.gang += Math.max(-dt, Math.min(dt, gang - f.gang));
+    if (f.w.grenze) { const q = gr === null ? f.w.grenze[f.bossAn ? 2 : Math.max(0, an.indexOf(e))] : gr; f.grenze = f.grenze === undefined ? q : f.grenze + (q - f.grenze) * Math.min(1, dt * 6); }   // folgt der echten Dämmerungsgrenze
     /* Schein der Superwaffen: Mündung und Nachexplosionen */
     for (const w of S.weapons) if (w.tier && w.charge && (w.flashT > 0 || w.burstT > 0)) schein(f, p.x + (w.mx || 0), p.y - (w.burstT > 0 ? 210 : 60), 0.55 + 0.15 * w.tier, w.color);
     for (const q of S.blasts) if (q.t - S.t < 0.03) schein(f, q.x, q.y, 1, q.color);
@@ -221,7 +226,7 @@
     const u = f.blitzN; f.blitz = u < 0.09 ? u / 0.09 : u < 0.2 ? 1 - 0.55 * (u - 0.09) / 0.11 : u < 0.28 ? 0.45 + 0.5 * (u - 0.2) / 0.08 : 0.95 * Math.exp(-(u - 0.28) * 2.6);
     if (ruhig && ruhig.matches) f.blitz *= 0.3;
     const b = f.boss, dunkel = b <= 0 || b >= 1 ? 0 : b < 0.4 ? glatt(b / 0.4) : 1 - glatt((b - 0.4) / 0.6);
-    return { t: f.t, weg: f.weg, boss: glatt((b - 0.3) / 0.7), bossRoh: b, hell: (1 - 0.6 * dunkel) * (1 + 0.15 * f.sieg), sieg: f.sieg, puls: f.puls, gang: f.gang, phase: f.phase, px: f.px, py: f.py, H: V.H, W: W, blitz: f.blitz, blitzNr: f.bn, bx: f.bx, by: f.by,
+    return { t: f.t, weg: f.weg, boss: glatt((b - 0.3) / 0.7), bossRoh: b, hell: (1 - 0.6 * dunkel) * (1 + 0.15 * f.sieg), sieg: f.sieg, puls: f.puls, gang: f.gang, grenze: f.grenze, phase: f.phase, px: f.px, py: f.py, H: V.H, W: W, blitz: f.blitz, blitzNr: f.bn, bx: f.bx, by: f.by,
       sparsam: gfx.quality.level() === 0, uhr: uhr(), sofort: !!Welt.sofort, w: f.w, f: f };
   }
   function glatt(x) { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }
@@ -253,13 +258,13 @@
       UV.set(o.k); for (let j = 0; j < 3; j++) { UV[4 + j] = o.q[j]; UV[8 + j] = o.q[3 + j]; }
       vier(0, o.art, o.al, o.hof, ohneSterne ? 0 : o.sterne); UU.set(o.a, 4); UU.set(o.b, 8); vier(12, o.ton[0], o.ton[1], o.ton[2], V.H);
       if (e) vier(16, e[0] * o.gh, e[1] * o.gh, e[2] * o.gh, 1); else vier(16, o.glanz[0], o.glanz[1], o.glanz[2], o.fenster);
-      UU.set(l[0], 20); UU.set(l[2], 24); vier(28, bu[0], bu[1], bu[2], 0.75 * z.boss * o.buehne); UU.set(o.sonne, 32); UU.set(l[1], 36); UU.set(l[3], 40); UU[39] = o.deckel;
+      UU.set(l[0], 20); UU.set(l[2], 24); vier(28, bu[0], bu[1], bu[2], 0.75 * z.boss * o.buehne); UU.set(o.sonne, 32); UU.set(l[1], 36); UU.set(l[3], 40); UU[39] = o.deckel; UU[35] = ohneSterne && !voll ? 1 : o.ueber; UU[43] = z.w.tiefe || 0;
       g.uniform4fv(P.v, UV); g.uniform4fv(P.u, UU);
       g.drawArrays(g.TRIANGLE_STRIP, 0, 4);
     }
     g.disable(g.BLEND); g.bindFramebuffer(g.FRAMEBUFFER, null);
   }
-  let ohneSterne = false;
+  let ohneSterne = false, voll = false;
 
   /* Ersatzweg: dieselbe Rechnung wie oben im Schattierer, ein grobes Bild, je Aufruf nur einige Zeilen */
   let puffer = null, zeile = 0, stand = null;
@@ -283,7 +288,7 @@
         if (o.art === 1) {
           if (r > 1 || r < a[0] || v * b[3] < 0) continue;
           tex(o.bild, Math.atan2(v, u) / TAU * a[1] + a[2] * Math.log(r) + a[3], b[2] > 0.5 ? Math.log(r) * b[0] + b[1] : (r - a[0]) / (1 - a[0]) * b[0] + b[1]);
-          d = stufe(a[0], a[0] + o.hof, r) * (1 - stufe(1 - o.hof, 1, r));
+          d = stufe(a[0], a[0] + o.hof, r) * (1 - stufe(1 - o.hof, 1, r)) * (Math.abs(b[3]) > 1.5 ? stufe(0, 0.7, v * b[3]) : 1);
         } else {
           if (r > 1.25) continue;
           const n = r > 1 ? 1 / r : 1, nx = u * n, ny = v * n, nz1 = Math.sqrt(Math.max(0, 1 - r * r)), s = nx * o.sonne[0] + ny * o.sonne[1] + nz1 * o.sonne[2], h = stufe(-0.12, 1, s);
@@ -295,20 +300,30 @@
       if (e) { const q = Math.min(0.55, C[3]) * o.gh; R += e[0] * q; G += e[1] * q; Bl += e[2] * q; }
       for (let j = 0; j < 4; j += 2) { const f = l[j + 1]; if (f[0] + f[1] + f[2] > 0.004) { const dx = (x - l[j][0]) / l[j][2], dy = (y - l[j][1]) / l[j][2], q = (m + (j ? 0.14 : 0)) * Math.exp(-dx * dx - dy * dy); R += f[0] * q; G += f[1] * q; Bl += f[2] * q; } }
       const bx = (x - bu[0]) / bu[2], by = (y - bu[1]) / bu[2], q = 1 - 0.75 * z.boss * o.buehne * Math.exp(-bx * bx - by * by); R *= q; G *= q; Bl *= q;
-      const cx = (x - 200) / 170, cy = (y - V.H * 0.5) / (V.H * 0.42), ce = cx * cx + cy * cy, D = SP.WELT_DECKEL * PUFFER * o.deckel * (1 - (z.w.ruhe || SP.WELT_RUHE) * Math.exp(-ce * ce)), w = Math.pow(D / (lum(R, G, Bl) + D * 0.62), 0.5); R *= w; G *= w; Bl *= w;
+      const cx = (x - 200) / 170, cy = (y - V.H * 0.5) / (V.H * 0.42), ce = cx * cx + cy * cy, D = SP.WELT_DECKEL * PUFFER * o.deckel * (ohneSterne && !voll ? 1 : o.ueber + (1 - o.ueber) * stufe(0.36, 0.5, y / V.H)) * (1 - (z.w.ruhe || SP.WELT_RUHE) * Math.exp(-ce * ce)), w = Math.pow(D / (lum(R, G, Bl) + D * 0.62), 0.5), q0 = 1 - Math.min(1, lum(R, G, Bl) * w * w / D), w2 = w * (1 - (z.w.tiefe || 0) * q0 * q0); R *= w2; G *= w2; Bl *= w2;
       aus[0] += (R - aus[0]) * A; aus[1] += (G - aus[1]) * A; aus[2] += (Bl - aus[2]) * A;
     }
+  }
+  /* Sterne des Ersatzwegs, kleiner als ein Bildpunkt und deshalb matt */
+  function sterneJS(z) {
+    const r = M.zufall(7), c = rgb(z.w.farben[2]); x2.fillStyle = 'rgba(' + c.map(function (v) { return Math.round(127 + 128 * v); }).join() + ',0.55)';
+    for (let i = 0; i < 60; i++) { const x = r() * breit, y = (r() * hoch + z.t * (1 + 2 * r())) % hoch, q = 0.45 + 0.4 * r(); x2.fillRect(x, y, q, q); }
+  }
+  /* Erstes Bild des Ersatzwegs, bis die Kulisse fertig gerechnet ist: Grundfarbe, Verlauf und Sterne */
+  function skizze(z) {
+    const f = z.w.farben, v = x2.createLinearGradient(0, 0, breit * 0.4, hoch); x2.globalAlpha = 1; x2.fillStyle = f[0]; x2.fillRect(0, 0, breit, hoch);
+    v.addColorStop(0, f[1]); v.addColorStop(0.55, f[0]); v.addColorStop(1, f[1]); x2.globalAlpha = 0.35; x2.fillStyle = v; x2.fillRect(0, 0, breit, hoch); x2.globalAlpha = 1; sterneJS(z);
   }
   const AUS = [0, 0, 0];
   function malJS(z, ms) {
     const bis = uhr() + ms;
-    if (!puffer) { puffer = x2.createImageData(breit, hoch); zeile = 0; }
+    if (!puffer) { puffer = x2.createImageData(breit, hoch); zeile = 0; stand = null; skizze(z); }
     if (z.sofort) zeile = 0;
     if (!zeile || !stand) { stand = { z: z, zg: zuege.slice(0, nz) }; stand.zg.forEach(function (o) { o.licht = lichter(z, o); }); }
     const d = puffer.data;
     do {
       for (let i = 0, o = zeile * breit * 4; i < breit; i++, o += 4) { punkt(stand.z, stand.zg, (i + 0.5) / breit * W, (zeile + 0.5) / hoch * V.H, AUS); const r = ((i * 7 + zeile * 13) % 16) / 16 - 0.5; d[o] = AUS[0] * 255 + r; d[o + 1] = AUS[1] * 255 + r; d[o + 2] = AUS[2] * 255 + r; d[o + 3] = 255; }
-      if (++zeile >= hoch) { zeile = 0; x2.putImageData(puffer, 0, 0); break; }
+      if (++zeile >= hoch) { zeile = 0; x2.putImageData(puffer, 0, 0); if (!ohneSterne) sterneJS(stand.z); break; }
     } while (uhr() < bis);
   }
 
@@ -320,15 +335,15 @@
     if (!da(S.L.id)) { if (cv) cv.style.display = 'none'; return false; }
     bauen();
     const s = satz(S.L.id), z = verlauf(S), spar = z.sparsam;
-    
-    if (geht) { if (!bereit(z.sofort)) return false; } else cv.style.display = '';   // noch nicht übersetzt: einfache Kulisse
+    if (geht) { const frisch = P && P.neu; if (!bereit(z.sofort) || (frisch && !z.sofort)) return false; }   // bis dahin einfache Kulisse; Übersetzen und Rechnen nie im selben Bild
+    else cv.style.display = '';
     /* Die Kulisse zieht langsam: 30 Bilder je Sekunde genügen (Sparsam 20). In einem der Bilder dazwischen wird gerechnet, was noch fehlt. */
     takt += z.uhr - vorhin; vorhin = z.uhr;
     const neu = gezeigt !== s;
     if (s.fein.length && z.sofort) arbeite(s.fein, 1e6);
     if (!z.sofort && takt < (spar ? 45 : 28) && !neu && geht) { if (dran) { dran = false; rechne(s, S, 3); } L.kulisse = ziel.t; return true; }
-    if (neu || !geht) rechne(s, S, neu ? 24 : 2.5);
-    groesse();
+    if (neu || !geht) rechne(s, S, neu ? 14 : 2.5);
+    groesse(); if (neu) puffer = null;
     takt = 0; gezeigt = s; dran = true; Z = z; akt = s; nz = 0;
     M[S.L.id].szene(z, B);
     if (geht) { malGL(z); L.kulisse = ziel.t; } else malJS(z, z.sofort ? 1e5 : 2);
@@ -346,15 +361,16 @@
   Welt.lauf = function (S) { return verlauf(S); };   // nur die Zeit weiterführen (Prüfhilfe)
   Welt.fertig = function (id) { bauen(); if (geht) bereit(true); if (da(id)) arbeite(satz(id).fein, 1e6); };
   Welt.speicher = function () { let n = breit * hoch * 4; for (const k in saetze) for (const b in saetze[k].bilder) { const q = saetze[k].bilder[b]; if (q.fein) n += q.fein.w * q.fein.h * 4; if (q.grob) n += q.grob.w * q.grob.h * 4; } return n; };
-  Welt.messen = function (S) {
-    const l = []; ohneSterne = true; Welt.sofort = true; Welt.bild(S);
+  /* mit = auch die Lichtquellen über dem Deckel (ueber); unten = hellster Punkt der unteren Hälfte, ueber = Anteil des Bilds über dem Deckel */
+  Welt.messen = function (S, mit) {
+    voll = !!mit; const l = []; ohneSterne = true; Welt.sofort = true; Welt.bild(S);
     let d; if (geht) { d = new Uint8Array(breit * hoch * 4); g.bindFramebuffer(g.FRAMEBUFFER, ziel.f); g.readPixels(0, 0, breit, hoch, g.RGBA, g.UNSIGNED_BYTE, d); g.bindFramebuffer(g.FRAMEBUFFER, null); } else d = x2.getImageData(0, 0, breit, hoch).data;
-    ohneSterne = false; Welt.sofort = false;
-    let mitte = 0;   // hellster Punkt der Spielfeldmitte (halbe Breite, halbe Höhe, elliptisch)
-    for (let i = 0; i < d.length; i += 4) { const v = lum(d[i] / 255, d[i + 1] / 255, d[i + 2] / 255), x = (i / 4 % breit / breit - 0.5) * 4, y = ((i / 4 / breit | 0) / hoch - 0.5) * 4; l.push(v); if (x * x + y * y < 1) mitte = Math.max(mitte, v); }
+    ohneSterne = false; Welt.sofort = false; voll = false;
+    let mitte = 0, unten = 0, ueber = 0;   // hellster Punkt der Spielfeldmitte (halbe Breite, halbe Höhe, elliptisch)
+    for (let i = 0; i < d.length; i += 4) { const v = lum(d[i] / 255, d[i + 1] / 255, d[i + 2] / 255), x = (i / 4 % breit / breit - 0.5) * 4, y = ((i / 4 / breit | 0) / hoch - 0.5) * 4; l.push(v); if (x * x + y * y < 1) mitte = Math.max(mitte, v); if (geht ? y < 0 : y > 0) unten = Math.max(unten, v); if (v > SP.WELT_DECKEL) ueber++; }
     l.sort(function (a, b) { return a - b; });
     const q = function (p) { return l[Math.min(l.length - 1, l.length * p | 0)]; };
-    return { median: q(0.5), p99: q(0.99), max: q(1), mitte: mitte };
+    return { median: q(0.5), p99: q(0.99), max: q(1), mitte: mitte, unten: unten, ueber: ueber / l.length };
   };
   Welt.leuchtdichte = function (col) { const c = rgb(col); return lum(c[0], c[1], c[2]); };
   Welt.maler = M;
