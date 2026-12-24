@@ -32,7 +32,7 @@
   UI.views.pruefstand = function () { const h = ps(); return h && '<div class="sz-f">' + btn('nav', 'szenarien', 'Proben und ' + SP.SZENARIEN.length + ' Szenarien ▸') + '</div>' + h; };
   UI.views.pruefstand.after = nach;
 
-  const fliege = function () { const c = P.jetzt(); SP.runForce = c.e; A.start(c.m); if (c.boss) P.zumBoss(SP.game.S); };
+  const fliege = function () { const c = P.jetzt(), s = Z.jetzt().s; if (s.eigen) SP.game.sonder = s.karte; SP.runForce = c.e; A.start(c.m); if (c.boss) P.zumBoss(SP.game.S); };
   Object.assign(A, {
     szOffen: function (id) { offen = offen === id ? null : id; UI.render(); },
     szStart: function (arg) { const p = arg.split('|'); if (Z.beginne(p[0], p[1])) fliege(); },
@@ -58,15 +58,15 @@
   /* Notiz: gemerkt nach kurzer Schreibpause und vor jedem Schritt weiter */
   let notizT = 0;
   function notieren() { clearTimeout(notizT); const f = $('sz-notiz'); if (f && f.dataset.neu) { delete f.dataset.neu; Z.notiz(f.value); } }
-  /* Fenster nach dem Flug: Kennzahlen, Bericht kopieren, Urteil, Notiz; alle Messwerte aufklappbar */
+  /* Fenster nach dem Flug: Kennzahlen, Urteil, Notiz, darunter Bericht kopieren (erst urteilen, dann kopieren); alle Messwerte aufklappbar */
   function fenster(titel, cls, weiter) {
     const S = SP.game.S, v = S.letzter || {}, o = $('overlay'), q = Z.jetzt(), n = Z.naechstes(q.s.id), x = Z.eintrag() || {}, D = Z.blatt(Z.eintrag()), E = x.einzel || {};
     const knopf = function (act, arg, text, an, c) { return '<button class="btn ' + c + (an ? ' on' : '') + '" data-act="' + act + '" data-arg="' + arg + '" aria-pressed="' + !!an + '">' + text + '</button>'; };
     o.className = 'on';
-    o.innerHTML = '<div class="box ' + cls + ' sz-e"><h2>' + titel + '</h2><p class="sz-w">' + esc(q.s.name) + (v.von > 1 ? ' · Etappe ' + v.e + ' von ' + v.von : '') + '</p>' + (D ? FB.kacheln(D) + FB.knoepfe('szKopie', 'szTeilen') : '') +
+    o.innerHTML = '<div class="box ' + cls + ' sz-e"><h2>' + titel + '</h2><p class="sz-w">' + esc(q.s.name) + (v.von > 1 ? ' · Etappe ' + v.e + ' von ' + v.von : '') + '</p>' + (D ? FB.kacheln(D) : '') +
       '<p class="sz-frage">Wie war es insgesamt?</p><div class="sz-u">' + Object.keys(Z.URTEILE).map(function (u) { return knopf('szUrteil', u, Z.URTEILE[u], x.urteil === u, u); }).join('') + '</div><p class="dim" id="sz-dank" role="status"></p>' +
       Object.keys(F.FRAGEN).map(function (k) { return '<div class="sz-t"><span>' + F.FRAGEN[k] + '</span>' + Object.keys(F.URTEILE[k]).map(function (u) { return knopf('szEinzel', k + '|' + u, F.URTEILE[k][u], E[k] === u, ''); }).join('') + '</div>'; }).join('') +
-      '<textarea id="sz-notiz" maxlength="' + Z.NOTIZ + '" placeholder="Notiz (tippen oder diktieren)" aria-label="Notiz zum Flug">' + esc(x.notiz || '') + '</textarea>' + (D ? FB.mehr(D) : '') +
+      '<textarea id="sz-notiz" maxlength="' + Z.NOTIZ + '" placeholder="Notiz (tippen oder diktieren)" aria-label="Notiz zum Flug">' + esc(x.notiz || '') + '</textarea>' + (D ? FB.knoepfe('szKopie', 'szTeilen') + FB.mehr(D) : '') +
       (weiter ? btn('szWeiter', '', 'Nächste Etappe', 'pri') : '') + (n ? '<button class="btn" id="sz-next" data-act="szNaechstes">Nächstes: ' + (n.karte ? esc(n.name) : 'Mission ' + (n.m + 1) + ' ' + n.art) + '</button>' : '') + btn('retry', '', 'Noch einmal', weiter ? '' : 'pri') + btn('quit', '', 'Zur Liste') + '</div>';
     const f = $('sz-notiz');
     f.addEventListener('input', function () { f.dataset.neu = 1; clearTimeout(notizT); notizT = setTimeout(notieren, 600); });
