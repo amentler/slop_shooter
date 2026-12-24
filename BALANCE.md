@@ -1118,3 +1118,81 @@ Die Unterschiede liegen in der Streuung.
 
 `SP.SCHADEN_NORMAL` (js/data/balance.js): Faktor je Mission auf jeden Schaden an Gegnern, die weder Boss noch Wächter sind; im Endlosmodus und im Testgelände immer 1. Er steht überall auf 1 und wird gesetzt,
 wenn der Bedarf durch mehr Gegner je Mission gemessen ist. Ausprobieren: `&set=SCHADEN_NORMAL.0:1.2`.
+
+## 20. Geschosstempo, Lenkgeschosse und der geeichte Pilot (24.12.2026)
+
+Anlass: Mission 7 bis 10 waren mit der voll ausgebauten Aegis zu leicht. Vorgabe: schnellere und wendigere Geschosse der Gegner, Mission 7 entschärfen. Schaden je Treffer und
+`SP.IMPACT.cap` folgen in einem eigenen Schritt und sind hier unverändert.
+
+### 20.1 Pilot 6, geeicht an neun echten Flügen
+
+Neun aufgezeichnete Flüge in Mission 7 bis 9 mit voll ausgebautem Schiff, alle gewonnen. `bal.html?m=echt&pilot=6` fliegt sie mit derselben Ausrüstung nach (Daten in `tools/balance/bal.js`, gemessen auf dem
+Stand, auf dem sie geflogen wurden):
+
+| | echt | Pilot 6, Reihen 1–6 | Reihen 7–12 |
+|---|---|---|---|
+| Treffer je Minute | 4,5 | 4,8 | 5,0 |
+| Verlust je Minute (Hülle + Schild) | 570 | 569 | 591 |
+| geschafft | 9 von 9 | 53 von 54 | 54 von 54 |
+
+Im Mittel passt er, je Flug nicht immer: Janus trifft ihn zu oft (8,9 statt 4,5 je Minute), die Matriarchin zu selten (3,1 statt 7,0), und er bewegt sich weniger. Pilot 4 bleibt als schwächerer, Pilot 5 als am ersten
+Szenario geeichter Spieler. `bal.html?m=stand` misst Versuche je Mission mit der aufgezeichneten Ausrüstung ohne Einkauf und drosselt vor dem Flug (`&drossel=0`: nicht).
+
+### 20.2 Geänderte Werte
+
+| Wert | alt → neu | Grund |
+|---|---|---|
+| `SP.ENEMY_SHOT_SPEED` | 1,595 → 1,675 | + 5 % für alle Geschosse, auch die langsamen Flächenmuster |
+| `SP.FOE.tempo` M3 / 4 / 5 / 6 / 7 / ab M8 | 1,09 / 1,10 / 1,12 / 1,14 / 1,14 / 1,14 → 1,142 / 1,152 / 1,173 / 1,194 / 1,194 / 1,249 | zusammen + 10 % in M3 bis M7, + 15 % ab M8 (Selbsttest rechnet nach) |
+| `SP.ARMS.lenk` | Drehung 0,75 → 1,1 rad/s, Dauer 1,5 → 1,9 s, Kurs steht ab 170 Einheiten Abstand (neu) | wendiger, aber auch vom trägsten Schiff abzuschütteln |
+| lenkende Waffen ab M5 (`SP.ARMS.lenk.waffen`) | neu: explosiv, photon, napalm, supernova, photonenbombe, frostkugel, elektroschuss, funkenhagel, thermopuls | nur Waffen mit ein oder zwei Geschossen je Salve |
+| M6 `druck` | 4,5 / 4,8 → 5 / 5,5 s | Ausgleich für das Tempo |
+| M7 `bossDmg` | 0,42 → 0,34 | Mission 7 war zu schwer |
+| M10 `druck`, Etappe 1 | 5,5 / 8 → 5 / 7 s, 8 → 7 s | Mission 10 war zu leicht |
+| M10 Wächter | 11 000 / 12 500 → 12 500 / 14 000 | fielen zu schnell |
+
+Wieder verworfen: mehr Leben für die Wächter in Mission 7 bis 9, dichterer Druck in Mission 9 und mehr Vorhalt. Mit diesen Werten stieg Mission 8 in der Kampagne von 5,6 auf 7,3 Versuche. Dichter Druck (alle 2,4 bis 3 s)
+traf das voll ausgebaute Schiff kaum, Pilot 4 dagegen stark (Mission 8 3,0 → 6,1, vor Paket 3 gemessen).
+
+### 20.3 Messung
+
+Vorher = `main` (`8afbdee`), nachher = derselbe Stand mit den Werten aus 20.2. „>" = mindestens eine Reihe nicht geschafft.
+
+Kampagne, höchstens acht Versuche (nicht geschafft zählt als 9), Versuche M1 bis M10:
+
+| Pilot | Reihen | vorher | nachher |
+|---|---|---|---|
+| 4 | 12 | 2,0 / 1,0 / 1,7 / 1,7 / 1,3 / 3,2 / >7,1 / >6,0 / 2,8 / 1,6 | 2,1 / 1,1 / 1,6 / 1,8 / 1,2 / 3,6 / >5,8 / >6,1 / 2,8 / 2,4 |
+| 1 (schwach) | 8 | 2,8 / 1,6 / 2,5 / 1,3 / 3,1 / 6,4 / >4,3 / 4,1 / >5,9 / 2,8 | 2,5 / 1,5 / 2,3 / 2,0 / 3,0 / 5,4 / 3,0 / 2,5 / >6,0 / >3,3 |
+
+In Mission 7 scheitert Pilot 4 noch in 1 von 12 Reihen endgültig, vorher in 6.
+
+Szenarien, acht Reihen, Versuche knapp / passend / stark:
+
+| Mission | Pilot 4 vorher | nachher | Pilot 6 vorher | nachher |
+|---|---|---|---|---|
+| 1 | 4,1 / 3,0 / 1,3 | 4,1 / 3,6 / 1,6 | | |
+| 2 | 3,4 / 1,6 / 1,1 | 3,5 / 2,1 / 1,6 | | |
+| 3 | 5,1 / 1,0 / 1,4 | 5,3 / 1,3 / 1,3 | | |
+| 4 | 3,6 / 1,6 / 1,3 | 4,0 / 2,6 / 1,8 | | |
+| 5 | 5,1 / 1,4 / 1,4 | 5,1 / 1,1 / 1,1 | | |
+| 6 | >6,3 / 3,4 / 2,5 | >5,8 / 3,5 / 3,1 | | |
+| 7 | >7 / >6,5 / >5,9 | >7 / >6,1 / >6,0 | >7 / >4,4 / >4,4 | >7 / >3,4 / >4,1 |
+| 8 | >7 / >5,4 / 2,4 | >7 / >7 / 3,0 | >5,8 / 2,1 / 1,6 | >4,8 / 2,4 / 1,3 |
+| 9 | >4,0 / 2,1 / 1,6 | >3,6 / 3,4 / 1,9 | 1,4 / 1,8 / 1,1 | 2,1 / 2,9 / 1,3 |
+| 10 | >4,5 / 1,9 / >4,5 | >5,0 / 2,6 / >4,5 | >4,1 / 2,1 / 2,8 | >4,9 / 2,1 / 3,1 |
+
+Acht Reihen streuen um etwa einen Versuch. Mission 8 mit passender Ausrüstung bleibt für Pilot 4 auch mit altem Tempo bei „nie" (>7) und ohne die neuen Lenkgeschosse bei >6,1: Sie war schon vorher zu schwer.
+
+Mission 7 mit weniger Bossschaden, passend / stark: 0,28 → Pilot 4 >5,5 / >4,8, Pilot 6 2,5 / >3,4; 0,22 → Pilot 4 4,1 / >3,8. Knapp bleibt überall „nie".
+
+### 20.4 Vorabmessung zum Schaden (überholt, nur als Richtung)
+
+Vor Paket 3 und den kürzeren Vorwarnzeiten, mit dichterem Druck, acht Reihen, voll ausgebaute Aegis: `dmgMul` M7 10 → 12,5: 1,4 → 2,3 Versuche; M8 12,4 → 20: 1,0 → 1,5, → 24: 2,3; M9 21 → 24: 1,3 → 1,4.
+
+### 20.5 Offen
+
+- Schaden je Treffer und `SP.IMPACT.cap` für Mission 7 bis 10, dazu Herzwerk und Kronos.
+- `SP.IMPACT.cap` gilt vor dem Zuschlag aus `eigenSchild` (`js/game/schild.js`): Strahlen zehren den Schild bis 1,5-mal so stark, ein Treffer kostet dann bis 45 % von Hülle + Schild statt 30 %.
+- Endlosmodus: Geschosse des Grundtempos 185 kommen jetzt ab Stufe 3 über die Grenze `steig.schuss.pxMax` 340 (rechnerisch 354, ab Stufe 8 387; vorher höchstens 336) und werden dort gekappt. Wer das höhere Tempo auch dort will, hebt sie an.
+- `reihe()` in `js/game/bosses-end.js` rechnet mit dem festen Faktor 1,65 statt mit dem wirklichen Tempo; schnelle Geschosse kommen ab Mission 8 deshalb rund 20 % früher an als dort angegeben (vorher 9 %). Der Selbsttest zum Ausweichen besteht.
