@@ -795,11 +795,26 @@ Werte: `SP.ENERGY` und `SP.WCOOL`, Rechnung: `SP.energieBilanz(st, waffen)`, Tab
 - Kampagne mit dem Piloten „Auftraggeber", 12 Zufallsreihen, Versuche M1 bis M5: nur Phantom 1,0 / 1,6 / 1,1 / 1,7 / 2,1, mit Bollwerk als
   drittem Schiff 1,0 / 1,6 / 1,1 / 1,8 / 1,5. Speicher leer: M2 6 %, M3 4 %, M4 und M5 0 bis 3 % der Zeit; tiefster Stand im Mittel 74 bis 100 %.
 
-### 17.6 Offen
+### 17.6 Missionen 7 bis 10, Upgrades im Flug
+
+Pilot „Auftraggeber", 12 Zufallsreihen, mit den schnelleren Bossgeschossen (e025835), vor den Signaturwaffen:
+
+| | M1 | M2 | M3 | M4 | M5 | M6 | M7 | M8 | M9 | M10 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Versuche | 1,0 | 1,9 | 1,3 | 1,4 | 2,2 | 2,6 | 2,9 | 2,1 | 2,0 | 2,5 |
+| Bossdauer in s | 46 | 44 | 38 | 67 | 64 | 78 | 58 | 70 | 70 | 79 |
+
+- Narziss 75 000, Janus 120 000, Fenris 95 000, Kronos 200 000 Leben, alle mit `zeit` (Panzerung gegen sehr hohen Schaden). Vorher dauerten die
+  Bosse von M7 und M8 rund 15 s, Fenris 37 s. Der Schaden der langen Kämpfe ist dafür über `bossDmg` gesenkt.
+- Nach dieser Messung stieg `dmgMul` in M8 von 11,8 auf 12,4; die Wirkung ist noch nicht gemessen.
+- Kleine Upgrades geben 2 statt 3 Punkte, fallen aber alle 3 bis 4,5 s statt alle 4 bis 6 s. Das Startschiff ist damit nach M1 zu 47 % und nach
+  M2 zu 77 % voll (vorher 65 und 90 %). Münzen und Waffen-Upgrades aus demselben Takt sind im gleichen Verhältnis kleiner.
+
+### 17.7 Offen
 
 - Ein schwacher Pilot, der bei der Vanguard bleibt, kommt nicht durch: Käufer 1,0 / 1,3 / 8,5 / 4,8 / 9 / 9 Versuche, ohne jeden Einkauf
   1,8 / 2,2 / 8,9 / 7,8 / 9 / 9 (9 = nach acht nicht geschafft; gemessen kurz vor den letzten kleinen Senkungen in M5 und M6).
   Vorschlag, eine Regeländerung: je Niederlage an derselben Etappe 8 % weniger Schaden, höchstens 40 %.
   Kauft derselbe schwache Pilot Phantom und Corsair, sind es 1,0 / 1,5 / 3,8 / 1,6 / 3,4 / 7,5 (8 Reihen, Endstand); in M6 scheitern 5 von 8.
 - Rezepte: Seit Probieren nichts kostet, ist der Kauf für 1 500 nur eine Abkürzung. Vorschlag: 400 je Rezept, Meisterrezepte 1 500.
-- Die zwölf Schiffe sind nach diesen Änderungen noch nicht neu verglichen; M7 und M8 sind nicht abgestimmt.
+- Die zwölf Schiffe sind nach diesen Änderungen noch nicht neu verglichen; die Tabelle in 17.1 zeigt den Stand vor 17.4 bis 17.6.
