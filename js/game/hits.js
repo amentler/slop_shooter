@@ -4,7 +4,9 @@
   'use strict';
   const SP = window.SP, sys = SP.game.sys;
   function setHits(e, list) {
+    const z = e.z || 1;   // Größenfaktor (SP.SIZE): die Liste steht in Grundmaßen
     let m = 0;
+    if (z !== 1) for (const h of list) { h[0] *= z; h[1] *= z; h[2] *= z; }
     for (const h of list) { const d = Math.sqrt(h[0] * h[0] + h[1] * h[1]) + h[2]; if (d > m) m = d; }
     e.hits = list; e.hr = m;   // hr = Umkreis für die Vorprüfung
   }

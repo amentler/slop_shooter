@@ -467,7 +467,7 @@
       SP.game.setTestMods(ids); SP.game.testLvl(1); s.ship = 'vanguard'; SP.game.start('test');
       const D = SP.game.dev(), p = D.S.p, w = D.S.weapons[0];
       D.S.enemies.length = 0; D.S.pb.length = 0;
-      if (ex !== null) D.spawnEnemy('panzer', p.x + w.mx + ex, p.y + w.my + ey);
+      if (ex !== null) D.spawnEnemy('panzer', p.x + w.mx * SP.SIZE.ship + ex, p.y + w.my * SP.SIZE.ship + ey);
       let a;
       if (w.form === 'beam') { D.update(1 / 60); a = D.S.beams.length ? D.S.beams[0].a : null; }
       else {
@@ -594,20 +594,20 @@
     const land = function () { SP.game.stop(); SP.game.setTestMods([]); s.ship = 'vanguard'; };
     let FD = fleet('aegis', ['laser', 'laser', 'laser', 'laser', 'laser']); FD.update(1 / 60);
     const fb = FD.S.beams.slice(), fp = FD.S.p, am = MO.aegis.mounts;
-    ok('M Flug Aegis: fünf Strahlen aus fünf Mündungen, die Ausleger 4° nach innen', fb.length === 5 && fb.every(function (b, i) { return near(b.x, fp.x + am[i].x) && near(b.y, fp.y + am[i].y) && near(b.a, rad(am[i].dir)); }) &&
+    ok('M Flug Aegis: fünf Strahlen aus fünf Mündungen, die Ausleger 4° nach innen', fb.length === 5 && fb.every(function (b, i) { return near(b.x, fp.x + am[i].x * SP.SIZE.ship) && near(b.y, fp.y + am[i].y * SP.SIZE.ship) && near(b.a, rad(am[i].dir)); }) &&
       fb[0].a > fb[2].a && fb[4].a < fb[2].a && near(fb[2].a, -Math.PI / 2) && near(fb[0].a - fb[2].a, 4 * Math.PI / 180) && fb[0].x < fb[1].x && fb[3].x < fb[4].x);
     land();
     FD = fleet('corsair', ['blase', 'blase', 'blase', 'blase']);
     const cm = MO.corsair.mounts, cs = FD.S.weapons.map(function (w) { FD.shoot(w); const b = FD.S.pb[FD.S.pb.length - 1]; return { b: b, a: Math.atan2(b.vy, b.vx), w: w }; }), cp = FD.S.p;
     const cbtn = document.getElementById('hud-weapons').children;
-    ok('M Flug Corsair: Geschosse starten an den Flügeln, am Bug und am Heck; der Heckstand feuert nach hinten mit ×1,5', cs.length === 4 && cs.every(function (x, i) { return near(x.b.x, cp.x + cm[i].x) && near(x.b.y, cp.y + cm[i].y) && Math.abs(x.a - rad(cm[i].dir)) < 0.15; }) &&
+    ok('M Flug Corsair: Geschosse starten an den Flügeln, am Bug und am Heck; der Heckstand feuert nach hinten mit ×1,5', cs.length === 4 && cs.every(function (x, i) { return near(x.b.x, cp.x + cm[i].x * SP.SIZE.ship) && near(x.b.y, cp.y + cm[i].y * SP.SIZE.ship) && Math.abs(x.a - rad(cm[i].dir)) < 0.15; }) &&
       cs[2].b.vy > 0 && cs[0].b.vy < 0 && cs[1].b.vy < 0 && cs[3].b.vy < 0 && near(cs[2].b.dmg, cs[1].b.dmg * 1.5) && near(cs[0].b.dmg, cs[1].b.dmg));
     ok('M Waffenknöpfe in Platzreihenfolge mit Richtungsmarke: Pfeil nach hinten beim Heckstand', cbtn.length === 4 && [0, 1, 3].every(function (i) { return cbtn[i].querySelector('i.dir').style.getPropertyValue('--a') === '0deg'; }) &&
       cbtn[2].querySelector('i.dir').style.getPropertyValue('--a') === '180deg' && /nach hinten/.test(cbtn[2].title));
     land();
     const heckSnipe = function (ex, ey) {   // Scharfschützengewehr im Heckstand, Gegner relativ zu dessen Mündung
       const D = fleet('corsair', ['blase', 'blase', 'blase', 'gewehr']), w = D.S.weapons[2], p = D.S.p;
-      D.spawnEnemy('panzer', p.x + w.mx + ex, p.y + w.my + ey); D.shoot(w);
+      D.spawnEnemy('panzer', p.x + w.mx * SP.SIZE.ship + ex, p.y + w.my * SP.SIZE.ship + ey); D.shoot(w);
       const b = D.S.pb[D.S.pb.length - 1], r = { a: Math.atan2(b.vy, b.vx), w: w }; land();
       return r;
     };
