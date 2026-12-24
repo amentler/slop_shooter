@@ -42,7 +42,7 @@
     c.fillStyle = '#ffffff'; c.fillRect(5, 5, 3, 3); c.fillRect(b.w - 8, 5, 3, 3);
     c.restore();
   }
-  const ANSAGE = { spur: 1, biss: 1, takt: 1, lauer: 1, einflug: 1 };   // reine Ansagen: kommen erst nach dem eigenen Feuer (drawAnsagen)
+  const ANSAGE = { spur: 1, biss: 1, takt: 1, lauer: 1, einflug: 1, wand: 1 };   // reine Ansagen: kommen erst nach dem eigenen Feuer (drawAnsagen)
   function drawTerrain(c) {
     const S = SP.game.S;
     if (!S.ter || !S.ter.length) return;

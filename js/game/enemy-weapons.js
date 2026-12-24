@@ -40,7 +40,7 @@
       const b = sys.eShot(x, y, a + (n > 1 ? (i / (n - 1) - 0.5) * arc : 0) + (kind === 'flame' ? rand(-0.07, 0.07) : 0), sp, { r: o.r || (kind === 'charge' && n > 1 ? 5.5 : base), dmg: dmgOf(w, kind), color: w.color });
       b.arm = w; b.form = kind === 'orb' || (w.form === 'orb') ? 'orb' : kind === 'flame' ? 'flame' : 'bullet'; b.tg = w.tg; b.c2 = w.c2; b.c3 = w.c3; b.rb = w.rb; b.ph = i * 1.7; b.age = 0; b.hit = o.hit === undefined ? hitOf(w) : o.hit || undefined;   // hit: null = ohne Wirkung
       if (w.wave) b.wave = 16;
-      if (w.homing) { b.homing = 0.75; b.lead = 1.5; }   // lenkt schwach und nur kurz
+      if (w.homing || o.lenkt) { b.homing = A.lenk.turn; b.lead = A.lenk.zeit; }   // lenkt schwach und nur kurz
       if (kind === 'flame') b.life = b.max = 0.8;
     }
   }
@@ -139,11 +139,13 @@
     m.n = m.kind === 'flame' ? 9 : m.kind === 'charge' && m.w.salvo > 1 ? 4 : m.w.tg.kanone && m.w.count < 3 ? 3 : 1;
     if (m.kind === 'flame') { m.gap = 0.055; m.o = { n: Math.min(3, m.w.count) }; }
     if (m.kind === 'charge') m.o = { n: Math.min(8, m.w.count) };
+    m.o.lenkt = S.stufe >= A.lenk.ab && A.lenk.waffen.indexOf(m.w.id) >= 0;
   }
   function free(e) { if (e.def.solid) G.S.eb[G.S.eb.length - 1].free = 0.25; }   // Geschütz: kurz frei vom eigenen Sockel
   /* Besondere Flugbahnen der Gegnergeschosse (Wellenbahn, schwache Zielsuche, kurze Flammen) */
   function steer(b, dt) {
     const p = G.S.p, sp = Math.sqrt(b.vx * b.vx + b.vy * b.vy) || 1;
+    if (b.homing) { const dx = p.x - b.x, dy = p.y - b.y; if (dx * dx + dy * dy < A.lenk.nah * A.lenk.nah || b.vx * dx + b.vy * dy < 0) b.lead = 0; }   // nah dran oder vorbei: Kurs steht
     if (b.homing && b.age < b.lead && !p.dead) { const a = turn(Math.atan2(b.vy, b.vx), Math.atan2(p.y - b.y, p.x - b.x), b.homing * dt); b.vx = Math.cos(a) * sp; b.vy = Math.sin(a) * sp; }
     if (b.wave) { const d = (Math.sin(6 * (b.age + dt)) - Math.sin(6 * b.age)) * b.wave; b.x += -b.vy / sp * d; b.y += b.vx / sp * d; }
     b.age += dt;
