@@ -146,19 +146,19 @@ Zwischenstation: `js/ui/station.js`; Prüfungen: `js/tests/etappen.js`; Bilder i
 
 | Mission | Etappen und Wächter (Waffe) | Dauer guter Pilot | mittel / schwach einkaufend, Versuche |
 |---|---|---|---|
-| 1 | eine | 81 s | MA1 |
-| 2 | Nebelbank, Nebelwächter (Streulauf 2) · Gewitterkern | 41 + 53 s | MA2 |
-| 3 | Vorwerk, Torwache (Ionenlanze 2) · Innenhof | 46 + 56 s | MA3 |
-| 4 | Geröllfeld, Minenmeister (Plasmaschrot 3) · Das Netz | 71 + 60 s | MA4 |
-| 5 | Schleusentor, Schleusenwart (Photonengeschoss 4) · Brutkammern, Brutmutter (Plasmaschrot 4) · Kern | 60 + 52 + 48 s | MA5 |
-| 6 | Vorfeld, Vorposten (Gauss-Repetierer 5) · Torgang, Torbrecher (Breitbandstrahl 5) · Schlussansturm | 57 + 56 + 71 s | MA6 |
+| 1 | eine | 81 s | 1,0 / 1,1 |
+| 2 | Nebelbank, Nebelwächter (Streulauf 2) · Gewitterkern | 41 + 53 s | 1,45 / 2,1 |
+| 3 | Vorwerk, Torwache (Ionenlanze 2) · Innenhof | 46 + 56 s | 1,45 / 2,15 |
+| 4 | Geröllfeld, Minenmeister (Plasmaschrot 3) · Das Netz | 71 + 60 s | 1,55 / 2,35 |
+| 5 | Schleusentor, Schleusenwart (Photonengeschoss 4) · Brutkammern, Brutmutter (Plasmaschrot 4) · Kern | 60 + 52 + 48 s | 1,05 / 2,5 |
+| 6 | Vorfeld, Vorposten (Gauss-Repetierer 5) · Torgang, Torbrecher (Breitbandstrahl 5) · Schlussansturm | 57 + 56 + 71 s | 1,1 / 2,85 |
 
 - Die fünf Zwischengegner aus `GEGNER.md` gibt es noch nicht; die Etappen enden deshalb mit **Wächtern** (vergrößerte bekannte Gegner).
 - `stages` schneidet die vorhandenen Wellen (`von`, `ab`, `dazu`) oder bringt eigene `waves` und `terrain` mit; dazu `guard`, `hp`, `dmg`
   (Faktor auf `dmgMul`) und `welt` (Abwandlung des Hintergrunds, Vorgabe: Nummer der Etappe ab 0; im Flug `S.L.welt`).
 - Es gibt keinen eigenen Ausgang `stage`: `S.over` ist `win`, `S.stage` und `S.stages` sagen, ob es weitergeht.
 - Verworfen: der Stern und der halbe Ertrag bei Wiederholung. „Etappe neu starten“ zählt nicht als Fehlversuch.
-- Schaden je Mission (`dmgMul`) nach der Messung angehoben, weil jede Etappe mit vollem Schiff beginnt.
+- Schaden (`dmgMul`, `dmg`) neu gemessen, 40 Saaten je Klasse (`balrun.ps1`, `m=camp`, `pilot=3` bzw. `pilot=1&shop1=2`). Mittel liegt in M5 und M6 weiter unter 1,3.
 
 ---
 
