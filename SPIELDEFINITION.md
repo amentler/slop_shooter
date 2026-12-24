@@ -449,7 +449,7 @@ Geräte liegen als Gegenstände im Lager und stecken in Fassungen am Schiff. Ein
 - [A] Energie begrenzt Zahl und Ausbau der Komponenten, Hitze begrenzt die Waffen. Waffen selbst ziehen deshalb wenig, die Kühlung unter Volllast viel.
 - [A] Reicht der Generator nicht für den Maximalbetrieb aller Komponenten, warnt die Werkstatt. [V] Die Marke steht neben der Hitzewarnung und hat dieselben Stufen: keine, gelb über 20 s bis zum leeren Speicher, rot bis 20 s. Knöpfe und Angebote zeigen sie vor Kauf, Ausbau und Einbau, wenn sich die Stufe dadurch verschlechtert. Ein Tipp auf die Anzeige zeigt den Verbrauch je Komponente als kurze Balken und sagt, dass es um den Maximalbetrieb geht.
 - [V] Speicher 100 (+50 je Energiegenerator), Erzeugung 10/s, je Energiegenerator +10. Höchstverbrauch je Sekunde: eingebauter Antrieb 1,2, eingebauter Schild 1,5, Kühlung 0,42 je abgeführter Hitzeeinheit, jede Waffe 0,9 (+0,15 je Stufe). Je Gerät auf Stufe 1 und je weiterer Stufe: Antrieb 8,8 (+1,2), Schild 4,8 (+1), Reparatur 4 (+1), Traktorstrahl 2 (+1), Co-Pilot 2 (+0,5), Waffenkühler 3,1 (+0,8). Ohne Gegner im Feld ziehen Waffen nur ein Viertel. Ein Skill kostet 20 Energie.
-- [V] Das Startschiff läuft mit zwei Startwaffen ohne Mangel.
+- [V] Das Startschiff läuft mit zwei Startwaffen ohne Mangel. Auch jedes andere Schiff ist frisch gekauft und ohne Geräte spielbar: Der Speicher ist höchstens etwa 10 % der Zeit leer.
 - [V] Ist der Speicher leer, arbeiten Antrieb, Schild, Reparatur und Waffen nur noch im Verhältnis Erzeugung zu Bedarf. Mindestens 55 % des Tempos und der Feuerrate bleiben; die Kühlung fällt nie aus.
 
 ### Co-Pilot

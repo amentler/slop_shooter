@@ -100,7 +100,7 @@
          Waffen – die Dämmerung zwingt zur Wahl der Seite – Janus, der beides zugleich ist. */
       id: 'zwielicht', name: 'Zwielicht', boss: 'janus', tint: '#ff8f5a',
       desc: 'Ein Planet, der seiner Sonne immer dieselbe Seite zeigt: Sonnenstürme, dann Nacht, dann Dämmerung. Janus hat zwei Gesichter.',
-      hpMul: 7, dmgMul: 12.4, bossDmg: 0.62, creditMul: 155, reward: 132000, first: 165000, druck: { every: 2.7, boss: 3.7, art: ['peilung', 'flanke', 'jagd', 'zange'] },
+      hpMul: 7, dmgMul: 12.4, bossDmg: 0.6, creditMul: 155, reward: 132000, first: 165000, druck: { every: 2.7, boss: 3.7, art: ['peilung', 'flanke', 'jagd', 'zange'] },
       stages: [
         {
           name: 'Tagseite', welt: 0, guard: { type: 'panzer', name: 'Sonnenknecht', arm: 'napalm:7', hp: 4200, cr: 16500, way: 'kreuz', call: 'glutling', every: 5 },
