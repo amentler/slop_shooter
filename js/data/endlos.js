@@ -102,14 +102,15 @@
     gelaende: { start: [6, 12], spaet: 40, fest: ['nacht'], begleit: ['takt'], spiegelbar: ['gang', 'plattform', 'spiegel', 'sturm', 'tor', 'renner'], feldH: 700 },
 
     /* ---------- Steigerung (3.2) ----------
-       Zeilen für G = 1 … 10, dazwischen bei Leben geometrisch, sonst linear; mehr = je weiterem G darüber.
+       Zeilen für G = 1 … 10, dazwischen bei Leben geometrisch, sonst linear; mehr = Zuschlag je weiterem G darüber (gleichmäßig, ohne
+       Obergrenze). Dazu kommt der Faktor der Referenz aus veredelung: Leben und Boss nach den Waffen, Schaden nach den Geräten.
        leben, schaden = hpMul und dmgMul der Etappe; die Startwerte sind die Spalten der Kampagne (schaden geglättet, damit er nie fällt).
        boss = Leben des Bosses. tempo, schuss, takt = Faktor je G über 1 mit Obergrenze (Tempo der Gegner, Tempo der Geschosse,
        Teiler des Schussabstands); pxMax = kein Geschoss schneller als so viele px/s. */
     steig: {
-      leben: [1, 1.4, 1.7, 3, 4, 4.2, 5, 7, 10, 14], lebenMehr: 1.25,
-      schaden: [1.05, 3.3, 3.3, 3.6, 4, 5.6, 10, 12.4, 13, 18], schadenMehr: 0.8, schadenMax: 20.5,
-      boss: [4700, 6800, 11000, 12000, 36000, 76000, 76000, 120000, 120000, 200000], bossMehr: 1.25,
+      leben: [1, 1.4, 1.7, 3, 4, 4.2, 5, 7, 10, 14], lebenMehr: 1.4,
+      schaden: [1.05, 3.3, 3.3, 3.6, 4, 5.6, 10, 12.4, 13, 18], schadenMehr: 0.8,
+      boss: [3800, 5500, 7800, 10500, 15000, 22000, 29000, 39000, 52000, 70000], bossMehr: 3500,   // ab G 5 rund ein Drittel der Kampagne (dort 60–85 s Kampf), darunter weniger Abzug: Ziel 30–45 s (2.2)
       tempo: { je: 0.02, max: 1.2 }, schuss: { je: 0.08, max: 1.6, pxMax: 340 }, takt: { je: 0.03, max: 1.3 },
       traeger: [[1, 1], [4, 2], [7, 3]],   // END-6: Waffenträger je Etappe ab G
       verschaerfung: [[6, 1], [9, 2]]      // END-6: Zahl der Verschärfungen ab G
@@ -125,9 +126,25 @@
     brennt: { ab: 60, je: 0.02 },
 
     /* ---------- Einnahmen (5.1) ----------
-       W(G) = w0 × basis^(G − 1), ab gMax nicht weiter. grund = Anteil von W je Etappe; schiff rechnet höchstens mit G = C + vorgriff.
+       W(G) = w0 × basis^(G − 1) bis gMax, darüber je G um den Anteil mehr von W(gMax) weiter (gleichmäßig). grund = Anteil von W je Etappe;
+       schiff rechnet höchstens mit G = C + vorgriff; sind alle Missionen abgeschlossen, gilt diese Grenze nicht.
        teil = [Münzen, Abschluss, Etappenprämie] · quote = Anteil der Münzen, der eingesammelt wird */
-    einnahme: { w0: 20000, basis: 1.65, gMax: 10, grund: { schiff: 0.3, neu: 0.6 }, vorgriff: 1, teil: { welle: [0.6, 0.15, 0.25], gruppe: [0.6, 0.15, 0.25], boss: [0.45, 0.3, 0.25] }, quote: 0.9 },
+    einnahme: { w0: 20000, basis: 1.65, gMax: 10, mehr: 0.25, grund: { schiff: 0.3, neu: 0.6 }, vorgriff: 1, teil: { welle: [0.6, 0.15, 0.25], gruppe: [0.6, 0.15, 0.25], boss: [0.45, 0.3, 0.25] }, quote: 0.9 },
+
+    /* ---------- Veredelung (10): endlose Aufwertung neben der Stufe ----------
+       Schritt n → n + 1 kostet p0 × (n + 1). Wirkung (js/model/veredelung.js): Faktor 1 + je × n auf den Schaden der Waffe, auf die Endwerte
+       ganz des Schiffs (Hülle, Schild, Aufladung) und auf x der Geräte für teil (Kühler, Energiegenerator, Reparaturmodul); beim
+       Co-Pilot-Sitz auf den Schaden der Co-Waffe. grenze = Geräte mit natürlicher Grenze: x wächst höchstens um den Anteil plus, der
+       Waffenkühler höchstens bis kuehlMax; nach halb Schritten ist die Hälfte davon erreicht. max = größter lesbarer Wert.
+       referenz = woran die Gegner wachsen: ein Spieler, der den Anteil waffen seiner Einnahmen gleichmäßig in nWaffen Waffen steckt und
+       den Anteil geraete in nGeraete Geräte. paar: Zwei Panzerplatten +n heben die Hülle um 2 × n (ebenso Schildgeräte); im Mittel über
+       Schiffe mit einer und mit zwei solchen Fassungen zählt ein Gerät der Referenz deshalb als paar × n. */
+    veredelung: {
+      p0: 5000, je: 0.2, max: 1000000,
+      ganz: ['hull', 'shield', 'regen'], teil: ['cool', 'energy', 'repair'],
+      grenze: { halb: 10, plus: { speed: 1, agile: 1, reach: 0.4 }, kuehlMax: 0.9 },
+      referenz: { waffen: 0.3, nWaffen: 4, geraete: 0.3, nGeraete: 4, paar: 1.5 }
+    },
 
     /* ---------- Ersatzetappe (2.5) ----------
        Fester Plan aus Typen der ersten Mission, falls keine Zuordnung aufgeht. */

@@ -27,7 +27,7 @@
   function kamp(n) { return '<span class="el-kamp">' + cr(n) + '</span>'; }
   function waffe(k) {   // Name, Stufe und eingebaute Upgrades eines Exemplars
     const p = SP.parseKey(k), ups = Object.keys(SP.WUP).filter(function (u) { return p[u] > 0; }).map(function (u) { return p[u] + '× ' + SP.WUP[u].short; });
-    return SP.MODULES[p.id].name.replace(/\u00ad/g, '') + ' Stufe ' + p.lvl + (ups.length ? ' (' + ups.join(', ') + ')' : '');
+    return SP.MODULES[p.id].name.replace(/\u00ad/g, '') + ' Stufe ' + p.lvl + SP.vName(p.v) + (ups.length ? ' (' + ups.join(', ') + ')' : '');
   }
   function gef(g) { return num(Math.round(g * 10) / 10, 1).replace(/,0$/, ''); }
   /* Gefahr als Zahl und als Zeichen: zehn Marken, ab Gefahr 10 alle gefüllt */
@@ -130,19 +130,20 @@
     const list = wartet ? SP.endlosAndenken() : [], stufe = function (k) { return SP.parseKey(k).lvl; }, max = wartet ? SP.dropMaxLvl(SP.endlosLauf('neu').c + 1) : 0;
     if (!list.some(function (x) { return x.key === wunsch; })) wunsch = null;
     list.sort(function (a, b) { return stufe(b.key) - stufe(a.key); });
-    const w = list.filter(function (x) { return x.key === wunsch; })[0];
+    const w = list.filter(function (x) { return x.key === wunsch; })[0], edel = function (k) { return SP.parseKey(k).v > 0; };
+    const minus = function (x) { return [stufe(x.als) < stufe(x.key) ? 'nur auf Stufe ' + stufe(x.als) : '', edel(x.key) ? 'ohne Veredelung' : ''].filter(Boolean).join(' und '); };   // was dem Andenken unterwegs verloren geht, '' = nichts
     return '<div class="card st-safe"><h3>Das bleibt dir</h3><p>' + kamp(u.sold) + ' Sold' + (u.meil ? ' · ' + kamp(u.meil) + ' aus Meilensteinen' : '') + (u.rez ? ' · ' + H.plural(u.rez, 'Rezept', 'Rezepte') : '') + '</p>' +
       (aus.mit ? '<p class="ok">Andenken: ' + esc(waffe(aus.mit)) + ' liegt im Lager der Kampagne.</p>' : '') +
       '<p class="dim">Das ist schon in deiner Kampagne. Schiff, übrige Waffen und Laufkasse enden mit dem Lauf.' + (aus.meil ? ' Nächster Meilenstein: Etappe ' + aus.meil + '.' : '') + '</p>' +
       (u.et < SP.ENDLOS_LAUF.andenkenAb ? '<p class="dim">Ein Andenken gibt es ab ' + SP.ENDLOS_LAUF.andenkenAb + ' geschafften Etappen.</p>' : '') + '</div>' +
-      (wartet ? '<div class="card el-wunsch"><h3>Andenken wählen</h3><p>Eine Waffe darf mit in die Kampagne, höchstens auf Stufe ' + max + '. Eingebaute Upgrades kommen mit.</p>' +
+      (wartet ? '<div class="card el-wunsch"><h3>Andenken wählen</h3><p>Eine Waffe darf mit in die Kampagne, höchstens auf Stufe ' + max + '. Eingebaute Upgrades kommen mit' + (list.some(function (x) { return edel(x.key); }) ? ', Veredelung endet mit dem Lauf' : '') + '.</p>' +
         '<div class="inv">' + list.map(function (x) {
-          const p = SP.parseKey(x.key), d = SP.MODULES[p.id], ab = x.als !== x.key, on = x.key === wunsch;
-          return '<button class="tile' + (on ? ' sel' : '') + '" style="--tint:' + esc(d.color) + ';--l:' + p.lvl + '" data-act="endlosWunsch" data-arg="' + esc(x.key) + '" aria-pressed="' + on + '" title="' + esc(waffe(x.key) + (ab ? ', kommt als Stufe ' + stufe(x.als) : '')) + '">' +
+          const p = SP.parseKey(x.key), d = SP.MODULES[p.id], ab = minus(x), tiefer = stufe(x.als) < p.lvl, on = x.key === wunsch;
+          return '<button class="tile' + (on ? ' sel' : '') + '" style="--tint:' + esc(d.color) + ';--l:' + p.lvl + '" data-act="endlosWunsch" data-arg="' + esc(x.key) + '" aria-pressed="' + on + '" title="' + esc(waffe(x.key) + (ab ? ', kommt ' + ab + ' an' : '')) + '">' +
             '<canvas class="wicon" data-k="' + esc(x.key) + '" width="96" height="96"></canvas><span class="t-lv' + (p.lvl > 1 ? '' : ' eins') + '">' + p.lvl + '</span>' + H.tname(d.name) +
-            '<span class="t-up">' + UI.dock.upBadge(p) + '</span><span class="t-price el-stufe' + (ab ? ' tief' : '') + '">' + (ab ? 'wird Stufe ' + stufe(x.als) : 'Stufe ' + p.lvl) + '</span></button>';
-        }).join('') + '</div><p class="el-gewaehlt' + (w && w.als !== w.key ? ' warn' : '') + '" role="status">' +
-        (!w ? 'Noch nichts gewählt.' : w.als !== w.key ? esc(waffe(w.key)) + ' kommt nur auf Stufe ' + stufe(w.als) + ' an.' : esc(waffe(w.key)) + ' kommt unverändert an.') + '</p></div>' : '');
+            '<span class="t-up">' + UI.dock.upBadge(p) + '</span><span class="t-price el-stufe' + (ab ? ' tief' : '') + '">' + (tiefer ? 'wird Stufe ' + stufe(x.als) : ab ? 'ohne' + SP.vName(p.v) : 'Stufe ' + p.lvl) + '</span></button>';
+        }).join('') + '</div><p class="el-gewaehlt' + (w && minus(w) ? ' warn' : '') + '" role="status">' +
+        (!w ? 'Noch nichts gewählt.' : esc(waffe(w.key)) + ' kommt ' + (minus(w) || 'unverändert') + ' an.') + '</p></div>' : '');
   }
   UI.views.endlos = function () {
     if (!aus && !SP.endlosAktiv() && !spaeter) aus = SP.endlosWartet();   // nach dem Neuladen: die Wahl des Andenkens steht noch aus
@@ -304,17 +305,28 @@
      ?endlos=<art>:<nr>:<seed>[:<was>]   <art> = schiff | neu. Etappe <nr> eines Laufs mit dem Startwert <seed>; gespeichert wird nichts.
         C = Zahl der abgeschlossenen Missionen (mit ?done=…, js/dev.js; mindestens 3). Dazu wie beim Zeitraffer der Kampagne ?ship, ?mods,
         ?eq, …; neu fliegt ohne diese Angaben mit dem Startstand des Laufs (Vanguard, Energieblase), mit ihnen mit der angegebenen Ausrüstung.
+        Mit ?ref=1 trägt das Schiff je Etappe die Veredelung der Referenz (SP.endlosReferenz, abgerundet) auf vier Waffen und vier Geräten:
+        zuerst Panzerplatten und Schildgeräte, dann Kühler und Generatoren. Eigene Veredelung: ?mods=laser:7:0:0::12, ?gear=…
         Mit ?sim=<sekunden> (dazu ?god=1, ?pilot=1|2): Zeitraffer eines freien Flugs, der nichts bucht; <nr> darf ein Bereich sein
         (1-15), die Etappen folgen dann aufeinander und das Schiff behält, was es fand. Der Seitentitel wird
         „ENDLOS [ { nr, g, thema, ende, over, t, kills, gegner, klein, geschosse, kampf, hp, cr, soll, hull }, … ]":
         gegner, klein, geschosse = Höchstwerte lebender Gegner, Kleinteile und Gegnergeschosse; kampf = Sekunden Bosskampf, hp = Leben des Bosses;
-        cr = eingesammelt, soll = Münzanteil laut Plan. Mit ?bench=600:8 danach die Messung wie bei ?test=…
+        cr = eingesammelt, soll = Münzanteil laut Plan; hull, voll = Hülle am Ende und am Anfang; v = Veredelung je Waffe und je Gerät (?ref=1). Mit ?bench=600:8 danach die Messung wie bei ?test=…
         Ohne ?sim ein Standbild, <was> = wahl (Lauf ruht) | station (Vorgabe) | kapsel | flug | pause | ende | werkstatt | haendler | hangar
      ?endlos=menu     nur das Hauptmenü mit dem Stand aus ?done=…      ?endlos=wahl   Wahl der Art ohne offenen Lauf */
   const q = new URLSearchParams(location.search), P = q.get('endlos');
   function wegBis(lauf, bis) { for (let n = 1; n < bis; n++) lauf.weg = lauf.weg.concat([SP.endlosWeg(SP.endlosPlan(lauf, n, 0))]).slice(-SP.ENDLOS.wegMax); return lauf; }
+  /* Das Schiff trägt die Veredelung der Referenz für die Etappe nr (nur Messung, ?ref=1) */
+  function tragen(art, c, nr) {
+    const R = SP.endlosReferenz(art, c, nr), N = SP.ENDLOS.veredelung.referenz, s = SP.save, f = s.ships[s.ship].fit, vw = Math.floor(R.waffen.n), vg = Math.floor(R.geraete.n), l = [];
+    let n = 0;
+    s.slots = s.slots.map(function (k) { if (!k || n++ >= N.nWaffen) return k; const p = SP.parseKey(k), nk = SP.key(p.id, p.lvl, p.rate, p.crit, p.soll, vw); s.inv[nk] = 9; return nk; });
+    ['armor', 'shield', 'cooler', 'gen'].forEach(function (art) { f[art].forEach(function (k, i) { if (k) l.push([art, i]); }); });
+    l.slice(0, N.nGeraete).forEach(function (x) { const p = SP.parseGear(f[x[0]][x[1]]), nk = SP.gearKey(p.id, p.lvl, vg); s.gear[nk] = 9; f[x[0]][x[1]] = nk; });
+    return [vw, vg];
+  }
   function dev() {
-    const p = P.split(':'), ART = p[0] === 'neu' ? 'neu' : 'schiff', eigene = ['ship', 'mods', 'eq'].some(function (k) { return q.has(k); }), seed = Math.floor(+p[2] || 0), nrs = (p[1] || '1').split('-').map(function (x) { return Math.max(1, Math.floor(+x) || 1); });
+    const p = P.split(':'), ART = p[0] === 'neu' ? 'neu' : 'schiff', eigene = ['ship', 'mods', 'eq', 'gear'].some(function (k) { return q.has(k); }), seed = Math.floor(+p[2] || 0), nrs = (p[1] || '1').split('-').map(function (x) { return Math.max(1, Math.floor(+x) || 1); });
     const von = nrs[0], bis = Math.max(von, nrs[1] || von), was = p[3] || (q.get('sim') ? 'sim' : p[0] === ART ? 'station' : p[0]);
     const c = Math.max(SP.ENDLOS.abC, Math.min(SP.LEVELS.length, Object.keys(SP.root.completed).length));
     menu();
@@ -332,8 +344,9 @@
       const lauf = wegBis({ art: ART, seed: seed, c: c, weg: [] }, von), rows = [], rund = function (v) { return Math.round(v * 10) / 10; };
       if (q.get('feld') !== '0') SP.gfx.fixed = [520, 900];
       SP.game.pilot(+q.get('pilot') || 0);
+      if (!von0) SP.act.endlosStart(ART, { ersetzen: true });   // betreten, damit Veredelung wirkt; der Flug bleibt frei und bucht nichts
       for (let nr = von; nr <= bis; nr++) {
-        const L = SP.endlosPlan(lauf, nr, 0), zufall = Math.random;
+        const L = SP.endlosPlan(lauf, nr, 0), zufall = Math.random, v = q.get('ref') === '1' ? tragen(ART, c, nr) : undefined;
         if (von0) von0.sum.et = nr - 1;   // Freischaltung im Lauf: nach geschafften Etappen
         let res = null;
         SP.withRng((seed ^ Math.imul(nr, 0x9E3779B1)) >>> 0, function () {   // fester Zufall auch für den Flug: gleicher Aufruf, gleicher Titel
@@ -342,7 +355,7 @@
         });
         const E = SP.game.S.endlos;
         rows.push({ nr: nr, g: E.g, thema: L.id, ende: E.boss ? L.boss : L.endlos.abschluss, over: res.over, t: rund(res.t), kills: res.kills, gegner: E.max.gegner, klein: E.max.klein, geschosse: E.max.geschosse,
-          kampf: E.boss ? rund(E.kampf) : undefined, hp: E.boss ? E.bossHp : undefined, cr: res.credits, soll: L.endlos.einnahme.muenzen, hull: res.hull });
+          kampf: E.boss ? rund(E.kampf) : undefined, hp: E.boss ? E.bossHp : undefined, cr: res.credits, soll: L.endlos.einnahme.muenzen, hull: res.hull, voll: Math.round(SP.game.S.st.hull), v: v });
         lauf.weg = lauf.weg.concat([SP.endlosWeg(L)]).slice(-SP.ENDLOS.wegMax);
       }
       document.title = 'ENDLOS ' + JSON.stringify(rows);
@@ -357,7 +370,7 @@
     if (ART === 'neu') {
       if (n >= 5) SP.root.endlos.meil.neu = 5;
       l.sum.sold = Math.min(n, SP.ENDLOS_LAUF.soldMax) * SP.endlosSold(l.c); l.sum.meil = n >= 5 ? SP.endlosMeilPraemie(l.c) : 0; l.sum.rez = Math.min(n, 3);
-      if (!eigene) { SP.save.credits += 4200 * n; if (n) { SP.invAdd('laser', 3, 1); SP.invAdd('laser', Math.min(SP.WEAPON_MAX_LVL, n + 1), 1, 2, 1); SP.invAdd('blase', 2, 1); } }
+      if (!eigene) { SP.save.credits += 4200 * n; if (n) { SP.invAdd('laser', 3, 1); SP.invAdd('laser', Math.min(SP.WEAPON_MAX_LVL, n + 1), 1, 2, 1, undefined, 4); SP.invAdd('blase', 2, 1); } }
     }
     letzte = n ? { id: l.id, nr: von, art: 'etappe', earned: 6150, praemie: 3400, found: fund, meil: n === 5 && ART === 'neu' ? [{ m: 5, cr: SP.endlosMeilPraemie(l.c), rezept: SP.recipeList()[0] }] : [], sold: SP.endlosSold(l.c) } : null;
     if (was === 'wahl') { SP.act.endlosVerlassen(); UI.show('endlos'); }

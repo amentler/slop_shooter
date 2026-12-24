@@ -29,12 +29,13 @@
     return '<span class="wb-r ' + (cls || '') + '" data-f="' + f.toFixed(4) + '"><small>' + name + zeichen(cls) + '</small><i class="wb-b"><u style="width:' + p(w[1]) + '"></u><b style="width:' + p(w[0]) + '"></b></i></span>';
   }
   /* Füllungen { wucht, tempo, hitze } der Waffe k in der Fassung slot (−1 = im Lager), mit Platz-, Co-Pilot-Bonus und
-     Waffenkühler; kuehl = Kühlerstufe, die statt der eingebauten gelten soll */
+     Waffenkühler; kuehl = Waffenkühler (Geräteschlüssel), der statt des eingebauten gelten soll */
   H.fuell = function (k, slot, kuehl) {
     const id = SP.save.ship, st = SP.shipStats(id), w = Object.assign({}, SP.buildWeapon(k, st)), o = {};
     if (slot >= 0) {
-      w.dps *= slot === SP.CO_SLOT ? st.coDmg || 1 : SP.mountDmg(SP.mountAt(id, slot), w);
-      w.heat *= 1 - SP.wcoolCut(kuehl === undefined ? SP.wcoolOf(id)[slot] : kuehl);
+      const q = kuehl && SP.parseGear(kuehl);
+      w.dps *= slot === SP.CO_SLOT ? SP.coFaktor(st, k) : SP.mountDmg(SP.mountAt(id, slot), w);
+      w.heat *= 1 - (q ? SP.vKuehl(q.lvl, q.v) : SP.kuehlAt(id, slot));
     }
     Object.keys(NAMES).forEach(function (x) { o[x] = SCALE[x](w); });
     return o;
@@ -78,6 +79,22 @@
   }
   UI.actions.sheetD = function (a, el) { flip('d', el); };
   UI.actions.sheetM = function (a, el) { flip('m', el); };
+
+  /* ---------- Veredelung (js/model/veredelung.js) ---------- */
+  /* Marke auf Kacheln und Fassungen: „7 +12", ab 10 000 kurz */
+  H.stufe = function (p) { return p.lvl + (p.v ? '<span class="v-m"> +' + (p.v < 10000 ? p.v : Math.floor(p.v / 1000) + 'k') + '</span>' : ''); };
+  /* Knoten „Veredeln +13" über die ganze Breite: Zuwachs (gewinn, HTML) und Preis; nur in einem betretenen Lauf. Sonst steht bei einem
+     veredelten Stück, wo die Veredelung wirkt. art, k, slot wie bei SP.vAngebot; vor = Füllungen danach (H.fuell). */
+  H.vKnoten = function (art, k, slot, gewinn, vor) {
+    const q = SP.vAngebot(art, k, slot);
+    if (!SP.endlosAktiv()) return q.v ? '<p class="dim small v-ruht">Veredelung' + SP.vName(q.v) + ' wirkt im Endlosmodus.</p>' : '';
+    const w = H.warum(q);
+    return '<button class="node v-kn" style="--tint:var(--c-credits)" data-act="' + (art === 'w' ? 'veredelW' : 'veredelG') + '" data-arg="' + esc(art === 'w' ? k : k + '|' + (slot >= 0 ? slot : '')) + '"' + (q.ok ? '' : ' disabled') +
+      (vor ? ' data-vor="' + ['wucht', 'tempo', 'hitze'].map(function (x) { return vor[x].toFixed(4); }) + '"' : '') + '><i class="n-i">◆</i><span class="v-t"><b>Veredeln' + SP.vName(q.v + 1) + '</b><small class="v-g">' + gewinn + '</small></span>' +
+      '<span class="v-p"><small>' + H.cr(q.price) + '</small>' + (w ? '<small class="n-w">' + w + '</small>' : '') + '</span></button>';
+  };
+  /* Was beim Verbrauch eines veredelten Stücks zurückkam, als Zusatz zur Meldung */
+  H.vZurueck = function (v) { return v > 0 ? ' · Veredelung erstattet: +◈ ' + SP.util.fmt(SP.vWert(v)) : ''; };
 
   /* ---------- Ausbauknoten ---------- */
   /* Leuchtender Knoten zum Aufwerten direkt an der Waffe. o: act, arg, icon (HTML), name, q (Angebot von SP.quote), fill = Ausbaustand 0…1 ·

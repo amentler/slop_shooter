@@ -102,21 +102,29 @@
 
       /* Meilenstein, Kapsel, Ende mit Andenken */
       act.endlosBetreten('neu'); etappe({ gef: 2 }); etappe({ gef: 2 }); etappe({ gef: 2 }); SP.invAdd('laser', SP.WEAPON_MAX_LVL, 1, 1); SP.invAdd(basis, 1, 1);
+      /* Veredelung und Überlauf der Kasse (js/model/veredeln.js) gehören dem Lauf */
+      const roh = SP.key('laser', SP.WEAPON_MAX_LVL, 1), v0 = w.credits; SP.save.credits = SP.ECO.cap;
+      let hoch = roh, v1 = true; for (let i = 0; i < 3; i++) { const r = act.veredelWaffe(hoch); v1 = v1 && r.ok; hoch = r.key || hoch; }
+      const v2 = SP.save.credits < SP.ECO.cap && w.credits === v0; SP.save.credits = SP.ECO.cap; SP.geldAendern(70000); SP.commit();
+      ok('EN Veredeln im Lauf kostet nur die Laufkasse; ihr Überlauf steht im Lauf, nicht in der Kampagne, auch im Export', v1 && v2 && SP.parseKey(hoch).v === 3 && SP.save.ueber === 70000 && !('ueber' in w) && w.credits === v0 && (function () {
+        const o = JSON.parse(SP.exportSave()); return !('ueber' in o) && o.endlos.lauf.neu.stand.ueber === 70000; })());
       UI.show('endlos'); tu('endlosLos'); const cm = w.credits; ende('win', 0);
       const mp = w.credits - cm - sold;
       ok('EN Meilenstein nach Etappe 5: Prämie und Rezept gehen an die Kampagne und stehen in der Station', mp > 0 && L().sum.meil === mp && hat('Meilenstein Etappe 5 für die Kampagne: ◈ ' + SP.util.fmt(mp)));
       tu('endlosLos'); ende('lose', 5); const kap = hat('in der Laufkasse') && L().kapsel === 0;
       tu('endlosLos'); ende('lose', 5);
-      const cap = SP.dropMaxLvl(L().c + 1), hoch = SP.key('laser', SP.WEAPON_MAX_LVL, 1), and = SP.endlosAndenken();
+      const cap = SP.dropMaxLvl(L().c + 1), and = SP.endlosAndenken();
       const s1 = kap && hat('Das bleibt dir') && hat('Andenken wählen') && hat('wird Stufe ' + cap) && L().zu && SP.save === w && !knopf('endlosNeu') && body.querySelector('[data-act="endlosMit"]').disabled && !app.classList.contains('laufkasse');
       SP.importSave(SP.exportSave()); w = SP.save; UI.show('menu'); const s2 = $('menu-endlos').textContent === 'EndlosAndenken wartet';
       tu('endlosMenu'); const s3 = hat('Lauf beendet') && hat('Andenken wählen');
       tu('endlosSpaeter'); UI.show('endlos'); const s4 = !!knopf('endlosAuf') && !knopf('endlosNeu', 'neu') && !!knopf('endlosFort', 'schiff'); tu('endlosAuf');
       ok('EN Auswertung: „Das bleibt dir" und die Wahl des Andenkens; sie wartet über Neuladen und „Später" hinweg', s1 && s2 && s3 && s4 && hat('Andenken wählen'));
-      tu('endlosWunsch', hoch); const h1 = hat('kommt nur auf Stufe ' + cap + ' an'), davor = Object.keys(w.inv).length;
+      tu('endlosWunsch', hoch); const h1 = hat('kommt nur auf Stufe ' + cap + ' und ohne Veredelung an'), cr0 = w.credits, davor = Object.keys(w.inv).length;
       tu('endlosMit');
-      ok('EN Andenken: höchstens in der erlaubten Stufe, vor der Wahl angesagt, Upgrades bleiben; danach ist der Lauf fort und ein neuer möglich', and.every(function (x) { return SP.parseKey(x.als).lvl <= cap; }) && h1 &&
+      ok('EN Andenken: höchstens in der erlaubten Stufe, vor der Wahl angesagt, Upgrades bleiben; danach ist der Lauf fort und ein neuer möglich', and.every(function (x) { const p = SP.parseKey(x.als); return p.lvl <= cap && !p.v; }) && h1 &&
         w.inv[SP.key('laser', cap, 1)] === 1 && !w.inv[hoch] && Object.keys(w.inv).length === davor + 1 && L() === null && hat('liegt im Lager der Kampagne') && !!knopf('endlosNeu', 'neu') && !act.endlosAndenken(hoch).ok);
+      ok('EN Andenken ohne Veredelung und ohne Erstattung; der Überlauf der Laufkasse endet mit dem Lauf', SP.save === w && w.credits === cr0 && !('ueber' in w) && Object.keys(w.inv).every(function (x) { return !SP.parseKey(x).v; }) &&
+        (SP.importSave(SP.exportSave()), !('ueber' in SP.save) && SP.save.credits === cr0)); w = SP.save; UI.show('endlos');
 
       /* Die Kampagne nach allem: gleich bis auf Sold, Meilenstein, Andenken (Rezepte und endlos sind ausgenommen) */
       const nach = ohne(), ka = SP.key('laser', cap, 1); act.endlosEnde('schiff');

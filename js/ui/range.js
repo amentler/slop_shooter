@@ -90,7 +90,7 @@
   }
   function label() {
     const p = cur && SP.parseKey(cur);
-    $('rg-name').innerHTML = cur ? H.shy(SP.MODULES[p.id].name) + (p.lvl > 1 ? ' <span class="lv">Stufe ' + p.lvl + '</span>' : '') : SP.SHIPS[SP.save.ship].name;
+    $('rg-name').innerHTML = cur ? H.shy(SP.MODULES[p.id].name) + (p.lvl > 1 || p.v ? ' <span class="lv">Stufe ' + H.stufe(p) + '</span>' : '') : SP.SHIPS[SP.save.ship].name;
     $('rg-bars').innerHTML = cur ? H.bars(cur) : '';
     $('rg-act').innerHTML = mainBtn();
     box.querySelectorAll('.rg-t').forEach(function (el) { el.classList.toggle('on', el.dataset.arg === (cur || '')); });
