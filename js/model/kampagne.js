@@ -61,15 +61,38 @@
 
   /* ---------- Sicherung vor der Umrechnung ----------
      Der Rohtext eines Stands aus einer anderen Fassung wird aufgehoben, bevor er umgerechnet und überschrieben wird: der allererste unter
-     erste (wird nie überschrieben), jeder spätere andere unter letzte. Weder Laden noch Import oder Zurücksetzen löschen sie. */
-  const ERSTE = SP.META.saveKey + '-vor-umstellung', LETZTE = ERSTE + '-letzte';
+     erste (wird nie überschrieben), jeder spätere andere unter letzte. Weder Laden noch Import oder Zurücksetzen löschen sie.
+     Der laufende Spielstand geht immer vor: Eine Sicherung entsteht nur, wenn danach noch Platz für einen ganzen Spielstand und RESERVE Zeichen
+     bleibt; scheitert später ein Speichern, weicht erst letzte, dann erste (SP.kampagneSpeichern). */
+  const ERSTE = SP.META.saveKey + '-vor-umstellung', LETZTE = ERSTE + '-letzte', PLATZ = ERSTE + '-platz', RESERVE = 20000;
+  const setze = function (k, t) { if (t === null) localStorage.removeItem(k); else localStorage.setItem(k, t); };
+  /* Legt text unter k ab, wenn danach noch frei Zeichen Platz haben; sonst bleibt alles, wie es war. */
+  function ablegen(k, text, frei) {
+    const vorher = localStorage.getItem(k);
+    try { setze(PLATZ, 'x'.repeat(frei)); setze(k, text); return true; } catch (e) { return false; } finally {
+      localStorage.removeItem(PLATZ);
+      if (localStorage.getItem(k) !== text) try { setze(k, vorher); } catch (e) { /* war und bleibt unverändert */ }
+    }
+  }
   SP.kampagneSichern = function (text, o) {
     if (fassung(o) === K.aktiv || SP.saveReadonly) return true;
     try {
       const a = localStorage.getItem(ERSTE);
-      if (a === null) localStorage.setItem(ERSTE, text); else if (a !== text) localStorage.setItem(LETZTE, text);
-      return true;
+      return a === text || ablegen(a === null ? ERSTE : LETZTE, text, text.length + RESERVE);
     } catch (e) { return false; }   // Speicher voll oder gesperrt: Die Umrechnung selbst lässt nichts weg
+  };
+  /* Schreibt den Spielstand unter k; reicht der Platz nicht, weichen die Sicherungen, die entbehrlichste zuerst. Hilft auch das nicht
+     (Speicher gesperrt), kommen sie zurück. */
+  SP.kampagneSpeichern = function (k, text) {
+    const weg = [];
+    for (const x of [null, LETZTE, ERSTE]) {
+      try {
+        if (x) { const t = localStorage.getItem(x); if (t === null) continue; weg.unshift([x, t]); localStorage.removeItem(x); }
+        localStorage.setItem(k, text); return true;
+      } catch (e) { /* nächste Sicherung */ }
+    }
+    weg.forEach(function (w) { try { localStorage.setItem(w[0], w[1]); } catch (e) { /* kein Platz mehr */ } });
+    return false;
   };
   /* { erste, letzte }: Rohtexte der Sicherungen oder null; ein Import holt sie zurück */
   SP.kampagneSicherung = function () { try { return { erste: localStorage.getItem(ERSTE), letzte: localStorage.getItem(LETZTE) }; } catch (e) { return { erste: null, letzte: null }; } };
