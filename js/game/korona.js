@@ -19,7 +19,7 @@
       if (!S.test && !gezeigt && SP.save.unlocked <= K.mission) e.kor.tip = S.t + 0.6;
     }
     const k = e.kor;
-    if (k.tip && S.t > k.tip && !(S.banner && S.banner.warn)) { k.tip = 0; gezeigt = true; S.banner = { txt: 'Schild: Laser brechen ihn,', zwei: 'Railguns durchdringen ihn', life: 3.6, px: 19 }; }
+    if (k.tip && S.t > k.tip && !(S.banner && S.banner.warn)) { k.tip = 0; gezeigt = true; S.banner = { txt: 'Schild: Laser brechen ihn,', zwei: 'Railguns durchdringen ihn', life: 3.6, px: 19, y: 0.5 }; }   // unter dem Boss, sonst läge die Schrift auf der hellen Korona
     if (e.phase > k.ph) {   // auch wenn ein Treffer zwei Phasen überspringt: höchstens ein Aufbau, der jüngste zählt
       let teil = 0; for (let p = k.ph + 1; p <= e.phase; p++) teil = K.wieder[p] || teil;
       if (teil) auf(e, teil);

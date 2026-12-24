@@ -30,7 +30,7 @@ try {
   $titel = [regex]::Match($d, '<title>(.*?)</title>').Groups[1].Value
   $kon = @(Select-String -LiteralPath $log -Pattern "Uncaught|SyntaxError" | Select-Object -First 3 | ForEach-Object { $_.Line }) -join " ## "
   $ok = $aus -and $titel -notmatch "FEHLER"
-  $aus = $aus + "`n`n[$titel] " + [int]$uhr.Elapsed.TotalSeconds + " s" + $(if ($kon) { " Konsole: $kon" })
+  if ($aus.TrimStart().StartsWith("{")) { $aus = $aus.Trim() + "`n"; if ($ziel) { "[$titel] " + [int]$uhr.Elapsed.TotalSeconds + " s" } } else { $aus = $aus + "`n`n[$titel] " + [int]$uhr.Elapsed.TotalSeconds + " s" + $(if ($kon) { " Konsole: $kon" }) }   # JSON bleibt rein
   if ($ziel) { [IO.File]::WriteAllText($ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($ziel), $aus, (New-Object Text.UTF8Encoding($false))) } else { $aus }
 } finally {
   if ($p -and -not $p.HasExited) { & taskkill /PID $p.Id /T /F 2>&1 | Out-Null }

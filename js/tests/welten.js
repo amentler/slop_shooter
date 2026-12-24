@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   const SP = window.SP;
-  (SP.selftests = SP.selftests || []).push(function (t) {
+  (SP.selftests = SP.selftests || []).push(function welten(t) {
     const ok = t.ok, welt = SP.gfx.welt, G = SP.game, ids = Object.keys(SP.WELTEN), rng = SP.rng, mr = Math.random;
     const pal = ids.map(function (k) { return SP.WELTEN[k].farben.join(); }), einzeln = [].concat.apply([], ids.map(function (k) { return SP.WELTEN[k].farben; }));
     ok('H Welten: je Welt eigene Palette und eigene Szene, keine Farbe doppelt', ids.every(function (k) { return welt.maler[k] && welt.maler[k].szene && SP.WELTEN[k].farben.length === 4; }) &&

@@ -52,7 +52,7 @@
     cv.addEventListener('contextmenu', function (e) { e.preventDefault(); });
 
     window.addEventListener('keydown', function (e) {
-      if (!S) return;
+      if (!S || /^(TEXTAREA|INPUT)$/.test(e.target.tagName)) return;   // Notiz zum Flug
       keys[e.code] = true;
       if (e.code === 'Space') { G.skill(); e.preventDefault(); }
       else if (e.code === 'Escape' || e.code === 'KeyP') { if (!S.ended) G.setPaused(!paused); }
@@ -146,11 +146,13 @@
     bank(); sys.berichtEnde('abbruch');   // Neustart aus der Pause: der alte Flug endet hier
     const test = idx === 'test', plan = el ? el.L : null, sonder = G.sonder; G.sonder = null;   // sonder: Level außerhalb von SP.LEVELS (js/game/schleichflug.js)
     const save = SP.save, stage = test || plan || sonder ? 0 : st0 || 0, L = sonder || (test ? TESTLVL : plan || SP.stageLevel(SP.LEVELS[idx], stage)), hilfe = test || plan || sonder || stage !== SP.runStage(idx) ? 0 : SP.hilfe(idx), st = SP.verstaerkt(SP.shipStats(save.ship), hilfe, idx);
-    const queue = plan ? SP.withRng(plan.endlos.seed, function () { return sys.buildQueue(L); }) : sys.buildQueue(L);   // Endlos: auch die Zufallsspalten der Wellen folgen dem Startwert des Plans
+    const saat = !test && !plan && !sonder && SP.szenario.an() ? Math.floor(SP.rng() * 4294967295) + 1 : 0;   // Szenario: Startwert der Aufstellung, steht im Bericht
+    const queue = plan ? SP.withRng(plan.endlos.seed, function () { return sys.buildQueue(L); }) : saat ? SP.withRng(saat, function () { return sys.buildQueue(L); }) : sys.buildQueue(L);   // Endlos: auch die Zufallsspalten der Wellen folgen dem Startwert des Plans
     gfx.quality.neu();
     resize();
     S = G.S = G.makeState({ idx: idx, L: L, st: st, shipId: save.ship, test: test, queue: queue, stage: stage, stages: test || plan || sonder ? 1 : SP.stagesOf(SP.LEVELS[idx]).length, sum: sum, endlos: plan ? sys.endlosFlug(el) : null,
       weapons: test ? SP.loadout(testKeys(), st, testCoKey(), null, save.ship, true) : sys.leer(L) ? [] : SP.shipLoadout(st) });
+    if (saat) S.saat = saat;
     S.hilfe = hilfe;   // Verstärkung: Aufschlag auf Hülle, Schild und bis Mission 6 Schaden (js/model/run.js)
     S.banner = plan ? sys.endlosBanner(L) : sys.stageBanner(L, stage);
     FX.reset(S, W, V.H); gfx.vorrat.mission(S);
@@ -190,7 +192,7 @@
     if (S.endlos) { sys.endlosEnde(win, still || simulating); return; }   // Etappe des Endlosmodus: bucht im Laufstand statt in der Mission
     if (win && S.stage + 1 < S.stages) {   // Etappe geschafft: weiter in der Zwischenstation (js/ui/station.js), im Zeitraffer sofort
       const r = SP.act.stageEnd({ idx: S.idx, st: S.stage, credits: S.credits - S.paid });
-      sys.berichtEnde('etappe');
+      sys.berichtEnde('etappe', r);
       if (r.gift) gift(r.gift);
       if (still || simulating) return;
       SP.audio.play('win'); SP.audio.music('menu');
@@ -198,7 +200,7 @@
       return;
     }
     const end = SP.act.missionEnd({ idx: S.idx, win: win, credits: S.credits - S.paid, earned: S.credits });   // Credits (was bank() schon gutgeschrieben hat, zählt nicht noch einmal), Prämie, Erstbonus, Abschluss und Freischaltung
-    sys.berichtEnde(win ? 'sieg' : 'verloren');
+    sys.berichtEnde(win ? 'sieg' : 'verloren', end);
     if (end.gift) gift(end.gift);
     if (end.fund) S.found['fund'] = { name: SP.ITEMS[end.fund.id].name + (end.fund.neu ? ' eingebaut' : ' Stufe ' + end.fund.lvl), n: 1, pts: false };
     if (still) return;
@@ -245,6 +247,7 @@
     FX.update(dt);
     for (const t of S.texts) { t.y -= 34 * dt; t.life -= dt; }
 
+    if (S.ber) sys.mRaus();
     S.pb = S.pb.filter(alive); S.eb = S.eb.filter(alive); S.enemies = S.enemies.filter(alive);
     S.texts = S.texts.filter(living);
 

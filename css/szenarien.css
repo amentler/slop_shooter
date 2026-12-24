@@ -15,3 +15,15 @@
 #sz-dank { min-height: 1.3em; margin: 2px 0 4px; }
 /* Schleichflug (js/ui/schleichflug.js): Rückweg aus der Werkstatt in den Flug */
 .sf-zurueck { flex: none; display: block; margin: 6px 10px 0; min-height: 44px; } .sf-zurueck[hidden] { display: none; }
+/* Bericht nach dem Flug (js/ui/flugblatt.js) */
+#overlay .sz-e { width: min(420px, 95%); padding: 14px 12px; gap: 8px; } .sz-e h2 { font-size: 20px; } .sz-e .sz-w { margin: 0; font-size: 14px; color: var(--c-dim); }
+.fb-z { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin: 0; } .fb-z div { padding: 4px 8px; text-align: left; border-radius: 8px; background: rgba(var(--c-line-rgb),.1); }
+.fb-z dt { font-size: 12.5px; color: var(--c-dim); } .fb-z dd { margin: 0; font-size: 16px; font-weight: 700; color: var(--c-text-hi); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; } .fb-z dd.gut { color: #5dff9a; } .fb-z dd.rot { color: #ff9f7a; }
+.fb-k { display: flex; gap: 6px; } .fb-k .btn { flex: 1; margin: 0; min-width: 0; min-height: 52px; padding: 0 6px; white-space: nowrap; } .fb-k .fb-kopie { flex: 2.2; border-color: var(--c-main); } .btn.fb-kopie.ok { color: #06101c; background: #5dff9a; }
+.fb-m { text-align: left; } .fb-m summary { display: flex; align-items: center; min-height: 44px; font-weight: 600; cursor: pointer; } .fb-m summary::before { content: '▸'; width: 1.2em; } .fb-m[open] summary::before { content: '▾'; }
+.fb-m p { margin: 5px 0; font-size: 13.5px; line-height: 1.35; overflow-wrap: anywhere; } .fb-m p b { color: var(--c-main-soft); }
+.fb-m table { width: 100%; border-collapse: collapse; font-size: 12.5px; } .fb-m th { font-weight: 400; color: var(--c-dim); } .fb-m th, .fb-m td { padding: 3px 3px; text-align: right; } .fb-m td + td { white-space: nowrap; } .fb-m th:first-child, .fb-m td:first-child { text-align: left; }
+.sz-t { display: grid; grid-template-columns: 76px repeat(3, 1fr); gap: 5px; align-items: center; } .sz-t span { font-size: 13px; line-height: 1.15; text-align: left; } .sz-e .sz-t .btn { margin: 0; min-width: 0; padding: 2px; font-size: 13px; line-height: 1.1; white-space: normal; } .sz-e .sz-t .btn.on { color: #06101c; background: var(--c-main); }
+.sz-e textarea { height: 64px; margin: 0; padding: 8px; font: inherit; font-size: 16px; user-select: text; -webkit-user-select: text; touch-action: auto; }
+.fb-hilf { position: fixed; left: 0; top: 0; width: 2px; height: 2px; padding: 0; margin: 0; border: 0; opacity: .01; font-size: 16px; user-select: text; -webkit-user-select: text; }
+#fb-text { position: fixed; inset: 0; z-index: 90; display: flex; align-items: center; justify-content: center; background: rgba(var(--c-bg-rgb),.86); } #fb-text textarea { height: 40vh; font-size: 16px; user-select: text; -webkit-user-select: text; }

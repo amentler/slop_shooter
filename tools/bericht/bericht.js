@@ -1,5 +1,5 @@
 /* Auswerter für Spielstände (tools\bericht.ps1): rechnet mit den Daten und Regeln des Spiels, zeichnet und speichert nichts.
-   Eingabe window.STAND = Text des Spielstands als Base64 (UTF-8). Ausgabe: lesbarer Text in #out.
+   Eingabe window.STAND = Text des Spielstands oder kopierte Flugberichte (js/model/flugblatt.js) als Base64 (UTF-8). Ausgabe: lesbarer Text in #out.
    Versuche stehen im Feld bericht.versuche (Aufbau: js/model/bericht.js); ohne das Feld entfällt dieser Teil, ebenso bei
    szenarien.eintraege (geflogene Szenarien mit Urteil, js/model/szenarien.js). */
 (function () {
@@ -168,9 +168,59 @@
 
   const TEILE = { antrieb: 'Antrieb', schild: 'Schild beim Laden', kuehlung: 'Kühlung samt Waffenkühlern', magnet: 'Magnet', reparatur: 'Reparatur', copilot: 'Co-Pilot', waffen: 'Waffen' };
 
+  /* ---------- Kopierte Flugberichte (js/model/flugblatt.js), Vergleich mit dem Messpiloten (window.PILOT = szenarien-pilot.json) ---------- */
+  const FB = SP.flugblatt, WERTE = [   // Name, Feld, Nachkommastellen, Zielwert des Szenarios
+    ['Versuche', 'versuche', 1, 'versuche'], ['Dauer s', 't'], ['bis zum Boss s', 'bis'], ['Boss s', 'boss', 0, 'boss'], ['Wächter s', 'waechter', 0], ['Gegner zerstört %', 'zerstoertProzent'], ['entkommen', 'raus'], ['Geld gesammelt', 'geld'], ['Geld verpasst', 'verpasst'], ['  davon Entkommene', 'rausGeld'], ['  davon liegen gelassen', 'liegen'],
+    ['Geld gesammelt %', 'geldProzent'], ['Funde', 'funde'], ['Schaden verursacht', 'schaden'], ['  am Boss', 'bossSchaden'], ['Schaden/s mit Ziel', 'dps'], ['Trefferquote %', 'quote'], ['Dauerfeuer %', 'feuer'], ['Treffer', 'treffer'], ['Treffer je Minute', 'trefferMin', 1, 'treffer'], ['Schaden erlitten % Gesundheit', 'verlust'],
+    ['Hülle verloren', 'huelle'], ['Schild verloren', 'schild'], ['größter Treffer', 'groesster'], ['tiefster Stand %', 'tief', 0, 'verlust'], ['  beim Boss %', 'tiefBoss'], ['unter 50 % s', 'unter50', 1], ['unter 25 % s', 'unter25', 1], ['Streifschüsse', 'streif'], ['knapp vorbei', 'nah'], ['überhitzt s', 'heiss', 1], ['Hitze im Mittel %', 'hitze'], ['Energie im Mittel %', 'energie'], ['Energie leer s', 'leer', 1], ['Fähigkeit', 'skill'], ['in Bewegung %', 'bewegt']];
+  /* Jeder Bericht beginnt mit seiner Titelzeile. Chats machen aus geraden Anführungszeichen gern typografische und brechen Zeilen um. */
+  function berichte(t) {
+    return t.split('BLASTAGEDDON FLUGBERICHT').slice(1).map(function (s) {
+      let D = FB.lesen(s)[0]; const i = s.indexOf('DATEN {'), n = s.match(/\nNotiz: (.*)/), k = i < 0 ? '' : s.slice(i + 6, s.lastIndexOf('}') + 1);
+      if (!D && k) try { D = JSON.parse(k.replace(/[\u201c\u201d\u201e]/g, '"').replace(/[\r\n]+/g, '')); } catch (e) { D = null; }
+      if (D && n) D.notiz = n[1];
+      return D && Array.isArray(D.fluege) && D.fluege.length ? D : { kaputt: s.trim().split('\n')[0] };
+    });
+  }
+  function vergleich(D) {
+    const pilot = window.PILOT && window.PILOT.szenarien || {}, p = D.sz && pilot[D.sz.id], w = FB.werte(D), Z = D.sz && D.sz.ziel || {}, l = D.fluege[D.fluege.length - 1], ganz = D.sz && D.sz.teil !== 'boss' && l.aus === 'sieg' && FB.zuletzt(D).length === l.von;
+    if (p) {
+      zeile(); zeile('Vergleich mit dem Messpiloten (' + window.PILOT.stand + ', Mittel aus ' + window.PILOT.reihen + ' Reihen, ' + p.siege + ' geschafft)' + (ganz ? '' : ' – nicht die ganze Mission geflogen: Summen sind nicht vergleichbar'));
+      if (p.summe !== D.sz.summe) zeile('ACHTUNG: Der Pilot flog eine andere Fassung dieses Szenarios.');
+      if (window.PILOT.daten !== (D.kopf || {}).daten) zeile('ACHTUNG: Der Pilot flog mit anderen Spielwerten.');
+    }
+    tabelle(['Wert', 'Flug'].concat(p ? ['Pilot', 'Unterschied'] : [], D.sz ? ['Ziel'] : []), WERTE.map(function (x) {
+      const a = w[x[1]], b = p && p.werte[x[1]], q = x[3] && Z[x[3]], ziel = !q ? '' : x[1] === 'tief' ? z(100 - q[1]) + '–' + z(100 - q[0]) : z(q[0], q[0] % 1 ? 1 : 0) + '–' + z(q[1], q[1] % 1 ? 1 : 0);
+      return [x[0], z(a, x[2])].concat(p ? [z(b, x[2]), b ? (a >= b ? '+' : '−') + z(Math.abs(100 * a / b - 100)) + ' %' : '–'] : [], D.sz ? [ziel] : []);
+    }));
+  }
+  function bericht(D) {
+    if (D.kaputt !== undefined) { zeile(); zeile('BESCHÄDIGT: Datenzeile nicht lesbar (' + D.kaputt + ')'); return; }
+    const l = D.fluege[D.fluege.length - 1], K = D.kopf || {}, s = D.sz && SP.szenario.von(D.sz.id), E = D.einzel || {};
+    kopf((D.sz ? 'Szenario ' + D.sz.id + ' ' + D.sz.name + (D.sz.teil === 'boss' ? ' (nur Boss)' : '') : 'Kampagne Mission ' + mission(l.m)) + ', geflogen ' + (K.zeit || '–') + ', Stand ' + (K.stand || '–'));
+    if (D.sz && (!s || FB.summe(s) !== D.sz.summe)) zeile('Das Szenario wurde seitdem ' + (s ? 'geändert' : 'entfernt') + ': Es gelten die Angaben im Bericht.');
+    if (K.daten && K.daten !== FB.daten()) zeile('Die Spielwerte wurden seitdem geändert (damals ' + K.daten + ', hier ' + FB.daten() + ').');
+    zeile('Urteil: ' + (D.urteil ? FB.URTEILE.boss[D.urteil] : 'keins') + Object.keys(FB.FRAGEN).map(function (k) { return E[k] ? ' | ' + FB.FRAGEN[k] + ': ' + FB.URTEILE[k][E[k]] : ''; }).join('')); if (D.notiz) zeile('Notiz: ' + D.notiz);
+    FB.zeilen(D).forEach(function (x) { zeile(x[0] + ': ' + x[1]); });
+    vergleich(D);
+    zeile(); zeile('Je Abschnitt:');
+    const r = []; FB.zuletzt(D).forEach(function (v) { L(v.mess && v.mess.teile).forEach(function (a) { const g = a.ge || {}, S = function (i) { return Object.keys(g).reduce(function (n, k) { return n + g[k][i]; }, 0); }; r.push([v.e + ' ' + a.n, z(a.t, 1), S(0), S(1), geld(a.gl || 0), geld(L(a.mv)[1] + S(5) || S(5)), geld(a.dm + (a.ds || 0)), a.tr || 0, z(a.hu || 0), z(a.sc || 0), z(a.ti[4]), z(a.hz ? a.hz[0] : 0), z(a.en[0]), a.nah || 0]); }); });
+    tabelle(['Abschnitt', 'Dauer s', 'zerstört', 'entkommen', 'Geld', 'verpasst', 'Schaden', 'Treffer', 'Hülle −', 'Schild −', 'tiefster Stand %', 'Hitze %', 'Energie %', 'knapp vorbei'], r);
+    FB.zuletzt(D).forEach(function (v) {
+      const V = v.mess && v.mess.verlauf; if (!V) return; zeile(); zeile('Verlauf Etappe ' + v.e + ' alle ' + V.alle + ' s:');
+      ['Hülle %', 'Schild %', 'Hitze %', 'Energie %', 'Gegner', 'Geschosse'].forEach(function (n, i) { zeile('  ' + n.padEnd(10) + L(V.w[i]).map(function (x) { return String(x).padStart(4); }).join('')); });
+    });
+    const kurz = D.fluege.filter(function (v) { return v.kurz; }); if (kurz.length) { zeile(); zeile('Frühere Versuche: ' + kurz.map(function (v) { return 'Etappe ' + v.e + ' ' + (AUS[v.aus] || v.aus) + ' nach ' + zeit(v.t) + (v.durch ? ' durch ' + v.durch : ''); }).join('; ')); }
+  }
+
   function haupt() {
-    const bytes = Uint8Array.from(atob(window.STAND), function (c) { return c.charCodeAt(0); });
-    const o = lesen(new TextDecoder('utf-8').decode(bytes));
+    const bytes = Uint8Array.from(atob(window.STAND), function (c) { return c.charCodeAt(0); }), roh = new TextDecoder('utf-8').decode(bytes);
+    if (roh.indexOf('BLASTAGEDDON FLUGBERICHT') >= 0) {   // kopierter Bericht statt Spielstand
+      const l = berichte(roh); zeile('FLUGBERICHTE ' + SP.META.name + ': ' + l.length);
+      l.forEach(bericht); if (l.every(function (D) { return D.kaputt !== undefined; })) throw new Error('Keine Datenzeile lesbar: ' + l.map(function (D) { return D.kaputt; }).join('; '));
+      return;
+    }
+    const o = lesen(roh);
     SP.saveReadonly = true; SP.persist = function () { return true; };
     if (!SP.importSave(JSON.stringify(o))) throw new Error('Das ist kein Spielstand dieses Spiels (Fassung v = ' + JSON.stringify(o.v) + ').');
     const s = SP.save, B = s.bilanz, run = s.run.at, nr = function (id) { return SP.LEVELS.findIndex(function (x) { return String(x.id) === String(id); }) + 1; };
