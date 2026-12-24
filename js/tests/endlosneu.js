@@ -63,8 +63,10 @@
 
       /* Rücknahme: nie über die Grenze der Stände. Beide Stände tragen denselben Inhalt, damit nur die Zugehörigkeit unterscheidet */
       SP.invAdd(basis, 1, 2); act.sellAll({ ['w|' + SP.key(basis, 1)]: 1 });
-      const z1 = SP.undoKind() === 'sell'; UI.show('menu'); const z2 = SP.undoKind() === '' && !act.undo().ok, cw = w.credits;
-      ok('EN Rücknahme: ein Verkauf im Lauf lässt sich in der Kampagne nicht zurücknehmen', z1 && z2 && w.credits === cw);
+      const z1 = SP.undoKind() === 'sell', teile = ['ship', 'ships', 'inv', 'ups', 'slots', 'gear'], merk = teile.map(function (x) { const alt = w[x]; w[x] = JSON.parse(JSON.stringify(SP.save[x])); return alt; });
+      UI.show('menu'); const cw = w.credits, z2 = SP.save === w && SP.undoKind() === '' && !act.undo().ok && w.credits === cw;
+      teile.forEach(function (x, i) { w[x] = merk[i]; });
+      ok('EN Rücknahme: ein Verkauf im Lauf lässt sich in der Kampagne nicht zurücknehmen', z1 && z2);
 
       /* Verlassen über jede Ansicht: danach gilt die Kampagne */
       const weg = ['menu', 'kampagne', 'spielstand'].every(function (v) { act.endlosBetreten('neu'); UI.show('endlos'); const drin = SP.save !== w; UI.show(v); return drin && SP.save === w && SP.endlosAktiv() === null && !app.classList.contains('laufkasse'); });

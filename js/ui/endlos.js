@@ -140,7 +140,7 @@
           const p = SP.parseKey(x.key), d = SP.MODULES[p.id], ab = x.als !== x.key, on = x.key === wunsch;
           return '<button class="tile' + (on ? ' sel' : '') + '" style="--tint:' + esc(d.color) + ';--l:' + p.lvl + '" data-act="endlosWunsch" data-arg="' + esc(x.key) + '" aria-pressed="' + on + '" title="' + esc(waffe(x.key) + (ab ? ', kommt als Stufe ' + stufe(x.als) : '')) + '">' +
             '<canvas class="wicon" data-k="' + esc(x.key) + '" width="96" height="96"></canvas><span class="t-lv' + (p.lvl > 1 ? '' : ' eins') + '">' + p.lvl + '</span>' + H.tname(d.name) +
-            '<span class="t-price still el-stufe' + (ab ? ' ab' : '') + '">' + (ab ? 'wird Stufe ' + stufe(x.als) : 'Stufe ' + p.lvl) + '</span></button>';
+            '<span class="t-up">' + UI.dock.upBadge(p) + '</span><span class="t-price el-stufe' + (ab ? ' tief' : '') + '">' + (ab ? 'wird Stufe ' + stufe(x.als) : 'Stufe ' + p.lvl) + '</span></button>';
         }).join('') + '</div><p class="el-gewaehlt' + (w && w.als !== w.key ? ' warn' : '') + '" role="status">' +
         (!w ? 'Noch nichts gewählt.' : w.als !== w.key ? esc(waffe(w.key)) + ' kommt nur auf Stufe ' + stufe(w.als) + ' an.' : esc(waffe(w.key)) + ' kommt unverändert an.') + '</p></div>' : '');
   }
@@ -309,7 +309,7 @@
         „ENDLOS [ { nr, g, thema, ende, over, t, kills, gegner, klein, geschosse, kampf, hp, cr, soll, hull }, … ]":
         gegner, klein, geschosse = Höchstwerte lebender Gegner, Kleinteile und Gegnergeschosse; kampf = Sekunden Bosskampf, hp = Leben des Bosses;
         cr = eingesammelt, soll = Münzanteil laut Plan. Mit ?bench=600:8 danach die Messung wie bei ?test=…
-        Ohne ?sim ein Standbild, <was> = wahl (Lauf ruht) | station (Vorgabe) | kapsel | flug | pause | ende | werkstatt | hangar
+        Ohne ?sim ein Standbild, <was> = wahl (Lauf ruht) | station (Vorgabe) | kapsel | flug | pause | ende | werkstatt | haendler | hangar
      ?endlos=menu     nur das Hauptmenü mit dem Stand aus ?done=…      ?endlos=wahl   Wahl der Art ohne offenen Lauf */
   const q = new URLSearchParams(location.search), P = q.get('endlos');
   function wegBis(lauf, bis) { for (let n = 1; n < bis; n++) lauf.weg = lauf.weg.concat([SP.endlosWeg(SP.endlosPlan(lauf, n, 0))]).slice(-SP.ENDLOS.wegMax); return lauf; }
@@ -355,6 +355,7 @@
     l.seed = seed; l.nr = von; l.weg = wegBis({ art: ART, seed: seed, c: l.c, weg: [] }, von).weg;
     Object.assign(l.sum, { et: n, gef: n ? SP.endlosGefahr(ART, l.c, n) : 0, kills: 61 * n, pkt: 6100 * n, t: 74 * n, cr: 8200 * n, bosse: Math.floor(n / SP.ENDLOS.sektor), funde: 3 * n });
     if (ART === 'neu') {
+      if (n >= 5) SP.root.endlos.meil.neu = 5;
       l.sum.sold = Math.min(n, SP.ENDLOS_LAUF.soldMax) * SP.endlosSold(l.c); l.sum.meil = n >= 5 ? SP.endlosMeilPraemie(l.c) : 0; l.sum.rez = Math.min(n, 3);
       if (!eigene) { SP.save.credits += 4200 * n; if (n) { SP.invAdd('laser', 3, 1); SP.invAdd('laser', Math.min(SP.WEAPON_MAX_LVL, n + 1), 1, 2, 1); SP.invAdd('blase', 2, 1); } }
     }
@@ -362,8 +363,9 @@
     if (was === 'wahl') { SP.act.endlosVerlassen(); UI.show('endlos'); }
     else if (was === 'kapsel') { l.kapsel = 0; letzte = { id: l.id, nr: von, art: 'kapsel', earned: 2350, found: fund.slice(1) }; UI.show('endlos'); }
     else if (was === 'flug' || was === 'pause') { flug(); SP.game.simulate(+q.get('sim') || 14, 1); if (was === 'pause') SP.game.setPaused(true); }
-    else if (was === 'ende') { rekord = { id: l.id, vorher: { et: Math.max(0, n - 2), gef: n > 2 ? SP.endlosGefahr(ART, l.c, n - 2) : 0 } }; aus = SP.act.endlosEnde(ART); UI.show('endlos'); }
+    else if (was === 'ende') { rekord = { id: l.id, vorher: { et: Math.max(0, n - 2), gef: n > 2 ? SP.endlosGefahr(ART, l.c, n - 2) : 0 } }; aus = SP.act.endlosEnde(ART); if (aus.andenken) wunsch = SP.endlosAndenken().filter(function (x) { return x.als !== x.key; }).map(function (x) { return x.key; })[0] || null; UI.show('endlos'); }
     else if (was === 'werkstatt' || was === 'hangar') UI.show(was);
+    else if (was === 'haendler') { UI.show('werkstatt'); UI.wsTab('haendler'); }
     else UI.show('endlos');
   }
   if (P !== null) window.addEventListener('DOMContentLoaded', function () {
