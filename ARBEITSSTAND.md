@@ -10,6 +10,7 @@ Für alle, die gleichzeitig an diesem Repo arbeiten. Wer etwas beginnt oder absc
 | **Laptop A:** Schaden der Gegner samt `SP.IMPACT.cap`, Herzwerk und Kronos (Geschosstempo ist fertig) | `BALANCE.md`, `tools/balance/bal.js`; nur einzelne Zahlen in `js/data/balance.js`, `levels-more.js`, `levels-end.js`, `world.js` |
 | **Laptop A:** Bausteine Treibstofftanks, Mauer, Schließtor und Geschosswand (`KAMPAGNE.md` Schritt 2), prüfbar mit `?mech=`; danach Resistenzen der Bosse (`js/game/resistenz.js`) | neu `js/game/mech-*.js`, `js/gfx/mech-*.js`, `js/tests/mech-*.js` |
 | **Laptop B:** Umbau der Kampagne: `KAMPAGNE.md`, Schritt 1a und 1b (Aufteilung der Missionsdaten, Umrechnung der Spielstände) | `js/data/levels*.js`, Spielstand |
+| **Laptop B:** Achievements (Katalog, Erkennung, Einblendung, eigene Seite, nachträgliche Gutschrift); ihr überarbeitet laut Auftraggeber die Waffen, die fassen wir nicht an | neu `js/data/achievements.js`, `js/model/achievements.js`, `js/ui/achievements.js`, `js/tests/achievements.js`; einzelne Zeilen in `js/game/metrik.js`, Spielstand, Hauptmenü |
 
 An diesen Dateien bitte nichts Größeres umbauen, ohne sich vorher abzustimmen.
 
