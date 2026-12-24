@@ -28,16 +28,22 @@ try {
     $script:nr++
     $text = @{ id = $script:nr; method = $methode; params = $werte } | ConvertTo-Json -Depth 6 -Compress
     $ws.SendAsync((New-Object ArraySegment[byte] (, [Text.Encoding]::UTF8.GetBytes($text))), 'Text', $true, $halt.Token).Wait()
+    # GetResult statt Result: PowerShell verschluckt bei Result den Abbruch nach Ablauf der Frist, und die Schleife liefe endlos
     while ($true) {
       $strom = New-Object IO.MemoryStream
-      do { $r = $ws.ReceiveAsync((New-Object ArraySegment[byte] (, $puffer)), $halt.Token).Result; $strom.Write($puffer, 0, $r.Count) } while (-not $r.EndOfMessage)
+      do { $r = $ws.ReceiveAsync((New-Object ArraySegment[byte] (, $puffer)), $halt.Token).GetAwaiter().GetResult(); $strom.Write($puffer, 0, $r.Count) } while (-not $r.EndOfMessage)
       $antwort = [Text.Encoding]::UTF8.GetString($strom.ToArray()) | ConvertFrom-Json
       if ($antwort.id -eq $script:nr) { return $antwort.result }
     }
   }
   [void](Send-Befehl 'Emulation.setDeviceMetricsOverride' @{ width = 390; height = 844; deviceScaleFactor = 2; mobile = $true })
   [void](Send-Befehl 'Page.navigate' @{ url = $base })
-  Start-Sleep -Seconds 2
+  # Warten, bis alle Skripte gelaufen sind und das Menü steht (höchstens 60 s): Auf einem ausgelasteten Rechner reicht keine feste Zeit
+  for ($i = 0; $i -lt 240; $i++) {
+    Start-Sleep -Milliseconds 250
+    $da = Send-Befehl "Runtime.evaluate" @{ expression = "document.readyState === 'complete' && location.protocol !== 'about:' && !!(window.SP && SP.game && SP.ui && SP.ui.view && SP.ui.view())"; returnByValue = $true }
+    if ($da.result.value -eq $true) { break }
+  }
   $e = Send-Befehl 'Runtime.evaluate' @{ expression = [IO.File]::ReadAllText((Join-Path $PSScriptRoot "echtstart.js"), [Text.Encoding]::UTF8); awaitPromise = $true; returnByValue = $true }
   $titel = $(if ($e.exceptionDetails) { "ECHTSTART FEHLER " + $e.exceptionDetails.exception.description } else { [string]$e.result.value })
 } catch { $timeout = $true; $titel = "ECHTSTART ohne Ergebnis: " + $_.Exception.Message }

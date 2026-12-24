@@ -68,6 +68,7 @@
     if (P.an()) { v.pruefstand = 1; if (P.jetzt().boss) v.direkt = 1; delete v.geld; }
     else { const k = SP.bericht.kaeufe(true); if (k) v.kauf = k; }
     S.letzter = v;   // für das Ergebnisfenster des Prüfstands
+    if (S.schl) { v.sonder = 1; return; }   // Schleichflug: nur zum Kopieren, zählt nicht zu den Versuchen einer Mission
     if (sys.auto()) return;   // Messpilot: liest S.letzter
     if (SP.szenario.flug(v)) return;   // geliehenes Szenario: eigener Eintrag samt Urteil (js/model/szenarien.js)
     if (!P.an() || P.schreibt()) SP.bericht.neu(v);

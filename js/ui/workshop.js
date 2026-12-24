@@ -42,6 +42,7 @@
     w.dmg *= cm; w.burn *= cm; w.dps *= cm;
     if (w.pierce > 0) fx.push(w.pierce > 50 ? 'durchdringt alles' : 'Durchschlag ' + w.pierce);
     if (w.burn > 0) fx.push('Brand ' + num(w.burn) + '/s');
+    if (w.prall) fx.push(w.form === 'front' ? (w.prall > 1 ? 'kehrt ' + w.prall + '-mal um' : 'kehrt einmal um') : (w.form === 'beam' ? 'knickt ' : 'prallt ') + (w.prall > 1 ? 'bis zu ' + w.prall + '-mal' : 'einmal') + ' ab');
     if (w.chain) fx.push('springt auf ' + (w.chain > 1 ? w.chain + ' weitere Gegner' : 'einen weiteren Gegner'));
     if (w.hold) fx.push('hält das Ziel ' + num(w.hold, 1) + ' s fest');
     if (w.frost) fx.push(w.form === 'aura' ? 'bremst' : 'bremst und friert ein');

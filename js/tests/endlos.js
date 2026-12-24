@@ -17,8 +17,10 @@
     frei(2); const a1 = !SP.endlosFrei() && act.endlosStart('neu').why === 'locked' && act.endlosStart('schiff').why === 'locked';
     frei(3);
     ok('EL Freischaltung nach Mission 3; unbekannte Art scheitert', a1 && SP.endlosFrei() && act.endlosStart('quer').why === 'none' && act.endlosBetreten('neu').why === 'none' && SP.endlosAktiv() === null);
-    ok('EL Zahlen: W(G) = 20 000 × 1,65^(G−1) bis G 10, Sold 6 % davon, Meilenstein 50 % bzw. 75 %', SP.endlosW(1) === 20000 && W3 === rund(20000 * 1.65 * 1.65) && SP.endlosW(14) === SP.endlosW(10) && SP.endlosW(4.5) > SP.endlosW(4) &&
-      sold3 === rund(0.06 * W3) && SP.endlosMeilPraemie(3) === rund(0.5 * W3) && SP.endlosMeilPraemie(3, true) === rund(0.75 * W3) && Z.startkasse === 5000 && Z.soldMax === 25 && Z.meil.join() === '5,10,15,20,25,30');
+    ok('EL Zahlen: W(G) = 20 000 × 1,65^(G−1) bis G 10, Sold 1,5 % davon, Meilenstein 10 % bzw. 12 %', SP.endlosW(1) === 20000 && W3 === rund(20000 * 1.65 * 1.65) && SP.endlosW(14) === SP.endlosW(10) && SP.endlosW(4.5) > SP.endlosW(4) &&
+      sold3 === rund(0.015 * W3) && SP.endlosMeilPraemie(3) === rund(0.1 * W3) && SP.endlosMeilPraemie(3, true) === rund(0.12 * W3) && Z.startkasse === 5000 && Z.soldMax === 25 && Z.meil.join() === '5,10,15,20,25,30');
+    ok('EL Sold: fünf Etappen von null samt Meilenstein bringen der Kampagne weniger als die Siegprämie der zuletzt geschafften Mission', SP.LEVELS.every(function (l, i) {
+      const c = i + 1; return c < Z.ab || 5 * SP.endlosSold(c) + SP.endlosMeilPraemie(c, true) < l.reward; }));
 
     /* normalize gibt einen Stand zurück, ohne den aktiven zu setzen */
     { const vor = SP.save, m = SP.moved, x = SP.normSave({ v: 4, eco: 1, credits: 9, fass: 1, arch: 1 }), y = SP.normSave(null);
