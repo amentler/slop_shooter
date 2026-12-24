@@ -207,17 +207,14 @@
     FX.drawSmoke(c);   // Rauch: nicht additiv, über Gegnern und Spieler
 
     /* Münzen und Kristalle (Aussehen nach dem Wert des Objekts) */
-    for (const m of S.coins) gfx.drawCoin(c, m.x, m.y, m.k, m.t * 5 + m.x, Math.max(KD, K.min.coin / V.cssScale / 2 / SP.COINS.kinds[m.k].r));
+    for (const m of S.coins) gfx.drawCoin(c, m.x, m.y, m.k, m.t * 3 + m.x, Math.max(KD, K.min.coin / V.cssScale / 2 / SP.COINS.kinds[m.k].r));
 
     /* Upgrade-Drops */
     c.textAlign = 'center'; c.textBaseline = 'middle';
     const kd = Math.max(KD, K.min.drop / V.cssScale / 24);
     for (const u of S.pickups) {
-      const wd = u.type === 'weapon', d = wd ? SP.MODULES[u.w.id] : SP.PICKUPS[u.type], pr = (11 + Math.sin(u.t * 6) * 1.5) * kd;
-      const n = wd ? 4 : 6;   // Waffen als Raute, Upgrades als Sechseck
-      c.beginPath();
-      for (let i = 0; i < n; i++) { const a = (wd ? 0 : u.t * 1.2) + i * TAU / n; c.lineTo(u.x + Math.cos(a) * pr * (wd ? 1.2 : 1), u.y + Math.sin(a) * pr * (wd ? 1.2 : 1)); }
-      c.closePath(); neon(c, d.color, 2, 0.3);
+      const wd = u.type === 'weapon', d = wd ? null : SP.PICKUPS[u.type];
+      gfx.drawPickup(c, u, kd);   // Waffen als Raute, Upgrades als Sechseck, beide in Gold gefasst (beute.js)
       c.fillStyle = '#ffffff'; c.font = '700 ' + type(12 * kd); c.fillText(wd ? (u.w.lvl > 1 ? '+' + u.w.lvl : '+') : d.sym, u.x, u.y + 0.5);
     }
     c.textBaseline = 'alphabetic';
@@ -239,11 +236,13 @@
     for (const bm of S.beams) { bm.mq = bq; drawBeam(c, bm, t); }
     if (!p.dead) for (const w of S.weapons) if (w.mz > t) FX.drawMuzzle(c, w, p.x + w.mx * KS, p.y + w.my * KS, t, mq);   // Mündungsfeuer
     for (const b of S.pb) drawShot(c, b, t);
-    gfx.drawElements(c, S, t);   // Eis und Elektro an Gegnern, Lichtbögen
     FX.draw(c, S.eb.length, p.x, p.y);
     drawEdge(c, S);
     gfx.leucht.ende(c);
     FX.drawRings(c);
+    gfx.clearTargets(c, t);   // Gegner unter Beschuss bleiben erkennbar
+    gfx.drawElements(c, S, t);   // Eis und Elektro an Gegnern, Lichtbögen
+    c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
     if (!p.dead) clearHull(c, t);   // ab hier liegt nichts Eigenes mehr über dem Schiff
     drawTexts(c, t, true);
     gfx.drawArmTells(c, t);   // Ankündigungen der Gegnerwaffen über allen Effekten
