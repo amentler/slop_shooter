@@ -198,9 +198,9 @@ Zwischen ganzen Werten wird bei Leben geometrisch, sonst linear gerechnet.
 
 | G | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | darüber je +1 |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| Leben normaler Gegner × | 1 | 1,4 | 1,9 | 2,7 | 3,6 | 4,8 | 7 | 10 | 16 | 26 | ×1,25 |
-| Schaden × | 1,05 | 2 | 2,3 | 2,7 | 3 | 3 | 3,3 | 3,6 | 4 | 4,4 | +0,2, höchstens 5 |
-| Boss-Leben (Tausend) | 0,9 | 1,9 | 3,2 | 4,7 | 6,8 | 10,5 | 22 | 38 | 60 | 100 | ×1,25 |
+| Leben normaler Gegner × | 1 | 1,4 | 1,7 | 3 | 4 | 4,2 | 5 | 7 | 10 | 14 | +1,4 |
+| Schaden × | 1,05 | 3,3 | 3,3 | 3,6 | 4 | 5,6 | 10 | 12,4 | 13 | 18 | +0,8 |
+| Boss-Leben (Tausend) | 3,8 | 5,5 | 7,8 | 10,5 | 15 | 22 | 29 | 39 | 52 | 70 | +3,5 |
 
 | Hebel | Formel | Obergrenze |
 |---|---|---|
@@ -212,9 +212,8 @@ Zwischen ganzen Werten wird bei Leben geometrisch, sonst linear gerechnet.
 | Waffenträger je Etappe | 1, ab G 4 2, ab G 7 3 | 3 und der Abschluss |
 | Verschärfungen (3.4) | ab G 6 eine, ab G 9 zwei | 2 |
 
-Die Boss-Leben zielen auf rund 30 s Dauerfeuer. Der Schaden folgt den gebauten Werten aus `BALANCE.md` 13. Kommt Ausrüstung als Gegenstände, übernimmt END-7
-die dann gültige Spalte `dmgMul` der Kampagne und hebt die Obergrenze auf 8.
-
+Stand nach END-8. Leben und Schaden sind die Spalten der Kampagne vom 24.12.2026 (Schaden geglättet, damit er nie fällt); ändern sie sich dort, werden sie hier nachgezogen.
+Auf alle drei Zeilen kommt der Faktor der Veredelung (10.3). Die Boss-Leben zielen auf 30–45 s (2.2). Im Bot-Flug dauern Bosse ab Etappe 10 meist noch länger (10.4).
 ### 3.3 Waffen in Gegnerhand
 
 Vorgabe des Auftraggebers: Gegner benutzen Waffen, die auch der Spieler hat, und lassen genau diese fallen, auch in niedrigerer Stufe.
@@ -528,9 +527,11 @@ sollten auch immer stärker werden im gleichen maße." Geht den Obergrenzen in 3
 - Jede Waffe und jedes Gerät hat neben der Stufe eine **Veredelung** +0, +1, +2 … ohne Obergrenze, angezeigt als „Laser 7 +12". Sie geht ab jeder Stufe, nicht erst ab der höchsten.
 - Stufen über 10 (Waffen) bzw. 4 (Geräte) gibt es nicht: Jede Waffenstufe verdoppelt die Bausteine und lässt Streuwaffen mehr Geschosse schießen; Kühler kämen über 100 %.
 - Bezahlt wird mit Credits, der einzigen Währung. Kaufen kann man nur in der Werkstatt eines Laufs.
-- Die Veredelung bleibt am Gegenstand, auch nach dem Lauf, **wirkt aber nur im Endlosmodus**. So bleibt die Kampagne, wie sie abgestimmt ist. Bei `neu` endet sie mit dem Lauf.
-- Wird die Stufe des Gegenstands erhöht, bleibt seine Veredelung. Geht er in etwas anderem auf (Verschmelzen als zweites Stück, Fusion, Teilen, Zerlegen, Verkauf), kommt der volle
-  Preis seiner Veredelung zurück. Man kann also nichts falsch machen.
+- Die Veredelung bleibt am Gegenstand, auch nach dem Lauf, **wirkt aber nur im Endlosmodus**. So bleibt die Kampagne, wie sie abgestimmt ist. Bei `neu` endet sie mit dem Lauf;
+  ein Andenken kommt ohne Veredelung und ohne Erstattung.
+- Wird die Stufe des Gegenstands erhöht, bleibt seine Veredelung. Beim Verschmelzen bleibt die höhere Veredelung. Geht ein Stück in etwas anderem auf (zweites Stück
+  beim Verschmelzen, Fusion, Teilen, Zerlegen, Verkauf), kommt der volle Preis seiner Veredelung zurück. Man kann also nichts falsch machen.
+- Passt eine Erstattung nicht mehr in die Kasse, wartet der Rest im Spielstand (`save.ueber`) und rückt nach, sobald Platz ist.
 
 ### 10.2 Wirkung und Preis
 
@@ -539,13 +540,30 @@ sollten auch immer stärker werden im gleichen maße." Geht den Obergrenzen in 3
 - **Waffen:** Schaden samt Brand. Hitze, Energie, Geschosszahl und Reichweite bleiben.
 - **Geräte ohne Grenze:** Panzerplatte (Hülle), Kapazitätsgenerator (Schild), Schnelllader (Aufladung), Reparaturmodul, Co-Pilot-Sitz, Kühler, Energiegenerator.
   Bei Hülle, Schild und Aufladung wirkt der Faktor auf den ganzen Schiffswert, sonst hielte er mit dem Gegnerschaden nicht Schritt.
-- **Geräte mit natürlicher Grenze:** Düsen, Traktorstrahl, Waffenkühler. Auch sie sind endlos veredelbar, nähern sich aber einem Höchstwert; das Blatt zeigt den echten Zuwachs vor dem Kauf.
+- **Kanzel:** Die Veredelung von Co-Pilot-Sitz und Co-Waffe zählt zusammen (`1 + 0,2 × (a + b)`). Malgenommen wüchse der Schaden im Quadrat.
+- **Geräte mit natürlicher Grenze:** Düsen, Traktorstrahl (höchstens +40 %), Waffenkühler (höchstens 90 %). Auch sie sind endlos veredelbar, nähern sich aber einem Höchstwert; das Blatt
+  zeigt den echten Zuwachs vor dem Kauf.
 
 ### 10.3 Gegner im gleichen Maß
 
 - Der Generator rechnet aus denselben Zahlen (Einnahmen je Etappe, Preis, Wirkung) aus, welche Veredelung ein Spieler bis zur Etappe erreicht haben kann, der einen festen Anteil seiner
   Einnahmen gleichmäßig in Waffen und Geräte steckt. Mit dem Faktor dieser Referenz wachsen **Leben** der Gegner und Bosse (Waffen) und ihr **Schaden** (Geräte).
+- Referenz: je 30 % der Einnahmen in vier Waffen und in vier Geräte. Ein Gerät zählt dabei 1,5-fach, weil sich zwei gleiche Fassungen addieren.
 - Maßstab ist die Etappe im Lauf, nicht die tatsächliche Ausrüstung. Zögen die Gegner mit dem eigenen Schiff mit, wäre Aufrüsten wirkungslos.
 - Der Faktor kommt zu den Tabellen aus 3.2 hinzu. Über G 10 wachsen diese nur noch schwach weiter; die Obergrenze des Schadens entfällt.
 - Ein kleiner Überschuss je Etappe bleibt, damit jeder Lauf einmal endet. Wer aus früheren Läufen veredelt startet, kommt weiter.
 - Einnahmen: Bei `neu` und bei `schiff` mit C = 10 wächst W über G 10 linear weiter, damit die Veredelung nicht stockt. Darunter bleibt die Grenze C + 1 (5.2).
+
+### 10.4 Messung und Offenes (24.12.2026)
+
+Bot-Flüge der Etappen 1 bis 15, `pilot=2`, drei Zufallsreihen je Etappe; „mit" = Ausrüstung trägt die Veredelung der Referenz.
+
+| | Siege Etappe 11–15 ohne | mit | Bosskampf Etappe 5 / 10 / 15 mit |
+|---|---|---|---|
+| Aegis, C = 10 | 10 von 15 | 14 von 15 | 59 / 56 / 64 s |
+| Corsair, C = 3 | 6 von 15 | 10 von 15 | 34 / 47 / 70 s |
+
+- Für END-7: Bosskämpfe liegen über dem Ziel. Weniger Leben half zuletzt kaum, vermutlich bestimmen Phasen und Bewegung der Bosse die Dauer.
+- Für END-7: Bei `schiff` mit kleinem C werden die Gegner deutlich schneller stärker als der Spieler, weil die Einnahmen an C + 1 enden, die Tabellen aus 3.2 aber weiterwachsen.
+  Berechnet für C = 3: Kampfkraft der Referenz zu Gegnerleben 0,78 in Etappe 10 und 0,32 in Etappe 20; bei C = 10 sind es 0,84 und 0,63.
+- Fähigkeiten mit festem Schaden und Flügelmänner wachsen nicht mit.
