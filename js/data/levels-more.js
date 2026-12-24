@@ -53,10 +53,10 @@
          jeder Schuss im Zickzack läuft – Geröll und letztes Plattenpaar – Narziss, der selbst mit Platten und Ebenbild kämpft. */
       id: 'spiegelmeer', name: 'Spiegelmeer', boss: 'narziss', tint: '#7fe3ff',
       desc: 'Ein gefrorenes Meer aus Spiegelschollen: Jeder Schuss prallt einmal ab, auch der eigene. Narziss liebt nur sein Ebenbild.',
-      hpMul: 5, dmgMul: 10, bossDmg: 0.42, creditMul: 52, reward: 80000, first: 100000, druck: { every: 2.7, boss: 4.1, art: ['flanke', 'jagd', 'zange', 'peilung'] },
+      hpMul: 5, dmgMul: 10, bossDmg: 0.34, creditMul: 52, reward: 80000, first: 100000, druck: { every: 2.7, boss: 4.1, art: ['flanke', 'jagd', 'zange', 'peilung'] },
       stages: [
         {
-          name: 'Treibeis', welt: 0, druck: { every: 4, boss: 5, art: ['flanke', 'jagd', 'peilung'] }, guard: { type: 'schuetze', name: 'Eiswart', arm: 'photonenlanze:6', hp: 4300, cr: 10000, way: 'acht', call: 'spiegler', every: 7 },
+          name: 'Treibeis', welt: 0, druck: { every: 4, boss: 5, art: ['flanke', 'jagd', 'peilung'] }, guard: { type: 'schuetze', name: 'Eiswart', arm: 'photonenlanze:6', hp: 2600, cr: 10000, way: 'acht', call: 'spiegler', every: 7 },
           terrain: [
             { kind: 'spiegel', t: 7, x: 0.5, w: 110, a: 50, speed: 60 },
             { kind: 'spiegel', t: 18, x: 0.25, w: 110, a: 50, speed: 60 }, { kind: 'spiegel', t: 18, x: 0.75, w: 110, a: -50, speed: 60 },
@@ -70,7 +70,7 @@
           ]
         },
         {
-          name: 'Spiegelgasse', welt: 1, guard: { type: 'bollwerk', name: 'Schleifer', arm: 'gauss:6', hp: 4700, cr: 10000, way: 'pendel', call: 'drone', every: 5 },
+          name: 'Spiegelgasse', welt: 1, guard: { type: 'bollwerk', name: 'Schleifer', arm: 'gauss:6', hp: 2900, cr: 10000, way: 'pendel', call: 'drone', every: 5 },
           terrain: [
             { kind: 'gang', t: 5, speed: 72, step: 120, color: EIS, spiegel: true,
               walls: [[0.12, 0.12], [0.28, 0.14], [0.14, 0.32], [0.30, 0.28], [0.12, 0.30], [0.32, 0.16], [0.24, 0.24], [0.12, 0.12]],
@@ -103,7 +103,7 @@
       hpMul: 7, dmgMul: 12.4, bossDmg: 0.55, creditMul: 81, reward: 132000, first: 165000, druck: { every: 2.7, boss: 3.7, art: ['peilung', 'flanke', 'jagd', 'zange'] },
       stages: [
         {
-          name: 'Tagseite', welt: 0, guard: { type: 'panzer', name: 'Sonnenknecht', arm: 'napalm:7', hp: 7000, cr: 16500, way: 'kreuz', call: 'glutling', every: 5 },
+          name: 'Tagseite', welt: 0, guard: { type: 'panzer', name: 'Sonnenknecht', arm: 'napalm:7', hp: 4200, cr: 16500, way: 'kreuz', call: 'glutling', every: 5 },
           terrain: [
             { kind: 'sturm', t: 12, warn: 2.4, dur: 1.4, schilde: [0.25, 0.75] },
             { kind: 'sturm', t: 28, warn: 2.2, dur: 1.6, schilde: [0.2, 0.7] },
@@ -116,7 +116,7 @@
           ]
         },
         {
-          name: 'Nachtseite', welt: 1, guard: { type: 'brutschiff', name: 'Nachtmahr', arm: 'frostkugel:7', hp: 7800, cr: 16500, way: 'acht', call: 'drone', every: 5 },
+          name: 'Nachtseite', welt: 1, guard: { type: 'brutschiff', name: 'Nachtmahr', arm: 'frostkugel:7', hp: 4700, cr: 16500, way: 'acht', call: 'drone', every: 5 },
           terrain: [
             { kind: 'nacht', t: 0, kuehl: 1.6 },
             { kind: 'plattform', t: 9, x: 0.22, w: 100, h: 44, speed: 60, color: KALT, guns: [[-27, 20], [27, 20]] },
