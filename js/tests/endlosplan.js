@@ -119,7 +119,7 @@
   }
 
   SP.endlosAbnahme = function (anzahl, ab) {
-    const out = { plaene: 0, verstoesse: [], ersatz: 0, locker: 0, ms: 0, msMax: 0, gleich: true }, n = SP.LEVELS.length - 2;
+    const out = { plaene: 0, verstoesse: [], ersatz: 0, locker: 0, ms: 0, msMax: 0, gleich: true }, n = SP.STUFE_MAX - 2;
     for (let s = 0; s < anzahl; s++) ['schiff', 'neu'].forEach(function (art, ai) {
       const seed = ((ab || 0) + s) * 2654435761 % 2147483648, lauf = { art: art, seed: seed, c: 3 + (s + ai * 3) % n, nr: 1, weg: [] };
       let boss0 = null;
@@ -154,7 +154,7 @@
     /* Gefahr (3.1) */
     const reihe = [1, 5, 8, 10, 15, 20, 25].map(function (n) { return gef('neu', 10, n); }).join();
     ok('EP Gefahr von null wie die Tabelle in ENDLOS.md 3.1 (' + reihe + ')', reihe === '1,2.4,3.45,4.15,6.3,8.55,11.4');
-    ok('EP Gefahr mit Schiff: beginnt bei C − 0,5, steigt um 0,25, ab Etappe 9 um 0,35, ab 17 um 0,5; C unter 3 zählt als 3', gef('schiff', 6, 1) === 5.5 && gef('schiff', 6, 9) === 7.5 && gef('schiff', 6, 17) === 10.3 && gef('schiff', 6, 19) === 11.3 && gef('schiff', 0, 1) === 2.5 && gef('schiff', 99, 1) === SP.LEVELS.length - 0.5);
+    ok('EP Gefahr mit Schiff: beginnt bei C − 0,5, steigt um 0,25, ab Etappe 9 um 0,35, ab 17 um 0,5; C unter 3 zählt als 3', gef('schiff', 6, 1) === 5.5 && gef('schiff', 6, 9) === 7.5 && gef('schiff', 6, 17) === 10.3 && gef('schiff', 6, 19) === 11.3 && gef('schiff', 0, 1) === 2.5 && gef('schiff', 99, 1) === SP.STUFE_MAX - 0.5);
 
     /* Vorrat */
     const V = SP.endlosVorrat(), ohne = Object.keys(V.nachTyp).filter(function (typ) { return !V.rolle[typ]; });

@@ -142,7 +142,7 @@
     if (art === 'neu' && (!r.stand || typeof r.stand !== 'object' || Array.isArray(r.stand) || [1, 2, 3, 4].indexOf(r.stand.v) < 0)) return null;
     const u = r.sum && typeof r.sum === 'object' ? r.sum : {}, nr = int(r.nr, 99999);
     const l = {
-      id: r.id, seed: int(r.seed, SEED_MAX - 1), c: Math.min(SP.LEVELS.length, Math.max(Z.ab, int(r.c))), nr: nr,
+      id: r.id, seed: int(r.seed, SEED_MAX - 1), c: Math.min(SP.STUFE_MAX, Math.max(Z.ab, int(r.c))), nr: nr,
       wahl: r.wahl === 0 || r.wahl === 1 ? r.wahl : null, weg: [], kapsel: int(r.kapsel, Z.kapsel), paid: int(r.paid), zu: art === 'neu' && r.zu === true,
       sum: { cr: int(u.cr), kills: int(u.kills), pkt: int(u.pkt), t: zahl(u.t), bosse: int(u.bosse), funde: int(u.funde), et: int(u.et, nr - 1), gef: zahl(u.gef, 999), sold: int(u.sold), meil: int(u.meil), rez: int(u.rez, 9999) }
     };
@@ -221,7 +221,7 @@
     verlassen();
     const e = E(), seed = Math.floor(SP.rng() * SEED_MAX), b = e.best[art];
     b.n++;
-    const l = e.lauf[art] = { id: art + '-' + b.n + '-' + seed.toString(36), seed: seed, c: Math.min(SP.LEVELS.length, missionen()), nr: 1, wahl: null, weg: [], kapsel: Z.kapsel, paid: 0, zu: false, sum: frischSum() };
+    const l = e.lauf[art] = { id: art + '-' + b.n + '-' + seed.toString(36), seed: seed, c: Math.min(SP.STUFE_MAX, missionen()), nr: 1, wahl: null, weg: [], kapsel: Z.kapsel, paid: 0, zu: false, sum: frischSum() };
     if (art === 'neu') { l.stand = SP.normSave(null); l.stand.credits = Z.startkasse; }
     betreten(art);
     return done({ art: art, id: l.id, nr: l.nr, vorher: vorher });
