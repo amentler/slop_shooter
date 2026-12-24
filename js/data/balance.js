@@ -169,7 +169,7 @@
                 (stehendes … schnelles Teil), touch Berührungsschutz danach in s, soft weiche Rückkehr der Steuerung in s,
                 back Rückprall am Rand, block Tempo, mit dem ein Teil das geschützte Schiff beiseiteschiebt */
   SP.IMPACT = { immune: 2, stunMax: 0.6, rootMax: 0.8, push: 64, pushMax: 115, tau: 0.13, soft: 0.25, jolt: 9, joltGap: 0.6, cap: 0.3, ram: 24, ramBoss: 34, wall: 0.7,
-    treffer: { ab: 0.025, voll: 0.14, push: [30, 115], stunAb: 0.05, stun: [0.15, 0.42], schutz: 0.3, mild: [0.45, 0.7, 1] },
+    treffer: { ab: 0.025, voll: 0.14, push: [30, 115], stunAb: 0.05, stun: [0.15, 0.42], schutz: 0.2, mild: [0.45, 0.7, 1] },
     ausfall: { ab: 0.045, chance: [0.25, 0.65], dauer: 2, ruhe: 7 },
     ramHit: { min: 0.5, max: 1.8, r0: 10, r1: 26 },
     fling: { min: 0.43, max: 0.58, speed: 500, mass: { goliath: 1.15, leviathan: 1.1 }, along: 0.9, tau: 0.2, hold: [0.38, 0.5], touch: 0.9, soft: 0.45, back: 0.75, block: 700 } };
