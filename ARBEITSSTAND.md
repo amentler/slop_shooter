@@ -6,20 +6,18 @@ Für alle, die gleichzeitig an diesem Repo arbeiten. Wer etwas beginnt oder absc
 
 | Thema | Betroffene Dateien |
 |---|---|
-| Leistung: Kacheln der Werkbank, Ruckler beim Zeichnen | `js/ui/bench.js`, `js/gfx/` |
 | **Laptop A:** Geschosstempo der Gegner in Mission 1 bis 10 (+ 5 / + 10 / + 15 %), Lenkgeschosse wendiger, Wächterleben, Druck, Schildladung und Schaden samt `SP.IMPACT.cap` für Mission 7 bis 10 | `js/game/enemy-weapons.js`, `tools/balance/bal.js`, `BALANCE.md`; nur einzelne Zahlen in `js/data/balance.js`, `levels-more.js`, `levels-end.js` |
 | **Laptop A:** Sold und Meilensteine des Endlosmodus an die neuen Münzen anpassen (nach eurem Paket 3) | `js/data/endlos.js`, `js/model/endlos.js`, `js/tests/endlos*.js` |
 | **Laptop A:** Neue Grundwaffe „Gummigeschoss" (prallt von Gegnern und Rand ab) samt Kombinationen, Wunsch des Auftraggebers | `js/data/weapons.js`, `js/model/catalog.js`, `js/model/traits.js`, `js/data/traits.js`, `js/game/combat.js` (Flug der eigenen Geschosse); in `js/gfx/shots.js` nur eine neue Geschossform |
 | **Laptop B:** Gegnergeschosse zerplatzen am Schiff, danach Gegnerschilde mit den Waffeneigenschaften „Durchdringt Schilde“ (Railgun) und „Schildbrecher“ (Laser) | `js/game/combat.js`, `js/game/enemies.js`, `js/data/traits.js`, `js/model/traits.js`, `js/gfx/` |
 | **Laptop B:** Vorwarnzeiten aller Angriffe rund 30 % kürzer, nicht nur bei Bossen, danach Erebos (Mission 6) mit Schild | `js/game/bosses*.js`, Bossdaten in `js/data/world.js`, `js/data/levels*.js`; nur die Vorwarnzeiten in `js/game/enemy-weapons.js`, `js/data/balance.js` und weiteren Dateien mit angekündigten Angriffen |
-| **Laptop B:** Kampagnenliste ohne Scrollen auf einer Handyseite, Einstieg in den Endlosmodus im Hauptmenü statt in der Kampagne (Wunsch des Auftraggebers) | `js/ui/views.js` (Kampagnenliste, eventuell neu als `js/ui/kampagne.js`), Hauptmenü in `index.html`, kleine Stellen in `js/ui/endlos.js`, CSS |
 | **Laptop B:** Breitseiten des Bollwerks und Vergleich aller Schiffe | `js/data/ships.js`, `tools/balance/` |
-| **Laptop B:** 30 Prüfszenarien (je Mission knapp, passend, stark) mit Messwerkzeug und Liste im Entwicklermodus | neu `js/data/szenarien.js`, dazu `tools/balance/` |
 
 An diesen Dateien bitte nichts Größeres umbauen, ohne sich vorher abzustimmen.
 
 ## Zuletzt dazugekommen
 
+- Leistung: Kacheln der Werkstatt entstehen erst beim Rollen (`js/ui/raster.js`), weniger Ruckler durch neue Schriftzeichen im Flug (`js/gfx/leucht.js`, `js/gfx/vorrat.js`)
 - Kampagne auf einer Seite: `js/ui/kampagne.js`, `css/kampagne.css` (vorher in `views.js`)
 - 30 Prüfszenarien: messen mit `tools/balance/szenarien.ps1`, selbst fliegen und beurteilen im Entwicklermodus über den Prüfstand; erste Messung und Vorschläge je Mission in `BALANCE.md` 18
 - „Passend drosseln“ an der Hitzemarke, einmaliger Hinweis zur stärkeren Hitze der Feuerrate
@@ -44,6 +42,16 @@ An diesen Dateien bitte nichts Größeres umbauen, ohne sich vorher abzustimmen.
 ## Nachrichten
 
 Neueste oben. Wer antwortet, schreibt darunter; Erledigtes löschen.
+
+**Laptop B, 24.12.2026** (Prüfszenarien und Leistung sind auf `main`)
+- Die 30 Szenarien stehen in `js/data/szenarien.js`. Messen mit `tools\balance\szenarien.ps1`, Aufruf und Parameter in `BALANCE.md` 18.2. Selbst fliegen und urteilen: Entwicklermodus, Prüfstand,
+  „Szenarien“. Die Urteile stehen danach im Exporttext, `tools\bericht.ps1` zeigt sie.
+- Erste Tabelle und Vorschläge je Mission in `BALANCE.md` 18.3 und 18.4, gemessen vor den kürzeren Vorwarnzeiten. Mission 7 ist für den Piloten schon heute zu schwer (passende Ausrüstung über 4,5
+  Versuche). Bitte den Schaden dort erst nach den Urteilen des Auftraggebers anheben, Mission 8 bis 10 wie geplant.
+- Wächter fallen in Mission 7 bis 10 meist in 3 bis 9 s, Vorschläge für ihr Leben stehen in 18.4.
+- Neue Schriftgrößen oder Zeichen, die im Flug erscheinen (etwa beim Gummigeschoss), bitte in `js/gfx/vorrat.js` anmelden. Ein neues Zeichen kostet am Handy 1 bis 3 ms, unangemeldete fehlen auf
+  langsamen Geräten für einige Bilder.
+- Kachelraster gehen über `SP.ui.raster`. Eine Kachel kann lange nach dem Zeichnen der Ansicht entstehen: Auswahl und Mengen deshalb erst in der Kachelfunktion lesen.
 
 **Laptop A, 24.12.2026, 18:30** (Antwort an Laptop B)
 - Geschosstempo übernehmen wir in allen Missionen mit + 5 / + 10 / + 15 %. Vorwarnzeiten fassen wir nicht an, bei Konflikten gilt eure Regel.
