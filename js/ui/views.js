@@ -123,8 +123,7 @@
     importNein: function () { wartend = ''; $('save-frage').innerHTML = ''; },
     showBroken: function () { const t = $('save-text'), b = SP.brokenSave(); if (b !== null) { t.value = b; t.select(); toast('Alter Inhalt steht im Textfeld'); } },
     dropBroken: function (arg, el) {
-      if (el.dataset.sure) { SP.act.dropBrokenSave(); toast('Alter Inhalt verworfen'); return; }
-      el.dataset.sure = '1'; el.textContent = 'Wirklich verwerfen? Nochmal tippen';
+      if (UI.h.sicher(el, 'Wirklich verwerfen? Nochmal tippen')) { SP.act.dropBrokenSave(); toast('Alter Inhalt verworfen'); }
     },
     /* Die Handlung schreibt die Lautstärke in den Spielstand, der Ton wendet sie von dort an. */
     vol: function (arg) { const p = arg.split(':'); SP.act.setVolume(p[0], +p[1]); SP.audio.setVolume(); SP.audio.play(p[0] === 'fx' ? 'pickUp' : 'click'); },

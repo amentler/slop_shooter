@@ -245,4 +245,20 @@
     const fehl = []; SP.LEVELS.forEach(function (L, i) { SP.resetSave(); G.start(i); G.dev().update(1 / 60); if (!G.S.banner || !G.S.banner.txt) fehl.push(L.id); G.stop(); });
     t.ok('T jede Mission zeigt zu Beginn ihre Ansage: ' + fehl.join(), !fehl.length);
   });
+
+  T.push(function doppeltipp(t) {
+    const E = [];
+    speicher(function (KEY) {
+      const zwei = function (name, sel, fertig) {   // zwei Tipps sofort: noch nichts; danach mit Abstand: ja
+        t.tap(sel); t.tap(sel); const zuFrueh = fertig(), el = document.querySelector(sel); if (el && el.dataset.sure) el.dataset.sure = 1; t.tap(sel); if (zuFrueh || !fertig()) E.push(name + (zuFrueh ? ' sofort' : ' nie'));
+      };
+      localStorage.setItem(KEY + SP.META.brokenSuffix, '{x'); SP.ui.show('spielstand'); zwei('verwerfen', '[data-act="dropBroken"]', function () { return SP.brokenSave() === null; });
+      SP.resetSave(); SP.save.inv = { 'laser:1': 2, 'blase:1': 1 }; SP.save.slots[0] = 'blase:1'; SP.emit('save'); SP.ui.show('werkstatt'); SP.ui.ws.select('w|laser:1'); SP.ui.render();
+      zwei('Waffe', '[data-act="sellW"]', function () { return SP.invCount('laser:1') < 2; });
+      SP.save.gear['panzer:1'] = 2; SP.ui.show('werkstatt'); SP.ui.ws.select('g|panzer:1'); SP.ui.render(); zwei('Gerät', '[data-act="gearSell"]', function () { return SP.save.gear['panzer:1'] !== 2; });
+      SP.save.credits = SP.SHIPS.corsair.price; SP.ui.show('hangar'); SP.ui.actions.hgLook('corsair'); zwei('Schiff', '.hg-go[data-act="buyShip"]', function () { return SP.has(SP.save.ships, 'corsair'); });
+      const L = SP.LEVELS[1]; SP.save.run = { live: L.id, at: {} }; SP.save.run.at[L.id] = { st: 1, pz: 1, fails: 0, hier: 0 }; SP.save.unlocked = 2; SP.ui.show('kampagne'); zwei('Mission', '#panel-body [data-act="runQuit"]', function () { return SP.runLive() < 0; });
+    });
+    t.ok('T Rückfragen lassen sich nicht mit einem Doppeltipp bestätigen: ' + E.join(', '), !E.length);
+  });
 })();
