@@ -28,17 +28,23 @@
     V.cssScale = Math.min(vw / W, vh / V.H);
     /* Waffenknöpfe unten: Größe nach Bühnenbreite; das Schiff bleibt oberhalb (bot = Höhe des Knopfstreifens in Spieleinheiten) */
     const button = function (scale) { return Math.max(38, Math.min(60, Math.floor(W * scale * 0.125))); }, fs = gfx.fixed ? Math.min(fw / W, fh / V.H) : V.cssScale;
-    stage.style.setProperty('--wb', button(V.cssScale) + 'px'); V.bot = Math.max(28, Math.round((button(fs) + 26) / fs));
-    /* Beuteanzeige unten links: über dem Fähigkeitsknopf, auch wenn ihn der Bildrand des Geräts (safe-area) anhebt */
-    const sk = document.getElementById('hud-skill'); V.beute = Math.max(V.bot, ((sk && parseFloat(getComputedStyle(sk).bottom) || 10) + button(V.cssScale) * 1.12 + 4) / V.cssScale);
+    stage.style.setProperty('--wb', Math.max(44, button(V.cssScale)) + 'px'); V.bot = Math.max(28, Math.round((button(fs) + 26) / fs));
     stage.style.width = Math.floor(W * V.cssScale) + 'px';
-    stage.style.height = Math.floor(V.H * V.cssScale) + 'px';
+    stage.style.height = Math.floor(V.H * V.cssScale) + 'px'; gfx.knopfblock();
     const q = gfx.quality.stufe(), dpr = Math.min(window.devicePixelRatio || 1, q.dichte, q.punkte / V.cssScale);
     cv.width = Math.round(W * V.cssScale * dpr); cv.height = Math.round(V.H * V.cssScale * dpr);
     V.scale = cv.width / W; leer = '';
     let d = 2;
     bl.forEach(function (b) { b.c.width = Math.max(2, cv.width / d | 0); b.c.height = Math.max(2, cv.height / d | 0); d *= 2; });
     FX.view(W, V.H);
+  };
+
+  /* Misst den Knopfblock im Flug: V.block = seine Fläche in Spieleinheiten [links, rechts, oben], V.beute = Höhe der Zeile mit
+     der Beute darüber. Beide Zeilen stehen auf der Seite der Knöpfe, die Steuerhand bleibt frei. */
+  gfx.knopfblock = function () {
+    const el = document.getElementById('hud-block'), r = el && el.getBoundingClientRect(), s = stage.getBoundingClientRect();
+    V.block = r && r.height ? [(r.left - s.left) / V.cssScale, (r.right - s.left) / V.cssScale, (r.top - s.top) / V.cssScale] : [0, 0, V.H];
+    V.beute = Math.max(V.bot, V.H - V.block[2] + 4);
   };
 
   /* Zielanzeige des Scharfschützengewehrs: beim Feuern ein dünner Bogen auf dem Zielradius in Schussrichtung und eine
@@ -99,16 +105,16 @@
     c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
   }
 
-  /* Schadenszahlen (klein, halb durchsichtig) und Meldungen. Fundmeldungen stehen als Zeilen am linken unteren Rand über den
+  /* Schadenszahlen (klein, halb durchsichtig) und Meldungen. Fundmeldungen stehen als Zeilen über dem Knopfblock und den
      gesammelten Upgrades statt am Schiff; die neueste unten, höchstens vier. */
   function drawTexts(c, t, gross) {   // gross = nur die großen Zahlen; sie kommen nach den eigenen Effekten, damit Feuer sie nicht überdeckt
-    const S = SP.game.S; let row = 0;
+    const S = SP.game.S; let row = 0; const re = SP.save.hand === 'links';
     c.globalCompositeOperation = 'source-over';
-    c.textAlign = 'left'; c.font = '600 ' + type(11);
+    c.textAlign = re ? 'right' : 'left'; c.font = '600 ' + type(11);
     if (!gross) for (let i = S.texts.length - 1; i >= 0 && row < 4; i--) {
       const x = S.texts[i];
       if (x.big !== 'fund') continue;
-      c.globalAlpha = 0.85 * Math.min(1, x.life * 3); c.fillStyle = x.color; c.fillText(x.txt, 12, V.H - V.beute - 20 - 14 * row++);
+      c.globalAlpha = 0.85 * Math.min(1, x.life * 3); c.fillStyle = x.color; c.fillText(x.txt, re ? W - 12 : 12, V.H - V.beute - 20 - 14 * row++);
     }
     c.textAlign = 'center';
     for (const x of S.texts) {
@@ -222,9 +228,10 @@
       c.fillStyle = '#ffffff'; c.font = '700 ' + type(12 * kd); c.fillText(wd ? (u.w.lvl > 1 ? '+' + u.w.lvl : '+') : d.sym, u.x, u.y + 0.5);
     }
     c.textBaseline = 'alphabetic';
-    /* gesammelte Upgrades unten links */
-    let ux = 12;
+    /* gesammelte Upgrades über dem Knopfblock, auf seiner Seite */
+    const rechts = SP.save.hand === 'links'; let ux = 12;
     c.textAlign = 'left'; c.font = '700 ' + type(11);
+    if (rechts) { let b = -9; for (const key in S.up) { const n = key === 'reflekt' ? (p.reflectT > 0 ? Math.ceil(p.reflectT) + 's' : 0) : S.up[key]; if (n) b += c.measureText(SP.PICKUPS[key].sym + n).width + 9; } ux = W - 12 - Math.max(0, b); }
     for (const key in S.up) {
       const n = key === 'reflekt' ? (p.reflectT > 0 ? Math.ceil(p.reflectT) + 's' : 0) : S.up[key];
       if (!n) continue;

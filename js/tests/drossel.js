@@ -53,9 +53,6 @@
       if (nach > vor) treffer++; if (!!m !== nach > vor || (m && m.classList.contains('rot') !== nach > 1)) falsch++;
     }
     ok('R Knopf Feuerrate warnt vor dem Kauf genau dann, wenn der Ausbau die Stufe verschlechtert', treffer > 0 && !falsch);
-    /* Seiten der Knöpfe */
-    const roh = function (o) { SP.resetSave(); const d = JSON.parse(JSON.stringify(SP.save)); delete d.wbWahl; Object.assign(d, o); SP.save = d; return SP.importSave(SP.exportSave()) && SP.save.wbSide; };
-    ok('R Fähigkeit links: Vorgabe, Bestand mit alter Vorgabe und Bestand rechts; eigene Wahl bleibt', roh({}) === 'rechts' && roh({ wbSide: 'links' }) === 'rechts' && roh({ wbSide: 'rechts' }) === 'rechts' && (act.setWbSide('links'), SP.importSave(SP.exportSave()), SP.save.wbSide === 'links'));
     UI.ws.select(null); UI.show('menu'); SP.importSave(keep);
   });
 })();

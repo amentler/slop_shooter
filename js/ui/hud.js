@@ -4,27 +4,36 @@
   'use strict';
   const SP = window.SP;
 
-  /* Runde Waffenknöpfe unten am Bildrand, in Platzreihenfolge von links nach rechts wie am Schiff (SP.loadout), die
-     Waffe des Co-Piloten zuletzt: Icon, Ziffer und am Rand eine kleine Richtungsmarke – wohin der Platz feuert (Pfeil
+  /* Alle Knöpfe im Flug sind ein Block in einer unteren Ecke (#hud-block, Seite: SP.save.hand). Bis vier Knöpfe stehen in einer
+     Reihe, mehr in zwei: oben die ersten Waffen, unten die übrigen; die Fähigkeit sitzt immer in der Ecke. Die Zahlen laufen
+     von links nach rechts, auch gespiegelt. --cl/--cr = Spalte im Block links bzw. rechts. */
+  function block(n, skill) {
+    const alle = n + (skill ? 1 : 0), zwei = alle > 4, oben = zwei ? Math.ceil(alle / 2) : 0, unten = n - oben, breit = Math.max(oben, unten + (skill ? 1 : 0)), out = [];
+    for (let i = 0; i < n; i++) { const o = i < oben, j = o ? i : i - oben; out.push('--r:' + (o ? 1 : 2) + ';--cl:' + (j + 1 + (skill && !o ? 1 : 0)) + ';--cr:' + (breit - (o ? oben : unten + (skill ? 1 : 0)) + j + 1)); }
+    document.getElementById('hud-skill').style.cssText = '--r:2;--cl:1;--cr:' + breit + (skill ? '' : ';display:none');
+    return out;
+  }
+  /* Runde Waffenknöpfe in Platzreihenfolge wie am Schiff (SP.loadout), die Waffe des Co-Piloten zuletzt: Icon, Ziffer und am Rand eine kleine Richtungsmarke – wohin der Platz feuert (Pfeil
      nach unten beim Heckstand, Kreispfeil für die rundum zielende Kanzel). Aufladende Waffen zeigen ihren Ladestand als
      Ring (hud()). */
   function dirSay(w) { return w.co ? 'zielt rundum' : Math.abs(w.dir) > 179 ? 'feuert nach hinten' : Math.abs(w.dir) > 20 ? 'feuert zur Seite' : 'feuert nach vorn'; }
   function weaponButtons() {
     const S = SP.game.S;
     const el = document.getElementById('hud-weapons');
-    document.getElementById('stage').classList.toggle('wb-rechts', SP.save.wbSide === 'rechts');
+    document.getElementById('stage').classList.toggle('hand-links', SP.save.hand === 'links');
     /* Dieselben Waffen: nur an/aus nachführen. Der Knopf unter dem Finger bleibt so bestehen (Rückmeldung, Berührung). */
-    const sig = S.weapons.map(function (w) { return [w.key, w.name, w.color, w.dir, !!w.co, !!w.charge].join(); }).join('|');
+    const sig = S.weapons.map(function (w) { return [w.key, w.name, w.color, w.dir, !!w.co, !!w.charge].join(); }).join('|') + (S.ship.skill ? '|F' : '');
     if (el.children.length === S.weapons.length && el.dataset.sig === sig) {
       S.weapons.forEach(function (w, i) { el.children[i].classList.toggle('on', !!w.on); });
       if (SP.ui.onWeapons) SP.ui.onWeapons();
       return;
     }
-    el.dataset.sig = sig;
+    el.dataset.sig = sig; const platz = block(S.weapons.length, !!S.ship.skill);
     el.innerHTML = S.weapons.map(function (w, i) {
-      return '<button class="wb' + (w.on ? ' on' : '') + (w.charge ? ' charge' : '') + (w.co ? ' co' : '') + '" style="--tint:' + w.color + '" data-act="toggleWeapon" data-arg="' + i + '" title="' + w.name + ' – ' + dirSay(w) + '">' +
+      return '<button class="wb' + (w.on ? ' on' : '') + (w.charge ? ' charge' : '') + (w.co ? ' co' : '') + '" style="--tint:' + w.color + ';' + platz[i] + '" data-act="toggleWeapon" data-arg="' + i + '" title="' + w.name + ' – ' + dirSay(w) + '">' +
         '<canvas width="96" height="96"></canvas><b>' + (i + 1) + '</b><i class="dir' + (w.co ? ' turm' : '') + '" style="--a:' + (w.co ? 0 : w.dir || 0) + 'deg"></i></button>';
     }).join('');
+    SP.gfx.knopfblock();
     /* Symbole nacheinander: alle auf einmal kosten am Handy rund 20 ms im Startbild */
     S.weapons.forEach(function (w, i) { const c = el.children[i].firstChild; setTimeout(function () { SP.gfx.drawWeaponIcon(c.getContext('2d'), w.key, 96); }, 20 + 25 * i); });
     if (SP.ui.onWeapons) SP.ui.onWeapons();
@@ -52,10 +61,11 @@
         const b = document.querySelector('#hud .hb.' + z.id); H_['b' + z.id] = b; H_['w' + z.id] = b.querySelector('.hb-w');
         if (!b.querySelector('svg')) b.insertAdjacentHTML('afterbegin', SP.ui.zeichen.svg(z.id));
       });
-      H_.waffen = document.getElementById('hud-weapons');
+      H_.block = document.getElementById('hud-block'); H_.waffen = document.getElementById('hud-weapons');
       lernt = !S.test && !SP.save.balken;
       ['hull', 'shield', 'heat', 'energy', 'credits', 'boss', 'bossbar', 'bossname', 'skill'].forEach(function (k) { H_[k] = document.getElementById('hud-' + k); });
       H_.skill.textContent = S.ship.skill ? S.ship.skill.name : ''; H_.skill.style.display = S.ship.skill ? '' : 'none';   // Schiffe ohne Fähigkeit haben keinen Knopf
+      SP.gfx.knopfblock();
     }
     const p = S.p;
     breite('hull', 100 * p.hull / S.st.hull);
@@ -69,6 +79,7 @@
     wort('heat', p.overheat ? 'Überhitzt' : heiss ? 'Heiß' : '', 'Hitze'); wort('energy', leer ? 'Energie leer' : knapp ? 'Energie knapp' : '', 'Energie');
     if (H_.shown !== S.credits) { H_.shown = S.credits; H_.credits.textContent = SP.util.fmt(S.credits); }
     if (S.ship.skill) { setz('cd', (p.cd / p.cdMax).toFixed(2), function (v) { H_.skill.style.setProperty('--cd', v); }); klasse('bereit', H_.skill, 'ready', p.cd <= 0); }
+    const bl = SP.gfx.view.block; klasse('drunter', H_.block, 'drunter', p.y > bl[2] - 14 && p.x > bl[0] - 14 && p.x < bl[1] + 14);   // Schiff unter den Knöpfen: sie werden durchsichtig
     const wbs = document.getElementById('hud-weapons').children;
     for (let i = 0; i < S.weapons.length && i < wbs.length; i++) {
       const w = S.weapons[i];
