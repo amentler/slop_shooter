@@ -1,4 +1,4 @@
-/* Ansichten Kampagne, Hangar und Spielstand mit ihren Aktionen. */
+/* Ansichten Kampagne, Hangar und Optionen mit ihren Aktionen. */
 (function () {
   'use strict';
   const SP = window.SP, UI = SP.ui, H = UI.h;
@@ -56,28 +56,35 @@
       return h;
     },
 
+    /* Optionen (Kennung der Ansicht: 'spielstand'): Ton, Grafik, Steuerung, dann der Spielstand, ganz unten der Entwicklermodus */
     spielstand: function () {
       const s = SP.save, broken = SP.brokenSave();
       return (broken === null ? '' : '<div class="card"><h3><span class="warn">Hinweis: gespeicherter Spielstand war unlesbar</span></h3>' +
         '<p>Der Inhalt im Speicher dieses Browsers ließ sich nicht lesen, deshalb wurde ein neuer Spielstand begonnen. Der alte Inhalt (' + broken.length + ' Zeichen) ist unverändert aufgehoben und lässt sich unten ins Textfeld holen, um ihn zu sichern oder zu reparieren.</p>' +
         '<div class="btns">' + btn('showBroken', '', 'Alten Inhalt ins Textfeld') + btn('dropBroken', '', 'Alten Inhalt verwerfen', 'danger') + '</div></div>') +
-        '<div class="card"><h3>Gerätewechsel</h3><p>Der Fortschritt wird automatisch in diesem Browser gespeichert. Für ein anderes Gerät: Text kopieren, übertragen und dort importieren. Der Datei-Export funktioniert nur, wenn der Browser Downloads erlaubt.</p>' +
-        '<div class="btns">' + btn('copy', '', 'Text kopieren', 'pri') + btn('export', '', 'Als Datei exportieren') + '</div>' +
+        UI.optionen(false) +
+        '<div class="card opt-stand"><h3>Spielstand</h3><p>Wird automatisch in diesem Browser gespeichert. Für ein anderes Gerät: Text kopieren, übertragen und dort importieren.</p>' +
+        '<div class="btns">' + btn('copy', '', 'Text kopieren', 'pri') + btn('export', '', 'Als Datei speichern') + '</div>' +
         '<textarea id="save-text" spellcheck="false" placeholder="Spielstand-Text hier einfügen …"></textarea>' +
-        '<div class="btns">' + btn('importText', '', 'Text importieren') + '<label class="btn">Datei importieren<input type="file" id="save-file" accept=".json,application/json" hidden></label></div></div>' +
-        '<div class="card"><h3>Steuerung</h3><p>Waffenknöpfe im Flug</p><div class="chips">' + ['links', 'rechts'].map(function (v) {
-          return '<button class="chip wbside' + (s.wbSide === v ? ' on' : '') + '" data-act="wbSide" data-arg="' + v + '">' + v + '</button>';
-        }).join('') + '</div><p class="dim">Ein Daumen zieht das Schiff, der andere feuert. Wer mit links steuert, legt die Waffen nach rechts; der Knopf der Fähigkeit liegt gegenüber.</p></div>' +
-        '<div class="card"><h3>Grafik</h3><div class="btns">' + [['auto', 'Automatisch'], ['hoch', 'Hoch'], ['spar', 'Sparsam']].map(function (g) { return btn('grafik', g[0], g[1], s.grafik === g[0] ? 'pri' : ''); }).join('') + btn('bloom', '', 'Leuchten: ' + (s.bloom ? 'an' : 'aus')) + '</div>' +
-        '<p class="dim">Automatisch senkt Bildschärfe und Teilchenzahl nur, wenn das Bild sonst ruckelt. Sparsam schont Akku und langsame Geräte.</p></div>' +
-        '<div class="card"><h3>Entwickler</h3><div class="btns">' + btn('devMode', '', 'Entwicklermodus: ' + (s.dev ? 'an' : 'aus')) + '</div>' +
+        '<div class="btns">' + btn('importText', '', 'Text importieren') + '<label class="btn">Datei importieren<input type="file" id="save-file" accept=".json,application/json" hidden></label></div>' +
+        '<details class="opt-weg"><summary>Spielstand löschen …</summary><p>Löscht Credits, Schiffe, Waffen und Kampagnenfortschritt.</p>' + btn('reset', '', 'Spielstand löschen', 'danger') + '</details></div>' +
+        '<div class="card opt-dev"><h3>Entwickler</h3><div class="btns">' + btn('devMode', '', 'Entwicklermodus: ' + (s.dev ? 'an' : 'aus')) + '</div>' +
         '<p class="dim">Zeigt Hilfen zum Ausprobieren: im Rezeptbuch alle Rezepte mit direktem Bauen, im Hauptmenü das Testgelände. Zum Spielen ausgeschaltet lassen.' +
-        (SP.devForce !== null ? ' <span class="warn">Gerade durch die Adresszeile (?dev=) ' + (SP.devForce ? 'ein' : 'aus') + 'geschaltet.</span>' : '') + '</p></div>' +
-        '<div class="card"><h3>Ton</h3>' + volRow('fx', 'Effekte') + volRow('music', 'Musik') + '<p class="dim">Ton und Musik entstehen im Browser und starten mit dem ersten Tippen oder Klicken.</p></div>' +
-        '<div class="card"><h3>Zurücksetzen</h3><p class="dim">Löscht Credits, Schiffe, Waffen und Kampagnenfortschritt.</p><div class="btns">' + btn('reset', '', 'Spielstand löschen', 'danger') + '</div></div>';
+        (SP.devForce !== null ? ' <span class="warn">Gerade durch die Adresszeile (?dev=) ' + (SP.devForce ? 'ein' : 'aus') + 'geschaltet.</span>' : '') + '</p></div>';
     }
   });
   UI.views.hangar.after = drawPreviews;
+
+  /* Die Einstellungen selbst; im Flug (Pause, shell.js) stehen nur sie, ohne Spielstand und Entwicklermodus. */
+  UI.optionen = function (flug) {
+    const s = SP.save, chip = function (act, arg, label, on, cls) { return '<button class="chip opt' + (cls || '') + (on ? ' on' : '') + '" data-act="' + act + '" data-arg="' + arg + '" aria-pressed="' + on + '">' + label + '</button>'; };
+    const say = function (t) { return flug ? '' : '<p class="dim">' + t + '</p>'; };
+    return '<div class="card"><h3>Ton</h3>' + volRow('fx', 'Effekte') + volRow('music', 'Musik') + '</div>' +
+      '<div class="card"><h3>Grafik</h3><p>Qualität</p><div class="chips">' + [['auto', 'Automatisch'], ['hoch', 'Hoch'], ['spar', 'Sparsam']].map(function (g) { return chip('grafik', g[0], g[1], s.grafik === g[0]); }).join('') + '</div>' +
+      '<p>Leuchten</p><div class="chips">' + chip('bloom', 'an', 'an', !!s.bloom) + chip('bloom', 'aus', 'aus', !s.bloom) + '</div>' + say('Automatisch senkt Bildschärfe und Teilchenzahl nur, wenn das Bild sonst ruckelt. Sparsam schont Akku und langsame Geräte.') + '</div>' +
+      '<div class="card"><h3>Steuerung</h3><p>Waffenknöpfe im Flug</p><div class="chips">' + ['links', 'rechts'].map(function (v) { return chip('wbSide', v, v, s.wbSide === v, ' wbside'); }).join('') + '</div>' +
+      say('Ein Daumen zieht das Schiff, der andere feuert. Wer mit links steuert, legt die Waffen nach rechts; der Knopf der Fähigkeit liegt gegenüber.') + '</div>';
+  };
 
   /* Lautstärke in Stufen (aus / leise / mittel / laut) für Effekte ('fx') oder Musik ('music'). */
   function volRow(kind, label) {
@@ -124,13 +131,16 @@
     },
     /* Die Handlung schreibt die Lautstärke in den Spielstand, der Ton wendet sie von dort an. */
     vol: function (arg) { const p = arg.split(':'); SP.act.setVolume(p[0], +p[1]); SP.audio.setVolume(); SP.audio.play(p[0] === 'fx' ? 'pickUp' : 'click'); },
-    wbSide: function (v) { SP.act.setWbSide(v); },
-    bloom: function () { SP.act.setBloom(!SP.save.bloom); },
+    wbSide: function (v) { SP.act.setWbSide(v); $('stage').classList.toggle('wb-rechts', SP.save.wbSide === 'rechts'); },
+    bloom: function (v) { SP.act.setBloom(v ? v === 'an' : !SP.save.bloom); },
     grafik: function (v) { SP.act.setGrafik(v); SP.gfx.quality.neu(); },
     devMode: function () { SP.act.setDev(!SP.save.dev); toast('Entwicklermodus ' + (SP.save.dev ? 'an' : 'aus')); },
     reset: function (arg, el) {
-      if (el.dataset.sure) { SP.act.resetSave(); toast('Spielstand gelöscht'); return; }
-      el.dataset.sure = '1'; el.textContent = 'Wirklich alles löschen? Nochmal tippen';
+      const now = Date.now(), t = +el.dataset.sure || 0;
+      if (t && now - t < 700) return;   // Doppeltipp ist keine Bestätigung
+      if (t) { SP.act.resetSave(); toast('Spielstand gelöscht'); return; }
+      el.dataset.sure = now; el.textContent = 'Wirklich alles löschen? Nochmal tippen';
+      setTimeout(function () { if (el.isConnected) { delete el.dataset.sure; el.textContent = 'Spielstand löschen'; } }, 6000);
     }
   });
   function doImport(text) {
