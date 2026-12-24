@@ -8,6 +8,8 @@ Rahmen: nur Canvas 2D, keine Bilddateien, keine externen Bibliotheken, kein Nach
 
 Die Abschnittsnummern 1–6 und die Aufgabennummern 1–8 sind gegenüber der ersten Fassung unverändert, weil `ARCHITEKTUR.md`, `GEGNER.md`, `TODO.md` und `SPIELDEFINITION.md` darauf verweisen. Neu sind die Unterabschnitte 2.2–2.6 und die Aufgaben 9 und 10.
 
+Hintergründe: Ideen, Auswahl je Mission und Umsetzungsauftrag stehen in `HINTERGRUENDE.md`; der Auftrag dort ersetzt Aufgabe 3 in Abschnitt 5.
+
 Inhalt:
 1. Bestandsaufnahme
 2. Effektkatalog (2.1 Übersicht · 2.2 Partikelsystem · 2.3 Explosionen · 2.4 Brand · 2.5 Waffenwirkung · 2.6 Neue Spielelemente · 2.7 Todesarten)
