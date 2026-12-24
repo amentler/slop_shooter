@@ -151,7 +151,7 @@
           if (e.dead || f.hit.indexOf(e) >= 0) continue;
           const at = touch(f, a, e, r0);
           if (at < 0) continue;
-          f.hit.push(e); f.last = e; f.lastD = f.dmg; strike(f, e, at);
+          f.hit.push(e); f.last = e; f.lastD = f.dmg; sys.woher = w; strike(f, e, at); sys.woher = null;
         }
         if (f.hit.length > vor && !f.ring) SP.audio.play('hit');
         if (f.tier) loeschen(f, a, r0);

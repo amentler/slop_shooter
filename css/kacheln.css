@@ -12,6 +12,10 @@
    lange Namen trennen an den weichen Trennstellen (shy() in workshop.js). */
 .inv { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 10px 5px; margin: 6px 0 12px; }
 .dock-pane .inv { margin: 0 0 10px; }
+/* Große Raster stehen in Blöcken (js/ui/raster.js): was außerhalb des Blicks liegt, ordnet und zeichnet der Browser nicht. Der Rand lässt dem Schein der gewählten Kachel Platz. */
+.inv.geteilt { display: block; }
+.inv-b { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 10px 5px; padding: 14px 8px; margin: -14px -8px; content-visibility: auto; contain-intrinsic-size: auto none auto 358px; }
+.inv-b + .inv-b { margin-top: -18px; } .inv-b { pointer-events: none; } .inv-b > .tile { pointer-events: auto; }
 .dock.narrow .p-lager { padding-left: 8px; padding-right: 8px; } .dock.narrow .b-scroll { padding-left: 8px; padding-right: 8px; }
 .dock-pane .b-scroll .inv { margin-bottom: 4px; } .dock-pane .b-scroll .sellgrid { margin-top: 12px; }
 
@@ -19,9 +23,11 @@
   background: radial-gradient(circle 46px at 50% var(--mitte), color-mix(in srgb, var(--tint, var(--c-main)) 30%, transparent), transparent), rgba(var(--c-card-rgb),.5);
   border: 1px solid color-mix(in srgb, var(--tint, var(--c-main)) 28%, transparent);
   user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-.tile canvas { position: absolute; left: 50%; top: var(--mitte); width: var(--bild); height: var(--bild); transform: translate(-50%, -50%); pointer-events: none;
+.tile canvas { position: absolute; left: calc(50% - var(--bild) / 2); top: calc(var(--mitte) - var(--bild) / 2); width: var(--bild); height: var(--bild);   /* ohne transform: das macht jede Kachel beim Zeichnen teuer */
+  pointer-events: none; }
+.tile canvas:not(.wicon):not(.uicon):not(.gicon) {   /* die übrigen blenden ihren Rand schon im Bild aus (UI.lager.icons) */
   -webkit-mask: radial-gradient(closest-side, #000 78%, transparent); mask: radial-gradient(closest-side, #000 78%, transparent); }
-.tile:active canvas { transform: translate(-50%, -50%) scale(.94); }
+.tile:active canvas { transform: scale(.94); }
 .tile.sel { border-color: var(--c-text-hi); box-shadow: 0 0 14px -1px var(--tint, var(--c-main)), inset 0 0 14px -4px var(--tint, var(--c-main)); }
 .tile.sel .t-name { color: var(--c-text-hi); }
 .tile:disabled { cursor: default; }

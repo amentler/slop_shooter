@@ -50,6 +50,7 @@
       if (e.burnT > 0) FX.heat(c, e, t);
       gfx.drawEnemy(c, e, t);
     }
+    gfx.drawSchilde(c, S);
     c.lineCap = 'butt'; c.lineJoin = 'round';
   };
   gfx.drawEnemy = function (c, e, t) {
@@ -57,7 +58,7 @@
     if (e.def.solid === 'rock') { gfx.drawSolid(c, e); return; }
     if (e.elite) elite(c, e, t);
     if (e.type === 'stachel' && !e.mode && e.aimT) {   // Ziellinie: erst gestrichelt, eingerastet weiß
-      const lock = e.aimT >= 0.6;
+      const lock = e.aimT >= e.aimV * 2 / 3;
       c.strokeStyle = lock ? '#ffffff' : e.def.color; c.lineWidth = lock ? 2 : 1; c.globalAlpha = lock ? 0.9 : 0.25 + 0.4 * e.aimT;
       if (!lock) c.setLineDash([5, 8]);
       c.beginPath(); c.moveTo(e.x, e.y + 20 * e.z); c.lineTo(e.x, V.H); c.stroke(); c.setLineDash([]); c.globalAlpha = 1;

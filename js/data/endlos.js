@@ -121,7 +121,7 @@
     /* ---------- Grenzen (3.5), gelten im Flug ----------
        gegner = lebende Gegner ohne Minen und Scherben (die Wellenuhr wartet) · klein = Minen und Scherben · geschosse = Gegnergeschosse ·
        arten = gleichzeitige Angriffsarten (Rollen je Abschnitt), mit Boss artenBoss · meteore = Brocken zugleich */
-    grenzen: { gegner: 24, klein: 14, geschosse: 90, arten: 3, artenBoss: 2, meteore: 10, bahn: 70, warn: 0.8 },
+    grenzen: { gegner: 24, klein: 14, geschosse: 90, arten: 3, artenBoss: 2, meteore: 10, bahn: 70, warn: 0.55 },
     /* Abschlusskampf gegen Festhängen (2.2): ab so vielen Sekunden verliert der Abschlussgegner je Sekunde diesen Anteil seines Lebens */
     brennt: { ab: 60, je: 0.02 },
 

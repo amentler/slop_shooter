@@ -113,7 +113,7 @@
 
   /* ---------- Träger: laden, einrasten, feuern ---------- */
   function updateArm(e, dt) {
-    const S = G.S, m = e.arm, p = S.p, T = A.tele[m.kind];
+    const S = G.S, m = e.arm, p = S.p, T = sys.ansageArm(e, m);   // js/game/ansage.js
     m.x = e.x + m.mx; m.y = e.y + m.my;
     const aim = e.type === 'geschuetz' ? e.ang : m.kind === 'beam' ? sys.aimFrom(m.x, m.y) : sys.leadFrom(m.x, m.y, A.speed[m.kind], 0.8);
     if (m.n > 0) {   // laufende Salve
@@ -126,8 +126,8 @@
       if (m.t > 0 || e.block || S.test || p.dead || e.y < 14 || e.y > V.H * 0.62 || S.over || (S.endlos && sys.endlosDicht())) return;
       m.k = 0.001;
       const q = (e.def.solid ? 26 : 14) * e.z;   // Geschütz: Strahl beginnt außerhalb des Sockels
-      if (m.kind === 'beam') beams(e, m.w, function () { return [m.x + Math.cos(m.a) * q, m.y + Math.sin(m.a) * q, m.a]; });
-      if (m.kind === 'front') eFront({ w: m.w, src: e, x: m.x, y: m.y, a: m.a, at: function (f) { f.x = m.x; f.y = m.y; if (f.t < f.warn * A.lock) f.a = m.a; } });
+      if (m.kind === 'beam') beams(e, m.w, function () { return [m.x + Math.cos(m.a) * q, m.y + Math.sin(m.a) * q, m.a]; }, { beam: { warn: T } });
+      if (m.kind === 'front') eFront({ w: m.w, src: e, x: m.x, y: m.y, a: m.a, warn: T, at: function (f) { f.x = m.x; f.y = m.y; if (f.t < f.warn * A.lock) f.a = m.a; } });
       return;
     }
     m.k = Math.min(1, m.k + dt / T);   // Ankündigung läuft: m.k = 0..1

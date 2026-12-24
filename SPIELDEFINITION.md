@@ -77,6 +77,7 @@ Die Kürzel W1 bis W6 kommen in drei Dateien vor. Deshalb wird immer die Datei m
 - [V] Jedes Gegnergeschoss trägt einen schmalen dunklen Saum. Seine Farbe hat gegen den Saum mindestens 4,5 : 1 Kontrast, gegen die Kulisse mindestens 3 : 1 in der Spielfeldmitte und 2 : 1 am Rand und oben (ausgenommen Sterne und feine Linien unter 2 Einheiten).
 - [V] Die Welten zeigen sich deutlich: helle, satte Nebel mit klaren Kanten, Schleier in mehreren Tiefen, Blitze ohne Flackern, Wolken leuchten bei großen Explosionen mit, beim Boss schlägt die Stimmung um. Der Vordergrund bleibt immer davor.
 - [V] Jede Welt hat eine eigene Grundfarbe, die auch verkleinert sofort zu erkennen ist: 1 Eisblau, 2 Violett mit Türkis, 3 dunkles Karmin mit Lichtflächen in Rubin. Gold ist der Beute vorbehalten und kommt in keiner Welt vor.
+- [A] Jedes Gegnergeschoss, das das eigene Schiff berührt, zerplatzt sichtbar dort, auch in der Schonzeit nach einem Treffer, am Schild und als Streifschuss (dann ohne Schaden). Kleine Waffen der Gegner durchdringen das Schiff nie. Nur schwere dürfen das: Railgun, Strahlen und Stoßwellen, mit deutlichem Einschlag. [A] Eigene Waffen durchschlagen Gegner unverändert.
 - [V] Was Schaden macht oder blockiert, hat eine helle Kante auf der Kollisionsgrenze. Kulisse hat keine helle Kante. Gegnergeschosse liegen zuoberst und bleiben immer lesbar.
 - [V] Alles wird im Browser gezeichnet; es gibt keine Bilddateien.
 - [V] Bloom ist abschaltbar. Kein Effekt hängt vom Bloom ab. Es gibt drei Qualitätsstufen der Effekte; die selbsttätige Wahl der Stufe ist entworfen (`VFX.md`, Aufgabe 6).
@@ -129,6 +130,7 @@ Das Aussehen der Waffen steht in Abschnitt 8.
 ## 4. Kampagne und Gegner
 
 - [A] Die Kampagne hat zehn Missionen mit steigender Schwierigkeit. Sie werden der Reihe nach freigeschaltet und sind wiederholbar.
+- [A] Die Kampagne passt am Handy auf eine Seite, ohne zu rollen. [V] Zehn Tafeln mit Nummer, Name und Bild der Welt, dazu nach dem Ende eine für den Rückblick. Zeichen: Haken = geschafft, Schloss = gesperrt, Balken = Etappen eines laufenden Einsatzes, Waffe = Bosswaffe erbeutet. Ein Tipp zeigt im Blatt daneben oder darunter Beschreibung, Boss, Prämie, Etappen und den Startknopf. Gewählt ist beim Öffnen der laufende Einsatz, sonst die nächste offene Mission. Im Blatt stehen auch eine wartende Verstärkung und ein bezahlbares stärkeres Schiff.
 - Gebaut sind alle zehn Missionen: Trümmerfeld, Ionen-Nebel und Zitadelle sind [A], Minengürtel, Schwarmträger, Schlund, Spiegelmeer, Zwielicht, Treibjagd und Herzwerk hat das Leveldesign ergänzt [V].
 - [V] Mission 7 Spiegelmeer: Spiegelplatten und die Wände der Spiegelgasse werfen Geschosse beider Seiten genau einmal zurück; abgeprallte Gegnergeschosse sind langsamer, hell umrandet und fliegen nie nach oben. Neuer Gegner Ebenbild (fliegt spiegelbildlich zum Schiff). Boss Narziss mit Photonenfächer und Prismen-Railgun.
 - [V] Mission 8 Zwielicht: Das Umfeld wirkt aufs Schiff – Sonnenstürme, vor denen nur der Schatten einer Schildplatte schützt, eine Nachtseite mit besserer Kühlung und schlechter Sicht, eine wandernde Grenze zwischen heiß und kalt. Neuer Gegner Glutling (hinterlässt einen Glutfleck). Boss Janus mit Supernova und Frosthagel.
@@ -156,10 +158,10 @@ Gebaut für die Missionen 1 bis 6: Mission 1 hat eine Etappe, die Missionen 2 bi
 - [A] Zwischen den Etappen kann man craften. Kaufen kann man nur zwischen Missionen.
 - [A] Während des Flugs gibt es weder Werkstatt noch Crafting. Dort wirkt nur, was sich von selbst anwendet: Attribut-Drops und gefundene Waffen, die in einen freien Waffenplatz kommen.
 - [V] Zwischen Etappen offen: Lager, Werkbank, Rezeptbuch, Ein- und Ausbau von Waffen und Ausrüstung. Geschlossen: Händler, Kauf von Attributstufen und Schiffswechsel (`WERKSTATT.md`, Abschnitt 9).
-- [V] Die ersten Etappen einer Mission enden mit einem Wächter, die letzte mit dem Endboss. Der Wächter ist ein vergrößerter bekannter Gegner mit eigenem Namen, eigener Flugbahn und einer Spielerwaffe, die er immer fallen lässt; er bleibt, bis er fällt, und brennt nach 60 s von selbst aus.
+- [V] Die ersten Etappen einer Mission enden mit einem Wächter, die letzte mit dem Endboss. Der Wächter ist ein vergrößerter bekannter Gegner mit eigenem Namen, eigener Flugbahn und einer Spielerwaffe, die er immer fallen lässt; er bleibt, bis er fällt, und brennt nach 60 s von selbst aus. In Mission 2 bis 6 nimmt er sehr hohen Schaden nur zum kleinen Teil und hält deshalb rund 11 bis 19 s stand.
 - [V] Nach einer geschafften Etappe folgt die Zwischenstation: Sie zeigt den Weg, das Gesicherte und die nächste Etappe und führt weiter, in die Werkstatt oder ins Menü. Solange der Einsatz dort steht, ist der Händler zu; auch nach dem Schließen der Seite geht es von dort weiter („Weiterspielen“ im Hauptmenü).
 - [V] Jede Etappe beginnt mit voller Hülle, vollem Schild, voller Energie, ohne Hitze, mit bereitem Skill und allen Wingmen. Dafür haben normale Gegner in der zweiten und dritten Etappe mehr Leben (Vorgabe ×1,15 und ×1,3).
-- [V] Verstärkung: Ab der dritten Niederlage in derselben Etappe hat das Schiff +15 % Hülle und Schild, je weitere Niederlage noch einmal +15 %, höchstens +60 %, ab Mission 7 höchstens +100 %. Das Ergebnisfenster und der Etappenstart zeigen sie an. Sie endet mit der geschafften Etappe und lässt sich in den Optionen abschalten.
+- [V] Verstärkung: In Mission 1 bis 6 hat das Schiff ab der zweiten Niederlage in derselben Mission +35 % Hülle, Schild und Schaden, je weitere Niederlage noch einmal +35 %, höchstens +140 %, bis die Mission geschafft ist. Ab Mission 7 sind es ab der dritten Niederlage in derselben Etappe +15 % Hülle und Schild, je weitere +15 %, höchstens +100 %. Das Ergebnisfenster und der Etappenstart zeigen sie an. Dort endet sie mit der geschafften Etappe. Sie lässt sich in den Optionen abschalten.
 - [V] Nach einer Niederlage weist das Ergebnisfenster auf ein stärkeres Schiff hin, wenn das Geld dafür reicht, mit Knopf zum Hangar.
 - [V] Nach einer Zerstörung beginnt man an derselben Etappe neu, und der Händler ist offen. Dazu gibt es die Bergung: 40 % des in dieser Etappe Eingesammelten zusätzlich, höchstens dreimal je Mission bis zum Sieg.
 - [V] „Von vorn“ bzw. „Mission aufgeben“ (mit Rückfrage) setzt auf Etappe 1 zurück und öffnet den Händler; ausgezahlte Etappenprämien gibt es bis zum Sieg nicht noch einmal. Auch der Flug einer anderen Mission beendet den laufenden Einsatz; der Wegpunkt bleibt.
@@ -170,8 +172,8 @@ Gebaut für die Missionen 1 bis 6: Mission 1 hat eine Etappe, die Missionen 2 bi
 ### Missionen
 
 - [A] Gegner und ihre Geschosse sind 10 % schneller als bisher (Tempofaktoren 1,485 und 1,595), und es kommen 10 % mehr Gegner je Welle. Die Erträge je Mission bleiben gleich.
-- [A] Gegner sollen das Schiff treffen: Vorbereitungszeiten sind kurz. [V] Normale Schüsse 0,22–0,32 s, schwere 0,42–0,55 s, große Bossangriffe 0,6–0,8 s. Gezielte Geschosse sind ab Mission 2 weitere 7–14 % schneller.
-- [V] Ab Mission 2 zielen Gegner mit Vorhalt, ihre Fächer sind enger, und angekündigte Angriffe vom Rand und aus dem Feld (Druck, 0,6 s Ansage) verhindern Stillstehen. [A] Geräte, die von links und rechts kommen, lassen sich abschießen. [V] Wer ein Randgeschütz vor dem Feuern zerstört, dem bleibt der Angriff erspart; Wandgeschütze stehen nur dort, wo man sie treffen kann. Ein Schütze bleibt stehen, solange sein Strahl eingerastet ist. [A] In Engen sitzen sie von Anfang an an der Wand, fahren an ihr entlang und schießen die ganze Enge über, bis man sie zerstört; sie halten einiges aus. [A] Sie tauchen nirgends plötzlich auf oder verschwinden, sondern fahren sichtbar aus und ein.
+- [A] Gegner sollen das Schiff treffen: Vorbereitungszeiten sind kurz. [V] Normale Schüsse 0,22–0,32 s, schwere 0,35–0,55 s. [A] Auch alle übrigen Angriffe (Gegner, Randgeschütze, Gelände) sind kürzer angekündigt als zuvor, [V] ab Mission 3 rund 30 %, in Mission 1 und 2 höchstens 15 %. [A] Bossangriffe sind rund 35 % kürzer angekündigt als zuvor, [V] der Signaturangriff etwa 0,7 s, bei Goliath 0,9 s, in jeder späteren Phase noch etwas kürzer, nie unter 0,35 s (gezielt) oder 0,55 s (bildfüllend, Dauerstrahl). Zeichen, Aufladen und Ton laufen dabei schneller, brechen aber nicht ab; die Pausen dazwischen werden nicht länger. Das langsamste Schiff entkommt jedem angesagten Angriff mit 0,25 s Reaktionszeit, auch im Endlosmodus. Gezielte Geschosse sind ab Mission 2 weitere 7–14 % schneller.
+- [V] Ab Mission 2 zielen Gegner mit Vorhalt, ihre Fächer sind enger, und angekündigte Angriffe vom Rand und aus dem Feld (Druck, rund 0,4 bis 0,7 s Ansage) verhindern Stillstehen. [A] Geräte, die von links und rechts kommen, lassen sich abschießen. [V] Wer ein Randgeschütz vor dem Feuern zerstört, dem bleibt der Angriff erspart; Wandgeschütze stehen nur dort, wo man sie treffen kann. Ein Schütze bleibt stehen, solange sein Strahl eingerastet ist. [A] In Engen sitzen sie von Anfang an an der Wand, fahren an ihr entlang und schießen die ganze Enge über, bis man sie zerstört; sie halten einiges aus. [A] Sie tauchen nirgends plötzlich auf oder verschwinden, sondern fahren sichtbar aus und ein.
 - [V] Ein einzelner Treffer kostet höchstens 30 % von Hülle und Schild. Bosse halten bei passender Ausrüstung 45 bis 100 s; sehr hoher Schaden wirkt an ihnen abgeschwächt.
 
 [V] Alle Werte sind Vorschläge. Die Faktoren gelten für das Leben der normalen Gegner, für den Schaden am eigenen Schiff und für die Credits je Abschuss normaler Gegner.
@@ -198,7 +200,9 @@ Gebaut für die Missionen 1 bis 6: Mission 1 hat eine Etappe, die Missionen 2 bi
 - [A] Rückmeldung vom 24.12.2026: Das Spiel ist weiterhin zu leicht. Ein Mitspieler kam mit voll ausgebautem Schiff ohne Niederlage durch die Missionen 7 bis 9. Kugeln und Raketen der Gegner werden etwa 5 % schneller; lenkende Geschosse werden etwas wendiger.
 - [A] Rückmeldung zu Mission 10 vom 24.12.2026: „Level 10 war mit diesem Setup zu leicht. Dabei war nicht einmal alles ausgebaut. Ich bekam zu wenig Schaden bei Treffern. Entweder muss das Ausweichen schwieriger sein durch schnellere Kugeln oder jeder Schaden muss deutlich mehr reinhauen.“ Das ersetzt die ältere Angabe, Mission 10 solle mit voll ausgebautem Schiff recht einfach sein.
 - [A] Ergänzung vom 24.12.2026: „Also 2–3 mal so hart, oder man hat nicht so schnell so viel Schild und Hülle. Oder man muss vielleicht erstmal was freischalten, bevor man Schild und so so hochleveln kann. Bin mir unsicher. Ich tendiere einfach zu mehr Schaden.“ Treffer in Mission 8 bis 10 werden deshalb 2- bis 3-mal so hart wie bisher (in Arbeit). Schild und Hülle hinter Freischaltungen zu legen, ist nur eine zurückgestellte Idee.
-- [A] Rückmeldung vom 24.12.2026: „Und natürlich kürzere Warnung vor Bossangriffen oder Angriffen allgemein. Und etwas schnellere Kugeln der Gegner. Lass uns 30 feste Aufgaben designen. Vordefinierte Szenarien, bestehend aus Schiff, Waffen und Level etc. Und anhand derer bestimmen wir die Schwierigkeitsstufen, die wir brauchen.“ [V] In Arbeit: Vorwarnzeiten aller Angriffe rund 30 % kürzer. Gegnergeschosse in Mission 1 und 2 rund 5 %, in Mission 3 bis 7 rund 10 % und in Mission 8 bis 10 rund 15 % schneller. 30 Prüfszenarien, je Mission eines mit knapper, eines mit passender und eines mit starker Ausrüstung, als Maßstab für die Schwierigkeit.
+- [A] Rückmeldung vom 24.12.2026: „Und natürlich kürzere Warnung vor Bossangriffen oder Angriffen allgemein. Und etwas schnellere Kugeln der Gegner. Lass uns 30 feste Aufgaben designen. Vordefinierte Szenarien, bestehend aus Schiff, Waffen und Level etc. Und anhand derer bestimmen wir die Schwierigkeitsstufen, die wir brauchen.“ [V] Vorwarnzeiten: umgesetzt, siehe Gegnerregeln. In Arbeit: Gegnergeschosse in Mission 1 und 2 rund 5 %, in Mission 3 bis 7 rund 10 % und in Mission 8 bis 10 rund 15 % schneller. 30 Prüfszenarien, je Mission eines mit knapper, eines mit passender und eines mit starker Ausrüstung, als Maßstab für die Schwierigkeit.
+- [A] Rückmeldung vom 24.12.2026: „Gerne mehr Gegner, auch mal von hinten, von der Seite.“ [V] In Arbeit: Einflüge von der Seite ab Mission 1, von hinten ab Mission 2 (`MECHANIKEN.md`, Abschnitt 3.4).
+- [A] Erstes Urteil zu einem Prüfszenario, 24.12.2026 (Mission 1 knapp, Vanguard): Die Gegner unterwegs waren richtig, der Boss zu leicht: Er hat „quasi nicht verletzt“, tiefster Stand 65 %. Das Schiff überhitzte ab und zu. „Oder das Flugzeug ist zu schnell, dann könnte ich nicht so schnell ausweichen.“ [V] In Arbeit: Tempo der Schiffe, Goliath gefährlicher.
 - [A] Gegner haben Anfälligkeiten gegen bestimmte Stoffe (Abschnitt 8, „Baukasten"). Entworfen in `CRAFTING.md`, Abschnitt 5.
 - [V] Entworfen in `GEGNER.md`: Die 15 Typen sind die elf eigenständigen von heute (Kamikaze, Panzer und Brutschiff überarbeitet) und die vier neuen Klette, Koppler, Elster und Hüter. Mine und Scherbe zählen als Ableger, Meteorit und Geschütz als Gelände.
 - [V] Zwei Vorschläge aus `GEGNER.md` gelten nicht, weil sie Anforderungen widersprechen: Skills werfen Kletten nicht ab, und eine Klette legt einen Wingman nicht nur lahm, sondern zerstört ihn wie jeder andere Gegner.
@@ -207,7 +211,7 @@ Gebaut für die Missionen 1 bis 6: Mission 1 hat eine Etappe, die Missionen 2 bi
 - [A] Jeder Endboss trägt eine eigene Fusionswaffe aus mindestens vier Waffen und lässt sie nach dem Kampf fallen. [V] Bis Mission 5 aus vier, ab Mission 6 aus fünf, bei Fenris und Kronos aus sechs Bausteinen; die Namen stehen bei den Bossen. Alle zehn lassen sich auch in der Werkbank entdecken und bauen, wenn beide Zutaten zusammen genau ihre Bausteine ergeben; nur der Händler verkauft ihr Rezept nicht.
 - [V] Der Angriff damit ist selten und angekündigt, in Phase 1 als einfache Vorform, danach ganz; es gelten die Schadenswerte der Gegner, höchstens fünf Geschosse je Salve, nur ein Teil des Angriffs betäubt oder hält fest.
 - [V] Beim ersten Sieg fällt die Waffe sicher, in der höchsten Stufe der Mission und ohne Ausbau, danach mit 25 % Wahrscheinlichkeit; dazu eine weitere Bosswaffe, sonst zwei. Wer den Boss schon vor dieser Neuerung besiegt hat, bekommt sie beim nächsten Sieg. Sie ist 10–25 % stärker als die beste andere Waffe gleicher Art und heißer. Ihr Verkauf bringt höchstens etwa die Hälfte der Missionsprämie; die mit Abschlag lassen sich teilen, aber nicht zerlegen, damit ihre Teile nicht mehr einbringen.
-- [V] Jeder Angriff mit einer Spielerwaffe kündigt sich mindestens 0,5 s vorher an; Strahlen zeigen vorher ihre Bahn.
+- [V] Jeder Angriff mit einer Spielerwaffe kündigt sich an (Zeiten oben in diesem Abschnitt); Strahlen zeigen vorher ihre Bahn.
 - [V] Elitegegner sind größer, zäher, golden umrandet und immer bewaffnet; ein bis drei je Mission.
 
 Gebaut sind heute diese Typen. [V] Das Leben ist der Grundwert vor dem Faktor der Mission, die Credits sind der Grundwert vor dem Credit-Faktor.
@@ -308,6 +312,7 @@ Zwischengegner sind nicht gebaut.
 ### Endlosmodus (entworfen)
 
 - [A] Es gibt einen Endlosmodus. Man spielt ihn mit seinem erspielten Schiff oder beginnt von null.
+- [A] Der Endlosmodus steht im Hauptmenü, nicht in der Kampagne. [V] Vor Mission 3 ist der Knopf gesperrt und sagt es, ein ruhender Lauf heißt dort „Lauf fortsetzen“ mit der Etappe. Zurück und das Ende eines Laufs führen ins Hauptmenü. Das Hauptmenü passt am Handy ohne Rollen, auch im Querformat.
 - [A] Er besteht immer aus Etappen; dazwischen kann man das Schiff in der Werkstatt pflegen.
 - [A] Waffen und Geräte lassen sich im Endlosmodus endlos aufwerten. Die Gegner werden im gleichen Maße immer stärker.
 - [V] Das geschieht durch Veredelung (+1, +2 …) neben der Stufe, bezahlt mit Credits in der Werkstatt eines Laufs. Sie bleibt am Gegenstand, wirkt aber nur im Endlosmodus, damit die Kampagne ausgewogen bleibt. Gegner folgen der Etappe, nicht der tatsächlichen Ausrüstung: Aufrüsten lohnt sich immer (`ENDLOS.md`, Abschnitt 10).
@@ -337,11 +342,11 @@ Gebaut sind zwölf Schiffe. [V] Alle Werte sind Vorschläge. „Frei nach“ nen
 | Elster | Sammler | 20 000 | – | 2 | 80 | 60 | 340 | ×1,25 | 15 | ×1,2 | ×1,05 | 5 % | Magnetpuls (20 s) |
 | Igel | kleiner Panzer | 24 000 | – | 2 | 105 | 40 | 255 | ×1,0 | 16 | ×1,1 | ×1,0 | 5 % | Schutzimpuls (18 s) |
 | Phantom | schneller Abfangjäger | 25 000 | – | 3 (1 hinten) | 100 | 75 | 390 | ×1,15 | 17 | ×1,35 | ×1,25 | 12 % | Phasenmodus (12 s) |
-| Falke | Krit-Jäger | 56 000 | 3 | 3 | 90 | 55 | 365 | ×1,2 | 14 | ×1,25 | ×1,1 | 25 % | Zielerfassung (16 s) |
+| Falke | Krit-Jäger | 56 000 | 3 | 3 | 105 | 65 | 365 | ×1,2 | 14 | ×1,35 | ×1,1 | 25 % | Zielerfassung (16 s) |
 | Tandem | Zweisitzer | 66 000 | 3 | 2 | 105 | 65 | 325 | ×1,2 | 17 | ×1,3 | ×1,05 | 6 % | Doppelschlag (14 s) |
 | Salamander | Hitzespezialist | 74 000 | 3 | 3 | 115 | 60 | 300 | ×1,15 | 26 | ×1,2 | ×1,25 | 5 % | Überladung (16 s) |
 | Dynamo | Kraftwerk | 88 000 | 3 | 3 | 100 | 65 | 325 | ×1,2 | 16 | ×1,35 | ×1,1 | 6 % | Entladung (12 s) |
-| Bollwerk | Schildschiff | 98 000 | 3 | 3 | 80 | 120 | 280 | ×1,05 | 18 | ×1,25 | ×1,1 | 5 % | Schutzimpuls (14 s) |
+| Bollwerk | Schildschiff | 98 000 | 3 | 3 | 80 | 140 | 280 | ×1,05 | 18 | ×1,35 | ×1,1 | 5 % | Schutzimpuls (14 s) |
 | Corsair | schweres Kanonenboot | 120 000 | – | 4 | 130 | 60 | 280 | ×1,0 | 19 | ×1,4 | ×1,0 | 7 % | Überladung (18 s) |
 | Aegis | gepanzerter Kreuzer | 750 000 | – | 5 | 170 | 90 | 230 | ×1,0 | 28 | ×1,3 | ×1,0 | 5 % | Schutzimpuls (16 s) |
 
@@ -384,7 +389,7 @@ Skills [V]:
 
 | Platzregel | Wert [V] |
 |---|---|
-| Heck- und Seitenplätze | Schaden ×1,2, außer bei Rundum-Salven |
+| Heck- und Seitenplätze | Schaden ×1,5, außer bei Rundum-Salven |
 | Leichte Fassungen | tragen keine aufladende Waffe |
 | Hauptfassung | eine je Schiff; nimmt die erste Waffe auf |
 
@@ -576,6 +581,8 @@ Geräte liegen als Gegenstände im Lager und stecken in Fassungen am Schiff. Ein
 - [V] War eine Zutat ausgerüstet, übernimmt das Ergebnis ihre Fassung. Leer gewordene Fassungen nennt das Blatt, auch bei geparkten Schiffen. Kombinieren und Einbauen lassen sich direkt danach zurücknehmen. Bleibt das Ergebnis liegen, steht es vorn im Lager mit der Marke „Neu“.
 - [A] Eine Fusion bringt zusätzliche Eigenschaften, und keine zwei Waffen haben dieselben Eigenschaften in ähnlicher Stärke. Das Ergebnis hängt nur von den Zutaten ab, nicht von der Reihenfolge. [V] Eigenschaften der Zutaten werden höchstens schwächer; nur Brand und Kälte verschwinden, wenn Feuer auf Eis trifft (`WAFFEN.md`, Abschnitt 2.7).
 - [V] Jede Paarung bis vier verschiedene Zutaten geht, auch wenn beide Waffen etwas gemeinsam haben. Nicht möglich sind nur: Feuer mit Eis, zwei Rohstoffe allein und Paarungen, die nichts Neues ergeben.
+- [A] Schilde der Gegner sind ein eigener Vorrat vor dem Leben. Railgun und Verwandte gehen am Schild vorbei auf das Leben; Laser nicht, sie schaden dem Schild dafür mehr. [V] Durchdringend ist das Scharfschützengewehr zusammen mit Laser, Licht, Aufladen oder mit Feuer und Energieblase, beim geschlossenen Bollwerk mit halbem Schaden. Schildbrecher sind Laser und Licht (doppelt) und Elektro (1,3-fach). Beides vererbt sich bei jeder Fusion; jede andere Waffe schadet Schilden einfach. Ein Schild lädt nach einigen Sekunden ohne Treffer nach und bleibt nach dem Bruch kurz weg.
+- [A] Umgekehrt gilt es auch: [V] Eine gegnerische Railgun trifft zu 40 % an deinem Schild vorbei die Hülle, gegnerische Strahlen zehren 1,5-fach am Schild. Aus voller Gesundheit ist nichts davon tödlich.
 - [A] Die Railgun und alles, was auf ihr beruht, schießt einzeln und unsichtbar schnell: Der Schuss geht einmalig und ungeschwächt durch alle Gegner auf seiner Bahn. Danach bleibt die Spur 1–2 Sekunden sichtbar und macht keinen Schaden. [V] 0,7 Schüsse je Sekunde; Gelände hält den Schuss auf.
 - [A] Die Fusionsregeln sind eine Rangfolge. Was keinen Sinn ergibt, geht nicht.
 - [A] Fusion kostet nichts. [V] Auch Verschmelzen, Teilen und Zerlegen sind kostenlos.
@@ -734,6 +741,7 @@ Aufteilung für Handy, Tablet und PC sowie die weitere Bedienung: `WERKSTATT.md`
 - [A] Ein Schiff frei zusammenstellen und damit in eine beliebige Mission starten. [V] Wählbar sind Schiff, Waffen je Platz mit Stufe, Feuerrate, Krit und Kühler, Geräte, Ausbau, Wingmen; Schnellwahl „Alles leer", „Mittel", „Voll" und „Mein Schiff". Hitze gegen Kühlung und Energie stehen immer im Bild.
 - [V] Start in jeder Etappe jeder Mission oder direkt beim Wächter bzw. Boss. Danach zurück in den Prüfstand; die letzten acht Zusammenstellungen bleiben, jede lässt sich als Text weitergeben.
 - [V] Streng getrennt vom Spielstand: kein Geld, keine Beute, kein Fortschritt, auch nicht bei Absturz oder Neuladen. Im Bericht sind solche Flüge als Prüfstand vermerkt.
+- [V] Szenarien: Über den Prüfstand sind die 30 Prüfszenarien erreichbar, als ganze Mission oder nur die Bossetappe. Nach jedem Flug drei Knöpfe „zu leicht“, „genau richtig“, „zu schwer“; ein Tipp führt zum nächsten Szenario. Die Liste zeigt die eigenen Urteile; sie stehen samt Flugbericht im Exporttext.
 
 ### Testgelände
 
@@ -756,7 +764,7 @@ Gebaut [V]:
 | Thema | Regel |
 |---|---|
 | Startkapital | 3 000 |
-| Einnahmen je Sieg, ohne Erstbonus | rund 17 000 / 20 000 / 31 000 / 57 000 / 66 000 / 102 000 / 159 000 / 265 000 / 395 000 / 618 000 in Mission 1 bis 10, samt Prämie (`BALANCE.md` 17.7) |
+| Einnahmen je Sieg, ohne Erstbonus | rund 17 000 / 34 000 / 52 000 / 95 000 / 138 000 / 202 000 / 317 000 / 560 000 / 765 000 / 1 160 000 in Mission 1 bis 10, samt Prämie (`BALANCE.md` 17.7) |
 | Münzen | sechs Aussehen nach Wert, von der kleinen Münze bis zum Sternkern; zählen erst beim Einsammeln, nach einem Sieg automatisch |
 | Prämie und Erstbonus | nur bei einem Sieg; der Erstbonus einmal je Mission |
 | Ausgaben | Schiffe, Zusatzgeräte und Aufwertung, Waffenkühler, Attributstufen, Basiswaffen |

@@ -62,16 +62,38 @@
     const id = a === b ? a : SP.fusionOf(a, b);
     return SP.quote({ make: SP.key(id, lvl), mix: [a, b], auch: !!auch });
   };
+  /* Lager nach Waffenart: Kennung → Schlüssel in der Reihenfolge des Lagers. Das Zeichnen fragt viele Angebote hintereinander ab und
+     ändert dabei nichts: SP.amStueck(fn) baut die Übersicht dafür nur einmal auf und merkt sich die Vorschläge der Werkbank. */
+  let uebersicht = null, vorschlag = null, tief = 0;
+  function nachArt() {
+    if (uebersicht) return uebersicht;
+    const o = new Map();
+    Object.keys(SP.save.inv).forEach(function (k) {
+      const i = k.indexOf(':'), roh = i < 0 ? k : k.slice(0, i), id = has(SP.WEAPON_ALIAS, roh) ? SP.WEAPON_ALIAS[roh] : roh, l = o.get(id);
+      if (l) l.push(k); else o.set(id, [k]);
+    });
+    if (tief) uebersicht = o;
+    return o;
+  }
+  SP.amStueck = function (fn) {
+    if (!tief++) { uebersicht = null; vorschlag = {}; }
+    try { return fn(); } finally { if (!--tief) uebersicht = vorschlag = null; }
+  };
   /* Vorgeschlagene Stufe: die höchste, die ganz aus eigenen Zutaten entsteht; sonst die, auf der eine eigene Zutat schon
      steht und das Geld reicht; sonst die niedrigste. */
   SP.labBest = function (a, b, auch) {
+    const id = a + '|' + b + '|' + !!auch;
+    return SP.amStueck(function () { return id in vorschlag ? vorschlag[id] : (vorschlag[id] = besteStufe(a, b, auch)); });
+  };
+  function besteStufe(a, b, auch) {
     const up = a === b ? 1 : 0;
     let own = 0, top = 0;
-    Object.keys(SP.save.inv).forEach(function (k) { const p = SP.parseKey(k); if (p && (p.id === a || p.id === b) && (auch ? SP.invCount(k) : SP.spareCount(k)) > 0) top = Math.max(top, p.lvl); });
+    const art = nachArt();
+    [a, b].forEach(function (id) { (art.get(id) || []).forEach(function (k) { const p = SP.parseKey(k); if (p && (auch ? SP.invCount(k) : SP.spareCount(k)) > 0) top = Math.max(top, p.lvl); }); });
     for (let l = 1 + up; l <= SP.WEAPON_MAX_LVL; l++) { const q = SP.labQuote(a, b, l, auch); if (q.ok && !q.price) own = l; }
     if (own) return own;
     return top && top + up <= SP.WEAPON_MAX_LVL && SP.labQuote(a, b, top + up, auch).ok ? top + up : 1 + up;
-  };
+  }
 
   /* ---------- Was ergibt A + B? ----------
      a, b = Waffenschlüssel der beiden Zutaten. Antwort:
@@ -183,7 +205,7 @@
     return WEGE[id];
   }
   SP.quote = function (t) {
-    if (t && t.mix && SP.save && Object.keys(SP.save.inv).some(function (k) { const x = SP.parseKey(k); return x && x.v && t.mix.indexOf(x.id) >= 0 && (t.take || []).indexOf(k) < 0; })) {
+    if (t && t.mix && SP.save && t.mix.some(function (id) { return (nachArt().get(id) || []).some(function (k) { const x = SP.parseKey(k); return x && x.v && (t.take || []).indexOf(k) < 0; }); })) {
       const q = angebot(t, true);   // reichen die unveredelten?
       if (q.ok && !q.price) return q;
     }
@@ -215,21 +237,20 @@
     if (raise ? p.lvl >= SP.WEAPON_MAX_LVL : p.lvl > SP.WEAPON_MAX_LVL) return out(false, 'max');
     const mix = t.mix, pre = {}, post = {}, count = {};
     if (!raise && !mix && M[p.id].from && !SP.knows(p.id) && !SP.dev()) return out(false, 'unknown');
-    const st = {}, nur = mix ? Object.assign({}, wege(mix[0]), wege(mix[1])) : wege(p.id);
-    Object.keys(s.inv).forEach(function (k) {
-      if (!nur[k.split(':')[0]]) return;
+    const st = {}, nur = mix ? Object.assign({}, wege(mix[0]), wege(mix[1])) : wege(p.id), art = nachArt();
+    Object.keys(nur).forEach(function (id) { (art.get(id) || []).forEach(function (k) {
       const x = SP.parseKey(k);
       if (!x || x.rate || x.crit || x.v || (M[x.id].from && !M[x.id].zutat && x.id !== p.id && !(mix && mix.indexOf(x.id) >= 0))) return;
       const n = SP.spareCount(k);
       if (n > 0) st[k] = n;
-    });
+    }); });
     /* Zutaten der Werkbank mit Upgrades oder am Schiff: gerechnet wird ohne Upgrades (Schlüssel plain), verbraucht wird das
        wirkliche Exemplar – gewählte zuerst, dann freie, dann solche mit Upgrades, dann ausgerüstete, zuletzt veredelte. */
     if (mix) {
       Object.keys(st).forEach(function (k) { count[k] = st[k]; });
       const more = function (list, k, n) { const x = SP.parseKey(k), plain = SP.key(x.id, x.lvl); for (let i = 0; i < n; i++) { st[plain] = (st[plain] || 0) + 1; (list[plain] = list[plain] || []).push(k); } };
       (t.take || []).forEach(function (k) { if (!(count[k] > 0)) more(pre, k, 1); });
-      const extra = Object.keys(s.inv).filter(function (k) { const x = SP.parseKey(k); return x && mix.indexOf(x.id) >= 0 && (t.take || []).indexOf(k) < 0 && !(ohneV && x.v); });
+      const extra = mix.filter(function (id, i) { return mix.indexOf(id) === i; }).reduce(function (l, id) { return l.concat(art.get(id) || []); }, []).filter(function (k) { const x = SP.parseKey(k); return x && (t.take || []).indexOf(k) < 0 && !(ohneV && x.v); });
       extra.forEach(function (k) { if (!(count[k] > 0)) more(post, k, SP.spareCount(k)); });
       if (t.auch) extra.forEach(function (k) { more(post, k, SP.invCount(k) - SP.spareCount(k)); });
       Object.keys(post).forEach(function (k) { post[k].sort(function (a, b) { return SP.parseKey(a).v - SP.parseKey(b).v; }); });

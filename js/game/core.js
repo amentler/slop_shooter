@@ -145,13 +145,13 @@
   G.start = function (idx, st0, sum, el) {
     bank(); sys.berichtEnde('abbruch');   // Neustart aus der Pause: der alte Flug endet hier
     const test = idx === 'test', plan = el ? el.L : null;
-    const save = SP.save, stage = test || plan ? 0 : st0 || 0, L = test ? TESTLVL : plan || SP.stageLevel(SP.LEVELS[idx], stage), hilfe = test || plan || stage !== SP.runStage(idx) ? 0 : SP.hilfe(idx), st = SP.verstaerkt(SP.shipStats(save.ship), hilfe);
+    const save = SP.save, stage = test || plan ? 0 : st0 || 0, L = test ? TESTLVL : plan || SP.stageLevel(SP.LEVELS[idx], stage), hilfe = test || plan || stage !== SP.runStage(idx) ? 0 : SP.hilfe(idx), st = SP.verstaerkt(SP.shipStats(save.ship), hilfe, idx);
     const queue = plan ? SP.withRng(plan.endlos.seed, function () { return sys.buildQueue(L); }) : sys.buildQueue(L);   // Endlos: auch die Zufallsspalten der Wellen folgen dem Startwert des Plans
     gfx.quality.neu();
     resize();
     S = G.S = G.makeState({ idx: idx, L: L, st: st, shipId: save.ship, test: test, queue: queue, stage: stage, stages: test || plan ? 1 : SP.stagesOf(SP.LEVELS[idx]).length, sum: sum, endlos: plan ? sys.endlosFlug(el) : null,
       weapons: test ? SP.loadout(testKeys(), st, testCoKey(), null, save.ship, true) : SP.shipLoadout(st) });
-    S.hilfe = hilfe;   // Verstärkung: Aufschlag auf Hülle und Schild (js/model/run.js)
+    S.hilfe = hilfe;   // Verstärkung: Aufschlag auf Hülle, Schild und bis Mission 6 Schaden (js/model/run.js)
     S.banner = plan ? sys.endlosBanner(L) : sys.stageBanner(L, stage);
     FX.reset(S, W, V.H); gfx.vorrat.mission(S);
     SP.audio.begin(plan ? plan.endlos.mission : idx);
@@ -281,7 +281,7 @@
     for (const b of S.eb) {
       const sx = b.x - p.x, sy = b.y - p.y;
       if (sx * sx + sy * sy > P.sight * P.sight || b.pm === PS.n) continue;   // außer Sicht oder übersehen
-      const rr = b.r + 5 + m, soft = rr + 12;
+      const rr = b.r + (S.ship.treff || 5) + m, soft = rr + 12;
       let near = 0;
       for (let tau = 0.05; tau <= P.look; tau += 0.1) {
         at(tau);

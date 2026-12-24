@@ -36,8 +36,8 @@
       }
     }
     for (const e of S.enemies) {
-      if (e.type !== 'geschuetz' || e.arm || !e.host || !e.host.spiegel || e.fireT > T.spiegel.zeigen || e.y < 20 || e.y > V.H * 0.8 || S.p.dead) continue;
-      const k = 1 - e.fireT / T.spiegel.zeigen, L = SP.game.sys.spiegelBahn(e.x + Math.cos(e.ang) * 34, e.y + Math.sin(e.ang) * 34, e.ang, 800);
+      if (e.type !== 'geschuetz' || e.arm || !e.host || !e.host.spiegel || e.fireT > SP.game.sys.ansage(null, T.spiegel.zeigen) || e.y < 20 || e.y > V.H * 0.8 || S.p.dead) continue;
+      const k = 1 - e.fireT / SP.game.sys.ansage(null, T.spiegel.zeigen), L = SP.game.sys.spiegelBahn(e.x + Math.cos(e.ang) * 34, e.y + Math.sin(e.ang) * 34, e.ang, 800);
       c.strokeStyle = k > 0.6 ? '#ffffff' : '#ff9a6a'; c.lineWidth = 1.4; c.globalAlpha = 0.35 + 0.5 * k; c.setLineDash([8, 7]); c.beginPath();
       for (let i = 0; i < L.length; i += 2) c.lineTo(L[i], L[i + 1]);
       c.stroke(); c.setLineDash([]);

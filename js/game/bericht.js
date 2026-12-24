@@ -15,7 +15,7 @@
     S.ber = { geld: SP.save.credits, waffen: SP.save.slots.map(function (k, i) { return i < SP.SHIPS[id].slots || (i === SP.CO_SLOT && SP.hasCopilot()) ? k || null : null; }), kuehler: SP.wcoolOf(id),
       stufen: SP.ATTRS.map(function (a) { return Math.floor(SP.attrPoints(id, a.id) / SP.ATTR_PTS); }), geraete: geraete,
       wdh: SP.save.completed[SP.LEVELS[S.idx].id] ? 1 : 0, max: [Math.round(S.st.hull), Math.round(S.st.shield)], strom: [e.ertrag].concat(SP.STROM.map(function (k) { return e.teile[k] || 0; })).map(rund),
-      treffer: 0, huelle: 0, schild: 0, wer: {}, durch: '', minuten: [], heiss: 0, heissN: 0, warHeiss: false, tief: 0, leer: 0, unten: 1, boss: null, bossT: 0,
+      treffer: 0, huelle: 0, schild: 0, wer: {}, durch: '', minuten: [], heiss: 0, heissN: 0, warHeiss: false, tief: 0, leer: 0, unten: 1, rest: 1, boss: null, bossT: 0,
       zeit: 0, weg: 0, feuer: 0, skill: 0, bilder: 0, bildMs: 0, fensterN: 0, fensterMs: 0, bildTief: 0 };
   };
   /* Treffer am Schiff: schild und huelle sind schon verloren */
@@ -33,6 +33,7 @@
     b.warHeiss = p.overheat;
     const q = p.energy / S.st.energyCap, v = S.st.speed * 0.15; let an = 0;
     if (q < b.unten) b.unten = q;
+    b.rest = Math.min(b.rest, (p.hull + p.shield) / (S.st.hull + S.maxShield));
     b.zeit += dt; if (p.vx * p.vx + p.vy * p.vy > v * v) b.weg += dt;
     if (!p.overheat) { for (const w of S.weapons) if (w.on) an++; if (an) b.feuer += dt * an / S.weapons.length; }
     if (q < 0.3) { b.tief += dt; if (p.energy <= 0) b.leer += dt; }
@@ -56,7 +57,7 @@
     Object.assign(v, { schiff: S.shipId, waffen: b.waffen, kuehler: b.kuehler, stufen: b.stufen, geraete: b.geraete, max: b.max, strom: b.strom, treffer: b.treffer, huelle: Math.round(b.huelle), schild: Math.round(b.schild),
       wer: Object.keys(b.wer).sort(function (x, y) { return b.wer[y][1] - b.wer[x][1]; }).slice(0, 3).map(function (k) { return [k, b.wer[k][0], Math.round(b.wer[k][1])]; }) });
     if (aus === 'verloren') v.durch = b.durch;
-    Object.assign(v, { minuten: b.minuten.map(Math.round), heiss: [rund(b.heiss), b.heissN], energie: [rund(b.tief), rund(b.leer), Math.round(100 * b.unten)], tun: [Math.round(100 * b.weg / (b.zeit || 1)), Math.round(100 * b.feuer / (b.zeit || 1))], skill: b.skill, geld: [b.geld, SP.save.credits] });
+    Object.assign(v, { minuten: b.minuten.map(Math.round), heiss: [rund(b.heiss), b.heissN], energie: [rund(b.tief), rund(b.leer), Math.round(100 * b.unten)], rest: aus === 'verloren' ? 0 : Math.round(100 * b.rest), tun: [Math.round(100 * b.weg / (b.zeit || 1)), Math.round(100 * b.feuer / (b.zeit || 1))], skill: b.skill, geld: [b.geld, SP.save.credits] });
     if (!v.spiel) delete v.spiel;
     if (b.wdh) v.wdh = 1;
     if (b.bilder) v.bild = [Math.round(1000 * b.bilder / b.bildMs), Math.round(b.bildTief), window.innerWidth, window.innerHeight];
@@ -64,6 +65,7 @@
     if (P.an()) { v.pruefstand = 1; if (P.jetzt().boss) v.direkt = 1; delete v.geld; }
     else { const k = SP.bericht.kaeufe(true); if (k) v.kauf = k; }
     S.letzter = v;   // für das Ergebnisfenster des Prüfstands
+    if (SP.szenario.flug(v)) return;   // geliehenes Szenario: eigener Eintrag samt Urteil (js/model/szenarien.js)
     if (!P.an() || P.schreibt()) SP.bericht.neu(v);
   };
 })();

@@ -56,9 +56,10 @@
     if (echt || !SP.dev()) return !!echt;
     if (SP.save !== SP.root) SP.act.endlosVerlassen();   // sonst käme beim Verlassen der Stand eines Laufs von null als Kampagne zurück
     echt = SP.save; ro = SP.saveReadonly; texte = [SP.refunded, SP.moved, SP.gifted]; SP.saveReadonly = true;
-    const d = ablage(); P.setze(d.jetzt || P.aus(echt));
+    P.zurueck();
     return true;
   };
+  P.zurueck = function () { if (echt) P.setze(ablage().jetzt || P.aus(echt)); };   // die zuletzt bearbeitete Zusammenstellung
   P.verlassen = function () {
     if (!echt) return;
     if (SP.game && SP.game.S) SP.game.stop();
@@ -67,7 +68,7 @@
     if (EINSTELLUNGEN.some(function (k) { return SP.save[k] !== s[k]; })) { EINSTELLUNGEN.forEach(function (k) { SP.save[k] = s[k]; }); SP.persist(); }
   };
   /* Gilt ab jetzt: Zusammenstellung merken und den Wegwerf-Stand daraus neu bauen (auch nach jedem Flug: was er brachte, fällt weg). */
-  P.setze = function (o) {
+  P.setze = function (o, geliehen) {   // geliehen: Szenario (js/model/szenarien.js) – die eigene Zusammenstellung bleibt gemerkt
     if (!echt) return null;
     const c = jetzt = P.norm(o), inv = {}, gear = {}, attrs = {}, fit = {}, alt = SP.save, zaehl = function (l, k) { if (k) l[k] = (l[k] || 0) + 1; };
     c.waffen.forEach(function (k) { zaehl(inv, k); });
@@ -79,7 +80,7 @@
     s.ships[c.schiff] = { attrs: attrs, fit: fit };
     EINSTELLUNGEN.forEach(function (k) { s[k] = alt[k]; });
     SP.importSave(JSON.stringify(s));   // schreibt nichts: SP.saveReadonly
-    const d = ablage(); d.jetzt = c; sichern(d);
+    if (!geliehen) { const d = ablage(); d.jetzt = c; sichern(d); }
     return c;
   };
   P.jetzt = function () { return jetzt; };

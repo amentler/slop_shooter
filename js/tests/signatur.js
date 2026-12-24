@@ -124,7 +124,7 @@
           if (vor > 1e4) break;
         }
         const g = e.sg || { zahl: 0, stark: 0 }; zahl.push(g.zahl);
-        if (g.zahl < 1 || (j ? g.stark < 1 : g.stark > 0) || most > 5 || kurz < (i >= 6 ? 0.9 : 0.6) || !Object.keys(arten).length) fehl.push(L.boss + ' ' + f + ': ' + g.zahl + '/' + g.stark + ' ' + most + ' ' + kurz);
+        if (g.zahl < 1 || (j ? g.stark < 1 : g.stark > 0) || most > 5 || kurz < SP.ANSAGE.min.voll - 1e-9 || !Object.keys(arten).length) fehl.push(L.boss + ' ' + f + ': ' + g.zahl + '/' + g.stark + ' ' + most + ' ' + kurz);
         G.stop();
       });
     });
