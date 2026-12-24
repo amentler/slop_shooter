@@ -123,7 +123,7 @@
     }
     if (m.k === 0) {
       m.t -= dt; if (!p.dead) m.a = turn(m.a, aim, 3 * dt);
-      if (m.t > 0 || e.block || S.test || p.dead || e.y < 14 || e.y > V.H * 0.62 || S.over) return;
+      if (m.t > 0 || e.block || S.test || p.dead || e.y < 14 || e.y > V.H * 0.62 || S.over || (S.endlos && sys.endlosDicht())) return;
       m.k = 0.001;
       const q = (e.def.solid ? 26 : 14) * e.z;   // Geschütz: Strahl beginnt außerhalb des Sockels
       if (m.kind === 'beam') beams(e, m.w, function () { return [m.x + Math.cos(m.a) * q, m.y + Math.sin(m.a) * q, m.a]; });
@@ -152,7 +152,7 @@
 
   /* ---------- Beute ---------- */
   function dropArm(key, x, y) {
-    const S = G.S, w = SP.gegnerDrop(key, S.idx + 1);
+    const S = G.S, w = SP.gegnerDrop(key, S.endlos ? S.endlos.dropZeile : S.idx + 1);
     if (!w) return false;
     S.pickups.push({ type: 'weapon', w: w, x: Math.max(20, Math.min(W - 20, x)), y: Math.max(20, y), t: 0 });
     return true;
@@ -162,7 +162,7 @@
     const S = G.S;
     if (S.test) return false;
     if (e.boss) {
-      const q = SP.signaturBeute(e.type, S.idx + 1), ks = q.rest, y = Math.max(20, Math.min(V.H - V.bot - 40, e.y + 30)), at = function (i) { return e.x + (i - (A.bossMost - 1) / 2) * 60; };
+      const q = SP.signaturBeute(e.type, S.endlos ? S.endlos.dropZeile : S.idx + 1), ks = q.rest, y = Math.max(20, Math.min(V.H - V.bot - 40, e.y + 30)), at = function (i) { return e.x + (i - (A.bossMost - 1) / 2) * 60; };
       const u = q.sig && { type: 'weapon', w: q.sig, x: Math.max(20, Math.min(W - 20, at(0))), y: y, t: 0 };   // Signaturwaffe (js/model/signatur.js)
       if (u) S.pickups.push(u);
       for (let i = u ? 1 : 0; i < A.bossMost && ks.length; i++) dropArm(ks.splice(i ? Math.floor(SP.rng() * ks.length) : 0, 1)[0], at(i), y);
