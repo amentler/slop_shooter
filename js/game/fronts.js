@@ -12,6 +12,7 @@
 
   /* Eine Salve der Waffe w: ihre Wellen brechen nacheinander aus, jede dort, wo die Mündung dann ist. */
   function waves(w) {
+    if (G.S.ber) sys.mSchuss(w, 1);
     const S = G.S, n = w.shown, q = mouth(w), a = sys.fireAngle(w, q[0], q[1]);
     if (w.charge) { w.flashT = 0.22; w.flashA = a; S.shake = Math.max(S.shake, 5); }
     for (let i = 0; i < n; i++) {
@@ -151,6 +152,7 @@
           if (e.dead || f.hit.indexOf(e) >= 0) continue;
           const at = touch(f, a, e, r0);
           if (at < 0) continue;
+          if (S.ber && !f.hit.length && !f.ring && !f.i) sys.mSchuss(w, 0, 1);
           f.hit.push(e); f.last = e; f.lastD = f.dmg; sys.woher = w; strike(f, e, at); sys.woher = null;
         }
         if (f.hit.length > vor && !f.ring) SP.audio.play('hit');

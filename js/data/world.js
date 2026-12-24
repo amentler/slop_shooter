@@ -55,13 +55,17 @@
   /* credits der Bosse sind feste Beträge (kein creditMul der Mission). */
   SP.BOSSES = {
 
-    goliath:     { name: 'Goliath',     hp: 4700, zeit: 30,   r: 60, credits: 2700,  color: '#ff7a3d', hit: { push: 1.5 } },
+    goliath:     { name: 'Goliath',     hp: 4700, zeit: 30, turm: { takt: 1.6, wut: 1.4, n: 3, breite: 3, tempo: 215, vorhalt: 0.6 }, wand: { takt: 4.3, wut: 3.6, tempo: 185, dmg: 14 },   r: 60, credits: 2700,  color: '#ff7a3d', hit: { push: 1.5 } },
     hydra:       { name: 'Hydra',       hp: 6800, zeit: 34,  r: 36, credits: 4500,  color: '#3dff8a', hit: { push: 1.2 } },
     leviathan:   { name: 'Leviathan',   hp: 11000, zeit: 38,  r: 44, credits: 7200,  color: '#4d7dff' },
     arachne:     { name: 'Arachne',     hp: 12000, zeit: 50,  r: 40, credits: 12150, color: '#ffe23d' },
     matriarchin: { name: 'Matriarchin', hp: 29000, zeit: 55,  r: 50, credits: 20250, color: '#ff6ad5' },
-    erebos:      { name: 'Erebos',      hp: 52000, zeit: 67, r: 87, credits: 33300, color: '#ff4d4d' }
+    /* mitSchild: Anteil am Leben, das er ohne Schild hätte (52 000); zeit ist im selben Maß kürzer. Gilt auch im Endlosmodus. */
+    erebos:      { name: 'Erebos',      hp: 41600, zeit: 53.6, r: 87, credits: 33300, color: '#ff4d4d', mitSchild: 0.8, schild: { teil: 0.16, rate: 0, farbe: '#ffc46b' } }
   };
+  /* Korona des Erebos (js/game/korona.js): wieder = Vorrat als Anteil des Lebens beim Beginn der Phase, wund = Sekunden angeschlagen nach dem
+     Bruch, mal = Schaden in dieser Zeit, pause = so lange beginnt kein neuer Angriff, mission = Index, bis zu dem der Hinweis erscheint */
+  SP.KORONA = { wieder: { 2: 0.12, 4: 0.1 }, wund: 5, mal: 1.4, pause: 1.2, mission: 6 };
 
   /* ---------- Gelände ----------
      Feste, gefüllte Flächen, die nach unten durchs Bild ziehen und den Flugraum einengen. Je Mission als Liste

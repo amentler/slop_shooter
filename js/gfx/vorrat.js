@@ -22,7 +22,7 @@
       const T = gfx.schriftmass, F = 'px system-ui, sans-serif', wort = function (f, t, r) { String(t).split('').forEach(function (z, i, a) { if (a.indexOf(z) === i) liste.push(function () { gfx.leucht.buchstaben(f, z, r); }); }); };
       wort('600 ' + T(9.5), ZIFFERN); wort('600 ' + T(9.5), 'Schild durchschlagen'); [13, 15, 17, 19.5].forEach(function (p) { wort('700 ' + T(p), ZIFFERN); wort('700 ' + T(p), ZIFFERN, 2.5); });
       wort('700 ' + T(12), ZIFFERN + '+' + Object.keys(SP.PICKUPS).map(function (k) { return SP.PICKUPS[k].sym || ''; }).join('')); wort('700 ' + T(14), 'ÜBERHITZTÄFSGALN');
-      liste = liste.concat(teil.splice(0, 40)); wort('600 ' + T(11), KLEIN);
+      liste = liste.concat(teil.splice(0, 40)); wort('600 ' + T(11), KLEIN + 'Schild durchschlagen');
       liste = liste.concat(teil);
       if (S.banner) wort('700 ' + (S.banner.px || 24) + F, S.banner.txt);
       if (S.banner && S.banner.zwei) wort('700 19' + F, S.banner.zwei);

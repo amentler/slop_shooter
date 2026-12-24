@@ -17,10 +17,10 @@
      hp, dmg = Faktor auf hpMul und dmgMul in dieser Etappe (ohne Angabe SP.RUN.hp bzw. 1) ·
      welt = Abwandlung des Hintergrunds in dieser Etappe (ohne Angabe: Nummer der Etappe ab 0).
      guard = Wächter am Ende der Etappe { type, name, arm, hp, zeit (Panzerung, SP.BOSS_PANZER), cr, way, call, every }; die letzte Etappe endet mit dem Boss.
-     einfluege = Gruppen von oben, von der Seite und von hinten (js/data/einfluege.js), Zeiten ab Etappenbeginn · 
+     einfluege = Gruppen von oben, von der Seite und von hinten (js/data/einfluege.js), Zeiten ab Etappenbeginn ·
      share = Anteile der Missionsprämie je Etappe (Zeile = Zahl der Etappen) · salvage = Bergung nach einer Zerstörung: Anteil
      des in dieser Etappe Eingesammelten zusätzlich, höchstens salvageMax-mal je Mission · hp = Faktor auf hpMul je Etappe ·
-     bossDmg = Faktor auf dmgMul, solange der Boss lebt (Bosskämpfe dauern 45 bis 100 s)
+     bossDmg = Faktor auf dmgMul, solange der Boss lebt (Bosskämpfe dauern 45 bis 100 s); bossEndlos = derselbe Faktor im Endlosmodus, wo er abweicht
      hilfe = Verstärkung: ab der Niederlage von +start auf Hülle und Schild, je weitere +je, höchstens max; schaden = Anteil davon auch auf den Schaden; mission = zählt alle Niederlagen
      der Mission (sonst nur die in derselben Etappe). Ab Mission spaet.ab (gezählt ab 0) gelten stattdessen die Werte in spaet
      guardTime, guardLoss = ab so vielen Sekunden verliert der Wächter je Sekunde diesen Anteil seines Lebens */
@@ -30,7 +30,7 @@
     {
       id: 'truemmer', name: 'Trümmerfeld', boss: 'goliath', tint: '#2a6cff',
       desc: 'Wrackteile einer alten Flotte. Der schwere Kreuzer Goliath bewacht den Durchgang.',
-      hpMul: 1, dmgMul: 1.3, bossDmg: 0.6, creditMul: 16.5, reward: 4000, first: 5000,
+      hpMul: 1, dmgMul: 1.3, bossDmg: 1.2, bossEndlos: 0.5, creditMul: 16.5, reward: 4000, first: 5000,
       einfluege: [[12, 'keil', 'drone', 5, 0.5], [35, 'quer', 'drone', 4, 'l'], [47, 'schraeg', 'drone', 5, 'r'], [56, 'zange', 'drone', 6, 'b']],
       waves: [
         [1, 'drone', 6, 0.4, 0.3], [5, 'drone', 6, 0.4, 0.7], [9, 'jaeger', 4, 0.7, 's'],

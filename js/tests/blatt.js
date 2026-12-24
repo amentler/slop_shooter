@@ -4,7 +4,7 @@
 (function () {
   'use strict';
   const SP = window.SP;
-  (SP.selftests = SP.selftests || []).push(function (t) {
+  (SP.selftests = SP.selftests || []).push(function blatt(t) {
     const ok = t.ok, tap = t.tap, UI = SP.ui, A = UI.actions, keep = SP.exportSave(), q = function (x) { return document.querySelector(x); };
     const css = [].map.call(document.styleSheets, function (b) { return [].map.call(b.cssRules, function (r) { return r.cssText; }).join('\n'); }).join('\n');
     const setz = function (key) {

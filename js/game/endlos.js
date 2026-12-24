@@ -49,7 +49,7 @@
   /* Leben nach der Gefahr; seine Münzen sind der Abschlussanteil der Etappe (sonst ein fester Betrag seiner Mission). */
   sys.endlosBoss = function (e) {
     const E = G.S.endlos;
-    if (E.bossHp > 0) e.hp = e.maxhp = E.bossHp;
+    if (E.bossHp > 0) e.hp = e.maxhp = Math.round(E.bossHp * (e.def.mitSchild || 1));   // sein Schild kommt dazu
     e.def = Object.assign({}, e.def, { credits: E.bossCr });
   };
 
