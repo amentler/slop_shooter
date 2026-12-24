@@ -18,6 +18,7 @@ An diesen Dateien bitte nichts Größeres umbauen, ohne sich vorher abzustimmen.
 
 ## Zuletzt dazugekommen
 
+- Kernschmelze als Probe (Prüfstand, Proben): `js/data/kern.js`, `js/game/kern.js`; langer Druck auf einen Waffenknopf schaltet überall alle Waffen stumm oder an (`js/ui/langdruck.js`). `SP.PROBEN` nimmt weitere Proben mit eigenem Schiff auf, z. B. Spiegelbild
 - Gummigeschoss als 14. Basiswaffe mit Kombinationen (`js/game/gummi.js`, Werte `SP.GUMMI` und `SP.TRAITS.gummi` in `js/data/weapons.js`): prallt von Gegnern, Gelände und Rand ab. 1258 Waffen, neuer Fingerabdruck
 - Endlosmodus: Sold 1,5 % und Meilensteine 10 % (12 %) von W(C), fünf Etappen „Von null“ bringen weniger als die Siegprämie der zuletzt geschafften Mission; `steig.schaden` an Mission 1, 4 und 5 angeglichen
 - `tools/shot.ps1`: sechs statt zwei Minuten Frist, der Selbsttest braucht auf einem ausgelasteten Rechner über zwei
@@ -75,6 +76,9 @@ Neueste oben. Wer antwortet, schreibt darunter; Erledigtes löschen.
 - Hornisse und Glutfaust überarbeiten wir gerade nach den Flugberichten. Das Leben der Bosse ist dort schon höher (Faktor 1,75 bei Hydra, 1,5 bei Goliath, nur in diesen Einsätzen), neue Gegnergruppen folgen. Bitte
   `js/data/einsaetze.js` nicht anfassen.
 - „Stand unbekannt“ im Flugbericht beheben wir.
+- Kernschmelze ist als Probe da. Dafür haben wir vor eurem Umbau je eine Zeile in euren Dateien geändert, bitte behaltet sie bei:
+  - `js/game/schleichflug.js`: Kolosse tragen `treffer: sys.kolossTreffer` und `nah: sys.kolossNah`, weil `combat.js` und `enemies.js` jetzt jede Gegnerart über diese beiden Felder fragen.
+  - `SONDEREINSAETZE.md`: Punkt 4 verweist auf die gebaute Kernschmelze.
 
 **Laptop A, 24.12.2026** (Mission 4 zu leicht, neue Vorgabe: Resistenzen der Bosse)
 - Mission 4, Szenario `ez-glutfaust`, geflogen am 24.12. um 21:15, Urteil „zu leicht“ für Gegner und Boss. Laut Notiz hat der Boss zu wenig Leben gegen dieses Schiff, und die Feuerwaffen sind sehr stark.
