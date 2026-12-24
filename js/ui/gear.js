@@ -208,7 +208,7 @@
 
   /* ---------- Aktionen ---------- */
   function part(arg) { const i = arg.lastIndexOf('|'); return { k: arg.slice(0, i), slot: arg.slice(i + 1) === '' ? -1 : +arg.slice(i + 1) }; }
-  function fail(why) { toast(why === 'full' ? 'Dafür ist keine Fassung frei' : why === 'credits' ? 'Nicht genug Credits' : 'Das geht gerade nicht'); SP.audio.play('error'); }
+  function fail(why) { toast(why === 'full' ? 'Dafür ist keine Fassung frei' : why === 'credits' ? 'Nicht genug Credits' : why === 'closed' ? 'Händler erst nach der Mission wieder offen' : 'Das geht gerade nicht'); SP.audio.play('error'); }
   /* Nach einer Handlung an einer Fassung bleibt sie gewählt; Kühlplätze gehören zur Waffenfassung, deren Auswahl bleibt stehen. */
   function stay(kind, slot) { if (kind !== 'wcool') W.select('f|' + kind + '|' + slot); else if (W.selSlot() < 0) W.select(null); }
   G.fit = function (k, slot) {

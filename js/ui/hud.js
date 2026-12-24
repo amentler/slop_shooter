@@ -58,9 +58,10 @@
       wbs[i].style.setProperty('--k', Math.max(0, Math.min(1, 1 - w.fireT * w.rate)).toFixed(3));
       wbs[i].classList.toggle('ready', !!w.ready && !p.overheat);
     }
-    if (S.boss) {
-      setz('boss', S.boss.def.name, function (v) { H_.boss.style.display = 'block'; H_.bossname.textContent = v; });
-      breite('bossbar', Math.max(0, 100 * S.boss.hp / S.boss.maxhp));
+    const B = S.boss || S.guard;   // Boss oder Wächter am Ende einer Etappe
+    if (B) {
+      setz('boss', B.def.name, function (v) { H_.boss.style.display = 'block'; H_.bossname.textContent = v; });
+      breite('bossbar', Math.max(0, 100 * B.hp / B.maxhp));
     } else setz('boss', '', function () { H_.boss.style.display = 'none'; });
   }
 

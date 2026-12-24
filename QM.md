@@ -322,6 +322,7 @@ Verwendete Aufrufe für `qm_ui.js`:
 | Modus | Abfrage |
 |---|---|
 | `werk` | `?m=werk` |
+| `etappen` | `?m=etappen` |
 | `werk2` | `?m=werk2&credits=5000&ups=5&view=werkstatt&mods=gewehr,gewehr,laser,gewehr,kanone,blase` |
 | `hangar` | `?m=hangar&credits=9999999&view=hangar` |
 | `save` | `?m=save&credits=1234&view=spielstand` |
