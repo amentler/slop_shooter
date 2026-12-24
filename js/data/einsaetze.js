@@ -6,7 +6,8 @@
      waffen, kuehler, geraete, attr – wie in js/data/szenarien.js; die erste Waffe sitzt in der Hauptfassung. Was der Spieler noch nicht entdeckt
                 hat, bleibt es auch.
      m        – Mission ab 0: ihre Welt, die Bewaffnung ihrer Gegner und ihre Musik
-     karte    – wie eine Mission in SP.LEVELS mit nur einer Etappe (Wellen: js/data/levels.js) */
+     karte    – wie eine Mission in SP.LEVELS mit nur einer Etappe (Wellen: js/data/levels.js). Nur hier:
+                bossHp = Faktor auf das Leben des Bosses, tempo = Faktor auf das Flugtempo der Gegner */
 (function () {
   'use strict';
   const SP = window.SP;
@@ -26,7 +27,7 @@
       }),
       waffen: ['gewehr_laser_lader:4:1:1', 'blase_flamme_lader:4:1:1', 'lader_stoss:4:1:1', 'kanone_lader:4:1:1', 'drohne_lader_blitz:4:1:1'], kuehler: 1, geraete: ['energie:3', 'energie:2', 'kapgen:2'], attr: 4, m: 2,
       karte: {
-        name: 'Fünf Schuss', boss: 'leviathan', hpMul: 3.4, dmgMul: 4.2, bossDmg: 0.6, druck: null, terrain: [],
+        name: 'Fünf Schuss', boss: 'leviathan', bossHp: 1.45, hpMul: 3.4, dmgMul: 4.2, bossDmg: 0.6, druck: null, terrain: [],
         waves: [
           /* Linien für den Donnerkeil */
           [1, 'drone', 7, 0.3, 0.3], [4, 'drone', 7, 0.3, 0.7], [8, 'jaeger', 6, 0.36, 0.5],
@@ -52,11 +53,11 @@
       }),
       waffen: ['blase_flamme_drohne:5:1:1', 'kanone_drohne_blitz:5:1:1', 'streu_welle_drohne:5:1:1', 'kanone_drohne_lader:5:1:1', 'drohne_eis:5:1:1'], kuehler: 1, geraete: ['energie:3', 'energie:3'], attr: 3, m: 4,
       karte: {
-        name: 'Der Schwarm', boss: 'hydra', hpMul: 3.2, dmgMul: 6.2, bossDmg: 0.6, druck: { every: 5, boss: 5, art: ['jagd', 'flanke'] }, terrain: [],
+        name: 'Der Schwarm', boss: 'hydra', bossHp: 1.75, tempo: 1.25, hpMul: 3.2, dmgMul: 6.6, bossDmg: 0.6, druck: { every: 5, boss: 5, art: ['jagd', 'flanke'] }, terrain: [],
         waves: [
-          [1, 'drone', 14, 0.18, 's'], [5, 'kamikaze', 8, 0.25, 'r'], [9, 'querlaeufer', 6, 0.4, 'v'], [13, 'jaeger', 10, 0.24, 'r'], [18, 'brutschiff', 1, 0, 0.5], [22, 'kamikaze', 12, 0.2, 's'],
-          [27, 'schuetze', 5, 0.4, 's'], [32, 'drone', 22, 0.1, 'r'], [37, 'querlaeufer', 8, 0.35, 'v'], [42, 'spalter', 6, 0.4, 'r'], [47, 'brutschiff', 2, 1, 'v'], [52, 'kamikaze', 16, 0.16, 'r'],
-          [58, 'jaeger', 14, 0.18, 'z'], [63, 'schuetze', 7, 0.3, 's'], [68, 'drone', 26, 0.09, 'r'], [73, 'querlaeufer', 10, 0.3, 'v'], [78, 'stachel', 6, 0.4, 'r'], [82, 'kamikaze', 18, 0.14, 'r']
+          [1, 'drone', 18, 0.14, 's'], [4, 'kamikaze', 11, 0.18, 'r'], [8, 'querlaeufer', 9, 0.3, 'v'], [12, 'jaeger', 14, 0.18, 'r'], [17, 'brutschiff', 1, 0, 0.5], [18, 'querlaeufer', 6, 0.4, 'v'], [22, 'kamikaze', 16, 0.15, 's'],
+          [27, 'schuetze', 7, 0.3, 's'], [31, 'drone', 28, 0.08, 'r'], [36, 'querlaeufer', 12, 0.25, 'v'], [41, 'spalter', 8, 0.3, 'r'], [46, 'brutschiff', 2, 1, 'v'], [48, 'jaeger', 10, 0.2, 's'], [52, 'kamikaze', 21, 0.12, 'r'],
+          [57, 'jaeger', 18, 0.14, 'z'], [62, 'schuetze', 9, 0.25, 's'], [67, 'drone', 32, 0.07, 'r'], [72, 'querlaeufer', 14, 0.22, 'v'], [77, 'stachel', 8, 0.3, 'r'], [81, 'kamikaze', 24, 0.1, 'r']
         ]
       }
     },
@@ -71,7 +72,7 @@
       }),
       waffen: ['drachenfaecher:4:1:1', 'eis_stoss:4:1:1', 'kanone_stoss:4:1:1', 'flamme_lader:4:1:1'], kuehler: 1, geraete: ['energie:3', 'energie:3', 'panzer:3', 'panzer:3', 'kapgen:3'], attr: 4, m: 3,
       karte: {
-        name: 'Auf Armlänge', boss: 'goliath', hpMul: 3.6, dmgMul: 9.2, bossDmg: 0.8, druck: { every: 6, boss: 6, art: ['jagd', 'flanke'] },
+        name: 'Auf Armlänge', boss: 'goliath', bossHp: 1.5, hpMul: 3.6, dmgMul: 9.6, bossDmg: 0.8, druck: { every: 6, boss: 6, art: ['jagd', 'flanke'] },
         terrain: [{ kind: 'meteore', t: 40, dur: 14, every: 1.1, size: [14, 30], fest: 0.2, speed: [55, 85] }],
         waves: [
           [1, 'drone', 12, 0.2, 's'], [5, 'kamikaze', 10, 0.2, 'r'], [10, 'jaeger', 8, 0.28, 'z'], [15, 'panzer', 2, 0.8, 'v'], [19, 'kamikaze', 12, 0.18, 's'], [24, 'spalter', 5, 0.4, 'r'],
