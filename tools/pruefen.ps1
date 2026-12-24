@@ -62,6 +62,7 @@ $liste = @(
   @("hangar",           "?view=hangar&credits=9999", "900,1400", "ansicht", ""),
   @("werkstatt",        "?view=werkstatt&mods=laser,streu:2,welle_drohne&ups=3&credits=5000&sel=w%7Claser:1", "900,1400", "ansicht", ""),
   @("kampagne",         "?view=kampagne", "520,900", "ansicht", ""),
+  @("kampagne-2",       "?kampagne=2&view=kampagne&done=11", "520,900", "ansicht", ""),
   @("spielstand",       "?view=spielstand", "520,900", "ansicht", ""),
   @("startseite",       "", "520,900", "ansicht", "")
 )

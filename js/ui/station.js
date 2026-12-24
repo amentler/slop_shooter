@@ -9,7 +9,7 @@
   /* Stand der laufenden Mission: { i, L, st, all }; null, wenn keine zwischen zwei Etappen steht */
   function run() {
     const i = SP.runLive(); if (i < 0) return null;
-    const L = SP.LEVELS[i]; return { i: i, L: L, st: SP.save.run.at[L.id].st, all: SP.stagesOf(L) };
+    const L = SP.missionVon(i); return { i: i, L: L, st: SP.save.run.at[L.id].st, all: SP.stagesOf(L) };
   }
   /* Etappenpunkte: geschafft | die nächste | noch offen */
   function dots(n, st) {
@@ -36,7 +36,7 @@
         '<span class="st-node ' + (i < r.st ? 'ok' : i === r.st ? 'on' : '') + '"><i>' + (i < r.st ? '✓' : i + 1) + '</i><small>' + s.name + '</small></span>';
     });
     return '<div class="station" style="--tint:' + esc(r.L.tint) + '"><div class="st-body">' + UI.hitze.karte() +
-      '<p class="st-mission">Mission ' + (r.i + 1) + ' · ' + r.L.name + '</p><h3 class="st-h">Etappe ' + r.st + ' geschafft</h3><div class="st-way">' + way + '</div>' +
+      '<p class="st-mission">' + UI.missionTitel(r.i) + ' · ' + r.L.name + '</p><h3 class="st-h">Etappe ' + r.st + ' geschafft</h3><div class="st-way">' + way + '</div>' +
       '<div class="card st-safe"><h3>Gesichert</h3>' + (rep ? '<p>' + cr(rep.earned) + ' eingesammelt' + (rep.reward ? ' · ' + cr(rep.reward) + ' Prämie' : '') + '</p>' + foundHtml(rep.found) : '<p>Alle Credits und Funde gehören dir.</p>') + '</div>' +
       '<div class="card st-next"><h3>Etappe ' + (r.st + 1) + ' von ' + n + ' · ' + next.name + '</h3><p>' + (end ? 'Endboss: ' : 'Wächter: ') + '<b>' + foe + '</b></p>' +
       '<p class="dim">Wirst du zerstört, geht es wieder ab hier los.</p></div>' + H.rawWarn() + '</div>' +
@@ -57,7 +57,7 @@
   /* ---------- Hinweise in den anderen Ansichten ---------- */
   /* Startknopf im Dock der Werkstatt: der Einsatz geht vor, sonst die nächste offene Mission (ab ihrem Wegpunkt) */
   UI.goButton = function () {
-    const r = run(), i = r ? r.i : Math.min(SP.save.unlocked, SP.LEVELS.length) - 1, st = SP.runStage(i);
+    const r = run(), i = r ? r.i : SP.naechste(), st = SP.runStage(i);
     return '<button class="dock-go" data-act="start" data-arg="' + i + '">' + (st ? '<small>' + (r ? 'Weiter' : 'Mission ' + (i + 1)) + '</small>Etappe ' + (st + 1) : 'Mission ' + (i + 1)) + ' ▸' + (H.rawWarn() ? '<small class="nurroh">schießt nicht</small>' : '') + '</button>';
   };
   /* Hinweis im Reiter „Händler", solange er zu ist; '' = offen */
