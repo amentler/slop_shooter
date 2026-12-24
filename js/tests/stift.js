@@ -50,8 +50,8 @@
     }
   };
   const fehl = [];
-  function leer(level) {   // Flug ohne Wellen, unverwundbar
-    SP.game.start(level); const D = SP.game.dev(), S = D.S;
+  function leer(level) {   // letzte Etappe (dort kommt der Boss), Flug ohne Wellen, unverwundbar
+    SP.game.start(level, level === 'test' ? 0 : SP.stagesOf(SP.LEVELS[level]).length - 1); const D = SP.game.dev(), S = D.S;
     S.queue.length = 0; S.qi = 0; S.terQ = []; S.dropT = S.smallT = 1e9; S.bossSpawned = true; return D;
   }
   SP.stiftProbe = function (teil) {
