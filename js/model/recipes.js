@@ -326,6 +326,6 @@
   SP.sellValue = function (k) {
     const p = SP.parseKey(k);
     if (!p) return 0;
-    return SP.roundPrice(SP.SELL * (M[p.id].einzel ? SP.SIG.verkauf : 1) * SP.baseCost(p.id) * Math.pow(2, p.lvl - 1));
+    return SP.roundPrice(SP.SELL * (has(SP.SIG.verkauf, p.id) ? SP.SIG.verkauf[p.id] : 1) * SP.baseCost(p.id) * Math.pow(2, p.lvl - 1));
   };
 })();

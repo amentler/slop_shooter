@@ -37,9 +37,10 @@
 
   /* Beute und Angriff. wieder = Anteil bei Wiederholungen; erst, alle = Sekunden bis zum ersten und zwischen zwei Angriffen;
      warn = Ankündigung, nach = Ankündigung von Nachschlägen (Bögen, Ringe), ab Mission spaet.ab (Index) länger;
-     verkauf = Anteil des üblichen Verkaufswerts für Waffen, die es nur beim Boss gibt (einzel);
+     verkauf = Anteil des üblichen Verkaufswerts je Waffe (ohne Eintrag 1), so bemessen, dass sie höchstens etwa die Hälfte der
+     Missionsprämie bringt;
      bogen, ring = Schaden eines Blitzbogens und eines Rings vor dem Schadensfaktor der Mission. */
-  SP.SIG = { wieder: 0.25, verkauf: 0.3, erst: 5, alle: 13, warn: 1.1, nach: 0.65, spaet: { ab: 6, nach: 0.95 }, bogen: 12, ring: 14 };
+  SP.SIG = { wieder: 0.25, verkauf: { blase_welle_drohne_blitz: 0.7, welle_strahl_blitz_stoss: 0.5, blase_flamme_drohne_stoss: 0.8, schwarzesonne: 0.3, kaleidoskop: 0.3, zwillingsgestirn: 0.3, fenrisrudel: 0.12, stundenschlag: 0.19 }, erst: 5, alle: 13, warn: 1.1, nach: 0.65, spaet: { ab: 6, nach: 0.95 }, bogen: 12, ring: 14 };
 
   Object.keys(SP.SIGNATUR).forEach(function (b) {
     const q = SP.SIGNATUR[b], id = q.key.split(':')[0];

@@ -42,6 +42,20 @@
     ok('Y Beute: beim ersten Sieg sicher und in der höchsten Stufe der Mission, danach bei etwa einem Viertel, ohne Ausbau, nie über der erlaubten Stufe', gut);
     ok('Y Abfarmen lohnt nicht: Der mittlere Verkaufswert der Bossbeute liegt unter der Prämie der Mission oder unter dem der zwei Bosswaffen von früher (' + geld.map(function (g) { return Math.round(100 * g[1] / g[2]); }).join(', ') + ' %; früher ' + geld.map(function (g) { return Math.round(100 * g[3] / g[2]); }).join(', ') + ' %)', geld.every(function (g) { return g[1] < g[2] || g[1] < g[3]; }));
 
+    /* Verkauf einzeln: [Boss, Signaturwaffe, Prämie, teuerste andere Bosswaffe, die zwei teuersten zusammen], je in höchster Stufe */
+    const preis = LV.map(function (L, i) {
+      const top = function (k) { const p = SP.parseKey(k); return SP.sellValue(p.id + ':' + Math.min(p.lvl, SP.dropMaxLvl(i + 1))); }, r = SP.ARMS.boss[L.boss].slice(1).map(top).sort(function (a, b) { return b - a; });
+      return [L.boss, top(Q[L.boss].key), L.reward, r[0], r[0] + (r[1] || 0)];
+    });
+    ok('Y Verkauf: jede Signaturwaffe bringt höchstens etwa die Hälfte der Prämie (' + preis.map(function (p) { return p.join('/'); }).join(', ') + ')', preis.every(function (p) { return p[1] > 0 && p[1] <= 0.56 * p[2]; }));
+    SP.resetSave(); SP.save.inv[ids[8] + ':9:2:1'] = 1; const u0 = SP.save.ups.rate, k0 = SP.save.ups.crit, c0 = SP.save.credits, v = SP.act.sell(ids[8] + ':9:2:1', 1);
+    ok('Y Verkauf erstattet eingebaute Upgrades', v.ok && SP.save.ups.rate === u0 + 2 && SP.save.ups.crit === k0 + 1 && SP.save.credits - c0 === preis[8][1]);
+
+    /* Laser und Flammenwerfer: ohne Händlerrezept ab Mission 2 an der Werkbank */
+    SP.resetSave(); SP.save.completed[LV[0].id] = true; SP.save.unlocked = 2; SP.save.credits = 2500;
+    ['strahl', 'licht', 'flamme'].forEach(function (b) { SP.act.buyWeapon(b); }); const la = SP.act.research('strahl', 'licht'), fl = SP.act.research('strahl', 'flamme');
+    ok('Y Laser und Flammenwerfer lassen sich nach Mission 1 erforschen, ihre Bausteine kosten zusammen 2 500', la.id === 'laser' && la.fresh && fl.id === 'flammenwerfer' && fl.fresh && ['strahl', 'licht', 'flamme'].every(function (b) { return M[b].unlock <= 1 && M[b].price > 0; }));
+
     /* Spielstand */
     SP.importSave(JSON.stringify({ v: 4, eco: 9, arch: 1, fass: 1, credits: 5, unlocked: 3, completed: { [LV[0].id]: true, [LV[1].id]: true }, inv: { 'blase:1': 1 }, slots: ['blase:1'], offer: ['photon', 'flak', 'prisma'] }));
     const alt = SP.bossStand(LV[0].boss) === 1 && SP.bossStand(LV[2].boss) === 0 && SP.signaturBeute(LV[0].boss, 1).sig, ang = SP.save.offer.slice();
