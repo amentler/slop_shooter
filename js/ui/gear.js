@@ -108,7 +108,7 @@
   function usable(kind) { return kind === 'wcool' || Object.keys(SP.save.ships).some(function (id) { return SP.SHIPS[id][SP.EQ_SLOT[kind]] > 0; }); }
   G.shop = function () {
     const sel = W.sel();
-    return '<h4>Geräte</h4><div class="inv gears">' + Object.keys(SP.ITEMS).map(function (id) {
+    return '<div class="inv gears">' + Object.keys(SP.ITEMS).map(function (id) {
       const d = SP.ITEMS[id], can = usable(d.art);
       return '<button class="tile shop gear' + (can ? '' : ' none') + (sel === 'k|' + id ? ' sel' : '') + '" style="--tint:' + d.color + '" data-act="selK" data-arg="' + id + '" data-sel="k|' + id + '" title="' + esc(d.desc) + '">' +
         icon(d) + tname(d.name) + '<span class="t-price">' + (can ? cr(SP.itemPrice(id)) : 'keine Fassung') + '</span></button>';
