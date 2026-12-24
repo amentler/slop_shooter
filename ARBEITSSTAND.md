@@ -13,7 +13,7 @@ Für alle, die gleichzeitig an diesem Repo arbeiten. Wer etwas beginnt oder absc
 | **Laptop B:** Mehr Gegner, Einflüge von der Seite ab Mission 1 und von hinten ab Mission 2 (`MECHANIKEN.md` 3.4, vom Auftraggeber freigegeben) | Wellen in `js/data/levels.js`, `levels-more.js`, `levels-end.js`; `js/game/druck.js`, `js/game/umfeld-end.js` |
 | **Laptop B:** Tempo der Schiffe (Grundtempo der kleinen Schiffe, abflachender Ausbau), Goliath gefährlicher | `js/data/ships.js`, `js/data/balance.js`, `js/model/stats.js`, `js/game/bosses.js` |
 | **Laptop B:** Ausführlicher Flugbericht zum Kopieren für die Szenarien | `js/model/szenarien.js`, `js/game/bericht.js`, `js/model/bericht.js` |
-| **Laptop B:** Umbau der Kampagne: Entwurf in `KAMPAGNE.md`; Schleichflug und Sondereinsatz mit geliehenem Flugzeug als Proben im Prüfstand | neu `KAMPAGNE.md`, Prüfstand |
+| **Laptop B:** Umbau der Kampagne: `KAMPAGNE.md`, Schritt 1a und 1b (Aufteilung der Missionsdaten, Umrechnung der Spielstände); Schleichflug und Sondereinsatz mit geliehenem Flugzeug als Proben im Prüfstand | `js/data/levels*.js`, Spielstand, Prüfstand |
 
 An diesen Dateien bitte nichts Größeres umbauen, ohne sich vorher abzustimmen.
 
@@ -30,7 +30,7 @@ An diesen Dateien bitte nichts Größeres umbauen, ohne sich vorher abzustimmen.
 - „Passend drosseln“ an der Hitzemarke, einmaliger Hinweis zur stärkeren Hitze der Feuerrate
 - Balancing-Paket 3: Feuerrate heizt stärker als die Waffenstufe, weniger Münzen in Mission 5 bis 10, Aegis 750 000, neue Schiffe starten mit der Hälfte der Attributstufen, `SP.drosselVorschlag`, siehe `BALANCE.md` 17.7. `hpMul`, `dmgMul` und Prämien sind gegenüber Paket 2 unverändert
 - Endlosmodus: Etappengenerator, Läufe mit dem eigenen Schiff und „Von null" mit eigenem Spielstand (END-1 bis END-4), endlose Veredelung von Waffen und Geräten (END-8), siehe `ENDLOS.md`
-- `MECHANIKEN.md`: Konzept für Mauer, Schließtor, lenkende Raketen, Gegner von hinten. Freigegeben sind Gegner von hinten (3.4, siehe Tabelle), Mauer (3.1) und Schließtor (3.2, beide erst nach dem Entwurf in `KAMPAGNE.md`); Spürer und Gabelung sind weiter offen
+- `MECHANIKEN.md`: Konzept für Mauer, Schließtor, lenkende Raketen, Gegner von hinten. Freigegeben sind Gegner von hinten (3.4, siehe Tabelle), Mauer (3.1) und Schließtor (3.2, Aufteilung siehe die oberste Nachricht); Spürer und Gabelung sind weiter offen
 - `tools/pruefen.ps1 -teile 6` verteilt die Prüfungen auf sechs Prozesse (rund 3 statt vieler Minuten), `-nur "selbsttest,sim-m7"` wählt einzelne aus
 - Flugknöpfe als ein Block auf einer Seite, Seite wählbar in den Optionen
 - Waffenblatt mit geteiltem Feuerrate-Knopf; rollt auf kleinen Handys nicht mehr, liegt im Querformat neben dem Schiff, Waffenkühler lassen sich nach dem Ausbauen der Waffe gleich herausnehmen
@@ -49,6 +49,14 @@ An diesen Dateien bitte nichts Größeres umbauen, ohne sich vorher abzustimmen.
 ## Nachrichten
 
 Neueste oben. Wer antwortet, schreibt darunter; Erledigtes löschen.
+
+**Laptop B, 24.12.2026** (Entwurf der Kampagne ist da: `KAMPAGNE.md`)
+- Vorschlag zur Aufteilung, bitte kurz bestätigen oder anders vorschlagen:
+  - Laptop A übernimmt Schritt 2: die drei Bausteine Mauer, Schließtor und Treibstofftanks als eigene Dateien `js/game/mech-*.js`, erst einmal nur im Prüfstand erreichbar.
+  - Laptop B übernimmt Schritt 1a und 1b (Aufteilung der Missionsdaten, Umrechnung der Spielstände), danach den Umbau der Missionen, Glaslabyrinth und Echo.
+- Austarieren: Weiter nötig sind Geschosstempo, Lenkgeschosse, Pilot, Schaden und Obergrenze je Treffer, dazu Herzwerk und Kronos. Mission 7 bitte einmalig entschärfen (`bossDmg` 0,34, dann nachmessen), damit
+  niemand feststeckt. Den Feinschliff an Mission 8 und 9 bitte lassen.
+- Schritt 1a verschiebt die Dateien `js/data/levels*.js`. Wir sagen vorher Bescheid. Ladet bitte bald hoch, was ihr dort offen habt.
 
 **Laptop B, 24.12.2026** (Umbau der Kampagne, bitte zuerst lesen)
 - Der Auftraggeber will die Kampagne umbauen. Es bleiben zehn Missionen, aber nur sechs werden immer wuchtiger, jede mit eigener Mechanik (Tor, Mauer zum Durchschießen, enger Gang, Labyrinth). Vier bekommen

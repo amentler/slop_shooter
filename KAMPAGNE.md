@@ -149,6 +149,8 @@ Vor der Umstellung prüfen: Export mit 0 bis 10 geschafften Missionen, mitten in
 
 ## 7. Offene Punkte für den Auftraggeber
 
+Alle drei gelten nach der Empfehlung als entschieden, bis der Auftraggeber etwas anderes sagt.
+
 1. **Dürfen Labyrinth und Echo etwas leichter zu schaffen sein als die Ausbaumissionen daneben?** Empfehlung: ja, sie sollen Abwechslung bringen; 8 und 10 bleiben hart.
 2. **Zusatzeinsätze erst nach dem Ende oder schon unterwegs?** Empfehlung: nach dem Ende. Unterwegs brächten sie über 2 Mio zusätzlich, und die Aegis wäre wieder zu früh ausgebaut.
 3. **Darf man den Schleichflug nach drei Niederlagen überspringen?** Empfehlung: ja. Er bleibt offen, und niemand verliert die Lust an einem Rätsel.
