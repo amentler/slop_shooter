@@ -47,10 +47,16 @@ Bis der Bauplan (Abschnitt 1) kommt, gilt `js/model/catalog.js`:
   zählt einmal (Railgun + Splitterlauf = Prismen-Railgun). Licht wirkt überall als Laser, Feuer überall als Flammenwerfer, der Energiestrahl geht in beiden auf.
   Rohstoffe nehmen auch Formgeber und alles Gebaute an (`SP.TRAITS.stoff`: Frost-, Blitz-). Es bleiben vier Gründe für ein Nein (dazu die Ausnahme beim Tiefenecho, oben): beide Waffen enthalten schon alles
   gemeinsam (nichts Neues) · Feuer gegen Eis · zwei Rohstoffe allein · mehr als vier Zutaten (mit Suchdrohnen fünf, bei den Signaturwaffen genau ihr Satz).
-- **Fünfer** (`SP.fuenfer()`, 205 Stück): Jede Waffe aus vier Basiswaffen, die Geschosse schießt (Formen `bullet`, `orb`), nimmt Suchdrohnen als fünften Baustein, auch
+- **Fünfer** (`SP.fuenfer()`, 304 Stück): Jede Waffe aus vier Basiswaffen, die Geschosse schießt (Formen `bullet`, `orb`), nimmt Suchdrohnen als fünften Baustein, auch
   wenn sie schon drin sind und ein anderer als fünfter kommt. Das Profil bleibt samt Aufladen und Fächer, dazu kommt die Zielsuche; der Schaden sinkt auf 77 %
   (`drohne.dmg` × `vierer.such`), nie unter die stärkste suchende Waffe aus vieren der Bausteine. Strahlen, Flammen und Fronten bleiben bei vier. Beim Laden entstehen nur
   Kennung und Maske, die Waffe erst beim ersten Zugriff. `Object.keys(SP.MODULES)` nennt sie deshalb nie: Wer alle Kennungen braucht, nimmt `SP.weaponIds()`.
+- **Gummigeschoss** (`gummi`, Formgeber, Werte `SP.GUMMI` und `SP.TRAITS.gummi`, Programm `js/game/gummi.js`): Geschosse prallen vom seitlichen und oberen Bildrand, vom
+  Gelände und von Gegnern ab, nach unten hinaus sind sie weg. Erst Durchschlag, dann Abprall. Vom Gegner geht es zum nächsten in 260 Einheiten, sonst gespiegelt weiter.
+  Je Abprall bleiben 75 % Schaden, derselbe Gegner bekommt vom selben Schuss nur noch 30 % davon (sonst pendelte er zwischen Boss und Rand). Allein 2 Abpraller, alle drei
+  Waffenstufen einer mehr, Deckel 6 (Strahl und Flamme 3, Stoßwelle 2); ab 130 eigenen Geschossen im Bild prallt ein neues nur noch einmal ab. Strahlen und Railgun
+  knicken ab und treffen jeden Gegner je Bild höchstens einmal, die Stoßwelle läuft als Echo ohne Rückstoß zurück, Flammen springen über, wenn ein nächstes Ziel da ist.
+  Mit Elektro lähmt jeder Treffer, der Blitz springt über und das Geschoss prallt weiter, in jeder Fusion mit beiden.
 - Reihenfolge der Regeln: Kern (Hand-Fusion oder Rohstoff + Träger), dann Formgeber `SP.TRAITS.formen`, dann Welle und Zielsuche, zuletzt
   Aufladen (Superwaffe der übrigen Zutaten).
 - **Stoßwelle** (`stoss`, Form `front`, Werte `SP.STOSS`, Programm `js/game/fronts.js`, Zeichnung `js/gfx/fronts.js`): vierter Träger. Eine Bogenfront läuft von
@@ -93,7 +99,7 @@ Bis der Bauplan (Abschnitt 1) kommt, gilt `js/model/catalog.js`:
 - Je Salve fliegen höchstens `SP.SALVE.draw` Geschosse oder Strahlen; ein Bündel (`b.n`) steht für mehrere Schüsse. Rundum-Salven behalten die Zahl
   von Stufe 1. Nahe Explosionen derselben Waffe werden als eine gezeichnet.
 - Eigenschaften (BAU-0, gebaut): Daten `js/data/traits.js`, Auskunft `js/model/traits.js` (`SP.traitsOf`, `SP.traitDiff`, `SP.twins`), Anzeige
-  `js/ui/traits.js`. Gebaut sind 17 Eigenschaften, darunter „Lähmen“, „Dauerstrahl“, „Druckwelle“ und „Blenden“; die Schwellen stehen dort und gehen den Tabellen in 2.6 und BAU-0 vor.
+  `js/ui/traits.js`. Gebaut sind 18 Eigenschaften, darunter „Abprallen“, „Lähmen“, „Dauerstrahl“, „Druckwelle“ und „Blenden“; die Schwellen stehen dort und gehen den Tabellen in 2.6 und BAU-0 vor.
 - Zwillinge: Unter den Rezepten der Liste liegen bei gleichem Träger (aufladend zählt als eigener) mindestens zwei Punkte Abstand, bei Vierern
   mindestens einer; der Selbsttest prüft das. Regeln dahinter: Such + Scharfschütze teilt Strahl und Flamme in zwei; Super-Breitband sind drei
   Strahlen; Super-Schnellfeuer mit Streulauf feuert zwei Ringe; der Energiestrahl endet auch aufgeladen am ersten Ziel. Einzelwerte: `SP.EIGENHEIT`.
@@ -264,7 +270,7 @@ Mischstoffe ersetzen ihre beiden Stoffe, stehen auf dem Rang des höheren und **
 | Dampf (doppeltes Feuer + Eis) | Wolke 2 | Blenden 1, Nässe 1, Größe 1, Explosion 1, Splitter 1 | Brand und Kälte |
 
 Kommt zu Wasser oder Dampf Licht oder Blitz hinzu, bleibt das zuvor mögliche Gemisch als Spur erhalten: mit Licht Abprallen 1, mit
-Blitz Schmelzen 1. So verliert Prallkugel + Flammenwerfer das Abprallen nicht.
+Blitz Schmelzen 1. So verliert Prallkugel + Flammenwerfer das Abprallen nicht. (Gebaut ist das Abprallen als eigener Formgeber Gummigeschoss, nicht als Mischstoff.)
 
 Steckt ein gemischter Stoff doppelt darin, bringt der Überschuss seine Doppelungspunkte: doppeltes Eis + Feuer ist kaltes
 Wasser (Nässe 2, Kälte 1). Ausnahme Dampf: Das zweite Feuer ist dort verbraucht.
@@ -331,7 +337,7 @@ Jede Eigenschaft hat Stärke 0–3. Jede Stufe davon muss im Flug sichtbar sein.
 | | **Explosion** (`expl`): Radius | 30 | 50 | 75 |
 | | **Splitter** (`split`): beim Einschlag, zusammen Anteil des Treffers | 4 / 20 % | 8 / 30 % | 12 / 40 % |
 | | **Kettenblitz** (`kette`): Sprünge zu je 60 %, Umkreis | 1 / 90 | 2 / 110 | 4 / 140 |
-| | **Abprallen** (`prall`): an Rand, Gelände, Gegner, je −25 %; Strahlen brechen | 1 | 2 | 4 |
+| | **Abprallen** (`prall`): an Rand, Gelände, Gegner, je −25 %; Strahlen knicken ab, Stoßwellen kehren um (gebaut: `gummi`) | 1 | 2 | 4 |
 | | **Wolke** (`wolke`): bleibt am Einschlag, Dauer / Radius | 1,5 s / 30 | 2,5 s / 45 | 4 s / 65 |
 | Zustand | **Brand** (`brand`): Schaden je s über 3 s | 4 | 8 | 14 |
 | | **Kälte** (`kalt`): Tempo, friert ein | −15 %, nie | −30 %, 4. Treffer | −45 %, 2. Treffer |
