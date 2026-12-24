@@ -74,14 +74,18 @@
     if (m.form === 'beam') {
       m.burst = L.beam.burst; m.width = (m.width || 1) * L.beam.width; if (m.pierce) m.pierce = 99;   // der reine Energiestrahl endet auch aufgeladen am ersten Ziel
       if (has('streu') && !m.count) { n = L.beam.streu; m.arc = L.beam.arc; m.width /= 2; }
+      else if ((has('welle') || has('drohne')) && !m.count) { n = 2; m.arc = L.beam.arc / 2; m.width *= 0.7; }
     }
     else if (m.form === 'flame') {
-      n = n0 + L.flame.count; m.salvo = L.flame.salvo; m.size = (m.size || 1) * L.flame.size; m.range = (m.range || 1) * L.flame.range; m.arc = Math.max(m.arc || 0, L.flame.arc);
+      n = n0 + L.flame.count + (has('streu') ? 2 : 0); m.salvo = L.flame.salvo; m.size = (m.size || 1) * L.flame.size; m.range = (m.range || 1) * L.flame.range; m.arc = Math.max(m.arc || 0, L.flame.arc);
     } else if (has('streu')) {
       const ring = has('kanone') ? L.nova.zwei : L.nova.count;   // mit Schnellfeuer: zwei Ringe kurz nacheinander
       n = ring; m.arc = 2 * Math.PI * (n - 1) / n; m.pierce = (m.pierce || 0) + 2; if (has('kanone')) m.salvo = 2;
     }
-    else if (has('kanone')) { m.salvo = L.hail.salvo; m.jitter = (m.jitter || 0) + L.hail.jitter; }
+    else if (has('kanone')) {
+      m.salvo = L.hail.salvo; m.jitter = (m.jitter || 0) + L.hail.jitter;
+      if (n < 2 && (has('welle') || has('drohne'))) { n = 2; m.salvo /= 2; m.arc = 0.2; }
+    }
     else if (has('drohne')) { n = L.swarm.count; m.arc = L.swarm.arc; }
     else if (has('welle')) { n = L.front.count; m.arc = L.front.arc; }
     else { m.size = (m.size || 1) * L.single.size; m.pierce = (m.pierce || 0) + L.single.pierce; if (m.explode) m.explode = Math.round(m.explode * L.single.blast); }
@@ -122,6 +126,7 @@
       if (m.explode) m.explode = Math.round(m.explode * T.drohne.explode);
       const two = !steers && has('gewehr') && !m.count;   // zielt schon selbst: der Strahl teilt sich in zwei
       if (two) { m.count = 1; m.arc = T.drohne.zwei.arc; m.dmg *= T.drohne.zwei.dmg; m.heat = (m.heat || 1) * T.drohne.zwei.heat; m.width = (m.width || 1) * T.drohne.zwei.width; }
+      if (!two && m.form === 'beam' && has('gewehr')) { const n = 1 + m.count; m.count = n; m.dmg *= n / (n + 1); m.heat = (m.heat || 1) * n / (n + 1); }   // schon ein Fächer: ein Strahl mehr
       tips.push(two ? T.drohne.tipZwei : steers ? T.drohne.tip : T.drohne.tipAim);
     }
     const id = set.join('_'), first = NEW.filter(has)[0], pre = function (b) { return has(b) ? T[b].pre : ''; };

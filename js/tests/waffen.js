@@ -183,6 +183,12 @@
     const same = []; let ways = 0;
     Object.keys(M).forEach(function (id) { SP.fusionRoutes(id).forEach(function (r) { ways++; if (r.some(function (z) { const d = SP.traitDiff(z + ':1', id + ':1'); return !d.length && d.schuesse[1] <= d.schuesse[0]; })) same.push(r.join('+') + '=' + id); }); });
     ok('E jede der ' + ways + ' Fusionen kann gegenüber jeder ihrer Zutaten etwas Neues' + (same.length ? ': ' + same.slice(0, 4).join(', ') : ''), ways > 1000 && !same.length);
+    const lost = [];
+    Object.keys(M).forEach(function (id) { SP.fusionRoutes(id).forEach(function (r) { r.forEach(function (z) { SP.traitLost(z, id).forEach(function (t) { lost.push(z + '>' + id + ' ' + t); }); }); }); });
+    ok('E keine Fusion verliert eine Eigenschaft ihrer Zutaten' + (lost.length ? ': ' + lost.length + ', ' + lost.slice(0, 4).join(', ') : ''), !lost.length);
+    /* Geerbtes wirkt im Flug: Photonengeschoss explodiert, der Impulslauf durchschlägt */
+    const erbt = function (id) { SP.game.setTestMods([id]); SP.game.testLvl(1); SP.game.start('test'); const D = SP.game.dev(), w = D.S.weapons[0]; D.S.pb.length = 0; D.shoot(w); const b = D.S.pb[0]; const q = { ex: b.explode, p: b.pierce, r: b.r }; SP.game.stop(); SP.game.setTestMods([]); return q; };
+    ok('E geerbte Eigenschaften stecken im fliegenden Geschoss: Photonengeschoss explodiert, Super-Energieblase mit Schnellfeuer durchschlägt', erbt('photon').ex >= SP.ERBE.expl.explode && erbt('photon').p > 2 && SP.buildWeapon('kanone_blase_lader:1').pierce > 0);
     const df = SP.traitDiff(['blase:1', 'licht:1'], 'photon:1'), ds = SP.traitDiff(['streu:4', 'streu:4'], 'streu:5');
     ok('E Fusion nennt, was dazukommt: Photonengeschoss + Durchschlag ●●●; Streulauf 9 → 11 Schüsse', df.some(function (x) { return x.id === 'durch' && x.von === 0 && x.zu === 3; }) && ds.schuesse.join() === '9,11' && /9 → <b>11 Schüsse/.test(SP.ui.h.traitNews(['streu:4', 'streu:4'], 'streu:5')));
     ok('E Kachel zeigt höchstens drei Symbole, das Blatt alle, Rohstoffe das Wort', ids.every(function (id) { const c = function (h) { return h.split('class="eig"').length - 1; }; return c(SP.ui.h.traitTag(id + ':1')) <= 3 && c(SP.ui.traits(id + ':1')) === Object.keys(SP.traitsOf(id).v).length; }) && /Rohstoff/.test(SP.ui.h.traitTag('eis:1')));

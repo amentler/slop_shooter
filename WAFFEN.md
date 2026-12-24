@@ -43,7 +43,11 @@ Bis der Bauplan (Abschnitt 1) kommt, gilt `js/model/catalog.js`:
 - Zwillinge: Unter den Rezepten der Liste liegen bei gleichem Träger (aufladend zählt als eigener) mindestens zwei Punkte Abstand, bei Vierern
   mindestens einer; der Selbsttest prüft das. Regeln dahinter: Such + Scharfschütze teilt Strahl und Flamme in zwei; Super-Breitband sind drei
   Strahlen; Super-Schnellfeuer mit Streulauf feuert zwei Ringe; der Energiestrahl endet auch aufgeladen am ersten Ziel. Einzelwerte: `SP.EIGENHEIT`.
-- Grenze: Eine Fusion kann heute noch eine Eigenschaft der Zutaten verlieren (Photonengeschoss: Explosion). Das behebt erst BAU-1.
+- Erbe (gebaut): Keine Fusion verliert eine Eigenschaft ihrer Zutaten, auf keinem Weg; sie wird höchstens schwächer. Was fehlt, trägt `js/model/traits.js`
+  beim Laden mit den Werten aus `SP.ERBE` ins Profil ein (Durchschlag 1, Explosion Radius 24, Größe 1,3, Tempo bzw. Reichweite 1,35, zwei Schüsse), Durchschlag und
+  Explosion gegen 4–6 % Abzug je Treffer. Es wirkt damit im Flug. Der Selbsttest prüft alle Wege. Feuer mit Eis ist heute nicht kombinierbar, also gibt es keine Ausnahme.
+- Übersetzung je Träger (zählt als erhalten): Zielsuche auf Strahl und Flamme ist Selbstzielen und umgekehrt; Tempo steckt im Strahl, der sofort da ist;
+  aus dem Dauerstrahl wird beim Geschoss Tempo, bei der Flamme ihr ununterbrochenes Brennen. Flammen gehen immer durch alles.
 
 ---
 

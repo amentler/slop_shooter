@@ -338,7 +338,7 @@
   /* Explosionen derselben Waffe dicht nacheinander werden als eine gezeichnet (SP.SALVE.knall): merkt Zeit und Ort an der Waffe. */
   function bang(b) {
     const w = b.w, t = G.S.t, q = w && w.bang;
-    if (!w || w.count < 2) return true;
+    if (!w) return true;
     if (q && t - q.t < SP.SALVE.knall && t >= q.t && (b.x - q.x) * (b.x - q.x) + (b.y - q.y) * (b.y - q.y) < b.explode * b.explode * 2.25) return false;
     w.bang = { t: t, x: b.x, y: b.y };
     return true;

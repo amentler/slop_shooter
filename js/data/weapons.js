@@ -86,8 +86,8 @@
       desc: 'Schnelle, schwere Energieladung, die mehrere Ziele durchschlägt.',
       m: { form: 'orb', speed: 1.5, dmg: 2.2, pierce: 3, rate: 0.8, size: 1.5 } },
     breit: { name: 'Breitbandstrahl', from: ['streu', 'laser'], color: ['#ff3dd0', '#ffe6fa'],
-      desc: 'Breiter Strahl, der alles in seiner Bahn gleichzeitig trifft.',
-      m: { form: 'beam', dmg: 1.75, width: 5, pierce: 99 } },
+      desc: 'Drei breite Strahlen, die alles in ihrer Bahn gleichzeitig treffen.',
+      m: { form: 'beam', count: 2, arc: 0.24, dmg: 0.6, width: 3.2, pierce: 99, heat: 0.36 } },
     feuersturm: { name: 'Feuersturm', from: ['streu', 'flamme'], color: ['#ff8a3d', '#ffe14d', '#ff2e6a'],
       desc: 'Weiter Flammenkegel, ideal gegen Schwärme auf kurze Distanz.',
       m: { form: 'flame', count: 2, arc: 0.7, dmg: 0.2, rate: 5, speed: 0.6, jitter: 0.12, burn: 6, heat: 0.87 } },
@@ -155,8 +155,8 @@
       desc: 'Schweres Hochgeschwindigkeitsgeschoss, das durchschlägt und explodiert.',
       m: { form: 'bullet', speed: 1.8, dmg: 2.8, rate: 0.8, pierce: 1, explode: 60, burn: 8, size: 1.4, heat: 2.15 } },
     glutvorhang: { name: 'Glutvorhang', from: ['streu', 'laser', 'flamme'], color: ['#ff5a3d', '#ff5ad9', '#ffb01a'],
-      desc: 'Sehr breiter Strahl, der alles in seiner Bahn trifft und in Brand setzt.',
-      m: { form: 'beam', width: 5.5, dmg: 1.9, pierce: 99, burn: 14 } },
+      desc: 'Drei breite Strahlen, die alles in ihrer Bahn treffen und in Brand setzen.',
+      m: { form: 'beam', count: 2, arc: 0.24, width: 3.5, dmg: 0.65, pierce: 99, burn: 14, heat: 0.36 } },
     photonenfaecher: { name: 'Photonenfächer', from: ['streu', 'laser', 'blase'], color: ['#f0f8ff', '#ff6ad5'],
       desc: 'Drei Photonengeschosse gleichzeitig, jedes durchdringt alle Ziele.',
       m: { form: 'orb', count: 2, arc: 0.32, speed: 2, dmg: 1.15, pierce: 99, size: 1.3, rate: 0.9, heat: 0.92 } },
@@ -235,7 +235,10 @@
 
   /* Einzelne Werte erzeugter Fusionen, die sonst ihrem Nachbarn zu sehr glichen (js/model/catalog.js legt sie über das Profil) */
   SP.EIGENHEIT = {
-    kanone_streu_strahl: { speed: 1.5 }   // Streu-Impulslauf: langsamer als der Impulslauf, dafür ein Fächer
+    kanone_streu_strahl: { speed: 1.8 },          // Streu-Impulslauf: langsamer als der Impulslauf, dafür ein Fächer
+    gewehr_drohne_lader_strahl: { width: 3 },      // breiter als die gleiche Waffe mit Laser
+    kanone_laser_drohne_lader: { speed: 1.9 },     // schneller als mit Energiestrahl
+    kanone_streu_blase_lader: { explode: 36 }      // die Energieblase bringt die stärkere Explosion
   };
 
   /* Reihenfolge der Basiswaffen in den IDs erzeugter Fusionen (kanone_welle, gewehr_laser_drohne, …). Diese IDs stehen in
@@ -256,6 +259,9 @@
   /* Grundsatz: Je mehr die Waffe selbst zielt, desto schwächer der einzelne Treffer – reine Geschickwaffen (Energieblase,
      Schnellfeuer, Kanone) treffen am härtesten, selbst ausrichtende (Scharfschützengewehr, Such-Strahlen und -Flammen)
      schwächer, zielsuchende Geschosse am schwächsten. */
+  /* Erbe: Verlöre eine Fusion eine Eigenschaft ihrer Zutaten, bekommt sie diese schwach zurück (js/model/traits.js): Untergrenze des
+     Profilfelds und, wo es Schaden bringt, ein kleiner Abzug beim Treffer. */
+  SP.ERBE = { durch: { pierce: 1, dmg: 0.94 }, expl: { explode: 24, dmg: 0.96 }, gross: { size: 1.3, width: 1.3 }, tempo: { speed: 1.35, range: 1.35 }, streu: { count: 1, arc: 0.16 } };
   SP.HOMING_DMG = 0.55;   // Schadensfaktor zielsuchender Geschosse
   SP.AIMING_DMG = 0.7;    // Schadensfaktor von Strahlen und Flammen, die sich selbst ausrichten
   SP.TRAITS = {
@@ -274,7 +280,7 @@
                       mit Streulauf streu Strahlen im Fächer arc
            flame    – Feuerstoß: salvo Stöße kurz nacheinander mit count zusätzlichen Flammen, größer und weiter
            nova     – mit Streulauf: count Geschosse rundum; mit Schnellfeuer dazu zwei Ringe kurz nacheinander, jeder mit so vielen Geschossen wie im Feld zwei
-           hail     – mit Schnellfeuer: salvo Schüsse kurz nacheinander
+           hail     – mit Schnellfeuer: salvo Schüsse kurz nacheinander; mit Wellenlauf oder Suchdrohnen dazu halb so viele Doppelschüsse
            swarm    – mit Suchdrohnen: count Geschosse im Fächer arc
            front    – mit Wellenlauf: count Geschosse im Fächer arc
            single   – sonst ein einzelner großer Schuss: size-mal so groß, pierce zusätzliche Durchschläge, Explosionsradius × blast
