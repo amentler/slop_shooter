@@ -61,7 +61,7 @@
     if (!e || !SP.save.hilfe || e.hier < H.ab) return 0;
     return Math.min(idx >= H.spaet.ab ? H.spaet.max : H.max, Math.round((H.start + H.je * (e.hier - H.ab)) * 100) / 100);
   };
-  SP.verstaerkt = function (st, h) { if (h) { st.hull = Math.round(st.hull * (1 + h)); st.shield = Math.round(st.shield * (1 + h)); } return st; };
+  SP.verstaerkt = function (st, h) { if (h) { st.hull = Math.round(st.hull * (1 + h)); st.shield = Math.round(st.shield * (1 + h)); st.dmg *= 1 + h * R.hilfe.schaden; } return st; };
   /* Das teuerste Schiff, das der Händler verkauft, das die Kasse hergibt und das mehr kostet als das geflogene; null = keins. */
   SP.bessereWahl = function () {
     const s = SP.save, jetzt = SP.SHIPS[s.ship].price || 0;

@@ -16,13 +16,13 @@
      von; neue Zeit = alte − ab, ohne Angabe von − 2) oder bringt eigene waves und terrain mit. Ohne stages: eine Etappe.
      hp, dmg = Faktor auf hpMul und dmgMul in dieser Etappe (ohne Angabe SP.RUN.hp bzw. 1) ·
      welt = Abwandlung des Hintergrunds in dieser Etappe (ohne Angabe: Nummer der Etappe ab 0).
-     guard = Wächter am Ende der Etappe { type, name, arm, hp, cr, way, call, every }; die letzte Etappe endet mit dem Boss.
+     guard = Wächter am Ende der Etappe { type, name, arm, hp, zeit (Panzerung, SP.BOSS_PANZER), cr, way, call, every }; die letzte Etappe endet mit dem Boss.
      share = Anteile der Missionsprämie je Etappe (Zeile = Zahl der Etappen) · salvage = Bergung nach einer Zerstörung: Anteil
      des in dieser Etappe Eingesammelten zusätzlich, höchstens salvageMax-mal je Mission · hp = Faktor auf hpMul je Etappe ·
      bossDmg = Faktor auf dmgMul, solange der Boss lebt (Bosskämpfe dauern 45 bis 100 s)
      hilfe = Verstärkung: ab so vielen Niederlagen in derselben Etappe +start auf Hülle und Schild, je weitere +je, höchstens max (ab Mission spaet.ab, gezählt ab 0: spaet.max)
      guardTime, guardLoss = ab so vielen Sekunden verliert der Wächter je Sekunde diesen Anteil seines Lebens */
-  SP.RUN = { share: [[1], [0.4, 0.6], [0.25, 0.25, 0.5]], salvage: [0, 0.4, 0.4], salvageMax: 3, hp: [1, 1.15, 1.3], hilfe: { ab: 3, start: 0.15, je: 0.15, max: 0.6, spaet: { ab: 6, max: 1 } }, guardTime: 60, guardLoss: 0.02 };
+  SP.RUN = { share: [[1], [0.4, 0.6], [0.25, 0.25, 0.5]], salvage: [0, 0.4, 0.4], salvageMax: 3, hp: [1, 1.15, 1.3], hilfe: { ab: 3, start: 0.15, je: 0.15, max: 0.6, schaden: 0, spaet: { ab: 6, max: 1 } }, guardTime: 60, guardLoss: 0.02 };
 
   SP.LEVELS = [
     {
@@ -42,7 +42,7 @@
       desc: 'Elektrisch geladene Wolken stören die Sensoren. Kommandant Hydra jagt hier.',
       hpMul: 1.4, dmgMul: 3.5, bossDmg: 0.4, creditMul: 13.7, reward: 6600, first: 8300, druck: { every: 5, boss: 4.5, art: ['flanke', 'jagd'] },
       stages: [
-        { name: 'Nebelbank', dmg: 1.25, guard: { type: 'panzer', name: 'Nebelwächter', arm: 'streu:2', hp: 420, cr: 1650, way: 'pendel', call: 'kamikaze', every: 5 } },
+        { name: 'Nebelbank', dmg: 1.25, guard: { type: 'panzer', name: 'Nebelwächter', arm: 'streu:2', hp: 900, zeit: 14, cr: 1650, way: 'pendel', call: 'kamikaze', every: 5 } },
         { name: 'Gewitterkern', von: 33, ab: 32 }
       ],
       waves: [
@@ -63,7 +63,7 @@
       desc: 'Die Festung des Feindes. Im Kern wartet der Leviathan.',
       hpMul: 1.7, dmgMul: 3.1, bossDmg: 0.42, creditMul: 11.4, reward: 10800, first: 13500, druck: { every: 4.3, boss: 4.3, art: ['flanke', 'jagd', 'zange'] },
       stages: [
-        { name: 'Vorwerk', dmg: 1.7, guard: { type: 'bollwerk', name: 'Torwache', arm: 'ion:2', hp: 700, cr: 2700, way: 'kreuz', call: 'drone', every: 6 } },
+        { name: 'Vorwerk', dmg: 1.7, guard: { type: 'bollwerk', name: 'Torwache', arm: 'ion:2', hp: 1300, zeit: 14, cr: 2700, way: 'kreuz', call: 'drone', every: 6 } },
         { name: 'Innenhof', dmg: 1.05, von: 39, ab: 38 }
       ],
       waves: [
@@ -86,7 +86,7 @@
       desc: 'Ein vermintes Meteoritenfeld mit Waffenplattformen. Die Minenweberin Arachne spinnt hier ihr Netz.',
       hpMul: 3, dmgMul: 3.6, bossDmg: 0.48, creditMul: 34.5, reward: 18000, first: 22500, druck: { every: 4.5, boss: 4.3, art: ['jagd', 'flanke', 'zange'] },
       stages: [
-        { name: 'Geröllfeld', dmg: 1.5, guard: { type: 'minenleger', name: 'Minenmeister', arm: 'schrot:3', hp: 1000, cr: 4500, way: 'acht', call: 'mine', every: 3.5 } },
+        { name: 'Geröllfeld', dmg: 1.5, guard: { type: 'minenleger', name: 'Minenmeister', arm: 'schrot:3', hp: 1800, zeit: 14, cr: 4500, way: 'acht', call: 'mine', every: 3.5 } },
         { name: 'Das Netz', von: 60 }
       ],
       terrain: [
@@ -114,8 +114,8 @@
       desc: 'Mitten durch den Rumpf eines Brutträgers: enge Gänge, Wandgeschütze, Drohnenschwärme. Im Kern wacht die Matriarchin.',
       hpMul: 4, dmgMul: 4, bossDmg: 0.33, creditMul: 42, reward: 30000, first: 37500, druck: { every: 5, boss: 5, art: ['flanke', 'peilung', 'jagd', 'zange'] },
       stages: [
-        { name: 'Schleusentor', dmg: 1.4, guard: { type: 'schuetze', name: 'Schleusenwart', arm: 'photon:4', hp: 1150, cr: 3750, way: 'acht' } },
-        { name: 'Brutkammern', von: 53, hp: 1, dmg: 1.05, guard: { type: 'brutschiff', name: 'Brutmutter', arm: 'schrot:4', hp: 1400, cr: 3750, way: 'pendel', call: 'drone', every: 3.5 } },
+        { name: 'Schleusentor', dmg: 1.4, guard: { type: 'schuetze', name: 'Schleusenwart', arm: 'photon:4', hp: 1500, zeit: 14, cr: 3750, way: 'acht' } },
+        { name: 'Brutkammern', von: 53, hp: 1, dmg: 1.05, guard: { type: 'brutschiff', name: 'Brutmutter', arm: 'schrot:4', hp: 1800, zeit: 14, cr: 3750, way: 'pendel', call: 'drone', every: 3.5 } },
         { name: 'Kern', dmg: 2.1, von: 89, ab: 74, dazu: [[2, 'querlaeufer', 4, 0.5, 'v'], [7, 'stachel', 3, 0.8, 'r'], [11, 'brutschiff', 1, 0, 0.5]] }
       ],
       terrain: [
@@ -144,8 +144,8 @@
       desc: 'Der letzte Zugang: Geröll, Plattformen und der Torgang der Festung. Dahinter wartet Erebos.',
       hpMul: 4.2, dmgMul: 5.6, bossDmg: 0.3, creditMul: 39, reward: 49000, first: 61000, druck: { every: 4.5, boss: 4.8, art: ['flanke', 'jagd', 'zange', 'peilung'] },
       stages: [
-        { name: 'Vorfeld', dmg: 1.4, guard: { type: 'bollwerk', name: 'Vorposten', arm: 'gauss:5', hp: 1700, cr: 6100, way: 'kreuz', call: 'kamikaze', every: 5 } },
-        { name: 'Torgang', dmg: 1.1, von: 45, guard: { type: 'panzer', name: 'Torbrecher', arm: 'breit:5', hp: 2000, cr: 6100, way: 'pendel', call: 'stachel', every: 6 } },
+        { name: 'Vorfeld', dmg: 1.4, guard: { type: 'bollwerk', name: 'Vorposten', arm: 'gauss:5', hp: 2200, zeit: 14, cr: 6100, way: 'kreuz', call: 'kamikaze', every: 5 } },
+        { name: 'Torgang', dmg: 1.1, von: 45, guard: { type: 'panzer', name: 'Torbrecher', arm: 'breit:5', hp: 2600, zeit: 14, cr: 6100, way: 'pendel', call: 'stachel', every: 6 } },
         { name: 'Schlussansturm', dmg: 1.4, von: 85 }
       ],
       terrain: [
