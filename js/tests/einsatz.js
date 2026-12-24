@@ -12,7 +12,7 @@
     const fehlt = E.filter(function (e) {
       const c = Z.bau(e), g = []; SP.EQ_KINDS.forEach(function (k) { c.geraete[k].forEach(function (x) { if (x) g.push(x); }); });
       return c.schiff !== e.schiff || e.waffen.length !== e.flugzeug.slots || c.waffen.filter(Boolean).join() !== e.waffen.join() || g.slice().sort().join() !== e.geraete.slice().sort().join() || e.waffen.some(function (k) { return !SP.has(SP.MODULES, k.split(':')[0]); }) ||
-        !SP.BOSSES[e.karte.boss] || e.karte.waves.some(function (w, i) { return !SP.ENEMIES[w[1]] || (i && w[0] < e.karte.waves[i - 1][0]); });
+        !SP.BOSSES[e.karte.boss] || e.karte.waves.some(function (w, i) { return !SP.ENEMIES[w[1]] || (i && w[0] < e.karte.waves[i - 1][0]); }) || (e.karte.einfluege || []).some(function (q, i, l) { return !SP.ENEMIES[q[2]] || !SP.EINFLUG.bahn[q[1]] || (i && (q[0] < l[i - 1][0] || q[1] + q[4] === l[i - 1][1] + l[i - 1][4])); });
     }).map(function (e) { return e.id; });
     ok('SE Waffen, Geräte, Gegner und Bosse gibt es alle schon' + (fehlt.length ? ': ' + fehlt.join(', ') : ''), !fehlt.length);
     const st = SP.shipStats('vanguard'), bau = function (k) { return SP.buildWeapon(k, st); };

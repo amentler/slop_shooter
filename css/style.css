@@ -704,3 +704,9 @@ body.testing #testpanel { display: block; width: var(--testbar-w); height: 100%;
 #hud-kern.warm { color: #ffb35c; } #hud-kern.heiss { color: #ff7a4d; } #hud-kern.alarm, #hud-kern.frei, #hud-kern.flucht { color: #ff5566; } #hud-kern.alarm { animation: kern-alarm .3s infinite alternate; } @keyframes kern-alarm { to { opacity: .45; } }
 /* Kraftwerk: Solange alle Waffen schweigen, pulsieren ihre Knöpfe */
 #hud-weapons.stumm .wb { animation: kern-stumm .7s infinite alternate; } @keyframes kern-stumm { to { box-shadow: 0 0 0 3px #ffb35c; } }
+/* Echo (js/ui/echo.js): Durchgang und Zeit bis zu den Knoten */
+#hud-echo { position: absolute; left: 14%; right: 14%; top: calc(54px + max(10px, env(safe-area-inset-top))); text-align: center; font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: #ffd3bf; pointer-events: none; }
+#hud-echo span { white-space: nowrap; padding: 1px 8px; border-radius: 8px; background: rgba(16,8,13,.72); }
+#hud-echo[hidden] { display: none; } #hud-echo.boss { top: calc(88px + max(10px, env(safe-area-inset-top))); } #hud-echo.spul { color: #8ff2ea; }
+#hud-echo .bar { position: relative; height: 7px; margin: 2px 0 0; border-radius: 4px; overflow: hidden; background: rgba(16,8,13,.75); border: 1px solid currentColor; }
+#hud-echo .bar i { position: absolute; left: 0; top: 0; height: 100%; background: currentColor; opacity: .8; } #hud-echo .bar b { position: absolute; top: 0; height: 100%; background: #8ff2ea; opacity: .55; }

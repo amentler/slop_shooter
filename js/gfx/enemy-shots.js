@@ -170,7 +170,7 @@
   gfx.drawArmTells = function (c, t) {
     c = gfx.leucht.stift(c);
     c.globalCompositeOperation = 'source-over'; c.lineCap = 'butt';
-    for (const e of SP.game.S.enemies) { const m = e.boss ? e.sig : e.arm; if (m && m.k > 0 && e.y > -140) tell(c, e, t, m); }
+    for (const e of SP.game.S.enemies) { const m = e.boss ? e.sig : e.arm; if (m && m.k > 0 && e.y > -140) tell(c, e, t, m); if (e.mehr) for (const q of e.mehr) if (q.k > 0) tell(c, e, t, q); }   // mehr: Spiegelbild
     c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
   };
   function tell(c, e, t, m) {

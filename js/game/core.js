@@ -92,7 +92,7 @@
   }
 
   /* ---------- Missionsstart / -ende ---------- */
-  const TESTLVL = { id: 'test', name: 'Testgelände', tint: '#4a5a9a', hpMul: 1, dmgMul: 1, creditMul: 0, reward: 0, waves: [] };
+  const TESTLVL = { id: 'test', name: 'Testgelände', tint: '#4a5a9a', hpMul: 1, dmgMul: 1, creditMul: 0, reward: 0, tempo: 1, waves: [] };
   let testMods = [], testLvl = 1, testCo = false;
   const testUp = { rate: 0, crit: 0 };   // Waffen-Upgrades im Testgelände: gelten für alle gewählten Waffen
   function tkey(id) { return SP.key(id, testLvl, testUp.rate, testUp.crit); }

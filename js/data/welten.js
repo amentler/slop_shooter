@@ -25,6 +25,7 @@
     zwielicht: { name: 'Dämmerungsgrenze', farben: ['#1c0704', '#b8482a', '#2e5cc4', '#040a20'], weg: [[0, 0.33], [0.33, 0.66], [0.66, 1]], grenze: [450, -50, 200], tiefe: 0.5, buehne: [200, 190, 150] },
     treibjagd: { name: 'Schwefelschlucht', farben: ['#14150b', '#6a6c36', '#b0ae72', '#0a0b06'], ruhe: 0.66, tiefe: 0.4, weg: [[0, 0.33], [0.33, 0.66], [0.66, 1]], buehne: [200, 190, 160] },
     herzwerk:  { name: 'Weltenuhr', farben: ['#04181d', '#1f5662', '#a69486', '#020a0d'], ruhe: 0.66, tiefe: 0.6, weg: [[0, 0.33], [0.33, 0.66], [0.66, 1]], buehne: [200, 195, 165] },
-    schleich:  { name: 'Stille Tiefe', farben: ['#040716', '#2c2a68', '#3aa8b0', '#03050e'], tiefe: 0.6, weg: [[0, 1]], buehne: [200, 190, 160] }   // Schleichflug
+    schleich:  { name: 'Stille Tiefe', farben: ['#040716', '#2c2a68', '#3aa8b0', '#03050e'], tiefe: 0.6, weg: [[0, 1]], buehne: [200, 190, 160] },   // Schleichflug
+    echo:      { name: 'Gedächtnis', farben: ['#1c0e16', '#6e3a40', '#b98474', '#10080d'], ruhe: 0.62, tiefe: 0.55, weg: [[0, 1]], buehne: [200, 190, 160] }   // Probe Echo
   };
 })();

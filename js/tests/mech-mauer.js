@@ -96,6 +96,7 @@
     ok('M alle Zustände lassen sich zeichnen, ohne den Zufall des Spiels zu berühren', griff === 0); stop();
     const pr = SP.PROBEN.filter(function (s) { return s.karte.mech && s.karte.mech.indexOf('mauer') === 0; });
     ok('M im Prüfstand steht je Stufe eine Probe', pr.length === 2 && pr.every(function (s) { return s.eigen && s.karte.terrain.length === SP.MECH_PROBE.mauer.mal && s.karte.waves.every(function (w) { return SP.ENEMIES[w[1]]; }) && SP.WELTEN[s.karte.kulisse]; }));
-    SP.importSave(keep); SP.saveReadonly = ro;
+    SP.save.dev = true; SP.ui.show('szenarien'); ok('M beide Proben stehen in der Liste und starten beim Antippen', pr.every(function (s) { const da = t.tap('[data-act="prStart"][data-arg="' + s.id + '"]'), an = da && !!G.S && G.S.L.mech === s.karte.mech; if (G.S) G.stop(); SP.ui.show('menu'); SP.save.dev = true; SP.ui.show('szenarien'); return an; }));
+    SP.ui.show('menu'); SP.importSave(keep); SP.saveReadonly = ro;
   });
 })();

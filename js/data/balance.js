@@ -120,10 +120,10 @@
 
   /* Tempofaktor für die Bewegung aller normalen Gegner (jede Bewegungsart, auch Seitwärts- und Sturzflug). Gilt nicht für
      Bosse, Gegnergeschosse und Gelände (Meteoriten, Geschütze); Schussfolgen und Zündzeiten bleiben unverändert. */
-  SP.ENEMY_SPEED = 1.485;
+  SP.ENEMY_SPEED = 1.485;   // dazu je Mission SP.FOE.flug
   /* Schaden des Spielers an normalen Gegnern, Faktor je Mission: gleicht mehr Gegner aus, ohne dass Bosse und Wächter schneller fallen. Gilt für alle
      Waffen gleich, Feuerrate und Hitze bleiben. Im Endlosmodus und im Testgelände 1. */
-  SP.SCHADEN_NORMAL = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1];
+  SP.SCHADEN_NORMAL = [1.2, 1, 1, 1, 1, 1, 1, 1, 1, 1];
   /* Gegnerzahl je Welle gegenüber den Wellen in levels.js (creditMul gleicht die Erträge aus) */
   SP.ENEMY_MORE = 1.1;
   /* Tempofaktor für jedes Gegnergeschoss (Gegner, Geschütze, Minen, Bosse); wirkt an einer Stelle, in sys.eShot. Schussfolgen,
@@ -132,9 +132,10 @@
   /* Wie gut die Gegner angreifen, je Mission (Zeile 1 = Mission 1; spätere nehmen die letzte):
        vorhalt – Anteil, mit dem gezielte Schüsse die Bewegung des Schiffs vorausnehmen (0 = zielt dorthin, wo es ist)
        zielt   – Anteil der sonst senkrechten Schüsse (Jäger, Querläufer), die auf das Schiff gehen, höchstens schraeg nach außen
+       flug    – Faktor auf ENEMY_SPEED: wie schnell normale Gegner fliegen (ab Mission 7 noch 1, bis die Kampagne umgebaut ist; tempo am Level geht vor; nicht Wächter und Bosse; im Endlosmodus gilt stattdessen das Tempo seines Plans)
        faecher – Geschosse im Fächer von Panzer und Bollwerk, Abstand luecke (Bogenmaß): bei gerader Zahl liegt eine Lücke in der Mitte
        tempo   – Faktor auf ENEMY_SHOT_SPEED für Geschosse ab dem Grundtempo langsam (Flächenmuster bleiben langsam); takt – Faktor auf die Schusspausen gewöhnlicher Gegner */
-  SP.FOE = { vorhalt: [0, 0.2, 0.45, 0.6, 0.7, 0.8, 0.85], zielt: [0, 0.15, 0.35, 0.45, 0.55, 0.65, 0.7], faecher: [3, 3, 3, 4, 5, 5], luecke: 0.24, langsam: 130, tempo: [1, 1.07, 1.09, 1.1, 1.12, 1.14], takt: [1, 0.95, 0.9, 0.85, 0.8, 0.78, 0.75],
+  SP.FOE = { vorhalt: [0, 0.2, 0.45, 0.6, 0.7, 0.8, 0.85], zielt: [0, 0.15, 0.35, 0.45, 0.55, 0.65, 0.7], faecher: [3, 3, 3, 4, 5, 5], luecke: 0.24, langsam: 130, tempo: [1, 1.07, 1.09, 1.1, 1.12, 1.14], takt: [1, 0.95, 0.9, 0.85, 0.8, 0.78, 0.75], flug: [1.05, 1.08, 1.09, 1.1, 1.1, 1.11, 1],
     schraeg: 0.7, vorhaltMax: 1.1 };
   /* Druck (js/game/druck.js): warn = Ansage (Grundzeit, siehe SP.ANSAGE), fest = so lange vor dem Schuss steht die Linie still, vor = Vorhalt höchstens,
      v = Tempo, kette/takt = Geschosse hintereinander, gasse = Abstand der Bahnen, folge = Sekunden zwischen den Strahlen,
