@@ -236,9 +236,10 @@
     return m !== own(idA) && m !== own(idB) && SP.has(BYMASK, m) ? BYMASK[m] : null;
   };
   /* Alle Waffen, die in der Waffe id aufgehen können (Zutat auf irgendeinem Weg) */
+  const ALL = Object.keys(M);
   SP.partsOf = function (id) {
     const m = norm(MASK[id]);
-    return M[id].from ? Object.keys(M).filter(function (a) { return a !== id && norm(MASK[a] | m) === m; }) : [];
+    return M[id].from ? ALL.filter(function (a) { return a !== id && norm(MASK[a] | m) === m; }) : [];
   };
 
   /* Raketen gibt es nicht mehr. Waffen aus alten Spielständen werden umgewandelt: der Raketenwerfer in die Fusion aus

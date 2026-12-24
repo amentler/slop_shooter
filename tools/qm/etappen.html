@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Etappen-Bilder</title><style>body{margin:0;background:#03040b;overflow:hidden}iframe{border:0;display:block;float:left}</style></head><body>
+<!-- Entwicklerwerkzeug: Ansichten der Etappen im Handyformat 390 × 844 nebeneinander (Edge headless kann allein nicht schmaler als 520 px).
+     Aufruf über serve.ps1: tools/qm/etappen.html?a=station,werk,haendler,kampagne,menu,tot,waechter -->
+<script>
+(function () {
+  'use strict';
+  const a = (new URLSearchParams(location.search).get('a') || 'station').split(',');
+  const ZEIG = {
+    station: function (W, SP) { SP.act.collectWeapon('streu', 2); SP.act.collectWeapon('laser', 2);
+      SP.act.stageEnd({ idx: 1, st: 0, credits: 6135 });
+      SP.ui.onStageEnd({ idx: 1, earned: 6135, reward: 2640, kills: 69, found: [{ name: 'Streulauf 2', n: 1, key: 'streu:2', type: 'weapon' }, { name: 'Laser 2', n: 2, key: 'laser:2', type: 'weapon' }, { name: 'Hülle', n: 4, pts: true, type: 'hull' }] }); },
+    station3: function (W, SP) { SP.act.stageEnd({ idx: 4, st: 0, credits: 1 }); SP.act.stageEnd({ idx: 4, st: 1, credits: 1 }); SP.ui.show('station'); },
+    werk: function (W, SP) { ZEIG.station(W, SP); SP.ui.show('werkstatt'); },
+    haendler: function (W, SP) { ZEIG.station(W, SP); SP.ui.show('werkstatt'); SP.ui.wsTab('haendler'); },
+    kampagne: function (W, SP) { SP.save.unlocked = 6; ZEIG.station(W, SP); SP.ui.show('kampagne'); },
+    menu: function (W, SP) { ZEIG.station(W, SP); SP.ui.show('menu'); },
+    tot: function (W, SP) { ZEIG.station(W, SP); SP.ui.actions.start(1); SP.ui.onMissionEnd({ win: false, earned: 4200, bonus: 0, reward: 0, first: 0, salvage: 2100, kills: 31, idx: 1, found: [] }); },
+    pause: function (W, SP) { ZEIG.station(W, SP); SP.ui.actions.start(1); SP.game.setPaused(true); },
+    waechter: function (W, SP, m) { SP.ui.actions.start(m || 1); const S = SP.game.S; S.qi = S.queue.length; S.terI = S.terQ.length; S.t = 99; SP.game.sys.stageCheck(true); SP.game.simulate(+(m === 1 ? 5 : 5), 1); }
+  };
+  [2, 3, 4, 5].forEach(function (m) { ZEIG['waechter' + (m + 1)] = function (W, SP) { ZEIG.waechter(W, SP, m); }; });
+  a.forEach(function (n) {
+    const f = document.createElement('iframe'); f.width = 390; f.height = 844; f.src = '../../index.html?credits=5000&_=' + n;
+    f.onload = function () { try { ZEIG[n](f.contentWindow, f.contentWindow.SP); } catch (e) { document.title = 'FEHLER ' + n + ': ' + e.message; } };
+    document.body.appendChild(f);
+  });
+})();
+</script>
+</body></html>
