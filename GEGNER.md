@@ -429,6 +429,7 @@ Stand 23.12.2026. Vorgabe des Auftraggebers: Gegner und Endgegner sollen sich de
 | Erebos | schwarzer Kern in drei gegenläufigen Ringen, rot | langsam | Lücken richten sich aus, dann Sonnenlanze; Geschossarme, Wände, Nova | Ringbögen brechen weg | Sonnenlanze 6, Nova-Salve 6 |
 
 - Bewegung: Bosse folgen ihrer Bahn mit `enter` und `glide` (`js/game/bosses.js`). Die Bahnzeit `e.w` beginnt am Ende des Einflugs. Nie `e.x` direkt aus einer Zeitformel setzen; der Selbsttest K (`js/tests/bossbahn.js`) meldet jeden Sprung von Rumpf und Bauteilen.
+- Strahlen: je Bossangriff ein Strahl aus dem Boss, an der angekündigten Stelle; mehrere nur als Fächer aus einer Mündung (Leviathan, Phase 3). Solange ein Strahl brennt, der nicht schwenkt, springt der Boss nicht. Selbsttest S (`js/tests/strahlen.js`), Mitschrift: Gegnerschau `m=strahl`.
 
 ### 8.3 Normale Gegner
 

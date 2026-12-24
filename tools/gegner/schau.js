@@ -5,6 +5,7 @@
      flug   Standbild aus dem Flug bei 390 × 844                       &was=goliath | jaeger,panzer,…   &sim=8 (Sekunden)   &hp=0.5   &mis=0
             &mods=laser:3,streu (eigene Bewaffnung; ohne: keine)       &seed=1
      bahn   schnellste Bewegung je Boss und Bauteil in Pixel je Sekunde (SP.bossBahn)
+     strahl Mitschrift aller Strahlen eines Bosskampfs (SP.strahlProbe)  &was=erebos|traeger  &seed=1  &hz=60
      mess   Bildzeiten: &mis=2&ab=60&bilder=600&mods=…  (Zeitraffer bis ab, dann Bilder rechnen und zeichnen)
    Der Seitentitel nennt am Ende „SCHAU OK …“. */
 (function () {
@@ -111,10 +112,18 @@
       return id + " " + Object.keys(m).map(function (k) { return k + " " + m[k][0].toFixed(0) + (m[k][2] && k !== "early" ? " (" + m[k][2] + ", " + m[k][1] + " s)" : ""); }).join(" ");
     }).concat(Object.keys(SP.ENEMIES).filter(function (id) { return SP.ENEMIES[id].ai !== 'turret'; }).map(function (id) { return id + ' ' + Math.max.apply(null, [1, 2, 3, 4].map(function (s) { return SP.gegnerBahn(id, s, 60)[0]; })).toFixed(0) + '/' + SP.ENEMIES[id].speed; })).join(' | ');
   }
+  /* Strahlen je Boss: Zeit, Phase, Waffe, Lage, Ankündigung, Gefahr, Abstand der Mündung vom Boss, Abweichung von der Ankündigung */
+  function strahlen() {
+    const s = +q.get('seed') || 1, hz = +q.get('hz') || 60, foes = q.get('was') === 'traeger';
+    return (foes ? SP.strahlKeys() : (q.get('was') || Object.keys(SP.BOSSES).join()).split(',')).map(function (id) {
+      const r = foes ? SP.strahlTraeger(id[0], id[1], id[2], s, hz) : SP.strahlProbe(id, s, hz);
+      return id + ' Spuren ohne Strahl ' + r.alien + ' ; ' + r.rows.map(function (b) { return b.t.toFixed(2) + ' P' + b.ph + ' ' + b.w + ' (' + [b.x, b.y].map(Math.round) + ' ' + b.a.toFixed(2) + ' ±' + b.half.toFixed(0) + ') warn ' + b.tele.toFixed(2) + ' heiß ' + b.hot.toFixed(2) + ' ab ' + b.from.toFixed(0) + ' Versatz ' + b.move.toFixed(1) + '/' + b.turn.toFixed(3) + ' Spur ' + b.trail; }).join(' ; ');
+    }).join(' ; ');
+  }
   function run() {
     win = fr.contentWindow; SP = win.SP;
     let t;
-    try { t = 'OK ' + (m === 'riss' ? sheet(true) : m === 'flug' ? flight() : m === 'mess' ? measure() : m === 'bahn' ? track() : sheet(false)); } catch (e) { t = 'FEHLER ' + e.message + ' ' + (e.stack || ''); }
+    try { t = 'OK ' + (m === 'riss' ? sheet(true) : m === 'flug' ? flight() : m === 'mess' ? measure() : m === 'strahl' ? strahlen() : m === 'bahn' ? track() : sheet(false)); } catch (e) { t = 'FEHLER ' + e.message + ' ' + (e.stack || ''); }
     document.title = 'SCHAU ' + t;
   }
   if (fr.contentWindow && fr.contentWindow.SP && fr.contentDocument.readyState === 'complete') run(); else fr.addEventListener('load', run);
