@@ -62,8 +62,10 @@
     e.out = lim;
     const sr = ctx.sampleRate, buf = ctx.createBuffer(1, sr, sr), d = buf.getChannelData(0);
     /* Absichtlich Math.random: mit ?seed= zieht das aus dem Zufall der Simulation, und die Sollwerte der Zeitraffer-Läufe (tools/soll.txt)
-       sind so entstanden. Wer das auf rnd() umstellt, muss die Sollwerte im selben Schritt erneuern. */
-    for (let i = 0; i < sr; i++) d[i] = Math.random() * 2 - 1;
+       sind so entstanden. Immer genau 48 000 Werte, gleich welche Abtastrate das Tongerät meldet: Sonst hinge jeder Zeitraffer daran, ob
+       der Rechner gerade mit 44 100 oder 48 000 Hz spielt. Wer das auf rnd() umstellt, muss die Sollwerte im selben Schritt erneuern. */
+    for (let i = 0; i < 48000; i++) { const x = Math.random() * 2 - 1; if (i < sr) d[i] = x; }
+    for (let i = 48000; i < sr; i++) d[i] = d[i - 48000];
     e.noise = buf;
     return e;
   }
