@@ -34,6 +34,7 @@
   /* ---------- Hangar ---------- */
   A.selectShip = function (id) {
     if (!has(SP.save.ships, id)) return no('locked');
+    if (!SP.shopOpen()) return no('closed');
     return done({ left: SP.setShip(id) });   // left = Waffen, die beim ersten Wechsel auf dieses Schiff keinen Platz fanden
   };
   A.buyShip = function (id) {

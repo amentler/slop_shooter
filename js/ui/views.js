@@ -98,7 +98,7 @@
   Object.assign(UI.actions, {
     /* Hangar */
     /* Jedes Schiff merkt sich seine Bewaffnung; beim ersten Wechsel übernimmt es die des bisherigen, soweit sie passt. */
-    selectShip: function (id) { const r = SP.act.selectShip(id); if (r.ok) UI.leftover(id, r.left); },
+    selectShip: function (id) { const r = SP.act.selectShip(id); if (r.ok) UI.leftover(id, r.left); else if (r.why === 'closed') toast('Schiffswechsel erst nach der Mission'); },
     buyShip: function (id) { const r = SP.act.buyShip(id); if (bought(r)) { toast(SP.SHIPS[id].name + ' gekauft'); UI.leftover(id, r.left); } },
     upAttr: function (id) { bought(SP.act.buyAttr(id)); },   // kauft eine ganze Stufe (ATTR_PTS Punkte)
 

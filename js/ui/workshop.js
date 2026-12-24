@@ -388,7 +388,7 @@
     coInfo: function () { UI.wsTab('geraete'); UI.ws.pick('f|copilot|0'); },   // gesperrte Kanzel: gleich zur Fassung für den Sitz
     equipW: function (k) { UI.fit.install(k); },   // ist alles belegt, öffnet sich das Ergebnisblatt mit den Plätzen
     wsShips: function () { comb = null; UI.wsShips(!shipsOpen); },
-    dockShip: function (id) { shipsOpen = false; comb = null; UI.fit.close(); const r = SP.act.selectShip(id); if (r.ok) { SP.audio.play('equip'); UI.leftover(id, r.left); } else UI.render(); },
+    dockShip: function (id) { shipsOpen = false; comb = null; UI.fit.close(); const r = SP.act.selectShip(id); if (r.ok) { SP.audio.play('equip'); UI.leftover(id, r.left); } else { UI.render(); if (r.why === 'closed') UI.toast('Schiffswechsel erst nach der Mission'); } },
     equipCo: function (k) { UI.fit.install(k, SP.CO_SLOT); },
     clearSlot: function (i) { SP.act.unequip(+i); },
     clearCo: function () { SP.act.unequip(SP.CO_SLOT); },

@@ -73,7 +73,7 @@
 
     /* Händler zu, Werkbank offen */
     SP.save.credits = 1e6; c = SP.save.credits;
-    const shut = [act.buyWeapon(Object.keys(SP.MODULES).filter(function (id) { return !SP.MODULES[id].from && !SP.MODULES[id].unlock; })[0]), act.buyAttr('hull'), act.buyItem('panzer')].every(function (r) { return !r.ok && r.why === 'closed'; });
+    const shut = [act.buyWeapon(Object.keys(SP.MODULES).filter(function (id) { return !SP.MODULES[id].from && !SP.MODULES[id].unlock; })[0]), act.buyAttr('hull'), act.buyItem('panzer')].every(function (r) { return !r.ok && r.why === 'closed'; }) && (SP.newShip('phantom'), act.selectShip('phantom').why === 'closed');
     SP.save.inv = { 'pistole:1': 1, 'laser:1': 1, 'gewehr:1': 1 };
     ok('T unterwegs: der Händler verkauft nichts, Kombinieren geht', shut && SP.save.credits === c && act.craft('laser:1', 'gewehr:1').ok && SP.invCount('rail:1') === 1);
 

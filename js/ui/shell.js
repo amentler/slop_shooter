@@ -9,7 +9,7 @@
   const A = UI.actions;
   let view = 'menu', lastIdx = 0, toastT = 0, swallow = false;
   const $ = function (id) { return document.getElementById(id); };
-  const TITLES = { kampagne: 'Kampagne', hangar: 'Hangar', werkstatt: 'Werkstatt', spielstand: 'Spielstand', station: 'Zwischenstation' };
+  const TITLES = { kampagne: 'Kampagne', hangar: 'Hangar', werkstatt: 'Werkstatt', spielstand: 'Spielstand', station: 'Station' };
 
   function screen(id) {
     document.querySelectorAll('.screen').forEach(function (el) { el.classList.toggle('on', el.id === 'scr-' + id); });

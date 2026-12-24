@@ -1,6 +1,6 @@
 # Missionen – Etappen und Missionen 7 bis 10
 
-Stand: 23.12.2026, Leveldesign. Nur Konzept, kein Code. Grundlage: `SPIELDEFINITION.md`, `ARCHITEKTUR.md`, `GEGNER.md`,
+Stand: 24.12.2026, Leveldesign. Gebaut: Etappen der Missionen 1 bis 6 (Aufgaben E1–E4, siehe 2.1). Missionen 7 bis 10: Konzept. Grundlage: `SPIELDEFINITION.md`, `ARCHITEKTUR.md`, `GEGNER.md`,
 `WIRTSCHAFT.md`, `BALANCE.md`, `CRAFTING.md`, `VFX.md`, `js/data/levels.js`, `js/data/world.js`, `js/game/*`.
 
 **Nichts davon wurde gespielt oder simuliert.** Zeiten, Summen und Anteile sind aus den Daten gerechnet; alle Zahlen sind
@@ -138,6 +138,27 @@ Etappenende; „heute" ist gemessen (`WIRTSCHAFT.md` 0), der Rest geschätzt.
   E4 messen. Stellschraube ist der Etappenfaktor, nicht `hpMul`.
 - `creditMul` sinkt mit den Zwischengegnern auf das 0,85-Fache (55 statt 65 % von W fallen von normalen Gegnern). Je
   Zwischengegner in M1–M6: 2 000 / 1 650 / 2 700 / 4 500 / 7 500 / 12 250.
+
+### 2.1 Gebaut (E1–E4) und Abweichungen vom Konzept
+
+Daten: `stages` und `SP.RUN` in `js/data/levels.js`; Regeln: `js/model/run.js`; Wächter und Ausflug: `js/game/stages.js`;
+Zwischenstation: `js/ui/station.js`; Prüfungen: `js/tests/etappen.js`; Bilder im Handyformat: `tools/qm/etappen.html`.
+
+| Mission | Etappen und Wächter (Waffe) | Dauer guter Pilot | mittel / schwach einkaufend, Versuche |
+|---|---|---|---|
+| 1 | eine | 81 s | MA1 |
+| 2 | Nebelbank, Nebelwächter (Streulauf 2) · Gewitterkern | 41 + 53 s | MA2 |
+| 3 | Vorwerk, Torwache (Ionenlanze 2) · Innenhof | 46 + 56 s | MA3 |
+| 4 | Geröllfeld, Minenmeister (Plasmaschrot 3) · Das Netz | 71 + 60 s | MA4 |
+| 5 | Schleusentor, Schleusenwart (Photonengeschoss 4) · Brutkammern, Brutmutter (Plasmaschrot 4) · Kern | 60 + 52 + 48 s | MA5 |
+| 6 | Vorfeld, Vorposten (Gauss-Repetierer 5) · Torgang, Torbrecher (Breitbandstrahl 5) · Schlussansturm | 57 + 56 + 71 s | MA6 |
+
+- Die fünf Zwischengegner aus `GEGNER.md` gibt es noch nicht; die Etappen enden deshalb mit **Wächtern** (vergrößerte bekannte Gegner).
+- `stages` schneidet die vorhandenen Wellen (`von`, `ab`, `dazu`) oder bringt eigene `waves` und `terrain` mit; dazu `guard`, `hp`, `dmg`
+  (Faktor auf `dmgMul`) und `welt` (Abwandlung des Hintergrunds, Vorgabe: Nummer der Etappe ab 0; im Flug `S.L.welt`).
+- Es gibt keinen eigenen Ausgang `stage`: `S.over` ist `win`, `S.stage` und `S.stages` sagen, ob es weitergeht.
+- Verworfen: der Stern und der halbe Ertrag bei Wiederholung. „Etappe neu starten“ zählt nicht als Fehlversuch.
+- Schaden je Mission (`dmgMul`) nach der Messung angehoben, weil jede Etappe mit vollem Schiff beginnt.
 
 ---
 

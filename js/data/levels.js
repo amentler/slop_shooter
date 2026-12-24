@@ -60,7 +60,7 @@
       hpMul: 1.7, dmgMul: 4, creditMul: 13.5, reward: 10800, first: 13500,
       stages: [
         { name: 'Vorwerk', guard: { type: 'bollwerk', name: 'Torwache', arm: 'ion:2', hp: 700, cr: 2700, way: 'kreuz', call: 'drone', every: 6 } },
-        { name: 'Innenhof', von: 39, ab: 38 }
+        { name: 'Innenhof', dmg: 0.97, von: 39, ab: 38 }
       ],
       waves: [
         [1, 'schuetze', 6, 0.42, 's'], [5, 'kamikaze', 12, 0.22, 'r'], [9, 'panzer', 3, 0.75, 'v'],
@@ -78,7 +78,7 @@
          Bollwerk allein, dann im Verbund – dichtes Meteoritenfeld mit Minen – Arachne. */
       id: 'guertel', name: 'Minengürtel', boss: 'arachne', tint: '#e08a1a',
       desc: 'Ein vermintes Meteoritenfeld mit Waffenplattformen. Die Minenweberin Arachne spinnt hier ihr Netz.',
-      hpMul: 3, dmgMul: 4, creditMul: 38, reward: 18000, first: 22500,
+      hpMul: 3, dmgMul: 3.6, creditMul: 38, reward: 18000, first: 22500,
       stages: [
         { name: 'Geröllfeld', guard: { type: 'minenleger', name: 'Minenmeister', arm: 'schrot:3', hp: 1000, cr: 4500, way: 'acht', call: 'mine', every: 3.5 } },
         { name: 'Das Netz', von: 60 }
@@ -106,11 +106,11 @@
          Atempause im Freien – zweiter, engerer Gang mit Bollwerken – Matriarchin im Kern. */
       id: 'traeger', name: 'Schwarmträger', boss: 'matriarchin', tint: '#7a4dff',
       desc: 'Mitten durch den Rumpf eines Brutträgers: enge Gänge, Wandgeschütze, Drohnenschwärme. Im Kern wacht die Matriarchin.',
-      hpMul: 4, dmgMul: 4.6, creditMul: 54, reward: 30000, first: 37500,
+      hpMul: 4, dmgMul: 5, creditMul: 54, reward: 30000, first: 37500,
       stages: [
-        { name: 'Schleusentor', guard: { type: 'schuetze', name: 'Schleusenwart', arm: 'photon:4', hp: 1150, cr: 3750, way: 'acht' } },
-        { name: 'Brutkammern', von: 53, hp: 1, dmg: 0.85, guard: { type: 'brutschiff', name: 'Brutmutter', arm: 'schrot:4', hp: 1400, cr: 3750, way: 'pendel', call: 'drone', every: 3.5 } },
-        { name: 'Kern', von: 89, ab: 74, dazu: [[2, 'querlaeufer', 4, 0.5, 'v'], [7, 'stachel', 3, 0.8, 'r'], [11, 'brutschiff', 1, 0, 0.5]] }
+        { name: 'Schleusentor', dmg: 1.05, guard: { type: 'schuetze', name: 'Schleusenwart', arm: 'photon:4', hp: 1150, cr: 3750, way: 'acht' } },
+        { name: 'Brutkammern', von: 53, hp: 1, dmg: 0.7, guard: { type: 'brutschiff', name: 'Brutmutter', arm: 'schrot:4', hp: 1400, cr: 3750, way: 'pendel', call: 'drone', every: 3.5 } },
+        { name: 'Kern', dmg: 1.6, von: 89, ab: 74, dazu: [[2, 'querlaeufer', 4, 0.5, 'v'], [7, 'stachel', 3, 0.8, 'r'], [11, 'brutschiff', 1, 0, 0.5]] }
       ],
       terrain: [
         { kind: 'gang', t: 24, speed: 70, step: 120, color: '#a98cff',
@@ -138,9 +138,9 @@
       desc: 'Der letzte Zugang: Geröll, Plattformen und der Torgang der Festung. Dahinter wartet Erebos.',
       hpMul: 4.2, dmgMul: 2.6, creditMul: 74, reward: 49000, first: 61000,
       stages: [
-        { name: 'Vorfeld', guard: { type: 'bollwerk', name: 'Vorposten', arm: 'gauss:5', hp: 1700, cr: 6100, way: 'kreuz', call: 'kamikaze', every: 5 } },
+        { name: 'Vorfeld', dmg: 1.2, guard: { type: 'bollwerk', name: 'Vorposten', arm: 'gauss:5', hp: 1700, cr: 6100, way: 'kreuz', call: 'kamikaze', every: 5 } },
         { name: 'Torgang', von: 45, guard: { type: 'panzer', name: 'Torbrecher', arm: 'breit:5', hp: 2000, cr: 6100, way: 'pendel', call: 'stachel', every: 6 } },
-        { name: 'Schlussansturm', von: 85 }
+        { name: 'Schlussansturm', dmg: 0.88, von: 85 }
       ],
       terrain: [
         { kind: 'meteore', t: 6, dur: 14, every: 0.9, size: [14, 34], fest: 0.35, speed: [60, 95] },

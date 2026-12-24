@@ -7,9 +7,9 @@
 
   /* Bahnpunkt des Wächters zur Zeit w seit der Ankunft */
   const WAY = {
-    pendel: function (w) { return [W / 2 + Math.sin(w * 0.75) * 120, 118]; },
-    acht: function (w) { return [W / 2 + Math.sin(w * 0.8) * 130, 135 + Math.sin(w * 1.6) * 45]; },
-    kreuz: function (w) { return [W / 2 + Math.sin(w * 0.55) * 140, 130 + Math.cos(w * 1.3) * 50]; }
+    pendel: function (w) { return [W / 2 + Math.sin(w * 0.75) * 120, 128]; },
+    acht: function (w) { return [W / 2 + Math.sin(w * 0.8) * 130, 152 + Math.sin(w * 1.6) * 34]; },
+    kreuz: function (w) { return [W / 2 + Math.sin(w * 0.55) * 140, 152 + Math.cos(w * 1.3) * 36]; }
   };
   function spawnGuard() {
     const S = G.S, q = S.L.guard, base = SP.ENEMIES[q.type];
