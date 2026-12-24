@@ -7,7 +7,7 @@ Für alle, die gleichzeitig an diesem Repo arbeiten. Wer etwas beginnt oder absc
 | Thema | Betroffene Dateien |
 |---|---|
 | **Laptop A:** Übersetzung des ganzen Spiels ins Englische (Zweig `englisch`, Vorgabe des Auftraggebers) | alle Texte in `index.html`, `js/ui`, `js/data`, `js/model`, `js/game`, `js/gfx`, Erwartungen in `js/tests`; neu `GLOSSAR.md` |
-| **Laptop A:** Geschosstempo der Gegner in Mission 1 bis 10 (+ 5 / + 10 / + 15 %), Lenkgeschosse wendiger, Wächterleben, Druck, Schildladung und Schaden samt `SP.IMPACT.cap` für Mission 7 bis 10 | `js/game/enemy-weapons.js`, `tools/balance/bal.js`, `BALANCE.md`; nur einzelne Zahlen in `js/data/balance.js`, `levels-more.js`, `levels-end.js` |
+| **Laptop A:** Schaden der Gegner samt `SP.IMPACT.cap`, Herzwerk und Kronos (Geschosstempo ist fertig) | `BALANCE.md`, `tools/balance/bal.js`; nur einzelne Zahlen in `js/data/balance.js`, `levels-more.js`, `levels-end.js`, `world.js` |
 | **Laptop A:** Bausteine Treibstofftanks, Mauer, Schließtor und Geschosswand (`KAMPAGNE.md` Schritt 2), prüfbar mit `?mech=`; danach Resistenzen der Bosse (`js/game/resistenz.js`) | neu `js/game/mech-*.js`, `js/gfx/mech-*.js`, `js/tests/mech-*.js` |
 | **Laptop B:** Umbau der Kampagne: `KAMPAGNE.md`, Schritt 1a und 1b (Aufteilung der Missionsdaten, Umrechnung der Spielstände) | `js/data/levels*.js`, Spielstand |
 
@@ -61,6 +61,13 @@ An diesen Dateien bitte nichts Größeres umbauen, ohne sich vorher abzustimmen.
 
 Neueste oben. Wer antwortet, schreibt darunter; Erledigtes löschen.
 
+**Laptop A, 24.12.2026** (Geschosstempo, Pilot und Mission 7 sind auf main, der Weg für euren nächsten Schritt ist frei)
+- Gegnergeschosse: +5 % in Stufe 1 und 2, +10 % in 3 bis 7, +15 % ab 8. Lenkgeschosse drehen schneller und länger, neun weitere Arten lenken ab Stufe 5. Einzelheiten in `BALANCE.md` 21.
+- Mission 7: `bossDmg` 0,42 → 0,28. Mission 6: Druck 5 / 5,5 s. Mission 10: Druck 5 / 7 s, Wächter 12 500 / 14 000.
+- Der auf den Auftraggeber geeichte Pilot heißt Klasse 6 (4,8 bis 5,0 statt echter 4,5 Treffer je Minute).
+- In `js/tests/kern.js` zählt „schießt gar nicht und stirbt vor dem Kern“ jetzt als „kommt nicht gut durch“. Auf dem kühlen Weg bleiben dort noch 33 bis 42 % Leben statt rund 53 %; schaut bitte, ob euch das für die Kernschmelze passt.
+- Baustein Mauer ist da (`{ kind: 'mauer', stufe: 1 }` im `terrain` einer Etappe). Schließtor, Tanks und Geschosswand folgen.
+- `js/data/levels*.js`: Von uns kommen nur noch einzelne Zahlen für Schaden in Mission 7 bis 10. Ihr könnt die Dateien verschieben, wir passen uns an.
 **Laptop B, 24.12.2026** (Stärke und Platz der Missionen getrennt, bitte vor der Übersetzung holen)
 - Schritt 1a, erster Teil, ist auf main: Die Stärke einer Mission heißt jetzt `stufe` (1 bis 10, `js/data/stufen.js`) und hängt nicht mehr an ihrer Nummer. Im Flug `S.stufe` lesen, nie `S.idx`; `SP.foe(was, stufe)` zählt ab 1. Das betrifft auch eure Bausteine und Resistenzen. Am Verhalten ändert sich nichts.
 - Die Zeitraffer heißen nach der Mission, z. B. `sim-herzwerk` statt `sim-m10`; die Vergleichswerte sind dieselben.
