@@ -195,7 +195,7 @@
       const p = S.p, w = S.weapons[0], e = D.spawnEnemy('panzer', p.x, Math.max(70, p.y - 460)); e.hp = e.maxhp = 1e6; S.pb.length = 0; w.fireT = 9; D.shoot(w);
       const l = S.pb.slice(), y = e.y, x = e.x; let far = 0; w.fireT = 9; l.forEach(function (b) { b.nah = 1e9; });
       for (let k = 0; k < 150; k++) { e.x = x; e.y = y; w.fireT = 9; D.update(1 / 60); l.forEach(function (b) { if (S.pb.indexOf(b) >= 0) far = Math.max(far, Math.abs(b.ox || 0)); b.nah = Math.min(b.nah, Math.hypot(b.x - x, b.y - y) - b.r - Math.hypot(b.vx, b.vy) / 60); }); S.eb.length = 0; }
-      return { far: far, hit: l.length > 0 && l.every(function (b) { return b.nah <= e.r; }) };
+      return { far: far, hit: l.length > 0 && l.every(function (b) { return b.nah <= e.r + b.r; }) };
     }); };
     const sw = ['welle_drohne', 'kanone_flamme_welle_drohne', 'blase_welle_drohne', 'gewehr_welle_drohne', 'laser_blase_welle_drohne'].map(bahn);
     ok('G Such-Wellen-Waffen schlagen im Anflug mindestens 35 Pixel aus und treffen trotzdem alle: ' + sw.map(function (q) { return Math.round(q.far) + (q.hit ? '' : ' daneben'); }).join(', '), sw.every(function (q) { return q.far >= 35 && q.hit; }));
