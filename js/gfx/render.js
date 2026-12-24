@@ -133,17 +133,22 @@
     const S = SP.game.S, p = S.p, L = gfx.leucht, Q = SP.GLANZ; let k = 1;
     for (const w of S.weapons) if (w.charge && w.tier > 1 && w.flashT > 0.22 - Q.super) k = Math.min(k, 1 - 0.75 * (w.flashT - 0.22 + Q.super) / Q.super);
     L.daempfen(p.x, p.y, 34 * KS, Q.bloom * k); dim = Q.bloom * k;
+    const s = SHAPES[S.shipId], z = KS * 1.12;
+    const form = function (q) {
+      q.globalAlpha = Q.schiff * k; q.beginPath(); q.moveTo(p.x + s[0] * z, p.y + s[1] * z);
+      for (let i = 2; i < s.length; i += 2) q.lineTo(p.x + s[i] * z, p.y + s[i + 1] * z);
+      q.closePath(); q.fill();
+    };
     if (L.webgl()) {
-      const s = SHAPES[S.shipId], z = KS * 1.12;
       L.aussparen(function (q) {
         FX.glow(q, p.x, p.y, 20 * KS, '#ffffff', Q.hof * k);
-        q.globalAlpha = Q.schiff * k; q.beginPath(); q.moveTo(p.x + s[0] * z, p.y + s[1] * z);
-        for (let i = 2; i < s.length; i += 2) q.lineTo(p.x + s[i] * z, p.y + s[i + 1] * z);
-        q.closePath(); q.fill();
+        form(q);
       });
       return;
     }
-    c.globalCompositeOperation = 'source-over'; FX.glow(c, p.x, p.y, 18 * KS, '#03040b', Q.schiff * k); hull(c, t);
+    c.globalCompositeOperation = 'source-over'; FX.glow(c, p.x, p.y, 20 * KS, '#03040b', Q.hof * k);
+    if (p.skill !== 'phase') { c.fillStyle = '#03040b'; form(c); }
+    hull(c, t);
     c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
   }
 
