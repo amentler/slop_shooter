@@ -8,7 +8,8 @@
   const FADE = 0.16, TEILE = 14;   // Ausblenden nach dem Ende; so viele Richtungen prüft eine Front auf Gelände
   const wrap = function (a) { while (a > Math.PI) a -= TAU; while (a < -Math.PI) a += TAU; return a; };
   const slack = function (e) { return e.boss ? 2 : e.R - e.r; };   // Zielhilfe wie bei jedem Schuss
-  const mouth = function (w) { const p = G.S.p; return [p.x + w.mx * K.ship, p.y + w.my * K.ship]; };
+  const mouth = function (w) { const p = w.traeger || G.S.p;   // traeger: fliegendes Echo (echo.js)
+    return [p.x + w.mx * K.ship, p.y + w.my * K.ship]; };
 
   /* Eine Salve der Waffe w: ihre Wellen brechen nacheinander aus, jede dort, wo die Mündung dann ist. */
   function waves(w) {

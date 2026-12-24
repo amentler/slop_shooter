@@ -203,7 +203,7 @@
   function schein(f, x, y, k, col) { if (k > f.ek) { f.ex = x; f.ey = y; f.ek = k; f.ef = rgb(col); } }
   function verlauf(S) {
     if (!flug || flug.S !== S) flug = neuerFlug(S);
-    const f = flug, dt = Math.max(0, Math.min(0.1, S.t - f.T)), p = S.p; f.T = S.t; f.t += dt * (ruhig && ruhig.matches ? 0.35 : 1);
+    const f = flug, dt = Math.max(0, Math.min(0.1, S.t - f.T)), p = S.p; f.T = S.t; f.t += dt * (S.weltTempo || 1) * (ruhig && ruhig.matches ? 0.35 : 1);
     /* Reiseweg: S.L.welt nennt den Abschnitt der Etappe (js/model/run.js); ohne Etappen führt der eine Flug über den ganzen Weg */
     const an = f.w.weg, mehr = +S.stages > 1, e = an[Math.min(an.length - 1, Math.max(0, +(S.L.welt === undefined ? S.stage : S.L.welt) || 0))], von = mehr ? e[0] : 0, bis = mehr ? e[1] : 1;
     const ziel = f.bossAn ? 1 : von + (bis - von) * Math.min(1, S.t / f.ende);

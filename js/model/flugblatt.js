@@ -51,7 +51,7 @@
   };
   /* L1 = Mission in der Sicht der geflogenen Etappe beim Start (SP.stageLevel); hilfe = Verstärkung */
   F.welt = function (idx, st, L1, hilfe) {
-    const M = L1.herde || L1.anlage ? L1 : SP.karte(idx), all = SP.stagesOf(M), n = {}, g = L1.guard, b = L1.boss && SP.BOSSES[L1.boss]; let leben = 0;
+    const M = L1.herde || L1.anlage || L1.probe ? L1 : SP.karte(idx), all = SP.stagesOf(M), n = {}, g = L1.guard, b = L1.boss && SP.BOSSES[L1.boss]; let leben = 0;
     L(L1.waves).forEach(function (w) { const d = SP.ENEMIES[w[1]]; n[d.name] = (n[d.name] || 0) + w[2]; leben += d.hp * L1.hpMul * w[2]; });
     L(L1.einfluege).forEach(function (q) { const d = SP.ENEMIES[q[2]]; n[d.name] = (n[d.name] || 0) + q[3]; leben += d.hp * L1.hpMul * q[3]; });
     const o = { mission: M.name, etappe: all[st].name, hpMul: r1(L1.hpMul * 100) / 100, dmgMul: Math.round(L1.dmgMul * 100) / 100, creditMul: L1.creditMul, deckel: SP.IMPACT.cap, praemie: SP.stageShare(M, st), gegner: n, leben: Math.round(leben),

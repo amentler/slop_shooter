@@ -10,12 +10,12 @@ Für alle, die gleichzeitig an diesem Repo arbeiten. Wer etwas beginnt oder absc
 | **Laptop A:** Bausteine Treibstofftanks, Mauer und Schließtor (`KAMPAGNE.md` Schritt 2), prüfbar mit `?mech=` | neu `js/game/mech-*.js`, `js/gfx/mech-*.js`, `js/tests/mech-*.js` |
 | **Laptop A:** Schleichflug „Schlafende Riesen“ dunkler, kürzer und spannender (Wunsch des Auftraggebers, siehe oberste Nachricht) | `js/data/schleichflug.js`, `js/game/schleichflug.js`, `js/gfx/koloss.js`, `js/gfx/welt-maler-schleich.js`, `js/tests/schleichflug.js`, `SONDEREINSAETZE.md` 1 |
 | **Laptop B:** Umbau der Kampagne: `KAMPAGNE.md`, Schritt 1a und 1b (Aufteilung der Missionsdaten, Umrechnung der Spielstände) | `js/data/levels*.js`, Spielstand |
-| **Laptop B:** Konzeptmission „Echo“, zuerst als Probe („Kernschmelze“ und „Spiegelbild“ sind da) | neue Dateien, dazu eine Zeile unter „Proben“ in der Szenarienliste |
 
 An diesen Dateien bitte nichts Größeres umbauen, ohne sich vorher abzustimmen.
 
 ## Zuletzt dazugekommen
 
+- Echo als Probe: `js/data/echo.js`, `js/game/echo.js`. Kleine Berührungspunkte: `sys.strahl` (Strahl für fremde Schützen, `combat.js`), `w.traeger` (`fronts.js`), `S.weltTempo` (`welt.js`), `L.probe` (`flugblatt.js`)
 - Spiegelbild als Probe (Prüfstand, Proben): eigenes Schiff gegen seine Kopie, `js/data/spiegelbild.js` und `js/game/spiegelbild.js`. Weitere Proben mit eigenem Schiff kommen in `SP.PROBEN`; mit `sonder: true` fliegt `karte` für sich allein, sonst ergänzt sie die Mission `m` (`SP.karte`)
 - Kernschmelze als Probe (Prüfstand, Proben): `js/data/kern.js`, `js/game/kern.js`; langer Druck auf einen Waffenknopf schaltet überall alle Waffen stumm oder an (`js/ui/langdruck.js`), auf Aufladewaffen nur, wenn das Schiff schon stumm ist
 - Flugbericht nennt den Stand jetzt immer als Prüfsumme der Spielwerte (`Spielwerte 011529d8-…`), mit Datum nur, wenn der Server eines mitschickt. `tools\bericht.ps1` nennt dazu den Commit (vorher `git fetch`; der erste Aufruf rechnet bis zu einer Minute, danach aus `tools/out/staende.json`). Kolosse stehen je Art als da/geweckt/getötet im Bericht; gelesen werden nur `e.def.koloss`, `e.def.name`, `e.wach` und `e.gast`, der Schleichflug muss nichts melden
