@@ -39,7 +39,7 @@
     treffer(e, A.dring);
     if (A.dring) return d;
     const v = Math.min(e.sch, d * A.brech);
-    e.sch -= v; e.schAcc += v; SP.audio.play('prallSchild');
+    e.sch -= v; e.schAcc += v; e.schKraft = A.brech > 1; SP.audio.play('prallSchild');
     if (e.sch <= 1e-6) bruch(e);
     return 0;
   };
@@ -57,7 +57,7 @@
       if (e.dead) continue;
       if (e.schMax === undefined) { if (e.def.schild) sys.schildAn(e); else continue; }
       if (!e.schMax) continue;
-      if (zahl && e.schAcc >= 0.5) { FX.text(e.x + 14, e.y - e.r - 12, String(Math.round(e.schAcc)), e.schD.farbe, false); e.schAcc = 0; }
+      if (zahl && e.schAcc >= 0.5) { FX.text(e.x + 14, e.y - e.r - 12, String(Math.round(e.schAcc)), e.schD.farbe, !!e.schKraft); e.schAcc = 0; }
       const D = e.schD;
       if (D.rate > 0 && e.sch < e.schMax && S.t >= e.schBruch && S.t - e.schT >= D.nach) {
         if (e.sch <= 0) { e.schAuf = S.t; e.schTreff.length = 0; }

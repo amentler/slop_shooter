@@ -19,7 +19,7 @@
       liste = keys.map(bild);
       /* Schrift: Ziffern der Treffer, dann die Namen, die groß eingeblendet werden */
       const F = 'px system-ui, sans-serif', wort = function (f, t, r) { String(t).split('').forEach(function (z, i, a) { if (a.indexOf(z) === i) liste.push(function () { gfx.leucht.buchstaben(f, z, r); }); }); };
-      wort('600 11' + F, '0123456789'); wort('700 15' + F, '0123456789+-'); wort('700 18' + F, '0123456789'); [18, 22, 27].forEach(function (p) { wort('700 ' + p + F, '0123456789', 3); });
+      wort('600 11' + F, '0123456789'); wort('600 11' + F, 'Schild durchschlagen'); wort('700 15' + F, '0123456789+-'); wort('700 18' + F, '0123456789'); [18, 22, 27].forEach(function (p) { wort('700 ' + p + F, '0123456789', 3); });
       if (S.banner) wort('700 ' + (S.banner.px || 24) + F, S.banner.txt);
       if (S.banner && S.banner.zwei) wort('700 19' + F, S.banner.zwei);
       const n = S.L && S.L.boss && SP.BOSSES[S.L.boss.type || S.L.boss]; if (n && n.name) wort('700 24' + F, (n.name + 'WARNUNG').toUpperCase());
