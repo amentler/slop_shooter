@@ -287,6 +287,8 @@
      Profilfelds und, wo es Schaden bringt, ein kleiner Abzug beim Treffer. */
   SP.ERBE = { durch: { pierce: 1, dmg: 0.94 }, expl: { explode: 24, dmg: 0.96 }, gross: { size: 1.3, width: 1.3 }, tempo: { speed: 1.35, range: 1.35 }, streu: { count: 1, arc: 0.16 }, halt: { hold: 0.15 }, kalt: { frost: 0.15 }, kette: { chain: 1 }, blend: { blend: 0.6 } };
   SP.HOMING_DMG = 0.55;   // Schadensfaktor zielsuchender Geschosse
+  SP.SCHWENK = 0.13;      // Sekunden, in denen ein Dauerstrahl, der sich selbst ausrichtet, zum nächsten Ziel schwenkt
+  SP.FLAMME_BREMSE = 1.6;   // je Sekunde verliert eine Flamme diesen Anteil ihres Tempos
   SP.AIMING_DMG = 0.7;    // Schadensfaktor von Strahlen und Flammen, die sich selbst ausrichten
   /* Farben eigener Projektile. Gold (Münzen) und Rot bis Magenta (Gegnerschüsse) sind tabu; Strahlen und Flammen sind frei. Jeder Eintrag:
      Farbton von, bis -> neuer Farbton von, bis. Frei bleiben Glut (15–23) und Lindgrün über Blau bis Violett (95–290). matt = bis zu

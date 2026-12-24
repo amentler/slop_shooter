@@ -169,14 +169,30 @@
      (w.dirA; SP.loadout). (mx, my) in den folgenden Funktionen ist dieser Mündungspunkt im Spielfeld. */
   /* Winkel von der Mündung zum nächsten Gegner im Bild – für Waffen, die sich frei ausrichten (Waffe des Co-Piloten in
      der Kanzel, Such-Strahlen und -Flammen); ohne Ziel in Platzrichtung. */
-  function aimAngle(w, mx, my) {
+  function aimTarget(mx, my) {
     let best = null, bd = 1e9;
     for (const e of G.S.enemies) {
       if (e.dead || e.y < 0) continue;
       const dx = e.x - mx, dy = e.y - my, d2 = sys.zielRang(e, dx * dx + dy * dy);
       if (d2 < bd) { bd = d2; best = e; }
     }
-    return best ? Math.atan2(best.y - my, best.x - mx) : w.dirA;
+    return best;
+  }
+  function aimAngle(w, mx, my) { const e = aimTarget(mx, my); return e ? Math.atan2(e.y - my, e.x - mx) : w.dirA; }
+  /* Dauerstrahl, der sich selbst ausrichtet: Er bleibt an seinem Ziel (w.ziel), bis es fällt oder das Bild verlässt, und folgt ihm ohne
+     Verzug. Zum nächsten Ziel schwenkt er in SP.SCHWENK Sekunden, gleich wie weit es ist. w.swA = Winkel, bei dem der Schwenk
+     begann, w.swT = Zeitpunkt, w.sw = Schwenk läuft; w.strahlT = zuletzt an (nach einer Pause springt er direkt aufs Ziel). */
+  function schwenkAngle(w, mx, my, dt) {
+    const S = G.S, z = w.ziel, an = S.t - (w.strahlT === undefined ? -9 : w.strahlT) < dt + 0.05;
+    const e = z && !z.dead && z.y >= 0 && S.enemies.indexOf(z) >= 0 ? z : aimTarget(mx, my), to = e ? Math.atan2(e.y - my, e.x - mx) : w.dirA;
+    if (!an) { w.sw = false; w.nach = 0; } else if (e !== z) { w.sw = true; w.swA = w.strahlA; w.swT = S.t - dt; }
+    w.ziel = e; w.strahlT = S.t;
+    if (w.sw) {
+      const k = Math.min(1, (S.t - w.swT) / SP.SCHWENK), da = Math.atan2(Math.sin(to - w.swA), Math.cos(to - w.swA));
+      w.sw = k < 1;
+      return (w.strahlA = w.swA + da * k * k * (3 - 2 * k));
+    }
+    return (w.strahlA = to);
   }
 
   /* Scharfschützengewehr (w.aimR): Richtung auf den nächsten Gegner im Umkreis der Mündung, der im Zielkegel des Platzes
@@ -420,7 +436,11 @@
   }
   function updateBeam(dt, boost, w) {
     const S = G.S;
-    const p = S.p, n = w.shown, oy = p.y + w.my * K.ship, bx = p.x + w.mx * K.ship, a0 = fireAngle(w, bx, oy);   // Strahl ab der Mündung des Platzes
+    const p = S.p, n = w.shown, oy = p.y + w.my * K.ship, bx = p.x + w.mx * K.ship, vor = w.strahlA, a0 = w.aim ? schwenkAngle(w, bx, oy, dt) : fireAngle(w, bx, oy);   // Strahl ab der Mündung des Platzes
+    /* Was der Schwenk an Zeit ohne Treffer kostet (w.nach), holt der Strahl am nächsten Ziel nach: der Schaden je Sekunde bleibt gleich */
+    const plus = w.aim && !w.sw ? w.nach || 0 : 0, zeit = dt + plus;
+    if (plus) w.nach = 0;
+    let traf = false;
     const one = w.dmg * w.rate * boost * (1 + w.crit);
     SP.audio.beam(w);
     for (let i = 0; i < n; i++) {
@@ -436,7 +456,7 @@
       while (hits.length && hits[hits.length - 1].d - hits[hits.length - 1].r > tl) hits.pop();
       let len = V.H + 200, cnt = 0, first = null;
       for (const h of hits) {
-        dot(h.e, dps * dt);
+        dot(h.e, dps * zeit); traf = true;
         if (w.burn && !h.e.dead) { h.e.burn = Math.max(h.e.burn, w.burn); h.e.burnT = 3; }
         if (w.frost) sys.chill(h.e, w.frost * dt);
         if (!first) first = h;
@@ -444,11 +464,23 @@
         cnt++;
         if (cnt > w.pierce) { len = Math.max(10, h.d - h.r * 0.4); break; }
       }
+      if (w.sw && !S.ter.length) sweep(w, vor + a - a0, a, bx, oy, half, dps * dt, hits);
       if (len > tl) len = tl;
       if (first && w.ring) sys.ringWave(w, bx + dx * (first.d - first.r * 0.5), oy + dy * (first.d - first.r * 0.5), dps * dt, first.e, true);
       if (first && (w.chain || w.hold || w.explode)) beamTick(w, i, first, bx + dx * first.d, oy + dy * first.d, dps);
       FX.beam(bx, oy, dx, dy, len, len < V.H + 200, half * K.shot, w, dt);
       S.beams.push({ a: a, len: len, half: half * K.shot, z: K.shot, x: bx, y: oy, color: w.color, c2: w.c2, c3: w.c3, tg: w.tg, rb: w.rb, n: load });
+    }
+    if (w.sw && !traf) w.nach = Math.min(SP.SCHWENK, (w.nach || 0) + dt);
+  }
+  /* Schwenk: auch Gegner treffen, die zwischen dem Winkel des vorigen Bildes (a) und dem jetzigen (b) liegen */
+  function sweep(w, a, b, x, y, half, d, hits) {
+    const da = Math.atan2(Math.sin(b - a), Math.cos(b - a));
+    if (Math.abs(da) < 0.02) return;
+    for (const e of G.S.enemies) {
+      if (e.dead || e.y < -e.r || hits.some(function (h) { return h.e === e; })) continue;
+      const t = Math.atan2(e.y - y, e.x - x), q = Math.atan2(Math.sin(t - a), Math.cos(t - a)) / da;
+      if (q > 0 && q < 1 && sys.ray(e, x, y, Math.cos(t), Math.sin(t), half)) dot(e, d);
     }
   }
   /* Strahl mit Kettensprung oder Explosion: beides im Takt SP.ZUSTAND.kette.takt am ersten Ziel; Schaden wie über die Zeit verteilt. */
@@ -614,7 +646,7 @@
     for (const b of S.pb) {
       if (b.homing || b.wave) steerShot(b, dt);
       b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
-      if (b.form === 'flame') { b.vx *= 1 - 1.6 * dt; b.vy *= 1 - 1.6 * dt; FX.flameShot(b, dt); }
+      if (b.form === 'flame') { b.vx *= 1 - SP.FLAMME_BREMSE * dt; b.vy *= 1 - SP.FLAMME_BREMSE * dt; FX.flameShot(b, dt); }
       if (b.life <= 0 || b.y < -30 || b.y > V.H + 30 || b.x < -30 || b.x > W + 30) { b.dead = true; continue; }
       const br = b.r * (b.form === 'flame' ? 1 + 2.2 * (1 - b.life / b.max) : 1 + 0.5 * ((b.n || 1) - 1)) / K.shot;   // Bündel sind breiter; trifft so breit wie vor der Verkleinerung
       for (const e of S.enemies) {
