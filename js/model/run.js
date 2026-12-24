@@ -54,14 +54,16 @@
     if (SP.runForce !== null) return Math.min(SP.stagesOf(L).length - 1, SP.runForce);
     return has(SP.save.run.at, L.id) ? SP.save.run.at[L.id].st : 0;
   };
-  /* Verstärkung (SP.RUN.hilfe): Anteil, um den Hülle und Schild beim nächsten Versuch der Mission idx wachsen; 0 = keine.
-     Zählt die Niederlagen in der Etappe am Wegpunkt, verfällt mit der geschafften Etappe, abschaltbar (save.hilfe). */
+  /* Verstärkung (SP.RUN.hilfe): Anteil, um den Hülle, Schild und (bis Mission 6) Schaden beim nächsten Versuch der Mission idx wachsen; 0 = keine.
+     Zählt bis Mission 6 die Niederlagen in der Mission und verfällt mit ihrem Sieg, danach die in der Etappe am Wegpunkt; abschaltbar (save.hilfe). */
   SP.hilfe = function (idx) {
-    const L = SP.LEVELS[idx], e = L && has(SP.save.run.at, L.id) && SP.save.run.at[L.id], H = R.hilfe;
-    if (!e || !SP.save.hilfe || e.hier < H.ab) return 0;
-    return Math.min(idx >= H.spaet.ab ? H.spaet.max : H.max, Math.round((H.start + H.je * (e.hier - H.ab)) * 100) / 100);
+    const L = SP.LEVELS[idx], e = L && has(SP.save.run.at, L.id) && SP.save.run.at[L.id], H = SP.hilfeRegel(idx), n = e ? (H.mission ? e.fails : e.hier) : 0;
+    if (!e || !SP.save.hilfe || n < H.von) return 0;
+    return Math.min(H.max, Math.round((H.start + H.je * (n - H.von)) * 100) / 100);
   };
-  SP.verstaerkt = function (st, h) { if (h) { st.hull = Math.round(st.hull * (1 + h)); st.shield = Math.round(st.shield * (1 + h)); st.dmg *= 1 + h * R.hilfe.schaden; } return st; };
+  /* Regel der Verstärkung in der Mission idx. */
+  SP.hilfeRegel = function (idx) { return idx >= R.hilfe.spaet.ab ? R.hilfe.spaet : R.hilfe; };
+  SP.verstaerkt = function (st, h, idx) { if (h) { st.hull = Math.round(st.hull * (1 + h)); st.shield = Math.round(st.shield * (1 + h)); st.dmg *= 1 + h * SP.hilfeRegel(idx).schaden; } return st; };
   /* Das teuerste Schiff, das der Händler verkauft, das die Kasse hergibt und das mehr kostet als das geflogene; null = keins. */
   SP.bessereWahl = function () {
     const s = SP.save, jetzt = SP.SHIPS[s.ship].price || 0;

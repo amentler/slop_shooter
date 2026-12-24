@@ -20,6 +20,8 @@ An diesen Dateien bitte nichts Größeres umbauen, ohne sich vorher abzustimmen.
 
 ## Zuletzt dazugekommen
 
+- Mission 1 bis 6 nach den Szenarien eingestellt (`BALANCE.md` 18.5): `dmgMul` in Mission 1, 4 und 5 geändert (der Endlosmodus schreibt diese Werte ab), `bossDmg` in 2, 3 und 5; Wächter mit Leben und Panzerung (`zeit`), wirkt nur mit diesem Feld. Verstärkung bis Mission 6 ab der zweiten Niederlage je Mission, auch auf den Schaden; Mission 7 bis 10 unverändert
+- „Passend drosseln“ beachtet auch den Strom (`SP.drosselVorschlag`, neue Felder `grund` und `strom`)
 - 30 Prüfszenarien: messen mit `tools/balance/szenarien.ps1`, selbst fliegen und beurteilen im Entwicklermodus über den Prüfstand; erste Messung und Vorschläge je Mission in `BALANCE.md` 18
 - „Passend drosseln“ an der Hitzemarke, einmaliger Hinweis zur stärkeren Hitze der Feuerrate
 - Balancing-Paket 3: Feuerrate heizt stärker als die Waffenstufe, weniger Münzen in Mission 5 bis 10, Aegis 750 000, neue Schiffe starten mit der Hälfte der Attributstufen, `SP.drosselVorschlag`, siehe `BALANCE.md` 17.7. `hpMul`, `dmgMul` und Prämien sind gegenüber Paket 2 unverändert
