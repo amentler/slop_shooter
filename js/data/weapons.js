@@ -78,7 +78,7 @@
       m: { form: 'bullet', count: 2, arc: 0.22, dmg: 0.75, speed: 1.8, pierce: 1 } },
     rail: { name: 'Railgun', from: ['gewehr', 'laser'], color: ['#9d6bff', '#e6dcff'],
       desc: 'Dauerstrahl, der sämtliche Ziele in seiner Linie durchdringt.',
-      m: { form: 'beam', dmg: 1.7, pierce: 99, width: 1.3 } },
+      m: { form: 'beam', dmg: 1.7, pierce: 99, width: 1.7 } },
     lanze: { name: 'Thermallanze', from: ['gewehr', 'flamme'], color: ['#ffd21a', '#ffffff', '#ff5a1a'],
       desc: 'Gebündelter Flammenstrahl mit mehr als doppelter Reichweite.',
       m: { form: 'flame', dmg: 0.42, rate: 5, speed: 0.75, range: 1.7, jitter: 0.05, burn: 8 } },
@@ -117,7 +117,7 @@
       m: { form: 'bullet', rate: 1.8, dmg: 1.25, speed: 1.9, pierce: 1, burn: 18 } },
     ionensturm: { name: 'Ionensturm', from: ['kanone', 'gewehr', 'blase'], color: ['#2effe6', '#ffffff'],
       desc: 'Ionenlanzen in schneller Folge.',
-      m: { form: 'orb', rate: 1.6, dmg: 1.6, speed: 1.5, pierce: 3, size: 1.3 } },
+      m: { form: 'orb', rate: 1.8, dmg: 1.42, speed: 1.8, pierce: 3, size: 1.3, heat: 0.89 } },
     pulsfaecher: { name: 'Pulsfächer', from: ['kanone', 'streu', 'laser'], color: ['#ff4d7a', '#ffe6ee'],
       desc: 'Dreierfächer aus rasenden Laserimpulsen.',
       m: { form: 'bullet', rate: 2.2, count: 2, arc: 0.3, dmg: 0.5, speed: 2.4, pierce: 1, heat: 0.67 } },
@@ -126,7 +126,7 @@
       m: { form: 'bullet', rate: 1.7, count: 2, arc: 0.38, dmg: 0.5, burn: 12, explode: 24, heat: 0.67 } },
     plasmasturm: { name: 'Plasmasturm', from: ['kanone', 'streu', 'blase'], color: ['#4d6aff', '#e0e6ff'],
       desc: 'Schneller Fächer aus Energieblasen.',
-      m: { form: 'orb', rate: 1.5, count: 2, arc: 0.4, dmg: 0.7, size: 1.3, speed: 0.9, explode: 20, heat: 0.57 } },
+      m: { form: 'orb', rate: 1.8, count: 2, arc: 0.4, dmg: 0.584, size: 1.3, speed: 0.9, explode: 20, heat: 0.475 } },
     thermopuls: { name: 'Thermopuls', from: ['kanone', 'laser', 'flamme'], color: ['#ff2e5a', '#ffd23d', '#ff8a1a'],
       desc: 'Laserimpulse im Schnellfeuer, die ihr Ziel entzünden.',
       m: { form: 'bullet', rate: 2.4, dmg: 0.8, speed: 2.4, pierce: 1, burn: 18 } },
@@ -209,7 +209,7 @@
       m: { form: 'beam', count: 2, arc: 0.36, dmg: 0.62, width: 0.8, heat: 0.45 } },
     berststrahl: { name: 'Berststrahl', from: ['blase', 'strahl'], color: ['#8dffe0', '#fff8d6'],
       desc: 'Blasen laufen im Strahl mit und platzen am Ziel: Dauerschaden mit kleinen Explosionen.',
-      m: { form: 'beam', dmg: 1.45, explode: 44 } },
+      m: { form: 'beam', dmg: 1.45, explode: 48 } },
     frostkugel: { name: 'Frostkugel', from: ['blase', 'eis'], color: ['#7ad8ff', '#ffffff', '#3d8aff'],
       desc: 'Große Eiskugel: Der erste Treffer bremst, der zweite friert das Ziel ein.',
       m: { form: 'orb', dmg: 4.2, speed: 0.7, size: 2.1, rate: 0.38, frost: 2, heat: 2.2 } },
@@ -232,6 +232,11 @@
   SP.ART = { traeger: { name: 'Träger', text: 'Träger: schießt allein brauchbar' },
     roh: { name: 'Rohstoff', text: 'Rohstoff: braucht einen Träger' },
     form: { name: 'Formgeber', text: 'Formgeber: schwach allein, formt andere Waffen' } };
+
+  /* Einzelne Werte erzeugter Fusionen, die sonst ihrem Nachbarn zu sehr glichen (js/model/catalog.js legt sie über das Profil) */
+  SP.EIGENHEIT = {
+    kanone_streu_strahl: { speed: 1.5 }   // Streu-Impulslauf: langsamer als der Impulslauf, dafür ein Fächer
+  };
 
   /* Reihenfolge der Basiswaffen in den IDs erzeugter Fusionen (kanone_welle, gewehr_laser_drohne, …). Diese IDs stehen in
      Spielständen: die Reihenfolge nie ändern, neue Basiswaffen nur hinten ergänzen. */
@@ -256,7 +261,8 @@
   SP.TRAITS = {
     base: {
       welle:  { pre: 'Wellen-', dmg: 1.15, tip: 'fliegt in Schlangenlinien', tipBeam: 'der Strahl schwenkt hin und her' },
-      drohne: { pre: 'Such-', dmg: SP.HOMING_DMG, dmgAim: SP.AIMING_DMG, explode: 0.75, speed: 0.75, tip: 'sucht sich das Ziel selbst', tipAim: 'richtet sich selbst auf das nächste Ziel' },
+      drohne: { pre: 'Such-', dmg: SP.HOMING_DMG, dmgAim: SP.AIMING_DMG, explode: 0.75, speed: 0.75, tip: 'sucht sich das Ziel selbst', tipAim: 'richtet sich selbst auf das nächste Ziel',
+        zwei: { arc: 0.16, dmg: 0.55, heat: 0.5, width: 0.7 }, tipZwei: 'teilt sich in zwei und richtet sich selbst auf das nächste Ziel' },
       /* aufladend (Kanone): macht aus jeder Basiswaffe und jeder Zweier-Fusion deren Superwaffe – gleiche Art, aber als
          aufgeladener, von Hand ausgelöster Schuss.
            time     – Ladezeit in Sekunden für eine Waffe von der Stärke des Grundschusses; sie wächst mit der Wurzel der Stärke
@@ -264,9 +270,10 @@
            bonus    – eine Ladung enthält den Schaden, den die Automatik-Waffe in der Ladezeit macht, mal bonus
            heat     – Hitze einer Ladung im Verhältnis zur Hitze der Automatik-Waffe in der Ladezeit (fällt beim Auslösen an)
            Form der Entladung nach Art der Waffe:
-           beam     – Strahl: burst Sekunden lang, width-mal so breit, durchdringt alles
+           beam     – Strahl: burst Sekunden lang, width-mal so breit; durchdringt alles, wenn schon die Automatik-Waffe durchdringt;
+                      mit Streulauf streu Strahlen im Fächer arc
            flame    – Feuerstoß: salvo Stöße kurz nacheinander mit count zusätzlichen Flammen, größer und weiter
-           nova     – mit Streulauf: count Geschosse rundum
+           nova     – mit Streulauf: count Geschosse rundum; mit Schnellfeuer dazu zwei Ringe kurz nacheinander, jeder mit so vielen Geschossen wie im Feld zwei
            hail     – mit Schnellfeuer: salvo Schüsse kurz nacheinander
            swarm    – mit Suchdrohnen: count Geschosse im Fächer arc
            front    – mit Wellenlauf: count Geschosse im Fächer arc
@@ -278,8 +285,8 @@
                       Treffers), burn (Brand je Sekunde als Anteil des Trefferschadens) */
       lader: { pre: 'Super-', tip: 'lädt sich auf und entlädt sich auf Knopfdruck mit einem Vielfachen der Wirkung',
         time: 3, timeMin: 2.4, timeMax: 6, bonus: 1.25, heat: 0.8, gap: 0.05,
-        beam: { burst: 1, width: 1.8 }, flame: { salvo: 8, count: 4, size: 1.6, range: 1.4, arc: 0.5 },
-        nova: { count: 24 }, hail: { salvo: 12, jitter: 0.08 }, swarm: { count: 8, arc: 1.6 }, front: { count: 7, arc: 0.9 },
+        beam: { burst: 1, width: 1.8, streu: 3, arc: 0.3 }, flame: { salvo: 8, count: 4, size: 1.6, range: 1.4, arc: 0.5 },
+        nova: { count: 24, zwei: 16 }, hail: { salvo: 12, jitter: 0.08 }, swarm: { count: 8, arc: 1.6 }, front: { count: 7, arc: 0.9 },
         single: { size: 1.8, pierce: 3, blast: 1.6 },
         tiers: [
           { from: 4, size: 1.25, more: 1.5, blast: 1.35, blastMin: 40, burst: 1.3, time: 1.15, heat: 1.15, after: 0, afterDmg: 0, burn: 0 },

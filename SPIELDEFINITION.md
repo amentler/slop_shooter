@@ -503,7 +503,9 @@ Geräte liegen als Gegenstände im Lager und stecken in Fassungen am Schiff. Ein
 - [V] Alte Spielstände: Der frühere Flammenwerfer bleibt Flammenwerfer samt Stufe, Upgrades und Rezept, der Laser bleibt Laser. Für jeden ausgerüsteten einzelnen Formgeber liegt einmalig eine Energieblase gleicher Stufe im Lager.
 
 - [A] Das Scharfschützengewehr zielt in einem Umkreis selbst. [V] Umkreis 200, Zielkegel ±35° um die Richtung des Waffenplatzes; das Geschoss lenkt danach nicht.
-- [A] Der Streulauf bekommt mit jeder Kombination zwei weitere Schüsse, ohne Grenze: Jede Stufe bringt zwei mehr. [V] Das gilt für jede Waffe mit Streulauf darin: 1 + 2 × Stufe, auf Stufe 10 also 21. x Schüsse erzeugen x-fache Hitze je Salve; dafür sinkt die Salvenfolge (`WAFFEN.md`, Abschnitt 2.6.1). Abweichung im Code: Der Zuwachs endet bei 15, und die Zusatzgeschosse heizen nicht; behoben wird das mit BAU-0b.
+- [A] Der Streulauf bekommt mit jeder Kombination zwei weitere Schüsse, ohne Grenze: Jede Stufe bringt zwei mehr. [V] Das gilt für jede Waffe mit Streulauf darin: 1 + 2 × Stufe, auf Stufe 10 also 21. x Schüsse erzeugen x-fache Hitze je Salve; dafür sinkt die Salvenfolge (`WAFFEN.md`, Abschnitt 2.6.1). Im Bild fliegen je Salve höchstens neun Geschosse; bei mehr Schüssen steht eines für ein Bündel und zeigt sie nebeneinander.
+- [V] Eigenschaften der Waffen stehen als Symbole mit ein bis drei Punkten auf der Kachel (höchstens drei) und im Waffenblatt (alle), beim Streulauf die Zahl der Schüsse. Nach dem Bauen nennt das Ergebnisblatt, was dazukam („+ Durchschlag ●●“, „9 → 11 Schüsse“). Vor dem Bauen verrät die Werkbank bei Unbekanntem nichts.
+- [V] Der erste große Drop jedes Flugs ist eine Waffe. Wer nichts kauft, kommt mit Funden und kostenlosem Fusionieren weiter.
 - [A] Der Streulauf lässt sich nicht mit Waffen kombinieren, die ohnehin in die Fläche wirken. Abweichung im Code: Streulauf und Flammenwerfer ergeben noch den Feuersturm; behoben wird das mit CRAFTING C1.
 
 ### Stufen

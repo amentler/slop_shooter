@@ -121,13 +121,16 @@
   SP.WEAPON_MAX_LVL = 10;
   SP.LVL_DMG = 1.2;
   /* Fusion, Stufen-Verschmelzen und Zerlegen kosten nichts: Geld kosten nur die Basiswaffen. */
-  /* Streulauf und jede Fusion, in der er steckt: je Waffenstufe perLvl Geschosse (oder Strahlen) mehr je Salve, höchstens max.
-     Schaden und Hitze je Salve bleiben wie bei anderen Waffen (sie verteilen sich auf mehr Geschosse); über der Grenze wächst
-     nur noch der Schaden je Geschoss. Der Fächer öffnet sich mit der Wurzel der Geschosszahl bis arcMax (Bogenmaß) –
-     arc ist der Fächer bei drei Geschossen für Waffen ohne eigenen Wert (breite Strahlen). */
-  SP.STREU = { perLvl: 2, max: 15, arc: 0.3, arcMax: 1.1 };
-  /* Höchstens so viele Geschosse einer Salve fliegen wirklich; sind es mehr, trägt jedes entsprechend mehr Schaden. Gilt nicht
-     für die Rundum-Salven der Superwaffen, außer sie suchen ihr Ziel und explodieren. knall = Explosionen derselben Waffe
+  /* Streulauf und jede Fusion, in der er steckt: je Waffenstufe perLvl Geschosse (oder Strahlen) mehr je Salve, ohne Grenze.
+     x-mal so viele Schüsse machen x-mal so viel Hitze je Salve; dafür sinkt die Salvenfolge mit x^−slow (nie unter minRate je
+     Sekunde), sodass die Hitze je Sekunde nur mit x^(1−slow) wächst. Der Dauerschaden wächst wie bei jeder Waffe, der
+     einzelne Schuss wird nie schwächer als auf Stufe 1. Aufladende Waffen laden nicht langsamer (ihre Ausbaustufen tun das
+     schon). Der Fächer öffnet sich mit der Wurzel der Geschosszahl bis arcMax (Bogenmaß) – arc ist der Fächer bei drei
+     Geschossen für Waffen ohne eigenen Wert (breite Strahlen). */
+  SP.STREU = { perLvl: 2, slow: 0.65, minRate: 0.5, arc: 0.3, arcMax: 1.1 };
+  /* Höchstens so viele Geschosse (Strahlen) einer Salve fliegen wirklich; sind es mehr, fliegen sie als Bündel: ein Geschoss
+     steht für n Schüsse, trägt deren Schaden und zeigt sie nebeneinander (b.n). Rundum-Salven der Superwaffen behalten die Zahl
+     von Stufe 1, außer sie suchen ihr Ziel und explodieren. knall = Explosionen derselben Waffe
      innerhalb dieser Sekunden werden als eine gezeichnet (der Schaden zählt einzeln). */
   SP.SALVE = { draw: 9, knall: 0.2 };
   /* Hitze entsteht pro Schuss: Hitze je Sekunde = Hitze je Geschoss (nach Geschossart) × Hitzefaktor der Waffe (m.heat, sonst 1) × Fusionsfaktor
@@ -200,7 +203,8 @@
     wing:    { name: 'Wingman',            sym: 'W', color: '#ffb03d', w: 1 },
     reflekt: { name: 'Reflexionsschild',   sym: 'R', color: '#9dffea', w: 2, per: 8 }
   };
-  /* Waffen-Drops: chance = Anteil an allen Drops. lvl = Stufenverteilung je Mission (Zeile 1 = Mission 1): Gewichte für
+  /* Waffen-Drops: chance = Anteil an allen Drops; der erste Drop jedes Flugs ist immer eine Waffe – auch wer verliert, bringt
+     etwas zum Kombinieren mit. lvl = Stufenverteilung je Mission (Zeile 1 = Mission 1): Gewichte für
      Stufe 1, 2, 3, … Die Tabelle reicht bis Mission 10; spätere Missionen nutzen die letzte Zeile. Stufe 10 droppt nie –
      sie entsteht nur durch Verschmelzen. Rechnung dazu: BALANCE.md, Abschnitt „Waffenkurve". */
   SP.WEAPON_DROP = { chance: 0.15, lvl: [

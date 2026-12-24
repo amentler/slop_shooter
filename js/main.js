@@ -233,13 +233,15 @@
     const wa = SP.buildWeapon('gewehr:1'), wb = SP.buildWeapon('gewehr:1:2:0'), wc = SP.buildWeapon('streu:1'), wp = SP.buildWeapon('blase:1');
     ok('Feuerrate erhöht Hitze', near(wb.rate / wa.rate, 1.3) && near(wb.heat / wa.heat, 1.3));
     ok('Mehrfachschuss vervielfacht Hitze', wc.count === 3 && near(wc.heat, wc.heatShot * wc.rate * 3) && near(wc.heatShot, SP.HEAT.bullet * 0.45));
-    /* S: Streulauf – je Stufe zwei Geschosse mehr (höchstens SP.STREU.max); Schaden und Hitze je Salve wachsen wie bei jeder anderen Waffe */
+    /* S: Streulauf – je Stufe zwei Geschosse mehr, ohne Grenze; Dauerschaden wächst wie bei jeder Waffe, Hitze je Salve mit der Schusszahl */
     const bw = function (id, l) { return SP.buildWeapon(id + ':' + l); }, cnt = function (id, l) { return bw(id, l).count; };
-    ok('S Streulauf: Stufe 1 = 3, je Stufe +2, höchstens 15', cnt('streu', 1) === 3 && cnt('streu', 2) === 5 && cnt('streu', 4) === 9 && cnt('streu', 7) === 15 && cnt('streu', 10) === SP.STREU.max && cnt('blase', 5) === 1 && cnt('laser', 5) === 1);
-    ok('S Fusionen mit Streulauf wachsen mit (auch Strahlen, Flammen und erzeugte)', cnt('flak', 3) === 7 && cnt('prisma', 2) === 5 && cnt('breit', 1) === 1 && cnt('breit', 3) === 5 && cnt('feuersturm', 2) === 5 && cnt('streu_welle', 4) === 9 && cnt('streu_welle_drohne', 10) === 15);
-    ok('S Schaden und Hitze je Salve steigen wie bei anderen Waffen', ['streu', 'flak', 'breit', 'prisma', 'feuersturm', 'streu_drohne'].every(function (id) {
-      return [2, 4, 7, 10].every(function (l) { const a = bw(id, 1), b = bw(id, l), f = Math.pow(SP.LVL_DMG, l - 1); return near(b.dps, a.dps * f) && near(b.dmg * b.count, a.dmg * a.count * f) && near(b.heat, a.heat) && b.arc <= SP.STREU.arcMax + 1e-9 && b.arc >= a.arc; });
-    }) && near(bw('streu', 10).dmg, bw('streu', 7).dmg * Math.pow(SP.LVL_DMG, 3)) && near(bw('blase', 4).heat, bw('blase', 1).heat));
+    const SCS = ['streu', 'flak', 'breit', 'prisma', 'feuersturm', 'streu_drohne', 'streu_welle_drohne', 'streu_blase_flamme_drohne'], LVS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+    ok('S Streulauf: Stufe 1 = 3 Schüsse, je Stufe zwei mehr, Stufe 10 = 21; andere Waffen bleiben bei einem', LVS.every(function (l) { return cnt('streu', l) === 1 + 2 * l; }) && cnt('blase', 5) === 1 && cnt('laser', 5) === 1);
+    ok('S Fusionen mit Streulauf wachsen mit (auch Strahlen, Flammen, Vierer und Superwaffen)', SP.recipeList().concat(SCS).filter(function (id) { return SP.MODULES[id].from && SP.MODULES[id].from.indexOf('streu') >= 0; }).every(function (id) { return LVS.every(function (l) { return cnt(id, l) === cnt(id, 1) + 2 * (l - 1); }); }));
+    ok('S Dauerschaden wächst wie bei jeder Waffe, der einzelne Schuss wird nie schwächer als auf Stufe 1', SCS.every(function (id) {
+      return LVS.every(function (l) { const a = bw(id, 1), b = bw(id, l); return near(b.dps, a.dps * Math.pow(SP.LVL_DMG, l - 1)) && (b.rate <= SP.STREU.minRate + 1e-9 || b.dmg >= a.dmg * 0.9999) && b.arc <= SP.STREU.arcMax + 1e-9 && b.arc >= a.arc; });
+    }));
+    ok('S x Schüsse machen x-mal so viel Hitze je Salve; je Sekunde wächst sie bis Stufe 10 nur auf das 1,98-Fache', LVS.every(function (l) { const a = bw('streu', 1), b = bw('streu', l); return near(b.heat / b.rate, (1 + 2 * l) * a.heatShot); }) && Math.abs(bw('streu', 10).heat / bw('streu', 1).heat - 1.98) < 0.02 && near(bw('blase', 4).heat, bw('blase', 1).heat));
     ok('Krit je Waffe', near(SP.buildWeapon(k2).crit - wa.crit, SP.WUP.crit.per));
     ok('Verschmelzen gibt Upgrades zurück, Ergebnis übernimmt den Platz', SP.merge(k1, k2) === 'gewehr:2' && s.ups.rate === 3 && s.ups.crit === 1 && s.slots[0] === 'gewehr:2' && Object.keys(s.inv).length === 2);
     SP.invAdd('laser', 2, 1, 2, 0);

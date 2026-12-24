@@ -76,9 +76,11 @@
     if (st) { w.dmg *= st.dmg; w.rate *= st.rate; w.burn *= st.dmg; }
     /* Hitze pro Sekunde = Hitze je Geschoss × Schüsse pro Sekunde × Geschosse pro Schuss */
     w.heatShot = H[form] * (m.heat || 1) * (!d.from ? 1 : d.from.length === 2 ? H.fusion : H.dreifach);
-    if (w.tg.streu && p.lvl > 1) {   // Streulauf: je Stufe mehr Geschosse; Schaden und Hitze je Salve bleiben gleich
-      const Z = SP.STREU, n0 = w.count, n = Math.max(n0, Math.min(Z.max, n0 + Z.perLvl * (p.lvl - 1)));
-      w.dmg *= n0 / n; w.heatShot *= n0 / n; w.count = n;
+    if (w.tg.streu && p.lvl > 1) {   // Streulauf: je Stufe zwei Schüsse mehr, dafür langsamere Salven (SP.STREU)
+      const Z = SP.STREU, n0 = w.count, n = n0 + Z.perLvl * (p.lvl - 1), q = n0 / n;
+      let slow = w.charge ? 1 : q / Math.max(Math.pow(q, 1 - Z.slow), 1 / boost);   // zweiter Wert: der einzelne Schuss bleibt mindestens so stark wie auf Stufe 1
+      if (form !== 'beam' && !w.charge) slow = Math.min(1, Math.max(slow, Z.minRate / w.rate));
+      w.rate *= slow; w.dmg *= q / slow; w.count = n;
       w.arc = Math.min(Z.arcMax, Math.max(w.arc, (m.arc || Z.arc) * Math.sqrt((n - 1) / 2)));
       if (form === 'beam') w.width = Math.max(Math.min(1, w.width), w.width * Math.sqrt(n0 / n));   // breite Strahlen teilen sich auf, dünne bleiben wie sie sind
     }
@@ -90,7 +92,8 @@
         if (form === 'beam') { w.width *= Q.size; w.burst *= Q.burst; }
         else {
           w.size *= Q.size;
-          if (w.count > 1) { const n = more(w.count); w.dmg *= w.count / n; w.heatShot *= w.count / n; w.count = n; }
+          if (w.count > 1 && w.tg.streu) { /* wächst schon je Stufe um zwei Schüsse */ }
+          else if (w.count > 1) { const n = more(w.count); w.dmg *= w.count / n; w.heatShot *= w.count / n; w.count = n; }
           else if (w.salvo > 1) { const n = more(w.salvo); w.dmg *= w.salvo / n; w.heatShot *= w.salvo / n; w.salvo = n; }
           if (form === 'flame') w.range *= Q.size; else w.explode = Math.max(Math.round(w.explode * Q.blast), Q.blastMin);
         }
@@ -99,6 +102,7 @@
         if (Q.burn) w.burn = Math.max(w.burn, w.dmg * (form === 'beam' ? w.rate : 1) * Q.burn);
       }
     }
+    w.shown = Math.min(w.count, w.charge && !(w.homing && w.explode > 0) ? Math.max(SP.SALVE.draw, 1 + (m.count || 0)) : SP.SALVE.draw);   // so viele Geschosse fliegen wirklich (Bündel)
     if (w.charge) w.heatShot = Math.min(w.heatShot, SP.HEAT_LADUNG / (w.count * w.salvo));   // eine Ladung allein überhitzt nie, sonst bräche sie mitten im Schuss ab
     w.heat = w.heatShot * w.rate * w.count * w.salvo;
     w.dps = w.dmg * w.rate * w.count * w.salvo * (1 + w.crit);

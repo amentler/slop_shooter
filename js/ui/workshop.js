@@ -80,7 +80,7 @@
   }
   H.artTag = artTag; H.rawWarn = rawWarn;
   /* Dieselbe Art unter den Balken jedes Waffenblatts, beim Rohstoff mit dem Hinweis, was ihm fehlt */
-  UI.traits = function (k) { const a = SP.MODULES[SP.parseKey(k).id].art; return a ? '<span class="e-art ' + a + '">' + (a === 'roh' ? SP.ART[a].text : SP.ART[a].name) + '</span>' : ''; };
+  H.artRow = function (k) { const a = SP.MODULES[SP.parseKey(k).id].art; return a ? '<span class="e-art ' + a + '">' + (a === 'roh' ? SP.ART[a].text : SP.ART[a].name) + '</span>' : ''; };
   H.weaponLine = weaponLine; H.tname = tname; H.shy = shy; H.heatText = heatText; H.energyText = energyText;
 
   /* ---------- Ansicht ---------- */
@@ -148,7 +148,7 @@
         UI.fit.undoRow(selSlot) +
         '<div class="nodes">' + H.node({ act: 'raiseW', arg: k, tint: 'var(--c-ok)', icon: '▲', name: p.lvl < SP.WEAPON_MAX_LVL ? 'Stufe ' + (p.lvl + 1) : 'Stufe', fill: p.lvl / SP.WEAPON_MAX_LVL, q: qr }) + upNode('rate') + upNode('crit') + '</div>' +
         '<div class="btns top">' + (selSlot < 0 && free > 0 ? btn('equipW', k, 'Einbauen', 'pri') : '') + btn('combine', k, 'Kombinieren', selSlot < 0 && free > 0 ? '' : 'pri') + '</div>' +
-        '<div class="d-only"><p>' + d.desc + '</p><p class="dim">' + (place ? '<b class="where">' + place + '</b>' + (inCo ? ' (Werte mit Co-Pilot-Bonus)' : mf !== 1 ? ' (Werte mit Platzbonus ' + D.mul(mf) + ')' : '') + ' · ' : '') + (free < n ? (n - free) + ' ausgerüstet · ' : '') + weaponLine(k, st, inCo, mf) +
+        '<div class="d-only">' + H.traitList(k) + '<p>' + d.desc + '</p><p class="dim">' + (place ? '<b class="where">' + place + '</b>' + (inCo ? ' (Werte mit Co-Pilot-Bonus)' : mf !== 1 ? ' (Werte mit Platzbonus ' + D.mul(mf) + ')' : '') + ' · ' : '') + (free < n ? (n - free) + ' ausgerüstet · ' : '') + weaponLine(k, st, inCo, mf) +
           ' · Krit ' + Math.round(w.crit * 100) + ' % · Hitze je Schuss ' + num(w.heatShot, 1) + '</p>' + (qr.key ? raiseHtml(k, qr, st, inCo, mf) : '') + '<p class="dim">' + (UI.bench.dealerText(qr.why) ? UI.bench.dealerText(qr.why) + '.<br>' : '') + upLine('rate') + ' · ' + upLine('crit') + (r ? '<br>Zerlegen ergibt: ' + SP.MODULES[r[0]].name + ' + ' + SP.MODULES[r[1]].name : '') + '</p></div>' +
         '<div class="m-only"><div class="btns">' + acts + '</div>' + (selSlot >= 0 ? UI.gear.wcoolRow(selSlot) : '') + '</div>' + Q.foot() + '</div>';
     }

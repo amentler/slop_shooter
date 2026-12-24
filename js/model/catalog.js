@@ -71,10 +71,16 @@
     const n0 = 1 + (m.count || 0), rel = (m.dmg || 1) * (m.rate || 1) * n0, heatSec = (m.heat || 1) * (m.rate || 1) * n0 * L.heat;
     const time = Math.max(L.timeMin, Math.min(L.timeMax, L.time * Math.sqrt(rel))), total = rel * B.rate * time * L.bonus;
     let n = n0;
-    if (m.form === 'beam') { m.burst = L.beam.burst; m.width = (m.width || 1) * L.beam.width; m.pierce = 99; }
+    if (m.form === 'beam') {
+      m.burst = L.beam.burst; m.width = (m.width || 1) * L.beam.width; if (m.pierce) m.pierce = 99;   // der reine Energiestrahl endet auch aufgeladen am ersten Ziel
+      if (has('streu') && !m.count) { n = L.beam.streu; m.arc = L.beam.arc; m.width /= 2; }
+    }
     else if (m.form === 'flame') {
       n = n0 + L.flame.count; m.salvo = L.flame.salvo; m.size = (m.size || 1) * L.flame.size; m.range = (m.range || 1) * L.flame.range; m.arc = Math.max(m.arc || 0, L.flame.arc);
-    } else if (has('streu')) { n = L.nova.count; m.arc = 2 * Math.PI * (n - 1) / n; m.pierce = (m.pierce || 0) + 2; }
+    } else if (has('streu')) {
+      const ring = has('kanone') ? L.nova.zwei : L.nova.count;   // mit Schnellfeuer: zwei Ringe kurz nacheinander
+      n = ring; m.arc = 2 * Math.PI * (n - 1) / n; m.pierce = (m.pierce || 0) + 2; if (has('kanone')) m.salvo = 2;
+    }
     else if (has('kanone')) { m.salvo = L.hail.salvo; m.jitter = (m.jitter || 0) + L.hail.jitter; }
     else if (has('drohne')) { n = L.swarm.count; m.arc = L.swarm.arc; }
     else if (has('welle')) { n = L.front.count; m.arc = L.front.arc; }
@@ -114,7 +120,9 @@
       m.homing = 1; m.dmg = (m.dmg || 1) * (steers ? T.drohne.dmg : T.drohne.dmgAim);
       if (steers) m.speed = (m.speed || 1) * T.drohne.speed;
       if (m.explode) m.explode = Math.round(m.explode * T.drohne.explode);
-      tips.push(m.form === 'beam' || m.form === 'flame' ? T.drohne.tipAim : T.drohne.tip);
+      const two = !steers && has('gewehr') && !m.count;   // zielt schon selbst: der Strahl teilt sich in zwei
+      if (two) { m.count = 1; m.arc = T.drohne.zwei.arc; m.dmg *= T.drohne.zwei.dmg; m.heat = (m.heat || 1) * T.drohne.zwei.heat; m.width = (m.width || 1) * T.drohne.zwei.width; }
+      tips.push(two ? T.drohne.tipZwei : steers ? T.drohne.tip : T.drohne.tipAim);
     }
     const id = set.join('_'), first = NEW.filter(has)[0], pre = function (b) { return has(b) ? T[b].pre : ''; };
     enter(set, {
@@ -137,6 +145,8 @@
     const best = Math.max.apply(null, set.map(function (b) { const t = ofSet(set.filter(function (x) { return x !== b; })); return t && !t.m.charge && t.m.form !== 'aura' ? power(t.m) : 0; }));
     w.m.dmg = (w.m.dmg || 1) * (w.m.homing ? V4.such : Math.max(1, best * V4.plus / power(w.m)));
   }
+
+  Object.keys(SP.EIGENHEIT).forEach(function (id) { if (!SP.has(M, id)) throw new Error('Unbekannte Waffe in EIGENHEIT: ' + id); Object.assign(M[id].m, SP.EIGENHEIT[id]); });
 
   /* ---------- Fusionswege ----------
      Einmal beim Laden berechnet: ROUTES[Fusion] = Liste von Zutaten-Paaren [Waffe, Waffe]; PAIRS['a|b'] = Fusion, die aus
