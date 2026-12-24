@@ -27,15 +27,14 @@
 .tile:disabled { cursor: default; }
 .tile.weg { display: none; } .tile.teuer { opacity: .6; } .tile.none { opacity: .45; } .tile.unk { opacity: .62; }
 
-/* unten: Name; beim Kombinieren steht dort das Ergebnis, im Verkauf der Erlös */
+/* unten: Name; beim Kombinieren steht dort das Ergebnis */
 .t-price { flex: none; height: 14px; font-size: 12px; line-height: 14px; text-align: center; white-space: nowrap; color: #9fb2d6; }
-.t-name, .tile.mh .t-price, .sellgrid .t-price { flex: none; height: auto; min-height: 26px; display: flex; align-items: center; justify-content: center;
+.t-name, .tile.mh .t-price { flex: none; height: auto; min-height: 26px; display: flex; align-items: center; justify-content: center;
   font-size: 11.2px; line-height: 13px; text-align: center; white-space: normal; hyphens: manual; }
 .t-price.b-hint { color: var(--c-ok); font-weight: 600; }
-.t-price:empty, .tile .t-price.still, .tile.mh .t-name, .sellgrid .t-name, .b-grid .tile.sel:not(.mh) .t-price { display: none; }
-.sellgrid .t-price { font-size: 13px; }
+.t-price:empty, .tile .t-price.still, .tile.mh .t-name, .b-grid .tile.sel:not(.mh) .t-price { display: none; }
 /* Name und Preis zugleich: kleineres Bild */
-.inv:not(.sellgrid) .tile:not(.mh):has(.t-price:not(.still):not(:empty)) { --bild: 36px; --mitte: 22px; --kopf: 40px; }
+.inv .tile:not(.mh):has(.t-price:not(.still):not(:empty)) { --bild: 36px; --mitte: 22px; --kopf: 40px; }
 .inv.b-grid .tile.tile.tile.sel { --bild: 44px; --mitte: 28px; --kopf: 52px; }
 
 /* Rand links: Stufe, Art, Feuerrate/Krit */

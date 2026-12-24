@@ -639,14 +639,17 @@ Gebaut ist eine erste Fassung mit Rohstoffen, Trägern und Formgebern (oben). Mi
 - [A] Keine Aktion wechselt von selbst Reiter, Bereich, Filter oder Rollhöhe: Kaufen, Verkaufen, Aufrüsten, Einbauen, Zerlegen, Schließen und die Rückkehr vom Schießstand lassen alles stehen. Ein gekauftes Rezept bleibt mit Haken unter „Neue Rezepte“ an seinem Platz. [V] Ausnahme ist das Ergebnisblatt nach dem Kombinieren.
 - [A] Kacheln sind niedrig, damit viele auf den Schirm passen; kein Zeichen deckt ein anderes, das Bild oder den Namen. [V] Höhe 80 px, vier je Zeile ab 360 px Breite.
 - [V] Beim Auswählen einer Waffe läuft im Blatt ein kurzer Probeschuss, der danach stehen bleibt.
-- [A] Gefundene Waffen lassen sich verkaufen. [V] Erlös: 50 % des Händlerpreises der jeweiligen Stufe. Noch nicht gebaut.
+- [A] Gefundene Waffen lassen sich verkaufen. [V] Erlös: 50 % des Händlerpreises der jeweiligen Stufe.
+- [A] Verkauft wird über einen Korb: Ein Tipp auf eine Kachel legt ein Exemplar hinein, ein Tipp im Korb legt es zurück, ein Knopf verkauft alles zusammen und nennt den Erlös. Der Korb bleibt beim Rollen sichtbar. Das gilt für Waffen, Geräte und lose Upgrades. Ziehen geht weiterhin, gedrückt halten zeigt das Blatt.
+- [A] Ausgerüstetes ist unverkäuflich, auch wenn es in einem geparkten Schiff steckt. Letztes Exemplar, hohe Stufe ([V] ab 4) und eingebaute Upgrades sind im Korb gezeichnet; nur dann folgt eine einzige Rückfrage. Danach lässt sich der ganze Verkauf zurücknehmen, [V] solange der Erlös noch da ist und sich am Lager nichts geändert hat.
+- [V] „Doppelte Stufe 1“ legt von jeder Waffe und jedem Gerät der Stufe 1 alles bis auf ein Exemplar in den Korb. Wer den Verkauf verlässt, leert den Korb, ohne etwas zu verlieren; Verkauftes bleibt Zutat an der Werkbank.
 
 | Bereich | Gebaut [V] | Entworfen [V] |
 |---|---|---|
 | Schiffsbucht | großes Schiff, Waffenfassungen, Kanzel, Feuerkegel in Schussrichtung, Anzeigen für Wucht, Hitze und Energie, Schießstand, Schiffswechsel, Gerätefassungen, Wingmen | Schussbahnen |
 | Lager | je ein Raster für Waffen mit Upgrades und für Geräte | ein Raster für allen Besitz mit Filtern |
 | Werkbank | Liste aller Fusionen | zwei Zutaten und Ergebnis, Rezeptbuch |
-| Händler | Basiswaffen der Stufe 1, Geräte | höhere Stufen, zehn Rezepte, Verkauf mit Rückkauf |
+| Händler | Basiswaffen der Stufe 1, Geräte | höhere Stufen, zehn Rezepte, Verkauf mit Rücknahme |
 | Pilotenleiste | – | Attribute kaufen |
 
 [V] Ziehen und Ablegen; alles geht auch durch Antippen:

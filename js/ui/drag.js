@@ -13,10 +13,11 @@
   function onDrop(src, dst) {
     const s = SP.save, a = src.split('|'), b = dst.split('|');
     const key = function (i) { return s.slots[+i]; };
+    if (a[0] === 'g' && b[0] === 'sell') { UI.verkauf.put(src); return; }
     if (a[0] === 'g' || a[0] === 'f') { UI.gear.drop(src, dst); return; }
     if (b[0] === 'f') return;
     if (a[0] === 'u') {                       // Upgrade auf Waffe oder belegte Fassung
-      if (b[0] === 'sell') UI.bench.sellPick(src);
+      if (b[0] === 'sell') UI.verkauf.put(src);
       else if (b[0] === 'w') W.addUp(a[1], dst.slice(2), -1);
       else if (b[0] === 's' && key(b[1])) W.addUp(a[1], key(b[1]), +b[1]);
       return;
@@ -25,7 +26,7 @@
     const k = a[0] === 's' ? key(a[1]) : src.slice(2);
     if (!k) return;
     if (b[0] === 'b') { UI.bench.put(k, b[1]); return; }          // Waffe auf eine Fassung der Werkbank
-    if (b[0] === 'sell') { UI.bench.sellPick('w|' + k); return; }   // Waffe auf die Verkaufsfläche: dort bestätigen
+    if (b[0] === 'sell') { UI.verkauf.put('w|' + k); return; }   // Waffe in den Verkaufskorb
     if (b[0] === 's') {                       // Waffe auf Fassung: ausrüsten bzw. Fassungen tauschen
       if (a[0] !== 's') { UI.fit.install(k, +b[1]); return; }
       const r = SP.act.swapSlots(+a[1], +b[1]);
@@ -103,4 +104,5 @@
     document.addEventListener('contextmenu', function (e) { if (dg || e.target.closest('[data-drag]')) e.preventDefault(); });
   }
   initDrag();
+  UI.dragStop = dragEnd;   // langes Drücken im Verkauf zeigt das Blatt statt zu ziehen
 })();

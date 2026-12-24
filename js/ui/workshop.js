@@ -139,7 +139,7 @@
       if (r) acts += btn('unfuse', k, 'Zerlegen');
       ['rate', 'crit'].forEach(function (u) { acts += btn('upDel', u + '|' + k, SP.WUP[u].short + ' ausbauen', p[u] ? '' : 'weg', p[u] < 1); });
       if (SP.fitAt(s.ship, 'wcool', sitz)) acts += btn('gearOut', 'wcool|' + sitz, 'Kühler ausbauen');
-      acts += btn('sellW', k, 'Verkaufen ' + cr(SP.sellValue(k)));
+      acts += SP.spareCount(k) < 1 ? btn('sellW', k, 'Verkaufen: erst ausbauen', '', true) : btn('sellW', k, 'Verkaufen ' + cr(SP.sellValue(k)));
       const upNode = function (u) {
         const x = SP.WUP[u], q = SP.quote({ up: u, key: k, slot: selSlot }), vor = q.key && p[u] < SP.WUP_MAX ? H.fuell(q.key, sitz) : null;
         return H.node({ act: 'upAdd', arg: u + '|' + k, tint: x.color, icon: '<canvas class="uicon" data-u="' + u + '" width="96" height="96"></canvas>', name: x.short, fill: p[u] / SP.WUP_MAX, q: q, ist: ist, vor: vor, zeigt: u === 'rate' && vor && vor.tempo > ist.tempo ? 'tempo' : 'wucht', say: x.name + ', ' + p[u] + ' von ' + SP.WUP_MAX + ' eingebaut' });
@@ -248,7 +248,6 @@
     old.outerHTML = detailHtml();
     UI.lager.icons(document.getElementById('ws-detail'));
     D.layout(body);          // am Handy macht die Bucht dem Blatt einer Waffe Platz
-    UI.bench.onSelect(body);   // Verkaufsfläche und Werkbank zeigen, was mit der Auswahl ginge
     show(body); shownSel = selId();
     UI.range.scan();   // Probeschuss der gewählten Waffe
   }

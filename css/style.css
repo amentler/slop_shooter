@@ -420,13 +420,6 @@ body:has(#scr-panel.on[data-view="werkstatt"]) #toast { bottom: auto; top: calc(
 .rec.off b { color: var(--c-text); }
 .rec-b { flex: none; display: flex; gap: 6px; } .rec-b .btn { min-width: 48px; min-height: 44px; padding: 6px 10px; } .rec-b .lock { font-size: 12px; text-align: center; }
 .book .card { border-left-color: rgba(var(--c-line-rgb),.4); } .book h4 { margin-top: 16px; }
-/* Verkaufsfläche */
-.sellzone { --tint: var(--c-credits); flex: none; display: block; width: calc(100% - 20px); min-height: 64px; margin: 8px 10px 0; padding: 9px 10px; font: inherit; text-align: center; color: var(--c-text); cursor: pointer;
-  background: rgba(var(--c-card-rgb),.6); border: 2px dashed color-mix(in srgb, var(--c-credits) 55%, transparent); border-radius: var(--r-xl); }
-.sellzone b { display: block; font-size: 15px; color: var(--c-text-hi); } .sellzone small { display: block; font-size: 12px; color: var(--c-dim); }
-.sellzone.offer { border-style: solid; border-color: var(--tint); }
-.sellzone.armed { border-style: solid; border-color: var(--c-danger-btn); background: rgba(var(--c-danger-btn-rgb),.16); box-shadow: 0 0 16px -4px var(--c-danger-btn); }
-.sellzone.armed small { color: #ffb3bb; }
 .dock-pane h4 .cnt { letter-spacing: 0; text-transform: none; font-size: 12px; }
 /* Händler mit vier Bereichen: schmal engere Umschalter; Blatt zum gewählten Rezept über dem Hauptknopf */
 .dock.narrow .b-seg, .dock.wide .b-seg { padding: 0 2px; font-size: 12px; letter-spacing: .03em; }

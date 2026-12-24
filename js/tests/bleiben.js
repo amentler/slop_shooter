@@ -32,7 +32,7 @@
     steht('Waffe kaufen', 'waffen', function () { return tap('[data-act="pickBase"][data-arg="kanone"]'); }, function () { return tap('.b-pick [data-act="buyW"]'); }, function () { return n('kanone:1') === 4; });
     steht('Blatt schließen', 'waffen', function () { return tap('[data-act="pickBase"][data-arg="kanone"]'); }, function () { return tap('.b-pick .x'); }, function () { return !q('.b-pick'); });
     steht('Gerät kaufen', 'geraete', function () { UI.wsTab('haendler'); UI.bench.shop('geraete'); UI.render(); return tap('.gears .tile:not(.none)'); }, function () { return tap('[data-act="gearBuy"]'); }, function (s) { return Object.keys(s.gear).length > 0; });
-    steht('Verkaufen', 'verkauf', function () { return tap('[data-act="sellTile"][data-arg="w|kanone:1"]'); }, function () { return tap('#sellzone'); }, function () { return n('kanone:1') === 2; });
+    steht('Verkaufen', 'verkauf', function () { return tap('[data-act="sellTile"][data-arg="w|kanone:1"]'); }, function () { return tap('[data-act="sellGo"]'); }, function () { return n('kanone:1') === 2; });
     steht('Rezept bauen und Ergebnis schließen, Filter gesetzt', 'meine', function () {
       const m = q('#mit'); m.value = m.options[1].value; m.dispatchEvent(new Event('change', { bubbles: true })); return !!UI.bench.state().mit && tap('.recs .tile:not(.none)');
     }, function () { const a = tap('[data-act="pickBuild"]'); UI.halle.stop(); return a && tap('.fit [data-act="fitStore"]'); }, function () { return !q('.fit') && SP.save.neu.length > 0; });

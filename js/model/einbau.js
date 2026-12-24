@@ -36,17 +36,54 @@
     steps.push({ kind: kind, before: before, after: state(), q: q && q.price ? q : null });
     if (steps.length > UNDO_MAX) steps.shift();
   }
-  /* Was ließe sich gerade zurücknehmen? 'craft' | 'install' | '' */
-  SP.undoKind = function () { const x = steps[steps.length - 1]; return x && x.after === state() ? x.kind : ''; };
+  /* Was ließe sich gerade zurücknehmen? 'craft' | 'install' | 'sell' | '' */
+  SP.undoKind = function () {
+    const x = steps[steps.length - 1];
+    if (!x || x.after !== state()) return '';
+    return x.kind === 'sell' && (x.gearAfter !== JSON.stringify(SP.save.gear) || SP.save.credits < x.gain) ? '' : x.kind;   // Verkauf: der Erlös muss noch da sein
+  };
   A.undo = function () {
     const kind = SP.undoKind();
     if (!kind) return { ok: false, why: 'none' };
     const x = steps.pop(), o = JSON.parse(x.before), s = SP.save;
     if (x.q) { s.credits = Math.min(SP.ECO.cap, s.credits + x.q.price); x.q.buys.forEach(function (b) { SP.noteBought(b.id, -b.n); }); }
+    if (x.kind === 'sell') { s.credits -= x.gain; s.gear = JSON.parse(x.gear); }
     s.inv = o[1]; s.ups = o[2]; s.slots = o[3];
     Object.keys(o[4]).forEach(function (id) { if (o[4][id]) s.ships[id].slots = o[4][id]; else delete s.ships[id].slots; });
     SP.commit();
     return { ok: true, kind: kind };
+  };
+
+  /* ---------- Verkaufen ----------
+     Verkauft alle Stücke aus list { "w|<Waffe>" | "u|<Upgrade>" | "g|<Gerät>": Anzahl } in einem Vorgang, ganz oder gar nicht. Was in
+     einem Schiff steckt, ist unverkäuflich (why 'fest'), die letzte Waffe bleibt (why 'last'). had, tried und Rezepte bleiben. */
+  A.sellAll = function (list) {
+    const s = SP.save, l = Object.keys(list || {}), no = function (why) { return { ok: false, why: why }; };
+    if (!l.length) return no('none');
+    if (!SP.shopOpen()) return no('closed');
+    let gain = 0, weg = 0, why = '';
+    l.forEach(function (v) {
+      const a = v.charAt(0), k = v.slice(2), n = list[v];
+      if (!(n >= 1) || n !== Math.floor(n) || !(a === 'w' ? SP.parseKey(k) : a === 'g' ? SP.parseGear(k) : a === 'u' && SP.has(SP.WUP, k))) { why = 'none'; return; }
+      if ((a === 'w' ? SP.spareCount(k) : a === 'g' ? SP.gearSpare(k) : s.ups[k]) < n) why = why || 'fest';
+      if (a === 'w') weg += n;
+      gain += n * (a === 'w' ? SP.sellValue(k) : a === 'g' ? SP.itemSell(k) : SP.UP_SELL);
+    });
+    if (why) return no(why);
+    if (weg && Object.keys(s.inv).reduce(function (n, k) { return n + s.inv[k]; }, 0) - weg < 1) return no('last');
+    const before = state(), gear = JSON.stringify(s.gear), c0 = s.credits;
+    l.forEach(function (v) {
+      const k = v.slice(2), n = list[v];
+      if (v.charAt(0) === 'w') for (let i = 0; i < n; i++) SP.invRemove(k);
+      else if (v.charAt(0) === 'u') s.ups[k] -= n;
+      else { const p = SP.parseGear(k); SP.gearAdd(p.id, p.lvl, -n); }
+    });
+    SP.fixFit();
+    s.credits = Math.min(SP.ECO.cap, c0 + gain);
+    remember('sell', before);
+    Object.assign(steps[steps.length - 1], { gear: gear, gearAfter: JSON.stringify(s.gear), gain: s.credits - c0 });
+    SP.commit();
+    return { ok: true, gain: s.credits - c0 };
   };
 
   /* ---------- Kombinieren ---------- */

@@ -13,10 +13,10 @@
      verbraucht werden · neu = eben entdeckt (zeigt den Probeschuss) · frisch = seit dem Öffnen entdeckt · liste = Reihenfolge der Kacheln, solange sie offen ist, zahl = so viele davon stehen im Raster · art, such = Filter ·
      Übrige:
      shop = Bereich des Händlers: 'waffen' (Basiswaffen, Geräte) | 'meine' (entdeckte Rezepte) | 'rezepte' (neue Rezepte) | 'bank' (Werkbank) | 'verkauf' ·
-     pick = unter „Meine Rezepte" gewähltes Rezept { id, lvl } · mit = Filter dort: nur Rezepte mit dieser Basiswaffe ('' = alle) · sell = zum Verkauf vorgemerkt ("w|<Waffe>" oder "u|<Upgrade>") ·
+     pick = unter „Meine Rezepte" gewähltes Rezept { id, lvl } · mit = Filter dort: nur Rezepte mit dieser Basiswaffe ('' = alle) ·
      base = angetippte Basiswaffe, offer = angetipptes neues Rezept: das Blatt darunter zeigt den Probeschuss und den Kaufknopf ·
      reihe = Reihenfolge der neuen Rezepte, solange dieser Bereich offen ist · kauf = dort eben gekaufte: sie bleiben mit Haken an ihrem Platz stehen */
-  const S = { a: null, b: null, lvl: 0, auch: false, neu: null, frisch: [], liste: null, art: '', such: '', zahl: 48, sell: null, shop: 'waffen', pick: null, mit: '', base: null, offer: null, regal: 'waffen', reihe: [], kauf: [] };
+  const S = { a: null, b: null, lvl: 0, auch: false, neu: null, frisch: [], liste: null, art: '', such: '', zahl: 48, shop: 'waffen', pick: null, mit: '', base: null, offer: null, regal: 'waffen', reihe: [], kauf: [] };
 
   function M(k) { return SP.MODULES[SP.parseKey(k).id]; }
   function wname(k) { const p = SP.parseKey(k); return SP.MODULES[p.id].name.replace(/\u00ad/g, '') + ' ' + p.lvl; }
@@ -36,7 +36,6 @@
     if (S.base && SP.MODULES[S.base].unlock > SP.completedCount()) S.base = null;
     if (S.shop === 'rezepte' && SP.offer().indexOf(S.offer) < 0 && S.kauf.indexOf(S.offer) < 0) S.offer = SP.offer()[0] || null;
     if (S.pick && !(SP.knows(S.pick.id) || SP.dev())) S.pick = null;
-    if (S.sell && (S.sell.charAt(0) === 'w' ? SP.invCount(S.sell.slice(2)) < 1 : !SP.save.ups[S.sell.slice(2)])) S.sell = null;
   };
   B.shop = function (v) {
     if (v !== S.shop) fort();
@@ -45,17 +44,17 @@
     if (v === 'waffen' || v === 'meine' || v === 'bank' || v === 'rezepte' || v === 'verkauf') S.shop = v;
   };
   /* Bereich verlassen: beim nächsten Öffnen wird neu geordnet, der Filter der Werkbank ist weg */
-  function fort() { S.reihe = S.kauf = []; S.liste = null; S.frisch = []; S.neu = null; S.art = S.such = ''; S.zahl = SEITE; }
+  function fort() { UI.verkauf.leeren(); S.reihe = S.kauf = []; S.liste = null; S.frisch = []; S.neu = null; S.art = S.such = ''; S.zahl = SEITE; }
   B.shelf = function () { S.base = null; fort(); };   // Reiter gewechselt: die angetippte Basiswaffe ist abgelegt
   /* Angetipptes im Händler: ändert es sich, rückt die Kachel ins Bild, sonst bleibt die Rollhöhe */
-  B.mark = function () { return [S.shop, S.base, S.offer, S.pick && S.pick.id, S.sell].join(); };
+  B.mark = function () { return [S.shop, S.base, S.offer, S.pick && S.pick.id].join(); };
   /* Neue Rezepte in fester Reihenfolge: Gekauftes behält seinen Platz, Nachgerücktes kommt ans Ende. */
   function fresh() {
     const o = SP.offer(), l = S.reihe.filter(function (id) { return o.indexOf(id) >= 0 || S.kauf.indexOf(id) >= 0; });
     return (S.reihe = l.concat(o.filter(function (id) { return l.indexOf(id) < 0; })));
   }
   B.state = function () { return { a: S.a, b: S.b, last: UI.fit.state(), get lvl() { return result() ? level() : 0; },   // teuer, darum nur auf Nachfrage
-     auch: S.auch, shop: S.shop, sell: S.sell, pick: S.pick, mit: S.mit, base: S.base, offer: S.offer }; };
+     auch: S.auch, shop: S.shop, pick: S.pick, mit: S.mit, base: S.base, offer: S.offer }; };
   /* Legt beide Zutaten auf, ohne zu forschen (Rücknahme, Entwicklerparameter ?bank=a,b). */
   B.set = function (a, b) { S.a = idOf(a); S.b = idOf(b); loose(); if (S.shop !== 'bank') { fort(); S.shop = 'bank'; } B.tidy(); };
 
@@ -274,20 +273,6 @@
       btn('buyW', S.base, price === null ? 'Ausverkauft' : 'Kaufen ' + cr(price), 'pri', price === null || SP.save.credits < price));
   }
 
-  /* ---------- Händler: Regal „Rezepte" und Verkaufsfläche ---------- */
-  function sellInfo() {
-    const armed = !!S.sell, v = S.sell || wsSel();
-    if (!v) return null;
-    const up = v.charAt(0) === 'u', k = v.slice(2);
-    if (up ? !SP.save.ups[k] : SP.invCount(k) < 1) return null;
-    return { v: v, armed: armed, name: up ? SP.WUP[k].name : wname(k), gain: up ? SP.UP_SELL : SP.sellValue(k), tint: up ? SP.WUP[k].color : M(k).color };
-  }
-  function zoneHtml(mode) {
-    const i = sellInfo();
-    return '<button id="sellzone" class="sellzone' + (i ? i.armed ? ' armed' : ' offer' : '') + '" data-drop="sell" data-act="sellZone"' + (i ? ' style="--tint:' + esc(i.tint) + '"' : '') + '>' +
-      (i ? '<b>' + i.name + ' verkaufen ' + cr(i.gain) + '</b><small>' + (i.armed ? 'Zum Verkaufen hier tippen' : 'Antippen, dann bestätigen') + '</small>'
-         : '<b>Hier verkaufen</b><small>' + (mode === 'wide' ? 'Links antippen, dann hier' : 'Unten antippen, dann hier') + '</small>') + '</button>';
-  }
   /* Inhalt des Reiters „Händler": Waffen | Rezepte | Werkbank | Verkauf; unter „Rezepte" stehen die eigenen zuerst, daneben
      das Angebot neuer. weapons = das Regal der Basiswaffen und Geräte (workshop.js) */
   B.shopHtml = function (mode, weapons, gear) {
@@ -301,6 +286,7 @@
     let h = '<div class="b-segs">' + seg('waffen', 'Kaufen', S.shop === 'waffen') + seg('meine', 'Rezepte', rec) + seg('bank', 'Werkbank', S.shop === 'bank') + seg('verkauf', 'Verkauf', S.shop === 'verkauf') + '</div>';
     if (rec) h += '<div class="b-segs zwei">' + seg('meine', 'Meine', S.shop === 'meine', ' klein') + seg('rezepte', 'Neue', S.shop === 'rezepte', ' klein') + '</div>';
     if (S.shop === 'bank') return h + bankHtml();
+    if (S.shop === 'verkauf') return h + UI.verkauf.html();
     if (S.shop === 'waffen') {   // zwei Regale, eines offen; Rohstoffe und Formgeber stehen bei den Waffen und tragen ihr Zeichen
       const g = S.regal === 'geraete';
       return h + '<div class="b-segs zwei">' + seg('waffen', 'Waffen', !g, ' klein') + seg('geraete', 'Geräte', g, ' klein') + '</div><div class="b-scroll shop"><div class="regal' + (g ? ' zu' : '') + '">' + weapons + '</div><div class="regal' + (g ? '' : ' zu') + '">' + gear + '</div></div>' + (g ? '' : baseHtml());
@@ -312,26 +298,6 @@
         return '<button class="tile rcp' + (da ? ' da' : '') + (S.offer === id ? ' sel' : '') + '" style="--tint:' + esc(d.color) + '" data-act="pickOffer" data-arg="' + esc(id) + '" title="' + esc(plain(d.name)) + '">' + icon(id + ':1') + (da ? '<span class="t-da" aria-label="gekauft">✓</span>' : '') + tname(d.name) + '</button>';
       }).join('') + '</div></div>' + pickSheet(S.offer + ':1', '', '', got ? '<span class="b-da ok" role="status">✓ Gekauft</span>' + btn('showRecipe', S.offer, 'Bauen ▸') : btn('buyRecipe', S.offer, 'Rezept kaufen ' + cr(price), 'pri', s.credits < price))
       : '<p class="dim hint">' + (SP.recipeList().length > SP.knownRecipes().length ? 'Nach dem nächsten Flug gibt es neue.' : 'Du kennst alle Rezepte des Händlers.') + '</p></div>');
-    h += zoneHtml(mode);
-    if (mode !== 'wide') {
-      h += '<div class="inv sellgrid">' + Object.keys(s.inv).map(function (k) {
-        const p = SP.parseKey(k), d = SP.MODULES[p.id], n = s.inv[k];
-        return '<button class="tile shop' + (S.sell === 'w|' + k ? ' sel' : '') + '" style="--tint:' + esc(d.color) + ';--l:' + p.lvl + '" data-act="sellTile" data-arg="w|' + esc(k) + '" data-drag="w|' + esc(k) + '" title="' + esc(d.name) + '">' +
-          icon(k) + '<span class="t-lv' + (p.lvl > 1 ? '' : ' eins') + '">' + p.lvl + '</span>' + (n > 1 ? '<span class="t-n">×' + n + '</span>' : '') + (SP.freeCount(k) < n ? '<span class="t-eq" title="ausgerüstet">●</span>' : '') + tname(d.name) + '<span class="t-price">' + cr(SP.sellValue(k)) + '</span></button>';
-      }).join('') + Object.keys(SP.WUP).filter(function (u) { return s.ups[u] > 0; }).map(function (u) {
-        const d = SP.WUP[u];
-        return '<button class="tile shop up' + (S.sell === 'u|' + u ? ' sel' : '') + '" style="--tint:' + esc(d.color) + '" data-act="sellTile" data-arg="u|' + esc(u) + '" data-drag="u|' + esc(u) + '" title="' + esc(d.name) + '">' +
-          '<canvas class="uicon" data-u="' + esc(u) + '" width="96" height="96"></canvas><span class="t-n">×' + s.ups[u] + '</span><span class="t-name">' + d.short + '</span><span class="t-price">' + cr(SP.UP_SELL) + '</span></button>';
-      }).join('') + '</div>';
-    }
-    return h + '</div>';
-  };
-  /* Merkt v ("w|<Waffe>" | "u|<Upgrade>") zum Verkauf vor: die Verkaufsfläche fragt dann nur noch nach der Bestätigung. */
-  B.sellPick = function (v) { S.sell = v; S.shop = 'verkauf'; B.tidy(); redraw(); };
-  /* Die Auswahl im Lager hat sich geändert: die Verkaufsfläche zeigt, was sie brächte. */
-  B.onSelect = function (root) {
-    const z = root.querySelector('#sellzone');
-    if (z && !S.sell) z.outerHTML = zoneHtml(UI.ws.mode());
   };
   /* Verkauft ein Exemplar; arg = Waffenschlüssel oder Upgrade-Art. */
   B.sell = function (arg) {
@@ -445,12 +411,5 @@
     showRecipe: function (id) { B.showRecipe(id);
     },
     shopSub: function (v) { B.shop(v); redraw(); },
-    sellTile: function (v) { S.sell = S.sell === v ? null : v; redraw(); },
-    /* Verkaufsfläche: mit vorgemerktem Stück verkaufen; sonst die Auswahl aus dem Lager erst vormerken (Rückfrage) */
-    sellZone: function () {
-      if (S.sell) { const v = S.sell; S.sell = null; B.sell(v.slice(2)); redraw(); return; }   // jedes Stück wird einzeln bestätigt
-      const v = wsSel();
-      if (v) { S.sell = v; redraw(); } else toast('Erst eine Waffe oder ein Upgrade antippen');
-    }
   });
 })();

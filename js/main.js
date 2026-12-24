@@ -1154,8 +1154,8 @@ s.recipes = {}; s.offer = []; SP.recipeList().slice(7).forEach(function (id) { S
     tap('[data-act="buyRecipe"][data-arg="' + W_first + '"]');
     const W_sh2 = SP.knows(W_first) && s.credits === 3500 && SP.offer().length === 10 && bench.state().shop === 'rezepte' && all$('.tile.da.sel') === 1;
     clear({ 'laser:1': 2 }); s.slots[0] = 'laser:1'; s.credits = 0; SP.ui.wsTab('verkauf');
-    tap('[data-act="sellTile"][data-arg="w|laser:1"]'); const W_z1 = n('laser:1') === 2 && all$('.sellzone.armed') === 1; tap('#sellzone');
-    ok('W Händler: Regal mit 10 Rezepten, Kauf rückt nach; Verkaufen in zwei Schritten', W_sh === 10 && W_sh2 && W_z1 && n('laser:1') === 1 && s.credits === SP.sellValue('laser:1') && all$('.sellzone.armed') === 0);
+    tap('[data-act="sellTile"][data-arg="w|laser:1"]'); const W_z1 = n('laser:1') === 2 && all$('.korb.voll') === 1; tap('[data-act="sellGo"]');
+    ok('W Händler: Regal mit 10 Rezepten, Kauf rückt nach; Verkaufen über den Korb', W_sh === 10 && W_sh2 && W_z1 && n('laser:1') === 1 && s.credits === SP.sellValue('laser:1') && all$('.korb.voll') === 0);
     bench.shop('waffen'); SP.ui.wsTab('lager'); SP.ui.show('menu');
 
     SP.resetSave();
