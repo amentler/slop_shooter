@@ -47,6 +47,7 @@
         if (b.kind === 'glut' && b.t > SP.TERRAIN.glut.warn) L.push({ k: 'g', q: b, x: b.x, y: b.y, r: b.r + 3 });
         if (b.kind === 'biss') { if (!seen.has(b)) { seen.add(b); kurz('biss', b.warn); } if (b.t >= b.warn && b.t < b.warn + SP.TERRAIN.biss.dur) L.push({ k: 'z', q: b, y: b.y, a: t - b.t }); }
         if (b.kind === 'sturm') { if (!seen.has(b)) { seen.add(b); kurz('sturm', b.warn); } if (b.t >= b.warn && !b.dead) L.push({ k: 's', q: b, s: b.schild.map(function (s) { return [s.x, s.w / 2]; }), a: t - b.t }); }
+        if (b.kind === 'tank') { b.l.forEach(function (g) { if (!g.dead && !g.zu) sieh(g); }); b.knall.forEach(function (q) { if (q.t < 1.5 / HZ) L.push({ k: 'g', q: q, x: q.x, y: q.y, r: SP.MECH.tank.radius, a: geb.get(q.e) }); }); }   // der Kreis ist zu sehen, seit der Tank im Bild ist
         if (b.kind === 'spur') sieh(b); if (b.kind === 'einflug' && b.liste) { sieh(b); if (b.warn && !seen.has(b)) { seen.add(b); kurz('einflug', b.warn); } }
         if (b.kind === 'spur' && !seen.has(b)) { seen.add(b); kurz('spur', b.warn); }
       });
@@ -147,6 +148,7 @@
     /* Sondereinsatz „Der Schwarm“: Gegner 25 % schneller */
     const flott = SP.EINSAETZE.filter(function (e) { return e.karte.tempo > 1; })[0]; ['schiff', 'rand', 'treppe'].forEach(function (o) { einfall('Heck flott ' + o, flott.m, { bahn: 'heck', typ: 'drone', n: 4, ort: o }); const f = faelle[faelle.length - 1], auf = f.auf; f.auf = function (sys, S, D) { S.L.tempo = flott.karte.tempo; auf(sys, S, D); }; });
     fall('Mauer', 2, function (sys) { sys.baustein({ kind: 'mauer', stufe: 1 }); }, 19); fall('Mauer', 8, function (sys) { sys.baustein({ kind: 'mauer', stufe: 2 }); }, 22);
+    fall('Tank', 2, function (sys) { sys.baustein({ kind: 'tank', stufe: 1, x: 0.5, liste: [[0, 0.5]] }); }, 16); fall('Tank', 9, function (sys) { sys.baustein({ kind: 'tank', stufe: 2, x: 0.5 }); }, 18);
     let zu2 = [], n2 = 0; const min2 = {}, stumm = {};
     faelle.forEach(function (o, k) {
       const gel = / (Sturm|Biss)/.test(o.name); let m = 0;
@@ -158,6 +160,9 @@
     });
     const still2 = Object.keys(stumm).filter(function (g) { return !stumm[g]; });
     SP.ansageBefund2 = { n: n2, zu: zu2, min: min2, stumm: stumm };
+    /* Ausnahmen, die hier niemand nachrechnet, und wo ihre Fairness stattdessen geprüft wird */
+    const AUSNAHMEN = { wand: 'soll unausweichlich sein: die aufgeladene Welle öffnet rechtzeitig eine Lücke (mechwand)', schott: 'Durchflug mit dem langsamsten Schiff aus jeder Ecke (mechschott)' }, NAME = { mauer: 'Mauer', tank: 'Tank' };
+    const offen = Object.keys(SP.MECH).filter(function (a) { return !AUSNAHMEN[a] && !(stumm[NAME[a]] > 0); }); t.ok('Z jeder Spielbaustein ist nachgerechnet oder eine benannte Ausnahme (' + Object.keys(AUSNAHMEN).join(', ') + ')' + (offen.length ? ': offen ' + offen.join(', ') : ''), !offen.length);
     t.ok('Z auch jedem anderen angesagten Angriff entkommt es: ' + faelle.length + ' Fälle, ' + n2 + ' Treffer nachgerechnet' + (zu2.length ? ': ' + zu2.length + ' – ' + zu2.slice(0, 8).join('; ') : '') + (still2.length ? ' · nie getroffen: ' + still2.join(', ') : ''), !zu2.length && !still2.length);
     t.ok('Z kürzeste Ansagen der Gegner und des Geländes: ' + Object.keys(min2).map(function (a) { return a + ' ' + min2[a].toFixed(2); }).join(', '), Object.keys(min2).every(function (a) { return min2[a] >= (a === 'linie' || a === 'bahn' ? A.min.ziel : a === 'front' || a === 'arc' || a === 'sturm' || a === 'biss' || a === 'spur' || a === 'einflug' ? A.min.voll : 0.35) - 1e-9; }));
     SP.game.start(0); const f0 = an(null, 1); SP.game.stop(); SP.game.start(2); const f2 = an(null, 1), f3 = an({ type: 'panzer' }, 1); SP.game.stop();

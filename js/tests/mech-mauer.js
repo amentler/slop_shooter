@@ -18,6 +18,12 @@
     },
     FORMEN: ['laser', 'kanone', 'blase', 'gewehr', 'strahl', 'flammenwerfer', 'rail', 'stoss', 'gewehr_strahl', 'blase_drohne', 'blase_blitz', 'streu_stoss', 'drohne_stoss', 'drohne', 'gummi', 'kanone_gummi', 'lader_stoss', 'lader'],
     feuer: function (S) { S.weapons.forEach(function (w) { if (w.charge) { w.ready = true; w.fireT = 0; w.trig = true; } }); },
+    /* tippt im Prüfstand jede Probe dieses Bausteins an; Zahl derer, die in der Liste stehen und wirklich ihn fliegen */
+    liste: function (t, art) {
+      const G = SP.game, zeig = function () { if (G.S) G.stop(); SP.ui.show('menu'); SP.save.dev = true; SP.ui.show('szenarien'); }; zeig();
+      const n = SP.PROBEN.filter(function (s) { return s.karte.mech && s.karte.mech.indexOf(art + ':') === 0; }).filter(function (s) { const da = t.tap('[data-act="prStart"][data-arg="' + s.id + '"]') && !!G.S && G.S.L.mech === s.karte.mech; zeig(); return da; }).length;
+      SP.ui.show('menu'); return n;
+    },
     /* zählt Aufrufe von sys.hurt mit diesem Urheber, während f läuft */
     zaehl: function (wer, f) { const sys = SP.game.sys, hurt = sys.hurt; let n = 0, d = 0; sys.hurt = function (x, o) { if ((o && o.wer || SP.game.S.wer) === wer) { n++; d += x; } hurt.apply(null, arguments); }; try { f(); } finally { sys.hurt = hurt; } return { n: n, d: d }; }
   };

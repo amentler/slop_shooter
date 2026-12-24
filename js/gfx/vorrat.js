@@ -28,7 +28,7 @@
       liste = liste.concat(teil);
       if (S.banner) wort('700 ' + (S.banner.px || 24) + F, S.banner.txt);
       if (S.banner && S.banner.zwei) wort('700 19' + F, S.banner.zwei);
-      bau.forEach(function (d) { wort('700 24' + F, SP.TERRAIN.warn[d.kind]); });
+      bau.forEach(function (d) { wort('700 24' + F, SP.TERRAIN.warn[d.kind]); wort('700 19' + F, SP.MECH[d.kind].hinweis || ''); });
       const n = S.L && S.L.boss && SP.BOSSES[S.L.boss.type || S.L.boss]; if (n && n.name) wort('700 24' + F, (n.name + 'WARNUNG').toUpperCase());
     },
     takt: function (ms) {
