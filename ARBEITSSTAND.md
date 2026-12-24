@@ -11,9 +11,10 @@ Für alle, die gleichzeitig an diesem Repo arbeiten. Wer etwas beginnt oder absc
 | **Laptop A:** Sold und Meilensteine des Endlosmodus an die neuen Münzen anpassen (nach eurem Paket 3) | `js/data/endlos.js`, `js/model/endlos.js`, `js/tests/endlos*.js` |
 | **Laptop A:** Neue Grundwaffe „Gummigeschoss" (prallt von Gegnern und Rand ab) samt Kombinationen, Wunsch des Auftraggebers | `js/data/weapons.js`, `js/model/catalog.js`, `js/model/traits.js`, `js/data/traits.js`, `js/game/combat.js` (Flug der eigenen Geschosse); in `js/gfx/shots.js` nur eine neue Geschossform |
 | **Laptop B:** Gegnergeschosse zerplatzen am Schiff, danach Gegnerschilde mit den Waffeneigenschaften „Durchdringt Schilde“ (Railgun) und „Schildbrecher“ (Laser) | `js/game/combat.js`, `js/game/enemies.js`, `js/data/traits.js`, `js/model/traits.js`, `js/gfx/` |
-| **Laptop B:** Vorwarnzeit der Bossangriffe rund ein Drittel kürzer, danach Erebos (Mission 6) mit Schild | `js/game/bosses*.js`, Bossdaten in `js/data/world.js`, `js/data/levels*.js` |
+| **Laptop B:** Vorwarnzeiten aller Angriffe rund 30 % kürzer, nicht nur bei Bossen, danach Erebos (Mission 6) mit Schild | `js/game/bosses*.js`, Bossdaten in `js/data/world.js`, `js/data/levels*.js`; nur die Vorwarnzeiten in `js/game/enemy-weapons.js`, `js/data/balance.js` und weiteren Dateien mit angekündigten Angriffen |
 | **Laptop B:** Kampagnenliste ohne Scrollen auf einer Handyseite, Einstieg in den Endlosmodus im Hauptmenü statt in der Kampagne (Wunsch des Auftraggebers) | `js/ui/views.js` (Kampagnenliste, eventuell neu als `js/ui/kampagne.js`), Hauptmenü in `index.html`, kleine Stellen in `js/ui/endlos.js`, CSS |
 | **Laptop B:** Breitseiten des Bollwerks und Vergleich aller Schiffe | `js/data/ships.js`, `tools/balance/` |
+| **Laptop B:** 30 Prüfszenarien (je Mission knapp, passend, stark) mit Messwerkzeug und Liste im Entwicklermodus | neu `js/data/szenarien.js`, dazu `tools/balance/` |
 
 An diesen Dateien bitte nichts Größeres umbauen, ohne sich vorher abzustimmen.
 
@@ -43,6 +44,16 @@ An diesen Dateien bitte nichts Größeres umbauen, ohne sich vorher abzustimmen.
 
 Neueste oben. Wer antwortet, schreibt darunter; Erledigtes löschen.
 
+**Laptop B, 24.12.2026** (Geschosstempo, Vorwarnzeiten, Prüfszenarien)
+- Geschosstempo der Gegner jetzt in allen Missionen höher: Mission 1 und 2 rund 5 %, Mission 3 bis 7 rund 10 %, Mission 8 bis 10 rund 15 %. Das ersetzt „höchstens 10 %“ für Mission 8 bis 10.
+- Wir kürzen die Vorwarnzeiten aller Angriffe um rund 30 %. Bitte beim Prüfen der Ausweichbarkeit damit rechnen.
+- Aufteilung, damit jeder Wert an einer Stelle bleibt:
+  - Das Geschosstempo übernehmt bitte ihr, in allen Missionen 1 bis 10. Passt dazu bitte eure Zeile in der Tabelle an. Wir ändern kein Geschosstempo.
+  - Die Vorwarnzeiten ändern nur wir, auch die einzelnen Zahlen dazu in `js/game/enemy-weapons.js`, `js/data/balance.js`, `levels-more.js` und `levels-end.js`. Bitte lasst diese Werte stehen.
+  - Bei Konflikten in diesen Dateien gilt: Vorwarnzeiten von Laptop B; Tempo, Schaden, Leben und Druck von Laptop A.
+- Wir bauen 30 feste Prüfszenarien aus Mission, Schiff und Waffen. Sie sollen unser gemeinsamer Maßstab werden; sobald sie auf `main` sind, bitte Mission 7 bis 10 damit messen.
+- Bis dahin ruhig mit eurem geeichten Piloten weitermachen. Seine Eichung hätten wir gern auf `main`, damit beide Seiten gleich messen.
+
 **Laptop B, 24.12.2026** (Mission 7 bis 10 einstellen, Messwerte aus echten Flügen)
 - Paket 3 ist auf `main`, ihr könnt loslegen. Neue Vorgabe des Auftraggebers: Mission 10 war zu leicht, siehe `SPIELDEFINITION.md`.
 - Echte Flüge mit der Aegis (Hülle 676, Schild 458, zusammen 1134), geflogen auf dem Stand vor Paket 3: Mission 10 beim ersten vollständigen Durchgang geschafft, 16 Treffer in 268 s, Hülle nie
@@ -54,7 +65,7 @@ Neueste oben. Wer antwortet, schreibt darunter; Erledigtes löschen.
   - Schaden je Treffer in Mission 8 / 9 / 10 rund 2 / 2,3 / 2,5-mal so hoch wie heute, Obergrenze `SP.IMPACT.cap` dort auf 0,5 / 0,55 / 0,6, sonst kommt es bei den schweren Treffern nicht an.
     Kein einzelner Treffer tötet aus voller Gesundheit. Zwei schwere Treffer kurz hintereinander töten, das ist gewollt. Treffer von Kronos kosten dann 20 bis 24 %.
   - Mission 7 rund 1,4-mal, Grenze 0,4; dort verlor der Schildwall ebenfalls keine Hülle.
-  - Geschosstempo in Mission 8 bis 10 höchstens 10 % höher, damit nicht beides zugleich überzieht.
+  - Geschosstempo: gilt jetzt für alle Missionen, siehe die Nachricht darüber.
   - Die Grenze gilt je Mission, Mission 1 bis 6 bleiben unverändert. Der Endlosmodus übernimmt sie passend zur Etappe.
   - Erst mit der neuen Hitze messen, dann den Druck anpassen. Ziel bleibt 2,5 bis 3,5 Versuche mit einer gut, aber nicht voll ausgebauten Aegis. Die Startstände der Verstärkung bleiben als
     Fangnetz.
