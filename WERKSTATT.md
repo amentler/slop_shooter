@@ -408,7 +408,7 @@ Waffenkühler-Fassung.
 | Stilett | 2 | 1 | 1 | 0 | 0 | 0 | 1 | 0 | 5 | schnell und nackt |
 | Elster | 1 | 1 | 1 | 0 | 1 | 0 | **2** | 0 | 6 | zwei Traktorfassungen: der Sammler |
 | Igel | 0 | 1 | 1 | **3** | 1 | 1 | 0 | 0 | 7 | drei Panzerfassungen |
-| Phantom | **3** | 0 | 1 | 0 | 0 | 0 | 1 | 0 | 5 | drei Antriebsfassungen, kein Schild-Ausbau |
+| Phantom | **3** | 0 | 1 | 0 | 1 | 0 | 1 | 0 | 6 | drei Antriebsfassungen, kein Schild-Ausbau |
 | Falke | 2 | 1 | 1 | 0 | 1 | 0 | 1 | 0 | 6 | |
 | Tandem | 1 | 1 | 1 | 1 | 1 | 0 | 1 | 1 | 7 | |
 | Salamander | 1 | 1 | 0 | 1 | **3** | 0 | 0 | 0 | 6 | drei Kühler, kein Energie-Ausbau |
@@ -594,7 +594,7 @@ erklärt, woher der Unterschied kommt. Bei mehreren Fassungen steht am Schiff di
   eingetragen sein, weil immer nur eines fliegt. Die Kachel trägt die Marke „E" für „im aktiven Schiff eingebaut".
 - Beim ersten Wechsel auf ein neues Schiff wird die Bestückung des alten übernommen, soweit Fassungen und Plätze passen
   (Waffen in der Reihenfolge aus 3.3). Was nicht passt, liegt einfach im Lager; eine Hinweiszeile nennt es: „Radiator 2
-  passt nicht – die Phantom hat keine Kühlerfassung."
+  passt nicht – die Vanguard hat keine Kühlerfassung."
 - Wird ein Exemplar verbraucht (verschmolzen, fusioniert, verkauft), leert sich die Fassung in jedem Schiff, das es nicht
   mehr decken kann; das Blatt warnt vorher.
 
