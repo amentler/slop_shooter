@@ -80,14 +80,14 @@
     ok('L Beim Probieren rückt nichts; beim nächsten Öffnen stehen die zuletzt benutzten Zutaten vorn', i0 > 1 && q('.b-grid .tile').dataset.arg === SP.save.used[0] && ['laser', 'streu'].indexOf(SP.save.used[0]) >= 0);
 
     /* Station: Forschen geht, Bauen nur aus dem Lager; gesperrte Knöpfe nennen den Grund überall gleich */
-    const offen = SP.shopOpen, gruende = function () { return [].map.call(document.querySelectorAll('#ws-detail .node:disabled small'), function (e) { return e.textContent; }).filter(function (x) { return x && !/\d{3}/.test(x); }).join(); };
+    const offen = SP.shopOpen, gruende = function () { return [].map.call(document.querySelectorAll('#ws-detail .node:disabled small, #ws-detail .rn-h:disabled small'), function (e) { return e.textContent; }).filter(function (x) { return x && !/\d{3}/.test(x); }).join(); };
     s = set({ 'blase:1': 1, 'lader:1': 1, 'welle:1': 1 }, ['blase:1'], ['laser', 'gewehr']); SP.shopOpen = function () { return false; }; UI.render();
     const st1 = tile('laser') && tile('gewehr') && SP.knows('rail') && q('[data-act="benchGo"]').disabled && q('[data-act="benchGo"]').textContent === 'Händler zu';
     bench.set(null, null); UI.render(); const st2 = tile('lader') && tile('welle') && !q('[data-act="benchGo"]').disabled && tap('[data-act="benchGo"]') && n('welle_lader:1') === 1 && s.credits === 90000;
     UI.fit.close(); UI.halle.stop(); UI.wsTab('lager'); tap('.dock-bay .sock[data-arg="0"]'); const st3 = gruende();
     SP.shopOpen = offen; s.credits = 0; UI.render(); const st4 = gruende(); UI.ws.select(null); tap('.p-lager .tile[data-arg="welle_lader:1"]'); const st5 = gruende();
     ok('L Station: Forschen geht, Bauen nur aus dem Lager', st1 && st2);
-    ok('L Gesperrte Knöpfe im Waffenblatt: „Händler zu", „zu wenig Geld", „erst einbauen" [' + [st3, st4, st5].join(' | ') + ']', st3 === 'Händler zu,Händler zu,Händler zu,Händler zu' && st4 === 'zu wenig Geld,zu wenig Geld,zu wenig Geld,zu wenig Geld' && /erst einbauen$/.test(st5));
+    ok('L Gesperrte Knöpfe im Waffenblatt: „Händler zu", „zu wenig Geld", „erst einbauen" [' + [st3, st4, st5].join(' | ') + ']', st3 === 'Händler zu,Händler zu,Händler zu,Händler zu' && st4 === 'zu wenig Geld,zu wenig Geld,zu wenig Geld,zu wenig Geld' && /erst einbauen/.test(st5));
 
     s = set({ 'blase:1': 1 }, ['blase:1'], ['laser', 'gewehr']); s.completed = {}; tile('laser'); tile('gewehr');
     ok('L Gesperrtes nennt die Zutat, die fehlt, und ihre Mission', new RegExp(M.strahl.name + ' gibt es beim Händler ab Mission ' + (M.strahl.unlock + 1)).test(q('.b-msg').textContent));

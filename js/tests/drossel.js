@@ -37,13 +37,25 @@
     const secs = function () { return SP.heatInfo(SP.shipLoadout(SP.shipStats(s.ship)), SP.shipStats(s.ship)).secs; };
     const z0 = zeile(), stufe0 = SP.heatStufe(secs()), passt = function () { const n = SP.heatStufe(secs()), z = zeile(); return n ? /\d+ s/.test(z) && /rot$/.test(z) === (n > 1) && z.indexOf(n > 1 ? '!!' : '!') >= 0 : z === ''; };
     let gut = stufe0 > 0 && passt(), i = 10; tap('.dock-bay .sock[data-arg="0"]');
-    while (i > 0 && gut) { gut = tap('.drossel button:first-child') && passt(); i--; }
-    const unten = q('.drossel button:first-child').disabled && s.slots[0] === 'streu:3:10:0:0', z1 = zeile();
+    while (i > 0 && gut) { gut = tap('.rn-h:last-child') && passt(); i--; }
+    const unten = q('.rn-h:last-child').disabled && s.slots[0] === 'streu:3:10:0:0', z1 = zeile();
     ok('R Regler im Waffenblatt: bis 0 und die Hitzewarnung folgt jedem Schritt', gut && unten && z1 !== z0);
-    const run0 = s.run, k = q('.drossel button:last-child').getBoundingClientRect();
-    ok('R Regler: Knöpfe mindestens 44 px', k.width >= 44 && k.height >= 42);
-    const offen = SP.shopOpen; SP.shopOpen = function () { return false; }; UI.render(); const zu = tap('.drossel button:last-child') && s.slots[0] === 'streu:3:10:0:1'; SP.shopOpen = offen;
+    const run0 = s.run, hoch = function (x) { const r = q(x).getBoundingClientRect(); return r.width >= 44 && r.height >= 44; };
+    ok('R Knopf Feuerrate: beide Hälften mindestens 44 px, der alte Regler ist weg', hoch('.rn-h:first-child') && hoch('.rn-h:last-child') && !q('.drossel') && document.querySelectorAll('[data-act="rateSet"]').length === 2);
+    const offen = SP.shopOpen; SP.shopOpen = function () { return false; }; UI.render(); const zu = tap('.rn-h:first-child') && s.slots[0] === 'streu:3:10:0:1'; SP.shopOpen = offen;
     ok('R Drosseln geht auch, wenn der Händler zu ist (Station)', zu && s.run === run0);
+    /* Plus: erst zurücknehmen (kostenlos, ohne Preis), dann kaufen; ein Doppeltipp rutscht nicht hinein */
+    { s = setz({ 'streu:1:3:0:1': 1, 'blase:1': 1 }, ['streu:1:3:0:1']); s.credits = 50000; UI.render(); tap('.dock-bay .sock[data-arg="0"]');
+      const uhr = Date.now; let jetzt = uhr() + 5000; Date.now = function () { return jetzt; };
+      const P = '.rn-h:first-child', f = function (c) { return document.querySelectorAll('.rn-b .' + c).length; }, text = function () { return q(P).textContent; };
+      const p1 = f('an') === 1 && f('zu') === 2 && /auf 2/.test(text()) && !/◈/.test(text()) && tap(P) && tap(P) && s.slots[0] === 'streu:1:3:0' && s.credits === 50000;
+      const p2 = f('an') === 3 && !f('zu') && /◈/.test(text()) && !!q(P + '.kauf.ruht') && tap(P) && s.slots[0] === 'streu:1:3:0' && s.credits === 50000;
+      jetzt += 800; const p3 = tap(P) && s.slots[0] === 'streu:1:4:0' && s.credits < 50000; Date.now = uhr;
+      ok('R Plus nimmt erst die Drosselung zurück, ohne Preis und ohne Kosten; Kaufen geht erst nach kurzer Ruhe', p1 && p2 && p3);
+      SP.shopOpen = function () { return false; }; UI.render(); const p4 = q(P).disabled && /Händler zu/.test(text()) && tap('.rn-h:last-child') && s.slots[0] === 'streu:1:4:0:3' && !q(P).disabled; SP.shopOpen = offen; UI.render();
+      ok('R Händler zu: Kaufen nennt den Grund, Drosseln und Zurücknehmen gehen', p4); }
+    s = setz({ 'flammenwerfer:3:4:2': 1, 'blase:1': 1 }, ['flammenwerfer:3:4:2', 'blase:1']); UI.render(); tap('.dock-bay .sock[data-arg="0"]'); const bl = q('#ws-detail');
+    ok('R Waffe am Schiff: weder „Details" noch „Mehr", Ausbauen als Symbol, nichts zu rollen [' + bl.scrollHeight + '/' + bl.clientHeight + ']', !q('#ws-detail .s-foot') && !q('#ws-detail [data-act="sellW"]') && hoch('.raus') && bl.scrollHeight <= bl.clientHeight + 1);
     /* Vorwarnung: die Stufe suchen, deren Ausbau die Warnung verschlechtert */
     let treffer = 0, falsch = 0;
     for (let n = 0; n < 10; n++) {
