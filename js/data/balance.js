@@ -207,7 +207,7 @@
      beim Abschuss eines Bosses. Volle Attribute fallen nicht mehr; ist alles voll, wird daraus mit up ein Waffen-Upgrade,
      sonst eine größere Münze vom Grundwert coin (× creditMul der Mission) – so liegt auch mit vollem Schiff alle paar
      Sekunden etwas Lohnendes im Feld. Fällt after Sekunden nach Ablauf kein Gegner, kommt der Drop von oben. */
-  SP.SMALL_DROP = { every: [4, 6], after: 2, boss: 3, up: 0.35, coin: 20 };
+  SP.SMALL_DROP = { every: [3, 4.5], after: 2, boss: 4, up: 0.26, coin: 15 };
   /* Credits fallen als Münzen und Kristalle (alles Credits, keine zweite Währung). Ein Abschuss ist
      credits × creditMul der Mission wert, gerundet auf round, und fällt in wenigen Objekten: je per Grundwert (credits des
      Gegners) eines, höchstens most – kleine Gegner 1, mittlere 2, dicke 3–5. Der Wert verteilt sich gleichmäßig.
@@ -229,7 +229,7 @@
   ] };
   SP.coinKind = function (v) { const k = SP.COINS.kinds; let i = k.length - 1; while (i > 0 && v < k[i].min) i--; return i; };   // Index in COINS.kinds
 
-  SP.DROP_PTS = 3;            // Attributpunkte je eingesammeltem Attribut-Drop: genau eine Stufe
+  SP.DROP_PTS = 2;            // Attributpunkte je eingesammeltem Attribut-Drop (eine Stufe = ATTR_PTS)
   SP.WING_MAX = 4;
   SP.PICKUPS = {
     rate:    { name: 'Feuerrate-Upgrade',  sym: 'F', color: '#ffe066', item: 'rate',   w: 3 },

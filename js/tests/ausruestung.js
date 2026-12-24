@@ -80,6 +80,10 @@
     ok('A Formel (Grundwert + Σ x) × (1 + Attribut × (1 + Σ y)), Zusatzeffekte, zwei gleiche Geräte, Mindestpause des Schilds', f1 && f2 && near(a.regen, 11 + 2 * IT.schnell.x) && near(a.sDelay, SP.SHIELD_DELAY_MIN) && near(a.shield, 90));
     { SP.devFit('vanguard', {}, 1); const st = S(), grund = function (n) { return SP.energieBilanz(st, SP.loadout(['blase:1', 'blase:1'].slice(0, n), st, null, [], 'vanguard')); };
       const frisch = Object.assign({}, st, { energyGen: SP.ENERGY.gen, drawBoost: SP.ENERGY.boostBase, drawShield: SP.ENERGY.shieldBase, cool: SP.SHIPS.vanguard.cool });
+      SP.ATTRS.forEach(function (a) { V.attrs[a.id] = SP.attrMax('vanguard', a.id) * SP.ATTR_PTS; }); SP.save.ship = 'vanguard';
+      const stufe = [1, 2, 3, 4].map(function (l) { SP.devFit('vanguard', { boost: 1, shield: 1 }, l, l); const t = SP.shipStats('vanguard'); return SP.heatStufe(SP.energieBilanz(t, SP.loadout(['blase:1', 'laser:2'], t, null, [l, l], 'vanguard')).leerNach); }).join('');
+      ok('A Startschiff ohne Generatorplatz: Geräte und zwei Waffenkühler der Stufe 1 bis 2 höchstens gelb, auf Stufe 4 rot (' + stufe + ')', stufe[3] === '2' && stufe.slice(0, 2).indexOf('2') < 0);
+      SP.ATTRS.forEach(function (a) { V.attrs[a.id] = 0; }); V.attrs.shield = 2 * SP.ATTR_PTS;
       const g = SP.energieBilanz(frisch, SP.loadout(['blase:1', 'blase:1'], null, null, [])), h = SP.energieBilanz(Object.assign({}, st, { cool: 1, energyGen: 1 }), SP.loadout(['blase:1'], null, null, [4]));
       ok('A Energiebilanz: Startschiff mit zwei Startwaffen ohne Mangel, Summe der Teile = Höchstverbrauch, Kühlung höchstens voll, Mangel nennt die Sekunden bis leer', g.leerNach === Infinity && g.hoechst <= g.ertrag && g.last < 1 && h.last === 1 &&
         near(h.teile.kuehlung, SP.ENERGY.cool + SP.WCOOL.draw + 3 * SP.WCOOL.drawPer) && near(h.hoechst, Object.keys(h.teile).reduce(function (n, k) { return n + h.teile[k]; }, 0)) && near(h.leerNach, h.speicher / (h.hoechst - 1)) && grund(2).hoechst > grund(1).hoechst); }
@@ -100,7 +104,7 @@
         // Hülle und Schild fehlen hier: ihre Geräte sind absichtlich schwächer geworden (BALANCE.md 17)
         regen: d.regen * (1 + 0.8 * two(eq.shield)) * (1 + at.regen), speed: d.speed * (1 + 0.15 * one(eq.boost)) * (1 + at.speed * (1 + y * one(eq.boost))),
         agility: Math.min(SP.AGILE_MAX, (d.agile || 1) * (1 + 0.45 * two(eq.boost)) * (1 + at.agile * (1 + y * two(eq.boost)))), cool: d.cool * (1 + 0.4 * eq.cooler * SP.fitScale(id, 'cooler')) * (1 + at.cool * (1 + y * eq.cooler * SP.fitScale(id, 'cooler'))),
-        energyGen: 10 * (1 + eq.gen) * (1 + at.energy * (1 + y * eq.gen)), energyCap: 100 + 50 * eq.gen, repair: eq.repair ? 2 * (1 + 0.25 * (l - 1)) : 0, reach: 110 * (eq.tractor ? 2 + l : 1), coDmg: eq.copilot ? 1 + 0.1 * (l - 1) : 1
+        energyGen: 10 * (1 + eq.gen) * (1 + at.energy * (1 + y * eq.gen)), energyCap: (100 + 50 * eq.gen) * (d.speicher || 1), repair: eq.repair ? 2 * (1 + 0.25 * (l - 1)) : 0, reach: 110 * (eq.tractor ? 2 + l : 1), coDmg: eq.copilot ? 1 + 0.1 * (l - 1) : 1
       };
       Object.keys(alt).forEach(function (v) { if (!(c[v] >= alt[v] * 0.98 - 1e-9)) weak.push(id + ' ' + v + ' ' + cap + '×' + l); });
       if (!near(c.drawBoost, SP.ENERGY.boostBase + eq.boost * (Z.boost[0] + Z.boost[1] * (l - 1))) || !near(c.drawShield, SP.ENERGY.shieldBase + eq.shield * (Z.shield[0] + Z.shield[1] * (l - 1))) || !near(c.sDelay, SP.SHIELD_DELAY - 0.9 * two(eq.shield))) weak.push(id + ' Bedarf oder Schildpause ' + cap + '×' + l);

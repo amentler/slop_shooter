@@ -781,16 +781,17 @@ Werte: `SP.ENERGY` und `SP.WCOOL`, Rechnung: `SP.energieBilanz(st, waffen)`, Tab
 
 | Fall | Ertrag/s | Höchstverbrauch/s | Speicher leer nach | davon Kühlung samt Waffenkühlern |
 |---|---|---|---|---|
-| Vanguard, zwei Startwaffen, keine Geräte | 12,5 | 9,9 | reicht | 5,4 |
+| Vanguard, zwei Startwaffen, keine Geräte | 20,0 | 9,9 | reicht | 5,4 |
 | Phantom des Auftraggebers, Generator 4 | 48,8 | 53,5 | 32 s | 27,9 |
 | Bollwerk des Auftraggebers, Generator 4 | 53,6 | 57,2 | 41 s | 32,8 |
 | Bollwerk mit zweitem Generator Stufe 1 | 88,8 | 57,2 | reicht | 32,8 |
-| Salamander, Geräte Stufe 2 | 46,8 | 59,2 | 8 s | 37,1 |
+| Salamander, Geräte Stufe 2 | 49,9 | 59,2 | 22 s | 37,1 |
 
 - Im Flug mit dem Piloten „Auftraggeber" sinkt der Speicher von Phantom und Bollwerk in M4 bis M6 nie spürbar (tiefster Stand 100 %): Der Pilot
   fliegt kurze Wege, deshalb laufen Antrieb, Schild und Magnet selten zugleich voll. Spürbar wird Energie mit schwächerem Generator.
 - Vanguard und Salamander haben keine Generatorfassung. Ohne Ausgleich war der Speicher mit Geräten in M1 zu 41 % (Vanguard) und in M4 zu 90 %
-  der Zeit (Salamander) leer. Ihr eingebauter Generator leistet deshalb das 1,25- und das 3-Fache: danach 12 % und 0 %.
+  der Zeit (Salamander) leer. Ihr eingebauter Generator leistet deshalb das 2- und das 3,2-Fache, ihr Speicher fasst 150 und 200. Das Startschiff
+  steht damit mit Geräten und Waffenkühlern der Stufe 1 bis 2 höchstens auf Gelb (über 20 s), erst im Vollausbau auf Rot.
 - Kampagne mit dem Piloten „Auftraggeber", 12 Zufallsreihen, Versuche M1 bis M5: nur Phantom 1,0 / 1,6 / 1,1 / 1,7 / 2,1, mit Bollwerk als
   drittem Schiff 1,0 / 1,6 / 1,1 / 1,8 / 1,5. Speicher leer: M2 6 %, M3 4 %, M4 und M5 0 bis 3 % der Zeit; tiefster Stand im Mittel 74 bis 100 %.
 

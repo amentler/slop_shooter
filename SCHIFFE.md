@@ -117,7 +117,7 @@ Ausrüstung ausgibt, den Preis zusammenhat (Rechnung in 2.1).
 |---|---|---|---|---|
 | `reach` | `elster` | 1.6 | Einsammelweite ×1,6, auch ohne Traktorstrahl; mit Traktorstrahl multipliziert | `shipStats.reach` |
 | `coDmg` | `tandem` | 2.0 | Schaden der Co-Pilot-Waffe ×2 (zusätzlich zur Stufe des Sitzes) | `shipStats.coDmg` |
-| `gen` | `dynamo`, `vanguard`, `salamander` | 1.6, 1.25, 3 | Faktor auf die Energieerzeugung samt Zusatzgeneratoren; Vanguard und Salamander haben keine Generatorfassung und gleichen das damit aus | `shipStats.energyGen` |
+| `gen`, `speicher` | `dynamo`, `vanguard`, `salamander` | 1.6; 2 und 1.5; 3.2 und 2 | Faktor auf Energieerzeugung und Speicher samt Zusatzgeneratoren; Vanguard und Salamander haben keine Generatorfassung und gleichen das damit aus | `shipStats.energyGen`, `energyCap` |
 | `wing` | `nest` | `{ start: 2, dmg: 2 }` | zwei Wingmen sind bei jedem Start zusätzlich dabei (nicht dauerhaft, zählen nicht gegen `WING_MAX`), Wingman-Schaden ×2 | Start der Mission, Wingman-Schuss |
 
 Fehlt ein Feld, gilt 1 bzw. nichts. Mehr Sonderfelder schlage ich bewusst nicht vor: Jedes weitere macht die Schiffswerte
