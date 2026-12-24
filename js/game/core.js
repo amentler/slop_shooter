@@ -417,6 +417,7 @@
     const t0 = performance.now();
     if (!paused && !S.ended) {
       const g = FX.frameDt(dt), k = Math.max(1, Math.ceil(g * 60 - 0.25));   // Treffer-Stopp: die Simulation steht kurz fast still
+      if (S.ber) sys.berichtBild(abstand);
       for (let i = 0; i < k && S && !S.ended && !paused; i++) update(g / k);
     }
     if (!S) return;
