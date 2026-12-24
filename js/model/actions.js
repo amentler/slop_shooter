@@ -9,7 +9,8 @@
           'solo'    – diese Waffe lässt sich nie fusionieren (Begründung als text, siehe SP.combine)
           'closed'  – der Händler ist nicht erreichbar (SP.shopOpen)
           'stage'   – der Händler liefert nur bis Stufe SP.dealerCap()   'stock' – bis zur nächsten Mission ausverkauft
-          'leicht'  – die Waffe passt nicht in diese Fassung: leichte Fassungen tragen keine aufladende Waffe */
+          'leicht'  – die Waffe passt nicht in diese Fassung: leichte Fassungen tragen keine aufladende Waffe
+          'aus'     – es ist kein Lauf des Endlosmodus betreten (js/model/endlos.js, veredelung.js) */
 (function () {
   'use strict';
   const SP = window.SP, has = SP.has, A = SP.act = {};
@@ -89,9 +90,9 @@
   A.sellItem = function (k) {
     if (!SP.parseGear(k) || SP.gearFree(k) < 1) return no('none');
     if (!SP.shopOpen()) return no('closed');
-    const p = SP.parseGear(k), gain = SP.itemSell(k);
-    SP.gearAdd(p.id, p.lvl, -1); SP.fixFit();
-    SP.save.credits = Math.min(SP.ECO.cap, SP.save.credits + gain);
+    const gain = SP.itemSell(k);   // samt Preis der Veredelung, den SP.gearWeg bucht
+    SP.save.credits = Math.min(SP.ECO.cap, SP.save.credits + SP.itemWert(k));
+    SP.gearWeg(k); SP.fixFit();
     return done({ gain: gain });
   };
 
@@ -224,9 +225,9 @@
     if (all - n < 1) return no('last');
     const fromSlots = Math.max(0, n - SP.freeCount(key)), mounted = SP.activeSlots().filter(Boolean).length + (SP.coSlot() ? 1 : 0);
     if (fromSlots > 0 && mounted - fromSlots < 1) return no('last');
-    const gain = SP.sellValue(key) * n;
+    const gain = SP.sellValue(key) * n;   // samt Preis der Veredelung, den SP.invRemove bucht
+    s.credits = Math.min(SP.ECO.cap, s.credits + SP.sellWert(key) * n);
     for (let i = 0; i < n; i++) SP.invRemove(key);
-    s.credits = Math.min(SP.ECO.cap, s.credits + gain);
     return done({ gain: gain });
   };
   /* Upgrade (kind = 'rate' | 'crit') in ein Exemplar von k einbauen bzw. ausbauen; slot = Platz, dessen Exemplar gemeint ist. */

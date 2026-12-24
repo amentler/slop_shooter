@@ -225,15 +225,26 @@
   /* ---------- Entwicklerparameter ----------
      ?endlos=schiff:<nr>:<seed>[:<was>]   Etappe <nr> eines Laufs mit dem Startwert <seed>; gespeichert wird nichts. C = Zahl der
         abgeschlossenen Missionen (mit ?done=…, js/dev.js; mindestens 3). Dazu wie beim Zeitraffer der Kampagne ?ship, ?mods, ?eq, …
+        Mit ?ref=1 trägt das Schiff je Etappe die Veredelung der Referenz (SP.endlosReferenz, abgerundet) auf vier Waffen und vier Geräten:
+        zuerst Panzerplatten und Schildgeräte, dann Kühler und Generatoren. Eigene Veredelung: ?mods=laser:7:0:0::12, ?gear=…
         Mit ?sim=<sekunden> (dazu ?god=1, ?pilot=1|2): Zeitraffer eines freien Flugs, der nichts bucht; <nr> darf ein Bereich sein
         (1-15), die Etappen folgen dann aufeinander und das Schiff behält, was es fand. Der Seitentitel wird
         „ENDLOS [ { nr, g, thema, ende, over, t, kills, gegner, klein, geschosse, kampf, hp, cr, soll, hull }, … ]":
         gegner, klein, geschosse = Höchstwerte lebender Gegner, Kleinteile und Gegnergeschosse; kampf = Sekunden Bosskampf, hp = Leben des Bosses;
-        cr = eingesammelt, soll = Münzanteil laut Plan. Mit ?bench=600:8 danach die Messung wie bei ?test=…
+        cr = eingesammelt, soll = Münzanteil laut Plan; hull, voll = Hülle am Ende und am Anfang; v = Veredelung je Waffe und je Gerät (?ref=1). Mit ?bench=600:8 danach die Messung wie bei ?test=…
         Ohne ?sim ein Standbild, <was> = wahl (Lauf ruht) | station (Vorgabe) | kapsel | flug | pause | ende
      ?endlos=menu     nur das Hauptmenü mit dem Stand aus ?done=…      ?endlos=wahl   Wahl der Art ohne offenen Lauf */
   const q = new URLSearchParams(location.search), P = q.get('endlos');
   function wegBis(lauf, bis) { for (let n = 1; n < bis; n++) lauf.weg = lauf.weg.concat([SP.endlosWeg(SP.endlosPlan(lauf, n, 0))]).slice(-SP.ENDLOS.wegMax); return lauf; }
+  /* Das Schiff trägt die Veredelung der Referenz für die Etappe nr (nur Messung, ?ref=1) */
+  function tragen(c, nr) {
+    const R = SP.endlosReferenz(ART, c, nr), N = SP.ENDLOS.veredelung.referenz, s = SP.save, f = s.ships[s.ship].fit, vw = Math.floor(R.waffen.n), vg = Math.floor(R.geraete.n), l = [];
+    let n = 0;
+    s.slots = s.slots.map(function (k) { if (!k || n++ >= N.nWaffen) return k; const p = SP.parseKey(k), nk = SP.key(p.id, p.lvl, p.rate, p.crit, p.soll, vw); s.inv[nk] = 9; return nk; });
+    ['armor', 'shield', 'cooler', 'gen'].forEach(function (art) { f[art].forEach(function (k, i) { if (k) l.push([art, i]); }); });
+    l.slice(0, N.nGeraete).forEach(function (x) { const p = SP.parseGear(f[x[0]][x[1]]), nk = SP.gearKey(p.id, p.lvl, vg); s.gear[nk] = 9; f[x[0]][x[1]] = nk; });
+    return [vw, vg];
+  }
   function dev() {
     const p = P.split(':'), seed = Math.floor(+p[2] || 0), nrs = (p[1] || '1').split('-').map(function (x) { return Math.max(1, Math.floor(+x) || 1); });
     const von = nrs[0], bis = Math.max(von, nrs[1] || von), was = p[3] || (q.get('sim') ? 'sim' : p[0] === ART ? 'station' : p[0]);
@@ -245,8 +256,9 @@
       const lauf = wegBis({ art: ART, seed: seed, c: c, weg: [] }, von), rows = [], rund = function (v) { return Math.round(v * 10) / 10; };
       if (q.get('feld') !== '0') SP.gfx.fixed = [520, 900];
       SP.game.pilot(+q.get('pilot') || 0);
+      SP.act.endlosStart(ART, { ersetzen: true });   // betreten, damit Veredelung wirkt; der Flug bleibt frei und bucht nichts
       for (let nr = von; nr <= bis; nr++) {
-        const L = SP.endlosPlan(lauf, nr, 0), zufall = Math.random;
+        const L = SP.endlosPlan(lauf, nr, 0), zufall = Math.random, v = q.get('ref') === '1' ? tragen(c, nr) : undefined;
         let res = null;
         SP.withRng((seed ^ Math.imul(nr, 0x9E3779B1)) >>> 0, function () {   // fester Zufall auch für den Flug: gleicher Aufruf, gleicher Titel
           Math.random = SP.rng;
@@ -254,7 +266,7 @@
         });
         const E = SP.game.S.endlos;
         rows.push({ nr: nr, g: E.g, thema: L.id, ende: E.boss ? L.boss : L.endlos.abschluss, over: res.over, t: rund(res.t), kills: res.kills, gegner: E.max.gegner, klein: E.max.klein, geschosse: E.max.geschosse,
-          kampf: E.boss ? rund(E.kampf) : undefined, hp: E.boss ? E.bossHp : undefined, cr: res.credits, soll: L.endlos.einnahme.muenzen, hull: res.hull });
+          kampf: E.boss ? rund(E.kampf) : undefined, hp: E.boss ? E.bossHp : undefined, cr: res.credits, soll: L.endlos.einnahme.muenzen, hull: res.hull, voll: Math.round(SP.game.S.st.hull), v: v });
         lauf.weg = lauf.weg.concat([SP.endlosWeg(L)]).slice(-SP.ENDLOS.wegMax);
       }
       document.title = 'ENDLOS ' + JSON.stringify(rows);

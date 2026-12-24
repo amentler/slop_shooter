@@ -24,9 +24,9 @@
   }
   const waffe = function (k) {
     const p = SP.parseKey(k); if (!p) return String(k);
-    return SP.MODULES[p.id].name + ' ' + p.lvl + (p.rate ? ' +' + p.rate + ' Feuerrate' + (p.soll < p.rate ? ' (gestellt ' + p.soll + ')' : '') : '') + (p.crit ? ' +' + p.crit + ' Krit' : '');
+    return SP.MODULES[p.id].name + ' ' + p.lvl + (p.rate ? ' +' + p.rate + ' Feuerrate' + (p.soll < p.rate ? ' (gestellt ' + p.soll + ')' : '') : '') + (p.crit ? ' +' + p.crit + ' Krit' : '') + (p.v ? ' veredelt' + SP.vName(p.v) : '');
   };
-  const geraet = function (k) { const p = SP.parseGear(k); return p ? SP.ITEMS[p.id].name + ' ' + p.lvl : String(k); };
+  const geraet = function (k) { const p = SP.parseGear(k); return p ? SP.ITEMS[p.id].name + ' ' + p.lvl + SP.vName(p.v) : String(k); };
   const mission = function (nr) { const l = SP.LEVELS[nr - 1]; return l ? nr + ' ' + l.name : String(nr); };
 
   /* Werte einer Ausrüstung. keys: Belegung samt Kanzel im letzten Eintrag; die Schiffsdaten stehen in SP.save.ships[id]. */
