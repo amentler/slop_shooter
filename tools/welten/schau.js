@@ -21,6 +21,7 @@
   SCHAU.farben = function () {
     const f = { '#ff2e5e': 1, '#ff3d6e': 1, '#8ffaff': 1, '#a97dff': 1, '#ffb03d': 1, '#ff2ea6': 1, '#ff3df0': 1 }, z = function (o) { for (const k in o) if (/^#[0-9a-f]{6}$/i.test(o[k].color) && (o[k].fire || o[k].gun || o[k].blast || o[k].arc)) f[o[k].color] = 1; };
     z(SP.ENEMIES); for (const k in SP.BOSSES) f[SP.BOSSES[k].color] = 1;
+    for (const k in SP.gfx.GEFAHR) f[SP.gfx.GEFAHR[k]] = 1;
     return Object.keys(f);
   };
   SCHAU.kontrast = function (hell) { let min = 99, wer = ''; SCHAU.farben().forEach(function (c) { const v = (SP.gfx.welt.leuchtdichte(c) + 0.05) / (hell + 0.05); if (v < min) { min = v; wer = c; } }); return min.toFixed(2) + ' ' + wer; };
