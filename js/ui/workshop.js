@@ -88,6 +88,7 @@
     if (comb && comb.slot >= 0 && s.slots[comb.slot] !== comb.k) comb.slot = -1;
     if (sel && sel.charAt(0) === 'w' && !s.inv[sel.slice(2)]) sel = null;
     if (sel && sel.charAt(0) === 'g' && !SP.gearCount(sel.slice(2))) sel = null;
+    if (sel && sel.charAt(0) === 'n' && (layer !== 'waffen' || !SP.shopOpen())) sel = null;
     if (sel && sel.charAt(0) === 'f' && (layer !== 'geraete' || !SP.fitThere(s.ship, sel.split('|')[1], +sel.split('|')[2]))) sel = null;
     if (sel && sel.charAt(0) === 'w' && selSlot < 0 && SP.freeCount(sel.slice(2)) < 1) selSlot = s.slots.indexOf(sel.slice(2));   // liegt nicht im Lager: gemeint ist die am Schiff
     if (selSlot < 0) return;
@@ -111,6 +112,7 @@
     const mount = selSlot >= 0 && selSlot !== SP.CO_SLOT ? SP.mountAt(s.ship, selSlot) : null;
     const place = selSlot < 0 ? '' : selSlot === SP.CO_SLOT ? 'Kanzel (Co-Pilot) · zielt rundum' : 'Fassung ' + D.label(selSlot) + ' · ' + D.mountText(mount).join(' · ');
     if (sel && 'gfk'.indexOf(sel.charAt(0)) >= 0) return UI.gear.detail(sel, open);
+    if (sel && sel.charAt(0) === 'n') return UI.lager.detail(sel.slice(2), open);
     if (sel === 'x|stats') {
       const ws = SP.shipLoadout(st), l = lage(st, ws), hot = l.heat !== Infinity, e = SP.energieBilanz(st, ws);
       return open(ship.color, ' werte') + '<h3>' + ship.name + '</h3>' + warnZeile(l) + gauges(st, ws) + '<p class="' + (hot ? 'warn' : 'ok') + '">' + (hot ? 'Zu heiß für Dauerfeuer. Kühler einbauen oder die Feuerrate senken.' : 'Alle Waffen können dauernd feuern.') + '</p>' + verbrauch(e) +
