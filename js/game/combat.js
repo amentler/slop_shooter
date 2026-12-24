@@ -545,7 +545,7 @@
     const S = G.S;
     const p = S.p;
     if (!S.ship.skill || p.cd > 0 || p.dead || S.over || p.stunT > 0 || p.flingT > 0) return;
-    p.cd = p.cdMax; if (S.ber) S.ber.skill++;
+    p.cd = p.cdMax; p.energy = Math.max(0, p.energy - SP.ENERGY.skill); if (S.ber) S.ber.skill++;
     const id = S.ship.skill.id, col = S.ship.color;
     SP.audio.play('skill', { id: id });
     if (id === 'nova') {

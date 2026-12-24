@@ -218,4 +218,15 @@
     });
     t.ok('T überhitzende Ladung feuert ganz ab und später nicht von selbst weiter: ' + b, b === '4,0');
   });
+
+  T.push(function faehigkeit(t) {
+    /* Jede Fähigkeit kostet dieselbe Energie, und betäubt oder geschleudert geht keine */
+    const fehl = []; Object.keys(SP.SHIPS).forEach(function (id) {
+      if (!SP.SHIPS[id].skill) return; SP.resetSave(); if (!SP.save.ships[id]) SP.newShip(id); SP.save.ship = id; G.start(0); const p = G.S.p; p.energy = 90;
+      p.stunT = 1; sys.useSkill(); const a = p.cd > 0; p.stunT = 0; p.flingT = 1; p.cd = 0; sys.useSkill(); const b = p.cd > 0; p.flingT = 0; p.cd = 0; p.energy = 90; p.skill = ''; sys.useSkill();
+      const kost = SP.SHIPS[id].skill.id === 'entladung' ? G.S.st.energyCap * G.SKILLS.entladung.cost : 0;   // sie lädt sich dazu aus dem Speicher
+      if (a || b || !t.near(p.energy, 90 - SP.ENERGY.skill - kost)) fehl.push(SP.SHIPS[id].skill.id + ':' + [a, b, p.energy].join('/')); G.stop();
+    });
+    t.ok('T jede Fähigkeit kostet ' + SP.ENERGY.skill + ' Energie und wartet das Ende einer Betäubung ab: ' + fehl.join(' '), !fehl.length);
+  });
 })();
