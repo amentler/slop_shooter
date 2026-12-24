@@ -99,7 +99,7 @@
                 Wert). Er verkauft je Basiswaffe insgesamt höchstens 2^cap − 1 Stück: daraus lässt sich auch durch eigenes
                 Verschmelzen nichts über cap bauen. Darüber hinaus zählen Funde.
        factor – Preisfaktor des n-ten Stücks: 1.–3. Stück, 4.–7., 8.–15., 16.–31., 32.–63. (reicht jeweils für eine Stufe mehr) */
-  SP.DEALER = { cap: [2, 3, 3, 4, 4, 5, 6, 6, 6], factor: [1, 3, 8, 20, 50] };
+  SP.DEALER = { cap: [2, 3, 3, 4, 4, 5, 6, 6, 6, 6, 6], factor: [1, 3, 8, 20, 50] };
   SP.dealerCap = function () { const c = SP.DEALER.cap; return c[Math.min(c.length - 1, SP.completedCount())]; };
 
   /* Tempofaktor für die Bewegung aller normalen Gegner (jede Bewegungsart, auch Seitwärts- und Sturzflug). Gilt nicht für

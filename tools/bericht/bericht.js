@@ -1,0 +1,169 @@
+/* Auswerter für Spielstände (tools\bericht.ps1): rechnet mit den Daten und Regeln des Spiels, zeichnet und speichert nichts.
+   Eingabe window.STAND = Text des Spielstands als Base64 (UTF-8). Ausgabe: lesbarer Text in #out.
+   Versuche stehen im Feld bericht.versuche (Aufbau: js/model/bericht.js); ohne das Feld entfällt dieser Teil. */
+(function () {
+  'use strict';
+  const SP = window.SP, out = [];
+  const zeile = function (s) { out.push(s || ''); };
+  const kopf = function (s) { zeile(); zeile(s); zeile(new Array(s.length + 1).join('-')); };
+  const z = function (n, k) { return isFinite(n) ? (+n).toFixed(k || 0).replace('.', ',') : '∞'; };
+  const geld = function (n) { return String(Math.round(+n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); };
+  const zeit = function (s) { s = Math.round(+s || 0); return s >= 3600 ? Math.floor(s / 3600) + ' h ' + Math.floor(s % 3600 / 60) + ' min' : Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); };
+  const pct = function (a, b) { return b > 0 ? Math.round(100 * a / b) + ' %' : '–'; };
+  const L = function (v) { return Array.isArray(v) ? v : []; };
+  const satz = function (n, eins, viele) { return n + ' ' + (n === 1 ? eins : viele); };
+
+  /* Der Text kommt aus der Zwischenablage oder einer Nachricht: alles vor der ersten und nach der letzten Klammer fällt weg. */
+  function lesen(t) {
+    t = t.replace(/[\u200b\u200e\u200f\ufeff]/g, '').replace(/\u00a0/g, ' ');
+    const a = t.indexOf('{'), b = t.lastIndexOf('}');
+    if (a < 0) throw new Error('Kein Spielstand gefunden: Der Text enthält keine geschweifte Klammer.');
+    const k = t.slice(a, b + 1);
+    try { return JSON.parse(k); } catch (e) { /* zweiter Versuch unten */ }
+    try { return JSON.parse(k.replace(/[\u201c\u201d\u201e]/g, '"').replace(/[\r\n]+/g, '')); } catch (e) { throw new Error('Der Text ist unvollständig oder verändert (' + e.message + '). Länge ' + t.length + ' Zeichen, Ende: ' + JSON.stringify(t.slice(-60))); }
+  }
+  const waffe = function (k) {
+    const p = SP.parseKey(k); if (!p) return String(k);
+    return SP.MODULES[p.id].name + ' ' + p.lvl + (p.rate ? ' +' + p.rate + ' Feuerrate' : '') + (p.crit ? ' +' + p.crit + ' Krit' : '');
+  };
+  const geraet = function (k) { const p = SP.parseGear(k); return p ? SP.ITEMS[p.id].name + ' ' + p.lvl : String(k); };
+  const mission = function (nr) { const l = SP.LEVELS[nr - 1]; return l ? nr + ' ' + l.name : String(nr); };
+
+  /* Werte einer Ausrüstung. keys: Belegung samt Kanzel im letzten Eintrag; die Schiffsdaten stehen in SP.save.ships[id]. */
+  function werte(id, keys) {
+    const st = SP.shipStats(id), co = SP.fitCount(id, 'copilot') > 0 ? keys[SP.CO_SLOT] : null;
+    const w = SP.loadout(keys.slice(0, SP.SHIPS[id].slots), st, co, SP.wcoolOf(id), id), sum = function (f) { return w.reduce(function (n, x) { return n + x[f]; }, 0); };
+    const h = SP.heatInfo(w, st), hoechst = sum('draw') + st.drawBoost + st.drawShield + (st.repair > 0 ? st.drawRepair : 0), zug = sum('draw') + st.drawBoost + (st.repair > 0 ? st.drawRepair : 0), netto = st.energyGen - zug;
+    const anteil = h.gen > 0 ? Math.min(1, st.cool / h.gen) : 1;   // so viel der Zeit kann gefeuert werden, wenn Hitze und Kühlung sich auf Dauer ausgleichen
+    return { st: st, w: w, dps: sum('dps'), heiss: h.gen, secs: h.secs, anteil: anteil, echt: sum('dps') * anteil, waffen: sum('draw'), hoechst: hoechst, zug: zug, netto: netto, leer: netto < 0 ? st.energyCap / -netto : Infinity,
+      leerSchild: netto - st.drawShield < 0 ? st.energyCap / (st.drawShield - netto) : Infinity };
+  }
+  function ausbau(id) { return SP.ATTRS.map(function (a) { return a.name + ' ' + Math.floor(SP.attrPoints(id, a.id) / SP.ATTR_PTS); }).join(', ') + ' (von ' + SP.attrMax(id, 'hull') + ')'; }
+  function einbauten(id) {
+    const f = SP.save.ships[id].fit, l = [];
+    Object.keys(f).forEach(function (k) {
+      if (k === 'wcool') return;
+      const da = f[k].filter(Boolean), frei = f[k].length - da.length;
+      if (f[k].length) l.push(SP.GEAR_KINDS[k].kurz + ': ' + (da.map(geraet).join(', ') || 'leer') + (da.length && frei ? ' (' + frei + ' frei)' : ''));
+    });
+    return l.join(' | ');
+  }
+  /* Hitze gegen Kühlung für jeden Teil der Bewaffnung: bis drei Waffen alle Kombinationen, darüber einzeln, alle bis auf eine und alle. */
+  function saetze(id, keys) {
+    const da = []; keys.forEach(function (k, i) { if (k && SP.parseKey(k) && (i < SP.SHIPS[id].slots || (i === SP.CO_SLOT && SP.fitCount(id, 'copilot') > 0))) da.push(i); });
+    if (!da.length) return;
+    const l = [];
+    for (let m = 1; m < 1 << da.length; m++) { const t = da.filter(function (x, j) { return m >> j & 1; }); if (da.length < 4 || t.length === 1 || t.length >= da.length - 1) l.push(t); }
+    l.sort(function (a, b) { return a.length - b.length; });
+    zeile('Bei Dauerfeuer:');
+    tabelle(['  Waffensatz', 'Schaden/s', 'Hitze/s', 'Kühlung/s', 'überhitzt nach', 'Feueranteil', 'Schaden/s mit Hitze', 'Energie/s'], l.map(function (t) {
+      const r = werte(id, keys.map(function (k, i) { return t.indexOf(i) < 0 ? null : k; }));
+      return ['  ' + (t.length === da.length && t.length > 1 ? 'alle' : t.map(function (i) { return SP.MODULES[SP.parseKey(keys[i]).id].name; }).join(' + ')), z(r.dps), z(r.heiss, 1), z(r.st.cool, 1),
+        isFinite(r.secs) ? z(r.secs, 1) + ' s' : 'nie', z(r.anteil * 100) + ' %', z(r.echt), z(r.waffen, 1)];
+    }));
+  }
+  function schiff(id, keys) {
+    const r = werte(id, keys), st = r.st, dauer = function (s) { return isFinite(s) ? 'nach ' + z(s, 1) + ' s' : 'nie'; };
+    zeile('Geräte:   ' + einbauten(id));
+    zeile('Ausbau:   ' + ausbau(id));
+    r.w.forEach(function (w) {
+      zeile('  ' + (w.co ? 'Kanzel' : w.art) + ': ' + waffe(w.key) + '  Schaden/s ' + z(w.dps) + '  Hitze/s ' + z(w.heat, 1) + '  Energie/s ' + z(w.draw, 1) + (w.cut ? '  (Waffenkühler −' + z(w.cut * 100) + ' % Hitze)' : ''));
+    });
+    zeile('Hülle ' + z(st.hull) + '  Schild ' + z(st.shield) + ' (+' + z(st.regen, 1) + '/s nach ' + z(st.sDelay, 1) + ' s)  Tempo ' + z(st.speed) + (st.repair ? '  Reparatur ' + z(st.repair, 1) + '/s' : ''));
+    zeile('Energie:  Ertrag ' + z(st.energyGen, 1) + '/s gegen Höchstverbrauch ' + z(r.hoechst, 1) + '/s (Waffen ' + z(r.waffen, 1) + ', Antrieb ' + z(st.drawBoost, 1) + ', Schild beim Laden ' + z(st.drawShield, 1) + (st.repair ? ', Reparatur ' + z(st.drawRepair, 1) : '') + ')');
+    zeile('          Speicher ' + z(st.energyCap) + ' leer bei Dauerfeuer und vollem Schub: ' + dauer(r.leer) + ', wenn dazu der Schild lädt: ' + dauer(r.leerSchild));
+    saetze(id, keys);
+  }
+
+  /* ---------- Versuche ---------- */
+  const AUS = { sieg: 'Sieg', etappe: 'Etappe', verloren: 'verloren', abbruch: 'Abbruch' };
+  /* Ausrüstung eines Versuchs nachrechnen: das Schiff im geladenen Stand (nur im Speicher) für die Rechnung ersetzen. */
+  function werteVersuch(v) {
+    if (!SP.has(SP.SHIPS, v.schiff)) return null;
+    const alt = SP.save.ships[v.schiff];
+    try {
+      SP.newShip(v.schiff);
+      const s = SP.save.ships[v.schiff], n = {};
+      SP.ATTRS.forEach(function (a, i) { s.attrs[a.id] = (+L(v.stufen)[i] || 0) * SP.ATTR_PTS; });
+      L(v.geraete).forEach(function (k) { const p = SP.parseGear(k); if (!p) return; const a = p.d.art; n[a] = (n[a] || 0) + 1; if (n[a] <= s.fit[a].length) s.fit[a][n[a] - 1] = k; });
+      L(v.kuehler).forEach(function (l, i) { if (l > 0 && i < s.fit.wcool.length) s.fit.wcool[i] = SP.gearKey('wkuehler', l); });
+      return werte(v.schiff, L(v.waffen));
+    } catch (e) { return null; } finally { if (alt) SP.save.ships[v.schiff] = alt; else delete SP.save.ships[v.schiff]; }
+  }
+  const proMin = function (n, t) { return t > 0 ? n * 60 / t : 0; };
+  function tabelle(kopfz, zeilen) {
+    const b = kopfz.map(function (k, i) { return Math.max.apply(null, [k.length].concat(zeilen.map(function (r) { return String(r[i]).length; }))); });
+    [kopfz].concat(zeilen).forEach(function (r) { zeile(r.map(function (c, i) { return String(c).padEnd(b[i]); }).join('  ').replace(/\s+$/, '')); });
+  }
+  function versuche(l) {
+    const letzte = {};
+    kopf('Verlauf (ältester zuerst)');
+    tabelle(['Nr', 'Mission.Etappe', 'Ausgang', 'Zeit', 'Schiff', 'Geld vorher > nachher', 'Schaden/s mit Hitze', 'überhitzt', 'Energie <30 %', 'leer', 'Treffer/min', 'Verlust/min'], l.map(function (v, i) {
+      const r = werteVersuch(v), S = SP.SHIPS[v.schiff], g = L(v.geld), h = L(v.heiss), e = L(v.energie);
+      return [i + 1, v.m + '.' + v.e + (v.von > 1 ? '/' + v.von : ''), AUS[v.aus] || v.aus, zeit(v.t), S ? S.name : v.schiff, geld(g[0]) + ' > ' + geld(g[1]), r ? z(r.echt) : '–',
+        pct(h[0], v.t) + ' (' + (h[1] || 0) + '×)', pct(e[0], v.t), pct(e[1], v.t), z(proMin(v.treffer, v.t), 1), z(proMin((+v.huelle || 0) + (+v.schild || 0), v.t)) + (r ? ' (' + pct(proMin((+v.huelle || 0) + (+v.schild || 0), v.t), r.st.hull + r.st.shield) + ')' : '')];
+    }));
+    zeile('Verlust = Hülle und Schild zusammen, in Klammern gemessen an Hülle + Schild des Schiffs.');
+
+    kopf('Je Mission');
+    const M = {}; l.forEach(function (v) { const m = M[v.m] || (M[v.m] = { n: 0, sieg: 0, etappe: 0, verloren: 0, abbruch: 0, t: 0, h: 0, e: 0, wer: {} }); m.n++; if (v.aus in m) m[v.aus]++; m.t += +v.t || 0; m.h += +L(v.heiss)[0] || 0; m.e += +L(v.energie)[1] || 0;
+      if (v.aus === 'verloren' && v.durch) m.wer[v.durch] = (m.wer[v.durch] || 0) + 1; });
+    tabelle(['Mission', 'Flüge', 'Siege', 'Etappen', 'verloren', 'Abbrüche', 'Zeit', 'überhitzt', 'Energie leer', 'gescheitert an'], Object.keys(M).sort(function (a, b) { return a - b; }).map(function (k) {
+      const m = M[k]; return [mission(+k), m.n, m.sieg, m.etappe, m.verloren, m.abbruch, zeit(m.t), pct(m.h, m.t), pct(m.e, m.t), Object.keys(m.wer).sort(function (a, b) { return m.wer[b] - m.wer[a]; }).map(function (w) { return w + (m.wer[w] > 1 ? ' ' + m.wer[w] + '×' : ''); }).join(', ') || '–'];
+    }));
+
+    kopf('Versuche einzeln');
+    l.forEach(function (v, i) {
+      const r = werteVersuch(v), b = v.boss, wo = v.aus === 'verloren' || v.aus === 'abbruch' ? (b ? ' beim Boss' : ' in den Wellen') + ' nach ' + zeit(v.t) : ' in ' + zeit(v.t);
+      zeile((i + 1) + '. Mission ' + mission(v.m) + ', Etappe ' + v.e + ' von ' + v.von + ': ' + (AUS[v.aus] || v.aus) + wo + (v.durch ? ', letzter Treffer: ' + v.durch : '') + ', ' + satz(+v.kills || 0, 'Abschuss', 'Abschüsse') + (v.spiel ? '  [Spiel vom ' + v.spiel + ']' : ''));
+      if (b) zeile('   Bosskampf ' + zeit(b[0]) + (b[1] > 0 ? ', Boss hatte noch ' + b[1] + ' % Leben' : ', besiegt'));
+      const aus = JSON.stringify([v.schiff, v.waffen, v.kuehler, v.stufen, v.geraete]);
+      if (letzte.aus !== aus) {
+        zeile('   ' + (SP.SHIPS[v.schiff] || {}).name + ': ' + (L(v.waffen).map(function (k, j) { return k ? waffe(k) + (L(v.kuehler)[j] ? ' (Kühler ' + v.kuehler[j] + ')' : '') : null; }).filter(Boolean).join(', ') || 'ohne Waffen') + '; Geräte: ' + (L(v.geraete).map(geraet).join(', ') || 'keine'));
+        zeile('   Ausbau: ' + (SP.ATTRS.map(function (a, j) { return L(v.stufen)[j] ? a.name + ' ' + v.stufen[j] : null; }).filter(Boolean).join(', ') || 'keiner') + (r ? '; überhitzt bei Dauerfeuer ' + (isFinite(r.secs) ? 'nach ' + z(r.secs, 1) + ' s' : 'nie') + ', Energie leer ' + (isFinite(r.leer) ? 'nach ' + z(r.leer) + ' s' : 'nie') : ''));
+      } else zeile('   Ausrüstung wie zuvor');
+      letzte.aus = aus;
+      zeile('   ' + satz(+v.treffer || 0, 'Treffer', 'Treffer') + ', Hülle −' + z(v.huelle) + ', Schild −' + z(v.schild) + (L(v.wer).length ? '; durch ' + v.wer.map(function (w) { return w[0] + ' ' + z(w[2]) + ' (' + w[1] + '×)'; }).join(', ') : ''));
+      if (L(v.minuten).length) zeile('   Verlust je Flugminute: ' + v.minuten.map(function (n) { return z(n); }).join(' | '));
+      zeile('   überhitzt ' + z(L(v.heiss)[0]) + ' s (' + (L(v.heiss)[1] || 0) + '×), Energie unter 30 %: ' + z(L(v.energie)[0]) + ' s, leer: ' + z(L(v.energie)[1]) + ' s, Geld ' + geld(L(v.geld)[0]) + ' > ' + geld(L(v.geld)[1]));
+    });
+  }
+
+  function haupt() {
+    const bytes = Uint8Array.from(atob(window.STAND), function (c) { return c.charCodeAt(0); });
+    const o = lesen(new TextDecoder('utf-8').decode(bytes));
+    SP.saveReadonly = true; SP.persist = function () { return true; };
+    if (!SP.importSave(JSON.stringify(o))) throw new Error('Das ist kein Spielstand dieses Spiels (Fassung v = ' + JSON.stringify(o.v) + ').');
+    const s = SP.save, B = s.bilanz, run = s.run.at, nr = function (id) { return SP.LEVELS.findIndex(function (x) { return String(x.id) === String(id); }) + 1; };
+
+    zeile('SPIELSTAND ' + SP.META.name);
+    kopf('Fortschritt');
+    zeile('Geld ' + geld(s.credits) + (SP.refunded ? ' (nach Erstattungen beim Laden)' : '') + ', Missionen geschafft: ' + SP.completedCount() + ' von ' + SP.LEVELS.length + ', offen bis Mission ' + s.unlocked + (s.dev ? ', ENTWICKLERMODUS an' : ''));
+    zeile('Flugzeit ' + zeit(B.t) + ' in ' + satz(B.fluege, 'Flug', 'Flügen') + ', ' + geld(B.abschuesse) + ' Abschüsse' + (B.teil ? ' (erst später mitgezählt, also zu wenig)' : ''));
+    const we = Object.keys(B.waffen).sort(function (a, b) { return B.waffen[b] - B.waffen[a]; }).slice(0, 6);
+    if (we.length) zeile('Meistgeflogen: ' + we.map(function (id) { return SP.MODULES[id].name + ' ' + zeit(B.waffen[id]); }).join(', '));
+    Object.keys(run).forEach(function (id) { const e = run[id]; if (e.fails || e.st) zeile('Offen: Mission ' + mission(nr(id)) + ', weiter ab Etappe ' + (e.st + 1) + ', ' + satz(e.fails, 'Fehlversuch', 'Fehlversuche') + (String(s.run.live) === id ? ' (Einsatz läuft)' : '')); });
+    zeile('Rezepte bekannt: ' + SP.knownRecipes().length);
+
+    kopf('Aktives Schiff: ' + SP.SHIPS[s.ship].name);
+    schiff(s.ship, s.slots);
+    Object.keys(s.ships).forEach(function (id) {
+      if (id === s.ship) return;
+      kopf('Weiteres Schiff: ' + SP.SHIPS[id].name);
+      schiff(id, L(s.ships[id].slots));
+    });
+
+    kopf('Lager');
+    const n = function (l, f) { return l.map(function (k) { return f(k) + (typeof this[k] === 'number' && this[k] > 1 ? ' ×' + this[k] : ''); }, this).join(', '); };
+    zeile('Waffen (mit eingebauten): ' + (n.call(s.inv, Object.keys(s.inv), waffe) || 'keine'));
+    zeile('Geräte (mit eingebauten): ' + (n.call(s.gear, Object.keys(s.gear), geraet) || 'keine'));
+    zeile('Freie Aufrüstungen: Feuerrate ' + s.ups.rate + ', Krit ' + s.ups.crit);
+
+    const v = o.bericht && Array.isArray(o.bericht.versuche) ? o.bericht.versuche.filter(function (x) { return x && typeof x === 'object'; }) : [];
+    if (v.length) versuche(v);
+    else { kopf('Versuche'); zeile('Dieser Spielstand enthält keine aufgezeichneten Versuche (ältere Fassung oder noch nicht geflogen).'); }
+  }
+
+  try { haupt(); document.title = 'OK'; } catch (e) { out.length = 0; zeile(e.message); document.title = 'FEHLER'; }
+  document.getElementById('out').textContent = out.join('\n');
+})();

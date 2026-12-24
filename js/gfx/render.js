@@ -208,6 +208,7 @@
     FX.drawSmoke(c);   // Rauch: nicht additiv, über Gegnern und Spieler
 
     /* Münzen und Kristalle (Aussehen nach dem Wert des Objekts) */
+    if (S.L.muenzrand) gfx.muenzrand(c, S, Math.max(KD, K.min.coin / V.cssScale / 2 / 6));   // vor gelbem Grund
     for (const m of S.coins) gfx.drawCoin(c, m.x, m.y, m.k, m.t * 3 + m.x, Math.max(KD, K.min.coin / V.cssScale / 2 / SP.COINS.kinds[m.k].r));
 
     /* Upgrade-Drops */

@@ -33,6 +33,8 @@
     /* Bosse: Kette, großer Knall und ein eigener Ausklang; weg = Reihenfolge der Kette über den Rumpf */
     goliath: { art: 'mehrfach', weg: 'seiten' }, hydra: { art: 'mehrfach', fin: 'ausbrennen' },
     leviathan: { art: 'mehrfach', fin: 'dematerialisieren', weg: 'laengs' }, arachne: { art: 'mehrfach', fin: 'zersplittern', weg: 'innen' },
+    hetzer: 'ausbrennen', zahnling: 'mehrfach', welpe: 'ausbrennen',
+    fenris: { art: 'mehrfach', fin: 'ausbrennen', weg: 'laengs' }, kronos: { art: 'mehrfach', fin: 'implodieren', weg: 'innen' },
     spiegler: 'zersplittern', ebenbild: 'zersplittern', glutling: 'ausbrennen',
     narziss: { art: 'mehrfach', fin: 'zersplittern', weg: 'innen' }, janus: { art: 'mehrfach', fin: 'dematerialisieren', weg: 'seiten' },
     matriarchin: { art: 'mehrfach', fin: 'verpuffen', weg: 'innen' }, erebos: { art: 'mehrfach', fin: 'implodieren', weg: 'innen' }

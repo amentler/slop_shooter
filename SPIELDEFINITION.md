@@ -127,12 +127,14 @@ Das Aussehen der Waffen steht in Abschnitt 8.
 ## 4. Kampagne und Gegner
 
 - [A] Die Kampagne hat zehn Missionen mit steigender Schwierigkeit. Sie werden der Reihe nach freigeschaltet und sind wiederholbar.
-- Gebaut sind acht Missionen: Trümmerfeld, Ionen-Nebel und Zitadelle sind [A], Minengürtel, Schwarmträger, Schlund, Spiegelmeer und Zwielicht hat das Leveldesign ergänzt [V].
+- Gebaut sind alle zehn Missionen: Trümmerfeld, Ionen-Nebel und Zitadelle sind [A], Minengürtel, Schwarmträger, Schlund, Spiegelmeer, Zwielicht, Treibjagd und Herzwerk hat das Leveldesign ergänzt [V].
 - [V] Mission 7 Spiegelmeer: Spiegelplatten und die Wände der Spiegelgasse werfen Geschosse beider Seiten genau einmal zurück; abgeprallte Gegnergeschosse sind langsamer, hell umrandet und fliegen nie nach oben. Neuer Gegner Ebenbild (fliegt spiegelbildlich zum Schiff). Boss Narziss mit Photonenfächer und Prismen-Railgun.
 - [V] Mission 8 Zwielicht: Das Umfeld wirkt aufs Schiff – Sonnenstürme, vor denen nur der Schatten einer Schildplatte schützt, eine Nachtseite mit besserer Kühlung und schlechter Sicht, eine wandernde Grenze zwischen heiß und kalt. Neuer Gegner Glutling (hinterlässt einen Glutfleck). Boss Janus mit Supernova und Frosthagel.
 - [A] Ab Mission 7 braucht der Auftraggeber 2,5 bis 3,5 Versuche; man muss sich ständig bewegen. [V] Dafür laufen neben den Wellen angekündigte Angriffe: Randgeschütze, Kreuzfeuer in Bahnen, Peilstrahlen und Schüsse mit Vorhalt (`MISSIONEN.md`, Abschnitt 3.8).
 - [V] Das Tempo der Gegnergeschosse steigt nur bis Mission 6.
-- [V] Die Missionen 9 Treibjagd und 10 Herzwerk sind entworfen, aber nicht gebaut (`MISSIONEN.md`, Abschnitt 3).
+- [V] Mission 9 Treibjagd: Gegner überholen von hinten auf vorher markierten Bahnen, ein Biss schnappt vom unteren Rand zu und treibt das Schiff nach oben. Münzen haben hier einen dunklen Rand mit weißem Ring, damit sie vor dem gelben Grund auffallen. Neuer Gegner Hetzer (hält neben dem Schiff mit und schießt quer). Boss Fenris mit Panzerbrecher und Drachenfächer: tritt von unten auf und stürzt immer wieder durchs Feld.
+- [V] Mission 10 Herzwerk: Alles folgt einem Taktschlag, den der Bildrand anzeigt – Wände mit springender Lücke, springende Plattformen, der neue Gegner Zahnling. Spiegel, Sonnensturm, Grenze, Verfolger und Biss kehren wieder. Boss Kronos, ein Uhrwerk mit fünf Phasen, mit Sonnenlanze und Plasmasturm.
+- [V] Nach dem ersten Sieg über Kronos erscheint ein Rückblick: die zehn besiegten Bosse, Flugzeit, Abschüsse, Flüge und die Lieblingswaffe (am längsten geflogen), dazu ein Hinweis auf den Endlosmodus. Danach geht das Spiel weiter: Besitz bleibt, alle Missionen sind wiederholbar, der Rückblick ist über die Kampagne wieder zu öffnen. Bei älteren Spielständen zählen Zeit und Abschüsse erst ab dieser Fassung; das steht dort.
 - [A] Ein guter Spieler schafft eine Mission im ersten Versuch, ein schwacher braucht zwei bis drei Versuche. Verbesserungen sind deshalb substanziell oder droppen oft. Mission 2 darf auch einem guten Spieler im ersten Versuch misslingen (in Arbeit).
 - [A] Mission 1 ist etwas schwieriger als in der ersten Fassung. Gebaut: mehr und stärkere Gegner, darunter Panzer, und Schaden ×1,05.
 - [A] Der Skill soll nicht ständig nötig sein. Manche Gegner fallen mit einem einzigen Schuss.
