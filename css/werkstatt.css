@@ -52,7 +52,7 @@
 .n-i canvas { width: 26px; height: 26px; }
 .node .wb-r { display: block; width: 86%; margin-top: 4px; height: 5px; } .node .wb-r small { display: none; } .node .wb-b { height: 5px; transform: none; -webkit-mask: none; mask: none; border-radius: 3px; }
 .node:active { border-color: var(--tint); } .node:active .n-i { transform: scale(.92); }
-.node:disabled { cursor: default; } .node:disabled > * { opacity: .55; } .node.max .n-i { box-shadow: 0 0 18px -1px var(--tint); }
+.node > .n-w { margin-top: 1px; font-size: 11px; color: var(--c-warn); } .node:disabled { cursor: default; } .node:disabled > * { opacity: .55; } .node:disabled > small { opacity: 1; } .node.max .n-i { box-shadow: 0 0 18px -1px var(--tint); }
 
 /* ----- Blätter ----- */
 .dock .detail .btns.top { display: flex; gap: 8px; margin: 10px -34px 0 0; } .detail .btns.top .btn { flex: 1 1 0; min-height: 48px; font-size: 15px; }

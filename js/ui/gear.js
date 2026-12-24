@@ -169,6 +169,7 @@
   };
   /* Ausbauknopf „Kühler" im Blatt einer Waffe oder leeren Fassung: einbauen (Lager vor Kauf) bzw. aufwerten. i = Fassung
      (−1 = die Waffe liegt im Lager), k = Waffe für die Vorschau am Hitzebalken */
+  function kauf(c) { return SP.shopOpen() ? { ok: !broke(c), why: broke(c) ? 'credits' : '', price: c } : { ok: false, why: 'closed', price: c }; }
   G.wcoolNode = function (i, k) {
     const o = { tint: 'var(--c-cool)', icon: '<canvas class="gicon" data-g="wcool" data-c="#7fe8ff" width="96" height="96"></canvas>', name: 'Kühler', act: 'gearUp', arg: '', q: { ok: false }, zeigt: 'hitze', say: 'Waffenkühler' };
     if (!SP.fitThere(SP.save.ship, 'wcool', i)) { o.note = i < 0 ? 'erst einbauen' : 'kein Platz'; return H.node(o); }
@@ -177,9 +178,9 @@
     if (p) {
       o.fill = p.lvl / SP.EQ_MAX_LVL; o.say = 'Waffenkühler, Stufe ' + p.lvl + ' von ' + SP.EQ_MAX_LVL; neu = p.lvl + 1;
       if (p.lvl >= SP.EQ_MAX_LVL) o.q = { ok: false, why: 'max' };
-      else { const c = SP.itemUpCost(p.id, p.lvl); o.arg = in_ + '|' + i; o.q = { ok: !broke(c), price: c }; }
+      else { const c = SP.itemUpCost(p.id, p.lvl); o.arg = in_ + '|' + i; o.q = kauf(c); }
     } else if (own) { neu = SP.parseGear(own).lvl; o.act = 'gearFit'; o.arg = own + '|' + i; o.q = { ok: true, price: 0 }; }
-    else { const c = SP.itemPrice('wkuehler'); o.act = 'gearBuy'; o.arg = 'wkuehler|' + i; o.q = { ok: !broke(c), price: c }; }
+    else { const c = SP.itemPrice('wkuehler'); o.act = 'gearBuy'; o.arg = 'wkuehler|' + i; o.q = kauf(c); }
     if (k && o.q.why !== 'max') { o.ist = H.fuell(k, i); o.vor = H.fuell(k, i, neu); }
     return H.node(o);
   };

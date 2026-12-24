@@ -123,7 +123,7 @@
     const lvl = level(), k = SP.key(id, lvl), q = SP.labQuote(S.a, S.b, lvl, S.auch), f = H.fuell(k, -1), text = '<span class="wbars kurz">' + [['Wucht', 'wucht'], ['Tempo', 'tempo'], ['Hitze', 'hitze']].map(function (x) { return H.bar(x[0], f[x[1]], x[1]); }).join('') + '</span>' + buildText(id, lvl, q), min = S.a === S.b ? 2 : 1;
     return { out: outBox('known', k, SP.MODULES[id].name), cls: 'bau', msg: S.neu === id ? '<span class="b-neu">' + H.peek(k) + '<span class="grow"><b class="ok">Neu entdeckt</b><br>' + text + '</span></span>' : text,
       acts: btn('benchLvl', '-1', '−', 'b-step', lvl <= min) + '<span class="b-plv">Stufe <b>' + lvl + '</b></span>' + btn('benchLvl', '1', '+', 'b-step', lvl >= SP.WEAPON_MAX_LVL) +
-        btn('benchGo', '', q.why === 'stage' ? 'Bis Stufe ' + SP.dealerCap() : q.why === 'stock' ? 'Ausverkauft' : q.why === 'locked' ? 'Noch gesperrt' : 'Bauen' + (q.price ? ' ' + cr(q.price) : ''), 'pri', !q.ok) };
+        btn('benchGo', '', q.why === 'stage' ? 'Bis Stufe ' + SP.dealerCap() : q.why === 'stock' ? 'Ausverkauft' : q.why === 'locked' ? 'Noch gesperrt' : q.why === 'closed' ? 'Händler zu' : 'Bauen' + (q.price ? ' ' + cr(q.price) : ''), 'pri', !q.ok) };
   }
   /* Zutaten verschiedener Stufe im Lager: je möglicher Stufe eine Zeile mit Verbrauch und Preis */
   function mixText(q, id) {
@@ -186,7 +186,7 @@
   /* Preisangabe auf der Kachel: „◈ 2 400", „aus dem Lager" (nichts zu kaufen); gemischt „◈ 1 200" mit der Marke „+ Lager"
      (in einer Zeile passt das am Handy nicht auf die Kachel) */
   function tag(q, id) {
-    if (!q.ok && q.why !== 'credits') return q.why === 'locked' ? 'ab Mission ' + opens(id).n : q.why === 'stage' ? 'bis Stufe ' + SP.dealerCap() : q.why === 'stock' ? 'ausverkauft' : 'geht nicht';
+    if (!q.ok && q.why !== 'credits') return q.why === 'locked' ? 'ab Mission ' + opens(id).n : H.warum(q);
     return q.price === 0 ? 'aus dem Lager' : cr(q.price);
   }
   /* Ab welcher Mission der Händler alle Basiswaffen eines Rezepts führt (Mission n = n-1 geschafft) und welche zuletzt kommt:
@@ -207,7 +207,7 @@
   };
   function whyText(q, id) {
     return q.ok ? '' : q.why === 'credits' ? 'Dafür fehlen ' + cr(q.price - SP.save.credits) + '.' : q.why === 'locked' ? (id ? plain(SP.MODULES[opens(id).id].name) + ' gibt es beim Händler ab Mission ' + opens(id).n + '.' : 'Eine Basiswaffe dafür gibt es beim Händler noch nicht.') :
-      q.why === 'closed' ? 'Kein Händler erreichbar – das Lager allein reicht nicht.' : B.dealerText(q.why) ? B.dealerText(q.why) + '.' : q.why === 'max' ? 'Höchste Stufe erreicht.' : 'Das geht gerade nicht.';
+      q.why === 'closed' ? 'Dafür reicht dein Lager nicht.' : B.dealerText(q.why) ? B.dealerText(q.why) + '.' : q.why === 'max' ? 'Höchste Stufe erreicht.' : 'Das geht gerade nicht.';
   }
   /* Was ein Angebot verbraucht und kauft, als Satz. */
   B.quoteText = function (q, id) {
