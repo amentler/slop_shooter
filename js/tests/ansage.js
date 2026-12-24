@@ -47,6 +47,7 @@
         if (b.kind === 'glut' && b.t > SP.TERRAIN.glut.warn) L.push({ k: 'g', q: b, x: b.x, y: b.y, r: b.r + 3 });
         if (b.kind === 'biss') { if (!seen.has(b)) { seen.add(b); kurz('biss', b.warn); } if (b.t >= b.warn && b.t < b.warn + SP.TERRAIN.biss.dur) L.push({ k: 'z', q: b, y: b.y, a: t - b.t }); }
         if (b.kind === 'sturm') { if (!seen.has(b)) { seen.add(b); kurz('sturm', b.warn); } if (b.t >= b.warn && !b.dead) L.push({ k: 's', q: b, s: b.schild.map(function (s) { return [s.x, s.w / 2]; }), a: t - b.t }); }
+        if (b.kind === 'tank') { b.l.forEach(function (g) { if (!g.dead && !g.zu) sieh(g); }); b.knall.forEach(function (q) { if (q.t < 1.5 / HZ) L.push({ k: 'g', q: q, x: q.x, y: q.y, r: SP.MECH.tank.radius, a: geb.get(q.e) }); }); }   // der Kreis ist zu sehen, seit der Tank im Bild ist
         if (b.kind === 'spur') sieh(b);
         if (b.kind === 'spur' && !seen.has(b)) { seen.add(b); kurz('spur', b.warn); }
       });
@@ -139,6 +140,7 @@
     [0.05, 0.95].forEach(function (x) { fall('Verfolger am Rand', 8, function (sys) { sys.spur(26 + x * 348, 'drone'); }, 4); });
     SP.LEVELS.forEach(function (L, i) { SP.stagesOf(L).forEach(function (s) { (s.terrain || []).forEach(function (d) { if (d.kind === 'sturm') fall('Sturm', i, function () { SP.game.TER.sturm.start(d); }, 4); }); }); });
     fall('Mauer', 2, function (sys) { sys.baustein({ kind: 'mauer', stufe: 1 }); }, 19); fall('Mauer', 8, function (sys) { sys.baustein({ kind: 'mauer', stufe: 2 }); }, 22);
+    fall('Tank', 2, function (sys) { sys.baustein({ kind: 'tank', stufe: 1, x: 0.5, liste: [[0, 0.5]] }); }, 16); fall('Tank', 9, function (sys) { sys.baustein({ kind: 'tank', stufe: 2, x: 0.5 }); }, 18);
     let zu2 = [], n2 = 0; const min2 = {}, stumm = {};
     faelle.forEach(function (o, k) {
       const gel = / (Sturm|Biss)/.test(o.name); let m = 0;
