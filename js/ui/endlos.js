@@ -140,7 +140,7 @@
         '<div class="inv">' + list.map(function (x) {
           const p = SP.parseKey(x.key), d = SP.MODULES[p.id], ab = minus(x), tiefer = stufe(x.als) < p.lvl, on = x.key === wunsch;
           return '<button class="tile' + (on ? ' sel' : '') + '" style="--tint:' + esc(d.color) + ';--l:' + p.lvl + '" data-act="endlosWunsch" data-arg="' + esc(x.key) + '" aria-pressed="' + on + '" title="' + esc(waffe(x.key) + (ab ? ', kommt ' + ab + ' an' : '')) + '">' +
-            '<canvas class="wicon" data-k="' + esc(x.key) + '" width="96" height="96"></canvas><span class="t-lv' + (p.lvl > 1 ? '' : ' eins') + '">' + p.lvl + '</span>' + H.tname(d.name) +
+            '<canvas class="wicon" data-k="' + esc(x.key) + '" width="96" height="96"></canvas><span class="t-lv' + (p.lvl > 1 || p.v ? '' : ' eins') + '">' + H.stufe(p) + '</span>' + H.tname(d.name) +
             '<span class="t-up">' + UI.dock.upBadge(p) + '</span><span class="t-price el-stufe' + (ab ? ' tief' : '') + '">' + (tiefer ? 'wird Stufe ' + stufe(x.als) : ab ? 'ohne' + SP.vName(p.v) : 'Stufe ' + p.lvl) + '</span></button>';
         }).join('') + '</div><p class="el-gewaehlt' + (w && minus(w) ? ' warn' : '') + '" role="status">' +
         (!w ? 'Noch nichts gewählt.' : esc(waffe(w.key)) + ' kommt ' + (minus(w) || 'unverändert') + ' an.') + '</p></div>' : '');
