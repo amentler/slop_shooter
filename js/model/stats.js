@@ -142,6 +142,7 @@
     if (w.charge) w.heatShot = Math.min(w.heatShot, SP.HEAT_LADUNG / (w.count * w.salvo));   // eine Ladung allein überhitzt nie, sonst bräche sie mitten im Schuss ab
     w.heat = w.heatShot * w.rate * w.count * w.salvo;
     w.dps = w.dmg * w.rate * w.count * w.salvo * (1 + w.crit);
+    w.wild = SP.wildFuer(w);   // ab Stufe 7 (js/model/wild.js)
     return w;
   };
 

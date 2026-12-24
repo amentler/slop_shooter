@@ -149,7 +149,7 @@
       };
       return open(d.color, ' waffe') + '<div class="w-top">' + H.peek(k) + '<div class="grow"><h3>' + d.name + (p.lvl > 1 ? ' <span class="lv">Stufe ' + p.lvl + '</span>' : '') + (n > 1 ? ' <span class="cnt">×' + n + '</span>' : '') + '</h3>' + H.bars(k, sitz) + '</div></div>' +
         UI.fit.undoRow(selSlot) +
-        '<div class="nodes">' + H.node({ ecke: H.folgeEcke({ slot: qr.key ? sitz : -1, k: qr.key }), act: 'raiseW', arg: k, tint: 'var(--c-ok)', icon: '▲', name: p.lvl < SP.WEAPON_MAX_LVL ? 'Stufe ' + (p.lvl + 1) : 'Stufe', fill: p.lvl / SP.WEAPON_MAX_LVL, q: qr, ist: ist, vor: qr.key ? H.fuell(qr.key, sitz) : null, zeigt: 'wucht' }) + upNode('rate') + upNode('crit') + UI.gear.wcoolNode(sitz, k) + '</div>' + H.gewinn(k) +
+        '<div class="nodes">' + H.node({ ecke: H.folgeEcke({ slot: qr.key ? sitz : -1, k: qr.key }), act: 'raiseW', arg: k, tint: 'var(--c-ok)', icon: '▲', name: p.lvl < SP.WEAPON_MAX_LVL ? 'Stufe ' + (p.lvl + 1) : 'Stufe', fill: p.lvl / SP.WEAPON_MAX_LVL, q: qr, ist: ist, vor: qr.key ? H.fuell(qr.key, sitz) : null, zeigt: 'wucht' }) + upNode('rate') + upNode('crit') + UI.gear.wcoolNode(sitz, k) + '</div>' + H.gewinn(k) + H.wild(k) +
         (selSlot < 0 && free > 0 ? H.folgeZeile({ slot: SP.fitDefault(k), k: k }) : '') +
         '<div class="btns top' + (p.rate ? ' mit-dr' : '') + '">' + drossel(k, p) + (selSlot < 0 && free > 0 ? btn('equipW', k, 'Einbauen', 'pri') : '') + btn('combine', k, 'Kombinieren', selSlot < 0 && free > 0 ? '' : 'pri') + '</div>' +
         (selSlot < 0 && SP.spareCount(k) < free ? '<p class="dim small">Auch eingebaut in ' + esc(SP.otherShips(k).join(', ')) + '.</p>' : '') +

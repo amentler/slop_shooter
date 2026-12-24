@@ -48,7 +48,7 @@
   function kill(e) {
     const S = G.S;
     if (e.dead) return;
-    e.dead = true; flushDmg(e);
+    e.dead = true; flushDmg(e); if (e.eisW) sys.zerspringen(e);
     SP.audio.play(e.boss ? 'bossBoom' : e.R >= 18 ? 'boomBig' : 'boom');
     const q = SP.COINS.round, base = (e.brood ? Math.min(SP.COINS.brood, e.def.credits) : e.def.credits) * (e.elite ? SP.ARMS.elite.credits : 1);
     const c = S.test ? 0 : e.boss ? base : Math.max(q, Math.round(base * S.L.creditMul / q) * q);   // Boss: fester Betrag ohne Missionsfaktor; jeder andere Abschuss mindestens eine kleine Münze (im Testgelände nichts)
@@ -257,6 +257,7 @@
     const S = G.S;
     const sp = Math.sqrt(b.vx * b.vx + b.vy * b.vy) || 1;
     let nah = 1;   // Anflug: 1 = weit weg, 0 = am Ziel
+    if (b.rueck) { sys.zurueck(b, dt); return; }
     if (b.wave && b.homing) { b.x -= b.ox || 0; b.y -= b.oy || 0; }   // gelenkt wird die Mittellinie, die Welle liegt darüber
     if (b.homing) {
       let best = null, bd = 1e9;
@@ -265,6 +266,8 @@
         const dx = e.x - b.x, dy = e.y - b.y, d2 = sys.zielRang(e, dx * dx + dy * dy);
         if (d2 < bd) { bd = d2; best = e; }
       }
+      best = sys.schwarm(b, best, dt);
+      if (best === false) { b.ox = b.oy = 0; return; }   // kreist ums Schiff
       if (best) {
         const cur = Math.atan2(b.vy, b.vx);
         let da = Math.atan2(best.y - b.y, best.x - b.x) - cur;
@@ -308,7 +311,7 @@
         damage(e, d, false);
         if (w.ring && !j) sys.ringWave(w, x, y, d, e);
         if (w.burn && !e.dead) { e.burn = Math.max(e.burn, w.burn); e.burnT = 3; }
-        if (w.frost || w.hold || (w.chain && !j)) sys.strike({ frost: w.frost, hold: w.hold, chain: j ? 0 : w.chain, color: w.color }, e, d);   // der Funke springt nur vom ersten Ziel
+        if (w.frost || w.hold || (w.chain && !j)) sys.strike({ frost: w.frost, hold: w.hold, chain: j ? 0 : w.chain, color: w.color, w: w }, e, d);   // der Funke springt nur vom ersten Ziel
         if (j < 5) FX.hit({ x: x, y: y, vx: dx * 600, vy: dy * 600, r: 3, form: 'bullet', color: w.color, c2: w.c2, c3: w.c3 }, e, false, d);
       });
       railTrail(ox, oy, a, len, w, load, false, i);
@@ -374,7 +377,10 @@
   function chargeStep(dt, boost, w, over) {
     if (w.fireT > 0) { w.fireT -= dt * boost; if (w.fireT <= 0) { w.fireT = 0; w.ready = true; SP.audio.play('skillReady'); } }
     else w.ready = true;
-    if (w.ready && (w.trig || ((sys.auto() || w.co) && enemyInView()))) fireCharge(w, over);
+    if (w.ready && (w.sogT > 0 || w.trig || ((sys.auto() || w.co) && enemyInView()))) {
+      if (!sys.wildHat(w, 'lade')) fireCharge(w, over);
+      else if (sys.sog(w, dt)) { w.sogT = 0; fireCharge(w, over); w.fireT = Math.max(0.05, w.fireT - w.sogD); }
+    }
     w.trig = false;
     if (w.salvoN > 0) { w.salvoT -= dt; while (w.salvoN > 0 && w.salvoT <= 0) { shoot(w); w.salvoN--; w.salvoT += SP.TRAITS.base.lader.gap; } }
     if (w.burstT > 0) {
@@ -397,6 +403,7 @@
       const q = S.blasts[i];
       if (S.t < q.t) continue;
       S.blasts.splice(i, 1);
+      if (q.glied) { sys.glied(q); continue; }   // Kettenreaktion ab Stufe 7 (js/game/wild.js)
       if (!q.still) { FX.boom(q.x, q.y, q.color, 3, 22); SP.audio.play('boom'); }
       for (const o of S.enemies) {
         if (o.dead || o.y < -o.r) continue;
@@ -416,6 +423,7 @@
   function hitEnemy(b, e) {
     const S = G.S;
     let d = b.dmg, crit = false;
+    if (b.rueck && e.boss) d *= SP.WILD.boss;
     if (!b.nocrit && SP.rng() < (b.crit === undefined ? S.crit : b.crit)) { d *= 2; crit = true; }
     damage(e, d, crit);
     SP.audio.play('hit');
@@ -425,8 +433,9 @@
       if (show) FX.blast(b.x, b.y, b.explode, b);
       for (const o of S.enemies) {
         if (o === e || o.dead || o.y < -o.r) continue;
-        if (sys.near(o, b.x, b.y, b.explode)) damage(o, d * 0.5, false);
+        if (sys.near(o, b.x, b.y, b.explode)) { damage(o, d * 0.5, false); if (o.dead) sys.nachknall(b.w, o, d * 0.5, 1); }
       }
+      if (e.dead) sys.nachknall(b.w, e, d * 0.5, 1);
     }
     if (b.chain && b.form === 'flame') {   // Flammen treffen im Dauerlauf: der Funke springt im selben Takt wie beim Strahl
       if (b.w && S.t >= (b.w.funkT || 0)) { b.w.funkT = S.t + SP.ZUSTAND.kette.takt; sys.strike(b, e, d * 3); }
@@ -459,7 +468,7 @@
       for (const h of hits) {
         dot(h.e, dps * zeit); traf = true;
         if (w.burn && !h.e.dead) { h.e.burn = Math.max(h.e.burn, w.burn); h.e.burnT = 3; }
-        if (w.frost) sys.chill(h.e, w.frost * dt);
+        if (w.frost) sys.chill(h.e, w.frost * dt, w);
         if (!first) first = h;
         FX.beamTouch(h.e, bx + dx * h.d, oy + dy * h.d, dx, dy, w, dt, S.t);
         cnt++;
@@ -649,6 +658,7 @@
       if (b.homing || b.wave) steerShot(b, dt);
       b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
       if (b.form === 'flame') { b.vx *= 1 - SP.FLAMME_BREMSE * dt; b.vy *= 1 - SP.FLAMME_BREMSE * dt; FX.flameShot(b, dt); }
+      if (b.wave) sys.umkehren(b);
       if (b.life <= 0 || b.y < -30 || b.y > V.H + 30 || b.x < -30 || b.x > W + 30) { b.dead = true; continue; }
       let weit = 0, bx = b.x, by = b.y;   // Flammen suchen nur dreißigmal je Sekunde nach Treffern, dafür um die Mitte der seither geflogenen Strecke
       if (b.form === 'flame' && b.w) { b.sucht = (b.sucht || 0) + dt; if (b.sucht < 0.0333) { if (sys.pbTerrain(b, dt)) b.dead = true; continue; } const q = b.sucht * 0.5; bx -= b.vx * q; by -= b.vy * q; weit = Math.sqrt(b.vx * b.vx + b.vy * b.vy) * q * 0.3; b.sucht = 0; }
@@ -657,8 +667,8 @@
         if (e.dead || e.y < -e.r) continue;
         if (!sys.near(e, bx, by, br + slack(e))) continue;
         if (b.hit && b.hit.indexOf(e) >= 0) continue;
-        hitEnemy(b, e);
-        if (b.pierce > 0) { b.pierce--; (b.hit || (b.hit = [])).push(e); }
+        hitEnemy(b, e); sys.splittern(b, e);
+        if (b.pierce > 0) { b.pierce--; sys.wachsen(b); (b.hit || (b.hit = [])).push(e); }
         else { b.dead = true; break; }
       }
       if (!b.dead && sys.pbTerrain(b, dt)) b.dead = true;
