@@ -65,6 +65,7 @@
       if (!S.over) { S.over = 'win'; S.overT = 2.6; S.banner = { txt: 'MISSION ERFÜLLT', life: 2.6 }; }
     } else {
       FX.kill(e);
+      if (e.guard) sys.guardKill();
       if (e.def.split) sys.splitEnemy(e);
       S.shake = Math.max(S.shake, 2);
     }
@@ -115,7 +116,7 @@
       const pts = function () { return SP.save.ships[S.shipId].attrs[d.attr]; }, was = pts();
       r = SP.act.collectAttr(S.shipId, d.attr); n = pts() - was; name = name.replace(/ [+−]$/, '');
     } else if (type === 'wing') r = SP.act.collectWing();
-    if (r.ok) { const f = S.found[name] || (S.found[name] = { name: name, n: 0, pts: !!(d && d.attr) }); f.n += n; }
+    if (r.ok) { const f = S.found[name] || (S.found[name] = { name: name, n: 0, pts: !!(d && d.attr), key: r.key, type: type }); f.n += n; }
     return r;
   }
   function weaponLabel(w) { return SP.MODULES[w.id].name.replace(/\u00AD/g, '') + (w.lvl > 1 ? ' ' + w.lvl : ''); }   // ohne weiche Trennzeichen: Text auf der Leinwand und in Listen

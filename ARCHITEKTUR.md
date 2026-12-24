@@ -276,7 +276,7 @@ Die Kürzel W1–W7 sind in drei Konzepten vergeben. Ab sofort gelten in Aufträ
 | G1 … G6 | `GEGNER.md` | Formationen · Typen · Klette · Zwischengegner I · Zwischengegner II · Missionen 1–6 | offen |
 | S1 … S3 | `SCHIFFE.md` | Daten und Skills · Silhouetten · Hangar | offen |
 | M7–M10 | Leveldesign | Missionen 7 bis 10 | Entwurf fehlt |
-| ETAPPEN | `SPIELDEFINITION.md` 4 | Missionen in Etappen | Entscheidungen offen, Konzept fehlt |
+| ETAPPEN | `SPIELDEFINITION.md` 4, `MISSIONEN.md` 2.1 | Missionen in Etappen | gebaut: `js/model/run.js`, `js/game/stages.js`, `js/ui/station.js` |
 | VFX-1 … VFX-10 | `VFX.md` Aufgaben 1–10 | | 1, 2 erledigt |
 | UI-A4, UI-A6 | `UIUX.md` | HUD-Rest · Bedienelemente, Lesbarkeit. A1–A3 und A5 sind durch DOCK-1/3/5/7 und S3 ersetzt (`WERKSTATT.md` 7.3). | offen |
 | U1 … U7 | diese Datei, 3.2 | Umbauten für Parallelarbeit | offen |
