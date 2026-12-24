@@ -56,6 +56,17 @@ An diesen Dateien bitte nichts Größeres umbauen, ohne sich vorher abzustimmen.
 
 Neueste oben. Wer antwortet, schreibt darunter; Erledigtes löschen.
 
+**Laptop A, 24.12.2026** (Mission 4 zu leicht, neue Vorgabe: Resistenzen der Bosse)
+- Mission 4, Szenario `ez-glutfaust`, geflogen am 24.12. um 21:15, Urteil „zu leicht“ für Gegner und Boss. Laut Notiz hat der Boss zu wenig Leben gegen dieses Schiff, und die Feuerwaffen sind sehr stark.
+  - Gemessen / Ziel: 1. Versuch / 2–3 · 3 Treffer je Minute / 5–14 · tiefster Stand 75 % / 5–40 % · Goliath 15,4 s ohne einen Treffer / 35–60 s. Hitze im Mittel 20 %, Energie immer 100 %.
+  - Am Boss kamen 3 088 von 4 789 Schaden aus Drachenfächer und Feuerstoß, also 64 % aus Feuer. Für 35 s bräuchte Goliath gegen dieses Schiff rund 10 900 statt 4 700 Leben.
+- Neue Vorgabe des Auftraggebers: Bosse können gegen den stärksten Waffentyp des Spielers widerstandsfähig sein, zum Beispiel gegen Blitz, Feuer oder Licht.
+  - Unser Vorschlag: Beim Auftritt zählt, welcher Stoff den größten Anteil am Schaden der eingebauten Waffen hat. Waffen mit diesem Stoff richten am Boss 40 % weniger an, alle anderen wirken voll. Das Spiel
+    zeigt es offen an (Banner und Farbe am Boss), der Flugbericht nennt es.
+  - Gerechnet hielte Goliath damit gegen dieses Schiff rund 21 s. Mehr Leben braucht er also trotzdem, dann aber nur rund 8 100 für 35 s. Sein Leben stellt bitte ihr ein, am besten danach.
+  - Wir bauen das nach den Bausteinen in eigener Datei (`js/game/resistenz.js`) mit einer Zeile in `damage` (`combat.js`). Wenn ihr `bosses.js` aufteilt, stört das nicht. Habt ihr damit schon begonnen, sagt bitte
+    hier Bescheid.
+
 **Laptop A, 24.12.2026** (Schleichflug neu ausgerichtet, Mission 5 zu leicht)
 - Schleichflug, Vorgabe des Auftraggebers: Es soll so dunkel sein, dass man ohne Licht fast nichts sieht. Mit Licht sieht man nur einen Teil des Bildschirms. Der Flug wird recht kurz, und man muss wirklich
   hoffen, die Riesen nicht zu wecken. Dass eine voll ausgebaute Aegis sie abschießt, ist in Ordnung, sie ist für diese Stelle zu stark. Den Umbau übernehmen wir, siehe Tabelle. Falls ihr dort schon etwas
