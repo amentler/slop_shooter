@@ -90,6 +90,13 @@
       return werte(v.schiff, L(v.waffen));
     } catch (e) { return null; } finally { if (alt) SP.save.ships[v.schiff] = alt; else delete SP.save.ships[v.schiff]; }
   }
+  /* Fassungen vom 24.12.2026 hatten einen Fehler: War das erste Bild 0 ms lang, schossen Geschosswaffen den ganzen Flug nicht. Solche Flüge
+     melden keine Hitze und einen immer vollen Speicher. Das kann auch ein schwach bewaffnetes Startschiff, deshalb zählt zusätzlich, dass kaum
+     ein erschienener Gegner fiel (unter einem Fünftel) und der Boss fast unversehrt blieb. */
+  const ausfall = function (v) {
+    const h = L(v.heiss), e = L(v.energie), da = +L(v.welle)[0] || 0, b = L(v.boss);
+    return v.aus !== 'sieg' && v.aus !== 'etappe' && h[0] === 0 && h[1] === 0 && e[0] === 0 && e[1] === 0 && e[2] === 100 && (+v.kills || 0) < Math.max(1, da * 0.2) && !(b.length && b[2] < 90);
+  };
   const proMin = function (n, t) { return t > 0 ? n * 60 / t : 0; };
   function tabelle(kopfz, zeilen) {
     const b = kopfz.map(function (k, i) { return Math.max.apply(null, [k.length].concat(zeilen.map(function (r) { return String(r[i]).length; }))); });
@@ -100,13 +107,15 @@
     kopf('Verlauf (ältester zuerst)');
     tabelle(['Nr', 'Mission.Etappe', 'Ausgang', 'Zeit', 'Schiff', 'Geld vorher > nachher', 'Schaden/s mit Hitze', 'überhitzt', 'Energie <30 %', 'leer', 'Treffer/min', 'Verlust/min'], l.map(function (v, i) {
       const r = werteVersuch(v), S = SP.SHIPS[v.schiff], P = v.pruefstand, g = L(v.geld), h = L(v.heiss), e = L(v.energie);
-      return [i + 1, v.m + '.' + v.e + (v.von > 1 ? '/' + v.von : '') + (P ? ' Prüfstand' : ''), AUS[v.aus] || v.aus, zeit(v.t), S ? S.name : v.schiff, P ? '–' : geld(g[0]) + ' > ' + geld(g[1]), r ? z(r.echt) : '–',
+      return [i + 1, v.m + '.' + v.e + (v.von > 1 ? '/' + v.von : '') + (P ? ' Prüfstand' : ''), ausfall(v) ? 'UNGÜLTIG' : AUS[v.aus] || v.aus, zeit(v.t), S ? S.name : v.schiff, P ? '–' : geld(g[0]) + ' > ' + geld(g[1]), r ? z(r.echt) : '–',
         pct(h[0], v.t) + ' (' + (h[1] || 0) + '×)', pct(e[0], v.t), pct(e[1], v.t), z(proMin(v.treffer, v.t), 1), z(proMin((+v.huelle || 0) + (+v.schild || 0), v.t)) + (r ? ' (' + pct(proMin((+v.huelle || 0) + (+v.schild || 0), v.t), r.st.hull + r.st.shield) + ')' : '')];
     }));
     zeile('Verlust = Hülle und Schild zusammen, in Klammern gemessen an Hülle + Schild des Schiffs.');
 
+    const nichts = l.filter(ausfall).length; if (nichts) zeile('UNGÜLTIG = Schussausfall durch einen behobenen Fehler (nicht mitgerechnet): ' + satz(nichts, 'Flug', 'Flüge') + '.');
+
     kopf('Je Mission (ohne Prüfstand)');
-    const M = {}; l.forEach(function (v) { if (v.pruefstand) return; const m = M[v.m] || (M[v.m] = { n: 0, sieg: 0, etappe: 0, verloren: 0, abbruch: 0, t: 0, h: 0, e: 0, wer: {} }); m.n++; if (v.aus in m) m[v.aus]++; m.t += +v.t || 0; m.h += +L(v.heiss)[0] || 0; m.e += +L(v.energie)[1] || 0;
+    const M = {}; l.forEach(function (v) { if (v.pruefstand || ausfall(v)) return; const m = M[v.m] || (M[v.m] = { n: 0, sieg: 0, etappe: 0, verloren: 0, abbruch: 0, t: 0, h: 0, e: 0, wer: {} }); m.n++; if (v.aus in m) m[v.aus]++; m.t += +v.t || 0; m.h += +L(v.heiss)[0] || 0; m.e += +L(v.energie)[1] || 0;
       if (v.aus === 'verloren' && v.durch) m.wer[v.durch] = (m.wer[v.durch] || 0) + 1; });
     tabelle(['Mission', 'Flüge', 'Siege', 'Etappen', 'verloren', 'Abbrüche', 'Zeit', 'überhitzt', 'Energie leer', 'gescheitert an'], Object.keys(M).sort(function (a, b) { return a - b; }).map(function (k) {
       const m = M[k]; return [mission(+k), m.n, m.sieg, m.etappe, m.verloren, m.abbruch, zeit(m.t), pct(m.h, m.t), pct(m.e, m.t), Object.keys(m.wer).sort(function (a, b) { return m.wer[b] - m.wer[a]; }).map(function (w) { return w + (m.wer[w] > 1 ? ' ' + m.wer[w] + '×' : ''); }).join(', ') || '–'];
@@ -115,7 +124,7 @@
     kopf('Versuche einzeln');
     l.forEach(function (v, i) {
       const r = werteVersuch(v), b = v.boss, wo = v.aus === 'verloren' || v.aus === 'abbruch' ? (b && b[2] > 0 ? ' bei ' + b[0] : ' in den Wellen' + (L(v.welle)[1] ? ' (' + pct(v.welle[0], v.welle[1]) + ' der Gegner erschienen)' : '')) + ' nach ' + zeit(v.t) : ' in ' + zeit(v.t);
-      zeile((i + 1) + '. ' + (v.pruefstand ? 'PRÜFSTAND' + (v.direkt ? ' (direkt zum Boss)' : '') + ' ' : '') + 'Mission ' + mission(v.m) + ', Etappe ' + v.e + ' von ' + v.von + ': ' + (AUS[v.aus] || v.aus) + wo + (v.durch ? ', letzter Treffer: ' + v.durch : '') + ', ' + satz(+v.kills || 0, 'Abschuss', 'Abschüsse') + (v.spiel ? '  [Spiel vom ' + v.spiel + ']' : ''));
+      zeile((i + 1) + '. ' + (ausfall(v) ? 'UNGÜLTIG (Schussausfall) ' : '') + (v.pruefstand ? 'PRÜFSTAND' + (v.direkt ? ' (direkt zum Boss)' : '') + ' ' : '') + 'Mission ' + mission(v.m) + ', Etappe ' + v.e + ' von ' + v.von + ': ' + (AUS[v.aus] || v.aus) + wo + (v.durch ? ', letzter Treffer: ' + v.durch : '') + ', ' + satz(+v.kills || 0, 'Abschuss', 'Abschüsse') + (v.spiel ? '  [Spiel vom ' + v.spiel + ']' : ''));
       if (b) zeile('   ' + (v.e < v.von ? 'Wächter ' : 'Boss ') + b[0] + ': ' + zeit(b[1]) + (b[2] > 0 ? ', hatte noch ' + b[2] + ' % Leben' : ', besiegt'));
       const aus = JSON.stringify([v.schiff, v.waffen, v.kuehler, v.stufen, v.geraete]);
       if (letzte.aus !== aus) {

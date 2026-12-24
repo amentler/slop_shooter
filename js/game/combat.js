@@ -548,7 +548,23 @@
     S.smallT -= dt;
     if (S.smallT < -SP.SMALL_DROP.after && !S.over && !S.test) dropSmall(rand(40, W - 40), -20);
   }
+  /* Rettungsnetz: Ein Wert, der keine endliche Zahl ist, steckt sonst alle folgenden an und bliebe bis zum Ende des Flugs. Ein solcher
+     Wert ist immer ein Fehler im Spiel; S.geheilt zählt die Fälle, die Prüfungen verlangen 0. */
+  const RUHE = { heat: 0, kuehl: 0, pf: 1, vx: 0, vy: 0, bank: 0, sDelay: 0, cd: 0, skillT: 0, inv: 0, hitT: 0 };
+  function heile() {
+    const S = G.S, p = S.p; let summe = p.energy + p.hull + p.shield + p.x + p.y + p.tx + p.ty;
+    for (const k in RUHE) summe += p[k];
+    for (const w of S.weapons) summe += w.fireT;
+    if (isFinite(summe)) return;
+    const soll = Object.assign({ energy: S.st.energyCap, hull: S.st.hull, shield: S.maxShield, x: W / 2, y: V.H - V.bot - 82 }, RUHE);
+    for (const k in soll) if (!isFinite(p[k])) p[k] = soll[k];
+    if (!isFinite(p.tx + p.ty)) { p.tx = p.x; p.ty = p.y; }
+    for (const w of S.weapons) if (!isFinite(w.fireT)) w.fireT = w.charge ? 1 / w.rate : 0;
+    for (const e of S.enemies) if (!isFinite(e.hp)) e.hp = e.maxhp;   // Dauerstrahlen rechnen ihren Schaden mit p.pf
+    S.geheilt = (S.geheilt || 0) + 1;
+  }
   function updatePlayer(dt) {
+    heile();
     const S = G.S, p = S.p, st = S.st, keys = sys.keys;
     /* Spieler */
     if (!p.dead) {
@@ -626,7 +642,7 @@
 
       /* Hitze: aktive Waffen heizen auf, die Kühlung führt ab; bei 100 ist die Bewaffnung gesperrt. */
       S.beams.length = 0;
-      p.kuehl = Math.min(1, p.heat / (st.cool * (S.kuehl || 1) * dt));   // so viel ihrer Leistung braucht die Kühlung in diesem Bild
+      if (dt > 0) p.kuehl = Math.min(1, p.heat / (st.cool * (S.kuehl || 1) * dt));   // so viel ihrer Leistung braucht die Kühlung in diesem Bild
       p.heat = Math.max(0, p.heat - st.cool * (S.kuehl || 1) * dt);   // kuehl: Hitze oder Kälte des Umfelds (umfeld.js)
       if (p.overheat && p.heat <= SP.HEAT_RESUME) p.overheat = false;
       if (!S.over && !p.overheat && !(p.stunT > 0) && !(p.flingT > 0)) {   // betäubt oder geschleudert: die Waffen schweigen
