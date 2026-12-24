@@ -264,10 +264,14 @@
 
   /* ---------- Entsperren, Sichtbarkeit ---------- */
   function resume() { const p = E.ctx.resume(); if (p && p.catch) p.catch(noop); }
+  /* Der erste AudioContext öffnet im Browser das Tongerät (150 bis 400 ms am Stück, nicht teilbar). Deshalb entsteht er schon in der
+     ersten Ruhe nach dem Laden, angehalten und stumm; die Berührung baut nur noch die Klangkette und lässt ihn laufen. */
+  let pre = null;
+  function early() { if (!pre && !E && !dead) try { pre = new AC(); } catch (err) { pre = null; } }
   A.unlock = function () {
     if (dead) return false;
     try {
-      if (!E) { E = build(new AC()); syncVol(); if (!timer) timer = setInterval(tick, 60); }
+      if (!E) { E = build(pre || new AC()); pre = null; syncVol(); if (!timer) timer = setInterval(tick, 60); }
       unlocked = true;
       if (E.ctx.state !== 'running' && !hidden) resume();
       return true;
@@ -284,6 +288,7 @@
         else if (unlocked) resume();
       } catch (err) { fail(err); }
     });
+    window.addEventListener('load', function () { setTimeout(function () { if (window.requestIdleCallback) requestIdleCallback(early, { timeout: 1500 }); else early(); }, 60); });
   } catch (err) { /* ohne Ereignisse bleibt es stumm */ }
 
   /* ---------- Schnittstelle ---------- */

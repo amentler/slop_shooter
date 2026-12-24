@@ -30,9 +30,10 @@
     offen: function () { return liste.length; }
   };
   /* Im Menü: Schicht aufbauen (Schattierer übersetzen) und alle Teile vorbereiten, je Leerlauf ein paar Millisekunden. */
+  function gross() { 'ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜ0123456789·'.split('').reverse().forEach(function (z) { liste.unshift(function () { gfx.leucht.schriftBereit('700 24px system-ui, sans-serif', z, 1); }); }); }   // Banner beim Start zuerst
   const spaeter = window.requestIdleCallback ? function (f) { window.requestIdleCallback(f, { timeout: 1500 }); } : function (f) { setTimeout(f, 60); };
   function weiter() { if (!(SP.game && SP.game.S)) V.takt(4); if (liste.length) spaeter(weiter); }
   window.addEventListener('load', function () {
-    setTimeout(function () { spaeter(function () { if (gfx.leucht.webgl() && !(SP.game && SP.game.S)) V.mission({}); spaeter(weiter); }); }, 600);
+    setTimeout(function () { spaeter(function () { if (gfx.leucht.webgl() && !(SP.game && SP.game.S)) { V.mission({}); liste.unshift(function () { SP.shipLoadout(SP.shipStats(SP.save.ship)); }); gross(); } spaeter(weiter); }); }, 600);
   });
 })();

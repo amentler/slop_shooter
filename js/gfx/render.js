@@ -239,18 +239,18 @@
     c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
 
     c.textAlign = 'center';
-    if (S.banner) {
-      const b = S.banner;
+    const b = S.banner, bf = b && '700 ' + (b.px || 24) + 'px system-ui, sans-serif';
+    if (b && gfx.leucht.schriftBereit(bf, b.txt, 5)) {
       c.globalAlpha = Math.min(1, b.life * 2) * (b.warn ? 0.6 + 0.4 * Math.sin(t * 14) : 1);
       c.fillStyle = b.warn ? '#ff5566' : '#bfeaff';
-      c.font = '700 ' + (b.px || 24) + 'px system-ui, sans-serif';
+      c.font = bf;
       c.fillText(b.txt, W / 2, V.H * 0.36);
     }
     c.globalAlpha = 1;
 
     FX.drawFlash(c, cv.width, cv.height);   // Bildblitz
     if (!gfx.leucht.fertig(null, SP.save.bloom) && SP.save.bloom) bloom();
-    gfx.vorrat.takt(1.5);   // Zwischenbilder kommender Gegner vorbereiten (js/gfx/vorrat.js)
+    if (S.t > 0.2) gfx.vorrat.takt(1.5);   // Zwischenbilder kommender Gegner vorbereiten (js/gfx/vorrat.js)
   }
   /* Bloom ohne WebGL-Schicht: Szene in vier Schritten auf 1/16 verkleinern und die drei kleinen Stufen weich additiv zurücklegen (Anteile 0,5 / 0,5 / 0,45).
      Gesammelt wird von der kleinsten zur größeren Stufe; über das ganze Bild geht dadurch nur ein Zug statt drei, und die

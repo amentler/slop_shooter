@@ -444,6 +444,20 @@
     }
     tonK = vk; tonF = vf;
   }
+  /* Große Einblendung (Banner): legt fehlende Zeichen an, höchstens ms Millisekunden lang; false = noch nicht alle da, der Aufrufer
+     lässt den Text dieses Bild aus. Ein ganzes Banner auf einmal kostet am Handy über 100 ms, so kommt es wenige Bilder später. */
+  let bereit = '';
+  L.schriftBereit = function (font, t, ms) {
+    const m = Math.round(V.scale * 100) + font;   // andere Auflösung, andere Zeichenbilder
+    if (!geht || bereit === m + t) return true;
+    const e = performance.now() + ms; let neu = 0;
+    for (const z of new Set(t)) {
+      if (performance.now() > e && neu) return false;
+      const k = m + z; if (!DA[k]) { DA[k] = 1; neu++; L.buchstaben(font, z); }
+    }
+    bereit = m + t; return true;
+  };
+  const DA = {};
   /* Zeichen t in der Schrift font schon jetzt anlegen; rand = Linienbreite der Kontur (js/gfx/vorrat.js) */
   L.buchstaben = function (font, t, rand) {
     if (!geht) return; groesse();
