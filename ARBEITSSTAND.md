@@ -18,7 +18,8 @@ An diesen Dateien bitte nichts Größeres umbauen, ohne sich vorher abzustimmen.
 
 ## Zuletzt dazugekommen
 
-- Kernschmelze als Probe (Prüfstand, Proben): `js/data/kern.js`, `js/game/kern.js`; langer Druck auf einen Waffenknopf schaltet überall alle Waffen stumm oder an (`js/ui/langdruck.js`). `SP.PROBEN` nimmt weitere Proben mit eigenem Schiff auf, z. B. Spiegelbild
+- Spiegelbild als Probe (Prüfstand, Proben): eigenes Schiff gegen seine Kopie, `js/data/spiegelbild.js` und `js/game/spiegelbild.js`. Weitere Proben mit eigenem Schiff kommen in `SP.PROBEN`; mit `sonder: true` fliegt `karte` für sich allein, sonst ergänzt sie die Mission `m` (`SP.karte`)
+- Kernschmelze als Probe (Prüfstand, Proben): `js/data/kern.js`, `js/game/kern.js`; langer Druck auf einen Waffenknopf schaltet überall alle Waffen stumm oder an (`js/ui/langdruck.js`).
 - Gummigeschoss als 14. Basiswaffe mit Kombinationen (`js/game/gummi.js`, Werte `SP.GUMMI` und `SP.TRAITS.gummi` in `js/data/weapons.js`): prallt von Gegnern, Gelände und Rand ab. 1258 Waffen, neuer Fingerabdruck
 - Endlosmodus: Sold 1,5 % und Meilensteine 10 % (12 %) von W(C), fünf Etappen „Von null“ bringen weniger als die Siegprämie der zuletzt geschafften Mission; `steig.schaden` an Mission 1, 4 und 5 angeglichen
 - `tools/shot.ps1`: sechs statt zwei Minuten Frist, der Selbsttest braucht auf einem ausgelasteten Rechner über zwei
