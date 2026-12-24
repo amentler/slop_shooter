@@ -195,6 +195,7 @@ Gebaut für die Missionen 1 bis 6: Mission 1 hat eine Etappe, die Missionen 2 bi
 - [A] Es gibt Gegner, die sich an das Schiff heften und es schwächen. Sie gehen nur durch Hin-und-her-Fliegen wieder ab.
 - [A] Gegner sind 5 % schneller als in der ersten Fassung. Gebaut für alle normalen Gegner, nicht für Bosse, Geschosse und Gelände.
 - [A] In Arbeit: Gegner und ihre Geschosse werden noch etwas schneller, weil das Spiel zu leicht ist.
+- [A] Rückmeldung vom 24.12.2026: Das Spiel ist weiterhin zu leicht. Ein Mitspieler kam mit voll ausgebautem Schiff ohne Niederlage durch die Missionen 7 bis 9. Kugeln und Raketen der Gegner werden etwa 5 % schneller; lenkende Geschosse werden etwas wendiger.
 - [A] Gegner haben Anfälligkeiten gegen bestimmte Stoffe (Abschnitt 8, „Baukasten"). Entworfen in `CRAFTING.md`, Abschnitt 5.
 - [V] Entworfen in `GEGNER.md`: Die 15 Typen sind die elf eigenständigen von heute (Kamikaze, Panzer und Brutschiff überarbeitet) und die vier neuen Klette, Koppler, Elster und Hüter. Mine und Scherbe zählen als Ableger, Meteorit und Geschütz als Gelände.
 - [V] Zwei Vorschläge aus `GEGNER.md` gelten nicht, weil sie Anforderungen widersprechen: Skills werfen Kletten nicht ab, und eine Klette legt einen Wingman nicht nur lahm, sondern zerstört ihn wie jeder andere Gegner.
