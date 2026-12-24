@@ -516,7 +516,7 @@
     const others = SP.BASE_ORDER.filter(function (b) { return b !== 'lader' && M[b].art !== 'roh'; });
     ok('K Superwaffe mit jedem Träger und Formgeber und als dritte Zutat jeder Zweier-Fusion', others.every(function (b) { const id = fo('lader', b); return id && M[id].m.charge && M[id].from.length === 2; }) &&
       Object.keys(M).filter(function (id) { return M[id].from && M[id].from.length === 2 && M[id].from.indexOf('lader') < 0 && !M[id].grund && id !== 'flammenwerfer'; }).every(function (id) { const s3 = fo(id, 'lader'); return s3 && M[s3].m.charge && M[s3].from.length === 3; }) &&
-      fo('lader', 'blase') === 'blase_lader' && fo('lader', 'lader') === null && fo('streu', 'lader') === 'streu_lader' && M.streu_lader.name === 'Nova-Salve' && M.laser_lader.name === 'Laser Cannon' && fo('explosiv', 'lader') === 'blase_flamme_lader' && fo('laser_lader', 'blase') === 'laser_blase_lader');
+      fo('lader', 'blase') === 'blase_lader' && fo('lader', 'lader') === null && fo('streu', 'lader') === 'streu_lader' && M.streu_lader.name === 'Nova Salvo' && M.laser_lader.name === 'Laser Cannon' && fo('explosiv', 'lader') === 'blase_flamme_lader' && fo('laser_lader', 'blase') === 'laser_blase_lader');
     const nova = bwp('streu_lader'), hail = bwp('kanone_lader'), lk = bwp('laser_lader'), fs = bwp('flamme_lader'), ps = bwp('gewehr_lader');
     ok('K Form der Entladung folgt der Waffe: Rundum-Salve, Geschosshagel, Strahl, Feuerstoß, Einzelschuss', nova.count === 24 && nova.arc > 6 && hail.salvo === 12 && hail.count === 1 && lk.form === 'beam' && near(lk.burst, 1) && lk.pierce === 99 &&
       fs.form === 'flame' && fs.salvo === 8 && ps.count === 1 && ps.salvo === 1 && ps.aimR === SP.AIM.radius && ps.pierce >= 4 && bwp('drohne_lader').homing && bwp('welle_lader').wave > 0);
@@ -628,7 +628,7 @@
     ok('M Flug Corsair: Geschosse starten an den Flügeln, am Bug und am Heck; der Heckstand feuert nach hinten mit ×1,5', cs.length === 4 && cs.every(function (x, i) { return near(x.b.x, cp.x + cm[i].x * SP.SIZE.ship) && near(x.b.y, cp.y + cm[i].y * SP.SIZE.ship) && Math.abs(x.a - rad(cm[i].dir)) < 0.15; }) &&
       cs[2].b.vy > 0 && cs[0].b.vy < 0 && cs[1].b.vy < 0 && cs[3].b.vy < 0 && near(cs[2].b.dmg, cs[1].b.dmg * 1.5) && near(cs[0].b.dmg, cs[1].b.dmg));
     ok('M Waffenknöpfe in Platzreihenfolge mit Richtungsmarke: Pfeil nach hinten beim Heckstand', cbtn.length === 4 && [0, 1, 3].every(function (i) { return cbtn[i].querySelector('i.dir').style.getPropertyValue('--a') === '0deg'; }) &&
-      cbtn[2].querySelector('i.dir').style.getPropertyValue('--a') === '180deg' && /nach hinten/.test(cbtn[2].title));
+      cbtn[2].querySelector('i.dir').style.getPropertyValue('--a') === '180deg' && /backward/.test(cbtn[2].title));
     land();
     const heckSnipe = function (ex, ey) {   // Scharfschützengewehr im Heckstand, Gegner relativ zu dessen Mündung
       const D = fleet('corsair', ['blase', 'blase', 'blase', 'gewehr']), w = D.S.weapons[2], p = D.S.p;
@@ -893,13 +893,13 @@
     clear({ 'lader:1': 1, 'blase:1': 1 }, 'aegis'); s.slots[0] = 'blase:1';
     SP.ui.show('werkstatt'); SP.ui.wsDrag('w|lader:1');
     const lu = document.querySelectorAll('.dock-bay .sock.nofit'), lwhy = dq('.dock-bay .dock-why.on');
-    const l11 = lu.length === 2 && [].every.call(lu, function (el) { return el.classList.contains('leicht') && /Leichte Fassung/.test(el.dataset.why); }) && !!lwhy && /keine aufladende Waffe/.test(lwhy.textContent) && document.querySelectorAll('.dock-bay .sock.leicht .tag.l').length === 2;
+    const l11 = lu.length === 2 && [].every.call(lu, function (el) { return el.classList.contains('leicht') && /Light mount/.test(el.dataset.why); }) && !!lwhy && /no charging weapon/.test(lwhy.textContent) && document.querySelectorAll('.dock-bay .sock.leicht .tag.l').length === 2;
     SP.ui.wsDrag('w|blase:1'); const l12 = !dq('.dock-bay .sock.nofit') && !dq('.dock-why.on'); SP.ui.wsDrag('');
     const l13 = tap('.tile[data-act="selW"][data-arg="lader:1"]') && document.querySelectorAll('.dock-bay.arm .sock.nofit').length === 2 && tap('.sock[data-drop="s|4"]') && s.slots[4] === null && tap('.sock[data-drop="s|1"]') && s.slots[1] === 'lader:1';
     ok('M Dock: gesperrte Fassungen beim Ziehen und beim Tipp-Tipp abgedunkelt, mit Grund; Etikett „leicht"', l11 && l12 && l13 && !document.body.classList.contains('dragging'));
     clear({ 'blase:1': 2 }, 'corsair'); s.slots[3] = 'blase:1'; SP.ui.render();
     const lh = dq('.dock-bay .sock.a-heck');
-    ok('M Dock: der Heckstand zeigt „×1,5" und nennt Richtung und Bonus', !!lh && lh.querySelector('.tag.b').textContent === '×1,5' && /feuert nach hinten/.test(lh.getAttribute('aria-label')) && /Schaden ×1,5/.test(lh.getAttribute('aria-label')) &&
+    ok('M Dock: der Heckstand zeigt „×1,5" und nennt Richtung und Bonus', !!lh && lh.querySelector('.tag.b').textContent === '×1.5' && /fires backward/.test(lh.getAttribute('aria-label')) && /damage ×1.5/.test(lh.getAttribute('aria-label')) &&
       lh.textContent.indexOf('DPS ' + Math.round(SP.buildWeapon('blase:1', SP.shipStats('corsair')).dps * 1.5) + ' ') >= 0);
     SP.ui.show('menu');
     /* Alte Spielstände (eine gemeinsame Liste): aufladende Waffe in leichter Fassung zieht um oder bleibt im Lager; jedes andere Schiff bekommt eine Kopie */
@@ -1165,7 +1165,7 @@ s.recipes = {}; s.offer = []; SP.recipeList().filter(function (id) { return !SP.
     SP.ui.halle.stop(); const W_u3 = tap('.b-act [data-act="benchGo"]'); SP.ui.halle.stop();
     ok('W Werkbank: Tipp-Tipp probiert, Antippen legt zurück, Ungültiges ist begründet, dann bauen', W_u0 && W_u1 && W_u1b && W_u2 && W_u3 && n('zielstrahl:1') === 1 && all$('.fit.gross') === 1);
     s.completed = { 0: 1 }; SP.ui.wsTab('meine');
-    const W_k0 = tap('.recs.built [data-act="pickRecipe"][data-arg="zielstrahl"]') && bench.state().shop === 'meine' && all$('.recs.built .tile') === 1 && all$('[data-act="devRecipe"]') === 0 && document.querySelector('.b-count').textContent.indexOf('1 von ' + SP.recipeList().length) === 0;
+    const W_k0 = tap('.recs.built [data-act="pickRecipe"][data-arg="zielstrahl"]') && bench.state().shop === 'meine' && all$('.recs.built .tile') === 1 && all$('[data-act="devRecipe"]') === 0 && document.querySelector('.b-count').textContent.indexOf('1 of ' + SP.recipeList().length) === 0;
     s.credits = 9000; s.completed = { 0: 1 }; SP.ui.render();
     const W_k1 = all$('.b-pick') === 1 && document.querySelector('.recs.built .t-price').textContent.indexOf(String(MD.strahl.price + MD.gewehr.price).slice(0, 1)) >= 0 && tap('[data-act="pickLvl"][data-arg="1"]') && bench.state().pick.lvl === 2 && tap('[data-act="pickLvl"][data-arg="-1"]');
     const W_k2 = tap('[data-act="pickBuild"]') && n('zielstrahl:1') === 2 && s.credits === 9000 - MD.strahl.price - MD.gewehr.price;

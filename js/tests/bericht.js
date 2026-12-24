@@ -38,11 +38,11 @@
 
     S = flug(1, 0); S.over = 'win'; S.overT = 0.1; laufe(1); G.stop(); const w1 = letzter().aus;
     S = flug(0); const e = G.dev().spawnEnemy('jaeger', 100, 100); S.boss = e; e.maxhp = 100; e.hp = 100; G.sys.berichtSchritt(2); S.boss = null; S.over = 'win'; S.overT = 9; G.stop(); v = letzter();
-    ok('R Etappe und Sieg, auch wenn nach dem Boss sofort verlassen wird', w1 === 'etappe' && v.aus === 'sieg' && v.boss.join() === 'Jäger,2,0' && B.alle().length === 4);
+    ok('R Etappe und Sieg, auch wenn nach dem Boss sofort verlassen wird', w1 === 'etappe' && v.aus === 'sieg' && v.boss.join() === 'Fighter,2,0' && B.alle().length === 4);
 
     SP.resetSave(); SP.save.credits = 1e6; const k1 = SP.act.buyWeapon('streu'), k2 = SP.act.buyAttr('hull'); SP.act.buyAttr('nix'); SP.save.completed[SP.LEVELS[0].id] = true;
     G.start(0); G.S.ber.treffer = 1; G.stop(); v = B.alle().pop(); G.start(0); G.S.ber.treffer = 1; G.stop();
-    ok('R Einkäufe seit dem letzten Flug stehen genau einmal im Bericht, Wiederholungen sind vermerkt', k1.ok && k2.ok && v.kauf[0] === k1.cost + k2.cost && v.kauf[1] === SP.MODULES.streu.name + ', Hülle' && v.wdh === 1 && !B.alle().pop().kauf);
+    ok('R Einkäufe seit dem letzten Flug stehen genau einmal im Bericht, Wiederholungen sind vermerkt', k1.ok && k2.ok && v.kauf[0] === k1.cost + k2.cost && v.kauf[1] === SP.MODULES.streu.name + ', Hull' && v.wdh === 1 && !B.alle().pop().kauf);
     B.loeschen(); for (let i = 0; i < 4; i++) B.neu({ t: i });
 
     /* Exporttext, Import, Deckel, Unlesbares */

@@ -214,6 +214,8 @@ Gebaut für die Missionen 1 bis 6: Mission 1 hat eine Etappe, die Missionen 2 bi
 - [A] Rückmeldung vom 24.12.2026: „Gerne mehr Gegner, auch mal von hinten, von der Seite.“ [V] Umgesetzt in Mission 1 bis 6, siehe oben in diesem Abschnitt; Mission 7 bis 10 folgen mit dem Umbau der Kampagne.
 - [A] Erstes Urteil zu einem Prüfszenario, 24.12.2026 (Mission 1 knapp, Vanguard): Die Gegner unterwegs waren richtig, der Boss zu leicht: Er hat „quasi nicht verletzt“, tiefster Stand 65 %. Das Schiff überhitzte ab und zu. „Oder das Flugzeug ist zu schnell, dann könnte ich nicht so schnell ausweichen.“ [V] In Arbeit: Tempo der Schiffe, Goliath gefährlicher.
 - [A] Bosse können gegen den stärksten Waffentyp des Spielers widerstandsfähig sein, zum Beispiel gegen Blitz, Feuer oder Licht. [V] Betroffen ist nur der Stoff mit dem größten Anteil am Schaden der eingebauten Waffen, er richtet 40 % weniger an; alle anderen wirken voll, und das Spiel zeigt die Resistenz beim Auftritt offen an. Noch nicht gebaut.
+- [A] Das Spiel ist komplett auf Englisch, ohne Sprachumschalter (Übersetzung in Arbeit). Kommentare und Dokumente bleiben deutsch.
+- [A] Das Spiel soll als Android-App im Play Store erscheinen.
 - [A] Schleichflug „Schlafende Riesen“: so dunkel, dass man ohne Licht fast nichts sieht; mit Licht sieht man nur einen Teil des Bildschirms. Der Flug ist recht kurz, und man muss wirklich hoffen, die Riesen nicht zu wecken. Ein für diese Stelle viel zu starkes Schiff wie die Aegis darf sie töten. Umgebaut am 24.12.2026.
 - [A] Bosse dürfen einen Angriff haben, dem man nicht ausweichen kann und für den man die Schockwelle braucht, um ohne Schaden vorbeizukommen. Baustein „Geschosswand“ in Arbeit.
 - [A] Der Flugbericht misst die zurückgelegte Strecke, getrennt nach Fläche und Boss. Mit dem Daumen am Handy ist das Schiff vermutlich noch zu schnell; das wird nach den Messwerten entschieden.
@@ -775,6 +777,17 @@ Aufteilung für Handy, Tablet und PC sowie die weitere Bedienung: `WERKSTATT.md`
 - [V] Man startet mit stummen Waffen; Schrift im Bild, Reaktoranzeige und pulsierende Knöpfe sagen es.
 - [V] Boss Janus: das heiße Gesicht ist unverwundbar und hat zwei Schulterwerfer, das kalte ist verwundbar, und Treffer darauf heizen nicht. Ab 35 % Leben heizt nichts mehr. Danach flieht man rund 15 bis 20 s durch die einstürzende Anlage; erst draußen ist die Mission geschafft.
 - [V] In jeder Mission: Langer Druck auf einen Waffenknopf schaltet alle Waffen stumm oder wieder an (Tastatur: 0), einmal mit Hinweis im Bild. [A] Aufladewaffen mit Handauslösung lösen dabei nur aus. [V] Ist das Schiff stumm, schaltet langer Druck auch auf ihnen alles wieder an, ohne sie auszulösen.
+
+### Echo
+
+- [V] Probe mit dem eigenen Schiff unter „Proben“, Stärke zwischen Mission 9 und 10, etwa 3:40 lang. Entwurf: `KAMPAGNE.md`, Mission 10. Werte: `SP.ECHO` und `SP.ECHO_LEVEL` in `js/data/echo.js`.
+- [V] Derselbe Abschnitt wird mehrmals geflogen, jeder frühere Durchgang fliegt als blasses Lichtschiff mit denselben Schüssen mit. Am Ende muss in jedem Nervenknoten ein Schiff stehen, das eigene oder ein Echo. Offen sind die Knoten 2,4 s, 1,5 s darin genügen; zwei schafft niemand allein.
+- [V] Erklärt wird es im Bild: Das Schiff fliegt seinen Weg rückwärts, ein Lichtschiff löst sich, eilt denselben Weg zu seinem Knoten voraus, und der trägt danach seine Nummer. In freien Knoten blinkt der Umriss des eigenen Schiffs. Der einzige Satz: „Sei diesmal woanders.“
+- [V] Echos spielen Weg und Schüsse nach der Zeit im Durchgang ab, gleich bei jeder Bildrate, jedem Zufall und jeder Bildschirmgröße. Sie werden nicht getroffen, feuern halb so viele Geschosse mit doppeltem Schaden und sind in der Zahl begrenzt. Der Skill wird nicht aufgezeichnet.
+- [V] In jedem Durchgang dieselben Gegner, dazu eine neue Gruppe. Der Leib selbst wirft Reihen von Samen mit einer Lücke und spuckt aus Drüsen am Rand, die vorher anschwellen.
+- [V] Wer keinen freien Knoten hält, fliegt nur diesen Durchgang noch einmal, mit einer anderen neuen Gruppe und etwas länger offenem Knoten. Das ist nie eine Niederlage; Beute gibt es dabei nicht. „Noch einmal“ nach einer Zerstörung beginnt in der erreichten Etappe.
+- [V] Boss Matriarchin: zu unverwundbar, offen nur, solange alle drei Knospen besetzt sind. Überlebt sie, wiederholt sich nur der letzte Durchgang. Keine Explosion: Der Leib wird hell, die Echos verschmelzen mit dem Schiff.
+- [V] Belohnung der späteren Mission: ein zweites Exemplar der eigenen Hauptwaffe, höchstens Stufe 8. Die Probe nennt sie nur.
 
 ### Schleichflug „Schlafende Riesen“
 

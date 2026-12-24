@@ -26,7 +26,7 @@
   /* Kennzeichnet die Laufkasse: Alle Credits tragen dann ihre Farbe (css/endlos.css), Kopfzeile und Flug dazu das Wort „Laufkasse". */
   function kasse() { const n = vonNull(); $('app').classList.toggle('laufkasse', n); return n; }
   /* Ab wann es etwas gibt: „Mission n", im Lauf von null die Etappe, mit der dasselbe erreicht ist (SP.ENDLOS_LAUF.jeMission) */
-  function wann(n) { return vonNull() ? 'Stage ' + ((n - 1) * SP.ENDLOS_LAUF.jeMission + 1) : 'Mission ' + n; }
+  function wann(n) { return vonNull() ? 'stage ' + ((n - 1) * SP.ENDLOS_LAUF.jeMission + 1) : 'mission ' + n; }
   /* Maskiert Text aus den Daten für HTML – alles, was in ein Attribut geschrieben wird, läuft hier durch. */
   function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   function btn(act, arg, label, cls, disabled) {

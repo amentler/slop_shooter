@@ -22,7 +22,7 @@
       pendel: 'shots turn around at the top and swing back wide',
       lade: 'the charge pulls enemies in before it breaks loose'
     },
-    kurz: { durch: 'Growth', expl: 'Chain Blast', kalt: 'Icebreak', streu: 'Splinters', such: 'Swarm', pendel: 'Return', lade: 'Pull' }   // Zeile im Waffenblatt; die Sätze stehen unter Details
+    kurz: { durch: 'Growth', expl: 'Chain Blast', kalt: 'Shatter', streu: 'Splinters', such: 'Swarm', pendel: 'Return', lade: 'Pull' }   // Zeile im Waffenblatt; die Sätze stehen unter Details
   };
   /* Welche davon hat das Profil w? Liste der Kennungen, die auffälligste zuerst */
   function arten(w) {

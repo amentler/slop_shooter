@@ -43,7 +43,7 @@
     G.S.over = 'win'; G.S.overT = 0.05;
     for (let n = 0; n < 40 && UI.view() !== 'station'; n++) await warte(100);
     if (UI.view() !== 'station') { fehler.push('Zwischenstation erscheint nicht'); break; }
-    await arten[Object.keys(arten)[i]](function () { const k = Array.from(document.querySelectorAll('[data-act="start"]')).filter(function (e) { return e.offsetParent && /Etappe 2/.test(e.textContent); })[0]; if (k) k.click(); });
+    await arten[Object.keys(arten)[i]](function () { const k = Array.from(document.querySelectorAll('[data-act="start"]')).filter(function (e) { return e.offsetParent && /Stage 2/.test(e.textContent); })[0]; if (k) k.click(); });
     if (!G.S || G.S.stage !== 1) fehler.push('Etappe 2 beginnt nicht');
     await pruefe('Etappenwechsel ' + (i + 1), 1200); G.stop(); UI.show('menu'); SP.act.runQuit(SP.LEVELS[1].id);
   }

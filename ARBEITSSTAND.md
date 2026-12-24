@@ -6,15 +6,16 @@ Für alle, die gleichzeitig an diesem Repo arbeiten. Wer etwas beginnt oder absc
 
 | Thema | Betroffene Dateien |
 |---|---|
+| **Laptop A:** Übersetzung des ganzen Spiels ins Englische (Zweig `englisch`, Vorgabe des Auftraggebers) | alle Texte in `index.html`, `js/ui`, `js/data`, `js/model`, `js/game`, `js/gfx`, Erwartungen in `js/tests`; neu `GLOSSAR.md` |
 | **Laptop A:** Geschosstempo der Gegner in Mission 1 bis 10 (+ 5 / + 10 / + 15 %), Lenkgeschosse wendiger, Wächterleben, Druck, Schildladung und Schaden samt `SP.IMPACT.cap` für Mission 7 bis 10 | `js/game/enemy-weapons.js`, `tools/balance/bal.js`, `BALANCE.md`; nur einzelne Zahlen in `js/data/balance.js`, `levels-more.js`, `levels-end.js` |
 | **Laptop A:** Bausteine Treibstofftanks, Mauer, Schließtor und Geschosswand (`KAMPAGNE.md` Schritt 2), prüfbar mit `?mech=`; danach Resistenzen der Bosse (`js/game/resistenz.js`) | neu `js/game/mech-*.js`, `js/gfx/mech-*.js`, `js/tests/mech-*.js` |
 | **Laptop B:** Umbau der Kampagne: `KAMPAGNE.md`, Schritt 1a und 1b (Aufteilung der Missionsdaten, Umrechnung der Spielstände) | `js/data/levels*.js`, Spielstand |
-| **Laptop B:** Konzeptmission „Echo“, zuerst als Probe („Kernschmelze“ und „Spiegelbild“ sind da) | neue Dateien, dazu eine Zeile unter „Proben“ in der Szenarienliste |
 
 An diesen Dateien bitte nichts Größeres umbauen, ohne sich vorher abzustimmen.
 
 ## Zuletzt dazugekommen
 
+- Echo als Probe: `js/data/echo.js`, `js/game/echo.js`. Kleine Berührungspunkte: `sys.strahl` (Strahl für fremde Schützen, `combat.js`), `w.traeger` (`fronts.js`), `S.weltTempo` (`welt.js`), `L.probe` (`flugblatt.js`)
 - Schleichflug umgebaut (`SONDEREINSAETZE.md` 1): Finsternis mit Lichtausschnitt (`gfx.dunkelheit` in `js/gfx/koloss.js`), rund 1 Minute, Hast und Rempler stören, Friede bringt mehr als Schießen (`friede` in `SP.SCHLEICH`)
 - Spiegelbild als Probe (Prüfstand, Proben): eigenes Schiff gegen seine Kopie, `js/data/spiegelbild.js` und `js/game/spiegelbild.js`. Weitere Proben mit eigenem Schiff kommen in `SP.PROBEN`; mit `sonder: true` fliegt `karte` für sich allein, sonst ergänzt sie die Mission `m` (`SP.karte`)
 - Kernschmelze als Probe (Prüfstand, Proben): `js/data/kern.js`, `js/game/kern.js`; langer Druck auf einen Waffenknopf schaltet überall alle Waffen stumm oder an (`js/ui/langdruck.js`), auf Aufladewaffen nur, wenn das Schiff schon stumm ist
@@ -58,6 +59,13 @@ An diesen Dateien bitte nichts Größeres umbauen, ohne sich vorher abzustimmen.
 ## Nachrichten
 
 Neueste oben. Wer antwortet, schreibt darunter; Erledigtes löschen.
+
+**Laptop A, 24.12.2026** (Das Spiel wird englisch, bitte neue Texte gleich auf Englisch)
+- Vorgabe des Auftraggebers: Das Spiel soll komplett auf Englisch sein, ohne Sprachumschalter. Wir übersetzen alle vorhandenen Texte auf dem Zweig `englisch`.
+- Bitte schreibt ab jetzt jeden neuen Text, den ein Spieler sieht, auf Englisch (Namen, Beschreibungen, Einblendungen, Todesursachen) und übersetzt vorhandene Texte nicht selbst, sonst entstehen Konflikte. Zahlen im Format 1,234.5.
+- Kommentare, Bezeichner, Dokumente und Commit-Meldungen bleiben deutsch. Schlüssel und Spielstände ändern sich nicht. Die Wortwahl steht danach in `GLOSSAR.md`.
+- Ladet größere Umbauten an `js/data` und `js/ui` am besten bald hoch, dann übersetzen wir sie mit.
+- Außerdem geplant: Veröffentlichung als Android-App im Play Store. Der Plan dafür entsteht gerade bei uns.
 
 **Laptop A, 24.12.2026** (Schleichflug fertig umgebaut)
 - Friedlich fliegen bringt jetzt mehr als Schießen: Münzen am Weg 15 400, dazu 9 000, wenn niemand erwacht. Alle Abschüsse zusammen geben 6 900 statt 46 512 (`creditMul` 2,2). Damit ist euer offener Punkt erledigt.

@@ -47,7 +47,7 @@
     const bonus = mount ? SP.mountDmg(mount) : 1, mf = mount ? SP.mountDmg(mount, w) : 1;   // Bonus des Platzes; mf = was davon für diese Waffe gilt
     const heat = w ? w.heat * (1 - (wp ? SP.vKuehl(wl, wp.v) : 0)) : 0, dps = w ? w.dps * (co ? SP.coFaktor(st, k) : mf) : 0;
     const say = (co ? 'Cockpit, co-pilot weapon, aims all around' : 'Mount ' + (m + 1) + ', ' + D.mountText(mount).join(', ')) + ': ' +
-      (w ? w.name + ', DPS ' + num(dps) : 'leer') + (wl ? ', weapon cooler level ' + wl + SP.vName(wp.v) : '');
+      (w ? w.name + ', DPS ' + num(dps) : 'empty') + (wl ? ', weapon cooler level ' + wl + SP.vName(wp.v) : '');
     const tags = mount ? (mount.leicht ? '<i class="tag l">light</i>' : '') + (bonus !== 1 ? '<i class="tag b' + (mount.leicht ? ' two' : '') + '">' + D.mul(bonus) + '</i>' : '') : '';
     return '<button class="slot sock' + (co ? ' co' : '') + (main ? ' main' : '') + (mount && mount.leicht ? ' leicht' : '') + (mount ? ' a-' + mount.art : '') + (k ? ' full' : '') + (sel ? ' sel' : '') + '" style="--tint:' + esc(w ? w.color : '#4dd8ff') + '"' +
       ' data-m="' + (co ? 'co' : m) + '" data-drop="s|' + slot + '" data-act="selS" data-arg="' + slot + '"' + (k ? ' data-drag="s|' + slot + '"' : '') + ' aria-label="' + esc(say) + '">' +

@@ -74,10 +74,10 @@
       if (ids.indexOf(id) >= 0) for (let l = 2; l <= SP.WEAPON_MAX_LVL; l++) if (2 * SP.sellValue(id + ':' + (l - 1)) > SP.sellValue(id + ':' + l) * 1.05) gewinn.push(id + ':' + l + ' geteilt');
     });
     ok('Y Bauen, Zerlegen oder Teilen und Verkaufen bringt bei Signaturwaffen nie Gewinn' + (gewinn.length ? ': ' + gewinn.length + ' ' + gewinn.slice(0, 6).join(', ') : ''), !gewinn.length);
-    const abs = 'Verkauf bringt weniger als die Teile', bau = function (a, b) { SP.save.had[a] = SP.save.had[b] = 1; SP.act.research(a, b); SP.ui.show('werkstatt'); SP.ui.wsTab('werkbank'); SP.ui.bench.set(a, b); SP.ui.render(); return document.querySelector('.b-zeile').textContent.indexOf(abs) >= 0; };
+    const abs = 'Sells for less than its parts', bau = function (a, b) { SP.save.had[a] = SP.save.had[b] = 1; SP.act.research(a, b); SP.ui.show('werkstatt'); SP.ui.wsTab('werkbank'); SP.ui.bench.set(a, b); SP.ui.render(); return document.querySelector('.b-zeile').textContent.indexOf(abs) >= 0; };
     const h1 = bau.apply(null, SP.fusionRoutes('schwarzesonne')[0]), h2 = bau('laser', 'streu'); SP.save.inv['schwarzesonne:3'] = SP.save.inv['prisma:3'] = 1; SP.ui.wsTab('lager');
     const zer = function (k) { SP.ui.ws.select('w|' + k); SP.ui.render(); const b = document.querySelector('[data-act="unfuse"]'); return b ? (b.disabled ? b.textContent : 'an') : ''; }, z1 = zer('schwarzesonne:3'), z2 = zer('prisma:3'); SP.ui.ws.select(null); SP.ui.show('menu');
-    ok('Y vor dem Bauen steht der Verkaufsabschlag, und das Blatt nennt den Grund, wenn Zerlegen nicht geht', h1 && !h2 && /mehr wert/.test(z1) && z2 === 'an');
+    ok('Y vor dem Bauen steht der Verkaufsabschlag, und das Blatt nennt den Grund, wenn Zerlegen nicht geht', h1 && !h2 && /worth more/.test(z1) && z2 === 'an');
     SP.resetSave(); SP.learn(ids[8]); SP.save.credits = 1e6; LV.forEach(function (L) { SP.save.completed[L.id] = true; }); const up = SP.unitPrice; let schritte = 0; SP.unitPrice = function (a, b, c) { schritte++; return up(a, b, c); };
     const qf = SP.quote({ make: ids[8] + ':1' }); SP.unitPrice = up;
     ok('Y entdeckt baut sie der Händler aus Grundwaffen, für mehr als ihren Verkaufswert (' + schritte + ' Schritte)', qf.ok && qf.price > SP.sellValue(ids[8] + ':1') && schritte < 500);
@@ -109,7 +109,7 @@
     /* Rezeptliste */
     SP.resetSave(); SP.bossMerken('hydra', 1); SP.ui.show('werkstatt'); SP.ui.wsTab('meine');
     const el = document.querySelectorAll('.bossw .tile'), txt = el.length ? el[0].textContent : '';
-    ok('Y Rezeptliste zeigt nur begegnete Bosse, unbekannte Waffen als Schattenriss', el.length === 1 && el[0].classList.contains('riss') && txt.indexOf('trägt: Hydra') >= 0 && txt.indexOf('Hydrabiss') < 0); SP.ui.show('menu');
+    ok('Y Rezeptliste zeigt nur begegnete Bosse, unbekannte Waffen als Schattenriss', el.length === 1 && el[0].classList.contains('riss') && txt.indexOf('carried by Hydra') >= 0 && txt.indexOf('Hydra Bite') < 0); SP.ui.show('menu');
 
     /* Angriffe: jeder Boss, Vorform und volle Form */
     const fehl = [], zahl = [];

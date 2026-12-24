@@ -57,8 +57,8 @@
 
     /* ---------- Gelände ---------- */
     let D = start([]), S = D.S, b = S.kern; let eng = 1e9, steil = 0, wo = 0, alt = null, halt = 0;
-    ok('Z Kernschmelze: man startet mit schweigenden Waffen, und das steht im Bild', (sys.hud(), S.weapons.every(function (w) { return !w.on; }) && sys.stille() && /stumm/i.test(S.banner.txt) && /stumm/.test(document.getElementById('hud-kern').textContent) && document.getElementById('hud-weapons').classList.contains('stumm')));
-    G.alleWaffen(); sys.hud(); ok('Z ein langer Druck schaltet sie an', S.weapons.every(function (w) { return w.on; }) && !/stumm/.test(document.getElementById('hud-kern').textContent));
+    ok('Z Kernschmelze: man startet mit schweigenden Waffen, und das steht im Bild', (sys.hud(), S.weapons.every(function (w) { return !w.on; }) && sys.stille() && /silent/i.test(S.banner.txt) && /silent/.test(document.getElementById('hud-kern').textContent) && document.getElementById('hud-weapons').classList.contains('stumm')));
+    G.alleWaffen(); sys.hud(); ok('Z ein langer Druck schaltet sie an', S.weapons.every(function (w) { return w.on; }) && !/silent/.test(document.getElementById('hud-kern').textContent));
     for (let s = 120; s < A0.kern; s += 8) {
       const q = sys.kernAn(b, s), g = q[2] < 0 ? [q[1] - q[0]] : [q[2] - q[0], q[1] - q[3]]; eng = Math.min.apply(null, g.concat(eng));
       if (alt) for (let i = 0; i < 4; i++) if (i < 2 || (q[i] >= 0 && alt[i] >= 0)) { const u = Math.abs(q[i] - alt[i]) / 8; if (u > steil) { steil = u; wo = s; } } alt = q;
@@ -94,7 +94,7 @@
     const paar = function (px, wx, seite, ab) {
       const D = start([], Object.assign({}, L0, { anlage: Object.assign({}, A0, { teile: [], wand: [[0, 134, 266], [9000, 134, 266]], inseln: [], gabeln: [] }) })), S = D.S, p = S.p; S.st = Object.assign({}, S.st, { speed: 130 }); lauf(D, 8); p.x = p.tx = px; p.y = p.ty = V.H - V.bot - 120; p.inv = 0;
       const w = { type: 'w_werfer', def: Object.assign({ ai: 'anlage', speed: 0, solid: 'anlage' }, K.arten.werfer, { alle: 99 }), x: wx, y: p.y - 330, x0: 0, hp: 1e6, maxhp: 1e6, r: 19, R: 19, z: 1, t: 0, fireT: 0.85, burn: 0, burnT: 0, flash: 0, acc: 0, accT: 0, ty: 0, vx: 0, vy: 0, rot: 0, ein: 1, seite: 'm', ang: 1.5, lade: 0, klappe: 0 }; S.enemies.push(w);
-      let n = 0, zog = false; const hurt = sys.hurt; sys.hurt = function (d, o) { if (o && o.wer === 'Rakete') n++; };
+      let n = 0, zog = false; const hurt = sys.hurt; sys.hurt = function (d, o) { if (o && o.wer === 'Rocket') n++; };
       lauf(D, 7, function (S) { if (!zog && S.enemies.some(function (e) { return e.type === 'w_rakete' && !e.dead && Math.abs(e.y - p.y) < ab; })) zog = true; p.keyMode = false; p.tx = zog ? (seite < 0 ? 148 : 252) : px; p.ty = V.H - V.bot - 120; }); sys.hurt = hurt; stop(); return n;
     };
     let ganz = 0, lagen = 0, schlimm = 0; [150, 200, 250].forEach(function (px) { [150, 250].forEach(function (wx) { let m = 9; [-1, 1].forEach(function (s) { [70, 110, 150].forEach(function (ab) { if (m) m = Math.min(m, paar(px, wx, s, ab)); }); }); lagen++; if (!m) ganz++; schlimm = Math.max(schlimm, m); }); });

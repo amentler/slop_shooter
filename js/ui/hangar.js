@@ -59,7 +59,7 @@
       const q = SP.SHIPS[x], mine = SP.has(s.ships, x), shut = SP.shipLock(x) > 0;
       return '<button class="hg-tile' + (x === id ? ' on' : '') + (shut ? ' shut' : '') + '" style="--tint:' + esc(q.color) + '" data-act="hgLook" data-arg="' + esc(x) + '" aria-pressed="' + (x === id) + '">' +
         '<canvas class="hg-cv" data-ship="' + esc(x) + '" data-s="1.45" width="132" height="112"></canvas><b' + (q.name.length > 9 ? ' class="long"' : '') + '>' + q.name + '</b>' +
-        '<small class="' + (x === cur ? 'ok' : '') + '">' + (x === cur ? 'aktiv' : mine ? 'owned' : shut ? H.wann(q.unlock + 1) : H.cr(q.price)) + '</small></button>';
+        '<small class="' + (x === cur ? 'ok' : '') + '">' + (x === cur ? 'active' : mine ? 'owned' : shut ? 'from ' + H.wann(q.unlock + 1) : H.cr(q.price)) + '</small></button>';
     }).join('') + '</div>' +
     '<div class="hg-card" style="--tint:' + esc(d.color) + '">' +
       '<div class="hg-stage"><canvas class="hg-cv hg-big" data-ship="' + esc(id) + '" data-s="4.2" width="720" height="440"></canvas>' +

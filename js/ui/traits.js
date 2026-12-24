@@ -23,7 +23,7 @@
   const ZEILE = 6;
   H.traitRow = function (k) {
     const p = SP.parseKey(k), n = SP.traitOrder(p.id, p.lvl).length, art = H.artRow(k), platz = art ? ZEILE - 2 : ZEILE, m = n > platz ? platz - 1 : n;
-    return n ? '<button class="w-eig" data-act="eigAlle" aria-label="Explain' + (n > 1 ? 'all ' + n + ' traits' : 'trait') + '">' + art + UI.traits(k, m) + (n > m ? '<i class="eig mehr">+' + (n - m) + '</i>' : '') + '</button>' : '<span class="w-eig">' + art + '</span>';
+    return n ? '<button class="w-eig" data-act="eigAlle" aria-label="' + (n > 1 ? 'All ' + n + ' traits' : 'Trait') + ': explain">' + art + UI.traits(k, m) + (n > m ? '<i class="eig mehr">+' + (n - m) + '</i>' : '') + '</button>' : '<span class="w-eig">' + art + '</span>';
   };
   H.traitAll = function (k) {
     return '<div class="eig-alle" data-act="eigAlle"><b>Traits</b>' + H.traitList(k, true) + H.wildListe(k) + '<p class="dim">' + SP.MODULES[SP.parseKey(k).id].desc + '</p></div>';

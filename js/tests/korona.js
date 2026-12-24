@@ -34,7 +34,7 @@
     t.ok('K übersprungene Phase: ein Aufbau mit dem jüngsten Wert, danach keiner mehr von selbst', sprung && !e.sch && e.phase === 4); G.stop();
 
     /* Hinweis */
-    D = start(); S = D.S; let tip = 0; for (let i = 0; i < 60 * 12; i++) { S.p.inv = 1; D.update(1 / 60); if (S.banner && /Laser/.test(S.banner.txt)) tip++; } G.stop();
+    D = start(); S = D.S; let tip = 0; for (let i = 0; i < 60 * 12; i++) { S.p.inv = 1; D.update(1 / 60); if (S.banner && /lasers/.test(S.banner.txt)) tip++; } G.stop();
     t.ok('K der Hinweis stört keine Warnung und erscheint höchstens einmal je Sitzung', tip <= 60 * 3.7 && saves <= K.mission);
 
     /* Endlosmodus: Leben samt Schild ergibt die Vorgabe der Etappe */

@@ -29,7 +29,7 @@
     P.setze(P.norm({ schiff: 'vanguard', waffen: ['blase:1'] })); UI.render();
     const w1 = waehle('schiff', 'phantom') && P.jetzt().schiff === 'phantom' && P.jetzt().waffen[0] === 'blase:1';
     const w2 = tap('[data-act="psPlatz"][data-arg="1"]') && tap('[data-act="psWaffe"][data-arg="laser"]') && waehle('lvl:1', 7) && waehle('rate:1', 4) && waehle('crit:1', 2) && waehle('kuehl:1', 3) && P.jetzt().waffen[1] === SP.key('laser', 7, 4, 2) && P.jetzt().kuehler[1] === 3;
-    const i = q('#ps-such'); i.value = 'streul'; i.dispatchEvent(new Event('input', { bubbles: true })); const w3 = !!q('#ps-liste [data-arg="streu"]') && !q('#ps-liste [data-arg="laser"]');
+    const i = q('#ps-such'); i.value = 'scatterg'; i.dispatchEvent(new Event('input', { bubbles: true })); const w3 = !!q('#ps-liste [data-arg="streu"]') && !q('#ps-liste [data-arg="laser"]');
     const w4 = waehle('attr:0', 2) && P.jetzt().punkte[0] === 6 && waehle('m', 4) && waehle('ziel', '1:1') && P.jetzt().e === 1 && P.jetzt().boss === true;
     ok('P Schiff, Waffe mit Stufe, Feuerrate, Krit und Kühler, Suche, Ausbau und Ziel lassen sich antippen', w1 && w2 && w3 && w4);
     const txt = P.text(), k = JSON.stringify(P.jetzt());

@@ -17,7 +17,7 @@
 
   /* ---------- Probefenster ---------- */
   H.peek = function (k) {
-    return '<button class="peek" data-act="tryOut" data-arg="' + esc(k) + '" aria-label="' + esc(plain(SP.parseKey(k).id) + 'Try ') + '"><canvas data-peek="' + esc(k) + ' on the firing range"></canvas><i>Test</i></button>';
+    return '<button class="peek" data-act="tryOut" data-arg="' + esc(k) + '" aria-label="' + esc(plain(SP.parseKey(k).id) + ' – try on the firing range') + '"><canvas data-peek="' + esc(k) + '"></canvas><i>Test</i></button>';
   };
   function calm() { return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; }
   function start(cv, fire) {

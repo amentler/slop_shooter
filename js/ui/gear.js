@@ -80,8 +80,8 @@
     return G.places(SP.save.ship).map(function (q) {
       const k = SP.fitAt(SP.save.ship, q.kind, q.slot), p = k && SP.parseGear(k), id = q.kind + '|' + q.slot, K = SP.GEAR_KINDS[q.kind];
       return '<button class="gsock' + (k ? ' full' : '') + (sel === 'f|' + id ? ' sel' : '') + (arm === q.kind ? ' passt' : '') + '" style="--tint:' + esc(p ? p.d.color : '#7f93c4') + '" data-kind="' + q.kind + '" data-slot="' + q.slot + '" data-act="selF" data-arg="' + id + '" data-sel="f|' + id + '" data-drop="f|' + id + '"' +
-        (k ? ' data-drag="f|' + id + '"' : '') + ' aria-label="' + esc(K.name + ': ' + (k ? p.d.name + ', level ' + p.lvl + SP.vName(p.v) : 'leer')) + '"><canvas class="gicon" data-g="' + (p ? p.d.zeigt : SP.ITEMS[SP.ITEM_OF[q.kind][0]].zeigt) + '" data-c="' + (p ? p.d.color : '#7f93c4') + '" width="64" height="64"></canvas>' +
-        '<span class="g-t"><b>' + K.kurz + '</b><small class="sr">' + (k ? 'Level ' + p.lvl : 'leer') + '</small></span>' + (k ? '<i class="slv">' + H.stufe(p) + '</i>' : '<i class="g-plus">+</i>') + '</button>';
+        (k ? ' data-drag="f|' + id + '"' : '') + ' aria-label="' + esc(K.name + ': ' + (k ? p.d.name + ', level ' + p.lvl + SP.vName(p.v) : 'empty')) + '"><canvas class="gicon" data-g="' + (p ? p.d.zeigt : SP.ITEMS[SP.ITEM_OF[q.kind][0]].zeigt) + '" data-c="' + (p ? p.d.color : '#7f93c4') + '" width="64" height="64"></canvas>' +
+        '<span class="g-t"><b>' + K.kurz + '</b><small class="sr">' + (k ? 'Level '+ p.lvl : 'empty') + '</small></span>' + (k ? '<i class="slv">' + H.stufe(p) + '</i>' : '<i class="g-plus">+</i>') + '</button>';
     }).join('');
   };
   /* Beim Ziehen und nach einer Auswahl: passende Fassungen bieten sich an, andere dunkeln ab (src = "g|…", "f|…" oder ''). */

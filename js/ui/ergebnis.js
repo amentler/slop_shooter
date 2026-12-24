@@ -46,7 +46,7 @@
     const d = p.k && SP.MODULES[SP.parseKey(p.k).id];
     return '<button class="fit-s' + (p.k ? ' full' : '') + '" style="--tint:' + esc(d ? d.color : '#4dd8ff') + '" data-act="fitInto" data-arg="' + p.slot + '"' + (p.why ? ' disabled' : '') +
       ' aria-label="' + esc(place(p.slot) + ', ' + (p.k ? name(p.k) + ' – swap' : 'empty – install')) + '"><i class="nr">' + (p.slot === SP.CO_SLOT ? 'Co' : D.label(p.slot)) + '</i>' +
-      (p.k ? icon(p.k) : '<b class="plus">+</b>') + '<span class="fit-t"><b>' + (p.k ? shyName(p.k) : 'leer') + '</b>' +
+      (p.k ? icon(p.k) : '<b class="plus">+</b>') + '<span class="fit-t"><b>' + (p.k ? shyName(p.k) : 'empty') + '</b>' +
       (p.why ? '<span class="fit-v">' + (D.WHY[p.why] || 'doesn\'t fit') + '</span>' : p.k ? change(p.k, S.key, p.slot) : '') + '</span></button>';
   }
   F.html = function () {

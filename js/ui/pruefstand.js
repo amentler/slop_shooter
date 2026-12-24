@@ -36,7 +36,7 @@
   function platz(c, i) {
     const k = c.waffen[i], p = SP.parseKey(k), offen = E.platz === i, m = i === CO ? null : SP.mountAt(c.schiff, i), ort = i === CO ? 'Cockpit' : { bug: 'Bow', fluegel: 'Wing', heck: 'Stern', seite: 'Side' }[m && m.art] || 'Slot';
     return '<div class="ps-p' + (offen ? ' on' : '') + '"><button class="ps-k" data-act="psPlatz" data-arg="' + i + '" aria-expanded="' + offen + '">' + (p ? '<canvas class="wicon" data-k="' + esc(k) + '" width="96" height="96"></canvas>' : '<i class="ps-leer">+</i>') +
-      '<span><small>' + (i === CO ? '' : (i + 1) + ' · ') + ort + (m && m.leicht ? ' · light' : '') + '</small><b>' + (p ? name(p.id) : 'leer') + '</b></span>' + (p ? '<em>Lv. ' + p.lvl + (p.rate || p.crit ? ' · F' + (p.soll < p.rate ? p.soll + '/' : '') + p.rate + ' K' + p.crit : '') + '</em>' : '') + '</button>' +
+      '<span><small>' + (i === CO ? '' : (i + 1) + ' · ') + ort + (m && m.leicht ? ' · light' : '') + '</small><b>' + (p ? name(p.id) : 'empty') + '</b></span>' + (p ? '<em>Lv. ' + p.lvl + (p.rate || p.crit ? ' · F' + (p.soll < p.rate ? p.soll + '/' : '') + p.rate + ' C' + p.crit : '') + '</em>' : '') + '</button>' +
       (offen ? '<div class="ps-e">' + (p ? '<div class="ps-g vier">' + wahl('lvl:' + i, p.lvl, stufen(1, SP.WEAPON_MAX_LVL), 'Level') + wahl('rate:' + i, p.rate, stufen(0, SP.WUP_MAX), 'Fire Rate') + wahl('crit:' + i, p.crit, stufen(0, SP.WUP_MAX), 'Crit') +
         wahl('kuehl:' + i, c.kuehler[i], stufen(0, SP.EQ_MAX_LVL), 'Cooler') + '</div>' : '') + '<div class="ps-s"><input id="ps-such" type="search" placeholder="Find weapon" aria-label="Find weapon" autocomplete="off" value="' + esc(E.such) + '">' +
         (p ? btn('psWaffe', '', 'Clear') : '') + '</div><div id="ps-liste">' + kacheln(c) + '</div></div>' : '') + '</div>';
@@ -54,12 +54,12 @@
     const plaetze = []; for (let i = 0; i <= CO; i++) if (P.platz(c, i)) plaetze.push(i);
     let geraete = '';
     SP.EQ_KINDS.forEach(function (kind) {
-      const w = [['', 'leer']]; Object.keys(SP.ITEMS).forEach(function (id) { if (SP.ITEMS[id].art === kind) for (let l = 1; l <= SP.EQ_MAX_LVL; l++) w.push([SP.gearKey(id, l), SP.ITEMS[id].name + ' ' + l]); });
+      const w = [['', 'empty']]; Object.keys(SP.ITEMS).forEach(function (id) { if (SP.ITEMS[id].art === kind) for (let l = 1; l <= SP.EQ_MAX_LVL; l++) w.push([SP.gearKey(id, l), SP.ITEMS[id].name + ' ' + l]); });
       c.geraete[kind].forEach(function (k, i) { geraete += wahl('geraet:' + kind + ':' + i, k || '', w, SP.GEAR_KINDS[kind].kurz + (c.geraete[kind].length > 1 ? ' ' + (i + 1) : '')); });
     });
     const alt = P.letzte();
     return '<div class="ps"><div class="ps-anz">' + anzeige() + '</div>' +
-      '<div class="ps-g">' + wahl('schiff', c.schiff, Object.keys(SP.SHIPS).map(function (id) { return [id, SP.SHIPS[id].name + ' · ' + SP.SHIPS[id].slots + ' weapons']; }), 'Ship') + '<div class="ps-w"><span>Current</span>' + btn('psMeins', '', 'My ship') + '</div></div>' +
+      '<div class="ps-g">' + wahl('schiff', c.schiff, Object.keys(SP.SHIPS).map(function (id) { return [id, SP.SHIPS[id].name + ' · ' + SP.SHIPS[id].slots + (SP.SHIPS[id].slots === 1 ? ' weapon' : ' weapons')]; }), 'Ship') + '<div class="ps-w"><span>Current</span>' + btn('psMeins', '', 'My ship') + '</div></div>' +
       '<div class="ps-schnell">' + [['leer', 'All empty'], ['mittel', 'Medium'], ['voll', 'Full']].map(function (x) { return btn('psSchnell', x[0], x[1]); }).join('') + '</div>' +
       '<h4>Weapons</h4>' + plaetze.map(function (i) { return platz(c, i); }).join('') +
       '<h4>Gear</h4><div class="ps-g">' + geraete + '</div>' +

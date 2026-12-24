@@ -30,7 +30,7 @@
     ok('SE Bedienung wie im normalen Flug: fünf gewöhnliche Knöpfe, geladen wartet, Tippen löst aus', document.querySelectorAll('.wb.charge').length === 5 && voll && S.weapons.filter(function (w) { return !w.ready; }).length === 1 && S.p.heat > 0);
     S.bossSpawned = false; laufe(2); ok('SE nach den Wellen kommt der Boss', !!S.boss && S.boss.type === E[0].karte.boss);
     S.over = 'win'; S.overT = 0.05; laufe(1);
-    ok('SE Sieg: Urteil und „Noch einmal“ wie bei den Szenarien, der nächste Einsatz steht bereit', tap('#overlay [data-act="szUrteil"][data-arg="richtig"]') && Z.urteil(E[0].id) === 'richtig' && !!q('#overlay [data-act="retry"]') && Z.alle().pop().fluege[0].aus === 'sieg' && SP.flugblatt.text(Z.blatt(Z.alle().pop())).indexOf('Fünf Schuss') >= 0 && q('#sz-next').textContent.indexOf(E[1].name) >= 0 && SP.bericht.alle().length === 0);
+    ok('SE Sieg: Urteil und „Noch einmal“ wie bei den Szenarien, der nächste Einsatz steht bereit', tap('#overlay [data-act="szUrteil"][data-arg="richtig"]') && Z.urteil(E[0].id) === 'richtig' && !!q('#overlay [data-act="retry"]') && Z.alle().pop().fluege[0].aus === 'sieg' && SP.flugblatt.text(Z.blatt(Z.alle().pop())).indexOf('Five Shots') >= 0 && q('#sz-next').textContent.indexOf(E[1].name) >= 0 && SP.bericht.alle().length === 0);
     tap('#sz-next'); const n = G.S && G.S.shipId === 'hornisse'; A.quit(); A.szStart(E[2].id + '|boss'); const b = G.S.shipId === 'glutfaust' && !G.S.queue.length; A.quit();
     A.szStart('m2-knapp|mission'); const normal = G.S.L.id === 'nebel' && G.S.stages === 2 && G.S.shipId === 'vanguard'; A.quit();
     ok('SE die anderen Einsätze starten ebenso, ein Szenario danach fliegt wieder seine Mission', n && b && normal);

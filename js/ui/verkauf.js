@@ -35,7 +35,7 @@
     if (letztes(v, i)) l.push('last copy');
     if (i.lvl >= HOCH) l.push('Level ' + i.lvl);
     if (i.up) l.push('with upgrades');
-    if (i.v) l.push('veredelt' + SP.vName(i.v) + ' (refunded)');
+    if (i.v) l.push('refined' + SP.vName(i.v) + ' (refunded)');
     return l.join(', ');
   }
   V.summe = function () { return stuecke().reduce(function (o, v) { o.n += korb[v]; o.gain += korb[v] * info(v).gain; return o; }, { n: 0, gain: 0 }); };
@@ -69,7 +69,7 @@
       btn('sellGo', '', sicher && warn.length ? '<span>Really sell? ' + cr(s.gain) + '</span><small>' + esc(kurz(warn)) + '</small>' : '<span>Sell all' + (s.n ? ' · ' + cr(s.gain) : '') + '</span>' + (s.n ? '<small>' + H.plural(s.n, 'item', 'items') + '</small>' : ''), sicher && warn.length ? 'danger' : 'pri', !s.n) + '</div>';
   }
   function kurz(warn) {
-    const n = function (re) { return warn.filter(function (w) { return re.test(w); }).length; }, a = n(/letztes/), b = n(/Stufe/), c = n(/Upgrades/), e = n(/veredelt/), d = warn.map(function (w) { return (/steckt in ([^,]+)/.exec(w) || [])[1]; }).filter(function (x, i, l) { return x && l.indexOf(x) === i; });
+    const n = function (re) { return warn.filter(function (w) { return re.test(w); }).length; }, a = n(/last copy/), b = n(/Level/), c = n(/upgrades/), e = n(/refined/), d = warn.map(function (w) { return (/installed in ([^,]+)/.exec(w) || [])[1]; }).filter(function (x, i, l) { return x && l.indexOf(x) === i; });
     return 'Includes: ' + [d.length ? 'installed in ' + d.join(', ') : '', a ? (a > 1 ? a + '× ' : '') + 'last copy' : '', b ? 'high level' : '', c ? 'upgrades' : '', e ? 'refined items (refunded)' : ''].filter(Boolean).join(', ');
   }
   function kachel(v) {
