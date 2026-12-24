@@ -27,10 +27,23 @@
 
   /* ---------- Hilfen ---------- */
   function aimFrom(x, y) { return Math.atan2(G.S.p.y - y, G.S.p.x - x); }
+  /* Zielwinkel mit Vorhalt für ein Geschoss des Tempos sp (vor den Tempofaktoren): SP.FOE.vorhalt. k = Anteil davon. */
+  function leadFrom(x, y, sp, k) {
+    const S = G.S, p = S.p, q = (S.test ? 0 : SP.foe('vorhalt', S.idx)) * (k === undefined ? 1 : k);
+    if (!q || !(sp > 0)) return aimFrom(x, y);
+    const dx = p.x - x, dy = p.y - y, t = q * Math.min(SP.FOE.vorhaltMax, Math.sqrt(dx * dx + dy * dy) / (sp * SP.ENEMY_SHOT_SPEED * SP.foe('tempo', S.idx)));
+    return Math.atan2(Math.max(40, Math.min(V.H - V.bot, p.y + (p.avy || 0) * t)) - y, Math.max(10, Math.min(W - 10, p.x + (p.avx || 0) * t)) - x);
+  }
+  /* Schuss nach unten; in späteren Missionen geht ein Teil davon schräg auf das Schiff (SP.FOE.zielt). */
+  function downAim(x, y, sp) {
+    const q = G.S.test ? 0 : SP.foe('zielt', G.S.idx);
+    if (!q || G.S.p.y < y + 40 || SP.rng() >= q) return Math.PI / 2;
+    return Math.PI / 2 + Math.max(-SP.FOE.schraeg, Math.min(SP.FOE.schraeg, leadFrom(x, y, sp) - Math.PI / 2));
+  }
   /* Einzige Quelle aller Gegnergeschosse: hier wirkt der Tempofaktor SP.ENEMY_SHOT_SPEED. */
   function eShot(x, y, a, sp, o) {
     const S = G.S;
-    o = o || {}; sp *= SP.ENEMY_SHOT_SPEED;
+    o = o || {}; sp *= SP.ENEMY_SHOT_SPEED * SP.foe('tempo', S.idx);
     const b = { x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r: (o.r || 4.5) * K.foeShot, look: o.look, hit: o.hit,
       dmg: (o.dmg || 10) * S.L.dmgMul, color: o.color || '#ff3d6e' };
     S.eb.push(b); return b;
@@ -84,7 +97,7 @@
       }
       e.x += e.dir * d.speed * dt; e.y += 20 * dt;
       e.fireT -= dt;
-      if (e.fireT <= 0 && !e.arm && e.x > 20 && e.x < W - 20 && canFire(e)) { e.fireT = d.gun.every; eShot(e.x, e.y + 8, Math.PI / 2, d.gun.speed * lvlV(), shotOf(d.gun)); }
+      if (e.fireT <= 0 && !e.arm && e.x > 20 && e.x < W - 20 && canFire(e)) { e.fireT = d.gun.every * SP.foe('takt', G.S.idx); const v = d.gun.speed * lvlV(); eShot(e.x, e.y + 8, downAim(e.x, e.y, v), v, shotOf(d.gun)); }
     },
     /* Minenleger: pendelt abwärts und setzt Minen ab */
     layer: function (e, dt, d) {
@@ -114,7 +127,7 @@
       e.block = e.t % (g.up + g.down) < g.up;
       if (was && !e.block) {
         FX.ring(e.x, e.y, e.r + 14, '#ffffff', 0.3);
-        if (!e.arm && canFire(e)) fan(e.x, e.y + e.r, aimFrom(e.x, e.y), 3, 0.5, d.gun.speed * lvlV(), shotOf(d.gun, '#c9dcff'));
+        if (!e.arm && canFire(e)) { const v = d.gun.speed * lvlV(), n = SP.foe('faecher', G.S.idx); fan(e.x, e.y + e.r, leadFrom(e.x, e.y, v), n, SP.FOE.luecke * (n - 1), v, shotOf(d.gun, '#c9dcff')); }
       }
     },
     /* Scherbe: stiebt seitlich weg und fällt schnell */
@@ -203,12 +216,12 @@
       if (!h || h.dead) { e.dead = true; e.gone = true; return; }
       e.x = h.x + e.ox; e.y = h.y + e.oy;
       if (p.dead || e.y < -20) return;
-      e.ang += Math.max(-d.gun.turn * dt, Math.min(d.gun.turn * dt, wrapA(aimFrom(e.x, e.y) - e.ang)));
+      e.ang += Math.max(-d.gun.turn * dt, Math.min(d.gun.turn * dt, wrapA(leadFrom(e.x, e.y, d.gun.speed * lvlV()) - e.ang)));
       if (e.mid != null) e.ang = e.mid + Math.max(-1.35, Math.min(1.35, wrapA(e.ang - e.mid)));   // Wandgeschütz: nur in den Gang
       if (S.test || e.arm || e.y < 20 || e.y > V.H * 0.8) return;
       e.fireT -= dt;
       if (e.fireT <= 0) {
-        e.fireT = d.gun.every;
+        e.fireT = d.gun.every * SP.foe('takt', G.S.idx);
         eShot(e.x + Math.cos(e.ang) * 20 * e.z, e.y + Math.sin(e.ang) * 20 * e.z, e.ang, d.gun.speed * lvlV(), shotOf(d.gun, '#ff9a6a'));
         S.eb[S.eb.length - 1].free = 0.25;   // kurz frei vom eigenen Sockel
       }
@@ -229,8 +242,38 @@
       }
     }
   }
+  /* Jagd: Wer lange an einer Stelle steht, in der Ecke oder unten am Rand, bekommt nach einer Warnung am Bildrand Verfolger von der
+     Seite (SP.FOE.jagd). Dazu die geglättete Bewegung des Schiffs (p.avx, p.avy) für den Vorhalt. */
+  function hunt(dt) {
+    const S = G.S, p = S.p, F = SP.FOE, n = S.test ? 0 : SP.foe('jagd', S.idx), k = Math.min(1, dt * 5);
+    p.avx = (p.avx || 0) + (Math.max(-300, Math.min(300, p.vx)) - (p.avx || 0)) * k; p.avy = (p.avy || 0) + (Math.max(-300, Math.min(300, p.vy)) - (p.avy || 0)) * k;
+    if (!n || S.over || p.dead) return;
+    const H = S.hunt || (S.hunt = { x: p.x, y: p.y, t: 0, cd: 6, warn: 0 });
+    H.cd -= dt;
+    if (H.warn > 0) {
+      H.warn -= dt;
+      if (H.warn <= 0) H.at.forEach(function (q, k) {
+        if (!H.zange) { const e = spawnBrood('kamikaze', q[0], q[1]); e.ang = aimFrom(q[0], q[1]); return; }
+        const a = leadFrom(q[0], q[1], F.zangeV, k ? 0 : 1);   // eine Seite hält vor, die andere zielt auf das Schiff: Lücken dazwischen
+        for (let i = 0; i < 3; i++) eShot(q[0], q[1], a + (i - 1) * F.luecke * 1.3, F.zangeV, { color: '#ffe14d', look: 'schwer', dmg: 15, hit: { push: 0.7 } });
+      });
+      return;
+    }
+    if ((p.x - H.x) * (p.x - H.x) + (p.y - H.y) * (p.y - H.y) > F.ruhe * F.ruhe) { H.x = p.x; H.y = p.y; H.t = 0; }
+    else if (S.enemies.length) H.t += dt * (p.x < 55 || p.x > W - 55 || p.y > V.H - V.bot - 30 ? F.rand : 1);
+    const boss = S.enemies.some(function (e) { return e.boss && !e.dead; });
+    if (H.cd > 0 || (!boss && H.t < F.wartet)) return;   // beim Boss kommt die Zange von selbst
+    H.t = 0; H.cd = boss ? F.zange : F.pause; H.warn = F.warn; H.at = []; H.zange = boss;
+    for (let i = 0; i < (boss ? 2 : n); i++) {   // zuerst von der Seite mit dem weiteren Weg
+      const left = (p.x > W / 2) === (i === 0), y = Math.max(60, p.y - (boss ? 130 : 190 + 40 * i));
+      H.at.push([left ? -18 : W + 18, y]);
+      FX.ring(left ? 4 : W - 4, y, 46, '#ffe14d', F.warn); FX.text(left ? 24 : W - 24, y, '!', '#ffe14d', true);
+    }
+    SP.audio.play('remove');
+  }
   function updateEnemies(real) {
     const S = G.S, p = S.p, bossAI = G.BOSS_AI;
+    hunt(real);
     /* Gegner */
     for (const e of S.enemies) {
       if (e.dead) continue;
@@ -264,11 +307,11 @@
         else if (d.fire && !S.test && e.y > 10 && e.y < V.H * 0.72 && !p.dead) {
           e.fireT -= dt;
           if (e.fireT <= 0) {
-            e.fireT = d.fire.every;
+            e.fireT = d.fire.every * SP.foe('takt', S.idx);
             const v = d.fire.speed * (1 + 0.1 * S.idx);
-            if (d.fire.type === 'down') eShot(e.x, e.y + e.r, Math.PI / 2, v, shotOf(d.fire));
-            else if (d.fire.type === 'aim') eShot(e.x, e.y + e.r, aimFrom(e.x, e.y), v, shotOf(d.fire, '#ff7ad9'));
-            else fan(e.x, e.y + e.r, aimFrom(e.x, e.y), 3, 0.5, v, shotOf(d.fire, '#c9a6ff'));
+            if (d.fire.type === 'down') eShot(e.x, e.y + e.r, downAim(e.x, e.y, v), v, shotOf(d.fire));
+            else if (d.fire.type === 'aim') eShot(e.x, e.y + e.r, leadFrom(e.x, e.y, v), v, shotOf(d.fire, '#ff7ad9'));
+            else { const n = SP.foe('faecher', S.idx); fan(e.x, e.y + e.r, leadFrom(e.x, e.y, v), n, SP.FOE.luecke * (n - 1), v, shotOf(d.fire, '#c9a6ff')); }
           }
         }
         if (e.y > V.H + 50 || e.x < -60 || e.x > W + 60) { e.dead = true; e.gone = true; continue; }
@@ -328,6 +371,6 @@
   }
 
   G.AI = enemyAI;
-  Object.assign(sys, { buildQueue: buildQueue, aimFrom: aimFrom, eShot: eShot, fan: fan, spawnEnemy: spawnEnemy, spawnBrood: spawnBrood, clampX: clampX, countType: countType,
+  Object.assign(sys, { buildQueue: buildQueue, aimFrom: aimFrom, leadFrom: leadFrom, eShot: eShot, fan: fan, spawnEnemy: spawnEnemy, spawnBrood: spawnBrood, clampX: clampX, countType: countType,
     splitEnemy: splitEnemy, updateWaves: updateWaves, updateEnemies: updateEnemies, updateEnemyShots: updateEnemyShots });
 })();

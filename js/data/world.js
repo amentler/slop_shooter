@@ -50,12 +50,12 @@
   /* credits der Bosse sind feste Beträge (kein creditMul der Mission). */
   SP.BOSSES = {
 
-    goliath:     { name: 'Goliath',     hp: 900,   r: 60, credits: 2700,  color: '#ff7a3d', hit: { push: 1.5 } },
-    hydra:       { name: 'Hydra',       hp: 3400,  r: 36, credits: 4500,  color: '#3dff8a', hit: { push: 1.2 } },
-    leviathan:   { name: 'Leviathan',   hp: 3600,  r: 44, credits: 7200,  color: '#4d7dff' },
-    arachne:     { name: 'Arachne',     hp: 5100,  r: 40, credits: 12150, color: '#ffe23d' },
-    matriarchin: { name: 'Matriarchin', hp: 9000,  r: 50, credits: 20250, color: '#ff6ad5' },
-    erebos:      { name: 'Erebos',      hp: 14000, r: 87, credits: 33300, color: '#ff4d4d' }
+    goliath:     { name: 'Goliath',     hp: 4700, zeit: 30,   r: 60, credits: 2700,  color: '#ff7a3d', hit: { push: 1.5 } },
+    hydra:       { name: 'Hydra',       hp: 6800, zeit: 34,  r: 36, credits: 4500,  color: '#3dff8a', hit: { push: 1.2 } },
+    leviathan:   { name: 'Leviathan',   hp: 11000, zeit: 38,  r: 44, credits: 7200,  color: '#4d7dff' },
+    arachne:     { name: 'Arachne',     hp: 12000, zeit: 50,  r: 40, credits: 12150, color: '#ffe23d' },
+    matriarchin: { name: 'Matriarchin', hp: 30000, zeit: 55,  r: 50, credits: 20250, color: '#ff6ad5' },
+    erebos:      { name: 'Erebos',      hp: 52000, zeit: 62, r: 87, credits: 33300, color: '#ff4d4d' }
   };
 
   /* ---------- Gelände ----------

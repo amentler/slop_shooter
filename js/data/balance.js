@@ -56,10 +56,10 @@
   /* Energie: Generatoren erzeugen gen pro Sekunde in einen Speicher (cap; Energiegeneratoren vergrößern ihn, js/data/items.js).
      Booster ziehen Energie beim Schub, Schildgeneratoren beim Aufladen. Ist der Speicher leer,
      arbeiten beide nur noch im Verhältnis Erzeugung/Bedarf; ohne Strom bleibt BOOST_MIN des Tempos. */
-  SP.ENERGY = { cap: 100, gen: 10, boostBase: 4, boostExtra: 6, shieldBase: 5, shieldExtra: 5, repair: 4, BOOST_MIN: 0.55 };
+  SP.ENERGY = { cap: 100, gen: 10, boostBase: 5, boostExtra: 8, shieldBase: 7, shieldExtra: 6, repair: 5, BOOST_MIN: 0.55 };
   /* Waffenkühler: jeder Waffenplatz (auch der des Co-Piloten) hat einen eigenen Kühlplatz. Ein eingebauter Kühler
      senkt die Hitze dieser Waffe um cut, zieht aber draw Energie pro Sekunde, solange die Waffe feuert. */
-  SP.WCOOL = { price: 2000, cut: 0.4, cutPer: 0.1, draw: 3 };   // cut bei Stufe 1, +cutPer je weiterer Stufe (bis EQ_MAX_LVL)
+  SP.WCOOL = { price: 2000, cut: 0.4, cutPer: 0.1, draw: 4 };   // cut bei Stufe 1, +cutPer je weiterer Stufe (bis EQ_MAX_LVL)
   SP.wcoolCut = function (lvl) { return lvl > 0 ? SP.WCOOL.cut + SP.WCOOL.cutPer * (lvl - 1) : 0; };
   SP.wcoolUpCost = function (lvl) { return SP.roundPrice(SP.WCOOL.price * Math.pow(SP.EQ_UP, lvl - 1)); };
   SP.PICKUP_REACH = 110;   // Entfernung, ab der Fundstücke (Waffen, Upgrades) zum Schiff gezogen werden
@@ -88,7 +88,7 @@
   SP.UP_SELL = 400;
   /* Waffen-Upgrade direkt an der Waffe kaufen (wenn keines im Lager liegt): base × mul^(schon in DIESE Waffe eingebaute
      Upgrades derselben Art), gerundet mit roundPrice (WIRTSCHAFT.md 2.4). */
-  SP.WUP_PRICE = { rate: { base: 1500, mul: 1.3 }, crit: { base: 800, mul: 1.3 } };
+  SP.WUP_PRICE = { rate: { base: 3000, mul: 1.3 }, crit: { base: 1600, mul: 1.3 } };
   SP.upPrice = function (kind, have) { return SP.roundPrice(SP.WUP_PRICE[kind].base * Math.pow(SP.WUP_PRICE[kind].mul, have || 0)); };
   /* Händler: Basiswaffen sind billig, Masse ist teuer. Gezählt wird je Basiswaffe, wie viele Stück der Spieler schon gekauft
      hat (save.bought) – einzeln oder als Teil einer aufgewerteten oder gebauten Waffe, der Preis ist derselbe.
@@ -105,6 +105,17 @@
   /* Tempofaktor für jedes Gegnergeschoss (Gegner, Geschütze, Minen, Bosse); wirkt an einer Stelle, in sys.eShot. Schussfolgen,
      Lücken in den Mustern und Vorwarnzeiten bleiben unverändert; die Lanzen des Erebos sind Strahlen ohne Flugzeit. */
   SP.ENEMY_SHOT_SPEED = 1.45;
+  /* Wie gut die Gegner angreifen, je Mission (Zeile 1 = Mission 1; spätere nehmen die letzte):
+       vorhalt – Anteil, mit dem gezielte Schüsse die Bewegung des Schiffs vorausnehmen (0 = zielt dorthin, wo es ist)
+       zielt   – Anteil der sonst senkrechten Schüsse (Jäger, Querläufer), die auf das Schiff gehen, höchstens schraeg nach außen
+       faecher – Geschosse im Fächer von Panzer und Bollwerk, Abstand luecke (Bogenmaß): bei gerader Zahl liegt eine Lücke in der Mitte
+       tempo   – Faktor auf ENEMY_SHOT_SPEED; takt – Faktor auf die Schusspausen gewöhnlicher Gegner
+       jagd    – Verfolger, die von der Seite kommen, wenn das Schiff wartet Sekunden lang im Umkreis ruhe bleibt (in Ecken und
+                 am unteren Rand zählt die Zeit × rand); warn = Ankündigung am Bildrand, pause = Abstand zur nächsten Jagd
+       zange   – beim Boss statt der Verfolger alle so viele Sekunden je drei Geschosse (Tempo zangeV) von beiden Seiten */
+  SP.FOE = { vorhalt: [0, 0.2, 0.45, 0.6, 0.7, 0.8, 0.85], zielt: [0, 0.15, 0.35, 0.45, 0.55, 0.65, 0.7], faecher: [3, 3, 3, 4, 5, 5], luecke: 0.24, tempo: [1, 1, 1.03, 1.08, 1.13, 1.18, 1.22], takt: [1, 0.95, 0.9, 0.85, 0.8, 0.78, 0.75],
+    jagd: [0, 1, 1, 1, 2, 2], zange: 7, zangeV: 150, schraeg: 0.7, wartet: 3.5, ruhe: 70, rand: 1.6, warn: 0.9, pause: 7, vorhaltMax: 1.1 };
+  SP.foe = function (was, idx) { const l = SP.FOE[was]; return l[Math.max(0, Math.min(l.length - 1, idx | 0))]; };
 
   /* ---------- Trefferwirkungen (js/game/impact.js) ----------
      Geschoss, Strahl oder Gegner trägt ein optionales Feld hit: { push, stun, root }:
@@ -115,7 +126,7 @@
        tau    – Abklingzeit des Stoßes in s
        cap    – ein einzelner Treffer kostet höchstens diesen Anteil von Hülle + Schild (nie tödlich aus voller Gesundheit)
        ram, ramBoss, ramHit – Schaden (× dmgMul) und Wirkung beim Rammen, wenn der Gegner nichts Eigenes nennt */
-  SP.IMPACT = { immune: 2, stunMax: 0.6, rootMax: 0.8, push: 50, pushMax: 80, tau: 0.13, cap: 0.34, ram: 24, ramBoss: 34, ramHit: { push: 1.1 } };
+  SP.IMPACT = { immune: 2, stunMax: 0.6, rootMax: 0.8, push: 50, pushMax: 80, tau: 0.13, cap: 0.3, ram: 24, ramBoss: 34, ramHit: { push: 1.1 } };
 
   /* ---------- Waffenstufen, Hitze, Waffen-Upgrades ----------
      Stufen: zwei gleiche Waffen gleicher Stufe ergeben eine der nächsten Stufe (bis WEAPON_MAX_LVL),
@@ -140,7 +151,11 @@
   /* Hitze entsteht pro Schuss: Hitze je Sekunde = Hitze je Geschoss (nach Geschossart) × Hitzefaktor der Waffe (m.heat, sonst 1) × Fusionsfaktor
      × Schüsse pro Sekunde × Geschosse pro Schuss. Mehr Feuerrate und Mehrfachschuss heizen also entsprechend stärker.
      Das Schiff führt cool pro Sekunde ab. Bei 100 überhitzt es und feuert erst unter HEAT_RESUME wieder. */
-  SP.HEAT = { bullet: 1.7, orb: 2.8, flame: 0.6, beam: 3, aura: 0.4, fusion: 1, dreifach: 1 };
+  SP.HEAT = { bullet: 2.1, orb: 3.5, flame: 0.75, beam: 3.75, aura: 0.5, fusion: 1, dreifach: 1 };
+  /* Panzerung der Bosse gegen sehr hohen Schaden: Ein Boss nimmt je Sekunde höchstens 1/zeit seines Lebens voll (zeit je Boss in
+     world.js), buf Sekunden davon auf einmal; was darüber hinausgeht, zählt nur mit dem Anteil over. Passend ausgerüstete
+     Schiffe bleiben darunter; wer viel Geld in Waffen steckt, ist schneller fertig, aber nicht in Sekunden. */
+  SP.BOSS_PANZER = { buf: 2, over: 0.3 };
   /* Zustände der Gegner (js/game/states.js), Zeiten in Sekunden.
      kalt: slow = Tempo und Schussfolge, voll = Kälte bis zum Einfrieren (danach t gefroren, immun = so lange nicht wieder);
      halt: festgehalten durch Elektro. Bosse frieren nie ein; Festhalten bremst sie nur kurz (boss).

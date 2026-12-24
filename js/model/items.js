@@ -45,7 +45,7 @@
   SP.fixFit = function () {
     Object.keys(SP.save.ships).forEach(function (id) {
       const used = {}, f = SP.save.ships[id].fit;
-      KINDS.forEach(function (kind) { f[kind].forEach(function (k, i) { if (k && (used[k] = (used[k] || 0) + 1) > SP.gearCount(k)) f[kind][i] = null; }); });
+      KINDS.forEach(function (kind) { f[kind].forEach(function (k, i) { if (k && !SP.fitThere(id, kind, i)) f[kind][i] = k = null; if (k && (used[k] = (used[k] || 0) + 1) > SP.gearCount(k)) f[kind][i] = null; }); });
       if (!f.copilot.some(Boolean)) f.wcool[CO] = null;   // ohne Sitz gibt es den Kühlplatz der Kanzel nicht
     });
   };

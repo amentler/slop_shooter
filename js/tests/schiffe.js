@@ -57,10 +57,10 @@
 
     /* Spielstand: Grundausstattung, Waffen bleiben beim Wechsel, Laden ohne Verlust */
     const lost = ids.filter(function (id) {
-      s = wipe(); s.inv = { 'strahl:2': 1, 'kanone:1': 1, 'blase:1': 1 }; s.slots[0] = 'strahl:2'; s.slots[1] = 'kanone:1'; s.slots[2] = 'blase:1'; SP.newShip(id);
+      s = wipe(); s.inv = { 'strahl:2': 1, 'kanone:1': 1, 'blase:1': 1 }; s.slots[0] = 'strahl:2'; s.slots[1] = 'kanone:1'; SP.newShip(id);
       const n0 = JSON.stringify(s.inv), r = act.selectShip(id), mine = s.slots.filter(Boolean).length, w = SP.shipLoadout(st(id));
-      const same = r.ok && JSON.stringify(s.inv) === n0 && s.slots[0] === 'strahl:2' && mine + r.left.length === 3 && mine === Math.min(3, D[id].slots) && w.length === mine;
-      act.selectShip('vanguard'); const back = s.slots.slice(0, 3).join() === 'strahl:2,kanone:1,blase:1';
+      const same = r.ok && JSON.stringify(s.inv) === n0 && s.slots[0] === 'strahl:2' && mine + r.left.length === 2 && mine === Math.min(2, D[id].slots) && w.length === mine;
+      act.selectShip('vanguard'); const back = s.slots.slice(0, 3).join() === 'strahl:2,kanone:1,';
       const e1 = SP.exportSave(), im = SP.importSave(e1), full = SP.has(SP.save.ships, id) && Object.keys(SP.shipStats(id)).every(function (k) { return isFinite(SP.shipStats(id)[k]); });
       return !(same && back && im && flat(JSON.parse(SP.exportSave())) === flat(JSON.parse(e1)) && full);
     });

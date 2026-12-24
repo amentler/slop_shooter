@@ -13,6 +13,7 @@
     const e = { type: id, def: d, boss: true, x: W / 2, y: -80, hp: d.hp, maxhp: d.hp, r: d.r * SP.SIZE.boss, R: d.r, z: SP.SIZE.boss, hit: d.hit, t: 0,
       burn: 0, burnT: 0, flash: 0, acc: 0, accT: 0, accCrit: false, rot: 0,
       phase: 1, a: 0, t1: 2, t2: 4, t3: 5, burst: 0, bt: 0 };
+    if (S.L.bossDmg) S.L = Object.assign({}, S.L, { dmgMul: S.L.dmgMul * S.L.bossDmg });   // langer Kampf: eigener Schadensfaktor, solange der Boss lebt
     S.enemies.push(e); S.boss = e; S.bossSpawned = true;
     S.banner = { txt: 'WARNUNG · ' + d.name.toUpperCase(), life: 2.6, warn: true };
     SP.audio.play('bossWarn'); SP.audio.music('boss');
@@ -44,7 +45,7 @@
   }
   /* Einrichtung beim ersten Bild dieser Bossart (die Art kann im Selbsttest nachträglich wechseln). */
   function ready(e, init) { if (e.made !== e.type) { e.made = e.type; e.arms = SP.ARMS.boss[e.type].map(sys.armOf); init(); } }
-  const toP = function (x, y) { return sys.aimFrom(x, y); };
+  const toP = function (x, y) { return sys.leadFrom(x, y, 170, 0.5); };   // mit halbem Vorhalt (SP.FOE)
   const ease = function (v, to, k) { return v + (to - v) * Math.min(1, k); };
   const cap = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
 

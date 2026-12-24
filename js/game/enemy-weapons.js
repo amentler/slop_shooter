@@ -87,7 +87,7 @@
   function updateArm(e, dt) {
     const S = G.S, m = e.arm, p = S.p, T = A.tele[m.kind];
     m.x = e.x + m.mx; m.y = e.y + m.my;
-    const aim = e.type === 'geschuetz' ? e.ang : sys.aimFrom(m.x, m.y);
+    const aim = e.type === 'geschuetz' ? e.ang : m.kind === 'beam' ? sys.aimFrom(m.x, m.y) : sys.leadFrom(m.x, m.y, A.speed[m.kind], 0.8);
     if (m.n > 0) {   // laufende Salve
       m.nt -= dt;
       if (m.nt <= 0) { m.n--; m.nt = m.gap; salvo(m.w, m.x + Math.cos(m.a) * 10 * e.z, m.y + Math.sin(m.a) * 10 * e.z, m.a, m.o); free(e); }
@@ -104,7 +104,7 @@
     m.k = Math.min(1, m.k + dt / T);   // Ankündigung läuft: m.k = 0..1
     if (m.k < A.lock && !p.dead) m.a = turn(m.a, aim, 2.4 * dt);
     if (m.k < 1) return;
-    m.k = 0; m.t = A.every[m.kind] * rand(0.85, 1.15) * (e.elite ? A.elite.every : 1);
+    m.k = 0; m.t = A.every[m.kind] * SP.foe('takt', S.idx) * rand(0.85, 1.15) * (e.elite ? A.elite.every : 1);
     if (m.kind === 'beam') return;   // der Strahl selbst läuft in S.ebeams
     m.o = {}; m.gap = 0.1; m.nt = 0;
     m.n = m.kind === 'flame' ? 9 : m.kind === 'charge' && m.w.salvo > 1 ? 4 : m.w.tg.kanone && m.w.count < 3 ? 3 : 1;
