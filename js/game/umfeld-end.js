@@ -11,7 +11,10 @@
   /* ====================== Verfolger ====================== */
   const R = T.renner;
   /* Eine Bahn in Spalte x: erst markiert, dann jagt der Gegner type darin nach oben. von: wessen Nachwuchs (Boss) */
-  sys.spur = function (x, type, von) { put({ kind: 'spur', x: x, t: 0, type: type, von: von || null }); SP.audio.play('bossWarn', { vol: 0.18 }); };
+  sys.spur = function (x, type, von) {
+    const b = put({ kind: 'spur', x: x, t: 0, type: type, von: von || null, warn: von ? sys.ansage(von, R.warn, 'voll') : R.warn });
+    if (von) sys.ansageTon(b.warn, 0.25); else SP.audio.play('bossWarn', { vol: 0.18 });
+  };
   function spalte(d, i) {
     const S = G.S; let x = d.x;
     if (x === 'p') x = i % 2 ? 0.12 + 0.76 * SP.rng() : S.p.x / W; else if (x === 'v') x = i % 2 ? 0.88 : 0.12; else x = i % 2 ? 1 - x : x;
@@ -33,7 +36,7 @@
   const REN = {};   // Kopie der Gegnerdaten für den Lauf nach oben: feuert nicht, trägt nichts
   K.spur = {
     step: function (b, dt) {
-      b.t += dt; if (b.t < R.warn || b.los) { if (b.t > R.warn + 0.5) b.dead = true; return; }
+      b.t += dt; if (b.t < b.warn || b.los) { if (b.t > b.warn + 0.5) b.dead = true; return; }
       b.los = true; if (G.S.p.dead || G.S.over) return;
       const e = sys.spawnEnemy(b.type, b.x, V.H + 36), d = e.def;
       e.nach = d; e.def = REN[b.type] || (REN[b.type] = Object.assign({}, d, { ai: 'renner', fire: null })); e.rot = Math.PI; if (b.von) { e.brood = true; }

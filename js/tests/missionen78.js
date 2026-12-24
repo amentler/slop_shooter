@@ -113,12 +113,12 @@
     ok('U Janus: beide Gesichter wechseln sich ab, dann teilt die Grenze das Feld, zuletzt zwei Hälften; eine bleibt immer vorn', seiten[1] && seiten[-1] && gr && b.hits.length === 2 && vorn === alle && nahe > 60);
     ok('U Trefferkreise der neuen Bosse mindestens 34, Lücken im Ring mindestens 60 Grad', SP.BOSSES.janus.haelfte * SP.SIZE.boss >= 34 && SP.BOSSES.janus.luecke >= 60 && SP.BOSSES.narziss.luecke >= 60);
 
-    /* Ankündigungen: jeder scharfe Strahl und jede gezeigte Bahn mindestens 0,8 s */
+    /* Ankündigungen: jeder scharfe Strahl und jede gezeigte Bahn mindestens 0,55 s (SP.ANSAGE) */
     let kurz = 9, viel = 0, meng = 0;
     [['narziss', M7], ['janus', M8]].forEach(function (q) { [1, 0.5, 0.2].forEach(function (f) {
       const D = leer(q[1]), S = D.S, b = boss(D, q[0]); lauf(D, 22, function (s) { s.p.inv = 1; b.hp = b.maxhp * f; s.p.tx = 200 + 150 * Math.sin(s.t); s.ebeams.forEach(function (x) { kurz = Math.min(kurz, x.warn); }); viel = Math.max(viel, s.eb.length); meng = Math.max(meng, s.enemies.length); });
     }); });
-    ok('U neue Bosse: jede Bahn mindestens 0,8 s vorher gezeigt, höchstens 90 Geschosse und 24 Gegner (' + viel + ', ' + meng + ')', kurz >= 0.8 && viel <= 90 && meng <= 24);
+    ok('U neue Bosse: jede Bahn mindestens 0,55 s vorher gezeigt, höchstens 90 Geschosse und 24 Gegner (' + viel + ', ' + meng + ')', kurz >= SP.ANSAGE.min.voll - 1e-9 && viel <= 90 && meng <= 24);
     G.stop(); SP.resetSave();
   });
 })();

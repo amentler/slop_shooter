@@ -9,7 +9,7 @@
   /* ---------- Verfolgerbahn: schmale Spur mit Winkeln, die nach oben laufen, und ein Warnzeichen am unteren Rand ---------- */
   D.renner = function () {};
   D.spur = function (c, b, t) {
-    const H = V.H, k = Math.min(1, b.t / T.renner.warn), a = b.los ? Math.max(0, 1 - (b.t - T.renner.warn) * 2) : 1, h = T.renner.halb;
+    const H = V.H, k = Math.min(1, b.t / b.warn), a = b.los ? Math.max(0, 1 - (b.t - b.warn) * 2) : 1, h = T.renner.halb;
     c.globalAlpha = (0.08 + 0.12 * k) * a; c.fillStyle = ROT; c.fillRect(b.x - h, H * 0.45, h * 2, H * 0.55);
     c.strokeStyle = ROT; c.lineWidth = 1.5; c.globalAlpha = (0.35 + 0.5 * k) * a; c.setLineDash([10, 8]); c.lineDashOffset = t * 90;
     c.beginPath(); c.moveTo(b.x - h, H); c.lineTo(b.x - h, H * 0.45); c.moveTo(b.x + h, H); c.lineTo(b.x + h, H * 0.45); c.stroke(); c.setLineDash([]);

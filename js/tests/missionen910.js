@@ -77,7 +77,7 @@
       const D = leer(q[1]), S = D.S, b = boss(D, q[0]); S.L = Object.assign({}, S.L, { druck: LV[q[1]].druck });
       lauf(D, 24, function (s) { s.p.inv = 1; b.hp = b.maxhp * f; s.p.tx = 200 + 150 * Math.sin(s.t); s.ebeams.forEach(function (x) { if (x.style !== 'mark' || x.half > 10) kurz = Math.min(kurz, x.warn); }); viel = Math.max(viel, s.eb.length); meng = Math.max(meng, s.enemies.length); });
     }); });
-    ok('V neue Bosse: jeder Strahl und jede Bahn mindestens 0,8 s vorher gezeigt, höchstens 90 Geschosse und 24 Gegner (' + viel + ', ' + meng + ')', kurz >= 0.8 && viel <= 90 && meng <= 24);
+    ok('V neue Bosse: jeder Strahl und jede Bahn mindestens 0,55 s vorher gezeigt, höchstens 90 Geschosse und 24 Gegner (' + viel + ', ' + meng + ')', kurz >= SP.ANSAGE.min.voll - 1e-9 && viel <= 90 && meng <= 24);
 
     /* Ende der Kampagne */
     SP.resetSave(); const s = SP.save, A = SP.act; s.unlocked = 10; LV.slice(0, 9).forEach(function (l) { s.completed[l.id] = true; }); SP.invAdd('rail', 9, 1); const vor = JSON.stringify(s.inv);
