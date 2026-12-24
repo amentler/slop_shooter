@@ -66,7 +66,7 @@
       attrMax: 7, hull: 115, shield: 60, speed: 280, agile: 1.15, regen: 9, cool: 26, dmg: 1.2, rate: 1.25, crit: 0.05, gen: 3.2, speicher: 2,
       mounts: [{ x: -13, y: -9, dir: -8, art: 'fluegel' }, { x: 0, y: -17, dir: 0, art: 'bug', haupt: true }, { x: 13, y: -9, dir: 8, art: 'fluegel' }],
       treff: 6, duesen: [[-4, 13], [4, 13]],
-      skill: skill('overcharge', 'Overcharge', 16, 'For five seconds no heat builds up; weapons cool instantly and fire faster.')
+      skill: skill('overcharge', 'Over\u00ADcharge', 16, 'For five seconds no heat builds up; weapons cool instantly and fire faster.')
     },
     dynamo: {
       name: 'Dynamo', role: 'Powerhouse', satz: 'Power for shield, thrust and coolers all at once', plus: 'Energy output ×1.6, two generator mounts',
@@ -74,7 +74,7 @@
       attrMax: 7, hull: 100, shield: 65, speed: 300, agile: 1.2, regen: 11, cool: 16, dmg: 1.35, rate: 1.1, crit: 0.06, gen: 1.6,
       mounts: [{ x: -18, y: -9, dir: 0, art: 'fluegel' }, { x: 0, y: -16, dir: 0, art: 'bug', haupt: true }, { x: 18, y: -9, dir: 0, art: 'fluegel' }],
       treff: 6, duesen: [[-4, 10], [4, 10]],
-      skill: skill('entladung', 'Discharge', 12, 'Lightning jumps to the eight nearest enemies and wipes out shots on the way. The fuller the energy storage, the stronger.')
+      skill: skill('entladung', 'Dis\u00ADcharge', 12, 'Lightning jumps to the eight nearest enemies and wipes out shots on the way. The fuller the energy storage, the stronger.')
     },
     schildwall: {
       name: 'Bulwark', role: 'Shield ship', satz: 'huge shield, little hull behind it', plus: 'Shield charges very fast, broadsides to left and right',

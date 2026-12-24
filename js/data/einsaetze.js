@@ -54,7 +54,7 @@
         name: 'Hornet', role: 'Swarm carrier', color: '#8dffb0', slots: 5, hull: 75, shield: 60, speed: 400, agile: 1.35, regen: 12, cool: 23, dmg: 1.2, rate: 1.1, crit: 0.05, strom: 4,
         mounts: [{ x: -20, y: -11, dir: 0, art: 'fluegel' }, { x: -9, y: -6, dir: 0, art: 'fluegel' }, { x: 0, y: -14, dir: 0, art: 'bug', haupt: true }, { x: 9, y: -6, dir: 0, art: 'fluegel' }, { x: 20, y: -11, dir: 0, art: 'fluegel' }],
         treff: 5, duesen: [[-6, 9], [6, 9]],
-        skill: { id: 'entladung', name: 'Discharge', cd: 12, desc: 'Lightning jumps to the eight nearest enemies and wipes out shots on the way. The fuller the energy storage, the stronger.' }
+        skill: { id: 'entladung', name: 'Dis\u00ADcharge', cd: 12, desc: 'Lightning jumps to the eight nearest enemies and wipes out shots on the way. The fuller the energy storage, the stronger.' }
       }),
       waffen: ['blase_flamme_drohne:5:1:1', 'kanone_drohne_blitz:5:1:1', 'streu_welle_drohne:5:1:1', 'kanone_drohne_lader:5:1:1', 'drohne_eis:5:1:1'], kuehler: 1, geraete: ['energie:3', 'energie:3'], attr: 3, m: 4,
       karte: {

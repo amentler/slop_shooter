@@ -27,7 +27,7 @@ Das Spiel ist englisch (US-Schreibweise), Quelltext, Bezeichner und Dokumente bl
 | Fähigkeit | Ability |
 | Abklingzeit | Cooldown |
 | Eigenschaft | Trait |
-| Fläche (Etappe vor dem Boss) | Area |
+| Wellen (Teil einer Etappe vor dem Boss) | Waves |
 | Wächter | Guardian |
 | Gefahr (Endlos) | Danger |
 | Verstärkung (Hilfe) | Reinforcement |

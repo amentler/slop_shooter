@@ -179,7 +179,7 @@
         ' aria-label="' + esc(say + H.folgeSatz(dann)) + '">' + H.folgeEcke(dann) + '<span><b>' + zeichen + '</b>' + text + '</span>';
     };
     const plus = zu ? halb('frei', '+', 'rateSet', (p.soll + 1) + '|' + k, true, stell(p.soll + 1), 'to ' + (p.soll + 1), 'Raise fire rate back to ' + (p.soll + 1) + ', free') + '</button>'
-      : halb('kauf' + (Date.now() - rateZeit < RATE_RUHE ? ' ruht' : ''), '+', 'upAdd', 'rate|' + k, q.ok, q.key && p.rate < SP.WUP_MAX ? q.key : null, q.ok || q.why === 'credits' ? q.price ? cr(q.price) : '<i class="ok">from storage</i>' : '',
+      : halb('kauf' + (Date.now() - rateZeit < RATE_RUHE ? ' ruht' : ''), '+', 'upAdd', 'rate|' + k, q.ok, q.key && p.rate < SP.WUP_MAX ? q.key : null, q.ok || q.why === 'credits' ? q.price ? cr(q.price) : '<i class="ok">stored</i>' : '',
         'Install next fire rate level' + (q.ok ? q.price ? ' for ' + q.price + ' credits' : ' from storage' : '')) + (q.ok ? '' : '<small>' + H.warum(q) + '</small>') + '</button>';
     let felder = ''; for (let i = 0; i < SP.WUP_MAX; i++) felder += '<i' + (i < p.soll ? ' class="an"' : i < p.rate ? ' class="zu"' : '') + '></i>';
     return '<div class="node rn" style="--tint:' + esc(X.color) + '" role="group" aria-label="Fire rate">' + plus +

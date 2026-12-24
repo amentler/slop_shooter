@@ -44,7 +44,7 @@
       attrMax: 8, hull: 130, shield: 60, speed: 265, regen: 9, cool: 19, dmg: 1.4, rate: 1, crit: 0.07,
       mounts: [{ x: -17, y: 2, dir: 0, art: 'fluegel' }, { x: 0, y: -18, dir: 0, art: 'bug', haupt: true }, { x: 0, y: 11, dir: 180, art: 'heck' }, { x: 17, y: 2, dir: 0, art: 'fluegel' }],
       co: { x: 0, y: -3 }, duesen: [[-4, 14], [4, 14]],
-      skill: { id: 'overcharge', name: 'Overcharge', cd: 18, desc: 'For five seconds no heat builds up; weapons cool instantly and fire faster.' }
+      skill: { id: 'overcharge', name: 'Over\u00ADcharge', cd: 18, desc: 'For five seconds no heat builds up; weapons cool instantly and fire faster.' }
     }
   };
 })();
