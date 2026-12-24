@@ -43,7 +43,7 @@
     /* v3 mit Geräten ohne Fassung: Erstattung und Umwandlung zusammen, ein zweites Laden erstattet nichts mehr */
     const o3 = { v: 3, eco: 1, credits: 1000, ships: { vanguard: { attrs: { hull: 2 }, eq: { boost: 2, shield: 1, gen: 1, tractor: 1 }, eqLvl: { boost: [3, 2], gen: [2, 1] }, wcool: [2, 0, 1, 4, 0, 0] } } };
     const back = IT.manoever.price[0] + SP.eqUpCost('boost', 1, 1) + SP.EQUIP.gen.price[0] + SP.eqUpCost('gen', 0, 1) + SP.EQUIP.tractor.price[0];
-    const v3 = function () { const s = SP.save, f = s.ships.vanguard.fit; return s.credits === 1000 + back && s.gear['schub:3'] === 1 && s.gear['kapgen:1'] === 1 && s.gear['wkuehler:4'] === 1 && !s.gear['manoever:2'] && f.boost.join() === 'schub:3' && f.shield.join() === 'kapgen:1' && f.wcool[0] === 'wkuehler:2' && f.wcool[2] === 'wkuehler:1' && !f.wcool[3]; };
+    const v3 = function () { const s = SP.save, f = s.ships.vanguard.fit; return s.credits === 1000 + back && s.gear['schub:3'] === 1 && s.gear['kapgen:1'] === 1 && s.gear['wkuehler:4'] === 1 && !s.gear['manoever:2'] && f.boost.join() === 'schub:3' && f.shield.join() === 'kapgen:1' && f.wcool[0] === 'wkuehler:2' && s.gear['wkuehler:1'] === 1 && !f.wcool[2] && !f.wcool[3]; };
     let e3 = SP.importSave(JSON.stringify(o3)) && v3() && SP.refunded.items.length === 3;
     e3 = e3 && SP.importSave(SP.exportSave()) && v3() && !SP.refunded;
     const LS = SP.META.saveKey, LO = SP.META.oldSaveKeys[0]; let old = false;
@@ -59,15 +59,23 @@
       SP.importSave(JSON.stringify({ v: 4, eco: 1, credits: 5, gear: { 'schub:1': 1, 'schub:9': 3, 'nix:1': 1, 'toString:1': 2, 'kapgen:2': -1, 'panzer:1': 'x' }, ships: { vanguard: {}, corsair: { fit: { boost: ['schub:1', 'schub:1'], shield: ['schub:1'], gen: 'x' }, eq: { gen: 2 } } } })) &&
       Object.keys(SP.save.gear).join() === 'schub:1' && SP.save.ships.corsair.fit.boost.join() === 'schub:1,' && SP.save.ships.corsair.fit.shield[0] === null && SP.save.credits === 5 && SP.fitCount('corsair', 'gen') === 0);
 
+    /* Dritter Waffenplatz der Vanguard entfällt: Waffe samt Stufe und Upgrades und ihr Kühler liegen frei im Lager, der Hinweis kommt einmal */
+    const v4 = { v: 4, eco: 1, arch: 1, refunded: 1, credits: 7, ship: 'vanguard', inv: { 'laser:3:2:1': 1, 'blase:2': 1, 'streu:2': 1 }, slots: ['blase:2', 'streu:2', 'laser:3:2:1', null, null, null],
+      gear: { 'wkuehler:3': 1, 'wkuehler:1': 1 }, run: { live: 'nebel', at: { nebel: { st: 1, pz: 1, fails: 0 } } }, ships: { vanguard: { fit: { wcool: ['wkuehler:1', null, 'wkuehler:3', null, null, null] } } } };
+    const wieV4 = function () { const s = SP.save; return s.slots.join() === 'blase:2,streu:2,,,,' && s.inv['laser:3:2:1'] === 1 && SP.freeCount('laser:3:2:1') === 1 && s.gear['wkuehler:3'] === 1 && SP.gearSpare('wkuehler:3') === 1 && s.ships.vanguard.fit.wcool.join() === 'wkuehler:1,,,,,' && SP.runLive() === 1; };
+    const p1 = SP.importSave(JSON.stringify(v4)) && wieV4() && SP.moved === 1 && SP.movedText() !== '', p2 = SP.importSave(SP.exportSave()) && wieV4() && SP.moved === 0 && SP.movedText() === '';
+    v4.ship = 'phantom'; v4.ships.phantom = {}; v4.ships.vanguard.slots = v4.slots; const p3 = SP.importSave(JSON.stringify(v4)) && SP.save.slots[2] === 'laser:3:2:1' && SP.save.ships.vanguard.slots.join() === 'blase:2,streu:2,,,,' && SP.moved === 1;
+    ok('A Vanguard mit zwei Waffenplätzen: dritte Waffe und Kühler wandern ins Lager, auch mitten im Einsatz und geparkt, Hinweis nur einmal', p1 && p2 && p3);
+
     /* Formel */
     SP.resetSave(); ids4.forEach(function (id) { if (!SP.save.ships[id]) SP.newShip(id); });
     let s = SP.save;
     const V = s.ships.vanguard, S = function (id) { return SP.shipStats(id || 'vanguard'); };
     V.attrs.shield = 2 * SP.ATTR_PTS; SP.devFit('vanguard', { shield: 1, boost: 1 }, 2);
-    const f1 = near(S().shield, (50 + IT.kapgen.x) * (1 + 0.16 * 2)) && near(S().speed, 320 + IT.schub.x);
+    const f1 = near(S().shield, (50 + IT.kapgen.x) * (1 + 0.16 * (1 + IT.kapgen.y + IT.kapgen.yl))) && near(S().speed, 320 + IT.schub.x);
     SP.devFit('aegis', { shield: 2, gen: 2, armor: 2, cooler: 2, repair: 1, copilot: 1 }, { repair: [3], copilot: [4] });
     s.ships.aegis.attrs.hull = 3 * SP.ATTR_PTS; let a = S('aegis');
-    const f2 = near(a.hull, (170 + 2 * IT.panzer.x) * (1 + 0.24 * 2)) && near(a.shield, 90 + IT.kapgen.x) && near(a.regen, 11 + IT.schnell.x) && near(a.sDelay, 1.7) && near(a.energyGen, 30) && a.energyCap === 200 && near(a.cool, 28 + 2 * IT.kuehler.x) && near(a.repair, 4) && near(a.coDmg, 1.3) && a.drawShield === 15 && a.drawRepair === 4;
+    const f2 = near(a.hull, (170 + 2 * IT.panzer.x) * (1 + 0.24 * (1 + 2 * IT.panzer.y))) && near(a.shield, 90 + IT.kapgen.x) && near(a.regen, 11 + IT.schnell.x) && near(a.sDelay, 1.7) && near(a.energyGen, 30) && a.energyCap === 200 && near(a.cool, 28 + 2 * IT.kuehler.x) && near(a.repair, 2 + 2 * IT.repair.xl) && near(a.coDmg, 1.3) && a.drawShield === SP.ENERGY.shieldBase + SP.ENERGY.shieldExtra * 2 && a.drawRepair === SP.ENERGY.repair;
     s.gear['schnell:1'] = 2; s.ships.aegis.fit.shield = ['schnell:1', 'schnell:1']; a = S('aegis');
     ok('A Formel (Grundwert + Σ x) × (1 + Attribut × (1 + Σ y)), Zusatzeffekte, zwei gleiche Geräte, Mindestpause des Schilds', f1 && f2 && near(a.regen, 11 + 2 * IT.schnell.x) && near(a.sDelay, SP.SHIELD_DELAY_MIN) && near(a.shield, 90));
     /* Kein Schiff steht mit denselben Geräten mehr als 2 % schwächer da als vor der Umstellung (alt = damalige Rechnung).
@@ -80,15 +88,15 @@
       SP.ATTRS.forEach(function (x, i) { s.ships[id].attrs[x.id] = 3 + 2 * i; at[x.id] = x.per * (3 + 2 * i) / SP.ATTR_PTS; });
       SP.devFit(id, eq, l);
       const c = S(id), alt = {
-        hull: d.hull * (1 + 0.4 * eq.armor) * (1 + at.hull * (1 + y * eq.armor)), shield: d.shield * (1 + 0.5 * one(eq.shield)) * (1 + at.shield * (1 + y * eq.shield)),
+        // Hülle und Schild fehlen hier: ihre Geräte sind absichtlich schwächer geworden (BALANCE.md 17)
         regen: d.regen * (1 + 0.8 * two(eq.shield)) * (1 + at.regen), speed: d.speed * (1 + 0.15 * one(eq.boost)) * (1 + at.speed * (1 + y * one(eq.boost))),
         agility: Math.min(SP.AGILE_MAX, (d.agile || 1) * (1 + 0.45 * two(eq.boost)) * (1 + at.agile * (1 + y * two(eq.boost)))), cool: d.cool * (1 + 0.4 * eq.cooler) * (1 + at.cool * (1 + y * eq.cooler)),
-        energyGen: 10 * (1 + eq.gen) * (1 + at.energy * (1 + y * eq.gen)), energyCap: 100 + 50 * eq.gen, repair: eq.repair ? 2 * (1 + 0.5 * (l - 1)) : 0, reach: 110 * (eq.tractor ? 2 + l : 1), coDmg: eq.copilot ? 1 + 0.1 * (l - 1) : 1
+        energyGen: 10 * (1 + eq.gen) * (1 + at.energy * (1 + y * eq.gen)), energyCap: 100 + 50 * eq.gen, repair: eq.repair ? 2 * (1 + 0.25 * (l - 1)) : 0, reach: 110 * (eq.tractor ? 2 + l : 1), coDmg: eq.copilot ? 1 + 0.1 * (l - 1) : 1
       };
       Object.keys(alt).forEach(function (v) { if (!(c[v] >= alt[v] * 0.98 - 1e-9)) weak.push(id + ' ' + v + ' ' + cap + '×' + l); });
-      if (c.drawBoost !== 4 + 6 * eq.boost || c.drawShield !== 5 + 5 * eq.shield || !near(c.sDelay, SP.SHIELD_DELAY - 0.9 * two(eq.shield))) weak.push(id + ' Bedarf oder Schildpause ' + cap + '×' + l);
+      if (c.drawBoost !== SP.ENERGY.boostBase + SP.ENERGY.boostExtra * eq.boost || c.drawShield !== SP.ENERGY.shieldBase + SP.ENERGY.shieldExtra * eq.shield || !near(c.sDelay, SP.SHIELD_DELAY - 0.9 * two(eq.shield))) weak.push(id + ' Bedarf oder Schildpause ' + cap + '×' + l);
     }); }); });
-    ok('A Kein Schiff ist mit denselben Geräten mehr als 2 % schwächer als vor der Umstellung' + (weak.length ? ': ' + weak.slice(0, 4).join() : ''), !weak.length);
+    ok('A Kein Schiff ist mit denselben Geräten mehr als 2 % schwächer als vor der Umstellung (außer Hülle und Schild)' + (weak.length ? ': ' + weak.slice(0, 4).join() : ''), !weak.length);
 
     /* Kaufen, einbauen, aufwerten, ausbauen, verkaufen */
     SP.resetSave(); s = SP.save; s.credits = 0;

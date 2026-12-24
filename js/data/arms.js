@@ -10,7 +10,7 @@
     dmg: { bullet: 9, orb: 11, flame: 6, beam: 18, charge: 24 }, perLvl: 0.04,
     /* Ankündigung in Sekunden: Mündung lädt in Waffenfarbe auf; Gewehr und Strahl zeigen zusätzlich ihre Linie. Nach dem
        Anteil lock dreht die Waffe nicht mehr nach. */
-    tele: { bullet: 0.5, orb: 0.55, flame: 0.65, beam: 1.0, charge: 1.3, aim: 0.85 }, lock: 0.62,
+    tele: { bullet: 0.22, orb: 0.25, flame: 0.32, beam: 0.55, charge: 0.55, aim: 0.42 }, lock: 0.62,
     every: { bullet: 2.6, orb: 2.9, flame: 3.4, beam: 4.4, charge: 5, aim: 3.2 },   // Sekunden zwischen zwei Salven
     speed: { bullet: 175, orb: 130, flame: 190, charge: 200, aim: 290 },            // Geschosstempo (dazu 10 % je Mission)
     /* Wirkung beim Treffer, nach Waffe oder Zutat: push = Stärke des Stoßes (1 = kräftig), stun = Sekunden betäubt,

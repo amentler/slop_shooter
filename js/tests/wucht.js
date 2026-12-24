@@ -16,7 +16,7 @@
     p.x = p.tx = [200, 60, 340, 130][seed % 4]; p.y = p.ty = V.H * 0.55; p.vx = p.vy = 0;
     for (let i = 0; i < 3000; i++) {
       S.eb.length = 0; e.hp = e.maxhp; p.inv = 1; p.touchT = 1; D.update(1 / 60);
-      const h = e.heads && e.heads.filter(function (h) { return h.st === 3 && h.t > 0.7; })[0];
+      const h = e.heads && e.heads.filter(function (h) { return h.st === 3 && h.t > 0.45; })[0];   // kurz vor dem Zustoßen (0,5 s)
       if (h) { const Z = SP.SIZE.boss, d = 230; p.x = p.tx = Math.max(14, Math.min(V.W - 14, e.x + h.x * Z + Math.cos(h.a) * d)); p.y = p.ty = e.y + h.y * Z + Math.sin(h.a) * d; p.inv = 0; p.touchT = 0; return true; }
     }
     return false;

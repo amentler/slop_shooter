@@ -58,7 +58,7 @@
     const S = G.S, p = S.p, k = S.ship.skill;
     if (!k || !START[k.id]) return use0();
     if (p.cd > 0 || p.dead || S.over) return;
-    p.cd = p.cdMax; SP.audio.play('skill', { id: k.id }); START[k.id](p);
+    p.cd = p.cdMax; SP.audio.play('skill', { id: k.id }); START[k.id](p); p.energy = Math.max(0, p.energy - SP.ENERGY.skill);
   };
 
   /* Zielerfassung: solange sie läuft, trifft jede Waffe kritisch; jedes Bild gesetzt, weil Upgrades die Waffen neu aufbauen. */
@@ -91,8 +91,8 @@
     if (p.skill === 'doppel' && !p.dead) volley(dt);
   };
   sys.updateDrops = function (dt) {
-    const S = G.S, st = S.st, r = st.reach;
+    const S = G.S, st = S.st, r = st.reach, c = st.coinReach;
     if (S.p.skill !== 'magnet') return drops0(dt);
-    st.reach = K.magnet.reach; drops0(dt); st.reach = r;   // ein dabei eingesammeltes Upgrade setzt S.st neu, hier zählt der alte Stand
+    st.reach = st.coinReach = K.magnet.reach; drops0(dt); st.reach = r; st.coinReach = c;   // ein dabei eingesammeltes Upgrade setzt S.st neu, hier zählt der alte Stand
   };
 })();

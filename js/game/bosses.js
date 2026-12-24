@@ -13,6 +13,7 @@
     const e = { type: id, def: d, boss: true, x: W / 2, y: -80, hp: d.hp, maxhp: d.hp, r: d.r * SP.SIZE.boss, R: d.r, z: SP.SIZE.boss, hit: d.hit, t: 0,
       burn: 0, burnT: 0, flash: 0, acc: 0, accT: 0, accCrit: false, rot: 0,
       phase: 1, a: 0, t1: 2, t2: 4, t3: 5, burst: 0, bt: 0 };
+    if (S.L.bossDmg) S.L = Object.assign({}, S.L, { dmgMul: S.L.dmgMul * S.L.bossDmg });   // langer Kampf: eigener Schadensfaktor, solange der Boss lebt
     S.enemies.push(e); S.boss = e; S.bossSpawned = true;
     S.banner = { txt: 'WARNUNG · ' + d.name.toUpperCase(), life: 2.6, warn: true };
     SP.audio.play('bossWarn'); SP.audio.music('boss');
@@ -44,7 +45,7 @@
   }
   /* Einrichtung beim ersten Bild dieser Bossart (die Art kann im Selbsttest nachträglich wechseln). */
   function ready(e, init) { if (e.made !== e.type) { e.made = e.type; e.arms = SP.ARMS.boss[e.type].map(sys.armOf); init(); } }
-  const toP = function (x, y) { return sys.aimFrom(x, y); };
+  const toP = function (x, y) { return sys.leadFrom(x, y, 170, 0.5); };   // mit halbem Vorhalt (SP.FOE)
   const ease = function (v, to, k) { return v + (to - v) * Math.min(1, k); };
   const cap = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
 
@@ -66,7 +67,9 @@
 
   /* Gang der Arachne: Wechselschritt aus zwei Vierergruppen (l.set), je Gruppe zwei Beine links und zwei rechts. Ein Fuß steht fest,
      bis der Leib zu weit weg ist; er hebt erst ab, wenn die andere Gruppe steht. In Ruhe rücken alle Füße auf ihre spiegelgleichen
-     Plätze. e.heb = Vorderbeine gehoben (Ankündigung). Nur Gestalt: ohne Zufall, ohne Wirkung auf Treffer. */
+     Plätze. e.heb = Vorderbeine gehoben (Ankündigung). Ohne Zufall. Liefert die Berührungsflächen
+     der Beine: Schüsse gehen hindurch, das Schiff nicht. */
+  const KH = [44, 40, 38, 40], KX = [13, 9, 9, 10];   // Kniehöhe über dem Boden und Abstand nach außen, je Beinpaar von vorn
   function stride(e, dt) {
     const vx = (e.x - e.lx) / dt, vy = (e.y - e.ly) / dt, still = vx * vx + vy * vy < 100, busy = [false, false]; e.lx = e.x; e.ly = e.y;
     for (const l of e.legs) if (l.go) busy[l.set] = true;
@@ -80,6 +83,20 @@
       if (d - m < 2) l.go = false;
     }
     e.heb = toward(e.heb, e.aimK > 0 || e.spin > 0 || (e.hop && e.phase > 1) ? 1 : 0, 5 * dt);
+    /* Haltung in Grundmaßen am Leib: Knie (kx, ky) und Kralle (tx, ty). Der Leib hängt zwischen den Knien: Das Knie liegt über der
+       Mitte von Hüfte und Fuß; weit gestreckte Beine senken es. Gezeichnet in boss-art.js. */
+    const limbs = [], heb = e.heb;
+    for (const l of e.legs) {
+      const k = l.k; let fx = (l.fx - e.x) / Z, fy = (l.fy - e.y) / Z - 13 * l.up;
+      const far = Math.sqrt((fx - l.rx) * (fx - l.rx) + (fy - l.ry) * (fy - l.ry));
+      let kx = l.hx + (fx - l.hx) * 0.45 + l.s * KX[k], ky = l.hy + (fy - l.hy) * 0.45 - KH[k] + Math.min(16, far * 0.25);
+      if (k === 0 && heb > 0) {   // Drohgebärde: Vorderbeine heben sich, Krallen nach oben
+        kx += (l.s * 38 - kx) * heb; ky += (44 - ky) * heb; fx += (l.s * 64 - fx) * heb; fy += (3 + 3 * Math.sin(e.t * 9) - fy) * heb;
+      }
+      l.kx = kx; l.ky = ky; l.tx = fx; l.ty = fy;
+      if (!l.dead) limbs.push([l.hx + (kx - l.hx) * 0.65, l.hy + (ky - l.hy) * 0.65, 3], [kx, ky, 4], [kx + (fx - kx) * 0.33, ky + (fy - ky) * 0.33, 3], [kx + (fx - kx) * 0.66, ky + (fy - ky) * 0.66, 3], [fx, fy, 2.5]);
+    }
+    return limbs;
   }
 
   const bossAI = {
@@ -104,7 +121,7 @@
         const x = e.x + (i ? 58 : -58) * Z, y = e.y + 2 * Z;
         q.kick = Math.max(0, q.kick - 6 * dt);
         if (q.chg < 0.6 && !q.n) q.a = cap(sys.turn(q.a, toP(x, y), 1.7 * dt), DOWN - 1.15, DOWN + 1.15);
-        if (q.on) { q.chg += dt / 0.85; if (q.chg >= 1) { q.on = false; q.chg = 0; q.n = ph === 3 ? 4 : 3; q.nt = 0; } }
+        if (q.on) { q.chg += dt / 0.6; if (q.chg >= 1) { q.on = false; q.chg = 0; q.n = ph === 3 ? 4 : 3; q.nt = 0; } }
         if (q.n > 0) { q.nt -= dt; if (q.nt <= 0) { q.nt = 0.16; q.n--; q.kick = 1; sys.salvo(e.arms[0].w, x + Math.cos(q.a) * 36 * Z, y + Math.sin(q.a) * 36 * Z, q.a, { n: 2 + (q.n === 0 && ph > 1 ? 1 : 0), arc: 0.16 + 0.1 * ph, sp: 185 }); } }
       });
       if (e.t2 <= 0 && e.gap === undefined) { e.gap = Math.floor(SP.rng() * 9); e.ports = 0.001; }
@@ -121,7 +138,7 @@
         }
       }
       if (ph > 1 && e.t3 <= 0) { e.t3 = ph === 3 ? 4.6 : 6; e.mainOn = true; }
-      if (e.mainOn) { e.main += dt / 1.3; if (e.main >= 1) { e.main = 0; e.mainOn = false; sys.salvo(e.arms[1].w, e.x, e.y + 38 * Z, toP(e.x, e.y + 38 * Z), { n: 1, r: 13, sp: 170 }); } }
+      if (e.mainOn) { e.main += dt / 0.8; if (e.main >= 1) { e.main = 0; e.mainOn = false; sys.salvo(e.arms[1].w, e.x, e.y + 38 * Z, toP(e.x, e.y + 38 * Z), { n: 1, r: 13, sp: 170 }); } }
     },
 
     /* Hydra – drei Köpfe an langen Hälsen, jeder mit eigener Waffe. Der feuernde Kopf zieht sich zurück und reißt das Maul auf;
@@ -174,12 +191,12 @@
           if (h.n <= 0 && h.t > 0.7) { h.st = 0; h.t = 0; }
         } else {   // Biss: Bahn markieren, zustoßen, zurück
           const R = Math.min(330, V.H * 0.45);
-          if (h.t < 0.75) {
+          if (h.t < 0.5) {
             if (h.t < 0.4 || !h.lane) h.a = sys.turn(h.a, aim, 3.5 * dt);
-            if (!h.lane) h.lane = sys.eBeam({ style: 'mark', color: e.def.color, half: 17 * Z, warn: 0.95, fire: 0, len: R, src: e, at: function (b) { b.x = e.x + h.x * Z; b.y = e.y + h.y * Z; b.a = h.a; if (h.t > 0.75) return false; } });
+            if (!h.lane) h.lane = sys.eBeam({ style: 'mark', color: e.def.color, half: 17 * Z, warn: 0.7, fire: 0, len: R, src: e, at: function (b) { b.x = e.x + h.x * Z; b.y = e.y + h.y * Z; b.a = h.a; if (h.t > 0.5) return false; } });
             h.open = Math.min(1, h.t / 0.5); h.y = ease(h.y, 40, 4 * dt); h.bx = h.x; h.by = h.y;
           } else {
-            const u = (h.t - 0.75) / 0.95, z = Math.min(1, Math.max(0, (u - 0.32) / 0.68)), k = u < 0.32 ? u / 0.32 : 1 - z * z * (3 - 2 * z);
+            const u = (h.t - 0.5) / 0.95, z = Math.min(1, Math.max(0, (u - 0.32) / 0.68)), k = u < 0.32 ? u / 0.32 : 1 - z * z * (3 - 2 * z);
             h.x = h.bx + Math.cos(h.a) * R / Z * k; h.y = h.by + Math.sin(h.a) * R / Z * k; h.open = toward(h.open, u < 0.3 ? 1 : 0, 10 * dt); h.bow = toward(h.bow, 14 * Math.sin(e.t * 9) * (1 - k), 90 * dt);
             if (u >= 1) { h.st = 0; h.t = 0; h.lane = null; }
           }
@@ -217,10 +234,10 @@
         e.dir = sys.turn(e.dir, swim, 1.3 * dt); e.jaw = Math.max(0, e.jaw - 3 * dt); e.lit = -1;
         if (e.t1 <= 0) { e.st = 1; e.lit = 0; e.n++; e.beam = ph > 1 && e.n % 2 === 0; }
       } else if (e.st === 1) {   // Licht läuft zum Maul
-        e.lit += dt / (e.beam ? 1.0 : 1.15); e.jaw = Math.max(e.jaw - 3 * dt, 0, (e.lit - 0.55) / 0.45); e.dir = sys.turn(e.dir, aim, 1.5 * dt);
+        e.lit += dt / (e.beam ? 0.7 : 0.8); e.jaw = Math.max(e.jaw - 3 * dt, 0, (e.lit - 0.55) / 0.45); e.dir = sys.turn(e.dir, aim, 1.5 * dt);
         if (e.lit >= 1) {
           if (e.beam) {   // Maulstrahl: Warnlinie, dann schwenkt er langsam zum Spieler
-            e.st = 2; e.bt = 0; sys.beams(e, e.arms[0].w, function () { return [mx(), my(), e.dir]; }, { n: ph === 3 ? 3 : 1, sweep: true, beam: { warn: 0.8, fire: 1.3, half: 11 } });
+            e.st = 2; e.bt = 0; sys.beams(e, e.arms[0].w, function () { return [mx(), my(), e.dir]; }, { n: ph === 3 ? 3 : 1, sweep: true, beam: { warn: 0.6, fire: 1.3, half: 11 } });
           } else {       // Sonar: Geschossring mit Lücke in der Nähe des Spielers
             const n = 26, g = toP(e.x, e.y) + rand(-0.55, 0.55);
             for (let r = 0; r < (ph === 3 ? 2 : 1); r++) for (let i = 0; i < n; i++) { const a = g + (i + 0.5) / n * TAU, q = Math.abs(sys.wrapA(a - g - r * 0.35)); if (q > 0.3) sys.eShot(mx(), my() - r * 12, a, 140 - r * 28, { color: '#8ffaff', look: 'ring' }); }
@@ -234,7 +251,7 @@
       chain();
     },
 
-    /* Arachne – klein, huscht ruckweise auf acht Beinen (vier je Seite, spiegelgleich; reine Gestalt, treffbar sind Vorder- und Hinterleib). Sie setzt Netzknoten; die Fäden dazwischen sind erst gestrichelt, dann
+    /* Arachne – klein, huscht ruckweise auf acht Beinen (vier je Seite, spiegelgleich; treffbar sind Vorder- und Hinterleib, die Beine berühren nur das Schiff). Sie setzt Netzknoten; die Fäden dazwischen sind erst gestrichelt, dann
        glühend. Ein zerschossener Knoten löst seine Fäden. Von oben zielt sie mit dem Scharfschützengewehr (Ziellinie). */
     arachne: function (e, dt) {
       ready(e, function () {
@@ -246,8 +263,7 @@
         e.tx = e.x; e.ty = 145; e.dash = 1.2; e.aimK = 0; e.spin = 0; e.t1 = 1.5; e.t2 = 3; e.t3 = 1.2;
       });
       const S = G.S;
-      stride(e, dt);
-      sys.setHits(e, [[0, 12, 17], [0, -20, 27], [0, -44, 19]]);
+      sys.setHits(e, [[0, 12, 17], [0, -20, 27], [0, -44, 19]], stride(e, dt));
       if (enter(e, dt, 70, 142)) return;
       if (!e.w) e.run = 70;
       if (phase(e, [0.66, 0.33], 0, -30)) { e.aimK = 0; e.spin = 0; }
@@ -274,11 +290,11 @@
       if (e.t1 <= 0 && e.aimK <= 0 && !e.hop) {   // Scharfschuss: Ziellinie folgt, rastet ein, Schuss
         const beam = ph === 3 && (e.shots = (e.shots || 0) + 1) % 2 === 0;
         e.aimK = 0.001; e.aA = toP(e.x, e.y + 30 * Z); e.kindB = beam;
-        if (beam) sys.beams(e, e.arms[1].w, function () { return [e.x, e.y + 30 * Z, e.aA]; }, { n: 1, beam: { warn: 1.05, fire: 0.6 } });
-        else sys.eBeam({ style: 'mark', color: e.arms[0].w.color, half: 1.2, warn: 1.05, fire: 0, src: e, at: function (b) { b.x = e.x; b.y = e.y + 30 * Z; b.a = e.aA; } });
+        if (beam) sys.beams(e, e.arms[1].w, function () { return [e.x, e.y + 30 * Z, e.aA]; }, { n: 1, beam: { warn: 0.7, fire: 0.6 } });
+        else sys.eBeam({ style: 'mark', color: e.arms[0].w.color, half: 1.2, warn: 0.7, fire: 0, src: e, at: function (b) { b.x = e.x; b.y = e.y + 30 * Z; b.a = e.aA; } });
       }
       if (e.aimK > 0) {
-        e.aimK += dt / 1.05; e.dash = Math.max(e.dash, 0.35);
+        e.aimK += dt / 0.7; e.dash = Math.max(e.dash, 0.35);
         if (e.aimK < 0.66) e.aA = sys.turn(e.aA, toP(e.x, e.y + 30 * Z), 2.2 * dt);
         if (e.aimK >= 1) { if (!e.kindB) sys.salvo(e.arms[0].w, e.x + Math.cos(e.aA) * 20 * Z, e.y + (30 + Math.sin(e.aA) * 20) * Z, e.aA, { n: 1, r: 8, sp: 330 }); if (e.kindB) e.dash = Math.max(e.dash, 0.65); e.aimK = 0; e.t1 = [1.5, 1.3, 1.1][ph - 1]; }   // solange der Strahl brennt, bleibt sie stehen: sonst risse sie ihn aus der angekündigten Bahn
       }
@@ -318,7 +334,7 @@
         }
         if (e.t2 <= 0 && !e.main && !(e.nFire > 0)) { e.main = 0.001; e.nn = (e.nn || 0) + 1; e.fa = toP(e.x, e.y); }
         if (e.main > 0) {   // Kelch lädt weiß auf: Feuersturm oder Suchschwarm
-          e.main += dt / 0.9; if (e.main < 0.65) e.fa = sys.turn(e.fa, toP(e.x, e.y), 3 * dt);
+          e.main += dt / 0.65; if (e.main < 0.65) e.fa = sys.turn(e.fa, toP(e.x, e.y), 3 * dt);
           if (e.main >= 1) { e.main = 0; e.t2 = ph === 3 ? 2.2 : 2.8; if (ph > 1 && e.nn % 2 === 0) sys.salvo(e.arms[1].w, e.x, e.y + 20 * Z, DOWN, { n: 5, arc: 1.9, sp: 120, r: 6 }); else { e.nFire = 16; e.nt = 0; } }
         }
         if (e.nFire > 0) { e.nt -= dt; if (e.nt <= 0) { e.nt = 0.05; e.nFire--; sys.salvo(e.arms[0].w, e.x + Math.cos(e.fa) * 26 * Z, e.y + Math.sin(e.fa) * 26 * Z, e.fa, { n: 3, arc: 0.75, sp: 260 }); } }
@@ -329,7 +345,7 @@
 
     /* Erebos – schwarzer Kern in drei gegenläufigen, gebrochenen Ringen. Treffer gehen durch die Lücken zum Kern oder treffen
        die Ringe. Vor der Sonnenlanze richten sich alle Lücken auf den Spieler aus. Je Phase brechen Ringbögen weg:
-       1 Lanze + Kristallfächer · 2 Geschossarme aus den Lücken + Stacheln · 3 Wände mit wandernder Lücke + Lanze · 4 alles schneller, Nova.
+       1 Lanze + Kristallfächer + gezielte Paare · 2 Geschossarme aus den Lücken + Stacheln · 3 Wände mit wandernder Lücke + Lanze · 4 alles schneller, Nova, Stachel von beiden Seiten.
        Je Angriff genau eine Lanze, immer aus dem Kern: ein zweiter Strahl von anderswo wirkt wie ein Fehler (js/tests/strahlen.js). */
     erebos: function (e, dt) {
       const RR = [42, 61, 81], RW = [10, 11, 13];
@@ -345,21 +361,22 @@
       if (phase(e, [0.75, 0.5, 0.25], 60, -30)) { e.align = 0; e.lance = 0; e.sp = 0; }
       const ph = e.phase;
       e.rings = [[2, 2, 2], [2, 2, 1], [2, 1, 0], [1, 0, 0]][ph - 1];
-      glide(e, W / 2 + Math.sin(e.w * 0.35) * 60, 158, dt);
+      glide(e, W / 2 + Math.sin(e.w * 0.42) * 85, 158, dt);
       e.t1 -= dt; e.t2 -= dt; e.t3 -= dt;
       const shoot = function () {   // Ausrichten und Lanze
         e.align = 0.001; e.lance = 1; e.la = toP(e.x, e.y);
-        sys.beams(e, e.arms[0].w, function () { return [e.x + Math.cos(e.la) * 24 * Z, e.y + Math.sin(e.la) * 24 * Z, e.la]; }, { n: 1, beam: { warn: 1.15, fire: 0.6, half: 12, dmg: 28, hit: { stun: 0.5 } } });
+        sys.beams(e, e.arms[0].w, function () { return [e.x + Math.cos(e.la) * 24 * Z, e.y + Math.sin(e.la) * 24 * Z, e.la]; }, { n: 1, beam: { warn: 0.7, fire: 0.6, half: 12, dmg: 28, hit: { stun: 0.5 } } });
       };
       if (e.lance) {
-        e.align += dt / 1.15;
+        e.align += dt / 0.7;
         if (e.align < 0.6) e.la = sys.turn(e.la, toP(e.x, e.y), 1.6 * dt);
         for (let i = 0; i < 3; i++) { let d = sys.wrapA(e.la - DOWN - e.ra[i]); if (d > DOWN) d -= Math.PI; if (d < -DOWN) d += Math.PI; turnRing(i, cap(d * 6, -3.4, 3.4)); }   // Lücken liegen bei ± 90° zur Ringlage
-        if (e.align >= 1.55) { e.lance = 0; e.align = 0; }
+        if (e.align >= 1.9) { e.lance = 0; e.align = 0; }
       } else spin(ph === 2 ? 1.25 : 1);
       if (ph === 1) {
         if (e.t3 <= 0) { e.t3 = 3.7; shoot(); }
         if (e.t1 <= 0) { e.t1 = 2.1; for (let i = 0; i < 7; i++) sys.eShot(e.x, e.y + 34 * Z, DOWN + (i - 3) * 0.27, 130, { color: '#ff7a6a', look: 'schwer' }); }
+        if (e.t2 <= 0) { e.t2 = 2.6; const a = toP(e.x, e.y + 34 * Z); for (let s = -1; s <= 1; s += 2) sys.eShot(e.x + s * 30 * Z, e.y + 24 * Z, a + s * 0.1, 175, { color: '#ff7a6a', look: 'schwer', hit: { push: 0.6 } }); }
       } else if (ph === 2) {
         e.sp += dt; if (e.sp > 4.4) e.sp = 0;
         if (e.sp < 3 && e.t1 <= 0) { e.t1 = 0.15; for (let i = 0; i < 2; i++) for (let s = -1; s <= 1; s += 2) { const a = e.ra[i] + s * DOWN; sys.eShot(e.x + Math.cos(a) * 30 * Z, e.y + Math.sin(a) * 30 * Z, a, i ? 150 : 135, { color: i ? '#ffb03d' : '#ff5a4d', look: 'schwer' }); } }
@@ -370,6 +387,7 @@
       } else {
         if (e.t3 <= 0) { e.t3 = 3; shoot(); }
         if (e.t1 <= 0) { e.t1 = 2.2; e.a += TAU / 28; sys.salvo(e.arms[1].w, e.x, e.y, e.a, { n: 14, arc: TAU * 13 / 14, sp: 92, r: 5 }); }
+        e.t4 = (e.t4 === undefined ? 3 : e.t4) - dt; if (e.t4 <= 0) { e.t4 = 7; if (sys.countType('stachel') < 3) for (let s = -1; s <= 1; s += 2) sys.spawnBrood('stachel', W / 2 + s * W * 0.32); }
         if (e.t2 <= 0) { e.t2 = 1.3; sys.eShot(e.x, e.y + 34 * Z, toP(e.x, e.y + 34 * Z), 215, { color: '#ffb03d', dmg: 26, r: 6.5, hit: { push: 0.9 } }); }
       }
       pose();

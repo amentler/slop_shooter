@@ -26,6 +26,7 @@
                                  // Jedes Schiff merkt sich seine eigene Belegung (ships[id].slots, SP.setShip); ein Exemplar darf in mehreren Schiffen eingetragen sein.
       wing: 0,                   // dauerhafte Wingmen
       arch: 1,                   // Merker: Umwandlung auf Träger, Rohstoffe und Formgeber ist geschehen (fehlt in älteren Ständen, siehe normalize)
+      fass: 1,                   // Merker: Waffen aus dem weggefallenen dritten Platz der Vanguard liegen im Lager (siehe normalize)
       refunded: 1,               // Merker: Geräte aus dem Stand unter dem früheren Schlüssel sind abgerechnet (refund.js)
       recipes: {},               // bekannte Rezepte: Rezeptkennung (= Kennung der Fusionswaffe) -> 1; neuer Spieler: keines
       had: { [SP.START_WEAPON]: 1 },   // je besessene Waffen (Kennungen): auf der Werkbank Zutaten für immer (SP.parts)
@@ -50,7 +51,7 @@
      Kopie, gekürzt auf seine Plätze. Aufladende Waffen in leichten Fassungen ziehen um oder bleiben im Lager (SP.fitSlots). */
   function normalize(o, old) {   // old: Stand unter einem früheren Schlüssel, nur für die Erstattung (SP.refundLost)
     const s = fresh(), lists = {};
-    if (!o || typeof o !== 'object') o = { v: 4, arch: 1, eco: s.eco, credits: s.credits, inv: s.inv, slots: [START] };
+    if (!o || typeof o !== 'object') o = { v: 4, arch: 1, fass: 1, eco: s.eco, credits: s.credits, inv: s.inv, slots: [START] };
     s.credits = Math.max(0, Math.floor(+o.credits || 0));
     /* Spielstände aus der Zeit vor den neuen Einnahmen und Preisen: Credits einmal umrechnen. Das Feld eco hält fest,
        dass es geschehen ist – ein zweites Laden oder ein Export und Import rechnet nicht noch einmal. */
@@ -117,6 +118,12 @@
         s.ships[id].slots = s.slots.map(function (k, i) { return i < n || (i === CO && co) ? k : null; });
       }
     });
+    /* Die Vanguard hatte bis Merker fass drei Waffenplätze: was im dritten saß, ist jetzt frei im Lager (Bestand s.inv bleibt). */
+    SP.moved = 0;
+    if (!(+o.fass >= 1)) {
+      const l = s.ship === 'vanguard' ? s.slots : s.ships.vanguard && s.ships.vanguard.slots;
+      for (let i = SP.SHIPS.vanguard.slots; l && i < CO; i++) { if (l[i]) SP.moved++; l[i] = null; }
+    }
     /* Formgeber allein sind schwächer als früher: für jeden, der ausgerüstet ist, liegt einmalig eine Energieblase gleicher
        Stufe im Lager. Dasselbe Exemplar in mehreren Schiffen zählt einmal. */
     SP.gifted = 0;
@@ -164,6 +171,8 @@
     return s;
   }
 
+  /* Hinweis auf den weggefallenen Waffenplatz, einmal nach dem Laden, sonst leer */
+  SP.movedText = function () { return SP.moved ? 'Neu: Die Vanguard hat zwei Waffenplätze. Die Waffe aus dem dritten liegt samt Kühler im Lager.' : ''; };
   /* Hinweis zur Gutschrift beim ersten Laden, sonst leer */
   SP.giftText = function () { return SP.gifted ? 'Neu: Formgeber sind allein schwächer und stärken dafür Fusionen. ' + (SP.gifted > 1 ? SP.gifted + ' Energieblasen gleicher Stufe liegen' : 'Eine Energieblase gleicher Stufe liegt') + ' im Lager.' : ''; };
   /* Lesbarer Stand unter einem früheren Schlüssel oder null. */

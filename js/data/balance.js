@@ -55,14 +55,21 @@
   SP.SHIELD_DELAY = 2.6;   // Sekunden nach einem Treffer, bis der Schild wieder lädt (der Schnelllader verkürzt sie, js/data/items.js)
   /* Energie: Generatoren erzeugen gen pro Sekunde in einen Speicher (cap; Energiegeneratoren vergrößern ihn, js/data/items.js).
      Booster ziehen Energie beim Schub, Schildgeneratoren beim Aufladen. Ist der Speicher leer,
-     arbeiten beide nur noch im Verhältnis Erzeugung/Bedarf; ohne Strom bleibt BOOST_MIN des Tempos. */
-  SP.ENERGY = { cap: 100, gen: 10, boostBase: 4, boostExtra: 6, shieldBase: 5, shieldExtra: 5, repair: 4, BOOST_MIN: 0.55 };
+     arbeiten beide nur noch im Verhältnis Erzeugung/Bedarf; ohne Strom bleibt BOOST_MIN des Tempos.
+     Auch jede eingeschaltete Waffe zieht Strom: weapon + weaponLvl je weiterer Stufe, ohne Gegner im Feld nur idle davon –
+     in ruhigen Momenten füllt sich der Speicher. Bei leerem Speicher feuern die Waffen langsamer, nie unter WEAPON_MIN
+     (Hitze sinkt im selben Maß). skill = Energie je Einsatz der Schiffsfähigkeit. */
+  SP.ENERGY = { cap: 100, gen: 10, boostBase: 5, boostExtra: 8, shieldBase: 7, shieldExtra: 6, repair: 5, BOOST_MIN: 0.55, weapon: 2.2, weaponLvl: 0.3, idle: 0.25, WEAPON_MIN: 0.55, skill: 20 };
   /* Waffenkühler: jeder Waffenplatz (auch der des Co-Piloten) hat einen eigenen Kühlplatz. Ein eingebauter Kühler
      senkt die Hitze dieser Waffe um cut, zieht aber draw Energie pro Sekunde, solange die Waffe feuert. */
-  SP.WCOOL = { price: 2000, cut: 0.4, cutPer: 0.1, draw: 3 };   // cut bei Stufe 1, +cutPer je weiterer Stufe (bis EQ_MAX_LVL)
+  SP.WCOOL = { price: 2000, cut: 0.4, cutPer: 0.1, draw: 4 };   // cut bei Stufe 1, +cutPer je weiterer Stufe (bis EQ_MAX_LVL)
   SP.wcoolCut = function (lvl) { return lvl > 0 ? SP.WCOOL.cut + SP.WCOOL.cutPer * (lvl - 1) : 0; };
   SP.wcoolUpCost = function (lvl) { return SP.roundPrice(SP.WCOOL.price * Math.pow(SP.EQ_UP, lvl - 1)); };
-  SP.PICKUP_REACH = 110;   // Entfernung, ab der Drops zum Schiff gezogen werden
+  SP.PICKUP_REACH = 110;   // Entfernung, ab der Fundstücke (Waffen, Upgrades) zum Schiff gezogen werden
+  /* Münzmagnet, getrennt von den Fundstücken und ohne Gerät schwach: base = Reichweite, step = je erreichter Attributstufe
+     dazu, gear = so viel vom +x des Traktorstrahls dazu, danach × Schiff (reach); Zug = Reichweite + pull, höchstens max.
+     Frisches Schiff 55, Traktorstrahl 1–4: 132/171/209/248, volle Attribute je nach Schiff +45 bis +90. */
+  SP.COIN_MAGNET = { base: 55, step: 1, gear: 0.35, pull: 120, max: 340 };
   /* Waffenplätze am Rumpf (WERKSTATT.md 3.2). Jede Waffe feuert von ihrem Platz in dessen Richtung.
        dmg    – Schadensfaktor nach Platzart: Heck- und Seitenplätze treffen härter, weil selten etwas davorsteht
                 (ein einzelner Platz kann ihn mit seinem Feld dmg überschreiben)
@@ -84,7 +91,7 @@
   SP.UP_SELL = 400;
   /* Waffen-Upgrade direkt an der Waffe kaufen (wenn keines im Lager liegt): base × mul^(schon in DIESE Waffe eingebaute
      Upgrades derselben Art), gerundet mit roundPrice (WIRTSCHAFT.md 2.4). */
-  SP.WUP_PRICE = { rate: { base: 1500, mul: 1.3 }, crit: { base: 800, mul: 1.3 } };
+  SP.WUP_PRICE = { rate: { base: 3000, mul: 1.3 }, crit: { base: 1600, mul: 1.3 } };
   SP.upPrice = function (kind, have) { return SP.roundPrice(SP.WUP_PRICE[kind].base * Math.pow(SP.WUP_PRICE[kind].mul, have || 0)); };
   /* Händler: Basiswaffen sind billig, Masse ist teuer. Gezählt wird je Basiswaffe, wie viele Stück der Spieler schon gekauft
      hat (save.bought) – einzeln oder als Teil einer aufgewerteten oder gebauten Waffe, der Preis ist derselbe.
@@ -97,10 +104,25 @@
 
   /* Tempofaktor für die Bewegung aller normalen Gegner (jede Bewegungsart, auch Seitwärts- und Sturzflug). Gilt nicht für
      Bosse, Gegnergeschosse und Gelände (Meteoriten, Geschütze); Schussfolgen und Zündzeiten bleiben unverändert. */
-  SP.ENEMY_SPEED = 1.35;
+  SP.ENEMY_SPEED = 1.485;
+  /* Gegnerzahl je Welle gegenüber den Wellen in levels.js (creditMul gleicht die Erträge aus) */
+  SP.ENEMY_MORE = 1.1;
   /* Tempofaktor für jedes Gegnergeschoss (Gegner, Geschütze, Minen, Bosse); wirkt an einer Stelle, in sys.eShot. Schussfolgen,
      Lücken in den Mustern und Vorwarnzeiten bleiben unverändert; die Lanzen des Erebos sind Strahlen ohne Flugzeit. */
-  SP.ENEMY_SHOT_SPEED = 1.45;
+  SP.ENEMY_SHOT_SPEED = 1.595;
+  /* Wie gut die Gegner angreifen, je Mission (Zeile 1 = Mission 1; spätere nehmen die letzte):
+       vorhalt – Anteil, mit dem gezielte Schüsse die Bewegung des Schiffs vorausnehmen (0 = zielt dorthin, wo es ist)
+       zielt   – Anteil der sonst senkrechten Schüsse (Jäger, Querläufer), die auf das Schiff gehen, höchstens schraeg nach außen
+       faecher – Geschosse im Fächer von Panzer und Bollwerk, Abstand luecke (Bogenmaß): bei gerader Zahl liegt eine Lücke in der Mitte
+       tempo   – Faktor auf ENEMY_SHOT_SPEED für Geschosse ab dem Grundtempo langsam (Flächenmuster bleiben langsam); takt – Faktor auf die Schusspausen gewöhnlicher Gegner */
+  SP.FOE = { vorhalt: [0, 0.2, 0.45, 0.6, 0.7, 0.8, 0.85], zielt: [0, 0.15, 0.35, 0.45, 0.55, 0.65, 0.7], faecher: [3, 3, 3, 4, 5, 5], luecke: 0.24, langsam: 130, tempo: [1, 1.07, 1.09, 1.1, 1.12, 1.14], takt: [1, 0.95, 0.9, 0.85, 0.8, 0.78, 0.75],
+    schraeg: 0.7, vorhaltMax: 1.1 };
+  /* Druck (js/game/druck.js): warn = Ansage, fest = so lange vor dem Schuss steht die Linie still, vor = Vorhalt höchstens,
+     v = Tempo, kette/takt = Geschosse hintereinander, gasse = Abstand der Bahnen, folge = Sekunden zwischen den Strahlen,
+     strahl = halbe Breite, voll = ab so vielen Geschossen im Feld wartet er. spaet = Ansage ab Mission 7 (idx ab). Schaden mal dmgMul der Mission. */
+  SP.DRUCK = { warn: 0.6, fest: 0.25, spaet: { ab: 6, warn: 0.95, fest: 0.4 }, vor: 0.8, v: 190, kette: 4, takt: 0.1, gasse: 80, folge: 0.6, strahl: 11, dmg: 11, dmgStrahl: 18, voll: 55 };
+  SP.SHOT_IDX_MAX = 5;   // Geschosstempo wächst nur bis Mission 6 (1 + 0,1 je Mission)
+  SP.foe = function (was, idx) { const l = SP.FOE[was]; return l[Math.max(0, Math.min(l.length - 1, idx | 0))]; };
 
   /* ---------- Trefferwirkungen (js/game/impact.js) ----------
      Geschoss, Strahl oder Gegner trägt ein optionales Feld hit: { push, stun, root }:
@@ -119,7 +141,7 @@
                 mass Faktor je Boss, along Anteil der Bewegungsrichtung des Teils, tau Abklingzeit, hold Kontrollverlust in s
                 (stehendes … schnelles Teil), touch Berührungsschutz danach in s, soft weiche Rückkehr der Steuerung in s,
                 back Rückprall am Rand, block Tempo, mit dem ein Teil das geschützte Schiff beiseiteschiebt */
-  SP.IMPACT = { immune: 2, stunMax: 0.6, rootMax: 0.8, push: 64, pushMax: 115, tau: 0.13, soft: 0.25, jolt: 9, joltGap: 0.6, cap: 0.34, ram: 24, ramBoss: 34, wall: 0.7,
+  SP.IMPACT = { immune: 2, stunMax: 0.6, rootMax: 0.8, push: 64, pushMax: 115, tau: 0.13, soft: 0.25, jolt: 9, joltGap: 0.6, cap: 0.3, ram: 24, ramBoss: 34, wall: 0.7,
     ramHit: { min: 0.5, max: 1.8, r0: 10, r1: 26 },
     fling: { min: 0.43, max: 0.58, speed: 500, mass: { goliath: 1.15, leviathan: 1.1 }, along: 0.9, tau: 0.2, hold: [0.38, 0.5], touch: 0.9, soft: 0.45, back: 0.75, block: 700 } };
 
@@ -146,7 +168,11 @@
   /* Hitze entsteht pro Schuss: Hitze je Sekunde = Hitze je Geschoss (nach Geschossart) × Hitzefaktor der Waffe (m.heat, sonst 1) × Fusionsfaktor
      × Schüsse pro Sekunde × Geschosse pro Schuss. Mehr Feuerrate und Mehrfachschuss heizen also entsprechend stärker.
      Das Schiff führt cool pro Sekunde ab. Bei 100 überhitzt es und feuert erst unter HEAT_RESUME wieder. */
-  SP.HEAT = { bullet: 1.7, orb: 2.8, flame: 0.6, beam: 3, aura: 0.4, fusion: 1, dreifach: 1 };
+  SP.HEAT = { bullet: 2.1, orb: 3.5, flame: 0.75, beam: 3.75, aura: 0.5, fusion: 1, dreifach: 1 };
+  /* Panzerung der Bosse gegen sehr hohen Schaden: Ein Boss nimmt je Sekunde höchstens 1/zeit seines Lebens voll (zeit je Boss in
+     world.js), buf Sekunden davon auf einmal; was darüber hinausgeht, zählt nur mit dem Anteil over. Passend ausgerüstete
+     Schiffe bleiben darunter; wer viel Geld in Waffen steckt, ist schneller fertig, aber nicht in Sekunden. */
+  SP.BOSS_PANZER = { buf: 2, over: 0.3 };
   /* Zustände der Gegner (js/game/states.js), Zeiten in Sekunden.
      kalt: slow = Tempo und Schussfolge, voll = Kälte bis zum Einfrieren (danach t gefroren, immun = so lange nicht wieder);
      halt: festgehalten durch Elektro. Bosse frieren nie ein; Festhalten bremst sie nur kurz (boss).
@@ -219,8 +245,8 @@
      sie entsteht nur durch Verschmelzen. Rechnung dazu: BALANCE.md, Abschnitt „Waffenkurve". */
   SP.WEAPON_DROP = { chance: 0.15, lvl: [
     [1],                              //  1: nur Stufe 1
-    [1],                              //  2: nur Stufe 1
-    [6, 4],                           //  3: Stufe 1–2
+    [7, 3],                           //  2: Stufe 1–2
+    [3, 5, 2],                        //  3: Stufe 1–3
     [2, 5, 3],                        //  4: Stufe 1–3
     [0, 2, 5, 3],                     //  5: Stufe 2–4
     [0, 0, 2, 5, 3],                  //  6: Stufe 3–5
