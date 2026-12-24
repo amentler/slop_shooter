@@ -50,6 +50,7 @@
   function eBeam(o) {
     const b = Object.assign({ x: 0, y: 0, a: Math.PI / 2, len: V.H + 200, half: 7, warn: A.tele.beam, fire: A.beamFire, t: 0, dmg: A.dmg.beam, style: 'beam', color: '#ff2e5e', src: null, at: null }, o);
     if (b.w) { b.color = b.w.color; if (!o.dmg) b.dmg = dmgOf(b.w, 'beam'); if (!o.hit) b.hit = hitOf(b.w); if (!o.half) b.half = Math.min(A.beamMax, 4 * b.w.width + 2); }
+    b.rail = !!(b.w && b.w.rail && !b.sweep); if (b.rail) b.fire = A.railFire;   // schwenkende Bossstrahlen bleiben Strahlen
     G.S.ebeams.push(b); return b;
   }
   const hot = function (b) { return b.t >= b.warn && b.fire > 0; };
@@ -66,7 +67,7 @@
       if (b.t >= b.warn + b.fire || (b.src && b.src.dead) || (b.at && b.at(b, dt) === false)) { b.dead = true; continue; }
       if (b.style === 'beam') b.len = Math.min(V.H + 200, sys.terrainRay(b.x, b.y, Math.cos(b.a), Math.sin(b.a), V.H + 200));
       if (!hot(b)) continue;
-      if (!was && b.style === 'beam') { S.shake = Math.max(S.shake, 3); }
+      if (!was && b.style === 'beam') { S.shake = Math.max(S.shake, 3); if (b.rail) { sys.railTrail(b.x, b.y, b.a, b.len, b.w, 1, true, 0); SP.audio.shot(b.w); } }
       if (!p.dead && onBeam(b, p.x, p.y, S.ship.treff || 5)) sys.hurt(b.dmg * S.L.dmgMul, b);
     }
     if (S.ebeams.length) S.ebeams = S.ebeams.filter(sys.alive);
@@ -77,7 +78,7 @@
     const n = o.n || Math.min(3, w.count), arc = n > 1 ? Math.max(0.5, w.arc) : 0;
     for (let i = 0; i < n; i++) {
       const off = n > 1 ? (i / (n - 1) - 0.5) * arc : 0, q = of();
-      const b = eBeam(Object.assign({ w: w, src: src, x: q[0], y: q[1], a: q[2] + off }, o.beam));
+      const b = eBeam(Object.assign({ w: w, src: src, x: q[0], y: q[1], a: q[2] + off, sweep: o.sweep }, o.beam));
       b.at = function (b) { const q = of(b); b.x = q[0]; b.y = q[1]; if (b.t < b.warn * A.lock || o.sweep) b.a = q[2] + off; };
     }
   }
@@ -137,7 +138,7 @@
       return true;
     }
     if (!e.arm || e.y < 14 || e.y > V.H - 100) return false;
-    const q = e.elite ? A.drop.elite : e.def.r >= A.big ? A.drop.gross : A.drop.klein;
+    const q = e.guard ? 1 : e.elite ? A.drop.elite : e.def.r >= A.big ? A.drop.gross : A.drop.klein;
     if (S.t - (S.armT === undefined ? -99 : S.armT) < A.gap && !e.elite) return false;
     if (SP.rng() >= (S.dropT <= 0 ? Math.max(q, 0.35) : q) || !dropArm(e.arm.key, e.x, e.y)) return false;
     S.armT = S.t; S.dropT = rand(SP.DROP_EVERY[0], SP.DROP_EVERY[1]);

@@ -77,7 +77,7 @@
       desc: 'Enger Fächer aus drei schnellen, durchschlagenden Geschossen.',
       m: { form: 'bullet', count: 2, arc: 0.22, dmg: 0.75, speed: 1.8, pierce: 1 } },
     rail: { name: 'Railgun', from: ['gewehr', 'laser'], color: ['#9d6bff', '#e6dcff'],
-      desc: 'Dauerstrahl, der sämtliche Ziele in seiner Linie durchdringt.',
+      desc: 'Schuss, schneller als das Auge: trifft jeden auf seiner Bahn einmal mit voller Wucht.',
       m: { form: 'beam', dmg: 1.7, pierce: 99, width: 1.7 } },
     lanze: { name: 'Thermallanze', from: ['gewehr', 'flamme'], color: ['#ffd21a', '#ffffff', '#ff5a1a'],
       desc: 'Gebündelter Flammenstrahl mit mehr als doppelter Reichweite.',
@@ -86,8 +86,8 @@
       desc: 'Schnelle, schwere Energieladung, die mehrere Ziele durchschlägt.',
       m: { form: 'orb', speed: 1.5, dmg: 2.2, pierce: 3, rate: 0.8, size: 1.5 } },
     breit: { name: 'Breitbandstrahl', from: ['streu', 'laser'], color: ['#ff3dd0', '#ffe6fa'],
-      desc: 'Breiter Strahl, der alles in seiner Bahn gleichzeitig trifft.',
-      m: { form: 'beam', dmg: 1.75, width: 5, pierce: 99 } },
+      desc: 'Drei breite Strahlen, die alles in ihrer Bahn gleichzeitig treffen.',
+      m: { form: 'beam', count: 2, arc: 0.24, dmg: 0.6, width: 3.2, pierce: 99, heat: 0.36 } },
     feuersturm: { name: 'Feuersturm', from: ['streu', 'flamme'], color: ['#ff8a3d', '#ffe14d', '#ff2e6a'],
       desc: 'Weiter Flammenkegel, ideal gegen Schwärme auf kurze Distanz.',
       m: { form: 'flame', count: 2, arc: 0.7, dmg: 0.2, rate: 5, speed: 0.6, jitter: 0.12, burn: 6, heat: 0.87 } },
@@ -137,7 +137,7 @@
       desc: 'Explosivgeschosse im Schnellfeuer mit kräftiger Brandwirkung.',
       m: { form: 'bullet', rate: 1.5, dmg: 1.35, size: 1.3, explode: 65, burn: 10 } },
     prisma: { name: 'Prismen-Railgun', from: ['gewehr', 'streu', 'laser'], color: ['#ff9df0', '#ffffff'], rainbow: true,
-      desc: 'Drei Railgun-Strahlen im Fächer, jeder durchdringt alles.',
+      desc: 'Drei Railgun-Schüsse im Fächer, jeder trifft alles auf seiner Bahn einmal.',
       m: { form: 'beam', count: 2, arc: 0.3, dmg: 0.85, pierce: 99, heat: 0.6 } },
     drachenfaecher: { name: 'Drachenfächer', from: ['gewehr', 'streu', 'flamme'], color: ['#ffc21a', '#ffffff', '#ff2e6a'],
       desc: 'Drei weitreichende Flammenlanzen im Fächer.',
@@ -146,7 +146,7 @@
       desc: 'Drei schnelle Ionenladungen, die mehrere Ziele durchschlagen.',
       m: { form: 'orb', count: 2, arc: 0.3, dmg: 1.2, rate: 0.85, speed: 1.4, pierce: 3, size: 1.4, heat: 0.9 } },
     sonnenlanze: { name: 'Sonnenlanze', from: ['gewehr', 'laser', 'flamme'], color: ['#ffe14d', '#ffffff', '#ff5a1a'],
-      desc: 'Alles durchdringender Strahl, der jedes getroffene Ziel entzündet.',
+      desc: 'Railgun-Schuss durch alles auf seiner Bahn, der jedes getroffene Ziel entzündet.',
       m: { form: 'beam', dmg: 2.25, pierce: 99, width: 1.5, burn: 18 } },
     photonenlanze: { name: 'Photonenlanze', from: ['gewehr', 'laser', 'blase'], color: ['#c8dcff', '#9d6bff'],
       desc: 'Gewaltige Lichtladung mit extremem Tempo, durchdringt alle Ziele.',
@@ -155,8 +155,8 @@
       desc: 'Schweres Hochgeschwindigkeitsgeschoss, das durchschlägt und explodiert.',
       m: { form: 'bullet', speed: 1.8, dmg: 2.8, rate: 0.8, pierce: 1, explode: 60, burn: 8, size: 1.4, heat: 2.15 } },
     glutvorhang: { name: 'Glutvorhang', from: ['streu', 'laser', 'flamme'], color: ['#ff5a3d', '#ff5ad9', '#ffb01a'],
-      desc: 'Sehr breiter Strahl, der alles in seiner Bahn trifft und in Brand setzt.',
-      m: { form: 'beam', width: 5.5, dmg: 1.9, pierce: 99, burn: 14 } },
+      desc: 'Drei breite Strahlen, die alles in ihrer Bahn treffen und in Brand setzen.',
+      m: { form: 'beam', count: 2, arc: 0.24, width: 3.5, dmg: 0.65, pierce: 99, burn: 14, heat: 0.36 } },
     photonenfaecher: { name: 'Photonenfächer', from: ['streu', 'laser', 'blase'], color: ['#f0f8ff', '#ff6ad5'],
       desc: 'Drei Photonengeschosse gleichzeitig, jedes durchdringt alle Ziele.',
       m: { form: 'orb', count: 2, arc: 0.32, speed: 2, dmg: 1.15, pierce: 99, size: 1.3, rate: 0.9, heat: 0.92 } },
@@ -187,13 +187,13 @@
       desc: 'Dauerstrahl geradeaus: trifft sofort, solange du unter dem Ziel bleibst, und endet am ersten Gegner.',
       m: { form: 'beam', dmg: 1.2 } },
     eis: { name: 'Eis', art: 'roh', price: 500, unlock: 1, color: ['#a8f0ff', '#ffffff', '#5ab8ff'],
-      desc: 'Rohstoff: Reif überzieht das eigene Schiff; nur wer es berührt, wird langsamer. Mit einem Träger friert die Waffe Gegner ein.',
+      desc: 'Rohstoff: Reif überzieht das eigene Schiff; nur wer es berührt, wird langsamer. In einer Fusion friert die Waffe Gegner ein.',
       m: { form: 'aura', dmg: 0.1, rate: 0.7, frost: 1 } },
     blitz: { name: 'Elektro', art: 'roh', price: 500, unlock: 0, color: ['#d9b3ff', '#ffffff', '#8a5aff'],
-      desc: 'Rohstoff: Funken laufen über das eigene Schiff und tun fast nichts. Mit einem Träger springt der Schuss von Gegner zu Gegner.',
+      desc: 'Rohstoff: Funken laufen über das eigene Schiff und tun fast nichts. In einer Fusion springt der Schuss von Gegner zu Gegner.',
       m: { form: 'aura', dmg: 0.15, rate: 0.7 } },
     licht: { name: 'Licht', art: 'roh', price: 500, unlock: 0, color: ['#fff6c0', '#ffffff'],
-      desc: 'Rohstoff: ein schwaches Leuchten um das eigene Schiff. Mit einem Träger durchdringt der Schuss seine Ziele.',
+      desc: 'Rohstoff: ein schwaches Leuchten um das eigene Schiff. In einer Fusion durchdringt der Schuss seine Ziele.',
       m: { form: 'aura', dmg: 0.05, rate: 0.7 } },
     flammenwerfer: { name: 'Flammenwerfer', from: ['flamme', 'strahl'], zutat: true, color: ['#ff9a2e', '#ffe14d', '#ff2e1a'],
       desc: 'Kurze Reichweite, trifft alles im Kegel und setzt Gegner in Brand.',
@@ -227,15 +227,22 @@
       m: { form: 'beam', dmg: 1.4, chain: 2 } },
     funkenhagel: { name: 'Funkenhagel', from: ['kanone', 'blitz'], color: ['#e08cff', '#ffffff', '#8a5aff'],
       desc: 'Schnellfeuer aus Funken: jeder Treffer springt auf einen Nachbarn über.',
-      m: { form: 'bullet', rate: 1.9, dmg: 0.74, jitter: 0.04, chain: 1 } }
+      m: { form: 'bullet', rate: 1.9, dmg: 0.74, jitter: 0.04, chain: 1 } },
+    kanone_blase_strahl: { name: 'Berstimpulse', from: ['kanone', 'blase', 'strahl'], color: ['#5affc8', '#ffffff'],
+      desc: 'Zwei Reihen schneller Impulse, jeder platzt am Ziel.',
+      m: { form: 'bullet', count: 1, arc: 0, rate: 1.5, dmg: 0.68, speed: 2.2, jitter: 0.004, size: 1.3, explode: 36, heat: 0.62 } }
   };
   SP.ART = { traeger: { name: 'Träger', text: 'Träger: schießt allein brauchbar' },
-    roh: { name: 'Rohstoff', text: 'Rohstoff: braucht einen Träger' },
+    roh: { name: 'Rohstoff', text: 'Rohstoff: allein nutzlos, wirkt erst in einer Fusion' },
     form: { name: 'Formgeber', text: 'Formgeber: schwach allein, formt andere Waffen' } };
 
   /* Einzelne Werte erzeugter Fusionen, die sonst ihrem Nachbarn zu sehr glichen (js/model/catalog.js legt sie über das Profil) */
   SP.EIGENHEIT = {
-    kanone_streu_strahl: { speed: 1.5 }   // Streu-Impulslauf: langsamer als der Impulslauf, dafür ein Fächer
+    kanone_streu_strahl: { speed: 1.8 },          // Streu-Impulslauf: langsamer als der Impulslauf, dafür ein Fächer
+    gewehr_drohne_lader_strahl: { width: 3 },      // breiter als die gleiche Waffe mit Laser
+    kanone_laser_drohne_lader: { speed: 1.9 },     // schneller als mit Energiestrahl
+    kanone_lader_strahl: { size: 1.8 },            // dickere Impulse als mit Laser
+    kanone_streu_blase_lader: { explode: 36 }      // die Energieblase bringt die stärkere Explosion
   };
 
   /* Reihenfolge der Basiswaffen in den IDs erzeugter Fusionen (kanone_welle, gewehr_laser_drohne, …). Diese IDs stehen in
@@ -253,14 +260,22 @@
      radius (logische Einheiten um die Mündung) und hält bei Geschossen vor; ohne Ziel geht der Schuss geradeaus. Das
      Geschoss fliegt danach gerade – es lenkt nicht. */
   SP.AIM = { radius: 200 };
+  /* Railgun: jede Strahlwaffe mit Scharfschützengewehr und Laser (w.rail). Statt eines Dauerstrahls einzelne Schüsse: rate je
+     Sekunde bei gleichem Schaden je Sekunde; jeder trifft im selben Augenblick alles auf seiner Bahn bis zum Bildrand oder Gelände,
+     jeden Gegner einmal und voll. Die Spur danach ist reine Darstellung: trail Sekunden sichtbar (foe = Spur eines Gegners),
+     höchstens max zugleich; überzählige verblassen in fade Sekunden. */
+  SP.RAIL = { rate: 0.7, trail: 1.7, foe: 0.8, max: 14, fade: 0.2 };
   /* Grundsatz: Je mehr die Waffe selbst zielt, desto schwächer der einzelne Treffer – reine Geschickwaffen (Energieblase,
      Schnellfeuer, Kanone) treffen am härtesten, selbst ausrichtende (Scharfschützengewehr, Such-Strahlen und -Flammen)
      schwächer, zielsuchende Geschosse am schwächsten. */
+  /* Erbe: Verlöre eine Fusion eine Eigenschaft ihrer Zutaten, bekommt sie diese schwach zurück (js/model/traits.js): Untergrenze des
+     Profilfelds und, wo es Schaden bringt, ein kleiner Abzug beim Treffer. */
+  SP.ERBE = { durch: { pierce: 1, dmg: 0.94 }, expl: { explode: 24, dmg: 0.96 }, gross: { size: 1.3, width: 1.3 }, tempo: { speed: 1.35, range: 1.35 }, streu: { count: 1, arc: 0.16 }, halt: { hold: 0.15 }, kalt: { frost: 0.15 }, kette: { chain: 1 } };
   SP.HOMING_DMG = 0.55;   // Schadensfaktor zielsuchender Geschosse
   SP.AIMING_DMG = 0.7;    // Schadensfaktor von Strahlen und Flammen, die sich selbst ausrichten
   SP.TRAITS = {
     base: {
-      welle:  { pre: 'Wellen-', dmg: 1.15, tip: 'fliegt in Schlangenlinien', tipBeam: 'der Strahl schwenkt hin und her' },
+      welle:  { pre: 'Wellen-', dmg: 1.15, tip: 'fliegt in Schlangenlinien', tipBeam: 'der Strahl schwenkt hin und her', tipRail: 'die Schussbahn schwenkt hin und her' },
       drohne: { pre: 'Such-', dmg: SP.HOMING_DMG, dmgAim: SP.AIMING_DMG, explode: 0.75, speed: 0.75, tip: 'sucht sich das Ziel selbst', tipAim: 'richtet sich selbst auf das nächste Ziel',
         zwei: { arc: 0.16, dmg: 0.55, heat: 0.5, width: 0.7 }, tipZwei: 'teilt sich in zwei und richtet sich selbst auf das nächste Ziel' },
       /* aufladend (Kanone): macht aus jeder Basiswaffe und jeder Zweier-Fusion deren Superwaffe – gleiche Art, aber als
@@ -274,7 +289,7 @@
                       mit Streulauf streu Strahlen im Fächer arc
            flame    – Feuerstoß: salvo Stöße kurz nacheinander mit count zusätzlichen Flammen, größer und weiter
            nova     – mit Streulauf: count Geschosse rundum; mit Schnellfeuer dazu zwei Ringe kurz nacheinander, jeder mit so vielen Geschossen wie im Feld zwei
-           hail     – mit Schnellfeuer: salvo Schüsse kurz nacheinander
+           hail     – mit Schnellfeuer: salvo Schüsse kurz nacheinander; mit Wellenlauf oder Suchdrohnen dazu halb so viele Doppelschüsse
            swarm    – mit Suchdrohnen: count Geschosse im Fächer arc
            front    – mit Wellenlauf: count Geschosse im Fächer arc
            single   – sonst ein einzelner großer Schuss: size-mal so groß, pierce zusätzliche Durchschläge, Explosionsradius × blast
@@ -302,6 +317,12 @@
       streu:  { pre: 'Streu-', tip: 'drei auf einmal im Fächer', dmg: 0.43, heat: 0.55, arc: 0.36, plus: { count: 2 } },
       gewehr: { pre: 'Ziel-', tip: 'zielt selbst auf den nächsten Gegner in der Nähe', dmg: 1.2, speed: 1.6, plus: { pierce: 1 } },
       kanone: { pre: 'Schnell-', tip: 'in doppelter Folge', dmg: 0.65, rate: 2, heat: 0.7 }
+    },
+    /* Eis oder Elektro auf einer fertigen Waffe (wo kein Handeintrag und kein Formgeber greift). frost = Kälte je Sekunde bei der Schussfolge
+       des Grundschusses, von frostMin bis frostMax je Treffer (Strahl: je Sekunde); chain = Sprünge, chainBeam beim Strahl */
+    stoff: {
+      eis: { pre: 'Frost-', tip: 'bremst Gegner und friert sie nach und nach ein', dmg: 0.95, frost: 0.8, frostMin: 0.4, frostMax: 2 },
+      blitz: { pre: 'Blitz-', tip: 'springt von Gegner zu Gegner', dmg: 0.95, chain: 1, chainBeam: 2 }
     },
     /* Eigennamen erzeugter Fusionen; ohne Eintrag heißt eine Superwaffe „Super-" + Name der Waffe, aus der sie entsteht. */
     names: { streu_lader: 'Nova-Salve', kanone_lader: 'Geschosshagel', gewehr_lader: 'Präzisionsschuss', laser_lader: 'Laserkanone', blase_lader: 'Plasmakanone',

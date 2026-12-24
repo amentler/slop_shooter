@@ -101,6 +101,7 @@ Reihenfolge = Ladereihenfolge in `index.html`. Eine Datei darf **beim Laden** nu
 | `js/model/actions.js` | Handlungen des Grundbestands und die Helfer `SP.actHelp` (U2). Neue Handlungsgruppen stehen in der Modell-Datei ihres Themas. | Kern |
 | `js/audio.js` | Ton und Musik. Liest die Lautstärke aus dem Spielstand, schreibt nie hinein. | Sound |
 | `js/audio/instrumente.js`, `stuecke.js`, `musik.js` | Musik: Instrumente vorab rechnen, Noten, taktgenaues Abspielen. Einziger Aufrufer ist `audio.js`. Zufall nur aus `SP.instr.rnd`. | Sound |
+| `js/audio/lage.js` | Stufe der Musik aus dem Missionszustand (`SP.lage`), nur lesend, ohne Zufall. Einziger Aufrufer ist `audio.js`. | Sound |
 | `js/gfx/shapes.js` | Silhouetten (`gfx.SHAPES`: Block Schiffe, Block Gegner, Block Bosse), `poly`, `neon`, `drawShip`, Icons. Legt `SP.gfx` und `SP.gfx.view` an. | Block Schiffe: Schiffe; übrige Blöcke: Gegner; `drawShip`: wer es laut Fahrplan sperrt |
 | `js/gfx/textures.js` | Vorgerenderte Kacheln und Sprites. | VFX |
 | `js/gfx/shots.js` | Aussehen von Geschossen und Strahlen, Waffen-Icon. | Waffen |
@@ -278,7 +279,7 @@ Die Kürzel W1–W7 sind in drei Konzepten vergeben. Ab sofort gelten in Aufträ
 | G1 … G6 | `GEGNER.md` | Formationen · Typen · Klette · Zwischengegner I · Zwischengegner II · Missionen 1–6 | offen |
 | S1 … S3 | `SCHIFFE.md` | Daten und Skills · Silhouetten · Hangar | offen |
 | M7–M10 | Leveldesign | Missionen 7 bis 10 | Entwurf fehlt |
-| ETAPPEN | `SPIELDEFINITION.md` 4 | Missionen in Etappen | Entscheidungen offen, Konzept fehlt |
+| ETAPPEN | `SPIELDEFINITION.md` 4, `MISSIONEN.md` 2.1 | Missionen in Etappen | gebaut: `js/model/run.js`, `js/game/stages.js`, `js/ui/station.js` |
 | VFX-1 … VFX-10 | `VFX.md` Aufgaben 1–10 | | 1, 2 erledigt |
 | UI-A4, UI-A6 | `UIUX.md` | HUD-Rest · Bedienelemente, Lesbarkeit. A1–A3 und A5 sind durch DOCK-1/3/5/7 und S3 ersetzt (`WERKSTATT.md` 7.3). | offen |
 | U1 … U7 | diese Datei, 3.2 | Umbauten für Parallelarbeit | offen |

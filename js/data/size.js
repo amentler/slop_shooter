@@ -9,6 +9,7 @@
     foe: 0.84,       // Gegner samt Elitegegnern und Geschützen; eigene Schüsse treffen sie so breit wie zuvor (slack in combat.js)
     rock: 0.88,      // Meteoriten
     boss: 0.9,       // Bosse: dürfen imposant bleiben
+    guard: 1,        // Wächter am Ende einer Etappe: deutlich größer als normale und Elitegegner
     shot: 0.78,      // eigene Geschosse und Strahlen, nur das Bild: sie treffen so breit wie zuvor
     foeShot: 0.9,    // Gegnergeschosse
     drop: 0.9,       // Münzen, Kristalle, Upgrades (die Einsammelweite bleibt)

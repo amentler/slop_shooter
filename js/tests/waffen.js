@@ -64,8 +64,8 @@
     const lack = [];
     CAR.forEach(function (c) { RAW.concat(FORM).forEach(function (x) { const id = fo(c, x); if (!id) lack.push(c + '+' + x + ' fehlt'); else if (!M[id].m.charge && id !== 'flammenwerfer' && val(id) * Math.max(1, 1 + (M[id].m.chain || 0) * 0.6) < val(c) * 1.05 && !M[id].m.homing && !M[id].m.pierce) lack.push(id + ' ' + Math.round(val(id)) + ' < ' + Math.round(val(c))); }); });
     ok('B jeder Träger nimmt jeden Rohstoff und Formgeber und wird dabei stärker' + (lack.length ? ': ' + lack.join(', ') : ''), !lack.length);
-    ok('B Rohstoffe: Raketen, Flammenwerfer, Elektroschuss, Photonengeschoss, Laser; ohne Träger entsteht nichts', fo('flamme', 'blase') === 'explosiv' && fo('flamme', 'strahl') === 'flammenwerfer' && fo('blitz', 'blase') === 'elektroschuss' && fo('licht', 'blase') === 'photon' && fo('licht', 'strahl') === 'laser' && fo('licht', 'kanone') === 'puls' &&
-      RAW.every(function (r) { return RAW.concat(FORM).every(function (x) { return !fo(r, x); }); }) && fo('flammenwerfer', 'gewehr') === 'lanze' && fo('flammenwerfer', 'blase') === 'explosiv');
+    ok('B Rohstoffe: Raketen, Flammenwerfer, Elektroschuss, Photonengeschoss, Laser; auch Formgeber nehmen jeden; zwei Rohstoffe allein ergeben nichts', fo('flamme', 'blase') === 'explosiv' && fo('flamme', 'strahl') === 'flammenwerfer' && fo('blitz', 'blase') === 'elektroschuss' && fo('licht', 'blase') === 'photon' && fo('licht', 'strahl') === 'laser' && fo('licht', 'kanone') === 'puls' &&
+      RAW.every(function (r) { return RAW.every(function (x) { return !fo(r, x); }) && FORM.every(function (x) { return fo(r, x); }); }) && fo('flammenwerfer', 'gewehr') === 'lanze' && fo('flammenwerfer', 'blase') === 'explosiv');
     const seen = {}, twins = [], all = Object.keys(M);
     all.forEach(function (id) { const k = JSON.stringify(Object.keys(M[id].m).sort().map(function (x) { const v = M[id].m[x]; return x + (typeof v === 'number' ? Math.round(v * 1000) / 1000 : v); }).concat(w1(id).aimR || 0)); if (seen[k]) twins.push(seen[k] + '=' + id); seen[k] = id; });
     ok('B keine zwei der ' + all.length + ' Waffen haben dasselbe Profil' + (twins.length ? ': ' + twins.join(', ') : ''), !twins.length);
@@ -138,7 +138,7 @@
     /* Fund: bauen, zerlegen, Spielstand, Händler */
     SP.resetSave(); SP.save.inv = { 'blase_flamme_drohne:2': 1, 'streu:2': 1, 'blase:1': 1 }; SP.save.recipes = {};
     const known0 = SP.knownRecipes().length, total = SP.recipeList().length, c4 = act.craft('blase_flamme_drohne:2', 'streu:2');
-    ok('B Vierer bauen: entdeckt, getrennt gezählt, nie im Angebot', c4.ok && c4.fresh && c4.key === Q + ':2' && SP.knows(Q) && SP.knownFinds().join() === Q && SP.knownRecipes().length === known0 && total < 220 && SP.recipeList().indexOf(Q) < 0 && SP.offer().every(function (id) { return !SP.isFind(id); }));
+    ok('B Vierer bauen: entdeckt, getrennt gezählt, nie im Angebot', c4.ok && c4.fresh && c4.key === Q + ':2' && SP.knows(Q) && SP.knownFinds().join() === Q && SP.knownRecipes().length === known0 && total < 330 && SP.recipeList().indexOf(Q) < 0 && SP.offer().every(function (id) { return !SP.isFind(id); }));
     SP.importSave(SP.exportSave()); SP.save.credits = 90000; SP.save.completed = { 0: 1 };
     const q4 = SP.quote({ make: Q + ':1' }), b4 = act.build({ make: Q + ':1' });
     ok('B entdeckter Vierer übersteht das Laden und steht dauerhaft beim Händler', n(Q + ':2') === 1 && SP.knows(Q) && q4.ok && q4.price > 0 && b4.ok && n(Q + ':1') === 1);
@@ -155,7 +155,7 @@
         S.weapons[0].fireT = Math.min(S.weapons[0].fireT, 0.05);
         for (let i = 0; i < 24; i++) {
           if (S.weapons[0].ready) S.weapons[0].trig = true;
-          D.update(1 / 60); if (S.pb.length || S.beams.length) fired = true;
+          D.update(1 / 60); if (S.pb.length || S.beams.length || (S.rails && S.rails.length)) fired = true;
           if (!S.weapons[0].charge && S.weapons[0].form !== 'flame' && S.pb.length - prev > most) most = S.pb.length - prev; prev = S.pb.length;
         }
         if (!fired || !(S.p.heat >= 0)) crash.push(id + ':' + l);
@@ -170,12 +170,30 @@
     ['streu', 'flak', 'prisma', 'streu_blase_flamme_drohne'].forEach(function (id) { [1, 4, 5, 10].forEach(function (l) {
       SP.game.setTestMods([id]); SP.game.testLvl(l); SP.game.start('test');
       const D = SP.game.dev(), w = D.S.weapons[0]; let list;
-      if (w.form === 'beam') { D.update(1 / 60); list = D.S.beams; } else { D.S.pb.length = 0; D.shoot(w); list = D.S.pb; }
+      if (w.rail) { D.shoot(w); list = D.S.rails; } else if (w.form === 'beam') { D.update(1 / 60); list = D.S.beams; } else { D.S.pb.length = 0; D.shoot(w); list = D.S.pb; }
       if (list.length > SP.SALVE.draw || list.reduce(function (a, b) { return a + b.n; }, 0) !== w.count) off += ' ' + id + ':' + l + '=' + list.length;
       SP.game.stop();
     }); });
     SP.game.setTestMods([]); SP.game.testLvl(1);
     ok('B Streulauf bis Stufe 10: höchstens ' + SP.SALVE.draw + ' fliegende Geschosse je Salve, zusammen alle Schüsse' + off, !off);
+    /* Railgun: drei Gegner hintereinander, jeder genau ein Treffer, alle gleich; die Spur danach schadet nicht */
+    const rg = function (id) {
+      SP.game.setTestMods([id]); SP.game.testLvl(1); SP.game.start('test');
+      const D = SP.game.dev(), S = D.S, w = S.weapons[0], x = S.p.x + w.mx, y = S.p.y + w.my; S.enemies.length = 0;
+      const put = function (dy) { const e = D.spawnEnemy('panzer', x, y - dy); e.hp = e.maxhp = 1e6; return e; }, lost = function (e) { return e.maxhp - e.hp; };
+      const row = [put(120), put(260), put(400)];
+      if (w.charge) { w.fireT = 0; w.ready = true; w.trig = true; } else w.fireT = 0.001;
+      D.update(1 / 60); D.update(1 / 60);
+      w.on = false; w.trig = false; const first = row.map(lost), late = put(200);
+      let seen = 0; for (let i = 0; i < 60; i++) { late.x = x; late.y = y - 200; w.ready = false; w.fireT = 9; D.update(1 / 60); if (S.t < S.rails[0].t0 + S.rails[0].life) seen++; }
+      const o = { hit: first, want: w.dmg * (1 + w.crit), same: row.every(function (e, i) { return lost(e) === first[i]; }), late: lost(late), seen: seen, beams: S.beams.length, pb: S.pb.length };
+      SP.game.stop(); SP.game.setTestMods([]); return o;
+    };
+    const r1 = rg('rail'), r2 = rg('gewehr_laser_lader'), nah = function (a, b) { return Math.abs(a - b) < 1e-6 * Math.max(1, b); };
+    ok('G Railgun: drei Gegner hintereinander bekommen je genau einmal denselben vollen Schaden, auch als Superwaffe', [r1, r2].every(function (q) { return q.want > 20 && q.hit.every(function (d) { return nah(d, q.want); }) && q.same && !q.beams && !q.pb; }));
+    ok('G Railgun: die Spur bleibt sichtbar und schadet einem hineinfliegenden Gegner nicht', [r1, r2].every(function (q) { return q.seen >= 59 && q.late === 0; }));
+    const rw = SP.buildWeapon('rail:1'), rail = Object.keys(M).filter(function (id) { return SP.buildWeapon(id + ':1').rail; });
+    ok('G alle ' + rail.length + ' Waffen auf der Railgun schießen einzeln (' + SP.RAIL.rate + ' je Sekunde), die übrigen Strahlen nicht', nah(rw.rate, SP.RAIL.rate) && rail.indexOf('prisma') >= 0 && rail.indexOf('sonnenlanze') >= 0 && rail.every(function (id) { const w = SP.buildWeapon(id + ':1'); return w.burst === 0 && !w.explode && !SP.traitsOf(id).v.dauer && SP.traitsOf(id).v.tempo === 3; }) && !SP.buildWeapon('laser:1').rail && !SP.buildWeapon('zielstrahl:1').rail);
     /* Eigenschaften: jede schießende Waffe hat welche, keine zwei desselben Trägers sind gleich; Anzeige und Fusionsergebnis */
     const E = SP.EIGEN.liste, ids = Object.keys(M).filter(function (id) { return M[id].m.form !== 'aura'; }), tw = SP.twins(ids.filter(function (id) { return !SP.isFind(id); })).concat(SP.twins(ids, 1));
     ok('E alle ' + ids.length + ' schießenden Waffen haben Eigenschaften', ids.every(function (id) { const v = SP.traitsOf(id).v; return Object.keys(v).length > 0 && Object.keys(v).every(function (t) { return E[t] && v[t] >= 1 && v[t] <= 3 && E[t].text[v[t] - 1]; }); }));
@@ -183,8 +201,24 @@
     const same = []; let ways = 0;
     Object.keys(M).forEach(function (id) { SP.fusionRoutes(id).forEach(function (r) { ways++; if (r.some(function (z) { const d = SP.traitDiff(z + ':1', id + ':1'); return !d.length && d.schuesse[1] <= d.schuesse[0]; })) same.push(r.join('+') + '=' + id); }); });
     ok('E jede der ' + ways + ' Fusionen kann gegenüber jeder ihrer Zutaten etwas Neues' + (same.length ? ': ' + same.slice(0, 4).join(', ') : ''), ways > 1000 && !same.length);
+    const lost = [], teuer = []; let pairs = 0;
+    Object.keys(M).forEach(function (a, i, L) { for (let j = i + 1; j < L.length; j++) {
+      const b = L[j], id = SP.fusionOf(a, b);
+      if (!id) continue;
+      pairs++;
+      if (SP.fusionOf(b, a) !== id) teuer.push(a + '|' + b);
+      if (SP.baseCost(a) + SP.baseCost(b) < SP.baseCost(id) - 1e-6) teuer.push(a + '+' + b);   // sonst brächte Zerlegen mehr heraus, als hineinging
+      [a, b].forEach(function (z) { SP.traitLost(z, id).forEach(function (t) { lost.push(z + '>' + id + ' ' + t); }); });
+    } });
+    ok('E keine der ' + pairs + ' möglichen Paarungen verliert eine Eigenschaft ihrer Zutaten' + (lost.length ? ': ' + lost.length + ', ' + lost.slice(0, 4).join(', ') : ''), pairs > 10000 && !lost.length);
+    ok('E jede Paarung geht in beiden Reihenfolgen, und keine ist billiger als ihr Ergebnis' + (teuer.length ? ': ' + teuer.slice(0, 4).join(', ') : ''), !teuer.length);
+    ok('E Suche und Welle verbinden sich mit allem, Gemeinsames zählt einmal; Feuer gegen Eis bleibt aus', SP.fusionOf('kanone_flamme_drohne', 'welle') === 'kanone_flamme_welle_drohne' && SP.fusionOf('kanone_flamme_welle', 'drohne') === 'kanone_flamme_welle_drohne' && SP.fusionOf('lader', 'welle') === 'welle_lader' &&
+      SP.fusionOf('rail', 'splitter') === 'prisma' && SP.fusionOf('laser', 'eis') === 'laser_eis' && SP.fusionOf('gewehr', 'eis') === 'gewehr_eis' && SP.fusionOf('flammenwerfer', 'eis') === null && SP.fusionOf('streu', 'splitter') === null);
+    /* Geerbtes wirkt im Flug: Photonengeschoss explodiert, der Impulslauf durchschlägt */
+    const erbt = function (id) { SP.game.setTestMods([id]); SP.game.testLvl(1); SP.game.start('test'); const D = SP.game.dev(), w = D.S.weapons[0]; D.S.pb.length = 0; D.shoot(w); const b = D.S.pb[0]; const q = { ex: b.explode, p: b.pierce, r: b.r }; SP.game.stop(); SP.game.setTestMods([]); return q; };
+    ok('E geerbte Eigenschaften stecken im fliegenden Geschoss: Photonengeschoss explodiert, Super-Energieblase mit Schnellfeuer durchschlägt', erbt('photon').ex >= SP.ERBE.expl.explode && erbt('photon').p > 2 && SP.buildWeapon('kanone_blase_lader:1').pierce > 0);
     const df = SP.traitDiff(['blase:1', 'licht:1'], 'photon:1'), ds = SP.traitDiff(['streu:4', 'streu:4'], 'streu:5');
-    ok('E Fusion nennt, was dazukommt: Photonengeschoss + Durchschlag ●●●; Streulauf 9 → 11 Schüsse', df.some(function (x) { return x.id === 'durch' && x.von === 0 && x.zu === 3; }) && ds.schuesse.join() === '9,11' && /9 → <b>11 Schüsse/.test(SP.ui.h.traitNews(['streu:4', 'streu:4'], 'streu:5')));
+    ok('E Fusion nennt, was dazukommt: Photonengeschoss + Durchschlag ●●●; Streulauf bekommt mehr Schüsse', df.some(function (x) { return x.id === 'durch' && x.von === 0 && x.zu === 3; }) && ds.schuesse.join() === '9,11' && /\+ mehr Schüsse/.test(SP.ui.h.traitNews(['streu:4', 'streu:4'], 'streu:5')));
     ok('E Kachel zeigt höchstens drei Symbole, das Blatt alle, Rohstoffe das Wort', ids.every(function (id) { const c = function (h) { return h.split('class="eig"').length - 1; }; return c(SP.ui.h.traitTag(id + ':1')) <= 3 && c(SP.ui.traits(id + ':1')) === Object.keys(SP.traitsOf(id).v).length; }) && /Rohstoff/.test(SP.ui.h.traitTag('eis:1')));
     SP.resetSave(); SP.save.inv = { 'blase:1': 1, 'licht:1': 1 }; SP.save.recipes = {}; SP.ui.show('werkstatt'); SP.ui.bench.set('blase:1', 'licht:1'); SP.ui.wsTab('bank'); SP.ui.bench.set('blase:1', 'licht:1'); SP.ui.render();
     const box = document.querySelector('.bench');

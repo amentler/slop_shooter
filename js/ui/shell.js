@@ -9,7 +9,8 @@
   const A = UI.actions;
   let view = 'menu', lastIdx = 0, toastT = 0, swallow = false;
   const $ = function (id) { return document.getElementById(id); };
-  const TITLES = { kampagne: 'Kampagne', hangar: 'Hangar', werkstatt: 'Werkstatt', spielstand: 'Spielstand' };
+  const TITLES = { kampagne: 'Kampagne', hangar: 'Hangar', werkstatt: 'Werkstatt', spielstand: 'Optionen', station: 'Station' };   // Kennungen bleiben, auch in Adressen (?view=)
+  const ZAHNRAD = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 2.5h3.4l.5 2.7 1.9.8 2.3-1.6 2.4 2.4-1.6 2.3.8 1.9 2.7.5v3l-2.7.5-.8 1.9 1.6 2.3-2.4 2.4-2.3-1.6-1.9.8-.5 2.7h-3.4l-.5-2.7-1.9-.8-2.3 1.6-2.4-2.4 1.6-2.3-.8-1.9-2.7-.5v-3l2.7-.5.8-1.9-1.6-2.3 2.4-2.4 2.3 1.6 1.9-.8z"/><circle cx="12" cy="12" r="3.4"/></svg>';
 
   function screen(id) {
     document.querySelectorAll('.screen').forEach(function (el) { el.classList.toggle('on', el.id === 'scr-' + id); });
@@ -34,6 +35,7 @@
   function bought(r) {
     if (r.ok) SP.audio.play('buy');
     else if (r.why === 'credits') { SP.audio.play('error'); toast('Nicht genug Credits'); }
+    else if (r.why === 'closed') { SP.audio.play('error'); toast('Händler erst nach der Mission wieder offen'); }
     return r.ok;
   }
   /* Helfer für die anderen Dateien der Oberfläche */
@@ -49,10 +51,11 @@
   let busy = 0, dirty = false;
   UI.run = function (fn, a, b, c) {
     busy++;
-    try { return fn(a, b, c); } finally { if (!--busy && dirty) { dirty = false; UI.render(); } }
+    try { return fn(a, b, c); } finally { if (!--busy && dirty) { dirty = false; if ($('overlay').querySelector('.opt-flug')) optionenImFlug(); else UI.render(); } }
   };
   SP.on('save', function () {
     if (busy) dirty = true;
+    else if ($('overlay').querySelector('.opt-flug')) optionenImFlug();
     else if ($('scr-panel').classList.contains('on')) UI.render();   // im Flug bleibt die verdeckte Ansicht, wie sie ist
   });
 
@@ -85,7 +88,7 @@
       $('overlay').className = ''; $('overlay').innerHTML = '';
       document.body.classList.toggle('testing', lastIdx === 'test');
       $('testpanel').classList.remove('open');
-      screen('game'); SP.game.start(lastIdx);
+      screen('game'); SP.game.start(lastIdx, SP.runStage(lastIdx)); SP.runForce = null;
       if (lastIdx === 'test') UI.onWeapons();   // Seitenleiste des Testgeländes (testpanel.js)
     },
     toggleWeapon: function (i, el) { if (SP.game.toggleWeapon(+i)) fired(el); },
@@ -94,32 +97,40 @@
     /* Spiel */
     pause: function () { SP.game.setPaused(true); },
     resume: function () { SP.game.setPaused(false); },
+    /* Optionen in der Pause: im selben Fenster, der Flug bleibt stehen */
+    options: function () { if (SP.game.isPaused()) optionenImFlug(); },
+    optionsBack: function () { UI.onPause(true); },
     retry: function () { A.start(lastIdx); },
     next: function () { A.start(lastIdx + 1); },
-    quit: function () { leave(); UI.show(lastIdx === 'test' ? 'menu' : 'kampagne'); },
+    quit: function () { leave(); UI.show(lastIdx === 'test' ? 'menu' : SP.runLive() === lastIdx ? 'station' : 'kampagne'); },
     werkstatt: function () { leave(); UI.show('werkstatt'); }
   });
+  function optionenImFlug() {
+    const o = $('overlay'), alt = o.querySelector('.opt-flug'), top = alt ? alt.scrollTop : 0;
+    o.innerHTML = '<div class="box opt-flug"><h2>Optionen</h2>' + UI.optionen(true) + btn('optionsBack', '', 'Zurück', 'pri') + '</div>';
+    o.firstChild.scrollTop = top;
+  }
   function leave() { SP.game.stop(); document.body.classList.remove('testing'); $('testpanel').classList.remove('open'); }
 
   /* ---------- Rückmeldungen aus dem Spiel ---------- */
   UI.onPause = function (v) {
-    const o = $('overlay');
+    const o = $('overlay'), st = SP.runStage(lastIdx);
     if (!v) { o.className = ''; o.innerHTML = ''; return; }
     if ($('testpanel').classList.contains('open')) return;
     o.className = 'on';
-    o.innerHTML = '<div class="box"><h2>Pause</h2>' + btn('resume', '', 'Weiter', 'pri') + btn('retry', '', 'Neustart') + btn('quit', '', lastIdx === 'test' ? 'Testgelände verlassen' : 'Mission abbrechen') +
+    o.innerHTML = '<div class="box"><h2>Pause</h2>' + btn('resume', '', 'Weiter', 'pri') + btn('options', '', ZAHNRAD + 'Optionen') + btn('retry', '', st ? 'Etappe neu starten' : 'Neustart') + btn('quit', '', lastIdx === 'test' ? 'Testgelände verlassen' : SP.runLive() === lastIdx ? 'Zur Zwischenstation' : 'Mission abbrechen') +
       '<p class="dim">Steuerung: Ziehen oder WASD/Pfeiltasten · Skill: Schaltfläche oder Leertaste · Waffen schalten: 1–6 · Pause: P/Esc</p></div>';
   };
   UI.onMissionEnd = function (r) {
-    const o = $('overlay'), more = r.win && r.idx + 1 < SP.LEVELS.length;
+    const o = $('overlay'), more = r.win && r.idx + 1 < SP.LEVELS.length, st = SP.runStage(r.idx);
     o.className = 'on';
     o.innerHTML = '<div class="box ' + (r.win ? 'win' : 'lose') + '"><h2>' + (r.win ? 'Mission erfüllt' : 'Schiff zerstört') + '</h2>' +
       '<p class="bericht">Abschüsse: ' + r.kills + '<br>Eingesammelt: ' + cr(r.earned, true) + (r.reward ? '<br>Missionsprämie: ' + cr(r.reward, true) : '') +
-      (r.first ? '<br>Erstabschluss-Bonus: ' + cr(r.first, true) : '') + (r.bonus ? '<br>Summe: ' + cr(r.earned + r.bonus, true) : '') +
+      (r.first ? '<br>Erstabschluss-Bonus: ' + cr(r.first, true) : '') + (r.salvage ? '<br>Bergung: ' + cr(r.salvage, true) : '') + (r.bonus || r.salvage ? '<br>Summe: ' + cr(r.earned + r.bonus + (r.salvage || 0), true) : '') +
       '<br>Kontostand: ' + cr(SP.save.credits, true) +
       (r.found && r.found.length ? '<br>Gefunden: ' + r.found.map(function (f) { return f.name + (f.pts ? ' +' + f.n + (f.n === 1 ? ' Punkt' : ' Punkte') : f.n > 1 ? ' ×' + f.n : ''); }).join(', ') : '') + '</p>' +
-      '<p class="dim">' + 'Bleibt alles erhalten.' + '</p>' +
-      (more ? btn('next', '', 'Nächste Mission', 'pri') : '') + btn('retry', '', r.win ? 'Erneut spielen' : 'Neuer Versuch', more ? '' : 'pri') +
+      '<p class="dim">' + 'Bleibt alles erhalten.' + (st ? ' Weiter ab Etappe ' + (st + 1) + '.' : '') + '</p>' +
+      (more ? btn('next', '', 'Nächste Mission', 'pri') : '') + btn('retry', '', r.win ? 'Erneut spielen' : st ? 'Etappe ' + (st + 1) + ' erneut' : 'Neuer Versuch', more ? '' : 'pri') +
       btn('werkstatt', '', 'Werkstatt') + btn('quit', '', 'Kampagne') + '</div>';
   };
 
@@ -169,6 +180,7 @@
   }
 
   UI.init = function () {
+    document.querySelector('.menu [data-arg="spielstand"]').insertAdjacentHTML('afterbegin', ZAHNRAD);
     flightButtons();
     document.addEventListener('click', function (e) {
       const el = e.target.closest('[data-act]');

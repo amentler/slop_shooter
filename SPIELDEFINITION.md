@@ -56,7 +56,7 @@ Die Kürzel W1 bis W6 kommen in drei Dateien vor. Deshalb wird immer die Datei m
 - [V] Lokaler Webserver `serve.ps1` (reines PowerShell), weil weder Node.js noch Python installiert sind.
 - [A] Spielstand im Browser (`localStorage`), automatisch gespeichert; zusätzlich Export und Import als Text oder Datei für den Gerätewechsel.
 - [V] Spielstände älterer Fassungen werden beim Laden und beim Import umgerechnet. Der Speicherort aus der Zeit vor der Umbenennung wird weiter gelesen.
-- [V] Ein unlesbarer Spielstand wird aufgehoben, bevor ein neuer entsteht; das Menü „Spielstand" weist darauf hin.
+- [V] Ein unlesbarer Spielstand wird aufgehoben, bevor ein neuer entsteht; das Menü „Optionen" weist darauf hin.
 - [V] Kennungen, die in Spielständen stehen (Waffen, Schiffe, Missionen, Attribute), werden nie umbenannt. Entfällt etwas, wird es beim Laden umgewandelt.
 
 ## 3. Grafik, Ton und Bedienung
@@ -80,10 +80,16 @@ Das Aussehen der Waffen steht in Abschnitt 8.
 
 - [V] Alle Klänge und die Musik entstehen im Browser; es gibt keine Audiodateien.
 - [V] Es gibt Klänge für Schüsse (je Waffenart verschieden), Treffer, Explosionen, Schild und Hülle, Überhitzung, Energiemangel, Skill und geladene Waffe, Einsammeln, Boss-Warnung, Sieg und Niederlage sowie für Menü und Werkstatt.
-- [V] Die Musik ist Synth-Rock mit eigenen Stücken: „Leerlauf“ im Menü, „Zündung“, „Schwerkraft“ und „Überschall“ reihum in den Missionen 1 bis 3 und 4 bis 6, „Kernschmelze“ im Bosskampf, dazu eine Fanfare bei Sieg und eine bei Niederlage.
-- [V] Gewechselt wird im Takt, zum Boss mit einem Trommelwirbel. Bei dichten Wellen kommen Ebenen dazu; große Explosionen und Warnungen senken die Musik kurz ab.
+- [V] Die Musik besteht aus eigenen Stücken: „Nachtschicht“ in Menü, Hangar, Werkstatt und Schießstand, „Zündung“, „Schwerkraft“ und „Überschall“ in den Missionen, „Kernschmelze“ im Bosskampf, dazu eine Fanfare bei Sieg und eine bei Niederlage. Welche Mission welches Stück hat, steht als Liste in `js/audio/stuecke.js` (M7 bis M10 vorgemerkt).
+- [A] Im Menü ist die Musik ruhig: clean gespielte Gitarre, Fläche, viel Raum, kaum Schlagzeug, deutlich leiser als in der Mission.
+- [A] In der Mission wird die Musik aggressiver, je mehr los ist, besonders beim Endgegner.
+- [V] Mission, vier Stufen nach Zahl und Gewicht der sichtbaren Gegner, Geschossen und Strahlen: Bass, Fläche und wenig Schlagzeug; dazu gedämpfte Gitarren; volle Riffs und Lead; harte Riffs mit Doppelbassdrum. Ein Wächter am Etappenende hält mindestens die dritte Stufe, angeschlagen die vierte.
+- [V] Hinauf geht es schnell, mit kurzem Fill am nächsten Takt; hinunter langsam und je Mal eine Stufe. Schwankende Gegnerzahlen lassen die Stufe stehen.
+- [V] Boss: ein Takt Spannung mit Stille, dann ein Einschlag. Mit jeder Phase wird das Stück härter, im letzten Lebensviertel schneller und höher; zurück geht es nie. Der Sieg endet mit Schlussakkord und Fanfare.
+- [V] In der Station zwischen zwei Etappen spielt die ruhige Fassung des Missionsstücks.
+- [V] Die Lautstärke steigt von Stufe zu Stufe nur mäßig. Große Explosionen, Treffer am eigenen Schiff und Warnungen senken die Musik kurz ab.
 - [V] Die Stücke werden beim Spielen in kleinen Schritten vorausgerechnet. Das darf das Spiel nicht stocken lassen; bis ein Stück bereit ist, läuft das Spiel ohne Musik.
-- [V] Effekte und Musik sind getrennt in den Stufen aus, leise, mittel und laut einstellbar (Menü „Spielstand").
+- [V] Effekte und Musik sind getrennt in den Stufen aus, leise, mittel und laut einstellbar (Menü „Optionen").
 - [V] Der Ton startet mit der ersten Eingabe. In der Pause hält die Musik an. Ohne Web Audio läuft das Spiel stumm weiter.
 - [O] Der Auftraggeber muss Effekte und Musik anhören und bestätigen (Vorhörlauf mit `?audiotest=1`).
 
@@ -93,13 +99,14 @@ Das Aussehen der Waffen steht in Abschnitt 8.
 - [A] Steuern und Auslösen gehen gleichzeitig mit zwei Händen: Ein Finger zieht das Schiff, ein anderer bedient Waffenknöpfe, Skill und Pause, ohne dass der erste loslassen muss.
 - [V] Es steuert der Finger, der zuerst auf dem Spielfeld lag. Hebt er ab, übernimmt ein anderer dort liegender Finger ohne Sprung. Ein Finger, der auf einem Knopf beginnt, steuert nie.
 - [V] Knöpfe im Flug lösen beim Aufsetzen aus, genau einmal je Berührung, und leuchten dabei auf. Das Auslösen einer aufgeladenen Waffe vibriert kurz, wo das Gerät es kann.
-- [V] Einstellung „Waffenknöpfe im Flug: links / rechts" unter Spielstand; der Skill-Knopf liegt auf der anderen Seite. Vorgabe: links.
+- [V] Einstellung „Waffenknöpfe im Flug: links / rechts" unter Optionen; der Skill-Knopf liegt auf der anderen Seite. Vorgabe: links.
 - [A] Flugverhalten leicht träge, „minimal wie ein echtes Flugzeug": leichte Beschleunigung, leichtes Abbremsen, dezente Schräglage in der Kurve.
 - [A] Kein Gummiband: Beim Abbremsen wird das Schiff nie zurückgezogen. Es rollt aus und bleibt stehen, wo es zum Stillstand kommt.
 - [V] Tasten: Leertaste = Skill, 1–5 = Waffenknöpfe von links nach rechts, 6 = Waffe des Co-Piloten, P oder Esc = Pause.
 
 ### Anzeigen im Flug
 
+- [A] Der Bereich mit den Einstellungen heißt „Optionen". [V] Reihenfolge: Ton, Grafik, Steuerung, danach der Abschnitt „Spielstand" (Kopieren, Importieren, Löschen), ganz unten der Entwicklermodus. Löschen ist zugeklappt und fragt nach. In der Pause sind Ton, Grafik und Steuerung ebenfalls erreichbar.
 - [A] Anzeige von Hülle und Schild, Skill mit Abklingzeit, Pause und Neustart.
 - [A] Unten liegen bis zu fünf große runde Waffenknöpfe.
 - [V] Ein Knopf schaltet eine normale Waffe ein oder aus und löst eine geladene Superwaffe aus. Er zeigt Icon, Ladestand und Schussrichtung; die Knöpfe stehen in der Reihenfolge der Waffenplätze. Schiffe ohne Skill haben keinen Skill-Knopf.
@@ -124,14 +131,19 @@ Das Aussehen der Waffen steht in Abschnitt 8.
 
 ### Etappen
 
-Etappen sind nicht gebaut; heute besteht jede Mission aus einem Stück.
+Gebaut für die Missionen 1 bis 6: Mission 1 hat eine Etappe, die Missionen 2 bis 4 zwei, 5 und 6 drei.
 
 - [A] Eine Mission hat bis zu drei Etappen.
 - [A] Zwischen den Etappen kann man craften. Kaufen kann man nur zwischen Missionen.
 - [A] Während des Flugs gibt es weder Werkstatt noch Crafting. Dort wirkt nur, was sich von selbst anwendet: Attribut-Drops und gefundene Waffen, die in einen freien Waffenplatz kommen.
 - [V] Zwischen Etappen offen: Lager, Werkbank, Rezeptbuch, Ein- und Ausbau von Waffen und Ausrüstung. Geschlossen: Händler, Kauf von Attributstufen und Schiffswechsel (`WERKSTATT.md`, Abschnitt 9).
-- [V] Die ersten Etappen einer Mission enden mit einem Zwischengegner, die letzte mit dem Endboss.
-- [V] Die Missionsprämie wird anteilig je Etappe gutgeschrieben: 25 / 25 / 50 % bei drei Etappen, 40 / 60 % bei zwei. Abgeschlossene Etappen zählen auch bei einer Niederlage (`WIRTSCHAFT.md`, Abschnitt 1.1).
+- [V] Die ersten Etappen einer Mission enden mit einem Wächter, die letzte mit dem Endboss. Der Wächter ist ein vergrößerter bekannter Gegner mit eigenem Namen, eigener Flugbahn und einer Spielerwaffe, die er immer fallen lässt; er bleibt, bis er fällt, und brennt nach 60 s von selbst aus.
+- [V] Nach einer geschafften Etappe folgt die Zwischenstation: Sie zeigt den Weg, das Gesicherte und die nächste Etappe und führt weiter, in die Werkstatt oder ins Menü. Solange der Einsatz dort steht, ist der Händler zu; auch nach dem Schließen der Seite geht es von dort weiter („Weiterspielen“ im Hauptmenü).
+- [V] Jede Etappe beginnt mit voller Hülle, vollem Schild, voller Energie, ohne Hitze, mit bereitem Skill und allen Wingmen. Dafür haben normale Gegner in der zweiten und dritten Etappe mehr Leben (Vorgabe ×1,15 und ×1,3).
+- [V] Nach einer Zerstörung beginnt man an derselben Etappe neu, und der Händler ist offen. Dazu gibt es die Bergung: 50 % (zwei Etappen) bzw. 100 % (drei Etappen) des in dieser Etappe Eingesammelten zusätzlich, höchstens dreimal je Mission bis zum Sieg.
+- [V] „Von vorn“ bzw. „Mission aufgeben“ (mit Rückfrage) setzt auf Etappe 1 zurück und öffnet den Händler; ausgezahlte Etappenprämien gibt es bis zum Sieg nicht noch einmal. Auch der Flug einer anderen Mission beendet den laufenden Einsatz; der Wegpunkt bleibt.
+- [V] Mitten im Flug wird kein Zwischenstand gespeichert: Wer dort abbricht oder schließt, behält Credits und Funde und beginnt die Etappe neu.
+- [V] Die Missionsprämie wird anteilig je Etappe sofort gutgeschrieben: 25 / 25 / 50 % bei drei Etappen, 40 / 60 % bei zwei. Abgeschlossene Etappen zählen auch bei einer Niederlage (`WIRTSCHAFT.md`, Abschnitt 1.1).
 - [O] Noch nirgends festgelegt, vor dem Bau durch Leveldesign und Balancing zu bestimmen: Zahl der Etappen je Mission; ob Hülle, Schild, Hitze, Energie, Abklingzeiten und verlorene Wingmen zur nächsten Etappe zurückkehren; ob man nach einer Niederlage an der Etappe oder am Missionsanfang neu beginnt; ob man zwischen Etappen speichern und abbrechen kann.
 
 ### Missionen
@@ -474,7 +486,7 @@ Geräte liegen als Gegenstände im Lager und stecken in Fassungen am Schiff. Ein
 [V] Preise und Werte sind Vorschläge; Hitze bei Stufe 1 auf der Vanguard.
 
 - [A] In Stufe 1 gibt es nur wenige sinnvolle Waffen; die meisten werden erst durch Kombinieren nützlich. Rohstoffe bilden eine Eigenschaft ab und sind allein nutzlos.
-- [V] Gebaut sind drei Arten, die auf jeder Kachel stehen. **Träger** schießen allein brauchbar. **Rohstoffe** wirken nur am eigenen Schiff und brauchen einen Träger. **Formgeber** sind allein schwach, höchstens ein gutes Drittel eines Trägers, und formen andere Waffen. Stecken im Schiff nur Rohstoffe, warnt das Lager.
+- [V] Gebaut sind drei Arten, die auf jeder Kachel stehen. **Träger** schießen allein brauchbar. **Rohstoffe** wirken nur am eigenen Schiff; ihr Wert steckt in der Fusion mit einem Träger, einem Formgeber oder einer gebauten Waffe. **Formgeber** sind allein schwach, höchstens ein gutes Drittel eines Trägers, und formen andere Waffen. Stecken im Schiff nur Rohstoffe, warnt das Lager.
 
 | Waffe | Art | Wirkung | Preis | verfügbar |
 |---|---|---|---|---|
@@ -499,7 +511,7 @@ Geräte liegen als Gegenstände im Lager und stecken in Fassungen am Schiff. Ein
 
 - [A] Das Scharfschützengewehr zielt in einem Umkreis selbst. [V] Umkreis 200, Zielkegel ±35° um die Richtung des Waffenplatzes; das Geschoss lenkt danach nicht.
 - [A] Der Streulauf bekommt mit jeder Kombination zwei weitere Schüsse, ohne Grenze: Jede Stufe bringt zwei mehr. [V] Das gilt für jede Waffe mit Streulauf darin: 1 + 2 × Stufe, auf Stufe 10 also 21. x Schüsse erzeugen x-fache Hitze je Salve; dafür sinkt die Salvenfolge (`WAFFEN.md`, Abschnitt 2.6.1). Im Bild fliegen je Salve höchstens neun Geschosse; bei mehr Schüssen steht eines für ein Bündel und zeigt sie nebeneinander.
-- [V] Eigenschaften der Waffen stehen als Symbole mit ein bis drei Punkten auf der Kachel (höchstens drei) und im Waffenblatt (alle), beim Streulauf die Zahl der Schüsse. Nach dem Bauen nennt das Ergebnisblatt, was dazukam („+ Durchschlag ●●“, „9 → 11 Schüsse“). Vor dem Bauen verrät die Werkbank bei Unbekanntem nichts.
+- [V] Eigenschaften der Waffen stehen als Symbole mit ein bis drei Punkten auf der Kachel (höchstens drei) und im Waffenblatt (alle). Nach dem Bauen nennt das Ergebnisblatt, was dazukam („+ Durchschlag ●●“, „+ mehr Schüsse“). Vor dem Bauen verrät die Werkbank bei Unbekanntem nichts.
 - [V] Der erste große Drop jedes Flugs ist eine Waffe. Wer nichts kauft, kommt mit Funden und kostenlosem Fusionieren weiter.
 - [A] Der Streulauf lässt sich nicht mit Waffen kombinieren, die ohnehin in die Fläche wirken. Abweichung im Code: Streulauf und Flammenwerfer ergeben noch den Feuersturm; behoben wird das mit CRAFTING C1.
 
@@ -515,6 +527,8 @@ Geräte liegen als Gegenstände im Lager und stecken in Fassungen am Schiff. Ein
 - [A] Das Ergebnis eines Kombinierens wird direkt eingebaut, ohne es im Lager zu suchen: Nach dem Bauen erscheint ein Ergebnisblatt mit „Einbauen“ für die nächste freie Fassung. Sind alle belegt, zeigt es je Fassung Schaden und Hitze alt → neu, ein Tipp tauscht; die alte Waffe kommt ins Lager.
 - [V] War eine Zutat ausgerüstet, übernimmt das Ergebnis ihre Fassung. Leer gewordene Fassungen nennt das Blatt, auch bei geparkten Schiffen. Kombinieren und Einbauen lassen sich direkt danach zurücknehmen. Bleibt das Ergebnis liegen, steht es vorn im Lager mit der Marke „Neu“.
 - [A] Eine Fusion bringt zusätzliche Eigenschaften, und keine zwei Waffen haben dieselben Eigenschaften in ähnlicher Stärke. Das Ergebnis hängt nur von den Zutaten ab, nicht von der Reihenfolge. [V] Eigenschaften der Zutaten werden höchstens schwächer; nur Brand und Kälte verschwinden, wenn Feuer auf Eis trifft (`WAFFEN.md`, Abschnitt 2.7).
+- [V] Jede Paarung bis vier verschiedene Zutaten geht, auch wenn beide Waffen etwas gemeinsam haben. Nicht möglich sind nur: Feuer mit Eis, zwei Rohstoffe allein und Paarungen, die nichts Neues ergeben.
+- [A] Die Railgun und alles, was auf ihr beruht, schießt einzeln und unsichtbar schnell: Der Schuss geht einmalig und ungeschwächt durch alle Gegner auf seiner Bahn. Danach bleibt die Spur 1–2 Sekunden sichtbar und macht keinen Schaden. [V] 0,7 Schüsse je Sekunde; Gelände hält den Schuss auf.
 - [A] Die Fusionsregeln sind eine Rangfolge. Was keinen Sinn ergibt, geht nicht.
 - [A] Fusion kostet nichts. [V] Auch Verschmelzen, Teilen und Zerlegen sind kostenlos.
 - [A] Vorgegebene Fusionen, die auch im Baukasten erhalten bleiben:
@@ -613,7 +627,8 @@ Rezepte sind nicht gebaut; die Werkstatt zeigt noch alle Fusionen.
 - [A] Die Werkstatt ist grafisch: Das Schiff liegt groß in der Mitte, die Fassungen sitzen am Rumpf.
 - [A] Es gibt ein echtes Inventar statt Listen; jede Waffe hat ein eigenes Icon. Upgrades lassen sich auf Waffen ziehen.
 - [A] Die Werkstatt soll sich wie ein Spiel anfühlen, nicht wie eine Verwaltung: Viele Werte stehen nicht oder nicht auf den ersten Blick da.
-- [V] Auf den ersten Blick stehen an einer Waffe nur Aussehen, Name, Stufe und drei Balken (Wucht, Tempo, Hitze), dazu Preise dort, wo man kauft. Vergleiche sind Pfeile. Genaue Zahlen und Beschreibungen stehen unter „Details“, seltene Handlungen (Zerlegen, Teilen, Verkaufen, Ausbauen) unter „Mehr“.
+- [V] Auf den ersten Blick stehen an einer Waffe nur Aussehen, Name, Stufe und drei Balken (Wucht, Tempo, Hitze), dazu Preise dort, wo man kauft. Vergleiche sind Pfeile. Schaden je Sekunde, Geschosszahl und ähnliche Werte stehen in keinem Waffenblatt; Beschreibungen stehen unter „Details“, seltene Handlungen (Zerlegen, Teilen, Verkaufen, Ausbauen) unter „Mehr“.
+- [A] Der Kühler einer eingebauten Waffe steht im Waffenblatt offen neben Stufe, Feuerrate und Krit, als gleichartiger Knopf mit Preis, nicht unter „Mehr“. [V] Unter jedem Knopf zeigt ein kleiner Balken, was er ändert; berührt man ihn, zeigen es auch die drei großen Balken. Sinkende Hitze ist als wegfallender Abschnitt zu sehen.
 - [A] Waffenkombinationen lassen sich in der Werkstatt ausprobieren. [V] Dafür gibt es den Schießstand: Das große Schiff feuert mit der Spiellogik des Flugs auf ein einzelnes Ziel, einen Schwarm oder einen Panzer; Superwaffen löst man von Hand aus. Er kostet nichts, verbraucht nichts und ändert keinen Spielstand. Ausprobieren lassen sich eigene Waffen, entdeckte Rezepte, Rezepte im Angebot und freigeschaltete Basiswaffen, auch vor dem Kauf. Unbekannte Kombinationen werden erst nach dem Bauen gezeigt.
 - [V] Kombinieren ist ein Ereignis: Die beiden Waffen fliegen aufeinander zu und verschmelzen mit Licht und Klang, das Ergebnis erscheint groß und feuert sofort. Eine neue Entdeckung wird eigens gefeiert. Das Bild dauert höchstens 1,2 s, Antippen überspringt es; gebaut ist die Waffe schon vorher.
 - [V] Die Werkstatt ist eine Halle: Beim Betreten geht das Licht an, eine eingebaute Waffe rastet sichtbar ein, jede Stufe schließt ein Segment des Rings um die Fassung. Ohne Anlass bewegt sich nichts.

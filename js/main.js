@@ -469,7 +469,8 @@
       D.S.enemies.length = 0; D.S.pb.length = 0;
       if (ex !== null) D.spawnEnemy('panzer', p.x + w.mx * SP.SIZE.ship + ex, p.y + w.my * SP.SIZE.ship + ey);
       let a;
-      if (w.form === 'beam') { D.update(1 / 60); a = D.S.beams.length ? D.S.beams[0].a : null; }
+      if (w.rail) { D.shoot(w); a = D.S.rails[0].a; }
+      else if (w.form === 'beam') { D.update(1 / 60); a = D.S.beams.length ? D.S.beams[0].a : null; }
       else {
         D.shoot(w); const b = D.S.pb[D.S.pb.length - 1], a1 = Math.atan2(b.vy, b.vx);
         for (let i = 0; i < (steps || 0); i++) { if (D.S.enemies[0]) D.S.enemies[0].x += 4; D.S.weapons.forEach(function (x) { x.on = false; }); D.update(1 / 60); }
@@ -997,7 +998,7 @@
       SP.recipeList().length === Object.keys(MD).filter(function (id) { return MD[id].from && MD[id].from.length < 4; }).length);
     clear({ 'strahl:1': 2, 'gewehr:1': 1, 'gewehr:2': 1, 'impuls:1': 1, 'strahl:10': 2 }); s.recipes = {};
     const W_c1 = SP.combine('strahl:1', 'strahl:1'), W_c2 = SP.combine('strahl:1', 'gewehr:1'), W_c3 = SP.combine('strahl:1', 'gewehr:2'), W_c4 = SP.combine('strahl:1', 'impuls:1'),
-      W_c5 = SP.combine('strahl:10', 'strahl:10'), W_c6 = SP.combine('zielstrahl:1', 'berststrahl:1'), W_c7 = SP.combine('strahl:1', 'strahl:2');
+      W_c5 = SP.combine('strahl:10', 'strahl:10'), W_c6 = SP.combine('eis:1', 'flamme:1'), W_c7 = SP.combine('strahl:1', 'strahl:2');
     ok('W Ergebnisabfrage: Stufe, unbekannte Fusion', W_c1.ok && W_c1.kind === 'level' && W_c1.key === 'strahl:2' && W_c1.known && W_c2.ok && W_c2.kind === 'fusion' && W_c2.id === 'zielstrahl' && W_c2.key === 'zielstrahl:1' && !W_c2.known);
     ok('W Ergebnisabfrage: ungültig – der Grund bleibt intern, gemeldet wird nur „Kombination nicht möglich"', W_c3.ok && W_c3.uneven && W_c3.key === 'zielstrahl:2' && W_c4.why === 'nofusion' && W_c5.why === 'max' && W_c6.why === 'nofusion' && W_c7.uneven && W_c7.key === 'strahl:3' &&
       [W_c4, W_c5, W_c6, SP.combine('strahl:2', 'impuls:1')].every(function (c) { return !c.ok && c.text === 'Kombination nicht möglich'; }));
@@ -1143,7 +1144,7 @@ s.recipes = {}; s.offer = []; SP.recipeList().slice(7).forEach(function (id) { S
     const W_k1 = all$('.b-pick') === 1 && document.querySelector('.recs.built .t-price').textContent.indexOf(String(MD.strahl.price + MD.gewehr.price).slice(0, 1)) >= 0 && tap('[data-act="pickLvl"][data-arg="1"]') && bench.state().pick.lvl === 2 && tap('[data-act="pickLvl"][data-arg="-1"]');
     const W_k2 = tap('[data-act="pickBuild"]') && n('zielstrahl:1') === 2 && s.credits === 9000 - MD.strahl.price - MD.gewehr.price;
     SP.ui.wsTab('lager'); tap('[data-act="selW"][data-arg="zielstrahl:1"]');
-    const W_k3 = tap('[data-act="raiseW"][data-arg="zielstrahl:1"]') && n('zielstrahl:2') === 1 && n('zielstrahl:1') === 0 && all$('.detail .raise') === 1 && tap('[data-act="upAdd"][data-arg="crit|zielstrahl:2"]') && n('zielstrahl:2:0:1') === 1;
+    const W_k3 = tap('[data-act="raiseW"][data-arg="zielstrahl:1"]') && n('zielstrahl:2') === 1 && n('zielstrahl:1') === 0 && all$('.detail .node[data-vor]') >= 3 && tap('[data-act="upAdd"][data-arg="crit|zielstrahl:2"]') && n('zielstrahl:2:0:1') === 1;
     ok('W Händler baut Entdecktes fertig (Preis auf der Kachel, Blatt mit Stufe); im Detailblatt Stufe und Upgrade direkt kaufen', W_k0 && W_k1 && W_k2 && W_k3 && all$('.dock-tab') >= 1);
     clear({ 'strahl:1': 1, 'gewehr:1': 1 }); s.slots[0] = 'strahl:1'; bench.set('strahl:1', 'gewehr:1'); SP.ui.wsTab('werkbank');
     const W_q1 = all$('.b-out.s-known') === 1 && tap('.b-act [data-act="benchGo"]'), W_q2 = all$('[data-act="benchYes"]') === 0 && all$('.fit [data-act="fitDone"]') === 1;

@@ -167,6 +167,7 @@
     gfx.drawBg(c, t);          // Nebel + Sterne (Parallax)
     gfx.leucht.grund();
     gfx.drawTerrain(c);
+    gfx.drawRails(c, S, t);    // Spuren der Railgun, unter allen Schiffen
     FX.drawBodies(c);          // Hüllen zerstörter Gegner (js/gfx/deaths.js), unter allem Lebenden
     gfx.drawEnemies(c, t);
 
