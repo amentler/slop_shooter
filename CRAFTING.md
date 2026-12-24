@@ -132,7 +132,7 @@ dringt durch Schilde.
 | Scharfschützengewehr, Streulauf, Pendellauf, Suchdrohnen, Kanone | bleiben Wirkungen. |
 | Marker | neu, Wirkung, bewusst eng kombinierbar (3.5). |
 | Raketen | gibt es nicht (bereits umgewandelt). |
-| abprallend (`prall`), Kettenblitz als eigene Wirkungen | **keine eigenen Bausteine**: Abprallen bringt der Mischstoff Kristall, Überspringen der Stoff Blitz. |
+| abprallend (`prall`), Kettenblitz als eigene Wirkungen | Abprallen ist seit 24.12.2026 ein **eigener Formgeber** (`gummi`, Gummigeschoss, gebaut; Regeln in `WAFFEN.md`). Überspringen bringt der Stoff Blitz, kein eigener Baustein. Der Mischstoff Kristall ist nicht gebaut; käme er, brächte er das Abprallen zusätzlich mit. |
 
 Freischaltung gestaffelt gegen Überforderung: Start 4 Bausteine (Energieblase, Schnellfeuer, Streulauf, Licht), nach
 M1 +3, nach M2 +2, nach M3 +2, nach M4 +2. Was ein alter Spielstand schon besitzt, bleibt nutzbar.
@@ -192,7 +192,7 @@ Jede Zelle: **Name** – Wirkung. Die Logik ist immer dieselbe: Handschrift des 
 | **Wasser** | Schwall | **Wasserbombe** – platzt, durchnässt die Umgebung (Radius 60), stößt weg | **Wasserwerfer Ü** – kaum Schaden, schiebt sein Ziel stetig nach oben: hält Kamikaze und Stachel auf Abstand | **Sprühfeuer** – macht nass, bremst den Vormarsch | **Flutwelle** – Wand über die ganze Breite: schiebt alle normalen Gegner zurück und durchnässt sie |
 | **Plasma** | Bugglut | **Plasmakugel** – halbe Reichweite, schmilzt: 50 % Schaden durch geschlossene Schilde | **Schneidstrahl** – sehr kurz, sehr stark, schmilzt | **Plasmanadeln** – kurze Reichweite, schmelzen schnell an | **Kernschmelze** – Kugel bleibt am Einschlag 3 s als Glutzone liegen |
 | **Dampf** | Dampfschleier | **Dampfkugel** – hinterlässt am Einschlag eine Wolke, die blendet und verbrüht | **Dampfstrahl** – kurzer breiter Strahl, zieht eine Wolkenspur | **Dampfstöße** – viele kleine Wolken | **Kesselstoß** – Wolke über das halbe Feld, 4 s |
-| **Kristall** | Splitterkranz | **Prallkugel** – springt von Rändern, Gelände und Gegnern ab (die „Gummigeschosse") | **Prismenstrahl** – bricht hinter dem ersten Ziel in drei Farben auf | **Querschläger** – kleine Abpraller, füllen enge Gänge | **Splittersturm** – Kranz aus 12 Splittern, die 3 s durchs Feld prallen |
+| **Kristall** | Splitterkranz | **Prallkugel** – springt von Rändern, Gelände und Gegnern ab (wie das gebaute Gummigeschoss) | **Prismenstrahl** – bricht hinter dem ersten Ziel in drei Farben auf | **Querschläger** – kleine Abpraller, füllen enge Gänge | **Splittersturm** – Kranz aus 12 Splittern, die 3 s durchs Feld prallen |
 
 Zwei nicht mischende Stoffe in einer Form (z. B. Licht + Feuer + Strahl = **Hitzestrahl**) haben keine eigene Zelle: Sie
 verhalten sich wie die Zelle des ersten Stoffs und tragen zusätzlich den Zustand des zweiten, Schaden hälftig.
@@ -681,7 +681,7 @@ dabei Waffen, Stufen oder Upgrades. Die übrigen 125 sind auf jeder Stufe versch
    nicht mehr.
 3. Vier rohe Stoffe; Wasser, Plasma, Kristall und Dampf sind Mischungen, keine Kaufbausteine. Licht + Feuer, Licht + Blitz
    und Eis + Blitz mischen nicht; sie brauchen einen Formgeber.
-4. „Abprallend" und „Kettenblitz" sind Handschriften von Kristall und Blitz, keine eigenen Bausteine; „betäubend" geht in
+4. „Abprallend" ist ein eigener Formgeber (Gummigeschoss, `gummi`), „Kettenblitz" die Handschrift von Blitz und kein eigener Baustein; „betäubend" geht in
    „gefroren" auf.
 5. Elementgegner sind Prägungen der 15 Typen, keine neuen Typen.
 6. Marker nur mit Energieblase, Scharfschützengewehr, Suchdrohnen.

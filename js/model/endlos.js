@@ -26,9 +26,10 @@
     startkasse: 5000,                   // Laufkasse von null
     kapsel: 1,                          // Rettungskapseln zu Beginn und höchstens
     w: { start: 20000, mal: 1.65, bis: 10 },   // W(G) = start × mal^(G − 1), wächst ab G = bis nicht weiter
-    sold: 0.06, soldMax: 25,            // Sold je geschaffter Etappe von null als Anteil von W(C); höchstens so viele Etappen je Lauf
+    sold: 0.015, soldMax: 25,           // Sold je geschaffter Etappe von null als Anteil von W(C); höchstens so viele Etappen je Lauf
     meil: [5, 10, 15, 20, 25, 30],      // Meilensteine: geschaffte Etappen, je Art einmalig
-    meilW: 0.5, meilAlle: 0.75,         // Prämie eines Meilensteins als Anteil von W(C); sind alle Rezepte bekannt, der höhere
+    /* So klein, dass fünf Etappen samt Meilenstein weniger bringen als die Siegprämie der zuletzt geschafften Mission */
+    meilW: 0.1, meilAlle: 0.12,         // Prämie eines Meilensteins als Anteil von W(C); sind alle Rezepte bekannt, der höhere
     andenkenAb: 5,                      // Andenken ab so vielen geschafften Etappen
     jeMission: 2,                       // von null: so viele geschaffte Etappen zählen wie eine abgeschlossene Mission
     drops: { schiff: null, neu: [8, 12] },   // Sekunden zwischen zwei großen Drops (5.3); null = wie in der Kampagne (SP.DROP_EVERY)

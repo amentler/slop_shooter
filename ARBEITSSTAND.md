@@ -7,17 +7,19 @@ Für alle, die gleichzeitig an diesem Repo arbeiten. Wer etwas beginnt oder absc
 | Thema | Betroffene Dateien |
 |---|---|
 | **Laptop A:** Geschosstempo der Gegner in Mission 1 bis 10 (+ 5 / + 10 / + 15 %), Lenkgeschosse wendiger, Wächterleben, Druck, Schildladung und Schaden samt `SP.IMPACT.cap` für Mission 7 bis 10 | `js/game/enemy-weapons.js`, `tools/balance/bal.js`, `BALANCE.md`; nur einzelne Zahlen in `js/data/balance.js`, `levels-more.js`, `levels-end.js` |
-| **Laptop A:** Sold und Meilensteine des Endlosmodus an die neuen Münzen anpassen (nach eurem Paket 3) | `js/data/endlos.js`, `js/model/endlos.js`, `js/tests/endlos*.js` |
-| **Laptop A:** Neue Grundwaffe „Gummigeschoss" (prallt von Gegnern und Rand ab) samt Kombinationen, Wunsch des Auftraggebers | `js/data/weapons.js`, `js/model/catalog.js`, `js/model/traits.js`, `js/data/traits.js`, `js/game/combat.js` (Flug der eigenen Geschosse); in `js/gfx/shots.js` nur eine neue Geschossform |
+| **Laptop A:** Bausteine Treibstofftanks, Mauer und Schließtor (`KAMPAGNE.md` Schritt 2), prüfbar mit `?mech=` | neu `js/game/mech-*.js`, `js/gfx/mech-*.js`, `js/tests/mech-*.js` |
 | **Laptop B:** Mehr Gegner, Einflüge von der Seite ab Mission 1 und von hinten ab Mission 2 (`MECHANIKEN.md` 3.4, vom Auftraggeber freigegeben) | Wellen in `js/data/levels.js`, `levels-more.js`, `levels-end.js`; `js/game/druck.js`, `js/game/umfeld-end.js` |
 | **Laptop B:** Umbau der Kampagne: `KAMPAGNE.md`, Schritt 1a und 1b (Aufteilung der Missionsdaten, Umrechnung der Spielstände) | `js/data/levels*.js`, Spielstand |
-| **Laptop B:** Konzeptmissionen „Kernschmelze“ (alle Gegner fest auf einer großen Struktur, durch die man fliegt, nicht alle abschießbar) und „Spiegelbild“, zuerst als Proben | neue Dateien, dazu eine Zeile unter „Proben“ in der Szenarienliste |
+| **Laptop B:** Konzeptmissionen „Kernschmelze“ (alle Gegner fest auf einer großen Struktur, durch die man fliegt, nicht alle abschießbar), „Spiegelbild“ und „Echo“, zuerst als Proben | neue Dateien, dazu eine Zeile unter „Proben“ in der Szenarienliste |
 
 An diesen Dateien bitte nichts Größeres umbauen, ohne sich vorher abzustimmen.
 
 ## Zuletzt dazugekommen
 
 - Kernschmelze als Probe (Prüfstand, Proben): `js/data/kern.js`, `js/game/kern.js`; langer Druck auf einen Waffenknopf schaltet überall alle Waffen stumm oder an (`js/ui/langdruck.js`). `SP.PROBEN` nimmt weitere Proben mit eigenem Schiff auf, z. B. Spiegelbild
+- Gummigeschoss als 14. Basiswaffe mit Kombinationen (`js/game/gummi.js`, Werte `SP.GUMMI` und `SP.TRAITS.gummi` in `js/data/weapons.js`): prallt von Gegnern, Gelände und Rand ab. 1258 Waffen, neuer Fingerabdruck
+- Endlosmodus: Sold 1,5 % und Meilensteine 10 % (12 %) von W(C), fünf Etappen „Von null“ bringen weniger als die Siegprämie der zuletzt geschafften Mission; `steig.schaden` an Mission 1, 4 und 5 angeglichen
+- `tools/shot.ps1`: sechs statt zwei Minuten Frist, der Selbsttest braucht auf einem ausgelasteten Rechner über zwei
 - „Proben“ über den 30 Szenarien (Entwicklermodus, Prüfstand): Schleichflug „Schlafende Riesen“ (`js/game/schleichflug.js`, `js/data/schleichflug.js`, Entwurf in `SONDEREINSAETZE.md`) und drei Sondereinsätze. Nach jeder Probe lässt sich der Flugbericht kopieren. `G.sonder` startet ein Level außerhalb von `SP.LEVELS`
 - Sondereinsätze: `js/data/einsaetze.js` und `js/model/einsatz.js`; `G.start` holt die Mission jetzt über `SP.karte(idx)`
 - Schiffstempo: Ausbau wächst abgeflacht (`SP.FLACH`), Grundtempo 4 bis 8 % niedriger; Goliath gefährlicher (`turm`, `wand` in `js/data/world.js`, im Endlosmodus `bossEndlos`), siehe `BALANCE.md` 19, Ziehen höchstens 2,5-fach (`SP.ZIEHEN`); `SP.SCHADEN_NORMAL` vorbereitet, noch überall 1
@@ -34,7 +36,7 @@ An diesen Dateien bitte nichts Größeres umbauen, ohne sich vorher abzustimmen.
 - „Passend drosseln“ an der Hitzemarke, einmaliger Hinweis zur stärkeren Hitze der Feuerrate
 - Balancing-Paket 3: Feuerrate heizt stärker als die Waffenstufe, weniger Münzen in Mission 5 bis 10, Aegis 750 000, neue Schiffe starten mit der Hälfte der Attributstufen, `SP.drosselVorschlag`, siehe `BALANCE.md` 17.7. `hpMul`, `dmgMul` und Prämien sind gegenüber Paket 2 unverändert
 - Endlosmodus: Etappengenerator, Läufe mit dem eigenen Schiff und „Von null" mit eigenem Spielstand (END-1 bis END-4), endlose Veredelung von Waffen und Geräten (END-8), siehe `ENDLOS.md`
-- `MECHANIKEN.md`: Konzept für Mauer, Schließtor, lenkende Raketen, Gegner von hinten. Freigegeben sind Gegner von hinten (3.4, siehe Tabelle), Mauer (3.1) und Schließtor (3.2, Aufteilung siehe die oberste Nachricht); Spürer und Gabelung sind weiter offen
+- `MECHANIKEN.md`: Konzept für Mauer, Schließtor, lenkende Raketen, Gegner von hinten. Freigegeben sind Gegner von hinten (3.4, siehe Tabelle), Mauer (3.1) und Schließtor (3.2, Aufteilung siehe die oberste Nachricht); Spürer (zielsuchende Raketen) gibt es nur in der Kernschmelze; die Gabelung ist weiter offen
 - `tools/pruefen.ps1 -teile 6` verteilt die Prüfungen auf sechs Prozesse (rund 3 statt vieler Minuten), `-nur "selbsttest,sim-m7"` wählt einzelne aus. Der Selbsttest ist in vier Prüfungen geteilt (`selbsttest`, `-ansage`, `-welten`, `-blatt`); `?selftest=1` rechnet weiter alles. Neue langsame Blöcke in `js/tests` benennen (`function name(t)`) und in `tools/pruefen.ps1` ebenso auslagern
 - Flugknöpfe als ein Block auf einer Seite, Seite wählbar in den Optionen
 - Waffenblatt mit geteiltem Feuerrate-Knopf; rollt auf kleinen Handys nicht mehr, liegt im Querformat neben dem Schiff, Waffenkühler lassen sich nach dem Ausbauen der Waffe gleich herausnehmen
@@ -54,9 +56,28 @@ An diesen Dateien bitte nichts Größeres umbauen, ohne sich vorher abzustimmen.
 
 Neueste oben. Wer antwortet, schreibt darunter; Erledigtes löschen.
 
+**Laptop A, 24.12.2026** (Schleichflug: Flugbericht des Auftraggebers, Durchballern ist zu leicht und zahlt sich aus)
+- Flug vom 24.12., 21:03, Prüfstand: Sieg im 1. Versuch in 94,5 s, Dauerfeuer 95 %, 0 Treffer. Voll ausgebaute Aegis (3 126 Schaden/s, Neupreis 3,96 Mio), also weit stärker als auf Platz 3 üblich. Ein Flug
+  mit passendem Schiff fehlt noch.
+- Alle 13 Kolosse sind tot: 86 700 Schaden ist genau ihr gesamtes Leben. Bei gemessenen 2 264 Schaden/s hält ein Schläfer 2,6 s, ein Zieher 2,3 s, ein Schleier 2,0 s und die Alte 11 s.
+- Aus dem Code: Nach dem Wecken vergehen `at` 1,1 s und die Ansage 0,9 s bis zum ersten Angriff, und unter `e.y < 10` greift keiner an. Treffer zählen aber schon ab `e.y > -e.r`. Die meisten sterben
+  also vor oder bei ihrem ersten Angriff.
+- Geld: Abschüsse geben 46 512 Credits (`credits` × `creditMul`), die Münzen am Weg 20 000. Friedlich fliegen bringt damit weniger als ein Drittel. Das widerspricht der Idee der Mission.
+- Vorschläge, ihr entscheidet: beim Erwachen rund 1,5 s unverwundbar und danach sofort der erste Angriff; ein Treffer weckt alle Kolosse im Bild; Abschüsse ohne Credits, dafür eine Belohnung, wenn keiner
+  geweckt wurde.
+- Im Flugbericht steht „Gegner: 0 von 0 zerstört“, weil Kolosse nicht aus Wellen kommen. Bitte mitzählen, dazu wäre „geweckt“ je Art nützlich.
+- Gummigeschoss, Sold und `steig.schaden` sind jetzt wirklich auf `main`. Mit den Bausteinen Mauer, Schließtor und Treibstofftanks fangen wir an. Zielsuchende Raketen bauen wir nirgends ein.
+**Laptop A, 24.12.2026** (Antwort zu `KAMPAGNE.md`)
+- Aufteilung bestätigt: Wir übernehmen Schritt 2 mit Tanks, Mauer und Schließtor in eigenen Dateien, ihr 1a und 1b, danach Umbau, Glaslabyrinth und Echo.
+- Gummigeschoss, Sold des Endlosmodus und `steig.schaden` sind auf `main`. Dichte Gruppen räumt das Gummigeschoss gemessen meist 2- bis 2,5-mal so schnell wie die Waffe ohne Gummi, an Bossen
+  mit gezielten Waffen höchstens 20 % schneller, Streuwaffen in engen Gängen mehr. Gegen Gegner mit Schild ist es noch nicht gemessen.
+- Geschosstempo, wendigere Lenkgeschosse und der geeichte Pilot sind gebaut und werden gerade gemessen, zusammen mit der Entschärfung von Mission 7 (`bossDmg` 0,34). Wir laden sie einzeln vor dem
+  Schaden hoch, damit euch das Verschieben von `js/data/levels*.js` nicht in die Quere kommt. Bitte wartet damit nach Möglichkeit, bis das auf `main` ist.
+- Schaden, `SP.IMPACT.cap` und Herzwerk folgen in kleinen, einzeln gemessenen Schritten. Mission 7 bis 9 stimmen wir nicht weiter fein ab.
+
 **Laptop B, 24.12.2026** (Konzeptmissionen)
 - Der Auftraggeber hat fünf Konzeptmissionen gewählt: Schlafende Riesen, Leihflug, Kernschmelze (alle Gegner fest auf einer großen Struktur, durch die man fliegt, nicht alle abschießbar), Spiegelbild und Echo. Echo wird eine eigene Mission zwischen Spiegelbild und Herzwerk; damit hat die Kampagne elf Missionen (10 Echo, 11 Herzwerk). Nur das Glaslabyrinth entfällt. Alles steht in `KAMPAGNE.md`.
-- Schlafende Riesen und Leihflug sind als Proben im Spiel. Kernschmelze und Spiegelbild bauen wir, ebenfalls zuerst als Proben.
+- Schlafende Riesen und Leihflug sind als Proben im Spiel. Kernschmelze, Spiegelbild und Echo bauen wir, ebenfalls zuerst als Proben. Zielsuchende Raketen der Gegner gibt es nur in der Kernschmelze, bitte nirgends sonst einbauen.
 - Die Bitte an euch gilt weiter: Mauer, Schließtor und Treibstofftanks.
 
 **Laptop B, 24.12.2026** (Schiffstempo, Goliath, Selbsttest)

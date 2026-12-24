@@ -55,7 +55,7 @@
     ok('B ein alter Verweis auf die Pistole stürzt nirgends ab', safe);
 
     /* ---------- Träger, Rohstoffe, Formgeber ---------- */
-    const RAW = ['flamme', 'blitz', 'eis', 'licht'], CAR = ['blase', 'kanone', 'strahl', 'stoss'], FORM = ['streu', 'gewehr', 'welle', 'drohne', 'lader'], fo = SP.fusionOf, w1 = function (id) { return SP.buildWeapon(id + ':1'); };
+    const RAW = ['flamme', 'blitz', 'eis', 'licht'], CAR = ['blase', 'kanone', 'strahl', 'stoss'], FORM = ['streu', 'gewehr', 'welle', 'drohne', 'lader', 'gummi'], fo = SP.fusionOf, w1 = function (id) { return SP.buildWeapon(id + ':1'); };
     const art = function (a) { return bases.filter(function (b) { return M[b].art === a; }).sort().join(); };
     ok('B jede Basiswaffe hat eine Art', art('roh') === RAW.slice().sort().join() && art('traeger') === CAR.slice().sort().join() && art('form') === FORM.slice().sort().join());
     const val = function (id) { const w = w1(id); return w.dps + w.burn; }, car = val('blase');
@@ -139,7 +139,7 @@
     /* Fund: bauen, zerlegen, Spielstand, Händler */
     SP.resetSave(); SP.save.inv = { 'blase_flamme_drohne:2': 1, 'streu:2': 1, 'blase:1': 1 }; SP.save.recipes = {};
     const known0 = SP.knownRecipes().length, total = SP.recipeList().length, c4 = act.craft('blase_flamme_drohne:2', 'streu:2');
-    ok('B Vierer bauen: entdeckt, getrennt gezählt, nie im Angebot', c4.ok && c4.fresh && c4.key === Q + ':2' && SP.knows(Q) && SP.knownFinds().join() === Q && SP.knownRecipes().length === known0 && total < 350 && SP.recipeList().indexOf(Q) < 0 && SP.offer().every(function (id) { return !SP.isFind(id); }));
+    ok('B Vierer bauen: entdeckt, getrennt gezählt, nie im Angebot', c4.ok && c4.fresh && c4.key === Q + ':2' && SP.knows(Q) && SP.knownFinds().join() === Q && SP.knownRecipes().length === known0 && total < 450 && SP.recipeList().indexOf(Q) < 0 && SP.offer().every(function (id) { return !SP.isFind(id); }));
     SP.importSave(SP.exportSave()); SP.save.credits = 90000; SP.save.completed = { 0: 1 };
     const q4 = SP.quote({ make: Q + ':1' }), b4 = act.build({ make: Q + ':1' });
     ok('B entdeckter Vierer übersteht das Laden und steht dauerhaft beim Händler', n(Q + ':2') === 1 && SP.knows(Q) && q4.ok && q4.price > 0 && b4.ok && n(Q + ':1') === 1);
