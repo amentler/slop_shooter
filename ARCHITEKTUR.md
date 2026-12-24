@@ -1,3 +1,4 @@
+| `js/gfx/welt.js`, `welt-maler.js`, `js/data/welten.js`, `tools/welten/` | Hintergrundwelten: eigene WebGL-Leinwand unter dem Spielfeld, Bilder und Szenen, Zuordnung je Mission; Prüfbilder. | VFX |
 # Architekturkonzept
 
 Stand: 23.12.2026, dritte Fassung. Schwerpunkt dieser Fassung: **zwei bis drei Umsetzer arbeiten gleichzeitig in eigenen Arbeitskopien, ohne sich in die Quere zu kommen.**

@@ -68,6 +68,9 @@ Die Kürzel W1 bis W6 kommen in drei Dateien vor. Deshalb wird immer die Datei m
 - [A] Effekte sind deutlich spektakulärer, mit Partikeln und Explosionen.
 - [V] Gebaut sind VFX-Aufgaben 1 und 2: Partikelsystem, Rauch, Ringe, gestufte Explosionen, Brand, Treffer- und Waffenwirkung, Mündungsfeuer, Bildblitz und Treffer-Stopp, dazu texturiertes Gelände.
 - [V] Entworfen sind die Aufgaben 3 bis 10, darunter gefüllte Schiffe, Gegner und Bosse, Kulissen je Mission, Boss-Auftritt und Boss-Ende sowie der sichtbare Schiffszustand (`VFX.md`, Abschnitt 5).
+- [A] Jede Mission hat einen eigenen Hintergrund mit eigener Farbe und eigener Kulisse, etwa Nebel oder ein Planet.
+- [V] Die zehn Welten, ihr Verlauf über Mission und Etappe und das Umschlagen beim Boss stehen in `HINTERGRUENDE.md`. Gebaut sind die Welten der Missionen 1 bis 3 (Ringfriedhof, Gewitterdom, Stadt der Zitadelle).
+- [V] Gegnergeschosse haben an der hellsten Stelle jeder Kulisse mindestens 4,5 : 1 Kontrast.
 - [V] Was Schaden macht oder blockiert, hat eine helle Kante auf der Kollisionsgrenze. Kulisse hat keine helle Kante. Gegnergeschosse liegen zuoberst und bleiben immer lesbar.
 - [V] Alles wird im Browser gezeichnet; es gibt keine Bilddateien.
 - [V] Bloom ist abschaltbar. Kein Effekt hängt vom Bloom ab. Es gibt drei Qualitätsstufen der Effekte; die selbsttätige Wahl der Stufe ist entworfen (`VFX.md`, Aufgabe 6).
