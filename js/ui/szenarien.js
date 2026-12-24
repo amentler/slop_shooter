@@ -9,7 +9,7 @@
 
   const waffe = function (k) { const p = SP.parseKey(k); return name(p.id) + ' ' + p.lvl + (p.rate || p.crit ? ' (F' + p.rate + ' K' + p.crit + ')' : ''); };
   function blatt(s) {
-    const L = SP.LEVELS[s.m], z = s.ziel, d = SP.SHIPS[s.schiff], von = function (a, k) { return num(a[0], k) + ' bis ' + num(a[1], k); };
+    const L = SP.missionVon(s.m), z = s.ziel, d = SP.SHIPS[s.schiff], von = function (a, k) { return num(a[0], k) + ' bis ' + num(a[1], k); };
     const geraete = s.geraete.map(function (k) { const p = SP.parseGear(k); return SP.ITEMS[p.id].name + ' ' + p.lvl; }).join(', ') || 'keine';
     return '<div class="sz-b"><p><b>' + d.name + '</b> · Attribute ' + (Array.isArray(s.attr) ? s.attr.join(' / ') : 'je ' + s.attr) + '</p><p>' + s.waffen.filter(Boolean).map(waffe).join(', ') + (s.co ? '<br>Co-Pilot: ' + waffe(s.co) : '') + '</p>' +
       '<p>Geräte: ' + geraete + (s.kuehler ? '<br>Waffenkühler ' + (Array.isArray(s.kuehler) ? s.kuehler.join(' / ') : s.kuehler) : '') + '</p>' +
@@ -21,7 +21,7 @@
     let h = '<div class="sz"><p class="dim">Geliehene Schiffe: Dein Spielstand bleibt, wie er ist. Nach dem Flug urteilst du und kopierst den Bericht.</p>', m = -1; const da = Z.blaetter().length;
     if (da) h += '<div class="sz-f">' + btn('szAlle', '', 'Alle Berichte kopieren (' + da + ')', 'fb-kopie') + '</div>';
     SP.SZENARIEN.forEach(function (s) {
-      if (s.m !== m) { m = s.m; h += '<h4>' + (m + 1) + ' · ' + SP.LEVELS[m].name + '</h4>'; }
+      if (s.m !== m) { m = s.m; h += '<h4>' + (m + 1) + ' · ' + SP.missionVon(m).name + '</h4>'; }
       const u = Z.urteil(s.id), an = offen === s.id;
       h += '<div class="sz-s' + (an ? ' on' : '') + '"><button class="sz-z" data-act="szOffen" data-arg="' + s.id + '" aria-expanded="' + an + '"><em class="' + s.art + '">' + ART[s.art] + '</em><span><b>' + esc(s.name) + '</b><small>' + SP.SHIPS[s.schiff].name + '</small></span>' +
         (u ? '<i class="' + u + '">' + KURZ[u] + '</i>' : '') + '</button>' + (an ? blatt(s) : '') + '</div>';

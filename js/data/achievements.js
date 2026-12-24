@@ -1,7 +1,7 @@
 /* Achievements, Medaillen und Lackierungen: nur Daten. Regeln: js/model/achievements.js, Mitschrift im Flug: js/game/achievements.js, Seite und
    Einblendung: js/ui/achievements.js, Abzeichen: js/gfx/abzeichen.js. Texte englisch.
      id     feste Kennung, wird nie geändert oder neu vergeben (Spielstand, später Play Store)
-     g      Gruppe (SP.ERFOLG_GRUPPEN) · n Name · d Beschreibung ({boss} = Name des Bosses der Mission m) · z Zeichen im Abzeichen
+     g      Gruppe (SP.ERFOLG_GRUPPEN) · n Name · d Beschreibung ({boss} = Name des Bosses der Mission m, {ab} = ab dieser Nummer haben alle Missionen die verlangte Stufe) · z Zeichen im Abzeichen
      cr     Credits, einmalig · lack Lackierung (SP.LACKE)
      m      Kennung einer Mission: Solange SP.missionen() sie nicht kennt, gibt es das Achievement nicht (Konzepte: heute Proben)
    Bedingung, genau eine von dreien:
@@ -36,18 +36,18 @@
     /* Können */
     { id: 'clean_stage', g: 'skill', n: 'Not a Scratch', d: 'Clear a stage without being hit.', z: 'schild', flug: 'etappe', wo: [['treffer', '<=', 0], ['t', '>=', 30]], cr: 1500 },
     { id: 'clean_boss', g: 'skill', n: 'Untouchable', d: 'Defeat a boss without being hit during the fight.', z: 'schild', flug: 'mission', wo: [['bossTreffer', '<=', 0]], cr: 3000, lack: 'ice' },
-    { id: 'clean_late', g: 'skill', n: 'What Laser?', d: 'Do it again against a boss from mission 6 or later.', z: 'schild', flug: 'mission', wo: [['bossTreffer', '<=', 0], ['stufe', '>=', 6]], cr: 8000 },
+    { id: 'clean_late', g: 'skill', n: 'What Laser?', d: 'Do it again against a boss from mission {ab} or later.', z: 'schild', flug: 'mission', wo: [['bossTreffer', '<=', 0], ['stufe', '>=', 6]], cr: 8000 },
     { id: 'start_weapon', g: 'skill', n: 'Old Faithful', d: 'Win a mission using nothing but the weapon type you started with.', z: 'stern', flug: 'mission', wo: [['nurStart', '>=', 1]], cr: 2500 },
-    { id: 'one_weapon', g: 'skill', n: 'One Is Plenty', d: 'Win mission 4 or later with a single weapon on board.', z: 'ziel', flug: 'mission', wo: [['eine', '>=', 1], ['stufe', '>=', 4]], cr: 4000 },
-    { id: 'small_ship', g: 'skill', n: 'Against the Odds', d: 'Win mission 7 or later in the ship you started with.', z: 'schiff', flug: 'mission', wo: [['startschiff', '>=', 1], ['stufe', '>=', 7]], cr: 8000, lack: 'cobalt' },
+    { id: 'one_weapon', g: 'skill', n: 'One Is Plenty', d: 'Win mission {ab} or later with a single weapon on board.', z: 'ziel', flug: 'mission', wo: [['eine', '>=', 1], ['stufe', '>=', 4]], cr: 4000 },
+    { id: 'small_ship', g: 'skill', n: 'Against the Odds', d: 'Win mission {ab} or later in the ship you started with.', z: 'schiff', flug: 'mission', wo: [['startschiff', '>=', 1], ['stufe', '>=', 7]], cr: 8000, lack: 'cobalt' },
     { id: 'volley_5', g: 'skill', n: 'Bowling Night', d: 'Destroy 5 enemies with a single shot.', z: 'kegel', live: 'salve', ziel: 5, cr: 1000 },
     { id: 'volley_10', g: 'skill', n: 'Strike!', d: 'Destroy 10 enemies with a single shot.', z: 'kegel', live: 'salve', ziel: 10, cr: 4000, lack: 'lime' },
     { id: 'near_10', g: 'skill', n: 'Personal Space', d: 'Dodge 10 shots by a hair without being hit in between.', z: 'auge', live: 'nah', ziel: 10, cr: 800 },
     { id: 'near_25', g: 'skill', n: 'Paint Inspector', d: 'Dodge 25 shots by a hair without being hit in between.', z: 'auge', live: 'nah', ziel: 25, cr: 4000 },
     { id: 'calm_60', g: 'skill', n: 'Zen Garden', d: 'Go 60 seconds under attack without being hit.', z: 'uhr', live: 'ruhe', ziel: 60, cr: 1500 },
     { id: 'no_escape', g: 'skill', n: 'No Witnesses', d: 'Clear a stage without letting a single enemy escape.', z: 'ziel', flug: 'etappe', wo: [['entkommen', '<=', 0], ['kills', '>=', 15]], cr: 2000 },
-    { id: 'no_skill', g: 'skill', n: 'Look, No Hands', d: 'Defeat a boss without using your ship\u2019s ability in that flight. Bring a ship that has one.', z: 'hand', flug: 'mission', wo: [['hatSkill', '>=', 1], ['skill', '<=', 0]], cr: 1500 },
-    { id: 'cool_head', g: 'skill', n: 'Cool Head', d: 'Win mission 3 or later without overheating once.', z: 'eis', flug: 'mission', wo: [['heiss', '<=', 0], ['stufe', '>=', 3]], cr: 2000 },
+    { id: 'no_skill', g: 'skill', n: 'Look, No Hands', d: 'Defeat a boss without using your ship\u2019s ability in that flight. Bring a ship that has one.', z: 'hand', flug: 'mission', wo: [['hatSkill', '>=', 1], ['bossTreffer', '>=', 0], ['skill', '<=', 0]], cr: 1500 },
+    { id: 'cool_head', g: 'skill', n: 'Cool Head', d: 'Win mission {ab} or later without overheating once.', z: 'eis', flug: 'mission', wo: [['heiss', '<=', 0], ['stufe', '>=', 3]], cr: 2000 },
     /* Entdecken */
     { id: 'craft_1', g: 'discovery', n: 'Mad Scientist', d: 'Get your first combined weapon.', z: 'kolben', stand: 'waffen', ziel: 1, cr: 300 },
     { id: 'craft_10', g: 'discovery', n: 'Tinkerer', d: 'Collect 10 different combined weapons.', z: 'kolben', stand: 'waffen', ziel: 10, cr: 1500 },
@@ -80,6 +80,7 @@
     { id: 'comeback', g: 'crazy', n: 'Stubborn', d: 'Win a mission after losing it at least 3 times.', z: 'faust', flug: 'mission', wo: [['niederlagen', '>=', 3]], cr: 1500 },
     /* Konzepte: vorbereitet, gibt es erst mit ihrer Mission in der Kampagne */
     { id: 'c_sleep', g: 'concepts', n: 'Shhh', d: 'Pass the giants without waking a single one.', z: 'mond', m: 'schleich', flug: 'mission', wo: [['m', '=', 'schleich'], ['geweckt', '<=', 0]], cr: 3000 },
+    { id: 'c_loan', g: 'concepts', n: 'Borrowed Wings', d: 'Defeat {boss} in a plane that is not yours. Try to bring it back.', z: 'schiff', m: 'ez-morgenstern', stand: 'mission', ziel: 1, cr: 2000 },
     { id: 'c_core', g: 'concepts', n: 'Room Temperature', d: 'Win Meltdown without a single heat wave.', z: 'eis', m: 'kernschmelze', flug: 'mission', wo: [['m', '=', 'kernschmelze'], ['hitzewellen', '<=', 0]], cr: 5000 },
     { id: 'c_mirror', g: 'concepts', n: 'Self-Care', d: 'Beat your mirror image with only one weapon on board.', z: 'spiegel', m: 'spiegelbild', flug: 'mission', wo: [['m', '=', 'spiegelbild'], ['eine', '>=', 1]], cr: 5000 },
     { id: 'c_echo', g: 'concepts', n: 'I Heard You the First Time', d: 'Win Echo without repeating a loop.', z: 'echo', m: 'echo', flug: 'mission', wo: [['m', '=', 'echo'], ['wiederholt', '<=', 0]], cr: 6000 },

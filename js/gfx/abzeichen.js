@@ -21,11 +21,11 @@
   };
   const ECKE = 'M24 2.500L43 13.500v21L24 45.500 5 34.500v-21z', MEDAILLE = '<path d="M5 1h3l2 5M13 1h-3L8 6" fill="none" stroke="#8fb4ff" stroke-width="1.600"/>';
   gfx.abzeichen = function (z, farbe, an) {
-    const zahl = /^\d+$/.test(z), k = zahl ? '' : Z[z] || Z.frage;
+    const zahl = /^\+?\d+$/.test(z), k = zahl ? '' : Z[z] || Z.frage;
     return '<svg class="abz' + (an ? ' an' : '') + '" viewBox="0 0 48 48" aria-hidden="true" style="--f:' + farbe + '"><path class="abz-r" d="' + ECKE + '"/><path class="abz-i" d="M24 7l15 8.700v16.600L24 41 9 32.300V15.700z"/>' +
       (zahl ? '<text x="24" y="31" text-anchor="middle">' + z + '</text>' : '<path class="abz-z" d="' + k + '"/>') + '</svg>';
   };
-  gfx.abzeichenDa = function (z) { return /^\d+$/.test(z) || SP.has(Z, z); };
+  gfx.abzeichenDa = function (z) { return /^\+?\d+$/.test(z) || SP.has(Z, z); };
   /* Medaille 1–3 (0: leere Fassung) */
   gfx.medaille = function (art) {
     const f = SP.MEDAILLEN.farbe[art] || '#5d6d90';

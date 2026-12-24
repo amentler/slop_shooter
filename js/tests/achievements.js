@@ -45,9 +45,9 @@
     const flieg = function (f) { E.flugStart(f.L, f.etappe); return E.flugEnde(f); }, fehlt = [];
     const F = L.filter(function (a) { return a.flug && E.gilt(a); });
     F.forEach(function (a) {
-      const f = leer({ aus: a.flug === 'mission' ? 'sieg' : a.flug }); a.wo.forEach(function (w) { f[w[0]] = treff(w, true); });
+      const f = leer({ aus: a.flug === 'mission' ? 'sieg' : a.flug }); a.wo.forEach(function (w) { f[w[0]] = treff(w, true); }); if (a.m) f.L = { id: a.m, name: a.m };
       neu(); flieg(f); if (!da(a.id)) fehlt.push(a.id + ' fehlt');
-      a.wo.forEach(function (w) { if (a.wo.filter(function (x) { return x[0] === w[0]; }).length > 1 && w[1] === '>') return; const g = Object.assign({}, f); g[w[0]] = treff(w, false); neu(); flieg(g); if (da(a.id)) fehlt.push(a.id + ' ohne ' + w[0]); });
+      a.wo.forEach(function (w) { if (w[0] === 'm' || a.wo.filter(function (x) { return x[0] === w[0]; }).length > 1 && w[1] === '>') return; const g = Object.assign({}, f); g[w[0]] = treff(w, false); neu(); flieg(g); if (da(a.id)) fehlt.push(a.id + ' ohne ' + w[0]); });
       ['abbruch', a.flug === 'verloren' ? 'sieg' : 'verloren'].forEach(function (aus) { neu(); flieg(Object.assign({}, f, { aus: aus })); if (da(a.id)) fehlt.push(a.id + ' bei ' + aus); });
       if (a.flug === 'etappe') { neu(); flieg(Object.assign({}, f, { aus: 'sieg' })); if (!da(a.id)) fehlt.push(a.id + ' beim Sieg'); }
     });
@@ -55,9 +55,11 @@
     const lf = [], LI = L.filter(function (a) { return a.live; });
     LI.forEach(function (a) { neu(); E.flugStart(mission, 0); E.live(a.live, a.ziel - 0.01); const vor = da(a.id); E.live(a.live, a.ziel); const c = SP.save.credits; E.live(a.live, a.ziel + 5); if (vor || !da(a.id) || SP.save.credits !== c && !L.some(function (b) { return b.live === a.live && b.ziel > a.ziel && b.ziel <= a.ziel + 5; })) lf.push(a.id); });
     ok('A jede Bedingung im Flug löst genau am Ziel aus, einmal (' + LI.length + ') ' + lf.join(), !lf.length);
+    ok('A Texte ohne Platzhalter; „ab Mission“ nennt eine Nummer, ab der jede reicht', L.every(function (a) { return !/[{}]/.test(E.text(a)); }) && L.filter(function (a) { return /\{ab\}/.test(a.d); }).every(function (a) { const n = +/mission (\d+)/.exec(E.text(a))[1], z = a.wo.filter(function (w) { return w[0] === 'stufe'; })[0][2]; return LV.slice(n - 1).every(function (l) { return l.stufe >= z; }); }));
+    { neu(); flieg(leer({ aus: 'sieg', schiff: 'corsair', leih: 1 })); const l = !SP.save.erfolge.flotte.corsair; flieg(leer({ aus: 'sieg', schiff: 'corsair' })); ok('A ein Leihflugzeug zählt nicht als eigenes Schiff', l && SP.save.erfolge.flotte.corsair === 1); }
     ok('A jedes Achievement ist geprüft', S0.length + F.length + LI.length + spaeter.length === L.length);
     /* Konzepte mit eingeschalteter Mission */
-    { const alt = SP.missionen, K = L.filter(function (a) { return a.g === 'concepts'; }); SP.missionen = function () { return alt().concat(K.map(function (a) { return { id: a.m, name: a.m, boss: 'goliath', stufe: 5 }; })); };
+    { const alt = SP.missionen, K = L.filter(function (a) { return a.g === 'concepts' && a.flug; }); SP.missionen = function () { return alt().concat(K.map(function (a) { return { id: a.m, name: a.m, boss: 'goliath', stufe: 5 }; })); };
       const r = []; try { K.forEach(function (a) { const f = leer({ aus: 'sieg', L: { id: a.m, name: a.m } }); a.wo.forEach(function (w) { f[w[0]] = treff(w, true); }); neu(); flieg(f); const gut = da(a.id); neu(); const g = Object.assign({}, f), w = a.wo[1]; g[w[0]] = treff(w, false); flieg(g); if (!gut || da(a.id)) r.push(a.id); }); } finally { SP.missionen = alt; }
       const f = leer({ aus: 'sieg', L: { id: K[0].m, name: 'x' }, geweckt: 0 }); neu(); flieg(f); ok('A Konzepte zählen mit ihrer Mission, heute nicht ' + r.join(), !r.length && (E.gilt(K[0]) || !da(K[0].id))); }
 
@@ -72,9 +74,9 @@
       neu(); E.flugStart(mission, 0); E.flugEnde(leer({ aus: 'etappe', etappen: 2, nurStart: 1, eine: 1 })); E.flugStart(mission, 1); E.flugEnde(leer({ aus: 'sieg', etappe: 1, etappen: 2, nurStart: 0, eine: 1 })); ok('A Bedingungen einer Mission gelten über alle Etappen', da('one_weapon') && !da('start_weapon')); }
 
     /* ---------- Rückgutschrift, alte und fremde Stände ---------- */
-    { let s = neu(); E.zwang = false; LV.slice(0, 4).forEach(function (l) { s.completed[l.id] = true; }); s.unlocked = 5; zutat.slice(0, 12).forEach(function (id) { s.had[id] = 1; }); const o = JSON.parse(SP.exportSave()); delete o.erfolge; const alt = JSON.stringify(o), c = s.credits;
+    { let s = neu(); E.zwang = false; ['truemmer', 'nebel', 'zitadelle', 'guertel'].forEach(function (id) { s.completed[id] = true; }); zutat.slice(0, 12).forEach(function (id) { s.had[id] = 1; }); const o = JSON.parse(SP.exportSave()); delete o.erfolge; const alt = JSON.stringify(o), c = s.credits;
       SP.importSave(alt); E.zwang = true; meldungen = []; UI.erfolgTakt(true); const r = E.pruefen(), n = r.length; s = SP.save;
-      ok('A alter Stand: Belegbares wird einmal gutgeschrieben, in einer Meldung (' + n + ')', n >= 7 && meldungen.length === 1 && da('first_stage') && da('m_guertel') && !da('m_traeger') && da('craft_10') && !da('clean_stage') && s.credits === c + r.reduce(function (x, a) { return x + a.cr; }, 0) && E.pruefen().length === 0 && E.medaille(LV[3].id) === 1);
+      ok('A alter Stand: Belegbares wird einmal gutgeschrieben, in einer Meldung (' + n + ')', n >= 7 && meldungen.length === 1 && da('first_stage') && da('m_guertel') && !da('m_traeger') && da('craft_10') && !da('clean_stage') && s.credits === c + r.reduce(function (x, a) { return x + a.cr; }, 0) && E.pruefen().length === 0 && E.medaille('guertel') === 1);
       UI.erfolgTakt(); const el = q('#erfolg'); ok('A Rückgutschrift erscheint als eine gesammelte Einblendung', el.classList.contains('on') && el.textContent.indexOf(n + ' unlocked') >= 0 && !UI.erfolgWarte().length);
       const exp = SP.exportSave(), c2 = s.credits; SP.importSave(exp); ok('A Export und Import nehmen alles mit, nichts wird doppelt bezahlt', SP.exportSave() === exp && E.pruefen().length === 0 && SP.save.credits === c2 && da('craft_10'));
       const kaputt = JSON.parse(exp); kaputt.erfolge = { da: { craft_1: 1, zukunft_x: 1, 'böse kennung': 1 }, neu: 'x', med: { schleich: 3, a: 'x' }, lauf: { b: 5, truemmer: { tr: -4, t: 'x' } }, lack: { vanguard: 7, aegis: 'gibtsnicht' }, rate: [] };

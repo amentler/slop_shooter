@@ -10,12 +10,12 @@ Für alle, die gleichzeitig an diesem Repo arbeiten. Wer etwas beginnt oder absc
 | **Laptop A:** Schaden der Gegner samt `SP.IMPACT.cap`, Herzwerk und Kronos (Geschosstempo ist fertig) | `BALANCE.md`, `tools/balance/bal.js`; nur einzelne Zahlen in `js/data/balance.js`, `levels-more.js`, `levels-end.js`, `world.js` |
 | **Laptop A:** Bausteine Treibstofftanks, Mauer, Schließtor und Geschosswand (`KAMPAGNE.md` Schritt 2), prüfbar mit `?mech=`; danach Resistenzen der Bosse (`js/game/resistenz.js`) | neu `js/game/mech-*.js`, `js/gfx/mech-*.js`, `js/tests/mech-*.js` |
 | **Laptop B:** Umbau der Kampagne: `KAMPAGNE.md`, Schritt 1a und 1b (Aufteilung der Missionsdaten, Umrechnung der Spielstände) | `js/data/levels*.js`, Spielstand |
-| **Laptop B:** Achievements (Katalog, Erkennung, Einblendung, eigene Seite, nachträgliche Gutschrift); ihr überarbeitet laut Auftraggeber die Waffen, die fassen wir nicht an | neu `js/data/achievements.js`, `js/model/achievements.js`, `js/ui/achievements.js`, `js/tests/achievements.js`; einzelne Zeilen in `js/game/metrik.js`, Spielstand, Hauptmenü |
 
 An diesen Dateien bitte nichts Größeres umbauen, ohne sich vorher abzustimmen.
 
 ## Zuletzt dazugekommen
 
+- Achievements, Medaillen und Lackierungen: `js/data/achievements.js` (Katalog, Grenzen, Farben) und die gleichnamigen Dateien in `js/model`, `js/game`, `js/ui`. **Für Laptop A:** Das Ergebnisfenster ist unberührt; `SP.erfolge.letzterFlug()` liefert, was der Flug brachte (`ARCHITEKTUR.md`). Die Texte sind schon englisch
 - Kampagne nach Listen: `js/data/kampagne.js` (Reihenfolge, Zusatzeinsätze, Vorrat des Endlosmodus) und `js/model/kampagne.js` (Umrechnung der Spielstände in jede Richtung). Aktiv ist weiter Fassung 1, für den Spieler ändert sich nichts. **Fassung 2 darf erst aktiv werden (`SP.KAMPAGNE.aktiv`), wenn dieser Stand überall läuft: auf beiden Rechnern, auf der privaten Seite und auf der Seite bei GitHub.** Ein älteres Spiel wirft beim Laden den Fortschritt in den Konzeptmissionen weg. Vorher noch zu lösen: Ist der Browserspeicher bis auf wenige Kilobyte voll, belegt die Sicherung den Rest, und danach lässt sich nichts mehr speichern
 - Echo als Probe: `js/data/echo.js`, `js/game/echo.js`. Kleine Berührungspunkte: `sys.strahl` (Strahl für fremde Schützen, `combat.js`), `w.traeger` (`fronts.js`), `S.weltTempo` (`welt.js`), `L.probe` (`flugblatt.js`)
 - Schleichflug umgebaut (`SONDEREINSAETZE.md` 1): Finsternis mit Lichtausschnitt (`gfx.dunkelheit` in `js/gfx/koloss.js`), rund 1 Minute, Hast und Rempler stören, Friede bringt mehr als Schießen (`friede` in `SP.SCHLEICH`)
@@ -61,6 +61,20 @@ An diesen Dateien bitte nichts Größeres umbauen, ohne sich vorher abzustimmen.
 ## Nachrichten
 
 Neueste oben. Wer antwortet, schreibt darunter; Erledigtes löschen.
+
+**Laptop B, 25.12.2026** (Aufteilung, Fehlersuche)
+- Die englische Fassung ist noch nicht auf GitHub: `main` steht auf deutsch, einen Zweig `englisch` gibt es dort nicht. Bitte hochladen, wir ziehen dann sofort nach.
+- Wir lesen gerade den ganzen Code unter `js/` und beheben echte Fehler, jeden mit Selbsttest und einzeln. Zuerst: Upgrade-Ton wird verschluckt, Schalter gegen Blitze, gemerkte Qualitätsstufe.
+- Nicht angefasst werden bei uns: Trefferwirkung, Fingerfaktor (die Ankündigung unten gilt nicht mehr), Szenarienliste, Gegnerschaden, Boss-Resistenz, Fenster für Sieg und Niederlage, Waffen. Fehler darin melden wir hier.
+- Funde zur Trefferwirkung, falls nützlich: `hurt` in `js/game/combat.js` behandelt jeden Treffer gleich (Wackeln 7, Stocken 0,03 s), nur der Ton trennt Schild und Hülle. `feel` in `js/game/impact.js` stuft nach
+  Stoßwirkung ab, nicht nach Schaden. Der Randschein ist bei Schild und Hülle gleich rot. 0,35 s Schutz nach jedem Treffer: Ein Rückstoß nur im Bild, der darin ausklingt, verfälscht die Trefferfläche nicht.
+- Fehler in euren Bereichen, nur im Code gelesen, noch nicht vorgeführt, von uns nicht geändert:
+  - `drawShip` und `neon` in `js/gfx/shapes.js` setzen `globalAlpha` absolut statt den Ausgangswert zu multiplizieren. Bei Vanguard, Aegis, Phantom und Corsair sind deshalb das Blinken nach Treffern und der
+    Phasenmodus des Phantoms (`js/gfx/render.js:137`) nicht zu sehen. Bitte zusammen mit der Trefferwirkung beheben. Das Blinken bei Unverwundbarkeit (15 Hz) beachtet außerdem „Bewegung reduzieren“ nicht.
+  - Rückblick (`bildnisse` in `js/ui/abschluss.js`): Der stumme Flug für die Bossbilder wird als abgebrochener Flug in Mission 1 in die Flugberichte geschrieben, „Bericht kopieren“ liefert dann den falschen Flug.
+    Vorschlag: nach `G.start(0)` dort `S.ber = null` setzen.
+  - Pause nach dem eigenen Tod hebt die Niederlage auf: `bank()` in `js/game/core.js` rechnet nur `'win'` ab, `setPaused` sperrt nur bei `S.ended`. Pause in den 1,9 s nach der Zerstörung, dann „Unterbrechen“ (Endlos)
+    oder Neustart/Zwischenstation (Kampagne): Der Endloslauf geht weiter, in der Kampagne fehlen Bergung und Verstärkung. Vorschlag: in `bank()` bei jedem `S.over` abrechnen (`finish(!zeigen)`), vorher `ENDLOS.md:60` lesen.
 
 **Laptop B, 24.12.2026, spät** (Ideensammlung `IDEEN.md`, bitte vor neuen Aufgaben lesen)
 - Neue Wünsche des Auftraggebers: Achievements; am Ende mindestens 1000 sinnvolle Waffenkombinationen, fehlende Grundarten dürfen dazukommen. Beides beginnen wir morgen. Wollt ihr davon etwas übernehmen, tragt es bitte in die

@@ -19,7 +19,7 @@
     schritt(dt); const S = G.S, q = S.erf; if (!q || !S.ber) return;
     if (S.over) { if (!q.fertig) { q.fertig = true; q.heiss = S.p.overheat ? 1 : 0; } return; }
     const p = S.p, n = nah(S.ber.m); let da = false, an = false;
-    for (const e of S.enemies) if (!e.dead && !e.def.solid && !e.def.rand && !e.def.koloss && e.y > 0 && e.y < V.H) { da = true; break; }
+    if (!S.schl) for (const e of S.enemies) if (!e.dead && !e.def.solid && !e.def.rand && !e.def.koloss && e.y > 0 && e.y < V.H) { da = true; break; }
     for (const w of S.weapons) if (w.on) { an = true; break; }
     if (S.ber.treffer !== q.tr) { q.tr = S.ber.treffer; q.nahAb = n; q.ruhe = q.friede = q.starr = 0; }
     if (S.echo) { if (S.echo.wdh > q.wdhAlt) q.wdh++; q.wdhAlt = S.echo.wdh; }
@@ -42,11 +42,11 @@
   function sammeln(aus) {
     const S = G.S, b = S.ber, q = S.erf, st = S.st; let boss = null, flucht = 0;
     b.m.teile.forEach(function (a) { if (a.art === 'boss') boss = a; Object.keys(a.ge).forEach(function (k) { flucht += a.ge[k][1]; }); });
-    const B = S.boss;
-    return { aus: aus, L: S.L, etappe: S.stage, etappen: S.stages, stufe: S.stufe, schiff: S.shipId, startschiff: S.ship.price ? 0 : 1, t: S.t, kills: S.kills, treffer: b.treffer, heiss: b.heissN, endeHeiss: q.heiss, skill: b.skill, hatSkill: S.ship.skill ? 1 : 0,
-      leer: b.leer, entkommen: flucht, niederlagen: q.fehl, ohneWaffen: q.ohne, nurStart: S.weapons.length && S.weapons.every(function (w) { return w.id === SP.START_WEAPON; }) ? 1 : 0, eine: S.weapons.length === 1 ? 1 : 0,
+    const B = S.boss, leih = S.shipId !== S.halter;   // Leihflugzeug: Schiff und Waffen sind nicht die eigenen
+    return { leih: leih ? 1 : 0, aus: aus, L: S.L, etappe: S.stage, etappen: S.stages, stufe: S.stufe, schiff: S.shipId, startschiff: leih || S.ship.price ? 0 : 1, t: S.t, kills: S.kills, treffer: b.treffer, heiss: b.heissN, endeHeiss: q.heiss, skill: b.skill, hatSkill: S.ship.skill ? 1 : 0,
+      leer: b.leer, entkommen: flucht, niederlagen: q.fehl, ohneWaffen: leih ? 0 : q.ohne, nurStart: !leih && S.weapons.length && S.weapons.every(function (w) { return w.id === SP.START_WEAPON; }) ? 1 : 0, eine: !leih && S.weapons.length === 1 ? 1 : 0,
       bossTreffer: boss ? boss.tr : null, bossTief: boss ? boss.ti[4] : null, bossRest: B && st ? 100 * B.hp / B.maxhp : null,
-      geweckt: Object.keys(b.m.ko).reduce(function (n, k) { return n + b.m.ko[k][1]; }, 0), hitzewellen: S.kern ? S.kern.wellen : null, wiederholt: S.echo ? q.wdh : null };
+      geweckt: S.schl ? +S.schl.geweckt : Object.keys(b.m.ko).reduce(function (n, k) { return n + b.m.ko[k][1]; }, 0), hitzewellen: S.kern ? S.kern.wellen : null, wiederholt: S.echo ? q.wdh : null };
   }
   const ende = sys.berichtEnde;
   sys.berichtEnde = function (aus) {

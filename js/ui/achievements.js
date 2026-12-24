@@ -29,7 +29,7 @@
     SP.audio.play('erfolg');
   }
   SP.on('erfolg', function (d) {
-    d.neu.forEach(function (a) { warte.push({ a: a, z: a.z, c: FARBE[a.g], kopf: 'Achievement', n: a.n, unten: lohn(a) }); });
+    d.neu.forEach(function (a) { warte.push({ a: a, z: zeichen(a), c: FARBE[a.g], kopf: 'Achievement', n: a.n, unten: lohn(a) }); });
     const m = d.medaille; if (m && m.neu) warte.push({ z: 'medaille', c: SP.MEDAILLEN.farbe[m.art], kopf: 'Medal', n: SP.MEDAILLEN.name[m.art] + ' · ' + m.name, unten: m.rate === null ? '' : m.rate.toFixed(1) + ' hits per minute' });
     if (warte.length && !uhr) { uhr = window.setInterval(naechste, 250); }
     marke();
@@ -43,18 +43,21 @@
   function marke() { const b = $('menu-erfolge'), n = E.ungesehen().length; if (b) b.innerHTML = 'Achievements' + (n ? '<em class="erf-neu">' + n + ' new</em>' : ''); }
   SP.on('save', marke);
   const da = function (l) { return l.filter(function (a) { return E.hat(a.id); }).length; };
+  const nummer = function (i) { const k = SP.LEVELS.length; return i < k ? String(i + 1) : '+' + (i - k + 1); };
+  /* Abzeichen einer Mission: ihre Nummer in der gültigen Kampagne */
+  const zeichen = function (a) { if (a.stand !== 'mission') return a.z; let n = a.z; SP.missionen().forEach(function (l, i) { if (l.id === a.m) n = nummer(i); }); return n; };
   function zeile(a) {
     const hat = E.hat(a.id), zu = a.g === 'secret' && !hat, f = E.fortschritt(a), teil = !hat && !zu && f[1] > 1;
-    return '<li class="erf-k' + (hat ? ' da' : '') + (frisch.indexOf(a.id) >= 0 ? ' neu' : '') + '">' + gfx.abzeichen(zu ? 'frage' : a.z, FARBE[a.g], hat) + '<div><b>' + (zu ? '???' : a.n) + (frisch.indexOf(a.id) >= 0 ? ' <em>New</em>' : '') + '</b><p>' + (zu ? 'A secret. You will know it when you do it.' : esc(E.text(a))) + '</p>' +
+    return '<li class="erf-k' + (hat ? ' da' : '') + (frisch.indexOf(a.id) >= 0 ? ' neu' : '') + '">' + gfx.abzeichen(zu ? 'frage' : zeichen(a), FARBE[a.g], hat) + '<div><b>' + (zu ? '???' : a.n) + (frisch.indexOf(a.id) >= 0 ? ' <em>New</em>' : '') + '</b><p>' + (zu ? 'A secret. You will know it when you do it.' : esc(E.text(a))) + '</p>' +
       (teil ? '<div class="erf-b" role="img" aria-label="' + zahl(f[0]) + ' of ' + zahl(f[1]) + '"><i style="width:' + (100 * f[0] / f[1]).toFixed(1) + '%"></i></div>' : '') +
       '<small>' + (teil ? zahl(f[0]) + ' / ' + zahl(f[1]) + ' · ' : '') + (zu ? 'Reward: ???' : lohn(a)) + '</small></div>' + (hat ? '<i class="erf-ok" role="img" aria-label="unlocked">✓</i>' : '') + '</li>';
   }
   /* Medaillen aller Missionen mit Bestwert und Grenze für Gold */
   function medaillen() {
     const M = SP.MEDAILLEN;
-    return '<section class="erf-m"><h3>Medals</h3><p class="dim">Win for bronze. Take fewer hits per minute for silver and gold; gold also means not being destroyed on the way.</p><ul>' + SP.LEVELS.map(function (l, i) {
+    return '<section class="erf-m"><h3>Medals</h3><p class="dim">Win for bronze. Take fewer hits per minute for silver and gold; gold also means not being destroyed on the way.</p><ul>' + SP.missionen().map(function (l, i) {
       const art = E.medaille(l.id), r = E.rate(l.id), s = Math.min(10, l.stufe) - 1;
-      return '<li' + (art ? '' : ' class="zu"') + '><b>' + (i + 1) + '</b>' + gfx.medaille(art) + '<span>' + (r === null ? '–' : r.toFixed(1)) + '</span><small>' + (art === 3 ? 'gold' : art === 2 ? '≤ ' + M.gold[s] : '≤ ' + M.silber[s]) + '</small></li>';
+      return '<li' + (art ? '' : ' class="zu"') + '><b>' + nummer(i) + '</b>' + gfx.medaille(art) + '<span>' + (r === null ? '–' : r.toFixed(1)) + '</span><small>' + (art === 3 ? 'gold' : art === 2 ? '≤ ' + M.gold[s] : '≤ ' + M.silber[s]) + '</small></li>';
     }).join('') + '</ul></section>';
   }
   UI.views.erfolge = function () {

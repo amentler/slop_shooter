@@ -58,7 +58,9 @@
   E.gilt = function (a) { return !a.m || !!mission(a.m); };
   E.liste = function () { return SP.ERFOLGE.filter(E.gilt); };
   E.hat = function (id) { return !!stand().da[id]; };
-  E.text = function (a) { const L = a.m && mission(a.m), b = L && SP.BOSSES[L.boss]; return a.d.replace('{boss}', b ? b.name.replace(/\u00ad/g, '') : 'the boss'); };
+  E.text = function (a) { const L = a.m && mission(a.m), b = L && SP.BOSSES[L.boss]; return a.d.replace('{boss}', b ? b.name.replace(/\u00ad/g, '') : 'the boss').replace('{ab}', function () { return ab(a.wo.filter(function (w) { return w[0] === 'stufe'; })[0][2]); }); };
+  /* Nummer, ab der jede Mission der Kampagne mindestens diese Stufe hat */
+  const ab = function (stufe) { let n = SP.LEVELS.length; while (n > 1 && SP.LEVELS[n - 2].stufe >= stufe) n--; return n; };
   /* Darf gezählt werden? */
   E.aktiv = function () { return (E.zwang || (!PROBE && !SP.saveReadonly)) && !SP.pruefstand.an() && !SP.szenario.an(); };
 
@@ -70,7 +72,7 @@
   const WERT = {
     etappe: function (s) { return [Object.keys(s.completed).length || Object.keys(s.run.at).some(function (id) { return s.run.at[id].pz > 0 || s.run.at[id].st > 0; }) ? 1 : 0]; },
     mission: function (s, a) { return [s.completed[a.m] ? 1 : 0]; },
-    gold: function () { return [SP.LEVELS.filter(function (l) { return E.medaille(l.id) === 3; }).length, SP.LEVELS.length]; },
+    gold: function (s, a) { return [(a.ziel === 'alle' ? SP.LEVELS : SP.missionen()).filter(function (l) { return E.medaille(l.id) === 3; }).length, SP.LEVELS.length]; },
     waffen: function (s) { const b = basis(); return [besessen(s).filter(function (id) { return b.indexOf(id) < 0; }).length]; },
     basis: function (s) { const b = basis(); return [besessen(s).filter(function (id) { return b.indexOf(id) >= 0; }).length, b.length]; },
     teile: function (s) { return [besessen(s).reduce(function (n, id) { const d = SP.MODULES[id]; return Math.max(n, d && d.from ? d.from.length : 1); }, 0)]; },
@@ -144,7 +146,7 @@
     }
     const ganzer = !!q && q.e === f.etappen, m = Object.assign({}, f, { m: id, nurStart: ganzer && q.start ? 1 : 0, eine: ganzer && q.eins ? 1 : 0, heiss: ganzer ? q.hz : null });
     if (f.aus === 'sieg') {
-      s.flotte[f.schiff] = 1;
+      if (!f.leih) s.flotte[f.schiff] = 1;
       const rate = ganzer && q.t > 0 ? Math.round(600 * q.tr / q.t) / 10 : null, stufe = Math.min(10, Math.max(1, f.stufe)) - 1, M = SP.MEDAILLEN;
       const art = rate === null ? 1 : rate <= M.gold[stufe] && !q.tot ? 3 : rate <= M.silber[stufe] ? 2 : 1, vor = s.med[id] || 0;
       if (rate !== null) s.rate[id] = has(s.rate, id) ? Math.min(s.rate[id], rate) : rate;

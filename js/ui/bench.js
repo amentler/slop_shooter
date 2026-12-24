@@ -247,7 +247,7 @@
   function bossHtml() {
     const list = SP.bossWaffen().filter(function (x) { return x.stand; });
     if (!list.length) return '';
-    return '<h4>Waffen der Bosse · ' + list.filter(function (x) { return x.stand > 1; }).length + ' von ' + SP.LEVELS.length + '</h4><div class="inv recs bossw">' + list.map(function (x) {
+    return '<h4>Waffen der Bosse · ' + list.filter(function (x) { return x.stand > 1; }).length + ' von ' + SP.bossWaffen().length + '</h4><div class="inv recs bossw">' + list.map(function (x) {
       const d = SP.MODULES[x.id], da = x.stand > 1, wer = 'trägt: ' + SP.BOSSES[x.boss].name;
       return '<div class="tile shop' + (da ? '' : ' riss') + '" style="--tint:' + esc(da ? d.color : '#6d7aa8') + '" title="' + esc(da ? plain(d.name) + ': ' + d.desc : 'Unbekannte Waffe, ' + wer) + '">' + icon(x.id + ':1') + (da ? tname(d.name) : '<span class="t-name">' + esc(wer) + '</span>') + '</div>';
     }).join('') + '</div>';

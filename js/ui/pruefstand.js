@@ -42,7 +42,7 @@
         (p ? btn('psWaffe', '', 'Leeren') : '') + '</div><div id="ps-liste">' + kacheln(c) + '</div></div>' : '') + '</div>';
   }
   function ziele(c) {
-    const L = SP.LEVELS[c.m], l = [];
+    const L = SP.missionVon(c.m), l = [];
     SP.stagesOf(L).forEach(function (s, i, a) {
       const ende = i === a.length - 1, wer = ende ? SP.BOSSES[L.boss].name : s.guard ? s.guard.name : '';
       l.push([i + ':0', a.length > 1 ? 'Etappe ' + (i + 1) + ' · ' + s.name : 'Ab Anfang']); if (wer) l.push([i + ':1', (ende ? 'Boss · ' : 'Wächter · ') + wer]);
@@ -67,7 +67,7 @@
       (alt.length ? '<h4>Zuletzt geflogen</h4>' + alt.map(function (o, i) { return btn('psAlt', i, '<b>' + SP.SHIPS[o.schiff].name + '</b> ' + (o.waffen.filter(Boolean).map(function (k) { const p = SP.parseKey(k); return name(p.id) + ' ' + p.lvl; }).join(', ') || 'ohne Waffen'), 'ps-alt'); }).join('') : '') +
       '<h4>Als Text</h4><textarea id="ps-text" spellcheck="false" placeholder="Zusammenstellung hier einfügen …"></textarea><div class="btns">' + btn('psKopie', '', 'Text kopieren') + btn('psText', '', 'Text übernehmen') + '</div>' +
       '<p class="dim">Der Prüfstand rührt deinen Spielstand nicht an: kein Geld, keine Beute, kein Fortschritt.</p>' +
-      '<div class="ps-fuss">' + wahl('m', c.m, SP.LEVELS.map(function (l, i) { return [i, (i + 1) + ' · ' + l.name]; }), 'Mission') + wahl('ziel', c.e + ':' + (c.boss ? 1 : 0), ziele(c), 'Ab') + btn('psStart', '', 'Start ▸', 'pri') + '</div></div>';
+      '<div class="ps-fuss">' + wahl('m', c.m, SP.missionen().map(function (l, i) { return [i, (i + 1) + ' · ' + l.name]; }), 'Mission') + wahl('ziel', c.e + ':' + (c.boss ? 1 : 0), ziele(c), 'Ab') + btn('psStart', '', 'Start ▸', 'pri') + '</div></div>';
   };
   UI.views.pruefstand.after = function (root) { UI.lager.icons(root); };
 
@@ -119,7 +119,7 @@
   function fenster(titel, cls, weiter) {
     const v = SP.game.S.letzter || {}, o = $('overlay'), h = v.heiss || [0, 0], en = v.energie || [0, 0];
     o.className = 'on';
-    o.innerHTML = '<div class="box ' + cls + '"><h2>' + titel + '</h2><p class="bericht">Prüfstand · ' + SP.LEVELS[SP.game.S.idx].name + (v.von > 1 ? ' · Etappe ' + v.e : '') + '<br>Zeit: ' + num(v.t || 0) + ' s · Abschüsse: ' + (v.kills || 0) +
+    o.innerHTML = '<div class="box ' + cls + '"><h2>' + titel + '</h2><p class="bericht">Prüfstand · ' + SP.missionVon(SP.game.S.idx).name + (v.von > 1 ? ' · Etappe ' + v.e : '') + '<br>Zeit: ' + num(v.t || 0) + ' s · Abschüsse: ' + (v.kills || 0) +
       (v.boss ? '<br>' + esc(v.boss[0]) + ': ' + v.boss[1] + ' s' + (v.boss[2] ? ', noch ' + v.boss[2] + ' % Leben' : '') : '') + '<br>Treffer: ' + (v.treffer || 0) + ' · Hülle −' + (v.huelle || 0) + ' · Schild −' + (v.schild || 0) +
       (v.wer && v.wer.length ? '<br>Vor allem: ' + v.wer.map(function (w) { return esc(w[0]) + ' ' + w[2]; }).join(', ') : '') + '<br>Überhitzt: ' + num(h[0], 1) + ' s (' + h[1] + '×)<br>Energie unter 30 %: ' + num(en[0], 1) + ' s, leer: ' + num(en[1], 1) + ' s</p>' +
       '<p class="dim">Dein Spielstand bleibt, wie er war.</p>' + (weiter ? btn('psWeiter', '', 'Nächste Etappe', 'pri') : '') + btn('retry', '', 'Noch einmal', weiter ? '' : 'pri') + btn('quit', '', 'Zum Prüfstand') + '</div>';
