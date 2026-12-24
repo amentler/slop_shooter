@@ -28,7 +28,7 @@
   }
   function kacheln(c) {
     const such = E.such.trim().toLowerCase(), akt = c.waffen[E.platz] ? SP.parseKey(c.waffen[E.platz]).id : '';
-    const l = Object.keys(SP.MODULES).filter(function (id) { return !such || name(id).toLowerCase().indexOf(such) >= 0; });
+    const l = SP.weaponIds().filter(function (id) { return !such || name(id).toLowerCase().indexOf(such) >= 0; });
     return '<div class="inv">' + l.slice(0, E.mehr).map(function (id) {
       const d = SP.MODULES[id], why = E.platz === CO ? '' : SP.mountWhy(c.schiff, E.platz, id + ':1');
       return '<button class="tile' + (id === akt ? ' sel' : '') + (why ? ' none' : '') + '" style="--tint:' + esc(d.color) + '" data-act="psWaffe" data-arg="' + esc(id) + '"' + (why ? ' disabled' : '') + ' title="' + esc(d.desc || '') + '"><canvas class="wicon" data-k="' + esc(id) + ':1" width="96" height="96"></canvas>' + H.tname(d.name) + '</button>';
