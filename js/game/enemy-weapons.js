@@ -38,7 +38,7 @@
     const sp = (o.sp || A.speed[kind] || 170) * sys.shotV(), base = { bullet: 4, aim: 4, orb: 6.5, flame: 6, charge: 9, beam: 5 }[kind];
     for (let i = 0; i < n; i++) {
       const b = sys.eShot(x, y, a + (n > 1 ? (i / (n - 1) - 0.5) * arc : 0) + (kind === 'flame' ? rand(-0.07, 0.07) : 0), sp, { r: o.r || (kind === 'charge' && n > 1 ? 5.5 : base), dmg: dmgOf(w, kind), color: w.color });
-      b.arm = w; b.form = kind === 'orb' || (w.form === 'orb') ? 'orb' : kind === 'flame' ? 'flame' : 'bullet'; b.tg = w.tg; b.c2 = w.c2; b.c3 = w.c3; b.rb = w.rb; b.ph = i * 1.7; b.age = 0; b.hit = o.hit || hitOf(w);
+      b.arm = w; b.form = kind === 'orb' || (w.form === 'orb') ? 'orb' : kind === 'flame' ? 'flame' : 'bullet'; b.tg = w.tg; b.c2 = w.c2; b.c3 = w.c3; b.rb = w.rb; b.ph = i * 1.7; b.age = 0; b.hit = o.hit === undefined ? hitOf(w) : o.hit || undefined;   // hit: null = ohne Wirkung
       if (w.wave) b.wave = 16;
       if (w.homing) { b.homing = 0.75; b.lead = 1.5; }   // lenkt schwach und nur kurz
       if (kind === 'flame') b.life = b.max = 0.8;
@@ -50,7 +50,7 @@
      at(b, dt) führt Ursprung und Richtung nach; liefert sie false oder ist src tot, endet die Strecke. */
   function eBeam(o) {
     const b = Object.assign({ x: 0, y: 0, a: Math.PI / 2, len: V.H + 200, half: 7, warn: A.tele.beam, fire: A.beamFire, t: 0, dmg: A.dmg.beam, style: 'beam', color: '#ff2e5e', src: null, at: null, wer: G.S.wer }, o);
-    if (b.w) { b.color = b.w.color; if (!o.dmg) b.dmg = dmgOf(b.w, 'beam'); if (!o.hit) b.hit = hitOf(b.w); if (!o.half) b.half = Math.min(A.beamMax, 4 * b.w.width + 2); }
+    if (b.w) { b.color = b.w.color; if (!o.dmg) b.dmg = dmgOf(b.w, 'beam'); if (o.hit === undefined) b.hit = hitOf(b.w); if (!o.half) b.half = Math.min(A.beamMax, 4 * b.w.width + 2); }
     b.rail = !!(b.w && b.w.rail && !b.sweep); if (b.rail) b.fire = A.railFire;   // schwenkende Bossstrahlen bleiben Strahlen
     G.S.ebeams.push(b); return b;
   }
@@ -59,7 +59,7 @@
   function eFront(o) {
     const w = o.w, f = Object.assign({ x: 0, y: 0, a: Math.PI / 2, arc: A.front.arc, R: A.front.reach, r: 0, t: 0, warn: A.tele.front, sp: A.speed.front, src: null, at: null, wer: G.S.wer, out: 0, tg: w.tg, color: w.color, c2: w.c2, c3: w.c3, ph: 1, tier: 0 }, o);
     if (!o.dmg) f.dmg = dmgOf(w, 'front');
-    if (!f.hit) f.hit = hitOf(w);
+    if (o.hit === undefined) f.hit = hitOf(w);
     G.S.efronts.push(f); return f;
   }
   /* Liegt der Punkt (x, y) mit Radius r in der Fläche der Front f? */
@@ -162,9 +162,11 @@
     const S = G.S;
     if (S.test) return false;
     if (e.boss) {
-      const ks = A.boss[e.type].slice(), n = Math.min(A.bossMost, ks.length);
-      for (let i = 0; i < n; i++) dropArm(ks.splice(i ? Math.floor(SP.rng() * ks.length) : 0, 1)[0], e.x + (i - (n - 1) / 2) * 60, Math.min(V.H - V.bot - 40, e.y + 30));
-      return true;
+      const q = SP.signaturBeute(e.type, S.idx + 1), ks = q.rest, y = Math.max(20, Math.min(V.H - V.bot - 40, e.y + 30)), at = function (i) { return e.x + (i - (A.bossMost - 1) / 2) * 60; };
+      const u = q.sig && { type: 'weapon', w: q.sig, x: Math.max(20, Math.min(W - 20, at(0))), y: y, t: 0 };   // Signaturwaffe (js/model/signatur.js)
+      if (u) S.pickups.push(u);
+      for (let i = u ? 1 : 0; i < A.bossMost && ks.length; i++) dropArm(ks.splice(i ? Math.floor(SP.rng() * ks.length) : 0, 1)[0], at(i), y);
+      return u || true;
     }
     if (!e.arm || e.y < 14 || e.y > V.H - 100) return false;
     const q = e.guard ? 1 : e.elite ? A.drop.elite : e.def.r >= A.big ? A.drop.gross : A.drop.klein;

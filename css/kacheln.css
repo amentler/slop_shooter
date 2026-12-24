@@ -79,3 +79,4 @@
 .b-neu { display: flex; gap: 10px; align-items: center; text-align: left; } .b-neu .grow { flex: 1 1 0; min-width: 0; } .b-neu .b-chips { justify-content: flex-start; } .dock .b-neu .peek { width: 92px; height: 108px; }
 .b-grid .tile.nix { opacity: .5; } .t-lv.t-weiss.x { background: var(--c-dim); }
 .b-act { align-items: center; } .b-act .btn { align-self: stretch; }
+.tile.riss canvas { filter: brightness(0) invert(.38); } .bossw .tile { cursor: default; }

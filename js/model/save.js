@@ -35,6 +35,7 @@
       bought: {},                // beim Händler gekaufte Stück je Basiswaffe: bestimmt Preis und Vorrat (SP.DEALER)
       offer: [],                 // Rezept-Angebot des Händlers: bis zu SP.RECIPE_OFFER.size unbekannte Rezeptkennungen (js/model/recipes.js)
       bilanz: SP.freshBilanz(),  // Flugzeit, Flüge, Abschüsse, Flugzeit je Waffe für den Rückblick (js/model/bilanz.js)
+      bossw: {},                 // Signaturwaffen der Bosse: Boss -> 1 begegnet, 2 erbeutet (js/model/signatur.js)
       run: SP.freshRun(),        // Einsatz in Etappen: Wegpunkte je Mission (js/model/run.js)
       neu: [],                   // Marke „Neu" im Lager: Waffenschlüssel, neueste zuerst (js/model/einbau.js)
       dev: false,                // Entwicklermodus (SP.dev): zeigt alle Rezepte und das Testgelände
@@ -166,9 +167,10 @@
     if (Array.isArray(o.used)) o.used.forEach(function (id) { if (known(id) && s.used.indexOf(id) < 0 && s.used.length < 12) s.used.push(id); });
     if (alt && o.v) { s.recipes.laser = 1; s.recipes.flammenwerfer = 1; }   // beides war früher einzeln zu kaufen: jetzt baut es der Händler
     if (Array.isArray(o.offer))
-      o.offer.forEach(function (id) { if (isRecipe(id) && !SP.isFind(id) && !s.recipes[id] && s.offer.indexOf(id) < 0 && s.offer.length < SP.RECIPE_OFFER.size) s.offer.push(id); });
+      o.offer.forEach(function (id) { if (isRecipe(id) && !SP.isFind(id) && !SP.nurBeute(id) && !s.recipes[id] && s.offer.indexOf(id) < 0 && s.offer.length < SP.RECIPE_OFFER.size) s.offer.push(id); });
     if (o.bought && typeof o.bought === 'object') Object.keys(o.bought).forEach(function (id) { if (alt && id === 'flamme') return; const n = Math.floor(+o.bought[id] || 0); if (has(SP.MODULES, id) && !SP.MODULES[id].from && n > 0) s.bought[id] = Math.min(9999, n); });
     if (Array.isArray(o.neu)) o.neu.forEach(function (k) { if (typeof k === 'string' && has(s.inv, k) && s.neu.indexOf(k) < 0) s.neu.push(k); });
+    s.bossw = SP.normBossw(o.bossw, s.completed);
     s.run = SP.normRun(o.run); s.bilanz = SP.normBilanz(o.bilanz, Object.keys(s.completed).length > 0);
     s.dev = o.dev === true;
     return s;

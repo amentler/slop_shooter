@@ -77,7 +77,7 @@
       for (let s = 1; s <= 3; s++) {
         const r = SP.strahlProbe(id, s, s === 3 ? 30 : 60);
         count[id] = (count[id] || 0) + r.rows.length;
-        bad = bad.concat(check(id, r, function (b) { return id === 'leviathan' && b.ph === 3 ? 3 : 1; }, 45, 6));   // Leviathan am Ende: Fächer aus einem Maul
+        bad = bad.concat(check(id, r, function (b) { return (id === 'leviathan' && b.ph === 3) || (b.w === SP.ARMS.boss[id][0].split(':')[0] && (id === 'arachne' || id === 'narziss')) ? 3 : 1; }, 45, 6));   // Leviathan am Ende: Fächer aus einem Maul
       }
     });
     t.ok('S Bosse: je Angriff ein Strahl aus dem Boss (Leviathan am Ende ein Fächer aus dem Maul), jeder einzeln und an derselben Stelle angekündigt' + (bad.length ? ': ' + bad.length + ' – ' + bad.slice(0, 4).join(', ') : ''),

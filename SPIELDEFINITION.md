@@ -200,6 +200,9 @@ Gebaut für die Missionen 1 bis 6: Mission 1 hat eine Etappe, die Missionen 2 bi
 - [V] Zwei Vorschläge aus `GEGNER.md` gelten nicht, weil sie Anforderungen widersprechen: Skills werfen Kletten nicht ab, und eine Klette legt einen Wingman nicht nur lahm, sondern zerstört ihn wie jeder andere Gegner.
 
 - [A] Gegner benutzen Waffen, die auch der Spieler benutzen kann, und lassen genau diese fallen, nicht immer in der getragenen Stufe, aber nie darüber. Gebaut: alle Bosse, Elitegegner und ein Teil der übrigen Gegner tragen eine sichtbare Spielerwaffe. [V] Bosse lassen immer zwei Waffen fallen, Elitegegner meistens, kleine Gegner selten; die Stufe hält sich an die Drop-Tabelle der Mission.
+- [A] Jeder Endboss trägt eine eigene Fusionswaffe aus mindestens vier Waffen und lässt sie nach dem Kampf fallen. [V] Bis Mission 5 aus vier, ab Mission 6 aus fünf, bei Fenris und Kronos aus sechs Bausteinen; die Namen stehen bei den Bossen. Die fünf großen gibt es nur beim Boss: nicht baubar, nicht zerlegbar, nicht weiter verschmelzbar, aber aufwertbar.
+- [V] Der Angriff damit ist selten und angekündigt, in Phase 1 als einfache Vorform, danach ganz; es gelten die Schadenswerte der Gegner, höchstens fünf Geschosse je Salve, nur ein Teil des Angriffs betäubt oder hält fest.
+- [V] Beim ersten Sieg fällt die Waffe sicher, in der höchsten Stufe der Mission und ohne Ausbau, danach mit 25 % Wahrscheinlichkeit; dazu eine weitere Bosswaffe, sonst zwei. Wer den Boss schon vor dieser Neuerung besiegt hat, bekommt sie beim nächsten Sieg. Sie ist 10–25 % stärker als die beste andere Waffe gleicher Art und heißer. Ihr Verkauf bringt höchstens etwa die Hälfte der Missionsprämie.
 - [V] Jeder Angriff mit einer Spielerwaffe kündigt sich mindestens 0,5 s vorher an; Strahlen zeigen vorher ihre Bahn.
 - [V] Elitegegner sind größer, zäher, golden umrandet und immer bewaffnet; ein bis drei je Mission.
 
@@ -611,6 +614,8 @@ Gebaut ist eine erste Fassung mit Rohstoffen, Trägern und Formgebern (oben). Mi
 - [A] Die Werkbank ist Teil des Händlers. Ein entdecktes Rezept steht dort mit seinem Preis und lässt sich direkt bauen.
 - [A] Rezepte sind unsichtbar, bis man sie von Hand gefunden oder gekauft hat.
 - [A] Der Händler führt immer zehn unbekannte Rezepte, alle zum gleichen niedrigen Preis.
+- [A] Rezepte von Waffen, die ein Gegner oder Boss trägt, führt er nie: Man findet sie im Kampf oder entdeckt sie an der Werkbank. Grundwaffen bleiben kaufbar.
+- [V] Unter „Meine Rezepte“ stehen die Signaturwaffen der Bosse, denen man begegnet ist, unbekannte als Schattenriss mit „trägt: Hydra“.
 - [A] Alle Rezepte sind nur in einem abschaltbaren Entwicklermodus sichtbar.
 - [V] Das Rezeptbuch zeigt nur Bekanntes, dazu die Zahl der gefundenen Rezepte. Eine Mustertafel mit „?"-Feldern (`CRAFTING.md`, Abschnitt 6.1) gibt es deshalb nicht.
 - [V] Bekannte Rezepte lassen sich aus dem Buch in einem Zug bauen, auch über mehrere Stufen (`WERKSTATT.md`, Abschnitt 6.2). Ausgerüstete Waffen werden dabei nicht verbraucht.
