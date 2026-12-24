@@ -229,4 +229,15 @@
     });
     t.ok('T jede Fähigkeit kostet ' + SP.ENERGY.skill + ' Energie und wartet das Ende einer Betäubung ab: ' + fehl.join(' '), !fehl.length);
   });
+
+  T.push(function tasten(t) {
+    SP.resetSave(); SP.save.slots = ['kanone:1', 'laser:1'].concat(SP.save.slots.slice(2)); SP.save.inv = { 'kanone:1': 1, 'laser:1': 1 }; SP.ui.actions.start(0); const S = G.S, w = S.weapons[0];
+    const taste = function (code, rep) { window.dispatchEvent(new KeyboardEvent('keydown', { code: code, repeat: !!rep, bubbles: true })); }, los = function (code) { window.dispatchEvent(new KeyboardEvent('keyup', { code: code })); };
+    document.body.focus(); const an = w.on; taste('Digit1'); taste('Digit1', true); los('Digit1'); const a = w.on === !an; if (!w.on) G.toggleWeapon(0);
+    taste('Digit0'); const st = sys.stille(); taste('Digit0', true); const b = st && sys.stille(); los('Digit0'); if (sys.stille()) G.alleWaffen();
+    taste('KeyP'); taste('KeyP', true); los('KeyP'); const c = G.isPaused(); G.setPaused(false);
+    /* Fenster verliert den Fokus, das Loslassen kommt nie an: das Schiff bleibt stehen */
+    S.queue.length = 0; S.p.x = S.p.tx = 200; taste('KeyA'); G.dev().update(1 / 60); window.dispatchEvent(new Event('blur')); for (let i = 0; i < 60; i++) G.dev().update(1 / 60); const d = S.p.x > 180; los('KeyA'); G.stop(); SP.ui.show('menu');
+    t.ok('T gehaltene Tasten schalten nur einmal, nach Fokusverlust fliegt nichts weiter ' + [a, b, c, d].join(), a && b && c && d);
+  });
 })();
