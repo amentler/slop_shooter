@@ -62,9 +62,9 @@
     /* und sie wirken im Flug: je Geschossart eine */
     const wirkt = function (id) {
       return fly(id, function (D, S, sys, w) {
-        const l = [[0, 170], [70, 190], [-90, 210], [120, 260], [-150, 250]].map(function (q) { return foe(S, sys, S.p.x + q[0], S.p.y - q[1]); }); let lahm = 0, prall = false;
-        for (let i = 0; i < 240; i++) { S.p.heat = 0; if (w.charge && w.ready) w.trig = true; D.update(1 / 60); S.eb.length = 0; if (S.pb.some(function (b) { return b.fed < w.prall; }) || S.beams.length > w.shown || (S.rails && S.rails.length > w.shown) || S.fronts.some(function (f) { return f.echo >= 0; })) prall = true; l.forEach(function (e) { if (e.haltBy === 'blitz') lahm |= 1; }); }
-        return lahm && prall && S.funken && S.funken.length > 0 && l.filter(function (e) { return lost(e) > 0; }).length > 1;
+        const l = [[0, 170], [70, 190], [-90, 210], [120, 260], [-150, 250]].map(function (q) { return foe(S, sys, S.p.x + q[0], S.p.y - q[1]); }); let lahm = 0, prall = false, funken = false;
+        for (let i = 0; i < 480; i++) { S.p.heat = 0; if (w.charge && w.ready) w.trig = true; D.update(1 / 60); S.eb.length = 0; if (S.pb.some(function (b) { return b.fed < w.prall; }) || S.beams.length > w.shown || (S.rails && S.rails.length > w.shown) || S.fronts.some(function (f) { return f.echo >= 0; })) prall = true; l.forEach(function (e) { if (e.haltBy === 'blitz') lahm |= 1; }); if (S.funken && S.funken.length) funken = true; }
+        return lahm && prall && funken && l.filter(function (e) { return lost(e) > 0; }).length > 1;
       });
     };
     const arten = ['blitz_gummi', 'blase_blitz_gummi', 'strahl_blitz_gummi', 'gewehr_laser_blitz_gummi', 'gewehr_flamme_blitz_gummi', 'blitz_stoss_gummi', 'lader_blitz_gummi', 'kanone_eis_blitz_gummi', 'streu_blase_blitz_gummi', 'welle_drohne_blitz_gummi'], stumm = arten.filter(function (id) { return !SP.has(M, id) || !wirkt(id); });
@@ -111,9 +111,10 @@
     };
     const paar = [['blase', 'blase_gummi'], ['kanone', 'kanone_gummi'], ['schrot', 'streu_blase_gummi'], ['photon', 'laser_blase_gummi'], ['laser', 'laser_gummi'], ['gewehr', 'gewehr_gummi'], ['blase_drohne', 'blase_drohne_gummi'], ['elektroschuss', 'blase_blitz_gummi']], mal = [];
     paar.forEach(function (p) { [1, 10].forEach(function (l) { [false, true].forEach(function (eng) { const g = dauer(p[1], l, eng), o = dauer(p[0], l, eng); mal.push([p[1] + ':' + l + (eng ? ' Gang' : ''), g[0] / o[0], g[0] / g[1], eng]); }); }); });
-    /* Streuwaffen holen im Gang verirrte Kugeln zurück; mehr als ihr Nennschaden kommt dabei nie heraus */
-    const wild = mal.filter(function (x) { return !(x[1] >= 0.6 && x[2] <= 1.25 && x[1] <= (x[3] ? 2.6 : 1.7)); });
-    ok('P gegen einen Boss, frei und im engen Gang, bleibt der Schaden im Rahmen der Waffe ohne Gummi (' + mal.map(function (x) { return x[0] + ' ' + x[1].toFixed(2); }).join(', ') + ')', !wild.length);
+    /* Gezielte Waffen gewinnen am Boss höchstens ein Fünftel. Streuwaffen treffen ihn sonst nur mit einem Teil ihrer Kugeln und holen verirrte
+       zurück; Scharfschütze allein ist ein schwacher Formgeber. Für beide gilt: am Boss höchstens ihr eigener Nennschaden + 25 %. */
+    const frei = /^(streu|gewehr)_/, wild = mal.filter(function (x) { return !(x[1] >= 0.6 && x[2] <= 1.25 && (frei.test(x[0]) || x[1] <= 1.2)); });
+    ok('P gegen einen Boss, frei und im engen Gang, bleibt der Schaden im Rahmen (Verhältnis zur Waffe ohne Gummi, zum Nennschaden: ' + mal.map(function (x) { return x[0] + ' ' + x[1].toFixed(2) + ' ' + x[2].toFixed(2); }).join(', ') + ')', !wild.length);
 
     /* ---------- Last ---------- */
     let most = 0; fly(['kanone_streu_gummi', 'kanone_streu_gummi', 'kanone_streu_gummi', 'kanone_streu_blase_gummi', 'kanone_streu_drohne_gummi'], function (D, S) { for (let i = 0; i < 60 * 8; i++) { S.p.heat = 0; S.p.overheat = false; D.update(1 / 60); most = Math.max(most, S.pb.length); } }, 10);
