@@ -4,12 +4,12 @@
 (function () {
   'use strict';
   const gfx = window.SP.gfx, M = gfx.weltMaler, H = M.h, TAU = Math.PI * 2;
-  const wolke = H.wolke, grat = H.grat, st = H.st, jePunkt = H.jePunkt, misch = H.misch, dazu = H.dazu, mal = H.mal, zufall = M.zufall, schwade = H.schwade, dunst = H.dunst, Q = H.Q;
+  const wolke = H.wolke, grat = H.grat, st = H.st, jePunkt = H.jePunkt, misch = H.misch, dazu = H.dazu, mal = H.mal, zufall = M.zufall, dunst = H.dunst, Q = H.Q;
 
   /* ---------- Welt 4: Geknackter Planet ----------
      Ein Gesteinsplanet, der Länge nach gespalten; zwischen den Hälften glimmt der Kern. Der Spalt öffnet sich über die Mission.
      Beim Boss halten Spinnfäden die Hälften zusammen; je Phase reißen einige, und der Spalt klafft weiter. */
-  function riss(y) { return 0.085 * Math.sin(y * 4.1 + 0.6) + 0.05 * Math.sin(y * 9.7 + 2) + 0.03 * Math.abs(((y * 6.3 + 9) % 1) * 2 - 1) + 0.16 * (wolke(0.31, y * 0.6 + 0.4) - 0.5); }
+  function riss(y) { return 0.085 * Math.sin(y * 4.1 + 0.6) + 0.05 * Math.sin(y * 9.7 + 2) + 0.05 * (wolke(0.7, y * 1.7 + 0.2) - 0.5) + 0.16 * (wolke(0.31, y * 0.6 + 0.4) - 0.5); }
   const KRATER = (function () { const r = zufall(41), l = []; for (let i = 0; i < 30; i++) { const w = r() * TAU, d = Math.sqrt(r()) * 0.93; l.push([Math.cos(w) * d, Math.sin(w) * d, 0.03 + 0.12 * Math.pow(r(), 2.2)]); } return l; })();
   function haelfte(seite) {   // Bild deckt x von -1,1 bis 0,3 (links) bzw. -0,3 bis 1,1 (rechts), y von -1,1 bis 1,1 (Einheit: Halbmesser)
     return jePunkt(function (u, v, o) {
@@ -22,18 +22,18 @@
       misch(o, [104, 60, 42], [224, 164, 128], st(0.3, 0.72, a)); dazu(o, [-46, -34, -22], st(0.5, 0.85, b)); mal(o, hell);
       const rand = 1 - nz; dazu(o, [150, 108, 90], 0.6 * rand * rand * rand * st(0, 0.8, licht));
       /* Bruchkante: Gestein über glimmender Innenwand, dazu feine Sprünge im Umland */
-      const wand = st(0.075, 0.03, s + 0.05 * (b - 0.5)); mal(o, 1 - 0.75 * wand); dazu(o, [170, 38, 14], 0.85 * wand * Math.exp(-s / 0.045));
-      const sprung = st(0.013, 0.003, Math.abs(wolke(px * 1.5 + 0.2, py * 1.5) - 0.5)) * st(0.42, 0.08, s + 0.2 * a); mal(o, 1 - 0.6 * sprung); dazu(o, [130, 28, 12], 0.8 * sprung * st(0.4, 0.05, s));
+      const wand = st(0.075, 0.03, s + 0.05 * (b - 0.5)); mal(o, 1 - 0.75 * wand); dazu(o, [120, 34, 16], 0.7 * wand * Math.exp(-s / 0.05));
+      const sprung = st(0.013, 0.003, Math.abs(wolke(px * 1.5 + 0.2, py * 1.5) - 0.5)) * st(0.42, 0.08, s + 0.2 * a); mal(o, 1 - 0.6 * sprung); dazu(o, [96, 28, 14], 0.6 * sprung * st(0.4, 0.05, s));
     });
   }
   M.guertel = {
     bilder: {
       himmel: { w: 256, h: 512, malen: jePunkt(function (u, v, o) {   // Staubwolken aus Umbra
-        schwade(u, v * 2, 0.27); const k = Q[0], h = Q[1]; misch(o, [16, 9, 8], [150, 92, 62], k * (0.2 + 0.8 * h)); mal(o, 0.5 + 0.8 * h); dazu(o, [170, 118, 92], 0.55 * Q[2] * (0.15 + 0.95 * h)); dazu(o, [70, 16, 10], 0.6 * st(0.5, 0.8, wolke(u + 0.6, v * 2 + 0.55)));
+        dunst(u, v * 2, 0.27); const k = Q[0], h = Q[1]; misch(o, [14, 9, 9], [118, 76, 58], k * (0.2 + 0.8 * h)); mal(o, 0.5 + 0.8 * h); dazu(o, [130, 92, 74], 0.55 * Q[2] * (0.15 + 0.95 * h)); dazu(o, [40, 14, 10], 0.5 * st(0.5, 0.8, wolke(u + 0.6, v * 2 + 0.55)));
       }) },
       kern: { w: 128, h: 256, malen: jePunkt(function (u, v, o) {   // Glut im Spalt
         const x = u * 2 - 1, y = v * 2 - 1, n = wolke(u * 0.7, v * 1.5), f = grat(u, v * 2 + 0.2 * n), k = Math.exp(-(x * x * 3 + y * y * 1.1) * 1.4);
-        misch(o, [70, 12, 8], [206, 54, 20], k * (0.35 + 0.9 * st(0.35, 0.8, f))); o[3] = st(1, 0.75, Math.abs(x)) * st(1, 0.72, Math.abs(y));
+        misch(o, [44, 12, 8], [168, 58, 28], k * (0.1 + 1.2 * st(0.25, 0.8, f))); o[3] = st(1, 0.75, Math.abs(x)) * st(1, 0.72, Math.abs(y));
       }) },
       links: { w: 256, h: 512, malen: haelfte(-1) },
       rechts: { w: 256, h: 512, malen: haelfte(1) },
@@ -57,10 +57,10 @@
       const x = 236 - 36 * k - z.px * 8, y = z.H * 0.40 - 50 * n - z.py * 9, r = 150 + 66 * k + 34 * n, w = 0.16 - 0.10 * n, sp = r * (0.035 + 0.11 * k + 0.07 * n + 0.05 * Math.max(0, ph));
       const c = Math.cos(w), s = Math.sin(w), an = function (q, t) { return [x + c * q - s * t, y + s * q + c * t]; };
       b.kachel('himmel', 800, 1600, -z.px * 5, z.t * 7, { sterne: 0.3, echo: 1.2, hell: 1 - 0.3 * n });
-      b.bild('kern', x, y, r * 0.75 + sp * 2, r * 1.9, w, { deckel: 0.5, hell: 0.95 + 0.12 * Math.sin(z.t * 0.9) + 0.3 * z.puls, echo: 0.4, buehne: 0.9 });
+      b.bild('kern', x, y, r * 0.75 + sp * 2, r * 1.9, w, { ueber: 1.9 - 0.7 * n, hell: 1.5 + 0.12 * Math.sin(z.t * 0.9) + 0.3 * z.puls, echo: 0.4, buehne: 0.9 });
       const l = an(-0.4 * r - sp, 0), e = an(0.4 * r + sp, 0), ab = 0.035 * k + 0.03 * n;
-      b.bild('links', l[0], l[1], 1.4 * r, 2.2 * r, w - ab, { echo: 1.1, hell: 1.25, buehne: 0.7 });
-      b.bild('rechts', e[0], e[1], 1.4 * r, 2.2 * r, w + ab, { echo: 1.1, hell: 1.25, buehne: 0.7 });
+      b.bild('links', l[0], l[1], 1.4 * r, 2.2 * r, w - ab, { echo: 1.1, hell: 1.4, ueber: 1.6 - 0.5 * n, buehne: 0.7 });
+      b.bild('rechts', e[0], e[1], 1.4 * r, 2.2 * r, w + ab, { echo: 1.1, hell: 1.4, ueber: 1.6 - 0.5 * n, buehne: 0.7 });
       /* Fäden: erste gegen Ende des Flugs, sieben beim Boss; mit jeder Phase reißen zwei */
       const da = n > 0 ? 3 + 4 * n - 2 * Math.max(0, ph) : 3 * st(0.55, 0.95, k);
       for (let i = 0; i < 7 && da > 0; i++) {
@@ -103,7 +103,7 @@
       const n = z.boss, k = z.weg, frei = 1 - 0.85 * z.gang, atem = Math.sin(z.t * 0.7), puls = Math.pow(0.5 + 0.5 * Math.sin(z.t * 1.7), 3), bu = z.w.buehne, b1 = 500 - 70 * k + 9 * atem - 12 * z.puls, b2 = 690 - 110 * k + 16 * atem;
       b.kachel('himmel', 820, 1640, -z.px * 6, z.t * 13, { echo: 1.3, hell: 0.95 - 0.35 * n, schwung: [0.014, 0.014, 0.01, z.t * 0.22] });
       if (n > 0.01) b.ring('adern', bu[0] - z.px * 8, bu[1] - z.py * 8, 720, 720, 0, { alpha: 0.6 * n, innen: 0.07, hof: 0.2, mal: 1, log: 1, tiefe: 0.5, weit: z.t * 0.03, lauf: 0.01 * Math.sin(z.t * 0.3), hell: 0.7 + 0.25 * puls, echo: 1.1 });
-      b.kachel('haut', b1, 760, 200 - b1 / 2 - z.px * 13, z.t * 20 + 200, { alpha: (0.62 + 0.3 * k) * frei, hell: 0.95 + 0.06 * atem + 0.3 * puls * n + 0.3 * z.puls, echo: 1.2, buehne: 0.6 });
+      b.kachel('haut', b1, 760, 200 - b1 / 2 - z.px * 13, z.t * 20 + 200, { alpha: (0.66 + 0.32 * k) * frei, hell: 1 + 0.45 * k + 0.06 * atem + 0.3 * puls * n + 0.3 * z.puls, echo: 1.2, buehne: 0.6 });
       if (!z.sparsam) b.kachel('haut', b2, 1100, 200 - b2 / 2 - z.px * 28, z.t * 40, { alpha: 0.75 * frei, hell: 0.45, echo: 1.1, schwung: [0.006, 0, 0.01, z.t * 0.4] });
     }
   };

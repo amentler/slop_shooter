@@ -180,7 +180,7 @@
        (zum Licht, z nach vorn), mal = Wiederholungen der Oberfläche rundum */
     kugel: function (name, x, y, r, w, o) {
       const c = Math.cos(w), s = Math.sin(w), p = kasten(x - r * 1.25, y - r * 1.25, x + r * 1.25, y + r * 1.25), n = o.sonne, l = Math.sqrt(n[0] * n[0] + n[1] * n[1] + n[2] * n[2]);
-      if (p) zug(name, 2, p, [c / r, s / r, -(c * x + s * y) / r, -s / r, c / r, -(-s * x + c * y) / r], [o.mal || 1, 1, 0, mod(o.dreh || 0, 1)], [o.luft[0], o.luft[1], o.luft[2], o.dunst || 16], { alpha: o.alpha, ton: o.ton, hell: o.hell, echo: o.echo, hof: 3 / r, buehne: o.buehne, sonne: [(c * n[0] + s * n[1]) / l, (-s * n[0] + c * n[1]) / l, n[2] / l, 0] });
+      if (p) zug(name, 2, p, [c / r, s / r, -(c * x + s * y) / r, -s / r, c / r, -(-s * x + c * y) / r], [o.mal || 1, 1, 0, mod(o.dreh || 0, 1)], [o.luft[0], o.luft[1], o.luft[2], o.dunst || 16], { alpha: o.alpha, ton: o.ton, hell: o.hell, echo: o.echo, ueber: o.ueber, hof: 3 / r, buehne: o.buehne, sonne: [(c * n[0] + s * n[1]) / l, (-s * n[0] + c * n[1]) / l, n[2] / l, 0] });
     }
   };
   function kasten(x0, y0, x1, y1) {
