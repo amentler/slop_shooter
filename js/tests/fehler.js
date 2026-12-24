@@ -54,7 +54,9 @@
     const an = SP.save.blitze === true, aus = t.tap('[data-act="blitze"][data-arg="aus"]') && SP.save.blitze === false && document.body.classList.contains('blitze-aus');
     const bleibt = SP.importSave(SP.exportSave()) && SP.save.blitze === false, alt = JSON.parse(SP.exportSave()); delete alt.blitze;
     t.ok('T Schalter für reduzierte Blitze steht in den Einstellungen und im Spielstand', an && aus && bleibt && SP.act.importSave(JSON.stringify(alt)).ok && SP.save.blitze === true && !document.body.classList.contains('blitze-aus'));
-    SP.importSave(keep); SP.ui.show('menu');
+    SP.resetSave(); SP.save.dev = true; SP.pruefstand.betreten(); SP.act.setBlitze(false); SP.pruefstand.verlassen();
+    t.ok('T im Prüfstand geänderte Blitze gelten danach auch im eigenen Spielstand', SP.save.blitze === false);
+    SP.importSave(keep); SP.emit('save'); SP.ui.show('menu');
   });
 
   T.push(function vibration(t) {
