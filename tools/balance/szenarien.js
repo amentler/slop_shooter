@@ -1,0 +1,104 @@
+/* Messung der 30 Szenarien (js/data/szenarien.js) mit dem Messpiloten aus bal.js. Läuft als Modus der Messseite, Aufruf: szenarien.ps1.
+     ?m=szenarien   misst; &teil=2/6 nur ein Teil (reihum verteilt) · &nur=m10-stark,m9-knapp · &mis=7,10 (ab 1) · &art=stark
+                    &seeds=1,2,3 Zufallsreihen (Vorgabe, Schnellmodus: je Sechstel rund eine Minute; für Entscheidungen 1 bis 8) · &max=6 höchstens so viele Versuche je Mission · &pilot=4 Güteklasse
+                    &voll=1 ohne Drosselung der Feuerrate · &etappen=1 zusätzlich eine Zeile je Etappe · &set=… wie in bal.js (Regler ausprobieren)
+     ?m=szwerte     nur rechnen: Schaden, Hitze, Leben und Neupreis jeder Ausrüstung
+   Geflogen wird wie in der Kampagne: nach einer Niederlage dieselbe Etappe noch einmal, mit der Verstärkung ab der dritten. Jeder Flug
+   beginnt mit der Ausrüstung des Szenarios (nichts Eingesammeltes bleibt). Der Zufall hängt nur an Szenario, Reihe und Flug: Ein Szenario ergibt
+   allein, im Teil und im ganzen Lauf dasselbe. */
+(function () {
+  'use strict';
+  const M = window.BALMODI = window.BALMODI || {};
+  const f1 = function (x) { return x === null || isNaN(x) ? '–' : (Math.round(x * 10) / 10).toFixed(1).replace('.', ','); }, f0 = function (x) { return x === null || isNaN(x) ? '–' : String(Math.round(x)); };
+  const mittel = function (l) { return l.length ? l.reduce(function (a, b) { return a + b; }, 0) / l.length : null; };
+  const wahl = function (T) {
+    const q = T.q, teil = (q.get('teil') || '').split('/').map(Number), nur = T.list('nur', ''), mis = T.list('mis', '').map(Number), art = T.list('art', '');
+    return T.SP.SZENARIEN.filter(function (s) { return (!nur.length || nur.indexOf(s.id) >= 0) && (!mis.length || mis.indexOf(s.m + 1) >= 0) && (!art.length || art.indexOf(s.art) >= 0); })
+      .filter(function (s, i) { return teil.length < 2 || i % teil[1] === teil[0] - 1; });
+  };
+  function tabelle(T, z) {
+    const b = z[0].map(function (x, i) { return Math.max.apply(null, z.map(function (r) { return String(r[i]).length; })); });
+    z.forEach(function (r) { T.log(r.map(function (c, i) { return String(c).padEnd(b[i]); }).join(' | ').replace(/\s+$/, '')); });
+  }
+  /* Kampfkraft = Wurzel aus Dauerschaden mal (Hülle + Schild), gemessen in der Kampagne beim ersten Start jeder Mission (BALANCE.md 18.1).
+     Regel für die Ausrüstungen: knapp 55 bis 75 % davon, passend 80 bis 100 %, stark 105 bis 130 %, auf 2 Punkte genau. Ausnahmen: Startausrüstung und Aegis des Auftraggebers. */
+  const KRAFT = [114, 220, 372, 506, 597, 942, 1210, 1356, 2047, 2397], BAND = { knapp: [55, 75], passend: [80, 100], stark: [105, 130] };
+  const oeffnen = function (SP) { SP.devForce = true; if (!SP.pruefstand.betreten()) throw new Error('Prüfstand geht nicht auf'); };
+  function werte(SP) {
+    const st = SP.shipStats(SP.save.ship), ws = SP.shipLoadout(st), H = SP.heatInfo(ws, st), E = SP.energieBilanz(st, ws);
+    return { dps: ws.reduce(function (n, w) { return n + w.dps; }, 0), H: H, E: E, hp: st.hull + st.shield, st: st };
+  }
+
+  M.szwerte = function (T) {
+    const SP = T.SP, z = [['Szenario', 'Schiff', 'Schaden/s', 'Kampfkraft %', 'Hitze : Kühlung', 'Energie', 'Hülle/Schild', 'Neupreis Tsd', 'Feuerraten gestellt']];
+    oeffnen(SP);
+    wahl(T).forEach(function (s) {
+      const c = SP.szenario.laden(s), w = werte(SP), p = SP.szenario.wert(s), k = 100 * Math.sqrt(w.dps * w.hp) / KRAFT[s.m];
+      const fehlt = s.waffen.concat(s.co || []).filter(Boolean).length - c.waffen.filter(Boolean).length;
+      z.push([s.id, SP.SHIPS[s.schiff].name, f0(w.dps), f0(k) + (k < BAND[s.art][0] - 2 ? ' zu wenig' : k > BAND[s.art][1] + 2 ? ' zu viel' : ''), f1(w.H.gen) + ' : ' + f1(w.H.cool), w.E.leerNach === Infinity ? 'reicht' : 'leer ' + f0(w.E.leerNach) + ' s', f0(w.st.hull) + '/' + f0(w.st.shield), f0(p.summe / 1000), c.waffen.filter(Boolean).map(function (k) { const x = SP.parseKey(k); return x.soll + '/' + x.rate; }).join(' ') + (fehlt ? ' FEHLT ' + fehlt : '')]);
+    });
+    tabelle(T, z);
+    return 'szwerte';
+  };
+
+  /* Zusätzliche Messwerte eines Flugs: Dauer von Wächter und Boss, tiefster Stand von Hülle + Schild. Liest nur mit. */
+  function mitlesen(win, SP) {
+    const sys = SP.game.sys, alt = sys.bossCheck, X = { boss: 0, wache: 0, tief: 1 };
+    sys.bossCheck = function () {
+      const S = SP.game.S, p = S.p, r = alt.apply(this, arguments);
+      if (!S.over) { if (S.boss) X.boss += 1 / 60; else if (S.guard) X.wache += 1 / 60; X.tief = Math.min(X.tief, (p.hull + p.shield) / (S.st.hull + S.maxShield)); }
+      return r;
+    };
+    return X;
+  }
+  function messen(T, s, X) {
+    const SP = T.SP, q = T.q, seeds = T.list('seeds', '1,2,3').map(Number), max = +(q.get('max') || 6), pilot = +(q.get('pilot') || 4), L = SP.LEVELS[s.m], n = SP.stagesOf(L).length;
+    const R = { versuche: [], verlust: [], boss: [], waechter: [], summe: [], t: 0, hits: 0, hot: 0, leer: 0, offen: 0, etappen: [] };
+    for (let e = 0; e < n; e++) R.etappen.push({ n: 0, tot: 0, t: 0, hits: 0, weg: [], tief: [] });
+    seeds.forEach(function (seed) {
+      let at = null, tot = 0, sieg = false, weg = 0, tief = 1;
+      for (let flug = 0; !sieg && tot < max; flug++) {
+        const e = at ? at.st : 0;
+        if (q.get('voll') === '1') SP.pruefstand.setze(SP.szenario.bau(s, e), true); else SP.szenario.laden(s, e);
+        if (at) SP.save.run.at[L.id] = at;
+        const hp = werte(SP).hp * (1 + SP.hilfe(s.m));
+        T.seedRandom(seed * 100003 + (s.m + 1) * 1009 + { knapp: 1, passend: 2, stark: 3 }[s.art] * 101 + flug);
+        X.boss = X.wache = 0; X.tief = 1;
+        const r = T.fly(s.m, pilot, true), E = R.etappen[e], v = 100 * r.dmg / hp;
+        R.t += r.t; R.hits += r.hits; R.hot += r.hot; R.leer += r.leer; E.n++; E.t += r.t; E.hits += r.hits;
+        if (r.win) {
+          weg += v; tief = Math.min(tief, X.tief); E.weg.push(v); E.tief.push(100 * X.tief);
+          if (e === n - 1) { R.boss.push(X.boss); sieg = true; } else R.waechter.push(X.wache);
+          at = SP.save.run.at[L.id] ? JSON.parse(JSON.stringify(SP.save.run.at[L.id])) : null;
+        } else { tot++; E.tot++; at = JSON.parse(JSON.stringify(SP.save.run.at[L.id])); }
+      }
+      R.versuche.push(tot + 1); if (!sieg) R.offen++; else { R.verlust.push(100 * (1 - tief)); R.summe.push(weg); }
+    });
+    return R;
+  }
+  /* Ampel: im Ziel grün, bis zu einem Viertel (Versuche: 0,5) daneben gelb, sonst rot; das Vorzeichen sagt, in welche Richtung */
+  function ampel(x, z, spiel) {
+    if (x === null || isNaN(x)) return { t: '–', k: 0, r: 0 };
+    const r = x < z[0] ? -1 : x > z[1] ? 1 : 0, d = r < 0 ? z[0] - x : x - z[1], g = spiel || 0.25 * (r < 0 ? z[0] : z[1]) || 1;
+    return { r: r, k: !r ? 0 : d <= g ? 1 : 2, t: !r ? 'grün' : (d <= g ? 'gelb' : 'ROT') + (r < 0 ? ' −' : ' +') };
+  }
+  /* Schafft mindestens die Hälfte der Reihen die Mission nicht, ist sie zu schwer, auch wenn die abgeschnittene Zahl noch im Ziel läge. */
+  M.szenarien = function (T) {
+    const SP = T.SP, von = function (z) { return String(z[0]).replace('.', ',') + '–' + String(z[1]).replace('.', ','); };
+    const z = [['Szenario', 'Schiff', 'Schaden/s', 'Leben', 'Versuche Soll', 'Ist', 'Ampel', 'Einbruch % Soll', 'Ist', 'Ampel', 'Schaden gesamt %', 'Treffer/min Soll', 'Ist', 'Ampel', 'Boss s Soll', 'Ist', 'Ampel', 'Wächter s Soll', 'Ist', 'Ampel', 'überhitzt %', 'Energie leer %', 'Urteil']], et = [];
+    oeffnen(SP); const X = mitlesen(T.win, SP); let gut = 0, l = wahl(T);
+    l.forEach(function (s) {
+      const Z = s.ziel, R = messen(T, s, X); SP.szenario.laden(s); const w = werte(SP);
+      const v = mittel(R.versuche), a = 2 * R.offen >= R.versuche.length ? { r: 1, k: 2, t: 'ROT +' } : ampel(v, Z.versuche, 0.5), weg = mittel(R.verlust), b = ampel(weg, Z.verlust), tr = 60 * R.hits / R.t, c = ampel(tr, Z.treffer), bo = mittel(R.boss), d = ampel(bo, Z.boss), wa = mittel(R.waechter), f = ampel(wa, Z.waechter), h = 100 * R.hot / R.t;
+      /* Urteil: die Versuche entscheiden; liegen sie im Ziel, meldet ein zu kleiner Verlust „zu wenig spürbar" */
+      const u = a.r < 0 ? (a.k > 1 ? 'zu leicht' : 'etwas zu leicht') : a.r > 0 ? (a.k > 1 ? 'zu schwer' : 'etwas zu schwer') : b.r < 0 ? 'passt, aber zu wenig spürbar' : 'passt';
+      if (!a.r) gut++;
+      z.push([s.id, SP.SHIPS[s.schiff].name, f0(w.dps), f0(w.hp), von(Z.versuche), (R.offen ? '>' : '') + f1(v), a.t, von(Z.verlust), f0(weg), b.t, f0(mittel(R.summe)), von(Z.treffer), f1(tr), c.t, von(Z.boss), f0(bo), d.t, SP.stagesOf(SP.LEVELS[s.m]).length > 1 ? von(Z.waechter) : '–', f0(wa), f.t, f1(h) + (h > Z.heiss[1] ? ' ROT' : ''), f1(100 * R.leer / R.t), u]);
+      R.etappen.forEach(function (E, i) { et.push([s.id, 'Etappe ' + (i + 1), E.n + ' Flüge', E.tot + ' verloren', f1(60 * E.hits / E.t) + ' Treffer/min', f0(mittel(E.weg)) + ' % Schaden', f0(mittel(E.tief)) + ' % tiefster Stand']); });
+      T.log(s.id + ': Versuche je Reihe ' + R.versuche.join(' ') + (R.offen ? ' (' + R.offen + '× nach ' + (+(T.q.get('max') || 6)) + ' Niederlagen nicht geschafft)' : ''));
+    });
+    T.log(''); tabelle(T, z);
+    if (T.q.get('etappen') === '1') { T.log(''); tabelle(T, et); }
+    return 'szenarien ' + gut + '/' + l.length + ' im Ziel';
+  };
+})();

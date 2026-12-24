@@ -8,6 +8,7 @@
      schiffe           jedes Schiff mit demselben Vermögen in einer Mission (Parameter an der Funktion ships)
      hitze             lohnt der letzte Waffenplatz bei Dauerfeuer? (Parameter an der Funktion heatTab)
      fix               feste Bewaffnung: &mis=0&ship=vanguard&mods=blase|gewehr,gewehr&pilot=1,2&seeds=1,2&attr=6 (Punkte je Attribut)
+     szenarien, szwerte  die 30 festen Aufgaben (szenarien.js, Aufruf szenarien.ps1)
    Ergebnis steht in <pre id="out"> und (gekürzt) im Seitentitel. */
 (function () {
   'use strict';
@@ -601,7 +602,7 @@
     let title;
     try {
       const m = q.get('m') || 'tables';
-      title = m === 'rate' ? rateTab() : m === 'frisch' ? frisch() : m === 'beute' ? beute() : m === 'energie' ? energieTab() : m === 'flug' ? fallFlug() : m === 'hitze' ? heatTab() : m === 'stufen' ? stages() : m === 'schiffe' ? ships() : m === 'camp' ? campaign() : m === 'fix' ? fixed() : m === 'suggest' ? suggest() : tables();
+      title = (window.BALMODI || {})[m] ? window.BALMODI[m]({ win: win, SP: SP, q: q, log: log, list: list, seedRandom: seedRandom, fly: fly }) : m === 'rate' ? rateTab() : m === 'frisch' ? frisch() : m === 'beute' ? beute() : m === 'energie' ? energieTab() : m === 'flug' ? fallFlug() : m === 'hitze' ? heatTab() : m === 'stufen' ? stages() : m === 'schiffe' ? ships() : m === 'camp' ? campaign() : m === 'fix' ? fixed() : m === 'suggest' ? suggest() : tables();
     } catch (e) { log('FEHLER ' + e.message + ' ' + (e.stack || '')); title = 'FEHLER ' + e.message; }
     document.getElementById('out').textContent = out.join('\n');
     document.title = 'BAL ' + title;

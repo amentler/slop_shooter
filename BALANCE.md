@@ -869,3 +869,108 @@ dünn. Die Corsair kostet nur 22 000 mehr.
 - Bollwerk gegen Corsair (17.7): Es soll ab M6 mithalten, ohne die Corsair zu überholen. Der Pilot spart zudem für die Aegis und fliegt M7 mit
   mehreren Hunderttausend Credits in der Kasse; ein Spieler gäbe sie eher aus.
 - Die zwölf Schiffe sind nach diesen Änderungen noch nicht neu verglichen; die Tabelle in 17.1 zeigt den Stand vor 17.4 bis 17.6.
+
+## 18. 30 Szenarien als Maßstab für die Schwierigkeit (24.12.2026)
+
+Je Mission drei feste Ausrüstungen (`js/data/szenarien.js`): **knapp** (Minimum bei zügigem Spiel), **passend** (was die Kampagne dann hergibt),
+**stark** (gut, nicht voll ausgebaut). Alle zwölf Schiffe kommen vor. „m10-stark" ist die Aegis des Auftraggebers.
+
+### 18.1 Woher die Ausrüstungen kommen
+
+Gemessene Kampagne (`m=camp&pilot=4&kauf=phantom,corsair,aegis`, vier Reihen), Mittel beim ersten Start jeder Mission. Kampfkraft = Wurzel aus
+Dauerschaden mal (Hülle + Schild).
+
+| | M2 | M3 | M4 | M5 | M6 | M7 | M8 | M9 | M10 |
+|---|---|---|---|---|---|---|---|---|---|
+| Schaden/s | 212 | 613 | 990 | 1096 | 1692 | 2687 | 3374 | 3776 | 5066 |
+| Hülle + Schild | 229 | 226 | 259 | 325 | 524 | 545 | 545 | 1110 | 1134 |
+| Kampfkraft | 220 | 372 | 506 | 597 | 942 | 1210 | 1356 | 2047 | 2397 |
+
+Regel: knapp 55 bis 75 % dieser Kampfkraft, passend 80 bis 100 %, stark 105 bis 130 %. Ab Mission 2 trägt auch „knapp" eine Bosswaffe oder
+Vergleichbares, denn sie fällt beim ersten Sieg sicher. Hitze und Energie reichen gedrosselt für Dauerfeuer. Ausnahmen: die Startausrüstung (86 %) und
+die Aegis des Auftraggebers (78 %, trotz Vollausbau: Waffen der Stufe 4 mit Feuerrate 10 machen weniger Schaden als Stufe 7 mit Feuerrate 5).
+
+Die ersten Entwürfe von 15 Szenarien verletzten Regel, Hitze oder Energie und wurden nach einem ersten Messlauf ersetzt; die Regel galt dabei für alle
+gleich, auch für Szenarien, die schon im Ziel lagen.
+
+### 18.2 Messen
+
+`tools/balance/szenarien.ps1`, Parameter im Kopf von `tools/balance/szenarien.js`. Schnellmodus mit `-query "?m=szenarien&teil=1/6"` (drei Reihen, unter einer
+Minute), alle 30 mit acht Reihen rund fünf Minuten. Gleicher Aufruf, gleiches Ergebnis. Geflogen wird mit dem Piloten „Auftraggeber" (Klasse 4), gedrosselt
+nach `SP.drosselVorschlag`, nach jeder Niederlage dieselbe Etappe noch einmal, mit Verstärkung. Die Ampel „Versuche" bestimmt das Urteil.
+
+- **Einbruch** = so viel Prozent von Hülle + Schild fehlten im schlimmsten Augenblick des siegreichen Durchgangs. Die Summe aller Treffer taugt nicht als
+  Maß für „mindestens 60 % gehen verloren": Der Schild lädt nach, der Flug des Auftraggebers käme auf 189 %, obwohl die Hülle heil blieb.
+- `>` heißt: mindestens eine Reihe hat es nach sechs Niederlagen nicht geschafft; sie zählt als 7.
+- Acht Reihen streuen stark (m6-passend: 1 bis 7). Unterschiede unter etwa einem Versuch sind Rauschen.
+
+### 18.3 Erste Messung, Stand vom 24.12.2026 (acht Reihen)
+
+Letzte Spalte: Versuche in der Probe aus 18.4.
+
+| Szenario | Schiff | Schaden/s | Leben | Kampfkraft % | Versuche Soll | Ist | Einbruch % Soll | Ist | Treffer/min | Boss s | Wächter s | Urteil | Probe 18.4 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| m1-knapp | Vanguard | 80 | 120 | 86 | 2–3 | 1,3 | 70–100 | 73 | 14,2 | 67 | – | zu leicht | 2,4 |
+| m1-passend | Vanguard | 103 | 124 | 99 | 1–2 | 1,0 | 65–95 | 48 | 10,6 | 45 | – | passt, aber zu wenig spürbar | 1,0 |
+| m1-stark | Stilett | 141 | 124 | 116 | 1–2 | 1,0 | 60–90 | 41 | 6,3 | 30 | – | passt, aber zu wenig spürbar | 1,0 |
+| m2-knapp | Vanguard | 150 | 149 | 68 | 2–3 | >7,0 | 70–100 | – | 11,2 | – | 7 | zu schwer | >6,4 |
+| m2-passend | Elster | 208 | 174 | 86 | 1–2 | >2,4 | 65–95 | 70 | 10,4 | 56 | 6 | etwas zu schwer | 2,0 |
+| m2-stark | Phantom | 413 | 203 | 132 | 1–2 | 1,4 | 60–90 | 81 | 9,1 | 40 | 5 | passt | 1,4 |
+| m3-knapp | Vanguard | 219 | 236 | 61 | 2–3 | >7,0 | 70–100 | – | 13,0 | – | 8 | zu schwer | >7,0 |
+| m3-passend | Phantom | 522 | 237 | 95 | 1–2 | 1,1 | 65–95 | 54 | 7,8 | 36 | 3 | passt, aber zu wenig spürbar | 1,1 |
+| m3-stark | Igel | 380 | 435 | 109 | 1–2 | 1,0 | 60–90 | 43 | 8,7 | 45 | 4 | passt, aber zu wenig spürbar | 1,0 |
+| m4-knapp | Phantom | 454 | 245 | 66 | 3–5 | 2,6 | 70–100 | 83 | 9,6 | 139 | 9 | etwas zu leicht | >5,4 |
+| m4-passend | Falke | 645 | 271 | 83 | 2–3 | 1,0 | 65–95 | 72 | 7,6 | 46 | 4 | zu leicht | 1,9 |
+| m4-stark | Tandem | 748 | 419 | 111 | 1–2 | 1,0 | 60–90 | 42 | 7,5 | 49 | 4 | passt, aber zu wenig spürbar | 1,0 |
+| m5-knapp | Salamander | 608 | 301 | 72 | 3–5 | >7,0 | 70–100 | – | 10,4 | – | 14 | zu schwer | >7,0 |
+| m5-passend | Dynamo | 904 | 385 | 99 | 2–3 | 1,0 | 65–95 | 71 | 8,7 | 60 | 3 | zu leicht | 1,5 |
+| m5-stark | Corsair | 1171 | 423 | 118 | 1–2 | 1,1 | 60–90 | 64 | 10,4 | 62 | 4 | passt | 1,1 |
+| m6-knapp | Bollwerk | 727 | 442 | 60 | 3–5 | >7,0 | 70–100 | – | 11,5 | – | 15 | zu schwer | >7,0 |
+| m6-passend | Corsair | 1231 | 496 | 83 | 2–3 | >2,9 | 65–95 | 76 | 11,1 | 70 | 5 | passt | 2,6 |
+| m6-stark | Dynamo | 2084 | 466 | 105 | 1–2 | >2,5 | 60–90 | 75 | 9,2 | 55 | 3 | etwas zu schwer | 2,3 |
+| m7-knapp | Falke | 1482 | 315 | 56 | 3–5 | >7,0 | 70–100 | – | 7,0 | – | 8 | zu schwer | >7,0 |
+| m7-passend | Corsair | 2498 | 512 | 93 | 2,5–3,5 | >4,5 | 65–95 | 77 | 9,3 | 71 | 4 | zu schwer | 2,5 |
+| m7-stark | Corsair | 3361 | 545 | 112 | 1–2 | >3,0 | 60–90 | 71 | 8,1 | 70 | 5 | zu schwer | 1,8 |
+| m8-knapp | Corsair | 1839 | 502 | 71 | 3–5 | >5,9 | 70–100 | 81 | 7,3 | 123 | 6 | zu schwer | >5,9 |
+| m8-passend | Corsair | 3120 | 545 | 96 | 2,5–3,5 | 2,9 | 65–95 | 78 | 6,1 | 75 | 5 | passt | 2,3 |
+| m8-stark | Aegis | 3017 | 813 | 115 | 1–2 | 1,1 | 60–90 | 78 | 6,5 | 71 | 5 | passt | 1,0 |
+| m9-knapp | Corsair | 2938 | 545 | 62 | 3–5 | 2,3 | 70–100 | 73 | 4,5 | 63 | 5 | zu leicht | >3,4 |
+| m9-passend | Aegis | 3155 | 966 | 85 | 2,5–3,5 | 1,8 | 65–95 | 69 | 4,8 | 66 | 6 | zu leicht | >3,0 |
+| m9-stark | Aegis | 4925 | 1064 | 112 | 1–2 | 1,3 | 60–90 | 62 | 4,7 | 58 | 6 | passt | 1,6 |
+| m10-knapp | Aegis | 2239 | 875 | 58 | 3–5 | 2,6 | 70–100 | 85 | 8,4 | 114 | 9 | etwas zu leicht | >3,3 |
+| m10-passend | Aegis | 3772 | 1064 | 84 | 2,5–3,5 | 2,4 | 65–95 | 78 | 8,0 | 69 | 5 | etwas zu leicht | 2,6 |
+| m10-stark | Aegis | 3111 | 1134 | 78 | 1–2 | 2,4 | 60–90 | 78 | 6,8 | 102 | 12 | etwas zu schwer | 2,5 |
+
+11 von 30 liegen bei den Versuchen im Ziel.
+
+- **Zu leicht:** Mission 9 (knapp und passend), Mission 4 und 5 mit passender Ausrüstung (1,0 Versuche), Mission 1 mit der Startausrüstung, etwas auch Mission 10.
+- **Zu schwer:** Mission 7, auch mit starker Ausrüstung; verloren wird fast nur bei Janus (40 von 53 Flügen der Bossetappe, passend und stark zusammen).
+- **Steiler Abfall:** Knappe Ausrüstungen scheitern in Mission 2, 3, 5, 6 und 7 immer, in Mission 8 in jeder zweiten Reihe, während passende dort meist
+  nach 1 bis 3 Versuchen gewinnen. In Mission 2 und 3 gewinnt kein einziger von 40 und 44 Flügen gegen den Boss. Ein Drittel weniger Kampfkraft entscheidet zwischen
+  „auf Anhieb" und „nie". Kein Regler je Mission behebt das, weil er alle drei Ausrüstungen zugleich trifft.
+- **Wächter** fallen fast überall in 3 bis 9 s statt in 8 bis 40 s.
+- **m10-stark:** Der Pilot braucht 2,4 Versuche, der Auftraggeber gewann beim ersten vollständigen Durchgang ohne Schaden an der Hülle, allerdings vor der neuen Hitze-Regel. In den späten Missionen ist
+  der Pilot vermutlich schwächer als er. „Zu schwer" für Mission 7 und 8 gilt deshalb erst, wenn seine Urteile das bestätigen. In 46 % der Zeit
+  ist dort die Energie leer: `SP.drosselVorschlag` beachtet nur die Hitze.
+
+### 18.4 Vorschlag je Mission und Probe (nicht übernommen)
+
+Die Werte wurden mit `&set=…` nur im Speicher ausprobiert, mit denselben Reihen, an denen sie abgeleitet sind: 18 statt 11 von 30 im Ziel.
+
+| Mission | Vorschlag | Versuche knapp / passend / stark vorher → Probe |
+|---|---|---|
+| 1 | `dmgMul` 1,05 → 1,3 | 1,3 / 1,0 / 1,0 → 2,4 / 1,0 / 1,0 |
+| 2 | `bossDmg` 0,40 → 0,34; Wächter 420 → 1 000 | >7 / >2,4 / 1,4 → >6,4 / 2,0 / 1,4 |
+| 3 | `bossDmg` 0,42 → 0,40; Wächter 700 → 1 900 | >7 / 1,1 / 1,0 → >7 / 1,1 / 1,0, ohne Wirkung |
+| 4 | `dmgMul` 3,6 → 4,2 (geprobt 4,5, für knapp etwas zu viel); Wächter 1 000 → 2 600 | 2,6 / 1,0 / 1,0 → >5,4 / 1,9 / 1,0 |
+| 5 | `dmgMul` 4 → 4,4; Wächter 1 150/1 400 → 3 000/3 600 | >7 / 1,0 / 1,1 → >7 / 1,5 / 1,1 |
+| 6 | `bossDmg` 0,30 → 0,27; Wächter 1 700/2 000 → 4 400/5 200 | >7 / >2,9 / >2,5 → >7 / 2,6 / 2,3 |
+| 7 | `bossDmg` 0,42 → 0,34; Wächter 2 600/2 900 → 7 000/7 800 | >7 / >4,5 / >3,0 → >7 / 2,5 / 1,8 |
+| 8 | `bossDmg` 0,55 lassen (geprobt 0,48: etwas zu leicht); Wächter 4 200/4 700 → 10 500/11 800 | >5,9 / 2,9 / 1,1 → >5,9 / 2,3 / 1,0 |
+| 9 | `dmgMul` 21 → 26; Wächter 6 500/7 400 → 14 300/16 300 | 2,3 / 1,8 / 1,3 → >3,4 / >3,0 / 1,6 |
+| 10 | `bossDmg` 0,25 → 0,30; Wächter 11 000/12 500 → 20 000/23 000 | 2,6 / 2,4 / 2,4 → >3,3 / 2,6 / 2,5 |
+
+- **Regeländerung gegen den steilen Abfall** (nur vorgeschlagen): Die Verstärkung (`SP.RUN.hilfe`) in Mission 2 bis 6 schon nach der ersten Niederlage
+  beginnen lassen. Sie hilft nur, wer verliert, und lässt starke Ausrüstungen unberührt. Nicht gemessen.
+- **Obergrenze je Treffer** (`SP.IMPACT.cap`), Geschosstempo, Vorwarnzeit und Druck wurden nicht geprobt; daran arbeiten gerade beide Seiten. Danach
+  neu messen, denn jede dieser Änderungen macht das Spiel schwerer, und die Zahlen hier gelten nur für den Stand davor.
