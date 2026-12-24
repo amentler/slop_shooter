@@ -47,7 +47,7 @@
       });
       return;
     }
-    const b = { kind: 'plattform', x: d.x * W, y: -T.lead * 0.6 - d.h / 2, w: d.w, h: d.h, speed: d.speed, color: d.color || '#8fa6d8' };
+    const b = { kind: 'plattform', x: d.x * W, y: -T.lead * 0.6 - d.h / 2, w: d.w, h: d.h, speed: d.speed, color: d.color || '#8fa6d8', hub: d.hub || 0, x0: d.x * W };   // hub: springt im Takt (umfeld-end.js)
     S.ter.push(b);
     (d.guns || []).forEach(function (g) { addGun(b, g[0], g[1]); });
   }

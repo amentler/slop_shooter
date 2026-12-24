@@ -1,4 +1,4 @@
-﻿# Standardprüfung (ARCHITEKTUR.md 5.2): Selbsttest mit Fingerabdruck, Zeitraffer aller acht Missionen und des Testgeländes
+﻿# Standardprüfung (ARCHITEKTUR.md 5.2): Selbsttest mit Fingerabdruck, Zeitraffer aller zehn Missionen und des Testgeländes
 # mit festem Zufall, Tonprüfung, Ansichten. Je Prüfung eine Zeile OK / ABWEICHUNG / FEHLER mit Seitentitel, am Ende eine
 # Gesamtzeile. Rückgabewert 0 = kein Fehler (Abweichungen von tools\soll.txt zählen nicht als Fehler, gehören aber
 # begründet in den Bericht), 1 = mindestens ein Fehler.
@@ -43,6 +43,8 @@ $liste = @(
   @("sim-m6",           "?test=5&ship=aegis&mods=supernova:3,photonenfaecher:3,napalm:3,kugelhagel:3,breit:3&sim=700&god=1&seed=1", "520,900", "win", ""),
   @("sim-m7",           "?test=6&ship=aegis&mods=supernova:5,photonenfaecher:5,gauss:5&sim=700&god=1&seed=1", "520,900", "win", ""),
   @("sim-m8",           "?test=7&ship=aegis&mods=supernova:5,photonenfaecher:5,gauss:5&sim=700&god=1&seed=1", "520,900", "win", ""),
+  @("sim-m9",           "?test=8&ship=aegis&mods=supernova:7,photonenfaecher:7,gauss:7,plasmasturm:7&sim=700&god=1&seed=1", "520,900", "win", ""),
+  @("sim-m10",          "?test=9&ship=aegis&mods=supernova:8,photonenfaecher:8,gauss:8,plasmasturm:8&sim=800&god=1&seed=1", "520,900", "win", ""),
   @("sim-testgelaende", "?test=test&mods=prisma,flamme,blase_drohne&sim=20&seed=1", "900,900", "laeuft", ""),
   @("audiotest",        "?audiotest=1", "900,900", "audio", ""),
   @("hangar",           "?view=hangar&credits=9999", "900,1400", "ansicht", ""),

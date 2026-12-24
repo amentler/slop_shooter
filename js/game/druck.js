@@ -68,12 +68,12 @@
   /* Aufruf je Bild aus updateTerrain */
   sys.druck = function (dt) {
     const S = G.S, D = S.L.druck, boss = S.boss && !S.boss.dead;
-    if (S.test || S.over || S.p.dead || S.t < 4 || (boss && S.boss.y < 120)) return;
+    if (S.test || S.over || S.p.dead || S.t < 4 || (boss && (S.boss.y < 120 || S.boss.fern))) return;   // fern: der Boss ist gerade aus dem Bild (Fenris)
     if (S.druckT === undefined) { S.druckT = D.every * 0.6; S.druckI = Math.floor(SP.rng() * D.art.length); }
     S.druckT -= dt;
     if (S.druckT > 0) return;
     /* Im Sonnensturm und bei vollem Feld wartet er: dort ist der Weg schon vorgegeben */
-    if (S.eb.length > Q.voll || S.ter.some(function (b) { return b.kind === 'sturm' || b.kind === 'lauer' || b.kind === 'peilung'; })) { S.druckT = 0.3; return; }
+    if (S.eb.length > Q.voll || S.ter.some(function (b) { return b.kind === 'sturm' || b.kind === 'biss' || b.kind === 'lauer' || b.kind === 'peilung'; })) { S.druckT = 0.3; return; }
     const art = D.art[S.druckI++ % D.art.length];
     S.druckT = START[art](S.p) === false ? 0.3 : (boss ? D.boss : D.every) * (0.85 + 0.3 * SP.rng());
   };
