@@ -25,14 +25,10 @@
     if (!(i >= 0)) return { dps: w.dps, heat: w.heat };
     return { dps: w.dps * (i === SP.CO_SLOT ? st.coDmg || 1 : SP.mountDmg(SP.mountAt(id, i), w)), heat: w.heat * (1 - SP.wcoolCut(SP.wcoolOf(id)[i])) };
   }
-  function step(label, a, b, up, d, unit) {   // „Schaden/s 43 → 55", grün = besser, orange = schlechter
-    const x = num(a, d), y = num(b, d);
-    return '<span class="fit-v">' + label + ' ' + x + ' → <b class="' + (x === y ? '' : (b > a) === up ? 'ok' : 'warn') + '">' + y + '</b>' + (unit || '') + '</span>';
-  }
-  /* Vergleich in derselben Fassung: Pfeile, die Zahlen dazu stehen unter „Details" */
+  /* Vergleich in derselben Fassung als Pfeile */
   function change(from, to, i) {
     const a = values(from, i), b = values(to, i);
-    return '<span class="arrs">' + H.arrow('Wucht', a.dps, b.dps, true) + H.arrow('Hitze', a.heat, b.heat, false) + '</span><span class="d-only">' + step('Schaden/s', a.dps, b.dps, true) + step('Hitze', a.heat, b.heat, false, 1) + '</span>';
+    return '<span class="arrs">' + H.arrow('Wucht', a.dps, b.dps, true) + H.arrow('Hitze', a.heat, b.heat, false) + '</span>';
   }
 
   F.state = function () { return S; };
@@ -45,7 +41,7 @@
     if (S && S.slot < 0 && SP.freeCount(S.key) < 1) S = null;
   };
 
-  /* Eine Fassung als Ziel: Nummer, Waffe darin, Schaden und Hitze alt → neu. Ein Tipp baut ein bzw. tauscht. */
+  /* Eine Fassung als Ziel: Nummer, Waffe darin, Pfeile für den Unterschied. Ein Tipp baut ein bzw. tauscht. */
   function target(p) {
     const d = p.k && SP.MODULES[SP.parseKey(p.k).id];
     return '<button class="fit-s' + (p.k ? ' full' : '') + '" style="--tint:' + esc(d ? d.color : '#4dd8ff') + '" data-act="fitInto" data-arg="' + p.slot + '"' + (p.why ? ' disabled' : '') +
@@ -55,16 +51,15 @@
   }
   F.html = function () {
     if (!S) return '';
-    const p = SP.parseKey(S.key), d = SP.MODULES[p.id], sits = S.slot >= 0, v = values(S.key, S.slot), line = H.weaponLine(S.key).split(' · ');
+    const p = SP.parseKey(S.key), d = SP.MODULES[p.id], sits = S.slot >= 0;
     const head = S.fresh ? 'Neu entdeckt' : S.kind === 'level' ? 'Eine Stufe höher' : S.kind === 'wahl' ? 'Einbauen' : 'Gebaut';
     const cls = anim ? ' neu' : ''; anim = false;
     UI.sheet.at('fit|' + S.key);
     let h = '<section class="fit' + UI.sheet.cls() + cls + (S.fresh ? ' fresh' : '') + (S.kind === 'wahl' ? '' : ' gross') + '" role="dialog" aria-label="' + esc(head + ': ' + name(S.key)) + '" style="--tint:' + esc(d.color) + '">' +
       '<button class="x" data-act="fitStore" aria-label="Schließen">✕</button><div class="w-top">' + H.peek(S.key) + '<div class="grow"><small class="fit-k">' + head + '</small>' +
-      '<h3>' + H.shy(d.name) + (p.lvl > 1 ? ' <span class="lv">Stufe ' + p.lvl + '</span>' : '') + '</h3>' + H.bars(S.key) + '</div></div>' + (S.parts ? H.traitNews(S.parts, S.key) : '') + H.traitList(S.key) +
-      '<p class="fit-e d-only">Schaden/s ' + num(v.dps) + ' · Hitze ' + num(v.heat, 1) + '/s · ' + [line[0]].concat(line.slice(1).filter(function (x) { return !/^(Schaden|DPS|Hitze) |\d\/s$/.test(x) || /^Brand/.test(x); })).join(' · ') + '</p>';
+      '<h3>' + H.shy(d.name) + (p.lvl > 1 ? ' <span class="lv">Stufe ' + p.lvl + '</span>' : '') + '</h3>' + H.bars(S.key, S.slot) + '</div></div>' + (S.parts ? H.traitNews(S.parts, S.key) : '') + H.traitList(S.key);
     const more = btn('fitMore', '', 'Weiter kombinieren'), undo = (S.parts && SP.undoKind() === 'craft') || (last && last.slot === S.slot && last.key === S.key && SP.undoKind() === 'install') ? btn('fitUndo', '', 'Rückgängig') : '';
-    if (S.parts && S.parts.some(function (k) { const q = SP.parseKey(k); return q.rate + q.crit > 0; })) h += '<p class="fit-n">Upgrades der Zutaten liegen im Lager.</p>';
+    if (S.parts && (S.uses || S.parts).some(function (k) { const q = SP.parseKey(k); return q.rate + q.crit > 0; })) h += '<p class="fit-n">Upgrades der Zutaten liegen im Lager.</p>';
     if (S.fresh) h += '<div class="fit-r"><span>Ab jetzt beim Händler.</span>' + btn('fitRecipe', '', 'Zum Rezept') + '</div>';
     S.fremd.forEach(function (x) {
       const order = SP.mountOrder(x.ship), at = x.slots.map(function (i) { return i === SP.CO_SLOT ? 'Kanzel' : 'Fassung ' + (order[i] + 1); });

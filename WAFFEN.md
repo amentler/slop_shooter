@@ -510,6 +510,8 @@ automatisch bauen. Der Händler verkauft immer 10 unbekannte Rezepte zum gleiche
 
 ### 4.2 Entdecken an der Werkbank
 
+> Ersetzt durch das Forschungslabor (`SPIELDEFINITION.md`, „Rezepte"): keine Vorschau „passt zusammen", Zutaten sind Waffenarten ohne Stufe.
+
 Zwei Felder A und B, dazwischen das Ergebnisfeld:
 
 | Fall | Vorschau | kostet |

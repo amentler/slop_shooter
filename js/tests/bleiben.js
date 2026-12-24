@@ -32,7 +32,7 @@
     steht('Waffe kaufen', 'waffen', function () { return tap('[data-act="pickBase"][data-arg="kanone"]'); }, function () { return tap('.b-pick [data-act="buyW"]'); }, function () { return n('kanone:1') === 4; });
     steht('Blatt schließen', 'waffen', function () { return tap('[data-act="pickBase"][data-arg="kanone"]'); }, function () { return tap('.b-pick .x'); }, function () { return !q('.b-pick'); });
     steht('Gerät kaufen', 'geraete', function () { UI.wsTab('haendler'); UI.bench.shop('geraete'); UI.render(); return tap('.gears .tile:not(.none)'); }, function () { return tap('[data-act="gearBuy"]'); }, function (s) { return Object.keys(s.gear).length > 0; });
-    steht('Verkaufen', 'verkauf', function () { return tap('[data-act="sellTile"][data-arg="w|kanone:1"]'); }, function () { return tap('#sellzone'); }, function () { return n('kanone:1') === 2; });
+    steht('Verkaufen', 'verkauf', function () { return tap('[data-act="sellTile"][data-arg="w|kanone:1"]'); }, function () { return tap('[data-act="sellGo"]'); }, function () { return n('kanone:1') === 2; });
     steht('Rezept bauen und Ergebnis schließen, Filter gesetzt', 'meine', function () {
       const m = q('#mit'); m.value = m.options[1].value; m.dispatchEvent(new Event('change', { bubbles: true })); return !!UI.bench.state().mit && tap('.recs .tile:not(.none)');
     }, function () { const a = tap('[data-act="pickBuild"]'); UI.halle.stop(); return a && tap('.fit [data-act="fitStore"]'); }, function () { return !q('.fit') && SP.save.neu.length > 0; });
@@ -42,7 +42,7 @@
     steht('An der Werkbank kombinieren und einbauen', 'werkbank', function () { UI.bench.set('kanone:1', 'kanone:1'); UI.render(); return true; }, function () {
       const a = tap('[data-act="benchGo"]'); UI.halle.stop(); return a && tap('.fit .btn.pri[data-act="fitInto"]') && tap('[data-act="fitDone"]');
     }, function (s) { return s.slots.indexOf('kanone:2') >= 0; });
-    steht('An der Werkbank zerlegen', 'werkbank', function () { UI.bench.set('schrot:1', null); UI.render(); return true; }, function () { return tap('[data-act="benchUnfuse"]'); }, function () { return n('schrot:1') === 0 && !!UI.bench.state().b; });
+    steht('An der Werkbank probieren', 'werkbank', function () { UI.bench.set('kanone', null); UI.render(); return true; }, function () { const r = tap('.b-grid [data-arg="streu"]'); UI.halle.stop(); return r; }, function () { return UI.bench.state().b === 'streu'; });
     steht('Im Lager aufrüsten', 'lager', function () { return tap('.p-lager .tile[data-arg="kanone:1"]'); }, function () { return tap('#ws-detail [data-act="raiseW"]'); }, function () { return n('kanone:2') === 1; });
     steht('Im Lager Feuerrate einbauen', 'lager', function () { return tap('.p-lager .tile[data-arg="kanone:1"]'); }, function () { return tap('#ws-detail [data-act="upAdd"]'); }, function () { return n('kanone:1') === 2; });
     steht('Im Lager zerlegen', 'lager', function () { return tap('.p-lager .tile[data-arg="schrot:1"]'); }, function () { return tap('#ws-detail [data-act="unfuse"]'); }, function () { return n('schrot:1') === 0; });

@@ -31,7 +31,7 @@
         const u2 = hi === 1 || (all('.detail.kombi.wahl [data-act="mixGo"]') === 2 && SP.knows(f) && tap('.detail.kombi.wahl .btn.pri')); UI.halle.stop();
         const u3 = n(f + ':' + hi) === 1 && all('.fit.gross') === 1;
         set(inv(), ka); UI.bench.set(ka, kb); UI.wsTab('werkbank');   // eine Zutat steckt im Schiff
-        const v1 = tap('[data-act="benchGo"]'); UI.halle.stop(); const v2 = hi === 1 || (all('.b-msg [data-act="mixGo"]') === 2 && tap('.b-msg .btn.pri')); UI.halle.stop();
+        const v1 = tap('[data-act="benchTry"]') && SP.knows(f); UI.halle.stop(); const v2 = tap('[data-act="benchAuch"]') && UI.bench.state().lvl === hi && tap('[data-act="benchGo"]'); UI.halle.stop();
         ok('U ' + names.join(' + ') + ', Stufe ' + l.join(' und ') + ': geht, mit Preis, Rücknahme und Entdeckung ohne Geld, im Lager und an der Werkbank', gut && u1 && u2 && u3 && v1 && v2 && n(f + ':' + hi) === 1 && SP.save.slots[0] === f + ':' + hi);
       });
     });
