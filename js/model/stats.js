@@ -12,6 +12,16 @@
     const d = SP.SHIPS[shipId];
     return attr === 'cd' && !d.skill ? 0 : Math.min(SP.ATTR_MAX, d.attrMax || SP.ATTR_MAX);
   };
+  /* Um so viel heißer wird der einzelne Schuss durch s Stufen Feuerrate */
+  SP.rateHeat = function (s) { return 1 + SP.WUP.rate.heat * s + SP.WUP.rate.heat3 * s * s * s; };
+  /* Attributstufen, mit denen das Schiff id beim Kauf startet (SP.KAUF_ATTR): { attribut: Stufe }. Bestes Schiff = meiste Stufen. */
+  SP.startStufen = function (id) {
+    const S = SP.save.ships, lvl = function (x, a) { return Math.floor(Math.min(ATTR_CAP, S[x].attrs[a]) / SP.ATTR_PTS); }, out = {};
+    const sum = function (x) { return SP.ATTRS.reduce(function (n, a) { return n + lvl(x, a.id); }, 0); };
+    const best = Object.keys(S).sort(function (a, b) { return sum(b) - sum(a); })[0];
+    SP.ATTRS.forEach(function (a) { out[a.id] = Math.min(SP.attrMax(id, a.id), Math.ceil(SP.KAUF_ATTR * lvl(best, a.id))); });
+    return out;
+  };
   /* Attributpunkte eines Schiffs; extra = zusätzliche Punkte (nur Testgelände, höchstens bis attrMax). Punkte alter
      Spielstände über attrMax wirken weiter, höchstens ATTR_MAX Stufen. */
   SP.attrPoints = function (shipId, attr, extra) {
@@ -100,13 +110,14 @@
     if (st) { w.dmg *= st.dmg; w.rate *= st.rate; w.burn *= st.dmg; }
     /* Hitze pro Sekunde = Hitze je Geschoss × Schüsse pro Sekunde × Geschosse pro Schuss */
     w.heatShot = H[form] * (m.heat || 1) * (!d.from ? 1 : d.from.length === 2 ? H.fusion : H.dreifach);
+    let heiss = 1;    // so viel heizt die Waffenstufe mehr (Streulauf, Superwaffen)
     let salven = 1;   // Faktor des Streulaufs auf die Folge der Salven
     if (w.tg.streu && p.lvl > 1) {   // Streulauf: je Stufe zwei Schüsse mehr, dafür langsamere Salven (SP.STREU)
       const Z = SP.STREU, n0 = w.count, n = n0 + Z.perLvl * (p.lvl - 1), q = n0 / n;
       let slow = w.charge ? 1 : q / Math.max(Math.pow(q, 1 - Z.slow), 1 / boost);   // zweiter Wert: der einzelne Schuss bleibt mindestens so stark wie auf Stufe 1
       if (form !== 'beam' && !w.charge) slow = Math.min(1, Math.max(slow, Z.minRate / w.rate));
       if (w.rail && !w.charge) slow = Math.min(1, boost * q);   // Railgun ist schon selten genug: nur so viel langsamer, dass der einzelne Schuss nicht schwächer wird
-      salven = slow; w.rate *= slow; w.dmg *= q / slow; w.count = n;
+      salven = slow; heiss *= slow * n / n0; w.rate *= slow; w.dmg *= q / slow; w.count = n;
       if (form !== 'front') w.arc = Math.min(Z.arcMax, Math.max(w.arc, (m.arc || Z.arc) * Math.sqrt((n - 1) / 2)));
       if (form === 'beam') w.width = Math.max(Math.min(1, w.width), w.width * Math.sqrt(n0 / n));   // breite Strahlen teilen sich auf, dünne bleiben wie sie sind
     }
@@ -128,6 +139,7 @@
           if (form === 'front') w.reach *= Math.max(mal, Q.size); else if (form === 'flame') w.range *= Q.size; else w.explode = Math.max(Math.round(w.explode * Q.blast), Q.blastMin);
         }
         w.rate /= Q.time; w.dmg *= Q.time; w.heatShot *= Q.time * Q.heat;   // längere Ladung, gleicher Dauerschaden, mehr Hitze
+        heiss *= Q.heat;
         w.after = Q.after; w.afterDmg = Q.afterDmg;
         if (Q.burn) w.burn = Math.max(w.burn, w.dmg * (form === 'beam' ? w.rate : 1) * Q.burn);
       } else if (form === 'front') w.reach *= mal;
@@ -148,6 +160,9 @@
       w.dicht = Math.max(1, Math.min(1.7, w.arc * SP.flameReach(w) / w.shown / (30 * w.size)));   // nur fürs Bild: so viel breiter, dass sich Nachbarzungen überlappen
     }
     if (form === 'front') w.shown = Math.min(w.count, w.fern && w.charge ? SP.SALVE.draw : SP.STOSS.wellen);
+    const darf = 1 + SP.HEAT_STUFE * (p.lvl - 1);
+    if (heiss > darf) w.heatShot *= darf / heiss;
+    w.heatShot *= SP.rateHeat(p.soll);
     if (w.charge) w.heatShot = Math.min(w.heatShot, SP.HEAT_LADUNG / (w.count * w.salvo));   // eine Ladung allein überhitzt nie, sonst bräche sie mitten im Schuss ab
     w.heat = w.heatShot * w.rate * w.count * w.salvo;
     if (SP.vWirkt(p.v)) { const q = SP.vFaktor(p.v); w.dmg *= q; w.burn *= q; }   // Veredelung: nur Schaden und Brand; Hitze, Energie und Zahl der Geschosse stehen schon fest
@@ -255,6 +270,51 @@
   /* Bewaffnung des aktuellen Schiffs laut Spielstand. */
   SP.shipLoadout = function (st) {
     return SP.loadout(SP.activeSlots(), st, SP.coSlot(), SP.wcoolOf(SP.save.ship), SP.save.ship);
+  };
+
+  /* Vorschlag zum Drosseln: Welche Feuerrate je Waffe ist die höchste, mit der das Schiff id (Vorgabe: das aktuelle)
+     Dauerfeuer durchhält? Ausgang ist die eingebaute, nicht die gestellte Feuerrate; gedrosselt wird immer die Waffe, die
+     je abgebauter Hitze am wenigsten Schaden verliert. Ändert nichts am Spielstand – stellen lässt sich der Vorschlag mit
+     SP.act.setRate(slots[i], raten[i], i). Liefert
+       raten   je Eintrag der Belegung (save.slots, der letzte ist der Co-Pilot) die Feuerrate, null = keine Waffe dort
+       aendert weicht der Vorschlag von der jetzigen Stellung ab?
+       haelt   Dauerfeuer möglich? false: auch ganz gedrosselt wird es zu heiß (raten sind dann alle 0)
+       secs    Sekunden bis zur Überhitzung mit dem Vorschlag, dps/dpsVoll = Schaden mit dem Vorschlag und bei voller Rate */
+  SP.drosselVorschlag = function (id) {
+    const s = SP.save; id = id || s.ship;
+    const st = SP.shipStats(id), n = SP.SHIPS[id].slots, wc = SP.wcoolOf(id), order = SP.mountOrder(id), da = id === s.ship ? s.slots : s.ships[id].slots || [];
+    const keys = []; for (let i = 0; i <= CO; i++) keys.push((i < n || (i === CO && SP.fitCount(id, 'copilot') > 0)) && da[i] && SP.parseKey(da[i]) ? da[i] : null);
+    const P = keys.map(function (k) { return k ? SP.parseKey(k) : null; }), max = P.reduce(function (m, p) { return p ? Math.max(m, p.rate) : m; }, 0);
+    const T = keys.map(function () { return []; });   // T[Platz][Feuerrate] = Waffe
+    if (P.some(Boolean)) for (let r = 0; r <= max; r++) {
+      const ks = P.map(function (p) { return p ? SP.keyOf(Object.assign({}, p, { soll: Math.min(r, p.rate) })) : null; });
+      SP.loadout(ks.slice(0, n), st, ks[CO], wc, id).forEach(function (w) { T[w.co ? CO : order.indexOf(w.mi)][r] = w; });
+    }
+    const raten = P.map(function (p) { return p ? p.rate : null; });
+    const sum = function (f) { return raten.reduce(function (a, r, i) { return r === null ? a : a + T[i][r][f]; }, 0); }, voll = sum('dps');
+    while (sum('heat') > st.cool) {
+      let bi = -1, bq = Infinity;
+      raten.forEach(function (r, i) {
+        if (!r) return;
+        const weg = T[i][r].heat - T[i][r - 1].heat, q = weg > 0 ? (T[i][r].dps - T[i][r - 1].dps) / weg : Infinity;
+        if (bi < 0 || q < bq) { bq = q; bi = i; }
+      });
+      if (bi < 0) break;
+      raten[bi]--;
+    }
+    /* Der letzte Schritt kann mehr Hitze gespart haben als nötig: was noch passt, wieder schneller stellen, der größte Gewinn zuerst */
+    if (sum('heat') <= st.cool) for (;;) {
+      const frei = st.cool - sum('heat'); let bi = -1, bd = 0;
+      raten.forEach(function (r, i) {
+        if (r === null || r >= P[i].rate) return;
+        const d = T[i][r + 1].dps - T[i][r].dps;
+        if (T[i][r + 1].heat - T[i][r].heat <= frei && d > bd) { bd = d; bi = i; }
+      });
+      if (bi < 0) break;
+      raten[bi]++;
+    }
+    const heat = sum('heat');
+    return { raten: raten, aendert: raten.some(function (r, i) { return r !== null && r !== P[i].soll; }), haelt: heat <= st.cool, secs: heat > st.cool ? 100 / (heat - st.cool) : Infinity, dps: sum('dps'), dpsVoll: voll };
   };
 
   /* ---------- Waffenplätze am Rumpf ---------- */

@@ -20,9 +20,9 @@
      share = Anteile der Missionsprämie je Etappe (Zeile = Zahl der Etappen) · salvage = Bergung nach einer Zerstörung: Anteil
      des in dieser Etappe Eingesammelten zusätzlich, höchstens salvageMax-mal je Mission · hp = Faktor auf hpMul je Etappe ·
      bossDmg = Faktor auf dmgMul, solange der Boss lebt (Bosskämpfe dauern 45 bis 100 s)
-     hilfe = Verstärkung: ab so vielen Niederlagen in derselben Etappe +start auf Hülle und Schild, je weitere +je, höchstens max
+     hilfe = Verstärkung: ab so vielen Niederlagen in derselben Etappe +start auf Hülle und Schild, je weitere +je, höchstens max (ab Mission spaet.ab, gezählt ab 0: spaet.max)
      guardTime, guardLoss = ab so vielen Sekunden verliert der Wächter je Sekunde diesen Anteil seines Lebens */
-  SP.RUN = { share: [[1], [0.4, 0.6], [0.25, 0.25, 0.5]], salvage: [0, 0.4, 0.4], salvageMax: 3, hp: [1, 1.15, 1.3], hilfe: { ab: 3, start: 0.15, je: 0.15, max: 0.6 }, guardTime: 60, guardLoss: 0.02 };
+  SP.RUN = { share: [[1], [0.4, 0.6], [0.25, 0.25, 0.5]], salvage: [0, 0.4, 0.4], salvageMax: 3, hp: [1, 1.15, 1.3], hilfe: { ab: 3, start: 0.15, je: 0.15, max: 0.6, spaet: { ab: 6, max: 1 } }, guardTime: 60, guardLoss: 0.02 };
 
   SP.LEVELS = [
     {
@@ -112,7 +112,7 @@
          Atempause im Freien – zweiter, engerer Gang mit Bollwerken – Matriarchin im Kern. */
       id: 'traeger', name: 'Schwarmträger', boss: 'matriarchin', tint: '#7a4dff',
       desc: 'Mitten durch den Rumpf eines Brutträgers: enge Gänge, Wandgeschütze, Drohnenschwärme. Im Kern wacht die Matriarchin.',
-      hpMul: 4, dmgMul: 4, bossDmg: 0.33, creditMul: 54, reward: 30000, first: 37500, druck: { every: 5, boss: 5, art: ['flanke', 'peilung', 'jagd', 'zange'] },
+      hpMul: 4, dmgMul: 4, bossDmg: 0.33, creditMul: 42, reward: 30000, first: 37500, druck: { every: 5, boss: 5, art: ['flanke', 'peilung', 'jagd', 'zange'] },
       stages: [
         { name: 'Schleusentor', dmg: 1.4, guard: { type: 'schuetze', name: 'Schleusenwart', arm: 'photon:4', hp: 1150, cr: 3750, way: 'acht' } },
         { name: 'Brutkammern', von: 53, hp: 1, dmg: 1.05, guard: { type: 'brutschiff', name: 'Brutmutter', arm: 'schrot:4', hp: 1400, cr: 3750, way: 'pendel', call: 'drone', every: 3.5 } },
@@ -142,7 +142,7 @@
          letzte Atempause, Schlussansturm im Meteoritenfeld – Erebos mit vier Phasen. */
       id: 'schlund', name: 'Schlund', boss: 'erebos', tint: '#e0302a',
       desc: 'Der letzte Zugang: Geröll, Plattformen und der Torgang der Festung. Dahinter wartet Erebos.',
-      hpMul: 4.2, dmgMul: 5.6, bossDmg: 0.3, creditMul: 67.3, reward: 49000, first: 61000, druck: { every: 4.5, boss: 4.8, art: ['flanke', 'jagd', 'zange', 'peilung'] },
+      hpMul: 4.2, dmgMul: 5.6, bossDmg: 0.3, creditMul: 39, reward: 49000, first: 61000, druck: { every: 4.5, boss: 4.8, art: ['flanke', 'jagd', 'zange', 'peilung'] },
       stages: [
         { name: 'Vorfeld', dmg: 1.4, guard: { type: 'bollwerk', name: 'Vorposten', arm: 'gauss:5', hp: 1700, cr: 6100, way: 'kreuz', call: 'kamikaze', every: 5 } },
         { name: 'Torgang', dmg: 1.1, von: 45, guard: { type: 'panzer', name: 'Torbrecher', arm: 'breit:5', hp: 2000, cr: 6100, way: 'pendel', call: 'stachel', every: 6 } },

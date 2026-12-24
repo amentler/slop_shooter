@@ -117,9 +117,9 @@
     if (sel && 'gfk'.indexOf(sel.charAt(0)) >= 0) return UI.gear.detail(sel, open);
     if (sel && sel.charAt(0) === 'n') return UI.lager.detail(sel.slice(2), open);
     if (sel === 'x|stats') {
-      const ws = SP.shipLoadout(st), l = lage(st, ws), hot = l.heat !== Infinity, e = SP.energieBilanz(st, ws);
-      return open(ship.color, ' werte') + '<h3>' + ship.name + '</h3>' + warnZeile(l) + gauges(st, ws) + '<p class="' + (hot ? 'warn' : 'ok') + '">' + (hot ? 'Zu heiß für Dauerfeuer. Kühler einbauen oder die Feuerrate senken.' : 'Alle Waffen können dauernd feuern.') + '</p>' + verbrauch(e) +
-        '<p class="' + (e.leerNach === Infinity ? 'ok">Der Strom reicht, auch wenn alles zugleich voll läuft.' : 'warn">Läuft alles zugleich voll, ist der Speicher in ' + sek(e.leerNach) + ' leer. Im normalen Flug passiert das selten.') + '</p>' +
+      const ws = SP.shipLoadout(st), l = lage(st, ws), e = SP.energieBilanz(st, ws);
+      return open(ship.color, ' werte') + '<h3>' + ship.name + '</h3>' + warnZeile(l) + gauges(st, ws) + (UI.hitze.knopf() || '<p class="ok">Alle Waffen können dauernd feuern.</p>') + verbrauch(e) +
+        '<p class="' + (e.leerNach === Infinity ? 'ok">Der Strom reicht, auch wenn alles zugleich voll läuft.' : 'warn">Läuft alles zugleich voll, ist der Speicher in ' + sek(e.leerNach) + ' leer. Im normalen Flug selten.') + '</p>' +
         '<div class="d-only"><p class="dim">' + heatText(ws, st) + '</p><p class="dim">' + energyText(st, ws) + '</p></div>' + Q.foot(false) + '</div>';
     }
     if (sel && sel.charAt(0) === 'u') {
@@ -145,7 +145,7 @@
       };
       /* Am Schiff: alles auf einen Blick, ohne „Details" und „Mehr"; Teilen, Zerlegen und Verkaufen gibt es nach dem Ausbauen im Lager */
       const amSchiff = selSlot >= 0, raus = amSchiff ? '<button class="raus" data-act="' + (inCo ? 'clearCo' : 'clearSlot') + '" data-arg="' + selSlot + '" aria-label="Ausbauen: Waffe ins Lager legen" title="Ausbauen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11M7 9.5l5 5 5-5M4 15v5h16v-5"/></svg><small>Lager</small></button>' : '';
-      return open(d.color, ' waffe') + raus + '<div class="w-top">' + H.peek(k) + '<div class="grow"><h3' + (d.name.length > 16 ? ' class="lang"' : '') + '>' + shy(d.name) + (p.lvl > 1 || p.v ? ' <span class="lv"><i>Stufe </i>' + H.stufe(p) + '</span>' : '') + (n > 1 ? ' <span class="cnt">×' + n + '</span>' : '') + '</h3>' + H.bars(k, sitz, true) + '</div></div>' +
+      return open(d.color, ' waffe') + raus + '<div class="w-top">' + H.peek(k) + '<div class="grow"><h3' + (d.name.length + (p.v ? String(p.v).length + 2 : 0) > 16 ? ' class="lang"' : '') + '>' + shy(d.name) + (p.lvl > 1 || p.v ? ' <span class="lv"><i>Stufe </i>' + H.stufe(p) + '</span>' : '') + (n > 1 ? ' <span class="cnt">×' + n + '</span>' : '') + '</h3>' + H.bars(k, sitz, true) + '</div></div>' +
         UI.fit.undoRow(selSlot) +
         '<div class="nodes waffe">' + H.node({ ecke: H.folgeEcke({ slot: qr.key ? sitz : -1, k: qr.key }), act: 'raiseW', arg: k, tint: 'var(--c-ok)', icon: '▲', name: p.lvl < SP.WEAPON_MAX_LVL ? 'Stufe ' + (p.lvl + 1) : 'Stufe', fill: p.lvl / SP.WEAPON_MAX_LVL, q: qr, ist: ist, vor: qr.key ? H.fuell(qr.key, sitz) : null, zeigt: 'wucht' }) + upNode('crit') + UI.gear.wcoolNode(sitz, k) + rateNode(k, p, sitz) +
         '<div class="btns top">' + (selSlot < 0 && free > 0 ? btn('equipW', k, 'Einbauen', 'pri') : '') + btn('combine', k, 'Kombinieren', selSlot < 0 && free > 0 ? '' : 'pri') + '</div>' + (SP.endlosAktiv() ? vKnoten(k, st, sitz) + '</div>' : '</div>' + vKnoten(k, st, sitz)) + H.gewinn(k) + H.wild(k) +
@@ -159,7 +159,7 @@
       return open(ship.color) + '<h3>Leere Fassung</h3><p>' + (kuehler ? 'Der Kühler steckt noch.</p><div class="btns">' + btn('gearOut', 'wcool|' + selSlot, 'Kühler ausbauen') + '</div>' : 'Tippe jetzt eine Waffe an.</p>') + '<p class="dim d-only">' + place + '. Jede Waffe feuert im Flug von ihrer Fassung in deren Richtung.' +
         (selSlot === 0 ? ' Hier landet auch die erste im Flug gefundene Waffe.' : mount && mount.leicht ? ' Leichte Fassungen tragen keine aufladende Waffe.' : '') + '</p><div class="nodes">' + UI.gear.wcoolNode(selSlot) + '</div>' + Q.foot(false) + '</div>';
     }
-    return none;
+    return UI.hitze.blatt() || none;
   }
   /* Veredeln: der wirkliche Zuwachs an Schaden dort, wo die Waffe sitzt (in der Kanzel zählt der Sitz mit) */
   function vKnoten(k, st, sitz) {

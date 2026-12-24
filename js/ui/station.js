@@ -35,7 +35,7 @@
       way += (i ? '<u class="' + (i <= r.st ? 'ok' : '') + '">' + (i === r.st ? '<canvas id="st-ship" width="120" height="120"></canvas>' : '') + '</u>' : '') +
         '<span class="st-node ' + (i < r.st ? 'ok' : i === r.st ? 'on' : '') + '"><i>' + (i < r.st ? '✓' : i + 1) + '</i><small>' + s.name + '</small></span>';
     });
-    return '<div class="station" style="--tint:' + esc(r.L.tint) + '"><div class="st-body">' +
+    return '<div class="station" style="--tint:' + esc(r.L.tint) + '"><div class="st-body">' + UI.hitze.karte() +
       '<p class="st-mission">Mission ' + (r.i + 1) + ' · ' + r.L.name + '</p><h3 class="st-h">Etappe ' + r.st + ' geschafft</h3><div class="st-way">' + way + '</div>' +
       '<div class="card st-safe"><h3>Gesichert</h3>' + (rep ? '<p>' + cr(rep.earned) + ' eingesammelt' + (rep.reward ? ' · ' + cr(rep.reward) + ' Prämie' : '') + '</p>' + foundHtml(rep.found) : '<p>Alle Credits und Funde gehören dir.</p>') + '</div>' +
       '<div class="card st-next"><h3>Etappe ' + (r.st + 1) + ' von ' + n + ' · ' + next.name + '</h3><p>' + (end ? 'Endboss: ' : 'Wächter: ') + '<b>' + foe + '</b></p>' +
