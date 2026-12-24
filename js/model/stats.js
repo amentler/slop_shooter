@@ -33,12 +33,21 @@
      Grundwirkung × (1 + attrAmp). */
   SP.attrAmp = function (id, attr) { return SP.gearSum(id).y[attr] || 0; };
 
+  /* Tempo und Wendigkeit wachsen abgeflacht (SP.FLACH): echter Wert jetzt und nach einer weiteren Stufe des Attributs, [jetzt, danach]; bei allen anderen null. */
+  SP.attrSchritt = function (id, attr) {
+    if (!SP.FLACH[attr]) return null;
+    const w = attr === 'agile' ? 'agility' : attr, x = {}; x[attr] = SP.ATTR_PTS;
+    return [SP.shipStats(id)[w], SP.shipStats(id, x)[w]];
+  };
+
   /* Endwerte eines Schiffs. Ein Wert mit Attribut ist (Grundwert + Σ x) × (1 + Attributwirkung × (1 + Σ y)), einer ohne
      Attribut (Grundwert + Σ x) × (1 + Σ y); x und y bringen die Geräte in den Fassungen (js/data/items.js). */
   SP.shipStats = function (id, extra) {
     const d = SP.SHIPS[id], EN = SP.ENERGY, g = SP.gearSum(id), f = {};
     SP.ATTRS.forEach(function (a) { f[a.id] = a.per * SP.attrPoints(id, a.id, extra) / SP.ATTR_PTS * (1 + (g.y[a.id] || 0)); });
     const mit = function (base, wert, attr) { return (base + (g.x[wert] || 0)) * (1 + f[attr || wert]) * SP.vGanz(g, wert); };
+    /* Tempo und Wendigkeit: Zuwachs gegenüber dem Grundwert abgeflacht (SP.FLACH) */
+    const flach = function (base, wert) { const m = SP.FLACH[wert], r = mit(base, wert) / base - 1; return base * (1 + (m ? r * m / (m + r) : r)); };
     const ohne = function (base, wert) { return (base + (g.x[wert] || 0)) * (1 + (g.y[wert] || 0)); };
     /* Höchstverbrauch aller Geräte einer Art, je nach Stufe (SP.ENERGY.geraet) */
     const zug = function (kind) { const z = EN.geraet[kind], m = SP.fitScale(id, kind); return SP.save.ships[id].fit[kind].reduce(function (s, k) { const p = SP.parseGear(k); return s + (p ? m * (z[0] + z[1] * (p.lvl - 1)) : 0); }, 0); };
@@ -47,8 +56,8 @@
       shield: mit(d.shield, 'shield'),
       regen: mit(d.regen, 'regen'),
       sDelay: Math.max(SP.SHIELD_DELAY_MIN, SP.SHIELD_DELAY + (g.fx.sDelay || 0)),
-      speed: mit(d.speed, 'speed'),
-      agility: Math.min(SP.AGILE_MAX, mit(d.agile || 1, 'agile')),   // teilt Beschleunigungs- und Bremszeit
+      speed: flach(d.speed, 'speed'),
+      agility: Math.min(SP.AGILE_MAX, flach(d.agile || 1, 'agile')),   // teilt Beschleunigungs- und Bremszeit
       dmg: d.dmg,
       rate: d.rate,
       crit: d.crit,

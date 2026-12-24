@@ -1054,3 +1054,67 @@ zu schwer (Ziel 1 bis 2). Mission 6 wartet auf das Urteil des Auftraggebers.
 den Waffen mehr Strom, als der Generator liefert. Gerechnet wird mit üblichen Anteilen der übrigen Verbraucher (`SP.ENERGY.ueblich`: Antrieb 0,4,
 Schild 0,3, Reparatur 0,3, Magnet 0,1). Die Energie ist dort noch 8 % statt 46 % der Zeit leer, bei 3 % weniger Schaden (3 026 statt 3 111 je
 Sekunde). Reicht der Strom auch gedrosselt nicht, richtet sich der Vorschlag nur nach der Hitze.
+
+## 19. Schiffstempo, Goliath und die erste Eichung am Auftraggeber (24.12.2026)
+
+Anlass: Szenario m1-knapp vom Auftraggeber geflogen (Stand davor, `dmgMul` 1,05): tiefster Stand 65 %, zeitweise überhitzt, Gegner in Ordnung, Boss zu leicht, „oder das Flugzeug ist zu schnell“.
+
+### 19.1 Tempo
+
+Der Zuwachs r aus Schubdüsen und Attribut wird zu r × m / (m + r) (`SP.FLACH`: Tempo 0,85, Wendigkeit 1,8). Das Grundtempo aller Schiffe außer der Aegis sinkt um 4 bis 8 %, die
+Grundwendigkeit bleibt. Tabelle vor der Senkung des Grundtempos: `tools/balance/szenarien.ps1 -query "?m=sztempo"`, halbe Feldbreite gezogen. Geschosse des Grundtempos 185 fliegen
+in Mission 1 / 2 / 3 / 6 mit 295 / 316 / 322 / 336 Einheiten je Sekunde.
+
+| Schiff | Tempo frisch / halb / voll linear | abgeflacht | Zeit in s linear | abgeflacht |
+|---|---|---|---|---|
+| Vanguard | 320 / 459 / 592 | 320 / 412 / 456 | 0,30 / 0,20 / 0,17 | 0,30 / 0,23 / 0,20 |
+| Phantom | 390 / 546 / 757 | 390 / 496 / 564 | 0,28 / 0,13 / 0,10 | 0,28 / 0,18 / 0,15 |
+| Falke | 365 / 548 / 764 | 365 / 480 / 539 | 0,28 / 0,13 / 0,10 | 0,28 / 0,18 / 0,15 |
+| Dynamo | 325 / 495 / 690 | 325 / 430 / 482 | 0,30 / 0,15 / 0,10 | 0,30 / 0,18 / 0,17 |
+| Corsair | 280 / 436 / 647 | 280 / 374 / 424 | 0,35 / 0,17 / 0,12 | 0,35 / 0,22 / 0,18 |
+| Aegis | 230 / 276 / 322 | 230 / 267 / 293 | 0,40 / 0,28 / 0,23 | 0,40 / 0,30 / 0,27 |
+
+Versuche mit Pilot 5, sechs Reihen (gewählt, ohne Abflachung, stärker abgeflacht mit 0,4 und 0,8): m6-stark 2,2 / 2,7 / 2,0, m9-passend 1,7 / 1,5 / 2,7, m10-stark 2,3 / 2,0 / >2,7. Die gewählte
+Abflachung macht späte Missionen also nicht messbar schwerer.
+
+**Grundtempo:** 5, 10 und 15 % weniger ändern in Mission 1 bis 3 nichts Messbares (acht Reihen, z. B. m1-knapp 1,0 / 1,0 / 1,1 / 1,0 Versuche). Der Pilot scheitert an der Reaktion, nicht am Tempo. Die Senkung
+folgt deshalb dem Eindruck des Auftraggebers, nicht einer Messung. Beim Ziehen fliegt das Schiff bis zum Dreifachen seines Tempos (Tasten 1,4-fach); fühlt es sich weiter zu schnell an, ist
+diese 3 der stärkere Regler (seit 19.4: `SP.ZIEHEN`).
+
+### 19.2 Goliath und Kühlung
+
+Goliath (`turm`, `wand` in `js/data/world.js`): Türme zielen mit Vorhalt 0,6, drei statt zwei Geschosse nebeneinander, Salve alle 1,6 statt 2,3 s, Geschosse 16 % und die Breitseite 12 % schneller, Breitseite alle
+4,3 statt 6 s. Dichte und Vorhalt allein änderten beim tiefsten Stand fast nichts (passend 75 → 77 %), mit Tempo 66 %. Deshalb dazu `bossDmg` 0,6 → 1,2. Im Endlosmodus gilt 0,5 (`bossEndlos`).
+
+| Szenario | tiefster Stand im Bosskampf vorher (schon mit neuem Tempo und neuer Kühlung) | Reihen 1–8 | Reihen 11–18 | Versuche 11–18 |
+|---|---|---|---|---|
+| m1-knapp | 66 % | 31 % | 41 % | 1,9 |
+| m1-passend | 75 % | 38 % | 40 % | 1,0 |
+| m1-stark | 76 % | 58 % | 58 % | 1,0 |
+
+Kühlung der Vanguard 14 → 15: Mit der Startbewaffnung (18,3 Hitze je Sekunde) geht Dauerfeuer damit 82 statt 76 % der Zeit. Im Flug von m1-knapp ist sie noch rund 7 statt 11 % der Zeit überhitzt.
+
+### 19.3 Eichung
+
+Pilot 5 in `tools/balance/bal.js` ist an m1-knapp geeicht (Stand davor, zwölf Reihen: Einbruch 40 %, Auftraggeber 35 %; Pilot 4: 65 %). Es ist ein einziger Flug, also vorläufig. Verfahren für jeden weiteren Flug: dasselbe
+Szenario auf demselben Stand mit Pilot 4 und 5 messen, tiefsten Stand vergleichen und Reaktionszeit und übersehene Geschosse (`&p5=react:…,miss:…`) so weit verschieben, dass der Median aller Flüge passt. Pilot 4 bleibt
+als schwächerer Spieler: Er braucht für m1-knapp / passend / stark jetzt 4,5 / 3,4 / 1,8 Versuche.
+
+### 19.4 Ziehen mit dem Finger
+
+`SP.ZIEHEN` (js/data/balance.js) 3 → 2,5: Der Auftraggeber spielt mit dem Finger, dort ist das der eigentliche Regler. Zeit in s, frisch / halb / voll ausgebaut:
+
+| Schiff | 30 Einheiten, vorher und nachher | halbe Feldbreite (200) vorher | nachher | ganze (360) vorher | nachher |
+|---|---|---|---|---|---|
+| Vanguard | 0,18 / 0,13 / 0,12 | 0,30 / 0,23 / 0,22 | 0,35 / 0,27 / 0,23 | 0,48 / 0,38 / 0,33 | 0,57 / 0,43 / 0,38 |
+| Phantom | 0,20 / 0,12 / 0,08 | 0,30 / 0,18 / 0,17 | 0,32 / 0,22 / 0,18 | 0,45 / 0,30 / 0,27 | 0,50 / 0,35 / 0,30 |
+| Corsair | 0,23 / 0,12 / 0,10 | 0,37 / 0,23 / 0,20 | 0,40 / 0,27 / 0,22 | 0,57 / 0,38 / 0,33 | 0,65 / 0,43 / 0,38 |
+| Aegis | 0,23 / 0,15 / 0,13 | 0,40 / 0,30 / 0,27 | 0,43 / 0,35 / 0,32 | 0,63 / 0,50 / 0,45 | 0,72 / 0,58 / 0,53 |
+
+Pilot 5, sechs Reihen (11 bis 16), Versuche und tiefster Stand im Bosskampf vorher → nachher: m1-knapp 2,2 → 2,0 und 50 → 42 %, m1-passend 1,0 → 1,2 und 38 → 29 %, m6-stark 2,2 → 2,0 und 49 → 43 %.
+Die Unterschiede liegen in der Streuung.
+
+### 19.5 Schaden an normalen Gegnern (vorbereitet)
+
+`SP.SCHADEN_NORMAL` (js/data/balance.js): Faktor je Mission auf jeden Schaden an Gegnern, die weder Boss noch Wächter sind; im Endlosmodus und im Testgelände immer 1. Er steht überall auf 1 und wird gesetzt,
+wenn der Bedarf durch mehr Gegner je Mission gemessen ist. Ausprobieren: `&set=SCHADEN_NORMAL.0:1.2`.
