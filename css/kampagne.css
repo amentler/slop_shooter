@@ -5,7 +5,8 @@
 .ka-g { flex: 1 1 0; min-height: 194px; max-height: 560px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(4, minmax(44px, 1fr)); gap: 6px; }
 .ka-t { position: relative; min-width: 0; overflow: hidden; padding: 0; font: inherit; color: var(--c-text-hi); text-align: left; cursor: pointer; touch-action: manipulation; border: 1px solid color-mix(in srgb, var(--tint) 55%, transparent); border-radius: 10px;
   background: radial-gradient(90% 110% at 60% 30%, color-mix(in srgb, var(--a, var(--tint)) 45%, #050817), #050817 85%); }
-.ka-t[data-arg="9"] { grid-column: span 3; } .fertig .ka-t[data-arg="9"] { grid-column: span 2; }
+/* Die letzte Mission füllt ihre Zeile auf, nach dem Ende bis auf das Feld des Rückblicks: gilt für jede Zahl von Missionen bis elf */
+.ka-g:not(.fertig) > .ka-t:last-child:nth-child(3n+1) { grid-column: span 3; } .ka-g:not(.fertig) > .ka-t:last-child:nth-child(3n+2), .fertig > .ka-t:nth-last-child(2):nth-child(3n+1) { grid-column: span 2; }
 .ka-bild { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .8; } .ka-bild .a { fill: var(--a); } .ka-bild .b { fill: var(--b); stroke: none; } .ka-bild .b[fill="none"] { fill: none; stroke: var(--b); stroke-width: 2; }
 .ka-bild .l { fill: none; stroke: var(--b); stroke-width: 2; stroke-linecap: round; }
 .ka-t::after { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 25%, rgba(5,8,23,.92) 88%), linear-gradient(100deg, rgba(5,8,23,.6), transparent 45%); }

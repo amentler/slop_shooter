@@ -20,7 +20,7 @@
     if (e.dead || e.zu) return;   // zu: Randgeschütz noch in der Wand
     if (e.def.treffer && !(d = e.def.treffer(e, d))) return;   // eigene Regel für Treffer (schleichflug.js, kern.js)
     if (e.block && !(d = sys.blockNimmt(e, d))) { if (S.ber) sys.mAbprall(); return; }   // Schild zu (Bollwerk, Matriarchin): nur Durchdringendes (schild.js)
-    if (!e.boss && !e.guard && !S.endlos && !S.test) d *= SP.SCHADEN_NORMAL[S.idx] || 1;   // nur normale Gegner
+    if (!e.boss && !e.guard && !S.endlos && !S.test) d *= SP.SCHADEN_NORMAL[S.stufe - 1] || 1;   // nur normale Gegner
     if (e.ward > S.t) d *= e.wardTake;   // vom Hüter geschützt
     if ((e.boss || e.guard) && e.def.zeit) {   // Panzerung gegen sehr hohen Schaden (SP.BOSS_PANZER)
       const Z = SP.BOSS_PANZER, r = e.maxhp / e.def.zeit; e.last = Math.max(0, (e.last || 0) - r * (S.t - (e.lastT || 0))); e.lastT = S.t;
@@ -87,7 +87,7 @@
     S.dropT = sys.dropTakt();
     if (!plain && (!S.gotW || SP.rng() < SP.WEAPON_DROP.chance)) { // Waffen-Drop; der erste große Drop eines Flugs ist immer eine Waffe
       S.gotW = true;
-      S.pickups.push({ type: 'weapon', w: SP.rollWeaponDrop(S.test ? 1 : S.endlos ? S.endlos.dropZeile : S.idx + 1), x: x, y: y, t: 0 });
+      S.pickups.push({ type: 'weapon', w: SP.rollWeaponDrop(S.test ? 1 : S.endlos ? S.endlos.dropZeile : S.stufe), x: x, y: y, t: 0 });
       return;
     }
     const k = pickKind(Object.keys(SP.PICKUPS).filter(function (k) { return k !== 'wing' || S.wings.length < SP.WING_MAX; }));

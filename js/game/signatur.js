@@ -7,7 +7,7 @@
   const SP = window.SP, G = SP.game, sys = G.sys, FX = SP.fx, V = SP.gfx.view, C = SP.SIG, Z = SP.SIZE.boss;
   const TAU = Math.PI * 2, DOWN = Math.PI / 2, cap = G.bossKit.cap;
 
-  const nach = function (e) { return sys.ansage(e, G.S.idx >= C.spaet.ab ? C.spaet.nach : C.nach, 'voll'); };
+  const nach = function (e) { return sys.ansage(e, G.S.stufe > C.spaet.ab ? C.spaet.nach : C.nach, 'voll'); };
   const ziel = function (e) { return cap(sys.leadFrom(e.x, e.y, 200, 0.4), DOWN - 0.8, DOWN + 0.8); };
   /* n Geschosse der Waffe; liefert sie zurück */
   function salve(e, a, o) { const S = G.S, n = S.eb.length; sys.salvo(e.sig.w, e.x + Math.cos(a) * 30 * Z, e.y + Math.sin(a) * 30 * Z, a, Object.assign({ hit: null }, o)); return S.eb.slice(n); }

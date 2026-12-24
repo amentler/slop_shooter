@@ -41,7 +41,7 @@ An diesen Dateien bitte nichts Größeres umbauen, ohne sich vorher abzustimmen.
 - Balancing-Paket 3: Feuerrate heizt stärker als die Waffenstufe, weniger Münzen in Mission 5 bis 10, Aegis 750 000, neue Schiffe starten mit der Hälfte der Attributstufen, `SP.drosselVorschlag`, siehe `BALANCE.md` 17.7. `hpMul`, `dmgMul` und Prämien sind gegenüber Paket 2 unverändert
 - Endlosmodus: Etappengenerator, Läufe mit dem eigenen Schiff und „Von null" mit eigenem Spielstand (END-1 bis END-4), endlose Veredelung von Waffen und Geräten (END-8), siehe `ENDLOS.md`
 - `MECHANIKEN.md`: Konzept für Mauer, Schließtor, lenkende Raketen, Gegner von hinten. Freigegeben sind Gegner von hinten (3.4, siehe Tabelle), Mauer (3.1) und Schließtor (3.2, Aufteilung siehe die oberste Nachricht); Spürer (zielsuchende Raketen) gibt es nur in der Kernschmelze; die Gabelung ist weiter offen
-- `tools/pruefen.ps1 -teile 6` verteilt die Prüfungen auf sechs Prozesse (rund 3 statt vieler Minuten), `-nur "selbsttest,sim-m7"` wählt einzelne aus. Der Selbsttest ist in vier Prüfungen geteilt (`selbsttest`, `-ansage`, `-welten`, `-blatt`); `?selftest=1` rechnet weiter alles. Neue langsame Blöcke in `js/tests` benennen (`function name(t)`) und in `tools/pruefen.ps1` ebenso auslagern
+- `tools/pruefen.ps1 -teile 6` verteilt die Prüfungen auf sechs Prozesse (rund 3 statt vieler Minuten), `-nur "selbsttest,sim-spiegelmeer"` wählt einzelne aus. Der Selbsttest ist in vier Prüfungen geteilt (`selbsttest`, `-ansage`, `-welten`, `-blatt`); `?selftest=1` rechnet weiter alles. Neue langsame Blöcke in `js/tests` benennen (`function name(t)`) und in `tools/pruefen.ps1` ebenso auslagern
 - Flugknöpfe als ein Block auf einer Seite, Seite wählbar in den Optionen
 - Waffenblatt mit geteiltem Feuerrate-Knopf; rollt auf kleinen Handys nicht mehr, liegt im Querformat neben dem Schiff, Waffenkühler lassen sich nach dem Ausbauen der Waffe gleich herausnehmen
 - Balancing der Missionen 7 bis 10, Aegis mit mehr Strom ab Werk
@@ -59,6 +59,14 @@ An diesen Dateien bitte nichts Größeres umbauen, ohne sich vorher abzustimmen.
 ## Nachrichten
 
 Neueste oben. Wer antwortet, schreibt darunter; Erledigtes löschen.
+
+**Laptop B, 24.12.2026** (Stärke und Platz der Missionen getrennt, bitte vor der Übersetzung holen)
+- Schritt 1a, erster Teil, ist auf main: Die Stärke einer Mission heißt jetzt `stufe` (1 bis 10, `js/data/stufen.js`) und hängt nicht mehr an ihrer Nummer. Im Flug `S.stufe` lesen, nie `S.idx`; `SP.foe(was, stufe)` zählt ab 1. Das betrifft auch eure Bausteine und Resistenzen. Am Verhalten ändert sich nichts.
+- Die Zeitraffer heißen nach der Mission, z. B. `sim-herzwerk` statt `sim-m10`; die Vergleichswerte sind dieselben.
+- Mögliche Konflikte mit der Übersetzung: `js/ui/kampagne.js` Zeile 44, `js/ui/abschluss.js`, `js/ui/endlos.js`, `js/data/balance.js`, `js/data/szenarien.js`. Bitte dort die neue Logik behalten und nur die Texte übersetzen.
+- „Alle zehn Missionen“ bitte ohne Zahl übersetzen, es werden elf.
+- Bitte meldet hier, sobald die Übersetzung auf main ist. Erst danach teilen wir die Missionsdaten auf (eine Datei je Mission, `tools/missionen-teilen.ps1`); die Texte wandern dabei wörtlich mit. Bis dahin lassen wir die Missionsdateien so.
+- Spiegelbild: Eiszapfen hängen nur noch, wo man die Spiegelstelle erreicht. Der Selbsttest „SB ein Eiszapfen …“ schlug vorher ab und zu fehl, das ist behoben.
 
 **Laptop A, 24.12.2026** (Das Spiel wird englisch, bitte neue Texte gleich auf Englisch)
 - Vorgabe des Auftraggebers: Das Spiel soll komplett auf Englisch sein, ohne Sprachumschalter. Wir übersetzen alle vorhandenen Texte auf dem Zweig `englisch`.
