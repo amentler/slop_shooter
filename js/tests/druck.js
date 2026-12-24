@@ -99,6 +99,28 @@
       if (d.kind === 'gang' && !d.spiegel) (d.guns || []).forEach(function (g) { const k = g[1] === 'l' ? 0 : 1; if (g[0] > 0 && d.walls[g[0] - 1][k] > d.walls[g[0]][k] + 0.03) zu.push(L.id + ' ' + g.join('')); });
     }); }); });
     ok('X kein Wandgeschütz steht in einer Nische, in die kein Schuss von unten kommt' + (zu.length ? ': ' + zu.join(', ') : ''), !zu.length);
+    /* Lenkende Gegnergeschosse (SP.ARMS.lenk): Wer stehen bleibt, wird getroffen; wer rechtzeitig zur Seite fliegt, schüttelt sie ab –
+       auch das trägste Schiff ohne Ausbau. start = Versatz des Schusses, weg = Sekunden vor dem Einschlag, in denen das Schiff losfliegt */
+    const A = SP.ARMS, traeg = Object.keys(SP.SHIPS).reduce(function (a, b) { return SP.SHIPS[b].speed < SP.SHIPS[a].speed ? b : a; });
+    const schuss = function (idx, id, weg, lenkt, versatz) {
+      SP.resetSave(); SP.save.unlocked = LV.length; SP.newShip(traeg); SP.save.ship = traeg; G.start(idx); const D = G.dev(), S = D.S, p = S.p;
+      S.queue.length = 0; S.qi = 0; S.terQ = []; S.weapons = []; S.wings = []; S.dropT = S.smallT = 1e9; S.bossSpawned = true; S.L = Object.assign({}, S.L, { druck: null });
+      setz(S, W / 2, 560); D.update(1 / 60); S.eb.length = 0; S.enemies.length = 0; p.inv = 0;
+      const x0 = p.x, w = SP.buildWeapon(id + ':' + Math.min(9, idx)), h = p.hull + p.shield; sys.salvo(w, x0 + versatz, 60, Math.PI / 2, { n: 1, lenkt: lenkt });
+      let los = false, voll = true;
+      for (let i = 0; i < 240 && S.eb.length; i++) { const b = S.eb[0], v = Math.sqrt(b.vx * b.vx + b.vy * b.vy); if (weg && Math.abs(p.y - b.y) / v < weg) los = true; p.keyMode = false; p.tx = los ? x0 + 130 : x0; p.ty = 560; D.update(1 / 60); if (p.hull + p.shield < h - 0.01) { voll = false; break; } }
+      G.stop(); return voll;
+    };
+    const zaeh = [], lasch = [];
+    [['drohne', 1]].concat(A.lenk.waffen.map(function (id) { return [id, A.lenk.ab - 1]; })).forEach(function (q) { for (let idx = q[1]; idx < LV.length; idx++) {
+      if (!schuss(idx, q[0], 0.65, true, 0)) zaeh.push(q[0] + ' M' + (idx + 1));
+      if (schuss(idx, q[0], 0, true, 60)) lasch.push(q[0] + ' M' + (idx + 1));
+    } });
+    ok('X lenkende Gegnergeschosse: rechtzeitiges Ausweichen schüttelt sie ab, auch mit dem trägsten Schiff' + (zaeh.length ? ': ' + zaeh.join(', ') : ''), !zaeh.length);
+    ok('X lenkende Gegnergeschosse treffen, wer stehen bleibt; ohne Lenken ginge der Schuss vorbei' + (lasch.length ? ': ' + lasch.join(', ') : ''), !lasch.length && schuss(6, 'frostkugel', 0, false, 60));
+    const vorher = [1, 1.07, 1.09, 1.1, 1.12, 1.14, 1.14, 1.14, 1.14, 1.14], mehr = [1.05, 1.05, 1.1, 1.1, 1.1, 1.1, 1.1, 1.15, 1.15, 1.15];
+    ok('X Geschosstempo gegenüber früher: +5 % in M1 und M2, +10 % in M3 bis M7, +15 % ab M8', mehr.every(function (m, i) { return Math.abs(SP.ENEMY_SHOT_SPEED * SP.foe('tempo', i + 1) / (1.595 * vorher[i]) - m) < 0.005; }));
+    ok('X lenkende Waffen feuern höchstens zwei Geschosse je Salve und werden im Lauf der Kampagne getragen', A.lenk.waffen.every(function (id) { return SP.buildWeapon(id + ':9').count <= 2; }) && [4, 5, 6, 7, 8, 9].every(function (i) { return Object.keys(A.carry[i]).some(function (t) { return A.carry[i][t].slice(1).some(function (k) { return A.lenk.waffen.indexOf(k.split(':')[0]) >= 0; }); }); }));
     SP.resetSave();
   });
 })();
