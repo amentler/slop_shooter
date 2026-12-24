@@ -37,8 +37,8 @@
     kronos: { name: 'Kronos', hp: 200000, zeit: 64, r: 56, credits: 270000, color: '#5fd0c4',
       gasse: 100, luecke: 58, strahl: 10, halt: 1 }
   });
-  A.boss.fenris = ['panzerbrecher:9', 'drachenfaecher:9'];
-  A.boss.kronos = ['sonnenlanze:9', 'plasmasturm:9'];
+  A.boss.fenris = ['panzerbrecher:8', 'drachenfaecher:8'];   // eine Stufe unter der Mission: Mit 9 brächte der Verkauf je Sieg mehr als die Prämie
+  A.boss.kronos = ['sonnenlanze:8', 'plasmasturm:9'];
   A.carry.push(
     { jaeger: [0.25, 'drachen:8', 'splitter:8'], schuetze: [0.5, 'sonnenlanze:8', 'ion:8'], panzer: [1, 'streubomben:8', 'napalm:8'], bollwerk: [0.8, 'thermopuls:8', 'gauss:8'], brutschiff: [1, 'ionensturm:8'], minenleger: [0.8, 'glutvorhang:8'], querlaeufer: [0.25, 'kugelhagel:8'], spalter: [0.3, 'plasmasturm:8'], hetzer: [0.2, 'sturm:8'], drone: [0.04, 'zielstrahl:8'] },
     { jaeger: [0.25, 'brandhagel:9', 'funkenhagel:9'], schuetze: [0.5, 'prisma:9', 'photonenlanze:9'], panzer: [1, 'supernova:9', 'photonenbombe:9'], bollwerk: [0.8, 'gauss:9', 'photonenfaecher:9'], brutschiff: [1, 'ionenfaecher:9'], minenleger: [0.8, 'frostkugel:9'], querlaeufer: [0.25, 'pulsfaecher:9'], spalter: [0.3, 'frosthagel:9'], zahnling: [0.2, 'ionensturm:9'], hetzer: [0.2, 'drachen:9'], drone: [0.04, 'strahlfaecher:9'] }
@@ -52,7 +52,7 @@
          Verfolger im Gang – Hetzer von beiden Seiten – Fenris, der selbst überholt. */
       id: 'treibjagd', name: 'Treibjagd', boss: 'fenris', tint: '#ffc46b', muenzrand: true,
       desc: 'Mit dem Schlüssel zum Herzwerk an Bord bist du die Beute. Die Meute kommt von hinten, und an ihrer Spitze jagt Fenris.',
-      hpMul: 10, dmgMul: 13, bossDmg: 0.29, creditMul: 260, reward: 218000, first: 273000, druck: { every: 6, boss: 7, art: ['jagd', 'flanke', 'peilung'] },
+      hpMul: 10, dmgMul: 21, bossDmg: 0.37, creditMul: 260, reward: 218000, first: 273000, druck: { every: 4.2, boss: 7, art: ['jagd', 'flanke', 'peilung'] },
       stages: [
         {
           name: 'Aufbruch', welt: 0, guard: { type: 'jaeger', name: 'Leithund', arm: 'drachen:8', hp: 6500, cr: 27000, way: 'acht', call: 'hetzer', every: 6 },
@@ -75,8 +75,8 @@
             { kind: 'renner', t: 33, type: 'jaeger', n: 6, every: 0.7, x: 'p' }, { kind: 'biss', t: 41, hoch: 0.28 }
           ],
           waves: [
-            [1, 'drone', 14, 0.16, 'r'], [9, 'jaeger', 8, 0.35, 0.5], [16, 'stachel', 3, 0.9, 0.5], [20, 'drone', 12, 0.2, 0.5], [24, 'hetzer', 3, 0.8, 'v'],
-            [28, 'schuetze', 4, 0.6, 's'], [32, 'querlaeufer', 6, 0.4, 'v'], [37, 'spalter', 5, 0.5, 's'], [39, 'panzer', 1, 0, 0.5, 'elite'], [43, 'hetzer', 2, 0.8, 'v'], [45, 'bollwerk', 2, 1, 'v'], [48, 'kamikaze', 11, 0.22, 'r']
+            [1, 'drone', 14, 0.16, 'r'], [9, 'jaeger', 8, 0.35, 0.5], [13, 'kamikaze', 8, 0.25, 'r'], [16, 'stachel', 3, 0.9, 0.5], [20, 'drone', 12, 0.2, 0.5], [24, 'hetzer', 3, 0.8, 'v'],
+            [28, 'schuetze', 4, 0.6, 's'], [32, 'querlaeufer', 6, 0.4, 'v'], [35, 'jaeger', 8, 0.26, 'z'], [37, 'spalter', 5, 0.5, 's'], [39, 'panzer', 1, 0, 0.5, 'elite'], [43, 'hetzer', 2, 0.8, 'v'], [45, 'bollwerk', 2, 1, 'v'], [48, 'kamikaze', 11, 0.22, 'r']
           ]
         },
         {
@@ -86,7 +86,7 @@
             { kind: 'renner', t: 8, type: 'drone', n: 6, every: 0.65, x: 'p' }, { kind: 'biss', t: 18, hoch: 0.26 }, { kind: 'renner', t: 23, type: 'stachel', n: 4, every: 0.9, x: 'p' }, { kind: 'biss', t: 32, hoch: 0.32 }
           ],
           waves: [
-            [1, 'querlaeufer', 7, 0.4, 'v'], [6, 'kamikaze', 8, 0.28, 'r'], [13, 'hetzer', 2, 0.7, 'v'], [16, 'jaeger', 8, 0.3, 's'], [21, 'bollwerk', 2, 0.8, 'v'],
+            [1, 'querlaeufer', 7, 0.4, 'v'], [6, 'kamikaze', 8, 0.28, 'r'], [10, 'drone', 12, 0.14, 'z'], [13, 'hetzer', 2, 0.7, 'v'], [16, 'jaeger', 8, 0.3, 's'], [21, 'bollwerk', 2, 0.8, 'v'], [24, 'schuetze', 4, 0.5, 's'],
             [26, 'panzer', 2, 1, 'v'], [29, 'drone', 10, 0.16, 'z'], [31, 'hetzer', 2, 0.6, 'v'], [34, 'jaeger', 9, 0.26, 's']
           ]
         }
@@ -97,7 +97,7 @@
          Verfolger, Dämmerung, jede auf den Schlag – Kronos, der sie alle benutzt. */
       id: 'herzwerk', name: 'Herzwerk', boss: 'kronos', tint: '#5fd0c4',
       desc: 'Das Werk, das alle Flotten baut. In seinem Inneren schlägt ein Herz, und alles bewegt sich in seinem Takt.',
-      hpMul: 14, dmgMul: 18, bossDmg: 0.28, creditMul: 400, reward: 360000, first: 450000, druck: { every: 6.5, boss: 8, art: ['flanke', 'peilung', 'jagd', 'zange'] },
+      hpMul: 14, dmgMul: 23.5, bossDmg: 0.25, creditMul: 400, reward: 360000, first: 450000, druck: { every: 5.5, boss: 8, art: ['flanke', 'peilung', 'jagd', 'zange'] },
       stages: [
         {
           name: 'Ringwerft', welt: 0, dmg: 0.8, druck: { every: 8, boss: 8, art: ['flanke', 'peilung', 'jagd'] }, guard: { type: 'bollwerk', name: 'Türsteher', arm: 'photonenfaecher:9', hp: 11000, cr: 45000, way: 'kreuz', call: 'zahnling', every: 7 },

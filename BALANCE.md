@@ -797,16 +797,23 @@ Werte: `SP.ENERGY` und `SP.WCOOL`, Rechnung: `SP.energieBilanz(st, waffen)`, Tab
 
 ### 17.6 Missionen 7 bis 10, Upgrades im Flug
 
-Pilot „Auftraggeber", 12 Zufallsreihen, mit den schnelleren Bossgeschossen (e025835), vor den Signaturwaffen:
+Pilot „Auftraggeber", 12 Zufallsreihen, mit Signaturwaffen, Waffenwachstum und Rückstoß (3c33c5b):
 
 | | M1 | M2 | M3 | M4 | M5 | M6 | M7 | M8 | M9 | M10 |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Versuche | 1,0 | 1,9 | 1,3 | 1,4 | 2,2 | 2,6 | 2,9 | 2,1 | 2,0 | 2,5 |
-| Bossdauer in s | 46 | 44 | 38 | 67 | 64 | 78 | 58 | 70 | 70 | 79 |
+| Versuche | 1,0 | 1,6 | 1,3 | 1,1 | 1,8 | 2,2 | 2,2 | 3,0 | 2,2 | 2,6 |
+| Bossdauer in s | 49 | 64 | 40 | 54 | 63 | 72 | 61 | 70 | 57 | 68 |
+
+Zwölf Reihen streuen um etwa ±0,4 Versuche. Reine Flugzeit bis zum Sieg in M10: rund 41 Minuten, dazu die Werkstatt.
 
 - Narziss 75 000, Janus 120 000, Fenris 95 000, Kronos 200 000 Leben, alle mit `zeit` (Panzerung gegen sehr hohen Schaden). Vorher dauerten die
   Bosse von M7 und M8 rund 15 s, Fenris 37 s. Der Schaden der langen Kämpfe ist dafür über `bossDmg` gesenkt.
-- Nach dieser Messung stieg `dmgMul` in M8 von 11,8 auf 12,4; die Wirkung ist noch nicht gemessen.
+- Die Signaturwaffe machte Narziss zum Ausreißer (5,6 Versuche, 45 von 55 Toden beim Boss): `bossDmg` 0,6 → 0,42. In M8 sank `bossDmg` nach der Messung von 0,62 auf 0,6. M9 hat mehr Gegner.
+- Bossbeute: Die gewöhnlichen Bosswaffen tragen in M9 Stufe 8, in M10 Sonnenlanze 8 und Plasmasturm 9. Mittlerer Erlös der ganzen Bossbeute je
+  Wiederholung: 84 und 95 % der Prämie (vorher 129 und 102 %), sonst 32 bis 71 %. Über den Verkaufswert ging es nicht: Teilen ist kostenlos, aus
+  einer Stufe 9 würden sonst 32 teurer verkäufliche Stufe 4. Nachrechnen: `?m=beute`.
+- Schiffe frisch gekauft, ohne Geräte (`?m=frisch`): Nur die Aegis stand ohne Strom da, 46 % der Zeit in M7. Mit `strom: 8` sind es 0,2 %.
+- Pendellauf und Suchdrohnen allein sind um ein Viertel stärker; ihre Fusionen (`kern`) bleiben gleich.
 - Kleine Upgrades geben 2 statt 3 Punkte, fallen aber alle 3 bis 4,5 s statt alle 4 bis 6 s. Das Startschiff ist damit nach M1 zu 47 % und nach
   M2 zu 77 % voll (vorher 65 und 90 %). Münzen und Waffen-Upgrades aus demselben Takt sind im gleichen Verhältnis kleiner.
 

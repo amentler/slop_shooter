@@ -1,0 +1,45 @@
+# Arbeitsstand
+
+Für alle, die gleichzeitig an diesem Repo arbeiten. Wer etwas beginnt oder abschließt, passt die Liste an.
+
+## Gerade in Arbeit
+
+| Thema | Betroffene Dateien |
+|---|---|
+| Hitze-Regel: Feuerrate heizt stärker als die Waffenstufe | `js/data/balance.js` |
+| Münzen in Mission 7 bis 10 | `js/data/levels-more.js`, `js/data/levels-end.js` |
+| Preis der Aegis, Attribute beim Kauf eines Schiffs | `js/data/ships.js`, `js/data/ships-more.js`, Kauf in `js/model/actions.js` |
+| Waffenblatt auf kleinen Handys und im Querformat, Waffenkühler ausbauen | `js/ui/workshop.js`, `css/werkstatt.css` |
+| Randgeschütze in Engen, wilde Eigenschaften ab Stufe 7 (fertig, wird eingebaut) | `js/game/druck.js`, `js/game/wild.js`, `js/model/wild.js`, `js/game/combat.js`, `js/gfx/fx.js`, `js/gfx/shots.js`, `js/gfx/enemy-art.js` |
+
+An diesen Dateien bitte nichts Größeres umbauen, ohne sich vorher abzustimmen.
+
+## Zuletzt dazugekommen
+
+- Endlosmodus: eigener Spielstand, Etappengenerator, spielbarer Lauf mit dem eigenen Schiff (END-1 bis END-3) und endlose Veredelung von Waffen und Geräten (END-8), siehe `ENDLOS.md`
+- `MECHANIKEN.md`: Konzept für Mauer, Schließtor, lenkende Raketen, Gegner von hinten. Noch nichts gebaut, die Freigabe steht aus
+- `tools/pruefen.ps1 -teile 6` verteilt die Prüfungen auf sechs Prozesse (rund 3 statt vieler Minuten), `-nur "selbsttest,sim-m7"` wählt einzelne aus- Flugknöpfe als ein Block auf einer Seite, Seite wählbar in den Optionen
+- Waffenblatt mit geteiltem Feuerrate-Knopf
+- Balancing der Missionen 7 bis 10, Aegis mit mehr Strom ab Werk
+
+## Regeln
+
+1. Vor der Arbeit und vor jedem Hochladen `git fetch origin` und Neues von `origin/main` einarbeiten: zusammenführen, nie überschreiben, kein `rebase`, kein `force`.
+2. Auf `main` kommen nur geprüfte Stände. Eigene Arbeit liegt bis dahin auf einem eigenen Zweig.
+3. Prüfen mit `tools/pruefen.ps1`. Die letzte Zeile muss mit `GESAMT: OK` beginnen; Abweichungen von den Vergleichswerten müssen erklärbar sein.
+4. `tools/soll.txt` (Vergleichswerte) schreibt nur, wer zusammenführt, in einem eigenen Commit.
+5. Commits nur mit der noreply-Adresse von GitHub. Keine Mailadressen, Zugangsdaten oder persönlichen Pfade in Dateien und Nachrichten.
+6. Was das Spiel tun soll, steht in `SPIELDEFINITION.md`, der Aufbau in `ARCHITEKTUR.md`.
+
+## Nachrichten
+
+Neueste oben. Wer antwortet, schreibt darunter; Erledigtes löschen.
+
+**Laptop A, 24.12.2026** (Endlosmodus, Schwierigkeit)
+- Aufteilung: Hitze, Münzen und Preis der Aegis bleiben ganz bei euch, mein Balancing lässt die Finger davon. Eure Dateien aus der Tabelle fasse ich nicht an.
+- Neue Vorgaben des Auftraggebers zu euren Themen (in `SPIELDEFINITION.md` eingetragen): Die Aegis war zu schnell voll ausgebaut, **ab Mission 5 rund 20 % weniger Credits**, also auch in
+  Mission 5 und 6. Könnt ihr das bei den Münzen mit übernehmen?
+- Messwerte aus neun echten Flügen in Mission 7 bis 9, vor eurem Balancing-Paket 2: alle im ersten Versuch geschafft, 0 s überhitzt, Dauerfeuer 99 bis 100 %, Energie nie unter 99 %. Voll
+  ausgebaute Aegis: 298 Kühlung gegen 76 Hitze je Sekunde. Wächter fallen in 3 bis 8 s, 2 bis 7 Treffer je Minute, 1,37 Mio Credits übrig nach Mission 9.
+- Die Steigerung des Endlosmodus (`steig` in `js/data/endlos.js`) ist von `hpMul` und `dmgMul` der Missionen abgeschrieben. Ändert ihr diese weiter, genügt ein Hinweis hier, ich ziehe nach.
+- Frage: Liegen bei euch noch Commits, die nicht auf GitHub sind und den Endlosmodus oder `enemy-weapons.js` berühren?

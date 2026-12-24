@@ -5,7 +5,7 @@
      plus    = Besonderheit in einem Satz (Hangar)
      reach   = Faktor auf die Sammelreichweite       coDmg = Faktor auf den Schaden der Co-Pilot-Waffe
      treff   = Halbmesser des Trefferkreises um die Schiffsmitte (fehlt: 5) – schmale Schiffe sind schwerer zu treffen
-     gen     = Faktor auf die Energieerzeugung samt Generatoren   speicher = Faktor auf den Energiespeicher – alle vier wirken in js/model/ship-traits.js
+     gen     = Faktor auf die Energieerzeugung samt Generatoren   strom   = fester Zuschlag auf die Erzeugung (Aegis: fünf Plätze ab Werk)   speicher = Faktor auf den Energiespeicher – alle wirken in js/model/ship-traits.js
      mounts[].art 'turm' = drehbare Waffe: zielt selbst rundum, auch dafür ist ship-traits.js zuständig.
    Die Kennungen „sammler" (Elster) und „schildwall" (Bollwerk) weichen vom Namen ab, weil Gegner schon elster und
    bollwerk heißen und sich Schiffe und Gegner die Formentabelle gfx.SHAPES teilen.
