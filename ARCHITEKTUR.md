@@ -116,7 +116,7 @@ Reihenfolge = Ladereihenfolge in `index.html`. Eine Datei darf **beim Laden** nu
 | `js/gfx/background.js`, `terrain.js`, `render.js` | Kulisse; Gelände zeichnen; Leinwand, Ebenenfolge, Spieler, Drops, Bloom. | VFX |
 | `js/gfx/ziel.js` | Licht am getroffenen Gegner: Aufblitzen, Rand, Aussparung unter Dauerfeuer (`SP.GLANZ.ziel`); Messung `tools/groesse/ziel.html`. | VFX |
 | `js/gfx/beute.js` | Beute im Flug (Münzen, Kristalle, Upgrades, Waffen): Gold, eigene Form, ruhiger Schein; Gegenstück zum Gefahrenton in `enemy-shots.js`. Prüfung `js/tests/zeichen.js`, Bildtafel `tools/groesse/zeichen.html`. | VFX |
-| `js/gfx/welt.js`, `welt-maler.js` (1–3), `welt-maler-2.js` (4–6), `js/data/welten.js`, `tools/welten/` | Hintergrundwelten: im WebGL-Kontext der Leuchtschicht, unter allem, Bilder und Szenen, Zuordnung je Mission; Prüfbilder. | VFX |
+| `js/gfx/welt.js`, `welt-maler.js` (1–3), `welt-maler-2.js` (4–6), `welt-maler-3.js` (7, 8), `js/data/welten.js`, `tools/welten/` | Hintergrundwelten: im WebGL-Kontext der Leuchtschicht, unter allem, Bilder und Szenen, Zuordnung je Mission; Prüfbilder. | VFX |
 | `js/gfx/ship-art.js`, `js/gfx/skills.js` | Gestalt der weiteren Schiffe; Darstellung der neuen Fähigkeiten. | Schiffe |
 | `js/gfx/enemies.js` | Gegner und Bosse zeichnen; Zusatzzeichnung je Typ in `gfx.ENEMY_DRAW` (U6). | Gegner |
 | `js/game/core.js` | Missionszustand, Start/Stopp/Pause, Bildschleife, Eingabe, Zeitraffer, Testgelände-Einstellungen. | Kern |

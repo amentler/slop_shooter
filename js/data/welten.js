@@ -2,6 +2,7 @@
    einer Mission die Welt, zeigt background.js die einfache Kulisse in der Missionsfarbe.
      farben   Tiefe · Fläche · Licht · Bosskampf (ungedämpfte Grundtöne, der Helligkeitsdeckel sitzt in js/gfx/welt.js)
      weg      Reiseweg 0..1, je Etappe [von, bis] (gewählt über das Feld welt der Etappe, im Flug S.L.welt); der Stand innerhalb der Etappe folgt der Zeit
+     grenze   Ort der Dämmerungsgrenze je Etappe, solange das Spiel keine eigene zeigt (450 = ganz Tag, -50 = ganz Nacht)
      buehne   Mitte und Halbmesser der dunklen Stelle hinter dem Boss */
 (function () {
   'use strict';
@@ -18,6 +19,8 @@
     zitadelle: { name: 'Stadt der Zitadelle', farben: ['#1c040c', '#7a1030', '#c81e46', '#100206'], ruhe: 0.68, weg: [[0, 0.5], [0.5, 1]], buehne: [200, 195, 170] },
     guertel:   { name: 'Geknackter Planet', farben: ['#1a100c', '#96603f', '#a03216', '#0d0706'], weg: [[0, 0.45], [0.45, 1]], buehne: [200, 175, 120] },
     traeger:   { name: 'Im Leib', farben: ['#04200c', '#2a8a34', '#7fe07a', '#021006'], weg: [[0, 0.33], [0.33, 0.66], [0.66, 1]], buehne: [200, 190, 150] },
-    schlund:   { name: 'Das Loch', farben: ['#0a0a0e', '#d26a4a', '#ffe2d6', '#000000'], weg: [[0, 0.33], [0.33, 0.66], [0.66, 1]], buehne: [200, 190, 150] }
+    schlund:   { name: 'Das Loch', farben: ['#0a0a0e', '#d26a4a', '#ffe2d6', '#000000'], weg: [[0, 0.33], [0.33, 0.66], [0.66, 1]], buehne: [200, 190, 150] },
+    spiegelmeer: { name: 'Polarlichtsee', farben: ['#06161c', '#2f8f8a', '#8ff0d0', '#030a0e'], weg: [[0, 0.33], [0.33, 0.66], [0.66, 1]], buehne: [200, 190, 150] },
+    zwielicht: { name: 'Dämmerungsgrenze', farben: ['#1c0704', '#b8482a', '#2e5cc4', '#040a20'], weg: [[0, 0.33], [0.33, 0.66], [0.66, 1]], grenze: [450, -50, 200], buehne: [200, 190, 150] }
   };
 })();
