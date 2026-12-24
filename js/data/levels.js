@@ -20,8 +20,9 @@
      share = Anteile der Missionsprämie je Etappe (Zeile = Zahl der Etappen) · salvage = Bergung nach einer Zerstörung: Anteil
      des in dieser Etappe Eingesammelten zusätzlich, höchstens salvageMax-mal je Mission · hp = Faktor auf hpMul je Etappe ·
      bossDmg = Faktor auf dmgMul, solange der Boss lebt (Bosskämpfe dauern 45 bis 100 s)
+     hilfe = Verstärkung: ab so vielen Niederlagen in derselben Etappe +start auf Hülle und Schild, je weitere +je, höchstens max
      guardTime, guardLoss = ab so vielen Sekunden verliert der Wächter je Sekunde diesen Anteil seines Lebens */
-  SP.RUN = { share: [[1], [0.4, 0.6], [0.25, 0.25, 0.5]], salvage: [0, 0.4, 0.4], salvageMax: 3, hp: [1, 1.15, 1.3], guardTime: 60, guardLoss: 0.02 };
+  SP.RUN = { share: [[1], [0.4, 0.6], [0.25, 0.25, 0.5]], salvage: [0, 0.4, 0.4], salvageMax: 3, hp: [1, 1.15, 1.3], hilfe: { ab: 3, start: 0.15, je: 0.15, max: 0.6 }, guardTime: 60, guardLoss: 0.02 };
 
   SP.LEVELS = [
     {

@@ -244,6 +244,7 @@
 
   /* ---------- Einstellungen und Spielstand ---------- */
   A.setBloom = function (v) { SP.save.bloom = !!v; return done(); };
+  A.setHilfe = function (v) { SP.save.hilfe = !!v; return done(); };
   A.setShake = function (v) { SP.save.shake = !!v; return done(); };
   A.setVibe = function (v) { SP.save.vibe = !!v; return done(); };
   /* Grafik: 'auto' (Stufe nach Bildrate), 'hoch' oder 'spar'; anderes zählt als auto. */

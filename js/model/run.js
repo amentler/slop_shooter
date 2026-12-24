@@ -1,6 +1,6 @@
 /* Einsatz in Etappen (MISSIONEN.md 1): Aufteilung der Missionen, Wegpunkte im Spielstand, Etappenende, Bergung.
    Spielstand save.run = { live: Kennung der Mission, deren Einsatz gerade zwischen zwei Etappen steht, sonst null,
-     at: { Kennung: { st: Etappe, ab der es weitergeht (0 = erste), pz: so viele Etappenprämien sind ausgezahlt, fails: Fehlversuche } } }.
+     at: { Kennung: { st: Etappe, ab der es weitergeht (0 = erste), pz: so viele Etappenprämien sind ausgezahlt, fails: Fehlversuche, hier: davon in dieser Etappe } } }.
    live wird erst mit der ersten geschafften Etappe gesetzt: Solange es steht, ist der Händler zu (SP.shopOpen).
    Gutgeschrieben wird immer sofort und genau einmal; mitten im Flug wird kein Zwischenstand gespeichert. */
 (function () {
@@ -31,14 +31,14 @@
 
   /* ---------- Wegpunkte ---------- */
   function levelOf(id) { return SP.LEVELS.filter(function (l) { return l.id === id; })[0]; }
-  function entry(id) { const at = SP.save.run.at; return at[id] || (at[id] = { st: 0, pz: 0, fails: 0 }); }
+  function entry(id) { const at = SP.save.run.at; return at[id] || (at[id] = { st: 0, pz: 0, fails: 0, hier: 0 }); }
   SP.freshRun = function () { return { live: null, at: {} }; };
   /* Liest den Abschnitt aus fremden oder älteren Daten (fehlt er: kein Einsatz). */
   SP.normRun = function (o) {
     const r = SP.freshRun(), at = o && typeof o === 'object' && o.at, num = function (v, max) { return Math.min(max, Math.max(0, Math.floor(+v || 0))); };
     if (at && typeof at === 'object') SP.LEVELS.forEach(function (l) {
       const e = has(at, l.id) && at[l.id], n = SP.stagesOf(l).length;
-      if (e && typeof e === 'object') r.at[l.id] = { st: num(e.st, n - 1), pz: num(e.pz, n - 1), fails: num(e.fails, 999) };
+      if (e && typeof e === 'object') r.at[l.id] = { st: num(e.st, n - 1), pz: num(e.pz, n - 1), fails: num(e.fails, 999), hier: num(e.hier, 999) };
     });
     if (o && has(r.at, o.live) && r.at[o.live].st > 0) r.live = o.live;
     return r;
@@ -54,6 +54,20 @@
     if (SP.runForce !== null) return Math.min(SP.stagesOf(L).length - 1, SP.runForce);
     return has(SP.save.run.at, L.id) ? SP.save.run.at[L.id].st : 0;
   };
+  /* Verstärkung (SP.RUN.hilfe): Anteil, um den Hülle und Schild beim nächsten Versuch der Mission idx wachsen; 0 = keine.
+     Zählt die Niederlagen in der Etappe am Wegpunkt, verfällt mit der geschafften Etappe, abschaltbar (save.hilfe). */
+  SP.hilfe = function (idx) {
+    const L = SP.LEVELS[idx], e = L && has(SP.save.run.at, L.id) && SP.save.run.at[L.id], H = R.hilfe;
+    if (!e || !SP.save.hilfe || e.hier < H.ab) return 0;
+    return Math.min(H.max, Math.round((H.start + H.je * (e.hier - H.ab)) * 100) / 100);
+  };
+  SP.verstaerkt = function (st, h) { if (h) { st.hull = Math.round(st.hull * (1 + h)); st.shield = Math.round(st.shield * (1 + h)); } return st; };
+  /* Das teuerste Schiff, das der Händler verkauft, das die Kasse hergibt und das mehr kostet als das geflogene; null = keins. */
+  SP.bessereWahl = function () {
+    const s = SP.save, jetzt = SP.SHIPS[s.ship].price || 0;
+    return Object.keys(SP.SHIPS).filter(function (id) { const d = SP.SHIPS[id]; return !has(s.ships, id) && d.price > jetzt && d.price <= s.credits && !(d.unlock > SP.completedCount()); })
+      .sort(function (a, b) { return SP.SHIPS[b].price - SP.SHIPS[a].price; })[0] || null;
+  };
   /* Prämie der Etappe st; die letzte zahlt aus, was von reward noch offen ist (SP.runEnd). */
   function share(L, st) { return Math.round(L.reward * R.share[SP.stagesOf(L).length - 1][st] / SP.COINS.round) * SP.COINS.round; }
   SP.stageShare = share;
@@ -64,7 +78,7 @@
   A.stageEnd = function (r) {
     const L = SP.LEVELS[r.idx], e = entry(L.id), prize = r.st >= e.pz ? share(L, r.st) : 0;
     add(r.credits + prize);
-    e.pz = Math.max(e.pz, r.st + 1); e.st = r.st + 1; SP.save.run.live = L.id;
+    e.pz = Math.max(e.pz, r.st + 1); e.st = r.st + 1; e.hier = 0; SP.save.run.live = L.id;
     const gift = SP.partner([1, 1, 1]);   // auch in der Zwischenstation gibt es etwas zu kombinieren (wie in missionEnd)
     if (gift) SP.invAdd(gift.id, gift.lvl, 1);
     SP.commit();
@@ -82,13 +96,14 @@
       return out;
     }
     if (e.fails < R.salvageMax) out.salvage = Math.round((earned || 0) * R.salvage[n - 1] / SP.COINS.round) * SP.COINS.round;
-    e.fails++;
+    e.fails++; e.hier++;
     return out;
   };
   /* Einsatz aufgeben: beginnt wieder bei Etappe 1, der Händler ist offen. Gutgeschriebenes bleibt; ausgezahlte Etappenprämien
      gibt es bis zum Sieg nicht noch einmal. */
   A.runQuit = function (id) {
     if (!levelOf(id) || !has(SP.save.run.at, id)) return { ok: false, why: 'none' };
+    if (SP.save.run.at[id].st) SP.save.run.at[id].hier = 0;
     SP.save.run.at[id].st = 0;
     if (SP.save.run.live === id) SP.save.run.live = null;
     SP.commit();

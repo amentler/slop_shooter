@@ -187,6 +187,7 @@
      Daten. Die Zahl der Prüfungen wird mitgezählt. */
   function selftest() {
     let s = SP.save, count = 0;
+    const LOHN = SP.FIND_LOHN; SP.FIND_LOHN = 0;   // Entdeckerlohn aus, damit die Preisprüfungen glatt rechnen; geprüft wird er in js/tests/etappen.js
     const fails = [];
     const ok = function (name, cond) { count++; if (!cond) fails.push(name); };
     const n = function (k) { return SP.invCount(k); };
@@ -1032,9 +1033,9 @@
       of1.every(W_open0) && of1.filter(W_pair).length >= 5 && s.offer.join() === of1.join() && SP.offer().join() === of1.join());
     r = act.buyRecipe(of1[0]);
     const of2 = SP.offer(), W_other = SP.recipeList().filter(function (id) { return !SP.knows(id) && of2.indexOf(id) < 0; })[0];
-    ok('W Rezeptkauf: Festpreis 1 500, sofort bekannt, Angebot rückt nach', r.ok && r.cost === 1500 && SP.RECIPE_PRICE === 1500 && s.credits === 2500 && SP.knows(of1[0]) && of2.length === 10 && W_uniq(of2) && of2.indexOf(of1[0]) < 0 &&
+    ok('W Rezeptkauf: Festpreis 400, sofort bekannt, Angebot rückt nach', r.ok && r.cost === 400 && SP.RECIPE_PRICE === 400 && s.credits === 3600 && SP.knows(of1[0]) && of2.length === 10 && W_uniq(of2) && of2.indexOf(of1[0]) < 0 &&
       of1.slice(1).every(function (id) { return of2.indexOf(id) >= 0; }));
-    s.credits = 1499; was = snap();
+    s.credits = 399; was = snap();
     ok('W Rezeptkauf scheitert ohne Credits, für Bekanntes und für nicht Angebotenes', act.buyRecipe(of2[0]).why === 'credits' && snap() === was && act.buyRecipe(of1[0]).why === 'known' && act.buyRecipe(W_other).why === 'nooffer' && act.buyRecipe('strahl').why === 'none' && snap() === was);
 s.recipes = {}; s.offer = []; SP.recipeList().slice(7).forEach(function (id) { SP.learn(id); });
     const W_few = SP.offer().length; SP.recipeList().forEach(function (id) { SP.learn(id); });
@@ -1156,7 +1157,7 @@ s.recipes = {}; s.offer = []; SP.recipeList().slice(7).forEach(function (id) { S
     s.credits = 5000; s.recipes = {}; s.offer = []; SP.ui.wsTab('regal');
     const W_sh = all$('.recs [data-act="pickOffer"]'), W_first = W_sh ? document.querySelector('[data-act="buyRecipe"]').dataset.arg : '';
     tap('[data-act="buyRecipe"][data-arg="' + W_first + '"]');
-    const W_sh2 = SP.knows(W_first) && s.credits === 3500 && SP.offer().length === 10 && bench.state().shop === 'rezepte' && all$('.tile.da.sel') === 1;
+    const W_sh2 = SP.knows(W_first) && s.credits === 4600 && SP.offer().length === 10 && bench.state().shop === 'rezepte' && all$('.tile.da.sel') === 1;
     clear({ 'laser:1': 2 }); s.slots[0] = 'laser:1'; s.credits = 0; SP.ui.wsTab('verkauf');
     tap('[data-act="sellTile"][data-arg="w|laser:1"]'); const W_z1 = n('laser:1') === 2 && all$('.korb.voll') === 1; tap('[data-act="sellGo"]');
     ok('W Händler: Regal mit 10 Rezepten, Kauf rückt nach; Verkaufen über den Korb', W_sh === 10 && W_sh2 && W_z1 && n('laser:1') === 1 && s.credits === SP.sellValue('laser:1') && all$('.korb.voll') === 0);
@@ -1165,7 +1166,7 @@ s.recipes = {}; s.offer = []; SP.recipeList().slice(7).forEach(function (id) { S
     SP.resetSave();
     ok('E neuer Spielstand: Startkapital 3 000, ohne Umrechnung', SP.save.credits === 3000 && SP.START_CREDITS === 3000 && SP.save.eco === SP.ECO.v && (SP.resetSave(), SP.save.credits === 3000));
     s = SP.save;
-    (SP.selftests || []).forEach(function (t) { t({ ok: ok, near: near, tap: tap }); });   // Prüfungen aus js/tests/*
+    (SP.selftests || []).forEach(function (t) { t({ ok: ok, near: near, tap: tap, lohn: LOHN }); });   // Prüfungen aus js/tests/*
 
     SP.fx.deaths.check(ok);
     return fails.length ? 'FEHLER (' + fails.length + ' von ' + count + '): ' + fails.join(' | ') : 'OK (' + count + ' Prüfungen)';

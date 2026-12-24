@@ -83,7 +83,8 @@
   SP.ECO = { v: 1, mul: 25, min: 3000, cap: 999999999 };
   /* Rezepte beim Händler: Festpreis je Rezept (WIRTSCHAFT.md 2.3) und das Angebot: size Rezepte; buildable = so viele davon
      sollen, wenn möglich, mit dem aktuellen Besitz baubar sein; pairs = so viele Zweier-Fusionen, solange welche fehlen. */
-  SP.RECIPE_PRICE = 1500;
+  SP.RECIPE_PRICE = 400;
+  SP.FIND_LOHN = 100;   // Entdeckerlohn: einmal je selbst entdecktem Rezept der Händlerliste (gekaufte und Eigene Funde: nichts). Probieren kostet nichts, darum klein
   SP.RECIPE_OFFER = { size: 10, buildable: 6, pairs: 5 };
   /* Verkaufen: Erlös einer Waffe = SELL × Summe der Kaufpreise ihrer Basiswaffen × 2^(Stufe−1), gerundet mit roundPrice;
      ein loses Waffen-Upgrade bringt fest UP_SELL. */

@@ -103,6 +103,7 @@
     optionsBack: function () { UI.onPause(true); },
     retry: function () { A.start(lastIdx); },
     next: function () { A.start(lastIdx + 1); },
+    zumSchiff: function (id) { leave(); UI.show('hangar'); A.hgLook(id); },
     quit: function () { leave(); UI.show(lastIdx === 'test' ? 'menu' : SP.runLive() === lastIdx ? 'station' : 'kampagne'); },
     werkstatt: function () { leave(); UI.show('werkstatt'); }
   });
@@ -125,12 +126,15 @@
   UI.onMissionEnd = function (r) {
     const o = $('overlay'), more = r.win && r.idx + 1 < SP.LEVELS.length, st = SP.runStage(r.idx);
     o.className = 'on';
+    const hilfe = r.win ? 0 : SP.hilfe(r.idx), neu = r.win ? null : SP.bessereWahl();
     o.innerHTML = '<div class="box ' + (r.win ? 'win' : 'lose') + '"><h2>' + (r.win ? 'Mission erfüllt' : 'Schiff zerstört') + '</h2>' +
       '<p class="bericht">Abschüsse: ' + r.kills + '<br>Eingesammelt: ' + cr(r.earned, true) + (r.reward ? '<br>Missionsprämie: ' + cr(r.reward, true) : '') +
       (r.first ? '<br>Erstabschluss-Bonus: ' + cr(r.first, true) : '') + (r.salvage ? '<br>Bergung: ' + cr(r.salvage, true) : '') + (r.bonus || r.salvage ? '<br>Summe: ' + cr(r.earned + r.bonus + (r.salvage || 0), true) : '') +
       '<br>Kontostand: ' + cr(SP.save.credits, true) +
       (r.found && r.found.length ? '<br>Gefunden: ' + r.found.map(function (f) { return f.name + (f.pts ? ' +' + f.n + (f.n === 1 ? ' Punkt' : ' Punkte') : f.n > 1 ? ' ×' + f.n : ''); }).join(', ') : '') + '</p>' +
       '<p class="dim">' + 'Bleibt alles erhalten.' + (st ? ' Weiter ab Etappe ' + (st + 1) + '.' : '') + '</p>' +
+      (hilfe ? '<p class="ok">Verstärkung: +' + Math.round(hilfe * 100) + ' % Hülle und Schild, bis die Etappe geschafft ist.</p>' : '') +
+      (neu ? '<p class="ok">Du kannst dir ein stärkeres Schiff leisten: ' + SP.SHIPS[neu].name + ' für ' + cr(SP.SHIPS[neu].price, true) + '</p>' + btn('zumSchiff', neu, 'Schiff ansehen') : '') +
       (more ? btn('next', '', 'Nächste Mission', 'pri') : '') + btn('retry', '', r.win ? 'Erneut spielen' : st ? 'Etappe ' + (st + 1) + ' erneut' : 'Neuer Versuch', more ? '' : 'pri') +
       btn('werkstatt', '', 'Werkstatt') + btn('quit', '', 'Kampagne') + '</div>';
   };

@@ -84,6 +84,7 @@
       '<p>Leuchten</p><div class="chips">' + chip('bloom', 'an', 'an', !!s.bloom) + chip('bloom', 'aus', 'aus', !s.bloom) + '</div>' + say('Automatisch senkt Bildschärfe und Teilchenzahl nur, wenn das Bild sonst ruckelt. Sparsam schont Akku und langsame Geräte.') + '</div>' +
       '<div class="card"><h3>Treffer</h3><p>Bildwackeln</p><div class="chips">' + chip('shake', 'an', 'an', s.shake !== false) + chip('shake', 'aus', 'aus', s.shake === false) + '</div>' +
       '<p>Vibration</p><div class="chips">' + chip('vibe', 'an', 'an', s.vibe !== false) + chip('vibe', 'aus', 'aus', s.vibe === false) + '</div>' + say('Vibration gibt es nur auf Geräten und Browsern, die sie unterstützen.') + '</div>' +
+      (flug ? '' : '<div class="card"><h3>Verstärkung</h3><div class="chips">' + chip('hilfe', 'an', 'an', s.hilfe !== false) + chip('hilfe', 'aus', 'aus', s.hilfe === false) + '</div>' + say('Nach drei Niederlagen in derselben Etappe bekommt dein Schiff mehr Hülle und Schild, mit jeder weiteren noch etwas mehr. Nach der geschafften Etappe ist alles wie vorher.') + '</div>') +
       '<div class="card"><h3>Steuerung</h3><p>Waffenknöpfe im Flug</p><div class="chips">' + ['links', 'rechts'].map(function (v) { return chip('wbSide', v, v, s.wbSide === v, ' wbside'); }).join('') + '</div>' +
       say('Ein Daumen zieht das Schiff, der andere feuert. Wer mit links steuert, legt die Waffen nach rechts; der Knopf der Fähigkeit liegt gegenüber.') + '</div>';
   };
@@ -135,6 +136,7 @@
     vol: function (arg) { const p = arg.split(':'); SP.act.setVolume(p[0], +p[1]); SP.audio.setVolume(); SP.audio.play(p[0] === 'fx' ? 'pickUp' : 'click'); },
     wbSide: function (v) { SP.act.setWbSide(v); $('stage').classList.toggle('wb-rechts', SP.save.wbSide === 'rechts'); },
     bloom: function (v) { SP.act.setBloom(v ? v === 'an' : !SP.save.bloom); },
+    hilfe: function (v) { SP.act.setHilfe(v === 'an'); },
     shake: function (v) { SP.act.setShake(v === 'an'); },
     vibe: function (v) { SP.act.setVibe(v === 'an'); if (v === 'an' && navigator.vibrate) navigator.vibrate(40); },
     grafik: function (v) { SP.act.setGrafik(v); SP.gfx.quality.neu(); },

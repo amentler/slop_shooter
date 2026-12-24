@@ -102,9 +102,10 @@
     if (!c.ok) return { ok: false, why: c.why, text: c.text };
     if (!SP.combineInStock(a, b)) return { ok: false, why: 'none' };
     const fresh = c.kind === 'fusion' && !c.known;
+    if (fresh) SP.selbstEntdeckt(c.id);
     if (!c.uneven) return made(c, null, fresh, slot, a, b, function () { return c.kind === 'level' ? SP.merge(a, b) : SP.fuse(c.id, c.lvl, a, b); });
     const all = SP.mixOptions(a, b), o = all.filter(function (x) { return x.lvl === +lvl; })[0] || all[0];
-    if (!o.q.ok) { if (fresh) { SP.learn(c.id); SP.commit(); } return { ok: false, why: o.q.why, price: o.q.price, id: c.id, fresh: fresh }; }
+    if (!o.q.ok) { if (fresh) SP.commit(); return { ok: false, why: o.q.why, price: o.q.price, id: c.id, fresh: fresh }; }
     c.lvl = o.lvl;
     return made(c, o.q, fresh, slot, a, b, null);
   };
@@ -115,9 +116,9 @@
     const id = a === b ? a : SP.fusionOf(a, b), s = SP.save;
     s.used = [b, a].concat(s.used || []).filter(function (x, i, l) { return l.indexOf(x) === i; }).slice(0, 12);
     if (!id) { SP.noteTried(a, b); SP.commit(); return { ok: false, why: 'nofusion', text: 'Kombination nicht möglich' }; }
-    const fresh = a !== b && SP.learn(id);
+    const fresh = a !== b && !SP.knows(id), lohn = fresh ? SP.selbstEntdeckt(id) : 0;
     SP.commit();
-    return { ok: true, id: id, fresh: fresh };
+    return { ok: true, id: id, fresh: fresh, lohn: lohn };
   };
   /* Bauen auf der Werkbank: genau das Angebot SP.labQuote(a, b, lvl, auch), unteilbar. Antwort wie A.craft, dazu uses. */
   A.labBuild = function (a, b, lvl, auch) {
