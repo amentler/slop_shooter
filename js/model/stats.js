@@ -137,6 +137,7 @@
       w.arc = Math.max(w.arc, (Y.breit[0] + (Y.breit[1] - Y.breit[0]) * stufe) * (w.tg.gewehr ? Y.eng : 1));
       if (!w.charge) { w.folge = w.rate; w.rate = Y.takt; w.dmg *= q; w.heatShot *= q; }
       w.shown = Math.max(1, Math.min(Y.max, Math.round(w.arc * SP.flameReach(w) / Y.je)));
+      w.dicht = Math.max(1, Math.min(1.7, w.arc * SP.flameReach(w) / w.shown / (30 * w.size)));   // nur fürs Bild: so viel breiter, dass sich Nachbarzungen überlappen
     }
     if (form === 'front') w.shown = Math.min(w.count, w.fern && w.charge ? SP.SALVE.draw : SP.STOSS.wellen);
     if (w.charge) w.heatShot = Math.min(w.heatShot, SP.HEAT_LADUNG / (w.count * w.salvo));   // eine Ladung allein überhitzt nie, sonst bräche sie mitten im Schuss ab

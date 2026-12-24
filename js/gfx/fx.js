@@ -422,6 +422,8 @@
     const hell = 1 - 0.6 * (e.last || 0);   // unter Dauerfeuer weniger Licht je Treffer
     const back = Math.atan2(-b.vy, -b.vx);
     if (b.form === 'flame') {   // Feuer umspült den Gegner: ein bis zwei Flammen schlagen seitlich weg
+      if (!b.arm && t - e.umspuelt < 0.12 && t >= e.umspuelt) return;   // unter Dauerfeuer genügt eine alle 0,12 s
+      e.umspuelt = t;
       const ramp = RAMP['f' + col] || (RAMP['f' + col] = [c2, col, b.c3 || '#ff3d2e', '#5a1408']);
       for (let i = 0; i < (hell < 0.7 ? 1 : 2); i++) {
         const s = i === 1 ? fr(-0.4, 0.4) : (i ? 1 : -1) * fr(0.9, 1.5), v = fr(50, 120);

@@ -74,7 +74,7 @@
   }
   function drawZunge(c, b, col, c2, c3) {
     const k = b.life / b.max, f = 1 - k, v = Math.sqrt(b.vx * b.vx + b.vy * b.vy) || 1, ph = b.ph || 0;
-    const w = b.r * (3.8 + 9.6 * f) * (0.92 + 0.12 * Math.sin(ph + b.life * 21)), hinten = Math.min(v * 0.15 + w * 0.75, v * f * b.max + 4), L = hinten + v * 0.06 + w * 0.8;
+    const w = b.r * (b.w.dicht || 1) * (3.8 + 9.6 * f) * (0.92 + 0.12 * Math.sin(ph + b.life * 21)), hinten = Math.min(v * 0.15 + w * 0.75, v * f * b.max + 4), L = hinten + v * 0.06 + w * 0.8;
     const Z = b.w.zunge || (b.w.zunge = zungen(c2, col, c3)), heiss = Math.max(0, Math.min(1, (k - 0.42) / 0.2)), rot = Math.atan2(b.vy, b.vx) + Math.PI / 2 + 0.1 * Math.sin(ph * 3 + b.life * 13);
     const a = Math.min(1, k * 3) * Math.min(1, f * 14 + 0.35) * (1 - Math.max(0, 1 - f * 2.5) * Math.min(0.6, 0.09 * (b.w.shown - 1)));   // dicht an der Mündung liegen alle Zungen übereinander: dort blasser
     const m = hinten - L / 2, cs = Math.sin(rot), sn = -Math.cos(rot);

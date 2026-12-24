@@ -151,13 +151,13 @@
     four.forEach(function (id) { [1, 9].forEach(function (l) {
       try {
         G.setTestMods([id]); G.testLvl(l); G.start('test');
-        const D = G.dev(), S = D.S; let fired = false, prev = 0;
+        const D = G.dev(), S = D.S; const zahl = function () { return S.pb.filter(function (b) { return !b.splitter; }).length; }; let fired = false, prev = 0;
         const e = G.sys.spawnEnemy('drone', S.p.x, S.p.y - 120); e.hp = e.maxhp = 1e7;
         S.weapons[0].fireT = Math.min(S.weapons[0].fireT, 0.05);
         for (let i = 0; i < 24; i++) {
           if (S.weapons[0].ready) S.weapons[0].trig = true;
           D.update(1 / 60); if (S.pb.length || S.beams.length || S.fronts.length || (S.rails && S.rails.length)) fired = true;
-          if (!S.weapons[0].charge && S.weapons[0].form !== 'flame' && S.pb.length - prev > most) most = S.pb.length - prev; prev = S.pb.length;
+          if (!S.weapons[0].charge && S.weapons[0].form !== 'flame' && zahl() - prev > most) most = zahl() - prev; prev = zahl();
         }
         if (!fired || !(S.p.heat >= 0)) crash.push(id + ':' + l);
       } catch (err) { crash.push(id + ':' + l + ' ' + err.message); }

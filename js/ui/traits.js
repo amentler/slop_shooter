@@ -33,8 +33,10 @@
   H.wild = function (k) {
     const l = SP.wildText(k), lvl = SP.parseKey(k).lvl, Q = SP.WILD;
     if (!l.length) return '';
-    return '<p class="dim small gewinn wild"><b>' + (lvl < Q.ab ? 'Ab Stufe ' + Q.ab : lvl < Q.voll ? 'Seit Stufe ' + Q.ab + ', bis Stufe ' + Q.voll + ' stärker' : 'Stufe ' + Q.voll + ', voll entfesselt') + ':</b> ' + l.join(' · ') + '</p>';
+    const kurz = l.length > 2 ? l.slice(0, 2).concat((l.length - 2) + ' weitere') : l;
+    return '<p class="dim small gewinn wild"><b>' + (lvl < Q.ab ? 'Ab Stufe ' + Q.ab : lvl < Q.voll ? 'Seit Stufe ' + Q.ab + ', bis Stufe ' + Q.voll + ' stärker' : 'Stufe ' + Q.voll + ', voll entfesselt') + ':</b> ' + kurz.join(' · ') + '</p>';
   };
+  H.wildListe = function (k) { const l = SP.wildText(k); return l.length > 2 ? '<p class="small"><b>Ab Stufe ' + SP.WILD.ab + ':</b> ' + l.join(' · ') + '</p>' : ''; };
   /* Was die Waffe key gegenüber ihren Zutaten dazubekommen hat: „+ Durchschlag ●●", „+ mehr Schüsse" */
   H.traitNews = function (from, key) {
     const d = SP.traitDiff(from, key), n = d.schuesse, out = [];

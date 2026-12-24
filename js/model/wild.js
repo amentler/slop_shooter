@@ -8,16 +8,16 @@
     ab: 7, voll: 10, boss: 0.25,
     glieder: [1, 2, 2, 3],   // Kettenreaktion auf Stufe 7 bis 10, nie länger
     knall: 24,               // so viele Folgeexplosionen und Eisbrüche warten höchstens zugleich
-    zeigen: 4,               // so viele davon werden je Zehntelsekunde gezeichnet, die übrigen wirken nur
+    zeigen: 3,               // so viele davon werden je Zehntelsekunde gezeichnet, die übrigen wirken nur
     expl: 10, knallMin: 30,   // ab diesem Explosionsradius; die Folgeexplosion ist mindestens so groß
-    splitter: 60, kreis: 14, rueck: 36,   // höchstens so viele Splitter, Kreisende je Waffe, Rückkehrer im Bild
+    splitter: 45, kreis: 14, rueck: 36,   // höchstens so viele Splitter, Kreisende je Waffe, Rückkehrer im Bild
     text: {
       durch: 'jeder durchschlagene Gegner macht das Geschoss größer',
       expl: 'wer in der Explosion stirbt, explodiert selbst',
       kalt: 'Gefrorene zerspringen und frieren Nachbarn ein',
       streu: 'Schüsse zersplittern beim Einschlag',
-      such: 'ohne Ziel kreisen die Geschosse ums Schiff und stürzen sich dann gemeinsam auf einen Gegner',
-      pendel: 'Schüsse kehren oben um und schwingen über die ganze Breite zurück',
+      such: 'ohne Ziel kreisen Geschosse ums Schiff, dann stürzen alle auf einen Gegner',
+      pendel: 'Schüsse kehren oben um und schwingen breit zurück',
       lade: 'die Ladung zieht Gegner an, bevor sie losbricht'
     }
   };

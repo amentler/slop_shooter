@@ -24,7 +24,7 @@
     lauf(D1, 1.5, function (S) { S.pb.forEach(function (b) { if (b.r0 && b.r / b.r0 > r1) { r1 = b.r / b.r0; r0 = b.r0; } }); }); G.stop();
     ok('Z Durchschlag: das Geschoss wächst, höchstens auf das 2,6-Fache (' + r1.toFixed(2) + ')', r1 > 1.4 && r1 <= 2.6001);
 
-    const kette = function (l, setz) { const D = start([mit.expl], l), S = D.S, g = S.weapons[0]; stumm(D); const E = []; for (let i = 0; i < 8; i++) E.push(ziel(D, 40, 700 - i * 28, { hp: 1 })); S.p.x = 350; let n = 0;
+    const kette = function (l, setz) { const D = start([mit.expl], l), S = D.S, g = S.weapons[0]; stumm(D); const E = []; for (let i = 0; i < 8; i++) E.push(ziel(D, 40, 380 - i * 28, { hp: 1 })); S.p.x = 350; let n = 0;
       E[0].dead = true; sys.nachknall(g, E[0], 50, 1); lauf(D, 1.5); E.forEach(function (e, i) { if (i && e.dead) n++; }); const r = { n: n, rest: S.blasts.length }; G.stop(); return r; };
     const k7 = kette(7), k10 = kette(10);
     ok('Z Explosion: Tote explodieren weiter, auf Stufe 10 weiter als auf 7, dann ist Schluss (' + (0, mit.expl) + ': ' + k7.n + ', ' + k10.n + ')', k7.n >= 1 && k10.n > k7.n && k10.n < 7 && !k10.rest);
