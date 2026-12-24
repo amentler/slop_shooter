@@ -24,7 +24,7 @@
     ziel: [['schuetze', 0, 0.26]],
     schwarm: [['drone', 0, 0.45], ['drone', -34, 0.38], ['drone', 34, 0.38], ['drone', -68, 0.31], ['drone', 68, 0.31], ['drone', 0, 0.31], ['drone', -34, 0.24], ['drone', 34, 0.24]],
     panzer: [['panzer', 0, 0.27]],
-    schild: [['panzer', 0, 0.27, { teil: 0.8, nach: 2, rate: 0.5, pause: 3 }]],
+    schild: [['panzer', 0, 0.27, { teil: 2.5, nach: 1.5, rate: 0.6, pause: 2 }]],
     probe: [['drone', 0, 0.3], ['drone', -40, 0.2], ['drone', 40, 0.2]],   // für den kurzen Probeschuss
     nah: [['drone', 0, 0.34], ['drone', -44, 0.4], ['drone', 44, 0.4], ['drone', -24, 0.18], ['drone', 24, 0.18]]   // derselbe mit einer Stoßwelle: ein Schwarm
   };
