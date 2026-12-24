@@ -60,7 +60,7 @@
       hpMul: 1.7, dmgMul: 4, creditMul: 13.5, reward: 10800, first: 13500,
       stages: [
         { name: 'Vorwerk', guard: { type: 'bollwerk', name: 'Torwache', arm: 'ion:2', hp: 700, cr: 2700, way: 'kreuz', call: 'drone', every: 6 } },
-        { name: 'Innenhof', dmg: 0.97, von: 39, ab: 38 }
+        { name: 'Innenhof', dmg: 1.05, von: 39, ab: 38 }
       ],
       waves: [
         [1, 'schuetze', 6, 0.42, 's'], [5, 'kamikaze', 12, 0.22, 'r'], [9, 'panzer', 3, 0.75, 'v'],
@@ -110,7 +110,7 @@
       stages: [
         { name: 'Schleusentor', dmg: 1.05, guard: { type: 'schuetze', name: 'Schleusenwart', arm: 'photon:4', hp: 1150, cr: 3750, way: 'acht' } },
         { name: 'Brutkammern', von: 53, hp: 1, dmg: 0.7, guard: { type: 'brutschiff', name: 'Brutmutter', arm: 'schrot:4', hp: 1400, cr: 3750, way: 'pendel', call: 'drone', every: 3.5 } },
-        { name: 'Kern', dmg: 1.6, von: 89, ab: 74, dazu: [[2, 'querlaeufer', 4, 0.5, 'v'], [7, 'stachel', 3, 0.8, 'r'], [11, 'brutschiff', 1, 0, 0.5]] }
+        { name: 'Kern', dmg: 1.8, von: 89, ab: 74, dazu: [[2, 'querlaeufer', 4, 0.5, 'v'], [7, 'stachel', 3, 0.8, 'r'], [11, 'brutschiff', 1, 0, 0.5]] }
       ],
       terrain: [
         { kind: 'gang', t: 24, speed: 70, step: 120, color: '#a98cff',
@@ -140,7 +140,7 @@
       stages: [
         { name: 'Vorfeld', dmg: 1.2, guard: { type: 'bollwerk', name: 'Vorposten', arm: 'gauss:5', hp: 1700, cr: 6100, way: 'kreuz', call: 'kamikaze', every: 5 } },
         { name: 'Torgang', von: 45, guard: { type: 'panzer', name: 'Torbrecher', arm: 'breit:5', hp: 2000, cr: 6100, way: 'pendel', call: 'stachel', every: 6 } },
-        { name: 'Schlussansturm', dmg: 0.88, von: 85 }
+        { name: 'Schlussansturm', dmg: 1.05, von: 85 }
       ],
       terrain: [
         { kind: 'meteore', t: 6, dur: 14, every: 0.9, size: [14, 34], fest: 0.35, speed: [60, 95] },
