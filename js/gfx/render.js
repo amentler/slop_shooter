@@ -264,6 +264,9 @@
       c.font = bf;
       c.fillText(b.txt, W / 2, V.H * 0.36);
     }
+    if (b && b.zwei && gfx.leucht.schriftBereit('700 19px system-ui, sans-serif', b.zwei, 5)) {   // zweite Zeile, z. B. Verstärkung
+      c.globalAlpha = Math.min(1, b.life * 2); c.fillStyle = '#5dffb0'; c.font = '700 19px system-ui, sans-serif'; c.fillText(b.zwei, W / 2, V.H * 0.36 + 30);
+    }
     c.globalAlpha = 1;
 
     FX.drawFlash(c, cv.width, cv.height);   // Bildblitz
