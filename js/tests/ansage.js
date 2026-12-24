@@ -12,6 +12,7 @@
      Ergebnis: { n geprüfte Treffer, zu: [Beschreibung der unentrinnbaren], min: { Art: kürzeste Ansage } } */
   SP.ausweichProbe = function (o) {
     const G = SP.game, sys = G.sys, V = SP.gfx.view, W = V.W, keep = SP.rng, bild = [], treffer = [], seen = new Set(), min = {}, v0 = SP.ENEMY_SHOT_SPEED; SP.rng = saat(o.saat || 7); SP.ENEMY_SHOT_SPEED = v0 * (o.tempo || 1);
+    const pop = sys.einschlag; sys.einschlag = function () {};   // Geschosse sollen hier durchfliegen, sonst fehlen sie im Bild des Treffers
     G.start(o.auf ? o.mission : SP.LEVELS.findIndex(function (l) { return l.boss === o.id; }));
     const D = G.dev(), S = D.S, R = S.ship.treff || 5; S.queue.length = 0; S.qi = 0; S.terQ = []; S.weapons = []; S.wings = []; S.dropT = S.smallT = 1e9; S.bossSpawned = true; S.L = Object.assign({}, S.L, { druck: null });
     if (o.auf) o.auf(sys, S, D); else { S.L.boss = o.id; sys.spawnBoss(); }
@@ -92,7 +93,7 @@
       const vor = treffer.filter(function (u) { return u.bild <= w.bild && u.h.a < w.h.a && u.bild > (w.h.a - 0.2) * HZ; }).sort(function (u, z) { return z.h.a - u.h.a; });
       if (!vor.some(function (u) { return entkommt(w, u.h.a, u.h.rast); })) zu.push((o.name || o.id + ' ' + o.f) + ' (' + px + ', ' + Math.round(py) + ') ' + { k: 'Geschoss', b: 'Strahl', g: 'Rammstoß', f: 'Welle', z: 'Biss', s: 'Sturm' }[w.h.k] + (w.h.q.style ? ' ' + w.h.q.style : '') + ' bei ' + (w.bild / HZ).toFixed(1) + ' s, angesagt ' + (w.bild / HZ - w.h.a).toFixed(2) + ' s vorher');
     });
-    G.stop(); SP.rng = keep; SP.ENEMY_SHOT_SPEED = v0; return { n: treffer.length, zu: zu, min: min };
+    G.stop(); SP.rng = keep; SP.ENEMY_SHOT_SPEED = v0; sys.einschlag = pop; return { n: treffer.length, zu: zu, min: min };
   };
 
   (SP.selftests = SP.selftests || []).push(function (t) {
