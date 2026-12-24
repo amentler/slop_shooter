@@ -23,7 +23,7 @@
     ok('V Letztes Exemplar, hohe Stufe und Upgrades sind im Korb gezeichnet; genau eine Rückfrage', c1 && c2);
     s.credits -= 1; ok('V Ist der Erlös angebrochen, entfällt die Rücknahme', SP.undoKind() === ''); s.credits += 1;
     ok('V Verkauftes bleibt Zutat im Forschungslabor', SP.isPart('laser') && act.undo().ok && besitz() === w0);
-    UI.wsTab('verkauf'); const d1 = tap('[data-act="sellDup"]') && JSON.stringify(UI.verkauf.korb()) === JSON.stringify({ 'w|kanone:1': 3, 'g|wkuehler:1': 2 });
+    UI.wsTab('verkauf'); const d1 = tap('[data-act="sellDup"]') && JSON.stringify(UI.verkauf.korb()) === JSON.stringify({ 'w|kanone:1': 3, 'g|wkuehler:1': 2 }) && !all('.sellgrid [data-arg="w|kanone:1"] .t-n');
     ok('V „Doppelte Stufe 1" lässt von allem eines', d1 && !all('[data-act="sellDup"]') && !all('#sellzone .k-st.warn'));
     UI.wsTab('lager'); UI.wsTab('verkauf'); const e1 = UI.verkauf.summe().n === 0; tile('w|kanone:1'); UI.show('menu'); UI.show('werkstatt'); UI.wsTab('verkauf');
     ok('V Verlassen leert den Korb, ohne etwas zu verlieren', e1 && UI.verkauf.summe().n === 0 && besitz() === w0);

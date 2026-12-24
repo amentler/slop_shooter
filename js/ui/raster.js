@@ -86,10 +86,13 @@
   function knapp(z, weit) { return z.scrollTop + z.clientHeight + weit > z.scrollHeight; }
 
   /* ---------- Füllen ---------- */
+  let gefuellt = null;   // Bereich, der zuletzt gefüllt wurde
   R.nach = function (root) {
+    const selb = gefuellt !== null && gefuellt === root._ort;   // derselbe Bereich, nur neu eingesetzt (Handy gedreht): so lang bleiben, dass die Rollhöhe passt
+    gefuellt = root.querySelector('[data-raster]') ? root._ort : null;
     root.querySelectorAll('[data-raster]').forEach(function (g) {
       const st = ST[g.dataset.raster]; if (!st || !st.liste) return;
-      if (g._voll !== st) { g._voll = st; st.zahl = SEITE; const vorn = new Set(st.liste.slice(0, VORRAT)); st.el.forEach(function (e, id) { if (!vorn.has(id)) st.el.delete(id); }); }
+      if (g._voll !== st) { g._voll = st; if (!selb) st.zahl = SEITE; const vorn = new Set(st.liste.slice(0, Math.max(st.zahl, VORRAT))); st.el.forEach(function (e, id) { if (!vorn.has(id)) st.el.delete(id); }); }
       auffrischenAlt(st, g); ordnen(g, st, true); auffrischen(g, st, rollt(g));
     });
     still();
@@ -117,7 +120,14 @@
     const tun = function () { rollend = 0; if (!g.isConnected || g._voll !== st) return; auffrischen(g, st, e.target); if (mehr(g, st, e.target, WEIT, 3)) rollend = requestAnimationFrame(tun); };
     tun(); still();
   }, { capture: true, passive: true });
-  window.addEventListener('resize', function () { document.querySelectorAll('#panel-body [data-raster]').forEach(function (g) { if (g._voll) ordnen(g, g._voll, true); }); });
+  /* Handy gedreht: andere Spaltenzahl, aber die Kachel am oberen Rand bleibt, wo sie war */
+  function umordnen(g) {
+    const z = rollt(g), oben = z ? z.getBoundingClientRect().top : 0, e = z && z.scrollTop > 0 ? [].find.call(g.querySelectorAll('.tile'), function (x) { return x.getBoundingClientRect().bottom > oben + 8; }) : null;
+    const y = e ? e.getBoundingClientRect().top - oben : 0;
+    ordnen(g, g._voll, true);
+    if (e) for (let i = 0; i < 2; i++) z.scrollTop += e.getBoundingClientRect().top - z.getBoundingClientRect().top - y;   // zweimal: übersprungene Blöcke bekommen erst im Blick ihre Höhe
+  }
+  window.addEventListener('resize', function () { document.querySelectorAll('#panel-body [data-raster]').forEach(function (g) { if (g._voll) umordnen(g); }); });
 
   /* ---------- Leerlauf: Vorlauf unter dem Blick, noch ohne Bild; je Mal ein paar Millisekunden ---------- */
   const spaeter = window.requestIdleCallback ? function (f) { return window.requestIdleCallback(f, { timeout: 1200 }); } : function (f) { return setTimeout(f, 80); };

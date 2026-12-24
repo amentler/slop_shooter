@@ -27,9 +27,10 @@
   }
   /* Lager: ein Raster aus Waffen und Upgrades. Läuft das Kombinieren, tragen die Kacheln unten den Hinweis. */
   R.html = function () {
-    const s = SP.save, sel = UI.ws.sel(), selSlot = UI.ws.selSlot(), comb = UI.ws.comb(), keys = R.keys().filter(function (k) { return SP.freeCount(k) > 0; });   // was im aktuellen Schiff steckt, ist am Schiff zu sehen
+    const s = SP.save, comb = UI.ws.comb(), keys = R.keys().filter(function (k) { return SP.freeCount(k) > 0; });   // was im aktuellen Schiff steckt, ist am Schiff zu sehen
     return (comb ? '' : H.rawWarn()) + UI.raster.html('lager', '', keys.map(function (k) { return 'w|' + k; }).concat(Object.keys(SP.WUP).map(function (u) { return 'u|' + u; })), function (x) {
         const k = x.slice(2); if (x.charAt(0) === 'u') return up(k);
+        const sel = UI.ws.sel(), selSlot = UI.ws.selSlot();   // erst hier: die Kachel entsteht oft lange nach dem Zeichnen der Ansicht
         const p = SP.parseKey(k), d = SP.MODULES[p.id], n = SP.freeCount(k), fremd = SP.spareCount(k) < n ? SP.otherShips(k).join(', ') : '', only = comb && comb.k === k && s.inv[k] < 2, hint = comb ? only ? 'liegt auf' : R.hint(comb.k, k) : '';
         return '<button class="tile' + (sel === 'w|' + k && selSlot < 0 ? ' sel' : '') + (fremd ? ' eq' : '') + (comb ? ' shop' + (only ? ' none mh' : hint ? ' mh' : '') : '') + '" style="--tint:' + esc(d.color) + ';--l:' + p.lvl + '" data-act="selW" data-arg="' + esc(k) + '" data-drag="w|' + esc(k) + '" data-drop="w|' + esc(k) + '" title="' + esc(d.name) + (fremd ? ' – auch eingebaut in ' + esc(fremd) : '') + '">' +
           '<canvas class="wicon" data-k="' + esc(k) + '" width="96" height="96"></canvas><span class="t-lv' + (p.lvl > 1 || p.v ? '' : ' eins') + '">' + H.stufe(p) + '</span>' + (n > 1 ? '<span class="t-n">×' + n + '</span>' : '') +

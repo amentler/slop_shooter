@@ -102,7 +102,7 @@
     tmp.innerHTML = korbHtml(); const f = tmp.firstChild; z.replaceWith(f); UI.lager.icons(f);
     const st = v && f.querySelector('[data-arg="' + v + '"]'); f.querySelector('.k-l').scrollLeft = links;
     if (st) st.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-    UI.raster.frisch('verkauf', v);
+    UI.raster.frisch('verkauf', v || undefined);   // '' = alle
   }
   /* Das Bild einer Kachel fliegt zum Element z (Korb, linke Zutat der Werkbank); ohne Bewegungswunsch oder bei „Sparsam" entfällt es. */
   V.flug = function (von, z) {
