@@ -221,7 +221,11 @@ try {
   # --- Bilder, zuletzt und am Stück ---
   foreach ($c in $liste) {
     if (-not ($bilder -or $merken) -and $c[3] -ne "ansicht") { continue }
-    $r = & $shot -name ($c[0] + "-bild") -query $c[1] -size $c[2] -base $(if ($c[4]) { $c[4] } else { $base }) -out $out -profilBehalten -objekt -nurBild
+    for ($versuch = 1; $versuch -le 2; $versuch++) {   # auf einem ausgelasteten Rechner fällt eine Aufnahme gelegentlich aus: einmal wiederholen
+      $r = & $shot -name ($c[0] + "-bild") -query $c[1] -size $c[2] -base $(if ($c[4]) { $c[4] } else { $base }) -out $out -profilBehalten -objekt -nurBild
+      if (-not $r.timeout -and (Test-Path -LiteralPath $r.png)) { break }
+      if ($versuch -eq 1) { "Hinweis: Bild von $($c[0]) fehlte, zweiter Versuch." }
+    }
     $png = Join-Path $out ($c[0] + ".png"); if (Test-Path -LiteralPath $png) { Remove-Item -LiteralPath $png -Force -Confirm:$false }
     if ($r.timeout -or -not (Test-Path -LiteralPath $r.png)) { $fehler++; "FEHLER      {0,-17} kein Bild" -f $c[0] } else { Move-Item -LiteralPath $r.png -Destination $png }
   }
