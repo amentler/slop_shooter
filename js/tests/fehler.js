@@ -240,4 +240,9 @@
     S.queue.length = 0; S.p.x = S.p.tx = 200; taste('KeyA'); G.dev().update(1 / 60); window.dispatchEvent(new Event('blur')); for (let i = 0; i < 60; i++) G.dev().update(1 / 60); const d = S.p.x > 180; los('KeyA'); G.stop(); SP.ui.show('menu');
     t.ok('T gehaltene Tasten schalten nur einmal, nach Fokusverlust fliegt nichts weiter ' + [a, b, c, d].join(), a && b && c && d);
   });
+
+  T.push(function ansagetext(t) {
+    const fehl = []; SP.LEVELS.forEach(function (L, i) { SP.resetSave(); G.start(i); G.dev().update(1 / 60); if (!G.S.banner || !G.S.banner.txt) fehl.push(L.id); G.stop(); });
+    t.ok('T jede Mission zeigt zu Beginn ihre Ansage: ' + fehl.join(), !fehl.length);
+  });
 })();
