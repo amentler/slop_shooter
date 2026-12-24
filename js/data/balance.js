@@ -62,8 +62,9 @@
        weapon, weaponLvl – jede eingeschaltete Waffe und je weitere Stufe; Waffenkühler: SP.WCOOL. Ohne Gegner im Feld nur idle davon
      Ist der Speicher leer, arbeiten Antrieb, Schild, Reparatur und Waffen nur noch im Verhältnis Erzeugung/Bedarf, nie unter
      BOOST_MIN des Tempos und WEAPON_MIN der Feuerrate (die Hitze sinkt mit); die Kühlung selbst fällt nie aus.
+     ueblich = Anteil der Zeit, in dem diese Komponenten im Gefecht laufen (für SP.dauerStrom; so gewählt, dass gedrosselte Szenarien kaum noch leer laufen, BALANCE.md 18.5).
      skill = Energie je Einsatz der Schiffsfähigkeit. Rechnung für Anzeige und Auswerter: SP.energieBilanz (js/model/stats.js). */
-  SP.ENERGY = { cap: 100, gen: 10, boostBase: 1.2, shieldBase: 1.5, cool: 0.42, weapon: 0.9, weaponLvl: 0.15, idle: 0.25, BOOST_MIN: 0.55, WEAPON_MIN: 0.55, skill: 20,
+  SP.ENERGY = { cap: 100, gen: 10, boostBase: 1.2, shieldBase: 1.5, cool: 0.42, weapon: 0.9, weaponLvl: 0.15, idle: 0.25, BOOST_MIN: 0.55, WEAPON_MIN: 0.55, skill: 20, ueblich: { antrieb: 0.4, schild: 0.3, reparatur: 0.3, magnet: 0.1 },
     geraet: { boost: [8.8, 1.2], shield: [4.8, 1], repair: [4, 1], tractor: [2, 1], copilot: [2, 0.5] } };
   /* Waffenkühler: jeder Waffenplatz (auch der des Co-Piloten) hat einen eigenen Kühlplatz. Ein eingebauter Kühler
      senkt die Hitze dieser Waffe um cut, zieht aber draw Energie pro Sekunde, solange die Waffe feuert. */
@@ -182,9 +183,9 @@
   SP.HEAT = { bullet: 2.1, orb: 3.5, flame: 0.75, beam: 3.75, front: 13.75, aura: 0.5, fusion: 1, dreifach: 1 };
   SP.HEAT_STUFE = 0.035;
   /* Panzerung der Bosse gegen sehr hohen Schaden: Ein Boss nimmt je Sekunde höchstens 1/zeit seines Lebens voll (zeit je Boss in
-     world.js), buf Sekunden davon auf einmal; was darüber hinausgeht, zählt nur mit dem Anteil over. Passend ausgerüstete
+     world.js), buf Sekunden davon auf einmal; was darüber hinausgeht, zählt nur mit dem Anteil over (Wächter mit dem Feld zeit: wache). Passend ausgerüstete
      Schiffe bleiben darunter; wer viel Geld in Waffen steckt, ist schneller fertig, aber nicht in Sekunden. */
-  SP.BOSS_PANZER = { buf: 2, over: 0.3 };
+  SP.BOSS_PANZER = { buf: 2, over: 0.3, wache: 0.1 };
   /* Zustände der Gegner (js/game/states.js), Zeiten in Sekunden.
      kalt: slow = Tempo und Schussfolge, voll = Kälte bis zum Einfrieren (danach t gefroren, immun = so lange nicht wieder);
      halt: festgehalten durch Elektro. Bosse frieren nie ein; Festhalten bremst sie nur kurz (boss).

@@ -24,14 +24,15 @@
     }));
     ok('T Prämien: die Anteile ergeben zusammen genau die Missionsprämie', each(function (l, i, k) { let a = 0; for (let s = 0; s < k; s++) a += R.share[k - 1][s]; return Math.abs(a - 1) < 1e-9; }));
 
-    /* Verstärkung nach der dritten Niederlage in derselben Etappe */
-    SP.resetSave(); SP.save.unlocked = LV.length; const tot = function () { return act.missionEnd({ idx: 1, win: false, credits: 0, earned: 0 }); }, H = [], roh = SP.shipStats(SP.save.ship).hull;
+    /* Verstärkung nach der zweiten Niederlage in der Mission, ab Mission 7 nach der dritten in derselben Etappe */
+    SP.resetSave(); SP.save.unlocked = LV.length; const tot = function () { return act.missionEnd({ idx: 1, win: false, credits: 0, earned: 0 }); }, H = [], roh = SP.shipStats(SP.save.ship).hull, rohD = SP.shipStats(SP.save.ship).dmg;
     act.stageEnd({ idx: 1, st: 0, credits: 0 }); for (let i = 0; i < 8; i++) { tot(); H.push(Math.round(SP.hilfe(1) * 100)); }
-    reload(); const h1 = SP.hilfe(1); G.start(1, 1); const hull = G.S.st.hull, voll = G.S.p.hull; G.start(1, 0); const andere = G.S.st.hull; G.stop();
-    act.setHilfe(false); const aus = SP.hilfe(1); act.setHilfe(true); if (n(1) > 2) act.stageEnd({ idx: 1, st: 1, credits: 0 }); else act.missionEnd({ idx: 1, win: true, credits: 0 });
-    ok('T Verstärkung: ab der dritten Niederlage in derselben Etappe +15 bis +60 % Hülle und Schild, abschaltbar, verfällt mit der Etappe (' + H.join() + ')', H.join() === '0,0,15,30,45,60,60,60' && h1 === 0.6 && hull === Math.round(roh * 1.6) && voll === hull && andere === roh && aus === 0 && SP.hilfe(1) === 0);
+    reload(); const h1 = SP.hilfe(1); G.start(1, 1); const hull = G.S.st.hull, mehrD = G.S.st.dmg / rohD, voll = G.S.p.hull; G.start(1, 0); const andere = G.S.st.hull; G.stop();
+    act.setHilfe(false); const aus = SP.hilfe(1); act.setHilfe(true); act.missionEnd({ idx: 1, win: true, credits: 0 });
+    ok('T Verstärkung: ab der zweiten Niederlage in der Mission +35 bis +140 % Hülle, Schild und Schaden, abschaltbar, verfällt mit dem Sieg (' + H.join() + ')', H.join() === '0,35,70,105,140,140,140,140' && h1 === 1.4 && Math.abs(mehrD - 2.4) < 1e-9 && hull === Math.round(roh * 2.4) && voll === hull && andere === roh && aus === 0 && SP.hilfe(1) === 0);
     SP.save.unlocked = LV.length; SP.save.run.at[LV[6].id] = { st: 0, pz: 0, fails: 20, hier: 20 }; SP.save.run.at[LV[5].id] = { st: 0, pz: 0, fails: 20, hier: 20 };
-    ok('T Verstärkung ab Mission 7 bis +100 %', SP.hilfe(6) === 1 && SP.hilfe(5) === 0.6);
+    const sp = SP.hilfe(6) === 1 && SP.hilfe(5) === 1.4; SP.save.run.at[LV[6].id].hier = 2; const s2 = SP.hilfe(6); SP.save.run.at[LV[6].id].hier = 3;
+    ok('T Verstärkung ab Mission 7: ab der dritten Niederlage in der Etappe, bis +100 %, nur Hülle und Schild', sp && s2 === 0 && SP.hilfe(6) === 0.15 && SP.verstaerkt({ hull: 100, shield: 10, dmg: 1 }, 1, 6).dmg === 1);
     SP.resetSave(); const w0 = SP.bessereWahl(); SP.save.credits = 1e6; const w1 = SP.bessereWahl();
     ok('T Hinweis auf ein stärkeres Schiff: nur bezahlbar, freigeschaltet, nicht im Besitz und teurer als das geflogene', w0 === null && w1 && !SP.save.ships[w1] && SP.shipLock(w1) <= 0 && SP.SHIPS[w1].price > (SP.SHIPS[SP.save.ship].price || 0));
     { SP.FIND_LOHN = t.lohn; const c0 = SP.save.credits = 1000; SP.save.recipes = {}; SP.invAdd('strahl', 1, 1); SP.invAdd('gewehr', 1, 1); const r = act.research('strahl', 'gewehr');
