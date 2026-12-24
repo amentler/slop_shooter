@@ -1,4 +1,4 @@
-/* Prüfstand des Entwicklermodus: frei zusammengestellte Schiffe in jeder Mission fliegen, streng getrennt vom Spielstand.
+/* Prüfstand (Ansicht nur im Entwicklermodus) und Wegwerf-Stand der Szenarien (für alle): frei zusammengestellte Schiffe in jeder Mission fliegen, streng getrennt vom Spielstand.
    Solange er offen ist, steht in SP.save ein Wegwerf-Stand und SP.saveReadonly verbietet das Schreiben; im Speicher des Browsers
    liegt unverändert der echte Stand. Absturz, Neuladen oder Schließen mitten im Flug können deshalb nichts übertragen. Beim
    Verlassen kommt der echte Stand zurück, übernommen werden nur geänderte Einstellungen (Ton, Grafik, Steuerung).
@@ -53,7 +53,7 @@
   P.an = function () { return !!echt; };
   P.schreibt = function () { return !!echt && !ro; };   // darf der Flug in den Bericht? Nicht bei Entwicklerparametern
   P.betreten = function () {
-    if (echt || !SP.dev()) return !!echt;
+    if (echt) return true;
     if (SP.save !== SP.root) SP.act.endlosVerlassen();   // sonst käme beim Verlassen der Stand eines Laufs von null als Kampagne zurück
     echt = SP.save; ro = SP.saveReadonly; texte = [SP.refunded, SP.moved, SP.gifted]; SP.saveReadonly = true;
     P.zurueck();
@@ -75,7 +75,7 @@
     SP.EQ_KINDS.forEach(function (k) { fit[k] = c.geraete[k]; c.geraete[k].forEach(function (x) { zaehl(gear, x); }); });
     fit.wcool = c.kuehler.map(function (l) { const k = l ? SP.gearKey('wkuehler', l) : null; zaehl(gear, k); return k; });
     SP.ATTRS.forEach(function (a, i) { attrs[a.id] = c.punkte[i]; });
-    const s = { v: 4, eco: SP.ECO.v, arch: 1, fass: 1, refunded: 1, credits: 0, unlocked: SP.LEVELS.length, completed: {}, ship: c.schiff, ships: {}, gear: gear, inv: inv, slots: c.waffen, wing: c.wing, dev: true };
+    const s = { v: 4, eco: SP.ECO.v, arch: 1, fass: 1, refunded: 1, credits: 0, unlocked: SP.LEVELS.length, completed: {}, ship: c.schiff, ships: {}, gear: gear, inv: inv, slots: c.waffen, wing: c.wing, dev: echt.dev };
     SP.LEVELS.forEach(function (l) { s.completed[l.id] = true; });
     s.ships[c.schiff] = { attrs: attrs, fit: fit };
     EINSTELLUNGEN.forEach(function (k) { s[k] = alt[k]; });

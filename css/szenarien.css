@@ -13,6 +13,13 @@
 .sz-frage { margin: 6px 0 4px; font-weight: 600; } .sz-u { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .sz-e .sz-u .btn { margin: 0; min-width: 0; min-height: 52px; padding: 4px 2px; font-size: 14px; line-height: 1.15; white-space: normal; } .sz-e .sz-u .btn.on { color: #06101c; background: var(--c-main); }
 #sz-dank { min-height: 1.3em; margin: 2px 0 4px; }
+/* Eine Karte je Stufe mit ihren drei Ausrüstungen nebeneinander */
+.sz-l { margin-bottom: 8px; padding: 8px; border: 1px solid rgba(var(--c-line-rgb),.25); border-radius: 10px; background: rgba(var(--c-card-rgb),.7); } .sz-l.on { border-color: var(--c-main); } .sz .sz-l h4 { margin: 0 2px 6px; }
+.sz-v { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.sz-a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; min-height: 52px; padding: 6px 2px; font: inherit; color: var(--c-text); background: rgba(var(--c-line-rgb),.1); border: 1px solid rgba(var(--c-line-rgb),.35); border-radius: 8px; cursor: pointer; }
+.sz-a b { font-size: 15px; line-height: 1.2; color: var(--c-text-hi); } .sz-a small { font-size: 12.5px; color: var(--c-dim); } .sz-a.on { border-color: var(--c-main); background: rgba(var(--c-main-rgb),.18); }
+.sz-a i { font-style: normal; font-size: 12.5px; } .sz-a i.richtig { color: #5dff9a; } .sz-a i.leicht { color: #7fe9ff; } .sz-a i.schwer { color: #ff9f7a; }
+.sz-l .sz-b { padding: 6px 2px 0; } .sz-b .sz-n { font-size: 15px; font-weight: 700; color: var(--c-main-soft); }
 /* Schleichflug (js/ui/schleichflug.js): Rückweg aus der Werkstatt in den Flug */
 .sf-zurueck { flex: none; display: block; margin: 6px 10px 0; min-height: 44px; } .sf-zurueck[hidden] { display: none; }
 /* Bericht nach dem Flug (js/ui/flugblatt.js) */
