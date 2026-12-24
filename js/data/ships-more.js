@@ -5,7 +5,7 @@
      plus    = Besonderheit in einem Satz (Hangar)
      reach   = Faktor auf die Sammelreichweite       coDmg = Faktor auf den Schaden der Co-Pilot-Waffe
      treff   = Halbmesser des Trefferkreises um die Schiffsmitte (fehlt: 5) – schmale Schiffe sind schwerer zu treffen
-     gen     = Faktor auf die Energieerzeugung samt Generatoren – alle drei wirken in js/model/ship-traits.js
+     gen     = Faktor auf die Energieerzeugung samt Generatoren   speicher = Faktor auf den Energiespeicher – alle vier wirken in js/model/ship-traits.js
      mounts[].art 'turm' = drehbare Waffe: zielt selbst rundum, auch dafür ist ship-traits.js zuständig.
    Die Kennungen „sammler" (Elster) und „schildwall" (Bollwerk) weichen vom Namen ab, weil Gegner schon elster und
    bollwerk heißen und sich Schiffe und Gegner die Formentabelle gfx.SHAPES teilen.
@@ -63,7 +63,7 @@
     salamander: {
       name: 'Salamander', role: 'Hitzespezialist', satz: 'kühlt fast doppelt so schnell', plus: 'Für heiße Waffen im Dauerfeuer, die Flanken decken die Seiten ab',
       price: 74000, unlock: 3, color: '#ff6a2a', slots: 3, xBoost: 1, xShield: 1, xGen: 0, xArmor: 1, xCopilot: 0, xCooler: 2, xRepair: 0, xTractor: 0,
-      attrMax: 7, hull: 115, shield: 60, speed: 300, agile: 1.15, regen: 9, cool: 26, dmg: 1.2, rate: 1.25, crit: 0.05, gen: 3,
+      attrMax: 7, hull: 115, shield: 60, speed: 300, agile: 1.15, regen: 9, cool: 26, dmg: 1.2, rate: 1.25, crit: 0.05, gen: 3.2, speicher: 2,
       mounts: [{ x: -13, y: -9, dir: -8, art: 'fluegel' }, { x: 0, y: -17, dir: 0, art: 'bug', haupt: true }, { x: 13, y: -9, dir: 8, art: 'fluegel' }],
       treff: 6, duesen: [[-4, 13], [4, 13]],
       skill: skill('overcharge', 'Über\u00ADladung', 16, 'Fünf Sekunden lang entsteht keine Hitze, die Waffen kühlen sofort ab und feuern schneller.')

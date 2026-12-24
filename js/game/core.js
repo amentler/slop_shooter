@@ -142,12 +142,13 @@
   G.start = function (idx, st0, sum) {
     bank(); sys.berichtEnde('abbruch');   // Neustart aus der Pause: der alte Flug endet hier
     const test = idx === 'test';
-    const save = SP.save, stage = test ? 0 : st0 || 0, L = test ? TESTLVL : SP.stageLevel(SP.LEVELS[idx], stage), st = SP.shipStats(save.ship);
+    const save = SP.save, stage = test ? 0 : st0 || 0, L = test ? TESTLVL : SP.stageLevel(SP.LEVELS[idx], stage), hilfe = test || stage !== SP.runStage(idx) ? 0 : SP.hilfe(idx), st = SP.verstaerkt(SP.shipStats(save.ship), hilfe);
     const queue = sys.buildQueue(L);
     gfx.quality.neu();
     resize();
     S = G.S = G.makeState({ idx: idx, L: L, st: st, shipId: save.ship, test: test, queue: queue, stage: stage, stages: test ? 1 : SP.stagesOf(SP.LEVELS[idx]).length, sum: sum,
       weapons: test ? SP.loadout(testKeys(), st, testCoKey(), null, save.ship, true) : SP.shipLoadout(st) });
+    S.hilfe = hilfe;   // Verstärkung: Aufschlag auf Hülle und Schild (js/model/run.js)
     S.banner = sys.stageBanner(L, stage);
     FX.reset(S, W, V.H); gfx.vorrat.mission(S);
     SP.audio.begin(idx);

@@ -98,7 +98,7 @@
     const known = SP.pairState(S.a, S.b), r = SP.act.research(S.a, S.b);
     if (!r.ok) { SP.audio.play('error'); return; }
     if (!r.fresh) { SP.audio.play('equip'); if (!known) S.neu = r.id; return; }
-    S.neu = r.id; S.frisch.unshift(r.id);
+    S.neu = r.id; S.lohn = r.lohn; S.frisch.unshift(r.id);
     SP.audio.play('fuse', { delay: 0.1 }); SP.audio.play('pickUp', { delay: 0.75 });
     const parts = [S.a + ':1', S.b + ':1'];
     redraw();
@@ -135,7 +135,7 @@
     if (!id) return SP.pairState(S.a, S.b) === 'nix' ? { out: outBox('bad', null, 'Ergebnis'), cls: 'warn', msg: 'Kombination nicht möglich', acts: off }
       : { out: outBox('unknown', null, 'Ergebnis'), cls: '', msg: 'Was entsteht?', acts: btn('benchTry', '', 'Ausprobieren', 'pri') };
     const lvl = level(), k = SP.key(id, lvl), q = SP.labQuote(S.a, S.b, lvl, S.auch), f = H.fuell(k, -1), text = '<span class="wbars kurz">' + [['Wucht', 'wucht'], ['Tempo', 'tempo'], ['Hitze', 'hitze']].map(function (x) { return H.bar(x[0], f[x[1]], x[1]); }).join('') + '</span>' + buildText(id, lvl, q), min = S.a === S.b ? 2 : 1;
-    return { out: outBox('known', k, SP.MODULES[id].name), cls: 'bau', msg: S.neu === id ? '<span class="b-neu">' + H.peek(k) + '<span class="grow"><b class="ok">Neu entdeckt</b><br>' + text + '</span></span>' : text,
+    return { out: outBox('known', k, SP.MODULES[id].name), cls: 'bau', msg: S.neu === id ? '<span class="b-neu">' + H.peek(k) + '<span class="grow"><b class="ok">Neu entdeckt' + (S.lohn ? ' · +' + cr(S.lohn) : '') + '</b><br>' + text + '</span></span>' : text,
       acts: btn('benchLvl', '-1', '−', 'b-step', lvl <= min) + '<span class="b-plv">Stufe <b>' + lvl + '</b></span>' + btn('benchLvl', '1', '+', 'b-step', lvl >= SP.WEAPON_MAX_LVL) +
         btn('benchGo', '', q.why === 'stage' ? 'Bis Stufe ' + SP.dealerCap() : q.why === 'stock' ? 'Ausverkauft' : q.why === 'locked' ? 'Noch gesperrt' : q.why === 'closed' ? 'Händler zu' : 'Bauen' + (q.price ? ' ' + cr(q.price) : ''), 'pri', !q.ok) };
   }

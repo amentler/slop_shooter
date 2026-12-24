@@ -34,6 +34,12 @@
     if (Array.isArray(s.offer)) s.offer = s.offer.filter(function (x) { return x !== rid; });   // der Händler bietet nur Unbekanntes
     return true;
   };
+  /* Entdeckerlohn: einmal, wenn der Spieler das Rezept id selbst findet. Liefert die gutgeschriebenen Credits. */
+  SP.selbstEntdeckt = function (id) {
+    if (!SP.learn(id) || SP.isFind(id)) return 0;
+    SP.save.credits = Math.min(SP.ECO.cap, SP.save.credits + SP.FIND_LOHN);
+    return SP.FIND_LOHN;
+  };
   SP.knownRecipes = function () { return LIST.filter(SP.knows); };
   SP.knownFinds = function () { return FINDS.filter(SP.knows); };
 

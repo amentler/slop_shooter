@@ -24,6 +24,18 @@
     }));
     ok('T Prämien: die Anteile ergeben zusammen genau die Missionsprämie', each(function (l, i, k) { let a = 0; for (let s = 0; s < k; s++) a += R.share[k - 1][s]; return Math.abs(a - 1) < 1e-9; }));
 
+    /* Verstärkung nach der dritten Niederlage in derselben Etappe */
+    SP.resetSave(); SP.save.unlocked = LV.length; const tot = function () { return act.missionEnd({ idx: 1, win: false, credits: 0, earned: 0 }); }, H = [], roh = SP.shipStats(SP.save.ship).hull;
+    act.stageEnd({ idx: 1, st: 0, credits: 0 }); for (let i = 0; i < 8; i++) { tot(); H.push(Math.round(SP.hilfe(1) * 100)); }
+    reload(); const h1 = SP.hilfe(1); G.start(1, 1); const hull = G.S.st.hull, voll = G.S.p.hull; G.start(1, 0); const andere = G.S.st.hull; G.stop();
+    act.setHilfe(false); const aus = SP.hilfe(1); act.setHilfe(true); if (n(1) > 2) act.stageEnd({ idx: 1, st: 1, credits: 0 }); else act.missionEnd({ idx: 1, win: true, credits: 0 });
+    ok('T Verstärkung: ab der dritten Niederlage in derselben Etappe +15 bis +60 % Hülle und Schild, abschaltbar, verfällt mit der Etappe (' + H.join() + ')', H.join() === '0,0,15,30,45,60,60,60' && h1 === 0.6 && hull === Math.round(roh * 1.6) && voll === hull && andere === roh && aus === 0 && SP.hilfe(1) === 0);
+    SP.resetSave(); const w0 = SP.bessereWahl(); SP.save.credits = 1e6; const w1 = SP.bessereWahl();
+    ok('T Hinweis auf ein stärkeres Schiff: nur bezahlbar, freigeschaltet, nicht im Besitz und teurer als das geflogene', w0 === null && w1 && !SP.save.ships[w1] && SP.shipLock(w1) <= 0 && SP.SHIPS[w1].price > (SP.SHIPS[SP.save.ship].price || 0));
+    { SP.FIND_LOHN = t.lohn; const c0 = SP.save.credits = 1000; SP.save.recipes = {}; SP.invAdd('strahl', 1, 1); SP.invAdd('gewehr', 1, 1); const r = act.research('strahl', 'gewehr');
+      const c1 = SP.save.credits, id = r && r.id, von = id && SP.MODULES[id].from; if (von) act.research(von[0], von[1]);
+      ok('T Entdeckerlohn: einmal je selbst entdecktem Rezept, kleiner als sein Kaufpreis', r && r.ok && (r.lohn === SP.FIND_LOHN && c1 === c0 + SP.FIND_LOHN && SP.save.credits === c1 && SP.FIND_LOHN > 0 && SP.FIND_LOHN < SP.RECIPE_PRICE)); SP.FIND_LOHN = 0; }
+
     /* Gutschrift an jeder Grenze, mit Neuladen dazwischen */
     ok('T jede Etappengrenze: Credits und Prämie genau einmal, Neuladen verliert und verdoppelt nichts, am Ende steht die volle Prämie', each(function (l, i, k) {
       SP.resetSave(); const c0 = SP.save.credits;

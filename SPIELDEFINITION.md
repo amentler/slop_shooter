@@ -159,6 +159,8 @@ Gebaut für die Missionen 1 bis 6: Mission 1 hat eine Etappe, die Missionen 2 bi
 - [V] Die ersten Etappen einer Mission enden mit einem Wächter, die letzte mit dem Endboss. Der Wächter ist ein vergrößerter bekannter Gegner mit eigenem Namen, eigener Flugbahn und einer Spielerwaffe, die er immer fallen lässt; er bleibt, bis er fällt, und brennt nach 60 s von selbst aus.
 - [V] Nach einer geschafften Etappe folgt die Zwischenstation: Sie zeigt den Weg, das Gesicherte und die nächste Etappe und führt weiter, in die Werkstatt oder ins Menü. Solange der Einsatz dort steht, ist der Händler zu; auch nach dem Schließen der Seite geht es von dort weiter („Weiterspielen“ im Hauptmenü).
 - [V] Jede Etappe beginnt mit voller Hülle, vollem Schild, voller Energie, ohne Hitze, mit bereitem Skill und allen Wingmen. Dafür haben normale Gegner in der zweiten und dritten Etappe mehr Leben (Vorgabe ×1,15 und ×1,3).
+- [V] Verstärkung: Ab der dritten Niederlage in derselben Etappe hat das Schiff +15 % Hülle und Schild, je weitere Niederlage noch einmal +15 %, höchstens +60 %. Das Ergebnisfenster und der Etappenstart zeigen sie an. Sie endet mit der geschafften Etappe und lässt sich in den Optionen abschalten.
+- [V] Nach einer Niederlage weist das Ergebnisfenster auf ein stärkeres Schiff hin, wenn das Geld dafür reicht, mit Knopf zum Hangar.
 - [V] Nach einer Zerstörung beginnt man an derselben Etappe neu, und der Händler ist offen. Dazu gibt es die Bergung: 40 % des in dieser Etappe Eingesammelten zusätzlich, höchstens dreimal je Mission bis zum Sieg.
 - [V] „Von vorn“ bzw. „Mission aufgeben“ (mit Rückfrage) setzt auf Etappe 1 zurück und öffnet den Händler; ausgezahlte Etappenprämien gibt es bis zum Sieg nicht noch einmal. Auch der Flug einer anderen Mission beendet den laufenden Einsatz; der Wegpunkt bleibt.
 - [V] Mitten im Flug wird kein Zwischenstand gespeichert: Wer dort abbricht oder schließt, behält Credits und Funde und beginnt die Etappe neu.
@@ -334,7 +336,7 @@ Gebaut sind zwölf Schiffe. [V] Alle Werte sind Vorschläge. „Frei nach“ nen
 | Corsair | schweres Kanonenboot | 120 000 | – | 4 | 130 | 60 | 280 | ×1,0 | 19 | ×1,4 | ×1,0 | 7 % | Überladung (18 s) |
 | Aegis | gepanzerter Kreuzer | 450 000 | – | 5 | 170 | 90 | 230 | ×1,0 | 28 | ×1,3 | ×1,0 | 5 % | Schutzimpuls (16 s) |
 
-- [V] Besonderheiten: Die Elster sammelt 1,6-mal so weit; beim Tandem trifft die Waffe des Co-Piloten doppelt; der Dynamo erzeugt 1,6-mal so viel Energie, Vanguard (1,25-mal) und Salamander (3-mal) gleichen damit ihre fehlende Generatorfassung aus; der Drehturm des Igels zielt selbst. Schmale Schiffe haben einen kleineren Trefferkreis (4 bis 7 statt einheitlich 5).
+- [V] Besonderheiten: Die Elster sammelt 1,6-mal so weit; beim Tandem trifft die Waffe des Co-Piloten doppelt; der Dynamo erzeugt 1,6-mal so viel Energie, Vanguard (2-mal, Speicher 150) und Salamander (3,2-mal, Speicher 200) gleichen damit ihre fehlende Generatorfassung aus; der Drehturm des Igels zielt selbst. Schmale Schiffe haben einen kleineren Trefferkreis (4 bis 7 statt einheitlich 5).
 - [A] Mittlere Schiffe sind rund 30 % billiger als zuerst, damit das dritte Schiff früher kommt. Der große Sprung vom zweiten zum dritten Schiff ist gewollt.
 - [V] Das Phantom hat eine kleine Kühlerfassung: Ein Kühler wirkt dort nur zu 25 %. Damit lohnen sich der zweite und dritte Waffenplatz, Hitze bleibt aber seine Schwäche.
 - [V] Fassungen je Schiff stehen in `SCHIFFE.md`, Abschnitt 0.
@@ -458,7 +460,7 @@ Geräte liegen als Gegenstände im Lager und stecken in Fassungen am Schiff. Ein
 - [A] Schaden ist kein Attribut. Mehr Schaden gibt es nur über die Waffen.
 - [A] Wendigkeit ist ein Attribut.
 - [A] Verbesserungen an Waffen wirken immer nur auf eine Waffe; Feuerrate ist deshalb ein Waffen-Upgrade (Abschnitt 8).
-- [V] Jedes Attribut hat 10 Stufen zu je 3 Punkten. Ein Drop gibt 2 Punkte, ein Kauf eine ganze Stufe. Die Stufen kosten 500 / 900 / 1 500 / 2 500 / 4 200 / 7 000 / 12 000 / 20 000 / 35 000 / 60 000, zusammen 143 600.
+- [V] Jedes Attribut hat 10 Stufen zu je 3 Punkten. Ein Drop gibt 2 Punkte (alle 3 bis 4,5 Sekunden einer), ein Kauf eine ganze Stufe. Die Stufen kosten 500 / 900 / 1 500 / 2 500 / 4 200 / 7 000 / 12 000 / 20 000 / 35 000 / 60 000, zusammen 143 600.
 
 | Attribut | Wirkung je Stufe [V] | als Drop |
 |---|---|---|
@@ -610,7 +612,7 @@ Gebaut ist eine erste Fassung mit Rohstoffen, Trägern und Formgebern (oben). Mi
 - [A] Alle Rezepte sind nur in einem abschaltbaren Entwicklermodus sichtbar.
 - [V] Das Rezeptbuch zeigt nur Bekanntes, dazu die Zahl der gefundenen Rezepte. Eine Mustertafel mit „?"-Feldern (`CRAFTING.md`, Abschnitt 6.1) gibt es deshalb nicht.
 - [V] Bekannte Rezepte lassen sich aus dem Buch in einem Zug bauen, auch über mehrere Stufen (`WERKSTATT.md`, Abschnitt 6.2). Ausgerüstete Waffen werden dabei nicht verbraucht.
-- [V] Festpreis 1 500 je Rezept, Entdeckerlohn 500, für Meisterrezepte 1 500 (`WIRTSCHAFT.md`, Abschnitt 2.3). Weil die Waffen seither billiger wurden, prüft das Balancing diese Werte. Entworfen sind 217 Rezepte (`CRAFTING.md`, Abschnitt 3.10); Meisterrezepte führt der Händler nach Mission 5.
+- [V] Festpreis 400 für jedes Rezept. Wer ein Rezept der Händlerliste selbst findet, bekommt einmalig 100 Credits Entdeckerlohn; gekaufte Rezepte und Eigene Funde bringen nichts (`WIRTSCHAFT.md`, Abschnitt 2.3). Entworfen sind 217 Rezepte (`CRAFTING.md`, Abschnitt 3.10); Meisterrezepte führt der Händler nach Mission 5.
 - [A] Die Werkbank ist ein Forschungslabor: Zutaten sind alle Waffen, die der Spieler je besaß, und alle bekannten Rezepte, auch nie gebaute – je Waffe eine Kachel ohne Stufe, unabhängig vom Lager und dauerhaft. Vorhandenes trägt die Anzahl.
 - [A] Kombinieren kostet dort nichts, verbraucht nichts und fragt nicht nach der Stufe. [V] Zwei aufgelegte Zutaten sind sofort probiert. Geht es, ist das Rezept für immer entdeckt, der Probeschuss läuft, und das Ergebnis steht selbst als Zutat bereit. [A] Ein Tipp auf das bekannte Ergebnis legt es links auf, rechts wird frei: so forscht man damit weiter, ohne etwas zu bauen. [V] „Zurück“ holt die vorigen Kombinationen Schritt für Schritt wieder; eine von Hand gewählte Stufe gilt weiter, solange sie dort baubar ist.
 - [V] Gebaut wird danach mit einem Tipp auf wählbarer Stufe; vorgeschlagen ist die höchste, die ganz aus eigenen Zutaten entsteht. Freie eigene Waffen gehen zuerst, Fehlendes kommt zum Händlerpreis dazu, Verbrauch und Preis stehen vorher da. Eine höhere eigene Waffe wird nie für eine niedrigere Stufe verbraucht, eine ausgerüstete nur nach ausdrücklicher Wahl („Vom Schiff"). Eingebaute Upgrades bleiben erhalten. Bauen und Verkaufen bringt nie Gewinn.

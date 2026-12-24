@@ -227,7 +227,7 @@
   function refreshStats() {
     const S = G.S;
     const p = S.p, old = S.weapons;
-    S.st = SP.shipStats(S.shipId, S.test ? S.extra : null);
+    S.st = SP.verstaerkt(SP.shipStats(S.shipId, S.test ? S.extra : null), S.hilfe);
     S.weapons = S.test ? SP.loadout(sys.testKeys(), S.st, sys.testCoKey(), null, S.shipId, true) : SP.shipLoadout(S.st);
     S.weapons.forEach(function (w) {
       const o = old.filter(function (x) { return x.key === w.key && !x.aim === !w.aim; })[0];

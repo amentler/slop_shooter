@@ -72,6 +72,7 @@ die ganze Mission.
   den Wegpunkt; so bleibt „kaufen nur zwischen Missionen" wirksam.
 - Die Kampagne zeigt je Mission den Wegpunkt: Hauptknopf „Weiter ab Etappe 2", klein „Von vorn". Mehrere Missionen dürfen
   gleichzeitig einen Wegpunkt haben, aber nur ein Einsatz läuft.
+- Verstärkung (`SP.RUN.hilfe`): ab der dritten Niederlage in derselben Etappe +15 % Hülle und Schild, je weitere +15 %, höchstens +60 %; endet mit der Etappe, abschaltbar.
 - Wer eine Mission ohne Fehlversuch gewinnt, bekommt dort einen Stern. Er bringt nichts ein.
 
 ### 1.5 Speichern beim Schließen der Seite

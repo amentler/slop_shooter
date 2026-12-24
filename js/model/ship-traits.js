@@ -1,5 +1,5 @@
 /* Besonderheiten der Schiffe aus js/data/ships-more.js, als Aufsatz auf stats.js und actions.js: Sammelreichweite (reach),
-   Co-Pilot-Schaden (coDmg), Energieerzeugung (gen), drehbare Waffenplätze (art 'turm') und die Freischaltung nach
+   Co-Pilot-Schaden (coDmg), Energieerzeugung (gen) und -speicher (speicher), drehbare Waffenplätze (art 'turm') und die Freischaltung nach
    Missionen (unlock). Schiffe ohne diese Felder rechnen genau wie zuvor. */
 (function () {
   'use strict';
@@ -10,6 +10,7 @@
     if (d.reach) { st.reach *= d.reach; st.coinReach *= d.reach; }
     if (d.coDmg) st.coDmg *= d.coDmg;
     if (d.gen) st.energyGen *= d.gen;
+    if (d.speicher) st.energyCap *= d.speicher;
     return st;
   };
   SP.loadout = function (keys, st, coKey, wcool, shipId, frei) {

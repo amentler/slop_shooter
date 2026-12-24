@@ -32,9 +32,9 @@
 
   /* ---------- Bosse ---------- */
   Object.assign(SP.BOSSES, {
-    fenris: { name: 'Fenris', hp: 57000, r: 48, credits: 164000, color: '#ff7a5a', hit: { push: 1.2 },
+    fenris: { name: 'Fenris', hp: 95000, zeit: 60, r: 48, credits: 164000, color: '#ff7a5a', hit: { push: 1.2 },
       satz: 46, gasse: 96, welpe: 0.05 },
-    kronos: { name: 'Kronos', hp: 140000, r: 56, credits: 270000, color: '#5fd0c4',
+    kronos: { name: 'Kronos', hp: 200000, zeit: 64, r: 56, credits: 270000, color: '#5fd0c4',
       gasse: 100, luecke: 58, strahl: 10, halt: 1 }
   });
   A.boss.fenris = ['panzerbrecher:9', 'drachenfaecher:9'];
@@ -52,7 +52,7 @@
          Verfolger im Gang – Hetzer von beiden Seiten – Fenris, der selbst überholt. */
       id: 'treibjagd', name: 'Treibjagd', boss: 'fenris', tint: '#ffc46b', muenzrand: true,
       desc: 'Mit dem Schlüssel zum Herzwerk an Bord bist du die Beute. Die Meute kommt von hinten, und an ihrer Spitze jagt Fenris.',
-      hpMul: 10, dmgMul: 13, bossDmg: 0.36, creditMul: 260, reward: 218000, first: 273000, druck: { every: 6, boss: 7, art: ['jagd', 'flanke', 'peilung'] },
+      hpMul: 10, dmgMul: 13, bossDmg: 0.29, creditMul: 260, reward: 218000, first: 273000, druck: { every: 6, boss: 7, art: ['jagd', 'flanke', 'peilung'] },
       stages: [
         {
           name: 'Aufbruch', welt: 0, guard: { type: 'jaeger', name: 'Leithund', arm: 'drachen:8', hp: 6500, cr: 27000, way: 'acht', call: 'hetzer', every: 6 },
@@ -97,7 +97,7 @@
          Verfolger, Dämmerung, jede auf den Schlag – Kronos, der sie alle benutzt. */
       id: 'herzwerk', name: 'Herzwerk', boss: 'kronos', tint: '#5fd0c4',
       desc: 'Das Werk, das alle Flotten baut. In seinem Inneren schlägt ein Herz, und alles bewegt sich in seinem Takt.',
-      hpMul: 14, dmgMul: 18, bossDmg: 0.36, creditMul: 400, reward: 360000, first: 450000, druck: { every: 6.5, boss: 8, art: ['flanke', 'peilung', 'jagd', 'zange'] },
+      hpMul: 14, dmgMul: 18, bossDmg: 0.28, creditMul: 400, reward: 360000, first: 450000, druck: { every: 6.5, boss: 8, art: ['flanke', 'peilung', 'jagd', 'zange'] },
       stages: [
         {
           name: 'Ringwerft', welt: 0, dmg: 0.8, druck: { every: 8, boss: 8, art: ['flanke', 'peilung', 'jagd'] }, guard: { type: 'bollwerk', name: 'Türsteher', arm: 'photonenfaecher:9', hp: 11000, cr: 45000, way: 'kreuz', call: 'zahnling', every: 7 },

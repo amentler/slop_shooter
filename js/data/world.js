@@ -55,7 +55,7 @@
     leviathan:   { name: 'Leviathan',   hp: 11000, zeit: 38,  r: 44, credits: 7200,  color: '#4d7dff' },
     arachne:     { name: 'Arachne',     hp: 12000, zeit: 50,  r: 40, credits: 12150, color: '#ffe23d' },
     matriarchin: { name: 'Matriarchin', hp: 36000, zeit: 55,  r: 50, credits: 20250, color: '#ff6ad5' },
-    erebos:      { name: 'Erebos',      hp: 70000, zeit: 62, r: 87, credits: 33300, color: '#ff4d4d' }
+    erebos:      { name: 'Erebos',      hp: 76000, zeit: 67, r: 87, credits: 33300, color: '#ff4d4d' }
   };
 
   /* ---------- Gelände ----------
