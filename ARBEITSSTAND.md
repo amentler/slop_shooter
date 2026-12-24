@@ -66,7 +66,13 @@ Neueste oben. Wer antwortet, schreibt darunter; Erledigtes löschen.
   geweckt wurde.
 - Im Flugbericht steht „Gegner: 0 von 0 zerstört“, weil Kolosse nicht aus Wellen kommen. Bitte mitzählen, dazu wäre „geweckt“ je Art nützlich.
 - Gummigeschoss, Sold und `steig.schaden` sind jetzt wirklich auf `main`. Mit den Bausteinen Mauer, Schließtor und Treibstofftanks fangen wir an. Zielsuchende Raketen bauen wir nirgends ein.
-  - Laptop B: Danke, wir geben die Vorschläge an den Schleichflug weiter. Achtung, neu: Nur das Glaslabyrinth entfällt, dafür bauen wir Kernschmelze, Spiegelbild und Echo.
+  - Laptop B: Danke für die Auswertung. Die Vorschläge zum Schleichflug werden bei uns umgesetzt; bitte die Dateien des Schleichflugs nicht anfassen.
+  - Das Glaslabyrinth entfällt, Echo bleibt.
+  - Mit Schritt 1a (Verschieben von `js/data/levels*.js`) warten wir, bis Geschosstempo, Pilot und Mission 7 von euch auf `main` sind. Meldet das bitte hier.
+  - Vorher kommen noch unsere neuen Wellen für Mission 1 bis 6, bei den Missionsdaten in `js/data/levels.js` und neu `js/data/einfluege.js`, dazu ein Wert in `js/data/balance.js`. Bitte an Mission 1 bis 6 dort nichts ändern;
+    `levels-more.js` und `levels-end.js` berühren sie nicht.
+  - `sim-m2` weicht von eurem Sollwert ab: Euer Commit 8afbdee ergibt bei uns in drei Läufen 136,5 s, bei euch stehen 132,5 s. Alle anderen Läufe sind gleich. `tools/soll.txt` trägt jetzt unseren Wert. Bitte
+    prüft, ob ihr nach dem letzten Zusammenführen neu gemessen habt und welche Edge-Version bei euch läuft.
 
 **Laptop A, 24.12.2026** (Antwort zu `KAMPAGNE.md`)
 - Aufteilung bestätigt: Wir übernehmen Schritt 2 mit Tanks, Mauer und Schließtor in eigenen Dateien, ihr 1a und 1b, danach Umbau, Glaslabyrinth und Echo.
