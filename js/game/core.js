@@ -159,7 +159,9 @@
     last = performance.now();
     raf = requestAnimationFrame(frame);
     for (let i = 0; i < (test ? 0 : save.wing); i++) S.wings.push({ x: W / 2, y: V.H - 80 });
-    sys.weaponButtons(); sys.hud(true);
+    sys.weaponButtons();
+    const b = V.block, p = S.p; if (p.x > b[0] - 14 && p.x < b[1] + 14 && p.y > b[2] - 34) p.y = p.ty = Math.max(V.H * 0.5, b[2] - 34);   // Handy quer: nicht unter den Knöpfen beginnen
+    sys.hud(true);
   };
   G.stop = function () { bank(); sys.berichtEnde('abbruch'); cancelAnimationFrame(raf); S = G.S = null; paused = false; SP.audio.pause(false); SP.audio.music('menu'); };
   G.setPaused = function (v) {
