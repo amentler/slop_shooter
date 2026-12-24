@@ -19,7 +19,7 @@
      guard = Wächter am Ende der Etappe { type, name, arm, hp, zeit (Panzerung, SP.BOSS_PANZER), cr, way, call, every }; die letzte Etappe endet mit dem Boss.
      share = Anteile der Missionsprämie je Etappe (Zeile = Zahl der Etappen) · salvage = Bergung nach einer Zerstörung: Anteil
      des in dieser Etappe Eingesammelten zusätzlich, höchstens salvageMax-mal je Mission · hp = Faktor auf hpMul je Etappe ·
-     bossDmg = Faktor auf dmgMul, solange der Boss lebt (Bosskämpfe dauern 45 bis 100 s)
+     bossDmg = Faktor auf dmgMul, solange der Boss lebt (Bosskämpfe dauern 45 bis 100 s); bossEndlos = derselbe Faktor im Endlosmodus, wo er abweicht
      hilfe = Verstärkung: ab der Niederlage von +start auf Hülle und Schild, je weitere +je, höchstens max; schaden = Anteil davon auch auf den Schaden; mission = zählt alle Niederlagen
      der Mission (sonst nur die in derselben Etappe). Ab Mission spaet.ab (gezählt ab 0) gelten stattdessen die Werte in spaet
      guardTime, guardLoss = ab so vielen Sekunden verliert der Wächter je Sekunde diesen Anteil seines Lebens */
@@ -29,7 +29,7 @@
     {
       id: 'truemmer', name: 'Trümmerfeld', boss: 'goliath', tint: '#2a6cff',
       desc: 'Wrackteile einer alten Flotte. Der schwere Kreuzer Goliath bewacht den Durchgang.',
-      hpMul: 1, dmgMul: 1.3, bossDmg: 0.6, creditMul: 18.2, reward: 4000, first: 5000,
+      hpMul: 1, dmgMul: 1.3, bossDmg: 1.2, bossEndlos: 0.5, creditMul: 18.2, reward: 4000, first: 5000,
       waves: [
         [1, 'drone', 6, 0.4, 0.3], [5, 'drone', 6, 0.4, 0.7], [9, 'jaeger', 4, 0.7, 's'],
         [14, 'drone', 9, 0.28, 'r'], [18, 'jaeger', 5, 0.6, 'z'], [24, 'schuetze', 2, 1.4, 'v'],

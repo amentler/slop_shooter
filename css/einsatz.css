@@ -1,0 +1,4 @@
+/* Sondereinsätze (js/ui/einsatz.js): Flugzeug und Waffen vor dem Start */
+.ez-b { text-align: center; } .ez-f { width: 120px; height: 100px; } .ez-b p { font-size: 14px; }
+.ez-w { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 4px; margin: 10px 0; }
+.ez-w span { width: 31%; font-size: 12.5px; line-height: 1.2; color: var(--c-text-hi); overflow-wrap: anywhere; } .ez-w canvas { display: block; width: 48px; height: 48px; margin: 0 auto 2px; }

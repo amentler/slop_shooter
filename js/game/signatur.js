@@ -102,7 +102,7 @@
     if (g.ph !== e.phase) { g.ph = e.phase; g.t = C.erst * 0.7; g.q.length = g.z.length = 0; g.los = 0; m.k = 0; }   // Phasenwechsel räumt das Feld
     for (let i = 0; i < g.z.length; i++) {
       const z = g.z[i];
-      if ((z.t -= dt) > 0 && !z.b.dead && z.b.y < V.H * 0.7) continue;   // spätestens über dem Schiff, sonst flöge es ungezündet hinaus
+      if ((z.t -= dt) > 0 && !z.b.dead && z.b.y < Math.min(V.H * 0.7, V.H - V.bot - 175)) continue;   // spätestens über dem Schiff, sonst flöge es ungezündet hinaus; auf niedrigen Feldern so hoch, dass man aus der Ecke noch wegkommt
       g.z.splice(i--, 1);
       if (!z.b.dead && z.b.y > 20) { z.b.dead = true; z.f(z.b.x, z.b.y, z.i); }
     }

@@ -15,8 +15,8 @@
   SP.ATTRS = [
     { id: 'hull',   name: 'Hülle',              per: 0.08, unit: '+8 % Hüllenpunkte' },
     { id: 'shield', name: 'Schild',             per: 0.08, unit: '+8 % Schildpunkte' },
-    { id: 'speed',  name: 'Geschwindigkeit',    per: 0.04, unit: '+4 % Tempo' },
-    { id: 'agile',  name: 'Wendigkeit',         per: 0.15, unit: '+15 % Wendigkeit', note: 'das Schiff beschleunigt und bremst schneller' },
+    { id: 'speed',  name: 'Geschwindigkeit',    per: 0.04, unit: 'bis +4 % Tempo' },
+    { id: 'agile',  name: 'Wendigkeit',         per: 0.15, unit: 'bis +15 % Wendigkeit', note: 'das Schiff beschleunigt und bremst schneller' },
     { id: 'regen', name: 'Schildregeneration', per: 0.10, unit: '+10 % Regeneration' },
     { id: 'cd',     name: 'Skill-Abklingzeit',  per: 0.04, unit: '−4 % Abklingzeit' },
     { id: 'cool',   name: 'Kühlung',            per: 0.10, unit: '+10 % Wärmeabfuhr' },
@@ -25,6 +25,12 @@
   /* Wendigkeit teilt die Beschleunigungs- und Bremszeit des Schiffs (Tasten und Ziehen): Faktor = (Grundwert + Manöverdüse) ×
      (1 + Attribut), höchstens AGILE_MAX. Das Schiff nähert sich seiner Sollgeschwindigkeit nur an, es schießt nie darüber hinaus. */
   SP.AGILE_MAX = 4;
+  /* Tempo und Wendigkeit wachsen immer flacher: Aus dem Zuwachs r von Geräten und Attribut zusammen (0,5 = + 50 %) wird r × m / (m + r).
+     Die ersten Stufen bleiben fast voll erhalten, mehr als + m erreicht kein Schiff (BALANCE.md 19). 0 = ohne Abflachung. */
+  SP.FLACH = { speed: 0.85, agile: 1.8 };
+  /* Ziehen mit dem Finger: Das Schiff fliegt höchstens so viel Mal sein Tempo (Tasten: 1,4). Kleine Wege, bis rund 50 Einheiten, erreichen diese Grenze nie und
+     bleiben gleich direkt; nur weite, schnelle Sprünge dauern bei kleinerem Wert länger. Hier nachstellen, wenn sich das Schiff zu schnell oder zu träge anfühlt. */
+  SP.ZIEHEN = 2.5;
   SP.attrCost = function (lvl) { return [500, 900, 1500, 2500, 4200, 7000, 12000, 20000, 35000, 60000][lvl]; };   // 500 × 1,7^Stufe, gerundet (WIRTSCHAFT.md 2.5)
   /* Rundung berechneter Preise: unter 10 000 auf 100, unter 100 000 auf 1 000, unter 1 Mio auf 5 000, darüber auf 50 000. */
   SP.roundPrice = function (n) { const s = n < 1e4 ? 100 : n < 1e5 ? 1000 : n < 1e6 ? 5000 : 50000; return Math.round(n / s + 1e-9) * s; };
@@ -115,6 +121,9 @@
   /* Tempofaktor für die Bewegung aller normalen Gegner (jede Bewegungsart, auch Seitwärts- und Sturzflug). Gilt nicht für
      Bosse, Gegnergeschosse und Gelände (Meteoriten, Geschütze); Schussfolgen und Zündzeiten bleiben unverändert. */
   SP.ENEMY_SPEED = 1.485;
+  /* Schaden des Spielers an normalen Gegnern, Faktor je Mission: gleicht mehr Gegner aus, ohne dass Bosse und Wächter schneller fallen. Gilt für alle
+     Waffen gleich, Feuerrate und Hitze bleiben. Im Endlosmodus und im Testgelände 1. */
+  SP.SCHADEN_NORMAL = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1];
   /* Gegnerzahl je Welle gegenüber den Wellen in levels.js (creditMul gleicht die Erträge aus) */
   SP.ENEMY_MORE = 1.1;
   /* Tempofaktor für jedes Gegnergeschoss (Gegner, Geschütze, Minen, Bosse); wirkt an einer Stelle, in sys.eShot. Schussfolgen,

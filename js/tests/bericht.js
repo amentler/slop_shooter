@@ -52,7 +52,7 @@
     for (let i = 0; i < 60; i++) B.neu(Object.assign({}, v, { t: i }));
     const n1 = B.alle(); const klein = n1.length <= B.MAX && n1[n1.length - 1].t === 59 && SP.exportText().length < B.ZEICHEN + 4000;
     B.neu({ fuell: new Array(B.ZEICHEN).join('x') }); const n2 = B.alle().length;
-    ok('R Bericht bleibt klein: höchstens ' + B.MAX + ' Versuche und ' + B.ZEICHEN + ' Zeichen, die ältesten fallen weg', klein && n1.length > 25 && n2 === 1);
+    ok('R Bericht bleibt klein: höchstens ' + B.MAX + ' Versuche und ' + B.ZEICHEN + ' Zeichen, die ältesten fallen weg', klein && n1.length > 15 && n2 === 1);
     const kaputt = ['{nix', '42', 'null', '[1,null,"x",[2]]'].every(function (x) { B.roh(x); return B.alle().length === 0 && JSON.parse(SP.exportText()).bericht.versuche.length === 0; });
     B.neu(v); ok('R unlesbarer Bericht zählt als leer und wird beim nächsten Flug ersetzt, der Spielstand bleibt', kaputt && B.alle().length === 1 && SP.exportSave() === vor);
     SP.act.resetSave(); ok('R Spielstand löschen löscht auch den Bericht', B.alle().length === 0 && localStorage.getItem(B.KEY) === real);

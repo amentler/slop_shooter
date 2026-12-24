@@ -55,7 +55,7 @@ Die Kürzel W1 bis W6 kommen in drei Dateien vor. Deshalb wird immer die Datei m
 - [V] Eigene Canvas-2D-Engine. Falls die Leistung auf Handys nicht reicht, wird das Zeichnen auf WebGL (z. B. PixiJS) umgestellt.
 - [V] Kein Build-Schritt. Das Spiel läuft vom Server und direkt aus der Datei (`file://`).
 - [V] Lokaler Webserver `serve.ps1` (reines PowerShell), weil weder Node.js noch Python installiert sind.
-- [A] Spielstand im Browser (`localStorage`), automatisch gespeichert; zusätzlich Export und Import als Text oder Datei für den Gerätewechsel. Beide Fassungen enthalten zusätzlich die letzten Versuche (höchstens 40 und 20 000 Zeichen), damit wir das Austarieren am echten Spiel prüfen können.
+- [A] Spielstand im Browser (`localStorage`), automatisch gespeichert; zusätzlich Export und Import als Text oder Datei für den Gerätewechsel. Beide Fassungen enthalten zusätzlich die letzten Versuche (höchstens 20 und 60 000 Zeichen), damit wir das Austarieren am echten Spiel prüfen können.
 - [V] Das Spiel schreibt jeden Versuch still mit: Mission, Etappe, Ausgang, Dauer, Schiff und Ausrüstung, Treffer mit Verursachern, Überhitzung, Energie, Bosskampf, Geld. Nur örtlich, getrennt vom Spielstand, ohne Uhrzeit und Angaben zur Person; gesendet wird nichts.
 - [V] Spielstände älterer Fassungen werden beim Laden und beim Import umgerechnet. Der Speicherort aus der Zeit vor der Umbenennung wird weiter gelesen.
 - [V] Ein unlesbarer Spielstand wird aufgehoben, bevor ein neuer entsteht; das Menü „Optionen" weist darauf hin.
@@ -111,6 +111,7 @@ Das Aussehen der Waffen steht in Abschnitt 8.
 - [V] Knöpfe im Flug lösen beim Aufsetzen aus, genau einmal je Berührung, und leuchten dabei auf. Das Auslösen einer aufgeladenen Waffe vibriert kurz, wo das Gerät es kann.
 - [A] Alle Knöpfe im Flug (Waffen, Co-Pilot, Skill) liegen zusammen als ein bündiger Block in einer unteren Ecke, üblich links; die andere Hand steuert. Unter Optionen, auch in der Pause, tauscht „Ich steuere mit: rechts / links“ die Seite. Keine Einstellung teilt den Block. [V] Der Skill ist der größte Knopf und sitzt in der Ecke. Bis vier Knöpfe stehen in einer Reihe, mehr in zwei; die Zahlen laufen immer von links nach rechts. Fliegt das Schiff darunter, wird der Block durchsichtiger. Fundmeldungen stehen über dem Block. Bestehende Spielstände beginnen einmalig mit „rechts“, danach gilt die eigene Wahl.
 - [A] Flugverhalten leicht träge, „minimal wie ein echtes Flugzeug": leichte Beschleunigung, leichtes Abbremsen, dezente Schräglage in der Kurve.
+- [V] Beim Ziehen fliegt das Schiff höchstens 2,5-mal so schnell wie sein Tempo (`SP.ZIEHEN`). Kleine Bewegungen folgen dem Finger unverändert direkt, nur weite, schnelle Sprünge dauern etwas länger.
 - [A] Kein Gummiband: Beim Abbremsen wird das Schiff nie zurückgezogen. Es rollt aus und bleibt stehen, wo es zum Stillstand kommt.
 - [V] Tasten: Leertaste = Skill, 1–5 = Waffenknöpfe von links nach rechts, 6 = Waffe des Co-Piloten, P oder Esc = Pause.
 
@@ -130,6 +131,7 @@ Das Aussehen der Waffen steht in Abschnitt 8.
 ## 4. Kampagne und Gegner
 
 - [A] Die Kampagne hat zehn Missionen mit steigender Schwierigkeit. Sie werden der Reihe nach freigeschaltet und sind wiederholbar.
+- [A] Umbau der Kampagne, 24.12.2026: „Es muss auch nicht bei insgesamt 10 Missionen bleiben, aber es sollte schon so sein, dass die Missionen sich ernsthaft auch voneinander unterscheiden. Dass es nicht nur darum geht, dass jede Mission nochmal bombastischer wird. Ich glaube, da reichen 5 oder sagen wir mal 7 Stufen auch aus. Und der Rest der Missionen sollte dann andere coole Konzepte haben, die das Ganze nochmal interessanter machen. Also 10 Level reichen. Und dann eben 6 Missionen, die cool sind, weil man da immer bombastischere Waffen bekommt und weiter aufrüsten kann und so. Und eben dann ein paar mit coolen Konzepten. Aber auch diese 6, wo man immer bombastischere Waffen bekommt, sollten schon auch so sein, dass es da coole neue Spielmechaniken gibt. Wie zum Beispiel das Tor, das, was man zerschießen muss, ein enger Gang oder vielleicht auch ein Labyrinth.“ [V] Entwurf mit Reihenfolge, Spielständen und Bauplan: `KAMPAGNE.md`.
 - [A] Die Kampagne passt am Handy auf eine Seite, ohne zu rollen. [V] Zehn Tafeln mit Nummer, Name und Bild der Welt, dazu nach dem Ende eine für den Rückblick. Zeichen: Haken = geschafft, Schloss = gesperrt, Balken = Etappen eines laufenden Einsatzes, Waffe = Bosswaffe erbeutet. Ein Tipp zeigt im Blatt daneben oder darunter Beschreibung, Boss, Prämie, Etappen und den Startknopf. Gewählt ist beim Öffnen der laufende Einsatz, sonst die nächste offene Mission. Im Blatt stehen auch eine wartende Verstärkung und ein bezahlbares stärkeres Schiff.
 - Gebaut sind alle zehn Missionen: Trümmerfeld, Ionen-Nebel und Zitadelle sind [A], Minengürtel, Schwarmträger, Schlund, Spiegelmeer, Zwielicht, Treibjagd und Herzwerk hat das Leveldesign ergänzt [V].
 - [V] Mission 7 Spiegelmeer: Spiegelplatten und die Wände der Spiegelgasse werfen Geschosse beider Seiten genau einmal zurück; abgeprallte Gegnergeschosse sind langsamer, hell umrandet und fliegen nie nach oben. Neuer Gegner Ebenbild (fliegt spiegelbildlich zum Schiff). Boss Narziss mit Photonenfächer und Prismen-Railgun.
@@ -180,7 +182,7 @@ Gebaut für die Missionen 1 bis 6: Mission 1 hat eine Etappe, die Missionen 2 bi
 
 | Nr. | Mission | Boss | Leben | Schaden | Credit-Faktor | Prämie je Sieg | Erstbonus | Gelände |
 |---|---|---|---|---|---|---|---|---|
-| 1 | Trümmerfeld | Goliath | ×1,0 | ×1,05 | ×18,2 | 4 000 | 5 000 | keines |
+| 1 | Trümmerfeld | Goliath | ×1,0 | ×1,3 | ×18,2 | 4 000 | 5 000 | keines |
 | 2 | Ionen-Nebel | Hydra | ×1,4 | ×3,7 | ×14,5 | 6 600 | 8 300 | keines |
 | 3 | Zitadelle | Leviathan | ×1,7 | ×3,1 | ×13 | 10 800 | 13 500 | keines |
 | 4 | Minengürtel | Arachne | ×3,0 | ×3,6 | ×34,5 | 18 000 | 22 500 | zwei Meteoritenfelder, zwei Waffenplattformen |
@@ -284,12 +286,12 @@ Zwischengegner sind nicht gebaut.
 
 | Boss | Mission | Leben | Credits | Ablauf |
 |---|---|---|---|---|
-| Goliath | 1 | 900 | 2 700 | [A] schwerer Kreuzer mit Streufeuer; [V] drei Phasen; zwei Drehtürme, Breitseite mit angezeigter Lücke, Kanone im Bug |
-| Hydra | 2 | 1 900 | 4 500 | [A] schneller Kommandant mit Zielprojektilen; [V] drei Köpfe mit eigenen Waffen und Biss auf markierter Bahn; je Phase platzt ein Kopf |
-| Leviathan | 3 | 3 400 | 7 200 | [A] mehrphasig, Sperrfeuer; [V] gegliederter Wal, dessen Leib den Raum versperrt; Sonarringe mit Lücke und Maulstrahl |
-| Arachne | 4 | 4 800 | 12 150 | [V] huschende Spinne; spannt heiße Fäden zwischen zerstörbaren Knoten, zielt mit dem Scharfschützengewehr |
-| Matriarchin | 5 | 5 400 | 20 250 | [V] Blütenkelch, geschlossen unverwundbar; verliert je Phase zwei Blätter und kann in Phase 3 nicht mehr schließen |
-| Erebos | 6 | 9 000 | 33 300 | [V] Kern in drei drehenden Ringen; vier Phasen mit angekündigten Lanzen durch die Ringlücken, Spiralen, Geschosswänden und Nova |
+| Goliath | 1 | 4 700 | 2 700 | [A] schwerer Kreuzer mit Streufeuer; [V] drei Phasen; zwei Drehtürme, die mit Vorhalt zielen, Breitseite mit angezeigter Lücke, Kanone im Bug. Mit passender Ausrüstung kostet er rund 60 % von Hülle und Schild |
+| Hydra | 2 | 6 800 | 4 500 | [A] schneller Kommandant mit Zielprojektilen; [V] drei Köpfe mit eigenen Waffen und Biss auf markierter Bahn; je Phase platzt ein Kopf |
+| Leviathan | 3 | 11 000 | 7 200 | [A] mehrphasig, Sperrfeuer; [V] gegliederter Wal, dessen Leib den Raum versperrt; Sonarringe mit Lücke und Maulstrahl |
+| Arachne | 4 | 12 000 | 12 150 | [V] huschende Spinne; spannt heiße Fäden zwischen zerstörbaren Knoten, zielt mit dem Scharfschützengewehr |
+| Matriarchin | 5 | 29 000 | 20 250 | [V] Blütenkelch, geschlossen unverwundbar; verliert je Phase zwei Blätter und kann in Phase 3 nicht mehr schließen |
+| Erebos | 6 | 41 600 | 33 300 | [V] Kern in drei drehenden Ringen; vier Phasen mit angekündigten Lanzen durch die Ringlücken, Spiralen, Geschosswänden und Nova. [A] Er hat einen Schild. [V] Eine Korona steht zu Beginn und kehrt zu Beginn der Phasen 2 und 4 zurück, nie von selbst. Bricht sie, ist er 5 s angeschlagen: Er nimmt 40 % mehr Schaden und beginnt 1,2 s lang keinen neuen Angriff. Dafür hat er 20 % weniger Leben, der Kampf dauert mit normalen Waffen gleich lang, mit Laser und Railgun kürzer. Bis die Mission geschafft ist, erscheint einmal je Sitzung der Hinweis „Schild: Laser brechen ihn, Railguns durchdringen ihn“ |
 
 ### Gelände
 
@@ -337,17 +339,17 @@ Gebaut sind zwölf Schiffe. [V] Alle Werte sind Vorschläge. „Frei nach“ nen
 
 | Schiff | Rolle | Preis | Frei nach | Waffenplätze | Hülle | Schild | Tempo | Wendigkeit | Kühlung | Schaden | Feuerrate | Krit | Skill (Abklingzeit) |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Vanguard | kleiner, wendiger Jäger | Start | – | 2 | 70 | 50 | 320 | ×1,3 | 14 | ×1,0 | ×1,0 | 5 % | keiner |
-| Stilett | Scharfschütze | 12 000 | – | 1 | 65 | 50 | 370 | ×1,25 | 12 | ×2,0 | ×1,1 | 10 % | Zielerfassung (16 s) |
-| Elster | Sammler | 20 000 | – | 2 | 80 | 60 | 340 | ×1,25 | 15 | ×1,2 | ×1,05 | 5 % | Magnetpuls (20 s) |
-| Igel | kleiner Panzer | 24 000 | – | 2 | 105 | 40 | 255 | ×1,0 | 16 | ×1,1 | ×1,0 | 5 % | Schutzimpuls (18 s) |
-| Phantom | schneller Abfangjäger | 25 000 | – | 3 (1 hinten) | 100 | 75 | 390 | ×1,15 | 17 | ×1,35 | ×1,25 | 12 % | Phasenmodus (12 s) |
-| Falke | Krit-Jäger | 56 000 | 3 | 3 | 105 | 65 | 365 | ×1,2 | 14 | ×1,35 | ×1,1 | 25 % | Zielerfassung (16 s) |
-| Tandem | Zweisitzer | 66 000 | 3 | 2 | 105 | 65 | 325 | ×1,2 | 17 | ×1,3 | ×1,05 | 6 % | Doppelschlag (14 s) |
-| Salamander | Hitzespezialist | 74 000 | 3 | 3 | 115 | 60 | 300 | ×1,15 | 26 | ×1,2 | ×1,25 | 5 % | Überladung (16 s) |
-| Dynamo | Kraftwerk | 88 000 | 3 | 3 | 100 | 65 | 325 | ×1,2 | 16 | ×1,35 | ×1,1 | 6 % | Entladung (12 s) |
-| Bollwerk | Schildschiff | 98 000 | 3 | 3 | 80 | 140 | 280 | ×1,05 | 18 | ×1,35 | ×1,1 | 5 % | Schutzimpuls (14 s) |
-| Corsair | schweres Kanonenboot | 120 000 | – | 4 | 130 | 60 | 280 | ×1,0 | 19 | ×1,4 | ×1,0 | 7 % | Überladung (18 s) |
+| Vanguard | kleiner, wendiger Jäger | Start | – | 2 | 70 | 50 | 295 | ×1,3 | 15 | ×1,0 | ×1,0 | 5 % | keiner |
+| Stilett | Scharfschütze | 12 000 | – | 1 | 65 | 50 | 340 | ×1,25 | 12 | ×2,0 | ×1,1 | 10 % | Zielerfassung (16 s) |
+| Elster | Sammler | 20 000 | – | 2 | 80 | 60 | 315 | ×1,25 | 15 | ×1,2 | ×1,05 | 5 % | Magnetpuls (20 s) |
+| Igel | kleiner Panzer | 24 000 | – | 2 | 105 | 40 | 245 | ×1,0 | 16 | ×1,1 | ×1,0 | 5 % | Schutzimpuls (18 s) |
+| Phantom | schneller Abfangjäger | 25 000 | – | 3 (1 hinten) | 100 | 75 | 360 | ×1,15 | 17 | ×1,35 | ×1,25 | 12 % | Phasenmodus (12 s) |
+| Falke | Krit-Jäger | 56 000 | 3 | 3 | 105 | 65 | 335 | ×1,2 | 14 | ×1,35 | ×1,1 | 25 % | Zielerfassung (16 s) |
+| Tandem | Zweisitzer | 66 000 | 3 | 2 | 105 | 65 | 300 | ×1,2 | 17 | ×1,3 | ×1,05 | 6 % | Doppelschlag (14 s) |
+| Salamander | Hitzespezialist | 74 000 | 3 | 3 | 115 | 60 | 280 | ×1,15 | 26 | ×1,2 | ×1,25 | 5 % | Überladung (16 s) |
+| Dynamo | Kraftwerk | 88 000 | 3 | 3 | 100 | 65 | 300 | ×1,2 | 16 | ×1,35 | ×1,1 | 6 % | Entladung (12 s) |
+| Bollwerk | Schildschiff | 98 000 | 3 | 3 | 80 | 140 | 265 | ×1,05 | 18 | ×1,35 | ×1,1 | 5 % | Schutzimpuls (14 s) |
+| Corsair | schweres Kanonenboot | 120 000 | – | 4 | 130 | 60 | 265 | ×1,0 | 19 | ×1,4 | ×1,0 | 7 % | Überladung (18 s) |
 | Aegis | gepanzerter Kreuzer | 750 000 | – | 5 | 170 | 90 | 230 | ×1,0 | 28 | ×1,3 | ×1,0 | 5 % | Schutzimpuls (16 s) |
 
 - [V] Besonderheiten: Die Elster sammelt 1,6-mal so weit; beim Tandem trifft die Waffe des Co-Piloten doppelt; der Dynamo erzeugt 1,6-mal so viel Energie, Vanguard (2-mal, Speicher 150) und Salamander (3,2-mal, Speicher 200) gleichen damit ihre fehlende Generatorfassung aus; der Drehturm des Igels zielt selbst. Schmale Schiffe haben einen kleineren Trefferkreis (4 bis 7 statt einheitlich 5).
@@ -473,6 +475,7 @@ Geräte liegen als Gegenstände im Lager und stecken in Fassungen am Schiff. Ein
 - [A] Attribute lassen sich durch Einsammeln oder durch Kauf verbessern, beides dauerhaft.
 - [A] Schaden ist kein Attribut. Mehr Schaden gibt es nur über die Waffen.
 - [A] Wendigkeit ist ein Attribut.
+- [V] Tempo und Wendigkeit wachsen abgeflacht: Die ersten Stufen bleiben spürbar, voll ausgebaut mit Schubdüsen ist ein Schiff rund 20 bis 50 % schneller als frisch. Hangar und Werkstatt nennen den echten Wert vor und nach dem Kauf.
 - [A] Verbesserungen an Waffen wirken immer nur auf eine Waffe; Feuerrate ist deshalb ein Waffen-Upgrade (Abschnitt 8).
 - [V] Jedes Attribut hat 10 Stufen zu je 3 Punkten. Ein Drop gibt 2 Punkte (alle 3 bis 4,5 Sekunden einer), ein Kauf eine ganze Stufe. Die Stufen kosten 500 / 900 / 1 500 / 2 500 / 4 200 / 7 000 / 12 000 / 20 000 / 35 000 / 60 000, zusammen 143 600.
 
@@ -480,8 +483,8 @@ Geräte liegen als Gegenstände im Lager und stecken in Fassungen am Schiff. Ein
 |---|---|---|
 | Hülle | +8 % | ja |
 | Schild | +8 % | ja |
-| Geschwindigkeit | +4 % | ja |
-| Wendigkeit | +15 %, insgesamt höchstens ×4 | ja |
+| Geschwindigkeit | anfangs +4 %, danach immer weniger | ja |
+| Wendigkeit | anfangs +15 %, danach immer weniger | ja |
 | Schildregeneration | +10 % | nein |
 | Skill-Abklingzeit | −4 % | ja |
 | Kühlung | +10 % | ja |
@@ -741,7 +744,10 @@ Aufteilung für Handy, Tablet und PC sowie die weitere Bedienung: `WERKSTATT.md`
 - [A] Ein Schiff frei zusammenstellen und damit in eine beliebige Mission starten. [V] Wählbar sind Schiff, Waffen je Platz mit Stufe, Feuerrate, Krit und Kühler, Geräte, Ausbau, Wingmen; Schnellwahl „Alles leer", „Mittel", „Voll" und „Mein Schiff". Hitze gegen Kühlung und Energie stehen immer im Bild.
 - [V] Start in jeder Etappe jeder Mission oder direkt beim Wächter bzw. Boss. Danach zurück in den Prüfstand; die letzten acht Zusammenstellungen bleiben, jede lässt sich als Text weitergeben.
 - [V] Streng getrennt vom Spielstand: kein Geld, keine Beute, kein Fortschritt, auch nicht bei Absturz oder Neuladen. Im Bericht sind solche Flüge als Prüfstand vermerkt.
-- [V] Szenarien: Über den Prüfstand sind die 30 Prüfszenarien erreichbar, als ganze Mission oder nur die Bossetappe. Nach jedem Flug drei Knöpfe „zu leicht“, „genau richtig“, „zu schwer“; ein Tipp führt zum nächsten Szenario. Die Liste zeigt die eigenen Urteile; sie stehen samt Flugbericht im Exporttext.
+- [V] Szenarien: Über den Prüfstand sind die 30 Prüfszenarien erreichbar, als ganze Mission oder nur die Bossetappe. Nach jedem Flug stehen oben zehn Kennzahlen, darunter ein Gesamturteil („zu leicht“, „genau richtig“, „zu schwer“), freiwillig einzelne Urteile zu Gegnern, Boss und Geld, ein Notizfeld und aufklappbar alle Messwerte; ein Tipp führt zum nächsten Szenario. Die Liste zeigt die eigenen Urteile; sie stehen auch im Exporttext.
+- [A] Flugbericht, 24.12.2026: „Da müssten mehr Metriken drinstehen. Es fehlt eine Möglichkeit, dir die Metriken rüberzukopieren. Dauer, gesamter verursachter Schaden, gesammeltes Geld, gesammelte Upgrades, zerstörte Gegner, Dauer für Endgegner. Und weitere Metriken. Werde kreativ. Lieber zu viele Daten sammeln. Alles dokumentieren, auch Waffen, Schiff. Falls das Szenario mal geändert wird. Parameter des Szenarios, der Welt und Ausstattung, Preis der Ausstattung.“ [V] „Bericht kopieren“ (und „Teilen“, wo das Gerät es kann) nach jedem Szenario, „Alle Berichte kopieren“ in der Liste, je Szenario der letzte Flug. Der Text enthält Szenario mit Prüfsumme, Welt, Ausrüstung samt heutigen Neupreisen, Gerät, Messwerte je Abschnitt (Wellen, Wächter, Boss), Urteile und Notiz, sonst nichts über die Person. Nach Flügen der Kampagne gibt es den Knopf nur im Entwicklermodus. Gespeichert werden dort die letzten 20 Flüge, Verlauf und Ausrüstung im Einzelnen nur beim letzten. Das Mitschreiben ändert am Flug nichts.
+- [A] Rückmeldung vom 24.12.2026: „Auch mal ein Level ohne das eigene Schiff, mit 5 Waffen und nur aufzuladende Schüsse und davon 3 Skillshots …“, dazu die Klarstellung: „… dass existierende Waffen (nicht zwingend schon entdeckt) vordefiniert in einem Flugzeug stecken (muss kein kaufbares sein) und dann muss man da fliegen.“ Keine neue Mechanik, keine neuen Waffen.
+- [V] Sondereinsätze (Probe, über den Prüfstand oberhalb der Szenarien): drei Flüge mit einem festen Leihflugzeug, das es nirgends zu kaufen gibt, je eine eigene Etappe von zwei bis drei Minuten mit Boss. Bedienung, Hitze und Energie wie im normalen Flug. „Fünf Schuss“ (Morgenstern): Donnerkeil, Sprengkopf, Schockwelle, Geschosshagel, Blitzwespen, alle nur aufgeladen. „Der Schwarm“ (Hornisse): nur Suchendes. „Auf Armlänge“ (Glutfaust): nur Flammen und Wellen. Vor dem Start sieht man Flugzeug und Waffen; der eigene Spielstand bleibt unberührt, und keine Waffe gilt danach als entdeckt. Offen: wohin die Einsätze endgültig kommen und was sie einbringen (Vorschlag: freiwillig in der Kampagne, mit eigener Belohnung).
 
 ### Testgelände
 

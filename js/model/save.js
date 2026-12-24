@@ -93,7 +93,7 @@
     /* Kommen Missionen hinzu, schaltet eine bereits abgeschlossene letzte Mission die nächste frei. */
     while (s.unlocked < SP.LEVELS.length && s.completed[SP.LEVELS[s.unlocked - 1].id]) s.unlocked++;
 
-    Object.keys(SP.SHIPS).forEach(function (id) {
+    SP.schiffIds(o.ship).forEach(function (id) {
       const src = o.ships && o.ships[id];
       if (!src && id !== 'vanguard') return;
       const ship = s.ships[id] = { attrs: {}, eq: {}, eqLvl: {} }, a = (src && src.attrs) || {}, e = (src && src.eq) || {};

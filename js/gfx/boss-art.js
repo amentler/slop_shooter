@@ -274,6 +274,7 @@
     g = c.createRadialGradient(-6, -8, 2, 0, 0, 23); g.addColorStop(0, '#3a0a10'); g.addColorStop(1, '#000000'); c.fillStyle = g; c.beginPath(); c.arc(0, 0, 21.5, 0, TAU); c.fill();
   });
   B.erebos = function (c, e, t, fl) {
+    gfx.korona(c, e, t);   // korona.js
     const ra = e.ra || [0, 0, 0], on = e.rings || [2, 2, 2];   // on[i] = Zahl der Bögen, die noch da sind
     for (let i = 2; i >= 0; i--) for (let k = 0; k < on[i]; k++) art.put(c, 'ere-ring' + i, 0, 0, ra[i] + k * Math.PI, 1, 1, fl);
     for (let i = 0; i < 3; i++) if (on[i] < 2) for (let k = on[i]; k < 2; k++) for (let q = -1; q <= 1; q++) {   // Trümmer der gebrochenen Bögen treiben mit
@@ -283,5 +284,6 @@
     c.save(); c.rotate(e.t * 0.7); c.strokeStyle = '#ffffff'; c.globalAlpha = 0.35 + 0.5 * k; c.lineWidth = 1.4; for (let i = 0; i < 3; i++) { c.beginPath(); c.arc(0, 0, 8 + i * 5, i * 2, i * 2 + 2.4); c.stroke(); } c.restore(); c.globalAlpha = 1;
     glow(c, 0, 0, (6 + 13 * k) * p, k > 0.8 ? '#ffffff' : ER, 0.95);
     if (e.phase > 2) { crack(c, [-18, -8, -8, -2, -12, 8, -2, 18], t); } if (e.phase > 3) { crack(c, [18, -10, 8, -4, 10, 8, 16, 14], t); crack(c, [2, -22, 4, -10, -4, -4], t); }
+    gfx.koronaWund(c, e, t);
   };
 })();
