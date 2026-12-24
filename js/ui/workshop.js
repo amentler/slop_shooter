@@ -196,7 +196,7 @@
     };
     const tabs = '<div class="dock-tabs" role="tablist">' + Object.keys(TABS).filter(function (t) { return m !== 'wide' || t === 'haendler'; }).map(function (t) { return tabBtn(t, open === 'haendler' ? t === 'haendler' : t === lagerTab); }).join('') + goHtml() + '</div>';
     const shipPart = statsHtml(st, ws) + D.html({ selSlot: selSlot, arm: armed(), extra: shipsHtml(), layer: layer }), cls = ' t-' + open + ' l-' + layer;
-    const lager = pane('lager', layer === 'geraete' ? UI.gear.lager() : UI.lager.html()), rest = pane('haendler', UI.bench.shopHtml(m, layer === 'geraete' ? UI.gear.shop() + '<h4>Waffen</h4>' + UI.lager.shop() : UI.lager.shop() + UI.gear.shop()));
+    const lager = pane('lager', layer === 'geraete' ? UI.gear.lager() : UI.lager.html()), rest = pane('haendler', UI.bench.shopHtml(m, UI.lager.shop(), UI.gear.shop()));
     if (m === 'wide') {
       return '<div class="dock wide' + cls + '"><div class="dock-col c-lager"><div class="dock-tabs" role="tablist">' + tabBtn('lager', layer === 'waffen') + tabBtn('geraete', layer === 'geraete') + '</div>' + lager + '</div>' +
         '<div class="dock-col c-ship">' + shipPart + '</div><div class="dock-col c-side">' + detailHtml() + tabs + rest + UI.fit.html() + '</div></div>';
@@ -209,8 +209,7 @@
   };
   /* Nächste offene Mission direkt aus dem Dock starten, ohne Umweg über Menü und Kampagne. */
   function goHtml() {
-    const i = Math.min(SP.save.unlocked, SP.LEVELS.length) - 1;
-    return '<button class="dock-go" data-act="start" data-arg="' + i + '">Mission ' + (i + 1) + ' ▸' + (H.rawWarn() ? '<small class="nurroh">schießt nicht</small>' : '') + '</button>';
+    return UI.goButton();   // station.js: weiter mit der nächsten Etappe oder der nächsten Mission
   }
   /* Neu gezeichnet wird das ganze Dock; Raster und Detailblatt bleiben dabei auf ihrer Rollhöhe, solange sie dasselbe zeigen. */
   let kept = null, shownSel = '', shownPane = '';
@@ -230,7 +229,7 @@
     shownPane = paneId();
     if (kept && dt && selId() === kept.sel) dt.scrollTop = kept.detail; else show(root);
     shownSel = selId();
-    UI.shipIcons(root); UI.range.scan();
+    UI.shipIcons(root); UI.halle.nach(); UI.range.scan();
     H.$('panel-title').textContent = 'Dock · ' + SP.SHIPS[SP.save.ship].name;
   };
   UI.shipIcons = function (root) {
@@ -312,6 +311,7 @@
   UI.wsTab = function (t) {
     const part = { werkbank: 'bank', bank: 'bank', kaufen: 'waffen', waffen: 'waffen', meine: 'meine', buch: 'meine', regal: 'rezepte', rezepte: 'rezepte', verkauf: 'verkauf' }[t];
     if (part) { UI.bench.shop(part); t = 'haendler'; }
+    else if (t === 'haendler' && layer === 'geraete' && tab !== t && UI.bench.state().shop === 'waffen') UI.bench.shop('geraete');   // von den Geräten kommend: gleich ihr Regal
     if (!SP.has(TABS, t)) return;
     comb = null; UI.fit.close();   // mitten im Kombinieren: es ist noch nichts verbraucht; ein fertiges Ergebnis liegt schon im Lager
     if (t !== 'haendler') {
@@ -365,7 +365,7 @@
     if (p && p[u] >= SP.WUP_MAX) { toast('Diese Waffe hat schon ' + SP.WUP_MAX + ' davon'); SP.audio.play('error'); return; }
     const hit = slot >= 0 && SP.save.slots[slot] === k, r = SP.act.build({ up: u, key: k, slot: slot });
     if (r.ok) { sel = 'w|' + r.key; selSlot = hit ? slot : -1; toast(SP.WUP[u].short + (r.price ? ' gekauft und' : '') + ' in ' + wname(k) + ' eingebaut' + (r.price ? ' (−◈ ' + fmt(r.price) + ')' : '')); SP.audio.play(r.price ? 'buy' : 'install'); }
-    else { toast(r.why === 'credits' ? 'Nicht genug Credits' : 'Das geht gerade nicht'); SP.audio.play('error'); }
+    else { toast(r.why === 'credits' ? 'Nicht genug Credits' : r.why === 'closed' ? 'Händler erst nach der Mission wieder offen' : 'Das geht gerade nicht'); SP.audio.play('error'); }
   }
   Object.assign(A, {
     wsTab: function (t) { UI.wsTab(t); },
@@ -402,7 +402,7 @@
     coInfo: function () { UI.wsTab('geraete'); UI.ws.pick('f|copilot|0'); },   // gesperrte Kanzel: gleich zur Fassung für den Sitz
     equipW: function (k) { UI.fit.install(k); },   // ist alles belegt, öffnet sich das Ergebnisblatt mit den Plätzen
     wsShips: function () { comb = null; UI.wsShips(!shipsOpen); },
-    dockShip: function (id) { shipsOpen = false; comb = null; UI.fit.close(); const r = SP.act.selectShip(id); if (r.ok) { SP.audio.play('equip'); UI.leftover(id, r.left); } else UI.render(); },
+    dockShip: function (id) { shipsOpen = false; comb = null; UI.fit.close(); const r = SP.act.selectShip(id); if (r.ok) { SP.audio.play('equip'); UI.leftover(id, r.left); } else { UI.render(); if (r.why === 'closed') UI.toast('Schiffswechsel erst nach der Mission'); } },
     equipCo: function (k) { UI.fit.install(k, SP.CO_SLOT); },
     clearSlot: function (i) { SP.act.unequip(+i); },
     clearCo: function () { SP.act.unequip(SP.CO_SLOT); },

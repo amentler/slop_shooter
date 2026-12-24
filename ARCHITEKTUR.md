@@ -137,6 +137,8 @@ Reihenfolge = Ladereihenfolge in `index.html`. Eine Datei darf **beim Laden** nu
 | `js/ui/bench.js` (DOCK-7) | Werkbank und Rezeptbuch. | Waffen |
 | `js/game/range.js`, `js/ui/range.js` | Schießstand der Werkstatt (`SP.range`): eigener Zustand mit den Schritten des Flugs; Probefenster und Ansicht (`SP.ui.range`). | Dock |
 | `js/data/traits.js`, `js/model/traits.js`, `js/ui/traits.js` | Eigenschaften der Waffen: Schwellen und Symbole, Auskunft und Vergleich, Anzeige. | Waffen |
+| `js/ui/halle.js` | Halle hinter dem Schiff, Einrasten, Verschmelzen (`SP.ui.halle`). | Dock |
+| `js/gfx/buehne.js` | Leiht die Leuchtschicht an andere Leinwände aus (`gfx.buehne`). | Dock |
 | `js/ui/blatt.js` | Balken, Pfeile, Ausbauknoten, „Details“ und „Mehr“ der Werkstatt-Blätter. | Dock |
 | `js/ui/ergebnis.js` | Ergebnisblatt nach dem Bauen und Platzwahl beim Einbauen (`SP.ui.fit`). | Dock |
 | `js/ui/testpanel.js` | Seitenleiste des Testgeländes. | Kern |
@@ -248,7 +250,7 @@ Gemessen wird mit `tools/leistung/messen.ps1` (Edge, Handybild, gedrosselt; zwei
 - **Leuchtendes in die Leuchtschicht.** Scheiben, Funken, Striche, Ringe, Rauch, Bloom und Blitz zeichnet `js/gfx/leucht.js` mit WebGL in eine eigene Leinwand über dem Spielfeld. Neue Effekte benutzen `FX.part/ring/smoke/glow`; eigene Formen `const s = gfx.leucht.stift(c)` und dann dieselben Befehle wie auf `c` (Striche, Kreise, einfache Flächen; keine Verschiebung, keine Bilder). Ohne WebGL gibt `stift` einfach `c` zurück.
 - Im Flug auf der 2D-Leinwand: kein `shadowBlur`, kein `filter`, kein Verlauf je Bild, kein `drawImage` oder `fillRect` über das ganze Bild, nie `getImageData`.
 - Feste Gestalten kommen aus Zwischenbildern (`gfx.art.part` / `art.put`), gezeichnet in der Größe, in der sie erscheinen.
-- Über der 2D-Leinwand liegt nur Licht. Was davor lesbar bleiben muss, meldet `gfx.leucht.loch` (Gegnergeschosse, Gegnerstrahlen, große Zahlen). Nach dem Hintergrund ruft `render.js` `leucht.grund()`: Löcher sparen ihn nicht aus. Auf fremde Leinwände (Schießstand) wird in `leucht.ohne(fn)` gezeichnet.
+- Über der 2D-Leinwand liegt nur Licht. Was davor lesbar bleiben muss, meldet `gfx.leucht.loch` (Gegnergeschosse, Gegnerstrahlen, große Zahlen). Nach dem Hintergrund ruft `render.js` `leucht.grund()`: Löcher sparen ihn nicht aus. Fremde Leinwände (Schießstand, Verschmelzen) leihen sich die Schicht über `gfx.buehne`.
 - Seitenbaum im Flug nur bei sichtbarer Änderung anfassen (`setz`, `breite`, `klasse` in `js/ui/hud.js`).
 - Mengen hängen an `FX.q`; Stufe, Bildpunktzahl und Bildtakt regelt allein `js/gfx/quality.js`. Die Stufe ändert nie das Spiel und nie die Lesbarkeit der Gegnergeschosse. Im Entwicklermodus steht die Messanzeige unten links im Flug.
 - Die Bildschleife rechnet Schritte von höchstens 1/60 s und holt bis 0,1 s auf; `update(dt)` darf sich nie auf eine feste Bildrate verlassen.
@@ -271,7 +273,7 @@ Die Kürzel W1–W7 sind in drei Konzepten vergeben. Ab sofort gelten in Aufträ
 | G1 … G6 | `GEGNER.md` | Formationen · Typen · Klette · Zwischengegner I · Zwischengegner II · Missionen 1–6 | offen |
 | S1 … S3 | `SCHIFFE.md` | Daten und Skills · Silhouetten · Hangar | offen |
 | M7–M10 | Leveldesign | Missionen 7 bis 10 | Entwurf fehlt |
-| ETAPPEN | `SPIELDEFINITION.md` 4 | Missionen in Etappen | Entscheidungen offen, Konzept fehlt |
+| ETAPPEN | `SPIELDEFINITION.md` 4, `MISSIONEN.md` 2.1 | Missionen in Etappen | gebaut: `js/model/run.js`, `js/game/stages.js`, `js/ui/station.js` |
 | VFX-1 … VFX-10 | `VFX.md` Aufgaben 1–10 | | 1, 2 erledigt |
 | UI-A4, UI-A6 | `UIUX.md` | HUD-Rest · Bedienelemente, Lesbarkeit. A1–A3 und A5 sind durch DOCK-1/3/5/7 und S3 ersetzt (`WERKSTATT.md` 7.3). | offen |
 | U1 … U7 | diese Datei, 3.2 | Umbauten für Parallelarbeit | offen |

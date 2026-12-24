@@ -209,8 +209,8 @@
      sie entsteht nur durch Verschmelzen. Rechnung dazu: BALANCE.md, Abschnitt „Waffenkurve". */
   SP.WEAPON_DROP = { chance: 0.15, lvl: [
     [1],                              //  1: nur Stufe 1
-    [1],                              //  2: nur Stufe 1
-    [6, 4],                           //  3: Stufe 1–2
+    [7, 3],                           //  2: Stufe 1–2
+    [3, 5, 2],                        //  3: Stufe 1–3
     [2, 5, 3],                        //  4: Stufe 1–3
     [0, 2, 5, 3],                     //  5: Stufe 2–4
     [0, 0, 2, 5, 3],                  //  6: Stufe 3–5
