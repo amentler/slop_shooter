@@ -407,7 +407,7 @@
     ok('E Missionen: Prämie, Erstbonus und Boss-Credits nach WIRTSCHAFT.md', col('reward') === '4000,6600,10800,18000,30000,49000,80000,132000,218000,360000' && col('first') === '5000,8300,13500,22500,37500,61000,100000,165000,273000,450000' &&
       LV.map(function (l) { return SP.BOSSES[l.boss].credits; }).join() === '2700,4500,7200,12150,20250,33300,60000,99000,164000,270000' && LV.every(function (l) { return l.creditMul >= 10; }));
     const eBase = Object.keys(SP.MODULES).filter(function (id) { return !SP.MODULES[id].from; }), attrSum = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(SP.attrCost).reduce(function (a, b) { return a + b; }, 0);
-    ok('E Preise: Waffen, Schiffe, Attribute', eBase.map(function (id) { return SP.MODULES[id].price; }).sort(function (a, b) { return a - b; }).join() === '500,500,500,500,500,1200,1200,1200,1500,1500,1500,2000,2000' &&
+    ok('E Preise: Waffen, Schiffe, Attribute', eBase.map(function (id) { return SP.MODULES[id].price; }).sort(function (a, b) { return a - b; }).join() === '500,500,500,500,500,1200,1200,1200,1500,1500,1500,1500,2000,2000' &&
       SP.SHIPS.vanguard.price === 0 && SP.SHIPS.phantom.price === 25000 && SP.SHIPS.corsair.price === 120000 && SP.SHIPS.aegis.price === 450000 && SP.attrCost(0) === 500 && SP.attrCost(9) === 60000 && attrSum === 143600);
     const EQP = SP.EQUIP, ups = function (k, i) { return [1, 2, 3].map(function (l) { return SP.eqUpCost(k, i, l); }).join(); };
     ok('E Preise: Geräte (zweiter Platz doppelt), Aufwertung ×1,7 je Stufe gerundet, Waffenkühler', SP.EQ_KINDS.map(function (k) { return EQP[k].price.join('/'); }).join() === '2500/5000,3000/6000,2500/5000,3000/6000,3000/6000,4000,2000,15000' &&
@@ -492,7 +492,7 @@
     /* K: Kanone (Kennung lader) – lädt auf, wird von Hand ausgelöst; mit jeder anderen Waffe fusioniert ergibt sie deren Superwaffe */
     const M = SP.MODULES, fo = SP.fusionOf, bwp = function (id, l) { return SP.buildWeapon(id + ':' + (l || 1)); };
     ok('K Kanone ist eine neue Basiswaffe, die alte Kennung kanone bleibt das Schnellfeuer', !M.lader.from && M.lader.name === 'Kanone' && M.lader.price > 0 && M.kanone.name === 'Schnellfeuer' &&
-      SP.BASE_ORDER.join() === 'kanone,gewehr,streu,laser,blase,flamme,welle,drohne,lader,strahl,eis,blitz,licht,stoss');
+      SP.BASE_ORDER.join() === 'kanone,gewehr,streu,laser,blase,flamme,welle,drohne,lader,strahl,eis,blitz,licht,stoss,gummi');
     const others = SP.BASE_ORDER.filter(function (b) { return b !== 'lader' && M[b].art !== 'roh'; });
     ok('K Superwaffe mit jedem Träger und Formgeber und als dritte Zutat jeder Zweier-Fusion', others.every(function (b) { const id = fo('lader', b); return id && M[id].m.charge && M[id].from.length === 2; }) &&
       Object.keys(M).filter(function (id) { return M[id].from && M[id].from.length === 2 && M[id].from.indexOf('lader') < 0 && !M[id].grund && id !== 'flammenwerfer'; }).every(function (id) { const s3 = fo(id, 'lader'); return s3 && M[s3].m.charge && M[s3].from.length === 3; }) &&
