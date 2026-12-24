@@ -24,6 +24,8 @@
       gross: { name: 'Größe', ab: [1.3, 1.8, 3], text: ['größer als üblich', 'groß, trifft leicht', 'riesig'], sym: 'M14 8A6 6 0 1 1 2 8a6 6 0 0 1 12 0M9.5 8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0' },
       takt: { name: 'Schnellfeuer', ab: [1.5, 1.8, 2.4], text: ['schnelle Folge', 'doppelte Folge', 'rasende Folge'], sym: 'M3 13V6M6.3 13V3M9.7 13V6M13 13V3' },
       tempo: { name: 'Tempo', ab: [1.35, 1.8, 2.4], text: ['schneller Schuss', 'sehr schneller Schuss', 'ist sofort am Ziel'], sym: 'M2.5 8.5 8 3l5.5 5.5M2.5 13.5 8 8l5.5 5.5' },
+      druck: { name: 'Druckwelle', ab: [1, 2, 3], text: ['kleine Ringwelle beim Treffer', 'jeder Treffer löst eine Ringwelle aus', 'eine breite Front trifft alles im Bereich'], sym: 'M2 6.5a9 9 0 0 1 12 0M4 10a6 6 0 0 1 8 0M6.4 13.2a2.6 2.6 0 0 1 3.2 0' },
+      blend: { name: 'Blenden', ab: [0.1, 1, 2], text: ['Getroffene feuern kurz nicht', 'Getroffene feuern eine Weile nicht', 'Getroffene feuern lange nicht'], sym: 'M1.5 8S4 3.8 8 3.8 14.5 8 14.5 8 12 12.2 8 12.2 1.5 8 1.5 8M3 14 13 2' },
       dauer: { name: 'Dauerstrahl', ab: [1, 2, 3], text: ['trifft sofort und ohne Pause', '', ''], sym: 'M8 15V3M5 5l3-3 3 3M4.5 15v-5M11.5 15v-5' }
     }
   };

@@ -37,7 +37,7 @@
     const S = G.S, f = e.hp / e.maxhp;
     let ph = 1; for (const a of at) if (f <= a) ph++;
     if (ph === e.phase) return false;
-    e.phase = ph; S.eb.length = 0; S.ebeams.length = 0; e.t1 = 1.4; e.t2 = 2; e.t3 = 2.5; e.burst = 0;
+    e.phase = ph; S.eb.length = 0; S.ebeams.length = S.efronts.length = 0; e.t1 = 1.4; e.t2 = 2; e.t3 = 2.5; e.burst = 0;
     FX.ring(e.x, e.y, 260, e.def.color, 0.7); S.shake = 10;
     FX.boom(e.x + (bx || 0) * Z, e.y + (by || 0) * Z, e.def.color, 3, 24); SP.audio.play('boomBig');
     S.banner = { txt: 'PHASE ' + ph, life: 1.5, warn: true };
@@ -386,6 +386,9 @@
         if (e.t3 <= 0) { e.t3 = 4; shoot(); }
       } else {
         if (e.t3 <= 0) { e.t3 = 3; shoot(); }
+        if (e.t1 <= 0 && (e.nova = (e.nova || 0) + 1) % 3 === 0) {   // jede dritte Nova ist eine Schockwelle rundum: angekündigt, reicht nicht bis zum unteren Rand
+          e.t1 = 3; sys.eFront({ w: e.arms[2].w, src: e, x: e.x, y: e.y, arc: TAU, R: 330, warn: 1.4, sp: 260, dmg: 26, tier: 1, at: function (f) { f.x = e.x; f.y = e.y; } });
+        }
         if (e.t1 <= 0) { e.t1 = 2.2; e.a += TAU / 28; sys.salvo(e.arms[1].w, e.x, e.y, e.a, { n: 14, arc: TAU * 13 / 14, sp: 92, r: 5 }); }
         e.t4 = (e.t4 === undefined ? 3 : e.t4) - dt; if (e.t4 <= 0) { e.t4 = 7; if (sys.countType('stachel') < 3) for (let s = -1; s <= 1; s += 2) sys.spawnBrood('stachel', W / 2 + s * W * 0.32); }
         if (e.t2 <= 0) { e.t2 = 1.3; sys.eShot(e.x, e.y + 34 * Z, toP(e.x, e.y + 34 * Z), 215, { color: '#ffb03d', dmg: 26, r: 6.5, hit: { push: 0.9 } }); }

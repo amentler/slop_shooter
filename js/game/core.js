@@ -129,7 +129,7 @@
       blasts: [],   // geplante Nachexplosionen der Superwaffen: { t, x, y, r, dmg, color, burn }
       idx: o.idx, L: o.L, stage: o.stage || 0, stages: o.stages || 1, guard: null, sum: o.sum || null, st: st, ship: SP.SHIPS[o.shipId], shipId: o.shipId,
       test: o.test, weapons: o.weapons, extra: {}, loot: [], queue: o.queue, qi: 0, t: 0,
-      enemies: [], pb: [], eb: [], ebeams: [], thin: 0, texts: [], beams: [],
+      enemies: [], pb: [], fronts: [], eb: [], ebeams: [], efronts: [], thin: 0, texts: [], beams: [],
       boss: null, bossSpawned: false, credits: 0, paid: 0, bankT: BANK_EVERY, found: {}, kills: 0,   // credits = im Flug eingesammelt, paid = davon schon gutgeschrieben (bank)
       over: null, overT: 0, ended: false, shake: 0, banner: null,
       up: Object.keys(SP.PICKUPS).reduce(function (a, k) { a[k] = 0; return a; }, {}),
@@ -289,6 +289,7 @@
       if (e.def.ai === 'lance' && !e.mode && e.aimT > (P.lane ? 0.4 : 1.0) && Math.abs(cx - e.x) < 22 + m) cost += 150;
     }
     for (const b of S.ebeams) if (b.fire > 0 && b.t > b.warn - (P.lane ? 1.2 : 0.55) && sys.onBeam(b, cx, cy, 11 + m)) cost += 220;   // angekündigte Strahlen und Fäden
+    for (const f of S.efronts) if (!f.done && f.t > f.warn - (P.lane ? 1 : 0.5) && f.out === 0 && sys.inFront(f, cx, cy, 11 + m)) cost += 160;   // angekündigte Stoßwellen
     if (S.ter.length) {
       if (sys.terrainHit(cx, cy, 13 + m)) cost += 90;
       if (sys.terrainHit(p.x + dx0 * 0.5, p.y + dy0 * 0.5, 12)) cost += 60;
@@ -336,6 +337,7 @@
     }
     const w0 = S.weapons.filter(function (w) { return w.haupt; })[0] || S.weapons.filter(function (w) { return !w.dir; })[0] || S.weapons[0];   // die Waffe, mit der er zielt: Hauptfassung, sonst eine nach vorn
     if (tg.e) tg.x = tg.e.x + (tg.e.pvx || 0) * (w0 && w0.form !== 'beam' ? Math.min(0.6, (p.y - tg.e.y) / w0.speed) : 0) + PS.err;
+    if (tg.e && S.weapons.every(function (w) { return w.form === 'front' && !w.fern; })) tg.home = Math.max(V.H * 0.45, Math.min(V.H - V.bot - 32, tg.e.y + S.weapons[0].reach * 0.6));   // Stoßwelle: nah heran
     if (tg.e && S.weapons.every(function (w) { return w.form === 'flame'; })) tg.home = Math.max(V.H * 0.45, Math.min(V.H - V.bot - 32, tg.e.y + 125));
     let ud = 1e9;
     for (const u of S.pickups) {

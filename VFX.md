@@ -208,6 +208,8 @@ Die Gegnergeschwindigkeit wird nur für die Optik bestimmt: letzte Position in `
 - Mündung: `GLOW` Radius 7–10, dazu 6 Lichtpunkte/s, die aus 20 px Entfernung in die Mündung laufen.
 - Menge: je Strahl höchstens 50 Partikel/s; Breitbandstrahl mit 3 Strahlen rund 40 lebende Partikel. Zutaten sieht man regelhaft: Eis zieht Kristalle nach (Strahl, Spur: Kristalle am Rand), Elektro eine Zackenlinie, Welle ein Band entlang der geflogenen Bahn, Suche kreisende Punkte, Gewehr helle Stiche; dazu mischt `tint` in `catalog.js` die Farbe der Zutat ein. Railguns haben keinen Strahl, sondern eine Spur (`gfx.drawRails`: zwei Linienzüge je Spur, unter allen Schiffen, höchstens 14).
 
+**Stoßwellen** (`js/gfx/fronts.js`): eine Druckkante (Farbe breit, Weiß schmal) mit breitem blassem Körper und zwei Bögen dahinter, ab 55 % der Reichweite blasser; nur Linienzüge und kleine Flächen, höchstens sechs Züge je Front. Feuer flackert und lässt Glut zurück, Eis trägt Kristalle, Elektro zackt, Licht wirft Strahlen voraus, die Dünung wogt. Ringwellen sind dünne Vollkreise in Waffenfarbe. Viele Fronten teilen sich das Licht. Gegner: ganze Fläche als gestrichelter Bogen, zuletzt weiß blinkend, dann die Front mit feindlichem Rand.
+
 **Raketen** (`b.rocket`):
 - Im Flug: alle 0,025 s eine Abgasperle (`GLOW` in `b.c3`, r 2,5→6, 0,45 s, Start-Alpha 0,5), alle 0,06 s ein `SMOKE` (r 3→9, 0,8 s; nicht bei Qualität 0). Am Heck ein Leuchtsprite, Radius 2,5 × Geschossradius.
 - Einschlag (`b.explode`), skaliert mit dem Explosionsradius E: Lichtblitz Radius 1,1 E für 0,12 s; 8 + E/8 `FLAME` im Umkreis 0,6 E; 24 Funken; Ring bis E (0,3 s, Breite 4) und weißer Ring bis 0,6 E; 4 brennende Trümmer; Nachglühen 0,8 s; `S.shake` mindestens 3.

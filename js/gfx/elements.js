@@ -93,6 +93,7 @@
   };
   gfx.drawElements = function (c, S, t) {   // Zustände der Gegner und Lichtbögen
     const licht = gfx.leucht.stift(c);
+    for (const e of S.enemies) if (e.blind > S.t && !e.dead) gfx.drawBlind(licht, e, S.t);
     for (const e of S.enemies) {
       if (e.dead || !(e.coldT > 0 || e.haltT > 0) || e.y < -e.r) continue;
       const s = Math.min(110, e.r * 2.9);

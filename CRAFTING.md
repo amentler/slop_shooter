@@ -18,16 +18,19 @@ Inhalt: 1 Leitidee · 2 Grundbausteine · 3 Kombinationstafeln (3.10 Prüftabell
 Gebaut ist eine vereinfachte erste Fassung; sie gilt, wo sie von den Abschnitten unten abweicht. Daten: `js/data/weapons.js`,
 Regeln: `js/model/catalog.js`, Zustände: `js/game/states.js` mit `SP.ZUSTAND`.
 
-- **Träger** (`art: 'traeger'`): `blase`, `kanone` (Schnellfeuer), `strahl`. **Rohstoffe** (`roh`): `flamme` (Feuer), `eis`, `blitz`,
+- **Träger** (`art: 'traeger'`): `blase`, `kanone` (Schnellfeuer), `strahl`, `stoss` (Stoßwelle). **Rohstoffe** (`roh`): `flamme` (Feuer), `eis`, `blitz`,
   `licht`; sie wirken nur bei Berührung des eigenen Schiffs. **Formgeber** (`form`): `gewehr`, `streu`, `welle`, `drohne`, `lader`.
 - Ein Rohstoff braucht einen Träger:
 
-| | Energieblase | Schnellfeuer | Energiestrahl |
-|---|---|---|---|
-| Feuer | Brandrakete | Brandgeschosse | Flammenwerfer |
-| Licht | Photonengeschoss | Pulslaser | Laser |
-| Eis | Frostkugel | Frosthagel | Froststrahl |
-| Elektro | Elektroschuss | Funkenhagel | Lichtbogen |
+| | Energieblase | Schnellfeuer | Energiestrahl | Stoßwelle |
+|---|---|---|---|---|
+| Feuer | Brandrakete | Brandgeschosse | Flammenwerfer | Feuerwalze |
+| Licht | Photonengeschoss | Pulslaser | Laser | Blendwelle |
+| Eis | Frostkugel | Frosthagel | Froststrahl | Frostwelle |
+| Elektro | Elektroschuss | Funkenhagel | Lichtbogen | Impulswelle |
+
+- Stoßwelle mit den übrigen: Streulauf = Brandung · Scharfschützengewehr = Druckspeer · Pendellauf = Dünung · Suchdrohnen = Fernbeben · Kanone = Schockwelle ·
+  Schnellfeuer = Trommelwelle · Energieblase = Bebenkugel · Energiestrahl = Resonanzstrahl. Regeln: `WAFFEN.md`, Abschnitt 0.
 
 - `flammenwerfer` und `laser` sind selbst Zutaten. In Kennungen stehen sie als `flamme` und `laser`, damit alte Kennungen gültig bleiben.
 - Eine Waffe hat höchstens einen Rohstoff; nur Licht und Feuer kommen auch gemeinsam vor. Nicht möglich sind Rohstoff + Rohstoff und
@@ -95,7 +98,7 @@ klein/schnell) plus Stoff (Licht ×2 Tempo) plus Aufladung.
 |---|---|---|---|---|---|---|---|---|
 | **Streulauf** | `streu` | Fächer aus 3 Geschossen (wie heute); **jede Stufe zwei Schüsse mehr**, ohne Grenze (Stufe 10: 21) | dieselbe Zahl Kugeln, Geschosse oder Strahlen: 1 + 2 × Stufe (`WAFFEN.md` 2.6.1) | Geschick | Abstand wählen: nah = alles trifft ein Ziel, fern = Breite | 1 200 | Start | Pink `#ff5ad9` |
 | **Scharfschützengewehr** | `gewehr` | zielt beim Abfeuern selbst (Umkreis 200), schnell, Durchschlag 1 | richtet Geschoss/Strahl beim Abfeuern aufs nächste Ziel | zielt selbst 0,7 | in Reichweite bleiben | 1 200 | nach M2 | Grün `#66ff5a` |
-| **Wellenlauf** | `welle` | Geschosse pendeln in Schlangenlinie | Geschoss pendelt, Strahl schwenkt: bestreicht eine breite Bahn | Geschick | Bahn über die Gruppe legen | 1 500 | nach M3 | Minze `#3dffd0` |
+| **Pendellauf** | `welle` | Geschosse pendeln in Schlangenlinie | Geschoss pendelt, Strahl schwenkt: bestreicht eine breite Bahn | Geschick | Bahn über die Gruppe legen | 1 500 | nach M3 | Minze `#3dffd0` |
 | **Suchdrohnen** | `drohne` | kleine Drohnen suchen ihr Ziel | Geschosse lenken nach; Strahlen richten sich aus | zielsuchend 0,55 (Strahl 0,7) | keine – dafür am schwächsten | 2 000 | nach M4 | Flieder `#b08cff` |
 | **Marker** | `marker` (neu) | Markiergeschoss: Ziel nimmt 6 s lang +20 % von allem | Treffer markieren; mit Suchdrohnen **markersuchend** (0,85) | Geschick | erst markieren, dann wirkt der Rest | 1 500 | nach M4 | Signalrot `#ff3d5a` |
 | **Kanone** | `lader` | lädt sichtbar, feuert von Hand ein großes Geschoss (120 je Ladung, 2,6 s) | macht aus jeder Waffe ihre Entladung (`WAFFEN.md` 6) | Geschick, von Hand | Zeitpunkt und Position des Auslösens | 2 000 | nach M1 | Stahlblau `#9fd0ff` |
@@ -106,7 +109,7 @@ klein/schnell) plus Stoff (Licht ×2 Tempo) plus Aufladung.
 |---|---|---|---|---|---|
 | Streulicht | Durchschlag 2 · Blenden 1 · Reichweite 1 | Gänge | Streulauf | Streuung 2 · Splitter 1 | Schwarm |
 | Flammenwerfer | Brand 2 · Explosion 1 | Panzer | Scharfschützengewehr | Selbstzielen 2 · Durchschlag 1 · Tempo 1 | Flanken |
-| Frosthauch | Kälte 2 · Splitter 1 | Flanken | Wellenlauf | Pendeln 2 · Durchschlag 1 | Schildträger |
+| Frosthauch | Kälte 2 · Splitter 1 | Flanken | Pendellauf | Pendeln 2 · Durchschlag 1 | Schildträger |
 | Funkenschlag | Kettenblitz 2 · Selbstzielen 1 | Schwarm | Suchdrohnen | Zielsuche 2 · Explosion 1 | Schildträger |
 | Energieblase | Größe 2 · Explosion 1 | Schwarm | Marker | Markieren 2 · Tempo 1 | Boss |
 | Energiestrahl | Bohren 2 · Reichweite 1 | Panzer | Kanone | Größe 2 · Aufladen 1 | Panzer |
@@ -125,7 +128,7 @@ dringt durch Schilde.
 | Schnellfeuer | Formgeber „Geschosshagel" – macht aus einem Stoff kleine, schnelle Geschosse (bisher Wirkung). |
 | Laser | wird **Ergebnis**: Licht + Energiestrahl. Die Kennung `laser` bleibt als Rezeptkennung gültig. |
 | Flammenwerfer | ist der rohe Stoff Feuer; Name und Verhalten bleiben. |
-| Scharfschützengewehr, Streulauf, Wellenlauf, Suchdrohnen, Kanone | bleiben Wirkungen. |
+| Scharfschützengewehr, Streulauf, Pendellauf, Suchdrohnen, Kanone | bleiben Wirkungen. |
 | Marker | neu, Wirkung, bewusst eng kombinierbar (3.5). |
 | Raketen | gibt es nicht (bereits umgewandelt). |
 | abprallend (`prall`), Kettenblitz als eigene Wirkungen | **keine eigenen Bausteine**: Abprallen bringt der Mischstoff Kristall, Überspringen der Stoff Blitz. |
@@ -144,7 +147,7 @@ oder besteht nur aus Wirkungen, die ihre eigenen Geschosse verschießen).
 
 | Auf einen flächigen Bauplan passt | passt nicht |
 |---|---|
-| ein Stoff, der sich mit ihm mischt; jeder Formgeber (bündelt ihn); Kanone (Entladung) | Streulauf, Scharfschützengewehr, Wellenlauf, Suchdrohnen, Marker; ein Stoff, der sich nicht mischt |
+| ein Stoff, der sich mit ihm mischt; jeder Formgeber (bündelt ihn); Kanone (Entladung) | Streulauf, Scharfschützengewehr, Pendellauf, Suchdrohnen, Marker; ein Stoff, der sich nicht mischt |
 
 Der Grund: Was schon überall hinwirkt, lässt sich nicht streuen, lenken oder zielen. Er steht hier für Umsetzer; der Spieler sieht
 nur „Kombination nicht möglich". Beim Zerlegen kommen mit dem Formgeber auch die Richtwirkungen heraus (als eigene
@@ -212,18 +215,18 @@ sie am Schiff hängt. Diese vier Verbindungen unterschieden sich nur im Namen un
 |---|---|---|
 | Streulauf | Fächer aus 1 + 2 × Stufe Schüssen, dazu Splitter | ebenso viele Strahlen (gezeichnet höchstens 5 breitere), die sich nur nah bündeln |
 | Scharfschützengewehr | richtet sich beim Abfeuern aus, Durchschlag, schnell | Strahl **schwenkt** aufs nächste Ziel im Umkreis |
-| Wellenlauf | pendelt; mit Zielsuche **umkreist** es das Ziel | schwenkt hin und her |
+| Pendellauf | pendelt; mit Zielsuche **umkreist** es das Ziel | schwenkt hin und her |
 | Suchdrohnen | lenkt nach und platzt | Strahl **biegt sich** zum Ziel |
 | Marker | Treffer markieren; mit Suchdrohnen markersuchend | nicht möglich |
 | Kanone | Entladung der Waffe, von Hand | breiter Strahlstoß |
 
 Wirkung × Wirkung (ohne Stoff und Formgeber verschießen sie Energiegeschosse; mit Formgeber gilt dasselbe für dessen Form):
 
-| | Streulauf | Scharfschützeng. | Wellenlauf | Suchdrohnen | Marker | Kanone |
+| | Streulauf | Scharfschützeng. | Pendellauf | Suchdrohnen | Marker | Kanone |
 |---|---|---|---|---|---|---|
 | **Streulauf** | (Stufe) | Splitterlauf | Wellenfächer | Drohnenrudel | ✗ | **Nova-Salve** |
 | **Scharfschützeng.** | | (Stufe) | Pendelschuss | **Spürgeschoss** – durchschlägt, sucht dann das nächste Ziel | **Spähergewehr** | Präzisionsschuss |
-| **Wellenlauf** | | | (Stufe) | **Umkreiser** – trifft von hinten, am Schild vorbei | ✗ | Wellenfront |
+| **Pendellauf** | | | (Stufe) | **Umkreiser** – trifft von hinten, am Schild vorbei | ✗ | Natternfächer |
 | **Suchdrohnen** | | | | (Stufe) | **Spürdrohnen Ü** – lenken **nur** auf Markiertes, dafür 0,85 statt 0,55 | Jagdrudel (heute „Drohnenschwarm") |
 | **Marker** | | | | | (Stufe) | ✗ |
 
@@ -266,7 +269,7 @@ Die vollständige Liste steht als Regel mit Rang 1 in `WAFFEN.md` 2.5 (`SP.PLAN.
 |---|---|---|
 | Stoff ohne Formgeber + Richtwirkung oder Marker | Streulicht + Streulauf | `form` |
 | zwei nicht mischende Stoffe ohne Formgeber | Streulicht + Funkenschlag | `verbinden` |
-| Energieleine + Streulauf, Scharfschützengewehr, Wellenlauf, Suchdrohnen, Marker | | `leine` |
+| Energieleine + Streulauf, Scharfschützengewehr, Pendellauf, Suchdrohnen, Marker | | `leine` |
 | Marker + alles außer Energieblase, Scharfschützengewehr, Suchdrohnen | Marker + Kanone | `marker` |
 | dritter Formgeber, dritter Stoff nach dem Mischen, vierte Wirkung | | `formen`, `stoffe`, `wirkungen` |
 | doppelter Baustein ohne Meisterrezept | Laser + Breitbandstrahl | `doppelt` |
@@ -298,7 +301,7 @@ Der Verlust ist klein: Von 6540 durchgerechneten Fusionen verlieren 433 eine Eig
 Feuer und Eis. In dieser Tabelle sind das nur Schwall, Graupelguss und die Dampfwaffen; alle anderen tragen jede Eigenschaft beider Zutaten.
 
 **Gestrichen**, weil nur im Namen verschieden: Streulicht + Flammenwerfer, Streulicht + Funkenschlag, Frosthauch + Funkenschlag (alle
-roh); elf Dreier: die rohen aus nicht mischenden Stoffen und die Energieleine mit Streulauf, Scharfschützengewehr, Wellenlauf oder
+roh); elf Dreier: die rohen aus nicht mischenden Stoffen und die Energieleine mit Streulauf, Scharfschützengewehr, Pendellauf oder
 Suchdrohnen. **Geändert:** Scharfschützengewehr + Suchdrohnen war „ohne Gewinn" und ist jetzt das Spürgeschoss; Knickstrahl und
 Zielstrahl unterscheiden sich durch Biegen gegen Schwenken.
 
@@ -310,7 +313,7 @@ Zielstrahl unterscheiden sich durch Biegen gegen Schwenken.
 | Flak-Batterie | `kanone_streu` | Geschoss | Streuung 2 · Takt 2 · Splitter 1 · Tempo 1 | Schwarm | füllt die Breite mit vielen kleinen Splittern, trifft aus der Ferne wenig Einzelnes |
 | Repetierer | `kanone_blase` | Kugel | Größe 2 · Takt 2 · Explosion 1 · Tempo 1 | Boss | viele mittelgroße Kugeln statt einer großen: verzeiht Fehlschüsse |
 | Brandgeschosse | `kanone_flamme` | Geschoss | Brand 2 · Takt 2 · Explosion 1 · Tempo 1 | Boss | hält mehrere Ziele gleichzeitig am Brennen, indem man über sie hinwegzieht |
-| Wellen-Schnellfeuer | `kanone_welle` | Geschoss | Pendeln 2 · Takt 2 · Durchschlag 1 · Tempo 1 | Schildträger | webt einen dichten Vorhang, der seitlich neben dem Schiff wirkt |
+| Pendel-Schnellfeuer | `kanone_welle` | Geschoss | Pendeln 2 · Takt 2 · Durchschlag 1 · Tempo 1 | Schildträger | webt einen dichten Vorhang, der seitlich neben dem Schiff wirkt |
 | Drohnenschwarm | `kanone_drohne` | Geschoss | Zielsuche 2 · Takt 2 · Explosion 1 · Tempo 1 | Flanken | ein steter Strom kleiner Sucher, die am Ziel platzen |
 | Geschosshagel | `kanone_lader` | Geschoss | Größe 2 · Takt 2 · Aufladen 1 · Tempo 1 | Boss | sammelt die Garbe an und entlädt sie im gewählten Augenblick |
 | Impulslauf | `kanone_strahl` | Geschoss | Bohren 2 · Tempo 2 · Takt 2 | Boss | bohrt wie der Strahl, aber als schnelle Impulse, die auch bewegte Ziele halten |
@@ -342,8 +345,8 @@ Zielstrahl unterscheiden sich durch Biegen gegen Schwenken.
 | Feuerstrahl | `flamme_strahl` | Strahl | Brand 2 · Bohren 2 · Explosion 1 · Reichweite 1 | Panzer | bohrt und brennt zugleich, stärkste Zweierwaffe gegen ein dickes Ziel |
 | Schwall | `flamme_eis` | Kegel | Nässe 2 · Größe 1 · Explosion 1 · Splitter 1 | Schwarm | schiebt weg statt zu zerstören, löscht und durchnässt |
 | Bugglut | `flamme_blitz` | Aura | Schmelzen 2 · Brand 1 · Kettenblitz 1 · Explosion 1 · Selbstzielen 1 | Schildträger | Rammwaffe direkt am Bug, schmilzt Schilde |
-| Umkreiser (bisher Wellendrohne) | `welle_drohne` | Geschoss | Zielsuche 2 · Pendeln 2 · Explosion 1 · Durchschlag 1 | Schildträger | umkreist das Ziel und trifft es von hinten, am Schild vorbei |
-| Wellenfront | `welle_lader` | Geschoss | Größe 2 · Pendeln 2 · Aufladen 1 · Durchschlag 1 | Schildträger | geladene Wand, die über die ganze Bahn schwingt |
+| Umkreiser (bisher Pendeldrohne) | `welle_drohne` | Geschoss | Zielsuche 2 · Pendeln 2 · Explosion 1 · Durchschlag 1 | Schildträger | umkreist das Ziel und trifft es von hinten, am Schild vorbei |
+| Natternfächer | `welle_lader` | Geschoss | Größe 2 · Pendeln 2 · Aufladen 1 · Durchschlag 1 | Schildträger | geladene Wand, die über die ganze Bahn schwingt |
 | Schwenkstrahl | `welle_strahl` | Strahl | Pendeln 2 · Bohren 2 · Durchschlag 1 · Reichweite 1 | Gänge | wischt ohne Zutun hin und her, bohrt nur kurz |
 | Jagdrudel | `drohne_lader` | Geschoss | Größe 2 · Zielsuche 2 · Aufladen 1 · Explosion 1 | Schildträger | geladener Schwarm, den man auslösen kann, ohne zu zielen |
 | Knickstrahl | `drohne_strahl` | Strahl | Zielsuche 2 · Bohren 2 · Explosion 1 · Reichweite 1 | Flanken | der Strahl biegt sich zum Ziel, auch schräg am Schiff vorbei |
@@ -400,7 +403,7 @@ wurden alle 147 (0 Verstöße); hier die Muster:
 | Stoff in Kugel + Streulauf | Photonenfächer | Streuung 2 · Durchschlag 2 · Größe 2 · Splitter 1 · Blenden 1 · Tempo 1 · Explosion 1 | Streuung (drei Kugeln statt einer), Splitter |
 | Stoff im Strahl + Scharfschützengewehr | Railgun | Reichweite 3 · Selbstzielen 2 · Durchschlag 2 · Bohren 2 · Blenden 1 | Selbstzielen, Reichweite ●●● |
 | Stoff in Kugel + Suchdrohnen | Suchsprengkopf | Explosion 3 · Zielsuche 2 · Brand 2 · Größe 2 | Zielsuche, Explosion ●●● |
-| Stoff in Kugel + Wellenlauf | Frost-Wellenblase | Pendeln 2 · Kälte 2 · Größe 2 · Durchschlag 1 · Splitter 1 · Explosion 1 | Pendeln, Durchschlag |
+| Stoff in Kugel + Pendellauf | Frost-Wellenblase | Pendeln 2 · Kälte 2 · Größe 2 · Durchschlag 1 · Splitter 1 · Explosion 1 | Pendeln, Durchschlag |
 | Stoff in Kugel + Schnellfeuer | Photonenbombe | Durchschlag 2 · Tempo 2 · Größe 2 · Takt 2 · Blenden 1 · Explosion 1 | Takt, Tempo ●● |
 | Stoff im Strahl + Schnellfeuer | Pulslaser | Tempo 3 · Durchschlag 2 · Bohren 2 · Takt 2 · Blenden 1 | Takt, Tempo ●●● |
 | Kanone + Stoffkugel | Sprengkanone | Größe 3 · Brand 2 · Explosion 2 · Aufladen 1 | Aufladen, Größe ●●● |
@@ -595,7 +598,7 @@ Start: eine Energieblase Stufe 1 im ersten Platz, 0 Rezepte, Händler zeigt 10 Z
 | 1 | Fliegt mit der Energieblase, findet ein Streulicht und einen Streulauf. In der Werkstatt: Streulauf auf Streulicht → „Kombination nicht möglich". Streulicht auf die zweite Energieblase: „?" in Weißgelb → **Photonengeschoss**. Darauf den Streulauf → **Photonenfächer**. | „+ Durchschlag ●●", dann „+ Streuung ●●" |
 | 2 | Neu kaufbar: Energiestrahl, Flammenwerfer, Kanone. Streulicht + Strahl → **Laser**; Energieblase + Flammenwerfer → **Sprengkopf**. Zwei gleiche Waffen → Stufe 2. | Bohren, Brand, die erste Stufe |
 | 3 | Neu: Eis, Scharfschützengewehr. Flammenwerfer + Eis → „?" in Blau → **Schwall**. Laser + Gewehr → **Railgun**. Spiegel-Schützen schlucken den Laser, bis der Schwall sie beschlägt. | Nässe, Selbstzielen, die erste Reaktion |
-| 4 | Neu: Blitz, Wellenlauf. **Kugelblitz** neben der **Wasserbombe** springt durch die ganze nasse Gruppe. Sprengkopf + Kanone → **Sprengkanone**; die erste Waffe erreicht Stufe 4. | die erste Meisterung: eine Eigenschaft auf ●●● |
+| 4 | Neu: Blitz, Pendellauf. **Kugelblitz** neben der **Wasserbombe** springt durch die ganze nasse Gruppe. Sprengkopf + Kanone → **Sprengkanone**; die erste Waffe erreicht Stufe 4. | die erste Meisterung: eine Eigenschaft auf ●●● |
 
 ---
 
@@ -624,7 +627,7 @@ Heutige Grundwaffen und die 15 Zweier-Fusionen:
 | `laser` | Laser | – | `strahl` + `licht` | Laser | E2 |
 | `blase` | Energieblase | – | `blase` | bleibt | Startwaffe, Pistolenprofil |
 | `flamme` | Flammenwerfer | – | `flamme` | bleibt | Stoff Feuer, roh |
-| `welle`, `drohne`, `lader` | Wellenlauf, Suchdrohnen, Kanone | – | unverändert | bleiben | |
+| `welle`, `drohne`, `lader` | Pendellauf, Suchdrohnen, Kanone | – | unverändert | bleiben | |
 | `sturm` | Sturmgewehr | kanone + gewehr | unverändert | Sturmgewehr | |
 | `flak` | Flak-Batterie | kanone + streu | unverändert | Flak-Batterie | |
 | `puls` | Pulslaser | kanone + laser | `kanone` + `strahl` + `licht` | Pulslaser | E3; = Impulslauf mit Licht |
@@ -673,7 +676,7 @@ dabei Waffen, Stufen oder Upgrades. Die übrigen 125 sind auf jeder Stufe versch
 
 1. Drei Arten: Stoff, Formgeber, Wirkung. Schnellfeuer ist der dritte Formgeber; das erhält „Schnellfeuer + Flammen =
    Brandgeschosse" trotz der neuen Streu-Regel.
-2. Der Flammenwerfer zählt als flächig; Streulauf, Scharfschützengewehr, Wellenlauf und Suchdrohnen gehen auf rohem Feuer
+2. Der Flammenwerfer zählt als flächig; Streulauf, Scharfschützengewehr, Pendellauf und Suchdrohnen gehen auf rohem Feuer
    nicht mehr.
 3. Vier rohe Stoffe; Wasser, Plasma, Kristall und Dampf sind Mischungen, keine Kaufbausteine. Licht + Feuer, Licht + Blitz
    und Eis + Blitz mischen nicht; sie brauchen einen Formgeber.
@@ -682,7 +685,7 @@ dabei Waffen, Stufen oder Upgrades. Die übrigen 125 sind auf jeder Stufe versch
 5. Elementgegner sind Prägungen der 15 Typen, keine neuen Typen.
 6. Marker nur mit Energieblase, Scharfschützengewehr, Suchdrohnen.
 7. Die Energieblase übernimmt das Profil der Pistole (37 × 1,11); neutrale Energie wird goldgelb.
-8. Freischaltstufen und Preise wie in Abschnitt 2 (Scharfschützengewehr, Wellenlauf und Suchdrohnen kommen später als heute).
+8. Freischaltstufen und Preise wie in Abschnitt 2 (Scharfschützengewehr, Pendellauf und Suchdrohnen kommen später als heute).
 9. Die Missionen 7–10 bekommen ein Klima, obwohl sie noch nicht entworfen sind.
 10. Doppelte Zutaten nur in 13 Meisterrezepten; Dampf nur bei doppeltem Feuer mit einfachem Eis. Nutzlast vorerst nur in Waffen mit Energieblase.
 11. Die Energieleine nimmt keine Richtwirkung.
