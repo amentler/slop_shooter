@@ -59,7 +59,7 @@
   SP.hilfe = function (idx) {
     const L = SP.LEVELS[idx], e = L && has(SP.save.run.at, L.id) && SP.save.run.at[L.id], H = R.hilfe;
     if (!e || !SP.save.hilfe || e.hier < H.ab) return 0;
-    return Math.min(H.max, Math.round((H.start + H.je * (e.hier - H.ab)) * 100) / 100);
+    return Math.min(idx >= H.spaet.ab ? H.spaet.max : H.max, Math.round((H.start + H.je * (e.hier - H.ab)) * 100) / 100);
   };
   SP.verstaerkt = function (st, h) { if (h) { st.hull = Math.round(st.hull * (1 + h)); st.shield = Math.round(st.shield * (1 + h)); } return st; };
   /* Das teuerste Schiff, das der Händler verkauft, das die Kasse hergibt und das mehr kostet als das geflogene; null = keins. */
