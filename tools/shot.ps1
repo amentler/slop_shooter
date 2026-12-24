@@ -9,11 +9,14 @@
 #   -out       Ausgabeordner; Vorgabe tools\out (steht in .gitignore)
 #   -budget    virtuelle Zeit in ms, die die Seite nach dem Laden weiterläuft
 #   -ohneBild  nur Titel und Fehler, kein Bild (halbe Laufzeit)
+#   -nurBild   nur das Bild, kein Titel und keine Fehler (Gegenstück zu -ohneBild, siehe pruefen.ps1)
 #   -profilBehalten  das Browserprofil am Ende nicht löschen (für mehrere Aufrufe hintereinander, siehe pruefen.ps1)
 #   -objekt    Ergebnis als Objekt (name, url, title, err, console, timeout, png) statt als Textzeile
+# Jedes Bildschirmfoto hält den Bildschirm des Rechners für einen Moment wach (Edge fordert ihn während der Aufnahme an) und setzt
+# damit die Frist bis zum Ausschalten zurück; --dump-dom und Ton tun das nicht. Bilder deshalb sparsam und am Stück aufnehmen.
 # Alle Aufrufe teilen sich ein Browserprofil (<out>\profil). Deshalb nicht zwei Aufrufe gleichzeitig mit demselben -out.
 param([string]$name = "shot", [string]$query = "", [string]$size = "520,900", [int]$port = 8080, [string]$base = "",
-      [string]$out = "", [int]$budget = 1500, [switch]$ohneBild, [switch]$profilBehalten, [switch]$objekt)
+      [string]$out = "", [int]$budget = 1500, [switch]$ohneBild, [switch]$nurBild, [switch]$profilBehalten, [switch]$objekt)
 
 $edge = "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
 if (-not (Test-Path -LiteralPath $edge)) { throw "Edge nicht gefunden: $edge" }
@@ -35,8 +38,10 @@ if (-not $ohneBild) {
   $p = Start-Process -FilePath $edge -ArgumentList ($common + @("--screenshot=`"$png`"", "`"$url`"")) -PassThru
   if (-not $p.WaitForExit(90000)) { Stop-Process -Id $p.Id -Force; $timeout = $true }
 }
-$p = Start-Process -FilePath $edge -ArgumentList ($common + @("--enable-logging=stderr", "--dump-dom", "`"$url`"")) -RedirectStandardError $log -RedirectStandardOutput $domf -PassThru
-if (-not $p.WaitForExit(120000)) { Stop-Process -Id $p.Id -Force; $timeout = $true }
+if (-not $nurBild) {
+  $p = Start-Process -FilePath $edge -ArgumentList ($common + @("--enable-logging=stderr", "--dump-dom", "`"$url`"")) -RedirectStandardError $log -RedirectStandardOutput $domf -PassThru
+  if (-not $p.WaitForExit(120000)) { Stop-Process -Id $p.Id -Force; $timeout = $true }
+}
 
 $dom = ""
 if (Test-Path -LiteralPath $domf) { $dom = [string](Get-Content -LiteralPath $domf -Raw -Encoding UTF8) }

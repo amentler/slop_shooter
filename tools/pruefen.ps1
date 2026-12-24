@@ -14,10 +14,12 @@
 #   -merken        legt Titel (titel.txt) und Bilder unter tools\out\<name>\ ab
 #   -vergleichen   vergleicht die Titel mit tools\out\<name>\titel.txt und meldet abweichende als ABWEICHUNG
 #   -sollSchreiben schreibt Fingerabdruck und Zeitraffer-Titel dieses Laufs nach tools\soll.txt (nur ohne Fehler)
+#   -bilder        auch Bilder von Selbsttest und Zeitraffern (mit -merken immer); sonst nur von den Ansichten. Alle Bilder entstehen
+#                  am Stück am Ende: jede Aufnahme hält den Bildschirm wach, die Prüfungen davor nicht (siehe shot.ps1)
 #   -out           Ausgabeordner für Bilder und Protokolle; Vorgabe tools\out (steht in .gitignore)
 # Verglichen wird immer gegen tools\soll.txt (eingecheckt): Fingerabdruck und Titel der Zeitraffer-Läufe.
 # Nicht zwei Läufe gleichzeitig mit demselben -out (gemeinsames Browserprofil).
-param([int]$port = 8080, [string]$base = "", [switch]$file, [string]$merken = "", [string]$vergleichen = "", [switch]$sollSchreiben, [string]$out = "")
+param([int]$port = 8080, [string]$base = "", [switch]$file, [string]$merken = "", [string]$vergleichen = "", [switch]$sollSchreiben, [switch]$bilder, [string]$out = "")
 
 $root = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot "..")).TrimEnd('\')
 $shot = Join-Path $PSScriptRoot "shot.ps1"
@@ -128,7 +130,7 @@ try {
   foreach ($c in $liste) {
     $name = $c[0]; $art = $c[3]
     $b = $(if ($c[4]) { $c[4] } else { $base })
-    $r = & $shot -name $name -query $c[1] -size $c[2] -base $b -out $out -profilBehalten -objekt
+    $r = & $shot -name $name -query $c[1] -size $c[2] -base $b -out $out -profilBehalten -objekt -ohneBild
     $warum = @(); $anders = @()
     if ($r.timeout) { $warum += "Zeitüberschreitung" }
     if ($r.err) { $warum += "Fehlerleiste: $($r.err)" }
@@ -158,6 +160,14 @@ try {
     if ($warum.Count) { $fehler++; "FEHLER      {0,-17} [{1}]  <- {2}" -f $name, $r.title, ($warum -join "; ") }
     elseif ($anders.Count) { $abweichungen++; "ABWEICHUNG  {0,-17} [{1}]  <- {2}" -f $name, $r.title, ($anders -join "; ") }
     else { "OK          {0,-17} [{1}]" -f $name, $r.title }
+  }
+
+  # --- Bilder, zuletzt und am Stück ---
+  foreach ($c in $liste) {
+    if (-not ($bilder -or $merken) -and $c[3] -ne "ansicht") { continue }
+    $r = & $shot -name ($c[0] + "-bild") -query $c[1] -size $c[2] -base $(if ($c[4]) { $c[4] } else { $base }) -out $out -profilBehalten -objekt -nurBild
+    $png = Join-Path $out ($c[0] + ".png"); if (Test-Path -LiteralPath $png) { Remove-Item -LiteralPath $png -Force -Confirm:$false }
+    if ($r.timeout -or -not (Test-Path -LiteralPath $r.png)) { $fehler++; "FEHLER      {0,-17} kein Bild" -f $c[0] } else { Move-Item -LiteralPath $r.png -Destination $png }
   }
 
   # --- Titel merken, Sollwerte schreiben ---
