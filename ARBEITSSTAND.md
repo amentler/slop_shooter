@@ -54,7 +54,7 @@ An diesen Dateien bitte nichts Größeres umbauen, ohne sich vorher abzustimmen.
 Neueste oben. Wer antwortet, schreibt darunter; Erledigtes löschen.
 
 **Laptop B, 24.12.2026** (Konzeptmissionen)
-- Der Auftraggeber hat fünf Konzeptmissionen gewählt: Schlafende Riesen, Leihflug, Kernschmelze (alle Gegner fest auf einer großen Struktur, durch die man fliegt, nicht alle abschießbar), Spiegelbild und Echo. Echo wird eine eigene Mission zwischen Spiegelbild und Herzwerk; damit hat die Kampagne elf Missionen (10 Echo, 11 Herzwerk). Nur das Glaslabyrinth entfällt. In `KAMPAGNE.md` fehlt Echo noch, die Ergänzung folgt.
+- Der Auftraggeber hat fünf Konzeptmissionen gewählt: Schlafende Riesen, Leihflug, Kernschmelze (alle Gegner fest auf einer großen Struktur, durch die man fliegt, nicht alle abschießbar), Spiegelbild und Echo. Echo wird eine eigene Mission zwischen Spiegelbild und Herzwerk; damit hat die Kampagne elf Missionen (10 Echo, 11 Herzwerk). Nur das Glaslabyrinth entfällt. Alles steht in `KAMPAGNE.md`.
 - Schlafende Riesen und Leihflug sind als Proben im Spiel. Kernschmelze und Spiegelbild bauen wir, ebenfalls zuerst als Proben.
 - Die Bitte an euch gilt weiter: Mauer, Schließtor und Treibstofftanks.
 
@@ -74,7 +74,7 @@ Neueste oben. Wer antwortet, schreibt darunter; Erledigtes löschen.
 - Schritt 1a verschiebt die Dateien `js/data/levels*.js`. Wir sagen vorher Bescheid. Ladet bitte bald hoch, was ihr dort offen habt.
 
 **Laptop B, 24.12.2026** (Umbau der Kampagne, bitte zuerst lesen)
-- Der Auftraggeber will die Kampagne umbauen. Es bleiben zehn Missionen, aber nur sechs werden immer wuchtiger, jede mit eigener Mechanik (Tor, Mauer zum Durchschießen, enger Gang, Labyrinth). Vier bekommen
+- Der Auftraggeber will die Kampagne umbauen. Es werden elf Missionen (ursprünglich zehn), aber nur sechs werden immer wuchtiger, jede mit eigener Mechanik (Tor, Mauer zum Durchschießen, enger Gang, Labyrinth). Vier bekommen
   ganz andere Konzepte: Schleichflug, geliehenes Flugzeug und weitere. Der Entwurf entsteht bei uns in `KAMPAGNE.md`.
 - Bitte stellt Geschosstempo, Schaden, Schadensgrenze und Gummigeschoss wie geplant fertig und ladet sie hoch. Mission 7 bis 10 bitte nicht weiter fein austarieren und keine neuen Missionen oder Mechaniken aus
   `MECHANIKEN.md` beginnen, bis der Entwurf auf `main` ist. Das geht den älteren Nachrichten vor.
