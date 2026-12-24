@@ -28,7 +28,7 @@
   /* Vergleich in derselben Fassung als Pfeile */
   function change(from, to, i) {
     const a = values(from, i), b = values(to, i);
-    return '<span class="arrs">' + H.arrow('Wucht', a.dps, b.dps, true) + H.arrow('Hitze', a.heat, b.heat, false) + '</span>';
+    return '<span class="arrs">' + H.arrow('Wucht', a.dps, b.dps, true) + H.arrow('Hitze', a.heat, b.heat, false) + '</span>' + (SP.save.slots[i] === to ? '' : H.folgeZeile({ slot: i, k: to }));
   }
 
   F.state = function () { return S; };
@@ -71,7 +71,7 @@
         '<div class="fit-a">' + btn('fitDone', '', 'Fertig', 'pri big1') + more + undo + '</div>';
     } else {
       const pre = SP.fitDefault(S.key), list = SP.fitPlaces(S.key).filter(function (q) { return q.k !== S.key; }), rest = list.filter(function (q) { return q.slot !== pre; }), open = list.some(function (q) { return !q.why; });
-      h += '<div class="fit-b"><p class="fit-m">' + (pre >= 0 ? (rest.length ? 'Oder in eine andere Fassung:' : '') : open ? 'Gegen welche tauschen?' : 'Dieses Schiff hat dafür keine passende Fassung.') + '</p>' +
+      h += '<div class="fit-b"><p class="fit-m">' + (pre >= 0 ? H.folgeZeile({ slot: pre, k: S.key }) + (rest.length ? 'Oder in eine andere Fassung:' : '') : open ? 'Gegen welche tauschen?' : 'Dieses Schiff hat dafür keine passende Fassung.') + '</p>' +
         '<div class="fit-g">' + rest.map(target).join('') + '</div></div>' +
         '<div class="fit-a">' + (pre >= 0 ? btn('fitInto', pre, 'Einbauen · ' + place(pre), 'pri big1') : '') + (S.kind === 'wahl' ? btn('fitStore', '', 'Abbrechen') : more + btn('fitStore', '', 'Ins Lager') + undo) + '</div>';
     }

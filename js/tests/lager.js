@@ -15,6 +15,19 @@
     act.unequip(0); const g1 = zahl('w|laser:1') === 1 && zahl('w|streu:1') === 2; act.equip('laser:1', 0); act.unequip(1);
     ok('G Ausbauen bringt die Kachel zurück, Einbauen nimmt sie weg', g1 && !kachel('w|laser:1') && zahl('w|streu:1') === 3);
     s = setz({ 'laser:1': 1 }, ['laser:1']); ok('G Leeres Lager sagt, dass alles eingebaut ist', /alles ist eingebaut/.test(q('.dock-pane.on').textContent));
+    /* Leeres Lager: Vorschläge des Händlers und der Weg in die Werkbank */
+    s = setz({ 'blase:1': 1 }, ['blase:1']); s.had.laser = s.had.eis = 1; UI.render();
+    const tipps = function () { return [].slice.call(document.querySelectorAll('.vorschlag .tile')); }, v1 = tipps(), kn = v1.filter(function (e) { return e.dataset.act === 'selN'; }), kid = kn[0] && kn[0].dataset.arg;
+    ok('G Leeres Lager: zwei bis vier Angebote, neue Waffen passen in einen freien Platz', v1.length >= 2 && v1.length <= 4 && kn.length > 0 && kn.every(function (e) { return SP.fitDefault(e.dataset.arg + ':1') >= 0 && SP.MODULES[e.dataset.arg].unlock <= SP.completedCount(); }));
+    const c0 = s.credits, preis = SP.unitPrice(kid, 1), g3 = tap('.vorschlag [data-arg="' + kid + '"]') && UI.ws.sel() === 'n|' + kid && s.credits === c0 && tap('#ws-detail [data-act="kaufN"]');
+    ok('G Vorschlag antippen zeigt ihn, der Knopf kauft und baut ein', g3 && s.credits === c0 - preis && s.slots.indexOf(kid + ':1') >= 0);
+    UI.ws.select(null); UI.render(); const f = q('.forsch'), paar = f.dataset.arg.split('|'), merk = JSON.stringify([s.tried, s.recipes, s.inv, s.credits]), g4 = SP.pairState(paar[0], paar[1]) === '' && paar.every(SP.isPart);
+    f.click(); const st = UI.bench.state();
+    ok('G „Neue Waffe erforschen“ legt eine unversuchte Kombination auf, ohne sie zu verraten oder zu probieren', g4 && st.a === paar[0] && st.b === paar[1] && !!q('.b-out.s-unknown') && merk === JSON.stringify([s.tried, s.recipes, s.inv, s.credits]));
+    UI.wsTab('lager'); { const auf = SP.shopOpen; SP.shopOpen = function () { return false; }; UI.render(); const zu = !tipps().length && !!q('.forsch'); SP.shopOpen = auf; UI.render(); ok('G Händler geschlossen: nur der Weg in die Werkbank', zu); }
+    SP.fitPlaces('blase:1').forEach(function (p) { if (!p.k) { SP.invAdd('blase', 1, 1); s.slots[p.slot] = 'blase:1'; } }); UI.render();
+    const g5 = tipps().length > 1; SP.LEVELS.slice(0, 3).forEach(function (l) { s.completed[l.id] = 1; }); UI.render();
+    ok('G Alles belegt: angeboten wird der Ausbau, ein Tipp öffnet die Waffe am Schiff', g5 && tipps().length > 0 && tipps().every(function (e) { return e.dataset.act === 'vorSlot'; }) && tap('.vorschlag .tile') && UI.ws.selSlot() >= 0 && !!q('#ws-detail [data-act="raiseW"]'));
 
     /* Schiffswechsel: gelobt, darf nie schlechter werden */
     const L = 'streu:2:4:1:1';

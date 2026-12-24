@@ -106,18 +106,18 @@
       tmp.innerHTML = kachel(e.dataset.arg); UI.lager.icons(tmp); e.replaceWith(tmp.firstChild);
     });
   }
-  /* Das Bild der Kachel fliegt in den Korb; ohne Bewegungswunsch oder bei „Sparsam" entfällt es. */
-  function flug(von, v) {
+  /* Das Bild einer Kachel fliegt zum Element z (Korb, linke Zutat der Werkbank); ohne Bewegungswunsch oder bei „Sparsam" entfällt es. */
+  V.flug = function (von, z) {
     if (!von || !von.animate || SP.gfx.quality.stufe().fx === 0 || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
-    const c = von.canvas, z = document.querySelector('#sellzone [data-arg="' + v + '"]'); if (!c || !z) return;
+    const c = von.canvas; if (!c || !z) return;
     const b = z.getBoundingClientRect(), g = document.createElement('canvas'); g.width = c.width; g.height = c.height; g.getContext('2d').drawImage(c, 0, 0);
     g.className = 'k-flug'; g.style.cssText = 'left:' + von.x + 'px;top:' + von.y + 'px'; document.body.appendChild(g);
     g.animate([{ transform: 'none' }, { transform: 'translate(' + (b.left + b.width / 2 - 22 - von.x) + 'px,' + (b.top + b.height / 2 - 22 - von.y) + 'px) scale(.8)', opacity: .7 }], { duration: 220, easing: 'ease-in' }).onfinish = function () { g.remove(); };
-  }
-  function start(v) {
-    const e = document.querySelector('.sellgrid [data-arg="' + v + '"] canvas'); if (!e) return null;
+  };
+  V.start = function (e) {   // Bild e und sein Platz, bevor neu gezeichnet wird
+    if (!e) return null;
     const r = e.getBoundingClientRect(); return { canvas: e, x: r.left + r.width / 2 - 22, y: r.top + r.height / 2 - 22, animate: !!e.animate };
-  }
+  };
   /* Legt ein Exemplar in den Korb; true = es liegt drin. */
   V.put = function (v) {
     const i = info(v); if (!i) return false;
@@ -126,10 +126,10 @@
       const all = Object.keys(SP.save.inv).reduce(function (n, k) { return n + SP.save.inv[k] - im('w|' + k); }, 0);
       if (all < 2) { toast('Die letzte Waffe bleibt an Bord'); SP.audio.play('error'); return false; }
     }
-    const von = start(v);
+    const von = V.start(document.querySelector('.sellgrid [data-arg="' + v + '"] canvas'));
     korb[v] = im(v) + 1; sicher = false; fertig = 0; SP.audio.play('equip');
     if (blatt) { blatt = null; UI.render(); } else neu(v);
-    flug(von, v);
+    V.flug(von, document.querySelector('#sellzone [data-arg="' + v + '"]'));
     return true;
   };
   Object.assign(A, {
