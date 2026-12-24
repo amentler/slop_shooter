@@ -736,6 +736,7 @@ Aufteilung für Handy, Tablet und PC sowie die weitere Bedienung: `WERKSTATT.md`
 - [A] Ein Schiff frei zusammenstellen und damit in eine beliebige Mission starten. [V] Wählbar sind Schiff, Waffen je Platz mit Stufe, Feuerrate, Krit und Kühler, Geräte, Ausbau, Wingmen; Schnellwahl „Alles leer", „Mittel", „Voll" und „Mein Schiff". Hitze gegen Kühlung und Energie stehen immer im Bild.
 - [V] Start in jeder Etappe jeder Mission oder direkt beim Wächter bzw. Boss. Danach zurück in den Prüfstand; die letzten acht Zusammenstellungen bleiben, jede lässt sich als Text weitergeben.
 - [V] Streng getrennt vom Spielstand: kein Geld, keine Beute, kein Fortschritt, auch nicht bei Absturz oder Neuladen. Im Bericht sind solche Flüge als Prüfstand vermerkt.
+- [V] Szenarien: Über den Prüfstand sind die 30 Prüfszenarien erreichbar, als ganze Mission oder nur die Bossetappe. Nach jedem Flug drei Knöpfe „zu leicht“, „genau richtig“, „zu schwer“; ein Tipp führt zum nächsten Szenario. Die Liste zeigt die eigenen Urteile; sie stehen samt Flugbericht im Exporttext.
 
 ### Testgelände
 
