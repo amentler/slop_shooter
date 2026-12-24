@@ -115,7 +115,7 @@
       const P5 = planVon(L()), roh = SP.BOSSES[P5.boss].hp, rohCr = SP.BOSSES[P5.boss].credits;
       UI.show('endlos'); const v5 = body.querySelector('.el-karte').textContent.indexOf('Boss: ' + SP.BOSSES[P5.boss].name) >= 0;
       tu('endlosLos'); S = D(); S.qi = S.queue.length; S.enemies.length = 0; sys.spawnBoss();
-      const B = S.boss, h1 = B.hp === P5.endlos.bossHp && B.maxhp === B.hp && B.def.credits === P5.endlos.einnahme.abschluss && SP.BOSSES[P5.boss].hp === roh && SP.BOSSES[P5.boss].credits === rohCr;
+      const B = S.boss, h1 = B.hp === Math.round(P5.endlos.bossHp * (B.def.mitSchild || 1)) && B.maxhp === B.hp && B.def.credits === P5.endlos.einnahme.abschluss && SP.BOSSES[P5.boss].hp === roh && SP.BOSSES[P5.boss].credits === rohCr;
       S.endlos.kampf = 59; sys.endlosSchritt(0.5); const h2 = B.hp === B.maxhp; S.endlos.kampf = 61; sys.endlosSchritt(1); const h3 = t.near(B.hp, B.maxhp * 0.98);
       L().kapsel = 0; const c5 = SP.save.credits; sys.kill(B); S.overT = 0; schritt(); G.stop();
       ok('EF Boss-Etappe: Leben nach der Gefahr, seine Münzen sind der Abschlussanteil, ab 60 s Kampf verliert er 2 % je Sekunde; sein Ende füllt die Kapsel und zahlt Prämie und Meilenstein',

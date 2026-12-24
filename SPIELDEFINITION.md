@@ -281,12 +281,12 @@ Zwischengegner sind nicht gebaut.
 
 | Boss | Mission | Leben | Credits | Ablauf |
 |---|---|---|---|---|
-| Goliath | 1 | 900 | 2 700 | [A] schwerer Kreuzer mit Streufeuer; [V] drei Phasen; zwei Drehtürme, Breitseite mit angezeigter Lücke, Kanone im Bug |
-| Hydra | 2 | 1 900 | 4 500 | [A] schneller Kommandant mit Zielprojektilen; [V] drei Köpfe mit eigenen Waffen und Biss auf markierter Bahn; je Phase platzt ein Kopf |
-| Leviathan | 3 | 3 400 | 7 200 | [A] mehrphasig, Sperrfeuer; [V] gegliederter Wal, dessen Leib den Raum versperrt; Sonarringe mit Lücke und Maulstrahl |
-| Arachne | 4 | 4 800 | 12 150 | [V] huschende Spinne; spannt heiße Fäden zwischen zerstörbaren Knoten, zielt mit dem Scharfschützengewehr |
-| Matriarchin | 5 | 5 400 | 20 250 | [V] Blütenkelch, geschlossen unverwundbar; verliert je Phase zwei Blätter und kann in Phase 3 nicht mehr schließen |
-| Erebos | 6 | 9 000 | 33 300 | [V] Kern in drei drehenden Ringen; vier Phasen mit angekündigten Lanzen durch die Ringlücken, Spiralen, Geschosswänden und Nova |
+| Goliath | 1 | 4 700 | 2 700 | [A] schwerer Kreuzer mit Streufeuer; [V] drei Phasen; zwei Drehtürme, Breitseite mit angezeigter Lücke, Kanone im Bug |
+| Hydra | 2 | 6 800 | 4 500 | [A] schneller Kommandant mit Zielprojektilen; [V] drei Köpfe mit eigenen Waffen und Biss auf markierter Bahn; je Phase platzt ein Kopf |
+| Leviathan | 3 | 11 000 | 7 200 | [A] mehrphasig, Sperrfeuer; [V] gegliederter Wal, dessen Leib den Raum versperrt; Sonarringe mit Lücke und Maulstrahl |
+| Arachne | 4 | 12 000 | 12 150 | [V] huschende Spinne; spannt heiße Fäden zwischen zerstörbaren Knoten, zielt mit dem Scharfschützengewehr |
+| Matriarchin | 5 | 29 000 | 20 250 | [V] Blütenkelch, geschlossen unverwundbar; verliert je Phase zwei Blätter und kann in Phase 3 nicht mehr schließen |
+| Erebos | 6 | 41 600 | 33 300 | [V] Kern in drei drehenden Ringen; vier Phasen mit angekündigten Lanzen durch die Ringlücken, Spiralen, Geschosswänden und Nova. [A] Er hat einen Schild. [V] Eine Korona steht zu Beginn und kehrt zu Beginn der Phasen 2 und 4 zurück, nie von selbst. Bricht sie, ist er 5 s angeschlagen: Er nimmt 40 % mehr Schaden und beginnt 1,2 s lang keinen neuen Angriff. Dafür hat er 20 % weniger Leben, der Kampf dauert mit normalen Waffen gleich lang, mit Laser und Railgun kürzer. Bis die Mission geschafft ist, erscheint einmal je Sitzung der Hinweis „Schild: Laser brechen ihn, Railguns durchdringen ihn“ |
 
 ### Gelände
 
