@@ -17,9 +17,16 @@
     $('app').dataset.ort = id === 'panel' ? view : id;
   }
   function toast(msg) {
+    if (vonNull()) msg = String(msg).replace('Nicht genug Credits', 'Nicht genug in der Laufkasse');
     const t = $('toast'); t.textContent = msg; t.classList.add('on');
     clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove('on'); }, 2200);
   }
+  /* Ist gerade ein Lauf von null betreten (Endlosmodus)? Dann zeigen alle Ansichten seinen eigenen Stand, die Laufkasse eingeschlossen. */
+  function vonNull() { return !!SP.endlosAktiv && SP.endlosAktiv() === 'neu'; }
+  /* Kennzeichnet die Laufkasse: Alle Credits tragen dann ihre Farbe (css/endlos.css), Kopfzeile und Flug dazu das Wort „Laufkasse". */
+  function kasse() { const n = vonNull(); $('app').classList.toggle('laufkasse', n); return n; }
+  /* Ab wann es etwas gibt: „Mission n", im Lauf von null die Etappe, mit der dasselbe erreicht ist (SP.ENDLOS_LAUF.jeMission) */
+  function wann(n) { return vonNull() ? 'Etappe ' + ((n - 1) * SP.ENDLOS_LAUF.jeMission + 1) : 'Mission ' + n; }
   /* Maskiert Text aus den Daten für HTML – alles, was in ein Attribut geschrieben wird, läuft hier durch. */
   function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   function btn(act, arg, label, cls, disabled) {
@@ -41,7 +48,8 @@
   }
   /* Helfer für die anderen Dateien der Oberfläche */
   UI.toast = toast;
-  UI.h = { $: $, btn: btn, cr: cr, plural: plural, pct: pct, num: num, esc: esc, bought: bought, screen: screen };
+  UI.h = { $: $, btn: btn, cr: cr, plural: plural, pct: pct, num: num, esc: esc, bought: bought, screen: screen, vonNull: vonNull, wann: wann };
+  UI.kasse = kasse;
   /* Name der gezeigten Ansicht ('menu', 'kampagne', 'hangar', 'werkstatt', 'spielstand') */
   UI.view = function () { return view; };
   /* Den nächsten Klick verschlucken: nach dem Ablegen beim Ziehen folgt sonst ein Klick auf das Ziel. */
@@ -55,13 +63,14 @@
     try { return fn(a, b, c); } finally { if (!--busy && dirty) { dirty = false; if ($('overlay').querySelector('.opt-flug')) optionenImFlug(); else UI.render(); } }
   };
   SP.on('save', function () {
+    kasse();
     if (busy) dirty = true;
     else if ($('overlay').querySelector('.opt-flug')) optionenImFlug();
     else if ($('scr-panel').classList.contains('on')) UI.render();   // im Flug bleibt die verdeckte Ansicht, wie sie ist
   });
 
   UI.show = function (v) {
-    view = v;
+    view = v; kasse();
     if (UI.verkauf) UI.verkauf.leeren();   // der Korb gilt nur, solange der Verkauf offen ist
     if (UI.fit) UI.fit.close();   // Ergebnisblatt der Werkstatt: das Gebaute liegt längst im Lager
     if (v === 'menu') { screen('menu'); return; }
@@ -75,7 +84,7 @@
   UI.render = function () {
     if (!TITLES[view]) return;
     const v = UI.views[view], body = $('panel-body'), top = body.scrollTop;
-    $('panel-credits').innerHTML = cr(SP.save.credits);
+    $('panel-credits').innerHTML = (kasse() ? '<small>Laufkasse</small>' : view === 'endlos' ? '<small>Kampagne</small>' : '') + cr(SP.save.credits);   // im Endlosmodus steht dabei, wessen Geld es ist
     body.innerHTML = v();
     if (v.after) v.after(body);
     body.scrollTop = top;

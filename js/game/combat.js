@@ -79,7 +79,7 @@
   function dropPickup(x, y, plain) {   // plain: keine Waffe (Waffenträger lassen nie eine fremde fallen)
     const S = G.S;
     x = Math.max(20, Math.min(W - 20, x));
-    S.dropT = rand(SP.DROP_EVERY[0], SP.DROP_EVERY[1]);
+    S.dropT = sys.dropTakt();
     if (!plain && (!S.gotW || SP.rng() < SP.WEAPON_DROP.chance)) { // Waffen-Drop; der erste große Drop eines Flugs ist immer eine Waffe
       S.gotW = true;
       S.pickups.push({ type: 'weapon', w: SP.rollWeaponDrop(S.test ? 1 : S.endlos ? S.endlos.dropZeile : S.idx + 1), x: x, y: y, t: 0 });

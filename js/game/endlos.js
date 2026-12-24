@@ -19,9 +19,12 @@
   sys.endlosFlug = function (o) {
     const e = o.L.endlos, boss = e.abschluss === 'boss';
     return { id: o.id, frei: !o.id, nr: e.nr, g: e.g, platz: e.platz, boss: boss, dropZeile: e.dropZeile, tempo: e.tempo, schussMax: e.schussMax, bossHp: e.bossHp,
+      drops: SP.ENDLOS_LAUF.drops[e.art] || null,   // eigener Takt der großen Drops (von null dichter); null = SP.DROP_EVERY
       grenzen: e.grenzen, brennt: e.brennt, bossCr: e.einnahme.abschluss, praemie: e.einnahme.praemie + (boss ? 0 : e.einnahme.abschluss),   // Abschlussanteil: beim Boss als seine Münzen, sonst mit der Prämie
       kampf: 0, zuEnde: false, max: { gegner: 0, klein: 0, geschosse: 0 } };
   };
+  /* Sekunden bis zum nächsten großen Drop (combat.js, enemy-weapons.js), im Etappenflug nach seiner Art */
+  sys.dropTakt = function () { const E = G.S.endlos, d = E && E.drops || SP.DROP_EVERY; return SP.util.rand(d[0], d[1]); };
   /* Ansage beim Start */
   sys.endlosBanner = function (L) {
     const txt = ('ETAPPE ' + L.endlos.nr + ' · ' + L.name).toUpperCase();

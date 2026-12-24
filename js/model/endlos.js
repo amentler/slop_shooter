@@ -9,7 +9,8 @@
          weg: letzte Einträge des Etappenplans (höchstens ZAHLEN.wegMax; den Inhalt bestimmt der Generator),
          kapsel: Rettungskapseln, paid: aus der laufenden Etappe schon gutgeschriebene Münzen,
          zu: true = beendet, das Andenken ist noch offen (nur neu),
-         sum: { cr, kills, pkt, t, bosse, funde, et: geschaffte Etappen, gef: höchste geschaffte Gefahr, sold },
+         sum: { cr, kills, pkt, t, bosse, funde, et: geschaffte Etappen, gef: höchste geschaffte Gefahr, sold,
+                meil: Prämien aus Meilensteinen, rez: im Lauf dazugelernte Rezepte (bei schiff nur die aus Meilensteinen) },
          stand: nur neu – ein vollständiger eigener Spielstand (Laufkasse, Schiffe, Lager, Händler) } } }
    SP.root ist immer die Kampagne, SP.save der aktive Stand (js/model/save.js). Während eines Laufs von null schreiben nur
    vier Vorgänge in die Kampagne, alle hier: Rezept gelernt und Einstellungen (abgleich, vor jedem Speichern), Etappe gebucht
@@ -30,6 +31,7 @@
     meilW: 0.5, meilAlle: 0.75,         // Prämie eines Meilensteins als Anteil von W(C); sind alle Rezepte bekannt, der höhere
     andenkenAb: 5,                      // Andenken ab so vielen geschafften Etappen
     jeMission: 2,                       // von null: so viele geschaffte Etappen zählen wie eine abgeschlossene Mission
+    drops: { schiff: null, neu: [8, 12] },   // Sekunden zwischen zwei großen Drops (5.3); null = wie in der Kampagne (SP.DROP_EVERY)
     wegMax: 8,
     einstellungen: ['dev', 'hilfe', 'shake', 'vibe', 'bloom', 'grafik', 'hand', 'balken', 'volFx', 'volMu']   // gelten in beiden Ständen
   };
@@ -44,7 +46,7 @@
   function missionen() { return Object.keys(SP.root.completed).length; }
   function gutschrift(stand, n) { stand.credits = Math.min(SP.ECO.cap, stand.credits + Math.max(0, Math.floor(n))); }
   function frischBest() { return { et: 0, gef: 0, pkt: 0, t: 0, n: 0, schiff: '', slots: [] }; }
-  function frischSum() { return { cr: 0, kills: 0, pkt: 0, t: 0, bosse: 0, funde: 0, et: 0, gef: 0, sold: 0 }; }
+  function frischSum() { return { cr: 0, kills: 0, pkt: 0, t: 0, bosse: 0, funde: 0, et: 0, gef: 0, sold: 0, meil: 0, rez: 0 }; }
   /* Rezeptwissen gilt in beide Richtungen: was einer der beiden Stände kennt, kennen danach beide. */
   function rezepte(a, b) {
     Object.keys(a.recipes).forEach(function (id) { if (a.recipes[id]) b.recipes[id] = 1; });
@@ -64,6 +66,7 @@
     if (aktiv() !== 'neu') return;
     const w = SP.root, s = SP.save;
     Z.einstellungen.forEach(function (k) { w[k] = s[k]; });
+    lauf('neu').sum.rez += Object.keys(s.recipes).filter(function (id) { return s.recipes[id] && !w.recipes[id]; }).length;
     rezepte(w, s);
   }
   SP.vorSchreiben.push(abgleich);
@@ -139,7 +142,7 @@
     const l = {
       id: r.id, seed: int(r.seed, SEED_MAX - 1), c: Math.min(SP.LEVELS.length, Math.max(Z.ab, int(r.c))), nr: nr,
       wahl: r.wahl === 0 || r.wahl === 1 ? r.wahl : null, weg: [], kapsel: int(r.kapsel, Z.kapsel), paid: int(r.paid), zu: art === 'neu' && r.zu === true,
-      sum: { cr: int(u.cr), kills: int(u.kills), pkt: int(u.pkt), t: zahl(u.t), bosse: int(u.bosse), funde: int(u.funde), et: int(u.et, nr - 1), gef: zahl(u.gef, 999), sold: int(u.sold) }
+      sum: { cr: int(u.cr), kills: int(u.kills), pkt: int(u.pkt), t: zahl(u.t), bosse: int(u.bosse), funde: int(u.funde), et: int(u.et, nr - 1), gef: zahl(u.gef, 999), sold: int(u.sold), meil: int(u.meil), rez: int(u.rez, 9999) }
     };
     if (Array.isArray(r.weg)) r.weg.slice(-Z.wegMax).forEach(function (x) { const t = JSON.stringify(x); if (x !== null && t !== undefined && t.length <= 2000) l.weg.push(JSON.parse(t)); });
     if (art === 'neu') l.stand = SP.normSave(r.stand);
@@ -185,13 +188,16 @@
     const l = lauf(a);
     return r && r.id === l.id && r.nr === l.nr ? '' : 'nr';
   }
+  function ergebnis(art, l) { const u = l.sum; return { art: art, id: l.id, et: u.et, gef: u.gef, sum: Object.assign({}, u), best: Object.assign({}, E().best[art]), andenken: art === 'neu' && u.et >= Z.andenkenAb, meil: SP.endlosMeilNaechster(art) }; }
+  /* Auswertung des beendeten Laufs, der noch auf sein Andenken wartet (auch nach dem Neuladen), sonst null */
+  SP.endlosWartet = function () { const l = lauf('neu'); return l && l.zu ? ergebnis('neu', l) : null; };
   /* Lauf beenden: Auswertung { art, id, et, gef, sum, best, andenken, meil: nächster Meilenstein oder null }. Der Ertrag ist
      längst gebucht; von null bleibt der Lauf ab ZAHLEN.andenkenAb Etappen stehen (zu), bis das Andenken gewählt ist. */
   function beenden(art) {
-    const l = lauf(art), e = E(), u = l.sum;
+    const l = lauf(art), e = E();
     if (aktiv() === art || (art === 'neu' && SP.save === l.stand)) verlassen();
-    const aus = { art: art, id: l.id, et: u.et, gef: u.gef, sum: Object.assign({}, u), best: Object.assign({}, e.best[art]), andenken: false, meil: SP.endlosMeilNaechster(art) };
-    if (art === 'neu' && u.et >= Z.andenkenAb) { l.zu = true; l.wahl = null; l.paid = 0; aus.andenken = true; }
+    const aus = ergebnis(art, l);
+    if (aus.andenken) { l.zu = true; l.wahl = null; l.paid = 0; }
     else e.lauf[art] = null;
     return aus;
   }
@@ -270,8 +276,8 @@
       if (m <= e.meil[a] || et < m) return;
       const pool = SP.recipeList().filter(function (id) { return !w.recipes[id] && !SP.nurBeute(id); }), rid = pool.length ? pool[(l.seed + m) % pool.length] : null;
       const cr = SP.endlosMeilPraemie(l.c, !rid);
-      if (rid) w.recipes[rid] = s.recipes[rid] = 1;
-      gutschrift(w, cr); e.meil[a] = m;
+      if (rid) { w.recipes[rid] = s.recipes[rid] = 1; u.rez++; }
+      gutschrift(w, cr); e.meil[a] = m; u.meil += cr;
       out.meil.push({ m: m, rezept: rid, cr: cr });
     });
     /* Bestwert: schiff zählt die Gefahr, dann die Etappe; neu die Etappe, dann die Punkte */

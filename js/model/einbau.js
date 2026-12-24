@@ -33,14 +33,14 @@
   }
   function fits() { const o = {}; Object.keys(SP.save.ships).forEach(function (id) { o[id] = SP.save.ships[id].fit; }); return JSON.stringify(o); }
   function remember(kind, before, q) {
-    if (steps.length && steps[steps.length - 1].after !== before) steps = [];
-    steps.push({ kind: kind, before: before, after: state(), q: q && q.price ? q : null });
+    if (steps.length && (steps[steps.length - 1].stand !== SP.save || steps[steps.length - 1].after !== before)) steps = [];
+    steps.push({ stand: SP.save, kind: kind, before: before, after: state(), q: q && q.price ? q : null });
     if (steps.length > UNDO_MAX) steps.shift();
   }
   /* Was ließe sich gerade zurücknehmen? 'craft' | 'install' | 'sell' | '' */
   SP.undoKind = function () {
     const x = steps[steps.length - 1];
-    if (!x || x.after !== state()) return '';
+    if (!x || x.stand !== SP.save || x.after !== state()) return '';   // nie im falschen Stand: Kampagne und Lauf von null können gleich aussehen
     return x.kind === 'sell' && (x.gearAfter !== JSON.stringify(SP.save.gear) || x.fitAfter !== fits() || SP.save.credits < x.gain) ? '' : x.kind;   // Verkauf: der Erlös muss noch da sein
   };
   A.undo = function () {
