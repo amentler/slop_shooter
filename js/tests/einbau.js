@@ -28,8 +28,8 @@
     /* alles belegt: Tausch mit einem Tipp, die alte Waffe bleibt */
     set({ 'blase:1': 1, 'streu:1': 1, 'kanone:1': 1, 'laser:1': 1, 'gewehr:1': 1 }, ['blase:1', 'kanone:1']);
     tile('laser:1'); tap('[data-act="combine"]'); tile('gewehr:1');
-    const b1 = all('.fit-s') === 2 && all('.fit .btn.pri') === 0 && all('.fit-s .fit-v b') === 4;
-    ok('B alles belegt: jede Fassung zeigt Schaden und Hitze alt → neu, ein Tipp tauscht, die alte Waffe liegt im Lager', b1 && tap('.fit-s[data-arg="1"]') && slots().indexOf('blase:1,rail:1,-') === 0 && n('kanone:1') === 1 && SP.freeCount('kanone:1') === 1 &&
+    const b1 = all('.fit-s') === 2 && all('.fit .btn.pri') === 0 && all('.fit-s .arrs') === 2;
+    ok('B alles belegt: jede Fassung zeigt den Unterschied als Pfeile, ein Tipp tauscht, die alte Waffe liegt im Lager', b1 && tap('.fit-s[data-arg="1"]') && slots().indexOf('blase:1,rail:1,-') === 0 && n('kanone:1') === 1 && SP.freeCount('kanone:1') === 1 &&
       txt('.fit-u').indexOf(SP.MODULES.kanone.name + ' 1 liegt im Lager') > 0 && tap('.fit-u [data-act="fitUndo"]') && slots().indexOf('blase:1,kanone:1,-') === 0);
 
     /* eine Zutat war ausgerüstet */

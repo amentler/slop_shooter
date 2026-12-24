@@ -1148,7 +1148,7 @@ s.recipes = {}; s.offer = []; SP.recipeList().slice(7).forEach(function (id) { S
     const W_k1 = all$('.b-pick') === 1 && document.querySelector('.recs.built .t-price').textContent.indexOf(String(MD.strahl.price + MD.gewehr.price).slice(0, 1)) >= 0 && tap('[data-act="pickLvl"][data-arg="1"]') && bench.state().pick.lvl === 2 && tap('[data-act="pickLvl"][data-arg="-1"]');
     const W_k2 = tap('[data-act="pickBuild"]') && n('zielstrahl:1') === 2 && s.credits === 9000 - MD.strahl.price - MD.gewehr.price;
     SP.ui.wsTab('lager'); tap('[data-act="selW"][data-arg="zielstrahl:1"]');
-    const W_k3 = tap('[data-act="raiseW"][data-arg="zielstrahl:1"]') && n('zielstrahl:2') === 1 && n('zielstrahl:1') === 0 && all$('.detail .raise') === 1 && tap('[data-act="upAdd"][data-arg="crit|zielstrahl:2"]') && n('zielstrahl:2:0:1') === 1;
+    const W_k3 = tap('[data-act="raiseW"][data-arg="zielstrahl:1"]') && n('zielstrahl:2') === 1 && n('zielstrahl:1') === 0 && all$('.detail .node[data-vor]') >= 3 && tap('[data-act="upAdd"][data-arg="crit|zielstrahl:2"]') && n('zielstrahl:2:0:1') === 1;
     ok('W Händler baut Entdecktes fertig (Preis auf der Kachel, Blatt mit Stufe); im Detailblatt Stufe und Upgrade direkt kaufen', W_k0 && W_k1 && W_k2 && W_k3 && all$('.dock-tab') >= 1);
     clear({ 'strahl:1': 1, 'gewehr:1': 1 }); s.slots[0] = 'strahl:1'; bench.set('strahl:1', 'gewehr:1'); SP.ui.wsTab('werkbank');
     const W_q1 = all$('.b-out.s-known') === 1 && tap('.b-act [data-act="benchGo"]'), W_q2 = all$('[data-act="benchYes"]') === 0 && all$('.fit [data-act="fitDone"]') === 1;

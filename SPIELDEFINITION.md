@@ -80,8 +80,14 @@ Das Aussehen der Waffen steht in Abschnitt 8.
 
 - [V] Alle Klänge und die Musik entstehen im Browser; es gibt keine Audiodateien.
 - [V] Es gibt Klänge für Schüsse (je Waffenart verschieden), Treffer, Explosionen, Schild und Hülle, Überhitzung, Energiemangel, Skill und geladene Waffe, Einsammeln, Boss-Warnung, Sieg und Niederlage sowie für Menü und Werkstatt.
-- [V] Die Musik ist Synth-Rock mit eigenen Stücken: „Leerlauf“ im Menü, „Zündung“, „Schwerkraft“ und „Überschall“ reihum in den Missionen 1 bis 3 und 4 bis 6, „Kernschmelze“ im Bosskampf, dazu eine Fanfare bei Sieg und eine bei Niederlage.
-- [V] Gewechselt wird im Takt, zum Boss mit einem Trommelwirbel. Bei dichten Wellen kommen Ebenen dazu; große Explosionen und Warnungen senken die Musik kurz ab.
+- [V] Die Musik besteht aus eigenen Stücken: „Nachtschicht“ in Menü, Hangar, Werkstatt und Schießstand, „Zündung“, „Schwerkraft“ und „Überschall“ in den Missionen, „Kernschmelze“ im Bosskampf, dazu eine Fanfare bei Sieg und eine bei Niederlage. Welche Mission welches Stück hat, steht als Liste in `js/audio/stuecke.js` (M7 bis M10 vorgemerkt).
+- [A] Im Menü ist die Musik ruhig: clean gespielte Gitarre, Fläche, viel Raum, kaum Schlagzeug, deutlich leiser als in der Mission.
+- [A] In der Mission wird die Musik aggressiver, je mehr los ist, besonders beim Endgegner.
+- [V] Mission, vier Stufen nach Zahl und Gewicht der sichtbaren Gegner, Geschossen und Strahlen: Bass, Fläche und wenig Schlagzeug; dazu gedämpfte Gitarren; volle Riffs und Lead; harte Riffs mit Doppelbassdrum. Ein Wächter am Etappenende hält mindestens die dritte Stufe, angeschlagen die vierte.
+- [V] Hinauf geht es schnell, mit kurzem Fill am nächsten Takt; hinunter langsam und je Mal eine Stufe. Schwankende Gegnerzahlen lassen die Stufe stehen.
+- [V] Boss: ein Takt Spannung mit Stille, dann ein Einschlag. Mit jeder Phase wird das Stück härter, im letzten Lebensviertel schneller und höher; zurück geht es nie. Der Sieg endet mit Schlussakkord und Fanfare.
+- [V] In der Station zwischen zwei Etappen spielt die ruhige Fassung des Missionsstücks.
+- [V] Die Lautstärke steigt von Stufe zu Stufe nur mäßig. Große Explosionen, Treffer am eigenen Schiff und Warnungen senken die Musik kurz ab.
 - [V] Die Stücke werden beim Spielen in kleinen Schritten vorausgerechnet. Das darf das Spiel nicht stocken lassen; bis ein Stück bereit ist, läuft das Spiel ohne Musik.
 - [V] Effekte und Musik sind getrennt in den Stufen aus, leise, mittel und laut einstellbar (Menü „Optionen").
 - [V] Der Ton startet mit der ersten Eingabe. In der Pause hält die Musik an. Ohne Web Audio läuft das Spiel stumm weiter.
@@ -505,7 +511,7 @@ Geräte liegen als Gegenstände im Lager und stecken in Fassungen am Schiff. Ein
 
 - [A] Das Scharfschützengewehr zielt in einem Umkreis selbst. [V] Umkreis 200, Zielkegel ±35° um die Richtung des Waffenplatzes; das Geschoss lenkt danach nicht.
 - [A] Der Streulauf bekommt mit jeder Kombination zwei weitere Schüsse, ohne Grenze: Jede Stufe bringt zwei mehr. [V] Das gilt für jede Waffe mit Streulauf darin: 1 + 2 × Stufe, auf Stufe 10 also 21. x Schüsse erzeugen x-fache Hitze je Salve; dafür sinkt die Salvenfolge (`WAFFEN.md`, Abschnitt 2.6.1). Im Bild fliegen je Salve höchstens neun Geschosse; bei mehr Schüssen steht eines für ein Bündel und zeigt sie nebeneinander.
-- [V] Eigenschaften der Waffen stehen als Symbole mit ein bis drei Punkten auf der Kachel (höchstens drei) und im Waffenblatt (alle), beim Streulauf die Zahl der Schüsse. Nach dem Bauen nennt das Ergebnisblatt, was dazukam („+ Durchschlag ●●“, „9 → 11 Schüsse“). Vor dem Bauen verrät die Werkbank bei Unbekanntem nichts.
+- [V] Eigenschaften der Waffen stehen als Symbole mit ein bis drei Punkten auf der Kachel (höchstens drei) und im Waffenblatt (alle). Nach dem Bauen nennt das Ergebnisblatt, was dazukam („+ Durchschlag ●●“, „+ mehr Schüsse“). Vor dem Bauen verrät die Werkbank bei Unbekanntem nichts.
 - [V] Der erste große Drop jedes Flugs ist eine Waffe. Wer nichts kauft, kommt mit Funden und kostenlosem Fusionieren weiter.
 - [A] Der Streulauf lässt sich nicht mit Waffen kombinieren, die ohnehin in die Fläche wirken. Abweichung im Code: Streulauf und Flammenwerfer ergeben noch den Feuersturm; behoben wird das mit CRAFTING C1.
 
@@ -621,7 +627,8 @@ Rezepte sind nicht gebaut; die Werkstatt zeigt noch alle Fusionen.
 - [A] Die Werkstatt ist grafisch: Das Schiff liegt groß in der Mitte, die Fassungen sitzen am Rumpf.
 - [A] Es gibt ein echtes Inventar statt Listen; jede Waffe hat ein eigenes Icon. Upgrades lassen sich auf Waffen ziehen.
 - [A] Die Werkstatt soll sich wie ein Spiel anfühlen, nicht wie eine Verwaltung: Viele Werte stehen nicht oder nicht auf den ersten Blick da.
-- [V] Auf den ersten Blick stehen an einer Waffe nur Aussehen, Name, Stufe und drei Balken (Wucht, Tempo, Hitze), dazu Preise dort, wo man kauft. Vergleiche sind Pfeile. Genaue Zahlen und Beschreibungen stehen unter „Details“, seltene Handlungen (Zerlegen, Teilen, Verkaufen, Ausbauen) unter „Mehr“.
+- [V] Auf den ersten Blick stehen an einer Waffe nur Aussehen, Name, Stufe und drei Balken (Wucht, Tempo, Hitze), dazu Preise dort, wo man kauft. Vergleiche sind Pfeile. Schaden je Sekunde, Geschosszahl und ähnliche Werte stehen in keinem Waffenblatt; Beschreibungen stehen unter „Details“, seltene Handlungen (Zerlegen, Teilen, Verkaufen, Ausbauen) unter „Mehr“.
+- [A] Der Kühler einer eingebauten Waffe steht im Waffenblatt offen neben Stufe, Feuerrate und Krit, als gleichartiger Knopf mit Preis, nicht unter „Mehr“. [V] Unter jedem Knopf zeigt ein kleiner Balken, was er ändert; berührt man ihn, zeigen es auch die drei großen Balken. Sinkende Hitze ist als wegfallender Abschnitt zu sehen.
 - [A] Waffenkombinationen lassen sich in der Werkstatt ausprobieren. [V] Dafür gibt es den Schießstand: Das große Schiff feuert mit der Spiellogik des Flugs auf ein einzelnes Ziel, einen Schwarm oder einen Panzer; Superwaffen löst man von Hand aus. Er kostet nichts, verbraucht nichts und ändert keinen Spielstand. Ausprobieren lassen sich eigene Waffen, entdeckte Rezepte, Rezepte im Angebot und freigeschaltete Basiswaffen, auch vor dem Kauf. Unbekannte Kombinationen werden erst nach dem Bauen gezeigt.
 - [V] Kombinieren ist ein Ereignis: Die beiden Waffen fliegen aufeinander zu und verschmelzen mit Licht und Klang, das Ergebnis erscheint groß und feuert sofort. Eine neue Entdeckung wird eigens gefeiert. Das Bild dauert höchstens 1,2 s, Antippen überspringt es; gebaut ist die Waffe schon vorher.
 - [V] Die Werkstatt ist eine Halle: Beim Betreten geht das Licht an, eine eingebaute Waffe rastet sichtbar ein, jede Stufe schließt ein Segment des Rings um die Fassung. Ohne Anlass bewegt sich nichts.
