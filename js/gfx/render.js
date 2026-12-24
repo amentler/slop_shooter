@@ -259,6 +259,7 @@
     gfx.drawElements(c, S, t);   // Eis und Elektro an Gegnern, Lichtbögen
     c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
     if (!p.dead) clearHull(c, t);   // ab hier liegt nichts Eigenes mehr über dem Schiff
+    gfx.drawEinschlaege(c, S);   // Gegnergeschosse zerplatzen am Schiff (einschlag.js)
     drawTexts(c, t, true);
     gfx.drawArmTells(c, t);   // Ankündigungen der Gegnerwaffen über allen Effekten
     /* Gegnergeschosse zuoberst und immer lesbar: Form und Farbe in enemy-shots.js */

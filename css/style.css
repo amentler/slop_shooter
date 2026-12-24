@@ -576,6 +576,7 @@ button.b-out { cursor: pointer; } button.b-out:active { filter: brightness(1.3);
 @keyframes hbwarn { to { opacity: .55; } }
 @media (prefers-reduced-motion: reduce) { .hb.warn { height: 12px; animation: none; } }
 .bar.boss i { background: var(--c-danger); box-shadow: 0 0 12px var(--c-danger); }
+.bar.boss.sch { display: none; height: 5px; margin-bottom: 2px; } .bar.boss.sch i { background: #86a8ff; box-shadow: none; } #hud-boss.schild .bar.boss.sch { display: block; }
 /* Erklärung in der Pause */
 .legende { display: grid; gap: 6px; margin: 2px 0; text-align: left; font-size: 13px; line-height: 1.25; }
 .legende > div { display: grid; grid-template-columns: 18px 56px 1fr; gap: 6px; align-items: start; } .legende .zei { width: 16px; height: 16px; } .legende dt { font-weight: 700; color: var(--c-text-hi); } .legende dd { margin: 0; color: var(--c-text); }

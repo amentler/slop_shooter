@@ -21,6 +21,10 @@ Heutige Kennungen (stehen in Spielständen): `pistole`, `kanone` = Schnellfeuer,
 `laser`, `blase`, `flamme`, `welle`, `drohne`, `lader` = Kanone (aufladend). Raketen gibt es endgültig nicht mehr – auch
 nicht als Aussehen.
 
+- Schilde (gebaut): Regeln `js/model/schild.js` (`SP.SCHILD`, `SP.schildArt`), Ablauf `js/game/schild.js`, Bild `js/gfx/schild.js`. Zwei Eigenschaften folgen allein aus den Bausteinen und vererben sich
+  deshalb immer: „Durchdringt Schilde“ (`dring`) = Scharfschützengewehr mit Laser, Licht, Aufladen oder Feuer und Energieblase; „Schildbrecher“ (`brech`) = Laser oder Licht ×2, Elektro ×1,3.
+  Wer durchdringt, braucht nicht zu brechen: `brech` zählt dann als erhalten. Übungsziel „Panzer mit Schild“ im Schießstand.
+
 ---
 
 ## 0. Gebauter Stand der Fusionen
