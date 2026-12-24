@@ -152,6 +152,7 @@
       noise(t, 'bandpass', 500, 4000, 0.4, 0.2, 0.08, 0.9); tone(t, 'sawtooth', 200 * k, 820 * k, 0.36, 0.1, 0.03); tone(t + 0.3, 'sine', 160 * k, 50, 0.4, 0.34);
     }],
     skillReady: [1, 400, function (t) { notes(t, 'sine', [81, 88], 0.09, 0.16, 0.12); }],
+    ansage:     [1, 200, function (t, o) { const d = o.d || 0.6; tone(t, 'sawtooth', 150, 420, d, 0.1, 0.03); tone(t, 'square', 75, 210, d, 0.05, 0.03); }],   // Bossangriff lädt auf: steigt o.d Sekunden lang an
     bossWarn:   [2, 1500, function (t) { for (let i = 0; i < 3; i++) { tone(t + i * 0.5, 'sawtooth', 233, 196, 0.42, 0.11, 0.04); tone(t + i * 0.5, 'square', 116.5, 98, 0.42, 0.06, 0.04); } }],
     win:        [2, 2000, function (t) {
       notes(t, 'triangle', [74, 78, 81, 83], 0.14, 0.3, 0.16);
