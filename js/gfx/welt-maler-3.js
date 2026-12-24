@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   const gfx = window.SP.gfx, M = gfx.weltMaler, H = M.h, TAU = Math.PI * 2;
-  const wolke = H.wolke, grat = H.grat, st = H.st, jePunkt = H.jePunkt, misch = H.misch, dazu = H.dazu, mal = H.mal, schwade = H.schwade, Q = H.Q;
+  const wolke = H.wolke, grat = H.grat, st = H.st, jePunkt = H.jePunkt, misch = H.misch, dazu = H.dazu, mal = H.mal, dunst = H.dunst, Q = H.Q;
 
   /* ---------- Welt 7: Polarlichtsee ----------
      Lichtvorhänge über einem gefrorenen Meer, das sie gespiegelt zeigt. Der Horizont steigt mit jeder Etappe, bis fast nur noch
@@ -12,7 +12,7 @@
   M.spiegelmeer = {
     bilder: {
       himmel: { w: 256, h: 256, malen: jePunkt(function (u, v, o) {
-        schwade(u, v, 0.37); const k = Q[0], h = Q[1]; misch(o, [3, 14, 22], [30, 104, 112], k * (0.2 + 0.8 * h)); mal(o, 0.5 + 0.8 * h); dazu(o, [40, 130, 130], 0.4 * Q[2] * h);
+        dunst(u, v, 0.37); const k = Q[0], h = Q[1]; misch(o, [3, 14, 22], [30, 104, 112], k * (0.2 + 0.8 * h)); mal(o, 0.5 + 0.8 * h); dazu(o, [40, 130, 130], 0.4 * Q[2] * h);
       }) },
       vorhang: { w: 512, h: 256, malen: jePunkt(function (u, v, o) {   // zwei gefaltete Lichtbänder: unten eine scharfe helle Kante, nach oben in Strahlen verlaufend
         let hell = 0, kern = 0;
@@ -44,8 +44,8 @@
       /* Himmel */
       b.feld(-30, -30, 430, hz);
       b.kachel('himmel', 700, 700, -z.px * 4, oben * 4, { sterne: 1, echo: 1.2, hell: 0.6 - 0.2 * n, deckel: 0.3 });
-      b.kachel('vorhang', 900, hoch, -z.px * 8 + oben * 5, hz + 6, { hell: 1.5 - 0.5 * n, echo: 0.9, schwung: weg(oben, 0) });
-      if (!z.sparsam) b.kachel('vorhang', 560, hoch * 1.5, -z.px * 15 - oben * 9 + 170, hz + 40, { alpha: 0.5, hell: 1.1 - 0.4 * n, echo: 0.9, schwung: weg(oben, 2) });
+      b.kachel('vorhang', 900, hoch, -z.px * 8 + oben * 5, hz + 6, { hell: 2.1 - 0.9 * n, ueber: 3 - 1.4 * n, echo: 0.9, schwung: weg(oben, 0) });
+      if (!z.sparsam) b.kachel('vorhang', 560, hoch * 1.5, -z.px * 15 - oben * 9 + 170, hz + 40, { alpha: 0.5, hell: 1.5 - 0.7 * n, ueber: 2.2 - 1 * n, echo: 0.9, schwung: weg(oben, 2) });
       /* Spiegelbild: dieselben Vorhänge kopfüber, zittriger, darunter die Schollen */
       b.feld(-30, hz, 430, HO + 30);
       const zitter = [0.006 + 0.008 * n, 0.012, 0.05, unten * 1.1];
@@ -67,10 +67,10 @@
   M.zwielicht = {
     bilder: {
       glut: { w: 256, h: 512, malen: jePunkt(function (u, v, o) {   // Glutwolken: verkohlte Tiefe, brennende Ränder
-        schwade(u, v * 2, 0.19); const k = Q[0], h = Q[1]; misch(o, [30, 5, 3], [196, 66, 26], k * (0.12 + 0.88 * h)); mal(o, 0.45 + 0.8 * h); dazu(o, [220, 92, 44], 0.75 * Q[2] * (0.1 + 0.95 * h));
+        dunst(u, v * 2, 0.19); const k = Q[0], h = Q[1]; misch(o, [24, 7, 5], [148, 60, 34], k * (0.12 + 0.88 * h)); mal(o, 0.45 + 0.8 * h); dazu(o, [150, 70, 42], 0.6 * Q[2] * (0.1 + 0.95 * h));
       }) },
       nacht: { w: 256, h: 512, malen: jePunkt(function (u, v, o) {   // kalte Wolkendecke mit Lücken
-        schwade(u, v * 2, 0.71); const k = Q[0], h = Q[1]; misch(o, [2, 6, 26], [34, 78, 196], k * (0.15 + 0.85 * h)); mal(o, 0.45 + 0.8 * h); dazu(o, [70, 130, 230], 0.55 * Q[2] * (0.1 + 0.95 * h));
+        dunst(u, v * 2, 0.71); const k = Q[0], h = Q[1]; misch(o, [3, 8, 24], [34, 70, 150], k * (0.15 + 0.85 * h)); mal(o, 0.45 + 0.8 * h); dazu(o, [56, 100, 170], 0.55 * Q[2] * (0.1 + 0.95 * h));
       }) },
       sonne: { w: 256, h: 128, malen: jePunkt(function (u, v, o) {   // brodelnde Oberfläche
         const n = wolke(u * 2, v * 2) - 0.5, g = grat(u * 3 + 0.3 * n, v * 3), a = wolke(u * 3 + 0.4, v * 3); misch(o, [190, 46, 20], [255, 124, 74], st(0.3, 0.85, g * 0.7 + a * 0.4)); mal(o, 0.55 + 0.6 * st(0.3, 0.6, a));
@@ -91,13 +91,13 @@
       if (g > -30) {   // Tagseite
         b.feld(-30, -30, g, HO + 30);
         b.kachel('glut', 760, 1520, -z.px * 5, z.t * 9, { echo: 1.2, hell: 1 - 0.3 * n, deckel: 0.52, schwung: [0.006, 0.004, 0.03, z.t * 0.8] });
-        b.kugel('sonne', x, y, r, 0.3, { sonne: [-0.25, -0.2, 1], luft: [1.5, 0.55, 0.2], dreh: z.t * 0.012, mal: 1, dunst: 2.5, hell: 2.4, echo: 0.5, buehne: 0.55 });
+        b.kugel('sonne', x, y, r, 0.3, { sonne: [-0.25, -0.2, 1], luft: [1.5, 0.55, 0.2], dreh: z.t * 0.012, mal: 1, dunst: 2.5, hell: 3.2 - n, ueber: 3 - 1.4 * n, echo: 0.5, buehne: 0.55 });
         if (!z.sparsam) b.kachel('bahn', 520, 800, -z.px * 26, z.t * 52, { ton: [0.85, 0.3, 0.12], alpha: 0.5 - 0.2 * n, deckel: 0.7, echo: 1.2, schwung: [0.025, 0.01, 0.02, z.t * 1.3] });
       }
       if (g < 430) {   // Nachtseite
         b.feld(g, -30, 430, HO + 30);
         b.kachel('nacht', 760, 1520, -z.px * 5 + 210, z.t * 9, { sterne: 1, echo: 1.3, hell: 0.95 - 0.3 * n, deckel: 0.7 });
-        b.kugel('mond', x, y, r, -0.25, { sonne: tag > 0.02 ? [-0.75, -0.35, 0.55] : [0.7, -0.5, 0.35], luft: [0.35, 0.65, 1.7], dreh: 0.3 + z.t * 0.004, mal: 1, dunst: 7, hell: 1.8, echo: 0.8, buehne: 0.55 });
+        b.kugel('mond', x, y, r, -0.25, { sonne: tag > 0.02 ? [-0.75, -0.35, 0.55] : [0.7, -0.5, 0.35], luft: [0.35, 0.65, 1.7], dreh: 0.3 + z.t * 0.004, mal: 1, dunst: 7, hell: 2.6 - 0.8 * n, ueber: 3 - 1.4 * n, echo: 0.8, buehne: 0.55 });
         if (!z.sparsam) b.kachel('bahn', 620, 700, -z.px * 26 + 90, z.t * 40, { ton: [0.2, 0.4, 1], alpha: 0.6 - 0.25 * n, echo: 1.3, dreh: 0.25 });
       }
       b.feld();
