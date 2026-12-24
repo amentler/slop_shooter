@@ -93,7 +93,7 @@
   R.setWeapon = function (k) {
     if (!S) return;
     O.weapon = k || null;
-    inside(function () { S.weapons = arms(S.st, S.shipId); S.pb = []; S.beams = []; S.blasts = []; S.p.heat = 0; S.p.overheat = false; S.enemies = []; setTargets(); });
+    inside(function () { S.weapons = arms(S.st, S.shipId); S.pb = []; S.beams = []; S.rails = []; S.blasts = []; S.p.heat = 0; S.p.overheat = false; S.enemies = []; setTargets(); });
   };
   /* Knopf einer Waffe: Superwaffe auslösen, andere an- und ausschalten – wie im Flug */
   R.press = function (i) {
@@ -181,6 +181,7 @@
     u.setTransform(z, 0, 0, z, ox, 0);
     const c = gfx.leucht.stift(u);   // Zeichenstift der WebGL-Schicht, sonst u selbst
     FX.drawBodies(c);
+    gfx.drawRails(c, S, t);
     gfx.drawEnemies(c, t);
     gfx.drawAim(c); gfx.drawCharge(c, t);
     gfx.drawStoffe(c, S, t);

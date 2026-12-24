@@ -9,7 +9,8 @@
   const A = UI.actions;
   let view = 'menu', lastIdx = 0, toastT = 0, swallow = false;
   const $ = function (id) { return document.getElementById(id); };
-  const TITLES = { kampagne: 'Kampagne', hangar: 'Hangar', werkstatt: 'Werkstatt', spielstand: 'Spielstand' };
+  const TITLES = { kampagne: 'Kampagne', hangar: 'Hangar', werkstatt: 'Werkstatt', spielstand: 'Optionen' };   // Kennungen bleiben, auch in Adressen (?view=)
+  const ZAHNRAD = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 2.5h3.4l.5 2.7 1.9.8 2.3-1.6 2.4 2.4-1.6 2.3.8 1.9 2.7.5v3l-2.7.5-.8 1.9 1.6 2.3-2.4 2.4-2.3-1.6-1.9.8-.5 2.7h-3.4l-.5-2.7-1.9-.8-2.3 1.6-2.4-2.4 1.6-2.3-.8-1.9-2.7-.5v-3l2.7-.5.8-1.9-1.6-2.3 2.4-2.4 2.3 1.6 1.9-.8z"/><circle cx="12" cy="12" r="3.4"/></svg>';
 
   function screen(id) {
     document.querySelectorAll('.screen').forEach(function (el) { el.classList.toggle('on', el.id === 'scr-' + id); });
@@ -49,10 +50,11 @@
   let busy = 0, dirty = false;
   UI.run = function (fn, a, b, c) {
     busy++;
-    try { return fn(a, b, c); } finally { if (!--busy && dirty) { dirty = false; UI.render(); } }
+    try { return fn(a, b, c); } finally { if (!--busy && dirty) { dirty = false; if ($('overlay').querySelector('.opt-flug')) optionenImFlug(); else UI.render(); } }
   };
   SP.on('save', function () {
     if (busy) dirty = true;
+    else if ($('overlay').querySelector('.opt-flug')) optionenImFlug();
     else if ($('scr-panel').classList.contains('on')) UI.render();   // im Flug bleibt die verdeckte Ansicht, wie sie ist
   });
 
@@ -94,11 +96,19 @@
     /* Spiel */
     pause: function () { SP.game.setPaused(true); },
     resume: function () { SP.game.setPaused(false); },
+    /* Optionen in der Pause: im selben Fenster, der Flug bleibt stehen */
+    options: function () { if (SP.game.isPaused()) optionenImFlug(); },
+    optionsBack: function () { UI.onPause(true); },
     retry: function () { A.start(lastIdx); },
     next: function () { A.start(lastIdx + 1); },
     quit: function () { leave(); UI.show(lastIdx === 'test' ? 'menu' : 'kampagne'); },
     werkstatt: function () { leave(); UI.show('werkstatt'); }
   });
+  function optionenImFlug() {
+    const o = $('overlay'), alt = o.querySelector('.opt-flug'), top = alt ? alt.scrollTop : 0;
+    o.innerHTML = '<div class="box opt-flug"><h2>Optionen</h2>' + UI.optionen(true) + btn('optionsBack', '', 'Zurück', 'pri') + '</div>';
+    o.firstChild.scrollTop = top;
+  }
   function leave() { SP.game.stop(); document.body.classList.remove('testing'); $('testpanel').classList.remove('open'); }
 
   /* ---------- Rückmeldungen aus dem Spiel ---------- */
@@ -107,7 +117,7 @@
     if (!v) { o.className = ''; o.innerHTML = ''; return; }
     if ($('testpanel').classList.contains('open')) return;
     o.className = 'on';
-    o.innerHTML = '<div class="box"><h2>Pause</h2>' + btn('resume', '', 'Weiter', 'pri') + btn('retry', '', 'Neustart') + btn('quit', '', lastIdx === 'test' ? 'Testgelände verlassen' : 'Mission abbrechen') +
+    o.innerHTML = '<div class="box"><h2>Pause</h2>' + btn('resume', '', 'Weiter', 'pri') + btn('options', '', ZAHNRAD + 'Optionen') + btn('retry', '', 'Neustart') + btn('quit', '', lastIdx === 'test' ? 'Testgelände verlassen' : 'Mission abbrechen') +
       '<p class="dim">Steuerung: Ziehen oder WASD/Pfeiltasten · Skill: Schaltfläche oder Leertaste · Waffen schalten: 1–6 · Pause: P/Esc</p></div>';
   };
   UI.onMissionEnd = function (r) {
@@ -169,6 +179,7 @@
   }
 
   UI.init = function () {
+    document.querySelector('.menu [data-arg="spielstand"]').insertAdjacentHTML('afterbegin', ZAHNRAD);
     flightButtons();
     document.addEventListener('click', function (e) {
       const el = e.target.closest('[data-act]');

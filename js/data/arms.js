@@ -18,6 +18,7 @@
        tragen einzelne Gegner (def.hit: Rammen) und Bossangriffe. Was sie bewirken, steht in js/game/impact.js. */
     hit: { ion: { stun: 0.35 }, lader: { push: 1 } },
     most: 5,                       // höchstens so viele Geschosse je Salve (der Spieler hat mehr)
+    railFire: 0.05,                // Railgun: ein einziger Augenblick; die Spur danach ist harmlos
     beamFire: 0.55, beamMax: 11,   // Strahldauer in Sekunden, größte halbe Breite
     /* Beute: Quote, mit der ein Waffenträger beim Abschuss seine Waffe fallen lässt. Bosse lassen immer fallen – bossMost
        verschiedene ihrer Waffen. gap = Mindestabstand in Sekunden zwischen zwei Waffen normaler Träger. */

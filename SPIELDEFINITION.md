@@ -56,7 +56,7 @@ Die Kürzel W1 bis W6 kommen in drei Dateien vor. Deshalb wird immer die Datei m
 - [V] Lokaler Webserver `serve.ps1` (reines PowerShell), weil weder Node.js noch Python installiert sind.
 - [A] Spielstand im Browser (`localStorage`), automatisch gespeichert; zusätzlich Export und Import als Text oder Datei für den Gerätewechsel.
 - [V] Spielstände älterer Fassungen werden beim Laden und beim Import umgerechnet. Der Speicherort aus der Zeit vor der Umbenennung wird weiter gelesen.
-- [V] Ein unlesbarer Spielstand wird aufgehoben, bevor ein neuer entsteht; das Menü „Spielstand" weist darauf hin.
+- [V] Ein unlesbarer Spielstand wird aufgehoben, bevor ein neuer entsteht; das Menü „Optionen" weist darauf hin.
 - [V] Kennungen, die in Spielständen stehen (Waffen, Schiffe, Missionen, Attribute), werden nie umbenannt. Entfällt etwas, wird es beim Laden umgewandelt.
 
 ## 3. Grafik, Ton und Bedienung
@@ -83,7 +83,7 @@ Das Aussehen der Waffen steht in Abschnitt 8.
 - [V] Die Musik ist Synth-Rock mit eigenen Stücken: „Leerlauf“ im Menü, „Zündung“, „Schwerkraft“ und „Überschall“ reihum in den Missionen 1 bis 3 und 4 bis 6, „Kernschmelze“ im Bosskampf, dazu eine Fanfare bei Sieg und eine bei Niederlage.
 - [V] Gewechselt wird im Takt, zum Boss mit einem Trommelwirbel. Bei dichten Wellen kommen Ebenen dazu; große Explosionen und Warnungen senken die Musik kurz ab.
 - [V] Die Stücke werden beim Spielen in kleinen Schritten vorausgerechnet. Das darf das Spiel nicht stocken lassen; bis ein Stück bereit ist, läuft das Spiel ohne Musik.
-- [V] Effekte und Musik sind getrennt in den Stufen aus, leise, mittel und laut einstellbar (Menü „Spielstand").
+- [V] Effekte und Musik sind getrennt in den Stufen aus, leise, mittel und laut einstellbar (Menü „Optionen").
 - [V] Der Ton startet mit der ersten Eingabe. In der Pause hält die Musik an. Ohne Web Audio läuft das Spiel stumm weiter.
 - [O] Der Auftraggeber muss Effekte und Musik anhören und bestätigen (Vorhörlauf mit `?audiotest=1`).
 
@@ -93,13 +93,14 @@ Das Aussehen der Waffen steht in Abschnitt 8.
 - [A] Steuern und Auslösen gehen gleichzeitig mit zwei Händen: Ein Finger zieht das Schiff, ein anderer bedient Waffenknöpfe, Skill und Pause, ohne dass der erste loslassen muss.
 - [V] Es steuert der Finger, der zuerst auf dem Spielfeld lag. Hebt er ab, übernimmt ein anderer dort liegender Finger ohne Sprung. Ein Finger, der auf einem Knopf beginnt, steuert nie.
 - [V] Knöpfe im Flug lösen beim Aufsetzen aus, genau einmal je Berührung, und leuchten dabei auf. Das Auslösen einer aufgeladenen Waffe vibriert kurz, wo das Gerät es kann.
-- [V] Einstellung „Waffenknöpfe im Flug: links / rechts" unter Spielstand; der Skill-Knopf liegt auf der anderen Seite. Vorgabe: links.
+- [V] Einstellung „Waffenknöpfe im Flug: links / rechts" unter Optionen; der Skill-Knopf liegt auf der anderen Seite. Vorgabe: links.
 - [A] Flugverhalten leicht träge, „minimal wie ein echtes Flugzeug": leichte Beschleunigung, leichtes Abbremsen, dezente Schräglage in der Kurve.
 - [A] Kein Gummiband: Beim Abbremsen wird das Schiff nie zurückgezogen. Es rollt aus und bleibt stehen, wo es zum Stillstand kommt.
 - [V] Tasten: Leertaste = Skill, 1–5 = Waffenknöpfe von links nach rechts, 6 = Waffe des Co-Piloten, P oder Esc = Pause.
 
 ### Anzeigen im Flug
 
+- [A] Der Bereich mit den Einstellungen heißt „Optionen". [V] Reihenfolge: Ton, Grafik, Steuerung, danach der Abschnitt „Spielstand" (Kopieren, Importieren, Löschen), ganz unten der Entwicklermodus. Löschen ist zugeklappt und fragt nach. In der Pause sind Ton, Grafik und Steuerung ebenfalls erreichbar.
 - [A] Anzeige von Hülle und Schild, Skill mit Abklingzeit, Pause und Neustart.
 - [A] Unten liegen bis zu fünf große runde Waffenknöpfe.
 - [V] Ein Knopf schaltet eine normale Waffe ein oder aus und löst eine geladene Superwaffe aus. Er zeigt Icon, Ladestand und Schussrichtung; die Knöpfe stehen in der Reihenfolge der Waffenplätze. Schiffe ohne Skill haben keinen Skill-Knopf.
@@ -474,7 +475,7 @@ Geräte liegen als Gegenstände im Lager und stecken in Fassungen am Schiff. Ein
 [V] Preise und Werte sind Vorschläge; Hitze bei Stufe 1 auf der Vanguard.
 
 - [A] In Stufe 1 gibt es nur wenige sinnvolle Waffen; die meisten werden erst durch Kombinieren nützlich. Rohstoffe bilden eine Eigenschaft ab und sind allein nutzlos.
-- [V] Gebaut sind drei Arten, die auf jeder Kachel stehen. **Träger** schießen allein brauchbar. **Rohstoffe** wirken nur am eigenen Schiff und brauchen einen Träger. **Formgeber** sind allein schwach, höchstens ein gutes Drittel eines Trägers, und formen andere Waffen. Stecken im Schiff nur Rohstoffe, warnt das Lager.
+- [V] Gebaut sind drei Arten, die auf jeder Kachel stehen. **Träger** schießen allein brauchbar. **Rohstoffe** wirken nur am eigenen Schiff; ihr Wert steckt in der Fusion mit einem Träger, einem Formgeber oder einer gebauten Waffe. **Formgeber** sind allein schwach, höchstens ein gutes Drittel eines Trägers, und formen andere Waffen. Stecken im Schiff nur Rohstoffe, warnt das Lager.
 
 | Waffe | Art | Wirkung | Preis | verfügbar |
 |---|---|---|---|---|
@@ -515,6 +516,8 @@ Geräte liegen als Gegenstände im Lager und stecken in Fassungen am Schiff. Ein
 - [A] Das Ergebnis eines Kombinierens wird direkt eingebaut, ohne es im Lager zu suchen: Nach dem Bauen erscheint ein Ergebnisblatt mit „Einbauen“ für die nächste freie Fassung. Sind alle belegt, zeigt es je Fassung Schaden und Hitze alt → neu, ein Tipp tauscht; die alte Waffe kommt ins Lager.
 - [V] War eine Zutat ausgerüstet, übernimmt das Ergebnis ihre Fassung. Leer gewordene Fassungen nennt das Blatt, auch bei geparkten Schiffen. Kombinieren und Einbauen lassen sich direkt danach zurücknehmen. Bleibt das Ergebnis liegen, steht es vorn im Lager mit der Marke „Neu“.
 - [A] Eine Fusion bringt zusätzliche Eigenschaften, und keine zwei Waffen haben dieselben Eigenschaften in ähnlicher Stärke. Das Ergebnis hängt nur von den Zutaten ab, nicht von der Reihenfolge. [V] Eigenschaften der Zutaten werden höchstens schwächer; nur Brand und Kälte verschwinden, wenn Feuer auf Eis trifft (`WAFFEN.md`, Abschnitt 2.7).
+- [V] Jede Paarung bis vier verschiedene Zutaten geht, auch wenn beide Waffen etwas gemeinsam haben. Nicht möglich sind nur: Feuer mit Eis, zwei Rohstoffe allein und Paarungen, die nichts Neues ergeben.
+- [A] Die Railgun und alles, was auf ihr beruht, schießt einzeln und unsichtbar schnell: Der Schuss geht einmalig und ungeschwächt durch alle Gegner auf seiner Bahn. Danach bleibt die Spur 1–2 Sekunden sichtbar und macht keinen Schaden. [V] 0,7 Schüsse je Sekunde; Gelände hält den Schuss auf.
 - [A] Die Fusionsregeln sind eine Rangfolge. Was keinen Sinn ergibt, geht nicht.
 - [A] Fusion kostet nichts. [V] Auch Verschmelzen, Teilen und Zerlegen sind kostenlos.
 - [A] Vorgegebene Fusionen, die auch im Baukasten erhalten bleiben:
