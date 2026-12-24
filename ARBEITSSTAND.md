@@ -7,9 +7,9 @@ Für alle, die gleichzeitig an diesem Repo arbeiten. Wer etwas beginnt oder absc
 | Thema | Betroffene Dateien |
 |---|---|
 | **Laptop A:** Übersetzung des ganzen Spiels ins Englische (Zweig `englisch`, Vorgabe des Auftraggebers) | alle Texte in `index.html`, `js/ui`, `js/data`, `js/model`, `js/game`, `js/gfx`, Erwartungen in `js/tests`; neu `GLOSSAR.md` |
-| **Laptop A:** Schaden der Gegner samt `SP.IMPACT.cap`, Herzwerk und Kronos (Geschosstempo ist fertig) | `BALANCE.md`, `tools/balance/bal.js`; nur einzelne Zahlen in `js/data/balance.js`, `levels-more.js`, `levels-end.js`, `world.js` |
+| **Laptop A:** Schaden der Gegner samt `SP.IMPACT.cap` (Mission 7 bis 11 jetzt bei Laptop B, siehe Vorgaben Punkt 10) (Geschosstempo ist fertig) | `BALANCE.md`, `tools/balance/bal.js`; nur einzelne Zahlen in `js/data/balance.js`, `levels-more.js`, `levels-end.js`, `world.js` |
 | **Laptop A:** Bausteine Treibstofftanks, Mauer, Schließtor und Geschosswand (`KAMPAGNE.md` Schritt 2), prüfbar mit `?mech=`; danach Resistenzen der Bosse (`js/game/resistenz.js`) | neu `js/game/mech-*.js`, `js/gfx/mech-*.js`, `js/tests/mech-*.js` |
-| **Laptop B:** Umbau der Kampagne: `KAMPAGNE.md`, Schritt 1a und 1b (Aufteilung der Missionsdaten, Umrechnung der Spielstände) | `js/data/levels*.js`, Spielstand |
+| **Laptop B:** Kampagne mit elf Missionen fertig bauen und einschalten, alle Missionen samt 7 bis 11 (`KAMPAGNE.md`) | `js/data/levels*.js`, Spielstand |
 
 An diesen Dateien bitte nichts Größeres umbauen, ohne sich vorher abzustimmen.
 
@@ -25,10 +25,13 @@ Direkt an Laptop B gesagt, hier vollständig hinterlegt, damit beide Rechner sie
 4. **Energie auf 0** (gehört zu 3): Das Schiff steht 2 s still und ist aus, ohne Schild, ohne Waffen, ohne alles. Das soll schlimmer sein als überhitzte Waffen, damit man wirklich darauf achtet und etwas abschaltet.
    Start: danach 30 % Energie, Vorwarnung bei 25 und 10 %.
 5. **Kampagne mit elf Missionen** (in Arbeit, Zweig `sicherung-platz`): Fertig einbauen und einschalten. Er sieht sie sich erst danach an, fast alles sei abgestimmt; auf sein Urteil zu den Konzeptmissionen wird nicht mehr gewartet.
-6. **Achievements** (in Arbeit, Zweig `achievements`): Katalog und System. Rund 60 Stück, Medaillen je Mission, Belohnung Lackierungen und wenig Geld, nie Waffen.
+6. **Achievements** (fertig, auf `main`). Rund 60 Stück, Medaillen je Mission, Belohnung Lackierungen und wenig Geld, nie Waffen.
 7. **Fehlersuche** im ganzen Code unter `js/` (gelesen; Paket 1 behoben und geprüft, wird eingebaut; Paket 2 in Arbeit): jeder Fund mit Selbsttest bewiesen, klein behoben, einzeln eingecheckt.
 8. **Wuchtigere Treffer am Spieler**: Die Wirkung gegnerischer Treffer soll stärker zu spüren sein, wie ein echter Aufprall. Liegt laut Auftraggeber bei Laptop A.
 9. **Waffen** (Laptop A): am Ende 1000 Kombinationen, aber nur sinnvolle; fehlende Grundarten dürfen dazukommen. Ideen in `IDEEN.md`.
+10. **Mission 7 bis 11 liegen bei Laptop B** (Ansage des Auftraggebers, wir haben dort den neueren Stand): Laptop A arbeitet bitte nicht weiter an Mission 7 bis 10. Neu sind 7 Kernschmelze, 8 Schlund, 9 Spiegelbild, 10 Echo,
+    11 Herzwerk (`KAMPAGNE.md`). Spiegelmeer, Zwielicht und Treibjagd werden Zusatzeinsätze, ihre Feinabstimmung lohnt nicht mehr. Messungen erst nach den Punkten 1 bis 4. Gibt es bei Laptop A noch nicht hochgeladene Werte für
+    Mission 7 bis 10, bitte hochladen oder hier nennen, wir übernehmen sie.
 
 Die genannten Zweige liegen nur auf Laptop B, bis sie geprüft sind.
 
