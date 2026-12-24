@@ -64,9 +64,10 @@
 
     /* ---------- jede Etappe mit ihrem Gelände: nichts fliegt durch Wände, taucht am Schiff auf oder wartet lange ---------- */
     const zu = []; let n = 0;
-    LV.forEach(function (L, m) { SP.stagesOf(L).forEach(function (s, st) {
+    const proben = SP.EINSAETZE.map(function (e) { return { m: e.m, st: 0, s: SP.stagesOf(Object.assign({ einfluege: [] }, e.karte))[0], tempo: e.karte.tempo || 1 }; });   // Sondereinsätze (js/data/einsaetze.js)
+    LV.reduce(function (l, L, m) { return l.concat(SP.stagesOf(L).map(function (s, st) { return { m: m, st: st, s: s }; })); }, []).concat(proben).forEach(function (q0) { const m = q0.m, st = q0.st, s = q0.s;
       [200, 60].forEach(function (px) {
-        if (!s.einfluege.length) return; const ter = s.terrain.filter(function (d) { return d.kind !== 'biss'; }).concat(einfl(s)).sort(function (a, b) { return a.t - b.t; }), ende = ter.reduce(function (a, d) { return Math.max(a, d.t); }, 0) + 9, D = leer(m, st, ter), neu = new Set(), start = new Map(); let wand = 0, nah = 0;
+        if (!s.einfluege.length) return; const ter = s.terrain.filter(function (d) { return d.kind !== 'biss'; }).concat(einfl(s)).sort(function (a, b) { return a.t - b.t; }), ende = ter.reduce(function (a, d) { return Math.max(a, d.t); }, 0) + 9, D = leer(m, st, ter), neu = new Set(), start = new Map(); let wand = 0, nah = 0; if (q0.tempo) D.S.L.tempo = q0.tempo;
         const wer = new Set();
         lauf(D, ende, function (S, q) {
           S.p.x = S.p.tx = px; S.p.y = S.p.ty = V.H - V.bot - 82; S.p.vx = S.p.vy = 0;
@@ -80,8 +81,8 @@
         if (wand || nah) zu.push(s.name + ' Wand ' + wand + ', am Schiff ' + nah); if (D.S.ter.some(function (b) { return b.kind === 'einflug'; })) zu.push(s.name + ' offen');
         G.stop();
       });
-    }); });
-    ok('Y alle Etappen geflogen (' + n + ' Einflüge): keiner durch eine Wand, keiner taucht am Schiff auf, keiner wartet länger als 4 s' + (zu.length ? ': ' + zu.slice(0, 8).join(', ') : ''), n > 60 && !zu.length);
+    });
+    ok('Y alle Etappen und Sondereinsätze geflogen (' + n + ' Einflüge): keiner durch eine Wand, keiner taucht am Schiff auf, keiner wartet länger als 4 s' + (zu.length ? ': ' + zu.slice(0, 8).join(', ') : ''), n > 60 && proben.filter(function (q) { return q.s.einfluege.length; }).length === 2 && !zu.length);
 
     /* ---------- von hinten ---------- */
     let D = leer(2, 0, [{ kind: 'einflug', t: 0, bahn: 'heck', typ: 'jaeger', n: 3, ort: 'treppe' }]), S = D.S, frueh = 0, feuer = 0, vorn = 0, kampf = 0, bahnen = 0; const gesehen = new Map();

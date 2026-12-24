@@ -7,7 +7,7 @@
                 hat, bleibt es auch.
      m        – Mission ab 0: ihre Welt, die Bewaffnung ihrer Gegner und ihre Musik
      karte    – wie eine Mission in SP.LEVELS mit nur einer Etappe (Wellen: js/data/levels.js). Nur hier:
-                bossHp = Faktor auf das Leben des Bosses, tempo = Faktor auf das Flugtempo der Gegner */
+                bossHp = Faktor auf das Leben des Bosses, tempo = Faktor auf das Flugtempo normaler Gegner; einfluege = Gruppen von der Seite und von hinten (js/data/einfluege.js) */
 (function () {
   'use strict';
   const SP = window.SP;
@@ -43,7 +43,7 @@
       }
     },
     {
-      /* Nur Suchendes: Fliegen und Ausweichen statt Zielen. */
+      /* Nur Suchendes: Fliegen und Ausweichen statt Zielen. Deshalb viele Schützen, Fächer und Stürze aus wechselnden Richtungen, wenig Kanonenfutter. */
       id: 'ez-hornisse', art: 'einsatz', name: 'Der Schwarm', satz: 'Nur Drohnen und Raketen: Sie finden ihr Ziel selbst, du weichst aus.', schiff: 'hornisse',
       flugzeug: flugzeug({
         name: 'Hornisse', role: 'Schwarmträger', color: '#8dffb0', slots: 5, hull: 75, shield: 60, speed: 400, agile: 1.35, regen: 12, cool: 23, dmg: 1.2, rate: 1.1, crit: 0.05, strom: 4,
@@ -53,16 +53,26 @@
       }),
       waffen: ['blase_flamme_drohne:5:1:1', 'kanone_drohne_blitz:5:1:1', 'streu_welle_drohne:5:1:1', 'kanone_drohne_lader:5:1:1', 'drohne_eis:5:1:1'], kuehler: 1, geraete: ['energie:3', 'energie:3'], attr: 3, m: 4,
       karte: {
-        name: 'Der Schwarm', boss: 'hydra', bossHp: 1.75, tempo: 1.25, hpMul: 3.2, dmgMul: 6.6, bossDmg: 0.6, druck: { every: 5, boss: 5, art: ['jagd', 'flanke'] }, terrain: [],
+        name: 'Der Schwarm', boss: 'hydra', bossHp: 1.75, tempo: 1.25, hpMul: 3.2, dmgMul: 7, bossDmg: 0.6, druck: { every: 5, boss: 5, art: ['jagd', 'flanke'] }, terrain: [],
         waves: [
-          [1, 'drone', 18, 0.14, 's'], [4, 'kamikaze', 11, 0.18, 'r'], [8, 'querlaeufer', 9, 0.3, 'v'], [12, 'jaeger', 14, 0.18, 'r'], [17, 'brutschiff', 1, 0, 0.5], [18, 'querlaeufer', 6, 0.4, 'v'], [22, 'kamikaze', 16, 0.15, 's'],
-          [27, 'schuetze', 7, 0.3, 's'], [31, 'drone', 28, 0.08, 'r'], [36, 'querlaeufer', 12, 0.25, 'v'], [41, 'spalter', 8, 0.3, 'r'], [46, 'brutschiff', 2, 1, 'v'], [48, 'jaeger', 10, 0.2, 's'], [52, 'kamikaze', 21, 0.12, 'r'],
-          [57, 'jaeger', 18, 0.14, 'z'], [62, 'schuetze', 9, 0.25, 's'], [67, 'drone', 32, 0.07, 'r'], [72, 'querlaeufer', 14, 0.22, 'v'], [77, 'stachel', 8, 0.3, 'r'], [81, 'kamikaze', 24, 0.1, 'r']
+          /* Schützen und Jäger, die erste Gruppe von der Seite */
+          [1, 'jaeger', 8, 0.3, 'r'], [6, 'schuetze', 4, 0.4, 's'], [12, 'querlaeufer', 6, 0.4, 'v'],
+          /* Fächer zum Durchschlüpfen, dazu Stürze */
+          [17, 'bollwerk', 3, 0.5, 's'], [20, 'schuetze', 4, 0.4, 'v'], [25, 'stachel', 6, 0.45, 'r'], [30, 'jaeger', 10, 0.2, 'z'],
+          /* Lichtbögen engen ein, Verfolger treiben nach vorn */
+          [36, 'koppler', 2, 1.5, 'v'], [38, 'spalter', 6, 0.35, 'r'], [43, 'schuetze', 6, 0.35, 's'], [48, 'querlaeufer', 8, 0.35, 'v'],
+          /* alles gemischt */
+          [53, 'panzer', 3, 0.5, 's'], [56, 'stachel', 6, 0.4, 'r'], [60, 'bollwerk', 4, 0.5, 'v'], [64, 'jaeger', 14, 0.18, 's'], [69, 'schuetze', 8, 0.3, 's'], [74, 'drone', 16, 0.1, 'r'], [77, 'querlaeufer', 10, 0.28, 'v'], [81, 'stachel', 8, 0.3, 'r']
+        ],
+        einfluege: [
+          [4, 'quer', 'jaeger', 5, 'l'], [9.5, 'heck', 'jaeger', 2, 'rand'], [14, 'zange', 'jaeger', 6, 'b'], [22, 'bogen', 'jaeger', 5, 'r'], [28, 'heck', 'jaeger', 3, 'treppe'], [33, 'schwenk', 'schuetze', 4, 'l'],
+          [40, 'heck', 'jaeger', 3, 'schiff'], [45.5, 'schleife', 'jaeger', 6, 'r'], [51, 'aufstieg', 'jaeger', 6, 'b'], [58, 'heck', 'jaeger', 4, 'treppe'], [62.5, 'schraeg', 'jaeger', 5, 'l'], [67, 'schwenk', 'schuetze', 4, 'r'],
+          [72, 'zange', 'jaeger', 6, 'b'], [78.5, 'heck', 'jaeger', 4, 'schiff'], [82, 'welle', 'drone', 6, 'l']
         ]
       }
     },
     {
-      /* Nur Nahbereich: nichts reicht weiter als das halbe Feld, dafür hält das Flugzeug viel aus. */
+      /* Nur Nahbereich: nichts reicht weiter als das halbe Feld, dafür hält das Flugzeug viel aus. Wer oben hält (Panzer, Schützen, Bollwerke), muss geholt werden; Bögen und Verfolger kommen in Reichweite. */
       id: 'ez-glutfaust', art: 'einsatz', name: 'Auf Armlänge', satz: 'Nur Feuer und Wellen mit kurzer Reichweite: Du musst ganz nah heran.', schiff: 'glutfaust',
       flugzeug: flugzeug({
         name: 'Glutfaust', role: 'Nahkämpfer', color: '#ff8a4d', slots: 4, hull: 200, shield: 110, speed: 370, agile: 1.3, regen: 16, cool: 23, dmg: 1, rate: 1, crit: 0.05, strom: 4, xArmor: 2,
@@ -72,12 +82,21 @@
       }),
       waffen: ['drachenfaecher:4:1:1', 'eis_stoss:4:1:1', 'kanone_stoss:4:1:1', 'flamme_lader:4:1:1'], kuehler: 1, geraete: ['energie:3', 'energie:3', 'panzer:3', 'panzer:3', 'kapgen:3'], attr: 4, m: 3,
       karte: {
-        name: 'Auf Armlänge', boss: 'goliath', bossHp: 1.5, hpMul: 3.6, dmgMul: 9.6, bossDmg: 0.8, druck: { every: 6, boss: 6, art: ['jagd', 'flanke'] },
+        name: 'Auf Armlänge', boss: 'goliath', bossHp: 1.9, hpMul: 3.6, dmgMul: 8.6, bossDmg: 0.8, druck: { every: 6, boss: 6, art: ['jagd', 'flanke'] },
         terrain: [{ kind: 'meteore', t: 40, dur: 14, every: 1.1, size: [14, 30], fest: 0.2, speed: [55, 85] }],
         waves: [
-          [1, 'drone', 12, 0.2, 's'], [5, 'kamikaze', 10, 0.2, 'r'], [10, 'jaeger', 8, 0.28, 'z'], [15, 'panzer', 2, 0.8, 'v'], [19, 'kamikaze', 12, 0.18, 's'], [24, 'spalter', 5, 0.4, 'r'],
-          [29, 'schuetze', 4, 0.5, 's'], [34, 'drone', 20, 0.1, 'z'], [41, 'kamikaze', 12, 0.2, 'r'], [47, 'minenleger', 2, 1, 'v'], [54, 'panzer', 3, 0.6, 's'], [59, 'jaeger', 12, 0.2, 'r'],
-          [64, 'bollwerk', 2, 0.6, 'v'], [69, 'kamikaze', 16, 0.15, 'r'], [75, 'spalter', 6, 0.35, 's'], [80, 'panzer', 4, 0.5, 's']
+          /* Was herankommt, verbrennt: Jäger und Drohnen, dann die ersten Verfolger */
+          [1, 'drone', 10, 0.22, 's'], [6, 'jaeger', 8, 0.28, 'z'], [12, 'schuetze', 3, 0.5, 's'],
+          /* Wer oben bleibt, muss geholt werden */
+          [17, 'panzer', 2, 0.8, 'v'], [19, 'schuetze', 3, 0.5, 'v'], [24, 'spalter', 5, 0.4, 'r'], [29, 'bollwerk', 3, 0.5, 's'], [34, 'jaeger', 10, 0.2, 'r'],
+          /* zwischen Meteoriten */
+          [41, 'kamikaze', 8, 0.25, 'r'], [46, 'minenleger', 2, 1, 'v'], [49, 'stachel', 4, 0.5, 'r'],
+          /* alles gemischt */
+          [55, 'panzer', 3, 0.6, 's'], [58, 'schuetze', 5, 0.4, 's'], [63, 'bollwerk', 3, 0.5, 'v'], [67, 'jaeger', 12, 0.2, 'z'], [72, 'spalter', 6, 0.35, 's'], [76, 'schuetze', 4, 0.4, 'v'], [80, 'panzer', 3, 0.5, 's']
+        ],
+        einfluege: [
+          [4, 'welle', 'jaeger', 5, 'l'], [9.5, 'heck', 'jaeger', 3, 'schiff'], [15, 'bogen', 'jaeger', 6, 'r'], [22, 'heck', 'jaeger', 3, 'treppe'], [27, 'schleife', 'jaeger', 6, 'l'], [32, 'zange', 'jaeger', 6, 'b'],
+          [37, 'heck', 'jaeger', 3, 'schiff'], [55, 'aufstieg', 'jaeger', 6, 'b'], [60.5, 'heck', 'schuetze', 2, 'rand'], [65, 'quer', 'jaeger', 6, 'r'], [70, 'heck', 'jaeger', 4, 'treppe'], [74.5, 'schleife', 'jaeger', 6, 'r'], [79, 'heck', 'schuetze', 2, 'schiff'], [82, 'bogen', 'jaeger', 5, 'l']
         ]
       }
     }

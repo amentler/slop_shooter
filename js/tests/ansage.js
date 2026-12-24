@@ -143,6 +143,8 @@
     Object.keys(EF).forEach(function (b) { if (!EF[b].von) ['l', 'b'].forEach(function (o) { einfall('Einflug ' + b + ' ' + o, 5, { bahn: b, typ: 'drone', n: 6, ort: o }); }); });   // Mission 6: kürzeste Marke, höchstes Tempo
     ['quer', 'schraeg', 'zange'].forEach(function (b) { einfall('Einflug ' + b, 0, { bahn: b, typ: 'drone', n: 6, ort: 'b' }); });
     ['schiff', 'rand', 'treppe'].forEach(function (o) { [1, 5].forEach(function (i) { einfall('Heck ' + o, i, { bahn: 'heck', typ: 'drone', n: 4, ort: o }); }); });
+    /* Sondereinsatz „Der Schwarm“: Gegner 25 % schneller */
+    const flott = SP.EINSAETZE.filter(function (e) { return e.karte.tempo > 1; })[0]; ['schiff', 'rand', 'treppe'].forEach(function (o) { einfall('Heck flott ' + o, flott.m, { bahn: 'heck', typ: 'drone', n: 4, ort: o }); const f = faelle[faelle.length - 1], auf = f.auf; f.auf = function (sys, S, D) { S.L.tempo = flott.karte.tempo; auf(sys, S, D); }; });
     let zu2 = [], n2 = 0; const min2 = {}, stumm = {};
     faelle.forEach(function (o, k) {
       const gel = / (Sturm|Biss)/.test(o.name); let m = 0;

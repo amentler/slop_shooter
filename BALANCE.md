@@ -1149,3 +1149,16 @@ Anlass: „Gerne mehr Gegner, auch mal von hinten, von der Seite.“ Je Mission 
 
 - „Passend“ steigt um höchstens einen Versuch (Mission 2), die Einnahmen bleiben auf 4 % gleich. Mission 1 ist für Pilot 4 wegen des gefährlicheren Goliath schwer, nicht wegen der Gruppen.
 - „Zerstört“ zählt nur gewonnene Etappen, ohne Nachwuchs, Randgeschütze und Gelände. Der Pilot zielt auf alles und lässt nichts liegen; ein Mensch zerstört weniger.
+
+### 20.1 Sondereinsätze „Der Schwarm“ und „Auf Armlänge“
+
+Anlass: beide vom Auftraggeber im ersten Versuch geschafft, Urteil „zu leicht“ (tiefster Stand 70 und 75 %, Goliath in 15 s). Pilot 5 (an ihm geeicht), 20 Reihen; vorher = Commit f2c6c80, nur zehn Reihen:
+
+| Einsatz | Versuche | Verlust % | Treffer je Minute | Boss in s | höchstens Geschosse |
+|---|---|---|---|---|---|
+| Der Schwarm | 1,4 → >2,2 | 71 → 66 | 4,4 → 5,2 | 35 → 35 | 17 → 51 |
+| Auf Armlänge | 1,1 → 2,1 | 69 → 67 | 8,5 → 9,6 | 42 → 45 | 41 → 43 |
+
+- Werte: Schwarm `dmgMul` 6,6 → 7; Armlänge 9,6 → 8,6 und `bossHp` 1,5 → 1,9. Die Härte kommt aus den Wellen, nicht aus dem Schaden.
+- Pilot 4 braucht >4,8 und >6,4 Versuche. Für schwächere Spieler sind beide Einsätze damit sehr schwer.
+- Die Reihen streuen stark (1 bis 7 Versuche). Geschosstempo von Laptop A und Widerstand der Bosse fehlen noch; danach neu messen. Mit 40 % Widerstand gegen Feuer reicht für Goliath vermutlich weniger Leben.
