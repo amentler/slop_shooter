@@ -16,7 +16,7 @@
   function lesen() {
     if (KARTEN) return;
     KARTEN = []; ERST = {}; QUELLE = [];
-    SP.LEVELS.forEach(function (L, m) {
+    SP.ENDLOS_REIHE.forEach(function (L, m) {
       const q = {};
       SP.stagesOf(L).forEach(function (s) {
         s.waves.forEach(function (w) { KARTEN.push({ m: m, typ: w[1], n: w[2], x: w[4], elite: w[5] === 'elite' }); if (!ERST[w[1]]) ERST[w[1]] = m + 1; });
@@ -32,10 +32,10 @@
     let themaFrei = false;
     const f = [], e = L.endlos, c = lauf.c, platz = (nr - 1) % 5, bau = BAU[platz === 4 ? 'boss' : 'voll'], g = e.g, W = L.waves;
     const no = function (was) { f.push(was); };
-    const mi = SP.LEVELS.findIndex(function (l) { return l.id === L.id; });
+    const mi = SP.ENDLOS_REIHE.findIndex(function (l) { return l.id === L.id; });
     /* Form wie SP.stageLevel */
     if (mi < 0 || mi >= c || mi !== e.mission) no('Thema außerhalb von C');
-    if (L.name !== SP.LEVELS[mi].name || L.tint !== SP.LEVELS[mi].tint || !(L.hpMul > 0) || !(L.dmgMul > 0) || !(L.creditMul > 0) || !isFinite(L.creditMul) || !(L.reward >= 0) || L.guard !== null) no('Form');
+    if (L.name !== SP.ENDLOS_REIHE[mi].name || L.tint !== SP.ENDLOS_REIHE[mi].tint || !(L.hpMul > 0) || !(L.dmgMul > 0) || !(L.creditMul > 0) || !isFinite(L.creditMul) || !(L.reward >= 0) || L.guard !== null) no('Form');
     if (e.nr !== nr || e.karte !== karte || e.platz !== platz + 1 || e.art !== lauf.art || e.c !== c) no('Kopf');
     if (!Array.isArray(W) || !W.length || !W.every(function (w) { return w.length === 5 && w[0] >= 2 && SP.ENEMIES[w[1]] && w[2] >= 1 && w[2] === Math.floor(w[2]) && (w[2] === 1 || w[3] >= 0.1) && (typeof w[4] === 'number' ? w[4] >= 0 && w[4] <= 1 : 'rszv'.indexOf(w[4]) >= 0); })) { no('Wellenformat'); return f; }
     /* Gefahr */
@@ -45,11 +45,11 @@
     /* Abschluss */
     const letzte = Math.max.apply(null, W.map(function (w) { return w[0]; }));
     if (platz === 4) {
-      const bm = SP.LEVELS.findIndex(function (l) { return l.boss === L.boss; });
+      const bm = SP.ENDLOS_REIHE.findIndex(function (l) { return l.boss === L.boss; });
       if (!L.boss || !SP.BOSSES[L.boss] || bm < 0 || bm >= c || e.g0 < bm + 1 - 2) no('Boss');
       /* Zur Wahl stehen die Bosse, die bei dieser Gefahr schon kommen dürfen. Die Themenregel geht vor: Derselbe Boss wie im Sektor davor ist
          nur erlaubt, wenn ohne ihn und ohne das Thema der Etappe davor keine zwei Bosse für die beiden Karten bleiben. */
-      let wahl = SP.LEVELS.slice(0, c).filter(function (l, m) { return e.g0 >= m + 1 - 2; });
+      let wahl = SP.ENDLOS_REIHE.slice(0, c).filter(function (l, m) { return e.g0 >= m + 1 - 2; });
       if (vor && wahl.length >= 3) wahl = wahl.filter(function (l) { return l.id !== vor.th; }); else if (vor && vor.th === L.id) themaFrei = true;
       if (boss0 && L.boss === boss0 && wahl.filter(function (l) { return l.boss !== boss0; }).length >= 2) no('Boss wie im Sektor davor');
       if (letzte > 25) no('letzte Welle nach 25 s');
@@ -159,13 +159,13 @@
     /* Vorrat */
     const V = SP.endlosVorrat(), ohne = Object.keys(V.nachTyp).filter(function (typ) { return !V.rolle[typ]; });
     ok('EP jeder Gegnertyp aus den Wellen der Missionen hat eine Rolle' + (ohne.length ? ' (fehlt: ' + ohne.join() + ')' : ''), !ohne.length && V.karten.length > 300);
-    ok('EP jede Mission hat eine Themenzeile, jede Geländeart darin kommt in ihr vor, Leitgegner sind Gegner der Mission', SP.LEVELS.every(function (L, m) {
+    ok('EP jede Mission hat eine Themenzeile, jede Geländeart darin kommt in ihr vor, Leitgegner sind Gegner der Mission', SP.ENDLOS_REIHE.every(function (L, m) {
       const T = E.themen[L.id];
       return T && T.leit.every(function (typ) { return V.nachTyp[typ] && V.nachTyp[typ].some(function (k) { return k.m === m; }); }) && T.gelaende.every(function (g) { return V.gel[m].some(function (v) { return v.art === g; }); });
     }));
 
     /* Form und Wiederholbarkeit */
-    const L1 = lauf('schiff', 12345, 6), p = plan(L1, 4, 0), q = plan(L1, 4, 1), muster = SP.stageLevel(SP.LEVELS[1], 0);
+    const L1 = lauf('schiff', 12345, 6), p = plan(L1, 4, 0), q = plan(L1, 4, 1), muster = SP.stageLevel(SP.ENDLOS_REIHE[1], 0);
     ok('EP der Plan hat die Form von SP.stageLevel: er trägt die Felder, die die Engine an einer Kampagnen-Etappe liest', ['id', 'name', 'tint', 'hpMul', 'dmgMul', 'creditMul', 'reward', 'first', 'waves', 'terrain', 'guard', 'stageName', 'welt'].every(function (k) { return SP.has(p, k) && SP.has(muster, k); }) && p.endlos.v === 1);
     let n = 0; const zaehl = function () { n++; return 0.5; }; SP.rng = zaehl;
     const p2 = plan(L1, 4, 0), gleich = SP.rng === zaehl && n === 0; SP.rng = alt;

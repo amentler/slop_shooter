@@ -156,7 +156,7 @@
     S.hilfe = hilfe;   // Verstärkung: Aufschlag auf Hülle, Schild und bis Mission 6 Schaden (js/model/run.js)
     S.banner = plan ? sys.endlosBanner(L) : sys.stageBanner(L, stage);
     FX.reset(S, W, V.H); gfx.vorrat.mission(S);
-    SP.audio.begin((plan ? SP.stufe(plan.endlos.mission) : S.stufe) - 1);
+    SP.audio.begin(plan ? plan.endlos.mission : S.stufe - 1);
     sys.initTerrain(); sys.berichtStart(); sys.schleichStart(S);
     paused = false;
     for (const k in keys) keys[k] = false;
