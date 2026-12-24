@@ -25,7 +25,7 @@
   const FX_VOL = [0, 0.3, 0.6, 1], MU_VOL = [0, 0.17, 0.35, 0.62];
   const MAX_VOICES = 18, LOW_VOICES = 11, BUDGET = 26;
   /* Absenkung der Musik: Klang -> [Pegel, Haltezeit in s] */
-  const DUCK = { boomBig: [0.6, 0.12], bossBoom: [0.3, 0.9], playerBoom: [0.3, 0.6], hullHit: [0.5, 0.12], overheat: [0.45, 0.35], energyEmpty: [0.55, 0.25], bossWarn: [0.4, 1.2], shieldHit: [0.6, 0.1], pickWeapon: [0.7, 0.15], pickWing: [0.7, 0.2], skill: [0.6, 0.25] };
+  const DUCK = { boomBig: [0.6, 0.12], bossBoom: [0.3, 0.9], playerBoom: [0.3, 0.6], hullHit: [0.5, 0.12], slam: [0.4, 0.2], overheat: [0.45, 0.35], energyEmpty: [0.55, 0.25], bossWarn: [0.4, 1.2], shieldHit: [0.6, 0.1], pickWeapon: [0.7, 0.15], pickWing: [0.7, 0.2], skill: [0.6, 0.25] };
   const MU = SP.music && SP.music.ok ? SP.music : null, LAGE = SP.lage ? SP.lage.make() : null;
   const rnd = MU ? SP.instr.rnd(20) : function () { return 0.5; };   // eigener Zufall: Math.random ist mit ?seed= der Zufall der Simulation
   const NO = {}, noop = function () {};
@@ -134,6 +134,7 @@
       noise(t + 0.7, 'bandpass', 2400, 500, 1.1, 0.1, 0.2, 0.6);
     }],
     playerBoom: [2, 500, function (t) { noise(t, 'lowpass', 2200, 140, 0.9, 0.42); tone(t, 'sawtooth', 420, 40, 0.9, 0.16, 0.01); tone(t, 'sine', 110, 30, 1.0, 0.4); }],
+    slam:       [2, 200, function (t, o) { const k = o.k || 1; tone(t, 'sine', 120 * k, 30, 0.34, 0.5, 0.002); tone(t, 'triangle', 210 * k, 55, 0.12, 0.22, 0.002); noise(t, 'lowpass', 620, 90, 0.2, 0.42, 0.002); }],   // dumpfer Schlag
     /* eigenes Schiff: Schild hell und glasig, Hülle tief und rau */
     shieldHit:  [2, 110, function (t) { tone(t, 'sine', 1320, 700, 0.2, 0.2); tone(t, 'triangle', 1980, 990, 0.16, 0.1); noise(t, 'bandpass', 3200, 1800, 0.08, 0.05, 0.003, 3); }],
     hullHit:    [2, 110, function (t) { tone(t, 'square', 125, 58, 0.17, 0.16); noise(t, 'lowpass', 900, 160, 0.22, 0.36); tone(t, 'sine', 70, 40, 0.2, 0.3); }],

@@ -122,7 +122,7 @@ Reihenfolge = Ladereihenfolge in `index.html`. Eine Datei darf **beim Laden** nu
 | `js/game/player.js` (U3) | Spieler: Flug, Energie, Hitze, Treffer am Schiff (`hurt`), `refreshStats`. | Schiffe |
 | `js/game/skills.js` (U3, Tabelle mit U5) | Skills: `game.SKILLS`, `useSkill`. | Schiffe |
 | `js/game/drops.js` (U3) | Münzen, Drops, Einsammeln. | Balancing |
-| `js/game/impact.js` | Trefferwirkungen am Spielerschiff: Stoß, Betäubung, Festhalten. | Balancing |
+| `js/game/impact.js` | Trefferwirkungen am Spielerschiff: Stoß, Schleudern durch Bosse, Betäubung, Festhalten; Wackeln, Randschein, Vibration. | Balancing |
 | `js/game/status.js` (C2) | Zustände und Reaktionen an Gegnern. | Waffen |
 | `js/game/enemies.js` | Wellen, Erzeugen, Bewegung (`game.AI`), Feuer (`game.FIRE`), Gegnergeschosse, Zusammenstoß. | Gegner |
 | `js/game/bosses.js`, `js/game/elites.js` (G4) | Bosse (`game.BOSS_AI`); Zwischengegner (`game.ELITE_AI`). | Gegner |

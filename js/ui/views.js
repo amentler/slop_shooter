@@ -82,6 +82,8 @@
     return '<div class="card"><h3>Ton</h3>' + volRow('fx', 'Effekte') + volRow('music', 'Musik') + '</div>' +
       '<div class="card"><h3>Grafik</h3><p>Qualität</p><div class="chips">' + [['auto', 'Automatisch'], ['hoch', 'Hoch'], ['spar', 'Sparsam']].map(function (g) { return chip('grafik', g[0], g[1], s.grafik === g[0]); }).join('') + '</div>' +
       '<p>Leuchten</p><div class="chips">' + chip('bloom', 'an', 'an', !!s.bloom) + chip('bloom', 'aus', 'aus', !s.bloom) + '</div>' + say('Automatisch senkt Bildschärfe und Teilchenzahl nur, wenn das Bild sonst ruckelt. Sparsam schont Akku und langsame Geräte.') + '</div>' +
+      '<div class="card"><h3>Treffer</h3><p>Bildwackeln</p><div class="chips">' + chip('shake', 'an', 'an', s.shake !== false) + chip('shake', 'aus', 'aus', s.shake === false) + '</div>' +
+      '<p>Vibration</p><div class="chips">' + chip('vibe', 'an', 'an', s.vibe !== false) + chip('vibe', 'aus', 'aus', s.vibe === false) + '</div>' + say('Vibration gibt es nur auf Geräten und Browsern, die sie unterstützen.') + '</div>' +
       '<div class="card"><h3>Steuerung</h3><p>Waffenknöpfe im Flug</p><div class="chips">' + ['links', 'rechts'].map(function (v) { return chip('wbSide', v, v, s.wbSide === v, ' wbside'); }).join('') + '</div>' +
       say('Ein Daumen zieht das Schiff, der andere feuert. Wer mit links steuert, legt die Waffen nach rechts; der Knopf der Fähigkeit liegt gegenüber.') + '</div>';
   };
@@ -133,6 +135,8 @@
     vol: function (arg) { const p = arg.split(':'); SP.act.setVolume(p[0], +p[1]); SP.audio.setVolume(); SP.audio.play(p[0] === 'fx' ? 'pickUp' : 'click'); },
     wbSide: function (v) { SP.act.setWbSide(v); $('stage').classList.toggle('wb-rechts', SP.save.wbSide === 'rechts'); },
     bloom: function (v) { SP.act.setBloom(v ? v === 'an' : !SP.save.bloom); },
+    shake: function (v) { SP.act.setShake(v === 'an'); },
+    vibe: function (v) { SP.act.setVibe(v === 'an'); if (v === 'an' && navigator.vibrate) navigator.vibrate(40); },
     grafik: function (v) { SP.act.setGrafik(v); SP.gfx.quality.neu(); },
     devMode: function () { SP.act.setDev(!SP.save.dev); toast('Entwicklermodus ' + (SP.save.dev ? 'an' : 'aus')); },
     reset: function (arg, el) {
