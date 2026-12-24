@@ -1,5 +1,5 @@
 /* Vektorglut – Instrumente der Musik (SP.instr). Alles wird vorab in Puffer gerechnet, im Spiel laufen nur noch fertige Puffer.
-     drum(name, rate)          eine Trommel als Float32Array (volle Abtastrate, eine Stimme je Aufruf, etwa 1–5 ms)
+     drum(name, rate)          eine Trommel in Portionen: next() rechnet weiter, bis done; value ist dann das Float32Array
      parse(text)               Tonfolge in Ereignisse zerlegen (Schreibweise: Kopf von stuecke.js)
      needs(ph)                 welche gezupften Saiten eine Phrase braucht, die noch nicht im Vorrat liegen
      pluck(job)                eine Saite rechnen (Karplus-Strong) und in den Vorrat legen; lange Saiten brauchen mehrere Aufrufe
@@ -39,9 +39,10 @@
     return d;
   }
   function noiseBuf(n, r) { const d = new Float32Array(n); for (let i = 0; i < n; i++) d[i] = r() * 2 - 1; return d; }
-  function metal(n, rate, k, r) {   // Blech: sechs unharmonische Rechtecke, dazu Rauschen
+  const PART = 20000;
+  function* metal(n, rate, k, r) {   // Blech: sechs unharmonische Rechtecke, dazu Rauschen
     const d = new Float32Array(n), f = [317, 465.4, 569, 747, 1120, 1390], ph = f.map(function () { return r(); });
-    for (let i = 0; i < n; i++) { let s = 0; for (let j = 0; j < 6; j++) { ph[j] += f[j] * k / rate; if (ph[j] >= 1) ph[j] -= 1; s += ph[j] < 0.5 ? 1 : -1; } d[i] = s / 6 + (r() * 2 - 1) * 0.7; }
+    for (let i = 0; i < n; i++) { if (i % PART === PART - 1) yield; let s = 0; for (let j = 0; j < 6; j++) { ph[j] += f[j] * k / rate; if (ph[j] >= 1) ph[j] -= 1; s += ph[j] < 0.5 ? 1 : -1; } d[i] = s / 6 + (r() * 2 - 1) * 0.7; }
     return d;
   }
   function shape(d, rate, fn) { for (let i = 0; i < d.length; i++) d[i] *= fn(i / rate); return d; }
@@ -62,34 +63,49 @@
   function add(a, b, g) { for (let i = 0; i < b.length && i < a.length; i++) a[i] += b[i] * g; return a; }
   const exp = function (tau) { return function (t) { return Math.exp(-t / tau); }; };
   const KIT = {
-    k: function (rate, r) {   // Bassdrum: Bauch, dazu ein harter Anschlag bei 3–5 kHz, der auch auf Handylautsprechern trägt
+    k: function* (rate, r) {   // Bassdrum: Bauch, dazu ein harter Anschlag bei 3–5 kHz, der auch auf Handylautsprechern trägt
       const d = skin(rate, 0.3, 230, 56, 0.018, 0.075, 1.9);
       add(d, shape(biquad(noiseBuf(Math.floor(rate * 0.03), r), rate, 'bp', 3800, 0.8), rate, exp(0.004)), 1.5);
+      yield;
       return add(d, skin(rate, 0.05, 1500, 300, 0.006, 0.01, 1.2), 0.45);
     },
-    s: function (rate, r) {   // Snare: zwei Felltöne, Teppich, kurzer Raum
+    s: function* (rate, r) {   // Snare: zwei Felltöne, Teppich, kurzer Raum
       const n = Math.floor(rate * 0.5), d = new Float32Array(n);
       add(d, skin(rate, 0.25, 300, 192, 0.012, 0.075, 1.6), 0.75); add(d, skin(rate, 0.2, 470, 335, 0.01, 0.045, 1.2), 0.4);
+      yield;
       const w = biquad(noiseBuf(n, r), rate, 'hp', 1500, 0.7);
       add(d, shape(w, rate, function (t) { return Math.exp(-t / 0.055) + 0.22 * Math.exp(-t / 0.15); }), 0.95);
+      yield;
       add(d, shape(biquad(noiseBuf(Math.floor(rate * 0.02), r), rate, 'bp', 5200, 0.7), rate, exp(0.003)), 0.9);
       for (let i = 0; i < n; i++) d[i] = Math.tanh(d[i] * 1.5);
       return d;
     },
-    h: function (rate, r) { return shape(biquad(metal(Math.floor(rate * 0.1), rate, 1, r), rate, 'hp', 7200, 0.8), rate, exp(0.022)); },
-    o: function (rate, r) { return shape(biquad(metal(Math.floor(rate * 0.42), rate, 1, r), rate, 'hp', 6200, 0.8), rate, exp(0.13)); },
-    r: function (rate, r) { return shape(biquad(metal(Math.floor(rate * 0.6), rate, 1.31, r), rate, 'bp', 5600, 0.9), rate, function (t) { return Math.exp(-t / 0.02) + 0.35 * Math.exp(-t / 0.2); }); },
-    c: function (rate, r) {   // Crash
-      const n = Math.floor(rate * 1.7), d = biquad(metal(n, rate, 1.13, r), rate, 'hp', 3000, 0.6);
+    h: function* (rate, r) { return shape(biquad(yield* metal(Math.floor(rate * 0.1), rate, 1, r), rate, 'hp', 7200, 0.8), rate, exp(0.022)); },
+    o: function* (rate, r) { return shape(biquad(yield* metal(Math.floor(rate * 0.42), rate, 1, r), rate, 'hp', 6200, 0.8), rate, exp(0.13)); },
+    r: function* (rate, r) { return shape(biquad(yield* metal(Math.floor(rate * 0.6), rate, 1.31, r), rate, 'bp', 5600, 0.9), rate, function (t) { return Math.exp(-t / 0.02) + 0.35 * Math.exp(-t / 0.2); }); },
+    c: function* (rate, r) {   // Crash
+      const n = Math.floor(rate * 1.7), d = biquad(yield* metal(n, rate, 1.13, r), rate, 'hp', 3000, 0.6);
+      yield;
       return shape(d, rate, function (t) { return Math.min(1, t / 0.002) * (0.6 * Math.exp(-t / 0.09) + 0.5 * Math.exp(-t / 0.48)); });
     },
-    t: function (rate, r) {   // Tom; die drei Höhen entstehen beim Abspielen über das Tempo
+    t: function* (rate, r) {   // Tom; die drei Höhen entstehen beim Abspielen über das Tempo
       const d = skin(rate, 0.42, 235, 128, 0.03, 0.13, 1.8);
       return add(d, shape(biquad(noiseBuf(Math.floor(rate * 0.06), r), rate, 'bp', 2600, 0.6), rate, exp(0.012)), 0.7);
+    },
+    u: function* (rate, r) {   // Anlauf: anschwellendes Rauschen, das vor dem Einschlag abreißt
+      const n = Math.floor(rate * 1.15), d = noiseBuf(n, r); let l = 0, h = 0;
+      yield;
+      for (let i = 0; i < n; i++) { const p = i / n, a = 0.02 + 0.5 * p * p; l += (d[i] - l) * a; h += (l - h) * 0.02; d[i] = (l - h) * p * p * p * Math.min(1, (n - i) / (rate * 0.012)); }
+      return d;
+    },
+    z: function* (rate, r) {   // Einschlag: tiefer Fall mit Krach
+      const d = skin(rate, 1.1, 150, 34, 0.12, 0.38, 2.2);
+      yield;
+      return add(d, shape(biquad(noiseBuf(Math.floor(rate * 0.5), r), rate, 'lp', 1600, 0.7), rate, exp(0.12)), 0.8);
     }
   };
   I.DRUMS = Object.keys(KIT);
-  I.drum = function (name, rate) { return finish(KIT[name](rate, rnd(101 + name.charCodeAt(0))), rate, 0.95); };
+  I.drum = function* (name, rate) { const d = yield* KIT[name](rate, rnd(101 + name.charCodeAt(0))); yield; return finish(d, rate, 0.95); };
 
   /* ---------- Tonfolgen lesen ---------- */
   I.parse = function (text) {
@@ -115,6 +131,7 @@
     ph.ev.forEach(function (e) {
       const mute = e.k === 'm' && ph.stem !== 'b', long = e.len * ph.sl > 1.1 || ph.stem === 'b' && e.len * ph.sl > 0.9;
       let m = ph.root + e.v;
+      if (ph.tone === 'clean' && ph.stem !== 'b') { out.push([[m, 0, true]]); return; }
       if (ph.stem === 'b') { m -= 12; if (m < 28) m += 12; out.push([[m, 0, long]]); return; }
       out.push((e.k === 'n' ? [0, 12] : mute ? [0, 7] : [0, 7, 12]).map(function (d) { return [m + d, mute, long]; }));
     });
@@ -191,32 +208,46 @@
     return [['highpass', right ? 88 : 80, 0.8], ['peaking', right ? 135 : 120, 1, 3.5], ['peaking', right ? 430 : 390, 0.9, -4.5], ['peaking', 1100, 0.8, 2],
       ['peaking', right ? 2500 : 2900, 0.9, 7.5], ['lowpass', right ? 5200 : 5600, 0.9], ['lowpass', 6500, 0.7]];
   }
+  const RING = 2.6;   // clean: so lange klingt ein Ton höchstens weiter, auch über den nächsten und das Phrasenende hinaus
+  I.tail = function (ph) { return ph.tone === 'clean' && ph.stem !== 'b' && ph.stem !== 'l' ? 1.4 : 0.06; };
   /* Zeit eines Sechzehntels; swing verschiebt jedes zweite nach hinten */
   function at(ph, s) { return (s + (s & 1 ? ph.swing || 0 : 0)) * ph.sl; }
 
+  function string(c, ph, s) {
+    const h = store[skey(ph.rate, ph.stem, s)];
+    if (!h.b) { h.b = c.createBuffer(1, h.d.length, ph.rate); h.b.getChannelData(0).set(h.d); h.d = null; }
+    return h.b;
+  }
   function strung(c, ph, end) {   // Gitarre und Bass
-    const bass = ph.stem === 'b', right = ph.stem === 'gr', pre = c.createGain(), post = c.createGain();
+    const clean = ph.tone === 'clean', bass = ph.stem === 'b', right = ph.stem === 'gr', pre = c.createGain(), post = c.createGain();
     const r = rnd((right ? 7 : 3) * 1009 + ph.ev.length * 13 + ph.ev.steps), list = strings(ph);
     ph.ev.forEach(function (e, i) {
       const t0 = at(ph, e.s) + (bass ? 0.001 : 0.001 + r() * (right ? 0.009 : 0.004)), t1 = Math.min(end, at(ph, e.s + e.len));
       const g = c.createGain(), v = (e.k === 'm' ? 0.8 : 0.95) * (e.s % 4 ? 0.88 : 1) * (0.94 + r() * 0.12);
+      if (clean && !bass) {   // Finger statt Plektrum: Töne klingen ineinander
+        const s = list[i][0], src = c.createBufferSource(), te = Math.min(t0 + RING, end + 1.3);
+        src.buffer = string(c, ph, s); src.connect(g); g.connect(pre);
+        g.gain.setValueAtTime(0, 0); g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(v, t0 + 0.004); g.gain.setTargetAtTime(0, t0 + 0.2, (te - t0) / 5); g.gain.linearRampToValueAtTime(0, te);
+        src.start(t0); src.stop(te + 0.01); return;
+      }
       g.gain.setValueAtTime(v, t0); g.gain.setValueAtTime(v, Math.max(t0 + 0.01, t1 - 0.012)); g.gain.linearRampToValueAtTime(0, Math.max(t0 + 0.015, t1 - 0.001));
       g.connect(pre);
       list[i].forEach(function (s, j) {
-        const src = c.createBufferSource(), h = store[skey(ph.rate, ph.stem, s)];
-        if (!h.b) { h.b = c.createBuffer(1, h.d.length, ph.rate); h.b.getChannelData(0).set(h.d); h.d = null; }
-        src.buffer = h.b;
+        const src = c.createBufferSource();
+        src.buffer = string(c, ph, s);
         if (e.k === 'V') { src.playbackRate.setValueAtTime(1, t0 + (t1 - t0) * 0.3); src.playbackRate.exponentialRampToValueAtTime(0.4, t1); }
         else if (!bass) src.playbackRate.value = 1 + (r() - 0.5) * 0.0035;
         src.connect(g); src.start(t0 + j * (e.k === 'm' ? 0.002 : 0.005)); src.stop(t1 + 0.02);
       });
     });
-    post.gain.setValueAtTime(1, 0); post.gain.setValueAtTime(1, end); post.gain.linearRampToValueAtTime(0, end + 0.045);
+    const z = end + I.tail(ph) - 0.06;
+    post.gain.setValueAtTime(1, 0); post.gain.setValueAtTime(1, z); post.gain.linearRampToValueAtTime(0, z + 0.045);
     post.connect(c.destination);
     if (bass) {   // tiefer Anteil sauber, darüber angezerrt: der verzerrte Teil ist auf kleinen Lautsprechern hörbar
       chain(c, pre, [['lowpass', 260, 0.7], 1.5], post);
-      chain(c, pre, [['highpass', 180, 0.7], 1.6, WARM, ['peaking', 850, 0.8, 4], ['lowpass', 2300, 0.8], ['highpass', 120, 0.7], 0.45], post);
-    } else if (ph.tone === 'crunch') chain(c, pre, [['highpass', 140, 0.7], ['peaking', 900, 0.7, 4], 0.75, WARM].concat(cab(right), [0.62]), post);
+      if (!clean) chain(c, pre, [['highpass', 180, 0.7], 1.6, WARM, ['peaking', 850, 0.8, 4], ['lowpass', 2300, 0.8], ['highpass', 120, 0.7], 0.45], post);
+    } else if (clean) chain(c, pre, [['highpass', 95, 0.7], ['peaking', 320, 0.8, -3], ['peaking', right ? 2200 : 1800, 0.8, 4], ['lowpass', 4200, 0.7], 0.9], post);
+    else if (ph.tone === 'crunch') chain(c, pre, [['highpass', 140, 0.7], ['peaking', 900, 0.7, 4], 0.75, WARM].concat(cab(right), [0.62]), post);
     else chain(c, pre, [['highpass', 125, 0.75], ['peaking', 820, 0.6, 7], 1.5, HARD, ['highpass', 70, 0.7], ['lowpass', 6500, 0.7], 0.55, WARM].concat(cab(right), [0.42]), post);
   }
 
@@ -226,7 +257,7 @@
     return i < 0 ? v + 3 : scale[(i + 2) % 7] + 12 * (o + (i + 2 >= 7 ? 1 : 0));
   }
   function lead(c, ph, end) {
-    const soft = ph.tone === 'crunch', out = c.createGain();
+    const soft = ph.tone === 'crunch' || ph.tone === 'clean', out = c.createGain();
     out.connect(c.destination);
     (ph.harm ? [0, 1] : [0]).forEach(function (v) {
       const env = c.createGain(), vib = c.createGain(), lfo = c.createOscillator(), os = [];
@@ -272,17 +303,17 @@
   }
   function pad(c, ph, end) {   // Fläche: je Ton zwei verstimmte Sägezähne hinter einem Tiefpass
     const f = c.createBiquadFilter(), out = c.createGain();
-    f.type = 'lowpass'; f.Q.value = 0.8; f.frequency.value = ph.tone === 'crunch' ? 1500 : 2300; out.gain.value = 0.14;
+    f.type = 'lowpass'; f.Q.value = 0.8; f.frequency.value = ph.tone === 'clean' ? 1100 : ph.tone === 'crunch' ? 1500 : 2300; out.gain.value = 0.14;
     f.connect(out); out.connect(c.destination);
     ph.ev.forEach(function (e) {
-      const t = at(ph, e.s), t1 = Math.min(end, t + e.len * ph.sl), g = c.createGain(), a = Math.min(0.09, (t1 - t) * 0.3);
+      const t = at(ph, e.s), t1 = Math.min(end, t + e.len * ph.sl), g = c.createGain(), a = Math.min(ph.tone === 'clean' ? 0.7 : 0.09, (t1 - t) * 0.3);
       g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + a); g.gain.setValueAtTime(1, Math.max(t + a, t1 - 0.05)); g.gain.linearRampToValueAtTime(0, t1 + 0.03);
       g.connect(f);
       e.vs.forEach(function (n, i) { [-7, 8].forEach(function (dt) { const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.value = hz(ph.root + 12 + n); o.detune.value = dt + i; o.connect(g); o.start(t); o.stop(t1 + 0.04); }); });
     });
   }
   I.render = function (ph) {
-    const end = ph.ev.steps * ph.sl, c = new OC(1, Math.ceil((end + 0.06) * ph.rate), ph.rate);
+    const end = ph.ev.steps * ph.sl, c = new OC(1, Math.ceil((end + I.tail(ph)) * ph.rate), ph.rate);
     (ph.stem === 'l' ? lead : ph.stem === 'a' ? arp : ph.stem === 'p' ? pad : strung)(c, ph, end);
     return new Promise(function (ok, no) {
       c.oncomplete = function (ev) { ok(ev.renderedBuffer); };
