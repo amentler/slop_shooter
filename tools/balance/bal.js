@@ -424,6 +424,38 @@
     });
     return 'energie';
   }
+  /* Modus frisch: jedes Schiff so, wie es aus dem Laden kommt – keine Geräte, Attribute &attr=0, alle Plätze mit Waffen der
+     vorigen Mission – in der Mission, vor der man es sich leistet (&mis= überschreibt sie). Wie oft ist der Speicher leer? */
+  function frisch() {
+    const AB = { vanguard: 0, aegis: 6, phantom: 2, corsair: 4 }, seeds = list('seeds', '1,2').map(Number);
+    const zaeh = +(q.get('zaeh') || 5); SP.LEVELS.forEach(function (L) { L.dmgMul /= zaeh; });   // Treffer schwächen, sonst enden die Flüge zu früh zum Messen
+    log('Schiff | Mission | Waffen | Bilanz Ertrag : Höchstverbrauch | leer nach | Siege Etappen | leer % der Zeit | unter 30 % | überhitzt %');
+    list('ship', Object.keys(SP.SHIPS).join()).forEach(function (id) {
+      const d = SP.SHIPS[id], m = q.get('mis') ? +q.get('mis') : SP.has(AB, id) ? AB[id] : d.unlock ? 3 : 1, lvl = Math.max(1, SP.dropMaxLvl(Math.max(1, m)));
+      const ws = (q.get('waffen') || (m < 2 ? 'kanone,streu,laser' : 'gewehr_lader,hitze,schrot,puls,feuersturm')).split(','), A = { n: 0, w: 0, t: 0, leer: 0, tief: 0, hot: 0 }; let B = null, txt = '';
+      seeds.forEach(function (seed) { SP.stagesOf(SP.LEVELS[m]).forEach(function (x, st) {
+        SP.resetSave(); const s = SP.save; for (let i = 0; i < m; i++) s.completed[SP.LEVELS[i].id] = true; if (!s.ships[id]) SP.newShip(id); s.ship = id;
+        SP.ATTRS.forEach(function (a) { s.ships[id].attrs[a.id] = Math.min(SP.attrMax(id, a.id), +(q.get('attr') || 0)) * SP.ATTR_PTS; });
+        s.inv = {}; s.slots = s.slots.map(function () { return null; });
+        const da = []; for (let i = 0, j = 0; i < d.slots; i++) { let k = null; for (let v = 0; v < ws.length && !k; v++) { const y = SP.key(ws[(j + v) % ws.length], lvl); if (!SP.mountWhy(id, i, y)) { k = y; j += v + 1; } } if (k) { s.slots[i] = SP.invAdd(SP.parseKey(k).id, lvl, 1); da.push(k); } }
+        txt = da.join(' '); const st0 = SP.shipStats(id); B = SP.energieBilanz(st0, SP.loadout(SP.activeSlots(), st0, null, SP.wcoolOf(id), id));
+        seedRandom(seed * 1000 + st); s.run.at[SP.LEVELS[m].id] = { st: st, pz: st, fails: 0, hier: 0 }; const r = fly(m, +(q.get('pilot') || 4), true);
+        A.n++; if (r.win) A.w++; A.t += r.t; A.leer += r.leer; A.tief += r.eTief; A.hot += r.hot;
+      }); });
+      log(id + ' | M' + (m + 1) + ' | ' + txt + ' | ' + f1(B.ertrag) + ' : ' + f1(B.hoechst) + ' | ' + (B.leerNach === Infinity ? 'reicht' : f1(B.leerNach) + ' s') + ' | ' + A.w + '/' + A.n + ' | ' + f1(100 * A.leer / A.t) + ' | ' + f1(100 * A.tief / A.t) + ' | ' + f1(100 * A.hot / A.t));
+    });
+    return 'frisch';
+  }
+  /* Modus beute: mittlerer Verkaufserlös der Bossbeute je Sieg bei Wiederholungen, gegen die Prämie der Mission */
+  function beute() {
+    log('Mission | Prämie | Signaturwaffe | übrige | zusammen | % der Prämie | Einzelwerte in höchster Stufe');
+    SP.LEVELS.forEach(function (L, i) {
+      seedRandom(i + 1); SP.resetSave(); SP.save.bossw = {}; SP.save.bossw[L.boss] = 2; let sig = 0, rest = 0; const N = 4000, w = function (x) { return x ? SP.sellValue(x.id + ':' + x.lvl) : 0; };
+      for (let k = 0; k < N; k++) { const r = SP.signaturBeute(L.boss, i + 1), ks = r.rest.slice(); if (r.sig) sig += w(r.sig); for (let n = r.sig ? 1 : 0; n < 2 && ks.length; n++) rest += w(SP.gegnerDrop(ks.splice(Math.floor(SP.rng() * ks.length), 1)[0], i + 1)); }
+      log('M' + (i + 1) + ' | ' + L.reward + ' | ' + Math.round(sig / N) + ' | ' + Math.round(rest / N) + ' | ' + Math.round((sig + rest) / N) + ' | ' + Math.round(100 * (sig + rest) / N / L.reward) + ' | ' + SP.ARMS.boss[L.boss].map(function (k) { const p = SP.parseKey(k), l = Math.min(p.lvl, SP.dropMaxLvl(i + 1)); return p.id + ':' + l + ' ' + SP.sellValue(p.id + ':' + l); }).join(', '));
+    });
+    return 'beute';
+  }
   function heatTab() {
     const lvl = +(q.get('stufe') || 3), attr = +(q.get('attr') || 4), wk = +(q.get('wk') || 0), M = SP.MODULES, base = Object.keys(M).filter(function (id) { return M[id].from && M[id].from.length < 4 && !M[id].gen; });
     log('Stufe ' + lvl + ', Kühlungsattribut ' + attr + ', Waffenkühler ' + wk + ' (' + base.length + ' Waffen)');
@@ -552,7 +584,7 @@
     let title;
     try {
       const m = q.get('m') || 'tables';
-      title = m === 'energie' ? energieTab() : m === 'flug' ? fallFlug() : m === 'hitze' ? heatTab() : m === 'stufen' ? stages() : m === 'schiffe' ? ships() : m === 'camp' ? campaign() : m === 'fix' ? fixed() : m === 'suggest' ? suggest() : tables();
+      title = m === 'frisch' ? frisch() : m === 'beute' ? beute() : m === 'energie' ? energieTab() : m === 'flug' ? fallFlug() : m === 'hitze' ? heatTab() : m === 'stufen' ? stages() : m === 'schiffe' ? ships() : m === 'camp' ? campaign() : m === 'fix' ? fixed() : m === 'suggest' ? suggest() : tables();
     } catch (e) { log('FEHLER ' + e.message + ' ' + (e.stack || '')); title = 'FEHLER ' + e.message; }
     document.getElementById('out').textContent = out.join('\n');
     document.title = 'BAL ' + title;

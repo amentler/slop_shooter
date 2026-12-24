@@ -37,8 +37,8 @@
     kronos: { name: 'Kronos', hp: 200000, zeit: 64, r: 56, credits: 270000, color: '#5fd0c4',
       gasse: 100, luecke: 58, strahl: 10, halt: 1 }
   });
-  A.boss.fenris = ['panzerbrecher:9', 'drachenfaecher:9'];
-  A.boss.kronos = ['sonnenlanze:9', 'plasmasturm:9'];
+  A.boss.fenris = ['panzerbrecher:8', 'drachenfaecher:8'];   // eine Stufe unter der Mission: Mit 9 brächte der Verkauf je Sieg mehr als die Prämie
+  A.boss.kronos = ['sonnenlanze:8', 'plasmasturm:9'];
   A.carry.push(
     { jaeger: [0.25, 'drachen:8', 'splitter:8'], schuetze: [0.5, 'sonnenlanze:8', 'ion:8'], panzer: [1, 'streubomben:8', 'napalm:8'], bollwerk: [0.8, 'thermopuls:8', 'gauss:8'], brutschiff: [1, 'ionensturm:8'], minenleger: [0.8, 'glutvorhang:8'], querlaeufer: [0.25, 'kugelhagel:8'], spalter: [0.3, 'plasmasturm:8'], hetzer: [0.2, 'sturm:8'], drone: [0.04, 'zielstrahl:8'] },
     { jaeger: [0.25, 'brandhagel:9', 'funkenhagel:9'], schuetze: [0.5, 'prisma:9', 'photonenlanze:9'], panzer: [1, 'supernova:9', 'photonenbombe:9'], bollwerk: [0.8, 'gauss:9', 'photonenfaecher:9'], brutschiff: [1, 'ionenfaecher:9'], minenleger: [0.8, 'frostkugel:9'], querlaeufer: [0.25, 'pulsfaecher:9'], spalter: [0.3, 'frosthagel:9'], zahnling: [0.2, 'ionensturm:9'], hetzer: [0.2, 'drachen:9'], drone: [0.04, 'strahlfaecher:9'] }
