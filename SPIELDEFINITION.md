@@ -130,6 +130,7 @@ Das Aussehen der Waffen steht in Abschnitt 8.
 ## 4. Kampagne und Gegner
 
 - [A] Die Kampagne hat zehn Missionen mit steigender Schwierigkeit. Sie werden der Reihe nach freigeschaltet und sind wiederholbar.
+- [A] Umbau der Kampagne, 24.12.2026: „Es muss auch nicht bei insgesamt 10 Missionen bleiben, aber es sollte schon so sein, dass die Missionen sich ernsthaft auch voneinander unterscheiden. Dass es nicht nur darum geht, dass jede Mission nochmal bombastischer wird. Ich glaube, da reichen 5 oder sagen wir mal 7 Stufen auch aus. Und der Rest der Missionen sollte dann andere coole Konzepte haben, die das Ganze nochmal interessanter machen. Also 10 Level reichen. Und dann eben 6 Missionen, die cool sind, weil man da immer bombastischere Waffen bekommt und weiter aufrüsten kann und so. Und eben dann ein paar mit coolen Konzepten. Aber auch diese 6, wo man immer bombastischere Waffen bekommt, sollten schon auch so sein, dass es da coole neue Spielmechaniken gibt. Wie zum Beispiel das Tor, das, was man zerschießen muss, ein enger Gang oder vielleicht auch ein Labyrinth.“ [V] Entwurf mit Reihenfolge, Spielständen und Bauplan: `KAMPAGNE.md`.
 - [A] Die Kampagne passt am Handy auf eine Seite, ohne zu rollen. [V] Zehn Tafeln mit Nummer, Name und Bild der Welt, dazu nach dem Ende eine für den Rückblick. Zeichen: Haken = geschafft, Schloss = gesperrt, Balken = Etappen eines laufenden Einsatzes, Waffe = Bosswaffe erbeutet. Ein Tipp zeigt im Blatt daneben oder darunter Beschreibung, Boss, Prämie, Etappen und den Startknopf. Gewählt ist beim Öffnen der laufende Einsatz, sonst die nächste offene Mission. Im Blatt stehen auch eine wartende Verstärkung und ein bezahlbares stärkeres Schiff.
 - Gebaut sind alle zehn Missionen: Trümmerfeld, Ionen-Nebel und Zitadelle sind [A], Minengürtel, Schwarmträger, Schlund, Spiegelmeer, Zwielicht, Treibjagd und Herzwerk hat das Leveldesign ergänzt [V].
 - [V] Mission 7 Spiegelmeer: Spiegelplatten und die Wände der Spiegelgasse werfen Geschosse beider Seiten genau einmal zurück; abgeprallte Gegnergeschosse sind langsamer, hell umrandet und fliegen nie nach oben. Neuer Gegner Ebenbild (fliegt spiegelbildlich zum Schiff). Boss Narziss mit Photonenfächer und Prismen-Railgun.
@@ -284,12 +285,12 @@ Zwischengegner sind nicht gebaut.
 
 | Boss | Mission | Leben | Credits | Ablauf |
 |---|---|---|---|---|
-| Goliath | 1 | 900 | 2 700 | [A] schwerer Kreuzer mit Streufeuer; [V] drei Phasen; zwei Drehtürme, Breitseite mit angezeigter Lücke, Kanone im Bug |
-| Hydra | 2 | 1 900 | 4 500 | [A] schneller Kommandant mit Zielprojektilen; [V] drei Köpfe mit eigenen Waffen und Biss auf markierter Bahn; je Phase platzt ein Kopf |
-| Leviathan | 3 | 3 400 | 7 200 | [A] mehrphasig, Sperrfeuer; [V] gegliederter Wal, dessen Leib den Raum versperrt; Sonarringe mit Lücke und Maulstrahl |
-| Arachne | 4 | 4 800 | 12 150 | [V] huschende Spinne; spannt heiße Fäden zwischen zerstörbaren Knoten, zielt mit dem Scharfschützengewehr |
-| Matriarchin | 5 | 5 400 | 20 250 | [V] Blütenkelch, geschlossen unverwundbar; verliert je Phase zwei Blätter und kann in Phase 3 nicht mehr schließen |
-| Erebos | 6 | 9 000 | 33 300 | [V] Kern in drei drehenden Ringen; vier Phasen mit angekündigten Lanzen durch die Ringlücken, Spiralen, Geschosswänden und Nova |
+| Goliath | 1 | 4 700 | 2 700 | [A] schwerer Kreuzer mit Streufeuer; [V] drei Phasen; zwei Drehtürme, Breitseite mit angezeigter Lücke, Kanone im Bug |
+| Hydra | 2 | 6 800 | 4 500 | [A] schneller Kommandant mit Zielprojektilen; [V] drei Köpfe mit eigenen Waffen und Biss auf markierter Bahn; je Phase platzt ein Kopf |
+| Leviathan | 3 | 11 000 | 7 200 | [A] mehrphasig, Sperrfeuer; [V] gegliederter Wal, dessen Leib den Raum versperrt; Sonarringe mit Lücke und Maulstrahl |
+| Arachne | 4 | 12 000 | 12 150 | [V] huschende Spinne; spannt heiße Fäden zwischen zerstörbaren Knoten, zielt mit dem Scharfschützengewehr |
+| Matriarchin | 5 | 29 000 | 20 250 | [V] Blütenkelch, geschlossen unverwundbar; verliert je Phase zwei Blätter und kann in Phase 3 nicht mehr schließen |
+| Erebos | 6 | 41 600 | 33 300 | [V] Kern in drei drehenden Ringen; vier Phasen mit angekündigten Lanzen durch die Ringlücken, Spiralen, Geschosswänden und Nova. [A] Er hat einen Schild. [V] Eine Korona steht zu Beginn und kehrt zu Beginn der Phasen 2 und 4 zurück, nie von selbst. Bricht sie, ist er 5 s angeschlagen: Er nimmt 40 % mehr Schaden und beginnt 1,2 s lang keinen neuen Angriff. Dafür hat er 20 % weniger Leben, der Kampf dauert mit normalen Waffen gleich lang, mit Laser und Railgun kürzer. Bis die Mission geschafft ist, erscheint einmal je Sitzung der Hinweis „Schild: Laser brechen ihn, Railguns durchdringen ihn“ |
 
 ### Gelände
 
