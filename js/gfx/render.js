@@ -124,8 +124,10 @@
 
   function hull(c, t, m) {   // m = Größe, Vorgabe die des Flugs
     const S = SP.game.S, p = S.p;
-    c.globalAlpha = p.skill === 'phase' ? 0.4 : (p.inv > 0 && (t * 30 | 0) % 2 ? 0.5 : 1);
-    gfx.drawShip(c, S.shipId, p.x, p.y, m || KS, t, p.bank); c.globalAlpha = 1;
+    c.globalAlpha = p.skill === 'phase' ? 0.4 : p.touchT > 0 && !(p.flingT > 0) ? (SP.game.sys.calm() ? 0.65 : (t * 14 | 0) % 2 ? 0.35 : 1) : p.inv > 0 && (t * 30 | 0) % 2 ? 0.5 : 1;   // Berührungsschutz blinkt langsam
+    if (p.rot) { c.save(); c.translate(p.x, p.y); c.rotate(p.rot); gfx.drawShip(c, S.shipId, 0, 0, m || KS, t, 0); c.restore(); }   // geschleudert (js/game/impact.js)
+    else gfx.drawShip(c, S.shipId, p.x, p.y, m || KS, t, p.bank);
+    c.globalAlpha = 1;
   }
   /* Das eigene Schiff vor allen Effekten (SP.GLANZ): In der Leuchtschicht wird sein Umriss ausgespart, ohne WebGL wird es noch
      einmal gezeichnet; der Bloom ist dort schwächer. Beim Auslösen einer Superwaffe darf es kurz überstrahlen. */
@@ -135,9 +137,10 @@
     for (const w of S.weapons) if (w.charge && w.tier > 1 && w.flashT > 0.22 - Q.super) k = Math.min(k, 1 - 0.75 * (w.flashT - 0.22 + Q.super) / Q.super);
     L.daempfen(p.x, p.y, 34 * m, Q.bloom * k); dim = Q.bloom * k;
     const s = SHAPES[S.shipId], z = m * 1.12;
+    const cr = Math.cos(p.rot || 0) * z, sr = Math.sin(p.rot || 0) * z;
     const form = function (q) {
-      q.globalAlpha = Q.schiff * k; q.beginPath(); q.moveTo(p.x + s[0] * z, p.y + s[1] * z);
-      for (let i = 2; i < s.length; i += 2) q.lineTo(p.x + s[i] * z, p.y + s[i + 1] * z);
+      q.globalAlpha = Q.schiff * k; q.beginPath(); q.moveTo(p.x + s[0] * cr - s[1] * sr, p.y + s[0] * sr + s[1] * cr);
+      for (let i = 2; i < s.length; i += 2) q.lineTo(p.x + s[i] * cr - s[i + 1] * sr, p.y + s[i] * sr + s[i + 1] * cr);
       q.closePath(); q.fill();
     };
     if (L.webgl()) {
@@ -153,6 +156,15 @@
     c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
   }
 
+  /* Roter Schein am Bildrand auf der Seite, von der ein Treffer kam (S.edge, js/game/impact.js): Leuchtscheiben, kein Verlauf */
+  function drawEdge(c, S) {
+    const q = S.edge, age = q ? S.t - q.t : 1;
+    if (age >= 0.4) return;
+    const k = q.a * (1 - age / 0.4) * (SP.game.sys.calm() ? 0.5 : 1), s = Math.min(W / 2 / Math.max(0.001, Math.abs(q.x)), V.H / 2 / Math.max(0.001, Math.abs(q.y)));
+    const x = W / 2 + q.x * s, y = V.H / 2 + q.y * s, side = Math.abs(q.x) * s > W / 2 - 1, d = side ? V.H / 9 : W / 5;
+    for (let i = -3; i <= 3; i++) FX.glow(c, x + (side ? 0 : i * d), y + (side ? i * d : 0), 78 - 7 * Math.abs(i), '#ff2038', 0.6 * k * (1 - Math.abs(i) / 4));
+  }
+
   /* ---------- Rendering ---------- */
   function render() {
     const S = SP.game.S;
@@ -160,7 +172,8 @@
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
     c.fillStyle = '#03040b'; c.fillRect(0, 0, cv.width, cv.height);
-    const sa = Math.min(S.shake, 14) * 0.5, sx = Math.sin(t * 61) * sa, sy = Math.cos(t * 53) * sa;   // weiche Schwingung statt Zittern
+    const wk = SP.game.sys.shakeK(), sa = Math.min(S.shake, 14) * 0.5 * wk, q = S.kick, ka = q && t - q.t < 0.4 ? q.a * wk * Math.exp(-11 * (t - q.t)) * Math.cos(42 * (t - q.t)) : 0;   // ka = Ruck in Stoßrichtung (js/game/impact.js)
+    const sx = Math.sin(t * 61) * sa + (ka && q.x * ka), sy = Math.cos(t * 53) * sa + (ka && q.y * ka);   // weiche Schwingung statt Zittern
     V.sx = sx; V.sy = sy;
     c.setTransform(V.scale, 0, 0, V.scale, sx * V.scale, sy * V.scale);
 
@@ -235,6 +248,7 @@
     for (const b of S.pb) drawShot(licht, b, t);
     gfx.drawElements(c, S, t);   // Eis und Elektro an Gegnern, Lichtbögen
     FX.draw(c, S.eb.length, p.x, p.y);
+    drawEdge(c, S);
     gfx.leucht.ende(c);
     FX.drawRings(c);
     if (!p.dead) clearHull(c, t);   // ab hier liegt nichts Eigenes mehr über dem Schiff

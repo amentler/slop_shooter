@@ -281,12 +281,13 @@
       }
       e.accT -= real;
       if (e.acc > 0 && e.accT <= 0) sys.flushDmg(e);
-      if (!p.dead && p.skill !== 'phase') {
+      if (e.boss) sys.bodyHit(e, real);
+      else if (!p.dead && p.skill !== 'phase') {
         if (sys.near(e, p.x, p.y, 9 * K.ship)) {
           const d = e.def;
-          if (p.skill === 'schild') { if (!e.boss) sys.kill(e); }
-          else if (p.inv <= 0) { sys.hurt((e.boss ? SP.IMPACT.ramBoss : d.ram || SP.IMPACT.ram) * S.L.dmgMul, e); if (!e.boss) sys.kill(e); else p.inv = 0.7; }
-          else if (p.hitT > 0 && !e.boss) sys.kill(e);   // kurz nach einem Treffer: kein Schaden am Schiff, der Gegner zerschellt trotzdem
+          if (p.skill === 'schild') sys.kill(e);
+          else if (p.inv <= 0 && !(p.touchT > 0)) { sys.hurt((d.ram || SP.IMPACT.ram) * S.L.dmgMul, e); sys.kill(e); }
+          else if (p.hitT > 0) sys.kill(e);   // kurz nach einem Treffer: kein Schaden am Schiff, der Gegner zerschellt trotzdem
         }
       }
       /* Wingmen: ein Zusammenstoß zerstört den Wingman (für den Rest der Mission) und den Gegner */

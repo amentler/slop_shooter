@@ -73,7 +73,7 @@
     /* Optionen: Name, Reihenfolge, Löschen abseits, aus der Pause erreichbar */
     UI.show('spielstand'); const h = [].map.call(document.querySelectorAll('#panel-body h3'), function (e) { return e.textContent; }), del = document.querySelector('[data-act="reset"]');
     SP.save.credits = 77; del.click(); del.click();
-    ok('O Optionen: Name in Menü und Kopf, Reihenfolge, Löschen zugeklappt und ohne Doppeltipp', $('panel-title').textContent === 'Optionen' && document.querySelector('.menu [data-arg="spielstand"]').textContent === 'Optionen' && h.slice(-5).join() === 'Ton,Grafik,Steuerung,Spielstand,Entwickler' && !del.closest('details').open && SP.save.credits === 77);
+    ok('O Optionen: Name in Menü und Kopf, Reihenfolge, Löschen zugeklappt und ohne Doppeltipp', $('panel-title').textContent === 'Optionen' && document.querySelector('.menu [data-arg="spielstand"]').textContent === 'Optionen' && h.slice(-6).join() === 'Ton,Grafik,Treffer,Steuerung,Spielstand,Entwickler' && !del.closest('details').open && SP.save.credits === 77);
     D = fly(['blase', 'lader']); UI.actions.pause(); const F = SP.game.S;
     const o1 = t.tap('#overlay [data-act="options"]') && !document.querySelector('#overlay [data-act="reset"], #overlay [data-act="importText"]'), o2 = t.tap('#overlay [data-act="wbSide"][data-arg="links"]') && !$('stage').classList.contains('wb-rechts') && t.tap('#overlay [data-act="vol"][data-arg="fx:1"]') && SP.save.volFx === 1 && !!document.querySelector('#overlay .vol.on[data-arg="fx:1"]');
     const o3 = SP.game.isPaused() && SP.game.S === F && t.tap('#overlay [data-act="optionsBack"]') && t.tap('#overlay [data-act="resume"]') && !SP.game.isPaused() && SP.game.S === F && !$('overlay').className;
