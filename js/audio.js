@@ -165,6 +165,8 @@
     }],
     lose:       [2, 2000, function (t) { notes(t, 'triangle', [69, 65, 62], 0.34, 0.5, 0.16); tone(t + 1.02, 'triangle', hz(58), hz(55), 1.0, 0.18, 0.01); tone(t + 1.02, 'sine', hz(46), hz(43), 1.0, 0.16, 0.01); }],
     /* Menü und Werkstatt */
+    koronaAuf:  [2, 400, function (t) { tone(t, 'sawtooth', 70, 230, 0.7, 0.09, 0.12); noise(t, 'bandpass', 400, 2400, 0.75, 0.13, 0.2, 0.9); tone(t + 0.45, 'sine', 460, 690, 0.35, 0.08, 0.05); }],
+    koronaBruch:[2, 400, function (t) { noise(t, 'lowpass', 2600, 160, 0.8, 0.22, 0.004); tone(t, 'sawtooth', 330, 45, 0.7, 0.12); }],
     click:      [1, 40, function (t) { tone(t, 'sine', 700, 520, 0.04, 0.1); }],
     buy:        [2, 80, function (t) { notes(t, 'triangle', [88, 93], 0.06, 0.18, 0.13); noise(t, 'highpass', 5000, 0, 0.03, 0.04); }],
     error:      [2, 150, function (t) { tone(t, 'square', 165, 150, 0.1, 0.14); tone(t + 0.13, 'square', 140, 120, 0.14, 0.14); }],
