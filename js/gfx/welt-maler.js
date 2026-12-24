@@ -55,7 +55,14 @@
   function misch(o, a, b, k) { for (let i = 0; i < 3; i++) o[i] = a[i] + (b[i] - a[i]) * k; }
   function dazu(o, c, k) { o[0] += c[0] * k; o[1] += c[1] * k; o[2] += c[2] * k; }
   function mal(o, k) { o[0] *= k; o[1] *= k; o[2] *= k; }
-  M.h = { wolke: wolke, grat: grat, st: st, hx: hx, jePunkt: jePunkt, tafeln: tafeln, misch: misch, dazu: dazu, mal: mal };
+  /* Große Schwaden mit Licht von links oben: Q = Dichte, Helligkeit, leuchtender Saum. p = Ausschnitt des Rauschens */
+  const Q = [0, 0, 0];
+  function schwade(u, v, p) {
+    const x = u + 0.4 * (wolke(u + 0.11 + p, v + 0.3) - 0.5), y = v + 0.4 * (wolke(u + 0.44, v + 0.62 + p) - 0.5), a = wolke(x + p, y + 0.2), b = grat(x * 2 + p, y * 2 + 0.2), d = a * 0.88 + b * 0.2;
+    const li = (a - wolke(x + p - 0.02, y + 0.176)) * 6 + (b - grat(x * 2 + p - 0.018, y * 2 + 0.172)) * 0.55;
+    Q[0] = st(0.42, 0.92, d); Q[1] = Math.max(0, Math.min(1, 0.36 + li * 1.4)); Q[2] = st(0.43, 0.53, d) * st(0.68, 0.54, d);
+  }
+  M.h = { schwade: schwade, Q: Q, wolke: wolke, grat: grat, st: st, hx: hx, jePunkt: jePunkt, tafeln: tafeln, misch: misch, dazu: dazu, mal: mal };
 
   /* ---------- Welt 1: Ringfriedhof ----------
      Ein Gasriese mit einem Ring aus Wracks. Man steigt zu ihm auf; beim Boss wandert er in den eigenen Schatten. */

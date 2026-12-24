@@ -156,9 +156,12 @@
   }
   function mod(v, m) { return ((v % m) + m) % m; }
   function drehen(b, h, dx, dy, w) { const c = Math.cos(w), s = Math.sin(w); return [c / b, s / b, -mod((c * dx + s * dy) / b, 1), -s / h, c / h, -mod((-s * dx + c * dy) / h, 1)]; }
+  const GANZ = [-1e4, -1e4, 1e4, 1e4]; let feld = GANZ;
   const B = {
+    /* Ausschnitt [x0, y0, x1, y1] für alle folgenden Ebenen (Horizont, Dämmerungsgrenze); ohne Angabe wieder das ganze Bild */
+    feld: function (x0, y0, x1, y1) { feld = x0 === undefined ? GANZ : [x0, y0, x1, y1]; },
     /* bildfüllende Kachel der Größe b × h, verschoben um dx, dy, um o.dreh gedreht; o.schwung [Weite x, Weite y, Dichte, Lauf]: weiches Wehen */
-    kachel: function (name, b, h, dx, dy, o) { zug(name, 0, [-RAND, -RAND, W + RAND, V.H + RAND], drehen(b, h, dx, dy, o.dreh || 0), o.schwung || LEER, LEER, o); },
+    kachel: function (name, b, h, dx, dy, o) { const p = kasten(-RAND, -RAND, W + RAND, V.H + RAND); if (p) zug(name, 0, p, drehen(b, h, dx, dy, o.dreh || 0), o.schwung || LEER, LEER, o); },
     /* einzelnes Bild um (x, y), gedreht um w */
     bild: function (name, x, y, b, h, w, o) {
       const c = Math.cos(w), s = Math.sin(w), ex = (Math.abs(c) * b + Math.abs(s) * h) / 2, ey = (Math.abs(s) * b + Math.abs(c) * h) / 2;
@@ -180,7 +183,7 @@
     }
   };
   function kasten(x0, y0, x1, y1) {
-    x0 = Math.max(-RAND, x0); y0 = Math.max(-RAND, y0); x1 = Math.min(W + RAND, x1); y1 = Math.min(V.H + RAND, y1);
+    x0 = Math.max(-RAND, x0, feld[0]); y0 = Math.max(-RAND, y0, feld[1]); x1 = Math.min(W + RAND, x1, feld[2]); y1 = Math.min(V.H + RAND, y1, feld[3]);
     return x1 > x0 && y1 > y0 ? [x0, y0, x1, y1] : null;
   }
 
@@ -209,8 +212,9 @@
     if (S.over === 'win') f.sieg = Math.min(1, f.sieg + dt / 1.5);
     if (S.boss && S.boss.phase && S.boss.phase !== f.phase) { f.phase = S.boss.phase; f.puls = 1; }
     f.puls = Math.max(0, f.puls - dt); f.ek = Math.max(0, f.ek - dt / 1.1 * Math.max(0.35, f.ek));
-    let gang = 0; if (S.ter) for (const b of S.ter) if (b.kind === 'gang') gang = 1;   // echte Wände im Bild: Kulissenwände treten zurück
+    let gang = 0, gr = null; if (S.ter) for (const b of S.ter) { if (b.kind === 'gang') gang = 1; else if (b.kind === 'grenze') gr = b.x; }   // echte Wände im Bild: Kulissenwände treten zurück
     f.gang += Math.max(-dt, Math.min(dt, gang - f.gang));
+    if (f.w.grenze) { const q = gr === null ? f.w.grenze[f.bossAn ? 2 : Math.max(0, an.indexOf(e))] : gr; f.grenze = f.grenze === undefined ? q : f.grenze + (q - f.grenze) * Math.min(1, dt * 6); }   // folgt der echten Dämmerungsgrenze
     /* Schein der Superwaffen: Mündung und Nachexplosionen */
     for (const w of S.weapons) if (w.tier && w.charge && (w.flashT > 0 || w.burstT > 0)) schein(f, p.x + (w.mx || 0), p.y - (w.burstT > 0 ? 210 : 60), 0.55 + 0.15 * w.tier, w.color);
     for (const q of S.blasts) if (q.t - S.t < 0.03) schein(f, q.x, q.y, 1, q.color);
@@ -221,7 +225,7 @@
     const u = f.blitzN; f.blitz = u < 0.09 ? u / 0.09 : u < 0.2 ? 1 - 0.55 * (u - 0.09) / 0.11 : u < 0.28 ? 0.45 + 0.5 * (u - 0.2) / 0.08 : 0.95 * Math.exp(-(u - 0.28) * 2.6);
     if (ruhig && ruhig.matches) f.blitz *= 0.3;
     const b = f.boss, dunkel = b <= 0 || b >= 1 ? 0 : b < 0.4 ? glatt(b / 0.4) : 1 - glatt((b - 0.4) / 0.6);
-    return { t: f.t, weg: f.weg, boss: glatt((b - 0.3) / 0.7), bossRoh: b, hell: (1 - 0.6 * dunkel) * (1 + 0.15 * f.sieg), sieg: f.sieg, puls: f.puls, gang: f.gang, phase: f.phase, px: f.px, py: f.py, H: V.H, W: W, blitz: f.blitz, blitzNr: f.bn, bx: f.bx, by: f.by,
+    return { t: f.t, weg: f.weg, boss: glatt((b - 0.3) / 0.7), bossRoh: b, hell: (1 - 0.6 * dunkel) * (1 + 0.15 * f.sieg), sieg: f.sieg, puls: f.puls, gang: f.gang, grenze: f.grenze, phase: f.phase, px: f.px, py: f.py, H: V.H, W: W, blitz: f.blitz, blitzNr: f.bn, bx: f.bx, by: f.by,
       sparsam: gfx.quality.level() === 0, uhr: uhr(), sofort: !!Welt.sofort, w: f.w, f: f };
   }
   function glatt(x) { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }
@@ -299,16 +303,26 @@
       aus[0] += (R - aus[0]) * A; aus[1] += (G - aus[1]) * A; aus[2] += (Bl - aus[2]) * A;
     }
   }
+  /* Sterne des Ersatzwegs, kleiner als ein Bildpunkt und deshalb matt */
+  function sterneJS(z) {
+    const r = M.zufall(7), c = rgb(z.w.farben[2]); x2.fillStyle = 'rgba(' + c.map(function (v) { return Math.round(127 + 128 * v); }).join() + ',0.55)';
+    for (let i = 0; i < 60; i++) { const x = r() * breit, y = (r() * hoch + z.t * (1 + 2 * r())) % hoch, q = 0.45 + 0.4 * r(); x2.fillRect(x, y, q, q); }
+  }
+  /* Erstes Bild des Ersatzwegs, bis die Kulisse fertig gerechnet ist: Grundfarbe, Verlauf und Sterne */
+  function skizze(z) {
+    const f = z.w.farben, v = x2.createLinearGradient(0, 0, breit * 0.4, hoch); x2.globalAlpha = 1; x2.fillStyle = f[0]; x2.fillRect(0, 0, breit, hoch);
+    v.addColorStop(0, f[1]); v.addColorStop(0.55, f[0]); v.addColorStop(1, f[1]); x2.globalAlpha = 0.35; x2.fillStyle = v; x2.fillRect(0, 0, breit, hoch); x2.globalAlpha = 1; sterneJS(z);
+  }
   const AUS = [0, 0, 0];
   function malJS(z, ms) {
     const bis = uhr() + ms;
-    if (!puffer) { puffer = x2.createImageData(breit, hoch); zeile = 0; }
+    if (!puffer) { puffer = x2.createImageData(breit, hoch); zeile = 0; stand = null; skizze(z); }
     if (z.sofort) zeile = 0;
     if (!zeile || !stand) { stand = { z: z, zg: zuege.slice(0, nz) }; stand.zg.forEach(function (o) { o.licht = lichter(z, o); }); }
     const d = puffer.data;
     do {
       for (let i = 0, o = zeile * breit * 4; i < breit; i++, o += 4) { punkt(stand.z, stand.zg, (i + 0.5) / breit * W, (zeile + 0.5) / hoch * V.H, AUS); const r = ((i * 7 + zeile * 13) % 16) / 16 - 0.5; d[o] = AUS[0] * 255 + r; d[o + 1] = AUS[1] * 255 + r; d[o + 2] = AUS[2] * 255 + r; d[o + 3] = 255; }
-      if (++zeile >= hoch) { zeile = 0; x2.putImageData(puffer, 0, 0); break; }
+      if (++zeile >= hoch) { zeile = 0; x2.putImageData(puffer, 0, 0); if (!ohneSterne) sterneJS(stand.z); break; }
     } while (uhr() < bis);
   }
 
@@ -320,15 +334,15 @@
     if (!da(S.L.id)) { if (cv) cv.style.display = 'none'; return false; }
     bauen();
     const s = satz(S.L.id), z = verlauf(S), spar = z.sparsam;
-    
-    if (geht) { if (!bereit(z.sofort)) return false; } else cv.style.display = '';   // noch nicht übersetzt: einfache Kulisse
+    if (geht) { const frisch = P && P.neu; if (!bereit(z.sofort) || (frisch && !z.sofort)) return false; }   // bis dahin einfache Kulisse; Übersetzen und Rechnen nie im selben Bild
+    else cv.style.display = '';
     /* Die Kulisse zieht langsam: 30 Bilder je Sekunde genügen (Sparsam 20). In einem der Bilder dazwischen wird gerechnet, was noch fehlt. */
     takt += z.uhr - vorhin; vorhin = z.uhr;
     const neu = gezeigt !== s;
     if (s.fein.length && z.sofort) arbeite(s.fein, 1e6);
     if (!z.sofort && takt < (spar ? 45 : 28) && !neu && geht) { if (dran) { dran = false; rechne(s, S, 3); } L.kulisse = ziel.t; return true; }
-    if (neu || !geht) rechne(s, S, neu ? 24 : 2.5);
-    groesse();
+    if (neu || !geht) rechne(s, S, neu ? 14 : 2.5);
+    groesse(); if (neu) puffer = null;
     takt = 0; gezeigt = s; dran = true; Z = z; akt = s; nz = 0;
     M[S.L.id].szene(z, B);
     if (geht) { malGL(z); L.kulisse = ziel.t; } else malJS(z, z.sofort ? 1e5 : 2);
