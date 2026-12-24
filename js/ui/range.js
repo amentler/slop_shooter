@@ -51,9 +51,10 @@
   const ICON = {
     ziel: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v6M12 16v6M2 12h6M16 12h6"/></svg>',
     schwarm: '<svg viewBox="0 0 24 24"><path d="M12 9l-3-5h6zM5 19l-3-5h6zM19 19l-3-5h6zM12 21l-3-5h6z"/></svg>',
-    panzer: '<svg viewBox="0 0 24 24"><path d="M12 2l8 4v8l-8 8-8-8V6zM8 9h8M9 13h6"/></svg>'
+    panzer: '<svg viewBox="0 0 24 24"><path d="M12 2l8 4v8l-8 8-8-8V6zM8 9h8M9 13h6"/></svg>',
+    schild: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5l8.2 4.7v9.6L12 21.5l-8.2-4.7V7.2z"/></svg>'
   };
-  const SAY = { ziel: 'Ein Gegner', schwarm: 'Schwarm', panzer: 'Panzer' };
+  const SAY = { ziel: 'Ein Gegner', schwarm: 'Schwarm', panzer: 'Panzer', schild: 'Panzer mit Schild' };
   /* Alles, was man ausprobieren darf: die ganze Bewaffnung, eigene Waffen (je Art die höchste Stufe), entdeckte Rezepte und
      Basiswaffen, die der Händler führt. Unentdeckte Fusionen fehlen – sie verraten nichts. */
   function offers() {

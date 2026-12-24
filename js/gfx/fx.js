@@ -781,6 +781,7 @@
     c.globalAlpha = 1;
   };
   /* Bildblitz: weißes Vollrechteck additiv (Transform und Zustand setzt der Aufrufer zurück). */
+  fx.stumm = function () { return mute; };
   fx.bildblitz = function () { return flashA; };   // für den Selbsttest
   fx.drawFlash = function (c, w, h) {
     if (!(flashA > 0.004)) return;

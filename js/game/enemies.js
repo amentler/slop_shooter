@@ -257,7 +257,7 @@
   }
   function updateEnemies(real) {
     const S = G.S, p = S.p, bossAI = G.BOSS_AI, schnell = SP.ENEMY_SPEED * (S.endlos ? S.endlos.tempo : 1) - 1;   // Endlosmodus: Tempo der Gegner nach der Gefahr
-    trackShip(real);
+    trackShip(real); sys.updateSchilde(real);
     /* Gegner */
     for (const e of S.enemies) {
       if (e.dead) continue;
@@ -336,14 +336,17 @@
     const S = G.S, p = S.p, real = dt;
     if (S.halt > 0) { S.halt -= dt; dt = 0; }   // Stillstand (Kronos): Geschosse bleiben kurz stehen
     /* Gegnergeschosse */
+    sys.einschlagBild();
     for (const b of S.eb) {
+      const bx = b.x, by = b.y;
       b.x += b.vx * dt; b.y += b.vy * dt;
       if (b.arm) { sys.steerEnemyShot(b, dt); if (b.dead) continue; }
       if (b.glut) { sys.glutball(b); if (b.dead) continue; }
-      if (b.y > V.H + 20 || b.y < -40 || b.x < -20 || b.x > W + 20 || sys.ebTerrain(b, dt)) { b.dead = true; continue; }
+      if (b.y > V.H + 20 || b.y < -40 || b.x < -20 || b.x > W + 20) { b.dead = true; continue; }
+      if (sys.ebTerrain(b, dt)) { b.dead = true; if (b.y > 0 && b.y < V.H) FX.pop(b.x, b.y, b.color); continue; }   // zerplatzt an Wand oder Hindernis
       if (p.dead) continue;
       const dx = b.x - p.x, dy = b.y - p.y;
-      if (p.skill === 'schild') { if (dx * dx + dy * dy < 32 * 32) b.dead = true; continue; }
+      if (p.skill === 'schild') { if (dx * dx + dy * dy < 32 * 32) { b.dead = true; FX.einschlag(b, true, false); } continue; }
       if (p.reflectT > 0 && p.skill !== 'phase') { // Reflexionsschild wirft Geschosse als eigene zurück
         if (dx * dx + dy * dy < 30 * 30) {
           b.dead = true;
@@ -354,8 +357,7 @@
         }
         continue;
       }
-      const rr = b.r + (S.ship.treff || 5);   // treff: Trefferkreis des Schiffs (ships-more.js)
-      if (dx * dx + dy * dy < rr * rr && p.skill !== 'phase') { if (p.inv <= 0) { sys.hurt(b.dmg, b); b.dead = true; } }
+      sys.einschlag(b, bx, by);   // js/game/einschlag.js: jedes Geschoss endet am Schiff
     }
     sys.updateBeams(real);   // Strahlen, Lichtbögen und Fäden der Gegner
   }

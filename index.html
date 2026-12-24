@@ -56,7 +56,7 @@
           <div class="hb energy"><div class="bar energy"><i id="hud-energy"></i></div><b class="hb-w"></b></div>
         </div>
         <div class="top-right"><span class="cr">◈ <b id="hud-credits">0</b></span><button class="btn" data-act="pause" aria-label="Pause">II</button></div>
-        <div id="hud-boss"><span id="hud-bossname"></span><div class="bar boss"><i id="hud-bossbar"></i></div></div>
+        <div id="hud-boss"><span id="hud-bossname"></span><div class="bar boss sch"><i id="hud-bosssch"></i></div><div class="bar boss"><i id="hud-bossbar"></i></div></div>
         <div id="hud-block"><div id="hud-weapons"></div><button id="hud-skill" data-act="skill"></button></div>
         <button class="btn" id="hud-test" data-act="testPanel">Waffen</button>
       </div>
@@ -95,6 +95,7 @@
 <script src="js/model/foes.js"></script>
 <script src="js/model/wild.js"></script>
 <script src="js/model/stats.js"></script>
+<script src="js/model/schild.js"></script>
 <script src="js/model/traits.js"></script>
 <script src="js/model/save.js"></script>
 <script src="js/model/inventory.js"></script>
@@ -134,12 +135,14 @@
 <script src="js/gfx/welt-maler-4.js"></script>
 <script src="js/gfx/terrain.js"></script>
 <script src="js/gfx/enemy-art.js"></script>
+<script src="js/gfx/schild.js"></script>
 <script src="js/gfx/boss-art.js"></script>
 <script src="js/gfx/umfeld.js"></script>
 <script src="js/gfx/umfeld-end.js"></script>
 <script src="js/gfx/boss-art-more.js"></script>
 <script src="js/gfx/boss-art-end.js"></script>
 <script src="js/gfx/enemy-shots.js"></script>
+<script src="js/gfx/einschlag.js"></script>
 <script src="js/gfx/vorrat.js"></script>
 <script src="js/gfx/enemies.js"></script>
 <script src="js/gfx/ziel.js"></script>
@@ -149,6 +152,7 @@
 <script src="js/gfx/ship-art.js"></script>
 <script src="js/gfx/skills.js"></script>
 <script src="js/game/core.js"></script>
+<script src="js/game/schild.js"></script>
 <script src="js/game/combat.js"></script>
 <script src="js/game/hits.js"></script>
 <script src="js/game/states.js"></script>
@@ -156,6 +160,7 @@
 <script src="js/game/wild.js"></script>
 <script src="js/game/enemy-weapons.js"></script>
 <script src="js/game/impact.js"></script>
+<script src="js/game/einschlag.js"></script>
 <script src="js/game/enemies.js"></script>
 <script src="js/game/ansage.js"></script>
 <script src="js/game/bosses.js"></script>
@@ -233,6 +238,8 @@
 <script src="js/tests/titel.js"></script>
 <script src="js/tests/missionen78.js"></script>
 <script src="js/tests/druck.js"></script>
+<script src="js/tests/einschlag.js"></script>
+<script src="js/tests/schild.js"></script>
 <script src="js/tests/missionen910.js"></script>
 <script src="js/tests/signatur.js"></script>
 <script src="js/tests/musik.js"></script>
