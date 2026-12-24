@@ -89,12 +89,27 @@
       plate: function (k) { return mix(ink, col, 0.16 + 0.42 * k); }, top: function (k) { return mix(ink, col, 0.3 + 0.5 * k); } };
   }
 
+  /* Im Flug (Zeichenstift der WebGL-Schicht): Rumpf als Zwischenbild in acht Phasen des Pulsierens, Flammen je Bild. */
+  let teil = 0;   // 0 = ganzes Schiff, 1 = nur Rumpf, 2 = nur Flammen
+  const BILDER = {};
+  gfx.schiffBild = function (id, s, k) {
+    const z = Math.min(3, Math.max(1, Math.ceil(gfx.view.scale * 4) / 4)), key = id + '|' + s + '|' + z + '|' + k;
+    if (BILDER[key]) return BILDER[key];
+    const h = 32 * s, n = document.createElement('canvas'); n.width = n.height = Math.ceil(h * 2 * z);
+    const c = n.getContext('2d'); c.scale(z, z); c.translate(h, h);
+    teil = 1; gfx.drawShip(c, id, 0, 0, s, k / 8 * TAU / 5, 0); teil = 0;
+    return (BILDER[key] = { n: n, hw: h, hh: h });
+  };
   gfx.drawShip = SP.drawShip = function (c, id, x, y, s, t, bank) {
     const parts = PARTS[id];
     if (!parts) return base(c, id, x, y, s, t, bank);
     if (bank) {
       c.save(); c.translate(x, y); c.rotate(bank * 0.16); c.scale(1 - 0.2 * Math.abs(bank), 1);
       gfx.drawShip(c, id, 0, 0, s, t, 0); c.restore(); return;
+    }
+    if (c.stift && !teil) {
+      teil = 2; gfx.drawShip(c, id, x, y, s, t, 0); teil = 0;
+      c.teil(gfx.schiffBild(id, s, Math.floor((t || 0) * 5 / TAU * 8) & 7), x, y, 0, 1, 1, 0); return;
     }
     const d = SP.SHIPS[id], col = d.color, T = tones(id), A = c.globalAlpha, big = s >= 4, small = s < 1.6, hull = gfx.SHAPES[id];
     const lw = big ? 1.2 + s * 0.16 : small ? 1.3 : 1.8, f = 0.7 + 0.3 * Math.sin((t || 0) * 40);
@@ -106,13 +121,14 @@
     /* Flammen: heller Kern in farbigem Schweif */
     c.globalCompositeOperation = 'lighter';
     const dz = d.duesen, fw = dz.length > 1 ? 2.2 : 3.2, fl = (dz.length > 1 ? 9 : 12) + 7 * f;
-    dz.forEach(function (n) {
+    if (teil !== 1) dz.forEach(function (n) {
       [[fw, fl, col, 0.55], [fw * 0.5, fl * 0.55, '#ffffff', 0.8]].forEach(function (z) {
         if (big) { const g = c.createLinearGradient(0, Y(n[1]), 0, Y(n[1] + z[1])); g.addColorStop(0, z[2]); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; } else c.fillStyle = z[2];
         a(z[3]); c.beginPath(); c.moveTo(X(n[0] - z[0]), Y(n[1])); c.lineTo(X(n[0]), Y(n[1] + z[1])); c.lineTo(X(n[0] + z[0]), Y(n[1])); c.fill();
       });
     });
     c.globalCompositeOperation = 'source-over';
+    if (teil === 2) { c.restore(); return; }
 
     const one = function (kind, h, v, both) {
       if (kind === 'h') {
