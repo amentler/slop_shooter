@@ -6,6 +6,7 @@
   'use strict';
   const SP = window.SP, gfx = SP.gfx, art = gfx.art;
   const NAME = { drone: 'drohne', goliath: 'gol', hydra: 'hyd', leviathan: 'lev', arachne: 'ara', matriarchin: 'mat', erebos: 'ere' };   // Anfang der Teilnamen, wo er vom Typ abweicht
+  const ZIFFERN = '0123456789', KLEIN = 'ERSTANDIHLMOUFGKBCPVWZenrtaisldhugcomkbfwzvpäöüßÄÖÜ:+→0123456789-,.xyjqXYJQ';   // häufige zuerst
   let liste = [];
   function teile(typ) { const n = NAME[typ] || typ; return art.teile().filter(function (k) { return k === 'fl-' + typ || k === n || k.indexOf(n + '-') === 0; }); }
   function bild(k) { return function () { gfx.leucht.vorlegen(art.bild(k)); }; }
@@ -16,17 +17,21 @@
       if (S.L) { dazu(S.L.guard && S.L.guard.type); dazu(S.L.boss && S.L.boss.type || S.L.boss); }
       const keys = []; typen.forEach(function (t) { if (typeof t === 'string') keys.push.apply(keys, teile(t)); });
       art.teile().forEach(function (k) { if (keys.indexOf(k) < 0) keys.push(k); });
-      liste = keys.map(bild);
-      /* Schrift: Ziffern der Treffer, dann die Namen, die groß eingeblendet werden */
-      const F = 'px system-ui, sans-serif', wort = function (f, t, r) { String(t).split('').forEach(function (z, i, a) { if (a.indexOf(z) === i) liste.push(function () { gfx.leucht.buchstaben(f, z, r); }); }); };
-      wort('600 11' + F, '0123456789'); wort('600 11' + F, 'Schild durchschlagen'); wort('700 15' + F, '0123456789+-'); wort('700 18' + F, '0123456789'); [18, 22, 27].forEach(function (p) { wort('700 ' + p + F, '0123456789', 3); });
+      const teil = keys.map(bild); liste = [];
+      /* Schrift zuerst, in den Größen, die render.js setzt: Treffer, Krits (springen auf, mit Kontur), Fundzeilen, Zustände, Knopfzeichen; dann die Namen, die groß eingeblendet werden */
+      const T = gfx.schriftmass, F = 'px system-ui, sans-serif', wort = function (f, t, r) { String(t).split('').forEach(function (z, i, a) { if (a.indexOf(z) === i) liste.push(function () { gfx.leucht.buchstaben(f, z, r); }); }); };
+      wort('600 ' + T(9.5), ZIFFERN); [13, 15, 17, 19.5].forEach(function (p) { wort('700 ' + T(p), ZIFFERN); wort('700 ' + T(p), ZIFFERN, 2.5); });
+      wort('700 ' + T(12), ZIFFERN + '+' + Object.keys(SP.PICKUPS).map(function (k) { return SP.PICKUPS[k].sym || ''; }).join('')); wort('700 ' + T(14), 'ÜBERHITZTÄFSGALN');
+      liste = liste.concat(teil.splice(0, 40)); wort('600 ' + T(11), KLEIN + 'Schild durchschlagen');
+      liste = liste.concat(teil);
       if (S.banner) wort('700 ' + (S.banner.px || 24) + F, S.banner.txt);
       if (S.banner && S.banner.zwei) wort('700 19' + F, S.banner.zwei);
       const n = S.L && S.L.boss && SP.BOSSES[S.L.boss.type || S.L.boss]; if (n && n.name) wort('700 24' + F, (n.name + 'WARNUNG').toUpperCase());
     },
     takt: function (ms) {
-      if (!liste.length) return;
       const e = performance.now() + ms;
+      while (gfx.leucht.schriftNach()) if (performance.now() >= e) return;
+      if (!liste.length) return;
       do liste.shift()(); while (liste.length && performance.now() < e);
     },
     offen: function () { return liste.length; }

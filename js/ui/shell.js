@@ -9,7 +9,7 @@
   const A = UI.actions;
   let view = 'menu', lastIdx = 0, toastT = 0, swallow = false;
   const $ = function (id) { return document.getElementById(id); };
-  const TITLES = { kampagne: 'Kampagne', hangar: 'Hangar', werkstatt: 'Werkstatt', spielstand: 'Optionen', station: 'Station', pruefstand: 'Prüfstand', endlos: 'Endlos' };   // Kennungen bleiben, auch in Adressen (?view=)
+  const TITLES = { kampagne: 'Kampagne', hangar: 'Hangar', werkstatt: 'Werkstatt', spielstand: 'Optionen', station: 'Station', pruefstand: 'Prüfstand', szenarien: 'Szenarien', endlos: 'Endlos' };   // Kennungen bleiben, auch in Adressen (?view=)
   const ZAHNRAD = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 2.5h3.4l.5 2.7 1.9.8 2.3-1.6 2.4 2.4-1.6 2.3.8 1.9 2.7.5v3l-2.7.5-.8 1.9 1.6 2.3-2.4 2.4-2.3-1.6-1.9.8-.5 2.7h-3.4l-.5-2.7-1.9-.8-2.3 1.6-2.4-2.4 1.6-2.3-.8-1.9-2.7-.5v-3l2.7-.5.8-1.9-1.6-2.3 2.4-2.4 2.3 1.6 1.9-.8z"/><circle cx="12" cy="12" r="3.4"/></svg>';
 
   function screen(id) {
@@ -81,11 +81,14 @@
     $('panel-body').scrollTop = 0;
   };
   /* Baut die gezeigte Ansicht neu auf; die Scrollposition bleibt dabei, wo sie war (UI.show setzt sie auf den Anfang). */
-  UI.render = function () {
+  UI.render = function (zuletzt) {   // zuletzt = true: die laufende Handlung ändert danach nichts mehr, am Ende muss nicht noch einmal gezeichnet werden
     if (!TITLES[view]) return;
+    if (zuletzt === true) dirty = false;
     const v = UI.views[view], body = $('panel-body'), top = body.scrollTop;
     $('panel-credits').innerHTML = (kasse() ? '<small>Laufkasse</small>' : view === 'endlos' ? '<small>Kampagne</small>' : '') + cr(SP.save.credits);   // im Endlosmodus steht dabei, wessen Geld es ist
-    body.innerHTML = v();
+    const R = UI.raster; let html; R.zeichnet = true; try { html = SP.amStueck(v); } finally { R.zeichnet = false; }
+    if (!(v.ort && R.angleichen(body, html, v.ort()))) body.innerHTML = html;   // Ansichten mit .ort behalten ihre Elemente, soweit sie gleich bleiben
+    SP.amStueck(function () { R.nach(body); });
     if (v.after) v.after(body);
     body.scrollTop = top;
   };
@@ -143,7 +146,7 @@
       '<br>Kontostand: ' + cr(SP.save.credits, true) +
       (r.found && r.found.length ? '<br>Gefunden: ' + r.found.map(function (f) { return f.name + (f.pts ? ' +' + f.n + (f.n === 1 ? ' Punkt' : ' Punkte') : f.n > 1 ? ' ×' + f.n : ''); }).join(', ') : '') + '</p>' +
       '<p class="dim">' + 'Bleibt alles erhalten.' + (st ? ' Weiter ab Etappe ' + (st + 1) + '.' : '') + '</p>' +
-      (hilfe ? '<p class="ok">Verstärkung: +' + Math.round(hilfe * 100) + ' % Hülle und Schild, bis die Etappe geschafft ist.</p>' : '') +
+      (hilfe ? '<p class="ok">Verstärkung: +' + Math.round(hilfe * 100) + ' % ' + (SP.hilfeRegel(r.idx).mission ? 'Hülle, Schild und Schaden, bis die Mission' : 'Hülle und Schild, bis die Etappe') + ' geschafft ist.</p>' : '') +
       (neu ? '<p class="ok">Du kannst dir ein stärkeres Schiff leisten: ' + SP.SHIPS[neu].name + ' für ' + cr(SP.SHIPS[neu].price, true) + '</p>' + btn('zumSchiff', neu, 'Schiff ansehen') : '') +
       (more ? btn('next', '', 'Nächste Mission', 'pri') : '') + btn('retry', '', r.win ? 'Erneut spielen' : st ? 'Etappe ' + (st + 1) + ' erneut' : 'Neuer Versuch', more ? '' : 'pri') +
       btn('werkstatt', '', 'Werkstatt') + btn('quit', '', 'Kampagne') + '</div>';

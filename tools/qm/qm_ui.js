@@ -293,6 +293,7 @@
         for (let i = 0; i < 4; i++) SP.save.completed[SP.LEVELS[i].id] = true; SP.save.unlocked = 5; SP.save.credits = 40000; SP.commit(); next(); return;
       }
       if (phase === 1) {
+        if (L()) { SP.resetSave(); SP.commit(); localStorage.removeItem('qm-phase'); localStorage.removeItem('qm-log'); location.reload(); return; }   // mitten in dieser Phase abgebrochen (-keep): von vorn, sonst fragt das Spiel nach dem offenen Lauf
         localStorage.setItem('qm-vor', JSON.stringify(kern()));   // nach dem Laden: erst dann ist der Stand in seiner gültigen Form
         soll('Menü → Endlos → Von null → Los', click('#menu-endlos') === 'ok' && kopf().indexOf('Kampagne') === 0 && click('[data-act="endlosNeu"][data-arg="neu"]') === 'ok' && SP.endlosAktiv() === 'neu' && !!SP.game.S);
         const w = await flieg(), l = L(); soll('Etappe 1 geflogen, Station', w === 'win' && l && l.nr === 2 && txt().indexOf('Für die Kampagne') >= 0 && kopf().indexOf('Laufkasse') === 0, { laufkasse: SP.save.credits, kampagne: SP.root.credits });
@@ -303,7 +304,7 @@
         localStorage.setItem('qm-kasse', L().stand.credits); next(); return;
       }
       if (phase === 2) {
-        soll('nach dem Neuladen wartet Etappe 2, Kampagne aktiv', L() && L().nr === 2 && L().stand.credits === +localStorage.getItem('qm-kasse') && SP.save === SP.root && q('#menu-endlos').textContent.indexOf('Etappe 2 wartet') > 0, q('#menu-endlos').textContent);
+        soll('nach dem Neuladen wartet Etappe 2, Kampagne aktiv', L() && L().nr === 2 && L().stand.credits === +localStorage.getItem('qm-kasse') && SP.save === SP.root && q('#menu-endlos').textContent.indexOf('Lauf fortsetzen · Etappe 2') > 0, q('#menu-endlos').textContent);
         click('#menu-endlos'); soll('Fortsetzen', click('[data-act="endlosFort"][data-arg="neu"]') === 'ok' && SP.save === L().stand && !!SP.save.inv['streu:1']);
         click('[data-act="endlosLos"]'); SP.game.simulate(30, 1); localStorage.setItem('qm-kasse', SP.save.credits - L().paid + SP.game.S.credits); next(); return;   // Seite schließt mitten im Flug
       }
@@ -322,7 +323,7 @@
       if (phase === 5) {
         const vor = JSON.parse(localStorage.getItem('qm-vor')), nach = kern(), als = localStorage.getItem('qm-als'), anders = Object.keys(Object.assign({}, vor, nach)).filter(function (x) { return JSON.stringify(vor[x]) !== JSON.stringify(nach[x]); });
         const plus = nach.credits - vor.credits, b = SP.endlosBest('neu'); nach.inv[als]--; if (!nach.inv[als]) delete nach.inv[als];
-        soll('Kampagne nach dem Lauf und dem Neuladen: nur Credits, Andenken (Lager, Marken) und Einstellungen anders', JSON.stringify(nach.inv) === JSON.stringify(vor.inv) && plus === 5 * SP.endlosSold(4) + SP.endlosMeilPraemie(4) && anders.every(function (x) { return ['credits', 'inv', 'had', 'neu'].concat(SP.ENDLOS_LAUF.einstellungen).indexOf(x) >= 0; }), { anders: anders, plus: plus, best: b.et });
+        soll('Kampagne nach dem Lauf und dem Neuladen: nur Credits, Andenken (Lager, Marken) und Einstellungen anders', JSON.stringify(nach.inv) === JSON.stringify(vor.inv) && plus === 5 * SP.endlosSold(4) + SP.endlosMeilPraemie(4) && anders.every(function (x) { return ['credits', 'inv', 'had', 'neu'].concat(SP.signaturVon(SP.parseKey(als).id) ? ['bossw'] : [], SP.ENDLOS_LAUF.einstellungen).indexOf(x) >= 0; }), { anders: anders, plus: plus, best: b.et });
         click('[data-act="nav"][data-arg="kampagne"]'); soll('Kampagne öffnet mit ihrer eigenen Kasse', SP.ui.view() === 'kampagne' && kopf().indexOf('Laufkasse') < 0, kopf());
       }
     }
@@ -337,7 +338,7 @@
       for (const ship of ['aegis', 'phantom', 'corsair']) {
         await step('Skill ' + ship + ' Mission 2, 120 s god=1', async function () {
           if (!SP.save.ships[ship]) SP.newShip(ship); SP.save.ship = ship; SP.save.unlocked = 3;
-          SP.ui.show('kampagne'); click('#panel-body [data-act="start"][data-arg="1"]'); await sleep(100);
+          SP.ui.show('kampagne'); click('[data-act="kaWahl"][data-arg="1"]'); click('#panel-body [data-act="start"][data-arg="1"]'); await sleep(100);
           const r = SP.game.simulate(120, 1); const e = err(); click('[data-act="pause"]'); SP.game.setPaused(true); click('[data-act="quit"]');
           return JSON.stringify({ t: Math.round(r.t), kills: r.kills, hull: r.hull, heat: r.heat, energy: r.energy }) + e + err();
         });
@@ -377,7 +378,7 @@
           const runs = [];
           for (let n = 0; n < 2; n++) {
             SP.resetSave(); SP.save.unlocked = 3; SP.save.inv = {}; SP.save.inv[id + ':' + lv] = 1; SP.save.slots = [id + ':' + lv, null, null, null, null, null];
-            SP.ui.show('kampagne'); click('#panel-body [data-act="start"][data-arg="' + mis + '"]');
+            SP.ui.show('kampagne'); click('[data-act="kaWahl"][data-arg="' + mis + '"]'); click('#panel-body [data-act="start"][data-arg="' + mis + '"]');
             const r = SP.game.simulate(500, 1); await sleep(30);
             runs.push(Math.round(r.t) + 's' + (r.over === 'win' ? '' : '(' + r.over + ')') + ' hull' + r.hull + ' wings' + r.wings);
             SP.game.stop();

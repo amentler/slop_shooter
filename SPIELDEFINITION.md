@@ -130,6 +130,7 @@ Das Aussehen der Waffen steht in Abschnitt 8.
 ## 4. Kampagne und Gegner
 
 - [A] Die Kampagne hat zehn Missionen mit steigender Schwierigkeit. Sie werden der Reihe nach freigeschaltet und sind wiederholbar.
+- [A] Die Kampagne passt am Handy auf eine Seite, ohne zu rollen. [V] Zehn Tafeln mit Nummer, Name und Bild der Welt, dazu nach dem Ende eine für den Rückblick. Zeichen: Haken = geschafft, Schloss = gesperrt, Balken = Etappen eines laufenden Einsatzes, Waffe = Bosswaffe erbeutet. Ein Tipp zeigt im Blatt daneben oder darunter Beschreibung, Boss, Prämie, Etappen und den Startknopf. Gewählt ist beim Öffnen der laufende Einsatz, sonst die nächste offene Mission. Im Blatt stehen auch eine wartende Verstärkung und ein bezahlbares stärkeres Schiff.
 - Gebaut sind alle zehn Missionen: Trümmerfeld, Ionen-Nebel und Zitadelle sind [A], Minengürtel, Schwarmträger, Schlund, Spiegelmeer, Zwielicht, Treibjagd und Herzwerk hat das Leveldesign ergänzt [V].
 - [V] Mission 7 Spiegelmeer: Spiegelplatten und die Wände der Spiegelgasse werfen Geschosse beider Seiten genau einmal zurück; abgeprallte Gegnergeschosse sind langsamer, hell umrandet und fliegen nie nach oben. Neuer Gegner Ebenbild (fliegt spiegelbildlich zum Schiff). Boss Narziss mit Photonenfächer und Prismen-Railgun.
 - [V] Mission 8 Zwielicht: Das Umfeld wirkt aufs Schiff – Sonnenstürme, vor denen nur der Schatten einer Schildplatte schützt, eine Nachtseite mit besserer Kühlung und schlechter Sicht, eine wandernde Grenze zwischen heiß und kalt. Neuer Gegner Glutling (hinterlässt einen Glutfleck). Boss Janus mit Supernova und Frosthagel.
@@ -157,10 +158,10 @@ Gebaut für die Missionen 1 bis 6: Mission 1 hat eine Etappe, die Missionen 2 bi
 - [A] Zwischen den Etappen kann man craften. Kaufen kann man nur zwischen Missionen.
 - [A] Während des Flugs gibt es weder Werkstatt noch Crafting. Dort wirkt nur, was sich von selbst anwendet: Attribut-Drops und gefundene Waffen, die in einen freien Waffenplatz kommen.
 - [V] Zwischen Etappen offen: Lager, Werkbank, Rezeptbuch, Ein- und Ausbau von Waffen und Ausrüstung. Geschlossen: Händler, Kauf von Attributstufen und Schiffswechsel (`WERKSTATT.md`, Abschnitt 9).
-- [V] Die ersten Etappen einer Mission enden mit einem Wächter, die letzte mit dem Endboss. Der Wächter ist ein vergrößerter bekannter Gegner mit eigenem Namen, eigener Flugbahn und einer Spielerwaffe, die er immer fallen lässt; er bleibt, bis er fällt, und brennt nach 60 s von selbst aus.
+- [V] Die ersten Etappen einer Mission enden mit einem Wächter, die letzte mit dem Endboss. Der Wächter ist ein vergrößerter bekannter Gegner mit eigenem Namen, eigener Flugbahn und einer Spielerwaffe, die er immer fallen lässt; er bleibt, bis er fällt, und brennt nach 60 s von selbst aus. In Mission 2 bis 6 nimmt er sehr hohen Schaden nur zum kleinen Teil und hält deshalb rund 11 bis 19 s stand.
 - [V] Nach einer geschafften Etappe folgt die Zwischenstation: Sie zeigt den Weg, das Gesicherte und die nächste Etappe und führt weiter, in die Werkstatt oder ins Menü. Solange der Einsatz dort steht, ist der Händler zu; auch nach dem Schließen der Seite geht es von dort weiter („Weiterspielen“ im Hauptmenü).
 - [V] Jede Etappe beginnt mit voller Hülle, vollem Schild, voller Energie, ohne Hitze, mit bereitem Skill und allen Wingmen. Dafür haben normale Gegner in der zweiten und dritten Etappe mehr Leben (Vorgabe ×1,15 und ×1,3).
-- [V] Verstärkung: Ab der dritten Niederlage in derselben Etappe hat das Schiff +15 % Hülle und Schild, je weitere Niederlage noch einmal +15 %, höchstens +60 %, ab Mission 7 höchstens +100 %. Das Ergebnisfenster und der Etappenstart zeigen sie an. Sie endet mit der geschafften Etappe und lässt sich in den Optionen abschalten.
+- [V] Verstärkung: In Mission 1 bis 6 hat das Schiff ab der zweiten Niederlage in derselben Mission +35 % Hülle, Schild und Schaden, je weitere Niederlage noch einmal +35 %, höchstens +140 %, bis die Mission geschafft ist. Ab Mission 7 sind es ab der dritten Niederlage in derselben Etappe +15 % Hülle und Schild, je weitere +15 %, höchstens +100 %. Das Ergebnisfenster und der Etappenstart zeigen sie an. Dort endet sie mit der geschafften Etappe. Sie lässt sich in den Optionen abschalten.
 - [V] Nach einer Niederlage weist das Ergebnisfenster auf ein stärkeres Schiff hin, wenn das Geld dafür reicht, mit Knopf zum Hangar.
 - [V] Nach einer Zerstörung beginnt man an derselben Etappe neu, und der Händler ist offen. Dazu gibt es die Bergung: 40 % des in dieser Etappe Eingesammelten zusätzlich, höchstens dreimal je Mission bis zum Sieg.
 - [V] „Von vorn“ bzw. „Mission aufgeben“ (mit Rückfrage) setzt auf Etappe 1 zurück und öffnet den Händler; ausgezahlte Etappenprämien gibt es bis zum Sieg nicht noch einmal. Auch der Flug einer anderen Mission beendet den laufenden Einsatz; der Wegpunkt bleibt.
@@ -309,6 +310,7 @@ Zwischengegner sind nicht gebaut.
 ### Endlosmodus (entworfen)
 
 - [A] Es gibt einen Endlosmodus. Man spielt ihn mit seinem erspielten Schiff oder beginnt von null.
+- [A] Der Endlosmodus steht im Hauptmenü, nicht in der Kampagne. [V] Vor Mission 3 ist der Knopf gesperrt und sagt es, ein ruhender Lauf heißt dort „Lauf fortsetzen“ mit der Etappe. Zurück und das Ende eines Laufs führen ins Hauptmenü. Das Hauptmenü passt am Handy ohne Rollen, auch im Querformat.
 - [A] Er besteht immer aus Etappen; dazwischen kann man das Schiff in der Werkstatt pflegen.
 - [A] Waffen und Geräte lassen sich im Endlosmodus endlos aufwerten. Die Gegner werden im gleichen Maße immer stärker.
 - [V] Das geschieht durch Veredelung (+1, +2 …) neben der Stufe, bezahlt mit Credits in der Werkstatt eines Laufs. Sie bleibt am Gegenstand, wirkt aber nur im Endlosmodus, damit die Kampagne ausgewogen bleibt. Gegner folgen der Etappe, nicht der tatsächlichen Ausrüstung: Aufrüsten lohnt sich immer (`ENDLOS.md`, Abschnitt 10).
@@ -338,11 +340,11 @@ Gebaut sind zwölf Schiffe. [V] Alle Werte sind Vorschläge. „Frei nach“ nen
 | Elster | Sammler | 20 000 | – | 2 | 80 | 60 | 340 | ×1,25 | 15 | ×1,2 | ×1,05 | 5 % | Magnetpuls (20 s) |
 | Igel | kleiner Panzer | 24 000 | – | 2 | 105 | 40 | 255 | ×1,0 | 16 | ×1,1 | ×1,0 | 5 % | Schutzimpuls (18 s) |
 | Phantom | schneller Abfangjäger | 25 000 | – | 3 (1 hinten) | 100 | 75 | 390 | ×1,15 | 17 | ×1,35 | ×1,25 | 12 % | Phasenmodus (12 s) |
-| Falke | Krit-Jäger | 56 000 | 3 | 3 | 90 | 55 | 365 | ×1,2 | 14 | ×1,25 | ×1,1 | 25 % | Zielerfassung (16 s) |
+| Falke | Krit-Jäger | 56 000 | 3 | 3 | 105 | 65 | 365 | ×1,2 | 14 | ×1,35 | ×1,1 | 25 % | Zielerfassung (16 s) |
 | Tandem | Zweisitzer | 66 000 | 3 | 2 | 105 | 65 | 325 | ×1,2 | 17 | ×1,3 | ×1,05 | 6 % | Doppelschlag (14 s) |
 | Salamander | Hitzespezialist | 74 000 | 3 | 3 | 115 | 60 | 300 | ×1,15 | 26 | ×1,2 | ×1,25 | 5 % | Überladung (16 s) |
 | Dynamo | Kraftwerk | 88 000 | 3 | 3 | 100 | 65 | 325 | ×1,2 | 16 | ×1,35 | ×1,1 | 6 % | Entladung (12 s) |
-| Bollwerk | Schildschiff | 98 000 | 3 | 3 | 80 | 120 | 280 | ×1,05 | 18 | ×1,25 | ×1,1 | 5 % | Schutzimpuls (14 s) |
+| Bollwerk | Schildschiff | 98 000 | 3 | 3 | 80 | 140 | 280 | ×1,05 | 18 | ×1,35 | ×1,1 | 5 % | Schutzimpuls (14 s) |
 | Corsair | schweres Kanonenboot | 120 000 | – | 4 | 130 | 60 | 280 | ×1,0 | 19 | ×1,4 | ×1,0 | 7 % | Überladung (18 s) |
 | Aegis | gepanzerter Kreuzer | 750 000 | – | 5 | 170 | 90 | 230 | ×1,0 | 28 | ×1,3 | ×1,0 | 5 % | Schutzimpuls (16 s) |
 
@@ -385,7 +387,7 @@ Skills [V]:
 
 | Platzregel | Wert [V] |
 |---|---|
-| Heck- und Seitenplätze | Schaden ×1,2, außer bei Rundum-Salven |
+| Heck- und Seitenplätze | Schaden ×1,5, außer bei Rundum-Salven |
 | Leichte Fassungen | tragen keine aufladende Waffe |
 | Hauptfassung | eine je Schiff; nimmt die erste Waffe auf |
 
@@ -737,6 +739,7 @@ Aufteilung für Handy, Tablet und PC sowie die weitere Bedienung: `WERKSTATT.md`
 - [A] Ein Schiff frei zusammenstellen und damit in eine beliebige Mission starten. [V] Wählbar sind Schiff, Waffen je Platz mit Stufe, Feuerrate, Krit und Kühler, Geräte, Ausbau, Wingmen; Schnellwahl „Alles leer", „Mittel", „Voll" und „Mein Schiff". Hitze gegen Kühlung und Energie stehen immer im Bild.
 - [V] Start in jeder Etappe jeder Mission oder direkt beim Wächter bzw. Boss. Danach zurück in den Prüfstand; die letzten acht Zusammenstellungen bleiben, jede lässt sich als Text weitergeben.
 - [V] Streng getrennt vom Spielstand: kein Geld, keine Beute, kein Fortschritt, auch nicht bei Absturz oder Neuladen. Im Bericht sind solche Flüge als Prüfstand vermerkt.
+- [V] Szenarien: Über den Prüfstand sind die 30 Prüfszenarien erreichbar, als ganze Mission oder nur die Bossetappe. Nach jedem Flug drei Knöpfe „zu leicht“, „genau richtig“, „zu schwer“; ein Tipp führt zum nächsten Szenario. Die Liste zeigt die eigenen Urteile; sie stehen samt Flugbericht im Exporttext.
 
 ### Testgelände
 
@@ -759,7 +762,7 @@ Gebaut [V]:
 | Thema | Regel |
 |---|---|
 | Startkapital | 3 000 |
-| Einnahmen je Sieg, ohne Erstbonus | rund 17 000 / 20 000 / 31 000 / 57 000 / 66 000 / 102 000 / 159 000 / 265 000 / 395 000 / 618 000 in Mission 1 bis 10, samt Prämie (`BALANCE.md` 17.7) |
+| Einnahmen je Sieg, ohne Erstbonus | rund 17 000 / 34 000 / 52 000 / 95 000 / 138 000 / 202 000 / 317 000 / 560 000 / 765 000 / 1 160 000 in Mission 1 bis 10, samt Prämie (`BALANCE.md` 17.7) |
 | Münzen | sechs Aussehen nach Wert, von der kleinen Münze bis zum Sternkern; zählen erst beim Einsammeln, nach einem Sieg automatisch |
 | Prämie und Erstbonus | nur bei einem Sieg; der Erstbonus einmal je Mission |
 | Ausgaben | Schiffe, Zusatzgeräte und Aufwertung, Waffenkühler, Attributstufen, Basiswaffen |

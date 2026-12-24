@@ -82,7 +82,7 @@
       /* Beide Läufe ruhen nebeneinander, auch nach dem Neuladen */
       act.endlosStart('schiff'); etappe({ gef: 3 }); etappe({ gef: 3.5 }); UI.show('menu');
       SP.importSave(SP.exportSave()); w = SP.save; UI.show('menu');
-      const m1 = $('menu-endlos').textContent === 'EndlosZwei Läufe warten'; tu('endlosMenu');
+      const m1 = $('menu-endlos').textContent === 'EndlosZwei Läufe fortsetzen'; tu('endlosMenu');
       const m2 = knopf('endlosFort', 'schiff').textContent === 'Fortsetzen: Etappe 3' && knopf('endlosFort', 'neu').textContent === 'Fortsetzen: Etappe 2';
       tu('endlosFort', 'schiff'); const m3 = SP.endlosAktiv() === 'schiff' && SP.save === w && hat('Mit meinem Schiff'); tu('endlosStop');
       tu('endlosMenu'); tu('endlosFort', 'neu'); const m4 = SP.endlosAktiv() === 'neu' && SP.save === L().stand && hat('Von null') && SP.save.ships.phantom;

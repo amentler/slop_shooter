@@ -141,6 +141,7 @@ Reihenfolge = Ladereihenfolge in `index.html`. Eine Datei darf **beim Laden** nu
 | `js/model/bilanz.js`, `js/ui/abschluss.js`, `css/abschluss.css` | Bilanz im Spielstand (`bilanz`: Flugzeit, Flüge, Abschüsse, Sekunden je Waffe) und Rückblick nach dem Ende der Kampagne. | Kampagne |
 | `js/model/bericht.js`, `js/game/bericht.js`, `js/tests/bericht.js` | Mitschrift der Versuche (`S.ber` im Flug, eigener Speichereintrag, `SP.exportText`). Wer Schaden macht, steht in `S.wer` bzw. im Feld `wer` des Geschosses; neue Schadensquellen ohne Gegner setzen `S.wer` vor `sys.hurt`. | Kampagne |
 | `js/model/pruefstand.js`, `js/ui/pruefstand.js`, `css/pruefstand.css`, `js/tests/pruefstand.js` | Prüfstand des Entwicklermodus. Solange er offen ist, ist `SP.save` ein Wegwerf-Stand und `SP.saveReadonly` gesetzt; der Speicher hält den echten Stand. Betreten und Verlassen nur über `UI.show`. Eigene Einträge im Speicher über `SP.ablage`. | Kampagne |
+| `js/data/szenarien.js`, `js/model/szenarien.js`, `js/ui/szenarien.js`, `css/szenarien.css`, `js/tests/szenarien.js`, `tools/balance/szenarien.*` | 30 feste Aufgaben (`SP.SZENARIEN`, `SP.szenario`): messen mit dem Piloten oder im Entwicklermodus selbst fliegen und beurteilen. Geliehen wird über den Prüfstand, Urteile und Flüge liegen in einem eigenen Speichereintrag und im Exporttext (Feld `szenarien`). | Balancing |
 | `tools/bericht.ps1`, `tools/bericht/` | Auswerter: Spielstandtext hinein, lesbare Übersicht heraus. Spielstände von Spielern nie einchecken. | Balancing |
 | `js/data/ansage.js`, `js/game/ansage.js` | Dauer der Ankündigungen von Bossen, Gegnern, Druck und Gelände: `sys.ansage`, `sys.abstand`, `sys.ansageTon`; Selbsttest Z `js/tests/ansage.js` (`SP.ausweichProbe`). | Gegner |
 | `js/data/signatur.js`, `js/model/signatur.js`, `js/game/signatur.js` | Signaturwaffen der Bosse: Werte und Einträge (vor `catalog.js`), Beute, Begegnungen (`save.bossw`) und Händlersperre (`SP.nurBeute`), Angriffe (`sys.signatur`). | Gegner |
@@ -148,8 +149,10 @@ Reihenfolge = Ladereihenfolge in `index.html`. Eine Datei darf **beim Laden** nu
 | `js/game/terrain.js` | Gelände als Spielregel, Kollision. | Gegner |
 | `js/game/pilot.js`, `js/game/fxdemo.js` (U3) | Simulations-Pilot; Effekt-Prüfhilfen `fxDemo`, `fxBench`, `fxStats`. | Kern |
 | `js/ui/shell.js` | Bildschirmwechsel, Hinweis, Aktionsverteiler (`data-act`), Knöpfe im Flug je Finger, Pause- und Missionsende-Fenster, HTML-Helfer `SP.ui.h`. | Kern |
+| `js/ui/raster.js` | Kachelraster (`SP.ui.raster`): baut nur Sichtbares, lädt beim Rollen nach, gleicht die Werkstatt an, statt sie neu einzusetzen; Regeln in 2.12. | Kern |
 | `js/ui/hud.js` | HUD im Flug. | Kern (einzelne Aufgaben sperren es) |
-| `js/ui/views.js` | Ansichten Kampagne, Hangar, Spielstand. | Hangar: Schiffe; Kampagne: Gegner; Spielstand: Kern |
+| `js/ui/views.js` | Ansichten Hangar, Spielstand. | Hangar: Schiffe; Spielstand: Kern |
+| `js/ui/kampagne.js`, `css/kampagne.css` | Kampagne auf einer Seite: Tafeln der Missionen und Blatt der gewählten mit Startknopf. | Kampagne |
 | `js/ui/hangar.js` | Hangar: Klassen, Vergleich, Kauf, Wechsel; Reiter Ausbau. | Schiffe |
 | `js/ui/dock.js` | Schiffsbucht der Werkstatt: Schiff, Fassungen. | Dock |
 | `js/ui/workshop.js` | Werkstatt: Rahmen, Reiter, Auswahl, Detailblatt. | Dock |
@@ -296,8 +299,10 @@ c.globalAlpha = 0.8; c.drawImage(sonne(), px - 90, py - 90, 180, 180);   // im F
 - Gegner unter Beschuss dunkelt `gfx.clearTargets` (`js/gfx/ziel.js`) nach den eigenen Effekten ab und zeichnet sie noch einmal; Stellschrauben `SP.GLANZ.ziel`, Messung `tools/groesse/ziel.html`.
 - Effektmenge: `FX.budget` begrenzt Teilchen und leuchtende Fläche je Bild. Bei Andrang verschmelzen nahe Explosionen zu einer größeren, große starten leicht versetzt, ältere klingen schneller aus; die jüngste große behält ihre volle Pracht. Todesarten fragen `FX.budget.voll(r)`.
 - Menüs zeichnen nur bei Änderung, nie in einer Dauerschleife.
+- Kachelraster mit vielen Einträgen gehen über `SP.ui.raster` (`js/ui/raster.js`): gebaut wird nur, was in der Nähe des Blicks liegt, und die Werkstatt gleicht beim Neuzeichnen ihre Elemente an, statt sie zu ersetzen. Ein Knopf ist nach dem Antippen also noch derselbe. Viele Angebote hintereinander (`SP.quote`, `SP.labBest`) in `SP.amStueck(fn)` fassen. Bedienzeiten misst `messen.ps1 -skript tools/leistung/werkbank.js`, mit `-teile profil` samt Rechenzeitprofil.
 - Seitenbaum im Flug nur bei sichtbarer Änderung anfassen (`setz`, `breite`, `klasse` in `js/ui/hud.js`).
 - Mengen hängen an `FX.q`; Stufe, Bildpunktzahl und Bildtakt regelt allein `js/gfx/quality.js`. Die Stufe ändert nie das Spiel und nie die Lesbarkeit der Gegnergeschosse. Im Entwicklermodus steht die Messanzeige unten links im Flug.
+- Schrift im Flug: Ein neues Zeichen kostet am Handy 1 bis 3 ms. Je Bild entstehen höchstens etwa 2,5 ms lang neue; fehlende stehen so lange in einer anderen vorhandenen Größe da. Neue Schriftgrößen oder Zeichen deshalb in `js/gfx/vorrat.js` anmelden.
 - Start eines Flugs: Große Schrift kommt über `gfx.leucht.schriftBereit` in Portionen, Waffensymbole nacheinander. Der `AudioContext` entsteht in der ersten Ruhe nach dem Laden (das Tongerät öffnen dauert 150 bis 400 ms am Stück), die Berührung lässt ihn nur anlaufen.
 - Speicher im Flug (Handybild, Dichte 3): Bildatlas 17 MB (voll 34), Bloom 6, Leinwände 11, Zwischenbilder 14, Musik 35 bis 41, JavaScript 15 bis 35.
 - Die Bildschleife rechnet Schritte von höchstens 1/60 s und holt bis 0,1 s auf; `update(dt)` darf sich nie auf eine feste Bildrate verlassen.

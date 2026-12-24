@@ -1,4 +1,4 @@
-/* Ansichten Kampagne, Hangar und Optionen mit ihren Aktionen. */
+/* Ansichten Hangar und Optionen mit ihren Aktionen. */
 (function () {
   'use strict';
   const SP = window.SP, UI = SP.ui, H = UI.h;
@@ -6,19 +6,6 @@
 
   /* ---------- Ansichten ---------- */
   Object.assign(UI.views, {
-    kampagne: function () {
-      const s = SP.save;
-      return SP.LEVELS.map(function (l, i) {
-        const open = i < s.unlocked, done = s.completed[l.id], boss = SP.BOSSES[l.boss];
-        return '<div class="card level' + (open ? '' : ' locked') + '" style="--tint:' + esc(l.tint) + '">' +
-          '<div class="num">' + (i + 1) + '</div><div class="grow"><h3>' + l.name + (done ? ' <span class="ok">✓</span>' : '') + '</h3>' +
-          '<p>' + l.desc + '</p><p class="dim">Endboss: ' + boss.name + ' · Prämie ' + cr(l.reward) + (done || !l.first ? '' : ' · Erstbonus ' + cr(l.first)) +
-
-          ' · Waffen-Drops bis Stufe ' + SP.dropMaxLvl(i + 1) + '</p>' + UI.stageLine(i) + '</div>' +
-          (open ? UI.startButtons(i, done ? 'Erneut' : 'Start') : '<span class="lock">Gesperrt</span>') + '</div>';
-      }).join('');
-    },
-
     hangar: function () {
       const s = SP.save, cur = s.ship, st = SP.shipStats(cur), d = SP.SHIPS[cur];
       const amp = function (a) { return SP.attrAmp(cur, a); };
@@ -85,7 +72,7 @@
       '<p>Leuchten</p><div class="chips">' + chip('bloom', 'an', 'an', !!s.bloom) + chip('bloom', 'aus', 'aus', !s.bloom) + '</div>' + say('Automatisch senkt Bildschärfe und Teilchenzahl nur, wenn das Bild sonst ruckelt. Sparsam schont Akku und langsame Geräte.') + '</div>' +
       '<div class="card"><h3>Treffer</h3><p>Bildwackeln</p><div class="chips">' + chip('shake', 'an', 'an', s.shake !== false) + chip('shake', 'aus', 'aus', s.shake === false) + '</div>' +
       '<p>Vibration</p><div class="chips">' + chip('vibe', 'an', 'an', s.vibe !== false) + chip('vibe', 'aus', 'aus', s.vibe === false) + '</div>' + say('Vibration gibt es nur auf Geräten und Browsern, die sie unterstützen.') + '</div>' +
-      (flug ? '' : '<div class="card"><h3>Verstärkung</h3><div class="chips">' + chip('hilfe', 'an', 'an', s.hilfe !== false) + chip('hilfe', 'aus', 'aus', s.hilfe === false) + '</div>' + say('Nach drei Niederlagen in derselben Etappe bekommt dein Schiff mehr Hülle und Schild, mit jeder weiteren noch etwas mehr. Nach der geschafften Etappe ist alles wie vorher.') + '</div>') +
+      (flug ? '' : '<div class="card"><h3>Verstärkung</h3><div class="chips">' + chip('hilfe', 'an', 'an', s.hilfe !== false) + chip('hilfe', 'aus', 'aus', s.hilfe === false) + '</div>' + say('Nach zwei Niederlagen in einer Mission bekommt dein Schiff mehr Hülle, Schild und Schaden, mit jeder weiteren noch mehr, bis du sie geschafft hast. Ab Mission 7 gibt es nach drei Niederlagen in derselben Etappe mehr Hülle und Schild.') + '</div>') +
       '<div class="card"><h3>Steuerung</h3><p>Ich steuere mit</p><div class="chips">' + ['rechts', 'links'].map(function (v) { return chip('hand', v, v, s.hand === v, ' wbside'); }).join('') + '</div>' +
       say('Alle Knöpfe liegen zusammen unten auf der anderen Seite: Ein Daumen zieht das Schiff, der andere feuert.') + '</div>';
   };

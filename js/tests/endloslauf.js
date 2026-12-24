@@ -71,10 +71,10 @@
       const p1 = O.className === 'on' && !!O.querySelector('[data-act="resume"]') && !!O.querySelector('[data-act="endlosStop"]') && !!O.querySelector('[data-act="endlosEnde"]') && !O.querySelector('[data-act="retry"]') && !O.querySelector('[data-act="quit"]');
       const c2 = SP.save.credits;
       tu('endlosStop', '', O.querySelector('[data-act="endlosStop"]'));
-      const u1 = !G.dev().S && O.className === '' && SP.endlosAktiv() === null && L().nr === 2 && L().paid === 300 && SP.save.credits === c2 + 300 && UI.view() === 'menu' && $('menu-endlos').textContent === 'EndlosEtappe 2 wartet';
+      const u1 = !G.dev().S && O.className === '' && SP.endlosAktiv() === null && L().nr === 2 && L().paid === 300 && SP.save.credits === c2 + 300 && UI.view() === 'menu' && $('menu-endlos').textContent === 'EndlosLauf fortsetzen · Etappe 2';
       ok('EF Pause im Lauf: Weiter, Unterbrechen, Lauf beenden – kein Neustart; Unterbrechen sichert die Münzen und lässt den Lauf ruhen', p1 && u1);
       const text = SP.exportSave(); SP.importSave(text); UI.show('menu');   // wie Schließen und Öffnen der Seite
-      const r1 = SP.endlosAktiv() === null && L().nr === 2 && L().paid === 300 && $('menu-endlos').textContent === 'EndlosEtappe 2 wartet';
+      const r1 = SP.endlosAktiv() === null && L().nr === 2 && L().paid === 300 && $('menu-endlos').textContent === 'EndlosLauf fortsetzen · Etappe 2';
       tu('endlosMenu'); const r2 = !!knopf('endlosFort') && knopf('endlosFort').textContent === 'Fortsetzen: Etappe 2';
       tu('endlosFort'); const P2b = planVon(L());
       const r3 = SP.endlosAktiv() === ART && !!knopf('endlosLos') && JSON.stringify(P2b.waves) === JSON.stringify(P2.waves) && P2b.endlos.seed === P2.endlos.seed;

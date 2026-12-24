@@ -8,6 +8,7 @@
   let stage, cv, ctx, bl = [], leer = '', dim = 0;   // dim = Schwächung des Bloom am Schiff
   /* Schriftgröße im Flug: px Spieleinheiten, aber nie unter SP.SIZE.min.text Bildpunkten am Gerät */
   const type = function (px) { return Math.max(px, K.min.text / V.cssScale).toFixed(1) + 'px system-ui, sans-serif'; };
+  gfx.schriftmass = type;   // für den Vorrat
 
   /* ---------- Aufbau / Größe ---------- */
   gfx.init = function () {
@@ -168,7 +169,9 @@
   }
 
   /* ---------- Rendering ---------- */
+  let voll = 0;   // volle Bilder hintereinander, in denen der Vorrat gewartet hat
   function render() {
+    const los = performance.now();
     const S = SP.game.S;
     const p = S.p, t = S.t, c = gfx.leucht.stift(ctx);   // Zeichenstift der WebGL-Schicht, ohne WebGL ctx selbst
     const welt = gfx.welt.bild(S);   // Hintergrundwelt: in der Schicht unter allem, ohne WebGL auf eigener Leinwand unter dieser
@@ -279,7 +282,7 @@
 
     FX.drawFlash(c, cv.width, cv.height);   // Bildblitz
     if (!gfx.leucht.fertig(null, SP.save.bloom) && SP.save.bloom) bloom();
-    if (S.t > 0.2) gfx.vorrat.takt(1.5);   // Zwischenbilder kommender Gegner vorbereiten (js/gfx/vorrat.js)
+    if (S.t > 0.2 && (performance.now() - los < 6 || ++voll > 3)) { voll = 0; gfx.vorrat.takt(1.5); }   // Zwischenbilder kommender Gegner vorbereiten (js/gfx/vorrat.js), in vollen Bildern nur jedes vierte Mal
   }
   /* Bloom ohne WebGL-Schicht: Szene in vier Schritten auf 1/16 verkleinern und die drei kleinen Stufen weich additiv zurücklegen (Anteile 0,5 / 0,5 / 0,45).
      Gesammelt wird von der kleinsten zur größeren Stufe; über das ganze Bild geht dadurch nur ein Zug statt drei, und die

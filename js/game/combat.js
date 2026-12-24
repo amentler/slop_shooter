@@ -20,9 +20,9 @@
     if (e.dead || e.zu) return;   // zu: Randgeschütz noch in der Wand
     if (e.block && !(d = sys.blockNimmt(e, d))) return;   // Schild zu (Bollwerk, Matriarchin): nur Durchdringendes (schild.js)
     if (e.ward > S.t) d *= e.wardTake;   // vom Hüter geschützt
-    if (e.boss && e.def.zeit) {   // Panzerung gegen sehr hohen Schaden (SP.BOSS_PANZER)
+    if ((e.boss || e.guard) && e.def.zeit) {   // Panzerung gegen sehr hohen Schaden (SP.BOSS_PANZER)
       const Z = SP.BOSS_PANZER, r = e.maxhp / e.def.zeit; e.last = Math.max(0, (e.last || 0) - r * (S.t - (e.lastT || 0))); e.lastT = S.t;
-      const frei = Math.min(d, Math.max(0, r * Z.buf - e.last)); e.last += frei; d = frei + (d - frei) * Z.over;
+      const frei = Math.min(d, Math.max(0, r * Z.buf - e.last)); e.last += frei; d = frei + (d - frei) * (e.guard ? Z.wache : Z.over);
     }
     if (e.wund && S.t < e.wund.bis) d *= e.wund.x;   // angeschlagen, z. B. nach dem Bruch des Schilds
     if (e.schMax && !(d = sys.schildNimmt(e, d))) return;
@@ -246,7 +246,7 @@
   function refreshStats() {
     const S = G.S;
     const p = S.p, old = S.weapons;
-    S.st = SP.verstaerkt(SP.shipStats(S.shipId, S.test ? S.extra : null), S.hilfe);
+    S.st = SP.verstaerkt(SP.shipStats(S.shipId, S.test ? S.extra : null), S.hilfe, S.idx);
     S.weapons = S.test ? SP.loadout(sys.testKeys(), S.st, sys.testCoKey(), null, S.shipId, true) : SP.shipLoadout(S.st);
     S.weapons.forEach(function (w) {
       const o = old.filter(function (x) { return x.key === w.key && !x.aim === !w.aim; })[0];

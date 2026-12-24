@@ -404,7 +404,7 @@ Dafür muss `normalize` in `js/model/save.js` einen Stand **zurückgeben** könn
 
 Entworfen für 390 × 844, alles Wichtige in der unteren Hälfte, Knöpfe mindestens 48 px hoch.
 
-**Hauptmenü:** Knopf „Endlos" direkt unter „Kampagne". Vor Mission 3 gesperrt mit „nach Mission 3". Ruht ein Lauf, steht darunter „Etappe 7 wartet".
+**Hauptmenü:** Knopf „Endlos" direkt unter „Kampagne". Vor Mission 3 gesperrt mit „nach Mission 3". Ruht ein Lauf, steht darunter „Lauf fortsetzen · Etappe 7".
 
 **Wahl der Art:** zwei große Karten untereinander, ohne Rollen sichtbar.
 
@@ -420,7 +420,7 @@ Entworfen für 390 × 844, alles Wichtige in der unteren Hälfte, Knöpfe mindes
 │ VON NULL              │   │ ▣ Laser 2 │ ▣▣ Zwill. │   │ ▣  ▣  ▣  ▣            │
 │ Startschiff, Blase,   │   │ ◈ ×1      │ ◈ ×1,3    │   │ noch 1 bis Meilenst.10│
 │ eigene Kasse. Rezepte │   ├───────────┴───────────┤   │ [ Noch ein Lauf ]     │
-│ und Sold bleiben dir. │   │ [ Werkstatt (3 neu) ] │   │ Kampagne · Werkstatt  │
+│ und Sold bleiben dir. │   │ [ Werkstatt (3 neu) ] │   │ Hauptmenü · Werkstatt │
 │ [ Los ]               │   │ [        LOS        ] │   └───────────────────────┘
 └───────────────────────┘   │ Unterbrechen · Beenden│
                             └───────────────────────┘
