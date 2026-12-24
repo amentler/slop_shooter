@@ -32,9 +32,9 @@
 
   /* ---------- Bosse ---------- */
   Object.assign(SP.BOSSES, {
-    fenris: { name: 'Fenris', hp: 32000, r: 48, credits: 164000, color: '#ff7a5a', hit: { push: 1.2 },
+    fenris: { name: 'Fenris', hp: 38000, r: 48, credits: 164000, color: '#ff7a5a', hit: { push: 1.2 },
       satz: 46, gasse: 96, welpe: 0.05 },
-    kronos: { name: 'Kronos', hp: 60000, r: 56, credits: 270000, color: '#5fd0c4',
+    kronos: { name: 'Kronos', hp: 85000, r: 56, credits: 270000, color: '#5fd0c4',
       gasse: 100, luecke: 58, strahl: 10, halt: 1 }
   });
   A.boss.fenris = ['panzerbrecher:9', 'drachenfaecher:9'];
@@ -52,7 +52,7 @@
          Verfolger im Gang – Hetzer von beiden Seiten – Fenris, der selbst überholt. */
       id: 'treibjagd', name: 'Treibjagd', boss: 'fenris', tint: '#ffc46b', muenzrand: true,
       desc: 'Mit dem Schlüssel zum Herzwerk an Bord bist du die Beute. Die Meute kommt von hinten, und an ihrer Spitze jagt Fenris.',
-      hpMul: 10, dmgMul: 16, creditMul: 260, reward: 218000, first: 273000, druck: { every: 5, boss: 7, art: ['jagd', 'flanke', 'peilung'] },
+      hpMul: 10, dmgMul: 16, creditMul: 260, reward: 218000, first: 273000, druck: { every: 6, boss: 7, art: ['jagd', 'flanke', 'peilung'] },
       stages: [
         {
           name: 'Aufbruch', welt: 0, guard: { type: 'jaeger', name: 'Leithund', arm: 'drachen:8', hp: 6500, cr: 27000, way: 'acht', call: 'hetzer', every: 6 },
@@ -82,11 +82,11 @@
         {
           name: 'Durchbruch', welt: 2,
           terrain: [
-            { kind: 'meteore', t: 2, dur: 16, every: 0.75, size: [16, 36], fest: 0.35, speed: [100, 130] },
-            { kind: 'renner', t: 8, type: 'drone', n: 6, every: 0.65, x: 'p' }, { kind: 'biss', t: 17, hoch: 0.28 }, { kind: 'renner', t: 23, type: 'stachel', n: 4, every: 0.9, x: 'p' }, { kind: 'biss', t: 32, hoch: 0.32 }
+            { kind: 'meteore', t: 2, dur: 11, every: 0.75, size: [16, 36], fest: 0.35, speed: [100, 130] },
+            { kind: 'renner', t: 8, type: 'drone', n: 6, every: 0.65, x: 'p' }, { kind: 'biss', t: 18, hoch: 0.26 }, { kind: 'renner', t: 23, type: 'stachel', n: 4, every: 0.9, x: 'p' }, { kind: 'biss', t: 32, hoch: 0.32 }
           ],
           waves: [
-            [1, 'querlaeufer', 7, 0.4, 'v'], [6, 'kamikaze', 8, 0.28, 'r'], [13, 'hetzer', 3, 0.7, 'v'], [16, 'jaeger', 7, 0.3, 's'], [21, 'bollwerk', 2, 0.8, 'v'],
+            [1, 'querlaeufer', 7, 0.4, 'v'], [6, 'kamikaze', 8, 0.28, 'r'], [13, 'hetzer', 2, 0.7, 'v'], [16, 'jaeger', 8, 0.3, 's'], [21, 'bollwerk', 2, 0.8, 'v'],
             [26, 'panzer', 2, 1, 'v'], [29, 'drone', 10, 0.16, 'z'], [31, 'hetzer', 2, 0.6, 'v'], [34, 'jaeger', 9, 0.26, 's']
           ]
         }
@@ -97,7 +97,7 @@
          Verfolger, Dämmerung, jede auf den Schlag – Kronos, der sie alle benutzt. */
       id: 'herzwerk', name: 'Herzwerk', boss: 'kronos', tint: '#5fd0c4',
       desc: 'Das Werk, das alle Flotten baut. In seinem Inneren schlägt ein Herz, und alles bewegt sich in seinem Takt.',
-      hpMul: 14, dmgMul: 26, creditMul: 400, reward: 360000, first: 450000, druck: { every: 5, boss: 8, art: ['flanke', 'peilung', 'jagd', 'zange'] },
+      hpMul: 14, dmgMul: 26, creditMul: 400, reward: 360000, first: 450000, druck: { every: 6.5, boss: 8, art: ['flanke', 'peilung', 'jagd', 'zange'] },
       stages: [
         {
           name: 'Ringwerft', welt: 0, guard: { type: 'bollwerk', name: 'Türsteher', arm: 'photonenfaecher:9', hp: 11000, cr: 45000, way: 'kreuz', call: 'zahnling', every: 7 },
@@ -109,7 +109,7 @@
             { kind: 'plattform', t: 38, x: 0.22, w: 80, h: 44, speed: 60, hub: 70, color: UHR, guns: [[0, 20]] }, { kind: 'plattform', t: 38, x: 0.78, w: 80, h: 44, speed: 60, hub: -70, color: UHR, guns: [[0, 20]] }
           ],
           waves: [
-            [1, 'jaeger', 9, 0.3, 's'], [6, 'drone', 12, 0.16, 'r'], [11, 'zahnling', 3, 0.5, 's'], [15, 'querlaeufer', 6, 0.42, 'v'], [19, 'schuetze', 4, 0.6, 's'], [23, 'zahnling', 4, 0.4, 's'],
+            [1, 'jaeger', 9, 0.3, 's'], [6, 'drone', 15, 0.16, 'r'], [11, 'zahnling', 3, 0.5, 's'], [15, 'querlaeufer', 6, 0.42, 'v'], [19, 'schuetze', 3, 0.6, 's'], [23, 'zahnling', 3, 0.4, 's'],
             [28, 'drone', 12, 0.14, 'z'], [32, 'kamikaze', 8, 0.28, 'r'], [36, 'spalter', 4, 0.6, 's'], [40, 'panzer', 1, 0, 0.5, 'elite'], [42, 'hetzer', 2, 0.8, 'v'], [46, 'jaeger', 9, 0.26, 'z'], [49, 'zahnling', 3, 0.4, 's']
           ]
         },
