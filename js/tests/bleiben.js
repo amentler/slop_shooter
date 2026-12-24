@@ -37,7 +37,7 @@
       const m = q('#mit'); m.value = m.options[1].value; m.dispatchEvent(new Event('change', { bubbles: true })); return !!UI.bench.state().mit && tap('.recs .tile:not(.none)');
     }, function () { const a = tap('[data-act="pickBuild"]'); UI.halle.stop(); return a && tap('.fit [data-act="fitStore"]'); }, function () { return !q('.fit') && SP.save.neu.length > 0; });
     steht('Gebautes vom Händler aus einbauen', 'meine', function () { return tap('.recs .tile:not(.none)'); }, function () {
-      const a = tap('[data-act="pickBuild"]'); UI.halle.stop(); const b = tap('.fit .btn.pri[data-act="fitInto"]') && /Eingebaut/.test(q('.fit').textContent) && all('.fit [data-act="fitUndo"]') === 1; return a && b && tap('[data-act="fitDone"]');
+      const a = tap('[data-act="pickBuild"]'); UI.halle.stop(); const b = tap('.fit .btn.pri[data-act="fitInto"]') && /Installed/.test(q('.fit').textContent) && all('.fit [data-act="fitUndo"]') === 1; return a && b && tap('[data-act="fitDone"]');
     }, function (s) { return !q('.fit') && s.slots.filter(Boolean).length === 2; });
     steht('An der Werkbank kombinieren und einbauen', 'werkbank', function () { UI.bench.set('kanone:1', 'kanone:1'); UI.render(); return true; }, function () {
       const a = tap('[data-act="benchGo"]'); UI.halle.stop(); return a && tap('.fit .btn.pri[data-act="fitInto"]') && tap('[data-act="fitDone"]');

@@ -10,20 +10,20 @@
     const st = !b ? '' : b.flucht >= 0 ? 'flucht' : b.verloren ? 'frei' : b.alarm > 0 ? 'alarm' : k >= K.hoch ? 'heiss' : k >= K.mitte ? 'warm' : 'kuehl', sig = st + (S && S.boss ? '|b' : '') + (stumm ? '|s' : '');
     if (sig !== alt) {
       alt = sig; el.hidden = !b; el.className = st + (S && S.boss ? ' boss' : ''); waffen.classList.toggle('stumm', stumm && st !== 'flucht');
-      wort.textContent = ({ flucht: 'Reaktor birst', frei: 'Feuer frei', alarm: 'Hitzewelle!', heiss: 'Reaktor heiß', warm: 'Reaktor warm', kuehl: 'Reaktor kühl' }[st] || '') + (stumm && st !== 'flucht' && st !== 'alarm' ? ' · Waffen stumm' : '');
+      wort.textContent = ({ flucht: 'Reactor breach', frei: 'Fire at will', alarm: 'Heat wave!', heiss: 'Reactor hot', warm: 'Reactor warm', kuehl: 'Reactor cool' }[st] || '') + (stumm && st !== 'flucht' && st !== 'alarm' ? ' · Weapons silent' : '');
     }
     const w = Math.round(k * 200) / 2; if (b && w !== breit) { breit = w; balken.style.width = w + '%'; }
   };
 
-  const sz = UI.views.szenarien, nach = sz.after, KURZ = { leicht: 'leicht', richtig: 'richtig', schwer: 'schwer' }, an = function () { return Z.an() && Z.jetzt().s.sonder; };
+  const sz = UI.views.szenarien, nach = sz.after, KURZ = { leicht: 'easy', richtig: 'right', schwer: 'hard' }, an = function () { return Z.an() && Z.jetzt().s.sonder; };
   UI.views.szenarien = function () {
-    return sz().replace('<!--schleichflug-->', '<!--schleichflug-->' + SP.PROBEN.filter(function (s) { return s.sonder || s.karte.mech; }).map(function (s) { const u = Z.urteil(s.id); return '<div class="sz-s"><button class="sz-z" data-act="prStart" data-arg="' + s.id + '"><span><b>' + s.name + '</b><small>mit deinem Schiff aus der Werkstatt</small></span>' + (u ? '<i class="' + u + '">' + KURZ[u] + '</i>' : '') + '<i class="los">Starten ▸</i></button></div>'; }).join(''));
+    return sz().replace('<!--schleichflug-->', '<!--schleichflug-->' + SP.PROBEN.filter(function (s) { return s.sonder || s.karte.mech; }).map(function (s) { const u = Z.urteil(s.id); return '<div class="sz-s"><button class="sz-z" data-act="prStart" data-arg="' + s.id + '"><span><b>' + s.name + '</b><small>' + (s.eigen ? 'with your ship from the workshop' : SP.SHIPS[s.schiff].name) + '</small></span>' + (u ? '<i class="' + u + '">' + KURZ[u] + '</i>' : '') + '<i class="los">Start ▸</i></button></div>'; }).join(''));
   };
   UI.views.szenarien.after = nach;
   A.prStart = function (id) { if (G.S) G.stop(); if (P.betreten()) A.szStart(id + '|mission'); };
   A.prWerkstatt = function () { G.stop(); UI.show('werkstatt'); };
   const pause = UI.onPause, ende = UI.onMissionEnd;
-  const einfuegen = function () { const q = an() && document.querySelector('#overlay [data-act="quit"]'); if (q) q.insertAdjacentHTML('beforebegin', H.btn('prWerkstatt', '', 'Werkstatt')); };
+  const einfuegen = function () { const q = an() && document.querySelector('#overlay [data-act="quit"]'); if (q) q.insertAdjacentHTML('beforebegin', H.btn('prWerkstatt', '', 'Workshop')); };
   UI.onPause = function (v) { pause(v); if (v) einfuegen(); };
   UI.onMissionEnd = function (r) { ende(r); einfuegen(); };
 })();

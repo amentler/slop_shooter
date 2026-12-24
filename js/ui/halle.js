@@ -112,7 +112,7 @@
     if (calm() || SP.game.S || !panel.classList.contains('on')) return false;
     box = document.createElement('div'); box.id = 'fusion'; box.className = 'fus' + (o.fresh ? ' fresh' : '');
     const name = SP.MODULES[SP.parseKey(o.key).id].name.replace(/\u00ad/g, '');
-    box.innerHTML = '<canvas></canvas><div class="fus-t" style="--tint:' + farbe(o.key) + '">' + (o.fresh ? '<small>Neu entdeckt</small>' : '') + '<b></b></div>';
+    box.innerHTML = '<canvas></canvas><div class="fus-t" style="--tint:' + farbe(o.key) + '">' + (o.fresh ? '<small>Newly discovered</small>' : '') + '<b></b></div>';
     box.querySelector('b').textContent = name;
     box.addEventListener('click', function (e) { e.stopPropagation(); ende(); });   // antippen überspringt
     panel.appendChild(box);

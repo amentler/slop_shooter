@@ -66,8 +66,8 @@
       if ((b.alarm -= dt) > 0) return;
       b.alarm = 0; b.hitze = K.danach; b.wellen++; b.blitz = 1; S.shake = Math.max(S.shake, 14); SP.audio.play('boomBig');
       FX.ring(W / 2, V.H * 0.4, 330, '#ff8a3d', 0.6, { lw: 6 }); FX.ring(W / 2, V.H * 0.4, 210, '#ffffff', 0.4);
-      S.eb.length = 0; const d = Math.min(K.welle * voll, p.hull + p.shield - 1); if (d > 0) sys.hurt(d, { wer: 'Hitzewelle' }, 0, 1);
-    } else if (b.hitze >= 1) { b.alarm = sys.ansage(null, K.alarm, 'voll'); sys.ansageTon(b.alarm, 0.8); S.banner = { txt: 'HITZEWELLE', life: b.alarm, warn: true }; }
+      S.eb.length = 0; const d = Math.min(K.welle * voll, p.hull + p.shield - 1); if (d > 0) sys.hurt(d, { wer: 'Heat wave' }, 0, 1);
+    } else if (b.hitze >= 1) { b.alarm = sys.ansage(null, K.alarm, 'voll'); sys.ansageTon(b.alarm, 0.8); S.banner = { txt: 'HEAT WAVE', life: b.alarm, warn: true }; }
   }
 
   /* ---------- Aufbau ---------- */
@@ -111,7 +111,7 @@
     /* Boss: eigenes Leben, eigene Regel für Treffer */
     const J = S.boss;
     if (J && !J.imKern) { J.imKern = true; J.hp = J.maxhp = S.L.bossHp || J.maxhp; J.def = Object.assign({}, J.def, { treffer: gesicht }); b.schulter = []; }
-    if (J && J.phase === 3 && !b.verloren) { b.verloren = true; b.alarm = 0; schultern(b, J, false); S.banner = { txt: 'REAKTOR VERLOREN', zwei: 'Feuer frei', life: 2.4, warn: true }; }
+    if (J && J.phase === 3 && !b.verloren) { b.verloren = true; b.alarm = 0; schultern(b, J, false); S.banner = { txt: 'REACTOR DOWN', zwei: 'Fire at will', life: 2.4, warn: true }; }
     /* Hitze */
     b.still += dt; if (b.verloren || b.flucht >= 0) b.hitze = Math.min(1, b.hitze + dt * 0.4); else if (b.still > K.ruhe) b.hitze = Math.max(0, b.hitze - K.kuehlen * dt);
     if (b.blitz > 0) b.blitz = Math.max(0, b.blitz - dt * 1.6);
@@ -125,17 +125,17 @@
   /* Tore versperren den Gang: Riegel zu beiden Seiten des Schlosses. Wer es nicht aufschießt, bricht hindurch und zahlt dafür. */
   function tore(b) {
     const S = G.S, p = S.p;
-    for (const e of b.teile) if (e.type === 'w_tor' && e.y > p.y - 30 && !p.dead && !S.over) { e.dead = e.gone = true; FX.boom(e.x, e.y, e.def.color, 2, 20); S.shake = Math.max(S.shake, 8); sys.hurt(K.tor.dmg * S.L.dmgMul, { hit: { push: 0.5 }, wer: 'Tor' }, 0, 1); }
+    for (const e of b.teile) if (e.type === 'w_tor' && e.y > p.y - 30 && !p.dead && !S.over) { e.dead = e.gone = true; FX.boom(e.x, e.y, e.def.color, 2, 20); S.shake = Math.max(S.shake, 8); sys.hurt(K.tor.dmg * S.L.dmgMul, { hit: { push: 0.5 }, wer: 'Gate' }, 0, 1); }
   }
   function riegel(b, x, y, r) { for (const e of b.teile) if (e.type === 'w_tor' && !e.dead && Math.abs(y - e.y) < 7 + r && Math.abs(x - e.x) > 15 && Math.abs(x - e.x) < 110) return true; return false; }
   function schranken(b, dt) {
-    const S = G.S, p = S.p, Z = K.strahl, per = Z.an + Z.aus; S.wer = 'Schranke';
+    const S = G.S, p = S.p, Z = K.strahl, per = Z.an + Z.aus; S.wer = 'Barrier';
     b.strahlen = b.strahlen.filter(function (q) { return ort(b, q.s) < V.H + 40; });
     for (const q of b.strahlen) {
       const y = ort(b, q.s), n = spalte(b, q.e.x, y); q.l = n[0]; q.r = n[1]; q.y = y;
       if (q.e.dead) { q.an = 0; continue; }
       const u = (S.t + q.ph) % per; q.an = u < Z.an ? 1 : u > per - Z.vor ? (u - per + Z.vor) / Z.vor * 0.9 : 0;   // unter 1 = kündigt sich an
-      if (q.an === 1 && Math.abs(p.y - y) < 9 && p.x > q.l && p.x < q.r && !(q.zuT > S.t)) { q.zuT = S.t + 0.9; sys.hurt(Z.dmg * S.L.dmgMul, { wer: 'Schranke' }, 0, 1); }
+      if (q.an === 1 && Math.abs(p.y - y) < 9 && p.x > q.l && p.x < q.r && !(q.zuT > S.t)) { q.zuT = S.t + 0.9; sys.hurt(Z.dmg * S.L.dmgMul, { wer: 'Barrier' }, 0, 1); }
     }
   }
 
@@ -155,7 +155,7 @@
     if (p.x >= l && p.x <= r) return false;
     const nx = p.x < l ? 1 : -1; p.x = p.x < l ? l : r; p.vx *= 0.4; if (p.keyMode) p.tx = p.x;
     if (b.wandT > 0 || S.over || p.dead) return false;
-    b.wandT = K.wandTakt; FX.ring(p.x - nx * 10, p.y, 14, '#ffd0a0', 0.2); sys.hurt(K.wand * S.L.dmgMul, { hit: { push: 0.2 }, wer: 'Wand' }, nx, 0);
+    b.wandT = K.wandTakt; FX.ring(p.x - nx * 10, p.y, 14, '#ffd0a0', 0.2); sys.hurt(K.wand * S.L.dmgMul, { hit: { push: 0.2 }, wer: 'Wall' }, nx, 0);
     return false;   // eigener, kleinerer Schaden statt des üblichen
   }
 
@@ -165,7 +165,7 @@
     b.wandT = K.wandTakt; sys.hurt(K.wand * S.L.dmgMul, { hit: { push: 0.4 }, wer: e.def.name }, e.ein, 0);
   }
   /* ---------- Raketen: fliegen auf das Schiff zu, hinter Ecken der Gangmitte nach, und kommen nie von unten zurück ---------- */
-  const RK = K.rakete, RDEF = { name: 'Rakete', r: RK.r, hp: RK.hp, speed: 0, ai: 'kernrakete', credits: 0, color: '#ff4d4d', rang: 0.04, nah: raketeNah };
+  const RK = K.rakete, RDEF = { name: 'Rocket', r: RK.r, hp: RK.hp, speed: 0, ai: 'kernrakete', credits: 0, color: '#ff4d4d', rang: 0.04, nah: raketeNah };
   function rakete(b, e, a) {
     const S = G.S; if (S.enemies.filter(function (q) { return q.type === 'w_rakete' && !q.dead; }).length >= RK.max) return;
     const hp = RK.hp * S.L.hpMul; S.enemies.push({ type: 'w_rakete', def: RDEF, x: e.x + Math.cos(a) * 16, y: e.y + Math.sin(a) * 16, x0: 0, hp: hp, maxhp: hp, r: RK.r, R: RK.r, z: 1, t: 0, fireT: 9, burn: 0, burnT: 0, flash: 0, acc: 0, accT: 0, accCrit: false, ty: 0, vx: 0, vy: 0, rot: 0,
@@ -174,7 +174,7 @@
   function platzen(e) { if (e.dead) return; e.dead = e.gone = true; FX.boom(e.x, e.y, '#ff8a3d', 1, 8); }
   function raketeNah(e) {
     const S = G.S, p = S.p; if (p.dead || S.over || p.skill === 'phase' || !sys.near(e, p.x, p.y, 7)) return;
-    platzen(e); sys.hurt(RK.dmg * S.L.dmgMul, { hit: { push: 0.4 }, wer: 'Rakete' }, Math.cos(e.ang), Math.sin(e.ang));
+    platzen(e); sys.hurt(RK.dmg * S.L.dmgMul, { hit: { push: 0.4 }, wer: 'Rocket' }, Math.cos(e.ang), Math.sin(e.ang));
   }
   G.AI.kernrakete = function (e, dt) {
     const S = G.S, b = S.kern, p = S.p; if (!b) return; e.leben -= dt; if (e.leben <= 0) { platzen(e); return; }
@@ -213,7 +213,7 @@
     e.fireT -= dt; const auf = e.fireT < D.vor; e.klappe = cap(e.klappe + (auf ? 4 : -3) * dt, 0, 1);
     if (auf && !e.lade) SP.audio.play('ansage', { d: 0.3, vol: 0.3 }); e.lade = auf ? Math.max(0.01, 1 - e.fireT / D.vor) : 0;
     if (e.fireT > 0) return;
-    e.fireT = D.alle; e.lade = 0; S.wer = 'Rakete'; const a = Math.atan2(p.y - e.y, p.x - e.x); rakete(b, e, a - 0.7); rakete(b, e, a + 0.7);
+    e.fireT = D.alle; e.lade = 0; S.wer = 'Rocket'; const a = Math.atan2(p.y - e.y, p.x - e.x); rakete(b, e, a - 0.7); rakete(b, e, a + 0.7);
   }
   /* Schulterwerfer des Janus: hängen am Boss, neu mit jeder heißen Hälfte */
   function schultern(b, J, neu) {
@@ -241,21 +241,21 @@
     b.flucht = 0; b.janus = e; b.verloren = true; b.hitze = 1; e.gone = true; S.enemies.forEach(function (o) { if (o !== e && !o.dead) { o.dead = o.gone = true; } }); S.enemies = []; S.boss = null; b.stirbt = e;
     S.eb.length = S.ebeams.length = S.efronts.length = 0; S.ter = S.ter.filter(function (q) { return q === b; }); S.shake = 18; b.blitz = 1;
     FX.boom(e.x, e.y, e.def.color, 3, 40); FX.ring(e.x, e.y, 300, '#ffffff', 0.6); FX.ring(e.x, e.y, 180, e.def.color, 0.8); SP.audio.play('bossBoom');
-    p.inv = Math.max(p.inv, 1.6); p.shield = S.maxShield; S.banner = { txt: 'RAUS HIER', life: 2, warn: true };
+    p.inv = Math.max(p.inv, 1.6); p.shield = S.maxShield; S.banner = { txt: 'GET OUT OF HERE', life: 2, warn: true };
     const f0 = b.s; b.von = f0; b.wand = b.wand.filter(function (q) { return q[0] < f0; }); b.L.flucht.forEach(function (q) { b.wand.push([f0 + 1 + q[0], q[1], q[2]]); }); b.wand.push([f0 + 6000, -10, W + 10]); tabelle(b);
   }
   function fliehen(b, dt) {
-    const S = G.S, p = S.p, Z = K.truemmer, ende = b.L.flucht[b.L.flucht.length - 1][0]; S.wer = 'Trümmer';
+    const S = G.S, p = S.p, Z = K.truemmer, ende = b.L.flucht[b.L.flucht.length - 1][0]; S.wer = 'Debris';
     if (S.over) return;
     if ((b.tr -= dt) <= 0 && b.flucht > 160 && b.flucht < ende - 200) {
       b.tr = Z.alle; const y = p.y - 60, q = spalte(b, p.x, y), x = SP.rng() < 0.5 ? cap(p.x, q[0] + 20, q[1] - 20) : q[0] + 20 + (q[1] - q[0] - 40) * SP.rng(), T = sys.ansage(null, Z.vor, 'voll');
       b.truemmer.push({ x: x, y: -30, t: -T, r: Z.r, w: SP.rng() * 6 }); sys.eBeam({ style: 'mark', color: '#ffb03d', half: Z.r, warn: T, fire: 0, x: x, y: 0, a: Math.PI / 2, len: V.H + 40 });
       FX.boom(SP.rng() < 0.5 ? 10 : W - 10, V.H * (0.2 + 0.7 * SP.rng()), '#ff8a3d', 2, 14); S.shake = Math.max(S.shake, 5);
     }
-    for (const q of b.truemmer) { q.t += dt; if (q.t < 0) continue; q.y += Z.tempo * dt; const dx = q.x - p.x, dy = q.y - p.y; if (!q.weg && dx * dx + dy * dy < (q.r + 8) * (q.r + 8)) { q.weg = true; FX.boom(q.x, q.y, '#ffb03d', 1, 8); sys.hurt(Z.dmg * S.L.dmgMul, { wer: 'Trümmer' }, -dx, -dy); } }
+    for (const q of b.truemmer) { q.t += dt; if (q.t < 0) continue; q.y += Z.tempo * dt; const dx = q.x - p.x, dy = q.y - p.y; if (!q.weg && dx * dx + dy * dy < (q.r + 8) * (q.r + 8)) { q.weg = true; FX.boom(q.x, q.y, '#ffb03d', 1, 8); sys.hurt(Z.dmg * S.L.dmgMul, { wer: 'Debris' }, -dx, -dy); } }
     b.truemmer = b.truemmer.filter(function (q) { return !q.weg && q.y < V.H + 30; });
     if (!p.dead && b.flucht > ende + V.H * 0.6) {   // draußen: Jetzt erst fällt der Boss, mit Beute und Abrechnung auf dem üblichen Weg
-      const e = b.stirbt; b.truemmer.length = 0; e.x = W / 2; e.y = V.H * 0.3; e.hp = 0; S.boss = e; e.gone = false; b.blitz = 1; sys.kill(e); S.banner = { txt: 'ENTKOMMEN', life: 2.6 };
+      const e = b.stirbt; b.truemmer.length = 0; e.x = W / 2; e.y = V.H * 0.3; e.hp = 0; S.boss = e; e.gone = false; b.blitz = 1; sys.kill(e); S.banner = { txt: 'ESCAPED', life: 2.6 };
     }
   }
 })();

@@ -17,7 +17,7 @@
     sys.arm(Object.assign(e, { elite: true, guard: true, r: base.r * z * SP.SIZE.guard, R: base.r * z, z: z * SP.SIZE.guard, hp: q.hp, maxhp: q.hp, callT: q.every || 0, w: 0, gx: 0, gy: 0 }), q.arm);
     e.def = Object.assign({}, base, { name: q.name, ai: 'guard', zeit: q.zeit || 0, credits: q.cr / (S.L.creditMul * SP.ARMS.elite.credits), fire: null, split: null });
     S.guard = e;
-    S.banner = { txt: 'WÄCHTER · ' + q.name.toUpperCase(), life: 2.2, warn: true };
+    S.banner = { txt: 'GUARDIAN · ' + q.name.toUpperCase(), life: 2.2, warn: true };
     SP.audio.play('bossWarn');
   }
   /* Aufruf aus bossCheck, wenn Wellen und Gelände durch sind und das Feld leer ist (clear) oder lange genug gewartet wurde. */
@@ -50,7 +50,7 @@
     S.guard = null; S.guardDone = true;
     S.over = 'win'; S.overT = 2.6; S.eb.length = 0; S.ebeams.length = S.efronts.length = 0;
     S.enemies.forEach(function (o) { if (!o.dead) sys.kill(o); });
-    S.banner = { txt: 'ETAPPE ' + (S.stage + 1) + ' GESCHAFFT', life: 2.4 };
+    S.banner = { txt: 'STAGE ' + (S.stage + 1) + ' CLEARED', life: 2.4 };
   }
   /* Ausflug: in der letzten Sekunde zieht das Schiff nach oben aus dem Bild. */
   function stageOut(dt) {
@@ -61,8 +61,8 @@
   }
   /* Ansage beim Start der Etappe */
   function stageBanner(L, st) {
-    const txt = (st ? 'ETAPPE ' + (st + 1) + ' · ' + L.stageName : L.name).toUpperCase();
-    return { txt: txt, zwei: G.S.hilfe ? 'VERSTÄRKUNG +' + Math.round(G.S.hilfe * 100) + ' %' : '', life: G.S.hilfe ? 2.8 : 2.2, px: Math.min(24, Math.floor(580 / txt.length)) };
+    const txt = (st ? 'STAGE ' + (st + 1) + ' · ' + L.stageName : L.name).toUpperCase();
+    return { txt: txt, zwei: G.S.hilfe ? 'REINFORCEMENT +' + Math.round(G.S.hilfe * 100) + '%' : '', life: G.S.hilfe ? 2.8 : 2.2, px: Math.min(24, Math.floor(580 / txt.length)) };
   }
   Object.assign(sys, { stageCheck: stageCheck, guardKill: stageDone, stageOut: stageOut, stageBanner: stageBanner });
 })();

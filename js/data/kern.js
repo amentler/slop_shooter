@@ -22,13 +22,13 @@
     /* Janus: heiss, kalt = Sekunden je Gesicht · werfer = Leben seiner Schulterwerfer als Faktor */
     janus: { heiss: 5, kalt: 8, werfer: 0.6 },
     arten: {
-      werfer:  { name: 'Raketenwerfer', r: 19, hp: 110, credits: 45, color: '#ff4d4d', alle: 2.2, vor: 0.8, dmg: 10, rang: 0.1 },
-      rohr:    { name: 'Rohrgeschütz',  r: 13, hp: 400, credits: 14, color: '#b9a4ff', alle: 3.5, vor: 0.5, dmg: 6, rohr: true },
-      doppel:  { name: 'Doppelrohr',    r: 14, hp: 440, credits: 16, color: '#b9a4ff', alle: 4, vor: 0.5, dmg: 6, rohr: true },
-      wucht:   { name: 'Wuchtrohr',     r: 16, hp: 480, credits: 20, color: '#d48bff', alle: 4.2, vor: 0.75, dmg: 10, rohr: true },
-      quelle:  { name: 'Schranke',      r: 13, hp: 400, credits: 14, color: '#ffa05a', rohr: true },
-      tor:     { name: 'Torschloss',    r: 17, hp: 110, credits: 20, color: '#ffd9a0', rang: 0.3 },
-      ventil:  { name: 'Kühlventil',    r: 15, hp: 60,  credits: 14, color: '#6fc4ff', rang: 1 }
+      werfer:  { name: 'Rocket Launcher', r: 19, hp: 110, credits: 45, color: '#ff4d4d', alle: 2.2, vor: 0.8, dmg: 10, rang: 0.1 },
+      rohr:    { name: 'Pipe Gun',  r: 13, hp: 400, credits: 14, color: '#b9a4ff', alle: 3.5, vor: 0.5, dmg: 6, rohr: true },
+      doppel:  { name: 'Twin Pipe',    r: 14, hp: 440, credits: 16, color: '#b9a4ff', alle: 4, vor: 0.5, dmg: 6, rohr: true },
+      wucht:   { name: 'Heavy Pipe',     r: 16, hp: 480, credits: 20, color: '#d48bff', alle: 4.2, vor: 0.75, dmg: 10, rohr: true },
+      quelle:  { name: 'Barrier',      r: 13, hp: 400, credits: 14, color: '#ffa05a', rohr: true },
+      tor:     { name: 'Gate Lock',    r: 17, hp: 110, credits: 20, color: '#ffd9a0', rang: 0.3 },
+      ventil:  { name: 'Cooling Valve',    r: 15, hp: 60,  credits: 14, color: '#6fc4ff', rang: 1 }
     }
   };
   const teile = [], inseln = [], gabeln = [], wand = [[0, -10, 410], [110, 50, 350], [300, 50, 350], [480, 40, 200], [620, 40, 200], [820, 200, 360], [960, 200, 360], [1120, 70, 330]];
@@ -61,13 +61,13 @@
   t([7260, 'ventil', 'l'], [7340, 'ventil', 'r'], [7400, 'beute', 200, 8]);
 
   SP.KERNWERK = {
-    id: 'kernschmelze', kulisse: 'zwielicht', name: 'Kernschmelze', boss: 'janus', tint: '#ff8f5a',
-    desc: 'Mitten durch ein Kraftwerk, dessen Reaktor jeden Schuss übel nimmt. Schalte die Raketenwerfer aus und weiche dem Rest aus.',
+    id: 'kernschmelze', kulisse: 'zwielicht', name: 'Meltdown', boss: 'janus', tint: '#ff8f5a',
+    desc: 'Straight through a power plant whose reactor resents every shot. Take out the rocket launchers and dodge the rest.',
     hpMul: 5, dmgMul: 8, bossDmg: 0.42, bossHp: 38000, creditMul: 52, reward: 80000, first: 100000, waves: [], terrain: [{ kind: 'anlage', t: 0 }],
-    anlage: { satz: ['WAFFEN SIND STUMM', 'Jeder Schuss heizt den Reaktor'], muenze: 700, wand: wand, inseln: inseln, gabeln: gabeln, teile: teile, kern: 7580,
+    anlage: { satz: ['WEAPONS ARE SILENT', 'Every shot heats up the reactor'], muenze: 700, wand: wand, inseln: inseln, gabeln: gabeln, teile: teile, kern: 7580,
       flucht: [[0, 14, 386], [240, 120, 280], [520, 40, 200], [860, 200, 360], [1200, 50, 220], [1520, 180, 345], [1860, 100, 300], [2060, -10, 410]] }
   };
   /* Als Probe im Prüfstand (js/ui/kern.js): eigenes Schiff, Stärke wie Mission 7. Läuft über die Szenarien (js/model/szenarien.js).
      eigen = eigenes Schiff · sonder = karte ist ein vollständiges Level und erbt nichts von der Mission m */
-  SP.PROBEN = [{ id: 'pr-kern', art: 'probe', name: 'Kernschmelze', eigen: true, sonder: true, m: 6, karte: SP.KERNWERK }];
+  SP.PROBEN = [{ id: 'pr-kern', art: 'probe', name: 'Meltdown', eigen: true, sonder: true, m: 6, karte: SP.KERNWERK }];
 })();

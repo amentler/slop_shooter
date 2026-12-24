@@ -53,7 +53,7 @@
   B.kaeufe = function (leeren) {
     try {
       const o = JSON.parse(kasse.lesen()); if (leeren) kasse.schreiben(null);
-      return Array.isArray(o) && o[0] > 0 ? [Math.round(o[0]), String(o[1]).slice(0, 200) + (o[2] > KAUF ? ' und ' + (o[2] - KAUF) + ' weitere' : '')] : null;
+      return Array.isArray(o) && o[0] > 0 ? [Math.round(o[0]), String(o[1]).slice(0, 200) + (o[2] > KAUF ? ' and ' + (o[2] - KAUF) + ' more' : '')] : null;
     } catch (e) { return null; }
   };
   function gekauft(name, preis) {
@@ -61,7 +61,7 @@
       kasse.schreiben(JSON.stringify([o[0] + preis, o[2] < KAUF ? (o[1] ? o[1] + ', ' : '') + name : o[1], o[2] + 1])); } catch (e) { /* Speicher voll oder gesperrt */ }
   }
   const attr = function (id) { return (SP.ATTRS.filter(function (a) { return a.id === id; })[0] || {}).name; }, modul = function (id) { return SP.MODULES[id].name.replace(/\u00AD/g, ''); };
-  const NAMEN = { buyShip: function (id) { return SP.SHIPS[id].name; }, buyAttr: function (id) { return attr(id); }, buyItem: function (id) { return SP.ITEMS[id].name; }, buyWeapon: modul, buyRecipe: function (id) { return 'Rezept ' + modul(id); },
+  const NAMEN = { buyShip: function (id) { return SP.SHIPS[id].name; }, buyAttr: function (id) { return attr(id); }, buyItem: function (id) { return SP.ITEMS[id].name; }, buyWeapon: modul, buyRecipe: function (id) { return 'Recipe: ' + modul(id); },
     upItem: function (k) { const p = SP.parseGear(k); return SP.ITEMS[p.id].name + ' ' + (p.lvl + 1); }, veredelWaffe: function (k) { const p = SP.parseKey(k); return modul(p.id) + ' ' + p.lvl + SP.vName(p.v + 1); }, veredelGeraet: function (k) { const p = SP.parseGear(k); return SP.ITEMS[p.id].name + ' ' + p.lvl + SP.vName(p.v + 1); },
     labBuild: function (a, b, lvl) { return modul(a === b ? a : SP.fusionOf(a, b)) + ' ' + lvl; } };
   Object.keys(NAMEN).forEach(function (f) {

@@ -16,7 +16,7 @@
   /* Runde Waffenknöpfe in Platzreihenfolge wie am Schiff (SP.loadout), die Waffe des Co-Piloten zuletzt: Icon, Ziffer und am Rand eine kleine Richtungsmarke – wohin der Platz feuert (Pfeil
      nach unten beim Heckstand, Kreispfeil für die rundum zielende Kanzel). Aufladende Waffen zeigen ihren Ladestand als
      Ring (hud()). */
-  function dirSay(w) { return w.co ? 'zielt rundum' : Math.abs(w.dir) > 179 ? 'feuert nach hinten' : Math.abs(w.dir) > 20 ? 'feuert zur Seite' : 'feuert nach vorn'; }
+  function dirSay(w) { return w.co ? 'aims all around' : Math.abs(w.dir) > 179 ? 'fires backward' : Math.abs(w.dir) > 20 ? 'fires sideways' : 'fires forward'; }
   function weaponButtons() {
     const S = SP.game.S;
     const el = document.getElementById('hud-weapons');
@@ -75,8 +75,8 @@
     breite('heat', p.heat); breite('energy', en);
     klasse('h-warn', H_.bheat, 'warn', heiss || p.overheat); klasse('h-over', H_.bheat, 'over', p.overheat); klasse('pause', H_.waffen, 'pause', p.overheat);
     klasse('e-warn', H_.benergy, 'warn', knapp || leer); klasse('e-over', H_.benergy, 'over', leer); klasse('e-ruhig', H_.benergy, 'ruhig', !lernt && !schwelle('mittel', en, 60, 64));
-    wort('hull', '', 'Leben'); wort('shield', '', 'Schild');
-    wort('heat', p.overheat ? 'Überhitzt' : heiss ? 'Heiß' : '', 'Hitze'); wort('energy', leer ? 'Energie leer' : knapp ? 'Energie knapp' : '', 'Energie');
+    wort('hull', '', 'Hull'); wort('shield', '', 'Shield');
+    wort('heat', p.overheat ? 'Overheated' : heiss ? 'Hot' : '', 'Heat'); wort('energy', leer ? 'Out of energy' : knapp ? 'Low energy' : '', 'Energy');
     if (H_.shown !== S.credits) { H_.shown = S.credits; H_.credits.textContent = SP.util.fmt(S.credits); }
     if (S.ship.skill) { setz('cd', (p.cd / p.cdMax).toFixed(2), function (v) { H_.skill.style.setProperty('--cd', v); }); klasse('bereit', H_.skill, 'ready', p.cd <= 0); }
     const bl = SP.gfx.view.block; klasse('drunter', H_.block, 'drunter', p.y > bl[2] - 14 && p.x > bl[0] - 14 && p.x < bl[1] + 14);   // Schiff unter den Knöpfen: sie werden durchsichtig

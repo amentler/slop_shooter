@@ -6,7 +6,7 @@
   'use strict';
   const SP = window.SP, gfx = SP.gfx, art = gfx.art;
   const NAME = { drone: 'drohne', goliath: 'gol', hydra: 'hyd', leviathan: 'lev', arachne: 'ara', matriarchin: 'mat', erebos: 'ere' };   // Anfang der Teilnamen, wo er vom Typ abweicht
-  const ZIFFERN = '0123456789', KLEIN = 'ERSTANDIHLMOUFGKBCPVWZenrtaisldhugcomkbfwzvpäöüßÄÖÜ:+→0123456789-,.xyjqXYJQ';   // häufige zuerst
+  const ZIFFERN = '0123456789', KLEIN = 'EATRIONSLCUDPMHGBFYWKVXZJQeatrionslcudpmhgbfywkvxzjq:+→0123456789-,.';   // häufige zuerst
   let liste = [];
   function teile(typ) { const n = NAME[typ] || typ; return art.teile().filter(function (k) { return k === 'fl-' + typ || k === n || k.indexOf(n + '-') === 0; }); }
   function bild(k) { return function () { gfx.leucht.vorlegen(art.bild(k)); }; }
@@ -22,14 +22,14 @@
       const teil = keys.map(bild); liste = [];
       /* Schrift zuerst, in den Größen, die render.js setzt: Treffer, Krits (springen auf, mit Kontur), Fundzeilen, Zustände, Knopfzeichen; dann die Namen, die groß eingeblendet werden */
       const T = gfx.schriftmass, F = 'px system-ui, sans-serif', wort = function (f, t, r) { String(t).split('').forEach(function (z, i, a) { if (a.indexOf(z) === i) liste.push(function () { gfx.leucht.buchstaben(f, z, r); }); }); };
-      wort('600 ' + T(9.5), ZIFFERN); wort('600 ' + T(9.5), 'Schild durchschlagen'); [13, 15, 17, 19.5].forEach(function (p) { wort('700 ' + T(p), ZIFFERN); wort('700 ' + T(p), ZIFFERN, 2.5); });
-      wort('700 ' + T(12), ZIFFERN + '+' + Object.keys(SP.PICKUPS).map(function (k) { return SP.PICKUPS[k].sym || ''; }).join('')); wort('700 ' + T(14), 'ÜBERHITZTÄFSGALN');
-      liste = liste.concat(teil.splice(0, 40)); wort('600 ' + T(11), KLEIN + 'Schild durchschlagen');
+      wort('600 ' + T(9.5), ZIFFERN); wort('600 ' + T(9.5), 'Shield pierced'); [13, 15, 17, 19.5].forEach(function (p) { wort('700 ' + T(p), ZIFFERN); wort('700 ' + T(p), ZIFFERN, 2.5); });
+      wort('700 ' + T(12), ZIFFERN + '+' + Object.keys(SP.PICKUPS).map(function (k) { return SP.PICKUPS[k].sym || ''; }).join('')); wort('700 ' + T(14), 'OVERHEATEDSTUNNEDHELDWEAKENED');
+      liste = liste.concat(teil.splice(0, 40)); wort('600 ' + T(11), KLEIN + 'Shield pierced');
       liste = liste.concat(teil);
       if (S.banner) wort('700 ' + (S.banner.px || 24) + F, S.banner.txt);
       if (S.banner && S.banner.zwei) wort('700 19' + F, S.banner.zwei);
-      bau.forEach(function (d) { wort('700 24' + F, SP.TERRAIN.warn[d.kind]); });
-      const n = S.L && S.L.boss && SP.BOSSES[S.L.boss.type || S.L.boss]; if (n && n.name) wort('700 24' + F, (n.name + 'WARNUNG').toUpperCase());
+      bau.forEach(function (d) { wort('700 24' + F, SP.TERRAIN.warn[d.kind]); wort('700 19' + F, SP.MECH[d.kind].hinweis || ''); });
+      const n = S.L && S.L.boss && SP.BOSSES[S.L.boss.type || S.L.boss]; if (n && n.name) wort('700 24' + F, (n.name + 'WARNING').toUpperCase());
     },
     takt: function (ms) {
       const e = performance.now() + ms;
@@ -40,7 +40,7 @@
     offen: function () { return liste.length; }
   };
   /* Im Menü: Schicht aufbauen (Schattierer übersetzen) und alle Teile vorbereiten, je Leerlauf ein paar Millisekunden. */
-  function gross() { 'ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜ0123456789·'.split('').reverse().forEach(function (z) { liste.unshift(function () { gfx.leucht.schriftBereit('700 24px system-ui, sans-serif', z, 1); }); }); }   // Banner beim Start zuerst
+  function gross() { 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789·'.split('').reverse().forEach(function (z) { liste.unshift(function () { gfx.leucht.schriftBereit('700 24px system-ui, sans-serif', z, 1); }); }); }   // Banner beim Start zuerst
   const spaeter = window.requestIdleCallback ? function (f) { window.requestIdleCallback(f, { timeout: 1500 }); } : function (f) { setTimeout(f, 60); };
   function weiter() { if (!(SP.game && SP.game.S)) V.takt(4); if (liste.length) spaeter(weiter); }
   window.addEventListener('load', function () {

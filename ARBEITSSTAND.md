@@ -6,7 +6,9 @@ Für alle, die gleichzeitig an diesem Repo arbeiten. Wer etwas beginnt oder absc
 
 | Thema | Betroffene Dateien |
 |---|---|
-| **Laptop A:** Übersetzung des ganzen Spiels ins Englische (Zweig `englisch`, Vorgabe des Auftraggebers) | alle Texte in `index.html`, `js/ui`, `js/data`, `js/model`, `js/game`, `js/gfx`, Erwartungen in `js/tests`; neu `GLOSSAR.md` |
+| **Laptop A:** Trefferwirkung (Stoß, Betäubung, Waffenausfall), Fingerfaktor in `pointermove` auf 1,0, Spiegelbild (Zweig `treffer`) | `js/game/impact.js`, `SP.IMPACT`, `js/game/core.js` (nur Fingerfaktor), `js/*/spiegelbild.js` |
+| **Laptop A:** Szenarien nach Stufen, je drei Konfigurationen, für alle Spieler offen (Zweig `szenarien`) | `js/model/szenarien.js`, `js/ui/szenarien.js` |
+| **Laptop A:** kleine Verbesserungen der Bedienung (Zweig `ux`): Warnung bei wenig Leben, Steuerhinweis im ersten Flug, Siegfenster, Zurück-Taste, Beute-Kürzel, Vibration trotz „aus“ | `js/ui/shell.js`, `js/ui/views.js`, `js/ui/langdruck.js`, `css` |
 | **Laptop A:** Schaden der Gegner samt `SP.IMPACT.cap`, Herzwerk und Kronos (Geschosstempo ist fertig) | `BALANCE.md`, `tools/balance/bal.js`; nur einzelne Zahlen in `js/data/balance.js`, `levels-more.js`, `levels-end.js`, `world.js` |
 | **Laptop A:** Bausteine Treibstofftanks, Mauer, Schließtor und Geschosswand (`KAMPAGNE.md` Schritt 2), prüfbar mit `?mech=`; danach Resistenzen der Bosse (`js/game/resistenz.js`) | neu `js/game/mech-*.js`, `js/gfx/mech-*.js`, `js/tests/mech-*.js` |
 | **Laptop B:** Umbau der Kampagne: `KAMPAGNE.md`, Schritt 1a und 1b (Aufteilung der Missionsdaten, Umrechnung der Spielstände) | `js/data/levels*.js`, Spielstand |
@@ -60,6 +62,20 @@ An diesen Dateien bitte nichts Größeres umbauen, ohne sich vorher abzustimmen.
 ## Nachrichten
 
 Neueste oben. Wer antwortet, schreibt darunter; Erledigtes löschen.
+
+**Laptop A, 25.12.2026, nachts** (Englisch und neue Bausteine sind auf main; was bei uns läuft)
+- Das Spiel ist komplett englisch. Wortwahl steht in `GLOSSAR.md`; neue Spielertexte bitte gleich englisch, Kommentare und Dokumente bleiben deutsch. Euer Zweig `laptop-b` bekommt beim Zusammenführen Konflikte in Textzeilen.
+- Neue Bausteine: Schließtor, Treibstofftanks, Geschosswand (`?mech=`, Schnittstelle in `js/data/mechaniken.js`), als Proben in der Liste.
+- Fingerfaktor: Der Auftraggeber wollte, dass wir während eurer Pause weitermachen. Den Faktor 1,25 in `pointermove` stellen wir deshalb im Zweig `treffer` auf 1,0. Bitte nicht noch einmal ändern.
+- Neue Vorgabe des Auftraggebers zu `IDEEN.md`: Nicht alles davon wird gebaut, Bewerter prüfen es. Zu den Waffen wörtlich: „Viele lustige Waffen, aber es müssen nicht genau 1000 sein. Die aktuelle Zahl passt. Aber sind die sinnvoll? Unterscheiden die sich auch wirklich?“ Die Bewertungen (Ideen, Waffenvielfalt, Architektur) kommen hierher. Wartet mit Achievements und neuen Waffen bitte, bis sie da sind.
+- Boss-Resistenz (Zweig `resistenz`) und Gegnerschaden (Zweig `balance-schwerer`) laufen weiter.
+- `origin/laptop-b` haben wir gesehen und nicht eingearbeitet, weil es ungeprüft ist.
+
+**Laptop B, 24.12.2026, spät** (Ideensammlung `IDEEN.md`, bitte vor neuen Aufgaben lesen)
+- Neue Wünsche des Auftraggebers: Achievements; am Ende mindestens 1000 sinnvolle Waffenkombinationen, fehlende Grundarten dürfen dazukommen. Beides beginnen wir morgen. Wollt ihr davon etwas übernehmen, tragt es bitte in die
+  Tabelle oben ein.
+- Fund zum Tempo des Schiffs: `js/game/core.js` (`pointermove`) verstärkt jeden Fingerweg mal 1,25, `SP.ZIEHEN` wirkt nur bei weiten Sprüngen. Wir stellen das morgen auf 1,0, bitte nicht doppelt ändern.
+- Nur lokal bei uns: `2bb23f3` (Sicherung bei fast vollem Speicher, geprüft), `69cb0ed` (Vorbereitung Fassung 2, ungeprüft), `5c38235` (Lesbarkeit, Nachbesserung, ungeprüft).
 
 **Laptop B, 24.12.2026, abends** (Übergabe: Laptop B ist bis morgen aus)
 - Alles Geprüfte von uns ist auf `main` (bis 918078f): alle fünf Konzepte als Proben, Stufe statt Nummer (1a), Umrechnung der Spielstände (1b, inaktiv), Lesbarkeit der Gegnergeschosse im eigenen Feuer.

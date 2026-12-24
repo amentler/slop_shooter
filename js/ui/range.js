@@ -17,7 +17,7 @@
 
   /* ---------- Probefenster ---------- */
   H.peek = function (k) {
-    return '<button class="peek" data-act="tryOut" data-arg="' + esc(k) + '" aria-label="' + esc(plain(SP.parseKey(k).id) + ' im Schießstand ausprobieren') + '"><canvas data-peek="' + esc(k) + '"></canvas><i>Testen</i></button>';
+    return '<button class="peek" data-act="tryOut" data-arg="' + esc(k) + '" aria-label="' + esc(plain(SP.parseKey(k).id) + ' – try on the firing range') + '"><canvas data-peek="' + esc(k) + '"></canvas><i>Test</i></button>';
   };
   function calm() { return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; }
   function start(cv, fire) {
@@ -54,7 +54,7 @@
     panzer: '<svg viewBox="0 0 24 24"><path d="M12 2l8 4v8l-8 8-8-8V6zM8 9h8M9 13h6"/></svg>',
     schild: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5l8.2 4.7v9.6L12 21.5l-8.2-4.7V7.2z"/></svg>'
   };
-  const SAY = { ziel: 'Ein Gegner', schwarm: 'Schwarm', panzer: 'Panzer', schild: 'Panzer mit Schild' };
+  const SAY = { ziel: 'One enemy', schwarm: 'Swarm', panzer: 'Tank', schild: 'Shielded tank' };
   /* Alles, was man ausprobieren darf: die ganze Bewaffnung, eigene Waffen (je Art die höchste Stufe), entdeckte Rezepte und
      Basiswaffen, die der Händler führt. Unentdeckte Fusionen fehlen – sie verraten nichts. */
   function offers() {
@@ -67,31 +67,31 @@
   }
   function find(k) { return Z.list.filter(function (o) { return o.k === k; })[0]; }
   function mainBtn() {
-    if (!cur) return H.btn('rangeClose', '', 'Fertig', 'pri');
+    if (!cur) return H.btn('rangeClose', '', 'Done', 'pri');
     const o = find(cur) || { k: cur, own: SP.invCount(cur) > 0 }, id = SP.parseKey(cur).id;
-    if (o.own) return SP.freeCount(cur) > 0 ? H.btn('rangeFit', cur, 'Einbauen', 'pri') : H.btn('rangeClose', '', 'Fertig', 'pri');
-    if (o.buy) { const price = SP.unitPrice(id, 1); return H.btn('rangeBuy', id, price === null ? 'Ausverkauft' : 'Kaufen ' + H.cr(price), 'pri', price === null || SP.save.credits < price); }
-    if (!SP.knows(id)) return SP.offer().indexOf(id) < 0 ? H.btn('rangeClose', '', 'Fertig', 'pri') : H.btn('rangeRecipe', id, 'Rezept kaufen ' + H.cr(SP.RECIPE_PRICE), 'pri', SP.save.credits < SP.RECIPE_PRICE);
+    if (o.own) return SP.freeCount(cur) > 0 ? H.btn('rangeFit', cur, 'Install', 'pri') : H.btn('rangeClose', '', 'Done', 'pri');
+    if (o.buy) { const price = SP.unitPrice(id, 1); return H.btn('rangeBuy', id, price === null ? 'Sold out' : 'Buy ' + H.cr(price), 'pri', price === null || SP.save.credits < price); }
+    if (!SP.knows(id)) return SP.offer().indexOf(id) < 0 ? H.btn('rangeClose', '', 'Done', 'pri') : H.btn('rangeRecipe', id, 'Buy recipe ' + H.cr(SP.RECIPE_PRICE), 'pri', SP.save.credits < SP.RECIPE_PRICE);
     const q = SP.quote({ make: cur });
-    return H.btn('rangeMake', cur, 'Bauen ' + (q.price ? H.cr(q.price) : q.ok ? '· aus dem Lager' : ''), 'pri', !q.ok);
+    return H.btn('rangeMake', cur, 'Build ' + (q.price ? H.cr(q.price) : q.ok ? '· from storage' : ''), 'pri', !q.ok);
   }
   function rail() {
-    return '<button class="rg-t' + (cur ? '' : ' on') + '" style="--tint:' + esc(SP.SHIPS[SP.save.ship].color) + '" data-act="rangePick" data-arg="" aria-label="Ganze Bewaffnung"><canvas class="shipicon" data-ship="' + esc(SP.save.ship) + '" width="96" height="96"></canvas></button>' +
+    return '<button class="rg-t' + (cur ? '' : ' on') + '" style="--tint:' + esc(SP.SHIPS[SP.save.ship].color) + '" data-act="rangePick" data-arg="" aria-label="Full loadout"><canvas class="shipicon" data-ship="' + esc(SP.save.ship) + '" width="96" height="96"></canvas></button>' +
       Z.list.map(function (o) {
         const p = SP.parseKey(o.k), d = SP.MODULES[p.id];
-        return '<button class="rg-t' + (o.k === cur ? ' on' : '') + (o.own ? '' : ' fremd') + '" style="--tint:' + esc(d.color) + '" data-act="rangePick" data-arg="' + esc(o.k) + '" aria-label="' + esc(plain(p.id) + (o.own ? '' : ', noch nicht im Besitz')) + '"><canvas class="wicon" data-k="' + esc(o.k) + '" width="96" height="96"></canvas>' + (o.own ? '' : '<i>◈</i>') + '</button>';
+        return '<button class="rg-t' + (o.k === cur ? ' on' : '') + (o.own ? '' : ' fremd') + '" style="--tint:' + esc(d.color) + '" data-act="rangePick" data-arg="' + esc(o.k) + '" aria-label="' + esc(plain(p.id) + (o.own ? '' : ', not owned yet')) + '"><canvas class="wicon" data-k="' + esc(o.k) + '" width="96" height="96"></canvas>' + (o.own ? '' : '<i>◈</i>') + '</button>';
       }).join('');
   }
   function guns() {
     const S = X.state();
     $('rg-guns').innerHTML = S.weapons.map(function (w, i) {
-      return S.weapons.length < 2 && !w.charge ? '' : '<button class="rg-g' + (w.charge ? ' charge' : '') + ' on" style="--tint:' + esc(w.color) + '" data-act="rangeFire" data-arg="' + i + '" aria-label="' + esc(w.name + (w.charge ? ' auslösen' : ' an und aus')) + '"><canvas class="wicon" data-k="' + esc(w.key) + '" width="96" height="96"></canvas></button>';
+      return S.weapons.length < 2 && !w.charge ? '' : '<button class="rg-g' + (w.charge ? ' charge' : '') + ' on" style="--tint:' + esc(w.color) + '" data-act="rangeFire" data-arg="' + i + '" aria-label="' + esc(w.name + (w.charge ? ' – trigger' : ' – toggle')) + '"><canvas class="wicon" data-k="' + esc(w.key) + '" width="96" height="96"></canvas></button>';
     }).join('');
     UI.lager.icons($('rg-guns'));
   }
   function label() {
     const p = cur && SP.parseKey(cur);
-    $('rg-name').innerHTML = cur ? H.shy(SP.MODULES[p.id].name) + (p.lvl > 1 || p.v ? ' <span class="lv">Stufe ' + H.stufe(p) + '</span>' : '') : SP.SHIPS[SP.save.ship].name;
+    $('rg-name').innerHTML = cur ? H.shy(SP.MODULES[p.id].name) + (p.lvl > 1 || p.v ? ' <span class="lv">Level ' + H.stufe(p) + '</span>' : '') : SP.SHIPS[SP.save.ship].name;
     $('rg-bars').innerHTML = cur ? H.bars(cur) : '';
     $('rg-act').innerHTML = mainBtn();
     box.querySelectorAll('.rg-t').forEach(function (el) { el.classList.toggle('on', el.dataset.arg === (cur || '')); });
@@ -119,8 +119,8 @@
     cur = k && SP.parseKey(k) ? k : null; Z.list = offers();
     if (cur && !find(cur)) Z.list.unshift({ k: cur, own: SP.invCount(cur) > 0 });   // kleinere Stufe oder ein Rezept aus dem Angebot
     box = document.createElement('section');
-    box.id = 'range'; box.className = 'rg'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Schießstand');
-    box.innerHTML = '<div class="rg-stage"><canvas id="rg-cv"></canvas><div class="rg-top"><b id="rg-name"></b><div id="rg-bars"></div></div><button class="x" data-act="rangeClose" aria-label="Schließen">✕</button>' +
+    box.id = 'range'; box.className = 'rg'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Firing range');
+    box.innerHTML = '<div class="rg-stage"><canvas id="rg-cv"></canvas><div class="rg-top"><b id="rg-name"></b><div id="rg-bars"></div></div><button class="x" data-act="rangeClose" aria-label="Close">✕</button>' +
       '<div class="rg-ziel">' + X.TARGETS.map(function (t, i) { return '<button class="' + (i ? '' : 'on') + '" data-act="rangeTarget" data-arg="' + t + '" aria-label="' + SAY[t] + '">' + ICON[t] + '</button>'; }).join('') + '</div>' +
       '<div class="rg-heat"><i id="rg-heat"></i></div><div id="rg-guns"></div></div><div class="rg-rail">' + rail() + '</div><div class="rg-act b-act" id="rg-act"></div>';
     $('scr-panel').appendChild(box);

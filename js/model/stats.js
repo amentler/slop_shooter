@@ -184,12 +184,12 @@
   SP.levelGain = function (k) {
     const p = SP.parseKey(k), out = [];
     if (!p || p.lvl >= SP.WEAPON_MAX_LVL) return out;
-    const a = SP.buildWeapon(SP.key(p.id, p.lvl)), b = SP.buildWeapon(SP.key(p.id, p.lvl + 1)), pro = function (n, x, y) { const q = Math.round((y / x - 1) * 100); if (q > 0) out.push([n, '+' + q + ' %']); };
-    if (b.count > a.count && a.tg.streu) out.push(['Schüsse', '+' + (b.count - a.count)]);
-    if (b.prall > a.prall) out.push([a.form === 'front' ? 'Echo' : a.form === 'beam' ? 'Knick' : 'Abpraller', '+' + (b.prall - a.prall)]);
-    if (b.chain > a.chain) out.push([b.chain - a.chain > 1 ? 'Sprünge' : 'Sprung', '+' + (b.chain - a.chain)]);
-    if (a.form === 'flame') pro('Reichweite', SP.flameReach(a), SP.flameReach(b)); else if (a.form === 'front') pro('Reichweite', a.reach, b.reach);
-    if (a.stoss) pro('Rückstoß', a.stoss, b.stoss);
+    const a = SP.buildWeapon(SP.key(p.id, p.lvl)), b = SP.buildWeapon(SP.key(p.id, p.lvl + 1)), pro = function (n, x, y) { const q = Math.round((y / x - 1) * 100); if (q > 0) out.push([n, '+' + q + '%']); };
+    if (b.count > a.count && a.tg.streu) out.push(['Shots', '+' + (b.count - a.count)]);
+    if (b.prall > a.prall) out.push([a.form === 'front' ? 'Echo' : a.form === 'beam' ? 'Bends' : 'Bounces', '+' + (b.prall - a.prall)]);
+    if (b.chain > a.chain) out.push([b.chain - a.chain > 1 ? 'Jumps' : 'Jump', '+' + (b.chain - a.chain)]);
+    if (a.form === 'flame') pro('Range', SP.flameReach(a), SP.flameReach(b)); else if (a.form === 'front') pro('Range', a.reach, b.reach);
+    if (a.stoss) pro('Knockback', a.stoss, b.stoss);
     return out;
   };
 

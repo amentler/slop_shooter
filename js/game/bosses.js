@@ -16,7 +16,7 @@
     if (S.endlos) sys.endlosBoss(e);   // Endlosmodus: Leben nach der Gefahr, Münzen = Abschlussanteil der Etappe (js/game/endlos.js)
     if (S.L.bossDmg) S.L = Object.assign({}, S.L, { dmgMul: S.L.dmgMul * S.L.bossDmg });   // langer Kampf: eigener Schadensfaktor, solange der Boss lebt
     S.enemies.push(e); S.boss = e; S.bossSpawned = true; if (!S.test) SP.bossMerken(id, 1);
-    S.banner = { txt: 'WARNUNG · ' + d.name.toUpperCase(), life: 2.6, warn: true };
+    S.banner = { txt: 'WARNING · ' + d.name.toUpperCase(), life: 2.6, warn: true };
     SP.audio.play('bossWarn'); SP.audio.music('boss');
   }
   /* Der Boss erscheint, wenn alle Wellen und das Gelände durch sind und das Feld leer ist (spätestens 10 s nach der letzten Welle). */

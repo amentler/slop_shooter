@@ -92,7 +92,7 @@
   }
 
   /* ---------- Missionsstart / -ende ---------- */
-  const TESTLVL = { id: 'test', name: 'Testgelände', tint: '#4a5a9a', hpMul: 1, dmgMul: 1, creditMul: 0, reward: 0, tempo: 1, waves: [] };
+  const TESTLVL = { id: 'test', name: 'Proving Ground', tint: '#4a5a9a', hpMul: 1, dmgMul: 1, creditMul: 0, reward: 0, tempo: 1, waves: [] };
   let testMods = [], testLvl = 1, testCo = false;
   const testUp = { rate: 0, crit: 0 };   // Waffen-Upgrades im Testgelände: gelten für alle gewählten Waffen
   function tkey(id) { return SP.key(id, testLvl, testUp.rate, testUp.crit); }
@@ -202,7 +202,7 @@
     const end = SP.act.missionEnd({ idx: S.idx, win: win, credits: S.credits - S.paid, earned: S.credits });   // Credits (was bank() schon gutgeschrieben hat, zählt nicht noch einmal), Prämie, Erstbonus, Abschluss und Freischaltung
     sys.berichtEnde(win ? 'sieg' : 'verloren', end);
     if (end.gift) gift(end.gift);
-    if (end.fund) S.found['fund'] = { name: SP.ITEMS[end.fund.id].name + (end.fund.neu ? ' eingebaut' : ' Stufe ' + end.fund.lvl), n: 1, pts: false };
+    if (end.fund) S.found['fund'] = { name: SP.ITEMS[end.fund.id].name + (end.fund.neu ? ' installed' : ' level ' + end.fund.lvl), n: 1, pts: false };
     if (still) return;
     SP.audio.play(win ? 'win' : 'lose'); SP.audio.music('menu');
     /* earned = im Flug eingesammelt; reward = Prämie, first = Bonus für den ersten Abschluss (0, wenn schon abgeschlossen),

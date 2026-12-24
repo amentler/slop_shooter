@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#03040b">
 <title>Blastageddon</title>
-<meta name="claude:search" content="Vertikaler Weltraum-Shooter (Shoot 'em up) im Neon-Vektor-Look mit Bloom-Effekt, spielbar auf Smartphone, Tablet und PC. Man steuert ein Raumschiff durch zehn Missionen mit Endbossen, verdient Credits, wertet Schiffe auf und baut in der Werkstatt aus einer Pistole per Modul-Fusion eigene Waffen. Der Fortschritt wird im Browser gespeichert.">
+<meta name="claude:search" content="Vertical space shooter (shoot 'em up) in a neon vector look with bloom, playable on phone, tablet and PC. Fly a spaceship through ten missions with bosses, earn credits, upgrade your ships and fuse your own weapons in the workshop. Progress is saved in the browser.">
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/werkstatt.css">
 <link rel="stylesheet" href="css/abschluss.css">
@@ -26,21 +26,21 @@
     <div class="menu">
       <h1 id="titel"></h1>
       <button class="btn pri big" id="menu-run" data-act="nav" data-arg="station" hidden></button>
-      <button class="btn pri big" data-act="nav" data-arg="kampagne">Kampagne</button>
-      <button class="btn big" id="menu-endlos" data-act="endlosMenu">Endlos</button>
+      <button class="btn pri big" data-act="nav" data-arg="kampagne">Campaign</button>
+      <button class="btn big" id="menu-endlos" data-act="endlosMenu">Endless</button>
       <button class="btn big" data-act="nav" data-arg="szenarien">Scenarios</button>
       <button class="btn big" data-act="nav" data-arg="hangar">Hangar</button>
-      <button class="btn big" data-act="nav" data-arg="werkstatt">Werkstatt</button>
-      <button class="btn big devonly" data-act="start" data-arg="test">Testgelände</button>
-      <button class="btn big devonly" data-act="nav" data-arg="pruefstand">Prüfstand</button>
-      <button class="btn big" data-act="nav" data-arg="spielstand">Optionen</button>
+      <button class="btn big" data-act="nav" data-arg="werkstatt">Workshop</button>
+      <button class="btn big devonly" data-act="start" data-arg="test">Proving Ground</button>
+      <button class="btn big devonly" data-act="nav" data-arg="pruefstand">Test Bench</button>
+      <button class="btn big" data-act="nav" data-arg="spielstand">Options</button>
       <p class="dim" id="menu-note" hidden></p>
     </div>
   </section>
 
   <section class="screen" id="scr-panel">
     <header>
-      <button class="btn" data-act="back">‹ Menü</button>
+      <button class="btn" data-act="back">‹ Menu</button>
       <h2 id="panel-title"></h2>
       <span id="panel-credits"></span>
     </header>
@@ -60,7 +60,7 @@
         <div class="top-right"><span class="cr">◈ <b id="hud-credits">0</b></span><button class="btn" data-act="pause" aria-label="Pause">II</button></div>
         <div id="hud-boss"><span id="hud-bossname"></span><div class="bar boss sch"><i id="hud-bosssch"></i></div><div class="bar boss"><i id="hud-bossbar"></i></div></div>
         <div id="hud-block"><div id="hud-weapons"></div><button id="hud-skill" data-act="skill"></button></div>
-        <button class="btn" id="hud-test" data-act="testPanel">Waffen</button>
+        <button class="btn" id="hud-test" data-act="testPanel">Weapons</button>
       </div>
       <div id="overlay"></div>
     </div>
@@ -170,6 +170,9 @@
 <script src="js/gfx/render.js"></script>
 <script src="js/gfx/deaths.js"></script>
 <script src="js/gfx/mech-mauer.js"></script>
+<script src="js/gfx/mech-schott.js"></script>
+<script src="js/gfx/mech-tank.js"></script>
+<script src="js/gfx/mech-wand.js"></script>
 <script src="js/gfx/ship-art.js"></script>
 <script src="js/gfx/skills.js"></script>
 <script src="js/gfx/spiegelbild.js"></script>
@@ -210,6 +213,9 @@
 <script src="js/game/spiegelbild.js"></script>
 <script src="js/game/mech.js"></script>
 <script src="js/game/mech-mauer.js"></script>
+<script src="js/game/mech-schott.js"></script>
+<script src="js/game/mech-tank.js"></script>
+<script src="js/game/mech-wand.js"></script>
 <script src="js/ui/shell.js"></script>
 <script src="js/ui/raster.js"></script>
 <script src="js/ui/zeichen.js"></script>
@@ -306,6 +312,9 @@
 <script src="js/tests/endlosplan.js"></script>
 <script src="js/tests/veredelung.js"></script>
 <script src="js/tests/mech-mauer.js"></script>
+<script src="js/tests/mech-schott.js"></script>
+<script src="js/tests/mech-tank.js"></script>
+<script src="js/tests/mech-wand.js"></script>
 <script src="js/dev.js"></script>
 <script src="js/main.js"></script>
 </body>

@@ -33,25 +33,25 @@
     ok('L Probieren kostet und verbraucht nichts, entdeckt das Rezept, zeigt den Probeschuss, und das Ergebnis ist sofort Zutat', p1 && tap('[data-act="benchOn"]') && bench.state().a === 'rail' && !bench.state().b);
     const gut = roh.filter(function (id) { return id !== nixA && id !== nixB && SP.fusionOf(nixA, id); })[0];
     s = set({ 'blase:1': 1 }, ['blase:1'], [nixA, nixB, gut]); tile(nixA);
-    const bild = function (id) { const e = q('.b-grid [data-arg="' + id + '"]'); return e.className + '|' + e.title.slice(-10).replace(/^.*?(geht nicht|)$/, '$1') + !!e.querySelector('.t-weiss'); }, vor = bild(nixB) === bild(gut);
-    const r1 = tile(nixB) && q('.b-msg').textContent === 'Kombination nicht möglich' && all('.b-act .btn:not(:disabled)') === 0 && bench.state().a === nixA && bild(nixB).indexOf('geht nicht') > 0;
+    const bild = function (id) { const e = q('.b-grid [data-arg="' + id + '"]'); return e.className + '|' + e.title.slice(-12).replace(/^.*?(doesn't work|)$/, '$1') + !!e.querySelector('.t-weiss'); }, vor = bild(nixB) === bild(gut);
+    const r1 = tile(nixB) && q('.b-msg').textContent === 'Combination not possible' && all('.b-act .btn:not(:disabled)') === 0 && bench.state().a === nixA && bild(nixB).indexOf('doesn\'t work') > 0;
     const r2 = SP.importSave(SP.exportSave()) && SP.pairState(nixB, nixA) === 'nix' && SP.pairState(nixA, gut) === '';
     ok('L Unprobiertes verrät nichts; vergeblich Probiertes bleibt erkennbar, auch nach dem Laden; der nächste Tipp probiert den nächsten Partner', vor && r1 && r2 && tile(gut) && SP.knows(SP.fusionOf(nixA, gut)) && bench.state().b === gut);
 
     /* Bauen */
     s = set({ 'blase:1': 1, 'laser:2': 1 }, ['blase:1'], ['gewehr']); tile('laser'); tile('gewehr'); const lvl0 = bench.state().lvl;
-    const b1 = lvl0 === 2 && tap('[data-act="benchLow"]') && bench.state().lvl === 1 && !/Verbraucht/.test(q('.b-msg').textContent) && tap('[data-act="benchGo"]'); UI.halle.stop();
+    const b1 = lvl0 === 2 && tap('[data-act="benchLow"]') && bench.state().lvl === 1 && !/Uses up/.test(q('.b-msg').textContent) && tap('[data-act="benchGo"]'); UI.halle.stop();
     ok('L Eigene Stufe 2 wird vorgeschlagen; Stufe 1 lässt die höhere Waffe unberührt und kauft beide Zutaten', b1 && n('rail:1') === 1 && n('laser:2') === 1 && s.credits < 90000 && all('.fit.gross') === 1);
     ok('L Rücknahme erstattet den Preis, beide Zutaten liegen wieder auf', tap('.fit [data-act="fitUndo"]') && s.credits === 90000 && n('rail:1') === 0 && bench.state().a === 'laser' && bench.state().b === 'gewehr');
     s = set({ 'blase:1': 1, 'laser:1': 1, 'gewehr:1': 1 }, ['blase:1', 'laser:1'], []); tile('laser'); tile('gewehr');
-    const e1 = !/am Schiff/.test(q('.b-msg').textContent) && SP.labQuote('laser', 'gewehr', 1).price > 0 && tap('[data-act="benchAuch"]') && /am Schiff/.test(q('.b-msg').textContent) && tap('[data-act="benchGo"]'); UI.halle.stop();
+    const e1 = !/on ship/.test(q('.b-msg').textContent) && SP.labQuote('laser', 'gewehr', 1).price > 0 && tap('[data-act="benchAuch"]') && /on ship/.test(q('.b-msg').textContent) && tap('[data-act="benchGo"]'); UI.halle.stop();
     ok('L Ausgerüstetes wird erst nach ausdrücklicher Wahl verbraucht, das Ergebnis sitzt dann in seiner Fassung', e1 && s.slots[1] === 'rail:1' && s.credits === 90000 && !n('laser:1') && !n('gewehr:1'));
     s = set({ 'blase:1': 1, 'laser:1:2:1': 1, 'laser:1': 1, 'gewehr:1:0:1': 1 }, ['blase:1'], []); tile('laser'); tile('gewehr'); tap('[data-act="benchGo"]'); UI.halle.stop();
     ok('L Exemplare ohne Upgrades gehen zuerst, eingebaute Upgrades bleiben erhalten', n('rail:1') === 1 && n('laser:1:2:1') === 1 && !n('laser:1') && s.ups.crit === 1 && s.credits === 90000);
     s = set({ 'blase:1': 1, 'laser:1': 2 }, ['blase:1'], []); tile('laser'); tile('laser'); const g1 = bench.state().lvl === 2 && tap('[data-act="benchGo"]'); UI.halle.stop();
     ok('L Zweimal dieselbe Zutat ist die nächste Stufe', g1 && n('laser:2') === 1 && !n('laser:1') && s.credits === 90000);
     s = set({ 'blase:1': 1 }, ['blase:1'], ['laser', 'gewehr'], 0); tile('laser'); tile('gewehr');
-    ok('L Ohne Geld ist das Rezept entdeckt, der Bauknopf aus und der fehlende Betrag genannt', SP.knows('rail') && !tap('[data-act="benchGo"]') && /fehlen/.test(q('.b-msg').textContent) && act.labBuild('laser', 'gewehr', 1).why === 'credits' && !n('rail:1'));
+    ok('L Ohne Geld ist das Rezept entdeckt, der Bauknopf aus und der fehlende Betrag genannt', SP.knows('rail') && !tap('[data-act="benchGo"]') && /short/.test(q('.b-msg').textContent) && act.labBuild('laser', 'gewehr', 1).why === 'credits' && !n('rail:1'));
     ok('L Gebaut und erforscht wird nur mit bekannten Zutaten', act.labBuild('laser', 'eis', 1).why === 'none' && act.research('laser', 'eis').why === 'none');
 
     /* Kein Schlupfloch: jede Fusion, mit und ohne eigene Zutaten, auf drei Stufen */
@@ -82,15 +82,15 @@
     /* Station: Forschen geht, Bauen nur aus dem Lager; gesperrte Knöpfe nennen den Grund überall gleich */
     const offen = SP.shopOpen, gruende = function () { return [].map.call(document.querySelectorAll('#ws-detail .node:disabled small, #ws-detail .rn-h:disabled small'), function (e) { return e.textContent; }).filter(function (x) { return x && !/\d{3}/.test(x); }).join(); };
     s = set({ 'blase:1': 1, 'lader:1': 1, 'welle:1': 1 }, ['blase:1'], ['laser', 'gewehr']); SP.shopOpen = function () { return false; }; UI.render();
-    const st1 = tile('laser') && tile('gewehr') && SP.knows('rail') && q('[data-act="benchGo"]').disabled && q('[data-act="benchGo"]').textContent === 'Händler zu';
+    const st1 = tile('laser') && tile('gewehr') && SP.knows('rail') && q('[data-act="benchGo"]').disabled && q('[data-act="benchGo"]').textContent === 'Trader closed';
     bench.set(null, null); UI.render(); const st2 = tile('lader') && tile('welle') && !q('[data-act="benchGo"]').disabled && tap('[data-act="benchGo"]') && n('welle_lader:1') === 1 && s.credits === 90000;
     UI.fit.close(); UI.halle.stop(); UI.wsTab('lager'); tap('.dock-bay .sock[data-arg="0"]'); const st3 = gruende();
     SP.shopOpen = offen; s.credits = 0; UI.render(); const st4 = gruende(); UI.ws.select(null); tap('.p-lager .tile[data-arg="welle_lader:1"]'); const st5 = gruende();
     ok('L Station: Forschen geht, Bauen nur aus dem Lager', st1 && st2);
-    ok('L Gesperrte Knöpfe im Waffenblatt: „Händler zu", „zu wenig Geld", „erst einbauen" [' + [st3, st4, st5].join(' | ') + ']', st3 === 'Händler zu,Händler zu,Händler zu,Händler zu' && st4 === 'zu wenig Geld,zu wenig Geld,zu wenig Geld,zu wenig Geld' && /erst einbauen/.test(st5));
+    ok('L Gesperrte Knöpfe im Waffenblatt: „Händler zu", „zu wenig Geld", „erst einbauen" [' + [st3, st4, st5].join(' | ') + ']', st3 === 'Trader closed,Trader closed,Trader closed,Trader closed' && st4 === 'can\'t afford,can\'t afford,can\'t afford,can\'t afford' && /install first/.test(st5));
 
     s = set({ 'blase:1': 1 }, ['blase:1'], ['laser', 'gewehr']); s.completed = {}; tile('laser'); tile('gewehr');
-    ok('L Gesperrtes nennt die Zutat, die fehlt, und ihre Mission', new RegExp(M.strahl.name + ' gibt es beim Händler ab Mission ' + (M.strahl.unlock + 1)).test(q('.b-msg').textContent));
+    ok('L Gesperrtes nennt die Zutat, die fehlt, und ihre Mission', new RegExp(M.strahl.name + ' is sold by the trader from mission ' + (M.strahl.unlock + 1)).test(q('.b-msg').textContent));
 
     bench.set(null, null); bench.shop('waffen'); UI.ws.select(null); UI.wsTab('lager'); SP.importSave(keep); UI.show('menu');
   });

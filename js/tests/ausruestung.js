@@ -169,7 +169,7 @@
     }); });
     ok('A Wingmen stehen frei neben dem Schiff' + (wb.length ? ': ' + wb.join() : ''), !wb.length);
     SP.game.start(0); SP.game.sys.applyPickup('wing'); const ban = SP.game.dev().S.banner; SP.game.stop();
-    ok('A Neuer Wingman wird gemeldet und bleibt', !!ban && ban.txt === 'Neuer Wingman, bleibt dauerhaft' && SP.save.wing === 1);
+    ok('A Neuer Wingman wird gemeldet und bleibt', !!ban && ban.txt === 'New wingman, yours for good' && SP.save.wing === 1);
 
     /* Werkbank ohne Tipps: Unbekanntes und Unmögliches sehen gleich aus, Bekanntes darf man erkennen */
     SP.resetSave(); s = SP.save; s.inv = { 'laser:1': 2, 'gewehr:1': 1, 'blase:1': 1, 'puls:1': 1, 'streu:2': 1 }; s.slots = s.slots.map(function () { return null; }); s.recipes = { photon: 1 };

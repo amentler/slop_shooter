@@ -330,7 +330,7 @@
         if (sys.near(e, w.x, w.y, 6 * K.ship)) {
           S.wings.splice(wi, 1);
           FX.boom(w.x, w.y, S.ship.color, 1, 10, { extra: 6, shake: 5 }); FX.ring(w.x, w.y, 40, '#ff5566', 0.25); SP.audio.play('boom');
-          S.texts.push({ x: w.x, y: w.y - 10, txt: 'WINGMAN VERLOREN', color: '#ff5566', big: 'fund', life: 1.6, t0: S.t });
+          S.texts.push({ x: w.x, y: w.y - 10, txt: 'WINGMAN LOST', color: '#ff5566', big: 'fund', life: 1.6, t0: S.t });
           if (!e.boss) { sys.kill(e); break; }
         }
       }

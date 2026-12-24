@@ -14,7 +14,7 @@
     ok('G Lager: Eingebautes fehlt, der Rest steht mit seiner Anzahl da', !kachel('w|laser:1') && zahl('w|streu:1') === 2);
     act.unequip(0); const g1 = zahl('w|laser:1') === 1 && zahl('w|streu:1') === 2; act.equip('laser:1', 0); act.unequip(1);
     ok('G Ausbauen bringt die Kachel zurück, Einbauen nimmt sie weg', g1 && !kachel('w|laser:1') && zahl('w|streu:1') === 3);
-    s = setz({ 'laser:1': 1 }, ['laser:1']); ok('G Leeres Lager sagt, dass alles eingebaut ist', /alles ist eingebaut/.test(q('.dock-pane.on').textContent));
+    s = setz({ 'laser:1': 1 }, ['laser:1']); ok('G Leeres Lager sagt, dass alles eingebaut ist', /everything is installed/.test(q('.dock-pane.on').textContent));
     /* Leeres Lager: Vorschläge des Händlers und der Weg in die Werkbank */
     s = setz({ 'blase:1': 1 }, ['blase:1']); s.had.laser = s.had.eis = 1; UI.render();
     const tipps = function () { return [].slice.call(document.querySelectorAll('.vorschlag .tile')); }, v1 = tipps(), kn = v1.filter(function (e) { return e.dataset.act === 'selN'; }), kid = kn[0] && kn[0].dataset.arg;
@@ -45,13 +45,13 @@
 
     /* Andere Schiffe: sichtbar, einbaubar, Verkauf warnt */
     const e = kachel('w|kanone:1'), a1 = !!e && !!e.querySelector('.t-eq') && /Corsair/.test(e.title); tap('.inv[data-drop="inv"] [data-arg="kanone:1"]');
-    const a2 = /Auch eingebaut in .*Corsair/.test(q('#ws-detail').textContent) && act.equip('kanone:1', 1).ok && s.ships.corsair.slots[2] === 'kanone:1';
+    const a2 = /Also installed in .*Corsair/.test(q('#ws-detail').textContent) && act.equip('kanone:1', 1).ok && s.ships.corsair.slots[2] === 'kanone:1';
     ok('G Was in einem anderen Schiff steckt, ist sichtbar, nennt das Schiff und lässt sich einbauen', a1 && a2);
     act.unequip(1); SP.gearAdd('kapgen', 1, 1); act.selectShip('corsair'); act.fitItem('kapgen:1', 0); UI.wsTab('geraete'); const c1 = !kachel('g|kapgen:1'); act.selectShip('vanguard'); const c2 = zahl('g|kapgen:1') === 1;
     ok('G Geräte ebenso, neu gerechnet beim Schiffswechsel', c1 && c2);
     UI.wsTab('verkauf'); const liste = function (v) { return !!q('.sellgrid [data-arg="' + v + '"]'); }, vor = JSON.stringify([s.inv, s.gear, s.ships, s.slots, s.credits]);
     const d1 = !liste('w|streu:2:4:1:3') && liste('w|kanone:1') && liste('g|kapgen:1'); tap('.sellgrid [data-arg="w|kanone:1"]'); tap('.sellgrid [data-arg="g|kapgen:1"]');
-    tap('[data-act="sellGo"]'); const d2 = JSON.stringify([s.inv, s.gear, s.ships, s.slots, s.credits]) === vor && /eingebaut in .*Corsair/.test(q('[data-act="sellGo"]').textContent);
+    tap('[data-act="sellGo"]'); const d2 = JSON.stringify([s.inv, s.gear, s.ships, s.slots, s.credits]) === vor && /installed in .*Corsair/.test(q('[data-act="sellGo"]').textContent);
     tap('[data-act="sellGo"]'); const d3 = !s.inv['kanone:1'] && !s.gear['kapgen:1'] && s.ships.corsair.slots[2] === null && !s.ships.corsair.fit.shield[0];
     const d4 = act.undo().ok && JSON.stringify([s.inv, s.gear, s.ships, s.slots, s.credits]) === vor;
     ok('G Verkauf: Eingebautes fehlt; steckt etwas in einem anderen Schiff, fragt der Knopf nach; Rücknahme baut es wieder ein', d1 && d2 && d3 && d4);
@@ -61,7 +61,7 @@
     const da = function (x) { const e = q('#ws-detail ' + x); return !!e && e.getClientRects().length > 0; }, h1 = da('[data-act="gearFit"]') && da('[data-act="gearUp"]') && da('[data-act="gearSell"]');
     tap('#ws-detail [data-act="gearFit"]'); UI.ws.select(null); UI.render();
     const an = document.querySelectorAll('.dock-pane.on [data-act="selK"]').length, h2 = !kachel('g|kapgen:1') && an > 0 && [].every.call(document.querySelectorAll('.dock-pane.on [data-act="selK"]'), function (e) { return SP.fitOpen(SP.ITEMS[e.dataset.arg].art) >= 0; });
-    const offen = SP.shopOpen; SP.shopOpen = function () { return false; }; UI.render(); const h3 = !q('.dock-pane.on [data-act="selK"]') && /Lager leer/.test(q('.dock-pane.on').textContent); SP.shopOpen = offen; UI.render();
+    const offen = SP.shopOpen; SP.shopOpen = function () { return false; }; UI.render(); const h3 = !q('.dock-pane.on [data-act="selK"]') && /Storage empty/.test(q('.dock-pane.on').textContent); SP.shopOpen = offen; UI.render();
     const lf = q('.gsock:not(.full)'), h4 = !!lf && (lf.click(), !!q('#ws-detail [data-act="gearBuy"]') && UI.ws.sel() === 'f|' + lf.dataset.kind + '|' + lf.dataset.slot);
     ok('G Reiter Geräte: freies Gerät einbauen, aufwerten, verkaufen ohne „Mehr“; Eingebautes fehlt unten', h1 && h2);
     ok('G Leeres Gerätelager zeigt Angebote für freie Fassungen, bei geschlossenem Händler nur den Satz; leere Fassung öffnet ihre Geräte', h2 && h3 && h4);
@@ -69,7 +69,7 @@
     /* Werkbank */
     s = setz({ 'laser:1': 1, 'streu:1': 2, 'kanone:1': 1 }, ['laser:1', 'streu:1']); UI.wsTab('haendler'); UI.wsTab('werkbank');
     const z = function (id) { return q('[data-act="benchTile"][data-arg="' + id + '"]').querySelector('.t-n').textContent; };
-    ok('G Werkbank: alles wählbar, ganz Eingebautes trägt „eingebaut“', z('laser') === 'eingebaut' && z('streu') === '×1' && z('kanone') === '×1');
+    ok('G Werkbank: alles wählbar, ganz Eingebautes trägt „eingebaut“', z('laser') === 'installed' && z('streu') === '×1' && z('kanone') === '×1');
 
     /* Liste springt nicht */
     const inv = {}; Object.keys(SP.MODULES).slice(0, 90).forEach(function (id) { inv[id + ':1'] = 1; }); const erste = Object.keys(inv)[0];

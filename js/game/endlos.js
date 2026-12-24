@@ -27,8 +27,8 @@
   sys.dropTakt = function () { const E = G.S.endlos, d = E && E.drops || SP.DROP_EVERY; return SP.util.rand(d[0], d[1]); };
   /* Ansage beim Start */
   sys.endlosBanner = function (L) {
-    const txt = ('ETAPPE ' + L.endlos.nr + ' · ' + L.name).toUpperCase();
-    return { txt: txt, zwei: 'GEFAHR ' + String(Math.round(L.endlos.g * 10) / 10).replace('.', ','), life: 2.4, px: Math.min(24, Math.floor(580 / txt.length)) };
+    const txt = ('STAGE ' + L.endlos.nr + ' · ' + L.name).toUpperCase();
+    return { txt: txt, zwei: 'DANGER ' + String(Math.round(L.endlos.g * 10) / 10), life: 2.4, px: Math.min(24, Math.floor(580 / txt.length)) };
   };
 
   /* ---------- Grenzen (3.5) ---------- */
@@ -70,7 +70,7 @@
     if (S.over !== 'win') return;
     if (!E.zuEnde) {   // eben geschafft: Ansage und die sichere Beute der Etappe (ein Boss lässt meist schon selbst Waffen fallen)
       E.zuEnde = true;
-      S.banner = { txt: 'ETAPPE ' + E.nr + ' GESCHAFFT', life: 2.6 };
+      S.banner = { txt: 'STAGE ' + E.nr + ' CLEARED', life: 2.6 };
       if (!E.boss || !S.pickups.some(function (u) { return u.type === 'weapon'; })) S.pickups.push({ type: 'weapon', w: SP.rollWeaponDrop(E.dropZeile), x: W / 2, y: Math.round(V.H * 0.3), t: 0 });
     }
     if (!E.boss && S.overT <= 1.1 && !p.dead) {   // Ausflug wie nach einer Etappe der Kampagne (stages.js)
