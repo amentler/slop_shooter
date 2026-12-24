@@ -336,7 +336,18 @@ Heckwaffe: Vor jeder dritten Wand in Phase 3 kommen zwei Drohnen als Überholer.
 Daten: `js/data/levels-more.js`; Regeln: `js/game/umfeld.js`, `bosses-more.js`; Bild: `js/gfx/umfeld.js`, `boss-art-more.js`; Prüfung:
 `js/tests/missionen78.js`. Hintergrund: `welt` 0/1/2 je Etappe, Kennungen `spiegelmeer` und `zwielicht`.
 
-@@WERTE@@
+| Mission | Etappen und Wächter (Waffe) | Boss (Waffen) | Dauer guter Pilot | Versuche gut / mittel |
+|---|---|---|---|---|
+| 7 Spiegelmeer | Treibeis, Eiswart (Photonenlanze 6) · Spiegelgasse, Schleifer (Gauss-Repetierer 6) · Kabinett | Narziss (Photonenfächer 7, Prismen-Railgun 7) | 190 s | 1,9 / 4,5 |
+| 8 Zwielicht | Tagseite, Sonnenknecht (Napalmwerfer 7) · Nachtseite, Nachtmahr (Frostkugel 7) · Dämmerung | Janus (Supernova 8, Frosthagel 8) | 195 s | 1,5 / 3,2 |
+
+- **Druck** (`js/game/druck.js`, Werte `SP.DRUCK`, je Mission das Feld `druck`): Neben den Wellen laufen angekündigte Angriffe, die den Spieler
+  in Bewegung halten: Randgeschütz mit Vorhalt am näheren Rand (`flanke`), drei Bahnen von links und rechts (`zange`), drei Strahlen
+  nacheinander in Flugrichtung (`peilung`), Kette mit Vorhalt vom Boss oder einem Gegner (`jagd`). Ansage 0,95 s, die letzten 0,4 s steht die
+  Linie still. Wer stehen bleibt, wird an jeder Stelle getroffen (Selbsttest). Gilt auch im Bosskampf.
+- Messlatte seit 24.12.2026: 2,5–3,5 Versuche für den Auftraggeber, der Mission 3 bis 6 beim ersten Mal schafft. Er liegt damit nahe am guten
+  Piloten der Messung; der gemessene Wert gut/mittel klammert das Ziel ein. Stellschrauben: `dmgMul` der Mission (einziger Schadensfaktor, keine
+  Faktoren je Etappe) und `druck.every`/`boss`.
 
 - Statt der Prägungen, Gruppen und Zwischengegner aus `GEGNER.md` (nicht vorhanden): dichtere flache Wellen, je Mission ein neuer Gegner
   (`spiegler` Ebenbild, `glutling` Glutling) und Wächter (Eiswart, Schleifer, Sonnenknecht, Nachtmahr).

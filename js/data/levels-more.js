@@ -58,10 +58,10 @@
          jeder Schuss im Zickzack läuft – Geröll und letztes Plattenpaar – Narziss, der selbst mit Platten und Ebenbild kämpft. */
       id: 'spiegelmeer', name: 'Spiegelmeer', boss: 'narziss', tint: '#7fe3ff',
       desc: 'Ein gefrorenes Meer aus Spiegelschollen: Jeder Schuss prallt einmal ab, auch der eigene. Narziss liebt nur sein Ebenbild.',
-      hpMul: 5, dmgMul: 5.2, creditMul: 110, reward: 80000, first: 100000, druck: { every: 4.2, boss: 5.5, art: ['flanke', 'jagd', 'zange', 'peilung'] },
+      hpMul: 5, dmgMul: 8.6, creditMul: 110, reward: 80000, first: 100000, druck: { every: 3.4, boss: 4.4, art: ['flanke', 'jagd', 'zange', 'peilung'] },
       stages: [
         {
-          name: 'Treibeis', welt: 0, guard: { type: 'schuetze', name: 'Eiswart', arm: 'photonenlanze:6', hp: 2600, cr: 10000, way: 'acht', call: 'spiegler', every: 7 },
+          name: 'Treibeis', welt: 0, druck: { every: 5, boss: 5, art: ['flanke', 'jagd', 'peilung'] }, guard: { type: 'schuetze', name: 'Eiswart', arm: 'photonenlanze:6', hp: 2600, cr: 10000, way: 'acht', call: 'spiegler', every: 7 },
           terrain: [
             { kind: 'spiegel', t: 7, x: 0.5, w: 110, a: 50, speed: 60 },
             { kind: 'spiegel', t: 18, x: 0.25, w: 110, a: 50, speed: 60 }, { kind: 'spiegel', t: 18, x: 0.75, w: 110, a: -50, speed: 60 },
@@ -105,7 +105,7 @@
          Waffen – die Dämmerung zwingt zur Wahl der Seite – Janus, der beides zugleich ist. */
       id: 'zwielicht', name: 'Zwielicht', boss: 'janus', tint: '#ff8f5a',
       desc: 'Ein Planet, der seiner Sonne immer dieselbe Seite zeigt: Sonnenstürme, dann Nacht, dann Dämmerung. Janus hat zwei Gesichter.',
-      hpMul: 7, dmgMul: 6.6, creditMul: 155, reward: 132000, first: 165000, druck: { every: 4, boss: 5, art: ['peilung', 'flanke', 'jagd', 'zange'] },
+      hpMul: 7, dmgMul: 14.5, creditMul: 155, reward: 132000, first: 165000, druck: { every: 3.2, boss: 4, art: ['peilung', 'flanke', 'jagd', 'zange'] },
       stages: [
         {
           name: 'Tagseite', welt: 0, guard: { type: 'panzer', name: 'Sonnenknecht', arm: 'napalm:7', hp: 4200, cr: 16500, way: 'kreuz', call: 'glutling', every: 5 },

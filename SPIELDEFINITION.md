@@ -119,6 +119,7 @@ Das Aussehen der Waffen steht in Abschnitt 8.
 - Gebaut sind acht Missionen: Trümmerfeld, Ionen-Nebel und Zitadelle sind [A], Minengürtel, Schwarmträger, Schlund, Spiegelmeer und Zwielicht hat das Leveldesign ergänzt [V].
 - [V] Mission 7 Spiegelmeer: Spiegelplatten und die Wände der Spiegelgasse werfen Geschosse beider Seiten genau einmal zurück; abgeprallte Gegnergeschosse sind langsamer, hell umrandet und fliegen nie nach oben. Neuer Gegner Ebenbild (fliegt spiegelbildlich zum Schiff). Boss Narziss mit Photonenfächer und Prismen-Railgun.
 - [V] Mission 8 Zwielicht: Das Umfeld wirkt aufs Schiff – Sonnenstürme, vor denen nur der Schatten einer Schildplatte schützt, eine Nachtseite mit besserer Kühlung und schlechter Sicht, eine wandernde Grenze zwischen heiß und kalt. Neuer Gegner Glutling (hinterlässt einen Glutfleck). Boss Janus mit Supernova und Frosthagel.
+- [A] Ab Mission 7 braucht der Auftraggeber 2,5 bis 3,5 Versuche; man muss sich ständig bewegen. [V] Dafür laufen neben den Wellen angekündigte Angriffe: Randgeschütze, Kreuzfeuer in Bahnen, Peilstrahlen und Schüsse mit Vorhalt (`MISSIONEN.md`, Abschnitt 3.8).
 - [V] Das Tempo der Gegnergeschosse steigt nur bis Mission 6.
 - [V] Die Missionen 9 Treibjagd und 10 Herzwerk sind entworfen, aber nicht gebaut (`MISSIONEN.md`, Abschnitt 3).
 - [A] Ein guter Spieler schafft eine Mission im ersten Versuch, ein schwacher braucht zwei bis drei Versuche. Verbesserungen sind deshalb substanziell oder droppen oft. Mission 2 darf auch einem guten Spieler im ersten Versuch misslingen (in Arbeit).
