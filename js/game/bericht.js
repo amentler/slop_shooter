@@ -9,7 +9,7 @@
   sys.berichtStart = function () {
     const S = G.S, id = S.shipId, ship = SP.save.ships[id];
     const P = SP.pruefstand;
-    if (S.test || S.endlos || (SP.saveReadonly && !P.an()) || sys.auto()) return;   // Etappen des Endlosmodus werden noch nicht mitgeschrieben
+    if (S.test || S.endlos || (SP.saveReadonly && !P.an()) || (sys.auto() && !sys.berichtZwang)) return;   // Etappen des Endlosmodus werden noch nicht mitgeschrieben
     const geraete = [], e = SP.energieBilanz(S.st, S.weapons);
     SP.EQ_KINDS.forEach(function (k) { (ship.fit[k] || []).forEach(function (x) { if (x) geraete.push(x); }); });
     S.ber = { geld: SP.save.credits, waffen: SP.save.slots.map(function (k, i) { return i < SP.SHIPS[id].slots || (i === SP.CO_SLOT && SP.hasCopilot()) ? k || null : null; }), kuehler: SP.wcoolOf(id),
@@ -45,26 +45,30 @@
     b.bilder++; b.bildMs += abstand; b.fensterN++; b.fensterMs += abstand;
     if (b.fensterMs >= 1000) { const f = 1000 * b.fensterN / b.fensterMs; if (!b.bildTief || f < b.bildTief) b.bildTief = f; b.fensterN = b.fensterMs = 0; }
   };
-  /* Ende: aus = 'sieg' | 'etappe' | 'verloren' | 'abbruch'. Ein Abbruch in den ersten Sekunden ohne Treffer zählt nicht als Versuch. */
-  sys.berichtEnde = function (aus) {
+  /* Ende: aus = 'sieg' | 'etappe' | 'verloren' | 'abbruch', lohn = Abrechnung der Mission (Prämie). Ein Abbruch in den ersten Sekunden ohne Treffer zählt nicht als Versuch. */
+  sys.berichtEnde = function (aus, lohn) {
     const S = G.S, b = S && S.ber;
     if (!b) return;
     S.ber = null;
     if (aus === 'abbruch' && S.over === 'lose') aus = 'verloren';   // schon zerstört, vor dem Ergebnis verlassen
     if (aus === 'abbruch' && S.t < 5 && !b.treffer) return;
+    const mess = sys.mEnde(b, lohn);
     const v = { spiel: SP.bericht.stand, m: S.idx + 1, e: S.stage + 1, von: S.stages, aus: aus, t: Math.round(S.t), kills: S.kills, welle: [S.qi, S.queue.length] };
     if (b.boss) v.boss = [b.boss.def.name, Math.round(b.bossT), S.boss || S.guard ? Math.max(1, Math.round(100 * b.boss.hp / b.boss.maxhp)) : 0];
     Object.assign(v, { schiff: S.shipId, waffen: b.waffen, kuehler: b.kuehler, stufen: b.stufen, geraete: b.geraete, max: b.max, strom: b.strom, treffer: b.treffer, huelle: Math.round(b.huelle), schild: Math.round(b.schild),
       wer: Object.keys(b.wer).sort(function (x, y) { return b.wer[y][1] - b.wer[x][1]; }).slice(0, 3).map(function (k) { return [k, b.wer[k][0], Math.round(b.wer[k][1])]; }) });
-    if (aus === 'verloren') v.durch = b.durch;
+    if (aus === 'verloren') { v.durch = b.durch; v.art = b.art; }
     Object.assign(v, { minuten: b.minuten.map(Math.round), heiss: [rund(b.heiss), b.heissN], energie: [rund(b.tief), rund(b.leer), Math.round(100 * b.unten)], rest: aus === 'verloren' ? 0 : Math.round(100 * b.rest), tun: [Math.round(100 * b.weg / (b.zeit || 1)), Math.round(100 * b.feuer / (b.zeit || 1))], skill: b.skill, geld: [b.geld, SP.save.credits] });
     if (!v.spiel) delete v.spiel;
     if (b.wdh) v.wdh = 1;
+    if (S.saat) v.saat = S.saat;
+    v.welt = b.welt; v.mess = mess; v.kopf = SP.flugblatt.kopf(b.bau);
     if (b.bilder) v.bild = [Math.round(1000 * b.bilder / b.bildMs), Math.round(b.bildTief), window.innerWidth, window.innerHeight];
     const P = SP.pruefstand;
     if (P.an()) { v.pruefstand = 1; if (P.jetzt().boss) v.direkt = 1; delete v.geld; }
     else { const k = SP.bericht.kaeufe(true); if (k) v.kauf = k; }
     S.letzter = v;   // für das Ergebnisfenster des Prüfstands
+    if (sys.auto()) return;   // Messpilot: liest S.letzter
     if (SP.szenario.flug(v)) return;   // geliehenes Szenario: eigener Eintrag samt Urteil (js/model/szenarien.js)
     if (!P.an() || P.schreibt()) SP.bericht.neu(v);
   };

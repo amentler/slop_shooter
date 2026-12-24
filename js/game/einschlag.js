@@ -39,9 +39,10 @@
     const schild = p.shield > S.maxShield * 0.08;   // ein eben erst nachladender Rest zählt im Bild als Hülle
     if (d2 < rr * rr) {
       const weh = p.inv <= 0 && !S.over;
-      if (p.inv <= 0) sys.hurt(b.dmg, b);
+      if (p.inv <= 0) sys.hurt(b.dmg, b); else if (S.ber) sys.mStreif(b, true);
       b.dead = true; SP.fx.einschlag(b, schild, weh);
     } else if (x * (x - ax) + y * (y - ay) >= 0 && amUmriss(S.shipId, x, y, b.r)) {   // schon am nächsten Punkt vorbei: Streifschuss ohne Schaden
+      if (S.ber) sys.mStreif(b, false);
       b.dead = true; SP.fx.einschlag(b, schild, false);
     }
   };
