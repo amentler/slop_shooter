@@ -19,6 +19,8 @@
       return false;
     });
     ok('Arachne: zwischen den Beinen passt das Schiff hindurch (' + frei.length + ' von 5 Lücken)', frei.length === 5);
+    const k = L[1], p = S.p; p.x = p.tx = e.x + k.kx * z; p.y = p.ty = e.y + k.ky * z; p.inv = p.touchT = p.flingT = 0; p.shield = p.hull = 1e4; sys.bodyHit(e, 1 / 60);
+    ok('Arachne: ein Bein schleudert das Schiff', p.flingT > 0);
     G.stop(); SP.ui.show('menu');
   });
 })();

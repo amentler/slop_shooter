@@ -295,7 +295,7 @@
       if (e.aimK > 0) {
         e.aimK += dt / 1.05; e.dash = Math.max(e.dash, 0.35);
         if (e.aimK < 0.66) e.aA = sys.turn(e.aA, toP(e.x, e.y + 30 * Z), 2.2 * dt);
-        if (e.aimK >= 1) { if (!e.kindB) sys.salvo(e.arms[0].w, e.x + Math.cos(e.aA) * 20 * Z, e.y + (30 + Math.sin(e.aA) * 20) * Z, e.aA, { n: 1, r: 8, sp: 330 }); e.aimK = 0; e.t1 = [1.5, 1.3, 1.1][ph - 1]; }
+        if (e.aimK >= 1) { if (!e.kindB) sys.salvo(e.arms[0].w, e.x + Math.cos(e.aA) * 20 * Z, e.y + (30 + Math.sin(e.aA) * 20) * Z, e.aA, { n: 1, r: 8, sp: 330 }); if (e.kindB) e.dash = Math.max(e.dash, 0.65); e.aimK = 0; e.t1 = [1.5, 1.3, 1.1][ph - 1]; }   // solange der Strahl brennt, bleibt sie stehen: sonst risse sie ihn aus der angekündigten Bahn
       }
     },
 
@@ -344,9 +344,10 @@
 
     /* Erebos – schwarzer Kern in drei gegenläufigen, gebrochenen Ringen. Treffer gehen durch die Lücken zum Kern oder treffen
        die Ringe. Vor der Sonnenlanze richten sich alle Lücken auf den Spieler aus. Je Phase brechen Ringbögen weg:
-       1 Lanze + zwei Seitenbahnen · 2 Geschossarme aus den Lücken + Stacheln · 3 Wände mit wandernder Lücke + Lanze · 4 alles schneller, Nova. */
+       1 Lanze + Kristallfächer · 2 Geschossarme aus den Lücken + Stacheln · 3 Wände mit wandernder Lücke + Lanze · 4 alles schneller, Nova.
+       Je Angriff genau eine Lanze, immer aus dem Kern: ein zweiter Strahl von anderswo wirkt wie ein Fehler (js/tests/strahlen.js). */
     erebos: function (e, dt) {
-      const RR = [42, 61, 81], RW = [10, 11, 13], S = G.S;
+      const RR = [42, 61, 81], RW = [10, 11, 13];
       ready(e, function () { e.ra = [0.4, 1.9, 0]; e.rv = [0, 0, 0]; e.rings = [2, 2, 2]; e.align = 0; e.sp = 0; });
       const pose = function () {
         const L = [[0, 0, 23]];
@@ -361,12 +362,9 @@
       e.rings = [[2, 2, 2], [2, 2, 1], [2, 1, 0], [1, 0, 0]][ph - 1];
       glide(e, W / 2 + Math.sin(e.w * 0.35) * 60, 158, dt);
       e.t1 -= dt; e.t2 -= dt; e.t3 -= dt;
-      const shoot = function (n) {   // Ausrichten und Lanze; n − 1 weitere Bahnen fallen senkrecht von oben
+      const shoot = function () {   // Ausrichten und Lanze
         e.align = 0.001; e.lance = 1; e.la = toP(e.x, e.y);
         sys.beams(e, e.arms[0].w, function () { return [e.x + Math.cos(e.la) * 24 * Z, e.y + Math.sin(e.la) * 24 * Z, e.la]; }, { n: 1, beam: { warn: 1.15, fire: 0.6, half: 12, dmg: 28, hit: { stun: 0.5 } } });
-        const k0 = cap(Math.floor(S.p.x / (W / 5)), 0, 4), ks = [k0];
-        while (ks.length < n) { const k = Math.floor(SP.rng() * 5); if (ks.indexOf(k) < 0) ks.push(k); }
-        ks.slice(1).forEach(function (k) { sys.eBeam({ w: e.arms[0].w, src: e, x: (k + 0.5) * W / 5, y: -10, a: DOWN, warn: 1.15, fire: 0.5, half: 20, dmg: 28 }); });
       };
       if (e.lance) {
         e.align += dt / 1.15;
@@ -375,7 +373,7 @@
         if (e.align >= 1.55) { e.lance = 0; e.align = 0; }
       } else spin(ph === 2 ? 1.25 : 1);
       if (ph === 1) {
-        if (e.t3 <= 0) { e.t3 = 3.7; shoot(3); }
+        if (e.t3 <= 0) { e.t3 = 3.7; shoot(); }
         if (e.t1 <= 0) { e.t1 = 2.1; for (let i = 0; i < 7; i++) sys.eShot(e.x, e.y + 34 * Z, DOWN + (i - 3) * 0.27, 130, { color: '#ff7a6a', look: 'schwer' }); }
       } else if (ph === 2) {
         e.sp += dt; if (e.sp > 4.4) e.sp = 0;
@@ -383,9 +381,9 @@
         if (e.t3 <= 0) { e.t3 = 6.5; if (sys.countType('stachel') < 3) { sys.spawnBrood('stachel', W * 0.25); sys.spawnBrood('stachel', W * 0.75); } }
       } else if (ph === 3) {
         if (e.t1 <= 0) { e.t1 = 1.8; e.gx = sys.clampX((e.gx || W / 2) + rand(-105, 105), 56); for (let x = 12; x < W; x += 25) if (Math.abs(x - e.gx) > 46) sys.eShot(x, -8, DOWN, 125, { color: '#ffb03d', look: 'schwer' }); }
-        if (e.t3 <= 0) { e.t3 = 4; shoot(1); }
+        if (e.t3 <= 0) { e.t3 = 4; shoot(); }
       } else {
-        if (e.t3 <= 0) { e.t3 = 3; shoot(2); }
+        if (e.t3 <= 0) { e.t3 = 3; shoot(); }
         if (e.t1 <= 0) { e.t1 = 2.2; e.a += TAU / 28; sys.salvo(e.arms[1].w, e.x, e.y, e.a, { n: 14, arc: TAU * 13 / 14, sp: 92, r: 5 }); }
         if (e.t2 <= 0) { e.t2 = 1.3; sys.eShot(e.x, e.y + 34 * Z, toP(e.x, e.y + 34 * Z), 215, { color: '#ffb03d', dmg: 26, r: 6.5, hit: { push: 0.9 } }); }
       }

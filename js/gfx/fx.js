@@ -124,6 +124,13 @@
     return r;
   }
   fx.ring = ring;
+  /* Einschlag am eigenen Schiff: Funken in Stoßrichtung und Druckwelle; k 0 = nur Funken (Rand), 1 = schwer, 2 = geschleudert */
+  fx.impact = function (x, y, dx, dy, k) {
+    sparks(x, y, N([5, 12, 24][k]), 90, [220, 340, 520][k], 0.18, 0.45, '#ffb03d', Math.atan2(dy, dx), 0.9, true);
+    if (!k) return;
+    ring(x, y, k > 1 ? 95 : 48, '#ffd9a0', k > 1 ? 0.4 : 0.28, { lw: k > 1 ? 5 : 3 });
+    if (k > 1) { ring(x, y, 50, '#ffffff', 0.22, { lw: 3 }); glowP(x, y, 34, 6, 0.16, '#ffffff', 0.9, true); }
+  };
   function later(t, fn) { if (!mute) seq.push({ t: t, fn: fn }); }
   fx.later = later;
   /* Schadenszahlen und Hinweise im Spielfeld; big: true = groß, 2 = Krit (mit Kontur, springt auf), 'fund' = Fundmeldung (Zeile am unteren Rand, render.js). Die Liste
@@ -180,7 +187,7 @@
   }
   /* Treffer-Stopp: hält die Simulation für s Sekunden fast an (nur in frame, nie im Zeitraffer). */
   fx.stop = function (s) {
-    if (mute || clock - stopAt < 0.3) return;
+    if (mute || (clock - stopAt < 0.3 && clock !== stopAt)) return;   // im selben Schritt gilt der längere
     stopAt = clock; stopT = Math.max(stopT, s);
   };
   fx.frameDt = function (dt) {

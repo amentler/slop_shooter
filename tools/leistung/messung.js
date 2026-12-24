@@ -43,12 +43,13 @@
   /* ---------- Szenen im Flug ---------- */
   const G = function () { return SP.game; };
   let S, upd, flush = false, dom = null;
-  function start(idx) {
+  function start(idx, ganz) {   // Szenen fliegen die letzte Etappe (Boss), ganz = von vorn
     if (SP.audio.sim) SP.audio.sim(true);
     gate = true; document.querySelector('[data-act="nav"]').blur();
     const a = document.createElement('button'); a.dataset.act = 'start'; a.dataset.arg = idx; a.hidden = true; document.body.appendChild(a);
     let s = 7; SP.rng = function () { s = (s * 1103515245 + 12345) % 2147483648; return s / 2147483648; };
     a.click(); a.remove();
+    const n = SP.stagesOf && SP.LEVELS[idx] ? SP.stagesOf(SP.LEVELS[idx]).length : 1; if (n > 1 && !ganz) { s = 7; G().start(+idx, n - 1); }
     nimm();
   }
   function nimm() { const d = G().dev(); S = d.S; upd = d.update; }
@@ -144,7 +145,7 @@
   };
   /* Aussetzer beim ersten Gebrauch: ganze Mission Bild für Bild, gemeldet werden Bilder über grenze ms mit dem, was dabei neu war. */
   M.stocken = function (idx, grenze, bilder) {
-    start(idx); const lahm = [], neu = {}, ce = document.createElement; let lw = 0, tot = 0;
+    start(idx, true); const lahm = [], neu = {}, ce = document.createElement; let lw = 0, tot = 0;
     document.createElement = function (t) { if (t === 'canvas') lw++; return ce.apply(document, arguments); };
     for (let i = 0; i < bilder && S && !S.ended; i++) {
       lenken(); if (S.boss && S.boss.t > 12) S.boss.hp = Math.min(S.boss.hp, 1);

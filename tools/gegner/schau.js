@@ -6,6 +6,8 @@
             &mods=laser:3,streu (eigene Bewaffnung; ohne: keine)       &seed=1
      reihe  ein Boss in jeder Phase: ruhig, laufend, vor dem Angriff … (fertiges Bild samt Leuchtschicht)   &was=arachne  &feld=250
      bahn   schnellste Bewegung je Boss und Bauteil in Pixel je Sekunde (SP.bossBahn)
+     strahl Mitschrift aller Strahlen eines Bosskampfs (SP.strahlProbe)  &was=erebos|traeger  &seed=1  &hz=60
+     wucht  Zusammenstoß mit einem Hydrakopf (SP.hydraBiss): &ab=0.1 (Sekunden nach der Berührung) &seed=1 &mods=…
      mess   Bildzeiten: &mis=2&ab=60&bilder=600&mods=…  (Zeitraffer bis ab, dann Bilder rechnen und zeichnen)
    Der Seitentitel nennt am Ende „SCHAU OK …“. */
 (function () {
@@ -134,10 +136,27 @@
       return id + " " + Object.keys(m).map(function (k) { return k + " " + m[k][0].toFixed(0) + (m[k][2] && k !== "early" ? " (" + m[k][2] + ", " + m[k][1] + " s)" : ""); }).join(" ");
     }).concat(Object.keys(SP.ENEMIES).filter(function (id) { return SP.ENEMIES[id].ai !== 'turret'; }).map(function (id) { return id + ' ' + Math.max.apply(null, [1, 2, 3, 4].map(function (s) { return SP.gegnerBahn(id, s, 60)[0]; })).toFixed(0) + '/' + SP.ENEMIES[id].speed; })).join(' | ');
   }
+  /* Strahlen je Boss: Zeit, Phase, Waffe, Lage, Ankündigung, Gefahr, Abstand der Mündung vom Boss, Abweichung von der Ankündigung */
+  function strahlen() {
+    const s = +q.get('seed') || 1, hz = +q.get('hz') || 60, foes = q.get('was') === 'traeger';
+    return (foes ? SP.strahlKeys() : (q.get('was') || Object.keys(SP.BOSSES).join()).split(',')).map(function (id) {
+      const r = foes ? SP.strahlTraeger(id[0], id[1], id[2], s, hz) : SP.strahlProbe(id, s, hz);
+      return id + ' Spuren ohne Strahl ' + r.alien + ' ; ' + r.rows.map(function (b) { return b.t.toFixed(2) + ' P' + b.ph + ' ' + b.w + ' (' + [b.x, b.y].map(Math.round) + ' ' + b.a.toFixed(2) + ' ±' + b.half.toFixed(0) + ') warn ' + b.tele.toFixed(2) + ' heiß ' + b.hot.toFixed(2) + ' ab ' + b.from.toFixed(0) + ' Versatz ' + b.move.toFixed(1) + '/' + b.turn.toFixed(3) + ' Spur ' + b.trail; }).join(' ; ');
+    }).join(' ; ');
+  }
+  function wucht() {
+    seed(+q.get('seed') || 1);
+    const D = empty(1), S = D.S, ok = SP.hydraBiss(D, +q.get('seed') || 1), ab = +q.get('ab') || 0; S.p.touchT = 0;
+    for (let i = 0; i < 400 && !(S.p.flingT > 0); i++) { S.eb.length = 0; SP.fx.mute(false); D.update(1 / 60); }
+    const x = S.p.x, y = S.p.y;
+    for (let i = 0; i < ab * 60; i++) { S.eb.length = 0; S.p.tx = 200; D.update(1 / 60); }
+    S.banner = null; SP.gfx.render(); SP.game.sys.hud(true); SP.game.setPaused(true); win.document.getElementById('overlay').style.display = 'none';
+    return 'wucht ' + ok + ' ab ' + ab + ' von ' + [x, y].map(Math.round) + ' nach ' + [S.p.x, S.p.y].map(Math.round);
+  }
   function run() {
     win = fr.contentWindow; SP = win.SP;
     let t;
-    try { t = 'OK ' + (m === 'riss' ? sheet(true) : m === 'flug' ? flight() : m === 'reihe' ? strip() : m === 'mess' ? measure() : m === 'bahn' ? track() : sheet(false)); } catch (e) { t = 'FEHLER ' + e.message + ' ' + (e.stack || ''); }
+    try { t = 'OK ' + (m === 'riss' ? sheet(true) : m === 'flug' ? flight() : m === 'reihe' ? strip() : m === 'mess' ? measure() : m === 'wucht' ? wucht() : m === 'strahl' ? strahlen() : m === 'bahn' ? track() : sheet(false)); } catch (e) { t = 'FEHLER ' + e.message + ' ' + (e.stack || ''); }
     document.title = 'SCHAU ' + t;
   }
   if (fr.contentWindow && fr.contentWindow.SP && fr.contentDocument.readyState === 'complete') run(); else fr.addEventListener('load', run);

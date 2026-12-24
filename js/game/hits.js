@@ -1,7 +1,7 @@
 /* Trefferflächen: ein Gegner ist ein Kreis (e.r) oder – Bosse – mehrere Kreise e.hits = [[dx, dy, r], …] relativ zu (e.x, e.y),
    die seine KI jedes Bild auf die sichtbaren Teile legt (setHits). Alle Trefferprüfungen laufen über near und ray.
    Glieder, die Schüsse durchlassen, an denen das Schiff aber hängen bleibt (Beine der Arachne), stehen nur in e.all = e.hits samt
-   ihren Kreisen; e.all prüft allein die Berührung mit dem Schiff (touches). */
+   ihren Kreisen; e.all prüft allein die Berührung mit dem Schiff (bodyHit in impact.js, touches). */
 (function () {
   'use strict';
   const SP = window.SP, sys = SP.game.sys;
