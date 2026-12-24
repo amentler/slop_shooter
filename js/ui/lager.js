@@ -26,7 +26,7 @@
     return (comb ? '' : H.rawWarn()) + '<div class="inv" data-drop="inv">' +
       keys.map(function (k) {
         const p = SP.parseKey(k), d = SP.MODULES[p.id], n = s.inv[k], free = SP.freeCount(k), only = comb && comb.k === k && n < 2, hint = comb ? only ? 'liegt auf' : R.hint(comb.k, k) : '';
-        return '<button class="tile' + (sel === 'w|' + k && selSlot < 0 ? ' sel' : '') + (free < n ? ' eq' : '') + (comb ? ' shop' + (only ? ' none' : hint ? ' mh' : '') : '') + '" style="--tint:' + esc(d.color) + ';--l:' + p.lvl + '" data-act="selW" data-arg="' + esc(k) + '" data-drag="w|' + esc(k) + '" data-drop="w|' + esc(k) + '" title="' + esc(d.name) + '">' +
+        return '<button class="tile' + (sel === 'w|' + k && selSlot < 0 ? ' sel' : '') + (free < n ? ' eq' : '') + (comb ? ' shop' + (only ? ' none mh' : hint ? ' mh' : '') : '') + '" style="--tint:' + esc(d.color) + ';--l:' + p.lvl + '" data-act="selW" data-arg="' + esc(k) + '" data-drag="w|' + esc(k) + '" data-drop="w|' + esc(k) + '" title="' + esc(d.name) + '">' +
           '<canvas class="wicon" data-k="' + esc(k) + '" width="96" height="96"></canvas><span class="t-lv' + (p.lvl > 1 ? '' : ' eins') + '">' + p.lvl + '</span>' + (n > 1 ? '<span class="t-n">×' + n + '</span>' : '') +
           '<span class="t-up">' + D.upBadge(p) + '</span>' + (free < n ? '<span class="t-eq" title="ausgerüstet">●</span>' : '') + R.neu(k) + H.traitTag(k) + tname(d.name) + (comb ? '<span class="t-price b-hint">' + hint + '</span>' : '') + '</button>';
       }).join('') +

@@ -147,6 +147,7 @@ Reihenfolge = Ladereihenfolge in `index.html`. Eine Datei darf **beim Laden** nu
 | `js/tests/<thema>.js` (U1) | Selbsttests eines Themas; melden sich an. | wie das Thema |
 | `js/main.js` | Start: Fehlerleiste, `load`, `init`, Grundparameter der Adresszeile. | Kern |
 | `css/werkstatt.css` | Stile der Werkstatt-Blätter und des Schießstands, nach `style.css` geladen. | Dock |
+| `css/kacheln.css` | Kacheln für Waffen, Geräte, Rezepte: fester Platz für jedes Zeichen. Geprüft in `js/tests/kacheln.js`. | Dock |
 | `css/style.css` | Alle übrigen Stile in nummerierten Abschnitten (1 Variablen, 2 Grundelemente, 3 Menü, 4 Panels, 5 Hangar, 6 Werkstatt, 7 Spiel/HUD, 8 Testgelände). | je Abschnitt (5.5) |
 | `tools/` | Prüfskripte, `tools/qm/`, `tools/balance/`. Gehört nicht zur gehosteten Seite. | Kern; `tools/balance`: Balancing |
 
