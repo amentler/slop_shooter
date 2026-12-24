@@ -28,6 +28,7 @@
   }
   G.AI.guard = function (e, dt, d) {
     const S = G.S, q = S.L.guard, t = WAY[q.way](e.w), k = 3, z = 1 / ((1 + k * dt) * (1 + k * dt));
+    sys.ansageWaechter(e, dt);
     if (e.t > 2) e.w += dt;
     e.gx = (e.gx + k * k * dt * (t[0] - e.x)) * z; e.gy = (e.gy + k * k * dt * (t[1] - e.y)) * z;   // gedämpfte Feder: kein Sprung
     e.x += e.gx * dt; e.y += e.gy * dt;

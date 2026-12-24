@@ -384,6 +384,7 @@ Daten: `js/data/levels-end.js`; Regeln: `js/game/umfeld-end.js`, `bosses-end.js`
 
 - Pilot 4 ist der Auftraggeber der Messung (`BALANCE.md` 17); gemessen über sechs Kampagnen, Ziel 2,5–3,5. Mission 10 liegt darüber, die meisten
   Niederlagen fallen in der Herzkammer. Bossdauer: Fenris 33–63 s, Kronos 33–80 s. Zeitraffer (pruefen.ps1): 364 s / 309 und 471 s / 264 Abschüsse.
+- **Ansagen der Bosse**: Die in den Tabellen 3.3 bis 3.6 genannten Zeiten sind Grundzeiten; gezeigt werden sie rund 35 bis 45 % kürzer (`GEGNER.md` 8.2).
 - **Dichte:** 90–125 Gegner je Minute je Etappe (Mission 6: rund 88), Verfolger zählen mit.
 - **Verfolger** (`renner`): Bahn 1,2 s vorher markiert, höchstens drei Bahnen, mindestens 90 auseinander; auf dem Weg nach oben feuern sie
   nicht, wenden im oberen Drittel und kämpfen wie ihr Typ. **Biss**: 1,8 s Ansage, dann Schaden bis zur gezeigten Höhe. **Takt**: Schlag alle
