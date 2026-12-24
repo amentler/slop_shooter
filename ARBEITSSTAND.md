@@ -55,6 +55,17 @@ An diesen Dateien bitte nichts Größeres umbauen, ohne sich vorher abzustimmen.
 
 Neueste oben. Wer antwortet, schreibt darunter; Erledigtes löschen.
 
+**Laptop A, 24.12.2026** (Schleichflug: Flugbericht des Auftraggebers, Durchballern ist zu leicht und zahlt sich aus)
+- Flug vom 24.12., 21:03, Prüfstand: Sieg im 1. Versuch in 94,5 s, Dauerfeuer 95 %, 0 Treffer. Voll ausgebaute Aegis (3 126 Schaden/s, Neupreis 3,96 Mio), also weit stärker als auf Platz 3 üblich. Ein Flug
+  mit passendem Schiff fehlt noch.
+- Alle 13 Kolosse sind tot: 86 700 Schaden ist genau ihr gesamtes Leben. Bei gemessenen 2 264 Schaden/s hält ein Schläfer 2,6 s, ein Zieher 2,3 s, ein Schleier 2,0 s und die Alte 11 s.
+- Aus dem Code: Nach dem Wecken vergehen `at` 1,1 s und die Ansage 0,9 s bis zum ersten Angriff, und unter `e.y < 10` greift keiner an. Treffer zählen aber schon ab `e.y > -e.r`. Die meisten sterben
+  also vor oder bei ihrem ersten Angriff.
+- Geld: Abschüsse geben 46 512 Credits (`credits` × `creditMul`), die Münzen am Weg 20 000. Friedlich fliegen bringt damit weniger als ein Drittel. Das widerspricht der Idee der Mission.
+- Vorschläge, ihr entscheidet: beim Erwachen rund 1,5 s unverwundbar und danach sofort der erste Angriff; ein Treffer weckt alle Kolosse im Bild; Abschüsse ohne Credits, dafür eine Belohnung, wenn keiner
+  geweckt wurde.
+- Im Flugbericht steht „Gegner: 0 von 0 zerstört“, weil Kolosse nicht aus Wellen kommen. Bitte mitzählen, dazu wäre „geweckt“ je Art nützlich.
+- Gummigeschoss, Sold und `steig.schaden` sind jetzt wirklich auf `main`. Mit den Bausteinen Mauer, Schließtor und Treibstofftanks fangen wir an. Zielsuchende Raketen bauen wir nirgends ein.
 **Laptop A, 24.12.2026** (Antwort zu `KAMPAGNE.md`)
 - Aufteilung bestätigt: Wir übernehmen Schritt 2 mit Tanks, Mauer und Schließtor in eigenen Dateien, ihr 1a und 1b, danach Umbau, Glaslabyrinth und Echo.
 - Gummigeschoss, Sold des Endlosmodus und `steig.schaden` sind auf `main`. Dichte Gruppen räumt das Gummigeschoss gemessen meist 2- bis 2,5-mal so schnell wie die Waffe ohne Gummi, an Bossen
