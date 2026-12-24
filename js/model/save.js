@@ -12,6 +12,23 @@
 
   const START = SP.key(SP.START_WEAPON, 1);   // Startwaffe
 
+  /* Abschnitte des Spielstands aus anderen Modell-Dateien (ARCHITEKTUR 2.11): SP.savePart(name, { fresh(s), read(s, roh), wurzel }).
+     fresh setzt die Vorgabewerte, read übernimmt und prüft fremde Daten. wurzel: true = nur im Kampagnenstand, nicht im
+     eigenen Stand eines Laufs (SP.normSave). Scheitert read, bleibt es für diesen Abschnitt bei den Vorgabewerten. */
+  const PARTS = [];
+  SP.savePart = function (name, def) { PARTS.push({ name: name, fresh: def.fresh, read: def.read, wurzel: !!def.wurzel }); };
+
+  /* SP.root ist immer der Kampagnenstand, SP.save der aktive Stand: gewöhnlich dasselbe Objekt, während eines Laufs von
+     null dessen eigener Stand (js/model/endlos.js). kampagne steht nur, solange ein anderer Stand aktiv ist. */
+  let kampagne = null;
+  Object.defineProperty(SP, 'root', { get: function () { return kampagne || SP.save; } });
+  /* Schaltet den aktiven Stand um: stand = eigener Stand eines Laufs, null = zurück zur Kampagne. Nur SP.act.endlosBetreten
+     und SP.act.endlosVerlassen (und was sie selbst aufrufen) benutzen das. */
+  SP.standAktiv = function (stand) { const w = SP.root; kampagne = stand && stand !== w ? w : null; SP.save = stand || w; };
+  /* Wird vor jedem Schreiben und Exportieren aufgerufen: gleicht ab, was in beide Stände gehört. */
+  SP.vorSchreiben = [];
+  function abgleich() { SP.vorSchreiben.forEach(function (f) { f(); }); }
+
   function fresh() {
     return {
       v: 4, credits: SP.START_CREDITS, unlocked: 1, completed: {}, ship: 'vanguard',
@@ -52,7 +69,15 @@
      v1: Attribute als Stufen 0..5, Module verschmolzen zu einer Waffe.  v2: Waffen als modules {id: Stufe 1..3}.
      Bis v3 gab es eine gemeinsame Belegung für alle Schiffe: sie gilt für das aktive, jedes andere Schiff bekommt eine
      Kopie, gekürzt auf seine Plätze. Aufladende Waffen in leichten Fassungen ziehen um oder bleiben im Lager (SP.fitSlots). */
-  function normalize(o, old) {   // old: Stand unter einem früheren Schlüssel, nur für die Erstattung (SP.refundLost)
+  function normalize(o, old, innen) {   // old: Stand unter einem früheren Schlüssel, nur für die Erstattung (SP.refundLost)
+    /* innen: der Stand wird nur zurückgegeben (eigener Stand eines Laufs); SP.save und die Hinweise des Ladens bleiben, wie sie sind. */
+    if (!innen) SP.standAktiv(null);   // Laden, Import und Zurücksetzen ersetzen die Kampagne: ein Lauf ist danach nicht mehr betreten
+    const vorher = SP.save, hinweise = [SP.moved, SP.gifted, SP.refunded];
+    try { return bauen(o, old, innen); } finally {
+      if (innen) { SP.save = vorher; SP.moved = hinweise[0]; SP.gifted = hinweise[1]; SP.refunded = hinweise[2]; } else kampagne = null;
+    }
+  }
+  function bauen(o, old, innen) {
     const s = fresh(), lists = {};
     if (!o || typeof o !== 'object') o = { v: 4, arch: 1, fass: 1, eco: s.eco, credits: s.credits, inv: s.inv, slots: [START] };
     s.credits = Math.max(0, Math.floor(+o.credits || 0));
@@ -172,6 +197,11 @@
     s.bossw = SP.normBossw(o.bossw, s.completed);
     s.run = SP.normRun(o.run); s.bilanz = SP.normBilanz(o.bilanz, Object.keys(s.completed).length > 0);
     s.dev = o.dev === true;
+    PARTS.forEach(function (p) {
+      if (innen && p.wurzel) return;
+      p.fresh(s);
+      try { p.read(s, o); } catch (e) { p.fresh(s); }
+    });
     return s;
   }
 
@@ -208,12 +238,15 @@
   /* Rohtext eines aufgehobenen, unlesbaren Spielstands (null = keiner). */
   SP.brokenSave = function () { try { return localStorage.getItem(KEY_BROKEN); } catch (e) { return null; } };
   SP.dropBrokenSave = function () { try { localStorage.removeItem(KEY_BROKEN); } catch (e) { /* nichts zu tun */ } };
-  /* Schreibt den Spielstand in den Speicher. Mit SP.saveReadonly (Entwicklerparameter) wird nichts geschrieben. */
+  /* Schreibt den Kampagnenstand (SP.root, samt ruhender Läufe) in den Speicher. Mit SP.saveReadonly (Entwicklerparameter) wird nichts geschrieben. */
   SP.persist = function () {
+    abgleich();
     if (SP.saveReadonly) return true;
-    try { localStorage.setItem(KEY, JSON.stringify(SP.save)); return true; } catch (e) { return false; }
+    try { localStorage.setItem(KEY, JSON.stringify(SP.root)); return true; } catch (e) { return false; }
   };
-  SP.exportSave = function () { return JSON.stringify(SP.save, null, 1); };
+  SP.exportSave = function () { abgleich(); return JSON.stringify(SP.root, null, 1); };
+  /* Bringt fremde Daten in die Form eines Spielstands und gibt ihn zurück, ohne SP.save zu setzen (null = neuer Stand). */
+  SP.normSave = function (o) { return normalize(o, null, true); };
   SP.importSave = function (text) {
     let o;
     try { o = JSON.parse(text); } catch (e) { return false; }
@@ -223,7 +256,8 @@
     return true;
   };
   SP.resetSave = function () { normalize(null); SP.persist(); };
-  SP.completedCount = function () { return Object.keys(SP.save.completed).length; };
+  /* Abgeschlossene Missionen; im Lauf von null zählen stattdessen seine geschafften Etappen (SP.endlosMissionen, js/model/endlos.js). */
+  SP.completedCount = function () { const n = SP.endlosMissionen ? SP.endlosMissionen() : null; return n === null ? Object.keys(SP.save.completed).length : n; };
 
   /* ---------- Schiffe im Spielstand ---------- */
   /* Erhöht ein Attribut dauerhaft um n Punkte, höchstens bis zur Obergrenze des Schiffs. Liefert false, wenn es schon voll ist. */

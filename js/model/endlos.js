@@ -1,0 +1,323 @@
+/* Laufstand des Endlosmodus (ENDLOS.md 1, 5, 6): Lauf beginnen, betreten, Etappe buchen, unterbrechen, beenden – für beide
+   Arten ('schiff' = mit dem Schiff der Kampagne, 'neu' = von null), ohne Oberfläche und ohne Etappenplan.
+   Spielstand root.endlos = { v: 1,
+     best: { schiff, neu: { et: weiteste geschaffte Etappe, gef: höchste geschaffte Gefahr (beides Höchstwerte über alle Läufe),
+                            pkt, t, schiff, slots: Punkte, Flugzeit, Schiff und Waffen des bisher besten Laufs, n: Zahl der Läufe } },
+     meil: { schiff, neu: höchster schon bezahlter Meilenstein },
+     lauf: { schiff, neu: null = kein offener Lauf, sonst
+       { id, seed, c: abgeschlossene Missionen beim Start, nr: nächste Etappe, wahl: gewählte Karte 0 | 1 | null,
+         weg: letzte Einträge des Etappenplans (höchstens ZAHLEN.wegMax; den Inhalt bestimmt der Generator),
+         kapsel: Rettungskapseln, paid: aus der laufenden Etappe schon gutgeschriebene Münzen,
+         zu: true = beendet, das Andenken ist noch offen (nur neu),
+         sum: { cr, kills, pkt, t, bosse, funde, et: geschaffte Etappen, gef: höchste geschaffte Gefahr, sold },
+         stand: nur neu – ein vollständiger eigener Spielstand (Laufkasse, Schiffe, Lager, Händler) } } }
+   SP.root ist immer die Kampagne, SP.save der aktive Stand (js/model/save.js). Während eines Laufs von null schreiben nur
+   vier Vorgänge in die Kampagne, alle hier: Rezept gelernt und Einstellungen (abgleich, vor jedem Speichern), Etappe gebucht
+   (Sold, Bestwert, Meilenstein), Andenken übernommen. Geld oder Besitz fließt nie von der Kampagne in den Lauf. */
+(function () {
+  'use strict';
+  const SP = window.SP, has = SP.has, A = SP.act;
+
+  /* Zahlen des Laufstands (ENDLOS.md 1 und 5). Gehören nach SP.ENDLOS (js/data/endlos.js), sobald es die Datei gibt. */
+  const Z = SP.ENDLOS_LAUF = {
+    arten: ['schiff', 'neu'],
+    ab: 3,                              // freigeschaltet ab so vielen abgeschlossenen Missionen
+    startkasse: 5000,                   // Laufkasse von null
+    kapsel: 1,                          // Rettungskapseln zu Beginn und höchstens
+    w: { start: 20000, mal: 1.65, bis: 10 },   // W(G) = start × mal^(G − 1), wächst ab G = bis nicht weiter
+    sold: 0.06, soldMax: 25,            // Sold je geschaffter Etappe von null als Anteil von W(C); höchstens so viele Etappen je Lauf
+    meil: [5, 10, 15, 20, 25, 30],      // Meilensteine: geschaffte Etappen, je Art einmalig
+    meilW: 0.5, meilAlle: 0.75,         // Prämie eines Meilensteins als Anteil von W(C); sind alle Rezepte bekannt, der höhere
+    andenkenAb: 5,                      // Andenken ab so vielen geschafften Etappen
+    jeMission: 2,                       // von null: so viele geschaffte Etappen zählen wie eine abgeschlossene Mission
+    wegMax: 8,
+    einstellungen: ['dev', 'hilfe', 'shake', 'vibe', 'bloom', 'grafik', 'hand', 'balken', 'volFx', 'volMu']   // gelten in beiden Ständen
+  };
+  const KEY_LAUF = SP.META.saveKey + SP.META.brokenSuffix + '-lauf';   // hier wird ein beschädigter Lauf aufgehoben
+  const SEED_MAX = 2147483648;
+
+  function int(v, max) { v = Math.floor(+v); return v >= 0 ? Math.min(max === undefined ? 1e9 : max, v) : 0; }
+  function zahl(v, max) { v = +v; return v >= 0 && isFinite(v) ? Math.min(max === undefined ? 1e9 : max, v) : 0; }
+  function rund(n) { return Math.round(n / SP.COINS.round) * SP.COINS.round; }
+  function E() { return SP.root.endlos; }
+  function lauf(art) { const e = E(); return e && has(e.lauf, art) ? e.lauf[art] : null; }
+  function missionen() { return Object.keys(SP.root.completed).length; }
+  function gutschrift(stand, n) { stand.credits = Math.min(SP.ECO.cap, stand.credits + Math.max(0, Math.floor(n))); }
+  function frischBest() { return { et: 0, gef: 0, pkt: 0, t: 0, n: 0, schiff: '', slots: [] }; }
+  function frischSum() { return { cr: 0, kills: 0, pkt: 0, t: 0, bosse: 0, funde: 0, et: 0, gef: 0, sold: 0 }; }
+  /* Rezeptwissen gilt in beide Richtungen: was einer der beiden Stände kennt, kennen danach beide. */
+  function rezepte(a, b) {
+    Object.keys(a.recipes).forEach(function (id) { if (a.recipes[id]) b.recipes[id] = 1; });
+    Object.keys(b.recipes).forEach(function (id) { if (b.recipes[id]) a.recipes[id] = 1; });
+  }
+
+  /* ---------- Welcher Lauf ist betreten? ---------- */
+  let ein = null;   // { art, id, wurzel }: gilt nur, solange Kampagnenstand, Lauf und aktiver Stand noch dieselben sind
+  function aktiv() {
+    if (!ein || ein.wurzel !== SP.root) return null;
+    const l = lauf(ein.art);
+    if (!l || l.zu || l.id !== ein.id) return null;
+    return (ein.art === 'neu' ? SP.save === l.stand : SP.save === SP.root) ? ein.art : null;
+  }
+  /* Vor jedem Speichern: Im Lauf von null gehen Einstellungen und gelernte Rezepte auch in die Kampagne. */
+  function abgleich() {
+    if (aktiv() !== 'neu') return;
+    const w = SP.root, s = SP.save;
+    Z.einstellungen.forEach(function (k) { w[k] = s[k]; });
+    rezepte(w, s);
+  }
+  SP.vorSchreiben.push(abgleich);
+  function verlassen() {
+    abgleich();
+    const l = lauf('neu');
+    if (l && SP.save === l.stand) SP.standAktiv(null);
+    ein = null;
+  }
+  function betreten(art) {
+    verlassen();
+    const l = lauf(art), w = SP.root;
+    if (art === 'neu') {
+      Z.einstellungen.forEach(function (k) { l.stand[k] = w[k]; });
+      rezepte(w, l.stand);
+      SP.standAktiv(l.stand);
+    }
+    ein = { art: art, id: l.id, wurzel: w };
+  }
+
+  /* ---------- Lesen ---------- */
+  /* W(G): Einnahme eines Siegs im Maß der Missionen (WIRTSCHAFT.md 1.1) */
+  SP.endlosW = function (g) { return rund(Z.w.start * Math.pow(Z.w.mal, Math.min(Z.w.bis, Math.max(1, +g || 1)) - 1)); };
+  /* Sold je geschaffter Etappe von null und Prämie eines Meilensteins (alle = alle Rezepte sind bekannt), für C abgeschlossene Missionen */
+  SP.endlosSold = function (c) { return rund(Z.sold * SP.endlosW(c)); };
+  SP.endlosMeilPraemie = function (c, alle) { return rund((alle ? Z.meilAlle : Z.meilW) * SP.endlosW(c)); };
+  /* Ist der Modus freigeschaltet? */
+  SP.endlosFrei = function () { return missionen() >= Z.ab; };
+  /* Betretener Lauf: 'schiff' | 'neu' | null */
+  SP.endlosAktiv = aktiv;
+  /* Laufstand der Art (null = kein offener Lauf) und Bestwerte: nur lesen; geändert wird über SP.act.endlos… */
+  SP.endlosLauf = function (art) { return lauf(art); };
+  SP.endlosBest = function (art) { const e = E(); return e && has(e.best, art) ? e.best[art] : null; };
+  /* Offene Läufe als [{ art, nr, zu }] (Hauptmenü, Hinweis vor dem Import) */
+  SP.endlosOffen = function () { return Z.arten.filter(lauf).map(function (art) { const l = lauf(art); return { art: art, nr: l.nr, zu: l.zu }; }); };
+  /* Nächster noch nicht bezahlter Meilenstein der Art, null = alle bezahlt */
+  SP.endlosMeilNaechster = function (art) { const m = E().meil[art], r = Z.meil.filter(function (x) { return x > m; }); return r.length ? r[0] : null; };
+  /* Im betretenen Lauf von null zählen seine geschafften Etappen statt abgeschlossener Missionen (SP.completedCount); sonst null. */
+  SP.endlosMissionen = function () { return aktiv() === 'neu' ? Math.floor(lauf('neu').sum.et / Z.jeMission) : null; };
+  /* Waffen, die als Andenken in die Kampagne dürfen: [{ key: Exemplar im Lager des Laufs, als: so kommt es an }]. Die Stufe
+     ist auf die höchste Drop-Stufe von Mission C + 1 begrenzt, eingebaute Upgrades kommen mit. Leer vor ZAHLEN.andenkenAb Etappen. */
+  SP.endlosAndenken = function () {
+    const l = lauf('neu');
+    if (!l || l.sum.et < Z.andenkenAb) return [];
+    const cap = SP.dropMaxLvl(l.c + 1), inv = l.stand.inv;
+    return Object.keys(inv).filter(function (k) { return inv[k] > 0 && SP.parseKey(k); }).map(function (k) {
+      const p = SP.parseKey(k);
+      return { key: k, als: SP.key(p.id, Math.min(cap, p.lvl), p.rate, p.crit, p.soll) };
+    });
+  };
+  /* Rohtext eines aufgehobenen, beschädigten Laufs (null = keiner) */
+  SP.endlosDefekt = function () { try { return localStorage.getItem(KEY_LAUF); } catch (e) { return null; } };
+
+  /* ---------- Abschnitt des Spielstands ---------- */
+  function aufheben(roh) {
+    if (SP.saveReadonly) return;
+    try { localStorage.setItem(KEY_LAUF, JSON.stringify(roh)); } catch (e) { /* Speicher voll oder gesperrt */ }
+  }
+  function liesBest(b) {
+    const out = frischBest();
+    out.et = int(b.et, 99999); out.gef = zahl(b.gef, 999); out.pkt = int(b.pkt); out.t = zahl(b.t); out.n = int(b.n);
+    out.schiff = typeof b.schiff === 'string' && has(SP.SHIPS, b.schiff) ? b.schiff : '';
+    if (Array.isArray(b.slots)) out.slots = b.slots.slice(0, SP.CO_SLOT + 1).map(function (k) { const p = typeof k === 'string' ? SP.parseKey(SP.migrateKey(k)) : null; return p ? SP.keyOf(p) : null; });
+    return out;
+  }
+  /* Lauf aus fremden Daten; null = beschädigt. Der eigene Stand wird umgerechnet wie der Hauptstand (unbekannte Waffen, Schiffe). */
+  function liesLauf(art, r) {
+    if (!r || typeof r !== 'object' || Array.isArray(r)) return null;
+    if (typeof r.id !== 'string' || !r.id || r.id.length > 40) return null;
+    if (!(Math.floor(+r.seed) >= 0) || !(Math.floor(+r.nr) >= 1)) return null;
+    if (art === 'neu' && (!r.stand || typeof r.stand !== 'object' || Array.isArray(r.stand) || [1, 2, 3, 4].indexOf(r.stand.v) < 0)) return null;
+    const u = r.sum && typeof r.sum === 'object' ? r.sum : {}, nr = int(r.nr, 99999);
+    const l = {
+      id: r.id, seed: int(r.seed, SEED_MAX - 1), c: Math.min(SP.LEVELS.length, Math.max(Z.ab, int(r.c))), nr: nr,
+      wahl: r.wahl === 0 || r.wahl === 1 ? r.wahl : null, weg: [], kapsel: int(r.kapsel, Z.kapsel), paid: int(r.paid), zu: art === 'neu' && r.zu === true,
+      sum: { cr: int(u.cr), kills: int(u.kills), pkt: int(u.pkt), t: zahl(u.t), bosse: int(u.bosse), funde: int(u.funde), et: int(u.et, nr - 1), gef: zahl(u.gef, 999), sold: int(u.sold) }
+    };
+    if (Array.isArray(r.weg)) r.weg.slice(-Z.wegMax).forEach(function (x) { const t = JSON.stringify(x); if (x !== null && t !== undefined && t.length <= 2000) l.weg.push(JSON.parse(t)); });
+    if (art === 'neu') l.stand = SP.normSave(r.stand);
+    return l;
+  }
+  SP.savePart('endlos', {
+    wurzel: true,
+    fresh: function (s) { s.endlos = { v: 1, best: { schiff: frischBest(), neu: frischBest() }, meil: { schiff: 0, neu: 0 }, lauf: { schiff: null, neu: null } }; },
+    /* Fehlt der Abschnitt (alter Stand), bleibt es bei den Vorgabewerten. Ein beschädigter Lauf entfällt allein: Sein Rohtext
+       wird aufgehoben, Bestwerte, der andere Lauf und die Kampagne bleiben. */
+    read: function (s, o) {
+      const r = o.endlos, e = s.endlos, defekt = {};
+      if (r === undefined || r === null) return;
+      if (typeof r !== 'object' || Array.isArray(r)) { aufheben({ endlos: r }); return; }
+      const laeufe = r.lauf === undefined || r.lauf === null ? {} : r.lauf;
+      if (typeof laeufe !== 'object' || Array.isArray(laeufe)) defekt.lauf = laeufe;
+      Z.arten.forEach(function (art) {
+        const b = r.best && r.best[art], m = int(r.meil && r.meil[art]), roh = has(defekt, 'lauf') ? null : laeufe[art];
+        if (b && typeof b === 'object') e.best[art] = liesBest(b);
+        e.meil[art] = Z.meil.filter(function (x) { return x <= m; }).pop() || 0;
+        if (roh === undefined || roh === null) return;
+        let l = null;
+        try { l = liesLauf(art, roh); } catch (err) { l = null; }
+        if (!l) { defekt[art] = roh; return; }
+        e.lauf[art] = l;
+        if (l.stand) rezepte(s, l.stand);
+      });
+      if (Object.keys(defekt).length) aufheben(defekt);
+    }
+  });
+
+  /* ---------- Handlungen ----------
+     why: 'none'     – diese Art oder diesen Lauf gibt es nicht      'locked'   – der Modus ist noch nicht freigeschaltet
+          'einsatz'  – ein Kampagnen-Einsatz steht zwischen zwei Etappen: erst beenden (nur schiff)
+          'offen'    – es gibt schon einen offenen Lauf dieser Art   'andenken' – ein beendeter Lauf wartet auf sein Andenken
+          'aus'      – kein Lauf betreten                            'nr'       – id oder nr passen nicht zum Laufstand (schon gebucht) */
+  function done(extra) { const r = extra || {}; r.ok = true; SP.commit(); return r; }
+  function no(why) { return { ok: false, why: why }; }
+  /* Passt die Meldung aus dem Flug zum betretenen Lauf? Liefert den Grund oder ''. */
+  function passt(r) {
+    const a = aktiv();
+    if (!a) return 'aus';
+    const l = lauf(a);
+    return r && r.id === l.id && r.nr === l.nr ? '' : 'nr';
+  }
+  /* Lauf beenden: Auswertung { art, id, et, gef, sum, best, andenken, meil: nächster Meilenstein oder null }. Der Ertrag ist
+     längst gebucht; von null bleibt der Lauf ab ZAHLEN.andenkenAb Etappen stehen (zu), bis das Andenken gewählt ist. */
+  function beenden(art) {
+    const l = lauf(art), e = E(), u = l.sum;
+    if (aktiv() === art || (art === 'neu' && SP.save === l.stand)) verlassen();
+    const aus = { art: art, id: l.id, et: u.et, gef: u.gef, sum: Object.assign({}, u), best: Object.assign({}, e.best[art]), andenken: false, meil: SP.endlosMeilNaechster(art) };
+    if (art === 'neu' && u.et >= Z.andenkenAb) { l.zu = true; l.wahl = null; l.paid = 0; aus.andenken = true; }
+    else e.lauf[art] = null;
+    return aus;
+  }
+
+  /* Beginnt einen Lauf der Art und betritt ihn; Etappe 1 folgt sofort. opt.ersetzen: ein offener Lauf derselben Art wird
+     vorher ausgewertet (vorher = seine Auswertung); wartet er danach auf sein Andenken, scheitert der Start mit 'andenken'. */
+  A.endlosStart = function (art, opt) {
+    if (Z.arten.indexOf(art) < 0) return no('none');
+    if (!SP.endlosFrei()) return no('locked');
+    if (art === 'schiff' && SP.root.run.live) return no('einsatz');
+    const alt = lauf(art);
+    let vorher = null;
+    if (alt && alt.zu) return no('andenken');
+    if (alt) {
+      if (!(opt && opt.ersetzen)) return no('offen');
+      vorher = beenden(art);
+      if (lauf(art)) { SP.commit(); return { ok: false, why: 'andenken', vorher: vorher }; }
+    }
+    verlassen();
+    const e = E(), seed = Math.floor(SP.rng() * SEED_MAX), b = e.best[art];
+    b.n++;
+    const l = e.lauf[art] = { id: art + '-' + b.n + '-' + seed.toString(36), seed: seed, c: Math.min(SP.LEVELS.length, missionen()), nr: 1, wahl: null, weg: [], kapsel: Z.kapsel, paid: 0, zu: false, sum: frischSum() };
+    if (art === 'neu') { l.stand = SP.normSave(null); l.stand.credits = Z.startkasse; }
+    betreten(art);
+    return done({ art: art, id: l.id, nr: l.nr, vorher: vorher });
+  };
+  /* Betritt den offenen Lauf der Art (Fortsetzen): Ab jetzt ist bei 'neu' sein eigener Stand der aktive. */
+  A.endlosBetreten = function (art) {
+    const l = Z.arten.indexOf(art) < 0 ? null : lauf(art);
+    if (!l || l.zu) return no('none');
+    if (art === 'schiff' && SP.root.run.live) return no('einsatz');
+    betreten(art);
+    return done({ art: art, id: l.id, nr: l.nr });
+  };
+  /* Unterbrechen: zurück zur Kampagne, der Lauf ruht. Ohne betretenen Lauf geschieht nichts. */
+  A.endlosVerlassen = function () { verlassen(); return done(); };
+  /* Karte für die nächste Etappe wählen (0 | 1); bleibt über Neuladen erhalten. */
+  A.endlosWahl = function (k) {
+    const a = aktiv();
+    if (!a) return no('aus');
+    if (k !== 0 && k !== 1) return no('none');
+    lauf(a).wahl = k;
+    return done({ wahl: k });
+  };
+  /* Münzen aus dem laufenden Flug sichern (alle 5 s, Abbruch, Schließen der Seite). r = { id, nr, cr: in diesem Flug bisher
+     eingesammelt }. Gutgeschrieben wird nur, was über das aus dieser Etappe schon Gutgeschriebene hinausgeht. */
+  A.endlosBank = function (r) {
+    const why = passt(r);
+    if (why) return no(why);
+    const l = lauf(aktiv()), cr = int(r.cr), plus = Math.max(0, cr - l.paid);
+    if (!plus) return { ok: true, total: 0 };
+    gutschrift(SP.save, plus); l.paid = cr; l.sum.cr += plus;
+    return done({ total: plus });
+  };
+  /* Etappe geschafft. r = { id, nr, cr: in diesem Flug eingesammelte Münzen, praemie: Abschluss und Etappenprämie,
+       gef: Gefahr der Etappe, kills, pkt, t, funde, boss: ein Boss ist besiegt, kapsel: die Beute füllt die Kapsel, weg: Eintrag des Plans }.
+     Bucht nur, wenn id und nr zum Laufstand passen, und erhöht nr im selben Schritt: Eine Etappe zählt nie doppelt.
+     Meldet { art, et: geschaffte Etappe, nr: nächste, kasse: der Kasse des Laufs gutgeschrieben, sold, meil: [{ m, rezept, cr }],
+       best: neuer Bestwert, vorher: { et, gef } davor, kapsel }. */
+  A.endlosEtappe = function (r) {
+    const why = passt(r);
+    if (why) return no(why);
+    abgleich();
+    const a = aktiv(), l = lauf(a), e = E(), w = SP.root, s = SP.save, u = l.sum, et = l.nr;
+    const out = { art: a, et: et, nr: et + 1, kasse: Math.max(0, int(r.cr) - l.paid) + int(r.praemie), sold: 0, meil: [], best: false, vorher: { et: e.best[a].et, gef: e.best[a].gef } };
+    gutschrift(s, out.kasse);
+    u.cr += out.kasse; u.kills += int(r.kills); u.pkt += int(r.pkt); u.t += zahl(r.t); u.funde += int(r.funde); u.et++; u.gef = Math.max(u.gef, zahl(r.gef, 999));
+    if (r.boss) u.bosse++;
+    if (r.boss || r.kapsel) l.kapsel = Z.kapsel;
+    if (r.weg !== undefined && r.weg !== null) { l.weg.push(r.weg); l.weg = l.weg.slice(-Z.wegMax); }
+    l.nr = out.nr; l.paid = 0; l.wahl = null;
+    /* Sold: was die Kampagne von einer Etappe von null hat */
+    if (a === 'neu' && u.et <= Z.soldMax) { out.sold = SP.endlosSold(l.c); gutschrift(w, out.sold); u.sold += out.sold; }
+    /* Meilensteine: ein unbekanntes Rezept und eine Prämie für die Kampagne; auch übersprungene, sobald die Etappe darüber geschafft ist */
+    Z.meil.forEach(function (m) {
+      if (m <= e.meil[a] || et < m) return;
+      const pool = SP.recipeList().filter(function (id) { return !w.recipes[id] && !SP.nurBeute(id); }), rid = pool.length ? pool[(l.seed + m) % pool.length] : null;
+      const cr = SP.endlosMeilPraemie(l.c, !rid);
+      if (rid) w.recipes[rid] = s.recipes[rid] = 1;
+      gutschrift(w, cr); e.meil[a] = m;
+      out.meil.push({ m: m, rezept: rid, cr: cr });
+    });
+    /* Bestwert: schiff zählt die Gefahr, dann die Etappe; neu die Etappe, dann die Punkte */
+    const b = e.best[a];
+    if (a === 'schiff' ? u.gef > b.gef || (u.gef === b.gef && et > b.et) : et > b.et || (et === b.et && u.pkt > b.pkt)) {
+      b.pkt = u.pkt; b.t = u.t; b.schiff = s.ship; b.slots = s.slots.slice(); out.best = true;
+    }
+    b.et = Math.max(b.et, et); b.gef = Math.max(b.gef, u.gef);
+    SP.rollOffer();   // nach jeder Etappe bietet der Händler andere Rezepte an
+    out.kapsel = l.kapsel;
+    return done(out);
+  };
+  /* Schiff zerstört. r = { id, nr, cr, kills, pkt, t } dieses Flugs. Mit Rettungskapsel: Kapsel verbraucht, dieselbe Etappe
+     steht wieder an und ihre Münzen zählen noch einmal voll ({ kapsel: true }). Ohne: Der Lauf endet ({ kapsel: false, ende: Auswertung }). */
+  A.endlosNiederlage = function (r) {
+    const why = passt(r);
+    if (why) return no(why);
+    const a = aktiv(), l = lauf(a), u = l.sum, plus = Math.max(0, int(r.cr) - l.paid);
+    gutschrift(SP.save, plus);
+    u.cr += plus; u.kills += int(r.kills); u.pkt += int(r.pkt); u.t += zahl(r.t);
+    l.paid = 0;
+    if (l.kapsel > 0) { l.kapsel--; return done({ kapsel: true, nr: l.nr, total: plus }); }
+    return done({ kapsel: false, total: plus, ende: beenden(a) });
+  };
+  /* „Lauf beenden": art = Art, ohne Angabe der betretene Lauf. Meldet die Auswertung (siehe beenden). */
+  A.endlosEnde = function (art) {
+    if (art === undefined || art === null) art = aktiv();
+    const l = Z.arten.indexOf(art) < 0 ? null : lauf(art);
+    if (!l || l.zu) return no('none');
+    return done(beenden(art));
+  };
+  /* Andenken aus dem beendeten Lauf von null in die Kampagne nehmen (key aus SP.endlosAndenken) oder mit key = null darauf
+     verzichten. Danach ist der Lauf fort. */
+  A.endlosAndenken = function (key) {
+    const l = lauf('neu');
+    if (!l || !l.zu) return no('none');
+    if (key === undefined || key === null) { E().lauf.neu = null; return done({ key: null }); }
+    const x = SP.endlosAndenken().filter(function (y) { return y.key === key; })[0];
+    if (!x) return no('none');
+    if (SP.save !== SP.root) return no('aus');
+    const p = SP.parseKey(x.als), k = SP.invAdd(p.id, p.lvl, 1, p.rate, p.crit, p.soll), sig = SP.signaturVon(p.id);
+    SP.markNew(k);
+    if (sig) SP.bossMerken(sig, 2);
+    E().lauf.neu = null;
+    return done({ key: k });
+  };
+  /* Aufgehobenen, beschädigten Lauf verwerfen */
+  A.endlosDefektWeg = function () { try { localStorage.removeItem(KEY_LAUF); } catch (e) { /* nichts zu tun */ } SP.emit('save'); return { ok: true }; };
+})();
