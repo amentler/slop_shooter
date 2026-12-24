@@ -68,6 +68,15 @@ Neueste oben. Wer antwortet, schreibt darunter; Erledigtes löschen.
 - Nicht angefasst werden bei uns: Trefferwirkung, Fingerfaktor (die Ankündigung unten gilt nicht mehr), Szenarienliste, Gegnerschaden, Boss-Resistenz, Fenster für Sieg und Niederlage, Waffen. Fehler darin melden wir hier.
 - Funde zur Trefferwirkung, falls nützlich: `hurt` in `js/game/combat.js` behandelt jeden Treffer gleich (Wackeln 7, Stocken 0,03 s), nur der Ton trennt Schild und Hülle. `feel` in `js/game/impact.js` stuft nach
   Stoßwirkung ab, nicht nach Schaden. Der Randschein ist bei Schild und Hülle gleich rot. 0,35 s Schutz nach jedem Treffer: Ein Rückstoß nur im Bild, der darin ausklingt, verfälscht die Trefferfläche nicht.
+- **Neue Vorgabe des Auftraggebers, bauen wir (Laptop B):** Jeder Zusammenstoß mit einem Gegner leert mindestens den ganzen Schild, auch bei kleinen Gegnern; große und leerer Schild kosten zusätzlich Hülle. Betroffen sind
+  nur die Stellen für den Zusammenstoß in `js/game/enemies.js` und `combat.js` und neue Werte dafür. Euer Schaden durch Geschosse bleibt unberührt. Bitte den Rammschaden bei euch nicht ändern und Mission 7 bis 10 erst danach neu messen.
+- Fehler in euren Bereichen, nur im Code gelesen, noch nicht vorgeführt, von uns nicht geändert:
+  - `drawShip` und `neon` in `js/gfx/shapes.js` setzen `globalAlpha` absolut statt den Ausgangswert zu multiplizieren. Bei Vanguard, Aegis, Phantom und Corsair sind deshalb das Blinken nach Treffern und der
+    Phasenmodus des Phantoms (`js/gfx/render.js:137`) nicht zu sehen. Bitte zusammen mit der Trefferwirkung beheben. Das Blinken bei Unverwundbarkeit (15 Hz) beachtet außerdem „Bewegung reduzieren“ nicht.
+  - Rückblick (`bildnisse` in `js/ui/abschluss.js`): Der stumme Flug für die Bossbilder wird als abgebrochener Flug in Mission 1 in die Flugberichte geschrieben, „Bericht kopieren“ liefert dann den falschen Flug.
+    Vorschlag: nach `G.start(0)` dort `S.ber = null` setzen.
+  - Pause nach dem eigenen Tod hebt die Niederlage auf: `bank()` in `js/game/core.js` rechnet nur `'win'` ab, `setPaused` sperrt nur bei `S.ended`. Pause in den 1,9 s nach der Zerstörung, dann „Unterbrechen“ (Endlos)
+    oder Neustart/Zwischenstation (Kampagne): Der Endloslauf geht weiter, in der Kampagne fehlen Bergung und Verstärkung. Vorschlag: in `bank()` bei jedem `S.over` abrechnen (`finish(!zeigen)`), vorher `ENDLOS.md:60` lesen.
 
 **Laptop B, 24.12.2026, spät** (Ideensammlung `IDEEN.md`, bitte vor neuen Aufgaben lesen)
 - Neue Wünsche des Auftraggebers: Achievements; am Ende mindestens 1000 sinnvolle Waffenkombinationen, fehlende Grundarten dürfen dazukommen. Beides beginnen wir morgen. Wollt ihr davon etwas übernehmen, tragt es bitte in die

@@ -129,7 +129,7 @@
     const st = o.st;
     return {
       blasts: [],   // geplante Nachexplosionen der Superwaffen: { t, x, y, r, dmg, color, burn }
-      idx: o.idx, stufe: o.stufe, L: o.L, stage: o.stage || 0, stages: o.stages || 1, guard: null, sum: o.sum || null, st: st, ship: SP.SHIPS[o.shipId], shipId: o.shipId,
+      idx: o.idx, stufe: o.stufe, L: o.L, stage: o.stage || 0, stages: o.stages || 1, guard: null, sum: o.sum || null, st: st, ship: SP.SHIPS[o.shipId], shipId: o.shipId, halter: o.halter || o.shipId,   // halter: das eigene Schiff, das gefundene Attributpunkte bekommt (ein Leihflugzeug behält nichts)
       test: o.test, endlos: o.endlos || null, weapons: o.weapons, extra: {}, loot: [], queue: o.queue, qi: 0, t: 0,
       enemies: [], pb: [], fronts: [], eb: [], ebeams: [], efronts: [], thin: 0, texts: [], beams: [],
       boss: null, bossSpawned: false, credits: 0, paid: 0, bankT: BANK_EVERY, found: {}, kills: 0,   // credits = im Flug eingesammelt, paid = davon schon gutgeschrieben (bank)
@@ -141,23 +141,24 @@
     };
   };
   /* st = Etappe (0 = erste); sum = was frühere Etappen desselben Zeitraffers ergaben (G.simulate);
-     el = { L, id }: eine fertige Etappe des Endlosmodus statt SP.LEVELS[idx] (G.endlosStart in js/game/endlos.js), idx ist dann ihre Stufe */
+     el = { L, id }: eine fertige Etappe des Endlosmodus statt der Mission idx (G.endlosStart in js/game/endlos.js), idx ist dann ihre Stufe */
   G.start = function (idx, st0, sum, el) {
     bank(); sys.berichtEnde('abbruch');   // Neustart aus der Pause: der alte Flug endet hier
     const test = idx === 'test', plan = el ? el.L : null, sonder = G.sonder; G.sonder = null;   // sonder: Level außerhalb von SP.LEVELS (js/game/schleichflug.js)
-    const save = SP.save, stage = test || plan || sonder ? 0 : st0 || 0, L = sonder || (test ? TESTLVL : plan || SP.stageLevel(SP.karte(idx), stage)), hilfe = test || plan || sonder || stage !== SP.runStage(idx) ? 0 : SP.hilfe(idx), st = SP.verstaerkt(SP.shipStats(save.ship), hilfe, idx);
+    const save = SP.save, stage = test || plan || sonder ? 0 : st0 || 0, L = sonder || (test ? TESTLVL : plan || SP.stageLevel(SP.karte(idx), stage)), hilfe = test || plan || sonder || stage !== SP.runStage(idx) ? 0 : SP.hilfe(idx);
+    const schiff = SP.mitLeihe(L, function () { return SP.save.ship; }), st = SP.verstaerkt(SP.mitLeihe(L, function () { return SP.shipStats(schiff); }), hilfe, idx);
     const saat = !test && !plan && !sonder && SP.szenario.an() ? Math.floor(SP.rng() * 4294967295) + 1 : 0;   // Szenario: Startwert der Aufstellung, steht im Bericht
     const queue = plan ? SP.withRng(plan.endlos.seed, function () { return sys.buildQueue(L); }) : saat ? SP.withRng(saat, function () { return sys.buildQueue(L); }) : sys.buildQueue(L);   // Endlos: auch die Zufallsspalten der Wellen folgen dem Startwert des Plans
     gfx.quality.neu();
     resize();
-    S = G.S = G.makeState({ idx: idx, stufe: plan ? idx + 1 : L.stufe || SP.stufe(idx), L: L, st: st, shipId: save.ship, test: test, queue: queue, stage: stage, stages: test || plan || sonder ? 1 : SP.stagesOf(SP.karte(idx)).length, sum: sum, endlos: plan ? sys.endlosFlug(el) : null,
-      weapons: test ? SP.loadout(testKeys(), st, testCoKey(), null, save.ship, true) : sys.leer(L) ? [] : SP.shipLoadout(st) });
+    S = G.S = G.makeState({ idx: idx, stufe: plan ? idx + 1 : L.stufe || SP.stufe(idx), L: L, st: st, shipId: schiff, halter: save.ship, test: test, queue: queue, stage: stage, stages: test || plan || sonder ? 1 : SP.stagesOf(SP.karte(idx)).length, sum: sum, endlos: plan ? sys.endlosFlug(el) : null,
+      weapons: test ? SP.loadout(testKeys(), st, testCoKey(), null, save.ship, true) : sys.leer(L) ? [] : SP.mitLeihe(L, function () { return SP.shipLoadout(st); }) });
     if (saat) S.saat = saat;
     S.hilfe = hilfe;   // Verstärkung: Aufschlag auf Hülle, Schild und bis Mission 6 Schaden (js/model/run.js)
     S.banner = plan ? sys.endlosBanner(L) : sys.stageBanner(L, stage);
     FX.reset(S, W, V.H); gfx.vorrat.mission(S);
     SP.audio.begin(plan ? plan.endlos.mission : S.stufe - 1);
-    sys.initTerrain(); sys.berichtStart(); sys.schleichStart(S);
+    sys.initTerrain(); SP.mitLeihe(L, sys.berichtStart); sys.schleichStart(S);
     paused = false;
     for (const k in keys) keys[k] = false;
     cancelAnimationFrame(raf);
@@ -207,7 +208,7 @@
     SP.audio.play(win ? 'win' : 'lose'); SP.audio.music('menu');
     /* earned = im Flug eingesammelt; reward = Prämie, first = Bonus für den ersten Abschluss (0, wenn schon abgeschlossen),
        bonus = beides zusammen (für Anzeigen, die nur eine Zeile kennen) */
-    SP.ui.onMissionEnd({ win: win, earned: S.credits, bonus: end.bonus, reward: end.reward, first: end.first, salvage: end.salvage, kills: S.kills, idx: S.idx, found: foundList() });
+    SP.ui.onMissionEnd({ win: win, earned: S.credits, bonus: end.bonus, reward: end.reward, first: end.first, salvage: end.salvage, vorbei: end.vorbei, kills: S.kills, idx: S.idx, found: foundList() });
   }
   function gift(w) { S.found.gift = { name: SP.MODULES[w.id].name.replace(/\u00AD/g, ''), n: 1, pts: false, key: SP.key(w.id, w.lvl), type: 'weapon' }; }   // Partnerwaffe zum Kombinieren (actions.js)
   function foundList() { return Object.keys(S.found).map(function (k) { return S.found[k]; }); }

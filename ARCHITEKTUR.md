@@ -115,6 +115,7 @@ Reihenfolge = Ladereihenfolge in `index.html`. Eine Datei darf **beim Laden** nu
 | `js/gfx/deaths.js`, `js/ui/deathtest.js` | Todesarten je Gegnertyp (`FX.deaths`, `VFX.md` 2.7); Prüfhilfe dazu im Testgelände. | VFX |
 | `js/gfx/background.js`, `terrain.js`, `render.js` | Kulisse; Gelände zeichnen; Leinwand, Ebenenfolge, Spieler, Drops, Bloom. | VFX |
 | `js/gfx/ziel.js` | Licht am getroffenen Gegner: Aufblitzen, Rand, Aussparung unter Dauerfeuer (`SP.GLANZ.ziel`); Messung `tools/groesse/ziel.html`. | VFX |
+| `js/gfx/bosswelle.js` | Phasenwechsel und Boss-Tod: Ring, an dem Abbilder der Gegnergeschosse zerspringen (0,5 s, nur Anzeige), Zeitlupe beim Tod (0,6 s, aus bei „Bewegung reduzieren“). Stellwerte `FX.WELLE`, Prüfung `js/tests/bosswelle.js`. | VFX |
 | `js/gfx/beute.js` | Beute im Flug (Münzen, Kristalle, Upgrades, Waffen): Gold, eigene Form, ruhiger Schein; Gegenstück zum Gefahrenton in `enemy-shots.js`. Prüfung `js/tests/zeichen.js`, Bildtafel `tools/groesse/zeichen.html`. | VFX |
 | `js/gfx/welt.js`, `welt-maler.js` (1–3), `welt-maler-2.js` (4–6), `welt-maler-3.js` (7, 8), `js/data/welten.js`, `tools/welten/` | Hintergrundwelten: im WebGL-Kontext der Leuchtschicht, unter allem, Bilder und Szenen, Zuordnung je Mission; Prüfbilder. | VFX |
 | `js/gfx/ship-art.js`, `js/gfx/skills.js` | Gestalt der weiteren Schiffe; Darstellung der neuen Fähigkeiten. | Schiffe |
@@ -156,6 +157,7 @@ Reihenfolge = Ladereihenfolge in `index.html`. Eine Datei darf **beim Laden** nu
 | `js/data/signatur.js`, `js/model/signatur.js`, `js/game/signatur.js` | Signaturwaffen der Bosse: Werte und Einträge (vor `catalog.js`), Beute, Begegnungen (`save.bossw`) und Händlersperre (`SP.nurBeute`), Angriffe (`sys.signatur`). | Gegner |
 | `js/data/stufen.js`, `js/tests/stufen.js` | Stufe (Stärke 1 bis `SP.STUFE_MAX`) getrennt vom Platz der Mission: im Flug `S.stufe`, sonst `SP.stufe(idx)`; `SP.FINALE`, `SP.missionIdx(kennung)`. Tabellen nach Stärke nie mit dem Index lesen. Der Test schiebt eine elfte Probemission ein. | Gegner |
 | `js/data/kampagne.js`, `js/model/kampagne.js`, `js/tests/umstellung.js` | Reihenfolge der Kampagne, Zusatzeinsätze und Vorrat des Endlosmodus als Listen von Kennungen je Fassung (`SP.KAMPAGNE.aktiv`, heute 1); Umrechnung der Spielstände zwischen den Fassungen in jede Richtung, Aufheben unbekannten Fortschritts (`kampRest`), Sicherung davor (`SP.kampagneSicherung()`). `SP.missionen()` = Kampagne und Zusatzeinsätze, `SP.ENDLOS_REIHE` = Vorrat und Maß des Endlosmodus. | Modell |
+| `js/data/aufstellung.js`, `js/ui/sicherung.js`, `js/tests/fassung2.js` | Vorbereitung der Fassung 2 (`KAMPAGNE.md` 6, Schritt 6): Konzeptmissionen als `SP.MISSION[kennung]`; `aufstellung.js` lädt als letzte Datendatei und stellt `SP.LEVELS` und `SP.ZUSATZ` nach der gültigen Fassung auf, in Fassung 1 ändert sie nichts. Eine Mission zu einem Index liefert `SP.missionVon(idx)`: Kampagne zuerst, Zusatzeinsätze ab `SP.LEVELS.length`; `SP.LEVELS[idx]` nur, wo wirklich die Kampagne gemeint ist. Feld `leih`: Flug mit geliehenem Flugzeug, `SP.mitLeihe` liest dessen Werte, der eigene Stand bleibt der aktive. `?kampagne=2` zeigt die neue Fassung mit dem eigenen Spielstand und speichert nichts. | Kampagne |
 | `tools/missionen-teilen.ps1` | Teilt `levels*.js` und `encounters.js` auf eine Datei je Mission auf (`js/data/missionen/`) und weist nach, dass die Daten gleich bleiben; ohne `-ausfuehren` nur Probe. | Gegner |
 | `js/data/arms.js`, `encounters.js`, `js/model/foes.js` | Werte der Gegnerwaffen, zusätzliche Wellen, Beute-Regel. | Gegner |
 | `js/game/terrain.js` | Gelände als Spielregel, Kollision. | Gegner |
@@ -232,7 +234,7 @@ core → data → model → audio, gfx → game → ui → dev, tests, main
 ### 2.7 Zufall, Effekte, Ton
 
 - Die Simulation benutzt `SP.rng()` bzw. `SP.util.rand`; Effekte, Zeichnen und Ton benutzen eigenen Zufall. Mit `?seed=` ist ein Zeitraffer-Lauf wiederholbar. (`?seed=` setzt derzeit auch `Math.random`, weil `rollWeaponDrop` es noch benutzt – R5.)
-- Effekte und Ton beeinflussen nie die Simulation. Einzige erlaubte Rückwirkung: der Treffer-Stopp (`fx.stop`) in der Bildschleife, nie im Zeitraffer.
+- Effekte und Ton beeinflussen nie die Simulation. Einzige erlaubte Rückwirkung: Treffer-Stopp (`fx.stop`) und Zeitlupe beim Boss-Tod (`fx.zeitlupe`) in der Bildschleife (`fx.frameDt`), nie im Zeitraffer.
 - Effekte entstehen nur über Funktionen von `SP.fx`. In `game/*` kommt je Effekt höchstens **eine Zeile** dazu.
 - `fx` hat feste Obergrenzen je Art und Qualitätsstufe und wiederverwendet seine Objekte.
 - In der Bildschleife: keine `filter`/`map`/`sort`-Aufrufe, die Listen erzeugen; kein `shadowBlur`, kein `ctx.filter`; Farbverläufe und Texturen vorab erzeugen.

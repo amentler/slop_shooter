@@ -391,7 +391,7 @@
 
   /* Im Menü die Welt der nächsten offenen Mission vorrechnen: kurze Häppchen, solange nicht geflogen wird. Alle anderen Missionen beginnen
      mit dem groben Sofortbild. */
-  function naechste() { const s = SP.root, n = Math.min(SP.LEVELS.length, Math.max(1, (s && s.unlocked) || 1)); return SP.LEVELS[n - 1].id; }
+  function naechste() { return wid(SP.save ? SP.LEVELS[SP.save === SP.root ? SP.naechste() : Math.min(SP.LEVELS.length, SP.root.unlocked) - 1] : SP.LEVELS[0]); }
   let wecker = 0, standT = 0, seit = 0;   // steht die Flugzeit seit einer halben Sekunde, ist Pause
   function haeppchen() {
     const S = SP.game && SP.game.S;

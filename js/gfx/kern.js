@@ -107,6 +107,12 @@
     glow(c, 0, 0, 18, '#ff4d4d', 0.7); c.rotate(e.ang); glow(c, -10, 0, 9 + 3 * Math.sin(t * 40), '#ffd27a', 0.9); c.globalAlpha = 1; c.fillStyle = '#fff3ea'; c.strokeStyle = '#ff4d4d'; c.lineWidth = 1.6;
     c.beginPath(); c.moveTo(11, 0); c.lineTo(4, 4); c.lineTo(-6, 4); c.lineTo(-10, 8); c.lineTo(-10, -8); c.lineTo(-6, -4); c.lineTo(4, -4); c.closePath(); c.fill(); c.stroke(); c.restore(); blitz(c, 6, fl);
   };
+  /* Noch einmal über dem eigenen Feuer, auf dunklem Hof: Raketen muss man sehen, um sie abzuschießen oder ihnen auszuweichen */
+  gfx.drawRaketen = function (c, S, t) {
+    if (!S.kern) return; const op = c.globalCompositeOperation; c.globalCompositeOperation = 'source-over';
+    for (const e of S.enemies) if (e.type === 'w_rakete' && !e.dead) { c.globalAlpha = 1; glow(c, e.x, e.y, 27, '#03040b', 0.95); c.globalAlpha = 1; gfx.drawEnemy(c, e, t); }
+    c.globalAlpha = 1; c.globalCompositeOperation = op; c.lineCap = 'round';
+  };
   E.w_tor = function (c, e, t, fl) {   // Schloss; die Riegel zeichnet das Gelände
     const col = e.def.color, k = 1 - e.hp / e.maxhp; glow(c, 0, 0, 34, col, 0.5 + 0.2 * Math.sin(t * 5)); c.globalAlpha = 1; c.fillStyle = '#2a2418'; c.strokeStyle = col; c.lineWidth = 2.6; c.beginPath(); for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; if (i) c.lineTo(Math.cos(a) * 18, Math.sin(a) * 18); else c.moveTo(18, 0); } c.closePath(); c.fill(); c.stroke();
     c.beginPath(); c.arc(0, 0, 9, -Math.PI / 2, -Math.PI / 2 + TAU * (1 - k)); c.stroke(); c.fillStyle = col; c.beginPath(); c.arc(0, 0, 4, 0, TAU); c.fill(); blitz(c, 17, fl);

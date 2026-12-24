@@ -18,7 +18,7 @@
   /* ---------- Probeflug ---------- */
   /* Level mit dem Baustein aus text. o = { idx: Stärke wie in dieser Mission, mal, takt, wellen }, ohne o genau einmal und ohne Begleitung */
   SP.mechLevel = function (text, o) {
-    o = o || {}; const l = String(text).split(',').map(SP.mechAus).filter(Boolean), idx = o.idx === undefined ? Q.idx : o.idx, B = SP.LEVELS[idx], ter = []; let t = 1.2;
+    o = o || {}; const l = String(text).split(',').map(SP.mechAus).filter(Boolean), idx = o.idx === undefined ? Q.idx : o.idx, B = SP.missionVon(idx), ter = []; let t = 1.2;
     if (!l.length || !B) return null;
     for (let i = 0; i < (o.mal || 1); i++) l.forEach(function (m) { ter.push({ kind: m.art, t: t, stufe: m.stufe }); t += o.takt || 16; });
     return { id: 'mech', mech: l.map(function (m) { return m.art + ':' + m.stufe; }).join(), name: l[0].d.name + ' ' + l[0].s.name, idx: idx, kulisse: B.id, tint: B.tint, hpMul: B.hpMul, dmgMul: B.dmgMul, creditMul: B.creditMul, reward: 0, first: 0, boss: null, druck: null, waves: o.wellen || [], terrain: ter };
