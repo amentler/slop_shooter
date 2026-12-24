@@ -469,7 +469,8 @@
       D.S.enemies.length = 0; D.S.pb.length = 0;
       if (ex !== null) D.spawnEnemy('panzer', p.x + w.mx + ex, p.y + w.my + ey);
       let a;
-      if (w.form === 'beam') { D.update(1 / 60); a = D.S.beams.length ? D.S.beams[0].a : null; }
+      if (w.rail) { D.shoot(w); a = D.S.rails[0].a; }
+      else if (w.form === 'beam') { D.update(1 / 60); a = D.S.beams.length ? D.S.beams[0].a : null; }
       else {
         D.shoot(w); const b = D.S.pb[D.S.pb.length - 1], a1 = Math.atan2(b.vy, b.vx);
         for (let i = 0; i < (steps || 0); i++) { if (D.S.enemies[0]) D.S.enemies[0].x += 4; D.S.weapons.forEach(function (x) { x.on = false; }); D.update(1 / 60); }

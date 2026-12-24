@@ -52,6 +52,10 @@ Bis der Bauplan (Abschnitt 1) kommt, gilt `js/model/catalog.js`:
   Explosion gegen 4–6 % Abzug je Treffer. Es wirkt damit im Flug. Der Selbsttest prüft alle Paarungen. Feuer mit Eis ist nicht kombinierbar, also gibt es keine Ausnahme.
 - Übersetzung je Träger (zählt als erhalten): Zielsuche auf Strahl und Flamme ist Selbstzielen und umgekehrt; Tempo steckt im Strahl, der sofort da ist;
   aus dem Dauerstrahl wird beim Geschoss Tempo, bei der Flamme ihr ununterbrochenes Brennen. Flammen gehen immer durch alles.
+- Railgun (gebaut): Jede Strahlwaffe mit Scharfschützengewehr und Laser (`w.rail`, Werte `SP.RAIL`) feuert Einzelschüsse statt eines Dauerstrahls: 0,7 je Sekunde bei
+  gleichem Schaden je Sekunde. Der Schuss trifft im selben Augenblick jeden Gegner auf der Bahn genau einmal und voll, bis zum Bildrand; Gelände hält ihn auf. Mehrere Bahnen
+  (Prismen-Railgun) zählen einzeln. Sichtbar bleibt 1,7 s eine zerfasernde Spur ohne Wirkung, höchstens 14 zugleich. Auch die Superwaffe ist ein einziger Schuss mit der ganzen
+  Ladung. Gegner kündigen wie bisher an, treffen nur im Augenblick des Schusses, ihre Spur ist blasser. Eigenschaft: Tempo ●●● statt Dauerstrahl.
 
 ---
 

@@ -133,7 +133,7 @@
     Object.keys(src).forEach(function (k) { m[k] = src[k]; });
     m.form = m.form || 'bullet';
     const tips = [];
-    if (has('welle')) { m.wave = 1; m.dmg = (m.dmg || 1) * T.welle.dmg; tips.push(m.form === 'beam' ? T.welle.tipBeam : T.welle.tip); }
+    if (has('welle')) { m.wave = 1; m.dmg = (m.dmg || 1) * T.welle.dmg; tips.push(m.form === 'beam' ? has('gewehr') && has('laser') ? T.welle.tipRail : T.welle.tipBeam : T.welle.tip); }
     if (has('drohne')) {
       const steers = m.form === 'bullet' || m.form === 'orb';   // Geschosse lenken, Strahlen und Flammen richten sich nur aus
       m.homing = 1; m.dmg = (m.dmg || 1) * (steers ? T.drohne.dmg : T.drohne.dmgAim);

@@ -155,7 +155,7 @@
         S.weapons[0].fireT = Math.min(S.weapons[0].fireT, 0.05);
         for (let i = 0; i < 24; i++) {
           if (S.weapons[0].ready) S.weapons[0].trig = true;
-          D.update(1 / 60); if (S.pb.length || S.beams.length) fired = true;
+          D.update(1 / 60); if (S.pb.length || S.beams.length || (S.rails && S.rails.length)) fired = true;
           if (!S.weapons[0].charge && S.weapons[0].form !== 'flame' && S.pb.length - prev > most) most = S.pb.length - prev; prev = S.pb.length;
         }
         if (!fired || !(S.p.heat >= 0)) crash.push(id + ':' + l);
@@ -170,12 +170,30 @@
     ['streu', 'flak', 'prisma', 'streu_blase_flamme_drohne'].forEach(function (id) { [1, 4, 5, 10].forEach(function (l) {
       SP.game.setTestMods([id]); SP.game.testLvl(l); SP.game.start('test');
       const D = SP.game.dev(), w = D.S.weapons[0]; let list;
-      if (w.form === 'beam') { D.update(1 / 60); list = D.S.beams; } else { D.S.pb.length = 0; D.shoot(w); list = D.S.pb; }
+      if (w.rail) { D.shoot(w); list = D.S.rails; } else if (w.form === 'beam') { D.update(1 / 60); list = D.S.beams; } else { D.S.pb.length = 0; D.shoot(w); list = D.S.pb; }
       if (list.length > SP.SALVE.draw || list.reduce(function (a, b) { return a + b.n; }, 0) !== w.count) off += ' ' + id + ':' + l + '=' + list.length;
       SP.game.stop();
     }); });
     SP.game.setTestMods([]); SP.game.testLvl(1);
     ok('B Streulauf bis Stufe 10: höchstens ' + SP.SALVE.draw + ' fliegende Geschosse je Salve, zusammen alle Schüsse' + off, !off);
+    /* Railgun: drei Gegner hintereinander, jeder genau ein Treffer, alle gleich; die Spur danach schadet nicht */
+    const rg = function (id) {
+      SP.game.setTestMods([id]); SP.game.testLvl(1); SP.game.start('test');
+      const D = SP.game.dev(), S = D.S, w = S.weapons[0], x = S.p.x + w.mx, y = S.p.y + w.my; S.enemies.length = 0;
+      const put = function (dy) { const e = D.spawnEnemy('panzer', x, y - dy); e.hp = e.maxhp = 1e6; return e; }, lost = function (e) { return e.maxhp - e.hp; };
+      const row = [put(120), put(260), put(400)];
+      if (w.charge) { w.fireT = 0; w.ready = true; w.trig = true; } else w.fireT = 0.001;
+      D.update(1 / 60); D.update(1 / 60);
+      w.on = false; w.trig = false; const first = row.map(lost), late = put(200);
+      let seen = 0; for (let i = 0; i < 60; i++) { late.x = x; late.y = y - 200; w.ready = false; w.fireT = 9; D.update(1 / 60); if (S.t < S.rails[0].t0 + S.rails[0].life) seen++; }
+      const o = { hit: first, want: w.dmg * (1 + w.crit), same: row.every(function (e, i) { return lost(e) === first[i]; }), late: lost(late), seen: seen, beams: S.beams.length, pb: S.pb.length };
+      SP.game.stop(); SP.game.setTestMods([]); return o;
+    };
+    const r1 = rg('rail'), r2 = rg('gewehr_laser_lader'), nah = function (a, b) { return Math.abs(a - b) < 1e-6 * Math.max(1, b); };
+    ok('G Railgun: drei Gegner hintereinander bekommen je genau einmal denselben vollen Schaden, auch als Superwaffe', [r1, r2].every(function (q) { return q.want > 20 && q.hit.every(function (d) { return nah(d, q.want); }) && q.same && !q.beams && !q.pb; }));
+    ok('G Railgun: die Spur bleibt sichtbar und schadet einem hineinfliegenden Gegner nicht', [r1, r2].every(function (q) { return q.seen >= 59 && q.late === 0; }));
+    const rw = SP.buildWeapon('rail:1'), rail = Object.keys(M).filter(function (id) { return SP.buildWeapon(id + ':1').rail; });
+    ok('G alle ' + rail.length + ' Waffen auf der Railgun schießen einzeln (' + SP.RAIL.rate + ' je Sekunde), die übrigen Strahlen nicht', nah(rw.rate, SP.RAIL.rate) && rail.indexOf('prisma') >= 0 && rail.indexOf('sonnenlanze') >= 0 && rail.every(function (id) { const w = SP.buildWeapon(id + ':1'); return w.burst === 0 && !w.explode && !SP.traitsOf(id).v.dauer && SP.traitsOf(id).v.tempo === 3; }) && !SP.buildWeapon('laser:1').rail && !SP.buildWeapon('zielstrahl:1').rail);
     /* Eigenschaften: jede schießende Waffe hat welche, keine zwei desselben Trägers sind gleich; Anzeige und Fusionsergebnis */
     const E = SP.EIGEN.liste, ids = Object.keys(M).filter(function (id) { return M[id].m.form !== 'aura'; }), tw = SP.twins(ids.filter(function (id) { return !SP.isFind(id); })).concat(SP.twins(ids, 1));
     ok('E alle ' + ids.length + ' schießenden Waffen haben Eigenschaften', ids.every(function (id) { const v = SP.traitsOf(id).v; return Object.keys(v).length > 0 && Object.keys(v).every(function (t) { return E[t] && v[t] >= 1 && v[t] <= 3 && E[t].text[v[t] - 1]; }); }));

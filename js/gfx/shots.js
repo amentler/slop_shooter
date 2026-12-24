@@ -160,6 +160,36 @@
     c.beginPath(); c.arc(x, y, r * (1.55 + 0.2 * Math.sin(t * 22 + ph)), 0, TAU); c.stroke();
   }
 
+  /* ---------- Spuren der Railgun ----------
+     Zerfasernde Ionenspur: ein dünner Kern, der in Stücke zerfällt, und zwei Fasern, die auseinandertreiben. k = Alter 0..1,
+     step = Länge eines Stücks. Spuren von Gegnern sind blasser. Liegt unter allen Schiffen, nichts davon leuchtet nach. */
+  function railLine(c, r, k, step) {
+    const q = 1 - k, ux = Math.cos(r.a), uy = Math.sin(r.a), al = (r.bright || (r.foe ? 0.26 : 0.55)) * Math.pow(q, 0.85), amp = 1.6 + (6 + r.half) * k;
+    const n = Math.min(60, Math.ceil(r.len / step)), V = gfx.view, out = function (x, y) { return x < -20 || x > V.W + 20 || y < -20 || y > V.H + 20; };
+    c.lineCap = 'butt';
+    c.globalAlpha = al; c.strokeStyle = r.c2; c.lineWidth = r.foe ? 1 : 0.8 + 0.22 * r.half; c.beginPath();
+    let m = 0;
+    for (; m < n; m++) {
+      const j = Math.sin(m * 2.7 + r.ph), d = Math.max(0, (m + 0.4 * k * j) * step), on = step * (0.95 - 0.75 * k + 0.35 * k * Math.sin(m * 4.3 + r.ph)), x = r.x + ux * d, y = r.y + uy * d, e = Math.min(on, r.len - d);
+      if (m && out(x, y)) break;
+      if (e <= 0) continue;
+      c.moveTo(x, y); c.lineTo(x + ux * e, y + uy * e);
+    }
+    c.stroke();
+    c.globalAlpha = al * 0.8; c.strokeStyle = r.color; c.lineWidth = 1; c.beginPath();
+    for (let s = -1; s < 2; s += 2) for (let i = 0; i < m; i++) {
+      if ((i * 7 + (s > 0 ? 3 : 0)) % 10 < k * 8) continue;   // immer mehr Faserstücke fehlen
+      const o0 = s * amp * (0.6 + 0.4 * Math.sin(i * 1.9 + r.ph)), o1 = s * amp * (0.6 + 0.4 * Math.sin(i * 1.9 + 1.9 + r.ph)), d0 = i * step, d1 = Math.min(r.len, d0 + step);
+      c.moveTo(r.x + ux * d0 - uy * o0, r.y + uy * d0 + ux * o0); c.lineTo(r.x + ux * d1 - uy * o1, r.y + uy * d1 + ux * o1);
+    }
+    c.stroke(); c.globalAlpha = 1;
+  }
+  gfx.drawRails = function (c, S, t) {
+    if (!S.rails) return;
+    c.globalCompositeOperation = 'source-over';
+    for (const r of S.rails) { const k = (t - r.t0) / r.life; if (k >= 0 && k < 1) railLine(c, r, 0.1 + 0.9 * k, 22); }   // schon im ersten Bild aufgefasert: kein durchgehender Strahl
+  };
+
   /* ---------- Icons fürs Inventar ----------
      Das Icon einer Waffe zeigt ihre echten Geschosse (dieselben Zeichenroutinen wie im Flug), schräg nach rechts oben. */
   gfx.drawWeaponIcon = function (c, k, s) {
@@ -170,7 +200,11 @@
     const base = { color: w.color, c2: w.c2, c3: w.c3, tg: w.tg, rb: false, ph: 0.6, form: w.form };
     for (let i = 0; i < n; i++) {
       const a = A + (n > 1 ? (i / (n - 1) - 0.5) * Math.max(0.6, Math.min(1.1, w.arc * 2)) : 0), ux = Math.cos(a), uy = Math.sin(a);
-      if (w.form === 'beam') {
+      if (w.rail) {   // Spur und an ihrem Ende das Geschoss
+        railLine(c, Object.assign({}, base, { x: ox, y: oy, a: a, len: 44, half: 5 + w.width, bright: 1.5 }), 0.2, 11);
+        const x = ox + ux * 47, y = oy + uy * 47; c.globalAlpha = 1; c.fillStyle = '#ffffff';
+        c.beginPath(); c.moveTo(x + ux * 6, y + uy * 6); c.lineTo(x - ux * 4 - uy * 2.6, y - uy * 4 + ux * 2.6); c.lineTo(x - ux * 4 + uy * 2.6, y - uy * 4 - ux * 2.6); c.fill(); c.lineCap = 'round';
+      } else if (w.form === 'beam') {
         const bm = Object.assign({}, base, { x: ox, y: oy, a: a, len: 46, half: Math.min(6, 2.2 * w.width) });
         drawBeam(c, bm, 0.31);
       } else if (w.form === 'flame') {

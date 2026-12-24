@@ -516,6 +516,7 @@ Geräte liegen als Gegenstände im Lager und stecken in Fassungen am Schiff. Ein
 - [V] War eine Zutat ausgerüstet, übernimmt das Ergebnis ihre Fassung. Leer gewordene Fassungen nennt das Blatt, auch bei geparkten Schiffen. Kombinieren und Einbauen lassen sich direkt danach zurücknehmen. Bleibt das Ergebnis liegen, steht es vorn im Lager mit der Marke „Neu“.
 - [A] Eine Fusion bringt zusätzliche Eigenschaften, und keine zwei Waffen haben dieselben Eigenschaften in ähnlicher Stärke. Das Ergebnis hängt nur von den Zutaten ab, nicht von der Reihenfolge. [V] Eigenschaften der Zutaten werden höchstens schwächer; nur Brand und Kälte verschwinden, wenn Feuer auf Eis trifft (`WAFFEN.md`, Abschnitt 2.7).
 - [V] Jede Paarung bis vier verschiedene Zutaten geht, auch wenn beide Waffen etwas gemeinsam haben. Nicht möglich sind nur: Feuer mit Eis, zwei Rohstoffe allein und Paarungen, die nichts Neues ergeben.
+- [A] Die Railgun und alles, was auf ihr beruht, schießt einzeln und unsichtbar schnell: Der Schuss geht einmalig und ungeschwächt durch alle Gegner auf seiner Bahn. Danach bleibt die Spur 1–2 Sekunden sichtbar und macht keinen Schaden. [V] 0,7 Schüsse je Sekunde; Gelände hält den Schuss auf.
 - [A] Die Fusionsregeln sind eine Rangfolge. Was keinen Sinn ergibt, geht nicht.
 - [A] Fusion kostet nichts. [V] Auch Verschmelzen, Teilen und Zerlegen sind kostenlos.
 - [A] Vorgegebene Fusionen, die auch im Baukasten erhalten bleiben:

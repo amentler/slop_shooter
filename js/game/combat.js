@@ -255,7 +255,41 @@
 
   /* Schüsse im i-ten von m Geschossen, wenn x Schüsse gleichmäßig verteilt werden (Summe = x) */
   function bundle(i, m, x) { return Math.floor((i + 1) * x / m + 0.5) - Math.floor(i * x / m + 0.5); }
+  /* Railgun: Der Schuss trifft sofort jeden Gegner auf der Bahn genau einmal und voll, bis zum Bildrand oder Gelände. */
+  function railShot(w) {
+    const S = G.S, p = S.p, ox = p.x + w.mx, oy = p.y + w.my, a0 = fireAngle(w, ox, oy), n = w.shown;
+    if (w.charge) { w.flashT = 0.22; w.flashA = a0; S.shake = Math.max(S.shake, 4); }
+    SP.audio.shot(w); FX.muzzle(w, ox, oy, a0, S.t); w.mz = S.t + 0.034;
+    for (let i = 0; i < n; i++) {
+      const a = a0 + (n > 1 ? (i / (n - 1) - 0.5) * w.arc : 0) + (w.wave ? 0.24 * Math.sin(S.t * 3.4 + i * 1.3) : 0), dx = Math.cos(a), dy = Math.sin(a), load = bundle(i, n, w.count);
+      const d = w.dmg * load * (1 + w.crit) * (1 + 2 * w.after * (w.afterDmg || 0) * 0.3);   // Krit als Mittelwert; die Nachexplosionen der höchsten Ausbaustufe stecken im Schuss
+      const len = sys.terrainRay(ox, oy, dx, dy, V.H + 200), hits = [];
+      for (const e of S.enemies) {
+        if (e.dead || e.y < -e.r) continue;
+        const h = sys.ray(e, ox, oy, dx, dy, 3 * w.width);
+        if (h && h.d - h.r <= len) { h.e = e; hits.push(h); }
+      }
+      hits.sort(function (u, v) { return u.d - v.d; });
+      hits.forEach(function (h, j) {
+        const e = h.e, x = ox + dx * (h.d - h.r * 0.5), y = oy + dy * (h.d - h.r * 0.5);
+        damage(e, d, false);
+        if (w.burn && !e.dead) { e.burn = Math.max(e.burn, w.burn); e.burnT = 3; }
+        if (w.frost || w.hold || (w.chain && !j)) sys.strike({ frost: w.frost, hold: w.hold, chain: j ? 0 : w.chain, color: w.color }, e, d);   // der Funke springt nur vom ersten Ziel
+        if (j < 5) FX.hit({ x: x, y: y, vx: dx * 600, vy: dy * 600, r: 3, form: 'bullet', color: w.color, c2: w.c2, c3: w.c3 }, e, false, d);
+      });
+      railTrail(ox, oy, a, len, w, load, false, i);
+    }
+  }
+  /* Spur eines Railgun-Schusses: bleibt am Ort stehen, reine Darstellung ohne Wirkung. S.rails: { x, y, a, len, t0, life, foe, … } */
+  function railTrail(x, y, a, len, w, n, foe, i) {
+    const S = G.S, Q = SP.RAIL, R = (S.rails || []).filter(function (r) { return S.t < r.t0 + r.life; });
+    R.push({ x: x, y: y, a: a, len: len, t0: S.t, life: foe ? Q.foe : Q.trail, foe: foe, half: Math.min(7, 2 * w.width), n: n, color: w.rb ? 'hsl(' + (i * 47 + 200) % 360 + ',100%,74%)' : w.color, c2: w.c2, ph: (S.t * 7 + i) % 10 });
+    for (let k = 0; k < R.length - Q.max; k++) R[k].life = Math.min(R[k].life, S.t - R[k].t0 + Q.fade);
+    if (R.length > Q.max * 2) R.splice(0, R.length - Q.max * 2);
+    S.rails = R;
+  }
   function shoot(w) {
+    if (w.rail) { railShot(w); return; }
     const S = G.S;
     const n = w.shown;   // fliegende Geschosse; bei mehr Schüssen steht eines für mehrere (bundle)
     const p = S.p, mx = p.x + w.mx, my = p.y + w.my, a0 = fireAngle(w, mx, my);
@@ -294,7 +328,7 @@
     w.fireT = 1 / w.rate; w.ready = false; w.flashT = 0.22; S.shake = Math.max(S.shake, 2 + 2 * w.tier);
     const mx = p.x + w.mx, my = p.y + w.my;
     if (w.tier > 1) FX.ring(mx, my, 50 + 45 * w.tier, w.color, 0.4);
-    if (w.form !== 'beam') { w.salvoN = w.salvo; w.salvoT = 0; return; }
+    if (w.form !== 'beam' || w.rail) { w.salvoN = w.salvo; w.salvoT = 0; return; }
     w.burstT = w.burst; SP.audio.shot(w);
     if (w.after) {   // höchste Ausbaustufe: Explosionen laufen den Strahl entlang
       const a = fireAngle(w, mx, my);
@@ -537,7 +571,7 @@
           if (w.charge) { chargeStep(dt, boost, w, over); continue; }   // aufladende Waffen: laden immer, feuern auf Knopfdruck
           if (!w.on) continue;
           if (!over) p.heat += w.heatBase * (1 - w.cut * p.pf) * boost * dt;   // höhere Feuerrate (Phasenmodus) heizt entsprechend mehr; ohne Strom kühlt der Waffenkühler nicht
-          if (w.form === 'beam') { updateBeam(dt, boost, w); continue; }
+          if (w.form === 'beam' && !w.rail) { updateBeam(dt, boost, w); continue; }
           w.fireT -= dt * boost;
           if (w.form === 'aura') { if (w.fireT <= 0) { w.fireT = 1 / w.rate; sys.aura(w); } continue; }   // Rohstoff: nur am Schiff
           let guard = 0;
@@ -599,7 +633,7 @@
     S.pickups = S.pickups.filter(sys.alive);
   }
 
-  Object.assign(sys, { dot: dot, flushDmg: flushDmg, damage: damage, kill: kill, hurt: hurt, dropPickup: dropPickup, applyPickup: applyPickup, keepPickup: keepPickup,
+  Object.assign(sys, { railTrail: railTrail, dot: dot, flushDmg: flushDmg, damage: damage, kill: kill, hurt: hurt, dropPickup: dropPickup, applyPickup: applyPickup, keepPickup: keepPickup,
     refreshStats: refreshStats, shoot: shoot, useSkill: useSkill, updateBlasts: updateBlasts,
     updateDropTimer: updateDropTimer, updatePlayer: updatePlayer, updateShots: updateShots, updateDrops: updateDrops });
 })();

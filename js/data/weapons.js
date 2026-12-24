@@ -77,7 +77,7 @@
       desc: 'Enger Fächer aus drei schnellen, durchschlagenden Geschossen.',
       m: { form: 'bullet', count: 2, arc: 0.22, dmg: 0.75, speed: 1.8, pierce: 1 } },
     rail: { name: 'Railgun', from: ['gewehr', 'laser'], color: ['#9d6bff', '#e6dcff'],
-      desc: 'Dauerstrahl, der sämtliche Ziele in seiner Linie durchdringt.',
+      desc: 'Schuss, schneller als das Auge: trifft jeden auf seiner Bahn einmal mit voller Wucht.',
       m: { form: 'beam', dmg: 1.7, pierce: 99, width: 1.7 } },
     lanze: { name: 'Thermallanze', from: ['gewehr', 'flamme'], color: ['#ffd21a', '#ffffff', '#ff5a1a'],
       desc: 'Gebündelter Flammenstrahl mit mehr als doppelter Reichweite.',
@@ -137,7 +137,7 @@
       desc: 'Explosivgeschosse im Schnellfeuer mit kräftiger Brandwirkung.',
       m: { form: 'bullet', rate: 1.5, dmg: 1.35, size: 1.3, explode: 65, burn: 10 } },
     prisma: { name: 'Prismen-Railgun', from: ['gewehr', 'streu', 'laser'], color: ['#ff9df0', '#ffffff'], rainbow: true,
-      desc: 'Drei Railgun-Strahlen im Fächer, jeder durchdringt alles.',
+      desc: 'Drei Railgun-Schüsse im Fächer, jeder trifft alles auf seiner Bahn einmal.',
       m: { form: 'beam', count: 2, arc: 0.3, dmg: 0.85, pierce: 99, heat: 0.6 } },
     drachenfaecher: { name: 'Drachenfächer', from: ['gewehr', 'streu', 'flamme'], color: ['#ffc21a', '#ffffff', '#ff2e6a'],
       desc: 'Drei weitreichende Flammenlanzen im Fächer.',
@@ -146,7 +146,7 @@
       desc: 'Drei schnelle Ionenladungen, die mehrere Ziele durchschlagen.',
       m: { form: 'orb', count: 2, arc: 0.3, dmg: 1.2, rate: 0.85, speed: 1.4, pierce: 3, size: 1.4, heat: 0.9 } },
     sonnenlanze: { name: 'Sonnenlanze', from: ['gewehr', 'laser', 'flamme'], color: ['#ffe14d', '#ffffff', '#ff5a1a'],
-      desc: 'Alles durchdringender Strahl, der jedes getroffene Ziel entzündet.',
+      desc: 'Railgun-Schuss durch alles auf seiner Bahn, der jedes getroffene Ziel entzündet.',
       m: { form: 'beam', dmg: 2.25, pierce: 99, width: 1.5, burn: 18 } },
     photonenlanze: { name: 'Photonenlanze', from: ['gewehr', 'laser', 'blase'], color: ['#c8dcff', '#9d6bff'],
       desc: 'Gewaltige Lichtladung mit extremem Tempo, durchdringt alle Ziele.',
@@ -260,6 +260,11 @@
      radius (logische Einheiten um die Mündung) und hält bei Geschossen vor; ohne Ziel geht der Schuss geradeaus. Das
      Geschoss fliegt danach gerade – es lenkt nicht. */
   SP.AIM = { radius: 200 };
+  /* Railgun: jede Strahlwaffe mit Scharfschützengewehr und Laser (w.rail). Statt eines Dauerstrahls einzelne Schüsse: rate je
+     Sekunde bei gleichem Schaden je Sekunde; jeder trifft im selben Augenblick alles auf seiner Bahn bis zum Bildrand oder Gelände,
+     jeden Gegner einmal und voll. Die Spur danach ist reine Darstellung: trail Sekunden sichtbar (foe = Spur eines Gegners),
+     höchstens max zugleich; überzählige verblassen in fade Sekunden. */
+  SP.RAIL = { rate: 0.7, trail: 1.7, foe: 0.8, max: 14, fade: 0.2 };
   /* Grundsatz: Je mehr die Waffe selbst zielt, desto schwächer der einzelne Treffer – reine Geschickwaffen (Energieblase,
      Schnellfeuer, Kanone) treffen am härtesten, selbst ausrichtende (Scharfschützengewehr, Such-Strahlen und -Flammen)
      schwächer, zielsuchende Geschosse am schwächsten. */
@@ -270,7 +275,7 @@
   SP.AIMING_DMG = 0.7;    // Schadensfaktor von Strahlen und Flammen, die sich selbst ausrichten
   SP.TRAITS = {
     base: {
-      welle:  { pre: 'Wellen-', dmg: 1.15, tip: 'fliegt in Schlangenlinien', tipBeam: 'der Strahl schwenkt hin und her' },
+      welle:  { pre: 'Wellen-', dmg: 1.15, tip: 'fliegt in Schlangenlinien', tipBeam: 'der Strahl schwenkt hin und her', tipRail: 'die Schussbahn schwenkt hin und her' },
       drohne: { pre: 'Such-', dmg: SP.HOMING_DMG, dmgAim: SP.AIMING_DMG, explode: 0.75, speed: 0.75, tip: 'sucht sich das Ziel selbst', tipAim: 'richtet sich selbst auf das nächste Ziel',
         zwei: { arc: 0.16, dmg: 0.55, heat: 0.5, width: 0.7 }, tipZwei: 'teilt sich in zwei und richtet sich selbst auf das nächste Ziel' },
       /* aufladend (Kanone): macht aus jeder Basiswaffe und jeder Zweier-Fusion deren Superwaffe – gleiche Art, aber als

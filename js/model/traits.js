@@ -7,9 +7,9 @@
     const w = SP.buildWeapon(id + ':' + lvl), d = SP.MODULES[id], m = d.m, shot = w.form === 'bullet' || w.form === 'orb', aura = w.form === 'aura';
     return {
       lade: w.charge ? w.tier : 0, streu: w.tg.streu || (w.count > 1 && !(w.charge && w.form === 'flame' && !w.tg.welle && !w.tg.drohne)) ? w.count : 0, such: w.homing ? 2 : 0, ziel: w.aim ? 3 : w.aimR ? 2 : 0,
-      dauer: w.form === 'beam' ? 1 : 0, kette: w.chain, halt: w.hold, kalt: w.frost, expl: w.form === 'flame' ? 0 : w.explode, brand: aura ? 0 : m.burn || 0, durch: aura ? 0 : w.form === 'flame' && m.pierce ? 99 : w.pierce,   // Flammen gehen immer durch alles; gezeigt wird es, wenn eine Zutat es mitbringt
+      dauer: w.form === 'beam' && !w.rail ? 1 : 0, kette: w.chain, halt: w.hold, kalt: w.frost, expl: w.form === 'flame' ? 0 : w.explode, brand: aura ? 0 : m.burn || 0, durch: aura ? 0 : w.form === 'flame' && m.pierce ? 99 : w.pierce,   // Flammen gehen immer durch alles; gezeigt wird es, wenn eine Zutat es mitbringt
       pendel: w.wave ? 2 : 0,
-      gross: aura ? 0 : w.form === 'beam' ? w.width : w.size, takt: !shot ? 0 : w.charge ? (w.salvo > 5 ? 3 : w.salvo) : Math.max(m.rate || 1, w.tg.kanone ? (d.gen && w.form === 'orb' ? 1.8 : 1.5) : 0), tempo: aura || w.form === 'beam' ? 0 : w.form === 'flame' ? w.range : m.speed || 1
+      gross: aura ? 0 : w.form === 'beam' ? w.width : w.size, takt: !shot ? 0 : w.charge ? (w.salvo > 5 ? 3 : w.salvo) : Math.max(m.rate || 1, w.tg.kanone ? (d.gen && w.form === 'orb' ? 1.8 : 1.5) : 0), tempo: w.rail ? 3 : aura || w.form === 'beam' ? 0 : w.form === 'flame' ? w.range : m.speed || 1
     };
   }
   function strength(id, x) { const a = L[id].ab; return x >= a[2] ? 3 : x >= a[1] ? 2 : x >= a[0] ? 1 : 0; }
