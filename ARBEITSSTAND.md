@@ -15,6 +15,7 @@ An diesen Dateien bitte nichts Größeres umbauen, ohne sich vorher abzustimmen.
 
 ## Zuletzt dazugekommen
 
+- Kampagne nach Listen: `js/data/kampagne.js` (Reihenfolge, Zusatzeinsätze, Vorrat des Endlosmodus) und `js/model/kampagne.js` (Umrechnung der Spielstände in jede Richtung). Aktiv ist weiter Fassung 1, für den Spieler ändert sich nichts. **Fassung 2 darf erst aktiv werden (`SP.KAMPAGNE.aktiv`), wenn dieser Stand überall läuft: auf beiden Rechnern, auf der privaten Seite und auf der Seite bei GitHub.** Ein älteres Spiel wirft beim Laden den Fortschritt in den Konzeptmissionen weg. Vorher noch zu lösen: Ist der Browserspeicher bis auf wenige Kilobyte voll, belegt die Sicherung den Rest, und danach lässt sich nichts mehr speichern
 - Echo als Probe: `js/data/echo.js`, `js/game/echo.js`. Kleine Berührungspunkte: `sys.strahl` (Strahl für fremde Schützen, `combat.js`), `w.traeger` (`fronts.js`), `S.weltTempo` (`welt.js`), `L.probe` (`flugblatt.js`)
 - Schleichflug umgebaut (`SONDEREINSAETZE.md` 1): Finsternis mit Lichtausschnitt (`gfx.dunkelheit` in `js/gfx/koloss.js`), rund 1 Minute, Hast und Rempler stören, Friede bringt mehr als Schießen (`friede` in `SP.SCHLEICH`)
 - Spiegelbild als Probe (Prüfstand, Proben): eigenes Schiff gegen seine Kopie, `js/data/spiegelbild.js` und `js/game/spiegelbild.js`. Weitere Proben mit eigenem Schiff kommen in `SP.PROBEN`; mit `sonder: true` fliegt `karte` für sich allein, sonst ergänzt sie die Mission `m` (`SP.karte`)

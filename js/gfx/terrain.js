@@ -42,6 +42,7 @@
     c.fillStyle = '#ffffff'; c.fillRect(5, 5, 3, 3); c.fillRect(b.w - 8, 5, 3, 3);
     c.restore();
   }
+  const ANSAGE = { spur: 1, biss: 1, takt: 1, lauer: 1, einflug: 1 };   // reine Ansagen: kommen erst nach dem eigenen Feuer (drawAnsagen)
   function drawTerrain(c) {
     const S = SP.game.S;
     if (!S.ter || !S.ter.length) return;
@@ -49,8 +50,15 @@
       if (b.kind === 'gang') drawGang(c, b);
       else if (b.kind === 'plattform') drawSlab(c, b);
       else if (b.kind === 'rock') drawRock(c, b.x, b.y, b.r, b.rot, true, b.v);
-      else if (gfx.TER[b.kind]) gfx.TER[b.kind](c, b, S.t);
+      else if (gfx.TER[b.kind] && !ANSAGE[b.kind]) gfx.TER[b.kind](c, b, S.t);
     }
+    c.globalAlpha = 1;
+  }
+  function drawAnsagen(c) {
+    const S = SP.game.S;
+    if (!S.ter || !S.ter.length) return;
+    c.lineCap = 'butt';
+    for (const b of S.ter) if (ANSAGE[b.kind]) gfx.TER[b.kind](c, b, S.t);
     c.globalAlpha = 1;
     if (S.L.id === 'spiegelmeer') gfx.spiegelgasse(c, S, S.t);
   }
@@ -62,5 +70,5 @@
   }
 
   gfx.TER = {};   // weitere Geländearten: js/gfx/umfeld.js
-  gfx.drawTerrain = drawTerrain; gfx.drawSolid = drawSolid;
+  gfx.drawTerrain = drawTerrain; gfx.drawAnsagen = drawAnsagen; gfx.drawSolid = drawSolid;
 })();

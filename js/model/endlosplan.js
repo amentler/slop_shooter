@@ -14,10 +14,10 @@
   let V = null;
   function gangBis(d) { return d.t + (SP.TERRAIN.lead + (d.walls.length + 1) * d.step + E.gelaende.feldH + 30) / d.speed; }   // so lange ist der Gang im Bild
   function vorrat() {
-    if (V && V.n === SP.LEVELS.length) return V;
+    if (V && V.n === SP.ENDLOS_REIHE.length) return V;
     const rolle = {}, karten = [], nachTyp = {}, erst = {}, gangTyp = {}, gel = [], G = E.gelaende;
     Object.keys(E.rollen).forEach(function (r) { E.rollen[r].forEach(function (t) { rolle[t] = r; }); });
-    SP.LEVELS.forEach(function (L, m) {
+    SP.ENDLOS_REIHE.forEach(function (L, m) {
       const vor = [];
       SP.stagesOf(L).forEach(function (s, si) {
         const gaenge = s.terrain.filter(function (d) { return d.kind === 'gang'; }).map(function (d) { return [d.t, gangBis(d)]; });
@@ -25,7 +25,7 @@
           const im = w[4] === 0.5 && gaenge.some(function (g) { return w[0] >= g[0] && w[0] < g[1]; });
           const k = { id: karten.length, m: m, typ: w[1], n: w[2], gap: w[3], x: w[4], elite: w[5] === 'elite', rolle: rolle[w[1]] || null };
           karten.push(k); (nachTyp[k.typ] = nachTyp[k.typ] || []).push(k);
-          if (!has(erst, k.typ)) erst[k.typ] = SP.stufe(m);
+          if (!has(erst, k.typ)) erst[k.typ] = m + 1;
           if (im) gangTyp[k.typ] = true;
         });
         const arten = {};
@@ -36,7 +36,7 @@
       });
       gel.push(vor);
     });
-    return (V = { n: SP.LEVELS.length, rolle: rolle, karten: karten, nachTyp: nachTyp, erst: erst, gangTyp: gangTyp, gel: gel });
+    return (V = { n: SP.ENDLOS_REIHE.length, rolle: rolle, karten: karten, nachTyp: nachTyp, erst: erst, gangTyp: gangTyp, gel: gel });
   }
   SP.endlosVorrat = vorrat;
 
@@ -108,11 +108,11 @@
     let kand = [];
     for (let m = 0; m < c; m++) alle.push(m);
     if (bossPlatz) {
-      kand = alle.filter(function (m) { return SP.LEVELS[m].boss && g0 >= SP.stufe(m) - E.boss.vor; });
+      kand = alle.filter(function (m) { return SP.ENDLOS_REIHE[m].boss && g0 >= m + 1 - E.boss.vor; });
       if (!kand.length) kand = [0];
     } else kand = alle;
-    if (vor) { const ohne = kand.filter(function (m) { return SP.LEVELS[m].id !== vor.th; }); if (kand.length >= 3 && ohne.length >= 2) kand = ohne; }
-    if (bossPlatz) { const ohne = kand.filter(function (m) { return SP.LEVELS[m].boss !== letzterBoss; }); if (ohne.length >= 2) kand = ohne; }   // weicht zuerst: steht in 2.5 unter der Themenregel
+    if (vor) { const ohne = kand.filter(function (m) { return SP.ENDLOS_REIHE[m].id !== vor.th; }); if (kand.length >= 3 && ohne.length >= 2) kand = ohne; }
+    if (bossPlatz) { const ohne = kand.filter(function (m) { return SP.ENDLOS_REIHE[m].boss !== letzterBoss; }); if (ohne.length >= 2) kand = ohne; }   // weicht zuerst: steht in 2.5 unter der Themenregel
     SP.withRng(mische(seed, nr, 7), function () { mischen(kand); });
     return kand[karte % kand.length];
   }
@@ -127,7 +127,7 @@
     renner: function (d) { if (typeof d.x === 'number') d.x = r3(1 - d.x); }
   };
   function gelaendeWahl(m, platz, darf, vor) {
-    const G = E.gelaende, P = E.plaetze[platz], T = E.themen[SP.LEVELS[m].id] || { gelaende: [] }, leer = { terrain: [], art: null, von: null, gang: null };
+    const G = E.gelaende, P = E.plaetze[platz], T = E.themen[SP.ENDLOS_REIHE[m].id] || { gelaende: [] }, leer = { terrain: [], art: null, von: null, gang: null };
     const wurf = SP.rng(), seite = SP.rng() < 0.5, zeit = G.start[0] + int(G.start[1] - G.start[0] + 1);   // immer gleich viele Zufallszahlen
     const kand = vorrat().gel[m].filter(function (v) {
       return T.gelaende.indexOf(v.art) >= 0 && (P.ohne || []).indexOf(v.art) < 0 && !(v.art === 'gang' && vor && vor.gel === 'gang') &&
@@ -242,7 +242,7 @@
     const vor = weg.filter(function (e) { return e.nr === nr - 1; })[0] || null, boss = P.abschluss === 'boss';
     const darf = function (typ) { return has(Vr.erst, typ) && Vr.erst[typ] <= c && g >= Vr.erst[typ] - E.typAb; };
     const saat = mische(seed, nr, karte);
-    let m = themaWahl(seed, nr, karte, c, g0, platz, weg), L = SP.LEVELS[m], T = E.themen[L.id] || { leit: [] };
+    let m = themaWahl(seed, nr, karte, c, g0, platz, weg), L = SP.ENDLOS_REIHE[m], T = E.themen[L.id] || { leit: [] };
     const plan = SP.withRng(saat, function () {
       const welt = int(SP.stagesOf(L).length);
       for (let v = 0; v < E.versuche && !opt.ersatz; v++) {
@@ -253,7 +253,7 @@
       return null;
     }) || (function () {   // Notnagel: fester Plan aus SP.ENDLOS.ersatz
       const X = E.ersatz, bau = E.bau[P.bau];
-      m = Math.max(0, SP.LEVELS.findIndex(function (l) { return l.id === X.thema; })); L = SP.LEVELS[m]; T = E.themen[L.id] || { leit: [] };
+      m = Math.max(0, SP.ENDLOS_REIHE.findIndex(function (l) { return l.id === X.thema; })); L = SP.ENDLOS_REIHE[m]; T = E.themen[L.id] || { leit: [] };
       const waves = X[P.bau].map(function (w) { return w.slice(); });
       return { welt: 0, gel: { terrain: [], art: null, von: null, gang: null }, versuche: E.versuche, locker: true, ersatz: true, w: { waves: waves,
         abschnitte: bau.map(function (A) {

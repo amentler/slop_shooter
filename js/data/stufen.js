@@ -9,6 +9,10 @@
   SP.STUFE_MAX = 10;
   SP.FINALE = 'herzwerk';   // mit dieser Mission ist die Kampagne geschafft
   SP.LEVELS.forEach(function (L) { if (!L.stufe) L.stufe = STUFE[L.id]; });
+  /* Zusatzeinsätze und Vorrat des Endlosmodus als Missionen, nach den Listen in js/data/kampagne.js */
+  const mission = function (id) { return SP.MISSION && SP.MISSION[id] || SP.LEVELS.filter(function (l) { return l.id === id; })[0]; };
+  SP.ZUSATZ = SP.KAMPAGNE.zusatz[SP.KAMPAGNE.aktiv].map(mission);
+  SP.ENDLOS_REIHE = SP.KAMPAGNE.endlos.map(mission);
   /* Stufe der Mission mit dem Index idx; ohne Mission (Testgelände) NaN: Damit gilt überall der schwächste Wert, und kein Gegner trägt eine Waffe. */
   SP.stufe = function (idx) { const L = SP.LEVELS[idx]; return L ? L.stufe : NaN; };
   /* Index einer Mission nach Kennung; alles andere (Index, 'test') kommt unverändert zurück. */

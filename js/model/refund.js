@@ -47,7 +47,7 @@
     const pts = function (d, s, a) { return Math.min(SP.ATTR_MAX * SP.ATTR_PTS, int(s.src.attrs && s.src.attrs[a.id]) * (d.v === 1 ? 6 : 1)); };
     const now = {};
     shipsOf(o).forEach(function (s) { now[s.id] = s; });
-    return SP.LEVELS.every(function (l) { return !(old.completed && old.completed[l.id]) || !!(o.completed && o.completed[l.id]); }) &&
+    return SP.missionen().every(function (l) { return !(old.completed && old.completed[l.id]) || !!(o.completed && o.completed[l.id]); }) &&
       shipsOf(old).every(function (s) {
         const n = now[s.id];
         return !!n && SP.ATTRS.every(function (a) { return pts(o, n, a) >= pts(old, s, a); }) &&
