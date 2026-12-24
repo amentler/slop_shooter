@@ -8,7 +8,7 @@
      jagd     Kette mit Vorhalt vom Boss oder von einem Gegner im oberen Feld
    Randgeschütze sind Gegner (Typ randgeschuetz): Wer eins vor dem Feuern zerstört, dem bleibt der Angriff erspart; Eis, Elektro und
    Blendung halten seine Uhr an. peilung und jagd stehen als Körper in S.ter und haben kein Gerät, das wie ein Ziel aussieht.
-   Alles ist mindestens SP.DRUCK.warn Sekunden (ab Mission 7 spaet.warn) vorher zu sehen; danach folgt die Linie dem Schiff nicht mehr. */
+   Alles ist vorher zu sehen: Grundzeit SP.DRUCK.warn (ab Mission 7 spaet.warn), gekürzt nach SP.ANSAGE; danach folgt die Linie dem Schiff nicht mehr. */
 (function () {
   'use strict';
   const SP = window.SP, G = SP.game, sys = G.sys, FX = SP.fx, V = SP.gfx.view, W = V.W, Q = SP.DRUCK, K = G.TER;
@@ -24,7 +24,7 @@
     for (const b of G.S.ter) if (b.kind === 'gang') { const g = sys.gangAt(b, y); if (g) return g; }
     return [0, W];
   }
-  const zeit = function () { return G.S.idx >= Q.spaet.ab ? Q.spaet : Q; };   // Ansage und Stillstand der Linie je Mission
+  const zeit = function (art) { const z = G.S.idx >= Q.spaet.ab ? Q.spaet : Q; return { warn: sys.ansage(null, z.warn, art), fest: z.fest }; };   // Ansage und Stillstand der Linie je Mission
   const put = function (o) { G.S.ter.push(Object.assign({ t: 0, k: 0, frei: true, warn: zeit().warn, fest: zeit().fest }, o)); };
   const linie = function (b) { sys.eBeam({ style: 'mark', color: '#ff9ab0', half: 1.4, warn: b.warn, fire: 0, x: b.x, y: b.y, a: b.a, at: function (m) { m.x = b.x; m.y = b.y; m.a = b.a; return !b.dead; } }); };
 
@@ -40,7 +40,7 @@
     if (!G.S.L.druck) return;
     const E = SP.ENEMIES.randgeschuetz.rand.enge, s0 = SP.rng() < 0.5 ? -1 : 1;
     b.wache = [0, 1].map(function (i) {
-      const e = geschuetz(i ? -s0 : s0, -80, { enge: b, ab: E.ab[i], halt: E.halt[i], auf: 1, q: 1, ein: 1e9, n: 0, kette: E.kette, folgt: true, warn: Math.max(E.warn, zeit().warn) });
+      const e = geschuetz(i ? -s0 : s0, -80, { enge: b, ab: E.ab[i], halt: E.halt[i], auf: 1, q: 1, ein: 1e9, n: 0, kette: E.kette, folgt: true, warn: Math.max(sys.ansage(null, E.warn), zeit().warn) });
       e.brood = false; e.hp = e.maxhp = e.hp * E.leben; e.ang = Math.PI / 2; return e;
     });
     b.wt = E.takt; b.wi = 0;
@@ -106,7 +106,7 @@
       const s = SP.rng() < 0.5 ? -1 : 1, m = p.y > V.H - V.bot - Q.gasse / 2 ? -1 : SP.rng() < 0.5 ? 0 : -1;   // eine Bahn liegt auf der Höhe des Schiffs
       for (let i = 0; i < 3; i++) { const q = (i % 2 ? -s : s), y = p.y + (m + 1 - i) * Q.gasse; if (y > V.H * 0.36 && y < V.H - 12) geschuetz(q, y, { ein: SP.ENEMIES.randgeschuetz.rand.zange, n: Q.kette - 1, kette: Q.kette - 1 }); }
     },
-    peilung: function () { put({ kind: 'peilung', n: 3, nt: 0 }); },
+    peilung: function () { put({ kind: 'peilung', n: 3, nt: 0, warn: zeit('voll').warn }); },
     jagd: function () {
       const S = G.S; let e = S.boss && !S.boss.dead ? S.boss : null;
       if (!e) for (const o of S.enemies) if (!o.dead && !o.def.solid && !o.def.rand && o.y > 30 && o.y < V.H * 0.4 && (!e || o.r > e.r)) e = o;

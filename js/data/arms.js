@@ -8,7 +8,7 @@
   SP.ARMS = {
     /* Schaden je Treffer am Spieler nach Art (vor dem Schadensfaktor der Mission) und Zuwachs je Waffenstufe über 1 */
     dmg: { bullet: 9, orb: 11, flame: 6, beam: 18, charge: 24, front: 17 }, perLvl: 0.04,
-    /* Ankündigung in Sekunden: Mündung lädt in Waffenfarbe auf; Gewehr und Strahl zeigen zusätzlich ihre Linie. Nach dem
+    /* Ankündigung in Sekunden (Grundzeit, gezeigt wird sie kürzer: SP.ANSAGE): Mündung lädt in Waffenfarbe auf; Gewehr und Strahl zeigen zusätzlich ihre Linie. Nach dem
        Anteil lock dreht die Waffe nicht mehr nach. */
     tele: { bullet: 0.22, orb: 0.25, flame: 0.32, beam: 0.55, charge: 0.55, aim: 0.42, front: 0.6 }, lock: 0.62,
     every: { bullet: 2.6, orb: 2.9, flame: 3.4, beam: 4.4, charge: 5, aim: 3.2, front: 4.4 },   // Sekunden zwischen zwei Salven

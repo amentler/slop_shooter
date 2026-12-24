@@ -41,7 +41,7 @@
       return { e: e, n: seen.length, linie: linie, erst: erst, kills: S.kills - k0, geld: S.coins.length + S.credits, weg: kanone(S).length === 0, strahl: S.ebeams.length, ganz: p.hull + p.shield >= h };
     }); };
     const a = ab(''), w = ab('weg'), eis = ab('eis'), bl = ab('blind');
-    ok('X Randgeschütz: erst sichtbar, dann Linie, dann Kette, danach zieht es ab', a.n === SP.DRUCK.kette && a.linie >= R.ein - 0.05 && a.erst - a.linie >= SP.DRUCK.warn - 0.05 && a.weg && a.kills === 0 && !a.geld);
+    ok('X Randgeschütz: erst sichtbar, dann Linie, dann Kette, danach zieht es ab', a.n === SP.DRUCK.kette && a.linie >= R.ein - 0.05 && a.erst - a.linie >= SP.ANSAGE.min.ziel - 0.03 && a.weg && a.kills === 0 && !a.geld);
     ok('X zerstört vor dem Feuern: kein Schuss, keine Linie, kleine Beute, kein Abschuss in der Bilanz', w.n === 0 && w.strahl === 0 && w.e.dead && w.geld > 0 && w.kills === 0);
     ok('X Eis und Blendung halten es auf, danach feuert es', eis.erst - a.erst > 0.4 && bl.erst - a.erst > 1 && eis.n > 0 && bl.n > 0);
     ok('X es rammt nicht: das Schiff darf dicht darunter und darüber', flug(3, function (D, S, p) {

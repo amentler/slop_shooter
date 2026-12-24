@@ -92,7 +92,7 @@
   const st = T.sturm;
   K.sturm = {
     start: function (d) {
-      const b = put({ kind: 'sturm', t: 0, warn: d.warn, dur: d.dur, tick: 0, n: 0, schild: [] });
+      const b = put({ kind: 'sturm', t: 0, warn: sys.ansage(d.von || null, d.warn, 'voll'), dur: d.dur, tick: 0, n: 0, schild: [] });
       d.schilde.forEach(function (x, i) { b.schild.push(put({ kind: 'schild', x: x * W, y: -40, w: st.schild, h: st.hoch, vx: i % 2 ? -st.drift : st.drift, sturm: b })); });
       SP.audio.play('bossWarn', { vol: 0.5 });
     },

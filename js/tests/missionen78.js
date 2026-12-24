@@ -49,10 +49,10 @@
     let weit = 0, breit = true;
     SP.stagesOf(LV[M8])[0].terrain.forEach(function (d) {
       if (d.kind !== 'sturm') return;
-      if (d.warn < 0.8) breit = false;
-      for (let x = 14; x <= W - 14; x += 2) weit = Math.max(weit, Math.min.apply(null, d.schilde.map(function (f) { return Math.max(0, Math.abs(x - f * W) - T.sturm.schild / 2 + T.sturm.drift * d.warn); })) - 126 * (d.warn - 0.3));
+      const warn = d.warn * SP.ANSAGE.alle[1]; if (warn < 0.8) breit = false;
+      for (let x = 14; x <= W - 14; x += 2) weit = Math.max(weit, Math.min.apply(null, d.schilde.map(function (f) { return Math.max(0, Math.abs(x - f * W) - T.sturm.schild / 2 + T.sturm.drift * warn); })) - 230 * (warn - 0.35));
     });
-    ok('U Sonnensturm: ein Schiff mit Tempo 126 erreicht aus jeder Spalte rechtzeitig einen Schatten von mindestens 70 Breite', breit && weit <= 0 && T.sturm.schild >= 70);
+    ok('U Sonnensturm: das langsamste Schiff (Tempo 230, 0,25 s Reaktion) erreicht aus jeder Spalte rechtzeitig einen Schatten von mindestens 70 Breite', breit && weit <= 0 && T.sturm.schild >= 70);
     const sturm = function (inSchatten) {
       const D = leer(M8), S = D.S, d = SP.stagesOf(LV[M8])[0].terrain[0]; G.TER.sturm.start(d);
       const b = S.ter.filter(function (q) { return q.kind === 'sturm'; })[0], voll = S.p.hull + S.p.shield; let frueh = false, treffer = 0, alt = voll;
@@ -93,8 +93,8 @@
     });
     ok('U Druck: wer an einer Stelle stehen bleibt, wird überall getroffen – auch in den Ecken (' + steh.join() + ')', steh.every(function (n) { return n >= 3; }));
     let ansage = 9, luecke = 9;
-    LV.forEach(function (L) { if (L.druck) { ansage = Math.min(ansage, SP.DRUCK.spaet.warn - (L.druck.every < 2 ? 1 : 0)); L.druck.art.forEach(function (a) { if (!sys.druckStart[a]) ansage = 0; }); } });
-    luecke = SP.DRUCK.gasse; ok('U Druck: Ansage mindestens 0,8 s, danach steht die Linie mindestens 0,35 s still, Bahnen im Abstand von mindestens 70', ansage >= 0.8 && SP.DRUCK.spaet.fest >= 0.35 && luecke >= 70);
+    LV.forEach(function (L) { if (L.druck) { ansage = Math.min(ansage, SP.DRUCK.spaet.warn * SP.ANSAGE.alle[1] - (L.druck.every < 2 ? 1 : 0)); L.druck.art.forEach(function (a) { if (!sys.druckStart[a]) ansage = 0; }); } });
+    luecke = SP.DRUCK.gasse; ok('U Druck: Ansage mindestens 0,6 s, danach steht die Linie mindestens 0,35 s still, Bahnen im Abstand von mindestens 70', ansage >= 0.6 && SP.DRUCK.spaet.fest >= 0.35 && luecke >= 70);
 
     /* Narziss */
     D = leer(M7); S = D.S; let b = boss(D, 'narziss'); lauf(D, 6, function (s) { s.p.inv = 1; }); const plat = S.ter.filter(function (q) { return q.kind === 'spiegel'; }).length;
@@ -113,12 +113,12 @@
     ok('U Janus: beide Gesichter wechseln sich ab, dann teilt die Grenze das Feld, zuletzt zwei Hälften; eine bleibt immer vorn', seiten[1] && seiten[-1] && gr && b.hits.length === 2 && vorn === alle && nahe > 60);
     ok('U Trefferkreise der neuen Bosse mindestens 34, Lücken im Ring mindestens 60 Grad', SP.BOSSES.janus.haelfte * SP.SIZE.boss >= 34 && SP.BOSSES.janus.luecke >= 60 && SP.BOSSES.narziss.luecke >= 60);
 
-    /* Ankündigungen: jeder scharfe Strahl und jede gezeigte Bahn mindestens 0,8 s */
+    /* Ankündigungen: jeder scharfe Strahl und jede gezeigte Bahn mindestens 0,55 s (SP.ANSAGE) */
     let kurz = 9, viel = 0, meng = 0;
     [['narziss', M7], ['janus', M8]].forEach(function (q) { [1, 0.5, 0.2].forEach(function (f) {
       const D = leer(q[1]), S = D.S, b = boss(D, q[0]); lauf(D, 22, function (s) { s.p.inv = 1; b.hp = b.maxhp * f; s.p.tx = 200 + 150 * Math.sin(s.t); s.ebeams.forEach(function (x) { kurz = Math.min(kurz, x.warn); }); viel = Math.max(viel, s.eb.length); meng = Math.max(meng, s.enemies.length); });
     }); });
-    ok('U neue Bosse: jede Bahn mindestens 0,8 s vorher gezeigt, höchstens 90 Geschosse und 24 Gegner (' + viel + ', ' + meng + ')', kurz >= 0.8 && viel <= 90 && meng <= 24);
+    ok('U neue Bosse: jede Bahn mindestens 0,55 s vorher gezeigt, höchstens 90 Geschosse und 24 Gegner (' + viel + ', ' + meng + ')', kurz >= SP.ANSAGE.min.voll - 1e-9 && viel <= 90 && meng <= 24);
     G.stop(); SP.resetSave();
   });
 })();
