@@ -303,21 +303,24 @@
     for (let i = 0; i < n; i++) {
       const a = a0 + (n > 1 ? (i / (n - 1) - 0.5) * w.arc : 0) + (w.wave ? 0.24 * Math.sin(S.t * 3.4 + i * 1.3) : 0), dx = Math.cos(a), dy = Math.sin(a), load = bundle(i, n, w.count);
       const d = w.dmg * load * (1 + w.crit) * (1 + 2 * w.after * (w.afterDmg || 0) * 0.3);   // Krit als Mittelwert; die Nachexplosionen der höchsten Ausbaustufe stecken im Schuss
-      const len = sys.terrainRay(ox, oy, dx, dy, V.H + 200), hits = [];
+      let len = sys.terrainRay(ox, oy, dx, dy, V.H + 200); const hits = [];
       for (const e of S.enemies) {
         if (e.dead || e.y < -e.r) continue;
         const h = sys.ray(e, ox, oy, dx, dy, 3 * w.width + slack(e));   // trifft so breit wie vor der Verkleinerung
         if (h && h.d - h.r <= len) { h.e = e; hits.push(h); }
       }
       hits.sort(function (u, v) { return u.d - v.d; });
-      hits.forEach(function (h, j) {
-        const e = h.e, x = ox + dx * (h.d - h.r * 0.5), y = oy + dy * (h.d - h.r * 0.5);
+      const treffer = function (e, h, j, ox, oy, dx, dy, d, kette) {
+        const x = ox + dx * (h.d - h.r * 0.5), y = oy + dy * (h.d - h.r * 0.5);
         damage(e, d, false);
         if (w.ring && !j) sys.ringWave(w, x, y, d, e);
         if (w.burn && !e.dead) { e.burn = Math.max(e.burn, w.burn); e.burnT = 3; }
-        if (w.frost || w.hold || (w.chain && !j)) sys.strike({ frost: w.frost, hold: w.hold, chain: j ? 0 : w.chain, color: w.color, w: w }, e, d);   // der Funke springt nur vom ersten Ziel
+        if (w.frost || w.hold || (w.chain && !j)) sys.strike({ frost: w.frost, hold: w.hold, chain: j ? 0 : kette, color: w.color, w: w }, e, d);   // der Funke springt nur vom ersten Ziel
         if (j < 5) FX.hit({ x: x, y: y, vx: dx * 600, vy: dy * 600, r: 3, form: 'bullet', color: w.color, c2: w.c2, c3: w.c3 }, e, false, d);
-      });
+      };
+      hits.forEach(function (h, j) { treffer(h.e, h, j, ox, oy, dx, dy, d, w.chain); });
+      if (w.prall) len = sys.knick(w, ox, oy, dx, dy, len, 'frei', hits.map(function (h) { return h.e; }), 3 * w.width, 999,   // knickt am Rand ab (gummi.js)
+        function (e, h, j, k, x, y, ux, uy) { treffer(e, h, j, x, y, ux, uy, d * Math.pow(SP.GUMMI.schaden, k), Math.min(w.chain, SP.GUMMI.kette)); }, function (x, y, a, l) { railTrail(x, y, a, l, w, load, false, i); });
       railTrail(ox, oy, a, len, w, load, false, i);
     }
     sys.woher = null;
@@ -353,7 +356,8 @@
         pierce: flame ? 999 : w.pierce, hit: null, life: life, max: life,
         burn: w.burn, explode: flame ? 0 : w.explode, color: w.color, c2: w.c2, c3: w.c3, tg: w.tg, rb: w.rb, ph: rand(0, TAU), crit: w.crit,
         age: 0, wave: w.wave ? (w.form === 'flame' ? 12 : 24) * w.wave * ((w.flip = !w.flip) ? 1 : -1) : 0, homing: w.homing ? 4.2 * (n > 3 ? 1 - 0.45 * Math.abs(2 * i / (n - 1) - 1) : 1) : 0,   // äußere Geschosse eines Schwarms drehen träger ein: er kommt aus der Breite
-        frost: w.frost, chain: w.chain, hold: w.hold, tier: w.charge ? w.tier : 0, after: w.after, afterDmg: w.afterDmg
+        frost: w.frost, chain: w.chain, hold: w.hold, tier: w.charge ? w.tier : 0, after: w.after, afterDmg: w.afterDmg,
+        fed: S.pb.length > SP.GUMMI.viele ? Math.min(1, w.prall) : w.prall   // Abpraller, die noch übrig sind (gummi.js)
       });
     }
   }
@@ -429,6 +433,7 @@
     const S = G.S; sys.woher = b.w; sys.wo = b;
     let d = b.dmg, crit = false;
     if (b.rueck && e.boss) d *= SP.WILD.boss;
+    if (b.war && b.war.indexOf(e) >= 0) d *= SP.GUMMI.wieder;   // abgeprallt und zurück beim selben Gegner
     if (!b.nocrit && SP.rng() < (b.crit === undefined ? S.crit : b.crit)) { d *= 2; crit = true; }
     damage(e, d, crit);
     SP.audio.play('hit');
@@ -471,12 +476,16 @@
       const tl = sys.terrainRay(bx, oy, dx, dy, V.H + 200);   // Strahl endet am Gelände
       while (hits.length && hits[hits.length - 1].d - hits[hits.length - 1].r > tl) hits.pop();
       let len = V.H + 200, cnt = 0, first = null;
+      const da = w.prall ? [] : null, treffer = function (e, d, x, y, dx, dy) {
+        dot(e, d); traf = true;
+        if (w.burn && !e.dead) { e.burn = Math.max(e.burn, w.burn); e.burnT = 3; }
+        if (w.frost) sys.chill(e, w.frost * dt, w);
+        FX.beamTouch(e, x, y, dx, dy, w, dt, S.t);
+      };
       for (const h of hits) {
-        dot(h.e, dps * zeit); traf = true;
-        if (w.burn && !h.e.dead) { h.e.burn = Math.max(h.e.burn, w.burn); h.e.burnT = 3; }
-        if (w.frost) sys.chill(h.e, w.frost * dt, w);
+        treffer(h.e, dps * zeit, bx + dx * h.d, oy + dy * h.d, dx, dy);
         if (!first) first = h;
-        FX.beamTouch(h.e, bx + dx * h.d, oy + dy * h.d, dx, dy, w, dt, S.t);
+        if (da) da.push(h.e);
         cnt++;
         if (cnt > w.pierce) { len = Math.max(10, h.d - h.r * 0.4); break; }
       }
@@ -484,6 +493,13 @@
       if (len > tl) len = tl;
       if (first && w.ring) sys.ringWave(w, bx + dx * (first.d - first.r * 0.5), oy + dy * (first.d - first.r * 0.5), dps * dt, first.e, true);
       if (first && (w.chain || w.hold || w.explode)) beamTick(w, i, first, bx + dx * first.d, oy + dy * first.d, dps);
+      if (da && !w.sw) len = sys.knick(w, bx, oy, dx, dy, len, cnt > w.pierce ? 'gegner' : 'frei', da, half, w.pierce,   // knickt ab und läuft weiter (gummi.js)
+        function (e, h, j, k, x, y, ux, uy) {
+          const q = dps * Math.pow(SP.GUMMI.schaden, k), tx = x + ux * h.d, ty = y + uy * h.d;
+          treffer(e, q * zeit, tx, ty, ux, uy);
+          if (!j && (w.chain || w.hold || w.explode)) beamTick(w, i + k * 32, h, tx, ty, q, SP.GUMMI.kette);
+        },
+        function (x, y, a, l) { S.beams.push({ a: a, len: l, half: half * K.shot, z: K.shot, x: x, y: y, color: w.color, c2: w.c2, c3: w.c3, tg: w.tg, rb: w.rb, n: load }); });
       FX.beam(bx, oy, dx, dy, len, len < V.H + 200, half * K.shot, w, dt);
       S.beams.push({ a: a, len: len, half: half * K.shot, z: K.shot, x: bx, y: oy, color: w.color, c2: w.c2, c3: w.c3, tg: w.tg, rb: w.rb, n: load });
     }
@@ -501,11 +517,11 @@
     }
   }
   /* Strahl mit Kettensprung oder Explosion: beides im Takt SP.ZUSTAND.kette.takt am ersten Ziel; Schaden wie über die Zeit verteilt. */
-  function beamTick(w, i, h, x, y, dps) {
+  function beamTick(w, i, h, x, y, dps, kette) {
     const S = G.S, T = SP.ZUSTAND.kette.takt, at = w.tickAt || (w.tickAt = []);
     if (S.t < (at[i] || 0)) return;
     at[i] = S.t + T;
-    if (w.chain || w.hold) sys.strike({ chain: w.chain, hold: w.hold, color: w.color }, h.e, dps * T);
+    if (w.chain || w.hold) sys.strike({ chain: kette ? Math.min(w.chain, kette) : w.chain, hold: w.hold, color: w.color }, h.e, dps * T);
     if (!w.explode) return;
     FX.ring(x, y, w.explode, w.color, 0.25);
     for (const o of S.enemies) if (o !== h.e && !o.dead && o.y > -o.r && sys.near(o, x, y, w.explode)) dot(o, dps * T * 0.5);
@@ -682,6 +698,7 @@
       b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
       if (b.form === 'flame') { b.vx *= 1 - SP.FLAMME_BREMSE * dt; b.vy *= 1 - SP.FLAMME_BREMSE * dt; FX.flameShot(b, dt); }
       if (b.wave) sys.umkehren(b);
+      if (b.fed > 0) sys.prallKante(b);
       if (b.life <= 0 || b.y < -30 || b.y > V.H + 30 || b.x < -30 || b.x > W + 30) { b.dead = true; continue; }
       let weit = 0, bx = b.x, by = b.y;   // Flammen suchen nur dreißigmal je Sekunde nach Treffern, dafür um die Mitte der seither geflogenen Strecke
       if (b.form === 'flame' && b.w) { b.sucht = (b.sucht || 0) + dt; if (b.sucht < 0.0333) { if (sys.pbTerrain(b, dt)) b.dead = true; continue; } const q = b.sucht * 0.5; bx -= b.vx * q; by -= b.vy * q; weit = Math.sqrt(b.vx * b.vx + b.vy * b.vy) * q * 0.3; b.sucht = 0; }
@@ -691,6 +708,7 @@
         if (!sys.near(e, bx, by, br + slack(e))) continue;
         if (b.hit && b.hit.indexOf(e) >= 0) continue;
         hitEnemy(b, e); sys.splittern(b, e);
+        if (b.fed > 0 && (b.pierce <= 0 || b.form === 'flame')) { sys.prallGegner(b, e); break; }   // erst durchschlagen, dann abprallen
         if (b.pierce > 0) { b.pierce--; sys.wachsen(b); (b.hit || (b.hit = [])).push(e); }
         else { b.dead = true; break; }
       }
