@@ -755,6 +755,6 @@
   }
 
   Object.assign(sys, { railTrail: railTrail, dot: dot, flushDmg: flushDmg, damage: damage, kill: kill, hurt: hurt, dropPickup: dropPickup, dropSmall: dropSmall, applyPickup: applyPickup, keepPickup: keepPickup,
-    refreshStats: refreshStats, shoot: shoot, fireAngle: fireAngle, useSkill: useSkill, updateBlasts: updateBlasts,
+    refreshStats: refreshStats, shoot: shoot, strahl: updateBeam, fireAngle: fireAngle, useSkill: useSkill, updateBlasts: updateBlasts,
     updateDropTimer: updateDropTimer, updatePlayer: updatePlayer, updateShots: updateShots, updateDrops: updateDrops });
 })();
