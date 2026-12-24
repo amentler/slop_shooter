@@ -175,10 +175,10 @@
        Waffen werden nach festen Regeln erzeugt. */
     welle: { name: 'Pendellauf', art: 'form', price: 1500, unlock: 0, color: ['#3dffd0'],
       desc: 'Formgeber: schwache Geschosse in Schlangenlinien. In einer Fusion bestreicht die ganze Waffe eine breite Bahn.',
-      m: { wave: 1, dmg: 0.42, rate: 0.9, heat: 0.7 }, kern: { wave: 1, dmg: 0.85, rate: 1.3 } },
+      m: { wave: 1, dmg: 0.52, rate: 0.9, heat: 0.7 }, kern: { wave: 1, dmg: 0.85, rate: 1.3 } },
     drohne: { name: 'Suchdrohnen', art: 'form', price: 2000, unlock: 1, color: ['#8e86ff', '#ffffff'],
       desc: 'Formgeber: kleine, schwache Drohnen, die sich ihr Ziel selbst suchen. In einer Fusion sucht die ganze Waffe.',
-      m: { homing: 1, dmg: 0.62, rate: 0.5, speed: 0.55, size: 1, heat: 0.8 }, kern: { homing: 1, dmg: 0.85, rate: 0.7, speed: 0.55, size: 1.2 } },
+      m: { homing: 1, dmg: 0.8, rate: 0.5, speed: 0.55, size: 1, heat: 0.8 }, kern: { homing: 1, dmg: 0.85, rate: 0.7, speed: 0.55, size: 1.2 } },
     /* Kanone: lädt sich sichtbar auf (charge) und wird von Hand ausgelöst – ein einzelnes, sehr starkes Geschoss.
        Ihre Eigenschaft „aufladend" lässt sich mit jeder anderen Waffe kombinieren: die Fusion ist deren Superwaffe
        (Regeln in SP.TRAITS.base.lader, Programm in js/model/catalog.js). */

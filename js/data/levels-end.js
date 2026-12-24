@@ -52,7 +52,7 @@
          Verfolger im Gang – Hetzer von beiden Seiten – Fenris, der selbst überholt. */
       id: 'treibjagd', name: 'Treibjagd', boss: 'fenris', tint: '#ffc46b', muenzrand: true,
       desc: 'Mit dem Schlüssel zum Herzwerk an Bord bist du die Beute. Die Meute kommt von hinten, und an ihrer Spitze jagt Fenris.',
-      hpMul: 10, dmgMul: 15, bossDmg: 0.25, creditMul: 260, reward: 218000, first: 273000, druck: { every: 5, boss: 7, art: ['jagd', 'flanke', 'peilung'] },
+      hpMul: 10, dmgMul: 21, bossDmg: 0.37, creditMul: 260, reward: 218000, first: 273000, druck: { every: 4.2, boss: 7, art: ['jagd', 'flanke', 'peilung'] },
       stages: [
         {
           name: 'Aufbruch', welt: 0, guard: { type: 'jaeger', name: 'Leithund', arm: 'drachen:8', hp: 6500, cr: 27000, way: 'acht', call: 'hetzer', every: 6 },
@@ -75,8 +75,8 @@
             { kind: 'renner', t: 33, type: 'jaeger', n: 6, every: 0.7, x: 'p' }, { kind: 'biss', t: 41, hoch: 0.28 }
           ],
           waves: [
-            [1, 'drone', 14, 0.16, 'r'], [9, 'jaeger', 8, 0.35, 0.5], [16, 'stachel', 3, 0.9, 0.5], [20, 'drone', 12, 0.2, 0.5], [24, 'hetzer', 3, 0.8, 'v'],
-            [28, 'schuetze', 4, 0.6, 's'], [32, 'querlaeufer', 6, 0.4, 'v'], [37, 'spalter', 5, 0.5, 's'], [39, 'panzer', 1, 0, 0.5, 'elite'], [43, 'hetzer', 2, 0.8, 'v'], [45, 'bollwerk', 2, 1, 'v'], [48, 'kamikaze', 11, 0.22, 'r']
+            [1, 'drone', 14, 0.16, 'r'], [9, 'jaeger', 8, 0.35, 0.5], [13, 'kamikaze', 8, 0.25, 'r'], [16, 'stachel', 3, 0.9, 0.5], [20, 'drone', 12, 0.2, 0.5], [24, 'hetzer', 3, 0.8, 'v'],
+            [28, 'schuetze', 4, 0.6, 's'], [32, 'querlaeufer', 6, 0.4, 'v'], [35, 'jaeger', 8, 0.26, 'z'], [37, 'spalter', 5, 0.5, 's'], [39, 'panzer', 1, 0, 0.5, 'elite'], [43, 'hetzer', 2, 0.8, 'v'], [45, 'bollwerk', 2, 1, 'v'], [48, 'kamikaze', 11, 0.22, 'r']
           ]
         },
         {
@@ -86,7 +86,7 @@
             { kind: 'renner', t: 8, type: 'drone', n: 6, every: 0.65, x: 'p' }, { kind: 'biss', t: 18, hoch: 0.26 }, { kind: 'renner', t: 23, type: 'stachel', n: 4, every: 0.9, x: 'p' }, { kind: 'biss', t: 32, hoch: 0.32 }
           ],
           waves: [
-            [1, 'querlaeufer', 7, 0.4, 'v'], [6, 'kamikaze', 8, 0.28, 'r'], [13, 'hetzer', 2, 0.7, 'v'], [16, 'jaeger', 8, 0.3, 's'], [21, 'bollwerk', 2, 0.8, 'v'],
+            [1, 'querlaeufer', 7, 0.4, 'v'], [6, 'kamikaze', 8, 0.28, 'r'], [10, 'drone', 12, 0.14, 'z'], [13, 'hetzer', 2, 0.7, 'v'], [16, 'jaeger', 8, 0.3, 's'], [21, 'bollwerk', 2, 0.8, 'v'], [24, 'schuetze', 4, 0.5, 's'],
             [26, 'panzer', 2, 1, 'v'], [29, 'drone', 10, 0.16, 'z'], [31, 'hetzer', 2, 0.6, 'v'], [34, 'jaeger', 9, 0.26, 's']
           ]
         }
@@ -97,7 +97,7 @@
          Verfolger, Dämmerung, jede auf den Schlag – Kronos, der sie alle benutzt. */
       id: 'herzwerk', name: 'Herzwerk', boss: 'kronos', tint: '#5fd0c4',
       desc: 'Das Werk, das alle Flotten baut. In seinem Inneren schlägt ein Herz, und alles bewegt sich in seinem Takt.',
-      hpMul: 14, dmgMul: 20.5, bossDmg: 0.25, creditMul: 400, reward: 360000, first: 450000, druck: { every: 5.5, boss: 8, art: ['flanke', 'peilung', 'jagd', 'zange'] },
+      hpMul: 14, dmgMul: 23.5, bossDmg: 0.25, creditMul: 400, reward: 360000, first: 450000, druck: { every: 5.5, boss: 8, art: ['flanke', 'peilung', 'jagd', 'zange'] },
       stages: [
         {
           name: 'Ringwerft', welt: 0, dmg: 0.8, druck: { every: 8, boss: 8, art: ['flanke', 'peilung', 'jagd'] }, guard: { type: 'bollwerk', name: 'Türsteher', arm: 'photonenfaecher:9', hp: 11000, cr: 45000, way: 'kreuz', call: 'zahnling', every: 7 },

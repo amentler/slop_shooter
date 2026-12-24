@@ -312,7 +312,7 @@
     return 'stufen';
   }
 
-  /* ---------- Modus: feste Bewaffnung ---------- */
+  /* ---------- Modus: feste Bewaffnung ---------- &etappe=1: jede Etappe einzeln wie im Spiel, mit der Verstärkung nach &fails=6 Niederlagen */
   function fixed() {
     const pilots = list('pilot', '1,2').map(Number), seeds = list('seeds', '1,2').map(Number), miss = list('mis', '0').map(Number), shipId = q.get('ship') || 'vanguard';
     const sets = (q.get('mods') || 'blase').split('|'), attr = +q.get('attr') || 0, wing = +q.get('wing') || 0;
@@ -333,8 +333,10 @@
             SP.ATTRS.forEach(function (a) { s.ships[shipId].attrs[a.id] = attr; });
             (q.get('eq') || '').split(',').filter(Boolean).forEach(function (t) { const p = t.split(':'); const e = {}; e[p[0]] = +p[1] || 1; SP.devFit(shipId, e); });
             set.split(',').forEach(function (t, i) { const p = t.split(':'); s.slots[i] = SP.invAdd(p[0], +p[1] || 1, 1, +p[2] || 0, +p[3] || 0); });
-            const lo = loadoutText(), r = fly(idx, pl);
-            if (r.win) { wins++; tsum += r.t; } else rest.push(r.boss === null ? 'vor Boss t=' + r.t : r.boss);
+            const lo = loadoutText();
+            if (q.get('etappe') === '1') SP.stagesOf(SP.LEVELS[idx]).forEach(function (x, st) { seedRandom(seed * 1000 + pl + idx * 77 + st); s.run.at[SP.LEVELS[idx].id] = { st: st, pz: st, fails: +q.get('fails') || 0, hier: +q.get('fails') || 0 }; const e = fly(idx, pl, true); rest.push('E' + (st + 1) + (e.win ? '+' : '-')); });
+            const r = q.get('etappe') === '1' ? { win: false, dmg: 0, hot: 0, boss: null, t: 0 } : fly(idx, pl);
+            if (r.win) { wins++; tsum += r.t; } else if (q.get('etappe') !== '1') rest.push(r.boss === null ? 'vor Boss t=' + r.t : r.boss);
             dmg += r.dmg; hp = lo.hull + lo.shield; hot += r.hot;
           });
           log('M' + (idx + 1) + ' | ' + set + ' | P' + pl + ' | ' + wins + '/' + seeds.length + ' | ' + (wins ? Math.round(tsum / wins) + ' s' : '–') + ' | ' + Math.round(dmg / seeds.length) + '/' + hp + ' | ' + rest.join(', ') + ' | ' + f1(hot / seeds.length));
@@ -384,7 +386,8 @@
     { id: 'phantom', wk: 4, fit: { gen: 4, boost: 1, tractor: 1 }, attrs: {}, waffen: ['brandhagel:3:10:7', 'schrot:2:0:10', 'laser:2'] },
     { id: 'schildwall', wk: 4, fit: { gen: [1, 4], cooler: 4, boost: 1, shield: 1 }, attrs: { shield: 3, regen: 3 }, waffen: ['brandhagel:3:10:7', 'kanone_blase_drohne:2:3:3', 'streu_laser_drohne:2:3:3'] },
     { id: 'vanguard', wk: 1, fit: { boost: 1, shield: 1 }, attrs: { hull: 2, shield: 2, speed: 1, regen: 1, agile: 0, cool: 2, cd: 0, energy: 1 }, waffen: ['blase:2', 'laser:2'] },   // Startschiff vor dem ersten Kauf
-    { id: 'salamander', wk: 2, fit: { cooler: 2, boost: 2, shield: 2, armor: 2 }, attrs: {}, waffen: ['brandhagel:3:4:3', 'schrot:3:3:3', 'laser:3'] }   // ohne Generatorfassung
+    { id: 'salamander', wk: 2, fit: { cooler: 2, boost: 2, shield: 2, armor: 2 }, attrs: {}, waffen: ['brandhagel:3:4:3', 'schrot:3:3:3', 'laser:3'] },   // ohne Generatorfassung
+    { id: 'schildwall', wk: 1, fit: { cooler: 1, gen: 1 }, attrs: { hull: 0, shield: 0, speed: 0, regen: 0, agile: 0, cool: 0, cd: 0, energy: 0 }, waffen: ['brandhagel:3:10:7', 'schrot:2:0:10', 'laser:2'] }   // frisch gekauft: Waffen des Phantoms, Restgeld in Kühler und Generator
   ];
   function ausstatten(F, l) {   // Spielstand mit Schiff, Geräten, Kühlerstufe l und Waffen des Prüffalls F
     SP.resetSave(); if (!SP.save.ships[F.id]) SP.newShip(F.id); SP.save.ship = F.id; const S = SP.save.ships[F.id];
