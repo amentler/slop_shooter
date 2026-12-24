@@ -848,7 +848,7 @@ Etappe als Einnahmen je Mission und lag ab M2 zu niedrig; `camp` weist jetzt bei
 **Schiffe.** Aegis 750 000 statt 450 000, dazu `strom: 4` statt 8. Ein neues Schiff startet mit der Hälfte der Attributstufen des besten eigenen
 (`SP.KAUF_ATTR`). Verstärkung ab M7 bis +100 %.
 
-**Bosse.** Mit der neuen Hitze sinkt der Dauerschaden in M5 bis M7. Matriarchin 36 000 → 29 000, Erebos 76 000 → 52 000 Leben, Janus `bossDmg`
+**Bosse.** Mit der neuen Hitze sinkt der Dauerschaden in M5 bis M7. Matriarchin 36 000 → 29 000, Erebos 76 000 → 52 000 Leben (später mit Korona 41 600, der Kampf bleibt gleich lang: GEGNER.md 8.2), Janus `bossDmg`
 0,6 → 0,55.
 
 **Kampagne,** Pilot „Auftraggeber", je 12 Reihen, Versuche (Bossdauer in s):

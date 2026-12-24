@@ -8,15 +8,16 @@
   const saat = function (n) { n >>>= 0; return function () { n = (Math.imul(n, 1664525) + 1013904223) >>> 0; return n / 4294967296; }; };
 
   /* o: { id Boss, f Lebensanteil, x, y Standort (y als Anteil der Höhe), sek, idx abweichende Stufe (Endlosmodus),
-     tempo Faktor auf das Geschosstempo; statt id auch name, mission (Index) und auf(sys, S, D), das den Angriff im ersten Bild stellt }.
+     tempo Faktor auf das Geschosstempo, hoch Feldhöhe; statt id auch name, mission (Index) und auf(sys, S, D), das den Angriff im ersten Bild stellt }.
      Ergebnis: { n geprüfte Treffer, zu: [Beschreibung der unentrinnbaren], min: { Art: kürzeste Ansage } } */
   SP.ausweichProbe = function (o) {
-    const G = SP.game, sys = G.sys, V = SP.gfx.view, W = V.W, keep = SP.rng, bild = [], treffer = [], seen = new Set(), min = {}, v0 = SP.ENEMY_SHOT_SPEED; SP.rng = saat(o.saat || 7); SP.ENEMY_SHOT_SPEED = v0 * (o.tempo || 1);
+    const G = SP.game, sys = G.sys, V = SP.gfx.view, W = V.W, keep = SP.rng, bild = [], treffer = [], seen = new Set(), min = {}, v0 = SP.ENEMY_SHOT_SPEED, hv = V.H; SP.rng = saat(o.saat || 7); SP.ENEMY_SHOT_SPEED = v0 * (o.tempo || 1);
     const pop = sys.einschlag; sys.einschlag = function () {};   // Geschosse sollen hier durchfliegen, sonst fehlen sie im Bild des Treffers
     G.start(o.auf ? o.mission : SP.LEVELS.findIndex(function (l) { return l.boss === o.id; }));
+    V.H = o.hoch || hv;   // erst nach dem Start: er misst das Fenster neu
     const D = G.dev(), S = D.S, R = S.ship.treff || 5; S.queue.length = 0; S.qi = 0; S.terQ = []; S.weapons = []; S.wings = []; S.dropT = S.smallT = 1e9; S.bossSpawned = true; S.L = Object.assign({}, S.L, { druck: null });
     if (o.auf) o.auf(sys, S, D); else { S.L.boss = o.id; sys.spawnBoss(); }
-    if (o.idx !== undefined) S.idx = o.idx; const e = S.boss, linien = [], quelle = [], spur = [], px = o.x, py = Math.min(V.H - V.bot, V.H * o.y), geb = new Map(), vorher = new Map(); let letzte = null;
+    if (o.idx !== undefined) S.idx = o.idx; const e = S.boss, linien = [], quelle = [], spur = [], koerper = [], px = o.x, py = Math.min(V.H - V.bot, V.H * o.y), geb = new Map(), sicht = new Map(), vorher = new Map(); let letzte = null;
     const kurz = function (k, v) { if (!(min[k] <= v)) min[k] = v; };
     for (let k = 0; k < o.sek * HZ; k++) {
       if (e) e.hp = e.maxhp * o.f; else S.enemies.forEach(function (g) { g.hp = g.maxhp; }); S.p.inv = 1; S.p.x = S.p.tx = px; S.p.y = S.p.ty = py; S.p.vx = S.p.vy = 0; S.p.keyMode = false; S.p.hull = S.st.hull;
@@ -40,6 +41,8 @@
       });
       S.efronts.forEach(function (f) { const a = sieh(f); if (!seen.has(f)) { seen.add(f); kurz('front', f.warn); } if (f.t >= f.warn && f.out === 0) L.push({ k: 'f', q: f, f: { x: f.x, y: f.y, a: f.a, arc: f.arc, R: f.R }, r: f.r, v: f.sp / HZ, a: a, rast: a + f.warn * SP.ARMS.lock }); });
       S.enemies.forEach(function (g) { if (g.dead) return; (g.hits || [[0, 0, g.r]]).forEach(function (h) { L.push({ k: 'g', q: g, x: g.x + h[0], y: g.y + h[1], r: h[2] + R, a: ramm(g, sieh) }); }); });
+      /* Körper ohne eigene Ansage, z. B. eine gewendete Drohne: gelten als gesehen, seit sie im Bild sind */
+      S.enemies.forEach(function (g) { if (g.dead || g.boss || g.y < 0 || g.y > V.H) return; if (!sicht.has(g)) sicht.set(g, t); const r = g.r + R, dx = g.x - px, dy = g.y - py; if (dx * dx + dy * dy < r * r) koerper.push({ h: { a: sicht.get(g) }, bild: k }); });
       S.ter.forEach(function (b) {
         if (b.kind === 'glut' && b.t > SP.TERRAIN.glut.warn) L.push({ k: 'g', q: b, x: b.x, y: b.y, r: b.r + 3 });
         if (b.kind === 'biss') { if (!seen.has(b)) { seen.add(b); kurz('biss', b.warn); } if (b.t >= b.warn && b.t < b.warn + SP.TERRAIN.biss.dur) L.push({ k: 'z', q: b, y: b.y, a: t - b.t }); }
@@ -90,13 +93,16 @@
       const key = w.h.k + Math.round(w.h.a * HZ) + '_' + Math.round(w.bild / 3); if (fertig[key]) return; fertig[key] = 1;
       if (entkommt(w, w.h.a, w.h.rast)) return;
       /* Stand das Schiff bei der Ansage schon in einem früheren Angriff, muss es vor diesem geflohen sein: ab dessen Ansage rechnen */
-      const vor = treffer.filter(function (u) { return u.bild <= w.bild && u.h.a < w.h.a && u.bild > (w.h.a - 0.2) * HZ; }).sort(function (u, z) { return z.h.a - u.h.a; });
-      if (!vor.some(function (u) { return entkommt(w, u.h.a, u.h.rast); })) zu.push((o.name || o.id + ' ' + o.f) + ' (' + px + ', ' + Math.round(py) + ') ' + { k: 'Geschoss', b: 'Strahl', g: 'Rammstoß', f: 'Welle', z: 'Biss', s: 'Sturm' }[w.h.k] + (w.h.q.style ? ' ' + w.h.q.style : '') + ' bei ' + (w.bild / HZ).toFixed(1) + ' s, angesagt ' + (w.bild / HZ - w.h.a).toFixed(2) + ' s vorher');
+      const vor = treffer.concat(koerper).filter(function (u) { return u.bild <= w.bild && u.h.a < w.h.a && u.bild > (w.h.a - 0.2) * HZ; }).sort(function (u, z) { return z.h.a - u.h.a; });
+      if (!vor.some(function (u) { return entkommt(w, u.h.a, u.h.rast); })) zu.push((o.name || o.id + ' ' + o.f) + (o.hoch ? ' H' + o.hoch : '') + ' (' + px + ', ' + Math.round(py) + ') ' + { k: 'Geschoss', b: 'Strahl', g: 'Rammstoß', f: 'Welle', z: 'Biss', s: 'Sturm' }[w.h.k] + (w.h.q.style ? ' ' + w.h.q.style : '') + ' bei ' + (w.bild / HZ).toFixed(1) + ' s, angesagt ' + (w.bild / HZ - w.h.a).toFixed(2) + ' s vorher');
     });
-    G.stop(); SP.rng = keep; SP.ENEMY_SHOT_SPEED = v0; sys.einschlag = pop; return { n: treffer.length, zu: zu, min: min };
+    G.stop(); SP.rng = keep; SP.ENEMY_SHOT_SPEED = v0; V.H = hv; sys.einschlag = pop; return { n: treffer.length, zu: zu, min: min };
   };
 
-  (SP.selftests = SP.selftests || []).push(function (t) {
+  /* Feldhöhen (Breite 400): quer und quadratisch 600, Handys 360 × 560, 360 × 640, 390 × 844 und 412 × 915 (Obergrenze 860); gerechnet ohne die Bedienleiste
+     des Browsers, die ein Feld auch dazwischen legen kann */
+  const HOCH = [600, 622, 711, 780, 860];
+  (SP.selftests = SP.selftests || []).push(function ansage(t) {
     const A = SP.ANSAGE, an = SP.game.sys.ansage, g = { type: 'goliath', boss: true, phase: 1 }, k = { type: 'kronos', boss: true, phase: 1 }, ks = function (ph) { return { type: 'kronos', boss: true, phase: ph }; };
     const nah = function (a, b) { return Math.abs(a - b) < 1e-9; };
     t.ok('Z Ansagen: Signaturangriff 1,1 s dauert rund 0,7 s, bei Goliath 0,9 s, in jeder späteren Phase etwas weniger, nie unter der Grenze und nie länger als die Grundzeit',
@@ -107,8 +113,8 @@
     Object.keys(SP.BOSSES).forEach(function (id) {
       let m = 0;
       [1, 0.62, 0.45, 0.3, 0.12].forEach(function (f, i) {
-        [[200, 1], [60, 1], [320, 0.8]].forEach(function (q, j) {
-          const r = SP.ausweichProbe({ id: id, f: f, x: q[0], y: q[1], sek: 22, saat: 11 * i + j + 1, idx: j === 1 ? 9 : undefined, tempo: j ? 1.15 : 1 });   // auch mit der höchsten Stufe des Endlosmodus und mit 15 % schnelleren Geschossen
+        HOCH.forEach(function (h, u) {
+          const j = (i + u) % 3, q = [[200, 1], [60, 1], [320, 0.8]][j], r = SP.ausweichProbe({ id: id, f: f, x: q[0], y: q[1], sek: 22, saat: 11 * i + u + 1, hoch: h, idx: j === 1 ? 9 : undefined, tempo: j ? 1.15 : 1 });   // auch mit der höchsten Stufe des Endlosmodus und mit 15 % schnelleren Geschossen
           m += r.n; zu = zu.concat(r.zu); Object.keys(r.min).forEach(function (a) { if (!(min[a] <= r.min[a])) min[a] = r.min[a]; });
         });
       });
@@ -123,7 +129,7 @@
     const stell = function (typ, x, y, arm) { return function (sys, S, D) { const e = D.spawnEnemy(typ, x, y); if (arm) sys.arm(e, arm); }; };
     SP.ARMS.carry.slice(0, SP.LEVELS.length).forEach(function (c, i) { Object.keys(c).forEach(function (typ) { if (SP.ENEMIES[typ].solid !== 'turret') c[typ].slice(1).forEach(function (a) { fall(typ + ' ' + a, i, stell(typ, typ === 'querlaeufer' ? 40 : 200, 90, a)); }); }); });
     [0, 2, 9].forEach(function (i) {
-      fall('stachel', i, stell('stachel', 150, 40)); fall('mine', i, function (sys, S, D) { D.spawnEnemy('mine', 200, SP.gfx.view.H - 260); });
+      fall('stachel', i, stell('stachel', 150, 40)); fall('mine', i, function (sys, S, D) { D.spawnEnemy('mine', 200, SP.gfx.view.H - 260); });   // auf jeder Höhe gleich weit über dem Schiff
       ['flanke', 'zange', 'peilung', 'jagd'].forEach(function (a) { fall(a, i ? i : 1, function (sys, S, D) { D.spawnEnemy('panzer', 200, 60); D.update(1 / 60); sys.druckStart[a](S.p); }, 6); });
       fall('koppler', i, function (sys, S, D) { D.spawnEnemy('koppler', 100, 420); D.spawnEnemy('koppler', 300, 420); }, 14);
     });
@@ -135,7 +141,7 @@
     faelle.forEach(function (o, k) {
       const gel = / (Sturm|Biss)/.test(o.name); let m = 0;
       (gel ? [[200, 1], [14, 1], [386, 1], [100, 1], [300, 1]] : [[200, / welpe/.test(o.name) ? 0.6 : 1], [k % 2 ? 60 : 330, / welpe/.test(o.name) ? 0.55 : 0.85]]).forEach(function (q, j) {
-        const r = SP.ausweichProbe({ name: o.name, mission: o.mission, auf: o.auf, x: q[0], y: q[1], sek: o.sek, saat: 5 * k + j + 1, tempo: j ? 1.15 : 1 });
+        const r = SP.ausweichProbe({ name: o.name, mission: o.mission, auf: o.auf, x: q[0], y: q[1], sek: o.sek, saat: 5 * k + j + 1, hoch: HOCH[(k + 2 * j) % 5], tempo: j ? 1.15 : 1 });
         m += r.n; zu2 = zu2.concat(r.zu); Object.keys(r.min).forEach(function (a) { if (!(min2[a] <= r.min[a])) min2[a] = r.min[a]; });
       });
       n2 += m; const g = o.name.split(' ')[1]; stumm[g] = (stumm[g] || 0) + m;
