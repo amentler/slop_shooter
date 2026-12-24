@@ -281,7 +281,7 @@
     for (const b of S.eb) {
       const sx = b.x - p.x, sy = b.y - p.y;
       if (sx * sx + sy * sy > P.sight * P.sight || b.pm === PS.n) continue;   // außer Sicht oder übersehen
-      const rr = b.r + 5 + m, soft = rr + 12;
+      const rr = b.r + (S.ship.treff || 5) + m, soft = rr + 12;
       let near = 0;
       for (let tau = 0.05; tau <= P.look; tau += 0.1) {
         at(tau);

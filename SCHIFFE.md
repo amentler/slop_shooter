@@ -25,11 +25,11 @@ Messung nachgestellt. Die Zeilen der übrigen Schiffe in Abschnitt 1 sind weiter
 | Stilett (`stilett`) | 12 000 | Start | 1 | 6 | 65 | 50 | 10 | 370 | 1,25 | 12 | 2,2 | 1,1 | 0,10 | 4 |
 | Elster (`sammler`) | 20 000 | Start | 2 | 6 | 80 | 60 | 10 | 340 | 1,25 | 15 | 1,2 | 1,05 | 0,05 | 5,5 |
 | Igel (`igel`) | 24 000 | Start | 2 | 6 | 125 | 45 | 8 | 255 | 1 | 16 | 1,2 | 1 | 0,05 | 7 |
-| Falke (`falke`) | 56 000 | 3 Missionen | 3 | 7 | 80 | 55 | 9 | 365 | 1,2 | 14 | 1,25 | 1,1 | 0,25 | 5 |
+| Falke (`falke`) | 56 000 | 3 Missionen | 3 | 7 | 105 | 65 | 9 | 365 | 1,2 | 14 | 1,35 | 1,1 | 0,25 | 5 |
 | Tandem (`tandem`) | 66 000 | 3 Missionen | 2 + Co | 7 | 115 | 75 | 10 | 325 | 1,2 | 17 | 1,5 | 1,05 | 0,06 | 5 |
 | Salamander (`salamander`) | 74 000 | 3 Missionen | 3 | 7 | 115 | 60 | 9 | 300 | 1,15 | 26 | 1,2 | 1,25 | 0,05 | 6 |
 | Dynamo (`dynamo`) | 88 000 | 3 Missionen | 3 | 7 | 100 | 65 | 11 | 325 | 1,2 | 16 | 1,15 | 1,1 | 0,06 | 6 |
-| Bollwerk (`schildwall`) | 98 000 | 3 Missionen | 3 + Co | 7 | 80 | 120 | 14 | 280 | 1,05 | 18 | 1,4 | 1,1 | 0,05 | 7 |
+| Bollwerk (`schildwall`) | 98 000 | 3 Missionen | 3 + Co | 7 | 80 | 140 | 14 | 280 | 1,05 | 18 | 1,35 | 1,1 | 0,05 | 6 |
 
 | Schiff | Antrieb | Schild | Energie | Panzer | Kühlung | Reparatur | Traktor | Kanzel | Waffen am Rumpf | Fähigkeit | Sekunden |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -40,7 +40,7 @@ Messung nachgestellt. Die Zeilen der übrigen Schiffe in Abschnitt 1 sind weiter
 | Tandem | 1 | 1 | 1 | 1 | 1 | – | 1 | 1 | Bug, Heck (×1,5), Kanzel | Doppelschlag (`doppel`) | 14 |
 | Salamander | 1 | 1 | – | 1 | 2 | – | – | – | Bug, zwei Flanken 8° nach außen | Überladung (`overcharge`) | 16 |
 | Dynamo | 2 | 1 | 2 | 1 | 1 | 1 | 1 | – | Bug, zwei Generatorgondeln | Entladung (`entladung`) | 12 |
-| Bollwerk | 1 | 2 | 2 | – | 1 | – | – | 1 | Bug, Breitseiten links und rechts (×1,2), Kanzel | Schutzimpuls (`schild`) | 14 |
+| Bollwerk | 1 | 2 | 2 | – | 1 | – | – | 1 | Bug, Breitseiten links und rechts (×1,5), Kanzel | Schutzimpuls (`schild`) | 14 |
 
 - **Kennungen:** Elster heißt im Code `sammler`, Bollwerk `schildwall`, weil Gegner die Namen `elster` und `bollwerk` tragen.
 - **Fassungen:** höchstens zwei je Art und eine für Reparatur, Traktor und Kanzel. `WERKSTATT.md` 4.4 sieht für Igel,
