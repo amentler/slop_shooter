@@ -12,6 +12,8 @@
      gfx.leucht.strich(x, y, dx, dy, b, farbe, a)   feiner Leuchtstrich, Breite b
      gfx.leucht.daempfen(x, y, r, a) Bloom im Umkreis r um den Anteil a schwächen
      gfx.leucht.vorlegen(bild)       Bild schon jetzt in den Bildatlas laden
+     gfx.leucht.deckeln(an)          an: Leuchtendes deckt ein wenig (SP.GLANZ.deckel). Viele Lagen übereinander laufen so gegen ihre Farbe statt gegen Weiß
+     gfx.leucht.vorn()               was bis fertig() noch kommt, liegt auch über dem Bloom: eigenes Schiff, Ansagen, Gegnergeschosse, Banner
      gfx.leucht.blitz(a)             ganzes Bild um a (0..1) aufhellen
      gfx.leucht.fertig(feld, bloom)  einmal je Bild am Schluss: Schicht zeichnen; feld = Bild darunter, das mit in den Bloom soll (null = keins); false = keine Schicht, Bloom selbst zeichnen
    Farben sind vormultipliziert: Deckung 0 mit Farbe = additiv ('lighter'), sonst deckt das Stück normal ab. Es gilt die Reihenfolge
@@ -70,18 +72,19 @@
      2 = Ring, l = Abstand in Bildpunkten, k.y = Radius, Stärke in den Nachkommastellen von k.x (halbe Breite / 1000) · 3 = volle
      Ellipse, k.y = kleiner Halbmesser in Bildpunkten · 4 = Bild, l = Ort im Atlas, k.y = Anteil, um den es zur Farbe hin gefärbt
      wird · 5 = Ellipsenrand, wie 2, k.y = beide Halbmesser · 6 = Muster (Kachel von 96 Punkten, Ort im Atlas in Rot und Grün).
-     Dazu 8, wenn das Stück deckt statt zu leuchten. */
-  const FS = 'precision highp float;varying vec2 vl;varying vec4 vf;varying vec2 vk;uniform sampler2D a;uniform vec2 s;void main(){float o=step(7.5,vk.x),k=vk.x-8.*o,d=length(vl),q;' +
-    'if(k>3.5&&k<4.5){vec4 t=texture2D(a,vl);gl_FragColor=vec4(mix(t.rgb,vf.rgb*t.a,vk.y)*vf.a,t.a*vf.a*o);return;}' +
-    'if(k>5.95){vec2 z=clamp(fract(vl/96.)*96.,.5,95.5);gl_FragColor=texture2D(a,(floor(vf.xy*255.+.5)*16.+z)*s)*vf.a;return;}' +
+     Dazu 8, wenn das Stück deckt statt zu leuchten, oder 16, wenn es leuchtet und dabei ein wenig deckt (v.y, siehe deckeln).
+     v.x = Helligkeit des Leuchtenden: beim zweiten Zeichnen über dem Bloom ist das meiste davon schon da. */
+  const FS = 'precision highp float;varying vec2 vl;varying vec4 vf;varying vec2 vk;uniform sampler2D a;uniform vec2 s,v;void main(){float z=step(15.5,vk.x),k=vk.x-16.*z,o=step(7.5,k),d=length(vl),q;k-=8.*o;float h=max(o,z*v.y),i=max(o,v.x);' +
+    'if(k>3.5&&k<4.5){vec4 t=texture2D(a,vl);gl_FragColor=vec4(mix(t.rgb,vf.rgb*t.a,vk.y)*vf.a,t.a*vf.a*h)*i;return;}' +
+    'if(k>5.95){vec2 y=clamp(fract(vl/96.)*96.,.5,95.5);gl_FragColor=texture2D(a,(floor(vf.xy*255.+.5)*16.+y)*s)*vf.a;return;}' +
     'if(k<.5)q=d<.4?1.-d*1.3725:max(0.,(1.-d)*.7516);else if(k<1.5)q=clamp(vl.x-abs(vl.y)+.5,0.,1.);else if(k<2.9)q=clamp((k-2.)*1000.-abs(d-vk.y)+.5,0.,1.);else if(k<3.5)q=clamp((1.-d)*vk.y+.5,0.,1.);' +
-    'else{float y=floor(vk.y/1024.+.0002),x=vk.y-y*1024.;vec2 e=vec2(max(x,1.),max(y,1.))/4.,w=vl/e;float h=length(w);q=clamp((k-5.)*1000.-abs(h*(h-1.)/max(length(w/e),.0001))+.5,0.,1.);}' +
-    'q*=vf.a;gl_FragColor=vec4(vf.rgb*q,q*o);}';
+    'else{float y=floor(vk.y/1024.+.0002),x=vk.y-y*1024.;vec2 e=vec2(max(x,1.),max(y,1.))/4.,w=vl/e;float g=length(w);q=clamp((k-5.)*1000.-abs(g*(g-1.)/max(length(w/e),.0001))+.5,0.,1.);}' +
+    'q*=vf.a*i;gl_FragColor=vec4(vf.rgb*q,q*h);}';
   const VQ = 'attribute vec2 p;varying vec2 t;void main(){t=p*.5+.5;gl_Position=vec4(p,0.,1.);}';
   const HF = 'precision mediump float;varying vec2 t;uniform sampler2D a,b,c,d;uniform vec4 w;uniform vec2 s;uniform float h;uniform vec4 o;uniform float j;';
   const FM = HF + 'void main(){vec4 g=texture2D(b,t);gl_FragColor=vec4(texture2D(a,vec2(t.x,1.-t.y)).rgb*(1.-g.a)+g.rgb,1.);}';   // Szene + Schicht = was der Spieler sieht
   const FD = HF + 'void main(){gl_FragColor=.25*(texture2D(a,t+s)+texture2D(a,t-s)+texture2D(a,t+vec2(s.x,-s.y))+texture2D(a,t+vec2(-s.x,s.y)));}';   // verkleinern
-  const FE = HF + 'uniform sampler2D k;uniform float u;void main(){vec4 g=texture2D(a,t);vec3 q=vec3(0.);if(w.x>0.){vec2 e=s;q=w.x*texture2D(b,t).rgb+w.y*.25*(texture2D(c,t+e).rgb+texture2D(c,t-e).rgb+texture2D(c,t+vec2(e.x,-e.y)).rgb+texture2D(c,t+vec2(-e.x,e.y)).rgb);e*=2.;q+=w.z*.25*(texture2D(d,t+e).rgb+texture2D(d,t-e).rgb+texture2D(d,t+vec2(e.x,-e.y)).rgb+texture2D(d,t+vec2(-e.x,e.y)).rgb);q*=1.-j*(1.-smoothstep(.5,1.,length((t-o.xy)*o.zw)));}vec3 z=g.rgb+q+h;gl_FragColor=u>0.?vec4(texture2D(k,t).rgb*(1.-g.a)+z,1.):vec4(z,g.a);}';
+  const FE = HF + 'uniform sampler2D k;uniform float u;void main(){vec4 g=texture2D(a,t);vec3 q=vec3(0.);if(w.x>0.){vec2 e=s;q=w.x*texture2D(b,t).rgb+w.y*.25*(texture2D(c,t+e).rgb+texture2D(c,t-e).rgb+texture2D(c,t+vec2(e.x,-e.y)).rgb+texture2D(c,t+vec2(-e.x,e.y)).rgb);e*=2.;q+=w.z*.25*(texture2D(d,t+e).rgb+texture2D(d,t-e).rgb+texture2D(d,t+vec2(e.x,-e.y)).rgb+texture2D(d,t+vec2(-e.x,e.y)).rgb);q*=(1.-j*(1.-smoothstep(.5,1.,length((t-o.xy)*o.zw))))/(1.+w.w*(q.r+q.g+q.b));}vec3 z=g.rgb+q+h;gl_FragColor=u>0.?vec4(texture2D(k,t).rgb*(1.-g.a)+z,1.):vec4(z,g.a);}';
   function programm(vs, fs, namen) {
     const pr = g.createProgram();
     [[g.VERTEX_SHADER, vs], [g.FRAGMENT_SHADER, fs]].forEach(function (s) { const o = g.createShader(s[0]); g.shaderSource(o, s[1]); g.compileShader(o); g.attachShader(pr, o); });
@@ -109,7 +112,7 @@
       }
       g = cv.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, failIfMajorPerformanceCaveat: !L.erzwingen });
       if (!g) { cv.style.display = 'none'; return; }
-      P = { s: programm(VS, FS, ['m', 'a', 's']), m: programm(VQ, FM, ['a', 'b']), d: programm(VQ, FD, ['a', 's']), e: programm(VQ, FE, ['a', 'b', 'c', 'd', 'w', 's', 'h', 'o', 'j', 'k', 'u']) };
+      P = { s: programm(VS, FS, ['m', 'a', 's', 'v']), m: programm(VQ, FM, ['a', 'b']), d: programm(VQ, FD, ['a', 's']), e: programm(VQ, FE, ['a', 'b', 'c', 'd', 'w', 's', 'h', 'o', 'j', 'k', 'u']) };
       const ix = new Uint16Array(N * 6);
       for (let i = 0; i < N; i++) { const o = i * 6, e = i * 4; ix[o] = e; ix[o + 1] = ix[o + 3] = e + 1; ix[o + 2] = ix[o + 5] = e + 2; ix[o + 4] = e + 3; }
       g.bindBuffer(g.ELEMENT_ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ELEMENT_ARRAY_BUFFER, ix, g.STATIC_DRAW);
@@ -141,6 +144,9 @@
     if (geht) groesse(); else ab = n = 0;
   };
   function platzFuer() { if (n >= N) schub(); return n++ * Z * 4; }   // Anfang des nächsten Stücks in F
+  let licht = 0, vornAb = -1;   // licht: 16 = Leuchtendes deckt ein wenig · vornAb: erstes Stück, das auch über dem Bloom liegt
+  L.deckeln = function (an) { licht = an ? 16 : 0; };
+  L.vorn = function () { vornAb = n; };
   function eck(q, x, y, u, v, k, art, m) { F[q] = x; F[q + 1] = y; F[q + 2] = u; F[q + 3] = v; U[q + 4] = k; F[q + 5] = art; F[q + 6] = m; }
   function vier(x, y, ax, ay, bx, by, u, v, k, art, m) {   // Raute um (x, y) mit den Halbachsen a und b
     const q = platzFuer();
@@ -159,7 +165,7 @@
     if (a > 1) a = 1;
     fl += r * r * 4;
     if (!geht) { if (n >= N) return; const o = n * 6; D[o] = x; D[o + 1] = y; D[o + 2] = r; D[o + 3] = a; D[o + 5] = 0; K[n++] = col; return; }
-    vier(x, y, r, 0, 0, r, 1, 1, farbe(col, a), rauch || deckt ? 8 : 0, 0);
+    vier(x, y, r, 0, 0, r, 1, 1, farbe(col, a), rauch || deckt ? 8 : licht, 0);
   };
   function linie(x0, y0, x1, y1, b, k, deckt) {
     let h = b * T.s / 2;   // halbe Breite in Bildpunkten der Schicht; dünner als einer: blasser statt lückenhaft
@@ -172,7 +178,7 @@
     if (!(a > 0.003) || x < -8 || x > W + 8 || y < -8 || y > V.H + 8) return;
     if (a > 1) a = 1;
     if (!geht) { if (n >= N) return; const o = n * 6; D[o] = x; D[o + 1] = y; D[o + 2] = b; D[o + 3] = a; D[o + 4] = dx; D[o + 5] = dy || 0.001; K[n++] = col; return; }
-    linie(x, y, x + dx, y + dy, b, farbe(col, a), 0);
+    linie(x, y, x + dx, y + dy, b, farbe(col, a), licht);
   };
   L.daempfen = function (x, y, r, a) { DIM[0] = (x + (V.sx || 0)) / W; DIM[1] = 1 - (y + (V.sy || 0)) / V.H; DIM[2] = W / r; DIM[3] = V.H / r; DIM[4] = a; };
   L.blitz = function (a) { hell = Math.max(hell, a); };
@@ -377,7 +383,7 @@
     strokeText: function (t, x, y) { schrift(String(t), x, y, true); },
     measureText: function (t) { return { width: weite(schriftart(), String(t)) }; }
   };
-  function deckt() { return S.globalCompositeOperation === 'lighter' ? 0 : 8; }
+  function deckt() { return S.globalCompositeOperation === 'lighter' ? licht : 8; }
   function bild(z, sx, sy, sw, sh, x, y, ax, ay, bx, by, hell) {   // Ecke (x, y), Kanten a und b
     const x0 = Math.min(x, x + ax, x + bx, x + ax + bx), y0 = Math.min(y, y + ay, y + by, y + ay + by), r = Math.abs(ax) + Math.abs(ay) + Math.abs(bx) + Math.abs(by);
     if (x0 > W + 8 || y0 > V.H + 8 || x0 + r < -8 || y0 + r < -8 || !(S.globalAlpha > 0.003)) return;
@@ -556,23 +562,27 @@
     g.bindFramebuffer(g.FRAMEBUFFER, z0.f); g.viewport(0, 0, z0.w, z0.h);
     if (frisch) { g.clear(g.COLOR_BUFFER_BIT); frisch = false; }
     if (!n) return;
-    g.useProgram(P.s.pr); g.uniform4f(P.s.m, 2 / W, -2 / V.H, 2 * (V.sx || 0) / W - 1, 1 - 2 * (V.sy || 0) / V.H); g.uniform2f(P.s.s, 1 / A.w, 1 / A.h);
-    tex(0, t || T.atlas);
     g.bindBuffer(g.ARRAY_BUFFER, vb); g.bufferSubData(g.ARRAY_BUFFER, 0, F.subarray(0, n * Z * 4));
+    stuecke(0, n, t || T.atlas, misch, 1);
+    if (vornAb > 0) vornAb = 0;   // ein voller Puffer mittendrin: über dem Bloom liegt nur, was danach kommt
+    gesamt += n; n = 0;
+  }
+  function stuecke(von, zahl, t, misch, hellK) {   // Stücke aus vb zeichnen
+    g.useProgram(P.s.pr); g.uniform4f(P.s.m, 2 / W, -2 / V.H, 2 * (V.sx || 0) / W - 1, 1 - 2 * (V.sy || 0) / V.H); g.uniform2f(P.s.s, 1 / A.w, 1 / A.h); g.uniform2f(P.s.v, hellK, SP.GLANZ.deckel);
+    tex(0, t); g.bindBuffer(g.ARRAY_BUFFER, vb);
     for (let i = 0; i < 4; i++) g.enableVertexAttribArray(i);
     g.vertexAttribPointer(0, 2, g.FLOAT, false, 28, 0); g.vertexAttribPointer(1, 2, g.FLOAT, false, 28, 8);
     g.vertexAttribPointer(2, 4, g.UNSIGNED_BYTE, true, 28, 16); g.vertexAttribPointer(3, 2, g.FLOAT, false, 28, 20);
     g.enable(g.BLEND); g.blendFunc(misch === 'destination-out' ? g.ZERO : misch === 'multiply' ? g.DST_COLOR : g.ONE, misch === 'screen' ? g.ONE_MINUS_SRC_COLOR : g.ONE_MINUS_SRC_ALPHA);
-    g.drawElements(g.TRIANGLES, n * 6, g.UNSIGNED_SHORT, 0);
+    g.drawElements(g.TRIANGLES, zahl * 6, g.UNSIGNED_SHORT, von * 12);
     g.disable(g.BLEND);
     for (let i = 1; i < 4; i++) g.disableVertexAttribArray(i);
-    gesamt += n; n = 0;
   }
   L.fertig = function (feld, bloom) {
     L.flaeche = fl / (W * V.H); fl = 0;
     if (geht === null) bauen();
-    if (!geht || g.isContextLost()) { n = 0; hell = 0; return false; }
-    groesse(); schub(); frisch = true; neuMs = 0;
+    if (!geht || g.isContextLost()) { n = 0; hell = 0; vornAb = -1; licht = 0; return false; }
+    groesse(); const m = vornAb < 0 ? 0 : vornAb, zv = vornAb < 0 ? 0 : n - vornAb; vornAb = -1; licht = 0; schub(); frisch = true; neuMs = 0;
     const z0 = T.ziel[0];
     g.bindBuffer(g.ARRAY_BUFFER, qb); g.enableVertexAttribArray(0); g.vertexAttribPointer(0, 2, g.FLOAT, false, 0, 0);
     if (bloom) {   // verkleinertes Bild in drei Stufen
@@ -582,10 +592,11 @@
       for (let i = 2; i < 4; i++) { const q = T.ziel[i - 1]; tex(0, q.t); g.uniform2f(P.d.s, 0.5 / q.w, 0.5 / q.h); voll(T.ziel[i]); }
     }
     g.useProgram(P.e.pr); g.uniform1f(P.e.h, hell); g.uniform4f(P.e.o, DIM[0], DIM[1], DIM[2], DIM[3]); g.uniform1f(P.e.j, DIM[4]);
-    g.uniform4f(P.e.w, bloom ? 0.5 : 0, 0.5, 0.45, 0); g.uniform2f(P.e.s, 0.5 / T.ziel[2].w, 0.5 / T.ziel[2].h);
+    g.uniform4f(P.e.w, bloom ? 0.5 : 0, 0.5, 0.45, SP.GLANZ.bloomdeckel / 3); g.uniform2f(P.e.s, 0.5 / T.ziel[2].w, 0.5 / T.ziel[2].h);
     tex(0, z0.t); tex(1, T.ziel[1].t); tex(2, T.ziel[2].t); tex(3, T.ziel[3].t);
     g.uniform1f(P.e.u, L.kulisse ? 1 : 0); if (L.kulisse) tex(4, L.kulisse); L.kulisse = null;
     voll(null);
+    if (zv > 0) stuecke(m, zv, T.atlas, '', SP.GLANZ.vorn);   // liegt noch im Puffer: nur ein weiterer Zug
     L.letzte = gesamt; gesamt = 0; hell = 0; DIM[4] = 0;
     return true;
   };

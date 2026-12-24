@@ -28,6 +28,10 @@
     schiff: 0.92,    // so weit wird Licht über dem Schiffsumriss weggenommen (0 = nichts, 1 = ganz)
     hof: 0.5,        // dasselbe weich im Umkreis des Schiffs
     bloom: 0.6,      // um diesen Anteil schwächeres Überstrahlen (Bloom) am Schiff
+    deckel: 0.6,     // so weit deckt eigenes Leuchten, was darunter liegt: Viele Lagen laufen gegen ihre Farbe / deckel statt gegen Weiß (0 = reines Aufaddieren)
+    bloomdeckel: 0.8,   // Bloom q wird zu q / (1 + bloomdeckel · Mittel aus q): Einzelnes leuchtet wie immer, dichtes Feuer läuft nicht über
+    kern: 0.85,      // so weit nehmen die weißen Kerne vieler Strahlen zugleich die Waffenfarbe an
+    vorn: 0.6,       // Leuchtendes an Ansagen und Gegnergeschossen, die nach dem Bloom noch einmal darüberliegen
     super: 0.18,     // s: so lange darf eine Superwaffe beim Auslösen das Schiff überstrahlen
     /* Licht am getroffenen Gegner (js/gfx/ziel.js) */
     ziel: {
