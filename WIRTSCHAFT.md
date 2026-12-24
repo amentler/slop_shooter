@@ -142,7 +142,7 @@ Schiffe bleiben im Besitz; man kann jederzeit zurückwechseln. Attributpunkte, A
 | Endspiel | 7 (Aegis 8) | Seraph 800 000 · Hekate 900 000 · Gletscher 1 000 000 · Aegis 1 200 000 |
 
 Alle 20 zusammen 6,62 Mio – Sammelziel nach der Kampagne, kein Pflichtweg. Üblicher Weg: Vanguard → Mittelklasse (125 000) →
-Oberklasse (380 000) → Aegis (1 200 000) = 1,705 Mio.
+Oberklasse (380 000) → Aegis (1 200 000) = 1,705 Mio. Im Spiel kostet die Aegis 750 000 (`BALANCE.md` 17.7).
 
 ### 2.2 Grundbausteine (13, nach `CRAFTING.md` Abschnitt 2)
 

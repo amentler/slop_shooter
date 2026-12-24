@@ -98,7 +98,7 @@
       '<p class="el-fuer"><b>Für die Kampagne:</b> ' + (l.sum.et ? kamp(l.sum.sold) + ' Sold' + (l.sum.meil ? ' · ' + kamp(l.sum.meil) + ' Meilensteine' : '') : kamp(SP.endlosSold(l.c)) + ' Sold je Etappe') + '</p>';
     else safe = '<p>Alle Credits und Funde gehören dir.' + (l.sum.et ? ' Bisher in diesem Lauf: ' + cr(l.sum.cr) + ' · ' + l.sum.kills + ' Abschüsse.' : '') + '</p>';
     const ende = e.abschluss === 'boss' ? 'Boss: ' + SP.BOSSES[L.boss].name : ABSCHLUSS[e.abschluss] || e.abschluss;
-    return '<div class="station el-station" style="--tint:' + esc(L.tint) + '"><div class="st-body">' +
+    return '<div class="station el-station" style="--tint:' + esc(L.tint) + '"><div class="st-body">' + UI.hitze.karte() +
       '<p class="st-mission">' + NAME[art] + ' · Sektor ' + e.sektor + ' ' + dots + '</span></p><h3 class="st-h' + (tot ? ' el-tot' : '') + '">' + kopf + '</h3>' +
       '<p class="el-lage">' + kapsel(l.kapsel) + '</p><div class="el-spalten">' +
       '<div class="card st-safe"><h3>Gesichert</h3>' + safe + '</div>' +
