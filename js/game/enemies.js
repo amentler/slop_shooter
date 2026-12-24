@@ -228,14 +228,16 @@
       }
     }
   }
-  function updateEnemies(dt) {
+  function updateEnemies(real) {
     const S = G.S, p = S.p, bossAI = G.BOSS_AI;
     /* Gegner */
     for (const e of S.enemies) {
       if (e.dead) continue;
+      const dt = sys.flow(e, real);   // Kälte und Festhalten: für den Gegner vergeht weniger oder keine Zeit
       e.t += dt;
-      if (e.flash > 0) e.flash -= dt;
-      if (e.boss) bossAI[e.type](e, dt);
+      if (e.flash > 0) e.flash -= real;
+      if (dt === 0) { e.mvx = e.mvy = 0; }
+      else if (e.boss) bossAI[e.type](e, dt);
       else {
         const d = e.def, sp = d.speed, mx = e.x, my = e.y;
         if (d.ai === 'straight') e.y += sp * dt;
@@ -271,12 +273,12 @@
         if (e.y > V.H + 50 || e.x < -60 || e.x > W + 60) { e.dead = true; e.gone = true; continue; }
       }
       if (e.burnT > 0) {
-        e.burnT -= dt; sys.dot(e, e.burn * dt);
+        e.burnT -= real; sys.dot(e, e.burn * real);
         if (e.dead) continue;
-        FX.burn(e, dt);
+        FX.burn(e, real);
         if (e.burnT <= 0) e.burn = 0;
       }
-      e.accT -= dt;
+      e.accT -= real;
       if (e.acc > 0 && e.accT <= 0) sys.flushDmg(e);
       if (!p.dead && p.skill !== 'phase') {
         if (sys.near(e, p.x, p.y, 9)) {
