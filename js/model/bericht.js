@@ -7,10 +7,13 @@
      boss [Name, Sekunden, Restleben in %] oder fehlt · schiff · waffen, kuehler (Stufen) je Platz · stufen in der Reihenfolge von SP.ATTRS
      geraete ["id:stufe"] · treffer · huelle, schild verloren · wer [[Name, Treffer, Schaden]] die drei größten · durch letzter Treffer
      pruefstand 1 = Flug aus dem Prüfstand (js/model/pruefstand.js), direkt 1 = ohne Wellen gleich zum Boss; höchstens 10 davon, ohne geld
-     minuten Verlust je Flugminute · heiss [Sekunden, Anzahl] · energie [Sekunden unter 30 %, Sekunden leer] · geld [vorher, nachher] */
+     minuten Verlust je Flugminute · heiss [Sekunden, Anzahl] · energie [Sekunden unter 30 %, Sekunden leer, tiefster Stand in %] · geld [vorher, nachher]
+     max [Hülle, Schild des Schiffs] · tun [% der Zeit in Bewegung, % Dauerfeuer: Anteil eingeschalteter Waffen, überhitzt = 0] · skill Einsätze der Fähigkeit
+     wdh 1 = Mission war schon geschafft · kauf [Summe, Namen] seit dem letzten Flug · bild [Bilder/s im Mittel, schlechteste Sekunde, Breite, Höhe]
+     Wird der Text zu lang, fallen zuerst kauf und bild älterer Versuche weg, dann ganze Versuche. */
 (function () {
   'use strict';
-  const SP = window.SP, MAX = 40, MAX_P = 10, ZEICHEN = 16000;
+  const SP = window.SP, MAX = 40, MAX_P = 10, ZEICHEN = 20000;
   /* Eigener Eintrag im Speicher neben dem Spielstand, unter dessen Schlüssel mit Endung. Kann werfen (Speicher voll oder gesperrt).
      Im Selbsttest liegt er nur im Arbeitsspeicher, damit die Prüfung nichts Echtes verdrängt. */
   const PROBE = /[?&]selftest=/.test(location.search);
@@ -21,7 +24,7 @@
       schreiben: function (t) { if (PROBE) probe = t; else if (t === null) localStorage.removeItem(KEY); else localStorage.setItem(KEY, t); }
     };
   };
-  const lager = SP.ablage('-bericht'), lesen = lager.lesen, schreiben = lager.schreiben;
+  const kasse = SP.ablage('-bericht-kauf'), lager = SP.ablage('-bericht'), lesen = lager.lesen, schreiben = lager.schreiben;
   const B = SP.bericht = { MAX: MAX, MAX_P: MAX_P, ZEICHEN: ZEICHEN, KEY: lager.key };
   B.roh = function (t) { if (PROBE) schreiben(t); };   // nur für die Prüfung unlesbarer Inhalte
 
@@ -35,11 +38,32 @@
       if (l.filter(p).length > MAX_P) l.splice(l.findIndex(p), 1);   // Prüfstandflüge verdrängen keine echten Versuche
       while (l.length > MAX) l.shift();
       let t = JSON.stringify(l);
+      for (let i = 0; t.length > ZEICHEN && i < l.length - 5; i++) { delete l[i].kauf; delete l[i].bild; t = JSON.stringify(l); }   // zuerst die Einkäufe und Bildraten älterer Versuche
       while (t.length > ZEICHEN && l.length > 1) { l.shift(); t = JSON.stringify(l); }
       schreiben(t);
     } catch (e) { /* Speicher voll oder gesperrt: der Versuch fehlt eben */ }
   };
-  B.loeschen = function () { try { schreiben(null); } catch (e) { /* nichts zu tun */ } };
+  B.loeschen = function () { try { schreiben(null); kasse.schreiben(null); } catch (e) { /* nichts zu tun */ } };
+
+  /* Einkäufe seit dem letzten Flug: [Summe, "Name, Name …"], höchstens KAUF Namen. leeren = danach neu zählen. */
+  const KAUF = 6;
+  B.kaeufe = function (leeren) {
+    try {
+      const o = JSON.parse(kasse.lesen()); if (leeren) kasse.schreiben(null);
+      return Array.isArray(o) && o[0] > 0 ? [Math.round(o[0]), String(o[1]).slice(0, 200) + (o[2] > KAUF ? ' und ' + (o[2] - KAUF) + ' weitere' : '')] : null;
+    } catch (e) { return null; }
+  };
+  function gekauft(name, preis) {
+    try { let o = null; try { o = JSON.parse(kasse.lesen()); } catch (e) { /* neu */ } if (!Array.isArray(o)) o = [0, '', 0];
+      kasse.schreiben(JSON.stringify([o[0] + preis, o[2] < KAUF ? (o[1] ? o[1] + ', ' : '') + name : o[1], o[2] + 1])); } catch (e) { /* Speicher voll oder gesperrt */ }
+  }
+  const attr = function (id) { return (SP.ATTRS.filter(function (a) { return a.id === id; })[0] || {}).name; }, modul = function (id) { return SP.MODULES[id].name.replace(/\u00AD/g, ''); };
+  const NAMEN = { buyShip: function (id) { return SP.SHIPS[id].name; }, buyAttr: function (id) { return attr(id); }, buyItem: function (id) { return SP.ITEMS[id].name; }, buyWeapon: modul, buyRecipe: function (id) { return 'Rezept ' + modul(id); },
+    upItem: function (k) { const p = SP.parseGear(k); return SP.ITEMS[p.id].name + ' ' + (p.lvl + 1); }, labBuild: function (a, b, lvl) { return modul(a === b ? a : SP.fusionOf(a, b)) + ' ' + lvl; } };
+  Object.keys(NAMEN).forEach(function (f) {
+    const alt = SP.act[f];
+    SP.act[f] = function (a, b, lvl) { const vor = SP.save.credits, r = alt.apply(this, arguments), preis = vor - SP.save.credits; if (r && r.ok && preis > 0 && !SP.saveReadonly) gekauft(NAMEN[f](a, b, lvl), preis); return r; };
+  });
 
   /* Tag der Veröffentlichung aus der Kopfzeile des Servers; ohne sie meldet der Browser die Ladezeit, dann bleibt es leer. */
   B.stand = (function () {

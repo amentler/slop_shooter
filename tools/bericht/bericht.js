@@ -123,9 +123,12 @@
         zeile('   Ausbau: ' + (SP.ATTRS.map(function (a, j) { return L(v.stufen)[j] ? a.name + ' ' + v.stufen[j] : null; }).filter(Boolean).join(', ') || 'keiner') + (r ? '; überhitzt bei Dauerfeuer ' + (isFinite(r.secs) ? 'nach ' + z(r.secs, 1) + ' s' : 'nie') + ', Energie leer ' + (isFinite(r.leer) ? 'nach ' + z(r.leer) + ' s' : 'nie') : ''));
       } else zeile('   Ausrüstung wie zuvor');
       letzte.aus = aus;
-      zeile('   ' + satz(+v.treffer || 0, 'Treffer', 'Treffer') + ', Hülle −' + z(v.huelle) + ', Schild −' + z(v.schild) + (L(v.wer).length ? '; durch ' + v.wer.map(function (w) { return w[0] + ' ' + z(w[2]) + ' (' + w[1] + '×)'; }).join(', ') : ''));
+      zeile('   ' + satz(+v.treffer || 0, 'Treffer', 'Treffer') + ', Hülle −' + z(v.huelle) + ', Schild −' + z(v.schild) + (L(v.wer).length ? '; durch ' + v.wer.map(function (w) { return w[0] + ' ' + z(w[2]) + ' (' + w[1] + '×' + (L(v.max)[0] ? ', ' + pct(w[2], v.max[0]) + ' der Hülle' : '') + ')'; }).join(', ') : ''));
       if (L(v.minuten).length) zeile('   Verlust je Flugminute: ' + v.minuten.map(function (n) { return z(n); }).join(' | '));
-      zeile('   überhitzt ' + z(L(v.heiss)[0]) + ' s (' + (L(v.heiss)[1] || 0) + '×), Energie unter 30 %: ' + z(L(v.energie)[0]) + ' s, leer: ' + z(L(v.energie)[1]) + ' s' + (v.pruefstand ? '' : ', Geld ' + geld(L(v.geld)[0]) + ' > ' + geld(L(v.geld)[1])));
+      zeile('   überhitzt ' + z(L(v.heiss)[0]) + ' s (' + (L(v.heiss)[1] || 0) + '×), Energie unter 30 %: ' + z(L(v.energie)[0]) + ' s, leer: ' + z(L(v.energie)[1]) + ' s' + (L(v.energie).length > 2 ? ', tiefster Stand ' + v.energie[2] + ' %' : '') + (v.pruefstand ? '' : ', Geld ' + geld(L(v.geld)[0]) + ' > ' + geld(L(v.geld)[1])));
+      if (L(v.tun).length) zeile('   in Bewegung ' + v.tun[0] + ' % der Zeit, Dauerfeuer ' + v.tun[1] + ' %, Fähigkeit ' + (v.skill || 0) + '×' + (v.wdh ? ', Wiederholung einer geschafften Mission (Ertrag ' + geld(L(v.geld)[1] - L(v.geld)[0]) + ')' : ''));
+      if (L(v.kauf).length) zeile('   davor gekauft für ' + geld(v.kauf[0]) + ': ' + v.kauf[1]);
+      if (L(v.bild).length) zeile('   Bilder/s ' + v.bild[0] + ', schlechteste Sekunde ' + v.bild[1] + ', Bild ' + v.bild[2] + ' × ' + v.bild[3]);
     });
   }
 
