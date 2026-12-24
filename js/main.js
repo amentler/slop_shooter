@@ -467,7 +467,7 @@
       SP.game.setTestMods(ids); SP.game.testLvl(1); s.ship = 'vanguard'; SP.game.start('test');
       const D = SP.game.dev(), p = D.S.p, w = D.S.weapons[0];
       D.S.enemies.length = 0; D.S.pb.length = 0;
-      if (ex !== null) D.spawnEnemy('panzer', p.x + w.mx + ex, p.y + w.my + ey);
+      if (ex !== null) D.spawnEnemy('panzer', p.x + w.mx * SP.SIZE.ship + ex, p.y + w.my * SP.SIZE.ship + ey);
       let a;
       if (w.form === 'beam') { D.update(1 / 60); a = D.S.beams.length ? D.S.beams[0].a : null; }
       else {
@@ -594,20 +594,20 @@
     const land = function () { SP.game.stop(); SP.game.setTestMods([]); s.ship = 'vanguard'; };
     let FD = fleet('aegis', ['laser', 'laser', 'laser', 'laser', 'laser']); FD.update(1 / 60);
     const fb = FD.S.beams.slice(), fp = FD.S.p, am = MO.aegis.mounts;
-    ok('M Flug Aegis: fünf Strahlen aus fünf Mündungen, die Ausleger 4° nach innen', fb.length === 5 && fb.every(function (b, i) { return near(b.x, fp.x + am[i].x) && near(b.y, fp.y + am[i].y) && near(b.a, rad(am[i].dir)); }) &&
+    ok('M Flug Aegis: fünf Strahlen aus fünf Mündungen, die Ausleger 4° nach innen', fb.length === 5 && fb.every(function (b, i) { return near(b.x, fp.x + am[i].x * SP.SIZE.ship) && near(b.y, fp.y + am[i].y * SP.SIZE.ship) && near(b.a, rad(am[i].dir)); }) &&
       fb[0].a > fb[2].a && fb[4].a < fb[2].a && near(fb[2].a, -Math.PI / 2) && near(fb[0].a - fb[2].a, 4 * Math.PI / 180) && fb[0].x < fb[1].x && fb[3].x < fb[4].x);
     land();
     FD = fleet('corsair', ['blase', 'blase', 'blase', 'blase']);
     const cm = MO.corsair.mounts, cs = FD.S.weapons.map(function (w) { FD.shoot(w); const b = FD.S.pb[FD.S.pb.length - 1]; return { b: b, a: Math.atan2(b.vy, b.vx), w: w }; }), cp = FD.S.p;
     const cbtn = document.getElementById('hud-weapons').children;
-    ok('M Flug Corsair: Geschosse starten an den Flügeln, am Bug und am Heck; der Heckstand feuert nach hinten mit ×1,5', cs.length === 4 && cs.every(function (x, i) { return near(x.b.x, cp.x + cm[i].x) && near(x.b.y, cp.y + cm[i].y) && Math.abs(x.a - rad(cm[i].dir)) < 0.15; }) &&
+    ok('M Flug Corsair: Geschosse starten an den Flügeln, am Bug und am Heck; der Heckstand feuert nach hinten mit ×1,5', cs.length === 4 && cs.every(function (x, i) { return near(x.b.x, cp.x + cm[i].x * SP.SIZE.ship) && near(x.b.y, cp.y + cm[i].y * SP.SIZE.ship) && Math.abs(x.a - rad(cm[i].dir)) < 0.15; }) &&
       cs[2].b.vy > 0 && cs[0].b.vy < 0 && cs[1].b.vy < 0 && cs[3].b.vy < 0 && near(cs[2].b.dmg, cs[1].b.dmg * 1.5) && near(cs[0].b.dmg, cs[1].b.dmg));
     ok('M Waffenknöpfe in Platzreihenfolge mit Richtungsmarke: Pfeil nach hinten beim Heckstand', cbtn.length === 4 && [0, 1, 3].every(function (i) { return cbtn[i].querySelector('i.dir').style.getPropertyValue('--a') === '0deg'; }) &&
       cbtn[2].querySelector('i.dir').style.getPropertyValue('--a') === '180deg' && /nach hinten/.test(cbtn[2].title));
     land();
     const heckSnipe = function (ex, ey) {   // Scharfschützengewehr im Heckstand, Gegner relativ zu dessen Mündung
       const D = fleet('corsair', ['blase', 'blase', 'blase', 'gewehr']), w = D.S.weapons[2], p = D.S.p;
-      D.spawnEnemy('panzer', p.x + w.mx + ex, p.y + w.my + ey); D.shoot(w);
+      D.spawnEnemy('panzer', p.x + w.mx * SP.SIZE.ship + ex, p.y + w.my * SP.SIZE.ship + ey); D.shoot(w);
       const b = D.S.pb[D.S.pb.length - 1], r = { a: Math.atan2(b.vy, b.vx), w: w }; land();
       return r;
     };
@@ -999,13 +999,13 @@
     const W_c1 = SP.combine('strahl:1', 'strahl:1'), W_c2 = SP.combine('strahl:1', 'gewehr:1'), W_c3 = SP.combine('strahl:1', 'gewehr:2'), W_c4 = SP.combine('strahl:1', 'impuls:1'),
       W_c5 = SP.combine('strahl:10', 'strahl:10'), W_c6 = SP.combine('zielstrahl:1', 'berststrahl:1'), W_c7 = SP.combine('strahl:1', 'strahl:2');
     ok('W Ergebnisabfrage: Stufe, unbekannte Fusion', W_c1.ok && W_c1.kind === 'level' && W_c1.key === 'strahl:2' && W_c1.known && W_c2.ok && W_c2.kind === 'fusion' && W_c2.id === 'zielstrahl' && W_c2.key === 'zielstrahl:1' && !W_c2.known);
-    ok('W Ergebnisabfrage: ungültig – der Grund bleibt intern, gemeldet wird nur „Kombination nicht möglich"', !W_c3.ok && W_c3.why === 'level' && W_c4.why === 'nofusion' && W_c5.why === 'max' && W_c6.why === 'nofusion' && W_c7.why === 'level' &&
-      [W_c3, W_c4, W_c5, W_c6, W_c7, SP.combine('strahl:2', 'streu:1')].every(function (c) { return !c.ok && c.text === 'Kombination nicht möglich'; }));
-    bench.set('strahl:1', 'gewehr:2'); SP.ui.show('werkstatt'); SP.ui.wsTab('werkbank'); const W_mBank = (document.querySelector('.b-msg') || {}).textContent;
-    bench.set(null, null); SP.ui.wsTab('lager'); bench.quick('strahl:1', 'gewehr:2'); SP.ui.show('menu'); const W_mLager = document.getElementById('toast').textContent;
+    ok('W Ergebnisabfrage: ungültig – der Grund bleibt intern, gemeldet wird nur „Kombination nicht möglich"', W_c3.ok && W_c3.uneven && W_c3.key === 'zielstrahl:2' && W_c4.why === 'nofusion' && W_c5.why === 'max' && W_c6.why === 'nofusion' && W_c7.uneven && W_c7.key === 'strahl:3' &&
+      [W_c4, W_c5, W_c6, SP.combine('strahl:2', 'impuls:1')].every(function (c) { return !c.ok && c.text === 'Kombination nicht möglich'; }));
+    bench.set('strahl:1', 'impuls:1'); SP.ui.show('werkstatt'); SP.ui.wsTab('werkbank'); const W_mBank = (document.querySelector('.b-msg') || {}).textContent;
+    bench.set(null, null); SP.ui.wsTab('lager'); bench.quick('strahl:1', 'impuls:1'); SP.ui.show('menu'); const W_mLager = document.getElementById('toast').textContent;
     ok('W Werkbank und Ziehen im Lager melden bei Ungültigem nur diesen Satz', W_mBank === 'Kombination nicht möglich' && W_mLager === W_mBank);
     s.credits = 0; was = snap(); r = act.craft('strahl:1', 'impuls:1');
-    ok('W ungültige Kombination verbraucht nichts', !r.ok && r.why === 'nofusion' && !!r.text && snap() === was && act.craft('strahl:1', 'gewehr:2').why === 'level' && act.craft('kanone:1', 'strahl:1').why === 'none' && snap() === was);
+    ok('W ungültige Kombination verbraucht nichts', !r.ok && r.why === 'nofusion' && !!r.text && snap() === was && act.craft('kanone:1', 'strahl:1').why === 'none' && snap() === was);
     r = act.craft('strahl:1', 'gewehr:1');
     ok('W Bauen enthüllt das Rezept und trägt es ein, kostenlos', r.ok && r.fresh && r.kind === 'fusion' && r.key === 'zielstrahl:1' && SP.knows('zielstrahl') && s.credits === 0 && SP.combine('strahl:1', 'gewehr:1').known && n('strahl:1') === 1 && n('gewehr:1') === 0);
     SP.invAdd('gewehr', 1, 1); r = act.craft('strahl:1', 'gewehr:1');
@@ -1151,7 +1151,7 @@ s.recipes = {}; s.offer = []; SP.recipeList().slice(7).forEach(function (id) { S
     s.credits = 5000; s.recipes = {}; s.offer = []; SP.ui.wsTab('regal');
     const W_sh = all$('.recs [data-act="pickOffer"]'), W_first = W_sh ? document.querySelector('[data-act="buyRecipe"]').dataset.arg : '';
     tap('[data-act="buyRecipe"][data-arg="' + W_first + '"]');
-    const W_sh2 = SP.knows(W_first) && s.credits === 3500 && SP.offer().length === 10 && bench.state().pick.id === W_first;
+    const W_sh2 = SP.knows(W_first) && s.credits === 3500 && SP.offer().length === 10 && bench.state().shop === 'rezepte' && all$('.tile.da.sel') === 1;
     clear({ 'laser:1': 2 }); s.slots[0] = 'laser:1'; s.credits = 0; SP.ui.wsTab('verkauf');
     tap('[data-act="sellTile"][data-arg="w|laser:1"]'); const W_z1 = n('laser:1') === 2 && all$('.sellzone.armed') === 1; tap('#sellzone');
     ok('W Händler: Regal mit 10 Rezepten, Kauf rückt nach; Verkaufen in zwei Schritten', W_sh === 10 && W_sh2 && W_z1 && n('laser:1') === 1 && s.credits === SP.sellValue('laser:1') && all$('.sellzone.armed') === 0);

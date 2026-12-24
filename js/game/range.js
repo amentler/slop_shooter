@@ -6,7 +6,7 @@
    bleiben unberührt. Startet eine Mission, endet der Schießstand. Es läuft höchstens einer. */
 (function () {
   'use strict';
-  const SP = window.SP, G = SP.game, sys = G.sys, FX = SP.fx, gfx = SP.gfx, V = gfx.view, W = V.W, TAU = Math.PI * 2;
+  const SP = window.SP, G = SP.game, sys = G.sys, FX = SP.fx, gfx = SP.gfx, V = gfx.view, W = V.W, TAU = Math.PI * 2, KS = SP.SIZE.ship;   // Schiffsgröße wie im Flug (js/data/size.js)
   const R = SP.range = {};
   let S = null, O = null, cv = null, raf = 0, last = 0, seed = 1, bl = null, bg = null, oldQ = 2;
 
@@ -178,17 +178,20 @@
     FX.drawBodies(c);
     gfx.drawEnemies(c, t);
     gfx.drawAim(c); gfx.drawCharge(gfx.leucht.stift(c), t);
-    gfx.drawShip(c, S.shipId, p.x, p.y, O.grow, t, p.bank);
+    gfx.drawStoffe(c, S, t);
+    gfx.drawShip(c, S.shipId, p.x, p.y, O.grow * KS, t, p.bank);
     c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
     FX.drawSmoke(c);
     c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
     gfx.leucht.start(c);
-    const licht = gfx.leucht.stift(c);
-    for (const b of S.beams) gfx.drawBeam(licht, b, t);
-    for (const w of S.weapons) if (w.mz > t) FX.drawMuzzle(c, w, p.x + w.mx, p.y + w.my, t);
+    const licht = gfx.leucht.stift(c), bq = Math.min(1, SP.GLANZ.gesamt / S.beams.length), mq = FX.muzzleShare(S.weapons, t);
+    for (const b of S.beams) { b.mq = bq; gfx.drawBeam(licht, b, t); }
+    for (const w of S.weapons) if (w.mz > t) FX.drawMuzzle(c, w, p.x + w.mx * KS, p.y + w.my * KS, t, mq);
     for (const b of S.pb) gfx.drawShot(licht, b, t);
-    gfx.drawElements(c, S, t);   // Stoffe am Schiff, Eis und Elektro an den Zielen
-    FX.draw(c, 0, p.x, p.y); gfx.leucht.ende(c); FX.drawRings(c);
+    gfx.drawElements(c, S, t);   // Eis und Elektro an den Zielen
+    FX.draw(c, 0, p.x, p.y);
+    gfx.clearHull(c, t, O.grow * KS);   // das Schiff bleibt vor dem Abschusslicht
+    gfx.leucht.ende(c); FX.drawRings(c);
     c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
     c.textAlign = 'center';
     if (!O.auto) for (const x of S.texts) {
@@ -214,5 +217,5 @@
 
   /* Ein Flug beginnt: der Schießstand gibt Effektsystem und Ton vorher frei. */
   const start = G.start;
-  G.start = function () { R.close(); return start.apply(null, arguments); };
+  G.start = function () { R.close(); return start.apply(this, arguments); };
 })();

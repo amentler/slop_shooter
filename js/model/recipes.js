@@ -41,23 +41,35 @@
      a, b = Waffenschlüssel der beiden Zutaten. Antwort:
        { ok: true,  kind: 'level',  id, lvl, key, known: true }    zwei gleiche Waffen gleicher Stufe → nächste Stufe
        { ok: true,  kind: 'fusion', id, lvl, key, known }          gültige Fusion; known = Rezept steht im Buch
+     Haben die beiden verschiedene Stufen, steht uneven: true dabei und key ist das Ergebnis auf der höheren Stufe; was es
+     kostet und was sonst geht, sagt SP.mixOptions(a, b).
        { ok: false, why, text }                                    geht nicht – text ist die Meldung für den Spieler, bewusst ohne Grund und Tipp
-     why: 'none' Schlüssel ungültig · 'count' dasselbe Exemplar zweimal · 'level' verschiedene Stufen · 'max' höchste Stufe ·
+     why: 'none' Schlüssel ungültig · 'count' dasselbe Exemplar zweimal · 'max' höchste Stufe ·
           'solo' eine der Waffen lässt sich nie fusionieren · 'nofusion' diese beiden verbinden sich nicht
      Geprüft wird nur die Regel, nicht der Bestand – ob die Exemplare im Lager liegen, prüft die Handlung. */
   SP.combine = function (a, b) {
     const pa = SP.parseKey(a), pb = SP.parseKey(b);
     const no = function (why) { return { ok: false, why: why, text: 'Kombination nicht möglich' }; };
     if (!pa || !pb) return no('none');
-    if (pa.id === pb.id) {
-      if (pa.lvl !== pb.lvl) return no('level');
-      if (pa.lvl >= SP.WEAPON_MAX_LVL) return no('max');
-      return { ok: true, kind: 'level', id: pa.id, lvl: pa.lvl + 1, key: SP.key(pa.id, pa.lvl + 1), known: true };
-    }
+    const hi = Math.max(pa.lvl, pb.lvl), lo = Math.min(pa.lvl, pb.lvl), out = function (kind, id, lvl, known) {
+      const r = { ok: true, kind: kind, id: id, lvl: lvl, key: SP.key(id, lvl), known: known };
+      if (hi !== lo) r.uneven = true;
+      return r;
+    };
+    if (pa.id === pb.id) return lo >= SP.WEAPON_MAX_LVL ? no('max') : out('level', pa.id, (hi < SP.WEAPON_MAX_LVL ? hi : lo) + 1, true);
     const id = SP.fusionOf(pa.id, pb.id);
     if (!id) return no(!USED[pa.id] || !USED[pb.id] ? 'solo' : 'nofusion');
-    if (pa.lvl !== pb.lvl) return no('level');
-    return { ok: true, kind: 'fusion', id: id, lvl: pa.lvl, key: SP.key(id, pa.lvl), known: SP.knows(id) };
+    return out('fusion', id, hi, SP.knows(id));
+  };
+  /* Auf welchen Stufen lässt sich aus a und b bauen, und was kostet es? Liste von { lvl, key, q = SP.quote }, die höhere zuerst.
+     Gleiche Stufen: ein Eintrag, kostenlos. Verschiedene: oben wird die niedrigere Zutat auf die höhere Stufe ergänzt; unten
+     bleibt die höhere Waffe unberührt, an ihrer Stelle wird eine der niedrigen Stufe genommen oder dazugekauft. */
+  SP.mixOptions = function (a, b) {
+    const c = SP.combine(a, b);
+    if (!c.ok) return [];
+    const pa = SP.parseKey(a), pb = SP.parseKey(b), up = pa.id === pb.id ? 1 : 0, hi = Math.max(pa.lvl, pb.lvl), lo = Math.min(pa.lvl, pb.lvl);
+    const opt = function (l, take) { const k = SP.key(c.id, l + up); return { lvl: l + up, key: k, q: SP.quote({ make: k, mix: [pa.id, pb.id], take: take }) }; };
+    return (hi + up <= SP.WEAPON_MAX_LVL ? [opt(hi, [a, b])] : []).concat(hi === lo ? [] : [opt(lo, [pa.lvl < pb.lvl ? a : b])]);
   };
   /* Müsste zum Bauen aus a und b ein ausgerüstetes Exemplar verbraucht werden, weil kein freies da ist? */
   SP.combineUsesEquipped = function (a, b) {
@@ -99,6 +111,8 @@
        { make: 'rail:2' }                 eine Waffe dieser Stufe neu bauen – sie liegt danach im Lager
        { raise: <Schlüssel>, slot }       ein Exemplar dieser Waffe um eine Stufe heben; es bleibt in seiner Fassung und
                                           behält seine Upgrades (slot = Fassung, deren Exemplar gemeint ist, sonst ein freies)
+       { make, mix: [id, id], take: [Schlüssel …] }   dasselbe aus genau diesen beiden Zutaten (Werkbank, SP.mixOptions). take =
+                                          vom Spieler gewählte Exemplare: nur sie dürfen Upgrades tragen oder ausgerüstet sein
        { up: 'rate'|'crit', key, slot }   ein Upgrade in die Waffe einbauen: eines aus dem Lager, sonst gekauft
      Antwort: { ok, why, price, uses: [{ key, n }] aus dem Lager, buys: [{ id, n, price }] vom Händler, key: Ergebnis }
        (beim Upgrade stehen in uses bzw. buys Einträge { up: Art, n, price }).
@@ -121,7 +135,7 @@
     for (let i = from; i < from + n; i++) sum += F[Math.min(F.length - 1, Math.max(0, Math.floor(Math.log2(i + 1)) - 1))];
     return sum * M[id].price;
   };
-  SP.noteBought = function (id, n) { if (!SP.save.bought) SP.save.bought = {}; SP.save.bought[id] = boughtOf(id) + n; };
+  SP.noteBought = function (id, n) { if (!SP.save.bought) SP.save.bought = {}; SP.save.bought[id] = boughtOf(id) + n; if (SP.save.bought[id] <= 0) delete SP.save.bought[id]; };
   SP.shopOpen = function () { return true; };   // zwischen den Etappen einer Mission ist der Händler zu: ersetzt in run.js
   SP.quote = function (t) {
     const s = SP.save, open = SP.shopOpen(), done = SP.completedCount();
@@ -147,13 +161,19 @@
     const raise = !!t.raise, p = SP.parseKey(raise ? t.raise : t.make);
     if (!p || (raise ? SP.invCount(t.raise) < 1 : p.rate || p.crit)) return out(false, 'none');
     if (raise ? p.lvl >= SP.WEAPON_MAX_LVL : p.lvl > SP.WEAPON_MAX_LVL) return out(false, 'max');
-    if (!raise && M[p.id].from && !SP.knows(p.id) && !SP.dev()) return out(false, 'unknown');
+    const mix = t.mix, alias = {};
+    if (!raise && !mix && M[p.id].from && !SP.knows(p.id) && !SP.dev()) return out(false, 'unknown');
     const st = {};
     Object.keys(s.inv).forEach(function (k) {
       const x = SP.parseKey(k);
-      if (!x || x.rate || x.crit || (M[x.id].from && !M[x.id].zutat && x.id !== p.id)) return;
+      if (!x || x.rate || x.crit || (M[x.id].from && !M[x.id].zutat && x.id !== p.id && !(mix && mix.indexOf(x.id) >= 0))) return;
       const n = SP.spareCount(k);
       if (n > 0) st[k] = n;
+    });
+    (t.take || []).forEach(function (k) {   // gewählte Exemplare: gerechnet wird ohne Upgrades, verbraucht genau dieses
+      const x = SP.parseKey(k), plain = SP.key(x.id, x.lvl);
+      if (k !== plain || !(st[plain] > 0)) st[plain] = (st[plain] || 0) + 1;
+      if (k !== plain) (alias[plain] = alias[plain] || []).push(k);
     });
     /* das Exemplar, das aufsteigt, ist nicht seine eigene Zutat */
     if (raise && st[t.raise] > 0 && !(t.slot >= 0 && s.slots[t.slot] === t.raise)) st[t.raise]--;
@@ -184,7 +204,8 @@
     const c = { st: st, uses: {}, buys: {}, price: 0, why: '' };
     const key = raise ? SP.key(p.id, p.lvl + 1, p.rate, p.crit) : SP.key(p.id, p.lvl);
     if (!raise) delete c.st[key];   // gebaut wird ein neues Exemplar – ein vorhandenes ist keine Zutat
-    const got = get(p.id, p.lvl, c);
+    const part = mix && mix[0] === mix[1] ? p.lvl - 1 : p.lvl, got = mix ? get(mix[0], part, c) && get(mix[1], part, c) : get(p.id, p.lvl, c);
+    Object.keys(alias).forEach(function (k) { alias[k].forEach(function (real) { if (!c.uses[k]) return; if (!--c.uses[k]) delete c.uses[k]; c.uses[real] = (c.uses[real] || 0) + 1; }); });
     /* über die Höchststufe des Händlers hinaus geht nur, was ganz aus dem Lager kommt */
     if (p.lvl + (raise ? 1 : 0) > SP.dealerCap() && (got ? c.price > 0 : c.why === 'stock')) return out(false, 'stage', c, key);
     if (!got) return out(false, c.why || 'none', c, key);

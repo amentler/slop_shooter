@@ -55,7 +55,7 @@
      damit immer eine Lücke bleibt; zerstörbare sind Gegner (Typ meteor) und dürfen überall erscheinen. */
   function spawnRock(d) {
     const S = G.S;
-    const r = rand(d.size[0], d.size[1]);
+    const z = SP.SIZE.rock, r = rand(d.size[0], d.size[1]) * z;
     let solid = SP.rng() < d.fest, x = 0, ok = false;
     for (let k = 0; k < 6 && !ok; k++) {
       x = rand(r * 0.6, W - r * 0.6); ok = true;
@@ -66,8 +66,8 @@
       S.ter.push({ kind: 'rock', x: x, y: -r - 4, r: r, speed: (d.speed[0] + d.speed[1]) / 2, rot: rand(0, TAU), spin: rand(-0.5, 0.5), v: SP.rng() * 4 | 0 });
       return;
     }
-    const e = sys.spawnEnemy('meteor', x, -r - 4), k = r / e.def.r;
-    e.r = r; e.hp = e.maxhp = e.hp * k * k; e.vy = rand(d.speed[0], d.speed[1]); e.vxr = rand(-14, 14);
+    const e = sys.spawnEnemy('meteor', x, -r - 4), k = r / z / e.def.r;
+    e.r = r; e.R = r / z; e.z = z; e.hp = e.maxhp = e.hp * k * k; e.vy = rand(d.speed[0], d.speed[1]); e.vxr = rand(-14, 14);
     e.rot = rand(0, TAU); e.spin = rand(-0.9, 0.9); e.v = SP.rng() * 4 | 0;
   }
   function updateTerrain(dt) {

@@ -99,7 +99,7 @@
     b.hp = b.maxhp * 0.5; lauf(D, 4, function (s) { s.p.inv = 1; }); const gr = S.ter.some(function (q) { return q.kind === 'grenze'; });
     b.hp = b.maxhp * 0.2; let vorn = 0, alle = 0, nahe = 1e9; lauf(D, 24, function (s, q) { s.p.inv = 1; b.hp = b.maxhp * 0.2; if (q < 4) return; alle++; if (b.y < 260) vorn++; if (b.zwei && !b.gang) nahe = Math.min(nahe, Math.hypot(b.zwei.x - b.x, b.zwei.y - b.y)); });
     ok('U Janus: beide Gesichter wechseln sich ab, dann teilt die Grenze das Feld, zuletzt zwei Hälften; eine bleibt immer vorn', seiten[1] && seiten[-1] && gr && b.hits.length === 2 && vorn === alle && nahe > 60);
-    ok('U Trefferkreise der neuen Bosse mindestens 34, Lücken im Ring mindestens 60 Grad', SP.BOSSES.janus.haelfte >= 34 && SP.BOSSES.janus.luecke >= 60 && SP.BOSSES.narziss.luecke >= 60);
+    ok('U Trefferkreise der neuen Bosse mindestens 34, Lücken im Ring mindestens 60 Grad', SP.BOSSES.janus.haelfte * SP.SIZE.boss >= 34 && SP.BOSSES.janus.luecke >= 60 && SP.BOSSES.narziss.luecke >= 60);
 
     /* Ankündigungen: jeder scharfe Strahl und jede gezeigte Bahn mindestens 0,8 s */
     let kurz = 9, viel = 0, meng = 0;

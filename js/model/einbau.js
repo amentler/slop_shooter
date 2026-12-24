@@ -23,16 +23,17 @@
 
   /* ---------- Rücknahme ----------
      Vor jedem Vorgang wird festgehalten, was er ändern kann: Waffen, lose Upgrades und alle Belegungen. Zurücknehmen geht nur,
-     solange sich daran seither nichts anderes geändert hat. Credits sind nie beteiligt; ein entdecktes Rezept bleibt bekannt. */
+     solange sich daran seither nichts anderes geändert hat. Was beim Kombinieren
+     dazugekauft wurde, wird mit erstattet; ein entdecktes Rezept bleibt bekannt. */
   let steps = [];
   function state() {
     const s = SP.save, parked = {};
     Object.keys(s.ships).forEach(function (id) { parked[id] = s.ships[id].slots || null; });
     return JSON.stringify([s.ship, s.inv, s.ups, s.slots, parked]);
   }
-  function remember(kind, before) {
+  function remember(kind, before, q) {
     if (steps.length && steps[steps.length - 1].after !== before) steps = [];
-    steps.push({ kind: kind, before: before, after: state() });
+    steps.push({ kind: kind, before: before, after: state(), q: q && q.price ? q : null });
     if (steps.length > UNDO_MAX) steps.shift();
   }
   /* Was ließe sich gerade zurücknehmen? 'craft' | 'install' | '' */
@@ -40,7 +41,8 @@
   A.undo = function () {
     const kind = SP.undoKind();
     if (!kind) return { ok: false, why: 'none' };
-    const o = JSON.parse(steps.pop().before), s = SP.save;
+    const x = steps.pop(), o = JSON.parse(x.before), s = SP.save;
+    if (x.q) { s.credits = Math.min(SP.ECO.cap, s.credits + x.q.price); x.q.buys.forEach(function (b) { SP.noteBought(b.id, -b.n); }); }
     s.inv = o[1]; s.ups = o[2]; s.slots = o[3];
     Object.keys(o[4]).forEach(function (id) { if (o[4][id]) s.ships[id].slots = o[4][id]; else delete s.ships[id].slots; });
     SP.commit();
@@ -49,20 +51,30 @@
 
   /* ---------- Kombinieren ---------- */
   function shown(i) { return i < SP.SHIPS[SP.save.ship].slots || (i === CO && SP.hasCopilot()); }
-  /* Baut aus den Exemplaren a und b, was SP.combine dafür nennt: nächste Stufe oder Fusion. Kostet nichts. Ein bis dahin
-     unbekanntes Rezept wird dabei bekannt (fresh). Scheitert es, wird nichts verbraucht; why kommt aus SP.combine
-     ('level', 'max', 'solo', 'nofusion', 'none') oder ist 'none', wenn die Exemplare nicht im Lager liegen.
+  /* Baut aus den Exemplaren a und b, was SP.combine dafür nennt: nächste Stufe oder Fusion. Bei gleicher Stufe kostenlos;
+     bei verschiedenen Stufen gilt lvl = gewählte Stufe des Ergebnisses (SP.mixOptions, ohne Angabe die höhere) samt Preis. Ein bis dahin
+     unbekanntes Rezept wird dabei bekannt (fresh) – auch wenn das Geld nicht reicht (why aus SP.quote, price). Scheitert es, wird nichts verbraucht; why kommt aus SP.combine
+     ('max', 'solo', 'nofusion', 'none') oder ist 'none', wenn die Exemplare nicht im Lager liegen.
      War eine Zutat ausgerüstet, übernimmt das Ergebnis ihre Fassung. slot = Fassung, deren Exemplar gemeint ist: dann sitzt
      das Ergebnis genau dort, auch wenn im Lager noch ein freies Exemplar der Zutat lag (das bleibt dafür im Lager).
      Liefert key, id, lvl, kind, fresh, slot (Fassung des Ergebnisses oder −1 = es liegt im Lager), was (Waffe, die vorher in
      dieser Fassung steckte), leer (Fassungen des Schiffs, die dabei leer wurden) und fremd (dasselbe bei geparkten Schiffen,
      die eine Zutat mitbenutzt haben: [{ ship, slots }]). */
-  A.craft = function (a, b, slot) {
+  A.craft = function (a, b, slot, lvl) {
     const c = SP.combine(a, b);
     if (!c.ok) return { ok: false, why: c.why, text: c.text };
     if (!SP.combineInStock(a, b)) return { ok: false, why: 'none' };
     const s = SP.save, snap = state(), old = s.slots.slice(), parked = JSON.parse(snap)[4], fresh = c.kind === 'fusion' && !c.known;
-    const nk = c.kind === 'level' ? SP.merge(a, b) : SP.fuse(c.id, c.lvl, a, b);
+    let nk, q = null;
+    if (c.uneven) {
+      const all = SP.mixOptions(a, b), o = all.filter(function (x) { return x.lvl === +lvl; })[0] || all[0];
+      q = o.q;
+      if (!q.ok) { if (fresh) { SP.learn(c.id); SP.commit(); } return { ok: false, why: q.why, price: q.price, id: c.id, fresh: fresh }; }
+      const keys = [];
+      q.uses.forEach(function (u) { for (let i = 0; i < u.n; i++) keys.push(u.key); });
+      s.credits -= q.price; q.buys.forEach(function (x) { SP.noteBought(x.id, x.n); });
+      nk = SP.mixFrom(keys, c.id, o.lvl); c.lvl = o.lvl;
+    } else nk = c.kind === 'level' ? SP.merge(a, b) : SP.fuse(c.id, c.lvl, a, b);
     if (!nk) return { ok: false, why: 'none' };
     let at = -1;
     for (let i = 0; i <= CO && at < 0; i++) if (shown(i) && s.slots[i] === nk && old[i] !== nk) at = i;
@@ -78,9 +90,9 @@
       return { ship: id, slots: parked[id].map(function (k, i) { return k && !now[i] ? i : -1; }).filter(function (i) { return i >= 0; }) };
     }).filter(function (x) { return x.slots.length; });
     if (at < 0) SP.markNew(nk);
-    remember('craft', snap);
+    remember('craft', snap, q);
     SP.commit();
-    return { ok: true, key: nk, id: c.id, lvl: c.lvl, kind: c.kind, fresh: fresh, slot: at, was: at < 0 ? null : old[at], leer: leer, fremd: fremd };
+    return { ok: true, key: nk, id: c.id, lvl: c.lvl, kind: c.kind, fresh: fresh, slot: at, was: at < 0 ? null : old[at], leer: leer, fremd: fremd, price: q ? q.price : 0 };
   };
 
   /* ---------- Einbauen ---------- */

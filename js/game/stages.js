@@ -14,7 +14,7 @@
   function spawnGuard() {
     const S = G.S, q = S.L.guard, base = SP.ENEMIES[q.type];
     const e = sys.spawnEnemy(q.type, W / 2, -50);
-    sys.arm(Object.assign(e, { elite: true, guard: true, r: base.r * SP.ARMS.elite.size, hp: q.hp, maxhp: q.hp, callT: q.every || 0, w: 0, gx: 0, gy: 0 }), q.arm);
+    sys.arm(Object.assign(e, { elite: true, guard: true, r: base.r * SP.ARMS.elite.size * SP.SIZE.foe, R: base.r * SP.ARMS.elite.size, z: SP.ARMS.elite.size * SP.SIZE.foe, hp: q.hp, maxhp: q.hp, callT: q.every || 0, w: 0, gx: 0, gy: 0 }), q.arm);
     e.def = Object.assign({}, base, { name: q.name, ai: 'guard', credits: q.cr / (S.L.creditMul * SP.ARMS.elite.credits), fire: null, split: null });
     S.guard = e;
     S.banner = { txt: 'WÄCHTER · ' + q.name.toUpperCase(), life: 2.2, warn: true };

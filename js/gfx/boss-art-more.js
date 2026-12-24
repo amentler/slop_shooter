@@ -33,6 +33,10 @@
     c.fillStyle = '#ffffff'; for (let i = 0; i < 24; i++) { const a = i / 24 * TAU; c.beginPath(); c.arc(Math.cos(a) * 45, Math.sin(a) * 45, 1, 0, TAU); c.fill(); }
   });
   art.part('nar-zacke', 10, 7, function (c) { body(c, [9, 0, -7, 5, -4, 0, -7, -5], NA, [[[9, 0, -7, 5, -4, 0], 0.4], [[9, 0, -7, -5, -4, 0], 0.8]], null, { mirror: false, lw: 1.2 }); });
+  const seen = {};
+  function schiff(id) {   // Schiff des Spielers als vorab gerechnetes Bild
+    const k = 'nar-schiff-' + id; if (!seen[k]) { seen[k] = 1; art.part(k, 42, 42, function (c) { gfx.drawShip(c, id, 0, 0, 1.15, 0, 0); }); } return k;
+  }
   B.narziss = function (c, e, t, fl) {
     const S = SP.game.S, bild = e.type === 'ebenbild', ph = bild ? 2 : e.phase || 1, k = bild ? 0 : e.kern === undefined ? 1 : e.kern, lade = e.lade || 0, w = 1 - 0.13 * Math.abs(Math.sin(e.t * 0.9));
     if (bild) c.globalAlpha = 0.85;
@@ -45,7 +49,7 @@
     if (ph < 3) art.put(c, 'nar-krone', 0, -58, 0, 1, 1, fl);
     art.put(c, 'nar-scheibe', 0, 0, 0, w, 1, fl);
     if (S && S.ship && S.p) {   // das Spiegelbild des eigenen Schiffs, seitenverkehrt und auf dem Kopf
-      const a = c.globalAlpha; c.save(); c.globalAlpha = a * (0.3 + 0.35 * lade) * (bild ? 0.6 : 1); c.translate(cap((S.p.x - e.x) * -0.05, -14, 14), 2); c.scale(-1.15 * w, -1.15); gfx.drawShip(c, S.shipId, 0, 0, 1, t, 0); c.restore(); c.globalAlpha = a;
+      const a = c.globalAlpha; c.globalAlpha = a * (0.3 + 0.35 * lade) * (bild ? 0.6 : 1); art.put(c, schiff(S.shipId), cap((S.p.x - e.x) * -0.05, -14, 14), 2, 0, -w, -1, 0); c.globalAlpha = a;
     }
     if (ph > 1 && !bild) { c.strokeStyle = '#eafaff'; c.globalAlpha = 0.85; c.lineWidth = 1.3; c.beginPath(); c.moveTo(-30, -30); c.lineTo(-12, -14); c.lineTo(-18, 4); c.lineTo(-4, 14); c.moveTo(-12, -14); c.lineTo(6, -22); if (ph > 2) { c.moveTo(32, -22); c.lineTo(14, -6); c.lineTo(22, 12); c.lineTo(8, 28); c.moveTo(14, -6); c.lineTo(-4, 14); c.lineTo(-10, 38); } c.stroke(); c.globalAlpha = 1; }
     if (k > 0.02) { glow(c, 0, 20, (9 + 9 * lade) * k, '#ffffff', 0.95 * k); glow(c, 0, 20, 24 * k, '#7fe3ff', 0.7 * k); }   // heller Kern: nur der echte trägt ihn
