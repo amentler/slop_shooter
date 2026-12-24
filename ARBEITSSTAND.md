@@ -14,6 +14,25 @@ Für alle, die gleichzeitig an diesem Repo arbeiten. Wer etwas beginnt oder absc
 
 An diesen Dateien bitte nichts Größeres umbauen, ohne sich vorher abzustimmen.
 
+## Vorgaben des Auftraggebers vom 25.12.2026
+
+Direkt an Laptop B gesagt, hier vollständig hinterlegt, damit beide Rechner sie kennen. Laptop B baut sie; abends wird er ausgeschaltet und macht am nächsten Tag weiter. Zahlen mit „Start“ sind unsere Auslegung.
+
+1. **Zusammenstoß** (in Arbeit, Zweig `fehlersuche`): In einen Gegner zu fliegen macht immer massiven Schaden und ist in jedem Fall zu vermeiden. Auch ein kleiner, leichter Gegner zieht mindestens den eigenen Schild einmal
+   komplett herunter. Start bei leerem Schild: 25 % der Hülle; mittlere, Zwischengegner und Bosse kosten zusätzlich 15 / 30 / 40 % Hülle.
+2. **Abprallen** (gehört zu 1): Man fliegt nicht durch Gegner hindurch. Kleine können zerplatzen, dann geht es weiter. Mittelschwere (etwa mit eigenem Schild) und Zwischengegner gehen davon nicht kaputt: Man stößt an und wird
+   zurückgeworfen, blinkt rund 2 s, schießt nicht und ist unverwundbar, damit man nicht sofort wieder anstößt und seinen Weg korrigieren kann. Der Gegner darf dabei beiseitegestoßen werden.
+3. **Überhitzung** (in Arbeit, Zweig `hitze-energie`): Die Hitze muss mindestens um die Hälfte fallen, bevor die Waffen wieder funktionieren. Er nannte als Möglichkeit auch langsameres Schießen; gebaut wird die klare Sperre bis 50 %.
+4. **Energie auf 0** (gehört zu 3): Das Schiff steht 2 s still und ist aus, ohne Schild, ohne Waffen, ohne alles. Das soll schlimmer sein als überhitzte Waffen, damit man wirklich darauf achtet und etwas abschaltet.
+   Start: danach 30 % Energie, Vorwarnung bei 25 und 10 %.
+5. **Kampagne mit elf Missionen** (in Arbeit, Zweig `sicherung-platz`): Fertig einbauen und einschalten. Er sieht sie sich erst danach an, fast alles sei abgestimmt; auf sein Urteil zu den Konzeptmissionen wird nicht mehr gewartet.
+6. **Achievements** (in Arbeit, Zweig `achievements`): Katalog und System. Rund 60 Stück, Medaillen je Mission, Belohnung Lackierungen und wenig Geld, nie Waffen.
+7. **Fehlersuche** im ganzen Code unter `js/` (gelesen; Paket 1 behoben und geprüft, wird eingebaut; Paket 2 in Arbeit): jeder Fund mit Selbsttest bewiesen, klein behoben, einzeln eingecheckt.
+8. **Wuchtigere Treffer am Spieler**: Die Wirkung gegnerischer Treffer soll stärker zu spüren sein, wie ein echter Aufprall. Liegt laut Auftraggeber bei Laptop A.
+9. **Waffen** (Laptop A): am Ende 1000 Kombinationen, aber nur sinnvolle; fehlende Grundarten dürfen dazukommen. Ideen in `IDEEN.md`.
+
+Die genannten Zweige liegen nur auf Laptop B, bis sie geprüft sind.
+
 ## Zuletzt dazugekommen
 
 - Kampagne nach Listen: `js/data/kampagne.js` (Reihenfolge, Zusatzeinsätze, Vorrat des Endlosmodus) und `js/model/kampagne.js` (Umrechnung der Spielstände in jede Richtung). Aktiv ist weiter Fassung 1, für den Spieler ändert sich nichts. **Fassung 2 darf erst aktiv werden (`SP.KAMPAGNE.aktiv`), wenn dieser Stand überall läuft: auf beiden Rechnern, auf der privaten Seite und auf der Seite bei GitHub.** Ein älteres Spiel wirft beim Laden den Fortschritt in den Konzeptmissionen weg. Vorher noch zu lösen: Ist der Browserspeicher bis auf wenige Kilobyte voll, belegt die Sicherung den Rest, und danach lässt sich nichts mehr speichern
