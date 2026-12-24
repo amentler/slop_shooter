@@ -9,11 +9,12 @@
     ok('H Welten: je Welt eigene Palette und eigene Szene, keine Farbe doppelt', ids.every(function (k) { return welt.maler[k] && welt.maler[k].szene && SP.WELTEN[k].farben.length === 4; }) &&
       new Set(pal).size === ids.length && new Set(einzeln).size === einzeln.length && new Set(ids.map(function (k) { return welt.maler[k].szene; })).size === ids.length);
     ok('H Welten: kein Gold, das ist die Farbe der Beute', einzeln.every(function (c) { const r = parseInt(c.substr(1, 2), 16), g = parseInt(c.substr(3, 2), 16), b = parseInt(c.substr(5, 2), 16); return !(r > 170 && g > 0.55 * r && g < 0.95 * r && b < 0.55 * r); }));
-    ok('H Welten: Missionen 1 bis 3 haben ihre Welt', SP.LEVELS.slice(0, 3).every(function (l) { return !!SP.WELTEN[l.id]; }));
+    ok('H Welten: Missionen 1 bis 6 haben ihre Welt', SP.LEVELS.slice(0, 6).every(function (l) { return !!SP.WELTEN[l.id]; }));
     /* Farben der Gegnergeschosse samt Bossen und dem feindlichen Rand (enemy-shots.js) */
     const f = { '#ff2e5e': 1, '#ff3d6e': 1, '#ff2ea6': 1, '#ff3df0': 1 };   // auf Karmin und Glut zählt besonders Rot bis Magenta
     for (const k in SP.ENEMIES) { const e = SP.ENEMIES[k]; if (e.fire || e.gun || e.blast || e.arc) f[e.color] = 1; }
     for (const k in SP.BOSSES) f[SP.BOSSES[k].color] = 1;
+    for (const k in SP.gfx.GEFAHR) f[SP.gfx.GEFAHR[k]] = 1;
     const dunkel = Math.min.apply(null, Object.keys(f).map(welt.leuchtdichte)), schlecht = [];
     let griff = 0, speicher = 0, hellste = 0;
     SP.LEVELS.forEach(function (l, i) {
@@ -42,6 +43,16 @@
     /* Etappen: das Feld welt (S.L.welt) wählt den Abschnitt des Reisewegs; ohne Etappen beginnt der Weg bei 0 */
     const weg = function (welt0, stages) { return welt.lauf({ L: { id: 'nebel', welt: welt0, waves: [[50]] }, stages: stages, stage: 0, t: 0, p: { x: 200, y: 600 }, weapons: [], blasts: [] }).weg; };
     ok('H Welten: jede Etappe setzt den Reiseweg fort', weg(undefined, undefined) === 0 && weg(0, 2) === 0 && t.near(weg(1, 2), SP.WELTEN.nebel.weg[1][0]));
+    /* Ohne WebGL rechnet der Ersatzweg über mehrere Bilder: Grundfarbe, Verlauf und Sterne müssen trotzdem im ersten Bild stehen */
+    const gl = welt.webgl(), leer = []; welt.webgl(false);
+    SP.LEVELS.forEach(function (l, i) {
+      if (!SP.WELTEN[l.id]) return;
+      SP.ui.actions.start(i); welt.bild(G.S); const e = document.getElementById('welt'), d = e.getContext('2d').getImageData(0, 0, e.width, e.height).data, toene = new Set(); let schwarz = 0;
+      for (let q = 0; q < d.length; q += 4) { if (d[q + 3] < 255 || d[q] + d[q + 1] + d[q + 2] < 12) schwarz++; toene.add(d[q] << 16 | d[q + 1] << 8 | d[q + 2]); }
+      if (schwarz || toene.size < 12 || e.style.display === 'none') leer.push(l.id + ' ' + schwarz + '/' + toene.size); G.stop();
+    });
+    welt.webgl(gl);
+    ok('H Welten: ohne WebGL steht schon im ersten Bild ein Hintergrund ' + leer.join(', '), !leer.length && welt.webgl() === gl);
     ok('H Welten: Darstellung benutzt nie den Zufall des Spiels', griff === 0);
     ok('H Welten: höchstens zwei Welten im Speicher, zusammen unter 12 MB', speicher < 12e6);
     SP.ui.show('menu');

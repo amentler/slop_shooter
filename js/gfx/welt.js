@@ -299,16 +299,26 @@
       aus[0] += (R - aus[0]) * A; aus[1] += (G - aus[1]) * A; aus[2] += (Bl - aus[2]) * A;
     }
   }
+  /* Sterne des Ersatzwegs, kleiner als ein Bildpunkt und deshalb matt */
+  function sterneJS(z) {
+    const r = M.zufall(7), c = rgb(z.w.farben[2]); x2.fillStyle = 'rgba(' + c.map(function (v) { return Math.round(127 + 128 * v); }).join() + ',0.55)';
+    for (let i = 0; i < 60; i++) { const x = r() * breit, y = (r() * hoch + z.t * (1 + 2 * r())) % hoch, q = 0.45 + 0.4 * r(); x2.fillRect(x, y, q, q); }
+  }
+  /* Erstes Bild des Ersatzwegs, bis die Kulisse fertig gerechnet ist: Grundfarbe, Verlauf und Sterne */
+  function skizze(z) {
+    const f = z.w.farben, v = x2.createLinearGradient(0, 0, breit * 0.4, hoch); x2.globalAlpha = 1; x2.fillStyle = f[0]; x2.fillRect(0, 0, breit, hoch);
+    v.addColorStop(0, f[1]); v.addColorStop(0.55, f[0]); v.addColorStop(1, f[1]); x2.globalAlpha = 0.35; x2.fillStyle = v; x2.fillRect(0, 0, breit, hoch); x2.globalAlpha = 1; sterneJS(z);
+  }
   const AUS = [0, 0, 0];
   function malJS(z, ms) {
     const bis = uhr() + ms;
-    if (!puffer) { puffer = x2.createImageData(breit, hoch); zeile = 0; }
+    if (!puffer) { puffer = x2.createImageData(breit, hoch); zeile = 0; stand = null; skizze(z); }
     if (z.sofort) zeile = 0;
     if (!zeile || !stand) { stand = { z: z, zg: zuege.slice(0, nz) }; stand.zg.forEach(function (o) { o.licht = lichter(z, o); }); }
     const d = puffer.data;
     do {
       for (let i = 0, o = zeile * breit * 4; i < breit; i++, o += 4) { punkt(stand.z, stand.zg, (i + 0.5) / breit * W, (zeile + 0.5) / hoch * V.H, AUS); const r = ((i * 7 + zeile * 13) % 16) / 16 - 0.5; d[o] = AUS[0] * 255 + r; d[o + 1] = AUS[1] * 255 + r; d[o + 2] = AUS[2] * 255 + r; d[o + 3] = 255; }
-      if (++zeile >= hoch) { zeile = 0; x2.putImageData(puffer, 0, 0); break; }
+      if (++zeile >= hoch) { zeile = 0; x2.putImageData(puffer, 0, 0); if (!ohneSterne) sterneJS(stand.z); break; }
     } while (uhr() < bis);
   }
 
@@ -320,15 +330,15 @@
     if (!da(S.L.id)) { if (cv) cv.style.display = 'none'; return false; }
     bauen();
     const s = satz(S.L.id), z = verlauf(S), spar = z.sparsam;
-    
-    if (geht) { if (!bereit(z.sofort)) return false; } else cv.style.display = '';   // noch nicht übersetzt: einfache Kulisse
+    if (geht) { const frisch = P && P.neu; if (!bereit(z.sofort) || (frisch && !z.sofort)) return false; }   // bis dahin einfache Kulisse; Übersetzen und Rechnen nie im selben Bild
+    else cv.style.display = '';
     /* Die Kulisse zieht langsam: 30 Bilder je Sekunde genügen (Sparsam 20). In einem der Bilder dazwischen wird gerechnet, was noch fehlt. */
     takt += z.uhr - vorhin; vorhin = z.uhr;
     const neu = gezeigt !== s;
     if (s.fein.length && z.sofort) arbeite(s.fein, 1e6);
     if (!z.sofort && takt < (spar ? 45 : 28) && !neu && geht) { if (dran) { dran = false; rechne(s, S, 3); } L.kulisse = ziel.t; return true; }
-    if (neu || !geht) rechne(s, S, neu ? 24 : 2.5);
-    groesse();
+    if (neu || !geht) rechne(s, S, neu ? 14 : 2.5);
+    groesse(); if (neu) puffer = null;
     takt = 0; gezeigt = s; dran = true; Z = z; akt = s; nz = 0;
     M[S.L.id].szene(z, B);
     if (geht) { malGL(z); L.kulisse = ziel.t; } else malJS(z, z.sofort ? 1e5 : 2);

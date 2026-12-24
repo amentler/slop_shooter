@@ -15,6 +15,9 @@
   SP.WELTEN = {
     truemmer:  { name: 'Ringfriedhof', farben: ['#0a1c34', '#2a78b8', '#a8e4ff', '#06121f'], weg: [[0, 1]], buehne: [200, 190, 190] },
     nebel:     { name: 'Gewitterdom', farben: ['#160a30', '#6a28b8', '#3fe0d4', '#0a0418'], blitz: '#7ff5ea', weg: [[0, 0.45], [0.45, 1]], buehne: [200, 200, 170] },
-    zitadelle: { name: 'Stadt der Zitadelle', farben: ['#1c040c', '#7a1030', '#c81e46', '#100206'], ruhe: 0.68, weg: [[0, 0.5], [0.5, 1]], buehne: [200, 195, 170] }
+    zitadelle: { name: 'Stadt der Zitadelle', farben: ['#1c040c', '#7a1030', '#c81e46', '#100206'], ruhe: 0.68, weg: [[0, 0.5], [0.5, 1]], buehne: [200, 195, 170] },
+    guertel:   { name: 'Geknackter Planet', farben: ['#1a100c', '#96603f', '#a03216', '#0d0706'], weg: [[0, 0.45], [0.45, 1]], buehne: [200, 175, 120] },
+    traeger:   { name: 'Im Leib', farben: ['#04200c', '#2a8a34', '#7fe07a', '#021006'], weg: [[0, 0.33], [0.33, 0.66], [0.66, 1]], buehne: [200, 190, 150] },
+    schlund:   { name: 'Das Loch', farben: ['#0a0a0e', '#d26a4a', '#ffe2d6', '#000000'], weg: [[0, 0.33], [0.33, 0.66], [0.66, 1]], buehne: [200, 190, 150] }
   };
 })();
