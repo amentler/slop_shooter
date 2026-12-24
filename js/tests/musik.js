@@ -13,6 +13,7 @@
     w.step(S); ok('M leeres Feld: Stufe 0, Zustand unverändert', w.level === 0 && JSON.stringify(S) === text);
     ok('M Gewicht: Größe, Rang, Geschosse; außerhalb des Bilds, tot und Boss zählen nicht', L.weight({ enemies: [foe({ r: 22 })], eb: [] }) > L.weight({ enemies: [foe()], eb: [] }) && L.weight({ enemies: [foe({ elite: true })], eb: [] }) > L.weight({ enemies: many(2), eb: [] }) &&
       L.weight({ enemies: [foe({ y: -30 }), foe({ dead: true }), foe({ boss: true })], eb: [] }) === 0 && L.weight({ enemies: [], eb: many(20) }) > 1);
+    ok('M Gewicht hängt nicht am Größenfaktor im Flug', L.weight({ enemies: [foe({ r: 18 * 0.84, z: 0.84 })], eb: [] }) === L.weight({ enemies: [foe({ r: 18 })], eb: [] }));
     S.enemies = many(5); run(w, 2); const a = w.level; S.enemies = many(11); run(w, 2); const b = w.level; S.enemies = many(20); run(w, 1.5); const c = w.level;
     ok('M volleres Feld: Stufen 1, 2, 3 in weniger als zwei Sekunden', a === 1 && b === 2 && c === 3);
     S.enemies = []; run(w, 3); const d = w.level; run(w, L.HOLD); const e = w.level; run(w, 30);

@@ -15,8 +15,8 @@
     let n = 0;
     for (const e of S.enemies) {
       if (e.dead || e.boss || e.y < -e.r) continue;
-      const d = e.def || {};
-      n += e.elite || e.guard ? 3 : d.solid === 'rock' || d.ai === 'mine' ? 0.35 : e.r >= 18 ? 2.2 : e.r < 12 ? 0.6 : 1;
+      const d = e.def || {}, r = e.r / (e.z || 1);   // Grundmaß ohne Größenfaktor (SP.SIZE)
+      n += e.elite || e.guard ? 3 : d.solid === 'rock' || d.ai === 'mine' ? 0.35 : r >= 18 ? 2.2 : r < 12 ? 0.6 : 1;
     }
     return n + S.eb.length * SHOT + (S.ebeams ? S.ebeams.length * BEAM : 0);
   };
