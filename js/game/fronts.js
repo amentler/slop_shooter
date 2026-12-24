@@ -75,6 +75,45 @@
     for (const h of e.hits) { const d = reaches(f, a, e.x + h[0], e.y + h[1], h[2] + s, r0); if (d >= 0 && (best < 0 || d < best)) best = d; }
     return best;
   }
+  /* Rückstoß (Werte: SP.STOSS.stoss). e.kick = { x, y: Weg, der noch zu fliegen ist; d: Schaden, wenn er unterwegs aufprallt }; e.kickN = Müdigkeit:
+     Wer gerade geschleudert wurde, fliegt beim nächsten Mal weniger weit, sonst käme gegen schnelle Wellen niemand mehr herunter.
+     Bosse bleiben stehen und zucken nur im Bild (e.ruck). */
+  const X = Q.stoss;
+  function stoss(e, ux, uy, px, d) {
+    const S = G.S, D = e.def;
+    if (!px || D.solid || D.rand) return;
+    if (e.boss) { if (!e.ruck || S.t - e.ruck.t > 0.3) e.ruck = { x: ux, y: uy, t: S.t }; return; }
+    if (e.hold > S.t) return;   // sein Strahl ist eingerastet und darf nicht mitwandern
+    const gross = D.r > X.mitte || D.guard, k = (gross ? X.gross : e.elite || D.r > X.klein ? X.mittel : 1) / (1 + X.muede * (e.kickN || 0));
+    e.kickN = (e.kickN || 0) + 1;
+    e.kick = { x: ux * px * k, y: uy * px * k * (uy > 0 ? 0.5 : 1), d: gross ? 0 : d * X.prall };   // nach unten, also aufs Schiff zu, nur halb so weit
+  }
+  function gleiten(e, dt) {
+    const S = G.S, q = e.kick, k = Math.min(1, X.rate * dt), ox = e.x, oy = e.y, seite = e.r + 2;
+    let x = ox + q.x * k, y = oy + q.y * k;
+    q.x -= q.x * k; q.y -= q.y * k;
+    if (q.x + x - ox > 0) x = Math.min(x, Math.max(ox, W - seite)); else x = Math.max(x, Math.min(ox, seite));
+    if (y < oy) y = Math.max(y, Math.min(oy, 14));
+    if (S.ter.length && sys.terrainHit(x, y, e.r * 0.7) && !sys.terrainHit(ox, oy, e.r * 0.7)) {   // die Wand hält ihn auf
+      x = ox; y = oy; q.x = q.y = 0;
+      if (q.d) { FX.pop(e.x, e.y, e.def.color); sys.damage(e, q.d, false); q.d = 0; }
+    }
+    /* Bahnen, die von einem festen Punkt aus rechnen, wandern mit: der Gegner fliegt dort weiter, wo er gelandet ist */
+    if (e.x0 !== undefined) e.x0 = Math.max(14, Math.min(W - 14, e.x0 + x - ox));
+    if (e.cy !== undefined) e.cy += y - oy;
+    e.x = x; e.y = y;
+    const rest = Math.abs(q.x) + Math.abs(q.y);
+    if (q.d && rest > 14) for (const o of S.enemies) {   // Zusammenstoß: beide nehmen Schaden, der andere bekommt den Rest des Schwungs
+      if (o === e || o.dead || e.dead || o.boss || o.def.solid || o.def.rand) continue;
+      const dx = o.x - x, dy = o.y - y, r = (o.r + e.r) * 0.8;
+      if (dx * dx + dy * dy > r * r || dx * q.x + dy * q.y <= 0) continue;
+      const d = q.d; q.d = 0; FX.pop((o.x + x) / 2, (o.y + y) / 2, '#ffffff');
+      if (!o.kick && o.def.r <= X.klein) o.kick = { x: q.x * 0.6, y: q.y * 0.6, d: 0 };
+      q.x *= 0.4; q.y *= 0.4; sys.damage(o, d, false); if (!e.dead) sys.damage(e, d, false);
+      break;
+    }
+    if (rest < 0.5) e.kick = null;
+  }
   function strike(f, e, at) {
     const S = G.S, w = f.w, dx = e.x - f.x, dy = e.y - f.y, l = Math.sqrt(dx * dx + dy * dy) || 1, ux = dx / l, uy = dy / l;
     let d = f.dmg * (1 - (1 - Q.rand) * Math.min(1, at / f.R)), crit = false;
@@ -85,7 +124,7 @@
       if (w.burn) { e.burn = Math.max(e.burn, w.burn); e.burnT = 3; }
       if (w.blend && !e.boss) e.blind = S.t + w.blend;
       if (w.frost || (w.hold && !f.ring)) sys.strike({ frost: f.ring ? w.frost * 0.5 : w.frost, hold: f.ring ? 0 : w.hold }, e, d);
-      if (!e.boss && !e.elite && !e.def.solid && e.R < Q.klein && !S.ter.length) e.kick = Q.push * (f.ring ? 0.6 : 1) * (f.tier ? 1.6 : 1) * uy;
+      stoss(e, l < 6 ? 0 : ux, l < 6 ? -1 : uy, w.stoss, d);
     }
     if (w.explode && !f.ring && f.hit.length <= 4) {   // geerbte Explosion: die ersten Getroffenen reißen ihre Nachbarn mit
       FX.blast(e.x, e.y, w.explode, f);
@@ -95,10 +134,9 @@
   }
   function updateFronts(dt) {
     const S = G.S;
-    for (const e of S.enemies) if (e.kick) {   // Rückstoß läuft weich aus, nie aus dem Bild
-      const q = e.kick * Math.min(1, 9 * dt);
-      e.kick = Math.abs(e.kick) < 0.5 ? 0 : e.kick - q;
-      if (e.y + q > 12) e.y += q;
+    for (const e of S.enemies) {
+      if (e.kickN > 0) e.kickN = Math.max(0, e.kickN - X.erholt * e.kickN * dt - 0.05 * dt);
+      if (e.kick && !e.dead) gleiten(e, dt);
     }
     if (!S.fronts.length) return;
     for (const f of S.fronts) {
@@ -115,6 +153,7 @@
           f.hit.push(e); f.last = e; f.lastD = f.dmg; strike(f, e, at);
         }
         if (f.hit.length > vor && !f.ring) SP.audio.play('hit');
+        if (f.tier) loeschen(f, a, r0);
       } else if (w.burn && !f.ring && f.out < Q.glut) {
         for (const e of S.enemies) if (!e.dead && f.hit.indexOf(e) < 0 && touch(f, a, e, 0) >= 0) { e.burn = Math.max(e.burn, w.burn); e.burnT = 3; }
       }
@@ -126,7 +165,16 @@
     }
     S.fronts = S.fronts.filter(sys.alive);
   }
+  /* Schockwelle (Superwaffe): ihre Front löscht kleine Gegnergeschosse aus */
+  function loeschen(f, a, r0) {
+    const S = G.S; let n = 0;
+    S.eb = S.eb.filter(function (b) {
+      if (b.r > X.schuss * K.foeShot || reaches(f, a, b.x, b.y, b.r, r0) < 0) return true;
+      if (n++ < 10) FX.pop(b.x, b.y, b.color);
+      return false;
+    });
+  }
   /* Geblendet (Blendwelle): der Gegner feuert nicht und lädt nicht auf */
   function blind(e) { return e.blind > G.S.t; }
-  Object.assign(sys, { waves: waves, ringWave: ring, updateFronts: updateFronts, frontDir: dir, blind: blind, FRONT_FADE: FADE });
+  Object.assign(sys, { waves: waves, stoss: stoss, ringWave: ring, updateFronts: updateFronts, frontDir: dir, blind: blind, FRONT_FADE: FADE });
 })();

@@ -62,7 +62,8 @@
       if (!lock) c.setLineDash([5, 8]);
       c.beginPath(); c.moveTo(e.x, e.y + 20 * e.z); c.lineTo(e.x, V.H); c.stroke(); c.setLineDash([]); c.globalAlpha = 1;
     }
-    c.save(); c.translate(e.x, e.y - 2.5 * fl); if (e.z) c.scale(e.z, e.z);   // Größenfaktor (SP.SIZE) samt Elitezuschlag
+    const rk = e.ruck ? SP.game.S.t - e.ruck.t : 1, zu = rk < 0.3 ? 5 * Math.exp(-12 * rk) * Math.cos(30 * rk) : 0;   // Stoßwelle am Boss: kurzes Zucken
+    c.save(); c.translate(e.x + (zu && e.ruck.x * zu), e.y - 2.5 * fl + (zu && e.ruck.y * zu)); if (e.z) c.scale(e.z, e.z);   // Größenfaktor (SP.SIZE) samt Elitezuschlag
     if (e.boss) art.boss[e.type](c, e, t, fl);
     else {
       if (e.rot && !e.def.solid) c.rotate(e.rot);
