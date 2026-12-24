@@ -11,8 +11,9 @@
     const b = e.boss ? Z.halt.boss : null;
     e.haltT = b ? Math.min(b.t, secs) : secs; e.haltBy = by; e.haltImm = e.haltT + (b ? b.immun : Z.halt.immun);
   }
-  function chill(e, n) {
+  function chill(e, n, w) {   // w = Waffe, deren Kälte es ist (zerspringt ab Stufe 7, js/game/wild.js)
     if (e.dead || solid(e)) return;
+    if (w) { e.eisW = w; e.eisG = 0; }
     e.coldT = Z.kalt.t;
     if (e.boss || e.iceImm > 0) return;
     e.chill = (e.chill || 0) + n;
@@ -52,7 +53,7 @@
   }
   /* Eis und Elektro eines Treffers; src = Geschoss oder Waffe. */
   function strike(src, e, d) {
-    if (src.frost) chill(e, src.frost);
+    if (src.frost) chill(e, src.frost, src.w);
     if (src.hold) hold(e, src.hold, 'blitz');
     if (src.chain) jump(e, d, src.chain, src.color);
   }

@@ -307,7 +307,7 @@
     if (!e.arm && e.fireT < 0.45 && e.y > 20 && e.y < V.H * 0.8) glow(c, Math.cos(e.ang) * 21, Math.sin(e.ang) * 21, 7, '#ffffff', 1);
   };
 
-  /* Randgeschütz: gepanzerter Kopf an einem Arm, der aus dem Seitenrand ragt; Teil zeigt nach rechts, am rechten Rand gespiegelt */
+  /* Randgeschütz: Luke in Wand oder Bildrand, daraus fährt ein gepanzerter Kopf an einem Arm; Teil zeigt nach rechts, am rechten Rand gespiegelt */
   art.part('randgeschuetz-s', 34, 17, function (c) {
     body(c, [-32, -6, -13, -6, -7, -14, 4, -14, 13, -6, 13, 6, 4, 14, -7, 14, -13, 6, -32, 6], C.randgeschuetz, [[[-7, -14, 4, -14, 13, -6, 13, 0, -9, 0], 0.62], [[-9, 0, 13, 0, 13, 6, 4, 14, -7, 14], 0.3], [[-32, -6, -13, -6, -13, 0, -32, 0], 0.4]],
       [[-13, -6, -13, 6], [-19, -6, -19, 6], [-25, -6, -25, 6]], { mirror: false, lw: 1.7 });
@@ -316,9 +316,31 @@
     body(c, [-8, -5.5, 5, -5.5, 9, -3, 21, -3, 21, 3, 9, 3, 5, 5.5, -8, 5.5], C.randgeschuetz, [[[-8, -5.5, 5, -5.5, 9, -3, 21, -3, 21, 0, -8, 0], 0.8]], [[16, -3, 16, 3]], { mirror: false, lw: 1.3, base: 0.35 });
     lamp(c, 0, 0, 4, C.randgeschuetz);
   });
+  art.part('randgeschuetz-l', 9, 24, function (c) {   // Lukenrahmen, sitzt auf Wand oder Bildrand
+    body(c, [-7, -22, 1, -22, 6, -17, 6, 17, 1, 22, -7, 22], C.randgeschuetz, [[[-7, -22, 1, -22, 6, -17, 6, 0, -7, 0], 0.5]], null, { mirror: false, lw: 1.5, base: 0.3 });
+    c.fillStyle = '#05070d'; c.fillRect(-3, -14, 7, 28);
+  });
+  art.part('randgeschuetz-k', 6, 9, function (c) { body(c, [-4, -7, 4, -7, 4, 7, -4, 7], C.randgeschuetz, [[[-4, -7, 4, -7, 4, 0, -4, 0], 0.7]], null, { mirror: false, lw: 1.1, base: 0.45 }); });   // Klappe
+  for (let n = 1; n <= 2; n++) art.part('randgeschuetz-d' + n, 19, 18, function (c) {   // Schadensstufen: Risse, dann aufgerissene Panzerung
+    if (n > 1) { c.fillStyle = '#12060a'; c.strokeStyle = '#ff7a2e'; c.lineWidth = 1.4; [[-8, -14, 5, -15, 2, -7, -4, -5], [1, 15, 12, 9, 6, 4, -1, 7], [-15, -7, -10, -7, -12, 0, -16, 2]].forEach(function (p) { art.path(c, p); c.fill(); c.stroke(); }); }
+    [['#05070d', 3.6], [n > 1 ? '#ffd08a' : '#ff9a3d', 1.6]].forEach(function (q) {
+      c.strokeStyle = q[0]; c.lineWidth = q[1]; c.beginPath(); c.moveTo(-8, -10); c.lineTo(-4, -5); c.lineTo(-7, 0); c.lineTo(-2, 4); c.moveTo(5, -12); c.lineTo(8, -6); c.lineTo(5, -2);
+      if (n > 1) { c.moveTo(-7, 10); c.lineTo(-2, 4); c.lineTo(4, 6); c.lineTo(11, 3); c.moveTo(8, -6); c.lineTo(12, -1); } c.stroke();
+    });
+  });
   E.randgeschuetz = function (c, e, t, fl) {
-    const k = e.q > e.ein && e.n > 0 ? Math.min(1, (e.q - e.ein) / e.warn) : 0, a = e.ang || 0;
-    art.put(c, 'randgeschuetz-s', 0, 0, 0, e.s > 0 ? -1 : 1, 1, fl); art.put(c, 'randgeschuetz-r', 0, 0, a, 1, 1, fl);
+    const k = e.q > e.ein && e.n > 0 ? Math.min(1, (e.q - e.ein) / e.warn) : 0, a = e.ang || 0, m = e.s > 0 ? -1 : 1, auf = e.auf === undefined ? 1 : e.auf, x = e.wand === undefined ? -22 * m : (e.wand - e.x) / (e.z || 1);
+    const v = Math.min(1, auf / 0.2), f = Math.max(0, Math.min(1, (auf - 0.15) / 0.3)), u = e.aus === undefined ? 1 : e.aus, hp = e.hp / e.maxhp;
+    art.put(c, 'randgeschuetz-l', x, 0, 0, m * v, 1, 0);
+    if (u <= 0) { for (let i = -1; i <= 1; i += 2) art.put(c, 'randgeschuetz-k', x, i * (7 + 15 * f), 0, m * v, 1 - 0.4 * f, 0); if (auf > 0.1) glow(c, x + 4 * m, 0, 4 + 6 * f, C.randgeschuetz, 0.4 + 0.6 * f); return; }
+    for (let i = -1; i <= 1; i += 2) art.put(c, 'randgeschuetz-k', x, i * 22, 0, m, 0.6, 0);
+    /* der Arm schiebt sich aus der Luke: Kopf und Arm wachsen von ihr aus auf volle Größe */
+    c.save(); c.translate(x + m * (22 * u - 3 * fl), 0); c.scale(0.25 + 0.75 * u, 0.55 + 0.45 * u);
+    art.put(c, 'randgeschuetz-s', 0, 0, 0, m, 1, fl);
+    art.put(c, 'randgeschuetz-r', 0, 0, a, 1, 1, fl);
+    if (hp < 0.66) art.put(c, 'randgeschuetz-d' + (hp < 0.33 ? 2 : 1), 0, 0, 0, m, 1, 0);
+    c.restore();
+    if (u < 1) return;
     if (k > 0) glow(c, Math.cos(a) * 21, Math.sin(a) * 21, 5 + 8 * k, C.randgeschuetz, 0.4 + 0.6 * k);
   };
   /* Elster (Diebin): Bumerang mit zwei Greifern, die Beute hängt sichtbar darunter */

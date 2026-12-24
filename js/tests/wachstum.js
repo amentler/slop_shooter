@@ -48,6 +48,13 @@
     ok('W Stoßwellen wachsen mit, aufladende nicht doppelt' + (fs.length ? ': ' + fs.slice(0, 3).join(', ') : ''), fr.length > 5 && !fs.length && w('stoss', 10).reach > w('stoss', 1).reach * 1.25);
     ok('W mehr Reichweite kostet keine Hitze', Math.abs(w('flammenwerfer', 10).heat - w('flammenwerfer', 1).heat) < 1e-6);
 
+    /* ---------- Feuerzungen ---------- */
+    const FL = SP.FLAMME, zu = ids.filter(function (id) { for (let l = 1; l <= 10; l++) { const g = w(id, l); if (g.rate !== FL.takt || g.shown > FL.max || g.shown < 1 || (l > 1 && g.shown < w(id, l - 1).shown) || Math.abs(g.dps / (w(id, 1).dps * Math.pow(SP.LVL_DMG, l - 1)) - 1) > 1e-6) return true; } return false; });
+    ok('W Flammen: gleichmäßiger Takt, höchstens ' + FL.max + ' Zungen je Reihe, Schaden je Sekunde wächst wie bei jeder Waffe' + (zu.length ? ': ' + zu.slice(0, 4).join(', ') : ''), !zu.length);
+    const treffer = function (dt) { const rn = SP.rng; let sd = 5; SP.rng = function () { sd = (sd * 16807) % 2147483647; return sd / 2147483647; }; const D = start(['flammenwerfer'], 10), e = ziel(D, 0, -110); D.S.weapons[0].crit = 0; for (let i = 0; i * dt < 6; i++) { D.S.p.heat = 0; D.S.spT = 1e9; D.update(dt); } const d = 1e6 - e.hp; G.stop(); SP.rng = rn; return d; };
+    const t60 = treffer(1 / 60), t30 = treffer(1 / 30);
+    ok('W Flammen treffen bei 30 und 60 Bildern gleich viel (' + Math.round(t60) + ' / ' + Math.round(t30) + ')', t60 > 0 && Math.abs(t30 / t60 - 1) < 0.1);
+
     /* ---------- Blitzketten ---------- */
     const kett = Object.keys(M).filter(function (id) { return M[id].m.chain; }), kf = kett.filter(function (id) { const z = w(id, 10).chain; for (let l = 2; l <= 10; l++) if (w(id, l).chain < w(id, l - 1).chain) return true; return w(id, 1).chain !== M[id].m.chain || z < 8 || z > 9; });
     ok('W Kettenblitz erreicht auf Stufe 10 neun bis zehn Gegner (' + kett.length + ' Waffen)' + (kf.length ? ': ' + kf.slice(0, 3).join(', ') : ''), kett.length > 20 && !kf.length);
