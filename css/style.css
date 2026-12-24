@@ -326,8 +326,8 @@ body.dragging [data-drop]:not([data-drop="inv"]) { border-style: dashed; }
 .dock.narrow .detail.none, .dock.short .detail.none { display: none; }
 /* Blatt einer Waffe am Handy: Schiffsbucht und Raster geben Platz ab, damit Stufe, Feuerrate und Krit samt Preis ohne Rollen zu sehen sind */
 .dock.narrow:has(.detail.waffe) .dock-bay, .dock.narrow:has(.detail.kombi) .dock-bay { flex-basis: clamp(195px, 26vh, 300px); }
-.dock.narrow .detail.waffe { max-height: min(calc(100% - 24px), max(275px, 76%)); }
-.dock.narrow .detail.waffe .btns.top { margin: 6px -34px 4px 0; }
+.dock:is(.narrow, .short) .detail.waffe { max-height: min(calc(100% - 24px), max(275px, 76%)); }
+.dock:is(.narrow, .short) .detail.waffe .btns.top { margin: 6px -34px 4px 0; }
 .dock .detail .uprow { margin: 4px -34px 4px 0; }
 .dock .detail .uprow.two { display: grid; grid-template-columns: 1fr auto auto; gap: 0 6px; }
 .dock .uprow.two b { align-self: end; } .dock .uprow.two .dim { grid-area: 2 / 1; min-width: 0; align-self: start; line-height: 1.2; }
