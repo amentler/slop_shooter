@@ -11,7 +11,7 @@
   /* Füllung 0…1; logarithmisch, damit eine Pistole und eine späte Superwaffe auf dieselbe Leiste passen und jede Stufe sichtbar wächst. */
   const SCALE = {
     wucht: function (w) { return clamp(log(w.dps / 12) / log(1400 / 12), 0.06, 1); },
-    tempo: function (w) { return w.form === 'beam' && !w.charge ? 1 : clamp(log(w.rate / 0.3) / log(12 / 0.3), 0.06, 1); },
+    tempo: function (w) { return w.form === 'beam' && !w.charge && !w.rail ? 1 : clamp(log(w.rate / 0.3) / log(12 / 0.3), 0.06, 1); },
     hitze: function (w) { return clamp(Math.sqrt(w.heat / 45), 0.05, 1); }
   };
   const NAMES = { wucht: 'Wucht', tempo: 'Tempo', hitze: 'Hitze' };

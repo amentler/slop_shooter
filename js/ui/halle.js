@@ -170,5 +170,5 @@
   const show = UI.show;
   UI.show = function (v) { Q.stop(); vor = null; show(v); };
   const start = SP.game.start;
-  SP.game.start = function (i) { Q.stop(); return start(i); };
+  SP.game.start = function () { Q.stop(); return start.apply(this, arguments); };
 })();

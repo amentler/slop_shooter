@@ -204,7 +204,7 @@ Die Gegnergeschwindigkeit wird nur für die Optik bestimmt: letzte Position in `
 - Durchschlagene Gegner: am Eintrittspunkt 12 Funken/s.
 - Getroffener Gegner: statt Dauerweiß (siehe 2.4, erster Schritt) glüht seine Kante in der Strahlfarbe (Form additiv nachziehen, Breite 2,5, Alpha 0,5).
 - Mündung: `GLOW` Radius 7–10, dazu 6 Lichtpunkte/s, die aus 20 px Entfernung in die Mündung laufen.
-- Menge: je Strahl höchstens 50 Partikel/s; Prismen-Railgun mit 3 Strahlen rund 40 lebende Partikel.
+- Menge: je Strahl höchstens 50 Partikel/s; Breitbandstrahl mit 3 Strahlen rund 40 lebende Partikel. Railguns haben keinen Strahl, sondern eine Spur (`gfx.drawRails`: zwei Linienzüge je Spur, unter allen Schiffen, höchstens 14).
 
 **Raketen** (`b.rocket`):
 - Im Flug: alle 0,025 s eine Abgasperle (`GLOW` in `b.c3`, r 2,5→6, 0,45 s, Start-Alpha 0,5), alle 0,06 s ein `SMOKE` (r 3→9, 0,8 s; nicht bei Qualität 0). Am Heck ein Leuchtsprite, Radius 2,5 × Geschossradius.
@@ -327,6 +327,7 @@ Von unten nach oben:
 - **Füllungen bleiben dunkel**: höchstens etwa 15 % Helligkeit (Richtwert `#0b1020` bis `#1a2030`), Texturkontrast höchstens ±8 %. Dann leuchten additive Geschosse und Partikel über einer Fläche genauso wie über dem Hintergrund, und der Bloom hebt die Flächen nicht zu grauem Dunst an.
 - **Bloom-Schwelle**: Heute wird das ganze Bild weichgezeichnet zurückgelegt, also auch jede Fläche. Die erste Verkleinerung wird einmal mit `multiply` auf sich selbst gezeichnet. Das quadriert die Helligkeit; dunkle Flächen fallen fast heraus, Neonkanten und Feuer bleiben. Zum Ausgleich die Rücklagen von 0,5/0,5/0,45 auf etwa 0,65/0,6/0,5 anheben. Kosten: eine Zeichnung in halber Auflösung. Startwerte; per Screenshot abgleichen.
 - **Kollision lesbar**: Die helle Kante liegt exakt auf der Kollisionsgrenze. Regel für das ganze Spiel: Was Schaden macht oder blockiert, hat eine helle Kante; Kulisse hat keine.
+- **Größen:** Alle Maße in diesem Dokument sind Grundmaße. Im Flug gelten sie mal `SP.SIZE` (`js/data/size.js`): Schiff und Gegner 0,84, Bosse 0,9, eigene Schüsse 0,78, Gegnergeschosse 0,9, Effekte je Gruppe. Eigene Schüsse treffen so breit wie in Grundmaßen (`slack` in `js/game/combat.js`), damit die Schwierigkeit bleibt. Ringe mit Regelwirkung (Nova, Schild, Sprengradius) zeigen die wahre Reichweite. Schadenszahlen liegen unter den Schüssen, Fundmeldungen am linken unteren Rand. Überdeckung messen: `tools/groesse/mess.html`.
 - **Reihenfolge in `render`**: Hintergrund → Kulisse → Gelände → Gegner → Spieler → Rauch → Münzen und Drops → eigene Geschosse und Partikel (additiv) → Gegnergeschosse mit dunklem Hof zuoberst → Texte.
 - **Ohne Bloom** gewinnt das Bild durch die Flächen, weil sie nicht vom Leuchten abhängen.
 

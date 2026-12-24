@@ -83,10 +83,16 @@
     c.globalAlpha = 1;
   }
   const RAW = ['flamme', 'eis', 'blitz', 'licht'];
-  /* S.wuchs = Größe des Schiffs gegenüber dem Flug (Schießstand) */
-  gfx.drawElements = function (c, S, t) {
-    const p = S.p, licht = gfx.leucht.stift(c);
-    if (!p.dead && !p.overheat) for (const el of RAW) if (S.weapons.some(function (w) { return w.on && w.form === 'aura' && w.id === el; })) element(c, el, p.x, p.y, S.wuchs || 1, t);
+  /* Rohe Stoffe am eigenen Schiff: vor dem Schiff aufrufen, damit sie dahinter liegen. S.wuchs = Größe des Schiffs gegenüber dem Flug (Schießstand) */
+  gfx.drawStoffe = function (c, S, t) {
+    const p = S.p;
+    if (p.dead || p.overheat) return;
+    c.globalCompositeOperation = 'lighter';
+    for (const el of RAW) if (S.weapons.some(function (w) { return w.on && w.form === 'aura' && w.id === el; })) element(c, el, p.x, p.y, (S.wuchs || 1) * SP.SIZE.ship, t);
+    c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
+  };
+  gfx.drawElements = function (c, S, t) {   // Zustände der Gegner und Lichtbögen
+    const licht = gfx.leucht.stift(c);
     for (const e of S.enemies) {
       if (e.dead || !(e.coldT > 0 || e.haltT > 0) || e.y < -e.r) continue;
       const s = Math.min(110, e.r * 2.9);
