@@ -214,5 +214,5 @@
 
   /* Ein Flug beginnt: der Schießstand gibt Effektsystem und Ton vorher frei. */
   const start = G.start;
-  G.start = function (i, st, sum) { R.close(); return start(i, st, sum); };
+  G.start = function () { R.close(); return start.apply(null, arguments); };
 })();
