@@ -518,14 +518,14 @@
       let kx = (keys.ArrowRight || keys.KeyD ? 1 : 0) - (keys.ArrowLeft || keys.KeyA ? 1 : 0);
       let ky = (keys.ArrowDown || keys.KeyS ? 1 : 0) - (keys.ArrowUp || keys.KeyW ? 1 : 0);
       /* Flug mit leichter Trägheit: die Geschwindigkeit nähert sich dem Sollwert an, statt sofort zu springen. */
-      /* Energie: Booster ziehen beim Schub, Schildgeneratoren beim Aufladen. Ist der Speicher leer,
-         laufen beide nur noch im Verhältnis Erzeugung/Bedarf (p.pf). */
+      /* Energie: jede Komponente zieht nach Nutzung (SP.ENERGY) – Antrieb beim Bewegen, Schild beim Laden, Kühlung nach Auslastung
+         (p.kuehl, 0 bis 1), Traktorstrahl beim Anziehen (p.zieht), Waffen beim Feuern. Leerer Speicher: p.pf dämpft. */
       const EN = SP.ENERGY, charging = p.sDelay <= 0 && p.shield < S.maxShield;
       const vfull = st.speed * (phase ? 1.4 : 1);
       const thrust = Math.min(1, Math.sqrt(p.vx * p.vx + p.vy * p.vy) / vfull);
       const repairing = st.repair > 0 && p.hull < st.hull;
-      let demand = st.drawBoost * (0.15 + 0.85 * thrust) + (charging ? st.drawShield : 0) + (repairing ? st.drawRepair : 0);
-      if (!p.overheat && !S.over) { const busy = S.enemies.length ? 1 : EN.idle; for (const w of S.weapons) if (w.on) demand += w.draw * busy; }   // Waffen und ihre Kühler; ohne Gegner Sparbetrieb
+      let demand = st.drawBoost * (0.15 + 0.85 * thrust) + (charging ? st.drawShield : 0) + (repairing ? st.drawRepair : 0) + (p.zieht ? st.drawMagnet : 0) + EN.cool * st.cool * p.kuehl;
+      if (!p.overheat && !S.over) { const busy = S.enemies.length ? 1 : EN.idle; for (const w of S.weapons) if (w.on) demand += (w.draw + (w.co ? st.drawCo : 0)) * busy; }   // Waffen und ihre Kühler; ohne Gegner Sparbetrieb
       p.energy = Math.max(0, Math.min(st.energyCap, p.energy + (st.energyGen - demand) * dt));
       p.pf = p.energy > 0 ? 1 : Math.min(1, st.energyGen / demand);
       const vmax = vfull * (EN.BOOST_MIN + (1 - EN.BOOST_MIN) * p.pf);
@@ -582,6 +582,7 @@
 
       /* Hitze: aktive Waffen heizen auf, die Kühlung führt ab; bei 100 ist die Bewaffnung gesperrt. */
       S.beams.length = 0;
+      p.kuehl = Math.min(1, p.heat / (st.cool * (S.kuehl || 1) * dt));   // so viel ihrer Leistung braucht die Kühlung in diesem Bild
       p.heat = Math.max(0, p.heat - st.cool * (S.kuehl || 1) * dt);   // kuehl: Hitze oder Kälte des Umfelds (umfeld.js)
       if (p.overheat && p.heat <= SP.HEAT_RESUME) p.overheat = false;
       if (!S.over && !p.overheat && !(p.stunT > 0) && !(p.flingT > 0)) {   // betäubt oder geschleudert: die Waffen schweigen
@@ -628,11 +629,12 @@
   }
   function updateDrops(dt) {
     const S = G.S, p = S.p, st = S.st;   // st: Stand zu Beginn – ein eingesammeltes Upgrade ändert die Reichweite erst im nächsten Bild
+    p.zieht = false;   // zieht der Traktorstrahl gerade etwas an?
     /* Münzen: fallen aus zerstörten Gegnern, werden angezogen und zählen erst beim Einsammeln */
     for (const m of S.coins) {
       m.t += dt;
       const dx = p.x - m.x, dy = p.y - m.y, d2 = dx * dx + dy * dy, reach = st.coinReach, pull = S.over === 'win' || (!p.dead && d2 < reach * reach);
-      if (pull) { const d = Math.sqrt(d2) || 1, v = S.over === 'win' ? 620 : Math.min(SP.COIN_MAGNET.max, SP.COIN_MAGNET.pull + reach); m.x += dx / d * v * dt; m.y += dy / d * v * dt; m.vx = m.vy = 0; }
+      if (pull) { p.zieht = true; const d = Math.sqrt(d2) || 1, v = S.over === 'win' ? 620 : Math.min(SP.COIN_MAGNET.max, SP.COIN_MAGNET.pull + reach); m.x += dx / d * v * dt; m.y += dy / d * v * dt; m.vx = m.vy = 0; }
       else { m.vx *= Math.pow(0.05, dt); m.vy += (60 - m.vy) * Math.min(1, dt * 3); m.x += m.vx * dt; m.y += m.vy * dt; }
       m.x = sys.freeX(m.x, m.y, SP.COINS.margin);   // Gangwände schieben Münzen vor sich her: sie bleiben erreichbar
       if (!p.dead && d2 < 24 * 24) { m.dead = true; S.credits += m.v; SP.audio.play('pickUp', { vol: 0.35, k: 1.7 }); }
@@ -645,7 +647,7 @@
       u.t += dt;
       const dx = p.x - u.x, dy = p.y - u.y, d2 = dx * dx + dy * dy;
       const won = S.over === 'win';   // nach dem Sieg geht auch kein Upgrade verloren
-      if (!p.dead && (won || d2 < st.reach * st.reach)) { const d = Math.sqrt(d2) || 1, v = won ? 620 : 260; u.x += dx / d * v * dt; u.y += dy / d * v * dt; }
+      if (!p.dead && (won || d2 < st.reach * st.reach)) { p.zieht = true; const d = Math.sqrt(d2) || 1, v = won ? 620 : 260; u.x += dx / d * v * dt; u.y += dy / d * v * dt; }
       else { u.y += 65 * dt; u.x = sys.freeX(u.x, u.y, 14); }
       if (!p.dead && d2 < 26 * 26) { u.dead = true; applyPickup(u.type, u.w); }
       else if (u.y > V.H + 30 && S.over !== 'win') u.dead = true;   // nach dem Sieg geht kein Fundstück mehr verloren (finish)

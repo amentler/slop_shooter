@@ -332,7 +332,7 @@ Gebaut sind zwölf Schiffe. [V] Alle Werte sind Vorschläge. „Frei nach“ nen
 | Corsair | schweres Kanonenboot | 120 000 | – | 4 | 130 | 60 | 280 | ×1,0 | 19 | ×1,4 | ×1,0 | 7 % | Überladung (18 s) |
 | Aegis | gepanzerter Kreuzer | 450 000 | – | 5 | 170 | 90 | 230 | ×1,0 | 28 | ×1,3 | ×1,0 | 5 % | Schutzimpuls (16 s) |
 
-- [V] Besonderheiten: Die Elster sammelt 1,6-mal so weit; beim Tandem trifft die Waffe des Co-Piloten doppelt; der Dynamo erzeugt 1,6-mal so viel Energie; der Drehturm des Igels zielt selbst. Schmale Schiffe haben einen kleineren Trefferkreis (4 bis 7 statt einheitlich 5).
+- [V] Besonderheiten: Die Elster sammelt 1,6-mal so weit; beim Tandem trifft die Waffe des Co-Piloten doppelt; der Dynamo erzeugt 1,6-mal so viel Energie, Vanguard (1,25-mal) und Salamander (3-mal) gleichen damit ihre fehlende Generatorfassung aus; der Drehturm des Igels zielt selbst. Schmale Schiffe haben einen kleineren Trefferkreis (4 bis 7 statt einheitlich 5).
 - [A] Mittlere Schiffe sind rund 30 % billiger als zuerst, damit das dritte Schiff früher kommt. Der große Sprung vom zweiten zum dritten Schiff ist gewollt.
 - [V] Das Phantom hat eine kleine Kühlerfassung: Ein Kühler wirkt dort nur zu 25 %. Damit lohnen sich der zweite und dritte Waffenplatz, Hitze bleibt aber seine Schwäche.
 - [V] Fassungen je Schiff stehen in `SCHIFFE.md`, Abschnitt 0.
@@ -438,9 +438,12 @@ Geräte liegen als Gegenstände im Lager und stecken in Fassungen am Schiff. Ein
 
 ### Energie
 
-- [A] Booster und Schild brauchen Energie, und die ist endlich. Sie wird vom Energiegenerator erzeugt.
-- [V] Speicher 100 (+50 je Zusatzgenerator), Erzeugung 10/s je Generator. Verbrauch je Sekunde: Basis-Booster 5, je Zusatz-Booster 8; Basis-Schildgenerator 7, je Zusatz 6; Reparatur 5; jede eingeschaltete Waffe 2,2, je weiterer Stufe 0,3, dazu Waffenkühler 4. Ohne Gegner im Feld ziehen Waffen nur ein Viertel, der Speicher erholt sich. Ein Skill kostet 20 Energie.
-- [V] Ist der Speicher leer, arbeiten alle Verbraucher nur noch im Verhältnis Erzeugung zu Bedarf. Ganz ohne Strom bleiben 55 % des Tempos und der Feuerrate.
+- [A] Jede Komponente braucht Strom, je nachdem, wie stark sie gerade gebraucht wird: Antrieb beim Bewegen, Schild beim Laden, Kühlung nach Auslastung, Magnet beim Anziehen, Reparatur beim Reparieren, Waffen beim Feuern. Der Höchstverbrauch wächst mit der Stufe.
+- [A] Energie begrenzt Zahl und Ausbau der Komponenten, Hitze begrenzt die Waffen. Waffen selbst ziehen deshalb wenig, die Kühlung unter Volllast viel.
+- [A] Reicht der Generator nicht für den Maximalbetrieb aller Komponenten, warnt die Werkstatt.
+- [V] Speicher 100 (+50 je Energiegenerator), Erzeugung 10/s, je Energiegenerator +10. Höchstverbrauch je Sekunde: eingebauter Antrieb 1,2, eingebauter Schild 1,5, Kühlung 0,42 je abgeführter Hitzeeinheit, jede Waffe 0,9 (+0,15 je Stufe). Je Gerät auf Stufe 1 und je weiterer Stufe: Antrieb 8,8 (+1,2), Schild 4,8 (+1), Reparatur 4 (+1), Traktorstrahl 2 (+1), Co-Pilot 2 (+0,5), Waffenkühler 3,1 (+0,8). Ohne Gegner im Feld ziehen Waffen nur ein Viertel. Ein Skill kostet 20 Energie.
+- [V] Das Startschiff läuft mit zwei Startwaffen ohne Mangel.
+- [V] Ist der Speicher leer, arbeiten Antrieb, Schild, Reparatur und Waffen nur noch im Verhältnis Erzeugung zu Bedarf. Mindestens 55 % des Tempos und der Feuerrate bleiben; die Kühlung fällt nie aus.
 
 ### Co-Pilot
 

@@ -33,10 +33,10 @@
   function werte(id, keys) {
     const st = SP.shipStats(id), co = SP.fitCount(id, 'copilot') > 0 ? keys[SP.CO_SLOT] : null;
     const w = SP.loadout(keys.slice(0, SP.SHIPS[id].slots), st, co, SP.wcoolOf(id), id), sum = function (f) { return w.reduce(function (n, x) { return n + x[f]; }, 0); };
-    const h = SP.heatInfo(w, st), hoechst = sum('draw') + st.drawBoost + st.drawShield + (st.repair > 0 ? st.drawRepair : 0), zug = sum('draw') + st.drawBoost + (st.repair > 0 ? st.drawRepair : 0), netto = st.energyGen - zug;
+    const h = SP.heatInfo(w, st), e = SP.energieBilanz(st, w), netto = e.differenz + st.drawShield;   // netto: ohne ladenden Schild
     const anteil = h.gen > 0 ? Math.min(1, st.cool / h.gen) : 1;   // so viel der Zeit kann gefeuert werden, wenn Hitze und Kühlung sich auf Dauer ausgleichen
-    return { st: st, w: w, dps: sum('dps'), heiss: h.gen, secs: h.secs, anteil: anteil, echt: sum('dps') * anteil, waffen: sum('draw'), hoechst: hoechst, zug: zug, netto: netto, leer: netto < 0 ? st.energyCap / -netto : Infinity,
-      leerSchild: netto - st.drawShield < 0 ? st.energyCap / (st.drawShield - netto) : Infinity };
+    return { st: st, w: w, dps: sum('dps'), heiss: h.gen, secs: h.secs, anteil: anteil, echt: sum('dps') * anteil, waffen: sum('draw'), energie: e, netto: netto, leer: netto < 0 ? st.energyCap / -netto : Infinity,
+      leerSchild: e.leerNach };
   }
   function ausbau(id) { return SP.ATTRS.map(function (a) { return a.name + ' ' + Math.floor(SP.attrPoints(id, a.id) / SP.ATTR_PTS); }).join(', ') + ' (von ' + SP.attrMax(id, 'hull') + ')'; }
   function einbauten(id) {
@@ -70,7 +70,7 @@
       zeile('  ' + (w.co ? 'Kanzel' : w.art) + ': ' + waffe(w.key) + '  Schaden/s ' + z(w.dps) + '  Hitze/s ' + z(w.heat, 1) + '  Energie/s ' + z(w.draw, 1) + (w.cut ? '  (Waffenkühler −' + z(w.cut * 100) + ' % Hitze)' : ''));
     });
     zeile('Hülle ' + z(st.hull) + '  Schild ' + z(st.shield) + ' (+' + z(st.regen, 1) + '/s nach ' + z(st.sDelay, 1) + ' s)  Tempo ' + z(st.speed) + (st.repair ? '  Reparatur ' + z(st.repair, 1) + '/s' : ''));
-    zeile('Energie:  Ertrag ' + z(st.energyGen, 1) + '/s gegen Höchstverbrauch ' + z(r.hoechst, 1) + '/s (Waffen ' + z(r.waffen, 1) + ', Antrieb ' + z(st.drawBoost, 1) + ', Schild beim Laden ' + z(st.drawShield, 1) + (st.repair ? ', Reparatur ' + z(st.drawRepair, 1) : '') + ')');
+    zeile('Energie:  Ertrag ' + z(st.energyGen, 1) + '/s gegen Höchstverbrauch ' + z(r.energie.hoechst, 1) + '/s (' + [['Antrieb', 'antrieb'], ['Schild beim Laden', 'schild'], ['Kühlung samt Waffenkühlern', 'kuehlung'], ['Magnet', 'magnet'], ['Reparatur', 'reparatur'], ['Co-Pilot', 'copilot'], ['Waffen', 'waffen']].filter(function (x) { return r.energie.teile[x[1]] > 0; }).map(function (x) { return x[0] + ' ' + z(r.energie.teile[x[1]], 1); }).join(', ') + ')');
     zeile('          Speicher ' + z(st.energyCap) + ' leer bei Dauerfeuer und vollem Schub: ' + dauer(r.leer) + ', wenn dazu der Schild lädt: ' + dauer(r.leerSchild));
     saetze(id, keys);
   }

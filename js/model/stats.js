@@ -26,10 +26,12 @@
   /* Endwerte eines Schiffs. Ein Wert mit Attribut ist (Grundwert + Σ x) × (1 + Attributwirkung × (1 + Σ y)), einer ohne
      Attribut (Grundwert + Σ x) × (1 + Σ y); x und y bringen die Geräte in den Fassungen (js/data/items.js). */
   SP.shipStats = function (id, extra) {
-    const d = SP.SHIPS[id], EN = SP.ENERGY, g = SP.gearSum(id), n = function (kind) { return SP.fitCount(id, kind); }, f = {};
+    const d = SP.SHIPS[id], EN = SP.ENERGY, g = SP.gearSum(id), f = {};
     SP.ATTRS.forEach(function (a) { f[a.id] = a.per * SP.attrPoints(id, a.id, extra) / SP.ATTR_PTS * (1 + (g.y[a.id] || 0)); });
     const mit = function (base, wert, attr) { return (base + (g.x[wert] || 0)) * (1 + f[attr || wert]); };
     const ohne = function (base, wert) { return (base + (g.x[wert] || 0)) * (1 + (g.y[wert] || 0)); };
+    /* Höchstverbrauch aller Geräte einer Art, je nach Stufe (SP.ENERGY.geraet) */
+    const zug = function (kind) { const z = EN.geraet[kind], m = SP.fitScale(id, kind); return SP.save.ships[id].fit[kind].reduce(function (s, k) { const p = SP.parseGear(k); return s + (p ? m * (z[0] + z[1] * (p.lvl - 1)) : 0); }, 0); };
     return {
       hull: mit(d.hull, 'hull'),
       shield: mit(d.shield, 'shield'),
@@ -43,14 +45,16 @@
       cd: d.skill ? d.skill.cd * (1 - f.cd) : 0,   // Schiffe ohne Fähigkeit: 0
       cool: mit(d.cool, 'cool'),
       repair: ohne(0, 'repair'),
-      drawRepair: EN.repair * n('repair'),
+      drawRepair: zug('repair'),
       reach: ohne(SP.PICKUP_REACH, 'reach'),
       coinReach: SP.COIN_MAGNET.base + SP.COIN_MAGNET.step * SP.ATTRS.reduce(function (n, a) { return n + Math.floor(SP.attrPoints(id, a.id, extra) / SP.ATTR_PTS); }, 0) + SP.COIN_MAGNET.gear * (g.x.reach || 0),
       coDmg: ohne(1, 'coDmg'),
       energyGen: mit(EN.gen, 'energy'),
       energyCap: EN.cap + (g.fx.cap || 0),
-      drawBoost: EN.boostBase + EN.boostExtra * n('boost'),
-      drawShield: EN.shieldBase + EN.shieldExtra * n('shield')
+      drawBoost: EN.boostBase + zug('boost'),
+      drawShield: EN.shieldBase + zug('shield'),
+      drawMagnet: zug('tractor'),
+      drawCo: zug('copilot')
     };
   };
 
@@ -129,10 +133,23 @@
     return { gen: gen, cool: st.cool, secs: gen > st.cool ? 100 / (gen - st.cool) : Infinity };
   };
 
+  /* Energiebilanz eines Schiffs im Maximalbetrieb: alle Komponenten laufen gleichzeitig unter voller Last, die Kühlung so
+     weit, wie diese Bewaffnung sie auslastet (last, höchstens 1). st = shipStats, weapons = loadout. Liefert, je Sekunde:
+     ertrag, hoechst (Summe), teile je Komponente, differenz = ertrag − hoechst; dazu speicher und leerNach = Sekunden, bis der
+     volle Speicher leer ist (Infinity: reicht dauerhaft). */
+  SP.energieBilanz = function (st, weapons) {
+    const on = (weapons || []).filter(function (w) { return w.on; }), last = Math.min(1, SP.heatInfo(on, st).gen / st.cool), sum = function (k) { return on.reduce(function (n, w) { return n + (w[k] || 0); }, 0); };
+    const teile = { antrieb: st.drawBoost, schild: st.drawShield, kuehlung: SP.ENERGY.cool * st.cool * last + sum('drawKuehl'), magnet: st.drawMagnet, reparatur: st.drawRepair,
+      copilot: on.some(function (w) { return w.co; }) ? st.drawCo : 0, waffen: sum('draw') - sum('drawKuehl') };
+    const hoechst = Object.keys(teile).reduce(function (n, k) { return n + teile[k]; }, 0), differenz = st.energyGen - hoechst;
+    return { ertrag: st.energyGen, hoechst: hoechst, teile: teile, differenz: differenz, last: last, speicher: st.energyCap, leerNach: differenz < -1e-9 ? st.energyCap / -differenz : Infinity };
+  };
+
   /* Fertige Bewaffnung aus den Waffenplätzen (Einträge "id:stufe" oder null); leere Plätze entfallen,
      ganz ohne Waffe feuert die Startwaffe. wcool = eingebaute Waffenkühler je Platz (letzter Eintrag: Co-Pilot). */
   function cooled(w, lvl) {   // lvl = Stufe des Waffenkühlers an diesem Platz (0 = keiner)
-    w.heatBase = w.heat; w.cut = SP.wcoolCut(lvl || 0); w.draw = SP.ENERGY.weapon + SP.ENERGY.weaponLvl * ((w.lvl || 1) - 1) + (lvl > 0 ? SP.WCOOL.draw : 0);
+    w.heatBase = w.heat; w.cut = SP.wcoolCut(lvl || 0); w.drawKuehl = lvl > 0 ? SP.WCOOL.draw + SP.WCOOL.drawPer * (lvl - 1) : 0;
+    w.draw = SP.ENERGY.weapon + SP.ENERGY.weaponLvl * ((w.lvl || 1) - 1) + w.drawKuehl;   // drawKuehl = Anteil des Waffenkühlers
     w.heat = w.heatBase * (1 - w.cut);
     return w;
   }

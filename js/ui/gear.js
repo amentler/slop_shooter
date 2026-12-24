@@ -33,21 +33,21 @@
       const cut = function (x) { const p = SP.parseGear(x); return p ? SP.gearX(p.id, p.lvl) : 0; };
       return 'Hitze der Waffe <b>−' + pct(cut(SP.fitAt(SP.save.ship, kind, slot))) + ' % → −' + pct(cut(k)) + ' %</b>';
     }
-    const a = SP.shipStats(SP.save.ship), b = SP.gearTry(kind, slot, k), t = [], need = function (s) { return s.drawBoost + s.drawShield + s.drawRepair; };
+    const a = SP.shipStats(SP.save.ship), b = SP.gearTry(kind, slot, k), t = [], need = function (s) { return s.drawBoost + s.drawShield + s.drawRepair + s.drawMagnet + s.drawCo + SP.ENERGY.cool * s.cool; };
     VALS.forEach(function (v) { if (Math.abs(a[v[0]] - b[v[0]]) > 1e-9) t.push(v[1] + ' <b>' + num(a[v[0]], v[2]) + ' → ' + num(b[v[0]], v[2]) + '</b>'); });
     if (kind === 'copilot') {
       const had = !!SP.fitAt(SP.save.ship, kind, slot);
       if (!had && k) t.push('<b>+1 Waffenplatz</b> (Kanzel)');
       if (Math.abs(a.coDmg - b.coDmg) > 1e-9) t.push('Schaden der Co-Waffe <b>×' + n1(a.coDmg) + ' → ×' + n1(b.coDmg) + '</b>');
     }
-    if (need(a) !== need(b)) t.push('Energiebedarf ' + need(a) + ' → ' + need(b) + '/s');
+    if (need(a) !== need(b)) t.push('Höchstverbrauch ' + num(need(a), 1) + ' → ' + num(need(b), 1) + '/s');
     return t.join(' · ');
   };
   /* Dasselbe als Pfeile: „Schild ▲▲". Für den ersten Blick; die Zahlen (G.diff) stehen unter „Details". */
   const LESS = { sDelay: 1 };   // hier ist weniger besser
   G.hint = function (kind, slot, k) {
     if (kind === 'wcool') { const cut = function (x) { const p = SP.parseGear(x); return p ? SP.gearX(p.id, p.lvl) : 0; }; return H.arrow('Hitze', 1 - cut(SP.fitAt(SP.save.ship, kind, slot)), 1 - cut(k), false); }
-    const a = SP.shipStats(SP.save.ship), b = SP.gearTry(kind, slot, k), need = function (s) { return s.drawBoost + s.drawShield + s.drawRepair; }, t = [];
+    const a = SP.shipStats(SP.save.ship), b = SP.gearTry(kind, slot, k), need = function (s) { return s.drawBoost + s.drawShield + s.drawRepair + s.drawMagnet + s.drawCo + SP.ENERGY.cool * s.cool; }, t = [];
     VALS.forEach(function (v) { t.push(H.arrow(v[1].replace(/\/s$| s$/, ''), a[v[0]] * Math.pow(10, v[2]), b[v[0]] * Math.pow(10, v[2]), !LESS[v[0]])); });
     if (kind === 'copilot' && k && !SP.fitAt(SP.save.ship, kind, slot)) t.push('<span class="arr ok">Waffenplatz ▲</span>');
     t.push(H.arrow('Verbrauch', need(a), need(b), false));

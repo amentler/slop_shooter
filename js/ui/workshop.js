@@ -61,17 +61,10 @@
     return 'Hitze ' + num(h.gen, 1) + '/s bei Kühlung ' + num(h.cool, 1) + '/s – ' +
       (h.secs === Infinity ? '<span class="ok">Dauerfeuer möglich</span>' : '<span class="warn">überhitzt nach ' + num(h.secs) + ' s</span>');
   }
-  /* Energiebedarf bei voller Last: Schub, Schild lädt, Reparatur läuft, alle Waffen und ihre Kühler aktiv. */
-  function energyNeed(st, ws) {
-    let need = st.drawBoost + st.drawShield + st.drawRepair;
-    (ws || []).forEach(function (w) { need += w.draw || 0; });
-    return need;
-  }
-  function energyText(st, ws) {
-    const need = energyNeed(st, ws);
-    return 'Energie ' + num(st.energyGen, 1) + '/s erzeugt, Spitzenbedarf ' + String(need).replace('.', ',') + '/s (Speicher ' + String(st.energyCap).replace('.', ',') + ') – ' +
-      (st.energyGen >= need ? '<span class="ok">Versorgung reicht</span>'
-        : '<span class="warn">bei Dauerlast leer nach ' + num(st.energyCap / (need - st.energyGen)) + ' s</span>');
+  function energyText(st, ws) {   // Bedarf, wenn alle Komponenten zugleich voll laufen
+    const e = SP.energieBilanz(st, ws);
+    return 'Energie ' + num(e.ertrag, 1) + '/s erzeugt, Spitzenbedarf ' + num(e.hoechst, 1) + '/s (Speicher ' + num(e.speicher) + ') – ' +
+      (e.leerNach === Infinity ? '<span class="ok">Versorgung reicht</span>' : '<span class="warn">bei Dauerlast leer nach ' + num(e.leerNach) + ' s</span>');
   }
 
   /* Art einer Basiswaffe als kleines Schild auf der Kachel */
@@ -171,15 +164,15 @@
   }
   /* Drei Anzeigen des Schiffs ohne Zahlen: Wucht aller Waffen, Hitze gegen Kühlung, Energie gegen Bedarf. names = mit Beschriftung */
   function gauges(st, ws, names) {
-    const h = SP.heatInfo(ws, st), need = energyNeed(st, ws), c = SP.util.clamp;
+    const h = SP.heatInfo(ws, st), e = SP.energieBilanz(st, ws), c = SP.util.clamp;
     let dps = 0;
     ws.forEach(function (w) { dps += w.dps; });
-    const list = [['Wucht', c(Math.log(dps / 20) / Math.log(6000 / 20), 0.05, 1), 'wucht'], ['Hitze', c(h.gen / h.cool / 2, 0.03, 1), 'hitze' + (h.secs === Infinity ? '' : ' zuviel')], ['Energie', need ? c(st.energyGen / need, 0.05, 1) : 1, 'energie' + (st.energyGen >= need ? '' : ' zuviel')]];
+    const list = [['Wucht', c(Math.log(dps / 20) / Math.log(6000 / 20), 0.05, 1), 'wucht'], ['Hitze', c(h.gen / h.cool / 2, 0.03, 1), 'hitze' + (h.secs === Infinity ? '' : ' zuviel')], ['Energie', c(e.ertrag / e.hoechst, 0.05, 1), 'energie' + (e.leerNach === Infinity ? '' : ' zuviel')]];
     return '<span class="wbars' + (names ? '' : ' kurz') + '">' + list.map(function (x) { return H.bar(x[0], x[1], x[2]); }).join('') + '</span>';
   }
   /* Zeile über dem Schiff: Anzeigen (antippen erklärt sie) und der Weg in den Schießstand */
   function statsHtml(st, ws) {
-    const h = SP.heatInfo(ws, st), eOk = st.energyGen >= energyNeed(st, ws);
+    const h = SP.heatInfo(ws, st), eOk = SP.energieBilanz(st, ws).leerNach === Infinity;
     return '<div class="dock-top"><button class="dock-stats' + (sel === 'x|stats' ? ' sel' : '') + '" data-act="selX" data-arg="stats" aria-label="Schiffswerte: ' + (h.secs === Infinity ? 'Dauerfeuer möglich' : 'überhitzt nach ' + num(h.secs) + ' Sekunden') + ', Energie ' + (eOk ? 'reicht' : 'zu knapp') + '">' + gauges(st, ws) + '</button>' +
       '<button class="btn dock-test" data-act="rangeOpen">Schießstand</button></div>';
   }
