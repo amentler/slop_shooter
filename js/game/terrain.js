@@ -153,7 +153,7 @@
   function terrainPush(p) {
     const S = G.S;
     if (!S.ter.length) return;
-    let hit = false;
+    let hit = false; const x0 = p.x, y0 = p.y;
     for (const b of S.ter) {
       if (b.kind === 'rock') {
         let dx = p.x - b.x; const dy = p.y - b.y, rr = b.r * ROCK_HIT + 10;
@@ -177,7 +177,7 @@
     p.x = Math.max(14, Math.min(W - 14, p.x)); p.y = Math.max(50, Math.min(V.H - V.bot, p.y));
     p.vx *= 0.5; p.vy *= 0.5;
     if (p.keyMode) { p.tx = p.x; p.ty = p.y; }
-    sys.hurt(SP.TERRAIN.touch * S.L.dmgMul);
+    sys.hurt(SP.TERRAIN.touch * S.L.dmgMul, { hit: { push: SP.IMPACT.wall } }, p.x - x0, p.y - y0);   // stößt vom Hindernis weg
   }
 
   G.ROCK_HIT = ROCK_HIT;

@@ -4,19 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#03040b">
-<title>Vektorglut</title>
-<meta name="claude:search" content="Vektorglut ist ein vertikaler Weltraum-Shooter (Shoot 'em up) im Neon-Vektor-Look mit Bloom-Effekt, spielbar auf Smartphone, Tablet und PC. Man steuert ein Raumschiff durch sechs Missionen mit Endbossen, verdient Credits, wertet Schiffe auf und baut in der Werkstatt aus einer Pistole per Modul-Fusion eigene Waffen. Der Fortschritt wird im Browser gespeichert.">
+<title>Blastageddon</title>
+<meta name="claude:search" content="Vertikaler Weltraum-Shooter (Shoot 'em up) im Neon-Vektor-Look mit Bloom-Effekt, spielbar auf Smartphone, Tablet und PC. Man steuert ein Raumschiff durch zehn Missionen mit Endbossen, verdient Credits, wertet Schiffe auf und baut in der Werkstatt aus einer Pistole per Modul-Fusion eigene Waffen. Der Fortschritt wird im Browser gespeichert.">
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/werkstatt.css">
 <link rel="stylesheet" href="css/abschluss.css">
 <link rel="stylesheet" href="css/kacheln.css">
+<link rel="stylesheet" href="css/titel.css">
 </head>
 <body>
 <div id="app">
 
   <section class="screen on" id="scr-menu">
     <div class="menu">
-      <h1>VEKTOR<span>GLUT</span></h1>
+      <h1 id="titel"></h1>
       <button class="btn pri big" id="menu-run" data-act="nav" data-arg="station" hidden></button>
       <button class="btn pri big" data-act="nav" data-arg="kampagne">Kampagne</button>
       <button class="btn big" data-act="nav" data-arg="hangar">Hangar</button>
@@ -41,10 +42,10 @@
       <canvas id="cv"></canvas>
       <div id="hud">
         <div class="bars">
-          <div class="bar hull"><i id="hud-hull"></i></div>
-          <div class="bar shield"><i id="hud-shield"></i></div>
-          <div class="bar heat"><i id="hud-heat"></i></div>
-          <div class="bar energy"><i id="hud-energy"></i></div>
+          <div class="hb hull"><div class="bar hull"><i id="hud-hull"></i></div><b class="hb-w"></b></div>
+          <div class="hb shield"><div class="bar shield"><i id="hud-shield"></i></div><b class="hb-w"></b></div>
+          <div class="hb heat"><div class="bar heat"><i id="hud-heat"></i></div><b class="hb-w"></b></div>
+          <div class="hb energy"><div class="bar energy"><i id="hud-energy"></i></div><b class="hb-w"></b></div>
         </div>
         <div class="top-right"><span class="cr">◈ <b id="hud-credits">0</b></span><button class="btn" data-act="pause" aria-label="Pause">II</button></div>
         <div id="hud-boss"><span id="hud-bossname"></span><div class="bar boss"><i id="hud-bossbar"></i></div></div>
@@ -62,6 +63,7 @@
 <div id="err"></div>
 <script src="js/core.js"></script>
 <script src="js/data/meta.js"></script>
+<script src="js/ui/titel.js"></script>
 <script src="js/data/balance.js"></script>
 <script src="js/data/ships.js"></script>
 <script src="js/data/weapons.js"></script>
@@ -113,6 +115,8 @@
 <script src="js/gfx/enemy-shots.js"></script>
 <script src="js/gfx/vorrat.js"></script>
 <script src="js/gfx/enemies.js"></script>
+<script src="js/gfx/ziel.js"></script>
+<script src="js/gfx/beute.js"></script>
 <script src="js/gfx/render.js"></script>
 <script src="js/gfx/deaths.js"></script>
 <script src="js/gfx/ship-art.js"></script>
@@ -136,6 +140,7 @@
 <script src="js/game/range.js"></script>
 <script src="js/game/stages.js"></script>
 <script src="js/ui/shell.js"></script>
+<script src="js/ui/zeichen.js"></script>
 <script src="js/ui/hud.js"></script>
 <script src="js/ui/views.js"></script>
 <script src="js/ui/blatt.js"></script>
@@ -143,6 +148,7 @@
 <script src="js/ui/dock.js"></script>
 <script src="js/ui/workshop.js"></script>
 <script src="js/ui/bench.js"></script>
+<script src="js/ui/verkauf.js"></script>
 <script src="js/ui/testpanel.js"></script>
 <script src="js/ui/deathtest.js"></script>
 <script src="js/ui/lager.js"></script>
@@ -156,10 +162,16 @@
 <script src="js/tests/kacheln.js"></script>
 <script src="js/tests/bleiben.js"></script>
 <script src="js/tests/kombi.js"></script>
+<script src="js/tests/anzeige.js"></script>
+<script src="js/tests/labor.js"></script>
+<script src="js/tests/verkauf.js"></script>
 <script src="js/ui/range.js"></script>
 <script src="js/ui/halle.js"></script>
 <script src="js/tests/bossbahn.js"></script>
+<script src="js/tests/zeichen.js"></script>
 <script src="js/tests/stift.js"></script>
+<script src="js/tests/strahlen.js"></script>
+<script src="js/tests/wucht.js"></script>
 <script src="js/ui/hangar.js"></script>
 <script src="js/tests/schiffe.js"></script>
 <script src="js/tests/steuerung.js"></script>
@@ -169,6 +181,7 @@
 <script src="js/tests/missionen78.js"></script>
 <script src="js/tests/missionen910.js"></script>
 <script src="js/tests/musik.js"></script>
+<script src="js/tests/titel.js"></script>
 <script src="js/dev.js"></script>
 <script src="js/main.js"></script>
 </body>

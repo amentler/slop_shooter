@@ -79,6 +79,7 @@ Reihenfolge = Ladereihenfolge in `index.html`. Eine Datei darf **beim Laden** nu
 |---|---|---|
 | `js/core.js` | Namensraum, Ereignisse, Zufall, kleine Helfer. Kein Spielwissen. Ab U1 auch die leeren Anmeldelisten `SP.dev`. | Kern |
 | `js/data/meta.js` | Name des Spiels, Speicherschlüssel, Name der Exportdatei. | Kern |
+| `js/ui/titel.js`, `css/titel.css` | Seitentitel und Schriftzug des Startbildschirms aus `SP.META.name`. Steht direkt hinter `meta.js`, damit beides früh da ist; braucht sonst nichts. Geprüft in `js/tests/titel.js`. | Kern |
 | `js/data/balance.js` | Attribute, Energie, Hitze, Waffen-Upgrades, Drops, Münzen, Preisformeln, Platzregeln. Bekommt **keine neuen Themenblöcke** mehr (5.5). | Balancing |
 | `js/data/ships.js` | Schiffe mit Fassungen, Mündungen, Düsen, Skill-Parametern. | Schiffe |
 | `js/data/ships-more.js`, `js/model/ship-traits.js` | Acht weitere Schiffe; ihre Besonderheiten und die Freischaltung nach Missionen. | Schiffe |
@@ -113,6 +114,8 @@ Reihenfolge = Ladereihenfolge in `index.html`. Eine Datei darf **beim Laden** nu
 | `js/gfx/fx-boom.js`, `fx-hit.js` (U7), weitere `fx-<thema>.js` | Effekte eines Themas; jede Bahn legt für ihr Thema eine eigene Datei an. | je Datei |
 | `js/gfx/deaths.js`, `js/ui/deathtest.js` | Todesarten je Gegnertyp (`FX.deaths`, `VFX.md` 2.7); Prüfhilfe dazu im Testgelände. | VFX |
 | `js/gfx/background.js`, `terrain.js`, `render.js` | Kulisse; Gelände zeichnen; Leinwand, Ebenenfolge, Spieler, Drops, Bloom. | VFX |
+| `js/gfx/ziel.js` | Licht am getroffenen Gegner: Aufblitzen, Rand, Aussparung unter Dauerfeuer (`SP.GLANZ.ziel`); Messung `tools/groesse/ziel.html`. | VFX |
+| `js/gfx/beute.js` | Beute im Flug (Münzen, Kristalle, Upgrades, Waffen): Gold, eigene Form, ruhiger Schein; Gegenstück zum Gefahrenton in `enemy-shots.js`. Prüfung `js/tests/zeichen.js`, Bildtafel `tools/groesse/zeichen.html`. | VFX |
 | `js/gfx/ship-art.js`, `js/gfx/skills.js` | Gestalt der weiteren Schiffe; Darstellung der neuen Fähigkeiten. | Schiffe |
 | `js/gfx/enemies.js` | Gegner und Bosse zeichnen; Zusatzzeichnung je Typ in `gfx.ENEMY_DRAW` (U6). | Gegner |
 | `js/game/core.js` | Missionszustand, Start/Stopp/Pause, Bildschleife, Eingabe, Zeitraffer, Testgelände-Einstellungen. | Kern |
@@ -121,7 +124,7 @@ Reihenfolge = Ladereihenfolge in `index.html`. Eine Datei darf **beim Laden** nu
 | `js/game/player.js` (U3) | Spieler: Flug, Energie, Hitze, Treffer am Schiff (`hurt`), `refreshStats`. | Schiffe |
 | `js/game/skills.js` (U3, Tabelle mit U5) | Skills: `game.SKILLS`, `useSkill`. | Schiffe |
 | `js/game/drops.js` (U3) | Münzen, Drops, Einsammeln. | Balancing |
-| `js/game/impact.js` | Trefferwirkungen am Spielerschiff: Stoß, Betäubung, Festhalten. | Balancing |
+| `js/game/impact.js` | Trefferwirkungen am Spielerschiff: Stoß, Schleudern durch Bosse, Betäubung, Festhalten; Wackeln, Randschein, Vibration. | Balancing |
 | `js/game/status.js` (C2) | Zustände und Reaktionen an Gegnern. | Waffen |
 | `js/game/enemies.js` | Wellen, Erzeugen, Bewegung (`game.AI`), Feuer (`game.FIRE`), Gegnergeschosse, Zusammenstoß. | Gegner |
 | `js/game/bosses.js`, `js/game/elites.js` (G4) | Bosse (`game.BOSS_AI`); Zwischengegner (`game.ELITE_AI`). | Gegner |
@@ -139,7 +142,9 @@ Reihenfolge = Ladereihenfolge in `index.html`. Eine Datei darf **beim Laden** nu
 | `js/ui/dock.js` | Schiffsbucht der Werkstatt: Schiff, Fassungen. | Dock |
 | `js/ui/workshop.js` | Werkstatt: Rahmen, Reiter, Auswahl, Detailblatt. | Dock |
 | `js/ui/lager.js`, `haendler.js`, `drag.js` (U4) | Lager-Raster und Icons; Händler; Ziehen-und-Ablegen. | Dock |
-| `js/ui/bench.js` (DOCK-7) | Werkbank und Rezeptbuch. | Waffen |
+| `js/ui/zeichen.js` | Zeichen, Namen und Erklärungen der vier Vorräte (Leben, Schild, Hitze, Energie) für Flug, Pause und Menüs. | Dock |
+| `js/ui/bench.js` (DOCK-7) | Händler, Rezeptbuch und Werkbank als Forschungslabor: Zutaten sind Kennungen ohne Stufe (`SP.parts`), Probieren `SP.act.research`, Bauen `SP.labQuote` / `SP.act.labBuild`; Spielstand: `had`, `tried`, `used`. | Waffen |
+| `js/ui/verkauf.js` | Verkaufskorb beim Händler: Antippen, Zurücklegen, Rückfrage, Blatt bei langem Drücken; verkauft über `SP.act.sellAll` (Rücknahme in `einbau.js`). | Dock |
 | `js/game/range.js`, `js/ui/range.js` | Schießstand der Werkstatt (`SP.range`): eigener Zustand mit den Schritten des Flugs; Probefenster und Ansicht (`SP.ui.range`). | Dock |
 | `js/data/traits.js`, `js/model/traits.js`, `js/ui/traits.js` | Eigenschaften der Waffen: Schwellen und Symbole, Auskunft und Vergleich, Anzeige. | Waffen |
 | `js/ui/halle.js` | Halle hinter dem Schiff, Einrasten, Verschmelzen (`SP.ui.halle`). | Dock |
@@ -177,7 +182,7 @@ core → data → model → audio, gfx → game → ui → dev, tests, main
 - Rein optische Zahlen stehen in der jeweiligen `gfx`-Datei bzw. in `audio.js` oben in einem benannten Block.
 - Farben der Waffen stehen am Waffeneintrag: `color: ['#Haupt', '#Kern', '#Glut']`.
 - Texte, die der Spieler liest, stehen bei den Daten oder in `ui/*`. `model` und `game` melden Schlüsselwörter (2.5). Ausnahme: Einblendungen im Spielfeld.
-- Der Spielname steht nur in `SP.META` und im statischen Teil von `index.html`.
+- Der Spielname steht nur in `SP.META.name` und gleichlautend im `<title>` von `index.html` (Selbsttest); Schriftzug und Name der Exportdatei folgen daraus. Dateiköpfe nennen ihn nicht.
 
 ### 2.5 Wer den Spielstand ändern darf
 
@@ -274,10 +279,13 @@ c.globalAlpha = 0.8; c.drawImage(sonne(), px - 90, py - 90, 180, 180);   // im F
 - Im Flug auf der 2D-Leinwand: kein `shadowBlur`, kein `filter`, kein Verlauf je Bild, kein `drawImage` oder `fillRect` über das ganze Bild, nie `getImageData`.
 - Feste Gestalten kommen aus Zwischenbildern (`gfx.art.part` / `art.put`), gezeichnet in der Größe, in der sie erscheinen. In der Leuchtschicht liegen sie in einem gemeinsamen Bildatlas; ein Bild, das sich ändert, muss neu geladen werden und kostet Zeit. Was erst mitten im Flug gebraucht wird, meldet `gfx.vorrat` vorher an, sonst stockt das Spiel beim ersten Auftritt.
 - Die Reihenfolge der Aufrufe ist die Reihenfolge im Bild. Eigene Effekte stehen vor `clearHull` (render.js), das Licht über dem eigenen Schiff abdunkelt und es noch einmal zeichnet; danach kommen große Schadenszahlen, Ankündigungen und Gegnergeschosse. Stellschrauben: `SP.GLANZ` in `js/data/size.js`, Messung: `tools/groesse/glanz.js`. Fremde Leinwände (Schießstand, Verschmelzen) leihen sich die Schicht über `gfx.buehne`.
+- Gegner unter Beschuss dunkelt `gfx.clearTargets` (`js/gfx/ziel.js`) nach den eigenen Effekten ab und zeichnet sie noch einmal; Stellschrauben `SP.GLANZ.ziel`, Messung `tools/groesse/ziel.html`.
 - Effektmenge: `FX.budget` begrenzt Teilchen und leuchtende Fläche je Bild. Bei Andrang verschmelzen nahe Explosionen zu einer größeren, große starten leicht versetzt, ältere klingen schneller aus; die jüngste große behält ihre volle Pracht. Todesarten fragen `FX.budget.voll(r)`.
 - Menüs zeichnen nur bei Änderung, nie in einer Dauerschleife.
 - Seitenbaum im Flug nur bei sichtbarer Änderung anfassen (`setz`, `breite`, `klasse` in `js/ui/hud.js`).
 - Mengen hängen an `FX.q`; Stufe, Bildpunktzahl und Bildtakt regelt allein `js/gfx/quality.js`. Die Stufe ändert nie das Spiel und nie die Lesbarkeit der Gegnergeschosse. Im Entwicklermodus steht die Messanzeige unten links im Flug.
+- Start eines Flugs: Große Schrift kommt über `gfx.leucht.schriftBereit` in Portionen, Waffensymbole nacheinander. Der `AudioContext` entsteht in der ersten Ruhe nach dem Laden (das Tongerät öffnen dauert 150 bis 400 ms am Stück), die Berührung lässt ihn nur anlaufen.
+- Speicher im Flug (Handybild, Dichte 3): Bildatlas 17 MB (voll 34), Bloom 6, Leinwände 11, Zwischenbilder 14, Musik 35 bis 41, JavaScript 15 bis 35.
 - Die Bildschleife rechnet Schritte von höchstens 1/60 s und holt bis 0,1 s auf; `update(dt)` darf sich nie auf eine feste Bildrate verlassen.
 
 ---

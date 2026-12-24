@@ -1,17 +1,30 @@
 /* Trefferwirkungen am Spielerschiff: Stoß (aus der Bahn werfen), Betäubung (Steuerung und Waffen aus), Festhalten (Schiff
    steht, schießt aber weiter). Werte und Regeln: SP.IMPACT in js/data/balance.js.
+   Bosse schleudern das Schiff (bodyHit); alles andere stößt gestuft: leichter Ruck, schwerer Stoß.
    Schnittstelle: Geschosse, Strahlen und Gegner tragen hit: { push, stun, root } (push = Stärke, 1 = kräftig = SP.IMPACT.push
    Einheiten Weg; stun, root in Sekunden); sys.hurt(schaden, quelle) ruft hier impact auf. Nach dem Ende einer Wirkung greift immune Sekunden lang keine weitere.
    Kein Zufall und keine Rückwirkung der Anzeige auf die Simulation: Zeitraffer bleiben wiederholbar. */
 (function () {
   'use strict';
   const SP = window.SP, G = SP.game, sys = G.sys, FX = SP.fx, V = SP.gfx.view, W = V.W, I = SP.IMPACT, TAU = Math.PI * 2;
-  const COL = { stun: '#9fe8ff', root: '#d8f0ff', push: '#ffb03d' };
+  const COL = { stun: '#9fe8ff', root: '#d8f0ff' };
 
-  /* Reduzierte Effekte: „Leuchten" aus oder im System „Bewegung reduzieren" – dann kein zusätzliches Wackeln, kein Flackern. */
+  /* Reduzierte Effekte: „Leuchten" aus oder im System „Bewegung reduzieren" – dann kein Flackern, keine Drehung.
+     Wackeln und Vibration haben eigene Schalter (SP.save.shake, SP.save.vibe). */
   const calm = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
   function reduced() { return SP.save.bloom === false || !!(calm && calm.matches); }
-  function buzz(ms) { if (!sys.auto() && !reduced() && navigator.vibrate) { try { navigator.vibrate(ms); } catch (e) { /* nicht unterstützt */ } } }
+  function shakeK() { return SP.save.shake === false ? 0 : calm && calm.matches ? 0.35 : 1; }
+  function buzz(ms) { if (SP.save.vibe !== false && !sys.auto() && navigator.vibrate) { try { navigator.vibrate(ms); } catch (e) { /* nicht unterstützt */ } } }
+  /* Was man von einem Treffer sieht, hört und spürt: k 0 = leicht, 1 = schwer, 2 = geschleudert; (dx, dy) = Stoßrichtung als
+     Einheitsvektor, (x, y) = Berührungsstelle. Nur Anzeige (render.js liest S.kick und S.edge). */
+  const FEEL = [{ kick: 3, edge: 0.45, buzz: 20 }, { kick: 7, edge: 0.75, buzz: 45, stop: 0.06 }, { kick: 13, edge: 1, buzz: [70, 30, 45], stop: 0.08 }];
+  function feel(k, x, y, dx, dy) {
+    const S = G.S, q = FEEL[k];
+    S.kick = { x: dx, y: dy, a: q.kick, t: S.t }; S.edge = { x: -dx, y: -dy, a: q.edge, t: S.t };
+    buzz(q.buzz);
+    if (!k) return;
+    FX.stop(q.stop); FX.impact(x, y, dx, dy, k); SP.audio.play('slam', { k: k > 1 ? 0.8 : 1.1, vol: k > 1 ? 1 : 0.7 });
+  }
 
   /* Trefferrichtung aus der Quelle: Gegner = von ihm weg, Strahl = quer zu ihm, Geschoss = Flugrichtung. */
   function dirOf(src, p) {
@@ -19,22 +32,33 @@
     if (src.style) { const ux = Math.cos(src.a), uy = Math.sin(src.a), s = (p.x - src.x) * uy - (p.y - src.y) * ux < 0 ? -1 : 1; return [uy * s, -ux * s]; }
     return [src.vx, src.vy];
   }
-  /* Wendet die Wirkung der Quelle src auf das Schiff an; dx, dy = Trefferrichtung (freiwillig). Liefert true, wenn sie griff. */
+  /* Stoß beim Rammen eines normalen Gegners: wächst mit seinem Radius, mindestens sein eigener Wert (def.hit). */
+  function ramHit(e) {
+    const Q = I.ramHit, h = e.def.hit || {}, k = Math.max(0, Math.min(1, (e.r / (SP.SIZE.foe || 1) - Q.r0) / (Q.r1 - Q.r0)));
+    return { push: Math.max(h.push || 0, Q.min + (Q.max - Q.min) * k), stun: h.stun, root: h.root };
+  }
+  /* Stößt das Schiff den Weg way in Richtung (ux, uy); tau = Abklingzeit. */
+  function shove(ux, uy, way, tau) { const p = G.S.p; p.kvx = ux * way / tau; p.kvy = uy * way / tau; p.kt = tau; p.fling = false; }
+
+  /* Wendet die Wirkung der Quelle src auf das Schiff an; dx, dy = Trefferrichtung (freiwillig). Liefert true, wenn sie griff.
+     Jeder andere Treffer mit Richtung gibt nur einen kurzen Ruck ohne Steuerverlust, höchstens alle joltGap Sekunden. */
   function impact(src, dx, dy) {
-    const S = G.S, p = S.p, hit = src && (src.hit || (src.def ? I.ramHit : null));
-    if (hit && dx === undefined) { const q = dirOf(src, p); dx = q[0]; dy = q[1]; }
-    if (!hit || p.dead || S.over || p.effT > 0) return false;
-    const stun = Math.min(I.stunMax, hit.stun || 0), root = Math.min(I.rootMax, hit.root || 0);
-    let push = Math.min(I.pushMax, (hit.push || 0) * I.push);
-    const l = Math.sqrt(dx * dx + dy * dy);
-    if (!(l > 0)) push = 0;
-    if (!stun && !root && !push) return false;
+    const S = G.S, p = S.p;
+    if (!src || p.dead || S.over) return false;
+    if (dx === undefined) { const q = dirOf(src, p); dx = q[0]; dy = q[1]; }
+    const l = Math.sqrt(dx * dx + dy * dy), ux = l > 0 ? dx / l : 0, uy = l > 0 ? dy / l : 0, hit = src.def ? ramHit(src) : src.hit || {};
+    const stun = Math.min(I.stunMax, hit.stun || 0), root = Math.min(I.rootMax, hit.root || 0), push = l > 0 ? Math.min(I.pushMax, (hit.push || 0) * I.push) : 0;
+    const x = src.def ? src.x + ux * src.r : p.x - ux * 10, y = src.def ? src.y + uy * src.r : p.y - uy * 10;
+    if (p.effT > 0 || !(stun || root || push)) {
+      if (!(l > 0) || p.joltT > 0 || p.kvx || p.kvy) return false;
+      p.joltT = I.joltGap; shove(ux, uy, I.jolt, 0.05); feel(0, x, y, ux, uy);
+      return false;
+    }
     p.stunT = stun; p.rootT = root; p.effMax = Math.max(stun, root);
     p.effT = p.effMax + I.immune;
     if (push) {   // Anfangstempo so, dass der Weg push ergibt; ein wendiges Schiff fängt sich schneller
-      const v = push / Math.sqrt(S.st.agility) / I.tau;
-      p.kvx = dx / l * v; p.kvy = dy / l * v;
-      FX.ring(p.x, p.y, 34, COL.push, 0.25);
+      shove(ux, uy, push / Math.sqrt(S.st.agility), I.tau);
+      if (push >= I.push * 0.6) p.softT = p.softMax = I.soft;
     }
     if (stun || root) {
       p.flash = 0.35;
@@ -42,32 +66,102 @@
       FX.ring(p.x, p.y, 40, stun ? COL.stun : COL.root, 0.3);
       SP.audio.play(stun ? 'remove' : 'split');
     }
-    if (!reduced()) S.shake = Math.max(S.shake, 11);
-    buzz(stun ? [40, 40, 40] : 50);
+    feel(stun || root || push >= I.push * 0.6 ? 1 : 0, x, y, ux, uy);
+    if (stun) buzz([40, 40, 40]);
     return true;
   }
 
-  /* Ein Schritt: Zeiten laufen ab, der Stoß verschiebt Schiff und Zielpunkt gemeinsam (kein Zurückfedern) und endet am Rand
-     und an Gelände. Liefert true, solange das Schiff keine Steuerung annimmt. */
-  function impactStep(dt) {
-    const S = G.S, p = S.p;
-    if (!(p.effT > 0)) return false;
-    p.effT -= dt;
-    const held = p.stunT > 0 || p.rootT > 0;
-    if (p.stunT > 0) p.stunT -= dt;
-    if (p.rootT > 0) p.rootT -= dt;
-    if (p.kvx || p.kvy) {
-      const f = Math.exp(-dt / I.tau), way = I.tau * (1 - f);   // genau abgeklungener Weg, unabhängig von der Bildrate
-      const x = Math.max(14, Math.min(W - 14, p.x + p.kvx * way)), y = Math.max(50, Math.min(V.H - V.bot, p.y + p.kvy * way));
-      if (S.ter.length && sys.terrainHit(x, y, 14)) p.kvx = p.kvy = 0;   // nie in oder durch eine Wand
-      else {
-        p.tx = Math.max(14, Math.min(W - 14, p.tx + x - p.x)); p.ty = Math.max(50, Math.min(V.H - V.bot, p.ty + y - p.y));
-        p.x = x; p.y = y; p.kvx *= f; p.kvy *= f;
-        if (p.kvx * p.kvx + p.kvy * p.kvy < 100) p.kvx = p.kvy = 0;
+  /* ---------- Zusammenstoß mit Bosskörpern (Werte: SP.IMPACT.fling) ----------
+     Niemand fliegt durch einen Boss: Das berührte Teil schleudert das Schiff von sich weg, um so weiter, je schneller und
+     schwerer es ist. Danach ist das Schiff touch Sekunden vor Berührung geschützt (p.touchT, es blinkt); Bossteile schieben es
+     in dieser Zeit nur beiseite. */
+  /* Ein Schritt des Flugs, auch zur Vorausschau: o = { x, y, kvx, kvy }. Am Rand und an Gelände prallt es ab. */
+  function fly(o, dt, tau, back) {
+    const S = G.S, f = Math.exp(-dt / tau), way = tau * (1 - f), B = V.H - V.bot; let x = o.x + o.kvx * way, y = o.y + o.kvy * way, n = 0;   // genau abgeklungener Weg, unabhängig von der Bildrate
+    o.kvx *= f; o.kvy *= f;
+    if (x < 14 || x > W - 14) { if (back) x = x < 14 ? 28 - x : 2 * (W - 14) - x; o.kvx *= -back; n++; }
+    if (y < 50 || y > B) { if (back) y = y < 50 ? 100 - y : 2 * B - y; o.kvy *= -back; n++; }
+    x = Math.max(14, Math.min(W - 14, x)); y = Math.max(50, Math.min(B, y));
+    if (S.ter.length && sys.terrainHit(x, y, 14)) {   // nie in oder durch eine Wand
+      const sx = sys.terrainHit(x, o.y, 14), sy = sys.terrainHit(o.x, y, 14);
+      if (sx || !sy) o.kvx *= -back;
+      if (sy || !sx) o.kvy *= -back;
+      return n + 1;
+    }
+    o.x = x; o.y = y;
+    return n;
+  }
+  /* Richtung des Schleuderns: möglichst (dx, dy), aber so gedreht, dass Platz ist – nicht zurück in den Boss, nicht gegen Wände. */
+  function aimFling(e, dx, dy, way) {
+    const p = G.S.p, F = I.fling, a0 = Math.atan2(dy, dx); let best = a0, bc = 1e9;
+    for (let i = 0; i < 15; i++) {
+      const off = (i % 2 ? 1 : -1) * (i + 1 >> 1) * 0.2, a = a0 + off, o = { x: p.x, y: p.y, kvx: Math.cos(a) * way / F.tau, kvy: Math.sin(a) * way / F.tau };
+      let cost = Math.abs(off) * 45, len = 0;
+      for (let k = 0; k < 36; k++) {
+        const x = o.x, y = o.y; cost += 14 * fly(o, 1 / 40, F.tau, F.back); len += Math.sqrt((o.x - x) * (o.x - x) + (o.y - y) * (o.y - y));
+        if (k > 5 && sys.near(e, o.x, o.y, 16)) cost += k > 30 ? 40 : 8;
       }
+      const net = Math.sqrt((o.x - p.x) * (o.x - p.x) + (o.y - p.y) * (o.y - p.y));
+      cost += 4 * Math.max(0, W * F.min - len) + 0.7 * Math.max(0, W * F.min - net);
+      if (cost < bc) { bc = cost; best = a; }
+    }
+    return best;
+  }
+  /* Je Schritt und Boss: Tempo der Teile aus ihrem Weg, dann Berührung mit dem Schiff. */
+  function bodyHit(e, dt) {
+    const S = G.S, p = S.p, H = e.hits, F = I.fling;
+    if (!H || !(dt > 0)) return;
+    const old = e.partAt, same = old && old.length === H.length * 2, at = same ? old : (e.partAt = new Array(H.length * 2)), r = 9 * SP.SIZE.ship;
+    let deep = 0, cx = 0, cy = 0, vx = 0, vy = 0;
+    for (let i = 0; i < H.length; i++) {
+      const h = H[i], x = e.x + h[0], y = e.y + h[1], d = h[2] + r - Math.sqrt((p.x - x) * (p.x - x) + (p.y - y) * (p.y - y));
+      if (d > deep) { deep = d; cx = x; cy = y; vx = same ? (x - at[2 * i]) / dt : 0; vy = same ? (y - at[2 * i + 1]) / dt : 0; }
+      at[2 * i] = x; at[2 * i + 1] = y;
+    }
+    if (!(deep > 0) || p.dead || S.over || p.skill === 'phase') return;
+    let nx = p.x - cx, ny = p.y - cy; const l = Math.sqrt(nx * nx + ny * ny);
+    if (l > 1) { nx /= l; ny /= l; } else { nx = 0; ny = 1; }
+    if (p.touchT > 0 || p.skill === 'schild') {   // geschützt: das Teil schiebt nur
+      const m = Math.min(deep, F.block * dt), x = Math.max(14, Math.min(W - 14, p.x + nx * m)), y = Math.max(50, Math.min(V.H - V.bot, p.y + ny * m));
+      if (!(S.ter.length && sys.terrainHit(x, y, 10))) { p.x = x; p.y = y; }
+      const v = p.vx * nx + p.vy * ny, u = p.kvx * nx + p.kvy * ny;
+      if (v < 0) { p.vx -= v * nx; p.vy -= v * ny; }
+      if (u < 0) { p.kvx -= 1.6 * u * nx; p.kvy -= 1.6 * u * ny; }
+      return;
+    }
+    if (p.inv <= 0) { sys.hurt(I.ramBoss * S.L.dmgMul, null); if (p.dead) return; }
+    const sp = Math.sqrt(vx * vx + vy * vy), k = Math.min(1, sp / F.speed), mass = F.mass[e.type] || 1;
+    let dx = nx, dy = ny;
+    if (sp > 1) { dx += vx / sp * k * F.along; dy += vy / sp * k * F.along; }
+    const s = dx * nx + dy * ny; if (s < 0.3) { dx += nx * (0.3 - s); dy += ny * (0.3 - s); }   // immer vom Teil weg
+    const way = W * Math.min(F.max, (F.min + (F.max - F.min) * k) * mass), a = aimFling(e, dx, dy, way);
+    dx = Math.cos(a); dy = Math.sin(a);
+    shove(dx, dy, way, F.tau); p.fling = true;
+    p.stunT = p.rootT = 0; p.flingT = p.flingMax = F.hold[0] + (F.hold[1] - F.hold[0]) * k; p.touchT = p.flingT + F.touch;
+    p.effT = p.flingT + I.immune; p.inv = Math.max(p.inv, 0.7); p.vx = p.vy = 0;
+    p.softT = p.softMax = F.soft; p.spinTo = (dx < 0 ? -1 : 1) * TAU; p.flash = 0.3;
+    feel(2, cx + nx * (l + deep - r), cy + ny * (l + deep - r), dx, dy);
+  }
+
+  /* Ein Schritt: Zeiten laufen ab, der Stoß verschiebt Schiff und Zielpunkt gemeinsam (kein Zurückfedern). Ein Stoß endet am
+     Rand und an Gelände, ein geschleudertes Schiff prallt ab. Liefert true, solange das Schiff keine Steuerung annimmt. */
+  function impactStep(dt) {
+    const p = G.S.p, held = p.stunT > 0 || p.rootT > 0 || p.flingT > 0;
+    for (const k of TIMES) if (p[k] > 0) p[k] -= dt;
+    if (!held && p.softT > 0) p.softT -= dt;
+    p.rot = p.flingT > 0 && !reduced() ? p.spinTo * (1 - (p.flingT / p.flingMax) * (p.flingT / p.flingMax)) : 0;   // eine Drehung, läuft weich aus
+    if (p.kvx || p.kvy) {
+      const x = p.x, y = p.y, o = { x: x, y: y, kvx: p.kvx, kvy: p.kvy }, n = fly(o, dt, p.kt, p.fling ? I.fling.back : 0);
+      p.x = o.x; p.y = o.y; p.kvx = o.kvx; p.kvy = o.kvy;
+      p.tx = Math.max(14, Math.min(W - 14, p.tx + p.x - x)); p.ty = Math.max(50, Math.min(V.H - V.bot, p.ty + p.y - y));
+      if (n && p.fling) FX.impact(p.x, p.y, Math.sign(p.kvx), Math.sign(p.kvy), 0);
+      if (p.kvx * p.kvx + p.kvy * p.kvy < 100) p.kvx = p.kvy = 0;
     }
     return held;
   }
+  const TIMES = ['effT', 'stunT', 'rootT', 'flingT', 'touchT', 'joltT'];
+  /* Anteil der Wendigkeit, mit dem das Schiff nach einem schweren Stoß der Steuerung folgt: wächst bis 1 */
+  function grip() { const p = G.S.p; return p.softT > 0 ? 1 - 0.8 * p.softT / p.softMax : 1; }
 
   /* Zeichen am Schiff: Betäubung = umlaufende Blitze, Festhalten = Klammern; der Bogen darum zeigt die Restzeit. */
   function drawImpact(c, t) {
@@ -87,5 +181,5 @@
     c.globalAlpha = 1;
   }
 
-  Object.assign(sys, { impact: impact, impactStep: impactStep, drawImpact: drawImpact });
+  Object.assign(sys, { impact: impact, impactStep: impactStep, drawImpact: drawImpact, bodyHit: bodyHit, grip: grip, shakeK: shakeK, calm: reduced });
 })();

@@ -1,4 +1,4 @@
-# Starfall Protocol – kleiner lokaler Webserver ohne Zusatzsoftware.
+# Kleiner lokaler Webserver ohne Zusatzsoftware.
 # Start:  powershell -ExecutionPolicy Bypass -File serve.ps1 [-Port 8080]
 # Beenden: Strg+C
 param([int]$Port = 8080)
@@ -11,7 +11,7 @@ $types = @{ '.html' = 'text/html; charset=utf-8'; '.css' = 'text/css; charset=ut
 $listener = New-Object System.Net.HttpListener
 $listener.Prefixes.Add("http://localhost:$Port/")
 $listener.Start()
-Write-Host "Starfall Protocol läuft auf http://localhost:$Port/  (Strg+C beendet)"
+Write-Host "Das Spiel läuft auf http://localhost:$Port/  (Strg+C beendet)"
 
 try {
   while ($listener.IsListening) {

@@ -9,18 +9,18 @@
   const rand = SP.util.rand;   // Zufall der Simulation (SP.rng)
 
   /* Schaden ohne weißes Aufblitzen (Brand, Strahl): sonst wäre der Gegner dauerhaft weiß. */
-  function dot(e, d) { const f = e.flash; damage(e, d, false); e.flash = f; }
+  function dot(e, d) { damage(e, d, false, true); }
   /* ---------- Schaden ---------- */
   function flushDmg(e) {
     if (e.acc >= 0.5) FX.text(e.x + rand(-8, 8), e.y - e.r - 2, String(Math.round(e.acc)), e.accCrit ? '#ffe14d' : '#ffffff', e.accCrit ? 2 : false);   // 2 = Krit: groß, mit Kontur, springt auf
     e.acc = 0; e.accCrit = false; e.accT = 0.22;
   }
-  function damage(e, d, crit) {
+  function damage(e, d, crit, still) {
     const S = G.S;
     if (e.dead) return;
     if (e.block) { e.blockT = S.t + 0.15; return; }   // Schild zu (Bollwerk, Matriarchin): kein Schaden
     if (e.ward > S.t) d *= e.wardTake;   // vom Hüter geschützt
-    e.hp -= d; e.flash = 0.07; e.acc += d; if (crit) e.accCrit = true;
+    e.hp -= d; e.acc += d; if (!still) FX.mark(e, d, S.t); if (crit) e.accCrit = true;
     if (e.hp <= 0) kill(e);
   }
   /* Credits fallen als Münzen und Kristalle (Regeln und Werte: SP.COINS). total = Wert des Abschusses, base = Grundwert
@@ -203,7 +203,7 @@
     const p = S.p;
     if (S.test || p.dead || p.inv > 0 || p.skill === 'schild' || p.skill === 'phase' || S.over) return;
     d = Math.min(d, SP.IMPACT.cap * (S.st.hull + S.maxShield));   // nie tödlich aus voller Gesundheit
-    p.sDelay = S.st.sDelay; p.inv = p.hitT = 0.35; p.flash = 0.25; S.shake = Math.max(S.shake, 7); FX.stop(0.06);
+    p.sDelay = S.st.sDelay; p.inv = p.hitT = 0.35; p.flash = 0.25; S.shake = Math.max(S.shake, 7); FX.stop(0.03);
     SP.audio.play(p.shield >= d ? 'shieldHit' : 'hullHit');
     if (p.shield > 0) { const a = Math.min(p.shield, d); p.shield -= a; d -= a; }
     p.hull -= d;
@@ -234,6 +234,8 @@
   function steerShot(b, dt) {
     const S = G.S;
     const sp = Math.sqrt(b.vx * b.vx + b.vy * b.vy) || 1;
+    let nah = 1;   // Anflug: 1 = weit weg, 0 = am Ziel
+    if (b.wave && b.homing) { b.x -= b.ox || 0; b.y -= b.oy || 0; }   // gelenkt wird die Mittellinie, die Welle liegt darüber
     if (b.homing) {
       let best = null, bd = 1e9;
       for (const e of S.enemies) {
@@ -248,9 +250,14 @@
         while (da < -Math.PI) da += TAU;
         const a = cur + Math.max(-b.homing * dt, Math.min(b.homing * dt, da));
         b.vx = Math.cos(a) * sp; b.vy = Math.sin(a) * sp;
+        nah = Math.max(0, Math.min(1, (Math.sqrt(bd) - best.r) / Math.max(110, sp * 0.24)));
       }
     }
-    if (b.wave) {   // seitlicher Versatz als Differenz zweier Sinuswerte, damit die Grundrichtung erhalten bleibt
+    if (b.wave && b.homing) {   // großer Ausschlag, der kurz vor dem Ziel zusammenläuft
+      b.amp = b.amp === undefined || nah < b.amp ? nah : b.amp + (nah - b.amp) * Math.min(1, 8 * dt);
+      const d = Math.sin(11 * (b.age + dt)) * b.wave * SP.TRAITS.base.welle.such * b.amp;
+      b.ox = -b.vy / sp * d; b.oy = b.vx / sp * d; b.x += b.ox; b.y += b.oy;
+    } else if (b.wave) {   // seitlicher Versatz als Differenz zweier Sinuswerte, damit die Grundrichtung erhalten bleibt
       const f = 11, d = (Math.sin(f * (b.age + dt)) - Math.sin(f * b.age)) * b.wave;
       b.x += -b.vy / sp * d; b.y += b.vx / sp * d;
     }
@@ -287,7 +294,7 @@
   /* Spur eines Railgun-Schusses: bleibt am Ort stehen, reine Darstellung ohne Wirkung. S.rails: { x, y, a, len, t0, life, foe, … } */
   function railTrail(x, y, a, len, w, n, foe, i) {
     const S = G.S, Q = SP.RAIL, R = (S.rails || []).filter(function (r) { return S.t < r.t0 + r.life; });
-    R.push({ x: x, y: y, a: a, len: len, t0: S.t, life: foe ? Q.foe : Q.trail, foe: foe, half: Math.min(7, 2 * w.width) * (foe ? K.foeShot : K.shot), n: n, color: w.rb ? 'hsl(' + (i * 47 + 200) % 360 + ',100%,74%)' : w.color, c2: w.c2, ph: (S.t * 7 + i) % 10 });
+    R.push({ x: x, y: y, a: a, len: len, t0: S.t, life: foe ? Q.foe : Q.trail, foe: foe, half: Math.min(7, 2 * w.width) * (foe ? K.foeShot : K.shot), n: n, color: w.rb ? 'hsl(' + (i * 47 + 200) % 360 + ',100%,74%)' : w.color, c2: w.c2, c3: w.c3, tg: w.tg, ph: (S.t * 7 + i) % 10 });
     for (let k = 0; k < R.length - Q.max; k++) R[k].life = Math.min(R[k].life, S.t - R[k].t0 + Q.fade);
     if (R.length > Q.max * 2) R.splice(0, R.length - Q.max * 2);
     S.rails = R;
@@ -447,7 +454,7 @@
   function useSkill() {
     const S = G.S;
     const p = S.p;
-    if (!S.ship.skill || p.cd > 0 || p.dead || S.over || p.stunT > 0) return;
+    if (!S.ship.skill || p.cd > 0 || p.dead || S.over || p.stunT > 0 || p.flingT > 0) return;
     p.cd = p.cdMax;
     const id = S.ship.skill.id, col = S.ship.color;
     SP.audio.play('skill', { id: id });
@@ -455,7 +462,7 @@
       for (let i = 0; i < 32; i++) {
         const a = i / 32 * TAU;
         S.pb.push({ x: p.x, y: p.y, vx: Math.cos(a) * 520, vy: Math.sin(a) * 520, form: 'bullet', dmg: 10 * S.st.dmg * 4 + 20,
-          r: 4 * K.shot, z: K.shot, pierce: 999, hit: null, life: 2, max: 2, burn: 0, explode: 0, color: col, nocrit: true });
+          r: 4 * K.shot, z: K.shot, pierce: 999, hit: null, life: 2, max: 2, burn: 0, explode: 0, color: SP.shotColor(col), nocrit: true });
       }
       clearBullets(p.x, p.y, 150); FX.ring(p.x, p.y, 150, col, 0.5); S.shake = 6;
     } else if (id === 'schild') {
@@ -522,22 +529,22 @@
          Wendigkeit (st.agility: Attribut und Manöverdüse) teilt alle Zeiten – auch die Vorhaltezeit beim Ziehen, das
          Verhältnis von Bremsen zu Vorhalten bleibt also gleich. Die Geschwindigkeit nähert sich dem Sollwert höchstens
          ganz an (k ≤ 1) und der Sollwert reicht je Bild nie über den Zielpunkt hinaus: das Schiff wird nie zurückgezogen. */
-      let wx, wy, tau;
+      let wx, wy, tau; const agil = st.agility * sys.grip();   // nach einem schweren Stoß greift die Steuerung erst weich wieder
       if (held) { wx = 0; wy = 0; tau = 0.05; p.tx = p.x; p.ty = p.y; }
       else if (kx || ky) {
         const l = Math.sqrt(kx * kx + ky * ky);
-        wx = kx / l * vmax * 1.4; wy = ky / l * vmax * 1.4; tau = 0.10 / st.agility;
+        wx = kx / l * vmax * 1.4; wy = ky / l * vmax * 1.4; tau = 0.10 / agil;
         p.keyMode = true;
       } else if (p.keyMode) {
-        wx = 0; wy = 0; tau = 0.13 / st.agility;
+        wx = 0; wy = 0; tau = 0.13 / agil;
       } else {
         const dx = p.tx - p.x, dy = p.ty - p.y;
-        const lead = Math.max(dt, 0.10 / st.agility);
+        const lead = Math.max(dt, 0.10 / agil);
         wx = dx / lead; wy = dy / lead;
         const wl = Math.sqrt(wx * wx + wy * wy), cap = vmax * 3;
         if (wl > cap) { wx *= cap / wl; wy *= cap / wl; }
         const braking = wx * wx + wy * wy < p.vx * p.vx + p.vy * p.vy;
-        tau = (braking ? 0.03 : 0.08) / st.agility;
+        tau = (braking ? 0.03 : 0.08) / agil;
       }
       const k = Math.min(1, dt / tau);
       p.vx += (wx - p.vx) * k; p.vy += (wy - p.vy) * k;
@@ -561,7 +568,7 @@
           S.wingT = 0.45;
           SP.audio.play('wing');
           for (const w of S.wings) S.pb.push({ x: w.x, y: w.y - 8 * K.ship, vx: 0, vy: -560, form: 'bullet', dmg: 6 * st.dmg, r: 2.5 * K.shot, z: K.shot,
-            pierce: 0, hit: null, life: 3, max: 3, burn: 0, explode: 0, color: S.ship.color });
+            pierce: 0, hit: null, life: 3, max: 3, burn: 0, explode: 0, color: SP.shotColor(S.ship.color) });
         }
       }
 
@@ -569,7 +576,7 @@
       S.beams.length = 0;
       p.heat = Math.max(0, p.heat - st.cool * (S.kuehl || 1) * dt);   // kuehl: Hitze oder Kälte des Umfelds (umfeld.js)
       if (p.overheat && p.heat <= SP.HEAT_RESUME) p.overheat = false;
-      if (!S.over && !p.overheat && !(p.stunT > 0)) {   // betäubt: die Waffen schweigen
+      if (!S.over && !p.overheat && !(p.stunT > 0) && !(p.flingT > 0)) {   // betäubt oder geschleudert: die Waffen schweigen
         const over = p.skill === 'overcharge', boost = phase ? 1.5 : over ? 1.3 : 1;
         for (const w of S.weapons) {
           if (w.charge) { chargeStep(dt, boost, w, over); continue; }   // aufladende Waffen: laden immer, feuern auf Knopfdruck

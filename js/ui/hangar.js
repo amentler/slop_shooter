@@ -24,7 +24,7 @@
     const a = SP.SHIPS[id], b = SP.SHIPS[cur];
     return ROWS.map(function (r) {
       const v = r[1](a), w = r[1](b), k = Math.min(100, v / r[3] * 100), m = Math.min(100, w / r[3] * 100), diff = v - w, up = diff > 1e-9, down = diff < -1e-9;
-      return '<div class="hg-stat"><span class="n">' + r[0] + '</span><b>' + String(+v.toFixed(r[2])).replace('.', ',') + '</b>' +
+      return '<div class="hg-stat"><span class="n">' + ({ 'Hülle': UI.zeichen.svg('hull'), 'Schild': UI.zeichen.svg('shield') }[r[0]] || '') + r[0] + '</span><b>' + String(+v.toFixed(r[2])).replace('.', ',') + '</b>' +
         '<span class="d ' + (up ? 'up' : down ? 'down' : '') + '">' + (id === cur ? '' : up || down ? (up ? '+' : '−') + String(+Math.abs(diff).toFixed(r[2])).replace('.', ',') : '=') + '</span>' +
         '<span class="bar"><i style="width:' + k.toFixed(1) + '%"></i>' + (id === cur ? '' : '<u style="left:' + m.toFixed(1) + '%"></u>') + '</span></div>';
     }).join('');

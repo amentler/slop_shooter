@@ -165,38 +165,64 @@
     c.restore();
   };
 
-  /* ====================== ARACHNE – kleiner gestreifter Leib auf acht langen, dünnen Beinen ====================== */
+  /* ====================== ARACHNE – Webspinne: gestreifter Hinterleib, schmale Taille, Kopfbrust mit Augen und Kieferklauen,
+     vier Beine je Seite, spiegelgleich an der Kopfbrust, mit hochgezogenen Knien ====================== */
   const AR = col('arachne');
-  art.part('ara-leib', 34, 44, function (c) {   // Hinterleib, Ansatz unten
-    const p = mir([0, 26, 9, 24, 21, 14, 28, -4, 22, -24, 9, -36, 0, -40]);
-    c.save(); body(c, p, AR, [[[0, 26, 9, 24, 21, 14, 28, -4, 0, -4], 0.3], [[0, -4, 28, -4, 22, -24, 9, -36, 0, -40], 0.16]], null, { lw: 2.1 }); path(c, p); c.clip();
-    for (let i = 0; i < 4; i++) { const y = -30 + i * 14; c.fillStyle = tone(AR, 0.62 - i * 0.03); path(c, [-32, y - 8, 0, y, 32, y - 8, 32, y - 2, 0, y + 6.5, -32, y - 2]); c.fill(); }   // Wespenstreifen
+  art.part('ara-leib', 32, 36, function (c) {   // Hinterleib, Ansatz unten (0, 25)
+    const p = mir([0, 25, 7, 24, 18, 17, 26, 4, 27, -8, 20, -23, 9, -32, 0, -34]);
+    c.save(); body(c, p, AR, [[[0, 25, 7, 24, 18, 17, 26, 4, 0, 0], 0.32], [[0, 0, 26, 4, 27, -8, 20, -23, 9, -32, 0, -34], 0.15]], null, { lw: 2.1 }); path(c, p); c.clip();
+    for (let i = 0; i < 4; i++) { const y = -24 + i * 13; c.fillStyle = tone(AR, 0.66 - i * 0.04); path(c, [-32, y - 8, 0, y, 32, y - 8, 32, y - 2, 0, y + 6, -32, y - 2]); c.fill(); }   // Wespenstreifen
     c.restore(); path(c, p); c.strokeStyle = mix(AR, '#ffffff', 0.2); c.lineWidth = 2; c.stroke();
-    c.fillStyle = '#ff3d5a'; path(c, [0, -8, 6, -18, -6, -18]); c.fill(); path(c, [0, -8, 6, 2, -6, 2]); c.fill();   // Stundenglas
+    c.fillStyle = '#ff3d5a'; path(c, [0, -5, 6, -15, -6, -15]); c.fill(); path(c, [0, -5, 6, 5, -6, 5]); c.fill();   // Stundenglas
   });
-  art.part('ara-kopf', 22, 26, function (c) {
-    body(c, mir([0, 16, 8, 17, 15, 9, 17, -4, 10, -16, 0, -18]), AR, [[[0, 16, 8, 17, 15, 9, 0, 3], 0.44], [[0, 3, 15, 9, 17, -4, 10, -16, 0, -18], 0.22]], [[0, 3, 15, 9], [0, 3, 10, -16]], { lw: 1.8 });
-    c.fillStyle = '#ff3d5a'; [[3, 9, 2.4], [8.4, 9.5, 1.7], [6, 4, 1.4], [11.4, 4, 1.2]].forEach(function (d) { c.beginPath(); c.arc(d[0], d[1], d[2], 0, TAU); c.arc(-d[0], d[1], d[2], 0, TAU); c.fill(); });
-    c.fillStyle = '#ffffff'; dots(c, '#ffffff', [[2.4, 8.4]], 0.7);
+  art.part('ara-kopf', 22, 22, function (c) {   // Kopfbrust: Schild mit vier Hüften je Seite, Augen vorn (unten)
+    body(c, mir([0, 18, 8, 18, 14, 11, 18, 1, 14, -11, 6, -18, 0, -18]), AR, [[[0, 18, 8, 18, 14, 11, 0, 3], 0.5], [[0, 3, 14, 11, 18, 1, 14, -11], 0.34], [[0, 3, 14, -11, 6, -18, 0, -18], 0.2]], [[0, 3, 14, 11], [0, 3, 14, -11], [0, 3, 0, -18]], { lw: 1.9 });
+    const eye = function (x, y, r) { for (let s = -1; s <= 1; s += 2) { c.fillStyle = '#1a0206'; c.beginPath(); c.arc(s * x, y, r + 1.1, 0, TAU); c.fill(); c.fillStyle = '#ff3d5a'; c.beginPath(); c.arc(s * x, y, r, 0, TAU); c.fill(); c.fillStyle = '#ffffff'; c.beginPath(); c.arc(s * x - r * 0.3, y - r * 0.35, r * 0.38, 0, TAU); c.fill(); } };
+    eye(4.4, 10.5, 3.5); eye(11, 7, 1.9); eye(3, 3.6, 1.4); eye(8, 1.6, 1.3);
   });
-  art.part('ara-zange', 7, 13, function (c) { body(c, [-3, -10, 3, -9, 5, 0, 0, 11, -1, 2], AR, [[[-3, -10, 3, -9, 5, 0, -1, 2], 0.66]], null, { mirror: false, lw: 1.3, base: 0.3 }); });
+  art.part('ara-zange', 9, 15, function (c) {   // rechte Kieferklaue: kräftiges Grundglied, gebogener Giftzahn
+    body(c, [-4, -12, 4, -12, 6.5, -4, 4, 2, -3, 1], AR, [[[-4, -12, 4, -12, 6.5, -4, 0, -4], 0.72], [[0, -4, 6.5, -4, 4, 2, -3, 1], 0.45]], null, { mirror: false, lw: 1.5, base: 0.3 });
+    c.fillStyle = '#ffe9ec'; c.strokeStyle = '#ff3d5a'; c.lineWidth = 1; path(c, [4, 1, 3.4, 7, -2.6, 13, 0.2, 6.4, -1.4, 1]); c.fill(); c.stroke();
+  });
+  /* Beinglieder sind einzelne Linien: erst breit die helle Kante, darauf schmaler der dunkle Körper. Das ist billiger als Bilder oder ein gemeinsamer Pfad. */
+  function glied(c, g, w, col) { c.strokeStyle = col; c.lineWidth = w * g[4]; c.beginPath(); c.moveTo(g[0], g[1]); c.lineTo(g[2], g[3]); c.stroke(); }
+  const KANTE = tone(AR, 0.85), KERN = tone(AR, 0.2);
+  const KH = [44, 40, 38, 40], KX = [13, 9, 9, 10];   // Kniehöhe über dem Boden und Abstand nach außen, je Beinpaar von vorn
   B.arachne = function (c, e, t, fl) {
-    const LG = e.legs || [], q = e.arms && e.aimK ? e.aimK : 0;
-    c.lineCap = 'round'; c.lineJoin = 'round';
-    LG.forEach(function (l) {   // zweigliedrige Beine: Hüfte – hohes Knie – Fuß; Fußpunkte bleiben stehen, bis der Leib zu weit weg ist
-      const X = (l.fx - e.x) / (e.z || 1), Y = (l.fy - e.y) / (e.z || 1), hx = l.hx, hy = l.hy, fx = l.dead ? hx + (X - hx) * 0.3 : X, fy = l.dead ? hy + (Y - hy) * 0.3 : Y - 10 * (l.up || 0);
-      const dx = fx - hx, dy = fy - hy, d = Math.sqrt(dx * dx + dy * dy) || 1, b = Math.max(8, 62 - d * 0.32) * l.s, kx = hx + dx * 0.48 + dy / d * b * (l.top ? 1 : -1), ky = hy + dy * 0.48 - dx / d * b * (l.top ? 1 : -1);
-      const leg = function () { c.beginPath(); c.moveTo(hx, hy); if (l.dead) c.lineTo(fx, fy); else { c.lineTo(kx, ky); c.lineTo(fx, fy); } c.stroke(); };
-      c.strokeStyle = fl > 0 ? '#ffffff' : '#2a2208'; c.lineWidth = 5; leg(); c.strokeStyle = tone(AR, 0.5); c.lineWidth = 1.5; leg();
-      if (l.dead) { glow(c, fx, fy, 5, '#ff8a3d', 0.6 + 0.3 * Math.sin(t * 12 + hx)); return; }
-      c.fillStyle = AR; c.beginPath(); c.arc(kx, ky, 3, 0, TAU); c.fill(); c.fillStyle = '#ffffff'; c.beginPath(); c.arc(fx, fy, 1.8, 0, TAU); c.fill();
+    const LG = e.legs || [], q = e.arms && e.aimK ? e.aimK : 0, Z = e.z || 1, heb = e.heb || 0, up = [], low = [], tips = [];
+    [3, 2, 1, 0].forEach(function (k) {
+      for (const l of LG) {
+        if (l.k !== k) continue;
+        /* Der Leib hängt zwischen den Knien: Das Knie liegt über der Mitte von Hüfte und Fuß; weit gestreckte Beine senken es. */
+        let fx = (l.fx - e.x) / Z, fy = (l.fy - e.y) / Z - 13 * (l.up || 0);
+        const hx = l.hx, hy = l.hy, far = Math.sqrt((fx - l.rx) * (fx - l.rx) + (fy - l.ry) * (fy - l.ry)); const lift = KH[k] - Math.min(16, far * 0.25);
+        let kx = hx + (fx - hx) * 0.45 + l.s * KX[k], ky = hy + (fy - hy) * 0.45 - lift, z = 1;
+        if (k === 0 && heb > 0) {   // Drohgebärde: Vorderbeine heben sich, Krallen nach oben
+          kx += (l.s * 38 - kx) * heb; ky += (44 - ky) * heb; fx += (l.s * 64 - fx) * heb; fy += (3 + 3 * Math.sin(t * 9) - fy) * heb; z += 0.25 * heb;
+        }
+        if (l.dead) { up.push([hx, hy, hx + (kx - hx) * 0.5, hy + (ky - hy) * 0.5, z, l.s, true]); continue; }   // Stumpf: halber Oberschenkel an der Hüfte
+        up.push([hx, hy, kx, ky, z, l.s]); low.push([kx, ky, kx + (fx - kx) * 0.82, ky + (fy - ky) * 0.82, z, l.s]);
+        if (k === 0 && heb > 0.3) tips.push(fx, fy);
+      }
     });
-    art.put(c, 'ara-leib', 0, -24, 0.06 * Math.sin(e.t * 3), 1, 1, fl);
-    if (e.spin > 0) glow(c, 0, -62, 5 + 9 * e.spin, '#ffffff', 0.9);
-    if (e.phase > 1) crack(c, [-16, -46, -6, -36, -14, -24, -4, -14], t); if (e.phase > 2) { wound(c, 11, -34, 10, t); crack(c, [22, -18, 12, -12, 14, 0], t); }
-    const z = 0.25 + 0.35 * q; art.put(c, 'ara-zange', 7, 27, z - 0.3, 1, 1, fl); art.put(c, 'ara-zange', -7, 27, 0.3 - z, -1, 1, fl);
-    art.put(c, 'ara-kopf', 0, 10, 0, 1, 1, fl);
-    if (q > 0) glow(c, 0, 30, 4 + 12 * q, q > 0.85 ? '#ffffff' : e.arms[0].w.color, 0.95);
+    c.lineCap = 'butt'; c.lineJoin = 'round'; const dark = fl > 0.3 ? mix(KERN, '#ffffff', fl) : KERN;
+    for (const g of up) { glied(c, g, 8.6, KANTE); glied(c, g, 5.6, dark); }
+    for (const g of low) {
+      glied(c, g, 6, KANTE); glied(c, g, 3, dark); const x = g[2], y = g[3], dx = (x - g[0]) * 0.22, dy = (y - g[1]) * 0.22;
+      c.strokeStyle = '#fff6c8'; c.lineWidth = 2.4; c.beginPath(); c.moveTo(x, y); c.lineTo(x + dx, y + dy); c.stroke();   // Kralle
+      c.fillStyle = AR; c.beginPath(); c.arc(g[0], g[1], 4.6 * g[4], 0, TAU); c.fill();   // Knie
+    }
+    for (const g of up) if (g[6]) glow(c, g[2], g[3], 6, '#ff8a3d', 0.65 + 0.3 * Math.sin(t * 12 + g[0]));
+    for (let i = 0; i < tips.length; i += 2) glow(c, tips[i], tips[i + 1], 6 * heb, q > 0 ? e.arms[0].w.color : '#ffffff', 0.7 * heb);
+    c.globalCompositeOperation = 'source-over';
+    const wag = 0.05 * Math.sin(e.t * 2.4);
+    c.fillStyle = tone(AR, 0.5); c.strokeStyle = mix(AR, '#ffffff', 0.2); c.lineWidth = 1.6; path(c, [-4, -11, 4, -11, 3, -3, -3, -3]); c.fill(); c.stroke();   // Taille
+    art.put(c, 'ara-leib', 0, -33, wag, 1, 1, fl);
+    if (e.spin > 0) glow(c, 0, -67, 5 + 9 * e.spin, '#ffffff', 0.9);
+    if (e.phase > 1) crack(c, [-16, -50, -6, -42, -14, -30, -4, -20], t); if (e.phase > 2) { wound(c, 11, -40, 10, t); crack(c, [22, -26, 12, -20, 13, -13], t); }
+    const z = 0.12 + 0.4 * Math.max(q, 0.6 * heb); art.put(c, 'ara-zange', 7, 35, -z, 1, 1, fl); art.put(c, 'ara-zange', -7, 35, z, -1, 1, fl);
+    art.put(c, 'ara-kopf', 0, 13, 0, 1, 1, fl);
+    if (q > 0) glow(c, 0, 36, 4 + 11 * q, q > 0.85 ? '#ffffff' : e.arms[0].w.color, 0.95);
   };
 
   /* ====================== MATRIARCHIN – organischer Blütenkelch aus Panzerblättern, darin Drohnennester ====================== */

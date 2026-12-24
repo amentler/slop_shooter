@@ -28,8 +28,8 @@ if ($merken) { $out = Join-Path $out $merken }
 New-Item -ItemType Directory -Force $out | Out-Null
 $fileBase = "file:///" + ($root -replace '\\', '/') + "/index.html"
 $utf8 = New-Object Text.UTF8Encoding($false)
-# Titel der Seite ohne Entwicklerparameter = Spielname aus index.html
-$spielname = [regex]::Match([IO.File]::ReadAllText((Join-Path $root "index.html"), $utf8), '(?s)<title>(.*?)</title>').Groups[1].Value
+# Titel der Seite ohne Entwicklerparameter = Spielname aus js\data\meta.js
+$spielname = [regex]::Match([IO.File]::ReadAllText((Join-Path $root "js\data\meta.js"), $utf8), "\bname: '([^']+)'").Groups[1].Value
 
 # Prüfungen: Name, Adresse hinter der Basis, Fenster, Erwartung (selftest | win | laeuft | audio | ansicht), Basis (leer = Vorgabe)
 $aegis = "ship=aegis&mods=supernova,photonenfaecher,napalm,kugelhagel,breit"

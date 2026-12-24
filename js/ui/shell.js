@@ -61,6 +61,7 @@
 
   UI.show = function (v) {
     view = v;
+    if (UI.verkauf) UI.verkauf.leeren();   // der Korb gilt nur, solange der Verkauf offen ist
     if (UI.fit) UI.fit.close();   // Ergebnisblatt der Werkstatt: das Gebaute liegt längst im Lager
     if (v === 'menu') { screen('menu'); return; }
     screen('panel');
@@ -119,7 +120,7 @@
     if ($('testpanel').classList.contains('open')) return;
     o.className = 'on';
     o.innerHTML = '<div class="box"><h2>Pause</h2>' + btn('resume', '', 'Weiter', 'pri') + btn('options', '', ZAHNRAD + 'Optionen') + btn('retry', '', st ? 'Etappe neu starten' : 'Neustart') + btn('quit', '', lastIdx === 'test' ? 'Testgelände verlassen' : SP.runLive() === lastIdx ? 'Zur Zwischenstation' : 'Mission abbrechen') +
-      '<p class="dim">Steuerung: Ziehen oder WASD/Pfeiltasten · Skill: Schaltfläche oder Leertaste · Waffen schalten: 1–6 · Pause: P/Esc</p></div>';
+      UI.zeichen.legende() + '<p class="dim">Steuerung: Ziehen oder WASD/Pfeiltasten · Skill: Schaltfläche oder Leertaste · Waffen schalten: 1–6 · Pause: P/Esc</p></div>';
   };
   UI.onMissionEnd = function (r) {
     const o = $('overlay'), more = r.win && r.idx + 1 < SP.LEVELS.length, st = SP.runStage(r.idx);
