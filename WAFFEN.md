@@ -27,6 +27,8 @@ nicht als Aussehen.
 
 Bis der Bauplan (Abschnitt 1) kommt, gilt `js/model/catalog.js`:
 
+- Signaturwaffen (`einzel: true` in weapons.js) sind von Hand gebaut, `from` darf beliebig lang sein. Es gibt sie nur fertig: kein Rezept, keine Fusion, kein
+  Zerlegen, nicht unter den Zutaten der Werkbank. Zwei gleiche werden wie üblich eine Stufe höher.
 - Höchstens vier Basiswaffen. Kennung = die Basiswaffen in der Folge von `SP.BASE_ORDER`; Hand-Fusionen haben Eigennamen. Jeder Weg zu
   denselben Zutaten ergibt dieselbe Waffe, Zerlegen nennt den billigsten Weg.
 - Rohstoffe, Träger und Formgeber: `CRAFTING.md`, Abschnitt 0.

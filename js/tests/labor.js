@@ -55,7 +55,7 @@
     /* Kein Schlupfloch: jede Fusion, mit und ohne eigene Zutaten, auf drei Stufen */
     let gewinn = '', zahl = 0;
     s.completed = {}; SP.LEVELS.forEach(function (m) { s.completed[m.id] = 1; }); s.credits = 1e7;
-    Object.keys(M).filter(function (id) { return M[id].from; }).forEach(function (id, i) {
+    Object.keys(M).filter(function (id) { return M[id].from && !M[id].einzel; }).forEach(function (id, i) {
       const r = SP.fusionRoutes(id)[0];
       s.inv = { 'blase:1': 5 }; if (i % 3) s.inv[r[0] + ':1'] = 1; if (i % 3 > 1) s.inv[r[1] + ':2'] = 2;
       [1, 2, 3].forEach(function (l) {
