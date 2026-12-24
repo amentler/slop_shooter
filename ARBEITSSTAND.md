@@ -9,7 +9,7 @@ Für alle, die gleichzeitig an diesem Repo arbeiten. Wer etwas beginnt oder absc
 | **Laptop A:** Geschosstempo der Gegner in Mission 1 bis 10 (+ 5 / + 10 / + 15 %), Lenkgeschosse wendiger, Wächterleben, Druck, Schildladung und Schaden samt `SP.IMPACT.cap` für Mission 7 bis 10 | `js/game/enemy-weapons.js`, `tools/balance/bal.js`, `BALANCE.md`; nur einzelne Zahlen in `js/data/balance.js`, `levels-more.js`, `levels-end.js` |
 | **Laptop A:** Sold und Meilensteine des Endlosmodus an die neuen Münzen anpassen (nach eurem Paket 3) | `js/data/endlos.js`, `js/model/endlos.js`, `js/tests/endlos*.js` |
 | **Laptop A:** Neue Grundwaffe „Gummigeschoss" (prallt von Gegnern und Rand ab) samt Kombinationen, Wunsch des Auftraggebers | `js/data/weapons.js`, `js/model/catalog.js`, `js/model/traits.js`, `js/data/traits.js`, `js/game/combat.js` (Flug der eigenen Geschosse); in `js/gfx/shots.js` nur eine neue Geschossform |
-| **Laptop B:** Erebos (Mission 6) mit Schild | `js/game/bosses.js`, Bossdaten in `js/data/world.js` |
+| **Laptop B:** Erebos (Mission 6) mit Schild, fertig auf dem Zweig `erebos-schild` | `js/game/bosses.js`, Bossdaten in `js/data/world.js` |
 | **Laptop B:** Mehr Gegner, Einflüge von der Seite ab Mission 1 und von hinten ab Mission 2 (`MECHANIKEN.md` 3.4, vom Auftraggeber freigegeben) | Wellen in `js/data/levels.js`, `levels-more.js`, `levels-end.js`; `js/game/druck.js`, `js/game/umfeld-end.js` |
 | **Laptop B:** Tempo der Schiffe (Grundtempo der kleinen Schiffe, abflachender Ausbau), Goliath gefährlicher | `js/data/ships.js`, `js/data/balance.js`, `js/model/stats.js`, `js/game/bosses.js` |
 | **Laptop B:** Ausführlicher Flugbericht zum Kopieren für die Szenarien | `js/model/szenarien.js`, `js/game/bericht.js`, `js/model/bericht.js` |
