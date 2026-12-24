@@ -18,7 +18,7 @@
   function damage(e, d, crit, still) {
     const S = G.S;
     if (e.dead || e.zu) return;   // zu: Randgeschütz noch in der Wand
-    if (e.block && !(d = sys.blockNimmt(e, d))) return;   // Schild zu (Bollwerk, Matriarchin): nur Durchdringendes (schild.js)
+    if (e.block && !(d = sys.blockNimmt(e, d))) { if (S.ber) sys.mAbprall(); return; }   // Schild zu (Bollwerk, Matriarchin): nur Durchdringendes (schild.js)
     if (e.ward > S.t) d *= e.wardTake;   // vom Hüter geschützt
     if ((e.boss || e.guard) && e.def.zeit) {   // Panzerung gegen sehr hohen Schaden (SP.BOSS_PANZER)
       const Z = SP.BOSS_PANZER, r = e.maxhp / e.def.zeit; e.last = Math.max(0, (e.last || 0) - r * (S.t - (e.lastT || 0))); e.lastT = S.t;
@@ -26,6 +26,7 @@
     }
     if (e.wund && S.t < e.wund.bis) d *= e.wund.x;   // angeschlagen, z. B. nach dem Bruch des Schilds
     if (e.schMax && !(d = sys.schildNimmt(e, d))) return;
+    if (S.ber) sys.mSchaden(e, d);
     e.hp -= d; e.acc += d; if (!still) FX.mark(e, d, S.t); if (crit) e.accCrit = true;
     if (e.hp <= 0) kill(e);
   }
@@ -55,7 +56,7 @@
     const q = SP.COINS.round, base = (e.brood ? Math.min(SP.COINS.brood, e.def.credits) : e.def.credits) * (e.elite ? SP.ARMS.elite.credits : 1);
     const c = S.test ? 0 : e.boss ? base : Math.max(q, Math.round(base * S.L.creditMul / q) * q);   // Boss: fester Betrag ohne Missionsfaktor; jeder andere Abschuss mindestens eine kleine Münze (im Testgelände nichts)
     const thin = !S.test && !e.boss && !e.elite && !e.brood && base < SP.COINS.thinMax && ++S.thin % SP.COINS.thin === 0;   // jeder thin-te kleine Abschuss: nur ein Kleinstbetrag
-    dropCoins(e.x, e.y, thin ? q : c, thin ? 1 : base, e.boss); if (!e.def.rand) S.kills++;
+    dropCoins(e.x, e.y, thin ? q : c, thin ? 1 : base, e.boss); if (!e.def.rand) S.kills++; if (S.ber) sys.mTot(e);
 
     const armed = sys.armLoot(e);   // Waffenträger: genau seine Waffe (js/game/enemy-weapons.js)
     if (e.loot) S.pickups.push({ type: e.loot.type, x: Math.max(20, Math.min(W - 20, e.x)), y: Math.max(20, e.y), t: 0 });   // Beute der Elster
@@ -309,7 +310,7 @@
         const h = sys.ray(e, ox, oy, dx, dy, 3 * w.width + slack(e));   // trifft so breit wie vor der Verkleinerung
         if (h && h.d - h.r <= len) { h.e = e; hits.push(h); }
       }
-      hits.sort(function (u, v) { return u.d - v.d; });
+      hits.sort(function (u, v) { return u.d - v.d; }); if (S.ber) sys.mSchuss(w, 1, hits.length ? 1 : 0);
       hits.forEach(function (h, j) {
         const e = h.e, x = ox + dx * (h.d - h.r * 0.5), y = oy + dy * (h.d - h.r * 0.5);
         damage(e, d, false);
@@ -340,6 +341,7 @@
     if (w.charge) { w.flashT = 0.22; w.flashA = a0; S.shake = Math.max(S.shake, 3); }
     SP.audio.shot(w);
     FX.muzzle(w, mx, my, a0, S.t);   // a0 = tatsächlicher Schusswinkel (Platzrichtung, Scharfschützengewehr, Co-Pilot)
+    if (S.ber) sys.mSchuss(w, n);
     const flame = w.form === 'flame', reihe = flame ? ((w.reihe = !w.reihe) ? 0.25 : 0.75) : 0;
     for (let i = 0; i < n; i++) {
       const a = a0 + (flame ? ((i + reihe) / n - 0.5) * w.arc * (w.count > 1 ? 1.4 : 1) : n > 1 ? (i / (n - 1) - 0.5) * w.arc : 0) + rand(-w.jitter, w.jitter) * (flame ? 0.4 : 1);
@@ -376,7 +378,7 @@
     w.burstT = w.burst; SP.audio.shot(w);
     if (w.after) {   // höchste Ausbaustufe: Explosionen laufen den Strahl entlang
       const a = fireAngle(w, mx, my);
-      for (let i = 0; i < w.after * 2; i++) S.blasts.push({ t: S.t + 0.14 * (i + 1), x: mx + Math.cos(a) * (90 + i * 100), y: my + Math.sin(a) * (90 + i * 100), r: 70, dmg: w.dmg * w.afterDmg * 0.3, color: w.color, burn: w.burn });
+      for (let i = 0; i < w.after * 2; i++) S.blasts.push({ t: S.t + 0.14 * (i + 1), x: mx + Math.cos(a) * (90 + i * 100), y: my + Math.sin(a) * (90 + i * 100), r: 70, dmg: w.dmg * w.afterDmg * 0.3, color: w.color, burn: w.burn, w: w });
     }
   }
   function chargeStep(dt, boost, w, over) {
@@ -400,7 +402,7 @@
     const R = Math.max(b.explode || 0, 50);
     if (show) FX.wucht(b.x, b.y, b.tier >= 3 ? R : R * 0.75, b);
     for (let i = 0; i < (b.after || 0) && S.blasts.length < 40; i++)
-      S.blasts.push({ t: S.t + 0.12 * (i + 1), x: b.x + rand(-R, R) * 0.8, y: b.y + rand(-R, R) * 0.8, r: R, dmg: d * b.afterDmg, color: b.color, c3: b.c3, rb: b.rb, burn: b.burn, still: !show });
+      S.blasts.push({ t: S.t + 0.12 * (i + 1), x: b.x + rand(-R, R) * 0.8, y: b.y + rand(-R, R) * 0.8, r: R, dmg: d * b.afterDmg, color: b.color, c3: b.c3, rb: b.rb, burn: b.burn, still: !show, w: b.w });
   }
   function updateBlasts() {
     const S = G.S;
@@ -408,12 +410,14 @@
       const q = S.blasts[i];
       if (S.t < q.t) continue;
       S.blasts.splice(i, 1);
-      if (q.glied) { sys.glied(q); continue; }   // Kettenreaktion ab Stufe 7 (js/game/wild.js)
+      sys.mVon = q.w || null;   // nur für den Flugbericht
+      if (q.glied) { sys.glied(q); sys.mVon = null; continue; }   // Kettenreaktion ab Stufe 7 (js/game/wild.js)
       if (!q.still) { FX.wucht(q.x, q.y, q.r, q); SP.audio.play('boom'); }
       for (const o of S.enemies) {
         if (o.dead || o.y < -o.r) continue;
         if (sys.near(o, q.x, q.y, q.r)) { damage(o, q.dmg, false); if (q.burn && !o.dead) { o.burn = Math.max(o.burn, q.burn); o.burnT = 3; } }
       }
+      sys.mVon = null;
     }
   }
 
@@ -426,7 +430,7 @@
     return true;
   }
   function hitEnemy(b, e) {
-    const S = G.S; sys.woher = b.w; sys.wo = b;
+    const S = G.S; sys.woher = b.w; sys.wo = b; if (S.ber) sys.mTreffer(b);
     let d = b.dmg, crit = false;
     if (b.rueck && e.boss) d *= SP.WILD.boss;
     if (!b.nocrit && SP.rng() < (b.crit === undefined ? S.crit : b.crit)) { d *= 2; crit = true; }
@@ -487,6 +491,7 @@
       FX.beam(bx, oy, dx, dy, len, len < V.H + 200, half * K.shot, w, dt);
       S.beams.push({ a: a, len: len, half: half * K.shot, z: K.shot, x: bx, y: oy, color: w.color, c2: w.c2, c3: w.c3, tg: w.tg, rb: w.rb, n: load });
     }
+    if (S.ber) sys.mStrahl(w, dt, traf);
     sys.woher = null;
     if (w.sw && !traf) w.nach = Math.min(SP.SCHWENK, (w.nach || 0) + dt);
   }
@@ -708,7 +713,7 @@
       else { m.vx *= Math.pow(0.05, dt); m.vy += (60 - m.vy) * Math.min(1, dt * 3); m.x += m.vx * dt; m.y += m.vy * dt; }
       m.x = sys.freeX(m.x, m.y, SP.COINS.margin);   // Gangwände schieben Münzen vor sich her: sie bleiben erreichbar
       if (!p.dead && d2 < 24 * 24) { m.dead = true; S.credits += m.v; SP.audio.play('pickUp', { vol: 0.35, k: 1.7 }); }
-      else if (m.y > V.H + 20) m.dead = true;
+      else if (m.y > V.H + 20) { m.dead = true; if (S.ber) sys.mWeg(m); }
     }
     S.coins = S.coins.filter(sys.alive);
 
@@ -722,7 +727,7 @@
       if (!p.dead && (won || d2 < st.reach * st.reach)) { p.zieht = true; const d = Math.sqrt(d2) || 1, v = won ? 620 : 260; u.x += dx / d * v * dt; u.y += dy / d * v * dt; }
       else { u.y += 65 * dt; u.x = sys.freeX(u.x, u.y, 14); }
       if (!p.dead && d2 < 26 * 26) { u.dead = true; applyPickup(u.type, u.w); }
-      else if (u.y > V.H + 30 && S.over !== 'win') u.dead = true;   // nach dem Sieg geht kein Fundstück mehr verloren (finish)
+      else if (u.y > V.H + 30 && S.over !== 'win') { u.dead = true; if (S.ber) sys.mWeg(u); }   // nach dem Sieg geht kein Fundstück mehr verloren (finish)
     }
     S.pickups = S.pickups.filter(sys.alive);
   }

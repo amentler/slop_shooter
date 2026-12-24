@@ -1,20 +1,21 @@
-/* Aufgezeichnete Versuche für die Auswertung des Spielgefühls (tools\bericht.ps1). Rein örtlich: nichts wird gesendet, keine Uhrzeit,
-   keine Angaben zur Person. Eigener Eintrag im Speicher neben dem Spielstand; geht dabei etwas schief, bleibt der Spielstand
+/* Aufgezeichnete Versuche für die Auswertung des Spielgefühls (tools\bericht.ps1). Rein örtlich: nichts wird gesendet, die Uhrzeit nur beim
+   letzten Flug, keine Angaben zur Person. Eigener Eintrag im Speicher neben dem Spielstand; geht dabei etwas schief, bleibt der Spielstand
    unberührt und das Spiel läuft weiter. Nur die Exporttexte (SP.exportText) nehmen sie als Feld bericht mit; der Import übergeht das Feld.
    Ein Versuch (ein Flug, bei Missionen in Etappen eine Etappe), geschrieben von js/game/bericht.js:
      spiel Stand des Spiels (Tag der Veröffentlichung, soweit der Server ihn nennt) · m Mission ab 1 · e Etappe ab 1 · von Zahl der Etappen
      aus 'sieg' | 'etappe' | 'verloren' | 'abbruch' · t Sekunden · kills · welle [erschienene, alle Gegner der Etappe]
      boss [Name, Sekunden, Restleben in %] oder fehlt · schiff · waffen, kuehler (Stufen) je Platz · stufen in der Reihenfolge von SP.ATTRS
      geraete ["id:stufe"] · treffer · huelle, schild verloren · wer [[Name, Treffer, Schaden]] die drei größten · durch letzter Treffer
-     pruefstand 1 = Flug aus dem Prüfstand (js/model/pruefstand.js), direkt 1 = ohne Wellen gleich zum Boss; höchstens 10 davon, ohne geld
+     pruefstand 1 = Flug aus dem Prüfstand (js/model/pruefstand.js), direkt 1 = ohne Wellen gleich zum Boss; höchstens 6 davon, ohne geld
      minuten Verlust je Flugminute · heiss [Sekunden, Anzahl] · energie [Sekunden unter 30 %, Sekunden leer, tiefster Stand in %] · geld [vorher, nachher]
      strom [Ertrag, dann Höchstverbrauch je Komponente in der Reihenfolge von SP.STROM] je Sekunde beim Start (SP.energieBilanz)
      max [Hülle, Schild des Schiffs] · rest tiefster Stand von Hülle + Schild in % · tun [% der Zeit in Bewegung, % Dauerfeuer: Anteil eingeschalteter Waffen, überhitzt = 0] · skill Einsätze der Fähigkeit
      wdh 1 = Mission war schon geschafft · kauf [Summe, Namen] seit dem letzten Flug · bild [Bilder/s im Mittel, schlechteste Sekunde, Breite, Höhe]
-     Wird der Text zu lang, fallen zuerst kauf und bild älterer Versuche weg, dann ganze Versuche. */
+     welt, kopf Welt, Ausrüstung, Preise und Gerät (js/model/flugblatt.js), nur beim letzten Flug · mess Messwerte je Abschnitt (js/game/metrik.js), Verlauf nur beim letzten · art Angriff des letzten Treffers
+     Wird der Text zu lang, fallen zuerst kauf, bild und mess älterer Versuche weg, dann ganze Versuche. */
 (function () {
   'use strict';
-  const SP = window.SP, MAX = 40, MAX_P = 10, ZEICHEN = 20000;
+  const SP = window.SP, MAX = 20, MAX_P = 6, ZEICHEN = 60000;
   /* Eigener Eintrag im Speicher neben dem Spielstand, unter dessen Schlüssel mit Endung. Kann werfen (Speicher voll oder gesperrt).
      Im Selbsttest liegt er nur im Arbeitsspeicher, damit die Prüfung nichts Echtes verdrängt. */
   const PROBE = /[?&]selftest=/.test(location.search);
@@ -38,8 +39,9 @@
       const l = B.alle(), p = function (x) { return x.pruefstand; }; l.push(v);
       if (l.filter(p).length > MAX_P) l.splice(l.findIndex(p), 1);   // Prüfstandflüge verdrängen keine echten Versuche
       while (l.length > MAX) l.shift();
+      l.slice(0, -1).forEach(function (x) { delete x.kopf; delete x.welt; if (x.mess) delete x.mess.verlauf; });   // ausführlich nur der letzte Flug
       let t = JSON.stringify(l);
-      for (let i = 0; t.length > ZEICHEN && i < l.length - 5; i++) { delete l[i].kauf; delete l[i].bild; t = JSON.stringify(l); }   // zuerst die Einkäufe und Bildraten älterer Versuche
+      for (let i = 0; t.length > ZEICHEN && i < l.length - 5; i++) { delete l[i].kauf; delete l[i].bild; delete l[i].mess; t = JSON.stringify(l); }   // zuerst die Einkäufe und Bildraten älterer Versuche
       while (t.length > ZEICHEN && l.length > 1) { l.shift(); t = JSON.stringify(l); }
       schreiben(t);
     } catch (e) { /* Speicher voll oder gesperrt: der Versuch fehlt eben */ }
@@ -74,5 +76,5 @@
   })();
 
   /* Text für „Text kopieren" und „Als Datei speichern": Spielstand und Versuche ohne Einrückung, damit er sich am Handy gut kopieren lässt. */
-  SP.exportText = function () { return JSON.stringify(Object.assign({}, JSON.parse(SP.exportSave()), { bericht: { v: 1, versuche: B.alle() } })); };
+  SP.exportText = function () { return JSON.stringify(Object.assign({}, JSON.parse(SP.exportSave()), { bericht: { v: 1, versuche: B.alle().map(function (x) { const y = Object.assign({}, x); delete y.kopf; return y; }) } })); };
 })();
