@@ -9,7 +9,7 @@ Stand 24.12.2026, Entwurf, nichts davon gebaut oder gemessen, wo es nicht dabeis
 |---|---|---|---|---|---|---|---|---|
 | 1 | Trümmerfeld | Ausbau 1 | Ringfriedhof | Goliath | **Treibstofftanks** sprengen | ausweichen, im richtigen Moment schießen | Schmiedeschlag, Geld fürs zweite Schiff | 1:45 |
 | 2 | Ionen-Nebel | Ausbau 2 | Gewitterdom | Hydra | **Verfolger von hinten** | den Rücken im Blick behalten | Hydrabiss, Waffen bis Stufe 2 | 2:30 |
-| 3 | Schlafende Riesen | Konzept | neu, dunkel | die Alte (kein Kampf) | **Schleichen** mit Licht, ohne Schuss | die Ausrüstung kann die Lösung sein | Begleiter Glimmer, Endlosmodus, mittlere Schiffe | 1:45 |
+| 3 | Schlafende Riesen | Konzept | neu, dunkel | die Alte (kein Kampf) | **Schleichen** mit Licht, ohne Schuss | die Ausrüstung kann die Lösung sein | Begleiter Glimmer, Endlosmodus, mittlere Schiffe | 1:05 |
 | 4 | Zitadelle | Ausbau 3 | Rostland | Leviathan | **enger Gang mit Schließtoren** | vorziehen oder warten | Tiefenecho, Waffen bis Stufe 4 | 3:00 |
 | 5 | Leihflug „Fünf Schuss“ | Konzept | Schwefelschlucht | Fenris | **fremdes Flugzeug**, fünf Aufladewaffen | zielen, Zeitpunkt wählen | eine der fünf Waffen, Fenrisrudel | 2:30 |
 | 6 | Minengürtel | Ausbau 4 | Geknackter Planet | Arachne | **Mauer** durchschießen | Bresche wählen, Mauer als Deckung | Spinnennetz, Waffen bis Stufe 6 | 3:30 |
@@ -27,7 +27,7 @@ Zusammen 35,5 Minuten Flug ohne Niederlage. Mission 7, 9 und 10 folgen den Urtei
 
 **2 Ionen-Nebel.** Gegner überholen auf vorher markierten Bahnen, erst einzeln, dann als Staffel. *Boss:* Ein Kopf der Hydra beißt auf einer solchen Bahn von unten zu und ist danach ungeschützt.
 
-**3 Schlafende Riesen.** Entwurf in `SONDEREINSAETZE.md` 1. Kolosse tun nichts, solange man nicht schießt; Licht am Schiff macht den Flug leicht, Durchballern ist sehr schwer. Nach drei Niederlagen öffnet sich Mission 4 trotzdem, damit niemand am Rätsel hängen bleibt.
+**3 Schlafende Riesen.** Entwurf in `SONDEREINSAETZE.md` 1. Es ist finster: Licht zeigt nur einen Ausschnitt um das Schiff. Kolosse tun nichts, solange man nicht schießt, nicht rempelt und dicht neben ihnen langsam fliegt; Durchballern ist sehr schwer. Nach drei Niederlagen öffnet sich Mission 4 trotzdem, damit niemand am Rätsel hängen bleibt.
 
 **4 Zitadelle.** Erst ein Schließtor mit offener Seitengasse, dann der Gang mit Schotten im festen Wechsel (`MECHANIKEN.md` 3.2). *Boss:* Leviathans Rippen schließen und öffnen sich wie Tore; durch die Lücke trifft man sein Herz.
 

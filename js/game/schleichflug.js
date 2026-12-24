@@ -1,8 +1,10 @@
 /* Schleichflug: Kolosse, Glimmer, Nadeln und Ablauf der Mission SP.SCHLEICH (Werte: js/data/schleichflug.js).
-   Kolosse greifen nie von sich aus an. e.reiz 0..1 = Unruhe: steigt, solange eigene Schüsse fliegen, und bei Remplern ohne Licht;
-   ein Treffer weckt sofort (e.wach), ein Erwachter schreckt seine Nachbarn auf. Stille besänftigt sie wieder.
-   Licht (rohes „Licht“ an Bord, eingeschaltet) lässt sie ausweichen, macht Rempler folgenlos und Dunkles sichtbar.
-   S.schl = { i: nächster Auftritt, licht, laut, lampen: [{x, y}] (davor weichen sie), fin: Zeit seit dem Ende oder -1 } */
+   Kolosse greifen nie von sich aus an. e.reiz 0..1 = Unruhe: steigt, solange eigene Schüsse fliegen, bei jedem Rempler und wenn das Schiff
+   dicht an ihnen vorbeirast; ein Treffer weckt sofort (e.wach), ein Erwachter schreckt seine Nachbarn auf. Stille besänftigt sie wieder.
+   Zufall entscheidet nie. Es ist stockdunkel: Licht (rohes „Licht“ an Bord, eingeschaltet) zeigt einen Ausschnitt um das Schiff, lässt die
+   Riesen träge ausweichen und mildert Rempler und Hast. Gezeichnet wird die Finsternis in js/gfx/koloss.js.
+   S.schl = { i: nächster Auftritt, licht, laut, lampen: [{x, y}] (davor weichen sie), fin: Zeit seit dem Ende oder -1,
+              weite: Halbmesser des Ausschnitts, schein: 0..1 wie hell das Licht gerade brennt, geweckt: schon einer erwacht } */
 (function () {
   'use strict';
   const SP = window.SP, G = SP.game, sys = G.sys, FX = SP.fx, V = SP.gfx.view, W = V.W, K = SP.KOLOSS, TAU = Math.PI * 2;
@@ -15,7 +17,7 @@
   G.schleichFehl = function (v) { if (v !== undefined) fehl = v; return fehl; };
   sys.schleichStart = function (S) {
     if (!S.L.herde) return;
-    S.schl = { i: 0, licht: false, laut: false, lampen: [], fin: -1, herde: S.L.herde.slice().sort(function (a, b) { return a[0] - b[0]; }) };
+    S.schl = { i: 0, licht: false, laut: false, lampen: [], fin: -1, weite: K.hof, schein: 0, geweckt: false, herde: S.L.herde.slice().sort(function (a, b) { return a[0] - b[0]; }) };
     S.dropT = S.smallT = 1e9; S.bossSpawned = true;   // keine Zufallsbeute, kein Boss
     S.ter.push({ kind: 'schein', x: 0, y: 0, frei: true });
     SP.audio.music('menu');
@@ -30,7 +32,7 @@
     const S = G.S, d = K.arten[art], hp = d.hp * S.L.hpMul;
     const e = { type: 'k_' + art, art: art, def: Object.assign({ koloss: true, solid: 'koloss', treffer: sys.kolossTreffer, nah: sys.kolossNah, ai: 'koloss', color: K.farbe.ruhig }, d), x: x, y: y, x0: x, hp: hp, maxhp: hp, r: d.r, R: d.r, z: 1, t: 0, fireT: 0, burn: 0, burnT: 0,
       flash: 0, acc: 0, accT: 0, accCrit: false, ty: 0, vx: vx || 0, vy: vy || 0, ang: Math.PI / 2, rot: 0, dreh: vx ? Math.atan2(vy, vx) : 0, ph: S.enemies.length * 1.7,
-      reiz: 0, wach: false, wut: 0, ruhe: 0, still: 0, aus: 0, rempT: 0, at: 1.4, nr: 0, tell: null, jagd: 0 };
+      reiz: 0, wach: false, wut: 0, ruhe: 0, still: 0, aus: 0, rempT: 0, stufe: 0, at: 1.4, nr: 0, tell: null, jagd: 0 };
     teile(e); S.enemies.push(e); return e;
   };
   /* Trefferflächen (Kreise um die Mitte) je Gestalt */
@@ -55,6 +57,7 @@
     if (Q.fin >= 0) { finale(dt); return; }
     while (Q.i < Q.herde.length && Q.herde[Q.i][0] <= S.t) auftritt(Q.herde[Q.i++]);
     Q.licht = !p.dead && S.weapons.some(function (w) { return w.on && w.id === 'licht'; });
+    const zu = Math.min(1, dt * 5); Q.weite += ((p.dead ? 0 : Q.licht ? K.sicht : K.hof) - Q.weite) * zu; Q.schein += ((Q.licht ? 1 : 0) - Q.schein) * zu;
     Q.laut = S.pb.length > 0 || S.beams.length > 0 || S.fronts.length > 0;
     Q.lampen.length = 0; if (Q.licht) Q.lampen.push(p);
     for (const b of S.ter) if (b.kind === 'glimmer' || b.kind === 'wrack') Q.lampen.push(b);
@@ -97,11 +100,15 @@
   function wecken(e) {
     const S = G.S;
     if (e.wach) { e.still = 0; return; }
-    e.wach = true; e.still = 0; e.reiz = 1; e.at = 1.1; e.ruhe = 0; e.weckT = S.t;
+    e.wach = true; e.still = 0; e.reiz = 1; e.at = 1.1; e.ruhe = 0; e.weckT = S.t; S.schl.geweckt = true;
     FX.ring(e.x, e.y, e.r * 2.6, K.farbe.wach, 0.55, { lw: 4 }); FX.ring(e.x, e.y, e.r * 1.5, '#ffffff', 0.3); S.shake = Math.max(S.shake, 9); SP.audio.play('bossWarn');
     for (const o of S.enemies) if (o !== e && o.def.koloss && !o.dead && !o.wach) { const dx = o.x - e.x, dy = o.y - e.y; if (dx * dx + dy * dy < K.nachbar * K.nachbar) reizen(o, K.schreck); }
   }
-  function reizen(e, n) { if (e.wach) { e.still = 0; return; } e.still = 0; e.reiz += n; if (e.reiz >= 1) wecken(e); }
+  function reizen(e, n) {
+    if (e.wach) { e.still = 0; return; }
+    e.still = 0; e.reiz += n; if (e.reiz >= 1) { wecken(e); return; }
+    const st = Math.floor(e.reiz * 5); if (st > e.stufe) { e.stufe = st; SP.audio.play('unruhe', { k: 0.8 + 0.6 * e.reiz, vol: 0.5 + 0.5 * e.reiz }); }   // der Ton zieht mit der Unruhe an
+  }
   /* Jeder Schaden (Aufruf aus damage in combat.js): weckt */
   sys.kolossTreffer = function (e, d) { if (!G.S.over) wecken(e); return d; };
   /* Rohe Stoffe am Schiff (states.js): Licht stört nie, die anderen kitzeln nur */
@@ -117,7 +124,7 @@
     else if (!Q.laut) {
       e.still += dt;
       if (e.wach) { if (e.still > K.still) { e.wach = false; e.reiz = 0.75; e.tell = null; e.jagd = 0; } }
-      else if (e.still > 0.6) e.reiz = Math.max(0, e.reiz - K.abklingen * dt);
+      else if (e.still > 0.6) { e.reiz = Math.max(0, e.reiz - K.abklingen * dt); if (e.stufe && e.reiz < (e.stufe - 1) / 5 + 0.02) { e.stufe = Math.floor(e.reiz * 5); if (!e.stufe) SP.audio.play('seufzer'); } }
     }
     if (e.rempT > 0) e.rempT -= dt;
     e.wut += ((e.wach ? 1 : 0) - e.wut) * Math.min(1, dt * 4);
@@ -145,6 +152,7 @@
   function sieg() {
     const S = G.S, Q = S.schl; if (S.over) return;
     S.over = 'win'; S.overT = K.ende; Q.fin = 0; S.eb.length = 0; S.ebeams.length = S.efronts.length = 0; SP.audio.music('menu'); SP.audio.play('reflect', { vol: 0.5, k: 0.6 });
+    if (!Q.geweckt && S.L.friede) { S.credits += S.L.friede; Q.friede = S.L.friede; }   // vor dem Nachspiel: Niemand ist erwacht
     for (const e of S.enemies) { e.wach = false; e.reiz = 0; e.tell = null; e.jagd = 0; }
     [[-0.34, 0.95, 26], [1.34, 1.08, -26], [0.2, 1.3, 0], [0.8, 1.36, 0]].forEach(function (q, i) { const e = sys.kolossRein(i < 2 ? 'zieher' : 'schleier', q[0] * W, q[1] * V.H, q[2], -100); e.gast = true; });
     for (let i = 0; i < 3; i++) S.ter.push({ kind: 'glimmer', t: 0, weg: [[0, 0.2 + 0.3 * i, 1.1], [9, 0.5, 0.5]], x: (0.2 + 0.3 * i) * W, y: V.H * 1.1, treu: true, frei: true });
@@ -152,7 +160,7 @@
   /* Schluss: Die Alte hebt sich und gibt den Weg frei, die Herde steigt mit dem Schiff auf. */
   function finale(dt) {
     const S = G.S, Q = S.schl, p = S.p; Q.fin += dt; Q.licht = S.weapons.some(function (w) { return w.on && w.id === 'licht'; }); Q.lampen.length = 0;
-    if (Q.fin > 1.6 && !Q.text) { Q.text = 1; S.banner = { txt: 'DU BIST HINDURCH', life: 2.6 }; }
+    if (Q.fin > 1.6 && !Q.text) { Q.text = 1; S.banner = { txt: 'DU BIST HINDURCH', life: 3, zwei: Q.friede ? 'Niemand ist erwacht · +' + SP.flugblatt.zahl(Q.friede) : '' }; }
     for (const e of S.enemies) if (e.def.koloss && e.art === 'alte') e.y -= 74 * dt * Math.min(1, Q.fin);
     if (S.overT < 1.3 && !p.dead) { Q.v = (Q.v || 40) + 1500 * dt; Q.y = (Q.y === undefined ? p.y : Q.y) - Q.v * dt; p.y = p.ty = Q.y; }   // Ausflug wie nach einer Etappe
   }
@@ -200,11 +208,14 @@
   sys.kolossNah = function (e, dt) {
     const S = G.S, p = S.p, Q = S.schl; if (p.dead || S.over || !Q || !e.hits) return;
     if (e.zwei > 0 && (e.zwei -= dt) <= 0 && e.wach) ring(e, 18, e.nr * 0.17, 150);
-    let tief = 0, nx = 0, ny = 1; const r = 9 * SP.SIZE.ship;
-    for (const h of e.hits) { const dx = p.x - e.x - h[0], dy = p.y - e.y - h[1], l = Math.sqrt(dx * dx + dy * dy), d = h[2] + r - l; if (d > tief) { tief = d; if (l > 1) { nx = dx / l; ny = dy / l; } } }
-    if (!(tief > 0) || p.skill === 'phase') return;
+    let tief = 0, rand = -1e9, nx = 0, ny = 1; const r = 9 * SP.SIZE.ship;
+    for (const h of e.hits) { const dx = p.x - e.x - h[0], dy = p.y - e.y - h[1], l = Math.sqrt(dx * dx + dy * dy), d = h[2] + r - l; if (d > rand) rand = d; if (d > tief) { tief = d; if (l > 1) { nx = dx / l; ny = dy / l; } } }
+    if (p.skill === 'phase') return;
+    const mild = Q.licht ? K.mild : 1;
+    if (!e.wach && rand > -K.nah) { const v = Math.sqrt(p.vx * p.vx + p.vy * p.vy); if (v > K.leise) reizen(e, K.hektik * mild * dt * Math.min(1.5, v / K.leise - 1) * Math.min(1, 1 + rand / K.nah)); }   // Hast dicht daneben
+    if (!(tief > 0)) return;
     if (e.wach) { if (p.inv <= 0 && !(p.touchT > 0)) { sys.hurt(K.ram * S.L.dmgMul, { hit: K.stoss, wer: e.def.name }, nx, ny); p.touchT = 0.9; } }
-    else if (!Q.licht && e.rempT <= 0) { e.rempT = K.rempelTakt; FX.ring(p.x - nx * 8, p.y - ny * 8, 18, K.farbe.unruhig, 0.3); reizen(e, K.rempler); }
+    else if (e.rempT <= 0) { e.rempT = K.rempelTakt; FX.ring(p.x - nx * 8, p.y - ny * 8, 18, K.farbe.unruhig, 0.3); reizen(e, K.rempler * mild); }
     /* Ruhige schieben sanft beiseite: kein Schaden. Am unteren Rand geht es zur Seite, damit niemand festhängt. */
     if (ny > 0 && p.y >= V.H - V.bot - 1) { ny = 0; nx = nx < 0 ? -1 : 1; if (p.x < 40) nx = 1; else if (p.x > W - 40) nx = -1; }
     const m = Math.min(tief, K.stups * dt), x = cap(p.x + nx * m, 14, W - 14), y = cap(p.y + ny * m, 50, V.H - V.bot);
