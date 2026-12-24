@@ -640,7 +640,7 @@ button.b-out { cursor: pointer; } button.b-out:active { filter: brightness(1.3);
 .box.lose { border-color: var(--c-danger); } .box.lose h2 { text-shadow: 0 0 12px var(--c-danger); }
 /* lange Fundliste: nur der Bericht rollt, Überschrift und Knöpfe bleiben im Bild (im Querformat notfalls das ganze Fenster) */
 .box, .box .bericht { scrollbar-width: thin; scrollbar-color: var(--c-main) transparent; }
-.box { max-height: calc(100% - 24px); overflow-y: auto; touch-action: pan-y; } .box > * { flex: none; }
+.box { max-height: calc(100% - 24px); overflow-y: auto; touch-action: pan-y; } .box > * { flex: none; } .box .btn { min-height: 44px; }
 .box .bericht { flex: 0 1 auto; min-height: 84px; overflow-y: auto; touch-action: pan-y; overscroll-behavior: contain; }
 
 
