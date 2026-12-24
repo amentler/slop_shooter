@@ -134,7 +134,7 @@
 
   function hull(c, t, m) {   // m = Größe, Vorgabe die des Flugs
     const S = SP.game.S, p = S.p;
-    c.globalAlpha = p.skill === 'phase' ? 0.4 : p.touchT > 0 && !(p.flingT > 0) ? (SP.game.sys.calm() ? 0.65 : (t * 14 | 0) % 2 ? 0.35 : 1) : p.inv > 0 && (t * 30 | 0) % 2 ? 0.5 : 1;   // Berührungsschutz blinkt langsam
+    c.globalAlpha = p.skill === 'phase' ? 0.4 : p.touchT > 0 ? (SP.game.sys.calm() ? 0.65 : (t * SP.RAMM.blink | 0) % 2 ? 0.3 : 1) : p.inv > 0 && (t * 30 | 0) % 2 ? 0.5 : 1;   // Berührungsschutz blinkt langsam
     if (p.rot) { c.save(); c.translate(p.x, p.y); c.rotate(p.rot); gfx.drawShip(c, S.shipId, 0, 0, m || KS, t, 0); c.restore(); }   // geschleudert (js/game/impact.js)
     else gfx.drawShip(c, S.shipId, p.x, p.y, m || KS, t, p.bank);
     c.globalAlpha = 1;

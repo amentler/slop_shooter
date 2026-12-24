@@ -58,7 +58,7 @@
   sys.useSkill = function () {
     const S = G.S, p = S.p, k = S.ship.skill;
     if (!k || !START[k.id]) return use0();
-    if (p.cd > 0 || p.dead || S.over || p.stunT > 0 || p.flingT > 0 || !sys.stromReicht(SP.ENERGY.skill)) return;
+    if (p.cd > 0 || p.dead || S.over || p.stunT > 0 || p.flingT > 0 || p.ramT > 0 || !sys.stromReicht(SP.ENERGY.skill)) return;
     p.cd = p.cdMax; SP.audio.play('skill', { id: k.id }); sys.stromZahle(SP.ENERGY.skill); START[k.id](p);
   };
 
