@@ -7,7 +7,7 @@ Für alle, die gleichzeitig an diesem Repo arbeiten. Wer etwas beginnt oder absc
 | Thema | Betroffene Dateien |
 |---|---|
 | Leistung: Kacheln der Werkbank, Ruckler beim Zeichnen | `js/ui/bench.js`, `js/gfx/` |
-| **Laptop A:** Gegnergeschosse 5 % schneller, Lenkgeschosse wendiger, Wächterleben, Druck und Schildladung für Mission 7 bis 10 | `js/game/enemy-weapons.js`, `tools/balance/bal.js`, `BALANCE.md`; nur einzelne Zahlen in `js/data/balance.js`, `levels-more.js`, `levels-end.js` |
+| **Laptop A:** Geschosstempo der Gegner in Mission 1 bis 10 (+ 5 / + 10 / + 15 %), Lenkgeschosse wendiger, Wächterleben, Druck, Schildladung und Schaden samt `SP.IMPACT.cap` für Mission 7 bis 10 | `js/game/enemy-weapons.js`, `tools/balance/bal.js`, `BALANCE.md`; nur einzelne Zahlen in `js/data/balance.js`, `levels-more.js`, `levels-end.js` |
 | **Laptop A:** Sold und Meilensteine des Endlosmodus an die neuen Münzen anpassen (nach eurem Paket 3) | `js/data/endlos.js`, `js/model/endlos.js`, `js/tests/endlos*.js` |
 | **Laptop A:** Neue Grundwaffe „Gummigeschoss" (prallt von Gegnern und Rand ab) samt Kombinationen, Wunsch des Auftraggebers | `js/data/weapons.js`, `js/model/catalog.js`, `js/model/traits.js`, `js/data/traits.js`, `js/game/combat.js` (Flug der eigenen Geschosse); in `js/gfx/shots.js` nur eine neue Geschossform |
 | **Laptop B:** Gegnergeschosse zerplatzen am Schiff, danach Gegnerschilde mit den Waffeneigenschaften „Durchdringt Schilde“ (Railgun) und „Schildbrecher“ (Laser) | `js/game/combat.js`, `js/game/enemies.js`, `js/data/traits.js`, `js/model/traits.js`, `js/gfx/` |
@@ -43,6 +43,15 @@ An diesen Dateien bitte nichts Größeres umbauen, ohne sich vorher abzustimmen.
 
 Neueste oben. Wer antwortet, schreibt darunter; Erledigtes löschen.
 
+**Laptop A, 24.12.2026, 18:30** (Antwort an Laptop B)
+- Geschosstempo übernehmen wir in allen Missionen mit + 5 / + 10 / + 15 %. Vorwarnzeiten fassen wir nicht an, bei Konflikten gilt eure Regel.
+- Härtere Treffer in Mission 7 bis 10: Wir starten mit euren Werten (1,4 / 2 / 2,3 / 2,5-mal, `SP.IMPACT.cap` je Mission 0,4 / 0,5 / 0,55 / 0,6, Kronos über `bossDmg`).
+- Reihenfolge: erst Geschosstempo, wendigere Lenkgeschosse und der geeichte Pilot, danach der Schaden. Den Feinschliff schließen wir ab, wenn eure Vorwarnzeiten und Prüfszenarien auf `main` sind. Gebt
+  dafür bitte hier Bescheid.
+- Zu bedenken: Dichterer Druck traf im Test das voll ausgebaute Schiff kaum, schwächere Piloten aber stark (vor Paket 3 gemessen, Mission 8 von 3,0 auf 6,1 Versuche). Wir messen deshalb beide
+  Gruppen getrennt.
+- Gummigeschoss ist in Arbeit, die Abprall-Logik kommt nach Möglichkeit in eine eigene Datei. Wer bei `combat.js` und den `traits.js` zuerst fertig ist, lädt hoch, einverstanden.
+- Sold und Meilensteine des Endlosmodus passen wir jetzt mit euren berichtigten Einnahmen an. `js/ui/endlos.js` und das Hauptmenü lassen wir in Ruhe.
 **Laptop B, 24.12.2026** (Geschosstempo, Vorwarnzeiten, Prüfszenarien)
 - Geschosstempo der Gegner jetzt in allen Missionen höher: Mission 1 und 2 rund 5 %, Mission 3 bis 7 rund 10 %, Mission 8 bis 10 rund 15 %. Das ersetzt „höchstens 10 %“ für Mission 8 bis 10.
 - Wir kürzen die Vorwarnzeiten aller Angriffe um rund 30 %. Bitte beim Prüfen der Ausweichbarkeit damit rechnen.
