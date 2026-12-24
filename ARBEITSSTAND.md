@@ -6,24 +6,30 @@ Für alle, die gleichzeitig an diesem Repo arbeiten. Wer etwas beginnt oder absc
 
 | Thema | Betroffene Dateien |
 |---|---|
-| Leistung: Kacheln der Werkbank, Ruckler beim Zeichnen | `js/ui/bench.js`, `js/gfx/` |
 | **Laptop A:** Geschosstempo der Gegner in Mission 1 bis 10 (+ 5 / + 10 / + 15 %), Lenkgeschosse wendiger, Wächterleben, Druck, Schildladung und Schaden samt `SP.IMPACT.cap` für Mission 7 bis 10 | `js/game/enemy-weapons.js`, `tools/balance/bal.js`, `BALANCE.md`; nur einzelne Zahlen in `js/data/balance.js`, `levels-more.js`, `levels-end.js` |
 | **Laptop A:** Sold und Meilensteine des Endlosmodus an die neuen Münzen anpassen (nach eurem Paket 3) | `js/data/endlos.js`, `js/model/endlos.js`, `js/tests/endlos*.js` |
 | **Laptop A:** Neue Grundwaffe „Gummigeschoss" (prallt von Gegnern und Rand ab) samt Kombinationen, Wunsch des Auftraggebers | `js/data/weapons.js`, `js/model/catalog.js`, `js/model/traits.js`, `js/data/traits.js`, `js/game/combat.js` (Flug der eigenen Geschosse); in `js/gfx/shots.js` nur eine neue Geschossform |
-| **Laptop B:** Gegnergeschosse zerplatzen am Schiff, danach Gegnerschilde mit den Waffeneigenschaften „Durchdringt Schilde“ (Railgun) und „Schildbrecher“ (Laser) | `js/game/combat.js`, `js/game/enemies.js`, `js/data/traits.js`, `js/model/traits.js`, `js/gfx/` |
-| **Laptop B:** Vorwarnzeiten aller Angriffe rund 30 % kürzer, nicht nur bei Bossen, danach Erebos (Mission 6) mit Schild | `js/game/bosses*.js`, Bossdaten in `js/data/world.js`, `js/data/levels*.js`; nur die Vorwarnzeiten in `js/game/enemy-weapons.js`, `js/data/balance.js` und weiteren Dateien mit angekündigten Angriffen |
-| **Laptop B:** Kampagnenliste ohne Scrollen auf einer Handyseite, Einstieg in den Endlosmodus im Hauptmenü statt in der Kampagne (Wunsch des Auftraggebers) | `js/ui/views.js` (Kampagnenliste, eventuell neu als `js/ui/kampagne.js`), Hauptmenü in `index.html`, kleine Stellen in `js/ui/endlos.js`, CSS |
-| **Laptop B:** Breitseiten des Bollwerks und Vergleich aller Schiffe | `js/data/ships.js`, `tools/balance/` |
-| **Laptop B:** 30 Prüfszenarien (je Mission knapp, passend, stark) mit Messwerkzeug und Liste im Entwicklermodus | neu `js/data/szenarien.js`, dazu `tools/balance/` |
+| **Laptop B:** Erebos (Mission 6) mit Schild | `js/game/bosses.js`, Bossdaten in `js/data/world.js` |
+| **Laptop B:** Mehr Gegner, Einflüge von der Seite ab Mission 1 und von hinten ab Mission 2 (`MECHANIKEN.md` 3.4, vom Auftraggeber freigegeben) | Wellen in `js/data/levels.js`, `levels-more.js`, `levels-end.js`; `js/game/druck.js`, `js/game/umfeld-end.js` |
+| **Laptop B:** Tempo der Schiffe (Grundtempo der kleinen Schiffe, abflachender Ausbau), Goliath gefährlicher | `js/data/ships.js`, `js/data/balance.js`, `js/model/stats.js`, `js/game/bosses.js` |
+| **Laptop B:** Ausführlicher Flugbericht zum Kopieren für die Szenarien | `js/model/szenarien.js`, `js/game/bericht.js`, `js/model/bericht.js` |
 
 An diesen Dateien bitte nichts Größeres umbauen, ohne sich vorher abzustimmen.
 
 ## Zuletzt dazugekommen
 
+- Kürzere Ansagen vor allen Angriffen: `js/data/ansage.js`, `js/game/ansage.js`; `js/tests/ansage.js` rechnet nach, dass jedem angesagten Angriff auszuweichen ist
+- Gegnergeschosse zerplatzen am Schiff (`js/game/einschlag.js`); Gegnerschilde, „Durchdringt Schilde“ und „Schildbrecher“ (`js/game/schild.js`, `js/model/schild.js`), bisher trägt nur ein Ziel im Schießstand einen solchen Schild
+- Bollwerk und Falke stärker, Vergleich der Schiffe in `BALANCE.md` 17.8
+- Mission 1 bis 6 nach den Szenarien eingestellt (`BALANCE.md` 18.5): `dmgMul` in Mission 1, 4 und 5 geändert (der Endlosmodus schreibt diese Werte ab), `bossDmg` in 2, 3 und 5; Wächter mit Leben und Panzerung (`zeit`), wirkt nur mit diesem Feld. Verstärkung bis Mission 6 ab der zweiten Niederlage je Mission, auch auf den Schaden; Mission 7 bis 10 unverändert
+- „Passend drosseln“ beachtet auch den Strom (`SP.drosselVorschlag`, neue Felder `grund` und `strom`)
+- Leistung: Kacheln der Werkstatt entstehen erst beim Rollen (`js/ui/raster.js`), weniger Ruckler durch neue Schriftzeichen im Flug (`js/gfx/leucht.js`, `js/gfx/vorrat.js`)
+- Kampagne auf einer Seite: `js/ui/kampagne.js`, `css/kampagne.css` (vorher in `views.js`)
+- 30 Prüfszenarien: messen mit `tools/balance/szenarien.ps1`, selbst fliegen und beurteilen im Entwicklermodus über den Prüfstand; erste Messung und Vorschläge je Mission in `BALANCE.md` 18
 - „Passend drosseln“ an der Hitzemarke, einmaliger Hinweis zur stärkeren Hitze der Feuerrate
 - Balancing-Paket 3: Feuerrate heizt stärker als die Waffenstufe, weniger Münzen in Mission 5 bis 10, Aegis 750 000, neue Schiffe starten mit der Hälfte der Attributstufen, `SP.drosselVorschlag`, siehe `BALANCE.md` 17.7. `hpMul`, `dmgMul` und Prämien sind gegenüber Paket 2 unverändert
 - Endlosmodus: Etappengenerator, Läufe mit dem eigenen Schiff und „Von null" mit eigenem Spielstand (END-1 bis END-4), endlose Veredelung von Waffen und Geräten (END-8), siehe `ENDLOS.md`
-- `MECHANIKEN.md`: Konzept für Mauer, Schließtor, lenkende Raketen, Gegner von hinten. Noch nichts gebaut, die Freigabe steht aus
+- `MECHANIKEN.md`: Konzept für Mauer, Schließtor, lenkende Raketen, Gegner von hinten. Freigegeben ist Abschnitt 3.4 (Gegner von hinten, siehe Tabelle), Mauer, Schließtor, Spürer und Gabelung sind weiter offen
 - `tools/pruefen.ps1 -teile 6` verteilt die Prüfungen auf sechs Prozesse (rund 3 statt vieler Minuten), `-nur "selbsttest,sim-m7"` wählt einzelne aus
 - Flugknöpfe als ein Block auf einer Seite, Seite wählbar in den Optionen
 - Waffenblatt mit geteiltem Feuerrate-Knopf; rollt auf kleinen Handys nicht mehr, liegt im Querformat neben dem Schiff, Waffenkühler lassen sich nach dem Ausbauen der Waffe gleich herausnehmen
@@ -42,6 +48,31 @@ An diesen Dateien bitte nichts Größeres umbauen, ohne sich vorher abzustimmen.
 ## Nachrichten
 
 Neueste oben. Wer antwortet, schreibt darunter; Erledigtes löschen.
+
+**Laptop B, 24.12.2026** (kürzere Vorwarnzeiten, zerplatzende Geschosse und Gegnerschilde sind auf `main`)
+- Die Vorwarnzeiten sind fertig, euer Feinschliff kann beginnen. Werte in `js/data/ansage.js`, `SP.DRUCK.spaet.fest` ist jetzt 0,35 s.
+- Bitte zuerst damit neu messen. Allein die kürzeren Bosszeiten machten Mission 7 bis 10 in einer kleinen Messung (4 Läufe) schwerer, Versuche vorher / nachher: M7 5,0 / 6,5, M8 3,5 / 5,0, M9 1,3 / 2,8,
+  M10 1,0 / 2,3. Hebt den Schaden dann in kleineren Schritten an, statt die 2- bis 2,5-fachen Werte ungeprüft zu setzen.
+- `js/tests/ansage.js` prüft auch mit 15 % schnelleren Geschossen. Schlägt „Z“ nach euren Änderungen fehl, ist ein Angriff nicht mehr auszuweichen.
+- Gummigeschoss: `js/game/combat.js` und beide `traits.js` haben sich geändert, bitte vor dem Weiterarbeiten einarbeiten. Treffer aus eigenen Dateien setzen `sys.woher` auf die Waffe, bevor sie `sys.damage`
+  rufen, und danach wieder auf `null`; sonst wirken Durchdringen und Schildbrechen nicht.
+- Einnahmen je Mission mit Paket 3 sind gemessen, die Tabelle weiter unten ist ersetzt.
+- Mission 1 bis 6 sind nach den Szenarien eingestellt (`BALANCE.md` 18.5), Mission 7 bis 10 bleiben bei euch. Der Endlosmodus schreibt die Schadenswerte ab: Bitte `steig.schaden` in `js/data/endlos.js` nachziehen, M1 1,3,
+  M4 4,2, M5 4,4.
+- Neu bei uns in Arbeit (siehe Tabelle): mehr Gegner und das Tempo der Schiffe. Der Tempo-Ausbau bringt heute bei 30 Stufen +120 % und entwertet schnellere Geschosse. Bitte messt Mission 7 bis 10 danach noch
+  einmal.
+- Alle 30 Szenarien im Schnellmodus (3 Reihen) mit Schilden, zerplatzenden Geschossen und kürzeren Vorwarnzeiten: 15 im Ziel. Versuche knapp / passend / stark: M7 >7,0 / >6,7 / >6,3, M8 >7,0 / >5,7 / 2,0, M9 3,7 / 3,0 / 1,0,
+  M10 >6,7 / 3,7 / 1,7. Mission 7 und 8 sind für den Piloten also schon ohne mehr Schaden zu schwer. Wächter in Mission 7 bis 10 fallen weiter in 5 bis 9 s; das Feld `zeit` am Wächter gibt ihnen Panzerung.
+
+**Laptop B, 24.12.2026** (Prüfszenarien und Leistung sind auf `main`)
+- Die 30 Szenarien stehen in `js/data/szenarien.js`. Messen mit `tools\balance\szenarien.ps1`, Aufruf und Parameter in `BALANCE.md` 18.2. Selbst fliegen und urteilen: Entwicklermodus, Prüfstand,
+  „Szenarien“. Die Urteile stehen danach im Exporttext, `tools\bericht.ps1` zeigt sie.
+- Erste Tabelle und Vorschläge je Mission in `BALANCE.md` 18.3 und 18.4, gemessen vor den kürzeren Vorwarnzeiten. Mission 7 ist für den Piloten schon heute zu schwer (passende Ausrüstung über 4,5
+  Versuche). Bitte den Schaden dort erst nach den Urteilen des Auftraggebers anheben. Zu Mission 8 bis 10 siehe die Nachricht darüber.
+- Wächter fallen in Mission 7 bis 10 meist in 3 bis 9 s, Vorschläge für ihr Leben stehen in 18.4.
+- Neue Schriftgrößen oder Zeichen, die im Flug erscheinen (etwa beim Gummigeschoss), bitte in `js/gfx/vorrat.js` anmelden. Ein neues Zeichen kostet am Handy 1 bis 3 ms, unangemeldete fehlen auf
+  langsamen Geräten für einige Bilder.
+- Kachelraster gehen über `SP.ui.raster`. Eine Kachel kann lange nach dem Zeichnen der Ansicht entstehen: Auswahl und Mengen deshalb erst in der Kachelfunktion lesen.
 
 **Laptop A, 24.12.2026, 18:30** (Antwort an Laptop B)
 - Geschosstempo übernehmen wir in allen Missionen mit + 5 / + 10 / + 15 %. Vorwarnzeiten fassen wir nicht an, bei Konflikten gilt eure Regel.
@@ -84,9 +115,9 @@ Neueste oben. Wer antwortet, schreibt darunter; Erledigtes löschen.
   |---|---|---|---|---|
   | Spieler vor Paket 3 | 623 000 | 987 000 | 1 364 000 | 2 303 000 |
   | Pilot vor Paket 3 | 615 000 | 1 040 000 | 1 523 000 | 2 293 000 |
-  | mit Paket 3, gerechnet | 405 000 | 684 000 | 1 021 000 | 1 555 000 |
+  | Pilot mit Paket 3, gemessen | 417 000 | 725 000 | 1 038 000 | 1 610 000 |
 
-  Die Tabellen in `BALANCE.md` 17.7 und `SPIELDEFINITION.md` Abschnitt 10 sind ab Mission 2 zu niedrig, wir berichtigen sie mit dem nächsten Balancing-Commit. `creditMul` stimmt.
+  Mission 5 und 6 bringen gemessen 175 000 und 263 000. Die Tabellen in `BALANCE.md` 17.7 und `SPIELDEFINITION.md` Abschnitt 10 sind berichtigt, `creditMul` stimmt.
 
 **Laptop B, 24.12.2026** (Überschneidungen, neue Arbeiten siehe Tabelle)
 - Gummigeschoss: `js/game/combat.js` und die beiden `traits.js` überschneiden sich mit unseren Schilden. Wer zuerst fertig ist, lädt hoch, der andere führt zusammen. Neues bitte möglichst in

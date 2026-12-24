@@ -13,7 +13,9 @@
 <link rel="stylesheet" href="css/titel.css">
 <link rel="stylesheet" href="css/ambiente.css">
 <link rel="stylesheet" href="css/pruefstand.css">
+<link rel="stylesheet" href="css/szenarien.css">
 <link rel="stylesheet" href="css/endlos.css">
+<link rel="stylesheet" href="css/kampagne.css">
 </head>
 <body>
 <div id="app" data-ort="menu">
@@ -54,7 +56,7 @@
           <div class="hb energy"><div class="bar energy"><i id="hud-energy"></i></div><b class="hb-w"></b></div>
         </div>
         <div class="top-right"><span class="cr">◈ <b id="hud-credits">0</b></span><button class="btn" data-act="pause" aria-label="Pause">II</button></div>
-        <div id="hud-boss"><span id="hud-bossname"></span><div class="bar boss"><i id="hud-bossbar"></i></div></div>
+        <div id="hud-boss"><span id="hud-bossname"></span><div class="bar boss sch"><i id="hud-bosssch"></i></div><div class="bar boss"><i id="hud-bossbar"></i></div></div>
         <div id="hud-block"><div id="hud-weapons"></div><button id="hud-skill" data-act="skill"></button></div>
         <button class="btn" id="hud-test" data-act="testPanel">Waffen</button>
       </div>
@@ -81,16 +83,19 @@
 <script src="js/data/levels-more.js"></script>
 <script src="js/data/levels-end.js"></script>
 <script src="js/data/signatur.js"></script>
+<script src="js/data/ansage.js"></script>
 <script src="js/data/items.js"></script>
 <script src="js/data/size.js"></script>
 <script src="js/data/welten.js"></script>
 <script src="js/data/endlos.js"></script>
+<script src="js/data/szenarien.js"></script>
 <script src="js/model/catalog.js"></script>
 <script src="js/model/veredelung.js"></script>
 <script src="js/model/signatur.js"></script>
 <script src="js/model/foes.js"></script>
 <script src="js/model/wild.js"></script>
 <script src="js/model/stats.js"></script>
+<script src="js/model/schild.js"></script>
 <script src="js/model/traits.js"></script>
 <script src="js/model/save.js"></script>
 <script src="js/model/inventory.js"></script>
@@ -109,6 +114,7 @@
 <script src="js/model/bilanz.js"></script>
 <script src="js/model/bericht.js"></script>
 <script src="js/model/pruefstand.js"></script>
+<script src="js/model/szenarien.js"></script>
 <script src="js/model/endlos.js"></script>
 <script src="js/model/endlosplan.js"></script>
 <script src="js/audio.js"></script>
@@ -129,12 +135,14 @@
 <script src="js/gfx/welt-maler-4.js"></script>
 <script src="js/gfx/terrain.js"></script>
 <script src="js/gfx/enemy-art.js"></script>
+<script src="js/gfx/schild.js"></script>
 <script src="js/gfx/boss-art.js"></script>
 <script src="js/gfx/umfeld.js"></script>
 <script src="js/gfx/umfeld-end.js"></script>
 <script src="js/gfx/boss-art-more.js"></script>
 <script src="js/gfx/boss-art-end.js"></script>
 <script src="js/gfx/enemy-shots.js"></script>
+<script src="js/gfx/einschlag.js"></script>
 <script src="js/gfx/vorrat.js"></script>
 <script src="js/gfx/enemies.js"></script>
 <script src="js/gfx/ziel.js"></script>
@@ -144,6 +152,7 @@
 <script src="js/gfx/ship-art.js"></script>
 <script src="js/gfx/skills.js"></script>
 <script src="js/game/core.js"></script>
+<script src="js/game/schild.js"></script>
 <script src="js/game/combat.js"></script>
 <script src="js/game/hits.js"></script>
 <script src="js/game/states.js"></script>
@@ -151,7 +160,9 @@
 <script src="js/game/wild.js"></script>
 <script src="js/game/enemy-weapons.js"></script>
 <script src="js/game/impact.js"></script>
+<script src="js/game/einschlag.js"></script>
 <script src="js/game/enemies.js"></script>
+<script src="js/game/ansage.js"></script>
 <script src="js/game/bosses.js"></script>
 <script src="js/game/terrain.js"></script>
 <script src="js/game/umfeld.js"></script>
@@ -168,6 +179,7 @@
 <script src="js/game/bericht.js"></script>
 <script src="js/game/endlos.js"></script>
 <script src="js/ui/shell.js"></script>
+<script src="js/ui/raster.js"></script>
 <script src="js/ui/zeichen.js"></script>
 <script src="js/ui/hud.js"></script>
 <script src="js/ui/views.js"></script>
@@ -203,6 +215,7 @@
 <script src="js/ui/halle.js"></script>
 <script src="js/ui/ambiente.js"></script>
 <script src="js/tests/bossbahn.js"></script>
+<script src="js/tests/ansage.js"></script>
 <script src="js/tests/zeichen.js"></script>
 <script src="js/tests/arachne.js"></script>
 <script src="js/tests/stift.js"></script>
@@ -220,16 +233,22 @@
 <script src="js/ui/station.js"></script>
 <script src="js/ui/abschluss.js"></script>
 <script src="js/ui/pruefstand.js"></script>
+<script src="js/ui/szenarien.js"></script>
 <script src="js/ui/endlos.js"></script>
+<script src="js/ui/kampagne.js"></script>
 <script src="js/tests/etappen.js"></script>
 <script src="js/tests/titel.js"></script>
 <script src="js/tests/missionen78.js"></script>
 <script src="js/tests/druck.js"></script>
+<script src="js/tests/einschlag.js"></script>
+<script src="js/tests/schild.js"></script>
 <script src="js/tests/missionen910.js"></script>
 <script src="js/tests/signatur.js"></script>
 <script src="js/tests/musik.js"></script>
 <script src="js/tests/bericht.js"></script>
 <script src="js/tests/pruefstand.js"></script>
+<script src="js/tests/kampagne.js"></script>
+<script src="js/tests/szenarien.js"></script>
 <script src="js/tests/endlos.js"></script>
 <script src="js/tests/endloslauf.js"></script>
 <script src="js/tests/endlosneu.js"></script>

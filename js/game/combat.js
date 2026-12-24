@@ -18,12 +18,14 @@
   function damage(e, d, crit, still) {
     const S = G.S;
     if (e.dead || e.zu) return;   // zu: Randgeschütz noch in der Wand
-    if (e.block) { e.blockT = S.t + 0.15; return; }   // Schild zu (Bollwerk, Matriarchin): kein Schaden
+    if (e.block && !(d = sys.blockNimmt(e, d))) return;   // Schild zu (Bollwerk, Matriarchin): nur Durchdringendes (schild.js)
     if (e.ward > S.t) d *= e.wardTake;   // vom Hüter geschützt
-    if (e.boss && e.def.zeit) {   // Panzerung gegen sehr hohen Schaden (SP.BOSS_PANZER)
+    if ((e.boss || e.guard) && e.def.zeit) {   // Panzerung gegen sehr hohen Schaden (SP.BOSS_PANZER)
       const Z = SP.BOSS_PANZER, r = e.maxhp / e.def.zeit; e.last = Math.max(0, (e.last || 0) - r * (S.t - (e.lastT || 0))); e.lastT = S.t;
-      const frei = Math.min(d, Math.max(0, r * Z.buf - e.last)); e.last += frei; d = frei + (d - frei) * Z.over;
+      const frei = Math.min(d, Math.max(0, r * Z.buf - e.last)); e.last += frei; d = frei + (d - frei) * (e.guard ? Z.wache : Z.over);
     }
+    if (e.wund && S.t < e.wund.bis) d *= e.wund.x;   // angeschlagen, z. B. nach dem Bruch des Schilds
+    if (e.schMax && !(d = sys.schildNimmt(e, d))) return;
     e.hp -= d; e.acc += d; if (!still) FX.mark(e, d, S.t); if (crit) e.accCrit = true;
     if (e.hp <= 0) kill(e);
   }
@@ -220,14 +222,15 @@
      dx, dy = Trefferrichtung; ohne Angabe ergibt sie sich aus src (js/game/impact.js). */
   function hurt(d, src, dx, dy) {
     const S = G.S;
-    const p = S.p;
+    const p = S.p; sys.durchgang(src);   // Strahl und Welle zeigen ihren Einschlag auch ohne Schaden (einschlag.js)
     if (S.test || p.dead || p.inv > 0 || p.skill === 'schild' || p.skill === 'phase' || S.over) return;
     d = Math.min(d, SP.IMPACT.cap * (S.st.hull + S.maxShield));   // nie tödlich aus voller Gesundheit
     p.sDelay = S.st.sDelay; p.inv = p.hitT = 0.35; p.flash = 0.25; S.shake = Math.max(S.shake, 7); FX.stop(0.03);
     SP.audio.play(p.shield >= d ? 'shieldHit' : 'hullHit');
     let a = 0;
-    if (p.shield > 0) { a = Math.min(p.shield, d); p.shield -= a; d -= a; }
-    if (S.ber) sys.berichtTreffer(src, a, Math.min(p.hull, d));
+    const E = sys.eigenSchild(src), vorbei = d * E.huelle; d -= vorbei;   // Railgun geht teils vorbei, Strahlen zehren stärker am Schild (schild.js)
+    if (p.shield > 0) { a = Math.min(p.shield, d * E.schild); p.shield -= a; d -= a / E.schild; }
+    d += vorbei; if (S.ber) sys.berichtTreffer(src, a, Math.min(p.hull, d));
     p.hull -= d;
     if (p.hull > 0) sys.impact(src, dx, dy);
     if (p.hull <= 0) {
@@ -243,7 +246,7 @@
   function refreshStats() {
     const S = G.S;
     const p = S.p, old = S.weapons;
-    S.st = SP.verstaerkt(SP.shipStats(S.shipId, S.test ? S.extra : null), S.hilfe);
+    S.st = SP.verstaerkt(SP.shipStats(S.shipId, S.test ? S.extra : null), S.hilfe, S.idx);
     S.weapons = S.test ? SP.loadout(sys.testKeys(), S.st, sys.testCoKey(), null, S.shipId, true) : SP.shipLoadout(S.st);
     S.weapons.forEach(function (w) {
       const o = old.filter(function (x) { return x.key === w.key && !x.aim === !w.aim; })[0];
@@ -294,6 +297,7 @@
   /* Railgun: Der Schuss trifft sofort jeden Gegner auf der Bahn genau einmal und voll, bis zum Bildrand oder Gelände. */
   function railShot(w) {
     const S = G.S, p = S.p, ox = p.x + w.mx * K.ship, oy = p.y + w.my * K.ship, a0 = fireAngle(w, ox, oy), n = w.shown;
+    sys.woher = w;
     if (w.charge) { w.flashT = 0.22; w.flashA = a0; S.shake = Math.max(S.shake, 4); }
     SP.audio.shot(w); FX.muzzle(w, ox, oy, a0, S.t); w.mz = S.t + 0.034;
     for (let i = 0; i < n; i++) {
@@ -319,6 +323,7 @@
         function (e, h, j, k, x, y, ux, uy) { treffer(e, h, j, x, y, ux, uy, d * Math.pow(SP.GUMMI.schaden, k), Math.min(w.chain, SP.GUMMI.kette)); }, function (x, y, a, l) { railTrail(x, y, a, l, w, load, false, i); });
       railTrail(ox, oy, a, len, w, load, false, i);
     }
+    sys.woher = null;
   }
   /* Spur eines Railgun-Schusses: bleibt am Ort stehen, reine Darstellung ohne Wirkung. S.rails: { x, y, a, len, t0, life, foe, … } */
   function railTrail(x, y, a, len, w, n, foe, i) {
@@ -425,7 +430,7 @@
     return true;
   }
   function hitEnemy(b, e) {
-    const S = G.S;
+    const S = G.S; sys.woher = b.w; sys.wo = b;
     let d = b.dmg, crit = false;
     if (b.rueck && e.boss) d *= SP.WILD.boss;
     if (b.war && b.war.indexOf(e) >= 0) d *= SP.GUMMI.wieder;   // abgeprallt und zurück beim selben Gegner
@@ -448,9 +453,10 @@
     if (b.w && b.w.ring) sys.ringWave(b.w, b.x, b.y, d, e);
     if (show || crit) FX.hit(b, e, crit, d);
     if (b.tier > 1 && b.form !== 'flame') superHit(b, d, show);
+    sys.woher = sys.wo = null;
   }
   function updateBeam(dt, boost, w) {
-    const S = G.S;
+    const S = G.S; sys.woher = w;
     const p = S.p, n = w.shown, oy = p.y + w.my * K.ship, bx = p.x + w.mx * K.ship, vor = w.strahlA, a0 = w.aim ? schwenkAngle(w, bx, oy, dt) : fireAngle(w, bx, oy);   // Strahl ab der Mündung des Platzes
     /* Was der Schwenk an Zeit ohne Treffer kostet (w.nach), holt der Strahl am nächsten Ziel nach: der Schaden je Sekunde bleibt gleich */
     const plus = w.aim && !w.sw ? w.nach || 0 : 0, zeit = dt + plus;
@@ -497,6 +503,7 @@
       FX.beam(bx, oy, dx, dy, len, len < V.H + 200, half * K.shot, w, dt);
       S.beams.push({ a: a, len: len, half: half * K.shot, z: K.shot, x: bx, y: oy, color: w.color, c2: w.c2, c3: w.c3, tg: w.tg, rb: w.rb, n: load });
     }
+    sys.woher = null;
     if (w.sw && !traf) w.nach = Math.min(SP.SCHWENK, (w.nach || 0) + dt);
   }
   /* Schwenk: auch Gegner treffen, die zwischen dem Winkel des vorigen Bildes (a) und dem jetzigen (b) liegen */

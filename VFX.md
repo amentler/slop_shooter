@@ -392,6 +392,10 @@ Ist eine Grenze erreicht, wird der neue Schmuckeffekt verworfen; alte werden nie
 
 Das ist eine Abschätzung aus dem Code, keine Messung. Ob 1600 auf einem Handy halten, zeigt erst ein Gerät; die Automatik ist die Absicherung.
 
+### Einschläge am eigenen Schiff
+
+`js/gfx/einschlag.js`: Kugeln platzen, Bolzen zersprühen, Bomben explodieren klein, Eis zersplittert, Blitz läuft um die Hülle, Flammen teilen sich; Railgun, Strahl und Welle zeigen Ein- und Austritt. Am Schild leuchtet zusätzlich die Stelle auf. 0,22 bis 0,34 s, höchstens acht zugleich, nur Linien und kleine Flächen in der Farbe des Geschosses, kein Weiß, unter den Gegnergeschossen gezeichnet.
+
 ### Lesbarkeit der Gegnergeschosse (Pflicht)
 Mehr Spektakel ist nur zulässig, weil diese Regeln gelten:
 1. **Gegnergeschosse zuletzt** und mit eigenem Aussehen: dunkler Hof (`#03040b`, Alpha 0,55, Radius + 3, nicht additiv), Farbring, weißer Kern. Der Hof schneidet jedes Geschoss aus Feuer und Blitz heraus.

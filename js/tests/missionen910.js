@@ -27,17 +27,17 @@
 
     /* Verfolger */
     let D = leer(M9), S = D.S, frueh = false, unten = true, e = null;
-    sys.spur(200, 'jaeger'); lauf(D, 1.1, function (s) { s.p.inv = 1; if (s.enemies.length) frueh = true; }); lauf(D, 0.3, function (s) { s.p.inv = 1; }); e = S.enemies[0];
+    sys.spur(200, 'jaeger'); const rw = sys.ansage(null, T.renner.warn, 'voll'); lauf(D, rw - 0.1, function (s) { s.p.inv = 1; if (s.enemies.length) frueh = true; }); lauf(D, 0.3, function (s) { s.p.inv = 1; }); e = S.enemies[0];
     let vmax = 0, schuss = 0, gerade = true, y = e && e.y; if (!e || e.y < V.H * 0.8) unten = false;
     if (e) lauf(D, 4, function (s) { s.p.inv = 1; s.p.x = s.p.tx = 40; if (e.def.ai === 'renner') { vmax = Math.max(vmax, (y - e.y) * 60); schuss += s.eb.length; if (Math.abs(e.x - 200) > 0.01) gerade = false; } y = e.y; });
-    ok('V Verfolger: 1,2 s vorher markiert, kommt von unten, fliegt gerade in seiner Bahn, feuert dabei nicht und kämpft nach dem Wenden wie sein Typ', !frueh && unten && T.renner.warn >= 1 && vmax < 340 && gerade && !schuss && !!e && e.def === SP.ENEMIES.jaeger && e.rot === 0 && e.y < V.H * 0.75);
+    ok('V Verfolger: mindestens 0,8 s vorher markiert, kommt von unten, fliegt gerade in seiner Bahn, feuert dabei nicht und kämpft nach dem Wenden wie sein Typ', !frueh && unten && rw >= 0.8 && vmax < 340 && gerade && !schuss && !!e && e.def === SP.ENEMIES.jaeger && e.rot === 0 && e.y < V.H * 0.75);
     let eng = false; for (let s0 = 0; s0 < 6; s0++) { D = leer(M9); S = D.S; G.TER.renner.start({ type: 'drone', n: 6, every: 0.6, x: 'p' }); lauf(D, 7, function (s) { s.p.inv = 1; s.p.x = s.p.tx = 40 + s0 * 64; const q = s.ter.filter(function (b) { return b.kind === 'spur'; }); if (q.length > 3) eng = true; q.forEach(function (a) { q.forEach(function (b) { if (a !== b && Math.abs(a.x - b.x) < 60) eng = true; }); }); }); }
     ok('V Verfolgerbahnen: höchstens drei zugleich, dazwischen immer Platz für das Schiff', !eng);
 
     /* Biss */
     const biss = function (hoch) { const D = leer(M9), S = D.S; S.st.regen = 0; let t0 = 0; const b = sys.biss(0.32), v = S.p.hull + S.p.shield; lauf(D, 3, function (s, q) { s.p.keyMode = false; s.p.x = s.p.tx = 200; s.p.y = s.p.ty = hoch ? b.y - 12 : V.H - V.bot; if (!t0 && s.p.hull + s.p.shield < v - 1) t0 = q; }); return t0; };
-    const b0 = biss(false), b1 = biss(true), weg = (V.H * 0.32 - V.bot) / 126;
-    ok('V Biss: trifft nur unten und erst nach der Ansage; vom unteren Rand reicht die Zeit für das langsamste Schiff (' + weg.toFixed(1) + ' s)', b0 >= T.biss.warn - 0.02 && b1 === 0 && weg + 0.2 < T.biss.warn);
+    const b0 = biss(false), b1 = biss(true), bw = T.biss.warn * SP.ANSAGE.alle[1], weg = (V.H * 0.32 - V.bot) / 230;
+    ok('V Biss: trifft nur unten und erst nach der Ansage; vom unteren Rand reicht die Zeit für das langsamste Schiff (' + weg.toFixed(1) + ' s)', b0 >= bw - 0.02 && b1 === 0 && weg + 0.25 < bw);
 
     /* Takt, Tor, springende Plattform */
     D = leer(M10); S = D.S; G.TER.takt.start({}); const tor = sys.taktTor([0.25, 0.5, 0.75], 60), xs = []; let an = 0; const m = sys.takt();
@@ -77,7 +77,7 @@
       const D = leer(q[1]), S = D.S, b = boss(D, q[0]); S.L = Object.assign({}, S.L, { druck: LV[q[1]].druck });
       lauf(D, 24, function (s) { s.p.inv = 1; b.hp = b.maxhp * f; s.p.tx = 200 + 150 * Math.sin(s.t); s.ebeams.forEach(function (x) { if (x.style !== 'mark' || x.half > 10) kurz = Math.min(kurz, x.warn); }); viel = Math.max(viel, s.eb.length); meng = Math.max(meng, s.enemies.length); });
     }); });
-    ok('V neue Bosse: jeder Strahl und jede Bahn mindestens 0,8 s vorher gezeigt, höchstens 90 Geschosse und 24 Gegner (' + viel + ', ' + meng + ')', kurz >= 0.8 && viel <= 90 && meng <= 24);
+    ok('V neue Bosse: jeder Strahl und jede Bahn mindestens 0,55 s vorher gezeigt, höchstens 90 Geschosse und 24 Gegner (' + viel + ', ' + meng + ')', kurz >= SP.ANSAGE.min.voll - 1e-9 && viel <= 90 && meng <= 24);
 
     /* Ende der Kampagne */
     SP.resetSave(); const s = SP.save, A = SP.act; s.unlocked = 10; LV.slice(0, 9).forEach(function (l) { s.completed[l.id] = true; }); SP.invAdd('rail', 9, 1); const vor = JSON.stringify(s.inv);

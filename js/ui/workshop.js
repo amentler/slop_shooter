@@ -255,7 +255,7 @@
     const tabs = '<div class="dock-tabs" role="tablist">' + Object.keys(TABS).filter(function (t) { return m !== 'wide' || t === 'haendler'; }).map(function (t) { return tabBtn(t, open === 'haendler' ? t === 'haendler' : t === lagerTab); }).join('') + goHtml() + '</div>';
     const shipPart = statsHtml(st, ws) + D.html({ selSlot: selSlot, arm: armed(), extra: shipsHtml(), layer: layer }), cls = ' t-' + open + ' l-' + layer;
     const zeigt = function (name) { return m === 'wide' || name === open; };   // der verdeckte Reiter bleibt leer: bei Hunderten Waffen wäre er die halbe Arbeit
-    const lager = pane('lager', !zeigt('lager') ? '' : layer === 'geraete' ? UI.gear.lager() : UI.lager.html()), rest = pane('haendler', !zeigt('haendler') ? '' : UI.bench.shopHtml(m, UI.lager.shop(), UI.gear.shop()));
+    const lager = pane('lager', !zeigt('lager') ? '' : layer === 'geraete' ? UI.gear.lager() : UI.lager.html()), rest = pane('haendler', !zeigt('haendler') ? '' : UI.bench.shopHtml(m, UI.lager.shop, UI.gear.shop));
     if (m === 'wide') {
       return '<div class="dock wide' + cls + '"><div class="dock-col c-lager"><div class="dock-tabs" role="tablist">' + tabBtn('lager', layer === 'waffen') + tabBtn('geraete', layer === 'geraete') + '</div>' + lager + '</div>' +
         '<div class="dock-col c-ship">' + shipPart + '</div><div class="dock-col c-side">' + detailHtml() + tabs + rest + UI.fit.html() + '</div></div>';
@@ -277,7 +277,8 @@
   /* Kachel am oberen Rand der Liste: kommt darüber etwas hinzu (ausgebaut), bleibt sie stehen, wo sie war */
   function anker(g) {
     if (!g || !(g.scrollTop > 0)) return null;
-    const top = g.getBoundingClientRect().top, e = [].filter.call(g.querySelectorAll('.tile[data-arg]'), function (x) { return x.getBoundingClientRect().bottom > top + 8; })[0];
+    const top = g.getBoundingClientRect().top; let e = null;
+    for (const x of g.querySelectorAll('.tile[data-arg]')) if (x.getBoundingClientRect().bottom > top + 8) { e = x; break; }
     return e ? { act: e.dataset.act, arg: e.dataset.arg, y: e.getBoundingClientRect().top - top } : null;
   }
   function verankern(g, a) {
@@ -289,6 +290,7 @@
     kept = { anker: anker(panes(document)[0]), pane: shownPane, tops: panes(document).map(function (g) { return g ? g.scrollTop : 0; }), sel: shownSel, detail: d ? d.scrollTop : 0 };
   }
   function selId() { return (tab === 'haendler' ? UI.bench.mark() : '') + (comb ? 'comb' + (comb.b || '') : sel && sel.charAt(0) === 'w' ? SP.parseKey(sel.slice(2)).id + selSlot : sel + '|' + selSlot); }
+  UI.views.werkstatt.ort = paneId;
   UI.views.werkstatt.after = function (root) {
     UI.lager.icons(root);
     D.layout(root);

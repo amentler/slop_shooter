@@ -5,7 +5,7 @@
   const SP = window.SP, G = SP.game, sys = G.sys, FX = SP.fx, V = SP.gfx.view, W = V.W;
   const TAU = Math.PI * 2, DOWN = Math.PI / 2, RAD = Math.PI / 180, Z = SP.SIZE ? SP.SIZE.boss : 1;
   const Q = G.bossKit, cap = Q.cap, toP = Q.toP, glide = Q.glide, rand = SP.util.rand;
-  const AI = G.BOSS_AI;
+  const AI = G.BOSS_AI, an = sys.ansage, ab = sys.abstand;   // js/game/ansage.js
 
   /* Fliegt weich zum Bahnpunkt; er selbst wandert höchstens mit Tempo v, springt also auch beim Phasenwechsel nicht. */
   function flug(o, tx, ty, v, dt) {
@@ -54,10 +54,10 @@
       if (!e.platten.length) for (let s = -1; s <= 1; s += 2) { const b = sys.platte(x + s * P.x, -40, P.w, s * P.a); b.frei = true; b.fest = s; e.platten.push(b); }
       e.platten.forEach(function (b) { b.x = e.x + b.fest * P.x; b.y += (e.y + P.y - b.y) * Math.min(1, 2.4 * dt); });
       faecher(e, dt, 1.8, [[x, y]]);
-      if (e.t2 <= 0 && !e.winkel) e.winkel = zielen(e, P);
+      if (e.t2 <= 0 && !e.winkel) e.winkel = zielen(e, P, an(e, 0.95));
       if (e.winkel) {
         const q = e.winkel; q.t += dt;
-        if (q.t > 0.9) { q.nt -= dt; if (q.nt <= 0) { q.nt = 0.13; q.n--; sys.salvo(e.arms[0].w, x, y, q.a, { n: 1, sp: 165 }); if (!q.n) { e.winkel = null; e.t2 = 4; } } }
+        if (q.t > q.sek - 0.05) { q.nt -= dt; if (q.nt <= 0) { q.nt = 0.13; q.n--; sys.salvo(e.arms[0].w, x, y, q.a, { n: 1, sp: 165 }); if (!q.n) { e.winkel = null; e.t2 = 4; } } }
       }
     } else if (ph === 2) {
       if (!e.bild || e.bild.dead) { if (!e.bild) e.bild = abbild(e); else if ((e.neu = (e.neu || 2) - dt) <= 0) { e.neu = 0; e.bild = abbild(e); } }
@@ -78,25 +78,26 @@
       if (e.la !== undefined) e.la = sys.turn(e.la, toP(x, y), 1.4 * dt);
       flug(e, W / 2 + Math.sin(e.w * 0.55) * 78, 150, 270, dt);
       if (e.t1 <= 0) {
-        if (!e.luecke) { e.luecke = { t: 0, a: cap(toP(e.x, e.y) + rand(-0.55, 0.55), DOWN - 1, DOWN + 1) }; lueckeZeigen(e, function () { return [e.x, e.y]; }, e.luecke.a, D.luecke, 0.95); }
-        e.luecke.t += dt; e.lade = Math.min(1, e.luecke.t / 0.95);
-        if (e.luecke.t >= 0.95) { ring(e.arms[0].w, e.x, e.y, e.luecke.a, D.luecke, 24, 110); e.luecke = null; e.lade = 0; e.t1 = 1.35; }
+        const sek = an(e, 0.95, 'voll');
+        if (!e.luecke) { e.luecke = { t: 0, a: cap(toP(e.x, e.y) + rand(-0.55, 0.55), DOWN - 1, DOWN + 1) }; lueckeZeigen(e, function () { return [e.x, e.y]; }, e.luecke.a, D.luecke, sek); }
+        e.luecke.t += dt; e.lade = Math.min(1, e.luecke.t / sek);
+        if (e.luecke.t >= sek) { ring(e.arms[0].w, e.x, e.y, e.luecke.a, D.luecke, 24, 110); e.luecke = null; e.lade = 0; e.t1 = 1.35; }
       }
       if (e.t2 <= 0) {
-        e.t2 = 3.6; e.la = toP(x, y);
-        sys.beams(e, e.arms[1].w, function () { return [e.x, e.y + 20 * Z, e.la]; }, { n: 1, beam: { warn: 1.1, fire: 0.5, half: 9, dmg: 24 } });
+        e.t2 = ab(e, 3.6, 1.1, 'voll'); e.la = toP(x, y);
+        sys.beams(e, e.arms[1].w, function () { return [e.x, e.y + 20 * Z, e.la]; }, { n: 1, beam: { warn: an(e, 1.1, 'voll'), fire: 0.5, half: 9, dmg: 24 } });
       }
     }
   };
-  /* Fünferfächer aus allen Stellen von; die Scheibe glüht 0,5 s vorher auf (e.lade) */
+  /* Fünferfächer aus allen Stellen von; die Scheibe glüht vorher auf (e.lade, Grundzeit 0,5 s) */
   function faecher(e, dt, takt, von) {
-    if (e.t1 > 0) { e.lade = Math.max(0, 1 - e.t1 / 0.5); return; }
-    e.t1 = takt; e.lade = 0;
+    if (e.t1 > 0) { e.lade = Math.max(0, 1 - e.t1 / an(e, 0.5)); return; }
+    e.t1 = ab(e, takt, 0.5); e.lade = 0;
     const a = DOWN + cap(toP(e.x, e.y) - DOWN, -0.25, 0.25);
     von.forEach(function (q) { sys.salvo(e.arms[0].w, q[0], q[1], q[0] === e.x ? a : Math.PI - a, { n: 5, arc: 1.25, sp: 128 }); });
   }
   /* Winkelschuss: Schusswinkel über die Platte, die das Schiff trifft (Spiegelbild des Schiffs an der Platte), und die Linie samt Knick */
-  function zielen(e, P) {
+  function zielen(e, P, sek) {
     const p = G.S.p, x = e.x, y = e.y + 20 * Z; let best = null;
     e.platten.forEach(function (b) {
       const nx = -Math.sin(b.a), ny = Math.cos(b.a), d = (p.x - b.x) * nx + (p.y - b.y) * ny, ix = p.x - 2 * d * nx, iy = p.y - 2 * d * ny;
@@ -104,8 +105,8 @@
       const u = (x + (ix - x) * f - b.x) * Math.cos(b.a) + (y + (iy - y) * f - b.y) * Math.sin(b.a), c = cap(u, -P.w / 2 + 14, P.w / 2 - 14);
       if (!best || Math.abs(u - c) < best.fehl) best = { fehl: Math.abs(u - c), a: Math.atan2(b.y + Math.sin(b.a) * c - y, b.x + Math.cos(b.a) * c - x) };
     });
-    const q = { t: 0, a: best.a, n: 3, nt: 0 };
-    for (let i = 0; i < 2; i++) sys.eBeam({ style: 'mark', color: '#e8fbff', half: 1.2, warn: 0.95, fire: 0, src: e, at: function (b) {
+    const q = { t: 0, a: best.a, n: 3, nt: 0, sek: sek };
+    for (let i = 0; i < 2; i++) sys.eBeam({ style: 'mark', color: '#e8fbff', half: 1.2, warn: sek, fire: 0, src: e, at: function (b) {
       const L = sys.spiegelBahn(e.x, e.y + 20 * Z, q.a), j = i * 2;
       if (L.length < j + 4) { b.len = 0; return; }
       b.x = L[j]; b.y = L[j + 1]; b.a = Math.atan2(L[j + 3] - b.y, L[j + 2] - b.x); b.len = Math.sqrt((L[j + 2] - b.x) * (L[j + 2] - b.x) + (L[j + 3] - b.y) * (L[j + 3] - b.y));
@@ -138,15 +139,15 @@
     if (ph === 1) {
       if (e.t2 <= 0) { e.t2 = 7; e.soll = -e.soll; e.t1 = 1.6; SP.audio.play('skillReady'); }
       const i = e.soll < 0 ? 0 : 1;
-      e.lade[1 - i] = 0; e.lade[i] = Math.abs(e.dreh - e.soll) > 0.05 ? 0 : cap(1 - e.t1 / 0.7, 0, 1);
-      if (e.t1 <= 0) { if (i) { e.t1 = 1.7; frost(e, A[1].w); } else { e.t1 = 2.6; glut(e, A[0].w, 16, W - 16, 4); } e.lade[i] = 0; }
+      e.lade[1 - i] = 0; e.lade[i] = Math.abs(e.dreh - e.soll) > 0.05 ? 0 : cap(1 - e.t1 / an(e, 0.7), 0, 1);
+      if (e.t1 <= 0) { if (i) { e.t1 = ab(e, 1.7, 0.7); frost(e, A[1].w); } else { e.t1 = ab(e, 2.6, 0.7); glut(e, A[0].w, 16, W - 16, 4); } e.lade[i] = 0; }
     } else if (ph === 2) {
-      const g = e.grenze;
-      if (e.t2 <= 0) { e.t2 = 8; const o = [0.3, 0.5, 0.7].filter(function (f) { return Math.abs(f * W - g.x) > 30; }); g.ziel = { x: o[Math.floor(SP.rng() * o.length)] * W, t: SP.TERRAIN.grenze.zeigen }; }
+      const g = e.grenze, takt = ab(e, 1.5, 0.6);
+      if (e.t2 <= 0) { e.t2 = 8; const o = [0.3, 0.5, 0.7].filter(function (f) { return Math.abs(f * W - g.x) > 30; }); g.ziel = { x: o[Math.floor(SP.rng() * o.length)] * W, t: an(e, SP.TERRAIN.grenze.zeigen, 'voll') }; }
       e.sp += dt;
-      e.lade = [cap(1 - e.t1 / 0.7, 0, 1), cap(1 - (1.5 - e.sp) / 0.6, 0, 1)];
-      if (e.t1 <= 0) { e.t1 = 2.6; glut(e, A[0].w, 16, g.x - 24, g.x > W * 0.55 ? 3 : 2); }
-      if (e.sp >= 1.5) {   // Frost: Bahnen im Abstand von mindestens 78 in der rechten Hälfte, jede zweite Salve versetzt
+      e.lade = [cap(1 - e.t1 / an(e, 0.7), 0, 1), cap(1 - (takt - e.sp) / an(e, 0.6), 0, 1)];
+      if (e.t1 <= 0) { e.t1 = ab(e, 2.6, 0.7); glut(e, A[0].w, 16, g.x - 24, g.x > W * 0.55 ? 3 : 2); }
+      if (e.sp >= takt) {   // Frost: Bahnen im Abstand von mindestens 78 in der rechten Hälfte, jede zweite Salve versetzt
         e.sp = 0; e.vers = !e.vers; const b = W - g.x - 10, n = Math.max(2, Math.floor(b / 78));
         for (let i = 0; i < n; i++) { const x = g.x + 14 + b * (i + (e.vers ? 0.25 : 0.75)) / n; sys.salvo(A[1].w, e.x + 24 * Z, e.y + 24 * Z, Math.atan2(p.y - e.y, x - e.x - 24 * Z), { n: 1, sp: 138 }); }
       }
@@ -172,24 +173,25 @@
     flug(e, cx + Math.cos(e.um) * R, cy + Math.sin(e.um) * R * 0.75, 90, dt);
     const g = e.gang; let tx = cx - Math.cos(e.um) * R, ty = cy - Math.sin(e.um) * R * 0.75;
     if (g) {
-      g.t += dt; const u = V.H - V.bot + 4;   // 1,2 s Ansage, dann zur Kante, hinab, kurz halten, wieder hinauf
-      if (g.t > 0.7 && g.t < 1.6) { tx = g.x; ty = cy; } else if (g.t >= 1.6 && g.t < 5.4) { tx = g.x; ty = g.t < 2.8 ? cy + (u - cy) * (g.t - 1.6) / 1.2 : g.t < 3.8 ? u : u + (cy - u) * Math.min(1, (g.t - 3.8) / 1.2); }
-      if (g.t > 5.4) { e.gang = null; e.t2 = 6; }
+      g.t += dt; const u = V.H - V.bot + 4, q = g.t - g.sek;   // während der Ansage zur Kante, dann hinab, kurz halten, wieder hinauf
+      if (q < 0 && g.t > g.sek - 0.9) { tx = g.x; ty = cy; } else if (q >= 0 && q < 3.8) { tx = g.x; ty = q < 1.2 ? cy + (u - cy) * q / 1.2 : q < 2.2 ? u : u + (cy - u) * Math.min(1, (q - 2.2) / 1.2); }
+      if (q > 3.8) { e.gang = null; e.t2 = 6; }
     } else if (e.t2 <= 0) {
-      e.gang = { t: 0, x: S.p.x < W / 2 ? W - D.gang : D.gang }; SP.audio.play('bossWarn', { vol: 0.4 });
-      sys.eBeam({ style: 'mark', color: A[1].w.color, half: D.haelfte * Z, warn: 1.6, fire: 0, x: e.gang.x, y: cy, a: DOWN, src: e });
+      e.gang = { t: 0, x: S.p.x < W / 2 ? W - D.gang : D.gang, sek: an(e, 1.6, 'voll') }; sys.ansageTon(e.gang.sek);
+      sys.eBeam({ style: 'mark', color: A[1].w.color, half: D.haelfte * Z, warn: e.gang.sek, fire: 0, x: e.gang.x, y: cy, a: DOWN, src: e });
     }
     flug(z, tx, ty, 480, dt);
     sys.setHits(e, [[0, 0, D.haelfte], [(z.x - e.x) / Z, (z.y - e.y) / Z, D.haelfte]]);
     /* Angriffe im Wechsel; die unterwegs fliegende Frosthälfte setzt aus */
-    if (e.t1 <= 0.95 && !e.feuer) {
+    const sek = an(e, 0.95, 'voll');
+    if (e.t1 <= sek && !e.feuer) {
       if (e.wer && g) e.wer = 0;
       e.feuer = { a: e.wer ? cap(toP(z.x, z.y) + rand(-0.5, 0.5), DOWN - 1, DOWN + 1) : 0 };
-      if (e.wer) lueckeZeigen(e, function () { return [z.x, z.y]; }, e.feuer.a, D.luecke, 0.95);
+      if (e.wer) lueckeZeigen(e, function () { return [z.x, z.y]; }, e.feuer.a, D.luecke, sek);
     }
-    e.lade[e.wer] = e.feuer ? cap(1 - e.t1 / 0.95, 0, 1) : 0; e.lade[1 - e.wer] = 0;
+    e.lade[e.wer] = e.feuer ? cap(1 - e.t1 / sek, 0, 1) : 0; e.lade[1 - e.wer] = 0;
     if (e.t1 <= 0) {
-      if (e.wer) { ring(A[1].w, z.x, z.y, e.feuer.a, D.luecke, 20, 106); e.t1 = 1.9; } else { e.burst = 3; e.bt = 0; e.t1 = 1.9; }
+      if (e.wer) { ring(A[1].w, z.x, z.y, e.feuer.a, D.luecke, 20, 106); e.t1 = ab(e, 1.9, 0.95, 'voll'); } else { e.burst = 3; e.bt = 0; e.t1 = ab(e, 1.9, 0.95, 'voll'); }
       e.lade = [0, 0]; e.feuer = null; e.wer = 1 - e.wer;
     }
     Q.burst(e, dt, 0.24, function () { sys.salvo(A[0].w, e.x, e.y + 10 * Z, toP(e.x, e.y), { n: 1, sp: 130, r: 8 }); });

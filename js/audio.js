@@ -126,6 +126,10 @@
     wing:       [0, 200, function (t) { tone(t, 'sine', 1100, 700, 0.035, 0.05); }],
     /* Treffer und Abschüsse */
     hit:        [0, 45, function (t) { noise(t, 'highpass', 2600, 0, 0.03, 0.07); tone(t, 'triangle', 420, 240, 0.03, 0.05); }],
+    /* Gegnergeschoss zerplatzt ohne Schaden: Schonzeit, Streifschuss, Schutzimpuls */
+    prallHuelle:[0, 60, function (t) { noise(t, 'bandpass', 1900, 700, 0.05, 0.1, 0.002, 1.5); tone(t, 'triangle', 300, 150, 0.05, 0.07); }],
+    prallSchild:[0, 60, function (t) { tone(t, 'sine', 1500, 950, 0.08, 0.07); noise(t, 'bandpass', 3600, 2200, 0.04, 0.03, 0.002, 3); }],
+    schildBruch:[2, 150, function (t) { noise(t, 'highpass', 2600, 1200, 0.4, 0.16, 0.002, 1); tone(t, 'triangle', 1300, 180, 0.35, 0.14); tone(t, 'sine', 240, 60, 0.3, 0.16); }],
     reflect:    [0, 80, function (t) { tone(t, 'triangle', 1900, 2500, 0.06, 0.09); }],
     boom:       [1, 60, function (t) { noise(t, 'lowpass', 1400, 220, 0.28, 0.3); tone(t, 'sine', 150, 50, 0.22, 0.28); }],
     boomBig:    [1, 90, function (t) { noise(t, 'lowpass', 1100, 120, 0.55, 0.4); tone(t, 'sine', 95, 34, 0.5, 0.4); tone(t, 'triangle', 300, 80, 0.2, 0.12); }],
@@ -152,6 +156,7 @@
       noise(t, 'bandpass', 500, 4000, 0.4, 0.2, 0.08, 0.9); tone(t, 'sawtooth', 200 * k, 820 * k, 0.36, 0.1, 0.03); tone(t + 0.3, 'sine', 160 * k, 50, 0.4, 0.34);
     }],
     skillReady: [1, 400, function (t) { notes(t, 'sine', [81, 88], 0.09, 0.16, 0.12); }],
+    ansage:     [1, 200, function (t, o) { const d = o.d || 0.6; tone(t, 'sawtooth', 150, 420, d, 0.1, 0.03); tone(t, 'square', 75, 210, d, 0.05, 0.03); }],   // Bossangriff lädt auf: steigt o.d Sekunden lang an
     bossWarn:   [2, 1500, function (t) { for (let i = 0; i < 3; i++) { tone(t + i * 0.5, 'sawtooth', 233, 196, 0.42, 0.11, 0.04); tone(t + i * 0.5, 'square', 116.5, 98, 0.42, 0.06, 0.04); } }],
     win:        [2, 2000, function (t) {
       notes(t, 'triangle', [74, 78, 81, 83], 0.14, 0.3, 0.16);

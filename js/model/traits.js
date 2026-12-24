@@ -4,8 +4,9 @@
   const SP = window.SP, E = SP.EIGEN, L = E.liste, IDS = Object.keys(L);
   /* Messwerte einer Waffe je Eigenschaft */
   function values(id, lvl) {
-    const w = SP.buildWeapon(id + ':' + lvl), d = SP.MODULES[id], m = d.m, shot = w.form === 'bullet' || w.form === 'orb', aura = w.form === 'aura';
+    const w = SP.buildWeapon(id + ':' + lvl), d = SP.MODULES[id], m = d.m, sch = SP.schildArt(w.tg), shot = w.form === 'bullet' || w.form === 'orb', aura = w.form === 'aura';
     return { w: w,
+      dring: aura || !sch.dring ? 0 : 2, brech: aura || sch.dring || sch.brech === 1 ? 0 : sch.brech,   // was hindurchgeht, muss nicht brechen
       lade: w.charge ? w.tier : 0, streu: w.tg.streu || (w.count > 1 && !(w.charge && w.form === 'flame' && !w.tg.welle && !w.tg.drohne)) ? w.count : 0, such: w.homing || w.fern ? 2 : 0, ziel: w.aim ? 3 : w.aimR ? 2 : 0,
       dauer: w.form === 'beam' && !w.rail ? 1 : 0, prall: w.form === 'front' ? 2 * w.prall : w.prall, kette: w.chain, halt: w.hold, kalt: w.frost, expl: w.form === 'flame' ? 0 : w.explode, brand: aura ? 0 : m.burn || 0, durch: aura ? 0 : (w.form === 'flame' || w.form === 'front') && m.pierce ? 99 : w.pierce,   // Flammen und Fronten gehen immer durch alles; gezeigt wird es, wenn eine Zutat es mitbringt
       pendel: w.wave ? 2 : 0, druck: w.form === 'front' ? 3 : w.ring ? 2 : 0, blend: w.blend,
@@ -40,7 +41,7 @@
      Wird aus einem Strahl ein Geschoss, bleibt davon das Tempo; eine Flamme brennt so ununterbrochen wie er. */
   function kept(t, x) {
     const v = x.v, f = x.traeger.split(' ')[0];
-    return v[t] || (t === 'such' && v.ziel) || (t === 'ziel' && v.such) || (t === 'tempo' && f === 'beam') || (t === 'dauer' && (v.tempo || f === 'flame'));
+    return v[t] || (t === 'such' && v.ziel) || (t === 'ziel' && v.such) || (t === 'tempo' && f === 'beam') || (t === 'dauer' && (v.tempo || f === 'flame')) || (t === 'brech' && v.dring);
   }
   /* Eigenschaften der Zutat from, die der Waffe id ganz fehlen */
   SP.traitLost = function (from, id) { const x = SP.traitsOf(id); return Object.keys(SP.traitsOf(from).v).filter(function (t) { return !kept(t, x); }); };

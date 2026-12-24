@@ -65,15 +65,6 @@
     const r = run(); if (!r) return '';
     return '<div class="st-closed"><p><b>Händler geschlossen.</b> Er öffnet nach der Mission oder einer Zerstörung. Kombinieren und Umrüsten gehen jederzeit.</p>' + btn('runQuit', r.L.id, 'Mission aufgeben') + '</div>';
   };
-  /* Etappen auf der Missionskarte und die Knöpfe dazu */
-  UI.stageLine = function (i) {
-    const L = SP.LEVELS[i], n = SP.stagesOf(L).length;
-    return n < 2 ? '' : '<p class="st-line">' + dots(n, SP.runStage(i)) + ' ' + n + ' Etappen</p>';
-  };
-  UI.startButtons = function (i, label) {
-    const st = SP.runStage(i);
-    return st ? '<div class="st-btns">' + btn('start', i, 'Weiter<br>Etappe ' + (st + 1), 'pri') + btn('runQuit', SP.LEVELS[i].id, 'Von vorn') + '</div>' : btn('start', i, label, 'pri');
-  };
   /* Hauptmenü: ein laufender Einsatz steht als erster Knopf da */
   function menu() {
     const b = H.$('menu-run'), r = run();

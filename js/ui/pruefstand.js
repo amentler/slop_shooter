@@ -127,7 +127,7 @@
   UI.onMissionEnd = function (r) { if (P.an()) fenster(r.win ? 'Mission erfüllt' : 'Schiff zerstört', r.win ? 'win' : 'lose', false); else ende(r); };
   UI.onStageEnd = function (r) { if (P.an()) fenster('Etappe geschafft', 'win', true); else etappe(r); };
   UI.show = function (v) {
-    if (v === 'pruefstand') { if (!P.betreten()) { UI.toast('Den Prüfstand gibt es nur im Entwicklermodus'); v = 'spielstand'; } }
+    if (v === 'pruefstand' || v === 'szenarien') { if (!P.betreten()) { UI.toast('Den Prüfstand gibt es nur im Entwicklermodus'); v = 'spielstand'; } }
     else if (P.an()) { P.verlassen(); SP.audio.setVolume(); SP.syncDev(); }
     zeig(v);
   };

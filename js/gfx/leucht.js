@@ -191,8 +191,21 @@
   };
 
   /* ---------- Bildatlas ----------
-     Zwischenbilder liegen in einer gemeinsamen Textur, in Reihen gleicher Höhe. Voll: erst doppelt so hoch, dann von vorn. */
-  let A = null, gen = 0;
+     Zwischenbilder liegen in einer gemeinsamen Textur, in Reihen gleicher Höhe. Voll: erst doppelt so hoch
+     (der Inhalt wandert mit), dann von vorn. */
+  let A = null, gen = 0, wuchs = -1;   // wuchs = Stand gen, der durch Wachsen entstand
+  function wachsen() {   // von 2048 auf 4096 Zeilen, ohne ein Bild neu zu laden
+    const alt = T.atlas, a = A, f = g.createFramebuffer();
+    T.atlas = null; atlasNeu(4096); A.x = a.x; A.y = a.y; A.reihen = a.reihen; wuchs = gen;
+    g.bindFramebuffer(g.FRAMEBUFFER, f); g.framebufferTexture2D(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.TEXTURE_2D, alt, 0);
+    g.bindTexture(g.TEXTURE_2D, T.atlas); g.copyTexSubImage2D(g.TEXTURE_2D, 0, 0, 0, 0, 0, a.w, a.h);
+    g.bindFramebuffer(g.FRAMEBUFFER, null); g.deleteFramebuffer(f); g.deleteTexture(alt);
+  }
+  function gilt(z) {   // liegt noch an seinem Platz
+    if (!z || z.g === gen) return !!z;
+    if (z.g !== gen - 1 || wuchs !== gen) return false;
+    z.g = gen; z.v /= 2; z.dv /= 2; return true;
+  }
   function atlasNeu(h) {
     A = { w: 2048, h: h, x: 0, y: 0, reihen: [] }; gen++;
     if (!T.atlas) T.atlas = textur(); else g.bindTexture(g.TEXTURE_2D, T.atlas);
@@ -200,9 +213,9 @@
   }
   function lage(img) {   // Platz des Bildes: Ort und Maß eines Bildpunkts in der Textur
     let z = img.atlas;
-    if (z && z.g === gen) return z;
+    if (gilt(z)) return z;
     if (!(img.width > 0) || !(img.height > 0)) return null;
-    let q = img;
+    let q = img.malen ? img.malen() : img;   // Buchstaben entstehen erst hier, auf der gemeinsamen Hilfsleinwand
     const k = Math.min(1, 1000 / img.width, 1000 / img.height);
     if (k < 1) { q = document.createElement('canvas'); q.width = Math.floor(img.width * k); q.height = Math.floor(img.height * k); q.getContext('2d').drawImage(img, 0, 0, q.width, q.height); }
     const w = Math.ceil((q.width + 2) / 16) * 16, h = Math.ceil((q.height + 2) / 16) * 16;
@@ -211,7 +224,7 @@
     if (!r) {
       if (A.y + h > A.h) {
         schub();
-        atlasNeu(A.h < 4096 && g.getParameter(g.MAX_TEXTURE_SIZE) >= 4096 ? 4096 : A.h);
+        if (A.h < 4096 && g.getParameter(g.MAX_TEXTURE_SIZE) >= 4096) wachsen(); else atlasNeu(A.h);
       }
       r = { x: 0, y: A.y, h: h }; A.y += h; A.reihen.push(r);
     }
@@ -221,6 +234,7 @@
     r.x += w; L.geladen++;
     return z;
   }
+  L.stand = function () { return A && { hoehe: A.h, voll: A.y, neu: gen }; };   // für Messungen
   L.vorlegen = function (img) { if (geht) lage(img); };
 
   /* ---------- Zeichenstift ----------
@@ -416,8 +430,11 @@
     }
     vier4(I[0], I[1], I[2], I[2]);
   }
-  /* ---------- Schrift: jedes Zeichen einmal weiß gezeichnet, im Flug nur gefärbt gesetzt ---------- */
-  const ART = {}; let nurLaden = false;
+  /* ---------- Schrift: jedes Zeichen einmal weiß gezeichnet, im Flug nur gefärbt gesetzt ----------
+     Ein neues Zeichen kostet am Handy 1 bis 3 ms. Ein Bild legt darum höchstens NEU ms lang Zeichen an; was dann noch fehlt, steht kurz in
+     einer schon vorhandenen Größe da (oder gar nicht) und kommt über L.schriftNach in den nächsten Bildern. */
+  const ART = {}, NEU = 2.5, WART = new Map(); let nurLaden = false, neuMs = 0;
+  const hilf = document.createElement('canvas'), hx = hilf.getContext('2d', { willReadFrequently: true });
   function schriftart() {   // '700 12px system-ui' → Maß und Zeichenbilder je Stärke und Schrift
     let o = ART[S.font]; if (o) return o;
     const m = /^(.*?)([\d.]+)px\s*(.*)$/.exec(S.font) || ['', '', '12', 'sans-serif'], id = m[1] + '|' + m[3], px = +m[2];
@@ -425,18 +442,32 @@
     if (!b) {
       const c = document.createElement('canvas').getContext('2d'), h = function (l) { c.textBaseline = l; return c.measureText('H').actualBoundingBoxAscent || 0; };
       c.font = m[1] + '100px ' + m[3];
-      b = ART[id] = { vor: m[1], nach: m[3], c: c, w: {}, z: {}, mitte: (h('alphabetic') - h('middle')) / 100 };
+      b = ART[id] = { vor: m[1], nach: m[3], c: c, w: {}, z: {}, da: {}, id: id, mitte: (h('alphabetic') - h('middle')) / 100 };
     }
     return (ART[S.font] = { b: b, px: px });
   }
   function weite(o, t) { let w = 0; for (const z of t) w += o.b.w[z] || (o.b.w[z] = o.b.c.measureText(z).width / 100); return w * o.px; }
   function zeichen(b, z, g1, rand) {   // g1 = Bildpunkte je Geviert, rand = Linienbreite in Geviert (0 = gefüllt)
     const key = z + g1 + '|' + rand; let s = b.z[key]; if (s) return s;
-    const c = document.createElement('canvas'), w = weite({ b: b, px: 1 }, z), p = rand / 2 + 0.12; c.width = Math.ceil((w + 2 * p) * g1); c.height = Math.ceil((1.2 + 2 * p) * g1);
-    const x = c.getContext('2d'); x.font = b.vor + g1 + 'px ' + b.nach; x.fillStyle = x.strokeStyle = '#ffffff'; x.lineJoin = 'round';
-    if (rand) { x.lineWidth = rand * g1; x.strokeText(z, p * g1, (0.92 + p) * g1); } else x.fillText(z, p * g1, (0.92 + p) * g1);
-    return (b.z[key] = { c: c, p: p, w: c.width / g1, h: c.height / g1 });
+    const w = weite({ b: b, px: 1 }, z), p = rand / 2 + 0.12, c = { width: Math.ceil((w + 2 * p) * g1), height: Math.ceil((1.2 + 2 * p) * g1), atlas: null, malen: function () { return malen(c, b, z, g1, rand, p); } };
+    s = b.z[key] = { c: c, p: p, w: c.width / g1, h: c.height / g1, g1: g1, rand: rand }; (b.da[z] = b.da[z] || []).push(s);
+    return s;
   }
+  function malen(c, b, z, g1, rand, p) {
+    const x = hx; hilf.width = c.width; hilf.height = c.height; x.font = b.vor + g1 + 'px ' + b.nach; x.fillStyle = x.strokeStyle = '#ffffff'; x.lineJoin = 'round';
+    if (rand) { x.lineWidth = rand * g1; x.strokeText(z, p * g1, (0.92 + p) * g1); } else x.fillText(z, p * g1, (0.92 + p) * g1);
+    return hilf;
+  }
+  function liegt(s) { return !!s && gilt(s.c.atlas); }
+  function ersatz(b, z, g1, rand) {   // dasselbe Zeichen in der nächstliegenden Größe, die schon im Atlas liegt
+    let r = null, d = 1e9; for (const s of b.da[z] || []) { const e = Math.abs(s.g1 - g1) + Math.abs(s.rand - rand) * 40; if (!s.rand === !rand && e < d && liegt(s)) { r = s; d = e; } }
+    return r;
+  }
+  /* Ein zurückgestelltes Zeichen nachholen; false = keines offen */
+  L.schriftNach = function () {
+    if (!geht || !WART.size) return false;
+    const e = WART.entries().next().value, q = e[1]; WART.delete(e[0]); lage(zeichen(q[0], q[1], q[2], q[3]).c); return true;
+  };
   function schrift(t, x, y, rand) {
     const wie = !nurLaden && (R.fremd(rand ? S.strokeStyle : S.fillStyle) || (typeof (rand ? S.strokeStyle : S.fillStyle) !== 'string' ? 'Muster als Schriftfarbe' : '')); if (wie) { R.text(wie, t, x, y, rand); return; }
     const o = schriftart(), px = o.px, b = o.b, g1 = [16, 24, 36, 54, 80].find(function (v) { return v >= px * mq * T.s * 0.9; }) || 80, lw = rand ? Math.max(0.02, Math.round(S.lineWidth / px * 25) / 25) : 0;
@@ -444,7 +475,14 @@
     if (S.textBaseline === 'middle') y += b.mitte * px;
     const vk = tonK, vf = tonF; tonF = farbe(rand ? S.strokeStyle : S.fillStyle, 1) & 0xffffff; tonK = 1;
     for (const z of t) {
-      if (z !== ' ') { const s = zeichen(b, z, g1, lw); if (nurLaden) lage(s.c); else S.drawImage(s.c, x - s.p * px, y - (0.92 + s.p) * px, s.w * px, s.h * px); }
+      if (z !== ' ') {
+        let s = b.z[z + g1 + '|' + lw];
+        if (!liegt(s)) {
+          if (nurLaden || neuMs < NEU) { const a = performance.now(); s = zeichen(b, z, g1, lw); lage(s.c); if (!nurLaden) neuMs += performance.now() - a; }
+          else { WART.set(b.id + z + g1 + '|' + lw, [b, z, g1, lw]); s = ersatz(b, z, g1, lw); }
+        }
+        if (s && !nurLaden) S.drawImage(s.c, x - s.p * px, y - (0.92 + s.p) * px, s.w * px, s.h * px);
+      }
       x += weite(o, z);
     }
     tonK = vk; tonF = vf;
@@ -534,7 +572,7 @@
     L.flaeche = fl / (W * V.H); fl = 0;
     if (geht === null) bauen();
     if (!geht || g.isContextLost()) { n = 0; hell = 0; return false; }
-    groesse(); schub(); frisch = true;
+    groesse(); schub(); frisch = true; neuMs = 0;
     const z0 = T.ziel[0];
     g.bindBuffer(g.ARRAY_BUFFER, qb); g.enableVertexAttribArray(0); g.vertexAttribPointer(0, 2, g.FLOAT, false, 0, 0);
     if (bloom) {   // verkleinertes Bild in drei Stufen

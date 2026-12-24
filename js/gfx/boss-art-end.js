@@ -101,7 +101,7 @@
     if (ph > 4) { const s = 1 + 0.22 * puls + 0.03 * Math.sin(t * 9); glow(c, 0, 0, 40 + 14 * puls, RO, 0.8); art.put(c, 'kro-herz', 0, 0, 0, s, s, fl); }
     art.put(c, 'kro-kurz', 0, 0, -Math.PI / 2 + n * TAU / 12 * 1.5, 1, 1, fl); art.put(c, 'kro-lang', 0, 0, e.za === undefined ? -Math.PI / 2 : e.za, 1, 1, fl);
     glow(c, 0, 0, 7 + 5 * puls, '#ffffff', 0.95);
-    if (e.strahl && e.strahl.t < 1.15) glow(c, Math.cos(e.za) * 52, Math.sin(e.za) * 52, 5 + 14 * e.strahl.t, RO, 0.9);
+    if (e.strahl && e.strahl.t < e.strahl.sek) glow(c, Math.cos(e.za) * 52, Math.sin(e.za) * 52, 5 + 16 * e.strahl.t / e.strahl.sek, RO, 0.9);
     if (SP.game.S && SP.game.S.halt > 0 && ph === 2) { c.strokeStyle = '#ffffff'; c.lineWidth = 3; c.globalAlpha = 0.8; c.beginPath(); c.arc(0, 0, 82, -Math.PI / 2, -Math.PI / 2 + TAU * SP.game.S.halt / e.def.halt); c.stroke(); c.globalAlpha = 1; }
   };
 })();
