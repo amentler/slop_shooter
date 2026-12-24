@@ -498,7 +498,9 @@ Geräte liegen als Gegenstände im Lager und stecken in Fassungen am Schiff. Ein
 - [V] Alte Spielstände: Der frühere Flammenwerfer bleibt Flammenwerfer samt Stufe, Upgrades und Rezept, der Laser bleibt Laser. Für jeden ausgerüsteten einzelnen Formgeber liegt einmalig eine Energieblase gleicher Stufe im Lager.
 
 - [A] Das Scharfschützengewehr zielt in einem Umkreis selbst. [V] Umkreis 200, Zielkegel ±35° um die Richtung des Waffenplatzes; das Geschoss lenkt danach nicht.
-- [A] Der Streulauf bekommt mit jeder Kombination zwei weitere Schüsse, ohne Grenze: Jede Stufe bringt zwei mehr. [V] Das gilt für jede Waffe mit Streulauf darin: 1 + 2 × Stufe, auf Stufe 10 also 21. x Schüsse erzeugen x-fache Hitze je Salve; dafür sinkt die Salvenfolge (`WAFFEN.md`, Abschnitt 2.6.1). Abweichung im Code: Der Zuwachs endet bei 15, und die Zusatzgeschosse heizen nicht; behoben wird das mit BAU-0b.
+- [A] Der Streulauf bekommt mit jeder Kombination zwei weitere Schüsse, ohne Grenze: Jede Stufe bringt zwei mehr. [V] Das gilt für jede Waffe mit Streulauf darin: 1 + 2 × Stufe, auf Stufe 10 also 21. x Schüsse erzeugen x-fache Hitze je Salve; dafür sinkt die Salvenfolge (`WAFFEN.md`, Abschnitt 2.6.1). Im Bild fliegen je Salve höchstens neun Geschosse; bei mehr Schüssen steht eines für ein Bündel und zeigt sie nebeneinander.
+- [V] Eigenschaften der Waffen stehen als Symbole mit ein bis drei Punkten auf der Kachel (höchstens drei) und im Waffenblatt (alle), beim Streulauf die Zahl der Schüsse. Nach dem Bauen nennt das Ergebnisblatt, was dazukam („+ Durchschlag ●●“, „9 → 11 Schüsse“). Vor dem Bauen verrät die Werkbank bei Unbekanntem nichts.
+- [V] Der erste große Drop jedes Flugs ist eine Waffe. Wer nichts kauft, kommt mit Funden und kostenlosem Fusionieren weiter.
 - [A] Der Streulauf lässt sich nicht mit Waffen kombinieren, die ohnehin in die Fläche wirken. Abweichung im Code: Streulauf und Flammenwerfer ergeben noch den Feuersturm; behoben wird das mit CRAFTING C1.
 
 ### Stufen
@@ -525,7 +527,8 @@ Geräte liegen als Gegenstände im Lager und stecken in Fassungen am Schiff. Ein
 | Photonengeschoss + Streulauf | Photonenfächer |
 | Photonengeschoss + Schnellfeuer | Photonenbombe |
 
-- [V] Die Zutaten müssen dieselbe Stufe haben; das Ergebnis hat diese Stufe. Die Startwaffe lässt sich mit jeder anderen Grundwaffe fusionieren.
+- [A] Verschiedene Stufen verhindern das Kombinieren nicht. [V] Das Ergebnis hat die höhere Stufe; was der niedrigeren Zutat fehlt, kauft man zum Händlerpreis dazu, der Preis steht vorher am Knopf. Wahlweise entsteht die niedrigere Stufe, dann bleibt die höhere Waffe unberührt. Entdeckt ist das Rezept auch ohne Geld. Zwei gleiche Waffen verschiedener Stufe folgen derselben Regel. Die Rücknahme erstattet das Dazugekaufte.
+- [V] Haben beide Zutaten dieselbe Stufe, hat das Ergebnis sie auch und kostet nichts. Die Startwaffe lässt sich mit jeder anderen Grundwaffe fusionieren.
 - [A] Eine Waffe aus drei Zutaten lässt sich mit einer vierten kombinieren; Such-Explosivgeschosse + Streulauf ergeben mehrere suchende Raketen im Fächer. [V] Jeder Weg zu denselben Zutaten ergibt dieselbe Waffe. Mehr als vier gehen nicht, zwei Rohstoffe in einer Waffe auch nicht (Ausnahme: Licht und Feuer, etwa im Hitzestrahl). Vierer sind „Eigene Funde": nie im Rezeptangebot, getrennt gezählt, einmal entdeckt dauerhaft beim Händler baubar.
 - [V] Von einer Salve fliegen höchstens neun Geschosse, bei mehr trägt jedes entsprechend mehr Schaden. Eine einzelne Ladung einer Superwaffe überhitzt das Schiff nie.
 - [V] Gebaut sind 425 Waffen: 12 Basiswaffen, 187 Zweier- und Dreifach-Fusionen und 226 Vierer. Die häufigsten Zweier und Dreier sind von Hand festgelegt, die übrigen entstehen nach Regeln. Namen und Werte stehen in `js/data/weapons.js`.
@@ -612,6 +615,10 @@ Rezepte sind nicht gebaut; die Werkstatt zeigt noch alle Fusionen.
 - [A] Die Werkstatt soll sich wie ein Spiel anfühlen, nicht wie eine Verwaltung: Viele Werte stehen nicht oder nicht auf den ersten Blick da.
 - [V] Auf den ersten Blick stehen an einer Waffe nur Aussehen, Name, Stufe und drei Balken (Wucht, Tempo, Hitze), dazu Preise dort, wo man kauft. Vergleiche sind Pfeile. Genaue Zahlen und Beschreibungen stehen unter „Details“, seltene Handlungen (Zerlegen, Teilen, Verkaufen, Ausbauen) unter „Mehr“.
 - [A] Waffenkombinationen lassen sich in der Werkstatt ausprobieren. [V] Dafür gibt es den Schießstand: Das große Schiff feuert mit der Spiellogik des Flugs auf ein einzelnes Ziel, einen Schwarm oder einen Panzer; Superwaffen löst man von Hand aus. Er kostet nichts, verbraucht nichts und ändert keinen Spielstand. Ausprobieren lassen sich eigene Waffen, entdeckte Rezepte, Rezepte im Angebot und freigeschaltete Basiswaffen, auch vor dem Kauf. Unbekannte Kombinationen werden erst nach dem Bauen gezeigt.
+- [V] Kombinieren ist ein Ereignis: Die beiden Waffen fliegen aufeinander zu und verschmelzen mit Licht und Klang, das Ergebnis erscheint groß und feuert sofort. Eine neue Entdeckung wird eigens gefeiert. Das Bild dauert höchstens 1,2 s, Antippen überspringt es; gebaut ist die Waffe schon vorher.
+- [V] Die Werkstatt ist eine Halle: Beim Betreten geht das Licht an, eine eingebaute Waffe rastet sichtbar ein, jede Stufe schließt ein Segment des Rings um die Fassung. Ohne Anlass bewegt sich nichts.
+- [A] Keine Aktion wechselt von selbst Reiter, Bereich, Filter oder Rollhöhe: Kaufen, Verkaufen, Aufrüsten, Einbauen, Zerlegen, Schließen und die Rückkehr vom Schießstand lassen alles stehen. Ein gekauftes Rezept bleibt mit Haken unter „Neue Rezepte“ an seinem Platz. [V] Ausnahme ist das Ergebnisblatt nach dem Kombinieren.
+- [A] Kacheln sind niedrig, damit viele auf den Schirm passen; kein Zeichen deckt ein anderes, das Bild oder den Namen. [V] Höhe 80 px, vier je Zeile ab 360 px Breite.
 - [V] Beim Auswählen einer Waffe läuft im Blatt ein kurzer Probeschuss, der danach stehen bleibt.
 - [A] Gefundene Waffen lassen sich verkaufen. [V] Erlös: 50 % des Händlerpreises der jeweiligen Stufe. Noch nicht gebaut.
 
@@ -630,6 +637,7 @@ Rezepte sind nicht gebaut; die Werkstatt zeigt noch alle Fusionen.
 | Waffe aus dem Lager | Fassung | ausrüsten |
 | Waffe aus dem Lager | gleiche Waffe gleicher Stufe | Waffe der nächsten Stufe |
 | Waffe aus dem Lager | andere Waffe gleicher Stufe | Fusion |
+| Waffe aus dem Lager | passende Waffe anderer Stufe | Wahl der Stufe mit Preis |
 | Upgrade | Waffe im Lager oder in einer Fassung | einbauen |
 | Waffe aus einer Fassung | andere Fassung | tauschen |
 | Waffe aus einer Fassung | Lager, auch auf eine Kachel | ablegen, nie verschmelzen |

@@ -109,8 +109,6 @@
   }
   /* Läuft die Schicht? v = false: ohne WebGL zeichnen (Prüfung des Ersatzwegs), true: wieder mit. */
   L.webgl = function (v) { if (v !== undefined) { geht = v ? null : false; if (cv) cv.style.display = v ? '' : 'none'; } if (geht === null) bauen(); return !!geht; };
-  /* fn zeichnet auf eine fremde Leinwand (Schießstand): dort gibt es keine Schicht darüber, alles geht über den Ersatzweg. */
-  L.ohne = function (fn) { if (geht === null) bauen(); const g0 = geht; geht = false; try { return fn(); } finally { if (g0 && !g.isContextLost()) geht = true; } };
   L.leinwand = function () { return geht ? cv : null; };
 
   /* ---------- Sammeln ---------- */

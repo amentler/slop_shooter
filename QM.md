@@ -312,7 +312,7 @@ Sie liegen in `tools/qm/`. Der lokale Server muss unter `http://localhost:8080/`
 |---|---|---|
 | `qmrun.ps1` | lädt eine Seite headless und gibt Titel und `<pre id="out">` aus | `qmrun.ps1 -name qm_logic -url "file:///…/qm_api.html?m=logic"` |
 | `qm_api.html` | prüft die Logik aus `data.js` und `save.js` ohne Oberfläche; `m=logic` (Grenzfälle, Umrechnung), `m=table` (alle Waffen), `m=ships` (Schiffswerte) | über `qmrun.ps1` |
-| `qmgame.ps1` | baut aus der aktuellen `index.html` eine Testseite mit `qm_ui.js` und führt sie aus | `qmgame.ps1 -name qm_werk -query "?m=werk&credits=20000&ups=5&eqlvl=4&view=werkstatt&mods=gewehr,gewehr,laser&co=pistole"` |
+| `qmgame.ps1` | baut aus der aktuellen `index.html` eine Testseite mit `qm_ui.js` und führt sie aus | `qmgame.ps1 -name qm_werk -query "?m=werk"` |
 | `qm_ui.js` | bedient die echte Oberfläche (Klicks, Ziehen, Touch); `m=werk`, `werk2`, `hangar`, `save`, `persist`, `game`, `bench` | über `qmgame.ps1` |
 
 **Achtung:** `qmrun.ps1` und `qmgame.ps1` enthalten noch den festen Pfad des Zwischenordners der Sitzung (Variable `$out`: Ablage von Protokollen, Browser-Profilen und der erzeugten Testseite; `qmgame.ps1` lädt `qm_ui.js` von dort) sowie den festen Pfad zu Edge. Vor der nächsten Nutzung `$out` anpassen, zum Beispiel auf `$PSScriptRoot`. `qm_api.html` und `qm_ui.js` enthalten keine festen Pfade, nur die Serveradresse.
@@ -321,7 +321,7 @@ Verwendete Aufrufe für `qm_ui.js`:
 
 | Modus | Abfrage |
 |---|---|
-| `werk` | `?m=werk&credits=20000&ups=5&eqlvl=4&view=werkstatt&mods=gewehr,gewehr,laser&co=pistole` |
+| `werk` | `?m=werk` |
 | `werk2` | `?m=werk2&credits=5000&ups=5&view=werkstatt&mods=gewehr,gewehr,laser,gewehr,kanone,blase` |
 | `hangar` | `?m=hangar&credits=9999999&view=hangar` |
 | `save` | `?m=save&credits=1234&view=spielstand` |

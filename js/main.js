@@ -233,13 +233,15 @@
     const wa = SP.buildWeapon('gewehr:1'), wb = SP.buildWeapon('gewehr:1:2:0'), wc = SP.buildWeapon('streu:1'), wp = SP.buildWeapon('blase:1');
     ok('Feuerrate erhöht Hitze', near(wb.rate / wa.rate, 1.3) && near(wb.heat / wa.heat, 1.3));
     ok('Mehrfachschuss vervielfacht Hitze', wc.count === 3 && near(wc.heat, wc.heatShot * wc.rate * 3) && near(wc.heatShot, SP.HEAT.bullet * 0.45));
-    /* S: Streulauf – je Stufe zwei Geschosse mehr (höchstens SP.STREU.max); Schaden und Hitze je Salve wachsen wie bei jeder anderen Waffe */
+    /* S: Streulauf – je Stufe zwei Geschosse mehr, ohne Grenze; Dauerschaden wächst wie bei jeder Waffe, Hitze je Salve mit der Schusszahl */
     const bw = function (id, l) { return SP.buildWeapon(id + ':' + l); }, cnt = function (id, l) { return bw(id, l).count; };
-    ok('S Streulauf: Stufe 1 = 3, je Stufe +2, höchstens 15', cnt('streu', 1) === 3 && cnt('streu', 2) === 5 && cnt('streu', 4) === 9 && cnt('streu', 7) === 15 && cnt('streu', 10) === SP.STREU.max && cnt('blase', 5) === 1 && cnt('laser', 5) === 1);
-    ok('S Fusionen mit Streulauf wachsen mit (auch Strahlen, Flammen und erzeugte)', cnt('flak', 3) === 7 && cnt('prisma', 2) === 5 && cnt('breit', 1) === 1 && cnt('breit', 3) === 5 && cnt('feuersturm', 2) === 5 && cnt('streu_welle', 4) === 9 && cnt('streu_welle_drohne', 10) === 15);
-    ok('S Schaden und Hitze je Salve steigen wie bei anderen Waffen', ['streu', 'flak', 'breit', 'prisma', 'feuersturm', 'streu_drohne'].every(function (id) {
-      return [2, 4, 7, 10].every(function (l) { const a = bw(id, 1), b = bw(id, l), f = Math.pow(SP.LVL_DMG, l - 1); return near(b.dps, a.dps * f) && near(b.dmg * b.count, a.dmg * a.count * f) && near(b.heat, a.heat) && b.arc <= SP.STREU.arcMax + 1e-9 && b.arc >= a.arc; });
-    }) && near(bw('streu', 10).dmg, bw('streu', 7).dmg * Math.pow(SP.LVL_DMG, 3)) && near(bw('blase', 4).heat, bw('blase', 1).heat));
+    const SCS = ['streu', 'flak', 'breit', 'prisma', 'feuersturm', 'streu_drohne', 'streu_welle_drohne', 'streu_blase_flamme_drohne'], LVS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+    ok('S Streulauf: Stufe 1 = 3 Schüsse, je Stufe zwei mehr, Stufe 10 = 21; andere Waffen bleiben bei einem', LVS.every(function (l) { return cnt('streu', l) === 1 + 2 * l; }) && cnt('blase', 5) === 1 && cnt('laser', 5) === 1);
+    ok('S Fusionen mit Streulauf wachsen mit (auch Strahlen, Flammen, Vierer und Superwaffen)', SP.recipeList().concat(SCS).filter(function (id) { return SP.MODULES[id].from && SP.MODULES[id].from.indexOf('streu') >= 0; }).every(function (id) { return LVS.every(function (l) { return cnt(id, l) === cnt(id, 1) + 2 * (l - 1); }); }));
+    ok('S Dauerschaden wächst wie bei jeder Waffe, der einzelne Schuss wird nie schwächer als auf Stufe 1', SCS.every(function (id) {
+      return LVS.every(function (l) { const a = bw(id, 1), b = bw(id, l); return near(b.dps, a.dps * Math.pow(SP.LVL_DMG, l - 1)) && (b.rate <= SP.STREU.minRate + 1e-9 || b.dmg >= a.dmg * 0.9999) && b.arc <= SP.STREU.arcMax + 1e-9 && b.arc >= a.arc; });
+    }));
+    ok('S x Schüsse machen x-mal so viel Hitze je Salve; je Sekunde wächst sie bis Stufe 10 nur auf das 1,98-Fache', LVS.every(function (l) { const a = bw('streu', 1), b = bw('streu', l); return near(b.heat / b.rate, (1 + 2 * l) * a.heatShot); }) && Math.abs(bw('streu', 10).heat / bw('streu', 1).heat - 1.98) < 0.02 && near(bw('blase', 4).heat, bw('blase', 1).heat));
     ok('Krit je Waffe', near(SP.buildWeapon(k2).crit - wa.crit, SP.WUP.crit.per));
     ok('Verschmelzen gibt Upgrades zurück, Ergebnis übernimmt den Platz', SP.merge(k1, k2) === 'gewehr:2' && s.ups.rate === 3 && s.ups.crit === 1 && s.slots[0] === 'gewehr:2' && Object.keys(s.inv).length === 2);
     SP.invAdd('laser', 2, 1, 2, 0);
@@ -997,13 +999,13 @@
     const W_c1 = SP.combine('strahl:1', 'strahl:1'), W_c2 = SP.combine('strahl:1', 'gewehr:1'), W_c3 = SP.combine('strahl:1', 'gewehr:2'), W_c4 = SP.combine('strahl:1', 'impuls:1'),
       W_c5 = SP.combine('strahl:10', 'strahl:10'), W_c6 = SP.combine('zielstrahl:1', 'berststrahl:1'), W_c7 = SP.combine('strahl:1', 'strahl:2');
     ok('W Ergebnisabfrage: Stufe, unbekannte Fusion', W_c1.ok && W_c1.kind === 'level' && W_c1.key === 'strahl:2' && W_c1.known && W_c2.ok && W_c2.kind === 'fusion' && W_c2.id === 'zielstrahl' && W_c2.key === 'zielstrahl:1' && !W_c2.known);
-    ok('W Ergebnisabfrage: ungültig – der Grund bleibt intern, gemeldet wird nur „Kombination nicht möglich"', !W_c3.ok && W_c3.why === 'level' && W_c4.why === 'nofusion' && W_c5.why === 'max' && W_c6.why === 'nofusion' && W_c7.why === 'level' &&
-      [W_c3, W_c4, W_c5, W_c6, W_c7, SP.combine('strahl:2', 'streu:1')].every(function (c) { return !c.ok && c.text === 'Kombination nicht möglich'; }));
-    bench.set('strahl:1', 'gewehr:2'); SP.ui.show('werkstatt'); SP.ui.wsTab('werkbank'); const W_mBank = (document.querySelector('.b-msg') || {}).textContent;
-    bench.set(null, null); SP.ui.wsTab('lager'); bench.quick('strahl:1', 'gewehr:2'); SP.ui.show('menu'); const W_mLager = document.getElementById('toast').textContent;
+    ok('W Ergebnisabfrage: ungültig – der Grund bleibt intern, gemeldet wird nur „Kombination nicht möglich"', W_c3.ok && W_c3.uneven && W_c3.key === 'zielstrahl:2' && W_c4.why === 'nofusion' && W_c5.why === 'max' && W_c6.why === 'nofusion' && W_c7.uneven && W_c7.key === 'strahl:3' &&
+      [W_c4, W_c5, W_c6, SP.combine('strahl:2', 'impuls:1')].every(function (c) { return !c.ok && c.text === 'Kombination nicht möglich'; }));
+    bench.set('strahl:1', 'impuls:1'); SP.ui.show('werkstatt'); SP.ui.wsTab('werkbank'); const W_mBank = (document.querySelector('.b-msg') || {}).textContent;
+    bench.set(null, null); SP.ui.wsTab('lager'); bench.quick('strahl:1', 'impuls:1'); SP.ui.show('menu'); const W_mLager = document.getElementById('toast').textContent;
     ok('W Werkbank und Ziehen im Lager melden bei Ungültigem nur diesen Satz', W_mBank === 'Kombination nicht möglich' && W_mLager === W_mBank);
     s.credits = 0; was = snap(); r = act.craft('strahl:1', 'impuls:1');
-    ok('W ungültige Kombination verbraucht nichts', !r.ok && r.why === 'nofusion' && !!r.text && snap() === was && act.craft('strahl:1', 'gewehr:2').why === 'level' && act.craft('kanone:1', 'strahl:1').why === 'none' && snap() === was);
+    ok('W ungültige Kombination verbraucht nichts', !r.ok && r.why === 'nofusion' && !!r.text && snap() === was && act.craft('kanone:1', 'strahl:1').why === 'none' && snap() === was);
     r = act.craft('strahl:1', 'gewehr:1');
     ok('W Bauen enthüllt das Rezept und trägt es ein, kostenlos', r.ok && r.fresh && r.kind === 'fusion' && r.key === 'zielstrahl:1' && SP.knows('zielstrahl') && s.credits === 0 && SP.combine('strahl:1', 'gewehr:1').known && n('strahl:1') === 1 && n('gewehr:1') === 0);
     SP.invAdd('gewehr', 1, 1); r = act.craft('strahl:1', 'gewehr:1');
@@ -1149,7 +1151,7 @@ s.recipes = {}; s.offer = []; SP.recipeList().slice(7).forEach(function (id) { S
     s.credits = 5000; s.recipes = {}; s.offer = []; SP.ui.wsTab('regal');
     const W_sh = all$('.recs [data-act="pickOffer"]'), W_first = W_sh ? document.querySelector('[data-act="buyRecipe"]').dataset.arg : '';
     tap('[data-act="buyRecipe"][data-arg="' + W_first + '"]');
-    const W_sh2 = SP.knows(W_first) && s.credits === 3500 && SP.offer().length === 10 && bench.state().pick.id === W_first;
+    const W_sh2 = SP.knows(W_first) && s.credits === 3500 && SP.offer().length === 10 && bench.state().shop === 'rezepte' && all$('.tile.da.sel') === 1;
     clear({ 'laser:1': 2 }); s.slots[0] = 'laser:1'; s.credits = 0; SP.ui.wsTab('verkauf');
     tap('[data-act="sellTile"][data-arg="w|laser:1"]'); const W_z1 = n('laser:1') === 2 && all$('.sellzone.armed') === 1; tap('#sellzone');
     ok('W Händler: Regal mit 10 Rezepten, Kauf rückt nach; Verkaufen in zwei Schritten', W_sh === 10 && W_sh2 && W_z1 && n('laser:1') === 1 && s.credits === SP.sellValue('laser:1') && all$('.sellzone.armed') === 0);

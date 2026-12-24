@@ -681,7 +681,32 @@ Versuche je Mission (Mittel), Vanguard, `?m=camp&bis=3&shop1=2`, je 24 Zufallsre
 | schwach kauft, vorher | 1,0 | 2,3 | 1,3 |
 | schwach kauft, jetzt | 1,0 | 2,3 | 1,5 |
 
+Stand `c7304ca` (vor §16), ganze Kampagne, je 20 Zufallsreihen:
+
+| Klasse | M1 | M2 | M3 | M4 | M5 | M6 |
+|---|---|---|---|---|---|---|
+| mittel | 1,0 | 1,5 | 1,2 | 1,2 | 1,0 | 1,1 |
+| schwach kauft (`shop1=2`) | 1,0 | 2,2 | 1,9 | 2,2 | 2,5 | 1,6 |
+| schwach B (`shop1=3`) | 1,5 | 2,2 | 1,7 | 1,4 | 2,1 | 1,6 |
+
+- Verfehlt: mittel in M4 bis M6 unter dem Ziel 1,3–1,7; zu leicht. Schwach bleibt unter 3,5, einzelne Reihen schaffen M3 bis M5 in 8 Versuchen nicht (gezählt als 9).
 - Unterschiede von 0,1 bis 0,2 liegen im Bereich der Streuung.
 - Frostkugel und Elektroschuss halten oder bremsen den Gegner. Dafür haben sie weniger Schaden und mehr Hitze als im ersten Entwurf, mit dem M2 für mittel auf 1,1 fiel.
 - Feste Bewaffnung auf Stufe 1 ohne Attribute, mittel: Die besten Vierer gewinnen M2 in 5 bis 6 von 6 Flügen, Zweier in 0 bis 3 von 6, M3 gewinnt keine Waffe. Gemessen vor der Änderung an Eis und Elektro.
 - `&bis=n` begrenzt den Modus `camp` auf die ersten n Missionen.
+
+## 16. Streulauf ohne Deckel und der Spieler, der nie einkauft
+
+Schwacher Pilot, der nur Gefundenes einbaut (`&shop1=1`), Versuche je Mission (Mittel, 7 = nach sechs Versuchen nicht geschafft), je 12 Zufallsreihen.
+`&fusion=0` verbietet jedes Verschmelzen und Fusionieren.
+
+| Stand | M1 | M2 | M3 | M4 | M2 nicht geschafft |
+|---|---|---|---|---|---|
+| ohne Kombinieren | 1,4 | 6,8 | 7,0 | 7,0 | 11 von 12 |
+| mit Kombinieren | 1,4 | 4,6 | 4,4 | 5,5 | 0 von 12 |
+| mit Kombinieren, erster Drop jedes Flugs ist eine Waffe (gebaut) | 1,3 | 3,6 | 5,6 | 4,8 | 1 von 12 |
+
+- Kombinieren trägt diesen Piloten durch M2. In M3 und M4 scheitert er weiter in etwa der Hälfte der Reihen; seine Kasse (über 90 000 Credits) bleibt dabei ungenutzt.
+- Höhere Drop-Stufen in M2 und M3 änderten daran nichts (3,7 und 5,7) und wurden verworfen. Was fehlt, sind Kühlung und Leben, nicht Schaden.
+- Mit Einkauf auf dem gebauten Stand, je 12 Reihen, M1 bis M6: schwach 1,0 / 1,2 / 1,0 / 1,5 / 1,3 / 1,3, mittel 1,0 / 1,1 / 1,1 / 1,0 / 1,1 / 1,0. Vor den Rohstoffen lag der schwache Käufer in M2 bei 2,3.
+- Die Kaufstrategie der Messseite wertet aufladende Waffen mit 0,6 (`&lade=`): Sie starten leer. Vorher rüstete der Pilot manchmal nur solche aus.

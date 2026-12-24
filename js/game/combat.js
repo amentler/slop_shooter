@@ -74,7 +74,8 @@
     const S = G.S;
     x = Math.max(20, Math.min(W - 20, x));
     S.dropT = rand(SP.DROP_EVERY[0], SP.DROP_EVERY[1]);
-    if (!plain && SP.rng() < SP.WEAPON_DROP.chance) { // Waffen-Drop
+    if (!plain && (!S.gotW || SP.rng() < SP.WEAPON_DROP.chance)) { // Waffen-Drop; der erste große Drop eines Flugs ist immer eine Waffe
+      S.gotW = true;
       S.pickups.push({ type: 'weapon', w: SP.rollWeaponDrop(S.test ? 1 : S.idx + 1), x: x, y: y, t: 0 });
       return;
     }
@@ -254,9 +255,11 @@
     b.age += dt;
   }
 
+  /* Schüsse im i-ten von m Geschossen, wenn x Schüsse gleichmäßig verteilt werden (Summe = x) */
+  function bundle(i, m, x) { return Math.floor((i + 1) * x / m + 0.5) - Math.floor(i * x / m + 0.5); }
   function shoot(w) {
     const S = G.S;
-    const many = w.count > SP.SALVE.draw && w.arc >= 0.05 && (!w.charge || (w.homing && w.explode > 0)), n = many ? SP.SALVE.draw : w.count, load = w.count / n;   // load = Schüsse je gezeichnetem Geschoss
+    const n = w.shown;   // fliegende Geschosse; bei mehr Schüssen steht eines für mehrere (bundle)
     const p = S.p, mx = p.x + w.mx * K.ship, my = p.y + w.my * K.ship, a0 = fireAngle(w, mx, my);
     const side = n > 1 && w.arc < 0.05 ? 5 : 0, qx = -Math.sin(a0), qy = Math.cos(a0);   // parallele Mehrfachschüsse: quer zur Schussrichtung versetzt
     if (w.charge) { w.flashT = 0.22; w.flashA = a0; S.shake = Math.max(S.shake, 3); }
@@ -264,16 +267,16 @@
     FX.muzzle(w, mx, my, a0, S.t);   // a0 = tatsächlicher Schusswinkel (Platzrichtung, Scharfschützengewehr, Co-Pilot)
     for (let i = 0; i < n; i++) {
       const a = a0 + (n > 1 ? (i / (n - 1) - 0.5) * w.arc : 0) + rand(-w.jitter, w.jitter);
-      const flame = w.form === 'flame';
+      const flame = w.form === 'flame', load = bundle(i, n, w.count);
       const sp = w.speed * (flame ? (w.charge ? rand(0.45, 1.15) : rand(0.8, 1.1)) : 1);   // Feuerstoß der Kanone: weit auseinandergezogen
       const life = flame ? 0.55 * w.range * rand(0.85, 1.1) : w.homing ? 5 : 4;
       S.pb.push({
         x: mx + qx * (i - (n - 1) / 2) * side, y: my + qy * (i - (n - 1) / 2) * side,   // jede Waffe feuert aus der Mündung ihres Platzes
-        vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, form: w.form, dmg: w.dmg * load, w: w,
+        vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, form: w.form, dmg: w.dmg * load, n: load, w: w,
         r: (w.form === 'orb' ? 5 : flame ? 5 : 3) * w.size * K.shot, z: K.shot,
         pierce: flame ? 999 : w.pierce, hit: null, life: life, max: life,
         burn: w.burn, explode: flame ? 0 : w.explode, color: w.color, c2: w.c2, c3: w.c3, tg: w.tg, rb: w.rb, ph: rand(0, TAU), crit: w.crit,
-        age: 0, wave: w.wave ? (w.form === 'flame' ? 12 : 24) * w.wave * ((w.flip = !w.flip) ? 1 : -1) : 0, homing: w.homing ? 4.2 : 0,
+        age: 0, wave: w.wave ? (w.form === 'flame' ? 12 : 24) * w.wave * ((w.flip = !w.flip) ? 1 : -1) : 0, homing: w.homing ? 4.2 * (n > 3 ? 1 - 0.45 * Math.abs(2 * i / (n - 1) - 1) : 1) : 0,   // äußere Geschosse eines Schwarms drehen träger ein: er kommt aus der Breite
         frost: w.frost, chain: w.chain, hold: w.hold, tier: w.charge ? w.tier : 0, after: w.after, afterDmg: w.afterDmg
       });
     }
@@ -363,12 +366,12 @@
   }
   function updateBeam(dt, boost, w) {
     const S = G.S;
-    const p = S.p, n = w.count, oy = p.y + w.my * K.ship, bx = p.x + w.mx * K.ship, a0 = fireAngle(w, bx, oy);   // Strahl ab der Mündung des Platzes
-    const dps = w.dmg * w.rate * boost * (1 + w.crit);
+    const p = S.p, n = w.shown, oy = p.y + w.my * K.ship, bx = p.x + w.mx * K.ship, a0 = fireAngle(w, bx, oy);   // Strahl ab der Mündung des Platzes
+    const one = w.dmg * w.rate * boost * (1 + w.crit);
     SP.audio.beam(w);
     for (let i = 0; i < n; i++) {
       const a = a0 + (n > 1 ? (i / (n - 1) - 0.5) * w.arc : 0) + (w.wave ? 0.24 * Math.sin(S.t * 3.4 + i * 1.3) : 0);
-      const dx = Math.cos(a), dy = Math.sin(a), half = 3 * w.width, hits = [];
+      const dx = Math.cos(a), dy = Math.sin(a), half = 3 * w.width, hits = [], load = bundle(i, n, w.count), dps = one * load;
       for (const e of S.enemies) {
         if (e.dead || e.y < -e.r) continue;
         const h = sys.ray(e, bx, oy, dx, dy, half + slack(e));
@@ -390,7 +393,7 @@
       if (len > tl) len = tl;
       if (first && (w.chain || w.explode)) beamTick(w, i, first, bx + dx * first.d, oy + dy * first.d, dps);
       FX.beam(bx, oy, dx, dy, len, len < V.H + 200, half * K.shot, w, dt);
-      S.beams.push({ a: a, len: len, half: half * K.shot, z: K.shot, x: bx, y: oy, color: w.color, c2: w.c2, c3: w.c3, tg: w.tg, rb: w.rb });
+      S.beams.push({ a: a, len: len, half: half * K.shot, z: K.shot, x: bx, y: oy, color: w.color, c2: w.c2, c3: w.c3, tg: w.tg, rb: w.rb, n: load });
     }
   }
   /* Strahl mit Kettensprung oder Explosion: beides im Takt SP.ZUSTAND.kette.takt am ersten Ziel; Schaden wie über die Zeit verteilt. */
@@ -557,7 +560,7 @@
       b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
       if (b.form === 'flame') { b.vx *= 1 - 1.6 * dt; b.vy *= 1 - 1.6 * dt; FX.flameShot(b, dt); }
       if (b.life <= 0 || b.y < -30 || b.y > V.H + 30 || b.x < -30 || b.x > W + 30) { b.dead = true; continue; }
-      const br = (b.form === 'flame' ? b.r * (1 + 2.2 * (1 - b.life / b.max)) : b.r) / K.shot;   // trifft so breit wie vor der Verkleinerung
+      const br = (b.form === 'flame' ? b.r * (1 + 2.2 * (1 - b.life / b.max)) : b.r * (1 + 0.5 * ((b.n || 1) - 1))) / K.shot;   // Bündel sind breiter; trifft so breit wie vor der Verkleinerung
       for (const e of S.enemies) {
         if (e.dead || e.y < -e.r) continue;
         if (!sys.near(e, b.x, b.y, br + slack(e))) continue;

@@ -4,6 +4,7 @@
      stufen            welche Waffenstufe man nach jeder Mission beim Händler bezahlen kann, und der Preis je Stufe
      camp              Fortschritts-Durchlauf: Kampagne ab Mission 1 mit dem jeweils Gesammelten und fester Kaufstrategie
                        &pilot=1,2  Güteklassen   &seeds=1,2,3  Zufallsreihen   &max=6  Versuche je Mission   &ship=vanguard
+                       &fusion=0: verschmilzt und fusioniert nie (Vergleich: was bringt kostenloses Kombinieren)
      fix               feste Bewaffnung: &mis=0&ship=vanguard&mods=blase|gewehr,gewehr&pilot=1,2&seeds=1,2&attr=6 (Punkte je Attribut)
    Ergebnis steht in <pre id="out"> und (gekürzt) im Seitentitel. */
 (function () {
@@ -27,10 +28,11 @@
 
   /* ---------- Bewertung eines Spielstands (für die Kaufstrategie) ---------- */
   const FORM_EFF = { flame: 0.6 };   // Flammen: kurze Reichweite, zählt für die Auswahl weniger
+  const LADE_EFF = +(q.get('lade') || 0.6);   // aufladend: startet leer und schießt in Wellen vieles doppelt tot (&lade=1: wie Dauerfeuer)
   function effOf(keys, st, wcool) {
     const ws = SP.loadout(keys, st, null, wcool, SP.save.ship);   // mit den Waffenplätzen des Schiffs (Heckbonus)
     let dps = 0, heat = 0;
-    ws.forEach(function (w) { dps += w.dps * (FORM_EFF[w.form] || 1) + (w.burn || 0) * 0.5; heat += w.heat; });
+    ws.forEach(function (w) { dps += w.dps * (FORM_EFF[w.form] || 1) * (w.charge ? LADE_EFF : 1) + (w.burn || 0) * 0.5; heat += w.heat; });
     return { dps: dps, heat: heat, eff: dps * Math.min(1, st.cool / Math.max(0.01, heat)) };
   }
   /* Beste Belegung der Waffenplätze aus dem Inventar (gierig: jeweils die Waffe, die die Dauerleistung am meisten hebt). */
@@ -96,6 +98,7 @@
 
   /* ---------- Kaufstrategie: immer die Aktion mit dem größten Nutzen je Credit ---------- */
   function settle() {   // kostenloses Verschmelzen, solange es nützt
+    if (q.get('fusion') === '0') return;
     let guard = 0, again = true;
     while (again && guard++ < 40) {
       again = false;
@@ -122,7 +125,7 @@
     const keys = Object.keys(s.inv);
     for (let a = 0; a < keys.length; a++) for (let b = a; b < keys.length; b++) {
       const pa = SP.parseKey(keys[a]), pb = SP.parseKey(keys[b]);
-      if (pa.id === pb.id || pa.lvl !== pb.lvl) continue;
+      if (pa.id === pb.id || pa.lvl !== pb.lvl || q.get('fusion') === '0') continue;
       const fid = SP.fusionOf(pa.id, pb.id);
       if (fid) acts.push({ n: 'Fusion ' + fid + ':' + pa.lvl, c: 0, f: function () { SP.fuse(fid, pa.lvl, keys[a], keys[b]); } });
     }

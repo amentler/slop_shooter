@@ -10,7 +10,7 @@
   let tab = 'lager';    // offener Reiter
   let layer = 'waffen'; // was die Bucht und das Lager zeigen: 'waffen' oder 'geraete' (Fassungen für Schild, Antrieb, …)
   let shownMode = '';   // Aufteilung, mit der zuletzt gezeichnet wurde
-  let comb = null;      // Kombinieren läuft: { k = erste Zutat, slot = ihre Fassung oder −1 } – der nächste Tipp auf eine Waffe ist die zweite
+  let comb = null;      // Kombinieren läuft: { k = erste Zutat, slot = ihre Fassung oder −1, b = zweite Zutat anderer Stufe: dann wartet die Wahl der Stufe } – der nächste Tipp auf eine Waffe ist die zweite
   let shipsOpen = false;   // Leiste der besessenen Schiffe in der Bucht ist aufgeklappt
   const TABS = { lager: 'Waffen', geraete: 'Geräte', haendler: 'Händler' };
   const FORMS = { bullet: 'Projektil', orb: 'Energieblase', flame: 'Flammen', beam: 'Strahl', aura: 'Nur am eigenen Schiff' };
@@ -29,10 +29,10 @@
   function slotKey(i) { return i === SP.CO_SLOT ? SP.coSlot() : SP.activeSlots()[i] || null; }
   /* Name auf einer Kachel; lange Namen (ein Wort, das nicht umbricht) etwas kleiner. */
   /* lange zusammengesetzte Namen bekommen eine weiche Trennstelle, sonst bricht die Kachel mitten im Wort um */
-  const SHY = /([a-zäöü]{4,})(geschosse?|gewehr|strahl|lanze|feuer|drohne|schrot|werfer|fächer|sturm|hagel|generator|lader|modul)\b/g;
-  function shy(n) { return n.split(/([ -])/).map(function (w) { return w.length > 11 && w.indexOf('\u00ad') < 0 ? w.replace(SHY, '$1\u00ad$2') : w; }).join(''); }
+  const SHY = /([a-zäöü]{4,})(geschosse?|gewehr|strahl|lanze|feuer|drohne|schrot|werfer|fächer|sturm|hagel|generator|lader|modul|bombe|schwarm|raketen?|torpedos?)\b/g;
+  function shy(n) { return n.split(/([ -])/).map(function (w) { return w.length > 11 && w.indexOf('\u00ad') < 0 ? w.replace(SHY, '$1\u00ad$2') : w; }).join('').replace(/Scharfschützen/g, 'Scharf\u00adschützen'); }
   function tname(n) { return tname0(shy(n)); }
-  function tname0(n) { return '<span class="t-name' + (n.length > 14 ? ' long' : '') + '">' + n + '</span>'; }
+  function tname0(n) { return '<span class="t-name">' + n + '</span>'; }
 
   /* Kennzahlen einer Waffe ("id:stufe") als Textzeile. co = sie steckt im Co-Pilot-Platz: Schaden, Brand und DPS
      enthalten dann den Bonus des Co-Pilot-Sitzes (wie in SP.loadout). mf = Schadensfaktor ihres Waffenplatzes (Heck). */
@@ -80,7 +80,7 @@
   }
   H.artTag = artTag; H.rawWarn = rawWarn;
   /* Dieselbe Art unter den Balken jedes Waffenblatts, beim Rohstoff mit dem Hinweis, was ihm fehlt */
-  UI.traits = function (k) { const a = SP.MODULES[SP.parseKey(k).id].art; return a ? '<span class="e-art ' + a + '">' + (a === 'roh' ? SP.ART[a].text : SP.ART[a].name) + '</span>' : ''; };
+  H.artRow = function (k) { const a = SP.MODULES[SP.parseKey(k).id].art; return a ? '<span class="e-art ' + a + '">' + (a === 'roh' ? SP.ART[a].text : SP.ART[a].name) + '</span>' : ''; };
   H.weaponLine = weaponLine; H.tname = tname; H.shy = shy; H.heatText = heatText; H.energyText = energyText;
 
   /* ---------- Ansicht ---------- */
@@ -88,6 +88,7 @@
   function tidySel() {
     const s = SP.save;
     if (comb && (SP.invCount(comb.k) < 1 || layer !== 'waffen')) comb = null;
+    if (comb && comb.b && SP.invCount(comb.b) < 1) comb.b = null;
     if (comb && comb.slot >= 0 && s.slots[comb.slot] !== comb.k) comb.slot = -1;
     if (sel && sel.charAt(0) === 'w' && !s.inv[sel.slice(2)]) sel = null;
     if (sel && sel.charAt(0) === 'g' && !SP.gearCount(sel.slice(2))) sel = null;
@@ -148,7 +149,7 @@
         UI.fit.undoRow(selSlot) +
         '<div class="nodes">' + H.node({ act: 'raiseW', arg: k, tint: 'var(--c-ok)', icon: '▲', name: p.lvl < SP.WEAPON_MAX_LVL ? 'Stufe ' + (p.lvl + 1) : 'Stufe', fill: p.lvl / SP.WEAPON_MAX_LVL, q: qr }) + upNode('rate') + upNode('crit') + '</div>' +
         '<div class="btns top">' + (selSlot < 0 && free > 0 ? btn('equipW', k, 'Einbauen', 'pri') : '') + btn('combine', k, 'Kombinieren', selSlot < 0 && free > 0 ? '' : 'pri') + '</div>' +
-        '<div class="d-only"><p>' + d.desc + '</p><p class="dim">' + (place ? '<b class="where">' + place + '</b>' + (inCo ? ' (Werte mit Co-Pilot-Bonus)' : mf !== 1 ? ' (Werte mit Platzbonus ' + D.mul(mf) + ')' : '') + ' · ' : '') + (free < n ? (n - free) + ' ausgerüstet · ' : '') + weaponLine(k, st, inCo, mf) +
+        '<div class="d-only">' + H.traitList(k) + '<p>' + d.desc + '</p><p class="dim">' + (place ? '<b class="where">' + place + '</b>' + (inCo ? ' (Werte mit Co-Pilot-Bonus)' : mf !== 1 ? ' (Werte mit Platzbonus ' + D.mul(mf) + ')' : '') + ' · ' : '') + (free < n ? (n - free) + ' ausgerüstet · ' : '') + weaponLine(k, st, inCo, mf) +
           ' · Krit ' + Math.round(w.crit * 100) + ' % · Hitze je Schuss ' + num(w.heatShot, 1) + '</p>' + (qr.key ? raiseHtml(k, qr, st, inCo, mf) : '') + '<p class="dim">' + (UI.bench.dealerText(qr.why) ? UI.bench.dealerText(qr.why) + '.<br>' : '') + upLine('rate') + ' · ' + upLine('crit') + (r ? '<br>Zerlegen ergibt: ' + SP.MODULES[r[0]].name + ' + ' + SP.MODULES[r[1]].name : '') + '</p></div>' +
         '<div class="m-only"><div class="btns">' + acts + '</div>' + (selSlot >= 0 ? UI.gear.wcoolRow(selSlot) : '') + '</div>' + Q.foot() + '</div>';
     }
@@ -161,6 +162,10 @@
   /* Schmales Blatt, solange die zweite Zutat gewählt wird: Lager und Schiff bleiben frei. */
   function combHtml() {
     const d = SP.MODULES[SP.parseKey(comb.k).id];
+    if (comb.b) {
+      const c = SP.combine(comb.k, comb.b), e = SP.MODULES[c.id];
+      return '<div class="card detail kombi wahl" id="ws-detail" style="--tint:' + esc(e.color) + '"><button class="x" data-act="combineOff" aria-label="Abbrechen">✕</button><canvas class="wicon" data-k="' + esc(c.key) + '" width="96" height="96"></canvas><p role="status"><b>' + e.name + '</b><br>' + wname(comb.k) + ' + ' + wname(comb.b) + '</p>' + UI.bench.mixHtml(comb.k, comb.b, 'lager') + '</div>';
+    }
     return '<div class="card detail kombi" id="ws-detail" style="--tint:' + esc(d.color) + '"><canvas class="wicon" data-k="' + esc(comb.k) + '" width="96" height="96"></canvas><p role="status"><b>' + d.name + ' + ?</b><br>Zweite Waffe antippen</p>' + btn('combineOff', '', 'Abbrechen') + '</div>';
   }
   /* Vorschau zum Knopf „Stufe n+1": neue Werte, und was dafür aus dem Lager kommt bzw. gekauft wird. */
@@ -196,7 +201,7 @@
     };
     const tabs = '<div class="dock-tabs" role="tablist">' + Object.keys(TABS).filter(function (t) { return m !== 'wide' || t === 'haendler'; }).map(function (t) { return tabBtn(t, open === 'haendler' ? t === 'haendler' : t === lagerTab); }).join('') + goHtml() + '</div>';
     const shipPart = statsHtml(st, ws) + D.html({ selSlot: selSlot, arm: armed(), extra: shipsHtml(), layer: layer }), cls = ' t-' + open + ' l-' + layer;
-    const lager = pane('lager', layer === 'geraete' ? UI.gear.lager() : UI.lager.html()), rest = pane('haendler', UI.bench.shopHtml(m, layer === 'geraete' ? UI.gear.shop() + '<h4>Waffen</h4>' + UI.lager.shop() : UI.lager.shop() + UI.gear.shop()));
+    const lager = pane('lager', layer === 'geraete' ? UI.gear.lager() : UI.lager.html()), rest = pane('haendler', UI.bench.shopHtml(m, UI.lager.shop(), UI.gear.shop()));
     if (m === 'wide') {
       return '<div class="dock wide' + cls + '"><div class="dock-col c-lager"><div class="dock-tabs" role="tablist">' + tabBtn('lager', layer === 'waffen') + tabBtn('geraete', layer === 'geraete') + '</div>' + lager + '</div>' +
         '<div class="dock-col c-ship">' + shipPart + '</div><div class="dock-col c-side">' + detailHtml() + tabs + rest + UI.fit.html() + '</div></div>';
@@ -220,7 +225,7 @@
     const d = document.getElementById('ws-detail');
     kept = { pane: shownPane, tops: panes(document).map(function (g) { return g ? g.scrollTop : 0; }), sel: shownSel, detail: d ? d.scrollTop : 0 };
   }
-  function selId() { return comb ? 'comb' : sel && sel.charAt(0) === 'w' ? SP.parseKey(sel.slice(2)).id + selSlot : sel + '|' + selSlot; }
+  function selId() { return (tab === 'haendler' ? UI.bench.mark() : '') + (comb ? 'comb' + (comb.b || '') : sel && sel.charAt(0) === 'w' ? SP.parseKey(sel.slice(2)).id + selSlot : sel + '|' + selSlot); }
   UI.views.werkstatt.after = function (root) {
     UI.lager.icons(root);
     D.layout(root);
@@ -228,9 +233,9 @@
     const dt = document.getElementById('ws-detail');
     if (kept && kept.pane === paneId()) panes(root).forEach(function (g, i) { if (g) g.scrollTop = kept.tops[i]; });
     shownPane = paneId();
-    if (kept && dt && selId() === kept.sel) dt.scrollTop = kept.detail; else show(root);
+    if (kept && selId() === kept.sel) { if (dt) dt.scrollTop = kept.detail; } else show(root);
     shownSel = selId();
-    UI.shipIcons(root); UI.range.scan();
+    UI.shipIcons(root); UI.halle.nach(); UI.range.scan();
     H.$('panel-title').textContent = 'Dock · ' + SP.SHIPS[SP.save.ship].name;
   };
   UI.shipIcons = function (root) {
@@ -312,6 +317,7 @@
   UI.wsTab = function (t) {
     const part = { werkbank: 'bank', bank: 'bank', kaufen: 'waffen', waffen: 'waffen', meine: 'meine', buch: 'meine', regal: 'rezepte', rezepte: 'rezepte', verkauf: 'verkauf' }[t];
     if (part) { UI.bench.shop(part); t = 'haendler'; }
+    else if (t === 'haendler' && layer === 'geraete' && tab !== t && UI.bench.state().shop === 'waffen') UI.bench.shop('geraete');   // von den Geräten kommend: gleich ihr Regal
     if (!SP.has(TABS, t)) return;
     comb = null; UI.fit.close();   // mitten im Kombinieren: es ist noch nichts verbraucht; ein fertiges Ergebnis liegt schon im Lager
     if (t !== 'haendler') {
@@ -331,7 +337,7 @@
       tab = 'lager'; layer = 'waffen'; comb = null; shipsOpen = false;
       selSlot = slotKey(i) ? i : -1; sel = selSlot >= 0 ? 'w|' + slotKey(i) : null;
     },
-    combine: function (k, slot) { tab = 'lager'; layer = 'waffen'; sel = null; selSlot = -1; comb = { k: k, slot: slot >= 0 ? slot : -1 }; UI.render(); },
+    combine: function (k, slot, b) { tab = 'lager'; layer = 'waffen'; sel = null; selSlot = -1; comb = { k: k, slot: slot >= 0 ? slot : -1, b: b || null }; UI.render(); },
     uncombine: function () { comb = null; },
     comb: function () { return comb; },
     pick: function (v) { sel = v; selSlot = -1; reselect(); },   // wie Antippen: Markierungen und Blatt gleich erneuern
