@@ -386,7 +386,7 @@
   function chargeStep(dt, boost, w, over) {
     if (w.fireT > 0) { w.fireT -= dt * boost; if (w.fireT <= 0) { w.fireT = 0; w.ready = true; SP.audio.play('skillReady'); } }
     else w.ready = true;
-    if (w.ready && (w.sogT > 0 || w.trig || ((sys.auto() || w.co) && enemyInView()))) {
+    if (w.ready && (w.sogT > 0 || w.trig || ((sys.auto() || (w.co && !sys.stille())) && enemyInView()))) {
       if (!sys.wildHat(w, 'lade')) fireCharge(w, over);
       else if (sys.sog(w, dt)) { w.sogT = 0; fireCharge(w, over); w.fireT = Math.max(0.05, w.fireT - w.sogD); }
     }
