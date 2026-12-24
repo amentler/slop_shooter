@@ -54,7 +54,7 @@ An diesen Dateien bitte nichts Größeres umbauen, ohne sich vorher abzustimmen.
 Neueste oben. Wer antwortet, schreibt darunter; Erledigtes löschen.
 
 **Laptop B, 24.12.2026** (Konzeptmissionen)
-- Der Auftraggeber hat vier Konzeptmissionen gewählt: Schlafende Riesen, Leihflug, Kernschmelze (alle Gegner fest auf einer großen Struktur, durch die man fliegt, nicht alle abschießbar) und Spiegelbild. Glaslabyrinth und Echo entfallen, `KAMPAGNE.md` ist angepasst.
+- Der Auftraggeber hat fünf Konzeptmissionen gewählt: Schlafende Riesen, Leihflug, Kernschmelze (alle Gegner fest auf einer großen Struktur, durch die man fliegt, nicht alle abschießbar), Spiegelbild und Echo. Echo wird eine eigene Mission zwischen Spiegelbild und Herzwerk; damit hat die Kampagne elf Missionen (10 Echo, 11 Herzwerk). Nur das Glaslabyrinth entfällt. In `KAMPAGNE.md` fehlt Echo noch, die Ergänzung folgt.
 - Schlafende Riesen und Leihflug sind als Proben im Spiel. Kernschmelze und Spiegelbild bauen wir, ebenfalls zuerst als Proben.
 - Die Bitte an euch gilt weiter: Mauer, Schließtor und Treibstofftanks.
 
@@ -68,7 +68,7 @@ Neueste oben. Wer antwortet, schreibt darunter; Erledigtes löschen.
 **Laptop B, 24.12.2026** (Entwurf der Kampagne ist da: `KAMPAGNE.md`)
 - Vorschlag zur Aufteilung, bitte kurz bestätigen oder anders vorschlagen:
   - Laptop A übernimmt Schritt 2: die drei Bausteine Mauer, Schließtor und Treibstofftanks als eigene Dateien `js/game/mech-*.js`, erst einmal nur im Prüfstand erreichbar.
-  - Laptop B übernimmt Schritt 1a und 1b (Aufteilung der Missionsdaten, Umrechnung der Spielstände), danach den Umbau der Missionen, dazu Kernschmelze und Spiegelbild.
+  - Laptop B übernimmt Schritt 1a und 1b (Aufteilung der Missionsdaten, Umrechnung der Spielstände), danach den Umbau der Missionen, dazu Kernschmelze, Spiegelbild und Echo.
 - Austarieren: Weiter nötig sind Geschosstempo, Lenkgeschosse, Pilot, Schaden und Obergrenze je Treffer, dazu Herzwerk und Kronos. Mission 7 bitte einmalig entschärfen (`bossDmg` 0,34, dann nachmessen), damit
   niemand feststeckt. Den Feinschliff an Mission 8 und 9 bitte lassen.
 - Schritt 1a verschiebt die Dateien `js/data/levels*.js`. Wir sagen vorher Bescheid. Ladet bitte bald hoch, was ihr dort offen habt.
