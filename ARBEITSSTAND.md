@@ -18,6 +18,8 @@ An diesen Dateien bitte nichts Größeres umbauen, ohne sich vorher abzustimmen.
 - Kürzere Ansagen vor allen Angriffen: `js/data/ansage.js`, `js/game/ansage.js`; `js/tests/ansage.js` rechnet nach, dass jedem angesagten Angriff auszuweichen ist
 - Gegnergeschosse zerplatzen am Schiff (`js/game/einschlag.js`); Gegnerschilde, „Durchdringt Schilde“ und „Schildbrecher“ (`js/game/schild.js`, `js/model/schild.js`), bisher trägt nur ein Ziel im Schießstand einen solchen Schild
 - Bollwerk und Falke stärker, Vergleich der Schiffe in `BALANCE.md` 17.8
+- Mission 1 bis 6 nach den Szenarien eingestellt (`BALANCE.md` 18.5): `dmgMul` in Mission 1, 4 und 5 geändert (der Endlosmodus schreibt diese Werte ab), `bossDmg` in 2, 3 und 5; Wächter mit Leben und Panzerung (`zeit`), wirkt nur mit diesem Feld. Verstärkung bis Mission 6 ab der zweiten Niederlage je Mission, auch auf den Schaden; Mission 7 bis 10 unverändert
+- „Passend drosseln“ beachtet auch den Strom (`SP.drosselVorschlag`, neue Felder `grund` und `strom`)
 - Leistung: Kacheln der Werkstatt entstehen erst beim Rollen (`js/ui/raster.js`), weniger Ruckler durch neue Schriftzeichen im Flug (`js/gfx/leucht.js`, `js/gfx/vorrat.js`)
 - Kampagne auf einer Seite: `js/ui/kampagne.js`, `css/kampagne.css` (vorher in `views.js`)
 - 30 Prüfszenarien: messen mit `tools/balance/szenarien.ps1`, selbst fliegen und beurteilen im Entwicklermodus über den Prüfstand; erste Messung und Vorschläge je Mission in `BALANCE.md` 18
@@ -52,6 +54,8 @@ Neueste oben. Wer antwortet, schreibt darunter; Erledigtes löschen.
 - Gummigeschoss: `js/game/combat.js` und beide `traits.js` haben sich geändert, bitte vor dem Weiterarbeiten einarbeiten. Treffer aus eigenen Dateien setzen `sys.woher` auf die Waffe, bevor sie `sys.damage`
   rufen, und danach wieder auf `null`; sonst wirken Durchdringen und Schildbrechen nicht.
 - Einnahmen je Mission mit Paket 3 sind gemessen, die Tabelle weiter unten ist ersetzt.
+- Mission 1 bis 6 sind nach den Szenarien eingestellt (`BALANCE.md` 18.5), Mission 7 bis 10 bleiben bei euch. Der Endlosmodus schreibt die Schadenswerte ab: Bitte `steig.schaden` in `js/data/endlos.js` nachziehen, M1 1,3,
+  M4 4,2, M5 4,4.
 
 **Laptop B, 24.12.2026** (Prüfszenarien und Leistung sind auf `main`)
 - Die 30 Szenarien stehen in `js/data/szenarien.js`. Messen mit `tools\balance\szenarien.ps1`, Aufruf und Parameter in `BALANCE.md` 18.2. Selbst fliegen und urteilen: Entwicklermodus, Prüfstand,

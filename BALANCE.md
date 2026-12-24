@@ -987,7 +987,7 @@ Letzte Spalte: Versuche in der Probe aus 18.4.
   der Pilot vermutlich schwächer als er. „Zu schwer" für Mission 7 und 8 gilt deshalb erst, wenn seine Urteile das bestätigen. In 46 % der Zeit
   ist dort die Energie leer: `SP.drosselVorschlag` beachtet nur die Hitze.
 
-### 18.4 Vorschlag je Mission und Probe (nicht übernommen)
+### 18.4 Vorschlag je Mission und Probe (für Mission 1 bis 6 siehe 18.5)
 
 Die Werte wurden mit `&set=…` nur im Speicher ausprobiert, mit denselben Reihen, an denen sie abgeleitet sind: 18 statt 11 von 30 im Ziel.
 
@@ -1008,3 +1008,49 @@ Die Werte wurden mit `&set=…` nur im Speicher ausprobiert, mit denselben Reihe
   beginnen lassen. Sie hilft nur, wer verliert, und lässt starke Ausrüstungen unberührt. Nicht gemessen.
 - **Obergrenze je Treffer** (`SP.IMPACT.cap`), Geschosstempo, Vorwarnzeit und Druck wurden nicht geprobt; daran arbeiten gerade beide Seiten. Danach
   neu messen, denn jede dieser Änderungen macht das Spiel schwerer, und die Zahlen hier gelten nur für den Stand davor.
+
+### 18.5 Übernommen für Mission 1 bis 6 und Gegenprobe
+
+Stand mit den kürzeren Vorwarnzeiten aller Angriffe. Eingestellt an den Reihen 1 bis 8, gegengeprüft an 11 bis 18.
+
+| Mission | Neue Werte |
+|---|---|
+| 1 | `dmgMul` 1,05 → 1,3 |
+| 2 | `bossDmg` 0,40 → 0,30; Wächter 420 → 900 |
+| 3 | `bossDmg` 0,42 → 0,38; Wächter 700 → 1 300 |
+| 4 | `dmgMul` 3,6 → 4,2; Wächter 1 000 → 1 800 |
+| 5 | `dmgMul` 4 → 4,4, `bossDmg` 0,33 → 0,30 (Bossschaden damit gleich); Wächter 1 150/1 400 → 1 500/1 800 |
+| 6 | nur die Wächter: 1 700/2 000 → 2 200/2 600 |
+
+**Wächter:** Mehr Leben allein trifft vor allem schwache Schiffe (in Mission 6 41 s gegen 8 s). Deshalb haben die Wächter in Mission 2 bis 6 jetzt
+die Panzerung der Bosse (Feld `zeit`: 14 s, in Mission 5 und 6 17 s; Anteil `SP.BOSS_PANZER.wache` 0,1). Ergebnis: 11 bis 19 s mit jeder Ausrüstung.
+
+**Verstärkung:** Verglichen wurden vier Wege, Versuche mit knapper Ausrüstung in Mission 2 / 3 / 5 / 6 („>7" = nie geschafft):
+
+| Weg | Versuche | Bewertung |
+|---|---|---|
+| ab der zweiten statt dritten Niederlage, sonst wie bisher (Reihen 1–8, alte Vorwarnzeiten) | >6,9 / >7 / >7 / >7 | reicht nicht |
+| 20 % weniger Gegnerschaden für alle, alte Verstärkung (Reihen 11–18) | >4,5 / >7 / >7 / >7 | reicht nicht und macht Mission 6 für starke Schiffe leichter (1,6 statt 2,8) |
+| ab der zweiten, je Mission gezählt, + 20 % je Stufe, auch auf den Schaden (Reihen 1–8) | >5,3 / >6,6 / >7 / >6,5 | zu wenig |
+| **ab der zweiten, je Mission gezählt, + 35 % je Stufe bis + 140 %, auch auf den Schaden** (Reihen 11–18) | **4,0 / 4,3 / 5,0 / 5,0** | übernommen |
+
+Mehr Schaden gehört dazu, weil knappe Schiffe an der Länge des Bosskampfs scheitern. Ab Mission 7 gilt die alte Regel weiter (`SP.RUN.hilfe.spaet`).
+
+Versuche knapp / passend / stark:
+
+| Mission | Reihen 1–8 | Reihen 11–18 | 11–18, alle Geschosse 8 % schneller |
+|---|---|---|---|
+| 1 | 2,0 / 1,0 / 1,0 | 2,5 / 1,1 / 1,0 | 1,9 / 1,0 / 1,0 |
+| 2 | 3,6 / 3,0 / 1,4 | 4,0 / 2,5 / 1,1 | 3,9 / 2,9 / 1,0 |
+| 3 | 4,3 / 1,0 / 1,0 | 4,3 / 1,3 / 1,1 | 4,1 / 1,5 / 1,3 |
+| 4 | 2,4 / 1,3 / 1,3 | 3,1 / 1,9 / 1,0 | 3,5 / 1,8 / 1,1 |
+| 5 | 5,1 / 1,1 / 1,1 | 5,0 / 1,5 / 1,5 | 5,4 / 1,4 / 1,4 |
+| 6 | 5,0 / 2,8 / 2,6 | 5,0 / 2,8 / 2,8 | 5,4 / 2,4 / 3,3 |
+
+Noch daneben: Mission 2 passend etwas zu schwer (Ziel 1 bis 2), Mission 4 und 5 passend etwas zu leicht (Ziel 2 bis 3), Mission 6 stark
+zu schwer (Ziel 1 bis 2). Mission 6 wartet auf das Urteil des Auftraggebers.
+
+**Strom beim Drosseln:** `SP.drosselVorschlag` hält jetzt auch die Energie bei Dauerfeuer. In „M10 stark" zog die Kühlung bei der alten Drosselung zusammen mit
+den Waffen mehr Strom, als der Generator liefert. Gerechnet wird mit üblichen Anteilen der übrigen Verbraucher (`SP.ENERGY.ueblich`: Antrieb 0,4,
+Schild 0,3, Reparatur 0,3, Magnet 0,1). Die Energie ist dort noch 8 % statt 46 % der Zeit leer, bei 3 % weniger Schaden (3 026 statt 3 111 je
+Sekunde). Reicht der Strom auch gedrosselt nicht, richtet sich der Vorschlag nur nach der Hitze.
