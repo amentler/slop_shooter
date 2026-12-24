@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="css/titel.css">
 <link rel="stylesheet" href="css/ambiente.css">
 <link rel="stylesheet" href="css/pruefstand.css">
+<link rel="stylesheet" href="css/endlos.css">
 </head>
 <body>
 <div id="app" data-ort="menu">
@@ -23,6 +24,7 @@
       <h1 id="titel"></h1>
       <button class="btn pri big" id="menu-run" data-act="nav" data-arg="station" hidden></button>
       <button class="btn pri big" data-act="nav" data-arg="kampagne">Kampagne</button>
+      <button class="btn big" id="menu-endlos" data-act="endlosMenu">Endlos</button>
       <button class="btn big" data-act="nav" data-arg="hangar">Hangar</button>
       <button class="btn big" data-act="nav" data-arg="werkstatt">Werkstatt</button>
       <button class="btn big devonly" data-act="start" data-arg="test">Testgelände</button>
@@ -82,7 +84,9 @@
 <script src="js/data/items.js"></script>
 <script src="js/data/size.js"></script>
 <script src="js/data/welten.js"></script>
+<script src="js/data/endlos.js"></script>
 <script src="js/model/catalog.js"></script>
+<script src="js/model/veredelung.js"></script>
 <script src="js/model/signatur.js"></script>
 <script src="js/model/foes.js"></script>
 <script src="js/model/wild.js"></script>
@@ -94,6 +98,7 @@
 <script src="js/model/actions.js"></script>
 <script src="js/model/refund.js"></script>
 <script src="js/model/items.js"></script>
+<script src="js/model/veredeln.js"></script>
 <script src="js/audio/instrumente.js"></script>
 <script src="js/audio/stuecke.js"></script>
 <script src="js/audio/lage.js"></script>
@@ -104,6 +109,8 @@
 <script src="js/model/bilanz.js"></script>
 <script src="js/model/bericht.js"></script>
 <script src="js/model/pruefstand.js"></script>
+<script src="js/model/endlos.js"></script>
+<script src="js/model/endlosplan.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/gfx/shapes.js"></script>
 <script src="js/gfx/textures.js"></script>
@@ -158,6 +165,7 @@
 <script src="js/game/range.js"></script>
 <script src="js/game/stages.js"></script>
 <script src="js/game/bericht.js"></script>
+<script src="js/game/endlos.js"></script>
 <script src="js/ui/shell.js"></script>
 <script src="js/ui/zeichen.js"></script>
 <script src="js/ui/hud.js"></script>
@@ -208,6 +216,7 @@
 <script src="js/ui/station.js"></script>
 <script src="js/ui/abschluss.js"></script>
 <script src="js/ui/pruefstand.js"></script>
+<script src="js/ui/endlos.js"></script>
 <script src="js/tests/etappen.js"></script>
 <script src="js/tests/titel.js"></script>
 <script src="js/tests/missionen78.js"></script>
@@ -217,6 +226,11 @@
 <script src="js/tests/musik.js"></script>
 <script src="js/tests/bericht.js"></script>
 <script src="js/tests/pruefstand.js"></script>
+<script src="js/tests/endlos.js"></script>
+<script src="js/tests/endloslauf.js"></script>
+<script src="js/tests/endlosneu.js"></script>
+<script src="js/tests/endlosplan.js"></script>
+<script src="js/tests/veredelung.js"></script>
 <script src="js/dev.js"></script>
 <script src="js/main.js"></script>
 </body>

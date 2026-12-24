@@ -22,7 +22,7 @@
       for (let i = 0; i < d[SP.EQ_SLOT[kind]]; i++) { const p = typeof l[i] === 'string' ? SP.parseGear(l[i]) : null; c.geraete[kind].push(p && p.d.art === kind ? SP.gearKey(p.id, p.lvl) : null); }
     });
     for (let i = 0; i <= CO; i++) {
-      const da = P.platz(c, i), p = da && typeof liste(o.waffen)[i] === 'string' ? SP.parseKey(o.waffen[i]) : null, k = p ? SP.keyOf(p) : null;
+      const da = P.platz(c, i), p = da && typeof liste(o.waffen)[i] === 'string' ? SP.parseKey(o.waffen[i]) : null, k = p ? SP.key(p.id, p.lvl, p.rate, p.crit, p.soll) : null;   // ohne Veredelung: Sie wirkt hier nicht
       c.waffen.push(k && (i === CO || !SP.mountWhy(id, i, k)) ? k : null); c.kuehler.push(da ? ganz(liste(o.kuehler)[i], 0, SP.EQ_MAX_LVL) : 0);
     }
     c.punkte = SP.ATTRS.map(function (a, i) { return ganz(liste(o.punkte)[i], 0, SP.attrMax(id, a.id) * SP.ATTR_PTS); });
@@ -54,6 +54,7 @@
   P.schreibt = function () { return !!echt && !ro; };   // darf der Flug in den Bericht? Nicht bei Entwicklerparametern
   P.betreten = function () {
     if (echt || !SP.dev()) return !!echt;
+    if (SP.save !== SP.root) SP.act.endlosVerlassen();   // sonst käme beim Verlassen der Stand eines Laufs von null als Kampagne zurück
     echt = SP.save; ro = SP.saveReadonly; texte = [SP.refunded, SP.moved, SP.gifted]; SP.saveReadonly = true;
     const d = ablage(); P.setze(d.jetzt || P.aus(echt));
     return true;

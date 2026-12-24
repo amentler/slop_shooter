@@ -16,9 +16,9 @@
   function info(v) {
     const k = key(v);
     if (art(v) === 'u') { const d = SP.WUP[k]; return d && { name: d.short, lvl: 0, color: d.color, gain: SP.UP_SELL, frei: SP.save.ups[k] || 0, da: SP.save.ups[k] || 0, bild: '<canvas class="uicon" data-u="' + esc(k) + '" width="96" height="96"></canvas>' }; }
-    if (art(v) === 'g') { const p = SP.parseGear(k); return p && { id: p.id, name: p.d.name, lvl: p.lvl, color: p.d.color, gain: SP.itemSell(k), frei: SP.gearFree(k), lose: SP.gearSpare(k), da: SP.gearCount(k), bild: '<canvas class="gicon" data-g="' + p.d.zeigt + '" data-c="' + p.d.color + '" width="96" height="96"></canvas>' }; }
+    if (art(v) === 'g') { const p = SP.parseGear(k); return p && { id: p.id, name: p.d.name, lvl: p.lvl, v: p.v, color: p.d.color, gain: SP.itemSell(k), frei: SP.gearFree(k), lose: SP.gearSpare(k), da: SP.gearCount(k), bild: '<canvas class="gicon" data-g="' + p.d.zeigt + '" data-c="' + p.d.color + '" width="96" height="96"></canvas>' }; }
     const p = SP.parseKey(k), d = p && SP.MODULES[p.id];
-    return d && { id: p.id, name: d.name, lvl: p.lvl, up: p.rate + p.crit, color: d.color, gain: SP.sellValue(k), frei: SP.freeCount(k), lose: SP.spareCount(k), da: SP.invCount(k), bild: '<canvas class="wicon" data-k="' + esc(k) + '" width="96" height="96"></canvas>' };
+    return d && { id: p.id, name: d.name, lvl: p.lvl, v: p.v, up: p.rate + p.crit, color: d.color, gain: SP.sellValue(k), frei: SP.freeCount(k), lose: SP.spareCount(k), da: SP.invCount(k), bild: '<canvas class="wicon" data-k="' + esc(k) + '" width="96" height="96"></canvas>' };
   }
   function im(v) { return korb[v] || 0; }
   function stuecke() { return Object.keys(korb); }
@@ -35,6 +35,7 @@
     if (letztes(v, i)) l.push('letztes Exemplar');
     if (i.lvl >= HOCH) l.push('Stufe ' + i.lvl);
     if (i.up) l.push('mit Upgrades');
+    if (i.v) l.push('veredelt' + SP.vName(i.v) + ' (wird erstattet)');
     return l.join(', ');
   }
   V.summe = function () { return stuecke().reduce(function (o, v) { o.n += korb[v]; o.gain += korb[v] * info(v).gain; return o; }, { n: 0, gain: 0 }); };
@@ -46,11 +47,11 @@
     if (blatt && !(info(blatt) && info(blatt).da)) blatt = null;
   };
 
-  /* Doppelte der Stufe 1 ohne Upgrades: von jeder Waffe und jedem Gerät bleibt eines */
+  /* Doppelte der Stufe 1 ohne Upgrades und Veredelung: von jeder Waffe und jedem Gerät bleibt eines */
   function doppelte() {
     const l = {};
-    Object.keys(SP.save.inv).forEach(function (k) { const p = SP.parseKey(k); if (p && p.lvl === 1 && !p.rate && !p.crit) l['w|' + k] = Math.min(SP.spareCount(k), SP.invCount(k) - 1); });
-    Object.keys(SP.save.gear).forEach(function (k) { const p = SP.parseGear(k); if (p && p.lvl === 1) l['g|' + k] = Math.min(SP.gearSpare(k), SP.gearCount(k) - 1); });
+    Object.keys(SP.save.inv).forEach(function (k) { const p = SP.parseKey(k); if (p && p.lvl === 1 && !p.rate && !p.crit && !p.v) l['w|' + k] = Math.min(SP.spareCount(k), SP.invCount(k) - 1); });
+    Object.keys(SP.save.gear).forEach(function (k) { const p = SP.parseGear(k); if (p && p.lvl === 1 && !p.v) l['g|' + k] = Math.min(SP.gearSpare(k), SP.gearCount(k) - 1); });
     Object.keys(l).forEach(function (v) { if (l[v] <= im(v)) delete l[v]; });
     return l;
   }
@@ -62,31 +63,31 @@
     const inhalt = l.length ? l.map(function (v) {
       const i = info(v), w = warnung(v);
       return '<button class="k-st' + (w ? ' warn' : '') + '" style="--tint:' + esc(i.color) + '" data-act="sellBack" data-arg="' + esc(v) + '" data-info="' + esc(v) + '" title="' + esc(plain(i.name) + (w ? ' – ' + w : '')) + '" aria-label="' + esc(plain(i.name)) + (w ? ', ' + w : '') + ', zurücklegen">' +
-        i.bild + (i.lvl > 1 ? '<span class="t-lv">' + i.lvl + '</span>' : '') + (korb[v] > 1 ? '<span class="t-n">×' + korb[v] + '</span>' : '') + (w ? '<span class="k-w">!</span>' : '') + '</button>';
+        i.bild + (i.lvl > 1 || i.v ? '<span class="t-lv">' + H.stufe(i) + '</span>' : '') + (korb[v] > 1 ? '<span class="t-n">×' + korb[v] + '</span>' : '') + (w ? '<span class="k-w">!</span>' : '') + '</button>';
     }).join('') : zurueck ? '<span class="k-t ok">Verkauft: +' + cr(fertig) + '</span>' + btn('sellUndo', '', 'Rückgängig') : '<span class="k-t">Antippen legt in den Verkauf.<br><small>Gedrückt halten zeigt Details.</small></span>';
     return '<div id="sellzone" class="korb' + (l.length ? ' voll' : '') + '" data-drop="sell"><div class="k-l">' + inhalt + (dop && !zurueck ? '<button class="b-chip k-dop" data-act="sellDup">Doppelte Stufe 1</button>' : '') + '</div>' +
       btn('sellGo', '', sicher && warn.length ? '<span>Wirklich verkaufen? ' + cr(s.gain) + '</span><small>' + esc(kurz(warn)) + '</small>' : '<span>Alles verkaufen' + (s.n ? ' · ' + cr(s.gain) : '') + '</span>' + (s.n ? '<small>' + H.plural(s.n, 'Stück', 'Stück') + '</small>' : ''), sicher && warn.length ? 'danger' : 'pri', !s.n) + '</div>';
   }
   function kurz(warn) {
-    const n = function (re) { return warn.filter(function (w) { return re.test(w); }).length; }, a = n(/letztes/), b = n(/Stufe/), c = n(/Upgrades/), d = warn.map(function (w) { return (/steckt in ([^,]+)/.exec(w) || [])[1]; }).filter(function (x, i, l) { return x && l.indexOf(x) === i; });
-    return 'Dabei: ' + [d.length ? 'eingebaut in ' + d.join(', ') : '', a ? (a > 1 ? a + '× ' : '') + 'letztes Exemplar' : '', b ? 'hohe Stufe' : '', c ? 'Upgrades' : ''].filter(Boolean).join(', ');
+    const n = function (re) { return warn.filter(function (w) { return re.test(w); }).length; }, a = n(/letztes/), b = n(/Stufe/), c = n(/Upgrades/), e = n(/veredelt/), d = warn.map(function (w) { return (/steckt in ([^,]+)/.exec(w) || [])[1]; }).filter(function (x, i, l) { return x && l.indexOf(x) === i; });
+    return 'Dabei: ' + [d.length ? 'eingebaut in ' + d.join(', ') : '', a ? (a > 1 ? a + '× ' : '') + 'letztes Exemplar' : '', b ? 'hohe Stufe' : '', c ? 'Upgrades' : '', e ? 'Veredeltes (wird erstattet)' : ''].filter(Boolean).join(', ');
   }
   function kachel(v) {
     const i = info(v), rest = i.frei - im(v), fremd = i.lose < i.frei ? SP.otherShips(key(v), art(v) === 'g').join(', ') : '';
     return '<button class="tile shop' + (rest < 1 ? ' none' : '') + '" style="--tint:' + esc(i.color) + '" data-act="sellTile" data-arg="' + esc(v) + '" data-info="' + esc(v) + '"' + (rest > 0 ? ' data-drag="' + esc(v) + '"' : '') + ' title="' + esc(plain(i.name)) + (fremd ? ' – eingebaut in ' + esc(fremd) : '') + '">' +
-      i.bild + (i.lvl ? '<span class="t-lv' + (i.lvl > 1 ? '' : ' eins') + '">' + i.lvl + '</span>' : '') + (i.up ? '<span class="t-up">' + SP.ui.dock.upBadge(SP.parseKey(key(v))) + '</span>' : '') + (rest > 1 ? '<span class="t-n">×' + rest + '</span>' : '') + (fremd ? '<span class="t-eq">●</span>' : '') +
+      i.bild + (i.lvl ? '<span class="t-lv' + (i.lvl > 1 || i.v ? '' : ' eins') + '">' + H.stufe(i) + '</span>' : '') + (i.up ? '<span class="t-up">' + SP.ui.dock.upBadge(SP.parseKey(key(v))) + '</span>' : '') + (rest > 1 ? '<span class="t-n">×' + rest + '</span>' : '') + (fremd ? '<span class="t-eq">●</span>' : '') +
       H.tname(i.name) + '<span class="t-price">' + (rest < 1 ? 'im Korb' : cr(i.gain)) + '</span></button>';
   }
   function liste() {
     const g = Object.keys(SP.ITEMS), l = Object.keys(SP.save.inv).filter(function (k) { return SP.parseKey(k); }).map(function (k) { return 'w|' + k; })
       .concat(Object.keys(SP.WUP).filter(function (u) { return SP.save.ups[u] > 0; }).map(function (u) { return 'u|' + u; }))
-      .concat(Object.keys(SP.save.gear).filter(function (k) { return SP.parseGear(k); }).sort(function (a, b) { const x = SP.parseGear(a), y = SP.parseGear(b); return g.indexOf(x.id) - g.indexOf(y.id) || y.lvl - x.lvl; }).map(function (k) { return 'g|' + k; }));
+      .concat(Object.keys(SP.save.gear).filter(function (k) { return SP.parseGear(k); }).sort(function (a, b) { const x = SP.parseGear(a), y = SP.parseGear(b); return g.indexOf(x.id) - g.indexOf(y.id) || y.lvl - x.lvl || y.v - x.v; }).map(function (k) { return 'g|' + k; }));
     return l.filter(function (v) { return info(v).frei > 0; });   // was ganz im aktuellen Schiff steckt, steht nicht zum Verkauf
   }
   function blattHtml() {
     if (!blatt) return '';
     const i = info(blatt), k = key(blatt), w = art(blatt) === 'w', act = btn('sellTile', blatt, im(blatt) >= i.frei ? i.frei ? 'Liegt im Korb' : 'Am Schiff – unverkäuflich' : 'In den Verkauf · ' + cr(i.gain), 'pri', im(blatt) >= i.frei);
-    return '<div class="b-pick k-blatt" style="--tint:' + esc(i.color) + '"><button class="x" data-act="sellInfoOff" aria-label="Schließen">✕</button><div class="w-top">' + (w ? H.peek(k) : '') + '<div class="grow"><h3>' + plain(i.name) + (i.lvl > 1 ? ' <span class="lv">Stufe ' + i.lvl + '</span>' : '') + '</h3>' +
+    return '<div class="b-pick k-blatt" style="--tint:' + esc(i.color) + '"><button class="x" data-act="sellInfoOff" aria-label="Schließen">✕</button><div class="w-top">' + (w ? H.peek(k) : '') + '<div class="grow"><h3>' + plain(i.name) + (i.lvl > 1 || i.v ? ' <span class="lv">Stufe ' + H.stufe(i) + '</span>' : '') + '</h3>' +
       (w ? H.bars(k) : '<p>' + (art(blatt) === 'g' ? SP.parseGear(k).d.desc : SP.WUP[k].name) + '</p>') + '</div></div>' + (w ? H.traitList(k) : '') + '<div class="b-act">' + act + '</div></div>';
   }
   V.html = function () {

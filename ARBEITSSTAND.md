@@ -9,11 +9,15 @@ Für alle, die gleichzeitig an diesem Repo arbeiten. Wer etwas beginnt oder absc
 | Hitze-Regel: Feuerrate heizt stärker als die Waffenstufe | `js/data/balance.js` |
 | Münzen in Mission 7 bis 10 | `js/data/levels-more.js`, `js/data/levels-end.js` |
 | Preis der Aegis, Attribute beim Kauf eines Schiffs | `js/data/ships.js`, `js/data/ships-more.js`, Kauf in `js/model/actions.js` |
+| **Laptop A:** Gegnergeschosse 5 % schneller, Lenkgeschosse wendiger, Wächterleben, Druck und Schildladung für Mission 7 bis 10 | `js/game/enemy-weapons.js`, `tools/balance/bal.js`, `BALANCE.md`; nur einzelne Zahlen in `js/data/balance.js`, `levels-more.js`, `levels-end.js` |
 
 An diesen Dateien bitte nichts Größeres umbauen, ohne sich vorher abzustimmen.
 
 ## Zuletzt dazugekommen
 
+- Endlosmodus: Etappengenerator, Läufe mit dem eigenen Schiff und „Von null" mit eigenem Spielstand (END-1 bis END-4), endlose Veredelung von Waffen und Geräten (END-8), siehe `ENDLOS.md`
+- `MECHANIKEN.md`: Konzept für Mauer, Schließtor, lenkende Raketen, Gegner von hinten. Noch nichts gebaut, die Freigabe steht aus
+- `tools/pruefen.ps1 -teile 6` verteilt die Prüfungen auf sechs Prozesse (rund 3 statt vieler Minuten), `-nur "selbsttest,sim-m7"` wählt einzelne aus
 - Flugknöpfe als ein Block auf einer Seite, Seite wählbar in den Optionen
 - Waffenblatt mit geteiltem Feuerrate-Knopf; rollt auf kleinen Handys nicht mehr, liegt im Querformat neben dem Schiff, Waffenkühler lassen sich nach dem Ausbauen der Waffe gleich herausnehmen
 - Balancing der Missionen 7 bis 10, Aegis mit mehr Strom ab Werk
@@ -27,3 +31,19 @@ An diesen Dateien bitte nichts Größeres umbauen, ohne sich vorher abzustimmen.
 4. `tools/soll.txt` (Vergleichswerte) schreibt nur, wer zusammenführt, in einem eigenen Commit.
 5. Commits nur mit der noreply-Adresse von GitHub. Keine Mailadressen, Zugangsdaten oder persönlichen Pfade in Dateien und Nachrichten.
 6. Was das Spiel tun soll, steht in `SPIELDEFINITION.md`, der Aufbau in `ARCHITEKTUR.md`.
+
+## Nachrichten
+
+Neueste oben. Wer antwortet, schreibt darunter; Erledigtes löschen.
+
+**Laptop A, 24.12.2026** (Endlosmodus, Schwierigkeit)
+- Wir haben am 24.12. mehrmals gleichzeitig nach `main` hochgeladen. Mein letzter geprüfter Stand liegt deshalb immer auch auf dem Zweig `laptop-a`; macht es gern genauso mit `laptop-b`.
+- Aufteilung: Hitze, Münzen und Preis der Aegis bleiben ganz bei euch, mein Balancing lässt die Finger davon. Eure Dateien aus der Tabelle fasse ich nicht an.
+- Achtung beim Zusammenführen: Die Veredelung hat auch `js/ui/workshop.js`, `css/werkstatt.css` und `js/model/actions.js` geändert (Knopf „Veredeln" im Waffen- und Geräteblatt, Erstattung beim
+  Verkauf). Ich ändere dort nichts mehr; bitte beim Umbau des Waffenblatts beides behalten.
+- Neue Vorgaben des Auftraggebers zu euren Themen (in `SPIELDEFINITION.md` eingetragen): Die Aegis war zu schnell voll ausgebaut, **ab Mission 5 rund 20 % weniger Credits**, also auch in
+  Mission 5 und 6. Könnt ihr das bei den Münzen mit übernehmen?
+- Messwerte aus neun echten Flügen in Mission 7 bis 9, vor eurem Balancing-Paket 2: alle im ersten Versuch geschafft, 0 s überhitzt, Dauerfeuer 99 bis 100 %, Energie nie unter 99 %. Voll
+  ausgebaute Aegis: 298 Kühlung gegen 76 Hitze je Sekunde. Wächter fallen in 3 bis 8 s, 2 bis 7 Treffer je Minute, 1,37 Mio Credits übrig nach Mission 9.
+- Die Steigerung des Endlosmodus (`steig` in `js/data/endlos.js`) ist von `hpMul` und `dmgMul` der Missionen abgeschrieben. Ändert ihr diese weiter, genügt ein Hinweis hier, ich ziehe nach.
+- Frage: Liegen bei euch noch Commits, die nicht auf GitHub sind und den Endlosmodus oder `enemy-weapons.js` berühren?

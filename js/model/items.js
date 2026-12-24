@@ -1,6 +1,6 @@
 /* Geräte als Gegenstände: Lager, Fassungen je Schiff, Umwandlung alter Spielstände, Wirkung (+x, ×y) und Preise.
    Spielstand: save.gear = { "<Gerät>:<Stufe>": Anzahl } – alle Exemplare, eingebaute zählen mit; ein gültiges Feld gear heißt
-               zugleich „umgewandelt".
+               zugleich „umgewandelt". Veredelt (js/model/veredelung.js) steht die Veredelung dahinter: "<Gerät>:<Stufe>:<v>".
                save.ships[id].fit = { Art: [Schlüssel oder null je Fassung] }, dazu fit.wcool = je Waffenplatz (letzter: Kanzel).
    Wie bei den Waffen darf ein Exemplar in mehreren Schiffen eingetragen sein (es fliegt immer nur eines); je Schiff zählt es
    einmal. eq, eqLvl und wcool je Schiff bleiben als Abschrift des alten Stands stehen und werden nur noch hier und in
@@ -11,17 +11,19 @@
   SP.GEAR_ALL = KINDS;
 
   /* ---------- Schlüssel und Lager ---------- */
-  SP.gearKey = function (id, lvl) { return id + ':' + (lvl || 1); };
+  SP.gearKey = function (id, lvl, v) { return id + ':' + (lvl || 1) + (v ? ':' + v : ''); };
   SP.parseGear = function (k) {
     if (typeof k !== 'string') return null;
     const p = k.split(':'), l = Math.floor(+p[1]);
-    return has(SP.ITEMS, p[0]) && p.length === 2 && l >= 1 && l <= SP.EQ_MAX_LVL ? { id: p[0], lvl: l, d: SP.ITEMS[p[0]] } : null;
+    return has(SP.ITEMS, p[0]) && (p.length === 2 || p.length === 3) && l >= 1 && l <= SP.EQ_MAX_LVL ? { id: p[0], lvl: l, v: SP.vLesen(p[2]), d: SP.ITEMS[p[0]] } : null;
   };
   SP.gearCount = function (k) { return SP.save.gear[k] || 0; };
   /* Exemplare eines Geräts über alle Stufen (bestimmt den Preis des nächsten). */
   SP.gearOwned = function (id) { let n = 0; Object.keys(SP.save.gear).forEach(function (k) { if (SP.parseGear(k).id === id) n += SP.save.gear[k]; }); return n; };
   function add(k, n) { const g = SP.save.gear; g[k] = (g[k] || 0) + n; if (g[k] <= 0) delete g[k]; }
-  SP.gearAdd = function (id, lvl, n) { const k = SP.gearKey(id, lvl); add(k, n || 1); return k; };
+  SP.gearAdd = function (id, lvl, n, v) { const k = SP.gearKey(id, lvl, v); add(k, n || 1); return k; };
+  /* Nimmt ein Exemplar heraus, das verkauft wird; den Preis seiner Veredelung gibt es zurück. Leert die Fassungen nicht (SP.fixFit). */
+  SP.gearWeg = function (k) { add(k, -1); SP.vErstatten(SP.parseGear(k).v); };
 
   /* ---------- Fassungen ---------- */
   function emptyFit(ship) {
@@ -64,10 +66,12 @@
     SP.fixFit();
     return true;
   };
-  /* Hebt ein Exemplar um eine Stufe; at = { kind, slot } meint das eingebaute, sonst ein Exemplar aus dem Lager. Andere
-     Schiffe, die dieses Exemplar eingetragen haben, behalten es. */
-  SP.gearRaise = function (k, at) {
-    const p = SP.parseGear(k), nk = SP.gearKey(p.id, p.lvl + 1), s = SP.save;
+  /* Hebt ein Exemplar um eine Stufe (seine Veredelung bleibt); at = { kind, slot } meint das eingebaute, sonst ein Exemplar aus dem
+     Lager. Andere Schiffe, die dieses Exemplar eingetragen haben, behalten es. */
+  SP.gearRaise = function (k, at) { const p = SP.parseGear(k); return SP.gearTausch(k, SP.gearKey(p.id, p.lvl + 1, p.v), at); };
+  /* Aus einem Exemplar von k wird nk (dasselbe Gerät, andere Stufe oder Veredelung); at wie oben. */
+  SP.gearTausch = function (k, nk, at) {
+    const p = SP.parseGear(k), s = SP.save;
     add(k, -1); add(nk, 1);
     if (at) s.ships[s.ship].fit[at.kind][at.slot] = nk;
     Object.keys(s.ships).forEach(function (id) {
@@ -123,11 +127,11 @@
     s.gear = {};
     const put = function (k, n) { s.gear[k] = Math.min(999, (s.gear[k] || 0) + n); };
     const done = converted(o);
-    if (done) Object.keys(o.gear).forEach(function (k) { const n = Math.floor(+o.gear[k] || 0); if (SP.parseGear(k) && n > 0) put(k, n); });
+    if (done) Object.keys(o.gear).forEach(function (k) { const n = Math.floor(+o.gear[k] || 0), p = SP.parseGear(k); if (p && n > 0) put(SP.gearKey(p.id, p.lvl, p.v), n); });
     Object.keys(s.ships).forEach(function (id) {
       const ship = s.ships[id], fit = ship.fit = emptyFit(id), src = done && o.ships && o.ships[id] && o.ships[id].fit;
       if (done) {
-        KINDS.forEach(function (kind) { fit[kind].forEach(function (x, i) { const k = src && Array.isArray(src[kind]) ? src[kind][i] : null, p = SP.parseGear(k); if (p && p.d.art === kind) fit[kind][i] = k; }); });
+        KINDS.forEach(function (kind) { fit[kind].forEach(function (x, i) { const k = src && Array.isArray(src[kind]) ? src[kind][i] : null, p = SP.parseGear(k); if (p && p.d.art === kind) fit[kind][i] = SP.gearKey(p.id, p.lvl, p.v); }); });
         return;
       }
       SP.EQ_KINDS.forEach(function (kind) {
@@ -155,17 +159,19 @@
   /* ---------- Wirkung ---------- */
   SP.gearX = function (id, lvl) { const d = SP.ITEMS[id]; return d.x + d.xl * (lvl - 1); };
   SP.gearY = function (id, lvl) { const d = SP.ITEMS[id]; return d.y + d.yl * (lvl - 1); };
-  /* Summe aller Geräte eines Schiffs: x je Schiffswert, y je Attribut (ohne Attribut: je Wert), fx je Zusatzeffekt. */
+  /* Summe aller Geräte eines Schiffs: x je Schiffswert, y je Attribut (ohne Attribut: je Wert), fx je Zusatzeffekt, v = wirkende
+     Veredelung je Schiffswert, den sie als Ganzes verstärkt (js/model/veredelung.js; ohne betretenen Lauf leer). */
   SP.fitScale = function (ship, kind) { const k = SP.SHIPS[ship].klein; return k && k[kind] || 1; };   // kleine Fassung: Anteil der Wirkung, den ein Gerät darin hat
   SP.gearSum = function (ship) {
-    const r = { x: {}, y: {}, fx: {} }, f = SP.save.ships[ship].fit;
+    const r = { x: {}, y: {}, fx: {}, v: {} }, f = SP.save.ships[ship].fit;
     SP.EQ_KINDS.forEach(function (kind) {
       f[kind].forEach(function (k) {
         const p = SP.parseGear(k);
         if (!p) return;
         const d = p.d, at = d.attr || d.wert, m = SP.fitScale(ship, kind);
-        r.x[d.wert] = (r.x[d.wert] || 0) + SP.gearX(p.id, p.lvl) * m; r.y[at] = (r.y[at] || 0) + SP.gearY(p.id, p.lvl) * m;
+        r.x[d.wert] = (r.x[d.wert] || 0) + SP.gearX(p.id, p.lvl) * SP.vMalX(p) * m; r.y[at] = (r.y[at] || 0) + SP.gearY(p.id, p.lvl) * m;
         Object.keys(d.fx || {}).forEach(function (e) { r.fx[e] = (r.fx[e] || 0) + d.fx[e]; });
+        if (SP.vWirkt(p.v)) r.v[d.wert] = (r.v[d.wert] || 0) + p.v * m;
       });
     });
     return r;
@@ -181,11 +187,13 @@
 
   /* ---------- Preise ---------- */
   SP.itemPrice = function (id) { return SP.ITEMS[id].price[SP.gearOwned(id) ? 1 : 0]; };
+  /* SP.itemSell ohne den Preis der Veredelung, der beim Verkauf voll zurückkommt (SP.vWert) */
+  SP.itemWert = function (k) { return SP.itemSell(k) - SP.vWert(SP.parseGear(k).v); };
   SP.itemUpCost = function (id, lvl) { return SP.roundPrice(SP.ITEMS[id].price[0] * Math.pow(SP.EQ_UP, lvl - 1)); };
   SP.itemSell = function (k) {
     const p = SP.parseGear(k);
     let sum = p.d.price[0];
     for (let l = 1; l < p.lvl; l++) sum += SP.itemUpCost(p.id, l);
-    return SP.roundPrice(sum * SP.SELL);
+    return SP.roundPrice(sum * SP.SELL) + SP.vWert(p.v);
   };
 })();

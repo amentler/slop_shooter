@@ -38,11 +38,11 @@
   SP.shipStats = function (id, extra) {
     const d = SP.SHIPS[id], EN = SP.ENERGY, g = SP.gearSum(id), f = {};
     SP.ATTRS.forEach(function (a) { f[a.id] = a.per * SP.attrPoints(id, a.id, extra) / SP.ATTR_PTS * (1 + (g.y[a.id] || 0)); });
-    const mit = function (base, wert, attr) { return (base + (g.x[wert] || 0)) * (1 + f[attr || wert]); };
+    const mit = function (base, wert, attr) { return (base + (g.x[wert] || 0)) * (1 + f[attr || wert]) * SP.vGanz(g, wert); };
     const ohne = function (base, wert) { return (base + (g.x[wert] || 0)) * (1 + (g.y[wert] || 0)); };
     /* Höchstverbrauch aller Geräte einer Art, je nach Stufe (SP.ENERGY.geraet) */
     const zug = function (kind) { const z = EN.geraet[kind], m = SP.fitScale(id, kind); return SP.save.ships[id].fit[kind].reduce(function (s, k) { const p = SP.parseGear(k); return s + (p ? m * (z[0] + z[1] * (p.lvl - 1)) : 0); }, 0); };
-    return {
+    const st = {
       hull: mit(d.hull, 'hull'),
       shield: mit(d.shield, 'shield'),
       regen: mit(d.regen, 'regen'),
@@ -66,6 +66,11 @@
       drawMagnet: zug('tractor'),
       drawCo: zug('copilot')
     };
+    /* Nur bei wirkender Veredelung (js/model/veredelung.js): die des Co-Pilot-Sitzes und die der Waffenkühler je Waffenplatz */
+    if (g.v.coDmg) st.coV = g.v.coDmg;
+    const kv = SP.save.ships[id].fit.wcool.map(function (k) { const p = SP.parseGear(k); return p && SP.vWirkt(p.v) ? p.v : 0; });
+    if (kv.some(Boolean)) st.kuehlV = kv;
+    return st;
   };
 
   /* So weit kommt eine Flamme in Spieleinheiten: Sie brennt 0,55 s × range und wird unterwegs langsamer (SP.FLAMME_BREMSE je Sekunde) */
@@ -73,11 +78,11 @@
   /* Profil einer einzelnen Waffe (Waffenschlüssel): Grundschuss (WEAPON_BASE), verändert durch die Daten der Waffe.
      on und – erst in loadout gesetzt – fireT sind Laufzeitzustand der Engine. */
   SP.buildWeapon = function (k, st) {
-    const p = SP.parseKey(k) || { id: SP.START_WEAPON, lvl: 1, rate: 0, crit: 0, soll: 0 }, d = SP.MODULES[p.id], m = d.m, H = SP.HEAT, B = SP.WEAPON_BASE;
+    const p = SP.parseKey(k) || { id: SP.START_WEAPON, lvl: 1, rate: 0, crit: 0, soll: 0, v: 0 }, d = SP.MODULES[p.id], m = d.m, H = SP.HEAT, B = SP.WEAPON_BASE;
     const boost = Math.pow(SP.LVL_DMG, p.lvl - 1), form = m.form || 'bullet';
     const w = {
       key: SP.keyOf(p), id: p.id, lvl: p.lvl, upRate: p.soll,   // gestellte, nicht eingebaute Feuerrate
-      name: d.name + (p.lvl > 1 ? ' ' + p.lvl : ''), form: form, color: d.color,
+      name: d.name + SP.stufenName(p), form: form, color: d.color,
       dmg: B.dmg * (m.dmg || 1) * boost, rate: B.rate * (m.rate || 1) * (1 + SP.WUP.rate.per * p.soll), count: 1 + (m.count || 0),
       crit: (st ? st.crit : B.crit) + SP.WUP.crit.per * p.crit,
       arc: m.arc || 0, jitter: B.jitter + (m.jitter || 0), speed: B.speed * (m.speed || 1),
@@ -157,6 +162,7 @@
     w.heatShot *= SP.rateHeat(p.soll);
     if (w.charge) w.heatShot = Math.min(w.heatShot, SP.HEAT_LADUNG / (w.count * w.salvo));   // eine Ladung allein überhitzt nie, sonst bräche sie mitten im Schuss ab
     w.heat = w.heatShot * w.rate * w.count * w.salvo;
+    if (SP.vWirkt(p.v)) { const q = SP.vFaktor(p.v); w.dmg *= q; w.burn *= q; }   // Veredelung: nur Schaden und Brand; Hitze, Energie und Zahl der Geschosse stehen schon fest
     w.dps = w.dmg * w.rate * w.count * w.salvo * (1 + w.crit);
     w.wild = SP.wildFuer(w);   // ab Stufe 7 (js/model/wild.js)
     return w;
@@ -201,8 +207,8 @@
 
   /* Fertige Bewaffnung aus den Waffenplätzen (Einträge "id:stufe" oder null); leere Plätze entfallen,
      ganz ohne Waffe feuert die Startwaffe. wcool = eingebaute Waffenkühler je Platz (letzter Eintrag: Co-Pilot). */
-  function cooled(w, lvl) {   // lvl = Stufe des Waffenkühlers an diesem Platz (0 = keiner)
-    w.heatBase = w.heat; w.cut = SP.wcoolCut(lvl || 0); w.drawKuehl = lvl > 0 ? SP.WCOOL.draw + SP.WCOOL.drawPer * (lvl - 1) : 0;
+  function cooled(w, lvl, v) {   // lvl = Stufe des Waffenkühlers an diesem Platz (0 = keiner), v = seine Veredelung
+    w.heatBase = w.heat; w.cut = SP.vKuehl(lvl, v); w.drawKuehl = lvl > 0 ? SP.WCOOL.draw + SP.WCOOL.drawPer * (lvl - 1) : 0;
     w.draw = SP.ENERGY.weapon + SP.ENERGY.weaponLvl * ((w.lvl || 1) - 1) + w.drawKuehl;   // drawKuehl = Anteil des Waffenkühlers
     w.heat = w.heatBase * (1 - w.cut);
     return w;
@@ -222,11 +228,11 @@
      leichte Fassungen, solange ein anderer Platz frei ist); sind es mehr Waffen als Plätze, teilen sich Waffen einen Platz. */
   SP.loadout = function (keys, st, coKey, wcool, shipId, frei) {
     const d = shipId ? SP.SHIPS[shipId] : null, mounts = (d && d.mounts) || [], order = d ? SP.mountOrder(shipId) : [], taken = {};
-    let list = [];
+    let list = []; const kv = (st && st.kuehlV) || [];
     keys.slice(0, SP.MAX_SLOTS).forEach(function (k, i) { if (k && SP.parseKey(k)) list.push({ k: k, c: wcool && wcool[i], e: i }); });
-    if (!list.length && !(coKey && SP.parseKey(coKey))) list = [{ k: SP.START_WEAPON + ':1', c: wcool && wcool[0], e: 0 }];
+    if (!list.length && !(coKey && SP.parseKey(coKey))) list = [{ k: SP.START_WEAPON + ':1', c: wcool && wcool[0], e: 0 }];   // e = Platz: auch für die Veredelung seines Kühlers
     list.forEach(function (x, i) {
-      x.w = cooled(SP.buildWeapon(x.k, st), x.c);
+      x.w = cooled(SP.buildWeapon(x.k, st), x.c, kv[x.e]);
       x.mi = order.length ? order[x.e] : -1;
       if (frei && order.length) {
         const open = order.filter(function (m) { return !taken[m]; });
@@ -246,8 +252,8 @@
       return w;
     });
     if (coKey && SP.parseKey(coKey)) {   // Waffe des Co-Piloten: sitzt in der Kanzel und zielt selbstständig rundum
-      const w = cooled(SP.buildWeapon(coKey, st), wcool && wcool[CO]);
-      const cm = (st && st.coDmg) || 1;   // Stufe des Co-Pilot-Sitzes
+      const w = cooled(SP.buildWeapon(coKey, st), wcool && wcool[CO], kv[CO]);
+      const cm = SP.coFaktor(st, coKey);   // Stufe und Veredelung des Co-Pilot-Sitzes
       w.dmg *= cm; w.burn *= cm; w.dps *= cm;
       seat(w, null, -1);
       if (d && d.co) { w.mx = d.co.x; w.my = d.co.y; }

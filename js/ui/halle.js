@@ -67,7 +67,8 @@
     o.ebene = document.querySelector('.dock-bay.geraete') ? 'g' : 's';
     return o;
   }
-  function wert(k) { const p = k.split(':'); return +p[1] + (+p[2] || 0) + (+p[3] || 0); }
+  function wert(k) { const p = k.split(':'); return +p[1] + (+p[2] || 0) + (+p[3] || 0) + (+p[5] || 0); }   // Stufe, Upgrades und Veredelung (beim Gerät der dritte Teil)
+  function kern(k) { const p = k.split(':'); return [p[0], p[1], p[2] || 0, p[3] || 0, p[5] || 0].join(); }   // alles außer der gestellten Feuerrate
   function klasse(el, name) { if (!el) return; el.classList.remove(name); void el.offsetWidth; el.classList.add(name); setTimeout(function () { el.classList.remove(name); }, 900); }
   Q.nach = function () {
     const bay = document.querySelector('.dock-bay'); if (!bay) return;
@@ -77,7 +78,7 @@
     if (a.ebene !== n.ebene) return;
     bay.querySelectorAll('.sock.full, .gsock.full').forEach(function (el) {
       const id = el.classList.contains('sock') ? 's' + el.dataset.arg : 'g' + el.dataset.kind + el.dataset.slot, x = a[id], y = n[id];
-      if (x === y || !y || (x && id.charAt(0) === 's' && x.split(':').slice(0, 4).join() === y.split(':').slice(0, 4).join())) return;   // nur die Feuerrate verstellt: dieselbe Waffe
+      if (x === y || !y || (x && id.charAt(0) === 's' && kern(x) === kern(y))) return;   // nur die Feuerrate verstellt: dieselbe Waffe
       klasse(el, x && x.split(':')[0] === y.split(':')[0] && wert(y) > wert(x) ? 'besser' : 'rein');
     });
   };

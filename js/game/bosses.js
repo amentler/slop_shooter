@@ -13,6 +13,7 @@
     const e = { type: id, def: d, boss: true, x: W / 2, y: -80, hp: d.hp, maxhp: d.hp, r: d.r * SP.SIZE.boss, R: d.r, z: SP.SIZE.boss, hit: d.hit, t: 0,
       burn: 0, burnT: 0, flash: 0, acc: 0, accT: 0, accCrit: false, rot: 0,
       phase: 1, a: 0, t1: 2, t2: 4, t3: 5, burst: 0, bt: 0 };
+    if (S.endlos) sys.endlosBoss(e);   // Endlosmodus: Leben nach der Gefahr, Münzen = Abschlussanteil der Etappe (js/game/endlos.js)
     if (S.L.bossDmg) S.L = Object.assign({}, S.L, { dmgMul: S.L.dmgMul * S.L.bossDmg });   // langer Kampf: eigener Schadensfaktor, solange der Boss lebt
     S.enemies.push(e); S.boss = e; S.bossSpawned = true; if (!S.test) SP.bossMerken(id, 1);
     S.banner = { txt: 'WARNUNG · ' + d.name.toUpperCase(), life: 2.6, warn: true };

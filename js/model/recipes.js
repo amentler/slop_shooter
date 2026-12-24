@@ -161,7 +161,8 @@
      fehlender Waffe). Lager geht vor Kauf. Aus dem Lager kommen nur freie Exemplare ohne eingebaute Upgrades, die in
      keinem Schiff stecken, und zwar Basiswaffen und niedrigere Stufen der Zielwaffe selbst – andere fertige Fusionen
      bleiben unangetastet. Die Suche ist flach: wo das Lager nichts mehr hergibt, wird der Rest in einem Schritt
-     berechnet statt Stufe für Stufe (auch Stufe 10 kostet nur wenige Schritte). */
+     berechnet statt Stufe für Stufe (auch Stufe 10 kostet nur wenige Schritte). Veredelte Waffen gelten wie solche mit Upgrades:
+     Beim Aufwerten und beim Händler bleiben sie unangetastet, auf der Werkbank gehen sie als letzte weg (und werden erstattet). */
   /* Preis der nächsten n Stück der Basiswaffe id beim Händler (SP.DEALER: jedes weitere Stück wird teurer; plus = Stück,
      die im selben Einkauf schon vorgemerkt sind). null = so viele liefert er beim heutigen Missionsstand nicht mehr. */
   function boughtOf(id) { return (SP.save.bought && has(SP.save.bought, id) && SP.save.bought[id]) || 0; }
@@ -182,6 +183,13 @@
     return WEGE[id];
   }
   SP.quote = function (t) {
+    if (t && t.mix && SP.save && Object.keys(SP.save.inv).some(function (k) { const x = SP.parseKey(k); return x && x.v && t.mix.indexOf(x.id) >= 0 && (t.take || []).indexOf(k) < 0; })) {
+      const q = angebot(t, true);   // reichen die unveredelten?
+      if (q.ok && !q.price) return q;
+    }
+    return angebot(t, false);
+  };
+  function angebot(t, ohneV) {   // ohneV: veredelte Exemplare zählen nur, wenn der Spieler sie gewählt hat (take)
     const s = SP.save, open = SP.shopOpen(), done = SP.completedCount();
     const out = function (ok, why, c, key) {
       const uses = [], buys = [];
@@ -203,7 +211,7 @@
       return q;
     }
     const raise = !!t.raise, p = SP.parseKey(raise ? t.raise : t.make);
-    if (!p || (raise ? SP.invCount(t.raise) < 1 : p.rate || p.crit)) return out(false, 'none');
+    if (!p || (raise ? SP.invCount(t.raise) < 1 : p.rate || p.crit || p.v)) return out(false, 'none');
     if (raise ? p.lvl >= SP.WEAPON_MAX_LVL : p.lvl > SP.WEAPON_MAX_LVL) return out(false, 'max');
     const mix = t.mix, pre = {}, post = {}, count = {};
     if (!raise && !mix && M[p.id].from && !SP.knows(p.id) && !SP.dev()) return out(false, 'unknown');
@@ -211,19 +219,20 @@
     Object.keys(s.inv).forEach(function (k) {
       if (!nur[k.split(':')[0]]) return;
       const x = SP.parseKey(k);
-      if (!x || x.rate || x.crit || (M[x.id].from && !M[x.id].zutat && x.id !== p.id && !(mix && mix.indexOf(x.id) >= 0))) return;
+      if (!x || x.rate || x.crit || x.v || (M[x.id].from && !M[x.id].zutat && x.id !== p.id && !(mix && mix.indexOf(x.id) >= 0))) return;
       const n = SP.spareCount(k);
       if (n > 0) st[k] = n;
     });
     /* Zutaten der Werkbank mit Upgrades oder am Schiff: gerechnet wird ohne Upgrades (Schlüssel plain), verbraucht wird das
-       wirkliche Exemplar – gewählte zuerst, dann freie, dann solche mit Upgrades, zuletzt ausgerüstete. */
+       wirkliche Exemplar – gewählte zuerst, dann freie, dann solche mit Upgrades, dann ausgerüstete, zuletzt veredelte. */
     if (mix) {
       Object.keys(st).forEach(function (k) { count[k] = st[k]; });
       const more = function (list, k, n) { const x = SP.parseKey(k), plain = SP.key(x.id, x.lvl); for (let i = 0; i < n; i++) { st[plain] = (st[plain] || 0) + 1; (list[plain] = list[plain] || []).push(k); } };
       (t.take || []).forEach(function (k) { if (!(count[k] > 0)) more(pre, k, 1); });
-      const extra = Object.keys(s.inv).filter(function (k) { const x = SP.parseKey(k); return x && mix.indexOf(x.id) >= 0 && (t.take || []).indexOf(k) < 0; });
+      const extra = Object.keys(s.inv).filter(function (k) { const x = SP.parseKey(k); return x && mix.indexOf(x.id) >= 0 && (t.take || []).indexOf(k) < 0 && !(ohneV && x.v); });
       extra.forEach(function (k) { if (!(count[k] > 0)) more(post, k, SP.spareCount(k)); });
       if (t.auch) extra.forEach(function (k) { more(post, k, SP.invCount(k) - SP.spareCount(k)); });
+      Object.keys(post).forEach(function (k) { post[k].sort(function (a, b) { return SP.parseKey(a).v - SP.parseKey(b).v; }); });
     }
     /* das Exemplar, das aufsteigt, ist nicht seine eigene Zutat */
     if (raise && st[t.raise] > 0 && !(t.slot >= 0 && s.slots[t.slot] === t.raise)) st[t.raise]--;
@@ -252,7 +261,7 @@
       return true;
     };
     const c = { st: st, uses: {}, buys: {}, price: 0, why: '' };
-    const key = raise ? SP.key(p.id, p.lvl + 1, p.rate, p.crit, p.soll) : SP.key(p.id, p.lvl);
+    const key = raise ? SP.key(p.id, p.lvl + 1, p.rate, p.crit, p.soll, p.v) : SP.key(p.id, p.lvl);
     if (!raise) delete c.st[key];   // gebaut wird ein neues Exemplar – ein vorhandenes ist keine Zutat
     const part = mix && mix[0] === mix[1] ? p.lvl - 1 : p.lvl, got = mix ? get(mix[0], part, c) && get(mix[1], part, c) : get(p.id, p.lvl, c);
     if (mix) Object.keys(c.uses).forEach(function (k) {
@@ -267,7 +276,7 @@
     if (!got) return out(false, c.why || 'none', c, key);
     if (s.credits < c.price) return out(false, 'credits', c, key);
     return out(true, '', c, key);
-  };
+  }
   /* Führt ein Angebot aus (ohne Prüfung und ohne Speichern – das macht SP.act.build). Liefert den Schlüssel des Ergebnisses. */
   SP.fulfil = function (t, q) {
     const s = SP.save;
@@ -338,10 +347,8 @@
   }
   /* Zerlegen lässt sich nur, was zum vollen Preis zählt: Die Teile einer Waffe mit Abschlag wären zusammen mehr wert als sie. */
   SP.zerlegbar = function (id) { return !!M[id].from && wert(id) === SP.baseCost(id); };
-  /* Erlös für ein Exemplar der Waffe k: SP.SELL × Wert der enthaltenen Basiswaffen × 2^(Stufe−1). */
-  SP.sellValue = function (k) {
-    const p = SP.parseKey(k);
-    if (!p) return 0;
-    return SP.roundPrice(SP.SELL * wert(p.id) * Math.pow(2, p.lvl - 1));
-  };
+  /* Erlös für ein Exemplar der Waffe k: SP.SELL × Wert der enthaltenen Basiswaffen × 2^(Stufe−1), dazu der volle Preis der Veredelung.
+     Den zweiten Teil bucht schon SP.invRemove; die Handlungen schreiben nur SP.sellWert gut. */
+  SP.sellWert = function (k) { const p = SP.parseKey(k); return p ? SP.roundPrice(SP.SELL * wert(p.id) * Math.pow(2, p.lvl - 1)) : 0; };
+  SP.sellValue = function (k) { const p = SP.parseKey(k); return p ? SP.sellWert(k) + SP.vWert(p.v) : 0; };
 })();
