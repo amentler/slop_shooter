@@ -134,6 +134,8 @@ Reihenfolge = Ladereihenfolge in `index.html`. Eine Datei darf **beim Laden** nu
 | `js/ui/lager.js`, `haendler.js`, `drag.js` (U4) | Lager-Raster und Icons; Händler; Ziehen-und-Ablegen. | Dock |
 | `js/ui/bench.js` (DOCK-7) | Werkbank und Rezeptbuch. | Waffen |
 | `js/game/range.js`, `js/ui/range.js` | Schießstand der Werkstatt (`SP.range`): eigener Zustand mit den Schritten des Flugs; Probefenster und Ansicht (`SP.ui.range`). | Dock |
+| `js/ui/halle.js` | Halle hinter dem Schiff, Einrasten, Verschmelzen (`SP.ui.halle`). | Dock |
+| `js/gfx/buehne.js` | Leiht die Leuchtschicht an andere Leinwände aus (`gfx.buehne`). | Dock |
 | `js/ui/blatt.js` | Balken, Pfeile, Ausbauknoten, „Details“ und „Mehr“ der Werkstatt-Blätter. | Dock |
 | `js/ui/ergebnis.js` | Ergebnisblatt nach dem Bauen und Platzwahl beim Einbauen (`SP.ui.fit`). | Dock |
 | `js/ui/testpanel.js` | Seitenleiste des Testgeländes. | Kern |

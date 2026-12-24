@@ -131,7 +131,7 @@
         return H.node({ act: 'upAdd', arg: u + '|' + k, tint: x.color, icon: '<canvas class="uicon" data-u="' + u + '" width="96" height="96"></canvas>', name: x.short, fill: p[u] / SP.WUP_MAX, q: SP.quote({ up: u, key: k, slot: selSlot }), say: x.name + ', ' + p[u] + ' von ' + SP.WUP_MAX + ' eingebaut' });
       };
       const upLine = function (u) { const x = SP.WUP[u]; return x.short + ' ' + p[u] + '/' + SP.WUP_MAX + ' (+' + Math.round(x.per * p[u] * 100) + ' %)'; };
-      return open(d.color, ' waffe') + '<div class="w-top">' + H.peek(k) + '<div class="grow"><h3>' + d.name + (p.lvl > 1 ? ' <span class="lv">Stufe ' + p.lvl + '</span>' : '') + (n > 1 ? ' <span class="cnt">×' + n + '</span>' : '') + '</h3>' + H.bars(k, qr.key) + '</div></div>' +
+      return open(d.color, ' waffe') + '<div class="w-top">' + H.peek(k) + '<div class="grow"><h3>' + d.name + (p.lvl > 1 ? ' <span class="lv">Stufe ' + p.lvl + '</span>' : '') + (n > 1 ? ' <span class="cnt">×' + n + '</span>' : '') + '</h3>' + (H.artTag && !d.from ? H.artTag(p.id) : '') + H.bars(k, qr.key) + '</div></div>' +
         UI.fit.undoRow(selSlot) +
         '<div class="nodes">' + H.node({ act: 'raiseW', arg: k, tint: 'var(--c-ok)', icon: '▲', name: p.lvl < SP.WEAPON_MAX_LVL ? 'Stufe ' + (p.lvl + 1) : 'Stufe', fill: p.lvl / SP.WEAPON_MAX_LVL, q: qr }) + upNode('rate') + upNode('crit') + '</div>' +
         '<div class="btns top">' + (selSlot < 0 && free > 0 ? btn('equipW', k, 'Einbauen', 'pri') : '') + btn('combine', k, 'Kombinieren', selSlot < 0 && free > 0 ? '' : 'pri') + '</div>' +
@@ -183,7 +183,7 @@
     };
     const tabs = '<div class="dock-tabs" role="tablist">' + Object.keys(TABS).filter(function (t) { return m !== 'wide' || t === 'haendler'; }).map(function (t) { return tabBtn(t, open === 'haendler' ? t === 'haendler' : t === lagerTab); }).join('') + goHtml() + '</div>';
     const shipPart = statsHtml(st, ws) + D.html({ selSlot: selSlot, arm: armed(), extra: shipsHtml(), layer: layer }), cls = ' t-' + open + ' l-' + layer;
-    const lager = pane('lager', layer === 'geraete' ? UI.gear.lager() : UI.lager.html()), rest = pane('haendler', UI.bench.shopHtml(m, layer === 'geraete' ? UI.gear.shop() + '<h4>Waffen</h4>' + UI.lager.shop() : UI.lager.shop() + UI.gear.shop()));
+    const lager = pane('lager', layer === 'geraete' ? UI.gear.lager() : UI.lager.html()), rest = pane('haendler', UI.bench.shopHtml(m, UI.lager.shop(), UI.gear.shop()));
     if (m === 'wide') {
       return '<div class="dock wide' + cls + '"><div class="dock-col c-lager"><div class="dock-tabs" role="tablist">' + tabBtn('lager', layer === 'waffen') + tabBtn('geraete', layer === 'geraete') + '</div>' + lager + '</div>' +
         '<div class="dock-col c-ship">' + shipPart + '</div><div class="dock-col c-side">' + detailHtml() + tabs + rest + UI.fit.html() + '</div></div>';
@@ -217,7 +217,7 @@
     shownPane = paneId();
     if (kept && dt && selId() === kept.sel) dt.scrollTop = kept.detail; else show(root);
     shownSel = selId();
-    UI.shipIcons(root); UI.range.scan();
+    UI.shipIcons(root); UI.halle.nach(); UI.range.scan();
     H.$('panel-title').textContent = 'Dock · ' + SP.SHIPS[SP.save.ship].name;
   };
   UI.shipIcons = function (root) {
@@ -299,6 +299,7 @@
   UI.wsTab = function (t) {
     const part = { werkbank: 'bank', bank: 'bank', kaufen: 'waffen', waffen: 'waffen', meine: 'meine', buch: 'meine', regal: 'rezepte', rezepte: 'rezepte', verkauf: 'verkauf' }[t];
     if (part) { UI.bench.shop(part); t = 'haendler'; }
+    else if (t === 'haendler' && layer === 'geraete' && tab !== t && UI.bench.state().shop === 'waffen') UI.bench.shop('geraete');   // von den Geräten kommend: gleich ihr Regal
     if (!SP.has(TABS, t)) return;
     comb = null; UI.fit.close();   // mitten im Kombinieren: es ist noch nichts verbraucht; ein fertiges Ergebnis liegt schon im Lager
     if (t !== 'haendler') {

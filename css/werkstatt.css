@@ -55,7 +55,7 @@
 .dock .detail .btns.top { display: flex; gap: 8px; margin: 10px -34px 0 0; } .detail .btns.top .btn { flex: 1 1 0; min-height: 48px; font-size: 15px; }
 .detail .btns.top .btn.pri { flex-grow: 1.5; }
 .dock.narrow .detail.waffe { max-height: calc(100% - 22px); }
-@media (max-height: 740px) { .dock.narrow:has(.detail.waffe) .dock-bay { flex-basis: 190px; } .dock .peek { height: 108px; width: 100px; } .dock.narrow .detail.waffe .nodes { margin-top: 6px; } .dock.narrow .detail.waffe .btns.top { margin-top: 6px; } }
+@media (max-height: 740px) { .dock.narrow:has(.detail.waffe) .dock-bay { flex-basis: 178px; } .dock .peek { height: 108px; width: 100px; } .dock.narrow .detail.waffe .nodes { margin-top: 6px; } .dock.narrow .detail.waffe .btns.top { margin-top: 6px; } }
 .dock .detail { scrollbar-width: none; } .dock-pane, .b-scroll { scrollbar-width: none; }
 .dock .detail::-webkit-scrollbar, .dock-pane::-webkit-scrollbar, .b-scroll::-webkit-scrollbar { display: none; }
 .b-pick { position: relative; padding: 10px 12px 0; } .b-pick .b-act { padding: 10px 0 0; } .b-pick .x { position: absolute; right: 0; top: 0; z-index: 2; width: 44px; height: 44px; font-size: 16px; color: var(--c-dim); background: none; border: 0; cursor: pointer; }
@@ -121,3 +121,53 @@
 @media (max-height: 560px) { .rg-rail { padding: 2px 10px; } .rg-ziel { grid-auto-flow: column; top: 6px; right: 54px; } }
 @media (prefers-reduced-motion: reduce) { .rg-g.charge.ready { animation: none; } }
 .dock .tile:has(.t-price)::before { bottom: 42%; } .dock .tile.sel { outline: 0 !important; border-color: transparent; }
+
+/* ===== Halle: Licht beim Betreten, Einrasten, Stufe sichtbar (js/ui/halle.js) ===== */
+.dock-bay { background: #050817; }
+.dock-bay.an .dock-cv { animation: hallean .85s ease-out; }
+@keyframes hallean { 0% { filter: brightness(.08); transform: scale(1.05); } 18% { filter: brightness(.5); } 26% { filter: brightness(.15); } 42% { filter: brightness(1.35); } 100% { filter: none; transform: none; } }
+.dock-bay.an .sock, .dock-bay.an .gsock { animation: sockan .3s .45s ease-out backwards; } @keyframes sockan { from { opacity: 0; } }
+.sock.rein, .gsock.rein { animation: einrast .42s cubic-bezier(.2,.9,.3,1); outline: 2px solid transparent; }
+@keyframes einrast { 0% { box-shadow: 0 0 0 30px transparent; outline: 3px dashed var(--tint); outline-offset: 26px; } 55% { outline: 3px solid #fff; outline-offset: -2px; box-shadow: 0 0 0 0 #fff, 0 0 34px 8px var(--tint); } 100% { outline: 2px solid transparent; outline-offset: 10px; } }
+.sock.rein .wicon, .gsock.rein canvas { animation: iconrein .3s cubic-bezier(.5,0,.9,.6); } @keyframes iconrein { from { transform: translateY(-46px) scale(2.1); opacity: 0; } 40% { opacity: 1; } }
+.sock.besser, .gsock.besser { animation: besser .7s ease-out; } @keyframes besser { 0% { box-shadow: 0 0 0 0 #fff, 0 0 40px 16px var(--tint); filter: brightness(1.9); } 100% { box-shadow: 0 0 0 26px transparent; filter: none; } }
+.sock .stufe { position: absolute; inset: -7px; width: calc(100% + 14px); height: calc(100% + 14px); transform: rotate(-90deg); pointer-events: none; }
+.stufe circle { fill: none; stroke: var(--tint); stroke-width: 4; } .sock.besser .stufe circle { stroke: #fff; }
+.dock .tile::before { width: calc(66% + var(--l, 1) * 3.4%); border-bottom-width: calc(1px + var(--l, 1) * .45px); }
+
+/* ===== Verschmelzen ===== */
+.fus { position: absolute; z-index: 30; inset: calc(58px + env(safe-area-inset-top)) 0 0; overflow: hidden; cursor: pointer; background: radial-gradient(circle at 50% 42%, rgba(8,14,40,.86), rgba(2,3,10,.97) 70%); animation: fusan .12s ease-out; }
+@keyframes fusan { from { opacity: 0; } }
+.fus canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.fus-t { position: absolute; z-index: 2; left: 0; right: 0; top: 64%; text-align: center; opacity: 0; pointer-events: none; }
+.fus-t b { display: block; padding: 0 16px; font-size: 27px; line-height: 1.1; color: #fff; text-shadow: 0 0 18px var(--tint); }
+.fus-t small { display: inline-block; margin-bottom: 8px; padding: 4px 14px; font-size: 14px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--c-ink); background: var(--c-ok); transform: skewX(-10deg); }
+.fus.da .fus-t { opacity: 1; animation: fustext .3s cubic-bezier(.2,1.5,.4,1); } @keyframes fustext { from { opacity: 0; transform: scale(1.7); } }
+
+/* ===== Ergebnis: große Bühne über der ganzen Ansicht ===== */
+.fit.gross .w-top { flex: 1 1 200px; min-height: 130px; position: relative; flex-direction: column; margin: -10px -10px 8px; }
+.fit.gross .peek { position: absolute; inset: 0; width: 100%; height: 100%; clip-path: none; } .fit.gross .peek::before { display: none; }
+.fit.gross .peek i { left: auto; right: 10px; bottom: 6px; padding: 10px 8px; background: none; }
+.fit.gross .w-top .grow { position: relative; z-index: 2; pointer-events: none; flex: none; padding: 12px 14px; text-shadow: 0 0 6px #000; }
+.fit.gross .w-top h3 { font-size: 24px; } .fit.gross .wbars { width: 190px; }
+.dock.narrow .fit.gross { top: 0; } .fit.gross .x { z-index: 3; }
+.dock.wide .fit.gross, .dock.mid .fit.gross { top: 0; bottom: 0; }
+.fit.gross .fit-b { flex: 0 1 auto; } .fit.gross .btn.big1 { min-height: 50px; }
+.fit.gross .fit-m b.ok { font-size: 14px; }
+
+/* ===== Weniger Text: Namen und Preise erst, wo sie gebraucht werden ===== */
+.regal.zu, .t-price.still, .b-tag, .b-lv.eins { display: none; }
+.b-grid .tile.sel .t-price, .sellgrid .tile:not(.sel) .t-name, .sellzone:not(.armed):not(.offer) small { display: none; }
+.dock .tile:has(.t-price.still)::before { bottom: 31%; }
+.recs.built .tile .t-price:not(.still) { font-size: 12px; }
+
+/* ===== Arten: Träger, Rohstoff, Formgeber – Zeichen auf der Kachel, Wort im Blatt ===== */
+.t-art { --ac: var(--c-ok); } .t-art.roh { --ac: #ffb45e; } .t-art.form { --ac: #8fb8ff; }
+.dock .tile .t-art { left: 5px; right: auto; top: auto; bottom: 44%; width: 11px; height: 11px; font-size: 0; background: var(--ac); }
+.dock .tile .t-art.traeger { clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.dock .tile .t-art.roh { border-radius: 50% 50% 50% 0; transform: rotate(135deg) scale(.86); }
+.dock .tile .t-art.form { clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+.w-top .t-art { position: static; margin: -4px 0 8px; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-align: left; color: var(--ac); }
+.dock .rawwarn { margin: 0 0 4px; font-size: 13px; }
+@media (prefers-reduced-motion: reduce) { .dock-bay.an .dock-cv, .dock-bay.an .sock, .dock-bay.an .gsock, .sock.rein, .gsock.rein, .sock.rein .wicon, .gsock.rein canvas, .sock.besser, .gsock.besser { animation: none; } }
+.sock .slv { z-index: 2; }

@@ -59,7 +59,7 @@
     const head = S.fresh ? 'Neu entdeckt' : S.kind === 'level' ? 'Eine Stufe höher' : S.kind === 'wahl' ? 'Einbauen' : 'Gebaut';
     const cls = anim ? ' neu' : ''; anim = false;
     UI.sheet.at('fit|' + S.key);
-    let h = '<section class="fit' + UI.sheet.cls() + cls + (S.fresh ? ' fresh' : '') + '" role="dialog" aria-label="' + esc(head + ': ' + name(S.key)) + '" style="--tint:' + esc(d.color) + '">' +
+    let h = '<section class="fit' + UI.sheet.cls() + cls + (S.fresh ? ' fresh' : '') + (S.kind === 'wahl' ? '' : ' gross') + '" role="dialog" aria-label="' + esc(head + ': ' + name(S.key)) + '" style="--tint:' + esc(d.color) + '">' +
       '<button class="x" data-act="fitStore" aria-label="Schließen">✕</button><div class="w-top">' + H.peek(S.key) + '<div class="grow"><small class="fit-k">' + head + '</small>' +
       '<h3>' + H.shy(d.name) + (p.lvl > 1 ? ' <span class="lv">Stufe ' + p.lvl + '</span>' : '') + '</h3>' + H.bars(S.key) + '</div></div>' +
       '<p class="fit-e d-only">Schaden/s ' + num(v.dps) + ' · Hitze ' + num(v.heat, 1) + '/s · ' + [line[0]].concat(line.slice(1).filter(function (x) { return !/^(Schaden|DPS|Hitze) |\d\/s$/.test(x) || /^Brand/.test(x); })).join(' · ') + '</p>';
