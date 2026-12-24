@@ -210,7 +210,8 @@
   function opens(id) {
     const need = function (x, stock) {
       if (stock && x !== id && SP.spareCount(x + ':1') > 0) return { n: 0, id: x };
-      if (!SP.MODULES[x].from || SP.MODULES[x].einzel) return { n: (SP.MODULES[x].unlock || 0) + 1, id: x };
+      if (SP.MODULES[x].einzel) return SP.MODULES[x].from.map(function (b) { return need(b, stock); }).reduce(function (o, q) { return q.n > o.n ? q : o; });
+      if (!SP.MODULES[x].from) return { n: (SP.MODULES[x].unlock || 0) + 1, id: x };
       return SP.fusionRoutes(x).map(function (r) { const a = need(r[0], stock), b = need(r[1], stock); return b.n > a.n ? b : a; }).reduce(function (o, q) { return q.n < o.n ? q : o; });
     };
     const q = need(id, true);
@@ -245,8 +246,8 @@
       return '<option value="' + esc(b) + '"' + (S.mit === b ? ' selected' : '') + '>' + esc(plain(SP.MODULES[b].name)) + ' (' + n[b] + ')</option>';
     }).join('') + '</select></label>';
   }
-  /* Waffen der Bosse, denen man begegnet ist: unbekannte als Schattenriss mit dem Namen des Trägers. Nur zum Ansehen: Die
-     großen (einzel) haben kein Rezept, die übrigen stehen nach der Entdeckung auch oben. */
+  /* Waffen der Bosse, denen man begegnet ist: unbekannte als Schattenriss mit dem Namen des Trägers. Nur zum Ansehen:
+     Entdeckt oder erbeutet stehen sie auch oben und lassen sich dort bauen. */
   function bossHtml() {
     const list = SP.bossWaffen().filter(function (x) { return x.stand; });
     if (!list.length) return '';

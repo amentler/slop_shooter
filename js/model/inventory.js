@@ -222,7 +222,7 @@
   SP.mixFrom = function (keys, id, lvl) { const before = consume(keys); return refill(before, SP.invAdd(id, lvl, 1)); };
   /* Fusionswaffe wieder in ihre beiden Zutaten (gleiche Stufe) zerlegen. */
   SP.unfuse = function (k) {
-    const p = SP.parseKey(k), rs = p ? SP.fusionRoutes(p.id) : [];
+    const p = SP.parseKey(k), rs = p && SP.zerlegbar(p.id) ? SP.fusionRoutes(p.id) : [];
     if (!rs.length || SP.invCount(k) < 1) return false;
     takeStripped(k); SP.fixSlots(); SP.invAdd(rs[0][0], p.lvl, 1); SP.invAdd(rs[0][1], p.lvl, 1);
     if (SP.learn) SP.learn(p.id);   // Zerlegen verrät die Zutaten
