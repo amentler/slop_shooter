@@ -19,10 +19,12 @@
     ok('F ohne Suchdrohnen bleibt es bei vier, Feuer gegen Eis bleibt aus', F5.every(function (id) { return hat(id, 'drohne') && M[id].from.length === 5 && !(hat(id, 'flamme') && hat(id, 'eis')); }) &&
       four.every(function (id) { return hat(id, 'drohne') || B.every(function (b) { const r = fo(id, b); return !r || M[r].from.length < 5 || b === 'drohne'; }); }));
     const lost = [], mild = [];
+    /* Steckt eine Signaturwaffe darin, darf der Fünfer so stark sein wie sie (nie schwächer als eine Zutat) */
+    const sig = function (id) { return Math.max.apply(null, [0].concat(Object.keys(SP.SIGNATUR).map(function (b) { return SP.SIGNATUR[b].key.split(':')[0]; }).filter(function (z) { return M[z].from.length < 5 && M[z].from.every(function (b) { return hat(id, b); }); }).map(function (z) { return SP.buildWeapon(z + ':1').dps; }))); };
     F5.forEach(function (id) {
       SP.partsOf(id).forEach(function (z) { if (SP.traitLost(z, id).length) lost.push(z + ' in ' + id); });
       const q = four.filter(function (a) { return !hat(a, 'drohne') && M[a].from.every(function (b) { return hat(id, b); }); })[0], a = SP.buildWeapon(q + ':1'), b = SP.buildWeapon(id + ':1');
-      if (!b.homing || b.form !== a.form || b.charge !== a.charge || b.dps < a.dps * 0.7 || b.dps > a.dps * 1.25) mild.push(id + ' ' + (b.dps / a.dps).toFixed(2));
+      if (!b.homing || b.form !== a.form || b.charge !== a.charge || b.dps < a.dps * 0.7 || b.dps > 1.25 * Math.max(a.dps, sig(id))) mild.push(id + ' ' + (b.dps / a.dps).toFixed(2));
     });
     ok('F keine Eigenschaft geht verloren' + (lost.length ? ': ' + lost.slice(0, 3).join(', ') : ''), !lost.length);
     ok('F sie suchen ihr Ziel und bleiben in Art und Stärke nah an der Waffe ohne Suche' + (mild.length ? ': ' + mild.slice(0, 4).join(', ') : ''), !mild.length);
