@@ -23,12 +23,12 @@
     ok('R Mitschreiben ändert weder den Flug noch den Zufall', l1[0] && !l2[0] && l1[1] === l2[1]);
 
     SP.saveReadonly = false; B.loeschen();
-    let S = flug(0), p = S.p; const g0 = SP.save.credits;
+    let S = flug(0), p = S.p; const g0 = SP.save.credits, strom = SP.energieBilanz(S.st, S.weapons);
     S.queue.length = 0; S.qi = 0; S.bossSpawned = true; S.t = 61; p.shield = 5; p.inv = 0; G.sys.hurt(8, { def: { name: 'Jäger' } }, 0, 1); p.inv = 0; G.sys.hurt(2, { wer: 'Glut' }, 0, 1);
     p.overheat = true; p.heat = 100; p.energy = 0; G.sys.berichtSchritt(0.5); G.sys.berichtSchritt(0.5); p.overheat = false; G.sys.berichtSchritt(0.5);
     S.credits = 40; G.stop(); let v = letzter();
     ok('R Abbruch: Mission, Schaden nach Hülle und Schild, Verursacher, Hitze, Energie und Geld stimmen', v && v.aus === 'abbruch' && v.m === 1 && v.e === 1 && v.von === 1 && v.t === 61 && v.treffer === 2 && v.schild === 5 && v.huelle === 5 &&
-      v.wer.join('|') === 'Jäger,1,8|Glut,1,2' && v.minuten.join() === '0,10' && v.heiss.join() === '1,1' && v.energie.join() === '1.5,1.5,0' && v.max.join() === '70,50' && v.tun.join() === '0,33' && v.skill === 0 && !v.wdh && !v.kauf && v.geld.join() === g0 + ',' + (g0 + 40) && !v.durch && v.schiff === 'vanguard' && v.waffen[0] === SP.save.slots[0]);
+      v.wer.join('|') === 'Jäger,1,8|Glut,1,2' && v.minuten.join() === '0,10' && v.heiss.join() === '1,1' && v.energie.join() === '1.5,1.5,0' && v.max.join() === '70,50' && v.strom.length === SP.STROM.length + 1 && Math.abs(v.strom.slice(1).reduce(function (a, x) { return a + x; }, 0) - strom.hoechst) < 0.5 && Math.abs(v.strom[0] - strom.ertrag) < 0.06 && v.tun.join() === '0,33' && v.skill === 0 && !v.wdh && !v.kauf && v.geld.join() === g0 + ',' + (g0 + 40) && !v.durch && v.schiff === 'vanguard' && v.waffen[0] === SP.save.slots[0]);
     flug(0); G.stop();
     ok('R Abbruch in den ersten Sekunden zählt nicht', B.alle().length === 1);
 

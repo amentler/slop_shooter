@@ -137,6 +137,7 @@
      weit, wie diese Bewaffnung sie auslastet (last, höchstens 1). st = shipStats, weapons = loadout. Liefert, je Sekunde:
      ertrag, hoechst (Summe), teile je Komponente, differenz = ertrag − hoechst; dazu speicher und leerNach = Sekunden, bis der
      volle Speicher leer ist (Infinity: reicht dauerhaft). */
+  SP.STROM = ['antrieb', 'schild', 'kuehlung', 'magnet', 'reparatur', 'copilot', 'waffen'];   // Komponenten der Bilanz, Reihenfolge im Spielbericht
   SP.energieBilanz = function (st, weapons) {
     const on = (weapons || []).filter(function (w) { return w.on; }), last = Math.min(1, SP.heatInfo(on, st).gen / st.cool), sum = function (k) { return on.reduce(function (n, w) { return n + (w[k] || 0); }, 0); };
     const teile = { antrieb: st.drawBoost, schild: st.drawShield, kuehlung: SP.ENERGY.cool * st.cool * last + sum('drawKuehl'), magnet: st.drawMagnet, reparatur: st.drawRepair,
