@@ -131,6 +131,7 @@
   function pbTerrain(b, dt) {
     const S = G.S;
     if (!S.ter.length) return false;
+    if (b.fed > 0 && !sys.prallWand(b, dt)) return false;   // Gummigeschoss: prallt ab (gummi.js)
     const m = sys.bounce(b, false, dt);   // Spiegel: einmal abgeprallt, danach endet das Geschoss am Gelände
     if (m === 1 || (!m && !terrainHit(b.x, b.y, 2))) return false;
     if (b.explode) {

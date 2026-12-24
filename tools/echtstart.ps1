@@ -28,9 +28,10 @@ try {
     $script:nr++
     $text = @{ id = $script:nr; method = $methode; params = $werte } | ConvertTo-Json -Depth 6 -Compress
     $ws.SendAsync((New-Object ArraySegment[byte] (, [Text.Encoding]::UTF8.GetBytes($text))), 'Text', $true, $halt.Token).Wait()
+    # GetResult statt Result: PowerShell verschluckt bei Result den Abbruch nach Ablauf der Frist, und die Schleife liefe endlos
     while ($true) {
       $strom = New-Object IO.MemoryStream
-      do { $r = $ws.ReceiveAsync((New-Object ArraySegment[byte] (, $puffer)), $halt.Token).Result; $strom.Write($puffer, 0, $r.Count) } while (-not $r.EndOfMessage)
+      do { $r = $ws.ReceiveAsync((New-Object ArraySegment[byte] (, $puffer)), $halt.Token).GetAwaiter().GetResult(); $strom.Write($puffer, 0, $r.Count) } while (-not $r.EndOfMessage)
       $antwort = [Text.Encoding]::UTF8.GetString($strom.ToArray()) | ConvertFrom-Json
       if ($antwort.id -eq $script:nr) { return $antwort.result }
     }

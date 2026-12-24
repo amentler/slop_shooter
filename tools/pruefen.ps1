@@ -18,7 +18,7 @@
 #                  am Stück am Ende: jede Aufnahme hält den Bildschirm wach, die Prüfungen davor nicht (siehe shot.ps1)
 #   -out           Ausgabeordner für Bilder und Protokolle; Vorgabe tools\out (steht in .gitignore)
 #   -teile         verteilt dieselben Prüfungen auf so viele Prozesse gleichzeitig (z. B. 6), jeder mit eigenem Server, Ausgabeordner und
-#                  Browserprofil; nicht zusammen mit -merken, -vergleichen, -sollSchreiben, -file
+#                  Browserprofil; nicht zusammen mit -merken, -vergleichen, -file
 #   -nur           nur diese Prüfungen, durch Komma getrennt (z. B. "selbsttest,sim-m7")
 # Verglichen wird immer gegen tools\soll.txt (eingecheckt): Fingerabdruck und Titel der Zeitraffer-Läufe.
 # Nicht zwei Läufe gleichzeitig mit demselben -out (gemeinsames Browserprofil).
@@ -75,8 +75,18 @@ if ($nur) {
   if ($sollSchreiben) { throw "-sollSchreiben braucht alle Prüfungen, nicht -nur." }
   $liste = @($liste | Where-Object { $namen -contains $_[0] })
 }
+# Schreibt tools\soll.txt aus den Titeln eines fehlerfreien Laufs (Name -> Seitentitel)
+function Write-Soll($titel) {
+  $zeilen = @("# Sollwerte der Standardprüfung: Fingerabdruck des Selbsttests und Seitentitel der Zeitraffer-Läufe mit festem seed.",
+              "# Je Zeile: Name der Prüfung, Tabulator, Wert. Adressen und Fenstergrößen stehen in tools\pruefen.ps1.",
+              "# Erneuern mit: powershell -ExecutionPolicy Bypass -File tools\pruefen.ps1 -sollSchreiben",
+              "# Wer Spielwerte, Gegner oder Level ändert, erneuert diese Datei im selben Commit.",
+              ("fingerabdruck`t" + [regex]::Match($titel["selbsttest"], ' FP ([0-9a-f]{8})$').Groups[1].Value))
+  foreach ($k in $titel.Keys) { if ($k -like "sim-*") { $zeilen += ($k + "`t" + $titel[$k]) } }
+  [IO.File]::WriteAllLines($sollDatei, $zeilen, $utf8)
+}
 if ($teile -gt 1) {
-  if ($merken -or $vergleichen -or $sollSchreiben -or $file) { throw "-teile geht nicht zusammen mit -merken, -vergleichen, -sollSchreiben oder -file (dort werden Prüfungen miteinander verglichen)." }
+  if ($merken -or $vergleichen -or $file) { throw "-teile geht nicht zusammen mit -merken, -vergleichen oder -file (dort werden Prüfungen miteinander verglichen)." }
   # Reihum verteilt; je Teil ein eigener Portbereich, damit kein Teil den Server eines anderen benutzt und mit ihm verliert.
   $teile = [Math]::Min($teile, $liste.Count); $laeufe = @()
   for ($i = 0; $i -lt $teile; $i++) {
@@ -87,14 +97,19 @@ if ($teile -gt 1) {
     $null = $q.Handle   # sonst fehlt später der Rückgabewert
     $laeufe += , @($q, $o, $namen)
   }
-  $schlecht = 0; $anders = 0; $gelaufen = 0
+  $schlecht = 0; $anders = 0; $gelaufen = 0; $gelesen = @{}
   foreach ($l in $laeufe) {
     $l[0].WaitForExit()
     $z = @([IO.File]::ReadAllLines((Join-Path $l[1] "lauf.txt"), $utf8) | Where-Object { $_ -match '^(OK|ABWEICHUNG|FEHLER) ' }); $z
+    foreach ($q in $z) { $f = [regex]::Match($q, '^(?:OK|ABWEICHUNG)\s+(\S+)\s+\[(.*?)\](?:  <- .*)?$'); if ($f.Success) { $gelesen[$f.Groups[1].Value] = $f.Groups[2].Value } }
     $gelaufen += @($z | ForEach-Object { ($_ -split '\s+')[1] } | Select-Object -Unique).Count; $anders += @($z | Where-Object { $_ -match '^ABWEICHUNG' }).Count
     if ($l[0].ExitCode -ne 0) { $schlecht++; "Teil mit $($l[2] -join ', ') endete mit Fehler. $([IO.File]::ReadAllText((Join-Path $l[1] 'fehler.txt')))" }
   }
   if ($schlecht -or $gelaufen -ne $liste.Count) { "GESAMT: FEHLER ($schlecht Teile fehlerhaft, $gelaufen von $($liste.Count) Prüfungen gelaufen)"; exit 1 }
+  if ($sollSchreiben) {
+    $titel = [ordered]@{}; foreach ($c in $liste) { if (-not $gelesen[$c[0]]) { "GESAMT: FEHLER (kein Titel von $($c[0]), tools\soll.txt NICHT geschrieben)"; exit 1 }; $titel[$c[0]] = $gelesen[$c[0]] }
+    Write-Soll $titel; "tools\soll.txt geschrieben."
+  }
   if ($anders) { "GESAMT: OK mit $anders ABWEICHUNG(EN) von den Vergleichswerten ($gelaufen Prüfungen, $teile Teile)" } else { "GESAMT: OK ($gelaufen Prüfungen, $teile Teile)" }
   exit 0
 }
@@ -206,7 +221,11 @@ try {
   # --- Bilder, zuletzt und am Stück ---
   foreach ($c in $liste) {
     if (-not ($bilder -or $merken) -and $c[3] -ne "ansicht") { continue }
-    $r = & $shot -name ($c[0] + "-bild") -query $c[1] -size $c[2] -base $(if ($c[4]) { $c[4] } else { $base }) -out $out -profilBehalten -objekt -nurBild
+    for ($versuch = 1; $versuch -le 2; $versuch++) {   # auf einem ausgelasteten Rechner fällt eine Aufnahme gelegentlich aus: einmal wiederholen
+      $r = & $shot -name ($c[0] + "-bild") -query $c[1] -size $c[2] -base $(if ($c[4]) { $c[4] } else { $base }) -out $out -profilBehalten -objekt -nurBild
+      if (-not $r.timeout -and (Test-Path -LiteralPath $r.png)) { break }
+      if ($versuch -eq 1) { "Hinweis: Bild von $($c[0]) fehlte, zweiter Versuch." }
+    }
     $png = Join-Path $out ($c[0] + ".png"); if (Test-Path -LiteralPath $png) { Remove-Item -LiteralPath $png -Force -Confirm:$false }
     if ($r.timeout -or -not (Test-Path -LiteralPath $r.png)) { $fehler++; "FEHLER      {0,-17} kein Bild" -f $c[0] } else { Move-Item -LiteralPath $r.png -Destination $png }
   }
@@ -221,13 +240,7 @@ try {
   if ($sollSchreiben) {
     if ($fehler) { "tools\soll.txt NICHT geschrieben: erst die Fehler beheben." }
     else {
-      $zeilen = @("# Sollwerte der Standardprüfung: Fingerabdruck des Selbsttests und Seitentitel der Zeitraffer-Läufe mit festem seed.",
-                  "# Je Zeile: Name der Prüfung, Tabulator, Wert. Adressen und Fenstergrößen stehen in tools\pruefen.ps1.",
-                  "# Erneuern mit: powershell -ExecutionPolicy Bypass -File tools\pruefen.ps1 -sollSchreiben",
-                  "# Wer Spielwerte, Gegner oder Level ändert, erneuert diese Datei im selben Commit.",
-                  ("fingerabdruck`t" + [regex]::Match($titel["selbsttest"], ' FP ([0-9a-f]{8})$').Groups[1].Value))
-      foreach ($k in $titel.Keys) { if ($k -like "sim-*") { $zeilen += ($k + "`t" + $titel[$k]) } }
-      [IO.File]::WriteAllLines($sollDatei, $zeilen, $utf8)
+      Write-Soll $titel
       "tools\soll.txt geschrieben."
     }
   }
