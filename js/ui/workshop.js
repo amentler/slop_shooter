@@ -128,7 +128,7 @@
         '<div class="btns m-only">' + btn('sellW', u, 'Verkaufen ' + cr(SP.UP_SELL), '', !s.ups[u]) + '</div>' + Q.foot() + '</div>';
     }
     if (sel) {
-      const k = sel.slice(2), p = SP.parseKey(k), d = SP.MODULES[p.id], n = s.inv[k], free = SP.freeCount(k), r = SP.fusionRoutes(p.id)[0];
+      const k = sel.slice(2), p = SP.parseKey(k), d = SP.MODULES[p.id], n = s.inv[k], free = SP.freeCount(k), r = SP.zerlegbar(p.id) ? SP.fusionRoutes(p.id)[0] : null;
       /* sitz = Fassung, auf die sich Balken und Kühler beziehen: die gewählte, sonst bei ganz ausgerüsteten Waffen die erste */
       const inCo = selSlot === SP.CO_SLOT, sitz = selSlot >= 0 || free > 0 ? selSlot : s.slots.indexOf(k), ist = H.fuell(k, sitz), qr = SP.quote({ raise: k, slot: selSlot });
       let acts = '';

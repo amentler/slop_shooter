@@ -24,8 +24,8 @@
 
   /* ---------- Startprüfung und Farben ----------
      Jede Waffe nennt color: [Hauptfarbe, Kernfarbe, Glutfarbe]; daraus werden color, c2 und c3. Fusionsrezepte
-     dürfen nur bekannte Waffen nennen. einzel: true = von Hand gebaute Waffe aus beliebig vielen Bausteinen (from), die es nur fertig
-     gibt: kein Rezept, keine Fusion, kein Zerlegen, kein Erbe. */
+     dürfen nur bekannte Waffen nennen. einzel: true = von Hand gebaute Waffe aus beliebig vielen Bausteinen (from):
+     Sie entsteht nur aus genau diesem Satz, behält ihre eigenen Werte und erbt nichts. */
   Object.keys(M).forEach(function (id) {
     const d = M[id], c = d.color;
     if (!Array.isArray(c) || !c[0]) throw new Error('Waffe ohne Farbe: ' + id);
@@ -246,15 +246,23 @@
        Feuer   und Flammenwerfer leisten neben jeder Waffe dasselbe; zwei Rohstoffe allein verbinden sich nicht.
      SP.fusionOf nimmt darüber hinaus jedes Paar, dessen Zutaten zusammen eine Waffe ergeben, auch wenn beide etwas gemeinsam haben
      (Railgun + Splitterlauf = Prismen-Railgun); was doppelt ist, zählt einmal.
-     Suchdrohnen dürfen als fünfter Baustein dazu, siehe unten.
+     Suchdrohnen dürfen als fünfter Baustein dazu, siehe unten. Von Hand gebaute Waffen (einzel) entstehen aus genau ihrem Satz, auch
+     aus fünf oder sechs Bausteinen; ROUTES nennt für sie die Teilungen in zwei Waffen mit höchstens vier Bausteinen.
      Der billigste Weg steht vorn: ihn nennt auch das Zerlegen, sonst käme dabei mehr heraus, als hineingesteckt wurde. */
   const ROUTES = {}, COST = {}, ORDER = {};
   Object.keys(M).forEach(function (id, i) { ORDER[id] = i; });
   const raw = function (id) { return M[id].art === 'roh'; };
   const routesOf = function (id) {
     const d = M[id], base = [], out = [];
-    if (!d.from || d.einzel) return [];
-    if (d.from.length === 2) base.push(d.from.slice());
+    if (!d.from) return [];
+    if (d.einzel) {
+      const n = d.from.length, teil = function (s) { return s.length === 1 ? s[0] : s.length <= 4 ? idOf(s) : undefined; };
+      for (let m = 1; m < 1 << n; m++) {
+        const v = d.from.filter(function (b, i) { return m >> i & 1; }), r = d.from.filter(function (b, i) { return !(m >> i & 1); });
+        if (v.length < r.length || (v.length === r.length && !(m & 1))) continue;   // jede Teilung einmal, die größere Hälfte vorn
+        const t = teil(v), u = teil(r); if (t && u) base.push([t, u]);
+      }
+    } else if (d.from.length === 2) base.push(d.from.slice());
     else {
       d.from.forEach(function (b) { const t = idOf(d.from.filter(function (x) { return x !== b; })); if (t) base.push([t, b]); });
       if (d.from.length === 4) for (let i = 1; i < 4; i++) {
@@ -275,13 +283,13 @@
   };
   /* Wert der Bausteine einer Waffe: Kaufpreis, bei Fusionen der billigste Weg */
   SP.baseCost = function (id) {
-    if (!SP.has(COST, id)) COST[id] = !M[id].from ? M[id].price : M[id].einzel ? M[id].from.reduce(function (s, b) { return s + SP.baseCost(b); }, 0) : Math.min.apply(null, routesOf(id).map(function (r) { return SP.baseCost(r[0]) + SP.baseCost(r[1]); }));
+    if (!SP.has(COST, id)) COST[id] = !M[id].from ? M[id].price : Math.min.apply(null, routesOf(id).map(function (r) { return SP.baseCost(r[0]) + SP.baseCost(r[1]); }));
     return COST[id];
   };
   const wege = function (id) {
     const sum = function (r) { return SP.baseCost(r[0]) + SP.baseCost(r[1]); };
     ROUTES[id] = routesOf(id).map(function (r, i) { return { r: r, i: i }; }).sort(function (a, b) { return sum(a.r) - sum(b.r) || a.i - b.i; }).map(function (x) { return x.r; });
-    if (M[id].from && !M[id].einzel && !ROUTES[id].length) throw new Error('Fusion ohne Weg: ' + id);
+    if (M[id].from && !ROUTES[id].length) throw new Error('Fusion ohne Weg: ' + id);
   };
   Object.keys(M).forEach(wege);
   /* Herstellungswege einer Fusion: Liste von Zutaten-Paaren [Waffe, Waffe] (eine Kopie – der Aufrufer darf sie ändern). */
@@ -295,18 +303,19 @@
   };
   Object.keys(M).forEach(function (id) {
     MASK[id] = SP.has(BIT, id) ? BIT[id] : M[id].from.reduce(function (s, b) { return s | BIT[b]; }, 0);
-    if (M[id].einzel) { delete MASK[id]; return; }   // gibt es nur fertig: verbindet sich mit nichts und entsteht aus nichts
+
     if (!raw(id) && !SP.has(BYMASK, MASK[id])) BYMASK[MASK[id]] = id;
   });
-  /* Welche Fusion entsteht aus diesen beiden Waffen? (null = keine: zwei Rohstoffe, Feuer gegen Eis, mehr als vier Zutaten ohne Suchdrohnen
+  /* Welche Fusion entsteht aus diesen beiden Waffen? (null = keine: zwei Rohstoffe, Feuer gegen Eis, mehr als vier Zutaten ohne Suchdrohnen und ohne eigenen Satz
      oder nichts, was nicht schon in einer der beiden steckt) */
   SP.fusionOf = function (idA, idB) {
     if (!SP.has(MASK, idA) || !SP.has(MASK, idB) || (raw(idA) && raw(idB))) return null;
     const m = norm(MASK[idA] | MASK[idB]);
+    if ([idA, idB].some(function (id) { return SP.has(SP.SIG.verkauf, id) && MASK[id] & ~m; })) return null;   // eine Signaturwaffe mit Abschlag geht nur ganz in etwas auf: Der Energiestrahl im Tiefenecho verschwindet nicht neben Feuer oder Laser, sonst käme der Abschlag abhanden
     const own = function (id) { return raw(id) ? MASK[id] : norm(MASK[id]); };   // Licht + Energiestrahl = Laser
     return m !== own(idA) && m !== own(idB) && SP.has(BYMASK, m) ? BYMASK[m] : null;
   };
-  /* Alle Waffen, die in der Waffe id aufgehen können (Zutat auf irgendeinem Weg) */
+  /* Alle Waffen, die in der Waffe id aufgehen können (Zutat auf irgendeinem Weg) und ihr etwas vererben: bei einzel keine */
   const ALL = Object.keys(M);
   ALL.forEach(function (a) { BITS.push(M[a].einzel ? ~0 : MASK[a]); });
   SP.partsOf = function (id) {

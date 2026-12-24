@@ -17,7 +17,7 @@
     });
     ok('F Reihenfolge egal: der fünfte Baustein darf auch ein anderer sein' + (weg.length ? ': ' + weg.slice(0, 4).join(', ') : ''), F5.length > 150 && !weg.length);
     ok('F ohne Suchdrohnen bleibt es bei vier, Feuer gegen Eis bleibt aus', F5.every(function (id) { return hat(id, 'drohne') && M[id].from.length === 5 && !(hat(id, 'flamme') && hat(id, 'eis')); }) &&
-      four.every(function (id) { return hat(id, 'drohne') || B.every(function (b) { const r = fo(id, b); return !r || M[r].from.length < 5 || b === 'drohne'; }); }));
+      four.every(function (id) { return hat(id, 'drohne') || B.every(function (b) { const r = fo(id, b); return !r || M[r].from.length < 5 || M[r].einzel || b === 'drohne'; }); }));
     const lost = [], mild = [];
     F5.forEach(function (id) {
       SP.partsOf(id).forEach(function (z) { if (SP.traitLost(z, id).length) lost.push(z + ' in ' + id); });

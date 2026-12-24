@@ -10,8 +10,8 @@
   const SP = window.SP, has = SP.has, M = SP.MODULES;
 
   /* ---------- Rezeptliste und Wissen ---------- */
-  const EVERY = Object.keys(M).filter(function (id) { return !!M[id].from && !M[id].einzel; });
-  /* Rezepte des Händlers und des Zählers: Fusionen aus zwei oder drei Basiswaffen. Vierer (und mit Suchdrohnen Fünfer) sind „Eigene Funde": Man entdeckt sie
+  const EVERY = Object.keys(M).filter(function (id) { return !!M[id].from; });
+  /* Rezepte des Händlers und des Zählers: Fusionen aus zwei oder drei Basiswaffen. Vierer (mit Suchdrohnen Fünfer, dazu die Signaturwaffen) sind „Eigene Funde": Man entdeckt sie
      nur selbst; danach baut sie der Händler wie jedes andere bekannte Rezept. */
   const LIST = EVERY.filter(function (id) { return M[id].from.length < 4; }), FINDS = EVERY.filter(function (id) { return M[id].from.length > 3; }).concat(SP.fuenfer());
   /* Waffen, die in keinem Rezept Zutat sind (heute: keine) */
@@ -20,9 +20,9 @@
 
   /* Rezeptkennungen in der Reihenfolge der Waffenliste (eine Kopie), ohne eigene Funde. */
   SP.recipeList = function () { return LIST.slice(); };
-  SP.isFind = function (id) { return has(M, id) && !!M[id].from && !M[id].einzel && M[id].from.length > 3; };
+  SP.isFind = function (id) { return has(M, id) && !!M[id].from && M[id].from.length > 3; };
   /* Rezeptkennung einer Waffe (null = Basiswaffe oder unbekannte Kennung). */
-  SP.recipeOf = function (id) { return has(M, id) && M[id].from && !M[id].einzel ? id : null; };
+  SP.recipeOf = function (id) { return has(M, id) && M[id].from ? id : null; };
   SP.knows = function (rid) { return !!(SP.save.recipes && has(SP.save.recipes, rid) && SP.save.recipes[rid]); };
   /* Trägt das Rezept der Waffe id als bekannt ein. Liefert true, wenn es neu war. */
   SP.learn = function (id) {
@@ -47,7 +47,7 @@
      Zutaten sind Waffenarten ohne Stufe: alles, was der Spieler je besaß, und jedes bekannte Rezept, auch nie gebaute.
      Forschen kostet und verbraucht nichts (SP.act.research), gebaut wird danach (SP.labQuote, SP.act.labBuild). */
   SP.isPart = function (id) { const s = SP.save; return has(M, id) && (!!(s.had && s.had[id]) || SP.knows(id) || Object.keys(s.inv).some(function (k) { return k.split(':')[0] === id; })); };
-  SP.parts = function () { const s = SP.save, own = {}; Object.keys(s.inv).forEach(function (k) { own[k.split(':')[0]] = 1; }); return SP.weaponIds().filter(function (id) { return !M[id].einzel && (own[id] || (s.had && s.had[id]) || SP.knows(id)); }); };
+  SP.parts = function () { const s = SP.save, own = {}; Object.keys(s.inv).forEach(function (k) { own[k.split(':')[0]] = 1; }); return SP.weaponIds().filter(function (id) { return own[id] || (s.had && s.had[id]) || SP.knows(id); }); };
   function pairKey(a, b) { return a <= b ? a + '+' + b : b + '+' + a; }
   /* Was weiß der Spieler über das Paar? 'level' zwei gleiche · 'known' Ergebnis bekannt · 'nix' schon probiert, geht nicht ·
      '' noch nicht probiert (die Oberfläche darf dann nichts verraten) */
@@ -137,7 +137,7 @@
   SP.breakdown = function (k) {
     const p = SP.parseKey(k);
     if (!p) return { split: null, unfuse: null, id: null, known: false };
-    const r = SP.fusionRoutes(p.id)[0];
+    const r = SP.zerlegbar(p.id) ? SP.fusionRoutes(p.id)[0] : null;
     return { split: p.lvl > 1 ? SP.key(p.id, p.lvl - 1) : null, unfuse: r ? [SP.key(r[0], p.lvl), SP.key(r[1], p.lvl)] : null,
       id: SP.recipeOf(p.id), known: !!r && SP.knows(p.id) };
   };
@@ -243,7 +243,7 @@
         return true;
       }
       let best = null, why = '';
-      SP.fusionRoutes(id).forEach(function (r) {
+      SP.fusionRoutes(id).slice(0, d.einzel ? 4 : undefined).forEach(function (r) {   // Signaturwaffen haben Dutzende gleich teurer Wege: Die vier billigsten genügen
         const x = copy(c);
         if (get(r[0], lvl, x) && get(r[1], lvl, x)) { if (!best || x.price < best.price) best = x; } else why = why || x.why;
       });
@@ -328,10 +328,20 @@
   };
 
   /* ---------- Verkaufswert ---------- */
-  /* Erlös für ein Exemplar der Waffe k: SP.SELL × Summe der Kaufpreise der enthaltenen Basiswaffen × 2^(Stufe−1). */
+  /* Was die Bausteine von id beim Verkauf zählen: ihr Kaufpreis; Signaturwaffen mit Abschlag (SP.SIG.verkauf). Steckt so eine in einer größeren
+     Waffe, zählt sie dort mit demselben Abschlag, sonst brächte ein billiger Baustein mehr den vollen Preis zurück. */
+  const WERT = {};
+  function wert(id) {
+    if (has(WERT, id)) return WERT[id];
+    const V = SP.SIG.verkauf, f = M[id].from || [], c = SP.baseCost(id);
+    return (WERT[id] = has(V, id) ? V[id] * c : f.length < 5 ? c : c - Object.keys(V).reduce(function (m, x) { return M[x].from.every(function (b) { return f.indexOf(b) >= 0; }) ? Math.max(m, (1 - V[x]) * SP.baseCost(x)) : m; }, 0));
+  }
+  /* Zerlegen lässt sich nur, was zum vollen Preis zählt: Die Teile einer Waffe mit Abschlag wären zusammen mehr wert als sie. */
+  SP.zerlegbar = function (id) { return !!M[id].from && wert(id) === SP.baseCost(id); };
+  /* Erlös für ein Exemplar der Waffe k: SP.SELL × Wert der enthaltenen Basiswaffen × 2^(Stufe−1). */
   SP.sellValue = function (k) {
     const p = SP.parseKey(k);
     if (!p) return 0;
-    return SP.roundPrice(SP.SELL * (has(SP.SIG.verkauf, p.id) ? SP.SIG.verkauf[p.id] : 1) * SP.baseCost(p.id) * Math.pow(2, p.lvl - 1));
+    return SP.roundPrice(SP.SELL * wert(p.id) * Math.pow(2, p.lvl - 1));
   };
 })();
