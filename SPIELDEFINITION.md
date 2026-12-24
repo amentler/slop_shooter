@@ -743,6 +743,16 @@ Aufteilung für Handy, Tablet und PC sowie die weitere Bedienung: `WERKSTATT.md`
 - [V] Streng getrennt vom Spielstand: kein Geld, keine Beute, kein Fortschritt, auch nicht bei Absturz oder Neuladen. Im Bericht sind solche Flüge als Prüfstand vermerkt.
 - [V] Szenarien: Über den Prüfstand sind die 30 Prüfszenarien erreichbar, als ganze Mission oder nur die Bossetappe. Nach jedem Flug drei Knöpfe „zu leicht“, „genau richtig“, „zu schwer“; ein Tipp führt zum nächsten Szenario. Die Liste zeigt die eigenen Urteile; sie stehen samt Flugbericht im Exporttext.
 
+### Schleichflug „Schlafende Riesen“
+
+- [A] „Wie wäre es auch mit einem Schleichlevel, wo man mit Waffen auf keinen Fall weiterkommt, weil da übermächtige Gegner sind, die einen aber nicht angreifen.“ Man fliegt einfach hindurch, etwa mit Licht am Schiff und ohne Waffen; darauf muss man erst kommen, dann ist es einfach. Durchballern ist ziemlich schwierig.
+- [V] Vier Riesen: Schläfer, Zieher, Schleier und am Ende die Alte. Sie greifen nie von sich aus an. Friedlich, unruhig und wach unterscheiden sich in Farbe und Form (Augen geschlossen, Spalt, weit offen mit Stacheln).
+- [V] Eigene Schüsse machen unruhig, ein Treffer weckt sofort und schreckt Nachbarn auf. Nach 4 s Stille beruhigen sie sich. Wer aufwacht, ist übermächtig.
+- [V] Licht am Schiff: Die Riesen weichen aus, Berührungen bleiben folgenlos, Felsen werden sichtbar. Ohne jede Waffe geht es auch, nur dunkler; Rempler beunruhigen dann. Ruhige Riesen richten nie Schaden an, Felsen schon.
+- [V] Waffen ausbauen und Waffen im Flug ausschalten gelten gleich. Ein leeres Schiff bleibt hier leer (sonst feuert die Startwaffe). Wingmen schießen nur, wenn das Schiff schießt.
+- [V] Kein Text verrät die Lösung. Hinweise geben Glimmer, denen die Riesen Platz machen, und nach zwei Niederlagen ein Wrack mit brennender Lampe und leeren Waffenplätzen. Kein Boss: Die Alte wacht sanft auf und gibt den Weg frei.
+- [V] Als Probe im Prüfstand des Entwicklermodus, mit dem eigenen Schiff; ein Tipp führt in die Werkstatt und einer zurück. Die Probe ändert den Spielstand nicht. Später Mission 3 (`KAMPAGNE.md`).
+
 ### Testgelände
 
 - [A] Ein Testmodus, in dem sich alle Waffen prüfen lassen; am PC steht dafür der Platz neben dem Spielfeld zur Verfügung.
