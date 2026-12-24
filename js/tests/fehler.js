@@ -261,4 +261,13 @@
     });
     t.ok('T Rückfragen lassen sich nicht mit einem Doppeltipp bestätigen: ' + E.join(', '), !E.length);
   });
+
+  T.push(function lohn(t) {
+    /* Verschiedene Stufen: das Rezept wird entdeckt, ohne zu bauen; den Entdeckerlohn gibt es auch dann, genau einmal */
+    const vor = SP.FIND_LOHN, keep = SP.exportSave(); SP.FIND_LOHN = 100; SP.resetSave();
+    const a = 'laser', b = 'streu'; SP.save.inv = { 'laser:2': 1, 'streu:1': 1, 'blase:1': 1 }; SP.save.slots[0] = 'blase:1'; SP.save.credits = 0; const c = SP.combine('laser:2', 'streu:1');
+    SP.ui.show('werkstatt'); SP.ui.ws.select('w|laser:2'); SP.ui.bench.find(a + ':2', b + ':1'); const eins = SP.save.credits, da = SP.knows(c.id); SP.ui.bench.find(a + ':2', b + ':1');
+    t.ok('T Entdeckerlohn auch beim Kombinieren verschiedener Stufen, genau einmal ' + [c.ok, c.known, da, eins, SP.save.credits].join(), c.ok && !c.known && da && eins === 100 && SP.save.credits === 100);
+    SP.FIND_LOHN = vor; SP.importSave(keep); SP.ui.show('menu');
+  });
 })();
