@@ -122,7 +122,7 @@
       if (g.welle) { c.strokeStyle = col; c.lineWidth = 2; c.beginPath(); c.arc(9, 0, 6.5, -1.3, 1.3); c.moveTo(16.2, -5.6); c.arc(8, 0, 10, -0.6, 0.6); c.stroke(); }
       if (g.drohne) for (let s = -1; s <= 1; s += 2) { c.fillStyle = w.c2; c.beginPath(); c.moveTo(12, s * 5); c.lineTo(4, s * 2.4); c.lineTo(4, s * 7.8); c.closePath(); c.fill(); }
       if (g.lader) { c.strokeStyle = col; c.lineWidth = 2.6; c.beginPath(); c.arc(11, 0, 6.5, 0.5, TAU - 0.5); c.stroke(); }
-      if (!Object.keys(g).some(function (k) { return k !== 'pistole'; })) tube(3, 0, 10, 4);
+      if (!Object.keys(g).length) tube(3, 0, 10, 4);
       c.beginPath(); for (let i = 0; i < 6; i++) c.lineTo(Math.cos(i * TAU / 6) * 6.4, Math.sin(i * TAU / 6) * 6.4); c.closePath(); c.fillStyle = art.tone('#8b93b8', 0.4); c.fill(); c.strokeStyle = '#e8ecff'; c.lineWidth = 1.3; c.stroke(); art.lamp(c, 0, 0, 4, col);
     });
     return key;

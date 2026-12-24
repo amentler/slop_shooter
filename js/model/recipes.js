@@ -10,13 +10,17 @@
   const SP = window.SP, has = SP.has, M = SP.MODULES;
 
   /* ---------- Rezeptliste und Wissen ---------- */
-  const LIST = Object.keys(M).filter(function (id) { return !!M[id].from; });
-  /* Waffen, die in keinem Rezept Zutat sind (heute: die Pistole) */
+  const EVERY = Object.keys(M).filter(function (id) { return !!M[id].from; });
+  /* Rezepte des Händlers und des Zählers: Fusionen aus zwei oder drei Basiswaffen. Vierer sind „Eigene Funde": Man entdeckt sie
+     nur selbst; danach baut sie der Händler wie jedes andere bekannte Rezept. */
+  const LIST = EVERY.filter(function (id) { return M[id].from.length < 4; }), FINDS = EVERY.filter(function (id) { return M[id].from.length > 3; });
+  /* Waffen, die in keinem Rezept Zutat sind (heute: keine) */
   const USED = {};
-  LIST.forEach(function (id) { SP.fusionRoutes(id).forEach(function (r) { USED[r[0]] = USED[r[1]] = true; }); });
+  EVERY.forEach(function (id) { SP.fusionRoutes(id).forEach(function (r) { USED[r[0]] = USED[r[1]] = true; }); });
 
-  /* Alle Rezeptkennungen in der Reihenfolge der Waffenliste (eine Kopie). */
+  /* Rezeptkennungen in der Reihenfolge der Waffenliste (eine Kopie), ohne eigene Funde. */
   SP.recipeList = function () { return LIST.slice(); };
+  SP.isFind = function (id) { return has(M, id) && !!M[id].from && M[id].from.length > 3; };
   /* Rezeptkennung einer Waffe (null = Basiswaffe oder unbekannte Kennung). */
   SP.recipeOf = function (id) { return has(M, id) && M[id].from ? id : null; };
   SP.knows = function (rid) { return !!(SP.save.recipes && has(SP.save.recipes, rid) && SP.save.recipes[rid]); };
@@ -31,6 +35,7 @@
     return true;
   };
   SP.knownRecipes = function () { return LIST.filter(SP.knows); };
+  SP.knownFinds = function () { return FINDS.filter(SP.knows); };
 
   /* ---------- Was ergibt A + B? ----------
      a, b = Waffenschlüssel der beiden Zutaten. Antwort:
@@ -61,6 +66,23 @@
   /* Liegen die Exemplare für a + b im Lager (ausgerüstete zählen mit)? */
   SP.combineInStock = function (a, b) { return a === b ? SP.invCount(a) >= 2 : SP.invCount(a) >= 1 && SP.invCount(b) >= 1; };
 
+  /* ---------- Lenkung: es soll immer etwas zu kombinieren geben ---------- */
+  /* Liegt im Lager ein Paar, das eine Fusion ergibt? Ausgerüstete Waffen zählen mit. */
+  SP.hasPair = function () {
+    const ks = Object.keys(SP.save.inv).map(SP.parseKey);
+    return ks.some(function (a, i) { return a && ks.some(function (b, j) { return j > i && b && a.lvl === b.lvl && SP.fusionOf(a.id, b.id); }); });
+  };
+  /* Partner für eine vorhandene Waffe, solange es kein Paar gibt: { id, lvl } oder null. row = Stufen, die fallen dürfen. */
+  SP.partner = function (row) {
+    if (!SP.save || SP.hasPair()) return null;
+    const done = SP.completedCount(), out = [];
+    Object.keys(SP.save.inv).forEach(function (k) {
+      const p = SP.parseKey(k);
+      if (!p || !(row[p.lvl - 1] > 0)) return;
+      Object.keys(M).forEach(function (id) { if (!M[id].from && M[id].unlock <= done && M[id].art !== 'traeger' && SP.fusionOf(id, p.id)) out.push({ id: id, lvl: p.lvl }); });
+    });
+    return out.length ? out[Math.floor(Math.random() * out.length)] : null;
+  };
   /* ---------- Was ergibt das Auseinandernehmen von k? ----------
      { split: Schlüssel der Stufe darunter (es entstehen zwei) | null,
        unfuse: [Schlüssel, Schlüssel] der beiden Zutaten | null, id: Rezeptkennung | null, known } */
@@ -129,7 +151,7 @@
     const st = {};
     Object.keys(s.inv).forEach(function (k) {
       const x = SP.parseKey(k);
-      if (!x || x.rate || x.crit || (M[x.id].from && x.id !== p.id)) return;
+      if (!x || x.rate || x.crit || (M[x.id].from && !M[x.id].zutat && x.id !== p.id)) return;
       const n = SP.spareCount(k);
       if (n > 0) st[k] = n;
     });
@@ -186,7 +208,10 @@
      Immer SP.RECIPE_OFFER.size unbekannte Rezepte (weniger, wenn weniger übrig sind). Bevorzugt werden Rezepte, deren
      Basiswaffen freigeschaltet sind; davon möglichst `buildable` Stück, deren Basiswaffen der Spieler alle besitzt, und
      `pairs` Zweier-Fusionen, solange welche unbekannt sind. Gezogen wird über SP.rng (Zeitraffer bleiben wiederholbar). */
-  function unlocked(rid) { const done = SP.completedCount(); return M[rid].from.every(function (b) { return M[b].unlock <= done; }); }
+  function unlocked(rid) {
+    const done = SP.completedCount(), can = function (id) { return M[id].from ? SP.fusionRoutes(id).some(function (r) { return can(r[0]) && can(r[1]); }) : M[id].unlock <= done; };
+    return can(rid);
+  }
   /* Besitzt der Spieler jede Basiswaffe des Rezepts – einzeln oder als Teil einer Fusion, die auf dem Weg dorthin liegt? */
   function owned(rid) {
     const have = {};
@@ -221,7 +246,7 @@
   /* Das aktuelle Angebot: Bekanntes fällt heraus, Lücken rücken sofort nach. */
   SP.offer = function () {
     const s = SP.save;
-    s.offer = fill((Array.isArray(s.offer) ? s.offer : []).filter(function (id, i, a) { return SP.recipeOf(id) && !SP.knows(id) && a.indexOf(id) === i; }).slice(0, SP.RECIPE_OFFER.size));
+    s.offer = fill((Array.isArray(s.offer) ? s.offer : []).filter(function (id, i, a) { return SP.recipeOf(id) && !SP.isFind(id) && !SP.knows(id) && a.indexOf(id) === i; }).slice(0, SP.RECIPE_OFFER.size));
     return s.offer.slice();
   };
 
@@ -230,8 +255,6 @@
   SP.sellValue = function (k) {
     const p = SP.parseKey(k);
     if (!p) return 0;
-    let sum = 0;
-    (M[p.id].from || [p.id]).forEach(function (b) { sum += M[b].price || 0; });
-    return SP.roundPrice(SP.SELL * sum * Math.pow(2, p.lvl - 1));
+    return SP.roundPrice(SP.SELL * SP.baseCost(p.id) * Math.pow(2, p.lvl - 1));
   };
 })();

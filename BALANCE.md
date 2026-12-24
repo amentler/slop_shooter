@@ -669,3 +669,19 @@ Eingesammelt je Sieg ohne Prämie (gut, 20 Reihen):
   alles ausgibt, hat danach wenig Neues; zudem spielen den zweiten Versuch nur die Reihen, die schon einmal verloren haben.
 - Spürbare Treffer machen das Spiel schwerer als das teure Hochstufen allein.
 - Die Phantom ist jetzt im Test stärker als die Vanguard, nicht nur gleichauf. Zu prüfen bei der Feinabstimmung aller Schiffe.
+
+## 15. Rohstoffe, Träger, Formgeber und Vierer
+
+Versuche je Mission (Mittel), Vanguard, `?m=camp&bis=3&shop1=2`, je 24 Zufallsreihen; „vorher" ist der Stand mit Vierern ohne Rohstoffe (`f50655d`).
+
+| Klasse | M1 | M2 | M3 |
+|---|---|---|---|
+| mittel, vorher | 1,0 | 1,3 | 1,1 |
+| mittel, jetzt | 1,0 | 1,4 | 1,1 |
+| schwach kauft, vorher | 1,0 | 2,3 | 1,3 |
+| schwach kauft, jetzt | 1,0 | 2,3 | 1,5 |
+
+- Unterschiede von 0,1 bis 0,2 liegen im Bereich der Streuung.
+- Frostkugel und Elektroschuss halten oder bremsen den Gegner. Dafür haben sie weniger Schaden und mehr Hitze als im ersten Entwurf, mit dem M2 für mittel auf 1,1 fiel.
+- Feste Bewaffnung auf Stufe 1 ohne Attribute, mittel: Die besten Vierer gewinnen M2 in 5 bis 6 von 6 Flügen, Zweier in 0 bis 3 von 6, M3 gewinnt keine Waffe. Gemessen vor der Änderung an Eis und Elektro.
+- `&bis=n` begrenzt den Modus `camp` auf die ersten n Missionen.

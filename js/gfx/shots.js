@@ -21,6 +21,7 @@
       return;
     }
     const sp = Math.sqrt(b.vx * b.vx + b.vy * b.vy) || 1, ux = b.vx / sp, uy = b.vy / sp, r = b.r, x = b.x, y = b.y;
+    if (g.eis || g.blitz) gfx.shotElement(c, b, t);
     if (g.lader) drawChargeShot(c, b, t, col, c2, ux, uy);   // Kanone: Leuchtschweif und Stoßring
     if (g.flamme) {   // Glutschweif hinter dem Geschoss
       const L = r * (3.2 + 1.6 * Math.sin(t * 40 + ph)), w = r * 0.9;
@@ -84,11 +85,11 @@
     } else if (g.kanone) {      // kurze, dicke Kapsel
       c.globalAlpha = 0.9; c.strokeStyle = col; c.lineWidth = r * 1.9; c.beginPath(); c.moveTo(x, y); c.lineTo(x - ux * 7 * z, y - uy * 7 * z); c.stroke();
       c.globalAlpha = 1; c.strokeStyle = c2; c.lineWidth = r * 0.7; c.beginPath(); c.moveTo(x, y); c.lineTo(x - ux * 3 * z, y - uy * 3 * z); c.stroke();
-    } else {                    // einfache Kugel (Pistole, Wingmen, Skill)
+    } else {                    // einfache Kugel (Wingmen, Skill)
       c.globalAlpha = 0.9; c.fillStyle = col; c.beginPath(); c.arc(x, y, r * 1.2, 0, TAU); c.fill();
       c.globalAlpha = 1; c.fillStyle = c2; c.beginPath(); c.arc(x, y, r * 0.55, 0, TAU); c.fill();
     }
-    if (g.laser) {              // zwei Seitenlinien wie ein Energiebolzen
+    if (g.laser || g.strahl) {            // zwei Seitenlinien wie ein Energiebolzen
       const L = 12 * z, w = r * 1.5;
       c.globalAlpha = 0.8; c.strokeStyle = c2; c.lineWidth = 1.2 * z; c.beginPath();
       c.moveTo(x - uy * w, y + ux * w); c.lineTo(x - uy * w - ux * L, y + ux * w - uy * L);
@@ -106,6 +107,12 @@
     c.strokeStyle = c2; c.globalAlpha = 0.95; c.lineWidth = Math.max(1.5, bm.half * 0.7 * fl);
     if (g.kanone) { c.setLineDash([12, 9]); c.lineDashOffset = -t * 420; }   // Pulse laufen den Strahl entlang
     line(); c.setLineDash([]);
+    if (g.eis || g.blitz) {     // Zackenlinie um den Strahl: Elektro springt, Eis steht fast still
+      const w = bm.half + (g.blitz ? 6 : 3), st = g.blitz ? 16 : 11, k = g.blitz ? t * 30 | 0 : 0;
+      c.strokeStyle = g.blitz ? col : '#ffffff'; c.globalAlpha = 0.8; c.lineWidth = 1.4; c.beginPath(); c.moveTo(ox, oy);
+      for (let d = st, i = k; d < bm.len; d += st, i++) { const o = (i % 2 ? w : -w) * (0.5 + 0.5 * Math.abs(Math.sin(i * 2.7 + k))); c.lineTo(ox + ux * d - uy * o, oy + uy * d + ux * o); }
+      c.stroke();
+    }
     if (g.streu) {              // helle Randlinien
       const w = bm.half + 1.5 * z;
       c.globalAlpha = 0.7; c.lineWidth = 1.2; c.beginPath();
@@ -143,6 +150,7 @@
     const w = SP.buildWeapon(k), n = Math.min(w.count, 3), A = -Math.PI / 4, ox = 13, oy = 51;
     c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, s, s);
     c.save(); c.scale(s / 64, s / 64); c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
+    if (w.form === 'aura') { gfx.element(c, w.id, 32, w.id === 'licht' ? 32 : 26, w.id === 'licht' ? 0.5 : 0.85, 0.2);  c.restore(); return; }
     const base = { color: w.color, c2: w.c2, c3: w.c3, tg: w.tg, rb: false, ph: 0.6, form: w.form };
     for (let i = 0; i < n; i++) {
       const a = A + (n > 1 ? (i / (n - 1) - 0.5) * Math.max(0.6, Math.min(1.1, w.arc * 2)) : 0), ux = Math.cos(a), uy = Math.sin(a);

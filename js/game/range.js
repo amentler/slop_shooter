@@ -55,6 +55,7 @@
       const L = { id: 'range', name: '', tint: '#4a5a9a', hpMul: next.hpMul || 1, dmgMul: 0, creditMul: 0, reward: 0, waves: [] };
       S = G.S = G.makeState({ idx: 0, L: L, st: st, shipId: id, test: true, queue: [], weapons: arms(st, id) });
       S.dropT = S.smallT = 1e9;
+      S.wuchs = O.grow;
       const p = S.p; p.x = p.tx = W / 2; p.y = p.ty = O.H - O.bot;
       sys.initTerrain(); FX.reset(S, W, O.H);
       setTargets();
@@ -115,6 +116,7 @@
       S.t += dt;
       const over = O.auto && S.t > O.auto;
       S.enemies.forEach(function (e, i) {   // Ziele gleiten an ihren Platz und pendeln dort leicht
+        if (e.haltT > 0) return;   // festgehalten oder gefroren
         const k = Math.min(1, 7 * dt);
         e.y += (e.homeY - e.y) * k; e.x += (e.homeX + Math.sin(S.t * 0.9 + i * 0.4) * (O.auto ? 5 : 16) - e.x) * k;
       });
@@ -175,6 +177,7 @@
     FX.drawBodies(c);
     gfx.drawEnemies(c, t);
     gfx.drawAim(c); gfx.drawCharge(c, t);
+    gfx.drawStoffe(c, S, t);
     gfx.drawShip(c, S.shipId, p.x, p.y, O.grow * KS, t, p.bank);
     c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
     FX.drawSmoke(c);
@@ -183,6 +186,7 @@
     for (const b of S.beams) { b.mq = bq; gfx.drawBeam(c, b, t); }
     for (const w of S.weapons) if (w.mz > t) FX.drawMuzzle(c, w, p.x + w.mx * KS, p.y + w.my * KS, t, mq);
     for (const b of S.pb) gfx.drawShot(c, b, t);
+    gfx.drawElements(c, S, t);   // Eis und Elektro an den Zielen
     FX.draw(c, 0, p.x, p.y); FX.drawRings(c);
     gfx.clearHull(c, t, O.grow * KS);   // das Schiff bleibt vor dem Abschusslicht
     c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';

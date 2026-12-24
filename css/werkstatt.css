@@ -23,6 +23,8 @@
 .wb-r { --bc: var(--c-main); } .wb-r.wucht { --bc: #ff5d8f; } .wb-r.hitze { --bc: #ff9a3d; } .wb-r.energie { --bc: #ffe14d; } .wb-r.zuviel { --bc: #ff4438; }
 .wbars.kurz { grid-auto-flow: column; grid-auto-columns: 1fr; gap: 12px; }
 .wbars.kurz .wb-r { grid-template-columns: 1fr; gap: 4px; } .wbars.kurz .wb-r small { font-size: 11px; line-height: 1; } .wbars.kurz .wb-b { height: 7px; }
+.dock-go small.nurroh { color: #ffb45e; }
+.e-art { font-size: 12px; } .e-art.traeger { color: var(--c-ok); } .e-art.roh { color: #ffb45e; } .e-art.form { color: #8fb8ff; }
 .w-eig { display: flex; flex-wrap: wrap; gap: 4px; min-height: 0; } .w-eig:not(:empty) { margin-top: 6px; }
 
 /* ----- Pfeile ----- */

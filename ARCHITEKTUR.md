@@ -113,6 +113,7 @@ Reihenfolge = Ladereihenfolge in `index.html`. Eine Datei darf **beim Laden** nu
 | `js/gfx/ship-art.js`, `js/gfx/skills.js` | Gestalt der weiteren Schiffe; Darstellung der neuen Fähigkeiten. | Schiffe |
 | `js/gfx/enemies.js` | Gegner und Bosse zeichnen; Zusatzzeichnung je Typ in `gfx.ENEMY_DRAW` (U6). | Gegner |
 | `js/game/core.js` | Missionszustand, Start/Stopp/Pause, Bildschleife, Eingabe, Zeitraffer, Testgelände-Einstellungen. | Kern |
+| `js/game/states.js` | Zustände der Gegner durch Eis und Elektro, Kettensprung, rohe Stoffe am Schiff. | Waffen |
 | `js/game/combat.js` | Schaden, Abschuss, Zielen, Feuern, Geschosse, Strahlen, aufladende Waffen. | Waffen |
 | `js/game/player.js` (U3) | Spieler: Flug, Energie, Hitze, Treffer am Schiff (`hurt`), `refreshStats`. | Schiffe |
 | `js/game/skills.js` (U3, Tabelle mit U5) | Skills: `game.SKILLS`, `useSkill`. | Schiffe |
@@ -122,6 +123,7 @@ Reihenfolge = Ladereihenfolge in `index.html`. Eine Datei darf **beim Laden** nu
 | `js/game/enemies.js` | Wellen, Erzeugen, Bewegung (`game.AI`), Feuer (`game.FIRE`), Gegnergeschosse, Zusammenstoß. | Gegner |
 | `js/game/bosses.js`, `js/game/elites.js` (G4) | Bosse (`game.BOSS_AI`); Zwischengegner (`game.ELITE_AI`). | Gegner |
 | `js/game/hits.js`, `js/game/enemy-weapons.js` | Trefferflächen aus Teilen; Spielerwaffen bei Gegnern, Strahlen (`S.ebeams`), Beute der Träger (`GEGNER.md` 8). | Gegner |
+| `js/gfx/elements.js` | Aussehen von Feuer, Eis, Elektro und Licht: am Schiff, an Geschossen und an Gegnern; in der Leuchtschicht als Linien, sonst als vorgezeichnete Bilder. | VFX |
 | `js/gfx/enemy-art.js`, `boss-art.js`, `enemy-shots.js` | Gestalt der Gegner (`gfx.art`), der Bosse und ihrer Geschosse. | Gegner |
 | `js/data/arms.js`, `encounters.js`, `js/model/foes.js` | Werte der Gegnerwaffen, zusätzliche Wellen, Beute-Regel. | Gegner |
 | `js/game/terrain.js` | Gelände als Spielregel, Kollision. | Gegner |

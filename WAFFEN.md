@@ -23,7 +23,23 @@ nicht als Aussehen.
 
 ---
 
+## 0. Gebauter Stand der Fusionen
+
+Bis der Bauplan (Abschnitt 1) kommt, gilt `js/model/catalog.js`:
+
+- Höchstens vier Basiswaffen. Kennung = die Basiswaffen in der Folge von `SP.BASE_ORDER`; Hand-Fusionen haben Eigennamen. Jeder Weg zu
+  denselben Zutaten ergibt dieselbe Waffe, Zerlegen nennt den billigsten Weg.
+- Rohstoffe, Träger und Formgeber: `CRAFTING.md`, Abschnitt 0. Das Verbot „Stoff ohne Formgeber" (2.5) heißt dort „Rohstoff ohne Träger".
+- Reihenfolge der Regeln: Kern (Hand-Fusion oder Rohstoff + Träger), dann Formgeber `SP.TRAITS.formen`, dann Welle und Zielsuche, zuletzt
+  Aufladen (Superwaffe der übrigen Zutaten).
+- Vierer (`SP.TRAITS.vierer`): zielsuchende bekommen ×1,4 Schaden; jede andere ist mindestens 10 % stärker als ihre stärkste Zutat aus drei
+  Bausteinen, darüber hinaus gibt es keinen Zuschlag. Sie sind „Eigene Funde", nicht im Angebot des Händlers.
+- Je Salve fliegen höchstens `SP.SALVE.draw` Geschosse, nahe Explosionen derselben Waffe werden als eine gezeichnet.
+
+---
+
 ## 1. Das Modell
+
 
 ### 1.1 Bauplan
 
