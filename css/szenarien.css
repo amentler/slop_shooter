@@ -13,3 +13,5 @@
 .sz-frage { margin: 6px 0 4px; font-weight: 600; } .sz-u { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .sz-e .sz-u .btn { margin: 0; min-width: 0; min-height: 52px; padding: 4px 2px; font-size: 14px; line-height: 1.15; white-space: normal; } .sz-e .sz-u .btn.on { color: #06101c; background: var(--c-main); }
 #sz-dank { min-height: 1.3em; margin: 2px 0 4px; }
+/* Schleichflug (js/ui/schleichflug.js): Rückweg aus der Werkstatt in den Flug */
+.sf-zurueck { flex: none; display: block; margin: 6px 10px 0; min-height: 44px; } .sf-zurueck[hidden] { display: none; }
