@@ -607,6 +607,7 @@ Gebaut ist eine erste Fassung mit Rohstoffen, Trägern und Formgebern (oben). Mi
 - [A] Dieselbe Zutat kann mehrfach in einer Waffe stecken.
 - [A] Eine schwächere Waffe kann als Nutzlast in eine andere eingesetzt werden. [V] Vorerst nur in Waffen, die explodieren.
 - [A] Gewünschte Eigenschaften: Projektilgeschwindigkeit, abprallend, Kettenblitz, einfrierend oder betäubend, markierend samt einer Waffe Marker.
+- [A] Mehr Kombinationen für Waffen. Dazu ein Gummigeschoss, das von Gegnern und vom Rand abprallt. Mit Elektro kombiniert wirken beide Effekte: Getroffene werden geschockt, der Blitz springt weiter, und das Geschoss prallt ab. (24.12.2026)
 - [V] `WAFFEN.md` legt die Mechanik fest (Bauplan aus gestapelten Bausteinen, höchstens einer Nutzlast und einer Stufe), `CRAFTING.md` den Inhalt. Bei Widersprüchen im Inhalt gilt `CRAFTING.md`; so sind Abprallen und Kettenblitz Eigenschaften von Kristall und Blitz, keine eigenen Bausteine.
 
 | Art | Grundbausteine [V] |
