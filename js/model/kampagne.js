@@ -15,6 +15,16 @@
 
   /* Alle Missionen, die dieses Spiel fliegen kann: Kampagne, dann Zusatzeinsätze */
   SP.missionen = function () { return SP.LEVELS.concat(SP.ZUSATZ); };
+  /* Darf man die Mission L nach ihren Niederlagen überspringen? (Feld frei, js/data/aufstellung.js) */
+  SP.missionVorbei = function (L) { const e = SP.root.run.at[L.id]; return !!L.frei && !!e && e.fails >= L.frei; };
+  /* Index der Mission, die als Nächstes dran ist: die niedrigste offene, noch nicht geschaffte (Übersprungenes ausgenommen), sonst die letzte offene.
+     In Fassung 1 immer die letzte offene: Dort gibt es keine Lücken. */
+  SP.naechste = function () {
+    const s = SP.save, n = Math.min(s.unlocked, SP.LEVELS.length), i = K.aktiv < 2 ? -1 : SP.LEVELS.findIndex(function (l, j) { return j < n && !s.completed[l.id] && !SP.missionVorbei(l); });
+    return i < 0 ? n - 1 : i;
+  };
+  /* Marke „neu“: offen, nie versucht, nicht geschafft und vor der letzten offenen – also bei der Umstellung dazugekommen */
+  SP.missionNeu = function (i) { const s = SP.save, L = SP.LEVELS[i]; return !!L && i < s.unlocked - 1 && !s.completed[L.id] && !has(s.run.at, L.id); };
   const bekannt = function (id) { return SP.missionen().some(function (l) { return l.id === id; }); };
   /* Fassung, in der ein roher Stand seine Freigabe zählt */
   const fassung = function (o) { const v = Math.floor(+objekt(o).kampagne); return v >= 1 ? v : 1; };
@@ -96,5 +106,18 @@
   };
   /* { erste, letzte }: Rohtexte der Sicherungen oder null; ein Import holt sie zurück */
   SP.kampagneSicherung = function () { try { return { erste: localStorage.getItem(ERSTE), letzte: localStorage.getItem(LETZTE) }; } catch (e) { return { erste: null, letzte: null }; } };
+  /* Holt die Sicherung welche ('erste' | 'letzte') zurück und legt den jetzigen Stand dafür unter letzte ab. { ok } oder { ok: false, why }:
+     none = gibt es nicht · fest = Speichern ist gerade verboten · voll = kein Platz für den jetzigen Stand · kaputt = unlesbar. Ohne ok ändert sich nichts. */
+  SP.kampagneZurueck = function (welche) {
+    const S = SP.kampagneSicherung(), t = S[welche], nein = function (why) { return { ok: false, why: why }; };
+    if (!t) return nein('none');
+    if (SP.saveReadonly) return nein('fest');
+    const jetzt = SP.exportSave(), zurueck = function () { try { setze(LETZTE, S.letzte); } catch (e) { /* bleibt, was da ist */ } };
+    if (!ablegen(LETZTE, jetzt, Math.max(jetzt.length, t.length) + RESERVE)) return nein('voll');
+    if (!SP.importSave(t)) { zurueck(); return nein('kaputt'); }
+    try { setze(LETZTE, jetzt); } catch (e) { /* unten geprüft */ }
+    if (SP.kampagneSicherung().letzte !== jetzt) { SP.importSave(jetzt); zurueck(); return nein('voll'); }
+    return { ok: true };
+  };
   SP.KAMPAGNE_KEYS = [ERSTE, LETZTE];
 })();
