@@ -61,7 +61,7 @@
   t([7260, 'ventil', 'l'], [7340, 'ventil', 'r'], [7400, 'beute', 200, 8]);
 
   SP.KERNWERK = {
-    id: 'kernschmelze', name: 'Kernschmelze', boss: 'janus', tint: '#ff8f5a',
+    id: 'kernschmelze', kulisse: 'zwielicht', name: 'Kernschmelze', boss: 'janus', tint: '#ff8f5a',
     desc: 'Mitten durch ein Kraftwerk, dessen Reaktor jeden Schuss übel nimmt. Schalte die Raketenwerfer aus und weiche dem Rest aus.',
     hpMul: 5, dmgMul: 8, bossDmg: 0.42, bossHp: 38000, creditMul: 52, reward: 80000, first: 100000, waves: [], terrain: [{ kind: 'anlage', t: 0 }],
     anlage: { satz: ['WAFFEN SIND STUMM', 'Jeder Schuss heizt den Reaktor'], muenze: 700, wand: wand, inseln: inseln, gabeln: gabeln, teile: teile, kern: 7580,

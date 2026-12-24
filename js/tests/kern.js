@@ -130,7 +130,7 @@
     lauf(G.dev(), 1); G.S.p.shield = 0; G.S.p.hull = 1; G.S.p.inv = 0; sys.hurt(99, null, 0, 1); lauf(G.dev(), 4); const p2 = !!document.querySelector('#overlay [data-act="szUrteil"]') && !!document.querySelector('#overlay [data-act="szKopie"]') && !!document.querySelector('#overlay [data-act="prWerkstatt"]');
     const p3 = tap('#overlay [data-act="quit"]') && UI.view() === 'szenarien'; UI.show('menu');
     ok('Z Probe: eigenes Schiff, danach Urteil und kopierbarer Bericht, Spielstand unverändert ' + [p1, p2, p3], p1 && p2 && p3 && SP.save === echt && !P.an() && SP.exportSave() === stand && localStorage.getItem(KEY) === disk);
-    ok('Z als Mission einhängbar: Prämie, Erstbonus, Welt, Boss und Stärke liegen vor', L0.reward > 0 && L0.first > 0 && !!SP.WELTEN[L0.id] && !!SP.BOSSES[L0.boss] && L0.hpMul > 1);
+    ok('Z als Mission einhängbar: Prämie, Erstbonus, Welt, Boss und Stärke liegen vor', L0.reward > 0 && L0.first > 0 && !!SP.WELTEN[L0.kulisse] && !!SP.BOSSES[L0.boss] && L0.hpMul > 1);
     if (kept === null) localStorage.removeItem(KEY); else localStorage.setItem(KEY, kept); SP.importSave(keep); SP.saveReadonly = ro; UI.show('menu');
   });
 })();

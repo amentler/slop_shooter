@@ -5,7 +5,6 @@
 (function () {
   'use strict';
   const SP = window.SP, gfx = SP.gfx, art = gfx.art, V = gfx.view, W = V.W, K = SP.KERN, TAU = Math.PI * 2, T = gfx.TER;
-  gfx.weltMaler.kernschmelze = gfx.weltMaler.zwielicht;
   const cap = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
   const glow = function (c, x, y, r, col, a) { const o = c.globalAlpha; SP.fx.glow(c, x, y, r, col, cap(a, 0, 1)); c.globalAlpha = o; };
   const stufe = function (h) { return Math.round(h * 12) / 12; };
