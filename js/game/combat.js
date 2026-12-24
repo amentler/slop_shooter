@@ -560,7 +560,7 @@
       b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
       if (b.form === 'flame') { b.vx *= 1 - 1.6 * dt; b.vy *= 1 - 1.6 * dt; FX.flameShot(b, dt); }
       if (b.life <= 0 || b.y < -30 || b.y > V.H + 30 || b.x < -30 || b.x > W + 30) { b.dead = true; continue; }
-      const br = (b.form === 'flame' ? b.r * (1 + 2.2 * (1 - b.life / b.max)) : b.r * (1 + 0.5 * ((b.n || 1) - 1))) / K.shot;   // Bündel sind breiter; trifft so breit wie vor der Verkleinerung
+      const br = b.r * (b.form === 'flame' ? 1 + 2.2 * (1 - b.life / b.max) : 1 + 0.5 * ((b.n || 1) - 1)) / K.shot;   // Bündel sind breiter; trifft so breit wie vor der Verkleinerung
       for (const e of S.enemies) {
         if (e.dead || e.y < -e.r) continue;
         if (!sys.near(e, b.x, b.y, br + slack(e))) continue;

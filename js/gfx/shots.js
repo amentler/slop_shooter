@@ -14,7 +14,7 @@
   /* Bündel des Streulaufs (b.n > 1): ein Geschoss, das für n Schüsse steht, zeigt sie nebeneinander, damit man sie zählen kann.
      Das erste zeichnet drawShot, die übrigen sind kurze Bolzen in einem Zug. */
   function drawBundle(c, b, t) {
-    const sp = Math.sqrt(b.vx * b.vx + b.vy * b.vy) || 1, ux = b.vx / sp, uy = b.vy / sp, x = b.x, y = b.y, n = b.n, q = Math.min(b.r, 4), gap = Math.max(b.r * 1.6, q * 2.4) + 2, L = q * 1.4 + 2, o0 = (1 - n) / 2 * gap, col = b.rb ? rainbow(t, b.ph) : b.color;
+    const sp = Math.sqrt(b.vx * b.vx + b.vy * b.vy) || 1, ux = b.vx / sp, uy = b.vy / sp, x = b.x, y = b.y, n = b.n, z = b.z || 1, q = Math.min(b.r, 4 * z), gap = Math.max(b.r * 1.6, q * 2.4) + 2 * z, L = q * 1.4 + 2 * z, o0 = (1 - n) / 2 * gap, col = b.rb ? rainbow(t, b.ph) : b.color;
     const mid = n % 2 ? 0 : o0;
     b.x = x - uy * mid; b.y = y + ux * mid; drawShot(c, b, t); b.x = x; b.y = y;
     c.beginPath();
