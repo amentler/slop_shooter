@@ -27,9 +27,14 @@ nicht als Aussehen.
 
 Bis der Bauplan (Abschnitt 1) kommt, gilt `js/model/catalog.js`:
 
-- Signaturwaffen (`einzel: true` in weapons.js) sind von Hand gebaut, `from` darf beliebig lang sein. Es gibt sie nur fertig: kein Rezept, keine Fusion, kein
-  Zerlegen, nicht unter den Zutaten der Werkbank. Zwei gleiche werden wie üblich eine Stufe höher.
-- Höchstens vier Basiswaffen; Suchdrohnen dürfen bei Waffen mit Geschossen als fünfte dazu. Kennung = die Basiswaffen in der Folge von `SP.BASE_ORDER`; Hand-Fusionen haben Eigennamen. Jeder Weg zu
+- Signaturwaffen aus fünf oder sechs Bausteinen (`einzel: true`, `js/data/signatur.js`) sind von Hand gebaut. Sie entstehen auf der Werkbank wie jede Fusion, sobald
+  beide Zutaten zusammen genau ihren Satz ergeben, in jeder Aufteilung und Reihenfolge; `SP.fusionRoutes` nennt die Teilungen in zwei Waffen mit höchstens vier
+  Bausteinen. Sie zählen als „Eigene Funde“, behalten ihre eigenen Werte und erben nichts. Kaleidoskop + Stoßwelle ergibt den Stundenschlag, sonst lässt sich keine von
+  ihnen weiter fusionieren.
+- Verkaufsabschlag (`SP.SIG.verkauf`): Er gilt für Hydrabiss, Tiefenecho, Glutbrut und die fünf großen und bleibt an ihnen haften. Fünfer, in denen Hydrabiss oder Glutbrut
+  steckt, zählen deren Bausteine ebenso. Was einen Abschlag trägt, lässt sich teilen, aber nicht zerlegen (`SP.zerlegbar`), sonst brächten die Teile mehr als die
+  Waffe. Tiefenecho geht nicht mit Feuer oder Laser zusammen: Sein Energiestrahl ginge darin auf und mit ihm der Abschlag.
+- Sonst höchstens vier Basiswaffen; Suchdrohnen dürfen bei Waffen mit Geschossen als fünfte dazu. Kennung = die Basiswaffen in der Folge von `SP.BASE_ORDER`; Hand-Fusionen haben Eigennamen. Jeder Weg zu
   denselben Zutaten ergibt dieselbe Waffe, Zerlegen nennt den billigsten Weg.
 - Rohstoffe, Träger und Formgeber: `CRAFTING.md`, Abschnitt 0.
 - Namen: Auffällige erzeugte Dreier und Vierer haben Eigennamen (`SP.TRAITS.names`); was mit einem Rohstoff, Formgeber oder Aufladen darauf aufbaut, erbt sie.
@@ -40,8 +45,8 @@ Bis der Bauplan (Abschnitt 1) kommt, gilt `js/model/catalog.js`:
 - Suche + Welle: Die Zielsuche lenkt die Mittellinie, die Welle liegt mit doppeltem Ausschlag darüber (`SP.TRAITS.base.welle.such`) und läuft vor dem Ziel zusammen.
 - Was sich verbindet (gebaut): `SP.fusionOf` legt die Zutaten beider Waffen zusammen; gibt es dazu eine Waffe, geht die Paarung – in jeder Reihenfolge. Gemeinsames
   zählt einmal (Railgun + Splitterlauf = Prismen-Railgun). Licht wirkt überall als Laser, Feuer überall als Flammenwerfer, der Energiestrahl geht in beiden auf.
-  Rohstoffe nehmen auch Formgeber und alles Gebaute an (`SP.TRAITS.stoff`: Frost-, Blitz-). Es bleiben vier Gründe für ein Nein: beide Waffen enthalten schon alles
-  gemeinsam (nichts Neues) · Feuer gegen Eis · zwei Rohstoffe allein · mehr als vier Zutaten (mit Suchdrohnen fünf).
+  Rohstoffe nehmen auch Formgeber und alles Gebaute an (`SP.TRAITS.stoff`: Frost-, Blitz-). Es bleiben vier Gründe für ein Nein (dazu die Ausnahme beim Tiefenecho, oben): beide Waffen enthalten schon alles
+  gemeinsam (nichts Neues) · Feuer gegen Eis · zwei Rohstoffe allein · mehr als vier Zutaten (mit Suchdrohnen fünf, bei den Signaturwaffen genau ihr Satz).
 - **Fünfer** (`SP.fuenfer()`, 205 Stück): Jede Waffe aus vier Basiswaffen, die Geschosse schießt (Formen `bullet`, `orb`), nimmt Suchdrohnen als fünften Baustein, auch
   wenn sie schon drin sind und ein anderer als fünfter kommt. Das Profil bleibt samt Aufladen und Fächer, dazu kommt die Zielsuche; der Schaden sinkt auf 77 %
   (`drohne.dmg` × `vierer.such`), nie unter die stärkste suchende Waffe aus vieren der Bausteine. Strahlen, Flammen und Fronten bleiben bei vier. Beim Laden entstehen nur
@@ -687,7 +692,7 @@ Stufe. Welcher Gegner was trägt und wie er kämpft, steht in `GEGNER.md` und be
   Sieg sicher, danach mit 25 % Wahrscheinlichkeit. Der Händler bietet nie ein Rezept an, das ein Gegner trägt (`SP.nurBeute`).
 - **Rezept inklusive:** Eine gefundene Fusion macht ihr Rezept bekannt („Besitz = bekannt", 4.2). Rezepte der Streichliste
   (`CRAFTING.md` 6.2) trägt nur ein Boss, dann als Belohnung.
-- **Nur Zugelassenes:** Die Auswahl läuft über `SP.combine`; ein Gegner trägt nie etwas, das der Spieler nicht bauen könnte. Ausnahme: die Signaturwaffen der Bosse ab Mission 6 (nur Beute).
+- **Nur Zugelassenes:** Die Auswahl läuft über `SP.combine`; ein Gegner trägt nie etwas, das der Spieler nicht bauen könnte, auch bei den Signaturwaffen.
 - **Mit den heutigen 130 Waffen geht es schon** (Aufgabe BAU-0c); der Baukasten ändert später nur das Innere der Funktionen.
 
 ---

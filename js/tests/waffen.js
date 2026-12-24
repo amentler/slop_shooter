@@ -69,9 +69,9 @@
     const seen = {}, twins = [], all = Object.keys(M);
     all.forEach(function (id) { const k = JSON.stringify(Object.keys(M[id].m).sort().map(function (x) { const v = M[id].m[x]; return x + (typeof v === 'number' ? Math.round(v * 1000) / 1000 : v); }).concat(w1(id).aimR || 0)); if (seen[k]) twins.push(seen[k] + '=' + id); seen[k] = id; });
     ok('B keine zwei der ' + all.length + ' Waffen haben dasselbe Profil' + (twins.length ? ': ' + twins.join(', ') : ''), !twins.length);
-    ok('B Signaturwaffen (einzel) gibt es nur fertig', all.filter(function (id) { return M[id].einzel; }).every(function (id) { return !SP.fusionRoutes(id).length && !SP.isFind(id) && !SP.breakdown(id + ':1').unfuse && SP.baseCost(id) > 0 && all.every(function (x) { return !fo(id, x) && !fo(x, id); }); }));
+
     ok('B Zerlegen und Verkaufen bringen nie mehr, als der Bau gekostet hat', all.every(function (id) {
-      if (!M[id].from || M[id].einzel) return true;
+      if (!M[id].from) return true;
       const r = SP.fusionRoutes(id)[0];
       return SP.baseCost(r[0]) + SP.baseCost(r[1]) === SP.baseCost(id) && r[0] !== r[1];
     }));
@@ -217,13 +217,14 @@
     Object.keys(M).forEach(function (id) { SP.fusionRoutes(id).forEach(function (r) { ways++; if (r.some(function (z) { const d = SP.traitDiff(z + ':1', id + ':1'); return !d.length && d.schuesse[1] <= d.schuesse[0]; })) same.push(r.join('+') + '=' + id); }); });
     ok('E jede der ' + ways + ' Fusionen kann gegenüber jeder ihrer Zutaten etwas Neues' + (same.length ? ': ' + same.slice(0, 4).join(', ') : ''), ways > 1000 && !same.length);
     const lost = [], teuer = []; let pairs = 0;
+    const ohne = {}; Object.keys(SP.SIGNATUR).forEach(function (b) { const q = SP.SIGNATUR[b]; ohne[q.key.split(':')[0]] = q.ohne || []; });
     Object.keys(M).forEach(function (a, i, L) { for (let j = i + 1; j < L.length; j++) {
       const b = L[j], id = SP.fusionOf(a, b);
       if (!id) continue;
       pairs++;
       if (SP.fusionOf(b, a) !== id) teuer.push(a + '|' + b);
       if (SP.baseCost(a) + SP.baseCost(b) < SP.baseCost(id) - 1e-6) teuer.push(a + '+' + b);   // sonst brächte Zerlegen mehr heraus, als hineinging
-      [a, b].forEach(function (z) { SP.traitLost(z, id).forEach(function (t) { lost.push(z + '>' + id + ' ' + t); }); });
+      [a, b].forEach(function (z) { SP.traitLost(z, id).forEach(function (t) { if (!ohne[id] || ohne[id].indexOf(t) < 0) lost.push(z + '>' + id + ' ' + t); }); });
     } });
     ok('E keine der ' + pairs + ' möglichen Paarungen verliert eine Eigenschaft ihrer Zutaten' + (lost.length ? ': ' + lost.length + ', ' + lost.slice(0, 4).join(', ') : ''), pairs > 10000 && !lost.length);
     ok('E jede Paarung geht in beiden Reihenfolgen, und keine ist billiger als ihr Ergebnis' + (teuer.length ? ': ' + teuer.slice(0, 4).join(', ') : ''), !teuer.length);

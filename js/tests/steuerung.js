@@ -1,5 +1,5 @@
 /* Selbsttest der Bedienung mit zwei Fingern (?selftest=1) mit nachgebildeten PointerEvents: ziehen und auslösen zugleich, genau
-   einmal je Berührung, Übergabe zwischen Fingern ohne Sprung, Pause, Seite der Waffenknöpfe. t = { ok, near, tap }. */
+   einmal je Berührung, Übergabe zwischen Fingern ohne Sprung, Pause, Knopfblock und seine Seite. t = { ok, near, tap }. */
 (function () {
   'use strict';
   const SP = window.SP;
@@ -65,21 +65,38 @@
     ok('Z ein verschlucktes Abheben sperrt die Steuerung nicht', v1);
     UI.actions.quit();
 
-    /* Seite der Waffenknöpfe */
-    const vorgabe = SP.save.wbSide === 'rechts'; UI.show('spielstand'); const s1 = vorgabe && t.tap('[data-act="wbSide"][data-arg="links"]') && SP.save.wbSide === 'links' && SP.importSave(SP.exportSave()) && SP.save.wbSide === 'links';
+    /* Knopfblock: alles zusammen in einer Ecke, die andere Seite bleibt frei */
+    const block = function (rechts) {
+      const st = $('stage').getBoundingClientRect(), bl = $('hud-block').getBoundingClientRect(), l = [].slice.call($('hud-weapons').children), sk = $('hud-skill'), r = l.concat(sk.style.display === 'none' ? [] : [sk]).map(function (e) { const x = bl.left + e.offsetLeft, y = bl.top + e.offsetTop, w = e.offsetWidth, h = e.offsetHeight; return { left: x, top: y, right: x + w, bottom: y + h, width: w, height: h }; });   // Maße ohne laufende Bewegung
+      const L = Math.min.apply(null, r.map(function (x) { return x.left; })), R = Math.max.apply(null, r.map(function (x) { return x.right; })), U = Math.max.apply(null, r.map(function (x) { return x.bottom; }));
+      const frei = r.every(function (a, i) { return a.width >= 44 && a.height >= 44 && r.every(function (b, j) { return i === j || a.right <= b.left + 1 || b.right <= a.left + 1 || a.bottom <= b.top + 1 || b.bottom <= a.top + 1; }); });
+      const zeilen = {}; r.forEach(function (x) { zeilen[Math.round((x.top + x.height / 2) / 12)] = 1; });
+      const folge = l.every(function (e, i) { const a = r[i], b = r[i + 1]; return i + 1 >= l.length || b.left > a.left || b.top > a.top; }), rand = rechts ? st.right - R : L - st.left, ecke = sk.style.display === 'none' || (Math.abs((rechts ? st.right - r[l.length].right : r[l.length].left - st.left) - rand) < 5 && r[l.length].width >= Math.max.apply(null, r.map(function (x) { return x.width; })) - 0.5);
+      return frei && folge && ecke && rand < 14 && st.bottom - U < 14 && Object.keys(zeilen).length <= 2 && (R - L) / parseFloat($('stage').style.getPropertyValue('--wb')) < 4.6;
+    };
+    const flieg = function (id) { UI.actions.quit(); if (!SP.save.ships[id]) SP.newShip(id); SP.save.ship = id; if (id === 'aegis') SP.devFit(id, { copilot: 1 }, 1); if (id === 'aegis') { SP.save.inv = { 'blase:1': 6 }; SP.save.slots = SP.save.slots.map(function (x, i) { return i < 5 || i === SP.CO_SLOT ? 'blase:1' : null; }); SP.fixSlots(); UI.actions.start('0'); D = G.dev(); D.S.enemies.length = 0; } else D = fly(['blase', 'lader']); return D.S.weapons.length; };
+    [['vanguard', 2], ['aegis', 6]].forEach(function (x) {
+      const n = flieg(x[0]), a = block(false); UI.actions.hand('links'); const b = block(true); UI.actions.hand('rechts');
+      ok('Z Knopfblock ' + SP.SHIPS[x[0]].name + ': bündig in einer Ecke, höchstens zwei Reihen, Reihenfolge und 44 px bleiben, gespiegelt ebenso [' + n + ']', n === x[1] && a && b && block(false));
+    });
+    { const S = D.S, wb = $('hud-weapons').children[0], w = mid(wb), an = S.weapons.map(function (x) { return x.on; }).join(); pe('pointerdown', cv, 1, 300, 300); pe('pointermove', cv, 1, w[0], w[1]); pe('pointermove', wb, 1, w[0] + 3, w[1]); pe('pointerup', wb, 1, w[0], w[1]);
+      const still = an === S.weapons.map(function (x) { return x.on; }).join(); pe('pointerdown', cv, 1, 300, 300); const x1 = S.p.tx; pe('pointerdown', wb, 2, w[0], w[1]); pe('pointermove', cv, 1, 310, 300); const z2 = S.weapons[0].on !== (an.split(',')[0] === 'true') && S.p.tx > x1; pe('pointerup', wb, 2, w[0], w[1]); pe('pointerup', cv, 1, 310, 300);
+      ok('Z Wischen beim Steuern über die Knöpfe löst nichts aus; ein zweiter Finger schaltet, während der erste steuert', still && z2); }
+    UI.actions.quit(); SP.resetSave();
+    SP.save.wbSide = 'links'; SP.save.wbWahl = 1; const vorgabe = SP.save.hand === 'rechts' && SP.importSave(SP.exportSave()) && SP.save.hand === 'rechts' && !('wbSide' in SP.save); UI.show('spielstand'); const s1 = vorgabe && t.tap('[data-act="hand"][data-arg="links"]') && SP.save.hand === 'links' && SP.importSave(SP.exportSave()) && SP.save.hand === 'links';
     SP.save.ship = 'vanguard'; D = fly(['blase', 'lader']);
-    const st = $('stage').getBoundingClientRect(), r = $('hud-weapons').getBoundingClientRect(), s2 = r.left - st.left < 12 && r.right < st.left + st.width / 2;
-    UI.actions.quit(); SP.act.setWbSide('nix'); const nix = SP.save.wbSide === 'rechts';
+    const st = $('stage').getBoundingClientRect(), r = $('hud-block').getBoundingClientRect(), s2 = st.right - r.right < 12 && r.left > st.left + st.width / 2;
+    UI.actions.quit(); SP.act.setHand('nix'); const nix = SP.save.hand === 'rechts';
     /* Optionen: Name, Reihenfolge, Löschen abseits, aus der Pause erreichbar */
     UI.show('spielstand'); const h = [].map.call(document.querySelectorAll('#panel-body h3'), function (e) { return e.textContent; }), del = document.querySelector('[data-act="reset"]');
     SP.save.credits = 77; del.click(); del.click();
     ok('O Optionen: Name in Menü und Kopf, Reihenfolge, Löschen zugeklappt und ohne Doppeltipp', $('panel-title').textContent === 'Optionen' && document.querySelector('.menu [data-arg="spielstand"]').textContent === 'Optionen' && h.slice(-7).join() === 'Ton,Grafik,Treffer,Verstärkung,Steuerung,Spielstand,Entwickler' && !del.closest('details').open && SP.save.credits === 77);
     D = fly(['blase', 'lader']); UI.actions.pause(); const F = SP.game.S;
-    const o1 = t.tap('#overlay [data-act="options"]') && !document.querySelector('#overlay [data-act="reset"], #overlay [data-act="importText"]'), o2 = t.tap('#overlay [data-act="wbSide"][data-arg="links"]') && !$('stage').classList.contains('wb-rechts') && t.tap('#overlay [data-act="vol"][data-arg="fx:1"]') && SP.save.volFx === 1 && !!document.querySelector('#overlay .vol.on[data-arg="fx:1"]');
+    const o1 = t.tap('#overlay [data-act="options"]') && !document.querySelector('#overlay [data-act="reset"], #overlay [data-act="importText"]'), o2 = t.tap('#overlay [data-act="hand"][data-arg="links"]') && $('stage').classList.contains('hand-links') && t.tap('#overlay [data-act="vol"][data-arg="fx:1"]') && SP.save.volFx === 1 && !!document.querySelector('#overlay .vol.on[data-arg="fx:1"]');
     const o3 = SP.game.isPaused() && SP.game.S === F && t.tap('#overlay [data-act="optionsBack"]') && t.tap('#overlay [data-act="resume"]') && !SP.game.isPaused() && SP.game.S === F && !$('overlay').className;
     UI.actions.quit(); SP.act.setVolume('fx', 2);
     ok('O Optionen aus der Pause: ohne Spielstand, wirken sofort, der Flug geht danach weiter', o1 && o2 && o3);
-    ok('Z Einstellung Waffenknöpfe links: gespeichert, übernommen beim Import, im Flug am linken Rand; ungültig gilt rechts', s1 && s2 && nix);
+    ok('Z Steuern mit links: gespeichert, übernommen beim Import, Knöpfe im Flug rechts; Vorgabe, alte Einstellung und Ungültiges gelten als rechts', s1 && s2 && nix);
     G.setTestMods([]); UI.show('menu'); SP.resetSave();
   });
 })();

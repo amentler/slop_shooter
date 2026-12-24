@@ -46,7 +46,7 @@
   };
   /* Ausbauknopf berührt oder angepeilt: die drei Balken darüber zeigen, was er ändert */
   function vorschau(e) {
-    const n = e.target.closest && e.target.closest('.node[data-vor]'), s = n && n.closest('.sheet'); if (!s) return;
+    const n = e.target.closest && e.target.closest('[data-vor]'), s = n && n.closest('.sheet'); if (!s) return;
     const an = e.type === 'pointerover' || e.type === 'pointerdown' || e.type === 'focusin', v = n.dataset.vor.split(',');
     s.querySelectorAll('.w-top .wb-r').forEach(function (r, i) { const w = weiten(+r.dataset.f, an ? +v[i] : undefined), b = r.querySelector('b'), u = r.querySelector('u'); b.style.width = w[0] * 100 + '%'; u.style.width = w[1] * 100 + '%'; });
   }

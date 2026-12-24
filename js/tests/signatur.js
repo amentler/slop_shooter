@@ -51,6 +51,37 @@
     SP.resetSave(); SP.save.inv[ids[8] + ':9:2:1'] = 1; const u0 = SP.save.ups.rate, k0 = SP.save.ups.crit, c0 = SP.save.credits, v = SP.act.sell(ids[8] + ':9:2:1', 1);
     ok('Y Verkauf erstattet eingebaute Upgrades', v.ok && SP.save.ups.rate === u0 + 2 && SP.save.ups.crit === k0 + 1 && SP.save.credits - c0 === preis[8][1]);
 
+    /* Werkbank: jede der zehn entsteht aus genau ihrem Satz, auf jedem Weg und in jeder Reihenfolge */
+    const alle = SP.weaponIds(), fo = SP.fusionOf, wege = ids.map(function () { return []; }), fremdes = [], gewinn = []; const billig = function (id) { return !!M[id].from && !SP.zerlegbar(id); };
+    const satz = function (a, b) { const m = {}; [a, b].forEach(function (x) { (M[x].from || [x]).forEach(function (c) { m[c === 'licht' ? 'laser' : c] = 1; }); }); if (m.laser || (m.flamme && Object.keys(m).length > 2)) delete m.strahl; return Object.keys(m).sort().join(); };
+    alle.forEach(function (a, i) { for (let j = i + 1; j < alle.length; j++) {
+      const b = alle[j], id = fo(a, b), k = id ? ids.indexOf(id) : -1;
+      if (id && M[id].from.length > 4 && !(M[id].einzel ? satz(a, b) === M[id].from.slice().sort().join() : M[id].from.length === 5 && M[id].from.indexOf('drohne') >= 0)) fremdes.push(a + '+' + b);
+      if (k >= 0) wege[k].push([a, b]);
+      if (id && (k >= 0 || billig(a) || billig(b))) [1, 9].forEach(function (l) { if (SP.sellValue(id + ':' + l) > (SP.sellValue(a + ':' + l) + SP.sellValue(b + ':' + l)) * 1.05) gewinn.push(a + '+' + b + ':' + l); });
+    } });
+    const zuwenig = ids.filter(function (id, k) {
+      let gut = 0; SP.fusionRoutes(id).slice(0, 6).forEach(function (r, i) {
+        SP.resetSave(); SP.save.inv = { 'blase:1': 1 }; r.forEach(function (x) { SP.save.inv[x + ':4'] = 1; SP.save.had[x] = 1; });
+        const p = i % 2 ? r.slice().reverse() : r, f = SP.act.research(p[0], p[1]), c = SP.act.craft(p[0] + ':4', p[1] + ':4'); if (f.ok && f.fresh && f.id === id && c.ok && c.key === id + ':4' && SP.invCount(id + ':4') === 1 && SP.knows(id)) gut++;
+      });
+      return gut < 2 || wege[k].length < gut;
+    });
+    ok('Y jede Signaturwaffe entsteht an der Werkbank auf mindestens zwei Wegen (' + wege.map(function (w) { return w.length; }).join(', ') + ')' + (zuwenig.length ? ': ' + zuwenig.join(', ') : ''), !zuwenig.length);
+    ok('Y mehr als vier Bausteine nur für genau diese Sätze und mit Suchdrohnen' + (fremdes.length ? ': ' + fremdes.slice(0, 4).join(', ') : ''), !fremdes.length && fo('kaleidoskop', 'stoss') === 'stundenschlag' && !fo('schwarzesonne', 'welle') && !fo('stundenschlag', 'kanone') && !fo('fenrisrudel', 'streu'));
+    alle.forEach(function (id) {   // 5 %: Erlöse sind auf zwei Stellen gerundet
+      const u = SP.breakdown(id + ':3').unfuse; if (u && SP.sellValue(u[0]) + SP.sellValue(u[1]) > SP.sellValue(id + ':3') * 1.05) gewinn.push(id + ' zerlegt');
+      if (ids.indexOf(id) >= 0) for (let l = 2; l <= SP.WEAPON_MAX_LVL; l++) if (2 * SP.sellValue(id + ':' + (l - 1)) > SP.sellValue(id + ':' + l) * 1.05) gewinn.push(id + ':' + l + ' geteilt');
+    });
+    ok('Y Bauen, Zerlegen oder Teilen und Verkaufen bringt bei Signaturwaffen nie Gewinn' + (gewinn.length ? ': ' + gewinn.length + ' ' + gewinn.slice(0, 6).join(', ') : ''), !gewinn.length);
+    const abs = 'Verkauf bringt weniger als die Teile', bau = function (a, b) { SP.save.had[a] = SP.save.had[b] = 1; SP.act.research(a, b); SP.ui.show('werkstatt'); SP.ui.wsTab('werkbank'); SP.ui.bench.set(a, b); SP.ui.render(); return document.querySelector('.b-zeile').textContent.indexOf(abs) >= 0; };
+    const h1 = bau.apply(null, SP.fusionRoutes('schwarzesonne')[0]), h2 = bau('laser', 'streu'); SP.save.inv['schwarzesonne:3'] = SP.save.inv['prisma:3'] = 1; SP.ui.wsTab('lager');
+    const zer = function (k) { SP.ui.ws.select('w|' + k); SP.ui.render(); const b = document.querySelector('[data-act="unfuse"]'); return b ? (b.disabled ? b.textContent : 'an') : ''; }, z1 = zer('schwarzesonne:3'), z2 = zer('prisma:3'); SP.ui.ws.select(null); SP.ui.show('menu');
+    ok('Y vor dem Bauen steht der Verkaufsabschlag, und das Blatt nennt den Grund, wenn Zerlegen nicht geht', h1 && !h2 && /mehr wert/.test(z1) && z2 === 'an');
+    SP.resetSave(); SP.learn(ids[8]); SP.save.credits = 1e6; LV.forEach(function (L) { SP.save.completed[L.id] = true; }); const up = SP.unitPrice; let schritte = 0; SP.unitPrice = function (a, b, c) { schritte++; return up(a, b, c); };
+    const qf = SP.quote({ make: ids[8] + ':1' }); SP.unitPrice = up;
+    ok('Y entdeckt baut sie der Händler aus Grundwaffen, für mehr als ihren Verkaufswert (' + schritte + ' Schritte)', qf.ok && qf.price > SP.sellValue(ids[8] + ':1') && schritte < 500);
+
     /* Laser und Flammenwerfer: ohne Händlerrezept ab Mission 2 an der Werkbank */
     SP.resetSave(); SP.save.completed[LV[0].id] = true; SP.save.unlocked = 2; SP.save.credits = 2500;
     ['strahl', 'licht', 'flamme'].forEach(function (b) { SP.act.buyWeapon(b); }); const la = SP.act.research('strahl', 'licht'), fl = SP.act.research('strahl', 'flamme');
@@ -60,7 +91,7 @@
     SP.importSave(JSON.stringify({ v: 4, eco: 9, arch: 1, fass: 1, credits: 5, unlocked: 3, completed: { [LV[0].id]: true, [LV[1].id]: true }, inv: { 'blase:1': 1 }, slots: ['blase:1'], offer: ['photon', 'flak', 'prisma'] }));
     const alt = SP.bossStand(LV[0].boss) === 1 && SP.bossStand(LV[2].boss) === 0 && SP.signaturBeute(LV[0].boss, 1).sig, ang = SP.save.offer.slice();
     SP.act.collectWeapon(ids[0], 1); SP.act.collectWeapon(ids[5], 5);
-    const da = SP.bossStand(LV[0].boss) === 2 && SP.bossStand(LV[5].boss) === 2 && SP.knows(ids[0]) && SP.save.had[ids[5]] && !SP.knows(ids[5]); SP.importSave(SP.exportSave());
+    const da = SP.bossStand(LV[0].boss) === 2 && SP.bossStand(LV[5].boss) === 2 && SP.knows(ids[0]) && SP.save.had[ids[5]] && SP.knows(ids[5]); SP.importSave(SP.exportSave());
     ok('Y alte Stände: besiegte Bosse geben ihre Waffe beim nächsten Sieg sicher; Erbeutetes bleibt vermerkt', !!alt && da && SP.bossStand(LV[0].boss) === 2 && SP.bossStand(LV[5].boss) === 2 && SP.invCount(ids[5] + ':5') === 1);
     ok('Y laufende Angebote verlieren beim Laden Rezepte, die Gegner tragen', ang.every(function (id) { return !SP.nurBeute(id); }) && ang.length < 3);
 
