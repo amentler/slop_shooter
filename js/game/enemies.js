@@ -282,7 +282,7 @@
       e.accT -= real;
       if (e.acc > 0 && e.accT <= 0) sys.flushDmg(e);
       if (!p.dead && p.skill !== 'phase') {
-        if (sys.near(e, p.x, p.y, 9 * K.ship)) {
+        if (sys.touches(e, p.x, p.y, 9 * K.ship)) {
           const d = e.def;
           if (p.skill === 'schild') { if (!e.boss) sys.kill(e); }
           else if (p.inv <= 0) { sys.hurt((e.boss ? SP.IMPACT.ramBoss : d.ram || SP.IMPACT.ram) * S.L.dmgMul, e); if (!e.boss) sys.kill(e); else p.inv = 0.7; }
