@@ -1,7 +1,7 @@
 /* Endlosmodus im Flug (ENDLOS.md 2.2, 3.5, 5.1, 8.1): fliegt eine Etappe aus SP.endlosPlan und bucht sie im Laufstand
    (js/model/endlos.js). Die übrige Engine kennt davon nur S.endlos (im Kampagnenflug null) und ruft die Funktionen hier an
    wenigen Stellen auf: Start, Sichern und Ende in core.js, Grenzen in enemies.js, Boss in bosses.js.
-   Im Flug gilt S.idx = Stufe der Etappe (Gefahr im Maß der Missionen): Vorhalt, Fächer, Schusstempo und -takt, Gegnerwaffen,
+   Im Flug gilt S.stufe = Stufe der Etappe + 1, S.idx = Stufe der Etappe (Gefahr im Maß der Missionen): Vorhalt, Fächer, Schusstempo und -takt, Gegnerwaffen,
    Randdruck und Signaturen folgen damit den Tabellen der Kampagne. Die Faktoren schuss und takt des Plans werden deshalb nicht
    zusätzlich angewandt; tempo (Tempo der Gegner) und schussMax (schnellstes Geschoss) gelten, weil die Engine dafür nichts hat. */
 (function () {

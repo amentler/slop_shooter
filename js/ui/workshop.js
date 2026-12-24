@@ -239,7 +239,7 @@
   function statsHtml(st, ws) {
     const l = lage(st, ws);
     return '<div class="dock-top"><button class="dock-stats' + (sel === 'x|stats' ? ' sel' : '') + '" data-act="selX" data-arg="stats" aria-label="Ship stats: ' + (l.heat === Infinity ? 'sustained fire possible' : 'overheats after ' + num(l.heat) + ' seconds') + ', energy ' + (l.energy === Infinity ? 'sufficient' : 'empty at full load after ' + num(l.energy) + ' seconds') + '">' + gauges(st, ws) + warnZeile(l) + '</button>' +
-      '<button class="btn dock-test" data-act="rangeOpen">Firing Range</button></div>';
+      '<button class="btn dock-test" data-act="rangeOpen">Range</button></div>';
   }
   UI.views.werkstatt = function () {
     const s = SP.save, st = SP.shipStats(s.ship), ws = SP.shipLoadout(st), m = shownMode = mode();

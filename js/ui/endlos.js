@@ -65,7 +65,7 @@
   function karte(art, text) {
     const s = SP.root, l = SP.endlosLauf(art), b = SP.endlosBest(art), frei = SP.endlosFrei(), live = art === 'schiff' ? SP.runLive() : -1;
     const schiff = art === 'schiff' ? s.ship : l ? l.stand.ship : 'vanguard', d = SP.SHIPS[schiff];
-    const c = l ? l.c : Math.max(SP.ENDLOS.abC, Math.min(SP.LEVELS.length, Object.keys(s.completed).length));
+    const c = l ? l.c : Math.max(SP.ENDLOS.abC, Math.min(SP.STUFE_MAX, Object.keys(s.completed).length));
     let k;
     if (!frei) k = '<p class="warn">Unlocks after mission ' + SP.ENDLOS.abC + '.</p>';
     else if (live >= 0) k = '<p class="warn">Finish the flight in mission ' + (live + 1) + ' first.</p>';
@@ -328,7 +328,7 @@
   function dev() {
     const p = P.split(':'), ART = p[0] === 'neu' ? 'neu' : 'schiff', eigene = ['ship', 'mods', 'eq', 'gear'].some(function (k) { return q.has(k); }), seed = Math.floor(+p[2] || 0), nrs = (p[1] || '1').split('-').map(function (x) { return Math.max(1, Math.floor(+x) || 1); });
     const von = nrs[0], bis = Math.max(von, nrs[1] || von), was = p[3] || (q.get('sim') ? 'sim' : p[0] === ART ? 'station' : p[0]);
-    const c = Math.max(SP.ENDLOS.abC, Math.min(SP.LEVELS.length, Object.keys(SP.root.completed).length));
+    const c = Math.max(SP.ENDLOS.abC, Math.min(SP.STUFE_MAX, Object.keys(SP.root.completed).length));
     menu();
     if (was === 'menu') return;
     if (was === 'wahl' && p[0] !== ART) { UI.show('endlos'); return; }

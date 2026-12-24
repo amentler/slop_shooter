@@ -7,7 +7,7 @@
   /* Ankündigung in Sekunden aus der Grundzeit sek. e = angreifender Boss oder Wächter, sonst ein normaler Gegner oder null (Gelände);
      art 'ziel' (Vorgabe), 'rail' oder 'voll'. */
   sys.ansage = function (e, sek, art) {
-    const f = e && (e.boss || e.guard) ? (A.mild[e.type] || A.faktor) * (1 - A.phase * Math.min(A.phaseMax, (e.phase || 1) - 1)) : A.alle[G.S && G.S.idx < 2 ? 0 : 1];
+    const f = e && (e.boss || e.guard) ? (A.mild[e.type] || A.faktor) * (1 - A.phase * Math.min(A.phaseMax, (e.phase || 1) - 1)) : A.alle[G.S && G.S.stufe < 3 ? 0 : 1];
     return Math.min(sek, Math.max(A.min[art || 'ziel'], sek * f));
   };
   /* Ankündigung der getragenen Waffe m (enemy-weapons.js) */

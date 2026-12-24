@@ -1,4 +1,4 @@
-﻿# Standardprüfung (ARCHITEKTUR.md 5.2): Selbsttest mit Fingerabdruck, Zeitraffer aller zehn Missionen und des Testgeländes
+﻿# Standardprüfung (ARCHITEKTUR.md 5.2): Selbsttest mit Fingerabdruck, Zeitraffer aller Missionen und des Testgeländes
 # mit festem Zufall, Starts mit echter Bildschleife (echtstart.ps1), Tonprüfung, Ansichten. Je Prüfung eine Zeile OK / ABWEICHUNG / FEHLER mit Seitentitel, am Ende eine
 # Gesamtzeile. Rückgabewert 0 = kein Fehler (Abweichungen von tools\soll.txt zählen nicht als Fehler, gehören aber
 # begründet in den Bericht), 1 = mindestens ein Fehler.
@@ -19,7 +19,8 @@
 #   -out           Ausgabeordner für Bilder und Protokolle; Vorgabe tools\out (steht in .gitignore)
 #   -teile         verteilt dieselben Prüfungen auf so viele Prozesse gleichzeitig (z. B. 6), jeder mit eigenem Server, Ausgabeordner und
 #                  Browserprofil; nicht zusammen mit -merken, -vergleichen, -file
-#   -nur           nur diese Prüfungen, durch Komma getrennt (z. B. "selbsttest,sim-m7")
+#   -nur           nur diese Prüfungen, durch Komma getrennt (z. B. "selbsttest,sim-spiegelmeer")
+#                  Zeitraffer heißen nach der Kennung ihrer Mission (sim-herzwerk), damit eine neue Reihenfolge keine Vergleichswerte vertauscht
 # Verglichen wird immer gegen tools\soll.txt (eingecheckt): Fingerabdruck und Titel der Zeitraffer-Läufe.
 # Nicht zwei Läufe gleichzeitig mit demselben -out (gemeinsames Browserprofil).
 param([int]$port = 8080, [string]$base = "", [switch]$file, [string]$merken = "", [string]$vergleichen = "", [switch]$sollSchreiben, [switch]$bilder, [string]$out = "", [string]$nur = "", [int]$teile = 1)
@@ -45,16 +46,16 @@ $liste = @(
   @("selbsttest-ansage",  "?selftest=nur:ansage", "900,900", "selftest", ""),
   @("selbsttest-welten",  "?selftest=nur:welten", "900,900", "selftest", ""),
   @("selbsttest-blatt",   "?selftest=nur:blatt", "900,900", "selftest", ""),
-  @("sim-m1",           "?test=0&sim=300&pilot=2&seed=1", "520,900", "win", ""),
-  @("sim-m2",           "?test=1&ship=corsair&mods=welle_drohne,gewehr_laser_drohne,kanone_welle,streu_lader&co=rail&eq=boost:2,gen:2,cooler:1&wcool=2&sim=400&god=1&seed=1", "520,900", "win", ""),
-  @("sim-m3",           "?test=2&$aegis&sim=400&god=1&seed=1", "520,900", "win", ""),
-  @("sim-m4",           "?test=3&$aegis&sim=600&god=1&seed=1", "520,900", "win", ""),
-  @("sim-m5",           "?test=4&$aegis&$strom&sim=600&god=1&seed=1", "520,900", "win", ""),
-  @("sim-m6",           "?test=5&ship=aegis&mods=supernova:3,photonenfaecher:3,napalm:3,kugelhagel:3,breit:3&eq=cooler:2,gen:2,shield:1,armor:1&eqlvl=3&wcool=3&sim=700&god=1&seed=1", "520,900", "win", ""),
-  @("sim-m7",           "?test=6&ship=aegis&mods=supernova:5,photonenfaecher:5,gauss:5&$strom&sim=700&god=1&seed=1", "520,900", "win", ""),
-  @("sim-m8",           "?test=7&ship=aegis&mods=supernova:5,photonenfaecher:5,gauss:5&$strom&sim=900&god=1&seed=1", "520,900", "win", ""),
-  @("sim-m9",           "?test=8&ship=aegis&mods=supernova:7,photonenfaecher:7,gauss:7,plasmasturm:7&eq=cooler:2,gen:2,shield:1,armor:1&eqlvl=3&wcool=3&sim=700&god=1&seed=1", "520,900", "win", ""),
-  @("sim-m10",          "?test=9&ship=aegis&mods=supernova:8,photonenfaecher:8,gauss:8,plasmasturm:8&eq=cooler:2,gen:2,shield:1,armor:1&eqlvl=3&wcool=3&sim=800&god=1&seed=1", "520,900", "win", ""),
+  @("sim-truemmer",         "?test=truemmer&sim=300&pilot=2&seed=1", "520,900", "win", ""),
+  @("sim-nebel",            "?test=nebel&ship=corsair&mods=welle_drohne,gewehr_laser_drohne,kanone_welle,streu_lader&co=rail&eq=boost:2,gen:2,cooler:1&wcool=2&sim=400&god=1&seed=1", "520,900", "win", ""),
+  @("sim-zitadelle",        "?test=zitadelle&$aegis&sim=400&god=1&seed=1", "520,900", "win", ""),
+  @("sim-guertel",          "?test=guertel&$aegis&sim=600&god=1&seed=1", "520,900", "win", ""),
+  @("sim-traeger",          "?test=traeger&$aegis&$strom&sim=600&god=1&seed=1", "520,900", "win", ""),
+  @("sim-schlund",          "?test=schlund&ship=aegis&mods=supernova:3,photonenfaecher:3,napalm:3,kugelhagel:3,breit:3&eq=cooler:2,gen:2,shield:1,armor:1&eqlvl=3&wcool=3&sim=700&god=1&seed=1", "520,900", "win", ""),
+  @("sim-spiegelmeer",      "?test=spiegelmeer&ship=aegis&mods=supernova:5,photonenfaecher:5,gauss:5&$strom&sim=700&god=1&seed=1", "520,900", "win", ""),
+  @("sim-zwielicht",        "?test=zwielicht&ship=aegis&mods=supernova:5,photonenfaecher:5,gauss:5&$strom&sim=900&god=1&seed=1", "520,900", "win", ""),
+  @("sim-treibjagd",        "?test=treibjagd&ship=aegis&mods=supernova:7,photonenfaecher:7,gauss:7,plasmasturm:7&eq=cooler:2,gen:2,shield:1,armor:1&eqlvl=3&wcool=3&sim=700&god=1&seed=1", "520,900", "win", ""),
+  @("sim-herzwerk",         "?test=herzwerk&ship=aegis&mods=supernova:8,photonenfaecher:8,gauss:8,plasmasturm:8&eq=cooler:2,gen:2,shield:1,armor:1&eqlvl=3&wcool=3&sim=800&god=1&seed=1", "520,900", "win", ""),
   @("sim-testgelaende", "?test=test&mods=prisma,flamme,blase_drohne&sim=20&seed=1", "900,900", "laeuft", ""),
   @("echtstart",        "", "390,844", "echt", ""),
   @("audiotest",        "?audiotest=1", "900,900", "audio", ""),
@@ -114,7 +115,7 @@ if ($teile -gt 1) {
   exit 0
 }
 # Dieser Lauf wird ein zweites Mal gerechnet; der Titel muss derselbe sein (Zeitraffer wiederholbar).
-$doppelt = @("sim-m5", "sim-m8")
+$doppelt = @("sim-traeger", "sim-zwielicht")
 
 function Test-Antwort([string]$adresse) { try { return (Invoke-WebRequest -UseBasicParsing ($adresse + "index.html") -TimeoutSec 3).StatusCode -eq 200 } catch { return $false } }
 # Liefert die Adresse genau diesen Ordner aus? Verglichen werden index.html und alle Dateien unter js\ und css\.
@@ -221,10 +222,10 @@ try {
   # --- Bilder, zuletzt und am Stück ---
   foreach ($c in $liste) {
     if (-not ($bilder -or $merken) -and $c[3] -ne "ansicht") { continue }
-    for ($versuch = 1; $versuch -le 2; $versuch++) {   # auf einem ausgelasteten Rechner fällt eine Aufnahme gelegentlich aus: einmal wiederholen
+    for ($versuch = 1; $versuch -le 4; $versuch++) {   # Edge bleibt beim Aufnehmen gelegentlich hängen (gemessen 2 von 12, seitenunabhängig): bis zu dreimal wiederholen
       $r = & $shot -name ($c[0] + "-bild") -query $c[1] -size $c[2] -base $(if ($c[4]) { $c[4] } else { $base }) -out $out -profilBehalten -objekt -nurBild
       if (-not $r.timeout -and (Test-Path -LiteralPath $r.png)) { break }
-      if ($versuch -eq 1) { "Hinweis: Bild von $($c[0]) fehlte, zweiter Versuch." }
+      if ($versuch -lt 4) { "Hinweis: Bild von $($c[0]) fehlte, Versuch $($versuch + 1) von 4." }
     }
     $png = Join-Path $out ($c[0] + ".png"); if (Test-Path -LiteralPath $png) { Remove-Item -LiteralPath $png -Force -Confirm:$false }
     if ($r.timeout -or -not (Test-Path -LiteralPath $r.png)) { $fehler++; "FEHLER      {0,-17} kein Bild" -f $c[0] } else { Move-Item -LiteralPath $r.png -Destination $png }

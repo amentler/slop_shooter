@@ -206,7 +206,7 @@
     e.fireT = D.alle * sys.foeTakt(); e.lade = 0;
     if (e.type === 'w_wucht') schuss(e, e.ang, 230, 8, 'schwer'); else { e.salve = e.type === 'w_doppel' ? 4 : 2; e.nT = 0; }
   };
-  sys.foeTakt = function () { return SP.foe('takt', G.S.idx); };
+  sys.foeTakt = function () { return SP.foe('takt', G.S.stufe); };
   function werfer(b, e, dt) {   // Klappe auf, zwei Raketen seitlich heraus
     const S = G.S, p = S.p, D = e.def, bereit = e.y > Math.max(20, p.y - K.weit) && e.y < V.H - 40 && !p.dead && !S.over && (!e.wirt || b.gesicht(e.wirt) > 0);
     if (!bereit) { e.fireT = Math.max(e.fireT, D.vor + 0.3); e.lade = 0; e.klappe = Math.max(0, e.klappe - 3 * dt); return; }

@@ -28,7 +28,8 @@
     ok('SE der Einsatz startet mit Flugzeug, Waffen und eigener Etappe', !!S && S.shipId === 'morgenstern' && S.weapons.length === 5 && S.weapons.every(function (w) { return w.charge; }) && S.stages === 1 && S.L.name === E[0].karte.name && S.L.boss === E[0].karte.boss && S.queue[S.queue.length - 1].t < 110);
     S.p.inv = 1e9; S.enemies.length = 0; S.qi = S.queue.length; S.bossSpawned = true; laufe(7); const voll = S.weapons.every(function (w) { return w.ready; }); tap('.wb'); laufe(0.1);
     ok('SE Bedienung wie im normalen Flug: fünf gewöhnliche Knöpfe, geladen wartet, Tippen löst aus', document.querySelectorAll('.wb.charge').length === 5 && voll && S.weapons.filter(function (w) { return !w.ready; }).length === 1 && S.p.heat > 0);
-    S.bossSpawned = false; laufe(2); ok('SE nach den Wellen kommt der Boss', !!S.boss && S.boss.type === E[0].karte.boss);
+    S.enemies.length = S.ter.length = 0; S.terI = S.terQ.length; S.bossSpawned = false; laufe(2);   // auch die Einflüge gelten als geflogen
+    ok('SE nach den Wellen kommt der Boss', !!S.boss && S.boss.type === E[0].karte.boss);
     S.over = 'win'; S.overT = 0.05; laufe(1);
     ok('SE Sieg: Urteil und „Noch einmal“ wie bei den Szenarien, der nächste Einsatz steht bereit', tap('#overlay [data-act="szUrteil"][data-arg="richtig"]') && Z.urteil(E[0].id) === 'richtig' && !!q('#overlay [data-act="retry"]') && Z.alle().pop().fluege[0].aus === 'sieg' && SP.flugblatt.text(Z.blatt(Z.alle().pop())).indexOf('Five Shots') >= 0 && q('#sz-next').textContent.indexOf(E[1].name) >= 0 && SP.bericht.alle().length === 0);
     tap('#sz-next'); const n = G.S && G.S.shipId === 'hornisse'; A.quit(); A.szStart(E[2].id + '|boss'); const b = G.S.shipId === 'glutfaust' && !G.S.queue.length; A.quit();

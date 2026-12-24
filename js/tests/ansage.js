@@ -17,7 +17,7 @@
     V.H = o.hoch || hv;   // erst nach dem Start: er misst das Fenster neu
     const D = G.dev(), S = D.S, R = S.ship.treff || 5; S.queue.length = 0; S.qi = 0; S.terQ = []; S.weapons = []; S.wings = []; S.dropT = S.smallT = 1e9; S.bossSpawned = true; S.L = Object.assign({}, S.L, { druck: null });
     if (o.auf) o.auf(sys, S, D); else { S.L.boss = o.id; sys.spawnBoss(); }
-    if (o.idx !== undefined) S.idx = o.idx; const e = S.boss, linien = [], quelle = [], spur = [], einflug = new Map(), koerper = [], px = o.x, py = Math.min(V.H - V.bot, V.H * o.y), geb = new Map(), sicht = new Map(), vorher = new Map(); let letzte = null;
+    if (o.idx !== undefined) S.stufe = o.idx + 1; const e = S.boss, linien = [], quelle = [], spur = [], einflug = new Map(), koerper = [], px = o.x, py = Math.min(V.H - V.bot, V.H * o.y), geb = new Map(), sicht = new Map(), vorher = new Map(); let letzte = null;
     const kurz = function (k, v) { if (!(min[k] <= v)) min[k] = v; };
     for (let k = 0; k < o.sek * HZ; k++) {
       if (e) e.hp = e.maxhp * o.f; else S.enemies.forEach(function (g) { g.hp = g.maxhp; }); S.p.inv = 1; S.p.x = S.p.tx = px; S.p.y = S.p.ty = py; S.p.vx = S.p.vy = 0; S.p.keyMode = false; S.p.hull = S.st.hull;
@@ -58,6 +58,7 @@
       if (g.def.ai === 'flug') { S.ter.forEach(function (b) { if (b.kind === 'einflug' && b.liste) b.liste.forEach(function (q) { einflug.set(q, b); }); }); return einflug.has(g.flug.q) ? geb.get(einflug.get(g.flug.q)) : undefined; }   // Einflug von der Seite: angesagt, seit die Marke am Rand steht
       if (g.def.ai === 'lance') { if (g.aimT) { const a = sieh(g); if (g.mode) return a; } }
       else if (g.def.ai === 'welpe') { if (g.satz) { const a = sieh(g.satz); if (g.satz.t >= g.satz.sek) return a; } }
+      else if (g.host && g.type === 'platte') return sieh(g.host);   // Mauer: angesagt, seit ihr Körper im Gelände steht
       else if (g.def.ai === 'renner') { const b = S.ter.concat(spur).filter(function (q) { return q.kind === 'spur' && Math.abs(q.x - g.x) < 1; })[0]; if (b) { spur.push(b); return geb.get(b); } }
     }
     function trifft(h, x, y) {
@@ -128,15 +129,15 @@
     /* Alle übrigen Angriffe: jeder Waffenträger jeder Mission, die Gegner mit eigenem Angriff, der Druck und das Gelände */
     const faelle = [], fall = function (name, mission, auf, sek) { faelle.push({ name: 'M' + (mission + 1) + ' ' + name, mission: mission, auf: auf, sek: sek || 9 }); };
     const stell = function (typ, x, y, arm) { return function (sys, S, D) { const e = D.spawnEnemy(typ, x, y); if (arm) sys.arm(e, arm); }; };
-    SP.ARMS.carry.slice(0, SP.LEVELS.length).forEach(function (c, i) { Object.keys(c).forEach(function (typ) { if (SP.ENEMIES[typ].solid !== 'turret') c[typ].slice(1).forEach(function (a) { fall(typ + ' ' + a, i, stell(typ, typ === 'querlaeufer' ? 40 : 200, 90, a)); }); }); });
-    [0, 2, 9].forEach(function (i) {
+    SP.LEVELS.forEach(function (L, i) { const c = SP.ARMS.carry[L.stufe - 1]; Object.keys(c).forEach(function (typ) { if (SP.ENEMIES[typ].solid !== 'turret') c[typ].slice(1).forEach(function (a) { fall(typ + ' ' + a, i, stell(typ, typ === 'querlaeufer' ? 40 : 200, 90, a)); }); }); });
+    const M9 = SP.missionIdx('treibjagd'), M10 = SP.missionIdx('herzwerk'); [0, 2, M10].forEach(function (i) {
       fall('stachel', i, stell('stachel', 150, 40)); fall('mine', i, function (sys, S, D) { D.spawnEnemy('mine', 200, SP.gfx.view.H - 260); });   // auf jeder Höhe gleich weit über dem Schiff
       ['flanke', 'zange', 'peilung', 'jagd'].forEach(function (a) { fall(a, i ? i : 1, function (sys, S, D) { D.spawnEnemy('panzer', 200, 60); D.update(1 / 60); sys.druckStart[a](S.p); }, 6); });
       fall('koppler', i, function (sys, S, D) { D.spawnEnemy('koppler', 100, 420); D.spawnEnemy('koppler', 300, 420); }, 14);
     });
-    fall('hetzer', 8, stell('hetzer', 40, 0)); fall('hetzer', 9, stell('hetzer', 360, 0)); fall('zahnling', 9, stell('zahnling', 200, 90)); fall('welpe', 8, stell('welpe', 200, 100), 14);
-    fall('Verfolger', 8, function (sys) { sys.spur(200, 'jaeger'); }); fall('Biss', 8, function (sys) { sys.biss(0.32); }, 4);
-    [0.05, 0.95].forEach(function (x) { fall('Verfolger am Rand', 8, function (sys) { sys.spur(26 + x * 348, 'drone'); }, 4); });
+    fall('hetzer', M9, stell('hetzer', 40, 0)); fall('hetzer', M10, stell('hetzer', 360, 0)); fall('zahnling', M10, stell('zahnling', 200, 90)); fall('welpe', M9, stell('welpe', 200, 100), 14);
+    fall('Verfolger', M9, function (sys) { sys.spur(200, 'jaeger'); }); fall('Biss', M9, function (sys) { sys.biss(0.32); }, 4);
+    [0.05, 0.95].forEach(function (x) { fall('Verfolger am Rand', M9, function (sys) { sys.spur(26 + x * 348, 'drone'); }, 4); });
     SP.LEVELS.forEach(function (L, i) { SP.stagesOf(L).forEach(function (s) { (s.terrain || []).forEach(function (d) { if (d.kind === 'sturm') fall('Sturm', i, function () { SP.game.TER.sturm.start(d); }, 4); }); }); });
     /* Einflüge (js/data/einfluege.js): jede Bahn, das Schiff steht am Rand, an dem sie hereinkommen, oder mitten im Feld (das obere Drittel rechnet die Probe nicht) */
     const EF = SP.EINFLUG.bahn, einfall = function (name, i, d) { fall(name, i, function () { SP.game.TER.einflug.start(d); }, 7); faelle[faelle.length - 1].orte = d.bahn === 'heck' ? [[200, 1], [60, 0.85], [340, 0.7]] : [[30, Math.max(0.34, EF[d.bahn].hoch)], [370, Math.max(0.34, EF[d.bahn].hoch)], [200, 0.45], [120, 0.55]]; };
@@ -145,6 +146,7 @@
     ['schiff', 'rand', 'treppe'].forEach(function (o) { [1, 5].forEach(function (i) { einfall('Heck ' + o, i, { bahn: 'heck', typ: 'drone', n: 4, ort: o }); }); });
     /* Sondereinsatz „Der Schwarm“: Gegner 25 % schneller */
     const flott = SP.EINSAETZE.filter(function (e) { return e.karte.tempo > 1; })[0]; ['schiff', 'rand', 'treppe'].forEach(function (o) { einfall('Heck flott ' + o, flott.m, { bahn: 'heck', typ: 'drone', n: 4, ort: o }); const f = faelle[faelle.length - 1], auf = f.auf; f.auf = function (sys, S, D) { S.L.tempo = flott.karte.tempo; auf(sys, S, D); }; });
+    fall('Mauer', 2, function (sys) { sys.baustein({ kind: 'mauer', stufe: 1 }); }, 19); fall('Mauer', 8, function (sys) { sys.baustein({ kind: 'mauer', stufe: 2 }); }, 22);
     let zu2 = [], n2 = 0; const min2 = {}, stumm = {};
     faelle.forEach(function (o, k) {
       const gel = / (Sturm|Biss)/.test(o.name); let m = 0;

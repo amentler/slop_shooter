@@ -150,6 +150,7 @@
     const S = G.S;
     if (b.free > 0) { b.free -= dt; return false; }
     if (!S.ter.length) return false;
+    if (sys.anPlatte(b.x, b.y)) return true;   // Mauer (mech-mauer.js)
     const m = b.matt ? 0 : sys.bounce(b, true, dt);
     return m === 2 || (!m && terrainHit(b.x, b.y, 0));
   }
@@ -185,6 +186,6 @@
   }
 
   G.ROCK_HIT = ROCK_HIT;
-  Object.assign(sys, { initTerrain: initTerrain, terrainBusy: terrainBusy, gangAt: gangAt, freeX: freeX, updateTerrain: updateTerrain, terrainHit: terrainHit, terrainRay: terrainRay,
+  Object.assign(sys, { initTerrain: initTerrain, terrainBusy: terrainBusy, addGun: addGun, gangAt: gangAt, freeX: freeX, updateTerrain: updateTerrain, terrainHit: terrainHit, terrainRay: terrainRay,
     pbTerrain: pbTerrain, ebTerrain: ebTerrain, terrainPush: terrainPush });
 })();

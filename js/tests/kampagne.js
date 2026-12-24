@@ -16,7 +16,7 @@
       const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;left:0;top:0;border:0;visibility:hidden;width:' + g[0] + 'px;height:' + g[1] + 'px'; document.body.appendChild(f);
       const d = f.contentDocument; d.open(); d.write('<!DOCTYPE html><html lang="de"><head><style>' + css + '</style></head><body><div id="app" data-ort="kampagne"></div></body></html>'); d.close();
       const weg = []; let n = 0;
-      [[0], [4], [5, true], [8, true], [10]].forEach(function (st) {
+      [[0], [4], [5, true], [8, true], [LV.length]].forEach(function (st) {
         stand(st[0], st[1]);
         LV.forEach(function (l, i) {
           UI.actions.kaWahl(i); d.getElementById('app').innerHTML = q('#scr-panel').outerHTML; n++;
@@ -49,12 +49,12 @@
     UI.show('menu'); UI.show('kampagne'); const a4 = an() === 3;
     ok('K Die nächste offene Mission ist gewählt, ein Tipp auf Start genügt; Antippen wechselt, Gesperrtes startet nicht', a1 && a2 && a3 && a4);
     const start = UI.actions.start; let flog = ''; UI.actions.start = function (i) { flog = i; }; tap('.ka-b [data-act="start"]'); UI.actions.start = start;
-    ok('K Startknopf fliegt die gewählte Mission; Zeichen für geschafft, gesperrt und Bosswaffe stimmen', flog === '3' && document.querySelectorAll('.ka-t .ka-ok').length === 3 && document.querySelectorAll('.ka-t[data-arg] .ka-zu').length === 6 && document.querySelectorAll('.ka-t .wicon').length === 3);
+    ok('K Startknopf fliegt die gewählte Mission; Zeichen für geschafft, gesperrt und Bosswaffe stimmen', flog === '3' && document.querySelectorAll('.ka-t .ka-ok').length === 3 && document.querySelectorAll('.ka-t[data-arg] .ka-zu').length === LV.length - 4 && document.querySelectorAll('.ka-t .wicon').length === 3);
     stand(5, true); const h = q('.ka-b').textContent, e1 = an() === 5 && /Stage 2/.test(q('.st-btns .pri').textContent) && !!q('[data-act="runQuit"]') && /Reinforcement/.test(h) === SP.hilfe(5) > 0 && SP.hilfe(5) > 0 && !!q('.ka-t.dran .ka-et');
     const schiff = SP.bessereWahl(), e2 = !!schiff && tap('[data-act="zumSchiff"]') && UI.view() === 'hangar';
     ok('K Laufender Einsatz: gewählt, Weiter und Von vorn, Verstärkung; der Hinweis auf ein stärkeres Schiff führt in den Hangar', e1 && e2);
-    stand(10); const f1 = tap('[data-act="rueckblick"]'); if (UI.actions.abEnde) UI.actions.abEnde('kampagne'); stand(1);
-    ok('K Rückblick nur nach dem Ende; kein Eintrag für den Endlosmodus', f1 && !q('[data-act="rueckblick"]') && !q('.ka [data-act="endlosMenu"]') && document.querySelectorAll('.ka-t').length === 10);
+    stand(LV.length); const f1 = tap('[data-act="rueckblick"]'); if (UI.actions.abEnde) UI.actions.abEnde('kampagne'); stand(1);
+    ok('K Rückblick nur nach dem Ende; kein Eintrag für den Endlosmodus', f1 && !q('[data-act="rueckblick"]') && !q('.ka [data-act="endlosMenu"]') && document.querySelectorAll('.ka-t').length === LV.length);
     UI.show('menu'); SP.importSave(keep);
   });
 })();

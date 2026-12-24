@@ -1,0 +1,112 @@
+# Glossar Deutsch → Englisch
+
+Das Spiel ist englisch (US-Schreibweise), Quelltext, Bezeichner und Dokumente bleiben deutsch. Neue sichtbare Texte gleich mit diesen Wörtern schreiben.
+
+**Regeln:** Sätze knapp und natürlich, kein Wort für Wort. Zahlen `1,234.5`, Prozent ohne Leerzeichen (`15%`). Einzahl und Mehrzahl über `H.plural`. Weiche Trennzeichen nur, wo ein Name sonst nicht passt. IDs, Schlüssel und das Speicherformat bleiben deutsch.
+
+## Werte und Flug
+| Deutsch | Englisch |
+|---|---|
+| Hülle | Hull |
+| Leben (Gegner) | health |
+| Schild | Shield |
+| Hitze, überhitzt | Heat, overheats |
+| Kühlung, Kühler | Cooling, Cooler |
+| Energie, Speicher | Energy, storage |
+| Strom, Verbrauch | power, demand |
+| Wucht | Power |
+| Schaden, Schaden/s | Damage, DPS |
+| Feuerrate | Fire Rate |
+| Krit | Crit |
+| Tempo | Speed |
+| Wendigkeit | Agility |
+| Durchschlag | Pierce |
+| Rückstoß | Knockback |
+| Abpraller | Bounce |
+| Reichweite | Range |
+| Fähigkeit | Ability |
+| Abklingzeit | Cooldown |
+| Eigenschaft | Trait |
+| Fläche (Etappe vor dem Boss) | Area |
+| Wächter | Guardian |
+| Gefahr (Endlos) | Danger |
+| Verstärkung (Hilfe) | Reinforcement |
+
+## Werkstatt und Handel
+| Deutsch | Englisch |
+|---|---|
+| Werkstatt | Workshop |
+| Werkbank | Workbench |
+| Lager | Storage |
+| Händler | Trader |
+| Schießstand | Firing Range |
+| Testgelände | Proving Ground |
+| Prüfstand | Test Bench |
+| Rezept | Recipe |
+| Fusion, kombinieren | Fusion, combine |
+| Stufe (Waffe, Gerät) | Level |
+| Veredeln, Veredelung | Refine, Refinement |
+| Drosseln | Throttle |
+| einbauen, ausbauen | install, remove |
+| zerlegen, teilen | dismantle, split |
+| Waffenplatz | weapon slot |
+| Fassung | Mount |
+| Kanzel | Cockpit |
+| Geräte | Gear |
+| Funde | Finds |
+| erstattet | refunded |
+
+## Kampagne und Endlosmodus
+| Deutsch | Englisch |
+|---|---|
+| Kampagne | Campaign |
+| Endlos, Lauf | Endless, run |
+| Etappe | Stage |
+| Zwischenstation | Station, way station |
+| Prämie, Erstbonus | Reward, First bonus |
+| Laufkasse | Run fund |
+| Sold | pay |
+| Meilenstein | milestone |
+| Andenken | keepsake |
+| Rettungskapsel | Escape pod |
+| Von null | From scratch |
+| Rückblick | Look Back |
+| Probe | Trial |
+| Sondereinsatz | special mission |
+| Szenario | Scenario |
+| Optionen, Spielstand | Options, Save data |
+| Flugbericht | Flight report |
+| zu leicht, passt, zu schwer | too easy, just right, too hard |
+
+## Waffenbausteine
+Träger = Core, Rohstoff = Element, Formgeber = Shaper.
+
+| Deutsch | Englisch | Vorsilbe |
+|---|---|---|
+| Energieblase | Energy Orb | – |
+| Schnellfeuer | Rapid Fire | Rapid |
+| Scharfschützengewehr | Sniper Rifle | Aimed |
+| Streulauf | Scattergun | Scatter |
+| Laser | Laser | – |
+| Pendellauf | Weaver | Weaving |
+| Suchdrohnen | Seeker Drones | Seeker |
+| Kanone | Cannon | – |
+| Energiestrahl | Energy Beam | – |
+| Flammenwerfer | Flamethrower | – |
+| Stoßwelle | Shockwave | Quake |
+| Gummigeschoss | Rubber Ball | Bouncing |
+| Feuer | Fire | Fire |
+| Eis | Ice | Frost |
+| Elektro | Electro | Shock |
+| Licht | Light | Light |
+
+Weitere Vorsilben: Super- = Super, Fern- = Remote, Knick- = Bending, Echo- = Echo. Vorsilben stehen als eigenes Wort: „Seeker Railgun“.
+
+## Eigennamen
+**Schiffe:** Vanguard, Aegis, Phantom, Corsair, Falcon (Falke), Stiletto (Stilett), Magpie (Elster), Hedgehog (Igel), Tandem, Salamander, Dynamo, Bulwark (Bollwerk); Sonderschiffe Morning Star (Morgenstern), Hornet (Hornisse), Ember Fist (Glutfaust).
+
+**Bosse:** Goliath, Hydra, Leviathan, Arachne, Matriarch (Matriarchin), Erebos, Narcissus (Narziss), Janus, Fenris, Kronos.
+
+**Missionen:** Debris Field (Trümmerfeld), Ion Nebula (Ionennebel), Citadel (Zitadelle), Mine Belt (Minengürtel), Swarm Carrier (Schwarmträger), The Maw (Der Schlund), Mirror Sea (Spiegelmeer), Twilight (Zwielicht), The Hunt (Treibjagd), Heartworks (Herzwerk).
+
+**Einsätze und Proben:** Five Shots (Fünf Schuss), The Swarm (Der Schwarm), Arm's Length (Auf Armlänge), Stealth Flight (Schleichflug), Mirror Image (Spiegelbild), Meltdown (Kernschmelze), Sleeping Giants (Schlafende Riesen), Echo, Wall (Mauer).

@@ -7,8 +7,8 @@
     const idOf = function (b) { return Q[b].key.split(':')[0]; }, ids = LV.map(function (L) { return idOf(L.boss); });
     const saat = function (n) { SP.rng = function () { n = (Math.imul(n, 1664525) + 1013904223) >>> 0; return n / 4294967296; }; };
 
-    ok('Y zehn verschiedene Signaturwaffen: vier Bausteine bis Mission 5, danach mindestens fünf, nie Feuer mit Eis', new Set(ids).size === 10 && new Set(ids.map(function (i) { return M[i].name; })).size === 10 && ids.every(function (id, i) {
-      const f = M[id].from; return new Set(f).size === f.length && (i < 5 ? f.length === 4 : f.length >= 5 && M[id].einzel) && !(f.indexOf('flamme') >= 0 && f.indexOf('eis') >= 0) && SP.gegnerTauglich(id) && SP.ARMS.boss[LV[i].boss][0] === Q[LV[i].boss].key;
+    ok('Y zehn verschiedene Signaturwaffen: vier Bausteine bis Mission 5, danach mindestens fünf, nie Feuer mit Eis', new Set(ids).size === LV.length && new Set(ids.map(function (i) { return M[i].name; })).size === LV.length && ids.every(function (id, i) {
+      const f = M[id].from; return new Set(f).size === f.length && (LV[i].stufe < 6 ? f.length === 4 : f.length >= 5 && M[id].einzel) && !(f.indexOf('flamme') >= 0 && f.indexOf('eis') >= 0) && SP.gegnerTauglich(id) && SP.ARMS.boss[LV[i].boss][0] === Q[LV[i].boss].key;
     }));
 
     /* Stärke: gegen die beste andere Waffe gleicher Art in der Stufe der Mission */
@@ -25,14 +25,14 @@
     /* Beute */
     SP.resetSave(); let gut = true, geld = [], n = 0;
     LV.forEach(function (L, i) {
-      saat(i + 3); SP.save.bossw = {}; const a = SP.signaturBeute(L.boss, i + 1); SP.save.bossw[L.boss] = 1; const b = SP.signaturBeute(L.boss, i + 1);
-      if (!a.sig || !b.sig || a.sig.lvl !== SP.dropMaxLvl(i + 1) || a.sig.rate || a.sig.crit) gut = false;
+      saat(i + 3); SP.save.bossw = {}; const a = SP.signaturBeute(L.boss, L.stufe); SP.save.bossw[L.boss] = 1; const b = SP.signaturBeute(L.boss, L.stufe);
+      if (!a.sig || !b.sig || a.sig.lvl !== SP.dropMaxLvl(L.stufe) || a.sig.rate || a.sig.crit) gut = false;
       SP.save.bossw[L.boss] = 2; let z = 0, wert = 0, frueher = 0;
       for (let k = 0; k < 2000; k++) {
-        const r = SP.signaturBeute(L.boss, i + 1), ks = r.rest.slice(), w = r.sig ? [r.sig] : [];
-        if (r.sig) { z++; if (!(SP.dropLevels(i + 1)[r.sig.lvl - 1] > 0)) gut = false; }
-        while (w.length < 2 && ks.length) w.push(SP.gegnerDrop(ks.splice(Math.floor(SP.rng() * ks.length), 1)[0], i + 1));
-        const vor = r.rest.slice(); for (let q = 0; q < 2; q++) { const x = SP.gegnerDrop(vor.splice(Math.floor(SP.rng() * vor.length), 1)[0], i + 1); if (x) frueher += SP.sellValue(x.id + ':' + x.lvl); }
+        const r = SP.signaturBeute(L.boss, L.stufe), ks = r.rest.slice(), w = r.sig ? [r.sig] : [];
+        if (r.sig) { z++; if (!(SP.dropLevels(L.stufe)[r.sig.lvl - 1] > 0)) gut = false; }
+        while (w.length < 2 && ks.length) w.push(SP.gegnerDrop(ks.splice(Math.floor(SP.rng() * ks.length), 1)[0], L.stufe));
+        const vor = r.rest.slice(); for (let q = 0; q < 2; q++) { const x = SP.gegnerDrop(vor.splice(Math.floor(SP.rng() * vor.length), 1)[0], L.stufe); if (x) frueher += SP.sellValue(x.id + ':' + x.lvl); }
         w.forEach(function (x) { if (x) wert += SP.sellValue(x.id + ':' + x.lvl); });
       }
       if (z < 400 || z > 600) gut = false; n += z;

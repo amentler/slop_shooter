@@ -23,9 +23,10 @@
     stark:   { verlust: [60, 90], boss: [35, 75],  waechter: [8, 25],  heiss: [0, 3] }
   };
   const VERSUCHE = { knapp: [[2, 3], [3, 5], [3, 5]], passend: [[1, 2], [2, 3], [2.5, 3.5]], stark: [[1, 2], [1, 2], [1, 2]] }, TREFFER = [[6, 14], [5, 11], [4, 10]];   // Mission 1–3, 4–6, 7–10
+  const MIS = ['truemmer', 'nebel', 'zitadelle', 'guertel', 'traeger', 'schlund', 'spiegelmeer', 'zwielicht', 'treibjagd', 'herzwerk'];   // sz(1 … 10): Mission nach Kennung, nicht nach Platz
   const sz = function (m, art, name, o) {
     const g = m <= 3 ? 0 : m <= 6 ? 1 : 2;
-    return Object.assign({ id: 'm' + m + '-' + art, m: m - 1, art: art, name: name }, o, { ziel: Object.assign({ versuche: VERSUCHE[art][g], treffer: TREFFER[g] }, ART[art], o.ziel) });
+    return Object.assign({ id: 'm' + m + '-' + art, m: SP.missionIdx(MIS[m - 1]), art: art, name: name }, o, { ziel: Object.assign({ versuche: VERSUCHE[art][g], treffer: TREFFER[g] }, ART[art], o.ziel) });
   };
 
   SP.SZENARIEN = [

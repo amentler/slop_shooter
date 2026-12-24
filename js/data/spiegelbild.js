@@ -17,8 +17,9 @@
     schild: { mal: 0.3, max: 0.14 },
     achse: { ab: 2, weit: 62, tempo: 0.34 },   // die Spiegelachse wandert ab Phase 2
     tempo: 300, rand: 44, oben: 128, tief: 78,
-    /* Eiszapfen: Wer das Bild hineinlenkt, zerschlägt den Schild; es steht starr und nimmt mal wund Schaden */
-    zapfen: { erst: 5, alle: 10, v: 24, r: 15, weg: [70, 135], bis: 235, starr: 3.4, wund: 1.5, schaden: 0.04 },
+    /* Eiszapfen: Wer das Bild hineinlenkt, zerschlägt den Schild; es steht starr und nimmt mal wund Schaden. nah = Sekunden, in denen er am Bild vorbeikommt;
+       so lange bleibt die Spiegelstelle mindestens platz vom Rand des Felds weg */
+    zapfen: { erst: 5, alle: 10, v: 24, r: 15, weg: [70, 135], nah: [1.5, 7], platz: 30, bis: 235, starr: 3.4, wund: 1.5, schaden: 0.04 },
     /* Skill des Schiffs, nachgeahmt: Art je Fähigkeit, Ansage vor */
     skill: { erst: 6, alle: 13, vor: 1, art: { schild: 'schutz', phase: 'schutz', magnet: 'schutz', overcharge: 'sturm', fokus: 'sturm', doppel: 'paar', entladung: 'blitz' }, schutz: 2, sturm: 4, eile: 1.7, paar: 3, blitz: 15 },
     stehen: 15, farbe: '#bff4ff'

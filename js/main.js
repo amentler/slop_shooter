@@ -13,7 +13,7 @@
     SP.syncDev();   // Entwicklermodus aus dem geladenen Spielstand (js/dev.js)
 
     /* Entwicklerhilfe über die Adresszeile. Sobald einer dieser Parameter gesetzt ist, wird NICHT gespeichert.
-         ?test=0            Mission 1 direkt starten (?test=test = Testgelände)
+         ?test=0            Mission 1 direkt starten, auch mit Kennung: ?test=herzwerk (?test=test = Testgelände)
          ?ship=aegis        Schiff wählen (wird bei Bedarf angelegt)
          ?mods=laser,streu:2  Waffen ins Inventar legen und ausrüsten (":2" = Stufe; im Testgelände gilt die Stufe der ersten Waffe für alle).
                             Belegt wird in der Reihenfolge SP.mountOrder: die erste Waffe sitzt in der Hauptfassung, Heck und Seite
@@ -100,7 +100,7 @@
       if (q.get('fx') !== null) SP.game.fxQuality(+q.get('fx'));
       if (q.get('bloom') === '0') s.bloom = false;
       const b = document.createElement('button');
-      b.dataset.act = 'start'; b.dataset.arg = q.get('test'); b.hidden = true;
+      b.dataset.act = 'start'; b.dataset.arg = SP.missionIdx(q.get('test')); b.hidden = true;
       document.body.appendChild(b); b.click(); b.remove();
       if (q.get('grant')) q.get('grant').split(',').forEach(function (t) { SP.game.grant(t); });
       if (q.get('audiotest')) window.addEventListener('load', function () { setTimeout(function () { document.title += ' AUDIO ' + JSON.stringify(SP.audio.stats()); }, +q.get('audiotest') > 1 ? +q.get('audiotest') : 900); });
@@ -153,7 +153,8 @@
       return [id, SP.shipStats(id)];
     });
     const costs = []; for (let i = 0; i < 10; i++) costs.push(SP.attrCost(i));
-    const text = JSON.stringify([ids, weapons, plain, full, costs, SP.ENEMIES, SP.BOSSES, SP.TERRAIN, SP.LEVELS, SP.ARMS, SP.ENEMY_SPEED, SP.ENEMY_SHOT_SPEED, SP.SMALL_DROP, SP.DROP_PTS, shipIds.map(function (id) { return SP.attrMax(id); }), SP.STREU, SP.AIM, SP.TRAITS.base.lader, SP.IMPACT, SP.DEALER, SP.ITEMS, SP.MOUNT, shipIds.map(function (id) { return [SP.SHIPS[id].mounts, SP.SHIPS[id].co || null]; })], function (k, v) { return typeof v === 'number' ? Math.round(v * 1e9) / 1e9 : v; });
+    /* Die Stufe einer Mission zählt nur mit, wenn sie von ihrem Platz abweicht (js/data/stufen.js) */
+    const text = JSON.stringify([ids, weapons, plain, full, costs, SP.ENEMIES, SP.BOSSES, SP.TERRAIN, SP.LEVELS, SP.ARMS, SP.ENEMY_SPEED, SP.ENEMY_SHOT_SPEED, SP.SMALL_DROP, SP.DROP_PTS, shipIds.map(function (id) { return SP.attrMax(id); }), SP.STREU, SP.AIM, SP.TRAITS.base.lader, SP.IMPACT, SP.DEALER, SP.ITEMS, SP.MOUNT, shipIds.map(function (id) { return [SP.SHIPS[id].mounts, SP.SHIPS[id].co || null]; })], function (k, v) { if (k === 'stufe' && SP.LEVELS[v - 1] === this) return undefined; return typeof v === 'number' ? Math.round(v * 1e9) / 1e9 : v; });
     SP.resetSave();
     let h = 0x811c9dc5;
     for (let i = 0; i < text.length; i++) {   // je Zeichen zwei Bytes (UTF-16), niederwertiges zuerst
@@ -473,8 +474,8 @@
       const r = { x: p.x - 60, v: v / D.S.st.speed }; SP.game.stop(); SP.ZIEHEN = alt; return r;
     };
     ok('W Finger: kleine Wege sind mit und ohne Grenze gleich schnell, weite höchstens SP.ZIEHEN-mal so schnell wie das Schiff', near(zug(50, 6, SP.ZIEHEN).x, zug(50, 6, 99).x) && zug(50, 20, SP.ZIEHEN).x > 45 && zug(350, 30, SP.ZIEHEN).v <= SP.ZIEHEN + 1e-9 && zug(350, 30, SP.ZIEHEN).v > SP.ZIEHEN * 0.9 && zug(350, 10, SP.ZIEHEN).x < zug(350, 10, 99).x);
-    { const alt = SP.SCHADEN_NORMAL, D = (SP.game.start(0), SP.game.dev()), nimmt = function (idx, was) { D.S.idx = idx; const e = D.spawnEnemy('panzer', 200, 200) || D.S.enemies[D.S.enemies.length - 1]; e.hp = e.maxhp = 1e4; if (was) e[was] = true; SP.game.sys.damage(e, 100); const r = 1e4 - e.hp; e.dead = true; return r; };
-      const vor = alt.every(function (x) { return x > 0; }) && alt.length === SP.LEVELS.length; SP.SCHADEN_NORMAL = [1, 1.5]; const n0 = nimmt(0), n1 = nimmt(1), b1 = nimmt(1, 'boss'), w1 = nimmt(1, 'guard'); D.S.idx = 0; SP.SCHADEN_NORMAL = alt; SP.game.stop();
+    { const alt = SP.SCHADEN_NORMAL, D = (SP.game.start(0), SP.game.dev()), nimmt = function (idx, was) { D.S.stufe = idx + 1; const e = D.spawnEnemy('panzer', 200, 200) || D.S.enemies[D.S.enemies.length - 1]; e.hp = e.maxhp = 1e4; if (was) e[was] = true; SP.game.sys.damage(e, 100); const r = 1e4 - e.hp; e.dead = true; return r; };
+      const vor = alt.every(function (x) { return x > 0; }) && alt.length === SP.STUFE_MAX; SP.SCHADEN_NORMAL = [1, 1.5]; const n0 = nimmt(0), n1 = nimmt(1), b1 = nimmt(1, 'boss'), w1 = nimmt(1, 'guard'); D.S.stufe = 1; SP.SCHADEN_NORMAL = alt; SP.game.stop();
       ok('W Schaden an normalen Gegnern: Faktor der Mission, nicht für Bosse und Wächter', vor && near(n0, 100) && near(n1, 150) && near(b1, 100) && near(w1, 100)); }
     const f0 = flight(0), f30 = flight(SP.ATTR_MAX * SP.ATTR_PTS);
     V.attrs.agile = 0;
@@ -781,16 +782,16 @@
     const G = SP.game, A = SP.ARMS, keepRng = SP.rng, bad = [];
     const range = function (idx) { s.ship = 'vanguard'; G.start(idx); const D = G.dev(), S = D.S; S.queue.length = 0; S.qi = 0; S.bossSpawned = true; S.terQ = []; S.weapons = []; S.wings = []; S.dropT = S.smallT = 1e9; return D; };
     const lvlOk = function (w, key, nr) { const p = SP.parseKey(key); return w && w.id === p.id && w.lvl >= 1 && w.lvl <= p.lvl && w.lvl < SP.WEAPON_MAX_LVL && SP.dropLevels(nr)[w.lvl - 1] > 0; };
-    const keys = [];   // [Mission, Typ, Schlüssel]
+    const keys = [];   // [Stufe ab 0, Typ, Schlüssel]
     A.carry.forEach(function (row, i) { Object.keys(row).forEach(function (t) { if (!SP.has(SP.ENEMIES, t)) bad.push(t); row[t].slice(1).forEach(function (k) { keys.push([i, t, k]); }); }); });
-    LV.forEach(function (l, i) { A.boss[l.boss].forEach(function (k) { keys.push([i, l.boss, k]); }); });
+    LV.forEach(function (l, i) { A.boss[l.boss].forEach(function (k) { keys.push([l.stufe - 1, l.boss, k]); }); });
     keys.forEach(function (q) { const p = SP.parseKey(q[2]); if (!p || !SP.gegnerTauglich(p.id)) { bad.push('Waffe ' + q[2]); return; } for (let i = 0; i < 40; i++) if (!lvlOk(SP.gegnerDrop(q[2], q[0] + 1), q[2], q[0] + 1)) { bad.push(q.join(' ')); break; } });
     const lv = [0, 0, 0, 0]; SP.rng = mulberry32(3); for (let i = 0; i < 2000; i++) lv[SP.gegnerDrop('laser:3', 4).lvl]++; SP.rng = keepRng;
     ok('J jede Gegnerwaffe ist eine Spielerwaffe; gefallen wird dieselbe Waffe in erlaubter Stufe, nie über der getragenen' + (bad.length ? ': ' + bad.slice(0, 6).join(', ') : ''), !bad.length && lv[1] > 500 && lv[2] > 700 && lv[3] > 100 && lv[3] < lv[1]);
     bad.length = 0;
     const keepM = Math.random; SP.rng = Math.random = mulberry32(17);   // fester Startwert: 40 Versuche je Träger müssen immer dasselbe ergeben
     keys.filter(function (q) { return SP.has(SP.ENEMIES, q[1]); }).forEach(function (q) {   // Träger fallen lassen: Quote größer 0 und nie eine fremde Waffe, auch wenn der große Drop fällig ist
-      const D = range(q[0]), S = D.S; let n = 0;
+      const D = range(LV.findIndex(function (l) { return l.stufe === q[0] + 1; })), S = D.S; let n = 0;
       for (let i = 0; i < 40; i++) { S.dropT = i % 2 ? 0 : 1e9; S.armT = -99; S.pickups.length = 0; G.sys.kill(G.sys.arm(D.spawnEnemy(q[1], 200, 200), q[2])); S.pickups.forEach(function (u) { if (u.type === 'weapon') { n++; if (!lvlOk(u.w, q[2], q[0] + 1)) bad.push(q.join(' ') + ' → ' + u.w.id); } }); }
       if (!n) bad.push(q.join(' ') + ' lässt nie etwas fallen'); G.stop();
     });
@@ -802,7 +803,7 @@
     ok('J jeder Waffenträger lässt nur seine Waffe fallen, jeder Boss immer seine' + (bad.length ? ': ' + bad.slice(0, 6).join(', ') : ''), !bad.length);
     bad.length = 0;
     keys.filter(function (q) { return q[1] === 'panzer' || q[1] === 'schuetze' || q[1] === 'bollwerk'; }).forEach(function (q) {   // Ankündigung: vor dem ersten Schuss lädt die Waffe sichtbar
-      const D = range(q[0]), S = D.S, e = G.sys.arm(D.spawnEnemy(q[1], 200, 120), q[2]); let tele = 0, shot = false;
+      const D = range(LV.findIndex(function (l) { return l.stufe === q[0] + 1; })), S = D.S, e = G.sys.arm(D.spawnEnemy(q[1], 200, 120), q[2]); let tele = 0, shot = false;
       for (let i = 0; i < 900 && !shot; i++) { S.p.inv = 1; e.hp = e.maxhp; e.y = Math.min(e.y, 200); if (e.arm.k > 0) tele += 1 / 60; D.update(1 / 60); shot = S.eb.length > 0 || S.ebeams.some(function (b) { return G.sys.beamHot(b); }) || S.efronts.some(function (f) { return f.on; }); }
       if (!shot || tele < 0.18) bad.push(q.join(' ') + ' ' + tele.toFixed(2)); G.stop();
     });
@@ -1108,7 +1109,7 @@ s.recipes = {}; s.offer = []; SP.recipeList().filter(function (id) { return !SP.
       if (top !== SP.dealerCap() || act.buyWeapon('gewehr').why !== 'stock' || !/^(stage|stock)$/.test(SP.quote({ raise: 'gewehr:' + top }).why)) D_ok = false;
       if (!done && worth > paid) D_sell = false;
     }
-    ok('P Höchststufe des Händlers ist auch mit Einzelkauf und eigenem Verschmelzen nicht zu umgehen', D_ok && D_top === SP.DEALER.cap[SP.LEVELS.length]);
+    ok('P Höchststufe des Händlers ist auch mit Einzelkauf und eigenem Verschmelzen nicht zu umgehen', D_ok && D_top === SP.DEALER.cap[SP.DEALER.cap.length - 1]);
     clear({ 'gewehr:6': 2 }); s.credits = 0; r = act.build({ raise: 'gewehr:6' });
     ok('P eigene Funde verschmelzen über die Höchststufe hinaus, kostenlos', r.ok && r.key === 'gewehr:7' && r.price === 0);
     s.completed = {}; s.bought = {}; s.inv = { 'blase:1': 1 }; s.credits = 1e6;

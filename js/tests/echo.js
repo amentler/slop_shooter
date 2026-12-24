@@ -81,7 +81,7 @@
     });
 
     /* ---------- Probe ---------- */
-    const pr = SP.PROBEN.filter(function (q) { return q.id === 'pr-echo'; })[0]; ok('E steht als Probe im Prüfstand, mit eigenem Schiff und Stärke zwischen Mission 9 und 10', !!pr && pr.eigen && pr.m === 8 && L0.hpMul > SP.LEVELS[8].hpMul && L0.hpMul < SP.LEVELS[9].hpMul);
+    const pr = SP.PROBEN.filter(function (q) { return q.id === 'pr-echo'; })[0]; ok('E steht als Probe im Prüfstand, mit eigenem Schiff und Stärke zwischen Mission 9 und 10', !!pr && pr.eigen && pr.m === 8 && L0.hpMul > SP.LEVELS[SP.missionIdx('treibjagd')].hpMul && L0.hpMul < SP.LEVELS[SP.missionIdx('herzwerk')].hpMul);
     SP.importSave(keep); SP.save.dev = true; const vor = SP.exportSave(); UI.actions.prStart('pr-echo'); S = G.S; if (S) G.dev().update(1 / 60); const richtig = !!S && !!S.echo && S.echo.et === 0; if (S) { sys.hud(); ok('E die Leiste nennt den Durchgang', /Pass 1 of 2/.test(document.getElementById('hud-echo').textContent)); G.stop(); }
     UI.show('menu'); ok('E die Probe startet und lässt den Spielstand unverändert', richtig && SP.exportSave() === vor);
     ok('E als Mission einhängbar: Prämie, Erstbonus, Welt und Boss liegen vor', L0.reward > 0 && L0.first > 0 && !!SP.WELTEN[L0.id] && !!SP.BOSSES[L0.boss]);

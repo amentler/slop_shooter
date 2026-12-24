@@ -20,7 +20,7 @@
     if (e.dead || e.zu) return;   // zu: Randgeschütz noch in der Wand
     if (e.def.treffer && !(d = e.def.treffer(e, d))) return;   // eigene Regel für Treffer (schleichflug.js, kern.js)
     if (e.block && !(d = sys.blockNimmt(e, d))) { if (S.ber) sys.mAbprall(); return; }   // Schild zu (Bollwerk, Matriarchin): nur Durchdringendes (schild.js)
-    if (!e.boss && !e.guard && !S.endlos && !S.test) d *= SP.SCHADEN_NORMAL[S.idx] || 1;   // nur normale Gegner
+    if (!e.boss && !e.guard && !S.endlos && !S.test) d *= SP.SCHADEN_NORMAL[S.stufe - 1] || 1;   // nur normale Gegner
     if (e.ward > S.t) d *= e.wardTake;   // vom Hüter geschützt
     if ((e.boss || e.guard) && e.def.zeit) {   // Panzerung gegen sehr hohen Schaden (SP.BOSS_PANZER)
       const Z = SP.BOSS_PANZER, r = e.maxhp / e.def.zeit; e.last = Math.max(0, (e.last || 0) - r * (S.t - (e.lastT || 0))); e.lastT = S.t;
@@ -58,7 +58,7 @@
     const q = SP.COINS.round, base = (e.brood ? Math.min(SP.COINS.brood, e.def.credits) : e.def.credits) * (e.elite ? SP.ARMS.elite.credits : 1);
     const c = S.test ? 0 : e.boss ? base : Math.max(q, Math.round(base * S.L.creditMul / q) * q);   // Boss: fester Betrag ohne Missionsfaktor; jeder andere Abschuss mindestens eine kleine Münze (im Testgelände nichts)
     const thin = !S.test && !e.boss && !e.elite && !e.brood && base < SP.COINS.thinMax && ++S.thin % SP.COINS.thin === 0;   // jeder thin-te kleine Abschuss: nur ein Kleinstbetrag
-    dropCoins(e.x, e.y, thin ? q : c, thin ? 1 : base, e.boss); if (!e.def.rand) S.kills++; if (S.ber) sys.mTot(e);
+    dropCoins(e.x, e.y, thin ? q : c, thin ? 1 : base, e.boss); if (!e.def.rand && !e.def.mech) S.kills++; if (S.ber) sys.mTot(e);
 
     const armed = sys.armLoot(e);   // Waffenträger: genau seine Waffe (js/game/enemy-weapons.js)
     if (e.loot) S.pickups.push({ type: e.loot.type, x: Math.max(20, Math.min(W - 20, e.x)), y: Math.max(20, e.y), t: 0 });   // Beute der Elster
@@ -87,7 +87,7 @@
     S.dropT = sys.dropTakt();
     if (!plain && (!S.gotW || SP.rng() < SP.WEAPON_DROP.chance)) { // Waffen-Drop; der erste große Drop eines Flugs ist immer eine Waffe
       S.gotW = true;
-      S.pickups.push({ type: 'weapon', w: SP.rollWeaponDrop(S.test ? 1 : S.endlos ? S.endlos.dropZeile : S.idx + 1), x: x, y: y, t: 0 });
+      S.pickups.push({ type: 'weapon', w: SP.rollWeaponDrop(S.test ? 1 : S.endlos ? S.endlos.dropZeile : S.stufe), x: x, y: y, t: 0 });
       return;
     }
     const k = pickKind(Object.keys(SP.PICKUPS).filter(function (k) { return k !== 'wing' || S.wings.length < SP.WING_MAX; }));
@@ -754,7 +754,7 @@
     S.pickups = S.pickups.filter(sys.alive);
   }
 
-  Object.assign(sys, { railTrail: railTrail, dot: dot, flushDmg: flushDmg, damage: damage, kill: kill, hurt: hurt, dropPickup: dropPickup, applyPickup: applyPickup, keepPickup: keepPickup,
+  Object.assign(sys, { railTrail: railTrail, dot: dot, flushDmg: flushDmg, damage: damage, kill: kill, hurt: hurt, dropPickup: dropPickup, dropSmall: dropSmall, applyPickup: applyPickup, keepPickup: keepPickup,
     refreshStats: refreshStats, shoot: shoot, strahl: updateBeam, fireAngle: fireAngle, useSkill: useSkill, updateBlasts: updateBlasts,
     updateDropTimer: updateDropTimer, updatePlayer: updatePlayer, updateShots: updateShots, updateDrops: updateDrops });
 })();

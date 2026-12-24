@@ -27,18 +27,23 @@
       }),
       waffen: ['gewehr_laser_lader:4:1:1', 'blase_flamme_lader:4:1:1', 'lader_stoss:4:1:1', 'kanone_lader:4:1:1', 'drohne_lader_blitz:4:1:1'], kuehler: 1, geraete: ['energie:3', 'energie:2', 'kapgen:2'], attr: 4, m: 2,
       karte: {
-        name: 'Five Shots', boss: 'leviathan', bossHp: 1.45, hpMul: 3.4, dmgMul: 4.2, bossDmg: 0.6, druck: null, terrain: [],
+        name: 'Five Shots', boss: 'leviathan', bossHp: 1.45, hpMul: 3.4, dmgMul: 4.2, bossDmg: 0.6, druck: { every: 6, art: ['flanke', 'jagd'] }, terrain: [],
         waves: [
-          /* Linien für den Donnerkeil */
-          [1, 'drone', 7, 0.3, 0.3], [4, 'drone', 7, 0.3, 0.7], [8, 'jaeger', 6, 0.36, 0.5],
-          /* dichte Haufen für den Sprengkopf */
-          [13, 'drone', 4, 0.2, 0.36], [13.1, 'drone', 4, 0.2, 0.46], [13.2, 'drone', 4, 0.2, 0.56], [18, 'schuetze', 3, 0.3, 's'], [19, 'jaeger', 4, 0.2, 0.6], [19.1, 'jaeger', 4, 0.2, 0.7],
+          /* Linien für den Donnerkeil: Jäger hintereinander, dann Panzer mit Schützen dahinter */
+          [1, 'jaeger', 6, 0.35, 0.3], [5, 'jaeger', 6, 0.35, 0.7], [10, 'panzer', 2, 0.9, 0.5], [11.5, 'schuetze', 3, 0.5, 0.5],
+          /* dichte Gruppen für den Sprengkopf */
+          [18, 'jaeger', 4, 0.15, 0.34], [18.1, 'jaeger', 4, 0.15, 0.46], [23, 'bollwerk', 2, 0.5, 'v'], [24, 'schuetze', 4, 0.3, 's'], [29, 'spalter', 4, 0.2, 0.62],
           /* Ansturm für die Schockwelle */
-          [25, 'kamikaze', 9, 0.16, 's'], [30, 'kamikaze', 9, 0.16, 'z'], [31, 'querlaeufer', 4, 0.5, 'v'],
+          [34, 'kamikaze', 9, 0.16, 's'], [38, 'stachel', 5, 0.35, 'r'], [42, 'querlaeufer', 6, 0.4, 'v'],
           /* alles gemischt */
-          [37, 'panzer', 2, 0.6, 'v'], [38, 'drone', 9, 0.24, 0.5], [44, 'spalter', 4, 0.5, 's'], [48, 'schuetze', 4, 0.4, 's'], [50, 'kamikaze', 8, 0.18, 'r'],
-          [56, 'panzer', 4, 0.9, 0.35], [58, 'jaeger', 6, 0.3, 0.72], [64, 'drone', 6, 0.18, 0.25], [64.1, 'drone', 6, 0.18, 0.35], [66, 'drone', 6, 0.18, 0.65], [66.1, 'drone', 6, 0.18, 0.75],
-          [71, 'schuetze', 5, 0.4, 's'], [73, 'kamikaze', 12, 0.15, 's'], [79, 'bollwerk', 2, 0.6, 'v'], [80, 'jaeger', 8, 0.28, 0.5], [87, 'panzer', 3, 0.5, 's'], [88, 'kamikaze', 10, 0.16, 'z']
+          [47, 'panzer', 3, 0.8, 0.35], [49, 'schuetze', 4, 0.4, 's'], [54, 'jaeger', 5, 0.15, 0.6], [54.1, 'jaeger', 5, 0.15, 0.72],
+          /* 60 bis 67 s: Luft für die Geschosswand (js/game/mech-wand.js) */
+          [67, 'schuetze', 5, 0.4, 's'], [70, 'kamikaze', 10, 0.15, 'z'], [75, 'bollwerk', 3, 0.5, 's'], [77, 'panzer', 3, 0.8, 0.65], [81, 'stachel', 6, 0.3, 'r'], [84, 'jaeger', 8, 0.2, 0.4], [88, 'spalter', 4, 0.3, 's']
+        ],
+        einfluege: [
+          [8, 'zange', 'jaeger', 6, 'b'], [14.5, 'heck', 'jaeger', 3, 'schiff'], [21, 'quer', 'jaeger', 6, 'l'], [26.5, 'heck', 'jaeger', 2, 'rand'], [31.5, 'schleife', 'jaeger', 6, 'r'], [36, 'heck', 'jaeger', 3, 'schiff'],
+          [44, 'aufstieg', 'jaeger', 6, 'b'], [51.5, 'heck', 'jaeger', 3, 'treppe'], [56, 'schwenk', 'schuetze', 3, 'l'],
+          [72.5, 'heck', 'jaeger', 4, 'schiff'], [79, 'quer', 'jaeger', 6, 'r'], [86, 'heck', 'jaeger', 3, 'treppe']
         ]
       }
     },

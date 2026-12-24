@@ -102,11 +102,18 @@
     FX.boom(b.x, b.y, '#e8fbff', 2, 26, { extra: 14 }); FX.ring(e.x, e.y, 90, '#ffffff', 0.45); SP.audio.play('schildBruch'); S.shake = Math.max(S.shake, 7); zeile(e, 'HIT', '#ffffff');
     sys.damage(e, e.maxhp * K.schaden, false);
   }
+  const achse = function (aw) { return W / 2 + Math.sin(aw * B.achse.tempo) * B.achse.weit; };
+  /* Die Achse wandert, während der Zapfen fällt. Er hängt deshalb so, dass das Schiff die Spiegelstelle die ganze Zeit erreicht, in der er am Bild vorbeikommt (B.zapfen.nah). */
+  function erreichbar(e, x) {
+    let lo = 40, hi = W - 40; const N = B.zapfen.nah, P = B.zapfen.platz;
+    for (let t = N[0]; t <= N[1]; t += 0.5) { const a = e.phase >= B.achse.ab ? achse((e.aw || 0) + t) : G.S.sb.ax; lo = Math.max(lo, 2 * a - W + P); hi = Math.min(hi, 2 * a - P); }
+    return cap(x, lo, hi);
+  }
   function zapfen(e, dt) {
     const S = G.S, K = B.zapfen;
     if (S.ter.some(function (b) { return b.kind === 'zapfen'; }) || (e.zt -= dt) > 0) return;
     e.zt = K.alle; e.zs = -e.zs;
-    S.ter.push({ kind: 'zapfen', frei: true, t: 0, r: K.r, x: cap(S.sb.ax + e.zs * (K.weg[0] + (K.weg[1] - K.weg[0]) * SP.rng()), 40, W - 40), y: -30 });
+    S.ter.push({ kind: 'zapfen', frei: true, t: 0, r: K.r, x: erreichbar(e, S.sb.ax + e.zs * (K.weg[0] + (K.weg[1] - K.weg[0]) * SP.rng())), y: -30 });
   }
 
   G.BOSS_AI.spiegelbild = function (e, dt) {
@@ -123,7 +130,7 @@
       if (e.phase === 2) { e.mehr = e.alle; e.mehr.forEach(function (m, i) { m.k = m.n = 0; m.t = 1.2 + 0.35 * i; }); schild(e); e.t3 = B.skill.erst; }
       else { zerspringen(e); return; }
     }
-    if (e.phase >= B.achse.ab) { e.aw = (e.aw || 0) + dt; s.ax = W / 2 + Math.sin(e.aw * B.achse.tempo) * B.achse.weit; }
+    if (e.phase >= B.achse.ab) { e.aw = (e.aw || 0) + dt; s.ax = achse(e.aw); }
     if (S.t < e.starr) { e.gvx = e.gvy = 0; return; }
     const tief = 1 - cap((p.y - 50) / (V.H - V.bot - 50), 0, 1), fest = p.dead || zielt(e);
     if (e.zx === undefined) { e.zx = e.x; e.zy = e.y; }

@@ -15,6 +15,8 @@
       const typen = [], dazu = function (t) { if (t && typen.indexOf(t) < 0) typen.push(t); };
       ((S.L && S.L.waves) || []).forEach(function (w) { const d = SP.ENEMIES[w[1]]; dazu(w[1]); if (d) [d.split, d.lay, d.bay].forEach(function (q) { dazu(q && q.type); }); }); ((S.L && S.L.einfluege) || []).forEach(function (q) { dazu(q[2]); });
       if (S.L) { dazu(S.L.guard && S.L.guard.type); dazu(S.L.boss && S.L.boss.type || S.L.boss); }
+      const bau = ((S.L && S.L.terrain) || []).filter(function (d, i, a) { return SP.MECH[d.kind] && a.findIndex(function (q) { return q.kind === d.kind; }) === i; });   // Bausteine: Teile und Ansage
+      bau.forEach(function (d) { dazu(SP.MECH[d.kind].typ); });
       const keys = []; typen.forEach(function (t) { if (typeof t === 'string') keys.push.apply(keys, teile(t)); });
       art.teile().forEach(function (k) { if (keys.indexOf(k) < 0) keys.push(k); });
       const teil = keys.map(bild); liste = [];
@@ -26,6 +28,7 @@
       liste = liste.concat(teil);
       if (S.banner) wort('700 ' + (S.banner.px || 24) + F, S.banner.txt);
       if (S.banner && S.banner.zwei) wort('700 19' + F, S.banner.zwei);
+      bau.forEach(function (d) { wort('700 24' + F, SP.TERRAIN.warn[d.kind]); });
       const n = S.L && S.L.boss && SP.BOSSES[S.L.boss.type || S.L.boss]; if (n && n.name) wort('700 24' + F, (n.name + 'WARNING').toUpperCase());
     },
     takt: function (ms) {

@@ -5,7 +5,7 @@
      beam(waffe)               Dauerton des Strahls; in jedem Schritt aufrufen, solange der Strahl feuert – verstummt von selbst
      flags(ueberhitzt, energieLeer, skillBereit)   jeden Schritt aufrufen; Klänge entstehen nur beim Wechsel
      music(stimmung)           'menu' | 'mission' | 'boss' | 'none' – wechselt im Takt (Spieler: js/audio/musik.js, Noten: js/audio/stuecke.js)
-     begin(nr)                 Missionsstart: Zustände zurücksetzen, Musik der Mission nr (0 …; sonst das erste Stück)
+     begin(nr)                 Missionsstart: Zustände zurücksetzen, Musik der Stufe nr (ab 0; sonst das erste Stück)
      action(S)                 jeden Schritt aufrufen: liest aus dem Missionszustand, wie heftig es ist (js/audio/lage.js); daraus folgt die
                                Stufe der Musik
      pause(an)                 Spiel pausiert: Musik und Dauerton anhalten (Menüklicks bleiben hörbar)
@@ -246,7 +246,7 @@
      des Missionsstücks (SP.runLive: js/model/run.js). */
   function playOf(i) { const p = SP.songs.play; return p[i % p.length]; }
   function pick() {
-    if (wantMood === 'menu') { const i = SP.runLive ? SP.runLive() : -1; return i < 0 ? [SP.songs.menu, true, 0] : [playOf(i).song, true, -1]; }
+    if (wantMood === 'menu') { const i = SP.runLive ? SP.runLive() : -1; return i < 0 ? [SP.songs.menu, true, 0] : [playOf(SP.stufe(i) - 1).song, true, -1]; }
     if (wantMood === 'boss') return [playOf(mission).boss || SP.songs.boss, false, LAGE.level];
     return wantMood === 'mission' ? [playOf(mission).song, false, LAGE.level, playOf(mission).boss] : [null, false, 0];
   }
