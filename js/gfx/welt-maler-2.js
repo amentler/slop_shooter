@@ -72,53 +72,39 @@
   };
 
   /* ---------- Welt 5: Im Leib ----------
-     Man fliegt durch das Innere des Trägers: weiche Wände links und rechts, die atmen, davor Adern und Eikammern. Am Anfang noch
-     Metall, das überwuchert ist; beim Boss laufen alle Adern auf den Kern zu, und die Kammern pulsieren gemeinsam. */
-  function ufer(v, p) { return 0.19 + 0.045 * Math.sin(v * TAU + p) + 0.03 * Math.sin(v * TAU * 3 + p * 2) + 0.05 * (wolke(0.17 + p * 0.1, v) - 0.5); }   // Breite der Wand (Anteil am Bild)
-  const KAMMERN = (function () {   // Nester aus einer großen und mehreren kleinen Kammern, links und rechts versetzt
+     Tiefes Blaugrün, still und weich, wie unter Wasser. Dass es das Innere eines Wesens ist, ahnt man nur: matte Hautfalten, Adern
+     und Kammern schimmern an den Rändern durch und atmen. Die Mitte bleibt dunkel. Beim Boss ziehen feine Adern zum Kern. */
+  const KAMMERN = (function () {   // je Seite wenige, sehr verschieden große Kammern
     const r = zufall(88), l = [];
-    for (let i = 0; i < 6; i++) { const s = i % 2, y = (i + 0.4 * r()) / 6, x = 0.13 + 0.05 * r(); for (let q = 0; q < 5; q++) { const g = q ? 0.018 + 0.02 * r() : 0.055 + 0.02 * r(), X = q ? x + (r() - 0.6) * 0.13 : x; l.push({ x: s ? 1 - X : X, y: q ? y + (q % 2 ? 1 : -1) * (0.05 + 0.04 * r()) : y, a: g, w: (r() - 0.5) * 1.4, k: r() }); } }
+    for (let i = 0; i < 9; i++) { const s = i % 2, x = 0.05 + 0.12 * r(); l.push({ x: s ? 1 - x : x, y: (i + 0.6 * r()) / 9, a: 0.03 + 0.06 * r() * r(), w: (r() - 0.5) * 1.4, k: 0.4 + 0.6 * r() }); }
     return l;
   })();
   M.traeger = {
     bilder: {
-      himmel: { w: 256, h: 256, malen: jePunkt(function (u, v, o) {   // Tiefe: quellendes Gewebe, von hinten durchleuchtet
-        schwade(u, v, 0.63); const k = Q[0], h = Q[1]; misch(o, [2, 22, 10], [40, 150, 54], k * (0.2 + 0.8 * h)); mal(o, 0.5 + 0.8 * h); dazu(o, [96, 220, 90], 0.6 * Q[2] * (0.15 + 0.95 * h));
+      himmel: { w: 256, h: 512, malen: jePunkt(function (u, v, o) {   // weiche Schwaden ohne harte Ränder
+        const V = v * 2, x = u + 0.3 * (wolke(u + 0.11, V + 0.3) - 0.5), y = V + 0.3 * (wolke(u + 0.44, V + 0.62) - 0.5), a = wolke(x + 0.63, y + 0.2), li = 0.5 + 5 * (a - wolke(x + 0.6, y + 0.165)), k = st(0.3, 0.85, a);
+        misch(o, [3, 20, 28], [26, 98, 96], k * (0.45 + 0.55 * Math.max(0, Math.min(1, li)))); dazu(o, [26, 66, 40], 0.7 * st(0.55, 0.85, wolke(u + 0.2, V + 0.75)) * k);
       }) },
-      metall: { w: 256, h: 256, malen: jePunkt(function (u, v, o) {   // Schott: Platten, zum Teil überwachsen
-        const X = u * 4, Y = v * 6 + (Math.floor(X) % 2) * 0.5, f = Math.min(X % 1, 1 - X % 1) * 1.5, g = Math.min(Y % 1, 1 - Y % 1), z = zufall(Math.floor(X) * 7 + (Math.floor(Y) % 6) * 31 + 3)(), n = wolke(u, v), w = st(0.42, 0.62, n);
-        misch(o, [20, 48, 42], [74, 126, 108], 0.3 + 0.5 * z); mal(o, (0.35 + 0.65 * st(0.02, 0.07, Math.min(f, g))) * (0.8 + 0.5 * st(0.12, 0.05, g))); misch(o, o.slice(), [30, 110, 44], w); o[3] = st(0.75, 0.5, n);
-      }) },
-      wand: { w: 512, h: 512, malen: jePunkt(function (u, v, o) {   // beide Wände; Mitte frei, Rand weich, Falten und Adern
-        const s = u < 0.5 ? u : 1 - u, p = u < 0.5 ? 0.4 : 2.9, d = ufer(v, p) - s, n = wolke(u * 2, v), w0 = v * 12 + d * 7 + 1.6 * (n - 0.5) + p, falte = Math.sin(w0 * TAU / 2), f2 = Math.sin((w0 - 0.14) * TAU / 2), ader = st(0.045, 0.008, Math.abs(wolke(u * 3 + 0.3, v * 2 + 0.6) - 0.5));
-        const t = st(0, 0.17, d), li = 0.12 + 0.62 * Math.sqrt(Math.abs(falte)) + 0.7 * (Math.abs(f2) - Math.abs(falte)) + 0.5 * (wolke(u * 4, v * 4) - 0.5);
-        misch(o, [8, 52, 16], [84, 196, 62], Math.max(0, Math.min(1, li))); dazu(o, [16, 44, 10], 0.6 * n); mal(o, (1.15 - 0.6 * t) * (0.25 + 0.85 * st(0.1, 0.75, li))); dazu(o, [100, 210, 60], 0.6 * ader * (0.3 + 0.7 * st(0.2, 0, d)));
-        o[3] = st(-0.012, 0.05, d + 0.02 * (n - 0.5));
-      }) },
-      eier: { w: 512, h: 512, grob: jePunkt(function (u, v, o) { o[0] = 90; o[1] = 200; o[2] = 60; o[3] = 0.4 * st(0.12, 0.02, Math.min(u, 1 - u)); }), malen: jePunkt(function (u, v, o) {   // Kammern: durchscheinende Blasen mit dunklem Keim, ohne harte Kante
-        o[0] = 70; o[1] = 180; o[2] = 60; o[3] = 0;
+      haut: { w: 512, h: 512, malen: jePunkt(function (u, v, o) {   // beide Ränder: Falten, Adern und Kammern, nach innen lange auslaufend
+        const s = u < 0.5 ? u : 1 - u, p = u < 0.5 ? 0.4 : 2.9, n = wolke(u * 2, v) - 0.5, tief = 0.25 + 0.05 * Math.sin(v * TAU + p) + 0.16 * n, d = st(tief, tief - 0.24, s);
+        const f = 0.5 + 0.5 * Math.sin((v * 7 + s * 9 + 2.6 * n + p) * TAU / 2 * 2), ader = st(0.05, 0.005, Math.abs(wolke(u * 2 + 0.3, v * 2 + 0.6) - 0.5)); misch(o, [6, 36, 42], [34, 104, 88], 0.25 + 0.45 * f + 0.6 * n); dazu(o, [36, 84, 58], 0.55 * ader);
         for (const e of KAMMERN) {
-          let dy = v - e.y; dy -= Math.round(dy); const dx = u - e.x; if (Math.abs(dx) > 0.12 || Math.abs(dy) > 0.12) continue;
-          const c = Math.cos(e.w), s = Math.sin(e.w), X = (dx * c + dy * s) / e.a, Y = (-dx * s + dy * c) / (e.a * 1.35), d = Math.sqrt(X * X + Y * Y); if (d > 1.15) continue;
-          const D = st(1.12, 0.72, d), keim = st(0.5, 0.22, Math.sqrt((X - 0.12) * (X - 0.12) + (Y - 0.15) * (Y - 0.15) * 0.6)), gl = st(0.42, 0.1, Math.sqrt((X + 0.4) * (X + 0.4) + (Y + 0.45) * (Y + 0.45)));
-          if (D > o[3]) { misch(o, [16, 74, 30], [140, 244, 130], st(1, 0.45, d) * (0.6 + 0.4 * e.k)); mal(o, 1 - 0.78 * keim); dazu(o, [60, 80, 60], gl); o[3] = D; }
+          let dy = v - e.y; dy -= Math.round(dy); const dx = u - e.x, c = Math.cos(e.w), q = Math.sin(e.w), X = (dx * c + dy * q) / e.a, Y = (-dx * q + dy * c) / (e.a * 1.4), t = Math.sqrt(X * X + Y * Y) + 0.5 * n; if (t > 1.5) continue;
+          dazu(o, [40, 92, 62], e.k * st(1.4, 0.55, t)); mal(o, 1 - 0.55 * st(0.75, 0.1, Math.sqrt((X - 0.15) * (X - 0.15) + (Y - 0.2) * (Y - 0.2))));
         }
+        o[3] = 0.9 * d;
       }) },
-      adern: { w: 512, h: 256, malen: jePunkt(function (u, v, o) {   // rundum u, nach außen v: Stränge, die zum Kern laufen und sich verzweigen
-        const n = wolke(u * 2, v) - 0.5, n2 = wolke(u * 4, v * 2 + 0.3) - 0.5, f = Math.abs(Math.sin((u * 9 + n * 1.7) * TAU / 2)), g = Math.abs(Math.sin((u * 21 + n2 * 2.4 + n * 2) * TAU / 2)), a = st(0.36, 0.03, f), b = st(0.3, 0.05, g) * 0.55;
-        misch(o, [6, 44, 16], [90, 214, 80], Math.max(a * a, b * 0.8)); dazu(o, [20, 60, 20], wolke(u * 3, v * 3)); o[3] = 0.35 + 0.65 * Math.max(a, b);
+      adern: { w: 512, h: 256, malen: jePunkt(function (u, v, o) {   // rundum u, nach außen v: feine Stränge zum Kern
+        const n = wolke(u * 2, v) - 0.5, n2 = wolke(u * 4, v * 2 + 0.3) - 0.5, f = Math.abs(Math.sin((u * 7 + n * 1.9) * TAU / 2)), g = Math.abs(Math.sin((u * 17 + n2 * 2.4 + n * 2) * TAU / 2)), a = st(0.3, 0.0, f), k = st(0.26, 0.0, g) * 0.5, m = Math.max(a * a, k * k);
+        misch(o, [12, 60, 58], [70, 150, 108], m); o[3] = 0.75 * m * (0.5 + wolke(u * 3, v * 3));
       }) }
     },
     szene: function (z, b) {
-      const n = z.boss, k = z.weg, frei = 1 - 0.85 * z.gang, atem = Math.sin(z.t * 0.85), puls = Math.pow(0.5 + 0.5 * Math.sin(z.t * 2.1), 3), bu = z.w.buehne;
-      const b1 = 470 + 14 * atem - 26 * k - 12 * z.puls, b2 = 640 + 26 * atem - 60 * k;
-      b.kachel('himmel', 620, 620, -z.px * 6, z.t * 14, { echo: 1.4, hell: 0.95 - 0.35 * n, schwung: [0.02, 0.02, 0.012, z.t * 0.25] });
-      if (k < 0.5 && !n) b.kachel('metall', 330, 330, -z.px * 7 + 40, z.t * 16, { alpha: 0.85 * st(0.5, 0.2, k), hell: 0.8, echo: 1.2 });
-      const kern = Math.max(n, 0.75 * st(0.62, 0.95, k));
-      if (kern > 0.01) b.ring('adern', bu[0] - z.px * 8, bu[1] - z.py * 8, 720, 720, 0, { alpha: kern, innen: 0.06, hof: 0.16, mal: 1, log: 1, tiefe: 0.5, weit: z.t * 0.035, lauf: 0.01 * Math.sin(z.t * 0.3), hell: 0.75 + 0.5 * puls * n, echo: 1.2 });
-      b.kachel('wand', b1, 620, 200 - b1 / 2 - z.px * 12, z.t * 18 + 200, { alpha: 0.92 * frei, hell: 0.8, echo: 1.3 });
-      if (k > 0.2 || n) b.kachel('eier', b1 + 14, 700, 200 - (b1 + 14) / 2 - z.px * 14, z.t * 21, { alpha: st(0.2, 0.45, k) * (1 - 0.25 * n) * frei, hell: 0.9 + (n > 0 ? 0.7 * puls * n : 0.12 * atem) + 0.5 * z.puls, echo: 1, buehne: 0.5 });
-      if (!z.sparsam) b.kachel('wand', b2, 900, 200 - b2 / 2 - z.px * 26, z.t * 38, { alpha: 0.95 * frei, hell: 0.4, echo: 1.2, schwung: [0.006, 0, 0.012, z.t * 0.5] });
+      const n = z.boss, k = z.weg, frei = 1 - 0.85 * z.gang, atem = Math.sin(z.t * 0.7), puls = Math.pow(0.5 + 0.5 * Math.sin(z.t * 1.7), 3), bu = z.w.buehne, b1 = 500 - 70 * k + 9 * atem - 12 * z.puls, b2 = 690 - 110 * k + 16 * atem;
+      b.kachel('himmel', 820, 1640, -z.px * 6, z.t * 13, { echo: 1.3, hell: 0.95 - 0.35 * n, schwung: [0.014, 0.014, 0.01, z.t * 0.22] });
+      if (n > 0.01) b.ring('adern', bu[0] - z.px * 8, bu[1] - z.py * 8, 720, 720, 0, { alpha: 0.6 * n, innen: 0.07, hof: 0.2, mal: 1, log: 1, tiefe: 0.5, weit: z.t * 0.03, lauf: 0.01 * Math.sin(z.t * 0.3), hell: 0.7 + 0.25 * puls, echo: 1.1 });
+      b.kachel('haut', b1, 760, 200 - b1 / 2 - z.px * 13, z.t * 20 + 200, { alpha: (0.62 + 0.3 * k) * frei, hell: 0.95 + 0.06 * atem + 0.3 * puls * n + 0.3 * z.puls, echo: 1.2, buehne: 0.6 });
+      if (!z.sparsam) b.kachel('haut', b2, 1100, 200 - b2 / 2 - z.px * 28, z.t * 40, { alpha: 0.75 * frei, hell: 0.45, echo: 1.1, schwung: [0.006, 0, 0.01, z.t * 0.4] });
     }
   };
 
