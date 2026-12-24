@@ -112,8 +112,9 @@
     const place = selSlot < 0 ? '' : selSlot === SP.CO_SLOT ? 'Kanzel (Co-Pilot) · zielt rundum' : 'Fassung ' + D.label(selSlot) + ' · ' + D.mountText(mount).join(' · ');
     if (sel && 'gfk'.indexOf(sel.charAt(0)) >= 0) return UI.gear.detail(sel, open);
     if (sel === 'x|stats') {
-      const ws = SP.shipLoadout(st), hz = SP.heatInfo(ws, st), hot = hz.secs !== Infinity;
-      return open(ship.color) + '<h3>' + ship.name + '</h3>' + gauges(st, ws, true) + hitzeZeile(hz) + '<p class="' + (hot ? 'warn' : 'ok') + '">' + (hot ? 'Alle Waffen zusammen überhitzen. Kühler einbauen, die Feuerrate senken oder im Flug eine abschalten.' : 'Alle Waffen können dauernd feuern.') + '</p>' +
+      const ws = SP.shipLoadout(st), l = lage(st, ws), hot = l.heat !== Infinity, e = SP.energieBilanz(st, ws);
+      return open(ship.color, ' werte') + '<h3>' + ship.name + '</h3>' + warnZeile(l) + gauges(st, ws) + '<p class="' + (hot ? 'warn' : 'ok') + '">' + (hot ? 'Zu heiß für Dauerfeuer. Kühler einbauen oder die Feuerrate senken.' : 'Alle Waffen können dauernd feuern.') + '</p>' + verbrauch(e) +
+        '<p class="' + (e.leerNach === Infinity ? 'ok">Der Strom reicht, auch wenn alles zugleich voll läuft.' : 'warn">Läuft alles zugleich voll, ist der Speicher in ' + sek(e.leerNach) + ' leer. Im normalen Flug passiert das selten.') + '</p>' +
         '<div class="d-only"><p class="dim">' + heatText(ws, st) + '</p><p class="dim">' + energyText(st, ws) + '</p></div>' + Q.foot(false) + '</div>';
     }
     if (sel && sel.charAt(0) === 'u') {
@@ -139,12 +140,13 @@
       acts += free < 1 ? btn('sellW', k, 'Verkaufen: erst ausbauen', '', true) : btn('sellW', k, 'Verkaufen ' + cr(SP.sellValue(k)));
       const upNode = function (u) {
         const x = SP.WUP[u], q = SP.quote({ up: u, key: k, slot: selSlot }), vor = q.key && p[u] < SP.WUP_MAX ? H.fuell(q.key, sitz) : null;
-        const heiss = u === 'rate' && vor && warnNach(st, k, q.key, sitz);
-        return H.node({ ecke: heiss ? marke('heat', SP.heatStufe(heiss.secs), sek(heiss.secs), ' ecke') : '', act: 'upAdd', arg: u + '|' + k, tint: x.color, icon: '<canvas class="uicon" data-u="' + u + '" width="96" height="96"></canvas>', name: x.short, fill: p[u] / SP.WUP_MAX, q: q, ist: ist, vor: vor, zeigt: u === 'rate' && vor && vor.tempo > ist.tempo ? 'tempo' : 'wucht', say: x.name + ', ' + p[u] + ' von ' + SP.WUP_MAX + ' eingebaut' + (heiss ? '. Vorsicht: Das Schiff überhitzt dann in ' + sek(heiss.secs) : '') });
+        const dann = { slot: vor ? sitz : -1, k: q.key };
+        return H.node({ ecke: H.folgeEcke(dann), act: 'upAdd', arg: u + '|' + k, tint: x.color, icon: '<canvas class="uicon" data-u="' + u + '" width="96" height="96"></canvas>', name: x.short, fill: p[u] / SP.WUP_MAX, q: q, ist: ist, vor: vor, zeigt: u === 'rate' && vor && vor.tempo > ist.tempo ? 'tempo' : 'wucht', say: x.name + ', ' + p[u] + ' von ' + SP.WUP_MAX + ' eingebaut' + H.folgeSatz(dann) });
       };
       return open(d.color, ' waffe') + '<div class="w-top">' + H.peek(k) + '<div class="grow"><h3>' + d.name + (p.lvl > 1 ? ' <span class="lv">Stufe ' + p.lvl + '</span>' : '') + (n > 1 ? ' <span class="cnt">×' + n + '</span>' : '') + '</h3>' + H.bars(k, sitz) + '</div></div>' +
         UI.fit.undoRow(selSlot) +
-        '<div class="nodes">' + H.node({ act: 'raiseW', arg: k, tint: 'var(--c-ok)', icon: '▲', name: p.lvl < SP.WEAPON_MAX_LVL ? 'Stufe ' + (p.lvl + 1) : 'Stufe', fill: p.lvl / SP.WEAPON_MAX_LVL, q: qr, ist: ist, vor: qr.key ? H.fuell(qr.key, sitz) : null, zeigt: 'wucht' }) + upNode('rate') + upNode('crit') + UI.gear.wcoolNode(sitz, k) + '</div>' +
+        '<div class="nodes">' + H.node({ ecke: H.folgeEcke({ slot: qr.key ? sitz : -1, k: qr.key }), act: 'raiseW', arg: k, tint: 'var(--c-ok)', icon: '▲', name: p.lvl < SP.WEAPON_MAX_LVL ? 'Stufe ' + (p.lvl + 1) : 'Stufe', fill: p.lvl / SP.WEAPON_MAX_LVL, q: qr, ist: ist, vor: qr.key ? H.fuell(qr.key, sitz) : null, zeigt: 'wucht' }) + upNode('rate') + upNode('crit') + UI.gear.wcoolNode(sitz, k) + '</div>' +
+        (selSlot < 0 && free > 0 ? H.folgeZeile({ slot: SP.fitDefault(k), k: k }) : '') +
         '<div class="btns top' + (p.rate ? ' mit-dr' : '') + '">' + drossel(k, p) + (selSlot < 0 && free > 0 ? btn('equipW', k, 'Einbauen', 'pri') : '') + btn('combine', k, 'Kombinieren', selSlot < 0 && free > 0 ? '' : 'pri') + '</div>' +
         (selSlot < 0 && SP.spareCount(k) < free ? '<p class="dim small">Auch eingebaut in ' + esc(SP.otherShips(k).join(', ')) + '.</p>' : '') +
         '<div class="d-only">' + H.traitList(k) + '<p>' + d.desc + '</p>' + (place || r || UI.bench.dealerText(qr.why) ? '<p class="dim">' + [place ? '<b class="where">' + place + '</b>' : '', UI.bench.dealerText(qr.why), r ? 'Zerlegen ergibt: ' + SP.MODULES[r[0]].name + ' + ' + SP.MODULES[r[1]].name : ''].filter(Boolean).join('<br>') + '</p>' : '') + '</div>' +
@@ -166,12 +168,32 @@
      (UI.zeichen: heat, energy), stufe 0…2; Stufe 0 zeigt nichts. Mehrere Marken stehen nebeneinander. */
   function marke(id, stufe, text, cls) { return stufe ? '<span class="hz ' + id + (stufe > 1 ? ' rot' : '') + (cls || '') + '">' + UI.zeichen.svg(id) + '<i>' + (stufe > 1 ? '!!' : '!') + '</i>' + text + '</span>' : ''; }
   function sek(s) { return Math.max(1, Math.round(s)) + ' s'; }
-  function hitzeZeile(h) { return '<span class="hzn">' + marke('heat', SP.heatStufe(h.secs), 'Überhitzt in ' + sek(h.secs)) + '</span>'; }
-  /* Hitze der Bewaffnung, wenn in der Fassung sitz statt k die Waffe nk säße – nur wenn sich die Warnstufe dadurch verschlechtert */
-  function warnNach(st, k, nk, sitz) {
-    if (!(sitz >= 0) || slotKey(sitz) !== k) return null;
-    const co = sitz === SP.CO_SLOT, id = SP.save.ship, h = SP.heatInfo(SP.loadout(SP.activeSlots().map(function (x, i) { return i === sitz ? nk : x; }), st, co ? nk : SP.coSlot(), SP.wcoolOf(id), id), st);
-    return SP.heatStufe(h.secs) > SP.heatStufe(SP.heatInfo(SP.shipLoadout(st), st).secs) ? h : null;
+  /* Sekunden, bis das Schiff überhitzt (heat) bzw. sein Speicher im Maximalbetrieb leer ist (energy); Infinity = nie.
+     Beide Marken teilen sich die Stufen von SP.heatStufe: gelb über 20 s, rot bis 20 s. */
+  function lage(st, ws) { return { heat: SP.heatInfo(ws, st).secs, energy: SP.energieBilanz(st, ws).leerNach }; }
+  function warnZeile(l) {
+    const h = SP.heatStufe(l.heat), e = SP.heatStufe(l.energy), zwei = h && e;   // am Handy passen beide nur kurz nebeneinander
+    return '<span class="hzn">' + marke('heat', h, (zwei ? 'Heiß ' : 'Überhitzt in ') + sek(l.heat)) + marke('energy', e, (zwei ? 'Leer ' : 'Energie leer in ') + sek(l.energy)) + '</span>';
+  }
+  /* Was sich an den Warnstufen verschlechtert, wenn etwas anderes in einer Fassung steckte: o = { slot, k } für eine Waffe,
+     { kind, slot, k } für ein Gerät. Gerechnet wird am Spielstand, der danach wieder ist wie zuvor. Liefert [{ id, secs }]. */
+  function folge(o) {
+    if (!(o.slot >= 0)) return [];
+    const s = SP.save, l = o.kind ? s.ships[s.ship].fit[o.kind] : s.slots, was = l[o.slot], jetzt = function () { const st = SP.shipStats(s.ship); return lage(st, SP.shipLoadout(st)); }, a = jetzt();
+    let b; l[o.slot] = o.k; try { b = jetzt(); } finally { l[o.slot] = was; }
+    return ['heat', 'energy'].filter(function (id) { return SP.heatStufe(b[id]) > SP.heatStufe(a[id]); }).map(function (id) { return { id: id, secs: b[id] }; });
+  }
+  const FOLGE = { heat: 'Dann heiß in ', energy: 'Dann leer in ' }, SATZ = { heat: 'Überhitzt dann in ', energy: 'Energie dann leer in ' };
+  /* als Marken an der Ecke eines Ausbauknopfs, als Zeile unter einer Vorschau und als Satz zum Vorlesen */
+  H.folgeEcke = function (o) { const l = folge(o); return l.length ? '<span class="ecken">' + l.map(function (x) { return marke(x.id, SP.heatStufe(x.secs), sek(x.secs)); }).join('') + '</span>' : ''; };
+  H.folgeZeile = function (o) { const l = folge(o); return l.length ? '<span class="hzn folge">' + l.map(function (x) { return marke(x.id, SP.heatStufe(x.secs), FOLGE[x.id] + sek(x.secs)); }).join('') + '</span>' : ''; };
+  H.folgeSatz = function (o) { return folge(o).map(function (x) { return '. Vorsicht: ' + SATZ[x.id] + sek(x.secs); }).join(''); };
+  /* Strom je Komponente im Maximalbetrieb als kurze Balken, der größte Verbraucher zuerst; alle Balken im selben Maßstab wie die Erzeugung */
+  const TEILE = { antrieb: 'Antrieb', schild: 'Schild', kuehlung: 'Kühlung', magnet: 'Magnet', reparatur: 'Reparatur', copilot: 'Co-Pilot', waffen: 'Waffen' };
+  function verbrauch(e) {
+    const top = Math.max(e.ertrag, e.hoechst), zeile = function (name, v, cls) { return H.bar(name, v / top, cls); };
+    return '<div class="strom">' + zeile('Generator', e.ertrag, 'gen') + zeile('Verbrauch', e.hoechst, 'summe' + (e.leerNach === Infinity ? '' : ' zuviel')) + '</div><div class="strom teile">' +
+      Object.keys(TEILE).filter(function (k) { return e.teile[k] > 0; }).sort(function (a, b) { return e.teile[b] - e.teile[a]; }).map(function (k) { return zeile(TEILE[k], e.teile[k], 'teil'); }).join('') + '</div>';
   }
   /* Schmales Blatt, solange die zweite Zutat gewählt wird: Lager und Schiff bleiben frei. */
   function combHtml() {
@@ -192,8 +214,8 @@
   }
   /* Zeile über dem Schiff: Anzeigen (antippen erklärt sie) und der Weg in den Schießstand */
   function statsHtml(st, ws) {
-    const h = SP.heatInfo(ws, st), eOk = SP.energieBilanz(st, ws).leerNach === Infinity;
-    return '<div class="dock-top"><button class="dock-stats' + (sel === 'x|stats' ? ' sel' : '') + '" data-act="selX" data-arg="stats" aria-label="Schiffswerte: ' + (h.secs === Infinity ? 'Dauerfeuer möglich' : 'überhitzt nach ' + num(h.secs) + ' Sekunden') + ', Energie ' + (eOk ? 'reicht' : 'zu knapp') + '">' + gauges(st, ws) + hitzeZeile(h) + '</button>' +
+    const l = lage(st, ws);
+    return '<div class="dock-top"><button class="dock-stats' + (sel === 'x|stats' ? ' sel' : '') + '" data-act="selX" data-arg="stats" aria-label="Schiffswerte: ' + (l.heat === Infinity ? 'Dauerfeuer möglich' : 'überhitzt nach ' + num(l.heat) + ' Sekunden') + ', Energie ' + (l.energy === Infinity ? 'reicht' : 'im Maximalbetrieb leer nach ' + num(l.energy) + ' Sekunden') + '">' + gauges(st, ws) + warnZeile(l) + '</button>' +
       '<button class="btn dock-test" data-act="rangeOpen">Schießstand</button></div>';
   }
   UI.views.werkstatt = function () {

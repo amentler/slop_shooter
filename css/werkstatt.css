@@ -80,7 +80,14 @@
 .dock-top .dock-stats > .hzn, .detail > .hzn { display: flex; flex-wrap: wrap; gap: 4px 6px; padding: 0; border: 0; } .dock-top .dock-stats > .hzn:not(:empty) { margin-top: 4px; } .detail > .hzn { margin-top: 10px; }
 .hz { --hc: #ffd34d; display: inline-flex; align-items: center; gap: 4px; padding: 1px 7px 1px 5px; font-size: 12px; font-weight: 700; line-height: 14px; letter-spacing: 0; white-space: nowrap; color: var(--hc); border: 1px solid var(--hc); border-radius: 9px; background: rgba(var(--c-bg-rgb),.85); }
 .hz.rot { --hc: #ff4438; color: #fff; background: #b3211a; } .hz i { font-style: normal; } .hz .zei { width: 11px; height: 11px; fill: currentColor; }
-.node { position: relative; } .hz.ecke { position: absolute; top: -7px; right: -3px; z-index: 2; gap: 2px; padding: 0 5px 0 3px; font-size: 11px; }
+.node { position: relative; } .ecken { position: absolute; top: -7px; right: -3px; z-index: 2; display: grid; justify-items: end; gap: 2px; pointer-events: none; } .ecken .hz { gap: 2px; padding: 0 5px 0 3px; font-size: 11px; }
+.hzn.folge { display: flex; flex-wrap: wrap; gap: 4px 6px; margin: 6px 0 2px; } .arrs > .hzn.folge { flex-basis: 100%; margin: 2px 0 0; }
+.dock-top .dock-stats > .hzn { flex-wrap: nowrap; }
+/* Verbrauch je Komponente im Blatt der Schiffswerte */
+.strom { display: grid; gap: 5px 14px; margin-top: 8px; } .strom.teile { grid-template-columns: 1fr 1fr; } .strom .wb-r { grid-template-columns: 62px 1fr; padding: 0; border: 0; } .strom .wb-b { height: 6px; }
+.dock.narrow .detail.werte { max-height: calc(100% - 22px); } .werte .wb-r small { white-space: nowrap; } .werte > .hzn { margin-bottom: 8px; } .werte p { margin: 6px 0; }
+@media (max-height: 740px) { .dock.narrow:has(.detail.werte) .dock-bay { flex-basis: 178px; } .dock.narrow .werte > .hzn, .dock.narrow .werte > .wbars { display: none; } }
+.strom .gen { --bc: var(--c-ok); } .strom .summe { --bc: var(--c-energy); } .strom .teil { --bc: var(--c-energy); } .strom .summe.zuviel { --bc: #ff4438; }
 /* Regler der Feuerrate neben „Kombinieren“ */
 .drossel { flex: 1 0 146px; display: flex; align-items: stretch; min-height: 44px; border: 1px solid rgba(255,214,77,.45); border-radius: 8px; background: rgba(var(--c-card-rgb),.6); }
 .btns.top.mit-dr { flex-wrap: wrap; } .btns.top.mit-dr:has(.btn + .btn) .drossel { flex-basis: 100%; }

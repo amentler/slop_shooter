@@ -1,0 +1,50 @@
+/* Selbsttest „Strom" (?selftest=1): Energiemarke neben der Hitze, Vorwarnung an Geräten und Waffen, Verbrauch je Komponente.
+   Die Schiffe sind die Prüffälle aus tools/balance/bal.js (Ausrüstung des Auftraggebers). t = { ok, near, tap }. */
+(function () {
+  'use strict';
+  const SP = window.SP;
+  (SP.selftests = SP.selftests || []).push(function (t) {
+    const ok = t.ok, tap = t.tap, UI = SP.ui, H = UI.h, keep = SP.exportSave(), q = function (x) { return document.querySelector(x); };
+    const setz = function (id, fit, wk, attrs, waffen) {
+      SP.resetSave(); const s = SP.save; if (!s.ships[id]) SP.newShip(id); s.ship = id; s.credits = 1e7;
+      SP.ATTRS.forEach(function (a) { s.ships[id].attrs[a.id] = (attrs[a.id] === undefined ? SP.attrMax(id, a.id) : attrs[a.id]) * SP.ATTR_PTS; });
+      Object.keys(fit).forEach(function (k) { const e = {}, v = fit[k]; e[k] = Array.isArray(v) ? v[0] : SP.SHIPS[id][SP.EQ_SLOT[k]]; SP.devFit(id, e, Array.isArray(v) ? v[1] : v); });
+      SP.devFit(id, {}, 1, wk); s.inv = {}; s.slots = s.slots.map(function (x, i) { const p = waffen[i] && SP.parseKey(waffen[i]); return p ? SP.invAdd(p.id, p.lvl, 1, p.rate, p.crit) : null; });
+      UI.ws.select(null); UI.show('menu'); UI.show('werkstatt'); UI.wsTab('lager'); return s;
+    };
+    const bilanz = function () { const st = SP.shipStats(SP.save.ship); return SP.energieBilanz(st, SP.shipLoadout(st)); }, marke = function () { return q('.dock-stats .hz.energy'); };
+    const gelb = function () { const m = marke(), b = bilanz(); return !!m && !m.classList.contains('rot') && SP.heatStufe(b.leerNach) === 1 && m.textContent.indexOf(Math.round(b.leerNach) + ' s') > 0 && /!/.test(m.textContent); };
+    const PH = ['phantom', { gen: 4, boost: 1, tractor: 1 }, 4, {}, ['brandhagel:3:10:7', 'schrot:2:0:10', 'laser:2']];
+    const BW = [{ gen: [1, 4], cooler: 4, boost: 1, shield: 1 }, 4, { shield: 3, regen: 3 }, ['brandhagel:3:10:7', 'kanone_blase_drohne:2:3:3', 'streu_laser_drohne:2:3:3']];
+    let s = setz.apply(null, PH);
+    const a1 = gelb() && !!q('.dock-stats .hz.heat'), box = document.createElement('div');
+    ok('E Prüffall Phantom, Generator 4: Energie gelb neben der Hitze', a1);
+    box.className = 'dock narrow'; box.style.cssText = 'position:fixed;left:0;top:0;width:360px;height:80px'; box.innerHTML = q('.dock-top').outerHTML; document.getElementById('panel-body').appendChild(box);
+    const wo = function (x) { return box.querySelector(x).getBoundingClientRect(); }, r = wo('.hz.energy'), kl = wo('.hz.heat'), k = wo('.dock-test');
+    ok('E Beide Marken stehen bei 360 px in einer Zeile neben dem Schießstand', Math.abs(kl.top - r.top) < 1 && kl.right < r.left && r.right <= k.left && k.right <= 360); box.remove();
+    /* Tipp: Verbrauch */
+    tap('.dock-stats'); const zeilen = document.querySelectorAll('#ws-detail .strom.teile .wb-r'), teile = bilanz().teile, f = [].map.call(zeilen, function (e) { return +e.dataset.f; });
+    ok('E Tipp auf die Anzeige: Balken je Komponente, der größte zuerst, und der Hinweis auf den Maximalbetrieb', zeilen.length === Object.keys(teile).filter(function (x) { return teile[x] > 0; }).length && f.every(function (x, i) { return !i || x <= f[i - 1]; }) && /alles zugleich voll/.test(q('#ws-detail').textContent) && /normalen Flug/.test(q('#ws-detail').textContent));
+    s = setz.apply(null, ['schildwall'].concat(BW)); const c1 = gelb(), slot = 1, vor = JSON.stringify(s);
+    SP.gearAdd('energie', 1, 1); SP.act.fitItem('energie:1', slot); UI.render();
+    ok('E Prüffall Bollwerk: Generator 4 gelb, mit zweitem Generator Stufe 1 ohne Marke', c1 && vor !== '' && !marke() && bilanz().leerNach === Infinity);
+    /* Vorwarnung: den zweiten Generator herausnehmen verschlechtert, einsetzen nicht */
+    const v0 = JSON.stringify([s.ships, s.slots]), d1 = /Dann leer in \d+ s/.test(H.folgeZeile({ kind: 'gen', slot: slot, k: null })), d2 = H.folgeZeile({ kind: 'gen', slot: slot, k: 'energie:2' }) === '';
+    ok('E Vorwarnung nur, wenn sich die Stufe verschlechtert; der Spielstand bleibt unberührt', d1 && d2 && JSON.stringify([s.ships, s.slots]) === v0);
+    s = setz('vanguard', {}, 0, { hull: 0, shield: 0, speed: 0, regen: 0, agile: 0, cool: 0, cd: 0, energy: 0 }, ['blase:1']);
+    const st = bilanz().leerNach === Infinity && !marke(); tap('.dock-stats'); const re = /Strom reicht/.test(q('#ws-detail').textContent);
+    ok('E Startschiff ohne Marke, das Blatt sagt, dass der Strom reicht', st && re);
+    /* Geräte: jede Kombination aus Angebot und leerer Fassung zeigt die Marke genau dann, wenn die Rechnung es sagt */
+    let treffer = 0, falsch = 0;
+    UI.wsTab('geraete');
+    [].forEach.call(document.querySelectorAll('.dock-bay .gsock:not(.full)'), function (e) {
+      const kind = e.dataset.kind, i = +e.dataset.slot; UI.ws.select(null); UI.render(); tap('.gsock[data-kind="' + kind + '"][data-slot="' + i + '"]');
+      [].forEach.call(document.querySelectorAll('#ws-detail [data-act="gearBuy"]'), function (b) {
+        const g = SP.gearKey(b.dataset.arg.split('|')[0], 1), l = s.ships.vanguard.fit[kind], a = SP.heatStufe(bilanz().leerNach); l[i] = g; const n = SP.heatStufe(bilanz().leerNach); l[i] = null;
+        const m = b.closest('.gopt').querySelector('.hz.energy'); if (n > a) treffer++; if (!!m !== n > a) falsch++;
+      });
+    });
+    ok('E Angebote für leere Fassungen warnen vor dem Kauf genau dann, wenn der Strom danach nicht reicht', treffer > 0 && !falsch);
+    UI.ws.select(null); UI.show('menu'); SP.importSave(keep);
+  });
+})();
