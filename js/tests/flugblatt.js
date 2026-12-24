@@ -33,7 +33,7 @@
     ok('F der Text ist kurz genug und enthält nichts Persönliches (' + kopie.length + ' Zeichen)', kopie.length < 6000 && kopie.indexOf('@') < 0 && kopie.indexOf(KEY) < 0 && kopie.indexOf('4321') < 0 && !/https?:|Mozilla/.test(kopie));
 
     /* zweite Etappe: Niederlage, Boss getrennt; Notiz und Urteil bleiben stehen */
-    tap('#overlay [data-act="szWeiter"]'); S = G.S; S.queue.length = 0; S.qi = 0; laufe(9); const boss = S.boss; S.p.inv = 0; S.p.shield = 0; S.p.hull = 1; G.sys.hurt(99, { def: { name: 'Hydra' } }, 0, 1); laufe(4);
+    tap('#overlay [data-act="szWeiter"]'); S = G.S; S.queue.length = 0; S.qi = 0; S.terQ = []; laufe(9); const boss = S.boss; S.p.inv = 0; S.p.shield = 0; S.p.hull = 1; G.sys.hurt(99, { def: { name: 'Hydra' } }, 0, 1); laufe(4);
     const e2 = Z.eintrag(), V = e2.fluege[1], w2 = F.werte(Z.blatt(e2)); tap('#overlay [data-act="szKopie"]');
     ok('F Wellen und Boss getrennt, beide Etappen in einem Bericht, die Notiz bleibt', !!boss && V.mess.teile.length === 2 && V.mess.teile[1].art === 'boss' && w2.boss > 1 && w2.tiefBoss === 0 && w2.versuche === 2 && V.art === 'Rammen' && q('#sz-notiz').value.indexOf('kaum') > 0 && !!q('#overlay .leicht.on') && e2.fluege[0].mess && kopie.length < 12000 && F.lesen(kopie)[0].fluege.length === 2 && kopie.indexOf('zerstört durch Hydra (Rammen)') > 0);
     UI.show('szenarien'); tap('[data-act="szAlle"]'); const alle = kopie; UI.actions.szOffen('m2-stark'); kopie = null; tap('[data-act="szKopieVon"]');

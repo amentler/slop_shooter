@@ -9,6 +9,7 @@
      ?m=spiegel     Einsatz „Spiegelbild“ mit eigener Ausrüstung: Schiff aus &von=m9-passend (mehrere möglich), davon die ersten 1, 2, 3 … Waffen (&waffen=0,1,3,9; 0 = Startwaffe)
      ?m=szwerte     nur rechnen: Schaden, Hitze, Leben und Neupreis jeder Ausrüstung
    Geflogen wird wie in der Kampagne: nach einer Niederlage dieselbe Etappe noch einmal, mit der Verstärkung nach SP.RUN.hilfe. Jeder Flug
+   zerstört % und Münzen: Anteil der abgeschossenen Gegner und Eingesammeltes, nur aus gewonnenen Flügen (Münzen ohne Prämie).
    beginnt mit der Ausrüstung des Szenarios (nichts Eingesammeltes bleibt). Der Zufall hängt nur an Szenario, Reihe und Flug: Ein Szenario ergibt
    allein, im Teil und im ganzen Lauf dasselbe. */
 (function () {
@@ -68,11 +69,13 @@
 
   /* Zusätzliche Messwerte eines Flugs: Dauer von Wächter und Boss, tiefster Stand von Hülle + Schild. Liest nur mit. */
   function mitlesen(win, SP) {
-    const sys = SP.game.sys, alt = sys.bossCheck, X = { boss: 0, wache: 0, tief: 1, tiefB: 1, flug: null };
+    const sys = SP.game.sys, alt = sys.bossCheck, X = { boss: 0, wache: 0, tief: 1, tiefB: 1, flug: null, alle: new Set(), voll: 0, eb: 0 };
+    const zaehlt = function (e) { return !e.boss && !e.guard && !e.brood && !e.def.rand && !e.def.solid; };   // Nachwuchs, Randgeschütze und Gelände zählen nicht als Gegner
     const ende = sys.berichtEnde; sys.berichtZwang = true;   // der Pilot schreibt denselben Bericht wie ein Spieler
     sys.berichtEnde = function () { const S = SP.game.S, r = ende.apply(this, arguments); if (S && S.letzter) X.flug = S.letzter; return r; };
     sys.bossCheck = function () {
       const S = SP.game.S, p = S.p, r = alt.apply(this, arguments);
+      let n = 0; for (const e of S.enemies) if (zaehlt(e)) { X.alle.add(e); if (!e.dead) n++; } if (n > X.voll) X.voll = n; if (S.eb.length > X.eb) X.eb = S.eb.length;
       if (!S.over) { if (S.boss) X.boss += 1 / 60; else if (S.guard) X.wache += 1 / 60; const q = (p.hull + p.shield) / (S.st.hull + S.maxShield); X.tief = Math.min(X.tief, q); if (S.boss) X.tiefB = Math.min(X.tiefB, q); }
       return r;
     };
@@ -80,19 +83,21 @@
   }
   function messen(T, s, X) {
     const SP = T.SP, q = T.q, seeds = T.list('seeds', '1,2,3').map(Number), max = +(q.get('max') || 6), pilot = +(q.get('pilot') || 4), L = SP.LEVELS[s.m], n = s.karte ? 1 : SP.stagesOf(L).length;
-    const R = { versuche: [], verlust: [], boss: [], waechter: [], summe: [], bossTief: [], t: 0, hits: 0, hot: 0, leer: 0, offen: 0, etappen: [], durchgaenge: [] };
+    const R = { versuche: [], verlust: [], boss: [], waechter: [], summe: [], bossTief: [], da: 0, weg: 0, geld: [], voll: 0, eb: 0, t: 0, hits: 0, hot: 0, leer: 0, offen: 0, etappen: [], durchgaenge: [] };
     for (let e = 0; e < n; e++) R.etappen.push({ n: 0, tot: 0, t: 0, hits: 0, weg: [], tief: [] });
     seeds.forEach(function (seed) {
-      let at = null, tot = 0, sieg = false, weg = 0, tief = 1; const D = { v: 1, fluege: [] };
+      let at = null, tot = 0, sieg = false, weg = 0, tief = 1, geld = 0; const D = { v: 1, fluege: [] };
       for (let flug = 0; !sieg && tot < max; flug++) {
         const e = at ? at.st : 0;
         if (q.get('voll') === '1') SP.pruefstand.setze(SP.szenario.bau(s, e), true); else SP.szenario.laden(s, e);
         if (at && !s.karte) SP.save.run.at[L.id] = at;   // im Sondereinsatz gibt es keine Verstärkung
         const hp = werte(SP).hp * (1 + SP.hilfe(s.m));
         T.seedRandom(seed * 100003 + (s.m + 1) * 1009 + { knapp: 1, passend: 2, stark: 3, einsatz: 4 }[s.art] * 101 + flug);
-        X.boss = X.wache = 0; X.tief = X.tiefB = 1; X.flug = null;
+        X.boss = X.wache = X.voll = X.eb = 0; X.alle.clear(); X.tief = X.tiefB = 1; X.flug = null;
         const r = T.fly(s.m, pilot, true), E = R.etappen[e], v = 100 * r.dmg / hp;
         if (X.flug) D.fluege.push(X.flug);
+        R.voll = Math.max(R.voll, X.voll); R.eb = Math.max(R.eb, X.eb);
+        if (r.win) { geld += r.credits; X.alle.forEach(function (e) { R.da++; if (e.dead && !e.gone) R.weg++; }); }
         R.t += r.t; R.hits += r.hits; R.hot += r.hot; R.leer += r.leer; E.n++; E.t += r.t; E.hits += r.hits;
         if (r.win) {
           weg += v; tief = Math.min(tief, X.tief); E.weg.push(v); E.tief.push(100 * X.tief);
@@ -101,7 +106,7 @@
         } else { tot++; E.tot++; at = JSON.parse(JSON.stringify(SP.save.run.at[L.id])); }
       }
       D.sieg = sieg; R.durchgaenge.push(D);
-      R.versuche.push(tot + 1); if (!sieg) R.offen++; else { R.verlust.push(100 * (1 - tief)); R.summe.push(weg); }
+      R.versuche.push(tot + 1); if (!sieg) R.offen++; else { R.verlust.push(100 * (1 - tief)); R.geld.push(geld); R.summe.push(weg); }
     });
     return R;
   }
@@ -148,7 +153,7 @@
   /* Schafft mindestens die Hälfte der Reihen die Mission nicht, ist sie zu schwer, auch wenn die abgeschnittene Zahl noch im Ziel läge. */
   M.szenarien = function (T) {
     const SP = T.SP, von = function (z) { return String(z[0]).replace('.', ',') + '–' + String(z[1]).replace('.', ','); };
-    const z = [['Szenario', 'Schiff', 'Schaden/s', 'Leben', 'Versuche Soll', 'Ist', 'Ampel', 'Einbruch % Soll', 'Ist', 'Ampel', 'Schaden gesamt %', 'Treffer/min Soll', 'Ist', 'Ampel', 'Boss s Soll', 'Ist', 'Ampel', 'Wächter s Soll', 'Ist', 'Ampel', 'überhitzt %', 'Energie leer %', 'Urteil']], et = [];
+    const z = [['Szenario', 'Schiff', 'Schaden/s', 'Leben', 'Versuche Soll', 'Ist', 'Ampel', 'Einbruch % Soll', 'Ist', 'Ampel', 'Schaden gesamt %', 'Treffer/min Soll', 'Ist', 'Ampel', 'Boss s Soll', 'Ist', 'Ampel', 'Wächter s Soll', 'Ist', 'Ampel', 'überhitzt %', 'Energie leer %', 'zerstört %', 'Münzen', 'Gegner höchstens', 'Geschosse höchstens', 'Urteil']], et = [];
     oeffnen(SP); const X = mitlesen(T.win, SP); let gut = 0, l = wahl(T);
     l.forEach(function (s) {
       const Z = s.ziel, R = messen(T, s, X); SP.szenario.laden(s); const w = werte(SP);
@@ -156,7 +161,7 @@
       /* Urteil: die Versuche entscheiden; liegen sie im Ziel, meldet ein zu kleiner Verlust „zu wenig spürbar" */
       const u = a.r < 0 ? (a.k > 1 ? 'zu leicht' : 'etwas zu leicht') : a.r > 0 ? (a.k > 1 ? 'zu schwer' : 'etwas zu schwer') : b.r < 0 ? 'passt, aber zu wenig spürbar' : 'passt';
       if (!a.r) gut++;
-      z.push([s.id, SP.SHIPS[s.schiff].name, f0(w.dps), f0(w.hp), von(Z.versuche), (R.offen ? '>' : '') + f1(v), a.t, von(Z.verlust), f0(weg), b.t, f0(mittel(R.summe)), von(Z.treffer), f1(tr), c.t, von(Z.boss), f0(bo), d.t, SP.stagesOf(SP.LEVELS[s.m]).length > 1 ? von(Z.waechter) : '–', f0(wa), f.t, f1(h) + (h > Z.heiss[1] ? ' ROT' : ''), f1(100 * R.leer / R.t), u]);
+      z.push([s.id, SP.SHIPS[s.schiff].name, f0(w.dps), f0(w.hp), von(Z.versuche), (R.offen ? '>' : '') + f1(v), a.t, von(Z.verlust), f0(weg), b.t, f0(mittel(R.summe)), von(Z.treffer), f1(tr), c.t, von(Z.boss), f0(bo), d.t, SP.stagesOf(SP.LEVELS[s.m]).length > 1 ? von(Z.waechter) : '–', f0(wa), f.t, f1(h) + (h > Z.heiss[1] ? ' ROT' : ''), f1(100 * R.leer / R.t), f0(100 * R.weg / R.da), f0(mittel(R.geld)), R.voll, R.eb, u]);
       R.etappen.forEach(function (E, i) { et.push([s.id, 'Etappe ' + (i + 1), E.n + ' Flüge', E.tot + ' verloren', f1(60 * E.hits / E.t) + ' Treffer/min', f0(mittel(E.weg)) + ' % Schaden', f0(mittel(E.tief)) + ' % tiefster Stand']); });
       T.log(s.id + ': Versuche je Reihe ' + R.versuche.join(' ') + ' · tiefster Stand im Bosskampf ' + f0(mittel(R.bossTief)) + ' % (' + R.bossTief.map(f0).join(' ') + ')' + (R.offen ? ' (' + R.offen + '× nach ' + (+(T.q.get('max') || 6)) + ' Niederlagen nicht geschafft)' : ''));
     });

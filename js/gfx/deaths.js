@@ -499,7 +499,7 @@
   /* Bildfolgen der Gegner einer Mission schon beim Start zeichnen, damit der erste Abschuss nicht stockt. */
   function warm(L) {
     const ts = {}; if (!L) return;
-    (L.waves || []).forEach(function (w) { const d = SP.ENEMIES[w[1]]; if (!d) return; ts[w[1]] = 1; [d.split, d.lay, d.bay].forEach(function (q) { if (q && q.type) ts[q.type] = 1; }); });
+    (L.waves || []).forEach(function (w) { const d = SP.ENEMIES[w[1]]; if (!d) return; ts[w[1]] = 1; [d.split, d.lay, d.bay].forEach(function (q) { if (q && q.type) ts[q.type] = 1; }); }); (L.einfluege || []).forEach(function (q) { ts[q[2]] = 1; });
     Object.keys(ts).forEach(function (t) {
       const d = SP.ENEMIES[t], k = KINDS[entry(t, d.r).art]; if (!k.box || LEUCHT.webgl()) return;
       const src = { type: t, r: d.r * K0.foe, R: d.r, col: d.color };

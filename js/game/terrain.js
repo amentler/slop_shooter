@@ -16,7 +16,7 @@
   function initTerrain() {
     const S = G.S;
     S.ter = []; S.terI = 0;
-    S.terQ = (S.L.terrain || []).slice().sort(function (a, b) { return a.t - b.t; });
+    S.terQ = (S.L.terrain || []).concat((S.L.einfluege || []).map(SP.einflugAus)).sort(function (a, b) { return a.t - b.t; });
   }
   /* Weitere Geländearten (js/game/umfeld.js): Art → { start(d), step(b, dt), hit(b, x, y, r), push(b, p) } */
   const TER = G.TER = {};
@@ -29,7 +29,7 @@
   function startTerrain(d) {
     const S = G.S;
     const T = SP.TERRAIN;
-    S.banner = { txt: T.warn[d.kind], life: 2, warn: true };
+    if (T.warn[d.kind]) S.banner = { txt: T.warn[d.kind], life: 2, warn: true };   // ohne Text (Takt, Einflüge) bleibt das laufende Banner stehen
     if (TER[d.kind]) { TER[d.kind].start(d); return; }
     if (d.kind === 'meteore') { S.ter.push({ kind: 'meteore', d: d, end: S.t + d.dur, next: 1.5 }); return; }
     if (d.kind === 'gang') {

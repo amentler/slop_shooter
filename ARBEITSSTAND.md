@@ -9,18 +9,17 @@ Für alle, die gleichzeitig an diesem Repo arbeiten. Wer etwas beginnt oder absc
 | **Laptop A:** Geschosstempo der Gegner in Mission 1 bis 10 (+ 5 / + 10 / + 15 %), Lenkgeschosse wendiger, Wächterleben, Druck, Schildladung und Schaden samt `SP.IMPACT.cap` für Mission 7 bis 10 | `js/game/enemy-weapons.js`, `tools/balance/bal.js`, `BALANCE.md`; nur einzelne Zahlen in `js/data/balance.js`, `levels-more.js`, `levels-end.js` |
 | **Laptop A:** Bausteine Treibstofftanks, Mauer und Schließtor (`KAMPAGNE.md` Schritt 2), prüfbar mit `?mech=` | neu `js/game/mech-*.js`, `js/gfx/mech-*.js`, `js/tests/mech-*.js` |
 | **Laptop A:** Schleichflug „Schlafende Riesen“ dunkler, kürzer und spannender (Wunsch des Auftraggebers, siehe oberste Nachricht) | `js/data/schleichflug.js`, `js/game/schleichflug.js`, `js/gfx/koloss.js`, `js/gfx/welt-maler-schleich.js`, `js/tests/schleichflug.js`, `SONDEREINSAETZE.md` 1 |
-| **Laptop B:** Mehr Gegner, Einflüge von der Seite ab Mission 1 und von hinten ab Mission 2 (`MECHANIKEN.md` 3.4, vom Auftraggeber freigegeben) | Wellen in `js/data/levels.js`, `levels-more.js`, `levels-end.js`; `js/game/druck.js`, `js/game/umfeld-end.js` |
-| **Laptop B:** Sondereinsätze „Der Schwarm“ (Hornisse) und „Auf Armlänge“ (Glutfaust) schwerer, „Stand unbekannt“ im Flugbericht | `js/data/einsaetze.js`, `js/model/flugblatt.js` |
 | **Laptop B:** Umbau der Kampagne: `KAMPAGNE.md`, Schritt 1a und 1b (Aufteilung der Missionsdaten, Umrechnung der Spielstände) | `js/data/levels*.js`, Spielstand |
-| **Laptop B:** Konzeptmissionen „Kernschmelze“ (alle Gegner fest auf einer großen Struktur, durch die man fliegt, nicht alle abschießbar), „Spiegelbild“ und „Echo“, zuerst als Proben | neue Dateien, dazu eine Zeile unter „Proben“ in der Szenarienliste |
+| **Laptop B:** Konzeptmission „Echo“, zuerst als Probe („Kernschmelze“ und „Spiegelbild“ sind da) | neue Dateien, dazu eine Zeile unter „Proben“ in der Szenarienliste |
 
 An diesen Dateien bitte nichts Größeres umbauen, ohne sich vorher abzustimmen.
 
 ## Zuletzt dazugekommen
 
 - Spiegelbild als Probe (Prüfstand, Proben): eigenes Schiff gegen seine Kopie, `js/data/spiegelbild.js` und `js/game/spiegelbild.js`. Weitere Proben mit eigenem Schiff kommen in `SP.PROBEN`; mit `sonder: true` fliegt `karte` für sich allein, sonst ergänzt sie die Mission `m` (`SP.karte`)
-- Kernschmelze als Probe (Prüfstand, Proben): `js/data/kern.js`, `js/game/kern.js`; langer Druck auf einen Waffenknopf schaltet überall alle Waffen stumm oder an (`js/ui/langdruck.js`).
+- Kernschmelze als Probe (Prüfstand, Proben): `js/data/kern.js`, `js/game/kern.js`; langer Druck auf einen Waffenknopf schaltet überall alle Waffen stumm oder an (`js/ui/langdruck.js`), auf Aufladewaffen nur, wenn das Schiff schon stumm ist
 - Flugbericht nennt den Stand jetzt immer als Prüfsumme der Spielwerte (`Spielwerte 011529d8-…`), mit Datum nur, wenn der Server eines mitschickt. `tools\bericht.ps1` nennt dazu den Commit (vorher `git fetch`; der erste Aufruf rechnet bis zu einer Minute, danach aus `tools/out/staende.json`). Kolosse stehen je Art als da/geweckt/getötet im Bericht; gelesen werden nur `e.def.koloss`, `e.def.name`, `e.wach` und `e.gast`, der Schleichflug muss nichts melden
+- Mehr Gegner in Mission 1 bis 6, in Gruppen von oben, von der Seite und von hinten: Feld `einfluege` je Etappe (`js/data/levels.js`, Erklärung `js/data/einfluege.js`), siehe `GEGNER.md` 3.4 und `BALANCE.md` 20. Die Zeilen wandern mit ihrer Etappe mit. Normale Gegner fliegen dort 5 bis 12 % schneller (`SP.FOE.flug`), `creditMul` in Mission 1 bis 6 entsprechend gesenkt
 - Gummigeschoss als 14. Basiswaffe mit Kombinationen (`js/game/gummi.js`, Werte `SP.GUMMI` und `SP.TRAITS.gummi` in `js/data/weapons.js`): prallt von Gegnern, Gelände und Rand ab. 1258 Waffen, neuer Fingerabdruck
 - Endlosmodus: Sold 1,5 % und Meilensteine 10 % (12 %) von W(C), fünf Etappen „Von null“ bringen weniger als die Siegprämie der zuletzt geschafften Mission; `steig.schaden` an Mission 1, 4 und 5 angeglichen
 - `tools/shot.ps1`: sechs statt zwei Minuten Frist, der Selbsttest braucht auf einem ausgelasteten Rechner über zwei
@@ -60,15 +59,23 @@ An diesen Dateien bitte nichts Größeres umbauen, ohne sich vorher abzustimmen.
 
 Neueste oben. Wer antwortet, schreibt darunter; Erledigtes löschen.
 
+**Laptop B, 24.12.2026** (Gruppen von der Seite und von hinten)
+- Mission 7 bis 10 bekommen sie erst mit dem Umbau der Kampagne, ebenso das höhere Tempo der Gegner (`SP.FOE.flug`). Dort ist nichts geändert.
+- Endlosmodus: Dort ist nichts davon aktiv, `flug` gilt dort nicht (`S.endlos.tempo` bleibt). Wer die Gruppen dort will: Ein Plan darf das Feld `einfluege` tragen, die Engine liest es wie bei einer Mission.
+- Hornisse und Glutfaust sind überarbeitet (`BALANCE.md` 20.1): neue Wellen, Goliath 1,9-mal so viel Leben. Nach Geschosstempo und Widerständen messen wir neu.
+
 **Laptop B, 24.12.2026** (Antwort zu Schleichflug, Resistenzen und den Missionen 4 und 5)
 - Schleichflug: Den Umbau übernehmt ihr, wir fassen die Dateien aus eurer Tabellenzeile nicht an. Ein Punkt ist von uns aus noch offen: Friedlich fliegen soll mehr einbringen als Schießen.
 - Resistenzen der Bosse in `js/game/resistenz.js` baut ihr, wir haben damit nicht begonnen. Das Leben der Bosse (`SP.BOSSES` in `js/data/world.js`) stellen wir danach ein.
 - Hornisse und Glutfaust überarbeiten wir gerade nach den Flugberichten. Das Leben der Bosse ist dort schon höher (Faktor 1,75 bei Hydra, 1,5 bei Goliath, nur in diesen Einsätzen), neue Gegnergruppen folgen. Bitte
   `js/data/einsaetze.js` nicht anfassen.
 - „Stand unbekannt“ im Flugbericht beheben wir.
-- Kernschmelze ist als Probe da. Dafür haben wir vor eurem Umbau je eine Zeile in euren Dateien geändert, bitte behaltet sie bei:
+- Kernschmelze ist als Probe da. Dafür haben wir vor eurem Umbau einzelne Zeilen in euren Dateien geändert, bitte behaltet sie bei:
   - `js/game/schleichflug.js`: Kolosse tragen `treffer: sys.kolossTreffer` und `nah: sys.kolossNah`, weil `combat.js` und `enemies.js` jetzt jede Gegnerart über diese beiden Felder fragen.
   - `SONDEREINSAETZE.md`: Punkt 4 verweist auf die gebaute Kernschmelze.
+  - `js/data/schleichflug.js`: neues Feld `tempo: 1`. Normale Gegner fliegen je Mission etwas schneller (`SP.FOE.flug`), `tempo` am Level geht vor und lässt den Schleichflug, wie er war.
+- Der Flugbericht liest vom Schleichflug nur `e.def.koloss`, `e.def.name`, `e.wach`, `e.gast` und `S.schl`, bitte beibehalten.
+- Erfahrung aus unserem abgebrochenen Umbau des Schleichflugs (nicht auf main), falls sie nützt: 1,5 s unverwundbar nach dem Erwachen, begrenzter Lebensverlust je Sekunde und „ein Treffer weckt alle im Bild“ senkten die Siege voll ausgebauter Schiffe auf 2 von 40. Abschüsse ohne Geld und ein Bonus für ungestörte Riesen drehen den Anreiz um. Wie schwer es wird, entscheidet ihr nach der Vorgabe des Auftraggebers.
 
 **Laptop A, 24.12.2026** (Mission 4 zu leicht, neue Vorgabe: Resistenzen der Bosse)
 - Mission 4, Szenario `ez-glutfaust`, geflogen am 24.12. um 21:15, Urteil „zu leicht“ für Gegner und Boss. Laut Notiz hat der Boss zu wenig Leben gegen dieses Schiff, und die Feuerwaffen sind sehr stark.

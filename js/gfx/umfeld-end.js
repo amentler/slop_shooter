@@ -7,15 +7,17 @@
   const ROT = '#ff5a78';
   const zeigen = function () { return SP.game.sys.ansage(null, T.takt.zeigen, 'voll'); };   // so lange vorher ist der nächste Takt zu sehen
 
-  /* ---------- Verfolgerbahn: schmale Spur mit Winkeln, die nach oben laufen, und ein Warnzeichen am unteren Rand ---------- */
+  /* ---------- Verfolgerbahn: schmale Spur mit Winkeln, die nach oben laufen; ein Pfeil auf halber Höhe zeigt sie auch dann, wenn der Finger den unteren Rand verdeckt ---------- */
   D.renner = function () {};
   D.spur = function (c, b, t) {
     const H = V.H, k = Math.min(1, b.t / b.warn), a = b.los ? Math.max(0, 1 - (b.t - b.warn) * 2) : 1, h = T.renner.halb;
-    c.globalAlpha = (0.08 + 0.12 * k) * a; c.fillStyle = ROT; c.fillRect(b.x - h, H * 0.45, h * 2, H * 0.55);
+    c.globalAlpha = (0.08 + 0.12 * k) * a; c.fillStyle = ROT; c.fillRect(b.x - h, H * 0.38, h * 2, H * 0.62);
     c.strokeStyle = ROT; c.lineWidth = 1.5; c.globalAlpha = (0.35 + 0.5 * k) * a; c.setLineDash([10, 8]); c.lineDashOffset = t * 90;
-    c.beginPath(); c.moveTo(b.x - h, H); c.lineTo(b.x - h, H * 0.45); c.moveTo(b.x + h, H); c.lineTo(b.x + h, H * 0.45); c.stroke(); c.setLineDash([]);
+    c.beginPath(); c.moveTo(b.x - h, H); c.lineTo(b.x - h, H * 0.38); c.moveTo(b.x + h, H); c.lineTo(b.x + h, H * 0.38); c.stroke(); c.setLineDash([]);
     c.lineWidth = 3.2; c.strokeStyle = '#ffd6de'; c.lineCap = 'round';
     for (let i = 0; i < 4; i++) { const u = (t * 1.6 + i / 4) % 1, y = H - 16 - u * 150; c.globalAlpha = (1 - u) * a; c.beginPath(); c.moveTo(b.x - 11, y + 9); c.lineTo(b.x, y); c.lineTo(b.x + 11, y + 9); c.stroke(); }
+    const p = 0.75 + 0.25 * Math.sin(t * 16), y = H * 0.48 - 7 * k; c.globalAlpha = p * a; c.fillStyle = ROT; c.strokeStyle = '#ffffff'; c.lineWidth = 2; c.lineJoin = 'round';
+    c.beginPath(); c.moveTo(b.x, y - 17); c.lineTo(b.x + 16, y + 3); c.lineTo(b.x + 7, y + 3); c.lineTo(b.x + 7, y + 19); c.lineTo(b.x - 7, y + 19); c.lineTo(b.x - 7, y + 3); c.lineTo(b.x - 16, y + 3); c.closePath(); c.fill(); c.stroke(); c.lineJoin = 'miter';
     c.lineCap = 'butt'; c.globalAlpha = 1;
   };
 
