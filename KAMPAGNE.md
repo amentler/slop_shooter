@@ -1,7 +1,7 @@
-# Kampagne: zehn Missionen, sechs davon Ausbau, vier Konzept
+# Kampagne: elf Missionen, sechs davon Ausbau, fünf Konzept
 
 Stand 24.12.2026, Entwurf, nichts davon gebaut oder gemessen, wo es nicht dabeisteht. Vorgabe im Wortlaut: `SPIELDEFINITION.md`, Abschnitt 4. Alles hier ist [V].
-**Grundsatz:** Der Platz behält seine Stärke, nur der Inhalt wechselt. Platz 1 bis 10 behalten Einnahmen und erwartete Kampfkraft der heutigen Mission mit derselben Nummer. So bleibt das Austarierte brauchbar.
+**Grundsatz:** Die Stärke steckt in einer **Stufe von 1 bis 10**, nicht mehr in der Missionsnummer. Mission 1 bis 9 haben die Stufe ihrer Nummer, Echo hat wie Mission 9 die Stufe 9, das Herzwerk die Stufe 10. Jede Stufe behält die erwartete Kampfkraft der heutigen Mission mit dieser Nummer. So bleibt das Austarierte brauchbar, und eine Mission mehr verschiebt keine Tabelle.
 
 ## 1. Reihenfolge
 
@@ -11,14 +11,15 @@ Stand 24.12.2026, Entwurf, nichts davon gebaut oder gemessen, wo es nicht dabeis
 | 2 | Ionen-Nebel | Ausbau 2 | Gewitterdom | Hydra | **Verfolger von hinten** | den Rücken im Blick behalten | Hydrabiss, Waffen bis Stufe 2 | 2:30 |
 | 3 | Schlafende Riesen | Konzept | neu, dunkel | die Alte (kein Kampf) | **Schleichen** mit Licht, ohne Schuss | die Ausrüstung kann die Lösung sein | Begleiter Glimmer, Endlosmodus, mittlere Schiffe | 1:45 |
 | 4 | Zitadelle | Ausbau 3 | Rostland | Leviathan | **enger Gang mit Schließtoren** | vorziehen oder warten | Tiefenecho, Waffen bis Stufe 4 | 3:00 |
-| 5 | Leihflug | Konzept | Schwefelschlucht | Fenris | **fremdes Flugzeug**, fünf Aufladewaffen | zielen, Zeitpunkt wählen | eine der fünf Waffen, Fenrisrudel | 2:30 |
+| 5 | Leihflug „Fünf Schuss“ | Konzept | Schwefelschlucht | Fenris | **fremdes Flugzeug**, fünf Aufladewaffen | zielen, Zeitpunkt wählen | eine der fünf Waffen, Fenrisrudel | 2:30 |
 | 6 | Minengürtel | Ausbau 4 | Geknackter Planet | Arachne | **Mauer** durchschießen | Bresche wählen, Mauer als Deckung | Spinnennetz, Waffen bis Stufe 6 | 3:30 |
-| 7 | Glaslabyrinth | Konzept | Polarlichtsee | Narziss | **Labyrinth** | Spuren lesen, Wege merken | Kaleidoskop, Schatzkammern | 4:00 |
+| 7 | Kernschmelze | Konzept | Dämmerungsgrenze | Janus | **Labyrinth, in dem jeder eigene Schuss den Reaktor aufheizt** | nur das Wichtige abschießen, dem Rest ausweichen | Zwillingsgestirn, Waffenkühler Stufe 4 | 4:00 |
 | 8 | Schlund | Ausbau 5 | Das Loch | Erebos | **Schilde** brechen | Waffen nach Eigenschaft wählen | Schwarze Sonne, Waffen bis Stufe 8, Geld für die Aegis | 4:30 |
-| 9 | Echo | Konzept | Dämmerungsgrenze | Janus | **mit sich selbst fliegen** | den eigenen Flug planen | Zwillingsgestirn, dritter Durchgang zu dritt | 4:00 |
-| 10 | Herzwerk | Ausbau 6 | Weltenuhr | Kronos | **alles im Takt** | alles Gelernte zusammen | Stundenschlag, Waffen bis Stufe 10, Rückblick | 5:00 |
+| 9 | Spiegelbild | Konzept | Polarlichtsee | Narziss | **Duell gegen das eigene Schiff** | die eigene Ausrüstung von der anderen Seite sehen | Kaleidoskop, ein Wingman in Gestalt des eigenen Schiffs | 3:30 |
+| 10 | Echo | Konzept | Im Leib | Matriarchin | **mit den eigenen früheren Durchgängen zusammenarbeiten** | den eigenen Flug planen | Glutbrut, ein zweites Exemplar der eigenen Hauptwaffe | 3:30 |
+| 11 | Herzwerk | Ausbau 6 | Weltenuhr | Kronos | **alles im Takt** | alles Gelernte zusammen | Stundenschlag, Waffen bis Stufe 10, Rückblick | 5:00 |
 
-Zusammen 32,5 Minuten Flug ohne Niederlage. Die Reihenfolge folgt dem Vorschlag, weil sie Anspannung und Abwechslung gut mischt. Neu festgelegt sind Mission 1 (Tanks), 7 (aus Glas) und 9 (Echo).
+Zusammen 35,5 Minuten Flug ohne Niederlage. Mission 7, 9 und 10 folgen den Urteilen des Auftraggebers vom 24.12.2026 (`SPIELDEFINITION.md`, Abschnitt 4). Überzeugt ein Konzept als Probe nicht, rückt auf seinen Platz ein vorhandener Zusatzeinsatz (Abschnitt 3). Dass vor dem Finale zwei Konzepte aufeinander folgen, ist Absicht: erst gegen sich selbst, dann mit sich selbst, danach alles zusammen. Eine andere Reihenfolge wäre nicht besser.
 
 ## 2. Die Missionen
 
@@ -30,63 +31,87 @@ Zusammen 32,5 Minuten Flug ohne Niederlage. Die Reihenfolge folgt dem Vorschlag,
 
 **4 Zitadelle.** Erst ein Schließtor mit offener Seitengasse, dann der Gang mit Schotten im festen Wechsel (`MECHANIKEN.md` 3.2). *Boss:* Leviathans Rippen schließen und öffnen sich wie Tore; durch die Lücke trifft man sein Herz.
 
-**5 Leihflug.** Das eigene Schiff liegt im Dock. Man fliegt eine unverkäufliche Maschine mit fünf vorhandenen Aufladewaffen, drei davon verlangen Zielen oder den richtigen Zeitpunkt. Eigene Ausrüstung zählt nicht. *Boss:* Fenris stürzt durchs Feld und bleibt kurz stehen: der Augenblick für den großen Schuss. Gebaut wird auf dem Zweig `sondereinsatz`; dessen Waffenwahl gilt.
+**5 Leihflug.** Das eigene Schiff liegt im Dock. Man fliegt die unverkäufliche Morgenstern mit fünf vorhandenen Aufladewaffen: Donnerkeil, Sprengkopf und Schockwelle verlangen Zielen oder den richtigen Augenblick, Geschosshagel und Blitzwespen sind gutmütig. Als Probe im Prüfstand spielbar, dort gegen Leviathan. *Boss* in der Kampagne ist Fenris, weil Leviathan unmittelbar davor kommt: Er stürzt durchs Feld und bleibt kurz stehen, der Moment für den großen Schuss. „Der Schwarm“ und „Auf Armlänge“ bleiben freiwillige Sondereinsätze.
 
 **6 Minengürtel.** Etappen Geröllfeld, Wall, Netz. Fünf Platten sperren das Feld; die mit den Rissen zerfällt notfalls von selbst, dicke verbergen Beute (`MECHANIKEN.md` 3.1). *Boss:* Arachne spinnt Mauern zwischen sich und das Schiff: Bresche schießen oder als Deckung stehen lassen.
 
 **8 Schlund.** Erst einzelne Schildträger, dann Gruppen, dann ein Wächter mit Schild. Laser brechen Schilde, Railguns gehen hindurch, alles andere braucht länger. *Boss:* Erebos trägt die Korona (fertig auf `erebos-schild`), die in Phase 2 und 4 zurückkehrt.
 
-**10 Herzwerk.** Bleibt weitgehend, wie es ist. In Etappe 2 kehren statt Spiegel und Sonnensturm Verfolger, Mauer und Schließtor wieder, jede auf den Schlag. *Boss:* Kronos schlägt im selben Takt; in seiner letzten Phase hilft das eigene Echo aus Mission 9.
+**11 Herzwerk.** Bleibt weitgehend, wie es ist, und bleibt das stärkste Level. In Etappe 2 kehren statt Spiegel und Sonnensturm Verfolger, Mauer und Schließtor wieder, jede auf den Schlag. *Boss:* Kronos schlägt im selben Takt.
 
-### Mission 7: Glaslabyrinth
+### Mission 7: Kernschmelze
 
-Das „Glaslabyrinth“ aus `SONDEREINSAETZE.md` ist das gewünschte Labyrinth, ergänzt um eine Regel für den Weg. Spiegelplatten und Narziss sind schon gebaut.
+Man fliegt mitten durch ein riesiges, verwinkeltes Kraftwerk. Es füllt das ganze Feld, nichts darin fliegt: Alle Gegner sind Geschütze und stehen fest auf Wänden, Stegen und Rohren. Dies ist auch das gewünschte Labyrinth.
 
-- **Regel.** Das Labyrinth ist eine Kette von acht Kammern, je etwa einen Bildschirm hoch, mit zwei oder drei Ausgängen am oberen Rand. Einer führt weiter. Die anderen führen in eine Schatzkammer oder im Bogen in dieselbe Kammer zurück. Sackgassen gibt es nicht, niemand wird eingeklemmt.
-- **Den Weg lesen.** Im Eis laufen Lichtpulse zum richtigen Ausgang. Später lügt ein Spiegelbild der Pulse, dann hilft der zweite Hinweis: Gegner kommen immer aus der Richtung, in die es weitergeht. Der Weg ist also zu erschließen, nicht zu erraten.
-- **Leuchtfaden.** Jeder benutzte Ausgang behält einen Faden in Schiffsfarbe. Wer wiederkommt, sieht sofort „hier war ich schon“ und wählt neu. Mehr als zwei Umwege je Kammer sind unmöglich.
-- **Glas.** Gewöhnliche Schüsse prallen einmal ab. Schalter hinter Glas öffnen Abkürzungen: Die Railgun geht hindurch, Laser und Kanone treffen über einen Spiegel. Nötig ist das nie.
-- **Ablauf.** Etappe 1, vier Kammern: ein Hinweis, erste Schatzkammer. Etappe 2, vier Kammern: falsche Pulse, Abkürzungen, dann Narziss. Zwischen seinen Phasen zeigt er sich in drei Ausgängen; das echte Bild fliegt dem Schiff entgegengesetzt, die falschen fliegen mit.
-- **Hochformat.** Jeder Ausgang ist mindestens 90 von 400 breit und 4 s zu sehen, bevor er das Schiff erreicht. Alle Hinweise stehen in der oberen Hälfte, nie unter dem Finger. Eine Punktreihe am Rand zeigt, wie weit es noch ist.
-- **Fehler** kosten 12 bis 15 s und eine kleine Welle, eine Wandberührung wie überall einen kleinen Treffer. Der Aufbau bleibt bis zum Sieg gleich: Was man sich merkt, hilft beim nächsten Versuch.
-- **Warum es Spaß macht.** Der Augenblick, in dem man die Schleife durchschaut, und die Wahl zwischen schnellem Weg und schimmernder Schatzkammer.
+- **Regel.** Jeder eigene Schuss heizt den Reaktor kräftig auf, ob er trifft oder nicht. Alle Geschütze abzuschießen geht also nicht auf. Man sucht sich die wenigen aus, die es wert sind.
+- **Zwei Arten von Geschützen.** **Raketenwerfer** schicken alle 2,5 s zwei zielsuchende Raketen, solange sie im Bild sind: Die muss man ausschalten. **Rohrgeschütze** schießen gerade Projektile auf fester, vorher sichtbarer Bahn: Ihnen weicht man aus. Sie halten doppelt so viel aus und lohnen den Schuss nicht. Auf vier Rohrgeschütze kommt etwa ein Werfer.
+- **Raketen.** Werte des Spürers aus `MECHANIKEN.md` 3.3: höchstens vier zugleich, lenken 2,2 s, kommen nie von unten zurück. Man kann sie auch ohne Schuss an einer Wand zerschellen lassen.
+- **Hitze.** Sie zählt nach dem Schaden, den ein Schuss anrichten könnte, nicht nach der Zahl der Geschosse. So heizen Schnellfeuer, Strahl und ein einzelner Kanonenschlag für dieselbe Wirkung gleich viel. Startwerte: Einen Werfer auszuschalten kostet rund 15 % des Balkens, ein Rohrgeschütz rund 30 %. Dauerfeuer füllt ihn in etwa 8 s, auch mit der stärksten Ausrüstung nie unter 5 s. Co-Pilot und Wingmen zählen mit.
+- **Kühlen.** 0,5 s nach dem letzten Schuss sinkt der Balken, von voll auf leer in 12 s. Ein Treffer auf ein blaues Ventil nimmt sofort 25 % weg. Waffen mit Feuer heizen anderthalbmal so stark, Waffen mit Eis halb so stark; das rohe Eis allein richtet kaum Schaden an und kühlt mit jedem Schuss. Mit jeder Ausrüstung zu schaffen, mit Eis leichter.
+- **Das Labyrinth.** Die Gänge springen von Seite zu Seite, man muss quer durchs Feld. Fünfmal gabelt sich der Weg. Blaue Rohre führen durch den kühlen Gang: länger, viele Rohrgeschütze, zwei Ventile. Rote führen durch den heißen: kürzer, mehr Beute, mehr Raketenwerfer, kein Ventil. Beide führen weiter; Sackgassen gibt es nicht.
+- **Ablauf.** Etappe 1: Rohrgeschütze allein, denen man nur ausweicht, dann ein einzelner Werfer, dann beide gemischt, erste Gabelung. Etappe 2: enge Gänge mit Lücken im Feuer, vier Gabelungen, zwei Werfer zugleich, dann der Kern.
+- **Boss.** Auch bei Janus heizt jeder Schuss. Er wendet dem Schiff angekündigt ein Gesicht zu. **Heiß:** Er ist unverwundbar, seine zwei Schulterwerfer schicken Raketen; ausschalten oder ausweichen. **Kalt:** Er schießt gerade Eisbahnen und ist verwundbar, und Treffer führen Wärme ab: Sie heizen gar nicht, Fehlschüsse schon. Man spart also in der heißen Hälfte und feuert in der kalten. In der letzten Phase ist der Reaktor ohnehin verloren: Der Balken verschwindet, beide Gesichter sind verwundbar, jetzt darf alles feuern.
+- **Hochformat.** Ein Gang ist mindestens 130 von 400 breit. Werfer sind breite Kästen mit roter Klappe, die sich 0,8 s vor dem Start öffnet, Rohrgeschütze schmale Läufe mit feiner Bahnlinie: an der Form zu unterscheiden, nicht nur an der Farbe. Den Stand zeigen ein Balken oben, das Leuchten der Wände und ein lauter werdendes Brummen.
+- **Bedienung.** Man startet mit schweigenden Waffen. Langer Druck auf einen Waffenknopf schaltet alle zugleich ein oder aus, ein kurzer wie immer nur diese eine. Selbstzielende Waffen nehmen Raketen und Werfer vor allem anderen und lassen Rohrgeschütze aus.
+- **Fehler.** Ab 80 % warnt ein Alarm. Läuft der Balken voll, kostet eine Hitzewelle ein Viertel von Hülle und Schild, und er fällt auf die Hälfte. Allein daran stirbt man nicht. Eine Wandberührung kostet den üblichen kleinen Treffer.
+- **Warum es Spaß macht.** Jeder Schuss ist eine Entscheidung. Man schlängelt sich durch Feuer, das man früher einfach weggeschossen hätte, und darf am Ende alles loslassen.
 
-### Mission 9: Echo
+Vom Schleichflug unterscheidet sie sich klar: Dort ist gar nicht zu schießen die Lösung, hier zu entscheiden, worauf.
 
-- **Regel.** Ein Abschnitt von rund 24 s wird mehrmals geflogen. Jeder frühere Durchgang fliegt als durchscheinendes Echo mit, auf demselben Weg und mit denselben Schüssen. Am Ende leuchten zwei oder drei weit entfernte Kreise **gleichzeitig** auf. Erst wenn in jedem ein Schiff steht, öffnet sich der Weg.
-- **Ablauf.** Etappe 1: zwei Kreise, zwei Durchgänge, wenige Gegner. Etappe 2: drei Kreise, drei Durchgänge; mit jedem kommen Gegner dazu, am Ende kämpft man zu dritt gegen ein volles Feld. Etappe 3: Janus blickt in Vergangenheit und Zukunft. Seine zwei Hälften öffnen sich nur, wenn sie von beiden Seiten zugleich beschossen werden; eine übernimmt das Echo.
-- **Hochformat.** Kreise von 124 Durchmesser in den oberen zwei Dritteln, mit der Nummer des Echos, das sie schon hält; der freie blinkt. Echos sind blass, berühren nichts und zeichnen für das Handy halb so viele Geschosse mit doppeltem Schaden. Einzige Erklärung: „Sei diesmal woanders.“
-- **Fehler.** Wer keinen freien Kreis erreicht, fliegt nur diesen Durchgang neu; die Echos davor bleiben. Eine Zerstörung kostet wie überall die Etappe.
-- **Warum es Spaß macht.** Man baut sich seine eigene Staffel, der letzte Durchgang belohnt die ersten beiden. Starke Waffen helfen, den Weg öffnet nur der Plan.
+### Mission 9: Spiegelbild
 
-**Vorrat** für spätere Sondereinsätze, Billard und Spiegelbild zuerst: Stromausfall und Kernschmelze verlangen wieder Zurückhaltung wie Mission 3, Schleppfahrt ist ein zweites Labyrinth, Spiegelbild im Kern ein Duell nach Feuerkraft, Billard hängt an Waffen mit Rückstoß.
+- **Regel.** Der Gegner ist das eigene Schiff mit genau den Waffen, die man eingebaut hat. Wer mit allem anrückt, bekommt alles zurück. Wer wenig, aber Passendes mitnimmt, hat es leichter.
+- **Ablauf.** Etappe 1: Ebenbilder tragen je eine der eigenen Waffen, eine nach der anderen; so lernt man, wie sie von vorn aussehen. Etappe 2: das Duell. Narziss ist der Spiegel: In Phase 1 zeigt er das Schiff mit zwei Waffen, in Phase 2 mit allen und dem Skill, in Phase 3 zerbricht das Bild, und er kämpft selbst.
+- **Der Kniff.** Das Bild fliegt immer spiegelverkehrt zum eigenen Schiff. Man lenkt es also mit: Wer es gegen einen Eiszapfen führt, zerschlägt seinen Schild und hat einige Sekunden freie Bahn.
+- **Gerecht mit jeder Ausrüstung.** Das Leben des Bildes richtet sich nach dem eigenen Dauerschaden, der Kampf dauert also immer etwa gleich lang. Seine Angriffe folgen den Regeln für Gegnerwaffen: angekündigt, höchstens fünf Geschosse je Salve, Schaden der Mission statt des eigenen.
+- **Hochformat.** Das Bild steht oben, hat die eigene Form in blassem Eislicht und ist nie mit dem eigenen Schiff zu verwechseln. Vor dem Start zeigt das Missionsblatt „Dein Gegner“ mit den eigenen Waffen.
+- **Fehler** kosten Treffer wie sonst. Nach einer Niederlage ist die Werkstatt offen: Umbauen ist hier die eigentliche Antwort.
+- **Warum es Spaß macht.** Man bekommt vorgeführt, was man gebaut hat, und überlistet sich selbst.
+
+### Mission 10: Echo
+
+Im Leib eines riesigen Brutwesens, warm, dunkel und leuchtend. Es merkt sich jede Bewegung und spielt sie als Licht wieder ab. Im Spiegelbild kämpft man **gegen** eine Kopie seiner Ausrüstung; hier hilft einem, was man selbst gerade geflogen ist. Dort splittert am Ende Eis, hier öffnet sich etwas.
+
+- **Regel.** Ein Abschnitt von 20 bis 25 s wird mehrmals geflogen. Jeder frühere Durchgang fliegt als Echo mit, auf demselben Weg und mit denselben Schüssen. Gegen Ende leuchten zwei oder drei **Nervenknoten** gleichzeitig auf. In jedem muss ein Schiff stehen, das eigene oder ein Echo. Dann öffnet sich der Weg.
+- **Zeiten.** Die Knoten sind den ganzen Abschnitt über blass zu sehen, 3 s vorher füllt sich ihr Rand, dann sind sie 2,4 s offen; 1,5 s darin genügen. Zwei Knoten schafft deshalb auch das schnellste Schiff nicht allein. Waffen helfen gegen die Gegner, an den Knoten zählt nur der Ort.
+- **Gegner.** In jedem Durchgang kommen dieselben Gegner an denselben Stellen, dazu eine neue Gruppe. Was ein Echo trifft, ist wirklich getroffen. Im dritten Durchgang räumt man zu dritt ein Feld, das allein nicht zu schaffen wäre. Es passen Drohnen, Querläufer, Spalter und Brutschiffe.
+- **Zurückspulen.** Zwischen zwei Durchgängen läuft das Bild 1,2 s rückwärts. Danach sind Schild und Energie voll und die Hitze weg, die Hülle bleibt, wie sie ist. Beute gibt es in jedem Durchgang, in einem wiederholten nicht noch einmal.
+- **Ablauf.** Etappe 1: zwei Knoten, zwei Durchgänge zu 20 s, wenige Gegner. Etappe 2: drei Knoten, drei Durchgänge zu 24 s. Etappe 3: der Boss.
+- **Boss.** Die Matriarchin ist geschlossen unverwundbar. Um sie stehen drei Knospen; ihr Kelch bleibt nur offen, solange alle drei besetzt sind. In Durchgang 1 und 2 (je 25 s) hält man eine Knospe und weicht ihren Samen aus. In Durchgang 3 geht der Kelch auf, und alle drei Schiffe feuern 12 s lang hinein. Fällt sie nicht, wiederholt sich nur der dritte. Mit passender Ausrüstung reichen ein oder zwei Öffnungen.
+- **Schluss.** Keine Explosion: Der Leib wird hell, die Echos fliegen ins eigene Schiff und verschmelzen mit ihm. Aus zwei gleichen Waffen wird eine stärkere, dazu passt die Belohnung: ein zweites Exemplar der eigenen Hauptwaffe, höchstens Stufe 8, ohne Ausbau, nur beim ersten Sieg.
+- **Hochformat.** Knoten sind 124 von 400 breit, liegen links, in der Mitte und rechts in den oberen zwei Dritteln und tragen die Nummer des Echos, das sie schon hält; der freie blinkt. Echos sind blass türkis, werden nicht getroffen und stoßen nirgends an. Einzige Erklärung: „Sei diesmal woanders.“
+- **Fehler.** Wer keinen freien Knoten hält, fliegt nur diesen Durchgang neu, die Echos davor bleiben: rund 24 s. Eine Zerstörung kostet wie überall die Etappe.
+- **Warum es Spaß macht.** Man baut sich seine eigene Staffel, der letzte Durchgang belohnt die ersten beiden, und der Plan war der eigene.
+- **Für den Bau.** Aufgezeichnet werden 20-mal je Sekunde der Ort und dazu jedes Ein- und Ausschalten und Auslösen einer Waffe, kein Skill. Höchstens zwei Echos; ihre Geschosse werden halb so viele mit doppeltem Schaden. Als Probe zuerst Etappe 1 und 2, dann der Boss.
+
+**Vorrat:** Stromausfall versteht der Auftraggeber; er passt am besten als Mechanik eines Bosskampfs, zuerst beim zweiten Wächter in Mission 8 (seinen Schild füllen eingeschaltete Waffen, Schweigen lässt ihn fallen). **Entfallen** sind Glaslabyrinth, Billard und Schleppfahrt.
 
 ## 3. Was mit dem Vorhandenen geschieht
 
 | Vorhanden | Künftig |
 |---|---|
 | Trümmerfeld, Ionen-Nebel, Zitadelle, Minengürtel, Schlund, Herzwerk | die sechs Ausbaumissionen, mit derselben Kennung |
-| Schwarmträger, Spiegelmeer, Zwielicht, Treibjagd | unverändert als **Zusatzeinsätze** auf einer eigenen Tafel; für neue Spieler offen nach Mission 10, dann mit Stärke und Beute von Platz 10 |
-| Die zehn Welten | alle in Gebrauch, „Im Leib“ nur im Zusatzeinsatz und im Endlosmodus |
-| Die zehn Bosse und ihre Waffen | neun in der Kampagne, Matriarchin mit Glutbrut im Schwarmträger; alle zehn im Endlosmodus |
-| Alle Gegnertypen | bleiben; Spiegel und Ebenbild in Mission 7, Hetzer in 5, Zahnling in 10, Glutling in 9 |
+| Schwarmträger, Spiegelmeer, Zwielicht, Treibjagd | unverändert als **Zusatzeinsätze** auf einer eigenen Tafel; für neue Spieler offen nach dem Herzwerk, dann mit Stärke und Beute der Stufe 10 |
+| Die zehn Welten | alle in der Kampagne |
+| Die zehn Bosse und ihre Waffen | alle in der Kampagne, jeder einmal; dazu wie bisher in Zusatzeinsätzen und im Endlosmodus |
+| Alle Gegnertypen | bleiben; Rohrgeschütze und Raketenwerfer tragen Mission 7, Ebenbilder 9, Hetzer 5, Brutschiffe 10, Zahnlinge 11; der Glutling bleibt im Zwielicht und im Endlosmodus |
 
-Bosse tragen ihre Waffe künftig in einer Stufe, die zum Platz passt (Leviathan 4, Arachne 6, Erebos 8, Kronos 10); heute wäre sie dort zu niedrig.
+Bosse tragen ihre Waffe künftig in einer Stufe, die zum Platz passt (Leviathan 4, Arachne 6, Erebos, Narziss und Matriarchin 8, Kronos 10); heute wäre sie dort zu niedrig.
 
 ## 4. Ausbau und Geld
 
 | Ausbaustufe | 1 | 2 | 3 | 4 | 5 | 6 |
 |---|---|---|---|---|---|---|
-| Mission (samt folgender Konzeptmission) | 1 | 2 und 3 | 4 und 5 | 6 und 7 | 8 und 9 | 10 |
+| Mission (samt folgenden Konzeptmissionen) | 1 | 2 und 3 | 4 und 5 | 6 und 7 | 8, 9 und 10 | 11 |
 | Waffenfunde, Stufe | 1 | 1–2 | 2–4 | 4–6 | 6–8 | 8–10 |
-| Einnahmen beim ersten Sieg, Tausend | 22 | 42 + 66 | 117 + 175 | 263 + 417 | 725 + 1 038 | 1 610 |
+| Einnahmen beim ersten Sieg, Tausend | 22 | 42 + 66 | 117 + 175 | 263 + 417 | 725 + 740 + 760 | 1 150 |
 | Üblicher Kauf | erste Waffen | Phantom, Elster oder Igel | Falke bis Bollwerk (ab drei geschafften Missionen) | Corsair | **Aegis (750 000)** | Vollausbau |
 
-- **Einnahmen** sind die gemessenen von heute (`BALANCE.md` 17.7), zusammen rund 4,5 Mio ohne Niederlagen, 1,8 Mio bis nach Mission 8: Die Aegis fliegt in Mission 9 zum ersten Mal.
+- **Einnahmen** bis Mission 8 sind die gemessenen von heute (`BALANCE.md` 17.7), 1,8 Mio: Die Aegis fliegt in Mission 9 zum ersten Mal. Was heute Mission 9 und 10 zusammen bringen (2,65 Mio), verteilt sich auf drei Missionen. Die Summe bleibt bei rund 4,5 Mio, die Preise ändern sich nicht. Vor dem Finale hat man dadurch rund 460 000 mehr als heute; das Herzwerk ist darauf einzustellen, sonst wird es wieder zu leicht.
 - **Konzeptmissionen** zahlen gleich viel. Was an Münzen fehlt, steckt im einmaligen Erstbonus, damit sich Wiederholen nicht übermäßig lohnt. Dazu kommt die eigene Belohnung aus der Tabelle in 1. Auch ein gescheiterter Flug behält Funde und bringt eine Waffe zum Kombinieren, wie heute.
-- **Spielzeit.** 32,5 min Siege, rund 20 min Niederlagen, rund 40 min Werkstatt: etwa 95 Minuten.
+- **Spielzeit.** 35,5 min Siege, rund 22 min Niederlagen, rund 42 min Werkstatt: etwa 100 Minuten.
 
-Zielwerte in den Begriffen der 30 Szenarien. Kampfkraft = passende Ausrüstung, abgeleitet aus `BALANCE.md` 18.1; knapp 55–75 %, stark 105–130 % davon.
+Zielwerte in den Begriffen der Szenarien (künftig 33). Kampfkraft = passende Ausrüstung, abgeleitet aus `BALANCE.md` 18.1; knapp 55–75 %, stark 105–130 % davon.
 
 | Mission | Kampfkraft | Versuche knapp / passend / stark |
 |---|---|---|
@@ -94,13 +119,14 @@ Zielwerte in den Begriffen der 30 Szenarien. Kampfkraft = passende Ausrüstung, 
 | 3 | zählt nicht | mit Licht 1 / still ohne Licht 1–2 / schießend über 5 |
 | 4 und 6 | 506 und 942 | 3–5 / 2–3 / 1–2 |
 | 5 | Leihmaschine | 2–3 für alle |
-| 7 | 1 210 | 2–4 / 1,5–2,5 / 1–2, dazu 2–4 Umwege |
-| 8 und 10 | 1 356 und 2 397 | 3–5 / 2,5–3,5 / 1–2 |
-| 9 | 2 047 | 3–4 / 2–3 / 1–2, dazu 1–3 wiederholte Durchgänge |
+| 7 | 1 210 | 2–4 / 1,5–2,5 / 1–2, dazu höchstens drei Hitzewellen je Flug |
+| 8 und 11 | 1 356 und rund 2 500 | 3–5 / 2,5–3,5 / 1–2 |
+| 9 | gleicht sich aus | 2–3 für alle, mit klug gewählter Ausrüstung 1–2 |
+| 10 | 2 200 | 2–4 / 1,5–2,5 / 1–2, dazu ein bis drei wiederholte Durchgänge |
 
-Treffer je Minute 6–14 in Mission 1 und 2, 5–11 in 4 bis 6, 4–10 ab 7; im Schleichflug höchstens 4. Bosse halten 40 bis 90 s, Wächter 10 bis 30 s, jeweils mit passender Ausrüstung, wie in den heutigen Szenarien.
+Treffer je Minute 6–14 in Mission 1 und 2, 5–11 in 4 bis 6, 4–10 ab 7; im Schleichflug höchstens 4. Bosse halten 40 bis 90 s, Wächter 10 bis 30 s, jeweils mit passender Ausrüstung, wie in den heutigen Szenarien; der Kampf im Echo dauert mit seinen Durchgängen 75 bis 110 s.
 
-In Mission 7 und 9 sind Umwege und wiederholte Durchgänge schon Fehler, deshalb etwas weniger Niederlagen als die sonst ab Mission 7 verlangten 2,5 bis 3,5 (offener Punkt 1).
+In Mission 7 kosten Hitzewellen schon Gesundheit, in 10 wiederholte Durchgänge Zeit, in 9 zählt die Idee mehr als die Stärke. Deshalb sind es dort etwas weniger Niederlagen als die sonst ab Mission 7 verlangten 2,5 bis 3,5 (offener Punkt 1).
 
 ## 5. Spielstände
 
@@ -110,15 +136,15 @@ Fortschritt ist nach Kennung gespeichert (`completed`, `run.at`), nur die Freiga
 
 | Bisher geschafft | 0 | 1 | 2 | 3 | 4 | 5 | 6–8 | 9 | 10 |
 |---|---|---|---|---|---|---|---|---|---|
-| Künftig offen bis Mission | 1 | 2 | 4 | 6 | 7 | 8 | 9 | 10 | 10 und alle Zusatzeinsätze |
+| Künftig offen bis Mission | 1 | 2 | 4 | 6 | 7 | 8 | 9 | 11 | 11 und alle Zusatzeinsätze |
 
 - **Nichts geht verloren.** Geld, Schiffe, Waffen, Geräte, Rezepte, Bosswaffen, Wingmen, Endlosläufe und Bestwerte werden nicht angefasst. Übersprungene Konzeptmissionen sind sofort offen, als „neu“ markiert und zahlen ihren Erstbonus. Vorgewählt ist die niedrigste offene, noch nicht geschaffte Mission.
 - **Laufender Einsatz.** Er geht unter seiner Kennung in derselben Etappe weiter. Umgebaute Missionen bekommen nie weniger Etappen als heute.
-- **Freischaltungen** (Endlosmodus und mittlere Schiffe ab 3, Vorrat des Händlers) zählen weiter alle geschafften Missionen, auch Zusatzeinsätze, höchstens zehn. Die Zahl kann durch die Umstellung nicht sinken.
-- **Ende.** Wer Herzwerk geschafft hat, behält Rückblick und Abschluss. Heute verlangt die Prüfung alle Missionen der Liste; das muss sich ändern.
-- **Kampagnenseite.** Weiter zehn Tafeln, Konzeptmissionen mit eigenem Zeichen. Die elfte (heute Rückblick) führt nach dem Ende zu Zusatzeinsätzen und Rückblick; bei Umsteigern mit offenen Zusatzeinsätzen erscheint sie sofort.
+- **Freischaltungen** (Endlosmodus und mittlere Schiffe ab 3, Vorrat des Händlers) zählen weiter alle geschafften Missionen, auch Zusatzeinsätze. Tabellen nach dieser Zahl (Vorrat des Händlers, Endlosmodus) enden bei zehn und gelten darüber weiter. Die Zahl kann durch die Umstellung nicht sinken.
+- **Ende.** Wer das Herzwerk geschafft hat, behält Haken, Rückblick, Abschluss und den schon gezahlten Erstbonus; das Echo erscheint bei ihm als neue, offene Mission. Heute verlangt die Prüfung alle Missionen der Liste. Künftig zählt nur das Herzwerk.
+- **Kampagnenseite.** Elf Tafeln, Konzeptmissionen mit eigenem Zeichen. Das Raster hat heute 3 × 4 Felder und reicht genau: Das zwölfte führt nach dem Ende zu Zusatzeinsätzen und Rückblick, bei Umsteigern mit offenen Zusatzeinsätzen sofort. Vorher ist die Tafel des Finales zwei Felder breit.
 - **Endlosmodus.** Er behält die alten zehn Missionen in alter Reihenfolge als Vorrat und Maßstab, laufende Läufe behalten Stand und Gefahr. Welten können dort vor ihrer Mission auftauchen, Bosse kommen in neuen Läufen nur vor, wenn man ihnen schon begegnet ist.
-- **Szenarien.** Weiter 30, die Ausrüstung gehört zum Platz. Mission 3 bekommt die drei Spielweisen, Mission 5 die Leihmaschine mit drei verschieden geübten Piloten. Neue Kennungen, damit alte Urteile bei den alten Missionen bleiben.
+- **Szenarien.** Künftig 33, die Ausrüstung gehört zur Stufe; Echo bekommt drei neue der Stufe 9. Mission 3 bekommt die drei Spielweisen, Mission 5 die Leihmaschine mit drei verschieden geübten Piloten. Neue Kennungen, damit alte Urteile bei den alten Missionen bleiben.
 
 ## 6. Bauplan
 
@@ -127,30 +153,40 @@ Bis Schritt 6 bleibt die heutige Kampagne in Kraft. Neue Missionen erscheinen vo
 | Schritt | Inhalt | Dateien | Gleichzeitig |
 |---|---|---|---|
 | **0** Laufendes zusammenführen | Einflüge, Schiffstempo, Erebos-Schild, Schleichflug, Leihflug, Flugbericht | wie im Arbeitsstand | läuft |
-| **1a** Stärke statt Nummer | Feld `stufe` je Mission; Beute, Gegnerwaffen, Vorhalt, Druck, Ansagen und Musik lesen es. Je Mission eine Datendatei. Alle Zeitraffer bleiben gleich. | `js/data/levels*.js` → `js/data/missionen/`, `js/game/` (`core`, `enemies`, `enemy-weapons`, `druck`, `signatur`, `ansage`, `combat`), `js/audio.js` | mit 1b |
+| **1a** Stufe statt Nummer | Feld `stufe` (1 bis 10) je Mission; Beute, Gegnerwaffen, Vorhalt, Druck, Ansagen, Verstärkung, `SP.SCHADEN_NORMAL` und Musik lesen es. Je Mission eine Datendatei. Alle Zeitraffer bleiben gleich. | `js/data/levels*.js` → `js/data/missionen/`, `js/game/` (`core`, `enemies`, `enemy-weapons`, `druck`, `signatur`, `ansage`, `combat`), `js/audio.js` | mit 1b |
 | **1b** Liste und Spielstand | Kampagne, Zusatz- und Sondereinsätze als getrennte Listen; Umrechnung samt Test mit alten Exporttexten, noch nicht aktiv; Endlosmodus mit eigener Reihe | `js/model/` (`save`, `run`, `bilanz`, `signatur`, `endlos`, `endlosplan`), `js/ui/kampagne.js`, `abschluss.js` | mit 1a |
 | **2** Mechaniken einzeln | Tanks · Mauer · Schließtor; je ein Agent, prüfbar mit `?mech=` | je `js/game/mech-*.js`, `js/gfx/mech-*.js`, `js/tests/mech-*.js` | drei nebeneinander, auch neben 1 |
 | **3** Ausbaumissionen umbauen | 1 Tanks · 2 Hydra von hinten · 4 Tore · 6 Mauer · 8 Schilde, zunächst mit den Werten ihres heutigen Platzes; jede einzeln veröffentlichen | je eine Datei in `js/data/missionen/`; Bossteil je in `js/game/boss-<name>.js`, dafür `bosses.js` vorher aufteilen | je Mission ein Agent, nach 1a und ihrer Mechanik |
-| **4** Glaslabyrinth | Kammern, Faden, Hinweise, dann Narziss; als Sondereinsatz | `js/game/kammern.js`, `js/gfx/kammern.js`, `js/data/missionen/glas.js`, Test | nach 1b, neben 3 und 5 |
-| **5** Echo | Aufzeichnung, Kreise, dann Janus; als Sondereinsatz | `js/game/echo.js`, `js/gfx/echo.js`, `js/data/missionen/echo.js`, Test | nach 1b, neben 3 und 4 |
-| **6** Umstellung | neue Reihenfolge, Umrechnung aktiv, Fundstufen, Prämien, Werte nach Platz, 30 Szenarien, `SPIELDEFINITION.md` | `js/data/` (`kampagne`, `balance`, `arms`, `signatur`, `szenarien`), `save.js` | ein Agent, wenn 3 bis 5 fertig sind |
+| **4** Kernschmelze | feste Struktur mit Gabelungen, Rohrgeschütze, Raketenwerfer mit Raketen, Reaktorhitze nach möglichem Schaden, Ventile, alle Waffen zugleich ein und aus, dann Janus; als Sondereinsatz | `js/game/kern.js`, `js/gfx/kern.js`, `js/data/missionen/kern.js`, Test; eine Zeile in `enemies.js` (Zielwahl), `js/ui/hud.js` (Langdruck) | nach 1b, neben 3 und 5 |
+| **5a** Spiegelbild | Abbild aus der eigenen Ausrüstung, Lenken gegen Eiszapfen, dann Narziss; als Sondereinsatz | `js/game/spiegelbild.js`, `js/gfx/spiegelbild.js`, `js/data/missionen/spiegelbild.js`, Test | nach 1b, neben 3 und 4 |
+| **5b** Echo | Aufzeichnung, Zurückspulen, Nervenknoten, dann Matriarchin; als Sondereinsatz | `js/game/echo.js`, `js/gfx/echo.js`, `js/data/missionen/echo.js`, Test | nach 1b, neben 3, 4 und 5a |
+| **6** Umstellung | neue Reihenfolge, Umrechnung aktiv, Fundstufen, Prämien, Werte nach Stufe, 33 Szenarien, `SPIELDEFINITION.md` | `js/data/` (`kampagne`, `balance`, `arms`, `signatur`, `szenarien`), `save.js` | ein Agent, wenn 3 bis 5 fertig sind |
 | **7** Austarieren und Abrunden | Messen nach 4; Zusatzeinsätze mit Stärke 10; Herzwerk Etappe 2; Mauer, Tor und Tanks im Endlosmodus | Zahlen in `js/data/`, `endlosplan.js`, `tools/balance/` | je Paket ein Agent |
 
-Vor der Umstellung prüfen: Export mit 0 bis 10 geschafften Missionen, mitten in einem Einsatz, mit Endloslauf, zweimal hintereinander geladen. Der Messpilot muss Ausgänge wählen und freie Kreise anfliegen können, sonst gibt es für Mission 7 und 9 keine Messwerte.
+**Die Zahl zehn auflösen (gehört zu 1a und 1b).** Zwei Größen, die heute zufällig gleich sind, werden getrennt:
 
-**Austarieren von Mission 7 bis 10**
+| Größe | Künftig | Betroffen |
+|---|---|---|
+| **Stufen**, fest 10 | alle Listen nach Stärke; der Zugriff geht über `stufe`, nie über die Nummer | `SP.SCHADEN_NORMAL`, `SP.WEAPON_DROP`, `SP.ARMS.carry`, `SP.FOE`, Schwellen „ab Mission 7“ (`SP.RUN.hilfe`, `SP.DRUCK`, `SP.SIG`), Steigerung des Endlosmodus |
+| **Missionen der Kampagne**, aus der Liste gezählt | nirgends eine feste Zahl und kein „letzte Zeile in `SP.LEVELS`“; das Finale ist über seine Kennung bestimmt | Freigabe, Kampagnenseite samt `data-arg="9"` in `css/kampagne.css`, Abschluss, Musik, Zeitraffer in `tools/pruefen.ps1` und `tools/soll.txt`, `tools/balance/`, Selbsttests (`missionen78`, `missionen910`, `musik`, `signatur`, `szenarien`, `kampagne`, `main.js`) |
+
+Zeitraffer und Szenarien nennen Missionen künftig mit Kennung (`sim-herzwerk`), damit eine neue Reihenfolge keine Vergleichswerte vertauscht. Ein Selbsttest rechnet mit einer elften Probemission, noch bevor das Echo gebaut ist.
+
+Vor der Umstellung prüfen: Export mit 0 bis 10 geschafften Missionen, mitten in einem Einsatz, mit Endloslauf, zweimal hintereinander geladen. Der Messpilot muss in Mission 7 nur Raketenwerfer beschießen, das Feuer sonst einstellen und Gänge wählen können; in Mission 10 den freien Knoten anfliegen; Mission 9 fliegt er wie jeden Boss, dort sind alle Ausrüstungen der Szenarien zu messen.
+
+**Austarieren der heutigen Missionen 7 bis 10**
 
 | Weiter nötig | Jetzt lassen |
 |---|---|
 | Geschosstempo, wendigere Lenkgeschosse, Eichung des Piloten: gelten überall | Feinabstimmung von Spiegelmeer, Zwielicht und Treibjagd (Wellen, Druck, Wächter) |
-| Schaden je Treffer und Obergrenze (`SP.IMPACT.cap`) für Platz 7 bis 10 | Werte von Narziss, Janus und Fenris über die Entschärfung unten hinaus; ihre Kämpfe ändern sich |
-| Herzwerk und Kronos ganz, Leben und Panzerung der Wächter dort | neue Szenarien für die alten Missionen 7 bis 9 |
+| Schaden je Treffer und Obergrenze (`SP.IMPACT.cap`) für Stufe 7 bis 10 | Werte von Narziss, Janus und Fenris über die Entschärfung unten hinaus; ihre Kämpfe ändern sich |
+| Herzwerk und Kronos ganz (nach der Umstellung mit etwas stärkerer Ausrüstung nachmessen), Leben und Panzerung der Wächter dort | neue Szenarien für die alten Missionen 7 bis 9 |
 | Mission 7 einmalig entschärfen, damit bis zur Umstellung niemand feststeckt: `bossDmg` 0,34 (`BALANCE.md` 18.4), danach nachmessen, die Probe war vor den kürzeren Vorwarnzeiten | Mission 3 bis 6 weiter feilen; sie wechseln Platz oder Inhalt |
 
 ## 7. Offene Punkte für den Auftraggeber
 
 Alle drei gelten nach der Empfehlung als entschieden, bis der Auftraggeber etwas anderes sagt.
 
-1. **Dürfen Labyrinth und Echo etwas leichter zu schaffen sein als die Ausbaumissionen daneben?** Empfehlung: ja, sie sollen Abwechslung bringen; 8 und 10 bleiben hart.
+1. **Dürfen Kernschmelze, Spiegelbild und Echo etwas leichter zu schaffen sein als die Ausbaumissionen daneben?** Empfehlung: ja, sie sollen Abwechslung bringen; 8 und 11 bleiben hart.
 2. **Zusatzeinsätze erst nach dem Ende oder schon unterwegs?** Empfehlung: nach dem Ende. Unterwegs brächten sie über 2 Mio zusätzlich, und die Aegis wäre wieder zu früh ausgebaut.
 3. **Darf man den Schleichflug nach drei Niederlagen überspringen?** Empfehlung: ja. Er bleibt offen, und niemand verliert die Lust an einem Rätsel.

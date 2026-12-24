@@ -62,7 +62,7 @@ Abweichungen des Codes von Anforderungen, die ein Paket oben nicht von selbst be
 Konzepte, die ihre Rolle nachziehen muss:
 - [ ] `WERKSTATT.md` 4.4, `SCHIFFE.md` 1.3 und 1.5, `WIRTSCHAFT.md` 3.2: Startschiff hat nur je eine Fassung für Schild und Antrieb, keine für Panzerung
 - [ ] `WIRTSCHAFT.md` 2.2, 2.3, 2.8, 2.9 und `BALANCE.md` 12: neue Waffenpreise, Rezeptpreis, Verkauf zu 50 %, Summen neu rechnen
-- [ ] `GEGNER.md`: Skills werfen Kletten nicht ab; Klette zerstört Wingmen; keine Raketen bei Köcher und Spürer
+- [ ] `GEGNER.md`: Skills werfen Kletten nicht ab; Klette zerstört Wingmen; zielsuchende Raketen haben nur die Raketenwerfer der Kernschmelze, sonst keine Raketen bei Köcher und Spürer
 - [ ] `VFX.md` 2.5 und Aufgabe 6, `ARCHITEKTUR.md` 5.2: Raketen streichen
 - [ ] `WIRTSCHAFT.md` 5 und `GEGNER.md` 5: Mission 1 ist schwieriger geworden
 

@@ -24,7 +24,7 @@ Inhalt: 1 Kurzfassung · 2 Was es schon gibt · 3 Die vier gewünschten Mechanik
 |---|---|---|---|---|---|---|
 | M1 | **Mauer** | Fünf Platten sperren das Feld; man schießt sich eine Bresche und wählt, welche. | Die Waffe öffnet den Weg; stehen lassen heißt Deckung, öffnen heißt Beute und Feuer. | mittel | mittel: Festsitzen | **bauen, zuerst** |
 | M2 | **Schließtor** | Ein Tor fährt sichtbar zu: noch durch oder außen herum? | Zeitdruck, den man selbst annimmt | mittel | gering | **bauen** |
-| M3 | **Spürer** | Wendige, abschießbare Lenkraketen der Gegner, die man ausfliegt oder in Hindernisse lockt. | Ausweichen wird zum Angriff | mittel | mittel: alte Vorgabe „keine Raketen" | **bauen, nach Entscheidung 1** |
+| M3 | **Spürer** | Wendige, abschießbare Lenkraketen der Gegner, die man ausfliegt oder in Hindernisse lockt. | Ausweichen wird zum Angriff | mittel | mittel: alte Vorgabe „keine Raketen" | **nur in der Kernschmelze** |
 | M4 | **Gegner von hinten** | Gibt es ab Mission 9; neu: früher im Endlosmodus, besser lesbar, dazu das Treibnetz. | Der sichere untere Rand ist nicht mehr sicher. | klein (früher), mittel (Netz) | mittel: Finger verdeckt | **bauen** |
 | M5 | **Gabelung** | Ein Keil teilt das Feld: links Fracht mit Geschützen, rechts Ruhe. | Entscheidung mitten im Flug | klein | gering | **bauen** |
 | M6 | **Nachläufer** | Ein Jäger fliegt genau die Bahn nach, die man selbst geflogen ist. | Der eigene Weg wird zum Hindernis. | mittel | mittel: Lesbarkeit | bauen, danach |
@@ -163,9 +163,9 @@ Feldmitte sind es zur Gasse 1,3 s.
 - **Spieler:** Die lenkende Rakete gibt es als Fusion aus Brandrakete und Suchdrohnen. Eine neue Grundwaffe bräche die Vorgabe „wenige Grundwaffen" [A] und die Schadensstaffel [A] und berührte die
   Rezepte. Wer mehr will, bekommt die Fusion lebendiger gezeichnet: seitlicher Ausstoß, 0,1 s später Zündung, engere Kurve im Bild bei gleichem Schaden (MECH-9, freiwillig).
 
-**Folgen für die alte Vorgabe.** `SPIELDEFINITION.md` 509 sagt: „[A] Raketen gibt es nicht mehr … [V] Auch die Gegner … bekommen statt Raketen andere Geschosse." Der [A]-Teil bleibt für
-Spielerwaffen gültig, der [V]-Teil fällt. Neuer Wortlaut, falls bestätigt: „Raketen sind keine Grundwaffe des Spielers. Gegner dürfen lenkende Raketen haben, wenn man sie abschießen kann."
-Anzupassen sind dann `SPIELDEFINITION.md` 509 und der Punkt „keine Raketen bei Köcher und Spürer" in `TODO.md`. Vorher wird M3 nicht gebaut.
+**Entschieden am 24.12.2026.** Zielsuchende Raketen der Gegner gibt es nur in der Kernschmelze [A]: Dort verschießen sie Raketenwerfer, und nur diese Werfer muss man ausschalten (`KAMPAGNE.md`, Mission
+„Kernschmelze“). Überall sonst gilt weiter „Raketen gibt es nicht mehr“ (`SPIELDEFINITION.md`, Abschnitt zu den Waffen): kein Spürer in den übrigen Missionen, im Endlosmodus, auf der Mauer oder bei
+Bossen. Die Werte unten gelten für die Kernschmelze; was darüber hinausgeht (Köcher, Hakenschläger), bleibt Entwurf und wird nicht gebaut.
 
 **Ablauf.** Am Werfer klappt eine Luke auf und glüht 0,8 s. Zwei Spürer springen seitlich heraus, zünden und ziehen im Bogen auf das Schiff zu, hinter sich eine helle Spur. Man wartet, zieht im
 letzten Moment quer – sie kommen nicht mehr herum. Oder man führt sie in einen Fels, ein Tor oder die Mauer.
@@ -187,7 +187,7 @@ letzten Moment quer – sie kommen nicht mehr herum. Oder man führt sie in eine
 - **Heck.** Vorbeigeflogene Spürer sind harmlos; eine Heckwaffe holt noch ihre Münzen.
 - **Leicht bis schwer.** Ein Werfer mit zwei Spürern alle 5 s · zwei Werfer versetzt · Hakenschläger · Spürer aus einem Geschütz auf der Mauer.
 - **Bosse.** In der ersten Fassung keine. Hydra, Matriarchin und Fenris haben schon suchende Angriffe.
-- **Wo.** Endlosmodus ab G 3 als Werfer „Köcher" (hier als einfacher Gegner mit 6 DL, noch nicht der Zwischengegner). Kampagne: erst mit GEGNER G5, das **ändert `sim-m3` und `sim-m4`**.
+- **Wo.** Nur in der Kernschmelze.
 - **Umsetzung.** `SP.ENEMIES.spuerer` und `koecher` in `world.js`, Bewegung als `G.AI.spuerer` nach dem Muster von `home` (`enemies.js` 281–287). Als Gegner statt als Geschoss, damit Treffer,
   Drops und Zielhilfe gelten; er entsteht über `spawnBrood` (Münzwert gedeckelt). Er zählt zur Grenze der Kleinteile (`KLEIN` in `endlos.js` 12), nicht zu den 24 Gegnern.
 - **Leistung.** Höchstens vier Spuren aus dem vorhandenen Teilchensystem, je Spürer ein vorgezeichnetes Bild.
@@ -332,7 +332,7 @@ Regeln für alle Aufgaben:
 | **MECH-4** Verfolger lesbar | 3.4 B, Ansagezeit je Vorlage | `js/gfx/umfeld-end.js`, `js/game/umfeld-end.js` | – | `sim-m9` und `sim-m10` gleich; Standbild mit Fingerfläche zeigt den Pfeilkopf frei |
 | **MECH-5** Einbau in den Endlosmodus | Vorlagen `SP.MECH.endlos` mit `ab` (G), Plätzen, Ausschlüssen; der Generator zieht sie, wenn das Thema kein Gelände hat, sonst zu einem Drittel; Faktor 0,85 auf die Dichte dieser Etappe; Verfolger ab G 3 (3.4 A) | `js/model/endlosplan.js` (`gelaendeWahl`), `js/data/endlos.js`, `js/tests/endlosplan.js` | MECH-2 bis -4, **END-8** | Bei C 3 hat jede Etappe auf dem Platz „Mechanik" eine; Prüflauf über 500 Startwerte ohne Verstoß. Die Regel „Gelände ist keine Kopie" (Test, Zeile 100) wird auf Vorlagen erweitert. |
 | **MECH-6** Gabelung | 4.1 | die vier neuen; `world.js` (`fracht`) | MECH-1 | Prüfungen aus 4.1; Münzen aus Kisten höchstens 5 % der Etappe, sonst in die Einnahmesumme aufnehmen |
-| **MECH-7** Spürer | 3.3, erst Spürer mit Werfer, dann Hakenschläger | die vier neuen; `world.js`, `js/game/endlos.js` (`KLEIN`) | MECH-2, MECH-3, **Entscheidung 1** | Prüfungen aus 3.3; nie mehr als vier zugleich |
+| **MECH-7** Spürer | 3.3, nur Spürer mit Werfer in der Kernschmelze | die vier neuen; `world.js`, `js/game/endlos.js` (`KLEIN`) | MECH-2, MECH-3, **Entscheidung 1** | Prüfungen aus 3.3; nie mehr als vier zugleich |
 | **MECH-8** Treibnetz | 3.4 C | die vier neuen | MECH-4 | Prüfungen aus 3.4 |
 | **MECH-9** Suchrakete lebendiger (freiwillig) | nur Bild: Ausstoß, Zündung, Spur der Fusion Brandrakete + Suchdrohnen | `js/gfx/` | Entscheidung 1 | Fingerabdruck und alle Zeitraffer gleich |
 | **MECH-10** Nachläufer, Bergungskreis | 4.2 und 4.3, zwei getrennte Commits | die vier neuen; `world.js` | MECH-5 | Prüfungen aus 4.2 und 4.3 |
@@ -347,7 +347,7 @@ Spürer → Missionen 3 und 4, Schotts → Mission 10. Jeder Schritt verlangt ne
 
 | Nr. | Frage | Empfehlung |
 |---|---|---|
-| 1 | Dürfen Gegner wieder Raketen haben, obwohl Raketen früher auf Wunsch gestrichen wurden? | **Ja**, aber nur abschießbar und mit begrenzter Lenkzeit. Für den Spieler keine neue Grundwaffe. |
+| 1 | Dürfen Gegner wieder Raketen haben, obwohl Raketen früher auf Wunsch gestrichen wurden? | **Entschieden:** nur in der Kernschmelze, abschießbar und mit begrenzter Lenkzeit (3.3). Für den Spieler keine neue Grundwaffe. |
 | 2 | „Durchschießen muss": Soll die Rissplatte ohne Schuss zerfallen? | **Ja.** Sonst sitzt ein überhitztes oder schwaches Schiff fest. Wer schießt, ist schneller und bekommt die Beute. |
 | 3 | Zuerst nur im Endlosmodus, oder gleich in den Missionen? | **Zuerst Endlosmodus.** Die Missionen sind abgestimmt; jede Änderung dort verlangt neues Messen. |
 | 4 | Sollen Verfolger im Endlosmodus schon vor Mission 9 auftauchen? | **Ja**, ab G 3 mit Drohnen. Mission 9 verliert etwas Überraschung, behält aber Hetzer, Biss und Fenris. |

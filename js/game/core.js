@@ -92,7 +92,7 @@
   }
 
   /* ---------- Missionsstart / -ende ---------- */
-  const TESTLVL = { id: 'test', name: 'Testgelände', tint: '#4a5a9a', hpMul: 1, dmgMul: 1, creditMul: 0, reward: 0, waves: [] };
+  const TESTLVL = { id: 'test', name: 'Testgelände', tint: '#4a5a9a', hpMul: 1, dmgMul: 1, creditMul: 0, reward: 0, flug: 1, waves: [] };
   let testMods = [], testLvl = 1, testCo = false;
   const testUp = { rate: 0, crit: 0 };   // Waffen-Upgrades im Testgelände: gelten für alle gewählten Waffen
   function tkey(id) { return SP.key(id, testLvl, testUp.rate, testUp.crit); }
@@ -144,20 +144,20 @@
      el = { L, id }: eine fertige Etappe des Endlosmodus statt SP.LEVELS[idx] (G.endlosStart in js/game/endlos.js), idx ist dann ihre Stufe */
   G.start = function (idx, st0, sum, el) {
     bank(); sys.berichtEnde('abbruch');   // Neustart aus der Pause: der alte Flug endet hier
-    const test = idx === 'test', plan = el ? el.L : null;
-    const save = SP.save, stage = test || plan ? 0 : st0 || 0, L = test ? TESTLVL : plan || SP.stageLevel(SP.LEVELS[idx], stage), hilfe = test || plan || stage !== SP.runStage(idx) ? 0 : SP.hilfe(idx), st = SP.verstaerkt(SP.shipStats(save.ship), hilfe, idx);
-    const saat = !test && !plan && SP.szenario.an() ? Math.floor(SP.rng() * 4294967295) + 1 : 0;   // Szenario: Startwert der Aufstellung, steht im Bericht
+    const test = idx === 'test', plan = el ? el.L : null, sonder = G.sonder; G.sonder = null;   // sonder: Level außerhalb von SP.LEVELS (js/game/schleichflug.js)
+    const save = SP.save, stage = test || plan || sonder ? 0 : st0 || 0, L = sonder || (test ? TESTLVL : plan || SP.stageLevel(SP.karte(idx), stage)), hilfe = test || plan || sonder || stage !== SP.runStage(idx) ? 0 : SP.hilfe(idx), st = SP.verstaerkt(SP.shipStats(save.ship), hilfe, idx);
+    const saat = !test && !plan && !sonder && SP.szenario.an() ? Math.floor(SP.rng() * 4294967295) + 1 : 0;   // Szenario: Startwert der Aufstellung, steht im Bericht
     const queue = plan ? SP.withRng(plan.endlos.seed, function () { return sys.buildQueue(L); }) : saat ? SP.withRng(saat, function () { return sys.buildQueue(L); }) : sys.buildQueue(L);   // Endlos: auch die Zufallsspalten der Wellen folgen dem Startwert des Plans
     gfx.quality.neu();
     resize();
-    S = G.S = G.makeState({ idx: idx, L: L, st: st, shipId: save.ship, test: test, queue: queue, stage: stage, stages: test || plan ? 1 : SP.stagesOf(SP.LEVELS[idx]).length, sum: sum, endlos: plan ? sys.endlosFlug(el) : null,
-      weapons: test ? SP.loadout(testKeys(), st, testCoKey(), null, save.ship, true) : SP.shipLoadout(st) });
+    S = G.S = G.makeState({ idx: idx, L: L, st: st, shipId: save.ship, test: test, queue: queue, stage: stage, stages: test || plan || sonder ? 1 : SP.stagesOf(SP.karte(idx)).length, sum: sum, endlos: plan ? sys.endlosFlug(el) : null,
+      weapons: test ? SP.loadout(testKeys(), st, testCoKey(), null, save.ship, true) : sys.leer(L) ? [] : SP.shipLoadout(st) });
     if (saat) S.saat = saat;
     S.hilfe = hilfe;   // Verstärkung: Aufschlag auf Hülle, Schild und bis Mission 6 Schaden (js/model/run.js)
     S.banner = plan ? sys.endlosBanner(L) : sys.stageBanner(L, stage);
     FX.reset(S, W, V.H); gfx.vorrat.mission(S);
     SP.audio.begin(plan ? plan.endlos.mission : idx);
-    sys.initTerrain(); sys.berichtStart();
+    sys.initTerrain(); sys.berichtStart(); sys.schleichStart(S);
     paused = false;
     for (const k in keys) keys[k] = false;
     cancelAnimationFrame(raf);
@@ -234,7 +234,7 @@
 
     if (pilot && !p.dead) pilotStep(dt);   // Simulations-Pilot (Balancing), nur als Entwicklerhilfe aktiv
     sys.updatePlayer(dt);                   // Flug, Energie, Wingmen, Hitze, Feuern
-    sys.stageOut(dt);                       // nach einer geschafften Etappe: Ausflug nach oben
+    sys.stageOut(dt); sys.schleichAus();    // nach einer geschafften Etappe: Ausflug nach oben
     if (S.endlos) sys.endlosSchritt(dt);    // Endlosmodus: Grenzen messen, Boss brennt aus, Ende der Etappe
     sys.updateBlasts();
     sys.updateShots(dt);                    // Spielergeschosse

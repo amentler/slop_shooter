@@ -1121,7 +1121,7 @@ wenn der Bedarf durch mehr Gegner je Mission gemessen ist. Ausprobieren: `&set=S
 
 ## 20. Mehr Gegner, von der Seite und von hinten: Mission 1 bis 6 (24.12.2026)
 
-Anlass: „Gerne mehr Gegner, auch mal von hinten, von der Seite.“ Je Mission 20 bis 22 % mehr Gegner als zusätzliche Gruppen (`GEGNER.md` 3.4), normale Gegner in Mission 1 5 %, danach 8 bis 12 % schneller
+Anlass: „Gerne mehr Gegner, auch mal von hinten, von der Seite.“ Je Mission 20 bis 22 % mehr Gegner als zusätzliche Gruppen (`GEGNER.md` 3.4), normale Gegner in Mission 1 5 %, in Mission 2 bis 6 8 bis 12 % schneller
 (`SP.FOE.flug`). Etappendauer, Leben und Schaden der Missionen sind unverändert, `creditMul` sinkt: 18,2 / 13,7 / 11,4 / 34,5 / 42 / 39 → 16,5 / 12,2 / 10,4 / 30,5 / 37 / 35.
 
 `tools/balance/szenarien.ps1 -query "?m=szenarien&mis=1,2,3,4,5,6&seeds=1,2,3,4,5,6,7,8"`, Pilot 4, acht Reihen, vorher → nachher, beide mit Schiffstempo und Goliath aus Abschnitt 19:

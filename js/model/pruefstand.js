@@ -83,6 +83,8 @@
     if (!geliehen) { const d = ablage(); d.jetzt = c; sichern(d); }
     return c;
   };
+  /* Das eigene Schiff, wie es in der Werkstatt steht, als Kopie im Wegwerf-Stand (Schleichflug): samt Veredelung und ganzem Lager. */
+  P.eigen = function () { return !!echt && SP.importSave(JSON.stringify(echt)); };
   P.jetzt = function () { return jetzt; };
   P.meins = function () { return echt ? Object.assign(P.aus(echt), { m: jetzt.m, e: jetzt.e, boss: jetzt.boss }) : null; };
 
