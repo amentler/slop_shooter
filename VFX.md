@@ -197,6 +197,7 @@ Die Gegnergeschwindigkeit wird nur für die Optik bestimmt: letzte Position in `
 **Flammenwerfer** (`form === 'flame'`) als Partikelstrahl:
 - Jedes Flammengeschoss der eigenen Waffen ist eine Feuerzunge (`drawZunge`): zwei vorab gezeichnete Bilder je Waffenfarbe, heiß und ausbrennend, in Flugrichtung gestreckt, mit der Entfernung wachsend, an der Mündung blasser. Gegnerflammen bleiben weiche Scheiben.
 - Alle 0,45 s ein Glutpunkt; keine weiteren Kinder, die Zungen überlappen sich selbst.
+- Kein Treffer und keine Explosion der eigenen Waffen hellt das ganze Bild auf. Der weiße Kern (`kern`) ist höchstens etwa schiffsgroß, nie liegen zwei übereinander; überlagerte Knalle zeigen nur Ringe und Funken in Farbe (`fx.wucht`, `fx.blast`, `fx.folge`).
 - An der Mündung, solange gefeuert wird: `GLOW` in `b.c2`, Radius 7–10 flackernd.
 - Trifft eine Flamme einen Gegner: 1 bis 2 `FLAME` am Trefferpunkt, je Gegner höchstens alle 0,12 s, die seitlich wegschlagen (Feuer „umspült" den Gegner).
 - Menge: bei 15 Schuss/s und 0,5 s Flugzeit rund 8 Geschosse und 40 Kinder zugleich.

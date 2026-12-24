@@ -392,10 +392,10 @@
   /* Treffer einer Superwaffe ab der zweiten Ausbaustufe: größere Explosion; in der höchsten folgen Nachexplosionen. */
   function superHit(b, d, show) {   // show = false: Explosion derselben Salve ist schon gezeichnet
     const S = G.S;
-    if (show) FX.boom(b.x, b.y, b.color, b.tier >= 3 ? 3 : 2, b.r);
     const R = Math.max(b.explode || 0, 50);
+    if (show) FX.wucht(b.x, b.y, b.tier >= 3 ? R : R * 0.75, b);
     for (let i = 0; i < (b.after || 0) && S.blasts.length < 40; i++)
-      S.blasts.push({ t: S.t + 0.12 * (i + 1), x: b.x + rand(-R, R) * 0.8, y: b.y + rand(-R, R) * 0.8, r: R, dmg: d * b.afterDmg, color: b.color, burn: b.burn, still: !show });
+      S.blasts.push({ t: S.t + 0.12 * (i + 1), x: b.x + rand(-R, R) * 0.8, y: b.y + rand(-R, R) * 0.8, r: R, dmg: d * b.afterDmg, color: b.color, c3: b.c3, rb: b.rb, burn: b.burn, still: !show });
   }
   function updateBlasts() {
     const S = G.S;
@@ -404,7 +404,7 @@
       if (S.t < q.t) continue;
       S.blasts.splice(i, 1);
       if (q.glied) { sys.glied(q); continue; }   // Kettenreaktion ab Stufe 7 (js/game/wild.js)
-      if (!q.still) { FX.boom(q.x, q.y, q.color, 3, 22); SP.audio.play('boom'); }
+      if (!q.still) { FX.wucht(q.x, q.y, q.r, q); SP.audio.play('boom'); }
       for (const o of S.enemies) {
         if (o.dead || o.y < -o.r) continue;
         if (sys.near(o, q.x, q.y, q.r)) { damage(o, q.dmg, false); if (q.burn && !o.dead) { o.burn = Math.max(o.burn, q.burn); o.burnT = 3; } }

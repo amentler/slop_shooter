@@ -8,9 +8,11 @@
     ab: 7, voll: 10, boss: 0.25,
     glieder: [1, 2, 2, 3],   // Kettenreaktion auf Stufe 7 bis 10, nie länger
     knall: 24,               // so viele Folgeexplosionen und Eisbrüche warten höchstens zugleich
+    vorrat: 12, nach: 4,    // Folgeexplosionen je Waffe: so viele auf einmal, so viele kommen je Sekunde nach
     zeigen: 3,               // so viele davon werden je Zehntelsekunde gezeichnet, die übrigen wirken nur
     expl: 10, knallMin: 30,   // ab diesem Explosionsradius; die Folgeexplosion ist mindestens so groß
     splitter: 45, kreis: 14, rueck: 36,   // höchstens so viele Splitter, Kreisende je Waffe, Rückkehrer im Bild
+    sog: { zeit: [0.1, 0.08], kreis: [60, 35], tempo: 260, rest: 24 },   // Aufladen: Sekunden und Kreis auf (fast) Stufe 7 plus Zuwachs bis 10, px je Sekunde, Abstand zur Mitte, der bleibt
     text: {
       durch: 'jeder durchschlagene Gegner macht das Geschoss größer',
       expl: 'wer in der Explosion stirbt, explodiert selbst',

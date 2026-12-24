@@ -63,6 +63,13 @@
     ok('Z Deckel halten bei der Waffe mit den meisten Eigenschaften (' + viele.join(': ') + '; ' + pb + ' Geschosse, ' + bl + ' Folgeknalle)', viele[1] >= 3 && pb < 320 && bl <= Q.knall);
     const D9 = start(['blase'], 1), S9 = D9.S; stumm(D9); const feind = ziel(D9, 200, 200); let fremd = 0; [mit.streu, mit.expl, mit.pendel].forEach(function (id) { sys.salvo(w(id, 10), feind.x, feind.y, Math.PI / 2); }); lauf(D9, 2, function (S) { fremd += S.pb.length + S.blasts.length; });
     ok('Z Gegner mit denselben Waffen bekommen nichts davon', fremd === 0); G.stop();
+
+    /* ---------- Kein Bildblitz ---------- */
+    const FX = SP.fx, hell = Object.keys(M).filter(function (id) {
+      const g = w(id, 10); FX.clear(); FX.mute(false); let max = 0; const b = { x: 200, y: 300, vx: 0, vy: -300, r: 6, form: g.form, color: g.color, c2: g.c2, c3: g.c3, rb: g.rb };
+      FX.wucht(200, 300, Math.max(50, g.explode), b); FX.blast(200, 300, Math.max(40, g.explode), b); FX.folge(200, 300, 60, false, 150, 300); FX.folge(200, 300, 60, true, 200, 300); [1, 2, 3, 4].forEach(function (s) { FX.boom(200, 300, g.color, s); }); max = FX.bildblitz(); FX.clear(); return max > 0;
+    });
+    ok('Z keine Waffe hellt mit Treffern oder Explosionen das ganze Bild auf' + (hell.length ? ': ' + hell.slice(0, 3).join(', ') : ''), !hell.length);
     G.setTestMods([]); G.testLvl(1); SP.resetSave();
   });
 })();

@@ -14,32 +14,36 @@
   }
 
   /* Explosion: o ist in einer Explosion der Waffe w mit Schaden d gestorben und explodiert als Glied glied */
-  function nachknall(w, o, d, glied) {
+  function nachknall(w, o, d, glied, x0, y0) {   // (x0, y0) = woher der Funke kam
     const S = G.S, q = hat(w, 'expl');
     if (!q || glied > q.glieder || o.boss || voll(S)) return;
-    S.blasts.push({ t: S.t + 0.1, x: o.x, y: o.y, r: Math.max(Q.knallMin, w.explode) * (0.8 + 0.4 * q.k), dmg: d * (0.7 + 0.5 * q.k), color: w.color, burn: w.burn, w: w, glied: glied });
+    /* Vorrat je Waffe: vorrat Folgeknalle auf einmal, danach nach je Sekunde; sonst räumte eine einzige Ladung das ganze Feld */
+    const V0 = Q.vorrat, z = Math.min(V0, (w.knallV === undefined ? V0 : w.knallV) + Math.max(0, S.t - (w.knallT || 0)) * Q.nach); w.knallT = S.t; w.knallV = z;
+    if (z < 1) return;
+    w.knallV--;
+    S.blasts.push({ t: S.t + 0.14 + 0.04 * Math.min(8, wartend(S)), x: o.x, y: o.y, x0: x0 === undefined ? o.x : x0, y0: y0 === undefined ? o.y : y0, r: Math.max(Q.knallMin, w.explode) * (0.8 + 0.4 * q.k), dmg: d * (0.7 + 0.5 * q.k), color: w.color, burn: w.burn, w: w, glied: glied });
   }
   /* Eis: ein Gefrorener ist gestorben; die Scherben frieren die Nachbarn an */
   function zerspringen(e) {
     const S = G.S, w = e.eisW, q = hat(w, 'kalt'), n = (e.eisG || 0) + 1;
     if (!q || n > q.glieder || e.haltBy !== 'eis' || !(e.haltT > 0) || voll(S)) return;
-    S.blasts.push({ t: S.t + 0.08, x: e.x, y: e.y, r: 55 + 45 * q.k, dmg: w.dps * (0.05 + 0.1 * q.k), color: '#bff3ff', burn: 0, w: w, glied: n, eis: SP.ZUSTAND.kalt.voll * (0.45 + 0.6 * q.k) });
+    S.blasts.push({ t: S.t + 0.14, x: e.x, y: e.y, x0: e.x, y0: e.y, r: 55 + 45 * q.k, dmg: w.dps * (0.05 + 0.1 * q.k), color: '#bff3ff', burn: 0, w: w, glied: n, eis: SP.ZUSTAND.kalt.voll * (0.45 + 0.6 * q.k) });
   }
-  function voll(S) { let n = 0; for (const q of S.blasts) if (q.glied) n++; return n >= Q.knall; }
+  function wartend(S) { let n = 0; for (const q of S.blasts) if (q.glied) n++; return n; }
+  function voll(S) { return wartend(S) >= Q.knall; }
   /* Ein Glied bricht los (aufgerufen aus updateBlasts) */
   function glied(q) {
     const S = G.S, t = Math.floor(S.t * 10);
     if (S.wildT !== t) { S.wildT = t; S.wildN = 0; }
     if (S.wildN++ < Q.zeigen) {
-      if (q.eis) { FX.ring(q.x, q.y, q.r, q.color, 0.3, { lw: 3 }); FX.pop(q.x, q.y, q.color); }
-      else FX.blast(q.x, q.y, q.r, { color: q.color, rb: q.w.rb });
+      FX.folge(q.x, q.y, q.r, !!q.eis, q.x0, q.y0);
       SP.audio.play('boom');
     }
     for (const o of S.enemies) {
       if (o.dead || o.y < -o.r || !sys.near(o, q.x, q.y, q.r)) continue;
       if (q.eis && !o.boss) { sys.chill(o, q.eis, q.w); o.eisG = q.glied; }   // vor dem Schaden: wer dabei einfriert und stirbt, zerspringt auch
       sys.damage(o, q.dmg * (o.boss ? Q.boss : 1), false);
-      if (o.dead) { if (!q.eis) nachknall(q.w, o, q.dmg, q.glied + 1); }
+      if (o.dead) { if (!q.eis) nachknall(q.w, o, q.dmg, q.glied + 1, q.x, q.y); }
       else if (q.burn) { o.burn = Math.max(o.burn, q.burn); o.burnT = 3; }
     }
   }
@@ -92,21 +96,26 @@
     const A = W / 2 * (0.45 + 0.55 * q.k), m = Math.max(A, Math.min(W - A, b.x));
     b.rueck = { A: A, m: m, ph: Math.asin(Math.max(-1, Math.min(1, (b.x - m) / A))) }; b.vy = Math.min(330, -b.vy * 0.8); b.vx = 0; b.hit = null; b.dmg *= 0.6; b.life = b.max = 4;
   }
-  function zurueck(b, dt) { const q = b.rueck, x = b.x; q.ph += 3.4 * dt; b.vx = dt > 0 ? (q.m + Math.sin(q.ph) * q.A - x) / dt : 0; }
+  function zurueck(b, dt) { const q = b.rueck, T = 3.4; q.ph += T * dt; b.x = q.m + Math.sin(q.ph) * q.A; b.vx = Math.cos(q.ph) * q.A * T; }
 
-  /* Aufladen: vor dem Schuss zieht die Ladung kleine Gegner auf ihre Schusslinie; die Zeit dafür fehlt der nächsten Ladung nicht */
+  /* Aufladen: Vor dem Schuss zieht die Ladung kleine Gegner in einem begrenzten Kreis auf der Schusslinie zusammen. Seine Mitte liegt beim vordersten
+     Gegner nahe der Linie; die Gruppe rückt zusammen, aber nicht auf einen Punkt. Die Zeit dafür fehlt der nächsten Ladung nicht. */
   function sog(w, dt) {
-    const S = G.S, q = w.wild, x0 = S.p.x + w.mx * K.ship, y0 = S.p.y + w.my * K.ship, X = SP.STOSS.stoss;
+    const S = G.S, q = w.wild, Y = Q.sog, x0 = S.p.x + w.mx * K.ship, y0 = S.p.y + w.my * K.ship, X = SP.STOSS.stoss, R = Y.kreis[0] + Y.kreis[1] * q.k;
+    const klein = function (e) { return !(e.dead || e.boss || e.y < 0 || e.x < 0 || e.x > W || e.def.solid || e.def.rand || e.def.r > X.mitte || e.def.guard || e.hold > S.t); };
     if (!(w.sogT > 0)) {
-      w.sogD = w.sogT = 0.18 + 0.12 * q.k; w.sogA = sys.fireAngle(w, x0, y0);
-      const f = 210; FX.ring(x0 + Math.cos(w.sogA) * f, y0 + Math.sin(w.sogA) * f, 14, w.color, w.sogD, { r0: 90 + 80 * q.k, lw: 3 }); FX.ring(x0, y0, 8, w.color, w.sogD, { r0: 46, lw: 2 });
+      w.sogD = w.sogT = Y.zeit[0] + Y.zeit[1] * q.k;
+      const a = sys.fireAngle(w, x0, y0), cs = Math.cos(a), sn = Math.sin(a); let vorn = 1e9;
+      for (const e of S.enemies) { if (!klein(e)) continue; const dx = e.x - x0, dy = e.y - y0, t = dx * cs + dy * sn; if (t > 60 && t < vorn && Math.abs(dy * cs - dx * sn) < R) vorn = t; }
+      w.sogX = null; if (vorn > 1e8) { w.sogD = 0; return true; }   // niemand da: sofort schießen
+      w.sogX = x0 + cs * vorn; w.sogY = y0 + sn * vorn;
+      FX.ring(w.sogX, w.sogY, 12, w.color, w.sogD + 0.08, { r0: R, lw: 3 }); FX.ring(x0, y0, 8, w.color, w.sogD, { r0: 40, lw: 2 });
     }
-    const cs = Math.cos(w.sogA), sn = Math.sin(w.sogA), d = Math.min(dt, w.sogT), v = (200 + 380 * q.k) * d;
-    for (const e of S.enemies) {
-      if (e.dead || e.boss || e.y < 0 || e.def.solid || e.def.rand || e.def.r > X.mitte || e.def.guard || e.hold > S.t) continue;
-      const dx = e.x - x0, dy = e.y - y0, t = dx * cs + dy * sn; if (t < 60) continue;
-      const qx = -(dx - cs * t), qy = -(dy - sn * t), l = Math.sqrt(qx * qx + qy * qy); if (l < 3 || l > 130 + 90 * q.k) continue;
-      const m = Math.min(l, v * (e.elite || e.def.r > X.klein ? 0.5 : 1)), nx = Math.max(e.r, Math.min(W - e.r, e.x + qx / l * m)), ny = e.y + qy / l * m;
+    const v = Y.tempo * Math.min(dt, w.sogT);
+    if (w.sogX !== null) for (const e of S.enemies) {
+      if (!klein(e)) continue;
+      const dx = w.sogX - e.x, dy = w.sogY - e.y, l = Math.sqrt(dx * dx + dy * dy); if (l > R || l < Y.rest) continue;
+      const m = Math.min(l - Y.rest, v * (e.elite || e.def.r > X.klein ? 0.5 : 1)) / l, nx = Math.max(e.r, Math.min(W - e.r, e.x + dx * m)), ny = e.y + dy * m;
       if (S.ter.length && sys.terrainHit(nx, ny, e.r * 0.7)) continue;
       if (e.x0 !== undefined) e.x0 += nx - e.x;
       if (e.cy !== undefined) e.cy += ny - e.y;

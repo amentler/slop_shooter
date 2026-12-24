@@ -76,7 +76,8 @@ Bis der Bauplan (Abschnitt 1) kommt, gilt `js/model/catalog.js`:
   - Durchschlag: das Geschoss wächst je Gegner, bis auf das 2,6-Fache. Explosion: Tote explodieren weiter, 1, 2, 2, 3 Glieder auf Stufe 7 bis 10. Eis: Gefrorene zerspringen und
     kühlen Nachbarn, auf Stufe 10 frieren sie sofort ein. Streuung: Schüsse zersplittern beim ersten Einschlag einmal, ab Stufe 9 die Splitter noch einmal.
   - Zielsuche: ohne Ziel kreisen bis zu 14 Geschosse je Waffe ums Schiff und stürzen gemeinsam auf ein Ziel. Pendeln: kehrt oben um und schwingt breit zurück (60 % Schaden).
-    Aufladen: 0,2 bis 0,3 s Sog auf die Schusslinie; die Zeit geht von der nächsten Ladung ab.
+    Aufladen: 0,12 bis 0,18 s Sog in einem Kreis von 70 bis 95 px um den vordersten Gegner auf der Schusslinie, der die Gruppe sammelt; die Zeit geht von der nächsten Ladung ab.
+  - Folgeknalle je Waffe: 12 auf Vorrat, 4 je Sekunde kommen nach. Gezeichnet giftgrün, von Gegner zu Gegner versetzt; Eisbruch türkis mit Scherben und gezacktem Ring.
   - Deckel: 24 wartende Folgeknalle (3 je Zehntelsekunde gezeichnet), 45 Splitter, 36 Rückkehrer. Bosse bekommen von Folgeknallen und Rückkehrern ein Viertel, insgesamt höchstens +10 %.
 - **Suchstrahl** (`SP.SCHWENK`): Ein Dauerstrahl, der selbst zielt, bleibt an seinem Ziel, bis es fällt, und schwenkt dann in 0,13 s zum nächsten. Unterwegs trifft er, was er
   überstreicht; die Zeit ohne Treffer holt er am neuen Ziel nach, der Schaden je Sekunde bleibt gleich.
