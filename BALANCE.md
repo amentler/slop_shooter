@@ -1236,7 +1236,14 @@ Mission 7 mit weniger Bossschaden, passend / stark: 0,28 → Pilot 4 >5,5 / >4,8
 
 Vor Paket 3 und den kürzeren Vorwarnzeiten, mit dichterem Druck, acht Reihen, voll ausgebaute Aegis: `dmgMul` M7 10 → 12,5: 1,4 → 2,3 Versuche; M8 12,4 → 20: 1,0 → 1,5, → 24: 2,3; M9 21 → 24: 1,3 → 1,4.
 
-### 21.5 Offen
+### 21.5 Treffergrenze und Schaden, Zwischenstand
+
+- `SP.trefferGrenze(stufe)` gilt jetzt für den ganzen Verlust, auch mit Schildfaktor der Strahlen (vorher bis 45 % statt 30 %). `SP.IMPACT.capSpaet` = Grenze für Stufe 7, 8, 9 und ab 10, noch überall 0,3; höchstens 0,45 (Selbsttest).
+- `reihe()` in `js/game/bosses-end.js` rechnet mit dem echten Tempo (`sys.grundTempo`); Wirkung noch nicht gemessen.
+- M7 `bossDmg` 0,34 → 0,28 (Messung in 21.3).
+- Plan: Schaden am unteren Rand des Ziels, weil Trefferwirkung und langsameres Ziehen dazukommen. Ziel passend 2 bis 3 Versuche in M8.
+
+### 21.6 Offen
 
 - Schaden je Treffer und `SP.IMPACT.cap` für Mission 7 bis 10, dazu Herzwerk und Kronos.
 - Kernschmelze (Stufe 7, + 10 % Tempo), Prüfpilot über den kühlen Weg, acht Flüge: weiter 8 von 8 Siege, Rest am Kern 52 bis 55 % → 33 bis 42 %; über den heißen Weg unverändert 84 %.

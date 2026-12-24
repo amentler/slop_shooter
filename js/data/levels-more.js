@@ -53,7 +53,7 @@
          jeder Schuss im Zickzack läuft – Geröll und letztes Plattenpaar – Narziss, der selbst mit Platten und Ebenbild kämpft. */
       id: 'spiegelmeer', name: 'Spiegelmeer', boss: 'narziss', tint: '#7fe3ff',
       desc: 'Ein gefrorenes Meer aus Spiegelschollen: Jeder Schuss prallt einmal ab, auch der eigene. Narziss liebt nur sein Ebenbild.',
-      hpMul: 5, dmgMul: 10, bossDmg: 0.34, creditMul: 52, reward: 80000, first: 100000, druck: { every: 2.7, boss: 4.1, art: ['flanke', 'jagd', 'zange', 'peilung'] },
+      hpMul: 5, dmgMul: 10, bossDmg: 0.28, creditMul: 52, reward: 80000, first: 100000, druck: { every: 2.7, boss: 4.1, art: ['flanke', 'jagd', 'zange', 'peilung'] },
       stages: [
         {
           name: 'Treibeis', welt: 0, druck: { every: 4, boss: 5, art: ['flanke', 'jagd', 'peilung'] }, guard: { type: 'schuetze', name: 'Eiswart', arm: 'photonenlanze:6', hp: 2600, cr: 10000, way: 'acht', call: 'spiegler', every: 7 },
