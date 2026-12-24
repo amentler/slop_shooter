@@ -38,13 +38,12 @@ try {
   }
   [void](Send-Befehl 'Emulation.setDeviceMetricsOverride' @{ width = 390; height = 844; deviceScaleFactor = 2; mobile = $true })
   [void](Send-Befehl 'Page.navigate' @{ url = $base })
-  # Auf einem ausgelasteten Rechner lädt die Seite länger: warten, bis alle Skripte gelaufen sind, höchstens 60 s
-  for ($i = 0; $i -lt 60; $i++) {
-    Start-Sleep -Seconds 1
-    $da = Send-Befehl 'Runtime.evaluate' @{ expression = 'document.readyState === "complete" && !!window.SP'; returnByValue = $true }
+  # Warten, bis alle Skripte gelaufen sind und das Menü steht (höchstens 60 s): Auf einem ausgelasteten Rechner reicht keine feste Zeit
+  for ($i = 0; $i -lt 240; $i++) {
+    Start-Sleep -Milliseconds 250
+    $da = Send-Befehl "Runtime.evaluate" @{ expression = "document.readyState === 'complete' && location.protocol !== 'about:' && !!(window.SP && SP.game && SP.ui && SP.ui.view && SP.ui.view())"; returnByValue = $true }
     if ($da.result.value -eq $true) { break }
   }
-  Start-Sleep -Seconds 1
   $e = Send-Befehl 'Runtime.evaluate' @{ expression = [IO.File]::ReadAllText((Join-Path $PSScriptRoot "echtstart.js"), [Text.Encoding]::UTF8); awaitPromise = $true; returnByValue = $true }
   $titel = $(if ($e.exceptionDetails) { "ECHTSTART FEHLER " + $e.exceptionDetails.exception.description } else { [string]$e.result.value })
 } catch { $timeout = $true; $titel = "ECHTSTART ohne Ergebnis: " + $_.Exception.Message }

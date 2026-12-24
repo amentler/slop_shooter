@@ -1,4 +1,4 @@
-/* Sondereinsätze als eigener Block über den Szenarien (js/ui/szenarien.js, danach laden): Flugzeug und Waffen ansehen, dann starten.
+/* Sondereinsätze im Block „Proben“ über den Szenarien (js/ui/szenarien.js, danach laden); der Schleichflug hängt sich an derselben Stelle ein (js/ui/schleichflug.js): Flugzeug und Waffen ansehen, dann starten.
    Start, Ergebnisfenster und Urteil sind die der Szenarien. */
 (function () {
   'use strict';
@@ -12,10 +12,10 @@
   const liste = UI.views.szenarien, nach = liste.after, KURZ = { leicht: 'leicht', richtig: 'richtig', schwer: 'schwer' };
   UI.views.szenarien = function () {
     const h = liste(); if (!h) return h;
-    return '<div class="sz ez"><h4>Sondereinsätze (Probe)</h4><p class="dim">Festes Flugzeug, feste Waffen, eine eigene Etappe mit Boss.</p>' + SP.EINSAETZE.map(function (e) {
+    return '<div class="sz ez"><h3>Proben</h3><!--schleichflug--><p class="dim">Sondereinsätze: festes Flugzeug, feste Waffen, eine eigene Etappe mit Boss.</p>' + SP.EINSAETZE.map(function (e) {
       const an = offen === e.id, u = Z.urteil(e.id);
       return '<div class="sz-s' + (an ? ' on' : '') + '"><button class="sz-z" data-act="ezOffen" data-arg="' + e.id + '" aria-expanded="' + an + '"><span><b>' + esc(e.name) + '</b><small>' + esc(e.flugzeug.name) + ' · ' + e.waffen.length + ' Waffen</small></span>' + (u ? '<i class="' + u + '">' + KURZ[u] + '</i>' : '') + '</button>' + (an ? blatt(e) : '') + '</div>';
-    }).join('') + '</div>' + h;
+    }).join('') + '<h3>' + SP.SZENARIEN.length + ' Szenarien</h3></div>' + h;
   };
   UI.views.szenarien.after = function (root) {
     if (nach) nach(root);

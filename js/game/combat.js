@@ -18,6 +18,7 @@
   function damage(e, d, crit, still) {
     const S = G.S;
     if (e.dead || e.zu) return;   // zu: Randgeschütz noch in der Wand
+    if (e.def.koloss) d = sys.kolossTreffer(e, d);   // Schleichflug: jeder Schaden weckt
     if (e.block && !(d = sys.blockNimmt(e, d))) { if (S.ber) sys.mAbprall(); return; }   // Schild zu (Bollwerk, Matriarchin): nur Durchdringendes (schild.js)
     if (!e.boss && !e.guard && !S.endlos && !S.test) d *= SP.SCHADEN_NORMAL[S.idx] || 1;   // nur normale Gegner
     if (e.ward > S.t) d *= e.wardTake;   // vom Hüter geschützt
@@ -659,7 +660,7 @@
         const w = S.wings[i], side = i % 2 ? 1 : -1, rank = (i >> 1) + 1, f = Math.min(1, dt / 0.16);
         w.x += (p.x + side * 28 * K.ship * rank - w.x) * f; w.y += (p.y + 12 * K.ship * rank - w.y) * f;
       }
-      if (S.wings.length && !S.over) {
+      if (S.wings.length && !S.over && !sys.wingStill()) {
         S.wingT -= dt;
         if (S.wingT <= 0) {
           S.wingT = 0.45;

@@ -62,6 +62,7 @@
     const S = G.S, p = S.p;
     for (const e of S.enemies) {
       if (e.dead || !sys.near(e, p.x, p.y, Z.aura)) continue;
+      if (e.def.koloss) { sys.kolossAura(e, w); continue; }   // js/game/schleichflug.js
       sys.dot(e, w.dmg);
       if (w.burn && !e.dead) { e.burn = Math.max(e.burn, w.burn); e.burnT = 3; }
       if (w.frost && !e.dead && !solid(e)) e.coldT = Z.kalt.t;

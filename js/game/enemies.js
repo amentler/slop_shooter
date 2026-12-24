@@ -241,6 +241,7 @@
     const S = G.S;
     /* Wellen */
     while (S.qi < S.queue.length && S.queue[S.qi].t <= S.t && !voll()) { const q = S.queue[S.qi++]; sys.armRoll(spawnEnemy(q.type, q.x), q.elite); }
+    if (S.schl) sys.schleichSchritt(dt);   // js/game/schleichflug.js
     if (S.test) { // Testgelände: endlose, harmlose Ziele
       S.spT -= dt;
       if (S.spT <= 0 && S.enemies.length < 16) {
@@ -301,7 +302,7 @@
             else { const n = SP.foe('faecher', S.idx); fan(e.x, e.y + e.r, leadFrom(e.x, e.y, v), n, SP.FOE.luecke * (n - 1), v, shotOf(d.fire, '#c9a6ff')); }
           }
         }
-        if (e.y > V.H + 50 || e.x < -60 || e.x > W + 60) { e.dead = true; e.gone = true; continue; }
+        if ((e.y > V.H + 50 || e.x < -60 || e.x > W + 60) && !d.koloss) { e.dead = true; e.gone = true; continue; }
       }
       if (e.burnT > 0) {
         e.burnT -= real; sys.dot(e, e.burn * real);
@@ -312,6 +313,7 @@
       e.accT -= real;
       if (e.acc > 0 && e.accT <= 0) sys.flushDmg(e);
       if (e.boss) sys.bodyHit(e, real);
+      else if (e.def.koloss) sys.kolossNah(e, real);   // Schleichflug: schiebt nur, solange er friedlich ist
       else if (!p.dead && p.skill !== 'phase' && (!e.def.rand || p.skill === 'schild')) {   // Randgeschütze rammen nicht: das Schiff darf dicht heran
         if (sys.near(e, p.x, p.y, 9 * K.ship)) {
           const d = e.def;
@@ -321,7 +323,7 @@
         }
       }
       /* Wingmen: ein Zusammenstoß zerstört den Wingman (für den Rest der Mission) und den Gegner */
-      if (!e.dead && !S.over && !e.def.rand) for (let wi = S.wings.length - 1; wi >= 0; wi--) {
+      if (!e.dead && !S.over && !e.def.rand && !e.def.koloss) for (let wi = S.wings.length - 1; wi >= 0; wi--) {
         const w = S.wings[wi];
         if (sys.near(e, w.x, w.y, 6 * K.ship)) {
           S.wings.splice(wi, 1);
