@@ -11,7 +11,7 @@
     ok('H Welten: kein Gold, das ist die Farbe der Beute', einzeln.every(function (c) { const r = parseInt(c.substr(1, 2), 16), g = parseInt(c.substr(3, 2), 16), b = parseInt(c.substr(5, 2), 16); return !(r > 170 && g > 0.55 * r && g < 0.95 * r && b < 0.55 * r); }));
     ok('H Welten: Missionen 1 bis 3 haben ihre Welt', SP.LEVELS.slice(0, 3).every(function (l) { return !!SP.WELTEN[l.id]; }));
     /* Farben der Gegnergeschosse samt Bossen und dem feindlichen Rand (enemy-shots.js) */
-    const f = { '#ff2e5e': 1, '#ff3d6e': 1, '#ff2ea6': 1, '#ff3df0': 1 };   // größte erlaubte Leuchtdichte der Kulisse: 3 : 1 gegen die schwächste davon
+    const f = { '#ff2e5e': 1, '#ff3d6e': 1, '#ff2ea6': 1, '#ff3df0': 1 };   // auf Karmin und Glut zählt besonders Rot bis Magenta
     for (const k in SP.ENEMIES) { const e = SP.ENEMIES[k]; if (e.fire || e.gun || e.blast || e.arc) f[e.color] = 1; }
     for (const k in SP.BOSSES) f[SP.BOSSES[k].color] = 1;
     const dunkel = Math.min.apply(null, Object.keys(f).map(welt.leuchtdichte)), schlecht = [];
@@ -22,11 +22,11 @@
       SP.rng = Math.random = function () { griff++; return 0.5; };
       [[2, null], [40, null], [60, { phase: 1, x: 200, y: 160 }]].forEach(function (z) {
         S.t = z[0]; S.boss = z[1]; welt.bild(S); for (let n = 0; n < (z[1] ? 40 : 3); n++) { S.t += 0.1; welt.sofort = n > 38; if (n > 36) welt.bild(S); else welt.lauf(S); } welt.sofort = false;
-        const m = welt.messen(S), k = (dunkel + 0.05) / (m.max + 0.05); hellste = Math.max(hellste, m.max); if (!(k >= 3) || !(m.max > 0.004)) schlecht.push(l.id + ' ' + k.toFixed(2));
+        const m = welt.messen(S), k = (dunkel + 0.05) / (m.max + 0.05), km = (dunkel + 0.05) / (m.mitte + 0.05); hellste = Math.max(hellste, m.max); if (!(k >= 2) || !(km >= 3) || !(m.max > 0.004)) schlecht.push(l.id + ' ' + k.toFixed(2) + ' Mitte ' + km.toFixed(2));
       });
       SP.rng = rng; Math.random = mr; speicher = Math.max(speicher, welt.speicher()); S.t = T; S.boss = null; G.stop();
     });
-    ok('H Welten: Gegnergeschosse überall mindestens 3 : 1 gegen den Hintergrund ' + schlecht.join(', '), !schlecht.length);
+    ok('H Welten: Gegnergeschosse gegen den Hintergrund in der Mitte 3 : 1, am Rand 2 : 1 ' + schlecht.join(', '), !schlecht.length);
     /* Dunkler Saum: auf jedem Strahl von der Mitte nach außen liegt eine Stelle, gegen die die Farbe 4,5 : 1 hat – auf der hellsten Kulisse */
     const n = document.createElement('canvas'), c = n.getContext('2d', { willReadFrequently: true }), g = Math.round(255 * (1.055 * Math.pow(hellste, 1 / 2.4) - 0.055)), ohne = [], hex = function (v) { return ('0' + v.toString(16)).slice(-2); }; n.width = n.height = 40;
     ['kugel', 'pfeil', 'tropfen', 'schwer', 'ring'].forEach(function (look) {

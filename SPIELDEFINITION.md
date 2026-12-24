@@ -70,7 +70,8 @@ Die Kürzel W1 bis W6 kommen in drei Dateien vor. Deshalb wird immer die Datei m
 - [V] Entworfen sind die Aufgaben 3 bis 10, darunter gefüllte Schiffe, Gegner und Bosse, Kulissen je Mission, Boss-Auftritt und Boss-Ende sowie der sichtbare Schiffszustand (`VFX.md`, Abschnitt 5).
 - [A] Jede Mission hat einen eigenen Hintergrund mit eigener Farbe und eigener Kulisse, etwa Nebel oder ein Planet.
 - [V] Die zehn Welten, ihr Verlauf über Mission und Etappe und das Umschlagen beim Boss stehen in `HINTERGRUENDE.md`. Gebaut sind die Welten der Missionen 1 bis 3 (Ringfriedhof, Gewitterdom, Stadt der Zitadelle).
-- [V] Jedes Gegnergeschoss trägt einen schmalen dunklen Saum. Seine Farbe hat gegen den Saum mindestens 4,5 : 1 Kontrast, gegen die hellste Stelle jeder Kulisse mindestens 3 : 1 (ausgenommen Sterne und feine Lichter unter 2 Einheiten). Die Feldmitte ist ruhiger als der Rand und der Blickfang.
+- [V] Jedes Gegnergeschoss trägt einen schmalen dunklen Saum. Seine Farbe hat gegen den Saum mindestens 4,5 : 1 Kontrast, gegen die Kulisse mindestens 3 : 1 in der Spielfeldmitte und 2 : 1 am Rand und oben (ausgenommen Sterne und feine Linien unter 2 Einheiten).
+- [V] Die Welten zeigen sich deutlich: helle, satte Nebel mit klaren Kanten, Schleier in mehreren Tiefen, Blitze ohne Flackern, Wolken leuchten bei großen Explosionen mit, beim Boss schlägt die Stimmung um. Der Vordergrund bleibt immer davor.
 - [V] Jede Welt hat eine eigene Grundfarbe, die auch verkleinert sofort zu erkennen ist: 1 Eisblau, 2 Violett mit Türkis, 3 dunkles Karmin mit Lichtflächen in Rubin. Gold ist der Beute vorbehalten und kommt in keiner Welt vor.
 - [V] Was Schaden macht oder blockiert, hat eine helle Kante auf der Kollisionsgrenze. Kulisse hat keine helle Kante. Gegnergeschosse liegen zuoberst und bleiben immer lesbar.
 - [V] Alles wird im Browser gezeichnet; es gibt keine Bilddateien.

@@ -1,7 +1,7 @@
 /* Zwischenbilder und Szenen der Hintergrundwelten 1 bis 3 (HINTERGRUENDE.md 3), dazu Rauschen und Helfer für alle Welten.
    Ein Maler ist eine Generatorfunktion (d, w, h): er füllt das RGBA-Feld d und gibt nach jeder Zeile mit yield die Rechenzeit
    zurück; js/gfx/welt.js führt ihn in Portionen aus. Alle Bilder wiederholen sich nahtlos, Kantenlängen sind Zweierpotenzen.
-   Farben sind kräftig gemalt; auf dem Bildschirm gelten 78 % davon und der Helligkeitsdeckel.
+   Farben sind kräftig gemalt; auf dem Bildschirm gelten 110 % davon und der Helligkeitsdeckel.
    Gestaltungsregeln: keine runden hellen Punkte, keine hellen geschlossenen Umrisse, nichts Scharfes in Gegnergröße. */
 (function () {
   'use strict';
@@ -62,10 +62,10 @@
   const W1 = { tief: hx('#0a2a58'), eis: hx('#2f96e0'), tuerkis: hx('#2aa0b8'), stahl: hx('#5a80a8') };
   M.truemmer = {
     bilder: {
-      himmel: { w: 256, h: 512, malen: jePunkt(function (u, v, o) {
-        const a = wolke(u + 0.11, v + 0.3), b = wolke(u + 0.25 * a + 0.4, v * 2 + 0.3 * a), c = grat(u + 0.2 * b, v + 0.15 * a + 0.6);
-        misch(o, [3, 12, 30], W1.tief, st(0.3, 0.75, a)); dazu(o, W1.eis, 0.85 * st(0.46, 0.82, b)); dazu(o, W1.stahl, 0.7 * st(0.55, 0.8, wolke(u + 0.7, v + 0.1)));
-        dazu(o, W1.tuerkis, 0.45 * st(0.5, 0.8, b) * st(0.5, 0.85, c)); mal(o, 1 - 0.7 * st(0.55, 0.85, c) * st(0.6, 0.4, b));
+      himmel: { w: 256, h: 512, malen: jePunkt(function (u, v, o) {   // große Schwaden mit hellen Kanten zur Sonne (links oben), dazwischen tiefes Blau
+        const V2 = v * 2, wx = wolke(u + 0.11, V2 + 0.3) - 0.5, wy = wolke(u + 0.44, V2 + 0.62) - 0.5, x = u + wx * 0.4, y = V2 + wy * 0.4, a = wolke(x + 0.5, y + 0.2), b = grat(x * 2 + 0.6, y * 2 + 0.2), d = a * 0.9 + b * 0.18;
+        const li = (a - wolke(x + 0.48, y + 0.176)) * 6 + (b - grat(x * 2 + 0.582, y * 2 + 0.172)) * 0.5, k = st(0.42, 0.95, d), hell = Math.max(0, Math.min(1, 0.36 + li * 1.4)), saum = st(0.43, 0.53, d) * st(0.68, 0.54, d);
+        misch(o, [2, 10, 30], W1.eis, k * (0.2 + 0.8 * hell)); mal(o, 0.5 + 0.8 * hell); dazu(o, [40, 130, 215], 0.6 * st(0.6, 1, hell) * k); dazu(o, [40, 170, 225], 0.9 * saum * (0.15 + 0.95 * hell));
       }) },
       planet: { w: 512, h: 256, malen: jePunkt(function (u, v, o) {   // Wolkenbänder, in Strömungsrichtung verwirbelt
         const s = wolke(u * 2, v * 2 + 0.2) - 0.5, s2 = wolke(u * 4 + s * 0.5, v * 4) - 0.5, y = v + s * 0.05 + s2 * 0.022;
@@ -104,22 +104,22 @@
         const kante = st(0.07, 0, ob + y), platte = 0.55 + 0.45 * st(0.35, 0.65, wolke(Math.floor(u * 52) / 52 + 0.3, Math.floor(v * 40) / 40));
         misch(o, [6, 14, 26], [40, 72, 104], platte * st(0.35, -0.3, y)); dazu(o, [150, 210, 245], 0.8 * kante * (0.4 + 0.6 * z)); o[3] = a;
       }) },
-      dunst: { w: 256, h: 256, malen: jePunkt(function (u, v, o) {
-        const a = wolke(u, v), b = wolke(u + 0.3 * a, v + 0.5); misch(o, [20, 60, 96], [80, 150, 190], b); o[3] = 0.55 * st(0.5, 0.85, a * 0.6 + b * 0.5);
+      dunst: { w: 256, h: 256, malen: jePunkt(function (u, v, o) {   // dünne, ziehende Schleier
+        const a = wolke(u, v), b = grat(u + 0.35 * a, v * 2 + 0.3), k = st(0.6, 0.86, a * 0.7 + b * 0.35); misch(o, [30, 90, 140], [130, 205, 240], b * k); o[3] = 0.6 * k;
       }) }
     },
     szene: function (z, b) {
-      const k = z.weg, H = z.H, x = 362 - 74 * k - z.px * 9, y = H * (0.80 - 0.13 * k) - z.py * 10 + 26 * z.boss, r = 172 + 108 * k, n = z.boss, w = -0.42;
-      b.kachel('himmel', 560, 1120, -z.px * 4, z.t * 3.5, { sterne: 0.5, echo: 0.5, hell: 1 - 0.35 * n });
+      const k = z.weg, H = z.H, x = 362 - 74 * k - z.px * 9, y = H * (0.80 - 0.13 * k) - z.py * 10 + 26 * z.boss, r = 196 + 112 * k, n = z.boss, w = -0.42;
+      b.kachel('himmel', 760, 1520, -z.px * 5, z.t * 6, { sterne: 0.5, echo: 1.1, hell: 0.95 - 0.4 * n });
       const ring = { innen: 0.6, mal: 6, lauf: z.t * 0.012, hof: 0.03, echo: 0.9, hell: 1.9 - 0.7 * n, fenster: 0.45 };
       b.ring('ring', x, y, r * 2.25, r * 0.74, w, Object.assign({ seite: -1 }, ring));
       const s = 0.5 * n;   // die Sonne wandert hinter den Planeten
-      b.kugel('planet', x, y, r, w + 0.12, { sonne: [-0.72 - 0.1 * s, -0.58, 0.42 - 1.2 * s], luft: [0.35, 1.1, 1.9], dreh: z.t * 0.004, mal: 1, dunst: 11, hell: 1.7 });
+      b.kugel('planet', x, y, r, w + 0.12, { sonne: [-0.72 - 0.1 * s, -0.62, 0.34 - 1.1 * s], luft: [0.35 + 0.3 * n, 1.1 + 0.5 * n, 1.9 + 0.5 * n], dreh: z.t * 0.004, mal: 1, dunst: 11 - 4 * n, hell: 2.3 });
       b.ring('ring', x, y, r * 2.25, r * 0.74, w, Object.assign({ seite: 1 }, ring));
       if (!z.sparsam) {
         const q = z.t * 5.5 - 120;
         if (q < H + 260 && z.boss < 1) b.bild('wrack', 105 + q * 0.12 - z.px * 16, q - z.py * 14, 430, 215, 0.42 + z.t * 0.0012, { alpha: 1 - z.boss, echo: 0.8 });
-        b.kachel('dunst', 620, 620, -z.px * 26, z.t * 26, { alpha: 0.8, echo: 1, schwung: [0.02, 0.02, 0.011, z.t * 0.15] });
+        b.kachel('dunst', 860, 700, -z.px * 30, z.t * 46, { alpha: 0.85 - 0.3 * n, echo: 1.4, dreh: 0.3, schwung: [0.02, 0.02, 0.011, z.t * 0.15] });
       }
     }
   };
@@ -153,24 +153,24 @@
         const gr = wolke(x, y), bl = grat(x * 2 + 0.1, y * 2), b2 = grat(x * 2 + 0.082, y * 2 - 0.028), g2 = wolke(x - 0.018, y - 0.026), d = gr * 0.86 + bl * 0.22, li = (gr - g2) * 6.2 + (bl - b2) * 0.62;
         const k = st(0.42, 0.98, d), hell = Math.max(0, Math.min(1, 0.36 + li * 1.5));
         const saum = st(0.41, 0.50, d) * st(0.62, 0.50, d);
-        misch(o, [34, 10, 78], [150, 62, 236], k * (0.25 + 0.75 * hell)); dazu(o, [120, 70, 150], 0.8 * st(0.55, 1, hell) * k); mal(o, 0.4 + 0.8 * hell); dazu(o, [40, 215, 200], 0.85 * saum * (0.25 + 0.95 * hell));
+        misch(o, [34, 10, 78], [150, 62, 236], k * (0.25 + 0.75 * hell)); dazu(o, [120, 70, 150], 0.8 * st(0.55, 1, hell) * k); mal(o, 0.4 + 0.8 * hell); dazu(o, [40, 215, 200], 1.25 * saum * (0.25 + 0.95 * hell));
         o[3] = st(0.40, 0.66, d);
       }) },
       hals: { w: 256, h: 512, malen: jePunkt(function (u, v, o) { o[0] = 5; o[1] = 4; o[2] = 16; let d = 1; for (const s of HAELSE) d = Math.min(d, hals(u, v * 2, s)); o[3] = st(0.016, -0.010, d) * st(0.98, 0.7, v) * st(0.02, 0.1, u) * st(0.98, 0.9, u); }) }
     },
     szene: function (z, b) {
       const n = z.boss, a = 1 - n, k = z.weg, H = z.H, f = z.blitz * (0.5 + 0.5 * k);
-      b.kachel('himmel', 620, 1100, -z.px * 4, z.t * 3, { sterne: 0.35 * (1 - k), blitz: 3.4, echo: 1.4, hell: 1.25 - 0.35 * k });
+      b.kachel('himmel', 620, 1100, -z.px * 4, z.t * 5, { sterne: 0.35 * (1 - k), blitz: 4.5, echo: 1.8, hell: 1.45 - 0.35 * k });
       if (a > 0) {
-        b.kachel('wolke', 760, 760, -z.px * 9 + 90, z.t * 8, { alpha: 0.85 * a, blitz: 1.5, echo: 1.2, ton: [0.8, 0.85, 1], hell: 1.05 - 0.2 * k, schwung: [0.012, 0.012, 0.009, z.t * 0.13] });
+        b.kachel('wolke', 900, 900, -z.px * 9 + 90, z.t * 14, { alpha: 0.88 * a, blitz: 2.6, echo: 1.8, ton: [0.85, 0.85, 1], hell: 1.2 - 0.15 * k, schwung: [0.012, 0.012, 0.009, z.t * 0.13] });
         /* Das Wesen: nur im Licht jedes dritten Blitzes, hinter den vorderen Wolken */
         if (z.blitzNr % 3 === 1 && f > 0.02) b.bild('hals', 200 - z.px * 13, H * 0.52, 440, 880, 0, { alpha: Math.min(1, f * 1.9) * a, hell: 0.4 });
-        b.kachel('wolke', 1180, 1180, -z.px * 22 + 500, z.t * 17 + 300, { alpha: (z.sparsam ? 0 : 0.62 + 0.3 * k) * a, blitz: 0.45, echo: 1.1, ton: [1, 0.9, 1], hell: 1.05 - 0.25 * k, schwung: [0.016, 0.01, 0.007, z.t * 0.1 + 2] });
+        b.kachel('wolke', 1500, 1300, -z.px * 26 + 500, z.t * 38 + 300, { alpha: (z.sparsam ? 0 : 0.62 + 0.26 * k) * a, blitz: 0.9, echo: 1.5, ton: [1.1, 0.9, 1], hell: 1.25 - 0.2 * k, dreh: 0.25, schwung: [0.016, 0.01, 0.007, z.t * 0.1 + 2] });
       }
       if (n > 0) {   // Auge des Sturms
         const x = z.w.buehne[0] - z.px * 8, y = z.w.buehne[1] - z.py * 8, u = -z.t * 0.013 - 0.05 * z.puls;
-        b.ring('wolke', x, y, 840, 760, 0.3, { alpha: n, innen: 0.05, hof: 0.17, mal: 2, log: 1, tiefe: 0.52, weit: z.t * 0.012, zug: 0.62, lauf: u, blitz: 1.1, echo: 1.2, ton: [0.85, 1, 1.05], hell: 1.15 });
-        if (!z.sparsam) b.ring('wolke', x, y, 900, 860, 0.1, { alpha: 0.7 * n, innen: 0.17, hof: 0.2, mal: 1, log: 1, tiefe: 0.4, weit: z.t * 0.02 + 0.4, zug: 0.5, lauf: u * 1.6 + 0.3, echo: 1, blitz: 0.4, ton: [1, 0.72, 1], hell: 1 });
+        b.ring('wolke', x, y, 840, 760, 0.3, { alpha: n, innen: 0.05, hof: 0.17, mal: 2, log: 1, tiefe: 0.52, weit: z.t * 0.012, zug: 0.62, lauf: u, blitz: 1.1, echo: 1.2, ton: [1, 1, 1.05], hell: 1.5 });
+        if (!z.sparsam) b.ring('wolke', x, y, 900, 860, 0.1, { alpha: 0.7 * n, innen: 0.17, hof: 0.2, mal: 1, log: 1, tiefe: 0.4, weit: z.t * 0.02 + 0.4, zug: 0.5, lauf: u * 1.6 + 0.3, echo: 1, blitz: 0.8, ton: [1.15, 0.72, 1], hell: 1.35 });
       }
     }
   };
@@ -215,7 +215,7 @@
         const X = alt ? 2 * x + y + 2 * bx : x + bx, Y = alt ? 2 * y - x + 2 * by : y + by, k = (((Y | 0) % h + h) % h) * w + ((X | 0) % w + w) % w, N = alt ? B : A;
         let ha = N.haus[k], li = N.licht[k]; const e = Math.abs(n) * 60;   // Abstand zur Schnellstraße, etwa in Bildpunkten
         if (e < 5) { ha = 0.12; li = e > 1.6 && e < 3.4 ? 0.4 : 0.1; } else li = Math.max(li, 0.22 * Math.exp(-(e - 5) / 3));
-        const an = ha > 1.4 ? 1 : 0; d[q * 4] = 118 * ha + 60 * an; d[q * 4 + 1] = 14 * ha; d[q * 4 + 2] = 50 * ha; d[q * 4 + 3] = 138 * Math.min(1, li);
+        const an = ha > 1.4 ? 1 : 0; d[q * 4] = 112 * ha + 60 * an; d[q * 4 + 1] = 6 * ha; d[q * 4 + 2] = 38 * ha; d[q * 4 + 3] = 138 * Math.min(1, li);
       }
       yield;
     }
@@ -229,7 +229,7 @@
       const m = 5 + Math.floor(r() * 6), p = r();
       for (let j = 0; j < t; j++) { if (j % 12 === 11) yield; for (let i = 0; i < b; i++) {
         const li = i < 2 || j < 2 ? 1 : 0, re = i > b - 3 || j > t - 3 ? 1 : 0, n = wolke((x + i) / w * 2, (y + j) / h * 2), fuge = (i % (m * 2) === 0 || j % (m * 3) === 0) ? 0.72 : 1, k = (0.5 + 0.5 * n + 0.45 * li - 0.32 * re) * fuge * ho;
-        setz(x + i, y + j, [136 * k + 70 * li, 20 * k + 18 * li, 56 * k + 26 * li], 1);
+        setz(x + i, y + j, [128 * k + 80 * li, 10 * k + 12 * li, 42 * k + 24 * li], 1);
       } }
       yield;
       if (p > 0.6 && b > 22 && t > 22) for (let j = 7; j < t - 7; j++) for (let i = 7; i < b - 7; i++) if (j % 9 < 6) setz(x + i, y + j, [150, 20, 46], 0.55);   // Lichtbänder
@@ -244,6 +244,12 @@
     bilder: {
       stadt: { w: 512, h: 512, malen: stadtUnten, grob: jePunkt(function (u, v, o) { const n = wolke(u * 3, v * 3), g = grat(u * 2, v * 2); o[0] = 70 * n; o[1] = 10 * n; o[2] = 32 * n; o[3] = 0.5 * st(0.55, 0.9, g); }) },
       dach: { w: 512, h: 512, malen: daecher, grob: jePunkt(function (u, v, o) { o[0] = 40; o[1] = 5; o[2] = 16; o[3] = 0; }) },
+      dunst: { w: 256, h: 256, malen: jePunkt(function (u, v, o) {   // glühender Rauch über der Stadt
+        const a = wolke(u, v), b = wolke(u + 0.3 * a, v * 2 + 0.4), k = st(0.55, 0.86, a * 0.65 + b * 0.4); misch(o, [70, 4, 20], [230, 24, 50], b * k); o[3] = 0.6 * k;
+      }) },
+      kegel: { w: 64, h: 256, malen: jePunkt(function (u, v, o) {   // Lichtkegel eines Suchscheinwerfers: Quelle oben, nach unten breiter und schwächer
+        const x = Math.abs(u * 2 - 1), b = 0.10 + 0.8 * v; o[0] = 255; o[1] = 40; o[2] = 78; o[3] = 0.7 * st(b, b * 0.15, x) * st(1, 0.25, v) * st(0, 0.03, v) * (0.85 + 0.3 * wolke(u, v * 2));
+      }) },
       schacht: { w: 256, h: 128, malen: jePunkt(function (u, v, o) {   // Wandring des Schachts: Rippen, Platten, glimmende Innenkante
         const p = u * 16, i = Math.floor(p), f = p - i, z = zufall(i * 13 + 5)(), rippe = st(0.1, 0.03, Math.min(f, 1 - f)), n = wolke(u * 4, v), stu = v < 0.45 ? 0.75 : 1;
         misch(o, [24, 4, 12], [150, 26, 56], (0.25 + 0.45 * z * stu + 0.3 * n) * (0.35 + 0.65 * v)); dazu(o, [110, 24, 44], 0.5 * rippe * v); mal(o, 1 - 0.6 * st(0.03, 0.005, Math.abs(v - 0.45)));
@@ -252,7 +258,7 @@
     },
     szene: function (z, b) {
       const n = z.boss, k = z.weg, bu = z.w.buehne, licht = 1 - 0.93 * n, H = z.H;
-      b.kachel('stadt', 560, 560, -z.px * 8, z.t * 15, { hell: 1.05 - 0.25 * n, glut: [1.05 * licht, 0.13 * licht, 0.22 * licht], dreh: -0.16, echo: 1.2, buehne: 1 });
+      b.kachel('stadt', 560, 560, -z.px * 8, z.t * 15, { hell: 1 - 0.2 * n, glut: [1.5 * licht, 0.17 * licht, 0.3 * licht], dreh: -0.16, echo: 1.2, buehne: 1 });
       if (!z.sparsam) b.kachel('dach', 700, 700, -z.px * 15 + 120, z.t * 22, { hell: 0.85 - 0.35 * n, echo: 1, alpha: 0.94, dreh: 0.31 });
       /* Schacht: fünf Ringe in wachsender Tiefe, jeder folgt dem Schiff etwas weniger */
       const na = Math.max(0, Math.min(1, (k - 0.32) / 0.5)), e = Math.max(na * na * (3 - 2 * na), n);
@@ -263,7 +269,13 @@
           b.ring('schacht', x, y, r, r, i * 0.5, { innen: i === 5 ? 0.3 : 0.70, mal: 2, lauf: (i % 2 ? -1 : 1) * z.t * 0.007 * (1 + i * 0.3), hof: i === 5 ? 0.4 : 0.015, tiefe: 0.999, echo: 0.7, hell: (1.15 - 0.17 * i) * (1 - n * (0.45 - 0.5 * puls * puls)) + 0.5 * z.puls, buehne: 0.35 });
         }
       }
-      if (!z.sparsam) b.kachel('dach', 1300, 1300, -z.px * 34 + 700, z.t * 40 + 200, { hell: 0.42 - 0.2 * n, dreh: -0.42, alpha: 0.9 * (1 - n) * (1 - 0.8 * e), ton: [0.8, 0.7, 1], echo: 0.8 });
+      if (!z.sparsam) {
+        for (let i = 0; i < 2 && n < 1; i++) {   // zwei Suchscheinwerfer schwenken von den Dächern aus
+          const L0 = 430, y0 = ((z.t * 22 + 150 + i * 520) % (H + 700)) - 250, x0 = (i ? 350 : 60) - z.px * 16, a = (i ? 0.75 : -0.75) + 0.42 * Math.sin(z.t * (0.33 + 0.09 * i) + i * 2);
+          b.bild('kegel', x0 - Math.sin(a) * L0 / 2, y0 + Math.cos(a) * L0 / 2, 150, L0, a, { alpha: 1 - n, hell: 1.5, buehne: 0 });
+        }
+        b.kachel('dunst', 900, 760, -z.px * 30, z.t * 48, { alpha: 0.75 - 0.35 * n, deckel: 0.7, echo: 1.6, dreh: -0.3, schwung: [0.02, 0.02, 0.010, z.t * 0.15] });
+      }
     }
   };
 })();

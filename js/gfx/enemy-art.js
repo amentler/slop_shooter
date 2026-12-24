@@ -28,7 +28,7 @@
   art.part = function (key, hw, hh, paint) { PARTS[key] = { hw: hw, hh: hh, paint: paint }; };
   function get(key) {
     const want = Math.min(3, Math.max(1, Math.ceil(V.scale * 4) / 4));
-    if (want !== scale) { scale = want; for (const k in CACHE) delete CACHE[k]; }
+    if (want > scale || want < scale * 0.5) { scale = want; for (const k in CACHE) delete CACHE[k]; }
     let s = CACHE[key];
     if (s) return s;
     const p = PARTS[key], n = document.createElement('canvas');
@@ -41,8 +41,11 @@
     s = CACHE[key] = { n: n, w: w, hw: p.hw, hh: p.hh };
     return s;
   }
+  art.bild = function (key) { return get(key).n; };   // zum Vorbereiten (js/gfx/vorrat.js)
+  art.teile = function () { return Object.keys(PARTS); };
   /* Setzt das Teil key an (x, y), gedreht um rot, gestreckt um sx/sy; fl = Stärke des Aufblitzens 0..1. */
   art.put = function (c, key, x, y, rot, sx, sy, fl) {
+    if (c.stift) { c.teil(get(key), x, y, rot, sx === undefined ? 1 : sx, sy === undefined ? 1 : sy, fl); return; }
     const s = get(key), plain = !rot && (sx === undefined || (sx === 1 && sy === 1));
     if (!plain) { c.save(); c.translate(x, y); if (rot) c.rotate(rot); if (sx !== undefined) c.scale(sx, sy); x = y = 0; }
     c.drawImage(s.n, x - s.hw, y - s.hh, s.hw * 2, s.hh * 2);
@@ -58,6 +61,7 @@
       c.drawImage(img, 0, 0, w, h, -s.hw * l, -s.hh, s.hw * l, s.hh * 2);
       c.drawImage(img, w, 0, w, h, 0, -s.hh, s.hw * r, s.hh * 2);
     };
+    if (c.stift) { c.hell = fl; half(s.n); c.hell = 0; return; }
     half(s.n);
     if (fl > 0) { const a = c.globalAlpha; c.globalAlpha = a * fl; half(s.w); c.globalAlpha = a; }
   };

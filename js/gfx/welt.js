@@ -1,11 +1,12 @@
-/* Hintergrundwelten: eigene ruhende Leinwand (#welt) unter dem durchsichtigen Spielfeld (#cv), gezeichnet mit WebGL.
+/* Hintergrundwelten: gezeichnet mit WebGL in eine eigene Textur, die unter allem anderen liegt (js/gfx/leucht.js).
    Jede Welt besteht aus wenigen kleinen Zwischenbildern (js/gfx/welt-maler.js), die in Portionen von wenigen Millisekunden
    gerechnet werden – im Menü für alle freigeschalteten Missionen; wer vorher losfliegt, sieht zuerst grobe Bilder. Je Bild liest die
    Welt nur den Flugzustand (Zeit, Boss, Schiff, Superwaffen) und legt etwa zehn Ebenen übereinander.
      gfx.welt.bild(S)            Ebenen für den Flugzustand S zeichnen; false = diese Mission hat keine Welt
      gfx.welt.vor(id)            Zwischenbilder einer Welt vorab rechnen (Menü)
      gfx.welt.fertig(id)         alles sofort zu Ende rechnen (Prüfhilfe)
-     gfx.welt.messen()           Leuchtdichte des letzten Bildes ohne Sterne { median, p99, max } (Prüfhilfe)
+     gfx.welt.schein(x, y, k, farbe)   große Explosion: die Wolken dort leuchten kurz auf
+     gfx.welt.messen()           Leuchtdichte des letzten Bildes ohne Sterne { median, p99, max, mitte } (Prüfhilfe)
      gfx.welt.webgl(v)           läuft die Kulisse über WebGL? v = false erzwingt den Ersatzweg
    Lesbarkeit: Jede Ebene begrenzt ihre Leuchtdichte auf SP.WELT_DECKEL, und alle Ebenen decken einander ab statt sich zu
    addieren – so kann auch die Summe den Deckel nie überschreiten. Zur Feldmitte sinkt er um SP.WELT_RUHE. Ohne WebGL rechnet derselbe Ablauf in JavaScript ein
@@ -58,10 +59,9 @@
   function laden(a) {
     const b = { w: a.w, h: a.h, d: a.roh, tex: null };
     if (geht) {
-      b.tex = g.createTexture(); g.bindTexture(g.TEXTURE_2D, b.tex);
+      b.tex = textur(g.REPEAT);
       g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
-      g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, b.w, b.h, 0, g.RGBA, g.UNSIGNED_BYTE, new Uint8Array(b.d.buffer));
-      [[g.TEXTURE_MIN_FILTER, g.LINEAR], [g.TEXTURE_MAG_FILTER, g.LINEAR], [g.TEXTURE_WRAP_S, g.REPEAT], [g.TEXTURE_WRAP_T, g.REPEAT]].forEach(function (q) { g.texParameteri(g.TEXTURE_2D, q[0], q[1]); });
+      g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, b.w, b.h, 0, g.RGBA, g.UNSIGNED_BYTE, new Uint8Array(b.d.buffer)); g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);   // so erwartet es die Leuchtschicht
       b.d = null;   // liegt jetzt im Bildspeicher; nach einem Kontextverlust wird neu gerechnet
     }
     return b;
@@ -86,32 +86,38 @@
     'else{c=vec4(p2.rgb,exp(-(r-1.)*p2.w)*(1.-smoothstep(1.15,1.25,r))*smoothstep(-.4,.7,s)*.8);}' +
     'if(r<1.&&r>1.-hof){sp=smoothstep(1.-hof,1.,r)*smoothstep(-.05,.75,s);c.rgb=mix(c.rgb,p2.rgb*smoothstep(-.4,.7,s),smoothstep(1.-hof,1.,r)*.45)+p2.rgb*sp;}}' +
     'float m=dot(c.rgb,vec3(.3333)),z=al*d*(em.w>.5?1.:c.a);vec3 o=c.rgb*ton.rgb;' +
-    'if(em.w>.5){sp=(em.w-1.)*smoothstep(.56,.8,c.a);o+=em.rgb*min(c.a,.55)+vec3(1.4,.8,.3)*sp;}else if(em.w>0.){sp=em.w*2.*smoothstep(.975,1.,c.a);o+=vec3(.7,.92,1.)*sp;}' +
-    'vec2 e=(w-l1.xy)/l1.z;o+=f1*m*exp(-dot(e,e));e=(w-l2.xy)/l2.z;o+=f2*(m+.06)*exp(-dot(e,e));' +
+    'if(em.w>.5){o+=em.rgb*min(c.a,.55);}else if(em.w>0.){sp=em.w*2.*smoothstep(.975,1.,c.a);o+=em.rgb*sp;}' +
+    'vec2 e=(w-l1.xy)/l1.z;o+=f1*m*exp(-dot(e,e));e=(w-l2.xy)/l2.z;o+=f2*(m+.14)*exp(-dot(e,e));' +
     'e=(w-bu.xy)/bu.z;o*=1.-bu.w*exp(-dot(e,e));' +
-    'e=(w-vec2(200.,ton.w*.42))/vec2(125.,ton.w*.27);float D=deckel*(1.-ruhe*exp(-dot(e,e)))*(1.+spitz*sp);o*=pow(D/(lum(o)+D*.62),.5);' +
+    'e=(w-vec2(200.,ton.w*.5))/vec2(170.,ton.w*.42);e.x=dot(e,e);float D=deckel*u[9].w*(1.-ruhe*exp(-e.x*e.x))*(1.+spitz*sp);o*=pow(D/(lum(o)+D*.62),.5);' +
     'if(sterne>0.){float s=stern(w+vec2(0.,-zeit*7.),46.,3.)*.7+stern(w+vec2(0.,-zeit*15.),71.,31.);o+=vec3(.62,.74,1.)*s*sterne*max(0.,1.-m*2.2);}' +
     'o+=(fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5)/255.;gl_FragColor=vec4(max(o,0.)*z,z);}';
   const NAMEN = ['v', 't', 'u'], UV = new Float32Array(16), UU = new Float32Array(48);   // je Ebene genau zwei Übergaben: Lage und Werte (in Firefox kostet jeder Aufruf)
   function vier(o, x, y, z, w) { UU[o] = x; UU[o + 1] = y; UU[o + 2] = z; UU[o + 3] = w; }
-  function bauen() {
-    geht = false; P = null;
-    const feld = document.getElementById('cv');
-    if (!cv) {
-      cv = document.createElement('canvas'); cv.id = 'welt'; cv.style.display = 'none'; feld.parentNode.insertBefore(cv, feld);
-      cv.addEventListener('webglcontextlost', function (e) { e.preventDefault(); P = null; });
-      cv.addEventListener('webglcontextrestored', function () { for (const k in saetze) delete saetze[k]; bauen(); });
+  /* Die Welt zeichnet mit dem Kontext der Leuchtschicht in eine eigene Textur; die Schicht legt sie unter alles (L.kulisse). Ohne WebGL
+     bekommt sie eine eigene kleine 2D-Leinwand (#welt) unter dem dann durchsichtigen #cv. */
+  const L = gfx.leucht;
+  let kontext, ziel = null;
+  function bauen() {   // stellt fest, ob der Kontext noch derselbe ist, und richtet sich sonst neu ein; true = WebGL
+    const kx = L.kontext();
+    if (kx === kontext) return geht;
+    kontext = kx; geht = !!kx; g = kx && kx.g; P = ziel = null; breit = 0; for (const k in saetze) delete saetze[k];
+    if (cv) cv.style.display = 'none';
+    if (!geht) {
+      if (!cv) { cv = document.createElement('canvas'); cv.id = 'welt'; cv.style.display = 'none'; const feld = document.getElementById('cv'); feld.parentNode.insertBefore(cv, feld); x2 = cv.getContext('2d'); }
+      return false;
     }
-    if (M.ohne) { ersatz(); return; }
-    try {
-      g = cv.getContext('webgl', { alpha: false, antialias: false, depth: false, stencil: false, failIfMajorPerformanceCaveat: true });
-      if (!g) { ersatz(); return; }
-      const pr = g.createProgram();
-      [[g.VERTEX_SHADER, VS], [g.FRAGMENT_SHADER, FS]].forEach(function (s) { const o = g.createShader(s[0]); g.shaderSource(o, s[1]); g.compileShader(o); g.attachShader(pr, o); });
-      g.bindAttribLocation(pr, 0, 'p'); g.linkProgram(pr);
-      qb = g.createBuffer(); g.bindBuffer(g.ARRAY_BUFFER, qb); g.bufferData(g.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), g.STATIC_DRAW);
-      P = { pr: pr, neu: true }; geht = true;
-    } catch (e) { g = null; ersatz(); }
+    const pr = g.createProgram();
+    [[g.VERTEX_SHADER, VS], [g.FRAGMENT_SHADER, FS]].forEach(function (s) { const o = g.createShader(s[0]); g.shaderSource(o, s[1]); g.compileShader(o); g.attachShader(pr, o); });
+    g.bindAttribLocation(pr, 0, 'p'); g.linkProgram(pr);
+    qb = g.createBuffer(); g.bindBuffer(g.ARRAY_BUFFER, qb); g.bufferData(g.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), g.STATIC_DRAW);
+    P = { pr: pr, neu: true }; ziel = { t: textur(g.CLAMP_TO_EDGE), f: g.createFramebuffer() };
+    return true;
+  }
+  function textur(rand) {
+    const t = g.createTexture(); g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_2D, t);
+    [[g.TEXTURE_MIN_FILTER, g.LINEAR], [g.TEXTURE_MAG_FILTER, g.LINEAR], [g.TEXTURE_WRAP_S, rand], [g.TEXTURE_WRAP_T, rand]].forEach(function (q) { g.texParameteri(g.TEXTURE_2D, q[0], q[1]); });
+    return t;
   }
   /* Das Programm übersetzt der Browser im Hintergrund; abgefragt wird es erst, wenn er fertig ist – sonst stünde das Bild. */
   const FERTIG = 0x91B1;   // COMPLETION_STATUS_KHR
@@ -119,28 +125,22 @@
     if (!P || g.isContextLost()) return false;
     if (!P.neu) return true;
     if (!sofort && g.getExtension('KHR_parallel_shader_compile') && !g.getProgramParameter(P.pr, FERTIG)) return false;
-    if (!g.getProgramParameter(P.pr, g.LINK_STATUS)) { const f = g.getProgramInfoLog(P.pr); if (window.console) console.warn('Welt: ' + f); tauschen(); return false; }
+    if (!g.getProgramParameter(P.pr, g.LINK_STATUS)) { const f = g.getProgramInfoLog(P.pr); if (window.console) console.warn('Welt: ' + f); P = null; return false; }
     NAMEN.forEach(function (n) { P[n] = g.getUniformLocation(P.pr, n); });
     P.neu = false;
     /* Ein unsichtbarer Probezug: manche Grafiktreiber übersetzen erst beim ersten Zeichnen – das soll im Menü geschehen */
-    const p = g.createTexture(); g.bindTexture(g.TEXTURE_2D, p); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, 1, 1, 0, g.RGBA, g.UNSIGNED_BYTE, new Uint8Array(4));
-    g.useProgram(P.pr); g.bindBuffer(g.ARRAY_BUFFER, qb); g.enableVertexAttribArray(0); g.vertexAttribPointer(0, 2, g.FLOAT, false, 0, 0); g.drawArrays(g.TRIANGLE_STRIP, 0, 4); g.deleteTexture(p);
+    groesse(); g.bindFramebuffer(g.FRAMEBUFFER, ziel.f); g.viewport(0, 0, breit, hoch); g.bindTexture(g.TEXTURE_2D, null);
+    g.useProgram(P.pr); g.bindBuffer(g.ARRAY_BUFFER, qb); g.enableVertexAttribArray(0); g.vertexAttribPointer(0, 2, g.FLOAT, false, 0, 0); g.drawArrays(g.TRIANGLE_STRIP, 0, 4); g.bindFramebuffer(g.FRAMEBUFFER, null);
     return true;
-  }
-  function ersatz() { geht = false; g = null; P = null; x2 = cv.getContext('2d'); if (!x2) tauschen(); }
-  function tauschen() {   // Leinwand hat schon einen WebGL-Kontext: neue Leinwand für den Ersatzweg
-    const n = document.createElement('canvas'); n.id = 'welt'; n.style.display = cv.style.display; cv.parentNode.replaceChild(n, cv); cv = n;
-    for (const k in saetze) delete saetze[k];
-    geht = false; g = null; P = null; breit = 0; x2 = cv.getContext('2d');
   }
 
   /* ---------- Ebenen: die Szene einer Welt ruft diese Befehle ---------- */
   const zuege = [];
   let nz = 0, akt = null, Z = null;
-  const LEER = [0, 0, 0, 0], EINS = [1, 1, 1];
+  const LEER = [0, 0, 0, 0], EINS = [1, 1, 1], EIS = [0.7, 0.92, 1];
   /* o: alpha, ton [r, g, b] (Vorgabe 0,45 × Helligkeit der Szene), sterne, blitz (Anteil am Blitzlicht), echo (Anteil am Schein der
-     Superwaffen), glut [r, g, b] (das Bild deckt ganz, sein Alphakanal leuchtet in dieser Farbe), fenster (volle Deckung im Bild glänzt: feine Lichter,
-     mit glut warm und 0..2, sonst eisweiß und 0..0,5) */
+     Superwaffen), glut [r, g, b] (das Bild deckt ganz, sein Alphakanal leuchtet in dieser Farbe), fenster 0..0,5 (volle Deckung im Bild glänzt in der Farbe glanz:
+     Linien unter 2 Einheiten), deckel (Anteil am Helligkeitsdeckel, für Ebenen, die sich zurückhalten sollen) */
   function zug(name, art, k, q, a, b, o) {
     const bild = akt.bilder[name];
     if (!bild || !(bild.fein || bild.grob)) return;
@@ -151,8 +151,8 @@
     if (neu > 0) lege(bild.fein, art, k, q, a, b, o, al * neu);
   }
   function lege(bild, art, k, q, a, b, o, al) {
-    const h = 0.78 * Z.hell * (o.hell === undefined ? 1 : o.hell), t = o.ton || EINS;
-    zuege[nz++] = { bild: bild, art: art, k: k, q: q, a: a, b: b, al: al, hof: o.hof || 0.02, ton: [t[0] * h, t[1] * h, t[2] * h], sterne: o.sterne || 0, blitz: o.blitz || 0, echo: o.echo || 0, glut: o.glut || null, fenster: o.fenster || 0, gh: Z.hell, sonne: o.sonne || LEER, buehne: o.buehne === undefined ? 1 : o.buehne };
+    const h = 1.1 * Z.hell * (o.hell === undefined ? 1 : o.hell), t = o.ton || EINS;
+    zuege[nz++] = { bild: bild, art: art, k: k, q: q, a: a, b: b, al: al, hof: o.hof || 0.02, ton: [t[0] * h, t[1] * h, t[2] * h], sterne: o.sterne || 0, blitz: o.blitz || 0, echo: o.echo || 0, glut: o.glut || null, fenster: o.fenster || 0, glanz: o.glanz || EIS, deckel: o.deckel || 1, gh: Z.hell, sonne: o.sonne || LEER, buehne: o.buehne === undefined ? 1 : o.buehne };
   }
   function mod(v, m) { return ((v % m) + m) % m; }
   function drehen(b, h, dx, dy, w) { const c = Math.cos(w), s = Math.sin(w); return [c / b, s / b, -mod((c * dx + s * dy) / b, 1), -s / h, c / h, -mod((-s * dx + c * dy) / h, 1)]; }
@@ -190,7 +190,7 @@
   function neuerFlug(S) {
     const w = SP.WELTEN[S.L.id];
     let ende = 0; (S.L.waves || []).forEach(function (q) { ende = Math.max(ende, q[0]); });
-    return { S: S, w: w, t: 0, T: S.t, ende: Math.max(20, ende + 8), px: 0, py: 0, boss: 0, bossAn: false, sieg: 0, phase: 1, puls: 0, ex: 200, ey: 300, ek: 0, ef: [1, 1, 1], weg: 0,
+    return { S: S, w: w, t: 0, T: S.t, ende: Math.max(20, ende + 8), px: 0, py: 0, boss: 0, bossAn: false, sieg: 0, phase: 1, puls: 0, gang: 0, ex: 200, ey: 300, ek: 0, ef: [1, 1, 1], weg: 0,
       blitzT: 3, blitzN: 1, blitz: 0, bx: 200, by: 300, bn: 0 };
   }
   const zahlen = {};
@@ -209,6 +209,8 @@
     if (S.over === 'win') f.sieg = Math.min(1, f.sieg + dt / 1.5);
     if (S.boss && S.boss.phase && S.boss.phase !== f.phase) { f.phase = S.boss.phase; f.puls = 1; }
     f.puls = Math.max(0, f.puls - dt); f.ek = Math.max(0, f.ek - dt / 1.1 * Math.max(0.35, f.ek));
+    let gang = 0; if (S.ter) for (const b of S.ter) if (b.kind === 'gang') gang = 1;   // echte Wände im Bild: Kulissenwände treten zurück
+    f.gang += Math.max(-dt, Math.min(dt, gang - f.gang));
     /* Schein der Superwaffen: Mündung und Nachexplosionen */
     for (const w of S.weapons) if (w.tier && w.charge && (w.flashT > 0 || w.burstT > 0)) schein(f, p.x + (w.mx || 0), p.y - (w.burstT > 0 ? 210 : 60), 0.55 + 0.15 * w.tier, w.color);
     for (const q of S.blasts) if (q.t - S.t < 0.03) schein(f, q.x, q.y, 1, q.color);
@@ -219,7 +221,7 @@
     const u = f.blitzN; f.blitz = u < 0.09 ? u / 0.09 : u < 0.2 ? 1 - 0.55 * (u - 0.09) / 0.11 : u < 0.28 ? 0.45 + 0.5 * (u - 0.2) / 0.08 : 0.95 * Math.exp(-(u - 0.28) * 2.6);
     if (ruhig && ruhig.matches) f.blitz *= 0.3;
     const b = f.boss, dunkel = b <= 0 || b >= 1 ? 0 : b < 0.4 ? glatt(b / 0.4) : 1 - glatt((b - 0.4) / 0.6);
-    return { t: f.t, weg: f.weg, boss: glatt((b - 0.3) / 0.7), bossRoh: b, hell: (1 - 0.6 * dunkel) * (1 + 0.15 * f.sieg), sieg: f.sieg, puls: f.puls, phase: f.phase, px: f.px, py: f.py, H: V.H, W: W, blitz: f.blitz, blitzNr: f.bn, bx: f.bx, by: f.by,
+    return { t: f.t, weg: f.weg, boss: glatt((b - 0.3) / 0.7), bossRoh: b, hell: (1 - 0.6 * dunkel) * (1 + 0.15 * f.sieg), sieg: f.sieg, puls: f.puls, gang: f.gang, phase: f.phase, px: f.px, py: f.py, H: V.H, W: W, blitz: f.blitz, blitzNr: f.bn, bx: f.bx, by: f.by,
       sparsam: gfx.quality.level() === 0, uhr: uhr(), sofort: !!Welt.sofort, w: f.w, f: f };
   }
   function glatt(x) { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }
@@ -228,15 +230,19 @@
   const DICHTE = [1, 1.25, 1.6, 1.6];   // Bildpunkte je Einheit und Güte: mehr sieht man der weichen Kulisse nicht an
   function groesse() {
     const s = geht ? Math.min(V.scale, DICHTE[gfx.quality.level()]) : 0.26, w = Math.max(16, Math.round(W * s)), h = Math.max(16, Math.round(V.H * s));
-    if (w !== breit || h !== hoch) { breit = cv.width = w; hoch = cv.height = h; puffer = null; }
+    if (w === breit && h === hoch) return;
+    breit = w; hoch = h; puffer = null; gezeigt = null;
+    if (!geht) { cv.width = w; cv.height = h; return; }
+    g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_2D, ziel.t); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, w, h, 0, g.RGBA, g.UNSIGNED_BYTE, null);
+    g.bindFramebuffer(g.FRAMEBUFFER, ziel.f); g.framebufferTexture2D(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.TEXTURE_2D, ziel.t, 0);
   }
   function lichter(z, o) {   // Blitz und Schein für eine Ebene
     const f = z.f, w = z.w, bl = w.blitz ? rgb(w.blitz) : EINS, k = o.blitz * z.blitz, e = o.echo * f.ek;
-    return [[f.bx, f.by, 170, 0], [bl[0] * k, bl[1] * k, bl[2] * k], [f.ex, f.ey, 130, 0], [f.ef[0] * e, f.ef[1] * e, f.ef[2] * e]];
+    return [[f.bx, f.by, 230, 0], [bl[0] * k, bl[1] * k, bl[2] * k], [f.ex, f.ey, 210, 0], [f.ef[0] * e, f.ef[1] * e, f.ef[2] * e]];
   }
   function malGL(z) {
-    g.viewport(0, 0, breit, hoch);
-    const f0 = rgb(z.w.farben[0]); g.clearColor(f0[0] * 0.6, f0[1] * 0.6, f0[2] * 0.6, 1); g.clear(g.COLOR_BUFFER_BIT);
+    g.bindFramebuffer(g.FRAMEBUFFER, ziel.f); g.viewport(0, 0, breit, hoch);
+    const f0 = rgb(z.w.farben[0]); g.clearColor(f0[0] * 0.6, f0[1] * 0.6, f0[2] * 0.6, 1); g.clear(g.COLOR_BUFFER_BIT); g.clearColor(0, 0, 0, 0);
     g.useProgram(P.pr); g.bindBuffer(g.ARRAY_BUFFER, qb); g.enableVertexAttribArray(0); g.vertexAttribPointer(0, 2, g.FLOAT, false, 0, 0);
     g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA); g.activeTexture(g.TEXTURE0); g.uniform1i(P.t, 0);
     UV.set([2 / W, -2 / V.H, 2 * (V.sx || 0) * 0.5 / W - 1, 1 - 2 * (V.sy || 0) * 0.5 / V.H], 12); vier(44, SP.WELT_DECKEL * PUFFER, z.t % 3000, ohneSterne ? 0 : SPITZE, z.w.ruhe || SP.WELT_RUHE);
@@ -246,11 +252,12 @@
       g.bindTexture(g.TEXTURE_2D, o.bild.tex);
       UV.set(o.k); for (let j = 0; j < 3; j++) { UV[4 + j] = o.q[j]; UV[8 + j] = o.q[3 + j]; }
       vier(0, o.art, o.al, o.hof, ohneSterne ? 0 : o.sterne); UU.set(o.a, 4); UU.set(o.b, 8); vier(12, o.ton[0], o.ton[1], o.ton[2], V.H);
-      if (e) vier(16, e[0] * o.gh, e[1] * o.gh, e[2] * o.gh, 1 + o.fenster); else vier(16, 0, 0, 0, o.fenster);
-      UU.set(l[0], 20); UU.set(l[2], 24); vier(28, bu[0], bu[1], bu[2], 0.75 * z.boss * o.buehne); UU.set(o.sonne, 32); UU.set(l[1], 36); UU.set(l[3], 40);
+      if (e) vier(16, e[0] * o.gh, e[1] * o.gh, e[2] * o.gh, 1); else vier(16, o.glanz[0], o.glanz[1], o.glanz[2], o.fenster);
+      UU.set(l[0], 20); UU.set(l[2], 24); vier(28, bu[0], bu[1], bu[2], 0.75 * z.boss * o.buehne); UU.set(o.sonne, 32); UU.set(l[1], 36); UU.set(l[3], 40); UU[39] = o.deckel;
       g.uniform4fv(P.v, UV); g.uniform4fv(P.u, UU);
       g.drawArrays(g.TRIANGLE_STRIP, 0, 4);
     }
+    g.disable(g.BLEND); g.bindFramebuffer(g.FRAMEBUFFER, null);
   }
   let ohneSterne = false;
 
@@ -286,9 +293,9 @@
       }
       const m = (C[0] + C[1] + C[2]) / 3, e = o.glut, A = o.al * d * (e ? 1 : C[3]), l = o.licht; let R = C[0] * o.ton[0], G = C[1] * o.ton[1], Bl = C[2] * o.ton[2];
       if (e) { const q = Math.min(0.55, C[3]) * o.gh; R += e[0] * q; G += e[1] * q; Bl += e[2] * q; }
-      for (let j = 0; j < 4; j += 2) { const f = l[j + 1]; if (f[0] + f[1] + f[2] > 0.004) { const dx = (x - l[j][0]) / l[j][2], dy = (y - l[j][1]) / l[j][2], q = (m + (j ? 0.06 : 0)) * Math.exp(-dx * dx - dy * dy); R += f[0] * q; G += f[1] * q; Bl += f[2] * q; } }
+      for (let j = 0; j < 4; j += 2) { const f = l[j + 1]; if (f[0] + f[1] + f[2] > 0.004) { const dx = (x - l[j][0]) / l[j][2], dy = (y - l[j][1]) / l[j][2], q = (m + (j ? 0.14 : 0)) * Math.exp(-dx * dx - dy * dy); R += f[0] * q; G += f[1] * q; Bl += f[2] * q; } }
       const bx = (x - bu[0]) / bu[2], by = (y - bu[1]) / bu[2], q = 1 - 0.75 * z.boss * o.buehne * Math.exp(-bx * bx - by * by); R *= q; G *= q; Bl *= q;
-      const cx = (x - 200) / 125, cy = (y - V.H * 0.42) / (V.H * 0.27), D = SP.WELT_DECKEL * PUFFER * (1 - (z.w.ruhe || SP.WELT_RUHE) * Math.exp(-cx * cx - cy * cy)), w = Math.pow(D / (lum(R, G, Bl) + D * 0.62), 0.5); R *= w; G *= w; Bl *= w;
+      const cx = (x - 200) / 170, cy = (y - V.H * 0.5) / (V.H * 0.42), ce = cx * cx + cy * cy, D = SP.WELT_DECKEL * PUFFER * o.deckel * (1 - (z.w.ruhe || SP.WELT_RUHE) * Math.exp(-ce * ce)), w = Math.pow(D / (lum(R, G, Bl) + D * 0.62), 0.5); R *= w; G *= w; Bl *= w;
       aus[0] += (R - aus[0]) * A; aus[1] += (G - aus[1]) * A; aus[2] += (Bl - aus[2]) * A;
     }
   }
@@ -308,44 +315,46 @@
   /* ---------- Schnittstelle ---------- */
   const Welt = gfx.welt = { sofort: false };
   function da(id) { return SP.has(SP.WELTEN, id) && !!M[id]; }
-  Welt.webgl = function (v) { if (v !== undefined) { M.ohne = !v; if (cv && v !== geht) { if (v) { const n = document.createElement('canvas'); cv.parentNode.removeChild(cv); cv = null; n.id = 'welt'; for (const k in saetze) delete saetze[k]; breit = 0; bauen(); } else tauschen(); } } if (geht === null) bauen(); return !!geht; };
+  Welt.webgl = function (v) { if (v !== undefined) L.webgl(v); return bauen(); };
   Welt.bild = function (S) {
     if (!da(S.L.id)) { if (cv) cv.style.display = 'none'; return false; }
-    if (geht === null) bauen();
+    bauen();
     const s = satz(S.L.id), z = verlauf(S), spar = z.sparsam;
     
-    if (geht && !bereit(z.sofort)) return !!geht || Welt.bild(S);   // noch nicht übersetzt: Bühnenfarbe
-    cv.style.display = '';
+    if (geht) { if (!bereit(z.sofort)) return false; } else cv.style.display = '';   // noch nicht übersetzt: einfache Kulisse
     /* Die Kulisse zieht langsam: 30 Bilder je Sekunde genügen (Sparsam 20). In einem der Bilder dazwischen wird gerechnet, was noch fehlt. */
     takt += z.uhr - vorhin; vorhin = z.uhr;
     const neu = gezeigt !== s;
     if (s.fein.length && z.sofort) arbeite(s.fein, 1e6);
-    if (!z.sofort && takt < (spar ? 45 : 28) && !neu && geht) { if (dran) { dran = false; rechne(s, S, 3); } return true; }
+    if (!z.sofort && takt < (spar ? 45 : 28) && !neu && geht) { if (dran) { dran = false; rechne(s, S, 3); } L.kulisse = ziel.t; return true; }
     if (neu || !geht) rechne(s, S, neu ? 24 : 2.5);
-    takt = 0; gezeigt = s; dran = true;
-    groesse(); Z = z; akt = s; nz = 0;
+    groesse();
+    takt = 0; gezeigt = s; dran = true; Z = z; akt = s; nz = 0;
     M[S.L.id].szene(z, B);
-    if (geht) malGL(z); else malJS(z, z.sofort ? 1e5 : 2);
+    if (geht) { malGL(z); L.kulisse = ziel.t; } else malJS(z, z.sofort ? 1e5 : 2);
     return true;
   };
   function rechne(s, S, ms) { if (arbeite(s.grob, ms) && pause(S)) arbeite(s.fein, Math.min(ms, 3)); }
   Welt.vor = function (id) {   // true = fertig
     if (!da(id)) return true;
-    if (geht === null) bauen();
+    bauen();
     if (geht && !bereit()) return false;
     return arbeite(satz(id).fein, 6);
   };
+  /* Eine große Explosion bei (x, y) hellt Wolken und Dunst dort kurz auf; k = Stärke, col = '#rrggbb' */
+  Welt.schein = function (x, y, k, col) { if (flug && flug.S === SP.game.S) schein(flug, x, y, k, col); };
   Welt.lauf = function (S) { return verlauf(S); };   // nur die Zeit weiterführen (Prüfhilfe)
-  Welt.fertig = function (id) { if (geht === null) bauen(); if (geht) bereit(true); if (da(id)) arbeite(satz(id).fein, 1e6); };
-  Welt.speicher = function () { let n = breit * hoch * 4 * (geht ? 3 : 1); for (const k in saetze) for (const b in saetze[k].bilder) { const q = saetze[k].bilder[b]; if (q.fein) n += q.fein.w * q.fein.h * 4; if (q.grob) n += q.grob.w * q.grob.h * 4; } return n; };
+  Welt.fertig = function (id) { bauen(); if (geht) bereit(true); if (da(id)) arbeite(satz(id).fein, 1e6); };
+  Welt.speicher = function () { let n = breit * hoch * 4; for (const k in saetze) for (const b in saetze[k].bilder) { const q = saetze[k].bilder[b]; if (q.fein) n += q.fein.w * q.fein.h * 4; if (q.grob) n += q.grob.w * q.grob.h * 4; } return n; };
   Welt.messen = function (S) {
     const l = []; ohneSterne = true; Welt.sofort = true; Welt.bild(S);
-    let d; if (geht) { d = new Uint8Array(breit * hoch * 4); g.readPixels(0, 0, breit, hoch, g.RGBA, g.UNSIGNED_BYTE, d); } else d = x2.getImageData(0, 0, breit, hoch).data;
+    let d; if (geht) { d = new Uint8Array(breit * hoch * 4); g.bindFramebuffer(g.FRAMEBUFFER, ziel.f); g.readPixels(0, 0, breit, hoch, g.RGBA, g.UNSIGNED_BYTE, d); g.bindFramebuffer(g.FRAMEBUFFER, null); } else d = x2.getImageData(0, 0, breit, hoch).data;
     ohneSterne = false; Welt.sofort = false;
-    for (let i = 0; i < d.length; i += 4) l.push(lum(d[i] / 255, d[i + 1] / 255, d[i + 2] / 255));
+    let mitte = 0;   // hellster Punkt der Spielfeldmitte (halbe Breite, halbe Höhe, elliptisch)
+    for (let i = 0; i < d.length; i += 4) { const v = lum(d[i] / 255, d[i + 1] / 255, d[i + 2] / 255), x = (i / 4 % breit / breit - 0.5) * 4, y = ((i / 4 / breit | 0) / hoch - 0.5) * 4; l.push(v); if (x * x + y * y < 1) mitte = Math.max(mitte, v); }
     l.sort(function (a, b) { return a - b; });
     const q = function (p) { return l[Math.min(l.length - 1, l.length * p | 0)]; };
-    return { median: q(0.5), p99: q(0.99), max: q(1) };
+    return { median: q(0.5), p99: q(0.99), max: q(1), mitte: mitte };
   };
   Welt.leuchtdichte = function (col) { const c = rgb(col); return lum(c[0], c[1], c[2]); };
   Welt.maler = M;

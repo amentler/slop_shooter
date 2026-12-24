@@ -32,7 +32,7 @@ try {
   foreach ($w in $welten.Split(',')) { foreach ($z in $wann.Split(',')) {
     $null = Send-Cdp "Page.navigate" @{ url = "http://localhost:$port/index.html?ship=aegis&mods=streu:2,welle$zusatz" }
     for ($i = 0; $i -lt 100; $i++) { Start-Sleep -Milliseconds 120; try { if ((Invoke-Seite "document.readyState === 'complete' && location.search.length > 1 && !!window.SCHAU && !!SP.save") -eq "true") { break } } catch { } }
-    if ($ohne) { $null = Invoke-Seite "SP.gfx.welt.webgl(false)" }
+    if ($ohne) { $null = Invoke-Seite "SP.gfx.leucht.webgl(false)" }
     $a = $(if ($z -eq "boss") { "'boss'" } elseif ($z -eq "blitz") { "0.6, true" } else { $z })
     "{0,-10} {1,-6} {2}" -f $w, $z, (Invoke-Seite "SCHAU('$w', $a)")
     $f = Invoke-Seite "document.getElementById('err').textContent"; if ($f -ne '""') { "FEHLERLEISTE $f" }

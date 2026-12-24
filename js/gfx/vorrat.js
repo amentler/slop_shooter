@@ -1,0 +1,38 @@
+/* Vorrat: Zwischenbilder (Gegner- und Bossteile, Schiff) in kleinen Portionen zeichnen und in den Bildatlas legen, bevor sie
+   gebraucht werden. Sonst fällt alles in das Bild, in dem eine neue Gegnerart oder der Boss erscheint, und das Spiel stockt.
+     gfx.vorrat.mission(S)   zu Beginn eines Flugs: zuerst die Gegner dieser Mission in der Reihenfolge ihres Auftritts, dann der Boss
+     gfx.vorrat.takt(ms)     höchstens so lange arbeiten; der Flug ruft es nach jedem Bild auf, im Menü läuft es im Leerlauf */
+(function () {
+  'use strict';
+  const SP = window.SP, gfx = SP.gfx, art = gfx.art;
+  const NAME = { drone: 'drohne', goliath: 'gol', hydra: 'hyd', leviathan: 'lev', arachne: 'ara', matriarchin: 'mat', erebos: 'ere' };   // Anfang der Teilnamen, wo er vom Typ abweicht
+  let liste = [];
+  function teile(typ) { const n = NAME[typ] || typ; return art.teile().filter(function (k) { return k === 'fl-' + typ || k === n || k.indexOf(n + '-') === 0; }); }
+  function bild(k) { return function () { gfx.leucht.vorlegen(art.bild(k)); }; }
+  const V = gfx.vorrat = {
+    mission: function (S) {
+      const typen = [], dazu = function (t) { if (t && typen.indexOf(t) < 0) typen.push(t); };
+      ((S.L && S.L.waves) || []).forEach(function (w) { const d = SP.ENEMIES[w[1]]; dazu(w[1]); if (d) [d.split, d.lay, d.bay].forEach(function (q) { dazu(q && q.type); }); });
+      if (S.L) dazu(S.L.boss && S.L.boss.type || S.L.boss);
+      const keys = []; typen.forEach(function (t) { if (typeof t === 'string') keys.push.apply(keys, teile(t)); });
+      art.teile().forEach(function (k) { if (keys.indexOf(k) < 0) keys.push(k); });
+      liste = keys.map(bild);
+      /* Schrift: Ziffern der Treffer, dann die Namen, die groß eingeblendet werden */
+      const F = 'px system-ui, sans-serif', wort = function (f, t, r) { String(t).split('').forEach(function (z, i, a) { if (a.indexOf(z) === i) liste.push(function () { gfx.leucht.buchstaben(f, z, r); }); }); };
+      wort('600 11' + F, '0123456789'); wort('700 15' + F, '0123456789+-'); wort('700 18' + F, '0123456789'); [18, 22, 27].forEach(function (p) { wort('700 ' + p + F, '0123456789', 3); });
+      const n = S.L && S.L.boss && SP.BOSSES[S.L.boss.type || S.L.boss]; if (n && n.name) wort('700 24' + F, (n.name + 'WARNUNG').toUpperCase());
+    },
+    takt: function (ms) {
+      if (!liste.length) return;
+      const e = performance.now() + ms;
+      do liste.shift()(); while (liste.length && performance.now() < e);
+    },
+    offen: function () { return liste.length; }
+  };
+  /* Im Menü: Schicht aufbauen (Schattierer übersetzen) und alle Teile vorbereiten, je Leerlauf ein paar Millisekunden. */
+  const spaeter = window.requestIdleCallback ? function (f) { window.requestIdleCallback(f, { timeout: 1500 }); } : function (f) { setTimeout(f, 60); };
+  function weiter() { if (!(SP.game && SP.game.S)) V.takt(4); if (liste.length) spaeter(weiter); }
+  window.addEventListener('load', function () {
+    setTimeout(function () { spaeter(function () { if (gfx.leucht.webgl() && !(SP.game && SP.game.S)) V.mission({}); spaeter(weiter); }); }, 600);
+  });
+})();

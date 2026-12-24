@@ -49,13 +49,12 @@
       if (b.arm) continue;
       const look = b.look || (b.color === '#ff3d6e' ? 'kugel' : 'pfeil'), k = Math.max(least, b.r / 4.5);
       art.put(c, shotPart(look, b.color), b.x, b.y, look === 'schwer' ? t * 5 + b.x * 0.05 : look === 'ring' || look === 'kugel' ? 0 : Math.atan2(b.vy, b.vx), k, k, 0);
-      gfx.leucht.loch(b.x, b.y, 10.5 * k);   // Loch in der Leuchtschicht in der gezeichneten Größe: vor Feuer und Blitz lesbar
     }
     /* Geschosse aus Spielerwaffen */
     c.fillStyle = DARK;
     for (const b of S.eb) if (b.arm && b.form !== 'flame') { c.globalAlpha = 0.9; c.beginPath(); c.arc(b.x, b.y, b.r + 6, 0, TAU); c.fill(); }
     c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
-    for (const b of S.eb) if (b.arm) { gfx.drawShot(c, b, t); gfx.leucht.loch(b.x, b.y, b.r + (b.form === 'flame' ? 6 : 9)); }
+    for (const b of S.eb) if (b.arm) gfx.drawShot(c, b, t);
     c.globalCompositeOperation = 'source-over';
     for (const b of S.eb) if (b.arm) {
       if (b.form === 'flame') { const k = b.life / b.max; c.globalAlpha = 0.8 * k; c.strokeStyle = FOE; c.lineWidth = 1.4; c.beginPath(); c.arc(b.x, b.y, b.r + 1, 0, TAU); c.stroke(); continue; }

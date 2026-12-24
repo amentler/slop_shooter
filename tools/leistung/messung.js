@@ -129,10 +129,12 @@
     start(z.flug); z.vor();
     return new Promise(function (ok) {
       const ab = [], js = [], cb = held; let l = 0, t0 = 0, i = 0, f = cb;
-      const T0 = S.t;
+      let T0 = S.t;
       window.requestAnimationFrame = function (fn) { f = fn; return -1; };
+      let anlauf = 30;   // erst einlaufen: der erste Zeitstempel nach dem Vorspulen stammt noch aus der Zeit davor und ergäbe eine Lücke von Sekunden
       const step = function (ts) {
-        if (!t0) t0 = l = ts;
+        if (anlauf > 0) { anlauf--; lenken(); z.je(i++); const g = f; f = null; if (g) g(ts); if (f) raf(step); else ok({ fehler: 'Flug zu Ende' }); return; }
+        if (!t0) { t0 = l = ts; T0 = S.t; }
         if (ts > l && ts - t0 > 300) ab.push(ts - l);
         l = ts; lenken(); z.je(i++);
         const a = performance.now(), g = f; f = null; if (g) g(ts); js.push(performance.now() - a);
@@ -140,6 +142,20 @@
       };
       raf(step);
     });
+  };
+  /* Aussetzer beim ersten Gebrauch: ganze Mission Bild für Bild, gemeldet werden Bilder über grenze ms mit dem, was dabei neu war. */
+  M.stocken = function (idx, grenze, bilder) {
+    start(idx); const lahm = [], neu = {}, ce = document.createElement; let lw = 0, tot = 0;
+    document.createElement = function (t) { if (t === 'canvas') lw++; return ce.apply(document, arguments); };
+    for (let i = 0; i < bilder && S && !S.ended; i++) {
+      lenken(); if (S.boss && S.boss.t > 12) S.boss.hp = Math.min(S.boss.hp, 1);
+      const a = performance.now(); upd(1 / 60); const b = performance.now();
+      if (i % 2 && !S.boss && tot === 0 && i > 5) { const u = b - a; if (u > grenze) lahm.push([S.t.toFixed(1), Math.round(u), 'nur Logik']); continue; }
+      const l0 = SP.gfx.leucht.geladen || 0; lw = 0; SP.gfx.render(); SP.game.sys.hud(); const c = performance.now(), typ = [];
+      S.enemies.forEach(function (e) { if (!neu[e.type]) { neu[e.type] = 1; typ.push(e.type); } });
+      if (c - a > grenze) lahm.push([S.t.toFixed(1), Math.round(b - a), Math.round(c - b), lw, (SP.gfx.leucht.geladen || 0) - l0, typ.join('+')]);
+    }
+    return { ende: S && S.t.toFixed(1), boss: !!(S && S.boss), lahm: lahm };
   };
   /* Menü: Aufbau der Ansicht (mit Layout) und Leerlauf in Echtzeit. */
   M.menue = function (view, n, zahl) {

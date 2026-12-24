@@ -9,7 +9,7 @@
   function seeded(seed) { let s = seed; return function () { s = s * 16807 % 2147483647; return s / 2147483647; }; }
   /* Rumpfplatten: versetzte Plattenreihen mit Fugen, Nieten und einem Warnstreifen */
   function hullPattern(c, color) {
-    const key = 'hull' + color;
+    const key = (c.stift ? 'hullw' : 'hull') + color;
     if (TEX[key]) return TEX[key];
     const t = texCanvas(96, 96), x = t.getContext('2d'), rnd = seeded(41);
     x.fillStyle = '#090c16'; x.fillRect(0, 0, 96, 96);
@@ -25,7 +25,8 @@
     }
     x.globalAlpha = 0.11; x.strokeStyle = color; x.lineWidth = 3;   // Warnstreifen in einer Plattenreihe
     for (let i = -24; i < 96; i += 12) { x.beginPath(); x.moveTo(i, 71); x.lineTo(i + 10, 49); x.stroke(); }
-    return (TEX[key] = c.createPattern(t, 'repeat'));
+    const m = c.stift ? {} : c.createPattern(t, 'repeat'); m.bild = t;   // bild: Kachel für den Zeichenstift der WebGL-Schicht
+    return (TEX[key] = m);
   }
   /* Meteorit: unregelmäßiger Körper mit Lichtkante, Schraffur und Kratern; zerstörbare glühen in Rissen */
   function rockSprite(solid, v) {
