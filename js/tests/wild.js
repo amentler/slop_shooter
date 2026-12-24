@@ -17,7 +17,7 @@
     ok('Z erst ab Stufe 7, bis Stufe 10 stärker, Ketten höchstens drei Glieder', ZEUG.every(function (t) { return !w(mit[t], 6).wild && [7, 8, 9, 10].every(function (l) { const x = w(mit[t], l).wild; return x[t] && x.k === (l - 6) / 4 && x.glieder <= 3; }); }));
     const erb = SP.recipeList().filter(function (id) { const x = w(id, 7), a = x.wild || {}, s = (x.form === 'bullet' || x.form === 'orb') && !x.rail; return s && M[id].from.some(function (z) { const y = w(z, 7).wild || {}; return (y.durch && !a.durch) || (y.expl && !a.expl) || (y.kalt && !a.kalt) || (y.streu && !a.streu); }); });
     ok('Z Fusionen, die schießen, erben Durchschlag, Explosion, Eis und Splitter' + (erb.length ? ': ' + erb.slice(0, 4).join(', ') : ''), !erb.length);
-    ok('Z das Waffenblatt kündigt es schon auf Stufe 1 an', /Ab Stufe 7:/.test(SP.ui.h.wild(mit.durch + ':1')) && SP.ui.h.wild(mit.durch + ':1').indexOf(Q.text.durch) > 0 && /voll entfesselt/.test(SP.ui.h.wild(mit.durch + ':10')));
+    ok('Z das Waffenblatt kündigt es schon auf Stufe 1 an', /Ab Stufe 7:/.test(SP.ui.h.wild(mit.durch + ':1')) && SP.ui.h.wild(mit.durch + ':1').indexOf(Q.kurz.durch) > 0 && SP.ui.h.wildListe(mit.durch + ':1').indexOf(Q.text.durch) > 0 && Object.keys(M).every(function (id) { return SP.ui.h.wild(id + ':10').replace(/<[^>]+>/g, '').length <= 50; }) && /Voll entfesselt/.test(SP.ui.h.wild(mit.durch + ':10')));
 
     /* ---------- Wirkung ---------- */
     const D1 = start([mit.durch], 10), S1 = D1.S; let r1 = 0, r0 = 0; for (let i = 0; i < 4; i++) ziel(D1, S1.p.x, S1.p.y - 90 - i * 50);

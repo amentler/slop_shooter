@@ -21,7 +21,8 @@
       such: 'ohne Ziel kreisen Geschosse ums Schiff, dann stürzen alle auf einen Gegner',
       pendel: 'Schüsse kehren oben um und schwingen breit zurück',
       lade: 'die Ladung zieht Gegner an, bevor sie losbricht'
-    }
+    },
+    kurz: { durch: 'Wachstum', expl: 'Kettenknall', kalt: 'Eisbruch', streu: 'Splitter', such: 'Schwarm', pendel: 'Rückkehr', lade: 'Sog' }   // Zeile im Waffenblatt; die Sätze stehen unter Details
   };
   /* Welche davon hat das Profil w? Liste der Kennungen, die auffälligste zuerst */
   function arten(w) {
@@ -38,5 +39,5 @@
     return o;
   };
   /* Sätze fürs Waffenblatt, auch schon vor Stufe 7 */
-  SP.wildText = function (key) { const p = SP.parseKey(key); return arten(SP.buildWeapon(p.id + ':' + p.lvl)).map(function (t) { return SP.WILD.text[t]; }); };
+  SP.wildText = function (key, kurz) { const p = SP.parseKey(key); return arten(SP.buildWeapon(p.id + ':' + p.lvl)).map(function (t) { return SP.WILD[kurz ? 'kurz' : 'text'][t]; }); };
 })();
