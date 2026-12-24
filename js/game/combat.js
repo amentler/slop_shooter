@@ -233,6 +233,8 @@
   function steerShot(b, dt) {
     const S = G.S;
     const sp = Math.sqrt(b.vx * b.vx + b.vy * b.vy) || 1;
+    let nah = 1;   // Anflug: 1 = weit weg, 0 = am Ziel
+    if (b.wave && b.homing) { b.x -= b.ox || 0; b.y -= b.oy || 0; }   // gelenkt wird die Mittellinie, die Welle liegt darüber
     if (b.homing) {
       let best = null, bd = 1e9;
       for (const e of S.enemies) {
@@ -247,9 +249,14 @@
         while (da < -Math.PI) da += TAU;
         const a = cur + Math.max(-b.homing * dt, Math.min(b.homing * dt, da));
         b.vx = Math.cos(a) * sp; b.vy = Math.sin(a) * sp;
+        nah = Math.max(0, Math.min(1, (Math.sqrt(bd) - best.r) / Math.max(110, sp * 0.24)));
       }
     }
-    if (b.wave) {   // seitlicher Versatz als Differenz zweier Sinuswerte, damit die Grundrichtung erhalten bleibt
+    if (b.wave && b.homing) {   // großer Ausschlag, der kurz vor dem Ziel zusammenläuft
+      b.amp = b.amp === undefined || nah < b.amp ? nah : b.amp + (nah - b.amp) * Math.min(1, 8 * dt);
+      const d = Math.sin(11 * (b.age + dt)) * b.wave * SP.TRAITS.base.welle.such * b.amp;
+      b.ox = -b.vy / sp * d; b.oy = b.vx / sp * d; b.x += b.ox; b.y += b.oy;
+    } else if (b.wave) {   // seitlicher Versatz als Differenz zweier Sinuswerte, damit die Grundrichtung erhalten bleibt
       const f = 11, d = (Math.sin(f * (b.age + dt)) - Math.sin(f * b.age)) * b.wave;
       b.x += -b.vy / sp * d; b.y += b.vx / sp * d;
     }
@@ -286,7 +293,7 @@
   /* Spur eines Railgun-Schusses: bleibt am Ort stehen, reine Darstellung ohne Wirkung. S.rails: { x, y, a, len, t0, life, foe, … } */
   function railTrail(x, y, a, len, w, n, foe, i) {
     const S = G.S, Q = SP.RAIL, R = (S.rails || []).filter(function (r) { return S.t < r.t0 + r.life; });
-    R.push({ x: x, y: y, a: a, len: len, t0: S.t, life: foe ? Q.foe : Q.trail, foe: foe, half: Math.min(7, 2 * w.width) * (foe ? K.foeShot : K.shot), n: n, color: w.rb ? 'hsl(' + (i * 47 + 200) % 360 + ',100%,74%)' : w.color, c2: w.c2, ph: (S.t * 7 + i) % 10 });
+    R.push({ x: x, y: y, a: a, len: len, t0: S.t, life: foe ? Q.foe : Q.trail, foe: foe, half: Math.min(7, 2 * w.width) * (foe ? K.foeShot : K.shot), n: n, color: w.rb ? 'hsl(' + (i * 47 + 200) % 360 + ',100%,74%)' : w.color, c2: w.c2, c3: w.c3, tg: w.tg, ph: (S.t * 7 + i) % 10 });
     for (let k = 0; k < R.length - Q.max; k++) R[k].life = Math.min(R[k].life, S.t - R[k].t0 + Q.fade);
     if (R.length > Q.max * 2) R.splice(0, R.length - Q.max * 2);
     S.rails = R;
@@ -454,7 +461,7 @@
       for (let i = 0; i < 32; i++) {
         const a = i / 32 * TAU;
         S.pb.push({ x: p.x, y: p.y, vx: Math.cos(a) * 520, vy: Math.sin(a) * 520, form: 'bullet', dmg: 10 * S.st.dmg * 4 + 20,
-          r: 4 * K.shot, z: K.shot, pierce: 999, hit: null, life: 2, max: 2, burn: 0, explode: 0, color: col, nocrit: true });
+          r: 4 * K.shot, z: K.shot, pierce: 999, hit: null, life: 2, max: 2, burn: 0, explode: 0, color: SP.shotColor(col), nocrit: true });
       }
       clearBullets(p.x, p.y, 150); FX.ring(p.x, p.y, 150, col, 0.5); S.shake = 6;
     } else if (id === 'schild') {
@@ -560,7 +567,7 @@
           S.wingT = 0.45;
           SP.audio.play('wing');
           for (const w of S.wings) S.pb.push({ x: w.x, y: w.y - 8 * K.ship, vx: 0, vy: -560, form: 'bullet', dmg: 6 * st.dmg, r: 2.5 * K.shot, z: K.shot,
-            pierce: 0, hit: null, life: 3, max: 3, burn: 0, explode: 0, color: S.ship.color });
+            pierce: 0, hit: null, life: 3, max: 3, burn: 0, explode: 0, color: SP.shotColor(S.ship.color) });
         }
       }
 

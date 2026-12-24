@@ -1,4 +1,4 @@
-/* Vektorglut – Musikspieler (SP.music). Rechnet die Phrasen eines Stücks vorab in kleine Puffer und spielt sie taktgenau ab;
+/* Musikspieler (SP.music). Rechnet die Phrasen eines Stücks vorab in kleine Puffer und spielt sie taktgenau ab;
    js/audio.js ist der einzige Aufrufer. Instrumente: instrumente.js, Noten: stuecke.js.
      make(ctx, ziel)   Spieler für einen AudioContext:
        tick()          etwa alle 60 ms: Vorrat rechnen, die nächsten Schläge einplanen

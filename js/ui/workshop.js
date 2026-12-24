@@ -139,7 +139,7 @@
       if (r) acts += btn('unfuse', k, 'Zerlegen');
       ['rate', 'crit'].forEach(function (u) { acts += btn('upDel', u + '|' + k, SP.WUP[u].short + ' ausbauen', p[u] ? '' : 'weg', p[u] < 1); });
       if (SP.fitAt(s.ship, 'wcool', sitz)) acts += btn('gearOut', 'wcool|' + sitz, 'Kühler ausbauen');
-      acts += btn('sellW', k, 'Verkaufen ' + cr(SP.sellValue(k)));
+      acts += SP.spareCount(k) < 1 ? btn('sellW', k, 'Verkaufen: erst ausbauen', '', true) : btn('sellW', k, 'Verkaufen ' + cr(SP.sellValue(k)));
       const upNode = function (u) {
         const x = SP.WUP[u], q = SP.quote({ up: u, key: k, slot: selSlot }), vor = q.key && p[u] < SP.WUP_MAX ? H.fuell(q.key, sitz) : null;
         return H.node({ act: 'upAdd', arg: u + '|' + k, tint: x.color, icon: '<canvas class="uicon" data-u="' + u + '" width="96" height="96"></canvas>', name: x.short, fill: p[u] / SP.WUP_MAX, q: q, ist: ist, vor: vor, zeigt: u === 'rate' && vor && vor.tempo > ist.tempo ? 'tempo' : 'wucht', say: x.name + ', ' + p[u] + ' von ' + SP.WUP_MAX + ' eingebaut' });
@@ -193,7 +193,8 @@
     };
     const tabs = '<div class="dock-tabs" role="tablist">' + Object.keys(TABS).filter(function (t) { return m !== 'wide' || t === 'haendler'; }).map(function (t) { return tabBtn(t, open === 'haendler' ? t === 'haendler' : t === lagerTab); }).join('') + goHtml() + '</div>';
     const shipPart = statsHtml(st, ws) + D.html({ selSlot: selSlot, arm: armed(), extra: shipsHtml(), layer: layer }), cls = ' t-' + open + ' l-' + layer;
-    const lager = pane('lager', layer === 'geraete' ? UI.gear.lager() : UI.lager.html()), rest = pane('haendler', UI.bench.shopHtml(m, UI.lager.shop(), UI.gear.shop()));
+    const zeigt = function (name) { return m === 'wide' || name === open; };   // der verdeckte Reiter bleibt leer: bei Hunderten Waffen wäre er die halbe Arbeit
+    const lager = pane('lager', !zeigt('lager') ? '' : layer === 'geraete' ? UI.gear.lager() : UI.lager.html()), rest = pane('haendler', !zeigt('haendler') ? '' : UI.bench.shopHtml(m, UI.lager.shop(), UI.gear.shop()));
     if (m === 'wide') {
       return '<div class="dock wide' + cls + '"><div class="dock-col c-lager"><div class="dock-tabs" role="tablist">' + tabBtn('lager', layer === 'waffen') + tabBtn('geraete', layer === 'geraete') + '</div>' + lager + '</div>' +
         '<div class="dock-col c-ship">' + shipPart + '</div><div class="dock-col c-side">' + detailHtml() + tabs + rest + UI.fit.html() + '</div></div>';
@@ -247,7 +248,6 @@
     old.outerHTML = detailHtml();
     UI.lager.icons(document.getElementById('ws-detail'));
     D.layout(body);          // am Handy macht die Bucht dem Blatt einer Waffe Platz
-    UI.bench.onSelect(body);   // Verkaufsfläche und Werkbank zeigen, was mit der Auswahl ginge
     show(body); shownSel = selId();
     UI.range.scan();   // Probeschuss der gewählten Waffe
   }
