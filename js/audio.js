@@ -126,6 +126,9 @@
     wing:       [0, 200, function (t) { tone(t, 'sine', 1100, 700, 0.035, 0.05); }],
     /* Treffer und Abschüsse */
     hit:        [0, 45, function (t) { noise(t, 'highpass', 2600, 0, 0.03, 0.07); tone(t, 'triangle', 420, 240, 0.03, 0.05); }],
+    /* Gegnergeschoss zerplatzt ohne Schaden: Schonzeit, Streifschuss, Schutzimpuls */
+    prallHuelle:[0, 60, function (t) { noise(t, 'bandpass', 1900, 700, 0.05, 0.1, 0.002, 1.5); tone(t, 'triangle', 300, 150, 0.05, 0.07); }],
+    prallSchild:[0, 60, function (t) { tone(t, 'sine', 1500, 950, 0.08, 0.07); noise(t, 'bandpass', 3600, 2200, 0.04, 0.03, 0.002, 3); }],
     reflect:    [0, 80, function (t) { tone(t, 'triangle', 1900, 2500, 0.06, 0.09); }],
     boom:       [1, 60, function (t) { noise(t, 'lowpass', 1400, 220, 0.28, 0.3); tone(t, 'sine', 150, 50, 0.22, 0.28); }],
     boomBig:    [1, 90, function (t) { noise(t, 'lowpass', 1100, 120, 0.55, 0.4); tone(t, 'sine', 95, 34, 0.5, 0.4); tone(t, 'triangle', 300, 80, 0.2, 0.12); }],
