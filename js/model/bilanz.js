@@ -24,5 +24,5 @@
     const l = Object.keys(w).sort(function (a, b) { return w[b] - w[a] || tief(b) - tief(a) || (a < b ? -1 : 1); });
     return l.length ? [l[0], w[l[0]]] : null;
   };
-  SP.kampagneFertig = function () { return SP.LEVELS.every(function (l) { return SP.save.completed[l.id]; }); };
+  SP.kampagneFertig = function () { return !!SP.save.completed[SP.FINALE]; };
 })();

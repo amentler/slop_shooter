@@ -60,7 +60,7 @@
     S = {};
     inside(function () {
       const L = { id: 'range', name: '', tint: '#4a5a9a', hpMul: next.hpMul || 1, dmgMul: 0, creditMul: 0, reward: 0, tempo: 1, waves: [] };
-      S = G.S = G.makeState({ idx: 0, L: L, st: st, shipId: id, test: true, queue: [], weapons: arms(st, id) });
+      S = G.S = G.makeState({ idx: 0, stufe: 1, L: L, st: st, shipId: id, test: true, queue: [], weapons: arms(st, id) });
       S.dropT = S.smallT = 1e9;
       S.wuchs = O.grow;
       const p = S.p; p.x = p.tx = W / 2; p.y = p.ty = O.H - O.bot;

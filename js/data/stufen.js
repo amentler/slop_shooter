@@ -1,0 +1,16 @@
+/* Stufe der Missionen (KAMPAGNE.md 6): Die Stärke (1 bis SP.STUFE_MAX) ist von der Nummer in der Kampagne getrennt. Alles, was sich nach
+   der Stärke richtet (Beute, Gegnerwaffen, Vorhalt, Tempo, Druck, Ansagen, Verstärkung, SP.SCHADEN_NORMAL, Musik), liest im Flug
+   SP.game.S.stufe und sonst SP.stufe(Index), nie den Index selbst. Eine Mission darf das Feld stufe auch selbst tragen.
+   Steht hinter levels*.js und encounters.js; mit der Datendatei je Mission wandert das Feld dorthin. */
+(function () {
+  'use strict';
+  const SP = window.SP;
+  const STUFE = { truemmer: 1, nebel: 2, zitadelle: 3, guertel: 4, traeger: 5, schlund: 6, spiegelmeer: 7, zwielicht: 8, treibjagd: 9, herzwerk: 10 };
+  SP.STUFE_MAX = 10;
+  SP.FINALE = 'herzwerk';   // mit dieser Mission ist die Kampagne geschafft
+  SP.LEVELS.forEach(function (L) { if (!L.stufe) L.stufe = STUFE[L.id]; });
+  /* Stufe der Mission mit dem Index idx; ohne Mission (Testgelände) NaN: Damit gilt überall der schwächste Wert, und kein Gegner trägt eine Waffe. */
+  SP.stufe = function (idx) { const L = SP.LEVELS[idx]; return L ? L.stufe : NaN; };
+  /* Index einer Mission nach Kennung; alles andere (Index, 'test') kommt unverändert zurück. */
+  SP.missionIdx = function (id) { const i = SP.LEVELS.findIndex(function (l) { return l.id === id; }); return i < 0 ? id : i; };
+})();

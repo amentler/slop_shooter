@@ -41,7 +41,7 @@
     return '<section class="ka-b" style="' + farben(L) + '" aria-live="polite">' + bild(L.id) + '<div class="ka-luft"></div><p class="ka-vor">Mission ' + (i + 1) + (n > 1 ? ' · ' + (st ? 'Etappe ' + (st + 1) + ' von ' + n : n + ' Etappen') : '') + (ok ? ' · <b class="ok">geschafft</b>' : '') + '</p>' +
       '<h3>' + L.name + '</h3><p class="ka-text">' + L.desc + '</p>' +
       '<p class="ka-daten"><span>Boss <b>' + SP.BOSSES[L.boss].name + '</b></span><span>Prämie ' + cr(L.reward) + '</span>' + (ok || !L.first ? '' : '<span>Erstbonus ' + cr(L.first) + '</span>') +
-      '<span>Waffen bis Stufe <b>' + SP.dropMaxLvl(i + 1) + '</b></span>' + (w ? '<span class="ok">Erbeutet: ' + SP.MODULES[SP.parseKey(w).id].name + '</span>' : '') +
+      '<span>Waffen bis Stufe <b>' + SP.dropMaxLvl(SP.stufe(i)) + '</b></span>' + (w ? '<span class="ok">Erbeutet: ' + SP.MODULES[SP.parseKey(w).id].name + '</span>' : '') +
       (hilfe ? '<span class="ok">Verstärkung: +' + Math.round(hilfe * 100) + ' % ' + (SP.hilfeRegel(i).schaden ? 'Hülle, Schild, Schaden' : 'Hülle und Schild') + '</span>' : '') + '</p>' +
       '<div class="ka-start' + (st ? ' st-btns' : '') + '">' + start + (neu ? '<button class="btn ka-schiff" data-act="zumSchiff" data-arg="' + esc(neu) + '" aria-label="Stärkeres Schiff bezahlbar: ' + SP.SHIPS[neu].name + ' ansehen"><small>Kaufbar</small>' + SP.SHIPS[neu].name + '</button>' : '') + '</div></section>';
   }

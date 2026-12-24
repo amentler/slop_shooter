@@ -19,7 +19,7 @@
   }
   /* Bewaffnung nach der Tabelle der Mission (SP.ARMS.carry); ein Elitegegner trägt immer etwas. */
   function armRoll(e, elite) {
-    const row = A.carry[G.S.idx] && A.carry[G.S.idx][e.type];
+    const row = A.carry[G.S.stufe - 1] && A.carry[G.S.stufe - 1][e.type];
     if (elite) makeElite(e);
     if (row && (elite || SP.rng() < row[0])) arm(e, row[1 + Math.floor(SP.rng() * (row.length - 1))]);
     return e;
@@ -133,7 +133,7 @@
     m.k = Math.min(1, m.k + dt / T);   // Ankündigung läuft: m.k = 0..1
     if (m.k < A.lock && !p.dead) m.a = turn(m.a, aim, 2.4 * dt);
     if (m.k < 1) return;
-    m.k = 0; m.t = A.every[m.kind] * SP.foe('takt', S.idx) * rand(0.85, 1.15) * (e.elite ? A.elite.every : 1);
+    m.k = 0; m.t = A.every[m.kind] * SP.foe('takt', S.stufe) * rand(0.85, 1.15) * (e.elite ? A.elite.every : 1);
     if (m.kind === 'beam' || m.kind === 'front') return;   // der Strahl selbst läuft in S.ebeams
     m.o = {}; m.gap = 0.1; m.nt = 0;
     m.n = m.kind === 'flame' ? 9 : m.kind === 'charge' && m.w.salvo > 1 ? 4 : m.w.tg.kanone && m.w.count < 3 ? 3 : 1;
@@ -154,7 +154,7 @@
 
   /* ---------- Beute ---------- */
   function dropArm(key, x, y) {
-    const S = G.S, w = SP.gegnerDrop(key, S.endlos ? S.endlos.dropZeile : S.idx + 1);
+    const S = G.S, w = SP.gegnerDrop(key, S.endlos ? S.endlos.dropZeile : S.stufe);
     if (!w) return false;
     S.pickups.push({ type: 'weapon', w: w, x: Math.max(20, Math.min(W - 20, x)), y: Math.max(20, y), t: 0 });
     return true;
@@ -164,7 +164,7 @@
     const S = G.S;
     if (S.test) return false;
     if (e.boss) {
-      const q = SP.signaturBeute(e.type, S.endlos ? S.endlos.dropZeile : S.idx + 1), ks = q.rest, y = Math.max(20, Math.min(V.H - V.bot - 40, e.y + 30)), at = function (i) { return e.x + (i - (A.bossMost - 1) / 2) * 60; };
+      const q = SP.signaturBeute(e.type, S.endlos ? S.endlos.dropZeile : S.stufe), ks = q.rest, y = Math.max(20, Math.min(V.H - V.bot - 40, e.y + 30)), at = function (i) { return e.x + (i - (A.bossMost - 1) / 2) * 60; };
       const u = q.sig && { type: 'weapon', w: q.sig, x: Math.max(20, Math.min(W - 20, at(0))), y: y, t: 0 };   // Signaturwaffe (js/model/signatur.js)
       if (u) S.pickups.push(u);
       for (let i = u ? 1 : 0; i < A.bossMost && ks.length; i++) dropArm(ks.splice(i ? Math.floor(SP.rng() * ks.length) : 0, 1)[0], at(i), y);

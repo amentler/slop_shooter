@@ -479,7 +479,7 @@
           SP.resetSave(); const s = SP.save;
           for (let i = 0; i < idx; i++) s.completed[SP.LEVELS[i].id] = true;
           s.unlocked = idx + 1;
-          for (let i = 0; i < (+q.get('funde') || idx * 5); i++) { const x = SP.rollWeaponDrop(1 + i % Math.max(1, idx)); SP.invAdd(x.id, x.lvl, 1); }
+          for (let i = 0; i < (+q.get('funde') || idx * 5); i++) { const x = SP.rollWeaponDrop(SP.stufe(i % Math.max(1, idx))); SP.invAdd(x.id, x.lvl, 1); }
           s.ups.rate = s.ups.crit = idx * 2;
           if (id !== 'vanguard') { SP.newShip(id); s.ship = id; }
           SP.ATTRS.forEach(function (t) { s.ships[id].attrs[t.id] = Math.min(SP.attrMax(id, t.id), Math.max(1, 2 * idx - 1)) * SP.ATTR_PTS; });
@@ -589,7 +589,7 @@
     log('Mission | Prämie | Signaturwaffe | übrige | zusammen | % der Prämie | Einzelwerte in höchster Stufe');
     SP.LEVELS.forEach(function (L, i) {
       seedRandom(i + 1); SP.resetSave(); SP.save.bossw = {}; SP.save.bossw[L.boss] = 2; let sig = 0, rest = 0; const N = 4000, w = function (x) { return x ? SP.sellValue(x.id + ':' + x.lvl) : 0; };
-      for (let k = 0; k < N; k++) { const r = SP.signaturBeute(L.boss, i + 1), ks = r.rest.slice(); if (r.sig) sig += w(r.sig); for (let n = r.sig ? 1 : 0; n < 2 && ks.length; n++) rest += w(SP.gegnerDrop(ks.splice(Math.floor(SP.rng() * ks.length), 1)[0], i + 1)); }
+      for (let k = 0; k < N; k++) { const r = SP.signaturBeute(L.boss, L.stufe), ks = r.rest.slice(); if (r.sig) sig += w(r.sig); for (let n = r.sig ? 1 : 0; n < 2 && ks.length; n++) rest += w(SP.gegnerDrop(ks.splice(Math.floor(SP.rng() * ks.length), 1)[0], L.stufe)); }
       log('M' + (i + 1) + ' | ' + L.reward + ' | ' + Math.round(sig / N) + ' | ' + Math.round(rest / N) + ' | ' + Math.round((sig + rest) / N) + ' | ' + Math.round(100 * (sig + rest) / N / L.reward) + ' | ' + SP.ARMS.boss[L.boss].map(function (k) { const p = SP.parseKey(k), l = Math.min(p.lvl, SP.dropMaxLvl(i + 1)); return p.id + ':' + l + ' ' + SP.sellValue(p.id + ':' + l); }).join(', '));
     });
     return 'beute';

@@ -62,7 +62,7 @@
     return Math.min(H.max, Math.round((H.start + H.je * (n - H.von)) * 100) / 100);
   };
   /* Regel der Verstärkung in der Mission idx. */
-  SP.hilfeRegel = function (idx) { return idx >= R.hilfe.spaet.ab ? R.hilfe.spaet : R.hilfe; };
+  SP.hilfeRegel = function (idx) { return SP.stufe(idx) > R.hilfe.spaet.ab ? R.hilfe.spaet : R.hilfe; };
   SP.verstaerkt = function (st, h, idx) { if (h) { st.hull = Math.round(st.hull * (1 + h)); st.shield = Math.round(st.shield * (1 + h)); st.dmg *= 1 + h * SP.hilfeRegel(idx).schaden; } return st; };
   /* Das teuerste Schiff, das der Händler verkauft, das die Kasse hergibt und das mehr kostet als das geflogene; null = keins. */
   SP.bessereWahl = function () {
