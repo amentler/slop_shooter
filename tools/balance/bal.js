@@ -20,11 +20,11 @@
   let win, SP;
   /* Güteklassen: eng = Simulations-Pilot des Spiels (js/game/core.js), set = abweichende Pilotenwerte. 3 = mittlerer Spieler:
      Pilot 2 mit menschlicher Reaktionszeit, kürzerer Vorausschau und Unaufmerksamkeit (Begründung: BALANCE.md 14). */
-  const CLASS = { 1: { eng: 1 }, 2: { eng: 2 }, 3: { eng: 2, set: { react: 0.4, look: 0.5, sight: 200, margin: 3, aimErr: 18, pick: 0.6, skill: 0.6, miss: 0.35, emiss: 0.1, wob: 14 } },
+  const CLASS = { 1: { eng: 1, kauf: 'phantom,schildwall,aegis' }, 2: { eng: 2 }, 3: { eng: 2, set: { react: 0.4, look: 0.5, sight: 200, margin: 3, aimErr: 18, pick: 0.6, skill: 0.6, miss: 0.35, emiss: 0.1, wob: 14 } },
     /* 4 = der Auftraggeber: sicherer als der mittlere Spieler, kennt die ersten beiden Missionen aber noch nicht (lern) und steigt auf
        größere Schiffe um (kauf). Geeicht an seinem Verlauf bis Mission 6: etwa 1 / 2–3 / 1 / 1 / 1 / 1 Versuche (BALANCE.md 17). */
-    4: { eng: 2, rate: 'blind', auch: 'energie', kauf: 'phantom,corsair', set: { react: 0.45, look: 0.42, sight: 150, margin: 2, aimErr: 16, pick: 0.7, skill: 0.6, miss: 0.5, emiss: 0.12, wob: 14 },
-      lern: [{ react: 0.65, look: 0.28, sight: 100, miss: 0.75, emiss: 0.3 }, { react: 0.65, look: 0.28, sight: 100, miss: 0.75, emiss: 0.3 }] } ,
+    4: { eng: 2, rate: 'blind', auch: 'energie', kauf: 'phantom,schildwall,aegis', set: { react: 0.45, look: 0.42, sight: 150, margin: 2, aimErr: 16, pick: 0.7, skill: 0.6, miss: 0.5, emiss: 0.12, wob: 14 },
+      lern: [{ react: 0.65, look: 0.28, sight: 100, miss: 0.75, emiss: 0.3 }, { react: 0.65, look: 0.28, sight: 100, miss: 0.75, emiss: 0.3 }] },
     /* 5 = geeicht an neun echten Flügen (Modus echt, BALANCE.md 18) */
     5: { eng: 2, rate: 'blind', auch: 'energie', kauf: 'schildwall,aegis', set: { react: 0.3, look: 0.7, sight: 240, margin: 5, aimErr: 100, pick: 0.8, skill: 0.1, miss: 0.12, emiss: 0.05, wob: 14 } } };
   const SPEND = { 1: 0.5, 2: 1, 3: 0.7, 4: 0.7, 5: 0.9 };   // Anteil des Geldes, den die Güteklasse sinnvoll ausgibt (&spend1=, … überschreiben)
@@ -121,6 +121,8 @@
       }
       if (!done) break;
     }
+    /* Drosseln wie ein Spieler, der vor dem Flug auf die Hitzewarnung hört („Passend drosseln") */
+    SP.drosselVorschlag().raten.forEach(function (r, i) { if (r !== null) SP.setRate(s.slots[i], r, i); });
   }
 
   /* ---------- Kaufstrategie: immer die Aktion mit dem größten Nutzen je Credit ---------- */
@@ -346,6 +348,7 @@
     s.inv = {}; const w = E[3].split(' '); s.slots = s.slots.map(function () { return null; });
     SP.devFit(id, {}, 1, w.map(function (k) { return k === '-' || (idx === 7 && /^(drohne|napalm)/.test(k)) ? 0 : 4; }));
     w.forEach(function (k, i) { if (k !== '-') { const p = SP.parseKey(k); s.slots[i] = SP.invAdd(p.id, p.lvl, 1, p.rate, p.crit); } });
+    if (halten !== undefined && q.get('drossel') !== '0') SP.drosselVorschlag().raten.forEach(function (r, i) { if (r !== null) SP.setRate(s.slots[i], r, i); });   // Modus stand: hört vor dem Flug auf die Hitzewarnung (&drossel=0: volle Feuerrate)
   }
   const mitte = function (a) { return a.length ? a.reduce(function (x, y) { return x + y; }, 0) / a.length : 0; };
   function echt() {
@@ -490,7 +493,8 @@
     { id: 'schildwall', wk: 4, fit: { gen: [1, 4], cooler: 4, boost: 1, shield: 1 }, attrs: { shield: 3, regen: 3 }, waffen: ['brandhagel:3:10:7', 'kanone_blase_drohne:2:3:3', 'streu_laser_drohne:2:3:3'] },
     { id: 'vanguard', wk: 1, fit: { boost: 1, shield: 1 }, attrs: { hull: 2, shield: 2, speed: 1, regen: 1, agile: 0, cool: 2, cd: 0, energy: 1 }, waffen: ['blase:2', 'laser:2'] },   // Startschiff vor dem ersten Kauf
     { id: 'salamander', wk: 2, fit: { cooler: 2, boost: 2, shield: 2, armor: 2 }, attrs: {}, waffen: ['brandhagel:3:4:3', 'schrot:3:3:3', 'laser:3'] },   // ohne Generatorfassung
-    { id: 'schildwall', wk: 1, fit: { cooler: 1, gen: 1 }, attrs: { hull: 0, shield: 0, speed: 0, regen: 0, agile: 0, cool: 0, cd: 0, energy: 0 }, waffen: ['brandhagel:3:10:7', 'schrot:2:0:10', 'laser:2'] }   // frisch gekauft: Waffen des Phantoms, Restgeld in Kühler und Generator
+    { id: 'schildwall', neu: true, wk: 4, fit: { gen: 4, boost: 1, cooler: 1 }, attrs: { hull: 3, shield: 3, speed: 3, regen: 3, agile: 3, cool: 3, cd: 3, energy: 3 }, waffen: ['brandhagel:3:10:7', 'schrot:2:0:10', 'laser:2'] }   // frisch gekauft: Waffen und Geräte des Phantoms ziehen um, Restgeld in einen Kühler, halbe Attribute
+    , { id: 'aegis', wk: 4, fit: { gen: 4, cooler: 4, shield: 4, armor: 4, repair: 4, copilot: 4 }, attrs: {}, waffen: ['brandhagel:4:10:10', 'kanone_blase_drohne:4:10:10', 'streu_laser_drohne:4:10:10', 'drohne:7:10:10', 'napalm:6:10:10'], co: 'streu_blase_eis:5:10:10' }   // voller Ausbau
   ];
   function ausstatten(F, l) {   // Spielstand mit Schiff, Geräten, Kühlerstufe l und Waffen des Prüffalls F
     SP.resetSave(); if (!SP.save.ships[F.id]) SP.newShip(F.id); SP.save.ship = F.id; const S = SP.save.ships[F.id];
@@ -498,6 +502,17 @@
         Object.keys(F.fit).concat(+l && F.fit.cooler === undefined && SP.SHIPS[F.id].xCooler ? ['cooler'] : []).forEach(function (k) { const e = {}; const v = F.fit[k]; e[k] = Array.isArray(v) ? v[0] : SP.SHIPS[F.id][SP.EQ_SLOT[k]]; SP.devFit(F.id, e, k === 'cooler' ? +l : Array.isArray(v) ? v[1] : v); });
     SP.devFit(F.id, {}, 1, F.wk); SP.save.inv = {}; SP.save.slots = SP.save.slots.map(function () { return null; });
     F.waffen.forEach(function (k, i) { const x = SP.parseKey(k); SP.save.slots[i] = SP.invAdd(x.id, x.lvl, 1, x.rate, x.crit); });
+    if (F.co) { const x = SP.parseKey(F.co); SP.save.slots[SP.CO_SLOT] = SP.invAdd(x.id, x.lvl, 1, x.rate, x.crit); }
+  }
+  /* Modus rate: Hitze, Kühlung und Zeit bis zur Überhitzung der Prüffälle bei voller und um 1, 2, … Stufen gedrosselter Feuerrate */
+  function rateTab() {
+    log('Prüffall | gedrosselt um | Hitze/s : Kühlung | überhitzt nach | Dauerschaden/s | Energie Ertrag : Höchstverbrauch');
+    FALL.forEach(function (F) { [0, 1, 2, 3, 4, 5, 10].forEach(function (d) {
+      ausstatten(F, F.fit.cooler || 0); const st = SP.shipStats(F.id), min = function (k) { if (!k) return k; const p = SP.parseKey(k); return SP.key(p.id, p.lvl, p.rate, p.crit, Math.max(0, p.rate - d)); };
+      const W = SP.loadout(SP.activeSlots().map(min), st, min(SP.save.slots[SP.CO_SLOT]) && SP.SHIPS[F.id].xCopilot && F.co ? min(SP.save.slots[SP.CO_SLOT]) : null, SP.wcoolOf(F.id), F.id), H = SP.heatInfo(W, st), B = SP.energieBilanz(st, W);
+      log(F.id + (F.neu ? ' frisch' : '') + ' | ' + d + ' | ' + f1(H.gen) + ' : ' + f1(H.cool) + ' | ' + (H.secs === Infinity ? 'nie' : f1(H.secs) + ' s') + ' | ' + Math.round(W.reduce(function (n, w) { return n + w.dps; }, 0) * Math.min(1, H.cool / H.gen)) + ' | ' + f1(B.ertrag) + ' : ' + f1(B.hoechst));
+    }); });
+    return 'rate';
   }
   /* Modus flug: die Prüffälle fliegen je Etappe der Mission &mis=3 (ab 0): &fall=0,1 &l=0,1 (Kühlerstufe) &pilot=4 */
   function fallFlug() {
@@ -538,7 +553,7 @@
     log('Schiff | Mission | Waffen | Bilanz Ertrag : Höchstverbrauch | leer nach | Siege Etappen | leer % der Zeit | unter 30 % | überhitzt %');
     list('ship', Object.keys(SP.SHIPS).join()).forEach(function (id) {
       const d = SP.SHIPS[id], m = q.get('mis') ? +q.get('mis') : SP.has(AB, id) ? AB[id] : d.unlock ? 3 : 1, lvl = Math.max(1, SP.dropMaxLvl(Math.max(1, m)));
-      const ws = (q.get('waffen') || (m < 2 ? 'kanone,streu,laser' : 'gewehr_lader,hitze,schrot,puls,feuersturm')).split(','), A = { n: 0, w: 0, t: 0, leer: 0, tief: 0, hot: 0 }; let B = null, txt = '';
+      const ws = (q.get('waffen') || (m < 2 ? 'kanone,streu,laser' : 'gewehr_lader,hitze,schrot,puls,feuersturm')).split(','), A = { n: 0, w: 0, t: 0, leer: 0, tief: 0, hot: 0, min: 0 }; let B = null, txt = '';
       seeds.forEach(function (seed) { SP.stagesOf(SP.LEVELS[m]).forEach(function (x, st) {
         SP.resetSave(); const s = SP.save; for (let i = 0; i < m; i++) s.completed[SP.LEVELS[i].id] = true; if (!s.ships[id]) SP.newShip(id); s.ship = id;
         SP.ATTRS.forEach(function (a) { s.ships[id].attrs[a.id] = Math.min(SP.attrMax(id, a.id), +(q.get('attr') || 0)) * SP.ATTR_PTS; });
@@ -548,7 +563,7 @@
         seedRandom(seed * 1000 + st); s.run.at[SP.LEVELS[m].id] = { st: st, pz: st, fails: 0, hier: 0 }; const r = fly(m, +(q.get('pilot') || 4), true);
         A.n++; if (r.win) A.w++; A.t += r.t; A.leer += r.leer; A.tief += r.eTief; A.hot += r.hot;
       }); });
-      log(id + ' | M' + (m + 1) + ' | ' + txt + ' | ' + f1(B.ertrag) + ' : ' + f1(B.hoechst) + ' | ' + (B.leerNach === Infinity ? 'reicht' : f1(B.leerNach) + ' s') + ' | ' + A.w + '/' + A.n + ' | ' + f1(100 * A.leer / A.t) + ' | ' + f1(100 * A.tief / A.t) + ' | ' + f1(100 * A.hot / A.t));
+      log(id + ' | M' + (m + 1) + ' | ' + txt + ' | ' + f1(B.ertrag) + ' : ' + f1(B.hoechst) + ' | ' + (B.leerNach === Infinity ? 'reicht' : f1(B.leerNach) + ' s') + ' | ' + A.w + '/' + A.n + ' | ' + f1(100 * A.leer / A.t) + ' | ' + f1(100 * A.tief / A.t) + ' | ' + f1(100 * A.hot / A.t) + ' | tiefster Stand im Mittel ' + Math.round(A.min / A.n) + ' %');
     });
     return 'frisch';
   }
@@ -690,7 +705,7 @@
     let title;
     try {
       const m = q.get('m') || 'tables';
-      title = m === 'echt' ? echt() : m === 'stand' ? stand() : m === 'frisch' ? frisch() : m === 'beute' ? beute() : m === 'energie' ? energieTab() : m === 'flug' ? fallFlug() : m === 'hitze' ? heatTab() : m === 'stufen' ? stages() : m === 'schiffe' ? ships() : m === 'camp' ? campaign() : m === 'fix' ? fixed() : m === 'suggest' ? suggest() : tables();
+      title = m === 'echt' ? echt() : m === 'stand' ? stand() : m === 'rate' ? rateTab() : m === 'frisch' ? frisch() : m === 'beute' ? beute() : m === 'energie' ? energieTab() : m === 'flug' ? fallFlug() : m === 'hitze' ? heatTab() : m === 'stufen' ? stages() : m === 'schiffe' ? ships() : m === 'camp' ? campaign() : m === 'fix' ? fixed() : m === 'suggest' ? suggest() : tables();
     } catch (e) { log('FEHLER ' + e.message + ' ' + (e.stack || '')); title = 'FEHLER ' + e.message; }
     document.getElementById('out').textContent = out.join('\n');
     document.title = 'BAL ' + title;

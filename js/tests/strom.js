@@ -25,9 +25,9 @@
     /* Tipp: Verbrauch */
     tap('.dock-stats'); const zeilen = document.querySelectorAll('#ws-detail .strom.teile .wb-r'), teile = bilanz().teile, f = [].map.call(zeilen, function (e) { return +e.dataset.f; });
     ok('E Tipp auf die Anzeige: Balken je Komponente, der größte zuerst, und der Hinweis auf den Maximalbetrieb', zeilen.length === Object.keys(teile).filter(function (x) { return teile[x] > 0; }).length && f.every(function (x, i) { return !i || x <= f[i - 1]; }) && /alles zugleich voll/.test(q('#ws-detail').textContent) && /normalen Flug/.test(q('#ws-detail').textContent));
-    s = setz.apply(null, ['schildwall'].concat(BW)); const c1 = gelb(), slot = 1, vor = JSON.stringify(s);
+    s = setz.apply(null, ['schildwall'].concat(BW)); const c1 = !!marke(), slot = 1, vor = JSON.stringify(s);
     SP.gearAdd('energie', 1, 1); SP.act.fitItem('energie:1', slot); UI.render();
-    ok('E Prüffall Bollwerk: Generator 4 gelb, mit zweitem Generator Stufe 1 ohne Marke', c1 && vor !== '' && !marke() && bilanz().leerNach === Infinity);
+    ok('E Prüffall Bollwerk bei voller Feuerrate: Generator 4 warnt, mit zweitem Generator Stufe 1 ohne Marke', c1 && vor !== '' && !marke() && bilanz().leerNach === Infinity);
     /* Vorwarnung: den zweiten Generator herausnehmen verschlechtert, einsetzen nicht */
     const v0 = JSON.stringify([s.ships, s.slots]), d1 = /Dann leer in \d+ s/.test(H.folgeZeile({ kind: 'gen', slot: slot, k: null })), d2 = H.folgeZeile({ kind: 'gen', slot: slot, k: 'energie:2' }) === '';
     ok('E Vorwarnung nur, wenn sich die Stufe verschlechtert; der Spielstand bleibt unberührt', d1 && d2 && JSON.stringify([s.ships, s.slots]) === v0);

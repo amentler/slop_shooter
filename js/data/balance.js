@@ -91,6 +91,9 @@
   SP.RECIPE_PRICE = 400;
   SP.FIND_LOHN = 100;   // Entdeckerlohn: einmal je selbst entdecktem Rezept der Händlerliste (gekaufte und Eigene Funde: nichts). Probieren kostet nichts, darum klein
   SP.RECIPE_OFFER = { size: 10, buildable: 6, pairs: 5 };
+  /* Ein neu gekauftes Schiff startet je Attribut mit diesem Anteil der Stufen des besten eigenen Schiffs (aufgerundet, bis zur
+     eigenen Obergrenze); das alte Schiff behält alles. */
+  SP.KAUF_ATTR = 0.5;
   /* Verkaufen: Erlös einer Waffe = SELL × Summe der Kaufpreise ihrer Basiswaffen × 2^(Stufe−1), gerundet mit roundPrice;
      ein loses Waffen-Upgrade bringt fest UP_SELL. */
   SP.SELL = 0.5;
@@ -172,9 +175,12 @@
      innerhalb dieser Sekunden werden als eine gezeichnet (der Schaden zählt einzeln). */
   SP.SALVE = { draw: 9, knall: 0.2 };
   /* Hitze entsteht pro Schuss: Hitze je Sekunde = Hitze je Geschoss (nach Geschossart) × Hitzefaktor der Waffe (m.heat, sonst 1) × Fusionsfaktor
-     × Schüsse pro Sekunde × Geschosse pro Schuss. Mehr Feuerrate und Mehrfachschuss heizen also entsprechend stärker.
+     × Schüsse pro Sekunde × Geschosse pro Schuss. Dazu kommt der Aufschlag der Feuerrate:
+     bei s gestellten Stufen × (1 + heat × s + heat3 × s³) aus WUP.rate (SP.rateHeat): bei 3 das 1,24-Fache, bei 7 das 2,5-Fache, bei 10 das 4,9-Fache. Denn die Feuerrate begrenzt die Hitze, die Waffenstufe der Preis. Mit der
+     Waffenstufe steigt die Hitze je Sekunde höchstens um HEAT_STUFE je Stufe (Streulauf und Superwaffen, alle anderen gar nicht).
      Das Schiff führt cool pro Sekunde ab. Bei 100 überhitzt es und feuert erst unter HEAT_RESUME wieder. */
   SP.HEAT = { bullet: 2.1, orb: 3.5, flame: 0.75, beam: 3.75, front: 13.75, aura: 0.5, fusion: 1, dreifach: 1 };
+  SP.HEAT_STUFE = 0.035;
   /* Panzerung der Bosse gegen sehr hohen Schaden: Ein Boss nimmt je Sekunde höchstens 1/zeit seines Lebens voll (zeit je Boss in
      world.js), buf Sekunden davon auf einmal; was darüber hinausgeht, zählt nur mit dem Anteil over. Passend ausgerüstete
      Schiffe bleiben darunter; wer viel Geld in Waffen steckt, ist schneller fertig, aber nicht in Sekunden. */
@@ -193,7 +199,7 @@
      (höchstens WUP_MAX je Art und Waffe). Sie lassen sich wieder ausbauen. */
   SP.WUP_MAX = 10;
   SP.WUP = {
-    rate: { name: 'Feuerrate-Upgrade', short: 'Feuerrate', per: 0.15, color: '#ffe066', sym: 'F', desc: '+15 % Schussfrequenz für eine Waffe – und entsprechend mehr Hitze.' },
+    rate: { name: 'Feuerrate-Upgrade', short: 'Feuerrate', per: 0.15, heat: 0.05, heat3: 0.0034, color: '#ffe066', sym: 'F', desc: '+15 % Schussfrequenz für eine Waffe – und noch deutlich mehr Hitze.' },
     crit: { name: 'Krit-Upgrade', short: 'Krit', per: 0.04, color: '#ff6ad5', sym: 'K', desc: '+4 % Chance auf kritische Treffer (doppelter Schaden) für eine Waffe.' }
   };
   SP.HEAT_RESUME = 70;
