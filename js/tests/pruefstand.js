@@ -39,7 +39,7 @@
     /* Flug mit Beute und Sieg, Niederlage, Abbruch, Neuladen */
     SP.bericht.loeschen(); P.setze(Object.assign(P.jetzt(), { m: 1, e: 0, boss: false })); A.psStart(); let S = G.S;
     const b0 = S.idx === 1 && S.stage === 0 && S.shipId === 'phantom' && S.weapons.length === 2 && !!S.ber;
-    S.credits = 5000; G.sys.applyPickup && G.sys.applyPickup('hull'); laufe(12); const mitten = localStorage.getItem(KEY) === disk;
+    S.credits = 5000; G.sys.applyPickup && G.sys.applyPickup('hull'); S.p.inv = 1e9; laufe(12); const mitten = localStorage.getItem(KEY) === disk;
     S.over = 'win'; S.overT = 0.05; laufe(1); const b1 = !!q('#overlay [data-act="psWeiter"]') && SP.runLive() >= 0; A.psWeiter(); const b2 = G.S.stage === 1 && SP.save.credits === 0 && SP.runLive() < 0;
     S = G.S; S.t = 9; S.p.shield = 0; S.p.hull = 1; S.p.inv = 0; G.sys.hurt(99, null, 0, 1); laufe(4); const b3 = !!q('#overlay .lose [data-act="quit"]'); A.quit();
     const b4 = UI.view() === 'pruefstand' && P.an() && !G.S, l = SP.bericht.alle(), b5 = l.length === 2 && l.every(function (v) { return v.pruefstand === 1 && !('geld' in v); }) && l[0].aus === 'etappe' && l[1].aus === 'verloren';

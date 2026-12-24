@@ -17,7 +17,7 @@
   }
   function damage(e, d, crit, still) {
     const S = G.S;
-    if (e.dead) return;
+    if (e.dead || e.zu) return;   // zu: Randgeschütz noch in der Wand
     if (e.block) { e.blockT = S.t + 0.15; return; }   // Schild zu (Bollwerk, Matriarchin): kein Schaden
     if (e.ward > S.t) d *= e.wardTake;   // vom Hüter geschützt
     if (e.boss && e.def.zeit) {   // Panzerung gegen sehr hohen Schaden (SP.BOSS_PANZER)
@@ -68,7 +68,7 @@
       S.enemies.forEach(function (o) { if (!o.dead) kill(o); });
       if (!S.over) { S.over = 'win'; S.overT = 2.6; S.banner = { txt: 'MISSION ERFÜLLT', life: 2.6 }; if (armed.w) sys.signaturBeute(armed); }
     } else {
-      FX.kill(e);
+      FX.kill(e); if (e.def.rand) sys.randTod(e);
       if (e.guard) sys.guardKill();
       if (e.def.split) sys.splitEnemy(e);
       if (e.def.rest) sys.rest(e);   // hinterlässt etwas (umfeld.js)

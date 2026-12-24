@@ -71,7 +71,7 @@
   const clampX = function (x, m) { return Math.max(m, Math.min(W - m, x)); };
   const wrapA = function (a) { while (a > Math.PI) a -= TAU; while (a < -Math.PI) a += TAU; return a; };
   /* Rang für alles, was selbst zielt oder sucht: Abstandsquadrat d2; Randgeschütze zählen doppelt, im Bosskampf viermal so weit entfernt. */
-  const zielRang = function (e, d2) { return e.def.rand ? d2 * (G.S.boss ? 16 : 4) : d2; };
+  const zielRang = function (e, d2) { return e.zu ? Infinity : e.def.rand ? d2 * (G.S.boss ? 16 : 4) : d2; };
   const lvlV = function () { return 1 + 0.1 * Math.min(SP.SHOT_IDX_MAX, G.S.idx | 0); };   // Geschosstempo steigt je Mission wie bei den alten Typen, höchstens bis Mission 6
   const canFire = function (e) { return !G.S.test && !G.S.p.dead && !sys.blind(e) && e.y > 10 && e.y < V.H * 0.72; };
   function countType(type) { let n = 0; for (const o of G.S.enemies) if (!o.dead && o.type === type) n++; return n; }
