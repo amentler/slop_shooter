@@ -132,6 +132,8 @@ Reihenfolge = Ladereihenfolge in `index.html`. Eine Datei darf **beim Laden** nu
 | `js/gfx/elements.js` | Aussehen von Feuer, Eis, Elektro und Licht: am Schiff, an Geschossen und an Gegnern; in der Leuchtschicht als Linien, sonst als vorgezeichnete Bilder. | VFX |
 | `js/gfx/enemy-art.js`, `boss-art.js`, `enemy-shots.js` | Gestalt der Gegner (`gfx.art`), der Bosse und ihrer Geschosse. | Gegner |
 | `js/data/levels-more.js`, `js/game/umfeld.js`, `druck.js`, `bosses-more.js`, `js/gfx/umfeld.js`, `boss-art-more.js`, `js/tests/missionen78.js` | Missionen 7 und 8: Wellen, Gegner, Bosse und ihre Werte; Gelände über die Tabellen `G.TER` (Regeln) und `gfx.TER` (Bild). | Gegner |
+| `js/data/levels-end.js`, `js/game/umfeld-end.js`, `bosses-end.js`, `js/gfx/umfeld-end.js`, `boss-art-end.js`, `js/tests/missionen910.js` | Missionen 9 und 10 nach demselben Muster: Verfolger, Biss, Takt, Tore; Fenris, Kronos. `sys.takt()` liefert den Taktgeber, `S.halt` hält Gegnergeschosse an, `sys.umfeldZiel` nennt dem Simulations-Piloten Zielpunkte. | Gegner |
+| `js/model/bilanz.js`, `js/ui/abschluss.js`, `css/abschluss.css` | Bilanz im Spielstand (`bilanz`: Flugzeit, Flüge, Abschüsse, Sekunden je Waffe) und Rückblick nach dem Ende der Kampagne. | Kampagne |
 | `js/data/arms.js`, `encounters.js`, `js/model/foes.js` | Werte der Gegnerwaffen, zusätzliche Wellen, Beute-Regel. | Gegner |
 | `js/game/terrain.js` | Gelände als Spielregel, Kollision. | Gegner |
 | `js/game/pilot.js`, `js/game/fxdemo.js` (U3) | Simulations-Pilot; Effekt-Prüfhilfen `fxDemo`, `fxBench`, `fxStats`. | Kern |

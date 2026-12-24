@@ -88,7 +88,7 @@ function Get-Median($a) { $s = @($a | Sort-Object); return $s[[Math]::Floor(($s.
 function Join-Werte($liste, [string]$feld) { return (0..2 | ForEach-Object { $i = $_; "{0:0.0}" -f [double](Get-Median @($liste | ForEach-Object { [double]$_[$feld][$i] })) }) -join " / " }
 
 $flug = @("explosionen-10", "explosionen-20", "explosionen-40", "welle-m6", "boss-5waffen", "20-tode", "gelaende-m5"); $menues = @("werkstatt", "hangar")
-if (-not $vorher) { $flug += @("gasse-m7", "boss-m7", "sturm-m8", "boss-m8") }   # ältere Stände kennen diese Missionen nicht
+if (-not $vorher) { $flug += @("gasse-m7", "boss-m7", "sturm-m8", "boss-m8", "jagd-m9", "boss-m9", "takt-m10", "boss-m10") }   # ältere Stände kennen diese Missionen nicht
 if ($szenen) { $w = $szenen.Split(','); $flug = @($flug | Where-Object { $w -contains $_ }); $menues = @($menues | Where-Object { $w -contains $_ }) }
 $roh = [ordered]@{}
 try {

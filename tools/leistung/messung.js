@@ -78,7 +78,11 @@
     'gasse-m7': { flug: 6, etappe: 1, vor: function () { vor(60 * 60, function () { return S.ter.some(function (b) { return b.kind === 'gang' && b.y > 350; }); }); }, je: function () { S.over = null; } },
     'boss-m7': { flug: 6, etappe: 2, vor: function () { vor(60 * 200, function () { return !!S.boss; }); vor(260); }, je: function () { if (S.boss) S.boss.hp = S.boss.maxhp * 0.5; } },
     'sturm-m8': { flug: 7, vor: function () { vor(60 * 60, function () { return S.ter.some(function (b) { return b.kind === 'sturm' && b.t > 1; }); }); }, je: function () { S.over = null; } },
-    'boss-m8': { flug: 7, etappe: 2, vor: function () { vor(60 * 200, function () { return !!S.boss; }); vor(260); }, je: function () { if (S.boss) S.boss.hp = S.boss.maxhp * 0.5; } }
+    'boss-m8': { flug: 7, etappe: 2, vor: function () { vor(60 * 200, function () { return !!S.boss; }); vor(260); }, je: function () { if (S.boss) S.boss.hp = S.boss.maxhp * 0.5; } },
+    'jagd-m9': { flug: 8, etappe: 0, vor: function () { vor(60 * 60, function () { return S.ter.some(function (b) { return b.kind === 'biss' && b.t > 0.6; }); }); }, je: function () { S.over = null; } },
+    'boss-m9': { flug: 8, etappe: 2, vor: function () { vor(60 * 200, function () { return !!S.boss; }); vor(300); }, je: function () { if (S.boss) S.boss.hp = S.boss.maxhp * 0.5; } },
+    'takt-m10': { flug: 9, etappe: 1, vor: function () { vor(60 * 36); }, je: function () { S.over = null; } },
+    'boss-m10': { flug: 9, etappe: 2, vor: function () { vor(60 * 200, function () { return !!S.boss; }); vor(300); }, je: function () { if (S.boss) S.boss.hp = S.boss.maxhp * 0.5; } }
   };
   /* n Abschüsse binnen einer halben Sekunde, alle 90 Bilder von neuem; dazu fünf brennende, unzerstörbare Ziele unter voller Bewaffnung. */
   function explosionen(n) {

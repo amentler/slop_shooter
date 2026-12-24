@@ -1,9 +1,9 @@
 # Missionen – Etappen und Missionen 7 bis 10
 
-Stand: 24.12.2026, Leveldesign. Gebaut: Etappen der Missionen 1 bis 6 (Aufgaben E1–E4, siehe 2.1) und die Missionen 7 und 8 (siehe 3.8). Missionen 9 und 10: Konzept. Grundlage: `SPIELDEFINITION.md`, `ARCHITEKTUR.md`, `GEGNER.md`,
+Stand: 24.12.2026, Leveldesign. Gebaut: Etappen der Missionen 1 bis 6 (Aufgaben E1–E4, siehe 2.1) und die Missionen 7 bis 10 (siehe 3.8 und 3.9). Grundlage: `SPIELDEFINITION.md`, `ARCHITEKTUR.md`, `GEGNER.md`,
 `WIRTSCHAFT.md`, `BALANCE.md`, `CRAFTING.md`, `VFX.md`, `js/data/levels.js`, `js/data/world.js`, `js/game/*`.
 
-**Vom Konzept wurde nichts gespielt; Gebautes ist nur simuliert (2.1, 3.8).** Zeiten, Summen und Anteile sind aus den Daten gerechnet; alle Zahlen sind
+**Vom Konzept wurde nichts gespielt; Gebautes ist nur simuliert (2.1, 3.8, 3.9).** Zeiten, Summen und Anteile sind aus den Daten gerechnet; alle Zahlen sind
 Startwerte [V] für das Balancing. W = Einnahme eines Siegs nach `WIRTSCHAFT.md` 1.1. Feldmaße: 400 breit, 600–860 hoch.
 
 Inhalt: 1 Etappenregeln · 2 Missionen 1–6 · 3 Missionen 7–10 · 4 Datenformat · 5 Aufgaben · 6 Annahmen, Widersprüche, offene Fragen · 7 Wellenpläne 7–10
@@ -360,6 +360,27 @@ Daten: `js/data/levels-more.js`; Regeln: `js/game/umfeld.js`, `bosses-more.js`; 
   Linien angezeigt.
 - Nachts sind Boss und Wächter immer voll zu sehen. Eigene Strahlen enden an Spiegeln wie an anderem Gelände.
 - Der Händler verkauft nach Mission 7 und 8 weiterhin bis Stufe 6.
+
+### 3.9 Gebaut: Missionen 9 und 10, Ende der Kampagne, Abweichungen vom Konzept
+
+Daten: `js/data/levels-end.js`; Regeln: `js/game/umfeld-end.js`, `bosses-end.js`; Bild: `js/gfx/umfeld-end.js`, `boss-art-end.js`; Prüfung:
+`js/tests/missionen910.js`. Hintergrund: `welt` 0/1/2 je Etappe, Kennungen `treibjagd` und `herzwerk`.
+
+| Mission | Etappen und Wächter (Waffe) | Boss (Waffen) | Versuche Pilot 4 |
+|---|---|---|---|
+| 9 Treibjagd | Aufbruch, Leithund (Drachenrakete 8) · Konvoi, Treiber (Streubomben 8) · Durchbruch | Fenris (Panzerbrecher 9, Drachenfächer 9) | @M9@ |
+| 10 Herzwerk | Ringwerft, Türsteher (Photonenfächer 9) · Weltenlauf, Amme (Ionenfächer 9) · Herzkammer | Kronos (Sonnenlanze 9, Plasmasturm 9) | @M10@ |
+
+- Pilot 4 ist der Auftraggeber der Messung (`BALANCE.md` 17); gemessen über sechs Kampagnen, Ziel 2,5–3,5.
+- **Dichte:** 90–125 Gegner je Minute je Etappe (Mission 6: rund 88), Verfolger zählen mit.
+- **Verfolger** (`renner`): Bahn 1,2 s vorher markiert, höchstens drei Bahnen, mindestens 90 auseinander; auf dem Weg nach oben feuern sie
+  nicht, wenden im oberen Drittel und kämpfen wie ihr Typ. **Biss**: 1,8 s Ansage, dann Schaden bis zur gezeigten Höhe. **Takt**: Schlag alle
+  4 s, vier Randlinien laufen darauf zu; daran hängen Tore, `hub`-Plattformen, Zahnlinge und Kronos. Tor und Sonnensturm nie zugleich.
+- Fenris: Hetze (Dreiersalven, Satz durchs Feld, Biss, Rückkehr am Rand) · Rudel (zwei Welpen, Peitsche mit gezeigter Gasse) · In die Enge
+  (schnelle Peitsche, kurze Sätze, Verfolger). Höchstens 6 s am Stück außer Reichweite. Hinter dem Schiff treffen ihn Heckwaffen.
+- Kronos, statt dreier Ringe ein Zifferblatt mit fünf Phasen: Zeiger (ein wandernder Strahl) · Stillstand (Geschosse stehen 1 s still) ·
+  Weltenlauf (Spiegel, Sonnensturm, Verfolger mit Biss) · Pendel (Wand mit Gasse) · Überlauf (Takt bis 2,8 s, Herz frei).
+- Ende der Kampagne: `js/ui/abschluss.js`, einmal nach dem ersten Sieg, danach über die Kampagne. Zahlen aus `js/model/bilanz.js`.
 
 ### 3.7 Kulissen und Klänge (Bestellungen)
 
