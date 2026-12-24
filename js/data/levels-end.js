@@ -52,7 +52,7 @@
          Verfolger im Gang – Hetzer von beiden Seiten – Fenris, der selbst überholt. */
       id: 'treibjagd', name: 'Treibjagd', boss: 'fenris', tint: '#ffc46b', muenzrand: true,
       desc: 'Mit dem Schlüssel zum Herzwerk an Bord bist du die Beute. Die Meute kommt von hinten, und an ihrer Spitze jagt Fenris.',
-      hpMul: 10, dmgMul: 21, bossDmg: 0.37, creditMul: 140, reward: 218000, first: 273000, druck: { every: 4.2, boss: 7, art: ['jagd', 'flanke', 'peilung'] },
+      hpMul: 10, dmgMul: 21, bossDmg: 0.37, creditMul: 124, reward: 218000, first: 273000, druck: { every: 4.2, boss: 7, art: ['jagd', 'flanke', 'peilung'] },
       stages: [
         {
           name: 'Aufbruch', welt: 0, guard: { type: 'jaeger', name: 'Leithund', arm: 'drachen:8', hp: 6500, cr: 27000, way: 'acht', call: 'hetzer', every: 6 },
@@ -97,7 +97,7 @@
          Verfolger, Dämmerung, jede auf den Schlag – Kronos, der sie alle benutzt. */
       id: 'herzwerk', name: 'Herzwerk', boss: 'kronos', tint: '#5fd0c4',
       desc: 'Das Werk, das alle Flotten baut. In seinem Inneren schlägt ein Herz, und alles bewegt sich in seinem Takt.',
-      hpMul: 14, dmgMul: 23.5, bossDmg: 0.25, creditMul: 215, reward: 360000, first: 450000, druck: { every: 5.5, boss: 8, art: ['flanke', 'peilung', 'jagd', 'zange'] },
+      hpMul: 14, dmgMul: 23.5, bossDmg: 0.25, creditMul: 165, reward: 360000, first: 450000, druck: { every: 5.5, boss: 8, art: ['flanke', 'peilung', 'jagd', 'zange'] },
       stages: [
         {
           name: 'Ringwerft', welt: 0, dmg: 0.8, druck: { every: 8, boss: 8, art: ['flanke', 'peilung', 'jagd'] }, guard: { type: 'bollwerk', name: 'Türsteher', arm: 'photonenfaecher:9', hp: 11000, cr: 45000, way: 'kreuz', call: 'zahnling', every: 7 },

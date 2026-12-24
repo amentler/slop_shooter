@@ -93,7 +93,7 @@ Reihenfolge = Ladereihenfolge in `index.html`. Eine Datei darf **beim Laden** nu
 | `js/model/catalog.js` | Waffenschlüssel, Verzeichnis der Fusionswege, Startprüfung der Daten, Waffen-Drop-Würfel. | Waffen |
 | `js/model/plan.js` (BAU-1), `js/model/recipes.js` (DOCK-7) | Bauplan-Regeln; Rezepte, Händlerangebot. | Waffen |
 | `js/model/ship.js` (U2) | Schiffswerte ohne Seiteneffekte: `attrPoints`, `attrAmp`, `shipStats`, Kühlerstufe je Platz. | Dock, später Schiffe |
-| `js/model/stats.js` | Waffenwerte ohne Seiteneffekte: `buildWeapon`, `loadout`, `shipLoadout`, `heatInfo`, `mountOrder`. | Waffen |
+| `js/model/stats.js` | Waffenwerte ohne Seiteneffekte: `buildWeapon`, `loadout`, `shipLoadout`, `heatInfo`, `mountOrder`, `drosselVorschlag` (höchste Feuerrate je Waffe für Dauerfeuer, ändert nichts). | Waffen |
 | `js/model/paths.js` (DOCK-6) | Schussbahnen für das Dock (`SP.shotPaths`). | Dock |
 | `js/model/save.js` | Spielstand: neu, umrechnen, laden, speichern, Export/Import. Einzige Stelle mit `localStorage` außer `js/model/bericht.js`. Ab U2 mit `SP.savePart`. | Kern |
 | `js/model/inventory.js` | Waffeninventar, Waffenplätze, Verschmelzen, Teilen, Fusion, Zerlegen, Upgrades – ohne Credits, ohne Speichern. | Waffen |

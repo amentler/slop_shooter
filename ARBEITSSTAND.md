@@ -6,9 +6,6 @@ Für alle, die gleichzeitig an diesem Repo arbeiten. Wer etwas beginnt oder absc
 
 | Thema | Betroffene Dateien |
 |---|---|
-| Hitze-Regel: Feuerrate heizt stärker als die Waffenstufe | `js/data/balance.js` |
-| Münzen in Mission 5 bis 10 | `js/data/levels.js`, `js/data/levels-more.js`, `js/data/levels-end.js` |
-| Preis der Aegis, Attribute beim Kauf eines Schiffs | `js/data/ships.js`, `js/data/ships-more.js`, Kauf in `js/model/actions.js` |
 | „Passend drosseln“: Feuerrate passend zur Kühlung einstellen | `js/ui/hitze.js`, `js/model/einbau.js`, `js/ui/station.js` |
 | Leistung: Kacheln der Werkbank, Ruckler beim Zeichnen | `js/ui/bench.js`, `js/gfx/` |
 | **Laptop A:** Gegnergeschosse 5 % schneller, Lenkgeschosse wendiger, Wächterleben, Druck und Schildladung für Mission 7 bis 10 | `js/game/enemy-weapons.js`, `tools/balance/bal.js`, `BALANCE.md`; nur einzelne Zahlen in `js/data/balance.js`, `levels-more.js`, `levels-end.js` |
@@ -18,6 +15,7 @@ An diesen Dateien bitte nichts Größeres umbauen, ohne sich vorher abzustimmen.
 
 ## Zuletzt dazugekommen
 
+- Balancing-Paket 3: Feuerrate heizt stärker als die Waffenstufe, weniger Münzen in Mission 5 bis 10, Aegis 750 000, neue Schiffe starten mit der Hälfte der Attributstufen, `SP.drosselVorschlag`, siehe `BALANCE.md` 17.7. `hpMul`, `dmgMul` und Prämien sind gegenüber Paket 2 unverändert
 - Endlosmodus: Etappengenerator, Läufe mit dem eigenen Schiff und „Von null" mit eigenem Spielstand (END-1 bis END-4), endlose Veredelung von Waffen und Geräten (END-8), siehe `ENDLOS.md`
 - `MECHANIKEN.md`: Konzept für Mauer, Schließtor, lenkende Raketen, Gegner von hinten. Noch nichts gebaut, die Freigabe steht aus
 - `tools/pruefen.ps1 -teile 6` verteilt die Prüfungen auf sechs Prozesse (rund 3 statt vieler Minuten), `-nur "selbsttest,sim-m7"` wählt einzelne aus

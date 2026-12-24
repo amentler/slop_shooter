@@ -665,7 +665,7 @@ Gebaut ist eine erste Fassung mit Rohstoffen, Trägern und Formgebern (oben). Mi
 
 - [A] Jeder Schuss erzeugt Hitze, die abtransportiert werden muss. Mit vielen Waffen überhitzt das Schiff schnell, mit wenigen langsam oder gar nicht.
 - [A] Eine höhere Feuerrate erzeugt mehr Hitze. Mehrfachschuss erzeugt so viel mal mehr Hitze, wie Geschosse gleichzeitig abgefeuert werden. [V] Gemeint ist die Hitze je Salve auf Stufe 1.
-- [A] Die Feuerrate erhöht die Hitze stärker als die Waffenstufe: Bei der Feuerrate begrenzt die Überhitzung, bei der Stufe der Preis. [V] Jeder Schuss wird durch s Stufen Feuerrate 1 + 0,05 s + 0,0034 s³ mal so heiß (3: 1,24; 7: 2,5; 10: 4,9). Mit der Waffenstufe steigt die Hitze je Sekunde höchstens um 3,5 % je Stufe, auf Stufe 10 also um knapp ein Drittel; das gilt für alle Waffenarten. Ein voll ausgebautes Schiff überhitzt bei voller Feuerrate überall und hält Dauerfeuer aus, wenn man ein bis drei Stufen drosselt.
+- [A] Die Feuerrate erhöht die Hitze stärker als die Waffenstufe: Bei der Feuerrate begrenzt die Überhitzung, bei der Stufe der Preis. [V] Jeder Schuss wird durch s Stufen Feuerrate 1 + 0,05 s + 0,0034 s³ mal so heiß (3: 1,24; 7: 2,5; 10: 4,9). Mit der Waffenstufe steigt die Hitze je Sekunde höchstens um 3,5 % je Stufe, auf Stufe 10 also um knapp ein Drittel; das gilt für alle Waffenarten. Ein voll ausgebautes Schiff überhitzt bei voller Feuerrate überall und hält Dauerfeuer aus, wenn man wenige Stufen drosselt. `SP.drosselVorschlag` nennt je Waffe die höchste Feuerrate, die das Schiff durchhält.
 - [A] Auch für die Kühlung gibt es Upgrades.
 - [V] Hitze je Geschoss: Geschoss 2,1, Energieblase 3,5, Flamme 0,75, Strahl 3,75, jeweils mal dem Hitzefaktor der Waffe.
 - [A] Die eingebaute Feuerrate lässt sich je Waffe in der Werkstatt drosseln, auch an der Zwischenstation. [V] Kostenlos und jederzeit, von 0 bis zur eingebauten Stufe und zurück. Schaden, Hitze und Schussfolge folgen der gestellten Stufe; eingebaut, Besitz und Verkaufswert bleiben. [A] Der Knopf Feuerrate ist geteilt: oben Plus, unten Minus, einen eigenen Regler gibt es nicht. [V] Dazwischen zehn Felder: genutzte Stufen gefüllt, gedrosselte umrandet. Plus nimmt zuerst die Drosselung zurück („auf 5“, kostenlos) und kauft erst danach; ein Preis steht nur da, wenn der Tipp Geld kostet. Nach einem kostenlosen Tipp ruht das Kaufen 0,7 s, damit ein Doppeltipp nichts kauft.
@@ -752,7 +752,7 @@ Gebaut [V]:
 | Thema | Regel |
 |---|---|
 | Startkapital | 3 000 |
-| Einnahmen je Sieg, ohne Erstbonus | gemessen rund 20 000 / 34 000 / 55 000 / 96 000 / 151 000 / 267 000 in Mission 1 bis 6, samt Prämie |
+| Einnahmen je Sieg, ohne Erstbonus | rund 17 000 / 20 000 / 31 000 / 57 000 / 66 000 / 102 000 / 159 000 / 265 000 / 395 000 / 618 000 in Mission 1 bis 10, samt Prämie (`BALANCE.md` 17.7) |
 | Münzen | sechs Aussehen nach Wert, von der kleinen Münze bis zum Sternkern; zählen erst beim Einsammeln, nach einem Sieg automatisch |
 | Prämie und Erstbonus | nur bei einem Sieg; der Erstbonus einmal je Mission |
 | Ausgaben | Schiffe, Zusatzgeräte und Aufwertung, Waffenkühler, Attributstufen, Basiswaffen |
