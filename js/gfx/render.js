@@ -106,6 +106,7 @@
     c.setTransform(V.scale, 0, 0, V.scale, sx * V.scale, sy * V.scale);
 
     gfx.drawBg(c, t);          // Nebel + Sterne (Parallax)
+    gfx.leucht.grund();
     gfx.drawTerrain(c);
     FX.drawBodies(c);          // Hüllen zerstörter Gegner (js/gfx/deaths.js), unter allem Lebenden
     gfx.drawEnemies(c, t);
@@ -202,8 +203,17 @@
 
     FX.drawFlash(c, cv.width, cv.height);   // Bildblitz
     for (const b of S.eb) gfx.leucht.loch(b.x, b.y, b.r + 6);   // Gegnergeschosse bleiben vor Feuer und Blitz lesbar
+    for (const b of S.ebeams) beamHoles(b);
     for (const x of S.texts) if (x.big) for (let i = -1; i < 2; i += 2) gfx.leucht.loch(x.x + i * 6, x.y - 5, x.big === 2 ? 14 : 10, 0.6 * Math.min(1, x.life * 3));   // ebenso große Schadenszahlen
     if (!gfx.leucht.fertig(cv, SP.save.bloom) && SP.save.bloom) bloom();
+  }
+  /* Angekündigte und feuernde Gegnerstrahlen liegen auf der Leinwand unter der Leuchtschicht: Löcher entlang der Bahn halten auch sie frei. */
+  function beamHoles(b) {
+    const r = Math.min(b.half, 40) + 7, ux = Math.cos(b.a), uy = Math.sin(b.a), a = SP.game.sys.beamHot(b) ? 1 : 0.75;
+    for (let d = 0; d <= b.len && d < 1200; d += r) {
+      const x = b.x + ux * d, y = b.y + uy * d;
+      if (x > -r && x < W + r && y > -r && y < V.H + r) gfx.leucht.loch(x, y, r, a);
+    }
   }
   /* Bloom ohne WebGL-Schicht: Szene in vier Schritten auf 1/16 verkleinern und die drei kleinen Stufen weich additiv zurücklegen (Anteile 0,5 / 0,5 / 0,45).
      Gesammelt wird von der kleinsten zur größeren Stufe; über das ganze Bild geht dadurch nur ein Zug statt drei, und die

@@ -163,7 +163,7 @@
 
 /* ===== Arten: Träger, Rohstoff, Formgeber – Zeichen auf der Kachel, Wort im Blatt ===== */
 .t-art { --ac: var(--c-ok); } .t-art.roh { --ac: #ffb45e; } .t-art.form { --ac: #8fb8ff; }
-.dock .tile .t-art { left: 5px; right: auto; top: auto; bottom: 44%; width: 11px; height: 11px; font-size: 0; background: var(--ac); }
+.dock .tile .t-art { position: absolute; left: 5px; right: auto; top: auto; bottom: 44%; width: 11px; height: 11px; font-size: 0; background: var(--ac); }
 .dock .tile .t-art.traeger { clip-path: polygon(50% 0, 100% 100%, 0 100%); }
 .dock .tile .t-art.roh { border-radius: 50% 50% 50% 0; transform: rotate(135deg) scale(.86); }
 .dock .tile .t-art.form { clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
