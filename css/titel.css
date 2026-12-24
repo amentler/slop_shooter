@@ -1,0 +1,43 @@
+/* Schriftzug des Startbildschirms (js/ui/titel.js). Ruhezustand ohne Animation; nur mit der Klasse auftritt bewegt sich etwas:
+   Die Keile schlagen zusammen, die Explosion rückt sie auseinander, eine Druckwelle läuft durch. */
+.menu #titel { position: relative; align-self: center; width: min(95vw, 560px, 64vh); margin: 0 0 18px; }
+#titel.bild { font-size: 0; text-shadow: none; letter-spacing: 0; }
+#titel.bild > span { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); font-size: 16px; white-space: nowrap; }
+#titel:not(.bild) > span { font-size: min(11vw, 44px); letter-spacing: .04em; color: inherit; text-shadow: inherit; }
+#titel svg { display: block; width: 100%; height: auto; overflow: visible; pointer-events: none; }
+#titel .ti-schein, #titel .ti-welle { position: absolute; inset: 0; }
+#titel .ti-schrift { position: relative; }
+
+#titel .z0, #titel .z1 { fill: none; stroke-linecap: square; stroke-linejoin: miter; stroke-miterlimit: 2.4; }
+#titel .ti-schein { filter: blur(11px); opacity: .85; }
+#titel .ti-schein path { stroke-width: 18; }
+#titel .z0 { stroke: var(--c-blue); } #titel .z1 { stroke: var(--c-accent-deep); }
+#titel .rand path { stroke-width: 14; } #titel .rand .z0 { stroke: var(--c-main); } #titel .rand .z1 { stroke: var(--c-accent); }
+#titel .kern path { stroke-width: 9.5; }   /* Verläufe stehen am Element: aus einer CSS-Datei löst Safari url(#…) falsch auf */
+#ti-f0 .o, #ti-f1 .o { stop-color: #fff; }
+#ti-f0 .m { stop-color: #b8efff; } #ti-f0 .u { stop-color: #2a8cff; }
+#ti-f1 .m { stop-color: #ffb3e4; } #ti-f1 .u { stop-color: #ff3d7d; }
+#titel .strahl { stroke: var(--c-main-soft); stroke-width: 1; opacity: .4; fill: none; }
+#titel .s0 { fill: var(--c-main); } #titel .s1 { fill: var(--c-accent); }
+#titel .keil { transform: translate(var(--x), var(--y)); }
+#titel .ti-welle { opacity: 0; } #titel .ti-welle ellipse { fill: none; stroke: #fff; stroke-width: 5; }
+
+@media (max-height: 460px) { .menu #titel { width: min(95vw, 48vh); margin-bottom: 4px; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  #titel.auftritt .keil { animation: ti-keil 1s both; }
+  #titel.auftritt .ti-schein { animation: ti-schein 1.3s both; }
+  #titel.auftritt .strahl, #titel.auftritt [class^="s"] { animation: ti-da .35s .6s both; }
+  #titel.auftritt .ti-welle { animation: ti-weg .6s .55s forwards; }
+  #titel.auftritt .ti-welle ellipse { animation: ti-welle .6s .55s cubic-bezier(.1,.7,.3,1) both; }
+}
+@keyframes ti-keil {
+  0% { transform: translate(calc(var(--x) * 22), calc(var(--y) * 22)); opacity: 0; animation-timing-function: cubic-bezier(.6,0,.9,.5); }
+  55% { transform: translate(0, 0); opacity: 1; animation-timing-function: cubic-bezier(.1,.8,.3,1); }
+  72% { transform: translate(calc(var(--x) * 2.6), calc(var(--y) * 2.6)); }
+  100% { transform: translate(var(--x), var(--y)); opacity: 1; }
+}
+@keyframes ti-schein { 0%, 40% { opacity: 0; } 46% { opacity: 1; } 100% { opacity: .85; } }
+@keyframes ti-da { from { opacity: 0; } }
+@keyframes ti-weg { from { opacity: 1; } to { opacity: 0; } }
+@keyframes ti-welle { from { transform: scale(.05); } to { transform: scale(1.25); } }

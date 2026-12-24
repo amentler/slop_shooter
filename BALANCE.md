@@ -1,4 +1,4 @@
-# Balancing – Starfall Protocol
+# Balancing – Blastageddon
 
 Stand: 23.12.2026, Zweig `worktree-agent-a2719a052ea142dd1`. Dieses Dokument hält Ziele, Messverfahren, Vorher-/Nachher-Werte,
 die geänderten Zahlen mit Begründung und die offenen Punkte fest. Alle Messwerte stammen aus der Zeitraffer-Simulation des

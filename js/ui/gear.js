@@ -192,13 +192,13 @@
     c.save(); c.scale(s / 64, s / 64); c.lineCap = c.lineJoin = 'round'; c.strokeStyle = col; c.fillStyle = col; c.lineWidth = 4;
     const line = function (p, close, fill) { c.beginPath(); for (let i = 0; i < p.length; i += 2) c.lineTo(p[i], p[i + 1]); if (close) c.closePath(); if (fill) { c.globalAlpha = 0.25; c.fill(); c.globalAlpha = 1; } c.stroke(); };
     const ring = function (x, y, r) { c.beginPath(); c.arc(x, y, r, 0, TAU); c.stroke(); };
-    const wappen = [32, 9, 52, 16, 52, 32, 45, 46, 32, 55, 19, 46, 12, 32, 12, 16], blitz = [36, 8, 18, 35, 31, 35, 27, 56, 46, 27, 33, 27];
+    const form = function (id) { const p = new Path2D(UI.zeichen.pfad[id]); c.globalAlpha = 0.25; c.fill(p); c.globalAlpha = 1; c.stroke(p); };   // dieselben Umrisse wie an den Balken
     if (what === 'schub') { line([22, 10, 42, 10, 48, 32, 16, 32], true, true); line([22, 40, 32, 57, 42, 40]); line([32, 40, 32, 46]); }
     else if (what === 'manoever') { c.beginPath(); c.arc(32, 32, 17, -2.6, 0.2); c.stroke(); c.beginPath(); c.arc(32, 32, 17, 0.55, 3.35); c.stroke(); line([42, 32, 50, 38, 56, 29]); line([22, 32, 14, 26, 8, 35]); ring(32, 32, 4); }
-    else if (what === 'schild') { line(wappen, true, true); line([32, 21, 32, 43]); line([21, 32, 43, 32]); }
-    else if (what === 'schnell') { line(wappen, true, true); line([35, 18, 24, 34, 32, 34, 29, 46, 41, 29, 33, 29], true); }
-    else if (what === 'blitz') line(blitz, true, true);
-    else if (what === 'platte') { line([32, 8, 53, 20, 53, 44, 32, 56, 11, 44, 11, 20], true, true); [[32, 17], [45, 25], [45, 40], [32, 47], [19, 40], [19, 25]].forEach(function (q) { c.beginPath(); c.arc(q[0], q[1], 2.5, 0, TAU); c.fill(); }); }
+    else if (what === 'schild') form('shield');
+    else if (what === 'schnell') { form('shield'); line([35, 18, 24, 34, 32, 34, 29, 46, 41, 29, 33, 29], true); }
+    else if (what === 'blitz') form('energy');
+    else if (what === 'platte') { line([32, 8, 53, 20, 53, 44, 32, 56, 11, 44, 11, 20], true, true); c.save(); c.translate(32, 32); c.scale(0.46, 0.46); c.translate(-32, -32); c.fill(new Path2D(UI.zeichen.pfad.hull)); c.restore(); }
     else if (what === 'flocke') { for (let i = 0; i < 6; i++) { c.save(); c.translate(32, 32); c.rotate(i * TAU / 6); line([0, 0, 0, -23]); line([-7, -20, 0, -13, 7, -20]); c.restore(); } }
     else if (what === 'plus') { line([25, 10, 39, 10, 39, 25, 54, 25, 54, 39, 39, 39, 39, 54, 25, 54, 25, 39, 10, 39, 10, 25, 25, 25], true, true); }
     else if (what === 'magnet') { c.lineWidth = 9; c.beginPath(); c.moveTo(17, 14); c.lineTo(17, 34); c.arc(32, 34, 15, Math.PI, 0, true); c.lineTo(47, 14); c.stroke(); c.strokeStyle = '#ffffff'; c.lineCap = 'butt'; line([17, 10, 17, 18]); line([47, 10, 47, 18]); }

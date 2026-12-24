@@ -39,7 +39,7 @@
     {
       id: 'nebel', name: 'Ionen-Nebel', boss: 'hydra', tint: '#19c9a0',
       desc: 'Elektrisch geladene Wolken stören die Sensoren. Kommandant Hydra jagt hier.',
-      hpMul: 1.4, dmgMul: 4.5, bossDmg: 0.4, creditMul: 14.5, reward: 6600, first: 8300, druck: { every: 6, boss: 5, art: ['flanke', 'jagd'] },
+      hpMul: 1.4, dmgMul: 3.7, bossDmg: 0.4, creditMul: 14.5, reward: 6600, first: 8300, druck: { every: 6, boss: 5, art: ['flanke', 'jagd'] },
       stages: [
         { name: 'Nebelbank', dmg: 1.25, guard: { type: 'panzer', name: 'Nebelwächter', arm: 'streu:2', hp: 420, cr: 1650, way: 'pendel', call: 'kamikaze', every: 5 } },
         { name: 'Gewitterkern', von: 33, ab: 32 }

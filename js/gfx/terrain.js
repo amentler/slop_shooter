@@ -56,7 +56,7 @@
   /* Gelände-Gegner als Flächen: zerstörbarer Meteorit und Geschütz (Sockel + drehbares Rohr). */
   function drawSolid(c, e) {   // zerstörbarer Meteorit; das Geschütz zeichnet enemy-art.js
     drawRock(c, e.x, e.y, e.r / SP.game.ROCK_HIT, e.rot, false, e.v | 0);
-    if (e.flash > 0) { c.globalAlpha = 0.35; c.fillStyle = '#ffffff'; c.beginPath(); c.arc(e.x, e.y, e.r * 0.9, 0, TAU); c.fill(); c.globalAlpha = 1; }
+    const fl = SP.fx.flashOf(e); if (fl > 0) { c.globalAlpha = fl / 2; c.fillStyle = '#ffffff'; c.beginPath(); c.arc(e.x, e.y, e.r * 0.9, 0, TAU); c.fill(); c.globalAlpha = 1; }
     gfx.fxBody(c, e);
   }
 

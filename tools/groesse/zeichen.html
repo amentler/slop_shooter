@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>ZEICHEN läuft</title><style>body{margin:0;background:#03040b;overflow:hidden}iframe{border:0;display:block}</style></head><body>
+<!-- Beute und Gegnergeschosse nebeneinander in Spielgröße (Entwicklerwerkzeug): ?m=0 Mission (Hintergrund) · ?seite=2 Waffen in
+     Gegnerhand, Trümmer, Funken · ?blind=deut|prot Farbfehlsicht · ?gl=0 ohne WebGL -->
+<svg width="0" height="0" style="position:absolute"><filter id="deut" color-interpolation-filters="linearRGB"><feColorMatrix values="0.367 0.861 -0.228 0 0 0.280 0.673 0.047 0 0 -0.012 0.043 0.969 0 0 0 0 0 1 0"/></filter>
+<filter id="prot" color-interpolation-filters="linearRGB"><feColorMatrix values="0.152 1.053 -0.205 0 0 0.115 0.786 0.099 0 0 -0.004 -0.048 1.052 0 0 0 0 0 1 0"/></filter></svg>
+<iframe id="g" width="390" height="844" src="../../index.html?credits=300"></iframe>
+<script>
+const q = new URLSearchParams(location.search), g = document.getElementById('g');
+if (q.get('blind')) g.style.filter = 'url(#' + q.get('blind') + ')';
+const los = function () {
+  try {
+    const SP = g.contentWindow.SP, G = SP.game, L = SP.gfx.leucht, M = SP.MODULES;
+    L.erzwingen = true; L.webgl(q.get('gl') !== '0');
+    SP.ui.actions.start(+(q.get('m') || 0)); const D = G.dev(), S = D.S; S.queue.length = 0; S.terQ = []; S.banner = null;
+    for (let i = 0; i < 130; i++) { D.update(1 / 60); S.enemies = []; S.eb = []; }
+    S.texts = []; S.banner = null; S.t = Math.max(S.t, 3);
+    const txt = function (x, y, s) { S.texts.push({ x: x, y: y, txt: s, color: '#ffffff', life: 9, t0: S.t }); };
+    const foe = function (x, y, o) { S.eb.push(Object.assign({ x: x, y: y, vx: 0, vy: 90, r: 4.5 * SP.SIZE.foeShot, color: '#ffb03d' }, o)); };
+    if (q.get('seite') !== '2') {
+      SP.COINS.kinds.forEach(function (d, i) { for (let j = 0; j < 3; j++) S.coins.push({ x: 40 + i * 62 + j * 9 - 9, y: 130 + j * 17, vx: 0, vy: 0, v: 5, k: i, t: j * 0.8 }); });
+      Object.keys(SP.PICKUPS).forEach(function (k, i) { S.pickups.push({ x: 35 + i % 6 * 65, y: 220 + (i / 6 | 0) * 45, t: i, type: k }); });
+      ['laser', 'kanone', 'gewehr', 'flamme', 'eis', 'streu'].forEach(function (id, i) { S.pickups.push({ x: 35 + i * 65, y: 315, t: i, type: 'weapon', w: { id: id, lvl: 1 + i % 3 } }); });
+      ['kugel', 'pfeil', 'tropfen', 'schwer', 'ring'].forEach(function (l, i) { for (let j = 0; j < 4; j++) { const a = Math.PI / 2 + (j - 1.5) * 0.7; foe(45 + i * 76 + (j - 1.5) * 15, 385 + (j % 2) * 18, { look: l, vx: Math.cos(a) * 90, vy: Math.sin(a) * 90 }); } });
+      ['push', 'stun', 'root'].forEach(function (h, i) { const o = {}; o[h] = 1; foe(80 + i * 120, 450, { look: 'pfeil', hit: o }); });
+      for (let i = 0; i < 6; i++) { S.coins.push({ x: 60 + i * 55, y: 510, vx: 0, vy: 0, v: 5, k: i % 3, t: i }); foe(85 + i * 55, 512, { look: ['kugel', 'pfeil', 'tropfen'][i % 3] }); }
+      /* eigene Feuergeschosse (Glutorange) neben Gegnergeschossen */
+      for (let i = 0; i < 6; i++) { S.pb.push({ x: 60 + i * 55, y: 570, vx: 0, vy: -500, r: 4 * SP.SIZE.shot, z: SP.SIZE.shot, form: i < 3 ? 'bullet' : 'orb', tg: [{ flamme: 1 }, { flamme: 1, kanone: 1 }, { flamme: 1, streu: 1 }][i % 3], color: ['#ff5f1f', '#ff7030'][i % 2], c2: '#ffffff', c3: '#ff4d12', life: 3, max: 3, ph: i }); foe(85 + i * 55, 572, { look: ['pfeil', 'kugel', 'tropfen'][i % 3] }); }
+    } else {
+      Object.keys(M).filter(function (id) { return ['flame', 'beam', 'aura'].indexOf(M[id].m.form) < 0; }).slice(0, 36).forEach(function (id, i) {
+        const w = G.sys.salvo ? { id: id } : null, m = M[id].m, tg = {}; (M[id].from || [id]).forEach(function (z) { (M[z] && M[z].from || [z]).forEach(function (y) { tg[y] = 1; }); });
+        foe(40 + i % 6 * 64, 130 + (i / 6 | 0) * 38, { arm: {}, form: m.form === 'orb' ? 'orb' : 'bullet', tg: tg, r: m.form === 'orb' ? 6 : 4, color: M[id].color[0], c2: M[id].color[1], c3: M[id].color[2], ph: i });
+      });
+      ['mine', 'knoten', 'scherbe', 'kamikaze', 'drone', 'jaeger'].forEach(function (id, i) { const e = D.spawnEnemy(id, 40 + i * 64, 400); e.t = 2; });
+      SP.fx.boom(110, 490, SP.ENEMIES.jaeger.color, 2); SP.fx.boom(290, 490, SP.ENEMIES.panzer.color, 3); for (let i = 0; i < 16; i++) SP.fx.update(1 / 60);
+      for (let i = 0; i < 6; i++) S.coins.push({ x: 50 + i * 60, y: 545, vx: 0, vy: 0, v: 5, k: i % 3, t: i });
+    }
+    G.setPaused(true); g.contentDocument.getElementById('overlay').style.display = 'none'; SP.gfx.render();
+    document.title = 'ZEICHEN bereit';
+  } catch (e) { document.title = 'ZEICHEN FEHLER ' + e.stack; }
+};
+if (g.contentWindow.SP && g.contentDocument.readyState === 'complete') los(); else g.addEventListener('load', los);
+</script></body></html>

@@ -4,8 +4,10 @@
      riss   dasselbe als schwarze Schattenrisse auf hellem Grund
      flug   Standbild aus dem Flug bei 390 × 844                       &was=goliath | jaeger,panzer,…   &sim=8 (Sekunden)   &hp=0.5   &mis=0
             &mods=laser:3,streu (eigene Bewaffnung; ohne: keine)       &seed=1
+     reihe  ein Boss in jeder Phase: ruhig, laufend, vor dem Angriff … (fertiges Bild samt Leuchtschicht)   &was=arachne  &feld=250
      bahn   schnellste Bewegung je Boss und Bauteil in Pixel je Sekunde (SP.bossBahn)
      strahl Mitschrift aller Strahlen eines Bosskampfs (SP.strahlProbe)  &was=erebos|traeger  &seed=1  &hz=60
+     wucht  Zusammenstoß mit einem Hydrakopf (SP.hydraBiss): &ab=0.1 (Sekunden nach der Berührung) &seed=1 &mods=…
      mess   Bildzeiten: &mis=2&ab=60&bilder=600&mods=…  (Zeitraffer bis ab, dann Bilder rechnen und zeichnen)
    Der Seitentitel nennt am Ende „SCHAU OK …“. */
 (function () {
@@ -96,6 +98,28 @@
     win.document.getElementById('overlay').style.display = 'none';
     return ids.join() + ' t=' + S.t.toFixed(1) + ' Geschosse ' + S.eb.length + ' Gegner ' + S.enemies.length;
   }
+  /* Bildreihe: je Phase eine Zeile, je Augenblick eine Spalte. Arachne: nach Zustand, sonst nach Zeit. */
+  function strip() {
+    seed(+q.get('seed') || 1);
+    const id = q.get('was') || 'arachne', F = +q.get('feld') || 250, K = 0.92, S0 = [1, 0.5, 0.2], L = SP.gfx.leucht, V = SP.gfx.view, sp = function (e) { return Math.hypot(e.x - e.ax, e.y - e.ay) * 60; };
+    const T = id === 'arachne' ? [['Einflug', function (e) { return e.y > 90; }], ['ruhig', function (e) { return e.arr && e.w > 4 && sp(e) < 1 && !(e.aimK > 0) && !(e.spin > 0) && (e.still = (e.still || 0) + 1) > 14; }],
+      ['läuft an', function (e) { return e.hop && sp(e) > 250; }], ['läuft', function (e) { return e.hop && sp(e) > 250 && (e.zz = (e.zz || 0) + 1) > 7; }], ['zielt', function (e) { return e.aimK > 0.7; }], ['Netz', function (e) { return e.spin > 0.75; }]]
+      : [3, 5, 6.5, 8, 9.5, 11].map(function (s) { return [s + ' s', function (e) { return e.t >= s; }]; });
+    const cv = document.createElement('canvas'), W0 = Math.round(F * K); cv.width = W0 * T.length; cv.height = W0 * S0.length; const c = cv.getContext('2d'); c.font = '11px system-ui'; c.fillStyle = '#9fb4d8';
+    if (L) { L.erzwingen = true; L.webgl(q.get('gl') !== '0'); }
+    S0.forEach(function (hp, r) {
+      const D = empty(3), S = D.S, e = boss(D, id); let k = 0; S.L.tint = '#223';
+      for (let i = 0; i < 3000 && k < T.length; i++) {
+        e.ax = e.x; e.ay = e.y; S.p.inv = 1; S.p.tx = 200 + 120 * Math.sin(i / 70); S.p.y = S.p.ty = V.H - 60; e.hp = e.maxhp * hp; D.update(1 / 60); S.shake = 0; S.banner = null; e.flash = 0;
+        if (!T[k][1](e)) continue;
+        SP.gfx.render();
+        [win.document.getElementById('cv'), L && L.leinwand()].forEach(function (b) { if (b) { const s = b.width / V.W, y = b.height / V.H; c.drawImage(b, (e.x - F / 2) * s, (e.y - F / 2 + 10) * y, F * s, F * y, k * W0, r * W0, W0, W0); } });
+        c.fillText('P' + (r + 1) + ' ' + T[k][0], k * W0 + 6, r * W0 + 14); k++;
+      }
+      SP.game.stop();
+    });
+    fr.remove(); document.body.appendChild(cv); return id;
+  }
   function measure() {
     seed(+q.get('seed') || 1); weapons();
     if (q.get('ship')) { if (!SP.save.ships[q.get('ship')]) SP.newShip(q.get('ship')); SP.save.ship = q.get('ship'); weapons(); }
@@ -120,10 +144,19 @@
       return id + ' Spuren ohne Strahl ' + r.alien + ' ; ' + r.rows.map(function (b) { return b.t.toFixed(2) + ' P' + b.ph + ' ' + b.w + ' (' + [b.x, b.y].map(Math.round) + ' ' + b.a.toFixed(2) + ' ±' + b.half.toFixed(0) + ') warn ' + b.tele.toFixed(2) + ' heiß ' + b.hot.toFixed(2) + ' ab ' + b.from.toFixed(0) + ' Versatz ' + b.move.toFixed(1) + '/' + b.turn.toFixed(3) + ' Spur ' + b.trail; }).join(' ; ');
     }).join(' ; ');
   }
+  function wucht() {
+    seed(+q.get('seed') || 1);
+    const D = empty(1), S = D.S, ok = SP.hydraBiss(D, +q.get('seed') || 1), ab = +q.get('ab') || 0; S.p.touchT = 0;
+    for (let i = 0; i < 400 && !(S.p.flingT > 0); i++) { S.eb.length = 0; SP.fx.mute(false); D.update(1 / 60); }
+    const x = S.p.x, y = S.p.y;
+    for (let i = 0; i < ab * 60; i++) { S.eb.length = 0; S.p.tx = 200; D.update(1 / 60); }
+    S.banner = null; SP.gfx.render(); SP.game.sys.hud(true); SP.game.setPaused(true); win.document.getElementById('overlay').style.display = 'none';
+    return 'wucht ' + ok + ' ab ' + ab + ' von ' + [x, y].map(Math.round) + ' nach ' + [S.p.x, S.p.y].map(Math.round);
+  }
   function run() {
     win = fr.contentWindow; SP = win.SP;
     let t;
-    try { t = 'OK ' + (m === 'riss' ? sheet(true) : m === 'flug' ? flight() : m === 'mess' ? measure() : m === 'strahl' ? strahlen() : m === 'bahn' ? track() : sheet(false)); } catch (e) { t = 'FEHLER ' + e.message + ' ' + (e.stack || ''); }
+    try { t = 'OK ' + (m === 'riss' ? sheet(true) : m === 'flug' ? flight() : m === 'reihe' ? strip() : m === 'mess' ? measure() : m === 'wucht' ? wucht() : m === 'strahl' ? strahlen() : m === 'bahn' ? track() : sheet(false)); } catch (e) { t = 'FEHLER ' + e.message + ' ' + (e.stack || ''); }
     document.title = 'SCHAU ' + t;
   }
   if (fr.contentWindow && fr.contentWindow.SP && fr.contentDocument.readyState === 'complete') run(); else fr.addEventListener('load', run);

@@ -28,6 +28,15 @@
     schiff: 0.92,    // so weit wird Licht über dem Schiffsumriss weggenommen (0 = nichts, 1 = ganz)
     hof: 0.5,        // dasselbe weich im Umkreis des Schiffs
     bloom: 0.6,      // um diesen Anteil schwächeres Überstrahlen (Bloom) am Schiff
-    super: 0.18      // s: so lange darf eine Superwaffe beim Auslösen das Schiff überstrahlen
+    super: 0.18,     // s: so lange darf eine Superwaffe beim Auslösen das Schiff überstrahlen
+    /* Licht am getroffenen Gegner (js/gfx/ziel.js) */
+    ziel: {
+      blitz: 0.7, boss: 0.28,   // weißes Aufblitzen eines einzelnen Treffers, beim Boss
+      takt: 0.36,    // s: höchstens so oft blitzt ein Gegner; dichtere Folgen glimmen nur am Rand
+      schwer: 0.2,   // ab diesem Anteil der Lebenspunkte blitzt ein Treffer auch in schneller Folge (halb so hell)
+      rand: 0.45,    // Helligkeit des Randes in Waffenfarbe unter Dauerfeuer
+      frei: 0.75,    // so weit wird Licht über einem beschossenen Gegner weggenommen (0 = nichts, 1 = ganz)
+      funken: 10     // Treffer je Sekunde und Gegner, die Funken und Licht zeigen, alle Waffen zusammen
+    }
   };
 })();

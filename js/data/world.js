@@ -16,19 +16,19 @@
     drone:    { name: 'Drohne',   hp: 7,   r: 13, speed: 105, ai: 'straight', credits: 5,  color: '#ff5566' },
     jaeger:   { name: 'Jäger',    hp: 20,  r: 14, speed: 85,  ai: 'sine',     credits: 10, color: '#ff9a3d', fire: { every: 2.9, type: 'down', speed: 160 } },
     schuetze: { name: 'Schütze',  hp: 36,  r: 16, speed: 100, ai: 'hover',    credits: 16, color: '#ff4dc4', fire: { every: 2.5, type: 'aim',  speed: 170, dmg: 12 } },
-    kamikaze: { name: 'Kamikaze', hp: 10,  r: 12, speed: 175, ai: 'home',     credits: 9,  color: '#ffe14d', hit: { push: 0.7 } },
+    kamikaze: { name: 'Kamikaze', hp: 10,  r: 12, speed: 175, ai: 'home',     credits: 9,  color: '#ff6a3d', hit: { push: 0.7 } },
     panzer:   { name: 'Panzer',   hp: 110, r: 22, speed: 45,  ai: 'straight', credits: 40, color: '#a97dff', fire: { every: 3.3, type: 'fan3', speed: 145, dmg: 18, r: 6.5, hit: { push: 0.8 } }, hit: { push: 1 } },
     /* Querläufer: fliegt seitlich ein, kreuzt das Feld und lässt dabei Geschosse senkrecht fallen. Spalte < 0,5 = von links;
        je näher die Spalte an der Mitte, desto tiefer die Bahn. */
     querlaeufer: { name: 'Querläufer', hp: 14, r: 13, speed: 150, ai: 'cross',   credits: 12, color: '#ff7a5a', gun: { every: 0.9, speed: 150 } },
     /* Minenleger: pendelt langsam abwärts und setzt Minen ab. Minen treiben, blinken vor der Zündung und lassen sich abschießen. */
     minenleger:  { name: 'Minenleger', hp: 55, r: 17, speed: 48,  ai: 'layer',   credits: 26, color: '#ffb84d', lay: { type: 'mine', every: 2.3, max: 5 } },
-    mine:        { name: 'Mine',       hp: 6,  r: 9,  speed: 26,  ai: 'mine',    credits: 1,  color: '#ff7a2e', fuse: 4.5, blast: { n: 8, speed: 110, dmg: 14, hit: { stun: 0.4 } }, hit: { stun: 0.5 } },
+    mine:        { name: 'Mine',       hp: 6,  r: 9,  speed: 26,  ai: 'mine',    credits: 1,  color: '#ff3d8a', fuse: 4.5, blast: { n: 8, speed: 110, dmg: 14, hit: { stun: 0.4 } }, hit: { stun: 0.5 } },
     /* Bollwerk: Schild hält alles ab; öffnet ihn zum Feuern (Dreierfächer) und ist dann verwundbar. */
     bollwerk:    { name: 'Bollwerk',   hp: 44, r: 17, speed: 90,  ai: 'bulwark', credits: 28, color: '#8fb4ff', guard: { up: 2.6, down: 2.4 }, gun: { speed: 150 } },
     /* Spalter: zerbricht beim Abschuss in zwei schnelle Scherben, die auseinanderstieben. */
     spalter:     { name: 'Spalter',    hp: 40, r: 18, speed: 62,  ai: 'sine',    credits: 18, color: '#9dff5a', split: { type: 'scherbe', n: 2 } },
-    scherbe:     { name: 'Scherbe',    hp: 5,  r: 9,  speed: 125, ai: 'shard',   credits: 4,  color: '#c8ff7a' },
+    scherbe:     { name: 'Scherbe',    hp: 5,  r: 9,  speed: 125, ai: 'shard',   credits: 4,  color: '#7dff8a' },
     /* Brutschiff: hält oben an und stößt in festen Abständen Drohnenpaare aus; die Schächte leuchten vorher auf. */
     brutschiff:  { name: 'Brutschiff', hp: 150, r: 24, speed: 55, ai: 'carrier', credits: 60, color: '#e05aff', bay: { type: 'drone', every: 3.2, max: 4 } },
     /* Stachel: richtet sich oben auf den Spieler aus (Ziellinie), rastet ein und stürzt dann senkrecht herab. */
@@ -44,7 +44,7 @@
     /* Hüter: bleibt hinten und schützt die n nächsten Gegner im Umkreis (sie nehmen nur den Anteil take an Schaden). */
     hueter:      { name: 'Hüter',      hp: 34, r: 17, speed: 70,  ai: 'ward',    credits: 26, color: '#3dffc8', ward: { n: 3, reach: 150, take: 0.35 } },
     /* Netzknoten der Arachne: zwischen benachbarten Knoten spannt sich ein Faden, solange beide leben. */
-    knoten:      { name: 'Netzknoten', hp: 9,  r: 11, speed: 10,  ai: 'node',    credits: 1,  color: '#ffe23d', life: 5.2 }
+    knoten:      { name: 'Netzknoten', hp: 9,  r: 11, speed: 10,  ai: 'node',    credits: 1,  color: '#ff5ad8', life: 5.2 }
   };
 
   /* credits der Bosse sind feste Beträge (kein creditMul der Mission). */

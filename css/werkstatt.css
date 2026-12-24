@@ -1,4 +1,4 @@
-/* Vektorglut – Werkstatt als Spielansicht: Blätter mit Probefenster und Balken, Ausbauknoten, Schießstand (js/ui/blatt.js,
+/* Werkstatt als Spielansicht: Blätter mit Probefenster und Balken, Ausbauknoten, Schießstand (js/ui/blatt.js,
    js/ui/range.js). Wird nach style.css geladen und baut auf deren Variablen und Klassen auf. Handy zuerst. */
 
 /* ----- Aufklappen: Zahlen (d-only) und Seltenes (m-only) ----- */
@@ -15,12 +15,12 @@
 /* ----- Balken ----- */
 .wbars { display: grid; gap: 5px; min-width: 0; }
 .wb-r { display: grid; grid-template-columns: 48px 1fr; align-items: center; gap: 8px; }
-.wb-r small { font-size: 12px; color: var(--c-dim); }
+.wb-r small { font-size: 12px; color: var(--c-dim); } .wb-r small .zei { margin-left: 3px; width: 10px; height: 10px; vertical-align: -1px; }
 .wb-b { position: relative; display: block; height: 9px; background: rgba(var(--c-line-rgb),.16); overflow: hidden; transform: skewX(-18deg);
   -webkit-mask: repeating-linear-gradient(90deg, #000 0 9px, transparent 9px 11px); mask: repeating-linear-gradient(90deg, #000 0 9px, transparent 9px 11px); }
 .wb-b b, .wb-b u { position: absolute; left: 0; top: 0; bottom: 0; min-width: 0; }
 .wb-b b { background: var(--bc); } .wb-b u { background: color-mix(in srgb, var(--bc) 45%, #fff); }   /* u = was der Ausbau ändert */
-.wb-r { --bc: var(--c-main); } .wb-r.wucht { --bc: #ff5d8f; } .wb-r.hitze { --bc: #ff9a3d; } .wb-r.energie { --bc: #ffe14d; } .wb-r.zuviel { --bc: #ff4438; }
+.wb-r { --bc: var(--c-main); } .wb-r.wucht { --bc: #ff5d8f; } .wb-r.hitze { --bc: var(--c-heat); } .wb-r.energie { --bc: var(--c-energy); } .wb-r.zuviel { --bc: #ff4438; }
 .wbars.kurz { grid-auto-flow: column; grid-auto-columns: 1fr; gap: 12px; }
 .wbars.kurz .wb-r { grid-template-columns: 1fr; gap: 4px; } .wbars.kurz .wb-r small { font-size: 11px; line-height: 1; } .wbars.kurz .wb-b { height: 7px; }
 .dock-go small.nurroh { color: #ffb45e; }
@@ -104,7 +104,7 @@
 .rg-g.charge { width: 72px; height: 72px; border: 0; background: radial-gradient(circle closest-side, var(--c-tile) 87%, transparent 88%), conic-gradient(var(--tint) calc(var(--k) * 1turn), rgba(var(--c-line-rgb),.3) 0); }
 .rg-g.charge.ready { box-shadow: 0 0 26px 3px var(--tint); animation: rgready .7s ease-in-out infinite alternate; }
 @keyframes rgready { to { transform: scale(1.07); } }
-.rg-heat { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: rgba(var(--c-line-rgb),.14); } .rg-heat i { display: block; height: 100%; width: 0; background: #ff9a3d; } .rg-heat.over i { background: #ff4438; }
+.rg-heat { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: rgba(var(--c-line-rgb),.14); } .rg-heat i { display: block; height: 100%; width: 0; background: var(--c-heat); } .rg-heat.over i { background: #ff4438; }
 .rg-rail { flex: none; display: flex; gap: 4px; padding: 6px 10px; overflow-x: auto; scrollbar-width: none; border-top: 1px solid rgba(var(--c-main-rgb),.3); } .rg-rail::-webkit-scrollbar { display: none; }
 .rg-t { position: relative; flex: none; width: 60px; height: 60px; padding: 0; background: radial-gradient(closest-side at 50% 78%, color-mix(in srgb, var(--tint) 45%, transparent), transparent); border: 0; border-bottom: 2px solid transparent; cursor: pointer; }
 .rg-t canvas { width: 46px; height: 46px; } .rg-t.on { border-bottom-color: var(--c-text-hi); } .rg-t.on canvas { transform: scale(1.14); }

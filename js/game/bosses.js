@@ -65,6 +65,24 @@
   /* Wert v höchstens um m zum Ziel hin */
   const toward = function (v, to, m) { return v + cap(to - v, -m, m); };
 
+  /* Gang der Arachne: Wechselschritt aus zwei Vierergruppen (l.set), je Gruppe zwei Beine links und zwei rechts. Ein Fuß steht fest,
+     bis der Leib zu weit weg ist; er hebt erst ab, wenn die andere Gruppe steht. In Ruhe rücken alle Füße auf ihre spiegelgleichen
+     Plätze. e.heb = Vorderbeine gehoben (Ankündigung). Nur Gestalt: ohne Zufall, ohne Wirkung auf Treffer. */
+  function stride(e, dt) {
+    const vx = (e.x - e.lx) / dt, vy = (e.y - e.ly) / dt, still = vx * vx + vy * vy < 100, busy = [false, false]; e.lx = e.x; e.ly = e.y;
+    for (const l of e.legs) if (l.go) busy[l.set] = true;
+    for (const l of e.legs) {
+      const gx = e.x + l.rx * Z + vx * 0.07, gy = e.y + l.ry * Z + vy * 0.07, dx = gx - l.fx, dy = gy - l.fy, d = Math.sqrt(dx * dx + dy * dy);
+      if (!l.go && (d > 64 * Z || (d > (still ? 3 : 22) * Z && !busy[1 - l.set]))) { l.go = busy[l.set] = true; l.way = d; }
+      l.up = toward(l.up, l.go ? Math.min(1, d / 14, 0.35 + l.way / 40) : 0, 9 * dt);
+      if (!l.go) continue;
+      const m = Math.min(d, Math.min(760, 90 + d * 20) * dt);
+      if (d > 0.01) { l.fx += dx / d * m; l.fy += dy / d * m; }
+      if (d - m < 2) l.go = false;
+    }
+    e.heb = toward(e.heb, e.aimK > 0 || e.spin > 0 || (e.hop && e.phase > 1) ? 1 : 0, 5 * dt);
+  }
+
   const bossAI = {
     /* Goliath – Festung: breit und träge. Die Doppeltürme schwenken mit, laden und schießen Salven; die Breitseite ist eine
        Geschosswand, deren Lücke man vorher an den dunklen Stückpforten sieht. Ab Phase 2 dazu die Kanone im Bug,
@@ -217,23 +235,19 @@
       chain();
     },
 
-    /* Arachne – klein, huscht ruckweise auf acht Beinen. Sie setzt Netzknoten; die Fäden dazwischen sind erst gestrichelt, dann
+    /* Arachne – klein, huscht ruckweise auf acht Beinen (vier je Seite, spiegelgleich; reine Gestalt, treffbar sind Vorder- und Hinterleib). Sie setzt Netzknoten; die Fäden dazwischen sind erst gestrichelt, dann
        glühend. Ein zerschossener Knoten löst seine Fäden. Von oben zielt sie mit dem Scharfschützengewehr (Ziellinie). */
     arachne: function (e, dt) {
       ready(e, function () {
-        e.legs = [0, 1, 2, 3, 4, 5, 6, 7].map(function (i) {
-          const s = i < 4 ? -1 : 1, k = i % 4, rx = s * [58, 92, 90, 60][k], ry = [62, 26, -28, -78][k];
-          return { s: s, k: k, hx: s * 13, hy: [14, 7, -2, -9][k], rx: rx, ry: ry, fx: e.x + rx * Z, fy: e.y + ry * Z, up: 0, top: s > 0 };
+        e.legs = [0, 1, 2, 3, 4, 5, 6, 7].map(function (i) {   // k: 0, 1 nach vorn (zum Spieler), 2, 3 nach hinten; hx, hy = Hüfte, rx, ry = Platz des Fußes
+          const s = i < 4 ? -1 : 1, k = i % 4, rx = s * [42, 80, 92, 76][k], ry = [84, 52, -6, -52][k];
+          return { s: s, k: k, set: (k + (s > 0 ? 1 : 0)) % 2, hx: s * [8, 13, 13, 9][k], hy: [19, 13, 5, -2][k], rx: rx, ry: ry, fx: e.x + rx * Z, fy: e.y + ry * Z, up: 0 };
         });
+        e.heb = 0; e.lx = e.x; e.ly = e.y;
         e.tx = e.x; e.ty = 145; e.dash = 1.2; e.aimK = 0; e.spin = 0; e.t1 = 1.5; e.t2 = 3; e.t3 = 1.2;
       });
       const S = G.S;
-      e.legs.forEach(function (l) {   // Schreiten: Fuß bleibt stehen, bis er zu weit von seinem Platz ist
-        const gx = e.x + l.rx * Z, gy = e.y + l.ry * Z, dx = gx - l.fx, dy = gy - l.fy, d = Math.sqrt(dx * dx + dy * dy);
-        if (!l.go && d > (26 + 5 * l.k) * Z) l.go = true;
-        l.up = toward(l.up, l.go ? Math.min(1, d / (30 * Z)) : 0, 10 * dt);
-        if (l.go) { l.fx = ease(l.fx, gx, 13 * dt); l.fy = ease(l.fy, gy, 13 * dt); if (d < 5) l.go = false; }
-      });
+      stride(e, dt);
       sys.setHits(e, [[0, 12, 17], [0, -20, 27], [0, -44, 19]]);
       if (enter(e, dt, 70, 142)) return;
       if (!e.w) e.run = 70;
