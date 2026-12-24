@@ -32,7 +32,7 @@
       /* Marke, Vorauswahl, Überspringen */
       um(2); zeig(); const m1 = wahl() === 2 && neu() === '2' && !!q('.ka-t.dran[data-arg="3"]') && UI.goButton().indexOf('data-arg="2"') > 0;
       for (let k = 0; k < 2; k++) A.missionEnd({ idx: 2, win: false, credits: 0, earned: 0 }); zeig(); const m2 = wahl() === 2 && neu() === '';
-      A.missionEnd({ idx: 2, win: false, credits: 0, earned: 0 }); zeig(); const m3 = wahl() === 3;
+      A.missionEnd({ idx: 2, win: false, credits: 0, earned: 0 }); zeig(); const m3 = wahl() === 3 && tap('.ka-t[data-arg="2"]') && /Optional now/.test(q('.ka-daten').textContent);
       stand(2, 2); let r3 = null; for (let k = 0; k < 3; k++) { if (SP.save.unlocked !== 3) r3 = 'früh'; r3 = r3 || (k === 2 ? A.missionEnd({ idx: 2, win: false, credits: 0, earned: 0 }) : (A.missionEnd({ idx: 2, win: false, credits: 0, earned: 0 }), null)); }
       const m4 = r3.vorbei === true && SP.save.unlocked === 4 && SP.naechste() === 3 && A.missionEnd({ idx: 2, win: false, credits: 0, earned: 0 }).vorbei === false && SP.save.unlocked === 4;
       stand(2, 3); for (let k = 0; k < 5; k++) A.missionEnd({ idx: 3, win: false, credits: 0, earned: 0 }); const m5 = SP.save.unlocked === 4;
