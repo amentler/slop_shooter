@@ -388,7 +388,7 @@
     for (let i = 0; i < sec * 60 && S && !S.ended; i++) {
       FX.mute(!fxAll && i < fxFrom);
 
-      if (god) S.p.tx = W / 2 + Math.sin(S.t * 0.9) * 150;
+      if (god) { S.p.tx = W / 2 + Math.sin(S.t * 0.9) * 150; S.p.ty = V.H - V.bot - 82; }   // auch die Höhe: Stöße schöben das Skriptschiff sonst über den Boss, wo es nichts mehr trifft
       if (god === 1) S.p.inv = 1;
       if (god && i % 600 === 300) sys.useSkill();
       update(1 / 60);
