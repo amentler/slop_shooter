@@ -4,6 +4,7 @@
 # (tools\balance\szenarien-pilot.json, neu messen: Kopf von tools\balance\szenarien.js).
 # Aufruf:  powershell -ExecutionPolicy Bypass -File tools\bericht.ps1 -datei C:\...\stand.txt [-ziel uebersicht.txt]
 #          powershell -ExecutionPolicy Bypass -File tools\bericht.ps1 -zwischenablage
+# Steht darin eine Prüfsumme der Spielwerte, nennt er dazu den passenden Commit von origin/main (tools\bericht\stand.ps1; vorher git fetch).
 # Gerechnet wird mit den Daten und Regeln dieses Arbeitsstands (js/data, js/model) in Edge ohne Fenster, ohne Server und ohne Bild.
 # Nichts wird gesendet; die Zwischendateien liegen in tools\out (nicht in Git) und werden am Ende gelöscht.
 # Spielstände von Spielern nie einchecken: am besten außerhalb des Projektordners oder in tools\out ablegen.
@@ -13,6 +14,7 @@ $ErrorActionPreference = "Stop"
 $edge = "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
 if (-not (Test-Path -LiteralPath $edge)) { throw "Edge nicht gefunden: $edge" }
 $utf8 = New-Object System.Text.UTF8Encoding($false)
+. (Join-Path $PSScriptRoot "bericht\stand.ps1")
 
 if ($zwischenablage) { $text = [string](Get-Clipboard -Raw) }
 elseif ($datei) { $text = [System.IO.File]::ReadAllText((Resolve-Path -LiteralPath $datei).Path) }
@@ -43,6 +45,13 @@ try {
 } finally {
   for ($i = 0; $i -lt 8 -and (Test-Path -LiteralPath $tmp); $i++) { try { Remove-Item -LiteralPath $tmp -Recurse -Force -Confirm:$false } catch { Start-Sleep -Milliseconds 400 } }
 }
+# Kopierte Berichte: Commit zu den Prüfsummen suchen, je Stand eine Zeile vor der Auswertung
+$da = @{}; $kopf = @()
+foreach ($m in [regex]::Matches($text, 'Spielwerte ([0-9a-f]{8})(?:-([0-9a-f]{8}))?.*?geflogen (\d{4}-\d\d-\d\d \d\d:\d\d)')) {
+  $s = $m.Groups[1].Value + $m.Groups[2].Value + $m.Groups[3].Value; if ($da[$s]) { continue }; $da[$s] = 1
+  try { $kopf += "Stand beim Flug vom " + $m.Groups[3].Value + ": " + (Find-Stand $m.Groups[1].Value $m.Groups[2].Value $m.Groups[3].Value $root $edge) } catch { $kopf += "Stand nicht bestimmt: " + $_.Exception.Message }
+}
+if ($kopf) { $aus = ($kopf -join "`n") + "`n" + $aus }
 $aus = $aus -replace "`r?`n", "`r`n"
 if ($ziel) { [System.IO.File]::WriteAllText($ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($ziel), $aus, $utf8) } else { [Console]::Out.WriteLine($aus) }
 if (-not $ok) { exit 1 }

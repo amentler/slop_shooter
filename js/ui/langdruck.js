@@ -2,12 +2,14 @@
    Der Knopf schaltet schon beim Aufsetzen seine eigene Waffe (js/ui/shell.js); gezählt wird darum, was davor an war. Aufladende Waffen
    schweigen ohnehin, bis man sie auslöst, und rohe Stoffe schießen nicht: Beide bleiben, wie sie sind. Mit verstummen die Wingmen und die
    aufladende Waffe des Co-Piloten, die sonst von selbst feuert (S.stille), bis wieder eine Waffe an ist.
+   Aufladende Waffen mit Handauslösung lösen auch bei langem Druck nur aus. Schweigt das Schiff, schaltet langer Druck auf ihnen alles wieder an, ohne
+   sie auszulösen; ein kurzer löst sie dann beim Abheben aus.
    Beim ersten Flug mit mindestens zwei Waffen steht einmal ein kurzer Hinweis im Bild. */
 (function () {
   'use strict';
   const SP = window.SP, G = SP.game, sys = G.sys, UI = SP.ui, HALTEN = 420, lager = SP.ablage('-langdruck');
   const normal = function (w) { return !w.charge && w.form !== 'aura'; };
-  let uhr = 0, gezeigt = false;
+  let uhr = 0, spaet = null, gezeigt = false;
   const an = function (S, vor) { return S.weapons.some(function (w, i) { return normal(w) && (vor ? vor[i] : w.on); }); };
   sys.stille = function () { const S = G.S; return !!S.stille && !an(S); };
   const wing = sys.wingStill; sys.wingStill = function () { return sys.stille() || wing(); };
@@ -26,16 +28,19 @@
   };
   function merken() { if (gezeigt === 'kennt') return; gezeigt = 'kennt'; try { lager.schreiben('1'); } catch (e) { /* dann kommt der Hinweis eben wieder */ } }
   const los = function () { clearTimeout(uhr); uhr = 0; };
+  const schalte = G.toggleWeapon; G.toggleWeapon = function (i) { if (spaet && spaet.neu) { spaet.neu = false; return; } return schalte(i); };   // der Knopf selbst wartet auf das Abheben
   document.addEventListener('pointerdown', function (e) {   // vor dem Knopf selbst
     const S = G.S, el = e.target.closest && e.target.closest('#hud-weapons .wb'); if (!el || !S || e.button > 0) return;
-    const vor = S.weapons.map(function (w) { return !!w.on; }); los();
+    const w = S.weapons[+el.dataset.arg], hand = !!w && w.charge && !w.co; spaet = null; if (hand && !sys.stille()) { los(); return; }
+    const vor = S.weapons.map(function (w) { return !!w.on; }); los(); if (hand) spaet = { el: el, id: e.pointerId, neu: true };
     uhr = setTimeout(function () {
-      uhr = 0; if (G.S !== S || G.isPaused()) return;
+      uhr = 0; spaet = null; if (G.S !== S || G.isPaused()) return;
       const still = G.alleWaffen(vor); if (still === null) return;
       SP.audio.play('click'); try { if (navigator.vibrate) navigator.vibrate(still ? 40 : [15, 40, 15]); } catch (err) { /* ohne */ }
     }, HALTEN);
   }, true);
-  ['pointerup', 'pointercancel'].forEach(function (t) { document.addEventListener(t, los, true); });
+  document.addEventListener('pointerup', function (e) { const q = spaet; if (q && q.id !== e.pointerId) return; spaet = null; los(); if (q) UI.actions.toggleWeapon(q.el.dataset.arg, q.el); }, true);
+  document.addEventListener('pointercancel', function () { spaet = null; los(); }, true);
   window.addEventListener('keydown', function (e) { if (e.code === 'Digit0' && G.S && !G.isPaused() && !/^(TEXTAREA|INPUT)$/.test(e.target.tagName)) G.alleWaffen(); });
 
   const hud = sys.hud;

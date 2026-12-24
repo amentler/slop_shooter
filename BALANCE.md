@@ -1114,17 +1114,61 @@ als schwächerer Spieler: Er braucht für m1-knapp / passend / stark jetzt 4,5 /
 Pilot 5, sechs Reihen (11 bis 16), Versuche und tiefster Stand im Bosskampf vorher → nachher: m1-knapp 2,2 → 2,0 und 50 → 42 %, m1-passend 1,0 → 1,2 und 38 → 29 %, m6-stark 2,2 → 2,0 und 49 → 43 %.
 Die Unterschiede liegen in der Streuung.
 
-### 19.5 Schaden an normalen Gegnern (vorbereitet)
+### 19.5 Schaden an normalen Gegnern
 
-`SP.SCHADEN_NORMAL` (js/data/balance.js): Faktor je Mission auf jeden Schaden an Gegnern, die weder Boss noch Wächter sind; im Endlosmodus und im Testgelände immer 1. Er steht überall auf 1 und wird gesetzt,
-wenn der Bedarf durch mehr Gegner je Mission gemessen ist. Ausprobieren: `&set=SCHADEN_NORMAL.0:1.2`.
+`SP.SCHADEN_NORMAL` (js/data/balance.js): Faktor je Mission auf jeden Schaden an Gegnern, die weder Boss noch Wächter sind; im Endlosmodus und im Testgelände immer 1. Mission 1 steht seit den zusätzlichen Gruppen (Abschnitt 20)
+auf 1,2, alle anderen auf 1. Ausprobieren: `&set=SCHADEN_NORMAL.0:1.2`.
 
-## 20. Geschosstempo, Lenkgeschosse und der geeichte Pilot (24.12.2026)
+## 20. Mehr Gegner, von der Seite und von hinten: Mission 1 bis 6 (24.12.2026)
+
+Anlass: „Gerne mehr Gegner, auch mal von hinten, von der Seite.“ Je Mission 20 bis 22 % mehr Gegner als zusätzliche Gruppen (`GEGNER.md` 3.4), normale Gegner in Mission 1 5 %, in Mission 2 bis 6 8 bis 12 % schneller
+(`SP.FOE.flug`). Etappendauer, Leben und Schaden der Missionen sind unverändert, `creditMul` sinkt: 18,2 / 13,7 / 11,4 / 34,5 / 42 / 39 → 16,5 / 12,2 / 10,4 / 30,5 / 37 / 35.
+
+`tools/balance/szenarien.ps1 -query "?m=szenarien&mis=1,2,3,4,5,6&seeds=1,2,3,4,5,6,7,8"`, Pilot 4, acht Reihen, vorher → nachher, beide mit Schiffstempo und Goliath aus Abschnitt 19:
+
+| Szenario | Versuche | zerstört % | Münzen je Sieg | höchstens Gegner | höchstens Geschosse |
+|---|---|---|---|---|---|
+| m1-knapp | 4,1 → 4,0 | 80 → 76 | 11 731 → 11 253 | 19 → 21 | 51 → 49 |
+| m1-passend | 3,0 → 3,4 | 90 → 89 | 12 677 → 13 126 | 18 → 18 | 51 → 51 |
+| m1-stark | 1,3 → 2,3 | 90 → 89 | 13 244 → 13 112 | 14 → 14 | 50 → 51 |
+| m2-knapp | 3,4 → 3,6 | 93 → 94 | 23 569 → 23 345 | 32 → 27 | 23 → 21 |
+| m2-passend | 1,6 → 2,6 | 97 → 97 | 29 779 → 29 768 | 27 → 25 | 23 → 23 |
+| m2-stark | 1,1 → 1,3 | 98 → 97 | 24 660 → 24 078 | 27 → 21 | 21 → 20 |
+| m3-knapp | 5,1 → 4,8 | 99 → 98 | 39 915 → 39 944 | 25 → 33 | 55 → 55 |
+| m3-passend | 1,0 → 1,6 | 100 → 100 | 40 043 → 39 129 | 15 → 25 | 58 → 55 |
+| m3-stark | 1,4 → 1,3 | 100 → 100 | 41 085 → 39 725 | 22 → 23 | 60 → 55 |
+| m4-knapp | 3,6 → 3,9 | 90 → 89 | 68 318 → 68 012 | 29 → 28 | 25 → 26 |
+| m4-passend | 1,6 → 1,9 | 97 → 97 | 63 584 → 64 488 | 22 → 25 | 22 → 18 |
+| m4-stark | 1,3 → 1,4 | 99 → 98 | 68 151 → 68 138 | 28 → 24 | 20 → 24 |
+| m5-knapp | 5,1 → >5,9 | 92 → 92 | 96 850 → 94 943 | 22 → 23 | 54 → 50 |
+| m5-passend | 1,4 → 1,0 | 99 → 99 | 108 706 → 105 917 | 14 → 21 | 52 → 47 |
+| m5-stark | 1,4 → 1,4 | 98 → 99 | 108 212 → 105 656 | 11 → 14 | 54 → 54 |
+| m6-knapp | >6,3 → >6,0 | 99 → 98 | 141 983 → 139 661 | 20 → 26 | 35 → 33 |
+| m6-passend | 3,4 → 2,9 | 100 → 99 | 146 925 → 144 648 | 19 → 23 | 32 → 32 |
+| m6-stark | 2,5 → 3,1 | 97 → 95 | 159 921 → 153 497 | 21 → 26 | 34 → 34 |
+
+- „Passend“ steigt um höchstens einen Versuch (Mission 2), die Einnahmen bleiben auf 4 % gleich. Mission 1 ist für Pilot 4 wegen des gefährlicheren Goliath schwer, nicht wegen der Gruppen.
+- „Zerstört“ zählt nur gewonnene Etappen, ohne Nachwuchs, Randgeschütze und Gelände. Der Pilot zielt auf alles und lässt nichts liegen; ein Mensch zerstört weniger.
+
+### 20.1 Sondereinsätze „Der Schwarm“ und „Auf Armlänge“
+
+Anlass: beide vom Auftraggeber im ersten Versuch geschafft, Urteil „zu leicht“ (tiefster Stand 70 und 75 %, Goliath in 15 s). Pilot 5 (an ihm geeicht), 20 Reihen; vorher = Commit f2c6c80, nur zehn Reihen:
+
+| Einsatz | Versuche | Verlust % | Treffer je Minute | Boss in s | höchstens Geschosse |
+|---|---|---|---|---|---|
+| Der Schwarm | 1,4 → >2,2 | 71 → 66 | 4,4 → 5,2 | 35 → 35 | 17 → 51 |
+| Auf Armlänge | 1,1 → 2,1 | 69 → 67 | 8,5 → 9,6 | 42 → 45 | 41 → 43 |
+
+- Werte: Schwarm `dmgMul` 6,6 → 7; Armlänge 9,6 → 8,6 und `bossHp` 1,5 → 1,9. Die Härte kommt aus den Wellen, nicht aus dem Schaden.
+- Pilot 4 braucht >4,8 und >6,4 Versuche. Für schwächere Spieler sind beide Einsätze damit sehr schwer.
+- Die Reihen streuen stark (1 bis 7 Versuche). Geschosstempo von Laptop A und Widerstand der Bosse fehlen noch; danach neu messen. Mit 40 % Widerstand gegen Feuer reicht für Goliath vermutlich weniger Leben.
+
+## 21. Geschosstempo, Lenkgeschosse und der geeichte Pilot (24.12.2026)
 
 Anlass: Mission 7 bis 10 waren mit der voll ausgebauten Aegis zu leicht. Vorgabe: schnellere und wendigere Geschosse der Gegner, Mission 7 entschärfen. Schaden je Treffer und
 `SP.IMPACT.cap` folgen in einem eigenen Schritt und sind hier unverändert.
 
-### 20.1 Pilot 6, geeicht an neun echten Flügen
+### 21.1 Pilot 6, geeicht an neun echten Flügen
 
 Neun aufgezeichnete Flüge in Mission 7 bis 9 mit voll ausgebautem Schiff, alle gewonnen. `bal.html?m=echt&pilot=6` fliegt sie mit derselben Ausrüstung nach (Daten in `tools/balance/bal.js`, gemessen auf dem
 Stand, auf dem sie geflogen wurden):
@@ -1138,7 +1182,7 @@ Stand, auf dem sie geflogen wurden):
 Im Mittel passt er, je Flug nicht immer: Janus trifft ihn zu oft (8,9 statt 4,5 je Minute), die Matriarchin zu selten (3,1 statt 7,0), und er bewegt sich weniger. Pilot 4 bleibt als schwächerer, Pilot 5 als am ersten
 Szenario geeichter Spieler. `bal.html?m=stand` misst Versuche je Mission mit der aufgezeichneten Ausrüstung ohne Einkauf und drosselt vor dem Flug (`&drossel=0`: nicht).
 
-### 20.2 Geänderte Werte
+### 21.2 Geänderte Werte
 
 | Wert | alt → neu | Grund |
 |---|---|---|
@@ -1154,9 +1198,9 @@ Szenario geeichter Spieler. `bal.html?m=stand` misst Versuche je Mission mit der
 Wieder verworfen: mehr Leben für die Wächter in Mission 7 bis 9, dichterer Druck in Mission 9 und mehr Vorhalt. Mit diesen Werten stieg Mission 8 in der Kampagne von 5,6 auf 7,3 Versuche. Dichter Druck (alle 2,4 bis 3 s)
 traf das voll ausgebaute Schiff kaum, Pilot 4 dagegen stark (Mission 8 3,0 → 6,1, vor Paket 3 gemessen).
 
-### 20.3 Messung
+### 21.3 Messung
 
-Vorher = `main` (`8afbdee`), nachher = derselbe Stand mit den Werten aus 20.2. „>" = mindestens eine Reihe nicht geschafft.
+Vorher = `main` (`8afbdee`), nachher = derselbe Stand mit den Werten aus 21.2. „>" = mindestens eine Reihe nicht geschafft.
 
 Kampagne, höchstens acht Versuche (nicht geschafft zählt als 9), Versuche M1 bis M10:
 
@@ -1186,11 +1230,11 @@ Acht Reihen streuen um etwa einen Versuch. Mission 8 mit passender Ausrüstung b
 
 Mission 7 mit weniger Bossschaden, passend / stark: 0,28 → Pilot 4 >5,5 / >4,8, Pilot 6 2,5 / >3,4; 0,22 → Pilot 4 4,1 / >3,8. Knapp bleibt überall „nie".
 
-### 20.4 Vorabmessung zum Schaden (überholt, nur als Richtung)
+### 21.4 Vorabmessung zum Schaden (überholt, nur als Richtung)
 
 Vor Paket 3 und den kürzeren Vorwarnzeiten, mit dichterem Druck, acht Reihen, voll ausgebaute Aegis: `dmgMul` M7 10 → 12,5: 1,4 → 2,3 Versuche; M8 12,4 → 20: 1,0 → 1,5, → 24: 2,3; M9 21 → 24: 1,3 → 1,4.
 
-### 20.5 Offen
+### 21.5 Offen
 
 - Schaden je Treffer und `SP.IMPACT.cap` für Mission 7 bis 10, dazu Herzwerk und Kronos.
 - `SP.IMPACT.cap` gilt vor dem Zuschlag aus `eigenSchild` (`js/game/schild.js`): Strahlen zehren den Schild bis 1,5-mal so stark, ein Treffer kostet dann bis 45 % von Hülle + Schild statt 30 %.

@@ -7,7 +7,7 @@
                        &fusion=0: verschmilzt und fusioniert nie (Vergleich: was bringt kostenloses Kombinieren)
      schiffe           jedes Schiff mit demselben Vermögen in einer Mission (Parameter an der Funktion ships)
      hitze             lohnt der letzte Waffenplatz bei Dauerfeuer? (Parameter an der Funktion heatTab)
-     echt              neun aufgezeichnete Flüge eines Spielers mit voller Ausrüstung (M7-M9) gegen die Messung: &pilot=6&seeds=1,2,3 (Eichung, BALANCE.md 20)
+     echt              neun aufgezeichnete Flüge eines Spielers mit voller Ausrüstung (M7-M9) gegen die Messung: &pilot=6&seeds=1,2,3 (Eichung, BALANCE.md 21)
      stand             Versuche je Mission mit genau dieser Ausrüstung, Neustart an der Etappe, ohne Einkauf: &mis=6,7,8,9&pilot=6&max=8
      fix               feste Bewaffnung: &mis=0&ship=vanguard&mods=blase|gewehr,gewehr&pilot=1,2&seeds=1,2&attr=6 (Punkte je Attribut)
      szenarien, szwerte  die 30 festen Aufgaben (szenarien.js, Aufruf szenarien.ps1)
@@ -28,7 +28,7 @@
       lern: [{ react: 0.65, look: 0.28, sight: 100, miss: 0.75, emiss: 0.3 }, { react: 0.65, look: 0.28, sight: 100, miss: 0.75, emiss: 0.3 }] },
     /* 5 = der Auftraggeber am 24.12.2026, geeicht am Szenario m1-knapp: tiefster Stand 65 %, beim ersten Versuch geschafft (BALANCE.md 19.3). Ohne lern: Er kennt die ersten Missionen inzwischen. */
     5: { eng: 2, auf: true, rate: 'blind', auch: 'energie', kauf: 'phantom,schildwall,aegis', set: { react: 0.3, look: 0.6, sight: 220, margin: 2, aimErr: 16, pick: 0.7, skill: 0.6, miss: 0.3, emiss: 0.05, wob: 14 } },
-    /* 6 = geeicht an neun echten Flügen in Mission 7 bis 9 mit voll ausgebautem Schiff (Modus echt, BALANCE.md 20) */
+    /* 6 = geeicht an neun echten Flügen in Mission 7 bis 9 mit voll ausgebautem Schiff (Modus echt, BALANCE.md 21) */
     6: { eng: 2, rate: 'blind', auch: 'energie', kauf: 'schildwall,aegis', set: { react: 0.3, look: 0.7, sight: 240, margin: 5, aimErr: 100, pick: 0.8, skill: 0.1, miss: 0.12, emiss: 0.05, wob: 14 } } };
   const SPEND = { 1: 0.5, 2: 1, 3: 0.7, 4: 0.7, 5: 0.7, 6: 0.9 };   // Anteil des Geldes, den die Güteklasse sinnvoll ausgibt (&spend1=, … überschreiben)
   const SHOP = { 1: 1, 2: 2, 3: 2, 4: 2, 5: 2, 6: 2 };        // Werkstatt: 0 = nie (fliegt mit dem, was eingebaut ist), 1 = baut nur Gefundenes ein, 2 = kauft auch, 3 = kauft erst nach einer Niederlage (&shop1=, …)

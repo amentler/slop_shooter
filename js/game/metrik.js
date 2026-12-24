@@ -13,7 +13,9 @@
      hz [Mittel, Spitze, s überhitzt, wie oft] · en [Mittel %, tiefster %, s leer, s unter 30 %] · sk Fähigkeit eingesetzt · we Weg in Spieleinheiten (Feldbreite 400) · ra [s schneller als das Tempo des Schiffs, Spitze je s über 0,1 s gemittelt]
      be s in Bewegung · fe s Dauerfeuer (Anteil der eingeschalteten Waffen) · ort s je Neuntel des Felds, zeilenweise von oben links
      ge, di {Name: [zerstört, entkommen, vergangen, gerammt oder mit dem Boss aufgelöst, am Ende übrig, Geld der Entkommenen]} für Gegner und für Hindernisse, Minen, Randgeschütze
-     gl Geld eingesammelt · mv [verpasste Münzen, Wert] · uv {verpasstes Fundstück: Anzahl} · ph [s je Phase des Bosses] */
+     gl Geld eingesammelt · mv [verpasste Münzen, Wert] · uv {verpasstes Fundstück: Anzahl} · ph [s je Phase des Bosses]
+   Am Flug, nur im Schleichflug: ko {Koloss: [erschienen, geweckt, getötet]}. Hier nur abgelesen an e.def.koloss, e.def.name, e.wach und e.gast
+     (zieht nur im Schlussbild mit und zählt nicht); js/game/schleichflug.js braucht dafür nichts zu melden. */
 (function () {
   'use strict';
   const SP = window.SP, G = SP.game, sys = G.sys, V = SP.gfx.view, W = V.W, TAKT = 5, NAH = 16;
@@ -34,7 +36,7 @@
     const S = G.S, b = S.ber; if (!b) return;
     const p = S.p, a = teil('Wellen', 'wellen', S);
     b.bau = SP.flugblatt.bau(S.shipId, S.st, S.weapons); b.welt = SP.flugblatt.welt(S.idx, S.stage, S.L, S.hilfe);
-    b.m = { a: a, teile: [a], naechst: 0, verlauf: [[], [], [], [], [], []], x: p.x, y: p.y, hp: p.hull, sh: p.shield, weg: 0, wegS: 0, zugL: 0, zugT: 0, taste: 0, heiss: false, bilder: new Array(102).fill(0), dps: S.weapons.reduce(function (n, w) { return n + w.dps; }, 0) };
+    b.m = { a: a, teile: [a], naechst: 0, verlauf: [[], [], [], [], [], []], x: p.x, y: p.y, hp: p.hull, sh: p.shield, weg: 0, wegS: 0, ko: {}, zugL: 0, zugT: 0, taste: 0, heiss: false, bilder: new Array(102).fill(0), dps: S.weapons.reduce(function (n, w) { return n + w.dps; }, 0) };
   };
   const schritt = sys.berichtSchritt;
   sys.berichtSchritt = function (dt) {
@@ -58,6 +60,7 @@
     let an = 0, ziel = false; for (const w of S.weapons) if (w.on) an++; if (!p.overheat) a.fe += dt * an / (S.weapons.length || 1);
     for (const x of S.enemies) if (!x.dead && x.y > 0 && x.y < V.H) { ziel = true; break; } if (ziel) a.zi += dt;
     const R = (S.ship.treff || 5) + NAH; for (const q of S.eb) if (!q.mN) { const r = R + q.r, x = q.x - p.x, y = q.y - p.y; if (x < r && x > -r && y < r && y > -r && x * x + y * y < r * r) { q.mN = 1; a.nah++; } }
+    if (S.schl) for (const x of S.enemies) if (x.def.koloss && !x.gast) koloss(M, x);
     if (S.boss) { const i = Math.max(0, Math.floor(S.boss.phase || 1) - 1); while (a.ph.length <= i) a.ph.push(0); a.ph[i] += dt; }
     if (S.t >= M.naechst) { M.naechst += TAKT; [h, s, p.heat, e, S.enemies.length, S.eb.length].forEach(function (x, i) { M.verlauf[i].push(Math.round(x)); }); }
   };
@@ -100,18 +103,20 @@
   };
 
   /* ---------- Gegner und Geld ---------- */
-  const ding = function (e) { return e.def.solid || e.def.rand || e.type === 'mine' || e.type === 'knoten'; };
+  const ding = function (e) { return e.def.koloss ? false : e.def.solid || e.def.rand || e.type === 'mine' || e.type === 'knoten'; };
   const art = function (a, e) { return zeile(ding(e) ? a.di : a.ge, (e.elite && !e.guard ? 'Elite ' : '') + e.def.name, 6); };
   /* Mittlerer Wert eines Abschusses (Regeln: kill in combat.js) */
   const wert = function (e) {
-    const S = G.S, C = SP.COINS, q = C.round; if (e.boss) return e.def.credits;
+    const S = G.S, C = SP.COINS, q = C.round; if (e.def.koloss) return 0; if (e.boss) return e.def.credits;
     const base = (e.brood ? Math.min(C.brood, e.def.credits) : e.def.credits) * (e.elite ? SP.ARMS.elite.credits : 1), c = Math.max(q, Math.round(base * S.L.creditMul / q) * q);
     return !e.elite && !e.brood && base < C.thinMax ? (c * (C.thin - 1) + q) / C.thin : c;
   };
-  sys.mTot = function (e) { const M = messe(); if (M) art(M.a, e)[e.hp > 0 ? 3 : 0]++; };
+  /* Kolosse: jeder zählt einmal als erschienen und höchstens einmal als geweckt */
+  function koloss(M, e) { const z = zeile(M.ko, e.def.name, 3); if (!e.mKo) { e.mKo = 1; z[0]++; } if (e.wach && e.mKo < 2) { e.mKo = 2; z[1]++; } return z; }
+  sys.mTot = function (e) { const M = messe(); if (!M || e.gast) return; art(M.a, e)[e.hp > 0 ? 3 : 0]++; if (e.def.koloss) koloss(M, e)[2]++; };
   sys.mRaus = function () {
     const S = G.S, M = messe(); if (!M) return;
-    for (const e of S.enemies) if (e.dead && e.gone) { const raus = e.y > V.H - 10 || e.y < -30 || e.x < -50 || e.x > W + 50, z = art(M.a, e); z[raus ? 1 : 2]++; if (raus) z[5] += wert(e); }
+    for (const e of S.enemies) if (e.dead && e.gone && !e.gast) { const raus = e.y > V.H - 10 || e.y < -30 || e.x < -50 || e.x > W + 50, z = art(M.a, e); z[raus ? 1 : 2]++; if (raus) z[5] += wert(e); }
   };
   sys.mWeg = function (o) { const M = messe(); if (!M) return; if (o.type) { const n = o.type === 'weapon' ? 'Waffe ' + SP.MODULES[o.w.id].name.replace(/\u00AD/g, '') + ' ' + o.w.lvl : SP.PICKUPS[o.type].name; M.a.uv[n] = (M.a.uv[n] || 0) + 1; } else { M.a.mv[0]++; M.a.mv[1] += o.v; } };
 
@@ -137,12 +142,13 @@
   /* Messteil des Berichts; lohn = Ergebnis der Abrechnung (reward, first, salvage) */
   sys.mEnde = function (ber, lohn) {
     const S = G.S, M = ber.m, a = M.a; a.gl = S.credits - a.g0;
-    S.enemies.forEach(function (e) { if (!e.dead) art(a, e)[4]++; });
-    const L = lohn || {}, dt = S.t || 1, f = [];
+    S.enemies.forEach(function (e) { if (!e.dead && !e.gast) art(a, e)[4]++; });
+    const sieg = S.over === 'win', L = S.schl ? { reward: sieg ? S.L.reward : 0, first: sieg ? S.L.first : 0 } : lohn || {}, dt = S.t || 1, f = [];
     Object.keys(S.found).forEach(function (k) { const x = S.found[k]; f.push([x.name, x.n, x.type === 'weapon' ? 1 : 0]); });
     Object.keys(S.up).forEach(function (k) { const d = SP.PICKUPS[k]; if (S.up[k] && d && !S.found[d.name] && !S.found[d.name.replace(/ [+−]$/, '')]) f.push([d.name, S.up[k], 0]); });
     const v = { v: 2, teile: M.teile.map(knapp), dps: Math.round(M.dps), geld: { gesammelt: S.credits, praemie: L.reward || 0, erst: L.first || 0, bergung: L.salvage || 0 }, funde: f, offen: S.queue.length - S.qi,
       wing: S.wings.length, tasten: M.taste > dt / 2 ? 'Tasten' : { touch: 'Finger', mouse: 'Maus', pen: 'Stift' }[finger] || 'keine', verlauf: { alle: TAKT, w: M.verlauf } };
+    if (S.schl) v.ko = M.ko;
     const b = bildrate(M.bilder); if (b) v.bild = b; if (SP.gfx.quality) v.grafik = SP.gfx.quality.stufe().name;
     return v;
   };

@@ -189,6 +189,7 @@
     gfx.drawRails(c, S, t);    // Spuren der Railgun, unter allen Schiffen
     FX.drawBodies(c);          // Hüllen zerstörter Gegner (js/gfx/deaths.js), unter allem Lebenden
     gfx.drawEnemies(c, t);
+    if (S.schl) gfx.dunkelheit(c, S, t);   // Schleichflug: Finsternis mit Lichtausschnitt (js/gfx/koloss.js)
 
     /* Spieler */
     if (!p.dead) {
