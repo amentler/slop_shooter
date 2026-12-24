@@ -9,7 +9,6 @@ Für alle, die gleichzeitig an diesem Repo arbeiten. Wer etwas beginnt oder absc
 | Hitze-Regel: Feuerrate heizt stärker als die Waffenstufe | `js/data/balance.js` |
 | Münzen in Mission 7 bis 10 | `js/data/levels-more.js`, `js/data/levels-end.js` |
 | Preis der Aegis, Attribute beim Kauf eines Schiffs | `js/data/ships.js`, `js/data/ships-more.js`, Kauf in `js/model/actions.js` |
-| Waffenblatt auf kleinen Handys und im Querformat, Waffenkühler ausbauen | `js/ui/workshop.js`, `css/werkstatt.css` |
 | Randgeschütze in Engen, wilde Eigenschaften ab Stufe 7 (fertig, wird eingebaut) | `js/game/druck.js`, `js/game/wild.js`, `js/model/wild.js`, `js/game/combat.js`, `js/gfx/fx.js`, `js/gfx/shots.js`, `js/gfx/enemy-art.js` |
 
 An diesen Dateien bitte nichts Größeres umbauen, ohne sich vorher abzustimmen.
@@ -17,7 +16,7 @@ An diesen Dateien bitte nichts Größeres umbauen, ohne sich vorher abzustimmen.
 ## Zuletzt dazugekommen
 
 - Flugknöpfe als ein Block auf einer Seite, Seite wählbar in den Optionen
-- Waffenblatt mit geteiltem Feuerrate-Knopf
+- Waffenblatt mit geteiltem Feuerrate-Knopf; rollt auf kleinen Handys nicht mehr, liegt im Querformat neben dem Schiff, Waffenkühler lassen sich nach dem Ausbauen der Waffe gleich herausnehmen
 - Balancing der Missionen 7 bis 10, Aegis mit mehr Strom ab Werk
 
 ## Regeln
