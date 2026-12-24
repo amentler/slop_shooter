@@ -18,6 +18,11 @@
        tragen einzelne Gegner (def.hit: Rammen) und Bossangriffe. Was sie bewirken, steht in js/game/impact.js. */
     hit: { ion: { stun: 0.35 }, lader: { push: 1 }, stoss: { push: 0.7 } },
     front: { reach: 190, arc: 1.5 },   // Stoßwelle eines Gegners: Reichweite und Öffnung; beides zeigt die Ankündigung genau
+    /* Lenkende Geschosse: Waffen mit der Zutat „drohne“, dazu ab Mission ab (Index) die genannten Waffen normaler Gegner und Wächter
+       (nur solche mit ein oder zwei Geschossen je Salve, damit Fächer lesbar bleiben). turn = Drehung in rad/s, zeit = Sekunden, in
+       denen sie lenken, nah = Abstand zum Schiff, ab dem der Kurs steht: So schüttelt sie auch das trägste Schiff ab, wenn es
+       rechtzeitig zur Seite fliegt (js/tests/druck.js). */
+    lenk: { turn: 1.1, zeit: 1.9, nah: 170, ab: 4, waffen: ['explosiv', 'photon', 'napalm', 'supernova', 'photonenbombe', 'frostkugel', 'elektroschuss', 'funkenhagel', 'thermopuls'] },
     most: 5,                       // höchstens so viele Geschosse je Salve (der Spieler hat mehr)
     railFire: 0.05,                // Railgun: ein einziger Augenblick; die Spur danach ist harmlos
     beamFire: 0.55, beamMax: 11,   // Strahldauer in Sekunden, größte halbe Breite

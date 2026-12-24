@@ -115,7 +115,7 @@
   SP.ENEMY_MORE = 1.1;
   /* Tempofaktor für jedes Gegnergeschoss (Gegner, Geschütze, Minen, Bosse); wirkt an einer Stelle, in sys.eShot. Schussfolgen,
      Lücken in den Mustern und Vorwarnzeiten bleiben unverändert; die Lanzen des Erebos sind Strahlen ohne Flugzeit. */
-  SP.ENEMY_SHOT_SPEED = 1.595;
+  SP.ENEMY_SHOT_SPEED = 1.675;
   /* Wie gut die Gegner angreifen, je Mission (Zeile 1 = Mission 1; spätere nehmen die letzte):
        vorhalt – Anteil, mit dem gezielte Schüsse die Bewegung des Schiffs vorausnehmen (0 = zielt dorthin, wo es ist)
        zielt   – Anteil der sonst senkrechten Schüsse (Jäger, Querläufer), die auf das Schiff gehen, höchstens schraeg nach außen
