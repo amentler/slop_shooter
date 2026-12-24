@@ -16,13 +16,9 @@ An diesen Dateien bitte nichts Größeres umbauen, ohne sich vorher abzustimmen.
 
 ## Zuletzt dazugekommen
 
-<<<<<<< HEAD
+- Sondereinsätze als Probe (Prüfstand, Szenarien): `js/data/einsaetze.js` und `js/model/einsatz.js`; `G.start` holt die Mission jetzt über `SP.karte(idx)`
 - Schiffstempo: Ausbau wächst abgeflacht (`SP.FLACH`), Grundtempo 4 bis 8 % niedriger; Goliath gefährlicher (`turm`, `wand` in `js/data/world.js`, im Endlosmodus `bossEndlos`), siehe `BALANCE.md` 19, Ziehen höchstens 2,5-fach (`SP.ZIEHEN`); `SP.SCHADEN_NORMAL` vorbereitet, noch überall 1
 - Flugbericht zum Kopieren: nach jedem Szenario, in der Szenarienliste und im Entwicklermodus nach jedem Flug der Kampagne. `js/game/metrik.js` zählt Schaden je Waffe, Gegner je Art, Geld, Treffer je Angriff und mehr je Abschnitt (Wellen, Wächter, Boss), `js/model/flugblatt.js` macht daraus den Text. `tools\bericht.ps1 -zwischenablage` liest ihn und vergleicht mit dem Messpiloten (`tools/balance/szenarien-pilot.json`). Wer Spielwerte ändert, misst die Datei neu: `tools\balance\szenarien.ps1 -query "?m=szpilot" -ziel tools\balance\szenarien-pilot.json` (rund 3 Minuten). Neue Schadensquellen: `sys.woher` oder `sys.mVon` setzen, sonst stehen sie unter „Sonstiges“
-=======
-- Sondereinsätze als Probe (Prüfstand, Szenarien): `js/data/einsaetze.js` und `js/model/einsatz.js`; `G.start` holt die Mission jetzt über `SP.karte(idx)`
-- Flugbericht zum Kopieren: nach jedem Szenario, in der Szenarienliste und im Entwicklermodus nach jedem Flug der Kampagne. `js/game/metrik.js` zählt Schaden je Waffe, Gegner je Art, Geld, Treffer je Angriff und mehr je Abschnitt (Wellen, Wächter, Boss), `js/model/flugblatt.js` macht daraus den Text. `tools\bericht.ps1 -zwischenablage` liest ihn und vergleicht mit dem Messpiloten (`tools/balance/szenarien-pilot.json`). Wer Spielwerte ändert, misst die Datei neu: `tools\balance\szenarien.ps1 -query "?m=szpilot" -ziel tools\balance\szenarien-pilot.json` (rund 6 Minuten). Neue Schadensquellen: `sys.woher` oder `sys.mVon` setzen, sonst stehen sie unter „Sonstiges“
->>>>>>> ae6e5f0
 - Erebos (Mission 6) trägt einen Schild, die Korona (`js/game/korona.js`, `js/gfx/korona.js`); die Ausweichprobe rechnet jetzt über fünf Feldhöhen
 - Kürzere Ansagen vor allen Angriffen: `js/data/ansage.js`, `js/game/ansage.js`; `js/tests/ansage.js` rechnet nach, dass jedem angesagten Angriff auszuweichen ist
 - Gegnergeschosse zerplatzen am Schiff (`js/game/einschlag.js`); Gegnerschilde, „Durchdringt Schilde“ und „Schildbrecher“ (`js/game/schild.js`, `js/model/schild.js`), im Einsatz bei Erebos und an einem Ziel im Schießstand

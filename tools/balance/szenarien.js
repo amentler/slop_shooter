@@ -78,13 +78,8 @@
     return X;
   }
   function messen(T, s, X) {
-<<<<<<< HEAD
-    const SP = T.SP, q = T.q, seeds = T.list('seeds', '1,2,3').map(Number), max = +(q.get('max') || 6), pilot = +(q.get('pilot') || 4), L = SP.LEVELS[s.m], n = SP.stagesOf(L).length;
-    const R = { versuche: [], verlust: [], boss: [], waechter: [], summe: [], bossTief: [], t: 0, hits: 0, hot: 0, leer: 0, offen: 0, etappen: [], durchgaenge: [] };
-=======
     const SP = T.SP, q = T.q, seeds = T.list('seeds', '1,2,3').map(Number), max = +(q.get('max') || 6), pilot = +(q.get('pilot') || 4), L = SP.LEVELS[s.m], n = s.karte ? 1 : SP.stagesOf(L).length;
-    const R = { versuche: [], verlust: [], boss: [], waechter: [], summe: [], t: 0, hits: 0, hot: 0, leer: 0, offen: 0, etappen: [], durchgaenge: [] };
->>>>>>> ae6e5f0
+    const R = { versuche: [], verlust: [], boss: [], waechter: [], summe: [], bossTief: [], t: 0, hits: 0, hot: 0, leer: 0, offen: 0, etappen: [], durchgaenge: [] };
     for (let e = 0; e < n; e++) R.etappen.push({ n: 0, tot: 0, t: 0, hits: 0, weg: [], tief: [] });
     seeds.forEach(function (seed) {
       let at = null, tot = 0, sieg = false, weg = 0, tief = 1; const D = { v: 1, fluege: [] };
@@ -93,13 +88,8 @@
         if (q.get('voll') === '1') SP.pruefstand.setze(SP.szenario.bau(s, e), true); else SP.szenario.laden(s, e);
         if (at && !s.karte) SP.save.run.at[L.id] = at;   // im Sondereinsatz gibt es keine Verstärkung
         const hp = werte(SP).hp * (1 + SP.hilfe(s.m));
-<<<<<<< HEAD
-        T.seedRandom(seed * 100003 + (s.m + 1) * 1009 + { knapp: 1, passend: 2, stark: 3 }[s.art] * 101 + flug);
-        X.boss = X.wache = 0; X.tief = X.tiefB = 1; X.flug = null;
-=======
         T.seedRandom(seed * 100003 + (s.m + 1) * 1009 + { knapp: 1, passend: 2, stark: 3, einsatz: 4 }[s.art] * 101 + flug);
-        X.boss = X.wache = 0; X.tief = 1; X.flug = null;
->>>>>>> ae6e5f0
+        X.boss = X.wache = 0; X.tief = X.tiefB = 1; X.flug = null;
         const r = T.fly(s.m, pilot, true), E = R.etappen[e], v = 100 * r.dmg / hp;
         if (X.flug) D.fluege.push(X.flug);
         R.t += r.t; R.hits += r.hits; R.hot += r.hot; R.leer += r.leer; E.n++; E.t += r.t; E.hits += r.hits;
