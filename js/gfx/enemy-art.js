@@ -36,9 +36,13 @@
     const c = n.getContext('2d');
     c.scale(scale, scale); c.translate(p.hw, p.hh); c.lineJoin = 'round'; c.lineCap = 'round';
     p.paint(c);
-    const w = document.createElement('canvas'); w.width = n.width; w.height = n.height;   // weiße Fassung: Aufblitzen bei Treffern
-    const x = w.getContext('2d'); x.drawImage(n, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = '#ffffff'; x.fillRect(0, 0, w.width, w.height);
-    s = CACHE[key] = { n: n, w: w, hw: p.hw, hh: p.hh };
+    let w = null;   // weiße Fassung: Aufblitzen bei Treffern. Nur ohne WebGL gebraucht, darum erst auf Verlangen
+    s = CACHE[key] = { n: n, hw: p.hw, hh: p.hh, get w() {
+      if (w) return w;
+      w = document.createElement('canvas'); w.width = n.width; w.height = n.height;
+      const x = w.getContext('2d'); x.drawImage(n, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = '#ffffff'; x.fillRect(0, 0, w.width, w.height);
+      return w;
+    } };
     return s;
   }
   art.bild = function (key) { return get(key).n; };   // zum Vorbereiten (js/gfx/vorrat.js)

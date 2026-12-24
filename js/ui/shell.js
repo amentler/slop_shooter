@@ -81,11 +81,14 @@
     $('panel-body').scrollTop = 0;
   };
   /* Baut die gezeigte Ansicht neu auf; die Scrollposition bleibt dabei, wo sie war (UI.show setzt sie auf den Anfang). */
-  UI.render = function () {
+  UI.render = function (zuletzt) {   // zuletzt = true: die laufende Handlung ändert danach nichts mehr, am Ende muss nicht noch einmal gezeichnet werden
     if (!TITLES[view]) return;
+    if (zuletzt === true) dirty = false;
     const v = UI.views[view], body = $('panel-body'), top = body.scrollTop;
     $('panel-credits').innerHTML = (kasse() ? '<small>Laufkasse</small>' : view === 'endlos' ? '<small>Kampagne</small>' : '') + cr(SP.save.credits);   // im Endlosmodus steht dabei, wessen Geld es ist
-    body.innerHTML = v();
+    const R = UI.raster; let html; R.zeichnet = true; try { html = SP.amStueck(v); } finally { R.zeichnet = false; }
+    if (!(v.ort && R.angleichen(body, html, v.ort()))) body.innerHTML = html;   // Ansichten mit .ort behalten ihre Elemente, soweit sie gleich bleiben
+    SP.amStueck(function () { R.nach(body); });
     if (v.after) v.after(body);
     body.scrollTop = top;
   };

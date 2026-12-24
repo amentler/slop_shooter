@@ -10,13 +10,13 @@
   const btn = H.btn, cr = H.cr, num = H.num, esc = H.esc, toast = UI.toast;
   const B = UI.bench = {};
   /* Zustand der Werkbank: a, b = Zutaten (Kennungen) · lvl = gewählte Stufe (0 = Vorschlag) · auch = ausgerüstete Waffen dürfen
-     verbraucht werden · neu = eben entdeckt (zeigt den Probeschuss) · frisch = seit dem Öffnen entdeckt · liste = Reihenfolge der Kacheln, solange sie offen ist, zahl = so viele davon stehen im Raster · art, such = Filter ·
+     verbraucht werden · neu = eben entdeckt (zeigt den Probeschuss) · frisch = seit dem Öffnen entdeckt · liste = Reihenfolge der Kacheln, solange sie offen ist · art, such = Filter ·
      Übrige:
      shop = Bereich des Händlers: 'waffen' (Basiswaffen, Geräte) | 'meine' (entdeckte Rezepte) | 'rezepte' (neue Rezepte) | 'bank' (Werkbank) | 'verkauf' ·
      pick = unter „Meine Rezepte" gewähltes Rezept { id, lvl } · mit = Filter dort: nur Rezepte mit dieser Basiswaffe ('' = alle) ·
      base = angetippte Basiswaffe, offer = angetipptes neues Rezept: das Blatt darunter zeigt den Probeschuss und den Kaufknopf ·
      reihe = Reihenfolge der neuen Rezepte, solange dieser Bereich offen ist · kauf = dort eben gekaufte: sie bleiben mit Haken an ihrem Platz stehen */
-  const S = { a: null, b: null, lvl: 0, ziel: 0, wege: [], auch: false, neu: null, frisch: [], liste: null, art: '', such: '', zahl: 48, shop: 'waffen', pick: null, mit: '', base: null, offer: null, regal: 'waffen', reihe: [], kauf: [] };
+  const S = { a: null, b: null, lvl: 0, ziel: 0, wege: [], auch: false, neu: null, frisch: [], liste: null, art: '', such: '', shop: 'waffen', pick: null, mit: '', base: null, offer: null, regal: 'waffen', reihe: [], kauf: [] };
 
   function M(k) { return SP.MODULES[SP.parseKey(k).id]; }
   function wname(k) { const p = SP.parseKey(k); return SP.MODULES[p.id].name.replace(/\u00ad/g, '') + SP.stufenName(p, true); }
@@ -25,7 +25,7 @@
   function tname(n) { return H.tname(n); }
   function shy(n) { return H.shy(n); }
   function filled() { return SP.save.slots.filter(Boolean).length; }
-  function redraw() { UI.render(); }   // die Rollhöhe der Raster hält workshop.js
+  function redraw() { UI.render(true); }   // immer das Letzte einer Handlung; die Rollhöhe der Raster hält workshop.js
   function wsSel() { const v = UI.ws.sel(); return v && (v.charAt(0) === 'w' || v.charAt(0) === 'u') ? v : null; }
 
   /* Zustand bereinigen: was nicht mehr im Lager liegt, verschwindet von der Werkbank und aus der Verkaufsvormerkung. */
@@ -45,7 +45,7 @@
     if (v === 'waffen' || v === 'meine' || v === 'bank' || v === 'rezepte' || v === 'verkauf') S.shop = v;
   };
   /* Bereich verlassen: beim nächsten Öffnen wird neu geordnet, der Filter der Werkbank ist weg */
-  function fort() { UI.verkauf.leeren(); S.reihe = S.kauf = []; S.liste = null; S.frisch = []; S.neu = null; S.art = S.such = ''; S.zahl = SEITE; }
+  function fort() { UI.verkauf.leeren(); S.reihe = S.kauf = []; S.liste = null; S.frisch = []; S.neu = null; S.art = S.such = ''; }
   B.shelf = function () { S.base = null; fort(); };   // Reiter gewechselt: die angetippte Basiswaffe ist abgelegt
   /* Angetipptes im Händler: ändert es sich, rückt die Kachel ins Bild, sonst bleibt die Rollhöhe */
   B.mark = function () { return [S.shop, S.base, S.offer, S.pick && S.pick.id].join(); };
@@ -174,10 +174,9 @@
   }
   /* Liegt A schon, trägt eine Kachel nur, was der Spieler schon weiß: ✓ Ergebnis bekannt, ✕ vergeblich probiert. Ihr Name bleibt stehen.
      Unprobiertes bleibt ohne jeden Hinweis (keine Tipps). ×n = so viele liegen im Lager, auf welcher Stufe auch immer; „eingebaut“ = alle stecken im Schiff und werden nur mit „Vom Schiff“ verbraucht. */
-  const SEITE = 48;   // so viele Kacheln stehen zuerst da; beim Rollen kommen weitere dazu (es können mehrere Hundert sein)
   function grid(list) {
     const own = stock(), zeig = list.filter(passt);
-    return (zeig.length ? '<div class="inv b-grid" data-n="' + zeig.length + '">' + zeig.slice(0, S.zahl).map(function (id) { return zutat(id, own); }).join('') + '</div>' : '<p class="dim small hint b-leer">Nichts gefunden.</p>');
+    return (zeig.length ? UI.raster.html('bank', 'b-grid', zeig, function (id) { return zutat(id, own); }) : '<p class="dim small hint b-leer">Nichts gefunden.</p>');
   }
   function zutat(id, own) {
     const d = SP.MODULES[id], w = S.a ? SP.pairState(S.a, id) : '', on = S.a === id || S.b === id;
@@ -185,14 +184,8 @@
     return '<button class="tile shop' + (nix ? ' nix' : '') + (on ? ' sel' : '') + '" style="--tint:' + esc(d.color) + '" data-act="benchTile" data-arg="' + id + '" data-drag="z|' + id + '" title="' + esc(nm(id)) + (da ? ', ' + da + ' im Lager' : '') + (own[id] > da ? ', ' + (own[id] - da) + ' eingebaut' : '') + (kennt ? ', ergibt ' + esc(nm(SP.fusionOf(S.a, id))) : nix ? ', geht nicht' : '') + '">' +
       icon(id + ':1') + (kennt || nix ? '<span class="t-lv t-weiss' + (nix ? ' x' : '') + '">' + (nix ? '✕' : '✓') + '</span>' : '') + (da ? '<span class="t-n">×' + da + '</span>' : own[id] ? '<span class="t-n t-ein">eingebaut</span>' : '') + (S.frisch.indexOf(id) >= 0 ? '<span class="t-neu">Neu</span>' : '') + H.traitTag(id + ':1') + tname(d.name) + '</button>';
   }
-  /* Nur das Raster neu (Suche) bzw. weitere Kacheln anhängen (Rollen) – das Suchfeld behält Eingabe und Tastatur */
-  function gridNeu() { const z = document.querySelector('.b-scroll.zutaten'); if (z) { z.innerHTML = grid(parts()); z.scrollTop = 0; UI.lager.icons(z); } }
-  function mehr(z) {
-    const g = z.querySelector('.b-grid, .recs.built'); if (!g || S.zahl >= +g.dataset.n || z.scrollTop + z.clientHeight < z.scrollHeight - 300) return;
-    const own = stock(), box = document.createElement('div');
-    box.innerHTML = (S.shop === 'meine' ? found().filter(mitBaustein).slice(S.zahl, S.zahl + SEITE).map(rezept) : parts().filter(passt).slice(S.zahl, S.zahl + SEITE).map(function (id) { return zutat(id, own); })).join('');
-    S.zahl += SEITE; UI.lager.icons(box); while (box.firstChild) g.appendChild(box.firstChild);
-  }
+  /* Nur das Raster neu (Suche) – das Suchfeld behält Eingabe und Tastatur */
+  function gridNeu() { const z = document.querySelector('.b-scroll.zutaten'), R = UI.raster; if (!z) return; R.zeichnet = true; try { z.innerHTML = grid(parts()); } finally { R.zeichnet = false; } R.nach(z); z.scrollTop = 0; }
   function bankHtml() {
     const list = parts(), bar = filterBar(list), v = view();
     return '<div class="bench"><div class="b-row">' + socket('a') + '<i class="b-op">+</i>' + socket('b') + '<i class="b-op arrow">▶</i>' + v.out + '</div>' +
@@ -264,13 +257,15 @@
     let h = ('<div class="b-top' + (filter || finds ? '' : ' sr') + '"><p class="b-count"><b>' + (known.length - finds) + '</b> von ' + all.length + (finds ? ' · <b>' + finds + '</b> eigene' + (finds > 1 ? ' Funde' : 'r Fund') : '') + '</p>' + filter + '</div>');
     if (!known.length) return h + '<p class="dim small hint">Probiere auf der Werkbank zwei Zutaten. Was du entdeckst, bleibt für immer hier.</p>' + bossHtml();
     const zeig = known.filter(mitBaustein);
-    return h + '<div class="inv recs built" data-n="' + zeig.length + '">' + zeig.slice(0, S.zahl).map(rezept).join('') + '</div>' + bossHtml();
+    neuestes = known[0];
+    return h + UI.raster.html('meine', 'recs built', zeig, rezept) + bossHtml();
   }
   function mitBaustein(id) { return !S.mit || SP.MODULES[id].from.indexOf(S.mit) >= 0; }
+  let neuestes = '';   // zuletzt entdecktes Rezept
   function rezept(id) {
     const d = SP.MODULES[id], q = SP.quote({ make: id + ':1' });
     return '<button class="tile shop' + (q.ok ? '' : ' none') + (S.pick && S.pick.id === id ? ' sel' : '') + '" style="--tint:' + esc(d.color) + '" data-act="pickRecipe" data-arg="' + esc(id) + '" title="' + esc(plain(d.name) + ': ' + d.desc) + '">' +
-      icon(id + ':1') + (id === found()[0] ? '<span class="t-neu">Neu</span>' : '') + tname(d.name) + '<span class="t-price' + (q.price ? ' still' : '') + '">' + (q.ok && !q.price ? 'im Lager' : tag(q, id)) + '</span></button>';
+      icon(id + ':1') + (id === neuestes ? '<span class="t-neu">Neu</span>' : '') + tname(d.name) + '<span class="t-price' + (q.price ? ' still' : '') + '">' + (q.ok && !q.price ? 'im Lager' : tag(q, id)) + '</span></button>';
   }
   function devHtml() {
     if (!SP.dev()) return '';
@@ -305,7 +300,7 @@
   }
 
   /* Inhalt des Reiters „Händler": Waffen | Rezepte | Werkbank | Verkauf; unter „Rezepte" stehen die eigenen zuerst, daneben
-     das Angebot neuer. weapons = das Regal der Basiswaffen und Geräte (workshop.js) */
+     das Angebot neuer. weapons, gear = Regale der Basiswaffen und Geräte als Funktionen: gebaut wird nur, was offen ist (workshop.js) */
   B.shopHtml = function (mode, weapons, gear) {
     const s = SP.save, offer = S.shop === 'rezepte' ? fresh() : [], price = SP.RECIPE_PRICE, got = S.kauf.indexOf(S.offer) >= 0, rec = S.shop === 'meine' || S.shop === 'rezepte';
     const seg = function (v, label, on, cls) { return '<button class="b-seg' + (cls || '') + (on ? ' on' : '') + '" data-act="shopSub" data-arg="' + v + '" aria-pressed="' + on + '">' + label + '</button>'; };
@@ -320,7 +315,7 @@
     if (S.shop === 'verkauf') return h + UI.verkauf.html();
     if (S.shop === 'waffen') {   // zwei Regale, eines offen; Rohstoffe und Formgeber stehen bei den Waffen und tragen ihr Zeichen
       const g = S.regal === 'geraete';
-      return h + '<div class="b-segs zwei">' + seg('waffen', 'Waffen', !g, ' klein') + seg('geraete', 'Geräte', g, ' klein') + '</div><div class="b-scroll shop"><div class="regal' + (g ? ' zu' : '') + '">' + weapons + '</div><div class="regal' + (g ? '' : ' zu') + '">' + gear + '</div></div>' + (g ? '' : baseHtml());
+      return h + '<div class="b-segs zwei">' + seg('waffen', 'Waffen', !g, ' klein') + seg('geraete', 'Geräte', g, ' klein') + '</div><div class="b-scroll shop"><div class="regal' + (g ? ' zu' : '') + '">' + weapons() + '</div><div class="regal' + (g ? '' : ' zu') + '">' + gear() + '</div></div>' + (g ? '' : baseHtml());
     }
     if (S.shop === 'meine') return h + '<div class="b-scroll shop">' + builtHtml() + devHtml() + '</div>' + pickHtml();
     h += '<div class="b-scroll">';
@@ -339,11 +334,10 @@
     return true;
   };
 
-  document.addEventListener('input', function (e) { if (e.target.id === 'b-such') { S.such = e.target.value; S.zahl = SEITE; gridNeu(); } });
-  document.addEventListener('scroll', function (e) { if (e.target.classList && e.target.classList.contains('b-scroll') && (S.shop === 'bank' || S.shop === 'meine')) mehr(e.target); }, { capture: true, passive: true });
+  document.addEventListener('input', function (e) { if (e.target.id === 'b-such') { S.such = e.target.value; gridNeu(); } });
   document.addEventListener('change', function (e) {
     if (e.target.id !== 'mit') return;
-    S.mit = e.target.value; S.pick = null; S.zahl = SEITE; redraw();
+    S.mit = e.target.value; S.pick = null; UI.raster.anfang('meine'); redraw();
   });
   /* Zeigt ein entdecktes Rezept beim Händler, mit offenem Blatt zum Bauen. */
   B.showRecipe = function (id) { S.pick = { id: id, lvl: 1 }; S.mit = ''; UI.wsTab('meine'); };
@@ -414,7 +408,7 @@
     benchAuch: function () { S.auch = !S.auch; S.lvl = 0; redraw(); },
     benchOn: weiter,
     benchBack: zurueck,
-    benchArt: function (a) { S.art = a; S.zahl = SEITE; redraw(); const z = document.querySelector('.b-scroll.zutaten'); if (z) z.scrollTop = 0; },
+    benchArt: function (a) { S.art = a; UI.raster.anfang('bank'); redraw(); const z = document.querySelector('.b-scroll.zutaten'); if (z) z.scrollTop = 0; },
     benchGo: labBuild,
     mixGo: function (lvl) { const c = UI.ws.comb(); if (c && c.b) craft(c.k, c.b, c.slot, 'lager', +lvl); },
     /* Meine Rezepte: Rezept wählen (öffnet das Blatt), Stufe ändern, bauen lassen */

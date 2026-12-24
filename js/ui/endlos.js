@@ -123,7 +123,7 @@
       '<p class="dim">Waffen, Upgrades, Attribute und Credits liegen schon in deiner Kampagne.</p></div>') + '</div><div class="st-foot">' + (wartet
         ? '<button class="btn pri big" data-act="endlosMit"' + (wunsch ? '' : ' disabled') + '>' + (wunsch ? 'Andenken mitnehmen' : 'Erst ein Andenken antippen') + '</button>' +
           zwei('<button class="st-later" data-act="endlosOhne">Ohne Andenken</button>', '<button class="st-later" data-act="endlosSpaeter">Später wählen</button>')
-        : btn('endlosNeu', aus.art, 'Noch ein Lauf ▸', 'pri big') + zwei(btn('nav', 'kampagne', 'Kampagne'), btn('nav', 'werkstatt', 'Werkstatt'))) + '</div></div>';
+        : btn('endlosNeu', aus.art, 'Noch ein Lauf ▸', 'pri big') + zwei(btn('nav', 'menu', 'Hauptmenü'), btn('nav', 'werkstatt', 'Werkstatt'))) + '</div></div>';
   }
   /* Auswertung von null: was die Kampagne behält, was mit dem Lauf endet, und die Wahl des Andenkens */
   function bleibt(u, wartet) {
@@ -160,8 +160,8 @@
     if (!b || !SP.root) return;
     const frei = SP.endlosFrei(), l = SP.endlosOffen(), n = l.filter(function (x) { return x.art === 'neu'; })[0];
     b.disabled = !frei;
-    b.innerHTML = 'Endlos' + (!frei ? '<small>nach Mission ' + SP.ENDLOS.abC + '</small>' : n && n.zu ? '<small>Andenken wartet</small>' : l.length > 1 ? '<small>Zwei Läufe warten</small>' :
-      l.length ? '<small>' + (n ? 'Von null: ' : '') + 'Etappe ' + l[0].nr + ' wartet</small>' : '');
+    b.innerHTML = 'Endlos' + (!frei ? '<small>nach Mission ' + SP.ENDLOS.abC + '</small>' : n && n.zu ? '<small>Andenken wartet</small>' : l.length > 1 ? '<small>Zwei Läufe fortsetzen</small>' :
+      l.length ? '<small>Lauf fortsetzen · Etappe ' + l[0].nr + '</small>' : '');
   }
   SP.on('save', menu);
 

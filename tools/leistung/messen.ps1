@@ -85,6 +85,11 @@ function Open-Seite([string]$pfad, [string]$q) {
   $null = Send-Cdp "HeapProfiler.collectGarbage"
   $null = Send-Cdp "Emulation.setCPUThrottlingRate" @{ rate = $drossel }
 }
+function Show-Profil($p, [int]$n) {
+  $z = @{}; $alle = 0
+  foreach ($k in $p.nodes) { $alle += $k.hitCount; $z["$($k.callFrame.functionName) $(($k.callFrame.url -split "/")[-1]):$($k.callFrame.lineNumber + 1)"] += $k.hitCount }
+  $z.GetEnumerator() | Sort-Object Value -Descending | Select-Object -First $n | ForEach-Object { "    {0,5:0.0} %  {1}" -f (100 * $_.Value / $alle), $_.Key }
+}
 function Get-Median($a) { $s = @($a | Sort-Object); return $s[[Math]::Floor(($s.Count - 1) / 2)] }
 function Join-Werte($liste, [string]$feld) { return (0..2 | ForEach-Object { $i = $_; "{0:0.0}" -f [double](Get-Median @($liste | ForEach-Object { [double]$_[$feld][$i] })) }) -join " / " }
 
@@ -101,7 +106,15 @@ try {
   $null = Send-Cdp "Emulation.setDeviceMetricsOverride" @{ width = [int]$B; height = [int]$H; deviceScaleFactor = $dichte; mobile = $true }
   $null = Send-Cdp "Page.addScriptToEvaluateOnNewDocument" @{ source = $szenenJs }
   "Messung: $groesse, Dichte $dichte, CPU ${drossel}fach gedrosselt, $runden Durchgänge zu $bilder Bildern, $(if ($software) { 'ohne Grafikkarte' } else { 'mit Grafikkarte' }). Zeiten in ms: Median / 95. / 99. Perzentil."
-  if ($skript) { foreach ($st in $staende.Keys) { Open-Seite $staende[$st] $(if ($q) { $q } else { $waffen }); "${st}: " + $json.Serialize((Invoke-Seite ("(" + [IO.File]::ReadAllText($skript, [Text.Encoding]::UTF8) + ")"))) }; return }
+  if ($skript) {
+    foreach ($st in $staende.Keys) {
+      Open-Seite $staende[$st] $(if ($q) { $q } else { $waffen })
+      if ($teile -eq "profil") { $null = Send-Cdp "Profiler.enable"; $null = Send-Cdp "Profiler.start" }
+      "${st}: " + $json.Serialize((Invoke-Seite ("(" + [IO.File]::ReadAllText($skript, [Text.Encoding]::UTF8) + ")")))
+      if ($teile -eq "profil") { Show-Profil (Send-Cdp "Profiler.stop").profile 30 }
+    }
+    return
+  }
   foreach ($sz in $flug) {
     $e = @{}; foreach ($st in $staende.Keys) { $e[$st] = @{ zeit = @(); live = @() } }
     foreach ($st in $staende.Keys) {

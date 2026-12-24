@@ -258,7 +258,7 @@
       return Object.keys(used).every(function (k) { return used[k] <= n(k); });
     };
     const press = function (act, arg) { const b = document.createElement('button'); b.dataset.act = act; b.dataset.arg = arg; b.hidden = true; document.body.appendChild(b); b.click(); b.remove(); };
-    const tap = function (q) { const b = document.querySelector(q); if (b && !b.disabled) b.click(); return !!b && !b.disabled; };
+    const tap = function (q) { const b = document.querySelector(q), frei = !!b && !b.disabled; if (frei) b.click(); return frei; };   // vorher lesen: der Knopf bleibt beim Neuzeichnen stehen und kann danach gesperrt sein
     Object.keys(SP.SHIPS).forEach(function (id) {   // alle Schiffe anlegen, Co-Pilot-Sitz wo möglich
       if (!s.ships[id]) SP.newShip(id);
       SP.devFit(id, { copilot: 1 });
