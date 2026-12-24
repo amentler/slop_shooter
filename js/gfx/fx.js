@@ -45,10 +45,15 @@
   let seq = [], host = null, W = 400, H = 700, mute = false, clock = 0;
   let flashA = 0, flashD = 1, flashGap = 9, stopT = 0, stopAt = -9;
   let burnSeen = 0, burnScale = 1, starBudget = 6, blastHeat = 0;
+  /* Größenfaktor der gerade erzeugten Effekte (SP.SIZE.fx): Partikel, Rauch und Ringe merken ihn sich (z); er verkleinert Bild
+     und Flugweg zugleich. at(k, fn) erzeugt alles in fn mit der Größe k. */
+  const K = SP.SIZE.fx;
+  let Z = 1;
+  function at(k, fn) { return function (a, b, c, d, e, f, g, h, i) { const z = Z; Z = k; const v = fn(a, b, c, d, e, f, g, h, i); Z = z; return v; }; }
   let accA = 0, accB = 0, accC = 0, accD = 0;   // Zeitgeber für Strahl-Partikel (Raten über dt)
-  for (let i = 0; i < 1600; i++) P.push({ k: 0, x: 0, y: 0, vx: 0, vy: 0, drag: 0, g: 0, life: 0, max: 1, r0: 2, r1: 2, ramp: WHITE, c: null, rot: 0, vr: 0, trail: 0, tt: 0, tk: 0.35, a: 1, sh: 0, d: 0, b: false });
-  for (let i = 0; i < 120; i++) SM.push({ x: 0, y: 0, vx: 0, vy: 0, life: 0, max: 1, r0: 4, r1: 14, a: 0.3, d: 0, b: false });
-  for (let i = 0; i < 64; i++) R.push({ x: 0, y: 0, vx: 0, vy: 0, r: 4, r0: 4, max: 10, life: 0, t: 1, color: '#ffffff', lw: 2.5, delay: 0, star: false });
+  for (let i = 0; i < 1600; i++) P.push({ k: 0, x: 0, y: 0, vx: 0, vy: 0, drag: 0, g: 0, life: 0, max: 1, r0: 2, r1: 2, ramp: WHITE, c: null, rot: 0, vr: 0, trail: 0, tt: 0, tk: 0.35, a: 1, sh: 0, d: 0, z: 1, b: false });
+  for (let i = 0; i < 120; i++) SM.push({ x: 0, y: 0, vx: 0, vy: 0, life: 0, max: 1, r0: 4, r1: 14, a: 0.3, d: 0, z: 1, b: false });
+  for (let i = 0; i < 64; i++) R.push({ x: 0, y: 0, vx: 0, vy: 0, r: 4, r0: 4, max: 10, life: 0, t: 1, color: '#ffffff', lw: 2.5, delay: 0, star: false, z: 1 });
 
   /* ---------- Eigener Zufall (mulberry32) ---------- */
   let seed = 0x9e3779b9 | 0;
@@ -82,7 +87,7 @@
     if (!must) { if (born >= LOOK.born[fx.q]) { dropped++; return null; } born++; }
     const p = P[n++];
     p.k = k; p.x = x; p.y = y; p.vx = vx; p.vy = vy; p.life = p.max = life;
-    p.drag = 0; p.g = 0; p.r0 = 2; p.r1 = 2; p.ramp = WHITE; p.c = null; p.rot = 0; p.vr = 0; p.trail = 0; p.tt = 0; p.tk = 0.35; p.a = 1; p.sh = 0; p.d = 0; p.b = false;
+    p.drag = 0; p.g = 0; p.r0 = 2; p.r1 = 2; p.ramp = WHITE; p.c = null; p.rot = 0; p.vr = 0; p.trail = 0; p.tt = 0; p.tk = 0.35; p.a = 1; p.sh = 0; p.d = 0; p.z = Z; p.b = false;
     if (n > peak) peak = n;
     return p;
   }
@@ -95,26 +100,26 @@
   function smoke(x, y, vx, vy, life, r0, r1, a) {
     if (mute || ns >= LOOK.capS[fx.q]) return null;
     const s = SM[ns++];
-    s.x = x; s.y = y; s.vx = vx; s.vy = vy; s.life = s.max = life; s.r0 = r0; s.r1 = r1; s.a = a || LOOK.smokeA; s.d = 0;
+    s.x = x; s.y = y; s.vx = vx; s.vy = vy; s.life = s.max = life; s.r0 = r0; s.r1 = r1; s.a = a || LOOK.smokeA; s.d = 0; s.z = Z;
     return s;
   }
   fx.smoke = smoke;
   function ring(x, y, max, color, life, o) {
     if (mute || rn >= LOOK.rings[fx.q]) return null;
     const r = R[rn++];
-    r.x = x; r.y = y; r.vx = 0; r.vy = 0; r.r0 = 4; r.r = 4; r.max = max; r.life = r.t = life || 0.45; r.color = color; r.lw = 2.5; r.delay = 0; r.star = false;
-    if (o) { if (o.lw) r.lw = o.lw; if (o.delay) r.delay = o.delay; if (o.star) r.star = true; if (o.r0) r.r = r.r0 = o.r0; if (o.vx) r.vx = o.vx; if (o.vy) r.vy = o.vy; }
+    r.x = x; r.y = y; r.vx = 0; r.vy = 0; r.r0 = 4 * Z; r.r = 4 * Z; r.max = max * Z; r.z = Z; r.life = r.t = life || 0.45; r.color = color; r.lw = 2.5; r.delay = 0; r.star = false;
+    if (o) { if (o.lw) r.lw = o.lw; if (o.delay) r.delay = o.delay; if (o.star) r.star = true; if (o.r0) r.r = r.r0 = o.r0 * Z; if (o.vx) r.vx = o.vx * Z; if (o.vy) r.vy = o.vy * Z; }
     return r;
   }
   fx.ring = ring;
   function later(t, fn) { if (!mute) seq.push({ t: t, fn: fn }); }
   fx.later = later;
-  /* Schadenszahlen und Hinweise im Spielfeld; big: true = groß, 2 = Krit (groß, mit Kontur, springt auf). Die Liste
+  /* Schadenszahlen und Hinweise im Spielfeld; big: true = groß, 2 = Krit (mit Kontur, springt auf), 'fund' = Fundmeldung (Zeile am unteren Rand, render.js). Die Liste
      liegt am Spielzustand (texts) und entsteht auch im Zeitraffer – wie bisher. */
   fx.text = function (x, y, txt, color, big) {
     const S = host;
     if (S.texts.length > 45) S.texts.shift();
-    S.texts.push({ x: x, y: y, txt: txt, color: color, big: big, life: big === 2 ? 0.8 : 0.65, t0: S.t });
+    S.texts.push({ x: x, y: y, txt: txt, color: color, big: big, life: big === 'fund' ? 1.7 : big === 2 ? 0.7 : 0.55, t0: S.t });
   };
 
   function glowP(x, y, r0, r1, life, col, a, must) {
@@ -132,7 +137,7 @@
   }
   function flames(x, y, cnt, spreadR, v0, v1, r0, r1, l0, l1, ramp, g, al) {
     for (let i = 0; i < cnt; i++) {
-      const a = fxRand() * TAU, d = fxRand() * spreadR, v = fr(v0, v1);
+      const a = fxRand() * TAU, d = fxRand() * spreadR * Z, v = fr(v0, v1);
       const p = part(FLAME, x + Math.cos(a) * d, y + Math.sin(a) * d, Math.cos(a) * v, Math.sin(a) * v, fr(l0, l1));
       if (!p) return;
       p.g = g; p.drag = 1.6; p.r0 = r0 * fr(0.8, 1.2); p.r1 = r1 * fr(0.8, 1.2); p.ramp = ramp; p.a = al || 0.22;
@@ -173,8 +178,11 @@
 
   /* ---------- Explosionen (VFX.md 2.3) ----------
      o: ramp, fire (Feuerexplosion), rock, barrel, ringMax, flash (Bildblitz), extra (zusätzliche Trümmer),
-        shake, stop, chain:false (keine Kette), quiet (Teil einer Kette: kein Stopp, kein Bildblitz). */
+        z (Größenfaktor, sonst nach Stufe), shake, stop, chain:false (keine Kette), quiet (Teil einer Kette: kein Stopp, kein Bildblitz). */
   function boom(x, y, color, st, r, o) {
+    const z = Z; Z = o && o.z || (st >= 3 ? K.gross : K.klein); boom0(x, y, color, st, r, o); Z = z;
+  }
+  function boom0(x, y, color, st, r, o) {
     if (mute) return;
     o = o || NONE;
     st = Math.max(1, Math.min(4, st | 0));
@@ -184,7 +192,7 @@
     /* 1 Lichtblitz: weißer Kern, darum ein größerer Hof in Objektfarbe */
     glowP(x, y, r * T.flash * 0.4, r * T.flash * 0.65, T.ft, '#ffffff', 1, true);
 
-    if (fx.q > 0) glowP(x, y, r * T.flash * 0.9, r * T.flash * 1.5, T.ft * 1.7, rock ? '#ffb27a' : gcol, 0.4, true);   // großer Hof: bei niedriger Qualität gespart (Füllfläche)
+    if (fx.q > 0) glowP(x, y, r * T.flash * 0.75, r * T.flash * (st < 3 ? 1.1 : 1.4), T.ft * 1.7, rock ? '#ffb27a' : gcol, 0.4, true);   // großer Hof: bei niedriger Qualität gespart (Füllfläche)
 
     if (!o.quiet && (o.flash || T.sf)) screenFlash(o.flash || T.sf, o.flash > 0.3 ? 0.35 : 0.18);
     /* 2 Feuerball */
@@ -219,7 +227,7 @@
     /* 7 Rauch (kommt 0,1 s später) */
     const nsm = Math.round((rock ? 6 : T.sm) * (fire ? 2 : 1) * LOOK.k[fx.q]);
     for (let i = 0; i < nsm; i++) {
-      const a = fxRand() * TAU, v = fr(5, 25), s = smoke(x + Math.cos(a) * r * 0.4, y + Math.sin(a) * r * 0.4, Math.cos(a) * v, Math.sin(a) * v - 8, fr(0.9, 1.4), 5 + st, 14 + st * 3);
+      const a = fxRand() * TAU, v = fr(5, 25), s = smoke(x + Math.cos(a) * r * 0.4 * Z, y + Math.sin(a) * r * 0.4 * Z, Math.cos(a) * v, Math.sin(a) * v - 8, fr(0.9, 1.4), 5 + st, 14 + st * 3);
       if (s) s.d = 0.1;
     }
     /* 8 Nachglühen */
@@ -227,12 +235,12 @@
     /* 9 Kettenexplosion */
     if (o.chain !== false && !o.quiet) {
       if (st === 3) {
-        later(0.10, function () { boom(x - r, y + fr(-r, r) * 0.6, color, 1, 11, { quiet: true, ramp: o.ramp, fire: fire }); });
-        later(0.22, function () { boom(x + r, y + fr(-r, r) * 0.6, color, 1, 11, { quiet: true, ramp: o.ramp, fire: fire }); });
+        later(0.10, function () { boom(x - r, y + fr(-r, r) * 0.6, color, 1, 11, { quiet: true, ramp: o.ramp, fire: fire, z: o.z || K.gross }); });
+        later(0.22, function () { boom(x + r, y + fr(-r, r) * 0.6, color, 1, 11, { quiet: true, ramp: o.ramp, fire: fire, z: o.z || K.gross }); });
       } else if (st === 4) {
         [0.08, 0.18, 0.30, 0.45].forEach(function (t, i) {
           const a = i * 1.7 + fxRand() * 1.2, d = r * fr(0.7, 1.2);
-          later(t, function () { boom(x + Math.cos(a) * d, y + Math.sin(a) * d, color, 2, 15, { quiet: true, ramp: o.ramp, fire: fire }); });
+          later(t, function () { boom(x + Math.cos(a) * d, y + Math.sin(a) * d, color, 2, 15, { quiet: true, ramp: o.ramp, fire: fire, z: o.z || K.gross }); });
         });
       }
     }
@@ -240,11 +248,12 @@
     if (!o.quiet && (o.stop || T.stop)) fx.stop(o.stop || T.stop);
   }
   fx.boom = boom;
+  /* Stufe nach dem Grundradius (e.R, vor SP.SIZE) */
   fx.stageOf = function (r) { return r <= 13 ? 1 : r <= 19 ? 2 : r <= 23 ? 3 : 4; };
   /* Abschuss eines Gegners: Stufe nach Radius, Sonderfälle Meteorit, Geschütz, brennender Gegner. */
   fx.kill = function (e) {
     if (mute) return;
-    const st = fx.stageOf(e.r), col = e.def.color;
+    const st = fx.stageOf(e.R || e.r), col = e.def.color;
     if (e.def.solid === 'rock') boom(e.x, e.y, '#ffb27a', 2, e.r, { rock: true, ramp: ROCK });
     else if (e.burnT > 0) boom(e.x, e.y, col, Math.min(4, st + 1), e.r, { fire: true, ramp: FIRE, barrel: e.def.solid === 'turret', ang: e.ang });
     else if (e.def.solid === 'turret') boom(e.x, e.y, col, 2, e.r, { barrel: true, ang: e.ang });
@@ -254,10 +263,10 @@
   fx.bossBoom = function (x, y, color) {
     if (mute) return;
     for (let i = 0; i < 8; i++) later(i * 0.15, function () { boom(x + fr(-60, 60), y + fr(-40, 40), i % 2 ? '#ffb03d' : color, 3, 22,
- { shake: 6, stop: 0, flash: 0, quiet: i > 0 && i % 3 !== 0 }); });
+ { z: K.boss, shake: 6, stop: 0, flash: 0, quiet: i > 0 && i % 3 !== 0 }); });
     later(1.3, function () {
       flashGap = 9;
-      boom(x, y, color, 4, 36, { ringMax: 420, flash: 0.4, shake: 14, stop: 0.12 });
+      boom(x, y, color, 4, 36, { z: K.boss, ringMax: 420, flash: 0.4, shake: 14, stop: 0.12 });
       ring(x, y, 300, '#ffffff', 0.6, { lw: 4 });
       sparks(x, y, N(60), 150, 520, 0.4, 1.0, color, 0, 9, 0.4);
     });
@@ -279,7 +288,7 @@
   }
   const PT = { x: 0, y: 0 };
   /* Je Bild für jeden brennenden Gegner (aus dem Brand-Zweig von update): Flammen, Glut, Rauch; Entzünden, Erlöschen. */
-  fx.burn = function (e, dt) {
+  fx.burn = at(K.burn, function (e, dt) {
     burnSeen++;
     const first = !e.wasBurn;
     let vx = 0, vy = 0;
@@ -332,13 +341,13 @@
       e.bt3 += (2 + 4 * I) * burnScale * dt;
       while (e.bt3 >= 1) { e.bt3--; smoke(e.x + fr(-r, r) * 0.4, e.y - r * 0.4, -0.3 * vx + fr(-10, 10), -0.3 * vy + fr(-46, -22), fr(0.8, 1.2), 4, 12, 0.28); }
     }
-  };
+  });
   function deckend(c) { const s = LEUCHT.stift(c); if (s !== c) s.globalCompositeOperation = 'source-over'; return s; }
   /* Wärmeschein hinter dem Körper (vor dem Gegner zeichnen). */
   fx.heat = function (c, e, t) {
     const I = burnI(e);
     const s = LEUCHT.stift(c);   // in der Leuchtschicht liegt der Schein über dem Körper: etwas schwächer
-    fx.glow(s, e.x, e.y, e.r * 1.8, '#ff6a1e', (s === c ? 1 : 0.7) * (0.16 + 0.09 * I) * (1 + 0.2 * Math.sin(t * 23 + e.x)));
+    fx.glow(s, e.x, e.y, e.r * 1.6, '#ff6a1e', (s === c ? 1 : 0.7) * (0.16 + 0.09 * I) * (1 + 0.2 * Math.sin(t * 23 + e.x)));
     c.globalAlpha = 1;
   };
   /* Verkohlung, Glutscheibe, Kantenflackern, Strahl-Kantenglühen. Der Aufrufer hat den Umriss als Pfad angelegt. */
@@ -369,7 +378,7 @@
 
   /* ---------- Treffer, Krit, Waffenwirkung (VFX.md 2.5) ---------- */
   /* Treffer eines Geschosses b auf Gegner e mit Schaden d. */
-  fx.hit = function (b, e, crit, d) {
+  fx.hit = at(K.hit, function (b, e, crit, d) {
     if (mute) return;
     const x = b.x, y = b.y, col = b.rb ? '#ffffff' : b.color, c2 = b.c2 || '#ffffff', br = b.r || 3;
     const back = Math.atan2(-b.vy, -b.vx);
@@ -402,24 +411,24 @@
     sparks(x, y, N(6), 90, 280, 0.10, 0.28, col, back, 0.9, 0.2);
     glowP(x, y, br * 2.4, br * 3.2, 0.07, c2, 0.9, true);
     if (d >= 20) ring(x, y, 10, col, 0.12, { lw: 2, r0: 2 });
-  };
-  /* Flächenschaden (Rakete, Sprenggeschoss) mit Explosionsradius E. */
-  fx.blast = function (x, y, E, b) {
+  });
+  /* Flächenschaden (Rakete, Sprenggeschoss) mit Explosionsradius E: der Ring zeigt die wahre Reichweite, das Feuer bleibt innen. */
+  fx.blast = at(K.klein, function (x, y, E, b) {
     if (mute) return;
     blastHeat++;
     const m = blastHeat > 6 ? 0.5 : 1, col = b.rb ? '#ffffff' : b.color, ramp = objRamp(col);
     glowP(x, y, E * 0.8, E * 1.1, 0.12, '#ffffff', 0.9, true);
-    glowP(x, y, E * 1.0, E * 1.5, 0.2, col, 0.5, true);
+    glowP(x, y, E * 0.9, E * 1.2, 0.2, col, 0.45, true);
     flames(x, y, N((8 + E / 8) * m), E * 0.6, 10, 60, Math.max(5, E * 0.14), Math.max(12, E * 0.38), 0.25, 0.5, ramp, -30);
     sparks(x, y, N(24 * m), 100, 360, 0.2, 0.5, col, 0, 9, 0.3);
-    ring(x, y, E, col, 0.3, { lw: 4 }); ring(x, y, E * 0.6, '#ffffff', 0.22, { lw: 2 });
+    ring(x, y, E / Z, col, 0.3, { lw: 2.5 }); ring(x, y, E * 0.6, '#ffffff', 0.22, { lw: 2 });
     shards(x, y, N(4 * m), col, 60, 200, 0.5, 1.0, 0.35, 3, 6, 0);
     glowP(x, y, E * 0.7, E * 0.5, 0.8, col, 0.3, true);
     if (fx.q > 0 && m === 1) for (let i = 0; i < 3; i++) { const s = smoke(x + fr(-E, E) * 0.3, y + fr(-E, E) * 0.3, fr(-14, 14), fr(-24, -6), fr(0.8, 1.2), 5, 14); if (s) s.d = 0.1; }
     shake(3);
-  };
+  });
   /* Spielergeschoss endet am Gelände. */
-  fx.wallHit = function (b) {
+  fx.wallHit = at(K.hit, function (b) {
     if (mute) return;
     const back = Math.atan2(-b.vy, -b.vx), col = b.rb ? '#ffffff' : b.color;
     if (b.form === 'flame') {
@@ -433,7 +442,7 @@
     }
     sparks(b.x, b.y, N(4), 70, 220, 0.12, 0.28, col, back, 0.8, 0.3);
     glowP(b.x, b.y, (b.r || 3) * 2, (b.r || 3) * 3, 0.06, b.c2 || '#ffffff', 0.8, true);
-  };
+  });
   /* Weggeräumtes Gegnergeschoss. */
   fx.pop = function (x, y, col) {
     if (mute) return;
@@ -441,7 +450,7 @@
     ring(x, y, 9, col, 0.2, { lw: 1.5, r0: 2 });
   };
   /* Flammengeschoss im Flug: kleine Flammen und Glut füllen die Lücken zu einem geschlossenen Strahl. */
-  fx.flameShot = function (b, dt) {
+  fx.flameShot = at(1, function (b, dt) {
     if (mute) return;
     b.ct = (b.ct || 0) - dt;
     if (b.ct <= 0) {
@@ -454,11 +463,11 @@
     if (b.et <= 0) {
       b.et = 0.15;
       const p = part(EMBER, b.x, b.y, b.vx * 0.4 + fr(-50, 50), b.vy * 0.4 + fr(-50, 50), fr(0.3, 0.6));
-      if (p) { p.g = -30; p.c = b.c2 || '#ffd24d'; p.r0 = 2; }
+      if (p) { p.g = -30; p.c = b.c2 || '#ffd24d'; p.r0 = 1.6; }
     }
-  };
+  });
   /* Energieblase platzt (Ende des Geschosses im Bild). */
-  fx.orbPop = function (b) {
+  fx.orbPop = at(K.hit, function (b) {
     if (mute || b.x < 0 || b.x > W || b.y < 0 || b.y > H) return;
     const col = b.rb ? '#ffffff' : b.color, c2 = b.c2 || '#ffffff', r = b.r;
     glowP(b.x, b.y, r * 2, r * 2.5, 0.1, c2, 1, true);
@@ -470,16 +479,16 @@
       p.drag = 2.5; p.c = i % 3 ? c2 : col;
     }
     for (let i = 0; i < 3; i++) { const a = i * 2.1 + fxRand(), v = fr(20, 45); ring(b.x + Math.cos(a) * r, b.y + Math.sin(a) * r, 5, c2, 0.4, { r0: 2, lw: 1.2, vx: Math.cos(a) * v, vy: Math.sin(a) * v }); }
-  };
+  });
   /* Strahl berührt/durchschlägt einen Gegner an (px, py): Kantenglühen in Strahlfarbe, Funken am Eintritt. */
-  fx.beamTouch = function (e, px, py, dx, dy, w, dt, t) {
+  fx.beamTouch = at(K.hit, function (e, px, py, dx, dy, w, dt, t) {
     e.beamEnd = t + 0.1; e.beamCol = w.rb ? '#ffffff' : w.color;
     if (mute) return;
     accD += 12 * LOOK.k[fx.q] * dt;
     while (accD >= 1) { accD--; sparks(px - dx * e.r * 0.6, py - dy * e.r * 0.6, 1, 100, 260, 0.12, 0.3, e.beamCol, Math.atan2(-dy, -dx), 1.3, 0.3); }
-  };
+  });
   /* Je Strahl und Bild: Einschlag (wenn der Strahl an Gegner oder Gelände endet) und Lichtpunkte an der Mündung. */
-  fx.beam = function (bx, by, dx, dy, len, ended, half, w, dt) {
+  fx.beam = at(K.hit, function (bx, by, dx, dy, len, ended, half, w, dt) {
     if (mute) return;
     const k = LOOK.k[fx.q], col = w.rb ? '#ffffff' : w.color, c2 = w.c2 || '#ffffff';
     if (ended) {
@@ -495,26 +504,35 @@
       }
     }
     if (fxRand() < 6 * k * dt) {   // Lichtpunkte laufen in die Mündung
-      const a = Math.atan2(dy, dx) + Math.PI + fr(-1.3, 1.3), p = part(GLOW, bx + Math.cos(a) * 20, by + Math.sin(a) * 20, -Math.cos(a) * 100, -Math.sin(a) * 100, 0.2);
+      const a = Math.atan2(dy, dx) + Math.PI + fr(-1.3, 1.3), p = part(GLOW, bx + Math.cos(a) * 20 * Z, by + Math.sin(a) * 20 * Z, -Math.cos(a) * 100, -Math.sin(a) * 100, 0.2);
       if (p) { p.r0 = 2.2; p.r1 = 1.2; p.ramp = RAMP['1' + c2] || (RAMP['1' + c2] = [c2]); p.a = 0.9; }
     }
-  };
-  /* Mündungsfeuer: merkt Zeitpunkt und Richtung an der Waffe; Projektilwaffen werfen 2 Funken nach vorn. */
-  fx.muzzle = function (w, x, y, a, t) {
-    w.mz = t + (w.form === 'flame' ? 0.1 : 0.06); w.mzA = a;
+  });
+  /* Mündungsfeuer: merkt Zeitpunkt, Richtung und Stärke an der Waffe (w.mz, mzA, mg). Die Stärke folgt der Pause seit dem
+     vorigen Schuss (SP.GLANZ.takt): Einzelschüsse blitzen kräftig, bei schneller Folge bleibt das Licht je Sekunde begrenzt. */
+  const GL = SP.GLANZ;
+  fx.muzzle = at(K.hit, function (w, x, y, a, t) {
+    w.mg = Math.max(0.15, Math.min(1, w.mt === undefined ? 1 : (t - w.mt) / GL.takt)); w.mt = t;
+    w.md = (w.form === 'flame' ? 0.1 : 0.06) * (0.6 + 0.4 * w.mg); w.mz = t + w.md; w.mzA = a;
     if (mute || w.form === 'flame') return;
-    sparks(x, y, 2, 140, 300, 0.08, 0.16, w.rb ? '#ffffff' : w.color, a, 0.35, 0.3);
-  };
-  fx.drawMuzzle = function (c, w, x, y, t) {
+    const n = w.mg >= 1 ? 2 : fxRand() < 2 * w.mg ? 1 : 0;
+    if (n) sparks(x + Math.cos(a) * 4, y + Math.sin(a) * 4, n, 140, 300, 0.08, 0.16, w.rb ? '#ffffff' : w.color, a, 0.35, 0.3);
+  });
+  const glut = function (w, t) { return w.mz > t ? w.mg * Math.min(1, (w.mz - t) / w.md) : 0; };
+  /* Anteil, der jedem Mündungsfeuer bleibt, wenn viele zugleich leuchten */
+  fx.muzzleShare = function (ws, t) { let s = 0; for (const w of ws) s += glut(w, t); return s > GL.gesamt ? GL.gesamt / s : 1; };
+  /* Das Licht sitzt ganz vor der Mündung und strahlt nach vorn. */
+  fx.drawMuzzle = function (c, w, x, y, t, share) {
     c = LEUCHT.stift(c);
-    const flame = w.form === 'flame', k = Math.max(0, Math.min(1, (w.mz - t) / (flame ? 0.1 : 0.06)));
-    if (!(k > 0)) return;
-    const col = w.rb ? '#ffffff' : w.color, c2 = w.c2 || '#ffffff', a = w.mzA == null ? -Math.PI / 2 : w.mzA;
-    if (flame) { fx.glow(c, x + Math.cos(a) * 4, y + Math.sin(a) * 4, 7 + 3 * fxRand(), c2, 0.75); c.globalAlpha = 1; return; }
-    const ux = Math.cos(a), uy = Math.sin(a), L = 20 * k + 4;
-    fx.glow(c, x, y, 5 + 6 * k, col, 0.8);
-    c.globalAlpha = 0.9 * k; c.fillStyle = c2;
-    c.beginPath(); c.moveTo(x - uy * 3.5, y + ux * 3.5); c.lineTo(x + ux * L, y + uy * L); c.lineTo(x + uy * 3.5, y - ux * 3.5); c.closePath(); c.fill();
+    const k = glut(w, t) / (w.mg || 1), s = w.mg * (share || 1) * GL.muendung;
+    if (!(k > 0) || !(s > 0)) return;
+    const flame = w.form === 'flame', col = w.rb ? '#ffffff' : w.color, c2 = w.c2 || '#ffffff', a = w.mzA == null ? -Math.PI / 2 : w.mzA;
+    const ux = Math.cos(a), uy = Math.sin(a), q = K.hit * (0.65 + 0.5 * w.mg), r = (flame ? 7 + 3 * fxRand() : 5 + 6 * k) * q, L = (20 * k + 4) * q, h = 3.5 * q;
+    fx.glow(c, x + ux * r, y + uy * r, r, flame ? c2 : col, (flame ? 0.75 : 0.85) * s);
+    if (!flame) {
+      c.globalAlpha = 0.95 * k * s; c.fillStyle = c2;
+      c.beginPath(); c.moveTo(x - uy * h, y + ux * h); c.lineTo(x + ux * L, y + uy * L); c.lineTo(x + uy * h, y - ux * h); c.closePath(); c.fill();
+    }
     c.globalAlpha = 1;
   };
 
@@ -536,13 +554,13 @@
       p.life -= dt;
       if (p.life <= 0) { if (p.b) nb--; n--; P[i] = P[n]; P[n] = p; continue; }
       const f = 1 - p.drag * dt;
-      p.vx *= f; p.vy = p.vy * f + p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt;
+      p.vx *= f; p.vy = p.vy * f + p.g * dt; p.x += p.vx * dt * p.z; p.y += p.vy * dt * p.z; p.rot += p.vr * dt;
       if (p.trail > 0 && p.life > p.max * p.tk) {
         p.tt -= dt;
         if (p.tt <= 0) {
           p.tt = p.trail;
           const ch = part(FLAME, p.x, p.y, 0, 0, 0.3);
-          if (ch) { ch.r0 = 3; ch.r1 = 1.2; ch.ramp = FIRE; ch.a = 0.7; }
+          if (ch) { ch.r0 = 3; ch.r1 = 1.2; ch.ramp = FIRE; ch.a = 0.7; ch.z = p.z; }
         }
       }
       i++;
@@ -552,7 +570,7 @@
       if (s.d > 0) { s.d -= dt; i++; continue; }
       s.life -= dt;
       if (s.life <= 0) { ns--; SM[i] = SM[ns]; SM[ns] = s; continue; }
-      s.vx *= 1 - 0.8 * dt; s.vy *= 1 - 0.8 * dt; s.x += s.vx * dt; s.y += s.vy * dt;
+      s.vx *= 1 - 0.8 * dt; s.vy *= 1 - 0.8 * dt; s.x += s.vx * dt * s.z; s.y += s.vy * dt * s.z;
       i++;
     }
     for (let i = 0; i < rn;) {
@@ -574,7 +592,7 @@
     for (let i = 0; i < ns; i++) {
       const s = SM[i];
       if (s.d > 0) continue;
-      const rest = s.life / s.max, age = 1 - rest, r = (s.r0 + (s.r1 - s.r0) * age) * 1.5;
+      const rest = s.life / s.max, age = 1 - rest, r = (s.r0 + (s.r1 - s.r0) * age) * 1.5 * s.z;
       LEUCHT.scheibe(s.x, s.y, r, LOOK.smoke, s.a * Math.min(1, age * 6) * Math.min(1, rest * 1.6));
     }
     LEUCHT.ende(c);
@@ -589,7 +607,7 @@
       p = P[i];
       if (p.k < GLOW || p.d > 0) continue;
       rest = p.life / p.max; age = 1 - rest;
-      const ramp = p.ramp, r = (p.r0 + (p.r1 - p.r0) * age) * 1.35;
+      const ramp = p.ramp, r = (p.r0 + (p.r1 - p.r0) * age) * 1.35 * p.z;
       let a = p.a * (p.k === FLAME ? Math.min(1, rest * 2.2) : rest) * damp;
       const dx = p.x - px, dy = p.y - py;
       if (dx * dx + dy * dy < 1600) a *= 0.5;
@@ -599,16 +617,17 @@
       p = P[i];
       if (p.k !== EMBER || p.d > 0) continue;
       rest = p.life / p.max;
-      LEUCHT.strich(p.x - p.r0 * 0.3, p.y, p.r0 * 0.6, 0, p.r0, p.c || '#ffb03d', Math.min(1, rest * 3) * (0.7 + 0.3 * Math.sin(clock * 30 + p.rot)) * damp);
+      const s = Math.max(1.4, p.r0 * p.z);
+      LEUCHT.strich(p.x - s * 0.3, p.y, s * 0.6, 0, s, p.c || '#ffb03d', Math.min(1, rest * 3) * (0.7 + 0.3 * Math.sin(clock * 30 + p.rot)) * damp);
     }
     for (i = 0; i < n; i++) {   // Funken mit Schweif
       p = P[i];
       if (p.k !== SPARK || p.d > 0) continue;
       rest = p.life / p.max;
-      let tx = p.vx * 0.035, ty = p.vy * 0.035;
+      let tx = p.vx * 0.035 * p.z, ty = p.vy * 0.035 * p.z;
       const l2 = tx * tx + ty * ty;
-      if (l2 > 400) { const f = 20 / Math.sqrt(l2); tx *= f; ty *= f; }
-      const b = 0.7 + 1.7 * rest, ty1 = -ty - 0.5, col = p.c || '#ffffff';
+      if (l2 > 400 * p.z * p.z) { const f = 20 * p.z / Math.sqrt(l2); tx *= f; ty *= f; }
+      const b = (0.7 + 1.7 * rest) * (0.4 + 0.6 * p.z), ty1 = -ty - 0.5, col = p.c || '#ffffff';
       if (wide) LEUCHT.strich(p.x, p.y, -tx, ty1, b * 3, col, rest * 0.25 * damp);
       LEUCHT.strich(p.x, p.y, -tx, ty1, b, col, Math.min(1, rest * 1.6) * damp);
     }
@@ -619,11 +638,11 @@
       if (p.k !== SHARD || p.d > 0) continue;
       c = p.sh === 2 ? canvas : licht;
       rest = p.life / p.max;
-      const s = p.r0, cs = Math.cos(p.rot), sn = Math.sin(p.rot);
+      const s = p.r0 * p.z, cs = Math.cos(p.rot), sn = Math.sin(p.rot);
       c.globalAlpha = Math.min(1, rest * 2.5) * damp;
       if (p.sh === 2) {   // Geschützrohr
         c.globalCompositeOperation = 'source-over';
-        c.save(); c.translate(p.x, p.y); c.rotate(p.rot);
+        c.save(); c.translate(p.x, p.y); c.rotate(p.rot); c.scale(p.z, p.z);
         c.fillStyle = '#232c48'; c.fillRect(-9, -4, 18, 8); c.strokeStyle = p.c; c.lineWidth = 1.5; c.strokeRect(-9, -4, 18, 8);
         c.restore(); c.globalCompositeOperation = 'lighter';
         continue;
@@ -649,13 +668,13 @@
     for (let i = 0; i < rn; i++) {
       const r = R[i];
       if (r.delay > 0) continue;
-      const k = Math.max(0, r.life / r.t), lw = 0.5 + (r.lw - 0.5) * k;
+      const k = Math.max(0, r.life / r.t), lw = 0.5 + (r.lw * (0.4 + 0.6 * r.z) - 0.5) * k;
       c.strokeStyle = r.color;
       c.beginPath();
       if (r.star) {   // Krit-Stern: 4 lange und 4 kurze Strahlen
         const g = 0.55 + 0.45 * (1 - k);
         for (let j = 0; j < 8; j++) {
-          const a = j * TAU / 8, L = (j % 2 ? 16 : 30) * g, cs = Math.cos(a), sn = Math.sin(a);
+          const a = j * TAU / 8, L = (j % 2 ? 16 : 30) * g * r.z, cs = Math.cos(a), sn = Math.sin(a);
           c.moveTo(r.x + cs * 4, r.y + sn * 4); c.lineTo(r.x + cs * L, r.y + sn * L);
         }
         c.globalAlpha = Math.min(1, k * 1.5); c.lineWidth = 2.4; c.stroke();
