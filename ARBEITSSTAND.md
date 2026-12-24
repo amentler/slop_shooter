@@ -17,6 +17,7 @@ An diesen Dateien bitte nichts Größeres umbauen, ohne sich vorher abzustimmen.
 
 ## Zuletzt dazugekommen
 
+- Kernschmelze als Probe (Prüfstand, Proben): `js/data/kern.js`, `js/game/kern.js`; langer Druck auf einen Waffenknopf schaltet überall alle Waffen stumm oder an (`js/ui/langdruck.js`). `SP.PROBEN` nimmt weitere Proben mit eigenem Schiff auf, z. B. Spiegelbild
 - „Proben“ über den 30 Szenarien (Entwicklermodus, Prüfstand): Schleichflug „Schlafende Riesen“ (`js/game/schleichflug.js`, `js/data/schleichflug.js`, Entwurf in `SONDEREINSAETZE.md`) und drei Sondereinsätze. Nach jeder Probe lässt sich der Flugbericht kopieren. `G.sonder` startet ein Level außerhalb von `SP.LEVELS`
 - Sondereinsätze: `js/data/einsaetze.js` und `js/model/einsatz.js`; `G.start` holt die Mission jetzt über `SP.karte(idx)`
 - Schiffstempo: Ausbau wächst abgeflacht (`SP.FLACH`), Grundtempo 4 bis 8 % niedriger; Goliath gefährlicher (`turm`, `wand` in `js/data/world.js`, im Endlosmodus `bossEndlos`), siehe `BALANCE.md` 19, Ziehen höchstens 2,5-fach (`SP.ZIEHEN`); `SP.SCHADEN_NORMAL` vorbereitet, noch überall 1

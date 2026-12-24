@@ -694,3 +694,12 @@ body.testing #testpanel { display: block; width: var(--testbar-w); height: 100%;
 .st-closed { flex: none; display: flex; align-items: center; gap: 10px; margin: 8px; padding: 10px 12px; border: 1px solid var(--c-warn); border-radius: var(--r-l); font-size: 13px; }
 .st-closed p { flex: 1; } .st-closed .btn { min-height: 44px; white-space: normal; max-width: 130px; font-size: 13px; }
 #menu-run { flex-direction: column; gap: 2px; } #menu-run[hidden] { display: none; } #menu-run small { font-size: 13px; letter-spacing: 0; text-transform: none; }
+/* Reaktorbalken (js/ui/kern.js): Kerben bei 35 und 70 %, dazu steht der Stand als Wort */
+#hud-kern { position: absolute; left: 8%; right: 8%; top: calc(54px + max(10px, env(safe-area-inset-top))); text-align: center; font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: #9fd0ff; pointer-events: none; }
+#hud-kern span { white-space: nowrap; padding: 1px 8px; border-radius: 8px; background: rgba(8,12,22,.72); }
+#hud-kern[hidden] { display: none; } #hud-kern.boss { top: calc(88px + max(10px, env(safe-area-inset-top))); }
+#hud-kern .bar { position: relative; height: 9px; margin: 2px 0 0; border-radius: 5px; overflow: hidden; background: rgba(8,12,22,.75); border: 1px solid currentColor; } #hud-kern .bar i { display: block; height: 100%; background: currentColor; }
+#hud-kern .bar::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent 34.6%, #06101c 34.6%, #06101c 35.4%, transparent 35.4%, transparent 69.6%, #06101c 69.6%, #06101c 70.4%, transparent 70.4%); }
+#hud-kern.warm { color: #ffb35c; } #hud-kern.heiss { color: #ff7a4d; } #hud-kern.alarm, #hud-kern.frei, #hud-kern.flucht { color: #ff5566; } #hud-kern.alarm { animation: kern-alarm .3s infinite alternate; } @keyframes kern-alarm { to { opacity: .45; } }
+/* Kraftwerk: Solange alle Waffen schweigen, pulsieren ihre Knöpfe */
+#hud-weapons.stumm .wb { animation: kern-stumm .7s infinite alternate; } @keyframes kern-stumm { to { box-shadow: 0 0 0 3px #ffb35c; } }
