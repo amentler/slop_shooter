@@ -147,13 +147,14 @@
     });
     return h;
   }
+  function klein(kind) { const m = SP.fitScale(SP.save.ship, kind); return m < 1 ? '<p class="dim">Kleine Fassung: Geräte wirken hier nur zu ' + pct(m) + ' %.</p>' : ''; }
   G.detail = function (sel, open) {
     const a = sel.split('|');
     if (a[0] === 'f') {
       const kind = a[1], slot = +a[2], K = SP.GEAR_KINDS[kind], k = SP.fitAt(SP.save.ship, kind, slot);
-      if (!k) return open('#7f93c4', ' geraet') + '<h3>' + K.name + ' <span class="lv">leer</span></h3>' + options(kind, slot, null) + UI.sheet.foot(false) + '</div>';
+      if (!k) return open('#7f93c4', ' geraet') + '<h3>' + K.name + ' <span class="lv">leer</span></h3>' + klein(kind) + options(kind, slot, null) + UI.sheet.foot(false) + '</div>';
       const p = SP.parseGear(k), r = raise(k, slot), more = options(kind, slot, k);
-      return open(p.d.color, ' geraet') + '<h3>' + p.d.name + ' <span class="lv">Stufe ' + p.lvl + '/' + SP.EQ_MAX_LVL + '</span></h3><div class="btns">' + r.btn + '</div>' + r.text +
+      return open(p.d.color, ' geraet') + '<h3>' + p.d.name + ' <span class="lv">Stufe ' + p.lvl + '/' + SP.EQ_MAX_LVL + '</span></h3><div class="btns">' + r.btn + '</div>' + klein(kind) + r.text +
         '<p class="dim d-only"><b class="where">' + K.name + '</b> · ' + effect(p.id, p.lvl) + '<br>' + p.d.desc + '</p><div class="m-only"><div class="btns">' + btn('gearOut', kind + '|' + slot, 'Ausbauen') + '</div>' + more + '</div>' + UI.sheet.foot() + '</div>';
     }
     if (a[0] === 'g') {

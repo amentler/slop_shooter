@@ -754,24 +754,21 @@ Phantom und Corsair. Auf dem Online-Stand 54d7d60 braucht er 1,0 / 2,0 / 1,0 / 1
 - Vanguard zwei statt drei Plätze; der dritte Platz des Phantoms sitzt am Heck. Sein Nutzen ist noch nicht gemessen.
 - Bergung 40 % statt 50 und 100 %, damit Verlieren nie mehr einbringt als Gewinnen.
 
-### 17.4 Vorschlag, nicht umgesetzt: Obergrenze der Kühlung je Schiff
+### 17.4 Rückmeldung nach dem Spielen: drittes Schiff früher, Phantom kühler, Energie etwas knapper
 
-Wärmeabfuhr je Sekunde bei vollem Attribut und Kühlern auf Stufe 4 (gerechnet), daneben die vorgeschlagene Obergrenze:
+Geprüft mit der Ausrüstung des Auftraggebers nach M5 (`bal.html?m=hitze`, Prüffälle in `tools/balance/bal.js`):
 
-| Schiff | heute voll | Grenze | Schiff | heute voll | Grenze |
-|---|---|---|---|---|---|
-| Vanguard | 21 | 21 | Tandem | 86 | 65 |
-| Stilett | 19 | 19 | Dynamo | 83 | 65 |
-| Phantom | 27 | 27 | Bollwerk | 89 | 65 |
-| Elster | 72 | 40 | Salamander | 214 | 130 |
-| Igel | 75 | 42 | Corsair | 203 | 110 |
-| Falke | 77 | 60 | Aegis | 298 | 170 |
+| Fall | Hitze/s gegen Kühlung | Dauerfeuer | Schaden/s mit 1 / 2 / 3 Waffen | Energie: Ertrag gegen Volllast |
+|---|---|---|---|---|
+| Phantom vorher | 40,4 : 27,2 | 67 % | 651 / 693 / 673 | 48,8 : 47,8 |
+| Phantom, Kühler Stufe 1 | 40,4 : 33,0 | 82 % | 651 / 799 / 816 | 48,8 : 52,0 |
+| Phantom, Kühler Stufe 4 | 40,4 : 37,4 | 93 % | 651 / 799 / 926 | 48,8 : 52,0 |
+| Bollwerk, Kühler Stufe 4 | 38,9 : 89,3 | 100 % | – | 53,6 : 51,8 → 58,3 |
 
-- Wirkung: Nur wer die Grenze mit seinen Waffen überschreitet, verliert Dauerschaden, höchstens im Verhältnis Grenze zu heute (Elster
-  und Igel −44 %, Mittelklasse −22 bis −27 %, Corsair −46 %). Bosskämpfe dauern dann entsprechend länger.
-- Kaufanreiz: Der Sprung von Einstieg über Mittelklasse zu Corsair und Aegis wird in Stufen von je etwa ×1,5 sichtbar.
-- Risiken: Gekaufte Kühler verlieren rückwirkend Wirkung; das muss die Werkstatt zeigen. Salamander verliert sonst sein Merkmal,
-  deshalb liegt seine Grenze über der Corsair.
+- Preise: Falke 56 000, Tandem 66 000, Salamander 74 000, Dynamo 88 000, Bollwerk 98 000, Corsair 120 000 (rund −30 %).
+- Energie: Der Strombedarf einer Waffe wächst mit ihrer Feuerrate: (2,2 + 0,3 je Stufe) × (1 + 0,15 je Feuerraten-Upgrade), Waffenkühler unverändert +4. Der Ertrag bleibt.
+- Kühler der übrigen Schiffe bleiben unverändert. Vorschlag, nicht umgesetzt: Kühler y 0,5 / +0,5 → 0,4 / +0,25 je Stufe. Das Bollwerk
+  käme auf Stufe 4 von 89 auf rund 72, immer noch weit über den 39 dieser Bewaffnung.
 
 ### 17.5 Offen
 

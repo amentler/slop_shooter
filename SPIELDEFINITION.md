@@ -321,15 +321,17 @@ Gebaut sind zwölf Schiffe. [V] Alle Werte sind Vorschläge. „Frei nach“ nen
 | Elster | Sammler | 20 000 | – | 2 | 80 | 60 | 340 | ×1,25 | 15 | ×1,2 | ×1,05 | 5 % | Magnetpuls (20 s) |
 | Igel | kleiner Panzer | 24 000 | – | 2 | 105 | 40 | 255 | ×1,0 | 16 | ×1,1 | ×1,0 | 5 % | Schutzimpuls (18 s) |
 | Phantom | schneller Abfangjäger | 25 000 | – | 3 (1 hinten) | 100 | 75 | 390 | ×1,15 | 17 | ×1,35 | ×1,25 | 12 % | Phasenmodus (12 s) |
-| Falke | Krit-Jäger | 80 000 | 3 | 3 | 90 | 55 | 365 | ×1,2 | 14 | ×1,25 | ×1,1 | 25 % | Zielerfassung (16 s) |
-| Tandem | Zweisitzer | 95 000 | 3 | 2 | 105 | 65 | 325 | ×1,2 | 17 | ×1,3 | ×1,05 | 6 % | Doppelschlag (14 s) |
-| Salamander | Hitzespezialist | 105 000 | 3 | 3 | 115 | 60 | 300 | ×1,15 | 26 | ×1,2 | ×1,25 | 5 % | Überladung (16 s) |
-| Dynamo | Kraftwerk | 125 000 | 3 | 3 | 100 | 65 | 325 | ×1,2 | 16 | ×1,35 | ×1,1 | 6 % | Entladung (12 s) |
-| Bollwerk | Schildschiff | 140 000 | 3 | 3 | 80 | 120 | 280 | ×1,05 | 18 | ×1,25 | ×1,1 | 5 % | Schutzimpuls (14 s) |
-| Corsair | schweres Kanonenboot | 170 000 | – | 4 | 130 | 60 | 280 | ×1,0 | 19 | ×1,4 | ×1,0 | 7 % | Überladung (18 s) |
+| Falke | Krit-Jäger | 56 000 | 3 | 3 | 90 | 55 | 365 | ×1,2 | 14 | ×1,25 | ×1,1 | 25 % | Zielerfassung (16 s) |
+| Tandem | Zweisitzer | 66 000 | 3 | 2 | 105 | 65 | 325 | ×1,2 | 17 | ×1,3 | ×1,05 | 6 % | Doppelschlag (14 s) |
+| Salamander | Hitzespezialist | 74 000 | 3 | 3 | 115 | 60 | 300 | ×1,15 | 26 | ×1,2 | ×1,25 | 5 % | Überladung (16 s) |
+| Dynamo | Kraftwerk | 88 000 | 3 | 3 | 100 | 65 | 325 | ×1,2 | 16 | ×1,35 | ×1,1 | 6 % | Entladung (12 s) |
+| Bollwerk | Schildschiff | 98 000 | 3 | 3 | 80 | 120 | 280 | ×1,05 | 18 | ×1,25 | ×1,1 | 5 % | Schutzimpuls (14 s) |
+| Corsair | schweres Kanonenboot | 120 000 | – | 4 | 130 | 60 | 280 | ×1,0 | 19 | ×1,4 | ×1,0 | 7 % | Überladung (18 s) |
 | Aegis | gepanzerter Kreuzer | 450 000 | – | 5 | 170 | 90 | 230 | ×1,0 | 28 | ×1,3 | ×1,0 | 5 % | Schutzimpuls (16 s) |
 
 - [V] Besonderheiten: Die Elster sammelt 1,6-mal so weit; beim Tandem trifft die Waffe des Co-Piloten doppelt; der Dynamo erzeugt 1,6-mal so viel Energie; der Drehturm des Igels zielt selbst. Schmale Schiffe haben einen kleineren Trefferkreis (4 bis 7 statt einheitlich 5).
+- [A] Mittlere Schiffe sind rund 30 % billiger als zuerst, damit das dritte Schiff früher kommt. Der große Sprung vom zweiten zum dritten Schiff ist gewollt.
+- [V] Das Phantom hat eine kleine Kühlerfassung: Ein Kühler wirkt dort nur zu 25 %. Damit lohnen sich der zweite und dritte Waffenplatz, Hitze bleibt aber seine Schwäche.
 - [V] Fassungen je Schiff stehen in `SCHIFFE.md`, Abschnitt 0.
 - [V] Die Schiffe Elster und Bollwerk heißen wie zwei Gegner; im Code tragen sie eigene Kennungen.
 - [V] Der Preis der Aegis gilt vorläufig für sechs Missionen; mit zehn Missionen kostet sie 1 200 000.
@@ -425,7 +427,7 @@ Geräte liegen als Gegenstände im Lager und stecken in Fassungen am Schiff. Ein
 | Fassungen | Antrieb | Schild | Energie | Panzerung | Kühlung | Reparatur | Traktor | Kanzel |
 |---|---|---|---|---|---|---|---|---|
 | Vanguard | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Phantom | 2 | 0 | 1 | 0 | 0 | 0 | 1 | 0 |
+| Phantom | 2 | 0 | 1 | 0 | 1 | 0 | 1 | 0 |
 | Corsair | 2 | 1 | 2 | 1 | 2 | 1 | 1 | 1 |
 | Aegis | 0 | 2 | 2 | 2 | 2 | 1 | 0 | 1 |
 
@@ -435,6 +437,7 @@ Geräte liegen als Gegenstände im Lager und stecken in Fassungen am Schiff. Ein
 
 - [A] Booster und Schild brauchen Energie, und die ist endlich. Sie wird vom Energiegenerator erzeugt.
 - [V] Speicher 100 (+50 je Zusatzgenerator), Erzeugung 10/s je Generator. Verbrauch je Sekunde: Basis-Booster 5, je Zusatz-Booster 8; Basis-Schildgenerator 7, je Zusatz 6; Reparatur 5; jede eingeschaltete Waffe 2,2, je weiterer Stufe 0,3, dazu Waffenkühler 4. Ohne Gegner im Feld ziehen Waffen nur ein Viertel, der Speicher erholt sich. Ein Skill kostet 20 Energie.
+- [V] Jede eingeschaltete Waffe zieht Strom: 2,2 je Sekunde und 0,3 je weiterer Stufe, davon je eingebautem Feuerraten-Upgrade 15 % mehr. Ein Waffenkühler zieht 4 zusätzlich.
 - [V] Ist der Speicher leer, arbeiten alle Verbraucher nur noch im Verhältnis Erzeugung zu Bedarf. Ganz ohne Strom bleiben 55 % des Tempos und der Feuerrate.
 
 ### Co-Pilot

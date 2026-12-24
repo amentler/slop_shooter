@@ -132,7 +132,7 @@
   /* Fertige Bewaffnung aus den Waffenplätzen (Einträge "id:stufe" oder null); leere Plätze entfallen,
      ganz ohne Waffe feuert die Startwaffe. wcool = eingebaute Waffenkühler je Platz (letzter Eintrag: Co-Pilot). */
   function cooled(w, lvl) {   // lvl = Stufe des Waffenkühlers an diesem Platz (0 = keiner)
-    w.heatBase = w.heat; w.cut = SP.wcoolCut(lvl || 0); w.draw = SP.ENERGY.weapon + SP.ENERGY.weaponLvl * ((w.lvl || 1) - 1) + (lvl > 0 ? SP.WCOOL.draw : 0);
+    w.heatBase = w.heat; w.cut = SP.wcoolCut(lvl || 0); w.draw = (SP.ENERGY.weapon + SP.ENERGY.weaponLvl * ((w.lvl || 1) - 1)) * (1 + SP.ENERGY.weaponRate * (w.upRate || 0)) + (lvl > 0 ? SP.WCOOL.draw : 0);
     w.heat = w.heatBase * (1 - w.cut);
     return w;
   }

@@ -56,10 +56,10 @@
   /* Energie: Generatoren erzeugen gen pro Sekunde in einen Speicher (cap; Energiegeneratoren vergrößern ihn, js/data/items.js).
      Booster ziehen Energie beim Schub, Schildgeneratoren beim Aufladen. Ist der Speicher leer,
      arbeiten beide nur noch im Verhältnis Erzeugung/Bedarf; ohne Strom bleibt BOOST_MIN des Tempos.
-     Auch jede eingeschaltete Waffe zieht Strom: weapon + weaponLvl je weiterer Stufe, ohne Gegner im Feld nur idle davon –
+     Auch jede eingeschaltete Waffe zieht Strom: (weapon + weaponLvl je weiterer Stufe) × (1 + weaponRate je Feuerraten-Upgrade), ohne Gegner im Feld nur idle davon –
      in ruhigen Momenten füllt sich der Speicher. Bei leerem Speicher feuern die Waffen langsamer, nie unter WEAPON_MIN
      (Hitze sinkt im selben Maß). skill = Energie je Einsatz der Schiffsfähigkeit. */
-  SP.ENERGY = { cap: 100, gen: 10, boostBase: 5, boostExtra: 8, shieldBase: 7, shieldExtra: 6, repair: 5, BOOST_MIN: 0.55, weapon: 2.2, weaponLvl: 0.3, idle: 0.25, WEAPON_MIN: 0.55, skill: 20 };
+  SP.ENERGY = { cap: 100, gen: 10, boostBase: 5, boostExtra: 8, shieldBase: 7, shieldExtra: 6, repair: 5, BOOST_MIN: 0.55, weapon: 2.2, weaponLvl: 0.3, weaponRate: 0.15, idle: 0.25, WEAPON_MIN: 0.55, skill: 20 };
   /* Waffenkühler: jeder Waffenplatz (auch der des Co-Piloten) hat einen eigenen Kühlplatz. Ein eingebauter Kühler
      senkt die Hitze dieser Waffe um cut, zieht aber draw Energie pro Sekunde, solange die Waffe feuert. */
   SP.WCOOL = { price: 2000, cut: 0.4, cutPer: 0.1, draw: 4 };   // cut bei Stufe 1, +cutPer je weiterer Stufe (bis EQ_MAX_LVL)
