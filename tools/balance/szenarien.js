@@ -63,7 +63,7 @@
       const f2 = function (x) { return x.toFixed(2).replace('.', ','); };
       z.push([SP.SHIPS[id].name].concat(v[0].map(f0), [f0(100 * (v[0][2] / v[0][0] - 1))], v[1].map(f2), v[2].map(f2), v[3].map(f2)));
     });
-    tabelle(T, z); T.log('Geschosstempo je Mission: ' + SP.LEVELS.map(function (l, i) { return f0(185 * SP.ENEMY_SHOT_SPEED * SP.foe('tempo', i)); }).join(' '));
+    tabelle(T, z); T.log('Geschosstempo je Mission: ' + SP.LEVELS.map(function (l) { return f0(185 * SP.ENEMY_SHOT_SPEED * SP.foe('tempo', l.stufe)); }).join(' '));
     return 'sztempo';
   };
 

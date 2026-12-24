@@ -49,7 +49,7 @@
   /* Alle [Mission, Gegner, Waffe] mit Strahlwaffe aus SP.ARMS.carry */
   SP.strahlKeys = function () {
     const L = [];
-    SP.ARMS.carry.forEach(function (row, i) { Object.keys(row).forEach(function (type) { row[type].slice(1).forEach(function (key) { if (SP.game.sys.armKind(SP.buildWeapon(key)) === 'beam') L.push([i, type, key]); }); }); });
+    SP.LEVELS.forEach(function (l, i) { const row = SP.ARMS.carry[l.stufe - 1]; Object.keys(row).forEach(function (type) { row[type].slice(1).forEach(function (key) { if (SP.game.sys.armKind(SP.buildWeapon(key)) === 'beam') L.push([i, type, key]); }); }); });
     return L;
   };
   /* Fehler einer Mitschrift. most(Zeile) = erlaubte Strahlen je Angriff, reach = größter Abstand der Mündung vom Träger,

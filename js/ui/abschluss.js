@@ -68,6 +68,6 @@
   const ende = UI.onMissionEnd;
   UI.onMissionEnd = function (r) {
     ende(r);
-    if (r.win && r.first && r.idx === SP.LEVELS.length - 1) UI.abschluss(r);
+    if (r.win && r.first && SP.LEVELS[r.idx].id === SP.FINALE) UI.abschluss(r);
   };
 })();

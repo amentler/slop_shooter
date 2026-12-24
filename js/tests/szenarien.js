@@ -31,7 +31,7 @@
 
     /* Flug: geliehene Ausrüstung, gedrosselt; ganze Mission mit Sieg, Etappe, Niederlage und Urteil */
     const s = Z.von('m10-stark'); tap('[data-act="szStart"][data-arg="m10-stark|mission"]'); let S = G.S; const st = SP.shipStats('aegis'), h = SP.heatInfo(SP.shipLoadout(st), st);
-    const f1 = Z.an() && S.idx === 9 && S.stage === 0 && S.shipId === 'aegis' && S.weapons.length === 6 && !!S.ber && h.gen <= h.cool && SP.save.slots.slice(0, 5).every(function (k, i) { const a = SP.parseKey(k), b = SP.parseKey(s.waffen[i]); return a.id === b.id && a.lvl === b.lvl && a.rate === b.rate && a.crit === b.crit; });
+    const f1 = Z.an() && SP.LEVELS[S.idx].id === 'herzwerk' && S.stage === 0 && S.shipId === 'aegis' && S.weapons.length === 6 && !!S.ber && h.gen <= h.cool && SP.save.slots.slice(0, 5).every(function (k, i) { const a = SP.parseKey(k), b = SP.parseKey(s.waffen[i]); return a.id === b.id && a.lvl === b.lvl && a.rate === b.rate && a.crit === b.crit; });
     ok('Z der Flug startet mit genau der geliehenen Ausrüstung, gedrosselt auf Dauerfeuer', f1);
     S.credits = 5000; G.sys.applyPickup('rate'); S.p.inv = 1e9; laufe(12); const mitten = localStorage.getItem(KEY) === disk; siege();
     const g1 = !!q('#overlay [data-act="szWeiter"]') && Z.alle().length === 1 && Z.alle()[0].fluege.length === 1 && Z.alle()[0].urteil === null;

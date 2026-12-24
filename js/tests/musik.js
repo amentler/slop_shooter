@@ -27,7 +27,7 @@
     ok('M Boss: je Phase härter, letztes Viertel Stufe 3, nie zurück', st.join() === '0,1,2,3,3');
     /* ---------- Noten und Besetzung ---------- */
     if (!M || !M.ok) return;
-    ok('M Zuordnung: zehn Missionen, alle Stücke vorhanden', B.play.length === 10 && B.play.every(function (p) { return B.list[p.song] && B.list[p.song].hard && (!p.boss || B.list[p.boss].heat); }) && B.list[B.menu].calm && B.list[B.boss].heat);
+    ok('M Zuordnung: zehn Missionen, alle Stücke vorhanden', B.play.length === SP.STUFE_MAX && B.play.every(function (p) { return B.list[p.song] && B.list[p.song].hard && (!p.boss || B.list[p.boss].heat); }) && B.list[B.menu].calm && B.list[B.boss].heat);
     const stems = function (P, i, l) { const o = {}; M.cast(P, i, l).forEach(function (x) { o[x[0].stem + (x[2] === 'x' ? 'x' : '')] = 1; }); return o; };
     const all = Object.keys(B.list); M.dummy(all, { length: 1 });
     let good = true;

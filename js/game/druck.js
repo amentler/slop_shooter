@@ -24,7 +24,7 @@
     for (const b of G.S.ter) if (b.kind === 'gang') { const g = sys.gangAt(b, y); if (g) return g; }
     return [0, W];
   }
-  const zeit = function (art) { const z = G.S.idx >= Q.spaet.ab ? Q.spaet : Q; return { warn: sys.ansage(null, z.warn, art), fest: z.fest }; };   // Ansage und Stillstand der Linie je Mission
+  const zeit = function (art) { const z = G.S.stufe > Q.spaet.ab ? Q.spaet : Q; return { warn: sys.ansage(null, z.warn, art), fest: z.fest }; };   // Ansage und Stillstand der Linie je Mission
   const put = function (o) { G.S.ter.push(Object.assign({ t: 0, k: 0, frei: true, warn: zeit().warn, fest: zeit().fest }, o)); };
   const linie = function (b) { sys.eBeam({ style: 'mark', color: '#ff9ab0', half: 1.4, warn: b.warn, fire: 0, x: b.x, y: b.y, a: b.a, at: function (m) { m.x = b.x; m.y = b.y; m.a = b.a; return !b.dead; } }); };
 
