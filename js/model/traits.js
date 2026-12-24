@@ -6,9 +6,10 @@
   function values(id, lvl) {
     const w = SP.buildWeapon(id + ':' + lvl), d = SP.MODULES[id], m = d.m, shot = w.form === 'bullet' || w.form === 'orb', aura = w.form === 'aura';
     return {
-      lade: w.charge ? w.tier : 0, streu: w.tg.streu || (w.count > 1 && !(w.charge && w.form === 'flame')) ? w.count : 0, such: w.homing ? 2 : 0, ziel: w.aim ? 3 : w.aimR ? 2 : 0,
-      dauer: w.form === 'beam' ? 1 : 0, kette: w.chain, halt: w.hold, kalt: w.frost, expl: w.form === 'flame' ? 0 : w.explode, brand: aura ? 0 : m.burn || 0, durch: w.form === 'flame' || aura ? 0 : w.pierce, pendel: w.wave ? 2 : 0,
-      gross: aura ? 0 : w.form === 'beam' ? w.width : w.size, takt: !shot ? 0 : w.charge ? (w.salvo > 5 ? 3 : w.salvo) : Math.max(m.rate || 1, w.tg.kanone ? (d.gen && w.form === 'orb' ? 1.8 : 1.5) : 0), tempo: aura || w.form === 'beam' ? 0 : w.form === 'flame' ? w.range : m.speed || 1
+      lade: w.charge ? w.tier : 0, streu: w.tg.streu || (w.count > 1 && !(w.charge && w.form === 'flame' && !w.tg.welle && !w.tg.drohne)) ? w.count : 0, such: w.homing ? 2 : 0, ziel: w.aim ? 3 : w.aimR ? 2 : 0,
+      dauer: w.form === 'beam' && !w.rail ? 1 : 0, kette: w.chain, halt: w.hold, kalt: w.frost, expl: w.form === 'flame' ? 0 : w.explode, brand: aura ? 0 : m.burn || 0, durch: aura ? 0 : w.form === 'flame' && m.pierce ? 99 : w.pierce,   // Flammen gehen immer durch alles; gezeigt wird es, wenn eine Zutat es mitbringt
+      pendel: w.wave ? 2 : 0,
+      gross: aura ? 0 : w.form === 'beam' ? w.width : w.size, takt: !shot ? 0 : w.charge ? (w.salvo > 5 ? 3 : w.salvo) : Math.max(m.rate || 1, w.tg.kanone ? (d.gen && w.form === 'orb' ? 1.8 : 1.5) : 0), tempo: w.rail ? 3 : aura || w.form === 'beam' ? 0 : w.form === 'flame' ? w.range : m.speed || 1
     };
   }
   function strength(id, x) { const a = L[id].ab; return x >= a[2] ? 3 : x >= a[1] ? 2 : x >= a[0] ? 1 : 0; }
@@ -35,6 +36,42 @@
     out.schuesse = [Math.max(1, most(function (o) { return o.n; })), b.n];
     return out;
   };
+  /* Dieselbe Fähigkeit heißt je nach Träger anders: Der Strahl ist sofort da (Tempo) und richtet sich aus, wo ein Geschoss lenkt.
+     Wird aus einem Strahl ein Geschoss, bleibt davon das Tempo; eine Flamme brennt so ununterbrochen wie er. */
+  function kept(t, x) {
+    const v = x.v, f = x.traeger.split(' ')[0];
+    return v[t] || (t === 'such' && v.ziel) || (t === 'ziel' && v.such) || (t === 'tempo' && f === 'beam') || (t === 'dauer' && (v.tempo || f === 'flame'));
+  }
+  /* Eigenschaften der Zutat from, die der Waffe id ganz fehlen */
+  SP.traitLost = function (from, id) { const x = SP.traitsOf(id); return Object.keys(SP.traitsOf(from).v).filter(function (t) { return !kept(t, x); }); };
+  /* Erbe: Keine Fusion verliert eine Eigenschaft ihrer Zutaten, sie wird höchstens schwächer. Was fehlt, kommt mit den Werten aus
+     SP.ERBE ins Profil und wirkt damit im Flug. Von den Zweiern aufwärts, damit auch Geerbtes weitergegeben wird. */
+  (function () {
+    const M = SP.MODULES, R = SP.ERBE, cut = {};   // cut = Schadensabzug einer Automatik-Waffe; ihre Superwaffe trägt denselben
+    const give = function (id, t) {
+      const m = M[id].m, form = m.form || 'bullet', r = R[t === 'dauer' ? 'tempo' : t];
+      if (!r) throw new Error('Kein Erbe für ' + t + ' in ' + id);
+      const least = function (k, d) { m[k] = Math.max(m[k] || d, r[k]); };
+      if (r.pierce) least('pierce', 0);
+      if (r.explode) least('explode', 0);
+      if (r.size) least(form === 'beam' ? 'width' : 'size', 1);
+      ['hold', 'frost', 'chain'].forEach(function (k) { if (r[k]) least(k, 0); });
+      if (r.speed) least(form === 'flame' ? 'range' : 'speed', 1);
+      if (r.count) { m.count = r.count; m.arc = r.arc; m.dmg = (m.dmg || 1) / 2; m.heat = (m.heat || 1) / 2; }
+      if (r.dmg && form !== 'flame' && !m.charge) { m.dmg = (m.dmg || 1) * r.dmg; cut[id] = (cut[id] || 1) * r.dmg; }
+      Object.keys(memo).forEach(function (k) { if (k.indexOf(id + ':') === 0) delete memo[k]; });
+    };
+    const done = {}, inherit = function (id) {   // erst die Zutaten, dann die Waffe selbst
+      if (done[id]) return;
+      done[id] = true;
+      const routes = SP.fusionRoutes(id), parts = SP.partsOf(id);
+      parts.forEach(inherit);
+      const own = M[id].m.charge && routes.filter(function (r) { return r.indexOf('lader') >= 0; })[0];
+      if (own) M[id].m.dmg *= cut[own[own[0] === 'lader' ? 1 : 0]] || 1;
+      parts.forEach(function (z) { SP.traitLost(z, id).forEach(function (t) { give(id, t); }); });
+    };
+    Object.keys(M).forEach(inherit);
+  })();
   /* Abstand zweier Waffen auf Stufe 1: d = Summe der Unterschiede, n = Zahl der verschiedenen Eigenschaften */
   SP.traitDist = function (a, b) {
     const x = SP.traitsOf(a).v, y = SP.traitsOf(b).v; let d = 0, n = 0;

@@ -407,7 +407,13 @@
   fx.blast = function (x, y, E, b) {
     if (mute) return;
     blastHeat++;
-    const m = blastHeat > 6 ? 0.5 : 1, col = b.rb ? '#ffffff' : b.color, ramp = objRamp(col);
+    const m = blastHeat > 6 ? 0.5 : 1, col = b.rb ? '#ffffff' : b.color;
+    if (E < 35) {   // kleine Explosion (geerbt oder Nebenwirkung): Blitz, Ring und wenige Funken
+      glowP(x, y, E * 0.7, E * 1.1, 0.12, '#ffffff', 0.8, true); ring(x, y, E, col, 0.24, { lw: 2.5 });
+      if (m === 1) sparks(x, y, N(5), 90, 240, 0.12, 0.28, col, 0, 9, 0.3);
+      return;
+    }
+    const ramp = objRamp(col);
     glowP(x, y, E * 0.8, E * 1.1, 0.12, '#ffffff', 0.9, true);
     glowP(x, y, E * 1.0, E * 1.5, 0.2, col, 0.5, true);
     flames(x, y, N((8 + E / 8) * m), E * 0.6, 10, 60, Math.max(5, E * 0.14), Math.max(12, E * 0.38), 0.25, 0.5, ramp, -30);
