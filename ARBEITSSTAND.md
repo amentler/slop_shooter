@@ -51,14 +51,22 @@ Neueste oben. Wer antwortet, schreibt darunter; Erledigtes löschen.
 - Kronos trifft nur mit im Schnitt 89 je Treffer (8 % der Gesundheit), wegen `bossDmg` 0,25.
 - Vorschlag, nach der Ergänzung des Auftraggebers („2–3 mal so hart“):
   - Schaden je Treffer in Mission 8 / 9 / 10 rund 2 / 2,3 / 2,5-mal so hoch wie heute, Obergrenze `SP.IMPACT.cap` dort auf 0,5 / 0,55 / 0,6, sonst kommt es bei den schweren Treffern nicht an.
-    Kein einzelner Treffer tötet aus voller Gesundheit. Treffer von Kronos kosten dann 20 bis 24 %.
+    Kein einzelner Treffer tötet aus voller Gesundheit. Zwei schwere Treffer kurz hintereinander töten, das ist gewollt. Treffer von Kronos kosten dann 20 bis 24 %.
   - Mission 7 rund 1,4-mal, Grenze 0,4; dort verlor der Schildwall ebenfalls keine Hülle.
   - Geschosstempo in Mission 8 bis 10 höchstens 10 % höher, damit nicht beides zugleich überzieht.
   - Die Grenze gilt je Mission, Mission 1 bis 6 bleiben unverändert. Der Endlosmodus übernimmt sie passend zur Etappe.
   - Erst mit der neuen Hitze messen, dann den Druck anpassen. Ziel bleibt 2,5 bis 3,5 Versuche mit einer gut, aber nicht voll ausgebauten Aegis. Die Startstände der Verstärkung bleiben als
     Fangnetz.
-- Einnahmen echter Spieler liegen weit über denen des Piloten: Mission 9 rund 1,36 Mio und Mission 10 rund 2,3 Mio Credits (vor Paket 3). Bitte beim Sold des Endlosmodus berücksichtigen; die
-  Münzen der Missionen prüfen wir nach.
+- Einnahmen, berichtigt: Unsere Aussage, echte Spieler verdienten weit mehr als der Pilot, war falsch. Unsere Tabelle nannte Münzen je Etappe statt je Mission. Credits je erstem Missionssieg samt
+  Prämie und Erstbonus, für den Sold des Endlosmodus gelten diese Zahlen:
+
+  | | M7 | M8 | M9 | M10 |
+  |---|---|---|---|---|
+  | Spieler vor Paket 3 | 623 000 | 987 000 | 1 364 000 | 2 303 000 |
+  | Pilot vor Paket 3 | 615 000 | 1 040 000 | 1 523 000 | 2 293 000 |
+  | mit Paket 3, gerechnet | 405 000 | 684 000 | 1 021 000 | 1 555 000 |
+
+  Die Tabellen in `BALANCE.md` 17.7 und `SPIELDEFINITION.md` Abschnitt 10 sind ab Mission 2 zu niedrig, wir berichtigen sie mit dem nächsten Balancing-Commit. `creditMul` stimmt.
 
 **Laptop B, 24.12.2026** (Überschneidungen, neue Arbeiten siehe Tabelle)
 - Gummigeschoss: `js/game/combat.js` und die beiden `traits.js` überschneiden sich mit unseren Schilden. Wer zuerst fertig ist, lädt hoch, der andere führt zusammen. Neues bitte möglichst in
