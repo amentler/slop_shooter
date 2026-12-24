@@ -312,7 +312,7 @@
     return 'stufen';
   }
 
-  /* ---------- Modus: feste Bewaffnung ---------- */
+  /* ---------- Modus: feste Bewaffnung ---------- &etappe=1: jede Etappe einzeln wie im Spiel, mit der Verstärkung nach &fails=6 Niederlagen */
   function fixed() {
     const pilots = list('pilot', '1,2').map(Number), seeds = list('seeds', '1,2').map(Number), miss = list('mis', '0').map(Number), shipId = q.get('ship') || 'vanguard';
     const sets = (q.get('mods') || 'blase').split('|'), attr = +q.get('attr') || 0, wing = +q.get('wing') || 0;
@@ -333,8 +333,10 @@
             SP.ATTRS.forEach(function (a) { s.ships[shipId].attrs[a.id] = attr; });
             (q.get('eq') || '').split(',').filter(Boolean).forEach(function (t) { const p = t.split(':'); const e = {}; e[p[0]] = +p[1] || 1; SP.devFit(shipId, e); });
             set.split(',').forEach(function (t, i) { const p = t.split(':'); s.slots[i] = SP.invAdd(p[0], +p[1] || 1, 1, +p[2] || 0, +p[3] || 0); });
-            const lo = loadoutText(), r = fly(idx, pl);
-            if (r.win) { wins++; tsum += r.t; } else rest.push(r.boss === null ? 'vor Boss t=' + r.t : r.boss);
+            const lo = loadoutText();
+            if (q.get('etappe') === '1') SP.stagesOf(SP.LEVELS[idx]).forEach(function (x, st) { seedRandom(seed * 1000 + pl + idx * 77 + st); s.run.at[SP.LEVELS[idx].id] = { st: st, pz: st, fails: +q.get('fails') || 0, hier: +q.get('fails') || 0 }; const e = fly(idx, pl, true); rest.push('E' + (st + 1) + (e.win ? '+' : '-')); });
+            const r = q.get('etappe') === '1' ? { win: false, dmg: 0, hot: 0, boss: null, t: 0 } : fly(idx, pl);
+            if (r.win) { wins++; tsum += r.t; } else if (q.get('etappe') !== '1') rest.push(r.boss === null ? 'vor Boss t=' + r.t : r.boss);
             dmg += r.dmg; hp = lo.hull + lo.shield; hot += r.hot;
           });
           log('M' + (idx + 1) + ' | ' + set + ' | P' + pl + ' | ' + wins + '/' + seeds.length + ' | ' + (wins ? Math.round(tsum / wins) + ' s' : '–') + ' | ' + Math.round(dmg / seeds.length) + '/' + hp + ' | ' + rest.join(', ') + ' | ' + f1(hot / seeds.length));
@@ -384,7 +386,8 @@
     { id: 'phantom', wk: 4, fit: { gen: 4, boost: 1, tractor: 1 }, attrs: {}, waffen: ['brandhagel:3:10:7', 'schrot:2:0:10', 'laser:2'] },
     { id: 'schildwall', wk: 4, fit: { gen: [1, 4], cooler: 4, boost: 1, shield: 1 }, attrs: { shield: 3, regen: 3 }, waffen: ['brandhagel:3:10:7', 'kanone_blase_drohne:2:3:3', 'streu_laser_drohne:2:3:3'] },
     { id: 'vanguard', wk: 1, fit: { boost: 1, shield: 1 }, attrs: { hull: 2, shield: 2, speed: 1, regen: 1, agile: 0, cool: 2, cd: 0, energy: 1 }, waffen: ['blase:2', 'laser:2'] },   // Startschiff vor dem ersten Kauf
-    { id: 'salamander', wk: 2, fit: { cooler: 2, boost: 2, shield: 2, armor: 2 }, attrs: {}, waffen: ['brandhagel:3:4:3', 'schrot:3:3:3', 'laser:3'] }   // ohne Generatorfassung
+    { id: 'salamander', wk: 2, fit: { cooler: 2, boost: 2, shield: 2, armor: 2 }, attrs: {}, waffen: ['brandhagel:3:4:3', 'schrot:3:3:3', 'laser:3'] },   // ohne Generatorfassung
+    { id: 'schildwall', wk: 1, fit: { cooler: 1, gen: 1 }, attrs: { hull: 0, shield: 0, speed: 0, regen: 0, agile: 0, cool: 0, cd: 0, energy: 0 }, waffen: ['brandhagel:3:10:7', 'schrot:2:0:10', 'laser:2'] }   // frisch gekauft: Waffen des Phantoms, Restgeld in Kühler und Generator
   ];
   function ausstatten(F, l) {   // Spielstand mit Schiff, Geräten, Kühlerstufe l und Waffen des Prüffalls F
     SP.resetSave(); if (!SP.save.ships[F.id]) SP.newShip(F.id); SP.save.ship = F.id; const S = SP.save.ships[F.id];
@@ -423,6 +426,38 @@
       });
     });
     return 'energie';
+  }
+  /* Modus frisch: jedes Schiff so, wie es aus dem Laden kommt – keine Geräte, Attribute &attr=0, alle Plätze mit Waffen der
+     vorigen Mission – in der Mission, vor der man es sich leistet (&mis= überschreibt sie). Wie oft ist der Speicher leer? */
+  function frisch() {
+    const AB = { vanguard: 0, aegis: 6, phantom: 2, corsair: 4 }, seeds = list('seeds', '1,2').map(Number);
+    const zaeh = +(q.get('zaeh') || 5); SP.LEVELS.forEach(function (L) { L.dmgMul /= zaeh; });   // Treffer schwächen, sonst enden die Flüge zu früh zum Messen
+    log('Schiff | Mission | Waffen | Bilanz Ertrag : Höchstverbrauch | leer nach | Siege Etappen | leer % der Zeit | unter 30 % | überhitzt %');
+    list('ship', Object.keys(SP.SHIPS).join()).forEach(function (id) {
+      const d = SP.SHIPS[id], m = q.get('mis') ? +q.get('mis') : SP.has(AB, id) ? AB[id] : d.unlock ? 3 : 1, lvl = Math.max(1, SP.dropMaxLvl(Math.max(1, m)));
+      const ws = (q.get('waffen') || (m < 2 ? 'kanone,streu,laser' : 'gewehr_lader,hitze,schrot,puls,feuersturm')).split(','), A = { n: 0, w: 0, t: 0, leer: 0, tief: 0, hot: 0 }; let B = null, txt = '';
+      seeds.forEach(function (seed) { SP.stagesOf(SP.LEVELS[m]).forEach(function (x, st) {
+        SP.resetSave(); const s = SP.save; for (let i = 0; i < m; i++) s.completed[SP.LEVELS[i].id] = true; if (!s.ships[id]) SP.newShip(id); s.ship = id;
+        SP.ATTRS.forEach(function (a) { s.ships[id].attrs[a.id] = Math.min(SP.attrMax(id, a.id), +(q.get('attr') || 0)) * SP.ATTR_PTS; });
+        s.inv = {}; s.slots = s.slots.map(function () { return null; });
+        const da = []; for (let i = 0, j = 0; i < d.slots; i++) { let k = null; for (let v = 0; v < ws.length && !k; v++) { const y = SP.key(ws[(j + v) % ws.length], lvl); if (!SP.mountWhy(id, i, y)) { k = y; j += v + 1; } } if (k) { s.slots[i] = SP.invAdd(SP.parseKey(k).id, lvl, 1); da.push(k); } }
+        txt = da.join(' '); const st0 = SP.shipStats(id); B = SP.energieBilanz(st0, SP.loadout(SP.activeSlots(), st0, null, SP.wcoolOf(id), id));
+        seedRandom(seed * 1000 + st); s.run.at[SP.LEVELS[m].id] = { st: st, pz: st, fails: 0, hier: 0 }; const r = fly(m, +(q.get('pilot') || 4), true);
+        A.n++; if (r.win) A.w++; A.t += r.t; A.leer += r.leer; A.tief += r.eTief; A.hot += r.hot;
+      }); });
+      log(id + ' | M' + (m + 1) + ' | ' + txt + ' | ' + f1(B.ertrag) + ' : ' + f1(B.hoechst) + ' | ' + (B.leerNach === Infinity ? 'reicht' : f1(B.leerNach) + ' s') + ' | ' + A.w + '/' + A.n + ' | ' + f1(100 * A.leer / A.t) + ' | ' + f1(100 * A.tief / A.t) + ' | ' + f1(100 * A.hot / A.t));
+    });
+    return 'frisch';
+  }
+  /* Modus beute: mittlerer Verkaufserlös der Bossbeute je Sieg bei Wiederholungen, gegen die Prämie der Mission */
+  function beute() {
+    log('Mission | Prämie | Signaturwaffe | übrige | zusammen | % der Prämie | Einzelwerte in höchster Stufe');
+    SP.LEVELS.forEach(function (L, i) {
+      seedRandom(i + 1); SP.resetSave(); SP.save.bossw = {}; SP.save.bossw[L.boss] = 2; let sig = 0, rest = 0; const N = 4000, w = function (x) { return x ? SP.sellValue(x.id + ':' + x.lvl) : 0; };
+      for (let k = 0; k < N; k++) { const r = SP.signaturBeute(L.boss, i + 1), ks = r.rest.slice(); if (r.sig) sig += w(r.sig); for (let n = r.sig ? 1 : 0; n < 2 && ks.length; n++) rest += w(SP.gegnerDrop(ks.splice(Math.floor(SP.rng() * ks.length), 1)[0], i + 1)); }
+      log('M' + (i + 1) + ' | ' + L.reward + ' | ' + Math.round(sig / N) + ' | ' + Math.round(rest / N) + ' | ' + Math.round((sig + rest) / N) + ' | ' + Math.round(100 * (sig + rest) / N / L.reward) + ' | ' + SP.ARMS.boss[L.boss].map(function (k) { const p = SP.parseKey(k), l = Math.min(p.lvl, SP.dropMaxLvl(i + 1)); return p.id + ':' + l + ' ' + SP.sellValue(p.id + ':' + l); }).join(', '));
+    });
+    return 'beute';
   }
   function heatTab() {
     const lvl = +(q.get('stufe') || 3), attr = +(q.get('attr') || 4), wk = +(q.get('wk') || 0), M = SP.MODULES, base = Object.keys(M).filter(function (id) { return M[id].from && M[id].from.length < 4 && !M[id].gen; });
@@ -552,7 +587,7 @@
     let title;
     try {
       const m = q.get('m') || 'tables';
-      title = m === 'energie' ? energieTab() : m === 'flug' ? fallFlug() : m === 'hitze' ? heatTab() : m === 'stufen' ? stages() : m === 'schiffe' ? ships() : m === 'camp' ? campaign() : m === 'fix' ? fixed() : m === 'suggest' ? suggest() : tables();
+      title = m === 'frisch' ? frisch() : m === 'beute' ? beute() : m === 'energie' ? energieTab() : m === 'flug' ? fallFlug() : m === 'hitze' ? heatTab() : m === 'stufen' ? stages() : m === 'schiffe' ? ships() : m === 'camp' ? campaign() : m === 'fix' ? fixed() : m === 'suggest' ? suggest() : tables();
     } catch (e) { log('FEHLER ' + e.message + ' ' + (e.stack || '')); title = 'FEHLER ' + e.message; }
     document.getElementById('out').textContent = out.join('\n');
     document.title = 'BAL ' + title;
