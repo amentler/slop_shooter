@@ -187,6 +187,7 @@
      Daten. Die Zahl der Prüfungen wird mitgezählt. */
   function selftest() {
     let s = SP.save, count = 0;
+    const LOHN = SP.FIND_LOHN; SP.FIND_LOHN = 0;   // Entdeckerlohn aus, damit die Preisprüfungen glatt rechnen; geprüft wird er in js/tests/etappen.js
     const fails = [];
     const ok = function (name, cond) { count++; if (!cond) fails.push(name); };
     const n = function (k) { return SP.invCount(k); };
@@ -730,7 +731,7 @@
     ok('G Obergrenze gilt für Drops und Käufe; mehr Punkte aus alten Spielständen bleiben und wirken', g1 && g2);
     const small = function (n) { const D = range(1); for (let i = 0; i < n; i++) { D.S.smallT = 0; G.sys.kill(D.spawnEnemy('drone', 200, 200)); } const r = { a: D.S.pickups.filter(function (u) { return SP.PICKUPS[u.type].attr; }), w: D.S.pickups.filter(function (u) { return SP.PICKUPS[u.type].item; }).length, c: D.S.coins.length }; G.stop(); return r; };
     SP.ATTRS.forEach(function (a) { va[a.id] = cap5; }); va.hull = 0;
-    const g3 = small(20), g4 = g3.a.length === SP.attrMax('vanguard') && g3.a.every(function (u) { return u.type === 'hull'; });
+    const g3 = small(20), g4 = g3.a.length === Math.ceil(cap5 / SP.DROP_PTS) && g3.a.every(function (u) { return u.type === 'hull'; });
     va.hull = cap5; const g5 = small(20);
     ok('G volle Attribute fallen nicht mehr, was schon im Bild liegt, zählt mit; ist alles voll, fallen Münzen oder Waffen-Upgrades', g4 && g5.a.length === 0 && g5.w + g5.c > 20);
     va.hull = 0; const HD = range(0), h0 = HD.S.p.hull; G.sys.applyPickup('hull');
@@ -1021,10 +1022,10 @@
     ok('W Zerlegen verrät die Zutaten: Rezept wird bekannt', !W_bd.known && W_bd.unfuse.length === 2 && W_bd.split === null && SP.breakdown('zielstrahl:3').split === 'zielstrahl:2' && r.ok && r.fresh && SP.knows('zielstrahl') && n('zielstrahl:1') === 0);
     s.recipes = {};
     ok('W Besitz = bekannt (gefundene Waffe)', act.collectWeapon('berststrahl', 1).ok && SP.knows('berststrahl') && !SP.knows('zielstrahl') && act.learn('zielstrahl').ok && act.learn('zielstrahl').why === 'known' && act.learn('strahl').why === 'none');
-    const oldOk = SP.importSave(JSON.stringify({ v: 3, eco: 1, credits: 5, inv: { 'zielstrahl:2': 1, 'strahl:1': 1, 'gewehr_streu_strahl:1': 1 }, slots: ['gewehr_streu_strahl:1'], recipes: { berststrahl: 1, nix: 1, pistole: 1, constructor: 1 }, offer: ['zielstrahl', 'flak', 'flak', 'nix', 7] }));
+    const oldOk = SP.importSave(JSON.stringify({ v: 3, eco: 1, credits: 5, inv: { 'zielstrahl:2': 1, 'strahl:1': 1, 'gewehr_streu_strahl:1': 1 }, slots: ['gewehr_streu_strahl:1'], recipes: { berststrahl: 1, nix: 1, pistole: 1, constructor: 1 }, offer: ['zielstrahl', 'gewehr_welle', 'gewehr_welle', 'flak', 'nix', 7] }));   // flak trägt ein Gegner: kein Angebot
     s = SP.save;
-    ok('W alter Stand kennt die Rezepte seiner Waffen; recipes und offer werden geprüft übernommen', oldOk && SP.knows('zielstrahl') && SP.knows('gewehr_streu_strahl') && SP.knows('berststrahl') && SP.knownRecipes().length === 5 && s.offer.join() === 'flak' && s.dev === false && s.v === 4 &&
-      SP.importSave(SP.exportSave()) && SP.knownRecipes().length === 5 && SP.save.offer.join() === 'flak');
+    ok('W alter Stand kennt die Rezepte seiner Waffen; recipes und offer werden geprüft übernommen', oldOk && SP.knows('zielstrahl') && SP.knows('gewehr_streu_strahl') && SP.knows('berststrahl') && SP.knownRecipes().length === 5 && s.offer.join() === 'gewehr_welle' && s.dev === false && s.v === 4 &&
+      SP.importSave(SP.exportSave()) && SP.knownRecipes().length === 5 && SP.save.offer.join() === 'gewehr_welle');
     SP.resetSave(); s = SP.save; s.credits = 4000;
     const W_pair = function (id) { return MD[id].from.length === 2; }, W_open0 = function (id) { return MD[id].from ? SP.fusionRoutes(id).some(function (r) { return r.every(W_open0); }) : MD[id].unlock === 0; };
     const of1 = SP.offer(), W_uniq = function (a) { return a.every(function (x, i) { return a.indexOf(x) === i; }); };
@@ -1032,11 +1033,11 @@
       of1.every(W_open0) && of1.filter(W_pair).length >= 5 && s.offer.join() === of1.join() && SP.offer().join() === of1.join());
     r = act.buyRecipe(of1[0]);
     const of2 = SP.offer(), W_other = SP.recipeList().filter(function (id) { return !SP.knows(id) && of2.indexOf(id) < 0; })[0];
-    ok('W Rezeptkauf: Festpreis 1 500, sofort bekannt, Angebot rückt nach', r.ok && r.cost === 1500 && SP.RECIPE_PRICE === 1500 && s.credits === 2500 && SP.knows(of1[0]) && of2.length === 10 && W_uniq(of2) && of2.indexOf(of1[0]) < 0 &&
+    ok('W Rezeptkauf: Festpreis 400, sofort bekannt, Angebot rückt nach', r.ok && r.cost === 400 && SP.RECIPE_PRICE === 400 && s.credits === 3600 && SP.knows(of1[0]) && of2.length === 10 && W_uniq(of2) && of2.indexOf(of1[0]) < 0 &&
       of1.slice(1).every(function (id) { return of2.indexOf(id) >= 0; }));
-    s.credits = 1499; was = snap();
+    s.credits = 399; was = snap();
     ok('W Rezeptkauf scheitert ohne Credits, für Bekanntes und für nicht Angebotenes', act.buyRecipe(of2[0]).why === 'credits' && snap() === was && act.buyRecipe(of1[0]).why === 'known' && act.buyRecipe(W_other).why === 'nooffer' && act.buyRecipe('strahl').why === 'none' && snap() === was);
-s.recipes = {}; s.offer = []; SP.recipeList().slice(7).forEach(function (id) { SP.learn(id); });
+s.recipes = {}; s.offer = []; SP.recipeList().filter(function (id) { return !SP.nurBeute(id); }).slice(7).forEach(function (id) { SP.learn(id); });
     const W_few = SP.offer().length; SP.recipeList().forEach(function (id) { SP.learn(id); });
     ok('W mit 7 unbekannten zeigt das Angebot 7, mit keinem keines', W_few === 7 && SP.offer().length === 0);
     s.recipes = {}; s.inv = { 'kanone:1': 1, 'gewehr:1': 1, 'streu:1': 1, 'blase:1': 1, 'welle:2': 1 };
@@ -1156,7 +1157,7 @@ s.recipes = {}; s.offer = []; SP.recipeList().slice(7).forEach(function (id) { S
     s.credits = 5000; s.recipes = {}; s.offer = []; SP.ui.wsTab('regal');
     const W_sh = all$('.recs [data-act="pickOffer"]'), W_first = W_sh ? document.querySelector('[data-act="buyRecipe"]').dataset.arg : '';
     tap('[data-act="buyRecipe"][data-arg="' + W_first + '"]');
-    const W_sh2 = SP.knows(W_first) && s.credits === 3500 && SP.offer().length === 10 && bench.state().shop === 'rezepte' && all$('.tile.da.sel') === 1;
+    const W_sh2 = SP.knows(W_first) && s.credits === 4600 && SP.offer().length === 10 && bench.state().shop === 'rezepte' && all$('.tile.da.sel') === 1;
     clear({ 'laser:1': 2 }); s.slots[0] = 'laser:1'; s.credits = 0; SP.ui.wsTab('verkauf');
     tap('[data-act="sellTile"][data-arg="w|laser:1"]'); const W_z1 = n('laser:1') === 2 && all$('.korb.voll') === 1; tap('[data-act="sellGo"]');
     ok('W Händler: Regal mit 10 Rezepten, Kauf rückt nach; Verkaufen über den Korb', W_sh === 10 && W_sh2 && W_z1 && n('laser:1') === 1 && s.credits === SP.sellValue('laser:1') && all$('.korb.voll') === 0);
@@ -1165,7 +1166,7 @@ s.recipes = {}; s.offer = []; SP.recipeList().slice(7).forEach(function (id) { S
     SP.resetSave();
     ok('E neuer Spielstand: Startkapital 3 000, ohne Umrechnung', SP.save.credits === 3000 && SP.START_CREDITS === 3000 && SP.save.eco === SP.ECO.v && (SP.resetSave(), SP.save.credits === 3000));
     s = SP.save;
-    (SP.selftests || []).forEach(function (t) { t({ ok: ok, near: near, tap: tap }); });   // Prüfungen aus js/tests/*
+    (SP.selftests || []).forEach(function (t) { t({ ok: ok, near: near, tap: tap, lohn: LOHN }); });   // Prüfungen aus js/tests/*
 
     SP.fx.deaths.check(ok);
     return fails.length ? 'FEHLER (' + fails.length + ' von ' + count + '): ' + fails.join(' | ') : 'OK (' + count + ' Prüfungen)';

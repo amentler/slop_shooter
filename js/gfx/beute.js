@@ -53,9 +53,17 @@
     });
     return key;
   }
+  /* Signaturwaffe eines Bosses: langsam drehender Strahlenkranz in ihrer Farbe */
+  function strahlen(c, u, col, k) {
+    art.glow(c, u.x, u.y, 58 * k, col, 0.55);
+    c.strokeStyle = col; c.lineWidth = 2; c.globalAlpha = 0.75; c.beginPath();
+    for (let i = 0; i < 8; i++) { const a = u.t * 0.9 + i * Math.PI / 4, r = (i % 2 ? 34 : 46) * k; c.moveTo(u.x + Math.cos(a) * 21 * k, u.y + Math.sin(a) * 21 * k); c.lineTo(u.x + Math.cos(a) * r, u.y + Math.sin(a) * r); }
+    c.stroke(); c.globalAlpha = 1;
+  }
   /* u = Eintrag in S.pickups, k = Größenfaktor; das Zeichen darauf setzt render.js. */
   gfx.drawPickup = function (c, u, k) {
     const wd = u.type === 'weapon', d = wd ? SP.MODULES[u.w.id] : SP.PICKUPS[u.type], z = k * (1 + 0.04 * Math.sin(u.t * 2.6));
+    if (u.sig) strahlen(c, u, d.color, k);
     art.glow(c, u.x, u.y, 23 * k, GOLD, 0.2 + 0.06 * Math.sin(u.t * 2.6)); c.globalCompositeOperation = 'source-over';
     art.put(c, frame(wd, d.color), u.x, u.y, wd ? 0 : Math.sin(u.t * 1.3) * 0.2, z, z, 0);
   };

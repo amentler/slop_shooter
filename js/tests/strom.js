@@ -35,6 +35,7 @@
     const st = bilanz().leerNach === Infinity && !marke(); tap('.dock-stats'); const re = /Strom reicht/.test(q('#ws-detail').textContent);
     ok('E Startschiff ohne Marke, das Blatt sagt, dass der Strom reicht', st && re);
     /* Geräte: jede Kombination aus Angebot und leerer Fassung zeigt die Marke genau dann, wenn die Rechnung es sagt */
+    s = setz('vanguard', { boost: 1 }, 0, { hull: 0, shield: 0, speed: 0, regen: 0, agile: 0, cool: 0, cd: 0, energy: 0 }, ['blase:1', 'blase:1']);   // ein Gerät fehlt noch bis zum Mangel
     let treffer = 0, falsch = 0;
     UI.wsTab('geraete');
     [].forEach.call(document.querySelectorAll('.dock-bay .gsock:not(.full)'), function (e) {

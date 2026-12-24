@@ -101,9 +101,10 @@
     b.hp = b.maxhp * 0.6; lauf(D, 3, function (s) { s.p.inv = 1; }); const bild = b.bild, hp = b.hp; if (bild) sys.damage(bild, 100, false); D.update(1 / 60);
     const halb = Math.abs(hp - b.hp - 100 * SP.BOSSES.narziss.bild) < 1e-6 && bild && !bild.dead, seite = bild && Math.abs(bild.x + b.x - W) < 1 && Math.abs(bild.x - b.x) > 150;
     b.hp = b.maxhp * 0.2; lauf(D, 2, function (s) { s.p.inv = 1; });
-    ok('U Narziss: erst zwei Spiegelplatten, dann ein Ebenbild gegenüber, dessen Treffer zur Hälfte zählen, zuletzt beide zerbrochen', plat === 2 && halb && seite && !b.bild && !S.ter.length);
+    ok('U Narziss: erst zwei Spiegelplatten, dann ein Ebenbild gegenüber, dessen Treffer zur Hälfte zählen, zuletzt beide zerbrochen', plat === 2 && halb && seite && !b.bild && !S.ter.some(function (q) { return q.kind === 'spiegel'; }));
     const beute = function (id) { const D = leer(id === 'narziss' ? M7 : M8), S = D.S, b = boss(D, id); lauf(D, 1); sys.kill(b); return S.pickups.filter(function (u) { return u.type === 'weapon'; }).map(function (u) { return u.w.id; }).sort().join(); };
-    ok('U Narziss und Janus lassen genau ihre Waffen fallen', beute('narziss') === 'photonenfaecher,prisma' && beute('janus') === 'frosthagel,supernova');
+    const eigen = function (id) { const ks = SP.ARMS.boss[id].map(function (k) { return k.split(':')[0]; }), b = beute(id).split(','); return b.length === 2 && b.indexOf(ks[0]) >= 0 && b.every(function (x) { return ks.indexOf(x) >= 0; }); };
+    ok('U Narziss und Janus lassen beim ersten Sieg ihre Signaturwaffe und eine weitere fallen', eigen('narziss') && eigen('janus'));
 
     /* Janus */
     D = leer(M8); S = D.S; b = boss(D, 'janus'); const seiten = {}; lauf(D, 13, function (s) { s.p.inv = 1; if (Math.abs(b.dreh) === 1) seiten[b.dreh] = 1; });

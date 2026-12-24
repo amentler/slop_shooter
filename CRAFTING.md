@@ -575,7 +575,7 @@ in den Reaktionen (Kurzschluss, Blindgänger, Zerspringen), nicht im Faktor.
 | „?"-Vorschau | Gültig, aber unbekannt: Umriss des Trägers in Ergebnisfarbe (`WAFFEN.md` 4.2). Man sieht *dass* und *welche Art*, nicht *was*. |
 | Eigenschaften | Jede Zutat zeigt ihre Symbole mit Punkten. Wer weiß, was hineingeht, ahnt, was herauskommt. |
 | Kein Risiko | Probieren kostet und verbraucht nichts, Herauslösen gibt alles zurück; Unmögliches verbraucht nichts. |
-| Lohn | Erstes Herstellen: Einblendung mit den neuen Eigenschaften und Credits (`WIRTSCHAFT.md` 2.3: 500, Meisterrezept 1500). |
+| Lohn | Erstes Herstellen: Einblendung mit den neuen Eigenschaften und Credits (`WIRTSCHAFT.md` 2.3: 100). |
 
 Tipps gibt es vorerst keine: Unmögliches meldet nur „Kombination nicht möglich". Mustertafel und Spuren im Rezeptbuch entfallen.
 

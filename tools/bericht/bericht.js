@@ -70,7 +70,7 @@
       zeile('  ' + (w.co ? 'Kanzel' : w.art) + ': ' + waffe(w.key) + '  Schaden/s ' + z(w.dps) + '  Hitze/s ' + z(w.heat, 1) + '  Energie/s ' + z(w.draw, 1) + (w.cut ? '  (Waffenkühler −' + z(w.cut * 100) + ' % Hitze)' : ''));
     });
     zeile('Hülle ' + z(st.hull) + '  Schild ' + z(st.shield) + ' (+' + z(st.regen, 1) + '/s nach ' + z(st.sDelay, 1) + ' s)  Tempo ' + z(st.speed) + (st.repair ? '  Reparatur ' + z(st.repair, 1) + '/s' : ''));
-    zeile('Energie:  Ertrag ' + z(st.energyGen, 1) + '/s gegen Höchstverbrauch ' + z(r.energie.hoechst, 1) + '/s (' + [['Antrieb', 'antrieb'], ['Schild beim Laden', 'schild'], ['Kühlung samt Waffenkühlern', 'kuehlung'], ['Magnet', 'magnet'], ['Reparatur', 'reparatur'], ['Co-Pilot', 'copilot'], ['Waffen', 'waffen']].filter(function (x) { return r.energie.teile[x[1]] > 0; }).map(function (x) { return x[0] + ' ' + z(r.energie.teile[x[1]], 1); }).join(', ') + ')');
+    zeile('Energie:  Ertrag ' + z(st.energyGen, 1) + '/s gegen Höchstverbrauch ' + z(r.energie.hoechst, 1) + '/s (' + SP.STROM.filter(function (k) { return r.energie.teile[k] > 0; }).map(function (k) { return TEILE[k] + ' ' + z(r.energie.teile[k], 1); }).join(', ') + ')');
     zeile('          Speicher ' + z(st.energyCap) + ' leer bei Dauerfeuer und vollem Schub: ' + dauer(r.leer) + ', wenn dazu der Schild lädt: ' + dauer(r.leerSchild));
     saetze(id, keys);
   }
@@ -125,12 +125,15 @@
       letzte.aus = aus;
       zeile('   ' + satz(+v.treffer || 0, 'Treffer', 'Treffer') + ', Hülle −' + z(v.huelle) + ', Schild −' + z(v.schild) + (L(v.wer).length ? '; durch ' + v.wer.map(function (w) { return w[0] + ' ' + z(w[2]) + ' (' + w[1] + '×' + (L(v.max)[0] ? ', ' + pct(w[2], v.max[0]) + ' der Hülle' : '') + ')'; }).join(', ') : ''));
       if (L(v.minuten).length) zeile('   Verlust je Flugminute: ' + v.minuten.map(function (n) { return z(n); }).join(' | '));
-      zeile('   überhitzt ' + z(L(v.heiss)[0]) + ' s (' + (L(v.heiss)[1] || 0) + '×), Energie unter 30 %: ' + z(L(v.energie)[0]) + ' s, leer: ' + z(L(v.energie)[1]) + ' s' + (L(v.energie).length > 2 ? ', tiefster Stand ' + v.energie[2] + ' %' : '') + (v.pruefstand ? '' : ', Geld ' + geld(L(v.geld)[0]) + ' > ' + geld(L(v.geld)[1])));
+      zeile('   überhitzt ' + z(L(v.heiss)[0]) + ' s (' + pct(L(v.heiss)[0], v.t) + ' der Zeit, ' + (L(v.heiss)[1] || 0) + '×), Energie unter 30 %: ' + z(L(v.energie)[0]) + ' s, leer: ' + z(L(v.energie)[1]) + ' s (' + pct(L(v.energie)[1], v.t) + ')' + (L(v.energie).length > 2 ? ', tiefster Stand ' + v.energie[2] + ' %' : '') + (v.pruefstand ? '' : ', Geld ' + geld(L(v.geld)[0]) + ' > ' + geld(L(v.geld)[1])));
+      if (L(v.strom).length) zeile('   Strom: Ertrag ' + z(v.strom[0], 1) + '/s, Höchstverbrauch ' + z(v.strom.slice(1).reduce(function (n, x) { return n + (+x || 0); }, 0), 1) + '/s (' + SP.STROM.map(function (k, j) { return v.strom[j + 1] > 0 ? TEILE[k] + ' ' + z(v.strom[j + 1], 1) : null; }).filter(Boolean).join(', ') + ')');
       if (L(v.tun).length) zeile('   in Bewegung ' + v.tun[0] + ' % der Zeit, Dauerfeuer ' + v.tun[1] + ' %, Fähigkeit ' + (v.skill || 0) + '×' + (v.wdh ? ', Wiederholung einer geschafften Mission (Ertrag ' + geld(L(v.geld)[1] - L(v.geld)[0]) + ')' : ''));
       if (L(v.kauf).length) zeile('   davor gekauft für ' + geld(v.kauf[0]) + ': ' + v.kauf[1]);
       if (L(v.bild).length) zeile('   Bilder/s ' + v.bild[0] + ', schlechteste Sekunde ' + v.bild[1] + ', Bild ' + v.bild[2] + ' × ' + v.bild[3]);
     });
   }
+
+  const TEILE = { antrieb: 'Antrieb', schild: 'Schild beim Laden', kuehlung: 'Kühlung samt Waffenkühlern', magnet: 'Magnet', reparatur: 'Reparatur', copilot: 'Co-Pilot', waffen: 'Waffen' };
 
   function haupt() {
     const bytes = Uint8Array.from(atob(window.STAND), function (c) { return c.charCodeAt(0); });

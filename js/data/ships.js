@@ -20,7 +20,7 @@
   SP.SHIPS = {
     vanguard: {
       name: 'Vanguard', role: 'Kleiner, wendiger Jäger', price: 0, color: '#4dd8ff', slots: 2, xBoost: 1, xShield: 1, xGen: 0, xArmor: 0, xCopilot: 0, xCooler: 0, xRepair: 0, xTractor: 0,
-      attrMax: 5, hull: 70, shield: 50, speed: 320, agile: 1.3, regen: 9, cool: 14, dmg: 1, rate: 1, crit: 0.05, gen: 1.25,
+      attrMax: 5, hull: 70, shield: 50, speed: 320, agile: 1.3, regen: 9, cool: 14, dmg: 1, rate: 1, crit: 0.05, gen: 2, speicher: 1.5,
       mounts: [{ x: -9, y: -1, dir: 0, art: 'fluegel', haupt: true }, { x: 9, y: -1, dir: 0, art: 'fluegel' }],
       co: { x: 0, y: -4 },
       skill: null   // keine Fähigkeit mehr: die Nova-Salve ist jetzt die Superwaffe aus Kanone und Streulauf

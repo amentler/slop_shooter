@@ -44,7 +44,7 @@
     s = wipe(); ids.concat(['corsair']).forEach(function (id) { SP.newShip(id); });
     const st = function (id) { return SP.shipStats(id); };
     ok('S Besonderheiten: Elster sammelt weiter, Tandem-Co-Pilot trifft doppelt, Dynamo, Vanguard und Salamander erzeugen mehr Strom, die anderen unverändert', near(st('sammler').reach, SP.PICKUP_REACH * 1.6) && near(st('tandem').coDmg, 2) && near(st('dynamo').energyGen, SP.ENERGY.gen * 1.6) &&
-      near(st('vanguard').reach, SP.PICKUP_REACH) && near(st('corsair').coDmg, 1) && near(st('vanguard').energyGen, SP.ENERGY.gen * 1.25) && near(st('salamander').energyGen, SP.ENERGY.gen * 3) && near(st('corsair').energyGen, SP.ENERGY.gen));
+      near(st('vanguard').reach, SP.PICKUP_REACH) && near(st('corsair').coDmg, 1) && near(st('vanguard').energyGen, SP.ENERGY.gen * 2) && near(st('salamander').energyGen, SP.ENERGY.gen * 3.2) && near(st('corsair').energyGen, SP.ENERGY.gen));
     const L = function (id, keys) { return SP.loadout(keys, st(id), null, null, id); };
     const turm = L('igel', ['laser:1', 'kanone:1']).filter(function (w) { return w.art === 'turm'; })[0], seite = L('schildwall', ['blase:1', 'blase:1', 'blase:1']);
     ok('S Drehturm des Igels zielt selbst; Bollwerk feuert zu beiden Seiten, Tandem nach hinten', !!turm && turm.aim === true && !turm.co && near(turm.mf, 0.8) && !L('igel', ['laser:1'])[0].aim && seite.map(function (w) { return w.dir; }).join() === '-90,0,90' && L('tandem', ['blase:1', 'blase:1'])[1].dir === 180);

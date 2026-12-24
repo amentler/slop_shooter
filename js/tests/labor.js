@@ -68,7 +68,7 @@
     ok('L Bauen und Verkaufen bringt bei keiner Fusion Gewinn (' + zahl + ' Angebote' + (gewinn ? ', ' + gewinn : '') + ')', !gewinn && zahl > 100);
 
     /* Alles bekannt: Filter, Suche, Nachladen beim Rollen */
-    const alles = Object.keys(M); s = set({ 'blase:1': 1 }, ['blase:1'], alles); const erst = all('.b-grid .tile');
+    const alles = Object.keys(M).filter(function (id) { return !M[id].einzel; }); s = set({ 'blase:1': 1 }, ['blase:1'], alles); const erst = all('.b-grid .tile');
     const suche = function (x) { const f = q('#b-such'); f.value = x; f.dispatchEvent(new Event('input', { bubbles: true })); return all('.b-grid .tile'); };
     const z = q('.b-scroll.zutaten'); z.style.cssText = 'flex:none;height:200px'; z.scrollTop = 1e6; z.dispatchEvent(new Event('scroll')); const dann = all('.b-grid .tile');
     ok('L Mehrere Hundert Zutaten: zuerst ein Teil, beim Rollen mehr', SP.parts().length === alles.length && erst < alles.length && dann > erst);

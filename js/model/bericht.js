@@ -8,6 +8,7 @@
      geraete ["id:stufe"] · treffer · huelle, schild verloren · wer [[Name, Treffer, Schaden]] die drei größten · durch letzter Treffer
      pruefstand 1 = Flug aus dem Prüfstand (js/model/pruefstand.js), direkt 1 = ohne Wellen gleich zum Boss; höchstens 10 davon, ohne geld
      minuten Verlust je Flugminute · heiss [Sekunden, Anzahl] · energie [Sekunden unter 30 %, Sekunden leer, tiefster Stand in %] · geld [vorher, nachher]
+     strom [Ertrag, dann Höchstverbrauch je Komponente in der Reihenfolge von SP.STROM] je Sekunde beim Start (SP.energieBilanz)
      max [Hülle, Schild des Schiffs] · tun [% der Zeit in Bewegung, % Dauerfeuer: Anteil eingeschalteter Waffen, überhitzt = 0] · skill Einsätze der Fähigkeit
      wdh 1 = Mission war schon geschafft · kauf [Summe, Namen] seit dem letzten Flug · bild [Bilder/s im Mittel, schlechteste Sekunde, Breite, Höhe]
      Wird der Text zu lang, fallen zuerst kauf und bild älterer Versuche weg, dann ganze Versuche. */
