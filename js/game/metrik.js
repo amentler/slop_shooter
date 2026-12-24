@@ -14,6 +14,7 @@
      be s in Bewegung · fe s Dauerfeuer (Anteil der eingeschalteten Waffen) · ort s je Neuntel des Felds, zeilenweise von oben links
      ge, di {Name: [zerstört, entkommen, vergangen, gerammt oder mit dem Boss aufgelöst, am Ende übrig, Geld der Entkommenen]} für Gegner und für Hindernisse, Minen, Randgeschütze
      gl Geld eingesammelt · mv [verpasste Münzen, Wert] · uv {verpasstes Fundstück: Anzahl} · ph [s je Phase des Bosses]
+     wi [betäubt: wie oft, s; Waffe ausgefallen: wie oft, s] durch Treffer (impact.js), in älteren Berichten nicht enthalten
    Am Flug, nur im Schleichflug: ko {Koloss: [erschienen, geweckt, getötet]}. Hier nur abgelesen an e.def.koloss, e.def.name, e.wach und e.gast
      (zieht nur im Schlussbild mit und zählt nicht); js/game/schleichflug.js braucht dafür nichts zu melden. */
 (function () {
@@ -25,7 +26,7 @@
 
   const teil = function (n, art, S) {
     return { n: n, art: art, t: 0, tr: 0, hu: 0, sc: 0, mx: [0, ''], gr: 0, wer: {}, nah: 0, str: 0, so: 0, ti: [100, 0, 100, 0, 100, 0], u: [0, 0], he: 0, la: 0, dm: 0, ds: 0, ue: 0, ab: 0, wa: {}, zi: 0,
-      hz: [0, 0, 0, 0], en: [0, 100, 0, 0], sk: 0, we: 0, ra: [0, 0], be: 0, fe: 0, ort: [0, 0, 0, 0, 0, 0, 0, 0, 0], ge: {}, di: {}, gl: 0, mv: [0, 0], uv: {}, ph: [], g0: S.credits };
+      hz: [0, 0, 0, 0], en: [0, 100, 0, 0], sk: 0, we: 0, ra: [0, 0], be: 0, fe: 0, ort: [0, 0, 0, 0, 0, 0, 0, 0, 0], ge: {}, di: {}, gl: 0, mv: [0, 0], uv: {}, ph: [], wi: [0, 0, 0, 0], g0: S.credits };
   };
   const zeile = function (o, k, n) { return o[k] || (o[k] = new Array(n).fill(0)); };
   const messe = function () { const b = G.S && G.S.ber; return b && b.m; };
@@ -77,6 +78,9 @@
     if (S.p.hull - huelle <= 0) { a.ti[0] = a.ti[4] = 0; a.ti[1] = a.ti[5] = S.t; }
   };
   sys.mStreif = function (b, kern) { const M = messe(); if (!M) return; M.a[kern ? 'so' : 'str']++; if (b.mN === 1) { M.a.nah--; b.mN = 2; } };
+
+  /* Wirkung eines Treffers (impact.js): Sekunden betäubt, Sekunden Waffenausfall */
+  sys.mWirkung = function (stun, aus) { const M = messe(); if (!M) return; const w = M.a.wi; if (stun) { w[0]++; w[1] += stun; } if (aus) { w[2]++; w[3] += aus; } };
 
   /* ---------- Schaden an Gegnern ---------- */
   const wer = function (e) {

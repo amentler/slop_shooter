@@ -3,11 +3,12 @@
    Bosse schleudern das Schiff (bodyHit); alles andere stößt gestuft: leichter Ruck, schwerer Stoß.
    Schnittstelle: Geschosse, Strahlen und Gegner tragen hit: { push, stun, root } (push = Stärke, 1 = kräftig = SP.IMPACT.push
    Einheiten Weg; stun, root in Sekunden); sys.hurt(schaden, quelle) ruft hier impact auf. Nach dem Ende einer Wirkung greift immune Sekunden lang keine weitere.
-   Kein Zufall und keine Rückwirkung der Anzeige auf die Simulation: Zeitraffer bleiben wiederholbar. */
+   Dazu wirkt jeder Angriff nach seiner Schwere (SP.IMPACT.treffer), auch wenn ihn der Schild ganz schluckt, und legt manchmal eine Waffe lahm (SP.IMPACT.ausfall).
+   Zufall (SP.rng) nur für den Waffenausfall, abhängig allein vom Zustand des Flugs; keine Rückwirkung der Anzeige auf die Simulation: Zeitraffer bleiben wiederholbar. */
 (function () {
   'use strict';
   const SP = window.SP, G = SP.game, sys = G.sys, FX = SP.fx, V = SP.gfx.view, W = V.W, I = SP.IMPACT, TAU = Math.PI * 2;
-  const COL = { stun: '#9fe8ff', root: '#d8f0ff' };
+  const COL = { stun: '#9fe8ff', root: '#d8f0ff', aus: '#ffd23d' };
 
   /* Reduzierte Effekte: „Leuchten" aus oder im System „Bewegung reduzieren" – dann kein Flackern, keine Drehung.
      Wackeln und Vibration haben eigene Schalter (SP.save.shake, SP.save.vibe). */
@@ -40,34 +41,70 @@
   /* Stößt das Schiff den Weg way in Richtung (ux, uy); tau = Abklingzeit. */
   function shove(ux, uy, way, tau) { const p = G.S.p; p.kvx = ux * way / tau; p.kvy = uy * way / tau; p.kt = tau; p.fling = false; }
 
-  /* Wendet die Wirkung der Quelle src auf das Schiff an; dx, dy = Trefferrichtung (freiwillig). Liefert true, wenn sie griff.
+  /* ---------- Schwere eines Treffers ---------- */
+  const zwischen = function (l, k) { return l[0] + (l[1] - l[0]) * k; }, mild = function () { const m = I.treffer.mild; return m[Math.max(0, Math.min(m.length, G.S.stufe) - 1)]; };
+  /* Nur Angriffe zählen; Wände, Glut und anderes Umfeld bringen ihre Wirkung selbst mit (hit) oder haben keine. */
+  function angriff(src) { return !!(src.def || src.style || src.vx !== undefined || src.arc !== undefined); }
+  /* Weg und Betäubung nach der Schwere s (Anteil an Hülle + Schild), dazu k = 0 … 1 */
+  function wucht(src, s) {
+    const Q = I.treffer; if (!(s >= Q.ab) || !angriff(src)) return null;
+    const k = Math.min(1, (s - Q.ab) / (Q.voll - Q.ab)), m = mild();
+    return { k: k, push: zwischen(Q.push, k) * m, stun: s < Q.stunAb ? 0 : zwischen(Q.stun, k) * m };
+  }
+  /* Richtung eines Stoßes, die nicht an oder unter ein Hindernis führt; null, wenn es keine gibt. Ohne Hindernisse bleibt sie, wie sie ist. */
+  function frei(ux, uy, way, tau) {
+    const S = G.S, p = S.p; if (!S.ter.length) return [ux, uy];
+    for (const off of [0, 0.5, -0.5, 1, -1, 1.6, -1.6]) {
+      const x = ux * Math.cos(off) - uy * Math.sin(off), y = ux * Math.sin(off) + uy * Math.cos(off), o = { x: p.x, y: p.y, kvx: x * way / tau, kvy: y * way / tau }; let n = 0;
+      for (let i = 0; i < 20 && !n; i++) { const a = o.x, b = o.y; fly(o, 1 / 40, tau, 0); if (sys.terrainHit(o.x, o.y, 18) || (o.x === a && o.y === b && i < 3)) n = 1; }
+      if (!n && !sys.terrainHit(o.x, o.y - 30, 18) && !sys.terrainHit(o.x, o.y - 60, 18)) return [x, y];   // das Gelände zieht nach unten: auch dort Platz lassen
+    }
+    return null;
+  }
+  /* Waffenausfall: genau eine Waffe schweigt (p.ausW = Platz, p.ausT = Restzeit). Mindestens eine andere muss dabei weiter von selbst feuern. */
+  function ausfall(s, k) {
+    const S = G.S, p = S.p, Q = I.ausfall, l = []; if (s < Q.ab || p.ausRuhe > 0) return;
+    const feuert = function (w) { return w.on && !w.charge && w.form !== 'aura'; };
+    S.weapons.forEach(function (w, i) { if ((w.charge || feuert(w)) && S.weapons.some(function (x) { return x !== w && feuert(x); })) l.push(i); });
+    if (!l.length || SP.rng() >= zwischen(Q.chance, k) * mild()) return;
+    p.ausW = l[Math.floor(SP.rng() * l.length)]; p.ausT = Q.dauer; p.ausRuhe = Q.dauer + Q.ruhe; S.beams.length = 0;
+    FX.text(p.x, p.y + 44, 'WEAPON DOWN', COL.aus, true); SP.audio.play('energyEmpty'); if (S.ber) sys.mWirkung(0, Q.dauer);
+  }
+  function ausgefallen(w) { const S = G.S, p = S.p; return p.ausT > 0 && S.weapons[p.ausW] === w; }
+
+  /* Wendet die Wirkung der Quelle src auf das Schiff an; dx, dy = Trefferrichtung (freiwillig), schwere = Anteil des Schadens an Hülle + Schild. Liefert true, wenn sie griff.
      Jeder andere Treffer mit Richtung gibt nur einen kurzen Ruck ohne Steuerverlust, höchstens alle joltGap Sekunden. */
-  function impact(src, dx, dy) {
+  function impact(src, dx, dy, schwere) {
     const S = G.S, p = S.p;
     if (!src || p.dead || S.over) return false;
     if (dx === undefined) { const q = dirOf(src, p); dx = q[0]; dy = q[1]; }
-    const l = Math.sqrt(dx * dx + dy * dy), ux = l > 0 ? dx / l : 0, uy = l > 0 ? dy / l : 0, hit = src.def ? ramHit(src) : src.hit || {};
-    const stun = Math.min(I.stunMax, hit.stun || 0), root = Math.min(I.rootMax, hit.root || 0), push = l > 0 ? Math.min(I.pushMax, (hit.push || 0) * I.push) : 0;
+    const l = Math.sqrt(dx * dx + dy * dy), hit = src.def ? ramHit(src) : src.hit || {};
+    const Z = wucht(src, schwere), root = Math.min(I.rootMax, hit.root || 0); let ux = l > 0 ? dx / l : 0, uy = l > 0 ? dy / l : 0;
+    let stun = Math.min(I.stunMax, Math.max(hit.stun || 0, Z ? Z.stun : 0)), push = l > 0 ? Math.min(I.pushMax, Math.max((hit.push || 0) * I.push, Z ? Z.push : 0)) : 0;
     const x = src.def ? src.x + ux * src.r : p.x - ux * 10, y = src.def ? src.y + uy * src.r : p.y - uy * 10;
     if (p.effT > 0 || !(stun || root || push)) {
       if (!(l > 0) || p.joltT > 0 || p.kvx || p.kvy) return false;
       p.joltT = I.joltGap; shove(ux, uy, I.jolt, 0.05); feel(0, x, y, ux, uy);
       return false;
     }
+    const rx = ux, ry = uy;
+    if (Z && push) { const f = frei(ux, uy, push / Math.sqrt(S.st.agility), I.tau); if (f) { ux = f[0]; uy = f[1]; } else { push = Math.min(push, I.jolt); stun = Math.min(stun, hit.stun || 0); } }   // kein Platz: nur ein Ruck, die Steuerung bleibt
     p.stunT = stun; p.rootT = root; p.effMax = Math.max(stun, root);
     p.effT = p.effMax + I.immune;
     if (push) {   // Anfangstempo so, dass der Weg push ergibt; ein wendiges Schiff fängt sich schneller
       shove(ux, uy, push / Math.sqrt(S.st.agility), I.tau);
       if (push >= I.push * 0.6) p.softT = p.softMax = I.soft;
     }
+    if (stun) { p.inv = Math.max(p.inv, stun + I.treffer.schutz); if (S.ber) sys.mWirkung(stun, 0); }   // kein Folgetreffer, bevor man wieder lenkt
     if (stun || root) {
       p.flash = 0.35;
       FX.text(p.x, p.y - 34, stun ? 'BETÄUBT' : 'FESTGEHALTEN', stun ? COL.stun : COL.root, true);
       FX.ring(p.x, p.y, 40, stun ? COL.stun : COL.root, 0.3);
       SP.audio.play(stun ? 'remove' : 'split');
     }
-    feel(stun || root || push >= I.push * 0.6 ? 1 : 0, x, y, ux, uy);
+    feel(stun || root || push >= I.push * 0.6 ? 1 : 0, x, y, rx, ry);
     if (stun) buzz([40, 40, 40]);
+    if (Z) ausfall(schwere, Z.k);
     return true;
   }
 
@@ -159,13 +196,26 @@
     }
     return held;
   }
-  const TIMES = ['effT', 'stunT', 'rootT', 'flingT', 'touchT', 'joltT'];
+  const TIMES = ['effT', 'stunT', 'rootT', 'flingT', 'touchT', 'joltT', 'ausT', 'ausRuhe'];
   /* Anteil der Wendigkeit, mit dem das Schiff nach einem schweren Stoß der Steuerung folgt: wächst bis 1 */
   function grip() { const p = G.S.p; return p.softT > 0 ? 1 - 0.8 * p.softT / p.softMax : 1; }
 
+  /* Ausgefallene Waffe: an ihrer Mündung ein gelbes Kreuz auf dunklem Grund, der Ring darum läuft mit der Restzeit ab; Funken nur bei vollen Effekten. */
+  function drawAusfall(c, t) {
+    const p = G.S.p, w = G.S.weapons[p.ausW]; if (!w) return;
+    const x = p.x + (w.mx || 0) * SP.SIZE.ship, y = p.y + (w.my || 0) * SP.SIZE.ship, r = 8;
+    c.globalAlpha = 0.75; c.fillStyle = '#0b0d16'; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill();
+    c.globalAlpha = 1; c.strokeStyle = COL.aus; c.lineWidth = 2.2; c.beginPath(); c.moveTo(x - 3.4, y - 3.4); c.lineTo(x + 3.4, y + 3.4); c.moveTo(x + 3.4, y - 3.4); c.lineTo(x - 3.4, y + 3.4); c.stroke();
+    c.lineWidth = 2; c.beginPath(); c.arc(x, y, r, -TAU / 4, -TAU / 4 + TAU * Math.min(1, p.ausT / I.ausfall.dauer)); c.stroke();
+    if (reduced()) return;
+    c.lineWidth = 1.2; c.globalAlpha = 0.8; c.beginPath();
+    for (let i = 0; i < 3; i++) { const a = i * 2.1 + Math.floor(t * 12) * 1.7; c.moveTo(x + Math.cos(a) * (r + 1), y + Math.sin(a) * (r + 1)); c.lineTo(x + Math.cos(a + 0.35) * (r + 5), y + Math.sin(a + 0.35) * (r + 5)); c.lineTo(x + Math.cos(a) * (r + 9), y + Math.sin(a) * (r + 9)); }
+    c.stroke(); c.globalAlpha = 1;
+  }
   /* Zeichen am Schiff: Betäubung = umlaufende Blitze, Festhalten = Klammern; der Bogen darum zeigt die Restzeit. */
   function drawImpact(c, t) {
     const p = G.S.p, stun = p.stunT > 0, left = stun ? p.stunT : p.rootT;
+    if (p.ausT > 0 && !p.dead) drawAusfall(c, t);
     if (!(left > 0)) return;
     const q = reduced() ? 0 : t;
     c.strokeStyle = stun ? COL.stun : COL.root; c.lineWidth = 2; c.globalAlpha = 0.95; c.beginPath();
@@ -181,5 +231,5 @@
     c.globalAlpha = 1;
   }
 
-  Object.assign(sys, { impact: impact, impactStep: impactStep, drawImpact: drawImpact, bodyHit: bodyHit, grip: grip, shakeK: shakeK, calm: reduced });
+  Object.assign(sys, { impact: impact, impactStep: impactStep, drawImpact: drawImpact, bodyHit: bodyHit, grip: grip, ausgefallen: ausgefallen, shakeK: shakeK, calm: reduced });
 })();

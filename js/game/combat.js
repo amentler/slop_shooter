@@ -235,7 +235,7 @@
     if (p.shield > 0) { a = Math.min(p.shield, d * E.schild); p.shield -= a; d -= a / E.schild; }
     d += vorbei; if (S.ber) sys.berichtTreffer(src, a, Math.min(p.hull, d));
     p.hull -= d;
-    if (p.hull > 0) sys.impact(src, dx, dy);
+    if (p.hull > 0) sys.impact(src, dx, dy, (a + d) / (S.st.hull + S.maxShield));   // Schwere: was Schild und Hülle zusammen verloren
     if (p.hull <= 0) {
       p.hull = 0; p.dead = true;
       SP.audio.play('playerBoom'); SP.audio.music('none');
@@ -679,6 +679,7 @@
       if (!S.over && !p.overheat && !(p.stunT > 0) && !(p.flingT > 0)) {   // betäubt oder geschleudert: die Waffen schweigen
         const over = p.skill === 'overcharge', boost = (phase ? 1.5 : over ? 1.3 : 1) * (SP.ENERGY.WEAPON_MIN + (1 - SP.ENERGY.WEAPON_MIN) * p.pf);   // ohne Strom feuern die Waffen langsamer
         for (const w of S.weapons) {
+          if (sys.ausgefallen(w)) continue;   // nach einem schweren Treffer (impact.js)
           if (w.charge) { chargeStep(dt, boost, w, over); continue; }   // aufladende Waffen: laden immer, feuern auf Knopfdruck
           if (!w.on) continue;
           if (S.kern) sys.kernHeizt(w, dt * boost);
