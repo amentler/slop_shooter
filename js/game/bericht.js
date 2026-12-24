@@ -10,11 +10,11 @@
     const S = G.S, id = S.shipId, ship = SP.save.ships[id];
     const P = SP.pruefstand;
     if (S.test || (SP.saveReadonly && !P.an()) || sys.auto()) return;
-    const geraete = [];
+    const geraete = [], e = SP.energieBilanz(S.st, S.weapons);
     SP.EQ_KINDS.forEach(function (k) { (ship.fit[k] || []).forEach(function (x) { if (x) geraete.push(x); }); });
     S.ber = { geld: SP.save.credits, waffen: SP.save.slots.map(function (k, i) { return i < SP.SHIPS[id].slots || (i === SP.CO_SLOT && SP.hasCopilot()) ? k || null : null; }), kuehler: SP.wcoolOf(id),
       stufen: SP.ATTRS.map(function (a) { return Math.floor(SP.attrPoints(id, a.id) / SP.ATTR_PTS); }), geraete: geraete,
-      wdh: SP.save.completed[SP.LEVELS[S.idx].id] ? 1 : 0, max: [Math.round(S.st.hull), Math.round(S.st.shield)],
+      wdh: SP.save.completed[SP.LEVELS[S.idx].id] ? 1 : 0, max: [Math.round(S.st.hull), Math.round(S.st.shield)], strom: [e.ertrag].concat(SP.STROM.map(function (k) { return e.teile[k] || 0; })).map(rund),
       treffer: 0, huelle: 0, schild: 0, wer: {}, durch: '', minuten: [], heiss: 0, heissN: 0, warHeiss: false, tief: 0, leer: 0, unten: 1, boss: null, bossT: 0,
       zeit: 0, weg: 0, feuer: 0, skill: 0, bilder: 0, bildMs: 0, fensterN: 0, fensterMs: 0, bildTief: 0 };
   };
@@ -53,7 +53,7 @@
     if (aus === 'abbruch' && S.t < 5 && !b.treffer) return;
     const v = { spiel: SP.bericht.stand, m: S.idx + 1, e: S.stage + 1, von: S.stages, aus: aus, t: Math.round(S.t), kills: S.kills, welle: [S.qi, S.queue.length] };
     if (b.boss) v.boss = [b.boss.def.name, Math.round(b.bossT), S.boss || S.guard ? Math.max(1, Math.round(100 * b.boss.hp / b.boss.maxhp)) : 0];
-    Object.assign(v, { schiff: S.shipId, waffen: b.waffen, kuehler: b.kuehler, stufen: b.stufen, geraete: b.geraete, max: b.max, treffer: b.treffer, huelle: Math.round(b.huelle), schild: Math.round(b.schild),
+    Object.assign(v, { schiff: S.shipId, waffen: b.waffen, kuehler: b.kuehler, stufen: b.stufen, geraete: b.geraete, max: b.max, strom: b.strom, treffer: b.treffer, huelle: Math.round(b.huelle), schild: Math.round(b.schild),
       wer: Object.keys(b.wer).sort(function (x, y) { return b.wer[y][1] - b.wer[x][1]; }).slice(0, 3).map(function (k) { return [k, b.wer[k][0], Math.round(b.wer[k][1])]; }) });
     if (aus === 'verloren') v.durch = b.durch;
     Object.assign(v, { minuten: b.minuten.map(Math.round), heiss: [rund(b.heiss), b.heissN], energie: [rund(b.tief), rund(b.leer), Math.round(100 * b.unten)], tun: [Math.round(100 * b.weg / (b.zeit || 1)), Math.round(100 * b.feuer / (b.zeit || 1))], skill: b.skill, geld: [b.geld, SP.save.credits] });

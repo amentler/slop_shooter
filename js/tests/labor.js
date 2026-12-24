@@ -57,7 +57,7 @@
     /* Kein Schlupfloch: jede Fusion, mit und ohne eigene Zutaten, auf drei Stufen */
     let gewinn = '', zahl = 0;
     s.completed = {}; SP.LEVELS.forEach(function (m) { s.completed[m.id] = 1; }); s.credits = 1e7;
-    Object.keys(M).filter(function (id) { return M[id].from && !M[id].einzel; }).forEach(function (id, i) {
+    Object.keys(M).filter(function (id) { return M[id].from; }).forEach(function (id, i) {
       const r = SP.fusionRoutes(id)[0];
       s.inv = { 'blase:1': 5 }; if (i % 3) s.inv[r[0] + ':1'] = 1; if (i % 3 > 1) s.inv[r[1] + ':2'] = 2;
       [1, 2, 3].forEach(function (l) {
@@ -68,7 +68,7 @@
     ok('L Bauen und Verkaufen bringt bei keiner Fusion Gewinn (' + zahl + ' Angebote' + (gewinn ? ', ' + gewinn : '') + ')', !gewinn && zahl > 100);
 
     /* Alles bekannt: Filter, Suche, Nachladen beim Rollen */
-    const alles = Object.keys(M).filter(function (id) { return !M[id].einzel; }); s = set({ 'blase:1': 1 }, ['blase:1'], alles); const erst = all('.b-grid .tile');
+    const alles = Object.keys(M); s = set({ 'blase:1': 1 }, ['blase:1'], alles); const erst = all('.b-grid .tile');
     const suche = function (x) { const f = q('#b-such'); f.value = x; f.dispatchEvent(new Event('input', { bubbles: true })); return all('.b-grid .tile'); };
     const z = q('.b-scroll.zutaten'); z.style.cssText = 'flex:none;height:200px'; z.scrollTop = 1e6; z.dispatchEvent(new Event('scroll')); const dann = all('.b-grid .tile');
     ok('L Mehrere Hundert Zutaten: zuerst ein Teil, beim Rollen mehr', SP.parts().length === alles.length && erst < alles.length && dann > erst);

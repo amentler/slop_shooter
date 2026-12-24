@@ -25,8 +25,8 @@
      zutat  = Fusion, die der Händler wie eine Basiswaffe aus dem Lager verbaut (andere fertige Fusionen rührt er nicht an).
      unlock = Anzahl abgeschlossener Missionen, ab der die Basiswaffe kaufbar ist und droppt.
      from   = Fusionsrezept (Basiswaffen); weitere Wege, etwa über Licht statt Laser, ergänzt js/model/catalog.js.
-     einzel = true: von Hand gebaute Waffe, die es nur fertig gibt (Signaturwaffen). from nennt beliebig viele Basiswaffen; sie bestimmen
-              Aussehen, Eigenschaften und Preis. Kein Rezept, keine Fusion, kein Zerlegen, kein Erbe; zwei gleiche werden eine Stufe höher.
+     einzel = true: von Hand gebaute Waffe (Signaturwaffen). from nennt beliebig viele Basiswaffen; sie bestimmen Aussehen, Eigenschaften
+              und Preis. Sie entsteht nur aus genau diesem Satz, auf jedem Weg, und behält ihre eigenen Werte (kein Erbe).
      color  = [Hauptfarbe, Kernfarbe, Glutfarbe] – jede Waffe hat eine eigene Hauptfarbe; Kern (sonst Weiß) und Glut
               (sonst Rot) sind optional. Die Form der Geschosse ergibt sich aus den enthaltenen Basiswaffen (drawShot).
      rainbow = Farbe wechselt laufend.

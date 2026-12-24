@@ -1,5 +1,5 @@
 ﻿# Standardprüfung (ARCHITEKTUR.md 5.2): Selbsttest mit Fingerabdruck, Zeitraffer aller zehn Missionen und des Testgeländes
-# mit festem Zufall, Tonprüfung, Ansichten. Je Prüfung eine Zeile OK / ABWEICHUNG / FEHLER mit Seitentitel, am Ende eine
+# mit festem Zufall, Starts mit echter Bildschleife (echtstart.ps1), Tonprüfung, Ansichten. Je Prüfung eine Zeile OK / ABWEICHUNG / FEHLER mit Seitentitel, am Ende eine
 # Gesamtzeile. Rückgabewert 0 = kein Fehler (Abweichungen von tools\soll.txt zählen nicht als Fehler, gehören aber
 # begründet in den Bericht), 1 = mindestens ein Fehler.
 # Aufruf:  powershell -ExecutionPolicy Bypass -File tools\pruefen.ps1 [-port 8080] [-base <Adresse>] [-file]
@@ -23,6 +23,7 @@ param([int]$port = 8080, [string]$base = "", [switch]$file, [string]$merken = ""
 
 $root = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot "..")).TrimEnd('\')
 $shot = Join-Path $PSScriptRoot "shot.ps1"
+$echt = Join-Path $PSScriptRoot "echtstart.ps1"
 $sollDatei = Join-Path $PSScriptRoot "soll.txt"
 if (-not $out) { $out = Join-Path $PSScriptRoot "out" }
 $outBasis = $out
@@ -33,7 +34,7 @@ $utf8 = New-Object Text.UTF8Encoding($false)
 # Titel der Seite ohne Entwicklerparameter = Spielname aus js\data\meta.js
 $spielname = [regex]::Match([IO.File]::ReadAllText((Join-Path $root "js\data\meta.js"), $utf8), "\bname: '([^']+)'").Groups[1].Value
 
-# Prüfungen: Name, Adresse hinter der Basis, Fenster, Erwartung (selftest | win | laeuft | audio | ansicht), Basis (leer = Vorgabe)
+# Prüfungen: Name, Adresse hinter der Basis, Fenster, Erwartung (selftest | echt | win | laeuft | audio | ansicht), Basis (leer = Vorgabe)
 $aegis = "ship=aegis&mods=supernova,photonenfaecher,napalm,kugelhagel,breit"
 $strom = "eq=cooler:2,gen:2,shield:1,armor:1&eqlvl=2&wcool=1"   # ab Mission 5: ohne Generatoren liefe die Aegis dauernd leer
 $liste = @(
@@ -49,6 +50,7 @@ $liste = @(
   @("sim-m9",           "?test=8&ship=aegis&mods=supernova:7,photonenfaecher:7,gauss:7,plasmasturm:7&eq=cooler:2,gen:2,shield:1,armor:1&eqlvl=3&wcool=3&sim=700&god=1&seed=1", "520,900", "win", ""),
   @("sim-m10",          "?test=9&ship=aegis&mods=supernova:8,photonenfaecher:8,gauss:8,plasmasturm:8&eq=cooler:2,gen:2,shield:1,armor:1&eqlvl=3&wcool=3&sim=800&god=1&seed=1", "520,900", "win", ""),
   @("sim-testgelaende", "?test=test&mods=prisma,flamme,blase_drohne&sim=20&seed=1", "900,900", "laeuft", ""),
+  @("echtstart",        "", "390,844", "echt", ""),
   @("audiotest",        "?audiotest=1", "900,900", "audio", ""),
   @("hangar",           "?view=hangar&credits=9999", "900,1400", "ansicht", ""),
   @("werkstatt",        "?view=werkstatt&mods=laser,streu:2,welle_drohne&ups=3&credits=5000&sel=w%7Claser:1", "900,1400", "ansicht", ""),
@@ -131,7 +133,7 @@ try {
   foreach ($c in $liste) {
     $name = $c[0]; $art = $c[3]
     $b = $(if ($c[4]) { $c[4] } else { $base })
-    $r = & $shot -name $name -query $c[1] -size $c[2] -base $b -out $out -profilBehalten -objekt -ohneBild
+    $r = $(if ($art -eq "echt") { & $echt -base $b -out $out -objekt } else { & $shot -name $name -query $c[1] -size $c[2] -base $b -out $out -profilBehalten -objekt -ohneBild })
     $warum = @(); $anders = @()
     if ($r.timeout) { $warum += "Zeitüberschreitung" }
     if ($r.err) { $warum += "Fehlerleiste: $($r.err)" }
@@ -144,6 +146,7 @@ try {
                    $wert = $fp.Groups[1].Value }
       "win"      { if (-not $r.title.StartsWith("SIM ") -or $r.title.IndexOf('"over":"win"') -lt 0) { $warum += "kein Sieg" } }
       "laeuft"   { if (-not $r.title.StartsWith("SIM ") -or $r.title.IndexOf('"ended":false') -lt 0) { $warum += "Lauf nicht wie erwartet" } }
+      "echt"     { if (-not $r.title.StartsWith("ECHTSTART OK")) { $warum += "echter Start fehlerhaft" } }
       "audio"    { if (-not $r.title.StartsWith("AUDIOTEST OK") -or $r.title.IndexOf('"fehler":0') -lt 0) { $warum += "Tonprüfung nicht OK" } }
       "ansicht"  { if ($r.title -ne $spielname) { $warum += "Titel ist nicht der Spielname" } }
     }

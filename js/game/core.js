@@ -212,6 +212,7 @@
 
   /* ---------- Simulation: Abfolge eines Schritts ---------- */
   function update(dt) {
+    if (!(dt > 0)) return;   // Das erste Bild nach dem Start kann 0 ms lang sein; mehrere Rechnungen teilen durch die Bilddauer
     const p = S.p;
     S.t += dt;
     if (S.ber) sys.berichtSchritt(dt);

@@ -116,7 +116,7 @@
 
   /* ---------- Ablauf ---------- */
   R.step = function (dt) {
-    if (!S) return;
+    if (!S || !(dt > 0)) return;
     inside(function () {
       S.t += dt;
       const over = O.auto && S.t > O.auto;
