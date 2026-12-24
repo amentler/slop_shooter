@@ -118,12 +118,14 @@
   }
   function eingebaut(q) { return q.uses.some(function (u) { return u.n > SP.spareCount(u.key); }); }
   function chip(act, label, on) { return '<button class="b-chip' + (on ? ' on' : '') + '" data-act="' + act + '"' + (on === undefined ? '' : ' aria-pressed="' + on + '"') + '>' + label + '</button>'; }
+  /* Signaturwaffen mit Abschlag (SP.zerlegbar): vor dem Bauen sagen, dass der Verkauf sie nicht zurückbringt */
+  function abschlag(id) { return SP.MODULES[id].from && !SP.zerlegbar(id) ? 'Verkauf bringt weniger als die Teile' : ''; }
   /* Was das Bauen verbraucht und kostet, darunter die Wahlmöglichkeiten */
   function buildText(out, lvl, q) {
     const hoch = SP.labBest(S.a, S.b, true), min = S.a === S.b ? 2 : 1;
     const nutzt = !S.auch && [lvl, hoch].some(function (l) { const m = SP.labQuote(S.a, S.b, l, true), o = SP.labQuote(S.a, S.b, l); return eingebaut(m) && (!o.ok || m.price < o.price); });
     const weg = q.uses.map(function (u) { return many(u.n) + wname(u.key) + (u.n > SP.spareCount(u.key) ? ' (am Schiff)' : ''); }).join(', '), dazu = q.buys.map(function (b) { return many(b.n) + nm(b.id); }).join(', '), spaet = q.why === 'locked' && opens(S.b).n > opens(S.a).n ? S.b : S.a, why = whyText(q, spaet);   // gebaut wird aus genau diesen Zutaten
-    const row = [weg ? 'Verbraucht: <b>' + weg + '</b>' : '', dazu ? 'Kauft dazu: ' + dazu : '', why ? '<span class="warn">' + why + '</span>' : ''].filter(Boolean).join('<br>');
+    const row = [weg ? 'Verbraucht: <b>' + weg + '</b>' : '', dazu ? 'Kauft dazu: ' + dazu : '', S.a !== S.b ? abschlag(out) : '', why ? '<span class="warn">' + why + '</span>' : ''].filter(Boolean).join('<br>');
     return '<span class="b-zeile">' + row + '</span><span class="b-chips">' + (S.neu === out ? '' : chip('tryOut" data-arg="' + SP.key(out, lvl), '▶ Testen')) + (lvl > min ? chip('benchLow', 'Stufe ' + min) : '') + (nutzt || S.auch ? chip('benchAuch', 'Vom Schiff', S.auch) : '') + zurueckChip() + '</span>';
   }
   /* Der Zustand der Werkbank als { out, msg, cls, acts } */
@@ -289,7 +291,7 @@
   function pickHtml() {
     if (!S.pick) return '';
     const id = S.pick.id, lvl = S.pick.lvl, k = SP.key(id, lvl), q = SP.quote({ make: k }), why = whyText(q, id);
-    return pickSheet(k, 'pickClose', (why ? '<p class="b-msg warn" role="status">' + why + '</p>' : '') + '<p class="b-msg d-only">' + B.quoteText(q, id) + '</p>',
+    return pickSheet(k, 'pickClose', (why ? '<p class="b-msg warn" role="status">' + why + '</p>' : '') + (abschlag(id) ? '<p class="b-msg">' + abschlag(id) + '</p>' : '') + '<p class="b-msg d-only">' + B.quoteText(q, id) + '</p>',
       btn('pickLvl', '-1', '−', 'b-step', lvl <= 1) + '<span class="b-plv">Stufe <b>' + lvl + '</b></span>' + btn('pickLvl', '1', '+', 'b-step', lvl >= SP.WEAPON_MAX_LVL) +
       btn('pickBuild', '', q.why === 'locked' ? 'Ab Mission ' + opens(id).n : q.why === 'stage' ? 'Bis Stufe ' + SP.dealerCap() : q.why === 'stock' ? 'Ausverkauft' : 'Bauen ' + (q.price ? cr(q.price) : '· aus dem Lager'), 'pri', !q.ok));
   }
