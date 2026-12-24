@@ -81,7 +81,7 @@
 
   /* ---------- Ausbauknoten ---------- */
   /* Leuchtender Knoten zum Aufwerten direkt an der Waffe. o: act, arg, icon (HTML), name, q (Angebot von SP.quote), fill = Ausbaustand 0…1 ·
-     ist, vor = Füllungen jetzt und danach (H.fuell), zeigt = welcher Balken unter dem Knopf steht · note = Grund, warum es nicht geht */
+     ist, vor = Füllungen jetzt und danach (H.fuell), zeigt = welcher Balken unter dem Knopf steht · note = Grund, warum es nicht geht · ecke = Marke über dem Bild (Hitzewarnung) */
   /* Warum ein Knopf gesperrt ist, in höchstens drei Wörtern – überall derselbe Wortlaut; '' = nicht gesperrt */
   H.warum = function (q) {
     return !q || q.ok ? '' : q.why === 'closed' ? 'Händler zu' : q.why === 'credits' ? 'zu wenig Geld' : q.why === 'stock' ? 'ausverkauft' : q.why === 'stage' ? 'bis Stufe ' + SP.dealerCap() : q.why === 'locked' ? 'noch gesperrt' : q.why === 'max' ? 'voll' : 'gesperrt';
@@ -89,6 +89,6 @@
   H.node = function (o) {
     const q = o.q, end = q && q.why === 'max', arm = q && q.why === 'credits';   // bei Geldmangel stehen Preis und Grund da
     return '<button class="node' + (end ? ' max' : '') + '" style="--tint:' + esc(o.tint) + ';--f:' + (o.fill || 0) + '" data-act="' + o.act + '" data-arg="' + esc(o.arg) + '"' + (q && q.ok ? '' : ' disabled') + (o.vor ? ' data-vor="' + ['wucht', 'tempo', 'hitze'].map(function (x) { return o.vor[x].toFixed(4); }) + '"' : '') + ' aria-label="' + esc(o.say || o.name) + '">' +
-      '<i class="n-i">' + o.icon + '</i><b>' + o.name + '</b><small>' + (o.note ? o.note : arm ? H.cr(q.price) : H.warum(q) || (q.price ? H.cr(q.price) : '<span class="ok">aus Lager</span>')) + '</small>' + (arm ? '<small class="n-w">' + H.warum(q) + '</small>' : o.vor && !end ? bar('', o.ist[o.zeigt], o.zeigt, o.vor[o.zeigt]) : '<span class="wb-r"></span>') + '</button>';
+      '<i class="n-i">' + o.icon + '</i>' + (o.ecke || '') + '<b>' + o.name + '</b><small>' + (o.note ? o.note : arm ? H.cr(q.price) : H.warum(q) || (q.price ? H.cr(q.price) : '<span class="ok">aus Lager</span>')) + '</small>' + (arm ? '<small class="n-w">' + H.warum(q) + '</small>' : o.vor && !end ? bar('', o.ist[o.zeigt], o.zeigt, o.vor[o.zeigt]) : '<span class="wb-r"></span>') + '</button>';
   };
 })();
