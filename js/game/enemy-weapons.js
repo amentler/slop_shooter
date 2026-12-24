@@ -34,7 +34,7 @@
   function salvo(w, x, y, a, o) {
     o = o || {};
     const kind = kindOf(w), n = o.n || Math.min(A.most, w.count), arc = o.arc !== undefined ? o.arc : n > 1 ? Math.min(1.7, Math.max(w.arc, 0.2 * (n - 1))) : 0;
-    const sp = (o.sp || A.speed[kind] || 170) * (1 + 0.1 * (G.S.idx | 0)), base = { bullet: 4, aim: 4, orb: 6.5, flame: 6, charge: 9, beam: 5 }[kind];
+    const sp = (o.sp || A.speed[kind] || 170) * sys.shotV(), base = { bullet: 4, aim: 4, orb: 6.5, flame: 6, charge: 9, beam: 5 }[kind];
     for (let i = 0; i < n; i++) {
       const b = sys.eShot(x, y, a + (n > 1 ? (i / (n - 1) - 0.5) * arc : 0) + (kind === 'flame' ? rand(-0.07, 0.07) : 0), sp, { r: o.r || (kind === 'charge' && n > 1 ? 5.5 : base), dmg: dmgOf(w, kind), color: w.color });
       b.arm = w; b.form = kind === 'orb' || (w.form === 'orb') ? 'orb' : kind === 'flame' ? 'flame' : 'bullet'; b.tg = w.tg; b.c2 = w.c2; b.c3 = w.c3; b.rb = w.rb; b.ph = i * 1.7; b.age = 0; b.hit = o.hit || hitOf(w);

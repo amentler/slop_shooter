@@ -36,6 +36,8 @@
   --c-hull: #5dff9a;                                  /* Hülle, Sieg */
   --c-credits: #ffe066;                               /* Credits, Anzahl */
   --c-warn: #ffb03d;                                  /* Warnung, Hitze */
+  --c-shield: #6ea8ff;                                /* Schild */
+  --c-heat: #ff9a3d;                                  /* Hitze */
   --c-energy: #b98cff;                                /* Energie */
   --c-cool: #7df9ff;      --c-cool-rgb: 125,249,255;  /* Waffenkühler, Ausbaustufen */
   --c-text: #d6e4ff;                                  /* Fließtext */
@@ -187,6 +189,7 @@ textarea { width: 100%; height: 90px; margin-top: 10px; background: rgba(0,0,0,.
 .hg-stat { display: grid; grid-template-columns: 1fr auto 40px; align-items: baseline; gap: 0 4px; font-size: 13px; }
 .hg-stat .n { color: var(--c-text-tile); } .hg-stat b { color: var(--c-text-hi); font-variant-numeric: tabular-nums; }
 .hg-stat .d { text-align: right; font-size: 12px; font-weight: 700; color: var(--c-dim); font-variant-numeric: tabular-nums; } .hg-stat .up { color: var(--c-ok); } .hg-stat .down { color: #ff8b98; }
+.hg-stat .zei { margin-right: 4px; }
 .hg-stat .bar { grid-column: 1 / -1; position: relative; height: 4px; margin-top: 2px; border-radius: 2px; background: rgba(var(--c-line-rgb),.16); }
 .hg-stat .bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 2px; background: var(--tint); } .hg-stat .bar u { position: absolute; top: -2px; width: 2px; height: 8px; margin-left: -1px; background: var(--c-text-hi); }
 .hg-fits { display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0; } .hg-fit { font-size: 12px; padding: 2px 7px; color: var(--c-text-tile); border: 1px solid rgba(var(--c-line-rgb),.25); border-radius: 10px; }
@@ -546,23 +549,37 @@ body:has(#scr-panel.on[data-view="werkstatt"]) #toast { bottom: auto; top: calc(
 #leistung { position: absolute; left: 8px; bottom: 76px; max-width: 74%; pointer-events: none; font: 10px/1.35 ui-monospace, monospace; color: #9dffb0; background: rgba(0,0,0,.55); padding: 2px 5px; }
 #hud { position: absolute; inset: 0; pointer-events: none; padding: 10px; padding-top: max(10px, env(safe-area-inset-top)); }
 
-/* Balken: Hülle, Schild, Hitze, Energie, Boss */
-#hud .bars { position: absolute; left: 10px; top: 10px; width: 42%; }
+/* Balken: Zeichen, Leiste und bei Bedarf ein Wort rechts daneben. Leben und Schild kräftig, Hitze und Energie schmal; zusammen
+   44 px hoch. Zeichen (js/ui/zeichen.js) und Farben gelten auch in Werkstatt und Hangar. */
+.zei { width: 1em; height: 1em; overflow: visible; vertical-align: -.12em; fill: currentColor; }
+.zei.hull { color: var(--c-hull); } .zei.shield { color: var(--c-shield); } .zei.heat { color: var(--c-heat); } .zei.energy { color: var(--c-energy); }
+#hud .bars { position: absolute; left: max(10px, env(safe-area-inset-left)); top: max(10px, env(safe-area-inset-top)); width: 42%; max-width: 260px; }
+.hb { position: relative; display: flex; align-items: center; gap: 5px; height: 12px; } .hb.heat, .hb.energy { height: 10px; }
+.hb .zei { flex: none; width: 12px; height: 12px; filter: drop-shadow(0 0 1px #000); } .hb.heat .zei, .hb.energy .zei { width: 10px; height: 10px; margin: 0 1px; }
+.hb .bar { flex: 1 1 0; margin: 0; } .hb.hull .bar, .hb.shield .bar { height: 9px; } .hb.heat .bar, .hb.energy .bar { height: 5px; }
+.hb-w { position: absolute; left: 100%; margin-left: 6px; font-size: 11px; line-height: 10px; white-space: nowrap; color: var(--c-text-hi); text-shadow: 0 0 3px #000, 0 0 3px #000; }
 .bar { height: 7px; border-radius: 4px; background: rgba(255,255,255,.1); margin-bottom: 4px; overflow: hidden; border: 1px solid rgba(255,255,255,.14); }
 .bar i { display: block; height: 100%; width: 100%; border-radius: 3px; }
 .bar.hull i { background: var(--c-hull); box-shadow: 0 0 10px var(--c-hull); }
-.bar.shield i { background: var(--c-main); box-shadow: 0 0 10px var(--c-main); }
-.bar.heat i { width: 0; background: var(--c-warn); box-shadow: 0 0 10px var(--c-warn); }
-.bar.heat.over { border-color: var(--c-danger); animation: blink .35s infinite alternate; }
-.bar.heat.over i { background: var(--c-danger); box-shadow: 0 0 12px var(--c-danger); }
-.bar.energy i { background: var(--c-energy); box-shadow: 0 0 10px var(--c-energy); }
-.bar.energy.over { border-color: var(--c-danger); animation: blink .35s infinite alternate; }
+.bar.shield i { background: var(--c-shield); box-shadow: 0 0 10px var(--c-shield); }
+.bar.heat i { width: 0; background: var(--c-heat); }
+.bar.energy i { background: var(--c-energy); }
+/* Energie, solange reichlich da ist: zurückgenommen */
+.hb.energy { transition: opacity .4s; } .hb.energy.ruhig { opacity: .38; }
+/* Warnung: Leiste so kräftig wie Leben, ruhiges Pulsen, Wort daneben; überhitzt oder leer in Rot */
+.hb.warn { height: 12px; animation: hbwarn 1s ease-in-out infinite alternate; } .hb.warn .bar { height: 8px; border-color: var(--c-text-hi); } .hb.warn .zei { transform: scale(1.25); }
+.hb.over .bar { border-color: var(--c-danger); } .hb.over .bar i { background: var(--c-danger); } .hb.over .zei, .hb.over .hb-w { color: #ff8a9c; }
+@keyframes hbwarn { to { opacity: .55; } }
+@media (prefers-reduced-motion: reduce) { .hb.warn { height: 12px; animation: none; } }
 .bar.boss i { background: var(--c-danger); box-shadow: 0 0 12px var(--c-danger); }
+/* Erklärung in der Pause */
+.legende { display: grid; gap: 6px; margin: 2px 0; text-align: left; font-size: 13px; line-height: 1.25; }
+.legende > div { display: grid; grid-template-columns: 18px 56px 1fr; gap: 6px; align-items: start; } .legende .zei { width: 16px; height: 16px; } .legende dt { font-weight: 700; color: var(--c-text-hi); } .legende dd { margin: 0; color: var(--c-text); }
 @keyframes blink { to { opacity: .45; } }
-#hud-boss { display: none; position: absolute; left: 10%; right: 10%; top: 46px; text-align: center; font-size: 11px; letter-spacing: .3em; text-transform: uppercase; color: #ff9aa8; }
+#hud-boss { display: none; position: absolute; left: 10%; right: 10%; top: calc(46px + max(10px, env(safe-area-inset-top))); text-align: center; font-size: 11px; letter-spacing: .3em; text-transform: uppercase; color: #ff9aa8; }
 
 /* Credits und Pause */
-.top-right { position: absolute; right: 10px; top: 6px; display: flex; align-items: center; gap: 10px; pointer-events: auto; }
+.top-right { position: absolute; right: max(10px, env(safe-area-inset-right)); top: max(6px, env(safe-area-inset-top)); display: flex; align-items: center; gap: 10px; pointer-events: auto; }
 .top-right .btn { position: relative; padding: 5px 11px; font-weight: 800; }
 .top-right .btn::before { content: ''; position: absolute; inset: -10px; }   /* Trefferfläche mindestens 44 Pixel */
 
@@ -586,6 +603,11 @@ body:has(#scr-panel.on[data-view="werkstatt"]) #toast { bottom: auto; top: calc(
 .wb .dir::before { content: ''; position: absolute; left: calc(50% - 6px); top: 0; border: 6px solid transparent; border-top: 0; border-bottom: 8px solid var(--tint); filter: drop-shadow(0 0 2px #000); }
 .wb:not(.on):not(.charge) .dir::before { border-bottom-color: var(--c-text-hi); }
 .wb .dir.turm::before { content: '⟳'; left: calc(50% - 7px); top: -4px; border: 0; width: 14px; height: 14px; font-size: 13px; line-height: 14px; font-style: normal; font-weight: 700; color: var(--tint); text-align: center; border-radius: 50%; background: rgba(var(--c-bg-rgb),.85); }
+/* Überhitzt: alle eingeschalteten und aufladenden Waffen pausieren – Flamme statt Bild, Rand gestrichelt */
+#hud-weapons.pause .wb.on, #hud-weapons.pause .wb.charge { border: 2px dashed var(--c-heat); box-shadow: none; }
+#hud-weapons.pause .wb.on canvas, #hud-weapons.pause .wb.charge canvas { opacity: .22; }
+#hud-weapons.pause .wb.on::after, #hud-weapons.pause .wb.charge::after { content: ''; position: absolute; left: 28%; top: 26%; width: 44%; height: 44%; border: 0; transform: none; pointer-events: none;
+  background: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%23ff9a3d' d='M35 5C37 18 52 25 52 41A20 19 0 0 1 12 41C12 31 20 27 21 16C27 20 29 25 29 30C34 24 37 15 35 5Z'/%3E%3C/svg%3E"); }
 @keyframes wbready { from { transform: scale(1); } to { transform: scale(1.08); } }
 
 /* Fähigkeit. Auch hier war „font: 700 10px/1.15 inherit" ungültig und hat nie gewirkt. */

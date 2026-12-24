@@ -16,7 +16,7 @@
       const from = s.von || 0, to = L.stages[i + 1] ? L.stages[i + 1].von : 1e9, off = s.ab !== undefined ? s.ab : from ? from - 2 : 0;
       const at = function (t) { return Math.round((t - off) * 100) / 100; };
       return {
-        name: s.name, guard: s.guard || null, hp: s.hp || R.hp[i], dmg: s.dmg || 1, welt: s.welt !== undefined ? s.welt : i,
+        name: s.name, guard: s.guard || null, hp: s.hp || R.hp[i], dmg: s.dmg || 1, druck: s.druck || L.druck, welt: s.welt !== undefined ? s.welt : i,
         waves: s.waves || L.waves.filter(function (w) { return w[0] >= from && w[0] < to; }).map(function (w) { return [at(w[0])].concat(w.slice(1)); }).concat(s.dazu || []),
         terrain: s.terrain || (L.terrain || []).filter(function (d) { return d.t >= from && d.t < to; }).map(function (d) { return Object.assign({}, d, { t: at(d.t) }); })
       };
@@ -26,7 +26,7 @@
   SP.stageLevel = function (L, st) {
     const all = SP.stagesOf(L), s = all[st];
     if (all.length < 2) return L;
-    return Object.assign({}, L, { waves: s.waves, terrain: s.terrain, hpMul: L.hpMul * s.hp, dmgMul: L.dmgMul * s.dmg, guard: s.guard, stageName: s.name, welt: s.welt, boss: st === all.length - 1 ? L.boss : undefined });
+    return Object.assign({}, L, { waves: s.waves, terrain: s.terrain, hpMul: L.hpMul * s.hp, dmgMul: L.dmgMul * s.dmg, guard: s.guard, druck: s.druck, stageName: s.name, welt: s.welt, boss: st === all.length - 1 ? L.boss : undefined });
   };
 
   /* ---------- Wegpunkte ---------- */

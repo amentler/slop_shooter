@@ -41,10 +41,10 @@
       <canvas id="cv"></canvas>
       <div id="hud">
         <div class="bars">
-          <div class="bar hull"><i id="hud-hull"></i></div>
-          <div class="bar shield"><i id="hud-shield"></i></div>
-          <div class="bar heat"><i id="hud-heat"></i></div>
-          <div class="bar energy"><i id="hud-energy"></i></div>
+          <div class="hb hull"><div class="bar hull"><i id="hud-hull"></i></div><b class="hb-w"></b></div>
+          <div class="hb shield"><div class="bar shield"><i id="hud-shield"></i></div><b class="hb-w"></b></div>
+          <div class="hb heat"><div class="bar heat"><i id="hud-heat"></i></div><b class="hb-w"></b></div>
+          <div class="hb energy"><div class="bar energy"><i id="hud-energy"></i></div><b class="hb-w"></b></div>
         </div>
         <div class="top-right"><span class="cr">◈ <b id="hud-credits">0</b></span><button class="btn" data-act="pause" aria-label="Pause">II</button></div>
         <div id="hud-boss"><span id="hud-bossname"></span><div class="bar boss"><i id="hud-bossbar"></i></div></div>
@@ -72,6 +72,7 @@
 <script src="js/data/ships-more.js"></script>
 <script src="js/data/arms.js"></script>
 <script src="js/data/encounters.js"></script>
+<script src="js/data/levels-more.js"></script>
 <script src="js/data/items.js"></script>
 <script src="js/data/size.js"></script>
 <script src="js/data/welten.js"></script>
@@ -108,9 +109,13 @@
 <script src="js/gfx/terrain.js"></script>
 <script src="js/gfx/enemy-art.js"></script>
 <script src="js/gfx/boss-art.js"></script>
+<script src="js/gfx/umfeld.js"></script>
+<script src="js/gfx/boss-art-more.js"></script>
 <script src="js/gfx/enemy-shots.js"></script>
 <script src="js/gfx/vorrat.js"></script>
 <script src="js/gfx/enemies.js"></script>
+<script src="js/gfx/ziel.js"></script>
+<script src="js/gfx/beute.js"></script>
 <script src="js/gfx/render.js"></script>
 <script src="js/gfx/deaths.js"></script>
 <script src="js/gfx/ship-art.js"></script>
@@ -124,11 +129,15 @@
 <script src="js/game/enemies.js"></script>
 <script src="js/game/bosses.js"></script>
 <script src="js/game/terrain.js"></script>
+<script src="js/game/umfeld.js"></script>
+<script src="js/game/druck.js"></script>
+<script src="js/game/bosses-more.js"></script>
 <script src="js/game/skills.js"></script>
 <script src="js/gfx/buehne.js"></script>
 <script src="js/game/range.js"></script>
 <script src="js/game/stages.js"></script>
 <script src="js/ui/shell.js"></script>
+<script src="js/ui/zeichen.js"></script>
 <script src="js/ui/hud.js"></script>
 <script src="js/ui/views.js"></script>
 <script src="js/ui/blatt.js"></script>
@@ -150,20 +159,25 @@
 <script src="js/tests/kacheln.js"></script>
 <script src="js/tests/bleiben.js"></script>
 <script src="js/tests/kombi.js"></script>
+<script src="js/tests/anzeige.js"></script>
 <script src="js/tests/labor.js"></script>
 <script src="js/tests/verkauf.js"></script>
 <script src="js/ui/range.js"></script>
 <script src="js/ui/halle.js"></script>
 <script src="js/tests/bossbahn.js"></script>
+<script src="js/tests/zeichen.js"></script>
 <script src="js/tests/stift.js"></script>
+<script src="js/tests/strahlen.js"></script>
+<script src="js/tests/wucht.js"></script>
 <script src="js/ui/hangar.js"></script>
 <script src="js/tests/schiffe.js"></script>
 <script src="js/tests/steuerung.js"></script>
 <script src="js/tests/welten.js"></script>
-<script src="js/tests/musik.js"></script>
 <script src="js/ui/station.js"></script>
 <script src="js/tests/etappen.js"></script>
 <script src="js/tests/titel.js"></script>
+<script src="js/tests/missionen78.js"></script>
+<script src="js/tests/musik.js"></script>
 <script src="js/dev.js"></script>
 <script src="js/main.js"></script>
 </body>

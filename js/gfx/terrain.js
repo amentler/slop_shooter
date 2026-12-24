@@ -49,15 +49,18 @@
       if (b.kind === 'gang') drawGang(c, b);
       else if (b.kind === 'plattform') drawSlab(c, b);
       else if (b.kind === 'rock') drawRock(c, b.x, b.y, b.r, b.rot, true, b.v);
+      else if (gfx.TER[b.kind]) gfx.TER[b.kind](c, b, S.t);
     }
     c.globalAlpha = 1;
+    if (S.L.id === 'spiegelmeer') gfx.spiegelgasse(c, S, S.t);
   }
   /* Gelände-Gegner als Flächen: zerstörbarer Meteorit und Geschütz (Sockel + drehbares Rohr). */
   function drawSolid(c, e) {   // zerstörbarer Meteorit; das Geschütz zeichnet enemy-art.js
     drawRock(c, e.x, e.y, e.r / SP.game.ROCK_HIT, e.rot, false, e.v | 0);
-    if (e.flash > 0) { c.globalAlpha = 0.35; c.fillStyle = '#ffffff'; c.beginPath(); c.arc(e.x, e.y, e.r * 0.9, 0, TAU); c.fill(); c.globalAlpha = 1; }
+    const fl = SP.fx.flashOf(e); if (fl > 0) { c.globalAlpha = fl / 2; c.fillStyle = '#ffffff'; c.beginPath(); c.arc(e.x, e.y, e.r * 0.9, 0, TAU); c.fill(); c.globalAlpha = 1; }
     gfx.fxBody(c, e);
   }
 
+  gfx.TER = {};   // weitere Geländearten: js/gfx/umfeld.js
   gfx.drawTerrain = drawTerrain; gfx.drawSolid = drawSolid;
 })();

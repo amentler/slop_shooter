@@ -57,7 +57,7 @@
 
   const clampX = function (x, m) { return Math.max(m, Math.min(W - m, x)); };
   const wrapA = function (a) { while (a > Math.PI) a -= TAU; while (a < -Math.PI) a += TAU; return a; };
-  const lvlV = function () { return 1 + 0.1 * (G.S.idx | 0); };   // Geschosstempo steigt je Mission wie bei den alten Typen
+  const lvlV = function () { return 1 + 0.1 * Math.min(SP.SHOT_IDX_MAX, G.S.idx | 0); };   // Geschosstempo steigt je Mission wie bei den alten Typen, höchstens bis Mission 6
   const canFire = function (e) { return !G.S.test && !G.S.p.dead && e.y > 10 && e.y < V.H * 0.72; };
   function countType(type) { let n = 0; for (const o of G.S.enemies) if (!o.dead && o.type === type) n++; return n; }
 
@@ -101,7 +101,7 @@
       const S = G.S;
       e.y += d.speed * dt; e.rot += 1.2 * dt;
       if (e.t < d.fuse) return;
-      e.dead = true; e.gone = true; FX.boom(e.x, e.y, '#ff7a2e', 1, e.r, { ringMax: 40 });
+      e.dead = true; e.gone = true; FX.boom(e.x, e.y, d.color, 1, e.r, { ringMax: 40 });
       if (!S.p.dead && e.y < V.H) for (let i = 0; i < d.blast.n; i++) eShot(e.x, e.y, i / d.blast.n * TAU + 0.39, d.blast.speed, shotOf(d.blast, '#ffb03d'));
     },
     /* Bollwerk: Schild zu = unverwundbar; öffnet zum Feuern und ist dann verwundbar */
@@ -203,7 +203,8 @@
       if (!h || h.dead) { e.dead = true; e.gone = true; return; }
       e.x = h.x + e.ox; e.y = h.y + e.oy;
       if (p.dead || e.y < -20) return;
-      e.ang += Math.max(-d.gun.turn * dt, Math.min(d.gun.turn * dt, wrapA(aimFrom(e.x, e.y) - e.ang)));
+      if (!(h.spiegel && e.fireT < SP.TERRAIN.spiegel.zeigen))   // Spiegelgasse: die gezeigte Bahn steht fest
+        e.ang += Math.max(-d.gun.turn * dt, Math.min(d.gun.turn * dt, wrapA(aimFrom(e.x, e.y) - e.ang)));
       if (e.mid != null) e.ang = e.mid + Math.max(-1.35, Math.min(1.35, wrapA(e.ang - e.mid)));   // Wandgeschütz: nur in den Gang
       if (S.test || e.arm || e.y < 20 || e.y > V.H * 0.8) return;
       e.fireT -= dt;
@@ -265,7 +266,7 @@
           e.fireT -= dt;
           if (e.fireT <= 0) {
             e.fireT = d.fire.every;
-            const v = d.fire.speed * (1 + 0.1 * S.idx);
+            const v = d.fire.speed * lvlV();
             if (d.fire.type === 'down') eShot(e.x, e.y + e.r, Math.PI / 2, v, shotOf(d.fire));
             else if (d.fire.type === 'aim') eShot(e.x, e.y + e.r, aimFrom(e.x, e.y), v, shotOf(d.fire, '#ff7ad9'));
             else fan(e.x, e.y + e.r, aimFrom(e.x, e.y), 3, 0.5, v, shotOf(d.fire, '#c9a6ff'));
@@ -281,12 +282,13 @@
       }
       e.accT -= real;
       if (e.acc > 0 && e.accT <= 0) sys.flushDmg(e);
-      if (!p.dead && p.skill !== 'phase') {
+      if (e.boss) sys.bodyHit(e, real);
+      else if (!p.dead && p.skill !== 'phase') {
         if (sys.near(e, p.x, p.y, 9 * K.ship)) {
           const d = e.def;
-          if (p.skill === 'schild') { if (!e.boss) sys.kill(e); }
-          else if (p.inv <= 0) { sys.hurt((e.boss ? SP.IMPACT.ramBoss : d.ram || SP.IMPACT.ram) * S.L.dmgMul, e); if (!e.boss) sys.kill(e); else p.inv = 0.7; }
-          else if (p.hitT > 0 && !e.boss) sys.kill(e);   // kurz nach einem Treffer: kein Schaden am Schiff, der Gegner zerschellt trotzdem
+          if (p.skill === 'schild') sys.kill(e);
+          else if (p.inv <= 0 && !(p.touchT > 0)) { sys.hurt((d.ram || SP.IMPACT.ram) * S.L.dmgMul, e); sys.kill(e); }
+          else if (p.hitT > 0) sys.kill(e);   // kurz nach einem Treffer: kein Schaden am Schiff, der Gegner zerschellt trotzdem
         }
       }
       /* Wingmen: ein Zusammenstoß zerstört den Wingman (für den Rest der Mission) und den Gegner */
@@ -307,6 +309,7 @@
     for (const b of S.eb) {
       b.x += b.vx * dt; b.y += b.vy * dt;
       if (b.arm) { sys.steerEnemyShot(b, dt); if (b.dead) continue; }
+      if (b.glut) { sys.glutball(b); if (b.dead) continue; }
       if (b.y > V.H + 20 || b.y < -40 || b.x < -20 || b.x > W + 20 || sys.ebTerrain(b, dt)) { b.dead = true; continue; }
       if (p.dead) continue;
       const dx = b.x - p.x, dy = b.y - p.y;
@@ -328,6 +331,6 @@
   }
 
   G.AI = enemyAI;
-  Object.assign(sys, { buildQueue: buildQueue, aimFrom: aimFrom, eShot: eShot, fan: fan, spawnEnemy: spawnEnemy, spawnBrood: spawnBrood, clampX: clampX, countType: countType,
+  Object.assign(sys, { buildQueue: buildQueue, shotV: lvlV, aimFrom: aimFrom, eShot: eShot, fan: fan, spawnEnemy: spawnEnemy, spawnBrood: spawnBrood, clampX: clampX, countType: countType,
     splitEnemy: splitEnemy, updateWaves: updateWaves, updateEnemies: updateEnemies, updateEnemyShots: updateEnemyShots });
 })();

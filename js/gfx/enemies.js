@@ -16,7 +16,7 @@
     stachel: mir([0, 23, 2.8, 8, 4.8, -4, 3.4, -14, 0, -17]), elster: mir([0, 8, 5, 3, 21, 9, 22, 2, 10, -8, 3, -7, 0, -11]),
     goliath: mir([0, 38, 15, 36, 21, 27, 56, 29, 64, 36, 92, 29, 106, 12, 106, -10, 94, -24, 66, -26, 58, -36, 26, -37, 19, -46, 0, -46]),
     hydra: mir([0, 26, 12, 30, 26, 22, 36, 6, 44, -10, 32, -14, 38, -32, 20, -24, 10, -38, 0, -28]), leviathan: mir([0, 42, 14, 41, 27, 33, 36, 16, 38, -6, 32, -26, 18, -36, 0, -38]),
-    arachne: mir([0, 2, 9, 0, 21, -10, 28, -28, 22, -48, 9, -60, 0, -64])
+    arachne: mir([0, 31, 8, 31, 14, 24, 18, 14, 13, 1, 18, -16, 26, -29, 27, -41, 20, -56, 9, -65, 0, -67])
   });
   function fxBody(c, e) {
     const S = SP.game.S;
@@ -46,27 +46,31 @@
     }
     for (const e of S.enemies) {
       if (e.y < -140) continue;
-      const fl = e.flash > 0 ? (e.boss ? 0.28 : 0.7) : 0;
+      if (S.nacht > 0 && gfx.nachtlicht(c, e, t)) continue;   // Nachtseite: ferne Gegner sind nur Lichter (umfeld.js)
       if (e.burnT > 0) FX.heat(c, e, t);
-      if (e.def.solid === 'rock') { gfx.drawSolid(c, e); continue; }
-      if (e.elite) elite(c, e, t);
-      if (e.type === 'stachel' && !e.mode && e.aimT) {   // Ziellinie: erst gestrichelt, eingerastet weiß
-        const lock = e.aimT >= 1.0;
-        c.strokeStyle = lock ? '#ffffff' : e.def.color; c.lineWidth = lock ? 2 : 1; c.globalAlpha = lock ? 0.9 : 0.25 + 0.4 * e.aimT;
-        if (!lock) c.setLineDash([5, 8]);
-        c.beginPath(); c.moveTo(e.x, e.y + 20 * e.z); c.lineTo(e.x, V.H); c.stroke(); c.setLineDash([]); c.globalAlpha = 1;
-      }
-      c.save(); c.translate(e.x, e.y); if (e.z) c.scale(e.z, e.z);   // Größenfaktor (SP.SIZE) samt Elitezuschlag
-      if (e.boss) art.boss[e.type](c, e, t, fl);
-      else {
-        if (e.rot && !e.def.solid) c.rotate(e.rot);
-        art.enemy[e.type](c, e, t, fl, e.rot ? 0 : bank(e));
-      }
-      c.restore(); c.globalAlpha = 1;
-      if (e.arm) gfx.drawArm(c, e, t);
-      fxBody(c, e);
+      gfx.drawEnemy(c, e, t);
     }
     c.lineCap = 'butt'; c.lineJoin = 'round';
+  };
+  gfx.drawEnemy = function (c, e, t) {
+    const fl = FX.flashOf(e);
+    if (e.def.solid === 'rock') { gfx.drawSolid(c, e); return; }
+    if (e.elite) elite(c, e, t);
+    if (e.type === 'stachel' && !e.mode && e.aimT) {   // Ziellinie: erst gestrichelt, eingerastet weiß
+      const lock = e.aimT >= 1.0;
+      c.strokeStyle = lock ? '#ffffff' : e.def.color; c.lineWidth = lock ? 2 : 1; c.globalAlpha = lock ? 0.9 : 0.25 + 0.4 * e.aimT;
+      if (!lock) c.setLineDash([5, 8]);
+      c.beginPath(); c.moveTo(e.x, e.y + 20 * e.z); c.lineTo(e.x, V.H); c.stroke(); c.setLineDash([]); c.globalAlpha = 1;
+    }
+    c.save(); c.translate(e.x, e.y - 2.5 * fl); if (e.z) c.scale(e.z, e.z);   // Größenfaktor (SP.SIZE) samt Elitezuschlag
+    if (e.boss) art.boss[e.type](c, e, t, fl);
+    else {
+      if (e.rot && !e.def.solid) c.rotate(e.rot);
+      art.enemy[e.type](c, e, t, fl, e.rot ? 0 : bank(e));
+    }
+    c.restore(); c.globalAlpha = 1;
+    if (e.arm) gfx.drawArm(c, e, t);
+    fxBody(c, e);
   };
   gfx.fxBody = fxBody;
 })();

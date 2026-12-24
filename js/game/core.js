@@ -135,7 +135,7 @@
       up: Object.keys(SP.PICKUPS).reduce(function (a, k) { a[k] = 0; return a; }, {}),
       pickups: [], coins: [], wings: [], wingT: 0, dropT: rand(6, 10), smallT: rand(2, 4), maxShield: st.shield, crit: st.crit, spT: 1, spK: 0,
       p: { x: W / 2, y: V.H - V.bot - 82, tx: W / 2, ty: V.H - V.bot - 82, vx: 0, vy: 0, bank: 0, hull: st.hull, shield: st.shield,
-           sDelay: 0, inv: 0, hitT: 0, cd: 0, cdMax: st.cd, heat: 0, overheat: false, energy: st.energyCap, pf: 1, reflectT: 0, skill: null, skillT: 0, dead: false, flash: 0 }
+           sDelay: 0, inv: 0, hitT: 0, cd: 0, cdMax: st.cd, heat: 0, overheat: false, energy: st.energyCap, pf: 1, reflectT: 0, kvx: 0, kvy: 0, kt: 0.13, effT: 0, stunT: 0, rootT: 0, flingT: 0, touchT: 0, softT: 0, joltT: 0, rot: 0, skill: null, skillT: 0, dead: false, flash: 0 }
     };
   };
   /* st = Etappe (0 = erste); sum = was frühere Etappen desselben Zeitraffers ergaben (G.simulate) */
@@ -294,6 +294,7 @@
       if (sys.terrainHit(cx, cy - 45, 13 + m)) cost += 40;
       if (P.lane && sys.terrainHit(cx, cy - 95, 14)) cost += 18;
     }
+    if (S.ter.length) cost += sys.umfeldCost(cx, cy, P.lane);   // Sturm, Glutflecken, Dämmerungsgrenze
     if (tg.e) cost += 12 * Math.min(200, Math.abs(cx - tg.x)) / 100;
     cost += 6 * Math.abs(cy - tg.home) / 100;
     if (tg.u) { const dx = cx - tg.u.x, dy = cy - tg.u.y; cost += P.pick * 14 * Math.sqrt(dx * dx + dy * dy) / 100; }
@@ -354,6 +355,7 @@
     tryAt(p.x, p.y);
     for (const r of P.steps) for (let i = 0; i < 8; i++) tryAt(p.x + Math.cos(i * TAU / 8) * r, p.y + Math.sin(i * TAU / 8) * r);
     tryAt(tg.x, tg.home);
+    for (const b of S.ter) if (b.kind === 'schild') tryAt(b.x, p.y);   // Schatten im Sonnensturm
     tryAt(p.x + Math.max(-150, Math.min(150, tg.x - p.x)), p.y);
     if (tg.u) tryAt(tg.u.x, tg.u.y);
     p.tx = best[0] + rand(-P.wob, P.wob); p.ty = best[1] + rand(-P.wob, P.wob); clampTarget(p);
@@ -449,7 +451,7 @@
     } else if (art === 'muenzen') {   // alle sechs Credit-Objekte nebeneinander, darunter ihr Mindestwert
       SP.COINS.kinds.forEach(function (d, i) {
         const cx = 45 + i * 62;
-        S.coins.push({ x: cx, y: y, vx: 0, vy: 0, v: Math.max(SP.COINS.round, d.min), k: i, t: (0.35 - cx) / 5 });
+        S.coins.push({ x: cx, y: y, vx: 0, vy: 0, v: Math.max(SP.COINS.round, d.min), k: i, t: (0.35 - cx) / 3 });
         FX.text(cx, y + 34, SP.util.fmt(Math.max(SP.COINS.round, d.min)), d.color, false);
       });
     } else if (art === 'rocket') FX.blast(x, y, 60, { color: '#ff9a3d', c2: '#ffffff', c3: '#ff3d2e' });

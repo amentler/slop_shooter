@@ -9,18 +9,18 @@
   const rand = SP.util.rand;   // Zufall der Simulation (SP.rng)
 
   /* Schaden ohne weißes Aufblitzen (Brand, Strahl): sonst wäre der Gegner dauerhaft weiß. */
-  function dot(e, d) { const f = e.flash; damage(e, d, false); e.flash = f; }
+  function dot(e, d) { damage(e, d, false, true); }
   /* ---------- Schaden ---------- */
   function flushDmg(e) {
     if (e.acc >= 0.5) FX.text(e.x + rand(-8, 8), e.y - e.r - 2, String(Math.round(e.acc)), e.accCrit ? '#ffe14d' : '#ffffff', e.accCrit ? 2 : false);   // 2 = Krit: groß, mit Kontur, springt auf
     e.acc = 0; e.accCrit = false; e.accT = 0.22;
   }
-  function damage(e, d, crit) {
+  function damage(e, d, crit, still) {
     const S = G.S;
     if (e.dead) return;
     if (e.block) { e.blockT = S.t + 0.15; return; }   // Schild zu (Bollwerk, Matriarchin): kein Schaden
     if (e.ward > S.t) d *= e.wardTake;   // vom Hüter geschützt
-    e.hp -= d; e.flash = 0.07; e.acc += d; if (crit) e.accCrit = true;
+    e.hp -= d; e.acc += d; if (!still) FX.mark(e, d, S.t); if (crit) e.accCrit = true;
     if (e.hp <= 0) kill(e);
   }
   /* Credits fallen als Münzen und Kristalle (Regeln und Werte: SP.COINS). total = Wert des Abschusses, base = Grundwert
@@ -67,6 +67,7 @@
       FX.kill(e);
       if (e.guard) sys.guardKill();
       if (e.def.split) sys.splitEnemy(e);
+      if (e.def.rest) sys.rest(e);   // hinterlässt etwas (umfeld.js)
       S.shake = Math.max(S.shake, 2);
     }
   }
@@ -202,7 +203,7 @@
     const p = S.p;
     if (S.test || p.dead || p.inv > 0 || p.skill === 'schild' || p.skill === 'phase' || S.over) return;
     d = Math.min(d, SP.IMPACT.cap * (S.st.hull + S.maxShield));   // nie tödlich aus voller Gesundheit
-    p.sDelay = S.st.sDelay; p.inv = p.hitT = 0.35; p.flash = 0.25; S.shake = Math.max(S.shake, 7); FX.stop(0.06);
+    p.sDelay = S.st.sDelay; p.inv = p.hitT = 0.35; p.flash = 0.25; S.shake = Math.max(S.shake, 7); FX.stop(0.03);
     SP.audio.play(p.shield >= d ? 'shieldHit' : 'hullHit');
     if (p.shield > 0) { const a = Math.min(p.shield, d); p.shield -= a; d -= a; }
     p.hull -= d;
@@ -453,7 +454,7 @@
   function useSkill() {
     const S = G.S;
     const p = S.p;
-    if (!S.ship.skill || p.cd > 0 || p.dead || S.over || p.stunT > 0) return;
+    if (!S.ship.skill || p.cd > 0 || p.dead || S.over || p.stunT > 0 || p.flingT > 0) return;
     p.cd = p.cdMax;
     const id = S.ship.skill.id, col = S.ship.color;
     SP.audio.play('skill', { id: id });
@@ -528,22 +529,22 @@
          Wendigkeit (st.agility: Attribut und Manöverdüse) teilt alle Zeiten – auch die Vorhaltezeit beim Ziehen, das
          Verhältnis von Bremsen zu Vorhalten bleibt also gleich. Die Geschwindigkeit nähert sich dem Sollwert höchstens
          ganz an (k ≤ 1) und der Sollwert reicht je Bild nie über den Zielpunkt hinaus: das Schiff wird nie zurückgezogen. */
-      let wx, wy, tau;
+      let wx, wy, tau; const agil = st.agility * sys.grip();   // nach einem schweren Stoß greift die Steuerung erst weich wieder
       if (held) { wx = 0; wy = 0; tau = 0.05; p.tx = p.x; p.ty = p.y; }
       else if (kx || ky) {
         const l = Math.sqrt(kx * kx + ky * ky);
-        wx = kx / l * vmax * 1.4; wy = ky / l * vmax * 1.4; tau = 0.10 / st.agility;
+        wx = kx / l * vmax * 1.4; wy = ky / l * vmax * 1.4; tau = 0.10 / agil;
         p.keyMode = true;
       } else if (p.keyMode) {
-        wx = 0; wy = 0; tau = 0.13 / st.agility;
+        wx = 0; wy = 0; tau = 0.13 / agil;
       } else {
         const dx = p.tx - p.x, dy = p.ty - p.y;
-        const lead = Math.max(dt, 0.10 / st.agility);
+        const lead = Math.max(dt, 0.10 / agil);
         wx = dx / lead; wy = dy / lead;
         const wl = Math.sqrt(wx * wx + wy * wy), cap = vmax * 3;
         if (wl > cap) { wx *= cap / wl; wy *= cap / wl; }
         const braking = wx * wx + wy * wy < p.vx * p.vx + p.vy * p.vy;
-        tau = (braking ? 0.03 : 0.08) / st.agility;
+        tau = (braking ? 0.03 : 0.08) / agil;
       }
       const k = Math.min(1, dt / tau);
       p.vx += (wx - p.vx) * k; p.vy += (wy - p.vy) * k;
@@ -573,9 +574,9 @@
 
       /* Hitze: aktive Waffen heizen auf, die Kühlung führt ab; bei 100 ist die Bewaffnung gesperrt. */
       S.beams.length = 0;
-      p.heat = Math.max(0, p.heat - st.cool * dt);
+      p.heat = Math.max(0, p.heat - st.cool * (S.kuehl || 1) * dt);   // kuehl: Hitze oder Kälte des Umfelds (umfeld.js)
       if (p.overheat && p.heat <= SP.HEAT_RESUME) p.overheat = false;
-      if (!S.over && !p.overheat && !(p.stunT > 0)) {   // betäubt: die Waffen schweigen
+      if (!S.over && !p.overheat && !(p.stunT > 0) && !(p.flingT > 0)) {   // betäubt oder geschleudert: die Waffen schweigen
         const over = p.skill === 'overcharge', boost = phase ? 1.5 : over ? 1.3 : 1;
         for (const w of S.weapons) {
           if (w.charge) { chargeStep(dt, boost, w, over); continue; }   // aufladende Waffen: laden immer, feuern auf Knopfdruck
@@ -613,7 +614,7 @@
         if (b.pierce > 0) { b.pierce--; (b.hit || (b.hit = [])).push(e); }
         else { b.dead = true; break; }
       }
-      if (!b.dead && sys.pbTerrain(b)) b.dead = true;
+      if (!b.dead && sys.pbTerrain(b, dt)) b.dead = true;
     }
   }
   function updateDrops(dt) {

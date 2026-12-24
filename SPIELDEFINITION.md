@@ -117,13 +117,21 @@ Das Aussehen der Waffen steht in Abschnitt 8.
 - [A] Unten liegen bis zu fünf große runde Waffenknöpfe.
 - [V] Ein Knopf schaltet eine normale Waffe ein oder aus und löst eine geladene Superwaffe aus. Er zeigt Icon, Ladestand und Schussrichtung; die Knöpfe stehen in der Reihenfolge der Waffenplätze. Schiffe ohne Skill haben keinen Skill-Knopf.
 - [V] Weitere Anzeigen: Hitze, Energie, Credits, Bossleben, Schadenszahlen.
+- [A] Vor jedem der vier Balken oben links steht ein eindeutiges Zeichen in Balkenfarbe: Herz (Leben), Schild, Flamme (Hitze), Blitz (Energie). Dieselben Zeichen und Farben gelten in Werkstatt, Hangar und an den Geräten. Leben und Schild sind kräftiger als Hitze und Energie.
+- [A] Energie ist zurückgenommen, solange reichlich da ist, und wird unter 60 % deutlich. Hitze ab 80 % („Heiß“) und Energie ab 20 % („Energie knapp“) pulsieren ruhig mit Wort am Balken; danach „Überhitzt“ und „Energie leer“. Farbe ist nie das einzige Merkmal.
+- [A] Überhitzt zeigen die Knöpfe der pausierenden Waffen eine Flamme.
+- [A] Beim ersten Flug stehen kurz die Namen neben den Balken ([V] 9 Sekunden, einmal je Spielstand); die Pause erklärt alle vier.
 - [O] Ein Schiff mit fünf Waffenplätzen und Co-Pilot (heute die Aegis) hat sechs Waffen und damit sechs Knöpfe. Das widerspricht der Höchstzahl von fünf. Zu entscheiden: Bekommt die Waffe des Co-Piloten keinen Knopf, oder gilt die Höchstzahl nur für die eigenen Waffen?
 
 ## 4. Kampagne und Gegner
 
 - [A] Die Kampagne hat zehn Missionen mit steigender Schwierigkeit. Sie werden der Reihe nach freigeschaltet und sind wiederholbar.
-- Gebaut sind sechs Missionen: Trümmerfeld, Ionen-Nebel und Zitadelle sind [A], Minengürtel, Schwarmträger und Schlund hat das Leveldesign ergänzt [V].
-- [O] Die Missionen 7 bis 10 sind nicht entworfen: Namen, Bosse, Gelände und Wellenpläne fehlen. Richtwerte für Einnahmen und Gegnerstärke stehen in `WIRTSCHAFT.md`, Abschnitte 1.2 und 5.2.
+- Gebaut sind acht Missionen: Trümmerfeld, Ionen-Nebel und Zitadelle sind [A], Minengürtel, Schwarmträger, Schlund, Spiegelmeer und Zwielicht hat das Leveldesign ergänzt [V].
+- [V] Mission 7 Spiegelmeer: Spiegelplatten und die Wände der Spiegelgasse werfen Geschosse beider Seiten genau einmal zurück; abgeprallte Gegnergeschosse sind langsamer, hell umrandet und fliegen nie nach oben. Neuer Gegner Ebenbild (fliegt spiegelbildlich zum Schiff). Boss Narziss mit Photonenfächer und Prismen-Railgun.
+- [V] Mission 8 Zwielicht: Das Umfeld wirkt aufs Schiff – Sonnenstürme, vor denen nur der Schatten einer Schildplatte schützt, eine Nachtseite mit besserer Kühlung und schlechter Sicht, eine wandernde Grenze zwischen heiß und kalt. Neuer Gegner Glutling (hinterlässt einen Glutfleck). Boss Janus mit Supernova und Frosthagel.
+- [A] Ab Mission 7 braucht der Auftraggeber 2,5 bis 3,5 Versuche; man muss sich ständig bewegen. [V] Dafür laufen neben den Wellen angekündigte Angriffe: Randgeschütze, Kreuzfeuer in Bahnen, Peilstrahlen und Schüsse mit Vorhalt (`MISSIONEN.md`, Abschnitt 3.8).
+- [V] Das Tempo der Gegnergeschosse steigt nur bis Mission 6.
+- [V] Die Missionen 9 Treibjagd und 10 Herzwerk sind entworfen, aber nicht gebaut (`MISSIONEN.md`, Abschnitt 3).
 - [A] Ein guter Spieler schafft eine Mission im ersten Versuch, ein schwacher braucht zwei bis drei Versuche. Verbesserungen sind deshalb substanziell oder droppen oft. Mission 2 darf auch einem guten Spieler im ersten Versuch misslingen (in Arbeit).
 - [A] Mission 1 ist etwas schwieriger als in der ersten Fassung. Gebaut: mehr und stärkere Gegner, darunter Panzer, und Schaden ×1,05.
 - [A] Der Skill soll nicht ständig nötig sein. Manche Gegner fallen mit einem einzigen Schuss.

@@ -92,7 +92,7 @@
                 Wert). Er verkauft je Basiswaffe insgesamt höchstens 2^cap − 1 Stück: daraus lässt sich auch durch eigenes
                 Verschmelzen nichts über cap bauen. Darüber hinaus zählen Funde.
        factor – Preisfaktor des n-ten Stücks: 1.–3. Stück, 4.–7., 8.–15., 16.–31., 32.–63. (reicht jeweils für eine Stufe mehr) */
-  SP.DEALER = { cap: [2, 3, 3, 4, 4, 5, 6], factor: [1, 3, 8, 20, 50] };
+  SP.DEALER = { cap: [2, 3, 3, 4, 4, 5, 6, 6, 6], factor: [1, 3, 8, 20, 50] };
   SP.dealerCap = function () { const c = SP.DEALER.cap; return c[Math.min(c.length - 1, SP.completedCount())]; };
 
   /* Tempofaktor für die Bewegung aller normalen Gegner (jede Bewegungsart, auch Seitwärts- und Sturzflug). Gilt nicht für
@@ -110,8 +110,18 @@
        immune – Sekunden nach dem Ende einer Wirkung, in denen keine weitere greift; stunMax, rootMax, pushMax – Obergrenzen
        tau    – Abklingzeit des Stoßes in s
        cap    – ein einzelner Treffer kostet höchstens diesen Anteil von Hülle + Schild (nie tödlich aus voller Gesundheit)
-       ram, ramBoss, ramHit – Schaden (× dmgMul) und Wirkung beim Rammen, wenn der Gegner nichts Eigenes nennt */
-  SP.IMPACT = { immune: 2, stunMax: 0.6, rootMax: 0.8, push: 50, pushMax: 80, tau: 0.13, cap: 0.34, ram: 24, ramBoss: 34, ramHit: { push: 1.1 } };
+       soft   – Sekunden, in denen die Steuerung nach einem schweren Stoß weich zurückkehrt
+       jolt, joltGap – Ruck jedes übrigen Treffers in Einheiten Weg, höchstens alle joltGap Sekunden
+       ram, ramBoss – Schaden (× dmgMul) beim Rammen, wenn der Gegner nichts Eigenes nennt
+       wall   – Stoß von Wand, Felsen oder Plattform weg
+       ramHit – Stoß normaler Gegner: min bis Radius r0, max ab r1 (Grundmaße), dazwischen gleitend; def.hit.push gilt mindestens
+       fling  – Zusammenstoß mit Bossteilen: Weg min … max (Anteil der Feldbreite, min bei stehendem Teil, max ab Tempo speed),
+                mass Faktor je Boss, along Anteil der Bewegungsrichtung des Teils, tau Abklingzeit, hold Kontrollverlust in s
+                (stehendes … schnelles Teil), touch Berührungsschutz danach in s, soft weiche Rückkehr der Steuerung in s,
+                back Rückprall am Rand, block Tempo, mit dem ein Teil das geschützte Schiff beiseiteschiebt */
+  SP.IMPACT = { immune: 2, stunMax: 0.6, rootMax: 0.8, push: 64, pushMax: 115, tau: 0.13, soft: 0.25, jolt: 9, joltGap: 0.6, cap: 0.34, ram: 24, ramBoss: 34, wall: 0.7,
+    ramHit: { min: 0.5, max: 1.8, r0: 10, r1: 26 },
+    fling: { min: 0.43, max: 0.58, speed: 500, mass: { goliath: 1.15, leviathan: 1.1 }, along: 0.9, tau: 0.2, hold: [0.38, 0.5], touch: 0.9, soft: 0.45, back: 0.75, block: 700 } };
 
   /* ---------- Waffenstufen, Hitze, Waffen-Upgrades ----------
      Stufen: zwei gleiche Waffen gleicher Stufe ergeben eine der nächsten Stufe (bis WEAPON_MAX_LVL),

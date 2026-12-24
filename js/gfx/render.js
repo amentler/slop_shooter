@@ -125,8 +125,10 @@
 
   function hull(c, t, m) {   // m = Größe, Vorgabe die des Flugs
     const S = SP.game.S, p = S.p;
-    c.globalAlpha = p.skill === 'phase' ? 0.4 : (p.inv > 0 && (t * 30 | 0) % 2 ? 0.5 : 1);
-    gfx.drawShip(c, S.shipId, p.x, p.y, m || KS, t, p.bank); c.globalAlpha = 1;
+    c.globalAlpha = p.skill === 'phase' ? 0.4 : p.touchT > 0 && !(p.flingT > 0) ? (SP.game.sys.calm() ? 0.65 : (t * 14 | 0) % 2 ? 0.35 : 1) : p.inv > 0 && (t * 30 | 0) % 2 ? 0.5 : 1;   // Berührungsschutz blinkt langsam
+    if (p.rot) { c.save(); c.translate(p.x, p.y); c.rotate(p.rot); gfx.drawShip(c, S.shipId, 0, 0, m || KS, t, 0); c.restore(); }   // geschleudert (js/game/impact.js)
+    else gfx.drawShip(c, S.shipId, p.x, p.y, m || KS, t, p.bank);
+    c.globalAlpha = 1;
   }
   /* Das eigene Schiff vor allen Effekten (SP.GLANZ): Licht über seinem Umriss wird abgedunkelt und es selbst noch einmal
      gezeichnet; der Bloom ist dort schwächer. Beim Auslösen einer Superwaffe darf es kurz überstrahlen. */
@@ -136,9 +138,10 @@
     for (const w of S.weapons) if (w.charge && w.tier > 1 && w.flashT > 0.22 - Q.super) k = Math.min(k, 1 - 0.75 * (w.flashT - 0.22 + Q.super) / Q.super);
     L.daempfen(p.x, p.y, 34 * m, Q.bloom * k); dim = Q.bloom * k;
     const s = SHAPES[S.shipId], z = m * 1.12;
+    const cr = Math.cos(p.rot || 0) * z, sr = Math.sin(p.rot || 0) * z;
     const form = function (q) {
-      q.globalAlpha = Q.schiff * k; q.beginPath(); q.moveTo(p.x + s[0] * z, p.y + s[1] * z);
-      for (let i = 2; i < s.length; i += 2) q.lineTo(p.x + s[i] * z, p.y + s[i + 1] * z);
+      q.globalAlpha = Q.schiff * k; q.beginPath(); q.moveTo(p.x + s[0] * cr - s[1] * sr, p.y + s[0] * sr + s[1] * cr);
+      for (let i = 2; i < s.length; i += 2) q.lineTo(p.x + s[i] * cr - s[i + 1] * sr, p.y + s[i] * sr + s[i + 1] * cr);
       q.closePath(); q.fill();
     };
     c.globalCompositeOperation = 'source-over'; FX.glow(c, p.x, p.y, 20 * m, '#03040b', Q.hof * k);
@@ -147,12 +150,22 @@
     c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
   }
 
+  /* Roter Schein am Bildrand auf der Seite, von der ein Treffer kam (S.edge, js/game/impact.js): Leuchtscheiben, kein Verlauf */
+  function drawEdge(c, S) {
+    const q = S.edge, age = q ? S.t - q.t : 1;
+    if (age >= 0.4) return;
+    const k = q.a * (1 - age / 0.4) * (SP.game.sys.calm() ? 0.5 : 1), s = Math.min(W / 2 / Math.max(0.001, Math.abs(q.x)), V.H / 2 / Math.max(0.001, Math.abs(q.y)));
+    const x = W / 2 + q.x * s, y = V.H / 2 + q.y * s, side = Math.abs(q.x) * s > W / 2 - 1, d = side ? V.H / 9 : W / 5;
+    for (let i = -3; i <= 3; i++) FX.glow(c, x + (side ? 0 : i * d), y + (side ? i * d : 0), 78 - 7 * Math.abs(i), '#ff2038', 0.6 * k * (1 - Math.abs(i) / 4));
+  }
+
   /* ---------- Rendering ---------- */
   function render() {
     const S = SP.game.S;
     const p = S.p, t = S.t, c = gfx.leucht.stift(ctx);   // Zeichenstift der WebGL-Schicht, ohne WebGL ctx selbst
     const welt = gfx.welt.bild(S);   // Hintergrundwelt: in der Schicht unter allem, ohne WebGL auf eigener Leinwand unter dieser
-    const sa = Math.min(S.shake, 14) * 0.5, sx = Math.sin(t * 61) * sa, sy = Math.cos(t * 53) * sa;   // weiche Schwingung statt Zittern
+    const wk = SP.game.sys.shakeK(), sa = Math.min(S.shake, 14) * 0.5 * wk, q = S.kick, ka = q && t - q.t < 0.4 ? q.a * wk * Math.exp(-11 * (t - q.t)) * Math.cos(42 * (t - q.t)) : 0;   // ka = Ruck in Stoßrichtung (js/game/impact.js)
+    const sx = Math.sin(t * 61) * sa + (ka && q.x * ka), sy = Math.cos(t * 53) * sa + (ka && q.y * ka);   // weiche Schwingung statt Zittern
     V.sx = sx; V.sy = sy;
     if (c === ctx || leer !== cv.width + 'x' + cv.height) {   // unter der Schicht bleibt die Leinwand leer und wird nicht neu gezeichnet
       ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
@@ -195,17 +208,14 @@
     FX.drawSmoke(c);   // Rauch: nicht additiv, über Gegnern und Spieler
 
     /* Münzen und Kristalle (Aussehen nach dem Wert des Objekts) */
-    for (const m of S.coins) gfx.drawCoin(c, m.x, m.y, m.k, m.t * 5 + m.x, Math.max(KD, K.min.coin / V.cssScale / 2 / SP.COINS.kinds[m.k].r));
+    for (const m of S.coins) gfx.drawCoin(c, m.x, m.y, m.k, m.t * 3 + m.x, Math.max(KD, K.min.coin / V.cssScale / 2 / SP.COINS.kinds[m.k].r));
 
     /* Upgrade-Drops */
     c.textAlign = 'center'; c.textBaseline = 'middle';
     const kd = Math.max(KD, K.min.drop / V.cssScale / 24);
     for (const u of S.pickups) {
-      const wd = u.type === 'weapon', d = wd ? SP.MODULES[u.w.id] : SP.PICKUPS[u.type], pr = (11 + Math.sin(u.t * 6) * 1.5) * kd;
-      const n = wd ? 4 : 6;   // Waffen als Raute, Upgrades als Sechseck
-      c.beginPath();
-      for (let i = 0; i < n; i++) { const a = (wd ? 0 : u.t * 1.2) + i * TAU / n; c.lineTo(u.x + Math.cos(a) * pr * (wd ? 1.2 : 1), u.y + Math.sin(a) * pr * (wd ? 1.2 : 1)); }
-      c.closePath(); neon(c, d.color, 2, 0.3);
+      const wd = u.type === 'weapon', d = wd ? null : SP.PICKUPS[u.type];
+      gfx.drawPickup(c, u, kd);   // Waffen als Raute, Upgrades als Sechseck, beide in Gold gefasst (beute.js)
       c.fillStyle = '#ffffff'; c.font = '700 ' + type(12 * kd); c.fillText(wd ? (u.w.lvl > 1 ? '+' + u.w.lvl : '+') : d.sym, u.x, u.y + 0.5);
     }
     c.textBaseline = 'alphabetic';
@@ -227,10 +237,13 @@
     for (const bm of S.beams) { bm.mq = bq; drawBeam(c, bm, t); }
     if (!p.dead) for (const w of S.weapons) if (w.mz > t) FX.drawMuzzle(c, w, p.x + w.mx * KS, p.y + w.my * KS, t, mq);   // Mündungsfeuer
     for (const b of S.pb) drawShot(c, b, t);
-    gfx.drawElements(c, S, t);   // Eis und Elektro an Gegnern, Lichtbögen
     FX.draw(c, S.eb.length, p.x, p.y);
+    drawEdge(c, S);
     gfx.leucht.ende(c);
     FX.drawRings(c);
+    gfx.clearTargets(c, t);   // Gegner unter Beschuss bleiben erkennbar
+    gfx.drawElements(c, S, t);   // Eis und Elektro an Gegnern, Lichtbögen
+    c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
     if (!p.dead) clearHull(c, t);   // ab hier liegt nichts Eigenes mehr über dem Schiff
     drawTexts(c, t, true);
     gfx.drawArmTells(c, t);   // Ankündigungen der Gegnerwaffen über allen Effekten
@@ -240,18 +253,18 @@
     c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
 
     c.textAlign = 'center';
-    if (S.banner) {
-      const b = S.banner;
+    const b = S.banner, bf = b && '700 ' + (b.px || 24) + 'px system-ui, sans-serif';
+    if (b && gfx.leucht.schriftBereit(bf, b.txt, 5)) {
       c.globalAlpha = Math.min(1, b.life * 2) * (b.warn ? 0.6 + 0.4 * Math.sin(t * 14) : 1);
       c.fillStyle = b.warn ? '#ff5566' : '#bfeaff';
-      c.font = '700 ' + (b.px || 24) + 'px system-ui, sans-serif';
+      c.font = bf;
       c.fillText(b.txt, W / 2, V.H * 0.36);
     }
     c.globalAlpha = 1;
 
     FX.drawFlash(c, cv.width, cv.height);   // Bildblitz
     if (!gfx.leucht.fertig(null, SP.save.bloom) && SP.save.bloom) bloom();
-    gfx.vorrat.takt(1.5);   // Zwischenbilder kommender Gegner vorbereiten (js/gfx/vorrat.js)
+    if (S.t > 0.2) gfx.vorrat.takt(1.5);   // Zwischenbilder kommender Gegner vorbereiten (js/gfx/vorrat.js)
   }
   /* Bloom ohne WebGL-Schicht: Szene in vier Schritten auf 1/16 verkleinern und die drei kleinen Stufen weich additiv zurücklegen (Anteile 0,5 / 0,5 / 0,45).
      Gesammelt wird von der kleinsten zur größeren Stufe; über das ganze Bild geht dadurch nur ein Zug statt drei, und die
