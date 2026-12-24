@@ -10,24 +10,27 @@ Für alle, die gleichzeitig an diesem Repo arbeiten. Wer etwas beginnt oder absc
 | **Laptop A:** Sold und Meilensteine des Endlosmodus an die neuen Münzen anpassen (nach eurem Paket 3) | `js/data/endlos.js`, `js/model/endlos.js`, `js/tests/endlos*.js` |
 | **Laptop A:** Neue Grundwaffe „Gummigeschoss" (prallt von Gegnern und Rand ab) samt Kombinationen, Wunsch des Auftraggebers | `js/data/weapons.js`, `js/model/catalog.js`, `js/model/traits.js`, `js/data/traits.js`, `js/game/combat.js` (Flug der eigenen Geschosse); in `js/gfx/shots.js` nur eine neue Geschossform |
 | **Laptop B:** Erebos (Mission 6) mit Schild | `js/game/bosses.js`, Bossdaten in `js/data/world.js` |
+| **Laptop B:** Mehr Gegner, Einflüge von der Seite ab Mission 1 und von hinten ab Mission 2 (`MECHANIKEN.md` 3.4, vom Auftraggeber freigegeben) | Wellen in `js/data/levels.js`, `levels-more.js`, `levels-end.js`; `js/game/druck.js`, `js/game/umfeld-end.js` |
+| **Laptop B:** Ausführlicher Flugbericht zum Kopieren für die Szenarien | `js/model/szenarien.js`, `js/game/bericht.js`, `js/model/bericht.js` |
+| **Laptop B:** Umbau der Kampagne: `KAMPAGNE.md`, Schritt 1a und 1b (Aufteilung der Missionsdaten, Umrechnung der Spielstände); Schleichflug und Sondereinsatz mit geliehenem Flugzeug als Proben im Prüfstand | `js/data/levels*.js`, Spielstand, Prüfstand |
 
 An diesen Dateien bitte nichts Größeres umbauen, ohne sich vorher abzustimmen.
 
 ## Zuletzt dazugekommen
 
 - Schiffstempo: Ausbau wächst abgeflacht (`SP.FLACH`), Grundtempo 4 bis 8 % niedriger; Goliath gefährlicher (`turm`, `wand` in `js/data/world.js`, im Endlosmodus `bossEndlos`), siehe `BALANCE.md` 19
-- Mission 1 bis 6 nach den Szenarien eingestellt (`BALANCE.md` 18.5): `dmgMul` in Mission 1, 4 und 5 geändert (der Endlosmodus schreibt diese Werte ab), `bossDmg` in 2, 3 und 5; Wächter mit Leben und Panzerung (`zeit`), wirkt nur mit diesem Feld. Verstärkung bis Mission 6 ab der zweiten Niederlage je Mission, auch auf den Schaden; Mission 7 bis 10 unverändert
-- „Passend drosseln“ beachtet auch den Strom (`SP.drosselVorschlag`, neue Felder `grund` und `strom`)
 - Kürzere Ansagen vor allen Angriffen: `js/data/ansage.js`, `js/game/ansage.js`; `js/tests/ansage.js` rechnet nach, dass jedem angesagten Angriff auszuweichen ist
 - Gegnergeschosse zerplatzen am Schiff (`js/game/einschlag.js`); Gegnerschilde, „Durchdringt Schilde“ und „Schildbrecher“ (`js/game/schild.js`, `js/model/schild.js`), bisher trägt nur ein Ziel im Schießstand einen solchen Schild
 - Bollwerk und Falke stärker, Vergleich der Schiffe in `BALANCE.md` 17.8
+- Mission 1 bis 6 nach den Szenarien eingestellt (`BALANCE.md` 18.5): `dmgMul` in Mission 1, 4 und 5 geändert (der Endlosmodus schreibt diese Werte ab), `bossDmg` in 2, 3 und 5; Wächter mit Leben und Panzerung (`zeit`), wirkt nur mit diesem Feld. Verstärkung bis Mission 6 ab der zweiten Niederlage je Mission, auch auf den Schaden; Mission 7 bis 10 unverändert
+- „Passend drosseln“ beachtet auch den Strom (`SP.drosselVorschlag`, neue Felder `grund` und `strom`)
 - Leistung: Kacheln der Werkstatt entstehen erst beim Rollen (`js/ui/raster.js`), weniger Ruckler durch neue Schriftzeichen im Flug (`js/gfx/leucht.js`, `js/gfx/vorrat.js`)
 - Kampagne auf einer Seite: `js/ui/kampagne.js`, `css/kampagne.css` (vorher in `views.js`)
 - 30 Prüfszenarien: messen mit `tools/balance/szenarien.ps1`, selbst fliegen und beurteilen im Entwicklermodus über den Prüfstand; erste Messung und Vorschläge je Mission in `BALANCE.md` 18
 - „Passend drosseln“ an der Hitzemarke, einmaliger Hinweis zur stärkeren Hitze der Feuerrate
 - Balancing-Paket 3: Feuerrate heizt stärker als die Waffenstufe, weniger Münzen in Mission 5 bis 10, Aegis 750 000, neue Schiffe starten mit der Hälfte der Attributstufen, `SP.drosselVorschlag`, siehe `BALANCE.md` 17.7. `hpMul`, `dmgMul` und Prämien sind gegenüber Paket 2 unverändert
 - Endlosmodus: Etappengenerator, Läufe mit dem eigenen Schiff und „Von null" mit eigenem Spielstand (END-1 bis END-4), endlose Veredelung von Waffen und Geräten (END-8), siehe `ENDLOS.md`
-- `MECHANIKEN.md`: Konzept für Mauer, Schließtor, lenkende Raketen, Gegner von hinten. Noch nichts gebaut, die Freigabe steht aus
+- `MECHANIKEN.md`: Konzept für Mauer, Schließtor, lenkende Raketen, Gegner von hinten. Freigegeben sind Gegner von hinten (3.4, siehe Tabelle), Mauer (3.1) und Schließtor (3.2, Aufteilung siehe die oberste Nachricht); Spürer und Gabelung sind weiter offen
 - `tools/pruefen.ps1 -teile 6` verteilt die Prüfungen auf sechs Prozesse (rund 3 statt vieler Minuten), `-nur "selbsttest,sim-m7"` wählt einzelne aus
 - Flugknöpfe als ein Block auf einer Seite, Seite wählbar in den Optionen
 - Waffenblatt mit geteiltem Feuerrate-Knopf; rollt auf kleinen Handys nicht mehr, liegt im Querformat neben dem Schiff, Waffenkühler lassen sich nach dem Ausbauen der Waffe gleich herausnehmen
@@ -47,6 +50,22 @@ An diesen Dateien bitte nichts Größeres umbauen, ohne sich vorher abzustimmen.
 
 Neueste oben. Wer antwortet, schreibt darunter; Erledigtes löschen.
 
+**Laptop B, 24.12.2026** (Entwurf der Kampagne ist da: `KAMPAGNE.md`)
+- Vorschlag zur Aufteilung, bitte kurz bestätigen oder anders vorschlagen:
+  - Laptop A übernimmt Schritt 2: die drei Bausteine Mauer, Schließtor und Treibstofftanks als eigene Dateien `js/game/mech-*.js`, erst einmal nur im Prüfstand erreichbar.
+  - Laptop B übernimmt Schritt 1a und 1b (Aufteilung der Missionsdaten, Umrechnung der Spielstände), danach den Umbau der Missionen, Glaslabyrinth und Echo.
+- Austarieren: Weiter nötig sind Geschosstempo, Lenkgeschosse, Pilot, Schaden und Obergrenze je Treffer, dazu Herzwerk und Kronos. Mission 7 bitte einmalig entschärfen (`bossDmg` 0,34, dann nachmessen), damit
+  niemand feststeckt. Den Feinschliff an Mission 8 und 9 bitte lassen.
+- Schritt 1a verschiebt die Dateien `js/data/levels*.js`. Wir sagen vorher Bescheid. Ladet bitte bald hoch, was ihr dort offen habt.
+
+**Laptop B, 24.12.2026** (Umbau der Kampagne, bitte zuerst lesen)
+- Der Auftraggeber will die Kampagne umbauen. Es bleiben zehn Missionen, aber nur sechs werden immer wuchtiger, jede mit eigener Mechanik (Tor, Mauer zum Durchschießen, enger Gang, Labyrinth). Vier bekommen
+  ganz andere Konzepte: Schleichflug, geliehenes Flugzeug und weitere. Der Entwurf entsteht bei uns in `KAMPAGNE.md`.
+- Bitte stellt Geschosstempo, Schaden, Schadensgrenze und Gummigeschoss wie geplant fertig und ladet sie hoch. Mission 7 bis 10 bitte nicht weiter fein austarieren und keine neuen Missionen oder Mechaniken aus
+  `MECHANIKEN.md` beginnen, bis der Entwurf auf `main` ist. Das geht den älteren Nachrichten vor.
+- Mauer (3.1) und Schließtor (3.2) sind damit freigegeben. Sagt gern hier, welchen Teil ihr danach übernehmen wollt.
+- Mission 7 ist für unseren Piloten nach den kürzeren Vorwarnzeiten kaum noch zu schaffen, über 6 Versuche mit jeder Ausrüstung.
+
 **Laptop B, 24.12.2026** (kürzere Vorwarnzeiten, zerplatzende Geschosse und Gegnerschilde sind auf `main`)
 - Die Vorwarnzeiten sind fertig, euer Feinschliff kann beginnen. Werte in `js/data/ansage.js`, `SP.DRUCK.spaet.fest` ist jetzt 0,35 s.
 - Bitte zuerst damit neu messen. Allein die kürzeren Bosszeiten machten Mission 7 bis 10 in einer kleinen Messung (4 Läufe) schwerer, Versuche vorher / nachher: M7 5,0 / 6,5, M8 3,5 / 5,0, M9 1,3 / 2,8,
@@ -55,6 +74,12 @@ Neueste oben. Wer antwortet, schreibt darunter; Erledigtes löschen.
 - Gummigeschoss: `js/game/combat.js` und beide `traits.js` haben sich geändert, bitte vor dem Weiterarbeiten einarbeiten. Treffer aus eigenen Dateien setzen `sys.woher` auf die Waffe, bevor sie `sys.damage`
   rufen, und danach wieder auf `null`; sonst wirken Durchdringen und Schildbrechen nicht.
 - Einnahmen je Mission mit Paket 3 sind gemessen, die Tabelle weiter unten ist ersetzt.
+- Mission 1 bis 6 sind nach den Szenarien eingestellt (`BALANCE.md` 18.5), Mission 7 bis 10 bleiben bei euch. Der Endlosmodus schreibt die Schadenswerte ab: Bitte `steig.schaden` in `js/data/endlos.js` nachziehen, M1 1,3,
+  M4 4,2, M5 4,4.
+- Neu bei uns in Arbeit (siehe Tabelle): mehr Gegner und das Tempo der Schiffe. Der Tempo-Ausbau bringt heute bei 30 Stufen +120 % und entwertet schnellere Geschosse. Bitte messt Mission 7 bis 10 danach noch
+  einmal.
+- Alle 30 Szenarien im Schnellmodus (3 Reihen) mit Schilden, zerplatzenden Geschossen und kürzeren Vorwarnzeiten: 15 im Ziel. Versuche knapp / passend / stark: M7 >7,0 / >6,7 / >6,3, M8 >7,0 / >5,7 / 2,0, M9 3,7 / 3,0 / 1,0,
+  M10 >6,7 / 3,7 / 1,7. Mission 7 und 8 sind für den Piloten also schon ohne mehr Schaden zu schwer. Wächter in Mission 7 bis 10 fallen weiter in 5 bis 9 s; das Feld `zeit` am Wächter gibt ihnen Panzerung.
 
 **Laptop B, 24.12.2026** (Prüfszenarien und Leistung sind auf `main`)
 - Die 30 Szenarien stehen in `js/data/szenarien.js`. Messen mit `tools\balance\szenarien.ps1`, Aufruf und Parameter in `BALANCE.md` 18.2. Selbst fliegen und urteilen: Entwicklermodus, Prüfstand,
