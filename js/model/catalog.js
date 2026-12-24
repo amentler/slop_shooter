@@ -169,7 +169,19 @@
     enter(set, { name: zu.slice(1).reverse().map(function (b) { return F[b].pre; }).join('') + main.name, from: set.slice(), gen: true, color: zu.length > 1 ? tint(F[farbe].color, zu.filter(function (b) { return b !== farbe; })) : main.color,
       c2: '#ffffff', c3: has('flamme') ? M.flamme.c3 : M.stoss.c3, desc: 'Stoßwelle: ' + zu.map(function (b) { return F[b].tip; }).join('; ') + '.', m: m });
   };
+  /* Gummigeschoss auf der Waffe aus den übrigen Zutaten: Sie behält ihr Profil und prallt ab (Strahlen knicken, Fronten kehren um). */
+  const federnd = function (set) {
+    const core = ofSet(set.filter(function (b) { return b !== 'gummi'; })), Q = SP.TRAITS.gummi, m = {};
+    if (!core || core.m.form === 'aura') { coated(set); return; }   // nur Rohstoffe: Der Gummiball selbst trägt sie
+    Object.keys(core.m).forEach(function (k) { m[k] = core.m[k]; });
+    const art = Q.art[m.form] || Q.art.schuss;
+    m.prall = m.form === 'front' ? Q.front : Q.prall; m.dmg = (m.dmg || 1) * Q.dmg;
+    enter(set, { name: art[0] + core.name, from: set.slice(), gen: true, color: Q.farbe[set.join('_')] || tint(core.color, ['gummi']), c2: M.gummi.color, c3: core.c3, desc: core.name + ': ' + art[1] + '.', m: m });
+  };
+  /* Gummi mit Elektro: Jeder Treffer lähmt, springt über und prallt ab, gleich was sonst noch darin steckt. */
+  const schock = function (d) { const X = SP.TRAITS.gummi.schock; Object.keys(X).forEach(function (k) { d.m[k] = Math.max(d.m[k] || 0, X[k]); }); };
   const make = function (set) {
+    if (idOf(set) && set.indexOf('gummi') >= 0) return;   // von Hand gebaut
     if (set.indexOf('lader') >= 0) {   // aufladend: Superwaffe der Waffe aus den übrigen Zutaten
       const rest = set.filter(function (b) { return b !== 'lader'; });
       const src = ofSet(rest);
@@ -178,6 +190,7 @@
         desc: src.name + ': ' + T.lader.tip + '.', m: superOf(src, set) });
       return;
     }
+    if (set.indexOf('gummi') >= 0) { federnd(set); return; }
     if (set.indexOf('stoss') >= 0) { stossen(set); return; }
     const olds = set.filter(function (b) { return OLD.indexOf(b) >= 0; }), has = function (b) { return set.indexOf(b) >= 0; };
     if (olds.length === set.length) {   // Kombinationen ohne Eigenschaft sind von Hand definiert – außer Formgeber auf neuen Zweiern
@@ -215,20 +228,29 @@
     });
   };
   const power = function (m) { return (m.dmg || 1) * (m.rate || 1) * (1 + (m.count || 0)); };
-  const combine = function (set) { if (allowed(set)) make(set); };
-  for (let a = 0; a < BASES.length; a++) for (let b = a + 1; b < BASES.length; b++) combine([BASES[a], BASES[b]]);
-  for (let a = 0; a < BASES.length; a++) for (let b = a + 1; b < BASES.length; b++) for (let c = b + 1; c < BASES.length; c++) combine([BASES[a], BASES[b], BASES[c]]);
-  for (let a = 0; a < BASES.length; a++) for (let b = a + 1; b < BASES.length; b++) for (let c = b + 1; c < BASES.length; c++) for (let d = c + 1; d < BASES.length; d++) {
-    const set = [BASES[a], BASES[b], BASES[c], BASES[d]];
+  const combine = function (set) { if (allowed(set)) { make(set); if (idOf(set) && inSet(set)('gummi') && inSet(set)('blitz')) schock(M[idOf(set)]); } };
+  const vierer = function (set) {
     combine(set);
     /* Kein Vierer ist ein Rückschritt: Zielsuchende bekommen einen festen Zuschlag, die übrigen werden angehoben, bis sie
-       ihre stärkste Zutat um vierer.plus übertreffen – wer schon darüber liegt, bekommt nichts dazu. Eine Front trifft ganze Gruppen und misst sich nur an den Fronten unter ihren Zutaten. */
-    const w = M[set.join('_')], V4 = SP.TRAITS.vierer;
-    if (!w || w.m.charge) continue;
-    const best = Math.max.apply(null, set.map(function (b) { if (b === 'stoss' && w.m.form === 'front') return 0; const t = ofSet(set.filter(function (x) { return x !== b; })); return t && !t.m.charge && t.m.form !== 'aura' ? power(t.m) : 0; }));
+       ihre stärkste Zutat um vierer.plus übertreffen – wer schon darüber liegt, bekommt nichts dazu. Eine Front trifft ganze Gruppen und misst sich nur an den Fronten unter ihren Zutaten.
+       Mit Gummigeschoss zählt die Waffe ohne es nur mit dessen Abschlag: Den Rest bringen die Abpraller. */
+    const w = M[set.join('_')], V4 = SP.TRAITS.vierer, gummi = inSet(set)('gummi'), Q = SP.TRAITS.gummi;
+    if (!w || w.m.charge) return;
+    const best = Math.max.apply(null, set.map(function (b) { if (b === 'stoss' && w.m.form === 'front') return 0; const t = ofSet(set.filter(function (x) { return x !== b; })); return t && !t.m.charge && t.m.form !== 'aura' ? power(t.m) * (b === 'gummi' ? Q.dmg : 1) : 0; }));
     const stoss = set.indexOf('stoss') >= 0 && (w.m.homing || w.m.fern);   // sucht selbst und bebt: fester Zuschlag
-    w.m.dmg = (w.m.dmg || 1) * (stoss ? V4.plus : w.m.homing ? V4.such : Math.max(1, best * V4.plus / power(w.m)));
-  }
+    w.m.dmg = (w.m.dmg || 1) * (stoss ? V4.plus : w.m.homing ? (gummi ? Q.such : V4.such) : Math.max(1, best * V4.plus / power(w.m)));
+  };
+  /* Alle Mengen aus n Basiswaffen ohne Gummigeschoss, in der Folge von BASE_ORDER. Mit ihm entsteht alles erst danach: So bleibt die
+     Reihenfolge der übrigen Waffen, wie sie vor ihm war. */
+  const mengen = function (n) {
+    const ohne = BASES.filter(function (b) { return b !== 'gummi'; }), out = [];
+    const weiter = function (i, set) { if (set.length === n) { out.push(set); return; } for (let k = i; k < ohne.length; k++) weiter(k + 1, set.concat(ohne[k])); };
+    weiter(0, []);
+    return out;
+  };
+  const mitGummi = function (set) { return BASES.filter(inSet(set.concat('gummi'))); };
+  mengen(2).forEach(combine); mengen(3).forEach(combine); mengen(4).forEach(vierer);
+  mengen(1).map(mitGummi).forEach(combine); mengen(2).map(mitGummi).forEach(combine); mengen(3).map(mitGummi).forEach(vierer);
 
   Object.keys(M).forEach(function (id) {   // Projektile: Farben für Symbol, Knopf, Schuss und Spur zugleich
     const d = M[id], f = d.m.form || 'bullet';

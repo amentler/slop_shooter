@@ -7,7 +7,7 @@
     const w = SP.buildWeapon(id + ':' + lvl), d = SP.MODULES[id], m = d.m, shot = w.form === 'bullet' || w.form === 'orb', aura = w.form === 'aura';
     return { w: w,
       lade: w.charge ? w.tier : 0, streu: w.tg.streu || (w.count > 1 && !(w.charge && w.form === 'flame' && !w.tg.welle && !w.tg.drohne)) ? w.count : 0, such: w.homing || w.fern ? 2 : 0, ziel: w.aim ? 3 : w.aimR ? 2 : 0,
-      dauer: w.form === 'beam' && !w.rail ? 1 : 0, kette: w.chain, halt: w.hold, kalt: w.frost, expl: w.form === 'flame' ? 0 : w.explode, brand: aura ? 0 : m.burn || 0, durch: aura ? 0 : (w.form === 'flame' || w.form === 'front') && m.pierce ? 99 : w.pierce,   // Flammen und Fronten gehen immer durch alles; gezeigt wird es, wenn eine Zutat es mitbringt
+      dauer: w.form === 'beam' && !w.rail ? 1 : 0, prall: w.form === 'front' ? 2 * w.prall : w.prall, kette: w.chain, halt: w.hold, kalt: w.frost, expl: w.form === 'flame' ? 0 : w.explode, brand: aura ? 0 : m.burn || 0, durch: aura ? 0 : (w.form === 'flame' || w.form === 'front') && m.pierce ? 99 : w.pierce,   // Flammen und Fronten gehen immer durch alles; gezeigt wird es, wenn eine Zutat es mitbringt
       pendel: w.wave ? 2 : 0, druck: w.form === 'front' ? 3 : w.ring ? 2 : 0, blend: w.blend,
       gross: aura ? 0 : w.form === 'beam' ? w.width : w.size, takt: w.form === 'front' ? (w.tg.kanone ? (w.charge ? 2.4 : 1.8) : 0) : !shot ? 0 : w.charge ? (w.salvo > 5 ? 3 : w.salvo) : Math.max(m.rate || 1, w.tg.kanone ? (d.gen && w.form === 'orb' ? 1.8 : 1.5) : 0), tempo: w.rail ? 3 : aura || w.form === 'beam' ? 0 : w.form === 'flame' ? m.range || 1 : m.speed || 1
     };
@@ -55,7 +55,7 @@
       if (r.pierce) least('pierce', 0);
       if (r.explode) least('explode', 0);
       if (r.size) least(form === 'beam' ? 'width' : 'size', 1);
-      ['hold', 'frost', 'chain', 'blend'].forEach(function (k) { if (r[k]) least(k, 0); });
+      ['hold', 'frost', 'chain', 'blend', 'prall'].forEach(function (k) { if (r[k]) least(k, 0); });
       if (r.speed) least(form === 'flame' ? 'range' : 'speed', 1);
       if (r.count) { m.count = r.count; m.arc = r.arc; m.dmg = (m.dmg || 1) / 2; m.heat = (m.heat || 1) / 2; }
       if (r.dmg && form !== 'flame' && form !== 'front' && !m.charge) { m.dmg = (m.dmg || 1) * r.dmg; cut[id] = (cut[id] || 1) * r.dmg; }

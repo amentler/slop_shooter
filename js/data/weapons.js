@@ -14,6 +14,8 @@
        wave, homing – Eigenschaft der Basiswaffen Pendellauf (Kennung welle) und Suchdrohnen (rocket: Raketen gibt es nicht mehr)
        frost  – Kälte je Treffer (Strahl: je Sekunde), chain – Sprünge auf weitere Gegner, hold – Sekunden, die ein Treffer das
                 Ziel festhält (Werte der Zustände: SP.ZUSTAND in balance.js, Programm: js/game/states.js)
+       prall  – so oft prallt der Schuss auf Stufe 1 ab: von Gegnern, Gelände, seitlichem und oberem Rand; Strahlen knicken ab, Fronten kehren um
+                (Werte SP.GUMMI, Programm js/game/gummi.js), sprung = so viel weiter sucht er danach sein nächstes Ziel
        ring   – jeder Treffer löst eine Ringwelle mit diesem Radius aus, blend = Sekunden, die der Treffer das Ziel blendet (es feuert
                 nicht), fern = die Welle geht vom Ziel aus (alles drei: js/game/fronts.js)
        form 'aura' – wirkt nur am eigenen Schiff (rohe Stoffe)
@@ -237,7 +239,69 @@
       m: { form: 'bullet', count: 1, arc: 0, rate: 1.5, dmg: 0.68, speed: 2.2, jitter: 0.004, size: 1.3, explode: 36, heat: 0.62 } },
     stoss: { name: 'Stoßwelle', art: 'traeger', price: 1500, unlock: 1, color: ['#6cf5b8', '#f0fff8'],
       desc: 'Breite Druckfront: trifft alles vor dir einmal und wirft kleine Gegner zurück, verebbt aber nach kurzer Strecke. Am härtesten ganz nah.',
-      m: { form: 'front', dmg: 5.5, rate: 0.24, arc: 1.5 } }
+      m: { form: 'front', dmg: 5.5, rate: 0.24, arc: 1.5 } },
+
+    /* ---------- Gummigeschoss und seine von Hand gebauten Fusionen (Werte des Abprallens: SP.GUMMI) ---------- */
+    gummi: { name: 'Gummigeschoss', art: 'form', price: 1500, unlock: 1, color: ['#93ff4d', '#f4ffe0', '#2fd46a'],
+      desc: 'Formgeber: ein zäher Gummiball, der von Gegnern, Wänden und vom Bildrand abprallt und dabei jedes Mal schwächer wird. Allein schwach; in einer Fusion prallt die ganze Waffe ab.',
+      m: { prall: 2, dmg: 1.15, rate: 0.4, speed: 0.95, size: 1.5, heat: 0.8 }, kern: { prall: 2, dmg: 1.2, rate: 0.8, speed: 0.95, size: 1.5 } },
+    kanone_gummi: { name: 'Flummihagel', from: ['kanone', 'gummi'], color: ['#6fe0ff', '#f4ffe0'],
+      desc: 'Schnellfeuer aus kleinen Flummis: Was nicht trifft, kommt von der Wand zurück.',
+      m: { prall: 2, rate: 1.9, dmg: 0.67, jitter: 0.07, speed: 0.95, size: 1.3, heat: 0.9 } },
+    gewehr_gummi: { name: 'Querschläger', from: ['gewehr', 'gummi'], color: ['#6bff8c', '#ffffff'],
+      desc: 'Schneller Schuss, der selbst zielt und nach jedem Abprall weit springt: gleich zum nächsten Gegner.',
+      m: { prall: 3, sprung: 2, speed: 2, dmg: 2.6, rate: 0.46, pierce: 1, heat: 1.6 } },
+    streu_gummi: { name: 'Flummiregen', from: ['streu', 'gummi'], color: ['#b79bff', '#f4ffe0'],
+      desc: 'Drei Flummis im weiten Fächer, die zwischen Rändern und Gegnern umherspringen.',
+      m: { prall: 3, count: 2, arc: 0.7, dmg: 0.46, rate: 0.85, speed: 0.95, size: 1.3, heat: 0.55 } },
+    laser_gummi: { name: 'Spiegelstrahl', from: ['laser', 'gummi'], color: ['#ff5a6e', '#eaffd8'],
+      desc: 'Dauerstrahl, der an seinem letzten Ziel und am Rand abknickt und zum nächsten Gegner weiterläuft.',
+      m: { form: 'beam', prall: 2, dmg: 1.4, pierce: 2 } },
+    blase_gummi: { name: 'Riesenflummi', from: ['blase', 'gummi'], color: ['#5affd0', '#f4ffe0'],
+      desc: 'Große, schwere Kugel, die von Gegner zu Gegner springt und bei jedem Aufprall platzt, ohne zu vergehen.',
+      m: { form: 'orb', prall: 3, dmg: 3.95, rate: 0.37, speed: 0.75, size: 2.2, explode: 26, heat: 1.75 } },
+    flamme_gummi: { name: 'Springfeuer', from: ['flamme', 'gummi'], color: ['#ff6a24', '#fff2d0', '#ff7a1a'],
+      desc: 'Brennender Gummiball: zündet jeden an, von dem er abprallt.',
+      m: { prall: 3, dmg: 1.45, rate: 0.85, speed: 1, size: 1.6, burn: 12, heat: 1.1 } },
+    welle_gummi: { name: 'Zickzack', from: ['welle', 'gummi'], color: ['#4dffb0', '#f4ffe0'],
+      desc: 'Fliegt in Schlangenlinien und schlägt an jedem Rand einen Haken: bestreicht das ganze Feld.',
+      m: { prall: 3, wave: 1, dmg: 1.05, rate: 1.05, speed: 0.9, size: 1.3 } },
+    drohne_gummi: { name: 'Springteufel', from: ['drohne', 'gummi'], color: ['#7db0ff', '#f4ffe0'],
+      desc: 'Hüpfende Drohne: prallt vom Ziel ab, dreht bei und sucht sich das nächste.',
+      m: { prall: 3, homing: 1, dmg: 0.95, rate: 0.7, speed: 0.65, size: 1.4 } },
+    strahl_gummi: { name: 'Knickstrahl', from: ['strahl', 'gummi'], color: ['#5affe0', '#f4ffe0'],
+      desc: 'Dauerstrahl, der am ersten Gegner nicht endet, sondern abknickt und den nächsten trifft.',
+      m: { form: 'beam', prall: 2, dmg: 1.27 } },
+    eis_gummi: { name: 'Eispuck', from: ['eis', 'gummi'], color: ['#8fe8ff', '#ffffff', '#3d8aff'],
+      desc: 'Harte Eisscheibe, die von Bande zu Bande gleitet: Jeder Aufprall bremst, der zweite friert ein.',
+      m: { prall: 3, dmg: 2, rate: 0.6, speed: 1.05, size: 1.7, frost: 1.2, heat: 1.3 } },
+    blitz_gummi: { name: 'Blitzball', from: ['blitz', 'gummi'], color: ['#b88cff', '#f4ffe0', '#8a5aff'],
+      desc: 'Geladener Gummiball: schockt jeden Getroffenen, der Blitz springt weiter, und der Ball prallt zum nächsten Gegner ab.',
+      m: { prall: 3, dmg: 1.75, rate: 0.62, speed: 1, size: 1.7, chain: 1, hold: 0.5, heat: 1.3 } },
+    stoss_gummi: { name: 'Echowelle', from: ['stoss', 'gummi'], color: ['#7dff9d', '#f4ffe0'],
+      desc: 'Druckfront, die am Ende ihres Wegs oder am Bildrand umkehrt und auf dem Rückweg noch einmal trifft.',
+      m: { form: 'front', prall: 1, dmg: 5.85, rate: 0.24, arc: 1.5 } },
+    kanone_streu_gummi: { name: 'Flipper', from: ['kanone', 'streu', 'gummi'], color: ['#8fa8ff', '#f4ffe0'],
+      desc: 'Ein Dauerregen kleiner Kugeln, der jede Gasse von Wand zu Wand füllt.',
+      m: { prall: 3, count: 2, arc: 0.6, rate: 1.7, dmg: 0.42, speed: 1.1, size: 1.3, jitter: 0.05, heat: 0.55 } },
+    kanone_blitz_gummi: { name: 'Knisterhagel', from: ['kanone', 'blitz', 'gummi'], color: ['#cf9bff', '#f4ffe0', '#8a5aff'],
+      desc: 'Schnellfeuer aus geladenen Flummis: Jeder Treffer lähmt kurz, springt über und prallt ab.',
+      m: { prall: 2, rate: 1.9, dmg: 0.72, jitter: 0.06, speed: 1, size: 1.3, chain: 1, hold: 0.25, heat: 0.95 } },
+    gewehr_laser_gummi: { name: 'Spiegelschiene', from: ['gewehr', 'laser', 'gummi'], color: ['#8a8cff', '#eaffd8'],
+      desc: 'Railgun, deren Schuss am Rand umknickt und noch jeden trifft, den er vorher verfehlt hat.',
+      m: { form: 'beam', prall: 3, sprung: 2, dmg: 1.6, pierce: 99, width: 1.6 } },
+    blase_flamme_gummi: { name: 'Hüpfbombe', from: ['blase', 'flamme', 'gummi'], color: ['#ff7436', '#eaffd8', '#ff6a1a'],
+      desc: 'Springende Brandbombe: explodiert bei jedem Aufprall auf einen Gegner und hüpft weiter.',
+      m: { prall: 3, dmg: 1.8, rate: 0.8, speed: 0.85, size: 1.8, explode: 58, burn: 5, heat: 1.45 } },
+    laser_blase_gummi: { name: 'Discokugel', from: ['laser', 'blase', 'gummi'], color: ['#e6f6ff', '#93ff4d'],
+      desc: 'Lichtkugel, die durch alle Gegner fliegt und nur an den Rändern abprallt: Sie durchquert das Feld mehrmals.',
+      m: { form: 'orb', prall: 4, speed: 1.7, dmg: 1.7, rate: 0.85, pierce: 99, size: 1.6 } },
+    blase_blitz_gummi: { name: 'Gewitterball', from: ['blase', 'blitz', 'gummi'], color: ['#a08cff', '#f4ffe0', '#8a5aff'],
+      desc: 'Schwere geladene Kugel: schockt lange, springt über und rollt von Gegner zu Gegner.',
+      m: { form: 'orb', prall: 4, dmg: 4, rate: 0.39, speed: 0.95, size: 2, explode: 26, chain: 1, hold: 0.7, heat: 1.95 } },
+    strahl_blitz_gummi: { name: 'Zuckstrahl', from: ['strahl', 'blitz', 'gummi'], color: ['#b07aff', '#f4ffe0', '#8a5aff'],
+      desc: 'Knisternder Strahl, der von Gegner zu Gegner knickt, jeden kurz lähmt und an jedem Knick überspringt.',
+      m: { form: 'beam', prall: 2, dmg: 1.33, chain: 2, hold: 0.4 } }
   };
   SP.ART = { traeger: { name: 'Träger', text: 'Träger: schießt allein brauchbar' },
     roh: { name: 'Rohstoff', text: 'Rohstoff: allein nutzlos, wirkt erst in einer Fusion' },
@@ -254,7 +318,7 @@
 
   /* Reihenfolge der Basiswaffen in den IDs erzeugter Fusionen (kanone_welle, gewehr_laser_drohne, …). Diese IDs stehen in
      Spielständen: die Reihenfolge nie ändern, neue Basiswaffen nur hinten ergänzen. */
-  SP.BASE_ORDER = ['kanone', 'gewehr', 'streu', 'laser', 'blase', 'flamme', 'welle', 'drohne', 'lader', 'strahl', 'eis', 'blitz', 'licht', 'stoss'];
+  SP.BASE_ORDER = ['kanone', 'gewehr', 'streu', 'laser', 'blase', 'flamme', 'welle', 'drohne', 'lader', 'strahl', 'eis', 'blitz', 'licht', 'stoss', 'gummi'];
 
   /* Regelwerte der erzeugten Fusionen (das Programm dazu steht in js/model/catalog.js).
      base – je Basiswaffe mit kombinierbarer Eigenschaft: pre = Namensvorsatz, tip = Halbsatz der Beschreibung, dazu Faktoren:
@@ -299,7 +363,13 @@
      schwächer, zielsuchende Geschosse am schwächsten. */
   /* Erbe: Verlöre eine Fusion eine Eigenschaft ihrer Zutaten, bekommt sie diese schwach zurück (js/model/traits.js): Untergrenze des
      Profilfelds und, wo es Schaden bringt, ein kleiner Abzug beim Treffer. */
-  SP.ERBE = { durch: { pierce: 1, dmg: 0.94 }, expl: { explode: 24, dmg: 0.96 }, gross: { size: 1.3, width: 1.3 }, tempo: { speed: 1.35, range: 1.35 }, streu: { count: 1, arc: 0.16 }, halt: { hold: 0.15 }, kalt: { frost: 0.15 }, kette: { chain: 1 }, blend: { blend: 0.6 } };
+  SP.ERBE = { durch: { pierce: 1, dmg: 0.94 }, expl: { explode: 24, dmg: 0.96 }, gross: { size: 1.3, width: 1.3 }, tempo: { speed: 1.35, range: 1.35 }, streu: { count: 1, arc: 0.16 }, halt: { hold: 0.15 }, kalt: { frost: 0.15 }, prall: { prall: 1 }, kette: { chain: 1 }, blend: { blend: 0.6 } };
+  /* Abprallen (m.prall, js/game/gummi.js). schaden = Anteil, der nach jedem Abprall bleibt; wieder = Anteil an einem Gegner, den derselbe Schuss
+     schon getroffen hat (sonst pendelte er zwischen Boss und Rand); weite = so weit weg darf das nächste Ziel liegen, eng = so weit nach hinten darf
+     der Schuss dafür abknicken (Kosinus zur Flächennormalen); stufen = alle so viele Waffenstufen ein Abpraller mehr, max = höchstens so viele je
+     Geschossart; flamme = Sekunden, die eine Flamme je Abprall länger brennt; viele = ab so vielen Geschossen im Bild prallt ein neues nur noch
+     einmal ab; zeigen = so viele Abpraller je Zehntelsekunde bekommen einen Ring */
+  SP.GUMMI = { schaden: 0.75, wieder: 0.3, weite: 260, eng: -0.35, stufen: 3, max: { bullet: 6, orb: 6, flame: 3, beam: 3, front: 2 }, flamme: 0.12, viele: 130, zeigen: 3 };
   SP.HOMING_DMG = 0.55;   // Schadensfaktor zielsuchender Geschosse
   SP.SCHWENK = 0.13;      // Sekunden, in denen ein Dauerstrahl, der sich selbst ausrichtet, zum nächsten Ziel schwenkt
   SP.AIMING_DMG = 0.7;    // Schadensfaktor von Strahlen und Flammen, die sich selbst ausrichten
@@ -375,6 +445,12 @@
       welle:  { name: 'Dünung', pre: 'Pendel-', color: '#3df0d8', tip: 'schwappt von einer Seite zur anderen', dmg: 1.2, arc: 0.85, setzt: { wave: 1 } },
       kanone: { name: 'Trommelwelle', pre: 'Schnell-', color: '#6aa8ff', tip: 'kleinere Wellen in doppelter Folge', dmg: 0.6, rate: 2, heat: 0.6, range: 0.85 }
     },
+    /* Gummigeschoss auf jeder anderen Waffe (wo kein Handeintrag steht): Sie behält ihr Profil und prallt ab. prall = Abpraller auf Stufe 1, dmg =
+       Schadensfaktor, plus und such = Zuschlag der Vierer (wie vierer), je Geschossart Vorsatz und Halbsatz. schock = Mindestwerte jeder Fusion, in der
+       Gummi und Elektro stecken: Sie lähmt, springt über und prallt ab. */
+    gummi: { prall: 2, front: 1, dmg: 0.92, such: 1.25, schock: { chain: 1, hold: 0.25 }, farbe: { kanone_streu_flamme_gummi: '#ff8a4a' },   // farbe: sonst gliche sie einer Zutat
+      art: { schuss: ['Prall-', 'prallt von Gegnern, Wänden und Bildrand ab'], beam: ['Knick-', 'knickt am letzten Ziel und am Rand ab und läuft zum nächsten Gegner weiter'],
+        flame: ['Prall-', 'die Flammen schlagen von Gegnern und Wänden zurück'], front: ['Echo-', 'kehrt am Ende ihres Wegs um und trifft noch einmal'] } },
     /* Eis oder Elektro auf einer fertigen Waffe (wo kein Handeintrag und kein Formgeber greift). frost = Kälte je Sekunde bei der Schussfolge
        des Grundschusses, von frostMin bis frostMax je Treffer (Strahl: je Sekunde); chain = Sprünge, chainBeam beim Strahl */
     stoff: {
@@ -408,7 +484,14 @@
       blase_stoss: 'Bebenkugel', strahl_stoss: 'Resonanzstrahl', lader_stoss: 'Schockwelle', blase_lader_stoss: 'Weltenbeben', lader_strahl_stoss: 'Posaune',
       kanone_lader_stoss: 'Donnerwalze', gewehr_lader_stoss: 'Rammstoß', streu_lader_stoss: 'Tsunami', laser_lader_stoss: 'Lichtflut', flamme_lader_stoss: 'Flammenmeer',
       welle_lader_stoss: 'Sturmflut', drohne_lader_stoss: 'Seebeben', lader_eis_stoss: 'Eisflut', lader_blitz_stoss: 'Magnetsturm', eis_blitz_stoss: 'Polarwelle', flamme_blitz_stoss: 'Gluthauch',
-      kanone_streu_stoss: 'Wellenschlag', gewehr_streu_stoss: 'Rammbock', streu_flamme_stoss: 'Lavabrandung', streu_eis_stoss: 'Eisgang', streu_blitz_stoss: 'Spannungsflut', streu_drohne_stoss: 'Nachbeben' },
+      kanone_streu_stoss: 'Wellenschlag', gewehr_streu_stoss: 'Rammbock', streu_flamme_stoss: 'Lavabrandung', streu_eis_stoss: 'Eisgang', streu_blitz_stoss: 'Spannungsflut', streu_drohne_stoss: 'Nachbeben',
+      lader_gummi: 'Abrissbirne', kanone_gewehr_gummi: 'Irrläufer', kanone_laser_gummi: 'Lichtflipper', kanone_blase_gummi: 'Blasenflipper', kanone_flamme_gummi: 'Funkenflug', kanone_drohne_gummi: 'Hüpfhornissen', kanone_lader_gummi: 'Flummilawine', kanone_eis_gummi: 'Hagelschlag', kanone_welle_gummi: 'Tollhaus',
+      gewehr_streu_gummi: 'Karambolage', gewehr_blase_gummi: 'Billardstoß', gewehr_flamme_gummi: 'Drachenecho', gewehr_lader_gummi: 'Meisterstoß', gewehr_eis_gummi: 'Eisqueue', gewehr_blitz_gummi: 'Schocksprung', gewehr_drohne_gummi: 'Springfalke',
+      streu_laser_gummi: 'Spiegelkabinett', streu_blase_gummi: 'Bällebad', streu_flamme_gummi: 'Feuerkarussell', streu_lader_gummi: 'Flummi-Nova', streu_drohne_gummi: 'Springflut', streu_eis_gummi: 'Eisgestöber', streu_blitz_gummi: 'Blitzgestöber',
+      laser_flamme_gummi: 'Brennspiegel', laser_lader_gummi: 'Spiegelkanone', laser_eis_gummi: 'Eiskristallstrahl', laser_blitz_gummi: 'Blitzkaskade', blase_drohne_gummi: 'Springblase', blase_lader_gummi: 'Planetenbillard', blase_eis_gummi: 'Schneelawine',
+      flamme_lader_gummi: 'Magmaball', flamme_blitz_gummi: 'Zündball', welle_drohne_gummi: 'Irrwisch', drohne_lader_gummi: 'Heuschrecken', drohne_eis_gummi: 'Eisfloh', drohne_blitz_gummi: 'Elmsfeuer', lader_eis_gummi: 'Gletscherkugel', lader_blitz_gummi: 'Donnerball',
+      lader_strahl_gummi: 'Knickkanone', eis_blitz_gummi: 'Frostschocker', blitz_stoss_gummi: 'Donnerecho', lader_stoss_gummi: 'Widerhall', eis_stoss_gummi: 'Eisecho', flamme_stoss_gummi: 'Feuerecho', streu_stoss_gummi: 'Vielfachecho', blase_stoss_gummi: 'Paukenball',
+      kanone_streu_blitz_gummi: 'Funkenflipper', streu_blase_blitz_gummi: 'Gewitterbad', gewehr_laser_blitz_gummi: 'Blitzableiter', blase_lader_blitz_gummi: 'Donnerbirne', blase_flamme_blitz_gummi: 'Schockbombe' },
     solo: { welle_drohne: 'Pendeldrohne' }
   };
 })();

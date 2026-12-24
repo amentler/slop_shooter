@@ -65,6 +65,8 @@
 
   /* So weit kommt eine Flamme in Spieleinheiten: Sie brennt 0,55 s × range und wird unterwegs langsamer (SP.FLAMME_BREMSE je Sekunde) */
   SP.flameReach = function (w) { return w.speed / SP.FLAMME_BREMSE * (1 - Math.exp(-SP.FLAMME_BREMSE * 0.55 * w.range)); };
+  /* So oft prallt eine Waffe mit dem Profil m auf Stufe lvl ab: alle SP.GUMMI.stufen Stufen einmal mehr, höchstens max ihrer Geschossart */
+  SP.prallZahl = function (m, lvl) { return m.prall ? Math.min(SP.GUMMI.max[m.form || 'bullet'] || 0, m.prall + Math.floor((lvl - 1) / SP.GUMMI.stufen)) : 0; };
   /* Profil einer einzelnen Waffe (Waffenschlüssel): Grundschuss (WEAPON_BASE), verändert durch die Daten der Waffe.
      on und – erst in loadout gesetzt – fireT sind Laufzeitzustand der Engine. */
   SP.buildWeapon = function (k, st) {
@@ -89,6 +91,7 @@
     if (!m.charge && form === 'front') w.reach *= mal;
     if (form === 'flame') w.size *= mal;   // länger, nicht dünner
     if (w.chain) w.chain = Math.round(w.chain + (Math.max(w.chain, Math.min(X.ketteMax, X.kette + w.chain - 1)) - w.chain) * stufe);
+    w.prall = SP.prallZahl(m, p.lvl); w.sprung = m.sprung || 1;   // Abpraller (js/game/gummi.js)
     w.wave = m.wave || 0; w.rocket = !!m.rocket; w.homing = (form === 'bullet' || form === 'orb') && !!m.homing;
     if (m.homing && !w.homing) w.aim = true;   // Strahlen und Flammen richten sich selbst aus
     if (w.tg.gewehr) w.aimR = SP.AIM.radius;   // Scharfschützengewehr: zielt beim Abfeuern im Umkreis selbst
@@ -159,6 +162,7 @@
     if (!p || p.lvl >= SP.WEAPON_MAX_LVL) return out;
     const a = SP.buildWeapon(SP.key(p.id, p.lvl)), b = SP.buildWeapon(SP.key(p.id, p.lvl + 1)), pro = function (n, x, y) { const q = Math.round((y / x - 1) * 100); if (q > 0) out.push([n, '+' + q + ' %']); };
     if (b.count > a.count && a.tg.streu) out.push(['Schüsse', '+' + (b.count - a.count)]);
+    if (b.prall > a.prall) out.push([a.form === 'front' ? 'Echo' : a.form === 'beam' ? 'Knick' : 'Abpraller', '+' + (b.prall - a.prall)]);
     if (b.chain > a.chain) out.push([b.chain - a.chain > 1 ? 'Sprünge' : 'Sprung', '+' + (b.chain - a.chain)]);
     if (a.form === 'flame') pro('Reichweite', SP.flameReach(a), SP.flameReach(b)); else if (a.form === 'front') pro('Reichweite', a.reach, b.reach);
     if (a.stoss) pro('Rückstoß', a.stoss, b.stoss);
