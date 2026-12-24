@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>LESBAR läuft</title><style>body{margin:0;background:#222;overflow:hidden}iframe{border:0;position:absolute;left:0;top:0;visibility:hidden}canvas{display:inline-block;margin:0 4px 4px 0;vertical-align:top}pre{color:#fff;font:12px monospace;margin:0;display:inline-block}</style></head><body>
+<!-- Bleiben Gegnergeschosse und Schiff im eigenen Feuer erkennbar? (Entwicklerwerkzeug) Rechnung und Parameter: lesbar.js -->
+<script>
+const q = new URLSearchParams(location.search), g = document.createElement('iframe'), mass = (q.get('mass') || '360,640').split(',');
+g.width = mass[0]; g.height = mass[1]; g.src = (q.get('stand') || '../../index.html') + '?credits=300'; document.body.appendChild(g);
+fetch('lesbar.js').then(function (r) { return r.text(); }).then(function (js) {
+  const los = function () {
+    try { document.title = 'LESBAR ' + JSON.stringify((0, eval)(js.trim())(q, g.contentWindow, document.body)); } catch (e) { document.title = 'LESBAR FEHLER ' + e.stack; }
+  };
+  if (g.contentWindow.SP && g.contentDocument.readyState === 'complete' && g.contentWindow.location.search) los(); else g.addEventListener('load', los);
+});
+</script></body></html>

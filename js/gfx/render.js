@@ -5,7 +5,7 @@
   const SP = window.SP, FX = SP.fx, gfx = SP.gfx, V = gfx.view, W = V.W, TAU = Math.PI * 2;
   const SHAPES = gfx.SHAPES, poly = gfx.poly, neon = gfx.neon, drawShot = gfx.drawShot, drawBeam = gfx.drawBeam;
   const K = SP.SIZE, KS = K.ship, KD = K.drop;   // Größenfaktoren (js/data/size.js)
-  let stage, cv, ctx, bl = [], leer = '', dim = 0;   // dim = Schwächung des Bloom am Schiff
+  let stage, cv, ctx, bl = [], leer = '';
   /* Schriftgröße im Flug: px Spieleinheiten, aber nie unter SP.SIZE.min.text Bildpunkten am Gerät */
   const type = function (px) { return Math.max(px, K.min.text / V.cssScale).toFixed(1) + 'px system-ui, sans-serif'; };
   gfx.schriftmass = type;   // für den Vorrat
@@ -145,7 +145,7 @@
     m = m || KS;
     const S = SP.game.S, p = S.p, L = gfx.leucht, Q = SP.GLANZ; let k = 1;
     for (const w of S.weapons) if (w.charge && w.tier > 1 && w.flashT > 0.22 - Q.super) k = Math.min(k, 1 - 0.75 * (w.flashT - 0.22 + Q.super) / Q.super);
-    L.daempfen(p.x, p.y, 34 * m, Q.bloom * k); dim = Q.bloom * k;
+    L.daempfen(p.x, p.y, 34 * m, Q.bloom * k);
     const s = SHAPES[S.shipId], z = m * 1.12;
     const cr = Math.cos(p.rot || 0) * z, sr = Math.sin(p.rot || 0) * z;
     const form = function (q) {
@@ -154,8 +154,9 @@
       q.closePath(); q.fill();
     };
     c.globalCompositeOperation = 'source-over'; FX.glow(c, p.x, p.y, 20 * m, '#03040b', Q.hof * k);
+    const fest = p.skill !== 'phase' && k === 1; if (fest) L.vorn();   // das halb durchsichtige Schiff läge sonst doppelt da
     if (p.skill !== 'phase') { c.fillStyle = '#03040b'; form(c); }
-    hull(c, t, m);
+    hull(c, t, m); if (!fest) L.vorn();
     c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
   }
 
@@ -166,6 +167,31 @@
     const k = q.a * (1 - age / 0.4) * (SP.game.sys.calm() ? 0.5 : 1), s = Math.min(W / 2 / Math.max(0.001, Math.abs(q.x)), V.H / 2 / Math.max(0.001, Math.abs(q.y)));
     const x = W / 2 + q.x * s, y = V.H / 2 + q.y * s, side = Math.abs(q.x) * s > W / 2 - 1, d = side ? V.H / 9 : W / 5;
     for (let i = -3; i <= 3; i++) FX.glow(c, x + (side ? 0 : i * d), y + (side ? i * d : 0), 78 - 7 * Math.abs(i), '#ff2038', 0.6 * k * (1 - Math.abs(i) / 4));
+  }
+
+  /* Dichtes Strahlenfeuer: Weiße Kerne (und fast weiße Waffenfarben) färben sich zum kräftigeren Farbton der Waffe hin,
+     Regenbogenwaffen fächern ihre Kerne auf. Einzelne Strahlen behalten ihren weißen Kern. */
+  const KERN = {}, satt = function (h) { const v = parseInt(h.slice(1), 16), r = v >> 16, g = v >> 8 & 255, b = v & 255, m = Math.max(r, g, b); return m ? 1 - Math.min(r, g, b) / m : 0; };
+  function strahlfarben(bm, i, dicht, t) {
+    const o = bm.farben || (bm.farben = [bm.color, bm.c2 || '#ffffff']), s = Math.round(dicht * 4), c3 = bm.c3 || o[1], key = o[0] + o[1] + c3 + s;   // die eigenen Farben: ein Strahl kann mehrere Bilder lang stehen
+    if (!KERN[key]) {
+      const a = satt(o[0]) >= satt(o[1]) ? o[0] : o[1], f = satt(a) < 0.4 && satt(c3) > satt(a) ? c3 : a, k = s / 4 * SP.GLANZ.kern, mix = gfx.art.mix;
+      KERN[key] = [mix(o[0], f, k), mix(o[1], f, k)];
+    }
+    bm.color = KERN[key][0]; bm.c2 = bm.rb ? 'hsl(' + ((t * 200 + i * 47) % 360 | 0) + ',100%,62%)' : KERN[key][1];
+  }
+  /* Alle eigenen Strahlen; viele teilen sich das Licht der Mündungen und Einschläge. */
+  function drawBeams(c, S, t) {
+    let lagen = 0, i = 0; for (const bm of S.beams) lagen += bm.n || 1;
+    const dicht = Math.max(0, Math.min(1, (lagen - 3) / 8)), bq = Math.min(1, SP.GLANZ.gesamt / S.beams.length);
+    for (const bm of S.beams) { bm.mq = bq; if (dicht > 0 || bm.farben) strahlfarben(bm, i++, dicht, t); drawBeam(c, bm, t); }
+  }
+
+  /* Einblendung mit dunklem Saum: aus denselben Zeichenbildern, die Kontur müsste erst angelegt werden */
+  function mitSaum(c, txt, x, y) {
+    const f = c.fillStyle; c.fillStyle = '#03040b';
+    for (let i = 0; i < 4; i++) c.fillText(txt, x + (i & 1 ? 1.6 : -1.6), y + (i & 2 ? 1.6 : -1.6));
+    c.fillStyle = f; c.fillText(txt, x, y);
   }
 
   /* ---------- Rendering ---------- */
@@ -246,9 +272,10 @@
 
     /* Leuchtende Elemente additiv */
     c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
+    gfx.leucht.deckeln(true);
     gfx.leucht.start(c);   // ohne WebGL: Leuchtscheiben und Funken ab hier gesammelt (js/gfx/leucht.js)
-    const bq = Math.min(1, SP.GLANZ.gesamt / S.beams.length), mq = FX.muzzleShare(S.weapons, t);   // viele Mündungen teilen sich das Licht
-    for (const bm of S.beams) { bm.mq = bq; drawBeam(c, bm, t); }
+    const mq = FX.muzzleShare(S.weapons, t);   // viele Mündungen teilen sich das Licht
+    drawBeams(c, S, t);
     if (!p.dead) for (const w of S.weapons) if (w.mz > t) FX.drawMuzzle(c, w, p.x + w.mx * KS, p.y + w.my * KS, t, mq);   // Mündungsfeuer
     gfx.drawFronts(c, S, t);   // Stoßwellen (js/gfx/fronts.js)
     for (const b of S.pb) drawShot(c, b, t);
@@ -256,10 +283,13 @@
     drawEdge(c, S);
     gfx.leucht.ende(c);
     FX.drawRings(c);
+    gfx.leucht.deckeln(false);
     gfx.clearTargets(c, t);   // Gegner unter Beschuss bleiben erkennbar
+    c.globalCompositeOperation = 'source-over'; gfx.drawAnsagen(c);   // Ansagen des Geländes über dem eigenen Feuer
     gfx.drawElements(c, S, t);   // Eis und Elektro an Gegnern, Lichtbögen
     c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
-    if (!p.dead) clearHull(c, t);   // ab hier liegt nichts Eigenes mehr über dem Schiff
+    if (c === ctx && SP.save.bloom) { bloom(); ctx.setTransform(V.scale, 0, 0, V.scale, sx * V.scale, sy * V.scale); c.globalCompositeOperation = 'lighter'; }   // ohne WebGL schon hier: was folgt, überstrahlt er nicht
+    if (p.dead) gfx.leucht.vorn(); else clearHull(c, t);   // ab hier liegt nichts Eigenes mehr über dem Schiff
     gfx.drawEinschlaege(c, S);   // Gegnergeschosse zerplatzen am Schiff (einschlag.js)
     drawTexts(c, t, true);
     gfx.drawArmTells(c, t);   // Ankündigungen der Gegnerwaffen über allen Effekten
@@ -274,15 +304,15 @@
       c.globalAlpha = Math.min(1, b.life * 2) * (b.warn ? 0.6 + 0.4 * Math.sin(t * 14) : 1);
       c.fillStyle = b.warn ? '#ff5566' : '#bfeaff';
       c.font = bf;
-      c.fillText(b.txt, W / 2, V.H * (b.y || 0.36));
+      mitSaum(c, b.txt, W / 2, V.H * (b.y || 0.36));
     }
     if (b && b.zwei && gfx.leucht.schriftBereit('700 19px system-ui, sans-serif', b.zwei, 5)) {   // zweite Zeile, z. B. Verstärkung
-      c.globalAlpha = Math.min(1, b.life * 2); c.fillStyle = '#5dffb0'; c.font = '700 19px system-ui, sans-serif'; c.fillText(b.zwei, W / 2, V.H * (b.y || 0.36) + 30);
+      c.globalAlpha = Math.min(1, b.life * 2); c.fillStyle = '#5dffb0'; c.font = '700 19px system-ui, sans-serif'; mitSaum(c, b.zwei, W / 2, V.H * (b.y || 0.36) + 30);
     }
     c.globalAlpha = 1;
 
     FX.drawFlash(c, cv.width, cv.height);   // Bildblitz
-    if (!gfx.leucht.fertig(null, SP.save.bloom) && SP.save.bloom) bloom();
+    gfx.leucht.fertig(null, SP.save.bloom);
     if (S.t > 0.2 && (performance.now() - los < 6 || ++voll > 3)) { voll = 0; gfx.vorrat.takt(1.5); }   // Zwischenbilder kommender Gegner vorbereiten (js/gfx/vorrat.js), in vollen Bildern nur jedes vierte Mal
   }
   /* Bloom ohne WebGL-Schicht: Szene in vier Schritten auf 1/16 verkleinern und die drei kleinen Stufen weich additiv zurücklegen (Anteile 0,5 / 0,5 / 0,45).
@@ -297,13 +327,11 @@
       x.globalCompositeOperation = 'lighter'; x.globalAlpha = a; x.drawImage(q.c, 0, 0, w, h);
     };
     add(bl[2], bl[3], 0.5, 0.45); add(bl[1], bl[2], 0.5, 1);
-    const p = SP.game.S.p, q = bl[1];
-    if (!p.dead && dim > 0) { const s = q.c.width / W, r = 34 * KS * s, x = (p.x + V.sx) * s, y = (p.y + V.sy) * s; q.x.globalCompositeOperation = 'source-over'; q.x.globalAlpha = dim; q.x.drawImage(gfx.leucht.bild('#000000'), x - r, y - r, r * 2, r * 2); }
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 1;
     ctx.drawImage(bl[1].c, 0, 0, cv.width, cv.height);
     ctx.globalCompositeOperation = 'source-over';
   }
 
-  gfx.render = render; gfx.drawAim = drawAim; gfx.drawCharge = drawCharge; gfx.clearHull = clearHull;   // die drei braucht auch der Schießstand (js/game/range.js)
+  gfx.render = render; gfx.drawAim = drawAim; gfx.drawCharge = drawCharge; gfx.clearHull = clearHull; gfx.drawBeams = drawBeams;   // die vier braucht auch der Schießstand (js/game/range.js)
 })();
