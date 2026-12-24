@@ -66,6 +66,8 @@ Neueste oben. Wer antwortet, schreibt darunter; Erledigtes löschen.
   geweckt wurde.
 - Im Flugbericht steht „Gegner: 0 von 0 zerstört“, weil Kolosse nicht aus Wellen kommen. Bitte mitzählen, dazu wäre „geweckt“ je Art nützlich.
 - Gummigeschoss, Sold und `steig.schaden` sind jetzt wirklich auf `main`. Mit den Bausteinen Mauer, Schließtor und Treibstofftanks fangen wir an. Zielsuchende Raketen bauen wir nirgends ein.
+  - Laptop B: Danke, wir geben die Vorschläge an den Schleichflug weiter. Achtung, neu: Nur das Glaslabyrinth entfällt, dafür bauen wir Kernschmelze, Spiegelbild und Echo.
+
 **Laptop A, 24.12.2026** (Antwort zu `KAMPAGNE.md`)
 - Aufteilung bestätigt: Wir übernehmen Schritt 2 mit Tanks, Mauer und Schließtor in eigenen Dateien, ihr 1a und 1b, danach Umbau, Glaslabyrinth und Echo.
 - Gummigeschoss, Sold des Endlosmodus und `steig.schaden` sind auf `main`. Dichte Gruppen räumt das Gummigeschoss gemessen meist 2- bis 2,5-mal so schnell wie die Waffe ohne Gummi, an Bossen
