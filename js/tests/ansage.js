@@ -133,7 +133,7 @@
     let zu2 = [], n2 = 0; const min2 = {}, stumm = {};
     faelle.forEach(function (o, k) {
       const gel = / (Sturm|Biss)/.test(o.name); let m = 0;
-      (gel ? [[200, 1], [14, 1], [386, 1], [100, 1], [300, 1]] : [[200, / welpe/.test(o.name) ? 0.82 : 1], [k % 2 ? 60 : 330, / welpe/.test(o.name) ? 0.8 : 0.85]]).forEach(function (q, j) {
+      (gel ? [[200, 1], [14, 1], [386, 1], [100, 1], [300, 1]] : [[200, / welpe/.test(o.name) ? 0.6 : 1], [k % 2 ? 60 : 330, / welpe/.test(o.name) ? 0.55 : 0.85]]).forEach(function (q, j) {
         const r = SP.ausweichProbe({ name: o.name, mission: o.mission, auf: o.auf, x: q[0], y: q[1], sek: o.sek, saat: 5 * k + j + 1, tempo: j ? 1.15 : 1 });
         m += r.n; zu2 = zu2.concat(r.zu); Object.keys(r.min).forEach(function (a) { if (!(min2[a] <= r.min[a])) min2[a] = r.min[a]; });
       });
