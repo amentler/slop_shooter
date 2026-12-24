@@ -591,7 +591,7 @@ Abnahme:
 
 **Ersetzt durch die Hintergrundwelten** (`HINTERGRUENDE.md`; Technik `js/gfx/welt.js`, Bilder `js/gfx/welt-maler.js`, Daten `js/data/welten.js`). Stand: Technik und Welten 1 bis 3; Missionen ohne Welt zeigen die alte Kulisse aus `background.js`.
 - Eigene Leinwand `#welt` unter dem durchsichtigen `#cv`, WebGL, 30 Bilder je Sekunde (Sparsam 20). Ebenen: Kachel, Einzelbild, Ring oder Strudel, drehende Kugel. Ohne WebGL rechnet derselbe Ablauf ein grobes Bild in JavaScript.
-- Zwischenbilder (2 MB je Welt, höchstens zwei Welten) entstehen in Portionen von 2,5 ms, möglichst schon im Menü.
+- Zwischenbilder (2 MB je Welt, höchstens zwei Welten) entstehen in Portionen von 3 ms, möglichst schon im Menü.
 - Helligkeitsdeckel `SP.WELT_DECKEL` (Leuchtdichte 0,0144) je Ebene; Ebenen decken einander ab, also hält ihn auch die Summe. Ausgenommen sind nur die Sterne (höchstens 1,6 Einheiten).
 - Boss: Licht sinkt in 1 s, dann erscheint das Bossbild; hinter dem Boss liegt die dunkelste Stelle. Superwaffen beleuchten die Ebenen an Mündung und Einschlag.
 - Prüfen: `tools/welten/bilder.ps1` (Bilder, Leuchtdichte, Kontrast), `js/tests/welten.js`.

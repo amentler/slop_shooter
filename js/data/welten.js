@@ -1,7 +1,7 @@
 /* Hintergrundwelten (HINTERGRUENDE.md 3): je Mission eine eigene Welt. Schlüssel ist die Missionskennung aus levels.js; fehlt
    einer Mission die Welt, zeigt background.js die einfache Kulisse in der Missionsfarbe.
      farben   Tiefe · Fläche · Licht · Bosskampf (ungedämpfte Grundtöne, der Helligkeitsdeckel sitzt in js/gfx/welt.js)
-     weg      Reiseweg 0..1, je Etappe [von, bis]; der Stand innerhalb der Etappe folgt der Zeit
+     weg      Reiseweg 0..1, je Etappe [von, bis] (gewählt über das Feld welt der Etappe, im Flug S.L.welt); der Stand innerhalb der Etappe folgt der Zeit
      buehne   Mitte und Halbmesser der dunklen Stelle hinter dem Boss */
 (function () {
   'use strict';

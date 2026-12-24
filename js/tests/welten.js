@@ -26,6 +26,9 @@
       SP.rng = rng; Math.random = mr; speicher = Math.max(speicher, welt.speicher()); S.t = T; S.boss = null; G.stop();
     });
     ok('H Welten: Gegnergeschosse überall mindestens 4,5 : 1 ' + schlecht.join(', '), !schlecht.length);
+    /* Etappen: das Feld welt (S.L.welt) wählt den Abschnitt des Reisewegs; ohne Etappen beginnt der Weg bei 0 */
+    const weg = function (welt0, stages) { return welt.lauf({ L: { id: 'nebel', welt: welt0, waves: [[50]] }, stages: stages, stage: 0, t: 0, p: { x: 200, y: 600 }, weapons: [], blasts: [] }).weg; };
+    ok('H Welten: jede Etappe setzt den Reiseweg fort', weg(undefined, undefined) === 0 && weg(0, 2) === 0 && t.near(weg(1, 2), SP.WELTEN.nebel.weg[1][0]));
     ok('H Welten: Darstellung benutzt nie den Zufall des Spiels', griff === 0);
     ok('H Welten: höchstens 25 MB Bildspeicher', speicher < 25e6);
     SP.ui.show('menu');

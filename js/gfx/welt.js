@@ -17,7 +17,7 @@
   const PUFFER = 0.83;   // der Schattierer rechnet Leuchtdichte und Wurzel genähert: so weit bleibt er unter dem Deckel
   const RAND = 30;   // so weit ragen die Ebenen über den Bildrand (Wackeln)
   const M = gfx.weltMaler = {};   // Welten: { bilder: { name: { w, h, malen: function* } }, szene: function (z, b) }
-  let cv = null, g = null, geht = null, P = null, qb = null, x2 = null, takt = 0, vorhin = 0, gezeigt = null, breit = 0, hoch = 0;
+  let cv = null, g = null, geht = null, P = null, qb = null, x2 = null, takt = 0, vorhin = 0, gezeigt = null, dran = false, breit = 0, hoch = 0;
   const saetze = {};   // Kennung → { id, bilder, arbeit, zuletzt }
   let nr = 0;
 
@@ -180,10 +180,9 @@
   function verlauf(S) {
     if (!flug || flug.S !== S) flug = neuerFlug(S);
     const f = flug, dt = Math.max(0, Math.min(0.1, S.t - f.T)), p = S.p; f.T = S.t; f.t += dt * (ruhig && ruhig.matches ? 0.35 : 1);
-    const n = S.stages ? (S.stages.length || +S.stages || 1) : 1, e = Math.min(n - 1, Math.max(0, +S.stage || 0)), an = f.w.weg;
-    /* Reiseweg: über alle Etappen; Bossflug steht am Ende */
-    const von = n > 1 && an[e] ? an[e][0] : e / n, bis = n > 1 && an[e] ? an[e][1] : (e + 1) / n;
-    const ziel = f.bossAn ? 1 : von + (bis - von) * Math.min(1, (S.stageT === undefined ? S.t : S.stageT) / f.ende);
+    /* Reiseweg: S.L.welt nennt den Abschnitt der Etappe (js/model/run.js); ohne Etappen führt der eine Flug über den ganzen Weg */
+    const an = f.w.weg, mehr = +S.stages > 1, e = an[Math.min(an.length - 1, Math.max(0, +(S.L.welt === undefined ? S.stage : S.L.welt) || 0))], von = mehr ? e[0] : 0, bis = mehr ? e[1] : 1;
+    const ziel = f.bossAn ? 1 : von + (bis - von) * Math.min(1, S.t / f.ende);
     f.weg += (ziel - f.weg) * Math.min(1, dt * 0.8 + (f.t < 0.2 ? 1 : 0));
     f.px += ((p.x - 200) / 200 - f.px) * Math.min(1, dt * 3); f.py += ((p.y / V.H - 0.8) - f.py) * Math.min(1, dt * 3);
     if (S.boss && !f.bossAn) f.bossAn = true;
@@ -298,11 +297,11 @@
     
     if (geht && !bereit(z.sofort)) return !!geht || Welt.bild(S);   // noch nicht übersetzt: Bühnenfarbe
     cv.style.display = '';
-    /* Die Kulisse zieht langsam: 30 Bilder je Sekunde genügen (Sparsam 20). In den Bildern dazwischen wird gerechnet, was noch fehlt. */
+    /* Die Kulisse zieht langsam: 30 Bilder je Sekunde genügen (Sparsam 20). In einem der Bilder dazwischen wird gerechnet, was noch fehlt. */
     takt += z.uhr - vorhin; vorhin = z.uhr;
-    if (!z.sofort && takt < (spar ? 45 : 28) && gezeigt === s && geht) { arbeite(s, 2.5); return true; }
+    if (!z.sofort && takt < (spar ? 45 : 28) && gezeigt === s && geht) { if (dran) { dran = false; arbeite(s, 3); } return true; }
     if (z.sofort || !geht) arbeite(s, 2.5);
-    takt = 0; gezeigt = s;
+    takt = 0; gezeigt = s; dran = true;
     groesse(); Z = z; akt = s; nz = 0;
     M[S.L.id].szene(z, B);
     if (geht) malGL(z); else malJS(z, z.sofort ? 1e5 : 2);
