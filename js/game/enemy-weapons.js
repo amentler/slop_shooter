@@ -79,7 +79,7 @@
     for (let i = 0; i < n; i++) {
       const off = n > 1 ? (i / (n - 1) - 0.5) * arc : 0, q = of();
       const b = eBeam(Object.assign({ w: w, src: src, x: q[0], y: q[1], a: q[2] + off, sweep: o.sweep }, o.beam));
-      b.at = function (b) { const q = of(b); b.x = q[0]; b.y = q[1]; if (b.t < b.warn * A.lock || o.sweep) b.a = q[2] + off; };
+      b.at = function (b) { if (b.t >= b.warn * A.lock && !src.boss) src.hold = G.S.t + 0.05; const q = of(b); b.x = q[0]; b.y = q[1]; if (b.t < b.warn * A.lock || o.sweep) b.a = q[2] + off; };
     }
   }
 

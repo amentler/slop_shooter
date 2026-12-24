@@ -18,7 +18,9 @@
     S.ter = []; S.terI = 0;
     S.terQ = (S.L.terrain || []).slice().sort(function (a, b) { return a.t - b.t; });
   }
-  function terrainBusy() { return G.S.ter.length > 0 || G.S.terI < G.S.terQ.length; }
+  /* Weitere Geländearten (js/game/umfeld.js): Art → { start(d), step(b, dt), hit(b, x, y, r), push(b, p) } */
+  const TER = G.TER = {};
+  function terrainBusy() { return G.S.terI < G.S.terQ.length || G.S.ter.some(function (b) { return !b.frei; }); }   // frei: Umfeld, das bis zum Schluss bleibt
   function addGun(host, ox, oy, mid) {
     const e = sys.spawnEnemy('geschuetz', host.x + ox, host.y + oy);
     e.host = host; e.ox = ox; e.oy = oy; e.mid = mid; e.ang = mid == null ? Math.PI / 2 : mid; e.fireT = rand(0.8, 1.6); sys.armRoll(e);
@@ -70,6 +72,7 @@
   function updateTerrain(dt) {
     const S = G.S;
     while (S.terI < S.terQ.length && S.terQ[S.terI].t <= S.t) startTerrain(S.terQ[S.terI++]);
+    if (S.L.druck) sys.druck(dt);   // Angriffe, die in Bewegung halten (druck.js)
     if (!S.ter.length) return;
     for (const b of S.ter) {
       if (b.kind === 'meteore') {
@@ -78,6 +81,7 @@
         if (S.t > b.end) b.dead = true;
         continue;
       }
+      if (TER[b.kind]) { TER[b.kind].step(b, dt); continue; }
       b.y += b.speed * dt;
       if (b.kind === 'rock') { b.rot += b.spin * dt; if (b.y - b.r > V.H + 20) b.dead = true; }
       else if (b.kind === 'gang') { if (b.y - b.len > V.H + 30) b.dead = true; }
@@ -93,6 +97,7 @@
     GL = (a[0] + (z[0] - a[0]) * f) * W; GR = W - (a[1] + (z[1] - a[1]) * f) * W;
     return true;
   }
+  function gangAt(b, y) { return gangEdge(b, y) ? [GL, GR] : null; }
   /* Nächste Spalte zu x, die auf Höhe y im Feld und zwischen den Gangwänden liegt, m = Abstand zum Rand (Münzen, Drops). */
   function freeX(x, y, m) {
     let l = m, r = W - m;
@@ -169,6 +174,6 @@
   }
 
   G.ROCK_HIT = ROCK_HIT;
-  Object.assign(sys, { initTerrain: initTerrain, terrainBusy: terrainBusy, freeX: freeX, updateTerrain: updateTerrain, terrainHit: terrainHit, terrainRay: terrainRay,
+  Object.assign(sys, { initTerrain: initTerrain, terrainBusy: terrainBusy, gangAt: gangAt, freeX: freeX, updateTerrain: updateTerrain, terrainHit: terrainHit, terrainRay: terrainRay,
     pbTerrain: pbTerrain, ebTerrain: ebTerrain, terrainPush: terrainPush });
 })();

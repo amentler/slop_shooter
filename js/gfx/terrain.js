@@ -43,6 +43,7 @@
       if (b.kind === 'gang') drawGang(c, b);
       else if (b.kind === 'plattform') drawSlab(c, b);
       else if (b.kind === 'rock') drawRock(c, b.x, b.y, b.r, b.rot, true, b.v);
+      else if (gfx.TER[b.kind]) gfx.TER[b.kind](c, b, S.t);
     }
     c.globalAlpha = 1;
   }
@@ -53,5 +54,6 @@
     gfx.fxBody(c, e);
   }
 
+  gfx.TER = {};   // weitere Geländearten: js/gfx/druck.js
   gfx.drawTerrain = drawTerrain; gfx.drawSolid = drawSolid;
 })();

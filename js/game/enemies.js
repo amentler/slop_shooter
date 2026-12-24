@@ -7,9 +7,9 @@
 
   /* Wellenliste eines Levels: je Gegner Zeitpunkt, Typ und Spalte, nach Zeit sortiert. */
   function buildQueue(L) {
-    const queue = [];
+    const queue = []; let rest = 0;   // SP.ENEMY_MORE: mehr Gegner je Welle in derselben Zeit; Bruchteile sammeln sich bis zur nächsten Welle
     L.waves.forEach(function (w) {
-      const t = w[0], type = w[1], n = w[2], gap = w[3], x = w[4];
+      const z = w[2] * SP.ENEMY_MORE + rest, n = Math.floor(z + 1e-9), t = w[0], type = w[1], gap = w[3] * (n > 1 ? (w[2] - 1 || 1) / (n - 1) : 1), x = w[4]; rest = z - n;
       for (let i = 0; i < n; i++) {
         const f = n > 1 ? i / (n - 1) : 0.5;
         let fx;
@@ -70,7 +70,7 @@
 
   const clampX = function (x, m) { return Math.max(m, Math.min(W - m, x)); };
   const wrapA = function (a) { while (a > Math.PI) a -= TAU; while (a < -Math.PI) a += TAU; return a; };
-  const lvlV = function () { return 1 + 0.1 * (G.S.idx | 0); };   // Geschosstempo steigt je Mission wie bei den alten Typen
+  const lvlV = function () { return 1 + 0.1 * Math.min(SP.SHOT_IDX_MAX, G.S.idx | 0); };   // Geschosstempo steigt je Mission wie bei den alten Typen
   const canFire = function (e) { return !G.S.test && !G.S.p.dead && e.y > 10 && e.y < V.H * 0.72; };
   function countType(type) { let n = 0; for (const o of G.S.enemies) if (!o.dead && o.type === type) n++; return n; }
 
@@ -242,45 +242,23 @@
       }
     }
   }
-  /* Jagd: Wer lange an einer Stelle steht, in der Ecke oder unten am Rand, bekommt nach einer Warnung am Bildrand Verfolger von der
-     Seite (SP.FOE.jagd). Dazu die geglättete Bewegung des Schiffs (p.avx, p.avy) für den Vorhalt. */
-  function hunt(dt) {
-    const S = G.S, p = S.p, F = SP.FOE, n = S.test ? 0 : SP.foe('jagd', S.idx), k = Math.min(1, dt * 5);
+  /* Geglättete Bewegung des Schiffs für den Vorhalt der Gegner (leadFrom) */
+  function trackShip(dt) {
+    const p = G.S.p, k = Math.min(1, dt * 5);
     p.avx = (p.avx || 0) + (Math.max(-300, Math.min(300, p.vx)) - (p.avx || 0)) * k; p.avy = (p.avy || 0) + (Math.max(-300, Math.min(300, p.vy)) - (p.avy || 0)) * k;
-    if (!n || S.over || p.dead) return;
-    const H = S.hunt || (S.hunt = { x: p.x, y: p.y, t: 0, cd: 6, warn: 0 });
-    H.cd -= dt;
-    if (H.warn > 0) {
-      H.warn -= dt;
-      if (H.warn <= 0) H.at.forEach(function (q, k) {
-        if (!H.zange) { const e = spawnBrood('kamikaze', q[0], q[1]); e.ang = aimFrom(q[0], q[1]); return; }
-        const a = leadFrom(q[0], q[1], F.zangeV, k ? 0 : 1);   // eine Seite hält vor, die andere zielt auf das Schiff: Lücken dazwischen
-        for (let i = 0; i < 3; i++) eShot(q[0], q[1], a + (i - 1) * F.luecke * 1.3, F.zangeV, { color: '#ffe14d', look: 'schwer', dmg: 15, hit: { push: 0.7 } });
-      });
-      return;
-    }
-    if ((p.x - H.x) * (p.x - H.x) + (p.y - H.y) * (p.y - H.y) > F.ruhe * F.ruhe) { H.x = p.x; H.y = p.y; H.t = 0; }
-    else if (S.enemies.length) H.t += dt * (p.x < 55 || p.x > W - 55 || p.y > V.H - V.bot - 30 ? F.rand : 1);
-    const boss = S.enemies.some(function (e) { return e.boss && !e.dead; });
-    if (H.cd > 0 || (!boss && H.t < F.wartet)) return;   // beim Boss kommt die Zange von selbst
-    H.t = 0; H.cd = boss ? F.zange : F.pause; H.warn = F.warn; H.at = []; H.zange = boss;
-    for (let i = 0; i < (boss ? 2 : n); i++) {   // zuerst von der Seite mit dem weiteren Weg
-      const left = (p.x > W / 2) === (i === 0), y = Math.max(60, p.y - (boss ? 130 : 190 + 40 * i));
-      H.at.push([left ? -18 : W + 18, y]);
-      FX.ring(left ? 4 : W - 4, y, 46, '#ffe14d', F.warn); FX.text(left ? 24 : W - 24, y, '!', '#ffe14d', true);
-    }
-    SP.audio.play('remove');
   }
   function updateEnemies(real) {
     const S = G.S, p = S.p, bossAI = G.BOSS_AI;
-    hunt(real);
+    trackShip(real);
     /* Gegner */
     for (const e of S.enemies) {
       if (e.dead) continue;
       const dt = sys.flow(e, real);   // Kälte und Festhalten: für den Gegner vergeht weniger oder keine Zeit
-      e.t += dt;
+      const still = e.hold > S.t;     // Schütze mit eingerastetem Strahl: er bleibt stehen, damit der Strahl nicht wandert
+      if (!still) e.t += dt;
       if (e.flash > 0) e.flash -= real;
       if (dt === 0) { e.mvx = e.mvy = 0; }
+      else if (still) { e.mvx = e.mvy = 0; sys.updateArm(e, dt); }
       else if (e.boss) bossAI[e.type](e, dt);
       else {
         const d = e.def, sp = d.speed, mx = e.x, my = e.y;
@@ -308,7 +286,7 @@
           e.fireT -= dt;
           if (e.fireT <= 0) {
             e.fireT = d.fire.every * SP.foe('takt', S.idx);
-            const v = d.fire.speed * (1 + 0.1 * S.idx);
+            const v = d.fire.speed * lvlV();
             if (d.fire.type === 'down') eShot(e.x, e.y + e.r, downAim(e.x, e.y, v), v, shotOf(d.fire));
             else if (d.fire.type === 'aim') eShot(e.x, e.y + e.r, leadFrom(e.x, e.y, v), v, shotOf(d.fire, '#ff7ad9'));
             else { const n = SP.foe('faecher', S.idx); fan(e.x, e.y + e.r, leadFrom(e.x, e.y, v), n, SP.FOE.luecke * (n - 1), v, shotOf(d.fire, '#c9a6ff')); }
@@ -371,6 +349,6 @@
   }
 
   G.AI = enemyAI;
-  Object.assign(sys, { buildQueue: buildQueue, aimFrom: aimFrom, leadFrom: leadFrom, eShot: eShot, fan: fan, spawnEnemy: spawnEnemy, spawnBrood: spawnBrood, clampX: clampX, countType: countType,
+  Object.assign(sys, { buildQueue: buildQueue, shotV: lvlV, aimFrom: aimFrom, leadFrom: leadFrom, eShot: eShot, fan: fan, spawnEnemy: spawnEnemy, spawnBrood: spawnBrood, clampX: clampX, countType: countType,
     splitEnemy: splitEnemy, updateWaves: updateWaves, updateEnemies: updateEnemies, updateEnemyShots: updateEnemyShots });
 })();

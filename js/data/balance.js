@@ -101,20 +101,24 @@
 
   /* Tempofaktor für die Bewegung aller normalen Gegner (jede Bewegungsart, auch Seitwärts- und Sturzflug). Gilt nicht für
      Bosse, Gegnergeschosse und Gelände (Meteoriten, Geschütze); Schussfolgen und Zündzeiten bleiben unverändert. */
-  SP.ENEMY_SPEED = 1.35;
+  SP.ENEMY_SPEED = 1.485;
+  /* Gegnerzahl je Welle gegenüber den Wellen in levels.js (creditMul gleicht die Erträge aus) */
+  SP.ENEMY_MORE = 1.1;
   /* Tempofaktor für jedes Gegnergeschoss (Gegner, Geschütze, Minen, Bosse); wirkt an einer Stelle, in sys.eShot. Schussfolgen,
      Lücken in den Mustern und Vorwarnzeiten bleiben unverändert; die Lanzen des Erebos sind Strahlen ohne Flugzeit. */
-  SP.ENEMY_SHOT_SPEED = 1.45;
+  SP.ENEMY_SHOT_SPEED = 1.595;
   /* Wie gut die Gegner angreifen, je Mission (Zeile 1 = Mission 1; spätere nehmen die letzte):
        vorhalt – Anteil, mit dem gezielte Schüsse die Bewegung des Schiffs vorausnehmen (0 = zielt dorthin, wo es ist)
        zielt   – Anteil der sonst senkrechten Schüsse (Jäger, Querläufer), die auf das Schiff gehen, höchstens schraeg nach außen
        faecher – Geschosse im Fächer von Panzer und Bollwerk, Abstand luecke (Bogenmaß): bei gerader Zahl liegt eine Lücke in der Mitte
-       tempo   – Faktor auf ENEMY_SHOT_SPEED; takt – Faktor auf die Schusspausen gewöhnlicher Gegner
-       jagd    – Verfolger, die von der Seite kommen, wenn das Schiff wartet Sekunden lang im Umkreis ruhe bleibt (in Ecken und
-                 am unteren Rand zählt die Zeit × rand); warn = Ankündigung am Bildrand, pause = Abstand zur nächsten Jagd
-       zange   – beim Boss statt der Verfolger alle so viele Sekunden je drei Geschosse (Tempo zangeV) von beiden Seiten */
-  SP.FOE = { vorhalt: [0, 0.2, 0.45, 0.6, 0.7, 0.8, 0.85], zielt: [0, 0.15, 0.35, 0.45, 0.55, 0.65, 0.7], faecher: [3, 3, 3, 4, 5, 5], luecke: 0.24, tempo: [1, 1, 1.03, 1.08, 1.13, 1.18, 1.22], takt: [1, 0.95, 0.9, 0.85, 0.8, 0.78, 0.75],
-    jagd: [0, 1, 1, 1, 2, 2], zange: 7, zangeV: 150, schraeg: 0.7, wartet: 3.5, ruhe: 70, rand: 1.6, warn: 0.9, pause: 7, vorhaltMax: 1.1 };
+       tempo   – Faktor auf ENEMY_SHOT_SPEED; takt – Faktor auf die Schusspausen gewöhnlicher Gegner */
+  SP.FOE = { vorhalt: [0, 0.2, 0.45, 0.6, 0.7, 0.8, 0.85], zielt: [0, 0.15, 0.35, 0.45, 0.55, 0.65, 0.7], faecher: [3, 3, 3, 4, 5, 5], luecke: 0.24, tempo: [1, 1, 1.02, 1.04, 1.07, 1.1], takt: [1, 0.95, 0.9, 0.85, 0.8, 0.78, 0.75],
+    schraeg: 0.7, vorhaltMax: 1.1 };
+  /* Druck (js/game/druck.js): warn = Ansage, fest = so lange vor dem Schuss steht die Linie still, vor = Vorhalt höchstens,
+     v = Tempo, kette/takt = Geschosse hintereinander, gasse = Abstand der Bahnen, folge = Sekunden zwischen den Strahlen,
+     strahl = halbe Breite, voll = ab so vielen Geschossen im Feld wartet er. Schaden mal dmgMul der Mission. */
+  SP.DRUCK = { warn: 0.95, fest: 0.4, vor: 0.8, v: 190, kette: 4, takt: 0.1, gasse: 80, folge: 0.6, strahl: 11, dmg: 11, dmgStrahl: 18, voll: 55 };
+  SP.SHOT_IDX_MAX = 5;   // Geschosstempo wächst nur bis Mission 6 (1 + 0,1 je Mission)
   SP.foe = function (was, idx) { const l = SP.FOE[was]; return l[Math.max(0, Math.min(l.length - 1, idx | 0))]; };
 
   /* ---------- Trefferwirkungen (js/game/impact.js) ----------
