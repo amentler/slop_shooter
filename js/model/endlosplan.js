@@ -25,7 +25,7 @@
           const im = w[4] === 0.5 && gaenge.some(function (g) { return w[0] >= g[0] && w[0] < g[1]; });
           const k = { id: karten.length, m: m, typ: w[1], n: w[2], gap: w[3], x: w[4], elite: w[5] === 'elite', rolle: rolle[w[1]] || null };
           karten.push(k); (nachTyp[k.typ] = nachTyp[k.typ] || []).push(k);
-          if (!has(erst, k.typ)) erst[k.typ] = m + 1;
+          if (!has(erst, k.typ)) erst[k.typ] = SP.stufe(m);
           if (im) gangTyp[k.typ] = true;
         });
         const arten = {};
@@ -41,7 +41,7 @@
   SP.endlosVorrat = vorrat;
 
   /* ---------- Gefahr und Steigerung ---------- */
-  const klemmC = function (c) { return Math.max(E.abC, Math.min(SP.LEVELS.length, Math.floor(+c || 0))); };
+  const klemmC = function (c) { return Math.max(E.abC, Math.min(SP.STUFE_MAX, Math.floor(+c || 0))); };
   /* Gefahr der Etappe nr (ab 1) für die Art 'schiff' | 'neu' bei C abgeschlossenen Missionen, ohne den Aufschlag einer Karte. */
   SP.endlosGefahr = function (art, c, nr) {
     const T = E.gefahr[art === 'neu' ? 'neu' : 'schiff'];
@@ -68,7 +68,7 @@
   /* Einnahme der Etappe nr aus der Gefahr g0 ohne Karte; mehr, als eine Kasse fasst, gibt es nie. c = klemmC(…) */
   function einnahme(art, c, nr, g0) {
     const N = E.einnahme;
-    return Math.min(SP.ECO.cap, N.grund[art] * siegW(art === 'schiff' && c < SP.LEVELS.length ? Math.min(g0, c + N.vorgriff) : g0) * E.plaetze[(nr - 1) % E.sektor].anteil);
+    return Math.min(SP.ECO.cap, N.grund[art] * siegW(art === 'schiff' && c < SP.STUFE_MAX ? Math.min(g0, c + N.vorgriff) : g0) * E.plaetze[(nr - 1) % E.sektor].anteil);
   }
 
   /* ---------- Gegner im gleichen Maß (10.3) ----------
@@ -108,7 +108,7 @@
     let kand = [];
     for (let m = 0; m < c; m++) alle.push(m);
     if (bossPlatz) {
-      kand = alle.filter(function (m) { return SP.LEVELS[m].boss && g0 >= m + 1 - E.boss.vor; });
+      kand = alle.filter(function (m) { return SP.LEVELS[m].boss && g0 >= SP.stufe(m) - E.boss.vor; });
       if (!kand.length) kand = [0];
     } else kand = alle;
     if (vor) { const ohne = kand.filter(function (m) { return SP.LEVELS[m].id !== vor.th; }); if (kand.length >= 3 && ohne.length >= 2) kand = ohne; }
@@ -276,7 +276,7 @@
       boss: bossId, guard: null, waves: waves, terrain: plan.gel.terrain,
       endlos: {
         v: 1, art: art, nr: nr, karte: karte, c: c, sektor: Math.floor((nr - 1) / E.sektor) + 1, platz: platz + 1, rolle: P.rolle, abschluss: P.abschluss,
-        thema: L.id, mission: m, g: g, g0: g0, stufe: Math.max(0, Math.min(SP.LEVELS.length - 1, Math.round(g) - 1)),
+        thema: L.id, mission: m, g: g, g0: g0, stufe: Math.max(0, Math.min(SP.STUFE_MAX - 1, Math.round(g) - 1)),
         dropZeile: Math.max(1, Math.round(art === 'schiff' ? Math.min(g, c + N.vorgriff) : g)),
         tempo: hebel(S.tempo, g), schuss: hebel(S.schuss, g), schussMax: S.schuss.pxMax, takt: hebel(S.takt, g),
         bossHp: boss ? Math.round(wert(S.boss, g, true, S.bossMehr) * ref.waffen.f / 10) * 10 : 0,

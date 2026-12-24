@@ -15,7 +15,7 @@
 
     ok('U Missionen 7 und 8: je drei Etappen mit eigenem Hintergrund, neues Gelände je Mission, nach Mission 6 freigeschaltet', [M7, M8].every(function (i) {
       const s = SP.stagesOf(LV[i]); return s.length === 3 && s.every(function (x, k) { return x.welt === k && x.waves.length > 8; });
-    }) && M7 === 6 && M8 === 7);
+    }) && LV[M7].stufe === 7 && LV[M8].stufe === 8);
 
     /* Abpraller */
     let D = leer(M7), S = D.S, hoch = 0, n = 0, tempo = true;

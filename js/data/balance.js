@@ -139,10 +139,10 @@
     schraeg: 0.7, vorhaltMax: 1.1 };
   /* Druck (js/game/druck.js): warn = Ansage (Grundzeit, siehe SP.ANSAGE), fest = so lange vor dem Schuss steht die Linie still, vor = Vorhalt höchstens,
      v = Tempo, kette/takt = Geschosse hintereinander, gasse = Abstand der Bahnen, folge = Sekunden zwischen den Strahlen,
-     strahl = halbe Breite, voll = ab so vielen Geschossen im Feld wartet er. spaet = Ansage ab Mission 7 (idx ab). Schaden mal dmgMul der Mission. */
+     strahl = halbe Breite, voll = ab so vielen Geschossen im Feld wartet er. spaet = Ansage in den Stufen über ab. Schaden mal dmgMul der Mission. */
   SP.DRUCK = { warn: 0.6, fest: 0.25, spaet: { ab: 6, warn: 0.95, fest: 0.35 }, vor: 0.8, v: 190, kette: 4, takt: 0.1, gasse: 80, folge: 0.6, strahl: 11, dmg: 11, dmgStrahl: 18, voll: 55 };
   SP.SHOT_IDX_MAX = 5;   // Geschosstempo wächst nur bis Mission 6 (1 + 0,1 je Mission)
-  SP.foe = function (was, idx) { const l = SP.FOE[was]; return l[Math.max(0, Math.min(l.length - 1, idx | 0))]; };
+  SP.foe = function (was, stufe) { const l = SP.FOE[was]; return l[Math.max(0, Math.min(l.length - 1, (stufe - 1) | 0))]; };   // stufe ab 1 (js/data/stufen.js)
 
   /* ---------- Trefferwirkungen (js/game/impact.js) ----------
      Geschoss, Strahl oder Gegner trägt ein optionales Feld hit: { push, stun, root }:

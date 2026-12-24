@@ -40,6 +40,9 @@
     /* Lenken gegen den Zapfen: das Schiff steht an der Spiegelstelle */
     e.sch = e.schMax || 0; let starr = false; e.zt = 0; laufe(9, function (S) { const z = S.ter.filter(function (b) { return b.kind === 'zapfen'; })[0]; if (z) S.p.tx = S.p.x = 2 * S.sb.ax - z.x; starr = starr || S.t < e.starr; });
     ok('SB ein Eiszapfen in der Bahn zerschlägt den Schild und lähmt das Bild', starr && !(e.sch > 0));
+    let weit = 0, zahl = 0; for (let aw = 0; aw < 18.5; aw += 0.37) { S.ter = S.ter.filter(function (b) { return b.kind !== 'zapfen'; }); e.starr = 0; e.aw = aw; e.zt = 0; e.hp = e.maxhp * 0.6; laufe(1 / 60);
+      const z = S.ter.filter(function (b) { return b.kind === 'zapfen'; })[0]; if (!z) continue; zahl++; for (let t = 1.5; t <= 7; t += 0.5) { const p = 2 * (W / 2 + Math.sin((e.aw + t) * B.achse.tempo) * B.achse.weit) - z.x; if (p < 24 || p > W - 24) weit++; } }
+    ok('SB jeder Eiszapfen bleibt erreichbar, auch wenn die Achse wandert (' + zahl + ')', zahl > 45 && !weit);
     e.hp = e.maxhp * 0.2; e.starr = 0; laufe(1); ok('SB Phase 3: Das Bild zerspringt in zwei schwache Teilbilder, dahinter kämpft Narziss', S.boss === e && e.type === 'narziss' && e.phase === 3 && S.enemies.filter(function (o) { return o.von === e; }).length === 2);
     laufe(6); sys.kill(S.boss); ok('SB Sieg nach Narziss', S.over === 'win'); G.stop();
     duell([]); let da = 0; laufe(12, function (S) { da = Math.max(da, S.eb.length); }); ok('SB auch ohne brauchbare Waffe wehrt sich das Bild', !!S.boss && da > 2); G.stop();
