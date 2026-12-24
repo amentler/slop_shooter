@@ -254,7 +254,7 @@
   A.setVibe = function (v) { SP.save.vibe = !!v; return done(); };
   /* Grafik: 'auto' (Stufe nach Bildrate), 'hoch' oder 'spar'; anderes zählt als auto. */
   A.setGrafik = function (v) { SP.save.grafik = v === 'hoch' || v === 'spar' ? v : 'auto'; return done(); };
-  A.setWbSide = function (v) { SP.save.wbSide = v === 'links' ? 'links' : 'rechts'; SP.save.wbWahl = 1; return done(); };
+  A.setHand = function (v) { SP.save.hand = v === 'links' ? 'links' : 'rechts'; return done(); };
   /* Lautstärke in Stufen 0..3 für Effekte ('fx') oder Musik ('music'); ein ungültiger Wert zählt als mittel. */
   A.setVolume = function (kind, v) {
     v = Math.floor(+v);

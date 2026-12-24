@@ -86,8 +86,8 @@
       '<div class="card"><h3>Treffer</h3><p>Bildwackeln</p><div class="chips">' + chip('shake', 'an', 'an', s.shake !== false) + chip('shake', 'aus', 'aus', s.shake === false) + '</div>' +
       '<p>Vibration</p><div class="chips">' + chip('vibe', 'an', 'an', s.vibe !== false) + chip('vibe', 'aus', 'aus', s.vibe === false) + '</div>' + say('Vibration gibt es nur auf Geräten und Browsern, die sie unterstützen.') + '</div>' +
       (flug ? '' : '<div class="card"><h3>Verstärkung</h3><div class="chips">' + chip('hilfe', 'an', 'an', s.hilfe !== false) + chip('hilfe', 'aus', 'aus', s.hilfe === false) + '</div>' + say('Nach drei Niederlagen in derselben Etappe bekommt dein Schiff mehr Hülle und Schild, mit jeder weiteren noch etwas mehr. Nach der geschafften Etappe ist alles wie vorher.') + '</div>') +
-      '<div class="card"><h3>Steuerung</h3><p>Waffenknöpfe im Flug</p><div class="chips">' + ['rechts', 'links'].map(function (v) { return chip('wbSide', v, v, s.wbSide === v, ' wbside'); }).join('') + '</div>' +
-      say('Ein Daumen zieht das Schiff, der andere feuert. Der Knopf der Fähigkeit liegt den Waffen gegenüber: üblich ist Fähigkeit links, Waffen rechts.') + '</div>';
+      '<div class="card"><h3>Steuerung</h3><p>Ich steuere mit</p><div class="chips">' + ['rechts', 'links'].map(function (v) { return chip('hand', v, v, s.hand === v, ' wbside'); }).join('') + '</div>' +
+      say('Alle Knöpfe liegen zusammen unten auf der anderen Seite: Ein Daumen zieht das Schiff, der andere feuert.') + '</div>';
   };
 
   /* Lautstärke in Stufen (aus / leise / mittel / laut) für Effekte ('fx') oder Musik ('music'). */
@@ -135,7 +135,7 @@
     },
     /* Die Handlung schreibt die Lautstärke in den Spielstand, der Ton wendet sie von dort an. */
     vol: function (arg) { const p = arg.split(':'); SP.act.setVolume(p[0], +p[1]); SP.audio.setVolume(); SP.audio.play(p[0] === 'fx' ? 'pickUp' : 'click'); },
-    wbSide: function (v) { SP.act.setWbSide(v); $('stage').classList.toggle('wb-rechts', SP.save.wbSide === 'rechts'); },
+    hand: function (v) { SP.act.setHand(v); $('stage').classList.toggle('hand-links', SP.save.hand === 'links'); SP.gfx.knopfblock(); },
     bloom: function (v) { SP.act.setBloom(v ? v === 'an' : !SP.save.bloom); },
     hilfe: function (v) { SP.act.setHilfe(v === 'an'); },
     shake: function (v) { SP.act.setShake(v === 'an'); },
