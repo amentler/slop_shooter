@@ -1200,7 +1200,7 @@ traf das voll ausgebaute Schiff kaum, Pilot 4 dagegen stark (Mission 8 3,0 → 6
 
 ### 21.3 Messung
 
-Vorher = `main` (`8afbdee`), nachher = derselbe Stand mit den Werten aus 21.2. „>" = mindestens eine Reihe nicht geschafft.
+Vorher = `main`, nachher = derselbe Stand mit den Werten aus 21.2. Kampagne auf `8afbdee` (vor den zusätzlichen Gegnern aus Abschnitt 20), Szenarien auf `9ab05c4` (mit ihnen). „>" = mindestens eine Reihe nicht geschafft.
 
 Kampagne, höchstens acht Versuche (nicht geschafft zählt als 9), Versuche M1 bis M10:
 
@@ -1215,18 +1215,18 @@ Szenarien, acht Reihen, Versuche knapp / passend / stark:
 
 | Mission | Pilot 4 vorher | nachher | Pilot 6 vorher | nachher |
 |---|---|---|---|---|
-| 1 | 4,1 / 3,0 / 1,3 | 4,1 / 3,6 / 1,6 | | |
-| 2 | 3,4 / 1,6 / 1,1 | 3,5 / 2,1 / 1,6 | | |
-| 3 | 5,1 / 1,0 / 1,4 | 5,3 / 1,3 / 1,3 | | |
-| 4 | 3,6 / 1,6 / 1,3 | 4,0 / 2,6 / 1,8 | | |
-| 5 | 5,1 / 1,4 / 1,4 | 5,1 / 1,1 / 1,1 | | |
-| 6 | >6,3 / 3,4 / 2,5 | >5,8 / 3,5 / 3,1 | | |
+| 1 | 4,5 / 2,9 / 1,5 | 5,1 / 3,6 / 1,9 | | |
+| 2 | 3,6 / 2,6 / 1,3 | 3,4 / 2,1 / 1,4 | | |
+| 3 | 4,8 / 1,6 / 1,3 | 5,1 / 1,6 / 1,5 | | |
+| 4 | 3,9 / 1,9 / 1,4 | 4,6 / 2,0 / 1,4 | | |
+| 5 | >5,9 / 1,0 / 1,4 | 5,4 / 1,1 / 1,3 | | |
+| 6 | >6,0 / 2,9 / 3,1 | >6,1 / 3,8 / 2,6 | | |
 | 7 | >7 / >6,5 / >5,9 | >7 / >6,1 / >6,0 | >7 / >4,4 / >4,4 | >7 / >3,4 / >4,1 |
 | 8 | >7 / >5,4 / 2,4 | >7 / >7 / 3,0 | >5,8 / 2,1 / 1,6 | >4,8 / 2,4 / 1,3 |
 | 9 | >4,0 / 2,1 / 1,6 | >3,6 / 3,4 / 1,9 | 1,4 / 1,8 / 1,1 | 2,1 / 2,9 / 1,3 |
 | 10 | >4,5 / 1,9 / >4,5 | >5,0 / 2,6 / >4,5 | >4,1 / 2,1 / 2,8 | >4,9 / 2,1 / 3,1 |
 
-Acht Reihen streuen um etwa einen Versuch. Mission 8 mit passender Ausrüstung bleibt für Pilot 4 auch mit altem Tempo bei „nie" (>7) und ohne die neuen Lenkgeschosse bei >6,1: Sie war schon vorher zu schwer.
+Acht Reihen streuen um etwa einen Versuch. Mission 1 bis 6 werden im Mittel um 0,1 Versuche schwerer. Mission 8 mit passender Ausrüstung bleibt für Pilot 4 auch mit altem Tempo bei „nie" (>7) und ohne die neuen Lenkgeschosse bei >6,1: Sie war schon vorher zu schwer.
 
 Mission 7 mit weniger Bossschaden, passend / stark: 0,28 → Pilot 4 >5,5 / >4,8, Pilot 6 2,5 / >3,4; 0,22 → Pilot 4 4,1 / >3,8. Knapp bleibt überall „nie".
 
