@@ -69,6 +69,11 @@ Die Kürzel W1 bis W6 kommen in drei Dateien vor. Deshalb wird immer die Datei m
 - [A] Effekte sind deutlich spektakulärer, mit Partikeln und Explosionen.
 - [V] Gebaut sind VFX-Aufgaben 1 und 2: Partikelsystem, Rauch, Ringe, gestufte Explosionen, Brand, Treffer- und Waffenwirkung, Mündungsfeuer, Bildblitz und Treffer-Stopp, dazu texturiertes Gelände.
 - [V] Entworfen sind die Aufgaben 3 bis 10, darunter gefüllte Schiffe, Gegner und Bosse, Kulissen je Mission, Boss-Auftritt und Boss-Ende sowie der sichtbare Schiffszustand (`VFX.md`, Abschnitt 5).
+- [A] Jede Mission hat einen eigenen Hintergrund mit eigener Farbe und eigener Kulisse, etwa Nebel oder ein Planet.
+- [V] Die zehn Welten, ihr Verlauf über Mission und Etappe und das Umschlagen beim Boss stehen in `HINTERGRUENDE.md`. Gebaut sind die Welten der Missionen 1 bis 3 (Ringfriedhof, Gewitterdom, Stadt der Zitadelle).
+- [V] Jedes Gegnergeschoss trägt einen schmalen dunklen Saum. Seine Farbe hat gegen den Saum mindestens 4,5 : 1 Kontrast, gegen die Kulisse mindestens 3 : 1 in der Spielfeldmitte und 2 : 1 am Rand und oben (ausgenommen Sterne und feine Linien unter 2 Einheiten).
+- [V] Die Welten zeigen sich deutlich: helle, satte Nebel mit klaren Kanten, Schleier in mehreren Tiefen, Blitze ohne Flackern, Wolken leuchten bei großen Explosionen mit, beim Boss schlägt die Stimmung um. Der Vordergrund bleibt immer davor.
+- [V] Jede Welt hat eine eigene Grundfarbe, die auch verkleinert sofort zu erkennen ist: 1 Eisblau, 2 Violett mit Türkis, 3 dunkles Karmin mit Lichtflächen in Rubin. Gold ist der Beute vorbehalten und kommt in keiner Welt vor.
 - [V] Was Schaden macht oder blockiert, hat eine helle Kante auf der Kollisionsgrenze. Kulisse hat keine helle Kante. Gegnergeschosse liegen zuoberst und bleiben immer lesbar.
 - [V] Alles wird im Browser gezeichnet; es gibt keine Bilddateien.
 - [V] Bloom ist abschaltbar. Kein Effekt hängt vom Bloom ab. Es gibt drei Qualitätsstufen der Effekte; die selbsttätige Wahl der Stufe ist entworfen (`VFX.md`, Aufgabe 6).
@@ -507,16 +512,19 @@ Geräte liegen als Gegenstände im Lager und stecken in Fassungen am Schiff. Ein
 | Energieblase | Träger | Startwaffe: eine große, kräftige Kugel pro Sekunde, geradeaus | 500 | Start |
 | Schnellfeuer | Träger | fast doppelte Frequenz, schwächere Treffer | 1 200 | Start |
 | Energiestrahl | Träger | Dauerstrahl, endet am ersten Gegner | 1 500 | nach Mission 1 |
+| Stoßwelle | Träger | breite Druckfront, trifft alles davor einmal, stark, aber kurze Reichweite | 1 500 | nach Mission 1 |
 | Feuer | Rohstoff | macht Schüsse brennend und explosiv | 500 | Start |
 | Elektro | Rohstoff | springt auf weitere Gegner über, hält kurz fest | 500 | Start |
 | Licht | Rohstoff | lässt Schüsse durchdringen | 500 | Start |
 | Eis | Rohstoff | bremst und friert ein | 500 | nach Mission 1 |
 | Scharfschützengewehr | Formgeber | zielt selbst, durchschlägt | 1 200 | Start |
 | Streulauf | Formgeber | Fächer | 1 200 | Start |
-| Wellenlauf | Formgeber | Schlangenlinien | 1 500 | Start |
+| Pendellauf | Formgeber | Schlangenlinien | 1 500 | Start |
 | Kanone | Formgeber | lädt auf, wird von Hand ausgelöst | 2 000 | Start |
 | Suchdrohnen | Formgeber | Geschosse suchen ihr Ziel selbst | 2 000 | nach Mission 1 |
 
+- [A] Die Stoßwelle deckt einen ganzen Bereich ab, ist recht stark und reicht nur begrenzt weit. [V] Reichweite gut ein Drittel des Bildes, jeder Gegner wird je Welle einmal getroffen, kleine werden zurückgeworfen. Mit Feuer, Eis, Elektro und Licht entstehen Feuerwalze, Frost-, Impuls- und Blendwelle; mit der Kanone eine bildschirmbreite Schockwelle; mit Energieblase und Energiestrahl lösen Treffer Ringwellen aus.
+- [V] Der Pendellauf hieß früher Wellenlauf; so ist er nicht mit der Stoßwelle zu verwechseln.
 - [A] Elektro + Energieblase ergibt einen Elektroschuss, der sofort auf einen weiteren Gegner überspringt und sein Ziel kurz festhält. [V] 0,6 s; Bosse bremst er nur 0,25 s, dann 5 s nicht wieder.
 - [A] Feuer + Energiestrahl ergibt den Flammenwerfer, Feuer + Energieblase eine ungesteuerte Rakete (Brandrakete) mit Explosion und Brand. [V] Raketen sind keine Basiswaffe.
 - [V] Licht + Energiestrahl ergibt den Laser. Eis friert Gegner ein (beim zweiten Treffer der Frostkugel), Bosse nie.
@@ -559,7 +567,7 @@ Geräte liegen als Gegenstände im Lager und stecken in Fassungen am Schiff. Ein
 - [V] Haben beide Zutaten dieselbe Stufe, hat das Ergebnis sie auch und kostet nichts. Die Startwaffe lässt sich mit jeder anderen Grundwaffe fusionieren.
 - [A] Eine Waffe aus drei Zutaten lässt sich mit einer vierten kombinieren; Such-Explosivgeschosse + Streulauf ergeben mehrere suchende Raketen im Fächer. [V] Jeder Weg zu denselben Zutaten ergibt dieselbe Waffe. Mehr als vier gehen nicht, zwei Rohstoffe in einer Waffe auch nicht (Ausnahme: Licht und Feuer, etwa im Hitzestrahl). Vierer sind „Eigene Funde": nie im Rezeptangebot, getrennt gezählt, einmal entdeckt dauerhaft beim Händler baubar.
 - [V] Von einer Salve fliegen höchstens neun Geschosse, bei mehr trägt jedes entsprechend mehr Schaden. Eine einzelne Ladung einer Superwaffe überhitzt das Schiff nie.
-- [V] Gebaut sind 425 Waffen: 12 Basiswaffen, 187 Zweier- und Dreifach-Fusionen und 226 Vierer. Die häufigsten Zweier und Dreier sind von Hand festgelegt, die übrigen entstehen nach Regeln. Namen und Werte stehen in `js/data/weapons.js`.
+- [V] Gebaut sind 914 Waffen: 13 Basiswaffen, der Rest Fusionen aus zwei bis vier davon. Die häufigsten Zweier und Dreier sind von Hand festgelegt, die übrigen entstehen nach Regeln. Namen und Werte stehen in `js/data/weapons.js`.
 
 ### Superwaffen
 
@@ -582,7 +590,7 @@ Gebaut ist eine erste Fassung mit Rohstoffen, Trägern und Formgebern (oben). Mi
 |---|---|
 | Stoffe | Licht, Feuer, Eis, Blitz |
 | Formgeber | Energieblase, Energiestrahl, Schnellfeuer |
-| Wirkungen | Streulauf, Scharfschützengewehr, Wellenlauf, Suchdrohnen, Marker, Kanone |
+| Wirkungen | Streulauf, Scharfschützengewehr, Pendellauf, Suchdrohnen, Marker, Kanone |
 
 ### Rezepte
 

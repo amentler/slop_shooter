@@ -55,14 +55,14 @@
     ok('B ein alter Verweis auf die Pistole stürzt nirgends ab', safe);
 
     /* ---------- Träger, Rohstoffe, Formgeber ---------- */
-    const RAW = ['flamme', 'blitz', 'eis', 'licht'], CAR = ['blase', 'kanone', 'strahl'], FORM = ['streu', 'gewehr', 'welle', 'drohne', 'lader'], fo = SP.fusionOf, w1 = function (id) { return SP.buildWeapon(id + ':1'); };
+    const RAW = ['flamme', 'blitz', 'eis', 'licht'], CAR = ['blase', 'kanone', 'strahl', 'stoss'], FORM = ['streu', 'gewehr', 'welle', 'drohne', 'lader'], fo = SP.fusionOf, w1 = function (id) { return SP.buildWeapon(id + ':1'); };
     const art = function (a) { return bases.filter(function (b) { return M[b].art === a; }).sort().join(); };
     ok('B jede Basiswaffe hat eine Art', art('roh') === RAW.slice().sort().join() && art('traeger') === CAR.slice().sort().join() && art('form') === FORM.slice().sort().join());
     const val = function (id) { const w = w1(id); return w.dps + w.burn; }, car = val('blase');
     const weak = RAW.concat(FORM).filter(function (id) { return val(id) > car * (M[id].art === 'roh' ? 0.2 : 0.36); });
     ok('B Rohstoffe sind allein nutzlos, Formgeber höchstens ein Drittel eines Trägers' + (weak.length ? ': ' + weak.map(function (i) { return i + ' ' + Math.round(val(i)); }).join() : ''), !weak.length);
     const lack = [];
-    CAR.forEach(function (c) { RAW.concat(FORM).forEach(function (x) { const id = fo(c, x); if (!id) lack.push(c + '+' + x + ' fehlt'); else if (!M[id].m.charge && id !== 'flammenwerfer' && val(id) * Math.max(1, 1 + (M[id].m.chain || 0) * 0.6) < val(c) * 1.05 && !M[id].m.homing && !M[id].m.pierce) lack.push(id + ' ' + Math.round(val(id)) + ' < ' + Math.round(val(c))); }); });
+    CAR.forEach(function (c) { RAW.concat(FORM).forEach(function (x) { const id = fo(c, x); if (!id) lack.push(c + '+' + x + ' fehlt'); else if (!M[id].m.charge && id !== 'flammenwerfer' && val(id) * Math.max(1, 1 + (M[id].m.chain || 0) * 0.6) < val(c) * 1.05 && !M[id].m.homing && !M[id].m.fern && !M[id].m.pierce) lack.push(id + ' ' + Math.round(val(id)) + ' < ' + Math.round(val(c))); }); });
     ok('B jeder Träger nimmt jeden Rohstoff und Formgeber und wird dabei stärker' + (lack.length ? ': ' + lack.join(', ') : ''), !lack.length);
     ok('B Rohstoffe: Raketen, Flammenwerfer, Elektroschuss, Photonengeschoss, Laser; auch Formgeber nehmen jeden; zwei Rohstoffe allein ergeben nichts', fo('flamme', 'blase') === 'explosiv' && fo('flamme', 'strahl') === 'flammenwerfer' && fo('blitz', 'blase') === 'elektroschuss' && fo('licht', 'blase') === 'photon' && fo('licht', 'strahl') === 'laser' && fo('licht', 'kanone') === 'puls' &&
       RAW.every(function (r) { return RAW.every(function (x) { return !fo(r, x); }) && FORM.every(function (x) { return fo(r, x); }); }) && fo('flammenwerfer', 'gewehr') === 'lanze' && fo('flammenwerfer', 'blase') === 'explosiv');
@@ -138,7 +138,7 @@
     /* Fund: bauen, zerlegen, Spielstand, Händler */
     SP.resetSave(); SP.save.inv = { 'blase_flamme_drohne:2': 1, 'streu:2': 1, 'blase:1': 1 }; SP.save.recipes = {};
     const known0 = SP.knownRecipes().length, total = SP.recipeList().length, c4 = act.craft('blase_flamme_drohne:2', 'streu:2');
-    ok('B Vierer bauen: entdeckt, getrennt gezählt, nie im Angebot', c4.ok && c4.fresh && c4.key === Q + ':2' && SP.knows(Q) && SP.knownFinds().join() === Q && SP.knownRecipes().length === known0 && total < 330 && SP.recipeList().indexOf(Q) < 0 && SP.offer().every(function (id) { return !SP.isFind(id); }));
+    ok('B Vierer bauen: entdeckt, getrennt gezählt, nie im Angebot', c4.ok && c4.fresh && c4.key === Q + ':2' && SP.knows(Q) && SP.knownFinds().join() === Q && SP.knownRecipes().length === known0 && total < 350 && SP.recipeList().indexOf(Q) < 0 && SP.offer().every(function (id) { return !SP.isFind(id); }));
     SP.importSave(SP.exportSave()); SP.save.credits = 90000; SP.save.completed = { 0: 1 };
     const q4 = SP.quote({ make: Q + ':1' }), b4 = act.build({ make: Q + ':1' });
     ok('B entdeckter Vierer übersteht das Laden und steht dauerhaft beim Händler', n(Q + ':2') === 1 && SP.knows(Q) && q4.ok && q4.price > 0 && b4.ok && n(Q + ':1') === 1);
@@ -155,7 +155,7 @@
         S.weapons[0].fireT = Math.min(S.weapons[0].fireT, 0.05);
         for (let i = 0; i < 24; i++) {
           if (S.weapons[0].ready) S.weapons[0].trig = true;
-          D.update(1 / 60); if (S.pb.length || S.beams.length || (S.rails && S.rails.length)) fired = true;
+          D.update(1 / 60); if (S.pb.length || S.beams.length || S.fronts.length || (S.rails && S.rails.length)) fired = true;
           if (!S.weapons[0].charge && S.weapons[0].form !== 'flame' && S.pb.length - prev > most) most = S.pb.length - prev; prev = S.pb.length;
         }
         if (!fired || !(S.p.heat >= 0)) crash.push(id + ':' + l);
@@ -190,7 +190,7 @@
       SP.game.stop(); SP.game.setTestMods([]); return o;
     };
     const r1 = rg('rail'), r2 = rg('gewehr_laser_lader'), nah = function (a, b) { return Math.abs(a - b) < 1e-6 * Math.max(1, b); };
-    const proj = Object.keys(SP.MODULES).filter(function (id) { const f = SP.MODULES[id].m.form || 'bullet'; return f === 'bullet' || f === 'orb'; }), tabu = function (hex) { const q = SP.hueOf(hex); return q.d > 14 && (q.h < 14 || q.h > 24 && q.h < 94 || q.h > 291); };
+    const proj = Object.keys(SP.MODULES).filter(function (id) { const f = SP.MODULES[id].m.form || 'bullet'; return f === 'bullet' || f === 'orb' || f === 'front'; }), tabu = function (hex) { const q = SP.hueOf(hex); return q.d > 14 && (q.h < 14 || q.h > 24 && q.h < 94 || q.h > 291); };
     const gelb = proj.filter(function (id) { const d = SP.MODULES[id]; const q = SP.hueOf(d.color); return [d.color, d.c2, d.c3].some(tabu) || (SP.partsOf(id).indexOf('flamme') >= 0 && q.d > 14 && q.h > 24 && q.h < 169); }), schiff = Object.keys(SP.SHIPS).filter(function (id) { return tabu(SP.shotColor(SP.SHIPS[id].color)); });
     ok('G keines der ' + proj.length + ' eigenen Projektile ist golden, rot oder magenta, auch nicht in Kern und Spur' + (gelb.length ? ': ' + gelb.slice(0, 5).join(', ') : ''), proj.length > 300 && !gelb.length && !schiff.length && tabu('#ffd84d') && tabu('#ff2e5e') && !tabu('#ff6a1f'));
     /* Such-Wellen-Waffen: großer Ausschlag im Anflug, läuft vor dem Ziel zusammen und trifft */

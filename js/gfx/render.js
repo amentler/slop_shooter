@@ -13,7 +13,7 @@
   gfx.init = function () {
     stage = document.getElementById('stage');
     cv = document.getElementById('cv');
-    ctx = cv.getContext('2d', { alpha: false });
+    ctx = cv.getContext('2d');   // durchsichtig: darunter liegt die Hintergrundwelt (welt.js)
     for (let i = 0; i < 4; i++) { const c = document.createElement('canvas'); bl.push({ c: c, x: c.getContext('2d') }); }
     gfx.buildBg();
   };
@@ -163,16 +163,17 @@
   function render() {
     const S = SP.game.S;
     const p = S.p, t = S.t, c = gfx.leucht.stift(ctx);   // Zeichenstift der WebGL-Schicht, ohne WebGL ctx selbst
+    const welt = gfx.welt.bild(S);   // Hintergrundwelt: in der Schicht unter allem, ohne WebGL auf eigener Leinwand unter dieser
     const wk = SP.game.sys.shakeK(), sa = Math.min(S.shake, 14) * 0.5 * wk, q = S.kick, ka = q && t - q.t < 0.4 ? q.a * wk * Math.exp(-11 * (t - q.t)) * Math.cos(42 * (t - q.t)) : 0;   // ka = Ruck in Stoßrichtung (js/game/impact.js)
     const sx = Math.sin(t * 61) * sa + (ka && q.x * ka), sy = Math.cos(t * 53) * sa + (ka && q.y * ka);   // weiche Schwingung statt Zittern
     V.sx = sx; V.sy = sy;
     if (c === ctx || leer !== cv.width + 'x' + cv.height) {   // unter der Schicht bleibt die Leinwand leer und wird nicht neu gezeichnet
       ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
-      ctx.fillStyle = '#03040b'; ctx.fillRect(0, 0, cv.width, cv.height);
+      ctx.fillStyle = '#03040b'; if (welt && c === ctx) ctx.clearRect(0, 0, cv.width, cv.height); else ctx.fillRect(0, 0, cv.width, cv.height);
       ctx.setTransform(V.scale, 0, 0, V.scale, sx * V.scale, sy * V.scale); leer = c === ctx ? '' : cv.width + 'x' + cv.height;
     }
 
-    gfx.drawBg(c, t);          // Nebel + Sterne (Parallax)
+    if (!welt) gfx.drawBg(c, t);   // einfache Kulisse für Missionen ohne eigene Welt (js/gfx/welt.js)
     gfx.drawTerrain(c);
     gfx.drawRails(c, S, t);    // Spuren der Railgun, unter allen Schiffen
     FX.drawBodies(c);          // Hüllen zerstörter Gegner (js/gfx/deaths.js), unter allem Lebenden
@@ -235,6 +236,7 @@
     const bq = Math.min(1, SP.GLANZ.gesamt / S.beams.length), mq = FX.muzzleShare(S.weapons, t);   // viele Mündungen teilen sich das Licht
     for (const bm of S.beams) { bm.mq = bq; drawBeam(c, bm, t); }
     if (!p.dead) for (const w of S.weapons) if (w.mz > t) FX.drawMuzzle(c, w, p.x + w.mx * KS, p.y + w.my * KS, t, mq);   // Mündungsfeuer
+    gfx.drawFronts(c, S, t);   // Stoßwellen (js/gfx/fronts.js)
     for (const b of S.pb) drawShot(c, b, t);
     FX.draw(c, S.eb.length, p.x, p.y);
     drawEdge(c, S);
@@ -273,7 +275,7 @@
     for (const b of bl) { b.x.globalCompositeOperation = 'copy'; b.x.globalAlpha = 1; b.x.drawImage(src, 0, 0, b.c.width, b.c.height); src = b.c; }
     const add = function (z, q, k, a) {   // z = z × k + q × a
       const x = z.x, w = z.c.width, h = z.c.height;
-      x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1 - k; x.fillStyle = '#000000'; x.fillRect(0, 0, w, h);
+      x.globalCompositeOperation = 'destination-in'; x.globalAlpha = k; x.fillRect(0, 0, w, h);   // Deckung mitskalieren: die Leinwand ist durchsichtig
       x.globalCompositeOperation = 'lighter'; x.globalAlpha = a; x.drawImage(q.c, 0, 0, w, h);
     };
     add(bl[2], bl[3], 0.5, 0.45); add(bl[1], bl[2], 0.5, 1);

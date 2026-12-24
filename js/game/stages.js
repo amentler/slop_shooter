@@ -48,7 +48,7 @@
     const S = G.S;
     if (S.over) return;
     S.guard = null; S.guardDone = true;
-    S.over = 'win'; S.overT = 2.6; S.eb.length = 0; S.ebeams.length = 0;
+    S.over = 'win'; S.overT = 2.6; S.eb.length = 0; S.ebeams.length = S.efronts.length = 0;
     S.enemies.forEach(function (o) { if (!o.dead) sys.kill(o); });
     S.banner = { txt: 'ETAPPE ' + (S.stage + 1) + ' GESCHAFFT', life: 2.4 };
   }

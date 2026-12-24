@@ -407,7 +407,7 @@
     ok('E Missionen: Prämie, Erstbonus und Boss-Credits nach WIRTSCHAFT.md', col('reward') === '4000,6600,10800,18000,30000,49000,80000,132000' && col('first') === '5000,8300,13500,22500,37500,61000,100000,165000' &&
       LV.map(function (l) { return SP.BOSSES[l.boss].credits; }).join() === '2700,4500,7200,12150,20250,33300,60000,99000' && LV.every(function (l) { return l.creditMul >= 10; }));
     const eBase = Object.keys(SP.MODULES).filter(function (id) { return !SP.MODULES[id].from; }), attrSum = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(SP.attrCost).reduce(function (a, b) { return a + b; }, 0);
-    ok('E Preise: Waffen, Schiffe, Attribute', eBase.map(function (id) { return SP.MODULES[id].price; }).sort(function (a, b) { return a - b; }).join() === '500,500,500,500,500,1200,1200,1200,1500,1500,2000,2000' &&
+    ok('E Preise: Waffen, Schiffe, Attribute', eBase.map(function (id) { return SP.MODULES[id].price; }).sort(function (a, b) { return a - b; }).join() === '500,500,500,500,500,1200,1200,1200,1500,1500,1500,2000,2000' &&
       SP.SHIPS.vanguard.price === 0 && SP.SHIPS.phantom.price === 25000 && SP.SHIPS.corsair.price === 170000 && SP.SHIPS.aegis.price === 450000 && SP.attrCost(0) === 500 && SP.attrCost(9) === 60000 && attrSum === 143600);
     const EQP = SP.EQUIP, ups = function (k, i) { return [1, 2, 3].map(function (l) { return SP.eqUpCost(k, i, l); }).join(); };
     ok('E Preise: Geräte (zweiter Platz doppelt), Aufwertung ×1,7 je Stufe gerundet, Waffenkühler', SP.EQ_KINDS.map(function (k) { return EQP[k].price.join('/'); }).join() === '2500/5000,3000/6000,2500/5000,3000/6000,3000/6000,4000,2000,15000' &&
@@ -492,7 +492,7 @@
     /* K: Kanone (Kennung lader) – lädt auf, wird von Hand ausgelöst; mit jeder anderen Waffe fusioniert ergibt sie deren Superwaffe */
     const M = SP.MODULES, fo = SP.fusionOf, bwp = function (id, l) { return SP.buildWeapon(id + ':' + (l || 1)); };
     ok('K Kanone ist eine neue Basiswaffe, die alte Kennung kanone bleibt das Schnellfeuer', !M.lader.from && M.lader.name === 'Kanone' && M.lader.price > 0 && M.kanone.name === 'Schnellfeuer' &&
-      SP.BASE_ORDER.join() === 'kanone,gewehr,streu,laser,blase,flamme,welle,drohne,lader,strahl,eis,blitz,licht');
+      SP.BASE_ORDER.join() === 'kanone,gewehr,streu,laser,blase,flamme,welle,drohne,lader,strahl,eis,blitz,licht,stoss');
     const others = SP.BASE_ORDER.filter(function (b) { return b !== 'lader' && M[b].art !== 'roh'; });
     ok('K Superwaffe mit jedem Träger und Formgeber und als dritte Zutat jeder Zweier-Fusion', others.every(function (b) { const id = fo('lader', b); return id && M[id].m.charge && M[id].from.length === 2; }) &&
       Object.keys(M).filter(function (id) { return M[id].from && M[id].from.length === 2 && M[id].from.indexOf('lader') < 0 && !M[id].grund && id !== 'flammenwerfer'; }).every(function (id) { const s3 = fo(id, 'lader'); return s3 && M[s3].m.charge && M[s3].from.length === 3; }) &&
@@ -782,7 +782,7 @@
     bad.length = 0;
     keys.filter(function (q) { return q[1] === 'panzer' || q[1] === 'schuetze' || q[1] === 'bollwerk'; }).forEach(function (q) {   // Ankündigung: vor dem ersten Schuss lädt die Waffe sichtbar
       const D = range(q[0]), S = D.S, e = G.sys.arm(D.spawnEnemy(q[1], 200, 120), q[2]); let tele = 0, shot = false;
-      for (let i = 0; i < 900 && !shot; i++) { S.p.inv = 1; e.hp = e.maxhp; e.y = Math.min(e.y, 200); if (e.arm.k > 0) tele += 1 / 60; D.update(1 / 60); shot = S.eb.length > 0 || S.ebeams.some(function (b) { return G.sys.beamHot(b); }); }
+      for (let i = 0; i < 900 && !shot; i++) { S.p.inv = 1; e.hp = e.maxhp; e.y = Math.min(e.y, 200); if (e.arm.k > 0) tele += 1 / 60; D.update(1 / 60); shot = S.eb.length > 0 || S.ebeams.some(function (b) { return G.sys.beamHot(b); }) || S.efronts.some(function (f) { return f.on; }); }
       if (!shot || tele < 0.18) bad.push(q.join(' ') + ' ' + tele.toFixed(2)); G.stop();
     });
     ok('J jede getragene Waffe kündigt sich mindestens 0,45 s vorher an und feuert' + (bad.length ? ': ' + bad.slice(0, 6).join(', ') : ''), !bad.length);

@@ -63,7 +63,7 @@
     if (e.boss && !S.test) for (let i = 0; i < SP.SMALL_DROP.boss; i++) dropSmall(e.x + (i - 1) * 40, e.y);
     if (e.boss) {
       FX.bossBoom(e.x, e.y, e.def.color, e);
-      S.shake = 16; S.boss = null; S.eb.length = 0; S.ebeams.length = 0;
+      S.shake = 16; S.boss = null; S.eb.length = 0; S.ebeams.length = S.efronts.length = 0;
       SP.audio.music('none');
       S.enemies.forEach(function (o) { if (!o.dead) kill(o); });
       if (!S.over) { S.over = 'win'; S.overT = 2.6; S.banner = { txt: 'MISSION ERFÜLLT', life: 2.6 }; }
@@ -194,7 +194,7 @@
     }
     w.aimT = best; w.aimFx = 0.4;
     if (!best) return w.dirA;
-    const lead = w.form === 'beam' ? 0 : Math.sqrt(bd) / w.speed;
+    const lead = w.form === 'beam' || w.form === 'front' ? 0 : Math.sqrt(bd) / w.speed;
     return Math.atan2(best.y + (best.mvy || 0) * lead - my, best.x + (best.mvx || 0) * lead - mx);
   }
   /* Schusswinkel der Waffe w von der Mündung (mx, my) aus. */
@@ -288,6 +288,7 @@
       hits.forEach(function (h, j) {
         const e = h.e, x = ox + dx * (h.d - h.r * 0.5), y = oy + dy * (h.d - h.r * 0.5);
         damage(e, d, false);
+        if (w.ring && !j) sys.ringWave(w, x, y, d, e);
         if (w.burn && !e.dead) { e.burn = Math.max(e.burn, w.burn); e.burnT = 3; }
         if (w.frost || w.hold || (w.chain && !j)) sys.strike({ frost: w.frost, hold: w.hold, chain: j ? 0 : w.chain, color: w.color }, e, d);   // der Funke springt nur vom ersten Ziel
         if (j < 5) FX.hit({ x: x, y: y, vx: dx * 600, vy: dy * 600, r: 3, form: 'bullet', color: w.color, c2: w.c2, c3: w.c3 }, e, false, d);
@@ -305,6 +306,7 @@
   }
   function shoot(w) {
     if (w.rail) { railShot(w); return; }
+    if (w.form === 'front') { sys.waves(w); return; }   // Stoßwelle: js/game/fronts.js
     const S = G.S;
     const n = w.shown;   // fliegende Geschosse; bei mehr Schüssen steht eines für mehrere (bundle)
     const p = S.p, mx = p.x + w.mx * K.ship, my = p.y + w.my * K.ship, a0 = fireAngle(w, mx, my);
@@ -410,6 +412,7 @@
     if (b.chain && b.form === 'flame') {   // Flammen treffen im Dauerlauf: der Funke springt im selben Takt wie beim Strahl
       if (b.w && S.t >= (b.w.funkT || 0)) { b.w.funkT = S.t + SP.ZUSTAND.kette.takt; sys.strike(b, e, d * 3); }
     } else if (b.frost || b.chain || b.hold) sys.strike(b, e, d);
+    if (b.w && b.w.ring) sys.ringWave(b.w, b.x, b.y, d, e);
     if (show || crit) FX.hit(b, e, crit, d);
     if (b.tier > 1 && b.form !== 'flame') superHit(b, d, show);
   }
@@ -440,6 +443,7 @@
         if (cnt > w.pierce) { len = Math.max(10, h.d - h.r * 0.4); break; }
       }
       if (len > tl) len = tl;
+      if (first && w.ring) sys.ringWave(w, bx + dx * (first.d - first.r * 0.5), oy + dy * (first.d - first.r * 0.5), dps * dt, first.e, true);
       if (first && (w.chain || w.hold || w.explode)) beamTick(w, i, first, bx + dx * first.d, oy + dy * first.d, dps);
       FX.beam(bx, oy, dx, dy, len, len < V.H + 200, half * K.shot, w, dt);
       S.beams.push({ a: a, len: len, half: half * K.shot, z: K.shot, x: bx, y: oy, color: w.color, c2: w.c2, c3: w.c3, tg: w.tg, rb: w.rb, n: load });
@@ -603,6 +607,7 @@
   }
   function updateShots(dt) {
     const S = G.S;
+    sys.updateFronts(dt);
     /* Spielergeschosse */
     for (const b of S.pb) {
       if (b.homing || b.wave) steerShot(b, dt);
@@ -649,6 +654,6 @@
   }
 
   Object.assign(sys, { railTrail: railTrail, dot: dot, flushDmg: flushDmg, damage: damage, kill: kill, hurt: hurt, dropPickup: dropPickup, applyPickup: applyPickup, keepPickup: keepPickup,
-    refreshStats: refreshStats, shoot: shoot, useSkill: useSkill, updateBlasts: updateBlasts,
+    refreshStats: refreshStats, shoot: shoot, fireAngle: fireAngle, useSkill: useSkill, updateBlasts: updateBlasts,
     updateDropTimer: updateDropTimer, updatePlayer: updatePlayer, updateShots: updateShots, updateDrops: updateDrops });
 })();

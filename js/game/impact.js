@@ -109,7 +109,7 @@
   }
   /* Je Schritt und Boss: Tempo der Teile aus ihrem Weg, dann Berührung mit dem Schiff. */
   function bodyHit(e, dt) {
-    const S = G.S, p = S.p, H = e.hits, F = I.fling;
+    const S = G.S, p = S.p, H = e.all || e.hits, F = I.fling;   // e.all: samt Gliedern, die nur das Schiff berühren (hits.js)
     if (!H || !(dt > 0)) return;
     const old = e.partAt, same = old && old.length === H.length * 2, at = same ? old : (e.partAt = new Array(H.length * 2)), r = 9 * SP.SIZE.ship;
     let deep = 0, cx = 0, cy = 0, vx = 0, vy = 0;

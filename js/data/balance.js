@@ -120,8 +120,8 @@
     schraeg: 0.7, vorhaltMax: 1.1 };
   /* Druck (js/game/druck.js): warn = Ansage, fest = so lange vor dem Schuss steht die Linie still, vor = Vorhalt höchstens,
      v = Tempo, kette/takt = Geschosse hintereinander, gasse = Abstand der Bahnen, folge = Sekunden zwischen den Strahlen,
-     strahl = halbe Breite, voll = ab so vielen Geschossen im Feld wartet er. Schaden mal dmgMul der Mission. */
-  SP.DRUCK = { warn: 0.6, fest: 0.25, vor: 0.8, v: 190, kette: 4, takt: 0.1, gasse: 80, folge: 0.6, strahl: 11, dmg: 11, dmgStrahl: 18, voll: 55 };
+     strahl = halbe Breite, voll = ab so vielen Geschossen im Feld wartet er. spaet = Ansage ab Mission 7 (idx ab). Schaden mal dmgMul der Mission. */
+  SP.DRUCK = { warn: 0.6, fest: 0.25, spaet: { ab: 6, warn: 0.95, fest: 0.4 }, vor: 0.8, v: 190, kette: 4, takt: 0.1, gasse: 80, folge: 0.6, strahl: 11, dmg: 11, dmgStrahl: 18, voll: 55 };
   SP.SHOT_IDX_MAX = 5;   // Geschosstempo wächst nur bis Mission 6 (1 + 0,1 je Mission)
   SP.foe = function (was, idx) { const l = SP.FOE[was]; return l[Math.max(0, Math.min(l.length - 1, idx | 0))]; };
 
@@ -169,7 +169,7 @@
   /* Hitze entsteht pro Schuss: Hitze je Sekunde = Hitze je Geschoss (nach Geschossart) × Hitzefaktor der Waffe (m.heat, sonst 1) × Fusionsfaktor
      × Schüsse pro Sekunde × Geschosse pro Schuss. Mehr Feuerrate und Mehrfachschuss heizen also entsprechend stärker.
      Das Schiff führt cool pro Sekunde ab. Bei 100 überhitzt es und feuert erst unter HEAT_RESUME wieder. */
-  SP.HEAT = { bullet: 2.1, orb: 3.5, flame: 0.75, beam: 3.75, aura: 0.5, fusion: 1, dreifach: 1 };
+  SP.HEAT = { bullet: 2.1, orb: 3.5, flame: 0.75, beam: 3.75, front: 13.75, aura: 0.5, fusion: 1, dreifach: 1 };
   /* Panzerung der Bosse gegen sehr hohen Schaden: Ein Boss nimmt je Sekunde höchstens 1/zeit seines Lebens voll (zeit je Boss in
      world.js), buf Sekunden davon auf einmal; was darüber hinausgeht, zählt nur mit dem Anteil over. Passend ausgerüstete
      Schiffe bleiben darunter; wer viel Geld in Waffen steckt, ist schneller fertig, aber nicht in Sekunden. */

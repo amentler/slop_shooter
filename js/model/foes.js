@@ -3,7 +3,7 @@
   'use strict';
   const SP = window.SP;
   /* Darf ein Gegner die Waffe id tragen? Heute jede vorhandene Trägerform; Felder und Auren wären ausgeschlossen. */
-  SP.gegnerTauglich = function (id) { return SP.has(SP.MODULES, id) && ['bullet', 'orb', 'beam', 'flame'].indexOf(SP.MODULES[id].m.form || 'bullet') >= 0; };
+  SP.gegnerTauglich = function (id) { return SP.has(SP.MODULES, id) && ['bullet', 'orb', 'beam', 'flame', 'front'].indexOf(SP.MODULES[id].m.form || 'bullet') >= 0; };
   /* Beute zur getragenen Waffe key in Mission nr (1-basiert): dieselbe Waffe, Stufe aus dem Band der Mission, nie über der
      getragenen, nie die höchste. Liefert { id, lvl } oder null, wenn in der Mission keine passende Stufe fallen darf. */
   SP.gegnerDrop = function (key, nr) {

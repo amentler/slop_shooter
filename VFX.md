@@ -8,6 +8,8 @@ Rahmen: nur Canvas 2D, keine Bilddateien, keine externen Bibliotheken, kein Nach
 
 Die Abschnittsnummern 1–6 und die Aufgabennummern 1–8 sind gegenüber der ersten Fassung unverändert, weil `ARCHITEKTUR.md`, `GEGNER.md`, `TODO.md` und `SPIELDEFINITION.md` darauf verweisen. Neu sind die Unterabschnitte 2.2–2.6 und die Aufgaben 9 und 10.
 
+Hintergründe: Ideen, Auswahl je Mission und Umsetzungsauftrag stehen in `HINTERGRUENDE.md`; der Auftrag dort ersetzt Aufgabe 3 in Abschnitt 5.
+
 Inhalt:
 1. Bestandsaufnahme
 2. Effektkatalog (2.1 Übersicht · 2.2 Partikelsystem · 2.3 Explosionen · 2.4 Brand · 2.5 Waffenwirkung · 2.6 Neue Spielelemente · 2.7 Todesarten)
@@ -205,6 +207,8 @@ Die Gegnergeschwindigkeit wird nur für die Optik bestimmt: letzte Position in `
 - Getroffener Gegner: statt Dauerweiß (siehe 2.4, erster Schritt) glüht seine Kante in der Strahlfarbe (Form additiv nachziehen, Breite 2,5, Alpha 0,5).
 - Mündung: `GLOW` Radius 7–10, dazu 6 Lichtpunkte/s, die aus 20 px Entfernung in die Mündung laufen.
 - Menge: je Strahl höchstens 50 Partikel/s; Breitbandstrahl mit 3 Strahlen rund 40 lebende Partikel. Zutaten sieht man regelhaft: Eis zieht Kristalle nach (Strahl, Spur: Kristalle am Rand), Elektro eine Zackenlinie, Welle ein Band entlang der geflogenen Bahn, Suche kreisende Punkte, Gewehr helle Stiche; dazu mischt `tint` in `catalog.js` die Farbe der Zutat ein. Railguns haben keinen Strahl, sondern eine Spur (`gfx.drawRails`: zwei Linienzüge je Spur, unter allen Schiffen, höchstens 14).
+
+**Stoßwellen** (`js/gfx/fronts.js`): eine Druckkante (Farbe breit, Weiß schmal) mit breitem blassem Körper und zwei Bögen dahinter, ab 55 % der Reichweite blasser; nur Linienzüge und kleine Flächen, höchstens sechs Züge je Front. Feuer flackert und lässt Glut zurück, Eis trägt Kristalle, Elektro zackt, Licht wirft Strahlen voraus, die Dünung wogt. Ringwellen sind dünne Vollkreise in Waffenfarbe. Viele Fronten teilen sich das Licht. Gegner: ganze Fläche als gestrichelter Bogen, zuletzt weiß blinkend, dann die Front mit feindlichem Rand.
 
 **Raketen** (`b.rocket`):
 - Im Flug: alle 0,025 s eine Abgasperle (`GLOW` in `b.c3`, r 2,5→6, 0,45 s, Start-Alpha 0,5), alle 0,06 s ein `SMOKE` (r 3→9, 0,8 s; nicht bei Qualität 0). Am Heck ein Leuchtsprite, Radius 2,5 × Geschossradius.
@@ -587,6 +591,17 @@ Abnahme:
 ---
 
 ### Aufgabe 3 – Hintergrund mit Tiefe und Level-Stimmung
+
+**Ersetzt durch die Hintergrundwelten** (`HINTERGRUENDE.md`; Technik `js/gfx/welt.js`, Bilder `js/gfx/welt-maler.js`, Daten `js/data/welten.js`). Stand: Technik und Welten 1 bis 3; Missionen ohne Welt zeigen die alte Kulisse aus `background.js`.
+- Gezeichnet im WebGL-Kontext der Leuchtschicht (`gfx.leucht.kontext()`) in eine eigene Textur, 30 Bilder je Sekunde (Sparsam 20); `leucht.fertig` legt sie im letzten Zug unter alles (`leucht.kulisse`). Ebenen: Kachel, Einzelbild, Ring oder Strudel, drehende Kugel. Ohne WebGL rechnet derselbe Ablauf ein grobes Bild in JavaScript auf eine eigene Leinwand unter `#cv`.
+- Zwischenbilder (rund 2 MB je Welt, höchstens zwei Welten im Speicher: die laufende und die nächste offene Mission) entstehen im Menü in Portionen von 6 ms. Wer vorher oder eine andere Mission losfliegt, sieht sofort grobe Fassungen (ein Viertel der Kantenlänge); die feinen folgen nur in ruhigen Augenblicken (kein Boss, wenige Gegner und Geschosse) und blenden darüber.
+- Lesbarkeit: Jedes Gegnergeschoss trägt einen dunklen Saum (vorgerechnet in `enemy-shots.js`), Kontrast der Farbe dagegen mindestens 4,5 : 1. Gegen den Hintergrund mindestens 3 : 1 in der Spielfeldmitte (Ellipse von halber Breite und Höhe), 2 : 1 am Rand und oben. Dafür begrenzt `SP.WELT_DECKEL` die Leuchtdichte je Ebene, zur Mitte um `SP.WELT_RUHE` tiefer; Ebenen decken einander ab, also hält ihn auch die Summe. Ausgenommen sind Lichter und Linien unter 2 Einheiten (Sterne, Planetenrand).
+- Farbregel: kein Gold (Beute); rötliche Welten bleiben stumpf und dunkler als das leuchtende Rot bis Magenta der Gefahr. Keine kleinen hellen Punkte in Mengen.
+- Lebendig: ziehende Schleier in mehreren Tiefen, Blitze (mindestens 2,5 s Abstand), Suchscheinwerfer; große Explosionen und Superwaffen erhellen die Wolken (`gfx.welt.schein`, Aufruf in `fx.boom`); beim Boss kippt Licht und Aufbau. Echte Gangwände blenden Kulissenwände aus.
+- Boss: Licht sinkt in 1 s, dann erscheint das Bossbild; hinter dem Boss liegt die dunkelste Stelle. Superwaffen beleuchten die Ebenen an Mündung und Einschlag.
+- Prüfen: `tools/welten/bilder.ps1` (Bilder, Leuchtdichte, Kontrast), `js/tests/welten.js`.
+
+Ursprünglicher Entwurf:
 
 Ziel: Jede Mission hat eine eigene Kulisse; Sterne werden nicht mehr mit Geschossen verwechselt; Kulisse sieht nie wie ein Hindernis aus.
 

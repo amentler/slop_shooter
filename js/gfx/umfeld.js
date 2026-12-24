@@ -124,7 +124,7 @@
     c.beginPath(); c.moveTo(-8, -13); c.lineTo(-8, 13); c.moveTo(4, -5); c.lineTo(17, 0); c.lineTo(4, 5); c.stroke();
   });
   D.lauer = function (c, b, t) {
-    const k = Math.min(1, b.t / SP.DRUCK.warn);
+    const k = Math.min(1, b.t / b.warn);
     if (!b.von) { c.save(); c.translate(b.x + b.s * 22 * (1 - b.k), b.y); c.rotate(b.a); art.put(c, 'lauer', 0, 0, 0, 1, 1, 0); c.restore(); }
     art.glow(c, b.x + Math.cos(b.a) * 12 * b.k, b.y + Math.sin(b.a) * 12 * b.k, 5 + 9 * k, '#ff5a78', b.k * (0.4 + 0.6 * k));
   };
