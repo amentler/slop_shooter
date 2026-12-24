@@ -1,4 +1,4 @@
-/* Starfall Protocol – Messseite des Balancings (Entwicklerwerkzeug, kein Teil des Spiels).
+/* Messseite des Balancings (Entwicklerwerkzeug, kein Teil des Spiels).
    Modi (Parameter m):
      tables            Waffen-, Schiffs- und Missionstabellen aus den Daten
      stufen            welche Waffenstufe man nach jeder Mission beim Händler bezahlen kann, und der Preis je Stufe

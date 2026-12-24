@@ -1,4 +1,4 @@
-/* Vektorglut – wie heftig ist es gerade? (SP.lage) Liest den Missionszustand S, ändert nichts und würfelt nicht.
+/* Wie heftig ist es gerade? (SP.lage) Liest den Missionszustand S, ändert nichts und würfelt nicht.
      weight(S)   Gewicht dessen, was im Bild ist: Gegner nach Größe und Rang, Geschosse, Strahlen
      make()      Beobachter mit step(S) je Simulationsschritt und level: Stufe 0 ruhig … 3 voll; im Bosskampf die Stufe des Bossstücks
    Schnell hinauf (geglättet über UP Sekunden), langsam hinunter: erst nach HOLD Sekunden unter der unteren Schwelle und je Mal nur

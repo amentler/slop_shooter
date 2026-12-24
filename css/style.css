@@ -1,4 +1,4 @@
-/* Vektorglut – alle Stile.
+/* Alle Stile.
 
    Gliederung (jede Aufgabe ändert nur „ihren" Abschnitt, neue Regeln ans Abschnittsende):
      1 Variablen            Farben, Radien, Maße
@@ -117,11 +117,10 @@ h4 { font-size: 13px; letter-spacing: .16em; text-transform: uppercase; color: v
 
 
 /* ===== 3 Menü ===== */
-#scr-menu { align-items: center; justify-content: center; }
-.menu { width: min(340px, 86vw); display: flex; flex-direction: column; gap: 12px; }
+#scr-menu { align-items: center; overflow: hidden auto; }   /* zu niedrig (Querformat): rollbar; .menu mittet sich über margin */
+.menu { width: min(340px, 86vw); flex: none; margin: auto; padding: max(8px, env(safe-area-inset-top)) 0 max(8px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 12px; }
 .menu h1 { text-align: center; font-size: 44px; line-height: 1; letter-spacing: .12em; font-weight: 800; color: var(--c-text-hi); margin-bottom: 26px;
   text-shadow: 0 0 10px var(--c-main), 0 0 34px var(--c-blue), 0 0 70px var(--c-blue); }
-.menu h1 span { display: block; font-size: 21px; letter-spacing: .5em; margin: 10px 0 0 .5em; color: var(--c-accent); text-shadow: 0 0 10px var(--c-accent), 0 0 30px var(--c-accent-deep); }
 
 
 /* ===== 4 Panels ===== */
