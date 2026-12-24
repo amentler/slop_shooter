@@ -12,14 +12,20 @@
   function drawGang(c, b) {
     const n = b.st.length, pat = hullPattern(c, b.color);
     c.save(); c.translate(0, b.y);   // Muster wandert mit dem Rumpf
+    const da = function (i) { const y = b.y - i * b.step; return y > -b.step - 10 && y < V.H + b.step + 10; };   // Station im Bild?
     for (let side = 0; side < 2; side++) {
       const ex = function (i) { return side ? W - b.st[i][1] * W : b.st[i][0] * W; }, out = side ? W + 14 : -14;
-      c.beginPath(); c.moveTo(out, 0);
-      for (let i = 0; i < n; i++) c.lineTo(ex(i), -i * b.step);
-      c.lineTo(out, -(n - 1) * b.step); c.closePath();
-      c.fillStyle = '#090c16'; c.fill(); c.fillStyle = pat; c.fill();
+      if (c.stift) {   // Kachelfläche in Vierecken von Station zu Station
+        c.fillStyle = pat;
+        for (let i = 1; i < n; i++) if (da(i) || da(i - 1)) { c.beginPath(); c.moveTo(out, -(i - 1) * b.step); c.lineTo(ex(i - 1), -(i - 1) * b.step); c.lineTo(ex(i), -i * b.step); c.lineTo(out, -i * b.step); c.fill(); }
+      } else {
+        c.beginPath(); c.moveTo(out, 0);
+        for (let i = 0; i < n; i++) c.lineTo(ex(i), -i * b.step);
+        c.lineTo(out, -(n - 1) * b.step); c.closePath();
+        c.fillStyle = '#090c16'; c.fill(); c.fillStyle = pat; c.fill();
+      }
       c.beginPath();
-      for (let i = 0; i < n; i++) c.lineTo(ex(i), -i * b.step);
+      for (let i = 0; i < n; i++) if (da(i)) c.lineTo(ex(i), -i * b.step);
       c.lineJoin = 'round'; c.strokeStyle = b.color;
       c.globalAlpha = 0.2; c.lineWidth = 9; c.stroke(); c.globalAlpha = 1; c.lineWidth = 2; c.stroke();
       c.fillStyle = '#ffffff';   // Positionslichter an den Stationen

@@ -7,20 +7,19 @@
   'use strict';
   const SP = window.SP, gfx = SP.gfx, FX = SP.fx;
   /* dichte = Bildpunkte je CSS-Pixel höchstens · punkte = Bildpunkte je Spieleinheit höchstens · fx = Teilchenstufe
-     (LOOK in fx.js) · schicht = Auflösung der Leuchtschicht */
-  /* Untergrenze: darunter werden kleine Schüsse und Schrift sichtbar pixelig (geprüft bei 390 und 866 Bildpunkten Breite). */
+     (LOOK in fx.js). Untergrenze 1,4: darunter werden kleine Schüsse und Schrift am Handy sichtbar pixelig; gespart wird dann nur noch an Teilchen. */
   const STUFEN = [
-    { name: 'sparsam', dichte: 1.3, punkte: 1.9, fx: 0, schicht: 0.6 },
-    { name: 'mittel', dichte: 1.5, punkte: 2.1, fx: 1, schicht: 0.75 },
-    { name: 'gut', dichte: 1.75, punkte: 2.4, fx: 2, schicht: 0.8 },
-    { name: 'voll', dichte: 2, punkte: 3.6, fx: 2, schicht: 1 }];
+    { name: 'sparsam', dichte: 1.4, punkte: 1.9, fx: 0 },
+    { name: 'mittel', dichte: 1.6, punkte: 2.1, fx: 1 },
+    { name: 'gut', dichte: 1.8, punkte: 2.4, fx: 2 },
+    { name: 'voll', dichte: 2, punkte: 3.6, fx: 2 }];
   const T = { fenster: 0.5, schlecht: 2, gut: 24, arbeit: 13, abstand: 19.5, leicht: 7, halb: 5.5, voll: 3.5 };   // Fenster in s, Zahl der Fenster, Zeiten in ms
   let fest = null, stufe = 3, n = 0, zeit = 0, lang = 0, arbeit = 0, boese = 0, gute = 0, warten = T.gut, halb = false, letzte = 0, hertz = 16.7, anzeige = null;
   const A = { fps: 0, ms: 0, max: 0, naechst: 0 };
   function wahl() { return fest !== null ? 'fest' : (SP.save && SP.save.grafik) || 'auto'; }
   function anwenden(v) {
     stufe = Math.max(0, Math.min(3, v));
-    FX.quality(STUFEN[stufe].fx); gfx.leucht.aufloesung = STUFEN[stufe].schicht;
+    FX.quality(STUFEN[stufe].fx);
     if (SP.game && SP.game.S) gfx.resize();
   }
   const Q = gfx.quality = {
@@ -34,7 +33,7 @@
       anwenden(w === 'hoch' ? 3 : w === 'spar' ? 0 : stufe);
     },
     /* Für Prüfläufe und ?fx=: Teilchenstufe festhalten, volle Auflösung, keine Automatik. */
-    halten: function () { fest = true; stufe = 3; gfx.leucht.aufloesung = 1; },
+    halten: function () { fest = true; stufe = 3; },
     /* Soll zu diesem Zeitpunkt gezeichnet werden? Auf schnellen Bildschirmen (90/120 Hz) wird auf gleichmäßig 60 (45)
        Bilder gewechselt, wenn ein Bild sonst zu viel vom Takt frisst – oder wenn sparsam gewählt ist. */
     takt: function (ts) {

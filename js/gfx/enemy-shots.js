@@ -43,7 +43,7 @@
     else for (let i = 0; i < 6; i++) { const w = i * TAU / 6 + t * 0.8, d = r + 7; c.moveTo(x + Math.cos(w) * r, y + Math.sin(w) * r); c.lineTo(x + Math.cos(w) * d, y + Math.sin(w) * d); c.moveTo(x + Math.cos(w - 0.28) * (d + 1), y + Math.sin(w - 0.28) * (d + 1)); c.lineTo(x + Math.cos(w) * (d - 3), y + Math.sin(w) * (d - 3)); c.lineTo(x + Math.cos(w + 0.28) * (d + 1), y + Math.sin(w + 0.28) * (d + 1)); }
     c.stroke(); c.globalAlpha = 1;
   }
-  gfx.shotPart = shotPart;
+  gfx.shotPart = shotPart; Object.keys(GEFAHR).forEach(function (l) { shotPart(l, GEFAHR[l]); });   // sofort anmelden: gfx.vorrat zeichnet sie vor dem Flug
   gfx.drawEnemyShots = function (c, t) {
     const S = SP.game.S;
     const least = SP.SIZE.min.foeShot / V.cssScale / 11.9;   // Mindestgröße am Gerät (Kugel: 11,9 Einheiten Durchmesser bei Radius 4,5)
@@ -52,14 +52,13 @@
       if (b.arm) continue;
       const look = b.look || (b.color === '#ff3d6e' ? 'kugel' : 'pfeil'), k = Math.max(least, b.r / 4.5) * (1 + 0.07 * Math.sin(t * 11 + b.x * 0.1));   // pulsiert
       art.put(c, shotPart(look, GEFAHR[look]), b.x, b.y, look === 'schwer' ? t * 5 + b.x * 0.05 : look === 'ring' ? 0 : Math.atan2(b.vy, b.vx), k, k, 0);
-      gfx.leucht.loch(b.x, b.y, 10.5 * k);   // Loch in der Leuchtschicht in der gezeichneten Größe: vor Feuer und Blitz lesbar
     }
     /* Geschosse aus Spielerwaffen */
     for (const b of S.eb) if (b.arm && b.form !== 'flame' && b.color !== FOE) { b.color = FOE; b.c2 = HELL; b.c3 = TIEF; b.rb = false; }
     c.fillStyle = DARK;
     for (const b of S.eb) if (b.arm && b.form !== 'flame') { c.globalAlpha = 0.9; c.beginPath(); c.arc(b.x, b.y, b.r + 6, 0, TAU); c.fill(); }
     c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
-    for (const b of S.eb) if (b.arm) { gfx.drawShot(c, b, t); gfx.leucht.loch(b.x, b.y, b.r + (b.form === 'flame' ? 6 : 9)); }
+    for (const b of S.eb) if (b.arm) gfx.drawShot(c, b, t);
     c.globalCompositeOperation = 'source-over';
     for (const b of S.eb) if (b.arm) {
       if (b.form === 'flame') { const k = b.life / b.max; c.globalAlpha = 0.8 * k; c.strokeStyle = FOE; c.lineWidth = 1.4; c.beginPath(); c.arc(b.x, b.y, b.r + 1, 0, TAU); c.stroke(); continue; }

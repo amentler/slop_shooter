@@ -27,10 +27,10 @@
     e.hb--; return true;
   };
 
-  /* Nach allen eigenen Effekten: über beschossenen und brennenden Gegnern Licht wegnehmen. In der Leuchtschicht als Aussparung in ihrer
-     Form, ohne WebGL durch erneutes Zeichnen (höchstens 8 Gegner). */
+  /* Nach allen eigenen Effekten: über beschossenen und brennenden Gegnern Licht wegnehmen. Abdunkeln in ihrer Form,
+     dann den Gegner noch einmal zeichnen (höchstens 12, die am stärksten beschossenen zuerst). */
   gfx.clearTargets = function (c, t) {
-    const S = SP.game.S, L = gfx.leucht, list = [];
+    const S = SP.game.S, list = [];
     for (const e of S.enemies) {
       const on = e.beamEnd > t || e.burnT > 0 ? 1 : 0;
       if (!on && !(e.last > 0)) { e.lastT = t; continue; }
@@ -39,23 +39,16 @@
       if (e.last > 0 && !e.dead && e.y > -e.r) list.push(e);
     }
     if (!list.length) return;
-    if (L.webgl()) {
-      L.aussparen(function (q) {
-        for (const e of list) {
-          const a = Q.frei * e.last, s = gfx.SHAPES[e.type];
-          if (e.hits && (!s || e.type === 'leviathan')) { for (const h of e.hits) FX.glow(q, e.x + h[0], e.y + h[1], h[2] * 1.45, '#ffffff', a); continue; }
-          if (!e.boss) FX.glow(q, e.x, e.y, e.r * 1.5, '#ffffff', a * 0.6);
-          q.globalAlpha = a; q.fillStyle = '#ffffff';
-          if (e.def.solid || !s) { q.beginPath(); q.arc(e.x, e.y, e.r, 0, Math.PI * 2); } else gfx.poly(q, s, e.x, e.y, (e.z || 1) * (e.boss ? 1.02 : 1.08), e.rot || 0);
-          q.fill();
-        }
-      }, true);
-      return;
-    }
     const op = c.globalCompositeOperation; list.sort(function (a, b) { return b.last - a.last; });
-    for (const e of list.slice(0, 8)) {
-      c.globalCompositeOperation = 'source-over';
-      for (const h of e.hits || [[0, 0, e.r]]) FX.glow(c, e.x + h[0], e.y + h[1], h[2] * 1.35, '#03040b', Q.frei * e.last * 0.8);
+    for (const e of list.slice(0, 12)) {
+      const s = gfx.SHAPES[e.type], a = Q.frei * e.last;
+      c.globalCompositeOperation = 'source-over'; c.fillStyle = '#03040b';
+      if (e.hits && (!s || e.type === 'leviathan')) for (const h of e.hits) FX.glow(c, e.x + h[0], e.y + h[1], h[2] * 1.45, '#03040b', a);
+      else {
+        if (!e.boss) FX.glow(c, e.x, e.y, e.r * 1.5, '#03040b', a * 0.6);
+        c.globalAlpha = a; if (e.def.solid || !s) { c.beginPath(); c.arc(e.x, e.y, e.r, 0, Math.PI * 2); } else gfx.poly(c, s, e.x, e.y, (e.z || 1) * (e.boss ? 1.02 : 1.08), e.rot || 0);
+        c.fill();
+      }
       c.globalAlpha = Math.min(1, e.last * 1.1); gfx.drawEnemy(c, e, t); c.globalAlpha = 1;
     }
     c.globalCompositeOperation = op; c.lineCap = 'round';

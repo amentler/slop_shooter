@@ -59,4 +59,6 @@
     art.glow(c, u.x, u.y, 23 * k, GOLD, 0.2 + 0.06 * Math.sin(u.t * 2.6)); c.globalCompositeOperation = 'source-over';
     art.put(c, frame(wd, d.color), u.x, u.y, wd ? 0 : Math.sin(u.t * 1.3) * 0.2, z, z, 0);
   };
+  /* sofort anmelden: gfx.vorrat zeichnet sie vor dem Flug */
+  SP.COINS.kinds.forEach(function (d, k) { coin(k); }); Object.keys(SP.PICKUPS).forEach(function (k) { frame(false, SP.PICKUPS[k].color); });
 })();
