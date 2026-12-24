@@ -91,7 +91,12 @@
   sys.mTreffer = function (b) { if (b.mT || !b.w || b.splitter) return; b.mT = 1; const M = messe(); if (M) spalte(M.a, b.w)[2]++; };
   sys.mStrahl = function (w, dt, traf) { const M = messe(); if (M) { const z = spalte(M.a, w); z[1] += dt; if (traf) z[2] += dt; } };
   const fk = sys.useSkill;
-  sys.useSkill = function () { const M = messe(), n = M && G.S.ber.skill; sys.mVon = 'Fähigkeit'; const r = fk.apply(this, arguments); sys.mVon = null; if (M && G.S.ber.skill > n) M.a.sk++; return r; };
+  sys.useSkill = function () {   // zählt an der Abklingzeit: Nicht jede Fähigkeit meldet sich selbst (skills.js)
+    const M = messe(), b = M && G.S.ber, n = M && b.skill, cd = M && G.S.p.cd; sys.mVon = 'Fähigkeit';
+    const r = fk.apply(this, arguments); sys.mVon = null;
+    if (M && G.S.p.cd > cd) { M.a.sk++; b.skill = n + 1; }
+    return r;
+  };
 
   /* ---------- Gegner und Geld ---------- */
   const ding = function (e) { return e.def.solid || e.def.rand || e.type === 'mine' || e.type === 'knoten'; };

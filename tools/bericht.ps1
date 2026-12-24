@@ -1,5 +1,7 @@
 ﻿# Wertet einen Spielstand aus (Text aus „Text kopieren" oder die gespeicherte Datei) und gibt eine lesbare Übersicht aus:
 # Fortschritt, Ausrüstung mit Werten, aufgezeichnete Versuche, Verlauf von Geld, Hitze, Energie und Treffern.
+# Nimmt ebenso den Text aus „Bericht kopieren" und „Alle Berichte kopieren" und vergleicht ihn mit der Messung des Piloten für dasselbe Szenario
+# (tools\balance\szenarien-pilot.json, neu messen: Kopf von tools\balance\szenarien.js).
 # Aufruf:  powershell -ExecutionPolicy Bypass -File tools\bericht.ps1 -datei C:\...\stand.txt [-ziel uebersicht.txt]
 #          powershell -ExecutionPolicy Bypass -File tools\bericht.ps1 -zwischenablage
 # Gerechnet wird mit den Daten und Regeln dieses Arbeitsstands (js/data, js/model) in Edge ohne Fenster, ohne Server und ohne Bild.
@@ -25,7 +27,8 @@ try {
   $index = [System.IO.File]::ReadAllText((Join-Path $root "index.html"))
   $skripte = [regex]::Matches($index, '<script src="(js/(?:core\.js|data/[^"]+|model/[^"]+))"></script>') | ForEach-Object { $_.Value }
   $b64 = [Convert]::ToBase64String($utf8.GetBytes($text))
-  $html = '<!DOCTYPE html><html><head><meta charset="utf-8"><base href="' + ([uri]($root + "\")).AbsoluteUri + '"><title>-</title></head><body><pre id="out"></pre><script>window.STAND="' + $b64 + '";</script>' +
+  $pilot = "null"; $pf = Join-Path $root "tools\balance\szenarien-pilot.json"; if (Test-Path -LiteralPath $pf) { $pilot = [System.IO.File]::ReadAllText($pf).Replace("<", "") }   # Messung des Piloten zum Vergleich
+  $html = '<!DOCTYPE html><html><head><meta charset="utf-8"><base href="' + ([uri]($root + "\")).AbsoluteUri + '"><title>-</title></head><body><pre id="out"></pre><script>window.STAND="' + $b64 + '";window.PILOT=' + $pilot + ';</script>' +
     ($skripte -join "`n") + '<script src="tools/bericht/bericht.js"></script></body></html>'
   $seite = Join-Path $tmp "seite.html"
   [System.IO.File]::WriteAllText($seite, $html, $utf8)

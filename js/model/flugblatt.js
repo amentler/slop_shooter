@@ -67,7 +67,7 @@
   const add = function (o, q) { Object.keys(q || {}).forEach(function (k) { const x = q[k]; if (!o[k]) o[k] = x.slice(); else x.forEach(function (n, i) { o[k][i] = k.indexOf('|') > 0 && i === 3 ? Math.max(o[k][i], n) : o[k][i] + n; }); }); };
   /* Alle Zahlen eines Durchgangs in einer flachen Tabelle; zusätzlich Listen je Waffe (wa), Angriff (wer), Gegner (ge, di). Teile: nur diese Abschnitte */
   F.werte = function (D, art) {
-    const Fl = F.zuletzt(D).filter(function (v) { return v.mess; }), o = { t: 0, bis: 0, boss: 0, waechter: 0, schaden: 0, schildSchaden: 0, bossSchaden: 0, ueber: 0, abprall: 0, zielzeit: 0, weg: 0, raus: 0, rausGeld: 0, offen: 0, liegen: 0, geld: 0, praemie: 0, treffer: 0, huelle: 0, schild: 0, streif: 0, nah: 0,
+    const Fl = F.zuletzt(D).filter(function (v) { return v.mess; }), o = { t: 0, bis: 0, boss: 0, waechter: 0, schaden: 0, schildSchaden: 0, bossSchaden: 0, ueber: 0, abprall: 0, zielzeit: 0, raus: 0, rausGeld: 0, offen: 0, liegen: 0, geld: 0, praemie: 0, treffer: 0, huelle: 0, schild: 0, streif: 0, nah: 0,
       deckel: 0, tief: 100, tiefBoss: 100, tiefHuelle: 100, tiefSchild: 100, unter50: 0, unter25: 0, geheilt: 0, geladen: 0, hitze: 0, spitze: 0, heiss: 0, heissN: 0, energie: 0, energieTief: 100, leer: 0, skill: 0, strecke: 0, bewegt: 0, feuer: 0, groesster: 0 };
     const X = { wa: {}, wer: {}, ge: {}, di: {}, uv: {}, funde: {}, ort: [0, 0, 0, 0, 0, 0, 0, 0, 0], groesster: '', wo: '', hp: 0 }; let dps = 0;
     Fl.forEach(function (v) {
@@ -88,8 +88,8 @@
       dps += (v.mess.dps || 0) * eigen;
       if (!art) { const g = v.mess.geld || {}; o.praemie += g.praemie || 0; o.offen += v.mess.offen || 0; L(v.mess.funde).forEach(function (f) { X.funde[f[0]] = (X.funde[f[0]] || 0) + f[1]; }); }
     });
-    o.zerstoert = 0; o.rest = 0;
-    Object.keys(X.ge).forEach(function (k) { const z = X.ge[k]; o.zerstoert += z[0]; o.raus += z[1]; o.rest += z[2] + z[3] + z[4]; o.rausGeld += z[5]; });
+    o.zerstoert = 0; o.rest = 0; o.gerammt = 0;
+    Object.keys(X.ge).forEach(function (k) { const z = X.ge[k]; o.zerstoert += z[0]; o.raus += z[1]; o.rest += z[2] + z[3] + z[4]; o.gerammt += z[3]; o.rausGeld += z[5]; });
     Object.keys(X.di).forEach(function (k) { o.rausGeld += X.di[k][5]; });
     const t = o.t || 1; ['hitze', 'energie'].forEach(function (k) { o[k] /= t; }); o.bewegt = 100 * o.bewegt / t; o.feuer = 100 * o.feuer / t;
     o.erschienen = o.zerstoert + o.raus + o.rest; o.zerstoertProzent = 100 * o.zerstoert / (o.erschienen + o.offen || 1); o.dps = (o.schaden + o.schildSchaden) / (o.zielzeit || t); o.dpsSoll = dps / t;
@@ -116,7 +116,7 @@
     plus('Ergebnis', AUS[l.aus] + (l.von > 1 ? ' (Etappe ' + l.e + ' von ' + l.von + ')' : '') + ', ' + w.versuche + '. Versuch, Dauer ' + komma(w.t) + ' s' + (w.boss ? ', bis zum Boss ' + komma(w.bis) + ' s' : '') + (l.aus === 'verloren' && l.durch ? ', zerstört durch ' + l.durch + (l.art ? ' (' + l.art + ')' : '') : ''));
     if (b || w.waechter) plus('Boss', (b ? b[0] + ' ' + komma(w.boss) + ' s' + (b[2] ? ', noch ' + b[2] + ' % Leben' : ', besiegt') + ', tiefster Stand dabei ' + Math.round(w.tiefBoss) + ' %' : '') + (w.waechter ? (b ? ' · ' : '') + 'Wächter ' + komma(w.waechter) + ' s' : '') +
       letzte.map(function (v) { const p = v.mess && v.mess.teile.filter(function (a) { return a.ph; })[0]; return p && p.ph.length > 1 ? ' · je Phase ' + p.ph.map(komma).join(' / ') + ' s' : ''; }).join(''));
-    plus('Gegner', w.zerstoert + ' von ' + (w.erschienen + w.offen) + ' zerstört (' + Math.round(w.zerstoertProzent) + ' %), ' + w.raus + ' entkommen' + (w.raus ? ': ' + sorte(X.ge, 1).filter(function (k) { return X.ge[k][1]; }).map(function (k) { return k + ' ' + X.ge[k][1]; }).join(', ') : '') + (w.offen ? ', ' + w.offen + ' nicht mehr erschienen' : ''));
+    plus('Gegner', w.zerstoert + ' von ' + (w.erschienen + w.offen) + ' zerstört (' + Math.round(w.zerstoertProzent) + ' %), ' + w.raus + ' entkommen' + (w.raus ? ': ' + sorte(X.ge, 1).filter(function (k) { return X.ge[k][1]; }).map(function (k) { return k + ' ' + X.ge[k][1]; }).join(', ') : '') + (w.gerammt ? ', ' + w.gerammt + ' gerammt' : '') + (w.offen ? ', ' + w.offen + ' nicht mehr erschienen' : ''));
     plus('Geld', zahl(w.geld) + ' eingesammelt' + (w.praemie ? ' + ' + zahl(w.praemie) + ' Prämie' : '') + ' · verpasst ' + zahl(w.verpasst) + ' (Entkommene ' + zahl(w.rausGeld) + ', liegen gelassen ' + zahl(w.liegen) + ')');
     const fu = Object.keys(X.funde), uv = Object.keys(X.uv); plus('Funde', (fu.map(function (k) { return k + (X.funde[k] > 1 ? ' ×' + X.funde[k] : ''); }).join(', ') || 'keine') + (uv.length ? ' · verpasst: ' + uv.map(function (k) { return k + (X.uv[k] > 1 ? ' ×' + X.uv[k] : ''); }).join(', ') : ''));
     const ges = w.schaden + w.schildSchaden; plus('Verursacht', zahl(ges) + ' Schaden' + (w.schildSchaden ? ' (davon ' + zahl(w.schildSchaden) + ' an Schilden)' : '') + (w.bossSchaden ? ', am Boss ' + zahl(w.bossSchaden) : '') + ', ' + zahl(w.dps) + ' je Sekunde mit Ziel (möglich ' + zahl(w.dpsSoll) + '), Trefferquote ' + Math.round(w.quote) + ' %, Überschuss ' + zahl(w.ueber) + ', Dauerfeuer ' + Math.round(w.feuer) + ' %');

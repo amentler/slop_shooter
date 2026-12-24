@@ -12,12 +12,12 @@ Für alle, die gleichzeitig an diesem Repo arbeiten. Wer etwas beginnt oder absc
 | **Laptop B:** Erebos (Mission 6) mit Schild | `js/game/bosses.js`, Bossdaten in `js/data/world.js` |
 | **Laptop B:** Mehr Gegner, Einflüge von der Seite ab Mission 1 und von hinten ab Mission 2 (`MECHANIKEN.md` 3.4, vom Auftraggeber freigegeben) | Wellen in `js/data/levels.js`, `levels-more.js`, `levels-end.js`; `js/game/druck.js`, `js/game/umfeld-end.js` |
 | **Laptop B:** Tempo der Schiffe (Grundtempo der kleinen Schiffe, abflachender Ausbau), Goliath gefährlicher | `js/data/ships.js`, `js/data/balance.js`, `js/model/stats.js`, `js/game/bosses.js` |
-| **Laptop B:** Ausführlicher Flugbericht zum Kopieren für die Szenarien | `js/model/szenarien.js`, `js/game/bericht.js`, `js/model/bericht.js` |
 
 An diesen Dateien bitte nichts Größeres umbauen, ohne sich vorher abzustimmen.
 
 ## Zuletzt dazugekommen
 
+- Flugbericht zum Kopieren: nach jedem Szenario, in der Szenarienliste und im Entwicklermodus nach jedem Flug der Kampagne. `js/game/metrik.js` zählt Schaden je Waffe, Gegner je Art, Geld, Treffer je Angriff und mehr je Abschnitt (Wellen, Wächter, Boss), `js/model/flugblatt.js` macht daraus den Text. `tools\bericht.ps1 -zwischenablage` liest ihn und vergleicht mit dem Messpiloten (`tools/balance/szenarien-pilot.json`). Wer Spielwerte ändert, misst die Datei neu: `tools\balance\szenarien.ps1 -query "?m=szpilot" -ziel tools\balance\szenarien-pilot.json` (rund 6 Minuten). Neue Schadensquellen: `sys.woher` oder `sys.mVon` setzen, sonst stehen sie unter „Sonstiges“
 - Kürzere Ansagen vor allen Angriffen: `js/data/ansage.js`, `js/game/ansage.js`; `js/tests/ansage.js` rechnet nach, dass jedem angesagten Angriff auszuweichen ist
 - Gegnergeschosse zerplatzen am Schiff (`js/game/einschlag.js`); Gegnerschilde, „Durchdringt Schilde“ und „Schildbrecher“ (`js/game/schild.js`, `js/model/schild.js`), bisher trägt nur ein Ziel im Schießstand einen solchen Schild
 - Bollwerk und Falke stärker, Vergleich der Schiffe in `BALANCE.md` 17.8
@@ -66,7 +66,7 @@ Neueste oben. Wer antwortet, schreibt darunter; Erledigtes löschen.
 
 **Laptop B, 24.12.2026** (Prüfszenarien und Leistung sind auf `main`)
 - Die 30 Szenarien stehen in `js/data/szenarien.js`. Messen mit `tools\balance\szenarien.ps1`, Aufruf und Parameter in `BALANCE.md` 18.2. Selbst fliegen und urteilen: Entwicklermodus, Prüfstand,
-  „Szenarien“. Die Urteile stehen danach im Exporttext, `tools\bericht.ps1` zeigt sie.
+  „Szenarien“. Danach „Bericht kopieren“; `tools\bericht.ps1` wertet den Text aus. Die Urteile stehen auch im Exporttext.
 - Erste Tabelle und Vorschläge je Mission in `BALANCE.md` 18.3 und 18.4, gemessen vor den kürzeren Vorwarnzeiten. Mission 7 ist für den Piloten schon heute zu schwer (passende Ausrüstung über 4,5
   Versuche). Bitte den Schaden dort erst nach den Urteilen des Auftraggebers anheben. Zu Mission 8 bis 10 siehe die Nachricht darüber.
 - Wächter fallen in Mission 7 bis 10 meist in 3 bis 9 s, Vorschläge für ihr Leben stehen in 18.4.
