@@ -20,6 +20,7 @@
     nacht: { blick: 240, zeit: 2 }, grenze: { max: 40, zeigen: 2, saum: 22 },
     glut: { r: 28, life: 3, dmg: 6, warn: 0.35, most: 10 }
   });
+  /* Druck (js/game/druck.js): Werte und die längere Ansage dieser Missionen in balance.js (SP.DRUCK.spaet) */
 
   /* ---------- Neue Gegner ---------- */
   Object.assign(SP.ENEMIES, {

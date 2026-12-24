@@ -29,8 +29,8 @@
     return dt * k;
   }
   /* Springt von e auf n weitere Gegner; d = Schaden des Treffers, jeder Sprung trägt den Anteil kette.dmg des vorigen. */
-  function jump(e, d, n, color) {
-    const S = G.S, R2 = Z.kette.reach * Z.kette.reach, seen = [e];
+  function jump(e, d, n, color, not) {   // not = Liste der Gegner, die schon getroffen sind
+    const S = G.S, R2 = Z.kette.reach * Z.kette.reach, seen = not ? not.slice() : [e];
     let from = e;
     for (let i = 0; i < n; i++) {
       let best = null, bd = R2;
@@ -65,5 +65,5 @@
       if (w.frost && !e.dead && !solid(e)) e.coldT = Z.kalt.t;
     }
   }
-  Object.assign(sys, { hold: hold, chill: chill, flow: flow, strike: strike, aura: aura });
+  Object.assign(sys, { hold: hold, chill: chill, flow: flow, jump: jump, strike: strike, aura: aura });
 })();

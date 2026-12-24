@@ -81,7 +81,7 @@
   const HF = 'precision mediump float;varying vec2 t;uniform sampler2D a,b,c,d;uniform vec4 w;uniform vec2 s;uniform float h;uniform vec4 o;uniform float j;';
   const FM = HF + 'void main(){vec4 g=texture2D(b,t);gl_FragColor=vec4(texture2D(a,vec2(t.x,1.-t.y)).rgb*(1.-g.a)+g.rgb,1.);}';   // Szene + Schicht = was der Spieler sieht
   const FD = HF + 'void main(){gl_FragColor=.25*(texture2D(a,t+s)+texture2D(a,t-s)+texture2D(a,t+vec2(s.x,-s.y))+texture2D(a,t+vec2(-s.x,s.y)));}';   // verkleinern
-  const FE = HF + 'void main(){vec4 g=texture2D(a,t);vec3 q=vec3(0.);if(w.x>0.){vec2 e=s;q=w.x*texture2D(b,t).rgb+w.y*.25*(texture2D(c,t+e).rgb+texture2D(c,t-e).rgb+texture2D(c,t+vec2(e.x,-e.y)).rgb+texture2D(c,t+vec2(-e.x,e.y)).rgb);e*=2.;q+=w.z*.25*(texture2D(d,t+e).rgb+texture2D(d,t-e).rgb+texture2D(d,t+vec2(e.x,-e.y)).rgb+texture2D(d,t+vec2(-e.x,e.y)).rgb);q*=1.-j*(1.-smoothstep(.5,1.,length((t-o.xy)*o.zw)));}gl_FragColor=vec4(g.rgb+q+h,g.a);}';
+  const FE = HF + 'uniform sampler2D k;uniform float u;void main(){vec4 g=texture2D(a,t);vec3 q=vec3(0.);if(w.x>0.){vec2 e=s;q=w.x*texture2D(b,t).rgb+w.y*.25*(texture2D(c,t+e).rgb+texture2D(c,t-e).rgb+texture2D(c,t+vec2(e.x,-e.y)).rgb+texture2D(c,t+vec2(-e.x,e.y)).rgb);e*=2.;q+=w.z*.25*(texture2D(d,t+e).rgb+texture2D(d,t-e).rgb+texture2D(d,t+vec2(e.x,-e.y)).rgb+texture2D(d,t+vec2(-e.x,e.y)).rgb);q*=1.-j*(1.-smoothstep(.5,1.,length((t-o.xy)*o.zw)));}vec3 z=g.rgb+q+h;gl_FragColor=u>0.?vec4(texture2D(k,t).rgb*(1.-g.a)+z,1.):vec4(z,g.a);}';
   function programm(vs, fs, namen) {
     const pr = g.createProgram();
     [[g.VERTEX_SHADER, vs], [g.FRAGMENT_SHADER, fs]].forEach(function (s) { const o = g.createShader(s[0]); g.shaderSource(o, s[1]); g.compileShader(o); g.attachShader(pr, o); });
@@ -90,7 +90,7 @@
     if (!g.getProgramParameter(pr, g.LINK_STATUS)) throw new Error(g.getProgramInfoLog(pr));
     const u = { pr: pr }; g.useProgram(pr);
     namen.forEach(function (k) { u[k] = g.getUniformLocation(pr, k); });
-    ['a', 'b', 'c', 'd'].forEach(function (k, i) { if (u[k]) g.uniform1i(u[k], i); });
+    ['a', 'b', 'c', 'd', 'k'].forEach(function (k, i) { if (u[k]) g.uniform1i(u[k], i); });
     return u;
   }
   function textur() {
@@ -109,7 +109,7 @@
       }
       g = cv.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, failIfMajorPerformanceCaveat: !L.erzwingen });
       if (!g) { cv.style.display = 'none'; return; }
-      P = { s: programm(VS, FS, ['m', 'a', 's']), m: programm(VQ, FM, ['a', 'b']), d: programm(VQ, FD, ['a', 's']), e: programm(VQ, FE, ['a', 'b', 'c', 'd', 'w', 's', 'h', 'o', 'j']) };
+      P = { s: programm(VS, FS, ['m', 'a', 's']), m: programm(VQ, FM, ['a', 'b']), d: programm(VQ, FD, ['a', 's']), e: programm(VQ, FE, ['a', 'b', 'c', 'd', 'w', 's', 'h', 'o', 'j', 'k', 'u']) };
       const ix = new Uint16Array(N * 6);
       for (let i = 0; i < N; i++) { const o = i * 6, e = i * 4; ix[o] = e; ix[o + 1] = ix[o + 3] = e + 1; ix[o + 2] = ix[o + 5] = e + 2; ix[o + 4] = e + 3; }
       g.bindBuffer(g.ELEMENT_ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ELEMENT_ARRAY_BUFFER, ix, g.STATIC_DRAW);
@@ -120,11 +120,16 @@
       g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); atlasNeu(2048);
       T.ziel = [0, 1, 2, 3].map(function () { return { t: textur(), f: g.createFramebuffer(), w: 0, h: 0 }; });   // 0 = Schicht, 1..3 = 1/4, 1/8, 1/16
       g.clearColor(0, 0, 0, 0);
-      cv.style.display = ''; geht = true; n = 0; frisch = true;
+      cv.style.display = ''; geht = true; KX = { g: g }; n = 0; frisch = true;
     } catch (e) { geht = false; if (cv) cv.style.display = 'none'; }
   }
   /* Läuft die Schicht? v = false: ohne WebGL zeichnen (Prüfung des Ersatzwegs), true: wieder mit. */
   L.webgl = function (v) { if (v !== undefined) { geht = v ? null : false; if (cv) cv.style.display = v ? '' : 'none'; } if (geht === null) bauen(); return !!geht; };
+  /* Für die Hintergrundwelten (welt.js): derselbe WebGL-Kontext als { g }, nach jedem Neuaufbau ein neues Objekt; null = kein WebGL.
+     L.kulisse = Textur: liegt im nächsten fertig() deckend unter der Schicht. */
+  let KX = null;
+  L.kulisse = null;
+  L.kontext = function () { if (geht === null) bauen(); return geht && !g.isContextLost() ? KX : null; };
   L.leinwand = function () { return geht ? cv : null; };
 
   /* ---------- Sammeln ---------- */
@@ -541,6 +546,7 @@
     g.useProgram(P.e.pr); g.uniform1f(P.e.h, hell); g.uniform4f(P.e.o, DIM[0], DIM[1], DIM[2], DIM[3]); g.uniform1f(P.e.j, DIM[4]);
     g.uniform4f(P.e.w, bloom ? 0.5 : 0, 0.5, 0.45, 0); g.uniform2f(P.e.s, 0.5 / T.ziel[2].w, 0.5 / T.ziel[2].h);
     tex(0, z0.t); tex(1, T.ziel[1].t); tex(2, T.ziel[2].t); tex(3, T.ziel[3].t);
+    g.uniform1f(P.e.u, L.kulisse ? 1 : 0); if (L.kulisse) tex(4, L.kulisse); L.kulisse = null;
     voll(null);
     L.letzte = gesamt; gesamt = 0; hell = 0; DIM[4] = 0;
     return true;

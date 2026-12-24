@@ -116,7 +116,7 @@
       if (e.ziel && !e.auf && !S.test) { e.auf = 1; sys.eBeam({ style: 'mark', color: '#ff9ab0', half: 1.3, warn: 0.85, fire: 0, src: e, a: e.seite < 0 ? 0 : Math.PI, at: function (b) { b.x = e.x; b.y = e.y; } }); }
       if (e.fireT <= 0) {
         e.auf = 0; e.fireT = d.gun.every; e.n--; e.ziel = 0;
-        if (!e.arm && !p.dead && !S.test) for (let i = -1; i <= 1; i += 2) sys.eShot(e.x - e.seite * 14, e.y + i * 4, e.seite < 0 ? 0 : Math.PI, d.gun.speed * sys.shotV() * (i < 0 ? 1 : 0.82), { dmg: d.gun.dmg, color: '#ff5a78', look: 'schwer' });
+        if (!e.arm && !p.dead && !S.test && !sys.blind(e)) for (let i = -1; i <= 1; i += 2) sys.eShot(e.x - e.seite * 14, e.y + i * 4, e.seite < 0 ? 0 : Math.PI, d.gun.speed * sys.shotV() * (i < 0 ? 1 : 0.82), { dmg: d.gun.dmg, color: '#ff5a78', look: 'schwer' });
         if (e.n <= 0) e.ph = 1;
       }
     } else if (e.ph === 1) {   // überholt und stellt sich nach vorn
@@ -135,6 +135,6 @@
     }
     e.k = Math.min(1, e.k + dt / (e.n0 ? 0.55 : 1.4)); const k = smooth(e.k); e.x = e.vonx + (e.zx - e.vonx) * k; e.y = e.vony + (e.zy - e.vony) * k; e.rot = (e.n + k) * Math.PI / 4;
     e.bereit = rest < 0.6 ? 1 - rest / 0.6 : 0;
-    if (e.schuss && e.k >= 1) { e.schuss = false; if (!S.test && !S.p.dead && e.y > 20 && e.y < V.H * 0.7) sys.eShot(e.x, e.y, sys.vorhalt(e.x, e.y, d.gun.speed), d.gun.speed * sys.shotV(), { dmg: d.gun.dmg, color: '#ff5a78' }); }
+    if (e.schuss && e.k >= 1) { e.schuss = false; if (!S.test && !S.p.dead && !sys.blind(e) && e.y > 20 && e.y < V.H * 0.7) sys.eShot(e.x, e.y, sys.vorhalt(e.x, e.y, d.gun.speed), d.gun.speed * sys.shotV(), { dmg: d.gun.dmg, color: '#ff5a78' }); }
   };
 })();

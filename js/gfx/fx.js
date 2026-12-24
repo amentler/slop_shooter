@@ -211,6 +211,7 @@
       if (w > 0 && w < 0.2) { grosse += 0.05; const q = Object.assign({}, o, { spaeter: true }); later(w, function () { boom(x, y, color, st, r, q); }); return; }
       grosse = clock;
     }
+    if (st >= 3) SP.gfx.welt.schein(x, y, st > 3 ? 1.2 : 0.7, color);   // die Kulisse leuchtet mit
     while (STATT.length && (clock - STATT[0].t > 0.16 || clock < STATT[0].t)) STATT.shift();
     if (frei && st < 3 && last > 0.7) for (const s of STATT) {   // Andrang: zwei benachbarte werden eine größere
       const R = STAGE[Math.max(s.st, st)].r * 3.2, dx = s.x - x, dy = s.y - y;

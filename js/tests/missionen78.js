@@ -93,8 +93,8 @@
     });
     ok('U Druck: wer an einer Stelle stehen bleibt, wird überall getroffen – auch in den Ecken (' + steh.join() + ')', steh.every(function (n) { return n >= 3; }));
     let ansage = 9, luecke = 9;
-    LV.forEach(function (L) { if (L.druck) { ansage = Math.min(ansage, SP.DRUCK.warn - (L.druck.every < 2 ? 1 : 0)); L.druck.art.forEach(function (a) { if (!sys.druckStart[a]) ansage = 0; }); } });
-    luecke = SP.DRUCK.gasse; ok('U Druck: Ansage mindestens 0,55 s, danach steht die Linie mindestens 0,2 s still, Bahnen im Abstand von mindestens 70', ansage >= 0.55 && SP.DRUCK.fest >= 0.2 && luecke >= 70);
+    LV.forEach(function (L) { if (L.druck) { ansage = Math.min(ansage, SP.DRUCK.spaet.warn - (L.druck.every < 2 ? 1 : 0)); L.druck.art.forEach(function (a) { if (!sys.druckStart[a]) ansage = 0; }); } });
+    luecke = SP.DRUCK.gasse; ok('U Druck: Ansage mindestens 0,8 s, danach steht die Linie mindestens 0,35 s still, Bahnen im Abstand von mindestens 70', ansage >= 0.8 && SP.DRUCK.spaet.fest >= 0.35 && luecke >= 70);
 
     /* Narziss */
     D = leer(M7); S = D.S; let b = boss(D, 'narziss'); lauf(D, 6, function (s) { s.p.inv = 1; }); const plat = S.ter.filter(function (q) { return q.kind === 'spiegel'; }).length;
@@ -112,12 +112,12 @@
     ok('U Janus: beide Gesichter wechseln sich ab, dann teilt die Grenze das Feld, zuletzt zwei Hälften; eine bleibt immer vorn', seiten[1] && seiten[-1] && gr && b.hits.length === 2 && vorn === alle && nahe > 60);
     ok('U Trefferkreise der neuen Bosse mindestens 34, Lücken im Ring mindestens 60 Grad', SP.BOSSES.janus.haelfte * SP.SIZE.boss >= 34 && SP.BOSSES.janus.luecke >= 60 && SP.BOSSES.narziss.luecke >= 60);
 
-    /* Ankündigungen: jeder scharfe Strahl und jede gezeigte Bahn mindestens 0,55 s (Ansage des Drucks) */
+    /* Ankündigungen: jeder scharfe Strahl und jede gezeigte Bahn mindestens 0,8 s */
     let kurz = 9, viel = 0, meng = 0;
     [['narziss', M7], ['janus', M8]].forEach(function (q) { [1, 0.5, 0.2].forEach(function (f) {
       const D = leer(q[1]), S = D.S, b = boss(D, q[0]); lauf(D, 22, function (s) { s.p.inv = 1; b.hp = b.maxhp * f; s.p.tx = 200 + 150 * Math.sin(s.t); s.ebeams.forEach(function (x) { kurz = Math.min(kurz, x.warn); }); viel = Math.max(viel, s.eb.length); meng = Math.max(meng, s.enemies.length); });
     }); });
-    ok('U neue Bosse: jede Bahn mindestens 0,55 s vorher gezeigt, höchstens 90 Geschosse und 24 Gegner (' + viel + ', ' + meng + ')', kurz >= 0.55 && viel <= 90 && meng <= 24);
+    ok('U neue Bosse: jede Bahn mindestens 0,8 s vorher gezeigt, höchstens 90 Geschosse und 24 Gegner (' + viel + ', ' + meng + ')', kurz >= 0.8 && viel <= 90 && meng <= 24);
     G.stop(); SP.resetSave();
   });
 })();

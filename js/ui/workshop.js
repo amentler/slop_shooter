@@ -13,7 +13,7 @@
   let comb = null;      // Kombinieren läuft: { k = erste Zutat, slot = ihre Fassung oder −1, b = zweite Zutat anderer Stufe: dann wartet die Wahl der Stufe } – der nächste Tipp auf eine Waffe ist die zweite
   let shipsOpen = false;   // Leiste der besessenen Schiffe in der Bucht ist aufgeklappt
   const TABS = { lager: 'Waffen', geraete: 'Geräte', haendler: 'Händler' };
-  const FORMS = { bullet: 'Projektil', orb: 'Energieblase', flame: 'Flammen', beam: 'Strahl', aura: 'Nur am eigenen Schiff' };
+  const FORMS = { bullet: 'Projektil', orb: 'Energieblase', flame: 'Flammen', beam: 'Strahl', front: 'Druckfront', aura: 'Nur am eigenen Schiff' };
   /* Credits und Preise: große Zahlen über SP.util.fmt, sobald es das gibt. */
   function fmt(n) { return SP.util && SP.util.fmt ? SP.util.fmt(n) : n; }
   function cr(n) { return '<span class="cr">◈ ' + fmt(n) + '</span>'; }
@@ -46,11 +46,14 @@
     if (w.hold) fx.push('hält das Ziel ' + num(w.hold, 1) + ' s fest');
     if (w.frost) fx.push(w.form === 'aura' ? 'bremst' : 'bremst und friert ein');
     if (w.explode > 0 && w.form !== 'flame') fx.push('Explosion ' + w.explode);
-    if (w.wave) fx.push(w.form === 'beam' ? 'schwenkt' : 'Wellenbahn');
+    if (w.form === 'front') fx.push(w.fern ? 'bricht am nächsten Gegner aus, Umkreis ' + num(w.reach) : 'Reichweite ' + num(w.reach) + ', trifft alles davor einmal');
+    if (w.ring) fx.push('Ringwelle beim Treffer, Umkreis ' + num(w.ring));
+    if (w.blend) fx.push('blendet ' + num(w.blend, 1) + ' s');
+    if (w.wave) fx.push(w.form === 'beam' || w.form === 'front' ? 'schwenkt' : 'Schlangenlinien');
     if (w.homing || (w.aim && !/^Co: /.test(w.name))) fx.push('zielsuchend');
     if (w.aimR) fx.push('zielt selbst im Umkreis ' + w.aimR + ' (Kegel ±' + SP.MOUNT.cone + '° um die Richtung der Fassung)');
     if (w.charge) fx.push('lädt ' + num(1 / w.rate, 1) + ' s auf, Auslösen von Hand' + (w.salvo > 1 ? ' · Salve aus ' + w.salvo : '') + (w.burst ? ' · Strahl ' + num(w.burst, 1) + ' s' : '') + (w.after ? ' · ' + w.after + ' Nachexplosionen' : ''));
-    return (w.rail ? 'Einzelschuss über die ganze Bahn' : FORMS[w.form]) + ' · Schaden ' + num(w.dmg, 1) + ' · ' + num(w.rate, 1) + '/s' + (w.count > 1 ? ' · ' + w.count + ' Geschosse' : '') +
+    return (w.rail ? 'Einzelschuss über die ganze Bahn' : FORMS[w.form]) + ' · Schaden ' + num(w.dmg, 1) + ' · ' + num(w.rate, 1) + '/s' + (w.count > 1 ? ' · ' + w.count + (w.form === 'front' ? ' Wellen' : ' Geschosse') : '') +
       ' · DPS ' + num(w.dps) + ' · Hitze ' + num(w.heat, 1) + '/s' + (fx.length ? ' · ' + fx.join(' · ') : '') + (w.art ? '<br><b>' + SP.ART[w.art].text + '</b>' : '');
   }
   function heatText(ws, st) {

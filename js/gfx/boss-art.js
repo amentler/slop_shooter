@@ -187,19 +187,12 @@
   /* Beinglieder sind einzelne Linien: erst breit die helle Kante, darauf schmaler der dunkle Körper. Das ist billiger als Bilder oder ein gemeinsamer Pfad. */
   function glied(c, g, w, col) { c.strokeStyle = col; c.lineWidth = w * g[4]; c.beginPath(); c.moveTo(g[0], g[1]); c.lineTo(g[2], g[3]); c.stroke(); }
   const KANTE = tone(AR, 0.85), KERN = tone(AR, 0.2);
-  const KH = [44, 40, 38, 40], KX = [13, 9, 9, 10];   // Kniehöhe über dem Boden und Abstand nach außen, je Beinpaar von vorn
   B.arachne = function (c, e, t, fl) {
-    const LG = e.legs || [], q = e.arms && e.aimK ? e.aimK : 0, Z = e.z || 1, heb = e.heb || 0, up = [], low = [], tips = [];
+    const LG = e.legs || [], q = e.arms && e.aimK ? e.aimK : 0, heb = e.heb || 0, up = [], low = [], tips = [];
     [3, 2, 1, 0].forEach(function (k) {
       for (const l of LG) {
         if (l.k !== k) continue;
-        /* Der Leib hängt zwischen den Knien: Das Knie liegt über der Mitte von Hüfte und Fuß; weit gestreckte Beine senken es. */
-        let fx = (l.fx - e.x) / Z, fy = (l.fy - e.y) / Z - 13 * (l.up || 0);
-        const hx = l.hx, hy = l.hy, far = Math.sqrt((fx - l.rx) * (fx - l.rx) + (fy - l.ry) * (fy - l.ry)); const lift = KH[k] - Math.min(16, far * 0.25);
-        let kx = hx + (fx - hx) * 0.45 + l.s * KX[k], ky = hy + (fy - hy) * 0.45 - lift, z = 1;
-        if (k === 0 && heb > 0) {   // Drohgebärde: Vorderbeine heben sich, Krallen nach oben
-          kx += (l.s * 38 - kx) * heb; ky += (44 - ky) * heb; fx += (l.s * 64 - fx) * heb; fy += (3 + 3 * Math.sin(t * 9) - fy) * heb; z += 0.25 * heb;
-        }
+        const hx = l.hx, hy = l.hy, kx = l.kx || 0, ky = l.ky || 0, fx = l.tx || 0, fy = l.ty || 0, z = k ? 1 : 1 + 0.25 * heb;   // Haltung: stride in bosses.js
         if (l.dead) { up.push([hx, hy, hx + (kx - hx) * 0.5, hy + (ky - hy) * 0.5, z, l.s, true]); continue; }   // Stumpf: halber Oberschenkel an der Hüfte
         up.push([hx, hy, kx, ky, z, l.s]); low.push([kx, ky, kx + (fx - kx) * 0.82, ky + (fy - ky) * 0.82, z, l.s]);
         if (k === 0 && heb > 0.3) tips.push(fx, fy);

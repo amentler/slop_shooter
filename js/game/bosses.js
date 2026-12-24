@@ -37,7 +37,7 @@
     const S = G.S, f = e.hp / e.maxhp;
     let ph = 1; for (const a of at) if (f <= a) ph++;
     if (ph === e.phase) return false;
-    e.phase = ph; S.eb.length = 0; S.ebeams.length = 0; e.t1 = 1.4; e.t2 = 2; e.t3 = 2.5; e.burst = 0;
+    e.phase = ph; S.eb.length = 0; S.ebeams.length = S.efronts.length = 0; e.t1 = 1.4; e.t2 = 2; e.t3 = 2.5; e.burst = 0;
     FX.ring(e.x, e.y, 260, e.def.color, 0.7); S.shake = 10;
     FX.boom(e.x + (bx || 0) * Z, e.y + (by || 0) * Z, e.def.color, 3, 24); SP.audio.play('boomBig');
     S.banner = { txt: 'PHASE ' + ph, life: 1.5, warn: true };
@@ -67,7 +67,9 @@
 
   /* Gang der Arachne: Wechselschritt aus zwei Vierergruppen (l.set), je Gruppe zwei Beine links und zwei rechts. Ein Fuß steht fest,
      bis der Leib zu weit weg ist; er hebt erst ab, wenn die andere Gruppe steht. In Ruhe rücken alle Füße auf ihre spiegelgleichen
-     Plätze. e.heb = Vorderbeine gehoben (Ankündigung). Nur Gestalt: ohne Zufall, ohne Wirkung auf Treffer. */
+     Plätze. e.heb = Vorderbeine gehoben (Ankündigung). Ohne Zufall. Liefert die Berührungsflächen
+     der Beine: Schüsse gehen hindurch, das Schiff nicht. */
+  const KH = [44, 40, 38, 40], KX = [13, 9, 9, 10];   // Kniehöhe über dem Boden und Abstand nach außen, je Beinpaar von vorn
   function stride(e, dt) {
     const vx = (e.x - e.lx) / dt, vy = (e.y - e.ly) / dt, still = vx * vx + vy * vy < 100, busy = [false, false]; e.lx = e.x; e.ly = e.y;
     for (const l of e.legs) if (l.go) busy[l.set] = true;
@@ -81,6 +83,20 @@
       if (d - m < 2) l.go = false;
     }
     e.heb = toward(e.heb, e.aimK > 0 || e.spin > 0 || (e.hop && e.phase > 1) ? 1 : 0, 5 * dt);
+    /* Haltung in Grundmaßen am Leib: Knie (kx, ky) und Kralle (tx, ty). Der Leib hängt zwischen den Knien: Das Knie liegt über der
+       Mitte von Hüfte und Fuß; weit gestreckte Beine senken es. Gezeichnet in boss-art.js. */
+    const limbs = [], heb = e.heb;
+    for (const l of e.legs) {
+      const k = l.k; let fx = (l.fx - e.x) / Z, fy = (l.fy - e.y) / Z - 13 * l.up;
+      const far = Math.sqrt((fx - l.rx) * (fx - l.rx) + (fy - l.ry) * (fy - l.ry));
+      let kx = l.hx + (fx - l.hx) * 0.45 + l.s * KX[k], ky = l.hy + (fy - l.hy) * 0.45 - KH[k] + Math.min(16, far * 0.25);
+      if (k === 0 && heb > 0) {   // Drohgebärde: Vorderbeine heben sich, Krallen nach oben
+        kx += (l.s * 38 - kx) * heb; ky += (44 - ky) * heb; fx += (l.s * 64 - fx) * heb; fy += (3 + 3 * Math.sin(e.t * 9) - fy) * heb;
+      }
+      l.kx = kx; l.ky = ky; l.tx = fx; l.ty = fy;
+      if (!l.dead) limbs.push([l.hx + (kx - l.hx) * 0.65, l.hy + (ky - l.hy) * 0.65, 3], [kx, ky, 4], [kx + (fx - kx) * 0.33, ky + (fy - ky) * 0.33, 3], [kx + (fx - kx) * 0.66, ky + (fy - ky) * 0.66, 3], [fx, fy, 2.5]);
+    }
+    return limbs;
   }
 
   const bossAI = {
@@ -235,7 +251,7 @@
       chain();
     },
 
-    /* Arachne – klein, huscht ruckweise auf acht Beinen (vier je Seite, spiegelgleich; reine Gestalt, treffbar sind Vorder- und Hinterleib). Sie setzt Netzknoten; die Fäden dazwischen sind erst gestrichelt, dann
+    /* Arachne – klein, huscht ruckweise auf acht Beinen (vier je Seite, spiegelgleich; treffbar sind Vorder- und Hinterleib, die Beine berühren nur das Schiff). Sie setzt Netzknoten; die Fäden dazwischen sind erst gestrichelt, dann
        glühend. Ein zerschossener Knoten löst seine Fäden. Von oben zielt sie mit dem Scharfschützengewehr (Ziellinie). */
     arachne: function (e, dt) {
       ready(e, function () {
@@ -247,8 +263,7 @@
         e.tx = e.x; e.ty = 145; e.dash = 1.2; e.aimK = 0; e.spin = 0; e.t1 = 1.5; e.t2 = 3; e.t3 = 1.2;
       });
       const S = G.S;
-      stride(e, dt);
-      sys.setHits(e, [[0, 12, 17], [0, -20, 27], [0, -44, 19]]);
+      sys.setHits(e, [[0, 12, 17], [0, -20, 27], [0, -44, 19]], stride(e, dt));
       if (enter(e, dt, 70, 142)) return;
       if (!e.w) e.run = 70;
       if (phase(e, [0.66, 0.33], 0, -30)) { e.aimK = 0; e.spin = 0; }
@@ -371,6 +386,9 @@
         if (e.t3 <= 0) { e.t3 = 4; shoot(); }
       } else {
         if (e.t3 <= 0) { e.t3 = 3; shoot(); }
+        if (e.t1 <= 0 && (e.nova = (e.nova || 0) + 1) % 3 === 0) {   // jede dritte Nova ist eine Schockwelle rundum: angekündigt, reicht nicht bis zum unteren Rand
+          e.t1 = 3; sys.eFront({ w: e.arms[2].w, src: e, x: e.x, y: e.y, arc: TAU, R: 330, warn: 1.4, sp: 260, dmg: 26, tier: 1, at: function (f) { f.x = e.x; f.y = e.y; } });
+        }
         if (e.t1 <= 0) { e.t1 = 2.2; e.a += TAU / 28; sys.salvo(e.arms[1].w, e.x, e.y, e.a, { n: 14, arc: TAU * 13 / 14, sp: 92, r: 5 }); }
         e.t4 = (e.t4 === undefined ? 3 : e.t4) - dt; if (e.t4 <= 0) { e.t4 = 7; if (sys.countType('stachel') < 3) for (let s = -1; s <= 1; s += 2) sys.spawnBrood('stachel', W / 2 + s * W * 0.32); }
         if (e.t2 <= 0) { e.t2 = 1.3; sys.eShot(e.x, e.y + 34 * Z, toP(e.x, e.y + 34 * Z), 215, { color: '#ffb03d', dmg: 26, r: 6.5, hit: { push: 0.9 } }); }

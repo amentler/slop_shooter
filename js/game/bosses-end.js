@@ -46,7 +46,7 @@
       o.satz = { t: 0, x: cap(p.x, 26, W - 26) }; mark(o, { half: 18, warn: 0.95, x: o.satz.x, y: by, a: DOWN });
     }
     flug(o, tx, ty, 430, dt);
-    if (!q && o.fireT <= 0 && !p.dead && !S.test && o.y > 20) { o.fireT = d.gun.every; for (let i = 0; i < 2; i++) sys.eShot(o.x, o.y + 12, sys.vorhalt(o.x, o.y, d.gun.speed) + (i - 0.5) * 0.1, d.gun.speed * sys.shotV(), { dmg: d.gun.dmg, color: '#ff5a78' }); }
+    if (!q && o.fireT <= 0 && !p.dead && !S.test && !sys.blind(o) && o.y > 20) { o.fireT = d.gun.every; for (let i = 0; i < 2; i++) sys.eShot(o.x, o.y + 12, sys.vorhalt(o.x, o.y, d.gun.speed) + (i - 0.5) * 0.1, d.gun.speed * sys.shotV(), { dmg: d.gun.dmg, color: '#ff5a78' }); }
   };
   AI.fenris = function (e, dt) {
     const S = G.S, D = e.def, p = S.p, H = V.H;

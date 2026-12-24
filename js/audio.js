@@ -121,6 +121,7 @@
     shotFlame:  [0, 95, function (t, o) { const k = o.k || 1; noise(t, 'bandpass', 700 * k, 1300 * k, 0.18, 0.12, 0.05, 0.8); }],
     shotRocket: [0, 130, function (t, o) { const k = o.k || 1; noise(t, 'lowpass', 400, 2400, 0.3, 0.13, 0.03); tone(t, 'sawtooth', 130 * k, 70 * k, 0.25, 0.09, 0.01); }],
     shotRail:   [0, 90, function (t, o) { const k = o.k || 1; noise(t, 'highpass', 2800 * k, 0, 0.045, 0.24, 0.001); tone(t, 'square', 1100 * k, 90, 0.05, 0.1, 0.001); tone(t, 'sine', 190, 48, 0.1, 0.26, 0.001); }],
+    shotStoss:  [1, 150, function (t, o) { const k = o.k || 1; tone(t, 'sine', 170 * k, 42, 0.32, 0.34, 0.006); noise(t, 'lowpass', 260, 1500, 0.26, 0.17, 0.02); noise(t + 0.08, 'bandpass', 1400, 500, 0.3, 0.06, 0.08, 0.6); }],   // dumpfer Schlag, dann rauscht die Front davon
     shotDrone:  [0, 120, function (t, o) { const k = o.k || 1; tone(t, 'square', 1400 * k, 0, 0.035, 0.06); tone(t + 0.045, 'square', 1760 * k, 0, 0.04, 0.06); }],
     wing:       [0, 200, function (t) { tone(t, 'sine', 1100, 700, 0.035, 0.05); }],
     /* Treffer und Abschüsse */
@@ -306,6 +307,7 @@
   function shotKind(w) {
     const g = w.tg || NO;
     if (w.rail) return 'shotRail';   // trockener Knall
+    if (w.form === 'front') return 'shotStoss';
     if (w.rocket) return 'shotRocket';
     if (g.drohne) return 'shotDrone';
     if (w.form === 'flame') return 'shotFlame';
@@ -368,7 +370,7 @@
   }
   function exercise() {   // jede öffentliche Funktion, auch mit unsinnigen Werten
     const ws = [{ form: 'bullet', key: 'schuss', rate: 3 }, { form: 'bullet', tg: { gewehr: 1 }, rate: 9 }, { form: 'bullet', tg: { kanone: 1 } }, { form: 'bullet', tg: { streu: 1 } },
-      { form: 'bullet', tg: { laser: 1 } }, { form: 'orb' }, { form: 'flame', rate: 20 }, { form: 'bullet', rocket: true }, { form: 'bullet', tg: { drohne: 1 } }, {}, null, undefined];
+      { form: 'bullet', tg: { laser: 1 } }, { form: 'orb' }, { form: 'front', rate: 0.7 }, { form: 'flame', rate: 20 }, { form: 'bullet', rocket: true }, { form: 'bullet', tg: { drohne: 1 } }, {}, null, undefined];
     NAMES.forEach(function (n) { A.play(n); A.play(n, { k: 1.2, vol: 0.5, id: 'nova' }); });
     A.play('gibt-es-nicht'); A.play(); A.play(null, null);
     ws.forEach(function (w) { A.shot(w); });

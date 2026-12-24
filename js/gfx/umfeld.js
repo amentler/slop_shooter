@@ -118,6 +118,18 @@
     c.globalAlpha = 1;
   };
 
+  /* ---------- Randgeschütz (druck.js): schiebt sich vom Rand herein, sein Kern glüht bis zum Schuss auf ---------- */
+  part('lauer', 24, 24, function (c) {
+    c.fillStyle = '#3a1a28'; c.strokeStyle = '#ff7a92'; c.lineWidth = 1.8; c.beginPath(); c.moveTo(-18, -13); c.lineTo(4, -13); c.lineTo(12, -5); c.lineTo(20, -4); c.lineTo(20, 4); c.lineTo(12, 5); c.lineTo(4, 13); c.lineTo(-18, 13); c.closePath(); c.fill(); c.stroke();
+    c.beginPath(); c.moveTo(-8, -13); c.lineTo(-8, 13); c.moveTo(4, -5); c.lineTo(17, 0); c.lineTo(4, 5); c.stroke();
+  });
+  D.lauer = function (c, b, t) {
+    const k = Math.min(1, b.t / b.warn);
+    if (!b.von) { c.save(); c.translate(b.x + b.s * 22 * (1 - b.k), b.y); c.rotate(b.a); art.put(c, 'lauer', 0, 0, 0, 1, 1, 0); c.restore(); }
+    art.glow(c, b.x + Math.cos(b.a) * 12 * b.k, b.y + Math.sin(b.a) * 12 * b.k, 5 + 9 * k, '#ff5a78', b.k * (0.4 + 0.6 * k));
+  };
+  D.peilung = function () {};   // zeigt sich nur über seine Strahlen
+
   /* ---------- Glutfleck ---------- */
   part('glut', 36, 36, function (c) {
     const g = c.createRadialGradient(0, 0, 4, 0, 0, 34); g.addColorStop(0, '#ffcf7a'); g.addColorStop(0.3, '#ff7a2ecc'); g.addColorStop(0.75, '#b8300eaa'); g.addColorStop(1, '#b8300e00');
