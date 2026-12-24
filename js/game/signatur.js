@@ -40,7 +40,7 @@
       if (!stark) { ring(e, p.x, p.y, 84, { warn: w, hit: { push: 0.7 } }); return w + 0.2; }
       const s = SP.rng() < 0.5 ? -1 : 1, a0 = a - s * 0.2;
       sys.beams(e, e.sig.w, function (b) { return [e.x, e.y + 30 * Z, a0 + s * 0.3 * Math.max(0, (b ? b.t : 0) - w)]; }, { n: 1, sweep: true, beam: { warn: w, fire: 1.2, half: 8, hit: null } });
-      [0.35, 0.75].forEach(function (t, i) { spaeter(w + t, function () { const q = a0 + s * 0.3 * t, d = 230 + i * 170; ring(e, e.x + Math.cos(q) * d, e.y + 30 * Z + Math.sin(q) * d, 76, { warn: C.nach, hit: i ? null : { push: 0.7 } }); }); });   // ungekürzt: der Strahl schwenkt zugleich
+      [0.35, 0.75].forEach(function (t, i) { spaeter(w + t, function () { const q = a0 + s * 0.3 * t, d = 230 + i * 170; ring(e, e.x + Math.cos(q) * d, e.y + 30 * Z + Math.sin(q) * d, 76, { hit: i ? null : { push: 0.7 } }); }); });
       return w + 1.4;
     } },
     arachne: { frei: function (e) { return !e.hop && !(e.aimK > 0) && !(e.spin > 0); }, los: function (e, a, stark, spaeter, w) {   // drei Bahnen, danach Fäden dazwischen
@@ -86,6 +86,14 @@
     } }
   };
 
+  /* Solange der Signaturangriff läuft, beginnt kein eigener Angriff des Bosses; gilt schon im Bild seines Beginns. */
+  function ruhe(e) {
+    ['t1', 't2', 't3', 't4'].forEach(function (t) { if (e[t] !== undefined) e[t] = Math.max(e[t], 0.7); });
+    if (e.dash !== undefined) e.dash = Math.max(e.dash, 0.3);
+    if (e.type === 'janus') e.sp = Math.min(e.sp, 0.6);
+    if (e.type === 'kronos') sys.takt().t = Math.max(sys.takt().t, 1);
+  }
+
   sys.signatur = function (e, dt) {
     const S = G.S, D = ART[e.type];
     if (!D || !e.arms) return;
@@ -102,11 +110,7 @@
     if (g.los > 0) {   // läuft: alles andere wartet
       g.los -= dt; g.k += dt;
       if (D.laden) { m.k = g.k < g.w ? Math.max(0.01, g.k / g.w) : 0; if (m.k > 0 && m.k < SP.ARMS.lock && !S.p.dead) g.a = sys.turn(g.a, ziel(e), 1.5 * dt); m.a = g.a; }
-      ['t1', 't2', 't3', 't4'].forEach(function (t) { if (e[t] !== undefined) e[t] = Math.max(e[t], 0.7); });
-      if (e.dash !== undefined) e.dash = Math.max(e.dash, 0.3);
-      if (e.type === 'janus') e.sp = Math.min(e.sp, 0.6);
-      if (e.type === 'kronos') sys.takt().t = Math.max(sys.takt().t, 1);
-      return;
+      ruhe(e); return;
     }
     if (!e.arr || e.fern || e.block || e.y < 80 || e.y > V.H * 0.5 || S.p.dead || S.over || S.test) return;
     if ((g.t -= dt) > 0) return;
@@ -114,7 +118,7 @@
     const stark = e.phase > 1; g.w = sys.ansage(e, C.warn, 'voll');
     g.t = C.alle; g.zahl++; if (stark) g.stark++; g.k = 0; g.a = ziel(e); g.los = D.los(e, g.a, stark, function (t, f) { g.q.push({ t: t, f: f }); }, g.w);
     if (stark) { if (!S.banner) S.banner = { txt: SP.MODULES[m.w.id].name.replace(/\u00AD/g, '').toUpperCase(), life: 1.2, warn: true, px: 19 }; sys.ansageTon(g.w); }
-    FX.ring(e.x, e.y, 110, m.w.color, 0.6);
+    ruhe(e); FX.ring(e.x, e.y, 110, m.w.color, 0.6);
   };
 
   /* Inszenierung der Beute: Ringe in Waffenfarbe, Name statt „Mission erfüllt", etwas mehr Zeit zum Hinsehen */

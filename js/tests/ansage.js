@@ -7,10 +7,11 @@
   const SP = window.SP, HZ = 30, Z = 10, REAKTION = 0.25, ANLAUF = 0.1;   // Raster in px; ANLAUF: bis das Schiff volles Tempo hat (combat.js)
   const saat = function (n) { n >>>= 0; return function () { n = (Math.imul(n, 1664525) + 1013904223) >>> 0; return n / 4294967296; }; };
 
-  /* o: { id Boss, f Lebensanteil, x, y Standort (y als Anteil der Höhe), sek, idx abweichende Stufe (Endlosmodus) }.
+  /* o: { id Boss, f Lebensanteil, x, y Standort (y als Anteil der Höhe), sek, idx abweichende Stufe (Endlosmodus),
+     tempo Faktor auf das Geschosstempo }.
      Ergebnis: { n geprüfte Treffer, zu: [Beschreibung der unentrinnbaren], min: { Art: kürzeste Ansage } } */
   SP.ausweichProbe = function (o) {
-    const G = SP.game, sys = G.sys, V = SP.gfx.view, W = V.W, keep = SP.rng, bild = [], treffer = [], seen = new Set(), min = {}; SP.rng = saat(o.saat || 7);
+    const G = SP.game, sys = G.sys, V = SP.gfx.view, W = V.W, keep = SP.rng, bild = [], treffer = [], seen = new Set(), min = {}, v0 = SP.ENEMY_SHOT_SPEED; SP.rng = saat(o.saat || 7); SP.ENEMY_SHOT_SPEED = v0 * (o.tempo || 1);
     G.start(SP.LEVELS.findIndex(function (l) { return l.boss === o.id; }));
     const D = G.dev(), S = D.S, R = S.ship.treff || 5; S.queue.length = 0; S.qi = 0; S.terQ = []; S.weapons = []; S.wings = []; S.dropT = S.smallT = 1e9; S.bossSpawned = true; S.L = Object.assign({}, S.L, { druck: null });
     S.L.boss = o.id; sys.spawnBoss(); if (o.idx !== undefined) S.idx = o.idx; const e = S.boss, px = o.x, py = Math.min(V.H - V.bot, V.H * o.y), geb = new Map(), vorher = new Map(); let letzte = null;
@@ -21,7 +22,7 @@
       const L = [], t = k / HZ, sieh = function (q) { if (!geb.has(q)) geb.set(q, t); return geb.get(q); };   // Zeit, zu der es zuerst zu sehen war
       const linie = S.ebeams.filter(function (b) { return b.style === 'mark' && b.half < 2 && b.src && b.src.boss; })[0]; if (linie) letzte = { a: sieh(linie), rast: sieh(linie) + linie.warn * SP.ARMS.lock, t: t };
       S.eb.forEach(function (b) {   // ein Schuss auf einer gezeigten Linie ist seit deren Beginn angesagt, jeder andere erst, wenn er fliegt
-        if (!geb.has(b)) { geb.set(b, t); if (letzte && t - letzte.t < 0.1) vorher.set(b, letzte); }
+        if (!geb.has(b)) { geb.set(b, t); if (letzte && t - letzte.t < 0.1) vorher.set(b, letzte); else S.efronts.some(function (f) { if (Math.hypot(b.x - f.x, b.y - f.y) < 25) vorher.set(b, { a: sieh(f) }); return vorher.has(b); }); }   // Splitter aus der Mitte einer gezeigten Welle: wer sie sieht, hält Abstand
         const z = vorher.get(b); L.push({ k: 'k', q: b, x: b.x, y: b.y, r: b.r + R, a: z ? z.a : geb.get(b), rast: z && z.rast });
       });
       S.ebeams.forEach(function (b) {
@@ -76,7 +77,7 @@
       const vor = treffer.filter(function (u) { return u.bild <= w.bild && u.h.a < w.h.a && u.bild > (w.h.a - 0.2) * HZ; }).sort(function (u, z) { return z.h.a - u.h.a; });
       if (!vor.some(function (u) { return entkommt(w, u.h.a, u.h.rast); })) zu.push(o.id + ' ' + o.f + ' (' + px + ', ' + Math.round(py) + ') ' + { k: 'Geschoss', b: 'Strahl', f: 'Welle', z: 'Biss', s: 'Sturm' }[w.h.k] + (w.h.q.style ? ' ' + w.h.q.style : '') + ' bei ' + (w.bild / HZ).toFixed(1) + ' s, angesagt ' + (w.bild / HZ - w.h.a).toFixed(2) + ' s vorher');
     });
-    G.stop(); SP.rng = keep; return { n: treffer.length, zu: zu, min: min };
+    G.stop(); SP.rng = keep; SP.ENEMY_SHOT_SPEED = v0; return { n: treffer.length, zu: zu, min: min };
   };
 
   (SP.selftests = SP.selftests || []).push(function (t) {
@@ -91,7 +92,7 @@
       let m = 0;
       [1, 0.62, 0.45, 0.3, 0.12].forEach(function (f, i) {
         [[200, 1], [60, 1], [320, 0.8]].forEach(function (q, j) {
-          const r = SP.ausweichProbe({ id: id, f: f, x: q[0], y: q[1], sek: 22, saat: 11 * i + j + 1, idx: j === 1 ? 9 : undefined });   // jeder dritte Lauf mit den Werten der höchsten Stufe des Endlosmodus
+          const r = SP.ausweichProbe({ id: id, f: f, x: q[0], y: q[1], sek: 22, saat: 11 * i + j + 1, idx: j === 1 ? 9 : undefined, tempo: j ? 1.15 : 1 });   // auch mit der höchsten Stufe des Endlosmodus und mit 15 % schnelleren Geschossen
           m += r.n; zu = zu.concat(r.zu); Object.keys(r.min).forEach(function (a) { if (!(min[a] <= r.min[a])) min[a] = r.min[a]; });
         });
       });
