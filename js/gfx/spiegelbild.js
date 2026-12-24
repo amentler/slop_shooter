@@ -30,7 +30,7 @@
     schiff(c, 1, e, starr ? 0 : t, fl, e.block ? 0.55 : 1);
     if (e.phase > 1) { c.strokeStyle = '#ffffff'; c.globalAlpha = 0.7 * a; c.lineWidth = 1; c.beginPath(); c.moveTo(-16, -14); c.lineTo(-5, -4); c.lineTo(-9, 9); c.moveTo(-5, -4); c.lineTo(9, -10); c.stroke(); }
     if (starr) {   // im Eis gefangen
-      c.globalAlpha = 0.35 * a; c.fillStyle = '#dff8ff'; c.beginPath(); for (let i = 0; i < 8; i++) { const r = 36 + (i % 2) * 7, w = i / 8 * TAU; c.lineTo(Math.cos(w) * r, Math.sin(w) * r); } c.closePath(); c.fill();
+      c.globalAlpha = 0.18 * a; c.fillStyle = '#dff8ff'; c.beginPath(); for (let i = 0; i < 8; i++) { const r = 36 + (i % 2) * 7, w = i / 8 * TAU; c.lineTo(Math.cos(w) * r, Math.sin(w) * r); } c.closePath(); c.fill();
       c.globalAlpha = 0.9 * a; c.strokeStyle = '#ffffff'; c.lineWidth = 1.6; c.stroke();
     }
     if (q && !q.an) { const k = q.t / q.vor; c.globalAlpha = 0.5 + 0.5 * k; c.strokeStyle = S.ship.color; c.lineWidth = 2.5; c.beginPath(); c.arc(0, 0, 70 - 32 * k, 0, TAU); c.stroke(); }

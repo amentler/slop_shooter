@@ -83,10 +83,12 @@
     if (!geliehen) { const d = ablage(); d.jetzt = c; sichern(d); }
     return c;
   };
-  /* Das eigene Schiff, wie es in der Werkstatt steht, samt Veredelung und Lager als Kopie im Wegwerf-Stand: für Einsätze mit eigener Ausrüstung (SP.EIGENE) */
+  /* Das eigene Schiff, wie es in der Werkstatt steht, als Kopie im Wegwerf-Stand (Schleichflug): samt Veredelung und ganzem Lager. */
+  P.eigen = function () { return !!echt && SP.importSave(JSON.stringify(echt)); };
+  /* Dasselbe als Zusammenstellung für einen Einsatz mit eigener Ausrüstung in Mission m (SP.EIGENE) */
   P.mitnehmen = function (m) {
-    if (!echt) return null;
-    SP.importSave(JSON.stringify(echt)); SP.save.run.at = {}; SP.save.unlocked = SP.LEVELS.length;
+    if (!P.eigen()) return null;
+    SP.save.run.at = {}; SP.save.unlocked = SP.LEVELS.length;
     return (jetzt = Object.assign(P.aus(SP.save), { m: m, e: 0, boss: false }));
   };
   P.jetzt = function () { return jetzt; };

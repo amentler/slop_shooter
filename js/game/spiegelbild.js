@@ -32,7 +32,7 @@
   function bild(key, slot, sek, von) {
     const S = G.S, w = SP.buildWeapon(key), e = sys.spawnEnemy('spiegelflug', W / 2 + slot, von ? von.y : -40);
     e.hp = e.maxhp = S.sb.kraft * sek; e.slot = slot; e.von = von || null; sys.arm(e, key); e.arm.t = 1.1;
-    S.texts.push({ x: W / 2, y: 178, txt: 'DEINE WAFFE: ' + glatt(w.name).toUpperCase(), color: B.farbe, big: true, life: 2.2, t0: S.t });
+    S.texts.push({ x: W / 2, y: 250, txt: 'DEINE WAFFE: ' + glatt(w.name).toUpperCase(), color: B.farbe, big: true, life: 2.2, t0: S.t });
     return e;
   }
   const gegen = function (x) { return 2 * G.S.sb.ax - x; };
@@ -46,7 +46,7 @@
   };
 
   /* ---------- Das Duell ---------- */
-  function zeile(e, txt, farbe) { G.S.texts.push({ x: e.x, y: e.y - 44, txt: txt, color: farbe || B.farbe, big: true, life: 1.5, t0: G.S.t }); }
+  function zeile(e, txt, farbe) { G.S.texts.push({ x: cap(e.x, 90, W - 90), y: e.y + 104, txt: txt, color: farbe || B.farbe, big: true, life: 1.5, t0: G.S.t }); }
   function schild(e) {
     const st = G.S.st, teil = Math.min(B.schild.max, B.schild.mal * st.shield / Math.max(1, st.shield + st.hull));
     if (teil > 0.01) sys.schildAn(e, { teil: teil, rate: 0, nach: 99, pause: 99, farbe: B.farbe, r: e.r * 1.35 });

@@ -13,7 +13,7 @@
     SP.saveReadonly = false; SP.resetSave(); const s = SP.save; s.dev = true; s.unlocked = 3; s.inv = { 'laser:4': 1, 'streu:3': 1 }; s.slots[0] = 'laser:4'; SP.importSave(JSON.stringify(s)); SP.persist();
     const echt = SP.save, stand = SP.exportSave(), disk = localStorage.getItem(KEY), heil = function () { return SP.save === echt && !SP.saveReadonly && SP.exportSave() === stand && localStorage.getItem(KEY) === disk; };
     const an = echt.slots.slice(0, SP.SHIPS[echt.ship].slots).filter(Boolean);
-    UI.show('pruefstand'); UI.show('szenarien');
+    UI.show('pruefstand'); UI.show('szenarien'); if (!q('.sb canvas')) tap('.sb [data-act="sbOffen"]');
     ok('SB das Missionsblatt zeigt das Spiegelschiff und die eigenen Waffen', !!q('.sb canvas[data-sb="' + echt.ship + '"]') && document.querySelectorAll('.sb-w canvas').length === an.length);
     tap('.sb [data-act="sbStart"]'); let S = G.S;
     ok('SB es startet mit dem eigenen Schiff und seinen Waffen', !!S && S.L.spiegel && S.shipId === echt.ship && S.weapons.map(function (w) { return w.key; }).join() === an.join() && S.stages === 1);
