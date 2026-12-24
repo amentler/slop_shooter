@@ -18,11 +18,10 @@
   function bar(name, f, cls, g) {   // g = Füllung nach dem nächsten Ausbau: der Zuwachs glimmt dahinter
     return '<span class="wb-r ' + (cls || '') + '"><small>' + name + '</small><i class="wb-b">' + (g > f ? '<u style="width:' + (g * 100).toFixed(1) + '%"></u>' : '') + '<b style="width:' + (f * 100).toFixed(1) + '%"></b></i></span>';
   }
-  /* Drei Balken einer Waffe; to = Schlüssel nach dem nächsten Ausbau. Danach ein leerer Platz für Eigenschaftssymbole
-     (SP.ui.traits(k) liefert ihr HTML, sobald es das gibt). */
+  /* Drei Balken einer Waffe; to = Schlüssel nach dem nächsten Ausbau. Danach die Symbole ihrer Eigenschaften (js/ui/traits.js). */
   H.bars = function (k, to) {
     const st = SP.shipStats(SP.save.ship), w = SP.buildWeapon(k, st), n = to ? SP.buildWeapon(to, st) : null;
-    return '<span class="wbars">' + ['wucht', 'tempo', 'hitze'].map(function (x) { return bar(NAMES[x], SCALE[x](w), x, n ? SCALE[x](n) : 0); }).join('') + '</span><span class="w-eig">' + (UI.traits ? UI.traits(k) : '') + '</span>';
+    return '<span class="wbars">' + ['wucht', 'tempo', 'hitze'].map(function (x) { return bar(NAMES[x], SCALE[x](w), x, n ? SCALE[x](n) : 0); }).join('') + '</span><span class="w-eig">' + UI.traits(k) + '</span>';
   };
   H.bar = bar;
 

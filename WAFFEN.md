@@ -34,7 +34,16 @@ Bis der Bauplan (Abschnitt 1) kommt, gilt `js/model/catalog.js`:
   Aufladen (Superwaffe der übrigen Zutaten).
 - Vierer (`SP.TRAITS.vierer`): zielsuchende bekommen ×1,4 Schaden; jede andere ist mindestens 10 % stärker als ihre stärkste Zutat aus drei
   Bausteinen, darüber hinaus gibt es keinen Zuschlag. Sie sind „Eigene Funde", nicht im Angebot des Händlers.
-- Je Salve fliegen höchstens `SP.SALVE.draw` Geschosse, nahe Explosionen derselben Waffe werden als eine gezeichnet.
+- Streulauf (BAU-0b, gebaut): 1 + 2 × Stufe nach 2.6.1. Aufladende Waffen laden dafür nicht langsamer. Fusionen ohne eigenen Fächer (Breitbandstrahl)
+  beginnen auf Stufe 1 mit einem Schuss; dort sinkt die Folge stärker, damit der einzelne Schuss nicht schwächer wird als auf Stufe 1.
+- Je Salve fliegen höchstens `SP.SALVE.draw` Geschosse oder Strahlen; ein Bündel (`b.n`) steht für mehrere Schüsse. Rundum-Salven behalten die Zahl
+  von Stufe 1. Nahe Explosionen derselben Waffe werden als eine gezeichnet.
+- Eigenschaften (BAU-0, gebaut): Daten `js/data/traits.js`, Auskunft `js/model/traits.js` (`SP.traitsOf`, `SP.traitDiff`, `SP.twins`), Anzeige
+  `js/ui/traits.js`. Gebaut sind 15 Eigenschaften, darunter „Lähmen“ und „Dauerstrahl“; die Schwellen stehen dort und gehen den Tabellen in 2.6 und BAU-0 vor.
+- Zwillinge: Unter den Rezepten der Liste liegen bei gleichem Träger (aufladend zählt als eigener) mindestens zwei Punkte Abstand, bei Vierern
+  mindestens einer; der Selbsttest prüft das. Regeln dahinter: Such + Scharfschütze teilt Strahl und Flamme in zwei; Super-Breitband sind drei
+  Strahlen; Super-Schnellfeuer mit Streulauf feuert zwei Ringe; der Energiestrahl endet auch aufgeladen am ersten Ziel. Einzelwerte: `SP.EIGENHEIT`.
+- Grenze: Eine Fusion kann heute noch eine Eigenschaft der Zutaten verlieren (Photonengeschoss: Explosion). Das behebt erst BAU-1.
 
 ---
 

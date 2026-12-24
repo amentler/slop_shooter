@@ -72,7 +72,8 @@
     const S = G.S;
     x = Math.max(20, Math.min(W - 20, x));
     S.dropT = rand(SP.DROP_EVERY[0], SP.DROP_EVERY[1]);
-    if (!plain && SP.rng() < SP.WEAPON_DROP.chance) { // Waffen-Drop
+    if (!plain && (!S.gotW || SP.rng() < SP.WEAPON_DROP.chance)) { // Waffen-Drop; der erste große Drop eines Flugs ist immer eine Waffe
+      S.gotW = true;
       S.pickups.push({ type: 'weapon', w: SP.rollWeaponDrop(S.test ? 1 : S.idx + 1), x: x, y: y, t: 0 });
       return;
     }
@@ -273,7 +274,7 @@
         r: (w.form === 'orb' ? 5 : flame ? 5 : 3) * w.size,
         pierce: flame ? 999 : w.pierce, hit: null, life: life, max: life,
         burn: w.burn, explode: flame ? 0 : w.explode, color: w.color, c2: w.c2, c3: w.c3, tg: w.tg, rb: w.rb, ph: rand(0, TAU), crit: w.crit,
-        age: 0, wave: w.wave ? (w.form === 'flame' ? 12 : 24) * w.wave * ((w.flip = !w.flip) ? 1 : -1) : 0, homing: w.homing ? 4.2 : 0,
+        age: 0, wave: w.wave ? (w.form === 'flame' ? 12 : 24) * w.wave * ((w.flip = !w.flip) ? 1 : -1) : 0, homing: w.homing ? 4.2 * (n > 3 ? 1 - 0.45 * Math.abs(2 * i / (n - 1) - 1) : 1) : 0,   // äußere Geschosse eines Schwarms drehen träger ein: er kommt aus der Breite
         frost: w.frost, chain: w.chain, hold: w.hold, tier: w.charge ? w.tier : 0, after: w.after, afterDmg: w.afterDmg
       });
     }

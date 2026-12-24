@@ -13,13 +13,13 @@
   /* Bündel des Streulaufs (b.n > 1): ein Geschoss, das für n Schüsse steht, zeigt sie nebeneinander, damit man sie zählen kann.
      Das erste zeichnet drawShot, die übrigen sind kurze Bolzen in einem Zug. */
   function drawBundle(c, b, t) {
-    const sp = Math.sqrt(b.vx * b.vx + b.vy * b.vy) || 1, ux = b.vx / sp, uy = b.vy / sp, x = b.x, y = b.y, n = b.n, gap = b.r * 2.4 + 2, L = b.r * 1.5 + 3, o0 = (1 - n) / 2 * gap, col = b.rb ? rainbow(t, b.ph) : b.color;
+    const sp = Math.sqrt(b.vx * b.vx + b.vy * b.vy) || 1, ux = b.vx / sp, uy = b.vy / sp, x = b.x, y = b.y, n = b.n, q = Math.min(b.r, 4), gap = Math.max(b.r * 1.6, q * 2.4) + 2, L = q * 1.4 + 2, o0 = (1 - n) / 2 * gap, col = b.rb ? rainbow(t, b.ph) : b.color;
     const mid = n % 2 ? 0 : o0;
     b.x = x - uy * mid; b.y = y + ux * mid; drawShot(c, b, t); b.x = x; b.y = y;
     c.beginPath();
     for (let i = 0; i < n; i++) { const o = o0 + i * gap; if (o === mid) continue; const px = x - uy * o - ux * Math.abs(o) * 0.35, py = y + ux * o - uy * Math.abs(o) * 0.35; c.moveTo(px + ux * L, py + uy * L); c.lineTo(px - ux * L, py - uy * L); }
-    c.globalAlpha = 0.9; c.strokeStyle = col; c.lineWidth = b.r * 1.5; c.stroke();
-    c.globalAlpha = 1; c.strokeStyle = b.c2 || '#ffffff'; c.lineWidth = b.r * 0.6; c.stroke();
+    c.globalAlpha = 0.9; c.strokeStyle = col; c.lineWidth = q * 1.3; c.stroke();
+    c.globalAlpha = 1; c.strokeStyle = b.c2 || '#ffffff'; c.lineWidth = q * 0.45; c.stroke();
   }
   function drawShot(c, b, t) {
     if (b.n > 1 && b.form !== 'flame' && !b.solo) { b.solo = true; drawBundle(c, b, t); b.solo = false; return; }

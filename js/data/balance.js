@@ -203,7 +203,8 @@
     wing:    { name: 'Wingman',            sym: 'W', color: '#ffb03d', w: 1 },
     reflekt: { name: 'Reflexionsschild',   sym: 'R', color: '#9dffea', w: 2, per: 8 }
   };
-  /* Waffen-Drops: chance = Anteil an allen Drops. lvl = Stufenverteilung je Mission (Zeile 1 = Mission 1): Gewichte für
+  /* Waffen-Drops: chance = Anteil an allen Drops; der erste Drop jedes Flugs ist immer eine Waffe – auch wer verliert, bringt
+     etwas zum Kombinieren mit. lvl = Stufenverteilung je Mission (Zeile 1 = Mission 1): Gewichte für
      Stufe 1, 2, 3, … Die Tabelle reicht bis Mission 10; spätere Missionen nutzen die letzte Zeile. Stufe 10 droppt nie –
      sie entsteht nur durch Verschmelzen. Rechnung dazu: BALANCE.md, Abschnitt „Waffenkurve". */
   SP.WEAPON_DROP = { chance: 0.15, lvl: [

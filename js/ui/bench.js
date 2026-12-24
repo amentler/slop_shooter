@@ -72,7 +72,7 @@
   /* Vergleich mit der stärkeren Zutat als Pfeile; die Zahlen stehen im Ergebnisblatt unter „Details" */
   function compare(a, b, out) {
     const st = SP.shipStats(SP.save.ship), w = function (k) { return SP.buildWeapon(k, st); }, x = w(a), y = w(b), z = w(out), best = x.dps > y.dps ? x : y;
-    return '<span class="arrs">' + H.arrow('Wucht', best.dps, z.dps, true) + H.arrow('Tempo', best.rate, z.rate, true) + H.arrow('Hitze', best.heat, z.heat, false) + '</span>';
+    return H.traitNews([a, b], out) + '<span class="arrs">' + H.arrow('Wucht', best.dps, z.dps, true) + H.arrow('Tempo', best.rate, z.rate, true) + H.arrow('Hitze', best.heat, z.heat, false) + '</span>';
   }
   /* Der Zustand der Werkbank als { out, msg, cls, acts } */
   function view() {
@@ -193,7 +193,7 @@
     const d = SP.MODULES[SP.parseKey(k).id];
     UI.sheet.at('pick|' + k);
     return '<div class="b-pick' + UI.sheet.cls() + '" style="--tint:' + esc(d.color) + '">' + (close ? '<button class="x" data-act="' + close + '" aria-label="Schließen">✕</button>' : '') + '<div class="w-top">' + H.peek(k) +
-      '<div class="grow"><h3>' + plain(d.name) + '</h3>' + H.bars(k) + '</div></div>' + extra + '<p class="dim d-only">' + d.desc + '<br>' + H.weaponLine(k) + '</p><div class="b-act">' + acts + '</div>' + UI.sheet.foot(false) + '</div>';
+      '<div class="grow"><h3>' + plain(d.name) + '</h3>' + H.bars(k) + '</div></div>' + extra + H.traitList(k) + '<p class="dim d-only">' + d.desc + '<br>' + H.weaponLine(k) + '</p><div class="b-act">' + acts + '</div>' + UI.sheet.foot(false) + '</div>';
   }
   /* Rezept gewählt: Stufe wählen und bauen lassen; was dafür aus dem Lager kommt und was gekauft wird, steht unter „Details". */
   function pickHtml() {

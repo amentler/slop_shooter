@@ -121,3 +121,13 @@
 @media (max-height: 560px) { .rg-rail { padding: 2px 10px; } .rg-ziel { grid-auto-flow: column; top: 6px; right: 54px; } }
 @media (prefers-reduced-motion: reduce) { .rg-g.charge.ready { animation: none; } }
 .dock .tile:has(.t-price)::before { bottom: 42%; } .dock .tile.sel { outline: 0 !important; border-color: transparent; }
+
+/* ----- Eigenschaften (js/ui/traits.js): Symbol mit Punkten ----- */
+.eig { position: relative; display: inline-grid; justify-items: center; width: 34px; padding: 3px 0 1px; font-style: normal; color: var(--c-text-hi); background: rgba(var(--c-line-rgb),.12); border-radius: 7px; }
+.eig svg { width: 19px; height: 19px; } .eig svg, .eig-l svg, .eig-n svg { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.eig small { font-size: 7px; line-height: 9px; letter-spacing: .5px; color: var(--tint, var(--c-main)); } .eig small.zahl { font-size: 11px; line-height: 10px; font-weight: 700; letter-spacing: 0; }
+.t-eig { position: absolute; left: 0; right: 0; top: 42%; display: flex; justify-content: center; gap: 1px; pointer-events: none; }
+.t-eig .eig { width: 19px; padding: 0; background: none; filter: drop-shadow(0 0 2px #000) drop-shadow(0 0 2px #000); } .t-eig .eig svg { width: 15px; height: 15px; } .t-eig .eig small { font-size: 5px; line-height: 6px; letter-spacing: 0; } .t-eig .eig small.zahl { font-size: 10px; line-height: 9px; }
+.eig-l { list-style: none; margin: 6px 0; padding: 0; font-size: 13px; } .eig-l li { display: flex; align-items: center; gap: 8px; padding: 2px 0; } .eig-l svg { flex: none; width: 18px; height: 18px; color: var(--tint); }
+.eig-ns { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 6px 0; } .b-msg .eig-ns { justify-content: center; margin: 0 0 4px; }
+.eig-n { display: inline-flex; align-items: center; gap: 5px; font-size: 14px; color: var(--c-ok); } .eig-n b { color: inherit; } .eig-n svg { width: 17px; height: 17px; }
