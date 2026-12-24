@@ -49,6 +49,8 @@
     UI.show('pruefstand'); A.psStart(); SP.save.volFx = 0; laufe(2); UI.show('kampagne'); const e1 = SP.save === echt && echt.volFx === 0 && JSON.parse(localStorage.getItem(KEY)).volFx === 0 && !G.S; echt.volFx = 2; SP.persist();
     SP.act.setWbSide('links'); UI.show('pruefstand'); UI.show('kampagne'); const e2 = echt.wbSide === 'links' && echt.wbWahl === 1; echt.wbSide = 'rechts'; echt.wbWahl = 0; SP.persist();
     const z = P.norm({ schiff: 'vanguard', waffen: ['streu:2:4:1:1'] }).waffen[0] === 'streu:2:4:1:1';
+    UI.show('pruefstand'); P.setze(P.schnell(P.norm({ schiff: 'phantom' }), 'mittel')); UI.render(); const x = SP.shipStats('phantom'), b = SP.energieBilanz(x, SP.shipLoadout(x)), em = q('.ps-strom .hz.energy');
+    ok('P Energieanzeige rechnet wie die Werkstatt', !!em === (b.leerNach !== Infinity) && q('.ps-strom').textContent.indexOf(UI.h.num(b.hoechst, 1)) >= 0); UI.show('kampagne');
     ok('P Selbst gewählte Knopfseite und gestellte Feuerrate überstehen den Prüfstand', e2 && z);
     ok('P Verlassen mitten im Flug beendet ihn; geänderte Einstellungen gelten weiter, sonst nichts', e1 && heil());
     UI.show('pruefstand'); const r1 = P.jetzt().schiff === 'phantom' && P.letzte().length === 1; for (let n = 0; n < 12; n++) { P.setze(P.norm({ schiff: 'vanguard', punkte: [n] })); P.merken(); }
