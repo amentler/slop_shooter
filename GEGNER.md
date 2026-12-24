@@ -429,6 +429,7 @@ Stand 23.12.2026. Vorgabe des Auftraggebers: Gegner und Endgegner sollen sich de
 | Erebos | schwarzer Kern in drei gegenläufigen Ringen, rot | langsam | Lücken richten sich aus, dann Sonnenlanze; Geschossarme, Wände, Nova; jede dritte Nova ist eine angekündigte Schockwelle | Ringbögen brechen weg | Sonnenlanze 6, Nova-Salve 6, Schockwelle 6 |
 
 - Bewegung: Bosse folgen ihrer Bahn mit `enter` und `glide` (`js/game/bosses.js`). Die Bahnzeit `e.w` beginnt am Ende des Einflugs. Nie `e.x` direkt aus einer Zeitformel setzen; der Selbsttest K (`js/tests/bossbahn.js`) meldet jeden Sprung von Rumpf und Bauteilen.
+- Strahlen: je Bossangriff ein Strahl aus dem Boss, an der angekündigten Stelle; mehrere nur als Fächer aus einer Mündung (Leviathan, Phase 3). Solange ein Strahl brennt, der nicht schwenkt, springt der Boss nicht. Selbsttest S (`js/tests/strahlen.js`), Mitschrift: Gegnerschau `m=strahl`.
 
 ### 8.3 Normale Gegner
 
@@ -448,11 +449,13 @@ Stand 23.12.2026. Vorgabe des Auftraggebers: Gegner und Endgegner sollen sich de
 
 ### 8.5 Wirkung von Treffern
 
-Das Feld `hit: { push, stun, root }` steht an Geschossen, Strahlen und Gegnern und wird mit dem Schaden weitergereicht (`sys.hurt(schaden, quelle)`). push = Stärke (1 = kräftig), stun und root in Sekunden. Was es bewirkt, legt `js/game/impact.js` fest: push 1 = 50 Einheiten Weg.
+Das Feld `hit: { push, stun, root }` steht an Geschossen, Strahlen und Gegnern und wird mit dem Schaden weitergereicht (`sys.hurt(schaden, quelle)`). push = Stärke (1 = kräftig), stun und root in Sekunden. Was es bewirkt, legt `js/game/impact.js` fest: push 1 = `SP.IMPACT.push` Einheiten Weg.
+
+Bossteile schleudern das Schiff (`bodyHit`): 43 bis 58 % der Feldbreite je nach Tempo und Masse des Teils, 0,38 bis 0,5 s ohne Steuerung, danach 0,9 s Berührungsschutz (Blinken), in dem Teile das Schiff nur beiseiteschieben. Normale Gegner stoßen nach ihrem Radius, jedes übrige Geschoss gibt einen kurzen Ruck ohne Steuerverlust. Bilder: Gegnerschau `m=wucht`; Selbsttest W (`js/tests/wucht.js`).
 
 | Angriff | Wirkung | Zeichen |
 |---|---|---|
-| Breitseite des Goliath, Kanonenschüsse, Rammen von Panzer, Kamikaze, Stachel, Goliath, Hydra | Stoß 0,7 bis 1,5 | weiße Doppelwinkel vor dem Geschoss |
+| Breitseite des Goliath, Kanonenschüsse, Rammen normaler Gegner | Stoß 0,5 bis 1,8 | weiße Doppelwinkel vor dem Geschoss |
 | Lichtbogen des Kopplers, Ionenlanze, Sonnenlanze des Erebos | Betäubung 0,35 bis 0,5 s | gelbe Blitzzacken |
 | Fäden der Arachne | Festhalten 0,6 s | hellblaue Kristalle auf der Warnlinie |
 

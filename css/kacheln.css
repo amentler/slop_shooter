@@ -1,4 +1,4 @@
-/* Vektorglut – Kacheln für Waffen, Geräte und Rezepte (Lager, Händler, Werkbank, Verkauf). Wird nach werkstatt.css geladen.
+/* Kacheln für Waffen, Geräte und Rezepte (Lager, Händler, Werkbank, Verkauf). Wird nach werkstatt.css geladen.
    Jede Kachel ist 80 px hoch (nur sehr lange Namen machen ihre Zeile höher), jedes Zeichen hat einen festen Platz, keines deckt ein anderes (geprüft in js/tests/kacheln.js):
 
         ┌──── Neu ─────┐   auf dem Rahmen      Rand links   Stufe · Art · F/K        (16 px)

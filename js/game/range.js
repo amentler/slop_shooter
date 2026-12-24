@@ -200,8 +200,10 @@
     for (const w of S.weapons) if (w.mz > t) FX.drawMuzzle(c, w, p.x + w.mx * KS, p.y + w.my * KS, t, mq);
     gfx.drawFronts(c, S, t);
     for (const b of S.pb) gfx.drawShot(c, b, t);
-    gfx.drawElements(c, S, t);   // Eis und Elektro an den Zielen
     FX.draw(c, 0, p.x, p.y);
+    gfx.clearTargets(c, t);
+    gfx.drawElements(c, S, t);   // Eis und Elektro an den Zielen
+    c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
     gfx.clearHull(c, t, O.grow * KS);   // das Schiff bleibt vor dem Abschusslicht
     gfx.leucht.ende(c); FX.drawRings(c);
     c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';

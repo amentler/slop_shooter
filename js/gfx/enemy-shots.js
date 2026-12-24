@@ -1,22 +1,25 @@
 /* Gegnergeschosse, angekündigte Strahlen, Lichtbögen, Fäden (S.ebeams) und die an Gegnern montierten Waffen.
-   Lesbarkeit vor Schmuck: jedes Gegnergeschoss hat einen dunklen Hof, eine kräftige Farbkante und einen weißen Kern. Die Form
+   Lesbarkeit vor Schmuck: jedes Gegnergeschoss hat einen dunklen Saum, eine kräftige Farbkante und einen weißen Kern. Die Form
    verrät die Art: Pfeil = gezielt · Tropfen = Fächer und Vorhang · Kristall = schwere Wand · Ring = Sonar · Kugel = übrige.
-   Geschosse aus Spielerwaffen sehen aus wie beim Spieler, tragen aber zusätzlich den feindlichen Rand.
+   Gefahrenton: Jedes Gegnerprojektil ist pink bis magenta (GEFAHR, je Form ein Ton; Abstand zu den glutorangen Feuergeschossen des Spielers), nie golden, gelb oder orange – das ist Beute
+   (beute.js). Geschosse aus Spielerwaffen behalten Form und Bewegung, bekommen aber den Gefahrenton und den feindlichen Rand;
+   nur Flammen, Strahlen und Blitze behalten ihre Farbe. Prüfung: js/tests/zeichen.js.
    Angriffe mit Wirkung (Feld hit) tragen ein Zeichen in eigener Farbe (EFFECT): stoßend · betäubend · festhaltend. */
 (function () {
   'use strict';
-  const SP = window.SP, gfx = SP.gfx, art = gfx.art, V = gfx.view, TAU = Math.PI * 2, FOE = '#ff2e5e', DARK = '#03040b';
-  const EFFECT = gfx.EFFECT = { push: '#ffffff', stun: '#fff04d', root: '#7fe9ff' };
+  const SP = window.SP, gfx = SP.gfx, art = gfx.art, V = gfx.view, TAU = Math.PI * 2, FOE = '#ff2e86', DARK = '#03040b';
+  const EFFECT = gfx.EFFECT = { push: '#ffffff', stun: '#c9a6ff', root: '#7fe9ff' };
   const effectOf = function (h) { return !h ? null : h.root ? 'root' : h.stun ? 'stun' : h.push ? 'push' : null; };
 
   /* ---------- Zwischenbilder der Geschosse (Farbe + Form), Spitze nach rechts, Grundradius 4,5 ---------- */
   const FORM = {
-    kugel: function (c) { c.arc(0, 0, 4.9, 0, TAU); },
+    kugel: function (c) { c.arc(0, 0, 4.9, -2.5, 2.5); c.lineTo(-9.5, 0); c.closePath(); },
     pfeil: function (c) { c.moveTo(10, 0); c.lineTo(-3, 5.2); c.lineTo(-7, 3); c.lineTo(-4.5, 0); c.lineTo(-7, -3); c.lineTo(-3, -5.2); c.closePath(); },
     tropfen: function (c) { c.moveTo(-10, 0); c.quadraticCurveTo(-3, 4.6, 1, 4.6); c.arc(1, 0, 4.6, Math.PI / 2, -Math.PI / 2, true); c.quadraticCurveTo(-3, -4.6, -10, 0); c.closePath(); },
     schwer: function (c) { c.moveTo(7.4, 0); c.lineTo(2, 5.8); c.lineTo(-7.4, 0); c.lineTo(-2, -5.8); c.closePath(); },
     ring: function (c) { c.arc(0, 0, 5.6, 0, TAU); }
   };
+  const GEFAHR = gfx.GEFAHR = { kugel: '#ff3d94', pfeil: '#ff2e86', tropfen: '#ff4aa6', schwer: '#ff3dd0', ring: '#ff5ae0' }, HELL = '#ffd6e4', TIEF = '#c4185a';
   const seen = {};
   function shotPart(look, col) {
     const key = 'es-' + look + col;
@@ -24,8 +27,8 @@
       seen[key] = 1;
       art.part(key, 17, 17, function (c) {
         const f = function () { c.beginPath(); FORM[look](c); };
-        f(); c.strokeStyle = DARK; c.globalAlpha = 0.75; c.lineWidth = 7; c.stroke();
-        const g = c.createRadialGradient(0, 0, 3, 0, 0, 16); g.addColorStop(0, col + '44'); g.addColorStop(1, col + '00'); c.globalAlpha = 1; c.fillStyle = g; c.fillRect(-17, -17, 34, 34);
+        const g = c.createRadialGradient(0, 0, 3, 0, 0, 16); g.addColorStop(0, col + '44'); g.addColorStop(1, col + '00'); c.fillStyle = g; c.fillRect(-17, -17, 34, 34);
+        f(); c.strokeStyle = DARK; c.globalAlpha = 0.93; c.lineWidth = 7.2; c.stroke(); c.globalAlpha = 1;   // dunkler Saum: 4,5 : 1 auf jeder Kulisse (js/tests/welten.js)
         f(); c.fillStyle = look === 'ring' ? DARK : art.mix('#1a0410', col, 0.55); c.fill(); c.strokeStyle = col; c.lineWidth = 2.1; c.stroke();
         c.fillStyle = '#ffffff'; c.beginPath(); c.arc(look === 'tropfen' ? 1 : 0, 0, look === 'ring' ? 1.7 : 2.3, 0, TAU); c.fill();
       });
@@ -40,18 +43,20 @@
     else for (let i = 0; i < 6; i++) { const w = i * TAU / 6 + t * 0.8, d = r + 7; c.moveTo(x + Math.cos(w) * r, y + Math.sin(w) * r); c.lineTo(x + Math.cos(w) * d, y + Math.sin(w) * d); c.moveTo(x + Math.cos(w - 0.28) * (d + 1), y + Math.sin(w - 0.28) * (d + 1)); c.lineTo(x + Math.cos(w) * (d - 3), y + Math.sin(w) * (d - 3)); c.lineTo(x + Math.cos(w + 0.28) * (d + 1), y + Math.sin(w + 0.28) * (d + 1)); }
     c.stroke(); c.globalAlpha = 1;
   }
+  gfx.shotPart = shotPart; Object.keys(GEFAHR).forEach(function (l) { shotPart(l, GEFAHR[l]); });   // sofort anmelden: gfx.vorrat zeichnet sie vor dem Flug
   gfx.drawEnemyShots = function (c, t) {
     const S = SP.game.S;
     const least = SP.SIZE.min.foeShot / V.cssScale / 11.9;   // Mindestgröße am Gerät (Kugel: 11,9 Einheiten Durchmesser bei Radius 4,5)
     c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
     for (const b of S.eb) {
       if (b.arm) continue;
-      const look = b.look || (b.color === '#ff3d6e' ? 'kugel' : 'pfeil'), k = Math.max(least, b.r / 4.5);
-      art.put(c, shotPart(look, b.color), b.x, b.y, look === 'schwer' ? t * 5 + b.x * 0.05 : look === 'ring' || look === 'kugel' ? 0 : Math.atan2(b.vy, b.vx), k, k, 0);
+      const look = b.look || (b.color === '#ff3d6e' ? 'kugel' : 'pfeil'), k = Math.max(least, b.r / 4.5) * (1 + 0.07 * Math.sin(t * 11 + b.x * 0.1));   // pulsiert
+      art.put(c, shotPart(look, GEFAHR[look]), b.x, b.y, look === 'schwer' ? t * 5 + b.x * 0.05 : look === 'ring' ? 0 : Math.atan2(b.vy, b.vx), k, k, 0);
     }
     /* Geschosse aus Spielerwaffen */
+    for (const b of S.eb) if (b.arm && b.form !== 'flame' && b.color !== FOE) { b.color = FOE; b.c2 = HELL; b.c3 = TIEF; b.rb = false; }
     c.fillStyle = DARK;
-    for (const b of S.eb) if (b.arm && b.form !== 'flame') { c.globalAlpha = 0.6; c.beginPath(); c.arc(b.x, b.y, b.r + 5, 0, TAU); c.fill(); }
+    for (const b of S.eb) if (b.arm && b.form !== 'flame') { c.globalAlpha = 0.9; c.beginPath(); c.arc(b.x, b.y, b.r + 6, 0, TAU); c.fill(); }
     c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
     for (const b of S.eb) if (b.arm) gfx.drawShot(c, b, t);
     c.globalCompositeOperation = 'source-over';
@@ -168,17 +173,17 @@
   };
   function tell(c, e, t) {
     const m = e.arm, z = armZ(e), x = e.x + m.mx, y = e.y + m.my;
-    const mx = x + Math.cos(m.a) * 17 * z, my = y + Math.sin(m.a) * 17 * z, k = m.k, r = (m.kind === 'charge' ? 7 : 4) + 9 * k, ef = effectOf(m.hit);   // Ankündigung: Mündung lädt auf, Funken strömen ein
-    art.glow(c, mx, my, r, m.w.color, 0.9); art.glow(c, mx, my, r * 0.45, '#ffffff', k);
+    const mx = x + Math.cos(m.a) * 17 * z, my = y + Math.sin(m.a) * 17 * z, k = m.k, r = (m.kind === 'charge' ? 7 : 4) + 9 * k, ef = effectOf(m.hit), col = m.kind === 'beam' || m.kind === 'flame' ? m.w.color : FOE;   // Ankündigung: Mündung lädt auf, Funken strömen ein
+    art.glow(c, mx, my, r, col, 0.9); art.glow(c, mx, my, r * 0.45, '#ffffff', k);
     if (ef) mark(c, ef, mx, my, 5 + 5 * k, m.a, t);
-    c.fillStyle = m.w.c2; for (let i = 0; i < 4; i++) { const f = (t * 2.2 + i / 4) % 1, a = i * TAU / 4 + t * 2, d = 20 * (1 - f); c.globalAlpha = f * k; c.beginPath(); c.arc(mx + Math.cos(a) * d, my + Math.sin(a) * d, 1.5, 0, TAU); c.fill(); }
+    c.fillStyle = col === FOE ? HELL : m.w.c2; for (let i = 0; i < 4; i++) { const f = (t * 2.2 + i / 4) % 1, a = i * TAU / 4 + t * 2, d = 20 * (1 - f); c.globalAlpha = f * k; c.beginPath(); c.arc(mx + Math.cos(a) * d, my + Math.sin(a) * d, 1.5, 0, TAU); c.fill(); }
     c.globalAlpha = 1;
     if (m.kind === 'aim' || m.kind === 'flame' || m.kind === 'charge') {   // Richtung ansagen: Linie bzw. Flammenkegel
-      const lock = k > SP.ARMS.lock; c.strokeStyle = lock ? '#ffffff' : m.w.color; c.globalAlpha = lock ? 0.85 : 0.45; c.lineWidth = lock ? 1.8 : 1.2; if (!lock) c.setLineDash([7, 7]);
+      const lock = k > SP.ARMS.lock; c.strokeStyle = lock ? '#ffffff' : col; c.globalAlpha = lock ? 0.85 : 0.45; c.lineWidth = lock ? 1.8 : 1.2; if (!lock) c.setLineDash([7, 7]);
       const s = m.kind === 'flame' ? 0.3 : 0, L = m.kind === 'flame' ? 150 : m.kind === 'aim' ? 900 : 130; c.beginPath();
       for (let q = -1; q <= 1; q += 2) { c.moveTo(mx, my); c.lineTo(mx + Math.cos(m.a + s * q) * L, my + Math.sin(m.a + s * q) * L); }
       c.stroke(); c.setLineDash([]); c.globalAlpha = 1;
     }
   }
-  gfx.drawEffectMark = mark;
+  gfx.drawEffectMark = mark; gfx.FOE = FOE;
 })();

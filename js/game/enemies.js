@@ -101,7 +101,7 @@
       const S = G.S;
       e.y += d.speed * dt; e.rot += 1.2 * dt;
       if (e.t < d.fuse) return;
-      e.dead = true; e.gone = true; FX.boom(e.x, e.y, '#ff7a2e', 1, e.r, { ringMax: 40 });
+      e.dead = true; e.gone = true; FX.boom(e.x, e.y, d.color, 1, e.r, { ringMax: 40 });
       if (!S.p.dead && e.y < V.H) for (let i = 0; i < d.blast.n; i++) eShot(e.x, e.y, i / d.blast.n * TAU + 0.39, d.blast.speed, shotOf(d.blast, '#ffb03d'));
     },
     /* Bollwerk: Schild zu = unverwundbar; öffnet zum Feuern und ist dann verwundbar */
@@ -281,12 +281,13 @@
       }
       e.accT -= real;
       if (e.acc > 0 && e.accT <= 0) sys.flushDmg(e);
-      if (!p.dead && p.skill !== 'phase') {
+      if (e.boss) sys.bodyHit(e, real);
+      else if (!p.dead && p.skill !== 'phase') {
         if (sys.near(e, p.x, p.y, 9 * K.ship)) {
           const d = e.def;
-          if (p.skill === 'schild') { if (!e.boss) sys.kill(e); }
-          else if (p.inv <= 0) { sys.hurt((e.boss ? SP.IMPACT.ramBoss : d.ram || SP.IMPACT.ram) * S.L.dmgMul, e); if (!e.boss) sys.kill(e); else p.inv = 0.7; }
-          else if (p.hitT > 0 && !e.boss) sys.kill(e);   // kurz nach einem Treffer: kein Schaden am Schiff, der Gegner zerschellt trotzdem
+          if (p.skill === 'schild') sys.kill(e);
+          else if (p.inv <= 0 && !(p.touchT > 0)) { sys.hurt((d.ram || SP.IMPACT.ram) * S.L.dmgMul, e); sys.kill(e); }
+          else if (p.hitT > 0) sys.kill(e);   // kurz nach einem Treffer: kein Schaden am Schiff, der Gegner zerschellt trotzdem
         }
       }
       /* Wingmen: ein Zusammenstoß zerstört den Wingman (für den Rest der Mission) und den Gegner */

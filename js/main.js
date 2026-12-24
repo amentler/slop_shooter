@@ -1,4 +1,4 @@
-/* Vektorglut – Start. */
+/* Start. */
 (function () {
   'use strict';
   const SP = window.SP;
@@ -735,7 +735,7 @@
     /* I: Trefferwirkungen (js/game/impact.js) */
     const im = function (idx) { const D = range(idx || 0), p = D.S.p; p.x = p.tx = 200; p.y = p.ty = 400; p.vx = p.vy = 0; return { D: D, p: p, go: function (sec) { for (let i = 0; i < sec * 60; i++) D.update(1 / 60); } }; };
     let q = im(); q.p.shield = q.D.S.maxShield; G.sys.hurt(5, { hit: { push: 1 } }, 1, 0); q.p.inv = 0; q.go(1);
-    const i1 = q.p.x > 215 && q.p.x <= 251 && Math.abs(q.p.y - 400) < 2 && Math.abs(q.p.tx - q.p.x) < 3, ix = q.p.x; q.go(1);
+    const i1 = q.p.x > 220 && q.p.x <= 265 && Math.abs(q.p.y - 400) < 2 && Math.abs(q.p.tx - q.p.x) < 3, ix = q.p.x; q.go(1);
     ok('I Stoß wirft das Schiff in Trefferrichtung aus der Bahn, ohne Zurückfedern', i1 && Math.abs(q.p.x - ix) < 2); G.stop();
     q = im(); q.p.x = q.p.tx = SP.gfx.view.W - 20; G.sys.hurt(5, { hit: { push: 1.6 } }, 1, 0); q.go(1);
     ok('I Stoß endet am Bildrand', q.p.x <= SP.gfx.view.W - 14 && q.p.x > SP.gfx.view.W - 40); G.stop();
@@ -746,10 +746,10 @@
     q = im(); q.D.S.weapons = [SP.loadout(['blase:1'], q.D.S.st)[0]]; G.sys.hurt(5, { hit: { root: 0.6 } }, 0, 1); q.p.tx = 300; q.go(0.5);
     const i4 = Math.abs(q.p.x - 200) < 1 && q.D.S.pb.length > 0 && q.p.rootT > 0; q.go(0.2);
     ok('I Festhalten: das Schiff steht, schießt aber weiter, danach endet es', i4 && !(q.p.rootT > 0)); G.stop();
-    q = im(); G.sys.hurt(5, { hit: { stun: 0.4 } }, 0, 1); q.go(1); q.p.inv = 0; G.sys.hurt(5, { hit: { stun: 0.4, push: 1.2 } }, 1, 0); const i5 = !(q.p.stunT > 0) && !q.p.kvx; q.go(SP.IMPACT.immune); q.p.inv = 0; G.sys.hurt(5, { hit: { stun: 9 } }, 1, 0);
+    q = im(); G.sys.hurt(5, { hit: { stun: 0.4 } }, 0, 1); q.go(1); q.p.inv = 0; G.sys.hurt(5, { hit: { stun: 0.4, push: 1.2 } }, 1, 0); const i5 = !(q.p.stunT > 0) && q.p.kvx * q.p.kt <= SP.IMPACT.jolt + 0.01; q.go(SP.IMPACT.immune); q.p.inv = 0; G.sys.hurt(5, { hit: { stun: 9 } }, 1, 0);
     ok('I nach einer Wirkung kurz unempfindlich, keine Ketten; Dauer begrenzt', i5 && q.p.stunT > 0 && q.p.stunT <= SP.IMPACT.stunMax); G.stop();
     ok('I kein Treffer ist aus voller Gesundheit tödlich', SP.IMPACT.cap < 1 && SP.LEVELS.every(function (l, i) { const x = im(i), full = x.p.hull + x.p.shield; G.sys.hurt(1e6, null, 0, 1); const r2 = !x.p.dead && x.p.hull + x.p.shield >= full * 0.5; G.stop(); return r2; }));
-    ok('I leichte Kugeln ohne Wirkung, schwere, Minen und Rammen mit', !SP.ENEMIES.jaeger.fire.hit && SP.ENEMIES.panzer.fire.hit.push > 0 && SP.ENEMIES.mine.blast.hit.stun > 0 && SP.ENEMIES.mine.hit.stun > 0 && SP.IMPACT.ramHit.push > 0 && SP.ENEMIES.panzer.fire.dmg > (SP.ENEMIES.jaeger.fire.dmg || 10));
+    ok('I leichte Kugeln ohne Wirkung, schwere, Minen und Rammen mit', !SP.ENEMIES.jaeger.fire.hit && SP.ENEMIES.panzer.fire.hit.push > 0 && SP.ENEMIES.mine.blast.hit.stun > 0 && SP.ENEMIES.mine.hit.stun > 0 && SP.IMPACT.ramHit.min > 0 && SP.ENEMIES.panzer.fire.dmg > (SP.ENEMIES.jaeger.fire.dmg || 10));
     Object.assign(va, keepA); s.credits = 0;
     }
     /* J: Waffen der Gegner, ihre Beute, Gestalt und Angriffe der Bosse */
