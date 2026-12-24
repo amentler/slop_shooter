@@ -17,9 +17,12 @@
 #   -bilder        auch Bilder von Selbsttest und Zeitraffern (mit -merken immer); sonst nur von den Ansichten. Alle Bilder entstehen
 #                  am Stück am Ende: jede Aufnahme hält den Bildschirm wach, die Prüfungen davor nicht (siehe shot.ps1)
 #   -out           Ausgabeordner für Bilder und Protokolle; Vorgabe tools\out (steht in .gitignore)
+#   -teile         verteilt dieselben Prüfungen auf so viele Prozesse gleichzeitig (z. B. 6), jeder mit eigenem Server, Ausgabeordner und
+#                  Browserprofil; nicht zusammen mit -merken, -vergleichen, -sollSchreiben, -file
+#   -nur           nur diese Prüfungen, durch Komma getrennt (z. B. "selbsttest,sim-m7")
 # Verglichen wird immer gegen tools\soll.txt (eingecheckt): Fingerabdruck und Titel der Zeitraffer-Läufe.
 # Nicht zwei Läufe gleichzeitig mit demselben -out (gemeinsames Browserprofil).
-param([int]$port = 8080, [string]$base = "", [switch]$file, [string]$merken = "", [string]$vergleichen = "", [switch]$sollSchreiben, [switch]$bilder, [string]$out = "")
+param([int]$port = 8080, [string]$base = "", [switch]$file, [string]$merken = "", [string]$vergleichen = "", [switch]$sollSchreiben, [switch]$bilder, [string]$out = "", [string]$nur = "", [int]$teile = 1)
 
 $root = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot "..")).TrimEnd('\')
 $shot = Join-Path $PSScriptRoot "shot.ps1"
@@ -61,6 +64,36 @@ $liste = @(
 if ($file) {
   $liste += , @("datei-selbsttest", "?selftest=1", "900,900", "selftest", $fileBase)
   $liste += , @("datei-werkstatt",  "?view=werkstatt&mods=laser,streu:2,welle_drohne&ups=3&credits=5000", "900,1400", "ansicht", $fileBase)
+}
+if ($nur) {
+  $namen = @($nur.Split(",") | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+  $fremd = @($namen | Where-Object { $n = $_; -not ($liste | Where-Object { $_[0] -eq $n }) })
+  if ($fremd.Count) { throw "Unbekannte Prüfung: $($fremd -join ', ')" }
+  if ($sollSchreiben) { throw "-sollSchreiben braucht alle Prüfungen, nicht -nur." }
+  $liste = @($liste | Where-Object { $namen -contains $_[0] })
+}
+if ($teile -gt 1) {
+  if ($merken -or $vergleichen -or $sollSchreiben -or $file) { throw "-teile geht nicht zusammen mit -merken, -vergleichen, -sollSchreiben oder -file (dort werden Prüfungen miteinander verglichen)." }
+  # Reihum verteilt; je Teil ein eigener Portbereich, damit kein Teil den Server eines anderen benutzt und mit ihm verliert.
+  $teile = [Math]::Min($teile, $liste.Count); $laeufe = @()
+  for ($i = 0; $i -lt $teile; $i++) {
+    $namen = @(for ($j = $i; $j -lt $liste.Count; $j += $teile) { $liste[$j][0] })
+    $o = Join-Path $out "teil$i"; New-Item -ItemType Directory -Force $o | Out-Null
+    $a = @("-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", "[Console]::OutputEncoding = [Text.Encoding]::UTF8; & '$PSCommandPath' -port $($port + 100 + 30 * $i) -out '$o' -nur '$($namen -join ',')' $(if ($base) { "-base '$base'" }) $(if ($bilder) { '-bilder' }); exit `$LASTEXITCODE")
+    $q = Start-Process powershell -ArgumentList $a -WindowStyle Hidden -PassThru -RedirectStandardOutput (Join-Path $o "lauf.txt") -RedirectStandardError (Join-Path $o "fehler.txt")
+    $null = $q.Handle   # sonst fehlt später der Rückgabewert
+    $laeufe += , @($q, $o, $namen)
+  }
+  $schlecht = 0; $anders = 0; $gelaufen = 0
+  foreach ($l in $laeufe) {
+    $l[0].WaitForExit()
+    $z = @([IO.File]::ReadAllLines((Join-Path $l[1] "lauf.txt"), $utf8) | Where-Object { $_ -match '^(OK|ABWEICHUNG|FEHLER) ' }); $z
+    $gelaufen += @($z | ForEach-Object { ($_ -split '\s+')[1] } | Select-Object -Unique).Count; $anders += @($z | Where-Object { $_ -match '^ABWEICHUNG' }).Count
+    if ($l[0].ExitCode -ne 0) { $schlecht++; "Teil mit $($l[2] -join ', ') endete mit Fehler. $([IO.File]::ReadAllText((Join-Path $l[1] 'fehler.txt')))" }
+  }
+  if ($schlecht -or $gelaufen -ne $liste.Count) { "GESAMT: FEHLER ($schlecht Teile fehlerhaft, $gelaufen von $($liste.Count) Prüfungen gelaufen)"; exit 1 }
+  if ($anders) { "GESAMT: OK mit $anders ABWEICHUNG(EN) von den Vergleichswerten ($gelaufen Prüfungen, $teile Teile)" } else { "GESAMT: OK ($gelaufen Prüfungen, $teile Teile)" }
+  exit 0
 }
 # Dieser Lauf wird ein zweites Mal gerechnet; der Titel muss derselbe sein (Zeitraffer wiederholbar).
 $doppelt = @("sim-m5", "sim-m8")
