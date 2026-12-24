@@ -41,7 +41,10 @@ $spielname = [regex]::Match([IO.File]::ReadAllText((Join-Path $root "js\data\met
 $aegis = "ship=aegis&mods=supernova,photonenfaecher,napalm,kugelhagel,breit"
 $strom = "eq=cooler:2,gen:2,shield:1,armor:1&eqlvl=2&wcool=1"   # ab Mission 5: ohne Generatoren liefe die Aegis dauernd leer
 $liste = @(
-  @("selbsttest",       "?selftest=1", "900,900", "selftest", ""),
+  @("selbsttest",         "?selftest=ohne:ansage,welten,blatt", "900,900", "selftest", ""),   # die drei langsamen Blöcke einzeln, damit kein Teil lange rechnet; zusammen dieselben Prüfungen wie ?selftest=1
+  @("selbsttest-ansage",  "?selftest=nur:ansage", "900,900", "selftest", ""),
+  @("selbsttest-welten",  "?selftest=nur:welten", "900,900", "selftest", ""),
+  @("selbsttest-blatt",   "?selftest=nur:blatt", "900,900", "selftest", ""),
   @("sim-m1",           "?test=0&sim=300&pilot=2&seed=1", "520,900", "win", ""),
   @("sim-m2",           "?test=1&ship=corsair&mods=welle_drohne,gewehr_laser_drohne,kanone_welle,streu_lader&co=rail&eq=boost:2,gen:2,cooler:1&wcool=2&sim=400&god=1&seed=1", "520,900", "win", ""),
   @("sim-m3",           "?test=2&$aegis&sim=400&god=1&seed=1", "520,900", "win", ""),
@@ -62,7 +65,7 @@ $liste = @(
   @("startseite",       "", "520,900", "ansicht", "")
 )
 if ($file) {
-  $liste += , @("datei-selbsttest", "?selftest=1", "900,900", "selftest", $fileBase)
+  foreach ($c in @($liste | Where-Object { $_[0] -like "selbsttest*" })) { $liste += , @(("datei-" + $c[0]), $c[1], $c[2], "selftest", $fileBase) }
   $liste += , @("datei-werkstatt",  "?view=werkstatt&mods=laser,streu:2,welle_drohne&ups=3&credits=5000", "900,1400", "ansicht", $fileBase)
 }
 if ($nur) {
@@ -184,8 +187,9 @@ try {
       "ansicht"  { if ($r.title -ne $spielname) { $warum += "Titel ist nicht der Spielname" } }
     }
     $sollName = $(if ($art -eq "selftest") { "fingerabdruck" } else { $name })
-    if ($name -eq "datei-selbsttest") {
-      if ($titel.Contains("selbsttest") -and $titel["selbsttest"] -ne $r.title) { $warum += "weicht vom Selbsttest über den Server ab" }
+    if ($name -like "datei-selbsttest*") {
+      $k = $name.Substring(6)
+      if ($titel.Contains($k) -and $titel[$k] -ne $r.title) { $warum += "weicht vom Selbsttest über den Server ab" }
     }
     if ($soll.ContainsKey($sollName) -and $soll[$sollName] -ne $wert) { $anders += "soll.txt: $($soll[$sollName])" }
     if ($alt.ContainsKey($name) -and $alt[$name] -ne $r.title) { $anders += "gemerkt ($vergleichen): $($alt[$name])" }

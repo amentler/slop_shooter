@@ -102,7 +102,7 @@
   /* Feldhöhen (Breite 400): quer und quadratisch 600, Handys 360 × 560, 360 × 640, 390 × 844 und 412 × 915 (Obergrenze 860); gerechnet ohne die Bedienleiste
      des Browsers, die ein Feld auch dazwischen legen kann */
   const HOCH = [600, 622, 711, 780, 860];
-  (SP.selftests = SP.selftests || []).push(function (t) {
+  (SP.selftests = SP.selftests || []).push(function ansage(t) {
     const A = SP.ANSAGE, an = SP.game.sys.ansage, g = { type: 'goliath', boss: true, phase: 1 }, k = { type: 'kronos', boss: true, phase: 1 }, ks = function (ph) { return { type: 'kronos', boss: true, phase: ph }; };
     const nah = function (a, b) { return Math.abs(a - b) < 1e-9; };
     t.ok('Z Ansagen: Signaturangriff 1,1 s dauert rund 0,7 s, bei Goliath 0,9 s, in jeder späteren Phase etwas weniger, nie unter der Grenze und nie länger als die Grundzeit',

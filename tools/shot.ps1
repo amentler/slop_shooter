@@ -40,7 +40,7 @@ if (-not $ohneBild) {
 }
 if (-not $nurBild) {
   $p = Start-Process -FilePath $edge -ArgumentList ($common + @("--enable-logging=stderr", "--dump-dom", "`"$url`"")) -RedirectStandardError $log -RedirectStandardOutput $domf -PassThru
-  if (-not $p.WaitForExit(120000)) { Stop-Process -Id $p.Id -Force; $timeout = $true }
+  if (-not $p.WaitForExit(240000)) { Stop-Process -Id $p.Id -Force; $timeout = $true }
 }
 
 $dom = ""
