@@ -197,9 +197,9 @@
   function bericht(D) {
     if (D.kaputt !== undefined) { zeile(); zeile('BESCHÄDIGT: Datenzeile nicht lesbar (' + D.kaputt + ')'); return; }
     const l = D.fluege[D.fluege.length - 1], K = D.kopf || {}, s = D.sz && SP.szenario.von(D.sz.id), E = D.einzel || {};
-    kopf((D.sz ? 'Szenario ' + D.sz.id + ' ' + D.sz.name + (D.sz.teil === 'boss' ? ' (nur Boss)' : '') : 'Kampagne Mission ' + mission(l.m)) + ', geflogen ' + (K.zeit || '–') + ', Stand ' + (K.stand || '–'));
+    kopf((D.sz ? 'Szenario ' + D.sz.id + ' ' + D.sz.name + (D.sz.teil === 'boss' ? ' (nur Boss)' : '') : 'Kampagne Mission ' + mission(l.m)) + ', geflogen ' + (K.zeit || '–') + (K.stand ? ', veröffentlicht ' + K.stand : ''));
     if (D.sz && (!s || FB.summe(s) !== D.sz.summe)) zeile('Das Szenario wurde seitdem ' + (s ? 'geändert' : 'entfernt') + ': Es gelten die Angaben im Bericht.');
-    if (K.daten && K.daten !== FB.daten()) zeile('Die Spielwerte wurden seitdem geändert (damals ' + K.daten + ', hier ' + FB.daten() + ').');
+    if ((K.daten && K.daten !== FB.daten()) || (K.alles && K.alles !== FB.alles())) zeile('Die Spielwerte wurden seitdem geändert (damals ' + K.daten + (K.alles ? '-' + K.alles : '') + ', hier ' + FB.daten() + '-' + FB.alles() + ').');
     zeile('Urteil: ' + (D.urteil ? FB.URTEILE.boss[D.urteil] : 'keins') + Object.keys(FB.FRAGEN).map(function (k) { return E[k] ? ' | ' + FB.FRAGEN[k] + ': ' + FB.URTEILE[k][E[k]] : ''; }).join('')); if (D.notiz) zeile('Notiz: ' + D.notiz);
     FB.zeilen(D).forEach(function (x) { zeile(x[0] + ': ' + x[1]); });
     vergleich(D);

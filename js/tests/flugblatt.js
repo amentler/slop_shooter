@@ -9,7 +9,7 @@
     let kopie = null; const clip = Object.getOwnPropertyDescriptor(navigator, 'clipboard'); Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: function (x) { kopie = x; return Promise.resolve(); } } });
     let a = 7; SP.rng = function () { a = (a * 1103515245 + 12345) % 2147483648; return a / 2147483648; };
 
-    SP.saveReadonly = false; SP.resetSave(); SP.save.dev = true; SP.save.credits = 4321; B.loeschen(); SP.persist(); const stand = SP.exportSave(), disk = localStorage.getItem(KEY);
+    SP.saveReadonly = false; SP.resetSave(); SP.save.dev = true; SP.save.credits = 4321; B.loeschen(); SP.persist(); const sd = B.stand, stand = SP.exportSave(), disk = localStorage.getItem(KEY);
     UI.show('szenarien'); UI.actions.szStart('m2-stark|mission');
     let S = G.S; const saat = S.saat, credits = function () { return S.credits; }; S.p.inv = 1e9; laufe(30);
     S.p.inv = 0; S.p.shield = S.p.shield || 1; const h0 = S.p.hull + S.p.shield; G.sys.hurt(10, { wer: 'Prüfer', vx: 1 }, 0, 1); const weg = h0 - S.p.hull - S.p.shield, tot = S.p.dead; S.p.inv = 1e9;
@@ -27,7 +27,7 @@
     const f = q('#sz-notiz'); f.value = 'Boss „hat“ mich\nkaum verletzt'; f.dispatchEvent(new Event('input')); tap('#overlay [data-act="szKopie"]'); const D = F.lesen(kopie)[0], x = Z.eintrag();
     ok('F Einzelurteile sind freiwillig und zurücknehmbar, Notiz und Urteile stehen im Bericht', x.urteil === 'leicht' && JSON.stringify(x.einzel) === '{"boss":"leicht","geld":"wenig"}' && D.urteil === 'leicht' && D.einzel.geld === 'wenig' && kopie.indexOf('Notiz: Boss „hat“ mich kaum verletzt') > 0 && kopie.indexOf('gesamt zu leicht · Boss zu leicht · Geld zu wenig') > 0);
     const b = D.kopf.bau, s = Z.von('m2-stark'), W = D.fluege[0].welt;
-    ok('F der Bericht steht für sich: Szenario, Welt, Ausrüstung, Preise, Gerät, Startwert', D.v === 1 && D.sz.id === 'm2-stark' && D.sz.summe === F.summe(s) && D.sz.ziel.boss[0] === s.ziel.boss[0] && /^\d{4}-\d\d-\d\d \d\d:\d\d$/.test(D.kopf.zeit) && D.kopf.daten.length === 8 &&
+    ok('F der Bericht steht für sich: Szenario, Welt, Ausrüstung, Preise, Gerät, Startwert', D.v === 1 && D.sz.id === 'm2-stark' && D.sz.summe === F.summe(s) && D.sz.ziel.boss[0] === s.ziel.boss[0] && /^\d{4}-\d\d-\d\d \d\d:\d\d$/.test(D.kopf.zeit) && D.kopf.daten.length === 8 && /^[0-9a-f]{8}$/.test(D.kopf.alles) && kopie.indexOf('Spielwerte ' + F.daten() + '-' + F.alles()) > 0 &&
       b.schiff === 'phantom' && b.waffen.length === 3 && b.waffen.every(function (y) { return y[8] > 0 && y[10] >= 0; }) && b.preis.summe === Z.wert(s).summe && b.preis.summe === b.preis.schiff + b.preis.waffen + b.preis.geraete + b.preis.attr && b.werte.huelle > 0 && b.werte.dps > 0 &&
       W.mission === SP.LEVELS[1].name && W.hpMul === 1.4 && W.dmgMul === 4.38 && W.waechter[1] === 900 && W.jeEtappe.length === 2 && W.deckel === SP.IMPACT.cap && D.kopf.geraet.bild.length === 2 && D.fluege[0].saat === saat && saat > 0);
     ok('F der Text ist kurz genug und enthält nichts Persönliches (' + kopie.length + ' Zeichen)', kopie.length < 6000 && kopie.indexOf('@') < 0 && kopie.indexOf(KEY) < 0 && kopie.indexOf('4321') < 0 && !/https?:|Mozilla/.test(kopie));
@@ -39,6 +39,13 @@
     UI.show('szenarien'); tap('[data-act="szAlle"]'); const alle = kopie; UI.actions.szOffen('m2-stark'); kopie = null; tap('[data-act="szKopieVon"]');
     ok('F Liste: alle Berichte und der letzte eines Szenarios lassen sich kopieren', F.lesen(alle).length === 1 && !F.lesen(alle)[0].fluege[0].mess.verlauf && !!kopie && F.lesen(kopie)[0].sz.id === 'm2-stark' && F.lesen('{nix\nDATEN {kaputt}\nDATEN 3').length === 0);
     UI.show('menu'); ok('F der eigene Spielstand bleibt dabei unverändert', SP.exportSave() === stand && localStorage.getItem(KEY) === disk);
+
+    /* Schleichflug: Kolosse erscheinen, erwachen und sterben je Art; Gäste des Schlussbilds zählen nicht, Entkommene sind kein verpasstes Geld */
+    B.stand = ''; SP.resetSave(); SP.save.dev = true; G.sys.berichtZwang = true; G.schleich(Object.assign({}, SP.SCHLEICH, { herde: [] })); S = G.S; S.p.inv = 1e9; S.weapons.forEach(function (w) { w.on = false; });
+    const rein = function (art, x) { return G.sys.kolossRein(art, x, 200, 0, 0); }, k1a = rein('schlaefer', 100), k2a = rein('schlaefer', 300), k3a = rein('zieher', 200); laufe(0.2); k1a.wach = k3a.wach = true; laufe(0.2); G.sys.kill(k1a); k2a.y = 5000; laufe(0.2);
+    rein('schleier', 100).gast = true; S.over = 'win'; S.overT = 0.05; laufe(1); const kf = S.letzter, kw = F.werte({ fluege: [kf] }), kt = F.text(F.ausFlug(kf)), n1 = k1a.def.name, n3 = k3a.def.name; G.stop(); G.sys.berichtZwang = false; B.stand = sd;
+    ok('F Kolosse: erschienen, geweckt und getötet je Art statt „0 von 0“, ohne Entkommene im verpassten Geld', JSON.stringify(kf.mess.ko[n1]) === '[2,1,1]' && JSON.stringify(kf.mess.ko[n3]) === '[1,1,0]' && kw.riesen === 3 && kw.geweckt === 2 && kw.getoetet === 1 && kw.rausGeld === 0 && kw.raus === 1 && kt.indexOf('Kolosse: 2 von 3 geweckt, 1 getötet') > 0 && kt.indexOf('Gegner: ') < 0 && kf.mess.geld.praemie === SP.SCHLEICH.reward);
+    ok('F ohne Datum vom Server nennt der Bericht den Stand als Prüfsumme', kt.indexOf('Stand nur als Prüfsumme, Spielwerte ' + F.daten() + '-' + F.alles()) > 0 && F.lesen(kt)[0].kopf.alles === F.alles());
 
     /* Deckel: 60 volle Einträge */
     const viel = []; for (let i = 0; i < 60; i++) viel.push(Object.assign(JSON.parse(JSON.stringify(e2)), { sz: SP.SZENARIEN[i % 30].id })); Z.roh(JSON.stringify(viel)); UI.show('szenarien'); UI.actions.szStart('m1-knapp|boss'); laufe(6); G.stop();
