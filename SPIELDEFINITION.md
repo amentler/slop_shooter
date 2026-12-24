@@ -756,7 +756,7 @@ Gebaut [V]:
 | Thema | Regel |
 |---|---|
 | Startkapital | 3 000 |
-| Einnahmen je Sieg, ohne Erstbonus | rund 17 000 / 34 000 / 52 000 / 96 000 / 138 000 / 210 000 / 305 000 / 520 000 / 750 000 / 1 100 000 in Mission 1 bis 10, samt Prämie (`BALANCE.md` 17.7) |
+| Einnahmen je Sieg, ohne Erstbonus | rund 17 000 / 34 000 / 52 000 / 95 000 / 138 000 / 202 000 / 317 000 / 560 000 / 765 000 / 1 160 000 in Mission 1 bis 10, samt Prämie (`BALANCE.md` 17.7) |
 | Münzen | sechs Aussehen nach Wert, von der kleinen Münze bis zum Sternkern; zählen erst beim Einsammeln, nach einem Sieg automatisch |
 | Prämie und Erstbonus | nur bei einem Sieg; der Erstbonus einmal je Mission |
 | Ausgaben | Schiffe, Zusatzgeräte und Aufwertung, Waffenkühler, Attributstufen, Basiswaffen |
