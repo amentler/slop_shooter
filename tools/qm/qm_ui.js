@@ -107,7 +107,7 @@
       const must = function (name, ok, info) { const e = err(); if (!ok || e) bad++; log((ok && !e ? 'OK      ' : 'FEHLER  ') + name + (info === undefined ? '' : ' => ' + JSON.stringify(info)) + e); };
       const run = function () { return JSON.stringify(s.run); }, till = async function (f) { for (let i = 0; i < 300 && G.S && !G.S.ended && !f(); i++) G.dev().update(1 / 60); for (let i = 0; i < 400 && !f(); i++) await sleep(25); return f(); }   /* der Zeitraffer ersetzt die wenigen Bilder des Prüfbrowsers */;
       s.unlocked = 2; s.credits = 20000; s.inv = { 'blase:1': 2, 'streu:1': 1 }; s.slots = s.slots.map(function (x, i) { return i ? null : 'blase:1'; }); SP.fixSlots(); SP.commit();
-      SP.ui.show('kampagne'); const c1 = click(go); await sleep(100); let S = G.S;
+      SP.ui.show('kampagne'); const c1 = click(go); let S = G.S; S.p.inv = 1e9; await sleep(100);   /* die Zeitraffer-Uhr des Browsers kann hier Sekunden springen: das Schiff ist geschützt */
       must('Kampagne startet Mission 2 bei Etappe 1 von 2', !!S && S.stage === 0 && S.stages === 2, c1);
       S.queue.length = 0; S.qi = 0; S.terQ = []; S.terI = 0; S.enemies.length = 0; S.t = 99; G.sys.stageCheck(true); const w = S.guard;
       must('Wächter erscheint, größer als ein gewöhnlicher Gegner', !!w && w.r > SP.ENEMIES[L.stages[0].guard.type].r * SP.SIZE.foe * 1.3, w && [w.def.name, Math.round(w.r)]);
@@ -122,9 +122,9 @@
       SP.ui.wsTab('haendler'); must('Reiter Händler: geschlossen, Werkbank bleibt', !!q('.st-closed') && !q('[data-act="pickBase"]'));
       click('#scr-panel [data-act="back"]'); must('Zurück aus der Werkstatt führt zur Station', view() === 'station', view());
       SP.ui.show('menu'); const m = click('#menu-run'); must('Hauptmenü: Weiterspielen führt zur Station', m === 'ok' && view() === 'station', m);
-      click(go); await sleep(100); S = G.S; must('Etappe 2 startet', !!S && S.stage === 1, S && S.stage);
+      click(go); S = G.S; if (S) S.p.inv = 1e9; await sleep(100); must('Etappe 2 startet', !!S && S.stage === 1, S && S.stage);
       SP.ui.actions.pause(); const p = click('#overlay [data-act="quit"]'); must('Pause: zur Zwischenstation, Wegpunkt bleibt', view() === 'station' && run() === r0, p);
-      click(go); await sleep(100); S = G.S; S.p.inv = 0; S.p.shield = 0; S.p.hull = 1; G.sys.hurt(9999, null, 0, 0); await till(function () { return !!q('#overlay [data-act="retry"]'); });
+      click(go); S = G.S; if (S) S.p.inv = 1e9; await sleep(100); S.p.inv = 0; S.p.shield = 0; S.p.hull = 1; G.sys.hurt(9999, null, 0, 0); await till(function () { return !!q('#overlay [data-act="retry"]'); });
       must('Niederlage in Etappe 2: Wegpunkt bleibt, Händler offen', SP.runStage(1) === 1 && SP.shopOpen() && /Etappe 2/.test((q('#overlay [data-act="retry"]') || {}).textContent), run());
       SP.ui.actions.quit(); SP.ui.show('kampagne'); const a = q('#scr-panel [data-act="runQuit"]'); click(a); const erst = SP.runStage(1); click(q('#scr-panel [data-act="runQuit"]'));
       must('Von vorn: erst beim zweiten Tippen, danach wieder Etappe 1', erst === 1 && SP.runStage(1) === 0, run());
