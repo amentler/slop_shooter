@@ -124,7 +124,7 @@
       if (w.burn) { e.burn = Math.max(e.burn, w.burn); e.burnT = 3; }
       if (w.blend && !e.boss) e.blind = S.t + w.blend;
       if (w.frost || (w.hold && !f.ring)) sys.strike({ frost: f.ring ? w.frost * 0.5 : w.frost, hold: f.ring ? 0 : w.hold, w: w }, e, d);
-      stoss(e, l < 6 ? 0 : ux, l < 6 ? -1 : uy, w.stoss, d);
+      if (f.echo === undefined) stoss(e, l < 6 ? 0 : ux, l < 6 ? -1 : uy, w.stoss, d);   // ein Echo (gummi.js) triebe die Gegner aufs Schiff zu
     }
     if (w.explode && !f.ring && f.hit.length <= 4) {   // geerbte Explosion: die ersten Getroffenen reißen ihre Nachbarn mit
       FX.blast(e.x, e.y, w.explode, f);
@@ -140,6 +140,7 @@
       if (e.kick && !e.dead) gleiten(e, dt);
     }
     if (!S.fronts.length) return;
+    let neu = null;
     for (const f of S.fronts) {
       if (!f.on) { f.wait -= dt; if (f.wait > 0) continue; if (S.p.dead) { f.dead = true; continue; } burst(f); }
       const w = f.w, end = f.r >= f.R, r0 = f.r;
@@ -161,10 +162,12 @@
       if (f.r >= f.R && !f.sprung) {   // Elektro: vom äußersten Getroffenen springt der Funke weiter
         f.sprung = true;
         if (w.chain && !f.ring && f.last) sys.jump(f.last, f.dmg, w.chain, f.color, f.hit);
+        if (w.prall) { const q = sys.frontEcho(f); if (q) { lim(q); (neu || (neu = [])).push(q); } }   // Gummigeschoss: die Front kehrt um
       }
       if (f.out > (w.burn && !f.ring ? Q.glut : FADE)) f.dead = true;
     }
     S.fronts = S.fronts.filter(sys.alive);
+    if (neu) S.fronts = S.fronts.concat(neu).slice(0, Q.max);
   }
   /* Schockwelle (Superwaffe): ihre Front löscht kleine Gegnergeschosse aus */
   function loeschen(f, a, r0) {

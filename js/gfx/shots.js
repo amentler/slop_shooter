@@ -82,6 +82,22 @@
     malZunge(c, Z[1], b, 0.55 * a * (1 - heiss), w, L, m, rot, cs, sn);
     c.globalAlpha = 1;
   }
+  /* Gummigeschoss: runder Ball mit zwei Nähten, die im Flug rollen; beim Abprall (b.platt) kurz eingedrückt. körper = false: nur die Nähte auf
+     eine schon gezeichnete Kugel */
+  function drawBall(c, b, t, r, col, c2, a, koerper) {
+    const x = b.x, y = b.y, q = b.platt > t ? (b.platt - t) * 10 : 0, lang = r * (1 - 0.38 * q), quer = r * (1 + 0.38 * q), roll = (b.ph || 0) + t * 9;
+    if (koerper) {
+      c.globalAlpha = 0.85; c.fillStyle = col; c.beginPath(); c.ellipse(x, y, lang, quer, a, 0, TAU); c.fill();
+      c.globalAlpha = 0.9; c.fillStyle = c2; c.beginPath(); c.arc(x - r * 0.3, y - r * 0.35, r * 0.24, 0, TAU); c.fill();
+    }
+    c.globalAlpha = 0.95; c.strokeStyle = c2; c.lineWidth = Math.max(1, r * 0.22); c.beginPath(); c.ellipse(x, y, lang, quer, a, 0, TAU); c.stroke();
+    c.beginPath();
+    for (let s = -1; s < 2; s += 2) for (let i = 0; i <= 4; i++) {   // Naht: Bogen, der sich zur Mitte wölbt
+      const u = (i / 4 - 0.5) * 1.5, v = s * (0.36 + 0.42 * u * u), px = x + (Math.cos(roll) * u - Math.sin(roll) * v) * r, py = y + (Math.sin(roll) * u + Math.cos(roll) * v) * r;
+      if (i) c.lineTo(px, py); else c.moveTo(px, py);
+    }
+    c.lineWidth = Math.max(0.9, r * 0.16); c.stroke();
+  }
   function drawShot(c, b, t) {
     if (b.n > 1 && b.form !== 'flame' && !b.solo) { b.solo = true; drawBundle(c, b, t); b.solo = false; return; }
     const g = b.tg || NOTAG, col = b.rb ? rainbow(t, b.ph) : b.color, c2 = b.c2 || '#ffffff', c3 = b.c3 || '#ff3d2e', ph = b.ph || 0, z = b.z || 1;
@@ -145,6 +161,7 @@
         for (let i = 0; i < 6; i++) { const a = -t * 5 + ph + i * TAU / 6; c.moveTo(x + Math.cos(a) * r * 1.15, y + Math.sin(a) * r * 1.15); c.lineTo(x + Math.cos(a) * r * 1.9, y + Math.sin(a) * r * 1.9); }
         c.stroke();
       }
+      if (g.gummi) drawBall(c, b, t, pr * 1.12, col, c2, Math.atan2(uy, ux), false);
       return;
     }
     /* Projektile */
@@ -157,7 +174,11 @@
       c.globalAlpha = 0.9; c.fillStyle = c2;
       c.beginPath(); c.arc(x + Math.cos(a) * R, y + Math.sin(a) * R, r * 0.4, 0, TAU); c.arc(x - Math.cos(a) * R, y - Math.sin(a) * R, r * 0.4, 0, TAU); c.fill();
     }
-    if (g.drohne && b.form !== 'orb' && !g.gewehr && !g.streu && !g.kanone) {   // kleine Dreiecksdrohne
+    if (g.gummi) {              // Gummiball; mit Gewehr ein Lichtstrich dahinter, mit Schnellfeuer ein kleiner Nachläufer
+      if (g.gewehr) { const L = Math.min(30, sp * 0.03) * z; c.globalAlpha = 0.6; c.strokeStyle = col; c.lineWidth = r * 0.8; c.beginPath(); c.moveTo(x, y); c.lineTo(x - ux * L, y - uy * L); c.stroke(); }
+      if (g.kanone) { c.globalAlpha = 0.5; c.fillStyle = col; c.beginPath(); c.arc(x - ux * r * 2.3, y - uy * r * 2.3, r * 0.6, 0, TAU); c.fill(); }
+      drawBall(c, b, t, r * 1.3, col, c2, Math.atan2(uy, ux), true);
+    } else if (g.drohne && b.form !== 'orb' && !g.gewehr && !g.streu && !g.kanone) {   // kleine Dreiecksdrohne
       const a = r * 2.1, w = r * 1.5;
       c.globalAlpha = 0.95; c.strokeStyle = col; c.lineWidth = 1.8; c.beginPath();
       c.moveTo(x + ux * a, y + uy * a); c.lineTo(x - ux * a - uy * w, y - uy * a + ux * w); c.lineTo(x - ux * a * 0.4, y - uy * a * 0.4); c.lineTo(x - ux * a + uy * w, y - uy * a - ux * w); c.closePath(); c.stroke();
@@ -306,6 +327,7 @@
         c.beginPath(); c.moveTo(x + ux * 6, y + uy * 6); c.lineTo(x - ux * 4 - uy * 2.6, y - uy * 4 + ux * 2.6); c.lineTo(x - ux * 4 + uy * 2.6, y - uy * 4 - ux * 2.6); c.fill(); c.lineCap = 'round';
       } else if (w.form === 'beam') {
         const bm = Object.assign({}, base, { x: ox, y: oy, a: a, len: 46, half: Math.min(6, 2.2 * w.width) });
+        if (w.prall) { bm.len = n > 1 ? 30 : 38; drawBeam(c, Object.assign({}, bm, { x: ox + ux * bm.len, y: oy + uy * bm.len, a: a + 1.95, len: 21, half: bm.half * 0.75 }), 0.31); }   // knickt ab
         drawBeam(c, bm, 0.31);
       } else if (w.form === 'flame') {
         for (let d = 6; d <= 44; d += 6.5) {
@@ -319,7 +341,11 @@
         shot(far);
       }
     }
-    if (w.ring) gfx.drawFront(c, Object.assign({}, base, { x: 45, y: 19, a: 0, arc: Math.PI * 2, r: 16, R: 26, ring: true, color: SP.MODULES.stoss.color, z: 0.9, symbol: 0, out: 0 }), 0.3, 0, 0.9);   // Ringwelle um den Einschlag
+    if (w.prall && w.form !== 'beam') {   // Abprallen: geknickte Bahn an einer Wand, in der freien Ecke
+      c.globalAlpha = 0.8; c.strokeStyle = SP.MODULES.gummi.color; c.lineWidth = 2.4; c.beginPath(); c.moveTo(4, 8); c.lineTo(15, 19); c.lineTo(26, 8); c.stroke();
+      c.globalAlpha = 0.55; c.lineWidth = 1.8; c.beginPath(); c.moveTo(7, 23); c.lineTo(23, 23); c.stroke();
+    }
+    if (w.ring) gfx.drawFront(c,Object.assign({}, base, { x: 45, y: 19, a: 0, arc: Math.PI * 2, r: 16, R: 26, ring: true, color: SP.MODULES.stoss.color, z: 0.9, symbol: 0, out: 0 }), 0.3, 0, 0.9);   // Ringwelle um den Einschlag
     c.restore(); c.globalAlpha = 1;
   };
 
