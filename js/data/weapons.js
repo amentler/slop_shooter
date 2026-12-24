@@ -368,8 +368,8 @@
      schon getroffen hat (sonst pendelte er zwischen Boss und Rand); weite = so weit weg darf das nächste Ziel liegen, eng = so weit nach hinten darf
      der Schuss dafür abknicken (Kosinus zur Flächennormalen); stufen = alle so viele Waffenstufen ein Abpraller mehr, max = höchstens so viele je
      Geschossart; flamme = Sekunden, die eine Flamme je Abprall länger brennt; viele = ab so vielen Geschossen im Bild prallt ein neues nur noch
-     einmal ab; zeigen = so viele Abpraller je Zehntelsekunde bekommen einen Ring */
-  SP.GUMMI = { schaden: 0.75, wieder: 0.3, weite: 260, eng: -0.35, stufen: 3, max: { bullet: 6, orb: 6, flame: 3, beam: 3, front: 2 }, flamme: 0.12, viele: 130, zeigen: 3 };
+     einmal ab; zeigen = so viele Abpraller je Zehntelsekunde bekommen einen Ring; kette = höchstens so weit springt ein Blitz nach dem Abprall */
+  SP.GUMMI = { schaden: 0.75, wieder: 0.3, weite: 260, eng: -0.35, stufen: 3, max: { bullet: 5, orb: 5, flame: 3, beam: 3, front: 2 }, flamme: 0.12, viele: 130, zeigen: 3, kette: 1 };
   SP.HOMING_DMG = 0.55;   // Schadensfaktor zielsuchender Geschosse
   SP.SCHWENK = 0.13;      // Sekunden, in denen ein Dauerstrahl, der sich selbst ausrichtet, zum nächsten Ziel schwenkt
   SP.AIMING_DMG = 0.7;    // Schadensfaktor von Strahlen und Flammen, die sich selbst ausrichten
@@ -448,7 +448,7 @@
     /* Gummigeschoss auf jeder anderen Waffe (wo kein Handeintrag steht): Sie behält ihr Profil und prallt ab. prall = Abpraller auf Stufe 1, dmg =
        Schadensfaktor, plus und such = Zuschlag der Vierer (wie vierer), je Geschossart Vorsatz und Halbsatz. schock = Mindestwerte jeder Fusion, in der
        Gummi und Elektro stecken: Sie lähmt, springt über und prallt ab. */
-    gummi: { prall: 2, front: 1, dmg: 0.92, such: 1.25, schock: { chain: 1, hold: 0.25 }, farbe: { kanone_streu_flamme_gummi: '#ff8a4a' },   // farbe: sonst gliche sie einer Zutat
+    gummi: { prall: 2, front: 1, dmg: 0.88, such: 1.25, schock: { chain: 1, hold: 0.25 }, farbe: { kanone_streu_flamme_gummi: '#ff8a4a' },   // farbe: sonst gliche sie einer Zutat
       art: { schuss: ['Prall-', 'prallt von Gegnern, Wänden und Bildrand ab'], beam: ['Knick-', 'knickt am letzten Ziel und am Rand ab und läuft zum nächsten Gegner weiter'],
         flame: ['Prall-', 'die Flammen schlagen von Gegnern und Wänden zurück'], front: ['Echo-', 'kehrt am Ende ihres Wegs um und trifft noch einmal'] } },
     /* Eis oder Elektro auf einer fertigen Waffe (wo kein Handeintrag und kein Formgeber greift). frost = Kälte je Sekunde bei der Schussfolge

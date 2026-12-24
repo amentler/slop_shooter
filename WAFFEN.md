@@ -54,9 +54,9 @@ Bis der Bauplan (Abschnitt 1) kommt, gilt `js/model/catalog.js`:
 - **Gummigeschoss** (`gummi`, Formgeber, Werte `SP.GUMMI` und `SP.TRAITS.gummi`, Programm `js/game/gummi.js`): Geschosse prallen vom seitlichen und oberen Bildrand, vom
   Gelände und von Gegnern ab, nach unten hinaus sind sie weg. Erst Durchschlag, dann Abprall. Vom Gegner geht es zum nächsten in 260 Einheiten, sonst gespiegelt weiter.
   Je Abprall bleiben 75 % Schaden, derselbe Gegner bekommt vom selben Schuss nur noch 30 % davon (sonst pendelte er zwischen Boss und Rand). Allein 2 Abpraller, alle drei
-  Waffenstufen einer mehr, Deckel 6 (Strahl und Flamme 3, Stoßwelle 2); ab 130 eigenen Geschossen im Bild prallt ein neues nur noch einmal ab. Strahlen und Railgun
+  Waffenstufen einer mehr, Deckel 5 (Strahl und Flamme 3, Stoßwelle 2); ab 130 eigenen Geschossen im Bild prallt ein neues nur noch einmal ab. Strahlen und Railgun
   knicken ab und treffen jeden Gegner je Bild höchstens einmal, die Stoßwelle läuft als Echo ohne Rückstoß zurück, Flammen springen über, wenn ein nächstes Ziel da ist.
-  Mit Elektro lähmt jeder Treffer, der Blitz springt über und das Geschoss prallt weiter, in jeder Fusion mit beiden.
+  Mit Elektro lähmt jeder Treffer, der Blitz springt über (nach dem ersten Abprall nur noch einmal) und das Geschoss prallt weiter, in jeder Fusion mit beiden.
 - Reihenfolge der Regeln: Kern (Hand-Fusion oder Rohstoff + Träger), dann Formgeber `SP.TRAITS.formen`, dann Welle und Zielsuche, zuletzt
   Aufladen (Superwaffe der übrigen Zutaten).
 - **Stoßwelle** (`stoss`, Form `front`, Werte `SP.STOSS`, Programm `js/game/fronts.js`, Zeichnung `js/gfx/fronts.js`): vierter Träger. Eine Bogenfront läuft von

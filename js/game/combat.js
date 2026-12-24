@@ -306,17 +306,17 @@
         if (h && h.d - h.r <= len) { h.e = e; hits.push(h); }
       }
       hits.sort(function (u, v) { return u.d - v.d; });
-      const treffer = function (e, h, j, ox, oy, dx, dy, d) {
+      const treffer = function (e, h, j, ox, oy, dx, dy, d, kette) {
         const x = ox + dx * (h.d - h.r * 0.5), y = oy + dy * (h.d - h.r * 0.5);
         damage(e, d, false);
         if (w.ring && !j) sys.ringWave(w, x, y, d, e);
         if (w.burn && !e.dead) { e.burn = Math.max(e.burn, w.burn); e.burnT = 3; }
-        if (w.frost || w.hold || (w.chain && !j)) sys.strike({ frost: w.frost, hold: w.hold, chain: j ? 0 : w.chain, color: w.color, w: w }, e, d);   // der Funke springt nur vom ersten Ziel
+        if (w.frost || w.hold || (w.chain && !j)) sys.strike({ frost: w.frost, hold: w.hold, chain: j ? 0 : kette, color: w.color, w: w }, e, d);   // der Funke springt nur vom ersten Ziel
         if (j < 5) FX.hit({ x: x, y: y, vx: dx * 600, vy: dy * 600, r: 3, form: 'bullet', color: w.color, c2: w.c2, c3: w.c3 }, e, false, d);
       };
-      hits.forEach(function (h, j) { treffer(h.e, h, j, ox, oy, dx, dy, d); });
+      hits.forEach(function (h, j) { treffer(h.e, h, j, ox, oy, dx, dy, d, w.chain); });
       if (w.prall) len = sys.knick(w, ox, oy, dx, dy, len, 'frei', hits.map(function (h) { return h.e; }), 3 * w.width, 999,   // knickt am Rand ab (gummi.js)
-        function (e, h, j, k, x, y, ux, uy) { treffer(e, h, j, x, y, ux, uy, d * Math.pow(SP.GUMMI.schaden, k)); }, function (x, y, a, l) { railTrail(x, y, a, l, w, load, false, i); });
+        function (e, h, j, k, x, y, ux, uy) { treffer(e, h, j, x, y, ux, uy, d * Math.pow(SP.GUMMI.schaden, k), Math.min(w.chain, SP.GUMMI.kette)); }, function (x, y, a, l) { railTrail(x, y, a, l, w, load, false, i); });
       railTrail(ox, oy, a, len, w, load, false, i);
     }
   }
@@ -491,7 +491,7 @@
         function (e, h, j, k, x, y, ux, uy) {
           const q = dps * Math.pow(SP.GUMMI.schaden, k), tx = x + ux * h.d, ty = y + uy * h.d;
           treffer(e, q * zeit, tx, ty, ux, uy);
-          if (!j && (w.chain || w.hold || w.explode)) beamTick(w, i + k * 32, h, tx, ty, q);
+          if (!j && (w.chain || w.hold || w.explode)) beamTick(w, i + k * 32, h, tx, ty, q, SP.GUMMI.kette);
         },
         function (x, y, a, l) { S.beams.push({ a: a, len: l, half: half * K.shot, z: K.shot, x: x, y: y, color: w.color, c2: w.c2, c3: w.c3, tg: w.tg, rb: w.rb, n: load }); });
       FX.beam(bx, oy, dx, dy, len, len < V.H + 200, half * K.shot, w, dt);
@@ -510,11 +510,11 @@
     }
   }
   /* Strahl mit Kettensprung oder Explosion: beides im Takt SP.ZUSTAND.kette.takt am ersten Ziel; Schaden wie über die Zeit verteilt. */
-  function beamTick(w, i, h, x, y, dps) {
+  function beamTick(w, i, h, x, y, dps, kette) {
     const S = G.S, T = SP.ZUSTAND.kette.takt, at = w.tickAt || (w.tickAt = []);
     if (S.t < (at[i] || 0)) return;
     at[i] = S.t + T;
-    if (w.chain || w.hold) sys.strike({ chain: w.chain, hold: w.hold, color: w.color }, h.e, dps * T);
+    if (w.chain || w.hold) sys.strike({ chain: kette ? Math.min(w.chain, kette) : w.chain, hold: w.hold, color: w.color }, h.e, dps * T);
     if (!w.explode) return;
     FX.ring(x, y, w.explode, w.color, 0.25);
     for (const o of S.enemies) if (o !== h.e && !o.dead && o.y > -o.r && sys.near(o, x, y, w.explode)) dot(o, dps * T * 0.5);

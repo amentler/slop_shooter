@@ -17,7 +17,7 @@
   }
   /* Ein Abpraller ist verbraucht: Der Schuss wird schwächer und darf frühere Ziele wieder treffen (dann nur noch mit Q.wieder) */
   function zaehlt(b) {
-    b.fed--; b.dmg *= Q.schaden; b.platt = G.S.t + 0.1;
+    b.fed--; b.dmg *= Q.schaden; if (b.chain > Q.kette) b.chain = Q.kette; b.platt = G.S.t + 0.1;
     if (b.hit) for (const e of b.hit) if (!b.war || b.war.indexOf(e) < 0) (b.war || (b.war = [])).push(e);
     b.hit = null;
     if (b.form === 'flame') b.life = Math.min(b.max, b.life + Q.flamme);
