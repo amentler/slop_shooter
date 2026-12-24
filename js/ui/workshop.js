@@ -172,6 +172,7 @@
      (UI.zeichen: heat, energy), stufe 0…2; Stufe 0 zeigt nichts. Mehrere Marken stehen nebeneinander. */
   function marke(id, stufe, text, cls) { return stufe ? '<span class="hz ' + id + (stufe > 1 ? ' rot' : '') + (cls || '') + '">' + UI.zeichen.svg(id) + '<i>' + (stufe > 1 ? '!!' : '!') + '</i>' + text + '</span>' : ''; }
   function sek(s) { return Math.max(1, Math.round(s)) + ' s'; }
+  H.warnMarke = function (id, secs) { return marke(id, SP.heatStufe(secs), sek(secs)); };   // einzelne Marke, z. B. für den Prüfstand
   /* Sekunden, bis das Schiff überhitzt (heat) bzw. sein Speicher im Maximalbetrieb leer ist (energy); Infinity = nie.
      Beide Marken teilen sich die Stufen von SP.heatStufe: gelb über 20 s, rot bis 20 s. */
   function lage(st, ws) { return { heat: SP.heatInfo(ws, st).secs, energy: SP.energieBilanz(st, ws).leerNach }; }
