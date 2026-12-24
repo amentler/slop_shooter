@@ -26,7 +26,7 @@
   /* Lädt das Szenario in den Wegwerf-Stand und drosselt es. Nur bei offenem Prüfstand. */
   Z.laden = function (s, e, boss) {
     if (!P.an()) return null;
-    if (s.eigen) return P.eigen(s.m);   // Probe mit dem eigenen Schiff, wie es in der Werkstatt steht (js/data/kern.js)
+    if (s.eigen) return P.mitnehmen(s.m);   // Probe mit dem eigenen Schiff, wie es in der Werkstatt steht (SP.PROBEN)
     const c = P.setze(Z.bau(s, e, boss), true), r = SP.drosselVorschlag().raten;
     c.waffen = c.waffen.map(function (k, i) { return k && r[i] !== null ? SP.keyOf(Object.assign(SP.parseKey(k), { soll: r[i] })) : k; });
     return P.setze(c, true);

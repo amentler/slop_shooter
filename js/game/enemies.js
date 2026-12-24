@@ -256,8 +256,10 @@
     const p = G.S.p, k = Math.min(1, dt * 5);
     p.avx = (p.avx || 0) + (Math.max(-300, Math.min(300, p.vx)) - (p.avx || 0)) * k; p.avy = (p.avy || 0) + (Math.max(-300, Math.min(300, p.vy)) - (p.avy || 0)) * k;
   }
+  /* Faktor auf den Weg normaler Gegner: in der Kampagne nach der Mission, im Endlosmodus nach der Gefahr; tempo am Level (Testgelände, Proben) geht vor */
+  sys.gegnerTempo = function () { return SP.ENEMY_SPEED * (G.S.endlos ? G.S.endlos.tempo : G.S.L.tempo || SP.foe('flug', G.S.idx)); };
   function updateEnemies(real) {
-    const S = G.S, p = S.p, bossAI = G.BOSS_AI, schnell = SP.ENEMY_SPEED * (S.endlos ? S.endlos.tempo : S.L.tempo || 1) - 1;   // Endlosmodus: Tempo der Gegner nach der Gefahr; tempo: Sondereinsatz
+    const S = G.S, p = S.p, bossAI = G.BOSS_AI, schnell = SP.ENEMY_SPEED * (S.endlos ? S.endlos.tempo : 1) - 1, flink = sys.gegnerTempo() / (1 + schnell);   // schnell: für Wächter und angesagte Stöße (Welpe, Verfolger eines Bosses, Stachel), flink: Zuschlag der Mission für alle übrigen
     trackShip(real); sys.updateSchilde(real);
     /* Gegner */
     for (const e of S.enemies) {
@@ -289,7 +291,7 @@
         } else if (enemyAI[d.ai]) enemyAI[d.ai](e, dt, d, p);
         /* Tempofaktor (SP.ENEMY_SPEED): der Weg dieses Bildes wird verlängert – so gilt er für jede Bewegungsart, ohne
            Schussfolgen zu ändern. Nicht für Gelände und nicht im ersten Bild (dort setzen manche Typen ihre Startposition). */
-        if (!d.solid && !d.rand && e.t > dt * 1.5) { e.x += (e.x - mx) * schnell; e.y += (e.y - my) * schnell; }
+        if (!d.solid && !d.rand && e.t > dt * 1.5) { const k = e.guard || d.ai === 'welpe' || (e.brood && d.ai === 'renner') || (d.ai === 'lance' && e.mode) ? schnell : (1 + schnell) * flink - 1; e.x += (e.x - mx) * k; e.y += (e.y - my) * k; }
         if (e.t > dt * 1.5) { e.mvx = (e.x - mx) / dt; e.mvy = (e.y - my) / dt; }   // Bewegung dieses Bildes: Vorhalt des Scharfschützengewehrs
         if (e.arm) { if (!sys.blind(e)) sys.updateArm(e, dt); }
         else if (d.fire && !S.test && !sys.blind(e) && e.y > 10 && e.y < V.H * 0.72 && !p.dead) {

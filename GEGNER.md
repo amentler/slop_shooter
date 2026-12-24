@@ -168,6 +168,29 @@ Tempo einer Formation = Tempo ihres langsamsten Mitglieds. Formationsfähig („
 
 Beispiele: `geleit` = Brutschiff in der Mitte, zwei Bollwerke und zwei Jäger kreisen darum; fällt das Brutschiff, greifen die Begleiter an. `schirmzug` = drei Schützen in einer Reihe, dahinter ein Hüter, der sie schützt – erst der Hüter, dann die Reihe. `sperrriegel` = ein Koppler-Paar spannt den Bogen, zwei Stacheln zwingen zum Spaltenwechsel.
 
+### 3.4 Einflüge von oben, von der Seite und von hinten (gebaut für Mission 1 bis 6)
+
+Zusätzliche Gruppen neben den Wellen. Jede Zeile ist ein Baustein und steht im Feld `einfluege` ihrer Etappe (`js/data/levels.js`, Mission 1 ohne Etappen: an der Mission). Sie hängt an nichts
+anderem und wandert mit der Etappe oder einzeln in jede andere: `[Zeit ab Etappenbeginn, Bahn, Gegnertyp, Anzahl, Ort, Höhe]`. Erklärung der Felder: Kopf von `js/data/einfluege.js`.
+
+| Bahn | Von | Verlauf |
+|---|---|---|
+| `keil`, `kette` | oben | Keil oder Reihe, gerade herab |
+| `quer`, `welle` | Seite | Keil gerade oder Kette in Schlangenlinie quer durchs Bild |
+| `schraeg` | Seite | Keil schräg nach unten |
+| `bogen` | Seite | herein, Kehre nach oben, auf derselben Seite hinaus |
+| `schleife` | Seite | Überschlag in der Feldmitte, dann weiter |
+| `sturz`, `zange` | eine Seite, beide Seiten | fächert oben auf, dann stürzt einer nach dem anderen |
+| `schwenk` | Seite | reiht sich oben ein und verhält sich dort wie sein Typ |
+| `aufstieg` | schräg unten, neben dem Feld | steigt am Rand hoch, dreht oben um; feuert auf der Bahn nicht |
+| `heck` | hinten | markierte Bahn, hält nach dem Wenden 2,6 s vor dem Schiff, dann wie sein Typ |
+
+- Eine Gruppe wartet, solange mehr als 24 Gegner oder 70 Geschosse im Bild sind, höchstens 6 s, und so lange, bis ihre Bahn frei von Gelände ist (vorausgerechnet; notfalls etwas höher oder tiefer).
+- Verfolger warten, solange ein Sturm, ein Biss, ein Tor oder eine Peilung läuft. Der Druck (Randgeschütze) wartet umgekehrt, solange eine Bahn von hinten markiert ist.
+- Die Gruppen halten in Mission 1 und 2 80 %, in Mission 3 90 % des üblichen Lebens (`SP.EINFLUG.leben`), weil sie zu den Wellen dazukommen.
+- Im Endlosmodus gibt es sie noch nicht. Ein fertiger Plan kann das Feld `einfluege` tragen, die Engine liest es wie bei einer Mission.
+- Prüfung: `js/tests/einfluege.js` (Plan, Bahnen, Gelände, Verfolger), `js/tests/ansage.js` (Ausweichen).
+
 ---
 
 ## 4. Die fünf Zwischengegner
