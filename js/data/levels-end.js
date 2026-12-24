@@ -100,7 +100,7 @@
       hpMul: 14, dmgMul: 18, bossDmg: 0.36, creditMul: 400, reward: 360000, first: 450000, druck: { every: 6.5, boss: 8, art: ['flanke', 'peilung', 'jagd', 'zange'] },
       stages: [
         {
-          name: 'Ringwerft', welt: 0, guard: { type: 'bollwerk', name: 'Türsteher', arm: 'photonenfaecher:9', hp: 11000, cr: 45000, way: 'kreuz', call: 'zahnling', every: 7 },
+          name: 'Ringwerft', welt: 0, dmg: 0.8, druck: { every: 8, boss: 8, art: ['flanke', 'peilung', 'jagd'] }, guard: { type: 'bollwerk', name: 'Türsteher', arm: 'photonenfaecher:9', hp: 11000, cr: 45000, way: 'kreuz', call: 'zahnling', every: 7 },
           terrain: [
             { kind: 'takt', t: 0 },
             { kind: 'plattform', t: 5, x: 0.3, w: 100, h: 44, speed: 60, hub: 100, color: UHR, guns: [[-27, 20], [27, 20]] },
