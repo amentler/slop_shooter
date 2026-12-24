@@ -93,7 +93,7 @@ Reihenfolge = Ladereihenfolge in `index.html`. Eine Datei darf **beim Laden** nu
 | `js/model/catalog.js` | Waffenschlüssel, Verzeichnis der Fusionswege, Startprüfung der Daten, Waffen-Drop-Würfel. | Waffen |
 | `js/model/plan.js` (BAU-1), `js/model/recipes.js` (DOCK-7) | Bauplan-Regeln; Rezepte, Händlerangebot. | Waffen |
 | `js/model/ship.js` (U2) | Schiffswerte ohne Seiteneffekte: `attrPoints`, `attrAmp`, `shipStats`, Kühlerstufe je Platz. | Dock, später Schiffe |
-| `js/model/stats.js` | Waffenwerte ohne Seiteneffekte: `buildWeapon`, `loadout`, `shipLoadout`, `heatInfo`, `mountOrder`. | Waffen |
+| `js/model/stats.js` | Waffenwerte ohne Seiteneffekte: `buildWeapon`, `loadout`, `shipLoadout`, `heatInfo`, `mountOrder`, `drosselVorschlag` (höchste Feuerrate je Waffe für Dauerfeuer, ändert nichts). | Waffen |
 | `js/model/paths.js` (DOCK-6) | Schussbahnen für das Dock (`SP.shotPaths`). | Dock |
 | `js/model/save.js` | Spielstand: neu, umrechnen, laden, speichern, Export/Import. Einzige Stelle mit `localStorage` außer `js/model/bericht.js`. Ab U2 mit `SP.savePart`. | Kern |
 | `js/model/inventory.js` | Waffeninventar, Waffenplätze, Verschmelzen, Teilen, Fusion, Zerlegen, Upgrades – ohne Credits, ohne Speichern. | Waffen |
@@ -153,6 +153,7 @@ Reihenfolge = Ladereihenfolge in `index.html`. Eine Datei darf **beim Laden** nu
 | `js/ui/lager.js`, `haendler.js`, `drag.js` (U4) | Lager-Raster und Icons; Händler; Ziehen-und-Ablegen. | Dock |
 | `js/ui/zeichen.js` | Zeichen, Namen und Erklärungen der vier Vorräte (Leben, Schild, Hitze, Energie) für Flug, Pause und Menüs. | Dock |
 | `js/ui/bench.js` (DOCK-7) | Händler, Rezeptbuch und Werkbank als Forschungslabor: Zutaten sind Kennungen ohne Stufe (`SP.parts`), Probieren `SP.act.research`, Bauen `SP.labQuote` / `SP.act.labBuild`; Spielstand: `had`, `tried`, `used`. | Waffen |
+| `js/ui/hitze.js` | „Passend drosseln“ im Blatt der Schiffswerte, einmaliger Hinweis auf die stärkere Hitze in Werkstatt und Zwischenstation; stellt über `SP.act.drosseln`. | Dock |
 | `js/ui/verkauf.js` | Verkaufskorb beim Händler: Antippen, Zurücklegen, Rückfrage, Blatt bei langem Drücken; verkauft über `SP.act.sellAll` (Rücknahme in `einbau.js`). | Dock |
 | `js/game/range.js`, `js/ui/range.js` | Schießstand der Werkstatt (`SP.range`): eigener Zustand mit den Schritten des Flugs; Probefenster und Ansicht (`SP.ui.range`). | Dock |
 | `js/model/wild.js`, `js/game/wild.js` | Wilde Eigenschaften ab Stufe 7 (`w.wild`, nur Spielerwaffen): Werte und Texte, Ablauf im Flug samt Deckeln. | Waffen |

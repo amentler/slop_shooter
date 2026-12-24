@@ -195,6 +195,7 @@ textarea { width: 100%; height: 90px; margin-top: 10px; background: rgba(0,0,0,.
 .hg-fits { display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0; } .hg-fit { font-size: 12px; padding: 2px 7px; color: var(--c-text-tile); border: 1px solid rgba(var(--c-line-rgb),.25); border-radius: 10px; }
 .hg-skill { font-size: 13.5px; line-height: 1.35; }
 .hg-bar { position: sticky; bottom: 0; padding: 8px 0 max(10px, env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--c-bg) 12px); }
+.hg-start { margin: 0 0 4px; text-align: center; font-size: 13px; }
 .hg-go { width: 100%; min-height: 50px; font-size: 16px; }
 @media (max-width: 430px) { #scr-panel[data-view="werkstatt"] h2 { letter-spacing: .05em; } }   /* lange Schiffsnamen im Titel */
 @media (min-width: 700px) { .hg-stats { grid-template-columns: repeat(4, 1fr); } }

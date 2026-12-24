@@ -60,6 +60,7 @@
       shake: true, vibe: true,   // Bildwackeln, Vibration am Handy (js/game/impact.js)
       bloom: true, grafik: 'auto',   // Grafik: auto | hoch | spar (js/gfx/quality.js)
       hand: 'rechts',            // mit welcher Hand man steuert; die Knöpfe im Flug liegen zusammen auf der anderen Seite. Das frühere wbSide wird nicht übernommen
+      heiz: 1,                   // Merker: Hinweis auf die stärkere Hitze der Feuerrate ist erledigt (fehlt in älteren Ständen: dann erscheint er einmal, js/ui/hitze.js)
       balken: 0,                 // 1 = der erste Flug hat die Namen der Balken schon gezeigt (js/ui/hud.js)
       volFx: 2, volMu: 2         // Lautstärke Effekte / Musik: 0 aus, 1 leise, 2 mittel, 3 laut
     };
@@ -79,7 +80,7 @@
   }
   function bauen(o, old, innen) {
     const s = fresh(), lists = {};
-    if (!o || typeof o !== 'object') o = { v: 4, arch: 1, fass: 1, eco: s.eco, credits: s.credits, inv: s.inv, slots: [START] };
+    if (!o || typeof o !== 'object') o = { v: 4, arch: 1, fass: 1, heiz: 1, eco: s.eco, credits: s.credits, inv: s.inv, slots: [START] };
     s.credits = Math.max(0, Math.floor(+o.credits || 0));
     /* Spielstände aus der Zeit vor den neuen Einnahmen und Preisen: Credits einmal umrechnen. Das Feld eco hält fest,
        dass es geschehen ist – ein zweites Laden oder ein Export und Import rechnet nicht noch einmal. */
@@ -171,7 +172,7 @@
       s.ups[u] = Math.min(9999, Math.max(0, n));
     });
     s.wing = Math.min(SP.WING_MAX, Math.max(0, Math.floor(+o.wing || 0)));
-    s.hilfe = o.hilfe !== false; s.shake = o.shake !== false; s.vibe = o.vibe !== false; s.balken = o.balken ? 1 : 0; s.bloom = o.bloom !== false; s.hand = o.hand === 'links' ? 'links' : 'rechts';
+    s.hilfe = o.hilfe !== false; s.shake = o.shake !== false; s.vibe = o.vibe !== false; s.balken = o.balken ? 1 : 0; s.heiz = o.heiz ? 1 : 0; s.bloom = o.bloom !== false; s.hand = o.hand === 'links' ? 'links' : 'rechts';
     s.grafik = o.grafik === 'hoch' || o.grafik === 'spar' ? o.grafik : 'auto';
     ['volFx', 'volMu'].forEach(function (k) { const v = Math.floor(+o[k]); s[k] = o[k] != null && v >= 0 && v <= 3 ? v : 2; });   // fehlt in alten Spielständen: mittel
     SP.refundLost(s, o, old);

@@ -30,6 +30,8 @@
     reload(); const h1 = SP.hilfe(1); G.start(1, 1); const hull = G.S.st.hull, voll = G.S.p.hull; G.start(1, 0); const andere = G.S.st.hull; G.stop();
     act.setHilfe(false); const aus = SP.hilfe(1); act.setHilfe(true); if (n(1) > 2) act.stageEnd({ idx: 1, st: 1, credits: 0 }); else act.missionEnd({ idx: 1, win: true, credits: 0 });
     ok('T Verstärkung: ab der dritten Niederlage in derselben Etappe +15 bis +60 % Hülle und Schild, abschaltbar, verfällt mit der Etappe (' + H.join() + ')', H.join() === '0,0,15,30,45,60,60,60' && h1 === 0.6 && hull === Math.round(roh * 1.6) && voll === hull && andere === roh && aus === 0 && SP.hilfe(1) === 0);
+    SP.save.unlocked = LV.length; SP.save.run.at[LV[6].id] = { st: 0, pz: 0, fails: 20, hier: 20 }; SP.save.run.at[LV[5].id] = { st: 0, pz: 0, fails: 20, hier: 20 };
+    ok('T Verstärkung ab Mission 7 bis +100 %', SP.hilfe(6) === 1 && SP.hilfe(5) === 0.6);
     SP.resetSave(); const w0 = SP.bessereWahl(); SP.save.credits = 1e6; const w1 = SP.bessereWahl();
     ok('T Hinweis auf ein stärkeres Schiff: nur bezahlbar, freigeschaltet, nicht im Besitz und teurer als das geflogene', w0 === null && w1 && !SP.save.ships[w1] && SP.shipLock(w1) <= 0 && SP.SHIPS[w1].price > (SP.SHIPS[SP.save.ship].price || 0));
     { SP.FIND_LOHN = t.lohn; const c0 = SP.save.credits = 1000; SP.save.recipes = {}; SP.invAdd('strahl', 1, 1); SP.invAdd('gewehr', 1, 1); const r = act.research('strahl', 'gewehr');

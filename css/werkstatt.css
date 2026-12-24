@@ -85,7 +85,7 @@
 .dock-top .dock-stats > .hzn { flex-wrap: nowrap; }
 /* Verbrauch je Komponente im Blatt der Schiffswerte */
 .strom { display: grid; gap: 5px 14px; margin-top: 8px; } .strom.teile { grid-template-columns: 1fr 1fr; } .strom .wb-r { grid-template-columns: 62px 1fr; padding: 0; border: 0; } .strom .wb-b { height: 6px; }
-.dock.narrow .detail.werte { max-height: calc(100% - 22px); } .werte .wb-r small { white-space: nowrap; } .werte > .hzn { margin-bottom: 8px; } .werte p { margin: 6px 0; }
+.dock.narrow .detail.werte { max-height: calc(100% - 6px); } .werte .wb-r small { white-space: nowrap; } .werte > .hzn { margin-bottom: 8px; } .werte p { margin: 6px 0; }
 @media (max-height: 740px) { .dock.narrow:has(.detail.werte) .dock-bay { flex-basis: 178px; } .dock.narrow .werte > .hzn, .dock.narrow .werte > .wbars { display: none; } }
 /* Leeres Lager: Vorschläge und der Einstieg in die Werkbank */
 .forsch { display: flex; align-items: center; gap: 10px; width: 100%; max-width: 420px; min-height: 60px; margin: 8px 0 4px; padding: 6px 12px; font: inherit; text-align: left; color: var(--c-text); cursor: pointer; background: rgba(var(--c-card-rgb),.6); border: 1px dashed rgba(var(--c-line-rgb),.55); border-radius: 12px; }
@@ -224,7 +224,7 @@ button.w-eig::after { content: ''; position: absolute; inset: -10px 0 -5px; } .d
 .eig-alle > b { color: var(--tint); } .eig-alle .eig-l { margin: 4px 0; } .eig-alle .eig-l li { padding: 1px 0; line-height: 1.25; } .eig-alle p { margin: 6px 0 0; }
 /* Handy quer: das Waffenblatt nimmt neben dem Schiff die ganze Höhe ein */
 .dock:is(.narrow, .short) .detail.waffe h3.lang { white-space: normal; font-size: 14px; line-height: 1.12; }   /* lange Namen: kleiner, notfalls zwei Zeilen */
-.dock.short .detail.waffe { position: absolute; inset: 0; z-index: 3; max-height: none; padding-top: 5px; padding-bottom: 5px; }
+.dock.short .detail:is(.waffe, .werte:not(.heiz)) { position: absolute; inset: 0; z-index: 3; max-height: none; padding-top: 5px; padding-bottom: 5px; }
 @media (max-width: 760px) { .dock.short .dock-top { gap: 6px; padding: 4px 6px 0; } .dock.short .dock-test { padding: 0 5px; font-size: 11.5px; line-height: 1.2; } .dock.short .dock-test::before { display: block; } .dock.short .dock-top .hz { padding: 1px 5px 1px 4px; font-size: 11px; gap: 3px; } .dock.short .dock-top .wbars.kurz { gap: 8px; } .dock.short .dock-top .wbars.kurz small { letter-spacing: 0; } .dock.short .detail.waffe h3.lang { font-size: 13px; } }
 @media (max-height: 420px) { .dock.short .detail.waffe .node { min-height: 78px; } .dock.short .detail.waffe .nodes { margin-top: 4px; } }
 @media (max-height: 740px) { .dock.narrow:has(.detail.waffe :is(.lang, .fit-u)) .dock-bay { flex-basis: 156px; } .dock:is(.narrow, .short) .detail.waffe:has(.lang) .gewinn { display: none; } }   /* zweite Namenszeile: die Bucht gibt Platz, „Nächste Stufe" entfällt */
@@ -233,4 +233,15 @@ button.w-eig::after { content: ''; position: absolute; inset: -10px 0 -5px; } .d
 .detail .btn[data-act="gearOut"] { min-height: 44px; }
 /* Handy: solange „Rückgängig" im Waffenblatt steht, weichen Eigenschaften und „Nächste Stufe", damit nichts rollt */
 .dock:is(.narrow, .short) .detail.waffe:has(.fit-u) :is(.w-eig, .gewinn) { display: none; } .dock:is(.narrow, .short) .detail.waffe:has(.fit-u) .peek { height: 80px; } .dock:is(.narrow, .short) .detail.waffe .fit-u { margin: 4px 0 0; padding-top: 0; padding-bottom: 0; }
-.dock.short .detail.waffe { background: rgb(var(--c-box-rgb)); }
+.dock.short .detail:is(.waffe, .werte) { background: rgb(var(--c-box-rgb)); }
+/* „Passend drosseln" und der einmalige Hinweis auf die stärkere Hitze (js/ui/hitze.js) */
+.btns.heiz { display: flex; align-items: center; gap: 6px 12px; margin: 4px 0; } .btns.heiz p { flex: 1 1 0; min-width: 0; margin: 0; line-height: 1.25; } .btns.heiz .btn { flex: none; min-height: 44px; } .btns.heiz + .heiz-k { margin: 2px 0 6px; } .st-heiz { position: relative; border-color: var(--c-heat); } .st-heiz h3, .detail.heiz h3 { margin-right: 36px; }
+.st-heiz .x { position: absolute; right: 0; top: 0; width: 44px; height: 44px; font: inherit; color: var(--c-dim); background: none; border: 0; cursor: pointer; }
+/* Veredeln am Schiff auf niedrigen Bildschirmen: neben „Kombinieren" statt in einer eigenen Zeile, damit das Blatt nicht rollt */
+@media (max-height: 740px) {
+  .dock:is(.narrow, .short) .detail.waffe .nodes:has(> .v-kn):has(> .btns.top > :only-child) > .btns.top { grid-column: 1 / 2; } .dock:is(.narrow, .short) .detail.waffe .nodes:has(> .v-kn) > .btns.top > :only-child { padding: 4px 1px; font-size: 12px; }
+  .dock:is(.narrow, .short) .detail.waffe .nodes:has(> .btns.top > :only-child) > .v-kn { grid-column: 2 / 4; grid-row: 2; display: grid; grid-template: auto auto / 1fr auto; grid-auto-flow: column; align-content: center; gap: 1px 4px; min-height: 44px; padding: 3px 6px; }
+  .dock:is(.narrow, .short) .detail.waffe .nodes:has(> .btns.top > :only-child) > .v-kn .n-i { display: none; } .dock:is(.narrow, .short) .detail.waffe .nodes:has(> .btns.top > :only-child) > .v-kn :is(.v-t, .v-p) { display: contents; }
+  .dock:is(.narrow, .short) .detail.waffe .nodes:has(> .btns.top > :only-child) > .v-kn b { font-size: 12.5px; } .dock:is(.narrow, .short) .detail.waffe .nodes:has(> .btns.top > :only-child) > .v-kn small { font-size: 11px; white-space: nowrap; justify-self: end; } .dock:is(.narrow, .short) .detail.waffe .nodes:has(> .btns.top > :only-child) > .v-kn .v-g { justify-self: start; }
+  .dock:is(.narrow, .short) .detail.waffe .raus ~ .v-ruht { display: none; }   /* die Marke „+12" am Namen sagt es schon */
+}
