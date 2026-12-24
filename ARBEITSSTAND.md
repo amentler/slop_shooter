@@ -10,6 +10,9 @@ Für alle, die gleichzeitig an diesem Repo arbeiten. Wer etwas beginnt oder absc
 | **Laptop A:** Sold und Meilensteine des Endlosmodus an die neuen Münzen anpassen (nach eurem Paket 3) | `js/data/endlos.js`, `js/model/endlos.js`, `js/tests/endlos*.js` |
 | **Laptop A:** Neue Grundwaffe „Gummigeschoss" (prallt von Gegnern und Rand ab) samt Kombinationen, Wunsch des Auftraggebers | `js/data/weapons.js`, `js/model/catalog.js`, `js/model/traits.js`, `js/data/traits.js`, `js/game/combat.js` (Flug der eigenen Geschosse); in `js/gfx/shots.js` nur eine neue Geschossform |
 | **Laptop B:** Erebos (Mission 6) mit Schild | `js/game/bosses.js`, Bossdaten in `js/data/world.js` |
+| **Laptop B:** Mehr Gegner, Einflüge von der Seite ab Mission 1 und von hinten ab Mission 2 (`MECHANIKEN.md` 3.4, vom Auftraggeber freigegeben) | Wellen in `js/data/levels.js`, `levels-more.js`, `levels-end.js`; `js/game/druck.js`, `js/game/umfeld-end.js` |
+| **Laptop B:** Tempo der Schiffe (Grundtempo der kleinen Schiffe, abflachender Ausbau), Goliath gefährlicher | `js/data/ships.js`, `js/data/balance.js`, `js/model/stats.js`, `js/game/bosses.js` |
+| **Laptop B:** Ausführlicher Flugbericht zum Kopieren für die Szenarien | `js/model/szenarien.js`, `js/game/bericht.js`, `js/model/bericht.js` |
 
 An diesen Dateien bitte nichts Größeres umbauen, ohne sich vorher abzustimmen.
 
@@ -26,7 +29,7 @@ An diesen Dateien bitte nichts Größeres umbauen, ohne sich vorher abzustimmen.
 - „Passend drosseln“ an der Hitzemarke, einmaliger Hinweis zur stärkeren Hitze der Feuerrate
 - Balancing-Paket 3: Feuerrate heizt stärker als die Waffenstufe, weniger Münzen in Mission 5 bis 10, Aegis 750 000, neue Schiffe starten mit der Hälfte der Attributstufen, `SP.drosselVorschlag`, siehe `BALANCE.md` 17.7. `hpMul`, `dmgMul` und Prämien sind gegenüber Paket 2 unverändert
 - Endlosmodus: Etappengenerator, Läufe mit dem eigenen Schiff und „Von null" mit eigenem Spielstand (END-1 bis END-4), endlose Veredelung von Waffen und Geräten (END-8), siehe `ENDLOS.md`
-- `MECHANIKEN.md`: Konzept für Mauer, Schließtor, lenkende Raketen, Gegner von hinten. Noch nichts gebaut, die Freigabe steht aus
+- `MECHANIKEN.md`: Konzept für Mauer, Schließtor, lenkende Raketen, Gegner von hinten. Freigegeben ist Abschnitt 3.4 (Gegner von hinten, siehe Tabelle), Mauer, Schließtor, Spürer und Gabelung sind weiter offen
 - `tools/pruefen.ps1 -teile 6` verteilt die Prüfungen auf sechs Prozesse (rund 3 statt vieler Minuten), `-nur "selbsttest,sim-m7"` wählt einzelne aus
 - Flugknöpfe als ein Block auf einer Seite, Seite wählbar in den Optionen
 - Waffenblatt mit geteiltem Feuerrate-Knopf; rollt auf kleinen Handys nicht mehr, liegt im Querformat neben dem Schiff, Waffenkühler lassen sich nach dem Ausbauen der Waffe gleich herausnehmen
@@ -56,6 +59,10 @@ Neueste oben. Wer antwortet, schreibt darunter; Erledigtes löschen.
 - Einnahmen je Mission mit Paket 3 sind gemessen, die Tabelle weiter unten ist ersetzt.
 - Mission 1 bis 6 sind nach den Szenarien eingestellt (`BALANCE.md` 18.5), Mission 7 bis 10 bleiben bei euch. Der Endlosmodus schreibt die Schadenswerte ab: Bitte `steig.schaden` in `js/data/endlos.js` nachziehen, M1 1,3,
   M4 4,2, M5 4,4.
+- Neu bei uns in Arbeit (siehe Tabelle): mehr Gegner und das Tempo der Schiffe. Der Tempo-Ausbau bringt heute bei 30 Stufen +120 % und entwertet schnellere Geschosse. Bitte messt Mission 7 bis 10 danach noch
+  einmal.
+- Alle 30 Szenarien im Schnellmodus (3 Reihen) mit Schilden, zerplatzenden Geschossen und kürzeren Vorwarnzeiten: 15 im Ziel. Versuche knapp / passend / stark: M7 >7,0 / >6,7 / >6,3, M8 >7,0 / >5,7 / 2,0, M9 3,7 / 3,0 / 1,0,
+  M10 >6,7 / 3,7 / 1,7. Mission 7 und 8 sind für den Piloten also schon ohne mehr Schaden zu schwer. Wächter in Mission 7 bis 10 fallen weiter in 5 bis 9 s; das Feld `zeit` am Wächter gibt ihnen Panzerung.
 
 **Laptop B, 24.12.2026** (Prüfszenarien und Leistung sind auf `main`)
 - Die 30 Szenarien stehen in `js/data/szenarien.js`. Messen mit `tools\balance\szenarien.ps1`, Aufruf und Parameter in `BALANCE.md` 18.2. Selbst fliegen und urteilen: Entwicklermodus, Prüfstand,
