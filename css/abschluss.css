@@ -1,0 +1,31 @@
+/* Ende der Kampagne (js/ui/abschluss.js): eigener Bildschirm über allem, im Hochformat ohne Rollen lesbar ab 390 x 700 */
+#abschluss { position: fixed; inset: 0; z-index: 60; display: none; background: radial-gradient(120% 60% at 50% 8%, #123a40, #050811 70%); color: var(--c-text, #dfe8ff); }
+#abschluss.on { display: block; }
+.ab { position: absolute; inset: 0; margin: auto; max-width: 460px; display: flex; flex-direction: column; overflow: hidden; }
+.ab-roll { flex: 1 1 auto; overflow-y: auto; padding: 18px 16px 10px; text-align: center; scrollbar-width: none; display: flex; flex-direction: column; gap: 12px; }
+.ab-roll > * { flex: none; margin: 0; }
+.ab-vor { color: #8fe6da; letter-spacing: .22em; text-transform: uppercase; font-size: 12px; }
+.ab h2 { font-size: 25px; line-height: 1.15; color: #fff; text-shadow: 0 0 18px #ff4a5e; }
+.ab-bosse { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px 6px; }
+.ab-bosse figure { margin: 0; min-width: 0; }
+.ab-bosse span { display: block; aspect-ratio: 1; border-radius: 50%; border: 1px solid var(--f); background: #070b16; box-shadow: 0 0 12px -3px var(--f), inset 0 0 14px -6px var(--f); }
+.ab-bosse canvas { width: 100%; height: 100%; display: block; }
+.ab-bosse figcaption { font-size: 11px; margin-top: 3px; color: #dfe8ff; overflow: hidden; text-overflow: ellipsis; }
+.ab-bosse .fehlt { opacity: .35; }
+.ab-zahlen { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.ab-zahlen div { display: flex; flex-direction: column-reverse; padding: 8px 2px; background: #ffffff0d; border-radius: 10px; }
+.ab-zahlen dt { font-size: 12px; color: #a9b8d4; } .ab-zahlen dd { margin: 0; font-size: 19px; font-weight: 700; color: #fff; }
+.ab-waffe { display: flex; align-items: center; justify-content: center; gap: 12px; text-align: left; padding: 6px 10px; background: #ffffff0d; border-radius: 10px; }
+.ab-waffe canvas { width: 54px; height: 54px; } .ab-waffe p { margin: 0; } .ab-waffe small { display: block; font-size: 12px; color: #a9b8d4; } .ab-waffe b { font-size: 17px; color: #fff; }
+.ab-klein { font-size: 12px; color: #a9b8d4; } .ab-lohn { font-size: 15px; }
+.ab-weiter { padding: 10px 12px; border: 1px solid #5fd0c455; border-radius: 10px; } .ab-weiter p { margin: 5px 0 0; font-size: 14px; line-height: 1.35; } .ab-weiter > b { color: #8fe6da; font-size: 16px; }
+.ab-fuss { flex: none; display: grid; grid-template-columns: 1fr 1.4fr; gap: 10px; padding: 10px 16px calc(14px + env(safe-area-inset-bottom)); } .ab-fuss .btn { min-height: 52px; }
+.ab-blitz { display: none; position: absolute; inset: -20%; background: radial-gradient(circle at 50% 30%, #fff, #ff4a5e 30%, transparent 62%); pointer-events: none; z-index: 2; }
+#abschluss.neu .ab-blitz { display: block; animation: ab-blitz 1.5s ease-out both; }
+#abschluss.neu .ab h2, #abschluss.neu .ab-vor { animation: ab-hoch .7s .5s ease-out both; }
+#abschluss.neu figure { animation: ab-boss .5s calc(.9s + var(--i) * .16s) cubic-bezier(.2, 1.6, .4, 1) both; }
+#abschluss.neu .ab-zahlen, #abschluss.neu .ab-waffe, #abschluss.neu .ab-weiter, #abschluss.neu .ab-klein, #abschluss.neu .ab-lohn { animation: ab-hoch .6s 2.7s ease-out both; }
+@keyframes ab-blitz { from { opacity: 1; transform: scale(.2); } 25% { opacity: 1; transform: scale(1.3); } to { opacity: 0; transform: scale(1.6); } }
+@keyframes ab-hoch { from { opacity: 0; transform: translateY(14px); } }
+@keyframes ab-boss { from { opacity: 0; transform: scale(.3); } }
+@media (prefers-reduced-motion: reduce) { #abschluss.neu * { animation: none !important; } #abschluss.neu .ab-blitz { display: none; } }

@@ -9,7 +9,8 @@
   const LIMIT = {
     goliath: { body: 75, part: 75, kick: 12 }, hydra: { body: 90, part: 1300, kick: 12 }, leviathan: { body: 130, part: 260, kick: 12 },
     arachne: { body: 430, part: 900, kick: 60 }, matriarchin: { body: 75, part: 190, kick: 12 }, erebos: { body: 70, part: 330, kick: 12 },
-    narziss: { body: 280, part: 330, kick: 14 }, janus: { body: 120, part: 560, kick: 12 }
+    narziss: { body: 280, part: 330, kick: 14 }, janus: { body: 120, part: 560, kick: 12 },
+    fenris: { body: 660, part: 700, kick: 60 }, kronos: { body: 75, part: 200, kick: 12 }
   };
   /* Bauteile als Punkte [Name, x, y]; am Rumpf sitzende relativ zu ihm, Glieder und Füße im Raum. */
   function parts(e) {
@@ -21,6 +22,9 @@
     (e.legs || []).forEach(function (l, i) { if (!l.dead) L.push(['Fuß ' + i, l.fx, l.fy - 10 * (l.up || 0)]); });
     (e.petals || []).forEach(function (p, i) { if (p) on('Blatt ' + i, e.pr + i * Math.PI / 3, 42 + 38 * e.open); });
     (e.ra || []).forEach(function (a, i) { if (e.rings[i]) on('Ring ' + i, a, [42, 61, 81][i]); });
+    if (e.dreh !== undefined && e.wp !== undefined) on('Rachen', e.dreh + Math.PI / 2, 44);
+    (e.wp || []).forEach(function (o, i) { if (!o.dead) L.push(['Welpe ' + i, o.x - 0, o.y]); });
+    if (e.pa !== undefined && e.type === 'kronos') on('Pendel', e.pa + Math.PI / 2, 45);
     if (e.zwei) L.push(['Frosthälfte', e.zwei.x, e.zwei.y]);
     if (e.bild && !e.bild.dead) L.push(['Ebenbild', e.bild.x, e.bild.y]);
     (e.platten || []).forEach(function (b, i) { if (b.y > 60) L.push(['Platte ' + i, b.x, b.y]); });
