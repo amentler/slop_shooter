@@ -6,10 +6,11 @@
   (SP.selftests = SP.selftests || []).push(function (t) {
     const ok = t.ok, N = SP.META.name, h = document.getElementById('titel');
     ok('N Seitentitel und Überschrift tragen den Namen aus SP.META', !!N && document.title === N && h.firstChild.textContent === N && h.tagName === 'H1');
+    ok('N der feste <title> in index.html ist derselbe Name', SP.titel.fest === N);
     ok('N Schriftzug: jeder Buchstabe gezeichnet, für Vorlesehilfen verborgen; ein Name mit unbekanntem Zeichen bleibt Text',
       h.querySelectorAll('svg').length === 3 && h.querySelectorAll('svg:not([aria-hidden="true"])').length === 0 && SP.titel.svg('A') !== '' && SP.titel.svg('ABCDEFGHIJKLM NOPQRSTUVWXYZ0123456789') !== '' && SP.titel.svg('Ä?') === '' &&
       SP.titel.zeilen('Blastageddon').join() === 'BLASTA,GEDDON' && SP.titel.zeilen('Kurz').join() === 'KURZ' && SP.titel.zeilen('Zwei Worte').join() === 'ZWEI,WORTE');
-    ok('N Speicherschlüssel und Exportdatei behalten ihre früheren Namen', SP.META.saveKey === 'vektorglut-save-v1' && SP.META.oldSaveKeys.join() === 'starfall-protocol-save-v1' && SP.META.brokenSuffix === '-defekt' && SP.META.exportFile === 'vektorglut-spielstand.json');
+    ok('N Speicherschlüssel behalten ihre früheren Namen, die Exportdatei heißt nach dem Spiel', SP.META.saveKey === 'vektorglut-save-v1' && SP.META.oldSaveKeys.join() === 'starfall-protocol-save-v1' && SP.META.brokenSuffix === '-defekt' && SP.META.exportFile === N.toLowerCase().replace(/ /g, '-') + '-spielstand.json');
 
     /* Fester Exporttext und fester Speicherinhalt aus der Zeit vor der Umbenennung */
     const alt = '{\n "v": 4,\n "credits": 4321,\n "eco": ' + SP.ECO.v + ',\n "arch": 1,\n "refunded": 1,\n "unlocked": 3,\n "completed": {"truemmer": true},\n "ship": "vanguard",\n "ships": {"vanguard": {"attrs": {"hull": 4}}},\n "inv": {"laser:2:1:1": 1, "blase:1": 2},\n "slots": ["laser:2:1:1", "blase:1"],\n "ups": {"rate": 2, "crit": 1},\n "wing": 1\n}';

@@ -137,7 +137,8 @@ Reihenfolge = Ladereihenfolge in `index.html`. Eine Datei darf **beim Laden** nu
 | `js/ui/dock.js` | Schiffsbucht der Werkstatt: Schiff, Fassungen. | Dock |
 | `js/ui/workshop.js` | Werkstatt: Rahmen, Reiter, Auswahl, Detailblatt. | Dock |
 | `js/ui/lager.js`, `haendler.js`, `drag.js` (U4) | Lager-Raster und Icons; Händler; Ziehen-und-Ablegen. | Dock |
-| `js/ui/bench.js` (DOCK-7) | Werkbank und Rezeptbuch. | Waffen |
+| `js/ui/bench.js` (DOCK-7) | Händler, Rezeptbuch und Werkbank als Forschungslabor: Zutaten sind Kennungen ohne Stufe (`SP.parts`), Probieren `SP.act.research`, Bauen `SP.labQuote` / `SP.act.labBuild`; Spielstand: `had`, `tried`, `used`. | Waffen |
+| `js/ui/verkauf.js` | Verkaufskorb beim Händler: Antippen, Zurücklegen, Rückfrage, Blatt bei langem Drücken; verkauft über `SP.act.sellAll` (Rücknahme in `einbau.js`). | Dock |
 | `js/game/range.js`, `js/ui/range.js` | Schießstand der Werkstatt (`SP.range`): eigener Zustand mit den Schritten des Flugs; Probefenster und Ansicht (`SP.ui.range`). | Dock |
 | `js/data/traits.js`, `js/model/traits.js`, `js/ui/traits.js` | Eigenschaften der Waffen: Schwellen und Symbole, Auskunft und Vergleich, Anzeige. | Waffen |
 | `js/ui/halle.js` | Halle hinter dem Schiff, Einrasten, Verschmelzen (`SP.ui.halle`). | Dock |
@@ -175,7 +176,7 @@ core → data → model → audio, gfx → game → ui → dev, tests, main
 - Rein optische Zahlen stehen in der jeweiligen `gfx`-Datei bzw. in `audio.js` oben in einem benannten Block.
 - Farben der Waffen stehen am Waffeneintrag: `color: ['#Haupt', '#Kern', '#Glut']`.
 - Texte, die der Spieler liest, stehen bei den Daten oder in `ui/*`. `model` und `game` melden Schlüsselwörter (2.5). Ausnahme: Einblendungen im Spielfeld.
-- Der Spielname steht nur in `SP.META.name`; Seitentitel und Schriftzug setzt `js/ui/titel.js` daraus. Dateiköpfe nennen ihn nicht.
+- Der Spielname steht nur in `SP.META.name` und gleichlautend im `<title>` von `index.html` (Selbsttest); Schriftzug und Name der Exportdatei folgen daraus. Dateiköpfe nennen ihn nicht.
 
 ### 2.5 Wer den Spielstand ändern darf
 

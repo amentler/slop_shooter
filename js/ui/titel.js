@@ -1,4 +1,4 @@
-/* Spielname auf der Seite: Seitentitel und Schriftzug des Startbildschirms, beides aus SP.META.name. Eine Umbenennung ändert nur
+/* Spielname auf der Seite: Seitentitel und Schriftzug des Startbildschirms, beides aus SP.META.name. Umbenennen: siehe
    js/data/meta.js; der Schriftzug teilt und zeichnet jeden Namen aus Buchstaben und Ziffern selbst.
      SP.titel.zeilen(name)   Aufteilung in ein oder zwei Zeilen (am Leerzeichen, sonst ab acht Zeichen in der Mitte)
      SP.titel.svg(name)      Schriftzug als SVG-Text; '' wenn ein Zeichen keine Form hat – dann bleibt der einfache Text sichtbar
@@ -84,6 +84,7 @@
       kopf + 'ti-welle"><ellipse cx="' + r1(cx) + '" cy="' + r1(cy) + '" rx="' + r1(W * 0.42) + '" ry="' + r1(H * 0.42) + '" style="transform-origin:' + r1(cx) + 'px ' + r1(cy) + 'px"/></svg>';
   }
 
+  const fest = document.title;   // <title> aus index.html, bevor er überschrieben wird
   function setzen(name) {
     const h = document.getElementById('titel'), bild = svg(name);
     document.title = name;
@@ -98,6 +99,6 @@
     setTimeout(aus, 4000);
   }
 
-  SP.titel = { zeilen: zeilen, svg: svg, setzen: setzen };
+  SP.titel = { zeilen: zeilen, svg: svg, setzen: setzen, fest: fest };
   setzen(SP.META.name);
 })();

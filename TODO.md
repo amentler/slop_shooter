@@ -8,7 +8,7 @@ Was das Spiel sein soll, steht in `SPIELDEFINITION.md`. Diese Datei hält fest, 
 - Aufgabenkürzel werden immer mit ihrer Datei genannt, weil W1 bis W6 in `WAFFEN.md`, `WERKSTATT.md` und `WIRTSCHAFT.md` vorkommen.
 
 ## Umgesetzt
-- [x] Umbenennung in Blastageddon (zuvor Vektorglut, Starfall Protocol) samt Übernahme alter Spielstände; Name nur noch in `js/data/meta.js`
+- [x] Umbenennung in Blastageddon (zuvor Vektorglut, Starfall Protocol) samt Übernahme alter Spielstände; Name nur noch in `js/data/meta.js` und im `<title>`
 - [x] Sechs Missionen mit sechs Bossen, 15 Einträge in der Gegnerliste (davon 11 eigenständige Typen), Gelände; Mission 1 schwieriger
 - [x] Gegner 5 % schneller, Attribut Wendigkeit, Zusammenstoß zerstört Gegner und Wingmen
 - [x] Vier Schiffe; Startschiff Vanguard klein, wendig, mit drei Waffenplätzen und je einem Platz für Booster und Schild

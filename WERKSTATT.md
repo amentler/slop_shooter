@@ -686,6 +686,8 @@ vor einer Fusion (anders als `UIUX.md` A2 vorschlug).
 
 ### 6.1 Die Werkbank
 
+> Ersetzt durch das Forschungslabor (`SPIELDEFINITION.md`, „Rezepte"). Teilen und Zerlegen stehen im Waffenblatt unter „Mehr".
+
 ```
  WERKBANK
  ┌─────┐     ┌─────┐           ┌─────┐
