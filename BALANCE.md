@@ -681,6 +681,15 @@ Versuche je Mission (Mittel), Vanguard, `?m=camp&bis=3&shop1=2`, je 24 Zufallsre
 | schwach kauft, vorher | 1,0 | 2,3 | 1,3 |
 | schwach kauft, jetzt | 1,0 | 2,3 | 1,5 |
 
+Stand `c7304ca` (vor §16), ganze Kampagne, je 20 Zufallsreihen:
+
+| Klasse | M1 | M2 | M3 | M4 | M5 | M6 |
+|---|---|---|---|---|---|---|
+| mittel | 1,0 | 1,5 | 1,2 | 1,2 | 1,0 | 1,1 |
+| schwach kauft (`shop1=2`) | 1,0 | 2,2 | 1,9 | 2,2 | 2,5 | 1,6 |
+| schwach B (`shop1=3`) | 1,5 | 2,2 | 1,7 | 1,4 | 2,1 | 1,6 |
+
+- Verfehlt: mittel in M4 bis M6 unter dem Ziel 1,3–1,7; zu leicht. Schwach bleibt unter 3,5, einzelne Reihen schaffen M3 bis M5 in 8 Versuchen nicht (gezählt als 9).
 - Unterschiede von 0,1 bis 0,2 liegen im Bereich der Streuung.
 - Frostkugel und Elektroschuss halten oder bremsen den Gegner. Dafür haben sie weniger Schaden und mehr Hitze als im ersten Entwurf, mit dem M2 für mittel auf 1,1 fiel.
 - Feste Bewaffnung auf Stufe 1 ohne Attribute, mittel: Die besten Vierer gewinnen M2 in 5 bis 6 von 6 Flügen, Zweier in 0 bis 3 von 6, M3 gewinnt keine Waffe. Gemessen vor der Änderung an Eis und Elektro.

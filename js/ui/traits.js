@@ -16,10 +16,10 @@
     const p = SP.parseKey(k), t = SP.traitsOf(p.id, p.lvl);
     return SP.traitOrder(p.id, p.lvl).slice(0, max || 99).map(function (id) { return chip(id, t.v[id], t.n); }).join('');
   };
-  /* Zeile für die Kachel: Rohstoffe schießen nicht, bei ihnen steht das Wort */
+  /* Kachel: Zeichen der Rolle (Basiswaffen) und die Eigenschaften; Rohstoffe schießen nicht und haben keine */
   H.traitTag = function (k) {
     const id = SP.parseKey(k).id;
-    return SP.MODULES[id].art === 'roh' ? H.artTag(id) : '<span class="t-eig">' + UI.traits(k, E.kachel) + '</span>';
+    return H.artTag(id) + (SP.MODULES[id].art === 'roh' ? '' : '<span class="t-eig">' + UI.traits(k, E.kachel) + '</span>');
   };
   /* Namen und Sätze, für „Details" */
   H.traitList = function (k) {
