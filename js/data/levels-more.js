@@ -53,7 +53,7 @@
          jeder Schuss im Zickzack läuft – Geröll und letztes Plattenpaar – Narziss, der selbst mit Platten und Ebenbild kämpft. */
       id: 'spiegelmeer', name: 'Mirror Sea', boss: 'narziss', tint: '#7fe3ff',
       desc: 'A frozen sea of mirror floes: every shot bounces once, including your own. Narcissus loves only his likeness.',
-      hpMul: 5, dmgMul: 10, bossDmg: 0.42, creditMul: 52, reward: 80000, first: 100000, druck: { every: 2.7, boss: 4.1, art: ['flanke', 'jagd', 'zange', 'peilung'] },
+      hpMul: 5, dmgMul: 10, bossDmg: 0.28, creditMul: 52, reward: 80000, first: 100000, druck: { every: 2.7, boss: 4.1, art: ['flanke', 'jagd', 'zange', 'peilung'] },
       stages: [
         {
           name: 'Drift Ice', welt: 0, druck: { every: 4, boss: 5, art: ['flanke', 'jagd', 'peilung'] }, guard: { type: 'schuetze', name: 'Ice Warden', arm: 'photonenlanze:6', hp: 2600, cr: 10000, way: 'acht', call: 'spiegler', every: 7 },

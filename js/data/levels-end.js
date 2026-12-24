@@ -97,10 +97,10 @@
          Verfolger, Dämmerung, jede auf den Schlag – Kronos, der sie alle benutzt. */
       id: 'herzwerk', name: 'Heartworks', boss: 'kronos', tint: '#5fd0c4',
       desc: 'The works that builds every fleet. Deep inside beats a heart, and everything moves to its rhythm.',
-      hpMul: 14, dmgMul: 23.5, bossDmg: 0.25, creditMul: 165, reward: 360000, first: 450000, druck: { every: 5.5, boss: 8, art: ['flanke', 'peilung', 'jagd', 'zange'] },
+      hpMul: 14, dmgMul: 23.5, bossDmg: 0.25, creditMul: 165, reward: 360000, first: 450000, druck: { every: 5, boss: 7, art: ['flanke', 'peilung', 'jagd', 'zange'] },
       stages: [
         {
-          name: 'Ring Shipyard', welt: 0, dmg: 0.8, druck: { every: 8, boss: 8, art: ['flanke', 'peilung', 'jagd'] }, guard: { type: 'bollwerk', name: 'Doorman', arm: 'photonenfaecher:9', hp: 11000, cr: 45000, way: 'kreuz', call: 'zahnling', every: 7 },
+          name: 'Ring Shipyard', welt: 0, dmg: 0.8, druck: { every: 7, boss: 8, art: ['flanke', 'peilung', 'jagd'] }, guard: { type: 'bollwerk', name: 'Doorman', arm: 'photonenfaecher:9', hp: 12500, cr: 45000, way: 'kreuz', call: 'zahnling', every: 7 },
           terrain: [
             { kind: 'takt', t: 0 },
             { kind: 'plattform', t: 5, x: 0.3, w: 100, h: 44, speed: 60, hub: 100, color: UHR, guns: [[-27, 20], [27, 20]] },
@@ -114,7 +114,7 @@
           ]
         },
         {
-          name: 'Rolling Mill', welt: 1, guard: { type: 'brutschiff', name: 'Nurse', arm: 'ionenfaecher:9', hp: 12500, cr: 45000, way: 'acht', call: 'drone', every: 5 },
+          name: 'Rolling Mill', welt: 1, guard: { type: 'brutschiff', name: 'Nurse', arm: 'ionenfaecher:9', hp: 14000, cr: 45000, way: 'acht', call: 'drone', every: 5 },
           terrain: [
             { kind: 'takt', t: 0 },
             { kind: 'spiegel', t: 3, x: 0.28, w: 120, a: 50, speed: 66 }, { kind: 'spiegel', t: 3, x: 0.72, w: 120, a: -50, speed: 66 },
