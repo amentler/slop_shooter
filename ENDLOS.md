@@ -245,7 +245,7 @@ Ab etwa G 6 ist die Dichte ausgereizt; dann wechselt das Spiel seine Regeln, nic
 | Minen und Scherben | 14 | Leger und Brut setzen aus |
 | Gegnergeschosse | 90 | normale Gegner verschieben den Schuss, Abschlussgegner nie |
 | gleichzeitige Angriffsarten | 3, mit Boss 2 | prüft der Generator |
-| freie Bahn | mindestens 70 px, Vorwarnung mindestens 0,8 s | wie `MISSIONEN.md` 3.2 |
+| freie Bahn | mindestens 70 px, Vorwarnung mindestens 0,55 s | wie `MISSIONEN.md` 3.2 |
 | Meteoriten | 10 | Abstand der Brocken wächst |
 
 Rechenzeit: Die schwerste erzeugte Etappe darf höchstens 15 % mehr je Bild kosten als Mission 3, die dichteste der Kampagne.
