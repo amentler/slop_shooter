@@ -197,7 +197,7 @@
   /* ---------- Rendering ---------- */
   let voll = 0;   // volle Bilder hintereinander, in denen der Vorrat gewartet hat
   function render() {
-    const los = performance.now();
+    const los = performance.now(); gfx.quality.umstellen();
     const S = SP.game.S;
     const p = S.p, t = S.t, c = gfx.leucht.stift(ctx);   // Zeichenstift der WebGL-Schicht, ohne WebGL ctx selbst
     const welt = gfx.welt.bild(S);   // Hintergrundwelt: in der Schicht unter allem, ohne WebGL auf eigener Leinwand unter dieser

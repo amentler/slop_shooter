@@ -96,4 +96,22 @@
     if (Q.lager) { ['kaputt', '{"v":99}', '{"v":"1","t":1}', 'null', null].forEach(function (x) { Q.lager.schreiben(x); sitzung(); if (Q.level() !== 3) t.ok('T Qualität: unlesbare Stufe ' + x + ' zählt als voll', false); }); }
     SP.importSave(keep); sitzung();
   });
+
+  T.push(function takt(t) {
+    /* Schnelle Bildschirme: gewechselt wird auf jedes zweite Bild; der längere Abstand ist gewollt und kein Ruckeln */
+    const Q = SP.gfx.quality, keep = SP.exportSave(); let uhr = 1e6; SP.resetSave(); Q.lager.schreiben(null); Q.sitzung();
+    const lauf = function (s, bild, ms) { let vor = uhr; for (const ende = uhr + s * 1000; uhr < ende;) { uhr += bild; if (Q.takt(uhr)) { Q.bild(uhr - vor, ms); vor = uhr; } } return Q.level(); };
+    const r = [lauf(3, 16.7, 3), lauf(12, 11.1, 6), lauf(12, 10, 6), lauf(12, 8.33, 6), lauf(6, 40, 20)]; lauf(5, 16.7, 3);
+    t.ok('T Qualität bleibt bei 90, 100 und 120 Hz im halben Takt voll und sinkt bei echtem Ruckeln: ' + r.join(), r.slice(0, 4).join() === '3,3,3,3' && r[4] < 3 && !!Q.lager.lesen());
+    /* Beim Umstellen der Leinwand bleibt das gezeigte Bild stehen, bis das nächste gezeichnet ist */
+    Q.lager.schreiben(null); Q.sitzung(); let da = false, danach = 0;
+    feld(0, function (D, S) {
+      const cv = document.getElementById('cv'), c = cv.getContext('2d'), hell = function () { return c.getImageData(5, 5, 1, 1).data[3]; }, resize = SP.gfx.resize; S.enemies.length = 0;
+      c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.fillStyle = '#ffffff'; c.fillRect(0, 0, 20, 20);
+      SP.gfx.resize = function () { danach++; return resize.apply(this, arguments); };
+      try { for (let i = 0; i < 60 && Q.level() === 3; i++) Q.bild(40, 20); da = Q.level() < 3 && hell() > 0 && !danach; SP.gfx.render(); } finally { SP.gfx.resize = resize; }
+    });
+    t.ok('T Stufenwechsel lässt kein leeres Bild stehen, das nächste Bild kommt in neuer Größe', da && danach === 1);
+    Q.lager.schreiben(null); Q.sitzung(); SP.importSave(keep);
+  });
 })();

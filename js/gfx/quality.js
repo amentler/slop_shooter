@@ -17,12 +17,13 @@
     { name: 'voll', dichte: 2, punkte: 3.6, fx: 2 }];
   const T = { fenster: 0.5, schlecht: 2, gut: 24, arbeit: 13, abstand: 19.5, leicht: 7, halb: 5.5, voll: 3.5 };   // Fenster in s, Zahl der Fenster, Zeiten in ms
   let fest = null, stufe = 3, n = 0, zeit = 0, lang = 0, arbeit = 0, boese = 0, gute = 0, warten = T.gut, halb = false, ziel = null, wartet = 0, vorher = null, letzte = 0, hertz = 16.7, anzeige = null;
+  let neueGroesse = false;
   const A = { fps: 0, ms: 0, max: 0, naechst: 0 };
   function wahl() { return fest !== null ? 'fest' : (SP.save && SP.save.grafik) || 'auto'; }
   function anwenden(v) {
     stufe = Math.max(0, Math.min(3, v));
     FX.quality(STUFEN[stufe].fx);
-    if (SP.game && SP.game.S) gfx.resize();
+    neueGroesse = !!(SP.game && SP.game.S);   // die Leinwand wird erst vor dem nächsten Zeichnen umgestellt, sonst stünde sie bis dahin leer
   }
   const TAG = 864e5, GEDULD = 2.5, lager = SP.ablage('-grafik');   // Sekunden, die ein Senken im Gefecht höchstens wartet
   function merken(v) { if (!SP.saveReadonly || SP.probe) try { lager.schreiben(JSON.stringify({ v: v, t: Date.now() })); } catch (e) { /* dann beginnt die nächste Sitzung mit voll */ } }
@@ -41,6 +42,8 @@
     lager: lager,   // für den Selbsttest
     /* Neuer Besuch: beginnt mit der gemerkten Stufe */
     sitzung: function () { vorher = ziel = null; stufe = 3; warten = T.gut; Q.neu(); },
+    /* Aufruf zu Beginn jedes Bilds (gfx.render) */
+    umstellen: function () { if (neueGroesse) { neueGroesse = false; gfx.resize(); } },
     level: function () { return stufe; },
     stufe: function () { return STUFEN[stufe]; },
     /* Einstellung übernehmen: beim Laden, beim Start eines Flugs und nach dem Umschalten im Menü. */
@@ -67,7 +70,7 @@
     /* Nach jedem gezeichneten Bild: Abstand zum vorigen und Rechenzeit in ms. */
     bild: function (d, ms) {
       if (d <= 0 || d > 400) return;   // Tabwechsel, Pause
-      n++; zeit += d; arbeit += ms; if (d > T.abstand || ms > T.arbeit) lang++;
+      n++; zeit += d; arbeit += ms; if (d > (halb && hertz < 13 ? Math.max(T.abstand, hertz * 2.4) : T.abstand) || ms > T.arbeit) lang++;   // im halben Takt ist der doppelte Abstand gewollt
       A.max = Math.max(A.max, d);
       if (zeit < T.fenster * 1000 || n < 5) return;
       const m = arbeit / n, quote = lang / n;
