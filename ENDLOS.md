@@ -337,14 +337,15 @@ Nachwuchs zählt wie heute fast nichts.
 | Ertrag | Höhe | wann gebucht |
 |---|---|---|
 | Rezepte | jedes entdeckte oder gekaufte | sofort |
-| Sold | 0,06 × W(C) je geschaffter Etappe, höchstens 25 Etappen je Lauf | mit der Etappe |
+| Sold | 0,015 × W(C) je geschaffter Etappe, höchstens 25 Etappen je Lauf | mit der Etappe |
 | Andenken | eine Waffe aus dem Lager des Laufs, ab fünf geschafften Etappen; Stufe höchstens die höchste Drop-Stufe von Mission C + 1; eingebaute Upgrades kommen mit | in der Auswertung; Schließen der Seite verschiebt nur die Wahl |
 
-Acht Etappen geben rund 0,5 W(C), so viel wie eine wiederholte Mission; zwanzig 1,2 W(C). Umgekehrt fließt nie Geld oder Besitz von der Kampagne in den Lauf.
+Fünf Etappen samt erstem Meilenstein geben rund 0,18 W(C) und damit weniger als die reine Siegprämie der zuletzt geschafften Mission (0,2 W(C)); der Sold für 25 Etappen 0,38 W(C).
+Nur ein sehr langer erster Lauf mit mehreren neuen Meilensteinen kann einmalig mehr bringen als ein Sieg. Der Lauf lohnt sich vor allem wegen Rezepten und Andenken. Umgekehrt fließt nie Geld oder Besitz von der Kampagne in den Lauf.
 
 ### 5.4 Meilensteine, je Art einmalig
 
-Bei 5, 10, 15, 20, 25, 30 geschafften Etappen: ein unbekanntes Rezept und 0,5 × W(C) für die Kampagne. Sind alle Rezepte bekannt, 0,75 × W(C). Mit dem tieferen Einstieg
+Bei 5, 10, 15, 20, 25, 30 geschafften Etappen: ein unbekanntes Rezept und 0,1 × W(C) für die Kampagne. Sind alle Rezepte bekannt, 0,12 × W(C). Mit dem tieferen Einstieg
 übersprungene Meilensteine zählen, sobald die Etappe darüber geschafft ist.
 
 ---
