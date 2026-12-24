@@ -28,7 +28,7 @@
   /* ---------- Auftritte ---------- */
   sys.kolossRein = function (art, x, y, vx, vy) {
     const S = G.S, d = K.arten[art], hp = d.hp * S.L.hpMul;
-    const e = { type: 'k_' + art, art: art, def: Object.assign({ koloss: true, solid: 'koloss', ai: 'koloss', color: K.farbe.ruhig }, d), x: x, y: y, x0: x, hp: hp, maxhp: hp, r: d.r, R: d.r, z: 1, t: 0, fireT: 0, burn: 0, burnT: 0,
+    const e = { type: 'k_' + art, art: art, def: Object.assign({ koloss: true, solid: 'koloss', treffer: sys.kolossTreffer, nah: sys.kolossNah, ai: 'koloss', color: K.farbe.ruhig }, d), x: x, y: y, x0: x, hp: hp, maxhp: hp, r: d.r, R: d.r, z: 1, t: 0, fireT: 0, burn: 0, burnT: 0,
       flash: 0, acc: 0, accT: 0, accCrit: false, ty: 0, vx: vx || 0, vy: vy || 0, ang: Math.PI / 2, rot: 0, dreh: vx ? Math.atan2(vy, vx) : 0, ph: S.enemies.length * 1.7,
       reiz: 0, wach: false, wut: 0, ruhe: 0, still: 0, aus: 0, rempT: 0, at: 1.4, nr: 0, tell: null, jagd: 0 };
     teile(e); S.enemies.push(e); return e;

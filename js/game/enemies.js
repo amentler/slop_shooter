@@ -71,8 +71,8 @@
 
   const clampX = function (x, m) { return Math.max(m, Math.min(W - m, x)); };
   const wrapA = function (a) { while (a > Math.PI) a -= TAU; while (a < -Math.PI) a += TAU; return a; };
-  /* Rang für alles, was selbst zielt oder sucht: Abstandsquadrat d2; Randgeschütze zählen doppelt, im Bosskampf viermal so weit entfernt. */
-  const zielRang = function (e, d2) { return e.zu ? Infinity : e.def.rand ? d2 * (G.S.boss ? 16 : 4) : d2; };
+  /* Rang für alles, was selbst zielt oder sucht: Abstandsquadrat d2; Randgeschütze zählen doppelt, im Bosskampf viermal so weit entfernt. Im Kraftwerk (kern.js) bleiben Rohre aus, Raketen und Werfer gehen vor. */
+  const zielRang = function (e, d2) { return e.zu || e.def.rohr ? Infinity : e.def.rang ? d2 * e.def.rang : e.def.rand ? d2 * (G.S.boss ? 16 : 4) : d2; };
   const lvlV = function () { return 1 + 0.1 * Math.min(SP.SHOT_IDX_MAX, G.S.idx | 0); };   // Geschosstempo steigt je Mission wie bei den alten Typen, höchstens bis Mission 6
   /* Grenzen des Endlosmodus (js/game/endlos.js; im Kampagnenflug ist S.endlos null): voll = Nachwuchs der Art typ setzt aus bzw. ohne typ wartet die Wellenuhr; dicht = zu viele Geschosse, normale Gegner verschieben den Schuss */
   const voll = function (typ) { return !!G.S.endlos && sys.endlosVoll(typ); };
@@ -302,7 +302,7 @@
             else { const n = SP.foe('faecher', S.idx); fan(e.x, e.y + e.r, leadFrom(e.x, e.y, v), n, SP.FOE.luecke * (n - 1), v, shotOf(d.fire, '#c9a6ff')); }
           }
         }
-        if ((e.y > V.H + 50 || e.x < -60 || e.x > W + 60) && !d.koloss) { e.dead = true; e.gone = true; continue; }
+        if ((e.y > V.H + 50 || e.x < -60 || e.x > W + 60) && !d.nah) { e.dead = true; e.gone = true; continue; }
       }
       if (e.burnT > 0) {
         e.burnT -= real; sys.dot(e, e.burn * real);
@@ -313,7 +313,7 @@
       e.accT -= real;
       if (e.acc > 0 && e.accT <= 0) sys.flushDmg(e);
       if (e.boss) sys.bodyHit(e, real);
-      else if (e.def.koloss) sys.kolossNah(e, real);   // Schleichflug: schiebt nur, solange er friedlich ist
+      else if (e.def.nah) e.def.nah(e, real);   // eigene Regel für Berührung (schleichflug.js, kern.js)
       else if (!p.dead && p.skill !== 'phase' && (!e.def.rand || p.skill === 'schild')) {   // Randgeschütze rammen nicht: das Schiff darf dicht heran
         if (sys.near(e, p.x, p.y, 9 * K.ship)) {
           const d = e.def;
@@ -323,7 +323,7 @@
         }
       }
       /* Wingmen: ein Zusammenstoß zerstört den Wingman (für den Rest der Mission) und den Gegner */
-      if (!e.dead && !S.over && !e.def.rand && !e.def.koloss) for (let wi = S.wings.length - 1; wi >= 0; wi--) {
+      if (!e.dead && !S.over && !e.def.rand && !e.def.nah) for (let wi = S.wings.length - 1; wi >= 0; wi--) {
         const w = S.wings[wi];
         if (sys.near(e, w.x, w.y, 6 * K.ship)) {
           S.wings.splice(wi, 1);

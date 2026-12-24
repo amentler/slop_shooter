@@ -756,6 +756,17 @@ Aufteilung für Handy, Tablet und PC sowie die weitere Bedienung: `WERKSTATT.md`
 - [A] Rückmeldung vom 24.12.2026: „Auch mal ein Level ohne das eigene Schiff, mit 5 Waffen und nur aufzuladende Schüsse und davon 3 Skillshots …“, dazu die Klarstellung: „… dass existierende Waffen (nicht zwingend schon entdeckt) vordefiniert in einem Flugzeug stecken (muss kein kaufbares sein) und dann muss man da fliegen.“ Keine neue Mechanik, keine neuen Waffen.
 - [V] Sondereinsätze (unter „Proben“ über den Szenarien): drei Flüge mit einem festen Leihflugzeug, das es nirgends zu kaufen gibt, je eine eigene Etappe von zwei bis drei Minuten mit Boss. Bedienung, Hitze und Energie wie im normalen Flug. „Fünf Schuss“ (Morgenstern): Donnerkeil, Sprengkopf, Schockwelle, Geschosshagel, Blitzwespen, alle nur aufgeladen. „Der Schwarm“ (Hornisse): nur Suchendes. „Auf Armlänge“ (Glutfaust): nur Flammen und Wellen. Vor dem Start sieht man Flugzeug und Waffen; der eigene Spielstand bleibt unberührt, und keine Waffe gilt danach als entdeckt. Offen: wohin die Einsätze endgültig kommen und was sie einbringen (Vorschlag: freiwillig in der Kampagne, mit eigener Belohnung).
 
+### Kernschmelze
+
+- [V] Probe mit dem eigenen Schiff unter „Proben“, Stärke wie Mission 7, etwa 3:30 lang. Entwurf: `KAMPAGNE.md`, Mission 7. Werte: `SP.KERN` und `SP.KERNWERK` in `js/data/kern.js`.
+- [A] Jeder eigene Schuss heizt den Reaktor, auch von Co-Pilot und Wingmen. [V] Gezählt wird möglicher Schaden je Zeit, nicht die Geschosszahl. Dauerfeuer mit der Ausrüstung von Mission 7 füllt den Balken in knapp 9 s, auch die stärkste nicht unter 5 s. Feuer heizt anderthalbmal, Eis halb so stark, rohes Eis kühlt.
+- [A] Raketenwerfer muss man ausschalten, Geschützen mit geraden Projektilen weicht man aus. [V] Werfer sind breite, schwankende Kästen mit Klappe, Rohre schmale Läufe mit sichtbarer Schussbahn. Raketen lassen sich abschießen, zerschellen an Wänden und verglühen mit ihrem Werfer. Selbstzielende Waffen lassen Rohre aus.
+- [V] Zwei Tore versperren den Weg: aufschießen oder mit Schaden hindurch. Blaue Ventile nehmen 25 % Hitze weg. Ohne Schuss kühlt der Reaktor in 10 s ganz ab.
+- [V] Voller Balken: 1,8 s Ansage, dann kostet eine Hitzewelle ein Viertel von Hülle und Schild und der Balken fällt auf die Hälfte. Wer sofort schweigt, wendet sie ab. Sie tötet nie.
+- [V] Man startet mit stummen Waffen; Schrift im Bild, Reaktoranzeige und pulsierende Knöpfe sagen es.
+- [V] Boss Janus: das heiße Gesicht ist unverwundbar und hat zwei Schulterwerfer, das kalte ist verwundbar, und Treffer darauf heizen nicht. Ab 35 % Leben heizt nichts mehr. Danach flieht man rund 15 bis 20 s durch die einstürzende Anlage; erst draußen ist die Mission geschafft.
+- [V] In jeder Mission: Langer Druck auf einen Waffenknopf schaltet alle Waffen stumm oder wieder an (Tastatur: 0), einmal mit Hinweis im Bild.
+
 ### Schleichflug „Schlafende Riesen“
 
 - [A] „Wie wäre es auch mit einem Schleichlevel, wo man mit Waffen auf keinen Fall weiterkommt, weil da übermächtige Gegner sind, die einen aber nicht angreifen.“ Man fliegt einfach hindurch, etwa mit Licht am Schiff und ohne Waffen; darauf muss man erst kommen, dann ist es einfach. Durchballern ist ziemlich schwierig.
