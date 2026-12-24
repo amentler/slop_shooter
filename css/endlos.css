@@ -11,7 +11,6 @@
 .el-kopf { display: flex; align-items: center; gap: 12px; }
 .el-schiff { flex: none; width: 84px; height: 70px; }
 .el-knoepfe { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; } .el-knoepfe p { text-align: center; }
-.el-art .lock { border: 1px solid currentColor; border-radius: 9px; padding: 2px 10px; white-space: nowrap; }
 
 /* Station und Auswertung */
 .el-station .st-h, .el-aus .st-h { margin-bottom: 8px; } .el-tot { text-shadow: 0 0 14px var(--c-danger); }
@@ -44,3 +43,13 @@
   .el-wahl { flex-direction: row; align-items: flex-start; } .el-wahl .el-art { flex: 1; }
   .el-spalten { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
 }
+
+/* Von null: Alles, was aus der Laufkasse kommt oder in sie fließt, ist türkisgrün; Beträge der Kampagne bleiben gelb (.el-kamp) */
+#app { --c-lauf: #5ff0c0; }
+.laufkasse .cr, .laufkasse #panel-credits { color: var(--c-lauf); } .laufkasse .el-kamp .cr { color: var(--c-credits); }
+.laufkasse #scr-panel header { border-bottom-color: var(--c-lauf); background: rgba(95,240,192,.08); }
+#panel-credits { text-align: right; } #panel-credits small { display: block; font-size: 11px; line-height: 1.1; font-weight: 700; letter-spacing: .06em; color: inherit; }
+.laufkasse #scr-game .top-right .cr::before { content: 'Laufkasse'; font-size: 11px; letter-spacing: .06em; margin-right: 5px; }
+.el-fuer { margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(var(--c-line-rgb),.18); }
+.el-wunsch p { margin-bottom: 4px; } .el-wunsch .inv { margin: 10px 0; } .el-wunsch .tile { min-height: 88px; padding-bottom: 4px; }
+.el-wunsch .el-stufe { font-size: 12px; color: var(--c-dim); } .el-wunsch .el-stufe.tief { color: var(--c-warn); }

@@ -27,10 +27,10 @@
       frei(3); UI.show('menu');
       ok('EF Hauptmenü: „Endlos" steht unter „Kampagne", vor Mission 3 gesperrt, danach offen', m0 && !$('menu-endlos').disabled && $('menu-endlos').textContent === 'Endlos');
       tu('endlosMenu');
-      const w1 = UI.view() === 'endlos' && body.textContent.indexOf('Mit meinem Schiff') >= 0 && body.textContent.indexOf('kommt bald') >= 0 && !!knopf('endlosNeu') && !knopf('endlosFort') && body.querySelectorAll('.el-art').length === 2;
+      const w1 = UI.view() === 'endlos' && body.textContent.indexOf('Mit meinem Schiff') >= 0 && !!body.querySelector('[data-art="neu"] [data-act="endlosNeu"][data-arg="neu"]') && !!knopf('endlosNeu') && !knopf('endlosFort') && body.querySelectorAll('.el-art').length === 2;
       SP.save.run.at[LV[1].id] = { st: 1, pz: 1, fails: 0, hier: 0 }; SP.save.run.live = LV[1].id; UI.render();
-      const w2 = body.textContent.indexOf('Erst den Einsatz in Mission 2 beenden') >= 0 && !knopf('endlosNeu') && act.endlosStart(ART).why === 'einsatz';
-      ok('EF Wahl der Art: „Mit meinem Schiff" mit „Los", „Von null" als gesperrte Karte; ein offener Kampagnen-Einsatz sperrt', w1 && w2);
+      const w2 = body.textContent.indexOf('Erst den Einsatz in Mission 2 beenden') >= 0 && !body.querySelector('[data-art="schiff"] [data-act="endlosNeu"]') && !!body.querySelector('[data-art="neu"] [data-act="endlosNeu"]') && act.endlosStart(ART).why === 'einsatz';
+      ok('EF Wahl der Art: „Mit meinem Schiff" mit „Los", „Von null" als zweite Karte (js/tests/endlosneu.js); ein offener Kampagnen-Einsatz sperrt nur die erste', w1 && w2);
 
       /* Kampagnenflug: kennt den Modus nicht */
       frei(3); tu('start', 0);

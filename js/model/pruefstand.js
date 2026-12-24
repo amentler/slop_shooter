@@ -54,6 +54,7 @@
   P.schreibt = function () { return !!echt && !ro; };   // darf der Flug in den Bericht? Nicht bei Entwicklerparametern
   P.betreten = function () {
     if (echt || !SP.dev()) return !!echt;
+    if (SP.save !== SP.root) SP.act.endlosVerlassen();   // sonst käme beim Verlassen der Stand eines Laufs von null als Kampagne zurück
     echt = SP.save; ro = SP.saveReadonly; texte = [SP.refunded, SP.moved, SP.gifted]; SP.saveReadonly = true;
     const d = ablage(); P.setze(d.jetzt || P.aus(echt));
     return true;

@@ -275,6 +275,57 @@
       if (phase === 5) { let w = ''; try { click('[data-act="nav"][data-arg="werkstatt"]'); w = 'Werkstatt-Inhalt ' + D.getElementById('panel-body').innerHTML.length + ' Zeichen'; } catch (e) { w = 'EXC ' + e.message; } log('Phase 5 Prototyp-Schlüssel im Speicher ' + JSON.stringify(st()) + ' ' + w + err()); }
     }
 
+    if (mode === 'endlosneu') {   // Endlosmodus „Von null" mit echter Speicherung über mehrere Neuladungen; Aufruf mit -budget 90000 -size "520,900"; reicht die Zeit nicht, setzt derselbe Aufruf mit -keep fort
+      await open('');
+      const phase = +(localStorage.getItem('qm-phase') || 0), nav = function (v) { return '[data-act="nav"][data-arg="' + v + '"]'; };
+      const next = function () { localStorage.setItem('qm-phase', phase + 1); localStorage.setItem('qm-log', JSON.stringify(out)); location.reload(); };
+      const kern = function () { const o = JSON.parse(SP.exportSave()); delete o.endlos; delete o.recipes; return o; };
+      const soll = function (name, gut, info) { log((gut && !err() ? 'OK      ' : 'FEHLER  ') + name + (info === undefined ? '' : ' => ' + JSON.stringify(info)) + err()); };
+      const L = function () { return SP.endlosLauf('neu'); }, txt = function () { return q('#panel-body').textContent.replace(/[\u00a0\u202f]/g, ' '); };
+      const kopf = function () { return q('#panel-credits').textContent; };
+      const flieg = async function () {   // bis zum Sieg im Zeitraffer, das Ende in der echten Bildschleife
+        for (let i = 0; i < 4000 && SP.game.S && !(SP.game.S.over && SP.game.S.overT < 0.5); i++) { const S = SP.game.S; SP.game.simulate(S.over ? 0.1 : S.t < 40 || (S.boss && S.boss.hp > S.boss.maxhp * 0.2) ? 2 : 0.3, 1); }  // kurze Schritte: endet der Flug im Zeitraffer, meldet er sich nicht bei der Oberfläche
+        const wie = SP.game.S && SP.game.S.over; SP.game.setPaused(false);
+        for (let i = 0; i < 300 && SP.ui.view() + (SP.game.S ? 'x' : '') !== 'endlos'; i++) { await new Promise(function (r) { requestAnimationFrame(r); }); await sleep(20); }   // auf echte Bilder warten: die virtuelle Zeit läuft ihnen sonst davon
+        const S = SP.game.S; return wie + (S ? ' (noch im Flug: ' + [S.over, S.overT, S.ended, SP.game.isPaused(), S.t] + ')' : '');
+      };
+      if (phase === 0) {
+        for (let i = 0; i < 4; i++) SP.save.completed[SP.LEVELS[i].id] = true; SP.save.unlocked = 5; SP.save.credits = 40000; SP.commit(); next(); return;
+      }
+      if (phase === 1) {
+        localStorage.setItem('qm-vor', JSON.stringify(kern()));   // nach dem Laden: erst dann ist der Stand in seiner gültigen Form
+        soll('Menü → Endlos → Von null → Los', click('#menu-endlos') === 'ok' && kopf().indexOf('Kampagne') === 0 && click('[data-act="endlosNeu"][data-arg="neu"]') === 'ok' && SP.endlosAktiv() === 'neu' && !!SP.game.S);
+        const w = await flieg(), l = L(); soll('Etappe 1 geflogen, Station', w === 'win' && l && l.nr === 2 && txt().indexOf('Für die Kampagne') >= 0 && kopf().indexOf('Laufkasse') === 0, { laufkasse: SP.save.credits, kampagne: SP.root.credits });
+        const c = SP.save.credits, k = SP.root.credits; click(nav('werkstatt')); SP.ui.wsTab('haendler'); const a = click('[data-act="pickBase"][data-arg="streu"]'), b = click('[data-act="buyW"][data-arg="streu"]');
+        soll('Waffe beim Händler aus der Laufkasse gekauft', b === 'ok' && SP.save.credits < c && SP.root.credits === k && !SP.root.inv['streu:1'], [a, b, c, SP.save.credits]);
+        click('[data-act="back"]'); const s = click('[data-act="endlosLos"]'); SP.game.simulate(12, 1); const cr = SP.game.S.credits; SP.game.setPaused(false); SP.game.setPaused(true); const u = click('#overlay [data-act="endlosStop"]');
+        soll('Etappe 2 aus der Pause unterbrochen', s === 'ok' && u === 'ok' && SP.ui.view() === 'menu' && SP.save === SP.root && L().paid === cr, { gesichert: cr, menue: q('#menu-endlos').textContent });
+        localStorage.setItem('qm-kasse', L().stand.credits); next(); return;
+      }
+      if (phase === 2) {
+        soll('nach dem Neuladen wartet Etappe 2, Kampagne aktiv', L() && L().nr === 2 && L().stand.credits === +localStorage.getItem('qm-kasse') && SP.save === SP.root && q('#menu-endlos').textContent.indexOf('Etappe 2 wartet') > 0, q('#menu-endlos').textContent);
+        click('#menu-endlos'); soll('Fortsetzen', click('[data-act="endlosFort"][data-arg="neu"]') === 'ok' && SP.save === L().stand && !!SP.save.inv['streu:1']);
+        click('[data-act="endlosLos"]'); SP.game.simulate(30, 1); localStorage.setItem('qm-kasse', SP.save.credits - L().paid + SP.game.S.credits); next(); return;   // Seite schließt mitten im Flug
+      }
+      if (phase === 3) {
+        if (L() && L().nr === 2) soll('Neuladen mitten im Flug: Münzen gesichert, Etappe 2 steht wieder an', L() && L().nr === 2 && L().stand.credits === +localStorage.getItem('qm-kasse'), [L().stand.credits, +localStorage.getItem('qm-kasse')]);
+        click('#menu-endlos'); click('[data-act="endlosFort"][data-arg="neu"]');
+        const et = L().nr; if (et < 6) { click('[data-act="endlosLos"]'); const wie = await flieg(); soll('nach dem Neuladen fortgesetzt und Etappe ' + et + ' geflogen', L() && L().nr === et + 1 && SP.ui.view() === 'endlos' && (et < 5 || txt().indexOf('Meilenstein Etappe 5 für die Kampagne') >= 0), wie); localStorage.setItem('qm-log', JSON.stringify(out)); location.reload(); return; }   // jede Etappe nach einem eigenen Neuladen
+        const e = q('[data-act="endlosEnde"]'); click(e); const r = e.textContent; await sleep(500); click(e);
+        soll('Lauf beendet nach Rückfrage, Andenken steht zur Wahl', r.indexOf('Nochmal') > 0 && L() && L().zu && SP.save === SP.root && txt().indexOf('Andenken wählen') >= 0, r); next(); return;
+      }
+      if (phase === 4) {
+        soll('nach dem Neuladen wartet das Andenken', q('#menu-endlos').textContent.indexOf('Andenken wartet') > 0 && click('#menu-endlos') === 'ok' && txt().indexOf('Andenken wählen') >= 0);
+        const t = [].slice.call(D.querySelectorAll('[data-act="endlosWunsch"]')).map(function (x) { return x.title; }), k = q('[data-act="endlosWunsch"]').dataset.arg, als = SP.endlosAndenken().filter(function (x) { return x.key === k; })[0].als, vor = SP.save.inv[als] || 0;
+        click('[data-act="endlosWunsch"]'); click('[data-act="endlosMit"]'); soll('Andenken mitgenommen', SP.save.inv[als] === vor + 1 && !L(), { zurWahl: t, als: als }); localStorage.setItem('qm-als', als); next(); return;
+      }
+      if (phase === 5) {
+        const vor = JSON.parse(localStorage.getItem('qm-vor')), nach = kern(), als = localStorage.getItem('qm-als'), anders = Object.keys(Object.assign({}, vor, nach)).filter(function (x) { return JSON.stringify(vor[x]) !== JSON.stringify(nach[x]); });
+        const plus = nach.credits - vor.credits, b = SP.endlosBest('neu'); nach.inv[als]--; if (!nach.inv[als]) delete nach.inv[als];
+        soll('Kampagne nach dem Lauf und dem Neuladen: nur Credits, Andenken (Lager, Marken) und Einstellungen anders', JSON.stringify(nach.inv) === JSON.stringify(vor.inv) && plus === 5 * SP.endlosSold(4) + SP.endlosMeilPraemie(4) && anders.every(function (x) { return ['credits', 'inv', 'had', 'neu'].concat(SP.ENDLOS_LAUF.einstellungen).indexOf(x) >= 0; }), { anders: anders, plus: plus, best: b.et });
+        click('[data-act="nav"][data-arg="kampagne"]'); soll('Kampagne öffnet mit ihrer eigenen Kasse', SP.ui.view() === 'kampagne' && kopf().indexOf('Laufkasse') < 0, kopf());
+      }
+    }
     if (mode === 'game') {
       await open('?credits=1');
       await step('Kampagne -> Start Mission 1', async function () { click('[data-act="nav"][data-arg="kampagne"]'); const n = D.querySelectorAll('[data-act="start"]').length; const r = click('#panel-body [data-act="start"][data-arg="0"]'); await sleep(400); return 'Startknöpfe sichtbar=' + n + ' ' + r + ' Waffen=' + q('#hud-weapons').textContent + err(); });
