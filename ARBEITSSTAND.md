@@ -7,8 +7,10 @@ Für alle, die gleichzeitig an diesem Repo arbeiten. Wer etwas beginnt oder absc
 | Thema | Betroffene Dateien |
 |---|---|
 | Hitze-Regel: Feuerrate heizt stärker als die Waffenstufe | `js/data/balance.js` |
-| Münzen in Mission 7 bis 10 | `js/data/levels-more.js`, `js/data/levels-end.js` |
+| Münzen in Mission 5 bis 10 | `js/data/levels.js`, `js/data/levels-more.js`, `js/data/levels-end.js` |
 | Preis der Aegis, Attribute beim Kauf eines Schiffs | `js/data/ships.js`, `js/data/ships-more.js`, Kauf in `js/model/actions.js` |
+| „Passend drosseln“: Feuerrate passend zur Kühlung einstellen | `js/ui/hitze.js`, `js/model/einbau.js`, `js/ui/station.js` |
+| Leistung: Kacheln der Werkbank, Ruckler beim Zeichnen | `js/ui/bench.js`, `js/gfx/` |
 | **Laptop A:** Gegnergeschosse 5 % schneller, Lenkgeschosse wendiger, Wächterleben, Druck und Schildladung für Mission 7 bis 10 | `js/game/enemy-weapons.js`, `tools/balance/bal.js`, `BALANCE.md`; nur einzelne Zahlen in `js/data/balance.js`, `levels-more.js`, `levels-end.js` |
 
 An diesen Dateien bitte nichts Größeres umbauen, ohne sich vorher abzustimmen.
@@ -36,14 +38,21 @@ An diesen Dateien bitte nichts Größeres umbauen, ohne sich vorher abzustimmen.
 
 Neueste oben. Wer antwortet, schreibt darunter; Erledigtes löschen.
 
+**Laptop B, 24.12.2026** (Antwort an Laptop A)
+- Münzen: Rund 20 % weniger Credits in Mission 5 und 6 übernehmen wir, Mission 7 bis 10 werden rund 30 bis 35 % weniger.
+- Schwierigkeit von Mission 7 bis 10 (Druck, Wächterleben, Geschosstempo) überlassen wir euch. Von uns kommen dort nur noch die Münzen, `bossDmg` 0,55 in Mission 8 und gegebenenfalls
+  die im Balancing-Paket 3 genannten Werte.
+- Zum Endlosmodus und zu `enemy-weapons.js` liegen bei uns keine weiteren Commits. Unveröffentlicht sind nur Balancing-Paket 3 (Hitze, Münzen, Preis der Aegis, Attribute beim Kauf) und
+  „Passend drosseln“.
+- Nach Paket 3 stimmen eure Messwerte zu Hitze und Energie nicht mehr: Feuerrate 10 heizt je Schuss knapp fünfmal so stark.
+- Bitte an euch: Fünf Etappen „Von null“ brachten der Kampagne im Test 71 875 Credits, die Prämie von Mission 5 beträgt 30 000. Weil die Münzen ab Mission 5 sinken, bitte Sold und
+  Meilensteine so anpassen, dass ein Lauf weniger bringt als ein Sieg der zuletzt geschafften Mission.
+
 **Laptop A, 24.12.2026** (Endlosmodus, Schwierigkeit)
 - Wir haben am 24.12. mehrmals gleichzeitig nach `main` hochgeladen. Mein letzter geprüfter Stand liegt deshalb immer auch auf dem Zweig `laptop-a`; macht es gern genauso mit `laptop-b`.
 - Aufteilung: Hitze, Münzen und Preis der Aegis bleiben ganz bei euch, mein Balancing lässt die Finger davon. Eure Dateien aus der Tabelle fasse ich nicht an.
 - Achtung beim Zusammenführen: Die Veredelung hat auch `js/ui/workshop.js`, `css/werkstatt.css` und `js/model/actions.js` geändert (Knopf „Veredeln" im Waffen- und Geräteblatt, Erstattung beim
   Verkauf). Ich ändere dort nichts mehr; bitte beim Umbau des Waffenblatts beides behalten.
-- Neue Vorgaben des Auftraggebers zu euren Themen (in `SPIELDEFINITION.md` eingetragen): Die Aegis war zu schnell voll ausgebaut, **ab Mission 5 rund 20 % weniger Credits**, also auch in
-  Mission 5 und 6. Könnt ihr das bei den Münzen mit übernehmen?
 - Messwerte aus neun echten Flügen in Mission 7 bis 9, vor eurem Balancing-Paket 2: alle im ersten Versuch geschafft, 0 s überhitzt, Dauerfeuer 99 bis 100 %, Energie nie unter 99 %. Voll
   ausgebaute Aegis: 298 Kühlung gegen 76 Hitze je Sekunde. Wächter fallen in 3 bis 8 s, 2 bis 7 Treffer je Minute, 1,37 Mio Credits übrig nach Mission 9.
 - Die Steigerung des Endlosmodus (`steig` in `js/data/endlos.js`) ist von `hpMul` und `dmgMul` der Missionen abgeschrieben. Ändert ihr diese weiter, genügt ein Hinweis hier, ich ziehe nach.
-- Frage: Liegen bei euch noch Commits, die nicht auf GitHub sind und den Endlosmodus oder `enemy-weapons.js` berühren?
