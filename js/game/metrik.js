@@ -34,7 +34,7 @@
   sys.berichtStart = function () {
     start();
     const S = G.S, b = S.ber; if (!b) return;
-    const p = S.p, a = teil('Wellen', 'wellen', S);
+    const p = S.p, a = teil('Waves', 'wellen', S);
     b.bau = SP.flugblatt.bau(S.shipId, S.st, S.weapons); b.welt = SP.flugblatt.welt(S.idx, S.stage, S.L, S.hilfe);
     b.m = { a: a, teile: [a], naechst: 0, verlauf: [[], [], [], [], [], []], x: p.x, y: p.y, hp: p.hull, sh: p.shield, weg: 0, wegS: 0, ko: {}, zugL: 0, zugT: 0, taste: 0, heiss: false, bilder: new Array(102).fill(0), dps: S.weapons.reduce(function (n, w) { return n + w.dps; }, 0) };
   };
@@ -65,7 +65,7 @@
     if (S.t >= M.naechst) { M.naechst += TAKT; [h, s, p.heat, e, S.enemies.length, S.eb.length].forEach(function (x, i) { M.verlauf[i].push(Math.round(x)); }); }
   };
   /* ---------- Schaden am eigenen Schiff ---------- */
-  const angriff = function (q) { return !q ? 'Umgebung' : q.def ? 'Rammen' : q.style === 'arc' ? 'Lichtbogen' : q.style || q.len !== undefined ? 'Strahl' : q.vx !== undefined ? 'Geschoss' : q.arc !== undefined || q.R !== undefined ? 'Welle' : 'Umgebung'; };
+  const angriff = function (q) { return !q ? 'Environment' : q.def ? 'Ramming' : q.style === 'arc' ? 'Arc' : q.style || q.len !== undefined ? 'Beam' : q.vx !== undefined ? 'Shot' : q.arc !== undefined || q.R !== undefined ? 'Wave' : 'Environment'; };
   const treffer = sys.berichtTreffer;
   sys.berichtTreffer = function (src, schild, huelle) {
     treffer(src, schild, huelle);
@@ -81,8 +81,8 @@
   /* ---------- Schaden an Gegnern ---------- */
   const wer = function (e) {
     const w = sys.woher || sys.mVon; if (w) return w;
-    const b = sys.wo; if (b) return b.nocrit ? b.color === '#9dffea' ? 'Reflexion' : 'Fähigkeit' : 'Wingmen';
-    return e.burnT > 0 && e.mB ? e.mB : 'Sonstiges';
+    const b = sys.wo; if (b) return b.nocrit ? b.color === '#9dffea' ? 'Reflection' : 'Ability' : 'Wingmen';
+    return e.burnT > 0 && e.mB ? e.mB : 'Other';
   };
   const spalte = function (a, w) { return zeile(a.wa, typeof w === 'string' ? w : w.key, 4); };
   sys.mSchaden = function (e, d) {   // d geht gleich vom Leben ab
@@ -96,7 +96,7 @@
   sys.mStrahl = function (w, dt, traf) { const M = messe(); if (M) { const z = spalte(M.a, w); z[1] += dt; if (traf) z[2] += dt; } };
   const fk = sys.useSkill;
   sys.useSkill = function () {   // zählt an der Abklingzeit: Nicht jede Fähigkeit meldet sich selbst (skills.js)
-    const M = messe(), b = M && G.S.ber, n = M && b.skill, cd = M && G.S.p.cd; sys.mVon = 'Fähigkeit';
+    const M = messe(), b = M && G.S.ber, n = M && b.skill, cd = M && G.S.p.cd; sys.mVon = 'Ability';
     const r = fk.apply(this, arguments); sys.mVon = null;
     if (M && G.S.p.cd > cd) { M.a.sk++; b.skill = n + 1; }
     return r;
@@ -118,7 +118,7 @@
     const S = G.S, M = messe(); if (!M) return;
     for (const e of S.enemies) if (e.dead && e.gone && !e.gast) { const raus = e.y > V.H - 10 || e.y < -30 || e.x < -50 || e.x > W + 50, z = art(M.a, e); z[raus ? 1 : 2]++; if (raus) z[5] += wert(e); }
   };
-  sys.mWeg = function (o) { const M = messe(); if (!M) return; if (o.type) { const n = o.type === 'weapon' ? 'Waffe ' + SP.MODULES[o.w.id].name.replace(/\u00AD/g, '') + ' ' + o.w.lvl : SP.PICKUPS[o.type].name; M.a.uv[n] = (M.a.uv[n] || 0) + 1; } else { M.a.mv[0]++; M.a.mv[1] += o.v; } };
+  sys.mWeg = function (o) { const M = messe(); if (!M) return; if (o.type) { const n = o.type === 'weapon' ? 'Weapon ' + SP.MODULES[o.w.id].name.replace(/\u00AD/g, '') + ' ' + o.w.lvl : SP.PICKUPS[o.type].name; M.a.uv[n] = (M.a.uv[n] || 0) + 1; } else { M.a.mv[0]++; M.a.mv[1] += o.v; } };
 
   /* ---------- Bildrate ---------- */
   const bild = sys.berichtBild;
@@ -147,7 +147,7 @@
     Object.keys(S.found).forEach(function (k) { const x = S.found[k]; f.push([x.name, x.n, x.type === 'weapon' ? 1 : 0]); });
     Object.keys(S.up).forEach(function (k) { const d = SP.PICKUPS[k]; if (S.up[k] && d && !S.found[d.name] && !S.found[d.name.replace(/ [+−]$/, '')]) f.push([d.name, S.up[k], 0]); });
     const v = { v: 2, teile: M.teile.map(knapp), dps: Math.round(M.dps), geld: { gesammelt: S.credits, praemie: L.reward || 0, erst: L.first || 0, bergung: L.salvage || 0 }, funde: f, offen: S.queue.length - S.qi,
-      wing: S.wings.length, tasten: M.taste > dt / 2 ? 'Tasten' : { touch: 'Finger', mouse: 'Maus', pen: 'Stift' }[finger] || 'keine', verlauf: { alle: TAKT, w: M.verlauf } };
+      wing: S.wings.length, tasten: M.taste > dt / 2 ? 'Keys' : { touch: 'Touch', mouse: 'Mouse', pen: 'Pen' }[finger] || 'none', verlauf: { alle: TAKT, w: M.verlauf } };
     if (S.schl) v.ko = M.ko;
     const b = bildrate(M.bilder); if (b) v.bild = b; if (SP.gfx.quality) v.grafik = SP.gfx.quality.stufe().name;
     return v;

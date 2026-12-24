@@ -71,7 +71,7 @@
       S.shake = 16; S.boss = null; S.eb.length = 0; S.ebeams.length = S.efronts.length = 0;
       SP.audio.music('none');
       S.enemies.forEach(function (o) { if (!o.dead) kill(o); });
-      if (!S.over) { S.over = 'win'; S.overT = 2.6; S.banner = { txt: 'MISSION ERFÜLLT', life: 2.6 }; if (armed.w) sys.signaturBeute(armed); }
+      if (!S.over) { S.over = 'win'; S.overT = 2.6; S.banner = { txt: 'MISSION COMPLETE', life: 2.6 }; if (armed.w) sys.signaturBeute(armed); }
     } else {
       FX.kill(e); if (e.def.rand) sys.randTod(e);
       if (e.guard) sys.guardKill();
@@ -141,7 +141,7 @@
         if (keepPickup(type, wpn).equipped) { auto = true; refreshStats(); sys.weaponButtons(); } // freier Platz: sofort ausgerüstet
         S.loot.push(label);
       }
-      FX.text(p.x, p.y - 30, (auto ? 'Ausgerüstet: ' : 'Waffe: ') + label, d.color, 'fund'); FX.ring(p.x, p.y, 34, d.color, 0.35);
+      FX.text(p.x, p.y - 30, (auto ? 'Equipped: ' : 'Weapon: ') + label, d.color, 'fund'); FX.ring(p.x, p.y, 34, d.color, 0.35);
       return;
     }
     const d = SP.PICKUPS[type];
@@ -149,7 +149,7 @@
     if (d.item) { // Waffen-Upgrade: wandert ins Inventar und wird in der Werkstatt auf eine Waffe angewendet
       if (S.test) { sys.testUp[d.item] = Math.min(SP.WUP_MAX, sys.testUp[d.item] + 1); refreshStats(); }
       else { keepPickup(type); S.loot.push(d.name); }
-      FX.text(p.x, p.y - 30, d.name + (S.test ? '' : ' → Inventar'), d.color, 'fund'); FX.ring(p.x, p.y, 34, d.color, 0.35);
+      FX.text(p.x, p.y - 30, d.name + (S.test ? '' : ' → Storage'), d.color, 'fund'); FX.ring(p.x, p.y, 34, d.color, 0.35);
       return;
     }
     if (d.attr) { // dauerhafte Verbesserung des Schiffs (im Testgelände nur für diesen Durchlauf)
@@ -165,7 +165,7 @@
     else if (type === 'wing' && S.wings.length < SP.WING_MAX) { // dauerhafter Wingman
       S.wings.push({ x: p.x, y: p.y + 20 });
       keepPickup(type);
-      if (!S.banner || !S.banner.warn) { S.banner = { txt: S.test ? 'Neuer Wingman' : 'Neuer Wingman, bleibt dauerhaft', life: 3, px: 19 }; FX.ring(p.x, p.y, 34, d.color, 0.35); return; }
+      if (!S.banner || !S.banner.warn) { S.banner = { txt: S.test ? 'New wingman' : 'New wingman, yours for good', life: 3, px: 19 }; FX.ring(p.x, p.y, 34, d.color, 0.35); return; }
     }
     FX.text(p.x, p.y - 30, d.name, d.color, 'fund');
     FX.ring(p.x, p.y, 34, d.color, 0.35);
@@ -689,7 +689,7 @@
           let guard = 0;
           while (w.fireT <= 0 && guard++ < 6) { shoot(w); w.fireT += 1 / w.rate; }
         }
-        if (p.heat >= 100) { p.heat = 100; p.overheat = true; S.beams.length = 0; FX.text(p.x, p.y - 34, 'ÜBERHITZT', '#ff5566', true); }
+        if (p.heat >= 100) { p.heat = 100; p.overheat = true; S.beams.length = 0; FX.text(p.x, p.y - 34, 'OVERHEATED', '#ff5566', true); }
       }
     } else S.beams.length = 0;
     if (!S.over) SP.audio.flags(p.overheat, p.pf < 1 && !p.dead, !!S.ship.skill && p.cd <= 0);

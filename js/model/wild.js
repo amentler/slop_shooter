@@ -14,15 +14,15 @@
     splitter: 45, kreis: 14, rueck: 36,   // höchstens so viele Splitter, Kreisende je Waffe, Rückkehrer im Bild
     sog: { zeit: [0.1, 0.08], kreis: [60, 35], tempo: 260, rest: 24 },   // Aufladen: Sekunden und Kreis auf (fast) Stufe 7 plus Zuwachs bis 10, px je Sekunde, Abstand zur Mitte, der bleibt
     text: {
-      durch: 'jeder durchschlagene Gegner macht das Geschoss größer',
-      expl: 'wer in der Explosion stirbt, explodiert selbst',
-      kalt: 'Gefrorene zerspringen und frieren Nachbarn ein',
-      streu: 'Schüsse zersplittern beim Einschlag',
-      such: 'ohne Ziel kreisen Geschosse ums Schiff, dann stürzen alle auf einen Gegner',
-      pendel: 'Schüsse kehren oben um und schwingen breit zurück',
-      lade: 'die Ladung zieht Gegner an, bevor sie losbricht'
+      durch: 'every enemy pierced makes the shot bigger',
+      expl: 'whoever dies in the explosion explodes too',
+      kalt: 'frozen enemies shatter and freeze their neighbors',
+      streu: 'shots splinter on impact',
+      such: 'with no target, shots circle the ship, then all dive on one enemy',
+      pendel: 'shots turn around at the top and swing back wide',
+      lade: 'the charge pulls enemies in before it breaks loose'
     },
-    kurz: { durch: 'Wachstum', expl: 'Kettenknall', kalt: 'Eisbruch', streu: 'Splitter', such: 'Schwarm', pendel: 'Rückkehr', lade: 'Sog' }   // Zeile im Waffenblatt; die Sätze stehen unter Details
+    kurz: { durch: 'Growth', expl: 'Chain Blast', kalt: 'Icebreak', streu: 'Splinters', such: 'Swarm', pendel: 'Return', lade: 'Pull' }   // Zeile im Waffenblatt; die Sätze stehen unter Details
   };
   /* Welche davon hat das Profil w? Liste der Kennungen, die auffälligste zuerst */
   function arten(w) {

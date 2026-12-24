@@ -129,7 +129,7 @@
     if (!SP.isPart(a) || !SP.isPart(b)) return { ok: false, why: 'none' };
     const id = a === b ? a : SP.fusionOf(a, b), s = SP.save;
     s.used = [b, a].concat(s.used || []).filter(function (x, i, l) { return l.indexOf(x) === i; }).slice(0, 12);
-    if (!id) { SP.noteTried(a, b); SP.commit(); return { ok: false, why: 'nofusion', text: 'Kombination nicht möglich' }; }
+    if (!id) { SP.noteTried(a, b); SP.commit(); return { ok: false, why: 'nofusion', text: 'Combination not possible' }; }
     const fresh = a !== b && !SP.knows(id), lohn = fresh ? SP.selbstEntdeckt(id) : 0;
     SP.commit();
     return { ok: true, id: id, fresh: fresh, lohn: lohn };

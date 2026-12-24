@@ -207,9 +207,9 @@
   }
 
   /* Hinweis auf den weggefallenen Waffenplatz, einmal nach dem Laden, sonst leer */
-  SP.movedText = function () { return SP.moved ? 'Neu: Die Vanguard hat zwei Waffenplätze. Die Waffe aus dem dritten liegt samt Kühler im Lager.' : ''; };
+  SP.movedText = function () { return SP.moved ? 'New: the Vanguard has two weapon slots. The weapon from the third is in storage, cooler included.' : ''; };
   /* Hinweis zur Gutschrift beim ersten Laden, sonst leer */
-  SP.giftText = function () { return SP.gifted ? 'Neu: Formgeber sind allein schwächer und stärken dafür Fusionen. ' + (SP.gifted > 1 ? SP.gifted + ' Energieblasen gleicher Stufe liegen' : 'Eine Energieblase gleicher Stufe liegt') + ' im Lager.' : ''; };
+  SP.giftText = function () { return SP.gifted ? 'New: shapers are weaker on their own but make fusions stronger. ' + (SP.gifted > 1 ? SP.gifted + ' energy orbs of the same level are' : 'An energy orb of the same level is') + ' in storage.' : ''; };
   /* Lesbarer Stand unter einem früheren Schlüssel oder null. */
   function oldSave() {
     for (let i = 0; i < SP.META.oldSaveKeys.length; i++) {

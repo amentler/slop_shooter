@@ -75,7 +75,7 @@
     const S = G.S;
     S.kuehl = 1; S.nacht = 0;   // Umfeld dieses Bildes (umfeld.js)
     while (S.terI < S.terQ.length && S.terQ[S.terI].t <= S.t) startTerrain(S.terQ[S.terI++]);
-    S.wer = 'Hinterhalt';   // Urheber für den Bericht (bericht.js)
+    S.wer = 'Ambush';   // Urheber für den Bericht (bericht.js)
     if (S.L.druck) sys.druck(dt);   // Angriffe, die in Bewegung halten (druck.js)
     if (!S.ter.length) { sys.randOrt(dt); return; }
     for (const b of S.ter) {
@@ -181,7 +181,7 @@
     p.x = Math.max(14, Math.min(W - 14, p.x)); p.y = Math.max(50, Math.min(V.H - V.bot, p.y));
     p.vx *= 0.5; p.vy *= 0.5;
     if (p.keyMode) { p.tx = p.x; p.ty = p.y; }
-    sys.hurt(SP.TERRAIN.touch * S.L.dmgMul, { hit: { push: SP.IMPACT.wall }, wer: 'Wand oder Fels' }, p.x - x0, p.y - y0);   // stößt vom Hindernis weg
+    sys.hurt(SP.TERRAIN.touch * S.L.dmgMul, { hit: { push: SP.IMPACT.wall }, wer: 'Wall or rock' }, p.x - x0, p.y - y0);   // stößt vom Hindernis weg
   }
 
   G.ROCK_HIT = ROCK_HIT;

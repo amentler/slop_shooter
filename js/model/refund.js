@@ -38,7 +38,7 @@
       const lvl = lvlOf(s.src.wcool[CO]);
       let sum = SP.WCOOL.price;
       for (let l = 1; l < lvl; l++) sum += SP.wcoolUpCost(l);
-      return { id: s.id + 'wcool', ship: s.id, name: 'Waffenkühler des Co-Piloten', lvl: lvl, value: sum };
+      return { id: s.id + 'wcool', ship: s.id, name: 'Co-pilot\'s weapon cooler', lvl: lvl, value: sum };
     });
   }
   /* Ist o die Fortsetzung von old? Missionen, Schiffe, Attribute und Geräte gehen im Spiel nie verloren; fehlt etwas davon,
@@ -72,7 +72,7 @@
   /* Hinweistext zur letzten Erstattung, leer ohne Erstattung. */
   SP.refundText = function () {
     const r = SP.refunded;
-    return r ? 'Erstattet: ' + r.items.map(function (x) { return x.name + (x.lvl > 1 ? ' (Stufe ' + x.lvl + ')' : ''); }).join(', ') +
-      ' – ◈\u00A0' + SP.util.fmt(r.credits, true) + '. Dein Schiff hat dafür keine Fassung mehr.' : '';
+    return r ? 'Refunded: ' + r.items.map(function (x) { return x.name + (x.lvl > 1 ? ' (level ' + x.lvl + ')' : ''); }).join(', ') +
+      ' – ◈\u00A0' + SP.util.fmt(r.credits, true) + '. Your ship no longer has a mount for it.' : '';
   };
 })();

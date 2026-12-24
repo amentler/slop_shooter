@@ -62,7 +62,7 @@
     }
     if (stun || root) {
       p.flash = 0.35;
-      FX.text(p.x, p.y - 34, stun ? 'BETÄUBT' : 'FESTGEHALTEN', stun ? COL.stun : COL.root, true);
+      FX.text(p.x, p.y - 34, stun ? 'STUNNED' : 'HELD', stun ? COL.stun : COL.root, true);
       FX.ring(p.x, p.y, 40, stun ? COL.stun : COL.root, 0.3);
       SP.audio.play(stun ? 'remove' : 'split');
     }

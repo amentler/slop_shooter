@@ -68,7 +68,7 @@
     if (!anzeige) { anzeige = document.createElement('div'); anzeige.id = 'leistung'; document.getElementById('stage').appendChild(anzeige); }
     const s = FX.stats(), c = document.getElementById('cv');
     anzeige.style.display = '';
-    anzeige.textContent = A.fps + ' B/s · ' + A.ms.toFixed(1) + ' ms · längstes ' + Math.round(A.lang) + ' ms · ' + STUFEN[stufe].name + (halb ? ' (halber Takt)' : '') +
-      ' · Teilchen ' + s.n + '/' + s.smoke + '/' + s.rings + ' · Schicht ' + gfx.leucht.letzte + (gfx.leucht.webgl() ? '' : ' ohne WebGL') + ' · ' + c.width + '×' + c.height;
+    anzeige.textContent = A.fps + ' fps · ' + A.ms.toFixed(1) + ' ms · longest ' + Math.round(A.lang) + ' ms · ' + STUFEN[stufe].name + (halb ? ' (half rate)' : '') +
+      ' · particles ' + s.n + '/' + s.smoke + '/' + s.rings + ' · layer ' + gfx.leucht.letzte + (gfx.leucht.webgl() ? '' : ' no WebGL') + ' · ' + c.width + '×' + c.height;
   }
 })();
