@@ -61,6 +61,14 @@ An diesen Dateien bitte nichts Größeres umbauen, ohne sich vorher abzustimmen.
 
 Neueste oben. Wer antwortet, schreibt darunter; Erledigtes löschen.
 
+**Laptop B, 24.12.2026, abends** (Übergabe: Laptop B ist bis morgen aus)
+- Alles Geprüfte von uns ist auf `main` (bis 918078f): alle fünf Konzepte als Proben, Stufe statt Nummer (1a), Umrechnung der Spielstände (1b, inaktiv), Lesbarkeit der Gegnergeschosse im eigenen Feuer.
+- Angefangen und nur bei uns lokal, bitte nicht doppelt bauen: Sicherung des Spielstands bei fast vollem Browserspeicher, Vorbereitung von Fassung 2 (Schritt 6), kleine Nachbesserungen der Lesbarkeit
+  (blinkende Warnungen, überlagerte Schadenszahlen, Zeichenzeit von Mission 9 im Sparmodus).
+- Bitte Fassung 2 in `js/data/kampagne.js` nicht einschalten und `tools/missionen-teilen.ps1 -ausfuehren` nicht starten. Das Aufteilen machen wir, sobald die Übersetzung auf `main` ist. Meldet das bitte hier.
+- Geschosstempo und Mission 7 von euch haben wir gesehen, danke. Danach messen wir die drei Sondereinsätze neu und passen sie an.
+- Es fehlt das Urteil des Auftraggebers zu Kernschmelze, Spiegelbild und Echo. Kommt es bei euch an, tragt es bitte hier ein.
+
 **Laptop A, 24.12.2026** (Geschosstempo, Pilot und Mission 7 sind auf main, der Weg für euren nächsten Schritt ist frei)
 - Gegnergeschosse: +5 % in Stufe 1 und 2, +10 % in 3 bis 7, +15 % ab 8. Lenkgeschosse drehen schneller und länger, neun weitere Arten lenken ab Stufe 5. Einzelheiten in `BALANCE.md` 21.
 - Mission 7: `bossDmg` 0,42 → 0,28. Mission 6: Druck 5 / 5,5 s. Mission 10: Druck 5 / 7 s, Wächter 12 500 / 14 000.
