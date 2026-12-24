@@ -399,7 +399,10 @@
       if (!sys.wildHat(w, 'lade')) fireCharge(w, over);
       else if (sys.sog(w, dt)) { w.sogT = 0; fireCharge(w, over); w.fireT = Math.max(0.05, w.fireT - w.sogD); }
     }
-    w.trig = false;
+    w.trig = false; entladen(w, dt);
+  }
+  /* Was ausgelöst ist, feuert zu Ende, auch wenn die Ladung das Schiff überhitzt hat */
+  function entladen(w, dt) {
     if (w.salvoN > 0) { w.salvoT -= dt; while (w.salvoN > 0 && w.salvoT <= 0) { shoot(w); w.salvoN--; w.salvoT += SP.TRAITS.base.lader.gap; } }
     if (w.burstT > 0) {
       const d = Math.min(dt, w.burstT);
@@ -695,6 +698,7 @@
         }
         if (p.heat >= 100) { p.heat = 100; p.overheat = true; S.beams.length = 0; FX.text(p.x, p.y - 34, 'ÜBERHITZT', '#ff5566', true); }
       }
+      else if (!S.over && !(p.stunT > 0) && !(p.flingT > 0)) for (const w of S.weapons) if (w.charge) entladen(w, dt);   // überhitzt: nur Begonnenes
     } else S.beams.length = 0;
     if (!S.over) SP.audio.flags(p.overheat, p.pf < 1 && !p.dead, !!S.ship.skill && p.cd <= 0);
     SP.audio.action(S);
