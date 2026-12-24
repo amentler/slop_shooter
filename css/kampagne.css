@@ -1,20 +1,20 @@
-/* Kampagne: zwölf Felder (zehn Missionen, Endlos, nach dem Ende der Rückblick) und das Blatt der gewählten Mission. Alles steht auf
+/* Kampagne: zehn Missionen (die letzte als breites Feld, nach dem Ende daneben der Rückblick) und das Blatt der gewählten Mission. Alles steht auf
    einer Seite: hoch ab 360 × 560 untereinander, breiter als 600 px nebeneinander (Handy quer ab 300 px Höhe). */
 #scr-panel[data-view="kampagne"] #panel-body { display: flex; max-width: 1040px; padding: 8px 10px max(8px, env(safe-area-inset-bottom)); }
 .ka { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
 .ka-g { flex: 1 1 0; min-height: 194px; max-height: 560px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(4, minmax(44px, 1fr)); gap: 6px; }
 .ka-t { position: relative; min-width: 0; overflow: hidden; padding: 0; font: inherit; color: var(--c-text-hi); text-align: left; cursor: pointer; touch-action: manipulation; border: 1px solid color-mix(in srgb, var(--tint) 55%, transparent); border-radius: 10px;
   background: radial-gradient(90% 110% at 60% 30%, color-mix(in srgb, var(--a, var(--tint)) 45%, #050817), #050817 85%); }
-.ka-t.breit { grid-column: span 2; }
+.ka-t[data-arg="9"] { grid-column: span 3; } .fertig .ka-t[data-arg="9"] { grid-column: span 2; }
 .ka-bild { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .8; } .ka-bild .a { fill: var(--a); } .ka-bild .b { fill: var(--b); stroke: none; } .ka-bild .b[fill="none"] { fill: none; stroke: var(--b); stroke-width: 2; }
-.ka-bild .l { fill: none; stroke: var(--b); stroke-width: 2; stroke-linecap: round; } .ka-bild .dick { stroke-width: 5; }
+.ka-bild .l { fill: none; stroke: var(--b); stroke-width: 2; stroke-linecap: round; }
 .ka-t::after { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 25%, rgba(5,8,23,.92) 88%), linear-gradient(100deg, rgba(5,8,23,.6), transparent 45%); }
 .ka-nr, .ka-n, .ka-zei, .ka-et { position: absolute; z-index: 1; } .ka-nr { left: 7px; top: 2px; font-size: 20px; line-height: 1.2; font-weight: 800; text-shadow: 0 0 10px var(--tint), 0 1px 3px #000; }
-.ka-n { left: 7px; right: 4px; bottom: 4px; font-size: 12.5px; line-height: 1.15; font-weight: 700; white-space: nowrap; text-shadow: 0 1px 3px #000; } .ka-n small { margin-left: 8px; font-size: 12px; font-weight: 500; color: var(--c-text); }
+.ka-n { left: 7px; right: 4px; bottom: 4px; font-size: 12.5px; line-height: 1.15; font-weight: 700; white-space: nowrap; text-shadow: 0 1px 3px #000; }
 .ka-zei { right: 5px; top: 4px; display: flex; align-items: center; gap: 3px; } .ka-zei .wicon { width: 22px; height: 22px; border-radius: 50%; background: rgba(5,8,23,.75); }
 .ka-ok { width: 18px; height: 18px; font-style: normal; font-size: 12px; font-weight: 800; line-height: 18px; text-align: center; color: var(--c-ink); background: var(--c-ok); border-radius: 50%; }
 .ka-zu { width: 16px; height: 16px; fill: var(--c-text); } .ka-et { right: 6px; top: 28px; display: flex; gap: 3px; } .ka-et i { width: 11px; height: 5px; border-radius: 3px; background: rgba(255,255,255,.3); } .ka-et .ok { background: var(--c-ok); } .ka-et .on { background: var(--c-text-hi); }
-.ka-t:not(.ok) .ka-et { top: 10px; } .ka-t.zu { border-color: rgba(var(--c-line-rgb),.3); } .ka-t.zu .ka-bild { opacity: .22; filter: grayscale(.8); } .ka-t.zu .ka-nr, .ka-t.zu .ka-n { color: var(--c-text); text-shadow: none; } .ka-t:disabled { cursor: default; }
+.ka-t:not(.ok) .ka-et { top: 10px; } .ka-t.zu { border-color: rgba(var(--c-line-rgb),.3); } .ka-t.zu .ka-bild { opacity: .22; filter: grayscale(.8); } .ka-t.zu .ka-nr, .ka-t.zu .ka-n { color: var(--c-text); text-shadow: none; }
 .ka-t.dran { border-color: var(--c-main); box-shadow: 0 0 14px -2px var(--c-main); } .ka-t.sel { border-color: var(--c-text-hi); box-shadow: 0 0 0 1px var(--c-text-hi), 0 0 18px var(--tint); } .ka-t:active .ka-bild { opacity: 1; }
 .ka-stern { position: absolute; left: 0; right: 0; top: 0; bottom: 14px; display: grid; place-content: center; z-index: 1; font-style: normal; font-size: 30px; color: var(--tint); text-shadow: 0 0 14px var(--tint); }
 /* Blatt der gewählten Mission */
@@ -30,3 +30,6 @@
   .ka-b > .ka-bild { left: 0; width: 100%; height: 60%; top: 0; opacity: .5; -webkit-mask: linear-gradient(#000 40%, transparent); mask: linear-gradient(#000 40%, transparent); }
 }
 @media (min-width: 600px) and (max-height: 420px) { .ka-g { min-height: 0; } .ka-luft { display: none; } .ka-b { padding: 7px 10px 8px; } .ka-b > .ka-bild { opacity: .28; height: 100%; } .ka-b h3 { font-size: 17px; } }
+/* Hauptmenü ohne Rollen: niedrig (Browserleiste) enger, quer zweispaltig unter dem Schriftzug */
+@media (max-height: 660px) { .menu { gap: 8px; } .menu .btn.big { min-height: 50px; padding: 6px 12px; line-height: 1.2; } .menu #titel { width: min(95vw, 44vh); margin-bottom: 8px; } }
+@media (min-width: 600px) and (max-height: 460px) { .menu { display: grid; grid-template-columns: 1fr 1fr; width: min(620px, 92vw); } .menu #titel { grid-column: 1 / -1; justify-self: center; width: min(95vw, 60vh); margin: 0; } #menu-note { grid-column: 1 / -1; } }

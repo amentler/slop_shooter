@@ -1,5 +1,5 @@
 /* Selbsttest „Kampagne" (?selftest=1): Alles auf einer Seite in Handygrößen (auch mit Browserleiste), gemessen in einem Rahmen echter
-   Größe; Auswahl, Start, laufender Einsatz, Verstärkung, stärkeres Schiff, Endlos, Rückblick. t = { ok, near, tap }. */
+   Größe; Auswahl, Start, laufender Einsatz, Verstärkung, stärkeres Schiff, Rückblick; dazu die Höhe des Hauptmenüs. t = { ok, near, tap }. */
 (function () {
   'use strict';
   const SP = window.SP;
@@ -33,6 +33,16 @@
       f.remove();
       ok('K Kampagne ' + g.join('×') + ': nichts rollt, jede Fläche ab 44 px, Texte passen (' + n + ' Bilder) ' + weg.length + ' ' + weg.slice(0, 3).join(', '), !weg.length);
     });
+    /* Hauptmenü mit laufendem Einsatz und ruhendem Lauf: nichts rollt */
+    { stand(5, true); SP.act.endlosStart('neu', { ersetzen: true }); SP.act.endlosVerlassen(); UI.show('menu'); const e = q('#menu-endlos'), weg = [];
+      [[360, 560], [360, 640], [390, 844], [640, 300], [640, 360], [844, 390]].forEach(function (g) {
+        const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;left:0;top:0;border:0;visibility:hidden;width:' + g[0] + 'px;height:' + g[1] + 'px'; document.body.appendChild(f);
+        const d = f.contentDocument; d.open(); d.write('<!DOCTYPE html><html lang="de"><head><style>' + css + '</style></head><body><div id="app" data-ort="menu">' + q('#scr-menu').outerHTML + '</div></body></html>'); d.close();
+        const m = d.getElementById('scr-menu'); if (m.scrollHeight > m.clientHeight + 1 || m.scrollWidth > m.clientWidth + 1) weg.push(g.join('×') + ' ' + m.scrollHeight + '/' + m.clientHeight);
+        [].forEach.call(d.querySelectorAll('.menu .btn'), function (b) { const r = b.getBoundingClientRect(); if (r.height && (r.height < 44 || r.top < 0 || r.bottom > g[1] || b.scrollWidth > b.clientWidth + 1)) weg.push(g.join('×') + ' ' + b.textContent); }); f.remove();
+      });
+      ok('K Hauptmenü rollt in keiner Handygröße, ein ruhender Lauf heißt „Lauf fortsetzen" ' + weg.slice(0, 4).join(', '), !weg.length && !q('#menu-run').hidden && !e.disabled && /Lauf fortsetzen · Etappe 1/.test(e.textContent));
+      SP.act.endlosEnde('neu'); if (SP.endlosWartet()) SP.act.endlosAndenken(null); }
     /* Auswahl und Start */
     stand(3); const a1 = an() === 3 && !!q('.ka-t.dran.sel') && !!q('.ka-b [data-act="start"][data-arg="3"]') && document.querySelectorAll('.ka-b [data-act="start"]').length === 1;
     const a2 = tap('.ka-t[data-arg="0"]') && an() === 0 && !!q('.ka-b [data-act="start"][data-arg="0"]') && q('.ka-b h3').textContent === LV[0].name, a3 = tap('.ka-t[data-arg="7"]') && an() === 7 && !q('.ka-b [data-act="start"]') && /Erst Mission 7/.test(q('.ka-start').textContent);
@@ -43,8 +53,8 @@
     stand(5, true); const h = q('.ka-b').textContent, e1 = an() === 5 && /Etappe 2/.test(q('.st-btns .pri').textContent) && !!q('[data-act="runQuit"]') && /Verstärkung/.test(h) === SP.hilfe(5) > 0 && SP.hilfe(5) > 0 && !!q('.ka-t.dran .ka-et');
     const schiff = SP.bessereWahl(), e2 = !!schiff && tap('[data-act="zumSchiff"]') && UI.view() === 'hangar';
     ok('K Laufender Einsatz: gewählt, Weiter und Von vorn, Verstärkung; der Hinweis auf ein stärkeres Schiff führt in den Hangar', e1 && e2);
-    stand(10); const f1 = !!q('[data-act="rueckblick"]'), f2 = tap('.ka-endlos') && UI.view() === 'endlos'; stand(1); const f3 = q('.ka-endlos').disabled && !q('[data-act="rueckblick"]');
-    ok('K Endlos und Rückblick: nach dem Ende beide da, vorher ist Endlos gesperrt', f1 && f2 && f3);
+    stand(10); const f1 = tap('[data-act="rueckblick"]'); if (UI.actions.abEnde) UI.actions.abEnde('kampagne'); stand(1);
+    ok('K Rückblick nur nach dem Ende; kein Eintrag für den Endlosmodus', f1 && !q('[data-act="rueckblick"]') && !q('.ka [data-act="endlosMenu"]') && document.querySelectorAll('.ka-t').length === 10);
     UI.show('menu'); SP.importSave(keep);
   });
 })();

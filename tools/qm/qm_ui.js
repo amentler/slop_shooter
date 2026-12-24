@@ -303,7 +303,7 @@
         localStorage.setItem('qm-kasse', L().stand.credits); next(); return;
       }
       if (phase === 2) {
-        soll('nach dem Neuladen wartet Etappe 2, Kampagne aktiv', L() && L().nr === 2 && L().stand.credits === +localStorage.getItem('qm-kasse') && SP.save === SP.root && q('#menu-endlos').textContent.indexOf('Etappe 2 wartet') > 0, q('#menu-endlos').textContent);
+        soll('nach dem Neuladen wartet Etappe 2, Kampagne aktiv', L() && L().nr === 2 && L().stand.credits === +localStorage.getItem('qm-kasse') && SP.save === SP.root && q('#menu-endlos').textContent.indexOf('Lauf fortsetzen · Etappe 2') > 0, q('#menu-endlos').textContent);
         click('#menu-endlos'); soll('Fortsetzen', click('[data-act="endlosFort"][data-arg="neu"]') === 'ok' && SP.save === L().stand && !!SP.save.inv['streu:1']);
         click('[data-act="endlosLos"]'); SP.game.simulate(30, 1); localStorage.setItem('qm-kasse', SP.save.credits - L().paid + SP.game.S.credits); next(); return;   // Seite schließt mitten im Flug
       }
