@@ -38,6 +38,7 @@
       dev: false,                // Entwicklermodus (SP.dev): zeigt alle Rezepte und das Testgelände
       bloom: true, grafik: 'auto',   // Grafik: auto | hoch | spar (js/gfx/quality.js)
       wbSide: 'links',           // Seite der Waffenknöpfe im Flug: 'links' oder 'rechts' (der Skill-Knopf liegt gegenüber)
+      balken: 0,                 // 1 = der erste Flug hat die Namen der Balken schon gezeigt (js/ui/hud.js)
       volFx: 2, volMu: 2         // Lautstärke Effekte / Musik: 0 aus, 1 leise, 2 mittel, 3 laut
     };
   }
@@ -134,7 +135,7 @@
       s.ups[u] = Math.min(9999, Math.max(0, n));
     });
     s.wing = Math.min(SP.WING_MAX, Math.max(0, Math.floor(+o.wing || 0)));
-    s.bloom = o.bloom !== false; s.wbSide = o.wbSide === 'rechts' ? 'rechts' : 'links';
+    s.balken = o.balken ? 1 : 0; s.bloom = o.bloom !== false; s.wbSide = o.wbSide === 'rechts' ? 'rechts' : 'links';
     s.grafik = o.grafik === 'hoch' || o.grafik === 'spar' ? o.grafik : 'auto';
     ['volFx', 'volMu'].forEach(function (k) { const v = Math.floor(+o[k]); s[k] = o[k] != null && v >= 0 && v <= 3 ? v : 2; });   // fehlt in alten Spielständen: mittel
     SP.refundLost(s, o, old);

@@ -148,6 +148,10 @@ Kühler, Stufe, Feuerrate und Krit sind vier gleiche Knöpfe im Waffenblatt. Weg
 
 Zahlenwerte sind aus Waffen-, Händler- und Ergebnisblatt entfernt (genaue Werte nur noch im Testgelände).
 
+### B19 – Balken im Flug ohne Bedeutung – BEHOBEN
+
+Vier gleiche Balken waren nur an der Farbe zu unterscheiden. Jetzt: Zeichen vor jedem Balken (`js/ui/zeichen.js`, auch in Werkstatt, Hangar und auf Geräten), Leben und Schild kräftig, Hitze und Energie schmal, Warnwort statt Nachlesen, Flamme auf pausierenden Waffen, Erklärung in der Pause. Höhe des Blocks unverändert 44 px, Notch berücksichtigt. Energie ist überall violett (Gelb gehört den Credits), Panzerung grün wie das Leben. Ersetzt den Balkenteil von Aufgabe A4.
+
 ### In Ordnung
 
 Hauptmenü, Kampagne, Missionsende (`ux_menu_n.png`, `ux_kamp_n.png`, `ux_kamp_w.png`, `ux_end_n.png`, `ux_end_w.png`). Die Waffen-Icons sind eigenständig und gut erkennbar; die Kacheln sind mindestens 78 × 80 px groß.

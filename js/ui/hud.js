@@ -36,19 +36,36 @@
   function setz(k, v, tun) { if (alt[k] !== v) { alt[k] = v; tun(v); } }
   function breite(k, v) { setz(k, Math.round(v * 5) / 5, function (w) { H_[k].style.width = w + '%'; }); }
   function klasse(k, el, name, an) { setz(k, !!an, function (v) { el.classList.toggle(name, v); }); }
+  /* Vier Balken oben links: Zeichen, Balken und ein kurzes Wort nur, wenn es etwas sagt – eine Warnung oder, einmal beim ersten
+     Flug, der Name. Schwellen mit Abstand zwischen An und Aus, damit nichts flattert. */
+  const LERNEN = 9;   // Sekunden, in denen der erste Flug die Namen zeigt
+  const an = {};
+  function schwelle(k, v, ein, aus) { an[k] = an[k] ? (ein > aus ? v > aus : v < aus) : (ein > aus ? v >= ein : v <= ein); return an[k]; }
+  let lernt = false;
+  function wort(k, w, name) { setz('wort-' + k, w || (lernt ? name : ''), function (v) { H_['w' + k].textContent = v; }); }
   function hud(reset) {
     const S = SP.game.S;
     if (reset || !H_.hull) {
-      H_.shown = null; for (const k in alt) delete alt[k];
-
+      H_.shown = null; for (const k in alt) delete alt[k]; for (const k in an) delete an[k];
+      SP.ui.zeichen.liste.forEach(function (z) {
+        const b = document.querySelector('#hud .hb.' + z.id); H_['b' + z.id] = b; H_['w' + z.id] = b.querySelector('.hb-w');
+        if (!b.querySelector('svg')) b.insertAdjacentHTML('afterbegin', SP.ui.zeichen.svg(z.id));
+      });
+      H_.waffen = document.getElementById('hud-weapons');
+      lernt = !S.test && !SP.save.balken;
       ['hull', 'shield', 'heat', 'energy', 'credits', 'boss', 'bossbar', 'bossname', 'skill'].forEach(function (k) { H_[k] = document.getElementById('hud-' + k); });
       H_.skill.textContent = S.ship.skill ? S.ship.skill.name : ''; H_.skill.style.display = S.ship.skill ? '' : 'none';   // Schiffe ohne Fähigkeit haben keinen Knopf
     }
     const p = S.p;
     breite('hull', 100 * p.hull / S.st.hull);
     breite('shield', 100 * p.shield / S.maxShield);
-    breite('heat', p.heat); klasse('heiss', H_.heat.parentNode, 'over', p.overheat);
-    breite('energy', 100 * p.energy / S.st.energyCap); klasse('leer', H_.energy.parentNode, 'over', p.pf < 1);
+    if (lernt && S.t > LERNEN) { lernt = false; SP.save.balken = 1; SP.persist(); }
+    const en = 100 * p.energy / S.st.energyCap, leer = p.pf < 1, heiss = schwelle('heiss', p.heat, 80, 74), knapp = schwelle('knapp', en, 20, 25);
+    breite('heat', p.heat); breite('energy', en);
+    klasse('h-warn', H_.bheat, 'warn', heiss || p.overheat); klasse('h-over', H_.bheat, 'over', p.overheat); klasse('pause', H_.waffen, 'pause', p.overheat);
+    klasse('e-warn', H_.benergy, 'warn', knapp || leer); klasse('e-over', H_.benergy, 'over', leer); klasse('e-ruhig', H_.benergy, 'ruhig', !lernt && !schwelle('mittel', en, 60, 64));
+    wort('hull', '', 'Leben'); wort('shield', '', 'Schild');
+    wort('heat', p.overheat ? 'Überhitzt' : heiss ? 'Heiß' : '', 'Hitze'); wort('energy', leer ? 'Energie leer' : knapp ? 'Energie knapp' : '', 'Energie');
     if (H_.shown !== S.credits) { H_.shown = S.credits; H_.credits.textContent = SP.util.fmt(S.credits); }
     if (S.ship.skill) { setz('cd', (p.cd / p.cdMax).toFixed(2), function (v) { H_.skill.style.setProperty('--cd', v); }); klasse('bereit', H_.skill, 'ready', p.cd <= 0); }
     const wbs = document.getElementById('hud-weapons').children;

@@ -23,9 +23,10 @@
     const d = Math.max(SICHT, Math.abs(g - f));
     return g > f ? [Math.min(f, 1 - SICHT), Math.min(1, f + d)] : [Math.max(0, f - d), f];
   }
+  function zeichen(cls) { return /^hitze/.test(cls) ? UI.zeichen.svg('heat') : /^energie/.test(cls) ? UI.zeichen.svg('energy') : ''; }
   function bar(name, f, cls, g) {
     const w = weiten(f, g), p = function (x) { return (x * 100).toFixed(1) + '%'; };
-    return '<span class="wb-r ' + (cls || '') + '" data-f="' + f.toFixed(4) + '"><small>' + name + '</small><i class="wb-b"><u style="width:' + p(w[1]) + '"></u><b style="width:' + p(w[0]) + '"></b></i></span>';
+    return '<span class="wb-r ' + (cls || '') + '" data-f="' + f.toFixed(4) + '"><small>' + name + zeichen(cls) + '</small><i class="wb-b"><u style="width:' + p(w[1]) + '"></u><b style="width:' + p(w[0]) + '"></b></i></span>';
   }
   /* Füllungen { wucht, tempo, hitze } der Waffe k in der Fassung slot (−1 = im Lager), mit Platz-, Co-Pilot-Bonus und
      Waffenkühler; kuehl = Kühlerstufe, die statt der eingebauten gelten soll */
