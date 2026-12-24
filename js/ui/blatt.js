@@ -1,6 +1,6 @@
 /* Bausteine der Werkstatt-Blätter: Balken statt Zahlen, Pfeile statt Zahlenpaare und das Aufklappen von „Details" und
-   „Mehr". Grundsatz: auf den ersten Blick steht nur, was die Waffe tut; genaue Zahlen stehen in Elementen mit der Klasse
-   d-only (sichtbar nach „Details"), seltene Aktionen in m-only (nach „Mehr"). Das Blatt trägt dafür die Klassen von
+   „Mehr". Grundsatz: auf den ersten Blick steht nur, was die Waffe tut; Beschreibungen stehen in Elementen mit der
+   Klasse d-only (sichtbar nach „Details"), seltene Aktionen in m-only (nach „Mehr"). Das Blatt trägt dafür die Klassen von
    UI.sheet.cls(); umgeschaltet wird ohne Neuzeichnen, der Zustand gilt, bis etwas anderes gewählt wird. */
 (function () {
   'use strict';
@@ -15,14 +15,41 @@
     hitze: function (w) { return clamp(Math.sqrt(w.heat / 45), 0.05, 1); }
   };
   const NAMES = { wucht: 'Wucht', tempo: 'Tempo', hitze: 'Hitze' };
-  function bar(name, f, cls, g) {   // g = Füllung nach dem nächsten Ausbau: der Zuwachs glimmt dahinter
-    return '<span class="wb-r ' + (cls || '') + '"><small>' + name + '</small><i class="wb-b">' + (g > f ? '<u style="width:' + (g * 100).toFixed(1) + '%"></u>' : '') + '<b style="width:' + (f * 100).toFixed(1) + '%"></b></i></span>';
+  /* g = Füllung nach dem Ausbau: der hellere Abschnitt ist der Unterschied – angehängt, wenn der Wert wächst, abgeschnitten, wenn
+     er sinkt. Auch kleine Änderungen sind zu sehen (mindestens SICHT der Leiste). */
+  const SICHT = 0.05;
+  function weiten(f, g) {
+    if (g === undefined || Math.abs(g - f) < 1e-4) return [f, 0];
+    const d = Math.max(SICHT, Math.abs(g - f));
+    return g > f ? [Math.min(f, 1 - SICHT), Math.min(1, f + d)] : [Math.max(0, f - d), f];
   }
-  /* Drei Balken einer Waffe; to = Schlüssel nach dem nächsten Ausbau. Danach ihre Rolle (Basiswaffen) und die Symbole ihrer Eigenschaften (js/ui/traits.js). */
-  H.bars = function (k, to) {
-    const st = SP.shipStats(SP.save.ship), w = SP.buildWeapon(k, st), n = to ? SP.buildWeapon(to, st) : null;
-    return '<span class="wbars">' + ['wucht', 'tempo', 'hitze'].map(function (x) { return bar(NAMES[x], SCALE[x](w), x, n ? SCALE[x](n) : 0); }).join('') + '</span><span class="w-eig">' + H.artRow(k) + UI.traits(k) + '</span>';
+  function bar(name, f, cls, g) {
+    const w = weiten(f, g), p = function (x) { return (x * 100).toFixed(1) + '%'; };
+    return '<span class="wb-r ' + (cls || '') + '" data-f="' + f.toFixed(4) + '"><small>' + name + '</small><i class="wb-b"><u style="width:' + p(w[1]) + '"></u><b style="width:' + p(w[0]) + '"></b></i></span>';
+  }
+  /* Füllungen { wucht, tempo, hitze } der Waffe k in der Fassung slot (−1 = im Lager), mit Platz-, Co-Pilot-Bonus und
+     Waffenkühler; kuehl = Kühlerstufe, die statt der eingebauten gelten soll */
+  H.fuell = function (k, slot, kuehl) {
+    const id = SP.save.ship, st = SP.shipStats(id), w = Object.assign({}, SP.buildWeapon(k, st)), o = {};
+    if (slot >= 0) {
+      w.dps *= slot === SP.CO_SLOT ? st.coDmg || 1 : SP.mountDmg(SP.mountAt(id, slot), w);
+      w.heat *= 1 - SP.wcoolCut(kuehl === undefined ? SP.wcoolOf(id)[slot] : kuehl);
+    }
+    Object.keys(NAMES).forEach(function (x) { o[x] = SCALE[x](w); });
+    return o;
   };
+  /* Drei Balken einer Waffe, danach ihre Rolle (Basiswaffen) und die Symbole ihrer Eigenschaften (js/ui/traits.js). */
+  H.bars = function (k, slot) {
+    const f = H.fuell(k, slot);
+    return '<span class="wbars">' + Object.keys(NAMES).map(function (x) { return bar(NAMES[x], f[x], x); }).join('') + '</span><span class="w-eig">' + H.artRow(k) + UI.traits(k) + '</span>';
+  };
+  /* Ausbauknopf berührt oder angepeilt: die drei Balken darüber zeigen, was er ändert */
+  function vorschau(e) {
+    const n = e.target.closest && e.target.closest('.node[data-vor]'), s = n && n.closest('.sheet'); if (!s) return;
+    const an = e.type === 'pointerover' || e.type === 'pointerdown' || e.type === 'focusin', v = n.dataset.vor.split(',');
+    s.querySelectorAll('.w-top .wb-r').forEach(function (r, i) { const w = weiten(+r.dataset.f, an ? +v[i] : undefined), b = r.querySelector('b'), u = r.querySelector('u'); b.style.width = w[0] * 100 + '%'; u.style.width = w[1] * 100 + '%'; });
+  }
+  ['pointerover', 'pointerdown', 'focusin', 'pointerout', 'pointerup', 'pointercancel', 'focusout'].forEach(function (t) { document.addEventListener(t, vorschau); });
   H.bar = bar;
 
   /* ---------- Pfeile ---------- */
@@ -52,10 +79,15 @@
   UI.actions.sheetM = function (a, el) { flip('m', el); };
 
   /* ---------- Ausbauknoten ---------- */
-  /* Leuchtender Knoten zum Aufwerten direkt an der Waffe. o: act, arg, icon (HTML), name, q (Angebot von SP.quote), fill = Ausbaustand 0…1 */
+  /* Leuchtender Knoten zum Aufwerten direkt an der Waffe. o: act, arg, icon (HTML), name, q (Angebot von SP.quote), fill = Ausbaustand 0…1 ·
+     ist, vor = Füllungen jetzt und danach (H.fuell), zeigt = welcher Balken unter dem Knopf steht · note = Grund, warum es nicht geht */
+  /* Warum ein Knopf gesperrt ist, in höchstens drei Wörtern – überall derselbe Wortlaut; '' = nicht gesperrt */
+  H.warum = function (q) {
+    return !q || q.ok ? '' : q.why === 'closed' ? 'Händler zu' : q.why === 'credits' ? 'zu wenig Geld' : q.why === 'stock' ? 'ausverkauft' : q.why === 'stage' ? 'bis Stufe ' + SP.dealerCap() : q.why === 'locked' ? 'noch gesperrt' : q.why === 'max' ? 'voll' : 'gesperrt';
+  };
   H.node = function (o) {
-    const q = o.q, end = q && q.why === 'max';
-    return '<button class="node' + (end ? ' max' : '') + '" style="--tint:' + esc(o.tint) + ';--f:' + (o.fill || 0) + '" data-act="' + o.act + '" data-arg="' + esc(o.arg) + '"' + (q && q.ok ? '' : ' disabled') + ' aria-label="' + esc(o.say || o.name) + '">' +
-      '<i class="n-i">' + o.icon + '</i><b>' + o.name + '</b><small>' + (end ? 'voll' : q.why === 'stock' ? 'ausverkauft' : q.why === 'stage' ? 'später' : q.price ? H.cr(q.price) : q.ok ? '<span class="ok">aus Lager</span>' : 'geht nicht') + '</small></button>';
+    const q = o.q, end = q && q.why === 'max', arm = q && q.why === 'credits';   // bei Geldmangel stehen Preis und Grund da
+    return '<button class="node' + (end ? ' max' : '') + '" style="--tint:' + esc(o.tint) + ';--f:' + (o.fill || 0) + '" data-act="' + o.act + '" data-arg="' + esc(o.arg) + '"' + (q && q.ok ? '' : ' disabled') + (o.vor ? ' data-vor="' + ['wucht', 'tempo', 'hitze'].map(function (x) { return o.vor[x].toFixed(4); }) + '"' : '') + ' aria-label="' + esc(o.say || o.name) + '">' +
+      '<i class="n-i">' + o.icon + '</i><b>' + o.name + '</b><small>' + (o.note ? o.note : arm ? H.cr(q.price) : H.warum(q) || (q.price ? H.cr(q.price) : '<span class="ok">aus Lager</span>')) + '</small>' + (arm ? '<small class="n-w">' + H.warum(q) + '</small>' : o.vor && !end ? bar('', o.ist[o.zeigt], o.zeigt, o.vor[o.zeigt]) : '<span class="wb-r"></span>') + '</button>';
   };
 })();

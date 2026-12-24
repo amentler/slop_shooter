@@ -3,19 +3,20 @@
    Reiter „Händler" ein und reicht Ablegen und Auswahl hierher weiter.
    Hier stehen keine Waffenregeln: gefragt wird SP.combine(a, b), SP.breakdown(k) und SP.quote(ziel) (js/model/recipes.js).
    Geändert wird der Spielstand nur über die Handlungen (SP.act).
-   Was auf der Werkbank liegt, bleibt im Lager gezählt, bis gebaut wird – beim Verlassen geht nichts verloren. */
+   Die Werkbank ist ein Forschungslabor: Zutaten sind Waffenarten, Probieren kostet und verbraucht nichts. */
 (function () {
   'use strict';
   const SP = window.SP, UI = SP.ui, H = UI.h, A = UI.actions;
   const btn = H.btn, cr = H.cr, num = H.num, esc = H.esc, toast = UI.toast;
   const B = UI.bench = {};
-  /* Zustand: a, b = Waffenschlüssel in den Fassungen · ask = Handlung, die ein
-     ausgerüstetes Exemplar verbrauchen würde und auf Bestätigung wartet ('split' | 'unfuse'; beim Bauen übernimmt das Ergebnis die Fassung, dort braucht es keine) ·
+  /* Zustand der Werkbank: a, b = Zutaten (Kennungen) · lvl = gewählte Stufe (0 = Vorschlag) · auch = ausgerüstete Waffen dürfen
+     verbraucht werden · neu = eben entdeckt (zeigt den Probeschuss) · frisch = seit dem Öffnen entdeckt · liste = Reihenfolge der Kacheln, solange sie offen ist, zahl = so viele davon stehen im Raster · art, such = Filter ·
+     Übrige:
      shop = Bereich des Händlers: 'waffen' (Basiswaffen, Geräte) | 'meine' (entdeckte Rezepte) | 'rezepte' (neue Rezepte) | 'bank' (Werkbank) | 'verkauf' ·
-     pick = unter „Meine Rezepte" gewähltes Rezept { id, lvl } · mit = Filter dort: nur Rezepte mit dieser Basiswaffe ('' = alle) · sell = zum Verkauf vorgemerkt ("w|<Waffe>" oder "u|<Upgrade>") ·
+     pick = unter „Meine Rezepte" gewähltes Rezept { id, lvl } · mit = Filter dort: nur Rezepte mit dieser Basiswaffe ('' = alle) ·
      base = angetippte Basiswaffe, offer = angetipptes neues Rezept: das Blatt darunter zeigt den Probeschuss und den Kaufknopf ·
      reihe = Reihenfolge der neuen Rezepte, solange dieser Bereich offen ist · kauf = dort eben gekaufte: sie bleiben mit Haken an ihrem Platz stehen */
-  const S = { a: null, b: null, ask: '', sell: null, shop: 'waffen', pick: null, mit: '', base: null, offer: null, regal: 'waffen', reihe: [], kauf: [] };
+  const S = { a: null, b: null, lvl: 0, auch: false, neu: null, frisch: [], liste: null, art: '', such: '', zahl: 48, shop: 'waffen', pick: null, mit: '', base: null, offer: null, regal: 'waffen', reihe: [], kauf: [] };
 
   function M(k) { return SP.MODULES[SP.parseKey(k).id]; }
   function wname(k) { const p = SP.parseKey(k); return SP.MODULES[p.id].name.replace(/\u00ad/g, '') + ' ' + p.lvl; }
@@ -29,121 +30,154 @@
 
   /* Zustand bereinigen: was nicht mehr im Lager liegt, verschwindet von der Werkbank und aus der Verkaufsvormerkung. */
   B.tidy = function () {
-    if (S.a && SP.invCount(S.a) < 1) S.a = null;
-    if (S.b && SP.invCount(S.b) < (S.b === S.a ? 2 : 1)) S.b = null;
+    if (S.a && !SP.isPart(S.a)) S.a = null;
+    if (S.b && !SP.isPart(S.b)) S.b = null;
     if (!S.a && S.b) { S.a = S.b; S.b = null; }
-    if (!S.a) S.ask = '';
     if (S.base && SP.MODULES[S.base].unlock > SP.completedCount()) S.base = null;
     if (S.shop === 'rezepte' && SP.offer().indexOf(S.offer) < 0 && S.kauf.indexOf(S.offer) < 0) S.offer = SP.offer()[0] || null;
     if (S.pick && !(SP.knows(S.pick.id) || SP.dev())) S.pick = null;
-    if (S.sell && (S.sell.charAt(0) === 'w' ? SP.invCount(S.sell.slice(2)) < 1 : !SP.save.ups[S.sell.slice(2)])) S.sell = null;
   };
   B.shop = function (v) {
-    if (v !== S.shop) S.reihe = S.kauf = [];
+    if (v !== S.shop) fort();
     if (v === 'geraete') { S.shop = 'waffen'; S.regal = v; S.base = null; return; }
     if (v === 'waffen') S.regal = v;
     if (v === 'waffen' || v === 'meine' || v === 'bank' || v === 'rezepte' || v === 'verkauf') S.shop = v;
   };
-  B.shelf = function () { S.base = null; S.reihe = S.kauf = []; };   // Reiter gewechselt: die angetippte Basiswaffe ist abgelegt
+  /* Bereich verlassen: beim nächsten Öffnen wird neu geordnet, der Filter der Werkbank ist weg */
+  function fort() { UI.verkauf.leeren(); S.reihe = S.kauf = []; S.liste = null; S.frisch = []; S.neu = null; S.art = S.such = ''; S.zahl = SEITE; }
+  B.shelf = function () { S.base = null; fort(); };   // Reiter gewechselt: die angetippte Basiswaffe ist abgelegt
   /* Angetipptes im Händler: ändert es sich, rückt die Kachel ins Bild, sonst bleibt die Rollhöhe */
-  B.mark = function () { return [S.shop, S.base, S.offer, S.pick && S.pick.id, S.sell].join(); };
+  B.mark = function () { return [S.shop, S.base, S.offer, S.pick && S.pick.id].join(); };
   /* Neue Rezepte in fester Reihenfolge: Gekauftes behält seinen Platz, Nachgerücktes kommt ans Ende. */
   function fresh() {
     const o = SP.offer(), l = S.reihe.filter(function (id) { return o.indexOf(id) >= 0 || S.kauf.indexOf(id) >= 0; });
     return (S.reihe = l.concat(o.filter(function (id) { return l.indexOf(id) < 0; })));
   }
-  B.state = function () { return { a: S.a, b: S.b, last: UI.fit.state(), ask: S.ask, shop: S.shop, sell: S.sell, pick: S.pick, mit: S.mit, base: S.base, offer: S.offer }; };
-  /* Entwicklerparameter ?bank=a,b: legt beide Zutaten auf, ohne zu fragen. */
-  B.set = function (a, b) { S.a = a || null; S.b = b || null; S.ask = ''; S.shop = 'bank'; B.tidy(); };
+  B.state = function () { return { a: S.a, b: S.b, last: UI.fit.state(), get lvl() { return result() ? level() : 0; },   // teuer, darum nur auf Nachfrage
+     auch: S.auch, shop: S.shop, pick: S.pick, mit: S.mit, base: S.base, offer: S.offer }; };
+  /* Legt beide Zutaten auf, ohne zu forschen (Rücknahme, Entwicklerparameter ?bank=a,b). */
+  B.set = function (a, b) { S.a = idOf(a); S.b = idOf(b); loose(); if (S.shop !== 'bank') { fort(); S.shop = 'bank'; } B.tidy(); };
 
-  /* ---------- Werkbank ---------- */
-  /* Legt die Waffe k in die Fassung which ('a' | 'b'; ohne Angabe in die erste freie, sind beide belegt in B). */
+  /* ---------- Werkbank ----------
+     Zutaten sind Waffenarten ohne Stufe (SP.parts): alles je Besessene und jedes bekannte Rezept. Zwei aufgelegt heißt probiert
+     (SP.act.research, kostenlos); gebaut wird danach auf der gewählten Stufe (SP.labQuote, SP.act.labBuild). */
+  function idOf(x) { const id = x ? String(x).split(':')[0] : ''; return SP.has(SP.MODULES, id) ? id : null; }
+  function nm(id) { return plain(SP.MODULES[id].name); }
+  function result() { return S.a && S.b ? S.a === S.b ? S.a : SP.pairState(S.a, S.b) === 'known' ? SP.fusionOf(S.a, S.b) : null : null; }
+  function level() { return S.lvl || SP.labBest(S.a, S.b, S.auch); }
+  function loose() { S.lvl = 0; S.auch = false; S.neu = null; }
+  /* Legt die Zutat k (Kennung oder Waffenschlüssel) in die Fassung which ('a' | 'b'; ohne Angabe in die erste freie, sind beide
+     belegt in B: so lassen sich zu A viele Partner nacheinander probieren). Liegen beide, wird sofort geforscht. */
   B.put = function (k, which) {
-    if (!SP.parseKey(k) || SP.invCount(k) < 1) return false;
+    const id = idOf(k);
+    if (!id || !SP.isPart(id)) return false;
     if (which !== 'a' && which !== 'b') which = !S.a ? 'a' : 'b';
     if (which === 'b' && !S.a) which = 'a';
-    const other = which === 'a' ? S.b : S.a;
-    if (other === k && SP.invCount(k) < 2) { toast('Davon liegt nur ein Exemplar im Lager'); SP.audio.play('error'); return false; }
-    S[which] = k; S.ask = ''; S.shop = 'bank';
-    SP.audio.play('equip');
+    S[which] = id; S.shop = 'bank'; loose();
+    if (S.b) probe(); else SP.audio.play('equip');
     redraw();
     return true;
   };
+  /* Beide Zutaten probieren. Neu entdeckt: Ereignis, danach zeigt die Werkbank den Probeschuss. */
+  function probe() {
+    const known = SP.pairState(S.a, S.b), r = SP.act.research(S.a, S.b);
+    if (!r.ok) { SP.audio.play('error'); return; }
+    if (!r.fresh) { SP.audio.play('equip'); if (!known) S.neu = r.id; return; }
+    S.neu = r.id; S.frisch.unshift(r.id);
+    SP.audio.play('fuse', { delay: 0.1 }); SP.audio.play('pickUp', { delay: 0.75 });
+    const parts = [S.a + ':1', S.b + ':1'];
+    redraw();
+    UI.halle.fusion({ parts: parts, key: r.id + ':1', fresh: true, orte: UI.halle.wo(parts) });
+  }
   function socket(which) {
-    const k = S[which], p = k && SP.parseKey(k), d = k && SP.MODULES[p.id], T = which.toUpperCase();
-    return '<button class="b-sock' + (k ? ' full' : '') + '" style="--tint:' + esc(k ? d.color : '#4dd8ff') + '" data-act="benchSock" data-arg="' + which + '" data-drop="b|' + which + '"' +
-      ' aria-label="Fassung ' + T + ': ' + (k ? esc(wname(k)) + ' – antippen legt zurück' : 'leer') + '"><i class="b-tag">' + T + '</i>' +
-      (k ? icon(k) + '<i class="b-lv' + (p.lvl > 1 ? '' : ' eins') + '">' + p.lvl + '</i>' + (SP.freeCount(k) < (S.a === S.b ? 2 : 1) ? '<i class="b-eq" title="ausgerüstet">●</i>' : '') + '<span class="b-name">' + shy(d.name) + '</span>'
-         : '<b class="plus">+</b><span class="b-name dim">Zutat</span>') + '</button>';
+    const id = S[which], d = id && SP.MODULES[id], T = which.toUpperCase();
+    return '<button class="b-sock' + (id ? ' full' : '') + '" style="--tint:' + esc(id ? d.color : '#4dd8ff') + '" data-act="benchSock" data-arg="' + which + '" data-drop="b|' + which + '"' +
+      ' aria-label="Zutat ' + T + ': ' + (id ? esc(nm(id)) + ' – antippen legt zurück' : 'leer') + '"><i class="b-tag">' + T + '</i>' +
+      (id ? icon(id + ':1') + '<span class="b-name">' + shy(d.name) + '</span>' : '<b class="plus">+</b><span class="b-name dim">Zutat</span>') + '</button>';
   }
-  function outBox(state, k, label, tint) {
+  function outBox(state, k, label) {
     const p = k && SP.parseKey(k);
-    return '<div class="b-out s-' + state + '" style="--tint:' + esc(tint || (k ? SP.MODULES[p.id].color : '#4dd8ff')) + '">' +
-      (state === 'unknown' ? '<b class="q">?</b>' : state === 'bad' ? '<b class="q x">✕</b>' : k ? icon(k) + '<i class="b-lv' + (p.lvl > 1 ? '' : ' eins') + '">' + p.lvl + '</i>' : '<b class="q idle">?</b>') +
-      '<span class="b-name' + (k && state !== 'unknown' ? '' : ' dim') + '">' + shy(label) + '</span></div>';
+    return '<div class="b-out s-' + state + '" style="--tint:' + esc(k ? SP.MODULES[p.id].color : '#4dd8ff') + '">' +
+      (state === 'bad' ? '<b class="q x">✕</b>' : k ? icon(k) + '<i class="b-lv' + (p.lvl > 1 ? '' : ' eins') + '">' + p.lvl + '</i>' : '<b class="q' + (state === 'unknown' ? '' : ' idle') + '">?</b>') +
+      '<span class="b-name' + (k ? '' : ' dim') + '">' + shy(label) + '</span></div>';
   }
-  /* Vergleich mit der stärkeren Zutat als Pfeile; die Zahlen stehen im Ergebnisblatt unter „Details" */
-  function compare(a, b, out) {
-    const st = SP.shipStats(SP.save.ship), w = function (k) { return SP.buildWeapon(k, st); }, x = w(a), y = w(b), z = w(out), best = x.dps > y.dps ? x : y;
-    return H.traitNews([a, b], out) + '<span class="arrs">' + H.arrow('Wucht', best.dps, z.dps, true) + H.arrow('Tempo', best.rate, z.rate, true) + H.arrow('Hitze', best.heat, z.heat, false) + '</span>';
+  function eingebaut(q) { return q.uses.some(function (u) { return u.n > SP.spareCount(u.key); }); }
+  function chip(act, label, on) { return '<button class="b-chip' + (on ? ' on' : '') + '" data-act="' + act + '"' + (on === undefined ? '' : ' aria-pressed="' + on + '"') + '>' + label + '</button>'; }
+  /* Was das Bauen verbraucht und kostet, darunter die Wahlmöglichkeiten */
+  function buildText(out, lvl, q) {
+    const hoch = SP.labBest(S.a, S.b, true), min = S.a === S.b ? 2 : 1;
+    const nutzt = !S.auch && [lvl, hoch].some(function (l) { const m = SP.labQuote(S.a, S.b, l, true), o = SP.labQuote(S.a, S.b, l); return eingebaut(m) && (!o.ok || m.price < o.price); });
+    const weg = q.uses.map(function (u) { return many(u.n) + wname(u.key) + (u.n > SP.spareCount(u.key) ? ' (am Schiff)' : ''); }).join(', '), dazu = q.buys.map(function (b) { return many(b.n) + nm(b.id); }).join(', '), spaet = q.why === 'locked' && opens(S.b).n > opens(S.a).n ? S.b : S.a, why = whyText(q, spaet);   // gebaut wird aus genau diesen Zutaten
+    const row = [weg ? 'Verbraucht: <b>' + weg + '</b>' : '', dazu ? 'Kauft dazu: ' + dazu : '', why ? '<span class="warn">' + why + '</span>' : ''].filter(Boolean).join('<br>');
+    return '<span class="b-zeile">' + row + '</span><span class="b-chips">' + (S.neu === out ? '' : chip('tryOut" data-arg="' + SP.key(out, lvl), '▶ Testen')) + (lvl > min ? chip('benchLow', 'Stufe ' + min) : '') + (nutzt || S.auch ? chip('benchAuch', 'Vom Schiff', S.auch) : '') + chip('benchOn', 'Weiter ▸') + '</span>';
   }
   /* Der Zustand der Werkbank als { out, msg, cls, acts } */
   function view() {
-    const wide = UI.ws.mode() === 'wide', how = wide ? 'Links eine Waffe antippen, dann eine Fassung.' : 'Unten eine Waffe antippen.';
-    if (S.ask) {
-      const what = S.ask === 'split' ? 'Teilen' : 'Zerlegen';
-      return { out: outBox('idle', null, 'Sicher?'), cls: 'warn', msg: 'Davon ist kein freies Exemplar mehr da: ' + what + ' verbraucht die <b>ausgerüstete</b> Waffe.' + (S.ask === 'unfuse' ? ' Ihre Fassung wird leer.' : ' Das Ergebnis übernimmt ihre Fassung.'),
-        acts: btn('benchYes', '', 'Trotzdem ' + what.toLowerCase(), 'pri') + btn('benchNo', '', 'Abbrechen') };
-    }
-    if (!S.a) return { out: outBox('idle', null, 'Ergebnis'), cls: '', msg: how, acts: btn('benchGo', '', 'Bauen', 'pri', true) };
-    if (!S.b) {
-      const bd = SP.breakdown(S.a), p = SP.parseKey(S.a);
-      let acts = '', msg = 'Und die zweite?';
-      if (bd.split) acts += btn('benchSplit', '', 'Teilen → 2× Stufe ' + (p.lvl - 1));
-      if (bd.unfuse) acts += btn('benchUnfuse', '', 'Zerlegen');
-      if (bd.unfuse) msg += '';
-      else if (bd.split) msg += '';
-      return { out: outBox('idle', null, 'Ergebnis'), cls: '', msg: msg, acts: acts || btn('benchGo', '', 'Bauen', 'pri', true) };
-    }
-    const c = SP.combine(S.a, S.b);
-    if (!c.ok) return { out: outBox('bad', null, 'Ergebnis'), cls: 'warn', msg: c.text, acts: btn('benchGo', '', 'Bauen', 'pri', true) };
-    const d = SP.MODULES[c.id];
-    if (c.uneven && c.known) return { out: outBox('known', c.key, d.name), cls: 'mixmsg', msg: B.mixHtml(S.a, S.b, 'bank'), acts: btn('tryOut', c.key, 'Testen') };
-    if (c.kind === 'level') return { out: outBox('known', c.key, 'Stufe ' + c.lvl), cls: '', msg: compare(S.a, S.b, c.key), acts: btn('tryOut', c.key, 'Testen') + btn('benchGo', '', 'Verschmelzen → Stufe ' + c.lvl, 'pri') };
-    if (!c.known) return { out: outBox('unknown', null, 'unbekannt', '#ffffff'), cls: 'ok', msg: '<b>Das passt zusammen.</b> Was entsteht? Zerlegen geht immer.', acts: btn('benchGo', '', 'Ausprobieren', 'pri') };
-    return { out: outBox('known', c.key, d.name), cls: '', msg: compare(S.a, S.b, c.key), acts: btn('tryOut', c.key, 'Testen') + btn('benchGo', '', 'Bauen', 'pri') };
+    const off = '';   // nichts zu bauen: die Knopfzeile entfällt, die Zutaten bekommen ihren Platz
+    if (!S.a) return { out: outBox('idle', null, 'Ergebnis'), cls: '', msg: 'Zwei Zutaten antippen. Probieren kostet nichts.', acts: off };
+    if (!S.b) return { out: outBox('idle', null, 'Ergebnis'), cls: '', msg: 'Und die zweite?' + (SP.parts().some(function (x) { return x !== S.a && SP.pairState(S.a, x) === 'known'; }) ? ' <span class="dim"><b class="ok">✓</b> kennst du schon</span>' : ''), acts: off };
+    const id = result();
+    if (!id) return SP.pairState(S.a, S.b) === 'nix' ? { out: outBox('bad', null, 'Ergebnis'), cls: 'warn', msg: 'Kombination nicht möglich', acts: off }
+      : { out: outBox('unknown', null, 'Ergebnis'), cls: '', msg: 'Was entsteht?', acts: btn('benchTry', '', 'Ausprobieren', 'pri') };
+    const lvl = level(), k = SP.key(id, lvl), q = SP.labQuote(S.a, S.b, lvl, S.auch), f = H.fuell(k, -1), text = '<span class="wbars kurz">' + [['Wucht', 'wucht'], ['Tempo', 'tempo'], ['Hitze', 'hitze']].map(function (x) { return H.bar(x[0], f[x[1]], x[1]); }).join('') + '</span>' + buildText(id, lvl, q), min = S.a === S.b ? 2 : 1;
+    return { out: outBox('known', k, SP.MODULES[id].name), cls: 'bau', msg: S.neu === id ? '<span class="b-neu">' + H.peek(k) + '<span class="grow"><b class="ok">Neu entdeckt</b><br>' + text + '</span></span>' : text,
+      acts: btn('benchLvl', '-1', '−', 'b-step', lvl <= min) + '<span class="b-plv">Stufe <b>' + lvl + '</b></span>' + btn('benchLvl', '1', '+', 'b-step', lvl >= SP.WEAPON_MAX_LVL) +
+        btn('benchGo', '', q.why === 'stage' ? 'Bis Stufe ' + SP.dealerCap() : q.why === 'stock' ? 'Ausverkauft' : q.why === 'locked' ? 'Noch gesperrt' : q.why === 'closed' ? 'Händler zu' : 'Bauen' + (q.price ? ' ' + cr(q.price) : ''), 'pri', !q.ok) };
   }
-  /* Zutaten verschiedener Stufe: je möglicher Stufe eine Zeile mit Verbrauch und Preis (Werkbank und Lager) */
+  /* Zutaten verschiedener Stufe im Lager: je möglicher Stufe eine Zeile mit Verbrauch und Preis */
   function mixText(q, id) {
-    const weg = q.uses.map(function (u) { return many(u.n) + wname(u.key); }).join(', '), dazu = q.buys.map(function (b) { return many(b.n) + plain(SP.MODULES[b.id].name); }).join(', '), why = whyText(q, id);
+    const weg = q.uses.map(function (u) { return many(u.n) + wname(u.key); }).join(', '), dazu = q.buys.map(function (b) { return many(b.n) + nm(b.id); }).join(', '), why = whyText(q, id);
     return (weg ? 'Verbraucht: ' + weg : '') + (why ? '<br><span class="warn">' + why + '</span>' : dazu ? '<br>Kauft dazu: ' + dazu : '');
   }
-  B.mixHtml = function (a, b, from) {
+  B.mixHtml = function (a, b) {
     return '<span class="mix">' + SP.mixOptions(a, b).map(function (o, i) {
       return '<span class="mix-r"><span class="mix-t"><b>Stufe ' + o.lvl + '</b><small>' + mixText(o.q, SP.parseKey(o.key).id) + '</small></span>' +
-        btn('mixGo', from + '|' + o.lvl, 'Bauen' + (o.q.price ? ' ' + cr(o.q.price) : ''), i ? '' : 'pri', !o.q.ok) + '</span>';
+        btn('mixGo', o.lvl, 'Bauen' + (o.q.price ? ' ' + cr(o.q.price) : ''), i ? '' : 'pri', !o.q.ok) + '</span>';
     }).join('') + '</span>';
   };
-  /* Raster des Lagers unter der Werkbank (schmal und mittel; breit steht das Lager links daneben): antippen legt auf.
-     Liegt A schon, nennt eine Kachel nur, was der Spieler schon weiß: nächste Stufe und bekannte Rezepte. Ob etwas
-     Unbekanntes oder Ungültiges dahintersteckt, verrät sie nicht (keine Tipps). */
-  function grid() {
-    const s = SP.save, keys = UI.lager.keys();
-    const hintFor = S.a && !S.b && !S.ask ? S.a : null;
-    return '<div class="inv b-grid">' + keys.map(function (k) {
-      const p = SP.parseKey(k), d = SP.MODULES[p.id], n = s.inv[k], on = (S.a === k ? 1 : 0) + (S.b === k ? 1 : 0), rest = n - on;
-      const dimmed = rest < 1, tag = hintFor && rest > 0 ? UI.lager.hint(hintFor, k) : '';
-      return '<button class="tile shop' + (dimmed ? ' none' : tag ? ' mh' : '') + (on ? ' sel' : '') + '" style="--tint:' + esc(d.color) + ';--l:' + p.lvl + '" data-act="benchTile" data-arg="' + esc(k) + '" data-drag="w|' + esc(k) + '" title="' + esc(d.name) + '">' +
-        icon(k) + '<span class="t-lv' + (p.lvl > 1 ? '' : ' eins') + '">' + p.lvl + '</span>' + (n > 1 ? '<span class="t-n">×' + n + '</span>' : '') + '<span class="t-up">' + UI.dock.upBadge(p) + '</span>' +
-        (SP.freeCount(k) < n ? '<span class="t-eq" title="ausgerüstet">●</span>' : '') + UI.lager.neu(k) + H.traitTag(k) + tname(d.name) + '<span class="t-price' + (tag ? ' b-hint' : '') + '">' + (on ? 'liegt auf' : tag) + '</span></button>';
+  /* Zutaten in Anzeigereihenfolge: eben Entdecktes, zuletzt Benutztes, im Lager Vorhandenes, der Rest. Sie steht fest, solange
+     die Werkbank offen ist (S.liste) – beim Durchprobieren rückt keine Kachel unter dem Finger weg. */
+  function parts() {
+    const all = SP.parts(), used = SP.save.used || [], own = stock(), da = {}, alt = {}, rank = function (id) { const u = used.indexOf(id); return u >= 0 ? u : own[id] ? 50 : 99; };
+    if (!S.liste) S.liste = all.map(function (id, i) { return { id: id, r: rank(id), i: i }; }).sort(function (x, y) { return x.r - y.r || x.i - y.i; }).map(function (x) { return x.id; });
+    all.forEach(function (id) { da[id] = 1; }); S.liste = S.liste.filter(function (id) { return da[id]; });
+    S.liste.forEach(function (id) { alt[id] = 1; });
+    return (S.liste = all.filter(function (id) { return !alt[id]; }).concat(S.liste));
+  }
+  function stock() { const o = {}; Object.keys(SP.save.inv).forEach(function (k) { const p = SP.parseKey(k); if (p) o[p.id] = (o[p.id] || 0) + SP.invCount(k); }); return o; }
+  const ARTEN = [['', 'Alle'], ['traeger', 'Träger'], ['roh', 'Rohstoffe'], ['form', 'Formgeber'], ['rezept', 'Rezepte']];
+  function passt(id) { return (!S.art || (SP.recipeOf(id) ? 'rezept' : SP.MODULES[id].art) === S.art) && (!S.such || nm(id).toLowerCase().indexOf(S.such.trim().toLowerCase()) >= 0); }
+  function filterBar(list) {
+    if (list.length < FILTER_AB) { S.art = S.such = ''; return ''; }
+    return '<div class="b-fil"><input id="b-such" type="search" placeholder="Suchen" aria-label="Zutat suchen" autocomplete="off" value="' + esc(S.such) + '">' + ARTEN.filter(function (a) { return !a[0] || list.some(function (id) { return (SP.recipeOf(id) ? 'rezept' : SP.MODULES[id].art) === a[0]; }); }).map(function (a) {
+      return '<button class="b-chip' + (S.art === a[0] ? ' on' : '') + '" data-act="benchArt" data-arg="' + a[0] + '" aria-pressed="' + (S.art === a[0]) + '">' + a[1] + '</button>';
     }).join('') + '</div>';
   }
-  function bankHtml(mode) {
-    const v = view();
+  /* Liegt A schon, trägt eine Kachel nur, was der Spieler schon weiß: ✓ Ergebnis bekannt, ✕ vergeblich probiert. Ihr Name bleibt stehen.
+     Unprobiertes bleibt ohne jeden Hinweis (keine Tipps). ×n = so viele liegen im Lager, auf welcher Stufe auch immer. */
+  const SEITE = 48;   // so viele Kacheln stehen zuerst da; beim Rollen kommen weitere dazu (es können mehrere Hundert sein)
+  function grid(list) {
+    const own = stock(), zeig = list.filter(passt);
+    return (zeig.length ? '<div class="inv b-grid" data-n="' + zeig.length + '">' + zeig.slice(0, S.zahl).map(function (id) { return zutat(id, own); }).join('') + '</div>' : '<p class="dim small hint b-leer">Nichts gefunden.</p>');
+  }
+  function zutat(id, own) {
+    const d = SP.MODULES[id], w = S.a ? SP.pairState(S.a, id) : '', on = S.a === id || S.b === id;
+    const kennt = w === 'known', nix = w === 'nix';
+    return '<button class="tile shop' + (nix ? ' nix' : '') + (on ? ' sel' : '') + '" style="--tint:' + esc(d.color) + '" data-act="benchTile" data-arg="' + id + '" data-drag="z|' + id + '" title="' + esc(nm(id)) + (own[id] ? ', ' + own[id] + ' im Lager' : '') + (kennt ? ', ergibt ' + esc(nm(SP.fusionOf(S.a, id))) : nix ? ', geht nicht' : '') + '">' +
+      icon(id + ':1') + (kennt || nix ? '<span class="t-lv t-weiss' + (nix ? ' x' : '') + '">' + (nix ? '✕' : '✓') + '</span>' : '') + (own[id] ? '<span class="t-n">×' + own[id] + '</span>' : '') + (S.frisch.indexOf(id) >= 0 ? '<span class="t-neu">Neu</span>' : '') + H.traitTag(id + ':1') + tname(d.name) + '</button>';
+  }
+  /* Nur das Raster neu (Suche) bzw. weitere Kacheln anhängen (Rollen) – das Suchfeld behält Eingabe und Tastatur */
+  function gridNeu() { const z = document.querySelector('.b-scroll.zutaten'); if (z) { z.innerHTML = grid(parts()); z.scrollTop = 0; UI.lager.icons(z); } }
+  function mehr(z) {
+    const g = z.querySelector('.b-grid, .recs.built'); if (!g || S.zahl >= +g.dataset.n || z.scrollTop + z.clientHeight < z.scrollHeight - 300) return;
+    const own = stock(), box = document.createElement('div');
+    box.innerHTML = (S.shop === 'meine' ? found().filter(mitBaustein).slice(S.zahl, S.zahl + SEITE).map(rezept) : parts().filter(passt).slice(S.zahl, S.zahl + SEITE).map(function (id) { return zutat(id, own); })).join('');
+    S.zahl += SEITE; UI.lager.icons(box); while (box.firstChild) g.appendChild(box.firstChild);
+  }
+  function bankHtml() {
+    const list = parts(), bar = filterBar(list), v = view();
     return '<div class="bench"><div class="b-row">' + socket('a') + '<i class="b-op">+</i>' + socket('b') + '<i class="b-op arrow">▶</i>' + v.out + '</div>' +
-      '<p class="b-msg ' + v.cls + '" role="status">' + v.msg + '</p></div>' +
-      (mode === 'wide' ? '<div class="b-scroll"></div>' : '<div class="b-scroll">' + grid() + '</div>') +
-      '<div class="b-act">' + v.acts + '</div>';
+      '<div class="b-msg ' + v.cls + '" role="status">' + v.msg + '</div></div>' + bar + '<div class="b-scroll zutaten">' + grid(list) + '</div>' + (v.acts ? '<div class="b-act">' + v.acts + '</div>' : '');
   }
 
   /* ---------- Meine Rezepte: Entdecktes als fertige Waffen ---------- */
@@ -151,7 +185,7 @@
   /* Preisangabe auf der Kachel: „◈ 2 400", „aus dem Lager" (nichts zu kaufen); gemischt „◈ 1 200" mit der Marke „+ Lager"
      (in einer Zeile passt das am Handy nicht auf die Kachel) */
   function tag(q, id) {
-    if (!q.ok && q.why !== 'credits') return q.why === 'locked' ? 'ab Mission ' + opens(id).n : q.why === 'stage' ? 'bis Stufe ' + SP.dealerCap() : q.why === 'stock' ? 'ausverkauft' : 'geht nicht';
+    if (!q.ok && q.why !== 'credits') return q.why === 'locked' ? 'ab Mission ' + opens(id).n : H.warum(q);
     return q.price === 0 ? 'aus dem Lager' : cr(q.price);
   }
   /* Ab welcher Mission der Händler alle Basiswaffen eines Rezepts führt (Mission n = n-1 geschafft) und welche zuletzt kommt:
@@ -168,11 +202,11 @@
   /* Absage des Händlers als Satz ohne Punkt; '' = anderer Grund */
   B.dealerText = function (why) {
     const last = SP.completedCount() >= SP.DEALER.cap.length - 1;   // mehr gibt der Händler nicht mehr her
-    return why === 'stage' ? 'Händler liefert bis Stufe ' + SP.dealerCap() + (last ? ' – höhere Stufen nur aus Funden' : ' – mehr nach weiteren Missionen oder aus Funden') : why === 'stock' ? 'Beim Händler ausverkauft' + (last ? '' : ' – Nachschub nach weiteren Missionen') : '';
+    return why === 'closed' ? 'Händler erst nach der Mission wieder offen' : why === 'stage' ? 'Händler liefert bis Stufe ' + SP.dealerCap() + (last ? ' – höhere Stufen nur aus Funden' : ' – mehr nach weiteren Missionen oder aus Funden') : why === 'stock' ? 'Beim Händler ausverkauft' + (last ? '' : ' – Nachschub nach weiteren Missionen') : '';
   };
   function whyText(q, id) {
     return q.ok ? '' : q.why === 'credits' ? 'Dafür fehlen ' + cr(q.price - SP.save.credits) + '.' : q.why === 'locked' ? (id ? plain(SP.MODULES[opens(id).id].name) + ' gibt es beim Händler ab Mission ' + opens(id).n + '.' : 'Eine Basiswaffe dafür gibt es beim Händler noch nicht.') :
-      q.why === 'closed' ? 'Kein Händler erreichbar – das Lager allein reicht nicht.' : B.dealerText(q.why) ? B.dealerText(q.why) + '.' : q.why === 'max' ? 'Höchste Stufe erreicht.' : 'Das geht gerade nicht.';
+      q.why === 'closed' ? 'Dafür reicht dein Lager nicht.' : B.dealerText(q.why) ? B.dealerText(q.why) + '.' : q.why === 'max' ? 'Höchste Stufe erreicht.' : 'Das geht gerade nicht.';
   }
   /* Was ein Angebot verbraucht und kauft, als Satz. */
   B.quoteText = function (q, id) {
@@ -197,12 +231,15 @@
   function builtHtml() {
     const all = SP.recipeList(), known = found(), finds = SP.knownFinds().length, filter = filterHtml(known);
     let h = ('<div class="b-top' + (filter || finds ? '' : ' sr') + '"><p class="b-count"><b>' + (known.length - finds) + '</b> von ' + all.length + (finds ? ' · <b>' + finds + '</b> eigene' + (finds > 1 ? ' Funde' : 'r Fund') : '') + '</p>' + filter + '</div>');
-    if (!known.length) return h + '<p class="dim small hint">Kombiniere zwei Waffen derselben Stufe. Was du entdeckst, bleibt für immer hier.</p>';
-    return h + '<div class="inv recs built">' + known.filter(function (id) { return !S.mit || SP.MODULES[id].from.indexOf(S.mit) >= 0; }).map(function (id) {
-      const d = SP.MODULES[id], q = SP.quote({ make: id + ':1' });
-      return '<button class="tile shop' + (q.ok ? '' : ' none') + (S.pick && S.pick.id === id ? ' sel' : '') + '" style="--tint:' + esc(d.color) + '" data-act="pickRecipe" data-arg="' + esc(id) + '" title="' + esc(plain(d.name) + ': ' + d.desc) + '">' +
-        icon(id + ':1') + (id === known[0] ? '<span class="t-neu">Neu</span>' : '') + tname(d.name) + '<span class="t-price' + (q.price ? ' still' : '') + '">' + (q.ok && !q.price ? 'im Lager' : tag(q, id)) + '</span></button>';
-    }).join('') + '</div>';
+    if (!known.length) return h + '<p class="dim small hint">Probiere auf der Werkbank zwei Zutaten. Was du entdeckst, bleibt für immer hier.</p>';
+    const zeig = known.filter(mitBaustein);
+    return h + '<div class="inv recs built" data-n="' + zeig.length + '">' + zeig.slice(0, S.zahl).map(rezept).join('') + '</div>';
+  }
+  function mitBaustein(id) { return !S.mit || SP.MODULES[id].from.indexOf(S.mit) >= 0; }
+  function rezept(id) {
+    const d = SP.MODULES[id], q = SP.quote({ make: id + ':1' });
+    return '<button class="tile shop' + (q.ok ? '' : ' none') + (S.pick && S.pick.id === id ? ' sel' : '') + '" style="--tint:' + esc(d.color) + '" data-act="pickRecipe" data-arg="' + esc(id) + '" title="' + esc(plain(d.name) + ': ' + d.desc) + '">' +
+      icon(id + ':1') + (id === found()[0] ? '<span class="t-neu">Neu</span>' : '') + tname(d.name) + '<span class="t-price' + (q.price ? ' still' : '') + '">' + (q.ok && !q.price ? 'im Lager' : tag(q, id)) + '</span></button>';
   }
   function devHtml() {
     if (!SP.dev()) return '';
@@ -218,7 +255,7 @@
     const d = SP.MODULES[SP.parseKey(k).id];
     UI.sheet.at('pick|' + k);
     return '<div class="b-pick' + UI.sheet.cls() + '" style="--tint:' + esc(d.color) + '">' + (close ? '<button class="x" data-act="' + close + '" aria-label="Schließen">✕</button>' : '') + '<div class="w-top">' + H.peek(k) +
-      '<div class="grow"><h3>' + plain(d.name) + '</h3>' + H.bars(k) + '</div></div>' + extra + H.traitList(k) + '<p class="dim d-only">' + d.desc + '<br>' + H.weaponLine(k) + '</p><div class="b-act">' + acts + '</div>' + UI.sheet.foot(false) + '</div>';
+      '<div class="grow"><h3>' + plain(d.name) + '</h3>' + H.bars(k) + '</div></div>' + extra + H.traitList(k) + '<p class="dim d-only">' + d.desc + '</p><div class="b-act">' + acts + '</div>' + UI.sheet.foot(false) + '</div>';
   }
   /* Rezept gewählt: Stufe wählen und bauen lassen; was dafür aus dem Lager kommt und was gekauft wird, steht unter „Details". */
   function pickHtml() {
@@ -236,28 +273,20 @@
       btn('buyW', S.base, price === null ? 'Ausverkauft' : 'Kaufen ' + cr(price), 'pri', price === null || SP.save.credits < price));
   }
 
-  /* ---------- Händler: Regal „Rezepte" und Verkaufsfläche ---------- */
-  function sellInfo() {
-    const armed = !!S.sell, v = S.sell || wsSel();
-    if (!v) return null;
-    const up = v.charAt(0) === 'u', k = v.slice(2);
-    if (up ? !SP.save.ups[k] : SP.invCount(k) < 1) return null;
-    return { v: v, armed: armed, name: up ? SP.WUP[k].name : wname(k), gain: up ? SP.UP_SELL : SP.sellValue(k), tint: up ? SP.WUP[k].color : M(k).color };
-  }
-  function zoneHtml(mode) {
-    const i = sellInfo();
-    return '<button id="sellzone" class="sellzone' + (i ? i.armed ? ' armed' : ' offer' : '') + '" data-drop="sell" data-act="sellZone"' + (i ? ' style="--tint:' + esc(i.tint) + '"' : '') + '>' +
-      (i ? '<b>' + i.name + ' verkaufen ' + cr(i.gain) + '</b><small>' + (i.armed ? 'Zum Verkaufen hier tippen' : 'Antippen, dann bestätigen') + '</small>'
-         : '<b>Hier verkaufen</b><small>' + (mode === 'wide' ? 'Links antippen, dann hier' : 'Unten antippen, dann hier') + '</small>') + '</button>';
-  }
   /* Inhalt des Reiters „Händler": Waffen | Rezepte | Werkbank | Verkauf; unter „Rezepte" stehen die eigenen zuerst, daneben
      das Angebot neuer. weapons = das Regal der Basiswaffen und Geräte (workshop.js) */
   B.shopHtml = function (mode, weapons, gear) {
     const s = SP.save, offer = S.shop === 'rezepte' ? fresh() : [], price = SP.RECIPE_PRICE, got = S.kauf.indexOf(S.offer) >= 0, rec = S.shop === 'meine' || S.shop === 'rezepte';
     const seg = function (v, label, on, cls) { return '<button class="b-seg' + (cls || '') + (on ? ' on' : '') + '" data-act="shopSub" data-arg="' + v + '" aria-pressed="' + on + '">' + label + '</button>'; };
+    const shut = UI.closedHtml();   // zwischen zwei Etappen: nur Bauen aus dem eigenen Lager (station.js)
+    if (shut) {
+      if (S.shop !== 'meine') S.shop = 'bank';
+      return shut + '<div class="b-segs">' + seg('bank', 'Werkbank', S.shop === 'bank') + seg('meine', 'Rezepte', S.shop === 'meine') + '</div>' + (S.shop === 'bank' ? bankHtml(mode) : '<div class="b-scroll shop">' + builtHtml() + '</div>' + pickHtml());
+    }
     let h = '<div class="b-segs">' + seg('waffen', 'Kaufen', S.shop === 'waffen') + seg('meine', 'Rezepte', rec) + seg('bank', 'Werkbank', S.shop === 'bank') + seg('verkauf', 'Verkauf', S.shop === 'verkauf') + '</div>';
     if (rec) h += '<div class="b-segs zwei">' + seg('meine', 'Meine', S.shop === 'meine', ' klein') + seg('rezepte', 'Neue', S.shop === 'rezepte', ' klein') + '</div>';
-    if (S.shop === 'bank') return h + bankHtml(mode);
+    if (S.shop === 'bank') return h + bankHtml();
+    if (S.shop === 'verkauf') return h + UI.verkauf.html();
     if (S.shop === 'waffen') {   // zwei Regale, eines offen; Rohstoffe und Formgeber stehen bei den Waffen und tragen ihr Zeichen
       const g = S.regal === 'geraete';
       return h + '<div class="b-segs zwei">' + seg('waffen', 'Waffen', !g, ' klein') + seg('geraete', 'Geräte', g, ' klein') + '</div><div class="b-scroll shop"><div class="regal' + (g ? ' zu' : '') + '">' + weapons + '</div><div class="regal' + (g ? '' : ' zu') + '">' + gear + '</div></div>' + (g ? '' : baseHtml());
@@ -269,39 +298,21 @@
         return '<button class="tile rcp' + (da ? ' da' : '') + (S.offer === id ? ' sel' : '') + '" style="--tint:' + esc(d.color) + '" data-act="pickOffer" data-arg="' + esc(id) + '" title="' + esc(plain(d.name)) + '">' + icon(id + ':1') + (da ? '<span class="t-da" aria-label="gekauft">✓</span>' : '') + tname(d.name) + '</button>';
       }).join('') + '</div></div>' + pickSheet(S.offer + ':1', '', '', got ? '<span class="b-da ok" role="status">✓ Gekauft</span>' + btn('showRecipe', S.offer, 'Bauen ▸') : btn('buyRecipe', S.offer, 'Rezept kaufen ' + cr(price), 'pri', s.credits < price))
       : '<p class="dim hint">' + (SP.recipeList().length > SP.knownRecipes().length ? 'Nach dem nächsten Flug gibt es neue.' : 'Du kennst alle Rezepte des Händlers.') + '</p></div>');
-    h += zoneHtml(mode);
-    if (mode !== 'wide') {
-      h += '<div class="inv sellgrid">' + Object.keys(s.inv).map(function (k) {
-        const p = SP.parseKey(k), d = SP.MODULES[p.id], n = s.inv[k];
-        return '<button class="tile shop' + (S.sell === 'w|' + k ? ' sel' : '') + '" style="--tint:' + esc(d.color) + ';--l:' + p.lvl + '" data-act="sellTile" data-arg="w|' + esc(k) + '" data-drag="w|' + esc(k) + '" title="' + esc(d.name) + '">' +
-          icon(k) + '<span class="t-lv' + (p.lvl > 1 ? '' : ' eins') + '">' + p.lvl + '</span>' + (n > 1 ? '<span class="t-n">×' + n + '</span>' : '') + (SP.freeCount(k) < n ? '<span class="t-eq" title="ausgerüstet">●</span>' : '') + tname(d.name) + '<span class="t-price">' + cr(SP.sellValue(k)) + '</span></button>';
-      }).join('') + Object.keys(SP.WUP).filter(function (u) { return s.ups[u] > 0; }).map(function (u) {
-        const d = SP.WUP[u];
-        return '<button class="tile shop up' + (S.sell === 'u|' + u ? ' sel' : '') + '" style="--tint:' + esc(d.color) + '" data-act="sellTile" data-arg="u|' + esc(u) + '" data-drag="u|' + esc(u) + '" title="' + esc(d.name) + '">' +
-          '<canvas class="uicon" data-u="' + esc(u) + '" width="96" height="96"></canvas><span class="t-n">×' + s.ups[u] + '</span><span class="t-name">' + d.short + '</span><span class="t-price">' + cr(SP.UP_SELL) + '</span></button>';
-      }).join('') + '</div>';
-    }
-    return h + '</div>';
-  };
-  /* Merkt v ("w|<Waffe>" | "u|<Upgrade>") zum Verkauf vor: die Verkaufsfläche fragt dann nur noch nach der Bestätigung. */
-  B.sellPick = function (v) { S.sell = v; S.shop = 'verkauf'; B.tidy(); redraw(); };
-  /* Die Auswahl im Lager hat sich geändert: die Verkaufsfläche zeigt, was sie brächte. */
-  B.onSelect = function (root) {
-    const z = root.querySelector('#sellzone');
-    if (z && !S.sell) z.outerHTML = zoneHtml(UI.ws.mode());
   };
   /* Verkauft ein Exemplar; arg = Waffenschlüssel oder Upgrade-Art. */
   B.sell = function (arg) {
     const up = SP.has(SP.WUP, arg), name = up ? SP.WUP[arg].name : wname(arg), f = filled(), r = SP.act.sell(arg, 1);
-    if (!r.ok) { toast(r.why === 'last' ? 'Die letzte Waffe bleibt an Bord' : 'Das lässt sich nicht verkaufen'); SP.audio.play('error'); return false; }
+    if (!r.ok) { toast(r.why === 'closed' ? 'Händler erst nach der Mission wieder offen' : r.why === 'last' ? 'Die letzte Waffe bleibt an Bord' : 'Das lässt sich nicht verkaufen'); SP.audio.play('error'); return false; }
     SP.audio.play('buy');
     toast(name + ' verkauft: +◈ ' + SP.util.fmt(r.gain) + (filled() < f ? ' – eine Fassung ist jetzt leer' : ''));
     return true;
   };
 
+  document.addEventListener('input', function (e) { if (e.target.id === 'b-such') { S.such = e.target.value; S.zahl = SEITE; gridNeu(); } });
+  document.addEventListener('scroll', function (e) { if (e.target.classList && e.target.classList.contains('b-scroll') && (S.shop === 'bank' || S.shop === 'meine')) mehr(e.target); }, { capture: true, passive: true });
   document.addEventListener('change', function (e) {
     if (e.target.id !== 'mit') return;
-    S.mit = e.target.value; S.pick = null; redraw();
+    S.mit = e.target.value; S.pick = null; S.zahl = SEITE; redraw();
   });
   /* Zeigt ein entdecktes Rezept beim Händler, mit offenem Blatt zum Bauen. */
   B.showRecipe = function (id) { S.pick = { id: id, lvl: 1 }; S.mit = ''; UI.wsTab('meine'); };
@@ -326,20 +337,16 @@
     SP.audio.play('fuse', { delay: 0.1 }); toast('Neues Rezept: ' + plain(SP.MODULES[c.id].name));
     UI.halle.fusion({ parts: [a, b], key: c.key, fresh: true, orte: UI.halle.wo([a, b]) });
   }
-  function split() {
-    const k = S.a, r = SP.act.split(k);
-    S.ask = '';
-    if (!r.ok) { SP.audio.play('error'); return; }
-    S.a = S.b = SP.invCount(r.key) >= 2 ? r.key : null;   // die beiden Hälften liegen auf: nochmal bauen macht es rückgängig
-    SP.audio.play('split');
-  }
-  function unfuse() {
-    const k = S.a, bd = SP.breakdown(k), f = filled(), r = SP.act.unfuse(k);
-    S.ask = '';
-    if (!r.ok) { SP.audio.play('error'); return; }
-    S.a = bd.unfuse[0]; S.b = bd.unfuse[1];               // die Zutaten liegen auf
-    SP.audio.play('split');
-    toast((r.fresh ? 'Neues Rezept: ' : 'Zerlegt: ') + plain(SP.MODULES[r.id].name) + (r.fresh ? ' – ab jetzt unter „Meine Rezepte"' : '') + (filled() < f ? ' – eine Fassung ist jetzt leer' : ''));
+  /* Baut, was auf der Werkbank liegt, auf der gewählten Stufe. Die Zutaten bleiben aufgelegt. */
+  function labBuild() {
+    if (!result()) return;
+    const lvl = level(), a = S.a, b = S.b, orte = UI.halle.wo([a + ':1', b + ':1']), r = SP.act.labBuild(a, b, lvl, S.auch);
+    if (!r.ok) { toast(r.why === 'credits' ? 'Nicht genug Credits' : B.dealerText(r.why) || 'Das lässt sich gerade nicht bauen'); SP.audio.play('error'); return; }
+    const part = a === b ? lvl - 1 : lvl, parts = [SP.key(a, part), SP.key(b, part)];
+    SP.audio.play(r.kind === 'level' ? 'merge' : 'fuse', r.kind === 'level' ? undefined : { delay: 0.1 });
+    loose(); UI.ws.select(null);
+    UI.fit.show({ key: r.key, kind: r.kind, slot: r.slot, was: r.was, leer: r.leer, fremd: r.fremd, from: 'bank', parts: parts, uses: r.uses });
+    UI.halle.fusion({ parts: parts, key: r.key, orte: orte });
   }
   /* Kombinieren im Lager (zwei Tipps oder Waffe auf Waffe gezogen): dieselben Regeln wie an der Werkbank. */
   B.quick = function (a, b, slot) {
@@ -363,29 +370,21 @@
   };
 
   Object.assign(A, {
-    /* Fassung antippen: belegt = zurücklegen; leer = die im Lager gewählte Waffe auflegen (Tipp-Tipp) */
+    /* Fassung antippen: belegt = zurücklegen; leer = die im Lager gewählte Waffe auflegen */
     benchSock: function (which) {
-      if (S[which]) { S[which] = null; S.ask = ''; B.tidy(); redraw(); return; }
+      if (S[which]) { S[which] = null; loose(); B.tidy(); redraw(); return; }
       const v = UI.ws.sel();
-      if (v && v.charAt(0) === 'w') { B.put(v.slice(2), which); return; }
-      toast(UI.ws.mode() === 'wide' ? 'Erst eine Waffe im Lager antippen – oder sie hierher ziehen' : 'Unten eine Waffe antippen');
+      if (v && v.charAt(0) === 'w') B.put(v.slice(2), which); else toast('Unten eine Zutat antippen');
     },
-    /* Kachel im Raster unter der Werkbank: auflegen; liegt sie schon auf und ist kein weiteres Exemplar da, zurücklegen */
-    benchTile: function (k) {
-      const on = (S.a === k ? 1 : 0) + (S.b === k ? 1 : 0);
-      if (on && SP.invCount(k) - on < 1) { if (S.b === k) S.b = null; else S.a = null; S.ask = ''; B.tidy(); redraw(); return; }
-      B.put(k);
-    },
-    benchGo: function () { const c = S.a && S.b && SP.combine(S.a, S.b); if (c && c.ok && c.uneven && !c.known) { find(S.a, S.b); redraw(); } else if (S.a && S.b && craft(S.a, S.b, -1, 'bank')) S.a = S.b = null; },
-    mixGo: function (arg) {
-      const p = arg.split('|'), c = UI.ws.comb();
-      if (p[0] === 'bank') { if (S.a && S.b && craft(S.a, S.b, -1, 'bank', +p[1])) S.a = S.b = null; }
-      else if (c && c.b) craft(c.k, c.b, c.slot, 'lager', +p[1]);
-    },
-    benchSplit: function () { if (!S.a) return; if (SP.freeCount(S.a) < 1) { S.ask = 'split'; redraw(); return; } split(); },
-    benchUnfuse: function () { if (!S.a) return; if (SP.freeCount(S.a) < 1) { S.ask = 'unfuse'; redraw(); return; } unfuse(); },
-    benchYes: function () { const w = S.ask; if (w === 'split') split(); else if (w === 'unfuse') unfuse(); if (S.ask) { S.ask = ''; redraw(); } },
-    benchNo: function () { S.ask = ''; redraw(); },
+    benchTile: function (id) { B.put(id); },
+    benchTry: function () { if (S.a && S.b) probe(); redraw(); },
+    benchLvl: function (d) { if (result()) { S.lvl = Math.max(S.a === S.b ? 2 : 1, Math.min(SP.WEAPON_MAX_LVL, level() + (+d))); redraw(); } },
+    benchLow: function () { S.lvl = S.a === S.b ? 2 : 1; redraw(); },
+    benchAuch: function () { S.auch = !S.auch; S.lvl = 0; redraw(); },
+    benchOn: function () { const id = result(); if (id) { S.b = null; B.put(id, 'a'); } },
+    benchArt: function (a) { S.art = a; S.zahl = SEITE; redraw(); const z = document.querySelector('.b-scroll.zutaten'); if (z) z.scrollTop = 0; },
+    benchGo: labBuild,
+    mixGo: function (lvl) { const c = UI.ws.comb(); if (c && c.b) craft(c.k, c.b, c.slot, 'lager', +lvl); },
     /* Meine Rezepte: Rezept wählen (öffnet das Blatt), Stufe ändern, bauen lassen */
     pickRecipe: function (id) {
       if (!SP.recipeOf(id)) return;
@@ -412,12 +411,5 @@
     showRecipe: function (id) { B.showRecipe(id);
     },
     shopSub: function (v) { B.shop(v); redraw(); },
-    sellTile: function (v) { S.sell = S.sell === v ? null : v; redraw(); },
-    /* Verkaufsfläche: mit vorgemerktem Stück verkaufen; sonst die Auswahl aus dem Lager erst vormerken (Rückfrage) */
-    sellZone: function () {
-      if (S.sell) { const v = S.sell; S.sell = null; B.sell(v.slice(2)); redraw(); return; }   // jedes Stück wird einzeln bestätigt
-      const v = wsSel();
-      if (v) { S.sell = v; redraw(); } else toast('Erst eine Waffe oder ein Upgrade antippen');
-    }
   });
 })();

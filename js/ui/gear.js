@@ -167,15 +167,22 @@
       (at >= 0 ? btn('gearBuy', id + '|' + at, (d.art === 'wcool' ? 'Kaufen für ' + placeName('wcool', at) : 'Kaufen und einbauen') + ' ' + cr(c), 'pri', broke(c)) : '') + btn('gearBuy', id + '|', (at >= 0 ? 'Ins Lager' : 'Kaufen ') + ' ' + cr(c), at >= 0 ? '' : 'pri', broke(c) || !usable(d.art)) + '</div>' +
       (at >= 0 ? '<p>' + both(d.art, at, SP.gearKey(id, 1)) + '</p>' : '<p class="dim">' + (none ? 'Die ' + shipName() + ' hat keine ' + SP.GEAR_KINDS[d.art].name + '.' : 'Alle passenden Fassungen sind belegt.') + '</p>') + UI.sheet.foot(false) + '</div>';
   };
-  /* Zeile „Waffenkühler" im Blatt einer Waffenfassung */
-  G.wcoolRow = function (i) {
-    const k = SP.fitAt(SP.save.ship, 'wcool', i), up = k && SP.parseGear(k), own = keys().filter(function (x) { return SP.parseGear(x).d.art === 'wcool' && SP.gearFree(x) > 0; })[0], price = SP.itemPrice('wkuehler');
-    if (k) {
-      const c = up.lvl < SP.EQ_MAX_LVL ? SP.itemUpCost(up.id, up.lvl) : 0;
-      return '<div class="uprow"><b class="cool">' + name(k) + '</b><span class="dim d-only">' + effect(up.id, up.lvl) + '</span>' + (c ? btn('gearUp', k + '|' + i, 'Kühler aufwerten ' + cr(c), '', broke(c)) : '') + btn('gearOut', 'wcool|' + i, 'Ausbauen') + '</div>';
-    }
-    return '<div class="uprow"><b class="cool">Waffenkühler</b><span class="arrs"><span class="arr ok">Hitze ▼</span></span>' +
-      (own ? btn('gearFit', own + '|' + i, name(own) + ' einbauen') : btn('gearBuy', 'wkuehler|' + i, 'Waffenkühler ' + cr(price), '', broke(price))) + '</div>';
+  /* Ausbauknopf „Kühler" im Blatt einer Waffe oder leeren Fassung: einbauen (Lager vor Kauf) bzw. aufwerten. i = Fassung
+     (−1 = die Waffe liegt im Lager), k = Waffe für die Vorschau am Hitzebalken */
+  function kauf(c) { return SP.shopOpen() ? { ok: !broke(c), why: broke(c) ? 'credits' : '', price: c } : { ok: false, why: 'closed', price: c }; }
+  G.wcoolNode = function (i, k) {
+    const o = { tint: 'var(--c-cool)', icon: '<canvas class="gicon" data-g="wcool" data-c="#7fe8ff" width="96" height="96"></canvas>', name: 'Kühler', act: 'gearUp', arg: '', q: { ok: false }, zeigt: 'hitze', say: 'Waffenkühler' };
+    if (!SP.fitThere(SP.save.ship, 'wcool', i)) { o.note = i < 0 ? 'erst einbauen' : 'kein Platz'; return H.node(o); }
+    const in_ = SP.fitAt(SP.save.ship, 'wcool', i), p = in_ && SP.parseGear(in_), own = keys().filter(function (x) { return SP.parseGear(x).d.art === 'wcool' && SP.gearFree(x) > 0; })[0];
+    let neu = 1;
+    if (p) {
+      o.fill = p.lvl / SP.EQ_MAX_LVL; o.say = 'Waffenkühler, Stufe ' + p.lvl + ' von ' + SP.EQ_MAX_LVL; neu = p.lvl + 1;
+      if (p.lvl >= SP.EQ_MAX_LVL) o.q = { ok: false, why: 'max' };
+      else { const c = SP.itemUpCost(p.id, p.lvl); o.arg = in_ + '|' + i; o.q = kauf(c); }
+    } else if (own) { neu = SP.parseGear(own).lvl; o.act = 'gearFit'; o.arg = own + '|' + i; o.q = { ok: true, price: 0 }; }
+    else { const c = SP.itemPrice('wkuehler'); o.act = 'gearBuy'; o.arg = 'wkuehler|' + i; o.q = kauf(c); }
+    if (k && o.q.why !== 'max') { o.ist = H.fuell(k, i); o.vor = H.fuell(k, i, neu); }
+    return H.node(o);
   };
 
   /* ---------- Sinnbilder ---------- */
@@ -202,7 +209,7 @@
 
   /* ---------- Aktionen ---------- */
   function part(arg) { const i = arg.lastIndexOf('|'); return { k: arg.slice(0, i), slot: arg.slice(i + 1) === '' ? -1 : +arg.slice(i + 1) }; }
-  function fail(why) { toast(why === 'full' ? 'Dafür ist keine Fassung frei' : why === 'credits' ? 'Nicht genug Credits' : 'Das geht gerade nicht'); SP.audio.play('error'); }
+  function fail(why) { toast(why === 'full' ? 'Dafür ist keine Fassung frei' : why === 'credits' ? 'Nicht genug Credits' : why === 'closed' ? 'Händler erst nach der Mission wieder offen' : 'Das geht gerade nicht'); SP.audio.play('error'); }
   /* Nach einer Handlung an einer Fassung bleibt sie gewählt; Kühlplätze gehören zur Waffenfassung, deren Auswahl bleibt stehen. */
   function stay(kind, slot) { if (kind !== 'wcool') W.select('f|' + kind + '|' + slot); else if (W.selSlot() < 0) W.select(null); }
   G.fit = function (k, slot) {

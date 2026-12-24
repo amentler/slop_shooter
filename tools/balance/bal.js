@@ -175,21 +175,22 @@
   }
 
   /* ---------- ein Flug ---------- */
-  function fly(idx, pilot) {
+  /* Ein Flug. einzeln (Kampagne): nur die Etappe am Wegpunkt des Spielstands (SP.runStage); sonst alle Etappen am Stück. */
+  function fly(idx, pilot, einzeln) {
     const c = CLASS[pilot], o = {};
     (q.get('p' + pilot) || '').split(',').filter(Boolean).forEach(function (t) { const p = t.split(':'); o[p[0]] = +p[1]; });   // &p3=react:0.4,miss:0.3 überschreibt Pilotenwerte
     if (!ENG) ENG = { 1: Object.assign({}, SP.game.pilotSet(1, {})), 2: Object.assign({}, SP.game.pilotSet(2, {})) };
     SP.game.pilotSet(c.eng, Object.assign({}, ENG[c.eng], c.set, o));
     SP.game.pilot(c.eng);
-    SP.game.start(idx);
+    SP.game.start(idx, einzeln ? SP.runStage(idx) : 0);
     const S = SP.game.dev().S, times = [0];   // Zeitpunkte, zu denen etwas Lohnendes ins Feld kommt: jedes Upgrade, jede Münze ab Grundwert 19 (Ersatz für volle Attribute, Boss)
     ['pickups', 'coins'].forEach(function (k) {
       let list;
       const watch = function (a) { list = a; a.push = function (o) { if (k === 'pickups' || o.v >= 19 * S.L.creditMul) times.push(S.t); return Array.prototype.push.call(a, o); }; };
       watch(S[k]); Object.defineProperty(S, k, { get: function () { return list; }, set: watch });
     });
-    const r = SP.game.simulate(480, 0), info = SP.game.pilotInfo() || {};
-    const res = { win: r.over === 'win', t: Math.round(r.t), kills: r.kills, credits: r.credits, boss: r.boss === null ? null : Math.round(r.boss), dmg: info.dmg, bossT: info.bossT, bossHull: info.bossHull, hot: info.hot, hull: r.hull, hullMax: info.hullMax, loot: r.loot.length, ups: r.ups, timeout: !r.ended };
+    const r = SP.game.simulate(480, 0, false, einzeln), info = SP.game.pilotInfo() || {};
+    const res = { win: r.over === 'win', stage: S.stage + 1, stages: S.stages, t: Math.round(r.t), kills: r.kills, credits: r.credits, boss: r.boss === null ? null : Math.round(r.boss), dmg: info.dmg, bossT: info.bossT, bossHull: info.bossHull, hot: info.hot, hull: r.hull, hullMax: info.hullMax, loot: r.loot.length, ups: r.ups, timeout: !r.ended };
     SP.game.stop();
     times.push(r.t); res.every = r.t / Math.max(1, times.length - 2); res.wait = 0;
     for (let i = 1; i < times.length; i++) res.wait = Math.max(res.wait, times[i] - times[i - 1]);
@@ -222,21 +223,22 @@
         const line = [], hl = [];
         let drops = 0;   // eingesammelte Attribut-Drops (Stufen) des ganzen Spielstands
         for (let idx = 0; idx < Math.min(SP.LEVELS.length, +q.get('bis') || 99); idx++) {   // &bis=3: nur die ersten Missionen
-          let tries = 0, won = false, lost = false, time = 0, fresh = false;
+          let tries = 0, won = false, lost = false, time = 0, fresh = false, weiter = false;   // weiter = eben eine Etappe geschafft: nur umrüsten, kein Einkauf, kein neuer Versuch
           while (tries < max && !won) {
             list('kauf', '').forEach(function (id) {   // &kauf=corsair,aegis: kauft ein Schiff, sobald die Kasse reicht, und fliegt es fortan
               if (!SP.save.ships[id] && idx + 1 >= (+q.get('ab') || 1) && SP.save.credits >= SP.SHIPS[id].price) { SP.act.buyShip(id); SP.act.selectShip(id); fresh = true; }   // &ab=3: frühestens vor Mission 3; danach einmal Einkauf in jeder Klasse
             });
-            const cr0 = SP.save.credits, mode = q.get('shop' + pl) === null ? SHOP[pl] : +q.get('shop' + pl), sh = mode || fresh ? shop(!fresh && (mode === 1 || (mode === 3 && !lost)) ? Infinity : 1 / (+q.get('spend' + pl) || SPEND[pl])) : { bought: ['–'] }, lo = loadoutText(), r = fly(idx, pl);
+            const cr0 = SP.save.credits, mode = q.get('shop' + pl) === null ? SHOP[pl] : +q.get('shop' + pl), sh = weiter ? shop(Infinity) : mode || fresh ? shop(!fresh && (mode === 1 || (mode === 3 && !lost)) ? Infinity : 1 / (+q.get('spend' + pl) || SPEND[pl])) : { bought: ['–'] }, lo = loadoutText(), r = fly(idx, pl, true), teil = r.win && r.stage < r.stages;
             Object.keys(r.ups).forEach(function (k) { if (SP.PICKUPS[k].attr) drops += r.ups[k] * SP.DROP_PTS / SP.ATTR_PTS; });
             time += r.t; sum[pl][idx].gap.push(r.every); sum[pl][idx].wait.push(r.wait);
-            if (tries === 1) { sum[pl][idx].second[0]++; if (r.win) sum[pl][idx].second[1]++; }
+            if (tries === 1 && !weiter && !teil) { sum[pl][idx].second[0]++; if (r.win) sum[pl][idx].second[1]++; }
             fresh = false;
-            if (r.win) hl.push(Math.round(100 * (1 - r.hull / r.hullMax)) + ':' + Math.round(100 * r.dmg / (lo.hull + lo.shield)));
-            tries++; won = r.win; lost = !r.win;
+            if (r.win && !teil) hl.push(Math.round(100 * (1 - r.hull / r.hullMax)) + ':' + Math.round(100 * r.dmg / (lo.hull + lo.shield)));
+            if (!teil) tries++;
+            won = r.win && !teil; lost = !r.win; weiter = teil;
             sum[pl][idx][r.win ? 'crWin' : 'crLoss'].push(r.credits);
             if (r.win) { sum[pl][idx].lost.push(100 * (1 - r.hull / r.hullMax)); sum[pl][idx].dmgs.push(100 * r.dmg / (lo.hull + lo.shield)); }
-            if (verbose) log('  P' + pl + ' S' + seed + ' M' + (idx + 1) + ' V' + tries + (r.win ? ' SIEG' : r.timeout ? ' ZEIT' : ' tot ') + ' t=' + r.t + ' Boss@' + r.bossT + (r.boss !== null ? ' Rest=' + r.boss : '') + ' Schaden=' + r.dmg + '/' + (lo.hull + lo.shield) + ' heiß=' + r.hot + 's +' + r.credits + 'cr Drops=' + JSON.stringify(r.ups).replace(/"|,?\w+:0/g, '') + ' Waffen+' + r.loot +
+            if (verbose) log('  P' + pl + ' S' + seed + ' M' + (idx + 1) + ' V' + tries + (r.stages > 1 ? ' E' + r.stage : '') + (teil ? ' weiter' : r.win ? ' SIEG' : r.timeout ? ' ZEIT' : ' tot ') + ' t=' + r.t + ' Boss@' + r.bossT + (r.boss !== null ? ' Rest=' + r.boss : '') + ' Schaden=' + r.dmg + '/' + (lo.hull + lo.shield) + ' heiß=' + r.hot + 's +' + r.credits + 'cr Drops=' + JSON.stringify(r.ups).replace(/"|,?\w+:0/g, '') + ' Waffen+' + r.loot +
               ' | Kasse ' + cr0 + ' Kauf[' + sh.bought.join('; ') + '] | ' + lo.w + ' DPS ' + lo.dps + ' dauer ' + lo.eff + ' Hitze ' + lo.heat + '/' + lo.cool);
           }
           const m = sum[pl][idx], ast = attrState();
