@@ -449,6 +449,7 @@ Modus vorgezogen werden soll. Alle Aufgaben laufen nacheinander, außer END-1 un
 | **END-4** Von null | zweite Art mit Laufkasse, Sold, Rezepten, Andenken | `js/ui/endlos.js`, `js/ui/shell.js`, `js/model/endlos.js` | Kopfzeile der Werkstatt | END-3 |
 | **END-5** Wahl und Beute | zwei Karten, sechs Schwerpunkte, Boss-Wahl, Meilensteine, tiefer Einstieg | `js/data/endlos.js`, `js/model/endlosplan.js`, `endlos.js`, `js/ui/endlos.js` | eine Zeile in `drops.js` bzw. `combat.js` | END-4 |
 | **END-6** Vielfalt | Zwischengegner, Gruppen, Elite, Waffenträger, Missionsmechaniken, Verschärfungen | `js/data/endlos.js`, `js/model/endlosplan.js`, `js/game/enemies.js` | je Verschärfung eine Zeile | END-5, GEGNER G1, G4, G5, Gegnerwaffen; Mechaniken nach Fertigstellung |
+| **END-8** Veredelung | endlose Aufwertung und mitwachsende Gegner (Abschnitt 10) | `js/model/catalog.js`, `inventory.js`, `items.js`, `stats.js`, `actions.js`, `endlosplan.js`, `js/data/endlos.js`, Werkstattblätter | – | END-2, neben END-3 |
 | **END-7** Messen (Balancing) | `m=endlos` in der Messseite; Werte aus 3 und 5 geeicht | `tools/balance/bal.js`, Zahlen in `js/data/endlos.js`, `BALANCE.md` | – | einmal nach END-4, einmal nach END-6 |
 
 END-6 darf in Teilen kommen: Jeder Teil ergänzt Zeilen in `SP.ENDLOS`, der Ablauf ändert sich nicht.
@@ -514,3 +515,37 @@ Reichweite ist deshalb eine Obergrenze; für echte gute Spieler zählt ein Probe
 - Ob Etappen ab Gefahr 6 auf einem echten Handy noch lesbar und ausweichbar sind.
 - Ob das Ende eines Laufs von null trotz Andenken und Sold als Verlust empfunden wird.
 - Ob man jederzeit weiß, welche Kasse man gerade ausgibt.
+
+---
+
+## 10. Veredelung: endlose Aufwertung (END-8)
+
+Vorgabe des Auftraggebers (24.12.2026), wörtlich: „Der endlosmodus sollte auch endlose aufwertung ermöglichen von waffen und Geräten und die gegner
+sollten auch immer stärker werden im gleichen maße." Geht den Obergrenzen in 3.2 (Schaden höchstens 5) vor. Alle Zahlen sind Startwerte [V] für END-7.
+
+### 10.1 Regeln
+
+- Jede Waffe und jedes Gerät hat neben der Stufe eine **Veredelung** +0, +1, +2 … ohne Obergrenze, angezeigt als „Laser 7 +12". Sie geht ab jeder Stufe, nicht erst ab der höchsten.
+- Stufen über 10 (Waffen) bzw. 4 (Geräte) gibt es nicht: Jede Waffenstufe verdoppelt die Bausteine und lässt Streuwaffen mehr Geschosse schießen; Kühler kämen über 100 %.
+- Bezahlt wird mit Credits, der einzigen Währung. Kaufen kann man nur in der Werkstatt eines Laufs.
+- Die Veredelung bleibt am Gegenstand, auch nach dem Lauf, **wirkt aber nur im Endlosmodus**. So bleibt die Kampagne, wie sie abgestimmt ist. Bei `neu` endet sie mit dem Lauf.
+- Wird die Stufe des Gegenstands erhöht, bleibt seine Veredelung. Geht er in etwas anderem auf (Verschmelzen als zweites Stück, Fusion, Teilen, Zerlegen, Verkauf), kommt der volle
+  Preis seiner Veredelung zurück. Man kann also nichts falsch machen.
+
+### 10.2 Wirkung und Preis
+
+- Schritt n → n + 1 kostet `p0 × (n + 1)` Credits, p0 = 5 000.
+- Wirkung wächst linear: Faktor `1 + 0,2 × n`. Linear statt mit Zins, damit gleichmäßiges Verteilen nie schlechter ist als alles auf eine Waffe und keine Zahl ausufert.
+- **Waffen:** Schaden samt Brand. Hitze, Energie, Geschosszahl und Reichweite bleiben.
+- **Geräte ohne Grenze:** Panzerplatte (Hülle), Kapazitätsgenerator (Schild), Schnelllader (Aufladung), Reparaturmodul, Co-Pilot-Sitz, Kühler, Energiegenerator.
+  Bei Hülle, Schild und Aufladung wirkt der Faktor auf den ganzen Schiffswert, sonst hielte er mit dem Gegnerschaden nicht Schritt.
+- **Geräte mit natürlicher Grenze:** Düsen, Traktorstrahl, Waffenkühler. Auch sie sind endlos veredelbar, nähern sich aber einem Höchstwert; das Blatt zeigt den echten Zuwachs vor dem Kauf.
+
+### 10.3 Gegner im gleichen Maß
+
+- Der Generator rechnet aus denselben Zahlen (Einnahmen je Etappe, Preis, Wirkung) aus, welche Veredelung ein Spieler bis zur Etappe erreicht haben kann, der einen festen Anteil seiner
+  Einnahmen gleichmäßig in Waffen und Geräte steckt. Mit dem Faktor dieser Referenz wachsen **Leben** der Gegner und Bosse (Waffen) und ihr **Schaden** (Geräte).
+- Maßstab ist die Etappe im Lauf, nicht die tatsächliche Ausrüstung. Zögen die Gegner mit dem eigenen Schiff mit, wäre Aufrüsten wirkungslos.
+- Der Faktor kommt zu den Tabellen aus 3.2 hinzu. Über G 10 wachsen diese nur noch schwach weiter; die Obergrenze des Schadens entfällt.
+- Ein kleiner Überschuss je Etappe bleibt, damit jeder Lauf einmal endet. Wer aus früheren Läufen veredelt startet, kommt weiter.
+- Einnahmen: Bei `neu` und bei `schiff` mit C = 10 wächst W über G 10 linear weiter, damit die Veredelung nicht stockt. Darunter bleibt die Grenze C + 1 (5.2).

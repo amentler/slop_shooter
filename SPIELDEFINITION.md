@@ -23,7 +23,7 @@ Konzeptdateien vertiefen einzelne Bereiche. Diese Datei verweist auf sie, statt 
 | `BALANCE.md` | Messverfahren, Messwerte und Begründung der gebauten Spielwerte | – |
 | `VFX.md` | Effekte, Flächen und Texturen, Leistungsregeln | 1–10 |
 | `UIUX.md` | Befunde und Zielbild der Oberfläche; für die Werkstatt durch `WERKSTATT.md`, Abschnitt 7.3, ersetzt | A1–A6 |
-| `ENDLOS.md` | Endlosmodus: Lauf, Etappengenerator, Steigerung, Wirtschaft, Laufstand | END-1–END-7 |
+| `ENDLOS.md` | Endlosmodus: Lauf, Etappengenerator, Steigerung, Wirtschaft, Laufstand | END-1–END-8 |
 | `ARCHITEKTUR.md` | Aufbau des Codes, Regeln, Prüfregeln, Arbeit in Arbeitskopien | R0–R7 |
 
 Die Kürzel W1 bis W6 kommen in drei Dateien vor. Deshalb wird immer die Datei mitgenannt, zum Beispiel „WERKSTATT W4".
@@ -305,6 +305,8 @@ Zwischengegner sind nicht gebaut.
 
 - [A] Es gibt einen Endlosmodus. Man spielt ihn mit seinem erspielten Schiff oder beginnt von null.
 - [A] Er besteht immer aus Etappen; dazwischen kann man das Schiff in der Werkstatt pflegen.
+- [A] Waffen und Geräte lassen sich im Endlosmodus endlos aufwerten. Die Gegner werden im gleichen Maße immer stärker.
+- [V] Das geschieht durch Veredelung (+1, +2 …) neben der Stufe, bezahlt mit Credits in der Werkstatt eines Laufs. Sie bleibt am Gegenstand, wirkt aber nur im Endlosmodus, damit die Kampagne ausgewogen bleibt. Gegner folgen der Etappe, nicht der tatsächlichen Ausrüstung: Aufrüsten lohnt sich immer (`ENDLOS.md`, Abschnitt 10).
 - [V] Er öffnet nach dem Abschluss von Mission 3. Die Etappen dauern 60–90 s und entstehen aus Wellen, Gegnern, Gelände und Bossen der abgeschlossenen Missionen; jede fünfte endet mit einem Boss.
 - [V] „Mit meinem Schiff" nutzt Schiff, Waffen, Lager und Kasse der Kampagne. Alles Gefundene und Verdiente bleibt dauerhaft.
 - [V] „Von null" beginnt mit Startschiff und Energieblase und hat Lager und Kasse nur für diesen Lauf; vom Besitz der Kampagne fließt nichts hinein. Die Kampagne bekommt davon entdeckte Rezepte, einen Sold je Etappe, einmalige Meilensteine und eine Waffe als Andenken. Der übrige Besitz endet mit dem Lauf.
