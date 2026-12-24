@@ -15,6 +15,16 @@
 
   /* Alle Missionen, die dieses Spiel fliegen kann: Kampagne, dann Zusatzeinsätze */
   SP.missionen = function () { return SP.LEVELS.concat(SP.ZUSATZ); };
+  /* Darf man die Mission L nach ihren Niederlagen überspringen? (Feld frei, js/data/aufstellung.js) */
+  SP.missionVorbei = function (L) { const e = SP.root.run.at[L.id]; return !!L.frei && !!e && e.fails >= L.frei; };
+  /* Index der Mission, die als Nächstes dran ist: die niedrigste offene, noch nicht geschaffte (Übersprungenes ausgenommen), sonst die letzte offene.
+     In Fassung 1 immer die letzte offene: Dort gibt es keine Lücken. */
+  SP.naechste = function () {
+    const s = SP.save, n = Math.min(s.unlocked, SP.LEVELS.length), i = K.aktiv < 2 ? -1 : SP.LEVELS.findIndex(function (l, j) { return j < n && !s.completed[l.id] && !SP.missionVorbei(l); });
+    return i < 0 ? n - 1 : i;
+  };
+  /* Marke „neu“: offen, nie versucht, nicht geschafft und vor der letzten offenen – also bei der Umstellung dazugekommen */
+  SP.missionNeu = function (i) { const s = SP.save, L = SP.LEVELS[i]; return !!L && i < s.unlocked - 1 && !s.completed[L.id] && !has(s.run.at, L.id); };
   const bekannt = function (id) { return SP.missionen().some(function (l) { return l.id === id; }); };
   /* Fassung, in der ein roher Stand seine Freigabe zählt */
   const fassung = function (o) { const v = Math.floor(+objekt(o).kampagne); return v >= 1 ? v : 1; };
@@ -61,17 +71,53 @@
 
   /* ---------- Sicherung vor der Umrechnung ----------
      Der Rohtext eines Stands aus einer anderen Fassung wird aufgehoben, bevor er umgerechnet und überschrieben wird: der allererste unter
-     erste (wird nie überschrieben), jeder spätere andere unter letzte. Weder Laden noch Import oder Zurücksetzen löschen sie. */
-  const ERSTE = SP.META.saveKey + '-vor-umstellung', LETZTE = ERSTE + '-letzte';
+     erste (wird nie überschrieben), jeder spätere andere unter letzte. Weder Laden noch Import oder Zurücksetzen löschen sie.
+     Der laufende Spielstand geht immer vor: Eine Sicherung entsteht nur, wenn danach noch Platz für einen ganzen Spielstand und RESERVE Zeichen
+     bleibt; scheitert später ein Speichern, weicht erst letzte, dann erste (SP.kampagneSpeichern). */
+  const ERSTE = SP.META.saveKey + '-vor-umstellung', LETZTE = ERSTE + '-letzte', PLATZ = ERSTE + '-platz', RESERVE = 20000;
+  const setze = function (k, t) { if (t === null) localStorage.removeItem(k); else localStorage.setItem(k, t); };
+  /* Legt text unter k ab, wenn danach noch frei Zeichen Platz haben; sonst bleibt alles, wie es war. */
+  function ablegen(k, text, frei) {
+    const vorher = localStorage.getItem(k);
+    try { setze(PLATZ, 'x'.repeat(frei)); setze(k, text); return true; } catch (e) { return false; } finally {
+      localStorage.removeItem(PLATZ);
+      if (localStorage.getItem(k) !== text) try { setze(k, vorher); } catch (e) { /* war und bleibt unverändert */ }
+    }
+  }
   SP.kampagneSichern = function (text, o) {
     if (fassung(o) === K.aktiv || SP.saveReadonly) return true;
     try {
       const a = localStorage.getItem(ERSTE);
-      if (a === null) localStorage.setItem(ERSTE, text); else if (a !== text) localStorage.setItem(LETZTE, text);
-      return true;
+      return a === text || ablegen(a === null ? ERSTE : LETZTE, text, text.length + RESERVE);
     } catch (e) { return false; }   // Speicher voll oder gesperrt: Die Umrechnung selbst lässt nichts weg
+  };
+  /* Schreibt den Spielstand unter k; reicht der Platz nicht, weichen die Sicherungen, die entbehrlichste zuerst. Hilft auch das nicht
+     (Speicher gesperrt), kommen sie zurück. */
+  SP.kampagneSpeichern = function (k, text) {
+    const weg = [];
+    for (const x of [null, LETZTE, ERSTE]) {
+      try {
+        if (x) { const t = localStorage.getItem(x); if (t === null) continue; weg.unshift([x, t]); localStorage.removeItem(x); }
+        localStorage.setItem(k, text); return true;
+      } catch (e) { /* nächste Sicherung */ }
+    }
+    weg.forEach(function (w) { try { localStorage.setItem(w[0], w[1]); } catch (e) { /* kein Platz mehr */ } });
+    return false;
   };
   /* { erste, letzte }: Rohtexte der Sicherungen oder null; ein Import holt sie zurück */
   SP.kampagneSicherung = function () { try { return { erste: localStorage.getItem(ERSTE), letzte: localStorage.getItem(LETZTE) }; } catch (e) { return { erste: null, letzte: null }; } };
+  /* Holt die Sicherung welche ('erste' | 'letzte') zurück und legt den jetzigen Stand dafür unter letzte ab. { ok } oder { ok: false, why }:
+     none = gibt es nicht · fest = Speichern ist gerade verboten · voll = kein Platz für den jetzigen Stand · kaputt = unlesbar. Ohne ok ändert sich nichts. */
+  SP.kampagneZurueck = function (welche) {
+    const S = SP.kampagneSicherung(), t = S[welche], nein = function (why) { return { ok: false, why: why }; };
+    if (!t) return nein('none');
+    if (SP.saveReadonly) return nein('fest');
+    const jetzt = SP.exportSave(), zurueck = function () { try { setze(LETZTE, S.letzte); } catch (e) { /* bleibt, was da ist */ } };
+    if (!ablegen(LETZTE, jetzt, Math.max(jetzt.length, t.length) + RESERVE)) return nein('voll');
+    if (!SP.importSave(t)) { zurueck(); return nein('kaputt'); }
+    try { setze(LETZTE, jetzt); } catch (e) { /* unten geprüft */ }
+    if (SP.kampagneSicherung().letzte !== jetzt) { SP.importSave(jetzt); zurueck(); return nein('voll'); }
+    return { ok: true };
+  };
   SP.KAMPAGNE_KEYS = [ERSTE, LETZTE];
 })();

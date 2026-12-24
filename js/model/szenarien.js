@@ -53,13 +53,13 @@
   };
   /* Neuer Durchgang: teil 'mission' beginnt vorn, 'boss' mit der letzten Etappe; hat die Mission nur eine, geht es ohne Wellen zum Boss. */
   Z.beginne = function (id, teil) {
-    const s = Z.von(id), n = s && (s.karte ? 1 : SP.stagesOf(SP.LEVELS[s.m]).length);   // karte: Sondereinsatz (js/data/einsaetze.js)
+    const s = Z.von(id), n = s && (s.karte ? 1 : SP.stagesOf(SP.missionVon(s.m)).length);   // karte: Sondereinsatz (js/data/einsaetze.js)
     if (!s || !P.an()) return null;
     jetzt = { s: s, e: teil === 'boss' ? n - 1 : 0, teil: teil === 'boss' ? 'boss' : 'mission', boss: teil === 'boss' && n < 2, neu: true };
     return Z.bereit();
   };
   Z.bereit = function () { return jetzt && Z.laden(jetzt.s, jetzt.e, jetzt.boss); };   // vor jedem Flug: frischer Stand, nichts aus dem letzten bleibt
-  Z.weiter = function () { jetzt.e = Math.min(SP.stagesOf(SP.LEVELS[jetzt.s.m]).length - 1, jetzt.e + 1); return Z.bereit(); };
+  Z.weiter = function () { jetzt.e = Math.min(SP.stagesOf(SP.missionVon(jetzt.s.m)).length - 1, jetzt.e + 1); return Z.bereit(); };
   Z.ende = function () { jetzt = null; };
 
   /* ---------- Einträge ---------- */

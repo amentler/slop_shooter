@@ -108,7 +108,7 @@
     S.smallT = rand(D.every[0], D.every[1]);
     const open = Object.keys(SP.PICKUPS).filter(function (k) {
       const a = SP.PICKUPS[k].attr;
-      return a && SP.attrPoints(S.shipId, a, S.extra) + SP.DROP_PTS * S.pickups.filter(function (u) { return u.type === k; }).length < SP.attrMax(S.shipId, a) * SP.ATTR_PTS;
+      return a && SP.attrPoints(S.halter, a, S.extra) + SP.DROP_PTS * S.pickups.filter(function (u) { return u.type === k; }).length < SP.attrMax(S.halter, a) * SP.ATTR_PTS;
     });
     if (open.length) S.pickups.push({ type: pickKind(open), x: x, y: y, t: 0 });
     else if (SP.rng() < D.up) S.pickups.push({ type: pickKind(['rate', 'crit']), x: x, y: y, t: 0 });
@@ -123,8 +123,8 @@
     if (type === 'weapon') { name = weaponLabel(wpn); r = SP.act.collectWeapon(wpn.id, wpn.lvl); }
     else if (d.item) r = SP.act.collectUp(d.item);
     else if (d.attr) {
-      const pts = function () { return SP.save.ships[S.shipId].attrs[d.attr]; }, was = pts();
-      r = SP.act.collectAttr(S.shipId, d.attr); n = pts() - was; name = name.replace(/ [+−]$/, '');
+      const pts = function () { return SP.save.ships[S.halter].attrs[d.attr]; }, was = pts();
+      r = SP.act.collectAttr(S.halter, d.attr); n = pts() - was; name = name.replace(/ [+−]$/, '');
     } else if (type === 'wing') r = SP.act.collectWing();
     if (r.ok) { const f = S.found[name] || (S.found[name] = { name: name, n: 0, pts: !!(d && d.attr), key: r.key, type: type }); f.n += n; }
     return r;
@@ -249,8 +249,8 @@
   function refreshStats() {
     const S = G.S;
     const p = S.p, old = S.weapons;
-    S.st = SP.verstaerkt(SP.shipStats(S.shipId, S.test ? S.extra : null), S.hilfe, S.idx);
-    S.weapons = S.test ? SP.loadout(sys.testKeys(), S.st, sys.testCoKey(), null, S.shipId, true) : SP.shipLoadout(S.st);
+    S.st = SP.verstaerkt(SP.mitLeihe(S.L, function () { return SP.shipStats(S.shipId, S.test ? S.extra : null); }), S.hilfe, S.idx);
+    S.weapons = S.test ? SP.loadout(sys.testKeys(), S.st, sys.testCoKey(), null, S.shipId, true) : SP.mitLeihe(S.L, function () { return SP.shipLoadout(S.st); });
     S.weapons.forEach(function (w) {
       const o = old.filter(function (x) { return x.key === w.key && !x.aim === !w.aim; })[0];
       if (o) { w.fireT = o.fireT; w.on = o.on; }

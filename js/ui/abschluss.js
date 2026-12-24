@@ -32,9 +32,9 @@
 
   function dauer(s) { const m = Math.floor(s / 60), h = Math.floor(m / 60); return h ? h + ' h ' + (m % 60) + ' min' : m ? m + ' min' : Math.floor(s) + ' s'; }
   function html(r) {
-    const s = SP.save, b = s.bilanz, w = SP.lieblingswaffe(), siege = SP.LEVELS.filter(function (l) { return s.completed[l.id]; });
+    const s = SP.save, b = s.bilanz, w = SP.lieblingswaffe(), siege = SP.ENDLOS_REIHE.filter(function (l) { return SP.bossBesiegt(l.boss); });   // alle zehn Bosse, gleich in welcher Mission man ihnen begegnet
     let h = '<div class="ab"><div class="ab-blitz"></div><div class="ab-roll"><p class="ab-vor">Kampagne geschafft</p><h2>Das Herzwerk steht still</h2><div class="ab-bosse">';
-    SP.LEVELS.forEach(function (l, i) {
+    SP.ENDLOS_REIHE.forEach(function (l, i) {
       const d = SP.BOSSES[l.boss], da = siege.indexOf(l) >= 0;
       h += '<figure class="' + (da ? '' : 'fehlt') + '" style="--f:' + esc(d.color) + ';--i:' + i + '"><span data-boss="' + l.boss + '"></span><figcaption>' + d.name + '</figcaption></figure>';
     });
@@ -56,7 +56,7 @@
     el.innerHTML = html(r); el.className = r ? 'on neu' : 'on'; UI.lager.icons(el);
     window.setTimeout(function () {   // erst nach dem laufenden Bild: beendet den Flug dahinter
       if (el.className === '') return;
-      bildnisse(SP.LEVELS.map(function (l) { return l.boss; }), function () {
+      bildnisse(SP.ENDLOS_REIHE.map(function (l) { return l.boss; }), function () {
         el.querySelectorAll('[data-boss]').forEach(function (q) { const b = bilder[q.dataset.boss]; if (b) { b.setAttribute('aria-hidden', 'true'); q.appendChild(b); } });
       });
       SP.audio.music('menu');
@@ -68,6 +68,6 @@
   const ende = UI.onMissionEnd;
   UI.onMissionEnd = function (r) {
     ende(r);
-    if (r.win && r.first && SP.LEVELS[r.idx].id === SP.FINALE) UI.abschluss(r);
+    if (r.win && r.first && SP.missionVon(r.idx).id === SP.FINALE) UI.abschluss(r);
   };
 })();

@@ -147,6 +147,7 @@
       (r.found && r.found.length ? '<br>Gefunden: ' + r.found.map(function (f) { return f.name + (f.pts ? ' +' + f.n + (f.n === 1 ? ' Punkt' : ' Punkte') : f.n > 1 ? ' ×' + f.n : ''); }).join(', ') : '') + '</p>' +
       '<p class="dim">' + 'Bleibt alles erhalten.' + (st ? ' Weiter ab Etappe ' + (st + 1) + '.' : '') + '</p>' +
       (hilfe ? '<p class="ok">Verstärkung: +' + Math.round(hilfe * 100) + ' % ' + (SP.hilfeRegel(r.idx).mission ? 'Hülle, Schild und Schaden, bis die Mission' : 'Hülle und Schild, bis die Etappe') + ' geschafft ist.</p>' : '') +
+      (r.vorbei ? '<p class="ok">The next mission is open now. You can come back to this one any time.</p>' : '') +
       (neu ? '<p class="ok">Du kannst dir ein stärkeres Schiff leisten: ' + SP.SHIPS[neu].name + ' für ' + cr(SP.SHIPS[neu].price, true) + '</p>' + btn('zumSchiff', neu, 'Schiff ansehen') : '') +
       (more ? btn('next', '', 'Nächste Mission', 'pri') : '') + btn('retry', '', r.win ? 'Erneut spielen' : st ? 'Etappe ' + (st + 1) + ' erneut' : 'Neuer Versuch', more ? '' : 'pri') +
       btn('werkstatt', '', 'Werkstatt') + btn('quit', '', 'Kampagne') + '</div>';
