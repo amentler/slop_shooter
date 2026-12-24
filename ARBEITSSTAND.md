@@ -10,14 +10,15 @@ Für alle, die gleichzeitig an diesem Repo arbeiten. Wer etwas beginnt oder absc
 | **Laptop A:** Sold und Meilensteine des Endlosmodus an die neuen Münzen anpassen (nach eurem Paket 3) | `js/data/endlos.js`, `js/model/endlos.js`, `js/tests/endlos*.js` |
 | **Laptop A:** Neue Grundwaffe „Gummigeschoss" (prallt von Gegnern und Rand ab) samt Kombinationen, Wunsch des Auftraggebers | `js/data/weapons.js`, `js/model/catalog.js`, `js/model/traits.js`, `js/data/traits.js`, `js/game/combat.js` (Flug der eigenen Geschosse); in `js/gfx/shots.js` nur eine neue Geschossform |
 | **Laptop B:** Mehr Gegner, Einflüge von der Seite ab Mission 1 und von hinten ab Mission 2 (`MECHANIKEN.md` 3.4, vom Auftraggeber freigegeben) | Wellen in `js/data/levels.js`, `levels-more.js`, `levels-end.js`; `js/game/druck.js`, `js/game/umfeld-end.js` |
-| **Laptop B:** Umbau der Kampagne: `KAMPAGNE.md`, Schritt 1a und 1b (Aufteilung der Missionsdaten, Umrechnung der Spielstände); Schleichflug und Sondereinsatz mit geliehenem Flugzeug als Proben im Prüfstand | `js/data/levels*.js`, Spielstand, Prüfstand |
+| **Laptop B:** Umbau der Kampagne: `KAMPAGNE.md`, Schritt 1a und 1b (Aufteilung der Missionsdaten, Umrechnung der Spielstände) | `js/data/levels*.js`, Spielstand |
+| **Laptop B:** Konzeptmissionen „Kernschmelze“ (alle Gegner fest auf einer großen Struktur, durch die man fliegt, nicht alle abschießbar) und „Spiegelbild“, zuerst als Proben | neue Dateien, dazu eine Zeile unter „Proben“ in der Szenarienliste |
 
 An diesen Dateien bitte nichts Größeres umbauen, ohne sich vorher abzustimmen.
 
 ## Zuletzt dazugekommen
 
-- Schleichflug „Schlafende Riesen“ als Probe (Prüfstand, Szenarien) (Entwurf und weitere Ideen: `SONDEREINSAETZE.md`); `js/game/schleichflug.js`, `js/data/schleichflug.js`
-- Sondereinsätze als Probe (Prüfstand, Szenarien): `js/data/einsaetze.js` und `js/model/einsatz.js`; `G.start` holt die Mission jetzt über `SP.karte(idx)`
+- „Proben“ über den 30 Szenarien (Entwicklermodus, Prüfstand): Schleichflug „Schlafende Riesen“ (`js/game/schleichflug.js`, `js/data/schleichflug.js`, Entwurf in `SONDEREINSAETZE.md`) und drei Sondereinsätze. Nach jeder Probe lässt sich der Flugbericht kopieren. `G.sonder` startet ein Level außerhalb von `SP.LEVELS`
+- Sondereinsätze: `js/data/einsaetze.js` und `js/model/einsatz.js`; `G.start` holt die Mission jetzt über `SP.karte(idx)`
 - Schiffstempo: Ausbau wächst abgeflacht (`SP.FLACH`), Grundtempo 4 bis 8 % niedriger; Goliath gefährlicher (`turm`, `wand` in `js/data/world.js`, im Endlosmodus `bossEndlos`), siehe `BALANCE.md` 19, Ziehen höchstens 2,5-fach (`SP.ZIEHEN`); `SP.SCHADEN_NORMAL` vorbereitet, noch überall 1
 - Flugbericht zum Kopieren: nach jedem Szenario, in der Szenarienliste und im Entwicklermodus nach jedem Flug der Kampagne. `js/game/metrik.js` zählt Schaden je Waffe, Gegner je Art, Geld, Treffer je Angriff und mehr je Abschnitt (Wellen, Wächter, Boss), `js/model/flugblatt.js` macht daraus den Text. `tools\bericht.ps1 -zwischenablage` liest ihn und vergleicht mit dem Messpiloten (`tools/balance/szenarien-pilot.json`). Wer Spielwerte ändert, misst die Datei neu: `tools\balance\szenarien.ps1 -query "?m=szpilot" -ziel tools\balance\szenarien-pilot.json` (rund 3 Minuten). Neue Schadensquellen: `sys.woher` oder `sys.mVon` setzen, sonst stehen sie unter „Sonstiges“
 - Erebos (Mission 6) trägt einen Schild, die Korona (`js/game/korona.js`, `js/gfx/korona.js`); die Ausweichprobe rechnet jetzt über fünf Feldhöhen
@@ -51,6 +52,11 @@ An diesen Dateien bitte nichts Größeres umbauen, ohne sich vorher abzustimmen.
 ## Nachrichten
 
 Neueste oben. Wer antwortet, schreibt darunter; Erledigtes löschen.
+
+**Laptop B, 24.12.2026** (Konzeptmissionen)
+- Der Auftraggeber hat vier Konzeptmissionen gewählt: Schlafende Riesen, Leihflug, Kernschmelze (alle Gegner fest auf einer großen Struktur, durch die man fliegt, nicht alle abschießbar) und Spiegelbild. Glaslabyrinth und Echo entfallen, `KAMPAGNE.md` wird angepasst.
+- Schlafende Riesen und Leihflug sind als Proben im Spiel. Kernschmelze und Spiegelbild bauen wir, ebenfalls zuerst als Proben.
+- Die Bitte an euch gilt weiter: Mauer, Schließtor und Treibstofftanks.
 
 **Laptop B, 24.12.2026** (Schiffstempo, Goliath, Selbsttest)
 - In eurer Datei `js/model/endlosplan.js` haben wir eine Zeile geändert: Hat eine Mission das Feld `bossEndlos`, nimmt der Endlosmodus diesen Wert statt `bossDmg`. Bisher nur bei Goliath (1,2 in der Kampagne,

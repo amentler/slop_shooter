@@ -70,9 +70,11 @@
     const KEY = SP.META.saveKey, kept = localStorage.getItem(KEY); SP.saveReadonly = false; SP.resetSave(); SP.save.dev = true; SP.save.credits = 4321; SP.invAdd('licht', 1, 1); SP.invAdd('kanone', 1, 1); waffen(['kanone:1']); SP.persist();
     const echt = SP.save, stand = SP.exportSave(), disk = localStorage.getItem(KEY), heil = function () { return SP.save === echt && !P.an() && SP.exportSave() === stand && localStorage.getItem(KEY) === disk; };
     UI.show('szenarien'); const p1 = tap('.sz [data-act="sfStart"]') && G.S && G.S.L === L0 && P.an() && G.S.weapons.length === 1 && G.S.weapons[0].id === 'kanone' && G.S.stages === 1 && G.S.over === null;
-    G.S.credits = 999; G.S.p.shield = 0; G.S.p.hull = 1; sys.hurt(99, null, 0, 1); lauf(G.dev(), 3); const p2 = tap('#overlay [data-act="sfWerkstatt"]') && UI.view() === 'werkstatt' && heil() && !document.getElementById('sf-zurueck').hidden && G.schleichFehl() === 1;
+    const vorher = SP.bericht.alle().length;
+    G.S.credits = 999; G.S.p.shield = 0; G.S.p.hull = 1; sys.hurt(99, null, 0, 1); lauf(G.dev(), 3); const D9 = SP.flugblatt.ausFlug(G.S.letzter), t9 = D9 && SP.flugblatt.text(D9), b9 = !!document.querySelector('#overlay [data-act="sfKopie"]') && !!t9 && t9.indexOf('Probe Schlafende Riesen') > 0 && SP.flugblatt.lesen(t9).length === 1 && SP.bericht.alle().length === vorher; const p2 = tap('#overlay [data-act="sfWerkstatt"]') && UI.view() === 'werkstatt' && heil() && !document.getElementById('sf-zurueck').hidden && G.schleichFehl() === 1;
     waffen(['licht:1']); const p3 = tap('#sf-zurueck') && G.S && G.S.weapons.length === 1 && G.S.weapons[0].id === 'licht'; G.S.over = 'win'; G.S.overT = 0.05; lauf(G.dev(), 1);
-    const p4 = tap('#overlay [data-act="quit"]') && UI.view() === 'pruefstand' && document.getElementById('sf-zurueck').hidden; UI.show('menu'); waffen(['kanone:1']);
+    const p4 = tap('#overlay [data-act="quit"]') && UI.view() === 'szenarien' && document.getElementById('sf-zurueck').hidden; UI.show('menu'); waffen(['kanone:1']);
+    ok('Y der Flugbericht lässt sich danach kopieren, zählt aber nicht zu den Versuchen einer Mission', b9);
     ok('Y Probe: eigenes Schiff, ein Tipp in die Werkstatt, einer zurück, Umrüsten wirkt', p1 && p2 && p3 && p4); ok('Y danach ist der Spielstand unverändert: keine Einnahmen, kein Abschluss', heil());
     ok('Y als Mission einhängbar: Prämie, Erstbonus, Welt und Stärke liegen vor; Licht gibt es von Anfang an zu kaufen', L0.reward > 0 && L0.first > 0 && !!SP.WELTEN[L0.id] && SP.MODULES.licht.unlock === 0 && SP.MODULES.licht.price <= 1000);
     G.schleichFehl(0); if (kept === null) localStorage.removeItem(KEY); else localStorage.setItem(KEY, kept); SP.importSave(keep); SP.saveReadonly = ro; UI.show('menu');

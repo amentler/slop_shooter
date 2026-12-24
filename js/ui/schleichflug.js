@@ -1,6 +1,6 @@
-/* „Schleichflug (Probe)“ im Prüfstand: fliegt SP.SCHLEICH mit dem eigenen Schiff, wie es in der Werkstatt steht. Das Umrüsten ist das
-   Rätsel, darum führt ein Tipp in die Werkstatt und von dort einer zurück in den Flug. Der Spielstand bleibt unberührt: Geflogen wird
-   mit einer Kopie im Wegwerf-Stand des Prüfstands (P.eigen), in der Werkstatt gilt wieder der echte. Verraten wird nichts. */
+/* Schleichflug, eine der Proben in der Liste der Szenarien: fliegt SP.SCHLEICH mit dem eigenen Schiff, wie es in der Werkstatt steht. Das Umrüsten ist das
+   Rätsel, darum führt ein Tipp in die Werkstatt und von dort einer zurück in den Flug. Der Flug lässt den Spielstand unberührt: Geflogen wird
+   mit einer Kopie im Wegwerf-Stand des Prüfstands (P.eigen), in der Werkstatt gilt wieder der echte, Umrüsten dort wird gespeichert. Verraten wird nichts. */
 (function () {
   'use strict';
   const SP = window.SP, UI = SP.ui, H = UI.h, A = UI.actions, G = SP.game, P = SP.pruefstand, $ = H.$, btn = H.btn, num = H.num;
@@ -9,11 +9,9 @@
   knopf.className = 'btn pri sf-zurueck'; knopf.id = 'sf-zurueck'; knopf.dataset.act = 'sfStart'; knopf.textContent = 'Schleichflug ▸'; knopf.hidden = true;
   document.querySelector('#scr-panel header').after(knopf);
 
-  const ps = UI.views.pruefstand, nach = ps.after;
-  UI.views.pruefstand = function () { const h = ps(); return h && '<div class="sz-f">' + btn('sfStart', '', 'Schleichflug (Probe) ▸') + '</div>' + h; };
-  UI.views.pruefstand.after = nach;
-  const sz = UI.views.szenarien;
-  UI.views.szenarien = function () { const h = sz(); return h && h.replace('<h4>', '<div class="sz-f">' + btn('sfStart', '', 'Schleichflug (Probe) · mit deinem Schiff ▸') + '</div><h4>'); };
+  const sz = UI.views.szenarien, nach = sz.after;   // erste der Proben (js/ui/einsatz.js)
+  UI.views.szenarien = function () { return sz().replace('<!--schleichflug-->', '<div class="sz-s"><button class="sz-z" data-act="sfStart"><span><b>Schleichflug</b><small>mit deinem Schiff aus der Werkstatt</small></span><i class="los">Starten ▸</i></button></div>'); };
+  UI.views.szenarien.after = nach;
 
   A.sfStart = function () {
     if (G.S) G.stop();
@@ -23,17 +21,21 @@
   A.sfWerkstatt = function () { G.stop(); UI.show('werkstatt'); };
   const retry = A.retry, quit = A.quit, pause = UI.onPause, ende = UI.onMissionEnd, zeig = UI.show;
   A.retry = function () { if (an) A.sfStart(); else retry(); };
-  A.quit = function () { if (an) { G.stop(); UI.show('pruefstand'); } else quit(); };
+  A.quit = function () { if (an) { G.stop(); UI.show('szenarien'); } else quit(); };
+  /* Bericht zum Kopieren wie nach den Szenarien; gespeichert wird er nirgends (js/game/bericht.js) */
+  const blatt = function () { return G.S && SP.flugblatt.ausFlug(G.S.letzter); };
+  A.sfKopie = function (x, el) { const D = blatt(); if (D) UI.flugblatt.kopiere(SP.flugblatt.text(D), el); };
+  A.sfTeilen = function () { const D = blatt(); if (D) UI.flugblatt.teilen(SP.flugblatt.text(D)); };
   UI.onPause = function (v) {
     pause(v); const q = v && an && $('overlay').querySelector('[data-act="quit"]'); if (!q) return;
-    q.textContent = 'Zum Prüfstand'; q.insertAdjacentHTML('beforebegin', btn('sfWerkstatt', '', 'Werkstatt'));
+    q.textContent = 'Zu den Proben'; q.insertAdjacentHTML('beforebegin', btn('sfWerkstatt', '', 'Werkstatt'));
   };
   UI.onMissionEnd = function (r) {
     if (!an) { ende(r); return; }
     const S = G.S, o = $('overlay'); if (!r.win) G.schleichFehl(G.schleichFehl() + 1);
     o.className = 'on';
     o.innerHTML = '<div class="box ' + (r.win ? 'win' : 'lose') + ' sf-e"><h2>' + (r.win ? 'Hindurch' : 'Schiff zerstört') + '</h2><p class="bericht">' + SP.SCHLEICH.name + ' · Probe<br>Zeit: ' + num(S.t) + ' s<br>Unterwegs gefunden: ' + H.cr(r.earned, true) + '</p>' +
-      '<p class="dim">Dein Spielstand bleibt, wie er war.</p>' + btn('retry', '', 'Noch einmal', r.win ? '' : 'pri') + btn('sfWerkstatt', '', 'Werkstatt') + btn('quit', '', 'Zum Prüfstand', r.win ? 'pri' : '') + '</div>';
+      (blatt() ? UI.flugblatt.knoepfe('sfKopie', 'sfTeilen') : '') + '<p class="dim">Geld und Funde zählen hier nicht. Was du in der Werkstatt umbaust, bleibt.</p>' + btn('retry', '', 'Noch einmal', r.win ? '' : 'pri') + btn('sfWerkstatt', '', 'Werkstatt') + btn('quit', '', 'Zur Liste', r.win ? 'pri' : '') + '</div>';
   };
   UI.show = function (v) {
     const war = an; an = false; if (v !== 'werkstatt') probe = false;
