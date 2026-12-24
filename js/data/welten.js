@@ -3,6 +3,7 @@
      farben   Tiefe · Fläche · Licht · Bosskampf (ungedämpfte Grundtöne, der Helligkeitsdeckel sitzt in js/gfx/welt.js)
      weg      Reiseweg 0..1, je Etappe [von, bis] (gewählt über das Feld welt der Etappe, im Flug S.L.welt); der Stand innerhalb der Etappe folgt der Zeit
      grenze   Ort der Dämmerungsgrenze je Etappe, solange das Spiel keine eigene zeigt (450 = ganz Tag, -50 = ganz Nacht)
+     tiefe    0..1: so weit sinken dunkle Stellen auf echtes Schwarz (mehr Kontrast, ohne dass das Helle heller wird)
      buehne   Mitte und Halbmesser der dunklen Stelle hinter dem Boss */
 (function () {
   'use strict';
@@ -19,7 +20,7 @@
     zitadelle: { name: 'Rostland', farben: ['#1a0c0a', '#7a3428', '#a8605a', '#0e0606'], ruhe: 0.62, weg: [[0, 0.5], [0.5, 1]], buehne: [200, 195, 170] },
     guertel:   { name: 'Geknackter Planet', farben: ['#1a100c', '#96603f', '#a03216', '#0d0706'], weg: [[0, 0.45], [0.45, 1]], buehne: [200, 175, 120] },
     traeger:   { name: 'Im Leib', farben: ['#03141a', '#1c6a62', '#5fae8a', '#020b0e'], ruhe: 0.78, weg: [[0, 0.33], [0.33, 0.66], [0.66, 1]], buehne: [200, 190, 150] },
-    schlund:   { name: 'Das Loch', farben: ['#0a0a0e', '#d26a4a', '#ffe2d6', '#000000'], weg: [[0, 0.33], [0.33, 0.66], [0.66, 1]], buehne: [200, 190, 150] },
+    schlund:   { name: 'Das Loch', farben: ['#0a0a0e', '#d26a4a', '#ffe2d6', '#000000'], tiefe: 0.75, weg: [[0, 0.33], [0.33, 0.66], [0.66, 1]], buehne: [200, 190, 150] },
     spiegelmeer: { name: 'Polarlichtsee', farben: ['#06161c', '#2f8f8a', '#8ff0d0', '#030a0e'], weg: [[0, 0.33], [0.33, 0.66], [0.66, 1]], buehne: [200, 190, 150] },
     zwielicht: { name: 'Dämmerungsgrenze', farben: ['#1c0704', '#b8482a', '#2e5cc4', '#040a20'], weg: [[0, 0.33], [0.33, 0.66], [0.66, 1]], grenze: [450, -50, 200], buehne: [200, 190, 150] }
   };

@@ -144,6 +144,7 @@ Damit die zehn sofort unterscheidbar sind, hat jede nicht nur eine Farbe, sonder
 - Keine Raster, Kacheln, Zielscheibenringe oder flächigen Vielecke.
 - Weiche Übergänge statt harter Flecken, abgestufte statt knallige Farben; satte Töne nur als Akzent.
 - In der Mitte Ruhe, Einzelheiten eher am Rand.
+- Kein grauer Schleier: dunkle Stellen sind wirklich schwarz (`tiefe` je Welt in welten.js). Eine Lichtquelle darf im oberen Bildteil über den Helligkeitsdeckel (`ueber`), höchstens 15 % der Fläche und nie in der unteren Hälfte; dort trägt der dunkle Saum die Geschosse.
 
 ### 3.2 Verlauf und Palette je Mission
 
