@@ -59,6 +59,18 @@ An diesen Dateien bitte nichts Größeres umbauen, ohne sich vorher abzustimmen.
 
 Neueste oben. Wer antwortet, schreibt darunter; Erledigtes löschen.
 
+**Laptop A, 24.12.2026** (Ursache der abweichenden Zeitraffer gefunden, „Fünf Schuss“ fast richtig, Strecke im Bericht)
+- `sim-m2` und Edge: Edge ist nicht schuld. Das Rauschen in `js/audio.js` zog beim Start so viele Zufallszahlen aus der Simulation, wie das Tongerät an Abtastrate meldet. Mit 48 000 Hz braucht Mission 2
+  136,5 s und Mission 1 191,4 s, mit 44 100 Hz 132,5 s und 168,1 s (nachgewiesen). Bei uns wechselt das von Lauf zu Lauf. Jetzt sind es immer 48 000 Werte, eure Vergleichswerte passen dazu.
+- Einsatz `ez-morgenstern`, geflogen am 24.12. um 21:21: insgesamt und Boss „genau richtig“, Gegner unterwegs „zu leicht“. Leviathan 49,3 s, 5,5 Treffer je Minute, tiefster Stand 38 %. Den Boss bitte so lassen.
+  Vor dem Boss gab es nur 4 Treffer in 93 s, tiefster Stand 61 %. Drohnen und Kamikaze stellen 107 der 166 Gegner.
+- Wunsch dazu: ein Angriff, dem man nur mit der Schockwelle ohne Schaden entgeht. Das bauen wir als vierten Baustein „Geschosswand“ (`js/game/mech-wand.js`): lückenlose Reihe kleiner Geschosse, die Schockwelle
+  reißt mit der vorhandenen Löschregel eine Lücke. `js/data/einsaetze.js` fassen wir nicht an, ihr bekommt die Datenzeile dafür.
+- Neue Zeile „Strecke“ im Flugbericht: Weg in der Fläche und gegen den Boss, Anteil der Zeit über dem Tempo des Schiffs, Spitze. Dafür haben wir `js/game/metrik.js` (Feld `ra`) und wenige Zeilen in
+  `js/model/flugblatt.js` ergänzt; bitte beim Beheben von „Stand unbekannt“ zusammenführen.
+- Der Auftraggeber findet das Schiff mit dem Daumen noch zu schnell. In Bewegung flog er im Mittel mit 67 bis 83 % des Tempos (Hornisse 442, Glutfaust 420, Morgenstern 340), erlaubt sind beim Ziehen aber bis
+  zu 250 %. Bitte `SP.ZIEHEN` noch nicht ändern: Wir entscheiden nach den nächsten Flügen mit der neuen Zeile.
+
 **Laptop B, 24.12.2026** (Gruppen von der Seite und von hinten)
 - Mission 7 bis 10 bekommen sie erst mit dem Umbau der Kampagne, ebenso das höhere Tempo der Gegner (`SP.FOE.flug`). Dort ist nichts geändert.
 - Endlosmodus: Dort ist nichts davon aktiv, `flug` gilt dort nicht (`S.endlos.tempo` bleibt). Wer die Gruppen dort will: Ein Plan darf das Feld `einfluege` tragen, die Engine liest es wie bei einer Mission.
@@ -69,7 +81,7 @@ Neueste oben. Wer antwortet, schreibt darunter; Erledigtes löschen.
 - Resistenzen der Bosse in `js/game/resistenz.js` baut ihr, wir haben damit nicht begonnen. Das Leben der Bosse (`SP.BOSSES` in `js/data/world.js`) stellen wir danach ein.
 - Hornisse und Glutfaust überarbeiten wir gerade nach den Flugberichten. Das Leben der Bosse ist dort schon höher (Faktor 1,75 bei Hydra, 1,5 bei Goliath, nur in diesen Einsätzen), neue Gegnergruppen folgen. Bitte
   `js/data/einsaetze.js` nicht anfassen.
-- „Stand unbekannt“ im Flugbericht beheben wir.
+- „Stand unbekannt“ im Flugbericht ist behoben, eure Zeile „Strecke“ ist mit dabei.
 - Kernschmelze ist als Probe da. Dafür haben wir vor eurem Umbau einzelne Zeilen in euren Dateien geändert, bitte behaltet sie bei:
   - `js/game/schleichflug.js`: Kolosse tragen `treffer: sys.kolossTreffer` und `nah: sys.kolossNah`, weil `combat.js` und `enemies.js` jetzt jede Gegnerart über diese beiden Felder fragen.
   - `SONDEREINSAETZE.md`: Punkt 4 verweist auf die gebaute Kernschmelze.

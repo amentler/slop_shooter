@@ -10,7 +10,7 @@
      ti [tiefste Hülle %, wann, tiefster Schild %, wann, tiefste Gesundheit %, wann] · u [s unter 50 %, s unter 25 %] · he geheilt · la Schild aufgeladen
      dm Schaden am Leben der Gegner · ds an Schilden · ue über den Tod hinaus · ab am geschlossenen Schild abgeprallt (Anzahl)
      wa {Waffenschlüssel oder Name: [Schaden, Schüsse, davon Treffer, Schaden an Schilden]}, bei Strahlen Sekunden an und davon auf einem Ziel · zi s mit Gegnern im Bild
-     hz [Mittel, Spitze, s überhitzt, wie oft] · en [Mittel %, tiefster %, s leer, s unter 30 %] · sk Fähigkeit eingesetzt · we Weg in Spieleinheiten (Feldbreite 400)
+     hz [Mittel, Spitze, s überhitzt, wie oft] · en [Mittel %, tiefster %, s leer, s unter 30 %] · sk Fähigkeit eingesetzt · we Weg in Spieleinheiten (Feldbreite 400) · ra [s schneller als das Tempo des Schiffs, Spitze je s über 0,1 s gemittelt]
      be s in Bewegung · fe s Dauerfeuer (Anteil der eingeschalteten Waffen) · ort s je Neuntel des Felds, zeilenweise von oben links
      ge, di {Name: [zerstört, entkommen, vergangen, gerammt oder mit dem Boss aufgelöst, am Ende übrig, Geld der Entkommenen]} für Gegner und für Hindernisse, Minen, Randgeschütze
      gl Geld eingesammelt · mv [verpasste Münzen, Wert] · uv {verpasstes Fundstück: Anzahl} · ph [s je Phase des Bosses]
@@ -25,7 +25,7 @@
 
   const teil = function (n, art, S) {
     return { n: n, art: art, t: 0, tr: 0, hu: 0, sc: 0, mx: [0, ''], gr: 0, wer: {}, nah: 0, str: 0, so: 0, ti: [100, 0, 100, 0, 100, 0], u: [0, 0], he: 0, la: 0, dm: 0, ds: 0, ue: 0, ab: 0, wa: {}, zi: 0,
-      hz: [0, 0, 0, 0], en: [0, 100, 0, 0], sk: 0, we: 0, be: 0, fe: 0, ort: [0, 0, 0, 0, 0, 0, 0, 0, 0], ge: {}, di: {}, gl: 0, mv: [0, 0], uv: {}, ph: [], g0: S.credits };
+      hz: [0, 0, 0, 0], en: [0, 100, 0, 0], sk: 0, we: 0, ra: [0, 0], be: 0, fe: 0, ort: [0, 0, 0, 0, 0, 0, 0, 0, 0], ge: {}, di: {}, gl: 0, mv: [0, 0], uv: {}, ph: [], g0: S.credits };
   };
   const zeile = function (o, k, n) { return o[k] || (o[k] = new Array(n).fill(0)); };
   const messe = function () { const b = G.S && G.S.ber; return b && b.m; };
@@ -36,7 +36,7 @@
     const S = G.S, b = S.ber; if (!b) return;
     const p = S.p, a = teil('Wellen', 'wellen', S);
     b.bau = SP.flugblatt.bau(S.shipId, S.st, S.weapons); b.welt = SP.flugblatt.welt(S.idx, S.stage, S.L, S.hilfe);
-    b.m = { a: a, teile: [a], naechst: 0, verlauf: [[], [], [], [], [], []], x: p.x, y: p.y, hp: p.hull, sh: p.shield, weg: 0, wegS: 0, ko: {}, taste: 0, heiss: false, bilder: new Array(102).fill(0), dps: S.weapons.reduce(function (n, w) { return n + w.dps; }, 0) };
+    b.m = { a: a, teile: [a], naechst: 0, verlauf: [[], [], [], [], [], []], x: p.x, y: p.y, hp: p.hull, sh: p.shield, weg: 0, wegS: 0, ko: {}, zugL: 0, zugT: 0, taste: 0, heiss: false, bilder: new Array(102).fill(0), dps: S.weapons.reduce(function (n, w) { return n + w.dps; }, 0) };
   };
   const schritt = sys.berichtSchritt;
   sys.berichtSchritt = function (dt) {
@@ -53,7 +53,8 @@
     M.hp = p.hull; M.sh = p.shield; M.weg = M.wegS = 0;
     a.hz[0] += p.heat * dt; a.hz[1] = Math.max(a.hz[1], p.heat); if (p.overheat) { a.hz[2] += dt; if (!M.heiss) a.hz[3]++; } M.heiss = p.overheat;
     a.en[0] += e * dt; a.en[1] = Math.min(a.en[1], e); if (p.energy <= 0) a.en[2] += dt; if (e < 30) a.en[3] += dt;
-    const dx = p.x - M.x, dy = p.y - M.y, l = Math.sqrt(dx * dx + dy * dy); M.x = p.x; M.y = p.y; a.we += l; if (l > S.st.speed * 0.15 * dt) a.be += dt;
+    const dx = p.x - M.x, dy = p.y - M.y, l = Math.sqrt(dx * dx + dy * dy); M.x = p.x; M.y = p.y; a.we += l; if (l > S.st.speed * 0.15 * dt) a.be += dt; if (l > S.st.speed * dt * 1.001) a.ra[0] += dt;
+    M.zugL += l; M.zugT += dt; if (M.zugT > 0.0999) { a.ra[1] = Math.max(a.ra[1], M.zugL / M.zugT); M.zugL = M.zugT = 0; }
     a.ort[Math.min(2, Math.max(0, Math.floor(3 * p.y / V.H))) * 3 + Math.min(2, Math.max(0, Math.floor(3 * p.x / W)))] += dt;
     if (p.keyMode) M.taste += dt;
     let an = 0, ziel = false; for (const w of S.weapons) if (w.on) an++; if (!p.overheat) a.fe += dt * an / (S.weapons.length || 1);
