@@ -1,5 +1,5 @@
 /* Spielstand: neu anlegen, fremde und ältere Daten umrechnen, laden, speichern, Export und Import, unlesbare Stände.
-   Einzige Stelle, die localStorage benutzt. */
+   Einzige Stelle mit localStorage, bis auf den davon getrennten Bericht (bericht.js). */
 (function () {
   'use strict';
   const SP = window.SP, has = SP.has;

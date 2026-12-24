@@ -49,7 +49,7 @@
      (Schaden dmg innerhalb half). style: 'beam' (Spielerstrahl w) · 'arc' Lichtbogen · 'thread' Faden · 'mark' nur Warnung.
      at(b, dt) führt Ursprung und Richtung nach; liefert sie false oder ist src tot, endet die Strecke. */
   function eBeam(o) {
-    const b = Object.assign({ x: 0, y: 0, a: Math.PI / 2, len: V.H + 200, half: 7, warn: A.tele.beam, fire: A.beamFire, t: 0, dmg: A.dmg.beam, style: 'beam', color: '#ff2e5e', src: null, at: null }, o);
+    const b = Object.assign({ x: 0, y: 0, a: Math.PI / 2, len: V.H + 200, half: 7, warn: A.tele.beam, fire: A.beamFire, t: 0, dmg: A.dmg.beam, style: 'beam', color: '#ff2e5e', src: null, at: null, wer: G.S.wer }, o);
     if (b.w) { b.color = b.w.color; if (!o.dmg) b.dmg = dmgOf(b.w, 'beam'); if (!o.hit) b.hit = hitOf(b.w); if (!o.half) b.half = Math.min(A.beamMax, 4 * b.w.width + 2); }
     b.rail = !!(b.w && b.w.rail && !b.sweep); if (b.rail) b.fire = A.railFire;   // schwenkende Bossstrahlen bleiben Strahlen
     G.S.ebeams.push(b); return b;
@@ -57,7 +57,7 @@
   /* Stoßwelle eines Gegners: warn Sekunden zeigt ein Bogen die ganze Fläche, dann läuft die Front hindurch und trifft das Schiff
      höchstens einmal. at() führt Ursprung und Richtung nach wie bei Strahlen. S.efronts, gezeichnet in enemy-shots.js. */
   function eFront(o) {
-    const w = o.w, f = Object.assign({ x: 0, y: 0, a: Math.PI / 2, arc: A.front.arc, R: A.front.reach, r: 0, t: 0, warn: A.tele.front, sp: A.speed.front, src: null, at: null, out: 0, tg: w.tg, color: w.color, c2: w.c2, c3: w.c3, ph: 1, tier: 0 }, o);
+    const w = o.w, f = Object.assign({ x: 0, y: 0, a: Math.PI / 2, arc: A.front.arc, R: A.front.reach, r: 0, t: 0, warn: A.tele.front, sp: A.speed.front, src: null, at: null, wer: G.S.wer, out: 0, tg: w.tg, color: w.color, c2: w.c2, c3: w.c3, ph: 1, tier: 0 }, o);
     if (!o.dmg) f.dmg = dmgOf(w, 'front');
     if (!f.hit) f.hit = hitOf(w);
     G.S.efronts.push(f); return f;

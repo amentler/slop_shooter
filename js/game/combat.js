@@ -209,7 +209,9 @@
     d = Math.min(d, SP.IMPACT.cap * (S.st.hull + S.maxShield));   // nie tödlich aus voller Gesundheit
     p.sDelay = S.st.sDelay; p.inv = p.hitT = 0.35; p.flash = 0.25; S.shake = Math.max(S.shake, 7); FX.stop(0.03);
     SP.audio.play(p.shield >= d ? 'shieldHit' : 'hullHit');
-    if (p.shield > 0) { const a = Math.min(p.shield, d); p.shield -= a; d -= a; }
+    let a = 0;
+    if (p.shield > 0) { a = Math.min(p.shield, d); p.shield -= a; d -= a; }
+    if (S.ber) sys.berichtTreffer(src, a, Math.min(p.hull, d));
     p.hull -= d;
     if (p.hull > 0) sys.impact(src, dx, dy);
     if (p.hull <= 0) {
