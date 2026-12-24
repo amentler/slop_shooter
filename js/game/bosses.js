@@ -23,7 +23,8 @@
     const S = G.S;
     if (!S.test && !S.bossSpawned && S.qi >= S.queue.length && !sys.terrainBusy()) {
       const lastT = S.queue.length ? S.queue[S.queue.length - 1].t : 0;
-      if (S.enemies.length === 0 || S.t > lastT + 10) { if (S.L.boss) spawnBoss(); else sys.stageCheck(S.enemies.length === 0); }   // ohne Boss: Ende der Etappe (stages.js)
+      const leer = S.enemies.every(function (e) { return e.def.rand; });   // Randgeschütze halten nichts auf
+      if (leer || S.t > lastT + 10) { if (S.L.boss) spawnBoss(); else sys.stageCheck(leer); }   // ohne Boss: Ende der Etappe (stages.js)
     }
   }
 

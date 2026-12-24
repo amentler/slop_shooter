@@ -37,6 +37,10 @@
        (sitzt auf einer Gangwand oder Waffenplattform, dreht das Rohr zum Spieler und feuert in Rohrrichtung). */
     meteor:      { name: 'Meteorit',   hp: 26, r: 20, speed: 70,  ai: 'rock',    credits: 2,  color: '#ffa45a', solid: 'rock' },
     geschuetz:   { name: 'Geschütz',   hp: 60, r: 12, speed: 0,   ai: 'turret',  credits: 22, color: '#ff5a4d', solid: 'turret', gun: { every: 2.4, speed: 165, turn: 2.2, dmg: 16, r: 6, hit: { push: 0.6 } } },
+    /* Randgeschütz (js/game/druck.js): fährt vom Seitenrand herein, zeigt seine Schusslinie, feuert eine Kette, bleibt kurz stehen und zieht ab.
+       rand: ein – Sekunden sichtbar vor der Linie (zange: bei den drei Bahnen), bleibt – Sekunden nach dem letzten Schuss, aus – Herein- und Hinausfahren, ragt – so weit
+       steht seine Mitte im Bild; das Schiff kommt bis 14 an den Rand und hat es damit vor der Mündung. Nur Kleinstbetrag, kein Abschuss der Bilanz. */
+    randgeschuetz: { name: 'Randgeschütz', hp: 16, r: 13, speed: 0, ai: 'rand', credits: 5, color: '#ff4d6e', rand: { ein: 0.7, zange: 0.4, bleibt: 1.2, aus: 0.42, ragt: 22 } },
     /* Elster: Diebin. Fliegt zum nächsten kleinen Upgrade, greift es und flieht nach oben; abgeschossen oder entkommen lässt sie es zurück (nie Waffen). */
     elster:      { name: 'Elster',     hp: 26, r: 15, speed: 125, ai: 'thief',   credits: 24, color: '#cfd6ff' },
     /* Koppler: zwei Knoten, dazwischen ein Lichtbogen (on Sekunden an, off aus); fällt einer, stürzt der andere harmlos ab. */

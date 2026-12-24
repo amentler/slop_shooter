@@ -69,7 +69,7 @@
         {
           name: 'Konvoi', welt: 1, guard: { type: 'panzer', name: 'Treiber', arm: 'streubomben:8', hp: 7400, cr: 27000, way: 'pendel', call: 'kamikaze', every: 5 },
           terrain: [
-            { kind: 'gang', t: 4, speed: 100, step: 130, color: STAHL, walls: [[0.10, 0.10], [0.26, 0.10], [0.10, 0.28], [0.26, 0.22], [0.12, 0.30], [0.30, 0.12], [0.22, 0.22], [0.10, 0.10]], guns: [[1, 'l'], [3, 'r'], [5, 'l'], [6, 'r']] },
+            { kind: 'gang', t: 4, speed: 100, step: 130, color: STAHL, walls: [[0.10, 0.10], [0.26, 0.10], [0.10, 0.28], [0.26, 0.22], [0.12, 0.30], [0.30, 0.12], [0.22, 0.22], [0.10, 0.10]], guns: [[1, 'l'], [2, 'r'], [5, 'l'], [6, 'r']] },
             { kind: 'renner', t: 11, type: 'drone', n: 4, every: 0.9, x: 0.5 },
             { kind: 'plattform', t: 26, x: 0.25, w: 90, h: 44, speed: 95, color: STAHL, guns: [[-22, 20], [22, 20]] }, { kind: 'plattform', t: 29, x: 0.75, w: 90, h: 44, speed: 95, color: STAHL, guns: [[-22, 20], [22, 20]] },
             { kind: 'renner', t: 33, type: 'jaeger', n: 6, every: 0.7, x: 'p' }, { kind: 'biss', t: 41, hoch: 0.28 }

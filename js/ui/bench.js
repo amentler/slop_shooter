@@ -195,7 +195,7 @@
   function opens(id) {
     const need = function (x, stock) {
       if (stock && x !== id && SP.spareCount(x + ':1') > 0) return { n: 0, id: x };
-      if (!SP.MODULES[x].from) return { n: SP.MODULES[x].unlock + 1, id: x };
+      if (!SP.MODULES[x].from || SP.MODULES[x].einzel) return { n: (SP.MODULES[x].unlock || 0) + 1, id: x };
       return SP.fusionRoutes(x).map(function (r) { const a = need(r[0], stock), b = need(r[1], stock); return b.n > a.n ? b : a; }).reduce(function (o, q) { return q.n < o.n ? q : o; });
     };
     const q = need(id, true);

@@ -283,7 +283,7 @@
       cost += near;
     }
     for (const e of S.enemies) {
-      if (e.dead || e.y < -40 || PS.blind) continue;
+      if (e.dead || e.y < -40 || PS.blind || e.def.rand) continue;
       const rr = e.r + 9 + m + (e.boss ? 6 : 2);
       for (let tau = 0.05; tau <= P.look; tau += 0.1) {
         at(tau);
@@ -336,7 +336,7 @@
     let bs = 1e9;
     for (const e of S.enemies) {
       if (e.dead || e.y < 5 || e.y > p.y - 12 || e.block) continue;
-      const sc = Math.abs(e.x - p.x) + 0.3 * (p.y - e.y) + (e.type === 'mine' || e.type === 'meteor' ? 120 : 0);
+      const sc = Math.abs(e.x - p.x) + 0.3 * (p.y - e.y) + (e.type === 'mine' || e.type === 'meteor' || e.def.rand ? 120 : 0);
       if (sc < bs) { bs = sc; tg.e = e; }
     }
     const w0 = S.weapons.filter(function (w) { return w.haupt; })[0] || S.weapons.filter(function (w) { return !w.dir; })[0] || S.weapons[0];   // die Waffe, mit der er zielt: Hauptfassung, sonst eine nach vorn

@@ -1,10 +1,12 @@
 /* Druck (MISSIONEN.md 3.8): angekündigte Angriffe neben den Wellen, die den Spieler in Bewegung halten – es gibt keine sichere Ecke.
    Eine Mission bekommt ihn über das Feld druck (SP.LEVELS, je Etappe überschreibbar): { every: Sekunden zwischen zwei Angriffen,
-   boss: dasselbe im Bosskampf, art: [Namen] }. Werte aller Arten: SP.DRUCK (js/data/balance.js). Jede Art steht als Körper in S.ter:
+   boss: dasselbe im Bosskampf, art: [Namen] }. Werte aller Arten: SP.DRUCK (js/data/balance.js). Arten:
      flanke   Randgeschütz am näheren Seitenrand, zielt mit Vorhalt, rastet ein und feuert eine Kette
-     zange    drei waagerechte Bahnen abwechselnd von links und rechts, eine davon durch das Schiff
+     zange    drei Randgeschütze mit waagerechten Bahnen abwechselnd von links und rechts, eine davon durch das Schiff
      peilung  drei senkrechte Strahlen nacheinander dort, wohin das Schiff gerade fliegt
      jagd     Kette mit Vorhalt vom Boss oder von einem Gegner im oberen Feld
+   Randgeschütze sind Gegner (Typ randgeschuetz): Wer eins vor dem Feuern zerstört, dem bleibt der Angriff erspart; Eis, Elektro und
+   Blendung halten seine Uhr an. peilung und jagd stehen als Körper in S.ter und haben kein Gerät, das wie ein Ziel aussieht.
    Alles ist mindestens SP.DRUCK.warn Sekunden (ab Mission 7 spaet.warn) vorher zu sehen; danach folgt die Linie dem Schiff nicht mehr. */
 (function () {
   'use strict';
@@ -25,36 +27,61 @@
   const put = function (o) { G.S.ter.push(Object.assign({ t: 0, k: 0, frei: true, warn: zeit().warn, fest: zeit().fest }, o)); };
   const linie = function (b) { sys.eBeam({ style: 'mark', color: '#ff9ab0', half: 1.4, warn: b.warn, fire: 0, x: b.x, y: b.y, a: b.a, at: function (m) { m.x = b.x; m.y = b.y; m.a = b.a; return !b.dead; } }); };
 
+  const gerade = function (e) { return !e.dead && e.q < e.ein + e.warn + e.kette * Q.takt + 0.3; };   // greift noch an
+  function geschuetz(s, y, o) {
+    const e = sys.spawnEnemy('randgeschuetz', s < 0 ? -20 : W + 20, y);
+    e.brood = true; return Object.assign(e, { s: s, y0: y, ang: s < 0 ? 0 : Math.PI, q: 0, ein: e.def.rand.ein, warn: zeit().warn, fest: zeit().fest, n: Q.kette, kette: Q.kette, nt: 0 }, o);
+  }
+  /* Seine Uhr e.q läuft nur, wenn es weder eingefroren, festgehalten (dann ruht die KI ganz) noch geblendet ist; die Schusslinie folgt ihr. */
+  G.AI.rand = function (e, dt, d) {
+    const S = G.S, p = S.p, R = d.rand;
+    if (!e.s) Object.assign(e, { s: e.x < W / 2 ? -1 : 1, y0: cap(e.y, 40, V.H - 12), ang: e.x < W / 2 ? 0 : Math.PI, q: 0, ein: R.ein, warn: zeit().warn, fest: zeit().fest, n: Q.kette, kette: Q.kette, nt: 0, folgt: true });
+    if (!sys.blind(e)) e.q += dt;
+    const los = e.ein + e.warn, weg = los + e.kette * Q.takt + R.bleibt, g = rand(e.y0), k = cap(Math.min(e.q / R.aus, (weg + R.aus - e.q) / R.aus), 0, 1), u = k * k * (3 - 2 * k);
+    e.y = e.y0; e.x = (e.s < 0 ? g[0] : g[1]) - e.s * (R.ragt - (1 - u) * 42);
+    if (e.q > weg + R.aus) { e.dead = e.gone = true; return; }
+    if (e.folgt && e.q < los - e.fest) { const a = sys.vorhalt(e.x, e.y, tempo() * SP.ENEMY_SHOT_SPEED); e.ang += cap(sys.wrapA(a - e.ang), -7 * dt, 7 * dt); }
+    if (e.q >= e.ein && !e.linie) {
+      e.linie = true; SP.audio.play('bossWarn', { vol: 0.12 });
+      sys.eBeam({ style: 'mark', color: '#ff9ab0', half: 1.4, warn: e.warn, fire: 0, src: e, x: e.x, y: e.y, a: e.ang, at: function (m) { m.x = e.x; m.y = e.y; m.a = e.ang; m.t = e.q - e.ein; } });
+    }
+    if (e.q < los || e.n <= 0 || p.dead || S.over || sys.blind(e)) return;
+    e.nt -= dt;
+    if (e.nt <= 0) { e.nt = Q.takt; e.n--; sys.eShot(e.x + Math.cos(e.ang) * 16, e.y + Math.sin(e.ang) * 16, e.ang, tempo(), { dmg: Q.dmg, color: '#ff5a78', look: 'schwer' }).free = 0.25; }
+  };
+
   const START = {
     flanke: function (p) {
-      const s = p.x < W / 2 ? -1 : 1, y = cap(p.y - 60 - 90 * SP.rng(), V.H * 0.38, V.H * 0.8);
-      put({ kind: 'lauer', s: s, x: s < 0 ? 0 : W, y: y, a: s < 0 ? 0 : Math.PI, folgt: true, n: Q.kette, zeigen: true });
+      const s = p.x < W / 2 ? -1 : 1, alt = G.S.enemies.filter(function (o) { return !o.dead && o.def.rand && o.s === s; });
+      let y = cap(p.y - 60 - 90 * SP.rng(), V.H * 0.38, V.H * 0.8);
+      if (alt.some(function (o) { return Math.abs(o.y - y) < 44; })) y = alt[0].y > V.H * 0.55 ? alt[0].y - 48 : alt[0].y + 48;   // nicht auf eins, das noch abzieht
+      geschuetz(s, y, { folgt: true });
     },
     zange: function (p) {
       const s = SP.rng() < 0.5 ? -1 : 1, m = p.y > V.H - V.bot - Q.gasse / 2 ? -1 : SP.rng() < 0.5 ? 0 : -1;   // eine Bahn liegt auf der Höhe des Schiffs
-      for (let i = 0; i < 3; i++) { const q = (i % 2 ? -s : s), y = p.y + (m + 1 - i) * Q.gasse; if (y > V.H * 0.36 && y < V.H - 12) put({ kind: 'lauer', s: q, x: q < 0 ? 0 : W, y: y, a: q < 0 ? 0 : Math.PI, n: Q.kette - 1, zeigen: true }); }
+      for (let i = 0; i < 3; i++) { const q = (i % 2 ? -s : s), y = p.y + (m + 1 - i) * Q.gasse; if (y > V.H * 0.36 && y < V.H - 12) geschuetz(q, y, { ein: SP.ENEMIES.randgeschuetz.rand.zange, n: Q.kette - 1, kette: Q.kette - 1 }); }
     },
     peilung: function () { put({ kind: 'peilung', n: 3, nt: 0 }); },
     jagd: function () {
       const S = G.S; let e = S.boss && !S.boss.dead ? S.boss : null;
-      if (!e) for (const o of S.enemies) if (!o.dead && !o.def.solid && o.y > 30 && o.y < V.H * 0.4 && (!e || o.r > e.r)) e = o;
+      if (!e) for (const o of S.enemies) if (!o.dead && !o.def.solid && !o.def.rand && o.y > 30 && o.y < V.H * 0.4 && (!e || o.r > e.r)) e = o;
       if (!e) return false;
       put({ kind: 'lauer', von: e, x: e.x, y: e.y, a: Math.PI / 2, folgt: true, n: Q.kette, zeigen: true });
     }
   };
-  /* Geschütz am Rand oder am Gegner: zielt, rastet ein, feuert n Geschosse hintereinander */
+  /* Kette vom Gegner b.von: zielt, rastet ein, feuert n Geschosse hintereinander; fällt er, fällt sie aus */
   K.lauer = {
     step: function (b, dt) {
       const S = G.S, p = S.p; b.t += dt; b.k = cap(b.t < b.warn + 1 ? b.t / 0.3 : (b.warn + 1.4 - b.t) / 0.3, 0, 1);
-      if (b.von) { if (b.von.dead) { b.dead = true; return; } b.x = b.von.x; b.y = b.von.y + b.von.r * 0.6; }
-      else { const g = rand(b.y); b.x = b.s < 0 ? g[0] + 7 : g[1] - 7; }
+      if (b.von.dead) { b.dead = true; return; }
+      b.x = b.von.x; b.y = b.von.y + b.von.r * 0.6;
       if (b.folgt && b.t < b.warn - b.fest) b.a = sys.vorhalt(b.x, b.y, tempo() * SP.ENEMY_SHOT_SPEED);
       if (b.zeigen) { b.zeigen = false; linie(b); SP.audio.play('bossWarn', { vol: 0.12 }); }
       if (b.t < b.warn) return;
       if (b.n > 0 && !p.dead && !S.over) {
         b.nt = (b.nt || 0) - dt;
         if (b.nt <= 0) { b.nt = Q.takt; b.n--; sys.eShot(b.x + Math.cos(b.a) * 14, b.y + Math.sin(b.a) * 14, b.a, tempo(), { dmg: Q.dmg, color: '#ff5a78', look: 'schwer' }).free = 0.25; }
-      } else if (b.t > b.warn + 1.4 || b.von) b.dead = true;
+      } else b.dead = true;
     }
   };
   K.peilung = {
@@ -74,7 +101,7 @@
     S.druckT -= dt;
     if (S.druckT > 0) return;
     /* Im Sonnensturm und bei vollem Feld wartet er: dort ist der Weg schon vorgegeben */
-    if (S.eb.length > Q.voll || S.ter.some(function (b) { return b.kind === 'sturm' || b.kind === 'biss' || b.kind === 'lauer' || b.kind === 'peilung'; })) { S.druckT = 0.3; return; }
+    if (S.eb.length > Q.voll || S.ter.some(function (b) { return b.kind === 'sturm' || b.kind === 'biss' || b.kind === 'lauer' || b.kind === 'peilung'; }) || S.enemies.some(function (o) { return o.def.rand && gerade(o); })) { S.druckT = 0.3; return; }
     const art = D.art[S.druckI++ % D.art.length];
     S.druckT = START[art](S.p) === false ? 0.3 : (boss ? D.boss : D.every) * (0.85 + 0.3 * SP.rng());
   };
