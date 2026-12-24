@@ -21,7 +21,7 @@
     const d = SP.ITEMS[id], q = { id: id, lvl: lvl, v: v || 0, d: d }, x = SP.gearX(id, lvl) * SP.vMalX(q), y = SP.gearY(id, lvl), t = [], fx = d.fx || {};
     if (d.art === 'wcool') return '−' + pct(SP.vKuehl(lvl, q.v)) + ' % Hitze der Waffe';
     if (GANZ[d.wert] && SP.vWirkt(q.v)) t.push(GANZ[d.wert] + (d.wert === 'coDmg' ? '' : ' des Schiffs') + ' ×' + n1(SP.vFaktor(q.v)));
-    if (x) t.push('+' + n1(x) + ' ' + d.unit);
+    if (x) t.push((SP.FLACH[d.wert] ? 'bis +' : '+') + n1(x) + ' ' + d.unit);
     if (d.attr) t.push('Attribut ' + attrName(d.attr) + ' ×' + n1(1 + y)); else if (y || !x) t.push('×' + n1(1 + y) + ' ' + d.unit);
     if (fx.cap) t.push('Speicher +' + fx.cap);
     if (fx.sDelay) t.push('Schild setzt ' + n1(-fx.sDelay) + ' s früher ein');
@@ -61,7 +61,7 @@
   /* Zusatz zur Vorschau einer Aufwertung: der Faktor wirkt auf Attributpunkte – ohne Punkte erst später */
   function attrNote(id, l0, l1) {
     const d = SP.ITEMS[id];
-    if (!d.attr) return '';
+    if (!d.attr || SP.FLACH[d.attr]) return '';   // Tempo und Wendigkeit wachsen abgeflacht: Den echten Zuwachs zeigt G.diff
     const a = SP.ATTRS.filter(function (x) { return x.id === d.attr; })[0], g = SP.attrAmp(SP.save.ship, d.attr), per = function (y) { return pct(a.per * (1 + y)); };
     return 'je Stufe ' + a.name + ' <b>+' + per(g) + ' % → +' + per(g + SP.gearY(id, l1) - SP.gearY(id, l0)) + ' %</b>';
   }

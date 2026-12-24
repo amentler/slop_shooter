@@ -72,7 +72,7 @@
     let s = SP.save; const Z = SP.ENERGY.geraet;
     const V = s.ships.vanguard, S = function (id) { return SP.shipStats(id || 'vanguard'); };
     V.attrs.shield = 2 * SP.ATTR_PTS; SP.devFit('vanguard', { shield: 1, boost: 1 }, 2);
-    const f1 = near(S().shield, (50 + IT.kapgen.x) * (1 + 0.16 * (1 + IT.kapgen.y + IT.kapgen.yl))) && near(S().speed, 320 + IT.schub.x);
+    const f1 = near(S().shield, (50 + IT.kapgen.x) * (1 + 0.16 * (1 + IT.kapgen.y + IT.kapgen.yl))) && near(S().speed, SP.SHIPS.vanguard.speed * (1 + (function (r) { return r * SP.FLACH.speed / (SP.FLACH.speed + r); })(IT.schub.x / SP.SHIPS.vanguard.speed)));
     SP.devFit('aegis', { shield: 2, gen: 2, armor: 2, cooler: 2, repair: 1, copilot: 1 }, { repair: [3], copilot: [4] });
     s.ships.aegis.attrs.hull = 3 * SP.ATTR_PTS; let a = S('aegis');
     const f2 = near(a.hull, (170 + 2 * IT.panzer.x) * (1 + 0.24 * (1 + 2 * IT.panzer.y))) && near(a.shield, 90 + IT.kapgen.x) && near(a.regen, 11 + IT.schnell.x) && near(a.sDelay, 1.7) && near(a.energyGen, SP.ENERGY.gen + SP.SHIPS.aegis.strom + 2 * IT.energie.x) && a.energyCap === 200 && near(a.cool, 28 + 2 * IT.kuehler.x) && near(a.repair, 2 + 2 * IT.repair.xl) && near(a.coDmg, 1.3) && near(a.drawShield, SP.ENERGY.shieldBase + 2 * Z.shield[0]) && near(a.drawRepair, Z.repair[0] + 2 * Z.repair[1]) && near(a.drawCo, Z.copilot[0] + 3 * Z.copilot[1]);
@@ -101,15 +101,14 @@
       SP.ATTRS.forEach(function (x, i) { s.ships[id].attrs[x.id] = 3 + 2 * i; at[x.id] = x.per * (3 + 2 * i) / SP.ATTR_PTS; });
       SP.devFit(id, eq, l);
       const c = S(id), alt = {
-        // Hülle und Schild fehlen hier: ihre Geräte sind absichtlich schwächer geworden (BALANCE.md 17)
-        regen: d.regen * (1 + 0.8 * two(eq.shield)) * (1 + at.regen), speed: d.speed * (1 + 0.15 * one(eq.boost)) * (1 + at.speed * (1 + y * one(eq.boost))),
-        agility: Math.min(SP.AGILE_MAX, (d.agile || 1) * (1 + 0.45 * two(eq.boost)) * (1 + at.agile * (1 + y * two(eq.boost)))), cool: d.cool * (1 + 0.4 * eq.cooler * SP.fitScale(id, 'cooler')) * (1 + at.cool * (1 + y * eq.cooler * SP.fitScale(id, 'cooler'))),
+        // Hülle und Schild fehlen hier: ihre Geräte sind absichtlich schwächer geworden (BALANCE.md 17), Tempo und Wendigkeit ebenso (BALANCE.md 19)
+        regen: d.regen * (1 + 0.8 * two(eq.shield)) * (1 + at.regen), cool: d.cool * (1 + 0.4 * eq.cooler * SP.fitScale(id, 'cooler')) * (1 + at.cool * (1 + y * eq.cooler * SP.fitScale(id, 'cooler'))),
         energyGen: 10 * (1 + eq.gen) * (1 + at.energy * (1 + y * eq.gen)), energyCap: (100 + 50 * eq.gen) * (d.speicher || 1), repair: eq.repair ? 2 * (1 + 0.25 * (l - 1)) : 0, reach: 110 * (eq.tractor ? 2 + l : 1), coDmg: eq.copilot ? 1 + 0.1 * (l - 1) : 1
       };
       Object.keys(alt).forEach(function (v) { if (!(c[v] >= alt[v] * 0.98 - 1e-9)) weak.push(id + ' ' + v + ' ' + cap + '×' + l); });
       if (!near(c.drawBoost, SP.ENERGY.boostBase + eq.boost * (Z.boost[0] + Z.boost[1] * (l - 1))) || !near(c.drawShield, SP.ENERGY.shieldBase + eq.shield * (Z.shield[0] + Z.shield[1] * (l - 1))) || !near(c.sDelay, SP.SHIELD_DELAY - 0.9 * two(eq.shield))) weak.push(id + ' Bedarf oder Schildpause ' + cap + '×' + l);
     }); }); });
-    ok('A Kein Schiff ist mit denselben Geräten mehr als 2 % schwächer als vor der Umstellung (außer Hülle und Schild)' + (weak.length ? ': ' + weak.slice(0, 4).join() : ''), !weak.length);
+    ok('A Kein Schiff ist mit denselben Geräten mehr als 2 % schwächer als vor der Umstellung (außer Hülle, Schild, Tempo und Wendigkeit)' + (weak.length ? ': ' + weak.slice(0, 4).join() : ''), !weak.length);
 
     /* Kaufen, einbauen, aufwerten, ausbauen, verkaufen */
     SP.resetSave(); s = SP.save; s.credits = 0;
