@@ -196,6 +196,9 @@ Gebaut für die Missionen 1 bis 6: Mission 1 hat eine Etappe, die Missionen 2 bi
 - [A] Gegner sind 5 % schneller als in der ersten Fassung. Gebaut für alle normalen Gegner, nicht für Bosse, Geschosse und Gelände.
 - [A] In Arbeit: Gegner und ihre Geschosse werden noch etwas schneller, weil das Spiel zu leicht ist.
 - [A] Rückmeldung vom 24.12.2026: Das Spiel ist weiterhin zu leicht. Ein Mitspieler kam mit voll ausgebautem Schiff ohne Niederlage durch die Missionen 7 bis 9. Kugeln und Raketen der Gegner werden etwa 5 % schneller; lenkende Geschosse werden etwas wendiger.
+- [A] Rückmeldung zu Mission 10 vom 24.12.2026: „Level 10 war mit diesem Setup zu leicht. Dabei war nicht einmal alles ausgebaut. Ich bekam zu wenig Schaden bei Treffern. Entweder muss das Ausweichen schwieriger sein durch schnellere Kugeln oder jeder Schaden muss deutlich mehr reinhauen.“ Das ersetzt die ältere Angabe, Mission 10 solle mit voll ausgebautem Schiff recht einfach sein.
+- [A] Ergänzung vom 24.12.2026: „Also 2–3 mal so hart, oder man hat nicht so schnell so viel Schild und Hülle. Oder man muss vielleicht erstmal was freischalten, bevor man Schild und so so hochleveln kann. Bin mir unsicher. Ich tendiere einfach zu mehr Schaden.“ Treffer in Mission 8 bis 10 werden deshalb 2- bis 3-mal so hart wie bisher (in Arbeit). Schild und Hülle hinter Freischaltungen zu legen, ist nur eine zurückgestellte Idee.
+- [A] Rückmeldung vom 24.12.2026: „Und natürlich kürzere Warnung vor Bossangriffen oder Angriffen allgemein. Und etwas schnellere Kugeln der Gegner. Lass uns 30 feste Aufgaben designen. Vordefinierte Szenarien, bestehend aus Schiff, Waffen und Level etc. Und anhand derer bestimmen wir die Schwierigkeitsstufen, die wir brauchen.“ [V] In Arbeit: Vorwarnzeiten aller Angriffe rund 30 % kürzer. Gegnergeschosse in Mission 1 und 2 rund 5 %, in Mission 3 bis 7 rund 10 % und in Mission 8 bis 10 rund 15 % schneller. 30 Prüfszenarien, je Mission eines mit knapper, eines mit passender und eines mit starker Ausrüstung, als Maßstab für die Schwierigkeit.
 - [A] Gegner haben Anfälligkeiten gegen bestimmte Stoffe (Abschnitt 8, „Baukasten"). Entworfen in `CRAFTING.md`, Abschnitt 5.
 - [V] Entworfen in `GEGNER.md`: Die 15 Typen sind die elf eigenständigen von heute (Kamikaze, Panzer und Brutschiff überarbeitet) und die vier neuen Klette, Koppler, Elster und Hüter. Mine und Scherbe zählen als Ableger, Meteorit und Geschütz als Gelände.
 - [V] Zwei Vorschläge aus `GEGNER.md` gelten nicht, weil sie Anforderungen widersprechen: Skills werfen Kletten nicht ab, und eine Klette legt einen Wingman nicht nur lahm, sondern zerstört ihn wie jeder andere Gegner.
@@ -347,7 +350,7 @@ Gebaut sind zwölf Schiffe. [V] Alle Werte sind Vorschläge. „Frei nach“ nen
 - [V] Das Phantom hat eine kleine Kühlerfassung: Ein Kühler wirkt dort nur zu 25 %. Damit lohnen sich der zweite und dritte Waffenplatz, Hitze bleibt aber seine Schwäche.
 - [V] Fassungen je Schiff stehen in `SCHIFFE.md`, Abschnitt 0.
 - [V] Die Schiffe Elster und Bollwerk heißen wie zwei Gegner; im Code tragen sie eigene Kennungen.
-- [V] Die Aegis kostet 750 000: Mission 8 fliegt man noch mit einem mittleren Schiff, zu Mission 9 kommt die Aegis, voll ausgebaut ist sie zu Mission 10, die damit leicht sein darf.
+- [V] Die Aegis kostet 750 000: Mission 8 fliegt man noch mit einem mittleren Schiff, zu Mission 9 kommt die Aegis, voll ausgebaut ist sie zu Mission 10. Leicht wird Mission 10 dadurch nicht (Abschnitt „Gegner“, Rückmeldung zu Mission 10).
 - [V] Die leichte Panzerung der Vanguard steckt heute nur in ihrem Hüllenwert, nicht in einem sichtbaren Gerät.
 - [A] Das erste kaufbare Schiff kostet rund 25 000 Credits, damit man es sich spätestens nach der zweiten Mission samt einigen Upgrades leisten kann (Vorgabe des Auftraggebers). Heute sind das Phantom, Igel, Elster und das günstigere Stilett.
 
@@ -607,6 +610,7 @@ Gebaut ist eine erste Fassung mit Rohstoffen, Trägern und Formgebern (oben). Mi
 - [A] Dieselbe Zutat kann mehrfach in einer Waffe stecken.
 - [A] Eine schwächere Waffe kann als Nutzlast in eine andere eingesetzt werden. [V] Vorerst nur in Waffen, die explodieren.
 - [A] Gewünschte Eigenschaften: Projektilgeschwindigkeit, abprallend, Kettenblitz, einfrierend oder betäubend, markierend samt einer Waffe Marker.
+- [A] Mehr Kombinationen für Waffen. Dazu ein Gummigeschoss, das von Gegnern und vom Rand abprallt. Mit Elektro kombiniert wirken beide Effekte: Getroffene werden geschockt, der Blitz springt weiter, und das Geschoss prallt ab. (24.12.2026)
 - [V] `WAFFEN.md` legt die Mechanik fest (Bauplan aus gestapelten Bausteinen, höchstens einer Nutzlast und einer Stufe), `CRAFTING.md` den Inhalt. Bei Widersprüchen im Inhalt gilt `CRAFTING.md`; so sind Abprallen und Kettenblitz Eigenschaften von Kristall und Blitz, keine eigenen Bausteine.
 
 | Art | Grundbausteine [V] |
@@ -669,7 +673,7 @@ Gebaut ist eine erste Fassung mit Rohstoffen, Trägern und Formgebern (oben). Mi
 - [A] Auch für die Kühlung gibt es Upgrades.
 - [V] Hitze je Geschoss: Geschoss 2,1, Energieblase 3,5, Flamme 0,75, Strahl 3,75, jeweils mal dem Hitzefaktor der Waffe.
 - [A] Die eingebaute Feuerrate lässt sich je Waffe in der Werkstatt drosseln, auch an der Zwischenstation. [V] Kostenlos und jederzeit, von 0 bis zur eingebauten Stufe und zurück. Schaden, Hitze und Schussfolge folgen der gestellten Stufe; eingebaut, Besitz und Verkaufswert bleiben. [A] Der Knopf Feuerrate ist geteilt: oben Plus, unten Minus, einen eigenen Regler gibt es nicht. [V] Dazwischen zehn Felder: genutzte Stufen gefüllt, gedrosselte umrandet. Plus nimmt zuerst die Drosselung zurück („auf 5“, kostenlos) und kauft erst danach; ein Preis steht nur da, wenn der Tipp Geld kostet. Nach einem kostenlosen Tipp ruht das Kaufen 0,7 s, damit ein Doppeltipp nichts kauft.
-- [A] Die Werkstatt warnt, wenn die Bewaffnung kein Dauerfeuer erlaubt, und rot, wenn sie zu schnell überhitzt. [V] Kein Hinweis bei Dauerfeuer, gelb mit einem Ausrufezeichen über 20 s, rot mit zwei bis 20 s, immer mit Sekunden und ohne Aufklappen. Der Knopf Feuerrate zeigt die Marke schon vor dem Kauf, wenn der Ausbau die Stufe verschlechtert.
+- [A] Die Werkstatt warnt, wenn die Bewaffnung kein Dauerfeuer erlaubt, und rot, wenn sie zu schnell überhitzt. [V] Kein Hinweis bei Dauerfeuer, gelb mit einem Ausrufezeichen über 20 s, rot mit zwei bis 20 s, immer mit Sekunden und ohne Aufklappen. Der Knopf Feuerrate zeigt die Marke schon vor dem Kauf, wenn der Ausbau die Stufe verschlechtert. Ein Tipp auf die Marke erklärt sie und bietet „Passend drosseln“: Alle Waffen werden kostenlos so gestellt, dass Dauerfeuer durchhält, danach geht „Rückgängig“. Reicht das nicht, heißt der Knopf „So weit wie möglich drosseln“ und nennt Kühler als Ausweg. Spielstände von vor der stärkeren Hitze bekommen in Werkstatt oder Zwischenstation einmal einen Hinweis mit demselben Knopf, wenn das Schiff rot warnt.
 - [V] Bei 100 ist die gesamte Bewaffnung gesperrt, bis die Hitze auf 70 gefallen ist. Superwaffen heizen erst beim Auslösen.
 
 ## 9. Werkstatt, Hangar und Testgelände
