@@ -1236,17 +1236,35 @@ Mission 7 mit weniger Bossschaden, passend / stark: 0,28 → Pilot 4 >5,5 / >4,8
 
 Vor Paket 3 und den kürzeren Vorwarnzeiten, mit dichterem Druck, acht Reihen, voll ausgebaute Aegis: `dmgMul` M7 10 → 12,5: 1,4 → 2,3 Versuche; M8 12,4 → 20: 1,0 → 1,5, → 24: 2,3; M9 21 → 24: 1,3 → 1,4.
 
-### 21.5 Treffergrenze und Schaden, Zwischenstand
+### 21.5 Treffergrenze und Schaden, zweiter Schritt (25.12.2026)
 
-- `SP.trefferGrenze(stufe)` gilt jetzt für den ganzen Verlust, auch mit Schildfaktor der Strahlen (vorher bis 45 % statt 30 %). `SP.IMPACT.capSpaet` = Grenze für Stufe 7, 8, 9 und ab 10, noch überall 0,3; höchstens 0,45 (Selbsttest).
-- `reihe()` in `js/game/bosses-end.js` rechnet mit dem echten Tempo (`sys.grundTempo`); Wirkung noch nicht gemessen.
-- M7 `bossDmg` 0,34 → 0,28 (Messung in 21.3).
-- Plan: Schaden am unteren Rand des Ziels, weil Trefferwirkung und langsameres Ziehen dazukommen. Ziel passend 2 bis 3 Versuche in M8.
+Ausgangswerte aus 21.2, dazu Mission 7 mit `bossDmg` 0,28 statt 0,34.
+
+| Wert | alt → neu | Grund |
+|---|---|---|
+| Treffergrenze | gilt für den ganzen Verlust, auch mit dem Schildfaktor der Strahlen | vorher nahm ein Strahl bis 45 % statt 30 % |
+| `SP.IMPACT.capSpaet` (neu), Stufe 7 / 8 / 9 / ab 10 | 0,30 überall → 0,30 / 0,30 / 0,33 / 0,40 | schwere Treffer in Mission 9 und 10; höchstens 0,45 (Selbsttest) |
+| Kronos, wandernder Strahl | 24 → 30 | angekündigt und auszuweichen; nimmt der Aegis rund 16 % an der Hülle, 23 % am Schild |
+| `reihe()` in `js/game/bosses-end.js` | fester Faktor 1,65 → wirkliches Tempo (`sys.grundTempo`) | Reihen kamen ab Mission 8 rund 20 % früher an als angegeben |
+
+`dmgMul` und `bossDmg` in Mission 8 bis 10 bleiben. Versuche knapp / passend / stark, acht Reihen:
+
+| Stand | M9 Pilot 4 | M9 Pilot 6 | M10 Pilot 4 | M10 Pilot 6 |
+|---|---|---|---|---|
+| vorher | >3,6 / 3,4 / 1,9 | 2,1 / 2,9 / 1,3 | >5,0 / 2,6 / >4,5 | >4,9 / 2,1 / 3,1 |
+| Grenze nach dem Schildfaktor, überall 0,3 | >2,9 / 2,8 / 1,3 | 1,8 / 2,5 / 1,3 | >4,6 / 2,6 / 3,4 | >4,9 / 2,1 / 3,1 |
+| Grenze 0,35 / 0,4 | >5,3 / 3,0 / 2,0 | 2,1 / 2,8 / 1,3 | >5,1 / 2,6 / >4,5 | >4,8 / 2,1 / 3,0 |
+| Grenze 0,4 / 0,45 | >5,8 / 3,5 / 2,3 | 3,0 / 3,0 / 1,4 | >5,3 / 2,6 / >4,5 | >5,4 / 2,1 / 3,0 |
+| dazu `dmgMul` 24 / 26 | >6,3 / >4,1 / 2,3 | 3,0 / 3,0 / 1,5 | >5,8 / 2,8 / >5,0 | >6,4 / 2,4 / >3,8 |
+| dazu `dmgMul` 27 / 26, Kronos `bossDmg` 0,32 | >6,5 / >4,8 / 2,4 | 3,0 / 3,3 / 1,5 | >5,8 / 2,9 / >5,1 | >6,8 / 3,0 / >4,9 |
+| Grenze 0,4, Kronos `bossDmg` 0,30 | | | >5,3 / 2,6 / >4,5 | >5,9 / 2,1 / 3,5 |
+| Grenze 0,4, Kronos-Strahl 36 | | | >5,3 / 2,6 / >4,5 | >6,6 / 2,3 / >3,6 |
+
+Mehr Schaden trifft vor allem schwach ausgerüstete Schiffe, das gut ausgerüstete kaum. Die Umstellung der Reihen allein änderte nichts Messbares (höchstens 0,2 Versuche).
+Mission 8, Grenze 0,3: Pilot 4 >7 / >7 / 3,0 → >7 / >6,8 / 2,5, Pilot 6 >4,8 / 2,4 / 1,3 → >4,6 / 2,0 / 1,0. Mit 0,35 wurde sie nicht leichter und nicht nennenswert schwerer; sie bleibt bei 0,30.
 
 ### 21.6 Offen
 
-- Schaden je Treffer und `SP.IMPACT.cap` für Mission 7 bis 10, dazu Herzwerk und Kronos.
+- Mission 8 passend: geeichter Pilot im Ziel, Pilot 4 fast nie. `bossDmg` 0,45 statt 0,55 brachte ihm nur >6,1 (Stand aus 21.3).
 - Kernschmelze (Stufe 7, + 10 % Tempo), Prüfpilot über den kühlen Weg, acht Flüge: weiter 8 von 8 Siege, Rest am Kern 52 bis 55 % → 33 bis 42 %; über den heißen Weg unverändert 84 %.
-- `SP.IMPACT.cap` gilt vor dem Zuschlag aus `eigenSchild` (`js/game/schild.js`): Strahlen zehren den Schild bis 1,5-mal so stark, ein Treffer kostet dann bis 45 % von Hülle + Schild statt 30 %.
-- Endlosmodus: Geschosse des Grundtempos 185 kommen jetzt ab Stufe 3 über die Grenze `steig.schuss.pxMax` 340 (rechnerisch 354, ab Stufe 8 387; vorher höchstens 336) und werden dort gekappt. Wer das höhere Tempo auch dort will, hebt sie an.
-- `reihe()` in `js/game/bosses-end.js` rechnet mit dem festen Faktor 1,65 statt mit dem wirklichen Tempo; schnelle Geschosse kommen ab Mission 8 deshalb rund 20 % früher an als dort angegeben (vorher 9 %). Der Selbsttest zum Ausweichen besteht.
+- Endlosmodus: Geschosse des Grundtempos 185 kommen ab Stufe 3 über die Grenze `steig.schuss.pxMax` 340 und werden dort gekappt; das ist so gewollt. Die Treffergrenze richtet sich auch dort nach der Stufe.
