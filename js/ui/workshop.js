@@ -138,7 +138,7 @@
         if (SP.hasCopilot()) acts += btn('equipCo', k, 'In die Kanzel');
       }
       if (p.lvl > 1) acts += btn('split', k, 'Teilen → 2× Stufe ' + (p.lvl - 1));
-      if (r) acts += btn('unfuse', k, 'Zerlegen');
+      if (r) acts += btn('unfuse', k, 'Zerlegen'); else if (d.from) acts += btn('unfuse', k, 'Zerlegen: Teile wären mehr wert', '', true);
       ['rate', 'crit'].forEach(function (u) { acts += btn('upDel', u + '|' + k, SP.WUP[u].short + ' ausbauen', p[u] ? '' : 'weg', p[u] < 1); });
       if (SP.fitAt(s.ship, 'wcool', sitz)) acts += btn('gearOut', 'wcool|' + sitz, 'Kühler ausbauen');
       acts += free < 1 ? btn('sellW', k, 'Verkaufen: erst ausbauen', '', true) : btn('sellW', k, 'Verkaufen ' + cr(SP.sellValue(k)));
