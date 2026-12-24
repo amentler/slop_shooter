@@ -35,8 +35,8 @@
   const STAGE = [null,
     { r: 11, flash: 2.6, ft: 0.11, sf: 0,    fl: 8,  f0: 5, f1: 13, fv: 70,  sp: 20, v0: 80,  v1: 300, l0: 0.25, l1: 0.6, sh: 4,  em: 5,  sm: 2,  glow: 0.6, shake: 2.5, stop: 0 },
     { r: 16, flash: 2.8, ft: 0.13, sf: 0,    fl: 13, f0: 6, f1: 17, fv: 90,  sp: 34, v0: 100, v1: 380, l0: 0.25, l1: 0.65, sh: 7,  em: 9,  sm: 4,  glow: 0.9, shake: 4,   stop: 0 },
-    { r: 22, flash: 3.1, ft: 0.16, sf: 0.10, fl: 20, f0: 7, f1: 21, fv: 115, sp: 56, v0: 120, v1: 460, l0: 0.3,  l1: 0.8, sh: 12, em: 14, sm: 8,  glow: 1.4, shake: 7,   stop: 0.04 },
-    { r: 28, flash: 3.4, ft: 0.18, sf: 0.12, fl: 28, f0: 8, f1: 27, fv: 140, sp: 80, v0: 140, v1: 520, l0: 0.3,  l1: 0.8, sh: 18, em: 20, sm: 12, glow: 1.8, shake: 10,  stop: 0.06 }];
+    { r: 22, flash: 3.1, ft: 0.16, sf: 0,    fl: 20, f0: 7, f1: 21, fv: 115, sp: 56, v0: 120, v1: 460, l0: 0.3,  l1: 0.8, sh: 12, em: 14, sm: 8,  glow: 1.4, shake: 7,   stop: 0.04 },
+    { r: 28, flash: 3.4, ft: 0.18, sf: 0,    fl: 28, f0: 8, f1: 27, fv: 140, sp: 80, v0: 140, v1: 520, l0: 0.3,  l1: 0.8, sh: 18, em: 20, sm: 12, glow: 1.8, shake: 10,  stop: 0.06 }];
   const NONE = {};
 
   /* ---------- Zustand ---------- */
@@ -119,8 +119,8 @@
   function ring(x, y, max, color, life, o) {
     if (mute || rn >= LOOK.rings[fx.q]) return null;
     const r = R[rn++];
-    r.x = x; r.y = y; r.vx = 0; r.vy = 0; r.r0 = 4 * Z; r.r = 4 * Z; r.max = max * Z; r.z = Z; r.life = r.t = life || 0.45; r.color = color; r.lw = 2.5; r.delay = 0; r.star = false;
-    if (o) { if (o.lw) r.lw = o.lw; if (o.delay) r.delay = o.delay; if (o.star) r.star = true; if (o.r0) r.r = r.r0 = o.r0 * Z; if (o.vx) r.vx = o.vx * Z; if (o.vy) r.vy = o.vy * Z; }
+    r.x = x; r.y = y; r.vx = 0; r.vy = 0; r.r0 = 4 * Z; r.r = 4 * Z; r.max = max * Z; r.z = Z; r.life = r.t = life || 0.45; r.color = color; r.lw = 2.5; r.delay = 0; r.star = r.eck = false;
+    if (o) { if (o.lw) r.lw = o.lw; if (o.delay) r.delay = o.delay; if (o.star) r.star = true; if (o.eck) r.eck = true; if (o.r0) r.r = r.r0 = o.r0 * Z; if (o.vx) r.vx = o.vx * Z; if (o.vy) r.vy = o.vy * Z; }
     return r;
   }
   fx.ring = ring;
@@ -228,7 +228,9 @@
     r = r || T.r;
     const ramp = o.ramp || objRamp(color), gcol = fire ? '#ff5a1e' : color;
     /* 1 Lichtblitz: weißer Kern, darum ein größerer Hof in Objektfarbe */
-    glowP(x, y, r * T.flash * 0.4, r * T.flash * 0.65, T.ft, '#ffffff', 1, true);
+    const boss = o.ringMax || o.flash;   // Boss und eigenes Schiff dürfen größer aufleuchten, alles andere bleibt bei Schiffsgröße (kern)
+    if (boss) glowP(x, y, r * T.flash * 0.4, r * T.flash * 0.65, T.ft, '#ffffff', 1, true);
+    else if (kern(x, y, 50)) glowP(x, y, Math.min(10, r * T.flash * 0.4), Math.min(14, r * T.flash * 0.65), T.ft, '#ffffff', 0.9, true);
 
     if (fx.q > 0) glowP(x, y, r * T.flash * 0.75, r * T.flash * (st < 3 ? 1.1 : 1.4), T.ft * 1.7, rock ? '#ffb27a' : gcol, 0.4, true);   // großer Hof: bei niedriger Qualität gespart (Füllfläche)
 
@@ -361,7 +363,7 @@
       burnSpot(e, PT);
       const p = part(FLAME, PT.x, PT.y, -0.4 * vx + fr(-18, 18), -0.4 * vy + fr(-120, -50), fr(0.4, 0.75));
       if (!p) break;
-      const s = (0.28 + 0.08 * I) * Math.min(r, 30) * fr(0.8, 1.25);
+      const s = (0.28 + 0.08 * I) * Math.min(r, 30) * fr(0.8, 1.25) * (1.45 - 0.45 * burnScale);
       p.r0 = s; p.r1 = s * 1.9; p.ramp = FIRE; p.a = 0.36; p.g = -70; p.drag = 0.8; p.b = true; nb++;
 
     }
@@ -386,7 +388,8 @@
     fx.glow(c, e.x, e.y, e.r * 1.6, '#ff6a1e', (c.stift ? 0.75 : 1) * (0.16 + 0.09 * I) * (1 + 0.12 * Math.sin(t * 7 + e.x)));
     c.globalAlpha = 1;
   };
-  /* Verkohlung, Glutscheibe, Glutrand, Rand in Waffenfarbe (FX.touch). Der Aufrufer hat den Umriss als Pfad angelegt. */
+  /* Brennen viele zugleich (burnScale), entfallen dunkler Rand und Glutscheibe: der Glutrand genügt.
+     Verkohlung, Glutscheibe, Glutrand, Rand in Waffenfarbe (FX.touch). Der Aufrufer hat den Umriss als Pfad angelegt. */
   fx.body = function (c, e, t) {
     const burning = e.burnT > 0, k = burning ? 1 : e.charEnd > t ? (e.charEnd - t) / 0.5 : 0;
     c.lineJoin = 'round';
@@ -394,9 +397,9 @@
       const I = burning ? burnI(e) : 0, rock = e.def.solid === 'rock';
       if (!rock) {
         c.globalAlpha = Math.min(0.4, 0.22 + 0.06 * I) * k; c.fillStyle = '#000000'; c.fill();
-        c.globalAlpha = Math.min(0.8, 0.5 + 0.12 * I) * k; c.strokeStyle = '#120803'; c.lineWidth = 3; c.stroke();
+        if (burnScale > 0.6) { c.globalAlpha = Math.min(0.8, 0.5 + 0.12 * I) * k; c.strokeStyle = '#120803'; c.lineWidth = 3; c.stroke(); }
       }
-      fx.glow(c, e.x, e.y, e.r * 0.7, '#ff5a1e', (rock ? 0.45 : 0.24) * k * (1 + 0.25 * Math.sin(t * 6 + e.y)));
+      if (burnScale > 0.6) fx.glow(c, e.x, e.y, e.r * 0.7, '#ff5a1e', (rock ? 0.45 : 0.24) * k * (1 + 0.25 * Math.sin(t * 6 + e.y)));
       if (burning) {
         c.globalCompositeOperation = 'lighter';
         c.globalAlpha = 0.42 + 0.1 * Math.sin(t * 8 + e.x); c.strokeStyle = '#ffb03d'; c.lineWidth = 2.5; c.stroke();
@@ -420,9 +423,11 @@
     if (mute || !fx.hitRoom(e, t)) return;
     const hell = 1 - 0.6 * (e.last || 0);   // unter Dauerfeuer weniger Licht je Treffer
     const back = Math.atan2(-b.vy, -b.vx);
-    if (b.form === 'flame') {   // Feuer umspült den Gegner: 3 Flammen schlagen seitlich weg
+    if (b.form === 'flame') {   // Feuer umspült den Gegner: ein bis zwei Flammen schlagen seitlich weg
+      if (!b.arm && t - e.umspuelt < 0.12 && t >= e.umspuelt) return;   // unter Dauerfeuer genügt eine alle 0,12 s
+      e.umspuelt = t;
       const ramp = RAMP['f' + col] || (RAMP['f' + col] = [c2, col, b.c3 || '#ff3d2e', '#5a1408']);
-      for (let i = 0; i < (hell < 0.7 ? 2 : 3); i++) {
+      for (let i = 0; i < (hell < 0.7 ? 1 : 2); i++) {
         const s = i === 1 ? fr(-0.4, 0.4) : (i ? 1 : -1) * fr(0.9, 1.5), v = fr(50, 120);
         const p = part(FLAME, x, y, Math.cos(back + Math.PI + s) * v, Math.sin(back + Math.PI + s) * v, fr(0.22, 0.38));
         if (!p) break;
@@ -444,31 +449,73 @@
         if (!p) break;
         p.drag = 2.5; p.c = c2;
       }
-      glowP(x, y, br * 1.6, br * 2.4, 0.08, c2, 0.8 * hell, true);
+      if (kern(x, y, 30)) glowP(x, y, Math.min(9, br * 1.6), Math.min(12, br * 2.4), 0.08, c2, 0.8 * hell, true);
       return;
     }
     sparks(x, y, N(6), 90, 280, 0.10, 0.28, col, back, 0.9, 0.2);
-    glowP(x, y, br * 2.4, br * 3.2, 0.07, c2, 0.9 * hell, true);
+    if (kern(x, y, 30)) glowP(x, y, Math.min(9, br * 2.4), Math.min(12, br * 3.2), 0.07, c2, 0.9 * hell, true);
     if (d >= 20) ring(x, y, 10, col, 0.12, { lw: 2, r0: 2 });
+  });
+  /* Weißer Kern: höchstens etwa so groß wie das eigene Schiff und nie zwei übereinander. false = in der Nähe leuchtet gerade schon einer;
+     dann zeigen Ringe, Bögen und Funken in Farbe den Knall. Nichts davon hellt das ganze Bild auf. */
+  const KERNE = [];
+  function kern(x, y, R) {
+    while (KERNE.length && (clock - KERNE[0].t > 0.14 || clock < KERNE[0].t)) KERNE.shift();
+    for (const k of KERNE) if ((k.x - x) * (k.x - x) + (k.y - y) * (k.y - y) < (R + k.r) * (R + k.r) / 4) return false;
+    if (KERNE.length >= 8) return false;
+    KERNE.push({ x: x, y: y, r: R, t: clock }); return true;
+  }
+  const BUNT = ['#5fd8ff', '#7dffb0', '#a98cff']; let bunt = 0;
+  const farbe = function (b) { return b.rb ? BUNT[bunt++ % 3] : b.color; };
+  /* Einschlag und Nachexplosion einer Ladung (R = Wirkradius): gewaltig durch Ringe, Splitter und Funken in Waffenfarbe */
+  fx.wucht = at(K.klein, function (x, y, R, b) {
+    if (mute) return;
+    const col = farbe(b), allein = kern(x, y, 80);
+    if (!allein) {   // liegt über einem anderen: nur ein weiter Ring und wenige Funken
+      ring(x, y, R * 1.25 / Z, col, 0.4, { lw: 2, r0: R * 0.5 / Z }); sparks(x, y, N(5), 160, 420, 0.2, 0.45, col, 0, 9, 0);
+      return;
+    }
+    glowP(x, y, 7, 10, 0.12, '#ffffff', 0.9, true); glowP(x, y, R * 0.45, R * 0.75, 0.3, col, 0.3, true);
+    ring(x, y, R / Z, col, 0.45, { lw: 5 }); ring(x, y, R * 1.5 / Z, col, 0.6, { lw: 1.8, delay: 0.06 }); ring(x, y, R * 0.7 / Z, b.c3 || col, 0.35, { lw: 2.5, delay: 0.03 });
+    sparks(x, y, N(22), 160, 560, 0.25, 0.6, col, 0, 9, 0.05); shards(x, y, N(6), col, 80, 260, 0.5, 1, 0.35, 4, 8, 0); embers(x, y, N(6), 20, 90, 60, 0.6, 1.1, b.c3 || col, false);
+    shake(5);
+  });
+  /* Kettenreaktion ab Stufe 7 (js/game/wild.js), von (x0, y0) übergesprungen. Folgeknall: giftgrün, damit man ihn vom Abschuss unterscheidet;
+     Eisbruch: eckige türkise Scherben und ein gezackter Frostring. Beide ohne Weiß */
+  fx.folge = at(K.klein, function (x, y, R, eis, x0, y0) {
+    if (mute) return;
+    const col = eis ? '#23e0d0' : '#8dff3c', dx = x - x0, dy = y - y0, l = Math.sqrt(dx * dx + dy * dy);
+    if (l > 6) for (let i = 1; i < 5; i++) { const p = part(SPARK, x0 + dx * i / 5, y0 + dy * i / 5, dx * 2.5, dy * 2.5, 0.22, true); if (p) { p.drag = 3; p.c = col; } }
+    if (eis) {
+      ring(x, y, R / Z, col, 0.55, { lw: 4, eck: true }); ring(x, y, R * 0.55 / Z, '#7af5ea', 0.4, { lw: 2, eck: true });
+      for (let i = 0; i < 9; i++) {
+        const a = i * TAU / 9 + fr(-0.2, 0.2), v = fr(90, 230), p = part(SHARD, x, y, Math.cos(a) * v, Math.sin(a) * v, fr(0.45, 0.75), true);
+        if (p) { p.drag = 2.2; p.vr = fr(-5, 5); p.rot = a; p.r0 = fr(7, 13); p.c = i % 3 ? col : '#7af5ea'; p.sh = 3; }
+      }
+      return;
+    }
+    const allein = kern(x, y, 60);   // dicht beieinander: nur Ringe, sonst addiert sich das Grün zu Weiß
+    if (allein) { glowP(x, y, R * 0.4, R * 0.7, 0.3, col, 0.3, true); ring(x, y, R * 0.6 / Z, '#c8ff6a', 0.3, { lw: 2.5 }); }
+    ring(x, y, R / Z, col, 0.42, { lw: allein ? 5 : 3 });
+    sparks(x, y, 9, 120, 340, 0.2, 0.45, col, 0, 9, 0); shards(x, y, 4, col, 60, 200, 0.4, 0.8, -1, 4, 7, 0);
   });
   /* Flächenschaden (Rakete, Sprenggeschoss) mit Explosionsradius E: der Ring zeigt die wahre Reichweite, das Feuer bleibt innen. */
   fx.blast = at(K.klein, function (x, y, E, b) {
     if (mute) return;
     blastHeat++;
-    const m = blastHeat > 6 ? 0.5 : 1, col = b.rb ? '#ffffff' : b.color, g = Math.max(0.2, 1 - 0.2 * (blastHeat - 1));   // g: dichte Folgen zeigen Farbe und Ringe statt weißer Fläche
+    const m = blastHeat > 6 ? 0.5 : 1, col = farbe(b), allein = kern(x, y, Math.max(30, E * 0.9)), g = Math.max(0.2, 1 - 0.2 * (blastHeat - 1));   // g: dichte Folgen zeigen Ringe statt heller Fläche
     if (E < 35) {   // kleine Explosion (geerbt oder Nebenwirkung): Blitz, Ring und wenige Funken
-      glowP(x, y, E * 0.7, E * 1.1, 0.12, '#ffffff', 0.8 * g, true); ring(x, y, E, col, 0.24, { lw: 2.5 });
+      if (allein) { glowP(x, y, 6, 9, 0.1, '#ffffff', 0.7, true); glowP(x, y, E * 0.6, E * 0.9, 0.14, col, 0.4 * g, true); } ring(x, y, E, col, 0.24, { lw: 2.5 });
       if (m === 1) sparks(x, y, N(5), 90, 240, 0.12, 0.28, col, 0, 9, 0.3);
       return;
     }
-    const ramp = objRamp(col);
-    glowP(x, y, E * 0.8, E * 1.1, 0.12, '#ffffff', 0.9 * g, true);
-    glowP(x, y, E * 0.9, E * 1.2, 0.2, col, 0.45 * Math.max(0.5, g), true);
-    flames(x, y, N((8 + E / 8) * m), E * 0.6, 10, 60, Math.max(5, E * 0.14), Math.max(12, E * 0.38), 0.25, 0.5, ramp, -30);
-    sparks(x, y, N(24 * m), 100, 360, 0.2, 0.5, col, 0, 9, 0.3);
-    ring(x, y, E / Z, col, 0.3, { lw: 2.5 }); ring(x, y, E * 0.6, '#ffffff', 0.22, { lw: 2 });
+    const ramp = [col, col, b.c3 || col, '#1a1430'];
+    if (allein) { glowP(x, y, 7, 10, 0.12, '#ffffff', 0.9, true); glowP(x, y, E * 0.8, E * 1.1, 0.2, col, 0.4 * g, true); }
+    flames(x, y, N((8 + E / 8) * m), E * 0.6, 10, 60, Math.max(5, E * 0.14), Math.max(12, E * 0.38), 0.25, 0.5, ramp, -30, allein ? 0.16 : 0.06);
+    sparks(x, y, N(24 * m), 100, 360, 0.2, 0.5, col, 0, 9, 0.05);
+    ring(x, y, E / Z, col, 0.3, { lw: 2.5 }); ring(x, y, E * 0.6, b.c3 || col, 0.22, { lw: 2 });
     shards(x, y, N(4 * m), col, 60, 200, 0.5, 1.0, 0.35, 3, 6, 0);
-    glowP(x, y, E * 0.7, E * 0.5, 0.8, col, 0.3, true);
+    if (allein) glowP(x, y, E * 0.7, E * 0.5, 0.8, col, 0.25, true);
     if (fx.q > 0 && m === 1) for (let i = 0; i < 3; i++) { const s = smoke(x + fr(-E, E) * 0.3, y + fr(-E, E) * 0.3, fr(-14, 14), fr(-24, -6), fr(0.8, 1.2), 5, 14); if (s) s.d = 0.1; }
     shake(3);
   });
@@ -494,19 +541,12 @@
     sparks(x, y, 3, 30, 110, 0.15, 0.3, col, 0, 9, 0.3);
     ring(x, y, 9, col, 0.2, { lw: 1.5, r0: 2 });
   };
-  /* Flammengeschoss im Flug: kleine Flammen und Glut füllen die Lücken zu einem geschlossenen Strahl. */
+  /* Flammengeschoss im Flug: ein wenig Glut stiebt mit (die Zunge selbst zeichnet shots.js). */
   fx.flameShot = at(1, function (b, dt) {
     if (mute) return;
-    b.ct = (b.ct || 0) - dt;
-    if (b.ct <= 0) {
-      b.ct = 0.024 / LOOK.k[fx.q];
-      const col = b.rb ? '#ffffff' : b.color, k = 1 - b.life / b.max;
-      const p = part(FLAME, b.x + fr(-3, 3), b.y + fr(-3, 3), b.vx * 0.45 + fr(-24, 24), b.vy * 0.45 + fr(-24, 24), fr(0.22, 0.34));
-      if (p) { p.r0 = b.r * (0.7 + 1.6 * k); p.r1 = p.r0 * 1.7; p.ramp = RAMP['f' + col] || (RAMP['f' + col] = [b.c2 || '#ffffff', col, b.c3 || '#ff3d2e', '#5a1408']); p.a = 0.42; }
-    }
-    b.et = (b.et === undefined ? fxRand() * 0.15 : b.et) - dt;
+    b.et = (b.et === undefined ? fxRand() * 0.45 : b.et) - dt;
     if (b.et <= 0) {
-      b.et = 0.15;
+      b.et = 0.45;
       const p = part(EMBER, b.x, b.y, b.vx * 0.4 + fr(-50, 50), b.vy * 0.4 + fr(-50, 50), fr(0.3, 0.6));
       if (p) { p.g = -30; p.c = b.c2 || '#ffd24d'; p.r0 = 1.6; }
     }
@@ -585,7 +625,7 @@
   fx.update = function (dt) {
     born = 0; clock += dt; flashGap += dt;
     if (flashA > 0) flashA = Math.max(0, flashA - flashD * dt);
-    burnScale = burnSeen > 12 ? 12 / burnSeen : 1; burnSeen = 0;
+    burnScale = burnSeen > 7 ? 7 / burnSeen : 1; burnSeen = 0;
     const eile = last > 1 ? Math.min(2.5, 1 + (last - 1) * 3) : 1; let glut = 0;   // wie viel schneller Altes ausklingt
     starBudget = Math.min(6, starBudget + 12 * dt);
     blastHeat = Math.max(0, blastHeat - 12 * dt);
@@ -694,6 +734,11 @@
         c.restore(); c.globalCompositeOperation = 'lighter';
         continue;
       }
+      if (p.sh === 3) {   // Eisscherbe: gefüllt, eckig, nicht additiv
+        c.globalCompositeOperation = 'source-over'; c.beginPath(); c.moveTo(p.x + cs * s, p.y + sn * s); c.lineTo(p.x - sn * s * 0.42, p.y + cs * s * 0.42); c.lineTo(p.x - cs * s * 0.6, p.y - sn * s * 0.6); c.lineTo(p.x + sn * s * 0.34, p.y - cs * s * 0.34); c.closePath();
+        c.fillStyle = p.c; c.fill(); c.strokeStyle = '#0b6f78'; c.lineWidth = 1; c.stroke(); c.globalCompositeOperation = 'lighter';
+        continue;
+      }
       c.beginPath();
       c.moveTo(p.x + cs * s, p.y + sn * s);
       c.lineTo(p.x + Math.cos(p.rot + 2.3) * s * 0.9, p.y + Math.sin(p.rot + 2.3) * s * 0.9);
@@ -728,13 +773,15 @@
         if (wide) { c.globalAlpha = k * 0.3; c.lineWidth = 6; c.stroke(); }
         continue;
       }
-      c.arc(r.x, r.y, r.r, 0, TAU);
+      if (r.eck) for (let j = 0; j <= 16; j++) { const a = j * TAU / 16, L = r.r * (j % 2 ? 0.8 : 1); if (j) c.lineTo(r.x + Math.cos(a) * L, r.y + Math.sin(a) * L); else c.moveTo(r.x + L, r.y); }   // Frostring: gezackt
+      else c.arc(r.x, r.y, r.r, 0, TAU);
       if (wide) { c.globalAlpha = k * 0.25; c.lineWidth = lw * 3; c.stroke(); }
       c.globalAlpha = k; c.lineWidth = lw; c.stroke();
     }
     c.globalAlpha = 1;
   };
   /* Bildblitz: weißes Vollrechteck additiv (Transform und Zustand setzt der Aufrufer zurück). */
+  fx.bildblitz = function () { return flashA; };   // für den Selbsttest
   fx.drawFlash = function (c, w, h) {
     if (!(flashA > 0.004)) return;
     if (LEUCHT.webgl()) { LEUCHT.blitz(flashA); return; }

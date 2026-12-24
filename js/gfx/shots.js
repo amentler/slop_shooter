@@ -49,9 +49,50 @@
       c.stroke();
     }
   }
+  /* Feuerzunge: zwei vorgezeichnete Bilder je Waffenfarbe, heiß (heller Kern) und ausbrennend; die Spitze zeigt nach oben */
+  const ZUNGE = {};
+  function zungen(c2, col, c3) {
+    const key = c2 + col + c3;
+    if (ZUNGE[key]) return ZUNGE[key];
+    const mal = function (l) {
+      const k = document.createElement('canvas'); k.width = 64; k.height = 128; const x = k.getContext('2d'); x.globalCompositeOperation = 'lighter';
+      l.forEach(function (q) {   // Farbe, Ort, halbe Breite und Höhe, Neigung, Deckung
+        x.save(); x.translate(q[1], q[2]); x.rotate(q[5]); x.scale(q[3], q[4]); const v = x.createRadialGradient(0, 0.25, 0, 0, 0, 1);
+        x.globalAlpha = q[6]; v.addColorStop(0, q[0]); v.addColorStop(0.45, q[0] + '99'); v.addColorStop(1, q[0] + '00'); x.fillStyle = v; x.beginPath(); x.arc(0, 0, 1, 0, TAU); x.fill(); x.restore();
+      });
+      return { n: k, hw: 32, hh: 64 };
+    };
+    return (ZUNGE[key] = [
+      mal([[c3, 32, 70, 30, 56, 0, 0.55], [col, 32, 74, 23, 50, 0, 0.8], [col, 24, 44, 9, 36, -0.14, 0.5], [col, 41, 40, 8, 32, 0.16, 0.45], [c2, 32, 86, 11, 32, 0, 0.75]]),
+      mal([[c3, 32, 68, 31, 58, 0, 0.6], [c3, 20, 44, 11, 40, -0.2, 0.5], [c3, 44, 40, 10, 36, 0.22, 0.45], [col, 32, 78, 19, 40, 0, 0.45]])]);
+  }
+  function malZunge(c, bild, b, a, w, L, mitte, rot, cs, sn) {   // Mitte des Bildes liegt um mitte hinter dem Geschoss
+    if (!(a > 0.004)) return;
+    const x = b.x - cs * mitte, y = b.y - sn * mitte; c.globalAlpha = a;
+    if (c.stift) { c.teil(bild, x, y, rot, w / 64, L / 128, 0); return; }
+    c.save(); c.translate(x, y); c.rotate(rot); c.drawImage(bild.n, -w / 2, -L / 2, w, L); c.restore();
+  }
+  function drawZunge(c, b, col, c2, c3) {
+    const k = b.life / b.max, f = 1 - k, v = Math.sqrt(b.vx * b.vx + b.vy * b.vy) || 1, ph = b.ph || 0;
+    const w = b.r * (b.w.dicht || 1) * (3.8 + 9.6 * f) * (0.92 + 0.12 * Math.sin(ph + b.life * 21)), hinten = Math.min(v * 0.15 + w * 0.75, v * f * b.max + 4), L = hinten + v * 0.06 + w * 0.8;
+    const Z = b.w.zunge || (b.w.zunge = zungen(c2, col, c3)), heiss = Math.max(0, Math.min(1, (k - 0.42) / 0.2)), rot = Math.atan2(b.vy, b.vx) + Math.PI / 2 + 0.1 * Math.sin(ph * 3 + b.life * 13);
+    const a = Math.min(1, k * 3) * Math.min(1, f * 14 + 0.35) * (1 - Math.max(0, 1 - f * 2.5) * Math.min(0.6, 0.09 * (b.w.shown - 1)));   // dicht an der Mündung liegen alle Zungen übereinander: dort blasser
+    const m = hinten - L / 2, cs = Math.sin(rot), sn = -Math.cos(rot);
+    malZunge(c, Z[0], b, 0.62 * a * heiss, w, L, m, rot, cs, sn);
+    malZunge(c, Z[1], b, 0.55 * a * (1 - heiss), w, L, m, rot, cs, sn);
+    c.globalAlpha = 1;
+  }
   function drawShot(c, b, t) {
     if (b.n > 1 && b.form !== 'flame' && !b.solo) { b.solo = true; drawBundle(c, b, t); b.solo = false; return; }
     const g = b.tg || NOTAG, col = b.rb ? rainbow(t, b.ph) : b.color, c2 = b.c2 || '#ffffff', c3 = b.c3 || '#ff3d2e', ph = b.ph || 0, z = b.z || 1;
+    if (b.form === 'flame' && b.w && !b.arm) {
+      drawZunge(c, b, b.rb ? '#ff9a3d' : b.color, c2, c3);
+      if (g.blitz && (ph * 3 | 0) % 3 === 0) {   // Elektro: Funken zucken durch die Flammen
+        const a = t * 30 + ph, r = b.r * (2 + 3 * (1 - b.life / b.max)); c.globalAlpha = 0.9 * b.life / b.max; c.strokeStyle = '#e6d0ff'; c.lineWidth = 1.4; c.beginPath(); c.moveTo(b.x + Math.cos(a) * r, b.y + Math.sin(a) * r);
+        c.lineTo(b.x + Math.cos(a + 2) * r * 0.3, b.y + Math.sin(a + 2) * r * 0.3); c.lineTo(b.x - Math.cos(a) * r, b.y - Math.sin(a) * r); c.stroke(); c.globalAlpha = 1;
+      }
+      return;
+    }
     if (b.form === 'flame') {
       /* weiche Feuerwolke: wächst und dunkelt von der Kernfarbe über die Waffenfarbe nach Dunkelrot ab */
       const k = b.life / b.max, r = b.r * (1.2 + 3 * (1 - k));

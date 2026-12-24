@@ -11,7 +11,7 @@
   /* Füllung 0…1; logarithmisch, damit eine Pistole und eine späte Superwaffe auf dieselbe Leiste passen und jede Stufe sichtbar wächst. */
   const SCALE = {
     wucht: function (w) { return clamp(log(w.dps / 12) / log(1400 / 12), 0.06, 1); },
-    tempo: function (w) { return w.form === 'beam' && !w.charge && !w.rail ? 1 : clamp(log(w.rate / 0.3) / log(12 / 0.3), 0.06, 1); },
+    tempo: function (w) { return w.form === 'beam' && !w.charge && !w.rail ? 1 : clamp(log((w.folge || w.rate) / 0.3) / log(12 / 0.3), 0.06, 1); },
     hitze: function (w) { return clamp(Math.sqrt(w.heat / 45), 0.05, 1); }
   };
   const NAMES = { wucht: 'Wucht', tempo: 'Tempo', hitze: 'Hitze' };
@@ -39,10 +39,11 @@
     Object.keys(NAMES).forEach(function (x) { o[x] = SCALE[x](w); });
     return o;
   };
-  /* Drei Balken einer Waffe, danach ihre Rolle (Basiswaffen) und die Symbole ihrer Eigenschaften (js/ui/traits.js). */
-  H.bars = function (k, slot) {
+  /* Drei Balken einer Waffe, danach ihre Rolle (Basiswaffen) und die Symbole ihrer Eigenschaften (js/ui/traits.js).
+     knopf: die Symbole stehen in einer Zeile („+3" für den Rest), ein Tipp zeigt alle mit Namen und Satz (H.traitAll). */
+  H.bars = function (k, slot, knopf) {
     const f = H.fuell(k, slot);
-    return '<span class="wbars">' + Object.keys(NAMES).map(function (x) { return bar(NAMES[x], f[x], x); }).join('') + '</span><span class="w-eig">' + H.artRow(k) + UI.traits(k) + '</span>';
+    return '<span class="wbars">' + Object.keys(NAMES).map(function (x) { return bar(NAMES[x], f[x], x); }).join('') + '</span>' + (knopf ? H.traitRow(k) : '<span class="w-eig">' + H.artRow(k) + UI.traits(k) + '</span>');
   };
   /* Ausbauknopf berührt oder angepeilt: die drei Balken darüber zeigen, was er ändert */
   function vorschau(e) {

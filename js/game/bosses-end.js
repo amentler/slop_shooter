@@ -126,7 +126,7 @@
     sys.setHits(e, [[0, 0, 50], [-30, 0, 36], [30, 0, 36], [0, 40, 34]]);
     let m = sys.takt(); if (!m) { const b = S.banner; G.TER.takt.start(); S.banner = b; m = sys.takt(); }
     if (Q.enter(e, dt, 50, 150)) { e.nr = m.n; return; }
-    if (Q.phase(e, [0.8, 0.6, 0.4, 0.2], 40, 20)) { e.ring = e.wand = e.strahl = null; e.zahl = 0; e.lade = 0; S.halt = 0; m.t = Math.max(m.t, 1.6); e.nr = m.n; if (e.phase < 5) m.per = T.takt.per; S.ter.forEach(function (b) { if (b.kind === 'spiegel' || b.kind === 'spur') b.dead = true; }); }
+    if (Q.phase(e, [0.8, 0.6, 0.4, 0.2], 40, 20)) { e.ring = e.wand = e.strahl = null; e.zahl = 0; e.lade = 0; S.halt = 0; m.t = Math.max(m.t, 1.6); e.nr = m.n; if (e.phase < 5) m.per = T.takt.per; S.ter.forEach(function (b) { if (b.kind === 'spiegel' && !b.dead) FX.boom(b.x, b.y, '#c8f4ff', 1, 16, { extra: 8 }); if (b.kind === 'spiegel' || b.kind === 'spur') b.dead = true; }); }
     const ph = e.phase, schlag = m.n !== e.nr; if (schlag) { e.nr = m.n; e.zahl++; FX.ring(e.x, e.y, 80, D.color, 0.35); }
     flug(e, W / 2 + Math.sin(e.w * 0.35) * 26, 150 + Math.sin(e.w * 0.8) * 5, 70, dt);
     e.t1 -= dt; e.t2 -= dt;

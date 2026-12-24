@@ -19,16 +19,33 @@
     const id = SP.parseKey(k).id;
     return H.artTag(id) + (SP.MODULES[id].art === 'roh' ? '' : '<span class="t-eig">' + UI.traits(k, E.kachel) + '</span>');
   };
+  /* Waffenblatt: eine Zeile, mehr als sechs Eigenschaften enden auf „+3". Antippen legt alle mit Namen und Satz über das Blatt, noch ein Tipp schließt. */
+  const ZEILE = 6;
+  H.traitRow = function (k) {
+    const p = SP.parseKey(k), n = SP.traitOrder(p.id, p.lvl).length, art = H.artRow(k), platz = art ? ZEILE - 2 : ZEILE, m = n > platz ? platz - 1 : n;
+    return n ? '<button class="w-eig" data-act="eigAlle" aria-label="' + (n > 1 ? 'Alle ' + n + ' Eigenschaften' : 'Eigenschaft') + ' erklären">' + art + UI.traits(k, m) + (n > m ? '<i class="eig mehr">+' + (n - m) + '</i>' : '') + '</button>' : '<span class="w-eig">' + art + '</span>';
+  };
+  H.traitAll = function (k) {
+    return '<div class="eig-alle" data-act="eigAlle"><b>Eigenschaften</b>' + H.traitList(k, true) + H.wildListe(k) + '<p class="dim">' + SP.MODULES[SP.parseKey(k).id].desc + '</p></div>';
+  };
+  UI.actions.eigAlle = function (x, el) { el.closest('.detail').classList.toggle('eig-auf'); };
   /* Namen und Sätze, für „Details" */
-  H.traitList = function (k) {
+  H.traitList = function (k, offen) {
     const p = SP.parseKey(k), t = SP.traitsOf(p.id, p.lvl), ids = SP.traitOrder(p.id, p.lvl);
-    return ids.length ? '<ul class="eig-l d-only">' + ids.map(function (id) { return '<li>' + sym(id) + '<span><b>' + E.liste[id].name + '</b> ' + dots(t.v[id]) + ' ' + E.liste[id].text[t.v[id] - 1] + '</span></li>'; }).join('') + '</ul>' : '';
+    return ids.length ? '<ul class="eig-l' + (offen ? '' : ' d-only') + '">' + ids.map(function (id) { return '<li>' + sym(id) + '<span><b>' + E.liste[id].name + '</b> ' + dots(t.v[id]) + ' ' + E.liste[id].text[t.v[id] - 1] + '</span></li>'; }).join('') + '</ul>' : '';
   };
   /* Was das Aufwerten außer Schaden bringt: „Nächste Stufe: +1 Sprung · +8 %  Reichweite" */
   H.gewinn = function (k) {
     const g = SP.levelGain(k);
     return g.length ? '<p class="dim small gewinn">Nächste Stufe: ' + g.map(function (x) { return '<b class="ok">' + x[1] + ' ' + x[0] + '</b>'; }).join(' · ') + '</p>' : '';
   };
+  /* Vorfreude: was ab Stufe 7 dazukommt. Eine Zeile aus Stichworten, die auch bei 360 px ganz passt; die Sätze dazu stehen unter Details. */
+  H.wild = function (k) {
+    const l = SP.wildText(k, true), lvl = SP.parseKey(k).lvl, Q = SP.WILD;
+    if (!l.length) return '';
+    return '<p class="dim small gewinn wild"><b>' + (lvl < Q.ab ? 'Ab Stufe ' + Q.ab : lvl < Q.voll ? 'Seit Stufe ' + Q.ab : 'Voll entfesselt') + ':</b> ' + (l.length > 3 ? l.slice(0, 2).concat('+' + (l.length - 2)) : l).join(' · ') + '</p>';
+  };
+  H.wildListe = function (k) { const l = SP.wildText(k); return l.length ? '<p class="small"><b>Ab Stufe ' + SP.WILD.ab + ', bis Stufe ' + SP.WILD.voll + ' stärker:</b> ' + l.join(' · ') + '</p>' : ''; };
   /* Was die Waffe key gegenüber ihren Zutaten dazubekommen hat: „+ Durchschlag ●●", „+ mehr Schüsse" */
   H.traitNews = function (from, key) {
     const d = SP.traitDiff(from, key), n = d.schuesse, out = [];
