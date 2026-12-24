@@ -20,6 +20,10 @@
     nacht: { blick: 240, zeit: 2 }, grenze: { max: 40, zeigen: 2, saum: 22 },
     glut: { r: 28, life: 3, dmg: 6, warn: 0.35, most: 10 }
   });
+  /* Druck (js/game/druck.js): warn = Ansage, fest = so lange vor dem Schuss steht die Linie still, vor = Vorhalt höchstens,
+     v = Tempo, kette/takt = Geschosse hintereinander, gasse = Abstand der Bahnen, folge = Sekunden zwischen den Strahlen,
+     strahl = halbe Breite, voll = ab so vielen Geschossen im Feld wartet er. Schaden mal dmgMul der Mission. */
+  SP.DRUCK = { warn: 0.95, fest: 0.4, vor: 0.8, v: 190, kette: 4, takt: 0.1, gasse: 80, folge: 0.6, strahl: 11, dmg: 11, dmgStrahl: 18, voll: 55 };
   /* Geschosstempo wächst nur bis Mission 6 (1 + 0,1 je Mission); spätere Missionen werden durch ihre Muster schwerer, nicht schneller. */
   SP.SHOT_IDX_MAX = 5;
 
@@ -54,10 +58,10 @@
          jeder Schuss im Zickzack läuft – Geröll und letztes Plattenpaar – Narziss, der selbst mit Platten und Ebenbild kämpft. */
       id: 'spiegelmeer', name: 'Spiegelmeer', boss: 'narziss', tint: '#7fe3ff',
       desc: 'Ein gefrorenes Meer aus Spiegelschollen: Jeder Schuss prallt einmal ab, auch der eigene. Narziss liebt nur sein Ebenbild.',
-      hpMul: 5, dmgMul: 5.2, creditMul: 110, reward: 80000, first: 100000,
+      hpMul: 5, dmgMul: 5.2, creditMul: 110, reward: 80000, first: 100000, druck: { every: 4.2, boss: 5.5, art: ['flanke', 'jagd', 'zange', 'peilung'] },
       stages: [
         {
-          name: 'Treibeis', welt: 0, dmg: 1.05, guard: { type: 'schuetze', name: 'Eiswart', arm: 'photonenlanze:6', hp: 2600, cr: 10000, way: 'acht', call: 'spiegler', every: 7 },
+          name: 'Treibeis', welt: 0, guard: { type: 'schuetze', name: 'Eiswart', arm: 'photonenlanze:6', hp: 2600, cr: 10000, way: 'acht', call: 'spiegler', every: 7 },
           terrain: [
             { kind: 'spiegel', t: 7, x: 0.5, w: 110, a: 50, speed: 60 },
             { kind: 'spiegel', t: 18, x: 0.25, w: 110, a: 50, speed: 60 }, { kind: 'spiegel', t: 18, x: 0.75, w: 110, a: -50, speed: 60 },
@@ -71,7 +75,7 @@
           ]
         },
         {
-          name: 'Spiegelgasse', welt: 1, dmg: 0.85, guard: { type: 'bollwerk', name: 'Schleifer', arm: 'gauss:6', hp: 2900, cr: 10000, way: 'pendel', call: 'drone', every: 5 },
+          name: 'Spiegelgasse', welt: 1, guard: { type: 'bollwerk', name: 'Schleifer', arm: 'gauss:6', hp: 2900, cr: 10000, way: 'pendel', call: 'drone', every: 5 },
           terrain: [
             { kind: 'gang', t: 5, speed: 72, step: 120, color: EIS, spiegel: true,
               walls: [[0.12, 0.12], [0.28, 0.14], [0.14, 0.32], [0.30, 0.28], [0.12, 0.30], [0.32, 0.16], [0.24, 0.24], [0.12, 0.12]],
@@ -84,7 +88,7 @@
           ]
         },
         {
-          name: 'Kabinett', welt: 2, dmg: 1.15,
+          name: 'Kabinett', welt: 2,
           terrain: [
             { kind: 'meteore', t: 3, dur: 14, every: 0.9, size: [14, 36], fest: 0.35, speed: [60, 90] },
             { kind: 'spiegel', t: 20, x: 0.28, w: 120, a: 50, speed: 66 }, { kind: 'spiegel', t: 20, x: 0.72, w: 120, a: -50, speed: 66 }
@@ -101,7 +105,7 @@
          Waffen – die Dämmerung zwingt zur Wahl der Seite – Janus, der beides zugleich ist. */
       id: 'zwielicht', name: 'Zwielicht', boss: 'janus', tint: '#ff8f5a',
       desc: 'Ein Planet, der seiner Sonne immer dieselbe Seite zeigt: Sonnenstürme, dann Nacht, dann Dämmerung. Janus hat zwei Gesichter.',
-      hpMul: 7, dmgMul: 6.6, creditMul: 155, reward: 132000, first: 165000,
+      hpMul: 7, dmgMul: 6.6, creditMul: 155, reward: 132000, first: 165000, druck: { every: 4, boss: 5, art: ['peilung', 'flanke', 'jagd', 'zange'] },
       stages: [
         {
           name: 'Tagseite', welt: 0, guard: { type: 'panzer', name: 'Sonnenknecht', arm: 'napalm:7', hp: 4200, cr: 16500, way: 'kreuz', call: 'glutling', every: 5 },

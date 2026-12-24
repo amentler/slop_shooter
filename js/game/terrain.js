@@ -74,6 +74,7 @@
     const S = G.S;
     S.kuehl = 1; S.nacht = 0;   // Umfeld dieses Bildes (umfeld.js)
     while (S.terI < S.terQ.length && S.terQ[S.terI].t <= S.t) startTerrain(S.terQ[S.terI++]);
+    if (S.L.druck) sys.druck(dt);   // Angriffe, die in Bewegung halten (druck.js)
     if (!S.ter.length) return;
     for (const b of S.ter) {
       if (b.kind === 'meteore') {

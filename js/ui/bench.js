@@ -206,7 +206,7 @@
   }
   function devHtml() {
     if (!SP.dev()) return '';
-    return '<h4>Alle Rezepte (Entwickler)</h4><p class="dim small hint">Nur im Entwicklermodus (Menü „Spielstand"). Antippen legt die Waffe auf Stufe 1 ohne Zutaten ins Lager – das Rezept ist damit entdeckt.</p><div class="inv recs devall">' +
+    return '<h4>Alle Rezepte (Entwickler)</h4><p class="dim small hint">Nur im Entwicklermodus (Menü „Optionen"). Antippen legt die Waffe auf Stufe 1 ohne Zutaten ins Lager – das Rezept ist damit entdeckt.</p><div class="inv recs devall">' +
       SP.recipeList().map(function (id) {
         const d = SP.MODULES[id];
         return '<button class="tile shop' + (SP.knows(id) ? '' : ' unk') + '" style="--tint:' + esc(d.color) + '" data-act="devRecipe" data-arg="' + esc(id) + '" title="' + esc(plain(d.name) + ': ' + d.desc) + '">' +

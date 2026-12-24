@@ -85,6 +85,17 @@
     const tempoVon = function (i) { const D = leer(i); return sys.shotV(); };
     ok('U Geschosse werden nach Mission 6 nicht mehr schneller', tempoVon(M7) === tempoVon(5) && tempoVon(M8) === tempoVon(5) && tempoVon(1) < tempoVon(5));
 
+    /* Druck: nirgends lässt es sich stillstehen, ausweichen geht immer */
+    const steh = [[14, 0.98], [W - 14, 0.98], [W / 2, 0.98], [14, 0.6], [W - 14, 0.6], [W / 2, 0.75]].map(function (q) {
+      const D = leer(M7), S = D.S; let alt = S.p.hull + S.p.shield, n = 0; S.st.regen = 0; S.queue.push({ t: 1e9, type: 'drone', x: 0 }); D.spawnEnemy('bollwerk', 200, 60).t = -1e6;
+      lauf(D, 34, function (s) { s.p.keyMode = false; s.p.x = s.p.tx = q[0]; s.p.y = s.p.ty = Math.min(V.H - V.bot, V.H * q[1]); const h = s.p.hull + s.p.shield; if (h < alt - 1) n++; if (h < 60) s.p.hull = s.st.hull; alt = s.p.hull + s.p.shield; });
+      return n;
+    });
+    ok('U Druck: wer an einer Stelle stehen bleibt, wird überall getroffen – auch in den Ecken (' + steh.join() + ')', steh.every(function (n) { return n >= 3; }));
+    let ansage = 9, luecke = 9;
+    LV.forEach(function (L) { if (L.druck) { ansage = Math.min(ansage, SP.DRUCK.warn - (L.druck.every < 2 ? 1 : 0)); L.druck.art.forEach(function (a) { if (!sys.druckStart[a]) ansage = 0; }); } });
+    luecke = SP.DRUCK.gasse; ok('U Druck: Ansage mindestens 0,8 s, danach steht die Linie mindestens 0,35 s still, Bahnen im Abstand von mindestens 70', ansage >= 0.8 && SP.DRUCK.fest >= 0.35 && luecke >= 70);
+
     /* Narziss */
     D = leer(M7); S = D.S; let b = boss(D, 'narziss'); lauf(D, 6, function (s) { s.p.inv = 1; }); const plat = S.ter.filter(function (q) { return q.kind === 'spiegel'; }).length;
     b.hp = b.maxhp * 0.6; lauf(D, 3, function (s) { s.p.inv = 1; }); const bild = b.bild, hp = b.hp; if (bild) sys.damage(bild, 100, false); D.update(1 / 60);
