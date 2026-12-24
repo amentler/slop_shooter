@@ -24,6 +24,7 @@
   function slotOk(i) { return Math.floor(i) === i && i >= 0 && i <= CO; }
   /* Bezahlen und Ändern sind eine Handlung: fehlt das Geld, geschieht nichts. */
   function buy(cost, change, extra) {
+    if (!SP.shopOpen()) return no('closed');
     if (!(SP.save.credits >= cost)) return no('credits');
     SP.save.credits -= cost; change();
     const r = extra || {}; r.cost = cost;
@@ -33,6 +34,7 @@
   /* ---------- Hangar ---------- */
   A.selectShip = function (id) {
     if (!has(SP.save.ships, id)) return no('locked');
+    if (!SP.shopOpen()) return no('closed');
     return done({ left: SP.setShip(id) });   // left = Waffen, die beim ersten Wechsel auf dieses Schiff keinen Platz fanden
   };
   A.buyShip = function (id) {
@@ -292,11 +294,14 @@
   /* Missionsende: die eingesammelten Credits bleiben immer; ein Sieg bringt dazu die Prämie des Levels (reward) und beim
      ersten Abschluss dieser Mission einmalig den Erstbonus (first), schließt es ab und schaltet das nächste frei.
      idx = Index in SP.LEVELS (im Testgelände gibt es kein Level: nur die Credits zählen).
+     Schon ausgezahlte Etappenprämien gehen von reward ab; nach einer Zerstörung kommt die Bergung dazu (salvage, aus earned =
+     in dieser Etappe eingesammelt; js/model/run.js).
      Meldet reward und first einzeln, bonus = beides zusammen, total = alles, was dieser Flug gutgeschrieben hat. */
   A.missionEnd = function (r) {
     const s = SP.save, L = SP.LEVELS[r.idx], win = !!(r.win && L);
-    const reward = win ? L.reward : 0, first = win && !s.completed[L.id] ? L.first || 0 : 0;
-    s.credits = Math.min(SP.ECO.cap, s.credits + r.credits + reward + first);
+    const run = L ? SP.runEnd(L, win, r.earned) : { reward: 0, salvage: 0 };
+    const reward = run.reward, first = win && !s.completed[L.id] ? L.first || 0 : 0;
+    s.credits = Math.min(SP.ECO.cap, s.credits + r.credits + reward + first + run.salvage);
     if (win) {
       s.completed[L.id] = true;
       s.unlocked = Math.min(SP.LEVELS.length, Math.max(s.unlocked, r.idx + 2));
@@ -305,7 +310,7 @@
     const gift = L && SP.partner([1, 1, 1]);
     if (gift) SP.invAdd(gift.id, gift.lvl, 1);
     if (L) SP.rollOffer();   // nach jedem Flug bietet der Händler andere Rezepte an (nicht nach dem Testgelände)
-    return done({ bonus: reward + first, reward: reward, first: first, total: r.credits + reward + first, gift: gift || null });
+    return done({ bonus: reward + first, reward: reward, first: first, salvage: run.salvage, total: r.credits + reward + first + run.salvage, gift: gift || null });
   };
 
 })();

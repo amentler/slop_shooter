@@ -80,8 +80,14 @@ Das Aussehen der Waffen steht in Abschnitt 8.
 
 - [V] Alle Klänge und die Musik entstehen im Browser; es gibt keine Audiodateien.
 - [V] Es gibt Klänge für Schüsse (je Waffenart verschieden), Treffer, Explosionen, Schild und Hülle, Überhitzung, Energiemangel, Skill und geladene Waffe, Einsammeln, Boss-Warnung, Sieg und Niederlage sowie für Menü und Werkstatt.
-- [V] Die Musik ist Synth-Rock mit eigenen Stücken: „Leerlauf“ im Menü, „Zündung“, „Schwerkraft“ und „Überschall“ reihum in den Missionen 1 bis 3 und 4 bis 6, „Kernschmelze“ im Bosskampf, dazu eine Fanfare bei Sieg und eine bei Niederlage.
-- [V] Gewechselt wird im Takt, zum Boss mit einem Trommelwirbel. Bei dichten Wellen kommen Ebenen dazu; große Explosionen und Warnungen senken die Musik kurz ab.
+- [V] Die Musik besteht aus eigenen Stücken: „Nachtschicht“ in Menü, Hangar, Werkstatt und Schießstand, „Zündung“, „Schwerkraft“ und „Überschall“ in den Missionen, „Kernschmelze“ im Bosskampf, dazu eine Fanfare bei Sieg und eine bei Niederlage. Welche Mission welches Stück hat, steht als Liste in `js/audio/stuecke.js` (M7 bis M10 vorgemerkt).
+- [A] Im Menü ist die Musik ruhig: clean gespielte Gitarre, Fläche, viel Raum, kaum Schlagzeug, deutlich leiser als in der Mission.
+- [A] In der Mission wird die Musik aggressiver, je mehr los ist, besonders beim Endgegner.
+- [V] Mission, vier Stufen nach Zahl und Gewicht der sichtbaren Gegner, Geschossen und Strahlen: Bass, Fläche und wenig Schlagzeug; dazu gedämpfte Gitarren; volle Riffs und Lead; harte Riffs mit Doppelbassdrum. Ein Wächter am Etappenende hält mindestens die dritte Stufe, angeschlagen die vierte.
+- [V] Hinauf geht es schnell, mit kurzem Fill am nächsten Takt; hinunter langsam und je Mal eine Stufe. Schwankende Gegnerzahlen lassen die Stufe stehen.
+- [V] Boss: ein Takt Spannung mit Stille, dann ein Einschlag. Mit jeder Phase wird das Stück härter, im letzten Lebensviertel schneller und höher; zurück geht es nie. Der Sieg endet mit Schlussakkord und Fanfare.
+- [V] In der Station zwischen zwei Etappen spielt die ruhige Fassung des Missionsstücks.
+- [V] Die Lautstärke steigt von Stufe zu Stufe nur mäßig. Große Explosionen, Treffer am eigenen Schiff und Warnungen senken die Musik kurz ab.
 - [V] Die Stücke werden beim Spielen in kleinen Schritten vorausgerechnet. Das darf das Spiel nicht stocken lassen; bis ein Stück bereit ist, läuft das Spiel ohne Musik.
 - [V] Effekte und Musik sind getrennt in den Stufen aus, leise, mittel und laut einstellbar (Menü „Optionen").
 - [V] Der Ton startet mit der ersten Eingabe. In der Pause hält die Musik an. Ohne Web Audio läuft das Spiel stumm weiter.
@@ -125,14 +131,19 @@ Das Aussehen der Waffen steht in Abschnitt 8.
 
 ### Etappen
 
-Etappen sind nicht gebaut; heute besteht jede Mission aus einem Stück.
+Gebaut für die Missionen 1 bis 6: Mission 1 hat eine Etappe, die Missionen 2 bis 4 zwei, 5 und 6 drei.
 
 - [A] Eine Mission hat bis zu drei Etappen.
 - [A] Zwischen den Etappen kann man craften. Kaufen kann man nur zwischen Missionen.
 - [A] Während des Flugs gibt es weder Werkstatt noch Crafting. Dort wirkt nur, was sich von selbst anwendet: Attribut-Drops und gefundene Waffen, die in einen freien Waffenplatz kommen.
 - [V] Zwischen Etappen offen: Lager, Werkbank, Rezeptbuch, Ein- und Ausbau von Waffen und Ausrüstung. Geschlossen: Händler, Kauf von Attributstufen und Schiffswechsel (`WERKSTATT.md`, Abschnitt 9).
-- [V] Die ersten Etappen einer Mission enden mit einem Zwischengegner, die letzte mit dem Endboss.
-- [V] Die Missionsprämie wird anteilig je Etappe gutgeschrieben: 25 / 25 / 50 % bei drei Etappen, 40 / 60 % bei zwei. Abgeschlossene Etappen zählen auch bei einer Niederlage (`WIRTSCHAFT.md`, Abschnitt 1.1).
+- [V] Die ersten Etappen einer Mission enden mit einem Wächter, die letzte mit dem Endboss. Der Wächter ist ein vergrößerter bekannter Gegner mit eigenem Namen, eigener Flugbahn und einer Spielerwaffe, die er immer fallen lässt; er bleibt, bis er fällt, und brennt nach 60 s von selbst aus.
+- [V] Nach einer geschafften Etappe folgt die Zwischenstation: Sie zeigt den Weg, das Gesicherte und die nächste Etappe und führt weiter, in die Werkstatt oder ins Menü. Solange der Einsatz dort steht, ist der Händler zu; auch nach dem Schließen der Seite geht es von dort weiter („Weiterspielen“ im Hauptmenü).
+- [V] Jede Etappe beginnt mit voller Hülle, vollem Schild, voller Energie, ohne Hitze, mit bereitem Skill und allen Wingmen. Dafür haben normale Gegner in der zweiten und dritten Etappe mehr Leben (Vorgabe ×1,15 und ×1,3).
+- [V] Nach einer Zerstörung beginnt man an derselben Etappe neu, und der Händler ist offen. Dazu gibt es die Bergung: 50 % (zwei Etappen) bzw. 100 % (drei Etappen) des in dieser Etappe Eingesammelten zusätzlich, höchstens dreimal je Mission bis zum Sieg.
+- [V] „Von vorn“ bzw. „Mission aufgeben“ (mit Rückfrage) setzt auf Etappe 1 zurück und öffnet den Händler; ausgezahlte Etappenprämien gibt es bis zum Sieg nicht noch einmal. Auch der Flug einer anderen Mission beendet den laufenden Einsatz; der Wegpunkt bleibt.
+- [V] Mitten im Flug wird kein Zwischenstand gespeichert: Wer dort abbricht oder schließt, behält Credits und Funde und beginnt die Etappe neu.
+- [V] Die Missionsprämie wird anteilig je Etappe sofort gutgeschrieben: 25 / 25 / 50 % bei drei Etappen, 40 / 60 % bei zwei. Abgeschlossene Etappen zählen auch bei einer Niederlage (`WIRTSCHAFT.md`, Abschnitt 1.1).
 - [O] Noch nirgends festgelegt, vor dem Bau durch Leveldesign und Balancing zu bestimmen: Zahl der Etappen je Mission; ob Hülle, Schild, Hitze, Energie, Abklingzeiten und verlorene Wingmen zur nächsten Etappe zurückkehren; ob man nach einer Niederlage an der Etappe oder am Missionsanfang neu beginnt; ob man zwischen Etappen speichern und abbrechen kann.
 
 ### Missionen

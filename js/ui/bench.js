@@ -168,7 +168,7 @@
   /* Absage des Händlers als Satz ohne Punkt; '' = anderer Grund */
   B.dealerText = function (why) {
     const last = SP.completedCount() >= SP.DEALER.cap.length - 1;   // mehr gibt der Händler nicht mehr her
-    return why === 'stage' ? 'Händler liefert bis Stufe ' + SP.dealerCap() + (last ? ' – höhere Stufen nur aus Funden' : ' – mehr nach weiteren Missionen oder aus Funden') : why === 'stock' ? 'Beim Händler ausverkauft' + (last ? '' : ' – Nachschub nach weiteren Missionen') : '';
+    return why === 'closed' ? 'Händler erst nach der Mission wieder offen' : why === 'stage' ? 'Händler liefert bis Stufe ' + SP.dealerCap() + (last ? ' – höhere Stufen nur aus Funden' : ' – mehr nach weiteren Missionen oder aus Funden') : why === 'stock' ? 'Beim Händler ausverkauft' + (last ? '' : ' – Nachschub nach weiteren Missionen') : '';
   };
   function whyText(q, id) {
     return q.ok ? '' : q.why === 'credits' ? 'Dafür fehlen ' + cr(q.price - SP.save.credits) + '.' : q.why === 'locked' ? (id ? plain(SP.MODULES[opens(id).id].name) + ' gibt es beim Händler ab Mission ' + opens(id).n + '.' : 'Eine Basiswaffe dafür gibt es beim Händler noch nicht.') :
@@ -255,6 +255,11 @@
   B.shopHtml = function (mode, weapons, gear) {
     const s = SP.save, offer = S.shop === 'rezepte' ? fresh() : [], price = SP.RECIPE_PRICE, got = S.kauf.indexOf(S.offer) >= 0, rec = S.shop === 'meine' || S.shop === 'rezepte';
     const seg = function (v, label, on, cls) { return '<button class="b-seg' + (cls || '') + (on ? ' on' : '') + '" data-act="shopSub" data-arg="' + v + '" aria-pressed="' + on + '">' + label + '</button>'; };
+    const shut = UI.closedHtml();   // zwischen zwei Etappen: nur Bauen aus dem eigenen Lager (station.js)
+    if (shut) {
+      if (S.shop !== 'meine') S.shop = 'bank';
+      return shut + '<div class="b-segs">' + seg('bank', 'Werkbank', S.shop === 'bank') + seg('meine', 'Rezepte', S.shop === 'meine') + '</div>' + (S.shop === 'bank' ? bankHtml(mode) : '<div class="b-scroll shop">' + builtHtml() + '</div>' + pickHtml());
+    }
     let h = '<div class="b-segs">' + seg('waffen', 'Kaufen', S.shop === 'waffen') + seg('meine', 'Rezepte', rec) + seg('bank', 'Werkbank', S.shop === 'bank') + seg('verkauf', 'Verkauf', S.shop === 'verkauf') + '</div>';
     if (rec) h += '<div class="b-segs zwei">' + seg('meine', 'Meine', S.shop === 'meine', ' klein') + seg('rezepte', 'Neue', S.shop === 'rezepte', ' klein') + '</div>';
     if (S.shop === 'bank') return h + bankHtml(mode);
@@ -293,7 +298,7 @@
   /* Verkauft ein Exemplar; arg = Waffenschlüssel oder Upgrade-Art. */
   B.sell = function (arg) {
     const up = SP.has(SP.WUP, arg), name = up ? SP.WUP[arg].name : wname(arg), f = filled(), r = SP.act.sell(arg, 1);
-    if (!r.ok) { toast(r.why === 'last' ? 'Die letzte Waffe bleibt an Bord' : 'Das lässt sich nicht verkaufen'); SP.audio.play('error'); return false; }
+    if (!r.ok) { toast(r.why === 'closed' ? 'Händler erst nach der Mission wieder offen' : r.why === 'last' ? 'Die letzte Waffe bleibt an Bord' : 'Das lässt sich nicht verkaufen'); SP.audio.play('error'); return false; }
     SP.audio.play('buy');
     toast(name + ' verkauft: +◈ ' + SP.util.fmt(r.gain) + (filled() < f ? ' – eine Fassung ist jetzt leer' : ''));
     return true;

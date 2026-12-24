@@ -129,8 +129,45 @@
       await log(id + ' ' + s + ': LUFS ' + rd(l.i) + ' Spitze ' + r.spitze + ' DC ' + r.gleichanteil + ' Bänder ' + Object.values(r.baenderProzent).join(' '));
     }
   }
+  /* Hört man die Warnungen über der vollen Stufe? Je Klang der beste Terzband-Abstand zur abgesenkten Musik in dB (beide Regler „mittel“) */
+  async function warnungen() {
+    const N = 4096, terz = function (p) { const o = []; for (let f = 100; f < 10000; f *= 1.26) { let s = 0; for (let k = Math.ceil(f / 1.122 * N / SR); k < f * 1.122 * N / SR; k++) s += p[k]; o.push(s); } return o; }, mono = function (b) { const L = b.getChannelData(0), R = b.getChannelData(1); return L.map(function (x, i) { return (x + R[i]) / 2; }); };
+    for (const id of [SP.songs.play[0].song, SP.songs.boss]) {
+      await M.load(id, new OfflineAudioContext(1, 128, SR));
+      const c = new OfflineAudioContext(2, 14 * SR, SR); A.renderSong(c, id, { from: 4, bars: 8, level: 3, vol: 2 });
+      const m = mono(await c.startRendering()), avg = []; let n = 0;
+      for (let at = SR; at + N < 12 * SR; at += N) { n++; terz(power(m, at, N)).forEach(function (x, i) { avg[i] = (avg[i] || 0) + x; }); }
+      const out = {};
+      for (const e of ['shieldHit', 'hullHit', 'overheat', 'energyEmpty', 'bossWarn', 'pickWeapon', 'skill', 'boomBig', 'playerBoom']) {
+        const f = new OfflineAudioContext(2, 2 * SR, SR); A.renderFx(f, [e], 1, 1, 2);
+        const d = mono(await f.startRendering()), g = A.duckOf(e); let best = -99;
+        for (let at = 0; at + N < d.length; at += 1024) terz(power(d, at, N)).forEach(function (x, i) { best = Math.max(best, 10 * Math.log10(x / (avg[i] / n * g * g) + 1e-9)); });
+        out[e] = rd(best);
+      }
+      await log('Warnungen über ' + id + ', höchste Stufe: ' + JSON.stringify(out));
+    }
+  }
+  /* ?probe=1  Hörproben der Steigerung: Menü, Mission durch alle Stufen, Bosskampf vom Auftritt bis zum Schluss */
+  async function probe() {
+    const rep = function (l, n) { return [].concat.apply([], l.map(function (x) { return Array(n).fill(x); })); };
+    const P = [['menue_ruhig', SP.songs.menu, {}]].concat(SP.songs.play.slice(0, 3).map(function (p, i) { return ['mission_steigerung' + (i ? '_' + p.song : ''), p.song, { from: 4, levels: rep([0, 1, 2, 3], 8).concat(rep([2, 1, 0], 2)) }]; }),
+      [['station_ruhig', SP.songs.play[0].song, { from: 4, level: -1, bars: 16 }], ['boss_steigerung', SP.songs.boss, { tense: true, end: true, levels: rep([0, 1, 2, 3], 14) }]]);
+    for (const p of P) {
+      await M.load(p[1], new OfflineAudioContext(1, 128, SR));
+      const c = new OfflineAudioContext(2, SR * 175, SR), t = A.renderSong(c, p[1], p[2]), b = await c.startRendering(), cut = new AudioBuffer({ length: Math.min(b.length, Math.ceil((t.end + 1.5) * SR)), numberOfChannels: 2, sampleRate: SR });
+      for (let k = 0; k < 2; k++) cut.copyToChannel(b.getChannelData(k).subarray(0, cut.length), k);
+      const l = await lufs(cut), r = analyse(cut, t), by = {}, on = {};
+      t.forEach(function (x, i) { const z = t[i + 1] ? t[i + 1][0] : t.end, a = Math.round(x[0] * 10), e = Math.round(z * 10); (by[x[1]] = by[x[1]] || []).push.apply(by[x[1]], l.curve.slice(a, e)); });
+      for (const n in by) by[n] = rd(10 * Math.log10(by[n].reduce(function (a, x) { return a + Math.pow(10, x / 10); }, 0) / by[n].length));
+      const parts = {}; t.forEach(function (x, i) { const z = t[i + 1] ? t[i + 1][0] : t.end, q0 = parts[x[1]]; if (q0 && Math.abs(q0[1] - x[0]) < 0.01) q0[1] = z; else if (!q0) parts[x[1]] = [x[0], z]; });
+      for (const n in parts) { const s0 = Math.floor(parts[n][0] * SR), s1 = Math.floor(parts[n][1] * SR); if (s1 - s0 < SR) continue; const pb = new AudioBuffer({ length: s1 - s0, numberOfChannels: 2, sampleRate: SR }); for (let k = 0; k < 2; k++) pb.copyToChannel(cut.getChannelData(k).subarray(s0, s1), k); const y = analyse(pb, { end: (s1 - s0) / SR }), v = Object.values(y.baenderProzent); on[n] = 'Anschläge ' + y.anschlaegeJeSek + '/s, über 1 kHz ' + rd(v[3] + v[4] + v[5] + v[6]) + ' %'; }
+      await post(p[0] + '.wav', wav(cut)); await post(p[0] + '.png', await bild(cut, t, l.curve));
+      await log(p[0] + ' ' + rd(t.end) + ' s, LUFS ' + rd(l.i) + ', Spitze ' + r.spitze + ', Speicher ' + rd(M.bytes(p[1]) / 1e6) + ' MB, Klicks ' + JSON.stringify(spruenge(cut, t)) + ' je Stufe ' + JSON.stringify(by) + ' ' + JSON.stringify(on));
+    }
+  }
   (async function () {
     try {
+      if (q.get('probe')) { await warnungen(); await probe(); post('ende', '1'); return; }
       if (q.get('gitarre') !== '0') await log('gitarre ' + JSON.stringify(await gitarre()));
       if (q.get('effekte')) for (const f of [['Schüsse 10/s', ['shotBullet', 'shotRifle', 'shotLaser', 'shotCannon', 'shotSpread'], 10], ['Treffer 12/s', ['hit'], 12], ['Explosionen 3/s', ['boom'], 3], ['große Explosion 1/s', ['boomBig'], 1], ['Hülle 1/s', ['hullHit'], 1], ['Schild 1/s', ['shieldHit'], 1], ['Einsammeln 1/s', ['pickUp', 'pickWeapon'], 1], ['Überhitzung 1/s', ['overheat'], 1], ['Bosswarnung', ['bossWarn'], 0.6]]) {
         const c = new OfflineAudioContext(2, 6 * SR, SR); A.renderFx(c, f[1], f[2], 5, 2);

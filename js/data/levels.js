@@ -11,6 +11,17 @@
      so geeicht, dass ein Sieg samt Boss und Prämie etwa W = 20 000 / 33 000 / 54 000 / 90 000 / 150 000 / 245 000
      einbringt; reward = Prämie bei jedem Sieg; first = Bonus für den ersten Abschluss der Mission, nur einmal. */
 
+  /* ---------- Etappen (js/model/run.js, js/game/stages.js; MISSIONEN.md 1) ----------
+     stages je Mission: { name, von, ab, guard, dazu } schneidet die Etappe aus waves und terrain der Mission (alles ab der Zeit
+     von; neue Zeit = alte − ab, ohne Angabe von − 2) oder bringt eigene waves und terrain mit. Ohne stages: eine Etappe.
+     hp, dmg = Faktor auf hpMul und dmgMul in dieser Etappe (ohne Angabe SP.RUN.hp bzw. 1) ·
+     welt = Abwandlung des Hintergrunds in dieser Etappe (ohne Angabe: Nummer der Etappe ab 0).
+     guard = Wächter am Ende der Etappe { type, name, arm, hp, cr, way, call, every }; die letzte Etappe endet mit dem Boss.
+     share = Anteile der Missionsprämie je Etappe (Zeile = Zahl der Etappen) · salvage = Bergung nach einer Zerstörung: Anteil
+     des in dieser Etappe Eingesammelten zusätzlich, höchstens salvageMax-mal je Mission · hp = Faktor auf hpMul je Etappe ·
+     guardTime, guardLoss = ab so vielen Sekunden verliert der Wächter je Sekunde diesen Anteil seines Lebens */
+  SP.RUN = { share: [[1], [0.4, 0.6], [0.25, 0.25, 0.5]], salvage: [0, 0.5, 1], salvageMax: 3, hp: [1, 1.15, 1.3], guardTime: 60, guardLoss: 0.02 };
+
   SP.LEVELS = [
     {
       id: 'truemmer', name: 'Trümmerfeld', boss: 'goliath', tint: '#2a6cff',
@@ -27,7 +38,11 @@
     {
       id: 'nebel', name: 'Ionen-Nebel', boss: 'hydra', tint: '#19c9a0',
       desc: 'Elektrisch geladene Wolken stören die Sensoren. Kommandant Hydra jagt hier.',
-      hpMul: 1.4, dmgMul: 4, creditMul: 16, reward: 6600, first: 8300,
+      hpMul: 1.4, dmgMul: 5.8, creditMul: 16, reward: 6600, first: 8300,
+      stages: [
+        { name: 'Nebelbank', guard: { type: 'panzer', name: 'Nebelwächter', arm: 'streu:2', hp: 420, cr: 1650, way: 'pendel', call: 'kamikaze', every: 5 } },
+        { name: 'Gewitterkern', von: 33, ab: 32 }
+      ],
       waves: [
         [1, 'jaeger', 8, 0.29, 's'], [5, 'kamikaze', 8, 0.26, 'r'], [9, 'schuetze', 5, 0.5, 'v'],
         [13, 'drone', 18, 0.13, 'z'], [17, 'panzer', 1, 0, 0.3], [20, 'jaeger', 9, 0.28, 'r'],
@@ -42,7 +57,11 @@
     {
       id: 'zitadelle', name: 'Zitadelle', boss: 'leviathan', tint: '#d0348a',
       desc: 'Die Festung des Feindes. Im Kern wartet der Leviathan.',
-      hpMul: 1.7, dmgMul: 3.6, creditMul: 13.5, reward: 10800, first: 13500,
+      hpMul: 1.7, dmgMul: 4.4, creditMul: 13.5, reward: 10800, first: 13500,
+      stages: [
+        { name: 'Vorwerk', guard: { type: 'bollwerk', name: 'Torwache', arm: 'ion:2', hp: 700, cr: 2700, way: 'kreuz', call: 'drone', every: 6 } },
+        { name: 'Innenhof', dmg: 1.05, von: 39, ab: 38 }
+      ],
       waves: [
         [1, 'schuetze', 6, 0.42, 's'], [5, 'kamikaze', 12, 0.22, 'r'], [9, 'panzer', 3, 0.75, 'v'],
         [13, 'jaeger', 12, 0.22, 'z'], [17, 'drone', 24, 0.1, 'r'], [21, 'schuetze', 8, 0.4, 'r'],
@@ -59,7 +78,11 @@
          Bollwerk allein, dann im Verbund – dichtes Meteoritenfeld mit Minen – Arachne. */
       id: 'guertel', name: 'Minengürtel', boss: 'arachne', tint: '#e08a1a',
       desc: 'Ein vermintes Meteoritenfeld mit Waffenplattformen. Die Minenweberin Arachne spinnt hier ihr Netz.',
-      hpMul: 3, dmgMul: 3.1, creditMul: 38, reward: 18000, first: 22500,
+      hpMul: 3, dmgMul: 4, creditMul: 38, reward: 18000, first: 22500,
+      stages: [
+        { name: 'Geröllfeld', guard: { type: 'minenleger', name: 'Minenmeister', arm: 'schrot:3', hp: 1000, cr: 4500, way: 'acht', call: 'mine', every: 3.5 } },
+        { name: 'Das Netz', von: 60 }
+      ],
       terrain: [
         { kind: 'meteore', t: 10, dur: 14, every: 1.1, size: [14, 28], fest: 0.25, speed: [55, 85] },
         { kind: 'plattform', t: 36, x: 0.24, w: 100, h: 44, speed: 62, color: '#ffb84d', guns: [[-27, 20], [27, 20]] },
@@ -83,7 +106,12 @@
          Atempause im Freien – zweiter, engerer Gang mit Bollwerken – Matriarchin im Kern. */
       id: 'traeger', name: 'Schwarmträger', boss: 'matriarchin', tint: '#7a4dff',
       desc: 'Mitten durch den Rumpf eines Brutträgers: enge Gänge, Wandgeschütze, Drohnenschwärme. Im Kern wacht die Matriarchin.',
-      hpMul: 4, dmgMul: 3.6, creditMul: 54, reward: 30000, first: 37500,
+      hpMul: 4, dmgMul: 5.6, creditMul: 54, reward: 30000, first: 37500,
+      stages: [
+        { name: 'Schleusentor', dmg: 1.05, guard: { type: 'schuetze', name: 'Schleusenwart', arm: 'photon:4', hp: 1150, cr: 3750, way: 'acht' } },
+        { name: 'Brutkammern', von: 53, hp: 1, dmg: 0.7, guard: { type: 'brutschiff', name: 'Brutmutter', arm: 'schrot:4', hp: 1400, cr: 3750, way: 'pendel', call: 'drone', every: 3.5 } },
+        { name: 'Kern', dmg: 1.8, von: 89, ab: 74, dazu: [[2, 'querlaeufer', 4, 0.5, 'v'], [7, 'stachel', 3, 0.8, 'r'], [11, 'brutschiff', 1, 0, 0.5]] }
+      ],
       terrain: [
         { kind: 'gang', t: 24, speed: 70, step: 120, color: '#a98cff',
           walls: [[0.10, 0.10], [0.24, 0.10], [0.30, 0.14], [0.14, 0.30], [0.10, 0.34], [0.26, 0.26], [0.32, 0.10], [0.12, 0.12]],
@@ -108,7 +136,12 @@
          letzte Atempause, Schlussansturm im Meteoritenfeld – Erebos mit vier Phasen. */
       id: 'schlund', name: 'Schlund', boss: 'erebos', tint: '#e0302a',
       desc: 'Der letzte Zugang: Geröll, Plattformen und der Torgang der Festung. Dahinter wartet Erebos.',
-      hpMul: 4.2, dmgMul: 2.2, creditMul: 74, reward: 49000, first: 61000,
+      hpMul: 4.2, dmgMul: 2.9, creditMul: 74, reward: 49000, first: 61000,
+      stages: [
+        { name: 'Vorfeld', dmg: 1.2, guard: { type: 'bollwerk', name: 'Vorposten', arm: 'gauss:5', hp: 1700, cr: 6100, way: 'kreuz', call: 'kamikaze', every: 5 } },
+        { name: 'Torgang', von: 45, guard: { type: 'panzer', name: 'Torbrecher', arm: 'breit:5', hp: 2000, cr: 6100, way: 'pendel', call: 'stachel', every: 6 } },
+        { name: 'Schlussansturm', dmg: 1.05, von: 85 }
+      ],
       terrain: [
         { kind: 'meteore', t: 6, dur: 14, every: 0.9, size: [14, 34], fest: 0.35, speed: [60, 95] },
         { kind: 'plattform', t: 26, x: 0.5, w: 120, h: 46, speed: 64, color: '#ff7a5a', guns: [[-36, 21], [36, 21]] },

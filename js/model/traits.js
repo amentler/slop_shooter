@@ -59,7 +59,7 @@
       if (r.speed) least(form === 'flame' ? 'range' : 'speed', 1);
       if (r.count) { m.count = r.count; m.arc = r.arc; m.dmg = (m.dmg || 1) / 2; m.heat = (m.heat || 1) / 2; }
       if (r.dmg && form !== 'flame' && !m.charge) { m.dmg = (m.dmg || 1) * r.dmg; cut[id] = (cut[id] || 1) * r.dmg; }
-      Object.keys(memo).forEach(function (k) { if (k.indexOf(id + ':') === 0) delete memo[k]; });
+      for (let l = 1; l <= SP.WEAPON_MAX_LVL; l++) delete memo[id + ':' + l];
     };
     const done = {}, inherit = function (id) {   // erst die Zutaten, dann die Waffe selbst
       if (done[id]) return;
@@ -68,7 +68,13 @@
       parts.forEach(inherit);
       const own = M[id].m.charge && routes.filter(function (r) { return r.indexOf('lader') >= 0; })[0];
       if (own) M[id].m.dmg *= cut[own[own[0] === 'lader' ? 1 : 0]] || 1;
-      parts.forEach(function (z) { SP.traitLost(z, id).forEach(function (t) { give(id, t); }); });
+      const seen = {};   // jede Eigenschaft nur einmal prüfen: Was die Waffe hat oder bekommt, verliert sie nicht wieder
+      parts.forEach(function (z) {
+        const neu = Object.keys(SP.traitsOf(z).v).filter(function (t) { return !seen[t]; });
+        if (!neu.length) return;
+        const x = SP.traitsOf(id);
+        neu.filter(function (t) { seen[t] = 1; return !kept(t, x); }).forEach(function (t) { give(id, t); });
+      });
     };
     Object.keys(M).forEach(inherit);
   })();

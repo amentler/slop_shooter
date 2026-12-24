@@ -9,7 +9,7 @@
 
   function spawnBoss() {
     const S = G.S;
-    const id = S.L.boss, d = SP.BOSSES[id];
+    const id = S.L.boss || SP.LEVELS[S.idx].boss, d = SP.BOSSES[id];
     const e = { type: id, def: d, boss: true, x: W / 2, y: -80, hp: d.hp, maxhp: d.hp, r: d.r * SP.SIZE.boss, R: d.r, z: SP.SIZE.boss, hit: d.hit, t: 0,
       burn: 0, burnT: 0, flash: 0, acc: 0, accT: 0, accCrit: false, rot: 0,
       phase: 1, a: 0, t1: 2, t2: 4, t3: 5, burst: 0, bt: 0 };
@@ -22,7 +22,7 @@
     const S = G.S;
     if (!S.test && !S.bossSpawned && S.qi >= S.queue.length && !sys.terrainBusy()) {
       const lastT = S.queue.length ? S.queue[S.queue.length - 1].t : 0;
-      if (S.enemies.length === 0 || S.t > lastT + 10) spawnBoss();
+      if (S.enemies.length === 0 || S.t > lastT + 10) { if (S.L.boss) spawnBoss(); else sys.stageCheck(S.enemies.length === 0); }   // ohne Boss: Ende der Etappe (stages.js)
     }
   }
 
