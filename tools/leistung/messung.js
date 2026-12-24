@@ -45,6 +45,7 @@
   let S, upd, flush = false, dom = null;
   function start(idx) {
     const mi = new URLSearchParams(location.search).get('mission'); if (mi !== null) idx = +mi;   // Szene in einer anderen Mission (Hintergrundwelten)
+    if (SP.stagesOf) SP.runForce = SP.stagesOf(SP.LEVELS[idx]).length - 1;   // letzte Etappe: nur dort kommt der Boss
     if (SP.audio.sim) SP.audio.sim(true);
     gate = true; document.querySelector('[data-act="nav"]').blur();
     const a = document.createElement('button'); a.dataset.act = 'start'; a.dataset.arg = idx; a.hidden = true; document.body.appendChild(a);
