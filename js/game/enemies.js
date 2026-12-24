@@ -257,7 +257,7 @@
     p.avx = (p.avx || 0) + (Math.max(-300, Math.min(300, p.vx)) - (p.avx || 0)) * k; p.avy = (p.avy || 0) + (Math.max(-300, Math.min(300, p.vy)) - (p.avy || 0)) * k;
   }
   function updateEnemies(real) {
-    const S = G.S, p = S.p, bossAI = G.BOSS_AI, schnell = SP.ENEMY_SPEED * (S.endlos ? S.endlos.tempo : 1) - 1;   // Endlosmodus: Tempo der Gegner nach der Gefahr
+    const S = G.S, p = S.p, bossAI = G.BOSS_AI, schnell = SP.ENEMY_SPEED * (S.endlos ? S.endlos.tempo : S.L.tempo || 1) - 1;   // Endlosmodus: Tempo der Gegner nach der Gefahr; tempo: Sondereinsatz
     trackShip(real); sys.updateSchilde(real);
     /* Gegner */
     for (const e of S.enemies) {
