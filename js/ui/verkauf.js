@@ -16,9 +16,9 @@
   function info(v) {
     const k = key(v);
     if (art(v) === 'u') { const d = SP.WUP[k]; return d && { name: d.short, lvl: 0, color: d.color, gain: SP.UP_SELL, frei: SP.save.ups[k] || 0, da: SP.save.ups[k] || 0, bild: '<canvas class="uicon" data-u="' + esc(k) + '" width="96" height="96"></canvas>' }; }
-    if (art(v) === 'g') { const p = SP.parseGear(k); return p && { id: p.id, name: p.d.name, lvl: p.lvl, color: p.d.color, gain: SP.itemSell(k), frei: SP.gearSpare(k), da: SP.gearCount(k), bild: '<canvas class="gicon" data-g="' + p.d.zeigt + '" data-c="' + p.d.color + '" width="96" height="96"></canvas>' }; }
+    if (art(v) === 'g') { const p = SP.parseGear(k); return p && { id: p.id, name: p.d.name, lvl: p.lvl, color: p.d.color, gain: SP.itemSell(k), frei: SP.gearFree(k), lose: SP.gearSpare(k), da: SP.gearCount(k), bild: '<canvas class="gicon" data-g="' + p.d.zeigt + '" data-c="' + p.d.color + '" width="96" height="96"></canvas>' }; }
     const p = SP.parseKey(k), d = p && SP.MODULES[p.id];
-    return d && { id: p.id, name: d.name, lvl: p.lvl, up: p.rate + p.crit, color: d.color, gain: SP.sellValue(k), frei: SP.spareCount(k), da: SP.invCount(k), bild: '<canvas class="wicon" data-k="' + esc(k) + '" width="96" height="96"></canvas>' };
+    return d && { id: p.id, name: d.name, lvl: p.lvl, up: p.rate + p.crit, color: d.color, gain: SP.sellValue(k), frei: SP.freeCount(k), lose: SP.spareCount(k), da: SP.invCount(k), bild: '<canvas class="wicon" data-k="' + esc(k) + '" width="96" height="96"></canvas>' };
   }
   function im(v) { return korb[v] || 0; }
   function stuecke() { return Object.keys(korb); }
@@ -31,6 +31,7 @@
   function warnung(v) {
     if (art(v) === 'u') return '';
     const i = info(v), l = [];
+    if (im(v) > i.lose) l.push('steckt in ' + SP.otherShips(key(v), art(v) === 'g').join(', '));
     if (letztes(v, i)) l.push('letztes Exemplar');
     if (i.lvl >= HOCH) l.push('Stufe ' + i.lvl);
     if (i.up) l.push('mit Upgrades');
@@ -67,21 +68,20 @@
       btn('sellGo', '', sicher && warn.length ? '<span>Wirklich verkaufen? ' + cr(s.gain) + '</span><small>' + esc(kurz(warn)) + '</small>' : '<span>Alles verkaufen' + (s.n ? ' · ' + cr(s.gain) : '') + '</span>' + (s.n ? '<small>' + H.plural(s.n, 'Stück', 'Stück') + '</small>' : ''), sicher && warn.length ? 'danger' : 'pri', !s.n) + '</div>';
   }
   function kurz(warn) {
-    const n = function (re) { return warn.filter(function (w) { return re.test(w); }).length; }, a = n(/letztes/), b = n(/Stufe/), c = n(/Upgrades/);
-    return 'Dabei: ' + [a ? (a > 1 ? a + '× ' : '') + 'letztes Exemplar' : '', b ? 'hohe Stufe' : '', c ? 'Upgrades' : ''].filter(Boolean).join(', ');
+    const n = function (re) { return warn.filter(function (w) { return re.test(w); }).length; }, a = n(/letztes/), b = n(/Stufe/), c = n(/Upgrades/), d = warn.map(function (w) { return (/steckt in ([^,]+)/.exec(w) || [])[1]; }).filter(function (x, i, l) { return x && l.indexOf(x) === i; });
+    return 'Dabei: ' + [d.length ? 'eingebaut in ' + d.join(', ') : '', a ? (a > 1 ? a + '× ' : '') + 'letztes Exemplar' : '', b ? 'hohe Stufe' : '', c ? 'Upgrades' : ''].filter(Boolean).join(', ');
   }
   function kachel(v) {
-    const i = info(v), rest = i.frei - im(v), fest = i.frei < 1;
-    return '<button class="tile shop' + (rest < 1 ? ' none' : '') + '" style="--tint:' + esc(i.color) + '" data-act="sellTile" data-arg="' + esc(v) + '" data-info="' + esc(v) + '"' + (rest > 0 ? ' data-drag="' + esc(v) + '"' : '') + ' title="' + esc(plain(i.name)) + (fest ? ' – ausgerüstet' : '') + '">' +
-      i.bild + (i.lvl ? '<span class="t-lv' + (i.lvl > 1 ? '' : ' eins') + '">' + i.lvl + '</span>' : '') + (i.up ? '<span class="t-up">' + SP.ui.dock.upBadge(SP.parseKey(key(v))) + '</span>' : '') + (rest > 1 ? '<span class="t-n">×' + rest + '</span>' : '') + (i.da > i.frei ? '<span class="t-eq" title="ausgerüstet">●</span>' : '') +
-      H.tname(i.name) + '<span class="t-price">' + (fest ? 'am Schiff' : rest < 1 ? 'im Korb' : cr(i.gain)) + '</span></button>';
+    const i = info(v), rest = i.frei - im(v), fremd = i.lose < i.frei ? SP.otherShips(key(v), art(v) === 'g').join(', ') : '';
+    return '<button class="tile shop' + (rest < 1 ? ' none' : '') + '" style="--tint:' + esc(i.color) + '" data-act="sellTile" data-arg="' + esc(v) + '" data-info="' + esc(v) + '"' + (rest > 0 ? ' data-drag="' + esc(v) + '"' : '') + ' title="' + esc(plain(i.name)) + (fremd ? ' – eingebaut in ' + esc(fremd) : '') + '">' +
+      i.bild + (i.lvl ? '<span class="t-lv' + (i.lvl > 1 ? '' : ' eins') + '">' + i.lvl + '</span>' : '') + (i.up ? '<span class="t-up">' + SP.ui.dock.upBadge(SP.parseKey(key(v))) + '</span>' : '') + (rest > 1 ? '<span class="t-n">×' + rest + '</span>' : '') + (fremd ? '<span class="t-eq">●</span>' : '') +
+      H.tname(i.name) + '<span class="t-price">' + (rest < 1 ? 'im Korb' : cr(i.gain)) + '</span></button>';
   }
   function liste() {
     const g = Object.keys(SP.ITEMS), l = Object.keys(SP.save.inv).filter(function (k) { return SP.parseKey(k); }).map(function (k) { return 'w|' + k; })
       .concat(Object.keys(SP.WUP).filter(function (u) { return SP.save.ups[u] > 0; }).map(function (u) { return 'u|' + u; }))
       .concat(Object.keys(SP.save.gear).filter(function (k) { return SP.parseGear(k); }).sort(function (a, b) { const x = SP.parseGear(a), y = SP.parseGear(b); return g.indexOf(x.id) - g.indexOf(y.id) || y.lvl - x.lvl; }).map(function (k) { return 'g|' + k; }));
-    const frei = l.filter(function (v) { return info(v).frei > 0; });
-    return frei.concat(l.filter(function (v) { return info(v).frei < 1; }));   // was ganz am Schiff steckt, steht hinten
+    return l.filter(function (v) { return info(v).frei > 0; });   // was ganz im aktuellen Schiff steckt, steht nicht zum Verkauf
   }
   function blattHtml() {
     if (!blatt) return '';
@@ -90,8 +90,8 @@
       (w ? H.bars(k) : '<p>' + (art(blatt) === 'g' ? SP.parseGear(k).d.desc : SP.WUP[k].name) + '</p>') + '</div></div>' + (w ? H.traitList(k) : '') + '<div class="b-act">' + act + '</div></div>';
   }
   V.html = function () {
-    V.tidy();
-    return korbHtml() + '<div class="b-scroll verk"><div class="inv sellgrid">' + liste().map(kachel).join('') + '</div></div>' + blattHtml();
+    V.tidy(); const l = liste();
+    return korbHtml() + '<div class="b-scroll verk">' + (l.length ? '<div class="inv sellgrid">' + l.map(kachel).join('') + '</div>' : '<p class="dim small hint">Nichts zu verkaufen – alles ist eingebaut.</p>') + '</div>' + blattHtml();
   };
 
   /* ---------- Ändern ---------- */

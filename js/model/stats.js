@@ -61,12 +61,12 @@
   /* Profil einer einzelnen Waffe (Waffenschlüssel): Grundschuss (WEAPON_BASE), verändert durch die Daten der Waffe.
      on und – erst in loadout gesetzt – fireT sind Laufzeitzustand der Engine. */
   SP.buildWeapon = function (k, st) {
-    const p = SP.parseKey(k) || { id: SP.START_WEAPON, lvl: 1, rate: 0, crit: 0 }, d = SP.MODULES[p.id], m = d.m, H = SP.HEAT, B = SP.WEAPON_BASE;
+    const p = SP.parseKey(k) || { id: SP.START_WEAPON, lvl: 1, rate: 0, crit: 0, soll: 0 }, d = SP.MODULES[p.id], m = d.m, H = SP.HEAT, B = SP.WEAPON_BASE;
     const boost = Math.pow(SP.LVL_DMG, p.lvl - 1), form = m.form || 'bullet';
     const w = {
-      key: SP.key(p.id, p.lvl, p.rate, p.crit), id: p.id, lvl: p.lvl, upRate: p.rate,
+      key: SP.keyOf(p), id: p.id, lvl: p.lvl, upRate: p.soll,   // gestellte, nicht eingebaute Feuerrate
       name: d.name + (p.lvl > 1 ? ' ' + p.lvl : ''), form: form, color: d.color,
-      dmg: B.dmg * (m.dmg || 1) * boost, rate: B.rate * (m.rate || 1) * (1 + SP.WUP.rate.per * p.rate), count: 1 + (m.count || 0),
+      dmg: B.dmg * (m.dmg || 1) * boost, rate: B.rate * (m.rate || 1) * (1 + SP.WUP.rate.per * p.soll), count: 1 + (m.count || 0),
       crit: (st ? st.crit : B.crit) + SP.WUP.crit.per * p.crit,
       arc: m.arc || 0, jitter: B.jitter + (m.jitter || 0), speed: B.speed * (m.speed || 1),
       pierce: m.pierce || 0, size: m.size || 1, burn: (m.burn || 0) * boost, explode: m.explode || 0,
@@ -95,7 +95,7 @@
       if (form === 'beam') w.width = Math.max(Math.min(1, w.width), w.width * Math.sqrt(n0 / n));   // breite Strahlen teilen sich auf, dünne bleiben wie sie sind
     }
     if (w.rail && !w.charge) {
-      const r = SP.RAIL.rate * (1 + SP.WUP.rate.per * p.rate) * (st ? st.rate : 1) * salven, q = w.rate / r;
+      const r = SP.RAIL.rate * (1 + SP.WUP.rate.per * p.soll) * (st ? st.rate : 1) * salven, q = w.rate / r;
       w.rate = r; w.dmg *= q; w.heatShot *= q;
     }
     if (w.charge) {   // Superwaffen wachsen mit der Stufe auch in der Art (Ausbaustufen in SP.TRAITS.base.lader.tiers)
@@ -144,6 +144,10 @@
     const hoechst = Object.keys(teile).reduce(function (n, k) { return n + teile[k]; }, 0), differenz = st.energyGen - hoechst;
     return { ertrag: st.energyGen, hoechst: hoechst, teile: teile, differenz: differenz, last: last, speicher: st.energyCap, leerNach: differenz < -1e-9 ? st.energyCap / -differenz : Infinity };
   };
+
+  /* Stufe der Hitzewarnung: 0 = Dauerfeuer möglich, 1 = überhitzt irgendwann (gelb), 2 = in 20 s oder weniger (rot) */
+  SP.HEAT_ROT = 20;
+  SP.heatStufe = function (secs) { return secs === Infinity ? 0 : secs > SP.HEAT_ROT ? 1 : 2; };
 
   /* Fertige Bewaffnung aus den Waffenplätzen (Einträge "id:stufe" oder null); leere Plätze entfallen,
      ganz ohne Waffe feuert die Startwaffe. wcool = eingebaute Waffenkühler je Platz (letzter Eintrag: Co-Pilot). */

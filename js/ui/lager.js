@@ -22,20 +22,20 @@
   };
   /* Lager: ein Raster aus Waffen und Upgrades. Läuft das Kombinieren, tragen die Kacheln unten den Hinweis. */
   R.html = function () {
-    const s = SP.save, sel = UI.ws.sel(), selSlot = UI.ws.selSlot(), comb = UI.ws.comb(), keys = R.keys();
+    const s = SP.save, sel = UI.ws.sel(), selSlot = UI.ws.selSlot(), comb = UI.ws.comb(), keys = R.keys().filter(function (k) { return SP.freeCount(k) > 0; });   // was im aktuellen Schiff steckt, ist am Schiff zu sehen
     return (comb ? '' : H.rawWarn()) + '<div class="inv" data-drop="inv">' +
       keys.map(function (k) {
-        const p = SP.parseKey(k), d = SP.MODULES[p.id], n = s.inv[k], free = SP.freeCount(k), only = comb && comb.k === k && n < 2, hint = comb ? only ? 'liegt auf' : R.hint(comb.k, k) : '';
-        return '<button class="tile' + (sel === 'w|' + k && selSlot < 0 ? ' sel' : '') + (free < n ? ' eq' : '') + (comb ? ' shop' + (only ? ' none mh' : hint ? ' mh' : '') : '') + '" style="--tint:' + esc(d.color) + ';--l:' + p.lvl + '" data-act="selW" data-arg="' + esc(k) + '" data-drag="w|' + esc(k) + '" data-drop="w|' + esc(k) + '" title="' + esc(d.name) + '">' +
+        const p = SP.parseKey(k), d = SP.MODULES[p.id], n = SP.freeCount(k), fremd = SP.spareCount(k) < n ? SP.otherShips(k).join(', ') : '', only = comb && comb.k === k && s.inv[k] < 2, hint = comb ? only ? 'liegt auf' : R.hint(comb.k, k) : '';
+        return '<button class="tile' + (sel === 'w|' + k && selSlot < 0 ? ' sel' : '') + (fremd ? ' eq' : '') + (comb ? ' shop' + (only ? ' none mh' : hint ? ' mh' : '') : '') + '" style="--tint:' + esc(d.color) + ';--l:' + p.lvl + '" data-act="selW" data-arg="' + esc(k) + '" data-drag="w|' + esc(k) + '" data-drop="w|' + esc(k) + '" title="' + esc(d.name) + (fremd ? ' – auch eingebaut in ' + esc(fremd) : '') + '">' +
           '<canvas class="wicon" data-k="' + esc(k) + '" width="96" height="96"></canvas><span class="t-lv' + (p.lvl > 1 ? '' : ' eins') + '">' + p.lvl + '</span>' + (n > 1 ? '<span class="t-n">×' + n + '</span>' : '') +
-          '<span class="t-up">' + D.upBadge(p) + '</span>' + (free < n ? '<span class="t-eq" title="ausgerüstet">●</span>' : '') + R.neu(k) + H.traitTag(k) + tname(d.name) + (comb ? '<span class="t-price b-hint">' + hint + '</span>' : '') + '</button>';
+          '<span class="t-up">' + D.upBadge(p) + '</span>' + (fremd ? '<span class="t-eq">●</span>' : '') + R.neu(k) + H.traitTag(k) + tname(d.name) + (comb ? '<span class="t-price b-hint">' + hint + '</span>' : '') + '</button>';
       }).join('') +
       Object.keys(SP.WUP).map(function (u) {
         const d = SP.WUP[u], n = s.ups[u];
         return '<button class="tile up' + (sel === 'u|' + u ? ' sel' : '') + (n ? '' : ' none weg') + '" style="--tint:' + esc(d.color) + '" data-act="selU" data-arg="' + esc(u) + '"' + (n ? ' data-drag="u|' + esc(u) + '"' : '') + ' title="' + esc(d.name) + '">' +
           '<canvas class="uicon" data-u="' + esc(u) + '" width="96" height="96"></canvas><span class="t-n">×' + n + '</span><span class="t-name">' + d.short + '</span></button>';
       }).join('') + '</div>' +
-      (keys.length < 4 ? '<p class="dim small hint">Waffe antippen und ausprobieren.</p>' : '');
+      (!keys.length ? '<p class="dim small hint">Lager leer – alles ist eingebaut.</p>' : keys.length < 4 ? '<p class="dim small hint">Waffe antippen und ausprobieren.</p>' : '');
   };
   /* Händler: Basiswaffen kaufen */
   R.shop = function () {
