@@ -12,6 +12,16 @@
     const d = SP.SHIPS[shipId];
     return attr === 'cd' && !d.skill ? 0 : Math.min(SP.ATTR_MAX, d.attrMax || SP.ATTR_MAX);
   };
+  /* Um so viel heißer wird der einzelne Schuss durch s Stufen Feuerrate */
+  SP.rateHeat = function (s) { return 1 + SP.WUP.rate.heat * s + SP.WUP.rate.heat3 * s * s * s; };
+  /* Attributstufen, mit denen das Schiff id beim Kauf startet (SP.KAUF_ATTR): { attribut: Stufe }. Bestes Schiff = meiste Stufen. */
+  SP.startStufen = function (id) {
+    const S = SP.save.ships, lvl = function (x, a) { return Math.floor(Math.min(ATTR_CAP, S[x].attrs[a]) / SP.ATTR_PTS); }, out = {};
+    const sum = function (x) { return SP.ATTRS.reduce(function (n, a) { return n + lvl(x, a.id); }, 0); };
+    const best = Object.keys(S).sort(function (a, b) { return sum(b) - sum(a); })[0];
+    SP.ATTRS.forEach(function (a) { out[a.id] = Math.min(SP.attrMax(id, a.id), Math.ceil(SP.KAUF_ATTR * lvl(best, a.id))); });
+    return out;
+  };
   /* Attributpunkte eines Schiffs; extra = zusätzliche Punkte (nur Testgelände, höchstens bis attrMax). Punkte alter
      Spielstände über attrMax wirken weiter, höchstens ATTR_MAX Stufen. */
   SP.attrPoints = function (shipId, attr, extra) {
@@ -92,13 +102,14 @@
     if (st) { w.dmg *= st.dmg; w.rate *= st.rate; w.burn *= st.dmg; }
     /* Hitze pro Sekunde = Hitze je Geschoss × Schüsse pro Sekunde × Geschosse pro Schuss */
     w.heatShot = H[form] * (m.heat || 1) * (!d.from ? 1 : d.from.length === 2 ? H.fusion : H.dreifach);
+    let heiss = 1;    // so viel heizt die Waffenstufe mehr (Streulauf, Superwaffen)
     let salven = 1;   // Faktor des Streulaufs auf die Folge der Salven
     if (w.tg.streu && p.lvl > 1) {   // Streulauf: je Stufe zwei Schüsse mehr, dafür langsamere Salven (SP.STREU)
       const Z = SP.STREU, n0 = w.count, n = n0 + Z.perLvl * (p.lvl - 1), q = n0 / n;
       let slow = w.charge ? 1 : q / Math.max(Math.pow(q, 1 - Z.slow), 1 / boost);   // zweiter Wert: der einzelne Schuss bleibt mindestens so stark wie auf Stufe 1
       if (form !== 'beam' && !w.charge) slow = Math.min(1, Math.max(slow, Z.minRate / w.rate));
       if (w.rail && !w.charge) slow = Math.min(1, boost * q);   // Railgun ist schon selten genug: nur so viel langsamer, dass der einzelne Schuss nicht schwächer wird
-      salven = slow; w.rate *= slow; w.dmg *= q / slow; w.count = n;
+      salven = slow; heiss *= slow * n / n0; w.rate *= slow; w.dmg *= q / slow; w.count = n;
       if (form !== 'front') w.arc = Math.min(Z.arcMax, Math.max(w.arc, (m.arc || Z.arc) * Math.sqrt((n - 1) / 2)));
       if (form === 'beam') w.width = Math.max(Math.min(1, w.width), w.width * Math.sqrt(n0 / n));   // breite Strahlen teilen sich auf, dünne bleiben wie sie sind
     }
@@ -120,6 +131,7 @@
           if (form === 'front') w.reach *= Math.max(mal, Q.size); else if (form === 'flame') w.range *= Q.size; else w.explode = Math.max(Math.round(w.explode * Q.blast), Q.blastMin);
         }
         w.rate /= Q.time; w.dmg *= Q.time; w.heatShot *= Q.time * Q.heat;   // längere Ladung, gleicher Dauerschaden, mehr Hitze
+        heiss *= Q.heat;
         w.after = Q.after; w.afterDmg = Q.afterDmg;
         if (Q.burn) w.burn = Math.max(w.burn, w.dmg * (form === 'beam' ? w.rate : 1) * Q.burn);
       } else if (form === 'front') w.reach *= mal;
@@ -133,6 +145,9 @@
     if (w.rail) w.burst = 0;
     w.shown = Math.min(w.count, w.charge && !(w.homing && w.explode > 0) ? Math.max(SP.SALVE.draw, 1 + (m.count || 0)) : SP.SALVE.draw);   // so viele Geschosse fliegen wirklich (Bündel)
     if (form === 'front') w.shown = Math.min(w.count, w.fern && w.charge ? SP.SALVE.draw : SP.STOSS.wellen);
+    const darf = 1 + SP.HEAT_STUFE * (p.lvl - 1);
+    if (heiss > darf) w.heatShot *= darf / heiss;
+    w.heatShot *= SP.rateHeat(p.soll);
     if (w.charge) w.heatShot = Math.min(w.heatShot, SP.HEAT_LADUNG / (w.count * w.salvo));   // eine Ladung allein überhitzt nie, sonst bräche sie mitten im Schuss ab
     w.heat = w.heatShot * w.rate * w.count * w.salvo;
     w.dps = w.dmg * w.rate * w.count * w.salvo * (1 + w.crit);

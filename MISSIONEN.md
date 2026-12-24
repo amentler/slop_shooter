@@ -185,7 +185,7 @@ Zwischenstation: `js/ui/station.js`; Prüfungen: `js/tests/etappen.js`; Bilder i
 | Boss-Leben / Credits | 25 000 / 60 000 | 38 000 / 99 000 | 60 000 / 164 000 | 100 000 / 270 000 |
 | Credits je Zwischengegner | 20 000 | 33 000 | 54 500 | 90 000 |
 | Prämie `reward` / Erstbonus `first` | 80 000 / 100 000 | 132 000 / 165 000 | 218 000 / 273 000 | 360 000 / 450 000 |
-| `creditMul` (Startwert) | 140 | 200 | 360 | 575 |
+| `creditMul` (Startwert; im Spiel 62 / 84 / 140 / 215, `BALANCE.md` 17.7) | 140 | 200 | 360 | 575 |
 | Gegner samt Drohnen der Träger, ohne Gelände | 142 | 177 | 155 | 158 |
 | Waffen-Drops, Stufe | 4–6 | 5–7 | 7–9 | 8–9 |
 | Ausrüstungs-Drops, Stufe | 2 × 6–7 | 2 × 7–8 | 2 × 8 | 2–3 × 8 |
@@ -502,7 +502,7 @@ Hinweise zum Zuschnitt:
    Schiff mit Tempo 126 von jeder Spalte einen Schatten; **M9** kein Überholer feuert unterhalb des Spielers; **M10** ein stehendes Schiff
    überlebt ein Schott (nur einmal Schaden, nicht festgeklemmt).
 
-Danach: Balancing `m=camp` über zehn Missionen (ECO-5), Sound und VFX nach 3.7, QM. Sind alle zehn da, steigt der Aegis-Preis auf 1 200 000.
+Danach: Balancing `m=camp` über zehn Missionen (ECO-5), Sound und VFX nach 3.7, QM. Sind alle zehn da, steigt der Aegis-Preis (gebaut: 750 000).
 
 ---
 

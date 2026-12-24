@@ -41,7 +41,7 @@
     if (!has(SP.SHIPS, id)) return no('none');
     if (has(SP.save.ships, id)) return no('max');
     const r = {};
-    return buy(SP.SHIPS[id].price, function () { SP.newShip(id); r.left = SP.setShip(id); }, r);
+    return buy(SP.SHIPS[id].price, function () { const a = SP.startStufen(id); SP.newShip(id); Object.keys(a).forEach(function (k) { SP.save.ships[id].attrs[k] = a[k] * SP.ATTR_PTS; }); r.left = SP.setShip(id); }, r);
   };
   /* Kauft eine ganze Stufe (ATTR_PTS Punkte) eines Attributs für das aktuelle Schiff. */
   A.buyAttr = function (attr) {

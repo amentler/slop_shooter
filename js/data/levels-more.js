@@ -53,7 +53,7 @@
          jeder Schuss im Zickzack läuft – Geröll und letztes Plattenpaar – Narziss, der selbst mit Platten und Ebenbild kämpft. */
       id: 'spiegelmeer', name: 'Spiegelmeer', boss: 'narziss', tint: '#7fe3ff',
       desc: 'Ein gefrorenes Meer aus Spiegelschollen: Jeder Schuss prallt einmal ab, auch der eigene. Narziss liebt nur sein Ebenbild.',
-      hpMul: 5, dmgMul: 10, bossDmg: 0.42, creditMul: 110, reward: 80000, first: 100000, druck: { every: 2.7, boss: 4.1, art: ['flanke', 'jagd', 'zange', 'peilung'] },
+      hpMul: 5, dmgMul: 10, bossDmg: 0.42, creditMul: 62, reward: 80000, first: 100000, druck: { every: 2.7, boss: 4.1, art: ['flanke', 'jagd', 'zange', 'peilung'] },
       stages: [
         {
           name: 'Treibeis', welt: 0, druck: { every: 4, boss: 5, art: ['flanke', 'jagd', 'peilung'] }, guard: { type: 'schuetze', name: 'Eiswart', arm: 'photonenlanze:6', hp: 2600, cr: 10000, way: 'acht', call: 'spiegler', every: 7 },
@@ -100,7 +100,7 @@
          Waffen – die Dämmerung zwingt zur Wahl der Seite – Janus, der beides zugleich ist. */
       id: 'zwielicht', name: 'Zwielicht', boss: 'janus', tint: '#ff8f5a',
       desc: 'Ein Planet, der seiner Sonne immer dieselbe Seite zeigt: Sonnenstürme, dann Nacht, dann Dämmerung. Janus hat zwei Gesichter.',
-      hpMul: 7, dmgMul: 12.4, bossDmg: 0.6, creditMul: 155, reward: 132000, first: 165000, druck: { every: 2.7, boss: 3.7, art: ['peilung', 'flanke', 'jagd', 'zange'] },
+      hpMul: 7, dmgMul: 12.4, bossDmg: 0.55, creditMul: 84, reward: 132000, first: 165000, druck: { every: 2.7, boss: 3.7, art: ['peilung', 'flanke', 'jagd', 'zange'] },
       stages: [
         {
           name: 'Tagseite', welt: 0, guard: { type: 'panzer', name: 'Sonnenknecht', arm: 'napalm:7', hp: 4200, cr: 16500, way: 'kreuz', call: 'glutling', every: 5 },
