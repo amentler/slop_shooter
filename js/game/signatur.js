@@ -125,7 +125,7 @@
   sys.signaturBeute = function (u) {
     const S = G.S, d = SP.MODULES[u.w.id];
     S.pickups.forEach(function (q) { if (q !== u && q.type === 'weapon' && q.t === 0) q.warten = true; });
-    u.sig = true; S.banner = { txt: 'ERBEUTET: ' + d.name.replace(/\u00AD/g, '').toUpperCase(), life: 3.4, px: 20 }; S.overT = Math.max(S.overT, 3.4);
+    u.sig = true; S.banner = { txt: 'CAPTURED: ' + d.name.replace(/\u00AD/g, '').toUpperCase(), life: 3.4, px: 20 }; S.overT = Math.max(S.overT, 3.4);
     [60, 110, 170].forEach(function (r, i) { FX.ring(u.x, u.y, r, d.color, 0.6 + i * 0.3); }); SP.audio.play('skillReady');
   };
 })();

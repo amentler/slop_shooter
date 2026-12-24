@@ -19,17 +19,17 @@
 
   SP.ECHO_LEVEL = {
     id: 'echo', probe: true, name: 'Echo', boss: 'matriarchin', tint: '#ffb08a',
-    desc: 'Im Leib eines Wesens, das sich jede Bewegung merkt. Wo du schon warst, fliegt dein Licht noch einmal: Sei diesmal woanders.',
-    lohn: 'Später: deine Hauptwaffe ein zweites Mal',
+    desc: 'Inside a creature that remembers your every move. Wherever you have been, your light flies again: be somewhere else this time.',
+    lohn: 'Coming later: a second copy of your main weapon',
     hpMul: 13, dmgMul: 21, bossDmg: 0.44, creditMul: 130, reward: 240000, first: 300000, waves: [], terrain: [{ kind: 'brut', t: 0 }],
     echo: [
-      { name: 'Zwei Knoten', dauer: 20, auf: [17.6, 20], halt: 1.5, knoten: [[86, 0.42], [314, 0.42]],
+      { name: 'Two Nodes', dauer: 20, auf: [17.6, 20], halt: 1.5, knoten: [[86, 0.42], [314, 0.42]],
         samen: [[[5.5, 'vorhang', 0.3], [8.5, 'r', 0.3], [11.5, 'vorhang', 0.7], [14, 'l', 0.35], [16.4, 'r', 0.25]], [[3.5, 'l', 0.3], [7, 'l', 0.2], [10, 'r', 0.4], [13, 'vorhang', 0.45], [15.2, 'r', 0.2], [17.8, 'l', 0.15]]],
         basis: [[1, 'drone', 6, 0.3, 's'], [4, 'querlaeufer', 3, 0.7, 'lr'], [7, 'jaeger', 4, 0.4, 'z'], [10, 'spalter', 2, 0.6, 's'], [13, 'drone', 7, 0.25, 'z'], [15, 'schuetze', 1, 0, 0.5]],
         neu: [[[]], [[[2.5, 'querlaeufer', 5, 0.6, 'lr'], [6, 'spalter', 4, 0.5, 's'], [11, 'jaeger', 5, 0.35, 's'], [14.5, 'querlaeufer', 4, 0.5, 'lr']],
           [[2.5, 'spalter', 4, 0.5, 'z'], [6, 'kamikaze', 6, 0.45, 's'], [11, 'schuetze', 3, 0.5, 's'], [14.5, 'jaeger', 5, 0.3, 'z']],
           [[2.5, 'jaeger', 6, 0.35, 'z'], [6, 'querlaeufer', 6, 0.5, 'lr'], [11, 'spalter', 4, 0.4, 's'], [14.5, 'kamikaze', 6, 0.35, 'z']]]] },
-      { name: 'Drei Knoten', dauer: 24, auf: [21.6, 24], halt: 1.5, knoten: [[72, 0.36], [200, 0.58], [328, 0.36]],
+      { name: 'Three Nodes', dauer: 24, auf: [21.6, 24], halt: 1.5, knoten: [[72, 0.36], [200, 0.58], [328, 0.36]],
         samen: [[[4, 'vorhang', 0.6], [6.5, 'l', 0.3], [9, 'vorhang', 0.25], [11, 'r', 0.3], [14, 'vorhang', 0.7], [16.5, 'l', 0.2], [19, 'r', 0.25], [21.4, 'l', 0.15]], [[3, 'r', 0.25], [7.8, 'r', 0.4], [12.5, 'l', 0.35], [15.2, 'r', 0.2], [18, 'vorhang', 0.4], [20.4, 'l', 0.3]],
           [[2, 'l', 0.2], [5.4, 'r', 0.2], [7.2, 'l', 0.4], [10.2, 'l', 0.2], [11.8, 'vorhang', 0.5], [13.4, 'r', 0.35], [16, 'r', 0.3], [17.4, 'l', 0.3], [19.8, 'vorhang', 0.6], [22, 'r', 0.15]]],
         basis: [[1, 'drone', 8, 0.25, 'z'], [3.5, 'spalter', 3, 0.6, 's'], [6.5, 'querlaeufer', 5, 0.6, 'lr'], [9.5, 'jaeger', 5, 0.4, 's'], [12.5, 'schuetze', 2, 0.6, 's'], [15.5, 'querlaeufer', 5, 0.5, 'lr'], [18.5, 'jaeger', 4, 0.3, 'z']],
@@ -39,7 +39,7 @@
           [[[2, 'spalter', 6, 0.35, 's'], [5, 'brutschiff', 4, 0.5, 's'], [8.5, 'drone', 14, 0.14, 'z'], [11.5, 'panzer', 3, 0.5, 's'], [13.5, 'querlaeufer', 10, 0.3, 'lr'], [17, 'spalter', 6, 0.3, 'z'], [19, 'jaeger', 6, 0.25, 's']],
             [[2, 'jaeger', 8, 0.3, 'z'], [5, 'brutschiff', 4, 0.5, 's'], [8.5, 'kamikaze', 10, 0.25, 's'], [11.5, 'panzer', 3, 0.5, 'z'], [13.5, 'spalter', 7, 0.3, 's'], [17, 'querlaeufer', 10, 0.25, 'lr'], [19, 'schuetze', 5, 0.3, 'z']],
             [[2, 'querlaeufer', 10, 0.3, 'lr'], [5, 'schuetze', 6, 0.35, 's'], [8.5, 'brutschiff', 4, 0.5, 's'], [11.5, 'drone', 16, 0.12, 's'], [13.5, 'panzer', 3, 0.5, 's'], [17, 'jaeger', 8, 0.25, 'z'], [19, 'kamikaze', 8, 0.25, 's']]]] },
-      { name: 'Matriarchin', dauer: 25, auf: [11, 23], halt: 6, boss: true, knoten: [[92, 0.49], [200, 0.64], [308, 0.49]], samen: [[[8, 'l', 0.35]], [[9.5, 'r', 0.35], [14, 'l', 0.3], [18.5, 'r', 0.3]], [[13, 'r', 0.3], [17, 'l', 0.3]]],
+      { name: 'Matriarch', dauer: 25, auf: [11, 23], halt: 6, boss: true, knoten: [[92, 0.49], [200, 0.64], [308, 0.49]], samen: [[[8, 'l', 0.35]], [[9.5, 'r', 0.35], [14, 'l', 0.3], [18.5, 'r', 0.3]], [[13, 'r', 0.3], [17, 'l', 0.3]]],
         basis: [[2, 'drone', 6, 0.3, 's'], [13, 'drone', 4, 0.8, 'lr']],
         neu: [[[]], [[[5, 'querlaeufer', 3, 0.7, 'lr'], [15, 'querlaeufer', 4, 1.2, 'lr']], [[5, 'spalter', 3, 0.5, 's'], [15, 'jaeger', 3, 1, 's']]],
           [[[5, 'spalter', 3, 0.5, 's']], [[5, 'querlaeufer', 5, 0.5, 'lr']], [[5, 'kamikaze', 5, 0.4, 's']]]] }

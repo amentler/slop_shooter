@@ -10,7 +10,7 @@
 (function () {
   'use strict';
   const SP = window.SP, P = SP.pruefstand, B = SP.bericht, lager = SP.ablage('-szenarien'), MAX = 60, FLUEGE = 12, ZEICHEN = 300000, F = SP.flugblatt;
-  const Z = SP.szenario = { MAX: MAX, FLUEGE: FLUEGE, ZEICHEN: ZEICHEN, KEY: lager.key, NOTIZ: 1500, URTEILE: { leicht: 'zu leicht', richtig: 'genau richtig', schwer: 'zu schwer' } };
+  const Z = SP.szenario = { MAX: MAX, FLUEGE: FLUEGE, ZEICHEN: ZEICHEN, KEY: lager.key, NOTIZ: 1500, URTEILE: { leicht: 'too easy', richtig: 'just right', schwer: 'too hard' } };
   let jetzt = null;   // { s: Szenario, e: Etappe ab 0, teil, boss: ohne Wellen gleich zum Boss, neu: noch kein Eintrag angelegt }
 
   Z.von = function (id) { return SP.SZENARIEN.concat(SP.EINSAETZE, SP.PROBEN).filter(function (s) { return s.id === id; })[0] || null; };

@@ -29,7 +29,7 @@
   const MU = SP.music && SP.music.ok ? SP.music : null, LAGE = SP.lage ? SP.lage.make() : null;
   const rnd = MU ? SP.instr.rnd(20) : function () { return 0.5; };   // eigener Zufall: Math.random ist mit ?seed= der Zufall der Simulation
   const NO = {}, noop = function () {};
-  A.LEVELS = ['aus', 'leise', 'mittel', 'laut'];
+  A.LEVELS = ['off', 'low', 'medium', 'high'];
 
   let E = null;                 // laufende Klangkette (siehe build)
   let dead = !AC, unlocked = false, muted = false, paused = false, hidden = !!document.hidden, testMode = false, forceReady = false;

@@ -20,22 +20,22 @@
     },
     /* Karten der Zwischenstation (4): g = Aufschlag auf die Gefahr nur dieser Etappe, cr = Faktor auf die Einnahme.
        Beute-Schwerpunkte und sichtbare Nachteile kommen mit END-5 als weitere Felder dieser Zeilen. */
-    karten: [{ id: 'kurs', name: 'Kurs halten', g: 0, cr: 1 }, { id: 'umweg', name: 'Umweg', g: 0.35, cr: 1.3 }],
+    karten: [{ id: 'kurs', name: 'Stay on Course', g: 0, cr: 1 }, { id: 'umweg', name: 'Detour', g: 0.35, cr: 1.3 }],
 
     /* ---------- Rhythmus (2.2): Plätze im Sektor ----------
        dichte = Faktor auf das Budget · anteil = Anteil an den Einnahmen · abschluss: 'welle' | 'gruppe' | 'boss' · bau = Zeile in bau ·
        gelaende = Anteil der Etappen dieses Platzes mit Gelände (sofern das Thema welches hat) · ohne = dort nie diese Geländearten */
     plaetze: [
-      { rolle: 'Auftakt', dichte: 0.8, anteil: 0.8, abschluss: 'welle', bau: 'voll', gelaende: 0.3 },
-      { rolle: 'Mechanik', dichte: 1, anteil: 0.8, abschluss: 'welle', bau: 'voll', gelaende: 1 },
-      { rolle: 'Duell', dichte: 1, anteil: 1.1, abschluss: 'gruppe', bau: 'voll', gelaende: 0.3, ohne: ['gang', 'plattform'] },
-      { rolle: 'Ansturm', dichte: 1.1, anteil: 0.8, abschluss: 'welle', bau: 'voll', gelaende: 0.8 },
+      { rolle: 'Opener', dichte: 0.8, anteil: 0.8, abschluss: 'welle', bau: 'voll', gelaende: 0.3 },
+      { rolle: 'Mechanic', dichte: 1, anteil: 0.8, abschluss: 'welle', bau: 'voll', gelaende: 1 },
+      { rolle: 'Duel', dichte: 1, anteil: 1.1, abschluss: 'gruppe', bau: 'voll', gelaende: 0.3, ohne: ['gang', 'plattform'] },
+      { rolle: 'Onslaught', dichte: 1.1, anteil: 0.8, abschluss: 'welle', bau: 'voll', gelaende: 0.8 },
       { rolle: 'Boss', dichte: 1, anteil: 1.5, abschluss: 'boss', bau: 'boss', gelaende: 0 }
     ],
     /* Abschluss einer Etappe. gruppe: Ersatzgruppe, bis es Zwischengegner gibt (END-6 ersetzt die Zeile durch zwischengegner);
        ein Typ, der bei dieser Gefahr noch nicht auftreten darf, wird durch statt ersetzt (mal-fache Anzahl). */
     abschluss: {
-      gruppe: { name: 'Ersatzgruppe', waves: [[54, 'panzer', 2, 1.5, 'v'], [55, 'bollwerk', 2, 1, 'v'], [56, 'jaeger', 6, 0.4, 's']], statt: 'jaeger', mal: 2 }
+      gruppe: { name: 'Substitute group', waves: [[54, 'panzer', 2, 1.5, 'v'], [55, 'bollwerk', 2, 1, 'v'], [56, 'jaeger', 6, 0.4, 's']], statt: 'jaeger', mal: 2 }
     },
     zwischengegner: [],   // END-6: { id, ab: G, … }
     boss: { vor: 2 },     // ein Boss kommt frühestens, wenn G ≥ seine Mission − vor

@@ -20,7 +20,7 @@
   };
   /* Treffer am Schiff: schild und huelle sind schon verloren */
   sys.berichtTreffer = function (src, schild, huelle) {
-    const S = G.S, b = S.ber, q = src && (src.wer || (src.def && src.def.name) || (src.src && src.src.def && src.src.def.name)) || S.wer || 'Umgebung', m = Math.floor(S.t / 60);
+    const S = G.S, b = S.ber, q = src && (src.wer || (src.def && src.def.name) || (src.src && src.src.def && src.src.def.name)) || S.wer || 'Environment', m = Math.floor(S.t / 60);
     const w = b.wer[q] || (b.wer[q] = [0, 0]);
     w[0]++; w[1] += schild + huelle; b.durch = q; b.treffer++; b.schild += schild; b.huelle += huelle;
     while (b.minuten.length <= m) b.minuten.push(0);

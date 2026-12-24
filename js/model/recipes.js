@@ -107,7 +107,7 @@
      Geprüft wird nur die Regel, nicht der Bestand – ob die Exemplare im Lager liegen, prüft die Handlung. */
   SP.combine = function (a, b) {
     const pa = SP.parseKey(a), pb = SP.parseKey(b);
-    const no = function (why) { return { ok: false, why: why, text: 'Kombination nicht möglich' }; };
+    const no = function (why) { return { ok: false, why: why, text: 'Combination not possible' }; };
     if (!pa || !pb) return no('none');
     const hi = Math.max(pa.lvl, pb.lvl), lo = Math.min(pa.lvl, pb.lvl), out = function (kind, id, lvl, known) {
       const r = { ok: true, kind: kind, id: id, lvl: lvl, key: SP.key(id, lvl), known: known };

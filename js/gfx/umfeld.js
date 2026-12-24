@@ -81,7 +81,7 @@
   };
 
   /* ---------- Nacht ---------- */
-  D.nacht = function (c, b) { if (b.t < 4) word(c, 'KÜHLUNG +' + Math.round((b.kuehl - 1) * 100) + ' %', W / 2, V.H * 0.41, '#9fe0ff', Math.min(1, b.t, 4 - b.t)); };
+  D.nacht = function (c, b) { if (b.t < 4) word(c, 'COOLING +' + Math.round((b.kuehl - 1) * 100) + '%', W / 2, V.H * 0.41, '#9fe0ff', Math.min(1, b.t, 4 - b.t)); };
   /* Ferne Gegner: nur ihre Lichter. Liefert true, wenn der Körper nicht gezeichnet werden soll. e.licht (0..1) blendet um, nur Anzeige. */
   gfx.nachtlicht = function (c, e, t) {
     const S = SP.game.S, p = S.p;
@@ -114,7 +114,7 @@
       c.strokeStyle = '#ffffff'; c.globalAlpha = 0.45 + 0.35 * Math.sin(t * 9); c.lineWidth = 2; c.setLineDash([12, 10]); c.beginPath(); c.moveTo(b.ziel.x, 0); c.lineTo(b.ziel.x, H); c.stroke(); c.setLineDash([]);
       const s = b.ziel.x < b.x ? -1 : 1; for (let y = H * 0.3; y < H; y += H * 0.22) { c.beginPath(); c.moveTo(b.ziel.x - s * 16, y - 7); c.lineTo(b.ziel.x - s * 8, y); c.lineTo(b.ziel.x - s * 16, y + 7); c.stroke(); }
     }
-    if (b.t < 5) { const q = Math.min(1, b.t, 5 - b.t); word(c, 'KÜHLUNG −' + Math.round((1 - b.heiss) * 100) + ' %', b.x / 2, H * 0.44, '#ffb070', q); word(c, 'KÜHLUNG +' + Math.round((b.kuehl - 1) * 100) + ' %', (b.x + W) / 2, H * 0.44, '#9fd8ff', q); }
+    if (b.t < 5) { const q = Math.min(1, b.t, 5 - b.t); word(c, 'COOLING −' + Math.round((1 - b.heiss) * 100) + '%', b.x / 2, H * 0.44, '#ffb070', q); word(c, 'COOLING +' + Math.round((b.kuehl - 1) * 100) + '%', (b.x + W) / 2, H * 0.44, '#9fd8ff', q); }
     c.globalAlpha = 1;
   };
 

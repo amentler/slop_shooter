@@ -28,8 +28,8 @@
      Sie entsteht nur aus genau diesem Satz, behält ihre eigenen Werte und erbt nichts. */
   Object.keys(M).forEach(function (id) {
     const d = M[id], c = d.color;
-    if (!Array.isArray(c) || !c[0]) throw new Error('Waffe ohne Farbe: ' + id);
-    (d.from || []).forEach(function (b) { if (!SP.has(M, b)) throw new Error('Fusion aus unbekannter Waffe: ' + id + ' (' + b + ')'); });
+    if (!Array.isArray(c) || !c[0]) throw new Error('Weapon without color: ' + id);
+    (d.from || []).forEach(function (b) { if (!SP.has(M, b)) throw new Error('Fusion of unknown weapon: ' + id + ' (' + b + ')'); });
     d.color = c[0]; d.c2 = c[1] || '#ffffff'; d.c3 = c[2] || '#ff3d2e';
   });
 
@@ -44,7 +44,7 @@
        wave   – Geschosse pendeln seitlich um die Flugbahn; Strahlen schwenken hin und her
        homing – Geschosse lenken auf das nächste Ziel; Strahlen und Flammen richten sich selbst aus                  */
   const BASES = SP.BASE_ORDER, T = SP.TRAITS.base;
-  BASES.forEach(function (b) { if (!SP.has(M, b) || (M[b].from && !M[b].grund)) throw new Error('Unbekannte Basiswaffe in BASE_ORDER: ' + b); });
+  BASES.forEach(function (b) { if (!SP.has(M, b) || (M[b].from && !M[b].grund)) throw new Error('Unknown base weapon in BASE_ORDER: ' + b); });
   const OLD = BASES.filter(function (b) { return !SP.has(T, b); }), NEW = BASES.filter(function (b) { return SP.has(T, b); });
   /* Kennung der Fusion aus genau diesen Basiswaffen (undefined = keine) */
   const BIT = {}, SETS = {};   // Zutaten als Bitmaske: unabhängig von der Reihenfolge und schnell
@@ -167,7 +167,7 @@
       Object.assign(m, q.setzt || {});
     });
     enter(set, { name: zu.slice(1).reverse().map(function (b) { return F[b].pre; }).join('') + main.name, from: set.slice(), gen: true, color: zu.length > 1 ? tint(F[farbe].color, zu.filter(function (b) { return b !== farbe; })) : main.color,
-      c2: '#ffffff', c3: has('flamme') ? M.flamme.c3 : M.stoss.c3, desc: 'Stoßwelle: ' + zu.map(function (b) { return F[b].tip; }).join('; ') + '.', m: m });
+      c2: '#ffffff', c3: has('flamme') ? M.flamme.c3 : M.stoss.c3, desc: 'Shockwave: ' + zu.map(function (b) { return F[b].tip; }).join('; ') + '.', m: m });
   };
   /* Gummigeschoss auf der Waffe aus den übrigen Zutaten: Sie behält ihr Profil und prallt ab (Strahlen knicken, Fronten kehren um). */
   const federnd = function (set) {
@@ -256,8 +256,8 @@
     const d = M[id], f = d.m.form || 'bullet';
     if (f === 'bullet' || f === 'orb' || f === 'front') { d.color = SP.shotColor(d.color, (d.from || []).indexOf('flamme') >= 0); d.c2 = SP.shotColor(d.c2); d.c3 = SP.shotColor(d.c3); }
   });
-  Object.keys(SP.TRAITS.names).forEach(function (id) { if (!SP.has(M, id)) throw new Error('Eigenname ohne Waffe: ' + id); });
-  Object.keys(SP.EIGENHEIT).forEach(function (id) { if (!SP.has(M, id)) throw new Error('Unbekannte Waffe in EIGENHEIT: ' + id); Object.assign(M[id].m, SP.EIGENHEIT[id]); });
+  Object.keys(SP.TRAITS.names).forEach(function (id) { if (!SP.has(M, id)) throw new Error('Name without weapon: ' + id); });
+  Object.keys(SP.EIGENHEIT).forEach(function (id) { if (!SP.has(M, id)) throw new Error('Unknown weapon in EIGENHEIT: ' + id); Object.assign(M[id].m, SP.EIGENHEIT[id]); });
 
   /* ---------- Fusionswege ----------
      Einmal beim Laden berechnet: ROUTES[Fusion] = Liste von Zutaten-Paaren [Waffe, Waffe]; PAIRS['a|b'] = Fusion, die aus
@@ -311,7 +311,7 @@
   const wege = function (id) {
     const sum = function (r) { return SP.baseCost(r[0]) + SP.baseCost(r[1]); };
     ROUTES[id] = routesOf(id).map(function (r, i) { return { r: r, i: i }; }).sort(function (a, b) { return sum(a.r) - sum(b.r) || a.i - b.i; }).map(function (x) { return x.r; });
-    if (M[id].from && !ROUTES[id].length) throw new Error('Fusion ohne Weg: ' + id);
+    if (M[id].from && !ROUTES[id].length) throw new Error('Fusion without a route: ' + id);
   };
   Object.keys(M).forEach(wege);
   /* Herstellungswege einer Fusion: Liste von Zutaten-Paaren [Waffe, Waffe] (eine Kopie – der Aufrufer darf sie ändern). */

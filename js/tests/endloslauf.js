@@ -23,13 +23,13 @@
 
       /* Hauptmenü und Wahl der Art */
       frei(2); UI.show('menu');
-      const m0 = $('menu-endlos').disabled && $('menu-endlos').textContent.indexOf('nach Mission 3') > 0 && $('menu-endlos').previousElementSibling.dataset.arg === 'kampagne';
+      const m0 = $('menu-endlos').disabled && $('menu-endlos').textContent.indexOf('after mission 3') > 0 && $('menu-endlos').previousElementSibling.dataset.arg === 'kampagne';
       frei(3); UI.show('menu');
-      ok('EF Hauptmenü: „Endlos" steht unter „Kampagne", vor Mission 3 gesperrt, danach offen', m0 && !$('menu-endlos').disabled && $('menu-endlos').textContent === 'Endlos');
+      ok('EF Hauptmenü: „Endlos" steht unter „Kampagne", vor Mission 3 gesperrt, danach offen', m0 && !$('menu-endlos').disabled && $('menu-endlos').textContent === 'Endless');
       tu('endlosMenu');
-      const w1 = UI.view() === 'endlos' && body.textContent.indexOf('Mit meinem Schiff') >= 0 && !!body.querySelector('[data-art="neu"] [data-act="endlosNeu"][data-arg="neu"]') && !!knopf('endlosNeu') && !knopf('endlosFort') && body.querySelectorAll('.el-art').length === 2;
+      const w1 = UI.view() === 'endlos' && body.textContent.indexOf('With my ship') >= 0 && !!body.querySelector('[data-art="neu"] [data-act="endlosNeu"][data-arg="neu"]') && !!knopf('endlosNeu') && !knopf('endlosFort') && body.querySelectorAll('.el-art').length === 2;
       SP.save.run.at[LV[1].id] = { st: 1, pz: 1, fails: 0, hier: 0 }; SP.save.run.live = LV[1].id; UI.render();
-      const w2 = body.textContent.indexOf('Erst den Einsatz in Mission 2 beenden') >= 0 && !body.querySelector('[data-art="schiff"] [data-act="endlosNeu"]') && !!body.querySelector('[data-art="neu"] [data-act="endlosNeu"]') && act.endlosStart(ART).why === 'einsatz';
+      const w2 = body.textContent.indexOf('Finish the flight in mission 2 first') >= 0 && !body.querySelector('[data-art="schiff"] [data-act="endlosNeu"]') && !!body.querySelector('[data-art="neu"] [data-act="endlosNeu"]') && act.endlosStart(ART).why === 'einsatz';
       ok('EF Wahl der Art: „Mit meinem Schiff" mit „Los", „Von null" als zweite Karte (js/tests/endlosneu.js); ein offener Kampagnen-Einsatz sperrt nur die erste', w1 && w2);
 
       /* Kampagnenflug: kennt den Modus nicht */
@@ -44,7 +44,7 @@
       ok('EF Neuer Lauf: Etappe 1 fliegt sofort aus dem Plan; Stufe statt Mission, Wellen aus dem Startwert des Plans, Kopfzeile mit Etappe, Gefahr und Kapselzeichen',
         !!l && l.nr === 1 && SP.endlosAktiv() === ART && !!S && !!S.endlos && S.endlos.id === l.id && S.endlos.nr === 1 && S.idx === P.endlos.stufe && S.stages === 1 && S.L.id === P.id &&
         JSON.stringify(S.queue) === q0 && S.endlos.dropZeile === P.endlos.dropZeile && S.endlos.tempo === P.endlos.tempo && $('scr-game').classList.contains('on') &&
-        $('stage').classList.contains('endlos') && $('hud-endlos').textContent === 'Etappe 1 · Gefahr 2,5' && !!$('hud-kapsel') && !$('hud-kapsel').classList.contains('leer'));
+        $('stage').classList.contains('endlos') && $('hud-endlos').textContent === 'Stage 1 · Danger 2.5' && !!$('hud-kapsel') && !$('hud-kapsel').classList.contains('leer'));
 
       /* Sichern im Flug, Etappe geschafft */
       const c0 = SP.save.credits, n0 = lager();
@@ -55,8 +55,8 @@
       ok('EF Etappe geschafft: Münzen genau einmal, dazu Abschluss und Prämie; die nächste Etappe steht an; ein Waffen-Drop kommt sicher an',
         b1 && l.nr === 2 && l.paid === 0 && SP.save.credits === c0 + 800 + praemie1 && l.sum.et === 1 && l.sum.cr === 800 + praemie1 && l.sum.gef === P.endlos.g && l.weg.length === 1 && l.weg[0].th === P.id && lager() === n0 + 1);
       ok('EF Zwischenstation: zeigt das Gesicherte, die Vorschau der nächsten Etappe als eine Karte, Werkstatt, Los, Unterbrechen und Beenden',
-        UI.view() === 'endlos' && body.textContent.indexOf('Etappe 1 geschafft') >= 0 && body.querySelectorAll('.el-karte').length === 1 && body.querySelector('.el-karte').textContent.indexOf('Etappe 2') >= 0 &&
-        body.textContent.indexOf('Rettungskapsel bereit') >= 0 && !!knopf('endlosLos') && !!knopf('endlosStop') && !!knopf('endlosEnde') && !!body.querySelector('[data-act="nav"][data-arg="werkstatt"]') && !G.dev().S);
+        UI.view() === 'endlos' && body.textContent.indexOf('Stage 1 cleared') >= 0 && body.querySelectorAll('.el-karte').length === 1 && body.querySelector('.el-karte').textContent.indexOf('Stage 2') >= 0 &&
+        body.textContent.indexOf('Escape pod ready') >= 0 && !!knopf('endlosLos') && !!knopf('endlosStop') && !!knopf('endlosEnde') && !!body.querySelector('[data-act="nav"][data-arg="werkstatt"]') && !G.dev().S);
 
       /* Werkstatt im Lauf: Händler offen, zurück zur Station */
       const basis = Object.keys(SP.MODULES).filter(function (id) { return !SP.MODULES[id].from && !SP.MODULES[id].unlock; })[0];
@@ -64,18 +64,18 @@
       const zur = document.querySelector('#scr-panel [data-act="back"]').textContent, c1 = SP.save.credits, kauf = act.buyWeapon(basis), go = UI.goButton();
       tu('back');
       ok('EF Werkstatt im Lauf: der Lauf bleibt betreten, der Händler ist offen, der Startknopf fliegt die Etappe, „‹ Station" führt zurück',
-        zur === '‹ Station' && SP.shopOpen() && kauf.ok && SP.save.credits === c1 - SP.MODULES[basis].price && go.indexOf('endlosLos') > 0 && go.indexOf('Etappe 2') > 0 && UI.view() === 'endlos' && SP.endlosAktiv() === ART);
+        zur === '‹ Station' && SP.shopOpen() && kauf.ok && SP.save.credits === c1 - SP.MODULES[basis].price && go.indexOf('endlosLos') > 0 && go.indexOf('Stage 2') > 0 && UI.view() === 'endlos' && SP.endlosAktiv() === ART);
 
       /* Pause, Unterbrechen, Neuladen, Fortsetzen */
       tu('endlosLos'); S = D(); const P2 = planVon(L()); S.credits = 300; G.setPaused(true);
       const p1 = O.className === 'on' && !!O.querySelector('[data-act="resume"]') && !!O.querySelector('[data-act="endlosStop"]') && !!O.querySelector('[data-act="endlosEnde"]') && !O.querySelector('[data-act="retry"]') && !O.querySelector('[data-act="quit"]');
       const c2 = SP.save.credits;
       tu('endlosStop', '', O.querySelector('[data-act="endlosStop"]'));
-      const u1 = !G.dev().S && O.className === '' && SP.endlosAktiv() === null && L().nr === 2 && L().paid === 300 && SP.save.credits === c2 + 300 && UI.view() === 'menu' && $('menu-endlos').textContent === 'EndlosLauf fortsetzen · Etappe 2';
+      const u1 = !G.dev().S && O.className === '' && SP.endlosAktiv() === null && L().nr === 2 && L().paid === 300 && SP.save.credits === c2 + 300 && UI.view() === 'menu' && $('menu-endlos').textContent === 'EndlessContinue run · stage 2';
       ok('EF Pause im Lauf: Weiter, Unterbrechen, Lauf beenden – kein Neustart; Unterbrechen sichert die Münzen und lässt den Lauf ruhen', p1 && u1);
       const text = SP.exportSave(); SP.importSave(text); UI.show('menu');   // wie Schließen und Öffnen der Seite
-      const r1 = SP.endlosAktiv() === null && L().nr === 2 && L().paid === 300 && $('menu-endlos').textContent === 'EndlosLauf fortsetzen · Etappe 2';
-      tu('endlosMenu'); const r2 = !!knopf('endlosFort') && knopf('endlosFort').textContent === 'Fortsetzen: Etappe 2';
+      const r1 = SP.endlosAktiv() === null && L().nr === 2 && L().paid === 300 && $('menu-endlos').textContent === 'EndlessContinue run · stage 2';
+      tu('endlosMenu'); const r2 = !!knopf('endlosFort') && knopf('endlosFort').textContent === 'Continue: stage 2';
       tu('endlosFort'); const P2b = planVon(L());
       const r3 = SP.endlosAktiv() === ART && !!knopf('endlosLos') && JSON.stringify(P2b.waves) === JSON.stringify(P2.waves) && P2b.endlos.seed === P2.endlos.seed;
       tu('endlosLos'); const c3 = SP.save.credits; ende('win', 200);
@@ -84,18 +84,18 @@
 
       /* Rettungskapsel und Ende des Laufs */
       tu('endlosLos'); ende('lose', 40);
-      const t1 = L().nr === 3 && L().kapsel === 0 && SP.endlosAktiv() === ART && body.textContent.indexOf('Rettungskapsel verbraucht') >= 0 && body.textContent.indexOf('Schiff zerstört') >= 0 && !!knopf('endlosLos');
+      const t1 = L().nr === 3 && L().kapsel === 0 && SP.endlosAktiv() === ART && body.textContent.indexOf('Escape pod used') >= 0 && body.textContent.indexOf('Ship destroyed') >= 0 && !!knopf('endlosLos');
       tu('endlosLos'); const t2 = $('hud-kapsel').classList.contains('leer'); ende('lose', 10);
       const best = SP.endlosBest(ART);
       ok('EF Rettungskapsel: die erste Zerstörung führt in die Station, die zweite beendet den Lauf mit Auswertung und Bestwert',
-        t1 && t2 && L() === null && SP.endlosAktiv() === null && UI.view() === 'endlos' && body.textContent.indexOf('Lauf beendet') >= 0 && body.textContent.indexOf('Etappe 2 geschafft') >= 0 &&
-        body.textContent.indexOf('Neuer Bestwert') >= 0 && best.et === 2 && best.n === 1 && knopf('endlosNeu').textContent.indexOf('Noch ein Lauf') === 0);
+        t1 && t2 && L() === null && SP.endlosAktiv() === null && UI.view() === 'endlos' && body.textContent.indexOf('Run ended') >= 0 && body.textContent.indexOf('Stage 2 cleared') >= 0 &&
+        body.textContent.indexOf('New best') >= 0 && best.et === 2 && best.n === 1 && knopf('endlosNeu').textContent.indexOf('Another run') === 0);
 
       /* Lauf beenden mit Rückfrage */
       tu('endlosNeu', '', knopf('endlosNeu')); G.stop(); UI.show('endlos');
       const e1 = knopf('endlosEnde'); tu('endlosEnde', '', e1);
-      const f1 = !!L() && e1.textContent.indexOf('Nochmal tippen') > 0; e1.dataset.sure = 1; tu('endlosEnde', '', e1);
-      ok('EF Lauf beenden: erst nach Rückfrage, dann die Auswertung', f1 && L() === null && body.textContent.indexOf('Lauf beendet') >= 0 && SP.endlosBest(ART).n === 2);
+      const f1 = !!L() && e1.textContent.indexOf('Tap again') > 0; e1.dataset.sure = 1; tu('endlosEnde', '', e1);
+      ok('EF Lauf beenden: erst nach Rückfrage, dann die Auswertung', f1 && L() === null && body.textContent.indexOf('Run ended') >= 0 && SP.endlosBest(ART).n === 2);
 
       /* Grenzen im Flug (3.5) */
       tu('endlosNeu', '', knopf('endlosNeu')); S = D();

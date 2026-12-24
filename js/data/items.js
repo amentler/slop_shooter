@@ -22,34 +22,34 @@
   const SP = window.SP;
 
   SP.ITEMS = {
-    schub:    { art: 'boost',   name: 'Schubdüse',           wert: 'speed',  attr: 'speed',  x: 50,   xl: 0,   y: 0.5, yl: 0.5, price: [2500, 5000], color: '#4dd8ff', unit: 'Tempo', zeigt: 'schub',
-      desc: 'Mehr Grundtempo; jeder Punkt Geschwindigkeit wirkt stärker.' },
-    manoever: { art: 'boost',   name: 'Manöverdüse',         wert: 'agile',  attr: 'agile',  x: 0.5, xl: 0,   y: 0.5, yl: 0.5, price: [5000, 5000], color: '#7df9ff', unit: 'Wendigkeit', zeigt: 'manoever',
-      desc: 'Das Schiff beschleunigt und bremst schneller.' },
-    kapgen:   { art: 'shield',  name: 'Kapazitätsgenerator', wert: 'shield', attr: 'shield', x: 43,   xl: 0,   y: 0.2, yl: 0.1, price: [3000, 6000], color: '#6ea8ff', unit: 'Schild', zeigt: 'schild',
-      desc: 'Größerer Schild; jeder Punkt Schild wirkt stärker.' },
-    schnell:  { art: 'shield',  name: 'Schnelllader',        wert: 'regen',  attr: 'shield', x: 8.5,  xl: 0,   y: 0.5, yl: 0.5, price: [6000, 6000], color: '#8fb8ff', unit: 'Aufladung/s', zeigt: 'schnell', fx: { sDelay: -0.9 },
-      desc: 'Der Schild lädt schneller und setzt nach Treffern 0,9 s früher wieder ein.' },
-    energie:  { art: 'gen',     name: 'Energiegenerator',    wert: 'energy', attr: 'energy', x: 10,   xl: 0,   y: 0.5, yl: 0.5, price: [2500, 5000], color: '#b98cff', unit: 'Energie/s', zeigt: 'blitz', fx: { cap: 50 },
-      desc: 'Erzeugt mehr Energie und vergrößert den Speicher um 50.' },
-    panzer:   { art: 'armor',   name: 'Panzerplatte',        wert: 'hull',   attr: 'hull',   x: 45,   xl: 0,   y: 0.2, yl: 0.1, price: [3000, 6000], color: '#5dff9a', unit: 'Hülle', zeigt: 'platte',
-      desc: 'Mehr Hüllenpunkte; jeder Punkt Hülle wirkt stärker.' },
-    kuehler:  { art: 'cooler',  name: 'Kühler',              wert: 'cool',   attr: 'cool',   x: 10.8, xl: 0,   y: 0.5, yl: 0.5, price: [3000, 6000], color: '#7fe9ff', unit: 'Kühlung/s', zeigt: 'flocke',
-      desc: 'Mehr Wärmeabfuhr für alle Waffen.' },
-    repair:   { art: 'repair',  name: 'Reparaturmodul',      wert: 'repair',                 x: 2,    xl: 0.5,   y: 0,   yl: 0,   price: [4000, 4000], color: '#5dff9a', unit: 'Hülle/s', zeigt: 'plus',
-      desc: 'Repariert die Hülle im Flug. Braucht Energie.' },
-    traktor:  { art: 'tractor', name: 'Traktorstrahl',       wert: 'reach',                  x: 220,  xl: 110, y: 0,   yl: 0,   price: [2000, 2000], color: '#c77dff', unit: 'Einsammelweite', zeigt: 'magnet',
-      desc: 'Zieht Fundstücke und Münzen aus größerer Entfernung an. Ohne ihn musst du Münzen anfliegen.' },
-    copilot:  { art: 'copilot', name: 'Co-Pilot-Sitz',       wert: 'coDmg',                  x: 0,    xl: 0,   y: 0,   yl: 0.1, price: [15000, 15000], color: '#ff9f43', unit: 'Schaden der Co-Waffe', zeigt: 'helm',
-      desc: 'Öffnet die Kanzel: ein eigener Waffenplatz, der selbst auf den nächsten Gegner zielt.' },
-    wkuehler: { art: 'wcool',   name: 'Waffenkühler',        wert: 'heat',                   x: SP.WCOOL.cut, xl: SP.WCOOL.cutPer, y: 0, yl: 0, price: [SP.WCOOL.price, SP.WCOOL.price], color: '#7fe9ff', unit: 'Hitze der Waffe', zeigt: 'tropfen',
-      desc: 'Sitzt an einem Waffenplatz und senkt die Hitze der Waffe darin. Braucht Energie, solange sie feuert.' }
+    schub:    { art: 'boost',   name: 'Thruster',           wert: 'speed',  attr: 'speed',  x: 50,   xl: 0,   y: 0.5, yl: 0.5, price: [2500, 5000], color: '#4dd8ff', unit: 'Speed', zeigt: 'schub',
+      desc: 'More base speed; every Speed point counts for more.' },
+    manoever: { art: 'boost',   name: 'Maneuvering Jet',         wert: 'agile',  attr: 'agile',  x: 0.5, xl: 0,   y: 0.5, yl: 0.5, price: [5000, 5000], color: '#7df9ff', unit: 'Agility', zeigt: 'manoever',
+      desc: 'The ship accelerates and brakes faster.' },
+    kapgen:   { art: 'shield',  name: 'Capacity Generator', wert: 'shield', attr: 'shield', x: 43,   xl: 0,   y: 0.2, yl: 0.1, price: [3000, 6000], color: '#6ea8ff', unit: 'Shield', zeigt: 'schild',
+      desc: 'Bigger shield; every Shield point counts for more.' },
+    schnell:  { art: 'shield',  name: 'Fast Charger',        wert: 'regen',  attr: 'shield', x: 8.5,  xl: 0,   y: 0.5, yl: 0.5, price: [6000, 6000], color: '#8fb8ff', unit: 'Recharge/s', zeigt: 'schnell', fx: { sDelay: -0.9 },
+      desc: 'The shield charges faster and kicks in 0.9 s sooner after a hit.' },
+    energie:  { art: 'gen',     name: 'Energy Generator',    wert: 'energy', attr: 'energy', x: 10,   xl: 0,   y: 0.5, yl: 0.5, price: [2500, 5000], color: '#b98cff', unit: 'Energy/s', zeigt: 'blitz', fx: { cap: 50 },
+      desc: 'Produces more energy and adds 50 to the storage.' },
+    panzer:   { art: 'armor',   name: 'Armor Plate',        wert: 'hull',   attr: 'hull',   x: 45,   xl: 0,   y: 0.2, yl: 0.1, price: [3000, 6000], color: '#5dff9a', unit: 'Hull', zeigt: 'platte',
+      desc: 'More hull points; every Hull point counts for more.' },
+    kuehler:  { art: 'cooler',  name: 'Cooler',              wert: 'cool',   attr: 'cool',   x: 10.8, xl: 0,   y: 0.5, yl: 0.5, price: [3000, 6000], color: '#7fe9ff', unit: 'Cooling/s', zeigt: 'flocke',
+      desc: 'More heat removal for all weapons.' },
+    repair:   { art: 'repair',  name: 'Repair Module',      wert: 'repair',                 x: 2,    xl: 0.5,   y: 0,   yl: 0,   price: [4000, 4000], color: '#5dff9a', unit: 'Hull/s', zeigt: 'plus',
+      desc: 'Repairs the hull in flight. Needs energy.' },
+    traktor:  { art: 'tractor', name: 'Tractor Beam',       wert: 'reach',                  x: 220,  xl: 110, y: 0,   yl: 0,   price: [2000, 2000], color: '#c77dff', unit: 'Pickup range', zeigt: 'magnet',
+      desc: 'Pulls in finds and coins from farther away. Without it you have to fly to the coins.' },
+    copilot:  { art: 'copilot', name: 'Co-Pilot Seat',       wert: 'coDmg',                  x: 0,    xl: 0,   y: 0,   yl: 0.1, price: [15000, 15000], color: '#ff9f43', unit: 'Co-weapon damage', zeigt: 'helm',
+      desc: 'Opens the cockpit: a weapon slot of its own that aims at the nearest enemy by itself.' },
+    wkuehler: { art: 'wcool',   name: 'Weapon Cooler',        wert: 'heat',                   x: SP.WCOOL.cut, xl: SP.WCOOL.cutPer, y: 0, yl: 0, price: [SP.WCOOL.price, SP.WCOOL.price], color: '#7fe9ff', unit: 'Weapon heat', zeigt: 'tropfen',
+      desc: 'Sits on a weapon slot and lowers the heat of the weapon in it. Needs energy while it fires.' }
   };
   /* Kurzer Name jeder Art für die Fassung am Schiff und langer für das Blatt. */
   SP.GEAR_KINDS = {
-    boost: { kurz: 'Antrieb', name: 'Antriebsfassung' }, shield: { kurz: 'Schild', name: 'Schildfassung' }, gen: { kurz: 'Energie', name: 'Energiefassung' },
-    armor: { kurz: 'Panzer', name: 'Panzerfassung' }, cooler: { kurz: 'Kühlung', name: 'Kühlfassung' }, repair: { kurz: 'Reparatur', name: 'Reparaturfassung' },
-    tractor: { kurz: 'Traktor', name: 'Traktorfassung' }, copilot: { kurz: 'Kanzel', name: 'Kanzel' }, wcool: { kurz: 'Kühler', name: 'Kühlplatz der Waffe' }
+    boost: { kurz: 'Drive', name: 'Drive mount' }, shield: { kurz: 'Shield', name: 'Shield mount' }, gen: { kurz: 'Energy', name: 'Energy mount' },
+    armor: { kurz: 'Armor', name: 'Armor mount' }, cooler: { kurz: 'Cooling', name: 'Cooling mount' }, repair: { kurz: 'Repair', name: 'Repair mount' },
+    tractor: { kurz: 'Tractor', name: 'Tractor mount' }, copilot: { kurz: 'Cockpit', name: 'Cockpit' }, wcool: { kurz: 'Cooler', name: 'Weapon cooler mount' }
   };
   /* Gerätefund (SP.gearFind): order = Reihenfolge der Arten (der Co-Pilot-Sitz fehlt: er bleibt ein Kauf), min = so viel vom Lohn
      der Mission (reward) muss der Flug eingesammelt haben, cap = Höchststufe vor der ersten geschafften Mission (+1 je Mission). */

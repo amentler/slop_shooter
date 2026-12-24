@@ -6,11 +6,11 @@
   const SP = window.SP, UI = SP.ui, H = UI.h, A = UI.actions, G = SP.game, P = SP.pruefstand, $ = H.$, btn = H.btn, num = H.num;
   let an = false, probe = false;   // an: gerade im Schleichflug · probe: Rückweg in der Werkstatt zeigen
   const knopf = document.createElement('button');
-  knopf.className = 'btn pri sf-zurueck'; knopf.id = 'sf-zurueck'; knopf.dataset.act = 'sfStart'; knopf.textContent = 'Schleichflug ▸'; knopf.hidden = true;
+  knopf.className = 'btn pri sf-zurueck'; knopf.id = 'sf-zurueck'; knopf.dataset.act = 'sfStart'; knopf.textContent = 'Stealth Flight ▸'; knopf.hidden = true;
   document.querySelector('#scr-panel header').after(knopf);
 
   const sz = UI.views.szenarien, nach = sz.after;   // erste der Proben (js/ui/einsatz.js)
-  UI.views.szenarien = function () { return sz().replace('<!--schleichflug-->', '<div class="sz-s"><button class="sz-z" data-act="sfStart"><span><b>Schleichflug</b><small>mit deinem Schiff aus der Werkstatt</small></span><i class="los">Starten ▸</i></button></div>'); };
+  UI.views.szenarien = function () { return sz().replace('<!--schleichflug-->', '<div class="sz-s"><button class="sz-z" data-act="sfStart"><span><b>Stealth Flight</b><small>with your ship from the workshop</small></span><i class="los">Start ▸</i></button></div>'); };
   UI.views.szenarien.after = nach;
 
   A.sfStart = function () {
@@ -28,14 +28,14 @@
   A.sfTeilen = function () { const D = blatt(); if (D) UI.flugblatt.teilen(SP.flugblatt.text(D)); };
   UI.onPause = function (v) {
     pause(v); const q = v && an && $('overlay').querySelector('[data-act="quit"]'); if (!q) return;
-    q.textContent = 'Zu den Proben'; q.insertAdjacentHTML('beforebegin', btn('sfWerkstatt', '', 'Werkstatt'));
+    q.textContent = 'Back to the trials'; q.insertAdjacentHTML('beforebegin', btn('sfWerkstatt', '', 'Workshop'));
   };
   UI.onMissionEnd = function (r) {
     if (!an) { ende(r); return; }
     const S = G.S, o = $('overlay'); if (!r.win) G.schleichFehl(G.schleichFehl() + 1);
     o.className = 'on';
-    o.innerHTML = '<div class="box ' + (r.win ? 'win' : 'lose') + ' sf-e"><h2>' + (r.win ? 'Hindurch' : 'Schiff zerstört') + '</h2><p class="bericht">' + SP.SCHLEICH.name + ' · Probe<br>Zeit: ' + num(S.t) + ' s<br>Unterwegs gefunden: ' + H.cr(r.earned, true) + '</p>' +
-      (blatt() ? UI.flugblatt.knoepfe('sfKopie', 'sfTeilen') : '') + '<p class="dim">Geld und Funde zählen hier nicht. Was du in der Werkstatt umbaust, bleibt.</p>' + btn('retry', '', 'Noch einmal', r.win ? '' : 'pri') + btn('sfWerkstatt', '', 'Werkstatt') + btn('quit', '', 'Zur Liste', r.win ? 'pri' : '') + '</div>';
+    o.innerHTML = '<div class="box ' + (r.win ? 'win' : 'lose') + ' sf-e"><h2>' + (r.win ? 'Made it through' : 'Ship destroyed') + '</h2><p class="bericht">' + SP.SCHLEICH.name + ' · Trial<br>Time: ' + num(S.t) + ' s<br>Found on the way: ' + H.cr(r.earned, true) + '</p>' +
+      (blatt() ? UI.flugblatt.knoepfe('sfKopie', 'sfTeilen') : '') + '<p class="dim">Credits and finds don\'t count here. Changes you make in the workshop stay.</p>' + btn('retry', '', 'Once more', r.win ? '' : 'pri') + btn('sfWerkstatt', '', 'Workshop') + btn('quit', '', 'To the list', r.win ? 'pri' : '') + '</div>';
   };
   UI.show = function (v) {
     const war = an; an = false; if (v !== 'werkstatt') probe = false;

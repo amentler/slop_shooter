@@ -104,7 +104,7 @@
       b.tick -= dt;
       if (b.tick > 0 || b.n >= st.most) return;
       b.tick = st.takt; b.n++;
-      S.wer = 'Sonnensturm'; if (!sys.imSchatten(b, p.x)) sys.hurt(st.dmg * S.L.dmgMul);
+      S.wer = 'Solar storm'; if (!sys.imSchatten(b, p.x)) sys.hurt(st.dmg * S.L.dmgMul);
       for (const e of S.enemies) if (!e.dead && !e.boss && !e.guard && e.y > 0 && !(sys.imSchatten(b, e.x) && e.y > st.y)) sys.dot(e, st.foe * S.L.hpMul);
     }
   };
@@ -156,7 +156,7 @@
       const S = G.S, p = S.p; b.t += dt; b.y += b.vy * dt;
       if (b.t > gl.life) { b.dead = true; return; }
       const dx = p.x - b.x, dy = p.y - b.y;
-      if (b.t > gl.warn && b.t < gl.life - 0.25 && dx * dx + dy * dy < (b.r + 3) * (b.r + 3)) { S.wer = 'Glut'; sys.hurt(gl.dmg * S.L.dmgMul); }
+      if (b.t > gl.warn && b.t < gl.life - 0.25 && dx * dx + dy * dy < (b.r + 3) * (b.r + 3)) { S.wer = 'Embers'; sys.hurt(gl.dmg * S.L.dmgMul); }
     }
   };
   /* Rest eines abgeschossenen Gegners (def.rest) */

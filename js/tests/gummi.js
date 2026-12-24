@@ -90,7 +90,7 @@
     });
     ok('P alle ' + alle.length + ' Fusionen mit Gummigeschoss haben Namen, Beschreibung, Herstellungsweg und prallen ab' + (faul.length ? ': ' + faul.slice(0, 5).join(', ') : ''), alle.length > 100 && !faul.length);
     const e = SP.EIGEN.liste.prall;
-    ok('P Eigenschaft Abprallen steht auf Blatt, Kachel und in „Nächste Stufe“', !!e && SP.traitsOf('gummi').v.prall === 2 && alle.every(function (id) { return SP.traitsOf(id).v.prall >= 2; }) && !SP.traitsOf('blase').v.prall && SP.levelGain('gummi:3').some(function (x) { return x[0] === 'Abpraller' && x[1] === '+1'; }) && SP.traitDiff(['blase:1'], 'blase_gummi:1').some(function (d) { return d.id === 'prall'; }));
+    ok('P Eigenschaft Abprallen steht auf Blatt, Kachel und in „Nächste Stufe“', !!e && SP.traitsOf('gummi').v.prall === 2 && alle.every(function (id) { return SP.traitsOf(id).v.prall >= 2; }) && !SP.traitsOf('blase').v.prall && SP.levelGain('gummi:3').some(function (x) { return x[0] === 'Bounces' && x[1] === '+1'; }) && SP.traitDiff(['blase:1'], 'blase_gummi:1').some(function (d) { return d.id === 'prall'; }));
     /* Kennungen: hinten angehängt, die alten in alter Folge */
     const alt = Object.keys(M).filter(function (id) { return id !== 'gummi' && (M[id].from || []).indexOf('gummi') < 0; });
     ok('P alte Kennungen und ihre Reihenfolge sind unverändert (' + alt.length + ', ' + pruefsumme(alt.join('|')) + ')', alt.length === ALT.n && ALT.summe === pruefsumme(alt.join('|')) && B[B.length - 1] === 'gummi' && Object.keys(M).indexOf('gummi') === Object.keys(M).indexOf('stoss') + 1);

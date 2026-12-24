@@ -24,15 +24,15 @@
     ok('E Beide Marken stehen bei 360 px in einer Zeile neben dem Schießstand', Math.abs(kl.top - r.top) < 1 && kl.right < r.left && r.right <= k.left && k.right <= 360); box.remove();
     /* Tipp: Verbrauch */
     tap('.dock-stats'); const zeilen = document.querySelectorAll('#ws-detail .strom.teile .wb-r'), teile = bilanz().teile, f = [].map.call(zeilen, function (e) { return +e.dataset.f; });
-    ok('E Tipp auf die Anzeige: Balken je Komponente, der größte zuerst, und der Hinweis auf den Maximalbetrieb', zeilen.length === Object.keys(teile).filter(function (x) { return teile[x] > 0; }).length && f.every(function (x, i) { return !i || x <= f[i - 1]; }) && /alles zugleich voll/.test(q('#ws-detail').textContent) && /normalen Flug/.test(q('#ws-detail').textContent));
+    ok('E Tipp auf die Anzeige: Balken je Komponente, der größte zuerst, und der Hinweis auf den Maximalbetrieb', zeilen.length === Object.keys(teile).filter(function (x) { return teile[x] > 0; }).length && f.every(function (x, i) { return !i || x <= f[i - 1]; }) && /everything at full load/.test(q('#ws-detail').textContent) && /normal flight/.test(q('#ws-detail').textContent));
     s = setz.apply(null, ['schildwall'].concat(BW)); const c1 = !!marke(), slot = 1, vor = JSON.stringify(s);
     SP.gearAdd('energie', 1, 1); SP.act.fitItem('energie:1', slot); UI.render();
     ok('E Prüffall Bollwerk bei voller Feuerrate: Generator 4 warnt, mit zweitem Generator Stufe 1 ohne Marke', c1 && vor !== '' && !marke() && bilanz().leerNach === Infinity);
     /* Vorwarnung: den zweiten Generator herausnehmen verschlechtert, einsetzen nicht */
-    const v0 = JSON.stringify([s.ships, s.slots]), d1 = /Dann leer in \d+ s/.test(H.folgeZeile({ kind: 'gen', slot: slot, k: null })), d2 = H.folgeZeile({ kind: 'gen', slot: slot, k: 'energie:2' }) === '';
+    const v0 = JSON.stringify([s.ships, s.slots]), d1 = /Then empty in \d+ s/.test(H.folgeZeile({ kind: 'gen', slot: slot, k: null })), d2 = H.folgeZeile({ kind: 'gen', slot: slot, k: 'energie:2' }) === '';
     ok('E Vorwarnung nur, wenn sich die Stufe verschlechtert; der Spielstand bleibt unberührt', d1 && d2 && JSON.stringify([s.ships, s.slots]) === v0);
     s = setz('vanguard', {}, 0, { hull: 0, shield: 0, speed: 0, regen: 0, agile: 0, cool: 0, cd: 0, energy: 0 }, ['blase:1']);
-    const st = bilanz().leerNach === Infinity && !marke(); tap('.dock-stats'); const re = /Strom reicht/.test(q('#ws-detail').textContent);
+    const st = bilanz().leerNach === Infinity && !marke(); tap('.dock-stats'); const re = /enough power/.test(q('#ws-detail').textContent);
     ok('E Startschiff ohne Marke, das Blatt sagt, dass der Strom reicht', st && re);
     /* Geräte: jede Kombination aus Angebot und leerer Fassung zeigt die Marke genau dann, wenn die Rechnung es sagt */
     s = setz('vanguard', { boost: 1 }, 0, { hull: 0, shield: 0, speed: 0, regen: 0, agile: 0, cool: 0, cd: 0, energy: 0 }, ['blase:1', 'blase:1']);   // ein Gerät fehlt noch bis zum Mangel

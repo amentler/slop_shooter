@@ -195,11 +195,11 @@
     const blatt = function () { const e = q('#ws-detail'); return e ? e.textContent.replace(/\u00ad/g, '') : ''; };
     UI.show('menu'); UI.show('werkstatt'); UI.wsTab('lager'); UI.ws.select(null); UI.ws.pick('w|laser:7:0:0::12');
     const z0 = blatt(), kn0 = !!q('.v-kn'); lauf(); UI.show('werkstatt'); UI.ws.select(null); UI.ws.pick('w|laser:7:0:0::12'); const z1 = blatt(), kn1 = q('.v-kn'), kach = q('.inv .tile .t-lv').textContent;
-    ok('VE Waffenblatt: Knoten mit Preis und wirklichem Zuwachs nur im Lauf, sonst der Hinweis, wo sie wirkt', /Veredelung \+12 wirkt im Endlosmodus/.test(z0) && !kn0 && !!kn1 && /Veredeln \+13/.test(z1) && /65.000/.test(z1) && /\+5,9 % Schaden/.test(z1) && kach === '7 +12');
+    ok('VE Waffenblatt: Knoten mit Preis und wirklichem Zuwachs nur im Lauf, sonst der Hinweis, wo sie wirkt', /Refinement \+12 only works in Endless mode/.test(z0) && !kn0 && !!kn1 && /Refine \+13/.test(z1) && /65.000/.test(z1) && /\+5\.9% damage/.test(z1) && kach === '7 +12');
     const c0 = SP.save.credits, tipp = tap('.v-kn'), neuK = SP.save.inv['laser:7:0:0::13'];
-    ok('VE ein Tipp veredelt genau ein Exemplar, das Blatt bleibt darauf', tipp && neuK === 1 && SP.save.inv['laser:7:0:0::12'] === 1 && SP.save.credits === c0 - 65000 && /Veredeln \+14/.test(blatt()));
+    ok('VE ein Tipp veredelt genau ein Exemplar, das Blatt bleibt darauf', tipp && neuK === 1 && SP.save.inv['laser:7:0:0::12'] === 1 && SP.save.credits === c0 - 65000 && /Refine \+14/.test(blatt()));
     UI.wsTab('geraete'); UI.ws.pick('f|shield|0'); const zg = blatt(), kg = q('.v-kn'); tap('.v-kn');
-    ok('VE Geräteblatt: Knoten mit dem Schiffswert davor und danach; Name mit Veredelung', !!kg && /Stufe 2\/4 \+3/.test(zg) && /Veredeln \+4/.test(zg) && /Schild \d+ → \d+/.test(zg) && SP.fitAt('vanguard', 'shield', 0) === 'kapgen:2:4');
+    ok('VE Geräteblatt: Knoten mit dem Schiffswert davor und danach; Name mit Veredelung', !!kg && /Level 2\/4 \+3/.test(zg) && /Refine \+4/.test(zg) && /Shield \d+ → \d+/.test(zg) && SP.fitAt('vanguard', 'shield', 0) === 'kapgen:2:4');
     UI.wsTab('verkauf'); const kv = q('.sellgrid [data-arg="g|panzer:2:5"]'); ok('VE Verkauf: Kachel zeigt „2 +5" und den Erlös samt Erstattung', !!kv && kv.querySelector('.t-lv').textContent === '2 +5' && SP.itemSell('panzer:2:5') === SP.itemWert('panzer:2') + 75000);
     ok('VE Name im Flug und in den Blättern: „Laser 7 +12"', SP.buildWeapon('laser:7:0:0::12').name === 'Laser 7 +12' && SP.buildWeapon('laser:1').name === 'Laser');
     A.endlosVerlassen(); UI.ws.select(null); UI.wsTab('lager'); SP.importSave(keep); UI.show('menu');

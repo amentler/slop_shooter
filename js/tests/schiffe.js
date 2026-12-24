@@ -92,10 +92,10 @@
 
     /* Hangar */
     s = wipe(); s.credits = 15000; SP.ui.show('hangar'); tap('[data-act="hgTab"][data-arg="schiffe"]');
-    const h1 = document.querySelectorAll('.hg-tile').length === 5 && !!q('.hg-tile.on[data-arg="vanguard"]') && tap('.hg-tile[data-arg="stilett"]') && s.ship === 'vanguard' && q('.hg-stage h3').textContent.indexOf('Stilett') === 0;
+    const h1 = document.querySelectorAll('.hg-tile').length === 5 && !!q('.hg-tile.on[data-arg="vanguard"]') && tap('.hg-tile[data-arg="stilett"]') && s.ship === 'vanguard' && q('.hg-stage h3').textContent.indexOf('Stiletto') === 0;
     const h2 = tap('.hg-go[data-act="buyShip"]') && !SP.has(s.ships, 'stilett') && tap('.hg-go[data-act="buyShip"]') && s.ship === 'stilett' && s.credits === 3000;
     ok('S Hangar: Antippen zeigt nur, teurer Kauf fragt einmal nach, danach ist das Schiff aktiv', h1 && h2);
-    const h3 = tap('[data-act="hgClass"][data-arg="1"]') && document.querySelectorAll('.hg-tile.shut').length === 5 && q('.hg-go').disabled && q('.hg-go').textContent.indexOf('ab Mission 4') >= 0;
+    const h3 = tap('[data-act="hgClass"][data-arg="1"]') && document.querySelectorAll('.hg-tile.shut').length === 5 && q('.hg-go').disabled && q('.hg-go').textContent.indexOf('from mission 4') >= 0;
     const seen = {}; for (let i = 0; i < all.length; i++) { seen[q('.hg-tile.on').dataset.arg] = 1; tap('.hg-nav.r'); }
     ok('S Hangar: gesperrte Schiffe nennen die Mission, Blättern erreicht jedes Schiff', h3 && Object.keys(seen).length === all.length);
     const h4 = tap('[data-act="hgTab"][data-arg="ausbau"]') && !q('.hg-pane.ausbau').hidden && !!q('.hg-pane.ausbau [data-act="upAttr"]') && !q('.hg-pane.ausbau .ships') && !q('.hg-pane.ausbau canvas.prev');
