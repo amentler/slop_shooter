@@ -59,7 +59,7 @@
     if (!dev) { if (q.get('view')) SP.ui.show(q.get('view')); return; }
     SP.saveReadonly = true;
     const s = SP.save;
-    const key = function (t) { const p = t.split(':'), q2 = SP.parseKey(p[0] + ':' + (p[1] || 1) + ':' + (p[2] || 0) + ':' + (p[3] || 0)); return q2 ? SP.key(q2.id, q2.lvl, q2.rate, q2.crit) : null; };
+    const key = function (t) { const p = t.split(':'), q2 = SP.parseKey(p[0] + ':' + (p[1] || 1) + ':' + (p[2] || 0) + ':' + (p[3] || 0) + (p[4] ? ':' + p[4] : '')); return q2 ? SP.keyOf(q2) : null; };
 
     if (q.get('selftest')) { document.title = 'SELFTEST ' + selftest() + ' · FP ' + fingerprint(); return; }
     if (q.get('audiotest') && q.get('test') === null) { audiotest(); return; }
@@ -82,14 +82,14 @@
     if (q.get('gear')) q.get('gear').split(',').forEach(function (t) { const p = SP.parseGear(t.indexOf(':') < 0 ? t + ':1' : t); if (p) SP.gearAdd(p.id, p.lvl); });
     if (q.get('mods')) {
       const keys = q.get('mods').split(',').map(key).filter(Boolean);
-      keys.forEach(function (k) { const p = SP.parseKey(k); SP.invAdd(p.id, p.lvl, 1, p.rate, p.crit); });
+      keys.forEach(function (k) { const p = SP.parseKey(k); SP.invAdd(p.id, p.lvl, 1, p.rate, p.crit, p.soll); });
       for (let i = 0; i < SP.MAX_SLOTS; i++) s.slots[i] = keys[i] || null;
       SP.game.setTestMods(keys.map(function (k) { return SP.parseKey(k).id; }));
       if (keys[0]) { SP.game.testLvl(SP.parseKey(keys[0]).lvl); SP.game.testUp('rate', SP.parseKey(keys[0]).rate); SP.game.testUp('crit', SP.parseKey(keys[0]).crit); }
     }
     if (q.get('co') && key(q.get('co'))) {
       const p = SP.parseKey(key(q.get('co')));
-      s.slots[SP.CO_SLOT] = SP.invAdd(p.id, p.lvl, 1, p.rate, p.crit);
+      s.slots[SP.CO_SLOT] = SP.invAdd(p.id, p.lvl, 1, p.rate, p.crit, p.soll);
     }
     SP.fixSlots(); SP.fitSlots();
     if (q.get('view')) SP.ui.show(q.get('view'));
@@ -407,7 +407,7 @@
       LV.map(function (l) { return SP.BOSSES[l.boss].credits; }).join() === '2700,4500,7200,12150,20250,33300,60000,99000,164000,270000' && LV.every(function (l) { return l.creditMul >= 10; }));
     const eBase = Object.keys(SP.MODULES).filter(function (id) { return !SP.MODULES[id].from; }), attrSum = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(SP.attrCost).reduce(function (a, b) { return a + b; }, 0);
     ok('E Preise: Waffen, Schiffe, Attribute', eBase.map(function (id) { return SP.MODULES[id].price; }).sort(function (a, b) { return a - b; }).join() === '500,500,500,500,500,1200,1200,1200,1500,1500,1500,2000,2000' &&
-      SP.SHIPS.vanguard.price === 0 && SP.SHIPS.phantom.price === 25000 && SP.SHIPS.corsair.price === 170000 && SP.SHIPS.aegis.price === 450000 && SP.attrCost(0) === 500 && SP.attrCost(9) === 60000 && attrSum === 143600);
+      SP.SHIPS.vanguard.price === 0 && SP.SHIPS.phantom.price === 25000 && SP.SHIPS.corsair.price === 120000 && SP.SHIPS.aegis.price === 450000 && SP.attrCost(0) === 500 && SP.attrCost(9) === 60000 && attrSum === 143600);
     const EQP = SP.EQUIP, ups = function (k, i) { return [1, 2, 3].map(function (l) { return SP.eqUpCost(k, i, l); }).join(); };
     ok('E Preise: Geräte (zweiter Platz doppelt), Aufwertung ×1,7 je Stufe gerundet, Waffenkühler', SP.EQ_KINDS.map(function (k) { return EQP[k].price.join('/'); }).join() === '2500/5000,3000/6000,2500/5000,3000/6000,3000/6000,4000,2000,15000' &&
       ups('shield', 0) === '3000,5100,8700' && ups('shield', 1) === '6000,10000,17000' && ups('copilot', 0) === '15000,26000,43000' && SP.WCOOL.price === 2000 && [1, 2, 3].map(SP.wcoolUpCost).join() === '2000,3400,5800' &&

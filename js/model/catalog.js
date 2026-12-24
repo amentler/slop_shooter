@@ -326,12 +326,15 @@
 
   /* ---------- Waffenschlüssel ---------- */
   /* Waffen werden als "id:stufe" geführt, z. B. "gewehr:2"; mit eingebauten Upgrades als
-     "id:stufe:feuerrate:krit", z. B. "gewehr:2:3:1". Gleiche Schlüssel stapeln sich im Inventar. */
-  SP.key = function (id, lvl, rate, crit) { return id + ':' + lvl + (rate || crit ? ':' + (rate || 0) + ':' + (crit || 0) : ''); };
+     "id:stufe:feuerrate:krit", z. B. "gewehr:2:3:1". Gleiche Schlüssel stapeln sich im Inventar.
+     Gedrosselt kommt die gestellte Feuerrate dazu: "gewehr:2:3:1:0" hat 3 eingebaut und schießt wie mit 0. Besitz, Wert und
+     Ausbau rechnen mit rate, nur der Schuss (SP.buildWeapon) mit soll. Ältere Fassungen des Spiels überlesen den fünften Teil. */
+  SP.key = function (id, lvl, rate, crit, soll) { return id + ':' + lvl + (rate || crit ? ':' + (rate || 0) + ':' + (crit || 0) : '') + (soll < rate ? ':' + soll : ''); };
+  SP.keyOf = function (p) { return SP.key(p.id, p.lvl, p.rate, p.crit, p.soll); };
   SP.parseKey = function (k) {
     const p = String(k).split(':'), lvl = Math.floor(+p[1]), up = function (v) { return Math.min(SP.WUP_MAX, Math.max(0, Math.floor(+v || 0))); };
     if (SP.has(SP.WEAPON_ALIAS, p[0])) p[0] = SP.WEAPON_ALIAS[p[0]];
-    return SP.has(SP.MODULES, p[0]) && lvl >= 1 && lvl <= SP.WEAPON_MAX_LVL ? { id: p[0], lvl: lvl, rate: up(p[2]), crit: up(p[3]) } : null;
+    return SP.has(SP.MODULES, p[0]) && lvl >= 1 && lvl <= SP.WEAPON_MAX_LVL ? { id: p[0], lvl: lvl, rate: up(p[2]), crit: up(p[3]), soll: p[4] === undefined || p[4] === '' ? up(p[2]) : Math.min(up(p[2]), up(p[4])) } : null;
   };
 
   /* ---------- Waffen-Drops ---------- */

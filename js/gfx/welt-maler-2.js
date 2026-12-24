@@ -4,7 +4,7 @@
 (function () {
   'use strict';
   const gfx = window.SP.gfx, M = gfx.weltMaler, H = M.h, TAU = Math.PI * 2;
-  const wolke = H.wolke, grat = H.grat, st = H.st, jePunkt = H.jePunkt, misch = H.misch, dazu = H.dazu, mal = H.mal, zufall = M.zufall, schwade = H.schwade, Q = H.Q;
+  const wolke = H.wolke, grat = H.grat, st = H.st, jePunkt = H.jePunkt, misch = H.misch, dazu = H.dazu, mal = H.mal, zufall = M.zufall, schwade = H.schwade, dunst = H.dunst, Q = H.Q;
 
   /* ---------- Welt 4: Geknackter Planet ----------
      Ein Gesteinsplanet, der Länge nach gespalten; zwischen den Hälften glimmt der Kern. Der Spalt öffnet sich über die Mission.
@@ -114,19 +114,19 @@
   M.schlund = {
     bilder: {
       himmel: { w: 256, h: 512, malen: jePunkt(function (u, v, o) {   // kühler, fast farbloser Nebel
-        schwade(u, v * 2, 0.81); const k = Q[0], h = Q[1]; misch(o, [5, 5, 9], [74, 76, 98], k * (0.2 + 0.8 * h)); mal(o, 0.5 + 0.8 * h); dazu(o, [104, 104, 126], 0.45 * Q[2] * h);
+        dunst(u, v * 2, 0.81); const k = Q[0], h = Q[1]; misch(o, [1, 1, 3], [104, 106, 146], k * (0.12 + 0.95 * h)); mal(o, 0.35 + 1.05 * h); dazu(o, [120, 118, 150], 0.5 * Q[2] * h); dazu(o, [70, 22, 6], 0.9 * k * st(0.45, 0.75, wolke(u + 0.3, v * 2 + 0.8)));
       }) },
       scheibe: { w: 512, h: 256, malen: jePunkt(function (u, v, o) {   // feine Bahnen in Umlaufrichtung, innen heiß, außen zerfasert
-        const n = wolke(u, v * 2) - 0.5, y = v + 0.05 * n, a = wolke(u, y * 9), b = grat(u * 2, y * 5 + 0.3), k = 0.35 * a + 0.65 * st(0.32, 0.75, a) * (0.55 + 0.45 * b);
-        misch(o, [48, 14, 10], [236, 112, 68], k * k * 1.3); dazu(o, [150, 110, 100], st(0.4, 0.02, v) * (0.3 + 0.7 * k)); mal(o, 0.3 + 0.8 * k + 0.3 * st(0.5, 0, v));
-        o[3] = Math.min(1, st(0, 0.05, v) * st(1, 0.45, v + 0.25 * n) * (0.45 + 0.9 * k));
+        const n = wolke(u, v * 2) - 0.5, y = v + 0.05 * n, a = wolke(u, y * 4), b = grat(u * 2, y * 2 + 0.3), k = 0.55 * a + 0.45 * st(0.25, 0.8, a) * (0.5 + 0.5 * b);
+        misch(o, [36, 12, 9], [250, 128, 86], k * k * 1.5); dazu(o, [150, 130, 124], st(0.3, 0.03, v) * (0.3 + 0.7 * k)); mal(o, 0.12 + 0.95 * k + 0.5 * st(0.55, 0, v));
+        o[3] = Math.min(1, st(0, 0.05, v) * st(1, 0.45, v + 0.25 * n) * (0.5 + 0.9 * k + 0.4 * st(0.5, 0.1, v)));
       }) },
       loch: { w: 256, h: 256, malen: jePunkt(function (u, v, o) {   // vollkommenes Schwarz, darum der hauchdünne Lichtring und weicher Schein
         const x = u * 2 - 1, y = v * 2 - 1, r = Math.sqrt(x * x + y * y), g = st(0.018, 0.004, Math.abs(r - 0.7)), s = r > 0.7 ? Math.exp(-(r - 0.7) / 0.07) : 0;
         misch(o, [0, 0, 0], [226, 122, 78], s); if (g > 0) misch(o, o.slice(), [255, 226, 212], g); o[3] = r < 0.7 ? 1 : Math.max(g, 0.8 * s) * st(1, 0.92, r);
       }) },
-      licht: { w: 256, h: 256, malen: jePunkt(function (u, v, o) {   // der Lichtring allein, heller als alles andere
-        const x = u * 2 - 1, y = v * 2 - 1; o[0] = 255; o[1] = 222; o[2] = 208; o[3] = st(0.02, 0.006, Math.abs(Math.sqrt(x * x + y * y) - 0.7));
+      licht: { w: 512, h: 512, malen: jePunkt(function (u, v, o) {   // der Lichtring allein, heller als alles andere
+        const x = u * 2 - 1, y = v * 2 - 1; o[0] = 255; o[1] = 222; o[2] = 208; o[3] = st(0.016, 0.003, Math.abs(Math.sqrt(x * x + y * y) - 0.7));
       }) },
       staub: { w: 256, h: 512, malen: jePunkt(function (u, v, o) {   // Schlieren, die ins Loch gezogen werden
         const a = wolke(u * 2, v), b = grat(u * 3 + 0.2 * a, v), k = st(0.45, 0.85, b); misch(o, [44, 34, 40], [210, 108, 72], k); o[3] = 0.85 * st(0.44, 0.78, a) * (0.3 + 0.7 * k);
@@ -134,14 +134,14 @@
     },
     szene: function (z, b) {
       const n = z.boss, k = z.weg, bu = z.w.buehne, r = 40 + 62 * k + 24 * n, x = 262 - 62 * Math.max(k, n) - z.px * 7, y = 160 + 40 * k + (bu[1] + 5 - 200) * n - z.py * 8, w = -0.36 + 0.16 * n, rx = r * 3.4, ry = rx * (0.26 + 0.06 * n), lauf = z.t * 0.035;
-      b.kachel('himmel', 760, 1520, -z.px * 4, z.t * 6, { sterne: 0.9, echo: 1.3, buehne: 0.4, hell: 0.9 - 0.45 * n });
+      b.kachel('himmel', 760, 1520, -z.px * 4, z.t * 6, { sterne: 1.8, echo: 1.3, buehne: 0.4, hell: 1.15 - 0.5 * n });
       b.ring('staub', x, y, 800, 680, w, { alpha: 0.6 + 0.3 * k, innen: 0.08, hof: 0.3, mal: 2, log: 1, tiefe: 0.7, weit: z.t * 0.035, zug: 0.7, lauf: z.t * 0.014, hell: 0.75, echo: 1.3, buehne: 0 });
-      const s = { innen: 0.34, mal: 2, lauf: lauf, tiefe: 0.999, hof: 0.04, hell: 0.85, echo: 0.6, buehne: 0 };
+      const s = { innen: 0.34, mal: 2, lauf: lauf, tiefe: 0.999, hof: 0.04, hell: 2.3 - 0.9 * n, ueber: 6.5 - 3.5 * n, echo: 0.6, buehne: 0.35 };
       b.ring('scheibe', x, y, rx, ry, w, Object.assign({ seite: -1 }, s));
-      b.ring('scheibe', x, y, r * 1.85, r * 1.78, w, { innen: 0.55, mal: 1, lauf: -lauf * 0.7, tiefe: 0.8, hof: 0.05, hell: 0.7, echo: 0.5, seite: -1, buehne: 0 });   // Bogen: das Licht der Rückseite
-      b.ring('scheibe', x, y, r * 1.45, r * 1.42, w, { alpha: 0.6, innen: 0.7, mal: 1, lauf: -lauf * 0.7, tiefe: 0.6, hof: 0.08, hell: 0.6, seite: 1, buehne: 0 });
-      b.bild('loch', x, y, r / 0.35, r / 0.35, 0, { buehne: 0, hell: 1.3 + 0.8 * z.puls });
-      b.bild('licht', x, y, r / 0.35, r / 0.35, 0, { fenster: 0.35 + 0.15 * z.puls, glanz: [1, 0.84, 0.76], buehne: 0 });
+      b.ring('scheibe', x, y, r * 1.85, r * 1.78, w, { innen: 0.55, mal: 1, lauf: -lauf * 0.7, tiefe: 0.8, hof: 0.05, hell: 2 - 0.7 * n, ueber: 5.5 - 2.7 * n, echo: 0.5, seite: -2, buehne: 0.35 });   // Bogen: das Licht der Rückseite
+      b.ring('scheibe', x, y, r * 1.45, r * 1.42, w, { alpha: 0.6, innen: 0.7, mal: 1, lauf: -lauf * 0.7, tiefe: 0.6, hof: 0.08, hell: 1.5 - 0.4 * n, ueber: 4 - 2 * n, seite: 2, buehne: 0.35 });
+      b.bild('loch', x, y, r / 0.35, r / 0.35, 0, { buehne: 0, hell: 1.8 + 0.8 * z.puls, ueber: 5 });
+      b.bild('licht', x, y, r / 0.35, r / 0.35, 0, { ueber: 6, hell: 2.4, fenster: 0.45 + 0.05 * z.puls, glanz: [1, 0.84, 0.76], buehne: 0 });
       b.ring('scheibe', x, y, rx, ry, w, Object.assign({ seite: 1 }, s));
     }
   };
