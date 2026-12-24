@@ -61,6 +61,7 @@
 
   UI.show = function (v) {
     view = v;
+    if (UI.verkauf) UI.verkauf.leeren();   // der Korb gilt nur, solange der Verkauf offen ist
     if (UI.fit) UI.fit.close();   // Ergebnisblatt der Werkstatt: das Gebaute liegt längst im Lager
     if (v === 'menu') { screen('menu'); return; }
     screen('panel');

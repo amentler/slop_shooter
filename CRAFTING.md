@@ -559,6 +559,9 @@ in den Reaktionen (Kurzschluss, Blindgänger, Zerspringen), nicht im Faktor.
 
 ## 6. Entdecken und Händler
 
+> Geändert: Die Werkbank ist ein Forschungslabor (`SPIELDEFINITION.md`, „Rezepte"). Probiert wird kostenlos mit allem, was man je besaß
+> oder kennt, ohne Vorschau, ob es geht; gebaut und bezahlt wird erst danach. Die Zeilen „Farbe" und „?-Vorschau" unten gelten nicht mehr.
+
 ### 6.1 Wie der Baum das Probieren belohnt
 
 | Hilfe | Wie |
@@ -567,7 +570,7 @@ in den Reaktionen (Kurzschluss, Blindgänger, Zerspringen), nicht im Faktor.
 | Farbe | Ergebnis = Farbe des Stoffs, Kern in der Farbe von Form/Wirkung. Die „?"-Vorschau zeigt schon die Ergebnisfarbe. |
 | „?"-Vorschau | Gültig, aber unbekannt: Umriss des Trägers in Ergebnisfarbe (`WAFFEN.md` 4.2). Man sieht *dass* und *welche Art*, nicht *was*. |
 | Eigenschaften | Jede Zutat zeigt ihre Symbole mit Punkten. Wer weiß, was hineingeht, ahnt, was herauskommt. |
-| Kein Risiko | Fusion kostet nichts, Herauslösen gibt alles zurück; Unmögliches verbraucht nichts. |
+| Kein Risiko | Probieren kostet und verbraucht nichts, Herauslösen gibt alles zurück; Unmögliches verbraucht nichts. |
 | Lohn | Erstes Herstellen: Einblendung mit den neuen Eigenschaften und Credits (`WIRTSCHAFT.md` 2.3: 500, Meisterrezept 1500). |
 
 Tipps gibt es vorerst keine: Unmögliches meldet nur „Kombination nicht möglich". Mustertafel und Spuren im Rezeptbuch entfallen.

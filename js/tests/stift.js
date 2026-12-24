@@ -1,7 +1,7 @@
 /* Selbsttest des Zeichenstifts (?selftest=1): Jede Waffe, jeder Gegner, jeder Boss, jede Todesart, jedes Schiff und jede
    Fähigkeit wird einmal über einen Prüfstift gezeichnet. Er meldet alles, was im Flug über den langsamen Rückfall liefe
    (Verläufe, clip, Schatten …, js/gfx/stift-ersatz.js), mit Datei und Zeile. Abhilfe: ARCHITEKTUR.md 2.12.
-   SP.stiftProbe(teil) liefert dasselbe in der Konsole; teil = gegner | bosse | waffen | schiffe. */
+   SP.stiftProbe(teil) liefert dasselbe in der Konsole; teil = gegner | waechter | bosse | waffen | schiffe. */
 (function () {
   'use strict';
   const SP = window.SP;
@@ -18,10 +18,23 @@
         });
       });
     },
+    waechter: function (bild, lauf) {   // jede Etappe mit Wächter: Banner, Kampf, Ende samt Ausflug des Schiffs
+      SP.LEVELS.forEach(function (l, i) {
+        SP.stagesOf(l).forEach(function (s, st) {
+          if (!s.guard) return;
+          const D = leer(i, st), S = D.S; S.weapons = []; lauf(S, 12, 6);
+          SP.game.sys.stageCheck(true);
+          const e = S.guard; if (!e) { fehl.push('Wächter ' + s.guard.name + ' erscheint nicht'); return; }
+          [1, 0.4].forEach(function (h) { e.hp = e.maxhp * h; lauf(S, 240, 12); });
+          if (!e.dead) SP.game.sys.kill(e);
+          lauf(S, 70, 7);
+        });
+      });
+    },
     bosse: function (bild, lauf) {
       SP.LEVELS.forEach(function (l, i) {
         if (!l.boss) return;
-        const D = leer(i), S = D.S; S.weapons = []; S.bossSpawned = false; S.t = 1e4;
+        const D = leer(i, SP.stagesOf(l).length - 1), S = D.S; S.weapons = []; S.bossSpawned = false; S.t = 1e4;
         for (let k = 0; k < 600 && !S.boss; k++) D.update(1 / 60);
         const e = S.boss; if (!e) { fehl.push('Boss ' + (l.boss.type || l.boss) + ' erscheint nicht'); return; }
         [1, 0.6, 0.3].forEach(function (h) { e.hp = e.maxhp * h; lauf(S, 420, 12); });
@@ -50,8 +63,8 @@
     }
   };
   const fehl = [];
-  function leer(level) {   // letzte Etappe (dort kommt der Boss), Flug ohne Wellen, unverwundbar
-    SP.game.start(level, level === 'test' ? 0 : SP.stagesOf(SP.LEVELS[level]).length - 1); const D = SP.game.dev(), S = D.S;
+  function leer(level, st) {   // Flug ohne Wellen, unverwundbar
+    SP.game.start(level, st); const D = SP.game.dev(), S = D.S;
     S.queue.length = 0; S.qi = 0; S.terQ = []; S.dropT = S.smallT = 1e9; S.bossSpawned = true; return D;
   }
   SP.stiftProbe = function (teil) {

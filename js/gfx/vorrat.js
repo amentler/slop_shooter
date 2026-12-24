@@ -13,13 +13,14 @@
     mission: function (S) {
       const typen = [], dazu = function (t) { if (t && typen.indexOf(t) < 0) typen.push(t); };
       ((S.L && S.L.waves) || []).forEach(function (w) { const d = SP.ENEMIES[w[1]]; dazu(w[1]); if (d) [d.split, d.lay, d.bay].forEach(function (q) { dazu(q && q.type); }); });
-      if (S.L) dazu(S.L.boss && S.L.boss.type || S.L.boss);
+      if (S.L) { dazu(S.L.guard && S.L.guard.type); dazu(S.L.boss && S.L.boss.type || S.L.boss); }
       const keys = []; typen.forEach(function (t) { if (typeof t === 'string') keys.push.apply(keys, teile(t)); });
       art.teile().forEach(function (k) { if (keys.indexOf(k) < 0) keys.push(k); });
       liste = keys.map(bild);
       /* Schrift: Ziffern der Treffer, dann die Namen, die groß eingeblendet werden */
       const F = 'px system-ui, sans-serif', wort = function (f, t, r) { String(t).split('').forEach(function (z, i, a) { if (a.indexOf(z) === i) liste.push(function () { gfx.leucht.buchstaben(f, z, r); }); }); };
       wort('600 11' + F, '0123456789'); wort('700 15' + F, '0123456789+-'); wort('700 18' + F, '0123456789'); [18, 22, 27].forEach(function (p) { wort('700 ' + p + F, '0123456789', 3); });
+      if (S.banner) wort('700 ' + (S.banner.px || 24) + F, S.banner.txt);
       const n = S.L && S.L.boss && SP.BOSSES[S.L.boss.type || S.L.boss]; if (n && n.name) wort('700 24' + F, (n.name + 'WARNUNG').toUpperCase());
     },
     takt: function (ms) {
