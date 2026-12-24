@@ -1,4 +1,4 @@
-/* Ansichten Kampagne, Hangar und Optionen mit ihren Aktionen. */
+/* Ansichten Hangar und Optionen mit ihren Aktionen. */
 (function () {
   'use strict';
   const SP = window.SP, UI = SP.ui, H = UI.h;
@@ -6,19 +6,6 @@
 
   /* ---------- Ansichten ---------- */
   Object.assign(UI.views, {
-    kampagne: function () {
-      const s = SP.save;
-      return SP.LEVELS.map(function (l, i) {
-        const open = i < s.unlocked, done = s.completed[l.id], boss = SP.BOSSES[l.boss];
-        return '<div class="card level' + (open ? '' : ' locked') + '" style="--tint:' + esc(l.tint) + '">' +
-          '<div class="num">' + (i + 1) + '</div><div class="grow"><h3>' + l.name + (done ? ' <span class="ok">✓</span>' : '') + '</h3>' +
-          '<p>' + l.desc + '</p><p class="dim">Endboss: ' + boss.name + ' · Prämie ' + cr(l.reward) + (done || !l.first ? '' : ' · Erstbonus ' + cr(l.first)) +
-
-          ' · Waffen-Drops bis Stufe ' + SP.dropMaxLvl(i + 1) + '</p>' + UI.stageLine(i) + '</div>' +
-          (open ? UI.startButtons(i, done ? 'Erneut' : 'Start') : '<span class="lock">Gesperrt</span>') + '</div>';
-      }).join('');
-    },
-
     hangar: function () {
       const s = SP.save, cur = s.ship, st = SP.shipStats(cur), d = SP.SHIPS[cur];
       const amp = function (a) { return SP.attrAmp(cur, a); };

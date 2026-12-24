@@ -337,7 +337,7 @@
       for (const ship of ['aegis', 'phantom', 'corsair']) {
         await step('Skill ' + ship + ' Mission 2, 120 s god=1', async function () {
           if (!SP.save.ships[ship]) SP.newShip(ship); SP.save.ship = ship; SP.save.unlocked = 3;
-          SP.ui.show('kampagne'); click('#panel-body [data-act="start"][data-arg="1"]'); await sleep(100);
+          SP.ui.show('kampagne'); click('[data-act="kaWahl"][data-arg="1"]'); click('#panel-body [data-act="start"][data-arg="1"]'); await sleep(100);
           const r = SP.game.simulate(120, 1); const e = err(); click('[data-act="pause"]'); SP.game.setPaused(true); click('[data-act="quit"]');
           return JSON.stringify({ t: Math.round(r.t), kills: r.kills, hull: r.hull, heat: r.heat, energy: r.energy }) + e + err();
         });
@@ -377,7 +377,7 @@
           const runs = [];
           for (let n = 0; n < 2; n++) {
             SP.resetSave(); SP.save.unlocked = 3; SP.save.inv = {}; SP.save.inv[id + ':' + lv] = 1; SP.save.slots = [id + ':' + lv, null, null, null, null, null];
-            SP.ui.show('kampagne'); click('#panel-body [data-act="start"][data-arg="' + mis + '"]');
+            SP.ui.show('kampagne'); click('[data-act="kaWahl"][data-arg="' + mis + '"]'); click('#panel-body [data-act="start"][data-arg="' + mis + '"]');
             const r = SP.game.simulate(500, 1); await sleep(30);
             runs.push(Math.round(r.t) + 's' + (r.over === 'win' ? '' : '(' + r.over + ')') + ' hull' + r.hull + ' wings' + r.wings);
             SP.game.stop();
