@@ -114,9 +114,9 @@
 
     kopf('Versuche einzeln');
     l.forEach(function (v, i) {
-      const r = werteVersuch(v), b = v.boss, wo = v.aus === 'verloren' || v.aus === 'abbruch' ? (b ? ' beim Boss' : ' in den Wellen') + ' nach ' + zeit(v.t) : ' in ' + zeit(v.t);
+      const r = werteVersuch(v), b = v.boss, wo = v.aus === 'verloren' || v.aus === 'abbruch' ? (b && b[2] > 0 ? ' bei ' + b[0] : ' in den Wellen' + (L(v.welle)[1] ? ' (' + pct(v.welle[0], v.welle[1]) + ' der Gegner erschienen)' : '')) + ' nach ' + zeit(v.t) : ' in ' + zeit(v.t);
       zeile((i + 1) + '. Mission ' + mission(v.m) + ', Etappe ' + v.e + ' von ' + v.von + ': ' + (AUS[v.aus] || v.aus) + wo + (v.durch ? ', letzter Treffer: ' + v.durch : '') + ', ' + satz(+v.kills || 0, 'Abschuss', 'Abschüsse') + (v.spiel ? '  [Spiel vom ' + v.spiel + ']' : ''));
-      if (b) zeile('   Bosskampf ' + zeit(b[0]) + (b[1] > 0 ? ', Boss hatte noch ' + b[1] + ' % Leben' : ', besiegt'));
+      if (b) zeile('   ' + (v.e < v.von ? 'Wächter ' : 'Boss ') + b[0] + ': ' + zeit(b[1]) + (b[2] > 0 ? ', hatte noch ' + b[2] + ' % Leben' : ', besiegt'));
       const aus = JSON.stringify([v.schiff, v.waffen, v.kuehler, v.stufen, v.geraete]);
       if (letzte.aus !== aus) {
         zeile('   ' + (SP.SHIPS[v.schiff] || {}).name + ': ' + (L(v.waffen).map(function (k, j) { return k ? waffe(k) + (L(v.kuehler)[j] ? ' (Kühler ' + v.kuehler[j] + ')' : '') : null; }).filter(Boolean).join(', ') || 'ohne Waffen') + '; Geräte: ' + (L(v.geraete).map(geraet).join(', ') || 'keine'));
