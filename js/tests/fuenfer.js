@@ -22,7 +22,9 @@
     F5.forEach(function (id) {
       SP.partsOf(id).forEach(function (z) { if (SP.traitLost(z, id).length) lost.push(z + ' in ' + id); });
       const q = four.filter(function (a) { return !hat(a, 'drohne') && M[a].from.every(function (b) { return hat(id, b); }); })[0], a = SP.buildWeapon(q + ':1'), b = SP.buildWeapon(id + ':1');
-      if (!b.homing || b.form !== a.form || b.charge !== a.charge || b.dps < a.dps * 0.7 || b.dps > a.dps * 1.25) mild.push(id + ' ' + (b.dps / a.dps).toFixed(2));
+      /* Obergrenze: ist eine Signaturwaffe unter den suchenden Vierern darin (Hydrabiss, Glutbrut), reicht das neue Rezept bis an sie heran */
+      const sig = four.reduce(function (n, x) { return SP.signaturVon(x) && hat(x, 'drohne') && shot(x) && M[x].from.every(function (c) { return hat(id, c); }) ? Math.max(n, SP.buildWeapon(x + ':1').dps) : n; }, 0);
+      if (!b.homing || b.form !== a.form || b.charge !== a.charge || b.dps < a.dps * 0.7 || b.dps > Math.max(a.dps * 1.25, sig * 1.1)) mild.push(id + ' ' + (b.dps / a.dps).toFixed(2));
     });
     ok('F keine Eigenschaft geht verloren' + (lost.length ? ': ' + lost.slice(0, 3).join(', ') : ''), !lost.length);
     ok('F sie suchen ihr Ziel und bleiben in Art und Stärke nah an der Waffe ohne Suche' + (mild.length ? ': ' + mild.slice(0, 4).join(', ') : ''), !mild.length);

@@ -768,6 +768,7 @@
     const lv = [0, 0, 0, 0]; SP.rng = mulberry32(3); for (let i = 0; i < 2000; i++) lv[SP.gegnerDrop('laser:3', 4).lvl]++; SP.rng = keepRng;
     ok('J jede Gegnerwaffe ist eine Spielerwaffe; gefallen wird dieselbe Waffe in erlaubter Stufe, nie über der getragenen' + (bad.length ? ': ' + bad.slice(0, 6).join(', ') : ''), !bad.length && lv[1] > 500 && lv[2] > 700 && lv[3] > 100 && lv[3] < lv[1]);
     bad.length = 0;
+    const keepM = Math.random; SP.rng = Math.random = mulberry32(17);   // fester Startwert: 40 Versuche je Träger müssen immer dasselbe ergeben
     keys.filter(function (q) { return SP.has(SP.ENEMIES, q[1]); }).forEach(function (q) {   // Träger fallen lassen: Quote größer 0 und nie eine fremde Waffe, auch wenn der große Drop fällig ist
       const D = range(q[0]), S = D.S; let n = 0;
       for (let i = 0; i < 40; i++) { S.dropT = i % 2 ? 0 : 1e9; S.armT = -99; S.pickups.length = 0; G.sys.kill(G.sys.arm(D.spawnEnemy(q[1], 200, 200), q[2])); S.pickups.forEach(function (u) { if (u.type === 'weapon') { n++; if (!lvlOk(u.w, q[2], q[0] + 1)) bad.push(q.join(' ') + ' → ' + u.w.id); } }); }
@@ -777,7 +778,7 @@
       const D = range(i), S = D.S; G.sys.spawnBoss(); S.boss.y = 150; G.sys.kill(S.boss);
       const ws = S.pickups.filter(function (u) { return u.type === 'weapon'; });
       if (ws.length !== Math.min(A.bossMost, A.boss[l.boss].length) || !ws.every(function (u) { return A.boss[l.boss].some(function (k) { return lvlOk(u.w, k, i + 1); }); })) bad.push(l.boss); G.stop();
-    });
+    }); SP.rng = keepRng; Math.random = keepM;
     ok('J jeder Waffenträger lässt nur seine Waffe fallen, jeder Boss immer seine' + (bad.length ? ': ' + bad.slice(0, 6).join(', ') : ''), !bad.length);
     bad.length = 0;
     keys.filter(function (q) { return q[1] === 'panzer' || q[1] === 'schuetze' || q[1] === 'bollwerk'; }).forEach(function (q) {   // Ankündigung: vor dem ersten Schuss lädt die Waffe sichtbar

@@ -62,8 +62,7 @@
   /* Ansage beim Start der Etappe */
   function stageBanner(L, st) {
     const txt = (st ? 'ETAPPE ' + (st + 1) + ' · ' + L.stageName : L.name).toUpperCase();
-    if (G.S.hilfe) G.S.texts.push({ x: W / 2, y: V.H * 0.45, txt: 'VERSTÄRKUNG +' + Math.round(G.S.hilfe * 100) + ' %', color: '#5dffb0', big: 'fund', life: 2.6, t0: G.S.t });
-    return { txt: txt, life: 2.2, px: Math.min(24, Math.floor(580 / txt.length)) };
+    return { txt: txt, zwei: G.S.hilfe ? 'VERSTÄRKUNG +' + Math.round(G.S.hilfe * 100) + ' %' : '', life: G.S.hilfe ? 2.8 : 2.2, px: Math.min(24, Math.floor(580 / txt.length)) };
   }
   Object.assign(sys, { stageCheck: stageCheck, guardKill: stageDone, stageOut: stageOut, stageBanner: stageBanner });
 })();
