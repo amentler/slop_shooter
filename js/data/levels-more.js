@@ -20,12 +20,6 @@
     nacht: { blick: 240, zeit: 2 }, grenze: { max: 40, zeigen: 2, saum: 22 },
     glut: { r: 28, life: 3, dmg: 6, warn: 0.35, most: 10 }
   });
-  /* Druck (js/game/druck.js): warn = Ansage, fest = so lange vor dem Schuss steht die Linie still, vor = Vorhalt höchstens,
-     v = Tempo, kette/takt = Geschosse hintereinander, gasse = Abstand der Bahnen, folge = Sekunden zwischen den Strahlen,
-     strahl = halbe Breite, voll = ab so vielen Geschossen im Feld wartet er. Schaden mal dmgMul der Mission. */
-  SP.DRUCK = { warn: 0.95, fest: 0.4, vor: 0.8, v: 190, kette: 4, takt: 0.1, gasse: 80, folge: 0.6, strahl: 11, dmg: 11, dmgStrahl: 18, voll: 55 };
-  /* Geschosstempo wächst nur bis Mission 6 (1 + 0,1 je Mission); spätere Missionen werden durch ihre Muster schwerer, nicht schneller. */
-  SP.SHOT_IDX_MAX = 5;
 
   /* ---------- Neue Gegner ---------- */
   Object.assign(SP.ENEMIES, {

@@ -178,8 +178,8 @@ Entdeckerlohn (`CRAFTING.md` 6.1): 500, Meisterrezept 1 500.
 
 ### 2.4 Waffen-Upgrades (neu kaufbar)
 
-Preis steigt mit der Zahl der schon gekauften Upgrades derselben Art (n = 0, 1, 2 …): Feuerrate 1 500 × 1,3^n,
-Krit 800 × 1,3^n (gebaut; vorher + 200 n und + 100 n, die Summen unten sind noch damit gerechnet). Bedarf im Endzustand 60 statt 120, weil Upgrades bei der Fusion mitgehen (`WAFFEN.md` 1.3); aus Drops rund 20; gekauft
+Preis steigt mit der Zahl der schon gekauften Upgrades derselben Art (n = 0, 1, 2 …): Feuerrate 3 000 × 1,3^n,
+Krit 1 600 × 1,3^n (gebaut; auf Wunsch des Auftraggebers verdoppelt; ganz früher + 200 n und + 100 n, die Summen unten sind noch damit gerechnet). Bedarf im Endzustand 60 statt 120, weil Upgrades bei der Fusion mitgehen (`WAFFEN.md` 1.3); aus Drops rund 20; gekauft
 je 20: Feuerrate 68 000 + Krit 35 000 = **103 000**.
 
 ### 2.5 Attributpunkte

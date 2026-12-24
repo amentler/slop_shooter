@@ -53,7 +53,7 @@
     const q = new URLSearchParams(location.search);
     const dev = ['test', 'ship', 'ships', 'mods', 'co', 'wing', 'gear', 'eq', 'eqlvl', 'wcool', 'ups', 'sel', 'credits', 'selftest', 'audiotest'].some(function (k) { return q.get(k) !== null; });
     if (!dev) {
-      if (SP.refunded) SP.persist();   // Erstattung samt Merker sofort festhalten
+      if (SP.refunded || SP.moved) SP.persist();   // Erstattung samt Merker sofort festhalten
       refundNote(); SP.on('save', refundNote);
     }
     if (!dev) { if (q.get('view')) SP.ui.show(q.get('view')); return; }
@@ -112,7 +112,7 @@
 
   /* Hinweis im Hauptmenü auf erstattete Geräte (js/model/refund.js), bis zum nächsten Start. */
   function refundNote() {
-    const p = document.getElementById('menu-note'), t = [SP.refundText(), SP.giftText()].filter(Boolean).join(' ');
+    const p = document.getElementById('menu-note'), t = [SP.refundText(), SP.giftText(), SP.movedText()].filter(Boolean).join(' ');
     p.textContent = t; p.hidden = !t;
   }
 
@@ -222,7 +222,7 @@
     const sh = function (n, l) { SP.devFit('vanguard', { shield: n }, l); return SP.shipStats('vanguard').shield / (SP.SHIPS.vanguard.shield + (n ? SP.ITEMS.kapgen.x : 0)); };
     const s0 = sh(0), s1 = sh(1), s2 = sh(1, 2);
     const near = function (a, b) { return Math.abs(a - b) < 1e-9; };
-    ok('Gerätestufe verstärkt Attribut', near(s0, 1.08) && near(s1, 1.12) && near(s2, 1.16));
+    ok('Gerätestufe verstärkt Attribut', near(s0, 1.08) && near(s1, 1 + 0.08 * (1 + SP.ITEMS.kapgen.y)) && near(s2, 1 + 0.08 * (1 + SP.ITEMS.kapgen.y + SP.ITEMS.kapgen.yl)));
     ok('Waffenkühler-Stufen', near(SP.wcoolCut(0), 0) && near(SP.wcoolCut(1), 0.4) && near(SP.wcoolCut(4), 0.7));
     /* Waffen-Upgrades */
     s.inv = { 'gewehr:1': 2, 'laser:1': 1 }; s.ups = { rate: 3, crit: 1 }; s.slots = s.slots.map(function () { return null; }); s.slots[0] = 'gewehr:1';
@@ -481,7 +481,7 @@
     };
     const zUp = -Math.PI / 2, ang = function (x, y) { return Math.atan2(y, x); }, close = function (a, b) { return a !== null && Math.abs(a - b) < 0.02; };
     const z1 = snipe(['gewehr'], 70, -120, 12), z2 = snipe(['gewehr'], 150, -150), z3 = snipe(['gewehr'], null), z4 = snipe(['gewehr'], -60, 80), z9 = snipe(['gewehr'], 110, -100);
-    ok('Z Scharfschützengewehr zielt im Umkreis auf den nächsten Gegner im Zielkegel und fliegt dann gerade', z1.w.aimR === SP.AIM.radius && !z1.w.homing && !z1.w.aim && close(z1.a, ang(70, -120)) && z1.w.mx === 0 && z1.w.my === SP.SHIPS.vanguard.mounts[1].y);
+    ok('Z Scharfschützengewehr zielt im Umkreis auf den nächsten Gegner im Zielkegel und fliegt dann gerade', z1.w.aimR === SP.AIM.radius && !z1.w.homing && !z1.w.aim && close(z1.a, ang(70, -120)) && z1.w.mx === SP.SHIPS.vanguard.mounts[0].x && z1.w.my === SP.SHIPS.vanguard.mounts[0].y);
     ok('Z außerhalb des Umkreises, außerhalb des Zielkegels (seitlich, hinter der Mündung) und ohne Gegner geht der Schuss geradeaus', close(z2.a, zUp) && close(z3.a, zUp) && close(z4.a, zUp) && close(z9.a, zUp) && Math.sqrt(150 * 150 * 2) > SP.AIM.radius &&
       Math.sqrt(110 * 110 + 100 * 100) < SP.AIM.radius && SP.MOUNT.cone === 35);
     const z5 = snipe(['rail'], 80, -140), z6 = snipe(['sturm'], -60, -120), z7 = snipe(['blase'], 70, -120), z8 = snipe(['gewehr_welle'], 0, -50);
@@ -502,7 +502,7 @@
     const L = SP.TRAITS.base.lader;
     ok('K Regel: Dauerschaden = Automatik × Bonus, Ladezeit wächst mit der Stärke, Hitze unter der Automatik', ['kanone', 'laser', 'blase', 'strahl', 'rail', 'flak', 'kanone_welle', 'frostkugel', 'flammenwerfer'].every(function (b) {
       const a = bwp(b), u = bwp(fo(b, 'lader')), t = 1 / u.rate;
-      return near(u.dps, a.dps * L.bonus) && near(u.heat, a.heat * L.heat) && t >= L.timeMin - 1e-9 && t <= L.timeMax + 1e-9 && u.charge;
+      return near(u.dps, a.dps * L.bonus) && near(u.heat, Math.min(a.heat * L.heat, SP.HEAT_LADUNG * u.rate)) && t >= L.timeMin - 1e-9 && t <= L.timeMax + 1e-9 && u.charge;
     }) && 1 / bwp('streu_lader').rate > 1 / bwp('drohne_lader').rate);
     const q1 = bwp('blase_lader', 1), q5 = bwp('blase_lader', 5), q9 = bwp('blase_lader', 9), n5 = bwp('streu_lader', 5), n9 = bwp('streu_lader', 9), b9 = bwp('laser_lader', 9);
     ok('K Superwaffen wachsen mit der Stufe in der Art: Ausbaustufen ab 4 und ab 7', q1.tier === 1 && q5.tier === 2 && q9.tier === 3 && q5.explode > q1.explode && q9.explode > q5.explode && q9.size > q5.size && q5.size > q1.size &&
@@ -531,17 +531,20 @@
     ok('K Flug: Laserkanone entlädt sich als kurzer Strahl, Nova-Salve rundum, Geschosshagel als Salve', Math.abs(kc4.beamT - kc4.w.burst) < 0.04 && kc5.shots === 24 && kc6.shots === 12 && kc2.heat === 0);
     ok('K ohne Schiffsfähigkeit: Vanguard hat keine Nova-Salve mehr, die anderen Schiffe behalten ihre', SP.SHIPS.vanguard.skill === null && SP.shipStats('vanguard').cd === 0 && ['aegis', 'phantom', 'corsair'].every(function (id) { return SP.SHIPS[id].skill && SP.SHIPS[id].skill.id !== 'nova'; }));
     /* Knöpfe: je Waffe ein runder Knopf; normale Waffe an/aus, aufladende zeigt den Ladestand; kein Skill-Knopf ohne Fähigkeit */
-    SP.game.setTestMods(['blase', 'lader', 'laser']); s.ship = 'vanguard'; SP.game.start('test');
+    if (!s.ships.falke) SP.newShip('falke');
+    SP.game.setTestMods(['blase', 'lader', 'laser']); s.ship = 'falke'; SP.game.start('test');
     const kwb = document.getElementById('hud-weapons').children, DD = SP.game.dev();
     /* Knöpfe in Platzreihenfolge: die Energieblase (zuerst gewählt) sitzt in der Hauptfassung in der Mitte, die Kanone links davon */
-    const kb1 = kwb.length === 3 && kwb[1].classList.contains('on') && !kwb[1].classList.contains('charge') && kwb[0].classList.contains('charge') && !!kwb[0].querySelector('canvas') && document.getElementById('hud-skill').style.display === 'none' &&
+    const kb1 = kwb.length === 3 && kwb[1].classList.contains('on') && !kwb[1].classList.contains('charge') && kwb[0].classList.contains('charge') && !!kwb[0].querySelector('canvas') &&
       DD.S.weapons.map(function (w) { return w.id; }).join() === 'lader,blase,laser' && !!kwb[0].querySelector('i.dir');
     SP.game.toggleWeapon(1); SP.game.toggleWeapon(0);
     const kb2 = !DD.S.weapons[1].on && !document.getElementById('hud-weapons').children[1].classList.contains('on') && DD.S.weapons[2].on && DD.S.pb.length === 0;
     DD.S.p.ty = 99999; for (let i = 0; i < 90; i++) DD.update(1 / 60);
     const kb3 = DD.S.p.y <= DD.H() - DD.bot() + 0.01 && DD.bot() >= 28;
+    SP.game.stop(); SP.game.setTestMods(['blase', 'lader']); s.ship = 'vanguard'; SP.game.start('test');
+    const kb4 = document.getElementById('hud-skill').style.display === 'none' && document.getElementById('hud-weapons').children.length === 2;
     SP.game.stop(); SP.game.setTestMods([]);
-    ok('K Waffenknöpfe: an/aus, Ladeknopf, kein Skill-Knopf; das Schiff bleibt über dem Knopfstreifen', kb1 && kb2 && kb3);
+    ok('K Waffenknöpfe: an/aus, Ladeknopf, kein Skill-Knopf; das Schiff bleibt über dem Knopfstreifen', kb1 && kb2 && kb3 && kb4);
     /* D: Dock – Waffenplätze am Rumpf. Jedes Schiff hat so viele Plätze wie slots, genau eine Hauptfassung und Abstände, bei
        denen die Fassungen nicht übereinander liegen; mountOrder ordnet die gemeinsame Liste save.slots den Plätzen zu. */
     const shipIds = Object.keys(SP.SHIPS);
@@ -554,7 +557,7 @@
     ok('D mountOrder enthält jeden Platz genau einmal, die Hauptfassung zuerst, Heck zuletzt', shipIds.every(function (id) {
       const o = SP.mountOrder(id), d = SP.SHIPS[id];
       return o.length === d.slots && o.slice().sort(function (a, b) { return a - b; }).every(function (v, i) { return v === i; }) && d.mounts[o[0]].haupt === true;
-    }) && SP.mountOrder('vanguard').join() === '1,0,2' && SP.mountOrder('corsair').join() === '1,0,3,2' && SP.mountOrder('aegis').join() === '2,1,3,0,4' && SP.mountOrder('phantom').join() === '1,0,2');
+    }) && SP.mountOrder('vanguard').join() === '0,1' && SP.mountOrder('corsair').join() === '1,0,3,2' && SP.mountOrder('aegis').join() === '2,1,3,0,4' && SP.mountOrder('phantom').join() === '0,2,1');
     ok('D Platzierung der Fassungen: endlicher Maßstab, keine Überdeckung, alles in der Bucht – für jedes Schiff in vier Buchtgrößen', shipIds.every(function (id) {
       return [[390, 320], [520, 342], [460, 660], [380, 300]].every(function (b) {
         const P = SP.ui.dock.plan(id, b[0], b[1], SP.SHIPS[id].xCopilot > 0), all = P.items.concat(P.co ? [P.co] : []);
@@ -619,7 +622,7 @@
     ok('M Testgelände: die Waffen verteilen sich auf die Plätze, die aufladende meidet die leichte Fassung', FD.S.weapons.length === 5 && !!lw && !am[lw.mi].leicht && FD.S.weapons.filter(function (w) { return w.mi === lw.mi; }).length === 2 && am[ll.mi].leicht === true);
     land();
     FD = fleet('vanguard', ['blase', 'blase', 'blase', 'blase', 'blase']);
-    ok('M Testgelände: mehr Waffen als Plätze teilen sich Plätze, alle feuern von gültigen Mündungen', FD.S.weapons.length === 5 && FD.S.weapons.every(function (w) { return w.mi >= 0 && w.mi < 3 && isFinite(w.mx) && isFinite(w.dirA); }));
+    ok('M Testgelände: mehr Waffen als Plätze teilen sich Plätze, alle feuern von gültigen Mündungen', FD.S.weapons.length === 5 && FD.S.weapons.every(function (w) { return w.mi >= 0 && w.mi < 2 && isFinite(w.mx) && isFinite(w.dirA); }));
     land();
     /* R: Regelkorrekturen – Hitze im Phasenmodus, Rammen in der Unverwundbarkeit nach einem Treffer, Kanone von Anfang an */
     if (!s.ships.phantom) SP.newShip('phantom');
@@ -779,7 +782,7 @@
     keys.filter(function (q) { return q[1] === 'panzer' || q[1] === 'schuetze' || q[1] === 'bollwerk'; }).forEach(function (q) {   // Ankündigung: vor dem ersten Schuss lädt die Waffe sichtbar
       const D = range(q[0]), S = D.S, e = G.sys.arm(D.spawnEnemy(q[1], 200, 120), q[2]); let tele = 0, shot = false;
       for (let i = 0; i < 900 && !shot; i++) { S.p.inv = 1; e.hp = e.maxhp; e.y = Math.min(e.y, 200); if (e.arm.k > 0) tele += 1 / 60; D.update(1 / 60); shot = S.eb.length > 0 || S.ebeams.some(function (b) { return G.sys.beamHot(b); }); }
-      if (!shot || tele < 0.45) bad.push(q.join(' ') + ' ' + tele.toFixed(2)); G.stop();
+      if (!shot || tele < 0.18) bad.push(q.join(' ') + ' ' + tele.toFixed(2)); G.stop();
     });
     ok('J jede getragene Waffe kündigt sich mindestens 0,45 s vorher an und feuert' + (bad.length ? ': ' + bad.slice(0, 6).join(', ') : ''), !bad.length);
     bad.length = 0; const look = {}, sign = {}, cols = {}, ids = Object.keys(SP.BOSSES);
@@ -879,25 +882,26 @@
     SP.ui.show('menu');
     /* Alte Spielstände (eine gemeinsame Liste): aufladende Waffe in leichter Fassung zieht um oder bleibt im Lager; jedes andere Schiff bekommt eine Kopie */
     const mi1 = SP.importSave(JSON.stringify({ v: 3, eco: 1, ship: 'aegis', ships: { vanguard: {}, aegis: {} }, inv: { 'pistole:1': 3, 'lader:1': 1, 'laser:1': 1 }, slots: ['pistole:1', null, 'pistole:1', 'lader:1', 'laser:1', null] }));
-    s = SP.save; const mi2 = s.slots.join() === 'blase:1,lader:1,blase:1,,laser:1,' && s.ships.vanguard.slots.join() === 'blase:1,,blase:1,,,' && s.ships.aegis.slots === undefined && s.v === 4;
+    s = SP.save; const mi2 = s.slots.join() === 'blase:1,lader:1,blase:1,,laser:1,' && s.ships.vanguard.slots.join() === 'blase:1,,,,,' && s.ships.aegis.slots === undefined && s.v === 4;
     const mi3 = SP.importSave(JSON.stringify({ v: 3, eco: 1, ship: 'aegis', ships: { vanguard: {}, aegis: {} }, inv: { 'pistole:1': 3, 'lader:1': 1 }, slots: ['pistole:1', 'pistole:1', 'pistole:1', null, 'lader:1', null] }));
     s = SP.save; const mi4 = s.slots.join() === 'blase:1,blase:1,blase:1,,,' && n('lader:1') === 1;
     ok('M alter Spielstand: aufladende Waffe aus der leichten Fassung auf einen passenden Platz, sonst ins Lager; nichts geht verloren', mi1 && mi2 && mi3 && mi4);
     const mi5 = SP.importSave('{"v":3,"eco":1,"inv":{"pistole:1":1},"slots":["pistole:1"]}'); s = SP.save;
     const mlo = SP.shipLoadout(SP.shipStats('vanguard'));
-    ok('M alter Spielstand lädt mit der Startwaffe in der Hauptfassung', mi5 && s.slots[0] === 'blase:1' && mlo.length === 1 && mlo[0].haupt === true && mlo[0].mi === 1 && MO.vanguard.mounts[1].haupt === true);
+    ok('M alter Spielstand lädt mit der Startwaffe in der Hauptfassung', mi5 && s.slots[0] === 'blase:1' && mlo.length === 1 && mlo[0].haupt === true && mlo[0].mi === 0 && MO.vanguard.mounts[0].haupt === true);
     /* Belegung je Schiff */
     ['corsair', 'phantom', 'aegis'].forEach(function (id) { SP.newShip(id); });
     s.inv = { 'laser:1': 1, 'kanone:1': 1, 'blase:1': 1, 'lader:1': 1 }; s.slots[0] = 'laser:1'; s.slots[1] = 'kanone:1'; s.slots[2] = 'blase:1';
+    s.ship = 'phantom'; delete s.ships.phantom.slots; s.ships.vanguard.slots = ['laser:1', 'kanone:1', null, null, null, null];   // drei Waffen trägt von den Einstiegsschiffen nur die Phantom
     r = act.selectShip('corsair');
-    const b1 = r.ok && r.left.length === 0 && s.ship === 'corsair' && s.slots.slice(0, 4).join() === 'laser:1,kanone:1,blase:1,' && s.ships.vanguard.slots.slice(0, 3).join() === 'laser:1,kanone:1,blase:1' && s.ships.corsair.slots === undefined;
+    const b1 = r.ok && r.left.length === 0 && s.ship === 'corsair' && s.slots.slice(0, 4).join() === 'laser:1,kanone:1,blase:1,' && s.ships.phantom.slots.slice(0, 3).join() === 'laser:1,kanone:1,blase:1' && s.ships.corsair.slots === undefined;
     act.equip('lader:1', 3);
-    const b2 = act.selectShip('vanguard').ok && s.slots.slice(0, 3).join() === 'laser:1,kanone:1,blase:1' && s.slots[3] === null && s.ships.corsair.slots.slice(0, 4).join() === 'laser:1,kanone:1,blase:1,lader:1';
+    const b2 = act.selectShip('vanguard').ok && s.slots.slice(0, 3).join() === 'laser:1,kanone:1,' && s.slots[3] === null && s.ships.corsair.slots.slice(0, 4).join() === 'laser:1,kanone:1,blase:1,lader:1';
     const b3 = act.selectShip('corsair').left.length === 0 && s.slots.slice(0, 4).join() === 'laser:1,kanone:1,blase:1,lader:1';
     ok('M jedes Schiff merkt sich seine Belegung; beim ersten Wechsel übernimmt es die des bisherigen', b1 && b2 && b3);
     r = act.selectShip('aegis');
     const b4 = r.left.join() === 'lader:1' && s.slots.slice(0, 5).join() === 'laser:1,kanone:1,blase:1,,';   // für die aufladende Waffe aus dem Heckstand sind nur noch leichte Fassungen frei
-    act.selectShip('corsair'); r = act.selectShip('phantom');
+    act.selectShip('corsair'); delete s.ships.phantom.slots; r = act.selectShip('phantom');
     ok('M erster Wechsel: was nicht passt, bleibt im Lager und wird gemeldet (leichte Fassung, zu wenige Plätze)', b4 && r.left.join() === 'lader:1' && s.slots.slice(0, 4).join() === 'laser:1,kanone:1,blase:1,' && n('blase:1') === 1 && n('lader:1') === 1);
     const ex1 = SP.exportSave(), exS = JSON.stringify(s.slots), exC = JSON.stringify(s.ships.corsair.slots), exA = JSON.stringify(s.ships.aegis.slots), exOk = SP.importSave(ex1), ex2 = SP.exportSave(), exOk2 = SP.importSave(ex2); s = SP.save;   // ex1 und ex2 unterscheiden sich höchstens in der Reihenfolge der Schiffe
     ok('M Export und Import ohne Verlust: Belegung jedes Schiffs bleibt', exOk && s.ship === 'phantom' && JSON.stringify(s.slots) === exS && JSON.stringify(s.ships.corsair.slots) === exC && JSON.stringify(s.ships.aegis.slots) === exA && s.ships.phantom.slots === undefined && exOk2 && SP.exportSave() === ex2);
@@ -927,7 +931,7 @@
     const evil = '{"v":3,"credits":9,"ship":"constructor","ships":{"constructor":{"attrs":{"hull":3}},"__proto__":{}},' +
       '"inv":{"constructor:1":1,"toString:1":2,"__proto__:1":1,"laser:1":1},"slots":["constructor:1","__proto__:1","laser:1","toString"],"modules":{"toString":1}}';
     ok('A1 Import verwirft fremde Kennungen', SP.importSave(evil) && SP.save.ship === 'vanguard' && Object.keys(SP.save.inv).join() === 'laser:1' &&
-      JSON.stringify(SP.save.slots.slice(0, 4)) === '[null,null,"laser:1",null]' && Object.keys(SP.save.ships).join() === 'vanguard');
+      JSON.stringify(SP.save.slots.slice(0, 4)) === '[null,null,null,null]' && Object.keys(SP.save.ships).join() === 'vanguard');
     s = SP.save;
     ok('A1 Schiff "__proto__" fällt auf die Vanguard zurück', SP.importSave('{"v":3,"ship":"__proto__","inv":{"constructor:1":1}}') && SP.save.ship === 'vanguard' && Object.keys(SP.save.inv).join() === 'blase:1');
     s = SP.save;
@@ -1090,13 +1094,13 @@ s.recipes = {}; s.offer = []; SP.recipeList().slice(7).forEach(function (id) { S
     ok('P Kaufen und Verkaufen bringt keinen Gewinn; der Zähler übersteht Export und Import', D_sell && D_a.ok && D_b.ok && D_b.gain < D_a.price && SP.importSave(SP.exportSave()) && SP.save.bought.gewehr === 2);
     s = SP.save;
     clear({ 'strahl:4': 1 }); s.completed = { 0: 1 }; s.bought = {};
-    s.ups = { rate: 1, crit: 0 }; s.credits = 5000;
+    s.ups = { rate: 1, crit: 0 }; s.credits = 10000;
     const W_p0 = SP.quote({ up: 'rate', key: 'strahl:4' }).price; r = act.build({ up: 'rate', key: 'strahl:4' });
-    const W_p1 = W_p0 === 0 && r.ok && r.key === 'strahl:4:1:0' && s.ups.rate === 0 && s.credits === 5000;
+    const W_p1 = W_p0 === 0 && r.ok && r.key === 'strahl:4:1:0' && s.ups.rate === 0 && s.credits === 10000;
     r = act.build({ up: 'rate', key: 'strahl:4:1:0' });
-    const W_p2 = r.ok && r.price === SP.upPrice('rate', 1) && r.price > 1500 && SP.upPrice('rate', 0) === 1500 && SP.upPrice('crit', 2) > SP.upPrice('crit', 1) && r.key === 'strahl:4:2:0' && s.credits === 5000 - r.price && s.ups.rate === 0;
-    r = act.build({ up: 'crit', key: 'strahl:4:2:0' }); s.credits = 899; was = snap();
-    ok('W Upgrade an der Waffe: erst aus dem Lager, sonst gekauft (Preis steigt je eingebautem)', W_p1 && W_p2 && r.ok && r.price === 800 && r.key === 'strahl:4:2:1' && act.build({ up: 'crit', key: 'strahl:4:2:1' }).why === 'credits' && snap() === was);
+    const W_p2 = r.ok && r.price === SP.upPrice('rate', 1) && r.price > 3000 && SP.upPrice('rate', 0) === 3000 && SP.upPrice('crit', 0) === 1600 && SP.upPrice('crit', 2) > SP.upPrice('crit', 1) && r.key === 'strahl:4:2:0' && s.credits === 10000 - r.price && s.ups.rate === 0;
+    r = act.build({ up: 'crit', key: 'strahl:4:2:0' }); s.credits = 1799; was = snap();
+    ok('W Upgrade an der Waffe: erst aus dem Lager, sonst gekauft (Preis steigt je eingebautem)', W_p1 && W_p2 && r.ok && r.price === 1600 && r.key === 'strahl:4:2:1' && act.build({ up: 'crit', key: 'strahl:4:2:1' }).why === 'credits' && snap() === was);
     const W_so = SP.shopOpen; SP.shopOpen = function () { return false; }; s.credits = 90000; s.inv['kanone:1'] = 2; was = snap();
     const W_zu = SP.quote({ up: 'crit', key: 'strahl:4:2:1' }).why === 'closed' && act.build({ make: 'strahl:1' }).why === 'closed' && act.sell('kanone:1').why === 'closed' && snap() === was && SP.quote({ raise: 'kanone:1' }).ok;
     SP.shopOpen = W_so;

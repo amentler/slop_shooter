@@ -45,6 +45,7 @@
       repair: ohne(0, 'repair'),
       drawRepair: EN.repair * n('repair'),
       reach: ohne(SP.PICKUP_REACH, 'reach'),
+      coinReach: SP.COIN_MAGNET.base + SP.COIN_MAGNET.step * SP.ATTRS.reduce(function (n, a) { return n + Math.floor(SP.attrPoints(id, a.id, extra) / SP.ATTR_PTS); }, 0) + SP.COIN_MAGNET.gear * (g.x.reach || 0),
       coDmg: ohne(1, 'coDmg'),
       energyGen: mit(EN.gen, 'energy'),
       energyCap: EN.cap + (g.fx.cap || 0),
@@ -128,7 +129,7 @@
   /* Fertige Bewaffnung aus den Waffenplätzen (Einträge "id:stufe" oder null); leere Plätze entfallen,
      ganz ohne Waffe feuert die Startwaffe. wcool = eingebaute Waffenkühler je Platz (letzter Eintrag: Co-Pilot). */
   function cooled(w, lvl) {   // lvl = Stufe des Waffenkühlers an diesem Platz (0 = keiner)
-    w.heatBase = w.heat; w.cut = SP.wcoolCut(lvl || 0); w.draw = lvl > 0 ? SP.WCOOL.draw : 0;
+    w.heatBase = w.heat; w.cut = SP.wcoolCut(lvl || 0); w.draw = SP.ENERGY.weapon + SP.ENERGY.weaponLvl * ((w.lvl || 1) - 1) + (lvl > 0 ? SP.WCOOL.draw : 0);
     w.heat = w.heatBase * (1 - w.cut);
     return w;
   }

@@ -45,7 +45,7 @@
   SP.fixFit = function () {
     Object.keys(SP.save.ships).forEach(function (id) {
       const used = {}, f = SP.save.ships[id].fit;
-      KINDS.forEach(function (kind) { f[kind].forEach(function (k, i) { if (k && (used[k] = (used[k] || 0) + 1) > SP.gearCount(k)) f[kind][i] = null; }); });
+      KINDS.forEach(function (kind) { f[kind].forEach(function (k, i) { if (k && !SP.fitThere(id, kind, i)) f[kind][i] = k = null; if (k && (used[k] = (used[k] || 0) + 1) > SP.gearCount(k)) f[kind][i] = null; }); });
       if (!f.copilot.some(Boolean)) f.wcool[CO] = null;   // ohne Sitz gibt es den Kühlplatz der Kanzel nicht
     });
   };
@@ -88,6 +88,30 @@
         if (at >= 0 && SP.fitThere(to, kind, at)) b[kind][at] = k;
       });
     });
+  };
+
+  /* ---------- Gerätefund ----------
+     Nach jedem ernsthaften Flug bringt das Schiff ein Gerät mit, auch nach einer Niederlage (Regeln: SP.GEAR_FIND in items.js der
+     Daten): erst füllt es eine leere Fassung, danach hebt es das niedrigste eingebaute Gerät um eine Stufe. Wer nichts kauft,
+     bekommt so Schild, Hülle und Kühlung aus Funden. Meldet { id, lvl, neu } oder null, wenn alles voll ist. */
+  SP.gearFind = function (credits, reward) {
+    const B = SP.GEAR_FIND, s = SP.save, id = s.ship, fit = s.ships[id].fit;
+    if (!(credits >= B.min * reward)) return null;
+    for (const kind of B.order) {
+      const at = SP.fitOpen(kind);
+      if (at < 0) continue;
+      const it = kind === 'wcool' ? 'wkuehler' : SP.ITEM_OF[kind][at];
+      SP.setFit(kind, at, SP.gearAdd(it, 1));
+      return { id: it, lvl: 1, neu: true };
+    }
+    let best = null;
+    const cap = Math.min(SP.EQ_MAX_LVL, B.cap + SP.completedCount());
+    B.order.forEach(function (kind) {
+      fit[kind].forEach(function (k, i) { const p = SP.parseGear(k); if (p && p.lvl < cap && (!best || p.lvl < best.p.lvl)) best = { p: p, k: k, kind: kind, slot: i }; });
+    });
+    if (!best) return null;
+    SP.gearRaise(best.k, best);
+    return { id: best.p.id, lvl: best.p.lvl + 1, neu: false };
   };
 
   /* ---------- Spielstand ---------- */

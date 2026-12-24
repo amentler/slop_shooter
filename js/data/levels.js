@@ -19,14 +19,15 @@
      guard = Wächter am Ende der Etappe { type, name, arm, hp, cr, way, call, every }; die letzte Etappe endet mit dem Boss.
      share = Anteile der Missionsprämie je Etappe (Zeile = Zahl der Etappen) · salvage = Bergung nach einer Zerstörung: Anteil
      des in dieser Etappe Eingesammelten zusätzlich, höchstens salvageMax-mal je Mission · hp = Faktor auf hpMul je Etappe ·
+     bossDmg = Faktor auf dmgMul, solange der Boss lebt (Bosskämpfe dauern 45 bis 100 s)
      guardTime, guardLoss = ab so vielen Sekunden verliert der Wächter je Sekunde diesen Anteil seines Lebens */
-  SP.RUN = { share: [[1], [0.4, 0.6], [0.25, 0.25, 0.5]], salvage: [0, 0.5, 1], salvageMax: 3, hp: [1, 1.15, 1.3], guardTime: 60, guardLoss: 0.02 };
+  SP.RUN = { share: [[1], [0.4, 0.6], [0.25, 0.25, 0.5]], salvage: [0, 0.4, 0.4], salvageMax: 3, hp: [1, 1.15, 1.3], guardTime: 60, guardLoss: 0.02 };
 
   SP.LEVELS = [
     {
       id: 'truemmer', name: 'Trümmerfeld', boss: 'goliath', tint: '#2a6cff',
       desc: 'Wrackteile einer alten Flotte. Der schwere Kreuzer Goliath bewacht den Durchgang.',
-      hpMul: 1, dmgMul: 1.05, creditMul: 20, reward: 4000, first: 5000,
+      hpMul: 1, dmgMul: 1.05, bossDmg: 0.6, creditMul: 18.2, reward: 4000, first: 5000,
       waves: [
         [1, 'drone', 6, 0.4, 0.3], [5, 'drone', 6, 0.4, 0.7], [9, 'jaeger', 4, 0.7, 's'],
         [14, 'drone', 9, 0.28, 'r'], [18, 'jaeger', 5, 0.6, 'z'], [24, 'schuetze', 2, 1.4, 'v'],
@@ -38,9 +39,9 @@
     {
       id: 'nebel', name: 'Ionen-Nebel', boss: 'hydra', tint: '#19c9a0',
       desc: 'Elektrisch geladene Wolken stören die Sensoren. Kommandant Hydra jagt hier.',
-      hpMul: 1.4, dmgMul: 5.8, creditMul: 16, reward: 6600, first: 8300,
+      hpMul: 1.4, dmgMul: 3.7, bossDmg: 0.4, creditMul: 14.5, reward: 6600, first: 8300, druck: { every: 6, boss: 5, art: ['flanke', 'jagd'] },
       stages: [
-        { name: 'Nebelbank', guard: { type: 'panzer', name: 'Nebelwächter', arm: 'streu:2', hp: 420, cr: 1650, way: 'pendel', call: 'kamikaze', every: 5 } },
+        { name: 'Nebelbank', dmg: 1.25, guard: { type: 'panzer', name: 'Nebelwächter', arm: 'streu:2', hp: 420, cr: 1650, way: 'pendel', call: 'kamikaze', every: 5 } },
         { name: 'Gewitterkern', von: 33, ab: 32 }
       ],
       waves: [
@@ -57,9 +58,9 @@
     {
       id: 'zitadelle', name: 'Zitadelle', boss: 'leviathan', tint: '#d0348a',
       desc: 'Die Festung des Feindes. Im Kern wartet der Leviathan.',
-      hpMul: 1.7, dmgMul: 4.4, creditMul: 13.5, reward: 10800, first: 13500,
+      hpMul: 1.7, dmgMul: 3.1, bossDmg: 0.42, creditMul: 13, reward: 10800, first: 13500, druck: { every: 5, boss: 4.6, art: ['flanke', 'jagd', 'zange'] },
       stages: [
-        { name: 'Vorwerk', guard: { type: 'bollwerk', name: 'Torwache', arm: 'ion:2', hp: 700, cr: 2700, way: 'kreuz', call: 'drone', every: 6 } },
+        { name: 'Vorwerk', dmg: 1.7, guard: { type: 'bollwerk', name: 'Torwache', arm: 'ion:2', hp: 700, cr: 2700, way: 'kreuz', call: 'drone', every: 6 } },
         { name: 'Innenhof', dmg: 1.05, von: 39, ab: 38 }
       ],
       waves: [
@@ -78,9 +79,9 @@
          Bollwerk allein, dann im Verbund – dichtes Meteoritenfeld mit Minen – Arachne. */
       id: 'guertel', name: 'Minengürtel', boss: 'arachne', tint: '#e08a1a',
       desc: 'Ein vermintes Meteoritenfeld mit Waffenplattformen. Die Minenweberin Arachne spinnt hier ihr Netz.',
-      hpMul: 3, dmgMul: 4, creditMul: 38, reward: 18000, first: 22500,
+      hpMul: 3, dmgMul: 3.6, bossDmg: 0.48, creditMul: 34.5, reward: 18000, first: 22500, druck: { every: 4.5, boss: 4.3, art: ['jagd', 'flanke', 'zange'] },
       stages: [
-        { name: 'Geröllfeld', guard: { type: 'minenleger', name: 'Minenmeister', arm: 'schrot:3', hp: 1000, cr: 4500, way: 'acht', call: 'mine', every: 3.5 } },
+        { name: 'Geröllfeld', dmg: 1.5, guard: { type: 'minenleger', name: 'Minenmeister', arm: 'schrot:3', hp: 1000, cr: 4500, way: 'acht', call: 'mine', every: 3.5 } },
         { name: 'Das Netz', von: 60 }
       ],
       terrain: [
@@ -106,11 +107,11 @@
          Atempause im Freien – zweiter, engerer Gang mit Bollwerken – Matriarchin im Kern. */
       id: 'traeger', name: 'Schwarmträger', boss: 'matriarchin', tint: '#7a4dff',
       desc: 'Mitten durch den Rumpf eines Brutträgers: enge Gänge, Wandgeschütze, Drohnenschwärme. Im Kern wacht die Matriarchin.',
-      hpMul: 4, dmgMul: 5.6, creditMul: 54, reward: 30000, first: 37500,
+      hpMul: 4, dmgMul: 4, bossDmg: 0.33, creditMul: 54, reward: 30000, first: 37500, druck: { every: 5, boss: 5, art: ['flanke', 'peilung', 'jagd', 'zange'] },
       stages: [
-        { name: 'Schleusentor', dmg: 1.05, guard: { type: 'schuetze', name: 'Schleusenwart', arm: 'photon:4', hp: 1150, cr: 3750, way: 'acht' } },
-        { name: 'Brutkammern', von: 53, hp: 1, dmg: 0.7, guard: { type: 'brutschiff', name: 'Brutmutter', arm: 'schrot:4', hp: 1400, cr: 3750, way: 'pendel', call: 'drone', every: 3.5 } },
-        { name: 'Kern', dmg: 1.8, von: 89, ab: 74, dazu: [[2, 'querlaeufer', 4, 0.5, 'v'], [7, 'stachel', 3, 0.8, 'r'], [11, 'brutschiff', 1, 0, 0.5]] }
+        { name: 'Schleusentor', dmg: 1.4, guard: { type: 'schuetze', name: 'Schleusenwart', arm: 'photon:4', hp: 1150, cr: 3750, way: 'acht' } },
+        { name: 'Brutkammern', von: 53, hp: 1, dmg: 1.05, guard: { type: 'brutschiff', name: 'Brutmutter', arm: 'schrot:4', hp: 1400, cr: 3750, way: 'pendel', call: 'drone', every: 3.5 } },
+        { name: 'Kern', dmg: 2.1, von: 89, ab: 74, dazu: [[2, 'querlaeufer', 4, 0.5, 'v'], [7, 'stachel', 3, 0.8, 'r'], [11, 'brutschiff', 1, 0, 0.5]] }
       ],
       terrain: [
         { kind: 'gang', t: 24, speed: 70, step: 120, color: '#a98cff',
@@ -136,11 +137,11 @@
          letzte Atempause, Schlussansturm im Meteoritenfeld – Erebos mit vier Phasen. */
       id: 'schlund', name: 'Schlund', boss: 'erebos', tint: '#e0302a',
       desc: 'Der letzte Zugang: Geröll, Plattformen und der Torgang der Festung. Dahinter wartet Erebos.',
-      hpMul: 4.2, dmgMul: 2.9, creditMul: 74, reward: 49000, first: 61000,
+      hpMul: 4.2, dmgMul: 5.6, bossDmg: 0.3, creditMul: 67.3, reward: 49000, first: 61000, druck: { every: 4.5, boss: 4.8, art: ['flanke', 'jagd', 'zange', 'peilung'] },
       stages: [
-        { name: 'Vorfeld', dmg: 1.2, guard: { type: 'bollwerk', name: 'Vorposten', arm: 'gauss:5', hp: 1700, cr: 6100, way: 'kreuz', call: 'kamikaze', every: 5 } },
-        { name: 'Torgang', von: 45, guard: { type: 'panzer', name: 'Torbrecher', arm: 'breit:5', hp: 2000, cr: 6100, way: 'pendel', call: 'stachel', every: 6 } },
-        { name: 'Schlussansturm', dmg: 1.05, von: 85 }
+        { name: 'Vorfeld', dmg: 1.4, guard: { type: 'bollwerk', name: 'Vorposten', arm: 'gauss:5', hp: 1700, cr: 6100, way: 'kreuz', call: 'kamikaze', every: 5 } },
+        { name: 'Torgang', dmg: 1.1, von: 45, guard: { type: 'panzer', name: 'Torbrecher', arm: 'breit:5', hp: 2000, cr: 6100, way: 'pendel', call: 'stachel', every: 6 } },
+        { name: 'Schlussansturm', dmg: 1.4, von: 85 }
       ],
       terrain: [
         { kind: 'meteore', t: 6, dur: 14, every: 0.9, size: [14, 34], fest: 0.35, speed: [60, 95] },
