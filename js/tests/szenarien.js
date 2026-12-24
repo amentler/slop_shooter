@@ -48,7 +48,7 @@
     ok('Z danach ist der Spielstand unverändert', h1 && heil()); ok('Z mitten im Flug steht im Speicher der unveränderte Spielstand (Absturz, Neuladen)', mitten);
 
     /* Neuladen mitten im Flug: der Browser liest nur, was im Speicher liegt */
-    UI.show('szenarien'); A.szStart('m7-knapp|mission'); G.S.credits = 9000; laufe(8); SP.persist(); SP.act.bankCredits(5000); window.dispatchEvent(new Event('pagehide'));
+    UI.show('szenarien'); A.szStart('m7-knapp|mission'); G.S.credits = 9000; G.S.p.inv = 1e9; laufe(8); SP.persist(); SP.act.bankCredits(5000); window.dispatchEvent(new Event('pagehide'));
     const n1 = localStorage.getItem(KEY) === disk; UI.show('kampagne');
     const n2 = heil() && Z.alle().length === 2 && Z.alle()[1].fluege[0].aus === 'abbruch'; ok('Z Neuladen oder Verlassen mitten im Flug überträgt nichts, der Abbruch ist vermerkt', n1 && n2);
     UI.show('szenarien'); A.szStart('m4-stark|mission'); UI.show('pruefstand'); ok('Z die eigene Zusammenstellung im Prüfstand bleibt', !Z.an() && JSON.stringify(P.jetzt()) === eigen); UI.show('menu');
