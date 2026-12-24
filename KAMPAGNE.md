@@ -132,6 +132,8 @@ In Mission 7 kosten Hitzewellen schon Gesundheit, in 10 wiederholte Durchgänge 
 
 Fortschritt ist nach Kennung gespeichert (`completed`, `run.at`), nur die Freigabe (`unlocked`) nach Nummer. Kennungen bleiben, neue Missionen bekommen neue. Beim Laden **und beim Import** wird einmal umgerechnet, erkennbar am fehlenden Merker `kampagne: 2`; Exporttexte jeden Alters gehen denselben Weg.
 
+Gebaut und noch nicht aktiv (`js/data/kampagne.js`, `js/model/kampagne.js`): Statt eines bloßen Merkers trägt jeder Stand die Fassung seiner Freigabe und die Kennungen von allem, was je offen war. Er lässt sich damit in jede Richtung und beliebig oft umrechnen; die Reihenfolge steht nur in einer Liste. Vor der ersten Umrechnung bleibt der alte Stand als Sicherung im Browser. Für Schritt 6 fehlen noch Oberfläche und Start der Zusatzeinsätze, die Marke „neu“ und ein Knopf, der die Sicherung zurückholt.
+
 **Regel:** Offen ist künftig alles bis zum höchsten dieser Plätze: der Platz nach jeder geschafften alten Mission und der Platz der Mission, die zuletzt offen war. Zusatzeinsätze, die offen oder geschafft waren, bleiben offen, bis zum Ende der Kampagne mit ihren alten Werten.
 
 | Bisher geschafft | 0 | 1 | 2 | 3 | 4 | 5 | 6–8 | 9 | 10 |

@@ -196,18 +196,18 @@
     c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
     FX.drawSmoke(c);
     c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
-    gfx.leucht.start(c);
-    const bq = Math.min(1, SP.GLANZ.gesamt / S.beams.length), mq = FX.muzzleShare(S.weapons, t);
-    for (const b of S.beams) { b.mq = bq; gfx.drawBeam(c, b, t); }
+    gfx.leucht.deckeln(true); gfx.leucht.start(c);
+    const mq = FX.muzzleShare(S.weapons, t);
+    gfx.drawBeams(c, S, t);
     for (const w of S.weapons) if (w.mz > t) FX.drawMuzzle(c, w, p.x + w.mx * KS, p.y + w.my * KS, t, mq);
     gfx.drawFronts(c, S, t);
     for (const b of S.pb) gfx.drawShot(c, b, t);
     FX.draw(c, 0, p.x, p.y);
+    gfx.leucht.ende(c); FX.drawRings(c); gfx.leucht.deckeln(false);
     gfx.clearTargets(c, t);
     gfx.drawElements(c, S, t);   // Eis und Elektro an den Zielen
     c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
     gfx.clearHull(c, t, O.grow * KS);   // das Schiff bleibt vor dem Abschusslicht
-    gfx.leucht.ende(c); FX.drawRings(c);
     c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
     c.textAlign = 'center';
     if (!O.auto) for (const x of S.texts) {
