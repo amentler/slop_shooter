@@ -767,6 +767,17 @@ Aufteilung für Handy, Tablet und PC sowie die weitere Bedienung: `WERKSTATT.md`
 - [V] Boss Janus: das heiße Gesicht ist unverwundbar und hat zwei Schulterwerfer, das kalte ist verwundbar, und Treffer darauf heizen nicht. Ab 35 % Leben heizt nichts mehr. Danach flieht man rund 15 bis 20 s durch die einstürzende Anlage; erst draußen ist die Mission geschafft.
 - [V] In jeder Mission: Langer Druck auf einen Waffenknopf schaltet alle Waffen stumm oder wieder an (Tastatur: 0), einmal mit Hinweis im Bild.
 
+### Echo
+
+- [V] Probe mit dem eigenen Schiff unter „Proben“, Stärke zwischen Mission 9 und 10, etwa 3:40 lang. Entwurf: `KAMPAGNE.md`, Mission 10. Werte: `SP.ECHO` und `SP.ECHO_LEVEL` in `js/data/echo.js`.
+- [V] Derselbe Abschnitt wird mehrmals geflogen, jeder frühere Durchgang fliegt als blasses Lichtschiff mit denselben Schüssen mit. Am Ende muss in jedem Nervenknoten ein Schiff stehen, das eigene oder ein Echo. Offen sind die Knoten 2,4 s, 1,5 s darin genügen; zwei schafft niemand allein.
+- [V] Erklärt wird es im Bild: Das Schiff fliegt seinen Weg rückwärts, ein Lichtschiff löst sich, eilt denselben Weg zu seinem Knoten voraus, und der trägt danach seine Nummer. In freien Knoten blinkt der Umriss des eigenen Schiffs. Der einzige Satz: „Sei diesmal woanders.“
+- [V] Echos spielen Weg und Schüsse nach der Zeit im Durchgang ab, gleich bei jeder Bildrate, jedem Zufall und jeder Bildschirmgröße. Sie werden nicht getroffen, feuern halb so viele Geschosse mit doppeltem Schaden und sind in der Zahl begrenzt. Der Skill wird nicht aufgezeichnet.
+- [V] In jedem Durchgang dieselben Gegner, dazu eine neue Gruppe. Der Leib selbst wirft Reihen von Samen mit einer Lücke und spuckt aus Drüsen am Rand, die vorher anschwellen.
+- [V] Wer keinen freien Knoten hält, fliegt nur diesen Durchgang noch einmal, mit einer anderen neuen Gruppe und etwas länger offenem Knoten. Das ist nie eine Niederlage; Beute gibt es dabei nicht. „Noch einmal“ nach einer Zerstörung beginnt in der erreichten Etappe.
+- [V] Boss Matriarchin: zu unverwundbar, offen nur, solange alle drei Knospen besetzt sind. Überlebt sie, wiederholt sich nur der letzte Durchgang. Keine Explosion: Der Leib wird hell, die Echos verschmelzen mit dem Schiff.
+- [V] Belohnung der späteren Mission: ein zweites Exemplar der eigenen Hauptwaffe, höchstens Stufe 8. Die Probe nennt sie nur.
+
 ### Schleichflug „Schlafende Riesen“
 
 - [A] „Wie wäre es auch mit einem Schleichlevel, wo man mit Waffen auf keinen Fall weiterkommt, weil da übermächtige Gegner sind, die einen aber nicht angreifen.“ Man fliegt einfach hindurch, etwa mit Licht am Schiff und ohne Waffen; darauf muss man erst kommen, dann ist es einfach. Durchballern ist ziemlich schwierig.
