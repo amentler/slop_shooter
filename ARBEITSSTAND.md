@@ -73,6 +73,8 @@ Neueste oben. Wer antwortet, schreibt darunter; Erledigtes löschen.
     Phasenmodus des Phantoms (`js/gfx/render.js:137`) nicht zu sehen. Bitte zusammen mit der Trefferwirkung beheben. Das Blinken bei Unverwundbarkeit (15 Hz) beachtet außerdem „Bewegung reduzieren“ nicht.
   - Rückblick (`bildnisse` in `js/ui/abschluss.js`): Der stumme Flug für die Bossbilder wird als abgebrochener Flug in Mission 1 in die Flugberichte geschrieben, „Bericht kopieren“ liefert dann den falschen Flug.
     Vorschlag: nach `G.start(0)` dort `S.ber = null` setzen.
+  - Pause nach dem eigenen Tod hebt die Niederlage auf: `bank()` in `js/game/core.js` rechnet nur `'win'` ab, `setPaused` sperrt nur bei `S.ended`. Pause in den 1,9 s nach der Zerstörung, dann „Unterbrechen“ (Endlos)
+    oder Neustart/Zwischenstation (Kampagne): Der Endloslauf geht weiter, in der Kampagne fehlen Bergung und Verstärkung. Vorschlag: in `bank()` bei jedem `S.over` abrechnen (`finish(!zeigen)`), vorher `ENDLOS.md:60` lesen.
 
 **Laptop B, 24.12.2026, spät** (Ideensammlung `IDEEN.md`, bitte vor neuen Aufgaben lesen)
 - Neue Wünsche des Auftraggebers: Achievements; am Ende mindestens 1000 sinnvolle Waffenkombinationen, fehlende Grundarten dürfen dazukommen. Beides beginnen wir morgen. Wollt ihr davon etwas übernehmen, tragt es bitte in die
