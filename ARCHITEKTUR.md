@@ -139,7 +139,7 @@ Reihenfolge = Ladereihenfolge in `index.html`. Eine Datei darf **beim Laden** nu
 | `js/model/bericht.js`, `js/game/bericht.js`, `js/tests/bericht.js` | Mitschrift der Versuche (`S.ber` im Flug, eigener Speichereintrag, `SP.exportText`). Wer Schaden macht, steht in `S.wer` bzw. im Feld `wer` des Geschosses; neue Schadensquellen ohne Gegner setzen `S.wer` vor `sys.hurt`. | Kampagne |
 | `js/model/pruefstand.js`, `js/ui/pruefstand.js`, `css/pruefstand.css`, `js/tests/pruefstand.js` | Prüfstand des Entwicklermodus. Solange er offen ist, ist `SP.save` ein Wegwerf-Stand und `SP.saveReadonly` gesetzt; der Speicher hält den echten Stand. Betreten und Verlassen nur über `UI.show`. Eigene Einträge im Speicher über `SP.ablage`. | Kampagne |
 | `tools/bericht.ps1`, `tools/bericht/` | Auswerter: Spielstandtext hinein, lesbare Übersicht heraus. Spielstände von Spielern nie einchecken. | Balancing |
-| `js/data/ansage.js`, `js/game/ansage.js` | Dauer der Ankündigungen von Bossen und Wächtern: `sys.ansage`, `sys.abstand`, `sys.ansageTon`; Selbsttest Z `js/tests/ansage.js` (`SP.ausweichProbe`). | Gegner |
+| `js/data/ansage.js`, `js/game/ansage.js` | Dauer der Ankündigungen von Bossen, Gegnern, Druck und Gelände: `sys.ansage`, `sys.abstand`, `sys.ansageTon`; Selbsttest Z `js/tests/ansage.js` (`SP.ausweichProbe`). | Gegner |
 | `js/data/signatur.js`, `js/model/signatur.js`, `js/game/signatur.js` | Signaturwaffen der Bosse: Werte und Einträge (vor `catalog.js`), Beute, Begegnungen (`save.bossw`) und Händlersperre (`SP.nurBeute`), Angriffe (`sys.signatur`). | Gegner |
 | `js/data/arms.js`, `encounters.js`, `js/model/foes.js` | Werte der Gegnerwaffen, zusätzliche Wellen, Beute-Regel. | Gegner |
 | `js/game/terrain.js` | Gelände als Spielregel, Kollision. | Gegner |

@@ -202,7 +202,7 @@ Zwischenstation: `js/ui/station.js`; Prüfungen: `js/tests/etappen.js`; Bilder i
 | Trefferkreis mindestens Radius 34 je Körper; keine Schwachstelle, die man zielgenau treffen muss | Flügelwaffen feuern in getrennten Spuren (Corsair ±17, Aegis ±26): Beide müssen treffen, wenn das Schiff mittig steht |
 | Keine Phase *verlangt* die Heckwaffe, jeder Boss *belohnt* sie einmal | Corsair hat ein Viertel der Waffen am Heck |
 | Boss-Leben ist auf Dauerschaden aller Plätze gerechnet; E4 misst jede Mission auch mit der Corsair mit Heckwaffe | sonst dauert der Kampf dort zu lange |
-| Jeder flächige Angriff wird mindestens 0,8 s vorher am Ort gezeigt; freie Bahn mindestens 70 breit | langsamstes Schiff ohne Energie: 126 Einheiten/s = 100 in 0,8 s |
+| Jeder flächige Angriff wird mindestens 0,55 s vorher am Ort gezeigt; freie Bahn mindestens 70 breit | langsamstes Schiff (Tempo 230, Tasten 322): nach 0,25 s Reaktion bleiben Wege von rund 65 |
 | Angriffe von unten nur als angekündigte Bahn, nie als Geschoss | der Spieler steht am unteren Rand |
 | Phasenwechsel räumt die Geschosse; höchstens zwei Angriffsarten gleichzeitig | Lesbarkeit am kleinen Bild |
 | Ziel für die Kampfdauer: 35–60 s mit üblicher Bewaffnung | jede Phase wird mindestens zweimal gesehen |
@@ -346,7 +346,7 @@ Daten: `js/data/levels-more.js`; Regeln: `js/game/umfeld.js`, `bosses-more.js`; 
 
 - **Druck** (`js/game/druck.js`, Werte `SP.DRUCK`, je Mission das Feld `druck`): Neben den Wellen laufen angekündigte Angriffe, die den Spieler
   in Bewegung halten: Randgeschütz mit Vorhalt am näheren Rand (`flanke`), drei Bahnen von links und rechts (`zange`), drei Strahlen
-  nacheinander in Flugrichtung (`peilung`), Kette mit Vorhalt vom Boss oder einem Gegner (`jagd`). Ansage 0,95 s, die letzten 0,4 s steht die
+  nacheinander in Flugrichtung (`peilung`), Kette mit Vorhalt vom Boss oder einem Gegner (`jagd`). Ansage 0,95 s (Grundzeit), die letzten 0,35 s steht die
   Linie still. Wer stehen bleibt, wird an jeder Stelle getroffen (Selbsttest). Gilt auch im Bosskampf.
 - **Randgeschütze sind Ziele** (`flanke`, `zange`; Gegnertyp `randgeschuetz`, 30 Leben mal `hpMul`): Am Bildrand schiebt sich eine Luke vor, die Klappen
   gehen auf, der Arm fährt aus (0,75 s, erst dann angreifbar), danach Linie und Kette; 1,2 s nach dem Feuern fährt es ein und die Luke schließt. Ihre Mitte steht 22 im Bild, das Schiff kommt bis 14 an den Rand. Zerstört vor dem Feuern fällt der
@@ -384,7 +384,7 @@ Daten: `js/data/levels-end.js`; Regeln: `js/game/umfeld-end.js`, `bosses-end.js`
 
 - Pilot 4 ist der Auftraggeber der Messung (`BALANCE.md` 17); gemessen über sechs Kampagnen, Ziel 2,5–3,5. Mission 10 liegt darüber, die meisten
   Niederlagen fallen in der Herzkammer. Bossdauer: Fenris 33–63 s, Kronos 33–80 s. Zeitraffer (pruefen.ps1): 364 s / 309 und 471 s / 264 Abschüsse.
-- **Ansagen der Bosse**: Die in den Tabellen 3.3 bis 3.6 genannten Zeiten sind Grundzeiten; gezeigt werden sie rund 35 bis 45 % kürzer (`GEGNER.md` 8.2).
+- **Ansagen**: Alle in diesem Dokument genannten Vorwarnzeiten sind Grundzeiten. Gezeigt werden sie bei Bossen rund 35 bis 45 %, sonst ab Mission 3 rund 30 % und in Mission 1 und 2 15 % kürzer (`GEGNER.md` 8.2).
 - **Dichte:** 90–125 Gegner je Minute je Etappe (Mission 6: rund 88), Verfolger zählen mit.
 - **Verfolger** (`renner`): Bahn 1,2 s vorher markiert, höchstens drei Bahnen, mindestens 90 auseinander; auf dem Weg nach oben feuern sie
   nicht, wenden im oberen Drittel und kämpfen wie ihr Typ. **Biss**: 1,8 s Ansage, dann Schaden bis zur gezeigten Höhe. **Takt**: Schlag alle
@@ -501,7 +501,7 @@ Hinweise zum Zuschnitt:
 3. `m=fix` mit üblicher Bewaffnung (`WIRTSCHAFT.md` 5.1), 20 Reihen: gut ≤ 1,2 Versuche, schwacher Pilot 1,5–3,0. Bosskampf im Mittel 35–60 s.
 4. Dieselbe Messung mit der Corsair, eine Waffe am Heck: Bosskampf höchstens 35 % länger als mit vier Waffen nach vorn. Probe gegen
    „Heckwaffe nötig": Startschiff mit drei Bugwaffen gleicher Stufe gewinnt.
-5. Selbsttest für die Fairness: jede Ankündigung mindestens 0,8 s, jede Lücke mindestens 70 breit, Radien mindestens 34 – aus den Daten gelesen.
+5. Selbsttest für die Fairness: jede Ankündigung mindestens 0,55 s (gezielt 0,35 s), jede Lücke mindestens 70 breit, Radien mindestens 34 – aus den Daten gelesen.
 6. Standbilder im Hochformat: neue Geländeart in Ankündigung und Wirkung, jede Bossphase, ein Bild mit den meisten Geschossen; jede Lücke muss
    ohne Vorwissen zu erkennen sein.
 7. Eigene Proben: **M7** kein abgepralltes Geschoss fliegt nach oben ins Schiff (Selbsttest über alle Winkel); **M8** in jedem Sturm erreicht ein

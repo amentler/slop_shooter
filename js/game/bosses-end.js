@@ -43,7 +43,7 @@
     const q = o.satz;
     if (q) { q.t += dt; o.maul = 1; tx = q.x; if (q.t >= q.sek) ty = q.t < q.sek + 1.05 ? V.H * 0.82 : by + 26; if (q.t > q.sek + 2.45) { o.satz = null; o.satzT = 6.5; } }
     else if (o.satzT <= 0 && !p.dead && (!e || !e.wp || !e.wp.some(function (w) { return !w.dead && w.satz; }))) {
-      o.satz = { t: 0, x: cap(p.x, 26, W - 26), sek: e ? an(e, 0.95) : 0.95 }; mark(o, { half: 18, warn: o.satz.sek, x: o.satz.x, y: by, a: DOWN });
+      o.satz = { t: 0, x: cap(p.x, 26, W - 26), sek: an(e || null, 0.95) }; mark(o, { half: 18, warn: o.satz.sek, x: o.satz.x, y: by, a: DOWN });
     }
     flug(o, tx, ty, q && q.t < q.sek ? 640 : 430, dt);   // in der Ansage zügig über die Bahn
     if (!q && o.fireT <= 0 && !p.dead && !S.test && !sys.blind(o) && o.y > 20) { o.fireT = d.gun.every; for (let i = 0; i < 2; i++) sys.eShot(o.x, o.y + 12, sys.vorhalt(o.x, o.y, d.gun.speed) + (i - 0.5) * 0.1, d.gun.speed * sys.shotV(), { dmg: d.gun.dmg, color: '#ff5a78' }); }
@@ -97,7 +97,7 @@
     if (!q.unten) { flug(e, q.x, H + 130, 620, dt); if (e.y > H + 80) { q.unten = true; q.u = 0; } return; }
     e.fern = true; q.u += dt; e.dreh = toward(e.dreh, Math.PI, 6 * dt);
     if (q.u > 0.1 && !q.lauf) { q.lauf = 1; for (let i = -1; i <= 1; i += 2) sys.spur(i < 0 ? cap(p.x, 26, W - 26) : cap(p.x + (p.x < W / 2 ? 100 : -100), 26, W - 26), 'drone', e); }
-    if (q.u > 1.6 && !q.biss) { q.biss = 1; const b = sys.biss(0.25, e); b.warn = an(e, b.warn, 'voll'); }
+    if (q.u > 1.6 && !q.biss) { q.biss = 1; sys.biss(0.25, e); }
     flug(e, W / 2 + Math.sin(q.u * 1.4) * 90, H + 130, 260, dt);
     if (q.u > 3.7) { e.satz = null; e.t2 = 10; e.auf = { t: 0, x: p.x < W / 2 ? W - 44 : 44 }; }
   }
@@ -151,8 +151,8 @@
       if (schlag && e.zahl % 2 === 1) {
         const w = WELT[(e.zahl >> 1) % 3];
         if (w === 'spiegel') for (let s = -1; s <= 1; s += 2) { const b = sys.platte(W / 2 + s * 120, -70, 116, s * 50); b.speed = 95; b.frei = true; }
-        else if (w === 'sturm') { const a = SP.rng() < 0.5; G.TER.sturm.start({ warn: an(e, 2.4, 'voll'), dur: 1.2, schilde: a ? [0.2, 0.7] : [0.3, 0.8] }); S.ter.forEach(function (b) { if (b.kind === 'sturm' || b.kind === 'schild') b.frei = true; }); }
-        else { sys.spur(cap(p.x, 26, W - 26), 'drone', e); const b = sys.biss(0.27); b.frei = true; b.warn = an(e, b.warn, 'voll'); }
+        else if (w === 'sturm') { const a = SP.rng() < 0.5; G.TER.sturm.start({ von: e, warn: 2.4, dur: 1.2, schilde: a ? [0.2, 0.7] : [0.3, 0.8] }); S.ter.forEach(function (b) { if (b.kind === 'sturm' || b.kind === 'schild') b.frei = true; }); }
+        else { sys.spur(cap(p.x, 26, W - 26), 'drone', e); sys.biss(0.27, e).frei = true; }
       }
       if (e.t1 <= 0 && !S.ter.some(function (b) { return b.kind === 'sturm'; })) { e.t1 = 1.7; const q = von(); sys.salvo(e.arms[1].w, q[0], q[1], sys.vorhalt(q[0], q[1], 140), { n: 5, arc: 1.3, sp: 142, r: 5.5 }); }
     } else {

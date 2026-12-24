@@ -1,4 +1,4 @@
-/* Selbsttest der Bossansagen (?selftest=1): Dauer je Angriff und Ausweichbarkeit.
+/* Selbsttest der Ansagen von Bossen, Gegnern und Gelände (?selftest=1): Dauer je Angriff und Ausweichbarkeit.
    SP.ausweichProbe lässt das Schiff an einer Stelle stehen, schreibt alles Gefährliche mit und rechnet für jeden Treffer nach, ob
    das langsamste Schiff ihm entkommen wäre: Von der Ansage an vergehen REAKTION s, dann flieht es. Gerechnet wird rückwärtsfrei auf
    einem Raster: welche Stellen sind Bild für Bild noch erreichbar, ohne etwas zu berühren? Bleibt keine, war der Angriff unfair. */
@@ -8,21 +8,29 @@
   const saat = function (n) { n >>>= 0; return function () { n = (Math.imul(n, 1664525) + 1013904223) >>> 0; return n / 4294967296; }; };
 
   /* o: { id Boss, f Lebensanteil, x, y Standort (y als Anteil der Höhe), sek, idx abweichende Stufe (Endlosmodus),
-     tempo Faktor auf das Geschosstempo }.
+     tempo Faktor auf das Geschosstempo; statt id auch name, mission (Index) und auf(sys, S, D), das den Angriff im ersten Bild stellt }.
      Ergebnis: { n geprüfte Treffer, zu: [Beschreibung der unentrinnbaren], min: { Art: kürzeste Ansage } } */
   SP.ausweichProbe = function (o) {
     const G = SP.game, sys = G.sys, V = SP.gfx.view, W = V.W, keep = SP.rng, bild = [], treffer = [], seen = new Set(), min = {}, v0 = SP.ENEMY_SHOT_SPEED; SP.rng = saat(o.saat || 7); SP.ENEMY_SHOT_SPEED = v0 * (o.tempo || 1);
-    G.start(SP.LEVELS.findIndex(function (l) { return l.boss === o.id; }));
+    G.start(o.auf ? o.mission : SP.LEVELS.findIndex(function (l) { return l.boss === o.id; }));
     const D = G.dev(), S = D.S, R = S.ship.treff || 5; S.queue.length = 0; S.qi = 0; S.terQ = []; S.weapons = []; S.wings = []; S.dropT = S.smallT = 1e9; S.bossSpawned = true; S.L = Object.assign({}, S.L, { druck: null });
-    S.L.boss = o.id; sys.spawnBoss(); if (o.idx !== undefined) S.idx = o.idx; const e = S.boss, px = o.x, py = Math.min(V.H - V.bot, V.H * o.y), geb = new Map(), vorher = new Map(); let letzte = null;
+    if (o.auf) o.auf(sys, S, D); else { S.L.boss = o.id; sys.spawnBoss(); }
+    if (o.idx !== undefined) S.idx = o.idx; const e = S.boss, linien = [], quelle = [], spur = [], px = o.x, py = Math.min(V.H - V.bot, V.H * o.y), geb = new Map(), vorher = new Map(); let letzte = null;
     const kurz = function (k, v) { if (!(min[k] <= v)) min[k] = v; };
     for (let k = 0; k < o.sek * HZ; k++) {
-      e.hp = e.maxhp * o.f; S.p.inv = 1; S.p.x = S.p.tx = px; S.p.y = S.p.ty = py; S.p.vx = S.p.vy = 0; S.p.keyMode = false; S.p.hull = S.st.hull;
+      if (e) e.hp = e.maxhp * o.f; else S.enemies.forEach(function (g) { g.hp = g.maxhp; }); S.p.inv = 1; S.p.x = S.p.tx = px; S.p.y = S.p.ty = py; S.p.vx = S.p.vy = 0; S.p.keyMode = false; S.p.hull = S.st.hull;
       D.update(1 / HZ); if (S.p.dead || S.over) break;
       const L = [], t = k / HZ, sieh = function (q) { if (!geb.has(q)) geb.set(q, t); return geb.get(q); };   // Zeit, zu der es zuerst zu sehen war
       const linie = S.ebeams.filter(function (b) { return b.style === 'mark' && b.half < 2 && b.src && b.src.boss; })[0]; if (linie) letzte = { a: sieh(linie), rast: sieh(linie) + linie.warn * SP.ARMS.lock, t: t };
+      if (!e) {   // Gegner: gemerkt werden alle Ziellinien (noch 1 s danach folgt die Kette) und die Stellen glühender Minen
+        S.ebeams.forEach(function (b) { if (b.style !== 'mark') return; let l = linien.filter(function (q) { return q.b === b; })[0]; if (!l) linien.push(l = { b: b, a: sieh(b) }); l.x = b.x; l.y = b.y; l.w = b.a; l.t = t; });
+        S.enemies.forEach(function (g) { if (g.def.fuse && !g.dead && g.def.fuse - g.t < sys.ansage(null, 1.1, 'voll') && quelle.indexOf(g) < 0) { sieh(g); quelle.push(g); } });
+      }
       S.eb.forEach(function (b) {   // ein Schuss auf einer gezeigten Linie ist seit deren Beginn angesagt, jeder andere erst, wenn er fliegt
-        if (!geb.has(b)) { geb.set(b, t); if (letzte && t - letzte.t < 0.1) vorher.set(b, letzte); else S.efronts.some(function (f) { if (Math.hypot(b.x - f.x, b.y - f.y) < 25) vorher.set(b, { a: sieh(f) }); return vorher.has(b); }); }   // Splitter aus der Mitte einer gezeigten Welle: wer sie sieht, hält Abstand
+        if (!geb.has(b)) { geb.set(b, t);
+          linien.forEach(function (l) { const c = Math.cos(l.w), s = Math.sin(l.w), u = b.x - l.x, z = b.y - l.y; if (t - l.t < 1 && u * c + z * s > -20 && Math.abs(z * c - u * s) < 12 && (b.vx * c + b.vy * s) > 0.97 * Math.hypot(b.vx, b.vy)) vorher.set(b, { a: l.a }); });
+          quelle.forEach(function (g) { if (Math.hypot(b.x - g.x, b.y - g.y) < 25) vorher.set(b, { a: geb.get(g) }); });
+          if (letzte && t - letzte.t < 0.1) vorher.set(b, letzte); else S.efronts.some(function (f) { if (Math.hypot(b.x - f.x, b.y - f.y) < 25) vorher.set(b, { a: sieh(f) }); return vorher.has(b); }); }   // Splitter aus der Mitte einer gezeigten Welle: wer sie sieht, hält Abstand
         const z = vorher.get(b); L.push({ k: 'k', q: b, x: b.x, y: b.y, r: b.r + R, a: z ? z.a : geb.get(b), rast: z && z.rast });
       });
       S.ebeams.forEach(function (b) {
@@ -30,15 +38,22 @@
         if (sys.beamHot(b)) L.push({ k: 'b', q: b, b: { x: b.x, y: b.y, a: b.a, len: b.len, half: b.half }, a: a, rast: a + b.warn * SP.ARMS.lock });
       });
       S.efronts.forEach(function (f) { const a = sieh(f); if (!seen.has(f)) { seen.add(f); kurz('front', f.warn); } if (f.t >= f.warn && f.out === 0) L.push({ k: 'f', q: f, f: { x: f.x, y: f.y, a: f.a, arc: f.arc, R: f.R }, r: f.r, v: f.sp / HZ, a: a, rast: a + f.warn * SP.ARMS.lock }); });
-      S.enemies.forEach(function (g) { if (g.dead) return; (g.hits || [[0, 0, g.r]]).forEach(function (h) { L.push({ k: 'g', q: g, x: g.x + h[0], y: g.y + h[1], r: h[2] + R }); }); });
+      S.enemies.forEach(function (g) { if (g.dead) return; (g.hits || [[0, 0, g.r]]).forEach(function (h) { L.push({ k: 'g', q: g, x: g.x + h[0], y: g.y + h[1], r: h[2] + R, a: ramm(g, sieh) }); }); });
       S.ter.forEach(function (b) {
         if (b.kind === 'glut' && b.t > SP.TERRAIN.glut.warn) L.push({ k: 'g', q: b, x: b.x, y: b.y, r: b.r + 3 });
         if (b.kind === 'biss') { if (!seen.has(b)) { seen.add(b); kurz('biss', b.warn); } if (b.t >= b.warn && b.t < b.warn + SP.TERRAIN.biss.dur) L.push({ k: 'z', q: b, y: b.y, a: t - b.t }); }
         if (b.kind === 'sturm') { if (!seen.has(b)) { seen.add(b); kurz('sturm', b.warn); } if (b.t >= b.warn && !b.dead) L.push({ k: 's', q: b, s: b.schild.map(function (s) { return [s.x, s.w / 2]; }), a: t - b.t }); }
+        if (b.kind === 'spur') sieh(b);
         if (b.kind === 'spur' && !seen.has(b)) { seen.add(b); kurz('spur', b.warn); }
       });
       bild.push(L);
       L.forEach(function (h) { if (h.a !== undefined && !h.q.zaehlt && trifft(h, px, py)) { h.q.zaehlt = 1; treffer.push({ h: h, bild: k }); } });
+    }
+    /* Körper, die nach einer Ansage durchstoßen: Stachel (Ziellinie), Welpe und Verfolger (Bahn) */
+    function ramm(g, sieh) {
+      if (g.def.ai === 'lance') { if (g.aimT) { const a = sieh(g); if (g.mode) return a; } }
+      else if (g.def.ai === 'welpe') { if (g.satz) { const a = sieh(g.satz); if (g.satz.t >= g.satz.sek) return a; } }
+      else if (g.def.ai === 'renner') { const b = S.ter.concat(spur).filter(function (q) { return q.kind === 'spur' && Math.abs(q.x - g.x) < 1; })[0]; if (b) { spur.push(b); return geb.get(b); } }
     }
     function trifft(h, x, y) {
       if (h.k === 'b') return sys.onBeam(h.b, x, y, R);
@@ -75,17 +90,17 @@
       if (entkommt(w, w.h.a, w.h.rast)) return;
       /* Stand das Schiff bei der Ansage schon in einem früheren Angriff, muss es vor diesem geflohen sein: ab dessen Ansage rechnen */
       const vor = treffer.filter(function (u) { return u.bild <= w.bild && u.h.a < w.h.a && u.bild > (w.h.a - 0.2) * HZ; }).sort(function (u, z) { return z.h.a - u.h.a; });
-      if (!vor.some(function (u) { return entkommt(w, u.h.a, u.h.rast); })) zu.push(o.id + ' ' + o.f + ' (' + px + ', ' + Math.round(py) + ') ' + { k: 'Geschoss', b: 'Strahl', f: 'Welle', z: 'Biss', s: 'Sturm' }[w.h.k] + (w.h.q.style ? ' ' + w.h.q.style : '') + ' bei ' + (w.bild / HZ).toFixed(1) + ' s, angesagt ' + (w.bild / HZ - w.h.a).toFixed(2) + ' s vorher');
+      if (!vor.some(function (u) { return entkommt(w, u.h.a, u.h.rast); })) zu.push((o.name || o.id + ' ' + o.f) + ' (' + px + ', ' + Math.round(py) + ') ' + { k: 'Geschoss', b: 'Strahl', g: 'Rammstoß', f: 'Welle', z: 'Biss', s: 'Sturm' }[w.h.k] + (w.h.q.style ? ' ' + w.h.q.style : '') + ' bei ' + (w.bild / HZ).toFixed(1) + ' s, angesagt ' + (w.bild / HZ - w.h.a).toFixed(2) + ' s vorher');
     });
     G.stop(); SP.rng = keep; SP.ENEMY_SHOT_SPEED = v0; return { n: treffer.length, zu: zu, min: min };
   };
 
   (SP.selftests = SP.selftests || []).push(function (t) {
-    const A = SP.ANSAGE, an = SP.game.sys.ansage, g = { type: 'goliath', phase: 1 }, k = { type: 'kronos', phase: 1 };
+    const A = SP.ANSAGE, an = SP.game.sys.ansage, g = { type: 'goliath', boss: true, phase: 1 }, k = { type: 'kronos', boss: true, phase: 1 }, ks = function (ph) { return { type: 'kronos', boss: true, phase: ph }; };
     const nah = function (a, b) { return Math.abs(a - b) < 1e-9; };
     t.ok('Z Ansagen: Signaturangriff 1,1 s dauert rund 0,7 s, bei Goliath 0,9 s, in jeder späteren Phase etwas weniger, nie unter der Grenze und nie länger als die Grundzeit',
-      nah(an(k, 1.1, 'voll'), 1.1 * 0.65) && nah(an(g, 1.1, 'voll'), 0.88) && an({ type: 'kronos', phase: 3 }, 1.1, 'voll') < an({ type: 'kronos', phase: 2 }, 1.1, 'voll') && an({ type: 'kronos', phase: 5 }, 0.7, 'voll') === 0.55
-      && an({ type: 'kronos', phase: 5 }, 0.5) === 0.35 && an(k, 0.3) === 0.3 && A.min.ziel >= 0.35 && A.min.voll >= 0.55 && nah(SP.game.sys.abstand(k, 3, 1), 2.65));
+      nah(an(k, 1.1, 'voll'), 1.1 * 0.65) && nah(an(g, 1.1, 'voll'), 0.88) && an(ks(3), 1.1, 'voll') < an(ks(2), 1.1, 'voll') && an(ks(5), 0.7, 'voll') === 0.55
+      && an(ks(5), 0.5) === 0.35 && an(k, 0.3) === 0.3 && A.min.ziel >= 0.35 && A.min.voll >= 0.55 && nah(SP.game.sys.abstand(k, 3, 1), 2.65));
     SP.resetSave();
     let zu = [], n = 0; const min = {}, still = [];
     Object.keys(SP.BOSSES).forEach(function (id) {
@@ -102,16 +117,45 @@
     t.ok('Z jedem Bossangriff entkommt das langsamste Schiff mit 0,25 s Reaktionszeit, auch im Endlosmodus (' + n + ' Treffer nachgerechnet)' + (zu.length ? ': ' + zu.length + ' – ' + zu.slice(0, 6).join('; ') : '') + (still.length ? ' · zu wenig geprüft: ' + still.join(', ') : ''), !zu.length && !still.length);
     t.ok('Z kürzeste Ansagen: ' + Object.keys(min).map(function (a) { return a + ' ' + min[a].toFixed(2); }).join(', '), Object.keys(min).every(function (a) { return min[a] >= (a === 'linie' || a === 'bahn' ? A.min.ziel : a === 'beam' ? 0.5 : A.min.voll) - 1e-9; }));
 
+    /* Alle übrigen Angriffe: jeder Waffenträger jeder Mission, die Gegner mit eigenem Angriff, der Druck und das Gelände */
+    const faelle = [], fall = function (name, mission, auf, sek) { faelle.push({ name: 'M' + (mission + 1) + ' ' + name, mission: mission, auf: auf, sek: sek || 9 }); };
+    const stell = function (typ, x, y, arm) { return function (sys, S, D) { const e = D.spawnEnemy(typ, x, y); if (arm) sys.arm(e, arm); }; };
+    SP.ARMS.carry.slice(0, SP.LEVELS.length).forEach(function (c, i) { Object.keys(c).forEach(function (typ) { if (SP.ENEMIES[typ].solid !== 'turret') c[typ].slice(1).forEach(function (a) { fall(typ + ' ' + a, i, stell(typ, typ === 'querlaeufer' ? 40 : 200, 90, a)); }); }); });
+    [0, 2, 9].forEach(function (i) {
+      fall('stachel', i, stell('stachel', 150, 40)); fall('mine', i, function (sys, S, D) { D.spawnEnemy('mine', 200, SP.gfx.view.H - 260); });
+      ['flanke', 'zange', 'peilung', 'jagd'].forEach(function (a) { fall(a, i ? i : 1, function (sys, S, D) { D.spawnEnemy('panzer', 200, 60); D.update(1 / 60); sys.druckStart[a](S.p); }, 6); });
+      fall('koppler', i, function (sys, S, D) { D.spawnEnemy('koppler', 100, 420); D.spawnEnemy('koppler', 300, 420); }, 14);
+    });
+    fall('hetzer', 8, stell('hetzer', 40, 0)); fall('hetzer', 9, stell('hetzer', 360, 0)); fall('zahnling', 9, stell('zahnling', 200, 90)); fall('welpe', 8, stell('welpe', 200, 100), 14);
+    fall('Verfolger', 8, function (sys) { sys.spur(200, 'jaeger'); }); fall('Biss', 8, function (sys) { sys.biss(0.32); }, 4);
+    [0.05, 0.95].forEach(function (x) { fall('Verfolger am Rand', 8, function (sys) { sys.spur(26 + x * 348, 'drone'); }, 4); });
+    SP.LEVELS.forEach(function (L, i) { SP.stagesOf(L).forEach(function (s) { (s.terrain || []).forEach(function (d) { if (d.kind === 'sturm') fall('Sturm', i, function () { SP.game.TER.sturm.start(d); }, 4); }); }); });
+    let zu2 = [], n2 = 0; const min2 = {}, stumm = {};
+    faelle.forEach(function (o, k) {
+      const gel = / (Sturm|Biss)/.test(o.name); let m = 0;
+      (gel ? [[200, 1], [14, 1], [386, 1], [100, 1], [300, 1]] : [[200, / welpe/.test(o.name) ? 0.82 : 1], [k % 2 ? 60 : 330, / welpe/.test(o.name) ? 0.8 : 0.85]]).forEach(function (q, j) {
+        const r = SP.ausweichProbe({ name: o.name, mission: o.mission, auf: o.auf, x: q[0], y: q[1], sek: o.sek, saat: 5 * k + j + 1, tempo: j ? 1.15 : 1 });
+        m += r.n; zu2 = zu2.concat(r.zu); Object.keys(r.min).forEach(function (a) { if (!(min2[a] <= r.min[a])) min2[a] = r.min[a]; });
+      });
+      n2 += m; const g = o.name.split(' ')[1]; stumm[g] = (stumm[g] || 0) + m;
+    });
+    const still2 = Object.keys(stumm).filter(function (g) { return !stumm[g]; });
+    SP.ansageBefund2 = { n: n2, zu: zu2, min: min2, stumm: stumm };
+    t.ok('Z auch jedem anderen angesagten Angriff entkommt es: ' + faelle.length + ' Fälle, ' + n2 + ' Treffer nachgerechnet' + (zu2.length ? ': ' + zu2.length + ' – ' + zu2.slice(0, 8).join('; ') : '') + (still2.length ? ' · nie getroffen: ' + still2.join(', ') : ''), !zu2.length && !still2.length);
+    t.ok('Z kürzeste Ansagen der Gegner und des Geländes: ' + Object.keys(min2).map(function (a) { return a + ' ' + min2[a].toFixed(2); }).join(', '), Object.keys(min2).every(function (a) { return min2[a] >= (a === 'linie' || a === 'bahn' ? A.min.ziel : a === 'front' || a === 'arc' || a === 'sturm' || a === 'biss' || a === 'spur' ? A.min.voll : 0.35) - 1e-9; }));
+    SP.game.start(0); const f0 = an(null, 1); SP.game.stop(); SP.game.start(2); const f2 = an(null, 1), f3 = an({ type: 'panzer' }, 1); SP.game.stop();
+    t.ok('Z Gegner und Gelände: M1 und M2 höchstens 15 % kürzer, ab M3 rund 30 %', nah(f0, 0.85) && nah(f2, 0.7) && nah(f3, 0.7) && an(null, 0.4) === 0.35);
+
     /* Wächter: Aufladung und Zielschuss */
     const zeit = {}, gd = [];
     SP.LEVELS.forEach(function (L, i) { SP.stagesOf(L).forEach(function (s) { if (s.guard) gd.push([i, s.guard.type, s.guard.arm]); }); });
     gd.forEach(function (q) {
       const G = SP.game; G.start(q[0]); const D = G.dev(), S = D.S; S.queue.length = 0; S.terQ = []; S.weapons = []; S.bossSpawned = true;
       const e = G.sys.arm(D.spawnEnemy(q[1], 200, 120), q[2]); e.guard = true; let k = 0;
-      for (let i = 0; i < 700; i++) { S.p.inv = 1; e.hp = e.maxhp; e.y = 120; const v = e.arm.k; D.update(1 / 60); if (e.arm.k > 0 && !S.over) { G.sys.ansageWaechter(e, 1 / 60); k++; } else if (v > 0) { zeit[e.arm.kind] = Math.max(zeit[e.arm.kind] || 0, k / 60); k = 0; } }
+      for (let i = 0; i < 700; i++) { S.p.inv = 1; e.hp = e.maxhp; e.y = 120; const v = e.arm.k; D.update(1 / 60); if (e.arm.k > 0 && !S.over) { k++; } else if (v > 0) { zeit[e.arm.kind] = Math.max(zeit[e.arm.kind] || 0, k / 60); k = 0; } }
       G.stop();
     });
-    t.ok('Z Wächter laden Aufladung und Zielschuss schneller, keine Ansage unter 0,2 s: ' + Object.keys(zeit).map(function (a) { return a + ' ' + zeit[a].toFixed(2); }).join(', '), Object.keys(zeit).length > 0 && Object.keys(zeit).every(function (a) { return zeit[a] >= 0.2 && zeit[a] <= (A.guard[a] || SP.ARMS.tele[a]) + 0.05; }));
+    t.ok('Z Wächter laden Aufladung und Zielschuss schneller, keine Ansage unter 0,2 s: ' + Object.keys(zeit).map(function (a) { return a + ' ' + zeit[a].toFixed(2); }).join(', '), Object.keys(zeit).length > 0 && Object.keys(zeit).every(function (a) { return zeit[a] >= 0.2 && zeit[a] <= SP.ARMS.tele[a] * (a === 'aim' || a === 'charge' ? 0.86 : 1) + 0.05; }));
     SP.resetSave();
   });
 })();
