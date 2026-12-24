@@ -71,6 +71,7 @@
       FX.kill(e);
       if (e.guard) sys.guardKill();
       if (e.def.split) sys.splitEnemy(e);
+      if (e.def.rest) sys.rest(e);   // hinterlässt etwas (umfeld.js)
       S.shake = Math.max(S.shake, 2);
     }
   }
@@ -577,7 +578,7 @@
 
       /* Hitze: aktive Waffen heizen auf, die Kühlung führt ab; bei 100 ist die Bewaffnung gesperrt. */
       S.beams.length = 0;
-      p.heat = Math.max(0, p.heat - st.cool * dt);
+      p.heat = Math.max(0, p.heat - st.cool * (S.kuehl || 1) * dt);   // kuehl: Hitze oder Kälte des Umfelds (umfeld.js)
       if (p.overheat && p.heat <= SP.HEAT_RESUME) p.overheat = false;
       if (!S.over && !p.overheat && !(p.stunT > 0) && !(p.flingT > 0)) {   // betäubt oder geschleudert: die Waffen schweigen
         const over = p.skill === 'overcharge', boost = (phase ? 1.5 : over ? 1.3 : 1) * (SP.ENERGY.WEAPON_MIN + (1 - SP.ENERGY.WEAPON_MIN) * p.pf);   // ohne Strom feuern die Waffen langsamer
@@ -617,7 +618,7 @@
         if (b.pierce > 0) { b.pierce--; (b.hit || (b.hit = [])).push(e); }
         else { b.dead = true; break; }
       }
-      if (!b.dead && sys.pbTerrain(b)) b.dead = true;
+      if (!b.dead && sys.pbTerrain(b, dt)) b.dead = true;
     }
   }
   function updateDrops(dt) {

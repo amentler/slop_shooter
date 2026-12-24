@@ -1,4 +1,4 @@
-﻿# Standardprüfung (ARCHITEKTUR.md 5.2): Selbsttest mit Fingerabdruck, Zeitraffer aller sechs Missionen und des Testgeländes
+﻿# Standardprüfung (ARCHITEKTUR.md 5.2): Selbsttest mit Fingerabdruck, Zeitraffer aller acht Missionen und des Testgeländes
 # mit festem Zufall, Tonprüfung, Ansichten. Je Prüfung eine Zeile OK / ABWEICHUNG / FEHLER mit Seitentitel, am Ende eine
 # Gesamtzeile. Rückgabewert 0 = kein Fehler (Abweichungen von tools\soll.txt zählen nicht als Fehler, gehören aber
 # begründet in den Bericht), 1 = mindestens ein Fehler.
@@ -41,6 +41,8 @@ $liste = @(
   @("sim-m4",           "?test=3&$aegis&sim=600&god=1&seed=1", "520,900", "win", ""),
   @("sim-m5",           "?test=4&$aegis&sim=600&god=1&seed=1", "520,900", "win", ""),
   @("sim-m6",           "?test=5&ship=aegis&mods=supernova:3,photonenfaecher:3,napalm:3,kugelhagel:3,breit:3&eq=cooler:2,gen:2,shield:1,armor:1&eqlvl=3&wcool=3&sim=700&god=1&seed=1", "520,900", "win", ""),
+  @("sim-m7",           "?test=6&ship=aegis&mods=supernova:5,photonenfaecher:5,gauss:5&sim=700&god=1&seed=1", "520,900", "win", ""),
+  @("sim-m8",           "?test=7&ship=aegis&mods=supernova:5,photonenfaecher:5,gauss:5&sim=700&god=1&seed=1", "520,900", "win", ""),
   @("sim-testgelaende", "?test=test&mods=prisma,flamme,blase_drohne&sim=20&seed=1", "900,900", "laeuft", ""),
   @("audiotest",        "?audiotest=1", "900,900", "audio", ""),
   @("hangar",           "?view=hangar&credits=9999", "900,1400", "ansicht", ""),
@@ -54,7 +56,7 @@ if ($file) {
   $liste += , @("datei-werkstatt",  "?view=werkstatt&mods=laser,streu:2,welle_drohne&ups=3&credits=5000", "900,1400", "ansicht", $fileBase)
 }
 # Dieser Lauf wird ein zweites Mal gerechnet; der Titel muss derselbe sein (Zeitraffer wiederholbar).
-$doppelt = @("sim-m5")
+$doppelt = @("sim-m5", "sim-m8")
 
 function Test-Antwort([string]$adresse) { try { return (Invoke-WebRequest -UseBasicParsing ($adresse + "index.html") -TimeoutSec 3).StatusCode -eq 200 } catch { return $false } }
 # Liefert die Adresse genau diesen Ordner aus? Verglichen werden index.html und alle Dateien unter js\ und css\.

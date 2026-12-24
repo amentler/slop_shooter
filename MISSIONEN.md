@@ -1,9 +1,9 @@
 # Missionen – Etappen und Missionen 7 bis 10
 
-Stand: 24.12.2026, Leveldesign. Gebaut: Etappen der Missionen 1 bis 6 (Aufgaben E1–E4, siehe 2.1). Missionen 7 bis 10: Konzept. Grundlage: `SPIELDEFINITION.md`, `ARCHITEKTUR.md`, `GEGNER.md`,
+Stand: 24.12.2026, Leveldesign. Gebaut: Etappen der Missionen 1 bis 6 (Aufgaben E1–E4, siehe 2.1) und die Missionen 7 und 8 (siehe 3.8). Missionen 9 und 10: Konzept. Grundlage: `SPIELDEFINITION.md`, `ARCHITEKTUR.md`, `GEGNER.md`,
 `WIRTSCHAFT.md`, `BALANCE.md`, `CRAFTING.md`, `VFX.md`, `js/data/levels.js`, `js/data/world.js`, `js/game/*`.
 
-**Nichts davon wurde gespielt oder simuliert.** Zeiten, Summen und Anteile sind aus den Daten gerechnet; alle Zahlen sind
+**Vom Konzept wurde nichts gespielt; Gebautes ist nur simuliert (2.1, 3.8).** Zeiten, Summen und Anteile sind aus den Daten gerechnet; alle Zahlen sind
 Startwerte [V] für das Balancing. W = Einnahme eines Siegs nach `WIRTSCHAFT.md` 1.1. Feldmaße: 400 breit, 600–860 hoch.
 
 Inhalt: 1 Etappenregeln · 2 Missionen 1–6 · 3 Missionen 7–10 · 4 Datenformat · 5 Aufgaben · 6 Annahmen, Widersprüche, offene Fragen · 7 Wellenpläne 7–10
@@ -332,6 +332,34 @@ blitzt beim Schlag; Sound legt einen Herzschlag darunter. Das Bild allein muss g
 
 Heckwaffe: Vor jeder dritten Wand in Phase 3 kommen zwei Drohnen als Überholer. Getrennte Spuren: Kronos steht fast still
 (±40) und ist breit genug für alle Flügelwaffen.
+
+### 3.8 Gebaut: Missionen 7 und 8, Abweichungen vom Konzept
+
+Daten: `js/data/levels-more.js`; Regeln: `js/game/umfeld.js`, `bosses-more.js`; Bild: `js/gfx/umfeld.js`, `boss-art-more.js`; Prüfung:
+`js/tests/missionen78.js`. Hintergrund: `welt` 0/1/2 je Etappe, Kennungen `spiegelmeer` und `zwielicht`.
+
+| Mission | Etappen und Wächter (Waffe) | Boss (Waffen) | Dauer guter Pilot | Versuche gut / mittel |
+|---|---|---|---|---|
+| 7 Spiegelmeer | Treibeis, Eiswart (Photonenlanze 6) · Spiegelgasse, Schleifer (Gauss-Repetierer 6) · Kabinett | Narziss (Photonenfächer 7, Prismen-Railgun 7) | 190 s | 1,9 / 4,5 |
+| 8 Zwielicht | Tagseite, Sonnenknecht (Napalmwerfer 7) · Nachtseite, Nachtmahr (Frostkugel 7) · Dämmerung | Janus (Supernova 8, Frosthagel 8) | 195 s | 1,5 / 3,2 |
+
+- **Druck** (`js/game/druck.js`, Werte `SP.DRUCK`, je Mission das Feld `druck`): Neben den Wellen laufen angekündigte Angriffe, die den Spieler
+  in Bewegung halten: Randgeschütz mit Vorhalt am näheren Rand (`flanke`), drei Bahnen von links und rechts (`zange`), drei Strahlen
+  nacheinander in Flugrichtung (`peilung`), Kette mit Vorhalt vom Boss oder einem Gegner (`jagd`). Ansage 0,95 s, die letzten 0,4 s steht die
+  Linie still. Wer stehen bleibt, wird an jeder Stelle getroffen (Selbsttest). Gilt auch im Bosskampf.
+- Messlatte seit 24.12.2026: 2,5–3,5 Versuche für den Auftraggeber, der Mission 3 bis 6 beim ersten Mal schafft. Er liegt damit nahe am guten
+  Piloten der Messung; der gemessene Wert gut/mittel klammert das Ziel ein. Stellschrauben: `dmgMul` der Mission (einziger Schadensfaktor, keine
+  Faktoren je Etappe) und `druck.every`/`boss`.
+
+- Statt der Prägungen, Gruppen und Zwischengegner aus `GEGNER.md` (nicht vorhanden): dichtere flache Wellen, je Mission ein neuer Gegner
+  (`spiegler` Ebenbild, `glutling` Glutling) und Wächter (Eiswart, Schleifer, Sonnenknecht, Nachtmahr).
+- `hpMul`, Boss-Leben und `dmgMul` liegen unter bzw. über den Startwerten in 3.1, weil sie an den heutigen Waffen gemessen sind.
+- Narziss: Die Platten zerspringen schon mit Phase 2, sonst stünden sie dem Ebenbild im Weg. Der Tausch ist ein halber Umlauf (2 s) statt
+  eines Sprungs. In Phase 3 kommt der Prismenstrahl (1,1 s angesagt) statt des Zielschusses.
+- Janus: In Phase 3 zieht immer die Frosthälfte hinter das Schiff, die Gluthälfte bleibt vorn. Alle Lücken im Geschossring sind mit zwei
+  Linien angezeigt.
+- Nachts sind Boss und Wächter immer voll zu sehen. Eigene Strahlen enden an Spiegeln wie an anderem Gelände.
+- Der Händler verkauft nach Mission 7 und 8 weiterhin bis Stufe 6.
 
 ### 3.7 Kulissen und Klänge (Bestellungen)
 

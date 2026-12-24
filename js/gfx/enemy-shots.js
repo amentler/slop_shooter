@@ -65,6 +65,7 @@
       c.globalAlpha = 1; c.strokeStyle = FOE; c.lineWidth = 1.8; c.beginPath(); c.arc(b.x, b.y, b.r + 3, 0, TAU); c.stroke();
       c.fillStyle = '#ffffff'; c.beginPath(); c.arc(b.x, b.y, Math.max(1.8, b.r * 0.42), 0, TAU); c.fill();
     }
+    c.strokeStyle = '#ffffff'; c.lineWidth = 1.6; for (const b of S.eb) if (b.prall) { c.globalAlpha = 0.9; c.beginPath(); c.arc(b.x, b.y, b.r + 4.5, 0, TAU); c.stroke(); }   // abgeprallt: heller Saum
     for (const b of S.eb) if (b.hit) mark(c, effectOf(b.hit), b.x, b.y, b.r + 3, Math.atan2(b.vy, b.vx), t);
     c.globalAlpha = 1;
   };

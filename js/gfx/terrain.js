@@ -52,6 +52,7 @@
       else if (gfx.TER[b.kind]) gfx.TER[b.kind](c, b, S.t);
     }
     c.globalAlpha = 1;
+    if (S.L.id === 'spiegelmeer') gfx.spiegelgasse(c, S, S.t);
   }
   /* Gelände-Gegner als Flächen: zerstörbarer Meteorit und Geschütz (Sockel + drehbares Rohr). */
   function drawSolid(c, e) {   // zerstörbarer Meteorit; das Geschütz zeichnet enemy-art.js
@@ -60,6 +61,6 @@
     gfx.fxBody(c, e);
   }
 
-  gfx.TER = {};   // weitere Geländearten: js/gfx/druck.js
+  gfx.TER = {};   // weitere Geländearten: js/gfx/umfeld.js
   gfx.drawTerrain = drawTerrain; gfx.drawSolid = drawSolid;
 })();

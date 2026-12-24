@@ -30,6 +30,7 @@
     const S = G.S;
     const T = SP.TERRAIN;
     S.banner = { txt: T.warn[d.kind], life: 2, warn: true };
+    if (TER[d.kind]) { TER[d.kind].start(d); return; }
     if (d.kind === 'meteore') { S.ter.push({ kind: 'meteore', d: d, end: S.t + d.dur, next: 1.5 }); return; }
     if (d.kind === 'gang') {
       const st = [[-0.06, -0.06]];
@@ -38,7 +39,7 @@
         st.push([w[0] * k, w[1] * k]);
       });
       st.push([-0.06, -0.06]);
-      const b = { kind: 'gang', x: 0, y: -T.lead, st: st, step: d.step, speed: d.speed, color: d.color || '#8fa6d8', len: (st.length - 1) * d.step };
+      const b = { kind: 'gang', x: 0, y: -T.lead, st: st, step: d.step, speed: d.speed, color: d.color || '#8fa6d8', len: (st.length - 1) * d.step, spiegel: d.spiegel };
       S.ter.push(b);
       (d.guns || []).forEach(function (g) {
         const i = g[0] + 1, left = g[1] === 'l';
@@ -71,6 +72,7 @@
   }
   function updateTerrain(dt) {
     const S = G.S;
+    S.kuehl = 1; S.nacht = 0;   // Umfeld dieses Bildes (umfeld.js)
     while (S.terI < S.terQ.length && S.terQ[S.terI].t <= S.t) startTerrain(S.terQ[S.terI++]);
     if (S.L.druck) sys.druck(dt);   // Angriffe, die in Bewegung halten (druck.js)
     if (!S.ter.length) return;
@@ -109,8 +111,9 @@
     const S = G.S;
     for (const b of S.ter) {
       if (b.kind === 'rock') { const dx = x - b.x, dy = y - b.y, rr = b.r * ROCK_HIT + r; if (dx * dx + dy * dy < rr * rr) return true; }
-      else if (b.kind === 'plattform') { if (Math.abs(x - b.x) < b.w / 2 + r && Math.abs(y - b.y) < b.h / 2 + r) return true; }
+      else if (b.kind === 'plattform' || b.kind === 'schild') { if (Math.abs(x - b.x) < b.w / 2 + r && Math.abs(y - b.y) < b.h / 2 + r) return true; }
       else if (b.kind === 'gang') { if (gangEdge(b, y) && (x - r < GL || x + r > GR)) return true; }
+      else if (TER[b.kind] && TER[b.kind].hit && TER[b.kind].hit(b, x, y, r)) return true;
     }
     return false;
   }
@@ -122,9 +125,11 @@
     return max;
   }
   /* Spielergeschoss endet am Gelände (Explosivgeschosse zünden dort). */
-  function pbTerrain(b) {
+  function pbTerrain(b, dt) {
     const S = G.S;
-    if (!S.ter.length || !terrainHit(b.x, b.y, 2)) return false;
+    if (!S.ter.length) return false;
+    const m = sys.bounce(b, false, dt);   // Spiegel: einmal abgeprallt, danach endet das Geschoss am Gelände
+    if (m === 1 || (!m && !terrainHit(b.x, b.y, 2))) return false;
     if (b.explode) {
       FX.blast(b.x, b.y, b.explode, b);
       for (const o of S.enemies) {
@@ -140,7 +145,9 @@
   function ebTerrain(b, dt) {
     const S = G.S;
     if (b.free > 0) { b.free -= dt; return false; }
-    return S.ter.length > 0 && terrainHit(b.x, b.y, 0);
+    if (!S.ter.length) return false;
+    const m = sys.bounce(b, true, dt);
+    return m === 2 || (!m && terrainHit(b.x, b.y, 0));
   }
   /* Schiebt das Schiff aus dem Gelände; Berührung kostet Hülle/Schild, tötet aber nicht sofort. */
   function terrainPush(p) {
@@ -154,7 +161,7 @@
         if (p.y >= V.H - V.bot - 1 && Math.abs(dx) < 4) dx = dx < 0 ? -4 : 4;   // am unteren Rand zur Seite ausweichen lassen
         const d = Math.sqrt(dx * dx + dy * dy) || 1;
         p.x = b.x + dx / d * rr; p.y = b.y + dy / d * rr; hit = true;
-      } else if (b.kind === 'plattform') {
+      } else if (b.kind === 'plattform' || b.kind === 'schild') {
         const hw = b.w / 2 + 10, hh = b.h / 2 + 12, dx = p.x - b.x, dy = p.y - b.y;
         if (Math.abs(dx) >= hw || Math.abs(dy) >= hh) continue;
         if (hw - Math.abs(dx) < hh - Math.abs(dy) || (dy > 0 && b.y + hh > V.H - V.bot)) p.x = b.x + (dx < 0 ? -hw : hw);
@@ -164,7 +171,7 @@
         let l = -99, r = W + 99;
         for (let o = -14; o <= 10; o += 12) if (gangEdge(b, p.y + o)) { l = Math.max(l, GL); r = Math.min(r, GR); }
         if (p.x < l + 10) { p.x = l + 10; hit = true; } else if (p.x > r - 10) { p.x = r - 10; hit = true; }
-      }
+      } else if (TER[b.kind] && TER[b.kind].push && TER[b.kind].push(b, p)) hit = true;
     }
     if (!hit) return;
     p.x = Math.max(14, Math.min(W - 14, p.x)); p.y = Math.max(50, Math.min(V.H - V.bot, p.y));

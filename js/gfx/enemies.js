@@ -46,6 +46,7 @@
     }
     for (const e of S.enemies) {
       if (e.y < -140) continue;
+      if (S.nacht > 0 && gfx.nachtlicht(c, e, t)) continue;   // Nachtseite: ferne Gegner sind nur Lichter (umfeld.js)
       if (e.burnT > 0) FX.heat(c, e, t);
       gfx.drawEnemy(c, e, t);
     }
