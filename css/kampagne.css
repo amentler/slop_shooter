@@ -34,3 +34,5 @@
 /* Hauptmenü ohne Rollen: niedrig (Browserleiste) enger, quer zweispaltig unter dem Schriftzug */
 @media (max-height: 660px) { .menu { gap: 8px; } .menu .btn.big { min-height: 50px; padding: 6px 12px; line-height: 1.2; } .menu #titel { width: min(95vw, 44vh); margin-bottom: 8px; } }
 @media (min-width: 600px) and (max-height: 460px) { .menu { display: grid; grid-template-columns: 1fr 1fr; width: min(620px, 92vw); } .menu #titel { grid-column: 1 / -1; justify-self: center; width: min(95vw, 60vh); margin: 0; } #menu-note { grid-column: 1 / -1; } }
+/* Hauptmenü im niedrigen Querformat: vier Zeilen seit dem Knopf der Szenarien */
+@media (min-width: 600px) and (max-height: 340px) { .menu { gap: 6px 8px; } .menu .btn.big { min-height: 44px; padding: 2px 12px; } .menu #titel { width: min(95vw, 44vh); } }
