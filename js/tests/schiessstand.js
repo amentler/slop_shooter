@@ -48,6 +48,20 @@
     const c1 = vis('#ws-detail .d-only') && ['sellW', 'split'].every(function (x) { return vis('#ws-detail [data-act="' + x + '"]'); }) && ['raiseW', 'upAdd', 'combine', 'equipW'].every(function (x) { return vis('#ws-detail [data-act="' + x + '"]'); });
     tap('.p-lager .tile[data-arg="laser:1"]');
     ok('S Waffenblatt: Zahlen erst nach „Details", Seltenes erst nach „Mehr", andere Waffe klappt beides zu', c0 && c1 && !vis('#ws-detail .d-only'));
+    /* Verschmelzen und Halle */
+    s.inv = { "laser:1": 1, "gewehr:1": 1, "streu:1": 2 }; s.slots = s.slots.map(function () { return null; }); s.slots[0] = "laser:1"; s.recipes = {}; SP.fixSlots(); SP.ui.show("werkstatt");
+    const F = SP.ui.halle, ruhig = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    SP.ui.run(function () { SP.ui.bench.quick("laser:1", "gewehr:1", 0); });
+    const d0 = SP.invCount("rail:1") === 1 && s.slots[0] === "rail:1" && all(".fit.fresh.gross").length === 1, stand = SP.exportSave(), d1 = ruhig || (F.busy() && !!q("#fusion.fresh"));
+    if (q("#fusion")) q("#fusion").click();
+    ok("S Verschmelzen: das Ergebnis ist schon gebaut und eingebaut, Antippen überspringt das Bild und ändert nichts", d0 && d1 && !F.busy() && !q("#fusion") && all(".fit.gross").length === 1 && SP.exportSave() === stand);
+    F.fusion({ parts: ["laser:1", "gewehr:1"], key: "rail:1" }); SP.ui.show("menu"); const e0 = !F.busy();
+    SP.ui.show("werkstatt"); F.fusion({ parts: ["laser:1", "gewehr:1"], key: "rail:1" }); G.start(0); const e1 = !F.busy() && !!G.S, l = SP.gfx.leucht.leinwand();
+    G.stop(); SP.ui.show("werkstatt");
+    ok("S Seitenwechsel und Missionsstart beenden das Verschmelzen, die Leuchtschicht liegt wieder über dem Spielfeld", e0 && e1 && (!l || l.previousElementSibling === document.getElementById("cv")));
+    SP.ui.wsTab("lager"); tap('.p-lager .tile[data-arg="streu:1"]'); tap('#ws-detail [data-act="equipW"]');
+    const neu = all(".dock-bay .sock.rein").length; SP.ui.render();
+    ok("S Einbauen rastet sichtbar ein, genau an der neuen Waffe", neu === 1);
     Z.close(); SP.importSave(keep); SP.ui.show('menu');
   });
 })();
