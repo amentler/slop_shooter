@@ -6,7 +6,7 @@
      abstand  = mittlerer Farbabstand in % (0 = nichts zu sehen): Median und schwächstes Zehntel · weg = % der Geschosse mit Abstand unter 6 oder Kontrast unter 3
      schiff   = Ähnlichkeit des Schiffsumrisses mit dem Bild ohne eigene Effekte (1 = unverdeckt) · weiss = % überstrahlter Bildpunkte vor dem Schiff
      bunt     = mittlere Farbsättigung (HSV) des Schussfelds in %
-   ?fall=m9-stark,wild1,pr-echo,spiegelbild (Proben mit den Waffen aus m9-stark) · &mass=360,640 · &gl=0 ohne WebGL · &bloom=0 · &grafik=spar · &stand=<Adresse eines anderen Stands> · &bild=1 zeigt je Fall ein Bild · &n=30 Messungen */
+   ?fall=m9-stark,wild1,pr-echo,spiegelbild,schleich (Proben und Schleichflug mit den Waffen aus m9-stark) · &mass=360,640 · &gl=0 ohne WebGL · &bloom=0 · &grafik=spar · &stand=<Adresse eines anderen Stands> · &bild=1 zeigt je Fall ein Bild · &n=30 Messungen */
 (function (q, w0, ziel) {
   const SP = w0.SP, G = SP.game, gfx = SP.gfx, V = gfx.view, L = gfx.leucht, P = SP.pruefstand, out = {}, N = +(q.get('n') || 24);
   const W = function (m, waffen, co) { return { m: m, schiff: 'aegis', waffen: waffen, co: co, kuehler: 4, geraete: ['kapgen:4', 'kapgen:4', 'energie:4', 'energie:4', 'panzer:4', 'copilot:4'], attr: 9 }; };
@@ -29,14 +29,14 @@
   if (q.get('grafik')) SP.save.grafik = q.get('grafik'); else gfx.quality.halten();
   SP.save.bloom = q.get('bloom') !== '0'; SP.devForce = true; if (!P.an() && !P.betreten()) throw new Error('Prüfstand geht nicht auf'); SP.save.bloom = q.get('bloom') !== '0';
   (q.get('fall') || 'm7-stark,m8-stark,m9-stark,m10-stark,wild1,wild2,wild3').split(',').forEach(function (id) {
-    const probe = SP.PROBEN.filter(function (x) { return x.id === id; })[0], s = WILD[id] || SP.szenario.von(probe ? 'm9-stark' : id); P.setze(SP.szenario.bau(s), true); SP.save.bloom = q.get('bloom') !== '0';
+    const probe = id === 'schleich' ? { karte: SP.SCHLEICH, m: SP.SCHLEICH.idx } : SP.PROBEN.filter(function (x) { return x.id === id; })[0], s = WILD[id] || SP.szenario.von(probe ? 'm9-stark' : id); P.setze(SP.szenario.bau(s), true); SP.save.bloom = q.get('bloom') !== '0';
     z = 5; SP.rng = rng; w0.Math.random = rng;
     if (probe) { G.sonder = probe.karte; G.start(probe.m, 0); } else G.start(s.m, 0); const D = G.dev(); G.pilot(2);
     const K = [], A = [], F = [], C = [], B = []; let last = null, nr = 0;
     for (let i = 0; nr < N && i < 9000; i++) {
       const S = G.S, p = S.p; if (!S || S.ended) break;
       p.inv = 1; p.heat = 0; p.overheat = false; p.energy = 1e4; S.over = null; S.weapons.forEach(function (w) { w.on = true; if (w.charge && w.ready) w.trig = true; }); D.update(1 / 60);
-      if (i < 600 || i % 20 || S.enemies.length < 2) continue;
+      if (i < 600 || i % 20 || S.enemies.length < (probe ? 1 : 2)) continue;
       nr++; const eb = S.eb, s1 = V.scale, r = 9;
       const raster = []; ['kugel', 'pfeil', 'tropfen', 'schwer', 'ring'].forEach(function (l, a) { for (let j = 0; j < 5; j++) raster.push({ x: Math.max(12, Math.min(388, p.x + (a - 2) * 34 + (j % 2) * 12)), y: Math.max(20, p.y - 46 - j * 52 - a * 7), vx: 0, vy: 90, r: 4.5 * SP.SIZE.foeShot, look: l, color: '#ffb03d' }); });
       p.inv = 0; p.touchT = 0; S.shake = 0; S.kick = null; S.banner = null; S.eb = []; const ohne = aufnahme(); S.eb = raster; const da = aufnahme(); last = last || null;
