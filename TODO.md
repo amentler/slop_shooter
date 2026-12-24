@@ -1,4 +1,4 @@
-﻿# Vektorglut – Entwicklungsplan
+﻿# Blastageddon – Entwicklungsplan
 
 Was das Spiel sein soll, steht in `SPIELDEFINITION.md`. Diese Datei hält fest, was umgesetzt, geprüft, in Arbeit und noch zu tun ist. Stand: 23.12.2026, am Code im Hauptordner geprüft.
 
@@ -8,7 +8,7 @@ Was das Spiel sein soll, steht in `SPIELDEFINITION.md`. Diese Datei hält fest, 
 - Aufgabenkürzel werden immer mit ihrer Datei genannt, weil W1 bis W6 in `WAFFEN.md`, `WERKSTATT.md` und `WIRTSCHAFT.md` vorkommen.
 
 ## Umgesetzt
-- [x] Umbenennung in Vektorglut samt Übernahme alter Spielstände
+- [x] Umbenennung in Blastageddon (zuvor Vektorglut, Starfall Protocol) samt Übernahme alter Spielstände; Name nur noch in `js/data/meta.js`
 - [x] Sechs Missionen mit sechs Bossen, 15 Einträge in der Gegnerliste (davon 11 eigenständige Typen), Gelände; Mission 1 schwieriger
 - [x] Gegner 5 % schneller, Attribut Wendigkeit, Zusammenstoß zerstört Gegner und Wingmen
 - [x] Vier Schiffe; Startschiff Vanguard klein, wendig, mit drei Waffenplätzen und je einem Platz für Booster und Schild
@@ -86,7 +86,7 @@ Stützt sich auf abgelegte Ergebnisse, nicht auf einen neuen Lauf.
 Die Nummer in Klammern nennt den Abschnitt in `SPIELDEFINITION.md`.
 
 Vom Auftraggeber:
-- [ ] Name Vektorglut bestätigen; Markenregister nicht geprüft (1)
+- [ ] Name Blastageddon ist vorläufig; Verfügbarkeit und Markenregister nicht geprüft (1)
 - [ ] Ton und Musik bestätigen (3)
 - [ ] Höchstens fünf Waffenknöpfe, aber sechs Waffen bei fünf Plätzen und Co-Pilot: kein Knopf für den Co-Piloten oder sechs Knöpfe? (3)
 

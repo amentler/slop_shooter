@@ -1,4 +1,4 @@
-# Vektorglut – Spieldefinition
+# Blastageddon – Spieldefinition
 
 Diese Datei hält alle Anforderungen und Entscheidungen fest, damit das Spiel eindeutig definiert ist.
 Sie beschreibt den Soll-Zustand. Was geprüft, in Arbeit und noch zu tun ist, steht in `TODO.md`; dort steht auch die Sammelliste der offenen Punkte.
@@ -43,9 +43,10 @@ Die Kürzel W1 bis W6 kommen in drei Dateien vor. Deshalb wird immer die Datei m
 - [A] Der Tech- und Crafting-Baum ist groß.
 - [A] Das ganze Spiel in etwa 1–2 Stunden durchzuspielen ist völlig in Ordnung. Der Spieler hat ständig das Gefühl voranzukommen; langsame Schinderei gibt es nicht. Ältere Richtwerte, die dem widersprechen, sind überholt und werden vom Balancing angepasst.
 - [A] Läuft lokal (`localhost`) und als private gehostete Seite.
-- [A] Der frühere Name „Starfall Protocol" ist an ein anderes Spiel vergeben; das Spiel bekommt einen neuen, noch nicht vergebenen Namen.
-- [V] Das Spiel heißt **Vektorglut**. Der Name ist im Spiel umgesetzt, der Projektordner behält seinen alten Namen. Geprüft wurden Websuche, Steam, App Store und itch.io.
-- [O] Der Auftraggeber muss den Namen bestätigen. Die Markenregister wurden nicht geprüft.
+- [A] Das Spiel heißt vorerst **Blastageddon**. Der Name kann sich wieder ändern (frühere Namen: Starfall Protocol, Vektorglut).
+- [V] Der Name steht im Code an genau einer Stelle (`js/data/meta.js`); Seitentitel und Schriftzug leiten sich davon ab. Projektordner, Speicherschlüssel und Name der Exportdatei behalten frühere Namen, damit jeder alte Spielstand und Exporttext weiter lädt.
+- [V] Der Schriftzug auf dem Startbildschirm steht in zwei Zeilen (BLASTA / GEDDON) aus Neonbuchstaben, die eine Explosion in Splitter reißt: ein kurzer Auftritt beim Laden der Seite, danach ein ruhiges Bild.
+- [O] Verfügbarkeit des Namens (Websuche, Läden, Markenregister) ist nicht geprüft.
 
 ## 2. Technik
 

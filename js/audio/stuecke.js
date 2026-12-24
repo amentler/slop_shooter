@@ -1,4 +1,4 @@
-/* Vektorglut – die Stücke (SP.songs.list) samt Schlagzeugmustern (drums) und Fills (fills). Eigene Kompositionen, nur Daten.
+/* Die Stücke (SP.songs.list) samt Schlagzeugmustern (drums) und Fills (fills). Eigene Kompositionen, nur Daten.
    Tonfolge = Zeichen im Sechzehntelraster, 16 je Takt; Zahlen sind Halbtöne über dem Grundton (root, MIDI):
      5 abgedämpfter Anschlag   P5 offener Powerchord   V5 Powerchord, der nach unten wegtaucht   n5 offener Einzelton (mit Oktave)
      ^5 Ton von unten gezogen  >5 hinübergleiten ohne Anschlag   0:3:7 mehrere Töne (Fläche)

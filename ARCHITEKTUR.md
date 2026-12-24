@@ -79,6 +79,7 @@ Reihenfolge = Ladereihenfolge in `index.html`. Eine Datei darf **beim Laden** nu
 |---|---|---|
 | `js/core.js` | Namensraum, Ereignisse, Zufall, kleine Helfer. Kein Spielwissen. Ab U1 auch die leeren Anmeldelisten `SP.dev`. | Kern |
 | `js/data/meta.js` | Name des Spiels, Speicherschlüssel, Name der Exportdatei. | Kern |
+| `js/ui/titel.js`, `css/titel.css` | Seitentitel und Schriftzug des Startbildschirms aus `SP.META.name`. Steht direkt hinter `meta.js`, damit beides früh da ist; braucht sonst nichts. Geprüft in `js/tests/titel.js`. | Kern |
 | `js/data/balance.js` | Attribute, Energie, Hitze, Waffen-Upgrades, Drops, Münzen, Preisformeln, Platzregeln. Bekommt **keine neuen Themenblöcke** mehr (5.5). | Balancing |
 | `js/data/ships.js` | Schiffe mit Fassungen, Mündungen, Düsen, Skill-Parametern. | Schiffe |
 | `js/data/ships-more.js`, `js/model/ship-traits.js` | Acht weitere Schiffe; ihre Besonderheiten und die Freischaltung nach Missionen. | Schiffe |
@@ -174,7 +175,7 @@ core → data → model → audio, gfx → game → ui → dev, tests, main
 - Rein optische Zahlen stehen in der jeweiligen `gfx`-Datei bzw. in `audio.js` oben in einem benannten Block.
 - Farben der Waffen stehen am Waffeneintrag: `color: ['#Haupt', '#Kern', '#Glut']`.
 - Texte, die der Spieler liest, stehen bei den Daten oder in `ui/*`. `model` und `game` melden Schlüsselwörter (2.5). Ausnahme: Einblendungen im Spielfeld.
-- Der Spielname steht nur in `SP.META` und im statischen Teil von `index.html`.
+- Der Spielname steht nur in `SP.META.name`; Seitentitel und Schriftzug setzt `js/ui/titel.js` daraus. Dateiköpfe nennen ihn nicht.
 
 ### 2.5 Wer den Spielstand ändern darf
 

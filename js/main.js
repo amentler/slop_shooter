@@ -1,4 +1,4 @@
-/* Vektorglut – Start. */
+/* Start. */
 (function () {
   'use strict';
   const SP = window.SP;

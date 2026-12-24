@@ -1,5 +1,5 @@
 param([string]$name = "bal", [string]$query = "?m=tables", [int]$port = 8087, [int]$wait = 900)
-# Starfall Protocol – lädt die Messseite tools/balance/bal.html headless in Edge und gibt Titel und Ergebnis aus.
+# Lädt die Messseite tools/balance/bal.html headless in Edge und gibt Titel und Ergebnis aus.
 # Voraussetzung: serve.ps1 läuft im Projektordner auf dem angegebenen Port.
 # Beispiel: balrun.ps1 -name camp1 -query "?m=camp&pilot=1,2&seeds=1,2,3"
 # Zwischenablage (Protokolle, Browser-Profil): Ordner aus der Umgebungsvariablen BAL_OUT, sonst der Temp-Ordner.
