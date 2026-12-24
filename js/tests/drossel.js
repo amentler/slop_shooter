@@ -31,6 +31,10 @@
       ok('R Vorschlag zum Drosseln: ändert nichts von selbst, hält danach Dauerfeuer, so schnell wie möglich', gleich && voll < 60 && D.aendert && D.haelt && nach.secs === Infinity && near(dps, D.dps) && D.dps < D.dpsVoll && knapp && !noch.aendert);
       s = setz({ 'blase:1:2:0:0': 1 }, ['blase:1:2:0:0'], 'vanguard'); const K = SP.drosselVorschlag();
       ok('R Vorschlag stellt unnötig gedrosselte Waffen wieder hoch; ohne Waffe bleibt er leer', K.raten[0] === 2 && K.aendert && K.haelt && (s.slots[0] = null, SP.drosselVorschlag().raten.every(function (r) { return r === null; }))); }
+    { const K = ['brandhagel:4:10:10', 'kanone_blase_drohne:4:10:10', 'streu_laser_drohne:4:10:10', 'drohne:7:10:10', 'napalm:8:10:10'], I = {};
+      K.forEach(function (k) { I[k] = 1; }); s = setz(I, [], 'aegis'); s.slots = s.slots.map(function (x, i) { return K[i] || null; }); const st = SP.shipStats('aegis'), ab = function (c, g) { const alt = SP.shipStats; SP.shipStats = function () { return Object.assign({}, alt.apply(this, arguments), { cool: c, energyGen: g }); }; const r = SP.drosselVorschlag(); SP.shipStats = alt; return r; };
+      const viel = ab(1e4, 1e5), knapp = ab(290, 125), nie = ab(290, 1), heiss = ab(100, 1e5);
+      ok('R Vorschlag beachtet auch den Strom: ist er der Engpass, wird für ihn gedrosselt, aber nie vergeblich', viel.grund === '' && viel.strom && knapp.grund === 'strom' && knapp.strom && knapp.haelt && knapp.dps < ab(290, 1e5).dps && nie.grund === 'hitze' && !nie.strom && nie.dps === ab(290, 1e5).dps && heiss.grund === 'hitze' && st.energyGen > 0); }
     /* Spielstände */
     s = setz({ 'streu:2:4:1': 1, 'streu:2:4:1:1': 2, 'blase:1': 1 }, [Z, V]);
     const x = SP.exportSave(), im = SP.importSave(x) && SP.save.inv[Z] === 2 && SP.save.inv[V] === 1 && SP.save.slots[0] === Z;

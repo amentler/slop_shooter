@@ -1,6 +1,7 @@
 /* Auswerter für Spielstände (tools\bericht.ps1): rechnet mit den Daten und Regeln des Spiels, zeichnet und speichert nichts.
    Eingabe window.STAND = Text des Spielstands als Base64 (UTF-8). Ausgabe: lesbarer Text in #out.
-   Versuche stehen im Feld bericht.versuche (Aufbau: js/model/bericht.js); ohne das Feld entfällt dieser Teil. */
+   Versuche stehen im Feld bericht.versuche (Aufbau: js/model/bericht.js); ohne das Feld entfällt dieser Teil, ebenso bei
+   szenarien.eintraege (geflogene Szenarien mit Urteil, js/model/szenarien.js). */
 (function () {
   'use strict';
   const SP = window.SP, out = [];
@@ -142,6 +143,29 @@
     });
   }
 
+  /* Selbst geflogene Szenarien mit Urteil (js/model/szenarien.js), gegen die Zielwerte des Messpiloten */
+  function szenarien(l) {
+    kopf('Szenarien (Entwicklermodus)');
+    const letzt = {}; l.forEach(function (x) { if (x.urteil) letzt[x.sz] = x.urteil; });
+    const n = function (u) { return Object.keys(letzt).filter(function (k) { return letzt[k] === u; }).length; }, U = SP.szenario.URTEILE;
+    zeile('Beurteilt: ' + Object.keys(letzt).length + ' von ' + SP.SZENARIEN.length + ' (' + Object.keys(U).map(function (u) { return U[u] + ' ' + n(u); }).join(', ') + '; bei mehreren zählt das letzte)');
+    tabelle(['Szenario', 'Name', 'geflogen', 'Urteil', 'Ausgang', 'Niederlagen', 'Ziel Versuche', 'Treffer/min', 'Ziel', 'tiefster Einbruch', 'Ziel', 'Boss', 'Ziel', 'überhitzt'], l.map(function (x) {
+      const s = SP.szenario.von(x.sz), F = x.fluege, sum = function (f) { return F.reduce(function (a, v) { return a + (+f(v) || 0); }, 0); }, t = sum(function (v) { return v.t; }), Z = s ? s.ziel : {}, ziel = function (a) { return a ? z(a[0], a[0] % 1 ? 1 : 0) + '–' + z(a[1], a[1] % 1 ? 1 : 0) : '–'; };
+      const gut = F.filter(function (v) { return v.aus === 'sieg' || v.aus === 'etappe'; }), boss = F.filter(function (v) { return v.e === v.von && L(v.boss).length; }).pop(), ende = F[F.length - 1] || {};
+      return [x.sz, s ? s.name : 'unbekannt', x.teil === 'boss' ? 'Bossetappe' : 'Mission', U[x.urteil] || 'offen', (AUS[ende.aus] || ende.aus || '–') + (ende.aus !== 'sieg' && ende.e ? ' in Etappe ' + ende.e : ''), F.filter(function (v) { return v.aus === 'verloren'; }).length + (x.mehr ? ' (' + x.mehr + ' ältere Flüge fehlen)' : ''), x.teil === 'boss' ? '–' : ziel(Z.versuche),
+        z(proMin(sum(function (v) { return v.treffer; }), t), 1), ziel(Z.treffer), gut.length ? z(Math.max.apply(null, gut.map(function (v) { return 100 - (+v.rest || 0); }))) + ' %' : '–', ziel(Z.verlust), boss ? boss.boss[1] + ' s' + (boss.boss[2] ? ', noch ' + boss.boss[2] + ' %' : '') : '–', ziel(Z.boss), pct(sum(function (v) { return L(v.heiss)[0]; }), t)];
+    }));
+    zeile();
+    l.forEach(function (x, i) {
+      zeile((i + 1) + '. ' + x.sz + ': ' + (U[x.urteil] || 'ohne Urteil'));
+      x.fluege.forEach(function (v) {
+        const hp = L(v.max)[0] + L(v.max)[1];
+        zeile('   Etappe ' + v.e + ' von ' + v.von + (v.direkt ? ' (direkt zum Boss)' : '') + ': ' + (AUS[v.aus] || v.aus) + ' in ' + zeit(v.t) + ', ' + satz(+v.treffer || 0, 'Treffer', 'Treffer') + ', Hülle −' + z(v.huelle) + ', Schild −' + z(v.schild) + ' (' + pct((+v.huelle || 0) + (+v.schild || 0), hp) + '), tiefster Stand ' + z(v.rest) + ' %' +
+          (L(v.boss).length ? ', ' + v.boss[0] + ' ' + v.boss[1] + ' s' + (v.boss[2] ? ' (noch ' + v.boss[2] + ' %)' : '') : '') + (L(v.wer).length ? '; durch ' + v.wer.map(function (w) { return w[0] + ' ' + z(w[2]) + ' (' + w[1] + '×)'; }).join(', ') : '') + '; überhitzt ' + z(L(v.heiss)[0]) + ' s, Energie leer ' + z(L(v.energie)[1]) + ' s');
+      });
+    });
+  }
+
   const TEILE = { antrieb: 'Antrieb', schild: 'Schild beim Laden', kuehlung: 'Kühlung samt Waffenkühlern', magnet: 'Magnet', reparatur: 'Reparatur', copilot: 'Co-Pilot', waffen: 'Waffen' };
 
   function haupt() {
@@ -177,6 +201,8 @@
     const v = o.bericht && Array.isArray(o.bericht.versuche) ? o.bericht.versuche.filter(function (x) { return x && typeof x === 'object'; }) : [];
     if (v.length) versuche(v);
     else { kopf('Versuche'); zeile('Dieser Spielstand enthält keine aufgezeichneten Versuche (ältere Fassung oder noch nicht geflogen).'); }
+    const sz = o.szenarien && Array.isArray(o.szenarien.eintraege) ? o.szenarien.eintraege.filter(function (x) { return x && typeof x.sz === 'string' && Array.isArray(x.fluege); }) : [];
+    if (sz.length) szenarien(sz);
   }
 
   try { haupt(); document.title = 'OK'; } catch (e) { out.length = 0; zeile(e.message); document.title = 'FEHLER'; }

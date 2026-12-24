@@ -245,7 +245,7 @@ Ab etwa G 6 ist die Dichte ausgereizt; dann wechselt das Spiel seine Regeln, nic
 | Minen und Scherben | 14 | Leger und Brut setzen aus |
 | Gegnergeschosse | 90 | normale Gegner verschieben den Schuss, Abschlussgegner nie |
 | gleichzeitige Angriffsarten | 3, mit Boss 2 | prüft der Generator |
-| freie Bahn | mindestens 70 px, Vorwarnung mindestens 0,8 s | wie `MISSIONEN.md` 3.2 |
+| freie Bahn | mindestens 70 px, Vorwarnung mindestens 0,55 s | wie `MISSIONEN.md` 3.2 |
 | Meteoriten | 10 | Abstand der Brocken wächst |
 
 Rechenzeit: Die schwerste erzeugte Etappe darf höchstens 15 % mehr je Bild kosten als Mission 3, die dichteste der Kampagne.
@@ -405,7 +405,7 @@ Dafür muss `normalize` in `js/model/save.js` einen Stand **zurückgeben** könn
 
 Entworfen für 390 × 844, alles Wichtige in der unteren Hälfte, Knöpfe mindestens 48 px hoch.
 
-**Hauptmenü:** Knopf „Endlos" direkt unter „Kampagne". Vor Mission 3 gesperrt mit „nach Mission 3". Ruht ein Lauf, steht darunter „Etappe 7 wartet".
+**Hauptmenü:** Knopf „Endlos" direkt unter „Kampagne". Vor Mission 3 gesperrt mit „nach Mission 3". Ruht ein Lauf, steht darunter „Lauf fortsetzen · Etappe 7".
 
 **Wahl der Art:** zwei große Karten untereinander, ohne Rollen sichtbar.
 
@@ -421,7 +421,7 @@ Entworfen für 390 × 844, alles Wichtige in der unteren Hälfte, Knöpfe mindes
 │ VON NULL              │   │ ▣ Laser 2 │ ▣▣ Zwill. │   │ ▣  ▣  ▣  ▣            │
 │ Startschiff, Blase,   │   │ ◈ ×1      │ ◈ ×1,3    │   │ noch 1 bis Meilenst.10│
 │ eigene Kasse. Rezepte │   ├───────────┴───────────┤   │ [ Noch ein Lauf ]     │
-│ und Sold bleiben dir. │   │ [ Werkstatt (3 neu) ] │   │ Kampagne · Werkstatt  │
+│ und Sold bleiben dir. │   │ [ Werkstatt (3 neu) ] │   │ Hauptmenü · Werkstatt │
 │ [ Los ]               │   │ [        LOS        ] │   └───────────────────────┘
 └───────────────────────┘   │ Unterbrechen · Beenden│
                             └───────────────────────┘

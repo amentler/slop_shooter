@@ -36,9 +36,13 @@
     const c = n.getContext('2d');
     c.scale(scale, scale); c.translate(p.hw, p.hh); c.lineJoin = 'round'; c.lineCap = 'round';
     p.paint(c);
-    const w = document.createElement('canvas'); w.width = n.width; w.height = n.height;   // weiße Fassung: Aufblitzen bei Treffern
-    const x = w.getContext('2d'); x.drawImage(n, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = '#ffffff'; x.fillRect(0, 0, w.width, w.height);
-    s = CACHE[key] = { n: n, w: w, hw: p.hw, hh: p.hh };
+    let w = null;   // weiße Fassung: Aufblitzen bei Treffern. Nur ohne WebGL gebraucht, darum erst auf Verlangen
+    s = CACHE[key] = { n: n, hw: p.hw, hh: p.hh, get w() {
+      if (w) return w;
+      w = document.createElement('canvas'); w.width = n.width; w.height = n.height;
+      const x = w.getContext('2d'); x.drawImage(n, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = '#ffffff'; x.fillRect(0, 0, w.width, w.height);
+      return w;
+    } };
     return s;
   }
   art.bild = function (key) { return get(key).n; };   // zum Vorbereiten (js/gfx/vorrat.js)
@@ -218,9 +222,9 @@
     c.fillStyle = '#1a0a02'; c.beginPath(); c.arc(0, 0, 4.6, 0, TAU); c.fill();
   });
   E.mine = function (c, e, t, fl) {
-    const left = e.def.fuse - e.t, hot = left < 1.1;
+    const left = e.def.fuse - e.t, an = SP.game.sys.ansage(null, 1.1, 'voll'), hot = left < an;
     art.put(c, 'mine', 0, 0, 0, 1, 1, fl); glow(c, 0, 0, hot ? 7 : 4.5, hot && (t * 12 | 0) % 2 ? '#ffffff' : C.mine, 1);
-    if (hot) { c.globalAlpha = 0.8; c.strokeStyle = '#ffffff'; c.lineWidth = 1.2; c.beginPath(); c.arc(0, 0, 10 + 14 * Math.max(0, left / 1.1), 0, TAU); c.stroke(); c.globalAlpha = 1; }
+    if (hot) { c.globalAlpha = 0.8; c.strokeStyle = '#ffffff'; c.lineWidth = 1.2; c.beginPath(); c.arc(0, 0, 10 + 14 * Math.max(0, left / an), 0, TAU); c.stroke(); c.globalAlpha = 1; }
   };
 
   /* Bollwerk „Muschel“: zwei Panzerschalen schließen sich um den Kern (dann unverwundbar) und klappen zum Feuern auf */

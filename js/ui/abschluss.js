@@ -70,9 +70,4 @@
     ende(r);
     if (r.win && r.first && r.idx === SP.LEVELS.length - 1) UI.abschluss(r);
   };
-  const karte = UI.views.kampagne;
-  UI.views.kampagne = function () {
-    return karte.apply(this, arguments) + (SP.kampagneFertig() ? '<div class="card ab-karte"><h3>Kampagne geschafft</h3><p>Alle zehn Bosse sind besiegt. Der Endlosmodus kommt als Nächstes.</p><div class="btns">' + btn('rueckblick', '', 'Rückblick') + '</div></div>' : '');
-  };
-  Object.assign(UI.views.kampagne, karte);
 })();

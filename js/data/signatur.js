@@ -37,7 +37,8 @@
   };
 
   /* Beute und Angriff. wieder = Anteil bei Wiederholungen; erst, alle = Sekunden bis zum ersten und zwischen zwei Angriffen;
-     warn = Ankündigung, nach = Ankündigung von Nachschlägen (Bögen, Ringe), ab Mission spaet.ab (Index) länger;
+     warn = Ankündigung, nach = Ankündigung von Nachschlägen (Bögen, Ringe), ab Mission spaet.ab (Index) länger – beides Grundzeiten,
+     gezeigt werden sie kürzer (SP.ANSAGE);
      verkauf = Anteil des üblichen Verkaufswerts je Waffe (ohne Eintrag 1), so bemessen, dass sie höchstens etwa die Hälfte der
      Missionsprämie bringt;
      bogen, ring = Schaden eines Blitzbogens und eines Rings vor dem Schadensfaktor der Mission. */

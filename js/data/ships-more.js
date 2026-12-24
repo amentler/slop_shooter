@@ -47,7 +47,7 @@
     falke: {
       name: 'Falke', role: 'Krit-Jäger', satz: 'jeder vierte Schuss trifft doppelt', plus: 'Die Flügelwaffen laufen vor dem Bug zusammen',
       price: 56000, unlock: 3, color: '#ff5d5d', slots: 3, xBoost: 2, xShield: 1, xGen: 1, xArmor: 0, xCopilot: 0, xCooler: 1, xRepair: 0, xTractor: 1,
-      attrMax: 7, hull: 90, shield: 55, speed: 365, agile: 1.2, regen: 9, cool: 14, dmg: 1.25, rate: 1.1, crit: 0.25,
+      attrMax: 7, hull: 105, shield: 65, speed: 365, agile: 1.2, regen: 9, cool: 14, dmg: 1.35, rate: 1.1, crit: 0.25,
       mounts: [{ x: -16, y: -13, dir: 3, art: 'fluegel' }, { x: 0, y: -20, dir: 0, art: 'bug', haupt: true }, { x: 16, y: -13, dir: -3, art: 'fluegel' }],
       treff: 5, duesen: [[-3.5, 11], [3.5, 11]],
       skill: skill('fokus', 'Ziel\u00ADerfassung', 16, fokus)
@@ -79,9 +79,9 @@
     schildwall: {
       name: 'Bollwerk', role: 'Schildschiff', satz: 'riesiger Schild, dahinter wenig Hülle', plus: 'Schild lädt sehr schnell, Breitseiten nach links und rechts',
       price: 98000, unlock: 3, color: '#4d7dff', slots: 3, xBoost: 1, xShield: 2, xGen: 2, xArmor: 0, xCopilot: 1, xCooler: 1, xRepair: 0, xTractor: 0,
-      attrMax: 7, hull: 80, shield: 120, speed: 280, agile: 1.05, regen: 14, cool: 18, dmg: 1.25, rate: 1.1, crit: 0.05,
+      attrMax: 7, hull: 80, shield: 140, speed: 280, agile: 1.05, regen: 14, cool: 18, dmg: 1.35, rate: 1.1, crit: 0.05,
       mounts: [{ x: -19, y: -5, dir: -90, art: 'seite', name: 'Breitseite links' }, { x: 0, y: -13, dir: 0, art: 'bug', haupt: true }, { x: 19, y: -5, dir: 90, art: 'seite', name: 'Breitseite rechts' }],
-      co: { x: 0, y: -2 }, treff: 7, duesen: [[-5, 12], [5, 12]],
+      co: { x: 0, y: -2 }, treff: 6, duesen: [[-5, 12], [5, 12]],
       skill: skill('schild', 'Schutz\u00ADimpuls', 14, schild)
     }
   });

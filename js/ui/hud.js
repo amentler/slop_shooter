@@ -63,7 +63,7 @@
       });
       H_.block = document.getElementById('hud-block'); H_.waffen = document.getElementById('hud-weapons');
       lernt = !S.test && !SP.save.balken;
-      ['hull', 'shield', 'heat', 'energy', 'credits', 'boss', 'bossbar', 'bossname', 'skill'].forEach(function (k) { H_[k] = document.getElementById('hud-' + k); });
+      ['hull', 'shield', 'heat', 'energy', 'credits', 'boss', 'bossbar', 'bosssch', 'bossname', 'skill'].forEach(function (k) { H_[k] = document.getElementById('hud-' + k); });
       H_.skill.textContent = S.ship.skill ? S.ship.skill.name : ''; H_.skill.style.display = S.ship.skill ? '' : 'none';   // Schiffe ohne Fähigkeit haben keinen Knopf
       SP.gfx.knopfblock();
     }
@@ -91,6 +91,7 @@
     if (B) {
       setz('boss', B.def.name, function (v) { H_.boss.style.display = 'block'; H_.bossname.textContent = v; });
       breite('bossbar', Math.max(0, 100 * B.hp / B.maxhp));
+      klasse('schild', H_.boss, 'schild', B.schMax > 0); if (B.schMax > 0) breite('bosssch', 100 * B.sch / B.schMax);
     } else setz('boss', '', function () { H_.boss.style.display = 'none'; });
   }
 
