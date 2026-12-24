@@ -31,7 +31,7 @@
     ok('L Probieren kostet und verbraucht nichts, entdeckt das Rezept, zeigt den Probeschuss, und das Ergebnis ist sofort Zutat', p1 && tap('[data-act="benchOn"]') && bench.state().a === 'rail' && !bench.state().b);
     const gut = roh.filter(function (id) { return id !== nixA && id !== nixB && SP.fusionOf(nixA, id); })[0];
     s = set({ 'blase:1': 1 }, ['blase:1'], [nixA, nixB, gut]); tile(nixA);
-    const bild = function (id) { const e = q('.b-grid [data-arg="' + id + '"]'); return e.className + '|' + e.querySelector('.t-price').textContent + e.querySelector('.t-price').className; }, vor = bild(nixB) === bild(gut);
+    const bild = function (id) { const e = q('.b-grid [data-arg="' + id + '"]'); return e.className + '|' + e.title.slice(-10).replace(/^.*?(geht nicht|)$/, '$1') + !!e.querySelector('.t-weiss'); }, vor = bild(nixB) === bild(gut);
     const r1 = tile(nixB) && q('.b-msg').textContent === 'Kombination nicht möglich' && all('.b-act .btn:not(:disabled)') === 0 && bench.state().a === nixA && bild(nixB).indexOf('geht nicht') > 0;
     const r2 = SP.importSave(SP.exportSave()) && SP.pairState(nixB, nixA) === 'nix' && SP.pairState(nixA, gut) === '';
     ok('L Unprobiertes verrät nichts; vergeblich Probiertes bleibt erkennbar, auch nach dem Laden; der nächste Tipp probiert den nächsten Partner', vor && r1 && r2 && tile(gut) && SP.knows(SP.fusionOf(nixA, gut)) && bench.state().b === gut);

@@ -1134,7 +1134,7 @@ s.recipes = {}; s.offer = []; SP.recipeList().slice(7).forEach(function (id) { S
     /* … und über die Oberfläche */
     clear({ 'strahl:1': 1, 'gewehr:1': 1, 'impuls:1': 1 }); s.recipes = {}; bench.set(null, null); SP.ui.wsTab('werkbank');
     const W_u0 = all$('.b-sock') === 2 && all$('.b-sock.full') === 0 && all$('[data-act="fuse"]') === 0;
-    const W_u1 = tap('[data-act="benchTile"][data-arg="strahl"]') && tap('[data-act="benchTile"][data-arg="impuls"]'), W_u1b = all$('.b-out.s-bad') === 1 && !!document.querySelector('.b-act [data-act="benchGo"]:disabled');
+    const W_u1 = tap('[data-act="benchTile"][data-arg="strahl"]') && tap('[data-act="benchTile"][data-arg="impuls"]'), W_u1b = all$('.b-out.s-bad') === 1 && all$('[data-act="benchGo"]') === 0;
     const W_u2 = tap('.b-sock[data-arg="b"]') && all$('.b-sock.full') === 1 && tap('[data-act="benchTile"][data-arg="gewehr"]') && all$('.b-out.s-known') === 1 && n('strahl:1') === 1 && n('gewehr:1') === 1 && SP.knows('zielstrahl');
     SP.ui.halle.stop(); const W_u3 = tap('.b-act [data-act="benchGo"]'); SP.ui.halle.stop();
     ok('W Werkbank: Tipp-Tipp probiert, Antippen legt zurück, Ungültiges ist begründet, dann bauen', W_u0 && W_u1 && W_u1b && W_u2 && W_u3 && n('zielstrahl:1') === 1 && all$('.fit.gross') === 1);

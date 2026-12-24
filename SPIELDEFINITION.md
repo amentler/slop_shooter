@@ -572,21 +572,23 @@ Gebaut ist eine erste Fassung mit Rohstoffen, Trägern und Formgebern (oben). Mi
 
 ### Rezepte
 
-Rezepte sind nicht gebaut; die Werkstatt zeigt noch alle Fusionen.
-
-- [A] In Arbeit: Die Werkbank ist Teil des Händlers. Ein entdecktes Rezept steht dort mit seinem Preis und lässt sich direkt bauen.
+- [A] Die Werkbank ist Teil des Händlers. Ein entdecktes Rezept steht dort mit seinem Preis und lässt sich direkt bauen.
 - [A] Rezepte sind unsichtbar, bis man sie von Hand gefunden oder gekauft hat.
 - [A] Der Händler führt immer zehn unbekannte Rezepte, alle zum gleichen niedrigen Preis.
 - [A] Alle Rezepte sind nur in einem abschaltbaren Entwicklermodus sichtbar.
 - [V] Das Rezeptbuch zeigt nur Bekanntes, dazu die Zahl der gefundenen Rezepte. Eine Mustertafel mit „?"-Feldern (`CRAFTING.md`, Abschnitt 6.1) gibt es deshalb nicht.
 - [V] Bekannte Rezepte lassen sich aus dem Buch in einem Zug bauen, auch über mehrere Stufen (`WERKSTATT.md`, Abschnitt 6.2). Ausgerüstete Waffen werden dabei nicht verbraucht.
 - [V] Festpreis 1 500 je Rezept, Entdeckerlohn 500, für Meisterrezepte 1 500 (`WIRTSCHAFT.md`, Abschnitt 2.3). Weil die Waffen seither billiger wurden, prüft das Balancing diese Werte. Entworfen sind 217 Rezepte (`CRAFTING.md`, Abschnitt 3.10); Meisterrezepte führt der Händler nach Mission 5.
+- [A] Die Werkbank ist ein Forschungslabor: Zutaten sind alle Waffen, die der Spieler je besaß, und alle bekannten Rezepte, auch nie gebaute – je Waffe eine Kachel ohne Stufe, unabhängig vom Lager und dauerhaft. Vorhandenes trägt die Anzahl.
+- [A] Kombinieren kostet dort nichts, verbraucht nichts und fragt nicht nach der Stufe. [V] Zwei aufgelegte Zutaten sind sofort probiert. Geht es, ist das Rezept für immer entdeckt, der Probeschuss läuft, und das Ergebnis steht selbst als Zutat bereit.
+- [V] Gebaut wird danach mit einem Tipp auf wählbarer Stufe; vorgeschlagen ist die höchste, die ganz aus eigenen Zutaten entsteht. Freie eigene Waffen gehen zuerst, Fehlendes kommt zum Händlerpreis dazu, Verbrauch und Preis stehen vorher da. Eine höhere eigene Waffe wird nie für eine niedrigere Stufe verbraucht, eine ausgerüstete nur nach ausdrücklicher Wahl („Vom Schiff"). Eingebaute Upgrades bleiben erhalten. Bauen und Verkaufen bringt nie Gewinn.
+- [V] Kacheln tragen bei aufgelegter erster Zutat einen Haken, wenn das Ergebnis bekannt ist, und ein Kreuz, wenn die Paarung schon vergeblich probiert wurde; Unprobiertes trägt nichts. Zuletzt Benutztes steht beim Öffnen vorn, dazu Suche und Filter nach Art.
 - [V] Regeln an der Werkbank, wo die Konzepte sich widersprechen:
 
 | Frage | Festlegung [V] |
 |---|---|
-| unbekannte, aber gültige Kombination | Die Werkbank zeigt „passt zusammen, Ergebnis unbekannt" (`WAFFEN.md`, `CRAFTING.md`). |
-| ungültige Kombination | [A] Das Spiel meldet nur „Kombination nicht möglich", ohne Begründung und ohne Tipp; nichts wird verbraucht. Auch die Kacheln verraten vorher nichts: Nur nächste Stufen und bekannte Rezepte sind gekennzeichnet. |
+| unbekannte Kombination | Vor dem Probieren steht nur „?" da, ohne Hinweis, ob es geht. |
+| ungültige Kombination | [A] Das Spiel meldet nur „Kombination nicht möglich", ohne Begründung und ohne Tipp; nichts wird verbraucht. Auch die Kacheln verraten vorher nichts. |
 | Rezept beim Händler | Die Kachel zeigt das Ergebnis; die Zutaten bleiben bis zum Kauf verdeckt (`WERKSTATT.md`). |
 | Rückfrage vor einer Fusion | entfällt, weil Fusion kostenlos und umkehrbar ist (`WERKSTATT.md`). |
 

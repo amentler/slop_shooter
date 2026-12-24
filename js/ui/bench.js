@@ -54,7 +54,8 @@
     const o = SP.offer(), l = S.reihe.filter(function (id) { return o.indexOf(id) >= 0 || S.kauf.indexOf(id) >= 0; });
     return (S.reihe = l.concat(o.filter(function (id) { return l.indexOf(id) < 0; })));
   }
-  B.state = function () { return { a: S.a, b: S.b, last: UI.fit.state(), lvl: S.a && S.b && result() ? level() : 0, auch: S.auch, shop: S.shop, sell: S.sell, pick: S.pick, mit: S.mit, base: S.base, offer: S.offer }; };
+  B.state = function () { return { a: S.a, b: S.b, last: UI.fit.state(), get lvl() { return result() ? level() : 0; },   // teuer, darum nur auf Nachfrage
+     auch: S.auch, shop: S.shop, sell: S.sell, pick: S.pick, mit: S.mit, base: S.base, offer: S.offer }; };
   /* Legt beide Zutaten auf, ohne zu forschen (Rücknahme, Entwicklerparameter ?bank=a,b). */
   B.set = function (a, b) { S.a = idOf(a); S.b = idOf(b); loose(); if (S.shop !== 'bank') { fort(); S.shop = 'bank'; } B.tidy(); };
 
@@ -109,19 +110,19 @@
     const nutzt = !S.auch && [lvl, hoch].some(function (l) { const m = SP.labQuote(S.a, S.b, l, true), o = SP.labQuote(S.a, S.b, l); return eingebaut(m) && (!o.ok || m.price < o.price); });
     const weg = q.uses.map(function (u) { return many(u.n) + wname(u.key) + (u.n > SP.spareCount(u.key) ? ' (am Schiff)' : ''); }).join(', '), dazu = q.buys.map(function (b) { return many(b.n) + nm(b.id); }).join(', '), why = whyText(q, out);
     const row = [weg ? 'Verbraucht: <b>' + weg + '</b>' : '', dazu ? 'Kauft dazu: ' + dazu : '', why ? '<span class="warn">' + why + '</span>' : ''].filter(Boolean).join('<br>');
-    return row + '<span class="b-chips">' + (lvl > min ? chip('benchLow', 'Stufe ' + min) : '') + (nutzt || S.auch ? chip('benchAuch', 'Auch vom Schiff', S.auch) : '') + chip('benchOn', 'Weiter kombinieren') + '</span>';
+    return '<span class="b-zeile">' + row + '</span><span class="b-chips">' + (S.neu === out ? '' : chip('tryOut" data-arg="' + SP.key(out, lvl), '▶ Testen')) + (lvl > min ? chip('benchLow', 'Stufe ' + min) : '') + (nutzt || S.auch ? chip('benchAuch', 'Vom Schiff', S.auch) : '') + chip('benchOn', 'Weiter ▸') + '</span>';
   }
   /* Der Zustand der Werkbank als { out, msg, cls, acts } */
   function view() {
-    const off = btn('benchGo', '', 'Bauen', 'pri', true);
+    const off = '';   // nichts zu bauen: die Knopfzeile entfällt, die Zutaten bekommen ihren Platz
     if (!S.a) return { out: outBox('idle', null, 'Ergebnis'), cls: '', msg: 'Zwei Zutaten antippen. Probieren kostet nichts.', acts: off };
-    if (!S.b) return { out: outBox('idle', null, 'Ergebnis'), cls: '', msg: 'Und die zweite?', acts: off };
+    if (!S.b) return { out: outBox('idle', null, 'Ergebnis'), cls: '', msg: 'Und die zweite?' + (SP.parts().some(function (x) { return x !== S.a && SP.pairState(S.a, x) === 'known'; }) ? ' <span class="dim"><b class="ok">✓</b> kennst du schon</span>' : ''), acts: off };
     const id = result();
     if (!id) return SP.pairState(S.a, S.b) === 'nix' ? { out: outBox('bad', null, 'Ergebnis'), cls: 'warn', msg: 'Kombination nicht möglich', acts: off }
       : { out: outBox('unknown', null, 'Ergebnis'), cls: '', msg: 'Was entsteht?', acts: btn('benchTry', '', 'Ausprobieren', 'pri') };
-    const lvl = level(), k = SP.key(id, lvl), q = SP.labQuote(S.a, S.b, lvl, S.auch), text = buildText(id, lvl, q), min = S.a === S.b ? 2 : 1;
+    const lvl = level(), k = SP.key(id, lvl), q = SP.labQuote(S.a, S.b, lvl, S.auch), f = H.fuell(k, -1), text = '<span class="wbars kurz">' + [['Wucht', 'wucht'], ['Tempo', 'tempo'], ['Hitze', 'hitze']].map(function (x) { return H.bar(x[0], f[x[1]], x[1]); }).join('') + '</span>' + buildText(id, lvl, q), min = S.a === S.b ? 2 : 1;
     return { out: outBox('known', k, SP.MODULES[id].name), cls: 'bau', msg: S.neu === id ? '<span class="b-neu">' + H.peek(k) + '<span class="grow"><b class="ok">Neu entdeckt</b><br>' + text + '</span></span>' : text,
-      acts: btn('benchLvl', '-1', '−', 'b-step', lvl <= min) + '<span class="b-plv">Stufe <b>' + lvl + '</b></span>' + btn('benchLvl', '1', '+', 'b-step', lvl >= SP.WEAPON_MAX_LVL) + (S.neu === id ? '' : btn('tryOut', k, 'Testen')) +
+      acts: btn('benchLvl', '-1', '−', 'b-step', lvl <= min) + '<span class="b-plv">Stufe <b>' + lvl + '</b></span>' + btn('benchLvl', '1', '+', 'b-step', lvl >= SP.WEAPON_MAX_LVL) +
         btn('benchGo', '', q.why === 'stage' ? 'Bis Stufe ' + SP.dealerCap() : q.why === 'stock' ? 'Ausverkauft' : q.why === 'locked' ? 'Noch gesperrt' : 'Bauen' + (q.price ? ' ' + cr(q.price) : ''), 'pri', !q.ok) };
   }
   /* Zutaten verschiedener Stufe im Lager: je möglicher Stufe eine Zeile mit Verbrauch und Preis */
@@ -153,7 +154,7 @@
       return '<button class="b-chip' + (S.art === a[0] ? ' on' : '') + '" data-act="benchArt" data-arg="' + a[0] + '" aria-pressed="' + (S.art === a[0]) + '">' + a[1] + '</button>';
     }).join('') + '</div>';
   }
-  /* Liegt A schon, nennt eine Kachel nur, was der Spieler schon weiß: bekannte Ergebnisse und vergeblich Probiertes.
+  /* Liegt A schon, trägt eine Kachel nur, was der Spieler schon weiß: ✓ Ergebnis bekannt, ✕ vergeblich probiert. Ihr Name bleibt stehen.
      Unprobiertes bleibt ohne jeden Hinweis (keine Tipps). ×n = so viele liegen im Lager, auf welcher Stufe auch immer. */
   const SEITE = 48;   // so viele Kacheln stehen zuerst da; beim Rollen kommen weitere dazu (es können mehrere Hundert sein)
   function grid(list) {
@@ -162,22 +163,22 @@
   }
   function zutat(id, own) {
     const d = SP.MODULES[id], w = S.a ? SP.pairState(S.a, id) : '', on = S.a === id || S.b === id;
-    const hint = w === 'known' ? '= ' + shy(SP.MODULES[SP.fusionOf(S.a, id)].name) : w === 'level' ? 'nächste Stufe' : w === 'nix' ? 'geht nicht' : '';
-    return '<button class="tile shop' + (w === 'nix' ? ' nix' : hint && !on ? ' mh' : '') + (on ? ' sel' : '') + '" style="--tint:' + esc(d.color) + '" data-act="benchTile" data-arg="' + id + '" data-drag="z|' + id + '" title="' + esc(nm(id)) + (own[id] ? ', ' + own[id] + ' im Lager' : '') + '">' +
-      icon(id + ':1') + (own[id] ? '<span class="t-n">×' + own[id] + '</span>' : '') + (S.frisch.indexOf(id) >= 0 ? '<span class="t-neu">Neu</span>' : '') + H.traitTag(id + ':1') + tname(d.name) + '<span class="t-price' + (hint ? w === 'nix' ? ' b-nix' : ' b-hint' : '') + '">' + (on && w !== 'nix' ? '' : hint) + '</span></button>';
+    const kennt = w === 'known', nix = w === 'nix';
+    return '<button class="tile shop' + (nix ? ' nix' : '') + (on ? ' sel' : '') + '" style="--tint:' + esc(d.color) + '" data-act="benchTile" data-arg="' + id + '" data-drag="z|' + id + '" title="' + esc(nm(id)) + (own[id] ? ', ' + own[id] + ' im Lager' : '') + (kennt ? ', ergibt ' + esc(nm(SP.fusionOf(S.a, id))) : nix ? ', geht nicht' : '') + '">' +
+      icon(id + ':1') + (kennt || nix ? '<span class="t-lv t-weiss' + (nix ? ' x' : '') + '">' + (nix ? '✕' : '✓') + '</span>' : '') + (own[id] ? '<span class="t-n">×' + own[id] + '</span>' : '') + (S.frisch.indexOf(id) >= 0 ? '<span class="t-neu">Neu</span>' : '') + H.traitTag(id + ':1') + tname(d.name) + '</button>';
   }
   /* Nur das Raster neu (Suche) bzw. weitere Kacheln anhängen (Rollen) – das Suchfeld behält Eingabe und Tastatur */
   function gridNeu() { const z = document.querySelector('.b-scroll.zutaten'); if (z) { z.innerHTML = grid(parts()); z.scrollTop = 0; UI.lager.icons(z); } }
   function mehr(z) {
-    const g = z.querySelector('.b-grid'); if (!g || S.zahl >= +g.dataset.n || z.scrollTop + z.clientHeight < z.scrollHeight - 300) return;
+    const g = z.querySelector('.b-grid, .recs.built'); if (!g || S.zahl >= +g.dataset.n || z.scrollTop + z.clientHeight < z.scrollHeight - 300) return;
     const own = stock(), box = document.createElement('div');
-    box.innerHTML = parts().filter(passt).slice(S.zahl, S.zahl + SEITE).map(function (id) { return zutat(id, own); }).join('');
+    box.innerHTML = (S.shop === 'meine' ? found().filter(mitBaustein).slice(S.zahl, S.zahl + SEITE).map(rezept) : parts().filter(passt).slice(S.zahl, S.zahl + SEITE).map(function (id) { return zutat(id, own); })).join('');
     S.zahl += SEITE; UI.lager.icons(box); while (box.firstChild) g.appendChild(box.firstChild);
   }
   function bankHtml() {
     const list = parts(), bar = filterBar(list), v = view();
     return '<div class="bench"><div class="b-row">' + socket('a') + '<i class="b-op">+</i>' + socket('b') + '<i class="b-op arrow">▶</i>' + v.out + '</div>' +
-      '<div class="b-msg ' + v.cls + '" role="status">' + v.msg + '</div></div>' + bar + '<div class="b-scroll zutaten">' + grid(list) + '</div><div class="b-act">' + v.acts + '</div>';
+      '<div class="b-msg ' + v.cls + '" role="status">' + v.msg + '</div></div>' + bar + '<div class="b-scroll zutaten">' + grid(list) + '</div>' + (v.acts ? '<div class="b-act">' + v.acts + '</div>' : '');
   }
 
   /* ---------- Meine Rezepte: Entdecktes als fertige Waffen ---------- */
@@ -232,11 +233,14 @@
     const all = SP.recipeList(), known = found(), finds = SP.knownFinds().length, filter = filterHtml(known);
     let h = ('<div class="b-top' + (filter || finds ? '' : ' sr') + '"><p class="b-count"><b>' + (known.length - finds) + '</b> von ' + all.length + (finds ? ' · <b>' + finds + '</b> eigene' + (finds > 1 ? ' Funde' : 'r Fund') : '') + '</p>' + filter + '</div>');
     if (!known.length) return h + '<p class="dim small hint">Probiere auf der Werkbank zwei Zutaten. Was du entdeckst, bleibt für immer hier.</p>';
-    return h + '<div class="inv recs built">' + known.filter(function (id) { return !S.mit || SP.MODULES[id].from.indexOf(S.mit) >= 0; }).map(function (id) {
-      const d = SP.MODULES[id], q = SP.quote({ make: id + ':1' });
-      return '<button class="tile shop' + (q.ok ? '' : ' none') + (S.pick && S.pick.id === id ? ' sel' : '') + '" style="--tint:' + esc(d.color) + '" data-act="pickRecipe" data-arg="' + esc(id) + '" title="' + esc(plain(d.name) + ': ' + d.desc) + '">' +
-        icon(id + ':1') + (id === known[0] ? '<span class="t-neu">Neu</span>' : '') + tname(d.name) + '<span class="t-price' + (q.price ? ' still' : '') + '">' + (q.ok && !q.price ? 'im Lager' : tag(q, id)) + '</span></button>';
-    }).join('') + '</div>';
+    const zeig = known.filter(mitBaustein);
+    return h + '<div class="inv recs built" data-n="' + zeig.length + '">' + zeig.slice(0, S.zahl).map(rezept).join('') + '</div>';
+  }
+  function mitBaustein(id) { return !S.mit || SP.MODULES[id].from.indexOf(S.mit) >= 0; }
+  function rezept(id) {
+    const d = SP.MODULES[id], q = SP.quote({ make: id + ':1' });
+    return '<button class="tile shop' + (q.ok ? '' : ' none') + (S.pick && S.pick.id === id ? ' sel' : '') + '" style="--tint:' + esc(d.color) + '" data-act="pickRecipe" data-arg="' + esc(id) + '" title="' + esc(plain(d.name) + ': ' + d.desc) + '">' +
+      icon(id + ':1') + (id === found()[0] ? '<span class="t-neu">Neu</span>' : '') + tname(d.name) + '<span class="t-price' + (q.price ? ' still' : '') + '">' + (q.ok && !q.price ? 'im Lager' : tag(q, id)) + '</span></button>';
   }
   function devHtml() {
     if (!SP.dev()) return '';
@@ -339,10 +343,10 @@
   };
 
   document.addEventListener('input', function (e) { if (e.target.id === 'b-such') { S.such = e.target.value; S.zahl = SEITE; gridNeu(); } });
-  document.addEventListener('scroll', function (e) { if (e.target.classList && e.target.classList.contains('zutaten')) mehr(e.target); }, { capture: true, passive: true });
+  document.addEventListener('scroll', function (e) { if (e.target.classList && e.target.classList.contains('b-scroll') && (S.shop === 'bank' || S.shop === 'meine')) mehr(e.target); }, { capture: true, passive: true });
   document.addEventListener('change', function (e) {
     if (e.target.id !== 'mit') return;
-    S.mit = e.target.value; S.pick = null; redraw();
+    S.mit = e.target.value; S.pick = null; S.zahl = SEITE; redraw();
   });
   /* Zeigt ein entdecktes Rezept beim Händler, mit offenem Blatt zum Bauen. */
   B.showRecipe = function (id) { S.pick = { id: id, lvl: 1 }; S.mit = ''; UI.wsTab('meine'); };

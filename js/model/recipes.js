@@ -168,6 +168,13 @@
   };
   SP.noteBought = function (id, n) { if (!SP.save.bought) SP.save.bought = {}; SP.save.bought[id] = boughtOf(id) + n; if (SP.save.bought[id] <= 0) delete SP.save.bought[id]; };
   SP.shopOpen = function () { return true; };   // zwischen den Etappen einer Mission ist der Händler zu: ersetzt in run.js
+  /* Alle Waffen, die beim Bauen von id auf irgendeinem Weg gebraucht werden können (samt id) – nur sie sieht sich SP.quote im
+     Lager an; bei Hunderten Waffen spart das fast die ganze Rechnung. */
+  const WEGE = {};
+  function wege(id) {
+    if (!WEGE[id]) { const o = WEGE[id] = {}; o[id] = 1; SP.fusionRoutes(id).forEach(function (r) { r.forEach(function (x) { Object.assign(o, wege(x)); }); }); }
+    return WEGE[id];
+  }
   SP.quote = function (t) {
     const s = SP.save, open = SP.shopOpen(), done = SP.completedCount();
     const out = function (ok, why, c, key) {
@@ -194,8 +201,9 @@
     if (raise ? p.lvl >= SP.WEAPON_MAX_LVL : p.lvl > SP.WEAPON_MAX_LVL) return out(false, 'max');
     const mix = t.mix, pre = {}, post = {}, count = {};
     if (!raise && !mix && M[p.id].from && !SP.knows(p.id) && !SP.dev()) return out(false, 'unknown');
-    const st = {};
+    const st = {}, nur = mix ? Object.assign({}, wege(mix[0]), wege(mix[1])) : wege(p.id);
     Object.keys(s.inv).forEach(function (k) {
+      if (!nur[k.split(':')[0]]) return;
       const x = SP.parseKey(k);
       if (!x || x.rate || x.crit || (M[x.id].from && !M[x.id].zutat && x.id !== p.id && !(mix && mix.indexOf(x.id) >= 0))) return;
       const n = SP.spareCount(k);
