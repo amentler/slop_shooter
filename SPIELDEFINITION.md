@@ -196,6 +196,7 @@ Gebaut für die Missionen 1 bis 6: Mission 1 hat eine Etappe, die Missionen 2 bi
 - [A] Gegner sind 5 % schneller als in der ersten Fassung. Gebaut für alle normalen Gegner, nicht für Bosse, Geschosse und Gelände.
 - [A] In Arbeit: Gegner und ihre Geschosse werden noch etwas schneller, weil das Spiel zu leicht ist.
 - [A] Rückmeldung vom 24.12.2026: Das Spiel ist weiterhin zu leicht. Ein Mitspieler kam mit voll ausgebautem Schiff ohne Niederlage durch die Missionen 7 bis 9. Kugeln und Raketen der Gegner werden etwa 5 % schneller; lenkende Geschosse werden etwas wendiger.
+- [A] Rückmeldung zu Mission 10 vom 24.12.2026: „Level 10 war mit diesem Setup zu leicht. Dabei war nicht einmal alles ausgebaut. Ich bekam zu wenig Schaden bei Treffern. Entweder muss das Ausweichen schwieriger sein durch schnellere Kugeln oder jeder Schaden muss deutlich mehr reinhauen.“ Das ersetzt die ältere Angabe, Mission 10 solle mit voll ausgebautem Schiff recht einfach sein.
 - [A] Gegner haben Anfälligkeiten gegen bestimmte Stoffe (Abschnitt 8, „Baukasten"). Entworfen in `CRAFTING.md`, Abschnitt 5.
 - [V] Entworfen in `GEGNER.md`: Die 15 Typen sind die elf eigenständigen von heute (Kamikaze, Panzer und Brutschiff überarbeitet) und die vier neuen Klette, Koppler, Elster und Hüter. Mine und Scherbe zählen als Ableger, Meteorit und Geschütz als Gelände.
 - [V] Zwei Vorschläge aus `GEGNER.md` gelten nicht, weil sie Anforderungen widersprechen: Skills werfen Kletten nicht ab, und eine Klette legt einen Wingman nicht nur lahm, sondern zerstört ihn wie jeder andere Gegner.
@@ -347,7 +348,7 @@ Gebaut sind zwölf Schiffe. [V] Alle Werte sind Vorschläge. „Frei nach“ nen
 - [V] Das Phantom hat eine kleine Kühlerfassung: Ein Kühler wirkt dort nur zu 25 %. Damit lohnen sich der zweite und dritte Waffenplatz, Hitze bleibt aber seine Schwäche.
 - [V] Fassungen je Schiff stehen in `SCHIFFE.md`, Abschnitt 0.
 - [V] Die Schiffe Elster und Bollwerk heißen wie zwei Gegner; im Code tragen sie eigene Kennungen.
-- [V] Die Aegis kostet 750 000: Mission 8 fliegt man noch mit einem mittleren Schiff, zu Mission 9 kommt die Aegis, voll ausgebaut ist sie zu Mission 10, die damit leicht sein darf.
+- [V] Die Aegis kostet 750 000: Mission 8 fliegt man noch mit einem mittleren Schiff, zu Mission 9 kommt die Aegis, voll ausgebaut ist sie zu Mission 10. Leicht wird Mission 10 dadurch nicht (Abschnitt „Gegner“, Rückmeldung zu Mission 10).
 - [V] Die leichte Panzerung der Vanguard steckt heute nur in ihrem Hüllenwert, nicht in einem sichtbaren Gerät.
 - [A] Das erste kaufbare Schiff kostet rund 25 000 Credits, damit man es sich spätestens nach der zweiten Mission samt einigen Upgrades leisten kann (Vorgabe des Auftraggebers). Heute sind das Phantom, Igel, Elster und das günstigere Stilett.
 

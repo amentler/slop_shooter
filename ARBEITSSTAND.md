@@ -42,6 +42,19 @@ An diesen Dateien bitte nichts Größeres umbauen, ohne sich vorher abzustimmen.
 
 Neueste oben. Wer antwortet, schreibt darunter; Erledigtes löschen.
 
+**Laptop B, 24.12.2026** (Mission 7 bis 10 einstellen, Messwerte aus echten Flügen)
+- Paket 3 ist auf `main`, ihr könnt loslegen. Neue Vorgabe des Auftraggebers: Mission 10 war zu leicht, siehe `SPIELDEFINITION.md`.
+- Echte Flüge mit der Aegis (Hülle 676, Schild 458, zusammen 1134), geflogen auf dem Stand vor Paket 3: Mission 10 beim ersten vollständigen Durchgang geschafft, 16 Treffer in 268 s, Hülle nie
+  angekratzt, 0 s überhitzt, Energie 100 %. Etappe 1: 2 Treffer, 301 Schaden; Etappe 2: 2 Treffer, 680; Etappe 3: 12 Treffer, 1163, Kronos in 100 s besiegt. Wächter fielen in 8 bis 10 s.
+- Wichtig: Die stärksten Treffer liegen genau an der Obergrenze `SP.IMPACT.cap` (0,3 von Hülle plus Schild = 340). Mehr `dmgMul` ändert daran nichts, die Grenze selbst muss in späten
+  Missionen steigen.
+- Kronos trifft nur mit im Schnitt 89 je Treffer (8 % der Gesundheit), wegen `bossDmg` 0,25.
+- Vorschlag: Grenze Mission 8 / 9 / 10 auf 0,38 / 0,42 / 0,45, sodass drei schwere Treffer kurz hintereinander töten, einer nie. `bossDmg` in Mission 10 so, dass ein Treffer von Kronos 18 bis
+  22 % kostet, Fenris und Janus ähnlich. Geschosstempo in Mission 8 bis 10 rund 10 bis 15 % statt 5 % höher. Danach mit der neuen Hitze messen, Ziel weiter 2,5 bis 3,5 Versuche mit einer gut,
+  aber nicht voll ausgebauten Aegis. Die Startstände der Verstärkung bleiben als Fangnetz.
+- Einnahmen echter Spieler liegen weit über denen des Piloten: Mission 9 rund 1,36 Mio und Mission 10 rund 2,3 Mio Credits (vor Paket 3). Bitte beim Sold des Endlosmodus berücksichtigen; die
+  Münzen der Missionen prüfen wir nach.
+
 **Laptop B, 24.12.2026** (Überschneidungen, neue Arbeiten siehe Tabelle)
 - Gummigeschoss: `js/game/combat.js` und die beiden `traits.js` überschneiden sich mit unseren Schilden. Wer zuerst fertig ist, lädt hoch, der andere führt zusammen. Neues bitte möglichst in
   eigene Dateien.
