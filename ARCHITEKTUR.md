@@ -100,6 +100,7 @@ Reihenfolge = Ladereihenfolge in `index.html`. Eine Datei darf **beim Laden** nu
 | `js/model/actions.js` | Handlungen des Grundbestands und die Helfer `SP.actHelp` (U2). Neue Handlungsgruppen stehen in der Modell-Datei ihres Themas. | Kern |
 | `js/audio.js` | Ton und Musik. Liest die Lautstärke aus dem Spielstand, schreibt nie hinein. | Sound |
 | `js/audio/instrumente.js`, `stuecke.js`, `musik.js` | Musik: Instrumente vorab rechnen, Noten, taktgenaues Abspielen. Einziger Aufrufer ist `audio.js`. Zufall nur aus `SP.instr.rnd`. | Sound |
+| `js/audio/lage.js` | Stufe der Musik aus dem Missionszustand (`SP.lage`), nur lesend, ohne Zufall. Einziger Aufrufer ist `audio.js`. | Sound |
 | `js/gfx/shapes.js` | Silhouetten (`gfx.SHAPES`: Block Schiffe, Block Gegner, Block Bosse), `poly`, `neon`, `drawShip`, Icons. Legt `SP.gfx` und `SP.gfx.view` an. | Block Schiffe: Schiffe; übrige Blöcke: Gegner; `drawShip`: wer es laut Fahrplan sperrt |
 | `js/gfx/textures.js` | Vorgerenderte Kacheln und Sprites. | VFX |
 | `js/gfx/shots.js` | Aussehen von Geschossen und Strahlen, Waffen-Icon. | Waffen |

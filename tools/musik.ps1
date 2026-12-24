@@ -2,11 +2,11 @@
 # Aufruf:  powershell -ExecutionPolicy Bypass -File tools\musik.ps1 [-stuecke zuendung,sieg] [-query "nur=gl,gr"] [-port 8260]
 #   Ausgabe unter tools\out\musik\ (nicht eingecheckt): <stück>.wav, <stück>.png (Spektrogramm und Lautheit), <stück>.json, messwerte.txt
 #   -query  weitere Angaben der Messseite: ebene=0|1|2 feste Ebene, nur=gl,gr nur diese Spuren (gl gr b l a p k h r c 1 3), gitarre=0,
-#           seite=<Pfad> andere Seite statt tools/musik/messen.html (sie meldet ihr Ende mit POST /post/ende)
-param([string]$stuecke = "", [string]$query = "", [int]$port = 8260, [int]$warten = 600, [string]$seite = "tools/musik/messen.html")
+#           probe=1 (Hörproben: Menü, Steigerung in Mission und Bosskampf)   -seite andere Seite statt der Messseite (meldet ihr Ende mit POST /post/ende)   -ziel anderer Ausgabeordner
+param([string]$stuecke = "", [string]$query = "", [int]$port = 8260, [int]$warten = 600, [string]$seite = "tools/musik/messen.html", [string]$ziel = "")
 [Console]::OutputEncoding = New-Object Text.UTF8Encoding($false)
 $root = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot ".."))
-$out = Join-Path $PSScriptRoot "out\musik"
+$out = $(if ($ziel) { $ziel } else { Join-Path $PSScriptRoot "out\musik" })
 New-Item -ItemType Directory -Force $out | Out-Null
 $edge = "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
 $types = @{ '.html' = 'text/html; charset=utf-8'; '.js' = 'text/javascript; charset=utf-8'; '.css' = 'text/css; charset=utf-8' }

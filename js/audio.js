@@ -6,7 +6,8 @@
      flags(ueberhitzt, energieLeer, skillBereit)   jeden Schritt aufrufen; Klänge entstehen nur beim Wechsel
      music(stimmung)           'menu' | 'mission' | 'boss' | 'none' – wechselt im Takt (Spieler: js/audio/musik.js, Noten: js/audio/stuecke.js)
      begin(nr)                 Missionsstart: Zustände zurücksetzen, Musik der Mission nr (0 …; sonst das erste Stück)
-     action(gegner, geschosse) jeden Schritt aufrufen: wie voll es ist; bei dichten Wellen kommen Ebenen der Musik dazu
+     action(S)                 jeden Schritt aufrufen: liest aus dem Missionszustand, wie heftig es ist (js/audio/lage.js); daraus folgt die
+                               Stufe der Musik
      pause(an)                 Spiel pausiert: Musik und Dauerton anhalten (Menüklicks bleiben hörbar)
      sim(an)                   Zeitraffer: solange an, wird nichts erzeugt
      setVolume(), getVolume(art), LEVELS   Lautstärke in Stufen; steht im Spielstand (volFx, volMu). Geschrieben wird sie dort
@@ -24,15 +25,15 @@
   const FX_VOL = [0, 0.3, 0.6, 1], MU_VOL = [0, 0.17, 0.35, 0.62];
   const MAX_VOICES = 18, LOW_VOICES = 11, BUDGET = 26;
   /* Absenkung der Musik: Klang -> [Pegel, Haltezeit in s] */
-  const DUCK = { boomBig: [0.6, 0.12], bossBoom: [0.3, 0.9], playerBoom: [0.3, 0.6], hullHit: [0.6, 0.1], overheat: [0.6, 0.3], bossWarn: [0.45, 1.2], shieldHit: [0.7, 0.08], pickWeapon: [0.7, 0.15], pickWing: [0.7, 0.2], skill: [0.6, 0.25] };
-  const MU = SP.music && SP.music.ok ? SP.music : null, BOSS = 'kernschmelze', MENU = 'leerlauf';
+  const DUCK = { boomBig: [0.6, 0.12], bossBoom: [0.3, 0.9], playerBoom: [0.3, 0.6], hullHit: [0.5, 0.12], overheat: [0.45, 0.35], energyEmpty: [0.55, 0.25], bossWarn: [0.4, 1.2], shieldHit: [0.6, 0.1], pickWeapon: [0.7, 0.15], pickWing: [0.7, 0.2], skill: [0.6, 0.25] };
+  const MU = SP.music && SP.music.ok ? SP.music : null, LAGE = SP.lage ? SP.lage.make() : null;
   const rnd = MU ? SP.instr.rnd(20) : function () { return 0.5; };   // eigener Zufall: Math.random ist mit ?seed= der Zufall der Simulation
   const NO = {}, noop = function () {};
   A.LEVELS = ['aus', 'leise', 'mittel', 'laut'];
 
   let E = null;                 // laufende Klangkette (siehe build)
   let dead = !AC, unlocked = false, muted = false, paused = false, hidden = !!document.hidden, testMode = false, forceReady = false;
-  let wantMood = 'menu', mission = 0, heat = 0, level = 0, duckT = -1, duckTo = 1, timer = 0;
+  let wantMood = 'menu', mission = 0, duckT = -1, duckTo = 1, timer = 0;
   let bm = null, beamUntil = 0;
   const fl = { o: false, e: false, r: true, eT: -1e9 };
   const stat = { calls: 0, played: 0, dropped: 0, maxVoices: 0, errors: 0, lastError: '', by: {} };
@@ -227,7 +228,14 @@
   }
 
   /* ---------- Musik ---------- */
-  function songOf(m) { return m === 'menu' ? MENU : m === 'boss' ? BOSS : m === 'mission' && MU ? SP.songs.missions[mission % SP.songs.missions.length] : null; }
+  /* Stück zur Stimmung: [Name, sanft, Stufe]. Steht ein Einsatz zwischen zwei Etappen, spielt statt des Menüstücks die ruhige Fassung
+     des Missionsstücks (SP.runLive: js/model/run.js). */
+  function playOf(i) { const p = SP.songs.play; return p[i % p.length]; }
+  function pick() {
+    if (wantMood === 'menu') { const i = SP.runLive ? SP.runLive() : -1; return i < 0 ? [SP.songs.menu, true, 0] : [playOf(i).song, true, -1]; }
+    if (wantMood === 'boss') return [playOf(mission).boss || SP.songs.boss, false, LAGE.level];
+    return wantMood === 'mission' ? [playOf(mission).song, false, LAGE.level, playOf(mission).boss] : [null, false, 0];
+  }
   function duck(name) {   // tiefste laufende Absenkung gewinnt; höchstens alle 60 ms neu
     const d = DUCK[name], e = E;
     if (!d || !e.vm) return;
@@ -246,8 +254,9 @@
       if (E.ctx.state !== 'running' || paused || muted || testMode) return;
       if (!MU) return;
       if (!E.player) { if (!E.vm) return; E.player = MU.make(E.ctx, E.duck); }   // ohne Musik wird auch nichts gerechnet
-      E.player.want(E.vm ? songOf(wantMood) : null);
-      E.player.level(wantMood === 'boss' ? Math.max(1, level) : level);
+      const w = pick();
+      E.player.want(E.vm ? w[0] : null, w[1], w[3]);
+      E.player.level(w[2]);
       E.player.tick();
     } catch (err) { fail(err); }
   }
@@ -316,12 +325,8 @@
     if (rdy !== fl.r) { fl.r = rdy; if (rdy) A.play('skillReady'); }
   };
   A.music = function (m) { count('music'); wantMood = m === 'menu' || m === 'mission' || m === 'boss' ? m : null; };
-  A.action = function (foes, shots) {   // geglättet über etwa zwei Sekunden, mit Abstand zwischen An und Aus
-    if (muted) return;
-    heat += (foes + shots * 0.15 - heat) * 0.008;
-    level = heat > (level > 1 ? 9 : 12) ? 2 : heat > (level ? 4 : 5.5) ? 1 : 0;
-  };
-  A.begin = function (nr) { count('begin'); mission = nr >= 0 ? nr | 0 : 0; heat = level = 0; fl.o = false; fl.e = false; fl.r = true; A.pause(false); wantMood = 'mission'; };
+  A.action = function (S) { if (!muted && LAGE && S && !S.test) try { LAGE.step(S); } catch (err) { fail(err); } };
+  A.begin = function (nr) { count('begin'); mission = nr >= 0 ? nr | 0 : 0; if (LAGE) LAGE.reset(); fl.o = false; fl.e = false; fl.r = true; A.pause(false); wantMood = 'mission'; };
   A.pause = function (v) {
     count('pause');
     paused = !!v;
@@ -361,9 +366,10 @@
     ws.forEach(function (w) { A.shot(w); });
     A.flags(true, true, false); A.flags(false, false, true); A.flags();
     A.music('boss'); A.music('quatsch'); A.music(); A.music('menu'); A.music('none');
-    A.pause(true); A.pause(false); A.sim(true); A.play('click'); A.shot(ws[0]); A.beam(ws[0]); A.flags(true, true, true); A.sim(false); A.begin(); A.begin('test'); A.begin(4); A.action(5, 40); A.action(0, 0); A.music('none');
+    A.pause(true); A.pause(false); A.sim(true); A.play('click'); A.shot(ws[0]); A.beam(ws[0]); A.flags(true, true, true); A.sim(false); A.begin(); A.begin('test'); A.begin(4); A.action({ t: 1, enemies: [], eb: [] }); A.action(); A.music('none');
     A.getVolume('fx'); A.getVolume('music'); A.getVolume(); A.stats();
   }
+  A.duckOf = function (n) { return DUCK[n] ? DUCK[n][0] : 1; };
   /* Ganzes Stück samt Summenkette in einen Offline-Kontext legen (tools/musik): Regler Musik auf „laut“ */
   A.renderSong = function (ctx, id, o) {
     const X = build(ctx); X.mu.gain.value = MU_VOL[o && o.vol || 3];

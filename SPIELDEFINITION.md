@@ -80,8 +80,14 @@ Das Aussehen der Waffen steht in Abschnitt 8.
 
 - [V] Alle Klänge und die Musik entstehen im Browser; es gibt keine Audiodateien.
 - [V] Es gibt Klänge für Schüsse (je Waffenart verschieden), Treffer, Explosionen, Schild und Hülle, Überhitzung, Energiemangel, Skill und geladene Waffe, Einsammeln, Boss-Warnung, Sieg und Niederlage sowie für Menü und Werkstatt.
-- [V] Die Musik ist Synth-Rock mit eigenen Stücken: „Leerlauf“ im Menü, „Zündung“, „Schwerkraft“ und „Überschall“ reihum in den Missionen 1 bis 3 und 4 bis 6, „Kernschmelze“ im Bosskampf, dazu eine Fanfare bei Sieg und eine bei Niederlage.
-- [V] Gewechselt wird im Takt, zum Boss mit einem Trommelwirbel. Bei dichten Wellen kommen Ebenen dazu; große Explosionen und Warnungen senken die Musik kurz ab.
+- [V] Die Musik besteht aus eigenen Stücken: „Nachtschicht“ in Menü, Hangar, Werkstatt und Schießstand, „Zündung“, „Schwerkraft“ und „Überschall“ in den Missionen, „Kernschmelze“ im Bosskampf, dazu eine Fanfare bei Sieg und eine bei Niederlage. Welche Mission welches Stück hat, steht als Liste in `js/audio/stuecke.js` (M7 bis M10 vorgemerkt).
+- [A] Im Menü ist die Musik ruhig: clean gespielte Gitarre, Fläche, viel Raum, kaum Schlagzeug, deutlich leiser als in der Mission.
+- [A] In der Mission wird die Musik aggressiver, je mehr los ist, besonders beim Endgegner.
+- [V] Mission, vier Stufen nach Zahl und Gewicht der sichtbaren Gegner, Geschossen und Strahlen: Bass, Fläche und wenig Schlagzeug; dazu gedämpfte Gitarren; volle Riffs und Lead; harte Riffs mit Doppelbassdrum. Ein Wächter am Etappenende hält mindestens die dritte Stufe, angeschlagen die vierte.
+- [V] Hinauf geht es schnell, mit kurzem Fill am nächsten Takt; hinunter langsam und je Mal eine Stufe. Schwankende Gegnerzahlen lassen die Stufe stehen.
+- [V] Boss: ein Takt Spannung mit Stille, dann ein Einschlag. Mit jeder Phase wird das Stück härter, im letzten Lebensviertel schneller und höher; zurück geht es nie. Der Sieg endet mit Schlussakkord und Fanfare.
+- [V] In der Station zwischen zwei Etappen spielt die ruhige Fassung des Missionsstücks.
+- [V] Die Lautstärke steigt von Stufe zu Stufe nur mäßig. Große Explosionen, Treffer am eigenen Schiff und Warnungen senken die Musik kurz ab.
 - [V] Die Stücke werden beim Spielen in kleinen Schritten vorausgerechnet. Das darf das Spiel nicht stocken lassen; bis ein Stück bereit ist, läuft das Spiel ohne Musik.
 - [V] Effekte und Musik sind getrennt in den Stufen aus, leise, mittel und laut einstellbar (Menü „Spielstand").
 - [V] Der Ton startet mit der ersten Eingabe. In der Pause hält die Musik an. Ohne Web Audio läuft das Spiel stumm weiter.

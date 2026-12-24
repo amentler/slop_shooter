@@ -9,7 +9,7 @@
   const con = AudioNode.prototype.connect;
   AudioNode.prototype.connect = function (to) { if (to === this.context.destination && this.context instanceof AC0) { ctx = this.context; an = ctx.createAnalyser(); an.fftSize = 32768; con.call(this, an); return con.call(an, to); } return con.apply(this, arguments); };
 </script>
-<script src="../../js/audio/instrumente.js"></script><script src="../../js/audio/stuecke.js"></script><script src="../../js/audio/musik.js"></script><script src="../../js/audio.js"></script>
+<script src="../../js/audio/instrumente.js"></script><script src="../../js/audio/stuecke.js"></script><script src="../../js/audio/lage.js"></script><script src="../../js/audio/musik.js"></script><script src="../../js/audio.js"></script>
 <script>
   const log = function (t) { return fetch('/post/log', { method: 'POST', body: t }); }, wait = function (ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); };
   const A = SP.audio; let long = 0, n50 = 0;
@@ -21,16 +21,17 @@
   (async function () {
     try {
       A.unlock();
-      await log('Menü spielt nach ' + await until(function () { return song() === 'leerlauf'; }, 30000) + ' ms, Zustand ' + ctx.state); await wait(4000); await say('Menü');
+      await log('Menü spielt nach ' + await until(function () { return song() === SP.songs.menu; }, 30000) + ' ms, Zustand ' + ctx.state); await wait(4000); await say('Menü');
       A.begin(0); await log('Mission spielt nach ' + await until(function () { return song() === 'zuendung'; }, 30000) + ' ms'); await wait(5000); await say('Mission');
-      let a = 0; const iv = setInterval(function () { A.action(14, 30); if (a++ % 6 === 0) A.shot({ form: 'bullet', rate: 8, key: 'laser:1' }); if (a % 40 === 0) A.play('boomBig'); }, 16);
-      await wait(6000); await say('dichte Welle'); clearInterval(iv);
+      let a = 0; const zs = { t: 0, enemies: [], eb: [], boss: null }; const foe = function (n) { zs.enemies = Array(n).fill({ r: 14, y: 100, def: {} }); };
+      foe(4); const iv = setInterval(function () { zs.t += 0.016; A.action(zs); if (a === 250) foe(10); if (a === 500) foe(20); if (a++ % 6 === 0) A.shot({ form: 'bullet', rate: 8, key: 'laser:1' }); if (a % 40 === 0) A.play('boomBig'); }, 16);
+      await wait(4000); await say('Stufe 1'); await wait(4000); await say('Stufe 2'); await wait(5000); await say('Stufe 3');
       A.pause(true); await wait(900); await say('Pause'); A.pause(false); await wait(1500); await say('weiter');
       await until(function () { return A.stats().music.jobs === 0; }, 30000); await say('alles gerechnet');
-      A.play('bossWarn'); A.music('boss'); await log('Boss spielt nach ' + await until(function () { return song() === 'kernschmelze'; }, 9000) + ' ms'); await wait(5000); await say('Boss');
+      foe(0); zs.boss = { hp: 100, maxhp: 100, phase: 1 }; A.play('bossWarn'); A.music('boss'); await log('Boss spielt nach ' + await until(function () { return song() === SP.songs.boss; }, 9000) + ' ms'); await wait(5000); await say('Boss'); zs.boss.phase = 2; await wait(3000); await say('Boss, Phase 2'); zs.boss.phase = 3; await wait(3000); await say('Boss, Phase 3'); zs.boss.hp = 20; await wait(4000); await say('Boss, letztes Viertel'); clearInterval(iv);
       A.play('bossBoom'); A.music('none'); await wait(1500); await say('Schlussakkord'); await wait(1100);
-      A.play('win'); A.music('menu'); await wait(1800); await say('Fanfare'); await log('Menü wieder nach ' + (1800 + await until(function () { return song() === 'leerlauf'; }, 15000)) + ' ms'); await wait(1500); await say('Menü');
-      A.begin(1); await until(function () { return song() === 'schwerkraft'; }, 30000); await wait(2000); await say('Mission 2'); await until(function () { return A.stats().music.jobs === 0; }, 30000); await say('Mission 2 gerechnet');
+      A.play('win'); A.music('menu'); await wait(1800); await say('Fanfare'); await log('Menü wieder nach ' + (1800 + await until(function () { return song() === SP.songs.menu; }, 15000)) + ' ms'); await wait(1500); await say('Menü');
+      SP.runLive = function () { return 0; }; await wait(6000); await say('Station'); SP.runLive = null; A.begin(1); await until(function () { return song() === 'schwerkraft'; }, 30000); await wait(2000); await say('Mission 2'); await until(function () { return A.stats().music.jobs === 0; }, 30000); await say('Mission 2 gerechnet');
       SP.save.volMu = 0; await wait(1500); await say('Musik aus'); SP.save.volMu = 2; await wait(2500); await say('Musik an');
       await ctx.suspend(); const t = ctx.currentTime; await wait(500); await log('angehalten: Uhr steht ' + (ctx.currentTime === t)); await ctx.resume(); await wait(1500); await say('fortgesetzt');
     } catch (e) { await log('FEHLER ' + (e && e.stack || e)); }
