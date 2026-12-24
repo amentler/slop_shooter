@@ -216,6 +216,7 @@ Gebaut für die Missionen 1 bis 6: Mission 1 hat eine Etappe, die Missionen 2 bi
 - [A] Bosse können gegen den stärksten Waffentyp des Spielers widerstandsfähig sein, zum Beispiel gegen Blitz, Feuer oder Licht. [V] Betroffen ist nur der Stoff mit dem größten Anteil am Schaden der eingebauten Waffen, er richtet 40 % weniger an; alle anderen wirken voll, und das Spiel zeigt die Resistenz beim Auftritt offen an. Noch nicht gebaut.
 - [A] Das Spiel ist komplett auf Englisch, ohne Sprachumschalter (Übersetzung in Arbeit). Kommentare und Dokumente bleiben deutsch.
 - [A] Das Spiel soll als Android-App im Play Store erscheinen.
+- [A] Es gibt Achievements. Ausgestaltung offen, Vorschlag in `IDEEN.md`. Noch nicht gebaut.
 - [A] Schleichflug „Schlafende Riesen“: so dunkel, dass man ohne Licht fast nichts sieht; mit Licht sieht man nur einen Teil des Bildschirms. Der Flug ist recht kurz, und man muss wirklich hoffen, die Riesen nicht zu wecken. Ein für diese Stelle viel zu starkes Schiff wie die Aegis darf sie töten. Umgebaut am 24.12.2026.
 - [A] Bosse dürfen einen Angriff haben, dem man nicht ausweichen kann und für den man die Schockwelle braucht, um ohne Schaden vorbeizukommen. Baustein „Geschosswand“ in Arbeit.
 - [A] Der Flugbericht misst die zurückgelegte Strecke, getrennt nach Fläche und Boss. Mit dem Daumen am Handy ist das Schiff vermutlich noch zu schnell; das wird nach den Messwerten entschieden.
@@ -618,6 +619,7 @@ Geräte liegen als Gegenstände im Lager und stecken in Fassungen am Schiff. Ein
 - [V] Haben beide Zutaten dieselbe Stufe, hat das Ergebnis sie auch und kostet nichts. Die Startwaffe lässt sich mit jeder anderen Grundwaffe fusionieren.
 - [A] Eine Waffe aus drei Zutaten lässt sich mit einer vierten kombinieren; Such-Explosivgeschosse + Streulauf ergeben mehrere suchende Raketen im Fächer. [V] Jeder Weg zu denselben Zutaten ergibt dieselbe Waffe. [A] Suchdrohnen lassen sich mit jeder Waffe kombinieren, die Einzelgeschosse verschießt. [V] Deshalb dürfen sie dort als fünfte Zutat dazu; sonst gehen mehr als vier nur bei den Signaturwaffen der Bosse (genau ihr Satz), zwei Rohstoffe in einer Waffe auch nicht (Ausnahme: Licht und Feuer, etwa im Hitzestrahl). Vierer sind „Eigene Funde": nie im Rezeptangebot, getrennt gezählt, einmal entdeckt dauerhaft beim Händler baubar.
 - [V] Von einer Salve fliegen höchstens neun Geschosse, bei mehr trägt jedes entsprechend mehr Schaden. Eine einzelne Ladung einer Superwaffe überhitzt das Schiff nie.
+- [A] Am Ende soll es 1000 Waffenkombinationen geben, aber nur sinnvolle. Fehlt dafür eine Grundart, darf sie dazukommen. Ideen: `IDEEN.md`.
 - [V] Gebaut sind 1258 Waffen: 14 Basiswaffen, der Rest Fusionen aus zwei bis vier davon; dazu 304 suchende Waffen aus fünf. Die häufigsten Zweier und Dreier sind von Hand festgelegt, die übrigen entstehen nach Regeln. Namen und Werte stehen in `js/data/weapons.js`.
 
 ### Superwaffen

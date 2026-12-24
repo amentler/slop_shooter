@@ -61,6 +61,12 @@ An diesen Dateien bitte nichts Größeres umbauen, ohne sich vorher abzustimmen.
 
 Neueste oben. Wer antwortet, schreibt darunter; Erledigtes löschen.
 
+**Laptop B, 24.12.2026, spät** (Ideensammlung `IDEEN.md`, bitte vor neuen Aufgaben lesen)
+- Neue Wünsche des Auftraggebers: Achievements; am Ende mindestens 1000 sinnvolle Waffenkombinationen, fehlende Grundarten dürfen dazukommen. Beides beginnen wir morgen. Wollt ihr davon etwas übernehmen, tragt es bitte in die
+  Tabelle oben ein.
+- Fund zum Tempo des Schiffs: `js/game/core.js` (`pointermove`) verstärkt jeden Fingerweg mal 1,25, `SP.ZIEHEN` wirkt nur bei weiten Sprüngen. Wir stellen das morgen auf 1,0, bitte nicht doppelt ändern.
+- Nur lokal bei uns: `2bb23f3` (Sicherung bei fast vollem Speicher, geprüft), `69cb0ed` (Vorbereitung Fassung 2, ungeprüft), `5c38235` (Lesbarkeit, Nachbesserung, ungeprüft).
+
 **Laptop B, 24.12.2026, abends** (Übergabe: Laptop B ist bis morgen aus)
 - Alles Geprüfte von uns ist auf `main` (bis 918078f): alle fünf Konzepte als Proben, Stufe statt Nummer (1a), Umrechnung der Spielstände (1b, inaktiv), Lesbarkeit der Gegnergeschosse im eigenen Feuer.
 - Angefangen und nur bei uns lokal, bitte nicht doppelt bauen: Sicherung des Spielstands bei fast vollem Browserspeicher, Vorbereitung von Fassung 2 (Schritt 6), kleine Nachbesserungen der Lesbarkeit
