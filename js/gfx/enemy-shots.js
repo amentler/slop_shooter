@@ -92,6 +92,7 @@
         if (ef) for (let d = 26 + (t * 90) % 60; d < b.len && d < 900; d += 60) mark(c, ef, b.x + Math.cos(b.a) * d, b.y + Math.sin(b.a) * d, 1.5, b.a, t);   // Zeichen laufen die Bahn entlang
         c.globalAlpha = 1; continue;
       }
+      if (b.rail) continue;   // Railgun: der Schuss selbst ist unsichtbar, es bleibt die Spur (S.rails)
       if (b.style === 'arc') { c.strokeStyle = DARK; c.globalAlpha = 0.5; line(c, b, 11); c.globalCompositeOperation = 'lighter'; c.strokeStyle = b.color; c.globalAlpha = 0.8; zap(c, b, 4.5, t, 6); c.strokeStyle = ef ? EFFECT[ef] : '#ffffff'; c.globalAlpha = 1; zap(c, b, 1.8, t + 0.3, 5); }
       else if (b.style === 'thread') { c.strokeStyle = DARK; c.globalAlpha = 0.5; line(c, b, 9); c.globalCompositeOperation = 'lighter'; c.strokeStyle = ef ? EFFECT[ef] : '#ff8a2e'; c.globalAlpha = 0.7 + 0.2 * Math.sin(t * 20); line(c, b, 5); c.strokeStyle = '#ffffff'; c.globalAlpha = 1; line(c, b, 1.8); }
       else {
