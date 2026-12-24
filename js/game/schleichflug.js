@@ -16,7 +16,7 @@
   sys.schleichStart = function (S) {
     if (!S.L.herde) return;
     S.schl = { i: 0, licht: false, laut: false, lampen: [], fin: -1, herde: S.L.herde.slice().sort(function (a, b) { return a[0] - b[0]; }) };
-    S.dropT = S.smallT = 1e9; S.bossSpawned = true; S.ber = null;   // keine Zufallsbeute, kein Boss; der Flug zählt nicht zu den Versuchen einer Mission
+    S.dropT = S.smallT = 1e9; S.bossSpawned = true;   // keine Zufallsbeute, kein Boss
     S.ter.push({ kind: 'schein', x: 0, y: 0, frei: true });
     SP.audio.music('menu');
   };
