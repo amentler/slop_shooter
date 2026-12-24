@@ -97,12 +97,12 @@
   G.count = function () { return keys().reduce(function (n, k) { return n + SP.save.gear[k]; }, 0); };
   function icon(d) { return '<canvas class="gicon" data-g="' + d.zeigt + '" data-c="' + d.color + '" width="96" height="96"></canvas>'; }
   G.lager = function () {
-    const sel = W.sel(), l = keys();
+    const sel = W.sel(), l = keys().filter(function (k) { return SP.gearFree(k) > 0; });
     return '<div class="inv" data-drop="inv">' + l.map(function (k) {
-      const p = SP.parseGear(k), d = p.d, n = SP.save.gear[k], free = SP.gearFree(k);
-      return '<button class="tile gear' + (sel === 'g|' + k ? ' sel' : '') + (free < n ? ' eq' : '') + '" style="--tint:' + d.color + '" data-act="selG" data-arg="' + k + '" data-sel="g|' + k + '"' + (free > 0 ? ' data-drag="g|' + k + '"' : '') + ' title="' + esc(d.name) + '">' +
-        icon(d) + '<span class="t-lv">' + p.lvl + '</span>' + (n > 1 ? '<span class="t-n">×' + n + '</span>' : '') + (free < n ? '<span class="t-eq" title="eingebaut">●</span>' : '') + tname(d.name) + '</button>';
-    }).join('') + '</div>' + (l.length ? '' : '<p class="hint">Leere Fassung am Schiff antippen und ein Gerät kaufen.</p>');
+      const p = SP.parseGear(k), d = p.d, n = SP.gearFree(k), fremd = SP.gearSpare(k) < n ? SP.otherShips(k, true).join(', ') : '';
+      return '<button class="tile gear' + (sel === 'g|' + k ? ' sel' : '') + (fremd ? ' eq' : '') + '" style="--tint:' + d.color + '" data-act="selG" data-arg="' + k + '" data-sel="g|' + k + '"' + ' data-drag="g|' + k + '" title="' + esc(d.name) + (fremd ? ' – auch eingebaut in ' + esc(fremd) : '') + '">' +
+        icon(d) + '<span class="t-lv">' + p.lvl + '</span>' + (n > 1 ? '<span class="t-n">×' + n + '</span>' : '') + (fremd ? '<span class="t-eq">●</span>' : '') + tname(d.name) + '</button>';
+    }).join('') + '</div>' + (l.length ? '' : '<p class="hint">' + (keys().length ? 'Lager leer – alles ist eingebaut.' : 'Leere Fassung am Schiff antippen und ein Gerät kaufen.') + '</p>');
   };
   /* Hat eines der eigenen Schiffe eine Fassung für diese Art? */
   function usable(kind) { return kind === 'wcool' || Object.keys(SP.save.ships).some(function (id) { return SP.SHIPS[id][SP.EQ_SLOT[kind]] > 0; }); }
@@ -159,9 +159,9 @@
     }
     if (a[0] === 'g') {
       const k = a[1], p = SP.parseGear(k), n = SP.gearCount(k), free = SP.gearFree(k), r = raise(k, -1), at = SP.fitOpen(p.d.art), none = !ship().fit[p.d.art].length;
-      return open(p.d.color, ' geraet') + '<h3>' + p.d.name + ' <span class="lv">Stufe ' + p.lvl + '/' + SP.EQ_MAX_LVL + '</span> <span class="cnt">× ' + n + '</span></h3><p>' + p.d.desc + '</p><p class="dim d-only">' + (free < n ? (n - free) + ' eingebaut · ' : '') + effect(p.id, p.lvl) + '</p>' +
-        '<div class="btns">' + (free > 0 && at >= 0 && p.d.art !== 'wcool' ? btn('gearFit', k + '|' + at, 'Einbauen', 'pri') : '') + (free > 0 ? r.btn : '') + '</div>' + (SP.gearSpare(k) > 0 ? '<div class="btns m-only">' + btn('gearSell', k, 'Verkaufen ' + cr(SP.itemSell(k))) + '</div>' : '') +
-        (none ? '<p class="warn">Die ' + shipName() + ' hat keine ' + SP.GEAR_KINDS[p.d.art].name + '.</p>' : '') + (free > 0 ? r.text : '<p class="dim">Eingebaut – Fassung am Schiff antippen.</p>') + (free > 0 ? targets(k) : '') + UI.sheet.foot(SP.gearSpare(k) > 0) + '</div>';
+      return open(p.d.color, ' geraet') + '<h3>' + p.d.name + ' <span class="lv">Stufe ' + p.lvl + '/' + SP.EQ_MAX_LVL + '</span> ' + (free > 1 ? '<span class="cnt">× ' + free + '</span>' : '') + '</h3><p>' + p.d.desc + '</p>' + (SP.gearSpare(k) < free ? '<p class="dim">Auch eingebaut in ' + esc(SP.otherShips(k, true).join(', ')) + '.</p>' : '') + '<p class="dim d-only">' + (free < n ? (n - free) + ' eingebaut · ' : '') + effect(p.id, p.lvl) + '</p>' +
+        '<div class="btns">' + (free > 0 && at >= 0 && p.d.art !== 'wcool' ? btn('gearFit', k + '|' + at, 'Einbauen', 'pri') : '') + (free > 0 ? r.btn : '') + '</div>' + (free > 0 ? '<div class="btns m-only">' + btn('gearSell', k, 'Verkaufen ' + cr(SP.itemSell(k))) + '</div>' : '') +
+        (none ? '<p class="warn">Die ' + shipName() + ' hat keine ' + SP.GEAR_KINDS[p.d.art].name + '.</p>' : '') + (free > 0 ? r.text : '<p class="dim">Eingebaut – Fassung am Schiff antippen.</p>') + (free > 0 ? targets(k) : '') + UI.sheet.foot(free > 0) + '</div>';
     }
     const id = a[1], d = SP.ITEMS[id], c = SP.itemPrice(id), at = SP.fitOpen(d.art), none = !ship().fit[d.art].length;
     return open(d.color, ' geraet') + '<h3>' + d.name + '</h3><p>' + d.desc + '</p><p class="dim d-only">' + effect(id, 1) + '</p><div class="btns">' +
@@ -257,7 +257,7 @@
       SP.audio.play('remove'); toast(name(r.key) + ' ausgebaut – liegt im Lager');
     },
     gearSell: function (k, el) {   // zwei Schritte wie bei Waffen
-      if (!el.dataset.sure) { el.dataset.sure = '1'; el.classList.add('danger'); el.innerHTML = 'Wirklich verkaufen? ' + cr(SP.itemSell(k)); return; }
+      if (!el.dataset.sure) { el.dataset.sure = '1'; el.classList.add('danger'); el.innerHTML = (SP.gearSpare(k) < 1 ? 'Steckt in ' + esc(SP.otherShips(k, true).join(', ')) + '. ' : '') + 'Wirklich verkaufen? ' + cr(SP.itemSell(k)); return; }
       const r = SP.act.sellItem(k);
       if (!r.ok) { fail(r.why); return; }
       SP.audio.play('buy'); toast(name(k) + ' verkauft: +◈ ' + SP.util.fmt(r.gain));

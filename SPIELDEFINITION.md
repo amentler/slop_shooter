@@ -669,8 +669,10 @@ Gebaut ist eine erste Fassung mit Rohstoffen, Trägern und Formgebern (oben). Mi
 - [A] Kacheln sind niedrig, damit viele auf den Schirm passen; kein Zeichen deckt ein anderes, das Bild oder den Namen. [V] Höhe 80 px, vier je Zeile ab 360 px Breite.
 - [V] Beim Auswählen einer Waffe läuft im Blatt ein kurzer Probeschuss, der danach stehen bleibt.
 - [A] Gefundene Waffen lassen sich verkaufen. [V] Erlös: 50 % des Händlerpreises der jeweiligen Stufe.
+- [A] Was im aktuellen Schiff eingebaut ist, erscheint nicht im Lager, weder Waffen noch Geräte; mehrfach Vorhandenes steht mit der übrigen Anzahl da. Was nur in einem anderen Schiff steckt, bleibt sichtbar und einbaubar. [V] Ein Streifen an der Kachel und das Blatt nennen das andere Schiff. An der Werkbank bleibt alles wählbar, ganz Eingebautes trägt „eingebaut“.
+- [A] Beim Schiffswechsel sind die Waffen des vorigen Schiffs sofort wieder ausgerüstet, soweit Plätze da sind.
 - [A] Verkauft wird über einen Korb: Ein Tipp auf eine Kachel legt ein Exemplar hinein, ein Tipp im Korb legt es zurück, ein Knopf verkauft alles zusammen und nennt den Erlös. Der Korb bleibt beim Rollen sichtbar. Das gilt für Waffen, Geräte und lose Upgrades. Ziehen geht weiterhin, gedrückt halten zeigt das Blatt.
-- [A] Ausgerüstetes ist unverkäuflich, auch wenn es in einem geparkten Schiff steckt. Letztes Exemplar, hohe Stufe ([V] ab 4) und eingebaute Upgrades sind im Korb gezeichnet; nur dann folgt eine einzige Rückfrage. Danach lässt sich der ganze Verkauf zurücknehmen, [V] solange der Erlös noch da ist und sich am Lager nichts geändert hat.
+- [A] Was im aktuellen Schiff eingebaut ist, steht nicht zum Verkauf. Steckt etwas in einem anderen Schiff, ist es verkäuflich, und der Verkauf warnt vorher mit dem Namen des Schiffs. Letztes Exemplar, hohe Stufe ([V] ab 4) und eingebaute Upgrades sind im Korb gezeichnet; nur dann oder bei fremd Eingebautem folgt eine einzige Rückfrage. Danach lässt sich der ganze Verkauf zurücknehmen, [V] solange der Erlös noch da ist und sich am Lager nichts geändert hat.
 - [V] „Doppelte Stufe 1“ legt von jeder Waffe und jedem Gerät der Stufe 1 alles bis auf ein Exemplar in den Korb. Wer den Verkauf verlässt, leert den Korb, ohne etwas zu verlieren; Verkauftes bleibt Zutat an der Werkbank.
 
 | Bereich | Gebaut [V] | Entworfen [V] |

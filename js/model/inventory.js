@@ -260,6 +260,14 @@
     });
     return Math.max(0, SP.invCount(k) - most);
   };
+  /* Andere eigene Schiffe, in denen k eingebaut ist (Waffe, mit gear = true ein Gerät): Namen für Hinweise. */
+  SP.otherShips = function (k, gear) {
+    const s = SP.save;
+    return Object.keys(s.ships).filter(function (id) {
+      if (id === s.ship) return false;
+      return gear ? s.ships[id].fit[SP.parseGear(k).d.art].indexOf(k) >= 0 : (s.ships[id].slots || []).some(function (x, i) { return x === k && (i < SP.SHIPS[id].slots || (i === CO && SP.fitCount(id, 'copilot') > 0)); });
+    }).map(function (id) { return SP.SHIPS[id].name; });
+  };
   /* Baut ein Upgrade (kind = 'rate' | 'crit') in ein Exemplar der Waffe k ein. Liefert den neuen Schlüssel. */
   SP.canUp = function (k, kind) {
     const p = SP.parseKey(k);

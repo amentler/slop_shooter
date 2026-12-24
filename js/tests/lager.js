@@ -1,0 +1,59 @@
+/* Selbsttest „Lager" (?selftest=1): Das Lager zeigt, was nicht im aktuellen Schiff steckt; Hinweis auf andere Schiffe, Verkauf,
+   Werkbank; die Waffen ziehen beim Schiffswechsel mit. t = { ok, near, tap }. */
+(function () {
+  'use strict';
+  const SP = window.SP;
+  (SP.selftests = SP.selftests || []).push(function (t) {
+    const ok = t.ok, tap = t.tap, act = SP.act, UI = SP.ui, keep = SP.exportSave(), q = function (x) { return document.querySelector(x); };
+    const kachel = function (v) { return q('.dock-pane.on .inv[data-drop="inv"] [data-drag="' + v + '"]'); }, zahl = function (v) { const e = kachel(v); return e ? +((e.querySelector('.t-n') || { textContent: '×1' }).textContent.slice(1)) : 0; };
+    const setz = function (inv, slots, gear) {
+      SP.resetSave(); const s = SP.save; s.inv = inv; s.gear = gear || {}; s.credits = 1e7; s.slots = s.slots.map(function (x, i) { return slots[i] || null; }); Object.keys(inv).forEach(function (k) { s.had[k.split(':')[0]] = 1; }); SP.fixSlots(); SP.fixFit();
+      UI.ws.select(null); UI.show('menu'); UI.show('werkstatt'); UI.wsTab('lager'); return s;
+    };
+    let s = setz({ 'laser:1': 1, 'streu:1': 3 }, ['laser:1', 'streu:1']);
+    ok('G Lager: Eingebautes fehlt, der Rest steht mit seiner Anzahl da', !kachel('w|laser:1') && zahl('w|streu:1') === 2);
+    act.unequip(0); const g1 = zahl('w|laser:1') === 1 && zahl('w|streu:1') === 2; act.equip('laser:1', 0); act.unequip(1);
+    ok('G Ausbauen bringt die Kachel zurück, Einbauen nimmt sie weg', g1 && !kachel('w|laser:1') && zahl('w|streu:1') === 3);
+    s = setz({ 'laser:1': 1 }, ['laser:1']); ok('G Leeres Lager sagt, dass alles eingebaut ist', /alles ist eingebaut/.test(q('.dock-pane.on').textContent));
+
+    /* Schiffswechsel: gelobt, darf nie schlechter werden */
+    const L = 'streu:2:4:1:1';
+    s = setz({ 'streu:2:4:1:1': 1, 'laser:1': 1, 'kanone:1': 1, 'blase:1': 1 }, [L, 'laser:1']);
+    const zeig = function (n) { return s.slots.slice(0, n).join(); };
+    act.buyShip('corsair'); act.selectShip('corsair'); s = SP.save;
+    const w1 = s.ship === 'corsair' && zeig(3) === L + ',laser:1,'; act.equip('kanone:1', 2); act.equip('blase:1', 3);
+    const w2 = act.selectShip('vanguard').ok && zeig(3) === L + ',laser:1,' && zahl('w|kanone:1') === 1 && !kachel('w|laser:1');
+    const w3 = act.selectShip('corsair').ok && zeig(4) === L + ',laser:1,kanone:1,blase:1' && !kachel('w|kanone:1');
+    act.buyShip('phantom'); const r = act.selectShip('phantom'), w4 = zeig(4) === L + ',laser:1,kanone:1,' && s.inv['blase:1'] === 1 && zahl('w|blase:1') === 1 && s.ships.corsair.slots[3] === 'blase:1';
+    ok('G Neues Schiff: die Waffen ziehen sofort mit, hin und zurück bleibt jede Belegung samt gestellter Feuerrate', w1 && w2 && w3);
+    ok('G Weniger Plätze als vorher: was übrig ist, liegt sichtbar im Lager, das alte Schiff behält es', w4 && r.ok !== false);
+    act.setRate(L, 3, 0); act.selectShip('corsair');
+    ok('G Umstellen der Feuerrate gilt für dasselbe Exemplar in jedem Schiff', s.slots[0] === 'streu:2:4:1:3' && act.selectShip('vanguard').ok && s.slots[0] === 'streu:2:4:1:3');
+
+    /* Andere Schiffe: sichtbar, einbaubar, Verkauf warnt */
+    const e = kachel('w|kanone:1'), a1 = !!e && !!e.querySelector('.t-eq') && /Corsair/.test(e.title); tap('.inv[data-drop="inv"] [data-arg="kanone:1"]');
+    const a2 = /Auch eingebaut in .*Corsair/.test(q('#ws-detail').textContent) && act.equip('kanone:1', 1).ok && s.ships.corsair.slots[2] === 'kanone:1';
+    ok('G Was in einem anderen Schiff steckt, ist sichtbar, nennt das Schiff und lässt sich einbauen', a1 && a2);
+    act.unequip(1); SP.gearAdd('kapgen', 1, 1); act.selectShip('corsair'); act.fitItem('kapgen:1', 0); UI.wsTab('geraete'); const c1 = !kachel('g|kapgen:1'); act.selectShip('vanguard'); const c2 = zahl('g|kapgen:1') === 1;
+    ok('G Geräte ebenso, neu gerechnet beim Schiffswechsel', c1 && c2);
+    UI.wsTab('verkauf'); const liste = function (v) { return !!q('.sellgrid [data-arg="' + v + '"]'); }, vor = JSON.stringify([s.inv, s.gear, s.ships, s.slots, s.credits]);
+    const d1 = !liste('w|streu:2:4:1:3') && liste('w|kanone:1') && liste('g|kapgen:1'); tap('.sellgrid [data-arg="w|kanone:1"]'); tap('.sellgrid [data-arg="g|kapgen:1"]');
+    tap('[data-act="sellGo"]'); const d2 = JSON.stringify([s.inv, s.gear, s.ships, s.slots, s.credits]) === vor && /eingebaut in .*Corsair/.test(q('[data-act="sellGo"]').textContent);
+    tap('[data-act="sellGo"]'); const d3 = !s.inv['kanone:1'] && !s.gear['kapgen:1'] && s.ships.corsair.slots[2] === null && !s.ships.corsair.fit.shield[0];
+    const d4 = act.undo().ok && JSON.stringify([s.inv, s.gear, s.ships, s.slots, s.credits]) === vor;
+    ok('G Verkauf: Eingebautes fehlt; steckt etwas in einem anderen Schiff, fragt der Knopf nach; Rücknahme baut es wieder ein', d1 && d2 && d3 && d4);
+
+    /* Werkbank */
+    s = setz({ 'laser:1': 1, 'streu:1': 2, 'kanone:1': 1 }, ['laser:1', 'streu:1']); UI.wsTab('haendler'); UI.wsTab('werkbank');
+    const z = function (id) { return q('[data-act="benchTile"][data-arg="' + id + '"]').querySelector('.t-n').textContent; };
+    ok('G Werkbank: alles wählbar, ganz Eingebautes trägt „eingebaut“', z('laser') === 'eingebaut' && z('streu') === '×1' && z('kanone') === '×1');
+
+    /* Liste springt nicht */
+    const inv = {}; Object.keys(SP.MODULES).slice(0, 90).forEach(function (id) { inv[id + ':1'] = 1; }); const erste = Object.keys(inv)[0];
+    s = setz(inv, [erste]); const p = q('.dock-pane.on'); p.scrollTop = 400; UI.render();
+    const kopf = p.getBoundingClientRect().top, sicht = [].filter.call(document.querySelectorAll('.dock-pane.on .tile[data-act="selW"]'), function (x) { return x.getBoundingClientRect().bottom > q('.dock-pane.on').getBoundingClientRect().top + 8; })[0], arg = sicht && sicht.dataset.arg, y = sicht && sicht.getBoundingClientRect().top;
+    act.unequip(0); UI.render(); const nach = arg && q('.dock-pane.on [data-act="selW"][data-arg="' + arg + '"]').getBoundingClientRect().top;
+    ok('G Ausbauen lässt die gerollte Liste stehen', !!arg && q('.dock-pane.on').scrollTop > 0 && Math.abs(nach - y) < 2 && kopf >= 0);
+    UI.ws.select(null); UI.show('menu'); SP.importSave(keep);
+  });
+})();

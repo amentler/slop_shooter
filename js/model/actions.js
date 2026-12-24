@@ -85,9 +85,9 @@
     const r = { lvl: p.lvl + 1 };
     return buy(SP.itemUpCost(p.id, p.lvl), function () { r.key = SP.gearRaise(k, into ? { kind: p.d.art, slot: slot } : null); }, r);
   };
-  /* Verkauft ein Exemplar, das in keinem Schiff steckt. */
+  /* Verkauft ein Exemplar, das nicht im aktuellen Schiff steckt; ein anderes Schiff, das es trägt, verliert es. */
   A.sellItem = function (k) {
-    if (!SP.parseGear(k) || SP.gearSpare(k) < 1) return no('none');
+    if (!SP.parseGear(k) || SP.gearFree(k) < 1) return no('none');
     if (!SP.shopOpen()) return no('closed');
     const p = SP.parseGear(k), gain = SP.itemSell(k);
     SP.gearAdd(p.id, p.lvl, -1); SP.fixFit();
