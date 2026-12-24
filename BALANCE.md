@@ -710,3 +710,74 @@ Schwacher Pilot, der nur Gefundenes einbaut (`&shop1=1`), Versuche je Mission (M
 - Höhere Drop-Stufen in M2 und M3 änderten daran nichts (3,7 und 5,7) und wurden verworfen. Was fehlt, sind Kühlung und Leben, nicht Schaden.
 - Mit Einkauf auf dem gebauten Stand, je 12 Reihen, M1 bis M6: schwach 1,0 / 1,2 / 1,0 / 1,5 / 1,3 / 1,3, mittel 1,0 / 1,1 / 1,1 / 1,0 / 1,1 / 1,0. Vor den Rohstoffen lag der schwache Käufer in M2 bei 2,3.
 - Die Kaufstrategie der Messseite wertet aufladende Waffen mit 0,6 (`&lade=`): Sie starten leer. Vorher rüstete der Pilot manchmal nur solche aus.
+
+## 17. Schwerer nach Rückmeldung: Treffer, Bosse, Hitze, Energie, Waffenplätze (24.12.2026)
+
+Anlass: Der Auftraggeber kam bis Mission 6 fast ohne Wiederholung durch („zu leicht, nicht getroffen zu werden", „zu wenig Schaden").
+
+### 17.1 Messpilot „Auftraggeber" (Klasse 4 in `tools/balance/bal.js`)
+
+Übersieht die Hälfte der Geschosse je Entscheidung, sieht 150 px weit, entscheidet alle 0,45 s, kennt M1 und M2 noch nicht und kauft
+Phantom und Corsair. Auf dem Online-Stand 54d7d60 braucht er 1,0 / 2,0 / 1,0 / 1,0 / 1,0 / 1,0 Versuche; der Auftraggeber nannte etwa
+1 / 2–3 / 1 / 1 / 1 / 1. 24 Zufallsreihen, höchstens 8 Fehlversuche je Mission.
+
+| | M1 | M2 | M3 | M4 | M5 | M6 |
+|---|---|---|---|---|---|---|
+| Versuche vorher | 1,0 | 2,0 | 1,0 | 1,0 | 1,0 | 1,0 |
+| Versuche nachher (Etappen: Neustart an der Etappe) | 1,0 | 2,3 | 1,6 | 1,5 | 2,1 | 2,8 |
+| Treffer je Minute vorher → nachher | 6,2 → 9,7 | 5,3 → 9,0 | 2,2 → 10,8 | 3,6 → 8,8 | 3,0 → 10,1 | 6,3 → 10,0 |
+| Schaden je Treffer in % von Hülle + Schild | 16 → 9 | 27 → 18 | 20 → 14 | 16 → 16 | 15 → 14 | 5 → 12 |
+| Bossdauer in s | 9 → 46 | 12 → 45 | 12 → 42 | 19 → 69 | 15 → 74 | 20 → 63 |
+| Zeit überhitzt in % | 0 → 0 | 3 → 4 | 0 → 10 | 2 → 13 | 5 → 8 | 1 → 3 |
+| tiefster Energiestand in %, Mittel der Flüge | 100 → 91 | 86 → 25 | 91 → 25 | 97 → 74 | 91 → 70 | 18 → 18 |
+| Zeit unter 30 % Energie in % | 0 → 0 | 0 → 35 | 0 → 41 | 0 → 17 | 1 → 16 | 21 → 40 |
+
+### 17.2 Ursachen
+
+- **Treffer taten nicht weh:** Mit der Corsair springt das Leben von rund 270 (M5) auf 600 (M6), weil Panzerplatte und Attribut Hülle sich
+  gegenseitig vervielfachen. Zugleich war der Schadensfaktor von M6 (×2,9) kleiner als der von M5 (×5,6). Panzerplatte +45 statt +65,
+  Verstärkung durch Panzer- und Schildgeräte 0,2 + 0,1 je Stufe statt 0,5 + 0,5, Reparatur +0,5 statt +1 je Stufe.
+- **Energie sank nie:** Waffen zogen keinen Strom, nur Schub, Ladeschild, Reparatur und Waffenkühler. Jetzt zieht jede eingeschaltete Waffe
+  2,2 + 0,3 je weiterer Stufe, ohne Gegner im Feld nur ein Viertel; ein Skill kostet 20. Leerer Speicher senkt die Feuerrate bis auf 55 %.
+- **Kaum Treffer:** Ansagen dauerten 0,5 bis 1,3 s und Schüsse zielten auf die Stelle, an der das Schiff war. Jetzt halbe Ansagen,
+  Vorhalt, engere Fächer, Druck (`js/game/druck.js`) ab M2. Alle Zahlen: `SP.FOE`, `SP.DRUCK`, `SP.ARMS.tele`.
+
+### 17.3 Übrige Werte
+
+- Tempo: Gegner 1,35 → 1,485, Geschosse 1,45 → 1,595, gezielte ab M2 weitere +7 bis +14 %. 10 % mehr Gegner je Welle (`SP.ENEMY_MORE`),
+  `creditMul` dafür in M1, M2, M4 und M6 um rund 9 % und in M3 um 4 % gesenkt, in M5 unverändert.
+- Ein Treffer kostet höchstens 30 % von Hülle + Schild (vorher 34 %).
+- Bossleben 4 700 / 6 800 / 11 000 / 12 000 / 36 000 / 70 000; `SP.BOSS_PANZER` schwächt sehr hohen Schaden ab, `bossDmg` senkt den
+  Schaden im langen Bosskampf.
+- Hitze je Schuss +25 %. Feuerrate-Upgrade 1 500 → 3 000, Krit 800 → 1 600 (je × 1,3^n); Verkauf bleibt 400.
+- Münzmagnet: 170 → 55 px ohne Gerät; mit Traktorstrahl Stufe 1 bis 4: 390 / 500 / 610 / 720 → 132 / 171 / 209 / 248 px. Fundstücke unverändert.
+- Vanguard zwei statt drei Plätze; der dritte Platz des Phantoms sitzt am Heck. Sein Nutzen ist noch nicht gemessen.
+- Bergung 40 % statt 50 und 100 %, damit Verlieren nie mehr einbringt als Gewinnen.
+
+### 17.4 Vorschlag, nicht umgesetzt: Obergrenze der Kühlung je Schiff
+
+Wärmeabfuhr je Sekunde bei vollem Attribut und Kühlern auf Stufe 4 (gerechnet), daneben die vorgeschlagene Obergrenze:
+
+| Schiff | heute voll | Grenze | Schiff | heute voll | Grenze |
+|---|---|---|---|---|---|
+| Vanguard | 21 | 21 | Tandem | 86 | 65 |
+| Stilett | 19 | 19 | Dynamo | 83 | 65 |
+| Phantom | 27 | 27 | Bollwerk | 89 | 65 |
+| Elster | 72 | 40 | Salamander | 214 | 130 |
+| Igel | 75 | 42 | Corsair | 203 | 110 |
+| Falke | 77 | 60 | Aegis | 298 | 170 |
+
+- Wirkung: Nur wer die Grenze mit seinen Waffen überschreitet, verliert Dauerschaden, höchstens im Verhältnis Grenze zu heute (Elster
+  und Igel −44 %, Mittelklasse −22 bis −27 %, Corsair −46 %). Bosskämpfe dauern dann entsprechend länger.
+- Kaufanreiz: Der Sprung von Einstieg über Mittelklasse zu Corsair und Aegis wird in Stufen von je etwa ×1,5 sichtbar.
+- Risiken: Gekaufte Kühler verlieren rückwirkend Wirkung; das muss die Werkstatt zeigen. Salamander verliert sonst sein Merkmal,
+  deshalb liegt seine Grenze über der Corsair.
+
+### 17.5 Offen
+
+- Ein schwacher Pilot, der bei der Vanguard bleibt, kommt nicht durch: Käufer 1,0 / 1,3 / 8,5 / 4,8 / 9 / 9 Versuche, ohne jeden Einkauf
+  1,8 / 2,2 / 8,9 / 7,8 / 9 / 9 (9 = nach acht nicht geschafft; gemessen kurz vor den letzten kleinen Senkungen in M5 und M6).
+  Vorschlag, eine Regeländerung: je Niederlage an derselben Etappe 8 % weniger Schaden, höchstens 40 %.
+  Kauft derselbe schwache Pilot Phantom und Corsair, sind es 1,0 / 1,5 / 3,8 / 1,6 / 3,4 / 7,5 (8 Reihen, Endstand); in M6 scheitern 5 von 8.
+- Rezepte: Seit Probieren nichts kostet, ist der Kauf für 1 500 nur eine Abkürzung. Vorschlag: 400 je Rezept, Meisterrezepte 1 500.
+- Die zwölf Schiffe sind nach diesen Änderungen noch nicht neu verglichen; M7 und M8 sind nicht abgestimmt.
