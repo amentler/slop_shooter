@@ -43,7 +43,7 @@
   /* Einzige Quelle aller Gegnergeschosse: hier wirkt der Tempofaktor SP.ENEMY_SHOT_SPEED. */
   function eShot(x, y, a, sp, o) {
     const S = G.S;
-    o = o || {}; sp *= SP.ENEMY_SHOT_SPEED * SP.foe('tempo', S.idx);
+    o = o || {}; sp *= SP.ENEMY_SHOT_SPEED * (sp < SP.FOE.langsam ? 1 : SP.foe('tempo', S.idx));
     const b = { x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r: (o.r || 4.5) * K.foeShot, look: o.look, hit: o.hit,
       dmg: (o.dmg || 10) * S.L.dmgMul, color: o.color || '#ff3d6e' };
     S.eb.push(b); return b;
@@ -154,8 +154,8 @@
       if (e.mode) { e.vy = Math.min(640, e.vy + 1600 * dt); e.y += e.vy * dt; return; }
       if (e.y < 62) { e.y += d.speed * dt; return; }
       e.aimT = (e.aimT || 0) + dt;
-      if (e.aimT < 1.0) { if (!p.dead) e.x += Math.max(-120 * dt, Math.min(120 * dt, p.x - e.x)); }
-      else if (e.aimT >= 1.45) { e.mode = 1; e.vy = 120; }
+      if (e.aimT < 0.6) { if (!p.dead) e.x += Math.max(-120 * dt, Math.min(120 * dt, p.x - e.x)); }
+      else if (e.aimT >= 0.9) { e.mode = 1; e.vy = 120; }
     },
     /* Elster: holt sich das nächste kleine Upgrade, flieht damit nach oben; ohne Beute kreist sie und zieht dann ab.
        Sie nimmt nur, was noch im Flug liegt – nie Besitz –, und nichts geht verloren: abgeschossen oder entkommen lässt sie es zurück. */

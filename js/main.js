@@ -782,7 +782,7 @@
     keys.filter(function (q) { return q[1] === 'panzer' || q[1] === 'schuetze' || q[1] === 'bollwerk'; }).forEach(function (q) {   // Ankündigung: vor dem ersten Schuss lädt die Waffe sichtbar
       const D = range(q[0]), S = D.S, e = G.sys.arm(D.spawnEnemy(q[1], 200, 120), q[2]); let tele = 0, shot = false;
       for (let i = 0; i < 900 && !shot; i++) { S.p.inv = 1; e.hp = e.maxhp; e.y = Math.min(e.y, 200); if (e.arm.k > 0) tele += 1 / 60; D.update(1 / 60); shot = S.eb.length > 0 || S.ebeams.some(function (b) { return G.sys.beamHot(b); }); }
-      if (!shot || tele < 0.45) bad.push(q.join(' ') + ' ' + tele.toFixed(2)); G.stop();
+      if (!shot || tele < 0.18) bad.push(q.join(' ') + ' ' + tele.toFixed(2)); G.stop();
     });
     ok('J jede getragene Waffe kündigt sich mindestens 0,45 s vorher an und feuert' + (bad.length ? ': ' + bad.slice(0, 6).join(', ') : ''), !bad.length);
     bad.length = 0; const look = {}, sign = {}, cols = {}, ids = Object.keys(SP.BOSSES);

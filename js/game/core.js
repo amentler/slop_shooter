@@ -260,7 +260,7 @@
   G.pilot = function (v) { if (v !== undefined) pilot = PILOTS[v] ? +v : 0; return pilot; };
   G.pilotSet = function (v, o) { if (PILOTS[v]) Object.assign(PILOTS[v], o); return PILOTS[v]; };   // Kalibrierung von der Messseite aus
   /* Messwerte des laufenden Flugs: erlittener Schaden, Zeit und Hülle beim Boss-Auftritt, überhitzte Zeit. */
-  G.pilotInfo = function () { return PS && S && PS.S === S ? { dmg: Math.round(PS.dmg), bossT: PS.bossT, bossHull: PS.bossHull, hot: Math.round(PS.hot * 10) / 10, leer: Math.round(PS.leer * 10) / 10, hits: PS.hits, skills: PS.skills, hullMax: Math.round(S.st.hull), shieldMax: Math.round(S.maxShield) } : null; };
+  G.pilotInfo = function () { return PS && S && PS.S === S ? { dmg: Math.round(PS.dmg), bossT: PS.bossT, bossHull: PS.bossHull, hot: Math.round(PS.hot * 10) / 10, leer: Math.round(PS.leer * 10) / 10, hits: PS.hits, eMin: Math.round(PS.eMin * 100), eTief: Math.round(PS.eTief * 10) / 10, skills: PS.skills, hullMax: Math.round(S.st.hull), shieldMax: Math.round(S.maxShield) } : null; };
   function pilotCost(cx, cy, P, vT, tg) {
     const p = S.p, dx0 = cx - p.x, dy0 = cy - p.y, dist = Math.sqrt(dx0 * dx0 + dy0 * dy0) || 0.001, m = P.margin;
     let cost = dist * 0.006;
@@ -304,13 +304,14 @@
   let PX = 0, PY = 0;
   function pilotStep(dt) {
     const p = S.p, P = PILOTS[pilot];
-    if (!PS || PS.S !== S) PS = { S: S, t: 0, n: 0, err: 0, dmg: 0, hp: p.hull + p.shield, bossT: null, bossHull: null, hot: 0, leer: 0, hits: 0, skills: 0 };
+    if (!PS || PS.S !== S) PS = { S: S, t: 0, n: 0, err: 0, dmg: 0, hp: p.hull + p.shield, bossT: null, bossHull: null, hot: 0, leer: 0, eMin: 1, eTief: 0, hits: 0, skills: 0 };
     const hp = p.hull + p.shield;
     if (hp < PS.hp) PS.dmg += PS.hp - hp;
     if (hp < PS.hp - 0.5) PS.hits++;
     PS.hp = hp;
     if (p.overheat) PS.hot += dt;
     if (p.energy <= 0) PS.leer += dt;
+    { const q = p.energy / S.st.energyCap; if (q < 0.3) PS.eTief += dt; if (q < PS.eMin) PS.eMin = q; }
     if (S.boss && PS.bossT === null) { PS.bossT = Math.round(S.t); PS.bossHull = Math.round(p.hull); }
     for (const e of S.enemies) {   // Geschwindigkeit der Gegner aus der letzten Bewegung schätzen
       if (e.lx !== undefined) { e.pvx = (e.x - e.lx) / dt; e.pvy = (e.y - e.ly) / dt; }

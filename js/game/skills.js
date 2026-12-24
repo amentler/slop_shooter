@@ -58,7 +58,7 @@
     const S = G.S, p = S.p, k = S.ship.skill;
     if (!k || !START[k.id]) return use0();
     if (p.cd > 0 || p.dead || S.over) return;
-    p.cd = p.cdMax; SP.audio.play('skill', { id: k.id }); START[k.id](p);
+    p.cd = p.cdMax; SP.audio.play('skill', { id: k.id }); START[k.id](p); p.energy = Math.max(0, p.energy - SP.ENERGY.skill);
   };
 
   /* Zielerfassung: solange sie läuft, trifft jede Waffe kritisch; jedes Bild gesetzt, weil Upgrades die Waffen neu aufbauen. */

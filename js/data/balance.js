@@ -55,8 +55,11 @@
   SP.SHIELD_DELAY = 2.6;   // Sekunden nach einem Treffer, bis der Schild wieder lädt (der Schnelllader verkürzt sie, js/data/items.js)
   /* Energie: Generatoren erzeugen gen pro Sekunde in einen Speicher (cap; Energiegeneratoren vergrößern ihn, js/data/items.js).
      Booster ziehen Energie beim Schub, Schildgeneratoren beim Aufladen. Ist der Speicher leer,
-     arbeiten beide nur noch im Verhältnis Erzeugung/Bedarf; ohne Strom bleibt BOOST_MIN des Tempos. */
-  SP.ENERGY = { cap: 100, gen: 10, boostBase: 5, boostExtra: 8, shieldBase: 7, shieldExtra: 6, repair: 5, BOOST_MIN: 0.55 };
+     arbeiten beide nur noch im Verhältnis Erzeugung/Bedarf; ohne Strom bleibt BOOST_MIN des Tempos.
+     Auch jede eingeschaltete Waffe zieht Strom: weapon + weaponLvl je weiterer Stufe, ohne Gegner im Feld nur idle davon –
+     in ruhigen Momenten füllt sich der Speicher. Bei leerem Speicher feuern die Waffen langsamer, nie unter WEAPON_MIN
+     (Hitze sinkt im selben Maß). skill = Energie je Einsatz der Schiffsfähigkeit. */
+  SP.ENERGY = { cap: 100, gen: 10, boostBase: 5, boostExtra: 8, shieldBase: 7, shieldExtra: 6, repair: 5, BOOST_MIN: 0.55, weapon: 2.2, weaponLvl: 0.3, idle: 0.25, WEAPON_MIN: 0.55, skill: 20 };
   /* Waffenkühler: jeder Waffenplatz (auch der des Co-Piloten) hat einen eigenen Kühlplatz. Ein eingebauter Kühler
      senkt die Hitze dieser Waffe um cut, zieht aber draw Energie pro Sekunde, solange die Waffe feuert. */
   SP.WCOOL = { price: 2000, cut: 0.4, cutPer: 0.1, draw: 4 };   // cut bei Stufe 1, +cutPer je weiterer Stufe (bis EQ_MAX_LVL)
@@ -111,13 +114,13 @@
        vorhalt – Anteil, mit dem gezielte Schüsse die Bewegung des Schiffs vorausnehmen (0 = zielt dorthin, wo es ist)
        zielt   – Anteil der sonst senkrechten Schüsse (Jäger, Querläufer), die auf das Schiff gehen, höchstens schraeg nach außen
        faecher – Geschosse im Fächer von Panzer und Bollwerk, Abstand luecke (Bogenmaß): bei gerader Zahl liegt eine Lücke in der Mitte
-       tempo   – Faktor auf ENEMY_SHOT_SPEED; takt – Faktor auf die Schusspausen gewöhnlicher Gegner */
-  SP.FOE = { vorhalt: [0, 0.2, 0.45, 0.6, 0.7, 0.8, 0.85], zielt: [0, 0.15, 0.35, 0.45, 0.55, 0.65, 0.7], faecher: [3, 3, 3, 4, 5, 5], luecke: 0.24, tempo: [1, 1, 1.02, 1.04, 1.07, 1.1], takt: [1, 0.95, 0.9, 0.85, 0.8, 0.78, 0.75],
+       tempo   – Faktor auf ENEMY_SHOT_SPEED für Geschosse ab dem Grundtempo langsam (Flächenmuster bleiben langsam); takt – Faktor auf die Schusspausen gewöhnlicher Gegner */
+  SP.FOE = { vorhalt: [0, 0.2, 0.45, 0.6, 0.7, 0.8, 0.85], zielt: [0, 0.15, 0.35, 0.45, 0.55, 0.65, 0.7], faecher: [3, 3, 3, 4, 5, 5], luecke: 0.24, langsam: 130, tempo: [1, 1.07, 1.09, 1.1, 1.12, 1.14], takt: [1, 0.95, 0.9, 0.85, 0.8, 0.78, 0.75],
     schraeg: 0.7, vorhaltMax: 1.1 };
   /* Druck (js/game/druck.js): warn = Ansage, fest = so lange vor dem Schuss steht die Linie still, vor = Vorhalt höchstens,
      v = Tempo, kette/takt = Geschosse hintereinander, gasse = Abstand der Bahnen, folge = Sekunden zwischen den Strahlen,
      strahl = halbe Breite, voll = ab so vielen Geschossen im Feld wartet er. Schaden mal dmgMul der Mission. */
-  SP.DRUCK = { warn: 0.95, fest: 0.4, vor: 0.8, v: 190, kette: 4, takt: 0.1, gasse: 80, folge: 0.6, strahl: 11, dmg: 11, dmgStrahl: 18, voll: 55 };
+  SP.DRUCK = { warn: 0.6, fest: 0.25, vor: 0.8, v: 190, kette: 4, takt: 0.1, gasse: 80, folge: 0.6, strahl: 11, dmg: 11, dmgStrahl: 18, voll: 55 };
   SP.SHOT_IDX_MAX = 5;   // Geschosstempo wächst nur bis Mission 6 (1 + 0,1 je Mission)
   SP.foe = function (was, idx) { const l = SP.FOE[was]; return l[Math.max(0, Math.min(l.length - 1, idx | 0))]; };
 

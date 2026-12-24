@@ -38,7 +38,8 @@
     const ws = SP.loadout(keys, st, co || null, wcool, SP.save.ship);   // mit den Waffenplätzen des Schiffs (Heckbonus)
     let dps = 0, heat = 0;
     ws.forEach(function (w) { dps += w.dps * (FORM_EFF[w.form] || 1) * (w.charge ? LADE_EFF : 1) + (w.burn || 0) * 0.5; heat += w.heat; });
-    return { dps: dps, heat: heat, eff: dps * Math.min(1, st.cool / Math.max(0.01, heat)) };
+    const E = SP.ENERGY, need = 0.55 * st.drawBoost + 0.35 * st.drawShield + ws.reduce(function (a, w) { return a + (w.draw || 0); }, 0), pf = Math.min(1, st.energyGen / need);   // üblicher Strombedarf im Gefecht
+    return { dps: dps, heat: heat, eff: dps * Math.min(1, st.cool / Math.max(0.01, heat)) * (E.WEAPON_MIN ? E.WEAPON_MIN + (1 - E.WEAPON_MIN) * pf : 1) };
   }
   const ONE = {};
   function single(k, st) {   // eine Waffe allein, gemerkt
@@ -210,7 +211,7 @@
       watch(S[k]); Object.defineProperty(S, k, { get: function () { return list; }, set: watch });
     });
     const r = SP.game.simulate(480, 0, false, einzeln), info = SP.game.pilotInfo() || {};
-    const res = { win: r.over === 'win', stage: S.stage + 1, stages: S.stages, t: Math.round(r.t), kills: r.kills, credits: r.credits, boss: r.boss === null ? null : Math.round(r.boss), dmg: info.dmg, bossT: info.bossT, bossHull: info.bossHull, hot: info.hot, leer: info.leer, hits: info.hits, hull: r.hull, hullMax: info.hullMax, loot: r.loot.length, ups: r.ups, timeout: !r.ended };
+    const res = { win: r.over === 'win', stage: S.stage + 1, stages: S.stages, t: Math.round(r.t), kills: r.kills, credits: r.credits, boss: r.boss === null ? null : Math.round(r.boss), dmg: info.dmg, bossT: info.bossT, bossHull: info.bossHull, hot: info.hot, leer: info.leer, eMin: info.eMin, eTief: info.eTief, hits: info.hits, hull: r.hull, hullMax: info.hullMax, loot: r.loot.length, ups: r.ups, timeout: !r.ended };
     SP.game.stop();
     times.push(r.t); res.every = r.t / Math.max(1, times.length - 2); res.wait = 0;
     for (let i = 1; i < times.length; i++) res.wait = Math.max(res.wait, times[i] - times[i - 1]);
@@ -258,7 +259,7 @@
             won = r.win && !teil; lost = !r.win; weiter = teil;
             sum[pl][idx][r.win ? 'crWin' : 'crLoss'].push(r.credits);
             if (r.win) { sum[pl][idx].lost.push(100 * (1 - r.hull / r.hullMax)); sum[pl][idx].dmgs.push(100 * r.dmg / (lo.hull + lo.shield)); }
-            if (verbose) log('  P' + pl + ' S' + seed + ' M' + (idx + 1) + ' V' + tries + (r.stages > 1 ? ' E' + r.stage : '') + (teil ? ' weiter' : r.win ? ' SIEG' : r.timeout ? ' ZEIT' : ' tot ') + ' t=' + r.t + ' Boss@' + r.bossT + (r.boss !== null ? ' Rest=' + r.boss : '') + ' Schaden=' + r.dmg + '/' + (lo.hull + lo.shield) + ' heiß=' + r.hot + 's leer=' + r.leer + 's Treffer=' + r.hits + ' +' + r.credits + 'cr Drops=' + JSON.stringify(r.ups).replace(/"|,?\w+:0/g, '') + ' Waffen+' + r.loot +
+            if (verbose) log('  P' + pl + ' S' + seed + ' M' + (idx + 1) + ' V' + tries + (r.stages > 1 ? ' E' + r.stage : '') + (teil ? ' weiter' : r.win ? ' SIEG' : r.timeout ? ' ZEIT' : ' tot ') + ' t=' + r.t + ' Boss@' + r.bossT + (r.boss !== null ? ' Rest=' + r.boss : '') + ' Schaden=' + r.dmg + '/' + (lo.hull + lo.shield) + ' heiß=' + r.hot + 's leer=' + r.leer + 's eMin=' + r.eMin + ' eTief=' + r.eTief + 's Treffer=' + r.hits + ' +' + r.credits + 'cr Drops=' + JSON.stringify(r.ups).replace(/"|,?\w+:0/g, '') + ' Waffen+' + r.loot +
               ' | Kasse ' + cr0 + ' Kauf[' + sh.bought.join('; ') + '] | ' + lo.w + ' DPS ' + lo.dps + ' dauer ' + lo.eff + ' Hitze ' + lo.heat + '/' + lo.cool);
           }
           const m = sum[pl][idx], ast = attrState();

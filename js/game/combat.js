@@ -513,7 +513,7 @@
       const thrust = Math.min(1, Math.sqrt(p.vx * p.vx + p.vy * p.vy) / vfull);
       const repairing = st.repair > 0 && p.hull < st.hull;
       let demand = st.drawBoost * (0.15 + 0.85 * thrust) + (charging ? st.drawShield : 0) + (repairing ? st.drawRepair : 0);
-      if (!p.overheat && !S.over) for (const w of S.weapons) if (w.on) demand += w.draw;   // Waffenkühler
+      if (!p.overheat && !S.over) { const busy = S.enemies.length ? 1 : EN.idle; for (const w of S.weapons) if (w.on) demand += w.draw * busy; }   // Waffen und ihre Kühler; ohne Gegner Sparbetrieb
       p.energy = Math.max(0, Math.min(st.energyCap, p.energy + (st.energyGen - demand) * dt));
       p.pf = p.energy > 0 ? 1 : Math.min(1, st.energyGen / demand);
       const vmax = vfull * (EN.BOOST_MIN + (1 - EN.BOOST_MIN) * p.pf);
@@ -573,7 +573,7 @@
       p.heat = Math.max(0, p.heat - st.cool * dt);
       if (p.overheat && p.heat <= SP.HEAT_RESUME) p.overheat = false;
       if (!S.over && !p.overheat && !(p.stunT > 0)) {   // betäubt: die Waffen schweigen
-        const over = p.skill === 'overcharge', boost = phase ? 1.5 : over ? 1.3 : 1;
+        const over = p.skill === 'overcharge', boost = (phase ? 1.5 : over ? 1.3 : 1) * (SP.ENERGY.WEAPON_MIN + (1 - SP.ENERGY.WEAPON_MIN) * p.pf);   // ohne Strom feuern die Waffen langsamer
         for (const w of S.weapons) {
           if (w.charge) { chargeStep(dt, boost, w, over); continue; }   // aufladende Waffen: laden immer, feuern auf Knopfdruck
           if (!w.on) continue;
