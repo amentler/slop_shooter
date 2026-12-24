@@ -53,7 +53,7 @@
     const q = SP.COINS.round, base = (e.brood ? Math.min(SP.COINS.brood, e.def.credits) : e.def.credits) * (e.elite ? SP.ARMS.elite.credits : 1);
     const c = S.test ? 0 : e.boss ? base : Math.max(q, Math.round(base * S.L.creditMul / q) * q);   // Boss: fester Betrag ohne Missionsfaktor; jeder andere Abschuss mindestens eine kleine Münze (im Testgelände nichts)
     const thin = !S.test && !e.boss && !e.elite && !e.brood && base < SP.COINS.thinMax && ++S.thin % SP.COINS.thin === 0;   // jeder thin-te kleine Abschuss: nur ein Kleinstbetrag
-    dropCoins(e.x, e.y, thin ? q : c, thin ? 1 : base, e.boss); S.kills++;
+    dropCoins(e.x, e.y, thin ? q : c, thin ? 1 : base, e.boss); if (!e.def.rand) S.kills++;
 
     const armed = sys.armLoot(e);   // Waffenträger: genau seine Waffe (js/game/enemy-weapons.js)
     if (e.loot) S.pickups.push({ type: e.loot.type, x: Math.max(20, Math.min(W - 20, e.x)), y: Math.max(20, e.y), t: 0 });   // Beute der Elster
@@ -173,7 +173,7 @@
     let best = null, bd = 1e9;
     for (const e of G.S.enemies) {
       if (e.dead || e.y < 0) continue;
-      const dx = e.x - mx, dy = e.y - my, d2 = dx * dx + dy * dy;
+      const dx = e.x - mx, dy = e.y - my, d2 = sys.zielRang(e, dx * dx + dy * dy);
       if (d2 < bd) { bd = d2; best = e; }
     }
     return best ? Math.atan2(best.y - my, best.x - mx) : w.dirA;
@@ -186,15 +186,15 @@
   const CONE = Math.cos(SP.MOUNT.cone * Math.PI / 180);
   function snipeAngle(w, mx, my) {
     const R = w.aimR, ux = Math.cos(w.dirA), uy = Math.sin(w.dirA);
-    let best = null, bd = R * R;
+    let best = null, bd = 1e9;
     for (const e of G.S.enemies) {
       if (e.dead || e.y < -e.r) continue;
       const dx = e.x - mx, dy = e.y - my, d2 = dx * dx + dy * dy;
-      if (d2 < bd && dx * ux + dy * uy >= CONE * Math.sqrt(d2)) { bd = d2; best = e; }
+      if (d2 < R * R && dx * ux + dy * uy >= CONE * Math.sqrt(d2) && sys.zielRang(e, d2) < bd) { bd = sys.zielRang(e, d2); best = e; }
     }
     w.aimT = best; w.aimFx = 0.4;
     if (!best) return w.dirA;
-    const lead = w.form === 'beam' || w.form === 'front' ? 0 : Math.sqrt(bd) / w.speed;
+    const lead = w.form === 'beam' || w.form === 'front' ? 0 : Math.sqrt((best.x - mx) * (best.x - mx) + (best.y - my) * (best.y - my)) / w.speed;
     return Math.atan2(best.y + (best.mvy || 0) * lead - my, best.x + (best.mvx || 0) * lead - mx);
   }
   /* Schusswinkel der Waffe w von der Mündung (mx, my) aus. */
@@ -244,7 +244,7 @@
       let best = null, bd = 1e9;
       for (const e of S.enemies) {
         if (e.dead || e.y < 0 || (b.hit && b.hit.indexOf(e) >= 0)) continue;
-        const dx = e.x - b.x, dy = e.y - b.y, d2 = dx * dx + dy * dy;
+        const dx = e.x - b.x, dy = e.y - b.y, d2 = sys.zielRang(e, dx * dx + dy * dy);
         if (d2 < bd) { bd = d2; best = e; }
       }
       if (best) {
@@ -254,7 +254,7 @@
         while (da < -Math.PI) da += TAU;
         const a = cur + Math.max(-b.homing * dt, Math.min(b.homing * dt, da));
         b.vx = Math.cos(a) * sp; b.vy = Math.sin(a) * sp;
-        nah = Math.max(0, Math.min(1, (Math.sqrt(bd) - best.r) / Math.max(110, sp * 0.24)));
+        nah = Math.max(0, Math.min(1, (Math.sqrt((best.x - b.x) * (best.x - b.x) + (best.y - b.y) * (best.y - b.y)) - best.r) / Math.max(110, sp * 0.24)));
       }
     }
     if (b.wave && b.homing) {   // großer Ausschlag, der kurz vor dem Ziel zusammenläuft

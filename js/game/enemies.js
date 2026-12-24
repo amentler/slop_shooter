@@ -70,6 +70,8 @@
 
   const clampX = function (x, m) { return Math.max(m, Math.min(W - m, x)); };
   const wrapA = function (a) { while (a > Math.PI) a -= TAU; while (a < -Math.PI) a += TAU; return a; };
+  /* Rang für alles, was selbst zielt oder sucht: Abstandsquadrat d2; Randgeschütze zählen doppelt, im Bosskampf viermal so weit entfernt. */
+  const zielRang = function (e, d2) { return e.def.rand ? d2 * (G.S.boss ? 16 : 4) : d2; };
   const lvlV = function () { return 1 + 0.1 * Math.min(SP.SHOT_IDX_MAX, G.S.idx | 0); };   // Geschosstempo steigt je Mission wie bei den alten Typen, höchstens bis Mission 6
   const canFire = function (e) { return !G.S.test && !G.S.p.dead && !sys.blind(e) && e.y > 10 && e.y < V.H * 0.72; };
   function countType(type) { let n = 0; for (const o of G.S.enemies) if (!o.dead && o.type === type) n++; return n; }
@@ -280,7 +282,7 @@
         } else if (enemyAI[d.ai]) enemyAI[d.ai](e, dt, d, p);
         /* Tempofaktor (SP.ENEMY_SPEED): der Weg dieses Bildes wird verlängert – so gilt er für jede Bewegungsart, ohne
            Schussfolgen zu ändern. Nicht für Gelände und nicht im ersten Bild (dort setzen manche Typen ihre Startposition). */
-        if (!d.solid && e.t > dt * 1.5) { e.x += (e.x - mx) * (SP.ENEMY_SPEED - 1); e.y += (e.y - my) * (SP.ENEMY_SPEED - 1); }
+        if (!d.solid && !d.rand && e.t > dt * 1.5) { e.x += (e.x - mx) * (SP.ENEMY_SPEED - 1); e.y += (e.y - my) * (SP.ENEMY_SPEED - 1); }
         if (e.t > dt * 1.5) { e.mvx = (e.x - mx) / dt; e.mvy = (e.y - my) / dt; }   // Bewegung dieses Bildes: Vorhalt des Scharfschützengewehrs
         if (e.arm) { if (!sys.blind(e)) sys.updateArm(e, dt); }
         else if (d.fire && !S.test && !sys.blind(e) && e.y > 10 && e.y < V.H * 0.72 && !p.dead) {
@@ -304,7 +306,7 @@
       e.accT -= real;
       if (e.acc > 0 && e.accT <= 0) sys.flushDmg(e);
       if (e.boss) sys.bodyHit(e, real);
-      else if (!p.dead && p.skill !== 'phase') {
+      else if (!p.dead && p.skill !== 'phase' && (!e.def.rand || p.skill === 'schild')) {   // Randgeschütze rammen nicht: das Schiff darf dicht heran
         if (sys.near(e, p.x, p.y, 9 * K.ship)) {
           const d = e.def;
           if (p.skill === 'schild') sys.kill(e);
@@ -313,7 +315,7 @@
         }
       }
       /* Wingmen: ein Zusammenstoß zerstört den Wingman (für den Rest der Mission) und den Gegner */
-      if (!e.dead && !S.over) for (let wi = S.wings.length - 1; wi >= 0; wi--) {
+      if (!e.dead && !S.over && !e.def.rand) for (let wi = S.wings.length - 1; wi >= 0; wi--) {
         const w = S.wings[wi];
         if (sys.near(e, w.x, w.y, 6 * K.ship)) {
           S.wings.splice(wi, 1);
@@ -353,6 +355,6 @@
   }
 
   G.AI = enemyAI;
-  Object.assign(sys, { buildQueue: buildQueue, shotV: lvlV, aimFrom: aimFrom, leadFrom: leadFrom, eShot: eShot, fan: fan, spawnEnemy: spawnEnemy, spawnBrood: spawnBrood, clampX: clampX, countType: countType,
+  Object.assign(sys, { buildQueue: buildQueue, zielRang: zielRang, shotV: lvlV, aimFrom: aimFrom, leadFrom: leadFrom, eShot: eShot, fan: fan, spawnEnemy: spawnEnemy, spawnBrood: spawnBrood, clampX: clampX, countType: countType,
     splitEnemy: splitEnemy, updateWaves: updateWaves, updateEnemies: updateEnemies, updateEnemyShots: updateEnemyShots });
 })();

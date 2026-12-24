@@ -307,6 +307,20 @@
     if (!e.arm && e.fireT < 0.45 && e.y > 20 && e.y < V.H * 0.8) glow(c, Math.cos(e.ang) * 21, Math.sin(e.ang) * 21, 7, '#ffffff', 1);
   };
 
+  /* Randgeschütz: gepanzerter Kopf an einem Arm, der aus dem Seitenrand ragt; Teil zeigt nach rechts, am rechten Rand gespiegelt */
+  art.part('randgeschuetz-s', 34, 17, function (c) {
+    body(c, [-32, -6, -13, -6, -7, -14, 4, -14, 13, -6, 13, 6, 4, 14, -7, 14, -13, 6, -32, 6], C.randgeschuetz, [[[-7, -14, 4, -14, 13, -6, 13, 0, -9, 0], 0.62], [[-9, 0, 13, 0, 13, 6, 4, 14, -7, 14], 0.3], [[-32, -6, -13, -6, -13, 0, -32, 0], 0.4]],
+      [[-13, -6, -13, 6], [-19, -6, -19, 6], [-25, -6, -25, 6]], { mirror: false, lw: 1.7 });
+  });
+  art.part('randgeschuetz-r', 24, 9, function (c) {   // Rohr nach rechts
+    body(c, [-8, -5.5, 5, -5.5, 9, -3, 21, -3, 21, 3, 9, 3, 5, 5.5, -8, 5.5], C.randgeschuetz, [[[-8, -5.5, 5, -5.5, 9, -3, 21, -3, 21, 0, -8, 0], 0.8]], [[16, -3, 16, 3]], { mirror: false, lw: 1.3, base: 0.35 });
+    lamp(c, 0, 0, 4, C.randgeschuetz);
+  });
+  E.randgeschuetz = function (c, e, t, fl) {
+    const k = e.q > e.ein && e.n > 0 ? Math.min(1, (e.q - e.ein) / e.warn) : 0, a = e.ang || 0;
+    art.put(c, 'randgeschuetz-s', 0, 0, 0, e.s > 0 ? -1 : 1, 1, fl); art.put(c, 'randgeschuetz-r', 0, 0, a, 1, 1, fl);
+    if (k > 0) glow(c, Math.cos(a) * 21, Math.sin(a) * 21, 5 + 8 * k, C.randgeschuetz, 0.4 + 0.6 * k);
+  };
   /* Elster (Diebin): Bumerang mit zwei Greifern, die Beute hängt sichtbar darunter */
   if (C.elster) {
     art.part('elster', 24, 16, function (c) {
