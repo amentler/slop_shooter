@@ -817,11 +817,55 @@ Zwölf Reihen streuen um etwa ±0,4 Versuche. Reine Flugzeit bis zum Sieg in M10
 - Kleine Upgrades geben 2 statt 3 Punkte, fallen aber alle 3 bis 4,5 s statt alle 4 bis 6 s. Das Startschiff ist damit nach M1 zu 47 % und nach
   M2 zu 77 % voll (vorher 65 und 90 %). Münzen und Waffen-Upgrades aus demselben Takt sind im gleichen Verhältnis kleiner.
 
-### 17.7 Offen
+### 17.7 Hitze der Feuerrate, Münzen, Aegis
+
+**Hitze.** Vorgabe: Bei der Feuerrate begrenzt die Überhitzung, bei der Waffenstufe der Preis. Jeder Schuss wird durch s Stufen Feuerrate
+`1 + 0,05 s + 0,0034 s³` mal so heiß (`SP.WUP.rate.heat`, `heat3`), je Waffenstufe höchstens 3,5 % heißer (`SP.HEAT_STUFE`). Prüffälle
+(`?m=rate`), Hitze : Kühlung je Sekunde:
+
+| Schiff | volle Feuerrate | gedrosselt |
+|---|---|---|
+| Phantom, ausgebaut, zwei Waffen | 118 : 27, nach 1,1 s überhitzt | um 5 Stufen 37 : 27, 9,9 s |
+| Bollwerk, ausgebaut | 111 : 89, 4,7 s | um 1 Stufe Dauerfeuer |
+| Bollwerk, frisch gekauft | 104 : 42, 1,6 s | um 4 Stufen Dauerfeuer, 660 Schaden/s (Phantom höchstens 608) |
+| Aegis, voll | 303 : 298, 18 s | um 1 Stufe Dauerfeuer |
+
+`SP.drosselVorschlag` rechnet die Drosselung aus; der Messpilot stellt sie vor jedem Flug ein, wie ein Spieler, der auf die Warnung hört.
+
+**Münzen.** `creditMul` M5 bis M10: 54 / 67,3 / 110 / 155 / 260 / 400 → 42 / 39 / 52 / 81 / 124 / 165; Prämien unverändert. Einnahmen je Sieg samt
+Prämie, ohne Erstbonus, in Tausend:
+
+| | M4 | M5 | M6 | M7 | M8 | M9 | M10 |
+|---|---|---|---|---|---|---|---|
+| vorher | 55 | 75 | 127 | 225 | 380 | 562 | 854 |
+| jetzt | 57 | 66 | 102 | 159 | 265 | 395 | 618 |
+
+M5 und M6 zusammen rund 17 % weniger: M5 weniger gesenkt, sonst brächte sie kaum mehr als M4. M7 bis M10 rund 30 % weniger, aus zwei
+gemessenen Punkten gerechnet (gemessen mit 62 / 84 / 140 / 215: 170 / 270 / 415 / 669).
+
+**Schiffe.** Aegis 750 000 statt 450 000, dazu `strom: 4` statt 8. Ein neues Schiff startet mit der Hälfte der Attributstufen des besten eigenen
+(`SP.KAUF_ATTR`). Verstärkung ab M7 bis +100 %.
+
+**Bosse.** Mit der neuen Hitze sinkt der Dauerschaden in M5 bis M7. Matriarchin 36 000 → 29 000, Erebos 76 000 → 52 000 Leben, Janus `bossDmg`
+0,6 → 0,55.
+
+**Kampagne,** Pilot „Auftraggeber", je 12 Reihen, Versuche (Bossdauer in s):
+
+| Weg | M1 | M2 | M3 | M4 | M5 | M6 | M7 | M8 | M9 | M10 | Flugzeit |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Phantom, Corsair, Aegis | 1,0 (49) | 1,8 (58) | 1,1 (40) | 1,0 (65) | 1,3 (63) | 1,5 (63) | 3,2 (71) | 2,3 (74) | 2,3 | 1,5 | 38 min |
+| Phantom, Bollwerk, Aegis | 1,0 (49) | 1,8 (58) | 1,1 (40) | 1,0 (65) | 1,2 (94) | 3,4 (107) | 6,8 (120) | 4,2 (69) | 1,9 | 1,7 | 47 min |
+
+Mit Werkstatt sind das rund 1 bis 1,5 Stunden. Das Bollwerk fällt ab M6 zurück: Zwei seiner drei Waffen feuern zur Seite, und die Hülle ist
+dünn. Die Corsair kostet nur 22 000 mehr.
+
+### 17.8 Offen
 
 - Ein schwacher Pilot, der bei der Vanguard bleibt, kommt nicht durch: Käufer 1,0 / 1,3 / 8,5 / 4,8 / 9 / 9 Versuche, ohne jeden Einkauf
   1,8 / 2,2 / 8,9 / 7,8 / 9 / 9 (9 = nach acht nicht geschafft; gemessen kurz vor den letzten kleinen Senkungen in M5 und M6).
   Vorschlag, eine Regeländerung: je Niederlage an derselben Etappe 8 % weniger Schaden, höchstens 40 %.
   Kauft derselbe schwache Pilot Phantom und Corsair, sind es 1,0 / 1,5 / 3,8 / 1,6 / 3,4 / 7,5 (8 Reihen, Endstand); in M6 scheitern 5 von 8.
 - Rezepte: Seit Probieren nichts kostet, ist der Kauf für 1 500 nur eine Abkürzung. Vorschlag: 400 je Rezept, Meisterrezepte 1 500.
+- Bollwerk gegen Corsair (17.7): Es soll ab M6 mithalten, ohne die Corsair zu überholen. Der Pilot spart zudem für die Aegis und fliegt M7 mit
+  mehreren Hunderttausend Credits in der Kasse; ein Spieler gäbe sie eher aus.
 - Die zwölf Schiffe sind nach diesen Änderungen noch nicht neu verglichen; die Tabelle in 17.1 zeigt den Stand vor 17.4 bis 17.6.

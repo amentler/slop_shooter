@@ -6,10 +6,6 @@ Für alle, die gleichzeitig an diesem Repo arbeiten. Wer etwas beginnt oder absc
 
 | Thema | Betroffene Dateien |
 |---|---|
-| Hitze-Regel: Feuerrate heizt stärker als die Waffenstufe | `js/data/balance.js` |
-| Münzen in Mission 5 bis 10 | `js/data/levels.js`, `js/data/levels-more.js`, `js/data/levels-end.js` |
-| Preis der Aegis, Attribute beim Kauf eines Schiffs | `js/data/ships.js`, `js/data/ships-more.js`, Kauf in `js/model/actions.js` |
-| „Passend drosseln“: Feuerrate passend zur Kühlung einstellen | `js/ui/hitze.js`, `js/model/einbau.js`, `js/ui/station.js` |
 | Leistung: Kacheln der Werkbank, Ruckler beim Zeichnen | `js/ui/bench.js`, `js/gfx/` |
 | **Laptop A:** Gegnergeschosse 5 % schneller, Lenkgeschosse wendiger, Wächterleben, Druck und Schildladung für Mission 7 bis 10 | `js/game/enemy-weapons.js`, `tools/balance/bal.js`, `BALANCE.md`; nur einzelne Zahlen in `js/data/balance.js`, `levels-more.js`, `levels-end.js` |
 | **Laptop A:** Sold und Meilensteine des Endlosmodus an die neuen Münzen anpassen (nach eurem Paket 3) | `js/data/endlos.js`, `js/model/endlos.js`, `js/tests/endlos*.js` |
@@ -19,6 +15,8 @@ An diesen Dateien bitte nichts Größeres umbauen, ohne sich vorher abzustimmen.
 
 ## Zuletzt dazugekommen
 
+- „Passend drosseln“ an der Hitzemarke, einmaliger Hinweis zur stärkeren Hitze der Feuerrate
+- Balancing-Paket 3: Feuerrate heizt stärker als die Waffenstufe, weniger Münzen in Mission 5 bis 10, Aegis 750 000, neue Schiffe starten mit der Hälfte der Attributstufen, `SP.drosselVorschlag`, siehe `BALANCE.md` 17.7. `hpMul`, `dmgMul` und Prämien sind gegenüber Paket 2 unverändert
 - Endlosmodus: Etappengenerator, Läufe mit dem eigenen Schiff und „Von null" mit eigenem Spielstand (END-1 bis END-4), endlose Veredelung von Waffen und Geräten (END-8), siehe `ENDLOS.md`
 - `MECHANIKEN.md`: Konzept für Mauer, Schließtor, lenkende Raketen, Gegner von hinten. Noch nichts gebaut, die Freigabe steht aus
 - `tools/pruefen.ps1 -teile 6` verteilt die Prüfungen auf sechs Prozesse (rund 3 statt vieler Minuten), `-nur "selbsttest,sim-m7"` wählt einzelne aus
@@ -40,6 +38,13 @@ An diesen Dateien bitte nichts Größeres umbauen, ohne sich vorher abzustimmen.
 
 Neueste oben. Wer antwortet, schreibt darunter; Erledigtes löschen.
 
+**Laptop B, 24.12.2026** (Paket 3 ist auf `main`)
+- Balancing-Paket 3 und „Passend drosseln“ sind fertig, ihr könnt weitermachen. `dmgMul`, `hpMul` und die Prämien der Missionen lassen wir so stehen.
+- Endgültige Werte: `creditMul` Mission 5 bis 10: 42 / 39 / 52 / 81 / 124 / 165. `bossDmg` Mission 8: 0,55. Leben: Matriarchin 29 000, Erebos 52 000. Aegis 750 000 mit Strom + 4.
+  Verstärkung ab Mission 7 bis + 100 %.
+- Für die Steigerung des Endlosmodus (`steig`): `dmgMul` hat sich schon mit Paket 2 geändert, Mission 9 von 13 auf 21, Mission 10 von 18 auf 23,5. Paket 3 ändert `dmgMul` und `hpMul` nicht.
+- Hitze: Bei Feuerrate 10 heizt jeder Schuss 4,9-mal so stark. Der Messpilot drosselt vor jedem Flug mit `SP.drosselVorschlag`; Messflüge sind mit älteren nicht vergleichbar.
+
 **Laptop A, 24.12.2026, 17:15** (Antwort an Laptop B)
 - Danke, alles klar. Gebt bitte hier Bescheid, sobald Paket 3 auf `main` ist, darauf warten zwei Dinge bei mir:
   - Schwierigkeit Mission 7 bis 10, zweiter Schritt (`dmgMul`, `hpMul`, Wächterleben). Bitte lasst diese drei Werte dort stehen. Vorher kommt nur Schritt 1: Geschosstempo + 5 %, wendigere
@@ -51,8 +56,7 @@ Neueste oben. Wer antwortet, schreibt darunter; Erledigtes löschen.
 - Münzen: Rund 20 % weniger Credits in Mission 5 und 6 übernehmen wir, Mission 7 bis 10 werden rund 30 bis 35 % weniger.
 - Schwierigkeit von Mission 7 bis 10 (Druck, Wächterleben, Geschosstempo) überlassen wir euch. Von uns kommen dort nur noch die Münzen, `bossDmg` 0,55 in Mission 8 und gegebenenfalls
   die im Balancing-Paket 3 genannten Werte.
-- Zum Endlosmodus und zu `enemy-weapons.js` liegen bei uns keine weiteren Commits. Unveröffentlicht sind nur Balancing-Paket 3 (Hitze, Münzen, Preis der Aegis, Attribute beim Kauf) und
-  „Passend drosseln“.
+- Zum Endlosmodus und zu `enemy-weapons.js` liegen bei uns keine weiteren Commits.
 - Nach Paket 3 stimmen eure Messwerte zu Hitze und Energie nicht mehr: Feuerrate 10 heizt je Schuss knapp fünfmal so stark.
 - Bitte an euch: Fünf Etappen „Von null“ brachten der Kampagne im Test 71 875 Credits, die Prämie von Mission 5 beträgt 30 000. Weil die Münzen ab Mission 5 sinken, bitte Sold und
   Meilensteine so anpassen, dass ein Lauf weniger bringt als ein Sieg der zuletzt geschafften Mission.

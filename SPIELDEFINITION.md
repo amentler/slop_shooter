@@ -159,7 +159,7 @@ Gebaut für die Missionen 1 bis 6: Mission 1 hat eine Etappe, die Missionen 2 bi
 - [V] Die ersten Etappen einer Mission enden mit einem Wächter, die letzte mit dem Endboss. Der Wächter ist ein vergrößerter bekannter Gegner mit eigenem Namen, eigener Flugbahn und einer Spielerwaffe, die er immer fallen lässt; er bleibt, bis er fällt, und brennt nach 60 s von selbst aus.
 - [V] Nach einer geschafften Etappe folgt die Zwischenstation: Sie zeigt den Weg, das Gesicherte und die nächste Etappe und führt weiter, in die Werkstatt oder ins Menü. Solange der Einsatz dort steht, ist der Händler zu; auch nach dem Schließen der Seite geht es von dort weiter („Weiterspielen“ im Hauptmenü).
 - [V] Jede Etappe beginnt mit voller Hülle, vollem Schild, voller Energie, ohne Hitze, mit bereitem Skill und allen Wingmen. Dafür haben normale Gegner in der zweiten und dritten Etappe mehr Leben (Vorgabe ×1,15 und ×1,3).
-- [V] Verstärkung: Ab der dritten Niederlage in derselben Etappe hat das Schiff +15 % Hülle und Schild, je weitere Niederlage noch einmal +15 %, höchstens +60 %. Das Ergebnisfenster und der Etappenstart zeigen sie an. Sie endet mit der geschafften Etappe und lässt sich in den Optionen abschalten.
+- [V] Verstärkung: Ab der dritten Niederlage in derselben Etappe hat das Schiff +15 % Hülle und Schild, je weitere Niederlage noch einmal +15 %, höchstens +60 %, ab Mission 7 höchstens +100 %. Das Ergebnisfenster und der Etappenstart zeigen sie an. Sie endet mit der geschafften Etappe und lässt sich in den Optionen abschalten.
 - [V] Nach einer Niederlage weist das Ergebnisfenster auf ein stärkeres Schiff hin, wenn das Geld dafür reicht, mit Knopf zum Hangar.
 - [V] Nach einer Zerstörung beginnt man an derselben Etappe neu, und der Händler ist offen. Dazu gibt es die Bergung: 40 % des in dieser Etappe Eingesammelten zusätzlich, höchstens dreimal je Mission bis zum Sieg.
 - [V] „Von vorn“ bzw. „Mission aufgeben“ (mit Rückfrage) setzt auf Etappe 1 zurück und öffnet den Händler; ausgezahlte Etappenprämien gibt es bis zum Sieg nicht noch einmal. Auch der Flug einer anderen Mission beendet den laufenden Einsatz; der Wegpunkt bleibt.
@@ -340,14 +340,14 @@ Gebaut sind zwölf Schiffe. [V] Alle Werte sind Vorschläge. „Frei nach“ nen
 | Dynamo | Kraftwerk | 88 000 | 3 | 3 | 100 | 65 | 325 | ×1,2 | 16 | ×1,35 | ×1,1 | 6 % | Entladung (12 s) |
 | Bollwerk | Schildschiff | 98 000 | 3 | 3 | 80 | 120 | 280 | ×1,05 | 18 | ×1,25 | ×1,1 | 5 % | Schutzimpuls (14 s) |
 | Corsair | schweres Kanonenboot | 120 000 | – | 4 | 130 | 60 | 280 | ×1,0 | 19 | ×1,4 | ×1,0 | 7 % | Überladung (18 s) |
-| Aegis | gepanzerter Kreuzer | 450 000 | – | 5 | 170 | 90 | 230 | ×1,0 | 28 | ×1,3 | ×1,0 | 5 % | Schutzimpuls (16 s) |
+| Aegis | gepanzerter Kreuzer | 750 000 | – | 5 | 170 | 90 | 230 | ×1,0 | 28 | ×1,3 | ×1,0 | 5 % | Schutzimpuls (16 s) |
 
 - [V] Besonderheiten: Die Elster sammelt 1,6-mal so weit; beim Tandem trifft die Waffe des Co-Piloten doppelt; der Dynamo erzeugt 1,6-mal so viel Energie, Vanguard (2-mal, Speicher 150) und Salamander (3,2-mal, Speicher 200) gleichen damit ihre fehlende Generatorfassung aus; der Drehturm des Igels zielt selbst. Schmale Schiffe haben einen kleineren Trefferkreis (4 bis 7 statt einheitlich 5).
 - [A] Mittlere Schiffe sind rund 30 % billiger als zuerst, damit das dritte Schiff früher kommt. Der große Sprung vom zweiten zum dritten Schiff ist gewollt.
 - [V] Das Phantom hat eine kleine Kühlerfassung: Ein Kühler wirkt dort nur zu 25 %. Damit lohnen sich der zweite und dritte Waffenplatz, Hitze bleibt aber seine Schwäche.
 - [V] Fassungen je Schiff stehen in `SCHIFFE.md`, Abschnitt 0.
 - [V] Die Schiffe Elster und Bollwerk heißen wie zwei Gegner; im Code tragen sie eigene Kennungen.
-- [V] Der Preis der Aegis gilt vorläufig für sechs Missionen; mit zehn Missionen kostet sie 1 200 000.
+- [V] Die Aegis kostet 750 000: Mission 8 fliegt man noch mit einem mittleren Schiff, zu Mission 9 kommt die Aegis, voll ausgebaut ist sie zu Mission 10, die damit leicht sein darf.
 - [V] Die leichte Panzerung der Vanguard steckt heute nur in ihrem Hüllenwert, nicht in einem sichtbaren Gerät.
 - [A] Das erste kaufbare Schiff kostet rund 25 000 Credits, damit man es sich spätestens nach der zweiten Mission samt einigen Upgrades leisten kann (Vorgabe des Auftraggebers). Heute sind das Phantom, Igel, Elster und das günstigere Stilett.
 
@@ -479,6 +479,7 @@ Geräte liegen als Gegenstände im Lager und stecken in Fassungen am Schiff. Ein
 | Kühlung | +10 % | ja |
 | Energie | +8 % Erzeugung | ja |
 
+- [V] Ein neu gekauftes Schiff startet je Attribut mit der Hälfte der Stufen des besten eigenen Schiffs, aufgerundet und höchstens bis zu seiner Obergrenze; das alte behält alles. Der Hangar zeigt es vor dem Kauf. Vorhandene Schiffe ändern sich nie.
 - [A] Attribute gehören zum einzelnen Schiff. In Arbeit: Jedes Schiff hat seine eigene Obergrenze. Der ältere Entwurf mit Attributen des Piloten (`WERKSTATT.md`, Abschnitt 5.7) ist überholt. Gekauft werden sie im Hangar.
 
 ### Drops im Flug
@@ -554,7 +555,7 @@ Geräte liegen als Gegenstände im Lager und stecken in Fassungen am Schiff. Ein
 - [V] Alte Spielstände: Der frühere Flammenwerfer bleibt Flammenwerfer samt Stufe, Upgrades und Rezept, der Laser bleibt Laser. Für jeden ausgerüsteten einzelnen Formgeber liegt einmalig eine Energieblase gleicher Stufe im Lager.
 
 - [A] Das Scharfschützengewehr zielt in einem Umkreis selbst. [V] Umkreis 200, Zielkegel ±35° um die Richtung des Waffenplatzes; das Geschoss lenkt danach nicht.
-- [A] Der Streulauf bekommt mit jeder Kombination zwei weitere Schüsse, ohne Grenze: Jede Stufe bringt zwei mehr. [V] Das gilt für jede Waffe mit Streulauf darin: 1 + 2 × Stufe, auf Stufe 10 also 21. x Schüsse erzeugen x-fache Hitze je Salve; dafür sinkt die Salvenfolge (`WAFFEN.md`, Abschnitt 2.6.1). Im Bild fliegen je Salve höchstens neun Geschosse; bei mehr Schüssen steht eines für ein Bündel und zeigt sie nebeneinander.
+- [A] Der Streulauf bekommt mit jeder Kombination zwei weitere Schüsse, ohne Grenze: Jede Stufe bringt zwei mehr. [V] Das gilt für jede Waffe mit Streulauf darin: 1 + 2 × Stufe, auf Stufe 10 also 21. Die zusätzlichen Schüsse der Stufen heizen kaum mehr (Abschnitt „Hitze“); dafür sinkt die Salvenfolge (`WAFFEN.md`, Abschnitt 2.6.1). Im Bild fliegen je Salve höchstens neun Geschosse; bei mehr Schüssen steht eines für ein Bündel und zeigt sie nebeneinander.
 - [V] Eigenschaften der Waffen stehen als Symbole mit ein bis drei Punkten auf der Kachel (höchstens drei) und im Waffenblatt (alle). Nach dem Bauen nennt das Ergebnisblatt, was dazukam („+ Durchschlag ●●“, „+ mehr Schüsse“). Vor dem Bauen verrät die Werkbank bei Unbekanntem nichts.
 - [V] Der erste große Drop jedes Flugs ist eine Waffe. Wer nichts kauft, kommt mit Funden und kostenlosem Fusionieren weiter.
 - [A] Der Streulauf lässt sich nicht mit Waffen kombinieren, die ohnehin in die Fläche wirken. Abweichung im Code: Streulauf und Flammenwerfer ergeben noch den Feuersturm; behoben wird das mit CRAFTING C1.
@@ -643,7 +644,7 @@ Gebaut ist eine erste Fassung mit Rohstoffen, Trägern und Formgebern (oben). Mi
 
 - [A] Ein Waffen-Upgrade wird im Flug eingesammelt, liegt im Lager und wird auf genau eine Waffe angewendet.
 - [A] In Arbeit: Eine Waffe lässt sich direkt an der Waffe aufwerten, ohne vorher alles zu kaufen. Was fehlt, wird aus dem Lager und vom Händler zusammengesucht; der Preis steht dabei.
-- [V] Zwei Arten, je Waffe höchstens zehn: Feuerrate (+15 % Frequenz und entsprechend mehr Hitze) und Krit (+4 Prozentpunkte Chance auf doppelten Schaden).
+- [V] Zwei Arten, je Waffe höchstens zehn: Feuerrate (+15 % Frequenz und noch deutlich mehr Hitze) und Krit (+4 Prozentpunkte Chance auf doppelten Schaden).
 - [V] Upgrades lassen sich kostenlos ausbauen. Gebaut: Beim Verschmelzen, Teilen, Fusionieren und Zerlegen wandern sie zurück ins Lager. Entworfen: Beim Verschmelzen und Fusionieren gehen sie in die neue Waffe mit; was über zehn hinausgeht, kommt ins Lager (`WAFFEN.md`, Abschnitt 1.3).
 - [V] Gebaut: Waffen-Upgrades sind auch kaufbar, ab 3 000 (Feuerrate) und 1 600 (Krit), jedes weitere derselben Art 30 % teurer (`WIRTSCHAFT.md`, Abschnitt 2.4).
 
@@ -664,11 +665,12 @@ Gebaut ist eine erste Fassung mit Rohstoffen, Trägern und Formgebern (oben). Mi
 ### Hitze
 
 - [A] Jeder Schuss erzeugt Hitze, die abtransportiert werden muss. Mit vielen Waffen überhitzt das Schiff schnell, mit wenigen langsam oder gar nicht.
-- [A] Eine höhere Feuerrate erzeugt mehr Hitze. Mehrfachschuss erzeugt so viel mal mehr Hitze, wie Geschosse gleichzeitig abgefeuert werden. [V] Gemeint ist die Hitze je Salve.
+- [A] Eine höhere Feuerrate erzeugt mehr Hitze. Mehrfachschuss erzeugt so viel mal mehr Hitze, wie Geschosse gleichzeitig abgefeuert werden. [V] Gemeint ist die Hitze je Salve auf Stufe 1.
+- [A] Die Feuerrate erhöht die Hitze stärker als die Waffenstufe: Bei der Feuerrate begrenzt die Überhitzung, bei der Stufe der Preis. [V] Jeder Schuss wird durch s Stufen Feuerrate 1 + 0,05 s + 0,0034 s³ mal so heiß (3: 1,24; 7: 2,5; 10: 4,9). Mit der Waffenstufe steigt die Hitze je Sekunde höchstens um 3,5 % je Stufe, auf Stufe 10 also um knapp ein Drittel; das gilt für alle Waffenarten. Ein voll ausgebautes Schiff überhitzt bei voller Feuerrate überall und hält Dauerfeuer aus, wenn man wenige Stufen drosselt. `SP.drosselVorschlag` nennt je Waffe die höchste Feuerrate, die das Schiff durchhält.
 - [A] Auch für die Kühlung gibt es Upgrades.
 - [V] Hitze je Geschoss: Geschoss 2,1, Energieblase 3,5, Flamme 0,75, Strahl 3,75, jeweils mal dem Hitzefaktor der Waffe.
 - [A] Die eingebaute Feuerrate lässt sich je Waffe in der Werkstatt drosseln, auch an der Zwischenstation. [V] Kostenlos und jederzeit, von 0 bis zur eingebauten Stufe und zurück. Schaden, Hitze und Schussfolge folgen der gestellten Stufe; eingebaut, Besitz und Verkaufswert bleiben. [A] Der Knopf Feuerrate ist geteilt: oben Plus, unten Minus, einen eigenen Regler gibt es nicht. [V] Dazwischen zehn Felder: genutzte Stufen gefüllt, gedrosselte umrandet. Plus nimmt zuerst die Drosselung zurück („auf 5“, kostenlos) und kauft erst danach; ein Preis steht nur da, wenn der Tipp Geld kostet. Nach einem kostenlosen Tipp ruht das Kaufen 0,7 s, damit ein Doppeltipp nichts kauft.
-- [A] Die Werkstatt warnt, wenn die Bewaffnung kein Dauerfeuer erlaubt, und rot, wenn sie zu schnell überhitzt. [V] Kein Hinweis bei Dauerfeuer, gelb mit einem Ausrufezeichen über 20 s, rot mit zwei bis 20 s, immer mit Sekunden und ohne Aufklappen. Der Knopf Feuerrate zeigt die Marke schon vor dem Kauf, wenn der Ausbau die Stufe verschlechtert.
+- [A] Die Werkstatt warnt, wenn die Bewaffnung kein Dauerfeuer erlaubt, und rot, wenn sie zu schnell überhitzt. [V] Kein Hinweis bei Dauerfeuer, gelb mit einem Ausrufezeichen über 20 s, rot mit zwei bis 20 s, immer mit Sekunden und ohne Aufklappen. Der Knopf Feuerrate zeigt die Marke schon vor dem Kauf, wenn der Ausbau die Stufe verschlechtert. Ein Tipp auf die Marke erklärt sie und bietet „Passend drosseln“: Alle Waffen werden kostenlos so gestellt, dass Dauerfeuer durchhält, danach geht „Rückgängig“. Reicht das nicht, heißt der Knopf „So weit wie möglich drosseln“ und nennt Kühler als Ausweg. Spielstände von vor der stärkeren Hitze bekommen in Werkstatt oder Zwischenstation einmal einen Hinweis mit demselben Knopf, wenn das Schiff rot warnt.
 - [V] Bei 100 ist die gesamte Bewaffnung gesperrt, bis die Hitze auf 70 gefallen ist. Superwaffen heizen erst beim Auslösen.
 
 ## 9. Werkstatt, Hangar und Testgelände
@@ -751,7 +753,7 @@ Gebaut [V]:
 | Thema | Regel |
 |---|---|
 | Startkapital | 3 000 |
-| Einnahmen je Sieg, ohne Erstbonus | gemessen rund 20 000 / 34 000 / 55 000 / 96 000 / 151 000 / 267 000 in Mission 1 bis 6, samt Prämie |
+| Einnahmen je Sieg, ohne Erstbonus | rund 17 000 / 20 000 / 31 000 / 57 000 / 66 000 / 102 000 / 159 000 / 265 000 / 395 000 / 618 000 in Mission 1 bis 10, samt Prämie (`BALANCE.md` 17.7) |
 | Münzen | sechs Aussehen nach Wert, von der kleinen Münze bis zum Sternkern; zählen erst beim Einsammeln, nach einem Sieg automatisch |
 | Prämie und Erstbonus | nur bei einem Sieg; der Erstbonus einmal je Mission |
 | Ausgaben | Schiffe, Zusatzgeräte und Aufwertung, Waffenkühler, Attributstufen, Basiswaffen |
