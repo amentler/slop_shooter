@@ -43,13 +43,14 @@
   /* ---------- Szenen im Flug ---------- */
   const G = function () { return SP.game; };
   let S, upd, flush = false, dom = null;
-  function start(idx, ganz) {   // Szenen fliegen die letzte Etappe (Boss), ganz = von vorn
+  function start(idx, etappe) {   // etappe ab 0; ohne Angabe die letzte (Boss), true = von vorn
+    SP.runForce = null;
     if (SP.audio.sim) SP.audio.sim(true);
     gate = true; document.querySelector('[data-act="nav"]').blur();
     const a = document.createElement('button'); a.dataset.act = 'start'; a.dataset.arg = idx; a.hidden = true; document.body.appendChild(a);
     let s = 7; SP.rng = function () { s = (s * 1103515245 + 12345) % 2147483648; return s / 2147483648; };
     a.click(); a.remove();
-    const n = SP.stagesOf && SP.LEVELS[idx] ? SP.stagesOf(SP.LEVELS[idx]).length : 1; if (n > 1 && !ganz) { s = 7; G().start(+idx, n - 1); }
+    const n = SP.stagesOf && SP.LEVELS[idx] ? SP.stagesOf(SP.LEVELS[idx]).length : 1; const st = etappe === undefined ? n - 1 : +etappe || 0; if (n > 1 && st) { s = 7; G().start(+idx, st); }
     nimm();
   }
   function nimm() { const d = G().dev(); S = d.S; upd = d.update; }
@@ -72,7 +73,12 @@
     'boss-5waffen': { flug: 5, vor: function () { vor(60 * 400, function () { return !!S.boss; }); vor(260); }, je: function () { if (S.boss) { S.boss.hp = S.boss.maxhp * 0.35; } } },
     '20-tode': { flug: 5, vor: function () { vor(1); S.queue.length = 0; S.qi = 0; S.terQ = []; S.bossSpawned = true; S.weapons.forEach(function (w) { w.on = false; }); },
       je: function (i) { if (i % 90 === 0) feld(BUNT); if (i % 90 === 10) S.enemies.slice().forEach(function (e) { if (!e.dead) { e.block = false; G().sys.kill(e); } }); S.over = null; S.boss = null; } },
-    'gelaende-m5': { flug: 4, vor: function () { vor(60 * 60, function () { return S.ter.some(function (b) { return b.kind === 'gang' && b.y > 350; }); }); }, je: function () { S.over = null; } }
+    'gelaende-m5': { flug: 4, vor: function () { vor(60 * 60, function () { return S.ter.some(function (b) { return b.kind === 'gang' && b.y > 350; }); }); }, je: function () { S.over = null; } },
+    /* Missionen 7 und 8 (gibt es erst mit js/data/levels-more.js: mit -vorher "" messen) */
+    'gasse-m7': { flug: 6, etappe: 1, vor: function () { vor(60 * 60, function () { return S.ter.some(function (b) { return b.kind === 'gang' && b.y > 350; }); }); }, je: function () { S.over = null; } },
+    'boss-m7': { flug: 6, etappe: 2, vor: function () { vor(60 * 200, function () { return !!S.boss; }); vor(260); }, je: function () { if (S.boss) S.boss.hp = S.boss.maxhp * 0.5; } },
+    'sturm-m8': { flug: 7, vor: function () { vor(60 * 60, function () { return S.ter.some(function (b) { return b.kind === 'sturm' && b.t > 1; }); }); }, je: function () { S.over = null; } },
+    'boss-m8': { flug: 7, etappe: 2, vor: function () { vor(60 * 200, function () { return !!S.boss; }); vor(260); }, je: function () { if (S.boss) S.boss.hp = S.boss.maxhp * 0.5; } }
   };
   /* n Abschüsse binnen einer halben Sekunde, alle 90 Bilder von neuem; dazu fünf brennende, unzerstörbare Ziele unter voller Bewaffnung. */
   function explosionen(n) {
@@ -105,7 +111,7 @@
     const z = M.szenen[name], klein = document.createElement('canvas').getContext('2d');
     if (ohne) weglassen(ohne);
     if (zahl) zaehlen();
-    start(z.flug); z.vor(); flush = !!schwach;
+    start(z.flug, z.etappe); z.vor(); flush = !!schwach;
     const ctx = document.getElementById('cv').getContext('2d');
     const tu = new Float64Array(n), tr = new Float64Array(n), th = new Float64Array(n), tg = new Float64Array(n);
     let peak = 0, ms = null, sum = 0;
@@ -126,7 +132,7 @@
   /* Bilder in Echtzeit: Abstand der Bilder und Rechenzeit je Bild, das Spiel läuft über seine eigene Bildschleife. */
   M.live = function (name, ms) {
     const z = M.szenen[name];
-    start(z.flug); z.vor();
+    start(z.flug, z.etappe); z.vor();
     return new Promise(function (ok) {
       const ab = [], js = [], cb = held; let l = 0, t0 = 0, i = 0, f = cb;
       let T0 = S.t;
@@ -181,7 +187,7 @@
   };
   /* Standbild zum Vergleichen: Zustand der Szene nach n Bildern mit Effekten. */
   M.bild = function (name, n) {
-    const z = M.szenen[name]; start(z.flug); z.vor();
+    const z = M.szenen[name]; start(z.flug, z.etappe); z.vor();
     for (let i = 0; i < n; i++) { lenken(); z.je(i); upd(1 / 60); if (i > n - 3) { SP.gfx.render(); SP.game.sys.hud(); } }
     const c = document.getElementById('cv');
     const o = document.createElement('canvas'), x = o.getContext('2d'), l = document.getElementById('leucht'); o.width = c.width; o.height = c.height; x.drawImage(c, 0, 0); if (l && l.style.display !== 'none') x.drawImage(l, 0, 0, o.width, o.height);

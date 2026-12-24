@@ -294,6 +294,7 @@
       if (sys.terrainHit(cx, cy - 45, 13 + m)) cost += 40;
       if (P.lane && sys.terrainHit(cx, cy - 95, 14)) cost += 18;
     }
+    if (S.ter.length) cost += sys.umfeldCost(cx, cy, P.lane);   // Sturm, Glutflecken, Dämmerungsgrenze
     if (tg.e) cost += 12 * Math.min(200, Math.abs(cx - tg.x)) / 100;
     cost += 6 * Math.abs(cy - tg.home) / 100;
     if (tg.u) { const dx = cx - tg.u.x, dy = cy - tg.u.y; cost += P.pick * 14 * Math.sqrt(dx * dx + dy * dy) / 100; }
@@ -354,6 +355,7 @@
     tryAt(p.x, p.y);
     for (const r of P.steps) for (let i = 0; i < 8; i++) tryAt(p.x + Math.cos(i * TAU / 8) * r, p.y + Math.sin(i * TAU / 8) * r);
     tryAt(tg.x, tg.home);
+    for (const b of S.ter) if (b.kind === 'schild') tryAt(b.x, p.y);   // Schatten im Sonnensturm
     tryAt(p.x + Math.max(-150, Math.min(150, tg.x - p.x)), p.y);
     if (tg.u) tryAt(tg.u.x, tg.u.y);
     p.tx = best[0] + rand(-P.wob, P.wob); p.ty = best[1] + rand(-P.wob, P.wob); clampTarget(p);

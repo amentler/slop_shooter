@@ -383,6 +383,6 @@
     } });
   }
 
-  G.BOSS_AI = bossAI;
+  G.BOSS_AI = bossAI; G.bossKit = { burst: burst, phase: phase, ready: ready, enter: enter, glide: glide, toward: toward, cap: cap, toP: toP };   // für js/game/bosses-more.js
   Object.assign(sys, { spawnBoss: spawnBoss, bossCheck: bossCheck });
 })();
