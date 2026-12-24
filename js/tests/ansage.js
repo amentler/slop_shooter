@@ -58,6 +58,7 @@
       if (g.def.ai === 'flug') { S.ter.forEach(function (b) { if (b.kind === 'einflug' && b.liste) b.liste.forEach(function (q) { einflug.set(q, b); }); }); return einflug.has(g.flug.q) ? geb.get(einflug.get(g.flug.q)) : undefined; }   // Einflug von der Seite: angesagt, seit die Marke am Rand steht
       if (g.def.ai === 'lance') { if (g.aimT) { const a = sieh(g); if (g.mode) return a; } }
       else if (g.def.ai === 'welpe') { if (g.satz) { const a = sieh(g.satz); if (g.satz.t >= g.satz.sek) return a; } }
+      else if (g.host && g.type === 'platte') return sieh(g.host);   // Mauer: angesagt, seit ihr Körper im Gelände steht
       else if (g.def.ai === 'renner') { const b = S.ter.concat(spur).filter(function (q) { return q.kind === 'spur' && Math.abs(q.x - g.x) < 1; })[0]; if (b) { spur.push(b); return geb.get(b); } }
     }
     function trifft(h, x, y) {
@@ -145,6 +146,7 @@
     ['schiff', 'rand', 'treppe'].forEach(function (o) { [1, 5].forEach(function (i) { einfall('Heck ' + o, i, { bahn: 'heck', typ: 'drone', n: 4, ort: o }); }); });
     /* Sondereinsatz „Der Schwarm“: Gegner 25 % schneller */
     const flott = SP.EINSAETZE.filter(function (e) { return e.karte.tempo > 1; })[0]; ['schiff', 'rand', 'treppe'].forEach(function (o) { einfall('Heck flott ' + o, flott.m, { bahn: 'heck', typ: 'drone', n: 4, ort: o }); const f = faelle[faelle.length - 1], auf = f.auf; f.auf = function (sys, S, D) { S.L.tempo = flott.karte.tempo; auf(sys, S, D); }; });
+    fall('Mauer', 2, function (sys) { sys.baustein({ kind: 'mauer', stufe: 1 }); }, 19); fall('Mauer', 8, function (sys) { sys.baustein({ kind: 'mauer', stufe: 2 }); }, 22);
     let zu2 = [], n2 = 0; const min2 = {}, stumm = {};
     faelle.forEach(function (o, k) {
       const gel = / (Sturm|Biss)/.test(o.name); let m = 0;
