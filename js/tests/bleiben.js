@@ -44,7 +44,7 @@
     }, function (s) { return s.slots.indexOf('kanone:2') >= 0; });
     steht('An der Werkbank probieren', 'werkbank', function () { UI.bench.set('kanone', null); UI.render(); return true; }, function () { const r = tap('.b-grid [data-arg="streu"]'); UI.halle.stop(); return r; }, function () { return UI.bench.state().b === 'streu'; });
     steht('Im Lager aufrüsten', 'lager', function () { return tap('.p-lager .tile[data-arg="kanone:1"]'); }, function () { return tap('#ws-detail [data-act="raiseW"]'); }, function () { return n('kanone:2') === 1; });
-    steht('Im Lager Feuerrate einbauen', 'lager', function () { return tap('.p-lager .tile[data-arg="kanone:1"]'); }, function () { return tap('#ws-detail [data-act="upAdd"]'); }, function () { return n('kanone:1') === 2; });
+    steht('Im Lager Feuerrate einbauen', 'lager', function () { return tap('.p-lager .tile[data-arg="kanone:1"]'); }, function () { return tap('#ws-detail [data-act="upAdd"][data-arg^="rate|"]'); }, function () { return n('kanone:1') === 2; });
     steht('Im Lager zerlegen', 'lager', function () { return tap('.p-lager .tile[data-arg="schrot:1"]'); }, function () { return tap('#ws-detail [data-act="unfuse"]'); }, function () { return n('schrot:1') === 0; });
     steht('Aus dem Lager einbauen', 'lager', function () { return tap('.p-lager .tile[data-arg="kanone:1"]'); }, function () { return tap('#ws-detail [data-act="equipW"]'); }, function (s) { return s.slots.indexOf('kanone:1') >= 0; });
     css.remove(); UI.bench.set(null, null); UI.bench.shop('waffen'); UI.ws.select(null); UI.wsTab('lager'); SP.importSave(keep); UI.show('menu');

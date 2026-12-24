@@ -92,13 +92,23 @@
 .forsch:active { background: rgba(var(--c-main-rgb),.18); } .forsch .grow { flex: 1 1 0; min-width: 0; } .forsch b { display: block; font-size: 14px; color: var(--c-text-hi); } .forsch small { font-size: 12px; color: var(--c-dim); }
 .f-paar { display: flex; align-items: center; flex: none; } .f-paar canvas { width: 36px; height: 36px; } .forsch i { font-style: normal; color: var(--c-main); }
 .strom .gen { --bc: var(--c-ok); } .strom .summe { --bc: var(--c-energy); } .strom .teil { --bc: var(--c-energy); } .strom .summe.zuviel { --bc: #ff4438; }
-/* Regler der Feuerrate neben „Kombinieren“ */
-.drossel { flex: 1 0 146px; display: flex; align-items: stretch; min-height: 44px; border: 1px solid rgba(255,214,77,.45); border-radius: 8px; background: rgba(var(--c-card-rgb),.6); }
-.btns.top.mit-dr { flex-wrap: wrap; } .btns.top.mit-dr:has(.btn + .btn) .drossel { flex-basis: 100%; }
-.drossel button { flex: none; width: 44px; padding: 0; font-family: inherit; font-size: 22px; font-weight: 700; color: #ffd64d; background: none; border: 0; cursor: pointer; touch-action: manipulation; }
-.drossel button:disabled { opacity: .3; cursor: default; } .drossel button:active { background: rgba(255,214,77,.2); }
-.drossel span { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; justify-content: center; text-align: center; white-space: nowrap; line-height: 1.2; }
-.drossel small { font-size: 11px; color: var(--c-dim); } .drossel b { font-size: 15px; color: var(--c-text-hi); } .drossel b i { font-style: normal; font-weight: 400; font-size: 12px; color: var(--c-dim); } .drossel.zu b { color: #ffd64d; }
+/* Ausbauen einer eingebauten Waffe: unter dem Schließen-Knopf */
+.raus { position: absolute; right: 0; top: 46px; z-index: 1; width: 44px; height: 48px; padding: 0; display: grid; place-content: center; justify-items: center; gap: 1px; font: inherit; color: var(--c-dim); background: none; border: 0; cursor: pointer; } .raus:active { color: var(--c-text-hi); }
+.raus svg { width: 22px; height: 22px; fill: none; stroke: var(--c-main); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; } .raus small { font-size: 11px; line-height: 1; }
+.dock.mid:not(.short) .detail.waffe { flex: 0 0 auto; } .dock.wide .detail.waffe { flex-shrink: 0; max-height: max(52%, 340px); } .lv i { font-style: normal; }
+.dock.narrow .detail.waffe h3 { white-space: nowrap; font-size: 17px; } .dock.narrow .detail.waffe .lv { margin-left: 2px; padding: 0 6px; line-height: 17px; display: inline-block; vertical-align: 1px; color: var(--c-ink); background: var(--c-ok); border-radius: 9px; } .dock.narrow .detail.waffe .lv i { display: none; } .detail.waffe .gewinn { margin: 5px 0 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-height: 740px) { .dock.narrow:has(.detail.waffe .gewinn) .dock-bay { flex-basis: 156px; } }
+/* Knopf „Feuerrate": reicht über beide Zeilen, daneben stehen unten die Hauptknöpfe */
+.nodes.waffe > .rn { grid-column: 4; grid-row: 1 / 3; } .dock .detail .nodes.waffe > .btns.top { grid-column: 1 / 4; grid-row: 2; margin: 0; }
+.dock .detail.waffe .nodes .node.rn { align-items: stretch; min-height: 0; display: grid; grid-template-rows: minmax(45px, 1fr) auto minmax(45px, 1fr); padding: 0; gap: 0; cursor: default; }
+.rn-h { position: relative; min-width: 0; width: 100%; padding: 0 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; font: inherit; font-size: 12px; line-height: 1.15; white-space: nowrap; color: var(--c-dim); background: none; border: 0 solid color-mix(in srgb, var(--tint) 45%, transparent); cursor: pointer; touch-action: manipulation; }
+.rn-h:first-child { border-bottom-width: 1px; border-radius: 9px 9px 0 0; } .rn-h:last-child { border-top-width: 1px; border-radius: 0 0 9px 9px; }
+.rn-h > span:last-of-type { display: flex; align-items: center; gap: 4px; } .rn-h b { font-size: 21px; line-height: 1; color: var(--tint); } .rn-h i.ok { font-style: normal; } .rn-h small { font-size: 11px; color: var(--c-warn); }
+.rn-h.kauf:not(:disabled) { color: var(--c-text-hi); background: color-mix(in srgb, var(--tint) 16%, transparent); }
+.rn-h:not(:disabled):active { background: color-mix(in srgb, var(--tint) 32%, transparent); } .rn-h:disabled { cursor: default; } .rn-h:disabled > span { opacity: .45; }
+.rn-h.kauf.ruht { animation: rnruht .7s step-end; } @keyframes rnruht { from { opacity: .3; } to { opacity: 1; } }
+.rn-m { display: grid; gap: 5px; width: 100%; padding: 5px 7px; text-align: center; } .rn-m b { font-size: 13px; line-height: 1.1; }
+.rn-b { display: grid; grid-template-columns: repeat(10, 1fr); gap: 2px; } .rn-b i { height: 8px; background: rgba(var(--c-line-rgb),.22); border-radius: 2px; } .rn-b .an { background: var(--tint); } .rn-b .zu { background: none; box-shadow: inset 0 0 0 1px var(--tint); }
 
 /* ----- Schiffsbucht: nur zeigen, was zählt ----- */
 .sock .nr { display: none; } .dock:has(.fit-g button) .sock .nr { display: block; }

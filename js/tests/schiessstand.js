@@ -51,13 +51,12 @@
     /* Kühler: ohne „Mehr" neben Stufe, Feuerrate und Krit; Vorschau am Balken; keine Zahlenwerte im Blatt */
     s.inv = { 'laser:1': 1, 'kanone:1': 1 }; s.slots = s.slots.map(function () { return null; }); s.slots[0] = 'laser:1'; s.credits = 90000; SP.fixSlots(); SP.ui.ws.select(null); SP.ui.show('menu'); SP.ui.show('werkstatt'); SP.ui.wsTab('lager');
     const kuehl = function () { return SP.wcoolOf(s.ship)[0]; }, alt = kuehl(), breite = function () { return parseFloat(q('#ws-detail .w-top .wb-r.hitze b').style.width); };
-    tap('.dock-bay .sock[data-arg="0"]'); const nodes = all('#ws-detail .nodes .node').length === 4, kn = q('#ws-detail .node:last-child'), zu = !vis('#ws-detail .m-only') && vis('#ws-detail .node:last-child');
+    tap('.dock-bay .sock[data-arg="0"]'); const nodes = all('#ws-detail .nodes .node').length === 4, KN = '#ws-detail .node:nth-child(3)', kn = q(KN), zu = !q('#ws-detail .m-only') && !q('#ws-detail .s-foot') && vis('#ws-detail .raus') && vis(KN);
     const h0 = breite(); kn.dispatchEvent(new Event('pointerover', { bubbles: true })); const h1 = breite(); kn.dispatchEvent(new Event('pointerout', { bubbles: true })); const h2 = breite();
-    kn.click(); const k1 = kuehl() > alt && !!q('#ws-detail .node:last-child'), h3 = breite(); q('#ws-detail .node:last-child').click();
+    kn.click(); const k1 = kuehl() > alt && !!q(KN), h3 = breite(); q(KN).click();
     ok('S Kühler steht mit einem Tipp neben den übrigen Aufrüstungen, die Vorschau senkt den Hitzebalken, der Kauf auch', nodes && zu && h1 < h0 && Math.abs(h2 - h0) < 0.1 && k1 && h3 < h0 && kuehl() === alt + 2);
-    tap('#ws-detail [data-act="sheetD"]'); tap('#ws-detail [data-act="sheetM"]');
-    ok('S Waffenblatt ohne Schaden, DPS und Geschosszahl, auch unter „Details"', !/DPS|Schaden\/s|Geschosse|Hitze je|\d\/s/.test(q('#ws-detail').textContent) && vis('#ws-detail [data-act="gearOut"]'));
-    tap('.p-lager .tile[data-arg="kanone:1"]'); ok('S Waffe im Lager: der Kühler sagt, dass sie erst eingebaut sein muss', /erst einbauen/.test(q('#ws-detail .node:last-child').textContent) && q('#ws-detail .node:last-child').disabled);
+    ok('S Waffenblatt am Schiff ohne Schaden, DPS und Geschosszahl; ist die Fassung leer, lässt sich der Kühler ausbauen', !/DPS|Schaden\/s|Geschosse|Hitze je|\d\/s/.test(q('#ws-detail').textContent) && tap('#ws-detail .raus') && (SP.ui.ws.select(null), SP.ui.render(), true) && tap('.dock-bay .sock[data-arg="0"]') && vis('#ws-detail [data-act="gearOut"]'));
+    tap('.p-lager .tile[data-arg="kanone:1"]'); ok('S Waffe im Lager: der Kühler sagt, dass sie erst eingebaut sein muss', /erst einbauen/.test(q(KN).textContent) && q(KN).disabled);
     /* Verschmelzen und Halle */
     s.inv = { "laser:1": 1, "gewehr:1": 1, "streu:1": 2 }; s.slots = s.slots.map(function () { return null; }); s.slots[0] = "laser:1"; s.recipes = {}; SP.fixSlots(); SP.ui.show("werkstatt");
     const F = SP.ui.halle, ruhig = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
