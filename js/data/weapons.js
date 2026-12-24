@@ -6,14 +6,16 @@
 
   /* ---------- Waffen ----------
      Alle Waffen leiten sich vom Grundschuss ab (WEAPON_BASE); m verändert ihr Profil:
-       form   – Geschossart: bullet | orb | flame | beam
+       form   – Geschossart: bullet | orb | flame | beam | front (Stoßwelle, Regeln in SP.STOSS)
        dmg, rate, speed, size, range, width – Multiplikatoren
        count, arc, jitter, pierce, burn     – Zuschläge
        explode – Explosionsradius
        heat   – Hitzefaktor (siehe SP.HEAT)
-       wave, homing – Eigenschaft der Basiswaffen Wellenlauf und Suchdrohnen (rocket: Raketen gibt es nicht mehr)
+       wave, homing – Eigenschaft der Basiswaffen Pendellauf (Kennung welle) und Suchdrohnen (rocket: Raketen gibt es nicht mehr)
        frost  – Kälte je Treffer (Strahl: je Sekunde), chain – Sprünge auf weitere Gegner, hold – Sekunden, die ein Treffer das
                 Ziel festhält (Werte der Zustände: SP.ZUSTAND in balance.js, Programm: js/game/states.js)
+       ring   – jeder Treffer löst eine Ringwelle mit diesem Radius aus, blend = Sekunden, die der Treffer das Ziel blendet (es feuert
+                nicht), fern = die Welle geht vom Ziel aus (alles drei: js/game/fronts.js)
        form 'aura' – wirkt nur am eigenen Schiff (rohe Stoffe)
      art    = Rolle einer Basiswaffe: 'traeger' schießt allein brauchbar · 'roh' Rohstoff, allein praktisch nutzlos ·
               'form' Formgeber, allein sichtbar, aber schwach. Der Wert von Rohstoff und Formgeber steckt in der Fusion.
@@ -169,7 +171,7 @@
 
     /* Basiswaffen mit kombinierbarer Eigenschaft (Wellenbahn, Rakete, Zielsuche). Ihre Fusionen mit allen anderen
        Waffen werden nach festen Regeln erzeugt. */
-    welle: { name: 'Wellenlauf', art: 'form', price: 1500, unlock: 0, color: ['#3dffd0'],
+    welle: { name: 'Pendellauf', art: 'form', price: 1500, unlock: 0, color: ['#3dffd0'],
       desc: 'Formgeber: schwache Geschosse in Schlangenlinien. In einer Fusion bestreicht die ganze Waffe eine breite Bahn.',
       m: { wave: 1, dmg: 0.42, rate: 0.9, heat: 0.7 }, kern: { wave: 1, dmg: 0.85, rate: 1.3 } },
     drohne: { name: 'Suchdrohnen', art: 'form', price: 2000, unlock: 1, color: ['#8e86ff', '#ffffff'],
@@ -230,7 +232,10 @@
       m: { form: 'bullet', rate: 1.9, dmg: 0.74, jitter: 0.04, chain: 1 } },
     kanone_blase_strahl: { name: 'Berstimpulse', from: ['kanone', 'blase', 'strahl'], color: ['#5affc8', '#ffffff'],
       desc: 'Zwei Reihen schneller Impulse, jeder platzt am Ziel.',
-      m: { form: 'bullet', count: 1, arc: 0, rate: 1.5, dmg: 0.68, speed: 2.2, jitter: 0.004, size: 1.3, explode: 36, heat: 0.62 } }
+      m: { form: 'bullet', count: 1, arc: 0, rate: 1.5, dmg: 0.68, speed: 2.2, jitter: 0.004, size: 1.3, explode: 36, heat: 0.62 } },
+    stoss: { name: 'Stoßwelle', art: 'traeger', price: 1500, unlock: 1, color: ['#6cf5b8', '#f0fff8'],
+      desc: 'Breite Druckfront: trifft alles vor dir einmal und wirft kleine Gegner zurück, verebbt aber nach kurzer Strecke. Am härtesten ganz nah.',
+      m: { form: 'front', dmg: 5.5, rate: 0.24, arc: 1.5 } }
   };
   SP.ART = { traeger: { name: 'Träger', text: 'Träger: schießt allein brauchbar' },
     roh: { name: 'Rohstoff', text: 'Rohstoff: allein nutzlos, wirkt erst in einer Fusion' },
@@ -247,7 +252,7 @@
 
   /* Reihenfolge der Basiswaffen in den IDs erzeugter Fusionen (kanone_welle, gewehr_laser_drohne, …). Diese IDs stehen in
      Spielständen: die Reihenfolge nie ändern, neue Basiswaffen nur hinten ergänzen. */
-  SP.BASE_ORDER = ['kanone', 'gewehr', 'streu', 'laser', 'blase', 'flamme', 'welle', 'drohne', 'lader', 'strahl', 'eis', 'blitz', 'licht'];
+  SP.BASE_ORDER = ['kanone', 'gewehr', 'streu', 'laser', 'blase', 'flamme', 'welle', 'drohne', 'lader', 'strahl', 'eis', 'blitz', 'licht', 'stoss'];
 
   /* Regelwerte der erzeugten Fusionen (das Programm dazu steht in js/model/catalog.js).
      base – je Basiswaffe mit kombinierbarer Eigenschaft: pre = Namensvorsatz, tip = Halbsatz der Beschreibung, dazu Faktoren:
@@ -265,12 +270,20 @@
      jeden Gegner einmal und voll. Die Spur danach ist reine Darstellung: trail Sekunden sichtbar (foe = Spur eines Gegners),
      höchstens max zugleich; überzählige verblassen in fade Sekunden. */
   SP.RAIL = { rate: 0.7, trail: 1.7, foe: 0.8, max: 14, fade: 0.2 };
+  /* Stoßwelle (form 'front', js/game/fronts.js): eine Bogenfront läuft von der Mündung aus und trifft jeden Gegner auf ihrem Weg genau
+     einmal. reach = Reichweite in Spieleinheiten (× m.range), rand = Anteil des Schadens, der am Ende der Reichweite bleibt, folge =
+     Abstand mehrerer Wellen in Sekunden, wellen = so viele Fronts je Salve laufen höchstens (sonst Bündel), push = Rückstoß kleiner
+     Gegner (bis Radius klein), pendel = Schwenk der Dünung (Bogenmaß), glut = Sekunden, die der Weg einer Feuerwalze nachbrennt,
+     fern = so weit sucht ein Fernbeben sein Ziel, max = Fronts zugleich.
+     ring: Ringwelle beim Einschlag (m.ring = Radius): Anteil dmg des Treffers, höchstens alle takt Sekunden je Waffe (Strahl: strahl) */
+  SP.STOSS = { reach: 270, rand: 0.6, folge: 0.13, wellen: 5, push: 26, klein: 18, pendel: 0.5, glut: 0.9, fern: 430, max: 40,
+    ring: { dmg: 0.5, takt: 0.22, strahl: 0.45, speed: 330 } };
   /* Grundsatz: Je mehr die Waffe selbst zielt, desto schwächer der einzelne Treffer – reine Geschickwaffen (Energieblase,
      Schnellfeuer, Kanone) treffen am härtesten, selbst ausrichtende (Scharfschützengewehr, Such-Strahlen und -Flammen)
      schwächer, zielsuchende Geschosse am schwächsten. */
   /* Erbe: Verlöre eine Fusion eine Eigenschaft ihrer Zutaten, bekommt sie diese schwach zurück (js/model/traits.js): Untergrenze des
      Profilfelds und, wo es Schaden bringt, ein kleiner Abzug beim Treffer. */
-  SP.ERBE = { durch: { pierce: 1, dmg: 0.94 }, expl: { explode: 24, dmg: 0.96 }, gross: { size: 1.3, width: 1.3 }, tempo: { speed: 1.35, range: 1.35 }, streu: { count: 1, arc: 0.16 }, halt: { hold: 0.15 }, kalt: { frost: 0.15 }, kette: { chain: 1 } };
+  SP.ERBE = { durch: { pierce: 1, dmg: 0.94 }, expl: { explode: 24, dmg: 0.96 }, gross: { size: 1.3, width: 1.3 }, tempo: { speed: 1.35, range: 1.35 }, streu: { count: 1, arc: 0.16 }, halt: { hold: 0.15 }, kalt: { frost: 0.15 }, kette: { chain: 1 }, blend: { blend: 0.6 } };
   SP.HOMING_DMG = 0.55;   // Schadensfaktor zielsuchender Geschosse
   SP.AIMING_DMG = 0.7;    // Schadensfaktor von Strahlen und Flammen, die sich selbst ausrichten
   /* Farben eigener Projektile. Gold (Münzen) und Rot bis Magenta (Gegnerschüsse) sind tabu; Strahlen und Flammen sind frei. Jeder Eintrag:
@@ -282,7 +295,7 @@
 
   SP.TRAITS = {
     base: {
-      welle:  { pre: 'Wellen-', dmg: 1.15, such: 2,   // such = so viel weiter schlagen zielsuchende Geschosse aus
+      welle:  { pre: 'Pendel-', dmg: 1.15, such: 2,   // such = so viel weiter schlagen zielsuchende Geschosse aus
          tip: 'fliegt in Schlangenlinien', tipBeam: 'der Strahl schwenkt hin und her', tipRail: 'die Schussbahn schwenkt hin und her' },
       drohne: { pre: 'Such-', dmg: SP.HOMING_DMG, dmgAim: SP.AIMING_DMG, explode: 0.75, speed: 0.75, tip: 'sucht sich das Ziel selbst', tipAim: 'richtet sich selbst auf das nächste Ziel',
         zwei: { arc: 0.16, dmg: 0.55, heat: 0.5, width: 0.7 }, tipZwei: 'teilt sich in zwei und richtet sich selbst auf das nächste Ziel' },
@@ -297,9 +310,11 @@
                       mit Streulauf streu Strahlen im Fächer arc
            flame    – Feuerstoß: salvo Stöße kurz nacheinander mit count zusätzlichen Flammen, größer und weiter
            nova     – mit Streulauf: count Geschosse rundum; mit Schnellfeuer dazu zwei Ringe kurz nacheinander, jeder mit so vielen Geschossen wie im Feld zwei
-           hail     – mit Schnellfeuer: salvo Schüsse kurz nacheinander; mit Wellenlauf oder Suchdrohnen dazu halb so viele Doppelschüsse
+           hail     – mit Schnellfeuer: salvo Schüsse kurz nacheinander; mit Pendellauf oder Suchdrohnen dazu halb so viele Doppelschüsse
            swarm    – mit Suchdrohnen: count Geschosse im Fächer arc
-           front    – mit Wellenlauf: count Geschosse im Fächer arc
+           druck    – Stoßwelle: bildschirmbreite Front mit Öffnung arc (mit Scharfschützengewehr eng), Reichweite × range; Schnellfeuer,
+                      Streulauf und Suchdrohnen geben so viele Wellen dazu. ring = Faktor auf den Radius von Ringwellen
+           front    – mit Pendellauf: count Geschosse im Fächer arc
            single   – sonst ein einzelner großer Schuss: size-mal so groß, pierce zusätzliche Durchschläge, Explosionsradius × blast
            gap      – Abstand der Schüsse einer Salve in Sekunden
            tiers    – Ausbaustufen ab Waffenstufe from: size (Größe/Breite), more (Faktor auf Geschosszahl bzw. Salve),
@@ -310,6 +325,7 @@
         time: 3, timeMin: 2.4, timeMax: 6, bonus: 1.25, heat: 0.8, gap: 0.05,
         beam: { burst: 1, width: 1.8, streu: 3, arc: 0.3 }, flame: { salvo: 8, count: 4, size: 1.6, range: 1.4, arc: 0.5 },
         nova: { count: 24, zwei: 16 }, hail: { salvo: 12, jitter: 0.08 }, swarm: { count: 8, arc: 1.6 }, front: { count: 7, arc: 0.9 },
+        druck: { arc: 3, range: 2.4, eng: 0.75, speed: 1.4, size: 1.8, kanone: 3, streu: 2, drohne: 5, ring: 1.6 },
         single: { size: 1.8, pierce: 3, blast: 1.6 },
         tiers: [
           { from: 4, size: 1.25, more: 1.5, blast: 1.35, blastMin: 40, burst: 1.3, time: 1.15, heat: 1.15, after: 0, afterDmg: 0, burn: 0 },
@@ -327,6 +343,21 @@
       gewehr: { pre: 'Ziel-', tip: 'zielt selbst auf den nächsten Gegner in der Nähe', dmg: 1.2, speed: 1.6, plus: { pierce: 1 } },
       kanone: { pre: 'Schnell-', tip: 'in doppelter Folge', dmg: 0.65, rate: 2, heat: 0.7 }
     },
+    /* Fusionen der Stoßwelle. Mit Energieblase oder Energiestrahl bleibt die andere Waffe, was sie ist, und jeder Treffer löst eine
+       Ringwelle aus (ring). Sonst wird die Zutat Teil der Front: Faktoren auf ihr Profil, plus = Zuschläge, min = Mindestwerte,
+       setzt = feste Werte. name = Hauptwort (das der vordersten Zutat in dieser Liste gewinnt), pre = Vorsilbe der übrigen */
+    ring: { pre: 'Beben-', tip: 'jeder Treffer löst eine Ringwelle aus, die Umstehende trifft und zurückwirft', radius: 78, strahl: 64, dmg: 0.97 },
+    front: {
+      gewehr: { name: 'Druckspeer', pre: 'Ziel-', color: '#8dff9e', tip: 'schmal, zielt selbst und reicht viel weiter', dmg: 1.25, arc: 0.3, range: 1.55, speed: 1.6, min: { pierce: 1 } },
+      streu:  { name: 'Brandung', pre: 'Streu-', color: '#a98cff', tip: 'drei Wellen kurz nacheinander', dmg: 0.42, heat: 0.4, plus: { count: 2 } },
+      drohne: { name: 'Fernbeben', pre: 'Fern-', color: '#7f8cff', tip: 'bricht beim nächsten Gegner aus statt am Schiff', dmg: 0.6, range: 0.42, heat: 0.9, setzt: { fern: 1 } },
+      flamme: { name: 'Feuerwalze', pre: 'Feuer-', color: '#ff6a24', tip: 'setzt alles in Brand; ihr Weg glüht nach', speed: 0.8, plus: { burn: 9 } },
+      laser:  { name: 'Blendwelle', pre: 'Licht-', color: '#e8fbff', tip: 'blitzschnell; Geblendete feuern nicht', dmg: 1.1, speed: 2.4, min: { pierce: 2 }, setzt: { blend: 1.3 } },
+      eis:    { name: 'Frostwelle', pre: 'Frost-', color: '#7fe4ff', tip: 'bremst alles, die zweite Welle friert ein', dmg: 1.08, setzt: { frost: 2 } },
+      blitz:  { name: 'Impulswelle', pre: 'Blitz-', color: '#b07cff', tip: 'hält Gegner kurz fest und springt am Rand der Welle über', dmg: 1.06, setzt: { chain: 1, hold: 0.6 } },
+      welle:  { name: 'Dünung', pre: 'Pendel-', color: '#3df0d8', tip: 'schwappt von einer Seite zur anderen', dmg: 1.2, arc: 0.85, setzt: { wave: 1 } },
+      kanone: { name: 'Trommelwelle', pre: 'Schnell-', color: '#6aa8ff', tip: 'kleinere Wellen in doppelter Folge', dmg: 0.6, rate: 2, heat: 0.6, range: 0.85 }
+    },
     /* Eis oder Elektro auf einer fertigen Waffe (wo kein Handeintrag und kein Formgeber greift). frost = Kälte je Sekunde bei der Schussfolge
        des Grundschusses, von frostMin bis frostMax je Treffer (Strahl: je Sekunde); chain = Sprünge, chainBeam beim Strahl */
     stoff: {
@@ -337,7 +368,7 @@
     /* Eigennamen erzeugter Fusionen; ohne Eintrag heißt eine Waffe nach ihrem Kern mit Vorsilben. Wer auf einer benannten Waffe
        aufbaut, erbt deren Namen (Blizzard -> Super-Blizzard). */
     names: { streu_lader: 'Nova-Salve', kanone_lader: 'Geschosshagel', gewehr_lader: 'Präzisionsschuss', laser_lader: 'Laserkanone', blase_lader: 'Plasmakanone',
-      flamme_lader: 'Feuerstoß', welle_lader: 'Wellenfront', drohne_lader: 'Drohnenschwarm', blase_flamme_lader: 'Sprengkopf',
+      flamme_lader: 'Feuerstoß', welle_lader: 'Natternfächer', drohne_lader: 'Drohnenschwarm', blase_flamme_lader: 'Sprengkopf',
       kanone_gewehr_eis: 'Eisnagler', kanone_gewehr_blitz: 'Blitznagler', kanone_streu_eis: 'Hagelsturm', kanone_streu_blitz: 'Funkenregen', kanone_blase_eis: 'Schneetreiben',
       kanone_blase_blitz: 'Kugelblitz', kanone_flamme_welle: 'Feuerschlangen', kanone_flamme_lader: 'Meteorschauer', kanone_flamme_blitz: 'Zündfunken', kanone_welle_drohne: 'Natternschwarm',
       kanone_drohne_lader: 'Hornissennest', kanone_drohne_eis: 'Eishornissen', kanone_drohne_blitz: 'Blitzhornissen', kanone_eis_blitz: 'Graupelschauer',
@@ -345,7 +376,7 @@
       gewehr_laser_eis: 'Gletscherspalter', gewehr_laser_blitz: 'Blitzschiene', gewehr_welle_drohne: 'Kobra', gewehr_welle_lader: 'Sensenwurf', gewehr_drohne_lader: 'Habichtstoß',
       gewehr_drohne_eis: 'Eisfalke', gewehr_drohne_blitz: 'Blitzfalke', gewehr_lader_eis: 'Eiszapfen', gewehr_lader_blitz: 'Blitzschlag', gewehr_eis_blitz: 'Frostblitz',
       streu_laser_drohne: 'Suchscheinwerfer', streu_laser_lader: 'Sonnenaufgang', streu_laser_eis: 'Nordlicht', streu_laser_blitz: 'Blitzgitter', streu_blase_eis: 'Schneesturm',
-      streu_blase_blitz: 'Gewitterwolke', streu_flamme_lader: 'Feuerwalze', streu_flamme_blitz: 'Feuergewitter', streu_welle_drohne: 'Schlangennest', streu_eis_blitz: 'Blizzard',
+      streu_blase_blitz: 'Gewitterwolke', streu_flamme_lader: 'Flammenwand', streu_flamme_blitz: 'Feuergewitter', streu_welle_drohne: 'Schlangennest', streu_eis_blitz: 'Blizzard',
       laser_blase_lader: 'Sternengeburt', laser_blase_eis: 'Eisstern', laser_blase_blitz: 'Quantenfunke', laser_flamme_lader: 'Sonneneruption', laser_flamme_blitz: 'Plasmabogen', laser_eis_blitz: 'Polarlicht',
       blase_welle_drohne: 'Quallenschwarm', blase_lader_eis: 'Eiskomet', blase_lader_blitz: 'Gewitterkugel', blase_eis_blitz: 'Sturmkugel', flamme_welle_drohne: 'Drachenzunge', flamme_lader_blitz: 'Höllengewitter',
       welle_lader_eis: 'Eisbrandung', welle_lader_blitz: 'Blitzbrandung', welle_eis_blitz: 'Froststrom', drohne_lader_eis: 'Eiswespen', drohne_lader_blitz: 'Blitzwespen', drohne_eis_blitz: 'Eiselfen', lader_eis_blitz: 'Winterdonner',
@@ -356,7 +387,11 @@
       streu_laser_blase_flamme: 'Sternenstaub', streu_laser_eis_blitz: 'Aurora', streu_blase_flamme_drohne: 'Phönixschwarm', streu_blase_flamme_lader: 'Weltenbrand', streu_blase_flamme_blitz: 'Donnerbomben',
       streu_blase_lader_eis: 'Lawine', streu_flamme_welle_drohne: 'Drachenbrut', streu_welle_drohne_lader: 'Medusa', streu_lader_eis_blitz: 'Eiszeit',
       laser_blase_flamme_welle: 'Sonnenwind', laser_blase_flamme_drohne: 'Wandelstern', laser_blase_flamme_lader: 'Urknall', laser_welle_drohne_lader: 'Lichtschlangen', laser_lader_eis_blitz: 'Polarsturm',
-      blase_flamme_lader_blitz: 'Gewitterbombe', blase_welle_drohne_lader: 'Quallenflut', blase_lader_eis_blitz: 'Gletscherbombe', flamme_welle_drohne_lader: 'Drachenzorn', welle_drohne_lader_strahl: 'Strahlentanz' },
-    solo: { welle_drohne: 'Wellendrohne' }
+      blase_flamme_lader_blitz: 'Gewitterbombe', blase_welle_drohne_lader: 'Quallenflut', blase_lader_eis_blitz: 'Gletscherbombe', flamme_welle_drohne_lader: 'Drachenzorn', welle_drohne_lader_strahl: 'Strahlentanz',
+      blase_stoss: 'Bebenkugel', strahl_stoss: 'Resonanzstrahl', lader_stoss: 'Schockwelle', blase_lader_stoss: 'Weltenbeben', lader_strahl_stoss: 'Posaune',
+      kanone_lader_stoss: 'Donnerwalze', gewehr_lader_stoss: 'Rammstoß', streu_lader_stoss: 'Tsunami', laser_lader_stoss: 'Lichtflut', flamme_lader_stoss: 'Flammenmeer',
+      welle_lader_stoss: 'Sturmflut', drohne_lader_stoss: 'Seebeben', lader_eis_stoss: 'Eisflut', lader_blitz_stoss: 'Magnetsturm', eis_blitz_stoss: 'Polarwelle', flamme_blitz_stoss: 'Gluthauch',
+      kanone_streu_stoss: 'Wellenschlag', gewehr_streu_stoss: 'Rammbock', streu_flamme_stoss: 'Lavabrandung', streu_eis_stoss: 'Eisgang', streu_blitz_stoss: 'Spannungsflut', streu_drohne_stoss: 'Nachbeben' },
+    solo: { welle_drohne: 'Pendeldrohne' }
   };
 })();

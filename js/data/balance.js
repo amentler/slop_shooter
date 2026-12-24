@@ -136,7 +136,7 @@
   /* Hitze entsteht pro Schuss: Hitze je Sekunde = Hitze je Geschoss (nach Geschossart) × Hitzefaktor der Waffe (m.heat, sonst 1) × Fusionsfaktor
      × Schüsse pro Sekunde × Geschosse pro Schuss. Mehr Feuerrate und Mehrfachschuss heizen also entsprechend stärker.
      Das Schiff führt cool pro Sekunde ab. Bei 100 überhitzt es und feuert erst unter HEAT_RESUME wieder. */
-  SP.HEAT = { bullet: 1.7, orb: 2.8, flame: 0.6, beam: 3, aura: 0.4, fusion: 1, dreifach: 1 };
+  SP.HEAT = { bullet: 1.7, orb: 2.8, flame: 0.6, beam: 3, front: 11, aura: 0.4, fusion: 1, dreifach: 1 };
   /* Zustände der Gegner (js/game/states.js), Zeiten in Sekunden.
      kalt: slow = Tempo und Schussfolge, voll = Kälte bis zum Einfrieren (danach t gefroren, immun = so lange nicht wieder);
      halt: festgehalten durch Elektro. Bosse frieren nie ein; Festhalten bremst sie nur kurz (boss).

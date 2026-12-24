@@ -69,6 +69,8 @@
     };
     (d.from && !d.grund ? d.from : [p.id]).forEach(function (b) { w.tg[b] = true; });   // enthaltene Basiswaffen bestimmen die Form der Geschosse
     w.art = d.art || ''; w.frost = m.frost || 0; w.chain = m.chain || 0; w.hold = m.hold || 0;
+    w.ring = m.ring || 0; w.blend = m.blend || 0; w.fern = form === 'front' && !!m.fern;
+    if (form === 'front') { w.reach = SP.STOSS.reach * w.range * (0.5 + 0.5 * w.size); if (w.fern) w.arc = 2 * Math.PI; }
     w.wave = m.wave || 0; w.rocket = !!m.rocket; w.homing = (form === 'bullet' || form === 'orb') && !!m.homing;
     if (m.homing && !w.homing) w.aim = true;   // Strahlen und Flammen richten sich selbst aus
     if (w.tg.gewehr) w.aimR = SP.AIM.radius;   // Scharfschützengewehr: zielt beim Abfeuern im Umkreis selbst
@@ -84,7 +86,7 @@
       if (form !== 'beam' && !w.charge) slow = Math.min(1, Math.max(slow, Z.minRate / w.rate));
       if (w.rail && !w.charge) slow = Math.min(1, boost * q);   // Railgun ist schon selten genug: nur so viel langsamer, dass der einzelne Schuss nicht schwächer wird
       salven = slow; w.rate *= slow; w.dmg *= q / slow; w.count = n;
-      w.arc = Math.min(Z.arcMax, Math.max(w.arc, (m.arc || Z.arc) * Math.sqrt((n - 1) / 2)));
+      if (form !== 'front') w.arc = Math.min(Z.arcMax, Math.max(w.arc, (m.arc || Z.arc) * Math.sqrt((n - 1) / 2)));
       if (form === 'beam') w.width = Math.max(Math.min(1, w.width), w.width * Math.sqrt(n0 / n));   // breite Strahlen teilen sich auf, dünne bleiben wie sie sind
     }
     if (w.rail && !w.charge) {
@@ -102,7 +104,7 @@
           if (w.count > 1 && w.tg.streu) { /* wächst schon je Stufe um zwei Schüsse */ }
           else if (w.count > 1) { const n = more(w.count); w.dmg *= w.count / n; w.heatShot *= w.count / n; w.count = n; }
           else if (w.salvo > 1) { const n = more(w.salvo); w.dmg *= w.salvo / n; w.heatShot *= w.salvo / n; w.salvo = n; }
-          if (form === 'flame') w.range *= Q.size; else w.explode = Math.max(Math.round(w.explode * Q.blast), Q.blastMin);
+          if (form === 'front') w.reach *= Q.size; else if (form === 'flame') w.range *= Q.size; else w.explode = Math.max(Math.round(w.explode * Q.blast), Q.blastMin);
         }
         w.rate /= Q.time; w.dmg *= Q.time; w.heatShot *= Q.time * Q.heat;   // längere Ladung, gleicher Dauerschaden, mehr Hitze
         w.after = Q.after; w.afterDmg = Q.afterDmg;
@@ -111,6 +113,7 @@
     }
     if (w.rail) w.burst = 0;
     w.shown = Math.min(w.count, w.charge && !(w.homing && w.explode > 0) ? Math.max(SP.SALVE.draw, 1 + (m.count || 0)) : SP.SALVE.draw);   // so viele Geschosse fliegen wirklich (Bündel)
+    if (form === 'front') w.shown = Math.min(w.count, w.fern && w.charge ? SP.SALVE.draw : SP.STOSS.wellen);
     if (w.charge) w.heatShot = Math.min(w.heatShot, SP.HEAT_LADUNG / (w.count * w.salvo));   // eine Ladung allein überhitzt nie, sonst bräche sie mitten im Schuss ab
     w.heat = w.heatShot * w.rate * w.count * w.salvo;
     w.dps = w.dmg * w.rate * w.count * w.salvo * (1 + w.crit);

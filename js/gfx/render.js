@@ -225,6 +225,7 @@
     const bq = Math.min(1, SP.GLANZ.gesamt / S.beams.length), mq = FX.muzzleShare(S.weapons, t);   // viele Mündungen teilen sich das Licht
     for (const bm of S.beams) { bm.mq = bq; drawBeam(c, bm, t); }
     if (!p.dead) for (const w of S.weapons) if (w.mz > t) FX.drawMuzzle(c, w, p.x + w.mx * KS, p.y + w.my * KS, t, mq);   // Mündungsfeuer
+    gfx.drawFronts(c, S, t);   // Stoßwellen (js/gfx/fronts.js)
     for (const b of S.pb) drawShot(c, b, t);
     gfx.drawElements(c, S, t);   // Eis und Elektro an Gegnern, Lichtbögen
     FX.draw(c, S.eb.length, p.x, p.y);

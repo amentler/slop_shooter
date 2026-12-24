@@ -9,7 +9,7 @@
   const turn = function (a, to, max) { return a + Math.max(-max, Math.min(max, wrap(to - a))); };
 
   /* ---------- Waffe eines Gegners ---------- */
-  function kindOf(w) { return w.charge ? 'charge' : w.form === 'beam' ? 'beam' : w.form === 'flame' ? 'flame' : w.tg.gewehr ? 'aim' : w.form === 'orb' ? 'orb' : 'bullet'; }
+  function kindOf(w) { return w.form === 'front' ? 'front' : w.charge ? 'charge' : w.form === 'beam' ? 'beam' : w.form === 'flame' ? 'flame' : w.tg.gewehr ? 'aim' : w.form === 'orb' ? 'orb' : 'bullet'; }
   function armOf(key) { const w = SP.buildWeapon(key); return { key: key, w: w, kind: kindOf(w), hit: hitOf(w), a: Math.PI / 2, t: 0, k: 0, n: 0, nt: 0 }; }
   /* Gibt e die Waffe key (id:stufe). Eigenes Feuer des Typs entfällt dann. */
   function arm(e, key) {
@@ -33,6 +33,7 @@
      o: n Geschosse, arc Fächer, sp Tempo, r Radius. */
   function salvo(w, x, y, a, o) {
     o = o || {};
+    if (w.form === 'front') { eFront({ w: w, x: x, y: y, a: a, hit: o.hit }); return; }
     const kind = kindOf(w), n = o.n || Math.min(A.most, w.count), arc = o.arc !== undefined ? o.arc : n > 1 ? Math.min(1.7, Math.max(w.arc, 0.2 * (n - 1))) : 0;
     const sp = (o.sp || A.speed[kind] || 170) * (1 + 0.1 * (G.S.idx | 0)), base = { bullet: 4, aim: 4, orb: 6.5, flame: 6, charge: 9, beam: 5 }[kind];
     for (let i = 0; i < n; i++) {
@@ -53,6 +54,32 @@
     b.rail = !!(b.w && b.w.rail && !b.sweep); if (b.rail) b.fire = A.railFire;   // schwenkende Bossstrahlen bleiben Strahlen
     G.S.ebeams.push(b); return b;
   }
+  /* Stoßwelle eines Gegners: warn Sekunden zeigt ein Bogen die ganze Fläche, dann läuft die Front hindurch und trifft das Schiff
+     höchstens einmal. at() führt Ursprung und Richtung nach wie bei Strahlen. S.efronts, gezeichnet in enemy-shots.js. */
+  function eFront(o) {
+    const w = o.w, f = Object.assign({ x: 0, y: 0, a: Math.PI / 2, arc: A.front.arc, R: A.front.reach, r: 0, t: 0, warn: A.tele.front, sp: A.speed.front, src: null, at: null, out: 0, tg: w.tg, color: w.color, c2: w.c2, c3: w.c3, ph: 1, tier: 0 }, o);
+    if (!o.dmg) f.dmg = dmgOf(w, 'front');
+    if (!f.hit) f.hit = hitOf(w);
+    G.S.efronts.push(f); return f;
+  }
+  /* Liegt der Punkt (x, y) mit Radius r in der Fläche der Front f? */
+  function inFront(f, x, y, r) {
+    const dx = x - f.x, dy = y - f.y, d = Math.sqrt(dx * dx + dy * dy);
+    return d < f.R + r && (f.arc > 6.2 || d < r || Math.abs(wrap(Math.atan2(dy, dx) - f.a)) < f.arc / 2 + Math.asin(Math.min(1, r / d)));
+  }
+  function updateFronts(dt) {
+    const S = G.S, p = S.p, r = S.ship.treff || 5;
+    for (const f of S.efronts) {
+      f.t += dt;
+      if (f.t < f.warn) { if (f.src && f.src.dead) f.dead = true; else if (f.at) f.at(f, dt); continue; }
+      if (!f.on) { f.on = true; S.shake = Math.max(S.shake, 3); SP.audio.shot(f.w); }
+      if (f.r >= f.R) { f.out += dt; if (f.out > 0.16) f.dead = true; continue; }
+      const r0 = f.r; f.r = Math.min(f.R, f.r + f.sp * dt);
+      const dx = p.x - f.x, dy = p.y - f.y, d = Math.sqrt(dx * dx + dy * dy);
+      if (!p.dead && !f.done && d - r <= f.r && d + r >= r0 && inFront(f, p.x, p.y, r)) { f.done = true; sys.hurt(f.dmg * S.L.dmgMul, f, dx / (d || 1), dy / (d || 1)); }
+    }
+    if (S.efronts.length) S.efronts = S.efronts.filter(sys.alive);
+  }
   const hot = function (b) { return b.t >= b.warn && b.fire > 0; };
   /* Trifft der Punkt (x, y) mit Radius r die Strecke b? */
   function onBeam(b, x, y, r) {
@@ -71,6 +98,7 @@
       if (!p.dead && onBeam(b, p.x, p.y, S.ship.treff || 5)) sys.hurt(b.dmg * S.L.dmgMul, b);
     }
     if (S.ebeams.length) S.ebeams = S.ebeams.filter(sys.alive);
+    updateFronts(dt);
   }
   /* Strahlfächer der Waffe w: bis zu drei Strahlen; of() liefert [x, y, Winkel] und wird bis zum Einrasten nachgeführt. */
   function beams(src, w, of, o) {
@@ -99,13 +127,14 @@
       m.k = 0.001;
       const q = (e.def.solid ? 26 : 14) * e.z;   // Geschütz: Strahl beginnt außerhalb des Sockels
       if (m.kind === 'beam') beams(e, m.w, function () { return [m.x + Math.cos(m.a) * q, m.y + Math.sin(m.a) * q, m.a]; });
+      if (m.kind === 'front') eFront({ w: m.w, src: e, x: m.x, y: m.y, a: m.a, at: function (f) { f.x = m.x; f.y = m.y; if (f.t < f.warn * A.lock) f.a = m.a; } });
       return;
     }
     m.k = Math.min(1, m.k + dt / T);   // Ankündigung läuft: m.k = 0..1
     if (m.k < A.lock && !p.dead) m.a = turn(m.a, aim, 2.4 * dt);
     if (m.k < 1) return;
     m.k = 0; m.t = A.every[m.kind] * rand(0.85, 1.15) * (e.elite ? A.elite.every : 1);
-    if (m.kind === 'beam') return;   // der Strahl selbst läuft in S.ebeams
+    if (m.kind === 'beam' || m.kind === 'front') return;   // der Strahl selbst läuft in S.ebeams
     m.o = {}; m.gap = 0.1; m.nt = 0;
     m.n = m.kind === 'flame' ? 9 : m.kind === 'charge' && m.w.salvo > 1 ? 4 : m.w.tg.kanone && m.w.count < 3 ? 3 : 1;
     if (m.kind === 'flame') { m.gap = 0.055; m.o = { n: Math.min(3, m.w.count) }; }
@@ -145,6 +174,6 @@
     return true;
   }
 
-  Object.assign(sys, { arm: arm, armOf: armOf, armRoll: armRoll, armKind: kindOf, updateArm: updateArm, salvo: salvo, eBeam: eBeam, beams: beams, beamHot: hot, onBeam: onBeam,
+  Object.assign(sys, { arm: arm, armOf: armOf, armRoll: armRoll, armKind: kindOf, updateArm: updateArm, salvo: salvo, eBeam: eBeam, eFront: eFront, inFront: inFront, beams: beams, beamHot: hot, onBeam: onBeam,
     updateBeams: updateBeams, steerEnemyShot: steer, armLoot: armLoot, hitOf: hitOf, turn: turn, wrapA: wrap });
 })();

@@ -256,7 +256,10 @@
     const base = { color: w.color, c2: w.c2, c3: w.c3, tg: w.tg, rb: false, ph: 0.6, form: w.form };
     for (let i = 0; i < n; i++) {
       const a = A + (n > 1 ? (i / (n - 1) - 0.5) * Math.max(0.6, Math.min(1.1, w.arc * 2)) : 0), ux = Math.cos(a), uy = Math.sin(a);
-      if (w.rail) {   // Spur und an ihrem Ende das Geschoss
+      if (w.form === 'front') {   // Druckfront: läuft von unten links nach oben rechts, mehrere hintereinander
+        gfx.drawFront(c, Object.assign({}, base, w.fern ? { x: 32, y: 32, a: A, arc: Math.PI * 2, r: 23 - i * 8, R: 60 } : { x: ox - 2, y: oy + 2, a: A, arc: Math.min(1.5, Math.max(0.55, w.arc)), r: 46 - i * 12, R: 90 }, { z: 0.95, symbol: n > 1 ? 1 : 2, out: 0, tier: 0 }), 0.3, A + (w.wave ? 0.22 : 0), 1);
+        if (w.fern) { c.globalAlpha = 1; c.fillStyle = '#ffffff'; c.beginPath(); c.arc(32, 32, 3.2, 0, TAU); c.fill(); }
+      } else if (w.rail) {   // Spur und an ihrem Ende das Geschoss
         railLine(c, Object.assign({}, base, { x: ox, y: oy, a: a, len: 44, half: 5 + w.width, bright: 1.5 }), 0.2, 11);
         const x = ox + ux * 47, y = oy + uy * 47; c.globalAlpha = 1; c.fillStyle = '#ffffff';
         c.beginPath(); c.moveTo(x + ux * 6, y + uy * 6); c.lineTo(x - ux * 4 - uy * 2.6, y - uy * 4 + ux * 2.6); c.lineTo(x - ux * 4 + uy * 2.6, y - uy * 4 - ux * 2.6); c.fill(); c.lineCap = 'round';
@@ -275,6 +278,7 @@
         shot(far);
       }
     }
+    if (w.ring) gfx.drawFront(c, Object.assign({}, base, { x: 45, y: 19, a: 0, arc: Math.PI * 2, r: 16, R: 26, ring: true, color: SP.MODULES.stoss.color, z: 0.9, symbol: 0, out: 0 }), 0.3, 0, 0.9);   // Ringwelle um den Einschlag
     c.restore(); c.globalAlpha = 1;
   };
 

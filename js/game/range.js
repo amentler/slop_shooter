@@ -24,11 +24,16 @@
     ziel: [['schuetze', 0, 0.26]],
     schwarm: [['drone', 0, 0.45], ['drone', -34, 0.38], ['drone', 34, 0.38], ['drone', -68, 0.31], ['drone', 68, 0.31], ['drone', 0, 0.31], ['drone', -34, 0.24], ['drone', 34, 0.24]],
     panzer: [['panzer', 0, 0.27]],
-    probe: [['drone', 0, 0.3], ['drone', -40, 0.2], ['drone', 40, 0.2]]   // für den kurzen Probeschuss
+    probe: [['drone', 0, 0.3], ['drone', -40, 0.2], ['drone', 40, 0.2]],   // für den kurzen Probeschuss
+    nah: [['drone', 0, 0.34], ['drone', -44, 0.4], ['drone', 44, 0.4], ['drone', -24, 0.18], ['drone', 24, 0.18]]   // derselbe mit einer Stoßwelle: ein Schwarm
   };
   R.TARGETS = ['ziel', 'schwarm', 'panzer'];
+  /* Stoßwellen reichen nicht weit: Trägt das Schiff nur solche, stehen die Ziele so nah, dass die Front über sie hinwegrollt. */
   function setTargets() {
-    TARGETS[O.target].forEach(function (q, i) {
+    const l = S.weapons, nah = l.length && l.every(function (w) { return w.form === 'front' && !w.fern; });
+    const list = nah && O.target === 'probe' ? TARGETS.nah : TARGETS[O.target], tief = Math.min.apply(null, list.map(function (q) { return q[2]; }));
+    const ab = nah ? Math.max(0, O.H - O.bot - l[0].reach * 0.72 - tief * O.H) : 0;
+    list.map(function (q) { return [q[0], q[1], q[2] + ab / O.H]; }).forEach(function (q, i) {
       const e = sys.spawnEnemy(q[0], W / 2 + q[1], O.still ? q[2] * O.H : -20 - 12 * i);
       e.def = Object.assign(Object.create(e.def), { ai: '', speed: 0, fire: null, split: null });
       e.homeX = W / 2 + q[1]; e.homeY = q[2] * O.H; e.fireT = 1e9;
@@ -93,7 +98,7 @@
   R.setWeapon = function (k) {
     if (!S) return;
     O.weapon = k || null;
-    inside(function () { S.weapons = arms(S.st, S.shipId); S.pb = []; S.beams = []; S.rails = []; S.blasts = []; S.p.heat = 0; S.p.overheat = false; S.enemies = []; setTargets(); });
+    inside(function () { S.weapons = arms(S.st, S.shipId); S.pb = []; S.beams = []; S.fronts = []; S.rails = []; S.blasts = []; S.p.heat = 0; S.p.overheat = false; S.enemies = []; setTargets(); });
   };
   /* Knopf einer Waffe: Superwaffe auslösen, andere an- und ausschalten – wie im Flug */
   R.press = function (i) {
@@ -193,6 +198,7 @@
     const bq = Math.min(1, SP.GLANZ.gesamt / S.beams.length), mq = FX.muzzleShare(S.weapons, t);
     for (const b of S.beams) { b.mq = bq; gfx.drawBeam(c, b, t); }
     for (const w of S.weapons) if (w.mz > t) FX.drawMuzzle(c, w, p.x + w.mx * KS, p.y + w.my * KS, t, mq);
+    gfx.drawFronts(c, S, t);
     for (const b of S.pb) gfx.drawShot(c, b, t);
     gfx.drawElements(c, S, t);   // Eis und Elektro an den Zielen
     FX.draw(c, 0, p.x, p.y);

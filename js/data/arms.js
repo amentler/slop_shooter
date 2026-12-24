@@ -7,16 +7,17 @@
 
   SP.ARMS = {
     /* Schaden je Treffer am Spieler nach Art (vor dem Schadensfaktor der Mission) und Zuwachs je Waffenstufe über 1 */
-    dmg: { bullet: 9, orb: 11, flame: 6, beam: 18, charge: 24 }, perLvl: 0.04,
+    dmg: { bullet: 9, orb: 11, flame: 6, beam: 18, charge: 24, front: 17 }, perLvl: 0.04,
     /* Ankündigung in Sekunden: Mündung lädt in Waffenfarbe auf; Gewehr und Strahl zeigen zusätzlich ihre Linie. Nach dem
        Anteil lock dreht die Waffe nicht mehr nach. */
-    tele: { bullet: 0.5, orb: 0.55, flame: 0.65, beam: 1.0, charge: 1.3, aim: 0.85 }, lock: 0.62,
-    every: { bullet: 2.6, orb: 2.9, flame: 3.4, beam: 4.4, charge: 5, aim: 3.2 },   // Sekunden zwischen zwei Salven
-    speed: { bullet: 175, orb: 130, flame: 190, charge: 200, aim: 290 },            // Geschosstempo (dazu 10 % je Mission)
+    tele: { bullet: 0.5, orb: 0.55, flame: 0.65, beam: 1.0, charge: 1.3, aim: 0.85, front: 1.05 }, lock: 0.62,
+    every: { bullet: 2.6, orb: 2.9, flame: 3.4, beam: 4.4, charge: 5, aim: 3.2, front: 4.4 },   // Sekunden zwischen zwei Salven
+    speed: { bullet: 175, orb: 130, flame: 190, charge: 200, aim: 290, front: 230 },            // Geschosstempo (dazu 10 % je Mission)
     /* Wirkung beim Treffer, nach Waffe oder Zutat: push = Stärke des Stoßes (1 = kräftig), stun = Sekunden betäubt,
        root = Sekunden festgehalten. Nur Angriffe mit langer Ankündigung; leichte Geschosse haben keine. Dieselben Angaben
        tragen einzelne Gegner (def.hit: Rammen) und Bossangriffe. Was sie bewirken, steht in js/game/impact.js. */
-    hit: { ion: { stun: 0.35 }, lader: { push: 1 } },
+    hit: { ion: { stun: 0.35 }, lader: { push: 1 }, stoss: { push: 0.7 } },
+    front: { reach: 190, arc: 1.5 },   // Stoßwelle eines Gegners: Reichweite und Öffnung; beides zeigt die Ankündigung genau
     most: 5,                       // höchstens so viele Geschosse je Salve (der Spieler hat mehr)
     railFire: 0.05,                // Railgun: ein einziger Augenblick; die Spur danach ist harmlos
     beamFire: 0.55, beamMax: 11,   // Strahldauer in Sekunden, größte halbe Breite
@@ -35,16 +36,16 @@
     carry: [
       { drone: [0.05, 'kanone:1'], jaeger: [0.2, 'kanone:1', 'welle:1'], schuetze: [0.5, 'gewehr:1', 'blase:1'], panzer: [1, 'schrot:1', 'blase:1'] },
       { jaeger: [0.14, 'welle:1', 'kanone:1'], schuetze: [0.35, 'laser:1', 'gewehr:1'], panzer: [1, 'flammenwerfer:1', 'blase:1', 'schrot:2'], querlaeufer: [0.3, 'drohne:1'] },
-      { jaeger: [0.12, 'streu:2', 'welle:2'], schuetze: [0.3, 'laser:2', 'gewehr:2'], panzer: [0.9, 'flak:2', 'flammenwerfer:2', 'ion:2'], spalter: [0.4, 'welle:2'], querlaeufer: [0.3, 'blase:2'] },
+      { jaeger: [0.12, 'streu:2', 'welle:2'], schuetze: [0.3, 'laser:2', 'gewehr:2'], panzer: [0.9, 'flak:2', 'flammenwerfer:2', 'ion:2', 'stoss:2'], spalter: [0.4, 'welle:2'], querlaeufer: [0.3, 'blase:2'] },
       { jaeger: [0.14, 'kanone:3', 'streu:3'], schuetze: [0.5, 'laser:3', 'gewehr:3'], panzer: [1, 'schrot:3', 'explosiv:3'], minenleger: [0.7, 'blase:3'], bollwerk: [0.8, 'puls:3'], querlaeufer: [0.25, 'drohne:3'], spalter: [0.3, 'welle:3'], geschuetz: [0.5, 'laser:3'] },
-      { jaeger: [0.2, 'kanone_welle:4'], schuetze: [0.6, 'photon:4', 'laser:4'], bollwerk: [0.8, 'feuersturm:4', 'puls:4'], brutschiff: [1, 'schrot:4'], querlaeufer: [0.25, 'brand:4'], spalter: [0.3, 'blase:4'], geschuetz: [0.4, 'laser:4'], drone: [0.04, 'kanone:4'] },
+      { jaeger: [0.2, 'kanone_welle:4'], schuetze: [0.6, 'photon:4', 'laser:4'], bollwerk: [0.8, 'feuersturm:4', 'puls:4', 'stoss:4'], brutschiff: [1, 'schrot:4'], querlaeufer: [0.25, 'brand:4'], spalter: [0.3, 'blase:4'], geschuetz: [0.4, 'laser:4'], drone: [0.04, 'kanone:4'] },
       { jaeger: [0.25, 'splitter:5'], schuetze: [0.5, 'rail:5', 'photon:5'], panzer: [1, 'breit:5', 'explosiv:5'], bollwerk: [0.8, 'gauss:5', 'lanze:5'], brutschiff: [1, 'ion:5'], minenleger: [0.8, 'schrot:5'], querlaeufer: [0.25, 'drohne:5'], spalter: [0.3, 'repet:5'], geschuetz: [0.4, 'laser:5'], drone: [0.04, 'streu:5'] }
     ],
     /* Waffen der Bosse. Die erste ist die Hauptwaffe (Farbe von Turm, Maul, Zangen). Sie dürfen über den Stufen der Mission
        liegen – fallen dann aber in erlaubter Stufe. */
     boss: {
       goliath: ['flak:2', 'lader:2'], hydra: ['lanze:2', 'blase_welle:2', 'blase_drohne:2'], leviathan: ['breit:3', 'repet:3'],
-      arachne: ['gewehr_lader:4', 'hitze:4'], matriarchin: ['feuersturm:5', 'drohne_lader:5'], erebos: ['sonnenlanze:6', 'streu_lader:6']
+      arachne: ['gewehr_lader:4', 'hitze:4'], matriarchin: ['feuersturm:5', 'drohne_lader:5'], erebos: ['sonnenlanze:6', 'streu_lader:6', 'lader_stoss:6']
     }
   };
 })();
