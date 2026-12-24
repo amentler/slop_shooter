@@ -257,7 +257,7 @@
   }
   function updateEnemies(real) {
     const S = G.S, p = S.p, bossAI = G.BOSS_AI, schnell = SP.ENEMY_SPEED * (S.endlos ? S.endlos.tempo : 1) - 1;   // Endlosmodus: Tempo der Gegner nach der Gefahr
-    trackShip(real);
+    trackShip(real); sys.updateSchilde(real);
     /* Gegner */
     for (const e of S.enemies) {
       if (e.dead) continue;

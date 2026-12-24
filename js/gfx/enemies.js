@@ -50,6 +50,7 @@
       if (e.burnT > 0) FX.heat(c, e, t);
       gfx.drawEnemy(c, e, t);
     }
+    gfx.drawSchilde(c, S);
     c.lineCap = 'butt'; c.lineJoin = 'round';
   };
   gfx.drawEnemy = function (c, e, t) {

@@ -24,18 +24,19 @@
     ziel: [['schuetze', 0, 0.26]],
     schwarm: [['drone', 0, 0.45], ['drone', -34, 0.38], ['drone', 34, 0.38], ['drone', -68, 0.31], ['drone', 68, 0.31], ['drone', 0, 0.31], ['drone', -34, 0.24], ['drone', 34, 0.24]],
     panzer: [['panzer', 0, 0.27]],
+    schild: [['panzer', 0, 0.27, { teil: 0.8, nach: 2, rate: 0.5, pause: 3 }]],
     probe: [['drone', 0, 0.3], ['drone', -40, 0.2], ['drone', 40, 0.2]],   // für den kurzen Probeschuss
     nah: [['drone', 0, 0.34], ['drone', -44, 0.4], ['drone', 44, 0.4], ['drone', -24, 0.18], ['drone', 24, 0.18]]   // derselbe mit einer Stoßwelle: ein Schwarm
   };
-  R.TARGETS = ['ziel', 'schwarm', 'panzer'];
+  R.TARGETS = ['ziel', 'schwarm', 'panzer', 'schild'];
   /* Stoßwellen reichen nicht weit: Trägt das Schiff nur solche, stehen die Ziele so nah, dass die Front über sie hinwegrollt. */
   function setTargets() {
     const l = S.weapons, nah = l.length && l.every(function (w) { return w.form === 'front' && !w.fern; });
     const list = nah && O.target === 'probe' ? TARGETS.nah : TARGETS[O.target], tief = Math.min.apply(null, list.map(function (q) { return q[2]; }));
     const ab = nah ? Math.max(0, O.H - O.bot - l[0].reach * 0.72 - tief * O.H) : 0;
-    list.map(function (q) { return [q[0], q[1], q[2] + ab / O.H]; }).forEach(function (q, i) {
+    list.map(function (q) { return [q[0], q[1], q[2] + ab / O.H, q[3]]; }).forEach(function (q, i) {
       const e = sys.spawnEnemy(q[0], W / 2 + q[1], O.still ? q[2] * O.H : -20 - 12 * i);
-      e.def = Object.assign(Object.create(e.def), { ai: '', speed: 0, fire: null, split: null });
+      e.def = Object.assign(Object.create(e.def), { ai: '', speed: 0, fire: null, split: null, schild: q[3] });
       e.homeX = W / 2 + q[1]; e.homeY = q[2] * O.H; e.fireT = 1e9;
     });
     O.wait = 0.8;
