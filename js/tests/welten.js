@@ -1,0 +1,33 @@
+/* Selbsttest der Hintergrundwelten (?selftest=1, aufgerufen aus main.js): Zuordnung, eigene Paletten, Lesbarkeit der
+   Gegnergeschosse an der hellsten Stelle, kein Griff in den Zufall des Spiels, Grenzen des Bildspeichers. t = { ok, near, tap }. */
+(function () {
+  'use strict';
+  const SP = window.SP;
+  (SP.selftests = SP.selftests || []).push(function (t) {
+    const ok = t.ok, welt = SP.gfx.welt, G = SP.game, ids = Object.keys(SP.WELTEN), rng = SP.rng, mr = Math.random;
+    const pal = ids.map(function (k) { return SP.WELTEN[k].farben.join(); }), einzeln = [].concat.apply([], ids.map(function (k) { return SP.WELTEN[k].farben; }));
+    ok('H Welten: je Welt eigene Palette und eigene Szene, keine Farbe doppelt', ids.every(function (k) { return welt.maler[k] && welt.maler[k].szene && SP.WELTEN[k].farben.length === 4; }) &&
+      new Set(pal).size === ids.length && new Set(einzeln).size === einzeln.length && new Set(ids.map(function (k) { return welt.maler[k].szene; })).size === ids.length);
+    ok('H Welten: Missionen 1 bis 3 haben ihre Welt', SP.LEVELS.slice(0, 3).every(function (l) { return !!SP.WELTEN[l.id]; }));
+    /* Farben der Gegnergeschosse samt Bossen und dem feindlichen Rand (enemy-shots.js) */
+    const f = { '#ff2e5e': 1, '#ff3d6e': 1 };
+    for (const k in SP.ENEMIES) { const e = SP.ENEMIES[k]; if (e.fire || e.gun || e.blast || e.arc) f[e.color] = 1; }
+    for (const k in SP.BOSSES) f[SP.BOSSES[k].color] = 1;
+    const dunkel = Math.min.apply(null, Object.keys(f).map(welt.leuchtdichte)), schlecht = [];
+    let griff = 0, speicher = 0;
+    SP.LEVELS.forEach(function (l, i) {
+      if (!SP.WELTEN[l.id]) return;
+      SP.ui.actions.start(i); const S = G.S, T = S.t; welt.fertig(l.id);
+      SP.rng = Math.random = function () { griff++; return 0.5; };
+      [[2, null], [40, null], [60, { phase: 1, x: 200, y: 160 }]].forEach(function (z) {
+        S.t = z[0]; S.boss = z[1]; welt.bild(S); for (let n = 0; n < (z[1] ? 40 : 3); n++) { S.t += 0.1; welt.sofort = n > 38; if (n > 36) welt.bild(S); else welt.lauf(S); } welt.sofort = false;
+        const m = welt.messen(S), k = (dunkel + 0.05) / (m.max + 0.05); if (!(k >= 4.5) || !(m.max > 0.004)) schlecht.push(l.id + ' ' + k.toFixed(2));
+      });
+      SP.rng = rng; Math.random = mr; speicher = Math.max(speicher, welt.speicher()); S.t = T; S.boss = null; G.stop();
+    });
+    ok('H Welten: Gegnergeschosse überall mindestens 4,5 : 1 ' + schlecht.join(', '), !schlecht.length);
+    ok('H Welten: Darstellung benutzt nie den Zufall des Spiels', griff === 0);
+    ok('H Welten: höchstens 25 MB Bildspeicher', speicher < 25e6);
+    SP.ui.show('menu');
+  });
+})();
