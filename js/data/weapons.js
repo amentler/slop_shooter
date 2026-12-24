@@ -275,7 +275,8 @@
   SP.AIMING_DMG = 0.7;    // Schadensfaktor von Strahlen und Flammen, die sich selbst ausrichten
   SP.TRAITS = {
     base: {
-      welle:  { pre: 'Wellen-', dmg: 1.15, tip: 'fliegt in Schlangenlinien', tipBeam: 'der Strahl schwenkt hin und her', tipRail: 'die Schussbahn schwenkt hin und her' },
+      welle:  { pre: 'Wellen-', dmg: 1.15, such: 2,   // such = so viel weiter schlagen zielsuchende Geschosse aus
+         tip: 'fliegt in Schlangenlinien', tipBeam: 'der Strahl schwenkt hin und her', tipRail: 'die Schussbahn schwenkt hin und her' },
       drohne: { pre: 'Such-', dmg: SP.HOMING_DMG, dmgAim: SP.AIMING_DMG, explode: 0.75, speed: 0.75, tip: 'sucht sich das Ziel selbst', tipAim: 'richtet sich selbst auf das nächste Ziel',
         zwei: { arc: 0.16, dmg: 0.55, heat: 0.5, width: 0.7 }, tipZwei: 'teilt sich in zwei und richtet sich selbst auf das nächste Ziel' },
       /* aufladend (Kanone): macht aus jeder Basiswaffe und jeder Zweier-Fusion deren Superwaffe – gleiche Art, aber als
@@ -310,6 +311,7 @@
     },
     /* Fusionen aus vier Basiswaffen (ohne Superwaffen, die wachsen schon mit ihrem Kern): such = Schadensfaktor der
        zielsuchenden, plus = so viel stärker als ihre stärkste Zutat ist jede andere mindestens */
+    tint: 0.4,   // so weit verschiebt jede hinzugekommene Zutat die Farbe einer erzeugten Fusion zu ihrer eigenen
     vierer: { such: 1.4, plus: 1.1 },
     /* Formgeber auf einer fertigen Fusion (Vierer ohne Welle, Zielsuche und Aufladen, dazu Fusionen mit Energiestrahl, Eis und Elektro; js/model/catalog.js): Faktoren auf ihr
        Profil, plus = Zuschläge */
@@ -325,8 +327,29 @@
       blitz: { pre: 'Blitz-', tip: 'springt von Gegner zu Gegner', dmg: 0.95, chain: 1, chainBeam: 2 }
     },
     /* Eigennamen erzeugter Fusionen; ohne Eintrag heißt eine Superwaffe „Super-" + Name der Waffe, aus der sie entsteht. */
+    /* Eigennamen erzeugter Fusionen; ohne Eintrag heißt eine Waffe nach ihrem Kern mit Vorsilben. Wer auf einer benannten Waffe
+       aufbaut, erbt deren Namen (Blizzard -> Super-Blizzard). */
     names: { streu_lader: 'Nova-Salve', kanone_lader: 'Geschosshagel', gewehr_lader: 'Präzisionsschuss', laser_lader: 'Laserkanone', blase_lader: 'Plasmakanone',
-      flamme_lader: 'Feuerstoß', welle_lader: 'Wellenfront', drohne_lader: 'Drohnenschwarm', blase_flamme_lader: 'Sprengkopf' },
+      flamme_lader: 'Feuerstoß', welle_lader: 'Wellenfront', drohne_lader: 'Drohnenschwarm', blase_flamme_lader: 'Sprengkopf',
+      kanone_gewehr_eis: 'Eisnagler', kanone_gewehr_blitz: 'Blitznagler', kanone_streu_eis: 'Hagelsturm', kanone_streu_blitz: 'Funkenregen', kanone_blase_eis: 'Schneetreiben',
+      kanone_blase_blitz: 'Kugelblitz', kanone_flamme_welle: 'Feuerschlangen', kanone_flamme_lader: 'Meteorschauer', kanone_flamme_blitz: 'Zündfunken', kanone_welle_drohne: 'Natternschwarm',
+      kanone_drohne_lader: 'Hornissennest', kanone_drohne_eis: 'Eishornissen', kanone_drohne_blitz: 'Blitzhornissen', kanone_eis_blitz: 'Graupelschauer',
+      gewehr_streu_eis: 'Eissplitter', gewehr_streu_blitz: 'Blitzgabel', gewehr_laser_welle: 'Wanderschiene', gewehr_laser_drohne: 'Falkenauge', gewehr_laser_lader: 'Donnerkeil',
+      gewehr_laser_eis: 'Gletscherspalter', gewehr_laser_blitz: 'Blitzschiene', gewehr_welle_drohne: 'Kobra', gewehr_welle_lader: 'Sensenwurf', gewehr_drohne_lader: 'Habichtstoß',
+      gewehr_drohne_eis: 'Eisfalke', gewehr_drohne_blitz: 'Blitzfalke', gewehr_lader_eis: 'Eiszapfen', gewehr_lader_blitz: 'Blitzschlag', gewehr_eis_blitz: 'Frostblitz',
+      streu_laser_drohne: 'Suchscheinwerfer', streu_laser_lader: 'Sonnenaufgang', streu_laser_eis: 'Nordlicht', streu_laser_blitz: 'Blitzgitter', streu_blase_eis: 'Schneesturm',
+      streu_blase_blitz: 'Gewitterwolke', streu_flamme_lader: 'Feuerwalze', streu_flamme_blitz: 'Feuergewitter', streu_welle_drohne: 'Schlangennest', streu_eis_blitz: 'Blizzard',
+      laser_blase_lader: 'Sternengeburt', laser_blase_eis: 'Eisstern', laser_blase_blitz: 'Quantenfunke', laser_flamme_lader: 'Sonneneruption', laser_flamme_blitz: 'Plasmabogen', laser_eis_blitz: 'Polarlicht',
+      blase_welle_drohne: 'Quallenschwarm', blase_lader_eis: 'Eiskomet', blase_lader_blitz: 'Gewitterkugel', blase_eis_blitz: 'Sturmkugel', flamme_welle_drohne: 'Drachenzunge', flamme_lader_blitz: 'Höllengewitter',
+      welle_lader_eis: 'Eisbrandung', welle_lader_blitz: 'Blitzbrandung', welle_eis_blitz: 'Froststrom', drohne_lader_eis: 'Eiswespen', drohne_lader_blitz: 'Blitzwespen', drohne_eis_blitz: 'Eiselfen', lader_eis_blitz: 'Winterdonner',
+      kanone_flamme_welle_drohne: 'Feuernattern', kanone_gewehr_streu_lader: 'Stahlgewitter', kanone_streu_welle_drohne: 'Natterngrube', kanone_streu_flamme_lader: 'Feuerregen', kanone_welle_drohne_lader: 'Vipernsalve',
+      kanone_laser_blase_flamme: 'Sternenregen', kanone_blase_flamme_lader: 'Vulkanausbruch', kanone_streu_eis_blitz: 'Hagelgewitter',
+      gewehr_streu_laser_drohne: 'Argusaugen', gewehr_streu_laser_lader: 'Himmelsspalter', gewehr_laser_blase_flamme: 'Sternenbrecher', gewehr_laser_welle_drohne: 'Königskobra', gewehr_laser_lader_eis: 'Eisbrecher',
+      gewehr_laser_lader_blitz: 'Donnergott', gewehr_laser_eis_blitz: 'Polarschiene', gewehr_welle_drohne_lader: 'Basilisk', gewehr_lader_eis_blitz: 'Götterfunken',
+      streu_laser_blase_flamme: 'Sternenstaub', streu_laser_eis_blitz: 'Aurora', streu_blase_flamme_drohne: 'Phönixschwarm', streu_blase_flamme_lader: 'Weltenbrand', streu_blase_flamme_blitz: 'Donnerbomben',
+      streu_blase_lader_eis: 'Lawine', streu_flamme_welle_drohne: 'Drachenbrut', streu_welle_drohne_lader: 'Medusa', streu_lader_eis_blitz: 'Eiszeit',
+      laser_blase_flamme_welle: 'Sonnenwind', laser_blase_flamme_drohne: 'Wandelstern', laser_blase_flamme_lader: 'Urknall', laser_welle_drohne_lader: 'Lichtschlangen', laser_lader_eis_blitz: 'Polarsturm',
+      blase_flamme_lader_blitz: 'Gewitterbombe', blase_welle_drohne_lader: 'Quallenflut', blase_lader_eis_blitz: 'Gletscherbombe', flamme_welle_drohne_lader: 'Drachenzorn', welle_drohne_lader_strahl: 'Strahlentanz' },
     solo: { welle_drohne: 'Wellendrohne' }
   };
 })();

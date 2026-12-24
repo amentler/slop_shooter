@@ -30,6 +30,10 @@ Bis der Bauplan (Abschnitt 1) kommt, gilt `js/model/catalog.js`:
 - Höchstens vier Basiswaffen. Kennung = die Basiswaffen in der Folge von `SP.BASE_ORDER`; Hand-Fusionen haben Eigennamen. Jeder Weg zu
   denselben Zutaten ergibt dieselbe Waffe, Zerlegen nennt den billigsten Weg.
 - Rohstoffe, Träger und Formgeber: `CRAFTING.md`, Abschnitt 0.
+- Namen: Auffällige erzeugte Dreier und Vierer haben Eigennamen (`SP.TRAITS.names`); was mit einem Rohstoff, Formgeber oder Aufladen darauf aufbaut, erbt sie.
+  Alle übrigen heißen nach ihrem Kern mit Vorsilben.
+- Aussehen: Jede hinzugekommene Zutat verschiebt die Farbe zu ihrer eigenen (`SP.TRAITS.tint`) und bringt ein festes Merkmal mit, siehe `VFX.md`.
+- Suche + Welle: Die Zielsuche lenkt die Mittellinie, die Welle liegt mit doppeltem Ausschlag darüber (`SP.TRAITS.base.welle.such`) und läuft vor dem Ziel zusammen.
 - Was sich verbindet (gebaut): `SP.fusionOf` legt die Zutaten beider Waffen zusammen; gibt es dazu eine Waffe, geht die Paarung – in jeder Reihenfolge. Gemeinsames
   zählt einmal (Railgun + Splitterlauf = Prismen-Railgun). Licht wirkt überall als Laser, Feuer überall als Flammenwerfer, der Energiestrahl geht in beiden auf.
   Rohstoffe nehmen auch Formgeber und alles Gebaute an (`SP.TRAITS.stoff`: Frost-, Blitz-). Es bleiben vier Gründe für ein Nein: beide Waffen enthalten schon alles

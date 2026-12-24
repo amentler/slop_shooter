@@ -204,7 +204,7 @@ Die Gegnergeschwindigkeit wird nur für die Optik bestimmt: letzte Position in `
 - Durchschlagene Gegner: am Eintrittspunkt 12 Funken/s.
 - Getroffener Gegner: statt Dauerweiß (siehe 2.4, erster Schritt) glüht seine Kante in der Strahlfarbe (Form additiv nachziehen, Breite 2,5, Alpha 0,5).
 - Mündung: `GLOW` Radius 7–10, dazu 6 Lichtpunkte/s, die aus 20 px Entfernung in die Mündung laufen.
-- Menge: je Strahl höchstens 50 Partikel/s; Breitbandstrahl mit 3 Strahlen rund 40 lebende Partikel. Railguns haben keinen Strahl, sondern eine Spur (`gfx.drawRails`: zwei Linienzüge je Spur, unter allen Schiffen, höchstens 14).
+- Menge: je Strahl höchstens 50 Partikel/s; Breitbandstrahl mit 3 Strahlen rund 40 lebende Partikel. Zutaten sieht man regelhaft: Eis zieht Kristalle nach (Strahl, Spur: Kristalle am Rand), Elektro eine Zackenlinie, Welle ein Band entlang der geflogenen Bahn, Suche kreisende Punkte, Gewehr helle Stiche; dazu mischt `tint` in `catalog.js` die Farbe der Zutat ein. Railguns haben keinen Strahl, sondern eine Spur (`gfx.drawRails`: zwei Linienzüge je Spur, unter allen Schiffen, höchstens 14).
 
 **Raketen** (`b.rocket`):
 - Im Flug: alle 0,025 s eine Abgasperle (`GLOW` in `b.c3`, r 2,5→6, 0,45 s, Start-Alpha 0,5), alle 0,06 s ein `SMOKE` (r 3→9, 0,8 s; nicht bei Qualität 0). Am Heck ein Leuchtsprite, Radius 2,5 × Geschossradius.
