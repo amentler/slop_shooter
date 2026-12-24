@@ -41,26 +41,27 @@
   /* ---------- Fassungen als Knöpfe ---------- */
   /* Stufe als Ring aus Segmenten um die Fassung: jede Stufe schließt ein weiteres */
   function ring(l) { let d = ''; for (let i = 0; i < l; i++) d += '7 3 '; return l > 1 ? '<svg class="stufe" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" pathLength="100" stroke-dasharray="' + d + '0 100"/></svg>' : ''; }
-  function socket(k, slot, m, mount, st, wl, sel) {
+  function socket(k, slot, m, mount, st, wk, sel) {   // wk = Waffenkühler des Platzes (Geräteschlüssel oder null)
+    const wp = wk && SP.parseGear(wk), wl = wp ? wp.lvl : 0;
     const co = slot === SP.CO_SLOT, w = k && SP.buildWeapon(k, st), p = k && SP.parseKey(k), main = !!(mount && mount.haupt);
     const bonus = mount ? SP.mountDmg(mount) : 1, mf = mount ? SP.mountDmg(mount, w) : 1;   // Bonus des Platzes; mf = was davon für diese Waffe gilt
-    const heat = w ? w.heat * (1 - SP.wcoolCut(wl)) : 0, dps = w ? w.dps * (co ? st.coDmg || 1 : mf) : 0;
+    const heat = w ? w.heat * (1 - (wp ? SP.vKuehl(wl, wp.v) : 0)) : 0, dps = w ? w.dps * (co ? SP.coFaktor(st, k) : mf) : 0;
     const say = (co ? 'Kanzel, Waffe des Co-Piloten, zielt rundum' : 'Fassung ' + (m + 1) + ', ' + D.mountText(mount).join(', ')) + ': ' +
-      (w ? w.name + ', DPS ' + num(dps) : 'leer') + (wl ? ', Waffenkühler Stufe ' + wl : '');
+      (w ? w.name + ', DPS ' + num(dps) : 'leer') + (wl ? ', Waffenkühler Stufe ' + wl + SP.vName(wp.v) : '');
     const tags = mount ? (mount.leicht ? '<i class="tag l">leicht</i>' : '') + (bonus !== 1 ? '<i class="tag b' + (mount.leicht ? ' two' : '') + '">' + D.mul(bonus) + '</i>' : '') : '';
     return '<button class="slot sock' + (co ? ' co' : '') + (main ? ' main' : '') + (mount && mount.leicht ? ' leicht' : '') + (mount ? ' a-' + mount.art : '') + (k ? ' full' : '') + (sel ? ' sel' : '') + '" style="--tint:' + esc(w ? w.color : '#4dd8ff') + '"' +
       ' data-m="' + (co ? 'co' : m) + '" data-drop="s|' + slot + '" data-act="selS" data-arg="' + slot + '"' + (k ? ' data-drag="s|' + slot + '"' : '') + ' aria-label="' + esc(say) + '">' +
       '<i class="nr">' + (co ? 'Co' : m + 1) + '</i>' +
-      (w ? '<canvas class="wicon" data-k="' + esc(k) + '" width="96" height="96"></canvas><i class="slv' + (p.lvl > 1 ? '' : ' eins') + '">' + p.lvl + '</i>' + ring(p.lvl) + '<span class="t-up">' + D.upBadge(p) + '</span>' +
+      (w ? '<canvas class="wicon" data-k="' + esc(k) + '" width="96" height="96"></canvas><i class="slv' + (p.lvl > 1 || p.v ? '' : ' eins') + '">' + H.stufe(p) + '</i>' + ring(p.lvl) + '<span class="t-up">' + D.upBadge(p) + '</span>' +
           '<span class="sr">' + w.name + ' · DPS ' + num(dps) + ' · Hitze ' + num(heat, 1) + '</span>'
         : '<b class="plus">+</b><span class="sr">leer</span>') +
-      (wl ? '<i class="wcb" title="Waffenkühler Stufe ' + wl + '">' + wl + '</i>' : '') + tags + '</button>';
+      (wl ? '<i class="wcb" title="Waffenkühler Stufe ' + wl + SP.vName(wp.v) + '">' + H.stufe(wp) + '</i>' : '') + tags + '</button>';
   }
   /* HTML der Bucht. o.selSlot = gewählter Eintrag (−1 = keiner), o.arm = im Lager ist eine Waffe mit freiem Exemplar
      gewählt: leere Fassungen bieten sich an, o.extra = weiteres HTML in der Bucht (Schiffsleiste der Werkstatt),
      o.layer = 'geraete' zeigt statt der Waffenplätze die Fassungen für Geräte (gear.js). Orte und Größen setzt D.layout nach dem Einsetzen. */
   D.html = function (o) {
-    const s = SP.save, id = s.ship, ship = SP.SHIPS[id], st = SP.shipStats(id), order = SP.mountOrder(id), wcool = SP.wcoolOf(id), gear = o.layer === 'geraete', slots = SP.activeSlots(), CO = SP.CO_SLOT;
+    const s = SP.save, id = s.ship, ship = SP.SHIPS[id], st = SP.shipStats(id), order = SP.mountOrder(id), wcool = s.ships[id].fit.wcool, gear = o.layer === 'geraete', slots = SP.activeSlots(), CO = SP.CO_SLOT;
     let h = '<div class="dock-bay' + (o.arm ? ' arm' : '') + (gear ? ' geraete' : '') + '" data-ship="' + esc(id) + '"><canvas class="dock-cv"></canvas>';
     if (gear) h += UI.gear.sockets();
     else (ship.mounts || []).forEach(function (mount, m) {

@@ -19,7 +19,7 @@
   const S = { a: null, b: null, lvl: 0, ziel: 0, wege: [], auch: false, neu: null, frisch: [], liste: null, art: '', such: '', zahl: 48, shop: 'waffen', pick: null, mit: '', base: null, offer: null, regal: 'waffen', reihe: [], kauf: [] };
 
   function M(k) { return SP.MODULES[SP.parseKey(k).id]; }
-  function wname(k) { const p = SP.parseKey(k); return SP.MODULES[p.id].name.replace(/\u00ad/g, '') + ' ' + p.lvl; }
+  function wname(k) { const p = SP.parseKey(k); return SP.MODULES[p.id].name.replace(/\u00ad/g, '') + SP.stufenName(p, true); }
   function plain(n) { return n.replace(/\u00ad/g, ''); }
   function icon(k) { return '<canvas class="wicon" data-k="' + esc(k) + '" width="96" height="96"></canvas>'; }
   function tname(n) { return H.tname(n); }
