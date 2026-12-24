@@ -12,7 +12,7 @@
   const R = T.renner;
   /* Eine Bahn in Spalte x: erst markiert, dann jagt der Gegner type darin nach oben. von: wessen Nachwuchs (Boss) */
   sys.spur = function (x, type, von) {
-    const b = put({ kind: 'spur', x: x, t: 0, type: type, von: von || null, warn: von ? sys.ansage(von, R.warn, 'voll') : R.warn });
+    const b = put({ kind: 'spur', x: x, t: 0, type: type, von: von || null, warn: sys.ansage(von || null, R.warn, 'voll') });
     if (von) sys.ansageTon(b.warn, 0.25); else SP.audio.play('bossWarn', { vol: 0.18 });
   };
   function spalte(d, i) {
@@ -50,7 +50,7 @@
   };
 
   /* ====================== Biss ====================== */
-  sys.biss = function (hoch, von) { return put({ kind: 'biss', t: 0, y: V.H * (1 - hoch), warn: T.biss.warn, von: von || null }); };
+  sys.biss = function (hoch, von) { return put({ kind: 'biss', t: 0, y: V.H * (1 - hoch), warn: sys.ansage(von || null, T.biss.warn, 'voll'), von: von || null }); };
   K.biss = {
     start: function (d) { sys.biss(d.hoch); },
     step: function (b, dt) {
@@ -114,9 +114,9 @@
     const rand = sys.freeX(W / 2 + e.seite * (W / 2 - 22), cap(e.y, 40, H - 20), 20); e.x = toward(e.x, rand, 150 * dt);
     if (e.ph === 0) {   // hält auf Höhe des Schiffs mit
       const v = cap((cap(p.y, H * 0.45, H - 60) - e.y) * 2.5, -d.speed * 1.4, d.speed * 0.8); e.vy += cap(v - e.vy, -500 * dt, 500 * dt); e.y += e.vy * dt;
-      e.fireT -= dt; e.ziel = e.y < H - 20 && e.fireT < 0.85 ? 1 - e.fireT / 0.85 : 0;
+      const an = sys.ansage(e, 0.85); e.fireT -= dt; e.ziel = e.y < H - 20 && e.fireT < an ? 1 - e.fireT / an : 0;
       e.rot = toward(e.rot, e.ziel ? (e.seite < 0 ? 1.5 : -1.5) * Math.PI : Math.PI, 7 * dt);
-      if (e.ziel && !e.auf && !S.test) { e.auf = 1; sys.eBeam({ style: 'mark', color: '#ff9ab0', half: 1.3, warn: 0.85, fire: 0, src: e, a: e.seite < 0 ? 0 : Math.PI, at: function (b) { b.x = e.x; b.y = e.y; } }); }
+      if (e.ziel && !e.auf && !S.test) { e.auf = 1; sys.eBeam({ style: 'mark', color: '#ff9ab0', half: 1.3, warn: an, fire: 0, src: e, a: e.seite < 0 ? 0 : Math.PI, at: function (b) { b.x = e.x; b.y = e.y; } }); }
       if (e.fireT <= 0) {
         e.auf = 0; e.fireT = d.gun.every; e.n--; e.ziel = 0;
         if (!e.arm && !p.dead && !S.test && !sys.blind(e)) for (let i = -1; i <= 1; i += 2) sys.eShot(e.x - e.seite * 14, e.y + i * 4, e.seite < 0 ? 0 : Math.PI, d.gun.speed * sys.shotV() * (i < 0 ? 1 : 0.82), { dmg: d.gun.dmg, color: '#ff5a78', look: 'schwer' });
@@ -137,7 +137,7 @@
       let x = e.zx + e.s * d.sprung * 0.8; if (x < 26 || x > W - 26) { e.s = -e.s; x = e.zx + e.s * d.sprung * 0.8; } e.zx = x; e.zy += d.sprung * 0.6; e.schuss = !e.arm;
     }
     e.k = Math.min(1, e.k + dt / (e.n0 ? 0.55 : 1.4)); const k = smooth(e.k); e.x = e.vonx + (e.zx - e.vonx) * k; e.y = e.vony + (e.zy - e.vony) * k; e.rot = (e.n + k) * Math.PI / 4;
-    e.bereit = rest < 0.6 ? 1 - rest / 0.6 : 0;
+    const an = sys.ansage(e, 0.6); e.bereit = rest < an ? 1 - rest / an : 0;
     if (e.schuss && e.k >= 1) { e.schuss = false; if (!S.test && !S.p.dead && !sys.blind(e) && e.y > 20 && e.y < V.H * 0.7) sys.eShot(e.x, e.y, sys.vorhalt(e.x, e.y, d.gun.speed), d.gun.speed * sys.shotV(), { dmg: d.gun.dmg, color: '#ff5a78' }); }
   };
 })();

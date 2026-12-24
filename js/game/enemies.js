@@ -150,7 +150,7 @@
       if (e.n >= b.max) { e.y += d.speed * dt; e.open = 0; return; }
       if (e.y < 100) { e.y += d.speed * dt; e.fireT = 1.6; return; }
       e.x += e.vx * 0.4 * dt; if (e.x < 50) e.vx = Math.abs(e.vx); else if (e.x > W - 50) e.vx = -Math.abs(e.vx);
-      e.fireT -= dt; e.open = e.fireT < 0.7 ? 1 - Math.max(0, e.fireT) / 0.7 : 0;
+      const an = sys.ansage(e, 0.7); e.fireT -= dt; e.open = e.fireT < an ? 1 - Math.max(0, e.fireT) / an : 0;
       if (e.fireT <= 0 && !voll(b.type)) {
         e.fireT = b.every; e.n++;
         if (!S.p.dead) for (let s = -1; s <= 1; s += 2) { spawnBrood(b.type, e.x + s * 22 * e.z, e.y + 6); FX.ring(e.x + s * 22 * e.z, e.y + 6, 14, d.color, 0.25); }
@@ -160,9 +160,9 @@
     lance: function (e, dt, d, p) {
       if (e.mode) { e.vy = Math.min(640, e.vy + 1600 * dt); e.y += e.vy * dt; return; }
       if (e.y < 62) { e.y += d.speed * dt; return; }
-      e.aimT = (e.aimT || 0) + dt;
-      if (e.aimT < 0.6) { if (!p.dead) e.x += Math.max(-120 * dt, Math.min(120 * dt, p.x - e.x)); }
-      else if (e.aimT >= 0.9) { e.mode = 1; e.vy = 120; }
+      e.aimT = (e.aimT || 0) + dt; e.aimV = e.aimV || sys.ansage(e, 0.9);   // aimV: Dauer der Ziellinie, nach zwei Dritteln rastet sie ein
+      if (e.aimT < e.aimV * 2 / 3) { if (!p.dead) e.x += Math.max(-120 * dt, Math.min(120 * dt, p.x - e.x)); }
+      else if (e.aimT >= e.aimV) { e.mode = 1; e.vy = 120; }
     },
     /* Elster: holt sich das nächste kleine Upgrade, flieht damit nach oben; ohne Beute kreist sie und zieht dann ab.
        Sie nimmt nur, was noch im Flug liegt – nie Besitz –, und nichts geht verloren: abgeschossen oder entkommen lässt sie es zurück. */
@@ -196,8 +196,8 @@
       if (e.side > 0) return;
       e.fireT -= dt;
       if (e.fireT <= 0 && e.y > 0 && !G.S.test) {
-        e.fireT = Q.on + Q.off; const m = e.mate;
-        sys.eBeam({ style: 'arc', color: d.color, half: 5, warn: Q.off * 0.7, fire: Q.on, dmg: Q.dmg, hit: d.hit, src: e, at: function (b) { if (m.dead) return false; b.x = e.x; b.y = e.y; b.a = Math.atan2(m.y - e.y, m.x - e.x); b.len = Math.sqrt((m.x - e.x) * (m.x - e.x) + (m.y - e.y) * (m.y - e.y)); } });
+        e.fireT = sys.abstand(e, Q.on + Q.off, Q.off * 0.7, 'voll'); const m = e.mate;
+        sys.eBeam({ style: 'arc', color: d.color, half: 5, warn: sys.ansage(e, Q.off * 0.7, 'voll'), fire: Q.on, dmg: Q.dmg, hit: d.hit, src: e, at: function (b) { if (m.dead) return false; b.x = e.x; b.y = e.y; b.a = Math.atan2(m.y - e.y, m.x - e.x); b.len = Math.sqrt((m.x - e.x) * (m.x - e.x) + (m.y - e.y) * (m.y - e.y)); } });
       }
     },
     /* Hüter: bleibt im Hintergrund und legt Lichtfäden auf die nächsten Gegner (e.ward: sie nehmen weniger Schaden) */
@@ -223,7 +223,7 @@
       if (!h || h.dead) { e.dead = true; e.gone = true; return; }
       e.x = h.x + e.ox; e.y = h.y + e.oy;
       if (p.dead || e.y < -20) return;
-      if (!(h.spiegel && e.fireT < SP.TERRAIN.spiegel.zeigen))   // Spiegelgasse: die gezeigte Bahn steht fest
+      if (!(h.spiegel && e.fireT < sys.ansage(null, SP.TERRAIN.spiegel.zeigen)))   // Spiegelgasse: die gezeigte Bahn steht fest
         e.ang += Math.max(-d.gun.turn * dt, Math.min(d.gun.turn * dt, wrapA(leadFrom(e.x, e.y, d.gun.speed * lvlV()) - e.ang)));
       if (e.mid != null) e.ang = e.mid + Math.max(-1.35, Math.min(1.35, wrapA(e.ang - e.mid)));   // Wandgeschütz: nur in den Gang
       if (S.test || e.arm || e.y < 20 || e.y > V.H * 0.8) return;
