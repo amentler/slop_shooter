@@ -106,7 +106,7 @@
         const e = foe(S, sys, S.p.x, 120, 'panzer'); e.r = e.R = 46; const x = e.x;
         if (eng) S.ter = [{ kind: 'gang', x: 0, y: 5000, st: [[0.3, 0.3], [0.3, 0.3]], step: 9000, speed: 0, color: '#888888', len: 9000 }];
         for (let i = 0; i < 60 * 12; i++) { S.p.heat = 0; S.p.x = S.p.tx = x; e.x = x; e.y = 120; S.weapons.forEach(function (w) { if (w.charge && w.ready) w.trig = true; }); D.update(1 / 60); S.eb.length = 0; }
-        return [lost(e) / 12, S.weapons[0].dps];
+        const w = S.weapons[0]; return [lost(e) / 12, w.dps * (1 + 1 / (12 * w.rate))];   // in 12 s passt ein Schuss mehr als rate × 12: bei langsamen Waffen sind das schon 14 %
       }, l); } finally { SP.rng = rn; }
     };
     const paar = [['blase', 'blase_gummi'], ['kanone', 'kanone_gummi'], ['schrot', 'streu_blase_gummi'], ['photon', 'laser_blase_gummi'], ['laser', 'laser_gummi'], ['gewehr', 'gewehr_gummi'], ['blase_drohne', 'blase_drohne_gummi'], ['elektroschuss', 'blase_blitz_gummi']], mal = [];
