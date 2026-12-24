@@ -42,8 +42,8 @@
       if (i || !S || paused) return;
       const p = S.p;
       p.keyMode = false;
-      p.tx += dx / V.cssScale * 1.25;
-      p.ty += dy / V.cssScale * 1.25;
+      p.tx += dx / V.cssScale * SP.FINGER;
+      p.ty += dy / V.cssScale * SP.FINGER;
       clampTarget(p);
       e.preventDefault();
     });
