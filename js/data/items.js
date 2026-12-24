@@ -51,6 +51,9 @@
     armor: { kurz: 'Panzer', name: 'Panzerfassung' }, cooler: { kurz: 'Kühlung', name: 'Kühlfassung' }, repair: { kurz: 'Reparatur', name: 'Reparaturfassung' },
     tractor: { kurz: 'Traktor', name: 'Traktorfassung' }, copilot: { kurz: 'Kanzel', name: 'Kanzel' }, wcool: { kurz: 'Kühler', name: 'Kühlplatz der Waffe' }
   };
+  /* Bergung (SP.salvage): order = Reihenfolge der Arten (der Co-Pilot-Sitz fehlt: er bleibt ein Kauf), min = so viel vom Lohn
+     der Mission (reward) muss der Flug eingesammelt haben, cap = Höchststufe vor der ersten geschafften Mission (+1 je Mission). */
+  SP.BERGUNG = { order: ['shield', 'armor', 'cooler', 'wcool', 'repair', 'gen', 'boost', 'tractor'], min: 0.12, cap: 1 };
   SP.SHIELD_DELAY_MIN = 0.8;   // kürzer wird die Ladeverzögerung nicht, auch mit zwei Schnellladern
   /* Umwandlung alter Spielstände: welcher Gegenstand steckte im 1. bzw. 2. Platz einer Art (bis dahin eq/eqLvl je Schiff)? */
   SP.ITEM_OF = { boost: ['schub', 'manoever'], shield: ['kapgen', 'schnell'], gen: ['energie', 'energie'], armor: ['panzer', 'panzer'], cooler: ['kuehler', 'kuehler'],

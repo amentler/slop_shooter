@@ -51,11 +51,11 @@
   SP.BOSSES = {
 
     goliath:     { name: 'Goliath',     hp: 900,   r: 60, credits: 2700,  color: '#ff7a3d', hit: { push: 1.5 } },
-    hydra:       { name: 'Hydra',       hp: 1900,  r: 36, credits: 4500,  color: '#3dff8a', hit: { push: 1.2 } },
-    leviathan:   { name: 'Leviathan',   hp: 3400,  r: 44, credits: 7200,  color: '#4d7dff' },
-    arachne:     { name: 'Arachne',     hp: 4800,  r: 40, credits: 12150, color: '#ffe23d' },
-    matriarchin: { name: 'Matriarchin', hp: 5400,  r: 50, credits: 20250, color: '#ff6ad5' },
-    erebos:      { name: 'Erebos',      hp: 9000,  r: 87, credits: 33300, color: '#ff4d4d' }
+    hydra:       { name: 'Hydra',       hp: 2600,  r: 36, credits: 4500,  color: '#3dff8a', hit: { push: 1.2 } },
+    leviathan:   { name: 'Leviathan',   hp: 4000,  r: 44, credits: 7200,  color: '#4d7dff' },
+    arachne:     { name: 'Arachne',     hp: 5800,  r: 40, credits: 12150, color: '#ffe23d' },
+    matriarchin: { name: 'Matriarchin', hp: 9000,  r: 50, credits: 20250, color: '#ff6ad5' },
+    erebos:      { name: 'Erebos',      hp: 14000, r: 87, credits: 33300, color: '#ff4d4d' }
   };
 
   /* ---------- Gelände ----------

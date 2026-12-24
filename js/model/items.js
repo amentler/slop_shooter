@@ -90,6 +90,30 @@
     });
   };
 
+  /* ---------- Bergung ----------
+     Nach jedem ernsthaften Flug bringt das Schiff ein Gerät mit, auch nach einer Niederlage (Regeln: SP.BERGUNG in items.js der
+     Daten): erst füllt es eine leere Fassung, danach hebt es das niedrigste eingebaute Gerät um eine Stufe. Wer nichts kauft,
+     bekommt so Schild, Hülle und Kühlung aus Funden. Meldet { id, lvl, neu } oder null, wenn alles voll ist. */
+  SP.salvage = function (credits, reward) {
+    const B = SP.BERGUNG, s = SP.save, id = s.ship, fit = s.ships[id].fit;
+    if (!(credits >= B.min * reward)) return null;
+    for (const kind of B.order) {
+      const at = SP.fitOpen(kind);
+      if (at < 0) continue;
+      const it = kind === 'wcool' ? 'wkuehler' : SP.ITEM_OF[kind][at];
+      SP.setFit(kind, at, SP.gearAdd(it, 1));
+      return { id: it, lvl: 1, neu: true };
+    }
+    let best = null;
+    const cap = Math.min(SP.EQ_MAX_LVL, B.cap + SP.completedCount());
+    B.order.forEach(function (kind) {
+      fit[kind].forEach(function (k, i) { const p = SP.parseGear(k); if (p && p.lvl < cap && (!best || p.lvl < best.p.lvl)) best = { p: p, k: k, kind: kind, slot: i }; });
+    });
+    if (!best) return null;
+    SP.gearRaise(best.k, best);
+    return { id: best.p.id, lvl: best.p.lvl + 1, neu: false };
+  };
+
   /* ---------- Spielstand ---------- */
   SP.newFit = function (id) { SP.save.ships[id].fit = emptyFit(id); };
   function converted(o) { return !!o && !!o.gear && typeof o.gear === 'object' && !Array.isArray(o.gear); }
