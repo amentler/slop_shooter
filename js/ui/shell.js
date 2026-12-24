@@ -99,6 +99,7 @@
     back: function () { UI.show('menu'); },
     start: function (i) {
       lastIdx = i === 'test' ? 'test' : +i;
+      if (SP.game.S) SP.game.stop();   // erst den laufenden Flug abrechnen: Ein Sieg verschiebt die Etappe, die gleich gelesen wird
       $('overlay').className = ''; $('overlay').innerHTML = '';
       document.body.classList.toggle('testing', lastIdx === 'test');
       $('testpanel').classList.remove('open');

@@ -176,4 +176,46 @@
       t.ok('T ein zweiter unlesbarer Spielstand verdrängt den ersten nicht ' + [c, d].join(), c && d && SP.brokenSave() === null);
     });
   });
+
+  T.push(function neustart(t) {
+    /* „Etappe neu starten“ in den Sekunden nach dem Bosssieg: erst wird der Sieg gebucht, dann beginnt die Mission von vorn; die Prämie gibt es einmal */
+    speicher(function () {
+      SP.resetSave(); const nr = SP.LEVELS.findIndex(function (l) { return SP.stagesOf(l).length > 1; }), L = SP.LEVELS[nr], n = SP.stagesOf(L).length; SP.save.run.at[L.id] = { st: n - 1, pz: 0, fails: 0, hier: 0 }; SP.save.credits = 0;
+      SP.ui.actions.start(nr); const st0 = G.S.stage; G.S.over = 'win'; G.S.overT = 1.9; G.setPaused(true); const ok = t.tap('#overlay [data-act="retry"]');
+      const eins = SP.save.credits, st1 = G.S && G.S.stage; G.S.over = 'win'; G.S.credits = 0; SP.ui.actions.quit(); const zwei = SP.save.credits - eins;
+      t.ok('T Neustart nach dem Bosssieg: die Mission beginnt bei Etappe 1 und zahlt die Prämie nicht noch einmal ganz ' + [n, st0, ok, st1, eins, zwei, L.reward].join(), n > 1 && st0 === n - 1 && ok && st1 === 0 && eins >= L.reward && zwei < L.reward);
+    });
+  });
+
+  T.push(function waechter(t) {
+    const idx = SP.LEVELS.findIndex(function (L) { return !!SP.stageLevel(L, 0).guard; }), lebt = function (wie) {
+      return feld(idx, function (D, S, p) {
+        S.enemies.length = 0; sys.stageCheck(false); const e = S.guard; if (!e) return 'kein Wächter';
+        S.weapons = []; S.eb.length = 0; e.def = Object.assign({}, e.def, { ai: 'steht' }); e.arm = null; e.x = 200; e.y = 300; const voll = p.hull + p.shield, hp = e.hp; let n = 0, vor = voll;
+        p.inv = p.hitT = p.touchT = 0; if (wie === 'schild') { p.skill = 'schild'; p.skillT = 9; } if (wie === 'schonzeit') { p.inv = p.hitT = 0.3; }
+        if (wie === 'wingman') { p.x = p.tx = 40; p.y = p.ty = 600; S.wings = [{ x: 200, y: 300 }]; }
+        for (let i = 0; i < 90; i++) { if (wie !== 'wingman') { p.x = p.tx = 200; p.y = p.ty = 300; } S.enemies = [e]; S.eb.length = 0; p.sDelay = 9; D.update(1 / 60); if (p.hull + p.shield < vor - 0.01) n++; vor = p.hull + p.shield; if (wie === 'wingman') S.p.x = 40; if (wie === 'schonzeit' && i > 15) break; }
+        return [!e.dead && e.hp > hp * 0.5, n, S.wings.length].join();
+      });
+    };
+    const r = ['ramm', 'schild', 'schonzeit', 'wingman'].map(lebt);
+    t.ok('T Wächter stirbt nicht durch Berührung (Rammen, Schutzimpuls, Schonzeit, Wingman): ' + r.join(' | '), /^true,[12],0$/.test(r[0]) && r[1] === 'true,0,0' && /^true,/.test(r[2]) && r[3] === 'true,0,0');
+  });
+
+  T.push(function ladung(t) {
+    const flieg = function (f) { SP.resetSave(); SP.save.ship = 'vanguard'; G.setTestMods(['kanone_lader', 'kanone_lader', 'laser']); G.testLvl(5); G.start('test'); const D = G.dev(), S = D.S; S.enemies.length = 0; S.spT = 1e9; try { return f(D, S, S.p); } finally { G.stop(); G.testLvl(1); G.setTestMods([]); } };
+    /* Upgrade während der Entladung: Salve, Strahl und Schalter bleiben */
+    const a = flieg(function (D, S) {
+      const l = S.weapons.filter(function (w) { return w.charge; }); l[0].salvoN = 3; l[0].salvoT = 0.05; l[1].burstT = 0.4; l[0].on = true; l[1].on = false; l[0].fireT = 0.7; l[1].fireT = 0.2; G.sys.refreshStats();
+      return S.weapons.filter(function (w) { return w.charge; }).map(function (w) { return [w.salvoN || 0, w.burstT || 0, w.on, w.fireT].join(':'); }).join(' ');
+    });
+    t.ok('T Upgrade im Flug: laufende Ladungsschüsse und die Schalter gleicher Waffen bleiben: ' + a, a === '3:0:true:0.7 0:0.4:false:0.2');
+    /* Ladung, die überhitzt: sie feuert ganz ab, danach schweigt sie bis zum nächsten Druck */
+    const b = flieg(function (D, S, p) {
+      const w = S.weapons.filter(function (w) { return w.charge; })[0]; S.weapons = [w]; w.salvo = 4; w.fireT = 0; w.ready = true; p.heat = 99.9; w.trig = true; let n = 0, spaet = 0;
+      for (let i = 0; i < 900; i++) { S.enemies.length = 0; const v = S.pb.length; S.pb.length = 0; D.update(1 / 60); if (S.pb.length) { if (i < 60) n++; else spaet++; } if (i === 0) n += p.overheat ? 0 : 100; void v; }
+      return [n, spaet].join();
+    });
+    t.ok('T überhitzende Ladung feuert ganz ab und später nicht von selbst weiter: ' + b, b === '4,0');
+  });
 })();
