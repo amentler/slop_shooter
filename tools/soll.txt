@@ -2,7 +2,7 @@
 # Je Zeile: Name der Prüfung, Tabulator, Wert. Adressen und Fenstergrößen stehen in tools\pruefen.ps1.
 # Erneuern mit: powershell -ExecutionPolicy Bypass -File tools\pruefen.ps1 -sollSchreiben
 # Wer Spielwerte, Gegner oder Level ändert, erneuert diese Datei im selben Commit.
-fingerabdruck	00486d88
+fingerabdruck	fd09f976
 sim-m1	SIM {"t":155.1666666666823,"ended":true,"over":"win","kills":63,"credits":11215,"hull":85,"heat":0,"energy":150,"loot":["Kanone","Scharfschützengewehr","Schnellfeuer","Streulauf","Pendellauf","Schmiedeschlag"],"wings":0,"weapons":["blase:1","lader:1"],"ups":{"rate":0,"crit":0,"speed":5,"agile":2,"cd":0,"shield":7,"regen":3,"hull":4,"cool":8,"energy":5,"wing":0,"reflekt":2},"enemies":0,"boss":null}
 sim-m2	SIM {"t":125.28333333332878,"ended":true,"over":"win","kills":227,"credits":23430,"hull":151,"heat":0,"energy":200,"loot":["Energieblase","Energieblase","Streulauf","Licht","Krit-Upgrade","Hydrabiss 2"],"wings":0,"weapons":["gewehr_laser_drohne:1","welle_drohne:1","streu_lader:1","kanone_welle:1","rail:1"],"ups":{"rate":0,"crit":1,"speed":5,"agile":1,"cd":3,"shield":6,"regen":4,"hull":3,"cool":2,"energy":3,"wing":0,"reflekt":1},"enemies":0,"boss":null,"stages":[[42,91],[83,136]]}
 sim-m3	SIM {"t":244.6833333333681,"ended":true,"over":"win","kills":285,"credits":28885,"hull":224,"heat":0,"energy":8,"loot":["Energieblase 2","Ionenlanze 2","Ionenlanze","Feuer 2","Ionenlanze","Laser","Pendellauf 2","Energieblase 3","Tiefenecho 3"],"wings":0,"weapons":["kugelhagel:1","photonenfaecher:1","supernova:1","napalm:1","breit:1"],"ups":{"rate":0,"crit":0,"speed":8,"agile":5,"cd":6,"shield":11,"regen":11,"hull":6,"cool":4,"energy":5,"wing":0,"reflekt":0},"enemies":0,"boss":null,"stages":[[63,129],[182,156]]}
