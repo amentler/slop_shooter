@@ -57,11 +57,20 @@ Bis der Bauplan (Abschnitt 1) kommt, gilt `js/model/catalog.js`:
      zielt, reicht 419 · Streulauf = drei Wellen nacheinander, je Stufe zwei mehr, höchstens fünf laufen als Bündel · Suchdrohnen = Ring um den nächsten
      Gegner · Pendellauf = schwappt von Seite zu Seite · Schnellfeuer = kleiner, doppelte Folge · Feuer = Brand, der Weg glüht 0,9 s nach · Eis = zweite
      Welle friert ein · Elektro = hält fest, springt vom äußersten Getroffenen weiter · Licht = blitzschnell und blendet (Gegner feuern 1,3 s nicht, Bosse schon)
-     · Kanone = bildschirmbreite Schockwelle. Neue Eigenschaften: Druckwelle (Front 3, Ringwelle 2) und Blenden.
+     · Kanone = bildschirmbreite Schockwelle. Neue Eigenschaften: Rückstoß (Front 3, Ringwelle 2) und Blenden.
   Fronten zählen als Projektile (Farbregel). Bei Vierern misst sich eine Front nur an den Fronten unter ihren Zutaten.
 - Der frühere Wellenlauf heißt jetzt **Pendellauf** (Kennung `welle` bleibt), Vorsilbe Pendel-; Pendeldrohne, Natternfächer, Flammenwand sind umbenannt.
 - Gegner mit Stoßwelle (`sys.eFront`, `S.efronts`): Panzer in Mission 3, Bollwerk in Mission 5, Erebos als dritte Nova im letzten Abschnitt. Der Bogen zeigt
   gut eine halbe Sekunde lang (0,6 s) genau die Fläche, die getroffen wird; ein Treffer je Welle.
+- **Wachstum mit der Stufe** (`SP.WUCHS`), neben dem Schaden; das Waffenblatt nennt es vor dem Aufwerten („Nächste Stufe: +1 Sprung“, `SP.levelGain`). Leitlinie: Hohe Stufen
+  dürfen übertrieben sein, gedeckelt wird das Gezeichnete, nicht die Wirkung. Mehr Wirkung gegen Gruppen, nicht mehr Schaden am einzelnen Ziel. Gegner bleiben unverändert.
+  - Reichweite: Flammen auf Stufe 10 +80 %, Stoßwellen +40 %, gleichmäßig je Stufe, zusammen höchstens 540 Einheiten. Aufladende: der größere Wert aus Stufe und Ausbaustufe.
+  - Blitzkette: Stufe 10 macht 8 Sprünge (9 bei zwei Sprüngen auf Stufe 1), jeder Gegner höchstens einmal. Erster Sprung 60 % des Treffers, danach je Sprung × 0,82, der neunte
+    rund 12 %. Lähmen springt nicht mit. Die Bögen erscheinen nacheinander, höchstens 40 zugleich.
+  - Rückstoß (`SP.STOSS.stoss`): kleine Gegner 80 px weg vom Ursprung der Welle, je Stufe 9 % mehr, Schockwellen das 1,4- bis 1,8-Fache, Ringwellen 60 %; mittlere und Elite die
+    Hälfte, große ein Ruck, Bosse zucken nur im Bild. Jeder Stoß macht den nächsten schwächer. Wer gegen Wand oder Nachbarn kracht, nimmt 30 % des Treffers. Schockwellen löschen kleine Gegnergeschosse.
+- **Suchstrahl** (`SP.SCHWENK`): Ein Dauerstrahl, der selbst zielt, bleibt an seinem Ziel, bis es fällt, und schwenkt dann in 0,13 s zum nächsten. Unterwegs trifft er, was er
+  überstreicht; die Zeit ohne Treffer holt er am neuen Ziel nach, der Schaden je Sekunde bleibt gleich.
 - Vierer (`SP.TRAITS.vierer`): zielsuchende bekommen ×1,4 Schaden; jede andere ist mindestens 10 % stärker als ihre stärkste Zutat aus drei
   Bausteinen, darüber hinaus gibt es keinen Zuschlag. Sie sind „Eigene Funde", nicht im Angebot des Händlers.
 - Streulauf (BAU-0b, gebaut): 1 + 2 × Stufe nach 2.6.1. Aufladende Waffen laden dafür nicht langsamer. Fusionen ohne eigenen Fächer (Breitbandstrahl)

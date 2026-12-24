@@ -274,11 +274,20 @@
   SP.RAIL = { rate: 0.7, trail: 1.7, foe: 0.8, max: 14, fade: 0.2 };
   /* Stoßwelle (form 'front', js/game/fronts.js): eine Bogenfront läuft von der Mündung aus und trifft jeden Gegner auf ihrem Weg genau
      einmal. reach = Reichweite in Spieleinheiten (× m.range), rand = Anteil des Schadens, der am Ende der Reichweite bleibt, folge =
-     Abstand mehrerer Wellen in Sekunden, wellen = so viele Fronts je Salve laufen höchstens (sonst Bündel), push = Rückstoß kleiner
-     Gegner (bis Radius klein), pendel = Schwenk der Dünung (Bogenmaß), glut = Sekunden, die der Weg einer Feuerwalze nachbrennt,
+     Abstand mehrerer Wellen in Sekunden, wellen = so viele Fronts je Salve laufen höchstens (sonst Bündel), pendel = Schwenk der Dünung (Bogenmaß), glut = Sekunden, die der Weg einer Feuerwalze nachbrennt,
      fern = so weit sucht ein Fernbeben sein Ziel, max = Fronts zugleich.
+     stoss: Rückstoß. px = so weit fliegt ein kleiner Gegner (Radius bis klein) auf Stufe 1, je Stufe um stufe mehr, bei aufladenden × lade
+     (je Ausbaustufe), bei Ringwellen × ring, höchstens max. mittel, gross = Anteil bei mittleren (bis Radius mitte) und Elite, bei großen.
+     rate = je Sekunde ausgeglittener Anteil; muede = jeder Stoß macht den nächsten schwächer, das lässt je Sekunde um erholt nach;
+     prall = Schadensanteil, wenn ein Geschleuderter gegen Wand oder Nachbarn kracht; schuss = bis zu diesem Radius löscht eine Schockwelle Gegnergeschosse.
      ring: Ringwelle beim Einschlag (m.ring = Radius): Anteil dmg des Treffers, höchstens alle takt Sekunden je Waffe (Strahl: strahl) */
+  /* Wachstum mit der Waffenstufe, linear bis Stufe 10. flamme, front = Reichweite dort im Verhältnis zu Stufe 1; deckel = weiter (in
+     Spieleinheiten) trägt das Wachstum nicht. Aufladende Waffen wachsen schon mit ihrer Ausbaustufe: Dort gilt der größere Wert, nicht beide.
+     kette = so viele Sprünge macht ein Kettenblitz auf Stufe 10 (je Sprung mehr auf Stufe 1 einer mehr, höchstens ketteMax). */
+  SP.FLAMME_BREMSE = 1.6;   // je Sekunde verliert eine Flamme diesen Anteil ihres Tempos
+  SP.WUCHS = { flamme: 1.8, front: 1.4, deckel: 540, kette: 8, ketteMax: 9 };
   SP.STOSS = { reach: 270, rand: 0.6, folge: 0.13, wellen: 5, push: 26, klein: 18, pendel: 0.5, glut: 0.9, fern: 430, max: 40,
+    stoss: { px: 80, stufe: 0.09, lade: [1.4, 1.6, 1.8], ring: 0.6, max: 240, klein: 16, mitte: 18, mittel: 0.5, gross: 0.14, rate: 7, muede: 1.1, erholt: 0.7, prall: 0.3, schuss: 6 },
     ring: { dmg: 0.5, takt: 0.22, strahl: 0.45, speed: 330 } };
   /* Grundsatz: Je mehr die Waffe selbst zielt, desto schwächer der einzelne Treffer – reine Geschickwaffen (Energieblase,
      Schnellfeuer, Kanone) treffen am härtesten, selbst ausrichtende (Scharfschützengewehr, Such-Strahlen und -Flammen)
@@ -288,7 +297,6 @@
   SP.ERBE = { durch: { pierce: 1, dmg: 0.94 }, expl: { explode: 24, dmg: 0.96 }, gross: { size: 1.3, width: 1.3 }, tempo: { speed: 1.35, range: 1.35 }, streu: { count: 1, arc: 0.16 }, halt: { hold: 0.15 }, kalt: { frost: 0.15 }, kette: { chain: 1 }, blend: { blend: 0.6 } };
   SP.HOMING_DMG = 0.55;   // Schadensfaktor zielsuchender Geschosse
   SP.SCHWENK = 0.13;      // Sekunden, in denen ein Dauerstrahl, der sich selbst ausrichtet, zum nächsten Ziel schwenkt
-  SP.FLAMME_BREMSE = 1.6;   // je Sekunde verliert eine Flamme diesen Anteil ihres Tempos
   SP.AIMING_DMG = 0.7;    // Schadensfaktor von Strahlen und Flammen, die sich selbst ausrichten
   /* Farben eigener Projektile. Gold (Münzen) und Rot bis Magenta (Gegnerschüsse) sind tabu; Strahlen und Flammen sind frei. Jeder Eintrag:
      Farbton von, bis -> neuer Farbton von, bis. Frei bleiben Glut (15–23) und Lindgrün über Blau bis Violett (95–290). matt = bis zu

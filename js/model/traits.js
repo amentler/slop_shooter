@@ -9,7 +9,7 @@
       lade: w.charge ? w.tier : 0, streu: w.tg.streu || (w.count > 1 && !(w.charge && w.form === 'flame' && !w.tg.welle && !w.tg.drohne)) ? w.count : 0, such: w.homing || w.fern ? 2 : 0, ziel: w.aim ? 3 : w.aimR ? 2 : 0,
       dauer: w.form === 'beam' && !w.rail ? 1 : 0, kette: w.chain, halt: w.hold, kalt: w.frost, expl: w.form === 'flame' ? 0 : w.explode, brand: aura ? 0 : m.burn || 0, durch: aura ? 0 : (w.form === 'flame' || w.form === 'front') && m.pierce ? 99 : w.pierce,   // Flammen und Fronten gehen immer durch alles; gezeigt wird es, wenn eine Zutat es mitbringt
       pendel: w.wave ? 2 : 0, druck: w.form === 'front' ? 3 : w.ring ? 2 : 0, blend: w.blend,
-      gross: aura ? 0 : w.form === 'beam' ? w.width : w.size, takt: w.form === 'front' ? (w.tg.kanone ? (w.charge ? 2.4 : 1.8) : 0) : !shot ? 0 : w.charge ? (w.salvo > 5 ? 3 : w.salvo) : Math.max(m.rate || 1, w.tg.kanone ? (d.gen && w.form === 'orb' ? 1.8 : 1.5) : 0), tempo: w.rail ? 3 : aura || w.form === 'beam' ? 0 : w.form === 'flame' ? w.range : m.speed || 1
+      gross: aura ? 0 : w.form === 'beam' ? w.width : w.size, takt: w.form === 'front' ? (w.tg.kanone ? (w.charge ? 2.4 : 1.8) : 0) : !shot ? 0 : w.charge ? (w.salvo > 5 ? 3 : w.salvo) : Math.max(m.rate || 1, w.tg.kanone ? (d.gen && w.form === 'orb' ? 1.8 : 1.5) : 0), tempo: w.rail ? 3 : aura || w.form === 'beam' ? 0 : w.form === 'flame' ? m.range || 1 : m.speed || 1
     };
   }
   function strength(id, x) { const a = L[id].ab; return x >= a[2] ? 3 : x >= a[1] ? 2 : x >= a[0] ? 1 : 0; }

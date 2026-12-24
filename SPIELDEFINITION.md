@@ -529,6 +529,8 @@ Geräte liegen als Gegenstände im Lager und stecken in Fassungen am Schiff. Ein
 | Kanone | Formgeber | lädt auf, wird von Hand ausgelöst | 2 000 | Start |
 | Suchdrohnen | Formgeber | Geschosse suchen ihr Ziel selbst | 2 000 | nach Mission 1 |
 
+- [A] Waffen dürfen am Ende lächerlich wild sein. Flammenwaffen (Drachenfächer, Feuersturm, Flammenwerfer) reichen mit jeder Stufe weiter; Blitzwaffen springen auf mehr Gegner über, auf Stufe 10 auf acht bis zehn, der letzte bekommt nur noch wenig Schaden. Wellenwaffen stoßen Gegner sichtbar zurück. [V] Flammen auf Stufe 10 +80 % Reichweite, Stoßwellen +40 %; Schockwellen löschen kleine Gegnergeschosse; Bosse weichen nicht. Das Waffenblatt zeigt, was die nächste Stufe bringt.
+- [A] Selbst zielende Strahlen wechseln das Ziel mit einer ganz kurzen Übergangszeit. [V] 0,13 s; am Ziel bleiben sie, bis es fällt.
 - [A] Die Stoßwelle deckt einen ganzen Bereich ab, ist recht stark und reicht nur begrenzt weit. [V] Reichweite gut ein Drittel des Bildes, jeder Gegner wird je Welle einmal getroffen, kleine werden zurückgeworfen. Mit Feuer, Eis, Elektro und Licht entstehen Feuerwalze, Frost-, Impuls- und Blendwelle; mit der Kanone eine bildschirmbreite Schockwelle; mit Energieblase und Energiestrahl lösen Treffer Ringwellen aus.
 - [V] Der Pendellauf hieß früher Wellenlauf; so ist er nicht mit der Stoßwelle zu verwechseln.
 - [A] Elektro + Energieblase ergibt einen Elektroschuss, der sofort auf einen weiteren Gegner überspringt und sein Ziel kurz festhält. [V] 0,6 s; Bosse bremst er nur 0,25 s, dann 5 s nicht wieder.

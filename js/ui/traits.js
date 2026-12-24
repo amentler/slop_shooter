@@ -24,6 +24,11 @@
     const p = SP.parseKey(k), t = SP.traitsOf(p.id, p.lvl), ids = SP.traitOrder(p.id, p.lvl);
     return ids.length ? '<ul class="eig-l d-only">' + ids.map(function (id) { return '<li>' + sym(id) + '<span><b>' + E.liste[id].name + '</b> ' + dots(t.v[id]) + ' ' + E.liste[id].text[t.v[id] - 1] + '</span></li>'; }).join('') + '</ul>' : '';
   };
+  /* Was das Aufwerten außer Schaden bringt: „Nächste Stufe: +1 Sprung · +8 %  Reichweite" */
+  H.gewinn = function (k) {
+    const g = SP.levelGain(k);
+    return g.length ? '<p class="dim small gewinn">Nächste Stufe: ' + g.map(function (x) { return '<b class="ok">' + x[1] + ' ' + x[0] + '</b>'; }).join(' · ') + '</p>' : '';
+  };
   /* Was die Waffe key gegenüber ihren Zutaten dazubekommen hat: „+ Durchschlag ●●", „+ mehr Schüsse" */
   H.traitNews = function (from, key) {
     const d = SP.traitDiff(from, key), n = d.schuesse, out = [];

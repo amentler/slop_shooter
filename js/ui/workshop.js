@@ -46,6 +46,8 @@
     if (w.hold) fx.push('hält das Ziel ' + num(w.hold, 1) + ' s fest');
     if (w.frost) fx.push(w.form === 'aura' ? 'bremst' : 'bremst und friert ein');
     if (w.explode > 0 && w.form !== 'flame') fx.push('Explosion ' + w.explode);
+    if (w.form === 'flame') fx.push('Reichweite ' + num(SP.flameReach(w)));
+    if (w.stoss) fx.push('Rückstoß ' + num(w.stoss));
     if (w.form === 'front') fx.push(w.fern ? 'bricht am nächsten Gegner aus, Umkreis ' + num(w.reach) : 'Reichweite ' + num(w.reach) + ', trifft alles davor einmal');
     if (w.ring) fx.push('Ringwelle beim Treffer, Umkreis ' + num(w.ring));
     if (w.blend) fx.push('blendet ' + num(w.blend, 1) + ' s');
@@ -151,7 +153,7 @@
       };
       return open(d.color, ' waffe') + '<div class="w-top">' + H.peek(k) + '<div class="grow"><h3>' + d.name + (p.lvl > 1 ? ' <span class="lv">Stufe ' + p.lvl + '</span>' : '') + (n > 1 ? ' <span class="cnt">×' + n + '</span>' : '') + '</h3>' + H.bars(k, sitz) + '</div></div>' +
         UI.fit.undoRow(selSlot) +
-        '<div class="nodes">' + H.node({ act: 'raiseW', arg: k, tint: 'var(--c-ok)', icon: '▲', name: p.lvl < SP.WEAPON_MAX_LVL ? 'Stufe ' + (p.lvl + 1) : 'Stufe', fill: p.lvl / SP.WEAPON_MAX_LVL, q: qr, ist: ist, vor: qr.key ? H.fuell(qr.key, sitz) : null, zeigt: 'wucht' }) + upNode('rate') + upNode('crit') + UI.gear.wcoolNode(sitz, k) + '</div>' +
+        '<div class="nodes">' + H.node({ act: 'raiseW', arg: k, tint: 'var(--c-ok)', icon: '▲', name: p.lvl < SP.WEAPON_MAX_LVL ? 'Stufe ' + (p.lvl + 1) : 'Stufe', fill: p.lvl / SP.WEAPON_MAX_LVL, q: qr, ist: ist, vor: qr.key ? H.fuell(qr.key, sitz) : null, zeigt: 'wucht' }) + upNode('rate') + upNode('crit') + UI.gear.wcoolNode(sitz, k) + '</div>' + H.gewinn(k) +
         '<div class="btns top' + (p.rate ? ' mit-dr' : '') + '">' + drossel(k, p) + (selSlot < 0 && free > 0 ? btn('equipW', k, 'Einbauen', 'pri') : '') + btn('combine', k, 'Kombinieren', selSlot < 0 && free > 0 ? '' : 'pri') + '</div>' +
         (selSlot < 0 && SP.spareCount(k) < free ? '<p class="dim small">Auch eingebaut in ' + esc(SP.otherShips(k).join(', ')) + '.</p>' : '') +
         '<div class="d-only">' + H.traitList(k) + '<p>' + d.desc + '</p>' + (place || r || UI.bench.dealerText(qr.why) ? '<p class="dim">' + [place ? '<b class="where">' + place + '</b>' : '', UI.bench.dealerText(qr.why), r ? 'Zerlegen ergibt: ' + SP.MODULES[r[0]].name + ' + ' + SP.MODULES[r[1]].name : ''].filter(Boolean).join('<br>') + '</p>' : '') + '</div>' +
@@ -441,9 +443,10 @@
     raiseW: function (k) {
       const p = SP.parseKey(k), hit = selSlot >= 0 && SP.save.slots[selSlot] === k, r = SP.act.build({ raise: k, slot: selSlot });
       if (!r.ok) { toast(r.why === 'credits' ? 'Nicht genug Credits' : UI.bench.dealerText(r.why) ? UI.bench.dealerText(r.why) : r.why === 'locked' ? 'Die Basiswaffe dafür gibt es beim Händler noch nicht' : 'Das geht gerade nicht'); SP.audio.play('error'); return; }
+      const gain = SP.levelGain(k).map(function (g) { return ', ' + g[1] + ' ' + g[0]; }).join('');
       sel = 'w|' + r.key; selSlot = hit ? selSlot : -1;
       SP.audio.play('merge');
-      toast(SP.MODULES[p.id].name + ' jetzt Stufe ' + (p.lvl + 1) + (r.price ? ' (−◈ ' + fmt(r.price) + ')' : ' – aus dem Lager'));
+      toast(SP.MODULES[p.id].name + ' jetzt Stufe ' + (p.lvl + 1) + gain + (r.price ? ' (−◈ ' + fmt(r.price) + ')' : ' – aus dem Lager'));
     },
     split: function (k) { const r = SP.act.split(k); if (r.ok) { sel = 'w|' + r.key; SP.audio.play('split'); } },
     unfuse: function (k) { const f = filled(); if (SP.act.unfuse(k).ok) { sel = null; toast(wname(k) + ' zerlegt' + emptied(f)); SP.audio.play('split'); } },
