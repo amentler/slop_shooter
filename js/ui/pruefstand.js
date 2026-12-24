@@ -17,13 +17,12 @@
   /* Hitze gegen Kühlung, Energie, Schaden */
   function anzeige() {
     const st = SP.shipStats(SP.save.ship), ws = SP.shipLoadout(st), h = SP.heatInfo(ws, st), dps = ws.reduce(function (n, w) { return n + w.dps; }, 0), anteil = h.gen > 0 ? Math.min(1, h.cool / h.gen) : 1;
-    const need = st.drawBoost + st.drawShield + (st.repair > 0 ? st.drawRepair : 0) + ws.reduce(function (n, w) { return n + (w.draw || 0); }, 0);
+    const e = SP.energieBilanz(st, ws);
     const zeile = function (cls, titel, a, b, text, note) {
       return '<div class="ps-m ' + cls + '"><b>' + titel + '</b><span class="ps-bar"><i style="width:' + Math.min(100, 100 * a / Math.max(a, b, 0.01)) + '%"></i><u style="left:' + Math.min(100, 100 * b / Math.max(a, b, 0.01)) + '%"></u></span><span class="' + note + '">' + text + '</span></div>';
     };
-    const leer = need > st.energyGen ? st.energyCap / (need - st.energyGen) : Infinity;
-    return zeile('heiss', 'Hitze', h.gen, h.cool, num(h.gen, 1) + ' gegen ' + num(h.cool, 1) + '/s · ' + (h.secs === Infinity ? 'Dauerfeuer' : 'überhitzt nach ' + num(h.secs, 1) + ' s'), h.secs === Infinity ? 'ok' : h.secs < 20 ? 'ps-rot' : 'warn') +
-      zeile('strom', 'Energie', need, st.energyGen, num(need, 1) + ' gegen ' + num(st.energyGen, 1) + '/s · ' + (leer === Infinity ? 'reicht' : 'leer nach ' + num(leer, 1) + ' s'), leer === Infinity ? 'ok' : leer < 10 ? 'ps-rot' : 'warn') +
+    return zeile('heiss', 'Hitze', h.gen, h.cool, num(h.gen, 1) + ' gegen ' + num(h.cool, 1) + '/s · ' + (h.secs === Infinity ? 'Dauerfeuer' : 'überhitzt ' + H.warnMarke('heat', h.secs)), h.secs === Infinity ? 'ok' : '') +
+      zeile('ps-strom', 'Energie', e.hoechst, e.ertrag, num(e.hoechst, 1) + ' gegen ' + num(e.ertrag, 1) + '/s · ' + (e.leerNach === Infinity ? 'reicht' : 'leer ' + H.warnMarke('energy', e.leerNach)), e.leerNach === Infinity ? 'ok' : '') +
       '<p class="ps-z">Schaden/s <b>' + num(dps) + '</b>' + (anteil < 1 ? ' (mit Hitze ' + num(dps * anteil) + ')' : '') + ' · Hülle <b>' + num(st.hull) + '</b> · Schild <b>' + num(st.shield) + '</b> · Tempo <b>' + num(st.speed) + '</b></p>';
   }
   function kacheln(c) {
