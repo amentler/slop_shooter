@@ -144,6 +144,7 @@ Reihenfolge = Ladereihenfolge in `index.html`. Eine Datei darf **beim Laden** nu
 | `js/game/terrain.js` | Gelände als Spielregel, Kollision. | Gegner |
 | `js/game/pilot.js`, `js/game/fxdemo.js` (U3) | Simulations-Pilot; Effekt-Prüfhilfen `fxDemo`, `fxBench`, `fxStats`. | Kern |
 | `js/ui/shell.js` | Bildschirmwechsel, Hinweis, Aktionsverteiler (`data-act`), Knöpfe im Flug je Finger, Pause- und Missionsende-Fenster, HTML-Helfer `SP.ui.h`. | Kern |
+| `js/ui/raster.js` | Kachelraster (`SP.ui.raster`): baut nur Sichtbares, lädt beim Rollen nach, gleicht die Werkstatt an, statt sie neu einzusetzen; Regeln in 2.12. | Kern |
 | `js/ui/hud.js` | HUD im Flug. | Kern (einzelne Aufgaben sperren es) |
 | `js/ui/views.js` | Ansichten Kampagne, Hangar, Spielstand. | Hangar: Schiffe; Kampagne: Gegner; Spielstand: Kern |
 | `js/ui/hangar.js` | Hangar: Klassen, Vergleich, Kauf, Wechsel; Reiter Ausbau. | Schiffe |
@@ -291,6 +292,7 @@ c.globalAlpha = 0.8; c.drawImage(sonne(), px - 90, py - 90, 180, 180);   // im F
 - Gegner unter Beschuss dunkelt `gfx.clearTargets` (`js/gfx/ziel.js`) nach den eigenen Effekten ab und zeichnet sie noch einmal; Stellschrauben `SP.GLANZ.ziel`, Messung `tools/groesse/ziel.html`.
 - Effektmenge: `FX.budget` begrenzt Teilchen und leuchtende Fläche je Bild. Bei Andrang verschmelzen nahe Explosionen zu einer größeren, große starten leicht versetzt, ältere klingen schneller aus; die jüngste große behält ihre volle Pracht. Todesarten fragen `FX.budget.voll(r)`.
 - Menüs zeichnen nur bei Änderung, nie in einer Dauerschleife.
+- Kachelraster mit vielen Einträgen gehen über `SP.ui.raster` (`js/ui/raster.js`): gebaut wird nur, was in der Nähe des Blicks liegt, und die Werkstatt gleicht beim Neuzeichnen ihre Elemente an, statt sie zu ersetzen. Ein Knopf ist nach dem Antippen also noch derselbe. Viele Angebote hintereinander (`SP.quote`, `SP.labBest`) in `SP.amStueck(fn)` fassen. Bedienzeiten misst `messen.ps1 -skript tools/leistung/werkbank.js`, mit `-teile profil` samt Rechenzeitprofil.
 - Seitenbaum im Flug nur bei sichtbarer Änderung anfassen (`setz`, `breite`, `klasse` in `js/ui/hud.js`).
 - Mengen hängen an `FX.q`; Stufe, Bildpunktzahl und Bildtakt regelt allein `js/gfx/quality.js`. Die Stufe ändert nie das Spiel und nie die Lesbarkeit der Gegnergeschosse. Im Entwicklermodus steht die Messanzeige unten links im Flug.
 - Start eines Flugs: Große Schrift kommt über `gfx.leucht.schriftBereit` in Portionen, Waffensymbole nacheinander. Der `AudioContext` entsteht in der ersten Ruhe nach dem Laden (das Tongerät öffnen dauert 150 bis 400 ms am Stück), die Berührung lässt ihn nur anlaufen.
