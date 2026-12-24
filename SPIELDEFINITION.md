@@ -1,4 +1,4 @@
-# Vektorglut – Spieldefinition
+# Blastageddon – Spieldefinition
 
 Diese Datei hält alle Anforderungen und Entscheidungen fest, damit das Spiel eindeutig definiert ist.
 Sie beschreibt den Soll-Zustand. Was geprüft, in Arbeit und noch zu tun ist, steht in `TODO.md`; dort steht auch die Sammelliste der offenen Punkte.
@@ -43,9 +43,10 @@ Die Kürzel W1 bis W6 kommen in drei Dateien vor. Deshalb wird immer die Datei m
 - [A] Der Tech- und Crafting-Baum ist groß.
 - [A] Das ganze Spiel in etwa 1–2 Stunden durchzuspielen ist völlig in Ordnung. Der Spieler hat ständig das Gefühl voranzukommen; langsame Schinderei gibt es nicht. Ältere Richtwerte, die dem widersprechen, sind überholt und werden vom Balancing angepasst.
 - [A] Läuft lokal (`localhost`) und als private gehostete Seite.
-- [A] Der frühere Name „Starfall Protocol" ist an ein anderes Spiel vergeben; das Spiel bekommt einen neuen, noch nicht vergebenen Namen.
-- [V] Das Spiel heißt **Vektorglut**. Der Name ist im Spiel umgesetzt, der Projektordner behält seinen alten Namen. Geprüft wurden Websuche, Steam, App Store und itch.io.
-- [O] Der Auftraggeber muss den Namen bestätigen. Die Markenregister wurden nicht geprüft.
+- [A] Das Spiel heißt vorerst **Blastageddon**. Der Name kann sich wieder ändern (frühere Namen: Starfall Protocol, Vektorglut).
+- [V] Der Name steht in `js/data/meta.js` und gleichlautend im festen Seitentitel von `index.html`; Schriftzug und Name der Exportdatei leiten sich davon ab. Projektordner und Speicherschlüssel behalten frühere Namen. Jeder alte Spielstand, Exporttext und jede alte Exportdatei lädt weiter.
+- [V] Der Schriftzug auf dem Startbildschirm steht in zwei Zeilen (BLASTA / GEDDON) aus Neonbuchstaben, die eine Explosion in Splitter reißt: ein kurzer Auftritt beim Laden der Seite, danach ein ruhiges Bild.
+- [O] Verfügbarkeit des Namens (Websuche, Läden, Markenregister) ist nicht geprüft.
 
 ## 2. Technik
 
@@ -577,21 +578,23 @@ Gebaut ist eine erste Fassung mit Rohstoffen, Trägern und Formgebern (oben). Mi
 
 ### Rezepte
 
-Rezepte sind nicht gebaut; die Werkstatt zeigt noch alle Fusionen.
-
-- [A] In Arbeit: Die Werkbank ist Teil des Händlers. Ein entdecktes Rezept steht dort mit seinem Preis und lässt sich direkt bauen.
+- [A] Die Werkbank ist Teil des Händlers. Ein entdecktes Rezept steht dort mit seinem Preis und lässt sich direkt bauen.
 - [A] Rezepte sind unsichtbar, bis man sie von Hand gefunden oder gekauft hat.
 - [A] Der Händler führt immer zehn unbekannte Rezepte, alle zum gleichen niedrigen Preis.
 - [A] Alle Rezepte sind nur in einem abschaltbaren Entwicklermodus sichtbar.
 - [V] Das Rezeptbuch zeigt nur Bekanntes, dazu die Zahl der gefundenen Rezepte. Eine Mustertafel mit „?"-Feldern (`CRAFTING.md`, Abschnitt 6.1) gibt es deshalb nicht.
 - [V] Bekannte Rezepte lassen sich aus dem Buch in einem Zug bauen, auch über mehrere Stufen (`WERKSTATT.md`, Abschnitt 6.2). Ausgerüstete Waffen werden dabei nicht verbraucht.
 - [V] Festpreis 1 500 je Rezept, Entdeckerlohn 500, für Meisterrezepte 1 500 (`WIRTSCHAFT.md`, Abschnitt 2.3). Weil die Waffen seither billiger wurden, prüft das Balancing diese Werte. Entworfen sind 217 Rezepte (`CRAFTING.md`, Abschnitt 3.10); Meisterrezepte führt der Händler nach Mission 5.
+- [A] Die Werkbank ist ein Forschungslabor: Zutaten sind alle Waffen, die der Spieler je besaß, und alle bekannten Rezepte, auch nie gebaute – je Waffe eine Kachel ohne Stufe, unabhängig vom Lager und dauerhaft. Vorhandenes trägt die Anzahl.
+- [A] Kombinieren kostet dort nichts, verbraucht nichts und fragt nicht nach der Stufe. [V] Zwei aufgelegte Zutaten sind sofort probiert. Geht es, ist das Rezept für immer entdeckt, der Probeschuss läuft, und das Ergebnis steht selbst als Zutat bereit.
+- [V] Gebaut wird danach mit einem Tipp auf wählbarer Stufe; vorgeschlagen ist die höchste, die ganz aus eigenen Zutaten entsteht. Freie eigene Waffen gehen zuerst, Fehlendes kommt zum Händlerpreis dazu, Verbrauch und Preis stehen vorher da. Eine höhere eigene Waffe wird nie für eine niedrigere Stufe verbraucht, eine ausgerüstete nur nach ausdrücklicher Wahl („Vom Schiff"). Eingebaute Upgrades bleiben erhalten. Bauen und Verkaufen bringt nie Gewinn.
+- [V] Kacheln tragen bei aufgelegter erster Zutat einen Haken, wenn das Ergebnis bekannt ist, und ein Kreuz, wenn die Paarung schon vergeblich probiert wurde; Unprobiertes trägt nichts. Zuletzt Benutztes steht beim Öffnen vorn, dazu Suche und Filter nach Art.
 - [V] Regeln an der Werkbank, wo die Konzepte sich widersprechen:
 
 | Frage | Festlegung [V] |
 |---|---|
-| unbekannte, aber gültige Kombination | Die Werkbank zeigt „passt zusammen, Ergebnis unbekannt" (`WAFFEN.md`, `CRAFTING.md`). |
-| ungültige Kombination | [A] Das Spiel meldet nur „Kombination nicht möglich", ohne Begründung und ohne Tipp; nichts wird verbraucht. Auch die Kacheln verraten vorher nichts: Nur nächste Stufen und bekannte Rezepte sind gekennzeichnet. |
+| unbekannte Kombination | Vor dem Probieren steht nur „?" da, ohne Hinweis, ob es geht. |
+| ungültige Kombination | [A] Das Spiel meldet nur „Kombination nicht möglich", ohne Begründung und ohne Tipp; nichts wird verbraucht. Auch die Kacheln verraten vorher nichts. |
 | Rezept beim Händler | Die Kachel zeigt das Ergebnis; die Zutaten bleiben bis zum Kauf verdeckt (`WERKSTATT.md`). |
 | Rückfrage vor einer Fusion | entfällt, weil Fusion kostenlos und umkehrbar ist (`WERKSTATT.md`). |
 
@@ -634,20 +637,25 @@ Rezepte sind nicht gebaut; die Werkstatt zeigt noch alle Fusionen.
 - [A] Die Werkstatt soll sich wie ein Spiel anfühlen, nicht wie eine Verwaltung: Viele Werte stehen nicht oder nicht auf den ersten Blick da.
 - [V] Auf den ersten Blick stehen an einer Waffe nur Aussehen, Name, Stufe und drei Balken (Wucht, Tempo, Hitze), dazu Preise dort, wo man kauft. Vergleiche sind Pfeile. Schaden je Sekunde, Geschosszahl und ähnliche Werte stehen in keinem Waffenblatt; Beschreibungen stehen unter „Details“, seltene Handlungen (Zerlegen, Teilen, Verkaufen, Ausbauen) unter „Mehr“.
 - [A] Der Kühler einer eingebauten Waffe steht im Waffenblatt offen neben Stufe, Feuerrate und Krit, als gleichartiger Knopf mit Preis, nicht unter „Mehr“. [V] Unter jedem Knopf zeigt ein kleiner Balken, was er ändert; berührt man ihn, zeigen es auch die drei großen Balken. Sinkende Hitze ist als wegfallender Abschnitt zu sehen.
+- [A] Gesperrte Knöpfe nennen den Grund kurz und überall gleich: „Händler zu“, „zu wenig Geld“ (der Preis bleibt stehen), „erst einbauen“, „ausverkauft“, „bis Stufe n“.
+- [A] An der Station zwischen zwei Etappen kann man an der Werkbank forschen; bauen geht dort nur mit dem, was im Lager liegt.
 - [A] Waffenkombinationen lassen sich in der Werkstatt ausprobieren. [V] Dafür gibt es den Schießstand: Das große Schiff feuert mit der Spiellogik des Flugs auf ein einzelnes Ziel, einen Schwarm oder einen Panzer; Superwaffen löst man von Hand aus. Er kostet nichts, verbraucht nichts und ändert keinen Spielstand. Ausprobieren lassen sich eigene Waffen, entdeckte Rezepte, Rezepte im Angebot und freigeschaltete Basiswaffen, auch vor dem Kauf. Unbekannte Kombinationen werden erst nach dem Bauen gezeigt.
 - [V] Kombinieren ist ein Ereignis: Die beiden Waffen fliegen aufeinander zu und verschmelzen mit Licht und Klang, das Ergebnis erscheint groß und feuert sofort. Eine neue Entdeckung wird eigens gefeiert. Das Bild dauert höchstens 1,2 s, Antippen überspringt es; gebaut ist die Waffe schon vorher.
 - [V] Die Werkstatt ist eine Halle: Beim Betreten geht das Licht an, eine eingebaute Waffe rastet sichtbar ein, jede Stufe schließt ein Segment des Rings um die Fassung. Ohne Anlass bewegt sich nichts.
 - [A] Keine Aktion wechselt von selbst Reiter, Bereich, Filter oder Rollhöhe: Kaufen, Verkaufen, Aufrüsten, Einbauen, Zerlegen, Schließen und die Rückkehr vom Schießstand lassen alles stehen. Ein gekauftes Rezept bleibt mit Haken unter „Neue Rezepte“ an seinem Platz. [V] Ausnahme ist das Ergebnisblatt nach dem Kombinieren.
 - [A] Kacheln sind niedrig, damit viele auf den Schirm passen; kein Zeichen deckt ein anderes, das Bild oder den Namen. [V] Höhe 80 px, vier je Zeile ab 360 px Breite.
 - [V] Beim Auswählen einer Waffe läuft im Blatt ein kurzer Probeschuss, der danach stehen bleibt.
-- [A] Gefundene Waffen lassen sich verkaufen. [V] Erlös: 50 % des Händlerpreises der jeweiligen Stufe. Noch nicht gebaut.
+- [A] Gefundene Waffen lassen sich verkaufen. [V] Erlös: 50 % des Händlerpreises der jeweiligen Stufe.
+- [A] Verkauft wird über einen Korb: Ein Tipp auf eine Kachel legt ein Exemplar hinein, ein Tipp im Korb legt es zurück, ein Knopf verkauft alles zusammen und nennt den Erlös. Der Korb bleibt beim Rollen sichtbar. Das gilt für Waffen, Geräte und lose Upgrades. Ziehen geht weiterhin, gedrückt halten zeigt das Blatt.
+- [A] Ausgerüstetes ist unverkäuflich, auch wenn es in einem geparkten Schiff steckt. Letztes Exemplar, hohe Stufe ([V] ab 4) und eingebaute Upgrades sind im Korb gezeichnet; nur dann folgt eine einzige Rückfrage. Danach lässt sich der ganze Verkauf zurücknehmen, [V] solange der Erlös noch da ist und sich am Lager nichts geändert hat.
+- [V] „Doppelte Stufe 1“ legt von jeder Waffe und jedem Gerät der Stufe 1 alles bis auf ein Exemplar in den Korb. Wer den Verkauf verlässt, leert den Korb, ohne etwas zu verlieren; Verkauftes bleibt Zutat an der Werkbank.
 
 | Bereich | Gebaut [V] | Entworfen [V] |
 |---|---|---|
 | Schiffsbucht | großes Schiff, Waffenfassungen, Kanzel, Feuerkegel in Schussrichtung, Anzeigen für Wucht, Hitze und Energie, Schießstand, Schiffswechsel, Gerätefassungen, Wingmen | Schussbahnen |
 | Lager | je ein Raster für Waffen mit Upgrades und für Geräte | ein Raster für allen Besitz mit Filtern |
 | Werkbank | Liste aller Fusionen | zwei Zutaten und Ergebnis, Rezeptbuch |
-| Händler | Basiswaffen der Stufe 1, Geräte | höhere Stufen, zehn Rezepte, Verkauf mit Rückkauf |
+| Händler | Basiswaffen der Stufe 1, Geräte | höhere Stufen, zehn Rezepte, Verkauf mit Rücknahme |
 | Pilotenleiste | – | Attribute kaufen |
 
 [V] Ziehen und Ablegen; alles geht auch durch Antippen:

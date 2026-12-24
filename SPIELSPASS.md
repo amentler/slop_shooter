@@ -1,4 +1,4 @@
-# Vektorglut – Spielspaß im Flug
+# Blastageddon – Spielspaß im Flug
 
 Entwurf zu Abschnitt 4 der Spieldefinition. Alle Zahlen und konkreten Motive sind Vorschläge für Spieltests.
 

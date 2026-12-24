@@ -1,6 +1,6 @@
 /* Hintergrundwelten: gezeichnet mit WebGL in eine eigene Textur, die unter allem anderen liegt (js/gfx/leucht.js).
    Jede Welt besteht aus wenigen kleinen Zwischenbildern (js/gfx/welt-maler.js), die in Portionen von wenigen Millisekunden
-   gerechnet werden – im Menü für alle freigeschalteten Missionen; wer vorher losfliegt, sieht zuerst grobe Bilder. Je Bild liest die
+   gerechnet werden – im Menü für die nächste offene Mission; wer vorher oder anderswo losfliegt, sieht zuerst grobe Bilder. Je Bild liest die
    Welt nur den Flugzustand (Zeit, Boss, Schiff, Superwaffen) und legt etwa zehn Ebenen übereinander.
      gfx.welt.bild(S)            Ebenen für den Flugzustand S zeichnen; false = diese Mission hat keine Welt
      gfx.welt.vor(id)            Zwischenbilder einer Welt vorab rechnen (Menü)
@@ -26,7 +26,7 @@
   /* ---------- Zwischenbilder rechnen ----------
      Jedes Bild gibt es zweimal: grob (ein Viertel der Kantenlänge, ein Sechzehntel der Arbeit; für den Kaltstart) und fein. Im Menü
      entsteht gleich das feine. Im Flug kommt zuerst das grobe, das feine nur in ruhigen Augenblicken; es blendet dann darüber. */
-  const VORRAT = 6;   // so viele Welten bleiben höchstens im Speicher
+  const VORRAT = 2;   // Welten im Speicher: die laufende und die nächste; die am längsten unbenutzte weicht
   function satz(id) {
     let s = saetze[id];
     if (!s) {
@@ -360,19 +360,15 @@
   Welt.maler = M;
   Welt.stand = function () { return Z; };   // Zustand des letzten Bildes (Prüfhilfe)
 
-  /* Im Menü alle freigeschalteten Welten vorrechnen, die der nächsten offenen Mission zuerst: kurze Häppchen, solange nicht geflogen wird. */
-  function liste() {
-    const s = SP.save, n = Math.min(SP.LEVELS.length, Math.max(1, (s && s.unlocked) || 1)), l = [];
-    for (let i = n - 1; i >= 0 && l.length < VORRAT; i--) if (da(SP.LEVELS[i].id)) l.push(SP.LEVELS[i].id);
-    return l;
-  }
+  /* Im Menü die Welt der nächsten offenen Mission vorrechnen: kurze Häppchen, solange nicht geflogen wird. Alle anderen Missionen beginnen
+     mit dem groben Sofortbild. */
+  function naechste() { const s = SP.save, n = Math.min(SP.LEVELS.length, Math.max(1, (s && s.unlocked) || 1)); return SP.LEVELS[n - 1].id; }
   let wecker = 0, standT = 0, seit = 0;   // steht die Flugzeit seit einer halben Sekunde, ist Pause
   function haeppchen() {
     const S = SP.game && SP.game.S;
     if (S && S.t !== standT) { standT = S.t; seit = uhr(); }
     if (!SP.game || document.hidden || (S && uhr() - seit < 500)) { wecker = setTimeout(haeppchen, 600); return; }
-    const l = S ? (da(S.L.id) ? [S.L.id] : []) : liste();   // in der Pause nur die laufende
-    wecker = setTimeout(haeppchen, l.every(function (id) { return Welt.vor(id); }) ? 1000 : 24);
+    wecker = setTimeout(haeppchen, Welt.vor(S ? S.L.id : naechste()) ? 1000 : 24);   // in der Pause die laufende
   }
   window.addEventListener('load', function () { wecker = setTimeout(haeppchen, 250); });
 })();

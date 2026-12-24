@@ -1,4 +1,4 @@
-/* Vektorglut – Instrumente der Musik (SP.instr). Alles wird vorab in Puffer gerechnet, im Spiel laufen nur noch fertige Puffer.
+/* Instrumente der Musik (SP.instr). Alles wird vorab in Puffer gerechnet, im Spiel laufen nur noch fertige Puffer.
      drum(name, rate)          eine Trommel in Portionen: next() rechnet weiter, bis done; value ist dann das Float32Array
      parse(text)               Tonfolge in Ereignisse zerlegen (Schreibweise: Kopf von stuecke.js)
      needs(ph)                 welche gezupften Saiten eine Phrase braucht, die noch nicht im Vorrat liegen

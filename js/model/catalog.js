@@ -4,6 +4,24 @@
   'use strict';
   const SP = window.SP, M = SP.MODULES;
 
+  /* Farbton 0–360 und Buntheit 0–255 einer Farbe #rrggbb */
+  SP.hueOf = function (hex) {
+    const n = parseInt(hex.slice(1), 16), r = n >> 16, g = n >> 8 & 255, b = n & 255, hi = Math.max(r, g, b), d = hi - Math.min(r, g, b);
+    return { h: d ? ((hi === r ? (g - b) / d : hi === g ? 2 + (b - r) / d : 4 + (r - g) / d) * 60 + 360) % 360 : 0, d: d, hi: hi };
+  };
+  /* Farbe eines eigenen Projektils: gleiche Helligkeit und Buntheit, aber nie Gold, Rot oder Magenta (SP.PROJEKTIL) */
+  SP.shotColor = function (hex, feuer) {
+    const q = SP.hueOf(hex);
+    if (q.d <= SP.PROJEKTIL.matt) return hex;
+    for (const t of (feuer ? SP.PROJEKTIL.glut : []).concat(SP.PROJEKTIL.tabu)) {
+      const h = q.h < 15 ? q.h + 360 : q.h;
+      if (h < t[0] || h >= t[1]) continue;
+      const z = t[2] + (h - t[0]) * (t[3] - t[2]) / (t[1] - t[0]);
+      return '#' + [5, 3, 1].map(function (n) { const k = (n + z / 60) % 6; return ('0' + Math.round(q.hi - q.d * Math.max(0, Math.min(k, 4 - k, 1))).toString(16)).slice(-2); }).join('');
+    }
+    return hex;
+  };
+
   /* ---------- Startprüfung und Farben ----------
      Jede Waffe nennt color: [Hauptfarbe, Kernfarbe, Glutfarbe]; daraus werden color, c2 und c3. Fusionsrezepte
      dürfen nur bekannte Waffen nennen. */
@@ -40,7 +58,16 @@
   };
   /* Profil der Waffe aus genau diesen Zutaten */
   const ofSet = function (set) { return set.length === 1 ? kern(set[0]) : M[idOf(set)] || null; };
-  const enter = function (set, d) { const id = set.join('_'); M[id] = d; SETS[setKey(set)] = id; };
+  /* Farbe einer erzeugten Fusion: die Farbe des Kerns, zur Farbe der hinzugekommenen Zutaten hin verschoben – so sieht man im
+     Flug, dass etwas dazukam. Rohstoffe färben mit ihrer kräftigen Glutfarbe. */
+  const tint = function (color, bs) {
+    const rgb = function (h) { return [1, 3, 5].map(function (i) { return parseInt(h.slice(i, i + 2), 16); }); };
+    let v = rgb(color);
+    bs.forEach(function (b) { const q = rgb(M[b].art === 'roh' ? M[b].c3 : M[b].color); v = v.map(function (x, i) { return x + (q[i] - x) * SP.TRAITS.tint / bs.length; }); });
+    const lo = Math.min.apply(null, v), hi = Math.max.apply(null, v), top = Math.max(hi, 235), low = lo * 0.75;   // Mischen macht grau: Spreizung zurückholen
+    return '#' + v.map(function (x) { return ('0' + Math.round(hi > lo ? low + (x - lo) * (top - low) / (hi - lo) : x).toString(16)).slice(-2); }).join('');
+  };
+  const enter = function (set, d) { const id = set.join('_'); d.name = SP.TRAITS.names[id] || d.name; M[id] = d; SETS[setKey(set)] = id; };
   const inSet = function (set) { return function (b) { return set.indexOf(b) >= 0; }; };
   const FORMER = ['streu', 'gewehr', 'kanone'];
   /* Welche Mengen gibt es als Waffe? Licht wirkt überall als Laser; der Energiestrahl steckt schon im Laser und, neben Feuer, im
@@ -60,6 +87,7 @@
     if (F.arc) m.arc = F.arc;
     Object.keys(F.plus || {}).forEach(function (k) { m[k] = (m[k] || 0) + F.plus[k]; });
     enter(set, { name: F.pre + core.name, from: set.slice(), gen: true, color: core.color, c2: M[f].color, c3: core.c3, desc: core.name + ': ' + F.tip + '.', m: m });
+    M[set.join('_')].color = tint(core.color, [f]);
   };
   /* Eis oder Elektro auf der Waffe aus den übrigen Zutaten; false, wenn es die nicht gibt */
   const coated = function (set) {
@@ -71,7 +99,7 @@
       m.dmg = (m.dmg || 1) * Q.dmg;
       if (Q.frost) m.frost = beam ? Q.frostMax : Math.max(Q.frostMin, Math.min(Q.frostMax, Q.frost / ((m.rate || 1) * Math.sqrt(1 + (m.count || 0)))));
       if (Q.chain) m.chain = beam ? Q.chainBeam : Q.chain;
-      enter(set, { name: Q.pre + core.name, from: set.slice(), gen: true, color: core.color, c2: M[b].color, c3: core.c3, desc: core.name + ': ' + Q.tip + '.', m: m });
+      enter(set, { name: Q.pre + core.name, from: set.slice(), gen: true, color: tint(core.color, [b]), c2: M[b].color, c3: core.c3, desc: core.name + ': ' + Q.tip + '.', m: m });
       return true;
     });
   };
@@ -109,10 +137,10 @@
   };
   const make = function (set) {
     if (set.indexOf('lader') >= 0) {   // aufladend: Superwaffe der Waffe aus den übrigen Zutaten
-      const id = set.join('_'), rest = set.filter(function (b) { return b !== 'lader'; });
+      const rest = set.filter(function (b) { return b !== 'lader'; });
       const src = ofSet(rest);
       if (!src || src.m.form === 'aura') { coated(set); return; }
-      enter(set, { name: SP.TRAITS.names[id] || T.lader.pre + src.name, from: set.slice(), gen: true, color: src.color, c2: src.c2, c3: src.c3,
+      enter(set, { name: T.lader.pre + src.name, from: set.slice(), gen: true, color: tint(src.color, ['lader']), c2: src.c2, c3: src.c3,
         desc: src.name + ': ' + T.lader.tip + '.', m: superOf(src, set) });
       return;
     }
@@ -147,7 +175,7 @@
     const id = set.join('_'), first = NEW.filter(has)[0], pre = function (b) { return has(b) ? T[b].pre : ''; };
     enter(set, {
       name: core ? pre('drohne') + pre('welle') + core.name : SP.TRAITS.solo[id],
-      from: set.slice(), gen: true, color: core ? core.color : M[first].color, c2: core ? M[first].color : '#ffffff', c3: core ? core.c3 : M[first].c3,
+      from: set.slice(), gen: true, color: core ? tint(core.color, NEW.filter(function (b) { return b !== 'lader' && has(b); })) : tint(M[first].color, NEW.filter(function (b) { return b !== first && has(b); })), c2: core ? M[first].color : '#ffffff', c3: core ? core.c3 : M[first].c3,
       desc: (core ? core.name + ': ' : '') + tips.join(', ') + '.', m: m
     });
   };
@@ -166,6 +194,11 @@
     w.m.dmg = (w.m.dmg || 1) * (w.m.homing ? V4.such : Math.max(1, best * V4.plus / power(w.m)));
   }
 
+  Object.keys(M).forEach(function (id) {   // Projektile: Farben für Symbol, Knopf, Schuss und Spur zugleich
+    const d = M[id], f = d.m.form || 'bullet';
+    if (f === 'bullet' || f === 'orb') { d.color = SP.shotColor(d.color, (d.from || []).indexOf('flamme') >= 0); d.c2 = SP.shotColor(d.c2); d.c3 = SP.shotColor(d.c3); }
+  });
+  Object.keys(SP.TRAITS.names).forEach(function (id) { if (!SP.has(M, id)) throw new Error('Eigenname ohne Waffe: ' + id); });
   Object.keys(SP.EIGENHEIT).forEach(function (id) { if (!SP.has(M, id)) throw new Error('Unbekannte Waffe in EIGENHEIT: ' + id); Object.assign(M[id].m, SP.EIGENHEIT[id]); });
 
   /* ---------- Fusionswege ----------

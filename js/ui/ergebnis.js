@@ -59,7 +59,7 @@
       '<button class="x" data-act="fitStore" aria-label="Schließen">✕</button><div class="w-top">' + H.peek(S.key) + '<div class="grow"><small class="fit-k">' + head + '</small>' +
       '<h3>' + H.shy(d.name) + (p.lvl > 1 ? ' <span class="lv">Stufe ' + p.lvl + '</span>' : '') + '</h3>' + H.bars(S.key, S.slot) + '</div></div>' + (S.parts ? H.traitNews(S.parts, S.key) : '') + H.traitList(S.key);
     const more = btn('fitMore', '', 'Weiter kombinieren'), undo = (S.parts && SP.undoKind() === 'craft') || (last && last.slot === S.slot && last.key === S.key && SP.undoKind() === 'install') ? btn('fitUndo', '', 'Rückgängig') : '';
-    if (S.parts && S.parts.some(function (k) { const q = SP.parseKey(k); return q.rate + q.crit > 0; })) h += '<p class="fit-n">Upgrades der Zutaten liegen im Lager.</p>';
+    if (S.parts && (S.uses || S.parts).some(function (k) { const q = SP.parseKey(k); return q.rate + q.crit > 0; })) h += '<p class="fit-n">Upgrades der Zutaten liegen im Lager.</p>';
     if (S.fresh) h += '<div class="fit-r"><span>Ab jetzt beim Händler.</span>' + btn('fitRecipe', '', 'Zum Rezept') + '</div>';
     S.fremd.forEach(function (x) {
       const order = SP.mountOrder(x.ship), at = x.slots.map(function (i) { return i === SP.CO_SLOT ? 'Kanzel' : 'Fassung ' + (order[i] + 1); });

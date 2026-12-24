@@ -43,7 +43,7 @@
     const weg = function (welt0, stages) { return welt.lauf({ L: { id: 'nebel', welt: welt0, waves: [[50]] }, stages: stages, stage: 0, t: 0, p: { x: 200, y: 600 }, weapons: [], blasts: [] }).weg; };
     ok('H Welten: jede Etappe setzt den Reiseweg fort', weg(undefined, undefined) === 0 && weg(0, 2) === 0 && t.near(weg(1, 2), SP.WELTEN.nebel.weg[1][0]));
     ok('H Welten: Darstellung benutzt nie den Zufall des Spiels', griff === 0);
-    ok('H Welten: höchstens 25 MB Bildspeicher', speicher < 25e6);
+    ok('H Welten: höchstens zwei Welten im Speicher, zusammen unter 12 MB', speicher < 12e6);
     SP.ui.show('menu');
   });
 })();

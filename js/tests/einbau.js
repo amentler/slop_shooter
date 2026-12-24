@@ -79,7 +79,7 @@
     tap('[data-act="combine"]'); SP.save.inv['laser:1'] = 1; const before = JSON.stringify(SP.save.inv); UI.wsTab('haendler'); UI.wsTab('lager');
     const f1 = all('.detail.kombi') === 0 && JSON.stringify(SP.save.inv) === before;
     tile('laser:1'); tap('[data-act="combine"]'); tile('rail:1');
-    ok('B Reiterwechsel mittendrin und Ungültiges verbrauchen nichts; nach „Kombination nicht möglich" geht es ohne Neuwahl weiter', f1 && JSON.stringify(SP.save.inv) === before && document.getElementById('toast').textContent === 'Kombination nicht möglich' && all('.detail.kombi') === 1 && tap('[data-act="combineOff"]') && all('.tile.sel') === 1);
+    ok('B Reiterwechsel mittendrin und Ungültiges verbrauchen nichts; nach „Kombination nicht möglich" geht es ohne Neuwahl weiter', f1 && JSON.stringify(SP.save.inv) === before && document.getElementById('toast').textContent === 'Kombination nicht möglich' && all('.detail.kombi') === 1 && tap('[data-act="combineOff"]') && all('.p-lager .tile.sel') === 1);
     ok('B Rücknahme nur direkt danach', (set({ 'laser:1': 2 }, ['laser:1']), act.craft('laser:1', 'laser:1').ok) && (SP.save.ups.rate++, act.undo().why === 'none') && n('laser:2') === 1);
 
     /* Händler und Werkbank führen auf dasselbe Blatt */
@@ -87,9 +87,9 @@
     const g1 = tap('[data-act="pickRecipe"][data-arg="rail"]') && tap('[data-act="pickBuild"]') && all('.fit .btn.pri[data-act="fitInto"]') === 1 && tap('.fit .btn.pri') && s.slots[1] === 'rail:1' && UI.ws.tab() === 'haendler' && tap('[data-act="fitDone"]');
     s.offer = []; UI.wsTab('rezepte'); const rid = (document.querySelector('[data-act="buyRecipe"]') || { dataset: {} }).dataset.arg;
     ok('B Händler: gebaute Waffe sofort einbauen; ein gekauftes Rezept bietet „Bauen" an und führt erst dann zum Blatt', g1 && tap('[data-act="buyRecipe"]') && SP.knows(rid) && UI.bench.state().shop === 'rezepte' && tap('[data-act="showRecipe"]') && UI.bench.state().pick.id === rid && all('[data-act="pickBuild"]') === 1);
-    set({ 'blase:1': 1, 'laser:1': 1, 'gewehr:1': 1 }, ['blase:1']); UI.bench.set('laser:1', 'gewehr:1'); UI.wsTab('werkbank');
-    ok('B Werkbank: bauen, zurücknehmen legt beide Zutaten wieder auf; „Weiter kombinieren" legt das Ergebnis auf', tap('[data-act="benchGo"]') && all('.fit') === 1 && tap('.fit [data-act="fitUndo"]') && UI.bench.state().a === 'laser:1' && UI.bench.state().b === 'gewehr:1' &&
-      tap('[data-act="benchGo"]') && tap('[data-act="fitMore"]') && UI.bench.state().a === 'rail:1' && !UI.bench.state().b);
+    set({ 'blase:1': 1, 'laser:1': 1, 'gewehr:1': 1 }, ['blase:1']); SP.learn('rail'); UI.bench.set('laser:1', 'gewehr:1'); UI.wsTab('werkbank');
+    ok('B Werkbank: bauen, zurücknehmen legt beide Zutaten wieder auf; „Weiter kombinieren" legt das Ergebnis auf', tap('[data-act="benchGo"]') && all('.fit') === 1 && tap('.fit [data-act="fitUndo"]') && UI.bench.state().a === 'laser' && UI.bench.state().b === 'gewehr' &&
+      tap('[data-act="benchGo"]') && tap('[data-act="fitMore"]') && UI.bench.state().a === 'rail' && !UI.bench.state().b);
 
     /* Entdeckt = für immer beim Händler, das Neueste vorn */
     const first = function () { return (document.querySelector('.recs.built .tile') || { dataset: {} }).dataset.arg; }, has = function (id) { UI.wsTab('meine'); return all('.recs.built .tile[data-arg="' + id + '"]') === 1; };

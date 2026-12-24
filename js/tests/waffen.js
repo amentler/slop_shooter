@@ -190,6 +190,20 @@
       SP.game.stop(); SP.game.setTestMods([]); return o;
     };
     const r1 = rg('rail'), r2 = rg('gewehr_laser_lader'), nah = function (a, b) { return Math.abs(a - b) < 1e-6 * Math.max(1, b); };
+    const proj = Object.keys(SP.MODULES).filter(function (id) { const f = SP.MODULES[id].m.form || 'bullet'; return f === 'bullet' || f === 'orb'; }), tabu = function (hex) { const q = SP.hueOf(hex); return q.d > 14 && (q.h < 14 || q.h > 24 && q.h < 94 || q.h > 291); };
+    const gelb = proj.filter(function (id) { const d = SP.MODULES[id]; const q = SP.hueOf(d.color); return [d.color, d.c2, d.c3].some(tabu) || (SP.partsOf(id).indexOf('flamme') >= 0 && q.d > 14 && q.h > 24 && q.h < 169); }), schiff = Object.keys(SP.SHIPS).filter(function (id) { return tabu(SP.shotColor(SP.SHIPS[id].color)); });
+    ok('G keines der ' + proj.length + ' eigenen Projektile ist golden, rot oder magenta, auch nicht in Kern und Spur' + (gelb.length ? ': ' + gelb.slice(0, 5).join(', ') : ''), proj.length > 300 && !gelb.length && !schiff.length && tabu('#ffd84d') && tabu('#ff2e5e') && !tabu('#ff6a1f'));
+    /* Such-Wellen-Waffen: großer Ausschlag im Anflug, läuft vor dem Ziel zusammen und trifft */
+    const bahn = function (id) { return fly(id, function (D, S) {
+      const p = S.p, w = S.weapons[0], e = D.spawnEnemy('panzer', p.x, Math.max(70, p.y - 460)); e.hp = e.maxhp = 1e6; S.pb.length = 0; w.fireT = 9; D.shoot(w);
+      const l = S.pb.slice(), y = e.y, x = e.x; let far = 0; w.fireT = 9; l.forEach(function (b) { b.nah = 1e9; });
+      for (let k = 0; k < 150; k++) { e.x = x; e.y = y; w.fireT = 9; D.update(1 / 60); l.forEach(function (b) { if (S.pb.indexOf(b) >= 0) far = Math.max(far, Math.abs(b.ox || 0)); b.nah = Math.min(b.nah, Math.hypot(b.x - x, b.y - y) - b.r - Math.hypot(b.vx, b.vy) / 60); }); S.eb.length = 0; }
+      return { far: far, hit: l.length > 0 && l.every(function (b) { return b.nah <= e.r + b.r; }) };
+    }); };
+    const sw = ['welle_drohne', 'kanone_flamme_welle_drohne', 'blase_welle_drohne', 'gewehr_welle_drohne', 'laser_blase_welle_drohne'].map(bahn);
+    ok('G Such-Wellen-Waffen schlagen im Anflug mindestens 35 Pixel aus und treffen trotzdem alle: ' + sw.map(function (q) { return Math.round(q.far) + (q.hit ? '' : ' daneben'); }).join(', '), sw.every(function (q) { return q.far >= 35 && q.hit; }));
+    const bunt = Object.keys(SP.MODULES).filter(function (id) { const d = SP.MODULES[id]; return d.gen && SP.fusionRoutes(id).some(function (r) { return r.some(function (z) { const m = SP.MODULES[z]; return m.color === d.color && m.c2 === d.c2; }); }); });
+    ok('G erzeugte Fusionen sehen anders aus als jede ihrer Zutaten' + (bunt.length ? ': ' + bunt.slice(0, 5).join(', ') : ''), !bunt.length);
     ok('G Railgun: drei Gegner hintereinander bekommen je genau einmal denselben vollen Schaden, auch als Superwaffe', [r1, r2].every(function (q) { return q.want > 20 && q.hit.every(function (d) { return nah(d, q.want); }) && q.same && !q.beams && !q.pb; }));
     ok('G Railgun: die Spur bleibt sichtbar und schadet einem hineinfliegenden Gegner nicht', [r1, r2].every(function (q) { return q.seen >= 59 && q.late === 0; }));
     const rw = SP.buildWeapon('rail:1'), rail = Object.keys(M).filter(function (id) { return SP.buildWeapon(id + ':1').rail; });
