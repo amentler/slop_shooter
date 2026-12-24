@@ -263,7 +263,7 @@
     g.bindBuffer(g.ARRAY_BUFFER, qb); g.enableVertexAttribArray(0); g.vertexAttribPointer(0, 2, g.FLOAT, false, 0, 0);
     /* 2 Bloom: verkleinerte Szene samt Schicht in drei Stufen */
     if (bloom) {
-      kx.drawImage(feld, 0, 0, klein.width, klein.height);
+      kx.globalCompositeOperation = 'copy'; kx.drawImage(feld, 0, 0, klein.width, klein.height);
       tex(0, T.szene); g.texImage2D(g.TEXTURE_2D, 0, g.RGB, g.RGB, g.UNSIGNED_BYTE, klein);
       tex(1, z0.t); g.useProgram(P.m.pr); voll(T.ziel[1]);
       g.useProgram(P.d.pr);

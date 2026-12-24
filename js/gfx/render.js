@@ -10,7 +10,7 @@
   gfx.init = function () {
     stage = document.getElementById('stage');
     cv = document.getElementById('cv');
-    ctx = cv.getContext('2d', { alpha: false });
+    ctx = cv.getContext('2d');   // durchsichtig: darunter liegt die Hintergrundwelt (welt.js)
     for (let i = 0; i < 4; i++) { const c = document.createElement('canvas'); bl.push({ c: c, x: c.getContext('2d') }); }
     gfx.buildBg();
   };
@@ -100,12 +100,13 @@
     const c = ctx, p = S.p, t = S.t;
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
-    c.fillStyle = '#03040b'; c.fillRect(0, 0, cv.width, cv.height);
+    const welt = gfx.welt.bild(S);   // eigene Leinwand unter dieser
+    if (welt) c.clearRect(0, 0, cv.width, cv.height); else { c.fillStyle = '#03040b'; c.fillRect(0, 0, cv.width, cv.height); }
     const sa = Math.min(S.shake, 14) * 0.5, sx = Math.sin(t * 61) * sa, sy = Math.cos(t * 53) * sa;   // weiche Schwingung statt Zittern
     V.sx = sx; V.sy = sy;
     c.setTransform(V.scale, 0, 0, V.scale, sx * V.scale, sy * V.scale);
 
-    gfx.drawBg(c, t);          // Nebel + Sterne (Parallax)
+    if (!welt) gfx.drawBg(c, t);   // einfache Kulisse für Missionen ohne eigene Welt
     gfx.leucht.grund();
     gfx.drawTerrain(c);
     FX.drawBodies(c);          // Hüllen zerstörter Gegner (js/gfx/deaths.js), unter allem Lebenden
@@ -223,7 +224,7 @@
     for (const b of bl) { b.x.globalCompositeOperation = 'copy'; b.x.globalAlpha = 1; b.x.drawImage(src, 0, 0, b.c.width, b.c.height); src = b.c; }
     const add = function (z, q, k, a) {   // z = z × k + q × a
       const x = z.x, w = z.c.width, h = z.c.height;
-      x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1 - k; x.fillStyle = '#000000'; x.fillRect(0, 0, w, h);
+      x.globalCompositeOperation = 'destination-in'; x.globalAlpha = k; x.fillRect(0, 0, w, h);   // Deckung mitskalieren: die Leinwand ist durchsichtig
       x.globalCompositeOperation = 'lighter'; x.globalAlpha = a; x.drawImage(q.c, 0, 0, w, h);
     };
     add(bl[2], bl[3], 0.5, 0.45); add(bl[1], bl[2], 0.5, 1);
