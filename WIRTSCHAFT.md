@@ -172,9 +172,10 @@ gezielt einen fehlenden Baustein, statt Stufe-1-Teile zu stapeln.
 
 ### 2.3 Rezepte
 
-1 500 je Rezept, immer 10 unbekannte (`WAFFEN.md` 4.4). Die Liste hat 217 Rezepte (`CRAFTING.md` 3.10), alle zusammen 325 500; üblich 60 Stück = 90 000. Meisterrezepte erscheinen
+400 je Rezept, immer 10 unbekannte (`WAFFEN.md` 4.4). Die Liste hat 217 Rezepte (`CRAFTING.md` 3.10), alle zusammen 86 800; üblich 60 Stück = 24 000. Seit das Probieren an
+der Werkbank nichts kostet, ist der Kauf nur eine Abkürzung; die Beispielrechnungen in 3 rechnen noch mit 1 500. Meisterrezepte erscheinen
 beim Händler nach Mission 5.
-Entdeckerlohn (`CRAFTING.md` 6.1): 500, Meisterrezept 1 500.
+Entdeckerlohn: 100, einmal je selbst gefundenem Rezept der Liste (`SP.FIND_LOHN`), zusammen höchstens 21 700. Er liegt unter dem Kaufpreis, weil Probieren kostenlos ist.
 
 ### 2.4 Waffen-Upgrades (neu kaufbar)
 

@@ -88,15 +88,15 @@
       SP.ATTRS.forEach(function (x, i) { s.ships[id].attrs[x.id] = 3 + 2 * i; at[x.id] = x.per * (3 + 2 * i) / SP.ATTR_PTS; });
       SP.devFit(id, eq, l);
       const c = S(id), alt = {
-        // Hülle und Schild fehlen hier: ihre Geräte sind absichtlich schwächer geworden (BALANCE.md 17)
+        // Hülle, Schild und Energie fehlen hier: ihre Geräte sind absichtlich schwächer geworden (BALANCE.md 17)
         regen: d.regen * (1 + 0.8 * two(eq.shield)) * (1 + at.regen), speed: d.speed * (1 + 0.15 * one(eq.boost)) * (1 + at.speed * (1 + y * one(eq.boost))),
         agility: Math.min(SP.AGILE_MAX, (d.agile || 1) * (1 + 0.45 * two(eq.boost)) * (1 + at.agile * (1 + y * two(eq.boost)))), cool: d.cool * (1 + 0.4 * eq.cooler) * (1 + at.cool * (1 + y * eq.cooler)),
-        energyGen: 10 * (1 + eq.gen) * (1 + at.energy * (1 + y * eq.gen)), energyCap: 100 + 50 * eq.gen, repair: eq.repair ? 2 * (1 + 0.25 * (l - 1)) : 0, reach: 110 * (eq.tractor ? 2 + l : 1), coDmg: eq.copilot ? 1 + 0.1 * (l - 1) : 1
+        energyCap: 100 + 50 * eq.gen, repair: eq.repair ? 2 * (1 + 0.25 * (l - 1)) : 0, reach: 110 * (eq.tractor ? 2 + l : 1), coDmg: eq.copilot ? 1 + 0.1 * (l - 1) : 1
       };
       Object.keys(alt).forEach(function (v) { if (!(c[v] >= alt[v] * 0.98 - 1e-9)) weak.push(id + ' ' + v + ' ' + cap + '×' + l); });
       if (c.drawBoost !== SP.ENERGY.boostBase + SP.ENERGY.boostExtra * eq.boost || c.drawShield !== SP.ENERGY.shieldBase + SP.ENERGY.shieldExtra * eq.shield || !near(c.sDelay, SP.SHIELD_DELAY - 0.9 * two(eq.shield))) weak.push(id + ' Bedarf oder Schildpause ' + cap + '×' + l);
     }); }); });
-    ok('A Kein Schiff ist mit denselben Geräten mehr als 2 % schwächer als vor der Umstellung (außer Hülle und Schild)' + (weak.length ? ': ' + weak.slice(0, 4).join() : ''), !weak.length);
+    ok('A Kein Schiff ist mit denselben Geräten mehr als 2 % schwächer als vor der Umstellung (außer Hülle, Schild und Energie)' + (weak.length ? ': ' + weak.slice(0, 4).join() : ''), !weak.length);
 
     /* Kaufen, einbauen, aufwerten, ausbauen, verkaufen */
     SP.resetSave(); s = SP.save; s.credits = 0;

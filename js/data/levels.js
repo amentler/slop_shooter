@@ -40,7 +40,7 @@
     {
       id: 'nebel', name: 'Ionen-Nebel', boss: 'hydra', tint: '#19c9a0',
       desc: 'Elektrisch geladene Wolken stören die Sensoren. Kommandant Hydra jagt hier.',
-      hpMul: 1.4, dmgMul: 3.7, bossDmg: 0.4, creditMul: 14.5, reward: 6600, first: 8300, druck: { every: 6, boss: 5, art: ['flanke', 'jagd'] },
+      hpMul: 1.4, dmgMul: 3.7, bossDmg: 0.4, creditMul: 13.7, reward: 6600, first: 8300, druck: { every: 5, boss: 4.5, art: ['flanke', 'jagd'] },
       stages: [
         { name: 'Nebelbank', dmg: 1.25, guard: { type: 'panzer', name: 'Nebelwächter', arm: 'streu:2', hp: 420, cr: 1650, way: 'pendel', call: 'kamikaze', every: 5 } },
         { name: 'Gewitterkern', von: 33, ab: 32 }
@@ -53,13 +53,15 @@
         [53, 'schuetze', 6, 0.48, 's'], [58, 'panzer', 3, 0.75, 'v'], [62, 'jaeger', 12, 0.25, 'r'],
         [67, 'drone', 21, 0.1, 'z'],
         /* neu: Querläufer als erste Bedrohung von der Seite – erst ein Paar, später vier */
-        [22.5, 'querlaeufer', 3, 0.7, 'v'], [50.5, 'querlaeufer', 6, 0.54, 'v']
+        [22.5, 'querlaeufer', 3, 0.7, 'v'], [50.5, 'querlaeufer', 6, 0.54, 'v'],
+        /* kleine Gruppen in den Pausen */
+        [11, 'jaeger', 6, 0.28, 'z'], [27, 'drone', 8, 0.18, 's'], [36.5, 'kamikaze', 6, 0.25, 'v'], [46, 'jaeger', 6, 0.28, 'r'], [56, 'kamikaze', 6, 0.25, 's'], [65, 'jaeger', 6, 0.28, 'v']
       ]
     },
     {
       id: 'zitadelle', name: 'Zitadelle', boss: 'leviathan', tint: '#d0348a',
       desc: 'Die Festung des Feindes. Im Kern wartet der Leviathan.',
-      hpMul: 1.7, dmgMul: 3.1, bossDmg: 0.42, creditMul: 13, reward: 10800, first: 13500, druck: { every: 5, boss: 4.6, art: ['flanke', 'jagd', 'zange'] },
+      hpMul: 1.7, dmgMul: 3.1, bossDmg: 0.42, creditMul: 11.4, reward: 10800, first: 13500, druck: { every: 4.3, boss: 4.3, art: ['flanke', 'jagd', 'zange'] },
       stages: [
         { name: 'Vorwerk', dmg: 1.7, guard: { type: 'bollwerk', name: 'Torwache', arm: 'ion:2', hp: 700, cr: 2700, way: 'kreuz', call: 'drone', every: 6 } },
         { name: 'Innenhof', dmg: 1.05, von: 39, ab: 38 }
@@ -72,7 +74,9 @@
         [54, 'kamikaze', 15, 0.18, 'r'], [59, 'jaeger', 15, 0.19, 'z'], [64, 'panzer', 6, 0.6, 'v'],
         [70, 'schuetze', 9, 0.31, 'r'], [75, 'kamikaze', 18, 0.16, 'r'],
         /* neu: Spalter eingeführt (erst zwei allein), Querläufer als Flankendruck */
-        [15, 'spalter', 3, 0.8, 'v'], [47.5, 'querlaeufer', 6, 0.48, 'v'], [67, 'spalter', 5, 0.55, 's']
+        [15, 'spalter', 3, 0.8, 'v'], [47.5, 'querlaeufer', 6, 0.48, 'v'], [67, 'spalter', 5, 0.55, 's'],
+        /* kleine Gruppen in den Pausen */
+        [11, 'kamikaze', 7, 0.25, 'v'], [19.5, 'jaeger', 7, 0.26, 's'], [28.5, 'kamikaze', 7, 0.25, 's'], [43, 'jaeger', 8, 0.25, 'v'], [57, 'jaeger', 8, 0.25, 's'], [72.5, 'jaeger', 8, 0.25, 'v']
       ]
     },
     {
