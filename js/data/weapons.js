@@ -187,13 +187,13 @@
       desc: 'Dauerstrahl geradeaus: trifft sofort, solange du unter dem Ziel bleibst, und endet am ersten Gegner.',
       m: { form: 'beam', dmg: 1.2 } },
     eis: { name: 'Eis', art: 'roh', price: 500, unlock: 1, color: ['#a8f0ff', '#ffffff', '#5ab8ff'],
-      desc: 'Rohstoff: Reif überzieht das eigene Schiff; nur wer es berührt, wird langsamer. Mit einem Träger friert die Waffe Gegner ein.',
+      desc: 'Rohstoff: Reif überzieht das eigene Schiff; nur wer es berührt, wird langsamer. In einer Fusion friert die Waffe Gegner ein.',
       m: { form: 'aura', dmg: 0.1, rate: 0.7, frost: 1 } },
     blitz: { name: 'Elektro', art: 'roh', price: 500, unlock: 0, color: ['#d9b3ff', '#ffffff', '#8a5aff'],
-      desc: 'Rohstoff: Funken laufen über das eigene Schiff und tun fast nichts. Mit einem Träger springt der Schuss von Gegner zu Gegner.',
+      desc: 'Rohstoff: Funken laufen über das eigene Schiff und tun fast nichts. In einer Fusion springt der Schuss von Gegner zu Gegner.',
       m: { form: 'aura', dmg: 0.15, rate: 0.7 } },
     licht: { name: 'Licht', art: 'roh', price: 500, unlock: 0, color: ['#fff6c0', '#ffffff'],
-      desc: 'Rohstoff: ein schwaches Leuchten um das eigene Schiff. Mit einem Träger durchdringt der Schuss seine Ziele.',
+      desc: 'Rohstoff: ein schwaches Leuchten um das eigene Schiff. In einer Fusion durchdringt der Schuss seine Ziele.',
       m: { form: 'aura', dmg: 0.05, rate: 0.7 } },
     flammenwerfer: { name: 'Flammenwerfer', from: ['flamme', 'strahl'], zutat: true, color: ['#ff9a2e', '#ffe14d', '#ff2e1a'],
       desc: 'Kurze Reichweite, trifft alles im Kegel und setzt Gegner in Brand.',
@@ -227,10 +227,13 @@
       m: { form: 'beam', dmg: 1.4, chain: 2 } },
     funkenhagel: { name: 'Funkenhagel', from: ['kanone', 'blitz'], color: ['#e08cff', '#ffffff', '#8a5aff'],
       desc: 'Schnellfeuer aus Funken: jeder Treffer springt auf einen Nachbarn über.',
-      m: { form: 'bullet', rate: 1.9, dmg: 0.74, jitter: 0.04, chain: 1 } }
+      m: { form: 'bullet', rate: 1.9, dmg: 0.74, jitter: 0.04, chain: 1 } },
+    kanone_blase_strahl: { name: 'Berstimpulse', from: ['kanone', 'blase', 'strahl'], color: ['#5affc8', '#ffffff'],
+      desc: 'Zwei Reihen schneller Impulse, jeder platzt am Ziel.',
+      m: { form: 'bullet', count: 1, arc: 0, rate: 1.5, dmg: 0.68, speed: 2.2, jitter: 0.004, size: 1.3, explode: 36, heat: 0.62 } }
   };
   SP.ART = { traeger: { name: 'Träger', text: 'Träger: schießt allein brauchbar' },
-    roh: { name: 'Rohstoff', text: 'Rohstoff: braucht einen Träger' },
+    roh: { name: 'Rohstoff', text: 'Rohstoff: allein nutzlos, wirkt erst in einer Fusion' },
     form: { name: 'Formgeber', text: 'Formgeber: schwach allein, formt andere Waffen' } };
 
   /* Einzelne Werte erzeugter Fusionen, die sonst ihrem Nachbarn zu sehr glichen (js/model/catalog.js legt sie über das Profil) */
@@ -238,6 +241,7 @@
     kanone_streu_strahl: { speed: 1.8 },          // Streu-Impulslauf: langsamer als der Impulslauf, dafür ein Fächer
     gewehr_drohne_lader_strahl: { width: 3 },      // breiter als die gleiche Waffe mit Laser
     kanone_laser_drohne_lader: { speed: 1.9 },     // schneller als mit Energiestrahl
+    kanone_lader_strahl: { size: 1.8 },            // dickere Impulse als mit Laser
     kanone_streu_blase_lader: { explode: 36 }      // die Energieblase bringt die stärkere Explosion
   };
 
@@ -261,7 +265,7 @@
      schwächer, zielsuchende Geschosse am schwächsten. */
   /* Erbe: Verlöre eine Fusion eine Eigenschaft ihrer Zutaten, bekommt sie diese schwach zurück (js/model/traits.js): Untergrenze des
      Profilfelds und, wo es Schaden bringt, ein kleiner Abzug beim Treffer. */
-  SP.ERBE = { durch: { pierce: 1, dmg: 0.94 }, expl: { explode: 24, dmg: 0.96 }, gross: { size: 1.3, width: 1.3 }, tempo: { speed: 1.35, range: 1.35 }, streu: { count: 1, arc: 0.16 } };
+  SP.ERBE = { durch: { pierce: 1, dmg: 0.94 }, expl: { explode: 24, dmg: 0.96 }, gross: { size: 1.3, width: 1.3 }, tempo: { speed: 1.35, range: 1.35 }, streu: { count: 1, arc: 0.16 }, halt: { hold: 0.15 }, kalt: { frost: 0.15 }, kette: { chain: 1 } };
   SP.HOMING_DMG = 0.55;   // Schadensfaktor zielsuchender Geschosse
   SP.AIMING_DMG = 0.7;    // Schadensfaktor von Strahlen und Flammen, die sich selbst ausrichten
   SP.TRAITS = {
@@ -308,6 +312,12 @@
       streu:  { pre: 'Streu-', tip: 'drei auf einmal im Fächer', dmg: 0.43, heat: 0.55, arc: 0.36, plus: { count: 2 } },
       gewehr: { pre: 'Ziel-', tip: 'zielt selbst auf den nächsten Gegner in der Nähe', dmg: 1.2, speed: 1.6, plus: { pierce: 1 } },
       kanone: { pre: 'Schnell-', tip: 'in doppelter Folge', dmg: 0.65, rate: 2, heat: 0.7 }
+    },
+    /* Eis oder Elektro auf einer fertigen Waffe (wo kein Handeintrag und kein Formgeber greift). frost = Kälte je Sekunde bei der Schussfolge
+       des Grundschusses, von frostMin bis frostMax je Treffer (Strahl: je Sekunde); chain = Sprünge, chainBeam beim Strahl */
+    stoff: {
+      eis: { pre: 'Frost-', tip: 'bremst Gegner und friert sie nach und nach ein', dmg: 0.95, frost: 0.8, frostMin: 0.4, frostMax: 2 },
+      blitz: { pre: 'Blitz-', tip: 'springt von Gegner zu Gegner', dmg: 0.95, chain: 1, chainBeam: 2 }
     },
     /* Eigennamen erzeugter Fusionen; ohne Eintrag heißt eine Superwaffe „Super-" + Name der Waffe, aus der sie entsteht. */
     names: { streu_lader: 'Nova-Salve', kanone_lader: 'Geschosshagel', gewehr_lader: 'Präzisionsschuss', laser_lader: 'Laserkanone', blase_lader: 'Plasmakanone',

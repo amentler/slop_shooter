@@ -997,7 +997,7 @@
       SP.recipeList().length === Object.keys(MD).filter(function (id) { return MD[id].from && MD[id].from.length < 4; }).length);
     clear({ 'strahl:1': 2, 'gewehr:1': 1, 'gewehr:2': 1, 'impuls:1': 1, 'strahl:10': 2 }); s.recipes = {};
     const W_c1 = SP.combine('strahl:1', 'strahl:1'), W_c2 = SP.combine('strahl:1', 'gewehr:1'), W_c3 = SP.combine('strahl:1', 'gewehr:2'), W_c4 = SP.combine('strahl:1', 'impuls:1'),
-      W_c5 = SP.combine('strahl:10', 'strahl:10'), W_c6 = SP.combine('zielstrahl:1', 'berststrahl:1'), W_c7 = SP.combine('strahl:1', 'strahl:2');
+      W_c5 = SP.combine('strahl:10', 'strahl:10'), W_c6 = SP.combine('eis:1', 'flamme:1'), W_c7 = SP.combine('strahl:1', 'strahl:2');
     ok('W Ergebnisabfrage: Stufe, unbekannte Fusion', W_c1.ok && W_c1.kind === 'level' && W_c1.key === 'strahl:2' && W_c1.known && W_c2.ok && W_c2.kind === 'fusion' && W_c2.id === 'zielstrahl' && W_c2.key === 'zielstrahl:1' && !W_c2.known);
     ok('W Ergebnisabfrage: ungültig – der Grund bleibt intern, gemeldet wird nur „Kombination nicht möglich"', !W_c3.ok && W_c3.why === 'level' && W_c4.why === 'nofusion' && W_c5.why === 'max' && W_c6.why === 'nofusion' && W_c7.why === 'level' &&
       [W_c3, W_c4, W_c5, W_c6, W_c7, SP.combine('strahl:2', 'streu:1')].every(function (c) { return !c.ok && c.text === 'Kombination nicht möglich'; }));

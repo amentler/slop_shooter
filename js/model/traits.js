@@ -55,6 +55,7 @@
       if (r.pierce) least('pierce', 0);
       if (r.explode) least('explode', 0);
       if (r.size) least(form === 'beam' ? 'width' : 'size', 1);
+      ['hold', 'frost', 'chain'].forEach(function (k) { if (r[k]) least(k, 0); });
       if (r.speed) least(form === 'flame' ? 'range' : 'speed', 1);
       if (r.count) { m.count = r.count; m.arc = r.arc; m.dmg = (m.dmg || 1) / 2; m.heat = (m.heat || 1) / 2; }
       if (r.dmg && form !== 'flame' && !m.charge) { m.dmg = (m.dmg || 1) * r.dmg; cut[id] = (cut[id] || 1) * r.dmg; }
@@ -63,11 +64,11 @@
     const done = {}, inherit = function (id) {   // erst die Zutaten, dann die Waffe selbst
       if (done[id]) return;
       done[id] = true;
-      const routes = SP.fusionRoutes(id);
-      routes.forEach(function (r) { r.forEach(inherit); });
+      const routes = SP.fusionRoutes(id), parts = SP.partsOf(id);
+      parts.forEach(inherit);
       const own = M[id].m.charge && routes.filter(function (r) { return r.indexOf('lader') >= 0; })[0];
       if (own) M[id].m.dmg *= cut[own[own[0] === 'lader' ? 1 : 0]] || 1;
-      routes.forEach(function (r) { r.forEach(function (z) { SP.traitLost(z, id).forEach(function (t) { give(id, t); }); }); });
+      parts.forEach(function (z) { SP.traitLost(z, id).forEach(function (t) { give(id, t); }); });
     };
     Object.keys(M).forEach(inherit);
   })();

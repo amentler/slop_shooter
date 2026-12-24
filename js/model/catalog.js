@@ -42,16 +42,15 @@
   const ofSet = function (set) { return set.length === 1 ? kern(set[0]) : M[idOf(set)] || null; };
   const enter = function (set, d) { const id = set.join('_'); M[id] = d; SETS[setKey(set)] = id; };
   const inSet = function (set) { return function (b) { return set.indexOf(b) >= 0; }; };
-  /* Zutaten, die nur über einen Zweier oder als Zutat des Lasers in Fusionen kommen */
-  const RAW = ['eis', 'blitz'], CARRY = ['kanone', 'blase', 'strahl'], FORMER = ['streu', 'gewehr', 'kanone'];
-  /* Kombinationen mit den neuen Bausteinen: Licht steckt als Laser in den Kennungen (Umwege unten), Feuer mit Strahl ist der
-     Flammenwerfer; Eis und Elektro brauchen genau einen Träger (Schnellfeuer zählt neben der Energieblase als Formgeber). */
+  const FORMER = ['streu', 'gewehr', 'kanone'];
+  /* Welche Mengen gibt es als Waffe? Licht wirkt überall als Laser; der Energiestrahl steckt schon im Laser und, neben Feuer, im
+     Flammenwerfer (siehe norm unten). Feuer und Eis heben sich auf. Rohstoffe allein ergeben keine Waffe – Feuer mit Elektro
+     steht für den Flammenwerfer mit Elektro. */
+  const RAW = BASES.filter(function (b) { return M[b].art === 'roh'; });
   const allowed = function (set) {
-    const has = inSet(set), raw = set.filter(inSet(RAW)).length;
-    if (!raw && !has('strahl') && !has('licht')) return true;
-    if (has('licht') || has('laser') || has('flamme') || raw > 1) return false;
-    if (raw) return has('strahl') ? !has('kanone') && !has('blase') : has('blase') || has('kanone');
-    return !(set.length > 2 && has('kanone') && has('blase'));
+    const has = inSet(set);
+    if (has('licht') || (has('strahl') && (has('laser') || (has('flamme') && set.length > 2))) || (has('flamme') && has('eis'))) return false;
+    return !set.every(inSet(RAW)) || (set.length === 2 && has('flamme') && has('blitz'));
   };
   /* Formgeber f auf der Fusion core */
   const formed = function (set, core, f) {
@@ -61,6 +60,20 @@
     if (F.arc) m.arc = F.arc;
     Object.keys(F.plus || {}).forEach(function (k) { m[k] = (m[k] || 0) + F.plus[k]; });
     enter(set, { name: F.pre + core.name, from: set.slice(), gen: true, color: core.color, c2: M[f].color, c3: core.c3, desc: core.name + ': ' + F.tip + '.', m: m });
+  };
+  /* Eis oder Elektro auf der Waffe aus den übrigen Zutaten; false, wenn es die nicht gibt */
+  const coated = function (set) {
+    return ['blitz', 'eis'].filter(inSet(set)).some(function (b) {
+      const core = ofSet(set.filter(function (x) { return x !== b; })), Q = SP.TRAITS.stoff[b], m = {};
+      if (!core || core.m.form === 'aura') return false;
+      Object.keys(core.m).forEach(function (k) { m[k] = core.m[k]; });
+      const beam = m.form === 'beam' && !m.charge;
+      m.dmg = (m.dmg || 1) * Q.dmg;
+      if (Q.frost) m.frost = beam ? Q.frostMax : Math.max(Q.frostMin, Math.min(Q.frostMax, Q.frost / ((m.rate || 1) * Math.sqrt(1 + (m.count || 0)))));
+      if (Q.chain) m.chain = beam ? Q.chainBeam : Q.chain;
+      enter(set, { name: Q.pre + core.name, from: set.slice(), gen: true, color: core.color, c2: M[b].color, c3: core.c3, desc: core.name + ': ' + Q.tip + '.', m: m });
+      return true;
+    });
   };
   /* Superwaffe: die Waffe src (Basiswaffe oder Zweier-Fusion) als aufgeladener, von Hand ausgelöster Schuss. Eine Ladung
      enthält den Schaden der Automatik-Waffe über die Ladezeit mal bonus; die Form der Entladung folgt aus Art und Zutaten. */
@@ -98,22 +111,24 @@
     if (set.indexOf('lader') >= 0) {   // aufladend: Superwaffe der Waffe aus den übrigen Zutaten
       const id = set.join('_'), rest = set.filter(function (b) { return b !== 'lader'; });
       const src = ofSet(rest);
-      if (!src || src.m.form === 'aura') return;
+      if (!src || src.m.form === 'aura') { coated(set); return; }
       enter(set, { name: SP.TRAITS.names[id] || T.lader.pre + src.name, from: set.slice(), gen: true, color: src.color, c2: src.c2, c3: src.c3,
         desc: src.name + ': ' + T.lader.tip + '.', m: superOf(src, set) });
       return;
     }
     const olds = set.filter(function (b) { return OLD.indexOf(b) >= 0; }), has = function (b) { return set.indexOf(b) >= 0; };
     if (olds.length === set.length) {   // Kombinationen ohne Eigenschaft sind von Hand definiert – außer Formgeber auf neuen Zweiern
-      if (set.length < 3 || idOf(set)) return;
+      if (idOf(set)) return;
+      if ((has('flamme') || has('laser')) && coated(set)) return;   // Flammenwerfer und Laser haben eigene Waffen mit jedem Formgeber: die behalten ihre Form
       for (let i = 0; i < FORMER.length; i++) {
         const f = FORMER[i], rest = set.filter(function (b) { return b !== f; }), c = rest.length < set.length && ofSet(rest);
-        if (c && !(set.some(inSet(['strahl'])) && f === 'kanone' && c.m.form === 'beam')) { formed(set, c, f); return; }
+        if (c && c.m.form !== 'aura' && !(f === 'kanone' && c.m.form === 'beam')) { formed(set, c, f); return; }
       }
+      coated(set);
       return;
     }
     const core = olds.length ? ofSet(olds) : null;
-    if (olds.length && (!core || core.m.form === 'aura')) return;   // Rohstoff ohne Träger
+    if (olds.length && (!core || core.m.form === 'aura')) { coated(set); return; }   // nur Rohstoff neben Welle und Suche
     const m = {}, src = core ? core.m : {};
     Object.keys(src).forEach(function (k) { m[k] = src[k]; });
     m.form = m.form || 'bullet';
@@ -158,13 +173,14 @@
      diesem Paar entsteht (bei mehreren die erste in der Reihenfolge von MODULES). Eine Zweier-Fusion entsteht aus ihren
      beiden Basiswaffen, eine Dreifach-Fusion aus jeder Zweier-Fusion ihrer Basiswaffen plus der fehlenden dritten, ein Vierer aus
      jeder Dreifach-Fusion plus der fehlenden vierten oder aus zwei Zweier-Fusionen. Dazu:
-       Licht   leistet neben einem Träger dasselbe wie der Laser (Licht + Energieblase = Photonengeschoss);
-       Feuer   braucht einen Träger: neben einer Waffe ohne Träger steht an seiner Stelle der Flammenwerfer; neben einem
-               Träger geht beides.
+       Licht   leistet neben jeder Waffe dasselbe wie der Laser (Licht + Energieblase = Photonengeschoss);
+       Feuer   und Flammenwerfer leisten neben jeder Waffe dasselbe; zwei Rohstoffe allein verbinden sich nicht.
+     SP.fusionOf nimmt darüber hinaus jedes Paar, dessen Zutaten zusammen eine Waffe ergeben, auch wenn beide etwas gemeinsam haben
+     (Railgun + Splitterlauf = Prismen-Railgun); was doppelt ist, zählt einmal.
      Der billigste Weg steht vorn: ihn nennt auch das Zerlegen, sonst käme dabei mehr heraus, als hineingesteckt wurde. */
-  const ROUTES = {}, PAIRS = {}, COST = {}, ORDER = {};
+  const ROUTES = {}, COST = {}, ORDER = {};
   Object.keys(M).forEach(function (id, i) { ORDER[id] = i; });
-  const carries = function (id) { return (M[id].from || [id]).some(function (b) { return CARRY.indexOf(b) >= 0 || b === 'laser'; }); };
+  const raw = function (id) { return M[id].art === 'roh'; };
   const routesOf = function (id) {
     const d = M[id], base = [], out = [];
     if (!d.from) return [];
@@ -180,9 +196,9 @@
     base.forEach(function (r) {
       if (r[0] === 'flamme' || (r[0] === 'laser' && r[1] !== 'flamme')) r = [r[1], r[0]];   // die ersetzbare Zutat hinten; Flamme + Laser: Hitzestrahl
       const a = r[0], b = r[1];
-      if (b === 'flamme' && id !== 'flammenwerfer') { if (carries(a)) out.push(r); out.push([a, 'flammenwerfer']); }
+      if (b === 'flamme' && id !== 'flammenwerfer') { if (!raw(a)) out.push(r); out.push([a, 'flammenwerfer']); }
       else out.push(r);
-      if (b === 'laser' && a !== 'laser') { if ((M[a].from || [a]).some(function (x) { return x === 'kanone' || x === 'blase'; })) out.push([a, 'licht']); }
+      if (b === 'laser' && a !== 'laser' && !raw(a)) out.push([a, 'licht']);
       if (a === 'laser' && b === 'flamme') out.push(['flammenwerfer', 'licht']);
     });
     return out;
@@ -196,14 +212,34 @@
     const sum = function (r) { return SP.baseCost(r[0]) + SP.baseCost(r[1]); };
     ROUTES[id] = routesOf(id).map(function (r, i) { return { r: r, i: i }; }).sort(function (a, b) { return sum(a.r) - sum(b.r) || a.i - b.i; }).map(function (x) { return x.r; });
     if (M[id].from && !ROUTES[id].length) throw new Error('Fusion ohne Weg: ' + id);
-    ROUTES[id].forEach(function (r) {
-      [r[0] + '|' + r[1], r[1] + '|' + r[0]].forEach(function (k) { if (!SP.has(PAIRS, k)) PAIRS[k] = id; });
-    });
   });
   /* Herstellungswege einer Fusion: Liste von Zutaten-Paaren [Waffe, Waffe] (eine Kopie – der Aufrufer darf sie ändern). */
   SP.fusionRoutes = function (id) { return SP.has(ROUTES, id) ? ROUTES[id].map(function (r) { return r.slice(); }) : []; };
-  /* Welche Fusion entsteht aus diesen beiden Waffen? (null = keine) */
-  SP.fusionOf = function (idA, idB) { const k = idA + '|' + idB; return SP.has(PAIRS, k) ? PAIRS[k] : null; };
+  /* Zutaten als Bitmaske. norm: Licht zählt als Laser; der Energiestrahl geht im Laser und neben Feuer im Flammenwerfer auf. */
+  const BIT = {}, MASK = {}, BYMASK = {};
+  BASES.forEach(function (b, i) { BIT[b] = 1 << i; });
+  const norm = function (m) {
+    if (m & BIT.licht) m = m & ~BIT.licht | BIT.laser;
+    if (m & BIT.strahl && (m & BIT.laser || (m & BIT.flamme && m & ~(BIT.flamme | BIT.strahl)))) m &= ~BIT.strahl;
+    return m;
+  };
+  Object.keys(M).forEach(function (id) {
+    MASK[id] = SP.has(BIT, id) ? BIT[id] : M[id].from.reduce(function (s, b) { return s | BIT[b]; }, 0);
+    if (!raw(id) && !SP.has(BYMASK, MASK[id])) BYMASK[MASK[id]] = id;
+  });
+  /* Welche Fusion entsteht aus diesen beiden Waffen? (null = keine: zwei Rohstoffe, Feuer gegen Eis, mehr als vier Zutaten
+     oder nichts, was nicht schon in einer der beiden steckt) */
+  SP.fusionOf = function (idA, idB) {
+    if (!SP.has(MASK, idA) || !SP.has(MASK, idB) || (raw(idA) && raw(idB))) return null;
+    const m = norm(MASK[idA] | MASK[idB]);
+    const own = function (id) { return raw(id) ? MASK[id] : norm(MASK[id]); };   // Licht + Energiestrahl = Laser
+    return m !== own(idA) && m !== own(idB) && SP.has(BYMASK, m) ? BYMASK[m] : null;
+  };
+  /* Alle Waffen, die in der Waffe id aufgehen können (Zutat auf irgendeinem Weg) */
+  SP.partsOf = function (id) {
+    const m = norm(MASK[id]);
+    return M[id].from ? Object.keys(M).filter(function (a) { return a !== id && norm(MASK[a] | m) === m; }) : [];
+  };
 
   /* Raketen gibt es nicht mehr. Waffen aus alten Spielständen werden umgewandelt: der Raketenwerfer in die Fusion aus
      Energieblase und Flammenwerfer, eine Raketen-Fusion in ihre Waffe ohne den Raketen-Anteil. Andere Kennungen bleiben. */

@@ -358,7 +358,9 @@
         if (sys.near(o, b.x, b.y, b.explode)) damage(o, d * 0.5, false);
       }
     }
-    if (b.frost || b.chain || b.hold) sys.strike(b, e, d);
+    if (b.chain && b.form === 'flame') {   // Flammen treffen im Dauerlauf: der Funke springt im selben Takt wie beim Strahl
+      if (b.w && S.t >= (b.w.funkT || 0)) { b.w.funkT = S.t + SP.ZUSTAND.kette.takt; sys.strike(b, e, d * 3); }
+    } else if (b.frost || b.chain || b.hold) sys.strike(b, e, d);
     if (show || crit) FX.hit(b, e, crit, d);
     if (b.tier > 1 && b.form !== 'flame') superHit(b, d, show);
   }
@@ -389,7 +391,7 @@
         if (cnt > w.pierce) { len = Math.max(10, h.d - h.r * 0.4); break; }
       }
       if (len > tl) len = tl;
-      if (first && (w.chain || w.explode)) beamTick(w, i, first, bx + dx * first.d, oy + dy * first.d, dps);
+      if (first && (w.chain || w.hold || w.explode)) beamTick(w, i, first, bx + dx * first.d, oy + dy * first.d, dps);
       FX.beam(bx, oy, dx, dy, len, len < V.H + 200, half, w, dt);
       S.beams.push({ a: a, len: len, half: half, x: bx, y: oy, color: w.color, c2: w.c2, c3: w.c3, tg: w.tg, rb: w.rb, n: load });
     }
@@ -399,7 +401,7 @@
     const S = G.S, T = SP.ZUSTAND.kette.takt, at = w.tickAt || (w.tickAt = []);
     if (S.t < (at[i] || 0)) return;
     at[i] = S.t + T;
-    if (w.chain) sys.strike({ chain: w.chain, color: w.color }, h.e, dps * T);
+    if (w.chain || w.hold) sys.strike({ chain: w.chain, hold: w.hold, color: w.color }, h.e, dps * T);
     if (!w.explode) return;
     FX.ring(x, y, w.explode, w.color, 0.25);
     for (const o of S.enemies) if (o !== h.e && !o.dead && o.y > -o.r && sys.near(o, x, y, w.explode)) dot(o, dps * T * 0.5);
