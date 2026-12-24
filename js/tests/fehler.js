@@ -114,4 +114,66 @@
     t.ok('T Stufenwechsel lässt kein leeres Bild stehen, das nächste Bild kommt in neuer Größe', da && danach === 1);
     Q.lager.schreiben(null); Q.sitzung(); SP.importSave(keep);
   });
+
+  /* Führt f mit einem echten, danach wiederhergestellten Browserspeicher aus */
+  const speicher = function (f) {
+    const alt = {}, ro = SP.saveReadonly, keep = SP.exportSave(), set = Storage.prototype.setItem;
+    for (let i = 0; i < localStorage.length; i++) alt[localStorage.key(i)] = localStorage.getItem(localStorage.key(i));
+    try { localStorage.clear(); SP.saveReadonly = false; SP.load(); if (SP.ui.speicherNeu) SP.ui.speicherNeu(); f(SP.META.saveKey, set); } finally { if (SP.ui.speicherNeu) SP.ui.speicherNeu();
+      Storage.prototype.setItem = set; SP.saveReadonly = true; if (G.S) G.stop();
+      localStorage.clear(); Object.keys(alt).forEach(function (k) { localStorage.setItem(k, alt[k]); });
+      SP.importSave(keep); SP.saveReadonly = ro; const o = document.getElementById('overlay'); o.className = ''; o.innerHTML = ''; SP.emit('save'); SP.ui.show('menu');
+    }
+  };
+
+  T.push(function zweitabs(t) {
+    speicher(function (KEY) {
+      const da = function () { return JSON.parse(localStorage.getItem(KEY)); }, fremd = function (o) { const v = localStorage.getItem(KEY), n = JSON.stringify(Object.assign(da(), o)); localStorage.setItem(KEY, n); window.dispatchEvent(new StorageEvent('storage', { key: KEY, oldValue: v, newValue: n, storageArea: localStorage })); };
+      const frage = function () { return !!document.querySelector('#speicher.on'); };
+      SP.resetSave(); SP.save.credits = 100; SP.persist(); SP.ui.show('hangar');
+      fremd({ credits: 5000 }); const a = SP.save.credits === 5000 && !frage(); SP.act.setShake(false); const b = da().credits === 5000 && da().shake === false;
+      t.ok('T zwei Tabs: ohne laufenden Flug gilt sofort der Stand des anderen, nichts geht verloren', a && b);
+      /* ohne die Meldung des Browsers (Tab stand still): nicht überschreiben, nachfragen */
+      localStorage.setItem(KEY, JSON.stringify(Object.assign(da(), { credits: 7000 }))); SP.act.setShake(true);
+      const c = da().credits === 7000 && frage(), d = t.tap('#speicher [data-act="spFremd"]') && SP.save.credits === 7000 && !frage();
+      /* im Flug: der Flug hält an, beide Stände bleiben, der Spieler wählt */
+      SP.ui.actions.start(0); G.S.credits = 300; fremd({ credits: 9000 }); const e = !!G.S && G.isPaused() && frage(); window.dispatchEvent(new Event('pagehide')); const f = da().credits === 9000 && SP.save.credits === 7300;
+      const g = t.tap('#speicher [data-act="spEigen"]') && da().credits === 7300 && !frage() && !!G.S; SP.ui.actions.quit();
+      t.ok('T zwei Tabs: fremder Stand wird nie still überschrieben, der eigene Flug nie still verworfen ' + [c, d, e, f, g].map(Number).join(''), c && d && e && f && g);
+      /* Import und Löschen sind ausdrücklich gewollt und fragen nicht */
+      localStorage.setItem(KEY, JSON.stringify(Object.assign(da(), { credits: 1 }))); const h = SP.act.importSave(JSON.stringify({ v: 4, eco: 9, credits: 55 })).ok && da().credits === 55 && !frage();
+      t.ok('T zwei Tabs: ein Import ersetzt den Stand ohne Rückfrage', h);
+    });
+  });
+
+  T.push(function speichervoll(t) {
+    speicher(function (KEY, set) {
+      const frage = function () { return !!document.querySelector('#speicher.on'); }, zu = function () { t.tap('#speicher [data-act="spZu"]'); };
+      SP.resetSave(); SP.save.credits = 100; SP.persist();
+      /* knapp: Flugberichte weichen dem Spielstand, die Sicherungen bleiben */
+      const flug = KEY + '-bericht', sicher = SP.KAMPAGNE_KEYS[0]; localStorage.setItem(flug, 'x'.repeat(900)); localStorage.setItem(sicher, 'alt');
+      let max = 0; for (let i = 0; i < localStorage.length; i++) max += localStorage.key(i).length + localStorage.getItem(localStorage.key(i)).length;
+      Storage.prototype.setItem = function (k, v) { let n = k.length + String(v).length; for (let i = 0; i < this.length; i++) { const x = this.key(i); if (x !== k) n += x.length + this.getItem(x).length; } if (n > max) throw new Error('voll'); return set.call(this, k, v); };
+      for (let i = 0; i < 20; i++) SP.save.offer.push('laser'); SP.save.had['x'.repeat(200)] = 1; SP.save.credits = 101;
+      const a = SP.persist() && localStorage.getItem(flug) === null && localStorage.getItem(sicher) === 'alt' && JSON.parse(localStorage.getItem(KEY)).credits === 101 && !frage();
+      /* gesperrt: Berichte bleiben, der Spieler erfährt es einmal; ein Import sagt, dass er nicht gespeichert ist */
+      Storage.prototype.setItem = set; localStorage.setItem(flug, 'y'); const zuSperre = function (k, v) { if (k === KEY) throw new Error('gesperrt'); return set.call(this, k, v); }; Storage.prototype.setItem = zuSperre;
+      const b = SP.act.setShake(false).ok && frage() && !!document.querySelector('#speicher [data-act="spExport"]'); const c = localStorage.getItem(flug) === 'y';
+      zu(); SP.act.setShake(true); const d = !frage(), r = SP.act.importSave(JSON.stringify({ v: 4, eco: 9, credits: 55 }));
+      t.ok('T voller Speicher: Flugberichte weichen zuerst; gesperrter: einmal gemeldet, Import meldet den Fehlschlag ' + [a, b, c, d, r.ok, r.gespeichert].join(), a && b && c && d && r.ok && r.gespeichert === false && SP.save.credits === 55);
+    });
+  });
+
+  T.push(function defekt(t) {
+    speicher(function (KEY, set) {
+      /* Das Aufheben scheitert: der Rohtext bleibt stehen, bis er gesichert ist */
+      localStorage.setItem(KEY, '{erster'); Storage.prototype.setItem = function (k, v) { if (k !== KEY) throw new Error('voll'); return set.call(this, k, v); };
+      SP.load(); SP.persist(); const a = localStorage.getItem(KEY) === '{erster' && SP.brokenSave() === '{erster';
+      Storage.prototype.setItem = set; const b = SP.persist() && SP.brokenSave() === '{erster' && localStorage.getItem(KEY).charAt(1) === '"';
+      t.ok('T unlesbarer Spielstand wird nie überschrieben, bevor er aufgehoben ist ' + [a, b].join(), a && b);
+      /* ein zweiter verdrängt den ersten nicht */
+      localStorage.setItem(KEY, '{zweiter'); SP.load(); const c = SP.brokenSave() === '{zweiter'; SP.load(); SP.dropBrokenSave(); const d = SP.brokenSave() === '{erster'; SP.dropBrokenSave();
+      t.ok('T ein zweiter unlesbarer Spielstand verdrängt den ersten nicht ' + [c, d].join(), c && d && SP.brokenSave() === null);
+    });
+  });
 })();

@@ -712,3 +712,5 @@ body.testing #testpanel { display: block; width: var(--testbar-w); height: 100%;
 #hud-echo .bar i { position: absolute; left: 0; top: 0; height: 100%; background: currentColor; opacity: .8; } #hud-echo .bar b { position: absolute; top: 0; height: 100%; background: #8ff2ea; opacity: .55; }
 /* Reduzierte Blitze (Einstellungen): kein Aufblitzen des ganzen Rückblicks */
 body.blitze-aus .ab-blitz { display: none !important; }
+#speicher { position: fixed; inset: 0; z-index: 95; display: none; align-items: center; justify-content: center; background: rgba(var(--c-bg-rgb),.82); }
+#speicher.on { display: flex; }

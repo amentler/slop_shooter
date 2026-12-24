@@ -267,7 +267,7 @@
   A.importSave = function (text) {
     if (!SP.importSave(text)) return no('none');
     SP.emit('save');
-    return { ok: true };
+    return { ok: true, gespeichert: SP.gespeichert };
   };
   A.resetSave = function () { SP.resetSave(); SP.bericht.loeschen(); SP.emit('save'); return { ok: true }; };
   A.dropBrokenSave = function () { SP.dropBrokenSave(); SP.emit('save'); return { ok: true }; };

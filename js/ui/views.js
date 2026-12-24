@@ -107,8 +107,7 @@
 
     /* Spielstand */
     'export': function () {
-      const text = $('save-text').value = SP.exportText();
-      const a = document.createElement('a');
+      const text = SP.exportText(), feld = $('save-text'), a = document.createElement('a'); if (feld) feld.value = text;
       a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
       a.download = SP.META.exportFile;
       document.body.appendChild(a); a.click(); a.remove();
@@ -156,7 +155,8 @@
       frage.scrollIntoView({ block: 'nearest' });
       return;
     }
-    if (SP.act.importSave(text).ok) toast('Spielstand importiert');
+    const r = SP.act.importSave(text);
+    if (r.ok) toast(r.gespeichert ? 'Spielstand importiert' : 'Imported, but this browser cannot save it');
     else { toast('Ungültiger Spielstand'); SP.audio.play('error'); }
   }
   document.addEventListener('change', function (e) {

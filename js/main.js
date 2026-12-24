@@ -974,7 +974,7 @@
         a2ok = SP.brokenSave() === '{nix' && localStorage.getItem(LSB) === '{nix' && SP.save.credits === SP.START_CREDITS && SP.save.inv['blase:1'] === 1;
         localStorage.setItem(LS, '42'); SP.load();
         a2num = SP.brokenSave() === '42' && SP.save.credits === SP.START_CREDITS;
-        SP.dropBrokenSave(); a2num = a2num && SP.brokenSave() === null;
+        SP.dropBrokenSave(); a2num = a2num && SP.brokenSave() === '{nix'; SP.dropBrokenSave(); a2num = a2num && SP.brokenSave() === null;
         localStorage.setItem(LS, '{"v":3,"eco":1,"credits":77}'); SP.load();
         a2num = a2num && SP.brokenSave() === null && SP.save.credits === 77;
         /* E: Spielstand aus der Zeit vor der Umstellung (ohne eco): Credits × 25, genau einmal – auch über Speichern und erneutes Laden */
