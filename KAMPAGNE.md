@@ -13,7 +13,7 @@ Stand 24.12.2026, Entwurf, nichts davon gebaut oder gemessen, wo es nicht dabeis
 | 4 | Zitadelle | Ausbau 3 | Rostland | Leviathan | **enger Gang mit Schließtoren** | vorziehen oder warten | Tiefenecho, Waffen bis Stufe 4 | 3:00 |
 | 5 | Leihflug „Fünf Schuss“ | Konzept | Schwefelschlucht | Fenris | **fremdes Flugzeug**, fünf Aufladewaffen | zielen, Zeitpunkt wählen | eine der fünf Waffen, Fenrisrudel | 2:30 |
 | 6 | Minengürtel | Ausbau 4 | Geknackter Planet | Arachne | **Mauer** durchschießen | Bresche wählen, Mauer als Deckung | Spinnennetz, Waffen bis Stufe 6 | 3:30 |
-| 7 | Kernschmelze | Konzept | Dämmerungsgrenze | Janus | **Labyrinth voller Geschütze, die man nicht alle beschießen darf** | Feuer zurückhalten, Weg wählen | Zwillingsgestirn, Waffenkühler Stufe 4 | 4:00 |
+| 7 | Kernschmelze | Konzept | Dämmerungsgrenze | Janus | **Labyrinth, in dem jeder eigene Schuss den Reaktor aufheizt** | nur das Wichtige abschießen, dem Rest ausweichen | Zwillingsgestirn, Waffenkühler Stufe 4 | 4:00 |
 | 8 | Schlund | Ausbau 5 | Das Loch | Erebos | **Schilde** brechen | Waffen nach Eigenschaft wählen | Schwarze Sonne, Waffen bis Stufe 8, Geld für die Aegis | 4:30 |
 | 9 | Spiegelbild | Konzept | Polarlichtsee | Narziss | **Duell gegen das eigene Schiff** | die eigene Ausrüstung von der anderen Seite sehen | Kaleidoskop, ein Wingman in Gestalt des eigenen Schiffs | 3:30 |
 | 10 | Echo | Konzept | Im Leib | Matriarchin | **mit den eigenen früheren Durchgängen zusammenarbeiten** | den eigenen Flug planen | Glutbrut, ein zweites Exemplar der eigenen Hauptwaffe | 3:30 |
@@ -41,18 +41,22 @@ Zusammen 35,5 Minuten Flug ohne Niederlage. Mission 7, 9 und 10 folgen den Urtei
 
 ### Mission 7: Kernschmelze
 
-Man fliegt mitten durch ein riesiges Kraftwerk. Es füllt das ganze Feld, nichts darin fliegt: Alle Gegner sind Geschütze und stehen fest auf Wänden, Stegen und Rohren. Dies ist auch das gewünschte Labyrinth.
+Man fliegt mitten durch ein riesiges, verwinkeltes Kraftwerk. Es füllt das ganze Feld, nichts darin fliegt: Alle Gegner sind Geschütze und stehen fest auf Wänden, Stegen und Rohren. Dies ist auch das gewünschte Labyrinth.
 
-- **Regel.** Geschütze auf **grauem** Grund darf man abschießen. Geschütze auf **glühenden** Leitungen hängen am Reaktor: Jeder Treffer dort heizt ihn auf. An ihnen fliegt man ohne Schuss vorbei oder so, dass die eigene Schusslinie daneben liegt. Nur Treffer zählen, nicht Schüsse ins Leere.
-- **Kühlen.** Der Kern kühlt von selbst, wenn man ihn in Ruhe lässt, schneller durch Treffer auf blaue Ventile. Eiswaffen heizen nie, sie kühlen; Feuer heizt doppelt. Mit jeder Ausrüstung zu schaffen, mit Eis leichter.
-- **Das Labyrinth.** Die Gänge springen von Seite zu Seite, man muss quer durchs Feld. Fünfmal gabelt sich der Weg. Blaue Rohre führen durch den kühlen Gang mit vielen grauen Geschützen, rote durch den heißen: kürzer, mehr Beute, fast alles glüht. Beide führen weiter; Sackgassen gibt es nicht.
-- **Ablauf.** Etappe 1: graue Geschütze, dann ein einzelnes glühendes, dann beide gemischt, erste Gabelung. Etappe 2: enge Gänge mit Lücken im Feuer, durch die man still hindurchschlüpft, vier Gabelungen, dann der Kern.
-- **Boss.** Janus sitzt im Kern und wendet dem Schiff angekündigt mal das kalte, mal das heiße Gesicht zu. Treffer auf das heiße heizen den Reaktor, auf das kalte kühlen sie. In der letzten Phase ist der Reaktor ohnehin verloren: Jetzt darf alles feuern.
-- **Hochformat.** Ein Gang ist mindestens 130 von 400 breit. Grau und Glut unterscheiden sich auch in Form und Bewegung, nicht nur in der Farbe. Den Stand zeigen ein Balken oben, das Leuchten der Wände und ein lauter werdendes Brummen. Alle Waffen auf einmal schweigen nach langem Druck auf einen Waffenknopf, ein zweiter schaltet sie wieder ein. Selbstzielende Waffen lassen glühende Geschütze aus.
-- **Fehler.** Läuft der Balken voll, gibt es Alarm, dann eine Hitzewelle: Sie kostet ein Viertel von Hülle und Schild, und der Balken fällt auf die Hälfte. Allein daran stirbt man nicht. Eine Wandberührung kostet den üblichen kleinen Treffer.
-- **Warum es Spaß macht.** Man ist stark und muss sich beherrschen, sieht die Drohung wachsen und darf am Ende alles loslassen.
+- **Regel.** Jeder eigene Schuss heizt den Reaktor kräftig auf, ob er trifft oder nicht. Alle Geschütze abzuschießen geht also nicht auf. Man sucht sich die wenigen aus, die es wert sind.
+- **Zwei Arten von Geschützen.** **Raketenwerfer** schicken alle 2,5 s zwei zielsuchende Raketen, solange sie im Bild sind: Die muss man ausschalten. **Rohrgeschütze** schießen gerade Projektile auf fester, vorher sichtbarer Bahn: Ihnen weicht man aus. Sie halten doppelt so viel aus und lohnen den Schuss nicht. Auf vier Rohrgeschütze kommt etwa ein Werfer.
+- **Raketen.** Werte des Spürers aus `MECHANIKEN.md` 3.3: höchstens vier zugleich, lenken 2,2 s, kommen nie von unten zurück. Man kann sie auch ohne Schuss an einer Wand zerschellen lassen.
+- **Hitze.** Sie zählt nach dem Schaden, den ein Schuss anrichten könnte, nicht nach der Zahl der Geschosse. So heizen Schnellfeuer, Strahl und ein einzelner Kanonenschlag für dieselbe Wirkung gleich viel. Startwerte: Einen Werfer auszuschalten kostet rund 15 % des Balkens, ein Rohrgeschütz rund 30 %. Dauerfeuer füllt ihn in etwa 8 s, auch mit der stärksten Ausrüstung nie unter 5 s. Co-Pilot und Wingmen zählen mit.
+- **Kühlen.** 0,5 s nach dem letzten Schuss sinkt der Balken, von voll auf leer in 12 s. Ein Treffer auf ein blaues Ventil nimmt sofort 25 % weg. Waffen mit Feuer heizen anderthalbmal so stark, Waffen mit Eis halb so stark; das rohe Eis allein richtet kaum Schaden an und kühlt mit jedem Schuss. Mit jeder Ausrüstung zu schaffen, mit Eis leichter.
+- **Das Labyrinth.** Die Gänge springen von Seite zu Seite, man muss quer durchs Feld. Fünfmal gabelt sich der Weg. Blaue Rohre führen durch den kühlen Gang: länger, viele Rohrgeschütze, zwei Ventile. Rote führen durch den heißen: kürzer, mehr Beute, mehr Raketenwerfer, kein Ventil. Beide führen weiter; Sackgassen gibt es nicht.
+- **Ablauf.** Etappe 1: Rohrgeschütze allein, denen man nur ausweicht, dann ein einzelner Werfer, dann beide gemischt, erste Gabelung. Etappe 2: enge Gänge mit Lücken im Feuer, vier Gabelungen, zwei Werfer zugleich, dann der Kern.
+- **Boss.** Auch bei Janus heizt jeder Schuss. Er wendet dem Schiff angekündigt ein Gesicht zu. **Heiß:** Er ist unverwundbar, seine zwei Schulterwerfer schicken Raketen; ausschalten oder ausweichen. **Kalt:** Er schießt gerade Eisbahnen und ist verwundbar, und Treffer führen Wärme ab: Sie heizen gar nicht, Fehlschüsse schon. Man spart also in der heißen Hälfte und feuert in der kalten. In der letzten Phase ist der Reaktor ohnehin verloren: Der Balken verschwindet, beide Gesichter sind verwundbar, jetzt darf alles feuern.
+- **Hochformat.** Ein Gang ist mindestens 130 von 400 breit. Werfer sind breite Kästen mit roter Klappe, die sich 0,8 s vor dem Start öffnet, Rohrgeschütze schmale Läufe mit feiner Bahnlinie: an der Form zu unterscheiden, nicht nur an der Farbe. Den Stand zeigen ein Balken oben, das Leuchten der Wände und ein lauter werdendes Brummen.
+- **Bedienung.** Man startet mit schweigenden Waffen. Langer Druck auf einen Waffenknopf schaltet alle zugleich ein oder aus, ein kurzer wie immer nur diese eine. Selbstzielende Waffen nehmen Raketen und Werfer vor allem anderen und lassen Rohrgeschütze aus.
+- **Fehler.** Ab 80 % warnt ein Alarm. Läuft der Balken voll, kostet eine Hitzewelle ein Viertel von Hülle und Schild, und er fällt auf die Hälfte. Allein daran stirbt man nicht. Eine Wandberührung kostet den üblichen kleinen Treffer.
+- **Warum es Spaß macht.** Jeder Schuss ist eine Entscheidung. Man schlängelt sich durch Feuer, das man früher einfach weggeschossen hätte, und darf am Ende alles loslassen.
 
-Vom Schleichflug unterscheidet sie sich klar: Dort ist gar nicht zu schießen die Lösung, hier wählt man in jedem Augenblick, worauf.
+Vom Schleichflug unterscheidet sie sich klar: Dort ist gar nicht zu schießen die Lösung, hier zu entscheiden, worauf.
 
 ### Mission 9: Spiegelbild
 
@@ -90,7 +94,7 @@ Im Leib eines riesigen Brutwesens, warm, dunkel und leuchtend. Es merkt sich jed
 | Schwarmträger, Spiegelmeer, Zwielicht, Treibjagd | unverändert als **Zusatzeinsätze** auf einer eigenen Tafel; für neue Spieler offen nach dem Herzwerk, dann mit Stärke und Beute der Stufe 10 |
 | Die zehn Welten | alle in der Kampagne |
 | Die zehn Bosse und ihre Waffen | alle in der Kampagne, jeder einmal; dazu wie bisher in Zusatzeinsätzen und im Endlosmodus |
-| Alle Gegnertypen | bleiben; Geschütze tragen Mission 7, Ebenbilder 9, Hetzer 5, Brutschiffe 10, Zahnlinge 11; der Glutling bleibt im Zwielicht und im Endlosmodus |
+| Alle Gegnertypen | bleiben; Rohrgeschütze und Raketenwerfer tragen Mission 7, Ebenbilder 9, Hetzer 5, Brutschiffe 10, Zahnlinge 11; der Glutling bleibt im Zwielicht und im Endlosmodus |
 
 Bosse tragen ihre Waffe künftig in einer Stufe, die zum Platz passt (Leviathan 4, Arachne 6, Erebos, Narziss und Matriarchin 8, Kronos 10); heute wäre sie dort zu niedrig.
 
@@ -153,7 +157,7 @@ Bis Schritt 6 bleibt die heutige Kampagne in Kraft. Neue Missionen erscheinen vo
 | **1b** Liste und Spielstand | Kampagne, Zusatz- und Sondereinsätze als getrennte Listen; Umrechnung samt Test mit alten Exporttexten, noch nicht aktiv; Endlosmodus mit eigener Reihe | `js/model/` (`save`, `run`, `bilanz`, `signatur`, `endlos`, `endlosplan`), `js/ui/kampagne.js`, `abschluss.js` | mit 1a |
 | **2** Mechaniken einzeln | Tanks · Mauer · Schließtor; je ein Agent, prüfbar mit `?mech=` | je `js/game/mech-*.js`, `js/gfx/mech-*.js`, `js/tests/mech-*.js` | drei nebeneinander, auch neben 1 |
 | **3** Ausbaumissionen umbauen | 1 Tanks · 2 Hydra von hinten · 4 Tore · 6 Mauer · 8 Schilde, zunächst mit den Werten ihres heutigen Platzes; jede einzeln veröffentlichen | je eine Datei in `js/data/missionen/`; Bossteil je in `js/game/boss-<name>.js`, dafür `bosses.js` vorher aufteilen | je Mission ein Agent, nach 1a und ihrer Mechanik |
-| **4** Kernschmelze | feste Struktur mit Gabelungen, glühende Geschütze, Reaktorbalken, „alle Waffen schweigen“, dann Janus; als Sondereinsatz | `js/game/kern.js`, `js/gfx/kern.js`, `js/data/missionen/kern.js`, Test; eine Zeile in `enemies.js` (Zielwahl), `js/ui/hud.js` (Langdruck) | nach 1b, neben 3 und 5 |
+| **4** Kernschmelze | feste Struktur mit Gabelungen, Rohrgeschütze, Raketenwerfer mit Raketen, Reaktorhitze nach möglichem Schaden, Ventile, alle Waffen zugleich ein und aus, dann Janus; als Sondereinsatz | `js/game/kern.js`, `js/gfx/kern.js`, `js/data/missionen/kern.js`, Test; eine Zeile in `enemies.js` (Zielwahl), `js/ui/hud.js` (Langdruck) | nach 1b, neben 3 und 5 |
 | **5a** Spiegelbild | Abbild aus der eigenen Ausrüstung, Lenken gegen Eiszapfen, dann Narziss; als Sondereinsatz | `js/game/spiegelbild.js`, `js/gfx/spiegelbild.js`, `js/data/missionen/spiegelbild.js`, Test | nach 1b, neben 3 und 4 |
 | **5b** Echo | Aufzeichnung, Zurückspulen, Nervenknoten, dann Matriarchin; als Sondereinsatz | `js/game/echo.js`, `js/gfx/echo.js`, `js/data/missionen/echo.js`, Test | nach 1b, neben 3, 4 und 5a |
 | **6** Umstellung | neue Reihenfolge, Umrechnung aktiv, Fundstufen, Prämien, Werte nach Stufe, 33 Szenarien, `SPIELDEFINITION.md` | `js/data/` (`kampagne`, `balance`, `arms`, `signatur`, `szenarien`), `save.js` | ein Agent, wenn 3 bis 5 fertig sind |
@@ -168,7 +172,7 @@ Bis Schritt 6 bleibt die heutige Kampagne in Kraft. Neue Missionen erscheinen vo
 
 Zeitraffer und Szenarien nennen Missionen künftig mit Kennung (`sim-herzwerk`), damit eine neue Reihenfolge keine Vergleichswerte vertauscht. Ein Selbsttest rechnet mit einer elften Probemission, noch bevor das Echo gebaut ist.
 
-Vor der Umstellung prüfen: Export mit 0 bis 10 geschafften Missionen, mitten in einem Einsatz, mit Endloslauf, zweimal hintereinander geladen. Der Messpilot muss in Mission 7 glühende Geschütze meiden und Gänge wählen können; in Mission 10 den freien Knoten anfliegen; Mission 9 fliegt er wie jeden Boss, dort sind alle Ausrüstungen der Szenarien zu messen.
+Vor der Umstellung prüfen: Export mit 0 bis 10 geschafften Missionen, mitten in einem Einsatz, mit Endloslauf, zweimal hintereinander geladen. Der Messpilot muss in Mission 7 nur Raketenwerfer beschießen, das Feuer sonst einstellen und Gänge wählen können; in Mission 10 den freien Knoten anfliegen; Mission 9 fliegt er wie jeden Boss, dort sind alle Ausrüstungen der Szenarien zu messen.
 
 **Austarieren der heutigen Missionen 7 bis 10**
 
