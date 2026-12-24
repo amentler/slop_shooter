@@ -8,7 +8,8 @@
   /* Beginn: Ausrüstung und Geld festhalten */
   sys.berichtStart = function () {
     const S = G.S, id = S.shipId, ship = SP.save.ships[id];
-    if (S.test || SP.saveReadonly || sys.auto()) return;
+    const P = SP.pruefstand;
+    if (S.test || (SP.saveReadonly && !P.an()) || sys.auto()) return;
     const geraete = [];
     SP.EQ_KINDS.forEach(function (k) { (ship.fit[k] || []).forEach(function (x) { if (x) geraete.push(x); }); });
     S.ber = { geld: SP.save.credits, waffen: SP.save.slots.map(function (k, i) { return i < SP.SHIPS[id].slots || (i === SP.CO_SLOT && SP.hasCopilot()) ? k || null : null; }), kuehler: SP.wcoolOf(id),
@@ -45,6 +46,9 @@
     if (aus === 'verloren') v.durch = b.durch;
     Object.assign(v, { minuten: b.minuten.map(Math.round), heiss: [rund(b.heiss), b.heissN], energie: [rund(b.tief), rund(b.leer)], geld: [b.geld, SP.save.credits] });
     if (!v.spiel) delete v.spiel;
-    SP.bericht.neu(v);
+    const P = SP.pruefstand;
+    if (P.an()) { v.pruefstand = 1; if (P.jetzt().boss) v.direkt = 1; delete v.geld; }
+    S.letzter = v;   // für das Ergebnisfenster des Prüfstands
+    if (!P.an() || P.schreibt()) SP.bericht.neu(v);
   };
 })();

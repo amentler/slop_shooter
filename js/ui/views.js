@@ -69,8 +69,8 @@
         '<textarea id="save-text" spellcheck="false" placeholder="Spielstand-Text hier einfügen …"></textarea>' +
         '<div class="btns">' + btn('importText', '', 'Text importieren') + '<label class="btn">Datei importieren<input type="file" id="save-file" accept=".json,application/json" hidden></label></div>' +
         '<details class="opt-weg"><summary>Spielstand löschen …</summary><p>Löscht Credits, Schiffe, Waffen, Kampagnenfortschritt und aufgezeichnete Flüge.</p>' + btn('reset', '', 'Spielstand löschen', 'danger') + '</details></div>' +
-        '<div class="card opt-dev"><h3>Entwickler</h3><div class="btns">' + btn('devMode', '', 'Entwicklermodus: ' + (s.dev ? 'an' : 'aus')) + '</div>' +
-        '<p class="dim">Zeigt Hilfen zum Ausprobieren: im Rezeptbuch alle Rezepte mit direktem Bauen, im Hauptmenü das Testgelände. Zum Spielen ausgeschaltet lassen.' +
+        '<div class="card opt-dev"><h3>Entwickler</h3><div class="btns">' + btn('devMode', '', 'Entwicklermodus: ' + (s.dev ? 'an' : 'aus')) + (SP.dev() ? btn('nav', 'pruefstand', 'Prüfstand öffnen') : '') + '</div>' +
+        '<p class="dim">Zeigt Hilfen zum Ausprobieren: im Rezeptbuch alle Rezepte mit direktem Bauen, im Hauptmenü das Testgelände und den Prüfstand (freies Schiff in jeder Mission, ohne Wirkung auf den Spielstand). Zum Spielen ausgeschaltet lassen.' +
         (SP.devForce !== null ? ' <span class="warn">Gerade durch die Adresszeile (?dev=) ' + (SP.devForce ? 'ein' : 'aus') + 'geschaltet.</span>' : '') + '</p></div>';
     }
   });
