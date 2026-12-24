@@ -1,6 +1,6 @@
 /* Druck (MISSIONEN.md 3.8): angekündigte Angriffe neben den Wellen, die den Spieler in Bewegung halten – es gibt keine sichere Ecke.
    Eine Mission bekommt ihn über das Feld druck (SP.LEVELS, je Etappe überschreibbar): { every: Sekunden zwischen zwei Angriffen,
-   boss: dasselbe im Bosskampf, art: [Namen] }. Werte aller Arten: SP.DRUCK (js/data/balance.js). Arten:
+   boss: dasselbe im Bosskampf (fehlt er: keiner), art: [Namen] }. Werte aller Arten: SP.DRUCK (js/data/balance.js). Arten:
      (in Engen ruhen sie: dort sitzt je Seite ein Randgeschütz an der Wand, sys.engeStart)
      flanke   Randgeschütz am näheren Seitenrand, zielt mit Vorhalt, rastet ein und feuert eine Kette
      zange    drei Randgeschütze mit waagerechten Bahnen abwechselnd von links und rechts, eine davon durch das Schiff
@@ -141,7 +141,7 @@
   /* Aufruf je Bild aus updateTerrain */
   sys.druck = function (dt) {
     const S = G.S, D = S.L.druck, boss = S.boss && !S.boss.dead;
-    if (S.test || S.over || S.p.dead || S.t < 4 || (boss && (S.boss.y < 120 || S.boss.fern))) return;   // fern: der Boss ist gerade aus dem Bild (Fenris)
+    if (S.test || (boss && !D.boss) || S.over || S.p.dead || S.t < 4 || (boss && (S.boss.y < 120 || S.boss.fern))) return;   // fern: der Boss ist gerade aus dem Bild (Fenris)
     if (S.druckT === undefined) { S.druckT = D.every * 0.6; S.druckI = Math.floor(SP.rng() * D.art.length); }
     if (S.ter.some(function (b) { return b.wache && !b.ruhe; })) { S.druckT = Math.max(S.druckT, 1.5); return; }
     S.druckT -= dt;
