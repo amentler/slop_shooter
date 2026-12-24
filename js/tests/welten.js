@@ -10,22 +10,34 @@
       new Set(pal).size === ids.length && new Set(einzeln).size === einzeln.length && new Set(ids.map(function (k) { return welt.maler[k].szene; })).size === ids.length);
     ok('H Welten: Missionen 1 bis 3 haben ihre Welt', SP.LEVELS.slice(0, 3).every(function (l) { return !!SP.WELTEN[l.id]; }));
     /* Farben der Gegnergeschosse samt Bossen und dem feindlichen Rand (enemy-shots.js) */
-    const f = { '#ff2e5e': 1, '#ff3d6e': 1 };
+    const f = { '#ff2e5e': 1, '#ff3d6e': 1 };   // größte erlaubte Leuchtdichte der Kulisse: 3 : 1 gegen die schwächste davon
     for (const k in SP.ENEMIES) { const e = SP.ENEMIES[k]; if (e.fire || e.gun || e.blast || e.arc) f[e.color] = 1; }
     for (const k in SP.BOSSES) f[SP.BOSSES[k].color] = 1;
     const dunkel = Math.min.apply(null, Object.keys(f).map(welt.leuchtdichte)), schlecht = [];
-    let griff = 0, speicher = 0;
+    let griff = 0, speicher = 0, hellste = 0;
     SP.LEVELS.forEach(function (l, i) {
       if (!SP.WELTEN[l.id]) return;
       SP.ui.actions.start(i); const S = G.S, T = S.t; welt.fertig(l.id);
       SP.rng = Math.random = function () { griff++; return 0.5; };
       [[2, null], [40, null], [60, { phase: 1, x: 200, y: 160 }]].forEach(function (z) {
         S.t = z[0]; S.boss = z[1]; welt.bild(S); for (let n = 0; n < (z[1] ? 40 : 3); n++) { S.t += 0.1; welt.sofort = n > 38; if (n > 36) welt.bild(S); else welt.lauf(S); } welt.sofort = false;
-        const m = welt.messen(S), k = (dunkel + 0.05) / (m.max + 0.05); if (!(k >= 4.5) || !(m.max > 0.004)) schlecht.push(l.id + ' ' + k.toFixed(2));
+        const m = welt.messen(S), k = (dunkel + 0.05) / (m.max + 0.05); hellste = Math.max(hellste, m.max); if (!(k >= 3) || !(m.max > 0.004)) schlecht.push(l.id + ' ' + k.toFixed(2));
       });
       SP.rng = rng; Math.random = mr; speicher = Math.max(speicher, welt.speicher()); S.t = T; S.boss = null; G.stop();
     });
-    ok('H Welten: Gegnergeschosse überall mindestens 4,5 : 1 ' + schlecht.join(', '), !schlecht.length);
+    ok('H Welten: Gegnergeschosse überall mindestens 3 : 1 gegen den Hintergrund ' + schlecht.join(', '), !schlecht.length);
+    /* Dunkler Saum: auf jedem Strahl von der Mitte nach außen liegt eine Stelle, gegen die die Farbe 4,5 : 1 hat – auf der hellsten Kulisse */
+    const n = document.createElement('canvas'), c = n.getContext('2d', { willReadFrequently: true }), g = Math.round(255 * (1.055 * Math.pow(hellste, 1 / 2.4) - 0.055)), ohne = [], hex = function (v) { return ('0' + v.toString(16)).slice(-2); }; n.width = n.height = 40;
+    ['kugel', 'pfeil', 'tropfen', 'schwer', 'ring'].forEach(function (look) {
+      Object.keys(f).forEach(function (col) {
+        if (!/^#[0-9a-f]{6}$/i.test(col)) return;
+        c.fillStyle = 'rgb(' + g + ',' + g + ',' + g + ')'; c.fillRect(0, 0, 40, 40); SP.gfx.art.put(c, SP.gfx.shotPart(look, col), 20, 20, 0, 1, 1, 0);
+        const d = c.getImageData(0, 0, 40, 40).data; let k = 99;
+        for (let a = 0; a < 24; a++) { let am = 9; for (let r = 5; r < 17; r += 0.5) { const q = ((20 + r * Math.sin(a * Math.PI / 12) | 0) * 40 + (20 + r * Math.cos(a * Math.PI / 12) | 0)) * 4; am = Math.min(am, welt.leuchtdichte('#' + hex(d[q]) + hex(d[q + 1]) + hex(d[q + 2]))); } k = Math.min(k, (welt.leuchtdichte(col) + 0.05) / (am + 0.05)); }
+        if (!(k >= 4.5)) ohne.push(look + ' ' + col + ' ' + k.toFixed(2));
+      });
+    });
+    ok('H Welten: dunkler Saum um jedes Gegnergeschoss mindestens 4,5 : 1 ' + ohne.join(', '), !ohne.length && hellste > 0.02);
     /* Etappen: das Feld welt (S.L.welt) wählt den Abschnitt des Reisewegs; ohne Etappen beginnt der Weg bei 0 */
     const weg = function (welt0, stages) { return welt.lauf({ L: { id: 'nebel', welt: welt0, waves: [[50]] }, stages: stages, stage: 0, t: 0, p: { x: 200, y: 600 }, weapons: [], blasts: [] }).weg; };
     ok('H Welten: jede Etappe setzt den Reiseweg fort', weg(undefined, undefined) === 0 && weg(0, 2) === 0 && t.near(weg(1, 2), SP.WELTEN.nebel.weg[1][0]));

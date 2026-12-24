@@ -1,4 +1,3 @@
-| `js/gfx/welt.js`, `welt-maler.js`, `js/data/welten.js`, `tools/welten/` | Hintergrundwelten: eigene WebGL-Leinwand unter dem Spielfeld, Bilder und Szenen, Zuordnung je Mission; Prüfbilder. | VFX |
 # Architekturkonzept
 
 Stand: 23.12.2026, dritte Fassung. Schwerpunkt dieser Fassung: **zwei bis drei Umsetzer arbeiten gleichzeitig in eigenen Arbeitskopien, ohne sich in die Quere zu kommen.**
@@ -111,6 +110,7 @@ Reihenfolge = Ladereihenfolge in `index.html`. Eine Datei darf **beim Laden** nu
 | `js/gfx/fx-boom.js`, `fx-hit.js` (U7), weitere `fx-<thema>.js` | Effekte eines Themas; jede Bahn legt für ihr Thema eine eigene Datei an. | je Datei |
 | `js/gfx/deaths.js`, `js/ui/deathtest.js` | Todesarten je Gegnertyp (`FX.deaths`, `VFX.md` 2.7); Prüfhilfe dazu im Testgelände. | VFX |
 | `js/gfx/background.js`, `terrain.js`, `render.js` | Kulisse; Gelände zeichnen; Leinwand, Ebenenfolge, Spieler, Drops, Bloom. | VFX |
+| `js/gfx/welt.js`, `welt-maler.js`, `js/data/welten.js`, `tools/welten/` | Hintergrundwelten: eigene WebGL-Leinwand unter dem Spielfeld, Bilder und Szenen, Zuordnung je Mission; Prüfbilder. | VFX |
 | `js/gfx/ship-art.js`, `js/gfx/skills.js` | Gestalt der weiteren Schiffe; Darstellung der neuen Fähigkeiten. | Schiffe |
 | `js/gfx/enemies.js` | Gegner und Bosse zeichnen; Zusatzzeichnung je Typ in `gfx.ENEMY_DRAW` (U6). | Gegner |
 | `js/game/core.js` | Missionszustand, Start/Stopp/Pause, Bildschleife, Eingabe, Zeitraffer, Testgelände-Einstellungen. | Kern |

@@ -592,8 +592,8 @@ Abnahme:
 
 **Ersetzt durch die Hintergrundwelten** (`HINTERGRUENDE.md`; Technik `js/gfx/welt.js`, Bilder `js/gfx/welt-maler.js`, Daten `js/data/welten.js`). Stand: Technik und Welten 1 bis 3; Missionen ohne Welt zeigen die alte Kulisse aus `background.js`.
 - Eigene Leinwand `#welt` unter dem durchsichtigen `#cv`, WebGL, 30 Bilder je Sekunde (Sparsam 20). Ebenen: Kachel, Einzelbild, Ring oder Strudel, drehende Kugel. Ohne WebGL rechnet derselbe Ablauf ein grobes Bild in JavaScript.
-- Zwischenbilder (2 MB je Welt, höchstens zwei Welten) entstehen in Portionen von 3 ms, möglichst schon im Menü.
-- Helligkeitsdeckel `SP.WELT_DECKEL` (Leuchtdichte 0,0144) je Ebene; Ebenen decken einander ab, also hält ihn auch die Summe. Ausgenommen sind nur die Sterne (höchstens 1,6 Einheiten).
+- Zwischenbilder (rund 2 MB je Welt, höchstens sechs Welten) entstehen im Menü in Portionen von 6 ms für alle freigeschalteten Missionen, die nächste offene zuerst. Wer vorher losfliegt, sieht sofort grobe Fassungen (ein Viertel der Kantenlänge); die feinen folgen nur in ruhigen Augenblicken (kein Boss, wenige Gegner und Geschosse) und blenden darüber.
+- Lesbarkeit: Jedes Gegnergeschoss trägt einen dunklen Saum (vorgerechnet in `enemy-shots.js`), Kontrast der Farbe dagegen mindestens 4,5 : 1, gegen den Hintergrund mindestens 3 : 1. Dafür begrenzt `SP.WELT_DECKEL` die Leuchtdichte je Ebene; Ebenen decken einander ab, also hält ihn auch die Summe. In der Feldmitte liegt der Deckel um `SP.WELT_RUHE` tiefer. Ausgenommen sind Lichter und Linien unter 2 Einheiten (Sterne, Fenster, Planetenrand).
 - Boss: Licht sinkt in 1 s, dann erscheint das Bossbild; hinter dem Boss liegt die dunkelste Stelle. Superwaffen beleuchten die Ebenen an Mündung und Einschlag.
 - Prüfen: `tools/welten/bilder.ps1` (Bilder, Leuchtdichte, Kontrast), `js/tests/welten.js`.
 
