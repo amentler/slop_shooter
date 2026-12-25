@@ -10,7 +10,7 @@
     ok('SB steht in keiner Liste der Kampagne: Gegner, Boss und Welt sind nicht aufzählbar', !!SP.BOSSES.spiegelbild && Object.keys(SP.BOSSES).indexOf('spiegelbild') < 0 && Object.keys(SP.ENEMIES).indexOf('spiegelflug') < 0 && Object.keys(SP.ARMS.boss).indexOf('spiegelbild') < 0);
 
     /* Eigener Stand */
-    SP.saveReadonly = false; SP.resetSave(); const s = SP.save; s.dev = true; s.unlocked = 3; s.inv = { 'laser:4': 1, 'streu:3': 1 }; s.slots[0] = 'laser:4'; SP.importSave(JSON.stringify(s)); SP.persist();
+    SP.saveReadonly = false; SP.resetSave(); const s = SP.save; s.dev = true; s.balken = 1; s.tipps.an = false; s.unlocked = 3; s.inv = { 'laser:4': 1, 'streu:3': 1 }; s.slots[0] = 'laser:4'; s.slots[1] = 'streu:3'; SP.importSave(JSON.stringify(s)); SP.persist();
     const echt = SP.save, stand = SP.exportSave(), disk = localStorage.getItem(KEY), heil = function () { return SP.save === echt && !SP.saveReadonly && SP.exportSave() === stand && localStorage.getItem(KEY) === disk; };
     const an = echt.slots.slice(0, SP.SHIPS[echt.ship].slots).filter(Boolean);
     UI.show('pruefstand'); UI.show('szenarien'); if (!q('.sb canvas')) tap('.sb [data-act="sbOffen"]');

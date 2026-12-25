@@ -282,7 +282,7 @@
       e.run = Math.min(420, e.run + 2400 * dt);   // Anlauf, vor dem Ziel wieder langsamer
       const v = 420, dx = e.tx - e.x, dy = e.ty - e.y, l = Math.sqrt(dx * dx + dy * dy);
       if (l > 1) { const s = Math.min(l, Math.min(e.run, v * Math.min(1, 0.06 + l / 70)) * dt); e.x += dx / l * s; e.y += dy / l * s; }
-      else if (e.hop) { e.hop = false; if (ph > 1) for (let i = 0; i < 6; i++) sys.eShot(e.x, e.y + 24 * Z, DOWN + (i - 2.5) * 0.3, 180, { color: '#ffd27a', look: 'tropfen' }); }
+      else if (e.hop) { e.hop = false; if (ph > 1) { e.t1 = Math.max(e.t1, 0.4); for (let i = 0; i < 6; i++) sys.eShot(e.x, e.y + 24 * Z, DOWN + (i - 2.5) * 0.3, 180, { color: '#ffd27a', look: 'tropfen' }); } }   // der Zielschuss wartet, bis der Fächer aufgeht: Sonst sperrt dieser in der Ecke den Fluchtweg
       if (e.t3 <= 0) {   // Netz: Hinterleib glüht, dann fliegen die Knoten auf ihre Plätze
         e.spin += dt / an(e, 0.7);
         if (e.spin >= 1) {
