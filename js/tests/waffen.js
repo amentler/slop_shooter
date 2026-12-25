@@ -124,6 +124,8 @@
     /* ---------- Fusionen aus vier Basiswaffen ---------- */
     const all = Object.keys(M), four = all.filter(function (id) { return M[id].from && !M[id].einzel && M[id].from.length === 4; }), fo = SP.fusionOf, Q = 'streu_blase_flamme_drohne';
     const w4 = SP.buildWeapon(Q + ':1'), w3 = SP.buildWeapon('blase_flamme_drohne:1');
+    { const such = SP.weaponIds().filter(function (id) { return SP.buildWeapon(id + ':1').homing; }), roh = function (id) { return B.dmg * (M[id].m.dmg || 1); }, schief = such.filter(function (id) { return Math.abs(SP.buildWeapon(id + ':1').dmg / roh(id) - SP.SUCH_SCHADEN) > 1e-6; });
+      ok('B jede Waffe mit lenkenden Geschossen trägt denselben Faktor SP.SUCH_SCHADEN, gerade Waffen nicht (' + such.length + ' Waffen)' + (schief.length ? ': ' + schief.slice(0, 4).join(', ') : ''), such.length > 100 && SP.SUCH_SCHADEN < 1 && SP.SUCH_SCHADEN >= 0.7 && !schief.length && near(SP.buildWeapon('kanone:1').dmg, roh('kanone')) && near(SP.buildWeapon('blase:1').dmg, roh('blase'))); }
     ok('B Such-Explosivgeschosse + Streulauf = zielsuchende Raketen im Fächer', fo('blase_flamme_drohne', 'streu') === Q && w4.homing && w4.explode > 0 && w4.burn > 0 && w4.count === 3 && w4.arc > 0.2 && w4.dps > w3.dps * 1.4 && w4.dps > SP.buildWeapon('blase:1').dps && w4.dps < w3.dps * 2.2);
     ok('B dieselbe Waffe auf jedem Weg: aus jedem Dreier und dem Rest, aus zwei Zweiern', fo('streubomben', 'drohne') === Q && fo('streu_flamme_drohne', 'blase') === Q && fo('streu_blase_drohne', 'flamme') === Q && fo('explosiv', 'streu_drohne') === Q && fo('schrot', 'flamme_drohne') === Q && fo('feuersturm', 'blase_drohne') === Q);
     const wrong = [];

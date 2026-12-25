@@ -113,6 +113,7 @@
     w.prall = SP.prallZahl(m, p.lvl); w.sprung = m.sprung || 1;   // Abpraller (js/game/gummi.js)
     w.wave = m.wave || 0; w.rocket = !!m.rocket; w.homing = (form === 'bullet' || form === 'orb') && !!m.homing;
     if (m.homing && !w.homing) w.aim = true;   // Strahlen und Flammen richten sich selbst aus
+    if (w.homing) { w.dmg *= SP.SUCH_SCHADEN; w.burn *= SP.SUCH_SCHADEN; }   // lenkende Geschosse: ein Faktor für alle
     if (w.tg.gewehr) w.aimR = SP.AIM.radius;   // Scharfschützengewehr: zielt beim Abfeuern im Umkreis selbst
     w.rail = form === 'beam' && !!w.tg.gewehr && !!w.tg.laser;   // Railgun: Einzelschüsse statt Dauerstrahl (SP.RAIL)
     w.charge = !!m.charge; w.burst = m.burst || 0; w.salvo = m.salvo || 1; w.tier = 1; w.after = 0;   // aufladend: burst = Strahldauer, salvo = Schüsse je Ladung
