@@ -9,7 +9,7 @@
   const A = UI.actions;
   let view = 'menu', lastIdx = 0, toastT = 0, swallow = false;
   const $ = function (id) { return document.getElementById(id); };
-  const TITLES = { kampagne: 'Kampagne', hangar: 'Hangar', werkstatt: 'Werkstatt', spielstand: 'Optionen', station: 'Station', pruefstand: 'Prüfstand', szenarien: 'Szenarien', endlos: 'Endlos' };   // Kennungen bleiben, auch in Adressen (?view=)
+  const TITLES = { kampagne: 'Kampagne', hangar: 'Hangar', werkstatt: 'Werkstatt', spielstand: 'Optionen', station: 'Station', pruefstand: 'Prüfstand', szenarien: 'Szenarien', endlos: 'Endlos', erfolge: 'Achievements' };   // Kennungen bleiben, auch in Adressen (?view=)
   const ZAHNRAD = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 2.5h3.4l.5 2.7 1.9.8 2.3-1.6 2.4 2.4-1.6 2.3.8 1.9 2.7.5v3l-2.7.5-.8 1.9 1.6 2.3-2.4 2.4-2.3-1.6-1.9.8-.5 2.7h-3.4l-.5-2.7-1.9-.8-2.3 1.6-2.4-2.4 1.6-2.3-.8-1.9-2.7-.5v-3l2.7-.5.8-1.9-1.6-2.3 2.4-2.4 2.3 1.6 1.9-.8z"/><circle cx="12" cy="12" r="3.4"/></svg>';
 
   function screen(id) {

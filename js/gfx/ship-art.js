@@ -99,13 +99,15 @@
   Object.keys(HULL).forEach(function (id) { gfx.SHAPES[id] = mirror(HULL[id]); });
 
   /* Farbtöne je Schiff: dunkler Rumpf mit einem Hauch der Schiffsfarbe, Platten nach Helligkeit, helle Kante. */
+  /* Farben des Schiffs: Lackierung (js/model/achievements.js) oder Werksfarbe { c Rumpf, g Flammen und Leuchtflächen }. gfx.werksfarbe = true: Nachbilder des Spielers als Gegner */
+  gfx.schiffFarbe = function (id) { const l = !gfx.werksfarbe && SP.erfolge && SP.erfolge.lack(id), f = SP.SHIPS[id].color; return l || { c: f, g: f }; };
   const TONES = {};
   function rgb(h) { return [1, 3, 5].map(function (i) { return parseInt(h.slice(i, i + 2), 16); }); }
   function mix(a, b, k) { return 'rgb(' + a.map(function (v, i) { return Math.round(v + (b[i] - v) * k); }).join() + ')'; }
   function tones(id) {
-    if (TONES[id]) return TONES[id];
-    const col = rgb(SP.SHIPS[id].color), ink = [7, 11, 26];
-    return TONES[id] = { deep: mix(ink, col, 0.13), edge: mix(col, [255, 255, 255], 0.45), lit: mix(col, [255, 255, 255], 0.72),
+    const f = gfx.schiffFarbe(id).c, key = id + f; if (TONES[key]) return TONES[key];
+    const col = rgb(f), ink = [7, 11, 26];
+    return TONES[key] = { deep: mix(ink, col, 0.13), edge: mix(col, [255, 255, 255], 0.45), lit: mix(col, [255, 255, 255], 0.72),
       plate: function (k) { return mix(ink, col, 0.16 + 0.42 * k); }, top: function (k) { return mix(ink, col, 0.3 + 0.5 * k); } };
   }
 
@@ -113,7 +115,7 @@
   let teil = 0;   // 0 = ganzes Schiff, 1 = nur Rumpf, 2 = nur Flammen
   const BILDER = {};
   gfx.schiffBild = function (id, s, k) {
-    const z = Math.min(3, Math.max(1, Math.ceil(gfx.view.scale * 4) / 4)), key = id + '|' + s + '|' + z + '|' + k;
+    const z = Math.min(3, Math.max(1, Math.ceil(gfx.view.scale * 4) / 4)), f = gfx.schiffFarbe(id), key = id + '|' + s + '|' + z + '|' + k + f.c + f.g;
     if (BILDER[key]) return BILDER[key];
     const h = 32 * s, n = document.createElement('canvas'); n.width = n.height = Math.ceil(h * 2 * z);
     const c = n.getContext('2d'); c.scale(z, z); c.translate(h, h);
@@ -132,7 +134,7 @@
       teil = 2; gfx.drawShip(c, id, x, y, s, t, 0); teil = 0;
       c.teil(gfx.schiffBild(id, s, Math.floor((t || 0) * 5 / TAU * 8) & 7), x, y, 0, 1, 1, 0); return;
     }
-    const d = SP.SHIPS[id], col = d.color, T = tones(id), A = c.globalAlpha, big = s >= 4, small = s < 1.6, hull = gfx.SHAPES[id];
+    const d = SP.SHIPS[id], F = gfx.schiffFarbe(id), col = F.c, glut = F.g, T = tones(id), A = c.globalAlpha, big = s >= 4, small = s < 1.6, hull = gfx.SHAPES[id];
     const lw = big ? 1.2 + s * 0.16 : small ? 1.3 : 1.8, f = 0.7 + 0.3 * Math.sin((t || 0) * 40);
     const X = function (u) { return x + u * s; }, Y = function (v) { return y + v * s; };
     const a = function (v) { c.globalAlpha = A * v; };
@@ -143,7 +145,7 @@
     c.globalCompositeOperation = 'lighter';
     const dz = d.duesen, fw = dz.length > 1 ? 2.2 : 3.2, fl = (dz.length > 1 ? 9 : 12) + 7 * f;
     if (teil !== 1) dz.forEach(function (n) {
-      [[fw, fl, col, 0.55], [fw * 0.5, fl * 0.55, '#ffffff', 0.8]].forEach(function (z) {
+      [[fw, fl, glut, 0.55], [fw * 0.5, fl * 0.55, '#ffffff', 0.8]].forEach(function (z) {
         if (big) { const g = c.createLinearGradient(0, Y(n[1]), 0, Y(n[1] + z[1])); g.addColorStop(0, z[2]); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; } else c.fillStyle = z[2];
         a(z[3]); c.beginPath(); c.moveTo(X(n[0] - z[0]), Y(n[1])); c.lineTo(X(n[0]), Y(n[1] + z[1])); c.lineTo(X(n[0] + z[0]), Y(n[1])); c.fill();
       });
@@ -167,7 +169,7 @@
       } else if (kind === 'g') {
         poly(c, both ? h : mirror(h), x, y, s, 0); c.globalCompositeOperation = 'lighter';
         const beat = (small ? 0.4 : 0.8) + 0.2 * Math.sin((t || 0) * 5 + h[1]);
-        a(v * beat); c.fillStyle = col; if (big) { c.shadowColor = col; c.shadowBlur = s * 1.5; } c.fill(); c.shadowBlur = 0; a(v * 0.45 * beat); c.fillStyle = '#ffffff'; c.fill();
+        a(v * beat); c.fillStyle = glut; if (big) { c.shadowColor = glut; c.shadowBlur = s * 1.5; } c.fill(); c.shadowBlur = 0; a(v * 0.45 * beat); c.fillStyle = '#ffffff'; c.fill();
         c.globalCompositeOperation = 'source-over';
       } else if (kind === 'l') {
         c.globalCompositeOperation = 'lighter'; c.strokeStyle = col; if (!small) { a(0.35); c.lineWidth = lw * 2.4; line(h); } c.strokeStyle = small ? col : T.lit; a(small ? 0.45 : 0.95); c.lineWidth = lw * 0.75; line(h); c.globalCompositeOperation = 'source-over';

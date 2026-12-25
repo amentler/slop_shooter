@@ -163,6 +163,7 @@
       noise(t, 'bandpass', 500, 4000, 0.4, 0.2, 0.08, 0.9); tone(t, 'sawtooth', 200 * k, 820 * k, 0.36, 0.1, 0.03); tone(t + 0.3, 'sine', 160 * k, 50, 0.4, 0.34);
     }],
     skillReady: [1, 400, function (t) { notes(t, 'sine', [81, 88], 0.09, 0.16, 0.12); }],
+    erfolg:     [2, 500, function (t) { notes(t, 'triangle', [76, 81, 88], 0.08, 0.22, 0.12); tone(t + 0.16, 'sine', hz(100), 0, 0.5, 0.05, 0.01); }],   // Achievement: kurz und hell, hörbar über dem Kampf
     ansage:     [1, 200, function (t, o) { const d = o.d || 0.6; tone(t, 'sawtooth', 150, 420, d, 0.1, 0.03); tone(t, 'square', 75, 210, d, 0.05, 0.03); }],   // Bossangriff lädt auf: steigt o.d Sekunden lang an
     unruhe:     [1, 250, function (t, o) { const k = o.k || 1; tone(t, 'sine', 62 * k, 96 * k, 0.7, 0.3, 0.12); tone(t + 0.05, 'triangle', 124 * k, 186 * k, 0.6, 0.08, 0.15); noise(t, 'lowpass', 180, 420 * k, 0.7, 0.1, 0.2); }],   // Schleichflug: ein Riese regt sich
     seufzer:    [1, 600, function (t) { tone(t, 'sine', 92, 54, 1.1, 0.2, 0.2); noise(t, 'lowpass', 420, 140, 1.1, 0.09, 0.25); }],   // und schläft weiter

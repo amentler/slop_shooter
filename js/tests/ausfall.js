@@ -60,6 +60,14 @@
     ok('T Eine Fähigkeit, für die die Energie nicht reicht, geht nicht und löst nichts aus', !r1 && r2 && !r3);
     flug(['gewehr_lader:1']); const l = S.weapons[0]; l.draw = 50; l.fireT = 0; l.ready = true; p.energy = 40; S.st = Object.assign({}, S.st, { drawBoost: 0 }); lauf(1); 
     ok('T Eine geladene Superwaffe zieht nichts, solange sie niemand auslöst', l.charge && l.ready && p.energy > 40);
+    /* 5 Zusammen mit Betäubung und Zusammenstoß */
+    const frei1 = function (stun) { flug(['kanone:1']); lauf(0.2); leeren(); p.stunT = stun; let i = 0; while (i < 600 && (p.aus > 0 || p.stunT > 0)) { lauf(1 / 60); i++; } return i / 60; };
+    const z1 = frei1(1), z2 = frei1(3);
+    ok('T Betäubung und Ausfall zugleich: Es zählt das längere, nicht die Summe (' + z1.toFixed(2) + ', ' + z2.toFixed(2) + ' s)', nah(z1, 2, 0.05) && nah(z2, 3, 0.05));
+    flug(['kanone:1']); lauf(0.2); const schwer = ['panzer'].map(function () { const e = sys.spawnEnemy('panzer', p.x, p.y - 45); e.def = Object.assign(Object.create(e.def), { ai: '', speed: 0, fire: null }); e.hp = e.maxhp = 1e9; return e; })[0];
+    leeren(); let los1 = -1, steht = 0, langs = 0, rammt = 0, war = 0;
+    lauf(12, function (s) { if (!(p.aus > 0) && los1 < 0) los1 = s; const fest = p.aus > 0 || p.stunT > 0 || p.flingT > 0; steht = fest ? steht + 1 / 60 : 0; langs = Math.max(langs, steht); if (p.touchT > war + 0.1) rammt++; war = p.touchT; if (los1 >= 0 && s < los1 + 0.5) { p.tx = schwer.x; p.ty = schwer.y; } });
+    ok('T Vom Hochfahren geradewegs in einen Gegner: ein Zusammenstoß, kein zweiter Ausfall, das Schiff bleibt steuerbar (' + rammt + '×, längster Stillstand ' + langs.toFixed(1) + ' s)', los1 > 0 && rammt === 1 && S.ausfaelle === 1 && langs < 2.6 && !p.dead);
     SP.ui.actions.quit(); SP.importSave(keep); SP.ui.show('menu');
   });
 })();

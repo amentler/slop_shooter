@@ -84,7 +84,7 @@
       gfx.drawShip(c, id, 0, 0, s, t, 0); c.restore(); return;
     }
     const al = c.globalAlpha;   // Deckkraft des Aufrufers (Blinken, Phase) gilt für jedes Teil
-    const d = SP.SHIPS[id], col = d.color, pts = SHAPES[id], dz = d.duesen || NOZZLE, mounts = d.mounts || [];
+    const d = SP.SHIPS[id], F = gfx.schiffFarbe(id), col = F.c, glut = F.g, pts = SHAPES[id], dz = d.duesen || NOZZLE, mounts = d.mounts || [];
     const fine = s >= 4;   // ab Maßstab 4 (Dock) mit Einzelheiten und dünneren Linien
     const lw = fine ? 1.4 + s * 0.2 : 2 * Math.max(1, s * 0.8);
     const f = 0.7 + 0.3 * Math.sin((t || 0) * 40);
@@ -93,9 +93,9 @@
     /* Flamme je Düse; eine einzelne Düse brennt wie bisher, mehrere schmaler und kürzer */
     const many = dz.length > 1, fw = many ? 2.8 : 4, fl = (6 + 10 * f) * (many ? 0.8 : 1);
     c.globalCompositeOperation = 'lighter';
-    c.fillStyle = col; c.globalAlpha = al * 0.55;
+    c.fillStyle = glut; c.globalAlpha = al * 0.55;
     if (!gfx.dunkel) dz.forEach(function (n) {
-      if (fine) { const g = c.createLinearGradient(0, Y(n[1]), 0, Y(n[1] + fl)); g.addColorStop(0, '#ffffff'); g.addColorStop(0.25, col); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; }
+      if (fine) { const g = c.createLinearGradient(0, Y(n[1]), 0, Y(n[1] + fl)); g.addColorStop(0, '#ffffff'); g.addColorStop(0.25, glut); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; }
       c.beginPath(); c.moveTo(X(n[0] - fw), Y(n[1])); c.lineTo(X(n[0]), Y(n[1] + fl)); c.lineTo(X(n[0] + fw), Y(n[1])); c.fill();
     });
     c.globalAlpha = al; c.globalCompositeOperation = 'source-over';
