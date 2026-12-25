@@ -235,6 +235,25 @@
     });
   });
 
+  T.push(function sicherungerfolge(t) {
+    /* Achievements neben zweitem Tab, gesperrtem Speicher, zurückgeholter Sicherung, Aus- und Einlesen */
+    speicher(function (KEY, set) {
+      const E = SP.erfolge, X = SP.ERFOLGE.filter(function (a) { return a.flug && E.gilt(a); }).slice(0, 2).map(function (a) { return a.id; }), da = function () { return JSON.parse(localStorage.getItem(KEY)); };
+      E.kopie.schreiben(null); SP.resetSave(); const alt = JSON.parse(SP.exportSave()); delete alt.erfolge; localStorage.setItem(SP.KAMPAGNE_KEYS[0], JSON.stringify(alt));
+      const s = SP.save.erfolge; s.da[X[0]] = 1; s.med.nebel = 3; s.rate.nebel = 1.5; s.flotte.corsair = 1; SP.save.credits = 900; SP.persist();
+      const hat = function (e) { return !!e.da[X[0]] && e.med.nebel === 3 && e.rate.nebel === 1.5 && e.flotte.corsair === 1; };
+      const a = SP.kampagneZurueck('erste').ok && SP.save.credits === alt.credits && hat(SP.save.erfolge) && hat(da().erfolge), b = SP.kampagneZurueck('letzte').ok && SP.save.credits === 900 && hat(da().erfolge);
+      const c = SP.importSave(SP.exportSave()) && hat(SP.save.erfolge); SP.load(); const d = hat(SP.save.erfolge);
+      t.ok('T Achievements überstehen Zurückholen einer Sicherung ohne sie, Aus- und Einlesen, Neuladen ' + [a, b, c, d].map(Number).join(''), a && b && c && d);
+      /* nicht gespeichert: Die Kopie daneben weiß dann auch nichts, sonst fehlte nach dem Neuladen die Belohnung */
+      Storage.prototype.setItem = function (k, v) { if (k === KEY) throw new Error('voll'); return set.call(this, k, v); }; SP.save.erfolge.da[X[1]] = 1; SP.save.credits = 950; const e = !SP.persist();
+      Storage.prototype.setItem = set; SP.load(); const f = SP.save.credits === 900 && !SP.save.erfolge.da[X[1]] && hat(SP.save.erfolge);
+      localStorage.setItem(KEY, JSON.stringify(Object.assign(da(), { credits: 7000 }))); SP.save.erfolge.da[X[1]] = 1; const g = !SP.persist() && da().credits === 7000; SP.load(); const h = SP.save.credits === 7000 && !SP.save.erfolge.da[X[1]] && hat(SP.save.erfolge);
+      t.ok('T Achievements bei gesperrtem Speicher und zweitem Tab: Errungenes und Belohnung bleiben beisammen ' + [e, f, g, h].map(Number).join(''), e && f && g && h);
+      E.kopie.schreiben(null);
+    });
+  });
+
   T.push(function endlosblitze(t) {
     const keep = SP.exportSave(), ro = SP.saveReadonly; SP.saveReadonly = true;
     SP.resetSave(); ['truemmer', 'nebel', 'zitadelle', 'guertel'].forEach(function (id) { SP.save.completed[id] = true; }); SP.act.setBlitze(false); SP.act.endlosStart('neu');

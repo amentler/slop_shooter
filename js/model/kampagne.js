@@ -115,6 +115,7 @@
     const jetzt = SP.exportSave(), zurueck = function () { try { setze(LETZTE, S.letzte); } catch (e) { /* bleibt, was da ist */ } };
     if (!ablegen(LETZTE, jetzt, Math.max(jetzt.length, t.length) + RESERVE)) return nein('voll');
     if (!SP.importSave(t)) { zurueck(); return nein('kaputt'); }
+    if (SP.erfolge) { SP.erfolge.dazu(JSON.parse(jetzt).erfolge); SP.persist(); }   // Errungenes bleibt, auch wenn die Sicherung es noch nicht kannte
     try { setze(LETZTE, jetzt); } catch (e) { /* unten geprüft */ }
     if (SP.gespeichert === false || SP.kampagneSicherung().letzte !== jetzt) { SP.importSave(jetzt); zurueck(); return nein('voll'); }
     return { ok: true };
