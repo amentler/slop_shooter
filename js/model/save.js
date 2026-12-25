@@ -79,8 +79,25 @@
       if (innen) { SP.save = vorher; SP.moved = hinweise[0]; SP.gifted = hinweise[1]; SP.refunded = hinweise[2]; } else kampagne = null;
     }
   }
+  /* Früher gab es höchstens fünf Waffenplätze, die Waffe des Co-Piloten lag in Eintrag 5 und jede Liste hatte sechs Einträge. Heute liegt sie in
+     CO_SLOT (SP.MAX_SLOTS = 7), die Listen haben acht. SP.plaetzeAlt erkennt eine alte Liste an ihrer Länge und rückt sie zurecht: Belegung,
+     Waffenkühler, gemerkte Zusammenstellungen (Prüfstand, Bestwerte). Kürzere Listen hatten nie einen Eintrag für die Kanzel. */
+  const ALT_CO = 5;
+  SP.plaetzeAlt = function (a) { if (!Array.isArray(a) || a.length !== ALT_CO + 1 || CO === ALT_CO) return a; const b = a.slice(0, ALT_CO); while (b.length < CO) b.push(null); b.push(a[ALT_CO]); return b; };
+  function plaetze(o) {
+    if (!o || typeof o !== 'object') return o;
+    const n = Object.assign({}, o, { slots: SP.plaetzeAlt(o.slots) });
+    if (o.ships && typeof o.ships === 'object') {
+      n.ships = {};
+      Object.keys(o.ships).forEach(function (id) {
+        const x = o.ships[id];
+        n.ships[id] = x && typeof x === 'object' ? Object.assign({}, x, { slots: SP.plaetzeAlt(x.slots), wcool: SP.plaetzeAlt(x.wcool) }, x.fit && typeof x.fit === 'object' ? { fit: Object.assign({}, x.fit, { wcool: SP.plaetzeAlt(x.fit.wcool) }) } : null) : x;
+      });
+    }
+    return n;
+  }
   function bauen(o, old, innen) {
-    const s = fresh(), lists = {};
+    o = plaetze(o); old = plaetze(old);    const s = fresh(), lists = {};
     if (!o || typeof o !== 'object') o = { v: 4, arch: 1, fass: 1, heiz: 1, eco: s.eco, credits: s.credits, inv: s.inv, slots: [START] };
     s.credits = Math.max(0, Math.floor(+o.credits || 0));
     /* Spielstände aus der Zeit vor den neuen Einnahmen und Preisen: Credits einmal umrechnen. Das Feld eco hält fest,
