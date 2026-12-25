@@ -41,7 +41,7 @@
     const b = D.kopf.bau, s = Z.von('m2-stark'), W = D.fluege[0].welt;
     ok('F der Bericht steht für sich: Szenario, Welt, Ausrüstung, Preise, Gerät, Startwert', D.v === 1 && D.sz.id === 'm2-stark' && D.sz.summe === F.summe(s) && D.sz.ziel.boss[0] === s.ziel.boss[0] && /^\d{4}-\d\d-\d\d \d\d:\d\d$/.test(D.kopf.zeit) && D.kopf.daten.length === 8 && /^[0-9a-f]{8}$/.test(D.kopf.alles) && kopie.indexOf('game values ' + F.daten() + '-' + F.alles()) > 0 &&
       b.schiff === 'phantom' && b.waffen.length === 3 && b.waffen.every(function (y) { return y[8] > 0 && y[10] >= 0; }) && b.preis.summe === Z.wert(s).summe && b.preis.summe === b.preis.schiff + b.preis.waffen + b.preis.geraete + b.preis.attr && b.werte.huelle > 0 && b.werte.dps > 0 &&
-      W.mission === SP.LEVELS[1].name && W.hpMul === 1.4 && W.dmgMul === 4.38 && W.waechter[1] === 900 && W.jeEtappe.length === 2 && W.deckel === SP.IMPACT.cap && D.kopf.geraet.bild.length === 2 && D.fluege[0].saat === saat && saat > 0);
+      W.mission === SP.LEVELS[1].name && W.hpMul === 1.4 && W.dmgMul === Math.round(SP.LEVELS[1].dmgMul * SP.LEVELS[1].stages[0].dmg * 100) / 100 && W.dmgMul > SP.LEVELS[1].dmgMul && W.waechter[1] === 900 && W.jeEtappe.length === 2 && W.deckel === SP.IMPACT.cap && D.kopf.geraet.bild.length === 2 && D.fluege[0].saat === saat && saat > 0);
     ok('F der Text ist kurz genug und enthält nichts Persönliches (' + kopie.length + ' Zeichen)', kopie.length < 6000 && kopie.indexOf('@') < 0 && kopie.indexOf(KEY) < 0 && kopie.indexOf('4321') < 0 && !/https?:|Mozilla/.test(kopie));
 
     /* zweite Etappe: Niederlage, Boss getrennt; Notiz und Urteil bleiben stehen */

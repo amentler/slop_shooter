@@ -154,11 +154,11 @@
          letzte Atempause, Schlussansturm im Meteoritenfeld – Erebos mit vier Phasen. */
       id: 'schlund', name: 'The Maw', boss: 'erebos', tint: '#e0302a',
       desc: 'The last way in: boulders, platforms and the fortress gateway. Erebos waits beyond.',
-      hpMul: 4.2, dmgMul: 5.1, bossDmg: 0.3, creditMul: 40, reward: 85000, first: 21000, druck: { every: 5, boss: 5.5, art: ['flanke', 'jagd', 'zange', 'peilung'] },
+      hpMul: 4.2, dmgMul: 5.2, bossDmg: 0.3, creditMul: 40, reward: 85000, first: 21000, druck: { every: 5, boss: 5.5, art: ['flanke', 'jagd', 'zange', 'peilung'] },
       stages: [
         { name: 'Approach', dmg: 1.25, guard: { type: 'bollwerk', name: 'Outpost', arm: 'gauss:5', hp: 3000, zeit: 22, cr: 6100, way: 'kreuz', call: 'kamikaze', every: 5 },
           einfluege: [[3, 'quer', 'jaeger', 4, 'l'], [9.5, 'heck', 'jaeger', 3, 'treppe'], [16.5, 'schraeg', 'jaeger', 3, 'r'], [29, 'heck', 'jaeger', 2, 'rand'], [38, 'zange', 'drone', 4, 'b']] },
-        { name: 'Gateway', dmg: 1, von: 45, guard: { type: 'panzer', name: 'Gatebreaker', arm: 'breit:5', hp: 3400, zeit: 22, cr: 6100, way: 'pendel', call: 'stachel', every: 6 },
+        { name: 'Gateway', dmg: 1.1, von: 45, guard: { type: 'panzer', name: 'Gatebreaker', arm: 'breit:5', hp: 3400, zeit: 22, cr: 6100, way: 'pendel', call: 'stachel', every: 6 },
           einfluege: [[14, 'heck', 'drone', 2, 'mitte'], [33, 'quer', 'jaeger', 4, 'r'], [37, 'heck', 'jaeger', 2, 'schiff'], [40, 'bogen', 'drone', 4, 'l']] },
         { name: 'Final Assault', dmg: 1.4, von: 85,
           einfluege: [[3, 'aufstieg', 'jaeger', 4, 'b'], [10, 'heck', 'jaeger', 3, 'treppe'], [18, 'welle', 'drone', 5, 'l'], [24.5, 'heck', 'jaeger', 2, 'rand']] }
