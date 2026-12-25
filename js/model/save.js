@@ -5,7 +5,6 @@
   const SP = window.SP, has = SP.has;
   const KEY = SP.META.saveKey;
   const KEY_BROKEN = KEY + SP.META.brokenSuffix;   // hier wird ein unlesbarer Speicherinhalt aufgehoben
-  const ATTR_CAP = SP.ATTR_MAX * SP.ATTR_PTS;      // höchste Punktzahl je Attribut
   const EQ = SP.EQ_KINDS, XSLOT = SP.EQ_SLOT, CO = SP.CO_SLOT;
 
   function norm(k) { const p = SP.parseKey(k); return p ? SP.keyOf(p) : null; }
@@ -112,7 +111,7 @@
       if (!src && id !== 'vanguard') return;
       const ship = s.ships[id] = { attrs: {}, eq: {}, eqLvl: {} }, a = (src && src.attrs) || {}, e = (src && src.eq) || {};
       SP.ATTRS.forEach(function (at) {
-        ship.attrs[at.id] = Math.min(ATTR_CAP, Math.max(0, Math.floor(+a[at.id] || 0) * (o.v === 1 ? 6 : 1)));
+        ship.attrs[at.id] = Math.min(SP.attrCap(at.id), Math.max(0, Math.floor(+a[at.id] || 0) * (o.v === 1 ? 6 : 1)));
       });
       EQ.forEach(function (k) { ship.eq[k] = Math.min(SP.SHIPS[id][XSLOT[k]], Math.max(0, Math.floor(+e[k] || 0))); });
       EQ.forEach(function (k) {   // Stufe jedes Zusatzgeräts (1..EQ_MAX_LVL), je Platz einzeln

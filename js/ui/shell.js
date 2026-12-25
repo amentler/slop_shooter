@@ -183,7 +183,7 @@
       (r.first ? '<br>First-clear bonus: ' + cr(r.first, true) : '') + (r.salvage ? '<br>Salvage: ' + cr(r.salvage, true) : '') + (r.bonus || r.salvage ? '<br>Total: ' + cr(r.earned + r.bonus + (r.salvage || 0), true) : '') +
       '<br>Balance: ' + cr(SP.save.credits, true) + '</p>' + UI.funde(r.found) +
       '<p class="dim">' + 'You keep all of it.' + (st ? ' Continue from stage ' + (st + 1) + '.' : '') + '</p>' +
-      (hilfe ? '<p class="ok">Reinforcement: +' + Math.round(hilfe * 100) + '% ' + (SP.hilfeRegel(r.idx).mission ? 'hull, shield and damage until the mission' : 'hull and shield until the stage') + ' is cleared.</p>' : '') +
+      (hilfe ? '<p class="ok">Reinforcement: +' + Math.round(hilfe * 100) + '% ' + 'hull, shield and damage until the ' + (SP.hilfeRegel(r.idx).mission ? 'mission' : 'stage') + ' is cleared.</p>' : '') +
       (neu ? '<p class="ok">You can afford a stronger ship: ' + SP.SHIPS[neu].name + ' for ' + cr(SP.SHIPS[neu].price, true) + '</p>' + btn('zumSchiff', neu, 'View ship') : '') +
       knoepfe(more, btn('retry', '', r.win ? 'Play again' : st ? 'Stage ' + (st + 1) + ' again' : 'Try again', more ? '' : 'pri'), btn('werkstatt', '', 'Workshop' + (teile ? ' <em class="st-neu">' + teile + ' new</em>' : ''))) + btn('quit', '', 'Campaign') + '</div>';
     if (UI.lager) UI.lager.icons(o);

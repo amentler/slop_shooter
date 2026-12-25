@@ -108,7 +108,7 @@
     const L = SP.missionen();
     return kampagne().replace(/<button class="ka-t[^>]*data-act="kaWahl" data-arg="(\d+)"[^>]*>/g, function (t, i) {
       const l = L[+i], art = l ? E.medaille(l.id) : 0; if (!art) return t;
-      return t.replace(/aria-label="([^"]*)"/, 'aria-label="$1, ' + SP.MEDAILLEN.name[art] + ' medal"') + '<span class="ka-med">' + gfx.medaille(art) + '</span>';
+      return t.replace(/aria-label="([^"]*)"/, 'aria-label="$1, ' + SP.MEDAILLEN.name[art] + ' medal"') + '<span class="ka-med' + (+i > 8 ? ' zwei' : '') + '">' + gfx.medaille(art) + '</span>';
     });
   };
   Object.assign(UI.views.kampagne, kampagne); UI.views.kampagne.after = kaNach;

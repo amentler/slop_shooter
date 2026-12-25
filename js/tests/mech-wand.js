@@ -72,7 +72,7 @@
     ok('M Felswand: zwei dichte Reihen, ihre Risse liegen mindestens 100 auseinander', frei.concat(zu).every(function (r) { return r.dicht && r.reihen === 2 && r.seite; }));
     ok('M wer die rissigen Brocken abschießt, fliegt unberührt hindurch, auch mit dem Tempo des langsamsten Schiffs; Lücke mindestens ' + kl(frei, 'luecke').toFixed(0) + ' (' + frei.length + ' Flüge)', heil(frei) && kl(frei, 'luecke') >= 90 && kl(frei, 'luecke') <= 120);
     ok('M ohne einen Schuss kostet die ganze Felswand genau einmal ' + Math.round(F2.schaden * 100) + ' %', einer(zu, F2.schaden) && F2.schaden >= 0.35 && F2.schaden <= 0.45 && zu.every(function (r) { return r.win; }));
-    los('wand:2', { hoch: 700 }); lauf(D, 3); const nie2 = !S.ter.length && !(S.banner && S.banner.warn); schluss(); ok('M ohne Waffe kommt auch keine Felswand', nie2);
+    los('wand:2', { hoch: 700 }); lauf(D, 3); const nie2 = !S.ter.some(function (b) { return b.kind !== 'begleiter'; }) && !(S.banner && S.banner.warn); schluss(); ok('M ohne Waffe kommt auch keine Felswand', nie2);
     los('wand:2', { hoch: 700, waffen: true }); lauf(D, 20, function (S) { S.p.inv = 1; S.weapons.forEach(function (w) { w.trig = false; }); const b = wand(S); return b && b.da && b.felder[0].y > 150; }); const fb = wand(S).felder[0], st = fb.l[0], st1 = fb.e; S.eb.length = 0;
     sys.eShot(st.x, fb.y - 60, Math.PI / 2, 300, {}); lauf(D, 0.6); const haelt = !S.eb.length, hp0 = st1.hp; sys.damage(st1, hp0 * 0.4, false); const tut = st1.hp < hp0, kills = S.kills; sys.kill(st1); ok('M feste Brocken halten Schüsse auf, der rissige nimmt Schaden und zählt nicht als Abschuss', haelt && tut && S.kills === kills); schluss();
 

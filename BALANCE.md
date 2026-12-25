@@ -1710,7 +1710,7 @@ Voller Ausbau, Versuche (Treffer je Minute; Verlust in % je Minute):
 
 ### 26.4 Offen
 
-- **Szenarien:** Die Corsair-Szenarien m5-stark, m6-passend und m6-stark rechnen noch mit 120 000 (Neupreis 4 bis 5 % höher, der
+- **Szenarien** (erledigt, siehe Abschnitt 30): Die Corsair-Szenarien m5-stark, m6-passend und m6-stark rechnen noch mit 120 000 (Neupreis 4 bis 5 % höher, der
   Selbsttest meldet erst ab 8 %); beim nächsten Lauf von `tools\balance\ausruestung.js -schreiben` stimmt es wieder. Die Szenarien
   für Mission 8 bis 10 fliegen die Aegis jetzt mit den schwächeren Werten: neu messen. Die vier neuen Schiffe haben noch kein
   Szenario; die Prüfung „alle Schiffe kommen vor" nimmt sie aus.
@@ -1879,3 +1879,95 @@ Nyx, ebenfalls mit den verworfenen Werten: beachtet 0 % ohne Strom; missachtet 2
 Endlosmodus Etappe 8 mit den jetzigen Werten: m3-passend und m4-passend je 3 von 3 Siegen; der Anteil ohne Strom wird dort nicht ausgegeben.
 
 `sim-guertel` (Aegis mit fünf Waffen ohne Kühler, feuert ohne Rücksicht) siegt nach 623 statt 559 s; die Zeitgrenze der Prüfung steht deshalb auf 700 s.
+
+## 29. Höherer Energieausbau (25.12.2026)
+
+Anlass: Der Auftraggeber hatte an der Phantom nach Mission 3 schon alles ausgereizt (Attribut Energie 6 von 6, Energiegenerator 4 von 4). Ein Schiff
+soll länger brauchbar bleiben, das weitere Aufrüsten aber relativ teuer sein.
+
+- **Attribut Energie:** auf jedem Schiff eine Stufe mehr als die anderen Attribute (`SP.ATTR_PLUS`), zum Einsammeln und Kaufen. Vanguard 6, Phantom 7,
+  Corsair 9, Aegis 11. Die elfte Stufe kostet 100.000 (Reihe × 1,7 fortgesetzt).
+- **Energiegenerator:** Stufe 5 und 6 (`teuer` in `SP.ITEMS`, Höchststufe `SP.gearMax`). Alle anderen Geräte und der Waffenkühler enden bei 4.
+- **Funde** heben den Generator höchstens auf Stufe 4. Sonst bekäme man die teuren Stufen ab Mission 5 geschenkt.
+
+| Aufwertung | 1 → 2 | 2 → 3 | 3 → 4 | 4 → 5 | 5 → 6 |
+|---|---|---|---|---|---|
+| Preis | 2.500 | 4.300 | 7.200 | **16.000** | **36.000** |
+| mit Faktor 1,7 wären es | | | | 12.300 | 20.900 |
+
+Beide Stufen zusammen kosten 52.000, knapp weniger als das nächste Schiff nach der Phantom (Falcon 56.000), und sind rund 80 % eines ersten Siegs
+in Mission 3 (`GELDKURVE.md`: 65.000).
+
+### 29.1 Ertrag und Bedarf
+
+| Schiff voll ausgebaut | Energie/s vorher → jetzt | Speicher leer nach (Dauerfeuer, volle Feuerrate) |
+|---|---|---|
+| Vanguard (ohne Generatorfassung) | 28,0 → 29,6 | 17 → 21 s |
+| Phantom | 48,8 → 64,8 | 16 s → nie |
+| Falcon | 53,6 → 71,2 | 7 → 46 s |
+| Tandem | 53,6 → 71,2 | 6 → 26 s |
+| Salamander (ohne Generatorfassung) | 49,9 → 52,5 | 4 → 4 s |
+| Corsair | 126,0 → 181,2 | 8 s → nie |
+
+Wer nicht ausbaut, lernt die Warnung weiter kennen: Die Szenarien aus 28.2 sind unverändert (m3-stark leer nach 21 s, m5-knapp nach 13 s, m6-passend nach 9 s).
+Große Schiffe mit zwei Generatorfassungen sind mit zweimal Stufe 6 (104.000) bei Energie auf der sicheren Seite. Das ist der gekaufte Vorteil.
+
+### 29.2 Schwierigkeit (Pilot 6, vier Reihen, vor dem Einarbeiten von `wucht`)
+
+Dieselben Szenarien, nur Energie geändert. Versuche knapp / passend / stark:
+
+| Mission | wie bisher | Generatoren 4, Attribut voll nach alter Grenze | Generatoren 6, Attribut eine Stufe höher |
+|---|---|---|---|
+| 3 | 3,5 / 1,0 / 3,3 | 2,8 / 1,0 / 1,8 | 3,3 / 1,0 / 2,3 |
+| 4 | 2,3 / 1,0 / 1,0 | 1,8 / 1,0 / 1,3 | 1,0 / 1,3 / 1,5 |
+| 5 | 1,8 / 1,0 / 1,0 | 1,3 / 1,0 / 1,0 | 1,8 / 1,0 / 1,0 |
+| 6 | >7,0 / 2,3 / 2,0 | >7,0 / 2,8 / 2,0 | >7,0 / 2,3 / 1,8 |
+
+Der Unterschied zwischen Stufe 4 und 6 liegt in der Streuung: In diesen Ausrüstungen reicht Stufe 4 schon fast. Stufe 5 und 6 zahlen sich erst aus,
+wenn Waffenstufe, Feuerrate und Waffenkühler weiter steigen, also genau dann, wenn man auf dem kleinen Schiff bleibt.
+Missachtete Warnung (`&p6=acht:0&voll=1`, zwei Reihen) mit Generatoren 6: m3-stark, m4-passend und m6-passend fallen nicht mehr aus (vorher 12 bis 25 % der Zeit),
+m5-knapp (Salamander, ohne Generatorfassung) weiter 17 % der Zeit.
+
+**Versucht und verworfen:** Vanguard `gen` 2 → 2,5. Drei Selbsttests halten fest, dass sie mit Geräten und Waffenkühlern auf Stufe 4 an ihre Energiegrenze stößt; das soll so bleiben.
+
+**Offen, nicht gebaut:** Vanguard und Salamander haben keine Generatorfassung und gewinnen nur 5 bis 6 %. Für die Vanguard wäre `gen` 2 → 2,5 (28 → 37 Energie/s
+voll ausgebaut, Bedarf 36,7) die kleinste Lösung.
+
+## 30. Die Kampagne mit elf Missionen (25.12.2026)
+
+Gemessen mit `?m=k2` (`tools/balance/kampagne2.js`), Pilot 6, Ausrüstung der Szenarien, sechs Reihen (knapp und stark: drei), mit den Regeln
+für Energie, Hitze und Wirkungen (Abschnitte 27 und 28). Schleichflug, Kernschmelze und Echo beherrschte der Pilot nicht; jetzt hält er sich
+an ihre Regeln: Er schweigt bei den Riesen, macht Feuerpausen, wenn der Reaktor heiß wird, und fliegt im Echo auf seinen Knoten.
+
+| Mission | Boss | passend: Versuche | Boss s | Sieg s | knapp | stark |
+|---|---|---|---|---|---|---|
+| 1 Trümmerfeld | Goliath | 1,0 | 42 | 114 | 1,0 | – |
+| 2 Ionennebel | Hydra | 1,5 | 40 | 143 | 1,7 | 1,0 |
+| 3 Schlafende Riesen | – | 1,0 | – | 66 | – | – |
+| 4 Zitadelle | Leviathan | 1,5 | 39 | 202 | 1,3 | 1,0 |
+| 5 Leihflug | Fenris | 1,0 | 68 | 162 | – | – |
+| 6 Minengürtel | Arachne (Nyx als Zwischengegner) | 1,7 | 70 | 274 | 3,3 | 1,7 |
+| 7 Kernschmelze | Janus | 2,2 | 71 | 143 | 1,7 | 3,3 |
+| 8 Schlund | Erebos | 2,3 | 59 | 245 | über 6,3 | 2,7 |
+| 9 Spiegelbild | das eigene Schiff, dann Narziss | 2,5 | 68 | 132 | über 7 | über 4,0 |
+| 10 Echo | Matriarchin | 2,2 | 84 | 123 | 3,0 | 2,7 |
+| 11 Herzwerk | Kronos | 1,8 | 52 | 214 | über 6,0 | über 4,3 |
+
+Nicht nach der letzten Änderung wiederholt: Mission 7 und 10 knapp und stark sowie 8 stark (vor der neuen Verstärkung gemessen).
+
+- **Bossschaden:** Die Anhebung aus 27.4 ist in die umgebauten Missionen übernommen: Zitadelle 0,42 → 0,46, Minengürtel 0,42 → 0,68, Schlund
+  0,37 → 0,5. Mit dem vollen Faktor 1,31 brauchte die Zitadelle 3,3 Versuche. Der Endlosmodus behält die alten Werte (`bossEndlos`).
+- **Leihflug** bleibt mit Bossschaden 1,35 (vorher 0,6) bei 1,0: Der Pilot trifft mit den Aufladewaffen fast perfekt. Der tiefste Stand ist
+  jetzt spürbar (54 % Einbruch), mehr wäre für einen Menschen in der fremden Maschine unfair.
+- **Verstärkung ab Mission 7:** schon ab der zweiten statt der dritten Niederlage in derselben Etappe, je +15 %, und auch auf den Schaden
+  (`SP.RUN.hilfe.spaet`). Vorher blieb der Sentinel im Schlund in allen drei Reihen hängen; jetzt kam eine von dreien durch.
+- **Spiegelbild:** Das Bild wächst mit der eigenen Bewaffnung. „Stark“ ist deshalb nicht leichter als „passend“, eher umgekehrt.
+- **Schwache Stelle:** Die Banshee (Mission 9 knapp) kommt in keinem Flug durch, auch nicht mit Verstärkung. Sie hat bei gleichem Geld wenig
+  Leben; ein Drittel ihres Schadens nimmt der Pilot an den Eisschollen, denen ein Mensch eher ausweicht.
+- **Eigene Aegis des Auftraggebers** (`m11-stark`): über 4,3 Versuche, Bosskampf 112 s. Ihre Drohnenwaffen kommen auf wenig Dauerschaden.
+- **Nyx in Mission 8** (Schalter `schlundBoss: 'nyx'`): 3,3 Versuche, Bosskampf 63 s, mit Leben 2,6 und Bossschaden 0,6. Mit den ersten Werten
+  (3,2 und 1,2) war er nicht zu schaffen.
+- Sechs Reihen streuen um einen halben bis ganzen Versuch. Unterschiede darunter sind Rauschen.
+- **Szenarien:** Die Ausrüstungen für alle Missionen sind neu gerechnet, der Corsair-Preis (180 000) ist damit berichtigt. Sentinel, Banshee
+  und Seraph kommen vor, der Juggernaut ist in der Kampagne nicht bezahlbar. Der Salamander fehlt, der Rechner kaufte ihn nie. Mission 5 hat
+  keine Ausrüstung (Leihflugzeug).

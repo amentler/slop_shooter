@@ -108,7 +108,7 @@
         const u = (k + 0.4) / 8, v = 1 - u, x = v * v * bx + 2 * u * v * mx + u * u * h.x, y = v * v * by + 2 * u * v * my + u * u * h.y;
         const dx = 2 * v * (mx - bx) + 2 * u * (h.x - mx), dy = 2 * v * (my - by) + 2 * u * (h.y - my), z = 1.15 - 0.4 * u;
         art.put(c, 'hyd-hals', x, y, Math.atan2(dy, dx) - Math.PI / 2, z, z, fl);
-        if (h.dead && k === n - 1) { wound(c, x, y + 5, 9, t); }
+        if (h.dead && !h.weg && k === n - 1) { wound(c, x, y + 5, 9, t); }
       }
       if (h.dead) return;
       const o = h.open;

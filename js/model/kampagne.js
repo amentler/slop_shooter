@@ -44,11 +44,10 @@
     Object.keys(da).forEach(function (id) { if (!bekannt(id)) neu.completed[id] = true; });
 
     s.unlocked = Math.min(P.length, Math.max(1, Math.floor(+o.unlocked || 1)));
-    if (fassung(o) !== K.aktiv) {
-      s.unlocked = 1;
-      offene(o).forEach(function (id) { s.unlocked = Math.max(s.unlocked, P.indexOf(id) + 1); });
-      Object.keys(s.completed).forEach(function (id) { const i = P.indexOf(id); if (i >= 0) s.unlocked = Math.max(s.unlocked, Math.min(P.length, i + 2)); });
-    }
+    if (fassung(o) !== K.aktiv) s.unlocked = 1;   // die Zahl gilt für eine andere Reihenfolge
+    /* Auch ohne Umrechnung: Was offen war oder nach einer geschafften Mission kommt, bleibt offen, selbst wenn die Zahl im Stand nicht stimmt */
+    offene(o).forEach(function (id) { s.unlocked = Math.max(s.unlocked, P.indexOf(id) + 1); });
+    Object.keys(s.completed).forEach(function (id) { const i = P.indexOf(id); if (i >= 0) s.unlocked = Math.max(s.unlocked, Math.min(P.length, i + 2)); });
     /* Kommen Missionen hinzu, schaltet eine bereits abgeschlossene letzte Mission die nächste frei. */
     while (s.unlocked < P.length && s.completed[P[s.unlocked - 1]]) s.unlocked++;
 

@@ -69,6 +69,14 @@
     sys.damage(e, 1e9); ok('N auch ein riesiger Treffer tötet ihn nicht', !e.dead && e.hp > 0); e.hp = e.maxhp * 0.1; laufe(0.1); const flucht = e.modus === 'flucht', q1 = waffen().length, h = e.hp; sys.damage(e, 1e9); const y0 = e.y;
     ok('N er flieht unverwundbar und lässt genau eine seiner Waffen fallen', flucht && q1 === 1 && darf(4) && e.hp === h); laufe(3, function () { return !e.gone; }); ok('N er zieht nach oben ab, die Etappe ist geschafft', e.gone && e.y < y0 && S.over === 'win' && /RETREATS/.test(S.banner.txt));
 
+    /* In der Kampagne: Mission 6 am Ende der zweiten Etappe; der Schalter für Mission 8 */
+    const M6 = SP.missionIdx('guertel'), M8 = SP.missionIdx('schlund'), L8 = SP.LEVELS[M8], da = function () { return JSON.stringify([L8.boss, L8.bossVon, L8.bossHp, L8.bossDmg, L8.nyxStufe, L8.desc]); }, grund = da();
+    const los = function (i, st) { G.start(i, st); SP.rng = saat(11); const S = G.S; S.queue.length = 0; S.terQ = []; S.ter.length = 0; S.enemies.length = 0; S.weapons = []; S.wings = []; S.dropT = S.smallT = 1e9; S.L = Object.assign({}, S.L, { druck: null }); S.t = 60; bis(20, function (S) { const e = S.boss || S.guard; return e && e.arr; }); return S.boss || S.guard; };
+    e = los(M6, 1); S = G.S; const w6 = !!e && e.nyx && S.guard === e && e.alle[0].w.lvl === S.L.guard.stufe; if (e) { e.hp = e.maxhp * 0.1; laufe(0.1); } const q6 = waffen(); if (e) laufe(3, function () { return !e.gone; });
+    ok('N Mission 6: Am Ende der zweiten Etappe jagt er, flieht und lässt eine Waffe ihrer Beutestufe fallen', w6 && q6.length === 1 && SP.dropLevels(SP.fundZeile(S.stufe))[q6[0].w.lvl - 1] > 0 && S.over === 'win'); G.stop();
+    const vorgabe = SP.KAMPAGNE.schlundBoss === 'erebos' && L8.boss === 'erebos'; SP.schlundBoss('nyx'); e = los(M8, SP.stagesOf(L8).length - 1); S = G.S; const n8 = !!e && S.boss === e && e.type === 'nyx' && e.alle.length === 6 && e.alle[0].w.lvl === L8.nyxStufe && L8.bossVon === 'erebos' && e.maxhp > SP.BOSSES.nyx.hp; G.stop(); SP.schlundBoss('erebos');
+    ok('N Endgegner der Mission 8 ist Erebos; ein Schalter setzt Nyx an seine Stelle und nimmt ihn zurück', vorgabe && n8 && da() === grund);
+
     /* Zeichnen in jeder Lage, ohne den Zufall des Spiels zu berühren */
     let griff = 0; const male = function () { const r = SP.rng; SP.rng = function () { griff++; return 0.5; }; SP.gfx.render(); SP.rng = r; };
     e = kampf(p2, 8); male(); bis(20, function () { return e.modus === 'laden' && e.schwer.k > 0.8; }); male(); bis(5, function () { return e.modus === 'offen'; }); male(); bis(25, function () { return e.tarn; }); male(); ok('N alle Zustände lassen sich zeichnen', !griff && e.tarn);

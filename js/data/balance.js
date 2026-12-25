@@ -9,6 +9,7 @@
      SHIPS. Ein eingesammeltes Upgrade gibt dauerhaft DROP_PTS Punkte, ein Kauf im Hangar eine ganze Stufe. Die Wirkung steigt mit jedem Punkt (per = Wirkung je Stufe).
      Schaden ist kein Attribut: er steigt nur über die Stufe der Waffe.                                 */
   SP.ATTR_MAX = 10;
+  SP.ATTR_PLUS = { energy: 1 };   // [A] so viele Stufen mehr als attrMax (und ATTR_MAX) hat dieses Attribut auf jedem Schiff: Es bleibt dadurch länger brauchbar
   SP.ATTR_PTS = 3;
   SP.MAX_SLOTS = 7;   // höchste Zahl an Waffenplätzen; jedes Schiff legt seine eigene Zahl fest (slots)
   SP.CO_SLOT = SP.MAX_SLOTS;   // Index des Co-Pilot-Waffenplatzes in save.slots (hinter den Waffenplätzen)
@@ -33,7 +34,7 @@
   SP.ZIEHEN = 1.5;   // 1,8 war dem Auftraggeber noch zu schnell (BALANCE.md 27.1)
   /* So weit wandert das Schiff je Einheit Fingerweg (js/game/core.js, js/game/range.js): 1 = es bleibt genau unter dem Finger. Über 1 macht ein kurzer Wisch das Schiff schneller als den Daumen. */
   SP.FINGER = 1.3;   // kürzere Daumenwege (Wunsch des Auftraggebers); das Höchsttempo des Schiffs begrenzt weiter allein SP.ZIEHEN
-  SP.attrCost = function (lvl) { return [500, 900, 1500, 2500, 4200, 7000, 12000, 20000, 35000, 60000][lvl]; };   // 500 × 1,7^Stufe, gerundet (WIRTSCHAFT.md 2.5)
+  SP.attrCost = function (lvl) { return [500, 900, 1500, 2500, 4200, 7000, 12000, 20000, 35000, 60000, 100000][lvl]; };   // die elfte nur mit ATTR_PLUS; 500 × 1,7^Stufe, gerundet (WIRTSCHAFT.md 2.5)
   /* Rundung berechneter Preise: unter 10 000 auf 100, unter 100 000 auf 1 000, unter 1 Mio auf 5 000, darüber auf 50 000. */
   SP.roundPrice = function (n) { const s = n < 1e4 ? 100 : n < 1e5 ? 1000 : n < 1e6 ? 5000 : 50000; return Math.round(n / s + 1e-9) * s; };
 
@@ -41,7 +42,7 @@
   /* ---------- Ausrüstung ----------
      Jedes Schiff hat Booster, Schildgenerator und Energiegenerator als Basisgerät fest eingebaut, dazu 0–2 Fassungen je Art
      (xBoost, xShield, … in SHIPS) für Geräte. Die Geräte selbst – Werte, Preise, Texte – stehen in js/data/items.js; jedes
-     hat eine Stufe 1..EQ_MAX_LVL. Aufwertung von Stufe n auf n+1: Preis × EQ_UP^(n−1), gerundet mit roundPrice. */
+     hat eine Stufe 1..EQ_MAX_LVL, mit dem Feld teuer in ITEMS auch mehr (SP.gearMax). Aufwertung von Stufe n auf n+1: Preis × EQ_UP^(n−1), gerundet mit roundPrice. */
   SP.EQ_MAX_LVL = 4;
   SP.EQ_UP = 1.7;
   /* Namen und Preise der Zusatzgeräte aus der Zeit vor den Fassungen (1. und 2. Platz je Art): nur noch für die Erstattung
@@ -320,5 +321,8 @@
     [0, 0, 0, 0, 2, 5, 3],            //  8: Stufe 5–7
     [0, 0, 0, 0, 0, 0, 8, 9, 3],      //  9: Stufe 7–9
     [0, 0, 0, 0, 0, 0, 0, 5, 5]       // 10: Stufe 8–9
-  ] };
+  ],
+  /* Dasselbe für die Kampagne ab Fassung 2 (KAMPAGNE.md 4), Zeile = Stufe der Mission: 1 · 1–2 · 1–2 · 2–4 · 2–4 · 4–6 · 4–6 · 6–8 · 6–8 · 8–10. Zusatzeinsätze ebenso;
+     der Endlosmodus bleibt bei lvl. Als missionNr heißen sie ZEILE + Stufe (SP.fundZeile). */
+  ZEILE: 100, kampagne: [[1], [7, 3], [5, 5], [0, 4, 4, 2], [0, 2, 5, 3], [0, 0, 0, 4, 4, 2], [0, 0, 0, 2, 5, 3], [0, 0, 0, 0, 0, 4, 4, 2], [0, 0, 0, 0, 0, 2, 5, 3], [0, 0, 0, 0, 0, 0, 0, 5, 4, 1]] };
 })();

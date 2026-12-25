@@ -54,7 +54,7 @@
     const plaetze = []; for (let i = 0; i <= CO; i++) if (P.platz(c, i)) plaetze.push(i);
     let geraete = '';
     SP.EQ_KINDS.forEach(function (kind) {
-      const w = [['', 'empty']]; Object.keys(SP.ITEMS).forEach(function (id) { if (SP.ITEMS[id].art === kind) for (let l = 1; l <= SP.EQ_MAX_LVL; l++) w.push([SP.gearKey(id, l), SP.ITEMS[id].name + ' ' + l]); });
+      const w = [['', 'empty']]; Object.keys(SP.ITEMS).forEach(function (id) { if (SP.ITEMS[id].art === kind) for (let l = 1; l <= SP.gearMax(id); l++) w.push([SP.gearKey(id, l), SP.ITEMS[id].name + ' ' + l]); });
       c.geraete[kind].forEach(function (k, i) { geraete += wahl('geraet:' + kind + ':' + i, k || '', w, SP.GEAR_KINDS[kind].kurz + (c.geraete[kind].length > 1 ? ' ' + (i + 1) : '')); });
     });
     const alt = P.letzte();

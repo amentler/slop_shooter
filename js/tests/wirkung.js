@@ -14,7 +14,7 @@
   const frei = function (p) { p.wk = null; p.wkT = p.wkRuhe = p.effT = p.stunT = p.inv = p.hitT = p.kvx = p.kvy = p.softT = p.sDelay = p.ausRuhe = 0; };
 
   (SP.selftests = SP.selftests || []).push(function wirkung(t) {
-    SP.resetSave(); const Q = SP.WIRKUNG, M = SP.MOMENT, V = SP.gfx.view, s = SP.save;
+    SP.resetSave(); const Q = SP.WIRKUNG, M = SP.MOMENT, V = SP.gfx.view, s = SP.save, offen = SP.missionIdx('zitadelle');   // offen: eine Mission mit freiem Feld
 
     /* ---------- Tabelle ---------- */
     const wahl = Object.keys(Q.angriffe), schlecht = wahl.filter(function (k) { const z = Q.angriffe[k]; return !Q.arten[z.art] || !(z.sek > 0) || z.art === 'stun' && z.sek > SP.IMPACT.stunMax || z.sek > 4; });
@@ -23,7 +23,7 @@
     t.ok('WK Tabelle: jede Wirkung hat Art und Dauer, keine Betäubung über der Grenze, jeder Zwischengegner hat eine' + (schlecht.concat(ohne).length ? ': ' + schlecht.concat(ohne).join(', ') : ''), !schlecht.length && !ohne.length && Object.keys(namen).length >= 7);
 
     /* ---------- Jede Art ---------- */
-    const r = feld(2, function (D, S, p, sys) {
+    const r = feld(offen, function (D, S, p, sys) {
       const o = {}, tempo = function () { p.x = p.tx = 60; p.y = p.ty = 400; p.vx = p.vy = 0; p.keyMode = false; let v = 0; for (let i = 0; i < 20; i++) { p.tx = 380; D.update(1 / 60); v = Math.max(v, p.vx); } return v; };
       o.v0 = tempo(); frei(p); treffer(sys, p, 'hydraAtem'); o.langsam = sys.wirkt('slow'); lauf(D, 0.1); o.v1 = tempo(); const an = sys.ansage(null, 1.4, 'voll'); o.lenkt = !(p.stunT > 0); lauf(D, 2); o.v2 = tempo(); o.an = an / sys.ansage(null, 1.4, 'voll'); o.nach = !sys.wirkt('slow') && p.wk === null;
       frei(p); treffer(sys, p, 'goliathKanone'); o.stun = p.stunT > 0.3 && sys.stumm() && p.inv > p.stunT; lauf(D, 0.5); o.stunAus = !(p.stunT > 0) && !sys.stumm();
@@ -38,7 +38,7 @@
     t.ok('WK betäubt: Steuerung und Waffen aus, bis dahin unverwundbar, danach sofort wieder frei', r.stun && r.stunAus);
     t.ok('WK Schild kurzgeschlossen: ein Teil verpufft, lädt nicht nach, danach wieder', r.kurz && r.kurzHaelt && r.kurzAus);
     t.ok('WK Haken: reißt das Schiff zum Angreifer, aber nie in ihn hinein (' + r.zug.toFixed(0) + ', Abstand ' + r.nah.toFixed(0) + ')', r.zug > 50 && r.zug < 110 && r.nah > Q.arten.hook.abstand * 0.75);
-    const j = feld(2, function (D, S, p, sys, G) {
+    const j = feld(offen, function (D, S, p, sys, G) {
       const o = {}; D.spawnEnemy('panzer', 200, 120); S.enemies[0].hp = S.enemies[0].maxhp = 1e7; lauf(D, 0.6, function () { p.inv = 1; p.heat = 0; S.eb.length = 0; }); o.vorher = S.pb.length;
       treffer(sys, p, 'leviathanStrahl'); o.alle = S.weapons.length > 0 && S.weapons.every(function (w) { return sys.ausgefallen(w); }); o.stumm = sys.stumm(); S.pb.length = 0; let n = 0; lauf(D, 1.6, function () { p.inv = 1; S.eb.length = 0; n = Math.max(n, S.pb.length); }); o.still = n;
       sys.hud(); const b = document.querySelectorAll('#hud-weapons .wb'); o.knopf = b.length > 0 && Array.prototype.every.call(b, function (x) { return x.classList.contains('aus') && +x.style.getPropertyValue('--aus') < 0.5; });
@@ -47,7 +47,7 @@
     t.ok('WK Waffen aus: alle schweigen, die Fähigkeit bleibt, jeder Knopf zeigt die ablaufende Sperre, danach feuern sie wieder', j.vorher > 0 && j.alle && !j.stumm && j.still === 0 && j.knopf && j.wieder > 0 && j.knopfAus);
 
     /* ---------- Schutzzeit, kein Stapeln, Schutz ---------- */
-    const u = feld(2, function (D, S, p, sys) {
+    const u = feld(offen, function (D, S, p, sys) {
       const o = { doppelt: 0, zeit: 0, folge: 1e9 }; S.maxShield = p.shield = 1e6; let letzte = -99, alt = null, tt = 0;
       for (let i = 0; i < 40 * 60; i++) {   // vierzig Sekunden Dauerbeschuss mit allen Angriffen reihum, dazu schwere Treffer
         if (i % 6 === 0) { p.inv = p.hitT = 0; sys.hurt(1e5, { vx: 0, vy: 200, hit: { wk: wahl[(i / 6) % wahl.length] } }, 0, 1); p.shield = 1e6; }
@@ -60,7 +60,7 @@
     t.ok('WK Schutzimpuls verhindert und beendet sie, Reflexion wirft das Geschoss zurück', u.schutz && u.bricht && u.reflex);
 
     /* ---------- Zusammen mit dem Totalausfall (js/game/strom.js) ---------- */
-    const e = feld(2, function (D, S, p, sys, G) {
+    const e = feld(offen, function (D, S, p, sys, G) {
       const o = {}, A = SP.AUSFALL, ruhe = function () { p.inv = p.hitT = 0; }; S.weapons = SP.loadout(['kanone:1'], S.st, null, null, S.shipId, true); S.L = Object.assign({}, S.L, { druck: null }); S.st = Object.assign({}, S.st, { hull: 1e6 }); p.hull = 1e6;
       const ziel = D.spawnEnemy('panzer', 60, 120) || S.enemies[0]; ziel.def = Object.assign(Object.create(ziel.def), { ai: '', speed: 0, fire: null }); ziel.hp = ziel.maxhp = 1e9;
       const zieht = function (n) { S.weapons.forEach(function (w) { w.draw = n; }); }; lauf(D, 0.3);
@@ -98,7 +98,7 @@
     t.ok('WK Zwischengegner laden die Wirkung bei jeder zweiten Salve, die Mündung zeigt es vorher (' + w.mit + ' mit, ' + w.ohne + ' ohne)', w.mit > 1 && Math.abs(w.mit - w.ohne) <= 1 && w.zeichen);
 
     /* ---------- Bericht ---------- */
-    const be = feld(2, function (D, S, p, sys) { const k = {}; S.ber = { durch: 'Leviathan', m: { a: { wk: k } } }; sys.wirken('leviathanStrahl', 0, 1); sys.wirken('leviathanStrahl', 0, 1); S.ber = null; return Object.keys(k).length === 1 && Object.keys(k)[0] === 'Leviathan|jam' && Object.values(k)[0][0] === 1 && Math.abs(Object.values(k)[0][1] - 1.8) < 0.01; });
+    const be = feld(offen, function (D, S, p, sys) { const k = {}; S.ber = { durch: 'Leviathan', m: { a: { wk: k } } }; sys.wirken('leviathanStrahl', 0, 1); sys.wirken('leviathanStrahl', 0, 1); S.ber = null; return Object.keys(k).length === 1 && Object.keys(k)[0] === 'Leviathan|jam' && Object.values(k)[0][0] === 1 && Math.abs(Object.values(k)[0][1] - 1.8) < 0.01; });
     t.ok('WK Flugbericht zählt Wirkung und Urheber', be === true);
 
     /* ---------- Moment: Wackeln, Zeitlupe, Ton ---------- */

@@ -1,4 +1,5 @@
-/* Ausrüstungen aus der Geldkurve (GELDKURVE.md). Rechnet ohne Browser:  node tools\balance\ausruestung.js [-schreiben] [-reihen 15] [-nur m3-passend]
+/* Ausrüstungen aus der Geldkurve (GELDKURVE.md). Rechnet mit Node:  node tools\balance\ausruestung.js [-schreiben] [-reihen 15] [-nur m3-passend]
+   oder ohne Node als Modus der Messseite:  szenarien.ps1 -query "?m=ausr&nur=m3-passend&reihen=5"  (gibt die fertigen Zeilen zum Eintragen aus)
    Ein durchschnittlicher Spieler läuft den Weg des Szenarios durch: Er bekommt genau das Geld der Geldkurve (js/model/geldkurve.js), findet, was dort im
    Mittel fällt, baut daraus, was er mit einfachen Fusionen (zwei oder drei Bausteine) hinbekommt, und kauft mit den echten Regeln und Preisen des Spiels ein.
    Er kauft nicht perfekt: Jeder Kauf wird nach Nutzen je Credit gewählt, den er aber nur grob einschätzt (RAUSCH). Von mehreren Zufallsreihen gilt die
@@ -6,8 +7,9 @@
      -schreiben  trägt Budget, Neupreis und Ausrüstung in js/data/szenarien.js ein (nur Missionen bis GELDKURVE.bis). Namen und Ziele bleiben: danach
                  prüfen, ob der Name noch passt. Nach jeder Änderung an Preisen, Prämien, Münzen oder Funden neu laufen lassen, wenn der Selbsttest es meldet.
    Nach einer Änderung hier: Szenarien neu messen (tools\balance\szenarien.ps1). */
+(function () {
 'use strict';
-const fs = require('fs'), vm = require('vm'), path = require('path'), ROOT = path.join(__dirname, '..', '..');
+const NODE = typeof module === 'object' && typeof require === 'function', fs = NODE && require('fs'), vm = NODE && require('vm'), path = NODE && require('path'), ROOT = NODE && path.join(__dirname, '..', '..');
 const arg = function (n, d) { const i = process.argv.indexOf(n); return i < 0 ? d : process.argv[i + 1]; };
 
 /* Daten und Regeln des Spiels in der Reihenfolge der index.html, ohne Oberfläche */
@@ -21,7 +23,8 @@ function laden() {
   c.SP.zufall = vm.runInContext('Math', c);
   return c.SP;
 }
-const SP = laden(), Q = SP.geldkurve, A = SP.act;
+function rechner(SP) {
+const Q = SP.geldkurve, A = SP.act;
 function saat(a) { SP.zufall.random = function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 const wuerfel = function () { return SP.zufall.random(); };
 
@@ -31,11 +34,15 @@ const WEG = {
   'm2-knapp': [], 'm2-passend': ['sammler'], 'm2-stark': ['phantom'],
   'm3-knapp': ['phantom'], 'm3-passend': ['igel'], 'm3-stark': ['phantom'],
   'm4-knapp': ['phantom', 'falke'], 'm4-passend': ['phantom', 'tandem'], 'm4-stark': ['phantom', 'dynamo'],
-  'm5-knapp': ['phantom', 'salamander'], 'm5-passend': ['phantom', 'dynamo'], 'm5-stark': ['phantom', 'corsair'],
-  'm6-knapp': ['phantom', 'schildwall'], 'm6-passend': ['phantom', 'corsair'], 'm6-stark': ['phantom', 'dynamo', 'corsair']
+  'm6-knapp': ['phantom', 'schildwall'], 'm6-passend': ['phantom', 'corsair'], 'm6-stark': ['phantom', 'posten'],
+  'm7-knapp': ['phantom', 'posten'], 'm7-passend': ['phantom', 'posten'], 'm7-stark': ['phantom', 'corsair'],
+  'm8-knapp': ['phantom', 'posten'], 'm8-passend': ['phantom', 'corsair'], 'm8-stark': ['phantom', 'corsair', 'aegis'],
+  'm9-knapp': ['phantom', 'corsair', 'banshee'], 'm9-passend': ['phantom', 'corsair', 'aegis'], 'm9-stark': ['phantom', 'corsair', 'aegis'],
+  'm10-knapp': ['phantom', 'corsair', 'aegis'], 'm10-passend': ['phantom', 'corsair', 'seraph'], 'm10-stark': ['phantom', 'corsair', 'aegis'],
+  'm11-knapp': ['phantom', 'corsair', 'aegis'], 'm11-passend': ['phantom', 'corsair', 'seraph']
 };
-/* Funde je Sieg, gemessen (camp, Pilot 6): Waffen je Platz, Sekunden im Flug. Ein gescheiterter Flug bringt den Anteil TEIL davon. */
-const WAFFEN = [5, 8, 9, 9, 11, 11], ZEIT = [112, 149, 170, 216, 282, 300], TEIL = 0.6, SAMMELT = 0.8, RAUSCH = 1.1, KASSE = 0.93;
+/* Funde je Sieg: Waffen je Platz, Sekunden im Flug. In den Wellenmissionen gemessen (camp, Pilot 6), in den Konzeptmissionen nach ihrer Dauer geschätzt. Ein gescheiterter Flug bringt den Anteil TEIL davon. */
+const WAFFEN = [5, 8, 2, 9, 5, 11, 2, 11, 6, 6, 11], ZEIT = [112, 149, 58, 170, 120, 290, 100, 300, 150, 200, 320], TEIL = 0.6, SAMMELT = 0.8, RAUSCH = 1.1, KASSE = 0.93;
 const ART = { mittel: { funde: 1, baut: 3 }, pech: { funde: 0.5, baut: 0 }, glueck: { funde: 2, baut: 9 } };
 let WIE = ART.mittel;
 
@@ -103,12 +110,12 @@ function upgrades() {   // gefundene Waffen-Upgrades: abwechselnd in die stärks
 function flug(idx, sieg, geld) {
   const L = SP.LEVELS[idx], teil = sieg ? 1 : TEIL, id = SP.save.ship, carry = SP.ARMS.carry[Math.min(SP.ARMS.carry.length, L.stufe) - 1], traeger = [].concat.apply([], Object.keys(carry).map(function (t) { return carry[t].slice(1); }));
   const mal = function (n) { return Math.floor(n + wuerfel()); };
-  for (let n = mal(WAFFEN[Math.min(5, idx)] * teil * SAMMELT * WIE.funde); n > 0; n--) { const x = wuerfel() < 0.45 ? SP.rollWeaponDrop(L.stufe) : SP.gegnerDrop(traeger[Math.floor(wuerfel() * traeger.length)], L.stufe); if (x) SP.invAdd(x.id, x.lvl, 1); }
-  const zeit = ZEIT[Math.min(5, idx)] * teil; let voll = 0;
+  for (let n = mal(WAFFEN[idx] * teil * SAMMELT * WIE.funde); n > 0; n--) { const x = wuerfel() < 0.45 ? SP.rollWeaponDrop(L.stufe) : SP.gegnerDrop(traeger[Math.floor(wuerfel() * traeger.length)], L.stufe); if (x) SP.invAdd(x.id, x.lvl, 1); }
+  const zeit = ZEIT[idx] * teil; let voll = 0;
   for (let n = mal((zeit / 3.75 + (sieg ? 4 : 0) + zeit / 12.5 * 0.55) * SAMMELT); n > 0; n--) { const l = SP.ATTRS.filter(function (a) { return SP.attrPoints(id, a.id) < SP.attrMax(id, a.id) * SP.ATTR_PTS; }); if (l.length) A.collectAttr(id, l[Math.floor(wuerfel() * l.length)].id); else voll++; }
   for (let n = mal(zeit / 12.5 * 0.85 * 0.2 * SAMMELT + voll * SP.SMALL_DROP.up); n > 0; n--) SP.save.ups[wuerfel() < 0.6 ? 'rate' : 'crit']++;
-  if (sieg && WIE !== ART.pech) { const b = SP.signaturBeute(L.boss, L.stufe); if (b.sig) A.collectWeapon(b.sig.id, b.sig.lvl); }
-  if (sieg && WIE === ART.pech && SP.bossStand(L.boss) < 2) { const b = SP.signaturBeute(L.boss, L.stufe); A.collectWeapon(b.sig.id, b.sig.lvl); }   // die erste Bosswaffe ist auch im Pech sicher
+  if (sieg && SP.ARMS.boss[L.boss] && WIE !== ART.pech) { const b = SP.signaturBeute(L.boss, L.stufe); if (b.sig) A.collectWeapon(b.sig.id, b.sig.lvl); }
+  if (sieg && SP.ARMS.boss[L.boss] && WIE === ART.pech && SP.bossStand(L.boss) < 2) { const b = SP.signaturBeute(L.boss, L.stufe); A.collectWeapon(b.sig.id, b.sig.lvl); }   // die erste Bosswaffe ist auch im Pech sicher
   const soll = SP.save.credits + geld; A.missionEnd({ idx: idx, win: sieg, credits: L.reward, earned: L.reward }); SP.save.credits = soll;   // Gerätefund, Freischaltung; der Betrag ist der der Geldkurve
 }
 /* Durchlauf bis zum Szenario s */
@@ -134,19 +141,39 @@ function ausruestung(stand) {
   if (s.wing) o.wing = s.wing;
   return o;
 }
-module.exports = { SP: SP, WEG: WEG };
+/* Mittlere Reihe des Szenarios s mit allem, was in js/data/szenarien.js steht; kurz lässt Pech und Glück weg */
+function rechne(s, reihen, kurz) {
+  const lauf = function (wie, n) { WIE = ART[wie]; const l = []; for (let r = 1; r <= n; r++) l.push(spieler(s, r)); WIE = ART.mittel; return l.sort(function (a, b) { return a.u.dps * a.u.hp - b.u.dps * b.u.hp; }); };
+  const zahl = function (x) { return Math.sqrt(x.u.dps * x.u.hp); }, js = function (v) { return JSON.stringify(v).replace(/"/g, '\'').replace(/,/g, ', '); };
+  const l = lauf('mittel', reihen), m = l[Math.floor(l.length / 2)], p = !kurz && lauf('pech', 5)[2], g = !kurz && lauf('glueck', 5)[2], o = ausruestung(m.stand), rest = SP.save.credits, wert = SP.szenario.wert(Object.assign({ m: s.m }, o)), budget = Q.vorrat(s.m)[s.art];
+  if (Math.abs(m.budget - budget) > 20) throw new Error(s.id + ': Budget ' + m.budget + ' statt ' + budget);
+  return {
+    text: [s.id.padEnd(11), String(budget).padStart(7), 'Rest', String(rest).padStart(6), 'Neupreis', String(wert.summe).padStart(7), '| Schaden', Math.round(m.u.dps), 'Leben', Math.round(m.u.hp), 'Kraft', Math.round(zahl(l[Math.floor(l.length * 0.2)])) + '/' + Math.round(zahl(m)) + '/' + Math.round(zahl(l[Math.floor(l.length * 0.8)])), kurz ? '' : 'Pech ' + Math.round(zahl(p)) + ' Glück ' + Math.round(zahl(g))].join(' '),
+    werte: '{ budget: ' + budget + ', wert: ' + wert.summe + ', schiff: \'' + o.schiff + '\', waffen: ' + js(o.waffen) + (o.co ? ', co: \'' + o.co + '\'' : '') + ', kuehler: ' + js(o.kuehler.concat(o.co ? [0, 0, 0, 0, 0].slice(o.kuehler.length).concat(0) : [])) + ', geraete: ' + js(o.geraete) + ', attr: ' + js(o.attr) + (o.wing ? ', wing: ' + o.wing : '') + ' })'
+  };
+}
+return { SP: SP, WEG: WEG, rechne: rechne };
+}
+/* Im Browser: Modus der Messseite */
+if (!NODE) {
+  window.BALMODI.ausr = function (T) {
+    const SP = T.SP; SP.zufall = T.win.Math; const R = rechner(SP), nur = T.list('nur', '');
+    SP.SZENARIEN.filter(function (s) { return R.WEG[s.id] && nur.indexOf(s.id) >= 0; }).forEach(function (s) { const t0 = Date.now(); let x; try { x = R.rechne(s, +(T.q.get('reihen') || 5), true); } catch (e) { T.log(e.message); return; } T.log(x.text + ' | ' + Math.round((Date.now() - t0) / 1000) + ' s'); T.log('ZEILE ' + s.id + ' ' + x.werte); });
+    return 'ausr';
+  };
+  return;
+}
+const R = rechner(laden());
+module.exports = { SP: R.SP, WEG: R.WEG };
 if (require.main === module) {
   const reihen = +arg('-reihen', 15), nur = arg('-nur', ''), schreiben = process.argv.indexOf('-schreiben') >= 0, datei = path.join(ROOT, 'js', 'data', 'szenarien.js'); let text = fs.readFileSync(datei, 'utf8');
-  const lauf = function (s, wie, n) { WIE = ART[wie]; const l = []; for (let r = 1; r <= n; r++) l.push(spieler(s, r)); WIE = ART.mittel; return l.sort(function (a, b) { return a.u.dps * a.u.hp - b.u.dps * b.u.hp; }); };
-  const zahl = function (x) { return Math.sqrt(x.u.dps * x.u.hp); }, js = function (v) { return JSON.stringify(v).replace(/"/g, '\'').replace(/,/g, ', '); };
-  SP.SZENARIEN.filter(function (s) { return WEG[s.id] && (!nur || nur.split(',').indexOf(s.id) >= 0); }).forEach(function (s) {
-    const l = lauf(s, 'mittel', reihen), m = l[Math.floor(l.length / 2)], p = lauf(s, 'pech', 5)[2], g = lauf(s, 'glueck', 5)[2], o = ausruestung(m.stand), rest = SP.save.credits, neu = Object.assign({ m: s.m }, o), wert = SP.szenario.wert(neu), budget = Q.vorrat(s.m)[s.art];
-    if (Math.abs(m.budget - budget) > 20) throw new Error(s.id + ': Budget ' + m.budget + ' statt ' + budget);
-    console.log(s.id.padEnd(11), String(budget).padStart(7), 'Rest', String(rest).padStart(6), 'Neupreis', String(wert.summe).padStart(7), '| Schaden', Math.round(m.u.dps), 'Leben', Math.round(m.u.hp), 'Kraft', Math.round(zahl(l[Math.floor(l.length * 0.2)])) + '/' + Math.round(zahl(m)) + '/' + Math.round(zahl(l[Math.floor(l.length * 0.8)])), 'Pech', Math.round(zahl(p)), 'Glück', Math.round(zahl(g)), '|', o.schiff, o.waffen.join(' '), o.co ? 'Co ' + o.co : '', '| K', o.kuehler.join(''), o.geraete.join(' '), '| A', o.attr.join(''), 'W', o.wing || 0);
+  R.SP.SZENARIEN.filter(function (s) { return R.WEG[s.id] && (!nur || nur.split(',').indexOf(s.id) >= 0); }).forEach(function (s) {
+    const x = R.rechne(s, reihen); console.log(x.text, '|', x.werte);
     if (!schreiben) return;
     const zeile = new RegExp('(sz\\(' + (s.m + 1) + ', \'' + s.art + '\', (?:\'(?:[^\'\\\\]|\\\\.)*\'), )\\{.*\\}\\)');
     if (!zeile.test(text)) throw new Error('Zeile zu ' + s.id + ' nicht gefunden');
-    text = text.replace(zeile, function (x, vorn) { return vorn + '{ budget: ' + budget + ', wert: ' + wert.summe + ', schiff: \'' + o.schiff + '\', waffen: ' + js(o.waffen) + (o.co ? ', co: \'' + o.co + '\'' : '') + ', kuehler: ' + js(o.kuehler.concat(o.co ? [0, 0, 0, 0, 0].slice(o.kuehler.length).concat(0) : [])) + ', geraete: ' + js(o.geraete) + ', attr: ' + js(o.attr) + (o.wing ? ', wing: ' + o.wing : '') + ' })'; });
+    text = text.replace(zeile, function (y, vorn) { return vorn + x.werte; });
   });
   if (schreiben) { fs.writeFileSync(datei, text); console.log('geschrieben: js/data/szenarien.js'); }
 }
+})();

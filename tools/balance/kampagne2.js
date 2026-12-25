@@ -1,0 +1,44 @@
+/* Messung der Kampagne mit der Ausrüstung der Szenarien. Läuft als Modus der Messseite; ?m=geld rechnet nur die Einnahmen aller Missionen aus:
+     szenarien.ps1 -query "?m=k2&flug=zitadelle:m4-knapp,zitadelle:m4-passend"
+   flug = Kennung der Mission : Szenario, dessen Ausrüstung gilt (m4-… = Stufe 4 usw.). Dazu &seeds=1,2,3 · &max=6 · &pilot=4 wie in szenarien.js.
+   Versuche = Flüge bis zum Sieg, mit der Verstärkung nach Niederlagen wie im Spiel. Etappen = Niederlagen je Etappe. ez-morgenstern fliegt immer die Leihmaschine (Szenario beliebig).
+   Die Regel des Echos kennt der Messpilot selbst (js/game/echo.js), die von Schleichflug und Kernschmelze lernt er hier. */
+(function () {
+  'use strict';
+  window.BALMODI.k2 = function (T) {
+    const SP = T.SP, Z = window.SZTEILE, f0 = Z.f0, f1 = Z.f1, z = [['Mission', 'Ausrüstung', 'Kraft', 'Versuche', 'je Reihe', 'verloren je Etappe', 'Einbruch %', 'Treffer/min', 'Boss s', 'Wächter s', 'Sieg s', 'Münzen Tsd', 'heiß %']];
+    Z.oeffnen(SP); const X = Z.mitlesen(T.win, SP);
+    const wer = {}, hurt = SP.game.sys.hurt;   // Schaden je Quelle und Etappe
+    SP.game.sys.hurt = function (d, o) { const S = SP.game.S, p = S.p, a = p.hull + p.shield; hurt.apply(this, arguments); const x = a - p.hull - p.shield, k = S.stage + (S.boss ? 'B' : S.guard ? 'W' : '') + ' ' + (o && o.wer || S.wer || '?'); if (x > 0) wer[k] = (wer[k] || 0) + x; };
+    const fall = SP.EINSAETZE.filter(function (e) { return e.id === 'ez-morgenstern'; })[0]; fall.karte = Object.assign({}, SP.MISSION['ez-morgenstern'], { leih: undefined, stages: undefined });
+    T.list('flug', 'zitadelle:m4-passend').forEach(function (q) {
+      const p = q.split(':'), s = p[0] === 'ez-morgenstern' ? Object.assign({}, fall, { m: SP.missionIdx(p[0]) }) : Object.assign({}, SP.szenario.von(p[1]), { m: SP.missionIdx(p[0]) });
+      regeln(SP);
+      Object.keys(wer).forEach(function (k) { delete wer[k]; });
+      const R = Z.messen(T, s, X); SP.szenario.laden(s); const w = Z.werte(SP), sieg = R.etappen.map(function (E) { return E.t / Math.max(1, E.n); }).reduce(function (a, b) { return a + b; }, 0);
+      { const l = Object.keys(wer).sort(function (a, b) { return wer[b] - wer[a]; }), g = l.reduce(function (a, k) { return a + wer[k]; }, 0); T.log(q + ': ' + l.slice(0, 9).map(function (k) { return k + ' ' + f0(100 * wer[k] / g); }).join(' · ')); }
+      z.push([p[0], p[1], f0(Math.sqrt(w.dps * w.hp)), (R.offen ? '>' : '') + f1(Z.mittel(R.versuche)), R.versuche.join(' '), R.etappen.map(function (E) { return E.tot + '/' + E.n; }).join(' '), f0(Z.mittel(R.verlust)), f1(60 * R.hits / R.t), f0(Z.mittel(R.boss)), f0(Z.mittel(R.waechter)), f0(sieg), f1(Z.mittel(R.geld) / 1000), f0(100 * R.hot / R.t)]);
+    });
+    T.log(''); Z.tabelle(T, z); return 'k2';
+  };
+  /* ?m=geld: Einnahmen je Mission nach der Geldkurve (js/model/geldkurve.js), nur gerechnet, in Tsd */
+  window.BALMODI.geld = function (T) {
+    const SP = T.SP, Q = SP.geldkurve, K = SP.GELDKURVE, t = function (n) { return (Math.round(n / 100) / 10).toFixed(1).replace('.', ','); }, z = [['Mission', 'Soll', 'gerechnet', '%', 'Wiederholung', '%', 'nach Scheitern', 'Wellen je Etappe', 'Wächter', 'Boss', 'Prämie', 'Erstbonus', 'creditMul', 'knapp', 'passend', 'stark']];
+    SP.LEVELS.forEach(function (L, i) { const m = Q.mission(i), v = Q.vorrat(i), E = Q.etappen(L); z.push([L.id, t(K.sieg[i]), t(m.erst), Math.round(100 * m.erst / K.sieg[i]), t(m.wieder), Math.round(100 * m.wieder / m.erst), t(m.hand), E.map(function (e) { return t(e.gegner); }).join(' '), E.map(function (e) { return t(e.wache); }).join(' '), t(L.bossGeld || (L.boss ? SP.BOSSES[L.boss].credits : 0)), t(L.reward), t(L.first || 0), L.creditMul, t(v.knapp), t(v.passend), t(v.stark)]); });
+    window.SZTEILE.tabelle(T, z); return 'geld';
+  };
+  /* Der Messpilot kennt die Regeln von Schleichflug und Kernschmelze nicht. Hier hält er sich daran wie ein Mensch: Bei den schlafenden Riesen schweigen die
+     Waffen; im Kraftwerk feuert er nur auf Werfer, Raketen, Tore und Ventile, macht ab Hitze 0,75 bis 0,4 Pause und schont das heiße Gesicht des Janus. */
+  function regeln(SP) {
+    const G = SP.game, sys = G.sys, ziel = sys.umfeldZiel; if (sys.k2regel) return; sys.k2regel = true;
+    const lohnt = /^w_(werfer|ventil|tor|rakete)$/, an = function (v) { const S = G.S; S.weapons.forEach(function (w) { if (w.form !== 'aura') w.on = v; }); if (!v) S.beams.length = 0; };
+    sys.umfeldZiel = function (b, p, probe) {
+      ziel(b, p, probe); const S = G.S, J = S.boss;
+      if (b.kind === 'schein') an(false);
+      else if (b.kind === 'anlage') {
+        b.pause = b.hitze > (b.pause ? 0.4 : 0.75);
+        an(!!(b.verloren || (J ? J.phase > 2 || (!b.pause && b.gesicht(J) < 0) : !b.pause && S.enemies.some(function (e) { return !e.dead && e.y > 0 && lohnt.test(e.type); }))));
+      }
+    };
+  }
+})();

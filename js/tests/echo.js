@@ -58,16 +58,16 @@
     for (const h of [600, 860]) { V.H = h; const o = b.E.knoten[0], x = q0.x[q0.n - 5], y = q0.y[q0.n - 5]; ok('E das Echo steht auch bei Bildhöhe ' + h + ' in seinem Knoten', Math.hypot(x - o[0], (y - o[1]) * h) < Q.r); } V.H = H0;
 
     /* ---------- Nie stecken bleiben ---------- */
-    D = start('m9-passend'); S = D.S; b = S.echo; const faelle = []; let geld = 0, kette = [], huelle = 1; b.lenk = function (S, b) { S.p.keyMode = false; S.p.tx = 200; S.p.ty = V.H - V.bot - 40; S.p.inv = 1; S.p.hull = S.st.hull * 0.5; };
+    D = start('m10-passend'); S = D.S; b = S.echo; const faelle = []; let geld = 0, kette = [], huelle = 1; b.lenk = function (S, b) { S.p.keyMode = false; S.p.tx = 200; S.p.ty = V.H - V.bot - 40; S.p.inv = 1; S.p.hull = S.st.hull * 0.5; };
     lauf(D, 130, function (S, b) { const f = b.lauf + '/' + b.wdh; if (b.modus === 'flug' && faelle[faelle.length - 1] !== f) { faelle.push(f); kette.push(b.plan.length); if (b.wdh === 1) geld = S.credits; } if (b.modus === 'zeigen' && b.m < 0.02) huelle = S.p.hull / S.st.hull; });
     ok('E wer nie im Knoten steht, fliegt denselben Durchgang noch einmal, ohne Niederlage (' + faelle.join(' ') + ')', !S.over && faelle.length >= 5 && faelle.every(function (f, i) { return f === '0/' + i; }));
     ok('E Beute gibt es in einem wiederholten Durchgang nicht noch einmal, die Hülle bleibt, wie sie war', S.credits === geld && geld > 0 && Math.abs(huelle - 0.5) < 0.05 && S.p.shield === S.maxShield); stop();
 
     /* ---------- Ganzer Flug ---------- */
-    const r = SP.withRng(4, function () { return flug('m9-stark', 2, 0, 0); });
+    const r = SP.withRng(4, function () { return flug('m10-stark', 2, 0, 0); });
     ok('E drei Etappen bis zum Ende: ' + zeig(r), r.win && r.et.length === 3 && !r.geheilt);
     /* Schluss: kein Knall, Abrechnung auf dem üblichen Weg */
-    D = start('m9-stark', null, 2); S = D.S; b = S.echo; b.lenk = function (S, b) { lenker(S, b); if (b.modus === 'flug' && b.t > 11) { const o = sys.echoKnoten(b, b.lauf); S.p.x = S.p.tx = o[0]; S.p.y = S.p.ty = o[1]; } S.p.hull = S.st.hull; S.p.dead = false; }; let zu = 0, offen = 0, knall = 0, ton = SP.audio.play;
+    D = start('m10-stark', null, 2); S = D.S; b = S.echo; b.lenk = function (S, b) { lenker(S, b); if (b.modus === 'flug' && b.t > 11) { const o = sys.echoKnoten(b, b.lauf); S.p.x = S.p.tx = o[0]; S.p.y = S.p.ty = o[1]; } S.p.hull = S.st.hull; S.p.dead = false; }; let zu = 0, offen = 0, knall = 0, ton = SP.audio.play;
     SP.audio.play = function (n) { if (n === 'bossBoom') knall++; ton.apply(SP.audio, arguments); };
     lauf(D, 200, function (S, b) { const e = S.boss; if (!e) return; if (b.lauf < 2 && e.hp < e.maxhp) zu++; if (b.kelch) offen += 1 / 60; if (b.kelch && e.hp > 9 && offen > 3) { e.hp = 5; } });
     SP.audio.play = ton; ok('E Matriarchin: zu unverwundbar, offen nur mit drei besetzten Knospen, am Ende kein Knall, Echos im Schiff (' + zu + ', ' + offen.toFixed(1) + ' s)', !zu && offen > 3 && !knall && S.over === 'win' && b.eins === 2 && S.ended && sys.echoMerk() === 0); stop();
@@ -81,7 +81,7 @@
     });
 
     /* ---------- Probe ---------- */
-    const pr = SP.PROBEN.filter(function (q) { return q.id === 'pr-echo'; })[0]; ok('E steht als Probe im Prüfstand, mit eigenem Schiff und Stärke zwischen Mission 9 und 10', !!pr && pr.eigen && pr.m === 8 && L0.hpMul > SP.LEVELS[SP.missionIdx('treibjagd')].hpMul && L0.hpMul < SP.LEVELS[SP.missionIdx('herzwerk')].hpMul);
+    const pr = SP.PROBEN.filter(function (q) { return q.id === 'pr-echo'; })[0]; ok('E steht als Probe im Prüfstand, mit eigenem Schiff und Stärke zwischen Mission 9 und 10', !!pr && pr.eigen && pr.m === SP.missionIdx('treibjagd') && L0.hpMul > SP.missionVon(SP.missionIdx('treibjagd')).hpMul && L0.hpMul < SP.LEVELS[SP.missionIdx('herzwerk')].hpMul);
     SP.importSave(keep); SP.save.dev = true; const vor = SP.exportSave(); UI.actions.prStart('pr-echo'); S = G.S; if (S) G.dev().update(1 / 60); const richtig = !!S && !!S.echo && S.echo.et === 0; if (S) { sys.hud(); ok('E die Leiste nennt den Durchgang', /Pass 1 of 2/.test(document.getElementById('hud-echo').textContent)); G.stop(); }
     UI.show('menu'); ok('E die Probe startet und lässt den Spielstand unverändert', richtig && SP.exportSave() === vor);
     ok('E als Mission einhängbar: Prämie, Erstbonus, Welt und Boss liegen vor', L0.reward > 0 && L0.first > 0 && !!SP.WELTEN[L0.id] && !!SP.BOSSES[L0.boss]);

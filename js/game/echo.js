@@ -250,4 +250,11 @@
     const e = S.boss, spiele = SP.audio.play; e.y = V.H * 0.3; FX.mute(true); SP.audio.play = function () {}; merk.et = 0; try { sys.kill(e); } finally { SP.audio.play = spiele; FX.mute(false); }
     S.shake = 0; b.frei = true; S.overT = 3; S.banner = { txt: 'MISSION COMPLETE', zwei: S.L.lohn, life: 3, px: 24 };
   }
+
+  /* ---------- Simulations-Pilot: Ist der Knoten offen, zählt nur sein Kreis ---------- */
+  const kosten = sys.umfeldCost, ziel = sys.umfeldZiel;
+  function pilotOrt() { const b = G.S && G.S.echo; if (!b || b.modus !== 'flug' || b.t < auf(b) - 1.5 || b.t > b.E.auf[1]) return null; return knotenOrt(b, Math.max(0, b.voll.findIndex(function (v) { return v < 0; }))); }
+  sys.skriptOrt = pilotOrt;   // auch das Skriptschiff der Prüfläufe (G.simulate mit god)
+  sys.umfeldCost = function (x, y, wach) { const o = pilotOrt(); let c = kosten(x, y, wach); if (o) { const d = Math.sqrt((x - o[0]) * (x - o[0]) + (y - o[1]) * (y - o[1])); if (d > 30) c += (d - 30) * 1.1; } return c; };
+  sys.umfeldZiel = function (b, p, probe) { ziel(b, p, probe); if (b.kind === 'brut') { const o = pilotOrt(); if (o) probe(o[0], o[1]); } };
 })();
