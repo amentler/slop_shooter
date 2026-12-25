@@ -58,7 +58,11 @@
   SP.EQ_KINDS = ['boost', 'shield', 'gen', 'armor', 'cooler', 'repair', 'tractor', 'copilot'];
   SP.EQ_SLOT = { boost: 'xBoost', shield: 'xShield', gen: 'xGen', armor: 'xArmor', cooler: 'xCooler', repair: 'xRepair', tractor: 'xTractor', copilot: 'xCopilot' };
   SP.eqUpCost = function (kind, slot, lvl) { return SP.roundPrice(SP.EQUIP[kind].price[slot] * Math.pow(SP.EQ_UP, lvl - 1)); };
-  SP.SHIELD_DELAY = 2.6;   // Sekunden nach einem Treffer, bis der Schild wieder lädt (der Schnelllader verkürzt sie, js/data/items.js)
+  /* Schild des Spielers: ein Polster, das Fehler verzeiht, aber Treffer nicht folgenlos macht (BALANCE.md 22). Nach jedem Treffer lädt er SHIELD_DELAY Sekunden
+     nicht (jeder weitere Treffer beginnt die Pause neu; der Schnelllader verkürzt sie, js/data/items.js), danach mit der Aufladung des Schiffs:
+     regen aus SHIPS mal SHIELD_RATE (ein Faktor für alle Schiffe; Attribut und Geräte wirken darauf wie bisher). */
+  SP.SHIELD_DELAY = 4.2;
+  SP.SHIELD_RATE = 0.7;
   /* Energie: Generatoren erzeugen gen pro Sekunde in einen Speicher (cap; Energiegeneratoren vergrößern ihn, js/data/items.js).
      Jede Komponente zieht Strom, je nachdem, wie stark sie gerade gebraucht wird; ihr Höchstverbrauch wächst mit dem Ausbau:
        boostBase, shieldBase – eingebauter Antrieb (beim Bewegen) und eingebauter Schild (beim Laden)

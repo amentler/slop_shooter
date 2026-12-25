@@ -54,7 +54,7 @@
     const st = {
       hull: mit(d.hull, 'hull'),
       shield: mit(d.shield, 'shield'),
-      regen: mit(d.regen, 'regen'),
+      regen: mit(d.regen, 'regen') * SP.SHIELD_RATE,
       sDelay: Math.max(SP.SHIELD_DELAY_MIN, SP.SHIELD_DELAY + (g.fx.sDelay || 0)),
       speed: flach(d.speed, 'speed'),
       agility: Math.min(SP.AGILE_MAX, flach(d.agile || 1, 'agile')),   // teilt Beschleunigungs- und Bremszeit
