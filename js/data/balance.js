@@ -178,8 +178,9 @@
     fling: { min: 0.43, max: 0.58, speed: 500, mass: { goliath: 1.15, leviathan: 1.1 }, along: 0.9, tau: 0.2, hold: [0.38, 0.5], soft: 0.45, back: 0.75, block: 700 } };
 
   /* ---------- Zusammenstoß mit Gegnern (js/game/rammen.js) ----------
-     Anteile gelten für die höchste Hülle des Schiffs, unabhängig von Mission und Deckel.
+     Anteile gelten für die höchste Hülle des Schiffs, unabhängig vom Deckel.
        huelle  – Hüllenschaden je Klasse, wenn noch Schild da ist; der Schild ist danach immer leer. leer – mindestens so viel ohne Schild
+       mild    – Faktor auf den Hüllenschaden in Stufe 1, 2, ab 3; der Schild ist auch dort leer
        rest    – bis zu diesem Anteil des Schilds gilt er als leer
        schutz  – Sekunden unverwundbar danach (blinkt); außer bei kleinen Gegnern schweigen so lange Waffen und Fähigkeit
                  (neben einer Betäubung gilt die längere Sperre, nie die Summe: sys.sperren)
@@ -188,7 +189,7 @@
                  Zwischengegner nur waechter; hin und zurueck in s   sprung – weitere Wege in einem Bild sind Versetzungen   blink – Wechsel je Sekunde
        vor     – so lange zeigt ein Pfeil am Rand, wo gleich ein Gegner von der Seite oder von unten kommt
        neu     – Sekunden im Bild, bevor ein Gegner von oben oder Nachwuchs das Schiff rammen kann */
-  SP.RAMM = { huelle: { klein: 0, mittel: 0.15, waechter: 0.3, boss: 0.4 }, leer: 0.25, rest: 0.1, schutz: { klein: 0.8, mittel: 2, waechter: 2, boss: 2 }, mittel: { r: 17, hp: 55 },
+  SP.RAMM = { huelle: { klein: 0, mittel: 0.15, waechter: 0.3, boss: 0.4 }, leer: 0.25, mild: [0.5, 0.5, 1], rest: 0.1, schutz: { klein: 0.8, mittel: 2, waechter: 2, boss: 2 }, mittel: { r: 17, hp: 55 },
     abprall: { weg: 80, zeit: 0.25, tau: 0.08 }, kick: { weg: 52, waechter: 8, hin: 0.12, zurueck: 1.3 }, sprung: 120, blink: 5, vor: 0.8, neu: 0.6 };
 
   /* ---------- Waffenstufen, Hitze, Waffen-Upgrades ----------

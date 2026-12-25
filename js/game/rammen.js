@@ -1,6 +1,6 @@
 /* Zusammenstoß des Schiffs mit Gegnern (Werte: SP.RAMM in js/data/balance.js). Durch Gegner fliegt niemand hindurch:
    Kleine zerplatzen, alle anderen bleiben stehen und das Schiff prallt ab (Bosse schleudern es, impact.js). Jeder Zusammenstoß leert
-   den Schild ganz, unabhängig von dmgMul und SP.IMPACT.cap; danach ist das Schiff eine Weile unverwundbar und stößt nur noch an.
+   den Schild ganz, unabhängig von dmgMul und SP.IMPACT.cap; in den ersten beiden Stufen kostet er weniger Hülle (mild); danach ist das Schiff eine Weile unverwundbar und stößt nur noch an.
    Aufruf aus updateEnemies (sys.rammen, am Ende sys.rammMerken) und bodyHit. Kein Zufall. */
 (function () {
   'use strict';
@@ -60,7 +60,7 @@
 
   /* Bucht den Zusammenstoß; k = Klasse. Liefert false, wenn das Schiff dabei zerstört wurde. */
   function schaden(e, k) {
-    const S = G.S, p = S.p, voll = !(p.aus > 0) && p.shield > Q.rest * S.maxShield, h = (voll ? Q.huelle[k] : Math.max(Q.huelle[k], Q.leer)) * S.st.hull, a = p.shield;
+    const S = G.S, p = S.p, voll = !(p.aus > 0) && p.shield > Q.rest * S.maxShield, mild = Q.mild[Math.max(0, Math.min(Q.mild.length, S.stufe) - 1)], h = (voll ? Q.huelle[k] : Math.max(Q.huelle[k], Q.leer)) * mild * S.st.hull, a = p.shield;
     const lang = Q.schutz[k];
     SP.audio.play(h > 0 ? 'hullHit' : 'shieldHit', { s: (a + h) / (S.st.hull + S.maxShield) });   // der eine Ton des Zusammenstoßes
     if (!S.test) {

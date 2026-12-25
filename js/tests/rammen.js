@@ -20,11 +20,12 @@
     });
   };
   (SP.selftests = SP.selftests || []).push(function rammen(t) {
-    const ok = t.ok, J = JSON.stringify, soll = function (r, h, tot, schutz, ramT) { return r.s === 0 && r.h === h && r.tot === tot && r.schutz === schutz && r.ramT === ramT && r.muenzen <= (tot ? SP.COINS.round : 0); };
+    const ok = t.ok, J = JSON.stringify, soll = function (r, h, tot, schutz, ramT) { return r.s === 0 && Math.abs(r.h - h) < 0.011 && r.tot === tot && r.schutz === schutz && r.ramT === ramT && r.muenzen <= (tot ? SP.COINS.round : 0); };
     [0, SP.LEVELS.length - 1].forEach(function (idx) {
+      const M = Q.mild[Math.min(Q.mild.length, SP.stufe(idx)) - 1];
       const a = stoss('drone', true, idx), b = stoss('drone', false, idx), c = stoss('panzer', true, idx), d = stoss('panzer', false, idx), e = stoss('waechter', true, idx), f = stoss('boss', true, idx), g = stoss('panzer', true, idx, function (p) { p.aus = 1; });
-      ok('Z Zusammenstoß in Mission ' + (idx + 1) + ': jeder leert auch den größten Schild; Hülle klein 0/25, mittel 15/25, Zwischengegner 30, Boss 40 %; nur Kleine zerplatzen, für höchstens eine kleine Münze ' + J([a, b, c, d, e, f, g]),
-        soll(a, 0, true, 0.8, 0) && soll(b, 0.25, true, 0.8, 0) && soll(c, 0.15, false, 2, 2) && c.hp && soll(d, 0.25, false, 2, 2) && soll(e, 0.3, false, 2, 2) && e.hp && soll(f, 0.4, false, 2, 2) && soll(g, 0.25, false, 2, 2));
+      ok('Z Zusammenstoß in Mission ' + (idx + 1) + ': jeder leert auch den größten Schild; Hülle klein 0/25, mittel 15/25, Zwischengegner 30, Boss 40 %, mal ' + M + '; nur Kleine zerplatzen, für höchstens eine kleine Münze ' + J([a, b, c, d, e, f, g]),
+        soll(a, 0, true, 0.8, 0) && soll(b, 0.25 * M, true, 0.8, 0) && soll(c, 0.15 * M, false, 2, 2) && c.hp && soll(d, 0.25 * M, false, 2, 2) && soll(e, 0.3 * M, false, 2, 2) && e.hp && soll(f, 0.4 * M, false, 2, 2) && soll(g, 0.25 * M, false, 2, 2));
     });
     const schuss = stoss('drone', true, 0, function (p) { p.inv = p.hitT = 0.35; }), schild = stoss('panzer', true, 0, function (p) { p.skill = 'schild'; p.skillT = 9; }), klein = stoss('drone', true, 0, function (p) { p.skill = 'schild'; p.skillT = 9; }),
       phase = stoss('panzer', true, 0, function (p) { p.skill = 'phase'; p.skillT = 9; }), inv = stoss('panzer', true, 0, function (p) { p.inv = 5; });
