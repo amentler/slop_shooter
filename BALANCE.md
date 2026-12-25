@@ -1750,6 +1750,71 @@ Felswand (120 bis 190 Einheiten in 2,7 s) liegen weit unter dem Schiffstempo.
 Die Prüfung „kleine Wege ohne Grenze“ im Selbsttest war auf 1,8 zugeschnitten und schlug an. Sie prüft jetzt 28 statt 35 Einheiten: Ein
 Sprung von 35 Einheiten in einem einzigen Bild spürt die Grenze seitdem.
 
+Mit `SP.FINGER` 1,3 nachgemessen (`?m=zug&grenzen=1.5,0.825&finger=1,1.3`, Wischer 200 in 0,34 s, zu lesen als 1 → 1,3): Die Spitze bleibt
+bei 1,5 (Aegis voll ausgebaut 439/s), der Rückstand auf den Daumen wächst: Aegis voll 107 → 162 Einheiten, Nachlauf 0,23 → 0,36 s; Phantom voll
+48 → 93, 0,01 → 0,08 s. Der Daumen verlangt jetzt mehr Weg, als das Schiff im selben Augenblick fliegen darf.
+
+### 27.2 Angriffe mit eigener Wirkung
+
+Werte `js/data/wirkung.js`, welcher Angriff welche Wirkung trägt: `GEGNER.md` 8.5. Überlegungen dahinter:
+
+- **Bestimmte statt alle:** Betäubung und Waffenausfall nach Schwere gibt es seit Abschnitt 20 bei jedem harten Treffer. Neu ist, dass einzelne
+  Angriffe ihre Wirkung immer haben und vorher zeigen. Sie sitzen fast alle auf vorhandenen Angriffen.
+- **Selten genug:** nie zwei zugleich, 5 s Schutz danach, mindestens 0,6 s unverwundbar. Bei Dauerbeschuss mit allen Angriffen reihum ist das
+  Schiff im Selbsttest weniger als die Hälfte der Zeit gestört.
+- **Verlangsamt heißt nicht wehrlos:** 60 % Tempo, dafür dauern neue Ansagen 1,5-mal so lang. Damit entkommt das Schiff einer neuen Ansage so gut,
+  wie es der Selbsttest der Ansagen verlangt (1,4-faches Tempo, 0,25 s Reaktion); mit 55 % und 1,3 wäre es bei kurzen Ansagen knapp geworden.
+- **Zwischengegner** laden nur jede zweite Salve auf, damit man den Unterschied sieht.
+
+### 27.3 Der Moment nach einem harten Treffer
+
+Werte `SP.MOMENT` (`js/data/wirkung.js`), Ton `SCHOCK` (`js/audio.js`). Schwere = Anteil des Treffers an Hülle und Schild zusammen.
+
+| Schwere | Bild | Ton |
+|---|---|---|
+| ab 3 % | leichtes Wackeln, 2,5 bis 5,5 Einheiten, nach 0,4 s vorbei, beliebig oft | nur der Trefferton |
+| ab 12 % oder Angriff mit eigener Wirkung | starkes Wackeln, 7 bis 13 Einheiten | tiefer Schlag, 0,25 s dumpf (bei Betäubung so lange wie sie), in 0,5 s zurück |
+| ab 20 % oder schwerer Bossangriff, höchstens alle 30 s und zweimal je Bosskampf | dazu 1,5 s Zeitlupe, tiefstes Tempo 50 % | Schlag, 0,5 s fast Stille, Pfeifen bei 4,7 kHz ab 0,4 s, nach 1,9 s aus |
+
+In Mission 1 löst nur die Bugkanone des Goliath den großen Moment aus. Die Zeitlupe sitzt in `FX.frameDt`, also nur in der Bildschleife: Zeitraffer
+und Messungen kennen sie nicht. Das Schiff folgt dem Finger auch darin in echter Zeit, und Wirkungen laufen in echter Zeit ab. Einstellung
+`shake` aus: weder Wackeln noch Zeitlupe, der Ton bleibt. „Bewegung reduzieren“ im System: schwaches Wackeln, keine Zeitlupe.
+Der alte Ausschlag nach Treffern (`S.shake` 7, wirksam 3,5 Einheiten für 0,3 s) ist entfallen; auf dem Handy war er nicht zu sehen.
+
+### 27.4 Schwierigkeit
+
+Pilot 6, passende Ausrüstung, sechs Reihen, `SP.ZIEHEN` 1,5. „Tiefster Stand“ = Hülle und Schild im Bosskampf.
+
+| Mission | `bossDmg` | Versuche | Treffer je Minute | tiefster Stand |
+|---|---|---|---|---|
+| 1 Trümmerfeld | 1,2 bleibt | 1,0 → 1,0 | 4,7 → 4,7 | 61 → 61 % |
+| 2 Ionennebel | 0,30 → 0,50 | 1,0 → 1,0 | 4,1 → 4,6 | 48 → 19 % |
+| 3 Zitadelle | 0,29 → 0,38 | 1,0 → 1,8 | 9,3 → 11,7 | 46 → 24 % |
+| 4 Minengürtel | 0,48 → 0,72 | 1,2 → 1,7 | 6,4 → 5,7 | 45 → 48 % |
+| 5 Schwarmträger | 0,30 → 0,42 | 1,0 → 1,8 | 4,6 → 5,4 | 58 → 47 % |
+| 6 Schlund | bleibt | 2,3 → 2,3 | 6,2 → 6,0 | 58 → 59 % |
+
+- Die Wirkungen allein machten es nicht schwerer (Versuche 1,0 in Mission 1 bis 5): Der Messpilot weicht den angesagten Angriffen meist aus, je
+  Mission trafen ihn 0 bis 5 (am häufigsten der Strahl des Leviathan). Ein Mensch wird öfter getroffen. Deshalb kommt die Härte aus `bossDmg`.
+- Mission 2 bleibt unter dem Ziel von 1,5 Versuchen. Mehr Bossschaden hilft dort nicht (0,56: 1,0 Versuche, tiefster Stand 36 %), und mehr Schaden
+  in den Wellen hatte schwächere Spieler zuletzt zu oft gestoppt (Abschnitt 25). Der Kampf ist jetzt aber knapp statt bequem.
+- Der Endlosmodus behält den alten Bossschaden (`bossEndlos`); die Wirkungen gelten dort auch.
+
+**Zusammen mit den Energie-Regeln (Abschnitt 28)**, gleiche Messung, Versuche und tiefster Stand im Bosskampf:
+
+| Mission | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|
+| Versuche | 1,0 | 1,5 | 1,3 | 1,7 | 1,0 | 2,0 |
+| tiefster Stand | 54 % | 59 % | 17 % | 29 % | 43 % | 47 % |
+
+Keine Mission wurde deutlich schwerer, `bossDmg` bleibt deshalb. Sechs Reihen streuen stark: Mission 5 fiel von 1,8 auf 1,0, Mission 2 stieg von 1,0 auf 1,5.
+
+- **Totalausfall und Wirkungen schließen einander aus:** Der Ausfall beendet eine laufende Wirkung und den großen Moment, in ihm und im Schutz danach
+  greift keine neue. Nach einer Betäubung beginnt er frühestens nach 1 s, lahmgelegte Waffen ziehen keinen Strom. Längste Sperre am Stück: 2 s.
+- **Mission 1 mit schwachem Pilot (2) und Startausrüstung:** `sim-truemmer` (Reihe 1) verliert jetzt knapp. Über 14 Reihen gewinnt er mit und ohne
+  Wirkungen je 10-mal; Reihe 1 kippt also zufällig. Die Bugkanone betäubt trotzdem nur noch 0,35 statt 0,45 s, und nach jeder solchen Betäubung
+  ist das Schiff 0,6 s ab ihrem Ende geschützt.
+
 ## 28. Energie und Hitze werden spürbar (25.12.2026)
 
 Anlass: Überhitzte Waffen schweigen bis Hitze 50 (vorher 70), und bei Energie 0 fällt das ganze Schiff 2 s aus (`SP.AUSFALL`, `js/game/strom.js`).

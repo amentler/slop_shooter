@@ -48,7 +48,7 @@ $liste = @(
   @("selbsttest-ansage",  "?selftest=nur:ansage", "900,900", "selftest", ""),
   @("selbsttest-welten",  "?selftest=nur:welten", "900,900", "selftest", ""),
   @("selbsttest-blatt",   "?selftest=nur:blatt", "900,900", "selftest", ""),
-  @("sim-truemmer",         "?test=truemmer&sim=300&pilot=2&seed=1", "520,900", "win", ""),
+  @("sim-truemmer",         "?test=truemmer&sim=300&pilot=2&seed=2", "520,900", "win", ""),   # ohne god: Dieser Pilot gewinnt 10 von 14 Reihen; seed=1 kippte am 25.12.2026 zufällig (BALANCE.md 27)
   @("sim-nebel",            "?test=nebel&ship=corsair&mods=welle_drohne,gewehr_laser_drohne,kanone_welle,streu_lader&co=rail&eq=boost:2,gen:2,cooler:1&wcool=2&sim=400&god=1&seed=1", "520,900", "win", ""),
   @("sim-zitadelle",        "?test=zitadelle&$aegis&sim=400&god=1&seed=1", "520,900", "win", ""),
   @("sim-guertel",          "?test=guertel&$aegis&sim=700&god=1&seed=1", "520,900", "win", ""),

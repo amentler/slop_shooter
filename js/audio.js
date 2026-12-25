@@ -13,6 +13,8 @@
      sim(an)                   Zeitraffer: solange an, wird nichts erzeugt
      setVolume(), getVolume(art), LEVELS   Lautstärke in Stufen; steht im Spielstand (volFx, volMu). Geschrieben wird sie dort
                                von SP.act.setVolume; setVolume() wendet den gespeicherten Wert nur an
+     schock(voll, sek)         harter Treffer: tiefer Schlag, Umgebung kurz dumpf; voll = Stille und leises Pfeifen dazu (js/game/moment.js)
+     klar()                    beendet Dumpfheit und Pfeifen sofort (Pause, Tod, Etappenende; geschieht in pause, begin und music('none'|'menu') von selbst)
      unlock()                  AudioContext starten (geschieht automatisch bei der ersten Nutzeraktion)
      stats()                   Zähler für die Prüfung;  selftest(fertig)  Prüf- und Vorhörlauf für ?audiotest=1
    Begrenzung: je Klang ein Mindestabstand, höchstens MAX_VOICES gleichzeitige Stimmen, unwichtige Klänge (Schüsse, Treffer)
@@ -28,7 +30,11 @@
   const MAX_VOICES = 18, LOW_VOICES = 11, BUDGET = 26;
   /* Absenkung der Musik: Klang -> [Pegel, Haltezeit in s] */
   const DUCK = { boomBig: [0.6, 0.12], bossBoom: [0.3, 0.9], playerBoom: [0.3, 0.6], hullHit: [0.4, 0.18], overheat: [0.45, 0.35], energyEmpty: [0.55, 0.25], powerDown: [0.25, 1.4], bossWarn: [0.4, 1.2], shieldHit: [0.45, 0.15], pickWeapon: [0.7, 0.15], pickWing: [0.7, 0.2], skill: [0.6, 0.25] };
-  const EIGEN = { shieldHit: 1, hullHit: 1, waffeAus: 1 };
+  const EIGEN = { shieldHit: 1, hullHit: 1, waffeAus: 1, bumm: 1, wkStun: 1, wkSlow: 1, wkJam: 1, wkShort: 1, wkHook: 1 };
+  /* Nach einem harten Treffer (js/game/moment.js), Zeiten in s: hz = Tiefpass, rest = Pegel der Umgebung, halt = so lange, auf = danach weich zurück.
+     kurz: dumpfer Augenblick, höchstens etwa 1 s. voll: Schlag, fast Stille, dann leises Pfeifen im Ohr, das ausklingt, während die Umgebung zurückkommt; zusammen unter 2 s.
+     piep: Tonhöhe, Pegel (leise; hängt am Regler der Effekte), ab = Beginn, ein = Einblenden, bis = Ende */
+  const SCHOCK = { kurz: { hz: 520, rest: 0.8, halt: 0.25, auf: 0.5 }, voll: { hz: 170, rest: 0.04, halt: 0.5, auf: 1.1 }, piep: { hz: 4700, vol: 0.022, ab: 0.4, ein: 0.25, bis: 1.9 } };
   /* laut = Verstärkung der Treffer gegenüber den übrigen Effekten. Absenkung der übrigen Effekte bei einem Treffer: Pegel [leicht, schwer], Haltezeit in s [leicht, schwer]; dicht = ab so vielen ms Abstand klingt der nächste Treffer wieder voll */
   const SCHLAG = { laut: 1.4, pegel: [0.5, 0.25], halt: [0.08, 0.24], dicht: 900 };
   const MU = SP.music && SP.music.ok ? SP.music : null, LAGE = SP.lage ? SP.lage.make() : null;
@@ -61,10 +67,12 @@
     for (let i = 0; i < 1025; i++) { const x = i / 512 - 1; curve[i] = 1.5 * x - 0.5 * x * x * x; }
     lim.curve = curve; pre.gain.value = 0.62;
     comp.connect(pre); pre.connect(lim); lim.connect(ctx.destination);
-    e.leise = ctx.createGain(); e.leise.connect(comp);
+    /* Dumpf nach einem harten Treffer (A.schock): je ein Tiefpass mit Pegel vor Effekten und Musik, im Normalfall ganz offen. e.eig läuft daran vorbei */
+    e.offen = ctx.sampleRate / 2; e.dumpf = [comp, lim].map(function (ziel) { const f = ctx.createBiquadFilter(), g = ctx.createGain(); f.type = 'lowpass'; f.frequency.value = e.offen; f.Q.value = 0; f.connect(g); g.connect(ziel); return { ein: f, f: f.frequency, g: g.gain }; });
+    e.leise = ctx.createGain(); e.leise.connect(e.dumpf[0].ein);
     e.fx = ctx.createGain(); e.fx.connect(e.leise);
     e.eig = ctx.createGain(); e.eig.connect(pre);   // Treffer am eigenen Schiff
-    e.mu = ctx.createGain(); e.mu.connect(lim);   // am Kompressor vorbei: Effekte pumpen die Musik nicht, dafür gibt es duck()
+    e.mu = ctx.createGain(); e.mu.connect(e.dumpf[1].ein);   // am Kompressor vorbei: Effekte pumpen die Musik nicht, dafür gibt es duck()
     e.duck = ctx.createGain(); e.duck.connect(e.mu);
     e.out = lim;
     const sr = ctx.sampleRate, buf = ctx.createBuffer(1, sr, sr), d = buf.getChannelData(0);
@@ -165,6 +173,13 @@
       tone(t, 'square', 311, 270, 0.1 + 0.14 * k, 0.09 + 0.04 * k, 0.001); tone(t, 'triangle', 497, 455, 0.13 + 0.2 * k, 0.14 + 0.06 * k, 0.001); tone(t, 'triangle', 823, 770, 0.08 + 0.12 * k, 0.07 + 0.03 * k, 0.001);   // Blech, ungerade Verhältnisse
       hall(t, k, 1300);
     }],
+    bumm:       [2, 250, function (t) { tone(t, 'sine', 120, 32, 0.6, 0.8, 0.004); tone(t, 'triangle', 210, 60, 0.28, 0.4, 0.003); noise(t, 'lowpass', 700, 90, 0.5, 0.5, 0.004); }],   // tiefer Schlag eines harten Treffers
+    /* Angriffe mit eigener Wirkung (js/game/wirkung.js) */
+    wkStun:     [2, 400, function (t) { tone(t, 'triangle', 420, 90, 0.4, 0.2, 0.004); for (let i = 0; i < 6; i++) noise(t + i * 0.06, 'bandpass', 2600 - i * 180, 1400, 0.035, 0.3 - i * 0.03, 0.001, 2.5); }],   // Knistern, das ausläuft
+    wkSlow:     [2, 400, function (t) { tone(t, 'sine', 700, 170, 0.55, 0.2, 0.01); for (let i = 0; i < 5; i++) noise(t + i * 0.05, 'highpass', 3600, 2600, 0.05, 0.13, 0.002, 1); }],   // Eis knackt, der Ton sinkt ab
+    wkJam:      [2, 400, function (t) { tone(t, 'sawtooth', 300, 45, 0.6, 0.15, 0.004); tone(t, 'square', 150, 30, 0.6, 0.07, 0.004); noise(t, 'bandpass', 1400, 400, 0.12, 0.3, 0.002, 1.2); }],   // alle Waffen laufen aus
+    wkShort:    [2, 400, function (t) { for (let i = 0; i < 4; i++) { noise(t + i * 0.085, 'bandpass', 3200 - i * 300, 900, 0.06, 0.34 - i * 0.05, 0.001, 1.6); tone(t + i * 0.085, 'square', 110, 85, 0.05, 0.13, 0.001); } tone(t, 'triangle', 900, 140, 0.45, 0.14, 0.004); }],
+    wkHook:     [2, 400, function (t) { noise(t, 'bandpass', 2400, 900, 0.05, 0.4, 0.001, 2); tone(t, 'triangle', 330, 300, 0.09, 0.2, 0.001); tone(t + 0.08, 'sawtooth', 120, 260, 0.35, 0.1, 0.02); }],   // Haken schlägt ein, Seil spannt
     waffeAus:   [2, 400, function (t) { tone(t, 'sawtooth', 310, 70, 0.34, 0.13, 0.004); noise(t, 'bandpass', 1500, 500, 0.07, 0.3, 0.002, 1.2); for (let i = 0; i < 3; i++) noise(t + 0.1 + i * 0.075, 'bandpass', 2600 - i * 500, 1200, 0.03, 0.26 - i * 0.05, 0.001, 2); }],   // läuft stotternd aus
     overheat:   [2, 600, function (t) { for (let i = 0; i < 3; i++) tone(t + i * 0.13, 'square', 640, 430, 0.1, 0.17); noise(t, 'highpass', 3500, 0, 0.5, 0.08, 0.05); }],
     cooled:     [2, 600, function (t) { tone(t, 'sine', 440, 880, 0.16, 0.14, 0.02); noise(t, 'bandpass', 5000, 1500, 0.3, 0.06, 0.02, 0.8); }],
@@ -254,6 +269,37 @@
     const G = e.leise.gain, P = SCHLAG.pegel, H = SCHLAG.halt;
     G.cancelScheduledValues(t); G.setTargetAtTime(P[0] + (P[1] - P[0]) * k, t, 0.006); G.setTargetAtTime(1, t + H[0] + (H[1] - H[0]) * k, 0.09);
   }
+
+  /* ---------- Dumpf, Stille, Pfeifen ----------
+     Alles ist im Voraus auf der Uhr des Tongeräts geplant und endet von selbst: Es kann nicht hängen bleiben, auch wenn das Spiel anhält. */
+  function halten(q, t) { if (q.cancelAndHoldAtTime) q.cancelAndHoldAtTime(t); else { const v = q.value; q.cancelScheduledValues(t); q.setValueAtTime(v, t); } }   // ohne Sprung aus einem laufenden Verlauf heraus
+  function dumpf(e, t, voll, sek) {
+    const D = voll ? SCHOCK.voll : SCHOCK.kurz, a = t + Math.max(D.halt, sek || 0), b = a + D.auf;
+    e.dumpf.forEach(function (q) {
+      halten(q.f, t); q.f.setTargetAtTime(D.hz, t, 0.012); q.f.setValueAtTime(D.hz, a); q.f.exponentialRampToValueAtTime(e.offen, b);
+      halten(q.g, t); q.g.setTargetAtTime(D.rest, t, 0.015); q.g.setValueAtTime(D.rest, a); q.g.linearRampToValueAtTime(1, b);
+    });
+    e.dumpfBis = b; e.voll = voll;
+    if (!voll) return;
+    const P = SCHOCK.piep, o = e.ctx.createOscillator(), g = e.ctx.createGain(); o.frequency.value = P.hz; g.gain.setValueAtTime(0, t); g.gain.setValueAtTime(0, t + P.ab);
+    g.gain.linearRampToValueAtTime(P.vol, t + P.ab + P.ein); g.gain.setValueAtTime(P.vol, t + P.ab + P.ein + 0.25); g.gain.exponentialRampToValueAtTime(0.0002, t + P.bis - 0.04); g.gain.linearRampToValueAtTime(0, t + P.bis);
+    o.connect(g); g.connect(e.eig); o.start(t); o.stop(t + P.bis + 0.05); e.piep = { o: o, g: g.gain, bis: t + P.bis };
+  }
+  /* voll: die ganze Folge mit Stille und Pfeifen (nur zum großen Moment, js/game/moment.js); sonst Schlag und kurz dumpf, mindestens sek lang */
+  A.schock = function (voll, sek) {
+    count('schock'); if (muted || !ready() || !E.vf) return;
+    try { const t = E.ctx.currentTime; trigger('bumm'); if (E.voll && t < E.dumpfBis) return; dumpf(E, t + 0.02, !!voll, sek); } catch (err) { fail(err); }   // ein kleinerer Schlag stört die laufende Folge nicht
+  };
+  /* Sofort (in 0,15 s) wieder klar: Pause, Tod, Etappenende, Neustart */
+  A.klar = function () {
+    const e = E; if (!e || dead || !(e.dumpfBis > e.ctx.currentTime)) return;
+    try {
+      const t = e.ctx.currentTime; e.dumpfBis = 0; e.voll = false;
+      e.dumpf.forEach(function (q) { halten(q.f, t); q.f.exponentialRampToValueAtTime(e.offen, t + 0.15); halten(q.g, t); q.g.linearRampToValueAtTime(1, t + 0.15); });
+      const p = e.piep; e.piep = null; if (p && p.bis > t) { halten(p.g, t); p.g.linearRampToValueAtTime(0, t + 0.08); p.o.stop(t + 0.1); }
+    } catch (err) { fail(err); }
+  };
+  A.schockStand = function () { const t = E ? E.ctx.currentTime : 0; return { dumpf: !!E && E.dumpfBis > t, piep: !!(E && E.piep && E.piep.bis > t) }; };
 
   /* ---------- Dauerton des Strahls ---------- */
   function beamStart(e, t, k) {
@@ -383,12 +429,12 @@
     if (over !== fl.o) { fl.o = over; A.play(over ? 'overheat' : 'cooled'); }
     if (rdy !== fl.r) { fl.r = rdy; if (rdy) A.play('skillReady'); }
   };
-  A.music = function (m) { count('music'); wantMood = m === 'menu' || m === 'mission' || m === 'boss' ? m : null; };
+  A.music = function (m) { count('music'); if (m !== 'mission' && m !== 'boss') A.klar(); wantMood = m === 'menu' || m === 'mission' || m === 'boss' ? m : null; };
   A.action = function (S) { if (!muted && LAGE && S && !S.test) try { LAGE.step(S); } catch (err) { fail(err); } };
   A.begin = function (nr) { count('begin'); mission = nr >= 0 ? nr | 0 : 0; if (LAGE) LAGE.reset(); fl.o = false; fl.r = true; A.pause(false); wantMood = 'mission'; };
   A.pause = function (v) {
     count('pause');
-    paused = !!v;
+    paused = !!v; A.klar();
     if (!E || dead) return;
     try {
       if (paused) beamStop();
@@ -423,7 +469,7 @@
     NAMES.forEach(function (n) { A.play(n); A.play(n, { k: 1.2, vol: 0.5, id: 'nova' }); });
     A.play('gibt-es-nicht'); A.play(); A.play(null, null);
     ws.forEach(function (w) { A.shot(w); });
-    A.flags(true, false); A.flags(false, true); A.flags();
+    A.flags(true, false); A.flags(false, true); A.flags(); A.schock(true); A.schock(false, 0.5); A.schock(); A.klar();
     A.music('boss'); A.music('quatsch'); A.music(); A.music('menu'); A.music('none');
     A.pause(true); A.pause(false); A.sim(true); A.play('click'); A.shot(ws[0]); A.beam(ws[0]); A.flags(true, true); A.sim(false); A.begin(); A.begin('test'); A.begin(4); A.action({ t: 1, enemies: [], eb: [] }); A.action(); A.music('none');
     A.getVolume('fx'); A.getVolume('music'); A.getVolume(); A.stats();
