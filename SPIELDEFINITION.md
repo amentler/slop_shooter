@@ -114,7 +114,7 @@ Das Aussehen der Waffen steht in Abschnitt 8.
 - [A] Treffer am eigenen Schiff sollen spürbar sein: wegstoßen, kurz betäuben, ab und zu eine Waffe 2 s ausfallen lassen, dazu ein wuchtiger Ton statt „Piep“. [V] Gebaut, gestaffelt nach Schwere: Stoß ab 2,5 %, Betäubung 0,15 bis 0,42 s ab 5 %, Waffenausfall frühestens alle 7 s; Stufe 1 ohne Betäubung, Stufe 2 milder. Mehrere Sperren zählen nie zusammen, es gilt die längere (`SP.IMPACT`, `BALANCE.md` 23).
 - [V] Das Schiff folgt dem Finger eins zu eins (`SP.FINGER` 1, vorher 1,25).
 - [A] Rückmeldung nach fünf Flügen in Mission 1 bis 3 (25.12.2026): „Fühlte sich aber gut an, auch wenn ich durchmarschiert bin.“ Das Schiff fliegt noch etwas zu schnell (Senkung in Arbeit).
-- [A] Manche Bossangriffe und Gegner sollen deutlich mehr Wirkung haben als bloßen Schaden: Betäubung, Waffen fallen kurz aus, das Schiff wird langsamer und Ähnliches (25.12.2026, in Arbeit).
+- [A] Manche Bossangriffe und Gegner sollen deutlich mehr Wirkung haben als bloßen Schaden: Betäubung, Waffen fallen kurz aus, das Schiff wird langsamer und Ähnliches (25.12.2026, in Arbeit). Bei größeren Treffern, nicht bei allen, wackelt der Bildschirm ein wenig, und der Ton klingt kurz dumpf.
 - [V] Beim Ziehen fliegt das Schiff höchstens 1,8-mal so schnell wie sein Tempo (`SP.ZIEHEN`). Kleine Bewegungen folgen dem Finger unverändert direkt, nur weite, schnelle Sprünge dauern etwas länger.
 - [A] Kein Gummiband: Beim Abbremsen wird das Schiff nie zurückgezogen. Es rollt aus und bleibt stehen, wo es zum Stillstand kommt.
 - [V] Tasten: Leertaste = Skill, 1–5 = Waffenknöpfe von links nach rechts, 6 = Waffe des Co-Piloten, P oder Esc = Pause.
