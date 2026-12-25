@@ -31,7 +31,7 @@
     for (let i = 0; i < 3; i++) { const a = t * 1.1 + i * TAU / 3; c.beginPath(); c.arc(e.x, e.y, e.r + 5, a, a + 1.25); c.stroke(); art.glow(c, e.x + Math.cos(a + 1.25) * (e.r + 5), e.y + Math.sin(a + 1.25) * (e.r + 5), 4, GOLD, 0.9); }
   }
   /* Schräglage beim seitlichen Flug, geglättet; reine Anzeige (e.bk) */
-  function bank(e) { const b = Math.max(-1, Math.min(1, (e.mvx || 0) / 130)); return (e.bk = e.bk === undefined ? b : e.bk + (b - e.bk) * 0.14); }
+  function bank(e) { const b = Math.max(-1, Math.min(1, (e.mvx || 0) / 130)); const d = Math.max(0, Math.min(0.1, e.t - (e.bkT === undefined ? e.t : e.bkT))); e.bkT = e.t; return (e.bk = e.bk === undefined ? b : e.bk + (b - e.bk) * (1 - Math.pow(0.86, d * 60))); }   // je Zeit, nicht je Bild
 
   gfx.drawEnemies = function (c, t) {
     const S = SP.game.S;

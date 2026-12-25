@@ -309,4 +309,11 @@
     const Q = SP.fx.deaths, n0 = Q.farben(); for (let i = 0; i < 2000; i++) Q.farbe('#102030', '#fefefe', i / 2000); const n = Q.farben() - n0;
     t.ok('T Farbmischungen der Todesarten wachsen nicht ohne Grenze: ' + n, n <= 33 && Q.farbe('#000000', '#ffffff', 0) === '#000000' && Q.farbe('#000000', '#ffffff', 1) === '#ffffff');
   });
+
+  T.push(function bildrate(t) {
+    /* Übergänge laufen je Zeit: nach 0,1 s ist das Bollwerk bei 30 und bei 120 Bildern gleich weit offen, das Schiff am Spiegel gleich weit gerutscht */
+    const c = document.createElement('canvas').getContext('2d'), auf = function (hz) { return feld(3, function (D) { const e = D.spawnEnemy('bollwerk', 200, 200); e.block = true; e.t = 1; let z = 1; const E = SP.gfx.art.enemy.bollwerk; E(c, e, z, 0, 0); e.block = false; for (let i = 0; i < hz / 10; i++) { z += 1 / hz; E(c, e, z, 0, 0); } return e.op; }); };
+    const quer = function (hz) { return feld(6, function (D, S, p) { sys.platte(200, V.H - V.bot - 4, 160, 0); const b = S.ter[S.ter.length - 1]; b.speed = 0; p.x = p.tx = 210; p.y = p.ty = V.H - V.bot; for (let i = 0; i < hz / 5; i++) { p.inv = 1; D.update(1 / hz); p.tx = p.x; p.ty = V.H - V.bot; } return p.x; }); };
+    const a = [auf(30), auf(120)], q = [quer(30), quer(120)]; t.ok('T Übergänge hängen nicht an der Bildrate ' + a.concat(q).map(function (v) { return v.toFixed(2); }).join(), Math.abs(a[0] - a[1]) < 0.02 && a[0] > 0.3 && q[0] > 215 && Math.abs(q[0] - q[1]) < 10);
+  });
 })();
