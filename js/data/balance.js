@@ -165,7 +165,7 @@
   /* cap = so viel Anteil von Hülle + Schild nimmt ein Treffer höchstens, auch mit den Zuschlägen aus sys.eigenSchild (js/game/schild.js);
        capSpaet = dasselbe für Stufe 7, 8, 9 und ab 10 (SP.trefferGrenze) */
   SP.trefferGrenze = function (stufe) { const I = SP.IMPACT; return stufe >= 7 ? I.capSpaet[Math.min(I.capSpaet.length - 1, stufe - 7)] : I.cap; };
-  SP.IMPACT = { immune: 2, stunMax: 0.6, rootMax: 0.8, push: 64, pushMax: 115, tau: 0.13, soft: 0.25, jolt: 9, joltGap: 0.6, cap: 0.3, capSpaet: [0.3, 0.3, 0.33, 0.4], ram: 24, ramBoss: 34, wall: 0.7,
+  SP.IMPACT = { immune: 2, stunMax: 0.6, rootMax: 0.8, push: 64, pushMax: 115, tau: 0.13, soft: 0.25, jolt: 9, joltGap: 0.6, cap: 0.3, capSpaet: [0.3, 0.3, 0.3, 0.3], ram: 24, ramBoss: 34, wall: 0.7,
     ramHit: { min: 0.5, max: 1.8, r0: 10, r1: 26 },
     fling: { min: 0.43, max: 0.58, speed: 500, mass: { goliath: 1.15, leviathan: 1.1 }, along: 0.9, tau: 0.2, hold: [0.38, 0.5], touch: 0.9, soft: 0.45, back: 0.75, block: 700 } };
 
