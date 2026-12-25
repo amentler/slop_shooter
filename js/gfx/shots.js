@@ -24,12 +24,12 @@
   }
   /* Wellenbahn: Schweif entlang des Wegs, den das Geschoss wirklich geflogen ist */
   function drawWave(c, b, ux, uy, sp, c2) {
-    const A = b.homing ? b.wave * SP.TRAITS.base.welle.such * (b.amp === undefined ? 1 : b.amp) : b.wave, o0 = A * Math.sin(11 * b.age), n = Math.min(9, b.age / 0.022 | 0);
+    const A = b.homing ? b.wave * SP.TRAITS.base.welle.such * (b.amp === undefined ? 1 : b.amp) : b.wave, f = b.takt || 11, o0 = A * Math.sin(f * b.age), n = Math.min(9, b.age / 0.022 | 0);
     if (n < 2) return;
     c.strokeStyle = c2; c.lineCap = 'round';
     for (let s = 0; s < 2; s++) {   // vorn kräftig, hinten dünn
       c.globalAlpha = s ? 0.28 : 0.65; c.lineWidth = Math.max(1.2, b.r * (s ? 0.45 : 0.8)); c.beginPath();
-      for (let i = s ? n >> 1 : 0; i <= (s ? n : n >> 1); i++) { const q = i * 0.022, d = q * sp, o = A * Math.sin(11 * (b.age - q)) - o0, x = b.x - ux * d - uy * o, y = b.y - uy * d + ux * o; if (i === (s ? n >> 1 : 0)) c.moveTo(x, y); else c.lineTo(x, y); }
+      for (let i = s ? n >> 1 : 0; i <= (s ? n : n >> 1); i++) { const q = i * 0.022, d = q * sp, o = A * Math.sin(f * (b.age - q)) - o0, x = b.x - ux * d - uy * o, y = b.y - uy * d + ux * o; if (i === (s ? n >> 1 : 0)) c.moveTo(x, y); else c.lineTo(x, y); }
       c.stroke();
     }
   }

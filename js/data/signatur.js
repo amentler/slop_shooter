@@ -10,7 +10,7 @@
 
   SP.SIGNATUR = {
     goliath: { key: 'kanone_streu_flamme_stoss:2', name: 'Forge Blow', color: ['#ff7a2e', '#ffffff', '#ff3d12'],
-      desc: 'Three waves of fire in quick succession: each tears gaps, sets everything ablaze and leaves the ground glowing.', m: { dmg: 2.02, heat: 0.3 } },
+      desc: 'Three waves of fire in quick succession: each tears gaps, sets everything ablaze and leaves the ground glowing.', m: { dmg: 2.02, heat: 0.3, zehrt: 0 } },
     hydra: { key: 'blase_welle_drohne_blitz:2', name: 'Hydra Bite', color: ['#3dff8a', '#f2fff6', '#0fae58'],
       desc: 'Three heads snake toward their prey. Whoever is bitten passes the bite on to its neighbors as lightning.', m: { dmg: 2.3, count: 2, arc: 0.7, chain: 2, heat: 3 } },
     leviathan: { key: 'welle_strahl_blitz_stoss:3', name: 'Deep Echo', color: ['#5d8cff', '#ffffff', '#2a3dff'],
@@ -33,7 +33,7 @@
       m: { form: 'bullet', count: 1, arc: 0.6, rate: 2, dmg: 0.73, size: 1.3, speed: 1.35, wave: 1, homing: 1, pierce: 1, burn: 8, chain: 1, heat: 2.5 } },
     kronos: { key: 'stundenschlag:9', from: ['streu', 'laser', 'welle', 'eis', 'blitz', 'stoss'], name: 'Striking Hour', color: ['#3df0d8', '#ffffff', '#5f8cff'],
       desc: 'Three waves, fast as light, swing from side to side like a pendulum. For whoever they hit, time stands still.',
-      m: { form: 'front', count: 2, arc: 1.7, rate: 0.4, dmg: 2.45, speed: 2.2, range: 1.2, wave: 1, frost: 2, chain: 1, hold: 0.6, blend: 1.3, pierce: 2, size: 1.3, width: 1.3, heat: 0.3 } }
+      m: { form: 'front', zehrt: 0, count: 2, arc: 1.7, rate: 0.4, dmg: 2.45, speed: 2.2, range: 1.2, wave: 1, frost: 2, chain: 1, hold: 0.6, blend: 1.3, pierce: 2, size: 1.3, width: 1.3, heat: 0.3 } }
   };
 
   /* Beute und Angriff. wieder = Anteil bei Wiederholungen; erst, alle = Sekunden bis zum ersten und zwischen zwei Angriffen;

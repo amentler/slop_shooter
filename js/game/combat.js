@@ -301,7 +301,7 @@
       const d = Math.sin(11 * (b.age + dt)) * b.wave * SP.TRAITS.base.welle.such * b.amp;
       b.ox = -b.vy / sp * d; b.oy = b.vx / sp * d; b.x += b.ox; b.y += b.oy;
     } else if (b.wave) {   // seitlicher Versatz als Differenz zweier Sinuswerte, damit die Grundrichtung erhalten bleibt
-      const f = 11, d = (Math.sin(f * (b.age + dt)) - Math.sin(f * b.age)) * b.wave;
+      const f = b.takt || 11, d = (Math.sin(f * (b.age + dt)) - Math.sin(f * b.age)) * b.wave;
       b.x += -b.vy / sp * d; b.y += b.vx / sp * d;
     }
     b.age += dt;
@@ -348,6 +348,17 @@
     if (R.length > Q.max * 2) R.splice(0, R.length - Q.max * 2);
     S.rails = R;
   }
+  /* Pendeln ohne Zielsuche: Liegt ein Gegner auf der Mittellinie, schwingt der Schuss so, dass er sie genau dort kreuzt. Liefert die Kreisfrequenz (üblich 11). */
+  function knoten(x, y, a, sp) {
+    const ux = Math.cos(a), uy = Math.sin(a); let vorn = 1e9;
+    for (const e of G.S.enemies) {
+      if (e.dead || e.zu || e.y < -e.r) continue;
+      const h = sys.ray(e, x, y, ux, uy, 0);
+      if (h && h.d < vorn && h.d > 40) vorn = h.d;
+    }
+    if (vorn > V.H + 200) return 11;
+    const t = vorn / sp; return Math.max(1, Math.round(11 * t / Math.PI)) * Math.PI / t;
+  }
   function shoot(w) {
     if (w.rail) { railShot(w); return; }
     if (w.form === 'front') { sys.waves(w); return; }   // Stoßwelle: js/game/fronts.js
@@ -372,6 +383,7 @@
         pierce: flame ? 999 : w.pierce, hit: null, life: life, max: life,
         burn: w.burn, explode: flame ? 0 : w.explode, color: w.color, c2: w.c2, c3: w.c3, tg: w.tg, rb: w.rb, ph: rand(0, TAU), crit: w.crit,
         age: 0, wave: w.wave ? (w.form === 'flame' ? 12 : 24) * w.wave * ((w.flip = !w.flip) ? 1 : -1) : 0, homing: w.homing ? 4.2 * (n > 3 ? 1 - 0.45 * Math.abs(2 * i / (n - 1) - 1) : 1) : 0,   // äußere Geschosse eines Schwarms drehen träger ein: er kommt aus der Breite
+        wende: w.homing ? 0 : w.wende, takt: w.wave && !w.homing && !flame ? knoten(mx, my, a, sp) : 11,
         frost: w.frost, chain: w.chain, hold: w.hold, tier: w.charge ? w.tier : 0, after: w.after, afterDmg: w.afterDmg,
         fed: S.pb.length > SP.GUMMI.viele ? Math.min(1, w.prall) : w.prall   // Abpraller, die noch übrig sind (gummi.js)
       });
@@ -477,6 +489,8 @@
     if (b.tier > 1 && b.form !== 'flame') superHit(b, d, show);
     sys.woher = sys.wo = null;
   }
+  /* Pendelausschlag eines Strahls: 0,24 im Bogenmaß; richtet er sich selbst aus, nur so weit, dass er knapp über beide Ränder seines Ziels hinausstreicht */
+  function schwung(w, x, y) { const e = w.aim && w.ziel; return e ? Math.min(0.24, 1.9 * (e.r + 3 * w.width) / Math.max(60, Math.hypot(e.x - x, e.y - y))) : 0.24; }
   function updateBeam(dt, boost, w) {
     const S = G.S; sys.woher = w;
     const p = S.p, n = w.shown, oy = p.y + w.my * K.ship, bx = p.x + w.mx * K.ship, vor = w.strahlA, a0 = w.aim ? schwenkAngle(w, bx, oy, dt) : fireAngle(w, bx, oy);   // Strahl ab der Mündung des Platzes
@@ -484,10 +498,11 @@
     const plus = w.aim && !w.sw ? w.nach || 0 : 0, zeit = dt + plus;
     if (plus) w.nach = 0;
     let traf = false;
+    const aus = w.wave ? schwung(w, bx, oy) : 0;
     const one = w.dmg * w.rate * boost * (1 + w.crit);
     SP.audio.beam(w);
     for (let i = 0; i < n; i++) {
-      const a = a0 + (n > 1 ? (i / (n - 1) - 0.5) * w.arc : 0) + (w.wave ? 0.24 * Math.sin(S.t * 3.4 + i * 1.3) : 0);
+      const a = a0 + (n > 1 ? (i / (n - 1) - 0.5) * w.arc : 0) + (w.wave ? aus * Math.sin(S.t * 3.4 + i * 1.3) : 0);
       const dx = Math.cos(a), dy = Math.sin(a), half = 3 * w.width, hits = [], load = bundle(i, n, w.count), dps = one * load;
       for (const e of S.enemies) {
         if (e.dead || e.y < -e.r) continue;
@@ -721,6 +736,7 @@
     /* Spielergeschosse */
     for (const b of S.pb) {
       if (b.homing || b.wave) steerShot(b, dt);
+      if (b.wende > 0 && (b.wende -= dt) <= 0) sys.wenden(b);   // Nova: der Ring stürzt nach innen (wende.js)
       b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
       if (b.form === 'flame') { b.vx *= 1 - SP.FLAMME_BREMSE * dt; b.vy *= 1 - SP.FLAMME_BREMSE * dt; FX.flameShot(b, dt); }
       if (b.wave) sys.umkehren(b);

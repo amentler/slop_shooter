@@ -131,7 +131,7 @@
       n = n0 + L.flame.count + (has('streu') ? 2 : 0); m.salvo = L.flame.salvo; m.size = (m.size || 1) * L.flame.size; m.range = (m.range || 1) * L.flame.range; m.arc = Math.max(m.arc || 0, L.flame.arc);
     } else if (has('streu')) {
       const ring = has('kanone') ? L.nova.zwei : L.nova.count;   // mit Schnellfeuer: zwei Ringe kurz nacheinander
-      n = ring; m.arc = 2 * Math.PI * (n - 1) / n; m.pierce = (m.pierce || 0) + 2; if (has('kanone')) m.salvo = 2;
+      n = ring; m.arc = 2 * Math.PI * (n - 1) / n; m.pierce = (m.pierce || 0) + 2; if (has('kanone')) m.salvo = 2; m.wende = L.nova.wende;
     }
     else if (has('kanone')) {
       m.salvo = L.hail.salvo; m.jitter = (m.jitter || 0) + L.hail.jitter;
@@ -141,7 +141,7 @@
     else if (has('welle')) { n = L.front.count; m.arc = L.front.arc; }
     else { m.size = (m.size || 1) * L.single.size; m.pierce = (m.pierce || 0) + L.single.pierce; if (m.explode) m.explode = Math.round(m.explode * L.single.blast); }
     m.count = n - 1; m.charge = 1; m.rate = 1 / (time * B.rate);
-    m.dmg = total / (n * (m.salvo || 1));
+    m.dmg = total * (m.homing && (m.form === 'bullet' || m.form === 'orb') ? L.swarm.such : 1) / (n * (m.salvo || 1));
     m.heat = heatSec / (m.rate * n * (m.salvo || 1));
     return m;
   };
@@ -228,6 +228,18 @@
     });
   };
   const power = function (m) { return (m.dmg || 1) * (m.rate || 1) * (1 + (m.count || 0)); };
+  /* Boden (SP.TRAITS.boden): hebt den Schaden der erzeugten Fusion id auf den ihrer stärksten vergleichbaren Zutat. Aufgerufen, wenn das Erbe steht (traits.js). */
+  SP.boden = function (id) {
+    const d = M[id], F = SP.TRAITS.boden, kraft = function (m) { return power(m) * (m.salvo || 1); }, art = function (m) { return m.form || 'bullet'; };
+    if (!d.gen || d.from.length < 3 || d.from.length > 4) return;
+    let soll = 0; const lenkt = d.m.homing && (art(d.m) === 'bullet' || art(d.m) === 'orb');
+    d.from.forEach(function (b) {
+      const t = ofSet(d.from.filter(function (x) { return x !== b; }));
+      if (!t || art(t.m) !== art(d.m) || !t.m.charge !== !d.m.charge || !t.m.fern !== !d.m.fern || (b === 'drohne' && lenkt)) return;
+      soll = Math.max(soll, kraft(t.m) * (b === 'gummi' ? F.gummi : b === 'drohne' ? F.ziel : F.plus));
+    });
+    if (soll > kraft(d.m)) d.m.dmg = (d.m.dmg || 1) * soll / kraft(d.m);
+  };
   const combine = function (set) { if (allowed(set)) { make(set); if (idOf(set) && inSet(set)('gummi') && inSet(set)('blitz')) schock(M[idOf(set)]); } };
   const vierer = function (set) {
     combine(set);

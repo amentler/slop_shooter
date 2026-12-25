@@ -118,7 +118,7 @@
   }
   function strike(f, e, at) {
     const S = G.S, w = f.w, dx = e.x - f.x, dy = e.y - f.y, l = Math.sqrt(dx * dx + dy * dy) || 1, ux = dx / l, uy = dy / l;
-    let d = f.dmg * (1 - (1 - Q.rand) * Math.min(1, at / f.R)), crit = false;
+    let d = f.dmg * (1 - (1 - Q.rand) * Math.min(1, at / f.R)) / (1 + (f.ring ? 0 : w.zehrt || 0) * (f.hit.length - 1 + (f.satt || 0))), crit = false;   // jeder Getroffene zehrt an der Front
     if (SP.rng() < w.crit) { d *= 2; crit = true; }
     if (e.block) { sys.damage(e, d, crit); return; }   // Schild zu: die Welle bricht sich daran
     sys.damage(e, d, crit);
