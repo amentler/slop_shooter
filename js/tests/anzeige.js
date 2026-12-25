@@ -17,7 +17,7 @@
     setz(95, 1, { over: true }); const o1 = wort('heat') === 'Overheated' && q('#hud-weapons').classList.contains('pause') && getComputedStyle(q('#hud-weapons .wb.on'), '::after').backgroundImage !== 'none'; setz(60, 1);
     ok('A Überhitzt: Wort am Balken und Flamme auf den Waffenknöpfen, bis es abkühlt', o1 && !q('#hud-weapons').classList.contains('pause'));
     const e0 = hat('energy', 'ruhig'); setz(0, 0.55); const e1 = !hat('energy', 'ruhig') && wort('energy') === ''; setz(0, 0.2); const e2 = wort('energy'); setz(0, 0, { aus: 1.5 }); const e3 = wort('energy') + hat('energy', 'over'); setz(0, 0.9);
-    ok('A Energie: voll zurückgenommen, unter 60 % deutlich, ab 25 % „Low power", im Ausfall „No power"', e0 && e1 && e2 === 'Low power' && e3 === 'No powertrue' && wort('energy') === '' && hat('energy', 'ruhig'));
+    ok('A Energie: voll zurückgenommen, unter 60 % deutlich, ab 25 % „Low energy", im Ausfall „No energy"', e0 && e1 && e2 === 'Low energy' && e3 === 'No energytrue' && wort('energy') === '' && hat('energy', 'ruhig'));
     let n = 0; const mo = new MutationObserver(function () {}); mo.observe(q('#hud .bars'), { subtree: true, childList: true, attributes: true, characterData: true }); for (let i = 0; i < 30; i++) hud(); n = mo.takeRecords().length; mo.disconnect();
     ok('A Ohne Änderung bleibt der Seitenbaum unberührt', n === 0);
     S.boss = { def: { name: 'Arachne' }, hp: 50, maxhp: 100 }; const unten = function () { return Math.max.apply(null, Array.from(document.querySelectorAll("#hud .bars, #hud .bars *")).map(function (x) { return x.getBoundingClientRect().bottom; })); };

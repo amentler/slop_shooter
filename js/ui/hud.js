@@ -59,7 +59,7 @@
     const el = H_.ausfall, tot = p.aus > 0, tipp = !tot && S.stromTip > S.t && p.warn > 0 && !S.over;
     setz('strom', tot ? 'tot' : tipp ? 'tipp' : '', function (v) { el.className = v; el.hidden = !v; });
     if (tot) { setz('strom-t', 'POWER FAILURE ' + p.aus.toFixed(1) + ' s', function (v) { el.firstElementChild.textContent = v; }); breite('ausfallbar', 100 * (1 - p.aus / SP.AUSFALL.dauer)); }
-    else if (tipp) setz('strom-t', 'Low power: switch a weapon off', function (v) { el.firstElementChild.textContent = v; });
+    else if (tipp) setz('strom-t', 'Low energy: switch a weapon off', function (v) { el.firstElementChild.textContent = v; });
   }
   function hud(reset) {
     const S = SP.game.S;
@@ -90,7 +90,7 @@
     klasse('l-warn', H_.bhull, 'warn', wenig); klasse('l-rand', H_.hud, 'wenig', wenig && !S.over);
     setz('l-ton', wenig, function (v) { if (v && !SP.game.sys.auto()) SP.audio.play('hullLow'); });
     wort('hull', wenig ? 'Low hull' : '', 'Hull'); wort('shield', '', 'Shield');
-    wort('heat', p.overheat ? 'Overheated' : heiss ? 'Hot' : '', 'Heat'); wort('energy', leer ? 'No power' : p.warn > 1 ? 'Power critical' : knapp ? 'Low power' : '', 'Energy');
+    wort('heat', p.overheat ? 'Overheated' : heiss ? 'Hot' : '', 'Heat'); wort('energy', leer ? 'No energy' : p.warn > 1 ? 'Energy critical' : knapp ? 'Low energy' : '', 'Energy');
     if (H_.shown !== S.credits) { H_.shown = S.credits; H_.credits.textContent = SP.util.fmt(S.credits); }
     const alle = p.ramT > 0;   // nach einem Zusammenstoß schweigen alle (js/game/rammen.js)
     if (S.ship.skill) { setz('cd', (p.cd / p.cdMax).toFixed(2), function (v) { H_.skill.style.setProperty('--cd', v); }); const kraft = SP.game.sys.stromReicht(SP.ENERGY.skill); klasse('bereit', H_.skill, 'ready', p.cd <= 0 && !alle && kraft); klasse('kraftlos', H_.skill, 'kraftlos', p.cd <= 0 && !kraft); }

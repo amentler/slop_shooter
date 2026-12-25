@@ -212,7 +212,7 @@
   function lage(st, ws) { return { heat: SP.heatInfo(ws, st).secs, energy: SP.dauerStrom(st, ws).leerNach }; }
   function warnZeile(l) {
     const h = SP.heatStufe(l.heat), e = SP.heatStufe(l.energy), zwei = h && e;   // am Handy passen beide nur kurz nebeneinander
-    return '<span class="hzn">' + marke('heat', h, (zwei ? 'Hot ' : 'Overheats in ') + sek(l.heat)) + marke('energy', e, (zwei ? 'Empty ' : 'No power in ') + sek(l.energy)) + '</span>';
+    return '<span class="hzn">' + marke('heat', h, (zwei ? 'Hot ' : 'Overheats in ') + sek(l.heat)) + marke('energy', e, (zwei ? 'Empty ' : 'Energy empty in ') + sek(l.energy)) + '</span>';
   }
   /* Was sich an den Warnstufen verschlechtert, wenn etwas anderes in einer Fassung steckte: o = { slot, k } für eine Waffe,
      { kind, slot, k } für ein Gerät. Gerechnet wird am Spielstand, der danach wieder ist wie zuvor. Liefert [{ id, secs }]. */
@@ -222,7 +222,7 @@
     let b; l[o.slot] = o.k; try { b = jetzt(); } finally { l[o.slot] = was; }
     return ['heat', 'energy'].filter(function (id) { return SP.heatStufe(b[id]) > SP.heatStufe(a[id]); }).map(function (id) { return { id: id, secs: b[id] }; });
   }
-  const FOLGE = { heat: 'Then hot in ', energy: 'Then empty in ' }, SATZ = { heat: 'Then overheats in ', energy: 'Then no power in ' };
+  const FOLGE = { heat: 'Then hot in ', energy: 'Then empty in ' }, SATZ = { heat: 'Then overheats in ', energy: 'Energy then empty in ' };
   /* als Marken an der Ecke eines Ausbauknopfs, als Zeile unter einer Vorschau und als Satz zum Vorlesen */
   H.folgeEcke = function (o) { const l = folge(o); return l.length ? '<span class="ecken">' + l.map(function (x) { return marke(x.id, SP.heatStufe(x.secs), sek(x.secs)); }).join('') + '</span>' : ''; };
   H.folgeZeile = function (o) { const l = folge(o); return l.length ? '<span class="hzn folge">' + l.map(function (x) { return marke(x.id, SP.heatStufe(x.secs), FOLGE[x.id] + sek(x.secs)); }).join('') + '</span>' : ''; };

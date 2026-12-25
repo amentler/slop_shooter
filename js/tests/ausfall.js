@@ -45,7 +45,7 @@
     /* 3 Vorwarnung */
     flug(['kanone:1']); lauf(0.2); S.weapons[0].draw = 60; const warn = []; let tipp = 0, wort = {};
     lauf(4, function () { const e = p.energy / S.st.energyCap; if (!p.aus && warn[warn.length - 1] !== p.warn) warn.push(p.warn); if (p.warn && !p.aus) { sys.hud(); wort[q('#hud .hb.energy .hb-w').textContent] = 1; if (/switch a weapon off/.test(q('#hud-ausfall').textContent) && !q('#hud-ausfall').hidden) tipp++; } void e; if (p.aus > 1) S.weapons[0].draw = 60; });
-    ok('T Vor dem Ausfall warnt das Schiff in zwei Stufen und nennt einmal die Abhilfe', warn.slice(0, 3).join() === '0,1,2' && wort['Low power'] && wort['Power critical'] && tipp > 0 && S.ausfaelle >= 1);
+    ok('T Vor dem Ausfall warnt das Schiff in zwei Stufen und nennt einmal die Abhilfe', warn.slice(0, 3).join() === '0,1,2' && wort['Low energy'] && wort['Energy critical'] && tipp > 0 && S.ausfaelle >= 1);
     flug(['kanone:1']); leeren(); sys.hud(); const a = q('#hud-ausfall'), r = a.getBoundingClientRect(), feld = q('#stage').getBoundingClientRect();
     ok('T Im Ausfall steht „POWER FAILURE" mit Restzeit im oberen Drittel, Balken und Knöpfe sind dunkel', !a.hidden && /^POWER FAILURE [12]\.\d s$/.test(a.textContent.trim()) && r.bottom < feld.top + feld.height / 3 && q('#hud .hb.energy').classList.contains('aus') && q('#hud-block').classList.contains('aus'));
     lauf(2.1); sys.hud(); ok('T Nach dem Hochfahren verschwindet die Meldung', q('#hud-ausfall').hidden && !q('#hud-block').classList.contains('aus'));
