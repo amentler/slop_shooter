@@ -6,7 +6,7 @@
                   gabe = besondere Belohnung beim ersten Sieg (js/model/gaben.js)
      SP.UMBAU     die umgebauten Missionen der Fassung 2 (js/data/umbau.js); sie gehen den alten gleicher Kennung vor
    Zusatzeinsätze haben für alle, die das Finale geschafft haben, Stärke und Beute der Stufe 10, sonst ihre alten Werte (Umsteiger, die sie schon offen hatten).
-   In Fassung 1 ändert die Datei nichts. ?kampagne=1 zeigt sie noch, ohne etwas zu speichern (js/data/kampagne.js). */
+   Fassung 1 stellen nur noch Selbsttests auf (SP.kampagneAufstellen). */
 (function () {
   'use strict';
   const SP = window.SP, K = SP.KAMPAGNE, ALT = SP.LEVELS.slice();
@@ -18,9 +18,9 @@
   SP.MISSION = {
     schleich: Object.assign({}, SP.SCHLEICH, { stufe: 3, konzept: true, frei: 3, creditMul: 3.4, muenze: 1400, friede: 14000, reward: 25000, first: 6000, gabe: 'glimmer' }),
     'ez-morgenstern': karte(satz, { id: 'ez-morgenstern', desc: 'Five borrowed weapons, all to be charged. Fenris pauses after each attack.',
-      leih: 'ez-morgenstern', konzept: true, stufe: 5, boss: 'fenris', bossHp: 0.17, bossDmg: 1.35, bossGeld: 20000, creditMul: 37, reward: 72000, first: 14000, gabe: 'leihwaffe' }),
+      leih: 'ez-morgenstern', konzept: true, stufe: 5, dmgMul: 5.6, boss: 'fenris', bossHp: 0.17, bossDmg: 1.35, bossGeld: 20000, creditMul: 37, reward: 72000, first: 14000, gabe: 'leihwaffe' }),
     kernschmelze: Object.assign({}, SP.KERNWERK, { stufe: 7, dmgMul: 10, bossDmg: 0.8, bossHp: 30000, konzept: true, reward: 240000, first: 36000, gabe: 'kuehler', desc: 'Every shot heats the reactor. Take out the missile launchers, dodge the rest.' }),
-    spiegelbild: karte(bild, { kulisse: undefined, dmgMul: 9.2, bossDmg: 0.36, konzept: true, stufe: 9, bossVon: 'narziss', creditMul: 150, reward: 610000, first: 90000, gabe: 'ebenbild' }),
+    spiegelbild: karte(bild, { kulisse: undefined, dmgMul: 9.2, wand: 0.6, bossDmg: 0.36, konzept: true, stufe: 9, bossVon: 'narziss', creditMul: 150, reward: 610000, first: 90000, gabe: 'ebenbild' }),
     echo: Object.assign({}, SP.ECHO_LEVEL, { stufe: 9, dmgMul: 26, bossDmg: 0.85, probe: false, konzept: true, creditMul: 130, bossGeld: 200000, reward: 910000, first: 120000, gabe: 'doppel', lohn: '', desc: 'It remembers every move. Your light flies again where you have been: be elsewhere.' })
   };
   /* Zusatzeinsatz mit zwei Gesichtern: Jedes Feld liest sich nach dem Spielstand aus der alten oder der starken Mission */

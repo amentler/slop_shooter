@@ -15,7 +15,7 @@
      farbe = Licht der Echos, schuss = Ton ihrer Geschosse (gedämpft: das eigene Feuer bleibt das hellste) · film = Bilder je Sekunde fürs Zurückspulen */
   SP.ECHO = { takt: 20, spulen: 1.2, zeigen: 2.5, kurz: 1.3, oeffnen: 2.4, schluss: 4.4, vor: 3, r: 62, hoechstens: 60, mehr: 0.3, mehrMax: 0.5, farbe: '#8ff2ea', schuss: '#2b8f93', film: 10,
     samen: { dmg: 6, abstand: 38, luecke: 104, tempo: 140, warn: 0.7, n: 3, arc: 0.5, sp: 165 },
-    boss: { hp: 64000, zeit: 13, weg: 40, y: 150, regen: 1.7, saat: 2.1 } };
+    boss: { hp: 52000, zeit: 13, weg: 40, y: 150, regen: 1.7, saat: 2.1 } };
 
   SP.ECHO_LEVEL = {
     id: 'echo', probe: true, name: 'Echo', boss: 'matriarchin', tint: '#ffb08a',
@@ -39,9 +39,9 @@
           [[[2, 'spalter', 6, 0.35, 's'], [5, 'brutschiff', 4, 0.5, 's'], [8.5, 'drone', 14, 0.14, 'z'], [11.5, 'panzer', 3, 0.5, 's'], [13.5, 'querlaeufer', 10, 0.3, 'lr'], [17, 'spalter', 6, 0.3, 'z'], [19, 'jaeger', 6, 0.25, 's']],
             [[2, 'jaeger', 8, 0.3, 'z'], [5, 'brutschiff', 4, 0.5, 's'], [8.5, 'kamikaze', 10, 0.25, 's'], [11.5, 'panzer', 3, 0.5, 'z'], [13.5, 'spalter', 7, 0.3, 's'], [17, 'querlaeufer', 10, 0.25, 'lr'], [19, 'schuetze', 5, 0.3, 'z']],
             [[2, 'querlaeufer', 10, 0.3, 'lr'], [5, 'schuetze', 6, 0.35, 's'], [8.5, 'brutschiff', 4, 0.5, 's'], [11.5, 'drone', 16, 0.12, 's'], [13.5, 'panzer', 3, 0.5, 's'], [17, 'jaeger', 8, 0.25, 'z'], [19, 'kamikaze', 8, 0.25, 's']]]] },
-      { name: 'Matriarch', dauer: 25, auf: [11, 23], halt: 6, boss: true, knoten: [[92, 0.49], [200, 0.64], [308, 0.49]], samen: [[[8, 'l', 0.35]], [[9.5, 'r', 0.35], [14, 'l', 0.3], [18.5, 'r', 0.3]], [[13, 'r', 0.3], [17, 'l', 0.3]]],
-        basis: [[2, 'drone', 6, 0.3, 's'], [13, 'drone', 4, 0.8, 'lr']],
-        neu: [[[]], [[[5, 'querlaeufer', 3, 0.7, 'lr'], [15, 'querlaeufer', 4, 1.2, 'lr']], [[5, 'spalter', 3, 0.5, 's'], [15, 'jaeger', 3, 1, 's']]],
+      { name: 'Matriarch', dauer: 19, auf: [8, 17.5], halt: 4.5, boss: true, knoten: [[92, 0.49], [200, 0.64], [308, 0.49]], samen: [[[6, 'l', 0.35]], [[7, 'r', 0.35], [11, 'l', 0.3], [15, 'r', 0.3]], [[10, 'r', 0.3], [14, 'l', 0.3]]],
+        basis: [[2, 'drone', 6, 0.3, 's'], [10, 'drone', 4, 0.8, 'lr']],
+        neu: [[[]], [[[5, 'querlaeufer', 3, 0.7, 'lr'], [11.5, 'querlaeufer', 4, 1.2, 'lr']], [[5, 'spalter', 3, 0.5, 's'], [11.5, 'jaeger', 3, 1, 's']]],
           [[[5, 'spalter', 3, 0.5, 's']], [[5, 'querlaeufer', 5, 0.5, 'lr']], [[5, 'kamikaze', 5, 0.4, 's']]]] }
     ]
   };

@@ -6,8 +6,10 @@
   const SP = window.SP;
   SP.SPIEGEL = {
     /* Leben aller Gegner nach der Kraft des Spielers: kraft = ref × (Dauerschaden / ref) ^ hoch. Mit hoch = 1 dauerte jeder Kampf gleich lang; etwas darunter
-       lohnt sich gutes Rüsten. boden = so viel Kraft wird mindestens angenommen: Fast leer zu kommen, macht den Kampf lang, nicht leicht. trifft = Anteil, der bei dieser Waffe erfahrungsgemäß ankommt. */
-    ref: 900, hoch: 0.85, boden: 170, trifft: { sucht: 0.9, breit: 0.7, gerade: 0.55, strahl: 0.4 },
+       lohnt sich gutes Rüsten. boden = so viel Kraft wird mindestens angenommen: Fast leer zu kommen, macht den Kampf lang, nicht leicht. trifft = Anteil, der bei dieser Waffe erfahrungsgemäß ankommt.
+       zaeh = Das Bild ist so zäh wie das eigene Schiff: Anteil an der Kraft nach Hülle und Schild (ref = ganze Kraft). Sonst hätte ein Schiff mit viel Schaden und wenig Hülle nur den Nachteil.
+       Beides zählt ohne die Verstärkung nach Niederlagen, sie höbe sich sonst selbst auf. */
+    ref: 900, hoch: 0.85, boden: 170, zaeh: { ref: 900, min: 0.45, max: 1 }, trifft: { sucht: 0.9, breit: 0.7, gerade: 0.55, strahl: 0.4 },
     welle: 0.012,                      // hpMul der Wellen je Kraft
     bild: 3.4, duell: 64, teil: 2.6,   // Leben in Sekunden Kraft: Ebenbild der ersten Etappe, das Duell samt Narziss, ein Teilbild
     phasen: [0.64, 0.22],              // Schwellen der Phasen: Der größte Teil des Kampfs geht gegen das eigene Schiff, erst der Rest gegen Narziss

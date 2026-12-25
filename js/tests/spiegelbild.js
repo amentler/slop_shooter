@@ -36,6 +36,11 @@
     const r = q('#sb-zurueck'); ok('SB in der Werkstatt führt ein Knopf zurück in den Flug', !r.hidden && r.offsetHeight >= 44);
     r.click(); ok('SB Rückweg startet den Einsatz', !!G.S && G.S.L.spiegel); A.quit(); UI.show('menu'); ok('SB Spielstand unverändert, Knopf weg', heil() && r.hidden);
 
+    /* Kraft: so zäh wie das eigene Schiff, und die Verstärkung zählt nicht mit (sonst wüchse das Bild mit ihr) */
+    { const kr = function (h, sch, hilfe) { const st = Object.assign({}, SP.shipStats('vanguard'), { hull: h * (1 + hilfe), shield: sch * (1 + hilfe), cool: 1e6 }); st.dmg *= 1 + hilfe; return sys.spiegelKraft(['schwarzesonne:6', 'gauss:6', 'photon:6'].map(function (k) { return SP.buildWeapon(k, st); }), st, hilfe); };
+      const voll = kr(700, 200, 0), duenn = kr(300, 150, 0), mit = kr(300, 150, 0.6);
+      ok('SB Kraft des Bilds: halb so viel Hülle und Schild, halb so zäh; die Verstärkung macht es nicht stärker', voll > B.boden * 2 && Math.abs(duenn / voll - 0.5) < 0.01 && Math.abs(mit / duenn - 1) < 0.03 && kr(50, 10, 0) >= voll * B.zaeh.min * 0.99 && kr(5000, 0, 0) <= voll * 1.01); }
+
     /* Das Duell mit beliebigen Waffen */
     const duell = function (keys, schiff) {
       G.start(8); S = G.S; if (schiff) S.ship = SP.SHIPS[schiff]; S.queue.length = 0; S.terQ = []; S.L = Object.assign({}, S.L, E.karte); S.weapons = keys.map(function (k) { return SP.buildWeapon(k, S.st); }); sys.spiegelStart(S);
