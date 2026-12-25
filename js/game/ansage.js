@@ -8,7 +8,7 @@
      art 'ziel' (Vorgabe), 'rail' oder 'voll'. */
   sys.ansage = function (e, sek, art) {
     const f = e && (e.boss || e.guard) ? (A.mild[e.type] || A.faktor) * (1 - A.phase * Math.min(A.phaseMax, (e.phase || 1) - 1)) : A.alle[G.S && G.S.stufe < 3 ? 0 : 1];
-    return Math.min(sek, Math.max(A.min[art || 'ziel'], sek * f));
+    return Math.min(sek, Math.max(A.min[art || 'ziel'], sek * f)) * (G.S ? sys.wirkAnsage() : 1);   // länger, solange das Schiff verlangsamt ist (wirkung.js)
   };
   /* Ankündigung der getragenen Waffe m (enemy-weapons.js) */
   sys.ansageArm = function (e, m) { return sys.ansage(e, SP.ARMS.tele[m.kind], m.kind === 'beam' && m.w.rail ? 'rail' : m.kind === 'beam' || m.kind === 'front' ? 'voll' : 'ziel'); };

@@ -217,8 +217,8 @@
     const p = S.p, t = S.t, c = gfx.leucht.stift(ctx);   // Zeichenstift der WebGL-Schicht, ohne WebGL ctx selbst
     const welt = gfx.welt.bild(S);   // Hintergrundwelt: in der Schicht unter allem, ohne WebGL auf eigener Leinwand unter dieser
     const wk = SP.game.sys.shakeK(), sa = Math.min(S.shake, 14) * 0.5 * wk, q = S.kick, ka = q && t - q.t < 0.4 ? q.a * wk * Math.exp(-11 * (t - q.t)) * Math.cos(42 * (t - q.t)) : 0;   // ka = Ruck in Stoßrichtung (js/game/impact.js)
-    const sx = Math.sin(t * 61) * sa + (ka && q.x * ka), sy = Math.cos(t * 53) * sa + (ka && q.y * ka);   // weiche Schwingung statt Zittern
-    V.sx = sx; V.sy = sy;
+    const be = SP.game.sys.beben(), sx = Math.sin(t * 61) * sa + (ka && q.x * ka) + be[0], sy = Math.cos(t * 53) * sa + (ka && q.y * ka) + be[1];   // weiche Schwingung statt Zittern
+    V.sx = sx; V.sy = sy;   // samt dem Wackeln nach Treffern (js/game/moment.js)
     if (c === ctx || leer !== cv.width + 'x' + cv.height) {   // unter der Schicht bleibt die Leinwand leer und wird nicht neu gezeichnet
       ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
       ctx.fillStyle = '#03040b'; if (welt && c === ctx) ctx.clearRect(0, 0, cv.width, cv.height); else ctx.fillRect(0, 0, cv.width, cv.height);

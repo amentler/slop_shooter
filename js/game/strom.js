@@ -13,7 +13,7 @@
 
   /* Verbrauch der Waffen je Sekunde. Eine geladene Superwaffe, die niemand auslöst, zieht nichts; ohne Gegner Sparbetrieb. */
   function waffen(S) {
-    if (S.p.overheat || S.p.stunT > 0 || S.p.flingT > 0 || S.p.ramT > 0 || S.over) return 0;   // schweigende Waffen ziehen nichts
+    if (S.p.overheat || S.p.stunT > 0 || S.p.flingT > 0 || S.p.ramT > 0 || sys.wirkt('jam') || S.over) return 0;   // schweigende Waffen ziehen nichts
     let n = 0;
     for (const w of S.weapons) if (w.on && !(w.charge && w.ready && !(w.sogT > 0 || w.salvoN > 0 || w.burstT > 0))) n += w.draw + (w.co ? S.st.drawCo : 0);
     return S.enemies.length ? n : n * SP.ENERGY.idle;
@@ -27,7 +27,7 @@
       if (!(w > 0)) kuehlung = Math.min(kuehlung, rest - neben);   // schweigen die Waffen, kühlt das Schiff mit dem Rest; die Hitze ihres Feuers zahlen sie selbst
     }
     let e = Math.min(cap, p.energy + (gen - antrieb - neben - kuehlung - w) * dt);
-    const ruhe = !S.enemies.length || S.over || p.anlauf > 0 || S.L.id === 'range';   // leeres Feld, Hochfahren, Schießstand: hier fällt nichts aus
+    const ruhe = !S.enemies.length || S.over || p.anlauf > 0 || p.starr > 0 || S.L.id === 'range';   // leeres Feld, Hochfahren, die Sekunde nach einer Betäubung (wirkung.js), Schießstand: hier fällt nichts aus
     if (ruhe) e = Math.max(e, Math.min(p.energy, unten));
     if (p.anlauf > 0) p.anlauf -= dt;
     p.energy = Math.max(0, e);
@@ -36,7 +36,7 @@
   };
 
   function aus(S, p) {
-    p.aus = Q.dauer; sys.sperren(Q.dauer); p.energy = 0; p.warn = 2; S.ausfaelle = (S.ausfaelle || 0) + 1;
+    p.aus = Q.dauer; sys.wirkAusfall(Q.dauer + Q.schutz); sys.sperren(Q.dauer); p.energy = 0; p.warn = 2; S.ausfaelle = (S.ausfaelle || 0) + 1;
     p.skill = null; p.skillT = 0; S.beams.length = 0;
     for (const w of S.weapons) { w.salvoN = w.burstT = w.sogT = 0; w.trig = false; }   // Begonnenes bricht ab
     SP.audio.play('powerDown'); FX.ring(p.x, p.y, 60, '#6b7a99', 0.4);
