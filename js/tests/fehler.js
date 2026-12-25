@@ -311,4 +311,9 @@
     });
     t.ok('T Geschosswand: beide Kanten der Lücke leuchten ' + r, r === 'true,0,2,true,true,1');
   });
+
+  T.push(function farbspeicher(t) {
+    const Q = SP.fx.deaths, n0 = Q.farben(); for (let i = 0; i < 2000; i++) Q.farbe('#102030', '#fefefe', i / 2000); const n = Q.farben() - n0;
+    t.ok('T Farbmischungen der Todesarten wachsen nicht ohne Grenze: ' + n, n <= 33 && Q.farbe('#000000', '#ffffff', 0) === '#000000' && Q.farbe('#000000', '#ffffff', 1) === '#ffffff');
+  });
 })();
