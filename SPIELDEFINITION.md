@@ -400,7 +400,7 @@ Gebaut sind sechzehn Schiffe. [V] Alle Werte sind Vorschläge. „Frei nach“ n
 | Seraph | Elitejäger | 1 700 000 | 8 | 4 | 115 | 80 | 340 | ×1,3 | 22 | ×1,75 | ×1,1 | 15 % | Zielerfassung (13 s) |
 | Juggernaut | Überschiff für den Endlosmodus | 7 500 000 | – | 7 (2 Drehtürme) | 300 | 180 | 250 | ×1,1 | 38 | ×2,0 | ×1,1 | 8 % | Full Salvo (16 s) |
 
-- [V] Besonderheiten: Die Elster sammelt 1,6-mal so weit; beim Tandem trifft die Waffe des Co-Piloten doppelt; der Dynamo erzeugt 1,6-mal so viel Energie, Vanguard (2-mal, Speicher 150) und Salamander (3,2-mal, Speicher 200) gleichen damit ihre fehlende Generatorfassung aus; der Drehturm des Igels zielt selbst. Schmale Schiffe haben einen kleineren Trefferkreis (4 bis 7 statt einheitlich 5).
+- [V] Besonderheiten: Die Elster sammelt 1,6-mal so weit; beim Tandem trifft die Waffe des Co-Piloten doppelt; der Dynamo erzeugt 1,6-mal so viel Energie, Vanguard (2,5-mal, Speicher 150) und Salamander (3,2-mal, Speicher 200) gleichen damit ihre fehlende Generatorfassung aus; der Drehturm des Igels zielt selbst. Schmale Schiffe haben einen kleineren Trefferkreis (4 bis 7 statt einheitlich 5).
 - [A] Mittlere Schiffe sind rund 30 % billiger als zuerst, damit das dritte Schiff früher kommt. Der große Sprung vom zweiten zum dritten Schiff ist gewollt.
 - [V] Das Phantom hat eine kleine Kühlerfassung: Ein Kühler wirkt dort nur zu 25 %. Damit lohnen sich der zweite und dritte Waffenplatz, Hitze bleibt aber seine Schwäche.
 - [V] Fassungen je Schiff stehen in `SCHIFFE.md`, Abschnitt 0.
@@ -478,7 +478,7 @@ Geräte liegen als Gegenstände im Lager und stecken in Fassungen am Schiff. Ein
 
 - [V] Rechnung: (Grundwert + Summe der x) × (1 + Attributbonus × (1 + Summe der y)). Jede Stufe eines Geräts bringt y = 0,5 für das passende Attribut.
 - [V] Mehrere gleiche Geräte sind möglich; das erste Exemplar kostet den ersten Preis, jedes weitere den zweiten.
-- [A] Der Energieausbau reicht weiter als bisher, damit ein Schiff länger brauchbar bleibt: Das Attribut Energie geht je Schiff eine Stufe höher, den Energiegenerator gibt es auch in Stufe 5 und 6, und die sind relativ teuer (25.12.2026, in Arbeit).
+- [A] Der Energieausbau reicht weiter als bisher, damit ein Schiff länger brauchbar bleibt: Das Attribut Energie geht je Schiff eine Stufe höher, den Energiegenerator gibt es auch in Stufe 5 und 6, und die sind relativ teuer (25.12.2026, gebaut). [V] Stufe 5 kostet 16 000, Stufe 6 36 000, nur gegen Credits; Funde heben den Generator höchstens auf Stufe 4. Alle anderen Geräte enden bei Stufe 4. Die Vanguard hat keine Generatorfassung und erzeugt dafür selbst 2,5-mal so viel (vorher 2-mal).
 - [V] Aufwerten gegen Credits bis Stufe 4 bleibt vorerst: Stufe n auf n+1 kostet erster Preis × 1,7^(n−1). Freie Geräte lassen sich für 50 % verkaufen.
 - [V] Ein Gerät darf in mehreren Schiffen eingetragen sein, weil immer nur eines fliegt. Beim ersten Flug mit einem neuen Schiff ziehen die passenden Geräte mit um.
 - [V] Die festen Zuschläge sind so bemessen, dass kein Schiff mit denselben Geräten mehr als 2 % schwächer dasteht als vor der Umstellung.

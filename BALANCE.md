@@ -1928,5 +1928,7 @@ wenn Waffenstufe, Feuerrate und Waffenkühler weiter steigen, also genau dann, w
 Missachtete Warnung (`&p6=acht:0&voll=1`, zwei Reihen) mit Generatoren 6: m3-stark, m4-passend und m6-passend fallen nicht mehr aus (vorher 12 bis 25 % der Zeit),
 m5-knapp (Salamander, ohne Generatorfassung) weiter 17 % der Zeit.
 
+**Danach gebaut:** Vanguard `gen` 2 → 2,5. Für den Salamander bleibt der folgende Punkt offen.
+
 **Offen, nicht gebaut:** Vanguard und Salamander haben keine Generatorfassung und gewinnen nur 5 bis 6 %. Für die Vanguard wäre `gen` 2 → 2,5 (28 → 37 Energie/s
 voll ausgebaut, Bedarf 36,7) die kleinste Lösung.
