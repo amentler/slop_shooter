@@ -121,7 +121,7 @@
           /* die ersten zwanzig Sekunden: nur Geröll, das vorbeizieht, und ein einzelner Schildträger am Ende */
           terrain: [{ kind: 'meteore', t: 3, dur: 15, every: 1.7, size: [14, 32], fest: 0.3, speed: [45, 65] }, { kind: 'brocken', t: 25, n: 1, every: 3 }, { kind: 'brocken', t: 37, n: 2, every: 2.6 }, { kind: 'brocken', t: 49, n: 2, every: 2.2 }],
           waves: [[13, 'jaeger', 4, 0.6, 's'], [21, 'panzer', 1, 0, 0.5], [28, 'querlaeufer', 6, 0.42, 'v'], [32, 'panzer', 2, 1.2, 'v'], [38, 'schuetze', 4, 0.5, 's'], [43, 'spalter', 3, 0.7, 's'], [46, 'panzer', 2, 0.8, 'v'], [51, 'kamikaze', 9, 0.25, 'r']] },
-        { name: alt('schlund').stages[1].name, dmg: 0.95, guard: wache('schlund', 1, { arm: 'breit:7', hp: 7000, zeit: 18, cr: 15000 }),
+        { name: alt('schlund').stages[1].name, dmg: 0.82, guard: wache('schlund', 1, { arm: 'breit:7', hp: 7000, zeit: 18, cr: 15000 }),
           einfluege: [[8, 'schraeg', 'jaeger', 4, 'r'], [38, 'quer', 'jaeger', 4, 'r'], [46, 'heck', 'jaeger', 2, 'schiff']],
           terrain: [
             { kind: 'brocken', t: 8, n: 3, every: 2 },
@@ -135,8 +135,8 @@
           waves: [[1, 'jaeger', 9, 0.28, 's'], [5, 'panzer', 3, 0.6, 's'], [10, 'schuetze', 5, 0.4, 'v'], [14, 'brutschiff', 1, 0, 0.5], [19, 'spalter', 5, 0.5, 's'], [22, 'bollwerk', 3, 0.6, 's'], [27, 'querlaeufer', 7, 0.38, 'v'], [31, 'panzer', 4, 0.5, 's'], [36, 'schuetze', 6, 0.35, 's'], [40, 'stachel', 5, 0.5, 'r'], [43, 'jaeger', 10, 0.22, 'z']] }
       ]
     }),
-    /* 11: das Finale der alten Kampagne, nur mit dem Lohn dieses Platzes (GELDKURVE.md) */
-    herzwerk: Object.assign({}, alt('herzwerk'), { creditMul: 200, reward: 1080000, first: 160000 })
+    /* 11: das Finale der alten Kampagne mit dem Lohn dieses Platzes (GELDKURVE.md), etwas weniger Schaden seit die Aegis schwächer ist (BALANCE.md 29) */
+    herzwerk: Object.assign({}, alt('herzwerk'), { dmgMul: 21.5, creditMul: 200, reward: 1080000, first: 160000 })
   };
 
   /* Endgegner der Mission 8 (SP.KAMPAGNE.schlundBoss in js/data/kampagne.js): 'erebos' oder 'nyx'. Nyx kommt mit Waffen der Beutestufe dieser Mission und Leben für
