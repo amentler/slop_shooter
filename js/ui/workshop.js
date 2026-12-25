@@ -344,6 +344,7 @@
     markSockets(armed() ? sel : '');
     old.outerHTML = detailHtml();
     UI.lager.icons(document.getElementById('ws-detail'));
+    if (UI.tipps) UI.tipps.nach();
     D.layout(body); meldeOrt(body);   // am Handy macht die Bucht dem Blatt einer Waffe Platz
     show(body); shownSel = selId();
     UI.range.scan();   // Probeschuss der gewählten Waffe

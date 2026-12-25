@@ -34,20 +34,62 @@
     if (Array.isArray(s.offer)) s.offer = s.offer.filter(function (x) { return x !== rid; });   // der Händler bietet nur Unbekanntes
     return true;
   };
-  /* Entdeckerlohn: einmal, wenn der Spieler das Rezept id selbst findet. Liefert die gutgeschriebenen Credits. */
+  /* Entdeckerlohn: einmal, wenn der Spieler das Rezept id selbst findet und jeden Baustein davon schon besaß, einzeln oder in einer
+     Waffe. Was nur aus Grundzutaten erforscht ist, zahlt nichts: Sonst gäbe es am ersten Tag Geld fürs Durchprobieren. Liefert die gutgeschriebenen Credits. */
   SP.selbstEntdeckt = function (id) {
-    if (!SP.learn(id) || SP.isFind(id)) return 0;
+    if (!SP.learn(id) || SP.isFind(id) || !hatteTeile(id)) return 0;
     SP.save.credits = Math.min(SP.ECO.cap, SP.save.credits + SP.FIND_LOHN);
     return SP.FIND_LOHN;
   };
+  function hatteTeile(id) { const o = {}; Object.keys(besessen()).forEach(function (x) { SP.bausteine(x).forEach(function (b) { o[b] = 1; }); }); return SP.bausteine(id).every(function (b) { return has(o, b); }); }
   SP.knownRecipes = function () { return LIST.filter(SP.knows); };
   SP.knownFinds = function () { return FINDS.filter(SP.knows); };
 
+  /* ---------- Bausteine ----------
+     Die Grundwaffen und Rohstoffe, aus denen eine Waffe letztlich besteht (Grundwaffe: sie selbst), jede einmal. Führt damit kein Weg zu
+     ihr (Feuer mit Elektro geht nur über den Flammenwerfer), kommt dazu, was ihr billigster Weg noch braucht: Nachbauen geht immer. */
+  const TEILE = {};
+  function geht(id, l) { return M[id].from ? SP.fusionRoutes(id).some(function (r) { return geht(r[0], l) && geht(r[1], l); }) : l.indexOf(id) >= 0; }
+  SP.bausteine = function (id) {
+    if (has(TEILE, id)) return TEILE[id];
+    const alle = function (l) { return [].concat.apply([], l.map(SP.bausteine)); };
+    let l = M[id].from ? alle(M[id].from) : [id];
+    if (!geht(id, l)) l = l.concat(alle(SP.fusionRoutes(id)[0]));
+    return (TEILE[id] = l.filter(function (x, i) { return l.indexOf(x) === i; }));
+  };
+  /* Grundzutaten: was es ab der ersten Mission gibt, liegt von Anfang an auf der Werkbank, auch nie Besessenes. */
+  const GRUND = Object.keys(M).filter(function (id) { return !M[id].from && !M[id].unlock; });
+  SP.grundzutaten = function () { return GRUND.slice(); };
+
   /* ---------- Forschen auf der Werkbank ----------
-     Zutaten sind Waffenarten ohne Stufe: alles, was der Spieler je besaß, und jedes bekannte Rezept, auch nie gebaute.
+     Zutaten sind Waffenarten ohne Stufe: die Grundzutaten, alles, was der Spieler je besaß, samt allen Bausteinen davon – auch solchen, die
+     der Händler noch nicht führt (der Preis steht trotzdem fest, SP.unitPrice) –, und jedes bekannte Rezept, auch nie gebaute. Ein bloß
+     bekanntes Rezept gibt keine Bausteine her: Sonst gäbe es für 400 Credits jede spätere Grundwaffe vorab.
+     Abgeleitet wird das jedes Mal aus dem Spielstand; had bleibt, was wirklich besessen wurde (Achievements, Entdeckerlohn).
      Forschen kostet und verbraucht nichts (SP.act.research), gebaut wird danach (SP.labQuote, SP.act.labBuild). */
-  SP.isPart = function (id) { const s = SP.save; return has(M, id) && (!!(s.had && s.had[id]) || SP.knows(id) || Object.keys(s.inv).some(function (k) { return k.split(':')[0] === id; })); };
-  SP.parts = function () { const s = SP.save, own = {}; Object.keys(s.inv).forEach(function (k) { own[k.split(':')[0]] = 1; }); return SP.weaponIds().filter(function (id) { return own[id] || (s.had && s.had[id]) || SP.knows(id); }); };
+  let menge = null;   // gemerkt, solange SP.amStueck läuft
+  function besessen() { const s = SP.save, o = {}; Object.keys(s.inv).forEach(function (k) { const p = SP.parseKey(k); if (p) o[p.id] = 1; }); Object.keys(s.had || {}).forEach(function (id) { if (has(M, id) && s.had[id]) o[id] = 1; }); return o; }
+  function zutaten() {
+    if (menge) return menge;
+    const o = besessen(), s = SP.save;
+    Object.keys(o).forEach(function (id) { SP.bausteine(id).forEach(function (b) { o[b] = 1; }); });
+    Object.keys(s.recipes || {}).forEach(function (id) { if (has(M, id) && s.recipes[id]) o[id] = 1; });
+    GRUND.forEach(function (id) { o[id] = 1; });
+    if (tief) menge = o;
+    return o;
+  }
+  SP.isPart = function (id) { return has(M, id) && has(zutaten(), id); };
+  SP.parts = function () { const o = zutaten(); return SP.weaponIds().filter(function (id) { return has(o, id); }); };
+  /* Bausteine, die seit dem letzten Blick auf die Werkbank dazukamen (Marke „New"). save.teile = schon gezeigte; Grundzutaten sind nie neu. */
+  SP.savePart('teile', {
+    fresh: function (s) { s.teile = {}; },
+    read: function (s, roh) {
+      const o = roh.teile && typeof roh.teile === 'object' ? roh.teile : s.had;   // ältere Stände: neu ist nur, was sie noch nie besaßen
+      Object.keys(o).forEach(function (id) { if (o[id] && has(M, id) && !M[id].from) s.teile[id] = 1; });
+    }
+  });
+  SP.neueTeile = function () { const o = zutaten(), g = SP.save.teile || {}; return Object.keys(M).filter(function (id) { return !M[id].from && has(o, id) && !g[id] && GRUND.indexOf(id) < 0; }); };
+  SP.teileGesehen = function (l) { const s = SP.save; if (!l.length) return; if (!s.teile) s.teile = {}; l.forEach(function (id) { s.teile[id] = 1; }); SP.persist(); };
   function pairKey(a, b) { return a <= b ? a + '+' + b : b + '+' + a; }
   /* Was weiß der Spieler über das Paar? 'level' zwei gleiche · 'known' Ergebnis bekannt · 'nix' schon probiert, geht nicht ·
      '' noch nicht probiert (die Oberfläche darf dann nichts verraten) */
@@ -76,8 +118,8 @@
     return o;
   }
   SP.amStueck = function (fn) {
-    if (!tief++) { uebersicht = null; vorschlag = {}; }
-    try { return fn(); } finally { if (!--tief) uebersicht = vorschlag = null; }
+    if (!tief++) { uebersicht = menge = null; vorschlag = {}; }
+    try { return fn(); } finally { if (!--tief) uebersicht = vorschlag = menge = null; }
   };
   /* Vorgeschlagene Stufe: die höchste, die ganz aus eigenen Zutaten entsteht; sonst die, auf der eine eigene Zutat schon
      steht und das Geld reicht; sonst die niedrigste. */
@@ -175,7 +217,7 @@
        mit auch: true zählen dabei ausgerüstete Exemplare der beiden Zutaten mit, sie gehen als letzte weg
      Antwort: { ok, why, price, uses: [{ key, n }] aus dem Lager, buys: [{ id, n, price }] vom Händler, key: Ergebnis }
        (beim Upgrade stehen in uses bzw. buys Einträge { up: Art, n, price }).
-     why: 'credits' · 'locked' eine Basiswaffe ist noch nicht freigeschaltet · 'closed' der Händler ist nicht erreichbar
+     why: 'credits' · 'locked' eine Basiswaffe ist noch nicht freigeschaltet und kein eigener Baustein (SP.isPart) · 'closed' der Händler ist nicht erreichbar
           und das Lager reicht nicht · 'max' · 'unknown' Rezept nicht bekannt · 'stage' der Händler
           liefert nur bis Stufe SP.dealerCap() · 'stock' eine Basiswaffe ist bis zur nächsten Mission ausverkauft · 'none' das Gemeinte gibt es nicht
      Gesucht wird so: passende Waffe im Lager → sonst zwei der Stufe darunter verschmelzen → eine Fusion aus ihren
@@ -260,13 +302,14 @@
     if (raise && st[t.raise] > 0 && !(t.slot >= 0 && s.slots[t.slot] === t.raise)) { st[t.raise]--; count[t.raise]--; }
     const lower = function (id, lvl, c) { for (let l = lvl - 1; l >= 1; l--) if (c.st[SP.key(id, l)] > 0) return true; return false; };
     const copy = function (c) { return { st: Object.assign({}, c.st), uses: Object.assign({}, c.uses), buys: Object.assign({}, c.buys), price: c.price, why: '' }; };
+    const regal = !raise && !M[p.id].from;   // eine Grundwaffe für sich gibt es erst, wenn sie im Regal steht; als Teil eines Baus beschafft der Händler jeden eigenen Baustein
     const get = function (id, lvl, c) {
       const k = SP.key(id, lvl), d = M[id];
       if (c.st[k] > 0) { c.st[k]--; c.uses[k] = (c.uses[k] || 0) + 1; return true; }
       if (lvl > 1 && lower(id, lvl, c)) return get(id, lvl - 1, c) && get(id, lvl - 1, c);
       if (!d.from) {
         if (!open) { c.why = 'closed'; return false; }
-        if (d.unlock > done) { c.why = 'locked'; return false; }
+        if (d.unlock > done && (regal || !SP.isPart(id))) { c.why = 'locked'; return false; }
         const n = Math.pow(2, lvl - 1);
         const cost = SP.unitPrice(id, n, c.buys[id]);
         if (cost === null) { c.why = 'stock'; return false; }
