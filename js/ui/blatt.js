@@ -83,7 +83,7 @@
 
   /* ---------- Veredelung (js/model/veredelung.js) ---------- */
   /* Marke auf Kacheln und Fassungen: „7 +12", ab 10 000 kurz */
-  H.stufe = function (p) { return p.lvl + (p.v ? '<span class="v-m"> +' + (p.v < 10000 ? p.v : Math.floor(p.v / 1000) + 'k') + '</span>' : ''); };
+  H.stufe = function (p) { return (p.stell < p.lvl ? p.stell + '/' : '') + p.lvl + (p.v ? '<span class="v-m"> +' + (p.v < 10000 ? p.v : Math.floor(p.v / 1000) + 'k') + '</span>' : ''); };
   /* Knoten „Veredeln +13" über die ganze Breite: Zuwachs (gewinn, HTML) und Preis; nur in einem betretenen Lauf. Sonst steht bei einem
      veredelten Stück, wo die Veredelung wirkt. art, k, slot wie bei SP.vAngebot; vor = Füllungen danach (H.fuell). */
   H.vKnoten = function (art, k, slot, gewinn, vor) {

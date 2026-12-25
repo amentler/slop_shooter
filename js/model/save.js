@@ -37,7 +37,7 @@
                                  //   eq, eqLvl, wcool: Abschrift der Geräte aus der Zeit vor den Fassungen (nur Umwandlung und Erstattung lesen sie),
                                  //   slots: Belegung dieses Schiffs, solange es nicht fliegt (aufgebaut wie slots unten; fehlt beim aktiven Schiff und bei einem, das noch nie geflogen ist) }
       gear: {},                  // Geräte: "id:stufe" -> Anzahl (eingebaute zählen mit); fehlt das Feld, wird aus eq/eqLvl/wcool umgewandelt
-      inv: { [START]: 1 },       // Waffeninventar: Waffenschlüssel ("id:stufe" oder "id:stufe:feuerrate:krit", gedrosselt mit ":gestellt" dahinter) -> Anzahl (ausgerüstete zählen mit)
+      inv: { [START]: 1 },       // Waffeninventar: Waffenschlüssel ("id:stufe" oder "id:stufe:feuerrate:krit", gedrosselt mit ":gestellt" dahinter, alle Teile: SP.key) -> Anzahl (ausgerüstete zählen mit)
       ups: { rate: 0, crit: 0 }, // Waffen-Upgrades, die noch auf keiner Waffe sitzen
       slots: [START],            // Belegung des aktiven Schiffs (Waffenschlüssel oder null): Eintrag i sitzt im Platz SP.mountOrder(ship)[i] – Eintrag 0 ist die Hauptfassung –, der letzte Eintrag (CO_SLOT) gehört dem Co-Piloten.
                                  // Jedes Schiff merkt sich seine eigene Belegung (ships[id].slots, SP.setShip); ein Exemplar darf in mehreren Schiffen eingetragen sein.

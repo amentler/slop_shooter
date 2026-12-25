@@ -22,7 +22,7 @@
       for (let i = 0; i < d[SP.EQ_SLOT[kind]]; i++) { const p = typeof l[i] === 'string' ? SP.parseGear(l[i]) : null; c.geraete[kind].push(p && p.d.art === kind ? SP.gearKey(p.id, p.lvl) : null); }
     });
     for (let i = 0; i <= CO; i++) {
-      const da = P.platz(c, i), p = da && typeof liste(o.waffen)[i] === 'string' ? SP.parseKey(o.waffen[i]) : null, k = p ? SP.key(p.id, p.lvl, p.rate, p.crit, p.soll) : null;   // ohne Veredelung: Sie wirkt hier nicht
+      const da = P.platz(c, i), p = da && typeof liste(o.waffen)[i] === 'string' ? SP.parseKey(o.waffen[i]) : null, k = p ? SP.key(p.id, p.lvl, p.rate, p.crit, p.soll, 0, p.stell) : null;   // ohne Veredelung: Sie wirkt hier nicht
       c.waffen.push(k && (i === CO || !SP.mountWhy(id, i, k)) ? k : null); c.kuehler.push(da ? ganz(liste(o.kuehler)[i], 0, SP.EQ_MAX_LVL) : 0);
     }
     c.punkte = SP.ATTRS.map(function (a, i) { return ganz(liste(o.punkte)[i], 0, SP.attrMax(id, a.id) * SP.ATTR_PTS); });

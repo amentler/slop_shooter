@@ -321,7 +321,7 @@
   function tragen(art, c, nr) {
     const R = SP.endlosReferenz(art, c, nr), N = SP.ENDLOS.veredelung.referenz, s = SP.save, f = s.ships[s.ship].fit, vw = Math.floor(R.waffen.n), vg = Math.floor(R.geraete.n), l = [];
     let n = 0;
-    s.slots = s.slots.map(function (k) { if (!k || n++ >= N.nWaffen) return k; const p = SP.parseKey(k), nk = SP.key(p.id, p.lvl, p.rate, p.crit, p.soll, vw); s.inv[nk] = 9; return nk; });
+    s.slots = s.slots.map(function (k) { if (!k || n++ >= N.nWaffen) return k; const p = SP.parseKey(k), nk = SP.key(p.id, p.lvl, p.rate, p.crit, p.soll, vw, p.stell); s.inv[nk] = 9; return nk; });
     ['armor', 'shield', 'cooler', 'gen'].forEach(function (art) { f[art].forEach(function (k, i) { if (k) l.push([art, i]); }); });
     l.slice(0, N.nGeraete).forEach(function (x) { const p = SP.parseGear(f[x[0]][x[1]]), nk = SP.gearKey(p.id, p.lvl, vg); s.gear[nk] = 9; f[x[0]][x[1]] = nk; });
     return [vw, vg];

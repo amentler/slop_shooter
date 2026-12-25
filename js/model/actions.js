@@ -247,6 +247,11 @@
     const nk = SP.setRate(k, n, slot);
     return nk ? done({ key: nk }) : no('none');
   };
+  /* Waffenstufe senken oder wieder anheben, höchstens bis zur eingebauten: ebenso kostenlos und jederzeit. */
+  A.setLevel = function (k, n, slot) {
+    const nk = SP.setLevel(k, n, slot);
+    return nk ? done({ key: nk }) : no('none');
+  };
 
   /* ---------- Einstellungen und Spielstand ---------- */
   A.setBloom = function (v) { SP.save.bloom = !!v; return done(); };

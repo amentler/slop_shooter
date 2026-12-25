@@ -144,7 +144,7 @@
       const amSchiff = selSlot >= 0, raus = amSchiff ? '<button class="raus" data-act="' + (inCo ? 'clearCo' : 'clearSlot') + '" data-arg="' + selSlot + '" aria-label="Remove: put weapon into storage" title="Remove"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11M7 9.5l5 5 5-5M4 15v5h16v-5"/></svg><small>Store</small></button>' : '';
       return open(d.color, ' waffe') + raus + '<div class="w-top">' + H.peek(k) + '<div class="grow"><h3' + (d.name.length + (p.v ? String(p.v).length + 2 : 0) > 16 ? ' class="lang"' : '') + '>' + shy(d.name) + (p.lvl > 1 || p.v ? ' <span class="lv"><i>Level </i>' + H.stufe(p) + '</span>' : '') + (n > 1 ? ' <span class="cnt">×' + n + '</span>' : '') + '</h3>' + H.bars(k, sitz, true) + '</div></div>' +
         UI.fit.undoRow(selSlot) +
-        '<div class="nodes waffe">' + H.node({ ecke: H.folgeEcke({ slot: qr.key ? sitz : -1, k: qr.key }), act: 'raiseW', arg: k, tint: 'var(--c-ok)', icon: '▲', name: p.lvl < SP.WEAPON_MAX_LVL ? 'Level ' + (p.lvl + 1) : 'Level', fill: p.lvl / SP.WEAPON_MAX_LVL, q: qr, ist: ist, vor: qr.key ? H.fuell(qr.key, sitz) : null, zeigt: 'wucht' }) + upNode('crit') + UI.gear.wcoolNode(sitz, k) + rateNode(k, p, sitz) +
+        '<div class="nodes waffe">' + stufeNode(k, p, sitz, qr) + upNode('crit') + UI.gear.wcoolNode(sitz, k) + rateNode(k, p, sitz) +
         '<div class="btns top">' + (selSlot < 0 && free > 0 ? btn('equipW', k, 'Install', 'pri') : '') + btn('combine', k, 'Combine', selSlot < 0 && free > 0 ? '' : 'pri') + '</div>' + (SP.endlosAktiv() ? vKnoten(k, st, sitz) + '</div>' : '</div>' + vKnoten(k, st, sitz)) + H.gewinn(k) + H.wild(k) +
         (selSlot < 0 && free > 0 ? H.folgeZeile({ slot: SP.fitDefault(k), k: k }) : '') +
         (selSlot < 0 && SP.spareCount(k) < free ? '<p class="dim small">Also installed in ' + esc(SP.otherShips(k).join(', ')) + '.</p>' : '') +
@@ -163,25 +163,37 @@
     const nk = SP.vAngebot('w', k).key, dps = function (x) { return SP.buildWeapon(x, st).dps * (sitz === SP.CO_SLOT ? SP.coFaktor(st, x) : 1); };
     return H.vKnoten('w', k, selSlot >= 0 ? selSlot : undefined, '+' + pct(dps(nk) / dps(k) - 1) + '% damage', H.fuell(nk, sitz));
   }
-  /* Knopf „Feuerrate": oben Plus, unten Minus, dazwischen je eingebauter Stufe ein Feld (gedrosselte nur umrandet). Minus drosselt,
-     Plus nimmt zuerst die Drosselung zurück (beides kostenlos: „auf 5"), erst danach baut es die nächste Stufe ein (Preis oder
-     „aus Lager"). Nach jedem kostenlosen Tipp ruht das Kaufen kurz, damit ein Doppeltipp nicht hineinrutscht. */
-  let rateZeit = 0;
-  const RATE_RUHE = 700;   // ms; dieselbe Dauer wie die Einblendung .rn-h.ruht (css/werkstatt.css)
-  function rateNode(k, p, sitz) {
-    const zu = p.soll < p.rate, q = SP.quote({ up: 'rate', key: k, slot: selSlot }), X = SP.WUP.rate, stell = function (n) { return SP.keyOf(Object.assign({}, p, { soll: n })); };
+  /* Geteilter Knopf für Waffenstufe und Feuerrate: oben Plus, unten Minus, dazwischen je eingebauter Stufe ein Feld (gesenkte nur
+     umrandet). Minus stellt herunter, Plus nimmt das zuerst zurück (beides kostenlos: „auf 5"), erst danach baut es die nächste Stufe
+     ein (Preis oder „aus Lager"). Nach jedem kostenlosen Tipp ruht das Kaufen kurz, damit ein Doppeltipp nicht hineinrutscht.
+     o = { cls, name, sagt, tint, ein: Feld der eingebauten, ist: Feld der gestellten Stufe, min, max, setz: Aktion zum Stellen, kauf: [Aktion, Argument], q: Angebot } */
+  let stellZeit = 0;
+  const STELL_RUHE = 700;   // ms; dieselbe Dauer wie die Einblendung .rn-h.ruht (css/werkstatt.css)
+  function ruht() { return Date.now() - stellZeit < STELL_RUHE; }
+  function stellNode(k, p, sitz, o) {
+    const ein = p[o.ein], ist = p[o.ist], zu = ist < ein, tief = ist > o.min, q = o.q, stell = function (n) { const x = Object.assign({}, p); x[o.ist] = n; return SP.keyOf(x); };
     const halb = function (cls, zeichen, act, arg, an, nk, text, say) {
       const dann = { slot: nk ? sitz : -1, k: nk }, vor = nk ? H.fuell(nk, sitz) : null;
       return '<button class="rn-h ' + cls + '" data-act="' + act + '" data-arg="' + esc(arg) + '"' + (an ? '' : ' disabled') + (vor ? ' data-vor="' + ['wucht', 'tempo', 'hitze'].map(function (x) { return vor[x].toFixed(4); }) + '"' : '') +
         ' aria-label="' + esc(say + H.folgeSatz(dann)) + '">' + H.folgeEcke(dann) + '<span><b>' + zeichen + '</b>' + text + '</span>';
     };
-    const plus = zu ? halb('frei', '+', 'rateSet', (p.soll + 1) + '|' + k, true, stell(p.soll + 1), 'to ' + (p.soll + 1), 'Raise fire rate back to ' + (p.soll + 1) + ', free') + '</button>'
-      : halb('kauf' + (Date.now() - rateZeit < RATE_RUHE ? ' ruht' : ''), '+', 'upAdd', 'rate|' + k, q.ok, q.key && p.rate < SP.WUP_MAX ? q.key : null, q.ok || q.why === 'credits' ? q.price ? cr(q.price) : '<i class="ok">stored</i>' : '',
-        'Install next fire rate level' + (q.ok ? q.price ? ' for ' + q.price + ' credits' : ' from storage' : '')) + (q.ok ? '' : '<small>' + H.warum(q) + '</small>') + '</button>';
-    let felder = ''; for (let i = 0; i < SP.WUP_MAX; i++) felder += '<i' + (i < p.soll ? ' class="an"' : i < p.rate ? ' class="zu"' : '') + '></i>';
-    return '<div class="node rn" style="--tint:' + esc(X.color) + '" role="group" aria-label="Fire rate">' + plus +
-      '<span class="rn-m" role="status" aria-label="' + p.soll + ' of ' + p.rate + ' installed levels in use, at most ' + SP.WUP_MAX + '"><b>Fire Rate</b><span class="rn-b">' + felder + '</span></span>' +
-      halb('frei', '−', 'rateSet', (p.soll - 1) + '|' + k, p.soll > 0, p.soll > 0 ? stell(p.soll - 1) : null, p.soll > 0 ? 'to ' + (p.soll - 1) : '', 'Throttle fire rate' + (p.soll > 0 ? ' to ' + (p.soll - 1) + ', free' : '')) + '</button></div>';
+    const plus = zu ? halb('frei', '+', o.setz, (ist + 1) + '|' + k, true, stell(ist + 1), 'to ' + (ist + 1), 'Raise ' + o.sagt + ' back to ' + (ist + 1) + ', free') + '</button>'
+      : halb('kauf' + (ruht() ? ' ruht' : ''), '+', o.kauf[0], o.kauf[1], q.ok, q.key && ein < o.max ? q.key : null, q.ok || q.why === 'credits' ? q.price ? cr(q.price) : '<i class="ok">stored</i>' : '',
+        'Install next ' + o.sagt + (o.ein === 'lvl' ? '' : ' level') + (q.ok ? q.price ? ' for ' + q.price + ' credits' : ' from storage' : '')) + (q.ok ? '' : '<small>' + H.warum(q) + '</small>') + '</button>';
+    let felder = ''; for (let i = 0; i < o.max; i++) felder += '<i' + (i < ist ? ' class="an"' : i < ein ? ' class="zu"' : '') + '></i>';
+    return '<div class="node rn ' + o.cls + '" style="--tint:' + esc(o.tint) + '" role="group" aria-label="' + o.sagt + '">' + plus +
+      '<span class="rn-m" role="status" aria-label="' + ist + ' of ' + ein + ' installed levels in use, at most ' + o.max + '"><b>' + o.name + '</b><span class="rn-b">' + felder + '</span></span>' +
+      halb('frei', '−', o.setz, (ist - 1) + '|' + k, tief, tief ? stell(ist - 1) : null, tief ? 'to ' + (ist - 1) : '', (o.ein === 'lvl' ? 'Lower ' : 'Throttle ') + o.sagt + (tief ? ' to ' + (ist - 1) + ', free' : '')) + '</button></div>';
+  }
+  function rateNode(k, p, sitz) {
+    return stellNode(k, p, sitz, { cls: 'rate', name: 'Fire Rate', sagt: 'fire rate', tint: SP.WUP.rate.color, ein: 'rate', ist: 'soll', min: 0, max: SP.WUP_MAX, setz: 'rateSet', kauf: ['upAdd', 'rate|' + k], q: SP.quote({ up: 'rate', key: k, slot: selSlot }) });
+  }
+  function stufeNode(k, p, sitz, q) {
+    return stellNode(k, p, sitz, { cls: 'stufe', name: 'Level ' + (p.stell < p.lvl ? p.stell + ' / ' : '') + p.lvl, sagt: 'weapon level', tint: 'var(--c-ok)', ein: 'lvl', ist: 'stell', min: 1, max: SP.WEAPON_MAX_LVL, setz: 'levelSet', kauf: ['raiseW', k], q: q });
+  }
+  function stellen(akt, arg) {
+    const i = arg.indexOf('|'), k = arg.slice(i + 1), hit = selSlot >= 0 && SP.save.slots[selSlot] === k, r = SP.act[akt](k, +arg.slice(0, i), selSlot);
+    if (r.ok) { stellZeit = Date.now(); sel = 'w|' + r.key; selSlot = hit ? selSlot : -1; }
   }
   /* Warnmarke in der Kopfzeile: Symbol, Ausrufezeichen (gelb eines, rot zwei), Text – die Farbe ist nur Zugabe. id = Vorrat
      (UI.zeichen: heat, energy), stufe 0…2; Stufe 0 zeigt nichts. Mehrere Marken stehen nebeneinander. */
@@ -490,6 +502,7 @@
     merge: function (k) { mergeKeys(k); },
     /* Detailblatt „Stufe n+1 · Preis": hebt das gewählte Exemplar; es bleibt in seiner Fassung und behält seine Upgrades */
     raiseW: function (k) {
+      if (ruht()) return;
       const hit = selSlot >= 0 && SP.save.slots[selSlot] === k, r = SP.act.build({ raise: k, slot: selSlot });
       if (!r.ok) { toast(r.why === 'credits' ? 'Not enough credits' : UI.bench.dealerText(r.why) ? UI.bench.dealerText(r.why) : r.why === 'locked' ? 'The trader doesn\'t sell the base weapon for this yet' : 'That isn\'t possible right now'); SP.audio.play('error'); return; }
       sel = 'w|' + r.key; selSlot = hit ? selSlot : -1;
@@ -505,17 +518,15 @@
     split: function (k) { const r = SP.act.split(k); if (r.ok) { sel = 'w|' + r.key; SP.audio.play('split'); } },
     unfuse: function (k) { if (SP.act.unfuse(k).ok) { sel = null; SP.audio.play('split'); } },
     /* Knöpfe im Detailblatt ("upgrade|waffe"): gemeint ist das Exemplar in der gewählten Fassung, ohne gewählte Fassung ein freies. */
-    upAdd: function (arg) { const i = arg.indexOf('|'); if (arg.slice(0, i) === 'rate' && Date.now() - rateZeit < RATE_RUHE) return; addUp(arg.slice(0, i), arg.slice(i + 1), selSlot, true); },
+    upAdd: function (arg) { const i = arg.indexOf('|'); if (arg.slice(0, i) === 'rate' && ruht()) return; addUp(arg.slice(0, i), arg.slice(i + 1), selSlot, true); },
     upDel: function (arg) {
       const i = arg.indexOf('|'), k = arg.slice(i + 1), hit = selSlot >= 0 && SP.save.slots[selSlot] === k;
       const r = SP.act.removeUp(k, arg.slice(0, i), selSlot);
       if (r.ok) { sel = 'w|' + r.key; selSlot = hit ? selSlot : -1; SP.audio.play('remove'); }
     },
-    /* Feuerrate drosseln und zurücknehmen ("stufe|waffe"); gemeint ist dasselbe Exemplar wie bei upAdd */
-    rateSet: function (arg) {
-      const i = arg.indexOf('|'), k = arg.slice(i + 1), hit = selSlot >= 0 && SP.save.slots[selSlot] === k, r = SP.act.setRate(k, +arg.slice(0, i), selSlot);
-      if (r.ok) { rateZeit = Date.now(); sel = 'w|' + r.key; selSlot = hit ? selSlot : -1; }
-    },
+    /* Feuerrate und Waffenstufe senken und zurücknehmen ("stufe|waffe"); gemeint ist dasselbe Exemplar wie bei upAdd */
+    rateSet: function (arg) { stellen('setRate', arg); },
+    levelSet: function (arg) { stellen('setLevel', arg); },
     /* Detailblatt: Verkaufen in zwei Schritten (erst Rückfrage im Knopf); arg = Waffenschlüssel oder Upgrade-Art */
     sellW: function (arg, el) {
       if (!el.dataset.sure) { el.dataset.sure = '1'; el.classList.add('danger'); el.innerHTML = (!SP.has(SP.WUP, arg) && SP.spareCount(arg) < 1 ? 'Installed in ' + esc(SP.otherShips(arg).join(', ')) + '. ' : '') + 'Really sell? ' + cr(SP.has(SP.WUP, arg) ? SP.UP_SELL : SP.sellValue(arg)); return; }
