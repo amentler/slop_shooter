@@ -148,6 +148,7 @@
     overheat:   [2, 600, function (t) { for (let i = 0; i < 3; i++) tone(t + i * 0.13, 'square', 640, 430, 0.1, 0.17); noise(t, 'highpass', 3500, 0, 0.5, 0.08, 0.05); }],
     cooled:     [2, 600, function (t) { tone(t, 'sine', 440, 880, 0.16, 0.14, 0.02); noise(t, 'bandpass', 5000, 1500, 0.3, 0.06, 0.02, 0.8); }],
     energyEmpty:[2, 600, function (t) { tone(t, 'triangle', 340, 80, 0.42, 0.2, 0.01); tone(t + 0.05, 'square', 170, 40, 0.38, 0.05, 0.01); }],
+    hullLow:    [2, 2500, function (t) { tone(t, 'sine', 392, 392, 0.13, 0.15, 0.01); tone(t + 0.19, 'sine', 311, 311, 0.2, 0.15, 0.01); }],   // wenig Leben: leiser Doppelton, einmal beim Unterschreiten (js/ui/hud.js)
     /* Einsammeln */
     pickUp:     [2, 120, function (t) { notes(t, 'triangle', [76, 83], 0.07, 0.2, 0.16); }],
     pickWeapon: [2, 120, function (t) { notes(t, 'square', [69, 76, 81], 0.065, 0.16, 0.06); notes(t, 'triangle', [69, 76, 81], 0.065, 0.24, 0.12); }],
