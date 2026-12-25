@@ -200,6 +200,15 @@
     };
     const r = ['ramm', 'schild', 'schonzeit', 'wingman'].map(lebt);
     t.ok('T Wächter stirbt nicht durch Berührung (Rammen, Schutzimpuls, Schonzeit, Wingman): ' + r.join(' | '), /^true,[12],0$/.test(r[0]) && r[1] === 'true,0,0' && /^true,/.test(r[2]) && r[3] === 'true,0,0');
+    /* Panzerung (SP.BOSS_PANZER.wache, wacheZeit): auch das 30-Fache des Schadens, den er voll nimmt, fällt ihn nicht in Sekunden */
+    const Z = SP.BOSS_PANZER, dauer = function (q, mal) { const z = q.zeit || Z.wacheZeit; return (z - Z.buf) / (1 + Z.wache * (mal - 1)); }, kurz = [];
+    SP.LEVELS.forEach(function (L) { SP.stagesOf(L).forEach(function (s) { if (s.guard && (dauer(s.guard, 30) < 6 || dauer(s.guard, 3) < 10)) kurz.push(s.guard.name); }); });
+    const zaeh = feld(idx, function (D, S) {
+      S.enemies.length = 0; sys.stageCheck(false); const e = S.guard; if (!e) return 'kein Wächter'; const r = e.maxhp / e.def.zeit, soll = dauer(S.L.guard, 30); let n = 0;
+      while (!e.dead && n < 3600) { S.t += 1 / 60; sys.damage(e, 30 * r / 60); n++; }
+      return [e.def.zeit > 0, (n / 60).toFixed(1), soll.toFixed(1), Math.abs(n / 60 - soll) < 0.6].join();
+    });
+    t.ok('T jeder Wächter ist gepanzert: mit dem 3-Fachen des Schadens, den er voll nimmt, hält er mindestens 10 s, mit dem 30-Fachen mindestens 6 s (gemessen, gerechnet: ' + zaeh + ')' + (kurz.length ? ': ' + kurz.join(', ') : ''), !kurz.length && /^true,.*,true$/.test(zaeh));
   });
 
   T.push(function ladung(t) {
