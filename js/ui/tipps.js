@@ -35,16 +35,16 @@
     }
     if (!T.offen() || f) return null;
     const p = T.fuehren(); if (!p) return null;
-    const W = UI.ws, c = W.comb(), sel = W.sel();
-    if (W.layer() !== 'waffen' || (W.tab() !== 'lager' && W.mode() !== 'wide')) return { nr: 1, id: 'reiter', text: 'Your first recipe is a gift: open <b>Weapons</b>.', ziel: function () { return mit('.dock-tab', 'lager'); } };
+    const W = UI.ws, c = W.comb(), sel = W.sel(), auf = SP.root.tipps.r === p.id ? 'Your first recipe is a gift' : 'Time for your first fusion';
+    if (W.layer() !== 'waffen' || (W.tab() !== 'lager' && W.mode() !== 'wide')) return { nr: 1, id: 'reiter', text: auf + ': open <b>Weapons</b>.', ziel: function () { return mit('.dock-tab', 'lager'); } };
     if (c) {
-      if (c.b || (c.k !== p.a && c.k !== p.b)) return { nr: 1, id: 'falsch', text: 'Your free recipe starts with ' + fett(p.a) + ': tap <b>Cancel</b> first.', ziel: function () { return q('[data-act="combineOff"]'); } };
+      if (c.b || (c.k !== p.a && c.k !== p.b)) return { nr: 1, id: 'falsch', text: 'Your first fusion starts with ' + fett(p.a) + ': tap <b>Cancel</b> first.', ziel: function () { return q('[data-act="combineOff"]'); } };
       const z = c.k === p.a ? p.b : p.a;
       return { nr: 2, id: 'zweite', text: 'Tap ' + fett(z) + wo(z) + ': together they become ' + fett(p.key) + '.', ziel: function () { return ort(z); } };
     }
     if (sel === 'w|' + p.a || sel === 'w|' + p.b) return { nr: 1, id: 'knopf', text: 'Now tap <b>Combine</b>.', ziel: function () { return q('#ws-detail [data-act="combine"]'); } };
     const erste = frei(p.a) || !frei(p.b) ? p.a : p.b;
-    return { nr: 1, id: 'erste', text: 'Your first recipe is a gift. Tap ' + fett(erste) + wo(erste) + '.', ziel: function () { return ort(erste); } };
+    return { nr: 1, id: 'erste', text: auf + '. Tap ' + fett(erste) + wo(erste) + '.', ziel: function () { return ort(erste); } };
   }
 
   /* ---------- Tipps ----------
@@ -75,7 +75,7 @@
 
   /* ---------- Zeile ---------- */
   function innen(s) {
-    return s.nr ? '<i class="tp-n" aria-label="Step ' + s.nr + ' of ' + SCHRITTE + '">' + s.nr + '/' + SCHRITTE + '</i><span>' + s.text + '</span><button data-act="tippZu" aria-label="Skip the guide">Skip</button>'
+    return s.nr ? '<i class="tp-n" aria-label="Step ' + s.nr + ' of ' + SCHRITTE + '">' + s.nr + '/' + SCHRITTE + '</i><span>' + s.text + '</span>' + (s.id === 'fertig' ? '' : '<button data-act="tippZu" aria-label="Skip the guide">Skip</button>')
       : '<i class="tp-n">Tip</i><span>' + s.text + '</span><button data-act="tippZu" aria-label="Close tip">✕</button>';
   }
   function jetzt() {

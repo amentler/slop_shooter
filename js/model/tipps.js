@@ -1,12 +1,12 @@
 /* Tipps und geführte erste Fusion, die Regeln dazu: was der Spielstand sich merkt, mit welchem Paar geführt wird und wann die
    Führung für immer endet. Zeichnen und Zeigen stehen in js/ui/tipps.js.
    Kein Tipp verrät ein Rezept: Die Führung nennt ein Ergebnis nur, weil das Spiel dieses eine Rezept beim Start ausdrücklich
-   schenkt (SP.learn, ohne Entdeckerlohn, im ganzen Spiel genau einmal) – danach steht es wie jedes bekannte im Rezeptbuch. */
+   schenkt (SP.learn, ohne Entdeckerlohn, im ganzen Spiel genau einmal) oder der Spieler es an der Werkbank schon entdeckt hat – danach steht es wie jedes bekannte im Rezeptbuch. */
 (function () {
   'use strict';
   const SP = window.SP, act = SP.act, M = SP.MODULES, T = SP.tipps = {};
   /* Abschnitt im Kampagnenstand: an = Schalter in den Optionen · da = schon gezeigte Tipps { Kennung: 1 } ·
-     f = Führung: 0 noch nicht begonnen, 1 läuft, 2 für immer vorbei · r = das geschenkte Rezept */
+     f = Führung: 0 noch nicht begonnen, 1 läuft, 2 für immer vorbei · r = das geschenkte Rezept ('' = war schon bekannt) */
   T.IDS = ['einbau', 'hitze', 'stufe', 'geraete', 'bank'];
   const ALLES = { an: true, f: 0, r: '' };
   const frisch = function (s) { s.tipps = Object.assign({ da: {} }, ALLES); };
@@ -64,7 +64,7 @@
   T.fuehren = function () {
     if (!T.offen()) return null;
     const p = T.paar(), t = stand(); if (!p) return null;
-    if (!t.f) { t.f = 1; t.r = p.id; SP.learn(p.id); SP.persist(); }
+    if (!t.f) { t.f = 1; t.r = SP.learn(p.id) ? p.id : ''; SP.persist(); }
     return p;
   };
   T.ende = function () { const t = stand(); if (t.f < 2) { t.f = 2; SP.persist(); } };

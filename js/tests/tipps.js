@@ -28,6 +28,9 @@
       s.inv['streu:1'] = 1; s.inv['kanone:1'] = 1; UI.show('menu'); UI.show('werkstatt'); const e1 = ['erste', 'reiter', 'knopf'].indexOf(X.jetzt()) < 0 && tp().f === 2;
       ok('TF Führung: danach nie wieder, auch nach dem Neuladen nicht und mit neuen Paaren', e1 && neuladen() && (UI.show('werkstatt'), tp().f === 2 && !/\/3/.test(text())));
 
+      s = neu(); SP.act.research('blase', 'gewehr'); const c0 = s.credits; UI.show('werkstatt');
+      ok('TF Führung: wer das Rezept an der Werkbank schon entdeckt hat, wird auch geführt, aber ohne Geschenk', X.jetzt() === 'erste' && tp().f === 1 && tp().r === '' && !/gift/.test(text()) && s.credits === c0 && Object.keys(s.recipes).join() === lance);
+
       /* ----- Einbau, wenn das Ergebnis im Lager landet ----- */
       stand({ 'blase:1': 1, 'gewehr:1': 1, 'welle:1': 1 }, ['blase:1']); UI.show('werkstatt'); const pl = T.paar(); ziel(); ziel(); ziel(); const l1 = X.jetzt() === 'einbau' && !!q('#tipp-blatt') && q('[data-fuehr]').dataset.act === 'fitInto';
       ok('TF Führung: liegt das Ergebnis im Lager, zeigt der letzte Schritt auf „Install“ und ist mit dem Einbau zu Ende', [pl.a, pl.b].indexOf('blase:1') < 0 && l1 && ziel() === 'fitInto' && SP.save.slots.indexOf(pl.key) >= 0 && X.jetzt() !== 'einbau' && !/\/3/.test(text()));
