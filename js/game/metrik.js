@@ -73,7 +73,7 @@
     const S = G.S, M = messe(); if (!M) return;
     const a = M.a, q = S.ber.durch, d = schild + huelle, w = zeile(a.wer, q + '|' + angriff(src), 4);
     w[0]++; w[1] += schild; w[2] += huelle; w[3] = Math.max(w[3], d); a.tr++; a.sc += schild; a.hu += huelle; M.weg += huelle; M.wegS += schild; S.ber.art = angriff(src);
-    if (d > a.mx[0]) a.mx = [d, q]; if (d >= 0.98 * SP.trefferGrenze(S.stufe) * (S.st.hull + S.maxShield)) a.gr++;
+    if (d > a.mx[0]) a.mx = [d, q]; if (d >= 0.98 * SP.trefferGrenze(S.stufe, src) * (S.st.hull + S.maxShield)) a.gr++;
     if (src && src.mN) { a.nah--; src.mN = 2; }
     if (S.p.hull - huelle <= 0) { a.ti[0] = a.ti[4] = 0; a.ti[1] = a.ti[5] = S.t; }
   };

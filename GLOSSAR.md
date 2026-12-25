@@ -123,4 +123,4 @@ Weitere Vorsilben: Super- = Super, Fern- = Remote, Knick- = Bending, Echo- = Ech
 
 **Missionen:** Debris Field (Trümmerfeld), Ion Nebula (Ionennebel), Citadel (Zitadelle), Mine Belt (Minengürtel), Swarm Carrier (Schwarmträger), The Maw (Der Schlund), Mirror Sea (Spiegelmeer), Twilight (Zwielicht), The Hunt (Treibjagd), Heartworks (Herzwerk).
 
-**Einsätze und Proben:** Five Shots (Fünf Schuss), The Swarm (Der Schwarm), Arm's Length (Auf Armlänge), Stealth Flight (Schleichflug), Mirror Image (Spiegelbild), Meltdown (Kernschmelze), Sleeping Giants (Schlafende Riesen), Echo, Wall (Mauer).
+**Einsätze und Proben:** Five Shots (Fünf Schuss), The Swarm (Der Schwarm), Arm's Length (Auf Armlänge), Stealth Flight (Schleichflug), Mirror Image (Spiegelbild), Meltdown (Kernschmelze), Sleeping Giants (Schlafende Riesen), Echo, Wall (Mauer), Bullet Wall (Geschosswand), Asteroid Wall (Felswand).

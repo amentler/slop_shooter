@@ -229,7 +229,7 @@
     const S = G.S;
     const p = S.p; sys.durchgang(src);   // Strahl und Welle zeigen ihren Einschlag auch ohne Schaden (einschlag.js)
     if (S.test || p.dead || p.inv > 0 || p.skill === 'schild' || p.skill === 'phase' || S.over) return;
-    const mild = S.endlos && S.endlos.sturm ? S.endlos.sturm.z.haerte : null, grenze = SP.trefferGrenze(S.stufe) * (S.st.hull + S.maxShield) * (mild ? mild[1] : 1); d = Math.min(mild ? d * mild[0] : d, grenze);   // nie tödlich aus voller Gesundheit
+    const mild = S.endlos && S.endlos.sturm ? S.endlos.sturm.z.haerte : null, grenze = SP.trefferGrenze(S.stufe, src) * (S.st.hull + S.maxShield) * (mild ? mild[1] : 1); d = Math.min(mild ? d * mild[0] : d, grenze);   // nie tödlich aus voller Gesundheit
     p.sDelay = S.st.sDelay; p.inv = p.hitT = 0.35; p.flash = 0.25; S.shake = Math.max(S.shake, 7); FX.stop(0.03);
     SP.audio.play(p.shield >= d ? 'shieldHit' : 'hullHit', { s: d / (S.st.hull + S.maxShield) });
     let a = 0;
