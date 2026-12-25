@@ -29,8 +29,8 @@
   /* Absenkung der Musik: Klang -> [Pegel, Haltezeit in s] */
   const DUCK = { boomBig: [0.6, 0.12], bossBoom: [0.3, 0.9], playerBoom: [0.3, 0.6], hullHit: [0.4, 0.18], slam: [0.4, 0.2], overheat: [0.45, 0.35], energyEmpty: [0.55, 0.25], bossWarn: [0.4, 1.2], shieldHit: [0.45, 0.15], pickWeapon: [0.7, 0.15], pickWing: [0.7, 0.2], skill: [0.6, 0.25] };
   const EIGEN = { shieldHit: 1, hullHit: 1, waffeAus: 1 };
-  /* Absenkung der übrigen Effekte bei einem Treffer: Pegel [leicht, schwer], Haltezeit in s [leicht, schwer]; dicht = ab so vielen ms Abstand klingt der nächste Treffer wieder voll */
-  const SCHLAG = { pegel: [0.5, 0.25], halt: [0.08, 0.24], dicht: 900 };
+  /* laut = Verstärkung der Treffer gegenüber den übrigen Effekten. Absenkung der übrigen Effekte bei einem Treffer: Pegel [leicht, schwer], Haltezeit in s [leicht, schwer]; dicht = ab so vielen ms Abstand klingt der nächste Treffer wieder voll */
+  const SCHLAG = { laut: 1.4, pegel: [0.5, 0.25], halt: [0.08, 0.24], dicht: 900 };
   const MU = SP.music && SP.music.ok ? SP.music : null, LAGE = SP.lage ? SP.lage.make() : null;
   const rnd = MU ? SP.instr.rnd(20) : function () { return 0.5; };   // eigener Zufall: Math.random ist mit ?seed= der Zufall der Simulation
   const NO = {}, noop = function () {};
@@ -79,7 +79,7 @@
   function syncVol() {
     if (!E) return;
     const s = SP.save || NO, f = lvl(s.volFx, 2), m = lvl(s.volMu, 2);
-    if (f !== E.vf) { E.vf = f; E.fx.gain.value = E.eig.gain.value = FX_VOL[f]; }
+    if (f !== E.vf) { E.vf = f; E.fx.gain.value = FX_VOL[f]; E.eig.gain.value = FX_VOL[f] * SCHLAG.laut; }
     if (m !== E.vm) { E.vm = m; E.mu.gain.value = MU_VOL[m]; }
   }
 
@@ -156,13 +156,13 @@
        elektrischem Knistern, Hülle = Metall und Explosion; schwere Treffer hallen nach. Kein heller Ton: Der klang nach Piepen. */
     shieldHit:  [2, 110, function (t, o) {
       const k = schwer(o); schlag(t, k, 0.85);
-      noise(t, 'bandpass', 1100, 420, 0.11 + 0.12 * k, 0.5 + 0.3 * k, 0.002, 0.8); tone(t, 'triangle', 480, 130, 0.09 + 0.06 * k, 0.26 + 0.12 * k, 0.002);
+      noise(t, 'bandpass', 1300, 520, 0.13 + 0.12 * k, 0.95 + 0.25 * k, 0.002, 0.7); tone(t, 'triangle', 620, 190, 0.11 + 0.06 * k, 0.34 + 0.1 * k, 0.002);
       for (let i = 0, n = 3 + Math.round(4 * k); i < n; i++) noise(t + 0.015 + i * 0.028 + rnd() * 0.014, 'bandpass', 2300 + rnd() * 2200, 1500, 0.022, (0.32 + 0.14 * k) * (1 - 0.6 * i / n), 0.001, 2.5);   // Knistern
       hall(t, k, 900);
     }],
     hullHit:    [2, 110, function (t, o) {
       const k = schwer(o); schlag(t, k, 1);
-      noise(t, 'lowpass', 2600, 260, 0.2 + 0.25 * k, 0.55 + 0.3 * k, 0.002); noise(t, 'bandpass', 760, 340, 0.13 + 0.12 * k, 0.45 + 0.25 * k, 0.002, 0.9);
+      noise(t, 'lowpass', 2600, 260, 0.2 + 0.25 * k, 0.55 + 0.3 * k, 0.002); noise(t, 'bandpass', 820, 420, 0.15 + 0.12 * k, 0.7 + 0.2 * k, 0.002, 0.8);
       tone(t, 'square', 311, 270, 0.1 + 0.14 * k, 0.09 + 0.04 * k, 0.001); tone(t, 'triangle', 497, 455, 0.13 + 0.2 * k, 0.14 + 0.06 * k, 0.001); tone(t, 'triangle', 823, 770, 0.08 + 0.12 * k, 0.07 + 0.03 * k, 0.001);   // Blech, ungerade Verhältnisse
       hall(t, k, 1300);
     }],
@@ -430,12 +430,12 @@
   };
   /* Effekte allein, gleichmäßig wiederholt: Vergleich der Lautheit mit der Musik (tools/musik) */
   A.renderFx = function (ctx, names, rate, secs, vol) {
-    const X = build(ctx); X.fx.gain.value = X.eig.gain.value = FX_VOL[vol];
+    const X = build(ctx); X.fx.gain.value = FX_VOL[vol]; X.eig.gain.value = FX_VOL[vol] * SCHLAG.laut;
     for (let i = 0; i < secs * rate; i++) emit(X, names[i % names.length], 0.05 + i / rate, NO);
   };
   /* Dauerfeuer (rate Schüsse je s) mit Treffern liste = [[Zeit, Klang, Schwere], …] samt Absenkung: Hört man den Treffer? (tools/musik, ?treffer=1) */
   A.renderTreffer = function (ctx, liste, rate, secs, vol) {
-    const X = build(ctx), F = ['shotBullet', 'shotRifle', 'shotLaser', 'shotCannon', 'shotSpread', 'hit', 'boom']; X.fx.gain.value = X.eig.gain.value = FX_VOL[vol];
+    const X = build(ctx), F = ['shotBullet', 'shotRifle', 'shotLaser', 'shotCannon', 'shotSpread', 'hit', 'boom']; X.fx.gain.value = FX_VOL[vol]; X.eig.gain.value = FX_VOL[vol] * SCHLAG.laut;
     for (let i = 0; i < secs * rate; i++) emit(X, F[i % F.length], 0.05 + i / rate, NO);
     liste.forEach(function (q) { senken(X, q[0], schwer({ s: q[2] })); emit(X, q[1], q[0] + 0.004, { s: q[2] }); });
   };
@@ -458,7 +458,7 @@
       if (!OC || dead) { r.render = 'nicht verfügbar'; out(); return; }
       /* Gleiche Klänge in einen Offline-Kontext rechnen: belegt, dass jeder Klang hörbar ist und die Summe nicht übersteuert. */
       const sr = 22050, secs = 50, X = build(new OC(1, sr * secs, sr)), v0 = stat.maxVoices, live0 = E;
-      X.vf = 2; X.vm = 2; X.fx.gain.value = X.eig.gain.value = 1; X.mu.gain.value = MU_VOL[3];
+      X.vf = 2; X.vm = 2; X.fx.gain.value = 1; X.eig.gain.value = SCHLAG.laut; X.mu.gain.value = MU_VOL[3];
       E = X; forceReady = true; stat.maxVoices = 0;
       const p0 = stat.played, c0 = stat.calls;                   // Ansturm über die öffentlichen Funktionen: alles im selben Augenblick
       for (let i = 0; i < 40; i++) exercise();
