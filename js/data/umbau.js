@@ -93,7 +93,7 @@
     /* 6: Mauern. Geröll, dann eine einzelne Mauer, der Wall mit Geschütz und an seinem Ende Nyx, der Rivale (js/data/rivale.js), zuletzt Mauern zwischen Minen. Arachne spinnt sie zwischen sich und das Schiff. */
     guertel: bau('guertel', {
       desc: 'A mined asteroid belt, sealed off by walls. Break the cracked plates. And keep moving: someone very fast is hunting here.',
-      stufe: 6, hpMul: 4.2, dmgMul: 5.6, bossDmg: 0.6, bossEndlos: 0.42, bossHp: 3, bossGeld: 33000, creditMul: 42, reward: 135000, first: 22000, druck: { every: 5, boss: 5, art: ['jagd', 'flanke', 'zange', 'peilung'] },
+      stufe: 6, hpMul: 4.2, dmgMul: 5.6, bossDmg: 0.68, bossEndlos: 0.42, bossHp: 3, bossGeld: 33000, creditMul: 42, reward: 135000, first: 22000, druck: { every: 5, boss: 5, art: ['jagd', 'flanke', 'zange', 'peilung'] },
       stages: [
         { name: alt('guertel').stages[0].name, dmg: 1.4, guard: wache('guertel', 0, { arm: 'schrot:5', hp: 3000, zeit: 15, cr: 6100 }),
           einfluege: [[7, 'quer', 'jaeger', 4, 'r'], [18, 'heck', 'drone', 3, 'treppe'], [32, 'schraeg', 'jaeger', 4, 'l'], [41, 'heck', 'jaeger', 2, 'schiff']],

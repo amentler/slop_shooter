@@ -21,7 +21,7 @@
     /* Schild des Bilds: Anteil am Leben, nach dem Anteil des Schilds am eigenen Schiff */
     schild: { mal: 0.3, max: 0.14 },
     achse: { ab: 2, weit: 62, tempo: 0.34 },   // die Spiegelachse wandert ab Phase 2
-    tempo: 300, rand: 44, oben: 128, tief: 78,
+    tempo: 300, rand: 44, oben: 148, tief: 70,
     auftritt: { dauer: 3.6, um: 1.8, tief: 130 },   // Sekunden Nachahmen vor dem Duell; ab um legt sich der kalte Rand um seine Farben
     /* Eiszapfen: Wer das Bild hineinlenkt, zerschlägt den Schild; es steht starr und nimmt mal wund Schaden. nah = Sekunden, in denen er am Bild vorbeikommt;
        so lange bleibt die Spiegelstelle mindestens platz vom Rand des Felds weg */
