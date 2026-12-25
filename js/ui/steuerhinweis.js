@@ -15,8 +15,7 @@
   function noetig(S) { return !bekannt() && !S.test && !S.endlos && !sys.auto() && !SP.saveReadonly && !Object.keys(SP.save.completed).length; }
   function text() { return window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches ? 'Drag anywhere or use WASD / arrow keys' : 'Drag anywhere to steer'; }
 
-  const hud = sys.hud;
-  sys.hud = function (neu) {
+  const hud = G.huelle('hud', function (neu) {
     hud(neu); const S = G.S; if (!S) return;
     if (neu) {
       aus();
@@ -26,7 +25,7 @@
     if (!lauf) return;
     if (lauf.S !== S || S.over) { aus(); return; }
     if (Math.abs(S.p.x - lauf.x) + Math.abs(S.p.y - lauf.y) > WEG) { merken(); aus(); }
-  };
+  });
   /* für den Selbsttest: steht er gerade, und alles wieder vergessen */
   UI.steuerhinweis = { an: function () { return !!lauf; }, vergiss: function () { kennt = false; try { lager.schreiben(null); } catch (e) { /* nichts zu tun */ } } };
 })();

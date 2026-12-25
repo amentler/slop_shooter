@@ -4,13 +4,12 @@
   'use strict';
   const SP = window.SP, G = SP.game, sys = G.sys, UI = SP.ui, X = SP.resistenz, el = document.createElement('span'); let alt = '';
   el.id = 'hud-bossres'; el.hidden = true; document.getElementById('hud-boss').appendChild(el);
-  const hud = sys.hud;
-  sys.hud = function (neu) {
+  const hud = G.huelle('hud', function (neu) {
     hud(neu); const S = G.S, r = S && S.boss && !S.boss.def.treffer ? sys.resStand() : null, id = r ? r.stoff : '';
     if (id === alt) return;
     alt = id; el.hidden = !id;
     if (id) { el.textContent = X.zeichen(id); el.style.setProperty('--f', X.von[id].farbe); }
-  };
+  });
   /* Missionsvorschau: eine Zeile unter den Daten der gewählten Mission, mit dem Rat, was dagegen hilft. Was in <i> steht, fällt weg, wo der Platz knapp ist (css/kampagne.css) */
   const nach = UI.views.kampagne.after;
   UI.views.kampagne.after = function (root) {

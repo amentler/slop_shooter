@@ -1,4 +1,4 @@
-﻿# Standardprüfung (ARCHITEKTUR.md 5.2): Selbsttest mit Fingerabdruck, Zeitraffer aller Missionen und des Testgeländes
+﻿# Standardprüfung (ARCHITEKTUR.md 5.2): Regelprüfung (regeln.ps1), Selbsttest mit Fingerabdruck, Zeitraffer aller Missionen und des Testgeländes
 # mit festem Zufall, Starts mit echter Bildschleife (echtstart.ps1), Tonprüfung, Ansichten. Je Prüfung eine Zeile OK / ABWEICHUNG / FEHLER mit Seitentitel, am Ende eine
 # Gesamtzeile. Rückgabewert 0 = kein Fehler (Abweichungen von tools\soll.txt zählen nicht als Fehler, gehören aber
 # begründet in den Bericht), 1 = mindestens ein Fehler.
@@ -30,6 +30,7 @@ $root = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot "..")).TrimEnd('\')
 $shot = Join-Path $PSScriptRoot "shot.ps1"
 . (Join-Path $PSScriptRoot "aufnahme.ps1")
 $echt = Join-Path $PSScriptRoot "echtstart.ps1"
+$regelSkript = Join-Path $PSScriptRoot "regeln.ps1"
 $sollDatei = Join-Path $PSScriptRoot "soll.txt"
 if (-not $out) { $out = Join-Path $PSScriptRoot "out" }
 $outBasis = $out
@@ -44,6 +45,7 @@ $spielname = [regex]::Match([IO.File]::ReadAllText((Join-Path $root "js\data\met
 $aegis = "ship=aegis&mods=supernova,photonenfaecher,napalm,kugelhagel,breit"
 $strom = "eq=cooler:2,gen:2,shield:1,armor:1&eqlvl=2&wcool=1"   # ab Stufe 5: ohne Generatoren liefe die Aegis dauernd leer
 $liste = @(
+  @("regeln",             "", "", "regeln", ""),   # Vorgaben als Textsuche (tools\regeln.ps1), ohne Browser, zuerst: Sekunden statt Minuten bis zum ersten Befund
   @("selbsttest",         "?selftest=ohne:ansage,welten,blatt", "900,900", "selftest", ""),   # die drei langsamen Blöcke einzeln, damit kein Teil lange rechnet; zusammen dieselben Prüfungen wie ?selftest=1
   @("selbsttest-ansage",  "?selftest=nur:ansage", "900,900", "selftest", ""),
   @("selbsttest-welten",  "?selftest=nur:welten", "900,900", "selftest", ""),
@@ -198,7 +200,7 @@ try {
   foreach ($c in $liste) {
     $name = $c[0]; $art = $c[3]
     $b = $(if ($c[4]) { $c[4] } else { $base })
-    $r = $(if ($art -eq "echt") { & $echt -base $b -out $out -objekt } else { & $shot -name $name -query $c[1] -size $c[2] -base $b -out $out -profilBehalten -objekt -ohneBild })
+    $r = $(if ($art -eq "regeln") { & $regelSkript -objekt } elseif ($art -eq "echt") { & $echt -base $b -out $out -objekt } else { & $shot -name $name -query $c[1] -size $c[2] -base $b -out $out -profilBehalten -objekt -ohneBild })
     if ($r.info) { "Hinweis: echtstart, $($r.info)" }
     $warum = @(); $anders = @()
     if ($r.timeout) { $warum += "Zeitüberschreitung" }
@@ -212,6 +214,7 @@ try {
                    $wert = $fp.Groups[1].Value }
       "win"      { if (-not $r.title.StartsWith("SIM ") -or $r.title.IndexOf('"over":"win"') -lt 0) { $warum += "kein Sieg" } }
       "laeuft"   { if (-not $r.title.StartsWith("SIM ") -or $r.title.IndexOf('"ended":false') -lt 0) { $warum += "Lauf nicht wie erwartet" } }
+      "regeln"   { if (-not $r.title.StartsWith("REGELN OK")) { $warum += "neue Verstöße gegen die Vorgaben; Einzelheiten: tools\regeln.ps1" } }
       "echt"     { if (-not $r.title.StartsWith("ECHTSTART OK")) { $warum += "echter Start fehlerhaft" } }
       "audio"    { if (-not $r.title.StartsWith("AUDIOTEST OK") -or $r.title.IndexOf('"fehler":0') -lt 0) { $warum += "Tonprüfung nicht OK" } }
       "ansicht"  { if ($r.title -ne $spielname) { $warum += "Titel ist nicht der Spielname" } }
@@ -235,7 +238,7 @@ try {
 
   # --- Bilder, zuletzt und am Stück ---
   foreach ($c in $liste) {
-    if (-not ($bilder -or $merken) -and $c[3] -ne "ansicht") { continue }
+    if ($c[3] -eq "regeln" -or (-not ($bilder -or $merken) -and $c[3] -ne "ansicht")) { continue }
     $png = Join-Path $out ($c[0] + ".png"); if (Test-Path -LiteralPath $png) { Remove-Item -LiteralPath $png -Force -Confirm:$false }
     for ($versuch = 1; $versuch -le 3; $versuch++) {   # Fehlschläge sind die Ausnahme (Messung in aufnahme.ps1) und stehen mit Grund im Protokoll
       if (-not $browser) { $browser = Start-Aufnahme (Join-Path $out "profil"); $browser.verworfen | ForEach-Object { "Hinweis: Bilder, $_" } }

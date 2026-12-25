@@ -96,8 +96,7 @@
   };
 
   /* ---------- Simulations-Pilot ---------- */
-  const kosten = sys.umfeldCost;
-  sys.umfeldCost = function (x, y, wach) {
+  const kosten = G.huelle('umfeldCost', function (x, y, wach) {
     let c = kosten(x, y, wach);
     for (const b of G.S.ter) {
       if (b.kind === 'spur') { if (b.t > (wach ? 0.35 : 0.8) && Math.abs(x - b.x) < R.halb + 8) c += 130; }
@@ -105,7 +104,7 @@
       else if (b.kind === 'tor') { const d = y - b.y; if (d > -30 && d < (wach ? 230 : 130)) c += Math.max(0, Math.abs(x - (b.rest < 1.2 && d > 90 ? b.spalten[(b.i + 1) % b.spalten.length] * W : b.x)) - b.w / 2 + 16) * 0.8; }
     }
     return c;
-  };
+  });
   sys.umfeldZiel = function (b, p, probe) { if (b.kind === 'tor') { probe(b.x, p.y); probe(b.spalten[(b.i + 1) % b.spalten.length] * W, p.y); } else if (b.kind === 'biss') probe(p.x, b.y - 22); };
 
   /* ====================== Gegner: Hetzer ====================== */

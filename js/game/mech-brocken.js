@@ -53,12 +53,11 @@
       b.l = b.l.filter(function (q) { return !q.weg; }); if (!b.n && !b.l.length) b.dead = true;
     }
   };
-  const kosten = sys.umfeldCost;
-  sys.umfeldCost = function (x, y, wach) {
+  const kosten = G.huelle('umfeldCost', function (x, y, wach) {
     let c = kosten(x, y, wach);
     for (const b of G.S.ter) if (b.kind === 'brocken') for (const q of b.l) if (q.t > (wach ? 0.3 : 0.7) && !q.schiff) for (let u = 0; u <= 0.7; u += 0.07) {
       if (q.t > q.vor && u < (q.t - q.vor) / M.flug - 0.1) continue; const o = sys.brockenOrt(q, u), dx = x - o[0], dy = y - o[1], d = Math.sqrt(dx * dx + dy * dy); if (d < 44) c += 30 + (44 - d);
     }
     return c;
-  };
+  });
 })();
