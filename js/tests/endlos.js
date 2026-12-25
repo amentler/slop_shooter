@@ -1,5 +1,5 @@
 /* Selbsttest des Laufstands im Endlosmodus (?selftest=1; ENDLOS.md 8.2, Zeile END-1): Trennung von Kampagne und Lauf, Buchung
-   genau einmal, Neuladen an jeder Stelle, alte und beschädigte Stände, Sold, Meilensteine, Kapsel, Andenken. t = { ok, near, tap }. */
+   genau einmal, Neuladen an jeder Stelle, alte und beschädigte Stände, Sold, Meilensteine, Niederlage ohne Ende, Bestwerte, Andenken. t = { ok, near, tap }. */
 (function () {
   'use strict';
   const SP = window.SP;
@@ -31,7 +31,7 @@
       const r = act.endlosStart('neu'), s = SP.save, l = L('neu');
       ok('EL von null: eigener Stand mit Vanguard ohne Attribute, einer Energieblase und 5 000 Credits; die Kampagne bleibt SP.root', r.ok && r.nr === 1 && SP.root === w && s !== w && s === l.stand && SP.endlosAktiv() === 'neu' &&
         s.credits === 5000 && s.ship === 'vanguard' && Object.keys(s.ships).join() === 'vanguard' && SP.ATTRS.every(function (a) { return s.ships.vanguard.attrs[a.id] === 0; }) &&
-        JSON.stringify(s.inv) === JSON.stringify({ [SP.key(SP.START_WEAPON, 1)]: 1 }) && !s.endlos && l.kapsel === 1 && l.c === 3 && l.seed >= 0 && w.credits === 77777 && w.inv['laser:2'] === 1);
+        JSON.stringify(s.inv) === JSON.stringify({ [SP.key(SP.START_WEAPON, 1)]: 1 }) && !s.endlos && !('kapsel' in l) && l.c === 3 && l.seed >= 0 && w.credits === 77777 && w.inv['laser:2'] === 1);
       ok('EL von null: abgeschlossene Missionen zählen als geschaffte Etappen ÷ 2', SP.completedCount() === 0 && etappe().ok && SP.completedCount() === 0 && etappe().ok && SP.completedCount() === 1 && act.endlosVerlassen().ok && SP.completedCount() === 3 && SP.save === w); }
 
     /* Ein ganzer Lauf von null lässt die Kampagne unberührt */
@@ -41,12 +41,12 @@
       act.collectWeapon('laser', 2); act.collectUp('rate'); act.collectAttr('vanguard', 'hull'); act.collectWing();
       SP.save.credits = 900000; const kauf = act.buyWeapon(basis), schiff = act.buyShip('phantom'), kasse = SP.save.credits;
       for (let i = 1; i <= 6; i++) {
-        if (i === 3) alle = alle && act.endlosNiederlage(Object.assign({ cr: 40 }, fort('neu'))).kapsel === true;
+        if (i === 3) alle = alle && act.endlosNiederlage(Object.assign({ cr: 40 }, fort('neu'))).hier === 1;
         const r = etappe({ cr: 1000, praemie: 500, gef: 1 + i * 0.35, kills: 30, pkt: 3000, t: 70, funde: 2, boss: i === 5 });
         alle = alle && r.ok && r.et === i && r.sold === sold3 && r.meil.length === (i === 5 ? 1 : 0);
         plus += r.sold + r.meil.reduce(function (a, m) { return a + m.cr; }, 0);
       }
-      const lauf = L('neu'), k1 = SP.save.credits === kasse + 40 + 6 * 1500 && lauf.sum.et === 6 && lauf.sum.sold === 6 * sold3 && lauf.sum.bosse === 1 && lauf.sum.kills === 180 && lauf.kapsel === 1;
+      const lauf = L('neu'), k1 = SP.save.credits === kasse + 40 + 6 * 1500 && lauf.sum.et === 6 && lauf.sum.sold === 6 * sold3 && lauf.sum.bosse === 1 && lauf.sum.kills === 180 && lauf.sum.tode === 1;
       const ende = act.endlosEnde(), k2 = ende.ok && ende.andenken && ende.et === 6 && SP.save === w && L('neu').zu && act.endlosAndenken(null).ok && L('neu') === null;
       const nach = ohne(); vor.credits += plus;
       ok('EL ganzer Lauf von null: die Kampagne ohne endlos und recipes ist Zeichen für Zeichen gleich, abgesehen von Sold und Meilenstein', alle && kauf.ok && schiff.ok && k1 && k2 && plus === 6 * sold3 + SP.endlosMeilPraemie(3) && JSON.stringify(nach) === JSON.stringify(vor)); }
@@ -137,15 +137,55 @@
       ok('EL Meilensteine je Art einmalig; sind alle Rezepte bekannt, 75 % von W(C); übersprungene zählen mit der Etappe darüber', noch === 0 && eigen.length === 1 && eigen[0].m === 5 && tief.meil.map(function (x) { return x.m; }).join() === '10,15' &&
         tief.meil.every(function (x) { return x.rezept === null && x.cr === SP.endlosMeilPraemie(3, true); }) && w.credits === c1 + 2 * SP.endlosMeilPraemie(3, true) && w.endlos.meil.schiff === 15 && w.endlos.meil.neu === 25); }
 
-    /* Rettungskapsel und Münzen einer erneut geflogenen Etappe */
+    /* Niederlage: Der Lauf geht immer weiter, die Münzen der erneut geflogenen Etappe zählen wieder voll */
     { frei(3); act.endlosStart('neu'); act.endlosBank(Object.assign({ cr: 300 }, fort('neu')));
       const t1 = act.endlosNiederlage(Object.assign({ cr: 500, kills: 7 }, fort('neu'))), l = L('neu');
-      const k1 = t1.ok && t1.kapsel === true && t1.total === 200 && l.nr === 1 && l.kapsel === 0 && l.paid === 0 && SP.save.credits === 5500 && SP.endlosAktiv() === 'neu';
-      const b2 = act.endlosBank(Object.assign({ cr: 100 }, fort('neu'))), e1 = etappe({ cr: 400 }), k2 = b2.total === 100 && e1.kasse === 300 && e1.kapsel === 0 && SP.save.credits === 5900;
-      const e2 = etappe({ boss: true }), k3 = e2.kapsel === 1 && L('neu').kapsel === 1 && L('neu').sum.bosse === 1;
-      const t2 = act.endlosNiederlage(fort('neu')), t3 = act.endlosNiederlage(fort('neu'));
-      ok('EL Rettungskapsel: eine Niederlage ist frei und die Etappe zählt wieder voll, ein Boss füllt sie auf, ohne Kapsel endet der Lauf (' + [k1, k2, k3].join() + ')', k1 && k2 && k3 && t2.kapsel === true && t3.ok && t3.kapsel === false && t3.ende.et === 2 && !t3.ende.andenken &&
-        L('neu') === null && SP.save === SP.root && SP.endlosAktiv() === null && SP.save.credits === SP.START_CREDITS + 2 * sold3); }
+      const k1 = t1.ok && t1.hier === 1 && t1.total === 200 && l.nr === 1 && l.sum.tode === 1 && l.paid === 0 && SP.save.credits === 5500 && SP.endlosAktiv() === 'neu';
+      const b2 = act.endlosBank(Object.assign({ cr: 100 }, fort('neu'))), e1 = etappe({ cr: 400 }), k2 = b2.total === 100 && e1.kasse === 300 && l.hier === 0 && SP.save.credits === 5900;
+      const cN = SP.save.credits, cW = SP.root.credits, best = SP.endlosBest('neu').et; let k3 = true;
+      for (let i = 1; i <= 25; i++) { const t2 = act.endlosNiederlage(Object.assign({ cr: 40, zulage: 60, t: 10 }, fort('neu'))); k3 = k3 && t2.ok && t2.nr === 2 && t2.hier === i && t2.zulage === 60; }
+      k3 = k3 && L('neu').nr === 2 && !L('neu').zu && SP.endlosAktiv() === 'neu' && SP.save.credits === cN + 25 * 100 && SP.root.credits === cW && SP.endlosBest('neu').et === best && L('neu').sum.tode === 26 && reload() && act.endlosBetreten('neu').ok && L('neu').hier === 25;
+      const e2 = etappe(), k4 = e2.ok && e2.et === 2 && L('neu').nr === 3 && SP.endlosBest('neu').trotz === 25;
+      ok('EL Niederlage: Dieselbe Etappe steht wieder an, so oft es sein muss; das Eingesammelte bleibt, Sold, Meilensteine und Bestwert gibt es nur für die geschaffte Etappe (' + [k1, k2, k3, k4].join() + ')', k1 && k2 && k3 && k4 && act.endlosEnde().ok && L('neu') === null); }
+
+    /* Mit eigenem Schiff: die Zulage liegt in der Veredelungskasse und wird nie zu Credits */
+    { const w = frei(3); w.credits = 1000; act.endlosStart('schiff');
+      act.endlosNiederlage(Object.assign({ cr: 200, zulage: 30000 }, fort('schiff'))); const f1 = SP.fonds() === 30000 && w.credits === 1200; etappe({ cr: 100, praemie: 100, zulage: 5000 });
+      const f2 = SP.fonds() === 35000 && w.credits === 1400 && L('schiff').sum.zul === 35000; SP.invAdd('laser', 2, 1);
+      const r1 = act.veredelWaffe('laser:2'), r2 = act.veredelWaffe(r1.key), f3 = r2.ok && SP.fonds() === 20000 && SP.fondsDrin() === 15000 && w.credits === 1400;
+      reload(); const text = SP.exportSave(), f4 = reload() && SP.exportSave() === text && SP.fonds() === 20000 && SP.fondsDrin() === 15000 && act.endlosBetreten('schiff').ok;
+      const c0 = SP.save.credits, wert = SP.sellWert('laser:2'), v = act.sellAll({ ['w|' + r2.key]: 1 }), f5 = v.ok && v.gain === wert && v.fonds === 15000 && SP.save.credits === c0 + wert && SP.fonds() === 35000 && SP.fondsDrin() === 0;
+      const f6 = SP.act.undo().ok && SP.save.credits === c0 && SP.fonds() === 20000 && SP.fondsDrin() === 15000;
+      act.endlosEnde(); const f7 = SP.fonds() === 20000; act.endlosStart('neu'); const f8 = SP.fonds() === 0 && !('fonds' in SP.save); act.endlosEnde(); act.endlosStart('schiff');
+      SP.save.credits = 0; const f9 = SP.fonds() === 20000 && act.buyWeapon(basis).why === 'credits';
+      ok('EL Veredelungskasse: Zulage nach Sieg und Niederlage, bezahlt nur Veredelungen, Erstattung geht zurück, auch beim Zurücknehmen; Credits werden nie daraus, und sie überdauert den Lauf (' + [f1, f2, f3, f4, f5, f6, f7, f8, f9].join() + ')', f1 && f2 && f3 && f4 && f5 && f6 && f7 && f8 && f9); }
+
+    /* Alte Läufe mit Rettungskapsel */
+    { const altText = function (art, aendern) { const o = JSON.parse(SP.exportSave()), l = o.endlos.lauf[art]; ['tf', 'hier'].forEach(function (k) { delete l[k]; }); ['tode', 'zul'].forEach(function (k) { delete l.sum[k]; }); ['ziel', 'rein', 'trotz'].forEach(function (k) { delete o.endlos.best[art][k]; }); aendern(l); return JSON.stringify(o); };
+      frei(3); act.endlosStart('schiff'); for (let i = 0; i < 6; i++) etappe({ t: 70 }); act.endlosVerlassen(); const c0 = SP.save.credits;
+      const mit = altText('schiff', function (l) { l.kapsel = 1; }), leer = altText('schiff', function (l) { l.kapsel = 0; });
+      const p1 = SP.importSave(mit), wert = SP.save.credits - c0, l1 = L('schiff'), a1 = p1 && wert > 0 && wert < SP.endlosW(4) * 0.1 && l1.nr === 7 && l1.pod === wert && l1.teil === true && !('kapsel' in l1);
+      const c1 = SP.save.credits, a2 = reload() && reload() && SP.save.credits === c1 && L('schiff').pod === wert && act.endlosBetreten('schiff').ok && act.endlosAbflug(fort('schiff')).ok && !('pod' in L('schiff')) && L('schiff').teil === true;
+      for (let i = 0; i < 4; i++) etappe({ t: 70 }); const b = SP.endlosBest('schiff'), a3 = b.et === 10 && SP.endlosZiel('schiff', 10) === null && b.rein === 0;
+      const a4 = SP.importSave(leer) && SP.save.credits === c0 && !('pod' in L('schiff')) && L('schiff').teil === true;
+      frei(3); act.endlosStart('neu'); act.endlosVerlassen(); const w0 = SP.save.credits; SP.importSave(altText('neu', function (l) { l.kapsel = 1; }));
+      const a5 = SP.save.credits === w0 && L('neu').stand.credits === 5000 + L('neu').pod && L('neu').pod > 0 && !L('neu').teil;
+      ok('EL alter Lauf mit Rettungskapsel: lädt weiter und bekommt sie genau einmal in Credits, in die Kasse des Laufs; ohne Kapsel nichts; Bestzeiten nur, wo sicher keine Niederlage fehlt (' + [a1, a2, a3, a4, a5].join() + ')', a1 && a2 && a3 && a4 && a5); }
+
+    /* Bestzeiten und Wiederholungen bis Etappe 10, 20, 30 … */
+    { frei(3); act.endlosStart('schiff'); let r;
+      for (let i = 1; i <= 10; i++) r = etappe({ t: 60 });
+      const z1 = r.ziel && r.ziel.et === 10 && r.ziel.t === 600 && r.ziel.w === 0 && r.ziel.vor === null && SP.endlosBest('schiff').rein === 10;
+      act.endlosStart('schiff', { ersetzen: true }); act.endlosAbflug(fort('schiff')); act.endlosBank(Object.assign({ cr: 0, t: 25 }, fort('schiff')));   // abgebrochener Versuch: 25 s
+      const z2 = L('schiff').tf === 25 && reload() && act.endlosBetreten('schiff').ok && act.endlosAbflug(fort('schiff')).ok && L('schiff').sum.t === 25 && L('schiff').tf === 0;
+      act.endlosBank(Object.assign({ cr: 0, t: 30 }, fort('schiff'))); act.endlosNiederlage(Object.assign({ t: 35 }, fort('schiff')));   // 30 s davon waren gesichert, gezählt wird der Versuch einmal
+      for (let i = 1; i <= 10; i++) r = etappe({ t: 40 });
+      const z = SP.endlosZiel('schiff', 10), z3 = r.ziel.t === 460 && r.ziel.w === 1 && r.ziel.vor.t === 600 && r.ziel.vor.w === 0 && z.t === 460 && z.w === 0 && SP.endlosBest('schiff').rein === 10 && SP.endlosZiel('neu', 10) === null;
+      for (let i = 11; i <= 20; i++) { r = etappe({ t: 50 }); if (i === 11 && r.ziel) r = { ziel: null }; }
+      const z4 = r.ziel && r.ziel.et === 20 && r.ziel.t === 960 && r.ziel.vor === null && reload() && SP.endlosZiel('schiff', 20).t === 960 && SP.endlosZiel('schiff', 10).t === 460;
+      const o = JSON.parse(SP.exportSave()); o.endlos.best.schiff.ziel = { 10: { t: 'x' }, 15: { t: 5, w: 1 }, 20: { t: 7, w: -3 }, 900: { t: 1, w: 0 }, a: 1 }; o.endlos.best.schiff.rein = 99;
+      const z5 = SP.importSave(JSON.stringify(o)) && Object.keys(SP.endlosBest('schiff').ziel).join() === '20' && SP.endlosZiel('schiff', 20).w === 0 && SP.endlosBest('schiff').rein === 20;
+      ok('EL Bestwerte bis Etappe 10, 20 …: reine Flugzeit samt gescheiterter und abgebrochener Versuche, wenigste Wiederholungen, jeder Wert für sich, je Art; Unsinn im Spielstand fällt weg (' + [z1, z2, z3, z4, z5].join() + ')', z1 && z2 && z3 && z4 && z5); }
 
     /* Andenken */
     { const w = frei(3); act.endlosStart('neu'); for (let i = 0; i < 4; i++) etappe();

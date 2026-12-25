@@ -76,9 +76,9 @@
   const BANK_EVERY = 5;   // Sekunden: so oft wird auch während des Flugs gesichert, falls der Browser ohne Ankündigung endet
   function bank(zeigen) {
     if (!S || S.test || S.ended || SP.saveReadonly) return;
-    if (S.over === 'win' || (S.over && !S.endlos)) { finish(!zeigen); return; }   // der Endlosmodus rechnet seine Niederlage selbst ab (js/game/endlos.js)
+    if (S.over) { finish(!zeigen); return; }   // gilt auch im Endlosmodus: js/game/endlos.js bucht Sieg wie Niederlage
+    if (S.endlos) { sys.endlosBank(); return; }   // Etappe des Endlosmodus: sichert Münzen und Flugzeit im Laufstand (js/game/endlos.js)
     if (S.credits <= S.paid) return;
-    if (S.endlos) { sys.endlosBank(); return; }   // Etappe des Endlosmodus: sichert im Laufstand (js/game/endlos.js)
     const n = S.credits - S.paid;
     S.paid = S.credits;
     SP.act.bankCredits(n);

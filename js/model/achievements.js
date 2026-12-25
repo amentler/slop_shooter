@@ -73,7 +73,8 @@
   let BASIS = null;
   const basis = function () { return BASIS || (BASIS = Object.keys(SP.MODULES).filter(function (id) { const d = SP.MODULES[id]; return !d.from && d.price > 0; })); };
   const besessen = function (s) { const f = s.erfolge.fremd; return Object.keys(s.had || {}).filter(function (id) { return s.had[id] && !f[id]; }); };
-  const best = function (s, art) { return s.endlos && s.endlos.best && s.endlos.best[art] ? s.endlos.best[art].et : 0; };
+  const best = function (s, art, feld) { return s.endlos && s.endlos.best && s.endlos.best[art] ? s.endlos.best[art][feld || 'et'] || 0 : 0; };
+  const beide = function (feld) { return function (s) { return [Math.max(best(s, 'schiff', feld), best(s, 'neu', feld))]; }; };   // das Bessere beider Arten
   /* Werte aus dem Kampagnenstand: [jetzt, alle] */
   const WERT = {
     etappe: function (s) { return [Object.keys(s.completed).length || Object.keys(s.run.at).some(function (id) { return s.run.at[id].pz > 0 || s.run.at[id].st > 0; }) ? 1 : 0]; },
@@ -87,7 +88,8 @@
     schiffe: function (s) { return [Object.keys(s.ships).filter(function (id) { return has(SP.SHIPS, id); }).length]; },
     siegschiffe: function (s) { return [Object.keys(s.erfolge.flotte).length]; },
     staffel: function (s) { return [s.wing || 0, SP.WING_MAX]; },
-    endlosSchiff: function (s) { return [best(s, 'schiff')]; }, endlosNeu: function (s) { return [best(s, 'neu')]; },
+    endlosSchiff: function (s) { return [best(s, 'schiff')]; }, endlosNeu: function (s) { return [best(s, 'neu')]; }, endlosWeit: beide('et'),
+    endlosRein: beide('rein'), endlosTrotz: beide('trotz'),   // weiteste Etappe ohne Niederlage · meiste Niederlagen an einer dann geschafften Etappe (js/model/endlos.js)
     credits: function (s) { return [s.credits]; }
   };
   /* Fortschritt [jetzt, Ziel]; ohne Zahl im Spielstand [0 oder 1, 1] */

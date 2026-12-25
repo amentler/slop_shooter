@@ -1,5 +1,5 @@
 /* Selbsttest des Endlosmodus im Ablauf (?selftest=1; ENDLOS.md 8.2, Zeile END-3): Menü, Wahl der Art, Flug einer Etappe, Sichern,
-   Buchen, Station, Werkstatt im Lauf, Unterbrechen, Neuladen, Fortsetzen, Rettungskapsel, Auswertung, Grenzen im Flug, Boss –
+   Buchen, Station, Werkstatt im Lauf, Unterbrechen, Neuladen, Fortsetzen, Niederlage, Auswertung, Grenzen im Flug, Boss –
    und dass ein Kampagnenflug von alledem nichts merkt. Bedient wird über die Aktionen der Oberfläche. t = { ok, near, tap }. */
 (function () {
   'use strict';
@@ -41,10 +41,10 @@
       UI.show('endlos'); tu('endlosNeu', '', knopf('endlosNeu'));
       let l = L(), P = planVon(l), S = D();
       const q0 = JSON.stringify(SP.withRng(P.endlos.seed, function () { return sys.buildQueue(P); }));
-      ok('EF Neuer Lauf: Etappe 1 fliegt sofort aus dem Plan; Stufe statt Mission, Wellen aus dem Startwert des Plans, Kopfzeile mit Etappe, Gefahr und Kapselzeichen',
+      ok('EF Neuer Lauf: Etappe 1 fliegt sofort aus dem Plan; Stufe statt Mission, Wellen aus dem Startwert des Plans, Kopfzeile mit Etappe und Gefahr',
         !!l && l.nr === 1 && SP.endlosAktiv() === ART && !!S && !!S.endlos && S.endlos.id === l.id && S.endlos.nr === 1 && S.idx === P.endlos.stufe && S.stages === 1 && S.L.id === P.id &&
         JSON.stringify(S.queue) === q0 && S.endlos.dropZeile === P.endlos.dropZeile && S.endlos.tempo === P.endlos.tempo && $('scr-game').classList.contains('on') &&
-        $('stage').classList.contains('endlos') && $('hud-endlos').textContent === 'Stage 1 · Danger 2.5' && !!$('hud-kapsel') && !$('hud-kapsel').classList.contains('leer'));
+        $('stage').classList.contains('endlos') && $('hud-endlos').textContent === 'Stage 1 · Danger 2.5' && !$('hud-kapsel'));
 
       /* Sichern im Flug, Etappe geschafft */
       const c0 = SP.save.credits, n0 = lager();
@@ -56,7 +56,7 @@
         b1 && l.nr === 2 && l.paid === 0 && SP.save.credits === c0 + 800 + praemie1 && l.sum.et === 1 && l.sum.cr === 800 + praemie1 && l.sum.gef === P.endlos.g && l.weg.length === 1 && l.weg[0].th === P.id && lager() === n0 + 1);
       ok('EF Zwischenstation: zeigt das Gesicherte, die Vorschau der nächsten Etappe als eine Karte, Werkstatt, Los, Unterbrechen und Beenden',
         UI.view() === 'endlos' && body.textContent.indexOf('Stage 1 cleared') >= 0 && body.querySelectorAll('.el-karte').length === 1 && body.querySelector('.el-karte').textContent.indexOf('Stage 2') >= 0 &&
-        body.textContent.indexOf('Escape pod ready') >= 0 && !!knopf('endlosLos') && !!knopf('endlosStop') && !!knopf('endlosEnde') && !!body.querySelector('[data-act="nav"][data-arg="werkstatt"]') && !G.dev().S);
+        body.textContent.indexOf('no retries') >= 0 && !!knopf('endlosLos') && !!knopf('endlosStop') && !!knopf('endlosEnde') && !!body.querySelector('[data-act="nav"][data-arg="werkstatt"]') && !G.dev().S);
 
       /* Werkstatt im Lauf: Händler offen, zurück zur Station */
       const basis = Object.keys(SP.MODULES).filter(function (id) { return !SP.MODULES[id].from && !SP.MODULES[id].unlock; })[0];
@@ -82,12 +82,14 @@
       ok('EF Neuladen und Fortsetzen: der Lauf wartet im Menü, dieselbe Etappe steht an, und schon gesicherte Münzen zählen nicht noch einmal',
         r1 && r2 && r3 && L().nr === 3 && SP.save.credits === c3 + P2.endlos.einnahme.praemie + P2.endlos.einnahme.abschluss);
 
-      /* Rettungskapsel und Ende des Laufs */
+      /* Niederlagen führen immer in die Station; der Lauf endet nur auf Wunsch */
       tu('endlosLos'); ende('lose', 40);
-      const t1 = L().nr === 3 && L().kapsel === 0 && SP.endlosAktiv() === ART && body.textContent.indexOf('Escape pod used') >= 0 && body.textContent.indexOf('Ship destroyed') >= 0 && !!knopf('endlosLos');
-      tu('endlosLos'); const t2 = $('hud-kapsel').classList.contains('leer'); ende('lose', 10);
+      const t1 = L().nr === 3 && L().sum.tode === 1 && SP.endlosAktiv() === ART && body.textContent.indexOf('fly stage 3 again') >= 0 && body.textContent.indexOf('Ship destroyed') >= 0 && knopf('endlosLos').textContent.indexOf('Once more: stage 3') === 0;
+      tu('endlosLos'); ende('lose', 10); tu('endlosLos'); D().credits = 0; D().over = 'lose'; D().overT = 1.5; G.setPaused(true); tu('endlosStop', '', O.querySelector('[data-act="endlosStop"]'));
+      const t2 = L().sum.tode === 3 && L().hier === 3 && L().nr === 3 && !G.dev().S;   // Unterbrechen zwischen Zerstörung und Station macht sie nicht ungeschehen
+      if (!SP.endlosAktiv()) act.endlosBetreten(ART); UI.show('endlos'); const be = knopf('endlosEnde'); be.dataset.sure = 1; tu('endlosEnde', '', be);
       const best = SP.endlosBest(ART);
-      ok('EF Rettungskapsel: die erste Zerstörung führt in die Station, die zweite beendet den Lauf mit Auswertung und Bestwert',
+      ok('EF Niederlage: jede Zerstörung führt in die Station zurück, dieselbe Etappe steht wieder an; erst „Lauf beenden" zeigt Auswertung und Bestwert (' + [t1, t2].join() + ')',
         t1 && t2 && L() === null && SP.endlosAktiv() === null && UI.view() === 'endlos' && body.textContent.indexOf('Run ended') >= 0 && body.textContent.indexOf('Stage 2 cleared') >= 0 &&
         body.textContent.indexOf('New best') >= 0 && best.et === 2 && best.n === 1 && knopf('endlosNeu').textContent.indexOf('Another run') === 0);
 
@@ -117,16 +119,24 @@
       tu('endlosLos'); S = D(); S.qi = S.queue.length; S.enemies.length = 0; sys.spawnBoss();
       const B = S.boss, h1 = B.hp === Math.round(P5.endlos.bossHp * (B.def.mitSchild || 1)) && B.maxhp === B.hp && B.def.credits === P5.endlos.einnahme.abschluss && SP.BOSSES[P5.boss].hp === roh && SP.BOSSES[P5.boss].credits === rohCr;
       S.endlos.kampf = 59; sys.endlosSchritt(0.5); const h2 = B.hp === B.maxhp; S.endlos.kampf = 61; sys.endlosSchritt(1); const h3 = t.near(B.hp, B.maxhp * 0.98);
-      L().kapsel = 0; const c5 = SP.save.credits; sys.kill(B); S.overT = 0; schritt(); G.stop();
-      ok('EF Boss-Etappe: Leben nach der Gefahr, seine Münzen sind der Abschlussanteil, ab 60 s Kampf verliert er 2 % je Sekunde; sein Ende füllt die Kapsel und zahlt Prämie und Meilenstein',
-        v5 && h1 && h2 && h3 && L().nr === 6 && L().kapsel === 1 && L().sum.bosse === 1 && SP.save.credits === c5 + S.credits + P5.endlos.einnahme.praemie + SP.endlosMeilPraemie(6));   // dazu der Meilenstein der fünften Etappe (js/model/endlos.js)
+      const c5 = SP.save.credits; sys.kill(B); S.overT = 0; schritt(); G.stop();
+      ok('EF Boss-Etappe: Leben nach der Gefahr, seine Münzen sind der Abschlussanteil, ab 60 s Kampf verliert er 2 % je Sekunde; sein Ende zahlt Prämie und Meilenstein',
+        v5 && h1 && h2 && h3 && L().nr === 6 && L().sum.bosse === 1 && SP.save.credits === c5 + S.credits + P5.endlos.einnahme.praemie + SP.endlosMeilPraemie(6));   // dazu der Meilenstein der fünften Etappe (js/model/endlos.js)
+
+      /* Etappe 10: Vergleich mit dem eigenen Besten; Zulage in die Veredelungskasse */
+      for (let i = 6; i < 10; i++) { const x = L(); act.endlosEtappe({ id: x.id, nr: x.nr, cr: 0, praemie: 0, t: 60, gef: SP.endlosGefahr(ART, x.c, x.nr), weg: SP.endlosWeg(planVon(x)) }); }
+      const P10 = planVon(L()), z10 = P10.endlos.einnahme.zulage, f0 = SP.fonds(); tu('endlosLos'); D().credits = P10.endlos.einnahme.muenzen / 2; ende('lose'); const zn = SP.fonds() - f0, h1b = body.textContent.indexOf('for the refinement fund') > 0;
+      tu('endlosLos'); D().t = SP.ENDLOS.zulage.dauer / 4; ende('lose', 0); const zt = SP.fonds() - f0 - zn; tu('endlosLos'); ende('lose', 0); const z0 = SP.fonds() - f0 - zn - zt;   // nichts abgeschossen: Es zählt die Flugzeit, sofortiges Sterben bringt nichts
+      tu('endlosLos'); ende('win', 0); const zs = SP.fonds() - f0 - zn - zt - z0, zk = body.querySelector('.el-ziel');
+      ok('EF Etappe 10 geschafft: Karte mit Flugzeit und Wiederholungen; die Zulage gibt es ganz für den Sieg, für die Niederlage anteilig nach Münzen oder Flugzeit (' + [z10, zn, zt, z0, zs].join() + ')', z10 > 0 && zs === z10 && Math.abs(zn - z10 * SP.ENDLOS.zulage.niederlage / 2) <= SP.COINS.round && Math.abs(zt - z10 * SP.ENDLOS.zulage.niederlage / 4) <= 0.02 * z10 && z0 < 0.02 * z10 && h1b && !!zk && zk.textContent.indexOf('Stage 10 reached') === 0 && zk.textContent.indexOf('your first mark') > 0 && SP.endlosZiel(ART, 10).w === 3);
+      act.endlosVerlassen(); UI.show('endlos'); ok('EF Endlos-Menü: Bestwerte bis Etappe 10 auf der Karte der Art', body.querySelector('[data-art="' + ART + '"] .el-ziele').textContent.indexOf('To stage 10') === 0 && !body.querySelector('[data-art="neu"] .el-ziele')); act.endlosBetreten(ART);
 
       /* Danach die Kampagne: unverändert spielbar */
       tu('nav', 'kampagne'); const a1 = SP.endlosAktiv() === null && !!L();
       tu('start', 0); S = D();
       const a2 = S.endlos === null && S.idx === 0 && S.L === SP.stageLevel(LV[0], 0) && !$('stage').classList.contains('endlos') && Object.keys(SP.save.completed).length === 6 && SP.runLive() < 0;
       G.setPaused(true); const a3 = !!O.querySelector('[data-act="retry"]') && !O.querySelector('[data-act="endlosStop"]'); G.stop();
-      ok('EF Kampagne nach dem Lauf: der Lauf ruht, die Mission fliegt wie zuvor, die Pause ist die der Kampagne', a1 && a2 && a3 && L().nr === 6);
+      ok('EF Kampagne nach dem Lauf: der Lauf ruht, die Mission fliegt wie zuvor, die Pause ist die der Kampagne', a1 && a2 && a3 && L().nr === 11);
     } finally {
       if (G.dev().S) G.stop();
       SP.saveReadonly = keepRo; SP.persist = keepPersist; O.className = ''; O.innerHTML = ''; $('stage').classList.remove('endlos');
