@@ -17,16 +17,18 @@
 
     /* Wo sie gilt */
     const L = { boss: 'hydra' }, sonder = SP.EINSAETZE.concat(SP.PROBEN).filter(function (s) { return X.gilt(Object.assign({}, SP.LEVELS[s.m], s.karte), 9, s.eigen ? null : SP.SHIPS[s.schiff]); }).map(function (s) { return s.id; });
-    ok('RS gilt ab Stufe ' + R.abStufe + ', nur mit Boss, nicht mit Leihflugzeug und nicht auf Karten mit eigener Regel; kein Sondereinsatz bleibt übrig [' + sonder.join() + ']', !X.gilt(L, 1) && !X.gilt(L, 2) && X.gilt(L, 3) && X.gilt(L, 10) && !X.gilt({}, 9) && !X.gilt(L, 9, { leih: true }) && X.gilt(L, 9, { leih: false }) &&
-      R.ohne.every(function (k) { const q = { boss: 'hydra' }; q[k] = true; return !X.gilt(q, 9); }) && !sonder.length && SP.LEVELS.every(function (l, i) { return X.gilt(l, SP.stufe(i), SP.SHIPS.vanguard) === i >= R.abStufe - 1; }));
+    const wo = SP.LEVELS.map(function (l, i) { return X.gilt(l, SP.stufe(i), SP.SHIPS.vanguard) ? i + 1 : 0; }).filter(Boolean).join();
+    ok('RS gilt ab Stufe ' + R.abStufe + ', nur mit Boss, nicht mit Leihflugzeug und nicht auf Karten mit eigener Regel; von den Sondereinsätzen und Proben bleibt nur die mit der Ausrüstung eines Szenarios [' + sonder.join() + '], in der Kampagne die Missionen ' + wo + ' und alle Zusatzeinsätze', !X.gilt(L, 1) && !X.gilt(L, 2) && X.gilt(L, 3) && X.gilt(L, 10) && !X.gilt({}, 9) && !X.gilt(L, 9, { leih: true }) && X.gilt(L, 9, { leih: false }) &&
+      R.ohne.every(function (k) { const q = { boss: 'hydra' }; q[k] = true; return !X.gilt(q, 9); }) && sonder.join() === 'pr-nyx2' && wo === '4,6,8,11' && SP.ZUSATZ.every(function (l) { return X.gilt(l, l.stufe, SP.SHIPS.vanguard); }));
 
     /* Im Flug: nur der Boss, nur der Stoff, Fusionen anteilig, Brand zählt als Feuer */
     SP.resetSave(); SP.save.unlocked = SP.LEVELS.length;
+    const M = SP.missionIdx('guertel');   // eine Mission, in der die Regel gilt
     const flug = function (idx, keys) { G.start(idx); const S = G.dev().S; S.queue.length = 0; S.qi = 0; S.terQ = []; S.ter = []; S.wings = []; S.L = Object.assign({}, S.L, { druck: null, boss: SP.LEVELS[idx].boss }); S.p.inv = 1e9; S.weapons = keys.map(function (k) { return SP.buildWeapon(k); }); S.res = undefined; return S; };
     const ziel = function (S, art) { S.enemies.length = 0; const q = sys.spawnEnemy('panzer', 200, 200); q.def = Object.assign(Object.create(q.def), { ai: '', speed: 0, fire: null, guard: null, split: null, schild: null }); q.hp = q.maxhp = 1e5; if (art) q[art] = true; return q; };
     const hau = function (q, id, n) { const h = q.hp; sys.woher = id ? SP.buildWeapon(id + ':1') : null; sys.damage(q, n, false); sys.woher = null; return Math.round((h - q.hp) * 1000) / 1000; };
     const ro = SP.saveReadonly, KEY = SP.META.saveKey, kept = localStorage.getItem(KEY); SP.saveReadonly = false;   // mit Flugschreiber (S.ber); der gespeicherte Stand bleibt, wie er war
-    let S = flug(6, ['brandhagel:3', 'napalm:2']), q = ziel(S, 'boss'); SP.saveReadonly = ro; if (kept === null) localStorage.removeItem(KEY); else localStorage.setItem(KEY, kept);
+    let S = flug(M, ['brandhagel:3', 'napalm:2']), q = ziel(S, 'boss'); SP.saveReadonly = ro; if (kept === null) localStorage.removeItem(KEY); else localStorage.setItem(KEY, kept);
     const r1 = [hau(q, 'brandhagel', 100), hau(q, 'kanone', 100), hau(q, 'hitze', 100), hau(q, 'frostkugel', 100)]; q.burn = 5; q.burnT = 3; r1.push(hau(q, null, 10)); q.burnT = 0; r1.push(hau(q, null, 10));
     sys.mVon = SP.buildWeapon('napalm:1'); r1.push(hau(q, null, 50)); sys.mVon = 'Fähigkeit'; q.burnT = 3; r1.push(hau(q, null, 50)); sys.mVon = null; q.burnT = 0;
     ok('RS am Boss: Feuer −40 %, Fusion mit Licht −20 %, Brand −40 %, späte Explosion der Feuerwaffe −40 %, alles andere voll [' + r1.join(' ') + ']', r1.join(' ') === '60 100 80 100 6 10 30 50' && S.res.stoff === 'feuer' && nah(S.res.ab, 40 + 20 + 4 + 20) && q.resT === S.t);
@@ -37,37 +39,42 @@
     const pz = function (id) { const z = ziel(S, 'boss'); z.def = Object.assign(Object.create(z.def), { zeit: 50 }); z.hp = z.maxhp = 20000; return hau(z, id, 5000); }, voll = pz('kanone'), halb = pz('brandhagel');
     ok('RS nach der Panzerung: ' + halb + ' von ' + voll, voll < 5000 && nah(halb, voll * (1 - R.minus)));
 
+    /* Was der Stoff im Feld zurücklässt, trifft den Boss nur halb und bleibt von der Resistenz frei: Brandfleck, Splitter */
+    const fw = SP.buildWeapon('brandhagel:3'), fq = ziel(S, 'boss'), ab1 = S.res.ab, h1 = fq.hp; S.felder = [{ k: 'flamme', w: fw, x: fq.x, y: fq.y, r: 40, t0: S.t, t1: S.t + 2, ph: 0 }]; sys.updateFelder(0.1); S.felder = [];
+    const fleck = h1 - fq.hp, soll = fw.dps * SP.STOFF.flamme.anteil * 0.1 * SP.STOFF.boss; sys.wo = { scherbe: true }; const sch = hau(fq, 'brandhagel', 100); sys.wo = null;
+    ok('RS Brandfleck und Splitter bleiben frei: keine doppelte Strafe [' + Math.round(fleck * 100) / 100 + ' von ' + Math.round(soll * 100) / 100 + ', Splitter ' + sch + ']', soll > 0 && nah(fleck, soll) && sch === 100 && S.res.ab === ab1 && hau(fq, 'brandhagel', 100) === 60);
+
     /* Flugbericht: Stoff, Anteil, Abzug und abgehaltener Schaden; alte Berichte ohne diese Felder bleiben lesbar */
     const rs = S.ber && S.ber.m ? S.ber.m.a.rs : -1, mess = S.ber ? sys.mEnde(S.ber, {}) : null, D = { fluege: [{ e: 1, von: 1, aus: 'sieg', max: [100, 50], boss: ['Hydra', 100, 0], mess: mess }] }, D0 = { fluege: [{ e: 1, von: 1, aus: 'sieg', max: [100, 50], mess: { teile: [{ n: 'Hydra', art: 'boss', t: 5, dm: 100 }] } }] };
-    let zeile = '', alt = 'x'; try { zeile = (F.zeilen(D).filter(function (z) { return z[0] === 'Resistenz'; })[0] || [])[1] || ''; alt = (F.zeilen(D0).filter(function (z) { return z[0] === 'Resistenz'; })[0] || [])[1] || ''; } catch (err) { zeile = 'Fehler: ' + err.message; }
+    let zeile = '', alt = 'x'; try { zeile = (F.zeilen(D).filter(function (z) { return z[0] === 'Resistance'; })[0] || [])[1] || ''; alt = (F.zeilen(D0).filter(function (z) { return z[0] === 'Resistance'; })[0] || [])[1] || ''; } catch (err) { zeile = 'Fehler: ' + err.message; }
     const w1 = mess ? F.werte(D) : {}, w0 = F.werte(D0);
-    ok('RS Flugbericht nennt Stoff und abgehaltenen Schaden [' + zeile + ']', nah(rs, S.res.ab) && S.res.ab > ab && mess && mess.res.join() === 'feuer,100,40' && Math.abs(w1.resist - S.res.ab) < 1 && w1.listen.res[0] === 'feuer' && /^Boss gegen Feuer \(100 % des möglichen Dauerschadens\), −40 %, abgehalten \d+ Schaden$/.test(zeile));
+    ok('RS Flugbericht nennt Stoff und abgehaltenen Schaden [' + zeile + ']', nah(rs, S.res.ab) && S.res.ab > ab && mess && mess.res.join() === 'feuer,100,40' && Math.abs(w1.resist - S.res.ab) < 1 && w1.listen.res[0] === 'feuer' && /^Boss against fire \(100% of the possible damage per second\), −40%, held off [\d,]+ damage$/.test(zeile));
     ok('RS ein Bericht ohne die neuen Felder bleibt lesbar', w0.resist === 0 && w0.listen.res === null && alt === '' && w0.schaden === 100);
 
     /* Stufen und Ausnahmen im Flug (S.stufe, nicht S.idx) */
-    const je = [0, 1, 2, 9].map(function (i) { const Q = flug(i, ['brandhagel:1']); return Q.stufe + ':' + sys.resStand().stoff; }).join(' ');
-    S = flug(6, ['brandhagel:1']); S.stufe = 2; const tief = sys.resStand().stoff; S.res = undefined; S.stufe = 7; S.L = Object.assign({}, S.L, { spiegel: true }); const sp = sys.resStand().stoff; S.res = undefined; S.L = Object.assign({}, S.L, { spiegel: false }); S.test = true; const tg = sys.resStand().stoff; S.test = false;
+    const je = SP.LEVELS.map(function (l, i) { flug(i, ['brandhagel:1']); return sys.resStand().stoff ? i + 1 : 0; }).filter(Boolean).join();
+    S = flug(M, ['brandhagel:1']); const an = sys.resStand().stoff; S.res = undefined; S.stufe = 2; const tief = sys.resStand().stoff; S.res = undefined; S.stufe = 6; S.L = Object.assign({}, S.L, { spiegel: true }); const sp = sys.resStand().stoff; S.res = undefined; S.L = Object.assign({}, S.L, { spiegel: false }); S.test = true; const tg = sys.resStand().stoff; S.test = false;
     S.res = undefined; S.ship = Object.assign({}, S.ship, { leih: true }); const leih = sys.resStand().stoff;
-    ok('RS im Flug: nichts in Stufe 1 und 2, im Spiegelbild, im Testgelände und mit Leihflugzeug [' + je + ']', je === '1: 2: 3:feuer 10:feuer' && tief === '' && sp === '' && tg === '' && leih === '');
-    S = flug(6, ['brandhagel:1', 'frostkugel:1', 'kanone:1', 'funkenhagel:1', 'laser:1']); const mix = sys.resStand(); q = ziel(S, 'boss');
+    ok('RS im Flug: in den elf Missionen nur in ' + je + ' (nicht in 1 und 2, im Schleichflug, im Leihflug, in Kernschmelze, Spiegelbild und Echo), nichts unter Stufe 3, im Testgelände und mit Leihflugzeug', je === '4,6,8,11' && an === 'feuer' && tief === '' && sp === '' && tg === '' && leih === '');
+    S = flug(M, ['brandhagel:1', 'frostkugel:1', 'kanone:1', 'funkenhagel:1', 'laser:1']); const mix = sys.resStand(); q = ziel(S, 'boss');
     ok('RS gemischt gerüstet: kein Stoff klar vorn, keine Resistenz (stärkster Anteil ' + Math.round(100 * mix.anteil) + ' %)', mix.stoff === '' && mix.anteil < R.anteil && hau(q, 'brandhagel', 100) === 100 && q.resT === undefined);
 
     /* Offen gezeigt: Ansage beim Auftritt, Zeichen an der Lebensleiste, Wort am Boss; der Zufall bleibt unberührt */
-    const zufall = SP.rng; let gezogen = 0; S = flug(6, ['brandhagel:3']); sys.spawnBoss(); const boss = S.boss, warn = S.banner && S.banner.txt;
+    const zufall = SP.rng; let gezogen = 0; S = flug(M, ['brandhagel:3']); sys.spawnBoss(); const boss = S.boss, warn = S.banner && S.banner.txt;
     SP.rng = function () { gezogen++; return zufall(); };
     sys.bossCheck(); const ban = S.banner || {}; sys.hud(); const zei = document.getElementById('hud-bossres'), z1 = zei && !zei.hidden ? zei.textContent : '';
     S.t += 1; const h = boss.hp; sys.woher = S.weapons[0]; sys.damage(boss, 10, false); sys.woher = null; sys.bossCheck(); const wort = S.texts.filter(function (x) { return x.txt === 'RESIST'; }).length;
     S.t += 0.1; sys.woher = S.weapons[0]; sys.damage(boss, 10, false); sys.woher = null; sys.bossCheck(); const wort2 = S.texts.filter(function (x) { return x.txt === 'RESIST'; }).length;
     SP.rng = zufall;
-    ok('RS Auftritt: Ansage als zweite Zeile der Warnung, Zeichen an der Lebensleiste [' + ban.zwei + ' | ' + z1 + ']', ban.txt === warn && ban.warn && ban.zwei === 'RESISTS FIRE −40 %' && ban.zweiF === X.von.feuer.farbe && ban.life >= R.zeigen.ansage && z1 === 'FIRE −40 %');
+    ok('RS Auftritt: Ansage als zweite Zeile der Warnung, Zeichen an der Lebensleiste [' + ban.zwei + ' | ' + z1 + ']', ban.txt === warn && ban.warn && ban.zwei === 'RESISTS FIRE −40%' && ban.zweiF === X.von.feuer.farbe && ban.life >= R.zeigen.ansage && z1 === 'FIRE −40%');
     ok('RS abgeschwächter Treffer: Wort am Boss, höchstens alle ' + R.zeigen.wort + ' s, ohne Zufall', wort === 1 && wort2 === 1 && boss.resT === S.t && nah(h - boss.hp, 20 * (1 - R.minus)) && gezogen === 0);
-    S = flug(6, ['brandhagel:1', 'frostkugel:1', 'kanone:1', 'funkenhagel:1', 'laser:1']); sys.spawnBoss(); sys.bossCheck(); sys.hud();
+    S = flug(M, ['brandhagel:1', 'frostkugel:1', 'kanone:1', 'funkenhagel:1', 'laser:1']); sys.spawnBoss(); sys.bossCheck(); sys.hud();
     ok('RS ohne Resistenz: keine Ansage, kein Zeichen', !S.banner.zwei && zei.hidden);
 
     /* Missionsvorschau */
-    G.stop(); SP.resetSave(); SP.save.unlocked = SP.LEVELS.length;
-    const v0 = X.vorschau(0), v9 = X.vorschau(9), root = document.createElement('div'); root.innerHTML = SP.ui.views.kampagne(); SP.ui.views.kampagne.after(root); const hin = root.querySelector('.ka-b > .ka-res');
-    ok('RS Missionsvorschau: Hinweis ab Stufe ' + R.abStufe + ' mit dem Stoff des eingebauten Waffensatzes [' + (hin ? hin.textContent : '') + ']', v0 === null && X.vorschau(1) === null && v9 && v9.stoff === 'energie' && hin && hin.textContent === 'BOSS RESISTS ENERGY −40 %');
+    G.stop(); SP.resetSave(); SP.save.unlocked = SP.LEVELS.length; SP.LEVELS.slice(0, 3).forEach(function (l) { SP.save.completed[l.id] = true; });   // gewählt ist dann die Zitadelle
+    const v0 = X.vorschau(0), v9 = X.vorschau(SP.LEVELS.length - 1), aus = ['schleich', 'ez-morgenstern', 'kernschmelze', 'spiegelbild', 'echo'].every(function (id) { return X.vorschau(SP.missionIdx(id)) === null; }), root = document.createElement('div'); root.innerHTML = SP.ui.views.kampagne(); SP.ui.views.kampagne.after(root); const hin = root.querySelector('.ka-b > .ka-res');
+    ok('RS Missionsvorschau: Hinweis ab Stufe ' + R.abStufe + ' mit dem Stoff des eingebauten Waffensatzes [' + (hin ? hin.textContent : '') + ']', v0 === null && X.vorschau(1) === null && aus && v9 && v9.stoff === 'energie' && hin && hin.textContent === 'BOSS RESISTS ENERGY −40%' && !!X.vorschau(SP.LEVELS.length));
     SP.resetSave();
   });
 })();

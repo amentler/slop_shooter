@@ -4,6 +4,7 @@
    abgeschwächten Treffer (js/gfx/resistenz.js), Hinweis in der Missionsvorschau.
    S.res = { stoff: Kennung oder '' (keine Resistenz), anteil: Anteil dieses Stoffs am möglichen Dauerschaden, je: { Stoff: Dauerschaden }, ab: abgehaltener Schaden }
      entsteht beim ersten Bedarf aus S.weapons und bleibt für den Flug. Am Boss: e.resT = Spielzeit des letzten abgeschwächten Treffers.
+   Was ein Stoff im Feld zurücklässt (js/game/stoffe.js), trifft Bosse schon nur halb (SP.STOFF.boss) und bleibt hier frei: keine doppelte Strafe.
    Einziger Eingriff in den Schaden: sys.resistenz in damage (combat.js). Kein Zufall, nichts am Zustand, was die Wellen lesen: Zeitraffer bleiben wiederholbar. */
 (function () {
   'use strict';
@@ -41,7 +42,7 @@
     return S.res = { stoff: l.stoff, anteil: l.anteil, je: l.je, ab: 0 };
   }
   const stand = function (S) { return S.res || einrichten(S); };
-  const prozent = function () { return '−' + Math.round(100 * R.minus) + ' %'; };
+  const prozent = function () { return '−' + Math.round(100 * R.minus) + '%'; };
 
   SP.resistenz = {
     stoffe: stoffe, lage: lage, gilt: gilt, von: VON,
@@ -50,7 +51,7 @@
     zeichen: function (id) { return VON[id].name + ' ' + prozent(); },
     /* Vor dem Flug: Lage für Mission idx mit dem Schiff, wie es in der Werkstatt steht; null = dort gilt die Regel nicht */
     vorschau: function (idx) {
-      const L = SP.LEVELS[idx], id = SP.save.ship;
+      const L = SP.missionVon(idx), id = SP.save.ship;
       return L && gilt(L, SP.stufe(idx), SP.SHIPS[id]) ? lage(SP.shipLoadout(SP.shipStats(id))) : null;
     }
   };
@@ -58,10 +59,13 @@
   /* Stand des laufenden Flugs (für Anzeige und Flugbericht) */
   sys.resStand = function () { return G.S ? stand(G.S) : null; };
   /* Aus damage: Schaden d am Boss e; zurück kommt, was nach der Resistenz bleibt. Die Waffe steht in sys.woher (späte Explosionen: sys.mVon);
-     Brand kommt ohne Urheber. Eine Fusion aus mehreren Rohstoffen ist nur mit ihrem Anteil betroffen. Bosse mit eigener Trefferregel bleiben frei. */
+     Brand kommt ohne Urheber. Eine Fusion aus mehreren Rohstoffen ist nur mit ihrem Anteil betroffen. Bosse mit eigener Trefferregel bleiben frei,
+     ebenso alles, was aus dem Feld kommt: Brandfleck, Draht und Prisma (feld) und die Splitter eines Eiskristalls (scherbe). */
+  let feld = 0;
+  ['stoffTreffer', 'updateFelder'].forEach(function (k) { const alt = sys[k]; sys[k] = function () { feld++; try { return alt.apply(this, arguments); } finally { feld--; } }; });
   sys.resistenz = function (e, d) {
     const S = G.S, r = stand(S);
-    if (!r.stoff || e.def.treffer) return d;
+    if (!r.stoff || e.def.treffer || feld || (sys.wo && sys.wo.scherbe)) return d;
     const w = sys.woher || sys.mVon; let n = 0;
     if (w && w.tg) { const s = derWaffe(w); if (s.indexOf(r.stoff) >= 0) n = s.length; }
     else if (!w && !sys.wo && e.burnT > 0 && r.stoff === R.brand) n = 1;
