@@ -145,7 +145,7 @@
     },
     sellUndo: function () {
       if (SP.undoKind() !== 'sell' || !SP.act.undo().ok) { toast('This can no longer be undone'); SP.audio.play('error'); }
-      else { SP.audio.play('remove'); toast('Sale undone'); }
+      else SP.audio.play('remove');
       fertig = 0; UI.render();
     },
     sellInfoOff: function () { blatt = null; UI.render(); }

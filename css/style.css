@@ -356,7 +356,7 @@ body.dragging .dock.narrow .detail, body.dragging .dock.short .detail { display:
    Der Reiter „Werkbank" rollt nicht als Ganzes: oben Umschalter und Werkbank, in der Mitte rollt das Raster bzw. das
    Rezeptbuch, unten steht fest der Hauptknopf. Schrift hier nie unter 12 px, Ziele mindestens 44 px. */
 body:not(.devmode) .devonly { display: none; }
-body:has(#scr-panel.on[data-view="werkstatt"]) #toast { bottom: auto; top: calc(58px + env(safe-area-inset-top)); }
+body:has(#scr-panel.on[data-view="werkstatt"]) #toast { left: var(--meld-x, 50%); bottom: var(--meld-u, 28px); width: max-content; max-width: min(var(--meld-b, 90vw), 460px); box-sizing: border-box; transition: opacity .2s, transform .2s; }   /* Ort: meldeOrt in js/ui/workshop.js */
 .dock.narrow .dock-tabs { order: 9; border-bottom: 0; border-top: 1px solid rgba(var(--c-main-rgb),.3); padding-bottom: env(safe-area-inset-bottom); }
 .dock.narrow .dock-tab { min-height: 50px; border-bottom: 0; border-top: 2px solid transparent; }
 .dock.narrow .dock-tab.on { border-top-color: var(--c-main); }
