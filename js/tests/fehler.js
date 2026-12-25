@@ -218,4 +218,95 @@
     });
     t.ok('T überhitzende Ladung feuert ganz ab und später nicht von selbst weiter: ' + b, b === '4,0');
   });
+
+  T.push(function faehigkeit(t) {
+    /* Jede Fähigkeit kostet dieselbe Energie, und betäubt oder geschleudert geht keine */
+    const fehl = []; Object.keys(SP.SHIPS).forEach(function (id) {
+      if (!SP.SHIPS[id].skill) return; SP.resetSave(); if (!SP.save.ships[id]) SP.newShip(id); SP.save.ship = id; G.start(0); const p = G.S.p; p.energy = 90;
+      p.stunT = 1; sys.useSkill(); const a = p.cd > 0; p.stunT = 0; p.flingT = 1; p.cd = 0; sys.useSkill(); const b = p.cd > 0; p.flingT = 0; p.cd = 0; p.energy = 90; p.skill = ''; sys.useSkill();
+      const e = p.energy; p.cd = 0; p.energy = SP.ENERGY.skill - 1; sys.useSkill(); const leer = p.cd > 0 || p.energy !== SP.ENERGY.skill - 1; p.energy = SP.ENERGY.skill + 2; sys.useSkill(); const knapp = !(p.cd > 0) || !(p.energy > 0); p.energy = e;
+      const kost = SP.SHIPS[id].skill.id === 'entladung' ? G.S.st.energyCap * G.SKILLS.entladung.cost : 0;   // sie lädt sich dazu aus dem Speicher
+      if (a || b || leer || knapp || !t.near(p.energy, 90 - SP.ENERGY.skill - kost)) fehl.push(SP.SHIPS[id].skill.id + ':' + [a, b, leer, knapp, p.energy].join('/')); G.stop();
+    });
+    t.ok('T jede Fähigkeit kostet ' + SP.ENERGY.skill + ' Energie und wartet das Ende einer Betäubung ab: ' + fehl.join(' '), !fehl.length);
+  });
+
+  T.push(function tasten(t) {
+    SP.resetSave(); SP.save.slots = ['kanone:1', 'laser:1'].concat(SP.save.slots.slice(2)); SP.save.inv = { 'kanone:1': 1, 'laser:1': 1 }; SP.ui.actions.start(0); const S = G.S, w = S.weapons[0];
+    const taste = function (code, rep) { window.dispatchEvent(new KeyboardEvent('keydown', { code: code, repeat: !!rep, bubbles: true })); }, los = function (code) { window.dispatchEvent(new KeyboardEvent('keyup', { code: code })); };
+    document.body.focus(); const an = w.on; taste('Digit1'); taste('Digit1', true); los('Digit1'); const a = w.on === !an; if (!w.on) G.toggleWeapon(0);
+    taste('Digit0'); const st = sys.stille(); taste('Digit0', true); const b = st && sys.stille(); los('Digit0'); if (sys.stille()) G.alleWaffen();
+    taste('KeyP'); taste('KeyP', true); los('KeyP'); const c = G.isPaused(); G.setPaused(false);
+    /* Fenster verliert den Fokus, das Loslassen kommt nie an: das Schiff bleibt stehen */
+    S.queue.length = 0; S.p.x = S.p.tx = 200; taste('KeyA'); G.dev().update(1 / 60); window.dispatchEvent(new Event('blur')); for (let i = 0; i < 60; i++) G.dev().update(1 / 60); const d = S.p.x > 180; los('KeyA'); G.stop(); SP.ui.show('menu');
+    t.ok('T gehaltene Tasten schalten nur einmal, nach Fokusverlust fliegt nichts weiter ' + [a, b, c, d].join(), a && b && c && d);
+  });
+
+  T.push(function ansagetext(t) {
+    const fehl = []; SP.LEVELS.forEach(function (L, i) { SP.resetSave(); G.start(i); G.dev().update(1 / 60); if (!G.S.banner || !G.S.banner.txt) fehl.push(L.id); G.stop(); });
+    t.ok('T jede Mission zeigt zu Beginn ihre Ansage: ' + fehl.join(), !fehl.length);
+  });
+
+  T.push(function doppeltipp(t) {
+    const E = [];
+    speicher(function (KEY) {
+      const zwei = function (name, sel, fertig) {   // zwei Tipps sofort: noch nichts; danach mit Abstand: ja
+        t.tap(sel); t.tap(sel); const zuFrueh = fertig(), el = document.querySelector(sel); if (el && el.dataset.sure) el.dataset.sure = 1; t.tap(sel); if (zuFrueh || !fertig()) E.push(name + (zuFrueh ? ' sofort' : ' nie'));
+      };
+      localStorage.setItem(KEY + SP.META.brokenSuffix, '{x'); SP.ui.show('spielstand'); zwei('verwerfen', '[data-act="dropBroken"]', function () { return SP.brokenSave() === null; });
+      SP.resetSave(); SP.save.inv = { 'laser:1': 2, 'blase:1': 1 }; SP.save.slots[0] = 'blase:1'; SP.emit('save'); SP.ui.show('werkstatt'); SP.ui.ws.select('w|laser:1'); SP.ui.render();
+      zwei('Waffe', '[data-act="sellW"]', function () { return SP.invCount('laser:1') < 2; });
+      SP.save.gear['panzer:1'] = 2; SP.ui.show('werkstatt'); SP.ui.ws.select('g|panzer:1'); SP.ui.render(); zwei('Gerät', '[data-act="gearSell"]', function () { return SP.save.gear['panzer:1'] !== 2; });
+      SP.save.credits = SP.SHIPS.corsair.price; SP.ui.show('hangar'); SP.ui.actions.hgLook('corsair'); zwei('Schiff', '.hg-go[data-act="buyShip"]', function () { return SP.has(SP.save.ships, 'corsair'); });
+      const L = SP.LEVELS[1]; SP.save.run = { live: L.id, at: {} }; SP.save.run.at[L.id] = { st: 1, pz: 1, fails: 0, hier: 0 }; SP.save.unlocked = 2; SP.ui.show('kampagne'); zwei('Mission', '#panel-body [data-act="runQuit"]', function () { return SP.runLive() < 0; });
+    });
+    t.ok('T Rückfragen lassen sich nicht mit einem Doppeltipp bestätigen: ' + E.join(', '), !E.length);
+  });
+
+  T.push(function lohn(t) {
+    /* Verschiedene Stufen: das Rezept wird entdeckt, ohne zu bauen; den Entdeckerlohn gibt es auch dann, genau einmal */
+    const vor = SP.FIND_LOHN, keep = SP.exportSave(); SP.FIND_LOHN = 100; SP.resetSave();
+    const a = 'laser', b = 'streu'; SP.save.inv = { 'laser:2': 1, 'streu:1': 1, 'blase:1': 1 }; SP.save.slots[0] = 'blase:1'; SP.save.credits = 0; const c = SP.combine('laser:2', 'streu:1');
+    SP.ui.show('werkstatt'); SP.ui.ws.select('w|laser:2'); SP.ui.bench.find(a + ':2', b + ':1'); const eins = SP.save.credits, da = SP.knows(c.id); SP.ui.bench.find(a + ':2', b + ':1');
+    t.ok('T Entdeckerlohn auch beim Kombinieren verschiedener Stufen, genau einmal ' + [c.ok, c.known, da, eins, SP.save.credits].join(), c.ok && !c.known && da && eins === 100 && SP.save.credits === 100);
+    SP.FIND_LOHN = vor; SP.importSave(keep); SP.ui.show('menu');
+  });
+
+  T.push(function dateifeld(t) {
+    SP.ui.show('spielstand'); const el = document.getElementById('save-file'), d = new DataTransfer(); d.items.add(new File(['kein Spielstand'], 'a.json')); el.files = d.files; const da = el.files.length === 1;
+    const lies = FileReader.prototype.readAsText; let gelesen = 0; FileReader.prototype.readAsText = function (f) { if (f && f.size === 15) gelesen++; };
+    try { el.dispatchEvent(new Event('change', { bubbles: true })); } finally { FileReader.prototype.readAsText = lies; }
+    t.ok('T dieselbe Datei lässt sich noch einmal importieren: das Feld ist nach dem Lesen leer', da && gelesen === 1 && el.files.length === 0); SP.ui.show('menu');
+  });
+
+  T.push(function blinken(t) {
+    /* Das Blinken nach einem Treffer und die Phase zeichnen mit Deckkraft: jedes Schiff muss dabei wirklich blasser werden */
+    const cv = document.createElement('canvas'); cv.width = cv.height = 120; const c = cv.getContext('2d'), satt = function (id, al) { c.clearRect(0, 0, 120, 120); c.globalAlpha = al; SP.gfx.drawShip(c, id, 60, 60, 1.5, 0, 0); const nach = c.globalAlpha; c.globalAlpha = 1; const d = c.getImageData(0, 0, 120, 120).data; let n = 0; for (let i = 3; i < d.length; i += 4) n += d[i]; return [n, nach]; };
+    const fehl = Object.keys(SP.SHIPS).filter(function (id) { const a = satt(id, 1)[0], b = satt(id, 0.3); return !(a > 0 && b[0] < a * 0.45) || Math.abs(b[1] - 0.3) > 0.01; });
+    t.ok('T jedes Schiff wird beim Blinken durchscheinend: ' + fehl.join(), !fehl.length);
+  });
+
+
+  T.push(function bossmusik(t) {
+    const M = SP.music; if (!M || !M.ok || !(window.OfflineAudioContext || window.webkitOfflineAudioContext)) return;
+    const OC = window.OfflineAudioContext || window.webkitOfflineAudioContext, ctx = new OC(1, 22050, 22050), p = SP.songs.play[0], A = M.make(ctx, ctx.createGain()), q = SP.songs.play.map(function (x) { return x.boss; }).filter(Boolean);
+    const a0 = A.stats().jobs; A.want(p.song, true); const a = A.stats().jobs; A.want(p.song, false, q[0]); const b = A.stats().jobs; A.want(p.song, false, q[0]);
+    t.ok('T Bossstück und Fanfaren werden auch vorgemerkt, wenn das Missionsstück schon lief: ' + [a0, a, b, A.stats().jobs].join(), b > a && A.stats().jobs === b);
+  });
+
+  T.push(function wandkante(t) {
+    /* Lücke in der Geschosswand: beide Kanten leuchten grün; der Rand des Felds nicht */
+    const W = V.W, cv = document.createElement('canvas'), c = cv.getContext('2d'), fuell = c.fillRect; let x = []; c.fillRect = function (a, b, w, h) { if (h === 28) x.push(Math.round(a + w / 2)); return fuell.apply(c, arguments); };
+    const r = feld(0, function (D, S) {
+      S.L = Object.assign({}, S.L); const w = SP.MECH.wand, b = { kind: 'wand', w: sys.mechWerte({ kind: 'wand' }), t: 0, warn: 0, y: -8, da: false, aus: false }; S.ter.push(b); D.update(1 / 60);
+      const l = S.eb.filter(function (q) { return q.wand === b; }), mal = function () { x = []; l.forEach(function (q) { if (!q.dead) SP.gfx.wandSchuss(c, q, 0); }); return x.length; }; mal(); const heil = mal();
+      l[5].dead = l[6].dead = true; mal(); mal(); return [l.length > 9, heil, x.length, x[0] < l[5].x, x[1] > l[6].x, w ? 1 : 0].join();
+    });
+    t.ok('T Geschosswand: beide Kanten der Lücke leuchten ' + r, r === 'true,0,2,true,true,1');
+  });
+
+  T.push(function farbspeicher(t) {
+    const Q = SP.fx.deaths, n0 = Q.farben(); for (let i = 0; i < 2000; i++) Q.farbe('#102030', '#fefefe', i / 2000); const n = Q.farben() - n0;
+    t.ok('T Farbmischungen der Todesarten wachsen nicht ohne Grenze: ' + n, n <= 33 && Q.farbe('#000000', '#ffffff', 0) === '#000000' && Q.farbe('#000000', '#ffffff', 1) === '#ffffff');
+  });
 })();

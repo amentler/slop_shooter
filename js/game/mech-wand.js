@@ -35,7 +35,7 @@
     const S = G.S, n = Math.ceil(W / M.abstand), voll = S.st.hull + S.maxShield; let vor = null; b.da = true; S.wer = M.name;
     for (let i = 0; i <= n; i++) {
       const q = sys.eShot(i * W / n, -8, Math.PI / 2, 60, { r: M.r, color: '#ff4fd8' });
-      q.vx = 0; q.vy = b.w.tempo; q.dmg = voll * b.w.schaden; q.wand = b; q.matt = true; q.daT = S.t; if (vor) vor.neben = q; vor = q;
+      q.vx = 0; q.vy = b.w.tempo; q.dmg = voll * b.w.schaden; q.wand = b; q.matt = true; q.daT = S.t; if (vor) { vor.neben = q; q.linker = vor; } vor = q;
     }
   }
   /* Der eine Treffer löst den Rest der Wand auf */

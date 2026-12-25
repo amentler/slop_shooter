@@ -33,9 +33,10 @@
     },
     doppel: function (p) { p.skill = 'doppel'; p.skillT = K.doppel.time; p.volley = 0; FX.ring(p.x, p.y, 70, G.S.ship.color, 0.35); },
     entladung: function (p) {
-      const S = G.S, Q = K.entladung, full = S.st.energyCap > 0 ? p.energy / S.st.energyCap : 1, dmg = Math.max(Q.min, punch() * Q.dmg) * (0.5 + 0.5 * full);
+      const S = G.S, Q = K.entladung, full = S.st.energyCap > 0 ? Math.min(1, (p.energy + SP.ENERGY.skill) / S.st.energyCap) : 1,   // Stand vor dem Auslösen
+        dmg = Math.max(Q.min, punch() * Q.dmg) * (0.5 + 0.5 * full);
       const list = nearest(p.x, p.y, Q.range, Q.n), path = [[p.x, p.y]];
-      p.energy = Math.max(0, p.energy - S.st.energyCap * Q.cost);
+      sys.stromZahle(Math.min(S.st.energyCap * Q.cost, p.energy - 1));   // nimmt, was da ist, leert den Speicher aber nie
       list.forEach(function (e) { path.push([e.x, e.y]); });
       S.eb = S.eb.filter(function (b) {   // Geschosse am Weg der Blitze und dicht am Schiff verglühen
         const dx = b.x - p.x, dy = b.y - p.y; let hit = dx * dx + dy * dy < 90 * 90;
@@ -57,8 +58,8 @@
   sys.useSkill = function () {
     const S = G.S, p = S.p, k = S.ship.skill;
     if (!k || !START[k.id]) return use0();
-    if (p.cd > 0 || p.dead || S.over) return;
-    p.cd = p.cdMax; SP.audio.play('skill', { id: k.id }); START[k.id](p); p.energy = Math.max(0, p.energy - SP.ENERGY.skill);
+    if (p.cd > 0 || p.dead || S.over || p.stunT > 0 || p.flingT > 0 || p.ramT > 0 || !sys.stromReicht(SP.ENERGY.skill)) return;
+    p.cd = p.cdMax; SP.audio.play('skill', { id: k.id }); sys.stromZahle(SP.ENERGY.skill); START[k.id](p);
   };
 
   /* Zielerfassung: solange sie läuft, trifft jede Waffe kritisch; jedes Bild gesetzt, weil Upgrades die Waffen neu aufbauen. */

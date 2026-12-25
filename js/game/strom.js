@@ -12,7 +12,7 @@
 
   /* Verbrauch der Waffen je Sekunde. Eine geladene Superwaffe, die niemand auslöst, zieht nichts; ohne Gegner Sparbetrieb. */
   function waffen(S) {
-    if (S.p.overheat || S.over) return 0;
+    if (S.p.overheat || S.p.stunT > 0 || S.p.flingT > 0 || S.p.ramT > 0 || S.over) return 0;   // schweigende Waffen ziehen nichts
     let n = 0;
     for (const w of S.weapons) if (w.on && !(w.charge && w.ready && !(w.sogT > 0 || w.salvoN > 0 || w.burstT > 0))) n += w.draw + (w.co ? S.st.drawCo : 0);
     return S.enemies.length ? n : n * SP.ENERGY.idle;

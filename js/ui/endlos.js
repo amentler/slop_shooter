@@ -53,12 +53,7 @@
     if (dinge.length > 3) zeig.push('<span class="st-find"><b>+' + (dinge.length - 3) + '</b></span>');
     return (zeig.length ? '<div class="st-finds">' + zeig.join('') + '</div>' : '') + (pts.length ? '<p class="dim el-kurz">Schiff verbessert: ' + esc(pts.join(', ')) + '</p>' : '');
   }
-  /* Rückfrage am Knopf selbst: der erste Tipp fragt, der zweite (nicht im selben Atemzug) bestätigt */
-  function sicher(el, text) {
-    const now = Date.now(), t = el ? +el.dataset.sure || 0 : 1;
-    if (el && !t) { el.dataset.sure = now; el.classList.add('danger'); el.textContent = text; return false; }
-    return !el || now - t > 400;
-  }
+  const sicher = SP.ui.h.sicher;
 
   /* ---------- Ansicht ---------- */
   function rang(art, et, g, pkt) { return 'Etappe ' + et + ' · ' + (art === 'neu' ? SP.util.fmt(pkt) + ' Punkte' : 'Gefahr ' + gef(g)); }   // schiff misst sich an der Gefahr, neu an Etappe und Punkten

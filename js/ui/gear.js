@@ -290,7 +290,7 @@
       SP.audio.play('remove'); toast(name(r.key) + ' ausgebaut – liegt im Lager');
     },
     gearSell: function (k, el) {   // zwei Schritte wie bei Waffen
-      if (!el.dataset.sure) { el.dataset.sure = '1'; el.classList.add('danger'); el.innerHTML = (SP.gearSpare(k) < 1 ? 'Steckt in ' + esc(SP.otherShips(k, true).join(', ')) + '. ' : '') + 'Wirklich verkaufen? ' + cr(SP.itemSell(k)); return; }
+      if (!UI.h.sicher(el, (SP.gearSpare(k) < 1 ? 'Steckt in ' + esc(SP.otherShips(k, true).join(', ')) + '. ' : '') + 'Wirklich verkaufen? ' + cr(SP.itemSell(k)))) return;
       const r = SP.act.sellItem(k);
       if (!r.ok) { fail(r.why); return; }
       SP.audio.play('buy'); toast(name(k) + ' verkauft: +◈ ' + SP.util.fmt(r.gain));

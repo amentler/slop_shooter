@@ -88,12 +88,13 @@
     ok('S Doppelschlag: Suchgeschosse treffen mehrere Gegner ohne die eigenen Waffen', d1.hp < 1e6 && d2.hp < 1e6); G.stop();
     x = fly('dynamo'); x.S.weapons.forEach(function (w) { w.on = false; }); const g1 = foe(-60, -120), g2 = foe(60, -160), g3 = foe(0, -600), en = x.S.p.energy; x.S.eb.push({ x: x.S.p.x + 10, y: x.S.p.y - 50, vx: 0, vy: 10, r: 4, dmg: 10, color: '#ffffff' }); G.skill();
     const full = 1e6 - g1.hp; ok('S Entladung: trifft die Gegner im Umkreis, löscht Geschosse und kostet Energie', full > 0 && near(1e6 - g2.hp, full) && g3.hp === 1e6 && !x.S.eb.length && x.S.p.energy < en);
-    x.S.p.cd = 0; x.S.p.energy = 0; g1.hp = 1e6; G.skill(); ok('S Entladung bei leerem Speicher: halbe Wirkung', near(1e6 - g1.hp, full / 2)); G.stop();
+    x.S.p.cd = 0; x.S.p.energy = 0; g1.hp = 1e6; G.skill(); const leer = g1.hp === 1e6 && x.S.p.cd === 0; x.S.p.energy = x.S.st.energyCap / 2; G.skill();
+    ok('S Entladung: bei leerem Speicher keine, bei halbem drei Viertel der Wirkung', leer && near(1e6 - g1.hp, full * 0.75) && x.S.p.energy > 0); G.stop();
 
     /* Hangar */
     s = wipe(); s.credits = 15000; SP.ui.show('hangar'); tap('[data-act="hgTab"][data-arg="schiffe"]');
     const h1 = document.querySelectorAll('.hg-tile').length === 5 && !!q('.hg-tile.on[data-arg="vanguard"]') && tap('.hg-tile[data-arg="stilett"]') && s.ship === 'vanguard' && q('.hg-stage h3').textContent.indexOf('Stilett') === 0;
-    const h2 = tap('.hg-go[data-act="buyShip"]') && !SP.has(s.ships, 'stilett') && tap('.hg-go[data-act="buyShip"]') && s.ship === 'stilett' && s.credits === 3000;
+    const h2 = tap('.hg-go[data-act="buyShip"]') && !SP.has(s.ships, 'stilett') && !!(q('.hg-go').dataset.sure = 1) && tap('.hg-go[data-act="buyShip"]') && s.ship === 'stilett' && s.credits === 3000;
     ok('S Hangar: Antippen zeigt nur, teurer Kauf fragt einmal nach, danach ist das Schiff aktiv', h1 && h2);
     const h3 = tap('[data-act="hgClass"][data-arg="1"]') && document.querySelectorAll('.hg-tile.shut').length === 5 && q('.hg-go').disabled && q('.hg-go').textContent.indexOf('ab Mission 4') >= 0;
     const seen = {}; for (let i = 0; i < all.length; i++) { seen[q('.hg-tile.on').dataset.arg] = 1; tap('.hg-nav.r'); }

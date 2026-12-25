@@ -268,6 +268,7 @@
       const dt = sys.flow(e, real);   // Kälte und Festhalten: für den Gegner vergeht weniger oder keine Zeit
       const still = e.hold > S.t;     // Schütze mit eingerastetem Strahl: er bleibt stehen, damit der Strahl nicht wandert
       if (!still) e.t += dt;
+      if (e.stoss) sys.rammKick(e, real);   // weggestoßen (rammen.js)
       if (e.flash > 0) e.flash -= real;
       if (dt === 0) { e.mvx = e.mvy = 0; }
       else if (still) { e.mvx = e.mvy = 0; sys.updateArm(e, dt); }
@@ -316,14 +317,7 @@
       if (e.acc > 0 && e.accT <= 0) sys.flushDmg(e);
       if (e.boss) sys.bodyHit(e, real);
       else if (e.def.nah) e.def.nah(e, real);   // eigene Regel für Berührung (schleichflug.js, kern.js)
-      else if (!p.dead && p.skill !== 'phase' && (!e.def.rand || p.skill === 'schild')) {   // Randgeschütze rammen nicht: das Schiff darf dicht heran
-        if (sys.near(e, p.x, p.y, 9 * K.ship)) {
-          const d = e.def;
-          if (p.skill === 'schild') { if (!e.guard) sys.kill(e); }   // der Wächter hält wie ein Boss jeder Berührung stand
-          else if (p.inv <= 0 && !(p.touchT > 0)) { sys.hurt((d.ram || SP.IMPACT.ram) * S.L.dmgMul, e); if (e.guard) p.touchT = Math.max(p.touchT, SP.IMPACT.fling.touch); else sys.kill(e); }
-          else if (p.hitT > 0 && !e.guard) sys.kill(e);   // kurz nach einem Treffer: kein Schaden am Schiff, der Gegner zerschellt trotzdem
-        }
-      }
+      else sys.rammen(e, real);
       /* Wingmen: ein Zusammenstoß zerstört den Wingman (für den Rest der Mission) und den Gegner */
       if (!e.dead && !S.over && !e.def.rand && !e.def.nah) for (let wi = S.wings.length - 1; wi >= 0; wi--) {
         const w = S.wings[wi];
@@ -335,6 +329,7 @@
         }
       }
     }
+    sys.rammMerken();
   }
   function updateEnemyShots(dt) {
     const S = G.S, p = S.p, real = dt;

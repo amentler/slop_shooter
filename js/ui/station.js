@@ -79,7 +79,7 @@
   SP.on('save', menu);
   A.back = function () { if (UI.view() === 'werkstatt' && run()) UI.show('station'); else back(); };
   A.runQuit = function (id, el) {
-    if (!el.dataset.sure) { el.dataset.sure = '1'; el.classList.add('danger'); el.textContent = 'Zurück zu Etappe 1? Nochmal tippen'; return; }
+    if (!H.sicher(el, 'Zurück zu Etappe 1? Nochmal tippen')) return;
     if (SP.act.runQuit(id).ok) { last = null; UI.toast('Mission beginnt wieder bei Etappe 1'); UI.show(UI.view()); }
   };
 })();
