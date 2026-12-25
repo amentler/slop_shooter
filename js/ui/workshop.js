@@ -529,7 +529,7 @@
     levelSet: function (arg) { stellen('setLevel', arg); },
     /* Detailblatt: Verkaufen in zwei Schritten (erst Rückfrage im Knopf); arg = Waffenschlüssel oder Upgrade-Art */
     sellW: function (arg, el) {
-      if (!el.dataset.sure) { el.dataset.sure = '1'; el.classList.add('danger'); el.innerHTML = (!SP.has(SP.WUP, arg) && SP.spareCount(arg) < 1 ? 'Installed in ' + esc(SP.otherShips(arg).join(', ')) + '. ' : '') + 'Really sell? ' + cr(SP.has(SP.WUP, arg) ? SP.UP_SELL : SP.sellValue(arg)); return; }
+      if (!UI.h.sicher(el, (!SP.has(SP.WUP, arg) && SP.spareCount(arg) < 1 ? 'Installed in ' + esc(SP.otherShips(arg).join(', ')) + '. ' : '') + 'Really sell? ' + cr(SP.has(SP.WUP, arg) ? SP.UP_SELL : SP.sellValue(arg)))) return;
       UI.bench.sell(arg);
     }
   });

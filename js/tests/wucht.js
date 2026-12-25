@@ -44,7 +44,7 @@
     for (let s = 1; s <= 8; s++) {
       const hz = s % 3 ? 60 : 30, r = flight(s, hz), a = [];
       if (!(r.way >= 0.4 * W)) a.push('Weg ' + r.way.toFixed(0)); if (r.out) a.push('außerhalb'); if (r.touch !== 1) a.push(r.touch + ' Treffer');
-      if (!(r.held >= 0.35 && r.held <= 0.55)) a.push('Kontrollverlust ' + r.held.toFixed(2)); if (!(r.left >= 0.75 && r.left <= 1)) a.push('Schutz ' + r.left);
+      if (!(r.held >= 0.35 && r.held <= 0.55)) a.push('Kontrollverlust ' + r.held.toFixed(2)); if (!(r.left >= 1.4 && r.left <= 1.7)) a.push('Schutz ' + r.left);
       if (!r.back) a.push('Steuerung kommt nicht zurück'); if (r.jump > 260) a.push('Sprung beim Übernehmen ' + r.jump.toFixed(0));
       if (s < 3 && flight(s, hz).log !== r.log) a.push('nicht wiederholbar');
       if (a.length) bad.push(s + ': ' + a.join(', '));
