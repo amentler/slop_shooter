@@ -26,7 +26,7 @@
     };
     const kachel = function (v) { return q('.dock-pane.on [data-drag="' + v + '"]'); }, fass = function (i) { return q('.dock-bay .sock[data-drop="s|' + i + '"]'); }, ziel = function () { const z = q('.droptarget'); return z ? z.dataset.drop : ''; };
     const zieh = function (el, nach, art) { const a = nimm(el, art), hub = art === 'touch' ? HUB : 0; pe('pointermove', document, a.x + 14, a.y, art); pe('pointermove', document, nach.x, nach.y + hub, art); return hub; };
-    const los = function (nach, hub, art) { pe('pointerup', document, nach.x, nach.y + hub, art); };
+    const los = function (nach, hub, art) { pe('pointerup', document, nach.x, nach.y + hub, art); document.body.click(); };   // wie im Browser folgt ein Klick: Ihn verschluckt UI.swallow
 
     ['touch', 'mouse'].forEach(function (art) {
       const s = setz(), wer = art === 'touch' ? 'Finger' : 'Maus'; let z = mitte(fass(1)), hub = zieh(kachel('w|blase:1'), z, art);
@@ -40,7 +40,7 @@
     /* Der Finger selbst zählt nicht: Er liegt auf der Fassung, das Zeichen darüber */
     let s = setz(), f = mitte(fass(1)); zieh(kachel('w|blase:1'), { x: f.x, y: f.y - HUB }, 'touch'); const d = ziel(); los({ x: f.x, y: f.y - HUB }, HUB, 'touch');
     ok('ZI Finger: nicht die Fassung unter dem Finger zählt, sondern die unter dem Zeichen', d !== 's|1' && s.slots[1] === null);
-    s = setz(); f = nimm(kachel('w|streu:1'), 'touch'); const h = !!q('.ghost'); pe('pointerup', document, f.x, f.y, 'touch');
+    s = setz(); f = nimm(kachel('w|streu:1'), 'touch'); const h = !!q('.ghost'); los(f, 0, 'touch');
     ok('ZI Finger: nur gehalten und losgelassen verschmilzt nichts', h && !q('.ghost') && s.inv['streu:1'] === 3);
     UI.wsTab('geraete'); const zu = q('.gsock:not([data-kind="shield"]):not(.full)'), vor = JSON.stringify(s.ships[s.ship].fit); f = mitte(zu); zieh(kachel('g|kapgen:2'), f, 'touch'); const n = zu.classList.contains('nofit') && q('.ghost').classList.contains('sperrt') && !q('.dock-why.on'); los(f, HUB, 'touch');
     ok('ZI Gerät über einer unpassenden Fassung: Zeichen wird rot, nichts wird eingebaut', n && JSON.stringify(s.ships[s.ship].fit) === vor); UI.wsTab('lager');
