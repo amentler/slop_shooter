@@ -44,7 +44,7 @@
     /* Warnung: Werte des Auftraggebers (Phantom, Attribute 6, Waffenkühler 4) über die Formel, nicht über feste Sekunden */
     ok('R Stufen der Hitzewarnung: keine, gelb über 20 s, rot bis 20 s', SP.heatStufe(Infinity) === 0 && SP.heatStufe(20.1) === 1 && SP.heatStufe(20) === 2 && SP.heatStufe(7.6) === 2);
     const st = { cool: 100 }, h = function (gen) { return SP.heatStufe(SP.heatInfo([{ on: true, heat: gen }], st).secs); };
-    ok('R Warnstufe aus Hitze gegen Kühlung', h(100) === 0 && h(104) === 1 && h(106) === 2);
+    ok('R Warnstufe aus Hitze gegen Kühlung', h(100) === 0 && h(103) === 1 && h(106) === 2);
     /* Bedienung: heiße Waffe am Schiff, kein „mehr" */
     s = setz({ 'streu:3:10:0': 1, 'blase:1': 1 }, ['streu:3:10:0']); UI.show('menu'); UI.show('werkstatt'); UI.wsTab('lager');
     const zeile = function () { const el = q('.dock-stats .hz.heat'); return el ? el.textContent + (el.classList.contains('rot') ? ' rot' : '') : ''; };

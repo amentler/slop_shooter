@@ -252,6 +252,9 @@
     rate: { name: 'Fire Rate Upgrade', short: 'Fire Rate', per: 0.15, heat: 0.05, heat3: 0.0034, color: '#ffe066', sym: 'F', desc: '+15% rate of fire for one weapon – and a lot more heat.' },
     crit: { name: 'Crit Upgrade', short: 'Crit', per: 0.04, color: '#ff6ad5', sym: 'C', desc: '+4% chance of critical hits (double damage) for one weapon.' }
   };
+  /* Je heißer das Schiff, desto mehr führt seine Kühlung ab: kalt = Anteil bei Hitze 0, ab voll arbeitet sie mit ganzer Kraft. Was dauerhaft geht und was überhitzt,
+     entscheidet allein die volle Kühlung; gut gekühlte Schiffe stehen aber nicht mehr bei 0, sondern pendeln sich ein (Auslastung 80 % = Hitze 20, bis 60 % = 0). */
+  SP.KUEHLUNG = { kalt: 0.6, voll: 40 };
   SP.HEAT_RESUME = 50;   // [A] nach dem Überhitzen feuern die Waffen erst wieder, wenn die Hitze auf die Hälfte gefallen ist
   SP.HEAT_LADUNG = 90;   // höchste Hitze einer einzelnen Ladung (Superwaffen)
 

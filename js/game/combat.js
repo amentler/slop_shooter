@@ -685,8 +685,9 @@
 
       /* Hitze: aktive Waffen heizen auf, die Kühlung führt ab; bei 100 ist die Bewaffnung gesperrt. */
       S.beams.length = 0;
-      if (dt > 0) p.kuehl = Math.min(1, p.heat / (st.cool * (S.kuehl || 1) * dt));   // so viel ihrer Leistung braucht die Kühlung in diesem Bild
-      p.heat = Math.max(0, p.heat - st.cool * (S.kuehl || 1) * dt);   // kuehl: Hitze oder Kälte des Umfelds (umfeld.js)
+      const kv = st.cool * (S.kuehl || 1) * dt, KQ = SP.KUEHLUNG, weg = Math.min(p.heat, kv * (KQ.kalt + (1 - KQ.kalt) * Math.min(1, p.heat / KQ.voll)));   // S.kuehl: Hitze oder Kälte des Umfelds (umfeld.js)
+      if (dt > 0) p.kuehl = Math.min(1, weg / kv);   // so viel ihrer Leistung braucht die Kühlung in diesem Bild
+      p.heat -= weg;
       if (p.overheat && p.heat <= SP.HEAT_RESUME) p.overheat = false;
       const stumm = sys.stumm();
       if (!S.over && !p.overheat && !stumm) {   // betäubt, geschleudert, nach einem Zusammenstoß oder ohne Strom (strom.js): die Waffen schweigen
