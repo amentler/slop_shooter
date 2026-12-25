@@ -12,10 +12,12 @@
      spiegel  Einsatz „Spiegelbild“ mit der Ausrüstung aus &von=m10-stark: &hp=0.9|0.5|0.2 (Phase des Duells) &sim=8 (Sekunden seit dem Auftritt); &wellen=20 = stattdessen dieser Zeitpunkt der Wellen
      nyx    Nyx, der Rivale: &von=pr-nyx1|pr-nyx2 &lage=jagd|salve|tarn|laden|offen|flucht &waffe=gewehr_lader (beim Laden) &hp=0.9|0.5|0.2 (Phase) &sim=6 (frühestens, Sekunden) &stumm=1 (ohne eigenes Feuer)
      mess   Bildzeiten: &mis=2&ab=60&bilder=600&mods=…  (Zeitraffer bis ab, dann Bilder rechnen und zeichnen)
+   Überall: &rahmen=378x676 = andere Bildgröße als 390 × 844.
    Der Seitentitel nennt am Ende „SCHAU OK …“. */
 (function () {
   'use strict';
   const q = new URLSearchParams(location.search), fr = document.getElementById('g'), m = q.get('m') || 'blatt';
+  if (q.get('rahmen')) { const g = q.get('rahmen').split('x'); fr.width = g[0]; fr.height = g[1]; }
   let win, SP;
   function seed(n) {
     let a = n >>> 0;

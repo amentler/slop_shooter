@@ -29,12 +29,16 @@
     const getarnt = bis(25, function () { return e.tarn; }); S.pb.length = 0; e.sch = e.schMax * 0.2; const s0 = e.sch, a = ziel(), b = schuss();
     laufe(0.2); ok('N in der Tarnung verlieren ihn Zielwaffen, Scharfschützen und suchende Geschosse', getarnt && e.tarn && a[0] === -1.23 && a[1] === -Math.PI / 2 && Math.abs(b.vx) < 1e-6 && sys.zielRang(e, 100) === Infinity);
     laufe(1); ok('N nur dabei lädt der Schild', e.tarn && e.sch > s0 + 0.1 * e.schMax);
+    sys.wo = { x: e.x, y: e.y, homing: 4 }; const rs = e.tarnT; sys.damage(e, e.maxhp * 0.02); sys.wo = null; ok('N verirrte suchende Geschosse verkürzen die Tarnung nicht', e.tarnT === rs);
     const rest = e.tarnT, hp0 = e.hp + e.sch; sys.woher = null; sys.damage(e, e.maxhp * 0.02); ok('N gezielte Treffer kommen an und verkürzen die Tarnung', e.hp + e.sch < hp0 && e.tarnT < rest - 0.3);
     ok('N getarnt feuert er nicht', e.mehr.every(function (m) { return m.k === 0 && !(m.n > 0); }));
-    e.tarnT = 0.4; sys.damage(e, e.maxhp * 0.02); laufe(0.05); ok('N Treffer beenden sie vorzeitig: längeres Fenster, mehr Schaden', !e.tarn && e.modus === 'auf' && e.mt > B.tarn.auf && e.wund && e.wund.x > 1);
+    e.tarnT = 0.4; sys.damage(e, e.maxhp * 0.02); laufe(0.05); ok('N Treffer beenden sie vorzeitig: langes Fenster, mehr Schaden', !e.tarn && e.modus === 'auf' && e.mt > 2 && e.wund && e.wund.x > 1);
     S.pb.length = 0; const c = schuss(); c.x = e.x > 200 ? 60 : 340; laufe(0.3); ok('N danach findet ihn die Zielsuche wieder', sys.zielRang(e, 100) < Infinity && Math.abs(c.vx) > 20 && Math.sign(c.vx) === Math.sign(e.x - c.x) && ziel()[0] !== -1.23);
     let lud = false, vor = e.sch = e.schMax * 0.3; laufe(6, function () { if (e.tarn) return false; if (e.sch > vor + 1e-9) lud = true; vor = e.sch; }); ok('N außerhalb der Tarnung lädt der Schild nie', !lud);
     const strahl = SP.buildWeapon('laser_drohne:1'), sm = { homing: 4, kreist: false, sturz: e, w: SP.buildWeapon('drohne:7') }; strahl.aim = true; strahl.ziel = e; e.tarn = true; ok('N auch ein gemerktes Ziel gibt die Zielsuche auf', sys.schwarm(sm, null, 0.016) !== e); e.tarn = false;
+
+    e = kampf(p2, 7); S = G.S; e.tarnRuhe = 0; bis(9, function () { return e.tarn; }); const nt = bis(5, function () { return !e.tarn; }), jaeh = e.modus === 'laden' && e.jaeh === B.tarn.hiebe; let leicht = false; laufe(6, function () { if (e.modus !== 'laden') return false; leicht = leicht || e.leicht.some(function (m) { return m.k > 0 || m.n > 0; }); });
+    ok('N läuft die Tarnung ungestört ab, folgt ein Überfall mit leichten und schweren Waffen, danach das Fenster', nt && jaeh && leicht && e.modus === 'offen' && !e.jaeh);
 
     /* Ansagen und Fenster */
     e = kampf(p2, 9); S = G.S; e.tarnRuhe = 99; const T = { min: 9, steht: 0, offen: 0, fest: true }; let x0 = 0;
@@ -42,14 +46,14 @@
     ok('N aufladbare Waffen sind mindestens 0,9 s angesagt, er steht dabei still und danach offen (' + T.min.toFixed(2) + ' s)', T.steht > 2 && T.min >= 0.9 && T.fest && T.offen > 60);
 
     /* Ausweichen, aber nicht perfekt */
-    const satz = function (m) { e.modus = m; e.mt = 9; e.ruheT = 0; e.dash = 0; e.vx = e.vy = 0; e.x = e.zx = 200; e.y = e.zy = 140; e.wegT = 9; S.pb.length = 0; S.eb.length = 0; e.gap = 9; S.pb.push({ x: 200, y: 400, vx: 0, vy: -560, form: 'bullet', dmg: 0, r: 3, z: 1, pierce: 9, hit: [e], life: 9, max: 9, age: 0, burn: 0, explode: 0, color: '#fff' }); let d = false; laufe(0.5, function () { d = d || e.dash > 0; }); return d; };
+    const satz = function (m) { e.modus = m; e.mt = 9; e.ruheT = 0; e.dash = 0; e.vx = e.vy = 0; e.x = e.zx = 200; e.y = e.zy = 140; e.wegT = 9; S.pb.length = 0; S.eb.length = 0; e.spur.forEach(function (s) { s.m = null; s.gap = 9; }); S.pb.push({ x: 200, y: 400, vx: 0, vy: -560, form: 'bullet', dmg: 0, r: 3, z: 1, pierce: 9, hit: [e], life: 9, max: 9, age: 0, burn: 0, explode: 0, color: '#fff' }); let d = false; laufe(0.5, function () { d = d || e.dash > 0; }); return d; };
     const jagd = satz('jagd'), offen = satz('offen'); e.modus = 'jagd'; ok('N er weicht im Flug aus, im offenen Fenster nicht', jagd && !offen);
 
     /* Phasen */
     e = kampf(p2, 3); S = G.S; const n1 = e.mehr.length; e.hp = e.maxhp * 0.6; laufe(0.1); const n2 = e.mehr.length, t2 = e.tarn; e.tarnT = 0; laufe(0.1); e.hp = e.maxhp * 0.3; laufe(0.1);
     ok('N drei, fünf, sechs Waffen; jede neue Phase beginnt getarnt', n1 === 3 && n2 === 5 && t2 && e.mehr.length === 6 && e.tarn);
     /* Die suchende Waffe: schnell und wendig, aber höchstens drei Geschosse und nur kurz */
-    e.tarnT = 0; laufe(0.1); e.modus = 'jagd'; e.mt = 0; e.tarnRuhe = 99; e.schwerI = 2; S.eb.length = 0; bis(6, function () { return S.eb.some(function (q) { return q.homing > 4; }); }); const su = S.eb.filter(function (q) { return q.homing > 0; });
+    e.gestoert = true; e.tarnT = 0; laufe(0.1); e.modus = 'jagd'; e.mt = 0; e.tarnRuhe = 99; e.schwerI = 2; S.eb.length = 0; bis(6, function () { return S.eb.some(function (q) { return q.homing > 4; }); }); const su = S.eb.filter(function (q) { return q.homing > 0; });
     ok('N die suchende Salve: höchstens drei Geschosse, Tempo und Drehung des Seeker Plasma Shot, ohne Stoß', su.length > 0 && su.length <= 3 && su.every(function (q) { return Math.abs(Math.hypot(q.vx, q.vy) - SP.buildWeapon('streu_blase_drohne:' + B.stufe, S.st).speed) < 1 && q.homing === 4.2 && !q.hit; }));
 
     /* Beute des Endgegners */
@@ -61,6 +65,7 @@
 
     /* Zwischengegner: Rückzug statt Tod */
     e = kampf(p1, 6); S = G.S; S.pickups.length = 0; ok('N als Zwischengegner ist er der Wächter der Etappe', S.guard === e && !S.boss && e.mehr.length === B.wache.waffen);
+    e.tarnRuhe = 9; sys.wo = { x: e.x, y: e.y, homing: 0 }; sys.damage(e, e.maxhp * 0.01); const gz = e.tarnRuhe; sys.wo.homing = 4; sys.damage(e, e.maxhp * 0.01); sys.wo = null; ok('N Treffer suchender Geschosse treiben ihn früher in die Tarnung, gezielte nicht', gz === 9 && e.tarnRuhe < 8.9);
     sys.damage(e, 1e9); ok('N auch ein riesiger Treffer tötet ihn nicht', !e.dead && e.hp > 0); e.hp = e.maxhp * 0.1; laufe(0.1); const flucht = e.modus === 'flucht', q1 = waffen().length, h = e.hp; sys.damage(e, 1e9); const y0 = e.y;
     ok('N er flieht unverwundbar und lässt genau eine seiner Waffen fallen', flucht && q1 === 1 && darf(4) && e.hp === h); laufe(3, function () { return !e.gone; }); ok('N er zieht nach oben ab, die Etappe ist geschafft', e.gone && e.y < y0 && S.over === 'win' && /RETREATS/.test(S.banner.txt));
 

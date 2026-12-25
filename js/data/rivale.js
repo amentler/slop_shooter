@@ -8,7 +8,7 @@
   'use strict';
   const SP = window.SP;
   SP.NYX = {
-    farbe: '#c8ff3d', r: 20, hits: [[0, 2, 13], [-13, 3, 7], [13, 3, 7]],   // Trefferflächen in Grundmaßen: so groß wie das eigene Schiff
+    farbe: '#c8ff3d', huelle: '#9d8bff', r: 20, hits: [[0, 2, 13], [-13, 3, 7], [13, 3, 7]],   // Trefferflächen in Grundmaßen: so groß wie das eigene Schiff
     /* Waffen in der Reihenfolge, in der sie dazukommen. x, y = Sitz am Schiff (Grundmaße, y nach vorn).
        leicht  feuert in Salven, Ansage und Schaden wie bei jedem Gegner (SP.ARMS). Dabei keine Strahlwaffe unter den ersten drei: Der Zwischengegner bliebe an ihr hängen (e.hold)
        schwer  lädt sichtbar auf, und Nyx steht dabei still: vor = Ansage (Grundzeit), rast = Anteil, ab dem die Richtung steht, dreh = so schnell zielt sie nach,
@@ -26,17 +26,19 @@
     /* Ausweichen: sieht = so weit voraus (Sekunden) bemerkt er ein Geschoss, reakt = so lange braucht er dafür, dauer und mal = Satz zur Seite, breit = Abstand, den er hält.
        Suchenden Geschossen weicht er nicht aus: dafür hat er die Tarnung */
     ausweichen: { sieht: 0.42, reakt: 0.1, dauer: 0.24, mal: 1.9, breit: 9, strahl: 0.4 },
-    flug: { rand: 38, oben: 84, tief: 0.36, neben: [62, 150], weg: [0.6, 1.15], traege: 0.11 },   // neben = so weit neben der Bahn des Spielers fliegt er
-    /* Tarnung: dauer Sekunden, darin füllt sich der leere Schild ganz; jeder Treffer verkürzt sie um kurz × Anteil am Leben; auf = Fenster danach, gestoert = Fenster, wenn Treffer sie beendet haben */
-    tarn: { dauer: 4.6, kurz: 30, auf: 1.3, gestoert: 2.4, bruch: 2.2 },
+    flug: { rand: 38, oben: 112, tief: 0.36, neben: [62, 150], weg: [0.6, 1.15], traege: 0.11 },   // neben = so weit neben der Bahn des Spielers fliegt er
+    /* Tarnung: dauer Sekunden, darin füllt sich der leere Schild ganz; jeder Treffer verkürzt sie um kurz × Anteil am Leben, verirrte suchende Geschosse ausgenommen; ab stoer Sekunden Kürzung gilt sie als aufgebrochen: auf = Fenster danach.
+       Läuft sie ungestört ab, taucht er mit einem Überfall auf: Er lädt sofort nacheinander hiebe schwere Waffen und feuert dabei die leichten;
+       peil = Treffer suchender Geschosse bringen die nächste Tarnung näher (Sekunden × Anteil am Leben): Wer nur zielsucht, sieht ihn öfter verschwinden */
+    tarn: { dauer: 4.6, kurz: 40, stoer: 1.3, auf: 2.4, bruch: 2.2, peil: 45, hiebe: 2 },
     schild: 0.15, wund: 1.45, voll: 34,   // Schild als Anteil des Lebens · Schaden im offenen Fenster · ab so vielen Geschossen wartet er
-    /* Verhalten je Fassung und Phase: waffen = Zahl der Waffen, jagd = Sekunden zwischen zwei schweren Schüssen, offen = Fenster nach dem Schuss, gap = Pause zwischen leichten Salven,
+    /* Verhalten je Fassung und Phase: waffen = Zahl der Waffen, jagd = Sekunden zwischen zwei schweren Schüssen, offen = Fenster nach dem Schuss, gap = Pause zwischen leichten Salven, zugleich = so viele davon auf einmal,
        ruhe = Pause zwischen zwei Ausweichsätzen, tarn = Abstand der Tarnungen, eile = Ansage der schweren Waffen mal diesem Wert */
-    wache: { waffen: 3, stufe: 3, jagd: 3.2, offen: 1.5, gap: 1, tempo: 270, ruhe: 1.5, tarn: 9, eile: 1, flucht: 0.15 },
+    wache: { waffen: 3, stufe: 3, jagd: 2.5, offen: 1.2, gap: 0.4, zugleich: 2, tempo: 270, ruhe: 1.5, tarn: 9, eile: 1, flucht: 0.15 },
     phasen: [
-      { waffen: 3, jagd: 3, offen: 1.4, gap: 0.9, tempo: 285, ruhe: 1.4, tarn: 13, eile: 1 },
-      { waffen: 5, jagd: 2.6, offen: 1.25, gap: 0.75, tempo: 300, ruhe: 1.2, tarn: 13, eile: 0.95 },
-      { waffen: 6, jagd: 2.1, offen: 1.15, gap: 0.6, tempo: 320, ruhe: 1, tarn: 12, eile: 0.9 }
+      { waffen: 3, jagd: 2.6, offen: 1.3, gap: 0.45, zugleich: 2, tempo: 285, ruhe: 1.4, tarn: 13, eile: 1 },
+      { waffen: 5, jagd: 2.6, offen: 1.2, gap: 0.5, zugleich: 2, tempo: 300, ruhe: 1.2, tarn: 13, eile: 0.95 },
+      { waffen: 6, jagd: 2.2, offen: 1.1, gap: 0.4, zugleich: 2, tempo: 320, ruhe: 1, tarn: 12, eile: 0.9 }
     ],
     ab: [0.68, 0.34], stufe: 4,   // Schwellen der Phasen · Stufe seiner Waffen als Endgegner: So bringen alle sechs beim Verkauf höchstens etwa die Hälfte der Prämie (GELDKURVE.md)
     beute: { erst: 6, wieder: 2 }   // Waffen, die der Endgegner beim ersten Sieg und bei Wiederholungen fallen lässt
@@ -44,7 +46,7 @@
   /* Nicht aufzählbar wie das Spiegelbild: Keine Liste (Begegnungen, Händler, Endlosmodus) führt ihn, solange er nur eine Probe ist */
   const stumm = function (o, k, v) { Object.defineProperty(o, k, { value: v, enumerable: false }); }, B = SP.NYX;
   stumm(SP.ENEMIES, 'nyx', { name: 'Nyx', hp: 700, r: B.r, speed: 270, ai: 'nyx', credits: 60, color: B.farbe });
-  stumm(SP.BOSSES, 'nyx', { name: 'Nyx', hp: 15000, zeit: 34, r: B.r, credits: 33300, color: B.farbe, hit: { push: 0.6 } });
+  stumm(SP.BOSSES, 'nyx', { name: 'Nyx', hp: 19000, zeit: 40, r: B.r, credits: 33300, color: B.farbe, hit: { push: 0.6 } });
   stumm(SP.ARMS.boss, 'nyx', B.waffen.map(function (w) { return w.id + ':' + B.stufe; }));
 
   /* Zwei Proben für alle Spieler (Ansicht „Scenarios“) mit der passenden Ausrüstung ihrer Mission */
@@ -54,13 +56,13 @@
   };
   probe('pr-nyx1', 'm4-passend', 'Nyx: First Contact', { versuche: [1, 2], waechter: [15, 30] }, {
     kulisse: 'guertel', stufe: 4, desc: 'Someone is hunting in the mine belt. Small, fast, and gone before you can lock on.',
-    hpMul: 3, dmgMul: 5.3, creditMul: 32, reward: 12000, first: 0,
-    guard: { type: 'nyx', name: 'Nyx', hp: 2600, zeit: 14, cr: 4500 },
+    hpMul: 3, dmgMul: 17, creditMul: 32, reward: 12000, first: 0,
+    guard: { type: 'nyx', name: 'Nyx', hp: 3400, zeit: 17, cr: 4500 },
     waves: [[1, 'drone', 8, 0.3, 's'], [6, 'jaeger', 5, 0.4, 'z'], [11, 'schuetze', 3, 0.5, 's'], [15, 'jaeger', 6, 0.3, 'r']]
   });
   probe('pr-nyx2', 'm6-passend', 'Nyx: Showdown', { versuche: [1.5, 2.5], boss: [60, 90] }, {
     kulisse: 'schlund', stufe: 6, desc: 'Nyx is back, with twice the weapons. Aim for the moments when she stands still.',
-    boss: 'nyx', hpMul: 4.2, dmgMul: 5.2, bossDmg: 0.45, creditMul: 40, reward: 85000, first: 21000,
+    boss: 'nyx', hpMul: 4.2, dmgMul: 5.2, bossDmg: 1.32, creditMul: 40, reward: 85000, first: 21000,
     waves: [[1, 'drone', 12, 0.2, 's'], [6, 'jaeger', 6, 0.35, 'z'], [11, 'schuetze', 4, 0.4, 's'], [16, 'jaeger', 8, 0.25, 'r']]
   });
 })();

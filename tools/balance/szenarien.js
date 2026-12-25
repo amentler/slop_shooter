@@ -145,7 +145,7 @@
         R.t += r.t; R.hits += r.hits; R.hot += r.hot; R.leer += r.leer; E.n++; E.t += r.t; E.hits += r.hits;
         if (r.win) {
           weg += v; tief = Math.min(tief, X.tief); E.weg.push(v); E.tief.push(100 * X.tief);
-          if (e === n - 1) { R.boss.push(X.boss); R.bossTief.push(100 * X.tiefB); sieg = true; } else R.waechter.push(X.wache);
+          if (e === n - 1) { R.boss.push(X.boss || (s.karte ? X.wache : 0)); R.bossTief.push(100 * X.tiefB); sieg = true; } else R.waechter.push(X.wache);
           at = !s.sonder && SP.save.run.at[L.id] ? JSON.parse(JSON.stringify(SP.save.run.at[L.id])) : null;
         } else { tot++; E.tot++; at = s.sonder ? null : JSON.parse(JSON.stringify(SP.save.run.at[L.id])); }
       }

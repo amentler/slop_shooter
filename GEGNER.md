@@ -486,7 +486,7 @@ Signaturwaffen (`js/data/signatur.js`, Angriff `js/game/signatur.js`, Beute `js/
 - Der Schaden hängt nicht vom Waffenschaden des Spielers ab, sondern steht je Art in `SP.ARMS.dmg`.
 - Beute: Bosse lassen immer zwei ihrer Waffen fallen, Elitegegner zu 80 %, größere Träger zu 22 %, kleine zu 8 %. Ein Träger lässt nie eine fremde Waffe fallen. Freie Waffendrops sind dafür seltener (15 statt 50 %).
 - Stufe: nur, was in der Mission fallen darf, und nie über der getragenen. Laser 3 in Mission 4 fällt als Stufe 2 (50 %), 1 (38 %) oder 3 (12 %).
-- Abweichung von `WAFFEN.md` 5.6: Dort lässt jeder Träger sicher fallen und Träger sind selten. Hier tragen mehr Gegner eine Waffe, dafür fällt sie bei kleinen selten. Zwischengegner gibt es noch nicht.
+- Abweichung von `WAFFEN.md` 5.6: Dort lässt jeder Träger sicher fallen und Träger sind selten. Hier tragen mehr Gegner eine Waffe, dafür fällt sie bei kleinen selten. Der erste Zwischengegner ist Nyx (8.7).
 
 ### 8.5 Wirkung von Treffern
 
@@ -503,3 +503,27 @@ Bossteile schleudern das Schiff (`bodyHit`): 43 bis 58 % der Feldbreite je nach 
 ### 8.6 Offen
 
 - Klette, Gruppen und Formationen (Abschnitt 3) und die fünf Zwischengegner (Abschnitt 4).
+- Nyx (8.7) in die Kampagne einbauen.
+
+### 8.7 Nyx, der Rivale
+
+Stand 25.12.2026, als zwei Proben unter „Scenarios“ zu fliegen (`pr-nyx1` Zwischengegner, `pr-nyx2` Endgegner), noch nicht in der Kampagne. Vorgabe: `SPIELDEFINITION.md`, „Rivale“. Werte `js/data/rivale.js`, Regeln `js/game/rivale.js`, Gestalt `js/gfx/rivale.js`, Selbsttest N `js/tests/rivale.js`, Bilder: Gegnerschau `m=nyx`.
+
+- **Gestalt:** schwarzer Jäger mit nach vorn gepfeilten Schwingen und giftgrünen Kanten, so groß und so schnell wie das eigene Schiff. Alle Waffen sitzen sichtbar am Rumpf; die gerade lädt oder feuert, ist doppelt so groß.
+- **Waffen,** alle auch für den Spieler:
+
+| Waffe | Rolle | ab |
+|---|---|---|
+| Gauss Repeater | gezielte Dreiersalve mit Ziellinie | Zwischengegner, Phase 1 |
+| Plasma Shot | langsamer Fächer, sperrt Raum | Zwischengegner, Phase 1 |
+| Precision Shot (lädt auf) | ein schneller, schwerer Schuss, Ziellinie über das ganze Feld | Zwischengegner, Phase 1 |
+| Railgun | angesagte Linie, trifft im selben Augenblick | Phase 2 |
+| Plasma Cannon (lädt auf) | eine große, langsame Kugel | Phase 2 |
+| Super Seeker Plasma Shot (lädt auf) | drei suchende Kugeln, so schnell und wendig wie der Seeker Plasma Shot des Spielers, wenig Schaden | Phase 3 |
+
+- **Ablauf:** Er fliegt neben der Bahn des Spielers, feuert die leichten Waffen nacheinander in Salven und weicht Geschossen mit einem kurzen Satz aus, dann erst nach einer Pause wieder. Zum Aufladen steht er still, ein Ring in Waffenfarbe läuft voll. Danach ist er kurz offen: glühender Kern, weiße Klammern, mehr Schaden, kein Ausweichen.
+- **Tarnung:** Er flimmert, bleibt aber zu sehen. Zielsuchende Geschosse, Zielwaffen, Wingmen, Entladung und Fernbeben verlieren ihn (`e.tarn`, `sys.zielRang`; Code, der sich ein Ziel merkt, prüft `tarn` selbst). Nur jetzt lädt sein Schild. Er feuert nicht. Jeder gezielte Treffer verkürzt die Tarnung (verirrte suchende Geschosse nicht); haben Treffer sie spürbar verkürzt (`tarn.stoer`), ist er danach 2,4 s lang offen. Läuft sie ungestört ab, folgt ein Überfall: Er lädt sofort nacheinander zwei schwere Waffen und feuert dabei die leichten. Treffer suchender Geschosse bringen die nächste Tarnung näher (`tarn.peil`): Mit Zielsuche allein verschwindet er öfter und kommt jedes Mal mit einem Überfall zurück. Er tarnt sich regelmäßig, bald nach dem Bruch des Schilds und beim Endgegner zu Beginn jeder Phase. Mit „Bewegung reduzieren“ steht das Flimmern still.
+- **Zwischengegner:** `guard: { type: 'nyx', name, hp, zeit, cr }` an einer Etappe genügt. Mit dem letzten Rest Leben flieht er nach oben und lässt eine seiner drei Waffen fallen; kein Treffer kann ihn vorher töten.
+- **Endgegner:** `boss: 'nyx'`. Beim ersten Sieg fallen alle sechs Waffen, danach zwei. Getragen werden sie auf Stufe 4, damit alle zusammen beim Verkauf höchstens die halbe Prämie bringen; der Selbsttest rechnet es nach.
+- **Ausnahme:** Der Seeker lenkt anders als alle Gegnergeschosse bis zuletzt (`b.nah = 0`), so verlangt vom Auftraggeber für höchstens eine Waffe. Jedem anderen Angriff entkommt das langsamste Schiff (nachgerechnet wie in Selbsttest Z).
+@MESSUNG@

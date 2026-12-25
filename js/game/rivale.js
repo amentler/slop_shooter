@@ -4,7 +4,7 @@
                       offen  Fenster: steht noch, nimmt mehr Schaden (e.wund) und weicht nicht aus
                       tarn   e.tarn = true: Die Zielsuche verliert ihn (sys.zielRang und alles, was sich ein Ziel merkt), nur jetzt lädt sein Schild. Er feuert nicht;
                              gezielte Treffer kommen an und verkürzen die Tarnung
-                      auf    enttarnt: Fenster wie offen, länger, wenn Treffer die Tarnung beendet haben
+                      auf    Treffer haben die Tarnung beendet: langes Fenster wie offen. Läuft sie ungestört ab, folgt statt dessen ein Überfall: laden mit e.jaeh (Zahl der schweren Schüsse), dabei feuern auch die leichten Waffen
                       flucht nur Zwischengegner: zieht nach oben ab, unverwundbar, die Etappe endet wie nach jedem Wächter
    Leichte Waffen laufen über sys.updateArm wie bei jedem Gegner, schwere hier (lange Ansage, eigener Schaden). e.mehr = Waffen der Phase; enemy-shots.js zeigt ihre Ansagen. */
 (function () {
@@ -12,20 +12,20 @@
   const SP = window.SP, G = SP.game, sys = G.sys, FX = SP.fx, V = SP.gfx.view, W = V.W, Q = G.bossKit, B = SP.NYX, Z = SP.SIZE.ship, LOCK = SP.ARMS.lock;
   const cap = Q.cap, rand = SP.util.rand;
 
-  function zeile(e, txt, farbe) { G.S.texts.push({ x: cap(e.x, 100, W - 100), y: e.y + 62, txt: txt, color: farbe || B.farbe, big: true, life: 1.5, t0: G.S.t }); }
+  function zeile(e, txt, farbe) { const halb = 12 + txt.length * 5.2; G.S.texts.push({ x: cap(e.x, halb, W - halb), y: e.y + 62, txt: txt, color: farbe || B.farbe, big: true, life: 1.5, t0: G.S.t }); }
   function einrichten(e, stufe) {
     e.made = e.type; e.nyx = true; e.z = Z; e.R = B.r; e.r = B.r * Z;
     sys.setHits(e, B.hits.map(function (h) { return h.slice(); }));
     e.alle = B.waffen.map(function (q) { const m = sys.armOf(q.id + ':' + stufe); m.q = q; m.schwer = !!q.vor; m.linie = !!q.linie; m.mx = q.x * Z; m.my = q.y * Z; if (q.sucht) m.hit = undefined; return m; });
-    e.modus = 'jagd'; e.mt = 2; e.vx = 0; e.vy = 0; e.zx = W / 2; e.zy = 130; e.wegT = 0; e.dash = 0; e.ruheT = 1; e.sieht = 0; e.brennt = 0; e.gap = 0.6; e.dran = 0; e.schwerI = 0; e.seite = SP.rng() < 0.5 ? -1 : 1;
-    sys.schildAn(e, { teil: B.schild, rate: 0, nach: 99, pause: 99, farbe: B.farbe, r: 31 * Z, bruch: function (e) { e.tarnRuhe = Math.min(e.tarnRuhe, B.tarn.bruch); } });   // Schild weg: bald sucht er die Tarnung
+    e.modus = 'jagd'; e.mt = 2; e.vx = 0; e.vy = 0; e.zx = W / 2; e.zy = 130; e.wegT = 0; e.dash = 0; e.ruheT = 1; e.sieht = 0; e.brennt = 0; e.spur = [{ m: null, gap: 0.6 }, { m: null, gap: 1.1 }]; e.dran = 0; e.schwerI = 0; e.seite = SP.rng() < 0.5 ? -1 : 1;
+    sys.schildAn(e, { teil: B.schild, rate: 0, nach: 99, pause: 99, farbe: B.huelle, zart: 0.55, r: 33 * Z, bruch: function (e) { e.tarnRuhe = Math.min(e.tarnRuhe, B.tarn.bruch); } });   // Schild weg: bald sucht er die Tarnung
   }
   /* Verhalten K der neuen Phase */
   function phase(e, K) {
     e.K = K; e.mehr = e.alle.slice(0, K.waffen); e.leicht = e.mehr.filter(function (m) { return !m.schwer; }); e.schwere = e.mehr.filter(function (m) { return m.schwer; });
     if (e.tarnRuhe === undefined) e.tarnRuhe = K.tarn * 0.75;
   }
-  function still(e) { e.mehr.forEach(function (m) { m.k = 0; m.n = 0; }); e.start = e.schwer = null; G.S.ebeams.forEach(function (b) { if (b.src === e) b.dead = true; }); }
+  function still(e) { e.mehr.forEach(function (m) { m.k = 0; m.n = 0; }); e.schwer = null; e.spur.forEach(function (s) { s.m = null; }); G.S.ebeams.forEach(function (b) { if (b.src === e) b.dead = true; }); }
   function modus(e, m, sek) { e.modus = m; e.mt = sek; }
 
   /* ---------- Flug ---------- */
@@ -74,14 +74,18 @@
   /* ---------- Waffen ---------- */
   function orte(e) { e.mehr.forEach(function (m) { m.x = e.x + m.mx; m.y = e.y + m.my; }); }
   function blick(e, dt) { if (G.S.p.dead) return; e.mehr.forEach(function (m) { if (m.k === 0 && !(m.n > 0)) m.a = sys.turn(m.a, sys.aimFrom(m.x, m.y), 3 * dt); }); }
-  /* Leichte Waffen: eine nach der anderen; e.start = die, die gerade dran ist */
+  /* Leichte Waffen reihum, höchstens K.zugleich auf einmal; s.m = Waffe, die in dieser Spur gerade dran ist */
   function salven(e, dt, neu) {
-    const S = G.S; e.gap -= dt;
-    if (!e.start && neu && e.gap <= 0 && !S.p.dead && S.eb.length <= B.voll) { e.start = e.leicht[e.dran++ % e.leicht.length]; e.start.t = 0; }
-    const m = e.start; if (!m) return;
-    e.arm = m; sys.updateArm(e, dt); e.arm = null;
-    if (m.k === 0 && !(m.n > 0)) { e.start = null; e.gap = e.K.gap * rand(0.85, 1.15); }   // Salve vorbei (oder gerade nicht erlaubt)
+    const S = G.S;
+    for (let i = 0; i < e.spur.length; i++) {
+      const s = e.spur[i]; s.gap -= dt;
+      if (!s.m && neu && i < e.K.zugleich && s.gap <= 0 && !S.p.dead && S.eb.length <= B.voll) { const m = e.leicht[e.dran++ % e.leicht.length]; if (!e.spur.some(function (x) { return x.m === m; })) { s.m = m; m.t = 0; } }
+      const m = s.m; if (!m) continue;
+      e.arm = m; sys.updateArm(e, dt); e.arm = null;
+      if (m.k === 0 && !(m.n > 0)) { s.m = null; s.gap = e.K.gap * rand(0.85, 1.15); }   // Salve vorbei (oder gerade nicht erlaubt)
+    }
   }
+  const frei = function (e) { return e.spur.every(function (s) { return !s.m; }); };
   /* Ein eingerasteter oder brennender Strahl hält ihn fest, sonst schwenkte er mit */
   function zielt(e) { return G.S.ebeams.some(function (b) { return b.src === e && b.t > b.warn * LOCK && b.t < b.warn + b.fire; }); }
   function schwer(e, m) {
@@ -104,12 +108,13 @@
   /* ---------- Tarnung und Fenster ---------- */
   function fenster(e, art, sek) { modus(e, art, sek); e.wund = { bis: G.S.t + sek, x: B.wund }; }
   function tarnen(e) {
-    still(e); e.tarn = true; e.tarnT = B.tarn.dauer; e.gestoert = false; modus(e, 'tarn', 99); e.wegT = 0; e.wund = null;
+    still(e); e.tarn = true; e.tarnT = B.tarn.dauer; e.gestoert = false; e.stoer = 0; e.jaeh = 0; modus(e, 'tarn', 99); e.wegT = 0; e.wund = null;
     FX.ring(e.x, e.y, 70, B.farbe, 0.4); SP.audio.play('skillReady'); zeile(e, 'CLOAKED');
   }
   function enttarnen(e) {
     const T = B.tarn; e.tarn = false; e.tarnRuhe = e.K.tarn; FX.ring(e.x, e.y, 60, '#ffffff', 0.35, { r0: 18 }); SP.audio.play('schildBruch');
-    if (e.gestoert) zeile(e, 'CLOAK BROKEN', '#ffffff'); fenster(e, 'auf', e.gestoert ? T.gestoert : T.auf);
+    if (e.gestoert || G.S.p.dead) { zeile(e, 'CLOAK BROKEN', '#ffffff'); fenster(e, 'auf', T.auf); return; }
+    zeile(e, 'AMBUSH'); e.jaeh = T.hiebe; e.spur[0].gap = 0.15; e.spur[1].gap = 0.5; schwer(e, e.schwere[e.schwerI++ % e.schwere.length]);
   }
   function laden(e, dt) {   // nur in der Tarnung: der leere Schild füllt sich über ihre volle Dauer
     if (!(e.schMax > 0) || e.sch >= e.schMax) return;
@@ -120,7 +125,9 @@
   function treffer(e, d) {
     if (e.modus === 'flucht') return 0;
     if (e.guard) d = Math.min(d, e.maxhp * e.K.flucht / 1.6);   // auch ein riesiger Treffer tötet ihn nicht: Er flieht
-    if (e.tarn) { e.tarnT -= B.tarn.kurz * d / e.maxhp; e.flimmer = G.S.t; if (e.tarnT <= 0) e.gestoert = true; }
+    const sucht = !!(sys.wo && sys.wo.homing);
+    if (e.tarn) { const k = sucht ? 0 : B.tarn.kurz * d / e.maxhp; e.tarnT -= k; e.stoer += k; e.flimmer = G.S.t; if (e.tarnT <= 0 || e.stoer >= B.tarn.stoer) e.gestoert = true; }
+    else if (sucht) e.tarnRuhe -= B.tarn.peil * d / e.maxhp;   // angepeilt: Er taucht früher ab
     return d;
   }
   SP.ENEMIES.nyx.treffer = SP.BOSSES.nyx.treffer = treffer;
@@ -132,13 +139,15 @@
     } else if (e.modus === 'laden') {
       const m = e.schwer; m.k = Math.min(1, m.k + dt / m.dauer);
       if (m.k < m.q.rast && !p.dead) m.a = sys.turn(m.a, m.q.sucht ? sys.aimFrom(m.x, m.y) : sys.leadFrom(m.x, m.y, m.q.sp, 0.7), m.q.dreh * dt);
-      if (m.k >= 1) { feuern(e, m); m.k = 0; e.schwer = null; fenster(e, 'offen', e.K.offen); }
+      if (m.k >= 1) { feuern(e, m); m.k = 0; e.schwer = null; if (e.jaeh > 0) e.jaeh--; if (e.jaeh > 0 && !p.dead) schwer(e, e.schwere[e.schwerI++ % e.schwere.length]); else fenster(e, 'offen', e.K.offen); }
+      salven(e, dt, e.jaeh > 0);
     } else if (e.modus !== 'jagd') {   // offen, auf
-      if ((e.mt -= dt) <= 0) { modus(e, 'jagd', e.K.jagd); e.gap = 0.25; e.wegT = 0; }
+      salven(e, dt, false);   // Angefangenes aus dem Überfall noch zu Ende
+      if ((e.mt -= dt) <= 0) { modus(e, 'jagd', e.K.jagd); e.spur[0].gap = 0.2; e.spur[1].gap = 0.6; e.wegT = 0; }
     } else {
       e.mt -= dt; const reif = e.mt <= 0 || e.tarnRuhe <= 0;
       salven(e, dt, !reif);
-      if (reif && !e.start && !zielt(e) && !S.test) {
+      if (reif && frei(e) && !zielt(e) && !S.test) {
         if (e.tarnRuhe <= 0) tarnen(e);
         else if (!p.dead && e.schwere.length) schwer(e, e.schwere[e.schwerI++ % e.schwere.length]);
       }

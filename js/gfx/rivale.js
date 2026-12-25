@@ -16,21 +16,21 @@
   function waffen(c, e, a) {
     for (const m of e.mehr) {
       const an = m.k > 0 || m.n > 0, k = an ? 1.25 + 0.2 * m.k : 0.62;
-      c.globalAlpha = a; art.put(c, gfx.gunPart(m.w), m.mx / e.z, m.my / e.z, m.a, k, k, 0);
+      c.globalAlpha = a * (an ? 1 : 0.75); art.put(c, gfx.gunPart(m.w), m.mx / e.z, m.my / e.z, m.a, k, k, 0);
     }
     c.globalAlpha = a;
   }
   function nyx(c, e, t, fl) {
     const S = SP.game.S, a = c.globalAlpha, ruhig = SP.game.sys.calm(), flink = Math.max(-1, Math.min(1, (e.vx || 0) / 330)); if (!e.mehr) return;
     if (e.tarn) {   // Flimmern: blasse Gestalt, dazu versetzte Abbilder und ein laufender Umriss. Nie ganz unsichtbar: Zielen soll sich lohnen
-      const zuck = S.t - (e.flimmer || -9) < 0.12, n = ruhig ? 0 : 1, fl0 = 0.2 + n * 0.1 * Math.sin(t * 23) * Math.sin(t * 7.3) + (zuck ? 0.3 : 0);
-      for (let i = 0; i < 2 * n; i++) { c.globalAlpha = a * 0.13; art.put(c, 'nyx', Math.sin(t * 31 + i * 2.4) * 6, Math.cos(t * 19 + i * 3.1) * 2.5, 0, 1, 1, 0); }
+      const zuck = S.t - (e.flimmer || -9) < 0.12, n = ruhig ? 0 : 1, fl0 = 0.32 + n * 0.12 * Math.sin(t * 23) * Math.sin(t * 7.3) + (zuck ? 0.3 : 0);
+      for (let i = 0; i < 2 * n; i++) { c.globalAlpha = a * 0.22; art.put(c, 'nyx', Math.sin(t * 31 + i * 2.4) * 6, Math.cos(t * 19 + i * 3.1) * 2.5, 0, 1, 1, 0); }
       c.globalAlpha = a * fl0; art.put(c, 'nyx', 0, 0, 0, 1, 1, 0);
-      c.globalAlpha = a * (zuck ? 1 : 0.62); c.strokeStyle = zuck ? '#ffffff' : COL; c.lineWidth = 1.7; c.setLineDash([5, 6]); c.lineDashOffset = -n * t * 46; art.path(c, UMRISS); c.stroke(); c.setLineDash([]);
+      c.globalAlpha = a * (zuck ? 1 : 0.9); c.strokeStyle = zuck ? '#ffffff' : COL; c.lineWidth = 2.1; c.setLineDash([7, 5]); c.lineDashOffset = -n * t * 46; art.path(c, UMRISS); c.stroke(); c.setLineDash([]);
       c.globalAlpha = a; return;
     }
     if (e.dash > 0 && !ruhig) for (let i = 2; i > 0; i--) { c.globalAlpha = a * 0.16; art.put(c, 'nyx', -e.dashV * i * 13, 0, 0, 1, 1, 0); }
-    c.globalAlpha = a; art.glow(c, 0, 0, 38, COL, 0.16);
+    c.globalAlpha = a; art.glow(c, 0, 0, 36, COL, 0.08);
     const schub = 0.75 + Math.min(0.5, Math.abs(e.vy || 0) / 500); art.flame(c, 'nyx', -5, -13, 0.7, schub, t); art.flame(c, 'nyx', 5, -13, 0.7, schub, t + 0.4);
     art.bank(c, 'nyx', flink, fl);
     waffen(c, e, a);
@@ -41,7 +41,7 @@
       art.glow(c, m.mx / e.z, m.my / e.z, 16 + 20 * m.k, m.w.color, 0.5 * m.k);
     }
     if (e.modus === 'offen' || e.modus === 'auf') {   // Fenster: glühender Kern, vier Klammern
-      const q = ruhig ? 0.8 : 0.7 + 0.3 * Math.sin(t * 9); art.glow(c, 0, -2, 24, '#ff7a2e', 0.75 * q);
+      const q = ruhig ? 0.8 : 0.7 + 0.3 * Math.sin(t * 9); art.glow(c, 0, -3, 17, '#ff7a2e', 0.7 * q);
       c.globalAlpha = a * q; c.strokeStyle = '#ffffff'; c.lineWidth = 2.2; c.beginPath(); for (let i = 0; i < 4; i++) { const w = i * TAU / 4 + TAU / 8; c.moveTo(Math.cos(w - 0.32) * 36, Math.sin(w - 0.32) * 36); c.arc(0, 0, 36, w - 0.32, w + 0.32); } c.stroke();
     }
     c.globalAlpha = a;
