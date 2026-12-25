@@ -13,10 +13,10 @@
   };
   /* id wie im HUD · name = Wort neben dem Balken · satz = Erklärung in der Pause */
   Z.liste = [
-    { id: 'hull', name: 'Leben', satz: 'Leer heißt: Schiff zerstört.' },
-    { id: 'shield', name: 'Schild', satz: 'Fängt Treffer ab und lädt sich ohne Treffer wieder auf.' },
-    { id: 'heat', name: 'Hitze', satz: 'Steigt beim Schießen. Voll heißt: Die Waffen pausieren, bis es abkühlt.' },
-    { id: 'energy', name: 'Energie', satz: 'Speist Schild, Antrieb und Kühler. Leer heißt: Alles davon wird schwach.' }
+    { id: 'hull', name: 'Hull', satz: 'Empty means: ship destroyed.' },
+    { id: 'shield', name: 'Shield', satz: 'Absorbs hits and recharges while you aren\'t being hit.' },
+    { id: 'heat', name: 'Heat', satz: 'Rises as you fire. Full means: weapons pause until it has dropped to half.' },
+    { id: 'energy', name: 'Energy', satz: 'Powers weapons, shield, drive and cooling. At zero the whole ship shuts down for 2 seconds. Running low? Switch a weapon off.' }
   ];
   Z.svg = function (id) { return '<svg class="zei ' + id + '" viewBox="0 0 64 64" aria-hidden="true"><path d="' + Z.pfad[id] + '"/></svg>'; };
   /* Erklärung aller vier Balken (Pause) */

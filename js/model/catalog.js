@@ -28,8 +28,8 @@
      Sie entsteht nur aus genau diesem Satz, behält ihre eigenen Werte und erbt nichts. */
   Object.keys(M).forEach(function (id) {
     const d = M[id], c = d.color;
-    if (!Array.isArray(c) || !c[0]) throw new Error('Waffe ohne Farbe: ' + id);
-    (d.from || []).forEach(function (b) { if (!SP.has(M, b)) throw new Error('Fusion aus unbekannter Waffe: ' + id + ' (' + b + ')'); });
+    if (!Array.isArray(c) || !c[0]) throw new Error('Weapon without color: ' + id);
+    (d.from || []).forEach(function (b) { if (!SP.has(M, b)) throw new Error('Fusion of unknown weapon: ' + id + ' (' + b + ')'); });
     d.color = c[0]; d.c2 = c[1] || '#ffffff'; d.c3 = c[2] || '#ff3d2e';
   });
 
@@ -44,7 +44,7 @@
        wave   – Geschosse pendeln seitlich um die Flugbahn; Strahlen schwenken hin und her
        homing – Geschosse lenken auf das nächste Ziel; Strahlen und Flammen richten sich selbst aus                  */
   const BASES = SP.BASE_ORDER, T = SP.TRAITS.base;
-  BASES.forEach(function (b) { if (!SP.has(M, b) || (M[b].from && !M[b].grund)) throw new Error('Unbekannte Basiswaffe in BASE_ORDER: ' + b); });
+  BASES.forEach(function (b) { if (!SP.has(M, b) || (M[b].from && !M[b].grund)) throw new Error('Unknown base weapon in BASE_ORDER: ' + b); });
   const OLD = BASES.filter(function (b) { return !SP.has(T, b); }), NEW = BASES.filter(function (b) { return SP.has(T, b); });
   /* Kennung der Fusion aus genau diesen Basiswaffen (undefined = keine) */
   const BIT = {}, SETS = {};   // Zutaten als Bitmaske: unabhängig von der Reihenfolge und schnell
@@ -120,7 +120,11 @@
       const D = L.druck;
       n = n0 + (has('kanone') ? D.kanone : 0) + (has('streu') ? D.streu : 0) + (m.fern ? D.drohne : 0);
       m.size = D.size; m.speed = (m.speed || 1) * D.speed;
-      if (!m.fern) { m.arc = has('gewehr') ? D.eng : D.arc; m.range = (m.range || 1) * D.range / (0.5 + 0.5 * D.size); }
+      if (!m.fern) {
+        m.arc = has('gewehr') ? D.eng : D.arc; m.range = (m.range || 1) * D.range / (0.5 + 0.5 * D.size);
+        if (has('streu')) m.reihe = D.reihe;
+      }
+      if (has('kanone')) { if (!m.fern) m.roll = D.roll; m.range = (m.range || 1) * (m.fern ? D.beben : D.naeher); }
     }
     else if (m.form === 'beam') {
       m.burst = L.beam.burst; m.width = (m.width || 1) * L.beam.width; if (m.pierce) m.pierce = 99;   // der reine Energiestrahl endet auch aufgeladen am ersten Ziel
@@ -131,17 +135,17 @@
       n = n0 + L.flame.count + (has('streu') ? 2 : 0); m.salvo = L.flame.salvo; m.size = (m.size || 1) * L.flame.size; m.range = (m.range || 1) * L.flame.range; m.arc = Math.max(m.arc || 0, L.flame.arc);
     } else if (has('streu')) {
       const ring = has('kanone') ? L.nova.zwei : L.nova.count;   // mit Schnellfeuer: zwei Ringe kurz nacheinander
-      n = ring; m.arc = 2 * Math.PI * (n - 1) / n; m.pierce = (m.pierce || 0) + 2; if (has('kanone')) m.salvo = 2;
+      n = ring; m.arc = 2 * Math.PI * (n - 1) / n; m.pierce = (m.pierce || 0) + 2; if (has('kanone')) m.salvo = 2; m.wende = L.nova.wende;
     }
     else if (has('kanone')) {
       m.salvo = L.hail.salvo; m.jitter = (m.jitter || 0) + L.hail.jitter;
       if (n < 2 && (has('welle') || has('drohne'))) { n = 2; m.salvo /= 2; m.arc = 0.2; }
     }
-    else if (has('drohne')) { n = L.swarm.count; m.arc = L.swarm.arc; }
-    else if (has('welle')) { n = L.front.count; m.arc = L.front.arc; }
+    else if (has('drohne')) { n = L.swarm.count; m.arc = L.swarm.arc; m.wende = L.swarm.wende; }
+    else if (has('welle')) { n = L.front.count; m.arc = L.front.arc; m.wende = L.front.wende; }
     else { m.size = (m.size || 1) * L.single.size; m.pierce = (m.pierce || 0) + L.single.pierce; if (m.explode) m.explode = Math.round(m.explode * L.single.blast); }
     m.count = n - 1; m.charge = 1; m.rate = 1 / (time * B.rate);
-    m.dmg = total / (n * (m.salvo || 1));
+    m.dmg = total * (m.homing && (m.form === 'bullet' || m.form === 'orb') ? L.swarm.such : 1) * (m.salvo > 1 && has('kanone') && !has('streu') && (m.form === 'bullet' || m.form === 'orb') ? L.hail.dmg : 1) / (n * (m.salvo || 1));
     m.heat = heatSec / (m.rate * n * (m.salvo || 1));
     return m;
   };
@@ -167,7 +171,7 @@
       Object.assign(m, q.setzt || {});
     });
     enter(set, { name: zu.slice(1).reverse().map(function (b) { return F[b].pre; }).join('') + main.name, from: set.slice(), gen: true, color: zu.length > 1 ? tint(F[farbe].color, zu.filter(function (b) { return b !== farbe; })) : main.color,
-      c2: '#ffffff', c3: has('flamme') ? M.flamme.c3 : M.stoss.c3, desc: 'Stoßwelle: ' + zu.map(function (b) { return F[b].tip; }).join('; ') + '.', m: m });
+      c2: '#ffffff', c3: has('flamme') ? M.flamme.c3 : M.stoss.c3, desc: 'Shockwave: ' + zu.map(function (b) { return F[b].tip; }).join('; ') + '.', m: m });
   };
   /* Gummigeschoss auf der Waffe aus den übrigen Zutaten: Sie behält ihr Profil und prallt ab (Strahlen knicken, Fronten kehren um). */
   const federnd = function (set) {
@@ -175,7 +179,7 @@
     if (!core || core.m.form === 'aura') { coated(set); return; }   // nur Rohstoffe: Der Gummiball selbst trägt sie
     Object.keys(core.m).forEach(function (k) { m[k] = core.m[k]; });
     const art = Q.art[m.form] || Q.art.schuss;
-    m.prall = m.form === 'front' ? Q.front : Q.prall; m.dmg = (m.dmg || 1) * Q.dmg;
+    m.prall = m.form === 'front' ? Q.front : Q.prall; m.dmg = (m.dmg || 1) * Q.dmg * (m.form === 'beam' && m.count ? Q.bund : 1);
     enter(set, { name: art[0] + core.name, from: set.slice(), gen: true, color: Q.farbe[set.join('_')] || tint(core.color, ['gummi']), c2: M.gummi.color, c3: core.c3, desc: core.name + ': ' + art[1] + '.', m: m });
   };
   /* Gummi mit Elektro: Jeder Treffer lähmt, springt über und prallt ab, gleich was sonst noch darin steckt. */
@@ -186,8 +190,9 @@
       const rest = set.filter(function (b) { return b !== 'lader'; });
       const src = ofSet(rest);
       if (!src || src.m.form === 'aura') { coated(set); return; }
+      const m = superOf(src, set);
       enter(set, { name: T.lader.pre + src.name, from: set.slice(), gen: true, color: tint(src.color, ['lader']), c2: src.c2, c3: src.c3,
-        desc: src.name + ': ' + T.lader.tip + '.', m: superOf(src, set) });
+        desc: src.name + ': ' + T.lader.tip + '.' + (m.roll ? T.lader.tipRoll : '') + (m.reihe ? T.lader.tipReihe : ''), m: m });
       return;
     }
     if (set.indexOf('gummi') >= 0) { federnd(set); return; }
@@ -228,6 +233,18 @@
     });
   };
   const power = function (m) { return (m.dmg || 1) * (m.rate || 1) * (1 + (m.count || 0)); };
+  /* Boden (SP.TRAITS.boden): hebt den Schaden der erzeugten Fusion id auf den ihrer stärksten vergleichbaren Zutat. Aufgerufen, wenn das Erbe steht (traits.js). */
+  SP.boden = function (id) {
+    const d = M[id], F = SP.TRAITS.boden, kraft = function (m) { return power(m) * (m.salvo || 1); }, art = function (m) { return m.form || 'bullet'; };
+    if (!d.gen || d.from.length > 4) return;
+    let soll = 0; const lenkt = d.m.homing && (art(d.m) === 'bullet' || art(d.m) === 'orb');
+    d.from.forEach(function (b) {
+      const t = ofSet(d.from.filter(function (x) { return x !== b; }));
+      if (!t || art(t.m) !== art(d.m) || !t.m.charge !== !d.m.charge || !t.m.fern !== !d.m.fern || t.m.form === 'aura') return;
+      soll = Math.max(soll, (d.m.prall && art(d.m) === 'beam' && d.m.count && !t.m.count ? SP.TRAITS.gummi.bund : 1) * kraft(t.m) * (b === 'gummi' ? F.gummi : b === 'drohne' ? (lenkt ? F.such : F.ziel) : F.plus));
+    });
+    if (soll > kraft(d.m)) d.m.dmg = (d.m.dmg || 1) * soll / kraft(d.m);
+  };
   const combine = function (set) { if (allowed(set)) { make(set); if (idOf(set) && inSet(set)('gummi') && inSet(set)('blitz')) schock(M[idOf(set)]); } };
   const vierer = function (set) {
     combine(set);
@@ -252,12 +269,37 @@
   mengen(2).forEach(combine); mengen(3).forEach(combine); mengen(4).forEach(vierer);
   mengen(1).map(mitGummi).forEach(combine); mengen(2).map(mitGummi).forEach(combine); mengen(3).map(mitGummi).forEach(vierer);
 
+  /* Stoffe färben kräftig (SP.STOFF.farbe): Jede erzeugte Waffe mit Feuer, Eis, Elektro oder Licht nimmt den Ton eines ihrer Stoffe, der sich von ihren Zutaten und
+     ihren Geschwistern (ein Baustein getauscht) am meisten abhebt; ein zweiter Stoff färbt den Kern, der Ton selbst die Spur. Von Hand gebaute behalten ihre Farben. */
+  (function () {
+    const F = SP.STOFF.farbe, STOFFE = Object.keys(F), hart = function (d) { const f = d.m.form || 'bullet'; return f === 'beam' || f === 'flame' ? 'strahl' : 'schuss'; };
+    const rgb = function (h) { return [1, 3, 5].map(function (i) { return parseInt(h.slice(i, i + 2), 16); }); }, weit = function (a, b) { return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); };
+    const mische = function (a, b, k) { const v = rgb(b); return '#' + rgb(a).map(function (x, i) { return ('0' + Math.round(x + (v[i] - x) * k).toString(16)).slice(-2); }).join(''); };
+    const fertig = {}, ids = Object.keys(M).filter(function (id) { const d = M[id]; return d.from && !d.einzel; }).sort(function (a, b) { return M[a].from.length - M[b].from.length; });
+    ids.forEach(function (id) {
+      const d = M[id], s = STOFFE.filter(function (x) { return d.from.indexOf(x) >= 0; }), art = hart(d), feuer = s.indexOf('flamme') >= 0;
+      if (!d.gen || !s.length) return;
+      const nah = [], voll = setKey(d.from), farbe = function (z) { if (z && z !== id && M[z]) nah.push(rgb(M[z].color)); };
+      d.from.forEach(function (b) {
+        const rest = voll & ~BIT[b]; farbe(SETS[rest]);
+        BASES.forEach(function (x) { const z = !(rest & BIT[x]) && x !== b && SETS[rest | BIT[x]]; if (z && fertig[z]) farbe(z); });
+      });
+      let best = null, bd = -1, von = '';
+      s.forEach(function (x) { F[x][art].forEach(function (t) {
+        let c = mische(t, d.color, SP.STOFF.kern); if (art === 'schuss') c = SP.shotColor(c, feuer);
+        const v = rgb(c), a = nah.reduce(function (m, n) { return Math.min(m, weit(v, n)); }, 999);
+        if (a > bd) { bd = a; best = c; von = x; }
+      }); });
+      const zwei = s.filter(function (x) { return x !== von; })[0];
+      d.color = best; d.c3 = F[von][art][0]; d.c2 = zwei ? F[zwei][art][1] : F[von].hell; fertig[id] = true;
+    });
+  })();
   Object.keys(M).forEach(function (id) {   // Projektile: Farben für Symbol, Knopf, Schuss und Spur zugleich
     const d = M[id], f = d.m.form || 'bullet';
     if (f === 'bullet' || f === 'orb' || f === 'front') { d.color = SP.shotColor(d.color, (d.from || []).indexOf('flamme') >= 0); d.c2 = SP.shotColor(d.c2); d.c3 = SP.shotColor(d.c3); }
   });
-  Object.keys(SP.TRAITS.names).forEach(function (id) { if (!SP.has(M, id)) throw new Error('Eigenname ohne Waffe: ' + id); });
-  Object.keys(SP.EIGENHEIT).forEach(function (id) { if (!SP.has(M, id)) throw new Error('Unbekannte Waffe in EIGENHEIT: ' + id); Object.assign(M[id].m, SP.EIGENHEIT[id]); });
+  Object.keys(SP.TRAITS.names).forEach(function (id) { if (!SP.has(M, id)) throw new Error('Name without weapon: ' + id); });
+  Object.keys(SP.EIGENHEIT).forEach(function (id) { if (!SP.has(M, id)) throw new Error('Unknown weapon in EIGENHEIT: ' + id); Object.assign(M[id].m, SP.EIGENHEIT[id]); });
 
   /* ---------- Fusionswege ----------
      Einmal beim Laden berechnet: ROUTES[Fusion] = Liste von Zutaten-Paaren [Waffe, Waffe]; PAIRS['a|b'] = Fusion, die aus
@@ -311,7 +353,7 @@
   const wege = function (id) {
     const sum = function (r) { return SP.baseCost(r[0]) + SP.baseCost(r[1]); };
     ROUTES[id] = routesOf(id).map(function (r, i) { return { r: r, i: i }; }).sort(function (a, b) { return sum(a.r) - sum(b.r) || a.i - b.i; }).map(function (x) { return x.r; });
-    if (M[id].from && !ROUTES[id].length) throw new Error('Fusion ohne Weg: ' + id);
+    if (M[id].from && !ROUTES[id].length) throw new Error('Fusion without a route: ' + id);
   };
   Object.keys(M).forEach(wege);
   /* Herstellungswege einer Fusion: Liste von Zutaten-Paaren [Waffe, Waffe] (eine Kopie – der Aufrufer darf sie ändern). */
@@ -395,17 +437,21 @@
      Gedrosselt kommt die gestellte Feuerrate dazu: "gewehr:2:3:1:0" hat 3 eingebaut und schießt wie mit 0. Besitz, Wert und
      Ausbau rechnen mit rate, nur der Schuss (SP.buildWeapon) mit soll. Ältere Fassungen des Spiels überlesen den fünften Teil.
      Der sechste Teil ist die Veredelung v (js/model/veredelung.js): "gewehr:2:3:1:0:12"; ungedrosselt bleibt der fünfte leer:
-     "laser:7:0:0::12". Ohne Veredelung fehlt er, der Schlüssel ist dann derselbe wie früher. */
-  SP.key = function (id, lvl, rate, crit, soll, v) {
-    return id + ':' + lvl + (rate || crit || v ? ':' + (rate || 0) + ':' + (crit || 0) : '') + (soll < rate ? ':' + soll : v ? ':' : '') + (v ? ':' + v : '');
+     "laser:7:0:0::12". Ohne Veredelung fehlt er, der Schlüssel ist dann derselbe wie früher.
+     Der siebte Teil ist die gestellte Waffenstufe stell, nur wenn sie unter der eingebauten liegt: "laser:3:0:0:::2" ist eine Waffe
+     der Stufe 3, die wie Stufe 2 schießt. Schuss, Hitze, Strom und alles Stufenabhängige rechnen mit stell; Besitz, Wert, Ausbau und
+     Fusion mit lvl. */
+  SP.key = function (id, lvl, rate, crit, soll, v, stell) {
+    const tief = stell >= 1 && stell < lvl, m = v || tief;
+    return id + ':' + lvl + (rate || crit || m ? ':' + (rate || 0) + ':' + (crit || 0) : '') + (soll < rate ? ':' + soll : m ? ':' : '') + (m ? ':' + (v || '') : '') + (tief ? ':' + stell : '');
   };
-  SP.keyOf = function (p) { return SP.key(p.id, p.lvl, p.rate, p.crit, p.soll, p.v); };
+  SP.keyOf = function (p) { return SP.key(p.id, p.lvl, p.rate, p.crit, p.soll, p.v, p.stell); };
   /* Veredelung aus einem Schlüsselteil: ganze Zahl ab 0 */
   SP.vLesen = function (x) { const v = Math.floor(+x); return v > 0 ? Math.min(SP.ENDLOS.veredelung.max, v) : 0; };
   SP.parseKey = function (k) {
-    const p = String(k).split(':'), lvl = Math.floor(+p[1]), up = function (v) { return Math.min(SP.WUP_MAX, Math.max(0, Math.floor(+v || 0))); };
+    const p = String(k).split(':'), lvl = Math.floor(+p[1]), st = Math.floor(+p[6]), up = function (v) { return Math.min(SP.WUP_MAX, Math.max(0, Math.floor(+v || 0))); };
     if (SP.has(SP.WEAPON_ALIAS, p[0])) p[0] = SP.WEAPON_ALIAS[p[0]];
-    return SP.has(SP.MODULES, p[0]) && lvl >= 1 && lvl <= SP.WEAPON_MAX_LVL ? { id: p[0], lvl: lvl, rate: up(p[2]), crit: up(p[3]), soll: p[4] === undefined || p[4] === '' ? up(p[2]) : Math.min(up(p[2]), up(p[4])), v: SP.vLesen(p[5]) } : null;
+    return SP.has(SP.MODULES, p[0]) && lvl >= 1 && lvl <= SP.WEAPON_MAX_LVL ? { id: p[0], lvl: lvl, rate: up(p[2]), crit: up(p[3]), soll: p[4] === undefined || p[4] === '' ? up(p[2]) : Math.min(up(p[2]), up(p[4])), v: SP.vLesen(p[5]), stell: st >= 1 && st < lvl ? st : lvl } : null;
   };
 
   /* ---------- Waffen-Drops ---------- */
@@ -418,9 +464,10 @@
     const id = ids[Math.floor(Math.random() * ids.length)];
     let r = Math.random() * row.reduce(function (a, b) { return a + b; }, 0), lvl = 1;
     for (let i = 0; i < row.length; i++) { r -= row[i]; if (r < 0) { lvl = i + 1; break; } }
-    return { id: id, lvl: Math.min(SP.WEAPON_MAX_LVL - 1, lvl) };   // die höchste Stufe entsteht nur durch Verschmelzen
+    return { id: id, lvl: Math.min(SP.WEAPON_MAX_LVL - (missionNr > SP.WEAPON_DROP.ZEILE ? 0 : 1), lvl) };   // die höchste Stufe entsteht nur durch Verschmelzen
   };
   /* Stufenverteilung der Waffen-Drops einer Mission (Gewichte für Stufe 1, 2, …; SP.WEAPON_DROP.lvl) und die höchste Stufe darin. */
-  SP.dropLevels = function (missionNr) { const t = SP.WEAPON_DROP.lvl; return t[Math.max(0, Math.min(t.length, missionNr) - 1)]; };
+  SP.fundZeile = function (stufe) { return SP.KAMPAGNE.aktiv > 1 ? SP.WEAPON_DROP.ZEILE + stufe : stufe; };   // Zeile der Kampagne für eine Mission dieser Stufe
+  SP.dropLevels = function (missionNr) { const Z = SP.WEAPON_DROP.ZEILE, t = missionNr > Z ? SP.WEAPON_DROP.kampagne : SP.WEAPON_DROP.lvl; if (missionNr > Z) missionNr -= Z; return t[Math.max(0, Math.min(t.length, missionNr) - 1)]; };
   SP.dropMaxLvl = function (missionNr) { let m = 1; SP.dropLevels(missionNr).forEach(function (w, i) { if (w > 0) m = i + 1; }); return m; };
 })();

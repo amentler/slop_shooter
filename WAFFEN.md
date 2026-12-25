@@ -94,6 +94,26 @@ Bis der Bauplan (Abschnitt 1) kommt, gilt `js/model/catalog.js`:
     Aufladen: 0,12 bis 0,18 s Sog in einem Kreis von 70 bis 95 px um den vordersten Gegner auf der Schusslinie, der die Gruppe sammelt; die Zeit geht von der nächsten Ladung ab.
   - Folgeknalle je Waffe: 12 auf Vorrat, 4 je Sekunde kommen nach. Gezeichnet giftgrün, von Gegner zu Gegner versetzt; Eisbruch türkis mit Scherben und gezacktem Ring.
   - Deckel: 24 wartende Folgeknalle (3 je Zehntelsekunde gezeichnet), 45 Splitter, 36 Rückkehrer. Bosse bekommen von Folgeknallen und Rückkehrern ein Viertel, insgesamt höchstens +10 %.
+- **Stoffe im Feld** (`SP.STOFF`, `js/model/stoffe.js`, `js/game/stoffe.js`, `js/gfx/stoffe.js`): Was Feuer, Eis, Elektro oder Licht enthält, lässt beim Treffer etwas zurück, in jeder Form und jeder
+  Fusion; mit zwei Stoffen beides. Das Waffenblatt nennt es (`H.stoffListe`). Rohe Stoffe am Schiff haben es nicht.
+  - Feuer: ein Brandfleck, 2,4 s, brennt jeden darin mit 22 % des Schadens je Sekunde der Waffe und sinkt langsam. Flecken einer Waffe stapeln sich nicht, neue Treffer frischen auf.
+  - Eis: ein Kristall, der nach 1,3 s oder bei Berührung in sechs kühlende Splitter zerspringt; wer schon in ihm steckt, bekommt keinen ab.
+  - Elektro: ein Draht vom Getroffenen zum nächsten Nachbarn in 190 px, 1,6 s, trifft jeden, der ihn berührt. Er folgt beiden Enden und reißt ab 300 px.
+  - Licht: hinter dem Ziel brechen drei Strahlen auseinander, treffen, was dort fliegt, und blenden 0,7 s (Bosse nicht).
+  - Der Schaden ist ein Anteil des Schadens je Sekunde, nicht des Treffers, und kommt aus einem Vorrat je Waffe: Schnellfeuer hat davon nicht mehr als ein schwerer Schuss. Bosse und
+    Wächter bekommen die Hälfte. Obergrenzen über alle Waffen: 10 Flecken, 8 Kristalle, 10 Drähte, 6 Prismen, je Waffe höchstens drei (Licht zwei). Alles liegt im Bild unter den Gegnern,
+    also auch unter Gegnerschüssen und Ansagen.
+  - Farbe: Jede erzeugte Waffe mit einem Stoff nimmt aus dessen drei Tönen (`SP.STOFF.farbe`) den, der sich von ihren Zutaten und Geschwistern am meisten abhebt; ein zweiter Stoff
+    färbt den Kern. Dazu die Spur: Glut, kalter Dunst mit Kristallen, gezackter Funke, drei Farbstreifen.
+- **Angleichung** (Messung: `BALANCE.md` 31), alles Regeln, keine Einzelwerte:
+  - Fronten ermüden: Der n-te weitere Getroffene bekommt 1 / (1 + `zehrt` · n) des Schadens (`SP.STOSS.zehrt`, aufladend `lade`). Ein einzelnes Ziel bekommt alles, die Beute der Bosse ist ausgenommen.
+  - Ringsalven (`w.wende`, `js/game/wende.js`) öffnen sich rundum und knicken nach 0,26 s einmal auf den nächsten Gegner ein. Sie lenken nicht: Wer ausweicht, entkommt.
+  - Gerade Pendelschüsse wählen ihre Schwingung so, dass sie die Mittellinie am vordersten Gegner darauf kreuzen; selbstzielende Pendelstrahlen streichen nur knapp über ihr Ziel hinaus.
+  - Boden (`SP.boden`, `SP.TRAITS.boden`): Keine erzeugte Fusion macht je Sekunde weniger Schaden als ihre stärkste Zutat mit einem Baustein weniger, gleicher Geschossart und gleichem
+    Aufladen, +4 %. Mit Gummigeschoss genügen 93 %, mit Suchdrohnen auf Strahl und Flamme 90 %; suchende Geschosse messen sich nur an suchenden.
+  - Aufladende Stoßwellen: mit Schnellfeuer rollt jede Welle weiter als die vorige, mit Streulauf brechen sie nebeneinander.
+- **Waffenprüfung** (`tools/waffen.ps1`): schießt mit allen Waffen und meldet neue Doppelgänger, Fusionen unter ihrer Zutat und grobe Ausreißer. Nach jeder Änderung an
+  `js/data/weapons.js` oder `js/model/catalog.js` laufen lassen; Bekanntes steht in `tools/waffen/bekannt.txt` und soll nur weniger werden.
 - **Suchstrahl** (`SP.SCHWENK`): Ein Dauerstrahl, der selbst zielt, bleibt an seinem Ziel, bis es fällt, und schwenkt dann in 0,13 s zum nächsten. Unterwegs trifft er, was er
   überstreicht; die Zeit ohne Treffer holt er am neuen Ziel nach, der Schaden je Sekunde bleibt gleich.
 - Vierer (`SP.TRAITS.vierer`): zielsuchende bekommen ×1,4 Schaden; jede andere ist mindestens 10 % stärker als ihre stärkste Zutat aus drei
@@ -249,7 +269,7 @@ Fusion erhalten; einzige Ausnahme ist das Mischen von Feuer und Eis (2.7).
 |---|---|---|---|---|---|
 | 1 | Kanone (`lader`) | Aufladen 1 | Größe 2 | nicht erlaubt | nicht erlaubt |
 | 2 | Marker (`marker`) | Markieren 2 | Tempo 1 | Markieren, Tempo | markieren 3 s |
-| 3 | Suchdrohnen (`drohne`) | Zielsuche 2 | Explosion 1 | Zielsuche, Explosion | suchen ihr Ziel (×0,55) |
+| 3 | Suchdrohnen (`drohne`) | Zielsuche 2 | Explosion 1 | Zielsuche, Explosion | suchen ihr Ziel (×0,55, dazu `SP.SUCH_SCHADEN` 0,85 für jede Waffe mit lenkenden Geschossen) |
 | 4 | Scharfschützengewehr (`gewehr`) | Selbstzielen 2 | Durchschlag 1, Tempo 1 | Selbstzielen, Durchschlag | zielen beim Entstehen (Umkreis 120, ×0,7) |
 | 5 | Streulauf (`streu`) | Streuung 2 (steigt mit der Schusszahl, 2.6.1) | Splitter 1 | Splitter +2, dazu 2 Schüsse | +4 Splitter, gleicher Gesamtschaden |
 | 6 | Pendellauf (`welle`) | Pendeln 2 | Durchschlag 1 | Pendeln, Durchschlag | fliegen in Spiralen |

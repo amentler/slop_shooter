@@ -13,7 +13,7 @@
   SP.ausweichProbe = function (o) {
     const G = SP.game, sys = G.sys, V = SP.gfx.view, W = V.W, keep = SP.rng, bild = [], treffer = [], seen = new Set(), min = {}, v0 = SP.ENEMY_SHOT_SPEED, hv = V.H; SP.rng = saat(o.saat || 7); SP.ENEMY_SHOT_SPEED = v0 * (o.tempo || 1);
     const pop = sys.einschlag; sys.einschlag = function () {};   // Geschosse sollen hier durchfliegen, sonst fehlen sie im Bild des Treffers
-    G.start(o.auf ? o.mission : SP.LEVELS.findIndex(function (l) { return l.boss === o.id; }));
+    G.start(o.auf ? o.mission : SP.missionen().findIndex(function (l) { return l.boss === o.id; }));
     V.H = o.hoch || hv;   // erst nach dem Start: er misst das Fenster neu
     const D = G.dev(), S = D.S, R = S.ship.treff || 5; S.queue.length = 0; S.qi = 0; S.terQ = []; S.weapons = []; S.wings = []; S.dropT = S.smallT = 1e9; S.bossSpawned = true; S.L = Object.assign({}, S.L, { druck: null });
     if (o.auf) o.auf(sys, S, D); else { S.L.boss = o.id; sys.spawnBoss(); }
@@ -108,10 +108,14 @@
   (SP.selftests = SP.selftests || []).push(function ansage(t) {
     const A = SP.ANSAGE, an = SP.game.sys.ansage, g = { type: 'goliath', boss: true, phase: 1 }, k = { type: 'kronos', boss: true, phase: 1 }, ks = function (ph) { return { type: 'kronos', boss: true, phase: ph }; };
     const nah = function (a, b) { return Math.abs(a - b) < 1e-9; };
+    const S9 = SP.game.S; SP.game.S = null;
     t.ok('Z Ansagen: Signaturangriff 1,1 s dauert rund 0,7 s, bei Goliath 0,9 s, in jeder späteren Phase etwas weniger, nie unter der Grenze und nie länger als die Grundzeit',
       nah(an(k, 1.1, 'voll'), 1.1 * 0.65) && nah(an(g, 1.1, 'voll'), 0.88) && an(ks(3), 1.1, 'voll') < an(ks(2), 1.1, 'voll') && an(ks(5), 0.7, 'voll') === 0.55
       && an(ks(5), 0.5) === 0.35 && an(k, 0.3) === 0.3 && A.min.ziel >= 0.35 && A.min.voll >= 0.55 && nah(SP.game.sys.abstand(k, 3, 1), 2.65));
+    SP.game.S = S9;
     SP.resetSave();
+    { const G = SP.game, S = G.S; G.start(0); const m1 = an(g, 1.1, 'voll'), a1 = an(k, 1.1, 'voll'); G.S.stufe = 3; const m3 = an(g, 1.1, 'voll'); G.S.stufe = 1; G.S.endlos = {}; const en = an(g, 1.1, 'voll'); G.S.endlos = null; G.stop(); G.S = S;
+      t.ok('Z Ansagen: Goliath kündigt in Mission 1 die volle Grundzeit an, sonst und im Endlosmodus wie bisher', nah(m1, 1.1) && nah(m3, 0.88) && nah(en, 0.88) && nah(a1, 1.1 * 0.65)); }
     let zu = [], n = 0; const min = {}, still = [];
     Object.keys(SP.BOSSES).forEach(function (id) {
       let m = 0;
@@ -168,9 +172,9 @@
     SP.game.start(0); const f0 = an(null, 1); SP.game.stop(); SP.game.start(2); const f2 = an(null, 1), f3 = an({ type: 'panzer' }, 1); SP.game.stop();
     t.ok('Z Gegner und Gelände: M1 und M2 höchstens 15 % kürzer, ab M3 rund 30 %', nah(f0, 0.85) && nah(f2, 0.7) && nah(f3, 0.7) && an(null, 0.4) === 0.35);
 
-    /* Wächter: Aufladung und Zielschuss */
+    /* Wächter: Aufladung und Zielschuss (Nyx hat seine eigenen Ansagen: js/tests/rivale.js) */
     const zeit = {}, gd = [];
-    SP.LEVELS.forEach(function (L, i) { SP.stagesOf(L).forEach(function (s) { if (s.guard) gd.push([i, s.guard.type, s.guard.arm]); }); });
+    SP.LEVELS.forEach(function (L, i) { SP.stagesOf(L).forEach(function (s) { if (s.guard && s.guard.arm) gd.push([i, s.guard.type, s.guard.arm]); }); });
     gd.forEach(function (q) {
       const G = SP.game; G.start(q[0]); const D = G.dev(), S = D.S; S.queue.length = 0; S.terQ = []; S.weapons = []; S.bossSpawned = true;
       const e = G.sys.arm(D.spawnEnemy(q[1], 200, 120), q[2]); e.guard = true; let k = 0;

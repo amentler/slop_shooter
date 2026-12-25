@@ -26,8 +26,8 @@
         ships: { corsair: { eq: { copilot: 1 } }, vanguard: { slots: [null, p, null, null, null, null] }, aegis: { eq: { copilot: 1 }, slots: [p, null, p, null, b, p] } } };
       const right = function () {
         const s = SP.save;
-        return s.inv[b] === 5 && s.inv['laser:1'] === 1 && Object.keys(s.inv).length === 2 && s.slots.join() === [b, b, '', 'laser:1', '', b].join() &&
-          s.ships.vanguard.slots.join() === ['', b, '', '', '', ''].join() && s.ships.aegis.slots.join() === [b, '', b, '', b, b].join();
+        return s.inv[b] === 5 && s.inv['laser:1'] === 1 && Object.keys(s.inv).length === 2 && s.slots.join() === [b, b, '', 'laser:1', '', '', '', b].join() &&   // sechs Einträge = alte Liste: die Kanzel zieht von Eintrag 5 in Eintrag 7 (SP.plaetzeAlt)
+          s.ships.vanguard.slots.join() === ['', b, '', '', '', '', '', ''].join() && s.ships.aegis.slots.join() === [b, '', b, '', b, '', '', b].join();
       };
       if (!load(o) || !right()) { bad.push(p); return; }
       const one = SP.exportSave(); SP.importSave(one);
@@ -124,7 +124,9 @@
     /* ---------- Fusionen aus vier Basiswaffen ---------- */
     const all = Object.keys(M), four = all.filter(function (id) { return M[id].from && !M[id].einzel && M[id].from.length === 4; }), fo = SP.fusionOf, Q = 'streu_blase_flamme_drohne';
     const w4 = SP.buildWeapon(Q + ':1'), w3 = SP.buildWeapon('blase_flamme_drohne:1');
-    ok('B Such-Explosivgeschosse + Streulauf = zielsuchende Raketen im Fächer', fo('blase_flamme_drohne', 'streu') === Q && w4.homing && w4.explode > 0 && w4.burn > 0 && w4.count === 3 && w4.arc > 0.2 && w4.dps > w3.dps * 1.4 && w4.dps > SP.buildWeapon('blase:1').dps && w4.dps < w3.dps * 2.2);
+    { const such = SP.weaponIds().filter(function (id) { return SP.buildWeapon(id + ':1').homing; }), roh = function (id) { return B.dmg * (M[id].m.dmg || 1); }, schief = such.filter(function (id) { return Math.abs(SP.buildWeapon(id + ':1').dmg / roh(id) - SP.SUCH_SCHADEN) > 1e-6; });
+      ok('B jede Waffe mit lenkenden Geschossen trägt denselben Faktor SP.SUCH_SCHADEN, gerade Waffen nicht (' + such.length + ' Waffen)' + (schief.length ? ': ' + schief.slice(0, 4).join(', ') : ''), such.length > 100 && SP.SUCH_SCHADEN < 1 && SP.SUCH_SCHADEN >= 0.7 && !schief.length && near(SP.buildWeapon('kanone:1').dmg, roh('kanone')) && near(SP.buildWeapon('blase:1').dmg, roh('blase'))); }
+    ok('B Such-Explosivgeschosse + Streulauf = zielsuchende Raketen im Fächer', fo('blase_flamme_drohne', 'streu') === Q && w4.homing && w4.explode > 0 && w4.burn > 0 && w4.count === 3 && w4.arc > 0.2 && w4.dps > w3.dps * 1.03 && w4.dps > SP.buildWeapon('blase:1').dps && w4.dps < w3.dps * 2.2);
     ok('B dieselbe Waffe auf jedem Weg: aus jedem Dreier und dem Rest, aus zwei Zweiern', fo('streubomben', 'drohne') === Q && fo('streu_flamme_drohne', 'blase') === Q && fo('streu_blase_drohne', 'flamme') === Q && fo('explosiv', 'streu_drohne') === Q && fo('schrot', 'flamme_drohne') === Q && fo('feuersturm', 'blase_drohne') === Q);
     const wrong = [];
     four.forEach(function (id) {
@@ -234,8 +236,8 @@
     const erbt = function (id) { SP.game.setTestMods([id]); SP.game.testLvl(1); SP.game.start('test'); const D = SP.game.dev(), w = D.S.weapons[0]; D.S.pb.length = 0; D.shoot(w); const b = D.S.pb[0]; const q = { ex: b.explode, p: b.pierce, r: b.r }; SP.game.stop(); SP.game.setTestMods([]); return q; };
     ok('E geerbte Eigenschaften stecken im fliegenden Geschoss: Photonengeschoss explodiert, Super-Energieblase mit Schnellfeuer durchschlägt', erbt('photon').ex >= SP.ERBE.expl.explode && erbt('photon').p > 2 && SP.buildWeapon('kanone_blase_lader:1').pierce > 0);
     const df = SP.traitDiff(['blase:1', 'licht:1'], 'photon:1'), ds = SP.traitDiff(['streu:4', 'streu:4'], 'streu:5');
-    ok('E Fusion nennt, was dazukommt: Photonengeschoss + Durchschlag ●●●; Streulauf bekommt mehr Schüsse', df.some(function (x) { return x.id === 'durch' && x.von === 0 && x.zu === 3; }) && ds.schuesse.join() === '9,11' && /\+ mehr Schüsse/.test(SP.ui.h.traitNews(['streu:4', 'streu:4'], 'streu:5')));
-    ok('E Kachel zeigt höchstens drei Symbole, das Blatt alle, Rohstoffe das Wort', ids.every(function (id) { const c = function (h) { return h.split('class="eig"').length - 1; }; return c(SP.ui.h.traitTag(id + ':1')) <= 3 && c(SP.ui.traits(id + ':1')) === Object.keys(SP.traitsOf(id).v).length; }) && /Rohstoff/.test(SP.ui.h.traitTag('eis:1')));
+    ok('E Fusion nennt, was dazukommt: Photonengeschoss + Durchschlag ●●●; Streulauf bekommt mehr Schüsse', df.some(function (x) { return x.id === 'durch' && x.von === 0 && x.zu === 3; }) && ds.schuesse.join() === '9,11' && /\+ more shots/.test(SP.ui.h.traitNews(['streu:4', 'streu:4'], 'streu:5')));
+    ok('E Kachel zeigt höchstens drei Symbole, das Blatt alle, Rohstoffe das Wort', ids.every(function (id) { const c = function (h) { return h.split('class="eig"').length - 1; }; return c(SP.ui.h.traitTag(id + ':1')) <= 3 && c(SP.ui.traits(id + ':1')) === Object.keys(SP.traitsOf(id).v).length; }) && /Element/.test(SP.ui.h.traitTag('eis:1')));
     SP.resetSave(); SP.save.inv = { 'blase:1': 1, 'licht:1': 1 }; SP.save.recipes = {}; SP.ui.show('werkstatt'); SP.ui.bench.set('blase:1', 'licht:1'); SP.ui.wsTab('bank'); SP.ui.bench.set('blase:1', 'licht:1'); SP.ui.render();
     const box = document.querySelector('.bench');
     ok('E Unbekanntes verrät die Werkbank vor dem Bauen nicht', !!box && !box.querySelector('.eig-n') && !/Photon/.test(box.textContent)); SP.ui.show('menu');

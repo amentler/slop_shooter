@@ -27,7 +27,7 @@
   function abbild(e) {
     const o = sys.spawnEnemy('spiegler', W - e.x, e.y);
     Object.assign(o, { type: 'ebenbild', r: e.r, R: e.def.r, z: e.z || 1, hp: 1e9, maxhp: 1e9, arm: null, brood: true, von: e, hit: null, made: 'narziss' });
-    o.def = { name: 'Ebenbild', hp: 1, r: e.def.r, speed: 0, ai: 'abbild', credits: 0, color: e.def.color };
+    o.def = { name: 'Likeness', hp: 1, r: e.def.r, speed: 0, ai: 'abbild', credits: 0, color: e.def.color };
     FX.ring(e.x, e.y, 90, '#ffffff', 0.4); return o;
   }
   /* Der Doppelgänger steht immer gespiegelt zum Boss; was ihn trifft, zählt beim Boss zum Teil (def.bild). */
@@ -85,7 +85,7 @@
       }
       if (e.t2 <= 0) {
         e.t2 = ab(e, 3.6, 1.1, 'voll'); e.la = toP(x, y);
-        sys.beams(e, e.arms[1].w, function () { return [e.x, e.y + 20 * Z, e.la]; }, { n: 1, beam: { warn: an(e, 1.1, 'voll'), fire: 0.5, half: 9, dmg: 24 } });
+        sys.beams(e, e.arms[1].w, function () { return [e.x, e.y + 20 * Z, e.la]; }, { n: 1, beam: { warn: an(e, 1.1, 'voll'), fire: 0.5, half: 9, dmg: 24, hit: { wk: 'narzissStrahl' } } });
       }
     }
   };

@@ -36,12 +36,12 @@
     uhr = setTimeout(function () {
       uhr = 0; spaet = null; if (G.S !== S || G.isPaused()) return;
       const still = G.alleWaffen(vor); if (still === null) return;
-      SP.audio.play('click'); try { if (navigator.vibrate) navigator.vibrate(still ? 40 : [15, 40, 15]); } catch (err) { /* ohne */ }
+      SP.audio.play('click'); UI.vibriere(still ? 40 : [15, 40, 15]);
     }, HALTEN);
   }, true);
   document.addEventListener('pointerup', function (e) { const q = spaet; if (q && q.id !== e.pointerId) return; spaet = null; los(); if (q) UI.actions.toggleWeapon(q.el.dataset.arg, q.el); }, true);
   document.addEventListener('pointercancel', function () { spaet = null; los(); }, true);
-  window.addEventListener('keydown', function (e) { if (e.code === 'Digit0' && G.S && !G.isPaused() && !/^(TEXTAREA|INPUT)$/.test(e.target.tagName)) G.alleWaffen(); });
+  window.addEventListener('keydown', function (e) { if (e.code === 'Digit0' && !e.repeat && G.S && !G.isPaused() && !/^(TEXTAREA|INPUT)$/.test(e.target.tagName)) G.alleWaffen(); });
 
   const hud = sys.hud;
   sys.hud = function (neu) {
@@ -49,6 +49,6 @@
     if (gezeigt || !S || S.t < (S.kern ? 4.5 : 12) || S.t > 60 || S.banner || S.boss || S.guard || S.over || S.test || sys.auto() || (SP.saveReadonly && !SP.pruefstand.an()) || S.weapons.filter(normal).length < 2) return;
     let k = null; try { k = lager.lesen(); } catch (e) { /* gesperrt */ }
     if (k) { gezeigt = 'kennt'; return; }
-    S.banner = { txt: 'Waffenknopf halten:', zwei: 'alle Waffen aus oder an', life: 4, px: 17 }; merken();
+    S.banner = { txt: 'Hold a weapon button:', zwei: 'all weapons off or on', life: 4, px: 17 }; merken();
   };
 })();

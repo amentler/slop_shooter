@@ -34,20 +34,62 @@
     if (Array.isArray(s.offer)) s.offer = s.offer.filter(function (x) { return x !== rid; });   // der Händler bietet nur Unbekanntes
     return true;
   };
-  /* Entdeckerlohn: einmal, wenn der Spieler das Rezept id selbst findet. Liefert die gutgeschriebenen Credits. */
+  /* Entdeckerlohn: einmal, wenn der Spieler das Rezept id selbst findet und jeden Baustein davon schon besaß, einzeln oder in einer
+     Waffe. Was nur aus Grundzutaten erforscht ist, zahlt nichts: Sonst gäbe es am ersten Tag Geld fürs Durchprobieren. Liefert die gutgeschriebenen Credits. */
   SP.selbstEntdeckt = function (id) {
-    if (!SP.learn(id) || SP.isFind(id)) return 0;
+    if (!SP.learn(id) || SP.isFind(id) || !hatteTeile(id)) return 0;
     SP.save.credits = Math.min(SP.ECO.cap, SP.save.credits + SP.FIND_LOHN);
     return SP.FIND_LOHN;
   };
+  function hatteTeile(id) { const o = {}; Object.keys(besessen()).forEach(function (x) { SP.bausteine(x).forEach(function (b) { o[b] = 1; }); }); return SP.bausteine(id).every(function (b) { return has(o, b); }); }
   SP.knownRecipes = function () { return LIST.filter(SP.knows); };
   SP.knownFinds = function () { return FINDS.filter(SP.knows); };
 
+  /* ---------- Bausteine ----------
+     Die Grundwaffen und Rohstoffe, aus denen eine Waffe letztlich besteht (Grundwaffe: sie selbst), jede einmal. Führt damit kein Weg zu
+     ihr (Feuer mit Elektro geht nur über den Flammenwerfer), kommt dazu, was ihr billigster Weg noch braucht: Nachbauen geht immer. */
+  const TEILE = {};
+  function geht(id, l) { return M[id].from ? SP.fusionRoutes(id).some(function (r) { return geht(r[0], l) && geht(r[1], l); }) : l.indexOf(id) >= 0; }
+  SP.bausteine = function (id) {
+    if (has(TEILE, id)) return TEILE[id];
+    const alle = function (l) { return [].concat.apply([], l.map(SP.bausteine)); };
+    let l = M[id].from ? alle(M[id].from) : [id];
+    if (!geht(id, l)) l = l.concat(alle(SP.fusionRoutes(id)[0]));
+    return (TEILE[id] = l.filter(function (x, i) { return l.indexOf(x) === i; }));
+  };
+  /* Grundzutaten: was es ab der ersten Mission gibt, liegt von Anfang an auf der Werkbank, auch nie Besessenes. */
+  const GRUND = Object.keys(M).filter(function (id) { return !M[id].from && !M[id].unlock; });
+  SP.grundzutaten = function () { return GRUND.slice(); };
+
   /* ---------- Forschen auf der Werkbank ----------
-     Zutaten sind Waffenarten ohne Stufe: alles, was der Spieler je besaß, und jedes bekannte Rezept, auch nie gebaute.
+     Zutaten sind Waffenarten ohne Stufe: die Grundzutaten, alles, was der Spieler je besaß, samt allen Bausteinen davon – auch solchen, die
+     der Händler noch nicht führt (der Preis steht trotzdem fest, SP.unitPrice) –, und jedes bekannte Rezept, auch nie gebaute. Ein bloß
+     bekanntes Rezept gibt keine Bausteine her: Sonst gäbe es für 400 Credits jede spätere Grundwaffe vorab.
+     Abgeleitet wird das jedes Mal aus dem Spielstand; had bleibt, was wirklich besessen wurde (Achievements, Entdeckerlohn).
      Forschen kostet und verbraucht nichts (SP.act.research), gebaut wird danach (SP.labQuote, SP.act.labBuild). */
-  SP.isPart = function (id) { const s = SP.save; return has(M, id) && (!!(s.had && s.had[id]) || SP.knows(id) || Object.keys(s.inv).some(function (k) { return k.split(':')[0] === id; })); };
-  SP.parts = function () { const s = SP.save, own = {}; Object.keys(s.inv).forEach(function (k) { own[k.split(':')[0]] = 1; }); return SP.weaponIds().filter(function (id) { return own[id] || (s.had && s.had[id]) || SP.knows(id); }); };
+  let menge = null;   // gemerkt, solange SP.amStueck läuft
+  function besessen() { const s = SP.save, o = {}; Object.keys(s.inv).forEach(function (k) { const p = SP.parseKey(k); if (p) o[p.id] = 1; }); Object.keys(s.had || {}).forEach(function (id) { if (has(M, id) && s.had[id]) o[id] = 1; }); return o; }
+  function zutaten() {
+    if (menge) return menge;
+    const o = besessen(), s = SP.save;
+    Object.keys(o).forEach(function (id) { SP.bausteine(id).forEach(function (b) { o[b] = 1; }); });
+    Object.keys(s.recipes || {}).forEach(function (id) { if (has(M, id) && s.recipes[id]) o[id] = 1; });
+    GRUND.forEach(function (id) { o[id] = 1; });
+    if (tief) menge = o;
+    return o;
+  }
+  SP.isPart = function (id) { return has(M, id) && has(zutaten(), id); };
+  SP.parts = function () { const o = zutaten(); return SP.weaponIds().filter(function (id) { return has(o, id); }); };
+  /* Bausteine, die seit dem letzten Blick auf die Werkbank dazukamen (Marke „New"). save.teile = schon gezeigte; Grundzutaten sind nie neu. */
+  SP.savePart('teile', {
+    fresh: function (s) { s.teile = {}; },
+    read: function (s, roh) {
+      const o = roh.teile && typeof roh.teile === 'object' ? roh.teile : s.had;   // ältere Stände: neu ist nur, was sie noch nie besaßen
+      Object.keys(o).forEach(function (id) { if (o[id] && has(M, id) && !M[id].from) s.teile[id] = 1; });
+    }
+  });
+  SP.neueTeile = function () { const o = zutaten(), g = SP.save.teile || {}; return Object.keys(M).filter(function (id) { return !M[id].from && has(o, id) && !g[id] && GRUND.indexOf(id) < 0; }); };
+  SP.teileGesehen = function (l) { const s = SP.save; if (!l.length) return; if (!s.teile) s.teile = {}; l.forEach(function (id) { s.teile[id] = 1; }); SP.persist(); };
   function pairKey(a, b) { return a <= b ? a + '+' + b : b + '+' + a; }
   /* Was weiß der Spieler über das Paar? 'level' zwei gleiche · 'known' Ergebnis bekannt · 'nix' schon probiert, geht nicht ·
      '' noch nicht probiert (die Oberfläche darf dann nichts verraten) */
@@ -76,8 +118,8 @@
     return o;
   }
   SP.amStueck = function (fn) {
-    if (!tief++) { uebersicht = null; vorschlag = {}; }
-    try { return fn(); } finally { if (!--tief) uebersicht = vorschlag = null; }
+    if (!tief++) { uebersicht = menge = null; vorschlag = {}; }
+    try { return fn(); } finally { if (!--tief) uebersicht = vorschlag = menge = null; }
   };
   /* Vorgeschlagene Stufe: die höchste, die ganz aus eigenen Zutaten entsteht; sonst die, auf der eine eigene Zutat schon
      steht und das Geld reicht; sonst die niedrigste. */
@@ -107,7 +149,7 @@
      Geprüft wird nur die Regel, nicht der Bestand – ob die Exemplare im Lager liegen, prüft die Handlung. */
   SP.combine = function (a, b) {
     const pa = SP.parseKey(a), pb = SP.parseKey(b);
-    const no = function (why) { return { ok: false, why: why, text: 'Kombination nicht möglich' }; };
+    const no = function (why) { return { ok: false, why: why, text: 'Combination not possible' }; };
     if (!pa || !pb) return no('none');
     const hi = Math.max(pa.lvl, pb.lvl), lo = Math.min(pa.lvl, pb.lvl), out = function (kind, id, lvl, known) {
       const r = { ok: true, kind: kind, id: id, lvl: lvl, key: SP.key(id, lvl), known: known };
@@ -175,7 +217,7 @@
        mit auch: true zählen dabei ausgerüstete Exemplare der beiden Zutaten mit, sie gehen als letzte weg
      Antwort: { ok, why, price, uses: [{ key, n }] aus dem Lager, buys: [{ id, n, price }] vom Händler, key: Ergebnis }
        (beim Upgrade stehen in uses bzw. buys Einträge { up: Art, n, price }).
-     why: 'credits' · 'locked' eine Basiswaffe ist noch nicht freigeschaltet · 'closed' der Händler ist nicht erreichbar
+     why: 'credits' · 'locked' eine Basiswaffe ist noch nicht freigeschaltet und kein eigener Baustein (SP.isPart) · 'closed' der Händler ist nicht erreichbar
           und das Lager reicht nicht · 'max' · 'unknown' Rezept nicht bekannt · 'stage' der Händler
           liefert nur bis Stufe SP.dealerCap() · 'stock' eine Basiswaffe ist bis zur nächsten Mission ausverkauft · 'none' das Gemeinte gibt es nicht
      Gesucht wird so: passende Waffe im Lager → sonst zwei der Stufe darunter verschmelzen → eine Fusion aus ihren
@@ -237,35 +279,37 @@
     if (raise ? p.lvl >= SP.WEAPON_MAX_LVL : p.lvl > SP.WEAPON_MAX_LVL) return out(false, 'max');
     const mix = t.mix, pre = {}, post = {}, count = {};
     if (!raise && !mix && M[p.id].from && !SP.knows(p.id) && !SP.dev()) return out(false, 'unknown');
-    const st = {}, nur = mix ? Object.assign({}, wege(mix[0]), wege(mix[1])) : wege(p.id), art = nachArt();
+    const tief = [], st = {}, nur = mix ? Object.assign({}, wege(mix[0]), wege(mix[1])) : wege(p.id), art = nachArt();
     Object.keys(nur).forEach(function (id) { (art.get(id) || []).forEach(function (k) {
       const x = SP.parseKey(k);
       if (!x || x.rate || x.crit || x.v || (M[x.id].from && !M[x.id].zutat && x.id !== p.id && !(mix && mix.indexOf(x.id) >= 0))) return;
       const n = SP.spareCount(k);
-      if (n > 0) st[k] = n;
+      if (n > 0) { if (x.stell === x.lvl) st[k] = n; else tief.push(k); }
     }); });
     /* Zutaten der Werkbank mit Upgrades oder am Schiff: gerechnet wird ohne Upgrades (Schlüssel plain), verbraucht wird das
        wirkliche Exemplar – gewählte zuerst, dann freie, dann solche mit Upgrades, dann ausgerüstete, zuletzt veredelte. */
-    if (mix) {
-      Object.keys(st).forEach(function (k) { count[k] = st[k]; });
+    Object.keys(st).forEach(function (k) { count[k] = st[k]; });
+    {
       const more = function (list, k, n) { const x = SP.parseKey(k), plain = SP.key(x.id, x.lvl); for (let i = 0; i < n; i++) { st[plain] = (st[plain] || 0) + 1; (list[plain] = list[plain] || []).push(k); } };
-      (t.take || []).forEach(function (k) { if (!(count[k] > 0)) more(pre, k, 1); });
-      const extra = mix.filter(function (id, i) { return mix.indexOf(id) === i; }).reduce(function (l, id) { return l.concat(art.get(id) || []); }, []).filter(function (k) { const x = SP.parseKey(k); return x && (t.take || []).indexOf(k) < 0 && !(ohneV && x.v); });
+      if (!mix) tief.forEach(function (k) { more(post, k, SP.spareCount(k) - (k === t.raise && s.slots[t.slot] !== k ? 1 : 0)); });   // in der Stufe gesenkte Exemplare zählen als Zutat mit ihrer eingebauten Stufe
+      if (mix) (t.take || []).forEach(function (k) { if (!(count[k] > 0)) more(pre, k, 1); });
+      const extra = !mix ? [] : mix.filter(function (id, i) { return mix.indexOf(id) === i; }).reduce(function (l, id) { return l.concat(art.get(id) || []); }, []).filter(function (k) { const x = SP.parseKey(k); return x && (t.take || []).indexOf(k) < 0 && !(ohneV && x.v); });
       extra.forEach(function (k) { if (!(count[k] > 0)) more(post, k, SP.spareCount(k)); });
       if (t.auch) extra.forEach(function (k) { more(post, k, SP.invCount(k) - SP.spareCount(k)); });
       Object.keys(post).forEach(function (k) { post[k].sort(function (a, b) { return SP.parseKey(a).v - SP.parseKey(b).v; }); });
     }
     /* das Exemplar, das aufsteigt, ist nicht seine eigene Zutat */
-    if (raise && st[t.raise] > 0 && !(t.slot >= 0 && s.slots[t.slot] === t.raise)) st[t.raise]--;
+    if (raise && st[t.raise] > 0 && !(t.slot >= 0 && s.slots[t.slot] === t.raise)) { st[t.raise]--; count[t.raise]--; }
     const lower = function (id, lvl, c) { for (let l = lvl - 1; l >= 1; l--) if (c.st[SP.key(id, l)] > 0) return true; return false; };
     const copy = function (c) { return { st: Object.assign({}, c.st), uses: Object.assign({}, c.uses), buys: Object.assign({}, c.buys), price: c.price, why: '' }; };
+    const regal = !raise && !M[p.id].from;   // eine Grundwaffe für sich gibt es erst, wenn sie im Regal steht; als Teil eines Baus beschafft der Händler jeden eigenen Baustein
     const get = function (id, lvl, c) {
       const k = SP.key(id, lvl), d = M[id];
       if (c.st[k] > 0) { c.st[k]--; c.uses[k] = (c.uses[k] || 0) + 1; return true; }
       if (lvl > 1 && lower(id, lvl, c)) return get(id, lvl - 1, c) && get(id, lvl - 1, c);
       if (!d.from) {
         if (!open) { c.why = 'closed'; return false; }
-        if (d.unlock > done) { c.why = 'locked'; return false; }
+        if (d.unlock > done && (regal || !SP.isPart(id))) { c.why = 'locked'; return false; }
         const n = Math.pow(2, lvl - 1);
         const cost = SP.unitPrice(id, n, c.buys[id]);
         if (cost === null) { c.why = 'stock'; return false; }
@@ -282,10 +326,10 @@
       return true;
     };
     const c = { st: st, uses: {}, buys: {}, price: 0, why: '' };
-    const key = raise ? SP.key(p.id, p.lvl + 1, p.rate, p.crit, p.soll, p.v) : SP.key(p.id, p.lvl);
+    const key = raise ? SP.key(p.id, p.lvl + 1, p.rate, p.crit, p.soll, p.v, p.stell + 1) : SP.key(p.id, p.lvl);
     if (!raise) delete c.st[key];   // gebaut wird ein neues Exemplar – ein vorhandenes ist keine Zutat
     const part = mix && mix[0] === mix[1] ? p.lvl - 1 : p.lvl, got = mix ? get(mix[0], part, c) && get(mix[1], part, c) : get(p.id, p.lvl, c);
-    if (mix) Object.keys(c.uses).forEach(function (k) {
+    Object.keys(c.uses).forEach(function (k) {
       if (!pre[k] && !post[k]) return;
       const n = c.uses[k], all = (pre[k] || []).slice();
       for (let i = 0; i < (count[k] || 0); i++) all.push(k);
@@ -330,26 +374,62 @@
     for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(SP.rng() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; }
     return a;
   }
-  function fill(offer) {
+  /* meiden = Rezepte, die in dieser Runde schon im Angebot standen (Neuwürfeln): Sie kommen erst dran, wenn alles andere verteilt ist.
+     Ohne meiden wird genau so gezogen wie immer: derselbe Zufall, dieselbe Reihenfolge. */
+  function fill(offer, meiden) {
     if (offer.length >= SP.RECIPE_OFFER.size) return offer;   // voll: kein Zufall verbraucht
     const O = SP.RECIPE_OFFER, pool = shuffle(LIST.filter(function (id) { return !SP.knows(id) && !SP.nurBeute(id) && offer.indexOf(id) < 0; }));
-    const open = pool.filter(unlocked), can = {}, pair = function (id) { return M[id].from.length === 2; };
-    open.concat(offer).forEach(function (id) { can[id] = owned(id); });
+    const can = {}, pair = function (id) { return M[id].from.length === 2; };
     const count = function (f) { return offer.filter(f).length; };
     const add = function (list, f, until) {
       for (let i = 0; i < list.length && offer.length < O.size && until(); i++)
         if (offer.indexOf(list[i]) < 0 && f(list[i])) offer.push(list[i]);
     };
     const yes = function () { return true; }, isCan = function (id) { return !!can[id]; };
-    add(open, function (id) { return pair(id) && can[id]; }, function () { return count(pair) < O.pairs; });   // Zweier, sofort baubar
-    add(open, pair, function () { return count(pair) < O.pairs; });                                            // weitere Zweier
-    add(open, isCan, function () { return count(isCan) < O.buildable; });                                      // baubare auffüllen
-    add(open, yes, yes);                                                                                       // Rest: freigeschaltete
-    add(pool, yes, yes);                                                                                       // zuletzt auch noch gesperrte
+    const aus = function (pool) {
+      const open = pool.filter(unlocked);
+      open.concat(offer).forEach(function (id) { can[id] = owned(id); });
+      add(open, function (id) { return pair(id) && can[id]; }, function () { return count(pair) < O.pairs; });   // Zweier, sofort baubar
+      add(open, pair, function () { return count(pair) < O.pairs; });                                            // weitere Zweier
+      add(open, isCan, function () { return count(isCan) < O.buildable; });                                      // baubare auffüllen
+      add(open, yes, yes);                                                                                       // Rest: freigeschaltete
+      add(pool, yes, yes);                                                                                       // zuletzt auch noch gesperrte
+    };
+    if (!meiden || !meiden.length) aus(pool);
+    else { aus(pool.filter(function (id) { return meiden.indexOf(id) < 0; })); aus(pool.filter(function (id) { return meiden.indexOf(id) >= 0; })); }
     return offer;
   }
-  /* Zieht das Angebot neu (nach jedem Flug). */
-  SP.rollOffer = function () { SP.save.offer = fill([]); return SP.save.offer.slice(); };
+  /* Zieht das Angebot neu (nach jedem Flug): Damit beginnt eine neue Runde beim Händler, die Würfe sind wieder frei. */
+  SP.rollOffer = function () { SP.save.offer = fill([]); SP.save.wurf = { n: 0, weg: [] }; return SP.save.offer.slice(); };
+  /* ---------- Neu würfeln ----------
+     Eine Runde beim Händler reicht von einem Flug bis zum nächsten (im Endlosmodus von Etappe zu Etappe). Je Runde lässt sich das
+     Angebot SP.RECIPE_OFFER.wuerfe mal kostenlos neu ziehen. save.wurf = { n: verbrauchte Würfe, weg: in dieser Runde schon gezeigte
+     Rezepte }: Sie kommen erst wieder, wenn nichts anderes mehr übrig ist. Gezogen wird über SP.rng wie beim Angebot selbst; wer
+     nicht würfelt, verbraucht keinen Zufall. */
+  function wurf() { const w = SP.save.wurf; return w && typeof w === 'object' && Array.isArray(w.weg) ? w : (SP.save.wurf = { n: 0, weg: [] }); }
+  SP.wuerfeFrei = function () { return Math.max(0, SP.RECIPE_OFFER.wuerfe - wurf().n); };
+  /* Kann gewürfelt werden? '' = ja, sonst 'closed' Händler zu · 'max' Würfe verbraucht · 'none' es gibt kein anderes unbekanntes Rezept */
+  SP.wurfWarum = function () {
+    if (!SP.shopOpen()) return 'closed';
+    if (SP.wuerfeFrei() < 1) return 'max';
+    const o = SP.offer();
+    return LIST.some(function (id) { return !SP.knows(id) && !SP.nurBeute(id) && o.indexOf(id) < 0; }) ? '' : 'none';
+  };
+  /* Würfelt (ohne Prüfung und ohne Speichern – das macht SP.act.rerollOffer). Liefert das neue Angebot. */
+  SP.rerollOffer = function () {
+    const w = wurf(), alt = SP.offer();
+    alt.forEach(function (id) { if (w.weg.indexOf(id) < 0) w.weg.push(id); });
+    w.n++; SP.save.offer = fill([], w.weg);
+    return SP.save.offer.slice();
+  };
+  SP.savePart('wurf', {
+    fresh: function (s) { s.wurf = { n: 0, weg: [] }; },
+    read: function (s, o) {
+      const w = o.wurf; if (!w || typeof w !== 'object') return;
+      s.wurf.n = Math.min(SP.RECIPE_OFFER.wuerfe, Math.max(0, Math.floor(+w.n || 0)));
+      if (Array.isArray(w.weg)) w.weg.forEach(function (id) { if (typeof id === 'string' && SP.recipeOf(id) && s.wurf.weg.indexOf(id) < 0 && s.wurf.weg.length < LIST.length) s.wurf.weg.push(id); });
+    }
+  });
   /* Das aktuelle Angebot: Bekanntes fällt heraus, Lücken rücken sofort nach. */
   SP.offer = function () {
     const s = SP.save;

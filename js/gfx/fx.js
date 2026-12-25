@@ -181,8 +181,11 @@
     }
   }
   function shake(v) { if (host && !mute && host.shake < v) host.shake = v; }
+  /* Reduzierte Blitze (Einstellungen, SP.save.blitze === false): Faktor für alles, was das ganze Bild kurz aufhellt, auch außerhalb dieser Datei */
+  fx.blitzK = function () { return SP.save && SP.save.blitze === false ? 0.15 : 1; };
   function screenFlash(a, dur) {
     if (mute || flashGap < 0.35) return;
+    a *= fx.blitzK();
     flashA = Math.max(flashA, a); flashD = a / (dur || 0.18); flashGap = 0;
   }
   /* Treffer-Stopp: hält die Simulation für s Sekunden fast an (nur in frame, nie im Zeitraffer). */
@@ -498,6 +501,26 @@
     if (allein) { glowP(x, y, R * 0.4, R * 0.7, 0.3, col, 0.3, true); ring(x, y, R * 0.6 / Z, '#c8ff6a', 0.3, { lw: 2.5 }); }
     ring(x, y, R / Z, col, 0.42, { lw: allein ? 5 : 3 });
     sparks(x, y, 9, 120, 340, 0.2, 0.45, col, 0, 9, 0); shards(x, y, 4, col, 60, 200, 0.4, 0.8, -1, 4, 7, 0);
+  });
+  /* Kettenknall veredelter Waffen im Endlosmodus (js/game/sturm.js): Ring in Waffenfarbe, je Stufe st mehr Funken, ab 2 ein weißer Kernring, ab 3
+     Nachglühen, ab 4 Glut; 6 = Entladung. Dicht beieinander bleiben nur Ring und wenige Funken, damit es nicht weiß ausbrennt. */
+  fx.sturm = at(K.klein, function (x, y, R, st, col) {
+    if (mute) return;
+    if (st > 5) {
+      const ruhig = SP.game.sys.calm(); screenFlash(0.16, 0.2);
+      ring(x, y, R / Z, col, 0.6, { lw: ruhig ? 3 : 7 }); if (!ruhig) { ring(x, y, R * 0.75 / Z, '#ffffff', 0.45, { lw: 3 }); ring(x, y, R * 1.3 / Z, col, 0.8, { lw: 2, delay: 0.08 }); }
+      glowP(x, y, 30, 70, 0.4, col, 0.4, true); sparks(x, y, N(26), 200, 620, 0.35, 0.8, col, 0, 9, 0.35);
+      return;
+    }
+    const allein = kern(x, y, 40);
+    ring(x, y, R / Z, col, 0.3 + 0.04 * st, { lw: allein ? 2.5 + 0.5 * st : 2 });
+    if (allein) {
+      glowP(x, y, R * 0.3, R * 0.7, 0.22, col, 0.28, true);
+      if (st > 1) ring(x, y, R * 0.6 / Z, '#ffffff', 0.22, { lw: 2 });
+      if (st > 2) glowP(x, y, R * 0.6, R * 0.4, 0.45 + 0.2 * st, '#ff5a1e', 0.2, true);
+      if (st > 3) embers(x, y, N(5), 20, 110, 50, 0.7, 1.2, col, false);
+    }
+    sparks(x, y, N(allein ? 5 + 2 * st : 3), 110, 240 + 50 * st, 0.2, 0.5, col, 0, 9, 0.25);
   });
   /* Flächenschaden (Rakete, Sprenggeschoss) mit Explosionsradius E: der Ring zeigt die wahre Reichweite, das Feuer bleibt innen. */
   fx.blast = at(K.klein, function (x, y, E, b) {

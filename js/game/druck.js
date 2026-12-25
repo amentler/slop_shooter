@@ -84,7 +84,7 @@
     if (e.hp < e.maxhp * 0.66 && !e.zu && (e.funk = (e.funk || 0) - dt) <= 0) { e.funk = e.hp < e.maxhp * 0.33 ? 0.12 : 0.4; for (let i = 0; i < 2; i++) FX.part(FX.EMBER, e.x - e.s * 6, e.y, FX.fr(-70, 70), FX.fr(-80, 30), FX.fr(0.3, 0.7), { g: 160, c: '#ffb84d', r0: 2 }); }
     if (e.folgt && e.q < los - e.fest) { const a = sys.vorhalt(e.x, e.y, tempo() * SP.ENEMY_SHOT_SPEED); e.ang += cap(sys.wrapA(a - e.ang), -7 * dt, 7 * dt); }
     if (e.q >= e.ein && !e.linie) {
-      e.linie = true; SP.audio.play('bossWarn', { vol: 0.12 });
+      e.linie = true; SP.audio.play('vorwarnung', { vol: 0.12 });
       sys.eBeam({ style: 'mark', color: '#ff9ab0', half: 1.4, warn: e.warn, fire: 0, src: e, x: e.x, y: e.y, a: e.ang, at: function (m) { m.x = e.x; m.y = e.y; m.a = e.ang; m.t = e.q - e.ein; return !e.weg; } });
     }
     if (e.q < los || e.n <= 0 || p.dead || S.over || sys.blind(e)) return;
@@ -121,7 +121,7 @@
       if (b.von.dead) { b.dead = true; return; }
       b.x = b.von.x; b.y = b.von.y + b.von.r * 0.6;
       if (b.folgt && b.t < b.warn - b.fest) b.a = sys.vorhalt(b.x, b.y, tempo() * SP.ENEMY_SHOT_SPEED);
-      if (b.zeigen) { b.zeigen = false; linie(b); SP.audio.play('bossWarn', { vol: 0.12 }); }
+      if (b.zeigen) { b.zeigen = false; linie(b); SP.audio.play('vorwarnung', { vol: 0.12 }); }
       if (b.t < b.warn) return;
       if (b.n > 0 && !p.dead && !S.over) {
         b.nt = (b.nt || 0) - dt;
@@ -147,7 +147,7 @@
     S.druckT -= dt;
     if (S.druckT > 0) return;
     /* Im Sonnensturm und bei vollem Feld wartet er: dort ist der Weg schon vorgegeben */
-    if (S.eb.length > Q.voll || S.ter.some(function (b) { return b.kind === 'sturm' || b.kind === 'biss' || b.kind === 'lauer' || b.kind === 'peilung' || (b.kind === 'spur' && b.o.ruhig); }) || S.enemies.some(function (o) { return o.def.rand && gerade(o); })) { S.druckT = 0.3; return; }
+    if (S.eb.length > Q.voll || S.ter.some(function (b) { return b.kind === 'sturm' || b.kind === 'wand' || b.kind === 'biss' || b.kind === 'lauer' || b.kind === 'peilung' || (b.kind === 'spur' && b.o.ruhig); }) || S.enemies.some(function (o) { return o.def.rand && gerade(o); })) { S.druckT = 0.3; return; }
     const art = D.art[S.druckI++ % D.art.length];
     S.druckT = START[art](S.p) === false ? 0.3 : (boss ? D.boss : D.every) * (0.85 + 0.3 * SP.rng());
   };

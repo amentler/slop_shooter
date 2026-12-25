@@ -9,7 +9,7 @@
 (function () {
   'use strict';
   const SP = window.SP, UI = SP.ui, G = SP.game, FX = SP.fx, V = SP.gfx.view, D = FX.deaths;
-  const NAMES = { verpuffen: 'Verpuffen', dematerialisieren: 'Dematerialisieren', zersplittern: 'Zersplittern', implodieren: 'Implodieren', ausbrennen: 'Ausbrennen', knall: 'Knall', broeckeln: 'Bröckeln', mehrfach: 'Mehrfachexplosion' };
+  const NAMES = { verpuffen: 'Fizzle', dematerialisieren: 'Dematerialize', zersplittern: 'Shatter', implodieren: 'Implode', ausbrennen: 'Burn out', knall: 'Bang', broeckeln: 'Crumble', mehrfach: 'Chain explosion' };
   const def = function (t) { return SP.ENEMIES[t] || SP.BOSSES[t] || { name: t, r: 28, color: '#e8c46a' }; };
   function kill(t, x, y, elite) {
     const d = def(t), q = elite ? SP.ARMS.elite.size : 1, z = (SP.BOSSES[t] ? SP.SIZE.boss : SP.SIZE.foe) * q;
@@ -27,7 +27,7 @@
   /* ---------- Seitenleiste ---------- */
   UI.testExtra = function () {
     if (!SP.dev()) return '';
-    return '<h4>Todesarten ansehen</h4><div class="chips">' + Object.keys(SP.ENEMIES).concat(Object.keys(SP.BOSSES)).map(function (t) {
+    return '<h4>View death types</h4><div class="chips">' + Object.keys(SP.ENEMIES).concat(Object.keys(SP.BOSSES)).map(function (t) {
       const d = def(t);
       return '<button class="chip" style="--tint:' + UI.h.esc(d.color) + '" data-act="testDeath" data-arg="' + UI.h.esc(t) + '" title="' + NAMES[D.kindOf(t, d.r)] + '">' + d.name + ' · ' + NAMES[D.kindOf(t, d.r)] + '</button>';
     }).join('') + '</div>';
@@ -44,7 +44,7 @@
     if (!G.S || art.indexOf('tod-') !== 0) return demo(art, age);
     const what = art.slice(4), S = G.S, W = V.W;
     empty(); S.p.y = V.H - V.bot - 20;
-    if (what === 'messung') { document.title += ' TODE ' + JSON.stringify(measure()); return; }
+    if (what === 'messung') { document.title += ' DEATHS ' + JSON.stringify(measure()); return; }
     if (what === 'arten' || what === 'alle' || what === 'elite') {
       const ts = what === 'elite' ? Object.keys(SP.ARMS.mount) : what === 'alle' ? Object.keys(SP.ENEMIES) : D.KINDS.map(function (k) { return { verpuffen: 'drone', mehrfach: 'panzer' }[k] || Object.keys(SP.ENEMIES).filter(function (t) { return D.kindOf(t) === k; })[0]; });
       const cols = what !== 'arten' ? 3 : 2, rows = Math.ceil(ts.length / cols), h = (V.H - 150) / rows;

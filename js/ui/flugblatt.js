@@ -16,7 +16,7 @@
   }
   /* Letzter Ausweg: Der Text steht markiert da und lässt sich über das Menü des Geräts kopieren */
   function zeigen(t) {
-    B.zu(); const d = document.createElement('div'); d.id = 'fb-text'; d.innerHTML = '<div class="box"><h2>Bericht</h2><p>Text markiert: gedrückt halten, dann „Kopieren".</p><textarea readonly></textarea>' + btn('fbZu', '', 'Schließen', 'pri') + '</div>';
+    B.zu(); const d = document.createElement('div'); d.id = 'fb-text'; d.innerHTML = '<div class="box"><h2>Report</h2><p>Text selected: press and hold, then “Copy”.</p><textarea readonly></textarea>' + btn('fbZu', '', 'Close', 'pri') + '</div>';
     document.body.appendChild(d); const f = d.querySelector('textarea'); f.value = t; f.focus(); f.select(); f.setSelectionRange(0, t.length);
   }
   B.zu = function () { const d = $('fb-text'); if (d) d.remove(); };
@@ -24,37 +24,37 @@
   B.kopiere = function (t, el, was) {
     const fertig = function (ok) {
       if (!ok) { zeigen(t); return false; }
-      UI.toast((was || 'Bericht') + ' kopiert');
-      if (el) { const alt = el.dataset.alt || (el.dataset.alt = el.textContent); el.textContent = '✓ Kopiert'; el.classList.add('ok'); clearTimeout(el.fbT); el.fbT = setTimeout(function () { el.textContent = alt; el.classList.remove('ok'); }, 2500); }
+      UI.toast((was || 'Report') + ' copied');
+      if (el) { const alt = el.dataset.alt || (el.dataset.alt = el.textContent); el.textContent = '✓ Copied'; el.classList.add('ok'); clearTimeout(el.fbT); el.fbT = setTimeout(function () { el.textContent = alt; el.classList.remove('ok'); }, 2500); }
       return true;
     };
     if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(t).then(function () { return true; }, function () { return vonHand(t); }).then(fertig);
     return Promise.resolve(fertig(vonHand(t)));
   };
-  B.teilen = function (t) { if (navigator.share) navigator.share({ title: 'Flugbericht', text: t }).catch(function (e) { if (e && e.name !== 'AbortError') UI.toast('Teilen ging nicht, bitte kopieren'); }); };
+  B.teilen = function (t) { if (navigator.share) navigator.share({ title: 'Flight report', text: t }).catch(function (e) { if (e && e.name !== 'AbortError') UI.toast('Sharing failed, please copy instead'); }); };
   B.kannTeilen = function () { return typeof navigator.share === 'function'; };
 
   /* ---------- Zahlen und Einzelheiten ---------- */
   const ampel = function (x, gut, mittel) { return x >= gut ? 'gut' : x >= mittel ? '' : 'rot'; };
   B.kacheln = function (D) {
     const w = F.werte(D), l = D.fluege[D.fluege.length - 1], b = l.boss && l.e === l.von ? l.boss : null, n = F.zahl, k = [];
-    k.push(['Dauer', Math.round(w.t) + ' s'], b ? [b[0], Math.round(w.boss) + ' s' + (b[2] ? ', noch ' + b[2] + ' %' : '')] : w.waechter ? ['Wächter', Math.round(w.waechter) + ' s'] : ['Versuch', String(w.versuche)]);
-    k.push(['Tiefster Stand', Math.round(w.tief) + ' %', w.tief < 25 ? 'rot' : ''], w.boss ? ['Tiefster beim Boss', Math.round(w.tiefBoss) + ' %', w.tiefBoss < 25 ? 'rot' : ''] : ['Treffer je Minute', F.komma(w.trefferMin)]);
-    if (w.listen.ko) k.push(['Riesen geweckt', w.geweckt + ' von ' + w.riesen, w.geweckt ? '' : 'gut'], ['Riesen getötet', String(w.getoetet)]);
-    else k.push(['Gegner zerstört', w.zerstoert + ' von ' + (w.erschienen + w.offen), ampel(w.zerstoertProzent, 85, 60)], ['Entkommen', String(w.raus)]);
-    k.push(['Geld gesammelt', n(w.geld), 'gut'], ['Geld verpasst', n(w.verpasst), w.geldProzent < 75 ? 'rot' : '']);
-    k.push(['Schaden verursacht', n(w.schaden + w.schildSchaden)], ['Schaden erlitten', n(w.huelle + w.schild) + ' (' + w.treffer + '×)']);
+    k.push(['Duration', Math.round(w.t) + ' s'], b ? [b[0], Math.round(w.boss) + ' s' + (b[2] ? ', ' + b[2] + '% left' : '')] : w.waechter ? ['Guardian', Math.round(w.waechter) + ' s'] : ['Attempt', String(w.versuche)]);
+    k.push(['Lowest point', Math.round(w.tief) + '%', w.tief < 25 ? 'rot' : ''], w.boss ? ['Lowest vs. boss', Math.round(w.tiefBoss) + '%', w.tiefBoss < 25 ? 'rot' : ''] : ['Hits per minute', F.komma(w.trefferMin)]);
+    if (w.listen.ko) k.push(['Giants awakened', w.geweckt + ' of ' + w.riesen, w.geweckt ? '' : 'gut'], ['Giants killed', String(w.getoetet)]);
+    else k.push(['Enemies destroyed', w.zerstoert + ' of ' + (w.erschienen + w.offen), ampel(w.zerstoertProzent, 85, 60)], ['Escaped', String(w.raus)]);
+    k.push(['Credits collected', n(w.geld), 'gut'], ['Credits missed', n(w.verpasst), w.geldProzent < 75 ? 'rot' : '']);
+    k.push(['Damage dealt', n(w.schaden + w.schildSchaden)], ['Damage taken', n(w.huelle + w.schild) + ' (' + w.treffer + '×)']);
     return '<dl class="fb-z">' + k.map(function (x) { return '<div><dt>' + esc(x[0]) + '</dt><dd class="' + (x[2] || '') + '">' + esc(x[1]) + '</dd></div>'; }).join('') + '</dl>';
   };
   /* Je Abschnitt eine Zeile, dann alle Zeilen des Berichts */
   function abschnitte(D) {
-    const z = []; F.zuletzt(D).forEach(function (v) { if (v.mess) v.mess.teile.forEach(function (a) { const g = a.ge || {}, sum = function (i) { return Object.keys(g).reduce(function (n, k) { return n + g[k][i]; }, 0); }; z.push([(v.von > 1 ? v.e + ' ' : '') + a.n, Math.round(a.t), sum(0) + '/' + sum(1), F.zahl(a.dm + (a.ds || 0)), a.tr || 0, Math.round(a.ti[4]) + ' %']); }); });
-    return '<table><tr><th>Abschnitt</th><th>s</th><th>zerst./weg</th><th>Schaden</th><th>Treffer</th><th>tiefst</th></tr>' + z.map(function (r) { return '<tr>' + r.map(function (c) { return '<td>' + esc(String(c)) + '</td>'; }).join('') + '</tr>'; }).join('') + '</table>';
+    const z = []; F.zuletzt(D).forEach(function (v) { if (v.mess) v.mess.teile.forEach(function (a) { const g = a.ge || {}, sum = function (i) { return Object.keys(g).reduce(function (n, k) { return n + g[k][i]; }, 0); }; z.push([(v.von > 1 ? v.e + ' ' : '') + a.n, Math.round(a.t), sum(0) + '/' + sum(1), F.zahl(a.dm + (a.ds || 0)), a.tr || 0, Math.round(a.ti[4]) + '%']); }); });
+    return '<table><tr><th>Section</th><th>s</th><th>kill/esc.</th><th>Damage</th><th>Hits</th><th>low</th></tr>' + z.map(function (r) { return '<tr>' + r.map(function (c) { return '<td>' + esc(String(c)) + '</td>'; }).join('') + '</tr>'; }).join('') + '</table>';
   }
   B.mehr = function (D) {
-    return '<details class="fb-m"><summary>Alle Messwerte</summary>' + abschnitte(D) + F.zeilen(D).map(function (z) { return '<p><b>' + esc(z[0]) + '</b> ' + esc(z[1]) + '</p>'; }).join('') + '</details>';
+    return '<details class="fb-m"><summary>All readings</summary>' + abschnitte(D) + F.zeilen(D).map(function (z) { return '<p><b>' + esc(z[0]) + '</b> ' + esc(z[1]) + '</p>'; }).join('') + '</details>';
   };
-  B.knoepfe = function (kopie, teilen) { return '<div class="fb-k">' + btn(kopie, '', 'Bericht kopieren', 'fb-kopie') + (B.kannTeilen() ? btn(teilen, '', 'Teilen') : '') + '</div>'; };
+  B.knoepfe = function (kopie, teilen) { return '<div class="fb-k">' + btn(kopie, '', 'Copy report', 'fb-kopie') + (B.kannTeilen() ? btn(teilen, '', 'Share') : '') + '</div>'; };
 
   /* ---------- Kampagne, nur Entwicklermodus: der letzte Flug ---------- */
   const letzter = function () { return F.ausFlug(SP.bericht.alle().pop()); }, darf = function () { return SP.dev() && !SP.szenario.an() && !!letzter(); };

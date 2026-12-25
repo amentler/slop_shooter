@@ -14,12 +14,12 @@
     /* Knopf: heiß, ein Tipp, kühl, zurück */
     let s = setz([K, K], 1); UI.show('werkstatt'); const b0 = besitz(s), z0 = JSON.stringify(s.slots), h0 = heiss();
     const v = SP.drosselVorschlag(), da = !q('[data-act="drosselAlle"]') && tap('.dock-stats') && !!q('#ws-detail.werte [data-act="drosselAlle"]'), text = da && q('[data-act="drosselAlle"]').textContent, gross = da && q('[data-act="drosselAlle"]').offsetHeight >= 44;
-    ok('H Ohne alten Spielstand kein Hinweis; Tipp auf die Hitzemarke zeigt „' + text + '" ab 44 px', h0 < 20 && v.aendert && da && gross && text === (v.haelt ? 'Passend drosseln' : 'So weit wie möglich drosseln'));
+    ok('H Ohne alten Spielstand kein Hinweis; Tipp auf die Hitzemarke zeigt „' + text + '" ab 44 px', h0 < 20 && v.aendert && da && gross && text === (v.haelt ? 'Throttle to fit' : 'Throttle as far as possible'));
     const zu = tap('[data-act="drosselAlle"]') && heiss() > h0 && (!v.haelt || heiss() === Infinity) && s.credits === 777 && besitz(s) === b0 && JSON.stringify(s.slots) !== z0;
     ok('H Ein Tipp drosselt alle Waffen, kostenlos und ohne Verlust; der Knopf ist danach „Rückgängig"', zu && !q('[data-act="drosselAlle"]') && !!q('[data-act="drosselUndo"]'));
     ok('H Rückgängig stellt die Feuerraten wieder her', tap('[data-act="drosselUndo"]') && JSON.stringify(s.slots) === z0 && heiss() === h0 && s.credits === 777 && !!q('[data-act="drosselAlle"]'));
     /* Hinweis: einmal je altem Spielstand */
-    s = setz([K, K], 0); UI.show('menu'); UI.show('werkstatt'); const a1 = /heizt jetzt stärker/.test(q('#ws-detail').textContent) && s.heiz === 1, a2 = tap('#ws-detail [data-act="drosselAlle"]') && !!q('#ws-detail.heiz [data-act="drosselUndo"]');
+    s = setz([K, K], 0); UI.show('menu'); UI.show('werkstatt'); const a1 = /now builds more heat/.test(q('#ws-detail').textContent) && s.heiz === 1, a2 = tap('#ws-detail [data-act="drosselAlle"]') && !!q('#ws-detail.heiz [data-act="drosselUndo"]');
     const a3 = tap('#ws-detail [data-act="heizZu"]') && !q('.heiz'); UI.show('menu'); s.slots = JSON.parse(z0); s.inv = {}; s.inv[K] = 2; UI.show('werkstatt');
     ok('H Alter Spielstand, Schiff rot: der Hinweis erscheint einmal mit demselben Knopf und lässt sich schließen', a1 && a2 && a3 && !q('.heiz'));
     s = setz([SP.key(SP.START_WEAPON, 1)], 0); UI.show('menu'); UI.show('werkstatt'); ok('H Alter Spielstand, Schiff kühl: kein Hinweis', !q('.heiz') && s.heiz === 1);

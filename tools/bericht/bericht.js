@@ -175,8 +175,8 @@
     ['Hülle verloren', 'huelle'], ['Schild verloren', 'schild'], ['größter Treffer', 'groesster'], ['tiefster Stand %', 'tief', 0, 'verlust'], ['  beim Boss %', 'tiefBoss'], ['unter 50 % s', 'unter50', 1], ['unter 25 % s', 'unter25', 1], ['Streifschüsse', 'streif'], ['knapp vorbei', 'nah'], ['überhitzt s', 'heiss', 1], ['Hitze im Mittel %', 'hitze'], ['Energie im Mittel %', 'energie'], ['Energie leer s', 'leer', 1], ['Fähigkeit', 'skill'], ['in Bewegung %', 'bewegt']];
   /* Jeder Bericht beginnt mit seiner Titelzeile. Chats machen aus geraden Anführungszeichen gern typografische und brechen Zeilen um. */
   function berichte(t) {
-    return t.split('BLASTAGEDDON FLUGBERICHT').slice(1).map(function (s) {
-      let D = FB.lesen(s)[0]; const i = s.indexOf('DATEN {'), n = s.match(/\nNotiz: (.*)/), k = i < 0 ? '' : s.slice(i + 6, s.lastIndexOf('}') + 1);
+    return t.split(/BLASTAGEDDON (?:FLUGBERICHT|FLIGHT REPORT)/).slice(1).map(function (s) {
+      let D = FB.lesen(s)[0]; const i = s.indexOf('DATEN {'), n = s.match(/\n(?:Notiz|Note): (.*)/), k = i < 0 ? '' : s.slice(i + 6, s.lastIndexOf('}') + 1);
       if (!D && k) try { D = JSON.parse(k.replace(/[\u201c\u201d\u201e]/g, '"').replace(/[\r\n]+/g, '')); } catch (e) { D = null; }
       if (D && n) D.notiz = n[1];
       return D && Array.isArray(D.fluege) && D.fluege.length ? D : { kaputt: s.trim().split('\n')[0] };
@@ -200,7 +200,7 @@
     kopf((D.sz ? 'Szenario ' + D.sz.id + ' ' + D.sz.name + (D.sz.teil === 'boss' ? ' (nur Boss)' : '') : 'Kampagne Mission ' + mission(l.m)) + ', geflogen ' + (K.zeit || '–') + (K.stand ? ', veröffentlicht ' + K.stand : ''));
     if (D.sz && (!s || FB.summe(s) !== D.sz.summe)) zeile('Das Szenario wurde seitdem ' + (s ? 'geändert' : 'entfernt') + ': Es gelten die Angaben im Bericht.');
     if ((K.daten && K.daten !== FB.daten()) || (K.alles && K.alles !== FB.alles())) zeile('Die Spielwerte wurden seitdem geändert (damals ' + K.daten + (K.alles ? '-' + K.alles : '') + ', hier ' + FB.daten() + '-' + FB.alles() + ').');
-    zeile('Urteil: ' + (D.urteil ? FB.URTEILE.boss[D.urteil] : 'keins') + Object.keys(FB.FRAGEN).map(function (k) { return E[k] ? ' | ' + FB.FRAGEN[k] + ': ' + FB.URTEILE[k][E[k]] : ''; }).join('')); if (D.notiz) zeile('Notiz: ' + D.notiz);
+    zeile('Urteil: ' + (D.urteil ? FB.URTEILE.boss[D.urteil] : 'keins') + Object.keys(FB.EINZEL).map(function (k) { return E[k] ? ' | ' + FB.EINZEL[k] + ': ' + FB.URTEILE[k][E[k]] : ''; }).join('')); if (D.notiz) zeile('Notiz: ' + D.notiz);
     FB.zeilen(D).forEach(function (x) { zeile(x[0] + ': ' + x[1]); });
     vergleich(D);
     zeile(); zeile('Je Abschnitt:');
@@ -215,7 +215,7 @@
 
   function haupt() {
     const bytes = Uint8Array.from(atob(window.STAND), function (c) { return c.charCodeAt(0); }), roh = new TextDecoder('utf-8').decode(bytes);
-    if (roh.indexOf('BLASTAGEDDON FLUGBERICHT') >= 0) {   // kopierter Bericht statt Spielstand
+    if (/BLASTAGEDDON (?:FLUGBERICHT|FLIGHT REPORT)/.test(roh)) {   // kopierter Bericht statt Spielstand
       const l = berichte(roh); zeile('FLUGBERICHTE ' + SP.META.name + ': ' + l.length);
       l.forEach(bericht); if (l.every(function (D) { return D.kaputt !== undefined; })) throw new Error('Keine Datenzeile lesbar: ' + l.map(function (D) { return D.kaputt; }).join('; '));
       return;

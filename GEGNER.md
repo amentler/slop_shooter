@@ -17,7 +17,7 @@ Inhalt: 1 Bestandsaufnahme · 2 Die 15 normalen Typen · 3 Gruppen und Formation
 | Wellen | `[Zeit, Typ, Anzahl, Abstand, Position]`; `G.start` macht daraus eine Liste einzelner Gegner. Position: feste Spalte, `r`, `s`, `z`, `v`. | Jede Welle ist eine Folge **eines** Typs. Es gibt keine Gruppe, keine Formation, keinen Zusammenhalt; Mischung entsteht nur durch überlappende Zeiten. |
 | Bewegung | `straight`, `sine`, `hover`, `home` in `update`; `cross`, `layer`, `mine`, `bulwark`, `shard`, `carrier`, `lance`, `rock`, `turret` in `enemyAI`. | Jeder Gegner fliegt für sich nach festem Muster. Niemand reagiert auf Schüsse oder hält Abstand. |
 | Zwischenstufe | Keine. Zwischen Brutschiff (15 Drohnenleben) und Boss (90–900 Drohnenleben) liegt nichts. | Genau hier setzen die Zwischengegner an. |
-| Rammregel | In `update`: Berührung kostet 18 × `dmgMul` (Boss 25) und zerstört den Gegner (Boss nicht). Ein Wingman, der einen Gegner berührt, wird zerstört, der Gegner ebenfalls. Im Schutzimpuls zerstört Berührung jeden Nicht-Boss. | Für Zwischengegner und Anhefter braucht die Regel je eine Ausnahme (4.5, 2.2). |
+| Rammregel | Überholt, heute gilt `js/game/rammen.js` mit `SP.RAMM`. Damals in `update`: Berührung kostet 18 × `dmgMul` (Boss 25) und zerstört den Gegner (Boss nicht). Ein Wingman, der einen Gegner berührt, wird zerstört, der Gegner ebenfalls. Im Schutzimpuls zerstört Berührung jeden Nicht-Boss. | Für Zwischengegner und Anhefter braucht die Regel je eine Ausnahme (4.5, 2.2). |
 | Bosse | Sechs, Leben 900 / 1900 / 3400 / 4800 / 5400 / 9000, **nicht** mit `hpMul` skaliert. Sie erzeugen Kamikaze, Drohnen, Querläufer, Scherben, Stacheln, Minen. | Wer Kamikaze überarbeitet, ändert den Hydra-Kampf mit (2.1, Nr. 4). |
 | Testgelände | Endlose Drohnen/Jäger/Schütze/Panzer, die nicht feuern (`canFire`), `hurt` ist dort abgeschaltet. | Neue Typen lassen sich dort nicht scharf erproben (Dev-Parameter in Abschnitt 6). |
 
@@ -467,7 +467,7 @@ Signaturwaffen (`js/data/signatur.js`, Angriff `js/game/signatur.js`, Beute `js/
 | Erebos | schwarzer Kern in drei gegenläufigen Ringen, rot | langsam | Lücken richten sich aus, dann Sonnenlanze; Geschossarme, Wände, Nova; jede dritte Nova ist eine angekündigte Schockwelle | Ringbögen brechen weg; die Korona (Schild, unten) kehrt in Phase 2 und 4 zurück | Sonnenlanze 6, Nova-Salve 6, Schockwelle 6 |
 
 - Bewegung: Bosse folgen ihrer Bahn mit `enter` und `glide` (`js/game/bosses.js`). Die Bahnzeit `e.w` beginnt am Ende des Einflugs. Nie `e.x` direkt aus einer Zeitformel setzen; der Selbsttest K (`js/tests/bossbahn.js`) meldet jeden Sprung von Rumpf und Bauteilen.
-- **Ansagen** (`SP.ANSAGE`, `js/data/ansage.js`): Im Programm steht je Angriff eine Grundzeit, `sys.ansage(e, sek, art)` macht daraus die gezeigte: mal 0,65 (Goliath 0,8), je Phase über der ersten weitere 5 % weniger, nie unter 0,35 s (`ziel`) oder 0,55 s (`voll`: bildfüllend, Wellen, Ringe, Dauerstrahlen) und nie über der Grundzeit. Strich, Aufladen, Ton und Logik lesen dieselbe Zahl. Läuft die Ansage im Abstand zweier Angriffe mit, kürzt `sys.abstand` ihn um denselben Betrag, damit die Pause nicht wächst; Kronos' Takt schlägt aus demselben Grund schneller. Alle übrigen Angriffe (Gegner, Druck, Gelände; `e` ohne Boss oder `null`) nehmen den Faktor `alle`: 0,85 in Mission 1 und 2, 0,7 ab Mission 3. Railguns zeigen sich mindestens 0,48 s (`rail`), weil sie sofort auf ganzer Länge treffen. Getragene Waffen, auch die der Wächter, lesen `sys.ansageArm`.
+- **Ansagen** (`SP.ANSAGE`, `js/data/ansage.js`): Im Programm steht je Angriff eine Grundzeit, `sys.ansage(e, sek, art)` macht daraus die gezeigte: mal 0,65 (Goliath 0,8, in Mission 1 die volle Grundzeit), je Phase über der ersten weitere 5 % weniger, nie unter 0,35 s (`ziel`) oder 0,55 s (`voll`: bildfüllend, Wellen, Ringe, Dauerstrahlen) und nie über der Grundzeit. Strich, Aufladen, Ton und Logik lesen dieselbe Zahl. Läuft die Ansage im Abstand zweier Angriffe mit, kürzt `sys.abstand` ihn um denselben Betrag, damit die Pause nicht wächst; Kronos' Takt schlägt aus demselben Grund schneller. Alle übrigen Angriffe (Gegner, Druck, Gelände; `e` ohne Boss oder `null`) nehmen den Faktor `alle`: 0,85 in Mission 1 und 2, 0,7 ab Mission 3. Railguns zeigen sich mindestens 0,48 s (`rail`), weil sie sofort auf ganzer Länge treffen. Getragene Waffen, auch die der Wächter, lesen `sys.ansageArm`.
 - **Korona des Erebos** (`js/game/korona.js`, Werte `SP.KORONA` und `schild` in `js/data/world.js`): Schild von 16 % des Lebens zu Beginn, 12 % mit Phase 2, 10 % mit Phase 4, lädt nie nach. Steht er bei der Rückkehr noch, wird er nur auf den neuen Wert gefüllt; überspringt ein Treffer Phasen, zählt der jüngste. Beim Bruch: 5 s lang 1,4-facher Schaden und 1,2 s kein neuer Angriff. `mitSchild` 0,8 senkt sein Leben (52 000 auf 41 600), auch im Endlosmodus. Flammenzungen um die Hülle zeigen den Vorrat, der aufgerissene Kern glüht, solange er angeschlagen ist. Selbsttest K rechnet den ganzen Kampf: Kanone 68 s, Laser 58 s, Railgun 54 s, bisher 67 s.
 - **Ausweichbar**: Selbsttest Z (`js/tests/ansage.js`) schreibt alle Bosse in fünf Lebensständen mit, auch mit den Geschosswerten der höchsten Stufe des Endlosmodus, und rechnet für jeden Treffer auf ein stehendes Schiff nach, ob das langsamste Schiff nach 0,25 s Reaktion noch entkommen wäre. Dasselbe rechnet er für jeden Waffenträger jeder Mission, Stachel, Mine, Koppler, Hetzer, Zahnling, Welpe, die vier Druckarten, Verfolger, Biss und jeden Sonnensturm, jeweils auch mit 15 % schnelleren Geschossen. Beides läuft über fünf Feldhöhen (600, 622, 711, 780, 860 bei Breite 400: quer, 360 × 560 bis 412 × 915), unabhängig vom Fenster. Die Schwarze Sonne zündet deshalb auf niedrigen Feldern höher, mindestens 175 über dem untersten Platz des Schiffs.
 - Strahlen: je Bossangriff ein Strahl aus dem Boss, an der angekündigten Stelle; mehrere nur als Fächer aus einer Mündung (Leviathan, Phase 3). Solange ein Strahl brennt, der nicht schwenkt, springt der Boss nicht. Selbsttest S (`js/tests/strahlen.js`), Mitschrift: Gegnerschau `m=strahl`.
@@ -486,20 +486,75 @@ Signaturwaffen (`js/data/signatur.js`, Angriff `js/game/signatur.js`, Beute `js/
 - Der Schaden hängt nicht vom Waffenschaden des Spielers ab, sondern steht je Art in `SP.ARMS.dmg`.
 - Beute: Bosse lassen immer zwei ihrer Waffen fallen, Elitegegner zu 80 %, größere Träger zu 22 %, kleine zu 8 %. Ein Träger lässt nie eine fremde Waffe fallen. Freie Waffendrops sind dafür seltener (15 statt 50 %).
 - Stufe: nur, was in der Mission fallen darf, und nie über der getragenen. Laser 3 in Mission 4 fällt als Stufe 2 (50 %), 1 (38 %) oder 3 (12 %).
-- Abweichung von `WAFFEN.md` 5.6: Dort lässt jeder Träger sicher fallen und Träger sind selten. Hier tragen mehr Gegner eine Waffe, dafür fällt sie bei kleinen selten. Zwischengegner gibt es noch nicht.
+- Abweichung von `WAFFEN.md` 5.6: Dort lässt jeder Träger sicher fallen und Träger sind selten. Hier tragen mehr Gegner eine Waffe, dafür fällt sie bei kleinen selten. Der erste Zwischengegner ist Nyx (8.7).
 
 ### 8.5 Wirkung von Treffern
 
-Das Feld `hit: { push, stun, root }` steht an Geschossen, Strahlen und Gegnern und wird mit dem Schaden weitergereicht (`sys.hurt(schaden, quelle)`). push = Stärke (1 = kräftig), stun und root in Sekunden. Was es bewirkt, legt `js/game/impact.js` fest: push 1 = `SP.IMPACT.push` Einheiten Weg.
+Das Feld `hit: { push, stun, root, wk }` steht an Geschossen, Strahlen und Gegnern und wird mit dem Schaden weitergereicht (`sys.hurt(schaden, quelle)`). push = Stärke (1 = kräftig), stun und root in Sekunden. Was es bewirkt, legt `js/game/impact.js` fest: push 1 = `SP.IMPACT.push` Einheiten Weg.
 
 Bossteile schleudern das Schiff (`bodyHit`): 43 bis 58 % der Feldbreite je nach Tempo und Masse des Teils, 0,38 bis 0,5 s ohne Steuerung, danach 0,9 s Berührungsschutz (Blinken), in dem Teile das Schiff nur beiseiteschieben. Normale Gegner stoßen nach ihrem Radius, jedes übrige Geschoss gibt einen kurzen Ruck ohne Steuerverlust. Bilder: Gegnerschau `m=wucht`; Selbsttest W (`js/tests/wucht.js`).
 
 | Angriff | Wirkung | Zeichen |
 |---|---|---|
 | Breitseite des Goliath, Kanonenschüsse, Rammen normaler Gegner | Stoß 0,5 bis 1,8 | weiße Doppelwinkel vor dem Geschoss |
-| Lichtbogen des Kopplers, Ionenlanze, Sonnenlanze des Erebos | Betäubung 0,35 bis 0,5 s | gelbe Blitzzacken |
 | Fäden der Arachne | Festhalten 0,6 s | hellblaue Kristalle auf der Warnlinie |
+
+**Angriffe mit eigener Wirkung** (`wk`, seit 25.12.2026). Werte und Zuordnung: `js/data/wirkung.js`, Regeln: `js/game/wirkung.js`, Selbsttest `js/tests/wirkung.js`, Messung: `BALANCE.md` 27. Das Zeichen läuft in der Farbe der Wirkung an Warnlinie und Geschoss mit.
+
+| Wirkung | Was sie tut | Zeichen am Angriff |
+|---|---|---|
+| Stunned | Steuerung und Waffen aus, so lange auch kein Schaden | violette Blitzzacken |
+| Slowed | Schiff fliegt 60 % seines Tempos, neue Ansagen dauern 1,5-mal so lang | hellblaue Eiskristalle |
+| Weapons offline | alle Waffen schweigen, die Fähigkeit bleibt | grünes Kreuz im Ring |
+| Shield shorted | 30 % des vorhandenen Schilds verpuffen, er lädt so lange nicht nach | blauer zerbrochener Ring |
+| Hooked | reißt das Schiff bis zu 95 Einheiten zum Angreifer, nie näher als 150 an ihn heran | weißer Widerhaken |
+
+| Wer | Angriff | Wirkung | Dauer |
+|---|---|---|---|
+| Goliath | Bugkanone ab Phase 2 (einzige Wirkung in Mission 1) | Stunned | 0,35 s |
+| Hydra | Atem des Kopfs mit der Thermal Lance, ab Phase 2 | Slowed | 1,8 s |
+| Leviathan | Strahl aus dem Maul | Weapons offline | 1,8 s |
+| Arachne | gezielter Einzelschuss | Hooked | 0,5 s |
+| Matriarchin | Suchschwarm | Shield shorted | 4 s |
+| Erebos | Sonnenlanze; Nova | Stunned; Shield shorted | 0,5 s; 4 s |
+| Narziss | Strahl | Weapons offline | 1,8 s |
+| Janus | Waffen mit Kälte | Slowed | 1,4 s |
+| Fenris, Kronos Phase 3 | Biss von unten | Stunned | 0,6 s |
+| Kronos | Zeiger | Slowed | 2 s |
+| Nyx | Precision Shot; Plasma Cannon | Weapons offline; Slowed | 1,6 s; 1,8 s |
+| Mine | Druckwelle | Stunned | 0,4 s |
+| Koppler | Lichtbogen | Weapons offline | 1,4 s |
+| Panzer ab Mission 2 | Energieblase | Slowed | 1,2 s |
+| jeder Träger einer Waffe mit Ionen | Treffer | Shield shorted | 3 s |
+| jeder Träger einer Waffe mit Kälte | Treffer | Slowed | 1,4 s |
+| Zwischengegner | jede zweite Salve, die Mündung zeigt es beim Laden | je nach Name, `waechter` in der Tabelle | 0,4 bis 3,5 s |
+
+Regeln: Es läuft höchstens eine Wirkung. Nach ihrem Ende greift 5 s lang keine weitere, der Treffer zählt dann wie jeder andere. Nach jedem solchen Treffer ist das Schiff mindestens 0,6 s unverwundbar, nach einer Betäubung 0,6 s ab ihrem Ende. Schutzimpuls und Phasenmodus verhindern sie und beenden eine laufende (nicht die Betäubung, in der sich keine Fähigkeit auslösen lässt), Reflexion wirft das Geschoss zurück. Der Totalausfall (Energie 0) beendet eine laufende Wirkung und den großen Moment; in ihm und in den 0,8 s Schutz danach greift keine. Nach einer Betäubung beginnt er frühestens nach 1 s, und solange die Waffen lahmliegen, gar nicht.
 
 ### 8.6 Offen
 
 - Klette, Gruppen und Formationen (Abschnitt 3) und die fünf Zwischengegner (Abschnitt 4).
+- Nyx (8.7) in die Kampagne einbauen.
+
+### 8.7 Nyx, der Rivale
+
+Stand 25.12.2026, als zwei Proben unter „Scenarios“ zu fliegen (`pr-nyx1` Zwischengegner, `pr-nyx2` Endgegner), noch nicht in der Kampagne. Vorgabe: `SPIELDEFINITION.md`, „Rivale“. Werte `js/data/rivale.js`, Regeln `js/game/rivale.js`, Gestalt `js/gfx/rivale.js`, Selbsttest N `js/tests/rivale.js`, Bilder: Gegnerschau `m=nyx`.
+
+- **Gestalt:** schwarzer Jäger mit nach vorn gepfeilten Schwingen und giftgrünen Kanten, so groß und so schnell wie das eigene Schiff. Alle Waffen sitzen sichtbar am Rumpf; die gerade lädt oder feuert, ist doppelt so groß.
+- **Waffen,** alle auch für den Spieler:
+
+| Waffe | Rolle | ab |
+|---|---|---|
+| Gauss Repeater | gezielte Dreiersalve mit Ziellinie | Zwischengegner, Phase 1 |
+| Plasma Shot | langsamer Fächer, sperrt Raum | Zwischengegner, Phase 1 |
+| Precision Shot (lädt auf) | ein schneller, schwerer Schuss, Ziellinie über das ganze Feld | Zwischengegner, Phase 1 |
+| Railgun | angesagte Linie, trifft im selben Augenblick | Phase 2 |
+| Plasma Cannon (lädt auf) | eine große, langsame Kugel | Phase 2 |
+| Super Seeker Plasma Shot (lädt auf) | drei suchende Kugeln, so schnell und wendig wie der Seeker Plasma Shot des Spielers, wenig Schaden | Phase 3 |
+
+- **Ablauf:** Er fliegt neben der Bahn des Spielers, feuert die leichten Waffen nacheinander in Salven und weicht Geschossen mit einem kurzen Satz aus, dann erst nach einer Pause wieder. Zum Aufladen steht er still, ein Ring in Waffenfarbe läuft voll. Danach ist er kurz offen: glühender Kern, weiße Klammern, mehr Schaden, kein Ausweichen.
+- **Tarnung:** Er flimmert, bleibt aber zu sehen. Zielsuchende Geschosse, Zielwaffen, Wingmen, Entladung und Fernbeben verlieren ihn (`e.tarn`, `sys.zielRang`; Code, der sich ein Ziel merkt, prüft `tarn` selbst). Nur jetzt lädt sein Schild. Er feuert nicht. Jeder gezielte Treffer verkürzt die Tarnung (verirrte suchende Geschosse nicht); haben Treffer sie spürbar verkürzt (`tarn.stoer`), ist er danach 2,4 s lang offen. Läuft sie ungestört ab, folgt ein Überfall: Er lädt sofort nacheinander zwei schwere Waffen und feuert dabei die leichten. Treffer suchender Geschosse bringen die nächste Tarnung näher (`tarn.peil`): Mit Zielsuche allein verschwindet er öfter und kommt jedes Mal mit einem Überfall zurück. Er tarnt sich regelmäßig, bald nach dem Bruch des Schilds und beim Endgegner zu Beginn jeder Phase. Mit „Bewegung reduzieren“ steht das Flimmern still.
+- **Zwischengegner:** `guard: { type: 'nyx', name, hp, zeit, cr }` an einer Etappe genügt. Mit dem letzten Rest Leben flieht er nach oben und lässt eine seiner drei Waffen fallen; kein Treffer kann ihn vorher töten.
+- **Endgegner:** `boss: 'nyx'`. Beim ersten Sieg fallen alle sechs Waffen, danach zwei. Getragen werden sie auf Stufe 4, damit alle zusammen beim Verkauf höchstens die halbe Prämie bringen; der Selbsttest rechnet es nach.
+- **Ausnahme:** Der Seeker lenkt anders als alle Gegnergeschosse bis zuletzt (`b.nah = 0`), so verlangt vom Auftraggeber für höchstens eine Waffe. Jedem anderen Angriff entkommt das langsamste Schiff (nachgerechnet wie in Selbsttest Z).
+- **Messung** (`tools\balance\szenarien.ps1`, `nur=pr-nyx1,pr-nyx2`, Pilot 6): Zwischengegner 18 s, 1 Versuch; Endgegner mit der Ausrüstung „Mission 6 passend“ (gezielte Waffen) 71 s, 2,2 Versuche. Nur mit suchenden Waffen (`&waffen=…`) dauert der Endkampf rund 140 s, der Rumpf sinkt noch tiefer; der Messpilot gewinnt trotzdem in 1,6 Versuchen, weil er ohne Zielen freier ausweicht. Die Zahl der Versuche hängt steil am Schaden (`bossDmg` 1,25 bis 1,45 heißt 1 bis 4).

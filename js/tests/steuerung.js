@@ -15,7 +15,7 @@
 
     SP.resetSave();
     let D = fly(['blase', 'lader']);
-    const S = D.S, k = 1.25 / SP.gfx.view.cssScale, wb = $('hud-weapons').children, iw = S.weapons.findIndex(function (w) { return !w.charge; }), il = 1 - iw;
+    const S = D.S, k = SP.FINGER / SP.gfx.view.cssScale, wb = $('hud-weapons').children, iw = S.weapons.findIndex(function (w) { return !w.charge; }), il = 1 - iw;
     const w = S.weapons[iw], l = S.weapons[il], b = wb[iw];
     let x0 = S.p.tx;
     pe('pointerdown', cv, 1, 200, 300); pe('pointermove', cv, 1, 220, 300);
@@ -74,8 +74,8 @@
       const folge = l.every(function (e, i) { const a = r[i], b = r[i + 1]; return i + 1 >= l.length || b.left > a.left || b.top > a.top; }), rand = rechts ? st.right - R : L - st.left, ecke = sk.style.display === 'none' || (Math.abs((rechts ? st.right - r[l.length].right : r[l.length].left - st.left) - rand) < 5 && r[l.length].width >= Math.max.apply(null, r.map(function (x) { return x.width; })) - 0.5);
       return frei && folge && ecke && rand < 14 && st.bottom - U < 14 && Object.keys(zeilen).length <= 2 && (R - L) / parseFloat($('stage').style.getPropertyValue('--wb')) < 4.6;
     };
-    const flieg = function (id) { UI.actions.quit(); if (!SP.save.ships[id]) SP.newShip(id); SP.save.ship = id; if (id === 'aegis') SP.devFit(id, { copilot: 1 }, 1); if (id === 'aegis') { SP.save.inv = { 'blase:1': 6 }; SP.save.slots = SP.save.slots.map(function (x, i) { return i < 5 || i === SP.CO_SLOT ? 'blase:1' : null; }); SP.fixSlots(); UI.actions.start('0'); D = G.dev(); D.S.enemies.length = 0; } else D = fly(['blase', 'lader']); return D.S.weapons.length; };
-    [['vanguard', 2], ['aegis', 6]].forEach(function (x) {
+    const flieg = function (id) { UI.actions.quit(); if (!SP.save.ships[id]) SP.newShip(id); SP.save.ship = id; if (id === 'aegis') SP.devFit(id, { copilot: 1 }, 1); if (id !== 'vanguard') { SP.save.inv = { 'blase:1': 8 }; SP.save.slots = SP.save.slots.map(function (x, i) { return i < SP.SHIPS[id].slots || (id === 'aegis' && i === SP.CO_SLOT) ? 'blase:1' : null; }); SP.fixSlots(); UI.actions.start('0'); D = G.dev(); D.S.enemies.length = 0; } else D = fly(['blase', 'lader']); return D.S.weapons.length; };
+    [['vanguard', 2], ['aegis', 6], ['juggernaut', 7]].forEach(function (x) {
       const n = flieg(x[0]), a = block(false); UI.actions.hand('links'); const b = block(true); UI.actions.hand('rechts');
       ok('Z Knopfblock ' + SP.SHIPS[x[0]].name + ': bündig in einer Ecke, höchstens zwei Reihen, Reihenfolge und 44 px bleiben, gespiegelt ebenso [' + n + ']', n === x[1] && a && b && block(false));
     });
@@ -90,7 +90,7 @@
     /* Optionen: Name, Reihenfolge, Löschen abseits, aus der Pause erreichbar */
     UI.show('spielstand'); const h = [].map.call(document.querySelectorAll('#panel-body h3'), function (e) { return e.textContent; }), del = document.querySelector('[data-act="reset"]');
     SP.save.credits = 77; del.click(); del.click();
-    ok('O Optionen: Name in Menü und Kopf, Reihenfolge, Löschen zugeklappt und ohne Doppeltipp', $('panel-title').textContent === 'Optionen' && document.querySelector('.menu [data-arg="spielstand"]').textContent === 'Optionen' && h.slice(-7).join() === 'Ton,Grafik,Treffer,Verstärkung,Steuerung,Spielstand,Entwickler' && !del.closest('details').open && SP.save.credits === 77);
+    ok('O Optionen: Name in Menü und Kopf, Reihenfolge, Löschen zugeklappt und ohne Doppeltipp', $('panel-title').textContent === 'Options' && document.querySelector('.menu [data-arg="spielstand"]').textContent === 'Options' && h.slice(-8).join() === 'Sound,Graphics,Hits,Reinforcement,Tips,Controls,Save data,Developer' && !del.closest('details').open && SP.save.credits === 77);
     D = fly(['blase', 'lader']); UI.actions.pause(); const F = SP.game.S;
     const o1 = t.tap('#overlay [data-act="options"]') && !document.querySelector('#overlay [data-act="reset"], #overlay [data-act="importText"]'), o2 = t.tap('#overlay [data-act="hand"][data-arg="links"]') && $('stage').classList.contains('hand-links') && t.tap('#overlay [data-act="vol"][data-arg="fx:1"]') && SP.save.volFx === 1 && !!document.querySelector('#overlay .vol.on[data-arg="fx:1"]');
     const o3 = SP.game.isPaused() && SP.game.S === F && t.tap('#overlay [data-act="optionsBack"]') && t.tap('#overlay [data-act="resume"]') && !SP.game.isPaused() && SP.game.S === F && !$('overlay').className;

@@ -1,9 +1,10 @@
 /* Ton und Musik, vollständig im Browser erzeugt (Web Audio API, keine Audiodateien).
    Schnittstelle SP.audio (jeder Aufruf ist gefahrlos – auch ohne Web Audio, vor dem Entsperren und im Zeitraffer):
      play(name, {k, vol, id})  einzelner Klang; Namen siehe SND unten. k = Tonhöhenfaktor, vol = Lautstärkefaktor
+                               Treffer am eigenen Schiff (shieldHit, hullHit): s = Schwere, Anteil an Hülle + Schild
      shot(waffe)               Schussklang passend zur Waffe (Projektil, Energieblase, Flamme, Rakete, Drohne)
      beam(waffe)               Dauerton des Strahls; in jedem Schritt aufrufen, solange der Strahl feuert – verstummt von selbst
-     flags(ueberhitzt, energieLeer, skillBereit)   jeden Schritt aufrufen; Klänge entstehen nur beim Wechsel
+     flags(ueberhitzt, skillBereit)   jeden Schritt aufrufen; Klänge entstehen nur beim Wechsel
      music(stimmung)           'menu' | 'mission' | 'boss' | 'none' – wechselt im Takt (Spieler: js/audio/musik.js, Noten: js/audio/stuecke.js)
      begin(nr)                 Missionsstart: Zustände zurücksetzen, Musik der Stufe nr (ab 0; sonst das erste Stück)
      action(S)                 jeden Schritt aufrufen: liest aus dem Missionszustand, wie heftig es ist (js/audio/lage.js); daraus folgt die
@@ -12,11 +13,14 @@
      sim(an)                   Zeitraffer: solange an, wird nichts erzeugt
      setVolume(), getVolume(art), LEVELS   Lautstärke in Stufen; steht im Spielstand (volFx, volMu). Geschrieben wird sie dort
                                von SP.act.setVolume; setVolume() wendet den gespeicherten Wert nur an
+     schock(voll, sek)         harter Treffer: tiefer Schlag, Umgebung kurz dumpf; voll = Stille und leises Pfeifen dazu (js/game/moment.js)
+     klar()                    beendet Dumpfheit und Pfeifen sofort (Pause, Tod, Etappenende; geschieht in pause, begin und music('none'|'menu') von selbst)
      unlock()                  AudioContext starten (geschieht automatisch bei der ersten Nutzeraktion)
      stats()                   Zähler für die Prüfung;  selftest(fertig)  Prüf- und Vorhörlauf für ?audiotest=1
    Begrenzung: je Klang ein Mindestabstand, höchstens MAX_VOICES gleichzeitige Stimmen, unwichtige Klänge (Schüsse, Treffer)
    zusätzlich höchstens BUDGET je Sekunde; Effekte laufen über einen Kompressor, die Summe mit der Musik über einen weichen Begrenzer.
-   Große Explosionen und Warnungen senken die Musik kurz ab (DUCK). */
+   Große Explosionen und Warnungen senken die Musik kurz ab (DUCK). Treffer am eigenen Schiff (EIGEN) laufen am Kompressor der übrigen Effekte
+   vorbei und senken diese für einen Augenblick mit ab: So setzen sie sich im Dauerfeuer durch. */
 (function () {
   'use strict';
   const SP = window.SP = window.SP || {};
@@ -25,17 +29,24 @@
   const FX_VOL = [0, 0.3, 0.6, 1], MU_VOL = [0, 0.17, 0.35, 0.62];
   const MAX_VOICES = 18, LOW_VOICES = 11, BUDGET = 26;
   /* Absenkung der Musik: Klang -> [Pegel, Haltezeit in s] */
-  const DUCK = { boomBig: [0.6, 0.12], bossBoom: [0.3, 0.9], playerBoom: [0.3, 0.6], hullHit: [0.5, 0.12], slam: [0.4, 0.2], overheat: [0.45, 0.35], energyEmpty: [0.55, 0.25], bossWarn: [0.4, 1.2], shieldHit: [0.6, 0.1], pickWeapon: [0.7, 0.15], pickWing: [0.7, 0.2], skill: [0.6, 0.25] };
+  const DUCK = { boomBig: [0.6, 0.12], bossBoom: [0.3, 0.9], playerBoom: [0.3, 0.6], hullHit: [0.4, 0.18], overheat: [0.45, 0.35], energyEmpty: [0.55, 0.25], powerDown: [0.25, 1.4], bossWarn: [0.4, 1.2], shieldHit: [0.45, 0.15], pickWeapon: [0.7, 0.15], pickWing: [0.7, 0.2], skill: [0.6, 0.25] };
+  const EIGEN = { shieldHit: 1, hullHit: 1, waffeAus: 1, bumm: 1, wkStun: 1, wkSlow: 1, wkJam: 1, wkShort: 1, wkHook: 1 };
+  /* Nach einem harten Treffer (js/game/moment.js), Zeiten in s: hz = Tiefpass, rest = Pegel der Umgebung, halt = so lange, auf = danach weich zurück.
+     kurz: dumpfer Augenblick, höchstens etwa 1 s. voll: Schlag, fast Stille, dann leises Pfeifen im Ohr, das ausklingt, während die Umgebung zurückkommt; zusammen unter 2 s.
+     piep: Tonhöhe, Pegel (leise; hängt am Regler der Effekte), ab = Beginn, ein = Einblenden, bis = Ende */
+  const SCHOCK = { kurz: { hz: 520, rest: 0.8, halt: 0.25, auf: 0.5 }, voll: { hz: 170, rest: 0.04, halt: 0.5, auf: 1.1 }, piep: { hz: 4700, vol: 0.022, ab: 0.4, ein: 0.25, bis: 1.9 } };
+  /* laut = Verstärkung der Treffer gegenüber den übrigen Effekten. Absenkung der übrigen Effekte bei einem Treffer: Pegel [leicht, schwer], Haltezeit in s [leicht, schwer]; dicht = ab so vielen ms Abstand klingt der nächste Treffer wieder voll */
+  const SCHLAG = { laut: 1.4, pegel: [0.5, 0.25], halt: [0.08, 0.24], dicht: 900 };
   const MU = SP.music && SP.music.ok ? SP.music : null, LAGE = SP.lage ? SP.lage.make() : null;
   const rnd = MU ? SP.instr.rnd(20) : function () { return 0.5; };   // eigener Zufall: Math.random ist mit ?seed= der Zufall der Simulation
   const NO = {}, noop = function () {};
-  A.LEVELS = ['aus', 'leise', 'mittel', 'laut'];
+  A.LEVELS = ['off', 'low', 'medium', 'high'];
 
   let E = null;                 // laufende Klangkette (siehe build)
   let dead = !AC, unlocked = false, muted = false, paused = false, hidden = !!document.hidden, testMode = false, forceReady = false;
   let wantMood = 'menu', mission = 0, duckT = -1, duckTo = 1, timer = 0;
   let bm = null, beamUntil = 0;
-  const fl = { o: false, e: false, r: true, eT: -1e9 };
+  const fl = { o: false, r: true };
   const stat = { calls: 0, played: 0, dropped: 0, maxVoices: 0, errors: 0, lastError: '', by: {} };
 
   function fail(err) {
@@ -56,8 +67,12 @@
     for (let i = 0; i < 1025; i++) { const x = i / 512 - 1; curve[i] = 1.5 * x - 0.5 * x * x * x; }
     lim.curve = curve; pre.gain.value = 0.62;
     comp.connect(pre); pre.connect(lim); lim.connect(ctx.destination);
-    e.fx = ctx.createGain(); e.fx.connect(comp);
-    e.mu = ctx.createGain(); e.mu.connect(lim);   // am Kompressor vorbei: Effekte pumpen die Musik nicht, dafür gibt es duck()
+    /* Dumpf nach einem harten Treffer (A.schock): je ein Tiefpass mit Pegel vor Effekten und Musik, im Normalfall ganz offen. e.eig läuft daran vorbei */
+    e.offen = ctx.sampleRate / 2; e.dumpf = [comp, lim].map(function (ziel) { const f = ctx.createBiquadFilter(), g = ctx.createGain(); f.type = 'lowpass'; f.frequency.value = e.offen; f.Q.value = 0; f.connect(g); g.connect(ziel); return { ein: f, f: f.frequency, g: g.gain }; });
+    e.leise = ctx.createGain(); e.leise.connect(e.dumpf[0].ein);
+    e.fx = ctx.createGain(); e.fx.connect(e.leise);
+    e.eig = ctx.createGain(); e.eig.connect(pre);   // Treffer am eigenen Schiff
+    e.mu = ctx.createGain(); e.mu.connect(e.dumpf[1].ein);   // am Kompressor vorbei: Effekte pumpen die Musik nicht, dafür gibt es duck()
     e.duck = ctx.createGain(); e.duck.connect(e.mu);
     e.out = lim;
     const sr = ctx.sampleRate, buf = ctx.createBuffer(1, sr, sr), d = buf.getChannelData(0);
@@ -72,7 +87,7 @@
   function syncVol() {
     if (!E) return;
     const s = SP.save || NO, f = lvl(s.volFx, 2), m = lvl(s.volMu, 2);
-    if (f !== E.vf) { E.vf = f; E.fx.gain.value = FX_VOL[f]; }
+    if (f !== E.vf) { E.vf = f; E.fx.gain.value = FX_VOL[f]; E.eig.gain.value = FX_VOL[f] * SCHLAG.laut; }
     if (m !== E.vm) { E.vm = m; E.mu.gain.value = MU_VOL[m]; }
   }
 
@@ -112,6 +127,9 @@
 
   /* ---------- Klänge: Name -> [Rang (0 unwichtig, 1 normal, 2 wichtig), Mindestabstand in ms, Bauanleitung] ---------- */
   const SKILL_K = { nova: 1, schild: 0.8, phase: 1.3, overcharge: 1.12 };
+  const schwer = function (o) { return Math.max(0, Math.min(1, ((o.s === undefined ? 0.07 : o.s) - 0.015) / 0.125)); };
+  function schlag(t, k, v) { tone(t, 'sine', 165, 40, 0.15 + 0.22 * k, (0.42 + 0.33 * k) * v, 0.002); tone(t, 'triangle', 260, 75, 0.08 + 0.08 * k, (0.24 + 0.14 * k) * v, 0.002); }
+  function hall(t, k, f) { if (k > 0.35) for (let i = 1; i < 4; i++) noise(t + 0.075 * i, 'lowpass', f / i, 130, 0.28 + 0.2 * k, 0.3 * k / i, 0.02); }
   const SND = {
     /* Schüsse – leise und kurz, damit Dauerfeuer nicht ermüdet */
     shotBullet: [0, 70, function (t, o) { const k = o.k || 1; tone(t, 'triangle', 900 * k, 260 * k, 0.07, 0.11); noise(t, 'highpass', 3000, 0, 0.025, 0.04); }],
@@ -141,15 +159,39 @@
       noise(t + 0.7, 'bandpass', 2400, 500, 1.1, 0.1, 0.2, 0.6);
     }],
     playerBoom: [2, 500, function (t) { noise(t, 'lowpass', 2200, 140, 0.9, 0.42); tone(t, 'sawtooth', 420, 40, 0.9, 0.16, 0.01); tone(t, 'sine', 110, 30, 1.0, 0.4); }],
-    slam:       [2, 200, function (t, o) { const k = o.k || 1; tone(t, 'sine', 120 * k, 30, 0.34, 0.5, 0.002); tone(t, 'triangle', 210 * k, 55, 0.12, 0.22, 0.002); noise(t, 'lowpass', 620, 90, 0.2, 0.42, 0.002); }],   // dumpfer Schlag
-    /* eigenes Schiff: Schild hell und glasig, Hülle tief und rau */
-    shieldHit:  [2, 110, function (t) { tone(t, 'sine', 1320, 700, 0.2, 0.2); tone(t, 'triangle', 1980, 990, 0.16, 0.1); noise(t, 'bandpass', 3200, 1800, 0.08, 0.05, 0.003, 3); }],
-    hullHit:    [2, 110, function (t) { tone(t, 'square', 125, 58, 0.17, 0.16); noise(t, 'lowpass', 900, 160, 0.22, 0.36); tone(t, 'sine', 70, 40, 0.2, 0.3); }],
+    /* Eigenes Schiff, nach Schwere (o.s): tiefer Schlag, dazu Mitten für Handylautsprecher, die unter 300 Hz kaum etwas abgeben. Schild = Einschlag mit
+       elektrischem Knistern, Hülle = Metall und Explosion; schwere Treffer hallen nach. Kein heller Ton: Der klang nach Piepen. */
+    shieldHit:  [2, 110, function (t, o) {
+      const k = schwer(o); schlag(t, k, 0.85);
+      noise(t, 'bandpass', 1300, 520, 0.13 + 0.12 * k, 0.95 + 0.25 * k, 0.002, 0.7); tone(t, 'triangle', 620, 190, 0.11 + 0.06 * k, 0.34 + 0.1 * k, 0.002);
+      for (let i = 0, n = 3 + Math.round(4 * k); i < n; i++) noise(t + 0.015 + i * 0.028 + rnd() * 0.014, 'bandpass', 2300 + rnd() * 2200, 1500, 0.022, (0.32 + 0.14 * k) * (1 - 0.6 * i / n), 0.001, 2.5);   // Knistern
+      hall(t, k, 900);
+    }],
+    hullHit:    [2, 110, function (t, o) {
+      const k = schwer(o); schlag(t, k, 1);
+      noise(t, 'lowpass', 2600, 260, 0.2 + 0.25 * k, 0.55 + 0.3 * k, 0.002); noise(t, 'bandpass', 820, 420, 0.15 + 0.12 * k, 0.7 + 0.2 * k, 0.002, 0.8);
+      tone(t, 'square', 311, 270, 0.1 + 0.14 * k, 0.09 + 0.04 * k, 0.001); tone(t, 'triangle', 497, 455, 0.13 + 0.2 * k, 0.14 + 0.06 * k, 0.001); tone(t, 'triangle', 823, 770, 0.08 + 0.12 * k, 0.07 + 0.03 * k, 0.001);   // Blech, ungerade Verhältnisse
+      hall(t, k, 1300);
+    }],
+    bumm:       [2, 250, function (t) { tone(t, 'sine', 120, 32, 0.6, 0.8, 0.004); tone(t, 'triangle', 210, 60, 0.28, 0.4, 0.003); noise(t, 'lowpass', 700, 90, 0.5, 0.5, 0.004); }],   // tiefer Schlag eines harten Treffers
+    /* Angriffe mit eigener Wirkung (js/game/wirkung.js) */
+    wkStun:     [2, 400, function (t) { tone(t, 'triangle', 420, 90, 0.4, 0.2, 0.004); for (let i = 0; i < 6; i++) noise(t + i * 0.06, 'bandpass', 2600 - i * 180, 1400, 0.035, 0.3 - i * 0.03, 0.001, 2.5); }],   // Knistern, das ausläuft
+    wkSlow:     [2, 400, function (t) { tone(t, 'sine', 700, 170, 0.55, 0.2, 0.01); for (let i = 0; i < 5; i++) noise(t + i * 0.05, 'highpass', 3600, 2600, 0.05, 0.13, 0.002, 1); }],   // Eis knackt, der Ton sinkt ab
+    wkJam:      [2, 400, function (t) { tone(t, 'sawtooth', 300, 45, 0.6, 0.15, 0.004); tone(t, 'square', 150, 30, 0.6, 0.07, 0.004); noise(t, 'bandpass', 1400, 400, 0.12, 0.3, 0.002, 1.2); }],   // alle Waffen laufen aus
+    wkShort:    [2, 400, function (t) { for (let i = 0; i < 4; i++) { noise(t + i * 0.085, 'bandpass', 3200 - i * 300, 900, 0.06, 0.34 - i * 0.05, 0.001, 1.6); tone(t + i * 0.085, 'square', 110, 85, 0.05, 0.13, 0.001); } tone(t, 'triangle', 900, 140, 0.45, 0.14, 0.004); }],
+    wkHook:     [2, 400, function (t) { noise(t, 'bandpass', 2400, 900, 0.05, 0.4, 0.001, 2); tone(t, 'triangle', 330, 300, 0.09, 0.2, 0.001); tone(t + 0.08, 'sawtooth', 120, 260, 0.35, 0.1, 0.02); }],   // Haken schlägt ein, Seil spannt
+    waffeAus:   [2, 400, function (t) { tone(t, 'sawtooth', 310, 70, 0.34, 0.13, 0.004); noise(t, 'bandpass', 1500, 500, 0.07, 0.3, 0.002, 1.2); for (let i = 0; i < 3; i++) noise(t + 0.1 + i * 0.075, 'bandpass', 2600 - i * 500, 1200, 0.03, 0.26 - i * 0.05, 0.001, 2); }],   // läuft stotternd aus
     overheat:   [2, 600, function (t) { for (let i = 0; i < 3; i++) tone(t + i * 0.13, 'square', 640, 430, 0.1, 0.17); noise(t, 'highpass', 3500, 0, 0.5, 0.08, 0.05); }],
     cooled:     [2, 600, function (t) { tone(t, 'sine', 440, 880, 0.16, 0.14, 0.02); noise(t, 'bandpass', 5000, 1500, 0.3, 0.06, 0.02, 0.8); }],
+    /* Energie: leise Warnung (Doppelton), dringende Warnung, Ausfall (alles läuft herunter), Hochfahren */
+    powerLow:   [2, 2500, function (t) { tone(t, 'triangle', 392, 370, 0.12, 0.16, 0.01); tone(t + 0.17, 'triangle', 294, 277, 0.16, 0.16, 0.01); }],
+    powerDown:  [2, 600, function (t) { tone(t, 'sawtooth', 420, 28, 1.15, 0.2, 0.005); tone(t, 'sine', 210, 30, 1.3, 0.34, 0.005); noise(t, 'lowpass', 2400, 90, 0.7, 0.18, 0.005); tone(t + 0.02, 'square', 70, 40, 0.1, 0.2); }],
+    powerUp:    [2, 600, function (t) { tone(t, 'sine', 90, 520, 0.55, 0.24, 0.04); tone(t, 'sawtooth', 60, 340, 0.55, 0.07, 0.05); notes(t + 0.5, 'triangle', [72, 79], 0.08, 0.2, 0.16); }],
     energyEmpty:[2, 600, function (t) { tone(t, 'triangle', 340, 80, 0.42, 0.2, 0.01); tone(t + 0.05, 'square', 170, 40, 0.38, 0.05, 0.01); }],
+    hullLow:    [2, 2500, function (t) { tone(t, 'sine', 392, 392, 0.13, 0.15, 0.01); tone(t + 0.19, 'sine', 311, 311, 0.2, 0.15, 0.01); }],   // wenig Leben: leiser Doppelton, einmal beim Unterschreiten (js/ui/hud.js)
     /* Einsammeln */
     pickUp:     [2, 120, function (t) { notes(t, 'triangle', [76, 83], 0.07, 0.2, 0.16); }],
+    muenze:     [1, 120, function (t, o) { const k = o.k || 1; tone(t, 'triangle', hz(76) * k, 0, 0.2, 0.16, 0.006); tone(t + 0.07, 'triangle', hz(83) * k, 0, 0.2, 0.16, 0.006); }],   // eigene Sperre: verschluckt kein Upgrade
     pickWeapon: [2, 120, function (t) { notes(t, 'square', [69, 76, 81], 0.065, 0.16, 0.06); notes(t, 'triangle', [69, 76, 81], 0.065, 0.24, 0.12); }],
     pickWing:   [2, 120, function (t) { notes(t, 'triangle', [72, 76, 79, 84], 0.075, 0.3, 0.14); notes(t + 0.02, 'sine', [84, 88, 91, 96], 0.075, 0.3, 0.05); }],
     /* Skill, Boss, Missionsende */
@@ -158,10 +200,12 @@
       noise(t, 'bandpass', 500, 4000, 0.4, 0.2, 0.08, 0.9); tone(t, 'sawtooth', 200 * k, 820 * k, 0.36, 0.1, 0.03); tone(t + 0.3, 'sine', 160 * k, 50, 0.4, 0.34);
     }],
     skillReady: [1, 400, function (t) { notes(t, 'sine', [81, 88], 0.09, 0.16, 0.12); }],
+    erfolg:     [2, 500, function (t) { notes(t, 'triangle', [76, 81, 88], 0.08, 0.22, 0.12); tone(t + 0.16, 'sine', hz(100), 0, 0.5, 0.05, 0.01); }],   // Achievement: kurz und hell, hörbar über dem Kampf
     ansage:     [1, 200, function (t, o) { const d = o.d || 0.6; tone(t, 'sawtooth', 150, 420, d, 0.1, 0.03); tone(t, 'square', 75, 210, d, 0.05, 0.03); }],   // Bossangriff lädt auf: steigt o.d Sekunden lang an
     unruhe:     [1, 250, function (t, o) { const k = o.k || 1; tone(t, 'sine', 62 * k, 96 * k, 0.7, 0.3, 0.12); tone(t + 0.05, 'triangle', 124 * k, 186 * k, 0.6, 0.08, 0.15); noise(t, 'lowpass', 180, 420 * k, 0.7, 0.1, 0.2); }],   // Schleichflug: ein Riese regt sich
     seufzer:    [1, 600, function (t) { tone(t, 'sine', 92, 54, 1.1, 0.2, 0.2); noise(t, 'lowpass', 420, 140, 1.1, 0.09, 0.25); }],   // und schläft weiter
     bossWarn:   [2, 1500, function (t) { for (let i = 0; i < 3; i++) { tone(t + i * 0.5, 'sawtooth', 233, 196, 0.42, 0.11, 0.04); tone(t + i * 0.5, 'square', 116.5, 98, 0.42, 0.06, 0.04); } }],
+    vorwarnung: [1, 1500, function (t) { SND.bossWarn[2](t); }],   // leiser Hinweis auf Randgeschütze und Verfolger: senkt die Musik nicht und sperrt keine echte Warnung
     win:        [2, 2000, function (t) {
       notes(t, 'triangle', [74, 78, 81, 83], 0.14, 0.3, 0.16);
       [74, 78, 81, 86].forEach(function (m) { pad(t + 0.6, 'triangle', hz(m), 1.2, 0.09, 0.02, 0.9); });
@@ -188,8 +232,8 @@
 
   /* Baut einen Klang in Kette e zur Zeit t; liefert sein Ende. */
   function emit(e, name, t, o) {
-    C = e; dst = e.fx; endT = t; o = o || NO;
-    if (o.vol && o.vol !== 1) { const g = e.ctx.createGain(); g.gain.value = o.vol; g.connect(e.fx); dst = g; }
+    const ziel = EIGEN[name] ? e.eig : e.fx; C = e; dst = ziel; endT = t; o = o || NO;
+    if (o.vol && o.vol !== 1) { const g = e.ctx.createGain(); g.gain.value = o.vol; g.connect(ziel); dst = g; }
     SND[name][2](t, o);
     return endT;
   }
@@ -209,12 +253,53 @@
       b.push(now);
     }
     e.last[name] = now;
+    if (name === 'shieldHit' || name === 'hullHit') {   // Treffer dicht hintereinander: leiser und kürzer statt Lärm
+      const her = Math.min(1, (now - (e.schlagT === undefined ? -1e9 : e.schlagT)) / SCHLAG.dicht), q = o || NO; e.schlagT = now;
+      if (her < 1) o = { vol: (q.vol || 1) * (0.5 + 0.5 * her), s: (q.s === undefined ? 0.07 : q.s) * (0.4 + 0.6 * her) };
+      senken(e, ct, schwer(o || NO));
+    }
     v.push(emit(e, name, ct + 0.004 + (o && o.delay || 0), o));
     stat.played++;
     const n = v.length + (bm ? 1 : 0);
     if (n > stat.maxVoices) stat.maxVoices = n;
     return true;
   }
+
+  function senken(e, t, k) {   // übrige Effekte (Schüsse, Strahl, Explosionen) für einen Augenblick leiser
+    const G = e.leise.gain, P = SCHLAG.pegel, H = SCHLAG.halt;
+    G.cancelScheduledValues(t); G.setTargetAtTime(P[0] + (P[1] - P[0]) * k, t, 0.006); G.setTargetAtTime(1, t + H[0] + (H[1] - H[0]) * k, 0.09);
+  }
+
+  /* ---------- Dumpf, Stille, Pfeifen ----------
+     Alles ist im Voraus auf der Uhr des Tongeräts geplant und endet von selbst: Es kann nicht hängen bleiben, auch wenn das Spiel anhält. */
+  function halten(q, t) { if (q.cancelAndHoldAtTime) q.cancelAndHoldAtTime(t); else { const v = q.value; q.cancelScheduledValues(t); q.setValueAtTime(v, t); } }   // ohne Sprung aus einem laufenden Verlauf heraus
+  function dumpf(e, t, voll, sek) {
+    const D = voll ? SCHOCK.voll : SCHOCK.kurz, a = t + Math.max(D.halt, sek || 0), b = a + D.auf;
+    e.dumpf.forEach(function (q) {
+      halten(q.f, t); q.f.setTargetAtTime(D.hz, t, 0.012); q.f.setValueAtTime(D.hz, a); q.f.exponentialRampToValueAtTime(e.offen, b);
+      halten(q.g, t); q.g.setTargetAtTime(D.rest, t, 0.015); q.g.setValueAtTime(D.rest, a); q.g.linearRampToValueAtTime(1, b);
+    });
+    e.dumpfBis = b; e.voll = voll;
+    if (!voll) return;
+    const P = SCHOCK.piep, o = e.ctx.createOscillator(), g = e.ctx.createGain(); o.frequency.value = P.hz; g.gain.setValueAtTime(0, t); g.gain.setValueAtTime(0, t + P.ab);
+    g.gain.linearRampToValueAtTime(P.vol, t + P.ab + P.ein); g.gain.setValueAtTime(P.vol, t + P.ab + P.ein + 0.25); g.gain.exponentialRampToValueAtTime(0.0002, t + P.bis - 0.04); g.gain.linearRampToValueAtTime(0, t + P.bis);
+    o.connect(g); g.connect(e.eig); o.start(t); o.stop(t + P.bis + 0.05); e.piep = { o: o, g: g.gain, bis: t + P.bis };
+  }
+  /* voll: die ganze Folge mit Stille und Pfeifen (nur zum großen Moment, js/game/moment.js); sonst Schlag und kurz dumpf, mindestens sek lang */
+  A.schock = function (voll, sek) {
+    count('schock'); if (muted || !ready() || !E.vf) return;
+    try { const t = E.ctx.currentTime; trigger('bumm'); if (E.voll && t < E.dumpfBis) return; dumpf(E, t + 0.02, !!voll, sek); } catch (err) { fail(err); }   // ein kleinerer Schlag stört die laufende Folge nicht
+  };
+  /* Sofort (in 0,15 s) wieder klar: Pause, Tod, Etappenende, Neustart */
+  A.klar = function () {
+    const e = E; if (!e || dead || !(e.dumpfBis > e.ctx.currentTime)) return;
+    try {
+      const t = e.ctx.currentTime; e.dumpfBis = 0; e.voll = false;
+      e.dumpf.forEach(function (q) { halten(q.f, t); q.f.exponentialRampToValueAtTime(e.offen, t + 0.15); halten(q.g, t); q.g.linearRampToValueAtTime(1, t + 0.15); });
+      const p = e.piep; e.piep = null; if (p && p.bis > t) { halten(p.g, t); p.g.linearRampToValueAtTime(0, t + 0.08); p.o.stop(t + 0.1); }
+    } catch (err) { fail(err); }
+  };
+  A.schockStand = function () { const t = E ? E.ctx.currentTime : 0; return { dumpf: !!E && E.dumpfBis > t, piep: !!(E && E.piep && E.piep.bis > t) }; };
 
   /* ---------- Dauerton des Strahls ---------- */
   function beamStart(e, t, k) {
@@ -338,19 +423,18 @@
       if (!bm) { bm = beamStart(E, E.ctx.currentTime, w ? pitchOf(w) : 1); if (E.voices.length + 1 > stat.maxVoices) stat.maxVoices = E.voices.length + 1; }
     } catch (err) { fail(err); }
   };
-  A.flags = function (over, empty, rdy) {
+  A.flags = function (over, rdy) {
     if (muted) return;
-    over = !!over; empty = !!empty; rdy = !!rdy;
+    over = !!over; rdy = !!rdy;
     if (over !== fl.o) { fl.o = over; A.play(over ? 'overheat' : 'cooled'); }
-    if (empty !== fl.e) { fl.e = empty; if (empty && performance.now() - fl.eT > 3000) { fl.eT = performance.now(); A.play('energyEmpty'); } }
     if (rdy !== fl.r) { fl.r = rdy; if (rdy) A.play('skillReady'); }
   };
-  A.music = function (m) { count('music'); wantMood = m === 'menu' || m === 'mission' || m === 'boss' ? m : null; };
+  A.music = function (m) { count('music'); if (m !== 'mission' && m !== 'boss') A.klar(); wantMood = m === 'menu' || m === 'mission' || m === 'boss' ? m : null; };
   A.action = function (S) { if (!muted && LAGE && S && !S.test) try { LAGE.step(S); } catch (err) { fail(err); } };
-  A.begin = function (nr) { count('begin'); mission = nr >= 0 ? nr | 0 : 0; if (LAGE) LAGE.reset(); fl.o = false; fl.e = false; fl.r = true; A.pause(false); wantMood = 'mission'; };
+  A.begin = function (nr) { count('begin'); mission = nr >= 0 ? nr | 0 : 0; if (LAGE) LAGE.reset(); fl.o = false; fl.r = true; A.pause(false); wantMood = 'mission'; };
   A.pause = function (v) {
     count('pause');
-    paused = !!v;
+    paused = !!v; A.klar();
     if (!E || dead) return;
     try {
       if (paused) beamStop();
@@ -385,9 +469,9 @@
     NAMES.forEach(function (n) { A.play(n); A.play(n, { k: 1.2, vol: 0.5, id: 'nova' }); });
     A.play('gibt-es-nicht'); A.play(); A.play(null, null);
     ws.forEach(function (w) { A.shot(w); });
-    A.flags(true, true, false); A.flags(false, false, true); A.flags();
+    A.flags(true, false); A.flags(false, true); A.flags(); A.schock(true); A.schock(false, 0.5); A.schock(); A.klar();
     A.music('boss'); A.music('quatsch'); A.music(); A.music('menu'); A.music('none');
-    A.pause(true); A.pause(false); A.sim(true); A.play('click'); A.shot(ws[0]); A.beam(ws[0]); A.flags(true, true, true); A.sim(false); A.begin(); A.begin('test'); A.begin(4); A.action({ t: 1, enemies: [], eb: [] }); A.action(); A.music('none');
+    A.pause(true); A.pause(false); A.sim(true); A.play('click'); A.shot(ws[0]); A.beam(ws[0]); A.flags(true, true); A.sim(false); A.begin(); A.begin('test'); A.begin(4); A.action({ t: 1, enemies: [], eb: [] }); A.action(); A.music('none');
     A.getVolume('fx'); A.getVolume('music'); A.getVolume(); A.stats();
   }
   A.duckOf = function (n) { return DUCK[n] ? DUCK[n][0] : 1; };
@@ -398,8 +482,23 @@
   };
   /* Effekte allein, gleichmäßig wiederholt: Vergleich der Lautheit mit der Musik (tools/musik) */
   A.renderFx = function (ctx, names, rate, secs, vol) {
-    const X = build(ctx); X.fx.gain.value = FX_VOL[vol];
+    const X = build(ctx); X.fx.gain.value = FX_VOL[vol]; X.eig.gain.value = FX_VOL[vol] * SCHLAG.laut;
     for (let i = 0; i < secs * rate; i++) emit(X, names[i % names.length], 0.05 + i / rate, NO);
+  };
+  /* Dauerfeuer (rate Schüsse je s) mit Treffern liste = [[Zeit, Klang, Schwere], …] samt Absenkung: Hört man den Treffer? (tools/musik, ?treffer=1) */
+  A.renderTreffer = function (ctx, liste, rate, secs, vol) {
+    const X = build(ctx), F = ['shotBullet', 'shotRifle', 'shotLaser', 'shotCannon', 'shotSpread', 'hit', 'boom']; X.fx.gain.value = FX_VOL[vol]; X.eig.gain.value = FX_VOL[vol] * SCHLAG.laut;
+    for (let i = 0; i < secs * rate; i++) emit(X, F[i % F.length], 0.05 + i / rate, NO);
+    liste.forEach(function (q) { senken(X, q[0], schwer({ s: q[2] })); emit(X, q[1], q[0] + 0.004, { s: q[2] }); });
+  };
+  /* Für die Selbsttests: führt fn mit einer stillen, frischen Klangkette aus und liefert, welche Klänge durch alle Begrenzungen kamen
+     und ob dabei die Musik abgesenkt wurde; null ohne Web Audio. */
+  A.probe = function (fn) {
+    const OC = window.OfflineAudioContext || window.webkitOfflineAudioContext, alt = [E, muted, forceReady, duckT, duckTo], r = { klaenge: [], leiser: false };
+    if (!OC || dead) return null;
+    try { E = build(new OC(1, 22050, 22050)); E.vf = E.vm = 2; muted = false; forceReady = true; duckT = -1; fn(); r.klaenge = Object.keys(E.last); r.leiser = duckT >= 0; }
+    finally { E = alt[0]; muted = alt[1]; forceReady = alt[2]; duckT = alt[3]; duckTo = alt[4]; }
+    return r;
   };
   A.selftest = function (done) {
     const liveE = E;
@@ -420,7 +519,7 @@
       if (!OC || dead) { r.render = 'nicht verfügbar'; out(); return; }
       /* Gleiche Klänge in einen Offline-Kontext rechnen: belegt, dass jeder Klang hörbar ist und die Summe nicht übersteuert. */
       const sr = 22050, secs = 50, X = build(new OC(1, sr * secs, sr)), v0 = stat.maxVoices, live0 = E;
-      X.vf = 2; X.vm = 2; X.fx.gain.value = 1; X.mu.gain.value = MU_VOL[3];
+      X.vf = 2; X.vm = 2; X.fx.gain.value = 1; X.eig.gain.value = SCHLAG.laut; X.mu.gain.value = MU_VOL[3];
       E = X; forceReady = true; stat.maxVoices = 0;
       const p0 = stat.played, c0 = stat.calls;                   // Ansturm über die öffentlichen Funktionen: alles im selben Augenblick
       for (let i = 0; i < 40; i++) exercise();
@@ -429,7 +528,7 @@
       r.ansturm = { aufrufe: stat.calls - c0, gespielt: stat.played - p0, stimmenMax: stat.maxVoices, grenze: MAX_VOICES };
       if (stat.maxVoices > MAX_VOICES) r.problem = 'Stimmengrenze überschritten';
       E = live0; forceReady = false; stat.maxVoices = Math.max(v0, stat.maxVoices); paused = false;
-      X.duck.gain.cancelScheduledValues(0); X.duck.gain.setValueAtTime(1, 0);
+      X.leise.gain.cancelScheduledValues(0); X.leise.gain.setValueAtTime(1, 0); X.duck.gain.cancelScheduledValues(0); X.duck.gain.setValueAtTime(1, 0);
       const segs = sequence(X, 3.5);
       /* Musik: jedes Stück auflösen (Schreibfehler in den Noten fallen hier auf), die Siegfanfare wirklich rechnen und mischen */
       if (MU) {

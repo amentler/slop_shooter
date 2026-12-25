@@ -28,8 +28,8 @@
       SP.fixSlots(); SP.fixFit(); return s;
     };
     const lauf = function (art) { return A.endlosStart(art || 'schiff', { ersetzen: true }).ok; };
-    /* Geld samt allem, was in Veredelungen steckt */
-    const summe = function () { const s = SP.save; let n = SP.geld(); Object.keys(s.inv).forEach(function (k) { n += s.inv[k] * SP.vWert(SP.parseKey(k).v); }); Object.keys(s.gear).forEach(function (k) { n += s.gear[k] * SP.vWert(SP.parseGear(k).v); }); return n; };
+    /* Geld und Veredelungskasse samt allem, was in Veredelungen steckt */
+    const summe = function () { const s = SP.save; let n = SP.geld() + SP.fonds(); Object.keys(s.inv).forEach(function (k) { n += s.inv[k] * SP.vWert(SP.parseKey(k).v); }); Object.keys(s.gear).forEach(function (k) { n += s.gear[k] * SP.vWert(SP.parseGear(k).v); }); return n; };
 
     /* ---------- Schlüssel ---------- */
     let schlecht = 0; const alt = function (id, l, r, c, so) { return id + ':' + l + (r || c ? ':' + (r || 0) + ':' + (c || 0) : '') + (so < r ? ':' + so : ''); };
@@ -101,7 +101,7 @@
     /* Zufällige Folgen: Geld samt Veredelungen ändert sich nur um Preise und Erlöse */
     const wild = SP.withRng(20261224, function () {
       s = stand(10, 4e8, { 'laser:2': 6, 'gewehr:2': 6, 'blase:1': 8, 'streu:3:2:1': 2, 'kanone:2': 4, 'rail:2': 2 }, ['laser:2', 'gewehr:2'], { 'kapgen:2': 2, 'panzer:1': 3, 'kuehler:2': 2, 'wkuehler:1': 3, 'schub:3': 2 });
-      SP.recipeList().forEach(SP.learn); SP.save.ups.rate = SP.save.ups.crit = 20; A.buyShip('corsair'); lauf(); const zieh = function (l) { return l[Math.floor(SP.rng() * l.length)]; }, nimm = [], zaehl = {};
+      SP.recipeList().forEach(SP.learn); SP.save.ups.rate = SP.save.ups.crit = 20; A.buyShip('corsair'); lauf(); SP.fondsAendern(3e5, 0); const topf = SP.fonds() + SP.fondsDrin(); const zieh = function (l) { return l[Math.floor(SP.rng() * l.length)]; }, nimm = [], zaehl = {};
       for (let i = 0; i < 3000; i++) {
         s = SP.save; if (!SP.endlosAktiv()) A.endlosBetreten('schiff');
         const ks = Object.keys(s.inv), gs = Object.keys(s.gear), k = zieh(ks), k2 = zieh(ks), g = zieh(gs), p = SP.parseKey(k), slot = SP.rng() < 0.5 ? s.slots.indexOf(k) : -1, w = zieh(['v', 'v', 'v', 'g', 'g', 'merge', 'split', 'fuse', 'unfuse', 'craft', 'lab', 'raise', 'upItem', 'buyW', 'buyG', 'sell', 'sellItem', 'sellAll', 'undo', 'undo', 'equip', 'unequip', 'fit', 'unfit', 'ship', 'laden', 'up', 'down', 'rate']);
@@ -133,6 +133,7 @@
         else r = A.setRate(k, zieh([0, 1, 2]), slot);
         if (r.ok) { zaehl[w] = (zaehl[w] || 0) + 1; if (op) nimm.push(summe() - a); }
         if (Math.abs(summe() - a - x) > 1e-6) return 'Schritt ' + i + ' ' + w + ' ' + k + ' ' + (g || '') + ': ' + (summe() - a - x);
+        if (SP.fonds() + SP.fondsDrin() !== topf || SP.fondsDrin() > summe() - SP.geld() - SP.fonds()) return 'Schritt ' + i + ' ' + w + ': Geld der Veredelungskasse ist gewandert';
         const l = SP.save, zu = [l.slots].concat(Object.keys(l.ships).map(function (id) { return l.ships[id].slots || []; })).some(function (li) { return li.some(function (y) { return y && (!l.inv[y] || li.filter(function (z) { return z === y; }).length > l.inv[y]); }); });
         if (zu || Object.keys(l.inv).some(function (y) { return SP.keyOf(SP.parseKey(y)) !== y || !(l.inv[y] > 0); }) || Object.keys(l.gear).some(function (y) { const e = SP.parseGear(y); return !e || SP.gearKey(e.id, e.lvl, e.v) !== y || !(l.gear[y] > 0); })) return 'Schritt ' + i + ' ' + w + ': Lager oder Belegung ungültig';
       }
@@ -195,11 +196,16 @@
     const blatt = function () { const e = q('#ws-detail'); return e ? e.textContent.replace(/\u00ad/g, '') : ''; };
     UI.show('menu'); UI.show('werkstatt'); UI.wsTab('lager'); UI.ws.select(null); UI.ws.pick('w|laser:7:0:0::12');
     const z0 = blatt(), kn0 = !!q('.v-kn'); lauf(); UI.show('werkstatt'); UI.ws.select(null); UI.ws.pick('w|laser:7:0:0::12'); const z1 = blatt(), kn1 = q('.v-kn'), kach = q('.inv .tile .t-lv').textContent;
-    ok('VE Waffenblatt: Knoten mit Preis und wirklichem Zuwachs nur im Lauf, sonst der Hinweis, wo sie wirkt', /Veredelung \+12 wirkt im Endlosmodus/.test(z0) && !kn0 && !!kn1 && /Veredeln \+13/.test(z1) && /65.000/.test(z1) && /\+5,9 % Schaden/.test(z1) && kach === '7 +12');
+    ok('VE Waffenblatt: Knoten mit Preis und wirklichem Zuwachs nur im Lauf, sonst der Hinweis, wo sie wirkt', /Refinement \+12 only works in Endless mode/.test(z0) && !kn0 && !!kn1 && /Refine \+13/.test(z1) && /65.000/.test(z1) && /\+5\.9% damage/.test(z1) && kach === '7 +12');
     const c0 = SP.save.credits, tipp = tap('.v-kn'), neuK = SP.save.inv['laser:7:0:0::13'];
-    ok('VE ein Tipp veredelt genau ein Exemplar, das Blatt bleibt darauf', tipp && neuK === 1 && SP.save.inv['laser:7:0:0::12'] === 1 && SP.save.credits === c0 - 65000 && /Veredeln \+14/.test(blatt()));
+    ok('VE ein Tipp veredelt genau ein Exemplar, das Blatt bleibt darauf', tipp && neuK === 1 && SP.save.inv['laser:7:0:0::12'] === 1 && SP.save.credits === c0 - 65000 && /Refine \+14/.test(blatt()));
+    /* Mehrere Schritte auf einmal: Preis vorher, eine Buchung, „Max" bis zum letzten Credit */
+    const kM = 'laser:7:0:0::12', zehn = SP.vWert(22) - SP.vWert(12); UI.ws.select(null); UI.ws.pick('w|' + kM); const mz = q('.v-mehr').textContent, m0 = SP.save.credits; SP.save.credits = zehn + 5; UI.render();
+    const pz = SP.vAngebot('w', kM, undefined, 10), pm = SP.vAngebot('w', kM, undefined, 'max'); tap('.v-mehr [data-arg$="#10"]'); const n22 = SP.save.inv['laser:7:0:0::22'] === 1 && SP.save.credits === 5;
+    SP.save.credits = 1e6; const gm = SP.vAngebot('w', 'laser:7:0:0::22', undefined, 'max'), rm = A.veredelWaffe('laser:7:0:0::22', undefined, 'max'), rest = SP.save.credits, arm = A.veredelWaffe(rm.key, undefined, 10); SP.save.credits = m0;
+    ok('VE „×10" und „Max": Preis steht vorher da und wird genau so gebucht; Max nimmt, was das Geld hergibt, zu teuer geschieht nichts', /×10/.test(mz) && /Max/.test(mz) && pz.ok && pz.price === zehn && pm.n === 10 && n22 && rm.ok && rm.v === 22 + gm.n && rest === 1e6 - gm.price && rest < SP.vPreis(rm.v) && gm.price === SP.vWert(rm.v) - SP.vWert(22) && arm.why === 'credits');
     UI.wsTab('geraete'); UI.ws.pick('f|shield|0'); const zg = blatt(), kg = q('.v-kn'); tap('.v-kn');
-    ok('VE Geräteblatt: Knoten mit dem Schiffswert davor und danach; Name mit Veredelung', !!kg && /Stufe 2\/4 \+3/.test(zg) && /Veredeln \+4/.test(zg) && /Schild \d+ → \d+/.test(zg) && SP.fitAt('vanguard', 'shield', 0) === 'kapgen:2:4');
+    ok('VE Geräteblatt: Knoten mit dem Schiffswert davor und danach; Name mit Veredelung', !!kg && /Level 2\/4 \+3/.test(zg) && /Refine \+4/.test(zg) && /Shield \d+ → \d+/.test(zg) && SP.fitAt('vanguard', 'shield', 0) === 'kapgen:2:4');
     UI.wsTab('verkauf'); const kv = q('.sellgrid [data-arg="g|panzer:2:5"]'); ok('VE Verkauf: Kachel zeigt „2 +5" und den Erlös samt Erstattung', !!kv && kv.querySelector('.t-lv').textContent === '2 +5' && SP.itemSell('panzer:2:5') === SP.itemWert('panzer:2') + 75000);
     ok('VE Name im Flug und in den Blättern: „Laser 7 +12"', SP.buildWeapon('laser:7:0:0::12').name === 'Laser 7 +12' && SP.buildWeapon('laser:1').name === 'Laser');
     A.endlosVerlassen(); UI.ws.select(null); UI.wsTab('lager'); SP.importSave(keep); UI.show('menu');

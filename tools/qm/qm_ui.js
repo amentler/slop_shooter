@@ -18,7 +18,7 @@
   const pe = function (type, target, p, ptype) { target.dispatchEvent(new W.PointerEvent(type, { bubbles: true, cancelable: true, clientX: p.x, clientY: p.y, pointerId: 7, button: 0, pointerType: ptype || 'mouse', isPrimary: true })); };
   const drag = async function (src, dst, ptype) {   // dst: Element oder Punkt
     if (!src) return 'QUELLE FEHLT'; if (!dst) return 'ZIEL FEHLT';
-    const a = ctr(src), b = dst.x !== undefined ? dst : ctr(dst);
+    const a = ctr(src), b = dst.x !== undefined ? { x: dst.x, y: dst.y } : ctr(dst); if (ptype === 'touch') b.y += SP.ui.dragHub;   // beim Finger zählt das Zeichen über ihm
     pe('pointerdown', src, a, ptype);
     if (ptype === 'touch') await sleep(300);
     pe('pointermove', D, { x: a.x + 12, y: a.y + 12 }, ptype);
@@ -72,7 +72,7 @@
       await must('Waffe am Schiff: ohne „Details" und „Mehr", nichts zu rollen', { inv: { 'streu:3:10:2': 1, 'blase:1': 1 }, slots: ['streu:3:10:2', 'blase:1'] }, function () { pick(0); const d = q('#ws-detail'), x = q('#ws-detail .raus').getBoundingClientRect(); return [!q('#ws-detail .s-foot') && !q('#ws-detail [data-act="sellW"]') && d.scrollHeight <= d.clientHeight + 1 && x.width >= 44 && x.height >= 44, d.scrollHeight + '/' + d.clientHeight]; });
       await must('Teilen unter „Mehr" macht aus Stufe 2 zwei Waffen', { inv: { 'blase:1': 1, 'kanone:2': 1 }, slots: ['blase:1'] }, function () { click(tile('kanone:2')); more(); const r = click('#ws-detail [data-act="split"]'); return [r === 'ok' && n('kanone:1') === 2 && !n('kanone:2'), r]; });
       await must('Feuerrate an der Waffe einbauen und unter „Mehr" ausbauen', { inv: inv(), ups: { rate: 1, crit: 0 } }, function () { click(tile('streu:1')); const r = click('#ws-detail [data-act="upAdd"][data-arg^="rate|"]'), a = n('streu:1:1:0') === 1 && !SP.save.ups.rate; more(); const r2 = click('#ws-detail [data-act="upDel"][data-arg^="rate|"]'); return [r === 'ok' && a && r2 === 'ok' && n('streu:1') === 1 && SP.save.ups.rate === 1, r + ',' + r2]; });
-      await must('Feuerrate drosseln und wieder öffnen', { inv: { 'streu:1:2:0': 1, 'blase:1': 1 }, slots: ['streu:1:2:0'], cr: 0 }, function () { click(slot(0)); const r = click('#ws-detail .rn-h:last-child'), a = at(0) === 'streu:1:2:0:1', r2 = click('#ws-detail .rn-h:first-child'); return [r === 'ok' && a && r2 === 'ok' && at(0) === 'streu:1:2:0', r + ',' + r2]; });
+      await must('Feuerrate drosseln und wieder öffnen', { inv: { 'streu:1:2:0': 1, 'blase:1': 1 }, slots: ['streu:1:2:0'], cr: 0 }, function () { click(slot(0)); const r = click('#ws-detail .rate .rn-h:last-child'), a = at(0) === 'streu:1:2:0:1', r2 = click('#ws-detail .rate .rn-h:first-child'); return [r === 'ok' && a && r2 === 'ok' && at(0) === 'streu:1:2:0', r + ',' + r2]; });
       await must('Ohne Geld bleiben die Kaufknoten gesperrt', { inv: { 'blase:1': 1 }, cr: 0 }, function () { click(tile('blase:1')); const r = click('#ws-detail [data-act="upAdd"][data-arg^="rate|"]'); return [r === 'DISABLED', r]; });
       await must('Ziehen: Kachel mit zwei gleichen Waffen auf sich selbst hebt die Stufe', { inv: inv() }, async function () { const t = tile('kanone:1'), c = ctr(t), r = await drag(t, { x: c.x + 3, y: c.y + 3 }); return [n('kanone:2') === 1 && await fitted(), r]; });
       await must('Ziehen: Streulauf auf Energieblase wird Plasmaschrot, Ergebnisblatt', { inv: inv() }, async function () { const r = await drag(tile('streu:1'), tile('blase:1')); return [n('schrot:1') === 1 && !n('streu:1') && await fitted() && SP.knows('schrot'), r]; });
@@ -92,7 +92,7 @@
         const g = q(on).getBoundingClientRect(), k = q('[data-act="benchGo"]').getBoundingClientRect(); r.push(g.width >= 44 && g.height >= 44, k.height >= 44 && k.bottom <= W.innerHeight, click(on), b() === w[2] + '+null'); await sleep(40);
         r.push(Z(w[3])); SP.ui.halle.stop(); r.push(b() === w[2] + '+' + w[3], click(on), b() === w[4] + '+null'); const z = q(zu).getBoundingClientRect(); r.push(z.width >= 44 && z.height >= 44, click(zu), b() === w[2] + '+' + w[3], click(zu), b() === w[0] + '+' + w[1], !q(zu), c === JSON.stringify([s.inv, s.credits, s.slots])); SP.ui.bench.set(null, null);
         return [r.every(Boolean), w.join() + ' ' + r.join()]; });
-      await must('Werkbank: Unmögliches meldet nur den Satz und bleibt erkennbar', { inv: { 'blase:1': 1, 'flamme:1': 1, 'eis:1': 1 }, tab: 'werkbank' }, function () { const G = Object.keys(SP.MODULES).filter(function (i) { return SP.isPart(i) || SP.MODULES[i].art; }); let a, b; G.some(function (x) { return G.some(function (y) { if (x !== y && !SP.fusionOf(x, y)) { a = x; b = y; return true; } }); }); SP.save.had[a] = SP.save.had[b] = 1; SP.ui.render(); const r = [a, b, Z(a), Z(b)]; return [q('.b-msg').textContent === 'Kombination nicht möglich' && !q('[data-act="benchGo"]') && !!q('.b-grid [data-arg="' + b + '"] .t-weiss.x'), r.join() + ' ' + q('.b-msg').textContent]; });
+      await must('Werkbank: Unmögliches meldet nur den Satz und bleibt erkennbar', { inv: { 'blase:1': 1, 'flamme:1': 1, 'eis:1': 1 }, tab: 'werkbank' }, function () { const G = Object.keys(SP.MODULES).filter(function (i) { return SP.isPart(i) || SP.MODULES[i].art; }); let a, b; G.some(function (x) { return G.some(function (y) { if (x !== y && !SP.fusionOf(x, y)) { a = x; b = y; return true; } }); }); SP.save.had[a] = SP.save.had[b] = 1; SP.ui.render(); const r = [a, b, Z(a), Z(b)]; return [q('.b-msg').textContent === 'Combination not possible' && !q('[data-act="benchGo"]') && !!q('.b-grid [data-arg="' + b + '"] .t-weiss.x'), r.join() + ' ' + q('.b-msg').textContent]; });
       const vk = function (v) { return q('.sellgrid [data-arg="' + v + '"]'); }, sum = function () { return SP.ui.verkauf.summe(); };
       await must('Verkauf: drei Tipps, einer zurück, alles verkaufen, zurücknehmen', { inv: { 'blase:1': 1, 'kanone:1': 4, 'streu:1': 3 }, slots: ['blase:1'], tab: 'verkauf' }, function () { const c = SP.save.credits, r = [click(vk('w|kanone:1')), click(vk('w|kanone:1')), click(vk('w|streu:1')), click('#sellzone [data-arg="w|streu:1"]')], s = sum(); r.push(click('[data-act="sellGo"]')); const e = n('kanone:1') === 2 && n('streu:1') === 3 && SP.save.credits === c + s.gain && s.n === 2; r.push(click('[data-act="sellUndo"]')); return [e && n('kanone:1') === 4 && SP.save.credits === c, r.join()]; });
       await must('Verkauf: Ausgerüstetes bleibt draußen, das letzte Exemplar fragt einmal nach', { inv: { 'blase:1': 1, 'kanone:1': 1, 'streu:1': 3 }, slots: ['blase:1'], tab: 'verkauf' }, function () { click(vk('w|blase:1')); const a = sum().n === 0; click(vk('w|kanone:1')); click('[data-act="sellGo"]'); const b = n('kanone:1') === 1 && !!q('#sellzone .btn.danger'); click('[data-act="sellGo"]'); return [a && b && n('kanone:1') === 0, a + ',' + b]; });
@@ -102,7 +102,7 @@
       await must('Neues Rezept kaufen: der Bereich bleibt offen, das Rezept trägt einen Haken', { inv: inv(), tab: 'rezepte' }, function () { const id = D.querySelectorAll('.recs .tile')[1].dataset.arg; click('.recs .tile[data-arg="' + id + '"]'); const r = click('[data-act="buyRecipe"]'); return [r === 'ok' && SP.knows(id) && SP.ui.bench.state().shop === 'rezepte' && D.querySelectorAll('.recs .tile')[1].dataset.arg === id && !!q('.tile.da.sel'), r]; });
       await must('Händler: vor Mission 2 ist der Energiestrahl gesperrt', { inv: inv(), tab: 'waffen' }, function () { const r = click('[data-act="pickBase"][data-arg="strahl"]'); return [r === 'DISABLED', r]; });
       await must('Waffenkühler in der Fassung kaufen und aufwerten', { inv: inv(), slots: ['blase:1'] }, function () { const w = function () { return SP.wcoolOf(SP.save.ship)[0] || 0; }, a = w(); pick(0); const r = [click('#ws-detail ' + (a ? '[data-act="gearUp"]' : '[data-act="gearBuy"]'))]; r.push(click('#ws-detail [data-act="gearUp"]')); return [w() === a + 2, r.join(',') + ' Stufe ' + w()]; });
-      await must('Rollen: Zeichen auf jeder Kachel, Wort im Blatt', { inv: { 'blase:1': 1, 'eis:1': 1, 'streu:1': 1 } }, function () { const z = ['traeger', 'roh', 'form'].map(function (a) { return D.querySelectorAll('.inv[data-drop="inv"] .t-art.' + a).length; }); click(tile('eis:1')); const w = (q('#ws-detail .e-art') || {}).textContent || ''; return [z.join() === '1,1,1' && /Rohstoff/.test(w), z.join() + ' ' + w]; });
+      await must('Rollen: Zeichen auf jeder Kachel, Wort im Blatt', { inv: { 'blase:1': 1, 'eis:1': 1, 'streu:1': 1 } }, function () { const z = ['traeger', 'roh', 'form'].map(function (a) { return D.querySelectorAll('.inv[data-drop="inv"] .t-art.' + a).length; }); click(tile('eis:1')); const w = (q('#ws-detail .e-art') || {}).textContent || ''; return [z.join() === '1,1,1' && /Element/.test(w), z.join() + ' ' + w]; });
       await must('Eigenschaften: Symbole auf Kachel und Blatt', { inv: { 'streu:3': 1 } }, function () { const a = tile('streu:3').querySelectorAll('.eig').length; click(tile('streu:3')); return [a > 0 && D.querySelectorAll('#ws-detail .w-eig .eig').length > 0, (q('#ws-detail .eig .zahl') || {}).textContent]; });
       await must('Nur Rohstoffe eingebaut: Hinweis im Lager und am Missionsknopf', { inv: { 'eis:1': 1, 'blase:1': 1 }, slots: ['eis:1'] }, function () { return [!!q('.rawwarn') && !!q('.dock-go .nurroh')]; });
       await must('Mit Träger kein Hinweis', { inv: { 'eis:1': 1, 'blase:1': 1 }, slots: ['eis:1', 'blase:1'] }, function () { return [!q('.rawwarn') && !q('.dock-go .nurroh')]; });
@@ -134,7 +134,7 @@
       click(go); S = G.S; if (S) S.p.inv = 1e9; await sleep(100); must('Etappe 2 startet', !!S && S.stage === 1, S && S.stage);
       SP.ui.actions.pause(); const p = click('#overlay [data-act="quit"]'); must('Pause: zur Zwischenstation, Wegpunkt bleibt', view() === 'station' && run() === r0, p);
       click(go); S = G.S; if (S) S.p.inv = 1e9; await sleep(100); S.p.inv = 0; S.p.shield = 0; S.p.hull = 1; G.sys.hurt(9999, null, 0, 0); await till(function () { return !!q('#overlay [data-act="retry"]'); });
-      must('Niederlage in Etappe 2: Wegpunkt bleibt, Händler offen', SP.runStage(1) === 1 && SP.shopOpen() && /Etappe 2/.test((q('#overlay [data-act="retry"]') || {}).textContent), run());
+      must('Niederlage in Etappe 2: Wegpunkt bleibt, Händler offen', SP.runStage(1) === 1 && SP.shopOpen() && /stage 2/i.test((q('#overlay [data-act="retry"]') || {}).textContent), run());
       SP.ui.actions.quit(); SP.ui.show('kampagne'); const a = q('#scr-panel [data-act="runQuit"]'); click(a); const erst = SP.runStage(1); click(q('#scr-panel [data-act="runQuit"]'));
       must('Von vorn: erst beim zweiten Tippen, danach wieder Etappe 1', erst === 1 && SP.runStage(1) === 0, run());
       log(bad ? bad + ' FEHLER' : 'alles OK'); D.title = 'QM UI etappen: ' + (bad ? bad + ' FEHLER' : 'alles OK'); return;
@@ -295,8 +295,8 @@
       if (phase === 1) {
         if (L()) { SP.resetSave(); SP.commit(); localStorage.removeItem('qm-phase'); localStorage.removeItem('qm-log'); location.reload(); return; }   // mitten in dieser Phase abgebrochen (-keep): von vorn, sonst fragt das Spiel nach dem offenen Lauf
         localStorage.setItem('qm-vor', JSON.stringify(kern()));   // nach dem Laden: erst dann ist der Stand in seiner gültigen Form
-        soll('Menü → Endlos → Von null → Los', click('#menu-endlos') === 'ok' && kopf().indexOf('Kampagne') === 0 && click('[data-act="endlosNeu"][data-arg="neu"]') === 'ok' && SP.endlosAktiv() === 'neu' && !!SP.game.S);
-        const w = await flieg(), l = L(); soll('Etappe 1 geflogen, Station', w === 'win' && l && l.nr === 2 && txt().indexOf('Für die Kampagne') >= 0 && kopf().indexOf('Laufkasse') === 0, { laufkasse: SP.save.credits, kampagne: SP.root.credits });
+        soll('Menü → Endlos → Von null → Los', click('#menu-endlos') === 'ok' && kopf().indexOf('Campaign') === 0 && click('[data-act="endlosNeu"][data-arg="neu"]') === 'ok' && SP.endlosAktiv() === 'neu' && !!SP.game.S);
+        const w = await flieg(), l = L(); soll('Etappe 1 geflogen, Station', w === 'win' && l && l.nr === 2 && txt().indexOf('For the campaign') >= 0 && kopf().indexOf('Run fund') === 0, { laufkasse: SP.save.credits, kampagne: SP.root.credits });
         const c = SP.save.credits, k = SP.root.credits; click(nav('werkstatt')); SP.ui.wsTab('haendler'); const a = click('[data-act="pickBase"][data-arg="streu"]'), b = click('[data-act="buyW"][data-arg="streu"]');
         soll('Waffe beim Händler aus der Laufkasse gekauft', b === 'ok' && SP.save.credits < c && SP.root.credits === k && !SP.root.inv['streu:1'], [a, b, c, SP.save.credits]);
         click('[data-act="back"]'); const s = click('[data-act="endlosLos"]'); SP.game.simulate(12, 1); const cr = SP.game.S.credits; SP.game.setPaused(false); SP.game.setPaused(true); const u = click('#overlay [data-act="endlosStop"]');
@@ -304,19 +304,19 @@
         localStorage.setItem('qm-kasse', L().stand.credits); next(); return;
       }
       if (phase === 2) {
-        soll('nach dem Neuladen wartet Etappe 2, Kampagne aktiv', L() && L().nr === 2 && L().stand.credits === +localStorage.getItem('qm-kasse') && SP.save === SP.root && q('#menu-endlos').textContent.indexOf('Lauf fortsetzen · Etappe 2') > 0, q('#menu-endlos').textContent);
+        soll('nach dem Neuladen wartet Etappe 2, Kampagne aktiv', L() && L().nr === 2 && L().stand.credits === +localStorage.getItem('qm-kasse') && SP.save === SP.root && q('#menu-endlos').textContent.indexOf('Continue run · stage 2') > 0, q('#menu-endlos').textContent);
         click('#menu-endlos'); soll('Fortsetzen', click('[data-act="endlosFort"][data-arg="neu"]') === 'ok' && SP.save === L().stand && !!SP.save.inv['streu:1']);
         click('[data-act="endlosLos"]'); SP.game.simulate(30, 1); localStorage.setItem('qm-kasse', SP.save.credits - L().paid + SP.game.S.credits); next(); return;   // Seite schließt mitten im Flug
       }
       if (phase === 3) {
         if (L() && L().nr === 2) soll('Neuladen mitten im Flug: Münzen gesichert, Etappe 2 steht wieder an', L() && L().nr === 2 && L().stand.credits === +localStorage.getItem('qm-kasse'), [L().stand.credits, +localStorage.getItem('qm-kasse')]);
         click('#menu-endlos'); click('[data-act="endlosFort"][data-arg="neu"]');
-        const et = L().nr; if (et < 6) { click('[data-act="endlosLos"]'); const wie = await flieg(); soll('nach dem Neuladen fortgesetzt und Etappe ' + et + ' geflogen', L() && L().nr === et + 1 && SP.ui.view() === 'endlos' && (et < 5 || txt().indexOf('Meilenstein Etappe 5 für die Kampagne') >= 0), wie); localStorage.setItem('qm-log', JSON.stringify(out)); location.reload(); return; }   // jede Etappe nach einem eigenen Neuladen
+        const et = L().nr; if (et < 6) { click('[data-act="endlosLos"]'); const wie = await flieg(); soll('nach dem Neuladen fortgesetzt und Etappe ' + et + ' geflogen', L() && L().nr === et + 1 && SP.ui.view() === 'endlos' && (et < 5 || txt().indexOf('Milestone stage 5 for the campaign') >= 0), wie); localStorage.setItem('qm-log', JSON.stringify(out)); location.reload(); return; }   // jede Etappe nach einem eigenen Neuladen
         const e = q('[data-act="endlosEnde"]'); click(e); const r = e.textContent; await sleep(500); click(e);
-        soll('Lauf beendet nach Rückfrage, Andenken steht zur Wahl', r.indexOf('Nochmal') > 0 && L() && L().zu && SP.save === SP.root && txt().indexOf('Andenken wählen') >= 0, r); next(); return;
+        soll('Lauf beendet nach Rückfrage, Andenken steht zur Wahl', r.indexOf('Tap again') > 0 && L() && L().zu && SP.save === SP.root && txt().indexOf('Choose keepsake') >= 0, r); next(); return;
       }
       if (phase === 4) {
-        soll('nach dem Neuladen wartet das Andenken', q('#menu-endlos').textContent.indexOf('Andenken wartet') > 0 && click('#menu-endlos') === 'ok' && txt().indexOf('Andenken wählen') >= 0);
+        soll('nach dem Neuladen wartet das Andenken', q('#menu-endlos').textContent.indexOf('Keepsake waiting') > 0 && click('#menu-endlos') === 'ok' && txt().indexOf('Choose keepsake') >= 0);
         const t = [].slice.call(D.querySelectorAll('[data-act="endlosWunsch"]')).map(function (x) { return x.title; }), k = q('[data-act="endlosWunsch"]').dataset.arg, als = SP.endlosAndenken().filter(function (x) { return x.key === k; })[0].als, vor = SP.save.inv[als] || 0;
         click('[data-act="endlosWunsch"]'); click('[data-act="endlosMit"]'); soll('Andenken mitgenommen', SP.save.inv[als] === vor + 1 && !L(), { zurWahl: t, als: als }); localStorage.setItem('qm-als', als); next(); return;
       }
@@ -324,7 +324,7 @@
         const vor = JSON.parse(localStorage.getItem('qm-vor')), nach = kern(), als = localStorage.getItem('qm-als'), anders = Object.keys(Object.assign({}, vor, nach)).filter(function (x) { return JSON.stringify(vor[x]) !== JSON.stringify(nach[x]); });
         const plus = nach.credits - vor.credits, b = SP.endlosBest('neu'); nach.inv[als]--; if (!nach.inv[als]) delete nach.inv[als];
         soll('Kampagne nach dem Lauf und dem Neuladen: nur Credits, Andenken (Lager, Marken) und Einstellungen anders', JSON.stringify(nach.inv) === JSON.stringify(vor.inv) && plus === 5 * SP.endlosSold(4) + SP.endlosMeilPraemie(4) && anders.every(function (x) { return ['credits', 'inv', 'had', 'neu'].concat(SP.signaturVon(SP.parseKey(als).id) ? ['bossw'] : [], SP.ENDLOS_LAUF.einstellungen).indexOf(x) >= 0; }), { anders: anders, plus: plus, best: b.et });
-        click('[data-act="nav"][data-arg="kampagne"]'); soll('Kampagne öffnet mit ihrer eigenen Kasse', SP.ui.view() === 'kampagne' && kopf().indexOf('Laufkasse') < 0, kopf());
+        click('[data-act="nav"][data-arg="kampagne"]'); soll('Kampagne öffnet mit ihrer eigenen Kasse', SP.ui.view() === 'kampagne' && kopf().indexOf('Run fund') < 0, kopf());
       }
     }
     if (mode === 'game') {
@@ -348,7 +348,7 @@
       await step('Chips: kanone, laser wählen; Stufe 3', function () { click('#testpanel [data-act="testMod"][data-arg="kanone"]'); click('#testpanel [data-act="testMod"][data-arg="laser"]'); click('#testpanel [data-act="testLvl"][data-arg="3"]'); return SP.game.weapons().map(function (w) { return w.key; }).join(',') + err(); });
       await step('(c) 3x Feuerrate-Drop, 1x Krit-Drop', function () {
         for (let i = 0; i < 3; i++) click('#testpanel [data-act="testGrant"][data-arg="rate"]'); click('#testpanel [data-act="testGrant"][data-arg="crit"]');
-        const heads = [].map.call(D.querySelectorAll('#testpanel h4'), function (h) { return h.textContent; }).filter(function (t) { return /Upgrade/.test(t); });
+        const heads = [].map.call(D.querySelectorAll('#testpanel h4'), function (h) { return h.textContent; }).filter(function (t) { return /upgrade/i.test(t); });
         const on = [].map.call(D.querySelectorAll('#testpanel [data-act="testUp"].on'), function (b) { return b.dataset.arg; });
         const lines = [].map.call(D.querySelectorAll('#testpanel .card.weapon p'), function (p) { return p.textContent; });
         return JSON.stringify({ keys: SP.game.weapons().map(function (w) { return w.key; }), ueberschriften: heads, markierteChips: on, zeilen: lines }) + err();

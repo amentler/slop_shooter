@@ -17,6 +17,7 @@
   G.schleichFehl = function (v) { if (v !== undefined) fehl = v; return fehl; };
   sys.schleichStart = function (S) {
     if (!S.L.herde) return;
+    if (S.L.konzept) { const e = SP.save.run.at[S.L.id]; fehl = e ? e.fails : 0; }   // in der Kampagne zählt der Spielstand
     S.schl = { i: 0, licht: false, laut: false, lampen: [], fin: -1, weite: K.hof, schein: 0, geweckt: false, herde: S.L.herde.slice().sort(function (a, b) { return a[0] - b[0]; }) };
     S.dropT = S.smallT = 1e9; S.bossSpawned = true;   // keine Zufallsbeute, kein Boss
     S.ter.push({ kind: 'schein', x: 0, y: 0, frei: true });
@@ -160,7 +161,7 @@
   /* Schluss: Die Alte hebt sich und gibt den Weg frei, die Herde steigt mit dem Schiff auf. */
   function finale(dt) {
     const S = G.S, Q = S.schl, p = S.p; Q.fin += dt; Q.licht = S.weapons.some(function (w) { return w.on && w.id === 'licht'; }); Q.lampen.length = 0;
-    if (Q.fin > 1.6 && !Q.text) { Q.text = 1; S.banner = { txt: 'DU BIST HINDURCH', life: 3, zwei: Q.friede ? 'Niemand ist erwacht · +' + SP.flugblatt.zahl(Q.friede) : '' }; }
+    if (Q.fin > 1.6 && !Q.text) { Q.text = 1; S.banner = { txt: 'YOU MADE IT THROUGH', life: 3, zwei: Q.friede ? 'Nobody woke up · +' + SP.flugblatt.zahl(Q.friede) : '' }; }
     for (const e of S.enemies) if (e.def.koloss && e.art === 'alte') e.y -= 74 * dt * Math.min(1, Q.fin);
     if (S.overT < 1.3 && !p.dead) { Q.v = (Q.v || 40) + 1500 * dt; Q.y = (Q.y === undefined ? p.y : Q.y) - Q.v * dt; p.y = p.ty = Q.y; }   // Ausflug wie nach einer Etappe
   }
@@ -214,8 +215,8 @@
     const mild = Q.licht ? K.mild : 1;
     if (!e.wach && rand > -K.nah) { const v = Math.sqrt(p.vx * p.vx + p.vy * p.vy); if (v > K.leise) reizen(e, K.hektik * mild * dt * Math.min(1.5, v / K.leise - 1) * Math.min(1, 1 + rand / K.nah)); }   // Hast dicht daneben
     if (!(tief > 0)) return;
-    if (e.wach) { if (p.inv <= 0 && !(p.touchT > 0)) { sys.hurt(K.ram * S.L.dmgMul, { hit: K.stoss, wer: e.def.name }, nx, ny); p.touchT = 0.9; } }
-    else if (e.rempT <= 0) { e.rempT = K.rempelTakt; FX.ring(p.x - nx * 8, p.y - ny * 8, 18, K.farbe.unruhig, 0.3); reizen(e, K.rempler * mild); }
+    if (e.wach) { sys.rammen(e, dt); return; }   // wie jeder mittlere Gegner: Abprall (rammen.js)
+    if (e.rempT <= 0) { e.rempT = K.rempelTakt; FX.ring(p.x - nx * 8, p.y - ny * 8, 18, K.farbe.unruhig, 0.3); reizen(e, K.rempler * mild); }
     /* Ruhige schieben sanft beiseite: kein Schaden. Am unteren Rand geht es zur Seite, damit niemand festhängt. */
     if (ny > 0 && p.y >= V.H - V.bot - 1) { ny = 0; nx = nx < 0 ? -1 : 1; if (p.x < 40) nx = 1; else if (p.x > W - 40) nx = -1; }
     const m = Math.min(tief, K.stups * dt), x = cap(p.x + nx * m, 14, W - 14), y = cap(p.y + ny * m, 50, V.H - V.bot);

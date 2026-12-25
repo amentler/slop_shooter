@@ -31,8 +31,10 @@
     act.setHilfe(false); const aus = SP.hilfe(1); act.setHilfe(true); act.missionEnd({ idx: 1, win: true, credits: 0 });
     ok('T Verstärkung: ab der zweiten Niederlage in der Mission +35 bis +140 % Hülle, Schild und Schaden, abschaltbar, verfällt mit dem Sieg (' + H.join() + ')', H.join() === '0,35,70,105,140,140,140,140' && h1 === 1.4 && Math.abs(mehrD - 2.4) < 1e-9 && hull === Math.round(roh * 2.4) && voll === hull && andere === roh && aus === 0 && SP.hilfe(1) === 0);
     SP.save.unlocked = LV.length; SP.save.run.at[LV[6].id] = { st: 0, pz: 0, fails: 20, hier: 20 }; SP.save.run.at[LV[5].id] = { st: 0, pz: 0, fails: 20, hier: 20 };
-    const sp = SP.hilfe(6) === 1 && SP.hilfe(5) === 1.4; SP.save.run.at[LV[6].id].hier = 2; const s2 = SP.hilfe(6); SP.save.run.at[LV[6].id].hier = 3;
-    ok('T Verstärkung ab Mission 7: ab der dritten Niederlage in der Etappe, bis +100 %, nur Hülle und Schild', sp && s2 === 0 && SP.hilfe(6) === 0.15 && SP.verstaerkt({ hull: 100, shield: 10, dmg: 1 }, 1, 6).dmg === 1);
+    const sp = SP.hilfe(6) === 1 && SP.hilfe(5) === 1.4; SP.save.run.at[LV[6].id].hier = 1; const s2 = SP.hilfe(6); SP.save.run.at[LV[6].id].hier = 2;
+    SP.save.run.at[LV[0].id] = { st: 0, pz: 0, fails: 0, hier: 0 }; const f1 = [0, 1, 2, 3, 9].map(function (n) { SP.save.run.at[LV[0].id].fails = n; return Math.round(SP.hilfe(0) * 100); }).join();
+    ok('T Verstärkung in Mission 1: schon ab der ersten Niederlage +70 %, je weitere +35 %, bis +140 % (' + f1 + ')', f1 === '0,70,105,140,140');
+    ok('T Verstärkung ab Mission 7: ab der zweiten Niederlage in der Etappe, je +20 %, bis +100 %', sp && s2 === 0 && SP.hilfe(6) === 0.2 && SP.verstaerkt({ hull: 100, shield: 10, dmg: 1 }, 1, 6).dmg === 2);
     SP.resetSave(); const w0 = SP.bessereWahl(); SP.save.credits = 1e6; const w1 = SP.bessereWahl();
     ok('T Hinweis auf ein stärkeres Schiff: nur bezahlbar, freigeschaltet, nicht im Besitz und teurer als das geflogene', w0 === null && w1 && !SP.save.ships[w1] && SP.shipLock(w1) <= 0 && SP.SHIPS[w1].price > (SP.SHIPS[SP.save.ship].price || 0));
     { SP.FIND_LOHN = t.lohn; const c0 = SP.save.credits = 1000; SP.save.recipes = {}; SP.invAdd('strahl', 1, 1); SP.invAdd('gewehr', 1, 1); const r = act.research('strahl', 'gewehr');
@@ -79,7 +81,7 @@
     for (let i = 0; i < 900; i++) { S.p.inv = 1; G.dev().update(1 / 60); if (g.dead) break; jump = Math.max(jump, Math.hypot(g.x - lx, g.y - ly)); lx = g.x; ly = g.y; }
     ok('T Wächter: kommt mit seiner Waffe, bleibt im Bild und bewegt sich ohne Sprung', g1 && g.x > 20 && g.x < SP.gfx.view.W - 20 && g.y > 40 && g.y < 260 && jump < 9);
     S.credits = 50; S.eb.push({}); G.sys.kill(g); c = SP.save.credits;
-    const o1 = S.over === 'win' && !S.eb.length && !S.guard && S.banner.txt === 'ETAPPE 1 GESCHAFFT';
+    const o1 = S.over === 'win' && !S.eb.length && !S.guard && S.banner.txt === 'STAGE 1 CLEARED';
     const paid = S.paid; G.stop();
     ok('T Wächter fällt: die Etappe ist geschafft und auch bei sofortigem Verlassen abgerechnet', o1 && SP.runStage(1) === 1 && SP.save.credits >= c + 50 - paid + SP.stageShare(LV[1], 0) && !SP.save.completed[LV[1].id]);
 
@@ -94,12 +96,12 @@
 
     /* Oberfläche */
     UI.show('station');
-    const u1 = txt('.st-h') === 'Etappe 1 geschafft' && txt('.st-next h3').indexOf('Etappe 2 von 2') === 0 && !document.getElementById('menu-run').hidden;
-    const u2 = tap('.st-foot [data-arg="werkstatt"]') && UI.view() === 'werkstatt' && txt('.dock-go').indexOf('Etappe 2') > 0 && (UI.wsTab('haendler'), !!document.querySelector('.st-closed'));
+    const u1 = txt('.st-h') === 'Stage 1 cleared' && txt('.st-next h3').indexOf('Stage 2 of 2') === 0 && !document.getElementById('menu-run').hidden;
+    const u2 = tap('.st-foot [data-arg="werkstatt"]') && UI.view() === 'werkstatt' && txt('.dock-go').indexOf('Stage 2') > 0 && (UI.wsTab('haendler'), !!document.querySelector('.st-closed'));
     const u3 = tap('#scr-panel [data-act="back"]') && UI.view() === 'station';
     ok('T Zwischenstation: sagt, was geschafft ist und was kommt; Werkstatt und zurück; der Händler erklärt sich', u1 && u2 && u3);
     UI.show('kampagne');
-    ok('T Kampagne: Weiter ab Etappe 2, Von vorn fragt nach und setzt zurück', txt('.st-btns .pri').indexOf('Etappe 2') > 0 && tap('.st-btns [data-act="runQuit"]') && SP.runStage(1) === 1 && tap('.st-btns [data-act="runQuit"]') && SP.runStage(1) === 0 && SP.shopOpen() && !document.querySelector('.st-btns'));
+    ok('T Kampagne: Weiter ab Etappe 2, Von vorn fragt nach und setzt zurück', txt('.st-btns .pri').indexOf('Stage 2') > 0 && tap('.st-btns [data-act="runQuit"]') && SP.runStage(1) === 1 && !!(document.querySelector('.st-btns [data-act="runQuit"]').dataset.sure = 1) && tap('.st-btns [data-act="runQuit"]') && SP.runStage(1) === 0 && SP.shopOpen() && !document.querySelector('.st-btns'));
 
     /* Spielstände */
     const o = JSON.parse(SP.exportSave()); delete o.run;
@@ -110,4 +112,5 @@
       })());
     SP.resetSave(); UI.show('menu');
   });
+  SP.selftests[SP.selftests.length - 1].fassung = 1;   // rechnet mit den zehn alten Missionen (js/main.js, selftest)
 })();

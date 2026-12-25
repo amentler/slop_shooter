@@ -17,20 +17,19 @@
   SP.KOLOSS = {
     laerm: 0.34, rempler: 0.6, rempelTakt: 1.2, nah: 60, leise: 190, hektik: 1.5, mild: 0.6, nachbar: 230, schreck: 0.45, still: 4, abklingen: 0.2,
     licht: 80, weg: 40, weit: 45, sicht: 150, hof: 58, dunkel: 0.975, stups: 300, alteLicht: 0.26, alteDunkel: 0.13, wrack: 2, ende: 6.5,
-    ram: 26, stoss: { push: 2, stun: 0.25 },
     arten: {
-      schlaefer: { name: 'Schläfer', r: 56, hp: 3400, credits: 260, speed: 0 },
-      zieher:    { name: 'Zieher',   r: 34, hp: 3000, credits: 240, speed: 0 },
-      schleier:  { name: 'Schleier', r: 48, hp: 2600, credits: 220, speed: 0 },
-      alte:      { name: 'Die Alte', r: 60, hp: 15000, credits: 1200, speed: 0 }
+      schlaefer: { name: 'Sleeper', r: 56, hp: 3400, credits: 260, speed: 0 },
+      zieher:    { name: 'Drifter',   r: 34, hp: 3000, credits: 240, speed: 0 },
+      schleier:  { name: 'Veil', r: 48, hp: 2600, credits: 220, speed: 0 },
+      alte:      { name: 'The Old One', r: 60, hp: 15000, credits: 1200, speed: 0 }
     },
     farbe: { ruhig: '#58d6ea', unruhig: '#ff9a4d', wach: '#ff2e5e', licht: '#fff6c0' },
     /* Angriffe der Wachen: alle = Pause, vor = Ansage (js/game/ansage.js), Schaden mal dmgMul der Mission */
     angriff: { alle: { zieher: 2.1, schlaefer: 2.3, schleier: 2.4, alte: 1.5 }, vor: 0.9, schuss: 15, faden: 24, tempo: 165, jagd: 430, jagdZeit: 0.85 }
   };
   SP.SCHLEICH = {
-    id: 'schleich', name: 'Schlafende Riesen', tint: '#58d6ea', still: true, idx: 2,
-    desc: 'Etwas Großes zieht durch die Dunkelheit. Es hat noch niemandem etwas getan.',
+    id: 'schleich', name: 'Sleeping Giants', tint: '#58d6ea', still: true, idx: 2,
+    desc: 'Something big is moving through the dark. It hasn\'t harmed anyone yet.',
     /* friede = Zugabe, wenn bis zum Schluss niemand erwacht ist. Alle Münzen 15 400 + Friede 9 000 gegen Münzen + alle Abschüsse 22 300 */
     hpMul: 1.7, dmgMul: 3.1, creditMul: 2.2, reward: 10800, first: 13500, muenze: 700, friede: 9000, tempo: 1, waves: [], terrain: [],
     herde: [

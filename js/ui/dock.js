@@ -18,22 +18,22 @@
   const D = UI.dock = {};
 
   /* Marken der eingebauten Waffen-Upgrades (F = Feuerrate, gedrosselt „F3/7“, K = Krit) – auch für die Kacheln im Lager. */
-  D.upBadge = function (p) { return (p.rate ? '<i class="uf">F' + (p.soll < p.rate ? p.soll + '/' : '') + p.rate + '</i>' : '') + (p.crit ? '<i class="uk">K' + p.crit + '</i>' : ''); };
+  D.upBadge = function (p) { return (p.rate ? '<i class="uf">F' + (p.soll < p.rate ? p.soll + '/' : '') + p.rate + '</i>' : '') + (p.crit ? '<i class="uk">C' + p.crit + '</i>' : ''); };
   /* Warum eine Waffe nicht in eine Fassung passt (Kennungen von SP.mountWhy). */
-  D.WHY = { leicht: 'Leichte Fassung: keine aufladende Waffe' };
+  D.WHY = { leicht: 'Light mount: no charging weapon' };
   /* Faktor als Text: 1.5 -> „×1,5". */
-  D.mul = function (f) { return '×' + String(Math.round(f * 100) / 100).replace('.', ','); };
+  D.mul = function (f) { return '×' + String(Math.round(f * 100) / 100); };
   /* Richtung eines Platzes in Worten (dir in Grad: 0 voraus, 180 achteraus). */
   D.dirText = function (dir) {
     const a = ((dir || 0) % 360 + 540) % 360 - 180, b = Math.abs(a);
-    return b < 1 ? 'nach vorn' : b > 179 ? 'nach hinten' : b <= 20 ? 'nach vorn, ' + num(b) + '° nach ' + (a > 0 ? 'rechts' : 'links') :
-      b >= 160 ? 'schräg nach hinten' : b > 70 && b < 110 ? 'zur Seite nach ' + (a > 0 ? 'rechts' : 'links') : 'schräg nach ' + (a > 0 ? 'rechts' : 'links');
+    return b < 1 ? 'forward' : b > 179 ? 'backward' : b <= 20 ? 'forward, ' + num(b) + '° to the ' + (a > 0 ? 'right' : 'left') :
+      b >= 160 ? 'diagonally backward' : b > 70 && b < 110 ? 'sideways to the ' + (a > 0 ? 'right' : 'left') : 'diagonally to the ' + (a > 0 ? 'right' : 'left');
   };
   /* Art, Richtung und Regeln eines Platzes als Textteile – für Blatt und Vorlesetext. */
   D.mountText = function (mount) {
-    const f = SP.mountDmg(mount), ART = { bug: 'Bug', fluegel: 'Flügel', heck: 'Heck', seite: 'Seite', turm: 'Turm' };
-    return [mount.name || ART[mount.art] || '', mount.haupt ? 'Hauptfassung' : '', mount.leicht ? 'leichte Fassung (keine aufladende Waffe)' : '',
-      'feuert ' + D.dirText(mount.dir), f !== 1 ? 'Schaden ' + D.mul(f) : ''].filter(Boolean);
+    const f = SP.mountDmg(mount), ART = { bug: 'Bow', fluegel: 'Wing', heck: 'Stern', seite: 'Side', turm: 'Turret' };
+    return [mount.name || ART[mount.art] || '', mount.haupt ? 'main mount' : '', mount.leicht ? 'light mount (no charging weapon)' : '',
+      'fires ' + D.dirText(mount.dir), f !== 1 ? 'damage ' + D.mul(f) : ''].filter(Boolean);
   };
   /* Nummer der Fassung, in der Eintrag slot der Belegung save.slots sitzt (1 = ganz links); 'Co' für die Kanzel. */
   D.label = function (slot) { return slot === SP.CO_SLOT ? 'Co' : String(SP.mountOrder(SP.save.ship)[slot] + 1); };
@@ -46,16 +46,16 @@
     const co = slot === SP.CO_SLOT, w = k && SP.buildWeapon(k, st), p = k && SP.parseKey(k), main = !!(mount && mount.haupt);
     const bonus = mount ? SP.mountDmg(mount) : 1, mf = mount ? SP.mountDmg(mount, w) : 1;   // Bonus des Platzes; mf = was davon für diese Waffe gilt
     const heat = w ? w.heat * (1 - (wp ? SP.vKuehl(wl, wp.v) : 0)) : 0, dps = w ? w.dps * (co ? SP.coFaktor(st, k) : mf) : 0;
-    const say = (co ? 'Kanzel, Waffe des Co-Piloten, zielt rundum' : 'Fassung ' + (m + 1) + ', ' + D.mountText(mount).join(', ')) + ': ' +
-      (w ? w.name + ', DPS ' + num(dps) : 'leer') + (wl ? ', Waffenkühler Stufe ' + wl + SP.vName(wp.v) : '');
-    const tags = mount ? (mount.leicht ? '<i class="tag l">leicht</i>' : '') + (bonus !== 1 ? '<i class="tag b' + (mount.leicht ? ' two' : '') + '">' + D.mul(bonus) + '</i>' : '') : '';
+    const say = (co ? 'Cockpit, co-pilot weapon, aims all around' : 'Mount ' + (m + 1) + ', ' + D.mountText(mount).join(', ')) + ': ' +
+      (w ? w.name + ', DPS ' + num(dps) : 'empty') + (wl ? ', weapon cooler level ' + wl + SP.vName(wp.v) : '');
+    const tags = mount ? (mount.leicht ? '<i class="tag l">light</i>' : '') + (bonus !== 1 ? '<i class="tag b' + (mount.leicht ? ' two' : '') + '">' + D.mul(bonus) + '</i>' : '') : '';
     return '<button class="slot sock' + (co ? ' co' : '') + (main ? ' main' : '') + (mount && mount.leicht ? ' leicht' : '') + (mount ? ' a-' + mount.art : '') + (k ? ' full' : '') + (sel ? ' sel' : '') + '" style="--tint:' + esc(w ? w.color : '#4dd8ff') + '"' +
       ' data-m="' + (co ? 'co' : m) + '" data-drop="s|' + slot + '" data-act="selS" data-arg="' + slot + '"' + (k ? ' data-drag="s|' + slot + '"' : '') + ' aria-label="' + esc(say) + '">' +
       '<i class="nr">' + (co ? 'Co' : m + 1) + '</i>' +
       (w ? '<canvas class="wicon" data-k="' + esc(k) + '" width="96" height="96"></canvas><i class="slv' + (p.lvl > 1 || p.v ? '' : ' eins') + '">' + H.stufe(p) + '</i>' + ring(p.lvl) + '<span class="t-up">' + D.upBadge(p) + '</span>' +
-          '<span class="sr">' + w.name + ' · DPS ' + num(dps) + ' · Hitze ' + num(heat, 1) + '</span>'
-        : '<b class="plus">+</b><span class="sr">leer</span>') +
-      (wl ? '<i class="wcb" title="Waffenkühler Stufe ' + wl + SP.vName(wp.v) + '">' + H.stufe(wp) + '</i>' : '') + tags + '</button>';
+          '<span class="sr">' + w.name + ' · DPS ' + num(dps) + ' · Heat ' + num(heat, 1) + '</span>'
+        : '<b class="plus">+</b><span class="sr">empty</span>') +
+      (wl ? '<i class="wcb" title="Weapon cooler level ' + wl + SP.vName(wp.v) + '">' + H.stufe(wp) + '</i>' : '') + tags + '</button>';
   }
   /* HTML der Bucht. o.selSlot = gewählter Eintrag (−1 = keiner), o.arm = im Lager ist eine Waffe mit freiem Exemplar
      gewählt: leere Fassungen bieten sich an, o.extra = weiteres HTML in der Bucht (Schiffsleiste der Werkstatt),
@@ -70,7 +70,7 @@
     });
     if (!gear && ship.xCopilot > 0 && ship.co) {
       h += SP.hasCopilot() ? socket(SP.coSlot(), CO, -1, null, st, wcool[CO], o.selSlot === CO)
-        : '<button class="slot sock co locked" data-m="co" data-act="coInfo" aria-label="Kanzel: gesperrt, kein Co-Pilot-Sitz eingebaut"><i class="nr">Co</i></button>';
+        : '<button class="slot sock co locked" data-m="co" data-act="coInfo" aria-label="Cockpit: locked, no Co-Pilot Seat installed"><i class="nr">Co</i></button>';
     }
     return h + '<span class="dock-why" role="status"></span><span class="dock-cap sr">' + ship.role + (s.wing ? ' · Wingmen ' + s.wing + '/' + SP.WING_MAX : '') + '</span>' + (o.extra || '') + '</div>';
   };
@@ -84,10 +84,13 @@
       for (let i = 0; i < it.length; i++) for (let j = i + 1; j < it.length; j++) {
         const a = it[i], b = it[j], need = a.r + b.r + GAP, dx = a.x - b.x, dy = a.y - b.y;
         if (dx * dx + dy * dy >= need * need - 0.01) continue;
-        const q = Math.abs(a.x) > Math.abs(b.x) || (Math.abs(a.x) === Math.abs(b.x) && a.y > b.y) ? a : b, o = q === a ? b : a;
-        if (Math.abs(q.x) > Math.abs(o.x)) {
+        if (a.ax && Math.abs(a.ax + b.ax) < 0.01 && Math.abs(a.ay - b.ay) < 0.01) {   // Spiegelpaar dicht an der Mittelachse (Zwillingsrohre im Bug): beide gleich weit nach außen
+          const halb = Math.sqrt(Math.max(0, need * need - dy * dy)) / 2; a.x = a.ax > 0 ? halb : -halb; b.x = -a.x; moved = true; continue;
+        }
+        const q = Math.abs(a.ax) > Math.abs(b.ax) || (Math.abs(a.ax) === Math.abs(b.ax) && a.y > b.y) ? a : b, o = q === a ? b : a;   // außen ist, wer am Rumpf weiter außen sitzt: So überholt keine Fassung die andere, links und rechts bleiben gleich
+        if (Math.abs(q.ax) > Math.abs(o.ax)) {
           const ddy = q.y - o.y;
-          q.x = o.x + (q.x > o.x ? 1 : -1) * Math.sqrt(Math.max(0, need * need - ddy * ddy));
+          q.x = o.x + (q.ax > o.ax ? 1 : -1) * Math.sqrt(Math.max(0, need * need - ddy * ddy));
         } else q.y = o.y + need;
         moved = true;
       }
@@ -104,10 +107,10 @@
     let sx = 0, top = 0, bot = 0;
     for (let i = 0; i < pts.length; i += 2) { sx = Math.max(sx, Math.abs(pts[i])); top = Math.min(top, pts[i + 1]); bot = Math.max(bot, pts[i + 1]); }
     dz.forEach(function (n) { bot = Math.max(bot, n[1] + 10); });   // Flamme im Leerlauf
-    const eng = h < 230, sMin = eng ? 1.5 : S_MIN, dMin = eng ? 44 : 54, cone = eng ? 8 : CONE;   // flache Bucht (über dem Blatt einer Waffe am Handy): kleinere Fassungen, kürzere Kegel
+    const eng = h < 230, klein = eng || (ship.mounts || []).length > 5, sMin = eng ? 1.5 : S_MIN, dMin = klein ? 44 : 54, cone = eng ? 8 : CONE;   // flache Bucht (über dem Blatt einer Waffe am Handy): kleinere Fassungen, kürzere Kegel; sechs und mehr Fassungen (Juggernaut): ebenfalls 44 px, sonst passen sie am Handy nicht nebeneinander
     for (let s = S_MAX; ; s -= 0.25) {
       const d = Math.max(dMin, Math.min(68, Math.round(s * 6.2)));
-      const items = (ship.mounts || []).map(function (m) { return { ax: m.x * s, ay: m.y * s, x: m.x * s, y: m.y * s, r: Math.max(eng ? 44 : 0, d + (m.haupt ? 8 : m.leicht ? -6 : 0)) / 2, m: m }; });
+      const items = (ship.mounts || []).map(function (m) { return { ax: m.x * s, ay: m.y * s, x: m.x * s, y: m.y * s, r: Math.max(klein ? 44 : 0, d + (m.haupt ? 8 : m.leicht ? -6 : 0)) / 2, m: m }; });
       const co = withCo && ship.co ? { ax: ship.co.x * s, ay: ship.co.y * s, x: ship.co.x * s, y: ship.co.y * s, r: Math.max(eng ? 22 : 24, (d - 8) / 2), co: true } : null;
       relax(co ? items.concat([co]) : items);
       let ex = sx * s, t = top * s, b = bot * s;
@@ -260,7 +263,14 @@
     if (!bay) return;
     const w = bay.clientWidth, h = bay.clientHeight, id = bay.dataset.ship, cv = bay.querySelector('.dock-cv');
     if (w < 60 || h < 60) return;
-    const dpr = Math.min(2, window.devicePixelRatio || 1), gear = bay.classList.contains('geraete'), P = gear ? null : D.plan(id, w, h, !!bay.querySelector('.sock.co'));
+    const dpr = Math.min(2, window.devicePixelRatio || 1), gear = bay.classList.contains('geraete'), co = !!bay.querySelector('.sock.co');
+    let P = gear ? null : D.plan(id, w, h, co);
+    /* Käme eine Fassung samt Etikett unter die Knöpfe am unteren Rand (Schiffsleiste, Hinweis), rückt alles darüber */
+    const unten = [].filter.call(bay.querySelectorAll('.dock-neu, .dock-shipbtn'), function (e) { return e.offsetHeight > 0; });
+    if (P && P.items.concat(P.co ? [P.co] : []).some(function (q) {
+      const x = P.cx + q.x, y = P.cy + q.y + q.r + 3 + (q.m && q.m.leicht ? 16 : 0) + (q.m && SP.mountDmg(q.m) !== 1 ? 16 : 0);
+      return unten.some(function (e) { return x + q.r > e.offsetLeft && x - q.r < e.offsetLeft + e.offsetWidth && y > e.offsetTop; });
+    })) P = D.plan(id, w, h - 34, co);
     bay.querySelectorAll('.sock').forEach(function (el) {
       const q = el.dataset.m === 'co' ? P.co : P.items[+el.dataset.m];
       if (!q) return;

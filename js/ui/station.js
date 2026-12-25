@@ -9,11 +9,11 @@
   /* Stand der laufenden Mission: { i, L, st, all }; null, wenn keine zwischen zwei Etappen steht */
   function run() {
     const i = SP.runLive(); if (i < 0) return null;
-    const L = SP.LEVELS[i]; return { i: i, L: L, st: SP.save.run.at[L.id].st, all: SP.stagesOf(L) };
+    const L = SP.missionVon(i); return { i: i, L: L, st: SP.save.run.at[L.id].st, all: SP.stagesOf(L) };
   }
   /* Etappenpunkte: geschafft | die nächste | noch offen */
   function dots(n, st) {
-    let h = '<span class="st-dots" role="img" aria-label="' + st + ' von ' + n + ' Etappen geschafft">';
+    let h = '<span class="st-dots" role="img" aria-label="' + st + ' of ' + n + ' stages cleared">';
     for (let i = 0; i < n; i++) h += '<i class="' + (i < st ? 'ok' : i === st ? 'on' : '') + '"></i>';
     return h + '</span>';
   }
@@ -22,12 +22,12 @@
     const things = list.filter(function (f) { return !f.pts; }).map(function (f) {
       return '<span class="st-find">' + (f.type === 'weapon' && f.key ? '<canvas class="wicon" data-k="' + esc(f.key) + '" width="96" height="96"></canvas>' : '') + '<b>' + f.name + (f.n > 1 ? ' ×' + f.n : '') + '</b></span>';
     });
-    return (things.length ? '<div class="st-finds">' + things.join('') + '</div>' : '') + (pts.length ? '<p class="dim">Schiff verbessert: ' + pts.join(', ') + '</p>' : '');
+    return (things.length ? '<div class="st-finds">' + things.join('') + '</div>' : '') + (pts.length ? '<p class="dim">Ship improved: ' + pts.join(', ') + '</p>' : '');
   }
 
   UI.views.station = function () {
     const r = run();
-    if (!r) return '<div class="card"><p>Gerade ist kein Einsatz unterwegs.</p><div class="btns">' + btn('nav', 'kampagne', 'Kampagne', 'pri') + '</div></div>';
+    if (!r) return '<div class="card"><p>No mission under way right now.</p><div class="btns">' + btn('nav', 'kampagne', 'Campaign', 'pri') + '</div></div>';
     const n = r.all.length, next = r.all[r.st], end = r.st === n - 1, foe = end ? SP.BOSSES[r.L.boss].name : next.guard ? next.guard.name : '', neu = SP.save.neu.length;
     const rep = last && last.idx === r.i ? last : null;
     let way = '';
@@ -36,12 +36,12 @@
         '<span class="st-node ' + (i < r.st ? 'ok' : i === r.st ? 'on' : '') + '"><i>' + (i < r.st ? '✓' : i + 1) + '</i><small>' + s.name + '</small></span>';
     });
     return '<div class="station" style="--tint:' + esc(r.L.tint) + '"><div class="st-body">' + UI.hitze.karte() +
-      '<p class="st-mission">Mission ' + (r.i + 1) + ' · ' + r.L.name + '</p><h3 class="st-h">Etappe ' + r.st + ' geschafft</h3><div class="st-way">' + way + '</div>' +
-      '<div class="card st-safe"><h3>Gesichert</h3>' + (rep ? '<p>' + cr(rep.earned) + ' eingesammelt' + (rep.reward ? ' · ' + cr(rep.reward) + ' Prämie' : '') + '</p>' + foundHtml(rep.found) : '<p>Alle Credits und Funde gehören dir.</p>') + '</div>' +
-      '<div class="card st-next"><h3>Etappe ' + (r.st + 1) + ' von ' + n + ' · ' + next.name + '</h3><p>' + (end ? 'Endboss: ' : 'Wächter: ') + '<b>' + foe + '</b></p>' +
-      '<p class="dim">Wirst du zerstört, geht es wieder ab hier los.</p></div>' + H.rawWarn() + '</div>' +
-      '<div class="st-foot">' + btn('nav', 'werkstatt', 'Werkstatt' + (neu ? '<em class="st-neu">' + neu + ' neu</em>' : ''), 'big') +
-      btn('start', r.i, 'Weiter zu Etappe ' + (r.st + 1) + ' ▸', 'pri big') + '<button class="st-later" data-act="nav" data-arg="menu">Später weiterspielen</button></div></div>';
+      '<p class="st-mission">' + UI.missionTitel(r.i) + ' · ' + r.L.name + '</p><h3 class="st-h">Stage ' + r.st + ' cleared</h3><div class="st-way">' + way + '</div>' +
+      '<div class="card st-safe"><h3>Secured</h3>' + (rep ? '<p>' + cr(rep.earned) + ' collected' + (rep.reward ? ' · ' + cr(rep.reward) + ' reward' : '') + '</p>' + foundHtml(rep.found) : '<p>All credits and finds are yours.</p>') + '</div>' +
+      '<div class="card st-next"><h3>Stage ' + (r.st + 1) + ' of ' + n + ' · ' + next.name + '</h3><p>' + (end ? 'Final boss: ' : 'Guardian: ') + '<b>' + foe + '</b></p>' +
+      '<p class="dim">If you are destroyed, you restart from here.</p></div>' + H.rawWarn() + '</div>' +
+      '<div class="st-foot">' + btn('nav', 'werkstatt', 'Workshop' + (neu ? '<em class="st-neu">' + neu + ' new</em>' : ''), 'big') +
+      btn('start', r.i, 'On to stage ' + (r.st + 1) + ' ▸', 'pri big') + '<button class="st-later" data-act="nav" data-arg="menu">Continue later</button></div></div>';
   };
   UI.views.station.after = function (root) {
     UI.lager.icons(root);
@@ -57,29 +57,30 @@
   /* ---------- Hinweise in den anderen Ansichten ---------- */
   /* Startknopf im Dock der Werkstatt: der Einsatz geht vor, sonst die nächste offene Mission (ab ihrem Wegpunkt) */
   UI.goButton = function () {
-    const r = run(), i = r ? r.i : Math.min(SP.save.unlocked, SP.LEVELS.length) - 1, st = SP.runStage(i);
-    return '<button class="dock-go" data-act="start" data-arg="' + i + '">' + (st ? '<small>' + (r ? 'Weiter' : 'Mission ' + (i + 1)) + '</small>Etappe ' + (st + 1) : 'Mission ' + (i + 1)) + ' ▸' + (H.rawWarn() ? '<small class="nurroh">schießt nicht</small>' : '') + '</button>';
+    const r = run(), i = r ? r.i : SP.naechste(), st = SP.runStage(i);
+    return '<button class="dock-go" data-act="start" data-arg="' + i + '">' + (st ? '<small>' + (r ? 'Continue' : 'Mission ' + (i + 1)) + '</small>Stage ' + (st + 1) : 'Mission ' + (i + 1)) + ' ▸' + (H.rawWarn() ? '<small class="nurroh">can\'t fire</small>' : '') + '</button>';
   };
   /* Hinweis im Reiter „Händler", solange er zu ist; '' = offen */
   UI.closedHtml = function () {
     const r = run(); if (!r) return '';
-    return '<div class="st-closed"><p><b>Händler geschlossen.</b> Er öffnet nach der Mission oder einer Zerstörung. Kombinieren und Umrüsten gehen jederzeit.</p>' + btn('runQuit', r.L.id, 'Mission aufgeben') + '</div>';
+    return '<div class="st-closed"><p><b>Trader closed.</b> Opens after the mission or when you are destroyed. You can combine and refit at any time.</p>' + btn('runQuit', r.L.id, 'Give up mission') + '</div>';
   };
   /* Hauptmenü: ein laufender Einsatz steht als erster Knopf da */
   function menu() {
     const b = H.$('menu-run'), r = run();
     b.hidden = !r; b.nextElementSibling.classList.toggle('pri', !r);
-    if (r) b.innerHTML = 'Weiterspielen<small>' + r.L.name + ' · Etappe ' + (r.st + 1) + '</small>';
+    if (r) b.innerHTML = 'Continue<small>' + r.L.name + ' · Stage ' + (r.st + 1) + '</small>';
   }
-  const show = UI.show, back = A.back;
+  const show = UI.show, back = A.back, ziel = UI.zurueckName;
+  UI.zurueckName = function () { return UI.view() === 'werkstatt' && run() ? 'Station' : ziel(); };
   UI.show = function (v) {
     show(v); menu();
-    document.querySelector('#scr-panel [data-act="back"]').textContent = v === 'werkstatt' && run() ? '‹ Station' : '‹ Menü';
+    UI.zurueckKnopf();
   };
   SP.on('save', menu);
   A.back = function () { if (UI.view() === 'werkstatt' && run()) UI.show('station'); else back(); };
   A.runQuit = function (id, el) {
-    if (!el.dataset.sure) { el.dataset.sure = '1'; el.classList.add('danger'); el.textContent = 'Zurück zu Etappe 1? Nochmal tippen'; return; }
-    if (SP.act.runQuit(id).ok) { last = null; UI.toast('Mission beginnt wieder bei Etappe 1'); UI.show(UI.view()); }
+    if (!H.sicher(el, 'Back to stage 1? Tap again')) return;
+    if (SP.act.runQuit(id).ok) { last = null; UI.toast('Mission starts over at stage 1'); UI.show(UI.view()); }
   };
 })();

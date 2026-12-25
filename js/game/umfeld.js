@@ -78,12 +78,13 @@
     hit: function (b, x, y, r) { const q = local(b, x, y); return Math.abs(q[0]) < b.w / 2 + r && Math.abs(q[1]) < b.h / 2 + r; },
     push: function (b, p) {
       const q = local(b, p.x, p.y), hw = b.w / 2 + 8, hh = b.h / 2 + 11;
-      if (Math.abs(q[0]) >= hw || Math.abs(q[1]) >= hh) return false;
+      const S = G.S; if (Math.abs(q[0]) >= hw || Math.abs(q[1]) >= hh) { b.pT = S.t; return false; }
       if (hw - Math.abs(q[0]) < hh - Math.abs(q[1])) q[0] = q[0] < 0 ? -hw : hw;
       else q[1] = q[1] < 0 ? -hh : hh;
       const cs = Math.cos(b.a), sn = Math.sin(b.a);
       p.x = b.x + q[0] * cs - q[1] * sn; p.y = b.y + q[0] * sn + q[1] * cs;
-      if (p.y > V.H - V.bot) { p.y = V.H - V.bot; p.x += (p.x < b.x ? -4 : 4); }   // am unteren Rand zur Seite, nie eingeklemmt
+      if (p.y > V.H - V.bot) { p.y = V.H - V.bot; const d = Math.max(0, Math.min(0.05, S.t - (b.pT || S.t - 1 / 60))); p.x += (p.x < b.x ? -240 : 240) * d; }   // am unteren Rand zur Seite, nie eingeklemmt
+      b.pT = S.t;
       return true;
     }
   };
@@ -104,7 +105,7 @@
       b.tick -= dt;
       if (b.tick > 0 || b.n >= st.most) return;
       b.tick = st.takt; b.n++;
-      S.wer = 'Sonnensturm'; if (!sys.imSchatten(b, p.x)) sys.hurt(st.dmg * S.L.dmgMul);
+      S.wer = 'Solar storm'; if (!sys.imSchatten(b, p.x)) sys.hurt(st.dmg * S.L.dmgMul);
       for (const e of S.enemies) if (!e.dead && !e.boss && !e.guard && e.y > 0 && !(sys.imSchatten(b, e.x) && e.y > st.y)) sys.dot(e, st.foe * S.L.hpMul);
     }
   };
@@ -156,7 +157,7 @@
       const S = G.S, p = S.p; b.t += dt; b.y += b.vy * dt;
       if (b.t > gl.life) { b.dead = true; return; }
       const dx = p.x - b.x, dy = p.y - b.y;
-      if (b.t > gl.warn && b.t < gl.life - 0.25 && dx * dx + dy * dy < (b.r + 3) * (b.r + 3)) { S.wer = 'Glut'; sys.hurt(gl.dmg * S.L.dmgMul); }
+      if (b.t > gl.warn && b.t < gl.life - 0.25 && dx * dx + dy * dy < (b.r + 3) * (b.r + 3)) { S.wer = 'Embers'; sys.hurt(gl.dmg * S.L.dmgMul); }
     }
   };
   /* Rest eines abgeschossenen Gegners (def.rest) */

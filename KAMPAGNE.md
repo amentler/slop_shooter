@@ -1,6 +1,6 @@
 # Kampagne: elf Missionen, sechs davon Ausbau, fünf Konzept
 
-Stand 24.12.2026, Entwurf, nichts davon gebaut oder gemessen, wo es nicht dabeisteht. Vorgabe im Wortlaut: `SPIELDEFINITION.md`, Abschnitt 4. Alles hier ist [V].
+Stand 25.12.2026. Gebaut und **eingeschaltet** sind alle elf Missionen (`SP.KAMPAGNE.aktiv: 2` in `js/data/kampagne.js`); Zahlen in Abschnitt 4 sind Ziele, gemessen wird mit `?m=k2` (`tools/balance/kampagne2.js`). Vorgabe im Wortlaut: `SPIELDEFINITION.md`, Abschnitt 4. Alles hier ist [V].
 **Grundsatz:** Die Stärke steckt in einer **Stufe von 1 bis 10**, nicht mehr in der Missionsnummer. Mission 1 bis 9 haben die Stufe ihrer Nummer, Echo hat wie Mission 9 die Stufe 9, das Herzwerk die Stufe 10. Jede Stufe behält die erwartete Kampfkraft der heutigen Mission mit dieser Nummer. So bleibt das Austarierte brauchbar, und eine Mission mehr verschiebt keine Tabelle.
 
 ## 1. Reihenfolge
@@ -33,9 +33,9 @@ Zusammen 35,5 Minuten Flug ohne Niederlage. Mission 7, 9 und 10 folgen den Urtei
 
 **5 Leihflug.** Das eigene Schiff liegt im Dock. Man fliegt die unverkäufliche Morgenstern mit fünf vorhandenen Aufladewaffen: Donnerkeil, Sprengkopf und Schockwelle verlangen Zielen oder den richtigen Augenblick, Geschosshagel und Blitzwespen sind gutmütig. Als Probe im Prüfstand spielbar, dort gegen Leviathan. *Boss* in der Kampagne ist Fenris, weil Leviathan unmittelbar davor kommt: Er stürzt durchs Feld und bleibt kurz stehen, der Moment für den großen Schuss. „Der Schwarm“ und „Auf Armlänge“ bleiben freiwillige Sondereinsätze.
 
-**6 Minengürtel.** Etappen Geröllfeld, Wall, Netz. Fünf Platten sperren das Feld; die mit den Rissen zerfällt notfalls von selbst, dicke verbergen Beute (`MECHANIKEN.md` 3.1). *Boss:* Arachne spinnt Mauern zwischen sich und das Schiff: Bresche schießen oder als Deckung stehen lassen.
+**6 Minengürtel.** Etappen Geröllfeld, Wall, Netz. Am Ende der zweiten Etappe jagt einen zum ersten Mal **Nyx**, der Rivale (`GEGNER.md` 8.7): Er flieht mit einem Rest Leben und lässt eine seiner Waffen fallen. Fünf Platten sperren das Feld; die mit den Rissen zerfällt notfalls von selbst, dicke verbergen Beute (`MECHANIKEN.md` 3.1). *Boss:* Arachne spinnt Mauern zwischen sich und das Schiff: Bresche schießen oder als Deckung stehen lassen.
 
-**8 Schlund.** Erst einzelne Schildträger, dann Gruppen, dann ein Wächter mit Schild. Laser brechen Schilde, Railguns gehen hindurch, alles andere braucht länger. *Boss:* Erebos trägt die Korona (fertig auf `erebos-schild`), die in Phase 2 und 4 zurückkehrt.
+**8 Schlund.** Erst einzelne Schildträger, dann Gruppen, dann ein Wächter mit Schild. Laser brechen Schilde, Railguns gehen hindurch, alles andere braucht länger. *Boss:* Erebos trägt die Korona (fertig auf `erebos-schild`), die in Phase 2 und 4 zurückkehrt. Vorbereitet ist Nyx als Endgegner an seiner Stelle, das Wiedersehen nach Mission 6: ein Schalter, `schlundBoss: 'nyx'` in `js/data/kampagne.js`. Voreingestellt bleibt Erebos, bis der Auftraggeber entscheidet; mit Nyx gäbe es die Schwarze Sonne nur noch im Endlosmodus.
 
 **11 Herzwerk.** Bleibt weitgehend, wie es ist, und bleibt das stärkste Level. In Etappe 2 kehren statt Spiegel und Sonnensturm Verfolger, Mauer und Schließtor wieder, jede auf den Schlag. *Boss:* Kronos schlägt im selben Takt.
 
@@ -61,10 +61,10 @@ Vom Schleichflug unterscheidet sie sich klar: Dort ist gar nicht zu schießen di
 ### Mission 9: Spiegelbild
 
 - **Regel.** Der Gegner ist das eigene Schiff mit genau den Waffen, die man eingebaut hat. Wer mit allem anrückt, bekommt alles zurück. Wer wenig, aber Passendes mitnimmt, hat es leichter.
-- **Ablauf.** Etappe 1: Ebenbilder tragen je eine der eigenen Waffen, eine nach der anderen; so lernt man, wie sie von vorn aussehen. Etappe 2: das Duell. Narziss ist der Spiegel: In Phase 1 zeigt er das Schiff mit zwei Waffen, in Phase 2 mit allen und dem Skill, in Phase 3 zerbricht das Bild, und er kämpft selbst.
+- **Ablauf.** Auf dem Weg tragen Ebenbilder je eine der eigenen Waffen, erst eines allein, dann immer zwei zugleich, zwischen Spiegelschollen; dazwischen drängen Wellen mit Druck nach. Danach das Duell. Narziss ist der Spiegel: Das Bild trägt von Anfang an alle eigenen Waffen. In Phase 1 lädt immer nur eine, in Phase 2 laden zwei zugleich, dazu kommt der Skill; in Phase 3 zerbricht das Bild, und er kämpft selbst.
 - **Der Kniff.** Das Bild fliegt immer spiegelverkehrt zum eigenen Schiff. Man lenkt es also mit: Wer es gegen einen Eiszapfen führt, zerschlägt seinen Schild und hat einige Sekunden freie Bahn.
 - **Gerecht mit jeder Ausrüstung.** Das Leben des Bildes richtet sich nach dem eigenen Dauerschaden, der Kampf dauert also immer etwa gleich lang. Seine Angriffe folgen den Regeln für Gegnerwaffen: angekündigt, höchstens fünf Geschosse je Salve, Schaden der Mission statt des eigenen.
-- **Hochformat.** Das Bild steht oben, hat die eigene Form in blassem Eislicht und ist nie mit dem eigenen Schiff zu verwechseln. Vor dem Start zeigt das Missionsblatt „Dein Gegner“ mit den eigenen Waffen.
+- **Hochformat.** Das Bild steht oben, in der eigenen Form und den **eigenen Farben**; nur ein kalter Rand und ein Glanz sagen „Spiegel“. Beim Auftritt macht es jede Bewegung nach, ist unverwundbar und schießt nicht. Seine Waffen sitzen groß an ihren echten Plätzen. Lädt eine, steht neben dem Schiff ihr runder Knopf mit Symbol und Ziffer wie am eigenen Bildrand, darum ein Ladering; dann folgt ein Feuerstoß. Unter dem Bossbalken stehen alle seine Waffen, die ladende leuchtet („Your …“). Angriffe, die man nicht wiedererkennt (Splittersalven), gibt es vor Phase 3 nur, wenn jemand ohne Waffen kommt. Vor dem Start zeigt das Missionsblatt „Dein Gegner“ mit den eigenen Waffen.
 - **Fehler** kosten Treffer wie sonst. Nach einer Niederlage ist die Werkstatt offen: Umbauen ist hier die eigentliche Antwort.
 - **Warum es Spaß macht.** Man bekommt vorgeführt, was man gebaut hat, und überlistet sich selbst.
 
@@ -77,7 +77,7 @@ Im Leib eines riesigen Brutwesens, warm, dunkel und leuchtend. Es merkt sich jed
 - **Gegner.** In jedem Durchgang kommen dieselben Gegner an denselben Stellen, dazu eine neue Gruppe. Was ein Echo trifft, ist wirklich getroffen. Im dritten Durchgang räumt man zu dritt ein Feld, das allein nicht zu schaffen wäre. Es passen Drohnen, Querläufer, Spalter und Brutschiffe.
 - **Zurückspulen.** Zwischen zwei Durchgängen läuft das Bild 1,2 s rückwärts. Danach sind Schild und Energie voll und die Hitze weg, die Hülle bleibt, wie sie ist. Beute gibt es in jedem Durchgang, in einem wiederholten nicht noch einmal.
 - **Ablauf.** Etappe 1: zwei Knoten, zwei Durchgänge zu 20 s, wenige Gegner. Etappe 2: drei Knoten, drei Durchgänge zu 24 s. Etappe 3: der Boss.
-- **Boss.** Die Matriarchin ist geschlossen unverwundbar. Um sie stehen drei Knospen; ihr Kelch bleibt nur offen, solange alle drei besetzt sind. In Durchgang 1 und 2 (je 25 s) hält man eine Knospe und weicht ihren Samen aus. In Durchgang 3 geht der Kelch auf, und alle drei Schiffe feuern 12 s lang hinein. Fällt sie nicht, wiederholt sich nur der dritte. Mit passender Ausrüstung reichen ein oder zwei Öffnungen.
+- **Boss.** Die Matriarchin ist geschlossen unverwundbar. Um sie stehen drei Knospen; ihr Kelch bleibt nur offen, solange alle drei besetzt sind. In Durchgang 1 und 2 (je 19 s) hält man eine Knospe und weicht ihren Samen aus. In Durchgang 3 geht der Kelch auf, und alle drei Schiffe feuern 12 s lang hinein. Fällt sie nicht, wiederholt sich nur der dritte. Mit passender Ausrüstung reichen ein oder zwei Öffnungen.
 - **Schluss.** Keine Explosion: Der Leib wird hell, die Echos fliegen ins eigene Schiff und verschmelzen mit ihm. Aus zwei gleichen Waffen wird eine stärkere, dazu passt die Belohnung: ein zweites Exemplar der eigenen Hauptwaffe, höchstens Stufe 8, ohne Ausbau, nur beim ersten Sieg.
 - **Hochformat.** Knoten sind 124 von 400 breit, liegen links, in der Mitte und rechts in den oberen zwei Dritteln und tragen die Nummer des Echos, das sie schon hält; der freie blinkt. Echos sind blass türkis, werden nicht getroffen und stoßen nirgends an. Einzige Erklärung: „Sei diesmal woanders.“
 - **Fehler.** Wer keinen freien Knoten hält, fliegt nur diesen Durchgang neu, die Echos davor bleiben: rund 24 s. Eine Zerstörung kostet wie überall die Etappe.
@@ -104,14 +104,14 @@ Bosse tragen ihre Waffe künftig in einer Stufe, die zum Platz passt (Leviathan 
 |---|---|---|---|---|---|---|
 | Mission (samt folgenden Konzeptmissionen) | 1 | 2 und 3 | 4 und 5 | 6 und 7 | 8, 9 und 10 | 11 |
 | Waffenfunde, Stufe | 1 | 1–2 | 2–4 | 4–6 | 6–8 | 8–10 |
-| Einnahmen beim ersten Sieg, Tausend | 22 | 42 + 66 | 117 + 175 | 263 + 417 | 725 + 740 + 760 | 1 150 |
-| Üblicher Kauf | erste Waffen | Phantom, Elster oder Igel | Falke bis Bollwerk (ab drei geschafften Missionen) | Corsair | **Aegis (750 000)** | Vollausbau |
+| Einnahmen beim ersten Sieg, Tausend | 24 | 40 + 66 | 106 + 172 | 278 + 449 | 717 + 1 096 + 1 499 | 1 988 |
+| Üblicher Kauf | erste Waffen | Phantom, Elster oder Igel | Falke bis Bollwerk (ab drei geschafften Missionen) | Corsair, Sentinel (ab fünf), Banshee (ab sechs) | **Aegis (900 000)** | Vollausbau |
 
-- **Einnahmen** bis Mission 8 sind die gemessenen von heute (`BALANCE.md` 17.7), 1,8 Mio: Die Aegis fliegt in Mission 9 zum ersten Mal. Was heute Mission 9 und 10 zusammen bringen (2,65 Mio), verteilt sich auf drei Missionen. Die Summe bleibt bei rund 4,5 Mio, die Preise ändern sich nicht. Vor dem Finale hat man dadurch rund 460 000 mehr als heute; das Herzwerk ist darauf einzustellen, sonst wird es wieder zu leicht.
-- **Konzeptmissionen** zahlen gleich viel. Was an Münzen fehlt, steckt im einmaligen Erstbonus, damit sich Wiederholen nicht übermäßig lohnt. Dazu kommt die eigene Belohnung aus der Tabelle in 1. Auch ein gescheiterter Flug behält Funde und bringt eine Waffe zum Kombinieren, wie heute.
+- **Einnahmen** folgen der Geldkurve (`GELDKURVE.md`): Jede Mission bringt gut anderthalbmal so viel wie die davor, zusammen rund 7,4 Mio. Der Seraph (1,7 Mio, ab acht geschafften Missionen) ist damit in Mission 10 zu haben, der Juggernaut (7,5 Mio) erst im Endlosmodus.
+- **Konzeptmissionen** zahlen nach derselben Kurve. Wiederholen bringt überall gut 90 % des ersten Siegs: kleiner Erstbonus, große Prämie. Dazu kommt die eigene Belohnung aus der Tabelle in 1. Auch ein gescheiterter Flug behält Funde und bringt eine Waffe zum Kombinieren, wie heute.
 - **Spielzeit.** 35,5 min Siege, rund 22 min Niederlagen, rund 42 min Werkstatt: etwa 100 Minuten.
 
-Zielwerte in den Begriffen der Szenarien (künftig 33). Kampfkraft = passende Ausrüstung, abgeleitet aus `BALANCE.md` 18.1; knapp 55–75 %, stark 105–130 % davon.
+Zielwerte in den Begriffen der Szenarien. Kampfkraft = passende Ausrüstung, abgeleitet aus `BALANCE.md` 18.1; knapp 55–75 %, stark 105–130 % davon.
 
 | Mission | Kampfkraft | Versuche knapp / passend / stark |
 |---|---|---|
@@ -132,7 +132,11 @@ In Mission 7 kosten Hitzewellen schon Gesundheit, in 10 wiederholte Durchgänge 
 
 Fortschritt ist nach Kennung gespeichert (`completed`, `run.at`), nur die Freigabe (`unlocked`) nach Nummer. Kennungen bleiben, neue Missionen bekommen neue. Beim Laden **und beim Import** wird einmal umgerechnet, erkennbar am fehlenden Merker `kampagne: 2`; Exporttexte jeden Alters gehen denselben Weg.
 
-Gebaut und noch nicht aktiv (`js/data/kampagne.js`, `js/model/kampagne.js`): Statt eines bloßen Merkers trägt jeder Stand die Fassung seiner Freigabe und die Kennungen von allem, was je offen war. Er lässt sich damit in jede Richtung und beliebig oft umrechnen; die Reihenfolge steht nur in einer Liste. Vor der ersten Umrechnung bleibt der alte Stand als Sicherung im Browser. Für Schritt 6 fehlen noch Oberfläche und Start der Zusatzeinsätze, die Marke „neu“ und ein Knopf, der die Sicherung zurückholt.
+So ist es gebaut und aktiv (`js/data/kampagne.js`, `js/model/kampagne.js`): Statt eines bloßen Merkers trägt jeder Stand die Fassung seiner Freigabe und die Kennungen von allem, was je offen war. Er lässt sich damit in jede Richtung und beliebig oft umrechnen; die Reihenfolge steht nur in einer Liste. Vor der ersten Umrechnung bleibt der alte Stand als Sicherung im Browser. Reicht der Speicher nicht für beides, geht der laufende Spielstand vor.
+
+- **Eine ältere Fassung im Zwischenspeicher** verwirft nichts: Kennt die geladene `index.html` die umgebauten Missionen noch nicht, gilt noch einmal Fassung 1; der nächste Aufruf mit dem neuen Stand rechnet wieder um. Eine zu kleine Freigabezahl wird beim Laden aus den geschafften und je offenen Missionen berichtigt.
+- Ebenfalls gebaut (`js/data/aufstellung.js`, `js/ui/sicherung.js`): Konzeptmissionen in der Liste, Leihflugzeug in Mission 5, Start und Tafel der Zusatzeinsätze, Marke „New“, Vorauswahl, Überspringen des Schleichflugs nach drei Niederlagen, nur bekannte Bosse in neuen Endlosläufen, Zurückholen der Sicherung, die umgebauten Missionen 1, 2, 4, 6 und 8 (`js/data/umbau.js`), Fundstufen, Prämien und besondere Belohnungen (`js/model/gaben.js`) und Stärke 10 der Zusatzeinsätze nach dem Ende.
+- Die alten Missionen gleicher Kennung bleiben für den Endlosmodus. Die alte Kampagne lässt sich nicht mehr anzeigen; ihre Reihenfolge steht nur noch zum Umrechnen alter Spielstände in der Liste. Stufen der Konzeptmissionen: 3, 5, 7, 9, 9. Glimmer und die Gestalt des Wingman haben kein eigenes Feld im Spielstand, sie folgen aus der geschafften Mission.
 
 **Regel:** Offen ist künftig alles bis zum höchsten dieser Plätze: der Platz nach jeder geschafften alten Mission und der Platz der Mission, die zuletzt offen war. Zusatzeinsätze, die offen oder geschafft waren, bleiben offen, bis zum Ende der Kampagne mit ihren alten Werten.
 
@@ -146,11 +150,10 @@ Gebaut und noch nicht aktiv (`js/data/kampagne.js`, `js/model/kampagne.js`): Sta
 - **Ende.** Wer das Herzwerk geschafft hat, behält Haken, Rückblick, Abschluss und den schon gezahlten Erstbonus; das Echo erscheint bei ihm als neue, offene Mission. Heute verlangt die Prüfung alle Missionen der Liste. Künftig zählt nur das Herzwerk.
 - **Kampagnenseite.** Elf Tafeln, Konzeptmissionen mit eigenem Zeichen. Das Raster hat heute 3 × 4 Felder und reicht genau: Das zwölfte führt nach dem Ende zu Zusatzeinsätzen und Rückblick, bei Umsteigern mit offenen Zusatzeinsätzen sofort. Vorher ist die Tafel des Finales zwei Felder breit.
 - **Endlosmodus.** Er behält die alten zehn Missionen in alter Reihenfolge als Vorrat und Maßstab, laufende Läufe behalten Stand und Gefahr. Welten können dort vor ihrer Mission auftauchen, Bosse kommen in neuen Läufen nur vor, wenn man ihnen schon begegnet ist.
-- **Szenarien.** Künftig 33, die Ausrüstung gehört zur Stufe; Echo bekommt drei neue der Stufe 9. Mission 3 bekommt die drei Spielweisen, Mission 5 die Leihmaschine mit drei verschieden geübten Piloten. Neue Kennungen, damit alte Urteile bei den alten Missionen bleiben.
-
+- **Szenarien.** 30, je drei zu jeder Mission außer der fünften: Dort fliegt man ein geliehenes Flugzeug, die eigene Ausrüstung zählt nicht. Sie heißen nach der Nummer ihrer Mission (`m7-passend` = Mission 7), die Ausrüstung kommt aus der Geldkurve. Urteile zu alten Szenarien gleicher Kennung gelten nicht weiter.
 ## 6. Bauplan
 
-Bis Schritt 6 bleibt die heutige Kampagne in Kraft. Neue Missionen erscheinen vorher einzeln als freiwillige „Sondereinsätze“; die Proben aus dem Prüfstand ziehen mit Schritt 1b dorthin um. Jede Mechanik und jede neue Mission bekommt eigene Dateien, damit mehrere Agenten nebeneinander arbeiten können. `index.html`, `world.js` und die Vergleichswerte ändert nur, wer zusammenführt.
+**Stand:** Schritt 0 bis 7 sind fertig, die neue Kampagne ist eingeschaltet und gemessen (`BALANCE.md`, Abschnitt 30). Bis Schritt 6 blieb die alte Kampagne in Kraft. Neue Missionen erscheinen vorher einzeln als freiwillige „Sondereinsätze“; die Proben aus dem Prüfstand ziehen mit Schritt 1b dorthin um. Jede Mechanik und jede neue Mission bekommt eigene Dateien, damit mehrere Agenten nebeneinander arbeiten können. `index.html`, `world.js` und die Vergleichswerte ändert nur, wer zusammenführt.
 
 | Schritt | Inhalt | Dateien | Gleichzeitig |
 |---|---|---|---|

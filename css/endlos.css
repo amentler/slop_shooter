@@ -16,13 +16,17 @@
 .el-station .st-h, .el-aus .st-h { margin-bottom: 8px; } .el-tot { text-shadow: 0 0 14px var(--c-danger); }
 .el-station .st-mission .st-dots { margin-left: 6px; }
 .el-lage { text-align: center; margin-bottom: 12px; font-size: 14px; }
-.el-kap { width: 16px; height: 16px; vertical-align: -3px; margin-right: 5px; fill: rgba(125,255,176,.22); stroke: var(--c-ok); stroke-width: 1.7; stroke-linejoin: round; }
-.el-kapsel { color: var(--c-ok); } .el-kapsel.leer { color: var(--c-dim); }
-.leer .el-kap { fill: none; stroke: var(--c-dim); stroke-dasharray: 3 2.2; }
+/* Bestwerte bis Etappe 10, 20, 30 …: Zeit groß, Wiederholungen oder Vergleich klein darunter */
+.el-ziele { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; margin: 10px 0 0; text-align: center; }
+.el-ziele div { padding: 7px 4px; background: rgba(var(--c-line-rgb),.1); border-radius: var(--r-l); min-width: 0; } .el-ziele dt { font-size: 12px; color: var(--c-dim); }
+.el-ziele dd { margin: 0; font-size: 18px; font-weight: 700; color: var(--c-text-hi); } .el-ziele small { display: block; font-size: 12px; font-weight: 400; color: var(--c-dim); } .el-ziele small.ok { color: var(--c-ok); }
+.el-aus .el-ziele { margin-bottom: 12px; } .el-ziel { border-left-color: var(--c-credits); } .el-ziel p { margin-top: 8px; }
+.el-daten small { display: block; font-weight: 400; }
 .el-gef { display: inline-flex; gap: 3px; vertical-align: -1px; margin-left: 4px; }
 .el-gef i { width: 6px; height: 12px; border-radius: 2px; background: rgba(var(--c-line-rgb),.22); transform: skewX(-12deg); } .el-gef i.on { background: var(--c-warn); }
 .el-karte { border-left-color: var(--tint); }
 .el-vor { display: block; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--c-dim); }
+.el-scharf { margin: 6px 0 0; padding: 0; list-style: none; font-size: 13px; line-height: 1.35; color: var(--c-dim); } .el-scharf b { color: var(--c-warn); }
 .el-daten { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; margin-top: 8px; }
 .el-daten div { min-width: 0; } .el-daten dt { font-size: 12px; color: var(--c-dim); } .el-daten dd { margin: 0; font-weight: 600; color: var(--c-text-hi); }
 .el-kurz { font-size: 12px; }
@@ -31,12 +35,10 @@
 .el-zahlen div { display: flex; flex-direction: column-reverse; padding: 8px 2px; background: rgba(var(--c-card-rgb),.75); border-radius: var(--r-l); min-width: 0; }
 .el-zahlen dt { font-size: 12px; color: var(--c-dim); } .el-zahlen dd { margin: 0; font-size: 18px; font-weight: 700; color: var(--c-text-hi); white-space: nowrap; }
 
-/* Im Flug: oben klein Etappe und Gefahr unter den Credits, das Kapselzeichen neben der Hülle */
-#hud-endlos, #hud-kapsel { display: none; }
+/* Im Flug: oben klein Etappe und Gefahr unter den Credits */
+#hud-endlos { display: none; }
 #stage.endlos #hud-endlos { display: block; position: absolute; right: max(10px, env(safe-area-inset-right)); top: calc(36px + max(6px, env(safe-area-inset-top))); font-size: 11px; letter-spacing: .06em;
   color: var(--c-text-hi); opacity: .85; text-shadow: 0 0 3px #000, 0 0 3px #000; white-space: nowrap; }
-#stage.endlos #hud-kapsel { display: block; position: absolute; left: 100%; top: -2px; margin-left: 6px; line-height: 0; }
-#hud-kapsel .el-kap { margin: 0; vertical-align: 0; filter: drop-shadow(0 0 1px #000); }
 
 /* PC und Tablet: dieselben Blöcke nebeneinander */
 @media (min-width: 700px) {
@@ -48,8 +50,8 @@
 #app { --c-lauf: #5ff0c0; }
 .laufkasse .cr, .laufkasse #panel-credits { color: var(--c-lauf); } .laufkasse .el-kamp .cr { color: var(--c-credits); }
 .laufkasse #scr-panel header { border-bottom-color: var(--c-lauf); background: rgba(95,240,192,.08); }
-#panel-credits { text-align: right; } #panel-credits small { display: block; font-size: 11px; line-height: 1.1; font-weight: 700; letter-spacing: .06em; color: inherit; }
-.laufkasse #scr-game .top-right .cr::before { content: 'Laufkasse'; font-size: 11px; letter-spacing: .06em; margin-right: 5px; }
+#panel-credits { text-align: right; } #panel-credits small { display: block; font-size: 11px; line-height: 1.1; font-weight: 700; letter-spacing: .06em; color: inherit; } #panel-credits .v-fonds { letter-spacing: 0; white-space: nowrap; }
+.laufkasse #scr-game .top-right .cr::before { content: 'Run fund'; font-size: 11px; letter-spacing: .06em; margin-right: 5px; }
 .el-fuer { margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(var(--c-line-rgb),.18); }
 .el-wunsch p { margin-bottom: 4px; } .el-wunsch .inv { margin: 10px 0; } .el-wunsch .tile { min-height: 88px; padding-bottom: 4px; }
 .el-wunsch .el-stufe { font-size: 12px; color: var(--c-dim); } .el-wunsch .el-stufe.tief { color: var(--c-warn); }

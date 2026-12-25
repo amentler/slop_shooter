@@ -15,17 +15,17 @@
   SP.WELT_DECKEL = 0.13;
   SP.WELT_RUHE = 0.6;
   SP.WELTEN = {
-    truemmer:  { name: 'Ringfriedhof', farben: ['#0a1c34', '#2a78b8', '#a8e4ff', '#06121f'], weg: [[0, 1]], buehne: [200, 190, 190] },
-    nebel:     { name: 'Gewitterdom', farben: ['#160a30', '#6a28b8', '#3fe0d4', '#0a0418'], blitz: '#7ff5ea', weg: [[0, 0.45], [0.45, 1]], buehne: [200, 200, 170] },
-    zitadelle: { name: 'Rostland', farben: ['#1a0c0a', '#7a3428', '#a8605a', '#0e0606'], ruhe: 0.62, weg: [[0, 0.5], [0.5, 1]], buehne: [200, 195, 170] },
-    guertel:   { name: 'Geknackter Planet', farben: ['#1a100c', '#96603f', '#a03216', '#0d0706'], tiefe: 0.6, weg: [[0, 0.45], [0.45, 1]], buehne: [200, 175, 120] },
-    traeger:   { name: 'Im Leib', farben: ['#03141a', '#1c6a62', '#5fae8a', '#020b0e'], ruhe: 0.78, weg: [[0, 0.33], [0.33, 0.66], [0.66, 1]], buehne: [200, 190, 150] },
-    schlund:   { name: 'Das Loch', farben: ['#0a0a0e', '#d26a4a', '#ffe2d6', '#000000'], tiefe: 0.75, weg: [[0, 0.33], [0.33, 0.66], [0.66, 1]], buehne: [200, 190, 150] },
-    spiegelmeer: { name: 'Polarlichtsee', farben: ['#06161c', '#2f8f8a', '#8ff0d0', '#030a0e'], tiefe: 0.5, weg: [[0, 0.33], [0.33, 0.66], [0.66, 1]], buehne: [200, 190, 150] },
-    zwielicht: { name: 'Dämmerungsgrenze', farben: ['#1c0704', '#b8482a', '#2e5cc4', '#040a20'], weg: [[0, 0.33], [0.33, 0.66], [0.66, 1]], grenze: [450, -50, 200], tiefe: 0.5, buehne: [200, 190, 150] },
-    treibjagd: { name: 'Schwefelschlucht', farben: ['#14150b', '#6a6c36', '#b0ae72', '#0a0b06'], ruhe: 0.66, tiefe: 0.4, weg: [[0, 0.33], [0.33, 0.66], [0.66, 1]], buehne: [200, 190, 160] },
-    herzwerk:  { name: 'Weltenuhr', farben: ['#04181d', '#1f5662', '#a69486', '#020a0d'], ruhe: 0.66, tiefe: 0.6, weg: [[0, 0.33], [0.33, 0.66], [0.66, 1]], buehne: [200, 195, 165] },
-    schleich:  { name: 'Stille Tiefe', farben: ['#040716', '#2c2a68', '#3aa8b0', '#03050e'], tiefe: 0.6, weg: [[0, 1]], buehne: [200, 190, 160] },   // Schleichflug
-    echo:      { name: 'Gedächtnis', farben: ['#1c0e16', '#6e3a40', '#b98474', '#10080d'], ruhe: 0.62, tiefe: 0.55, weg: [[0, 1]], buehne: [200, 190, 160] }   // Probe Echo
+    truemmer:  { name: 'Ring Graveyard', farben: ['#0a1c34', '#2a78b8', '#a8e4ff', '#06121f'], weg: [[0, 1]], buehne: [200, 190, 190] },
+    nebel:     { name: 'Thunder Dome', farben: ['#160a30', '#6a28b8', '#3fe0d4', '#0a0418'], blitz: '#7ff5ea', weg: [[0, 0.45], [0.45, 1]], buehne: [200, 200, 170] },
+    zitadelle: { name: 'Rustland', farben: ['#1a0c0a', '#7a3428', '#a8605a', '#0e0606'], ruhe: 0.62, weg: [[0, 0.5], [0.5, 1]], buehne: [200, 195, 170] },
+    guertel:   { name: 'Cracked Planet', farben: ['#1a100c', '#96603f', '#a03216', '#0d0706'], tiefe: 0.6, weg: [[0, 0.45], [0.45, 1]], buehne: [200, 175, 120] },
+    traeger:   { name: 'In the Belly', farben: ['#03141a', '#1c6a62', '#5fae8a', '#020b0e'], ruhe: 0.78, weg: [[0, 0.33], [0.33, 0.66], [0.66, 1]], buehne: [200, 190, 150] },
+    schlund:   { name: 'The Hole', farben: ['#0a0a0e', '#d26a4a', '#ffe2d6', '#000000'], tiefe: 0.75, weg: [[0, 0.33], [0.33, 0.66], [0.66, 1]], buehne: [200, 190, 150] },
+    spiegelmeer: { name: 'Aurora Lake', farben: ['#06161c', '#2f8f8a', '#8ff0d0', '#030a0e'], tiefe: 0.5, weg: [[0, 0.33], [0.33, 0.66], [0.66, 1]], buehne: [200, 190, 150] },
+    zwielicht: { name: 'Twilight Line', farben: ['#1c0704', '#b8482a', '#2e5cc4', '#040a20'], weg: [[0, 0.33], [0.33, 0.66], [0.66, 1]], grenze: [450, -50, 200], tiefe: 0.5, buehne: [200, 190, 150] },
+    treibjagd: { name: 'Sulfur Gorge', farben: ['#14150b', '#6a6c36', '#b0ae72', '#0a0b06'], ruhe: 0.66, tiefe: 0.4, weg: [[0, 0.33], [0.33, 0.66], [0.66, 1]], buehne: [200, 190, 160] },
+    herzwerk:  { name: 'World Clock', farben: ['#04181d', '#1f5662', '#a69486', '#020a0d'], ruhe: 0.66, tiefe: 0.6, weg: [[0, 0.33], [0.33, 0.66], [0.66, 1]], buehne: [200, 195, 165] },
+    schleich:  { name: 'Silent Deep', farben: ['#040716', '#2c2a68', '#3aa8b0', '#03050e'], tiefe: 0.6, weg: [[0, 1]], buehne: [200, 190, 160] },   // Schleichflug
+    echo:      { name: 'Memory', farben: ['#1c0e16', '#6e3a40', '#b98474', '#10080d'], ruhe: 0.62, tiefe: 0.55, weg: [[0, 1]], buehne: [200, 190, 160] }   // Probe Echo
   };
 })();

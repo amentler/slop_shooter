@@ -12,13 +12,15 @@
   /* Zusatz zum Namen: „Laser 7" + SP.vName(12) = „Laser 7 +12" */
   SP.vName = function (v) { return v > 0 ? ' +' + v : ''; };
   /* Stufe und Veredelung hinter dem Namen einer Waffe oder eines Geräts p; Stufe 1 fehlt, wenn sie nichts sagt (immer = nie weglassen) */
-  SP.stufenName = function (p, immer) { return (immer || p.lvl > 1 || p.v ? ' ' + p.lvl : '') + SP.vName(p.v); };
+  SP.stufenName = function (p, immer) { return (immer || p.lvl > 1 || p.v ? ' ' + (p.stell < p.lvl ? p.stell + '/' : '') + p.lvl : '') + SP.vName(p.v); };
   /* Preis des Schritts v → v + 1 und Preis aller Schritte bis v */
   SP.vPreis = function (v) { return E.p0 * (v + 1); };
   SP.vWert = function (v) { return v > 0 ? E.p0 * v * (v + 1) / 2 : 0; };
   /* Umkehrung: So viele Schritte (auch gebrochen) sind für den Betrag x zu haben. Die Gegner wachsen damit (js/model/endlosplan.js). */
   SP.vFuer = function (x) { return x > 0 ? (Math.sqrt(1 + 8 * x / E.p0) - 1) / 2 : 0; };
   SP.vFaktor = function (v) { return 1 + E.je * v; };
+  /* Kettenknall (SP.ENDLOS.sturm.knall): Stufe 0 bis 5, mit der die Abschüsse einer Waffe mit der Veredelung v platzen */
+  SP.vKnall = function (v) { const l = SP.ENDLOS.sturm.knall.ab; let n = 0; while (n < l.length && v >= l[n]) n++; return n; };
   /* Wirkt eine Veredelung v gerade? */
   SP.vWirkt = function (v) { return v > 0 && !!SP.endlosAktiv && !!SP.endlosAktiv(); };
   /* Annäherung an einen Höchstwert: 0 bei v = 0, 0,5 bei halb, nie 1 */

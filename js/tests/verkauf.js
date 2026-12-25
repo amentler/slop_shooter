@@ -14,12 +14,12 @@
     let s = set({ 'blase:1': 1, 'kanone:1': 4, 'laser:5': 1, 'streu:1:2:0': 2 }, ['blase:1'], { 'wkuehler:1': 3 }), w0 = besitz();
     const vK = SP.sellValue('kanone:1'), vG = SP.itemSell('wkuehler:1');
     const a1 = tile('w|kanone:1') && tile('w|kanone:1') && tile('g|wkuehler:1') && tile('u|crit'), sum = vK * 2 + vG + SP.UP_SELL, a2 = UI.verkauf.summe();
-    ok('V Ein Tipp legt je ein Exemplar in den Korb (Waffen, Geräte, Upgrades); Anzahl und Erlös stehen oben, verkauft ist nichts', a1 && a2.n === 4 && a2.gain === sum && besitz() === w0 && all('#sellzone .k-st') === 3 && q('[data-act="sellGo"]').textContent.indexOf(SP.util.fmt(sum)) > 0 && /4 Stück/.test(q('[data-act="sellGo"]').textContent));
+    ok('V Ein Tipp legt je ein Exemplar in den Korb (Waffen, Geräte, Upgrades); Anzahl und Erlös stehen oben, verkauft ist nichts', a1 && a2.n === 4 && a2.gain === sum && besitz() === w0 && all('#sellzone .k-st') === 3 && q('[data-act="sellGo"]').textContent.indexOf(SP.util.fmt(sum)) > 0 && /4 items/.test(q('[data-act="sellGo"]').textContent));
     ok('V Tipp im Korb legt zurück', back('w|kanone:1') && UI.verkauf.summe().n === 3 && !/×3/.test(q('#sellzone').textContent) && /×3/.test(q('.sellgrid [data-arg="w|kanone:1"]').textContent));
     ok('V Ausgerüstetes steht nicht zum Verkauf', !q('.sellgrid [data-arg="w|blase:1"]') && !UI.verkauf.korb()['w|blase:1'] && act.sellAll({ 'w|blase:1': 1 }).why === 'fest');
     const b1 = go() && besitz() !== w0 && s.credits === vK + vG + SP.UP_SELL && n('kanone:1') === 3 && SP.gearCount('wkuehler:1') === 2 && UI.verkauf.summe().n === 0;
     ok('V Gewöhnliches geht mit einem Tipp weg, ohne Rückfrage; Rückgängig bringt alles auf einmal zurück', b1 && tap('[data-act="sellUndo"]') && besitz() === w0 && all('[data-act="sellUndo"]') === 0);
-    const c1 = tile('w|laser:5') && tile('w|streu:1:2:0') && all('#sellzone .k-st.warn') === 2 && go() && besitz() === w0 && /Wirklich/.test(q('[data-act="sellGo"]').textContent), c2 = go() && n('laser:5') === 0 && n('streu:1:2:0') === 1;
+    const c1 = tile('w|laser:5') && tile('w|streu:1:2:0') && all('#sellzone .k-st.warn') === 2 && go() && besitz() === w0 && /Really/.test(q('[data-act="sellGo"]').textContent), c2 = go() && n('laser:5') === 0 && n('streu:1:2:0') === 1;
     ok('V Letztes Exemplar, hohe Stufe und Upgrades sind im Korb gezeichnet; genau eine Rückfrage', c1 && c2);
     s.credits -= 1; ok('V Ist der Erlös angebrochen, entfällt die Rücknahme', SP.undoKind() === ''); s.credits += 1;
     ok('V Verkauftes bleibt Zutat im Forschungslabor', SP.isPart('laser') && act.undo().ok && besitz() === w0);

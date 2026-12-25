@@ -70,7 +70,7 @@
   sys.eigenSchild = function (src) {
     EIGEN.huelle = src && src.rail ? B.huelle : 0;
     EIGEN.schild = src && src.style && !src.rail && (!src.w || SP.schildArt(src.w.tg).brech === B.brech) ? B.laser : 1;
-    if (EIGEN.huelle && G.S.p.shield > 0) FX.text(G.S.p.x, G.S.p.y - 30, 'Schild durchschlagen', '#ff9ad0', false);
+    if (EIGEN.huelle && G.S.p.shield > 0) FX.text(G.S.p.x, G.S.p.y - 30, 'Shield pierced', '#ff9ad0', false);
     return EIGEN;
   };
 })();

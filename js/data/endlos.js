@@ -20,22 +20,22 @@
     },
     /* Karten der Zwischenstation (4): g = Aufschlag auf die Gefahr nur dieser Etappe, cr = Faktor auf die Einnahme.
        Beute-Schwerpunkte und sichtbare Nachteile kommen mit END-5 als weitere Felder dieser Zeilen. */
-    karten: [{ id: 'kurs', name: 'Kurs halten', g: 0, cr: 1 }, { id: 'umweg', name: 'Umweg', g: 0.35, cr: 1.3 }],
+    karten: [{ id: 'kurs', name: 'Stay on Course', g: 0, cr: 1 }, { id: 'umweg', name: 'Detour', g: 0.35, cr: 1.3 }],
 
     /* ---------- Rhythmus (2.2): Plätze im Sektor ----------
        dichte = Faktor auf das Budget · anteil = Anteil an den Einnahmen · abschluss: 'welle' | 'gruppe' | 'boss' · bau = Zeile in bau ·
        gelaende = Anteil der Etappen dieses Platzes mit Gelände (sofern das Thema welches hat) · ohne = dort nie diese Geländearten */
     plaetze: [
-      { rolle: 'Auftakt', dichte: 0.8, anteil: 0.8, abschluss: 'welle', bau: 'voll', gelaende: 0.3 },
-      { rolle: 'Mechanik', dichte: 1, anteil: 0.8, abschluss: 'welle', bau: 'voll', gelaende: 1 },
-      { rolle: 'Duell', dichte: 1, anteil: 1.1, abschluss: 'gruppe', bau: 'voll', gelaende: 0.3, ohne: ['gang', 'plattform'] },
-      { rolle: 'Ansturm', dichte: 1.1, anteil: 0.8, abschluss: 'welle', bau: 'voll', gelaende: 0.8 },
+      { rolle: 'Opener', dichte: 0.8, anteil: 0.8, abschluss: 'welle', bau: 'voll', gelaende: 0.3 },
+      { rolle: 'Mechanic', dichte: 1, anteil: 0.8, abschluss: 'welle', bau: 'voll', gelaende: 1 },
+      { rolle: 'Duel', dichte: 1, anteil: 1.1, abschluss: 'gruppe', bau: 'voll', gelaende: 0.3, ohne: ['gang', 'plattform'] },
+      { rolle: 'Onslaught', dichte: 1.1, anteil: 0.8, abschluss: 'welle', bau: 'voll', gelaende: 0.8 },
       { rolle: 'Boss', dichte: 1, anteil: 1.5, abschluss: 'boss', bau: 'boss', gelaende: 0 }
     ],
     /* Abschluss einer Etappe. gruppe: Ersatzgruppe, bis es Zwischengegner gibt (END-6 ersetzt die Zeile durch zwischengegner);
        ein Typ, der bei dieser Gefahr noch nicht auftreten darf, wird durch statt ersetzt (mal-fache Anzahl). */
     abschluss: {
-      gruppe: { name: 'Ersatzgruppe', waves: [[54, 'panzer', 2, 1.5, 'v'], [55, 'bollwerk', 2, 1, 'v'], [56, 'jaeger', 6, 0.4, 's']], statt: 'jaeger', mal: 2 }
+      gruppe: { name: 'Substitute group', waves: [[54, 'panzer', 2, 1.5, 'v'], [55, 'bollwerk', 2, 1, 'v'], [56, 'jaeger', 6, 0.4, 's']], statt: 'jaeger', mal: 2 }
     },
     zwischengegner: [],   // END-6: { id, ab: G, … }
     boss: { vor: 2 },     // ein Boss kommt frühestens, wenn G ≥ seine Mission − vor
@@ -58,6 +58,9 @@
       ]
     },
     takt: 4,   // Sekunden zwischen zwei Wellen eines Abschnitts
+    /* Entlastung einzelner Etappen: Etappe → Anteil der Gegner, der wegfällt. Zuerst Flankenwellen in den Abschnitten aus, wo sie auf den
+       Randdruck (Strahlen von oben, Randgeschütze) und den Fernkampf treffen, dann andere Wellen dort. Budget, Einnahmen und Randdruck bleiben. */
+    entlasten: { etappen: { 3: 0.035 }, aus: ['druck', 'schluss'] },
     /* Budget je Abschnitt = Dauer × B(G) × druck × dichte, bezahlt mit den Grund-Credits der Typen. B(G) = start + je × (G − 1), höchstens max.
        ueber = so viel darf ein Abschnitt sein Budget überziehen · Anzahl einer Karte: von- bis bis-fach, Abstand mindestens abstand s */
     budget: { start: 12, je: 4, max: 34, ueber: 0.15, von: 0.6, bis: 1.5, abstand: 0.1 },
@@ -77,7 +80,7 @@
     regeln: { flanke: 2, fern: 6, fernFenster: 8, traeger: 2, stuetze: 1, starr: ['stuetze'] },
     vertreter: 'jaeger',   // vertritt einen Leitgegner, der bei dieser Gefahr noch nicht auftreten darf
     typAb: 1,              // ein Typ tritt frühestens auf, wenn G ≥ Mission seines ersten Auftritts − typAb
-    elite: { aktiv: false, ab: 2, je: 0.03, max: 0.25, zugleich: 3 },   // END-6: Anteil Elitegegner; bis dahin bleiben Elite-Wellen aus dem Vorrat
+    /* Elite-Wellen der Kampagne bleiben aus dem Vorrat; Elitegegner macht das Gewitter aus einzelnen Gegnern des Plans (sturm.stufen, elite) */
 
     /* ---------- Themen (2.4) ----------
        Kennung = Kennung der Herkunftsmission (SP.LEVELS): Name, Farbe, Kulisse, Boss und Randdruck kommen von dort.
@@ -112,10 +115,43 @@
       schaden: [1.3, 3.3, 3.3, 4.2, 4.4, 5.6, 10, 12.4, 13, 18], schadenMehr: 0.8,
       boss: [3800, 5500, 7800, 10500, 15000, 22000, 29000, 39000, 52000, 70000], bossMehr: 3500,   // ab G 5 rund ein Drittel der Kampagne (dort 60–85 s Kampf), darunter weniger Abzug: Ziel 30–45 s (2.2)
       tempo: { je: 0.02, max: 1.2 }, schuss: { je: 0.08, max: 1.6, pxMax: 340 }, takt: { je: 0.03, max: 1.3 },
-      traeger: [[1, 1], [4, 2], [7, 3]],   // END-6: Waffenträger je Etappe ab G
-      verschaerfung: [[6, 1], [9, 2]]      // END-6: Zahl der Verschärfungen ab G
+      traeger: [[1, 1], [4, 2], [7, 3]]    // END-6: Waffenträger je Etappe ab G
     },
-    verschaerfungen: [],   // END-6: { id, name, ohne: [...] }
+    /* Verschärfungen (3.4): gelten für einen Sektor und stehen auf der Karte. Wie viele zugleich, sagt sturm.stufen (regeln).
+       tempo = Faktor auf das Tempo der Gegner · split = jeder so vielte Gegner zerfällt in zwei Scherben · kuehl = Anteil, um den die Waffen langsamer
+       kühlen, luft = Hitze, die jeder Abschuss abführt · wall, staffel = zusätzliche Welle des Plans (t je Bauplan, nie in einem Gang) */
+    verschaerfungen: [
+      { id: 'rueckenwind', name: 'Tailwind', text: 'Enemies are 15% faster', tempo: 1.15 },
+      { id: 'splitter', name: 'Shard Shells', text: 'Every 5th enemy bursts into shards', split: 5 },
+      { id: 'heiss', name: 'Hot Front', text: 'Weapons cool slower, every kill vents heat', kuehl: 0.2, luft: 1.2 },
+      { id: 'wall', name: 'Shield Wall', text: 'Two Bulwarks lead the last wave', welle: { typ: 'bollwerk', n: 2, gap: 0.5, x: 'v', t: { voll: 46, boss: 18 } } },
+      { id: 'staffel', name: 'Hunter Wing', text: 'Four Strafers cross mid-stage', welle: { typ: 'querlaeufer', n: 4, gap: 0.5, x: 'v', t: { voll: 27, boss: 10 } } }
+    ],
+
+    /* ---------- Gewitter (3.7): ab Etappe ab wird es mit jeder Etappe voller, mit Sprüngen bei 10, 20 und 30 ----------
+       Neben den Wellen des Plans fliegen Schwärme aus vielen schwachen Gegnern, auch während des Bosskampfs. Programm: js/game/sturm.js.
+       stufen: ab = Etappe · n + je je weiterer Etappe = Gegner je Schwarm (höchstens nMax) · takt = Sekunden zwischen zwei Schwärmen · feld = so viele
+       Schwarmgegner höchstens zugleich im Bild · elite = Anteil der Wellengegner, die Elite sind (Abstand mindestens eliteAbstand s) · rache = Anteil der
+       Abgeschossenen, die racheZahl letzte, langsame Schüsse grob auf das Schiff abgeben (höchstens racheJe Abgeschossene je Sekunde, bis racheStreu daneben) · geschosse = Grenze der Gegnergeschosse · regeln = Zahl der Verschärfungen.
+       haerte = [Schaden, Obergrenze] jedes Treffers am Schiff als Faktor: mehr Treffer, dafür leichtere ·
+       typen = Zusammensetzung · leben = Anteil am Leben des Typs · groesse = Größe im Bild · ramm = Grundschaden eines Zusammenstoßes (nimmt nicht den ganzen Schild) ·
+       lohn = Anteil der Münzen einer Etappe, der bei den Schwärmen liegt (stuecke Münzen); die Summe der Etappe bleibt gleich · luecke = freie Bahn in jeder Formation (px) */
+    sturm: {
+      ab: 6, nMax: 34, eliteAbstand: 4, racheTempo: 95, racheSchaden: 4, racheStreu: 0.55,
+      stufen: [
+        { ab: 6, haerte: [0.95, 0.9], n: 5, je: 0.5, takt: 5, feld: 14, elite: 0.04, rache: 0, racheJe: 0, racheZahl: 0, geschosse: 90, regeln: 0 },
+        { ab: 10, haerte: [0.85, 0.75], n: 13, je: 0.4, takt: 3.8, feld: 28, elite: 0.08, rache: 0.25, racheJe: 4, racheZahl: 1, geschosse: 100, regeln: 1 },
+        { ab: 20, haerte: [0.75, 0.6], n: 20, je: 0.4, takt: 3.4, feld: 40, elite: 0.12, rache: 0.4, racheJe: 6, racheZahl: 2, geschosse: 120, regeln: 2 },
+        { ab: 30, haerte: [0.7, 0.5], n: 26, je: 0.2, takt: 2.9, feld: 50, elite: 0.16, rache: 0.5, racheJe: 8, racheZahl: 3, geschosse: 140, regeln: 3 }
+      ],
+      typen: ['drone', 'drone', 'jaeger', 'drone', 'kamikaze'], leben: 0.3, groesse: 0.85, ramm: 5, lohn: 0.2, stuecke: 25, luecke: 80,
+      /* Kettenknall: Die Veredelung einer Waffe entscheidet, wie ihre Abschüsse platzen. ab = Veredelung, ab der die Stufe 1, 2 … gilt; je Stufe:
+         radius des Knalls, glieder = so weit läuft die Kette durch einen Schwarm, funken = Blitze zu weiteren Gegnern, jeSek = höchstens so viele Knalle je Sekunde.
+         schaden = Anteil vom Leben des Abgeschossenen, der Nachbarn trifft (Schwarmgegner platzen immer) · boss = Anteil vom Leben des Bosses je Knall ·
+         glut = ab dieser Stufe brennen die Nachbarn nach · entladung = ab dieser Stufe zerreißt jeder so vielte Abschuss den ganzen Schwarm im Bild */
+      knall: { ab: [3, 8, 16, 28, 45], radius: [44, 54, 64, 74, 86], glieder: [1, 2, 3, 4, 5], funken: [0, 1, 2, 3, 4], jeSek: [6, 9, 12, 16, 20],
+        schaden: 0.2, boss: 0.002, glut: 3, entladung: { ab: 4, je: [45, 32], boss: 0.02 }, warten: 24 }
+    },
     schwerpunkte: [],      // END-5: Beute-Schwerpunkte der Karten
 
     /* ---------- Grenzen (3.5), gelten im Flug ----------
@@ -130,6 +166,16 @@
        schiff rechnet höchstens mit G = C + vorgriff; sind alle Missionen abgeschlossen, gilt diese Grenze nicht.
        teil = [Münzen, Abschluss, Etappenprämie] · quote = Anteil der Münzen, der eingesammelt wird */
     einnahme: { w0: 20000, basis: 1.65, gMax: 10, mehr: 0.25, grund: { schiff: 0.3, neu: 0.6 }, vorgriff: 1, teil: { welle: [0.6, 0.15, 0.25], gruppe: [0.6, 0.15, 0.25], boss: [0.45, 0.3, 0.25] }, quote: 0.9 },
+    /* Zulage (5.5): hebt die Einnahme, sobald die Gegner schneller wachsen als das Geld, damit ein bis drei Wiederholungen immer eine spürbare
+       Veredelung bezahlen. Maßstab ist der Bedarf: was vier Waffen und vier Geräte an Veredelung kosten, um mit den Gegnern der Etappe gleichzuziehen.
+       Etappe samt Zulage bringt mindestens je = Anteil am Zuwachs des Bedarfs je Etappe (gemittelt von zurueck bis vor) und mindestens spuerbar =
+       Anteil am ganzen Bedarf. niederlage = so viel davon bringt ein gescheiterter Versuch höchstens, anteilig nach den eingesammelten Münzen oder der
+       Flugzeit gemessen an dauer Sekunden, je nachdem, was mehr ist: Wer noch zu schwach zum Abschießen ist, kommt so auch voran. Unter 1, damit ein Sieg immer mehr bringt. Mit Schiff geht die Zulage in die Veredelungskasse (js/model/veredeln.js), von null in die Laufkasse.
+       Die Referenz der Gegner kennt die Zulage nicht: Sie macht den Spieler stärker, nicht die Gegner. */
+    zulage: { je: 0.6, spuerbar: 0.06, zurueck: 2, vor: 3, niederlage: 0.9, dauer: 70 },
+    /* Verstärkung (5.6): Jede Niederlage an einer Etappe hebt Hülle, Schild und Schaden um je, höchstens max; sie verfällt mit dem Sieg. Drei Niederlagen
+       bringen so allein 15 %, dazu kommt, was die Zulage bezahlt. */
+    verstaerkung: { je: 0.05, max: 1 },
 
     /* ---------- Veredelung (10): endlose Aufwertung neben der Stufe ----------
        Schritt n → n + 1 kostet p0 × (n + 1). Wirkung (js/model/veredelung.js): Faktor 1 + je × n auf den Schaden der Waffe, auf die Endwerte

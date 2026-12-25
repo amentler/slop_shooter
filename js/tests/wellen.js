@@ -13,7 +13,7 @@
       w.crit = 0; const a = foe(S, sys, 0, 110), b = foe(S, sys, 90, 170), c = foe(S, sys, -40, 250), fern = foe(S, sys, 0, w.reach + 90), seit = foe(S, sys, 180, 20);
       D.shoot(w); run(D, w, 25); const spaet = foe(S, sys, 0, 60); run(D, w, 40);
       const l = [a, b, c].map(lost);
-      return { ok: l.every(function (d) { return d > w.dmg * Q.rand * 0.99 && d <= w.dmg; }) && l[0] > l[2] && !lost(fern) && !lost(seit) && !lost(spaet) && !S.fronts.length, l: l.map(Math.round).join('/') + ' von ' + Math.round(w.dmg) };
+      return { ok: l.every(function (d) { return d > w.dmg * Q.rand / (1 + 2 * Q.zehrt) * 0.99 && d <= w.dmg; }) && l[0] > l[2] && !lost(fern) && !lost(seit) && !lost(spaet) && !S.fronts.length, l: l.map(Math.round).join('/') + ' von ' + Math.round(w.dmg) };
     });
     ok('W Stoßwelle trifft jeden im Bereich je Welle genau einmal, nah am stärksten, dahinter und daneben nichts: ' + grund.l, grund.ok);
     const reach = SP.buildWeapon('stoss:1').reach / 700;

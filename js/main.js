@@ -4,10 +4,10 @@
   const SP = window.SP;
   window.addEventListener('error', function (e) {
     const d = document.getElementById('err');
-    if (d) { d.style.display = 'block'; d.textContent = 'Fehler: ' + e.message + ' (' + String(e.filename).split('/').pop() + ':' + e.lineno + ')'; }
+    if (d) { d.style.display = 'block'; d.textContent = 'Error: ' + e.message + ' (' + String(e.filename).split('/').pop() + ':' + e.lineno + ')'; }
   });
   window.addEventListener('DOMContentLoaded', function () {
-    SP.load();
+    SP.load(); SP.gfx.quality.neu();
     SP.game.init();
     SP.ui.init();
     SP.syncDev();   // Entwicklermodus aus dem geladenen Spielstand (js/dev.js)
@@ -26,7 +26,7 @@
          ?credits=9999      ?view=werkstatt   ?grant=wing,cool   ?sim=60&god=1 (Zeitraffer)
          ?ups=5             legt je 5 Feuerrate- und Krit-Upgrades ins Inventar (noch auf keiner Waffe)
          ?sel=w|laser:1     wählt in der Werkstatt aus, als wäre es angetippt: w|<Waffe> = Kachel im Inventar,
-                            s|<Platz> = Waffe in diesem Platz (0 = Platz 1, 5 = Co-Pilot), u|rate bzw. u|crit = Upgrade,
+                            s|<Platz> = Waffe in diesem Platz (0 = Platz 1, 7 = Co-Pilot), u|rate bzw. u|crit = Upgrade,
                             f|shield|0 = Fassung für ein Gerät, g|kapgen:1 = Gerät im Lager (beide mit ?tab=geraete), k|kapgen = Angebot.
                             Braucht ?view=werkstatt. Die Platznummer ist der Eintrag der Liste save.slots, nicht die Nummer der
                             Fassung am Schiff (Eintrag 0 = Hauptfassung, siehe SP.mountOrder).
@@ -60,7 +60,7 @@
     if (!dev) { if (q.get('view')) SP.ui.show(q.get('view')); return; }
     SP.saveReadonly = true;
     const s = SP.save;
-    const key = function (t) { const p = t.split(':'), q2 = SP.parseKey(p[0] + ':' + (p[1] || 1) + ':' + (p[2] || 0) + ':' + (p[3] || 0) + (p[4] || p[5] ? ':' + (p[4] || '') : '') + (p[5] ? ':' + p[5] : '')); return q2 ? SP.keyOf(q2) : null; };
+    const key = function (t) { const p = t.split(':'), q2 = SP.parseKey(p[0] + ':' + (p[1] || 1) + ':' + (p[2] || 0) + ':' + (p[3] || 0) + ':' + (p[4] || '') + ':' + (p[5] || '') + ':' + (p[6] || '')); return q2 ? SP.keyOf(q2) : null; };
 
     if (q.get('selftest')) { document.title = 'SELFTEST ' + selftest(q.get('selftest')) + ' · FP ' + fingerprint(); return; }
     if (q.get('audiotest') && q.get('test') === null) { audiotest(); return; }
@@ -79,18 +79,18 @@
       if (SP.has(SP.EQUIP, p[0])) devEq[p[0]] = +p[1] || 1;
     });
     if (q.get('co')) devEq.copilot = 1;
-    SP.devFit(s.ship, devEq, Math.min(SP.EQ_MAX_LVL, +q.get('eqlvl') || 1), q.get('wcool') ? Math.min(SP.EQ_MAX_LVL, +q.get('wcool') || 1) : undefined);
+    SP.devFit(s.ship, devEq, +q.get('eqlvl') || 1, q.get('wcool') ? Math.min(SP.EQ_MAX_LVL, +q.get('wcool') || 1) : undefined);
     if (q.get('gear')) q.get('gear').split(',').forEach(function (t) { const p = SP.parseGear(t.indexOf(':') < 0 ? t + ':1' : t); if (p) SP.gearAdd(p.id, p.lvl, 1, p.v); });
     if (q.get('mods')) {
       const keys = q.get('mods').split(',').map(key).filter(Boolean);
-      keys.forEach(function (k) { const p = SP.parseKey(k); SP.invAdd(p.id, p.lvl, 1, p.rate, p.crit, p.soll, p.v); });
+      keys.forEach(function (k) { const p = SP.parseKey(k); SP.invAdd(p.id, p.lvl, 1, p.rate, p.crit, p.soll, p.v, p.stell); });
       for (let i = 0; i < SP.MAX_SLOTS; i++) s.slots[i] = keys[i] || null;
       SP.game.setTestMods(keys.map(function (k) { return SP.parseKey(k).id; }));
       if (keys[0]) { SP.game.testLvl(SP.parseKey(keys[0]).lvl); SP.game.testUp('rate', SP.parseKey(keys[0]).rate); SP.game.testUp('crit', SP.parseKey(keys[0]).crit); }
     }
     if (q.get('co') && key(q.get('co'))) {
       const p = SP.parseKey(key(q.get('co')));
-      s.slots[SP.CO_SLOT] = SP.invAdd(p.id, p.lvl, 1, p.rate, p.crit, p.soll, p.v);
+      s.slots[SP.CO_SLOT] = SP.invAdd(p.id, p.lvl, 1, p.rate, p.crit, p.soll, p.v, p.stell);
     }
     SP.fixSlots(); SP.fitSlots();
     if (q.get('view')) SP.ui.show(q.get('view'));
@@ -152,9 +152,9 @@
       SP.ATTRS.forEach(function (a) { ship.attrs[a.id] = 4; });
       return [id, SP.shipStats(id)];
     });
-    const costs = []; for (let i = 0; i < 10; i++) costs.push(SP.attrCost(i));
+    const costs = []; for (let i = 0; i < 11; i++) costs.push(SP.attrCost(i));
     /* Die Stufe einer Mission zählt nur mit, wenn sie von ihrem Platz abweicht (js/data/stufen.js) */
-    const text = JSON.stringify([ids, weapons, plain, full, costs, SP.ENEMIES, SP.BOSSES, SP.TERRAIN, SP.LEVELS, SP.ARMS, SP.ENEMY_SPEED, SP.ENEMY_SHOT_SPEED, SP.SMALL_DROP, SP.DROP_PTS, shipIds.map(function (id) { return SP.attrMax(id); }), SP.STREU, SP.AIM, SP.TRAITS.base.lader, SP.IMPACT, SP.DEALER, SP.ITEMS, SP.MOUNT, shipIds.map(function (id) { return [SP.SHIPS[id].mounts, SP.SHIPS[id].co || null]; })], function (k, v) { if (k === 'stufe' && SP.LEVELS[v - 1] === this) return undefined; return typeof v === 'number' ? Math.round(v * 1e9) / 1e9 : v; });
+    const text = JSON.stringify([ids, weapons, plain, full, costs, SP.ENEMIES, SP.BOSSES, SP.TERRAIN, SP.LEVELS, SP.ARMS, SP.ENEMY_SPEED, SP.ENEMY_SHOT_SPEED, SP.SMALL_DROP, SP.DROP_PTS, shipIds.map(function (id) { return [SP.attrMax(id), SP.attrMax(id, 'energy')]; }), SP.STREU, SP.AIM, SP.TRAITS.base.lader, SP.IMPACT, SP.RAMM, SP.DEALER, SP.ITEMS, SP.MOUNT, shipIds.map(function (id) { return [SP.SHIPS[id].mounts, SP.SHIPS[id].co || null]; })], function (k, v) { if (k === 'stufe' && SP.LEVELS[v - 1] === this) return undefined; return typeof v === 'number' ? Math.round(v * 1e9) / 1e9 : v; });
     SP.resetSave();
     let h = 0x811c9dc5;
     for (let i = 0; i < text.length; i++) {   // je Zeichen zwei Bytes (UTF-16), niederwertiges zuerst
@@ -197,10 +197,19 @@
     const near = function (a, b) { return Math.abs(a - b) < 1e-9; };
     const tap = function (q) { const b = document.querySelector(q), frei = !!b && !b.disabled; if (frei) b.click(); return frei; };   // vorher lesen: der Knopf bleibt beim Neuzeichnen stehen und kann danach gesperrt sein
     const ergebnis = function () { return fails.length ? 'FEHLER (' + fails.length + ' von ' + count + '): ' + fails.join(' | ') : 'OK (' + count + ' Prüfungen)'; };
-    const bloecke = function () { (SP.selftests || []).forEach(function (t) { if (!wahl || (namen.indexOf(t.name) >= 0) === (wahl[1] === 'nur')) t({ ok: ok, near: near, tap: tap, lohn: LOHN }); }); };
+    const bloecke = function () { (SP.selftests || []).forEach(function (t) {
+      if (wahl && (namen.indexOf(t.name) >= 0) !== (wahl[1] === 'nur')) return; const alt = t.fassung && t.fassung !== fassung;
+      if (alt) { SP.kampagneAufstellen(t.fassung); SP.resetSave(); }
+      try { t({ ok: ok, near: near, tap: tap, lohn: LOHN }); } catch (e) { fails.push('Block ' + (t.name || '?') + ' abgebrochen: ' + e.message + ' ' + String(e.stack).split('\n').slice(1, 3).join(' ').replace(/https?:\S*\/js/g, 'js')); }
+      if (alt) { SP.kampagneAufstellen(fassung); SP.resetSave(); }
+    }); };
+    /* Blöcke mit t.fassung = 1 und die Prüfungen in dieser Datei rechnen mit den zehn alten Missionen auf ihren alten Plätzen (es gibt sie weiter: Zusatzeinsätze, Endlosmodus, ältere
+       Stände); alles andere läuft in der gültigen Fassung der Kampagne. */
+    const fassung = SP.KAMPAGNE.aktiv;
     const fremd = namen.filter(function (x) { return !(SP.selftests || []).some(function (t) { return t.name === x; }); });
     if (fremd.length) return 'FEHLER: unbekannter Block ' + fremd.join(', ');
     if (wahl && wahl[1] === 'nur') { bloecke(); return ergebnis(); }
+    if (fassung !== 1) { SP.kampagneAufstellen(1); SP.resetSave(); s = SP.save; }
     const n = function (k) { return SP.invCount(k); };
     s.inv = {}; s.slots = s.slots.map(function () { return null; });
     SP.invAdd('gewehr', 1, 8);
@@ -413,18 +422,18 @@
     ok('E Erstbonus nur beim ersten Abschluss einer Mission, eine Niederlage verbraucht ihn nicht', e1 && e2 && e3.first === 0 && e3.bonus === 0 && e4.first === SP.LEVELS[1].first && e5.first === 0 &&
       s.credits === 21 + 2 * SP.LEVELS[1].reward + SP.LEVELS[1].first && act.missionEnd({ idx: 'test', win: true, credits: 3 }).bonus === 0);
     const LV = SP.LEVELS, col = function (f) { return LV.map(function (l) { return l[f]; }).join(); };
-    ok('E Missionen: Prämie, Erstbonus und Boss-Credits nach WIRTSCHAFT.md', col('reward') === '4000,6600,10800,18000,30000,49000,80000,132000,218000,360000' && col('first') === '5000,8300,13500,22500,37500,61000,100000,165000,273000,450000' &&
+    ok('E Missionen: Prämie, Erstbonus und Boss-Credits nach GELDKURVE.md', col('reward') === '9000,9500,17000,30000,50000,85000,80000,132000,218000,360000' && col('first') === '2500,2500,4500,7500,12500,21000,100000,165000,273000,450000' &&
       LV.map(function (l) { return SP.BOSSES[l.boss].credits; }).join() === '2700,4500,7200,12150,20250,33300,60000,99000,164000,270000' && LV.every(function (l) { return l.creditMul >= 10; }));
     const eBase = Object.keys(SP.MODULES).filter(function (id) { return !SP.MODULES[id].from; }), attrSum = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(SP.attrCost).reduce(function (a, b) { return a + b; }, 0);
     ok('E Preise: Waffen, Schiffe, Attribute', eBase.map(function (id) { return SP.MODULES[id].price; }).sort(function (a, b) { return a - b; }).join() === '500,500,500,500,500,1200,1200,1200,1500,1500,1500,1500,2000,2000' &&
-      SP.SHIPS.vanguard.price === 0 && SP.SHIPS.phantom.price === 25000 && SP.SHIPS.corsair.price === 120000 && SP.SHIPS.aegis.price === 750000 && SP.attrCost(0) === 500 && SP.attrCost(9) === 60000 && attrSum === 143600);
+      SP.SHIPS.vanguard.price === 0 && SP.SHIPS.phantom.price === 25000 && SP.SHIPS.corsair.price === 180000 && SP.SHIPS.aegis.price === 900000 && SP.attrCost(0) === 500 && SP.attrCost(9) === 60000 && attrSum === 143600);
     const EQP = SP.EQUIP, ups = function (k, i) { return [1, 2, 3].map(function (l) { return SP.eqUpCost(k, i, l); }).join(); };
     ok('E Preise: Geräte (zweiter Platz doppelt), Aufwertung ×1,7 je Stufe gerundet, Waffenkühler', SP.EQ_KINDS.map(function (k) { return EQP[k].price.join('/'); }).join() === '2500/5000,3000/6000,2500/5000,3000/6000,3000/6000,4000,2000,15000' &&
       ups('shield', 0) === '3000,5100,8700' && ups('shield', 1) === '6000,10000,17000' && ups('copilot', 0) === '15000,26000,43000' && SP.WCOOL.price === 2000 && [1, 2, 3].map(SP.wcoolUpCost).join() === '2000,3400,5800' &&
       [9949, 9950, 99400, 99600, 999999, 1230000].map(SP.roundPrice).join() === '9900,10000,99000,100000,1000000,1250000');
-    const fmt = SP.util.fmt, NB = '\u202F';
+    const fmt = SP.util.fmt, NB = ',';
     ok('E Zahlenformat: Tausender mit schmalem Leerzeichen, ab 1 Mio kurz oder ausgeschrieben', fmt(0) === '0' && fmt(999) === '999' && fmt(1000) === '1' + NB + '000' && fmt(12450) === '12' + NB + '450' && fmt(999999) === '999' + NB + '999' &&
-      fmt(1000000) === '1,00\u00A0Mio' && fmt(1234567) === '1,23\u00A0Mio' && fmt(1999999) === '1,99\u00A0Mio' && fmt(12345678) === '12,34\u00A0Mio' && fmt(1234567, true) === '1' + NB + '234' + NB + '567' &&
+      fmt(1000000) === '1.00M' && fmt(1234567) === '1.23M' && fmt(1999999) === '1.99M' && fmt(12345678) === '12.34M' && fmt(1234567, true) === '1' + NB + '234' + NB + '567' &&
       fmt(-5000) === '\u22125' + NB + '000' && fmt(12.9) === '12' && fmt('x') === '0');
     ok('E Münzen: sechs Aussehen nach Wert', SP.COINS.kinds.length === 6 && [0, 5, 99, 100, 499, 500, 2499, 2500, 9999, 10000, 99999, 100000, 5e6].map(SP.coinKind).join('') === '0001122334455');
     const coinTest = function (idx, type) {   // Abschuss in einer echten Mission: Zahl, Wert und Aussehen der gefallenen Objekte
@@ -463,7 +472,7 @@
       const D = SP.game.dev(), p = D.S.p, x0 = p.x, goal = x0 + 120;
       let t90 = 0, bad = false;
       p.keyMode = false; p.tx = goal; p.ty = p.y;
-      for (let i = 0; i < 90; i++) { D.update(1 / 60); if (p.x > goal + 0.01 || p.vx < -0.01) bad = true; if (!t90 && p.x >= x0 + 108) t90 = i + 1; }
+      for (let i = 0; i < 90; i++) { const x = p.x; D.update(1 / 60); if (p.x > goal + 0.01 || p.vx < -0.01) bad = true; if (!t90 && p.x >= x0 + 108) t90 = (i + (x0 + 108 - x) / (p.x - x)) / 60 * 1000; }   // ms, zwischen den Bildern gemittelt
       SP.game.stop();
       return { t: t90, bad: bad, a: D.S.st.agility };
     };
@@ -473,13 +482,13 @@
       for (let i = 0; i < n; i++) { p.tx = 60 + weg; p.ty = p.y; D.update(1 / 60); v = Math.max(v, p.vx); }
       const r = { x: p.x - 60, v: v / D.S.st.speed }; SP.game.stop(); SP.ZIEHEN = alt; return r;
     };
-    ok('W Finger: kleine Wege sind mit und ohne Grenze gleich schnell, weite höchstens SP.ZIEHEN-mal so schnell wie das Schiff', near(zug(50, 6, SP.ZIEHEN).x, zug(50, 6, 99).x) && zug(50, 20, SP.ZIEHEN).x > 45 && zug(350, 30, SP.ZIEHEN).v <= SP.ZIEHEN + 1e-9 && zug(350, 30, SP.ZIEHEN).v > SP.ZIEHEN * 0.9 && zug(350, 10, SP.ZIEHEN).x < zug(350, 10, 99).x);
+    ok('W Finger: kleine Wege sind mit und ohne Grenze gleich schnell, weite höchstens SP.ZIEHEN-mal so schnell wie das Schiff', near(zug(28, 6, SP.ZIEHEN).x, zug(28, 6, 99).x) && zug(28, 20, SP.ZIEHEN).x > 25.2 && zug(350, 30, SP.ZIEHEN).v <= SP.ZIEHEN + 1e-9 && zug(350, 30, SP.ZIEHEN).v > SP.ZIEHEN * 0.9 && zug(350, 10, SP.ZIEHEN).x < zug(350, 10, 99).x);
     { const alt = SP.SCHADEN_NORMAL, D = (SP.game.start(0), SP.game.dev()), nimmt = function (idx, was) { D.S.stufe = idx + 1; const e = D.spawnEnemy('panzer', 200, 200) || D.S.enemies[D.S.enemies.length - 1]; e.hp = e.maxhp = 1e4; if (was) e[was] = true; SP.game.sys.damage(e, 100); const r = 1e4 - e.hp; e.dead = true; return r; };
       const vor = alt.every(function (x) { return x > 0; }) && alt.length === SP.STUFE_MAX; SP.SCHADEN_NORMAL = [1, 1.5]; const n0 = nimmt(0), n1 = nimmt(1), b1 = nimmt(1, 'boss'), w1 = nimmt(1, 'guard'); D.S.stufe = 1; SP.SCHADEN_NORMAL = alt; SP.game.stop();
       ok('W Schaden an normalen Gegnern: Faktor der Mission, nicht für Bosse und Wächter', vor && near(n0, 100) && near(n1, 150) && near(b1, 100) && near(w1, 100)); }
     const f0 = flight(0), f30 = flight(SP.ATTR_MAX * SP.ATTR_PTS);
     V.attrs.agile = 0;
-    ok('W Flug: wendiger heißt deutlich früher am Ziel, ohne Überschießen', f0.t > 0 && f30.t > 0 && f30.t <= f0.t * 0.75 && !f0.bad && !f30.bad && near(f30.a, flach(1.3, 1.5)));
+    ok('W Flug: wendiger heißt deutlich früher am Ziel, ohne Überschießen (' + Math.round(f0.t) + ' → ' + Math.round(f30.t) + ' ms)', f0.t > 0 && f30.t > 0 && f0.t - f30.t >= 40 && !f0.bad && !f30.bad && near(f30.a, flach(1.3, 1.5)));
     const oldSave = JSON.parse(SP.exportSave()); delete oldSave.ships.vanguard.attrs.agile; oldSave.ships.vanguard.attrs.hull = 6;
     ok('W alter Spielstand ohne Wendigkeit lädt mit 0 Punkten', SP.importSave(JSON.stringify(oldSave)) && SP.save.ships.vanguard.attrs.agile === 0 && SP.save.ships.vanguard.attrs.hull === 6);
     s = SP.save;
@@ -512,19 +521,19 @@
 
     /* K: Kanone (Kennung lader) – lädt auf, wird von Hand ausgelöst; mit jeder anderen Waffe fusioniert ergibt sie deren Superwaffe */
     const M = SP.MODULES, fo = SP.fusionOf, bwp = function (id, l) { return SP.buildWeapon(id + ':' + (l || 1)); };
-    ok('K Kanone ist eine neue Basiswaffe, die alte Kennung kanone bleibt das Schnellfeuer', !M.lader.from && M.lader.name === 'Kanone' && M.lader.price > 0 && M.kanone.name === 'Schnellfeuer' &&
+    ok('K Kanone ist eine neue Basiswaffe, die alte Kennung kanone bleibt das Schnellfeuer', !M.lader.from && M.lader.name === 'Cannon' && M.lader.price > 0 && M.kanone.name === 'Rapid Fire' &&
       SP.BASE_ORDER.join() === 'kanone,gewehr,streu,laser,blase,flamme,welle,drohne,lader,strahl,eis,blitz,licht,stoss,gummi');
     const others = SP.BASE_ORDER.filter(function (b) { return b !== 'lader' && M[b].art !== 'roh'; });
     ok('K Superwaffe mit jedem Träger und Formgeber und als dritte Zutat jeder Zweier-Fusion', others.every(function (b) { const id = fo('lader', b); return id && M[id].m.charge && M[id].from.length === 2; }) &&
       Object.keys(M).filter(function (id) { return M[id].from && M[id].from.length === 2 && M[id].from.indexOf('lader') < 0 && !M[id].grund && id !== 'flammenwerfer'; }).every(function (id) { const s3 = fo(id, 'lader'); return s3 && M[s3].m.charge && M[s3].from.length === 3; }) &&
-      fo('lader', 'blase') === 'blase_lader' && fo('lader', 'lader') === null && fo('streu', 'lader') === 'streu_lader' && M.streu_lader.name === 'Nova-Salve' && M.laser_lader.name === 'Laserkanone' && fo('explosiv', 'lader') === 'blase_flamme_lader' && fo('laser_lader', 'blase') === 'laser_blase_lader');
+      fo('lader', 'blase') === 'blase_lader' && fo('lader', 'lader') === null && fo('streu', 'lader') === 'streu_lader' && M.streu_lader.name === 'Nova Salvo' && M.laser_lader.name === 'Laser Cannon' && fo('explosiv', 'lader') === 'blase_flamme_lader' && fo('laser_lader', 'blase') === 'laser_blase_lader');
     const nova = bwp('streu_lader'), hail = bwp('kanone_lader'), lk = bwp('laser_lader'), fs = bwp('flamme_lader'), ps = bwp('gewehr_lader');
     ok('K Form der Entladung folgt der Waffe: Rundum-Salve, Geschosshagel, Strahl, Feuerstoß, Einzelschuss', nova.count === 24 && nova.arc > 6 && hail.salvo === 12 && hail.count === 1 && lk.form === 'beam' && near(lk.burst, 1) && lk.pierce === 99 &&
       fs.form === 'flame' && fs.salvo === 8 && ps.count === 1 && ps.salvo === 1 && ps.aimR === SP.AIM.radius && ps.pierce >= 4 && bwp('drohne_lader').homing && bwp('welle_lader').wave > 0);
     const L = SP.TRAITS.base.lader;
     ok('K Regel: Dauerschaden = Automatik × Bonus, Ladezeit wächst mit der Stärke, Hitze unter der Automatik', ['kanone', 'laser', 'blase', 'strahl', 'rail', 'flak', 'kanone_welle', 'frostkugel', 'flammenwerfer'].every(function (b) {
       const a = bwp(b), u = bwp(fo(b, 'lader')), t = 1 / u.rate;
-      return near(u.dps, a.dps * L.bonus) && near(u.heat, Math.min(a.heat * L.heat, SP.HEAT_LADUNG * u.rate)) && t >= L.timeMin - 1e-9 && t <= L.timeMax + 1e-9 && u.charge;
+      return near(u.dps, a.dps * L.bonus * (u.salvo > 1 && u.tg.kanone && !u.tg.streu && u.form !== 'flame' ? L.hail.dmg : 1)) && near(u.heat, Math.min(a.heat * L.heat, SP.HEAT_LADUNG * u.rate)) && t >= L.timeMin - 1e-9 && t <= L.timeMax + 1e-9 && u.charge;
     }) && 1 / bwp('streu_lader').rate > 1 / bwp('drohne_lader').rate);
     const q1 = bwp('blase_lader', 1), q5 = bwp('blase_lader', 5), q9 = bwp('blase_lader', 9), n5 = bwp('streu_lader', 5), n9 = bwp('streu_lader', 9), b9 = bwp('laser_lader', 9);
     ok('K Superwaffen wachsen mit der Stufe in der Art: Ausbaustufen ab 4 und ab 7', q1.tier === 1 && q5.tier === 2 && q9.tier === 3 && q5.explode > q1.explode && q9.explode > q5.explode && q9.size > q5.size && q5.size > q1.size &&
@@ -584,7 +593,7 @@
       return [[390, 320], [520, 342], [460, 660], [380, 300]].every(function (b) {
         const P = SP.ui.dock.plan(id, b[0], b[1], SP.SHIPS[id].xCopilot > 0), all = P.items.concat(P.co ? [P.co] : []);
         return P.s >= 3 && all.length === SP.SHIPS[id].slots + (P.co ? 1 : 0) && all.every(function (a, i) {
-          return a.r >= 24 && P.cx + a.x - a.r >= 0 && P.cx + a.x + a.r <= b[0] && P.cy + a.y - a.r >= 0 && P.cy + a.y + a.r <= b[1] &&
+          return a.r >= (SP.SHIPS[id].mounts.length > 5 ? 22 : 24) && P.cx + a.x - a.r >= 0 && P.cx + a.x + a.r <= b[0] && P.cy + a.y - a.r >= 0 && P.cy + a.y + a.r <= b[1] &&
             all.every(function (c, j) { return j <= i || Math.sqrt((a.x - c.x) * (a.x - c.x) + (a.y - c.y) * (a.y - c.y)) >= a.r + c.r; });
         });
       });
@@ -629,7 +638,7 @@
     ok('M Flug Corsair: Geschosse starten an den Flügeln, am Bug und am Heck; der Heckstand feuert nach hinten mit ×1,5', cs.length === 4 && cs.every(function (x, i) { return near(x.b.x, cp.x + cm[i].x * SP.SIZE.ship) && near(x.b.y, cp.y + cm[i].y * SP.SIZE.ship) && Math.abs(x.a - rad(cm[i].dir)) < 0.15; }) &&
       cs[2].b.vy > 0 && cs[0].b.vy < 0 && cs[1].b.vy < 0 && cs[3].b.vy < 0 && near(cs[2].b.dmg, cs[1].b.dmg * 1.5) && near(cs[0].b.dmg, cs[1].b.dmg));
     ok('M Waffenknöpfe in Platzreihenfolge mit Richtungsmarke: Pfeil nach hinten beim Heckstand', cbtn.length === 4 && [0, 1, 3].every(function (i) { return cbtn[i].querySelector('i.dir').style.getPropertyValue('--a') === '0deg'; }) &&
-      cbtn[2].querySelector('i.dir').style.getPropertyValue('--a') === '180deg' && /nach hinten/.test(cbtn[2].title));
+      cbtn[2].querySelector('i.dir').style.getPropertyValue('--a') === '180deg' && /backward/.test(cbtn[2].title));
     land();
     const heckSnipe = function (ex, ey) {   // Scharfschützengewehr im Heckstand, Gegner relativ zu dessen Mündung
       const D = fleet('corsair', ['blase', 'blase', 'blase', 'gewehr']), w = D.S.weapons[2], p = D.S.p;
@@ -650,23 +659,23 @@
     if (!s.ships.phantom) SP.newShip('phantom');
     const heatStep = function (skill) {
       const D = fleet('phantom', ['blase', 'laser']), p = D.S.p;
-      p.heat = 20; p.skill = skill; p.skillT = 4; D.update(1 / 60);
-      const h = p.heat - 20 + D.S.st.cool / 60; land();
+      p.heat = 60; p.skill = skill; p.skillT = 4; D.update(1 / 60);
+      const h = p.heat - 60 + D.S.st.cool / 60; land();
       return h;
     };
     const hn = heatStep(null), hph = heatStep('phase');
     ok('R Phasenmodus: Feuerrate ×1,5 erzeugt ×1,5 Hitze', hn > 0 && near(hph, hn * 1.5));
-    const ram = function (inv, hitT, boss) {   // ein Panzer (oder der Boss) auf dem Schiff; liefert, ob er zerstört wurde und wie viel das Schiff verlor
+    const ram = function (inv, hitT, boss) {   // ein Panzer (oder der Boss) auf dem Schiff; liefert, ob er zerstört wurde und wie viel das Schiff verlor (Regeln: js/tests/rammen.js)
       s.ship = 'vanguard'; SP.game.start(0);
       const D = SP.game.dev(), p = D.S.p, was0 = p.hull + p.shield;
       D.S.enemies.length = 0; p.inv = inv; p.hitT = hitT; if (boss) SP.game.sys.spawnBoss(); else D.spawnEnemy('panzer', p.x, p.y);
       const e = D.S.enemies[0]; e.x = p.x; e.y = p.y;
       D.update(1 / 60);
-      const r = { dead: !!e.dead, lost: was0 - p.hull - p.shield, hitT: p.hitT }; land();
+      const r = { dead: !!e.dead, lost: was0 - p.hull - p.shield }; land();
       return r;
     };
     const rm1 = ram(0, 0), rm2 = ram(0.35, 0.35), rm3 = ram(1, 0), rm4 = ram(0.35, 0.35, true);
-    ok('R Zusammenstoß: zerstört den Gegner auch in den 0,35 s nach einem Treffer, dann ohne Schaden; Boss und god=1 unberührt', rm1.dead && rm1.lost > 0 && near(rm1.hitT, 0.35) && rm2.dead && near(rm2.lost, 0) && !rm3.dead && near(rm3.lost, 0) && !rm4.dead && near(rm4.lost, 0));
+    ok('R Zusammenstoß mit einem Panzer oder Boss kostet auch in den 0,35 s nach einem Treffer und zerstört ihn nicht; god=1 unberührt', !rm1.dead && rm1.lost > 0 && !rm2.dead && near(rm2.lost, rm1.lost) && !rm3.dead && near(rm3.lost, 0) && !rm4.dead && rm4.lost > rm1.lost);
     clear({ 'blase:1': 1 }); s.completed = {}; s.credits = SP.MODULES.lader.price;
     ok('R Kanone ist ohne abgeschlossene Mission kaufbar', SP.MODULES.lader.unlock === 0 && act.buyWeapon('lader').ok && n('lader:1') === 1 && s.credits === 0);
     /* R: Credits aus dem Flug bleiben bei Abbruch, Neustart und Verlassen der Seite, jeweils genau einmal */
@@ -688,11 +697,11 @@
       document.dispatchEvent(new Event('visibilitychange')); delete document.hidden; document.dispatchEvent(new Event('visibilitychange'));
       const c4 = s.credits === 690 && G.isPaused(); G.setPaused(false);
       S0().credits = 60; S0().over = 'lose'; S0().overT = 0; G.dev().update(1 / 60);
-      const c5 = s.credits === 700 && S0().ended; hide(); G.stop();
-      ok('R Seite verlassen im Flug: sofort gesichert, Weiterspielen und Missionsende zählen nichts doppelt', c3 && c4 && c5 && s.credits === 700);
+      const ende = 700 + Math.round(60 * SP.RUN.salvage[0] / SP.COINS.round) * SP.COINS.round, c5 = s.credits === ende && S0().ended;   // dazu die Bergung hide(); G.stop();
+      ok('R Seite verlassen im Flug: sofort gesichert, Weiterspielen und Missionsende zählen nichts doppelt', c3 && c4 && c5 && s.credits === ende);
       G.start('test'); S0().credits = 9; hide(); G.stop();
       SP.saveReadonly = true; G.start(0); S0().credits = 9; hide(); G.stop();
-      ok('R Testgelände und Entwicklerläufe schreiben nichts gut', s.credits === 700);
+      ok('R Testgelände und Entwicklerläufe schreiben nichts gut', s.credits === ende);
     } finally { SP.saveReadonly = keepRo; SP.persist = keepPersist; document.getElementById('overlay').className = ''; document.getElementById('overlay').innerHTML = ''; }
     }
     /* G: Gegner – der Tempofaktor wirkt auf jede Geschossquelle; jeder Abschuss hinterlässt etwas Erreichbares; kleine Upgrades */
@@ -751,10 +760,11 @@
     va.speed = 30; const g2 = SP.attrPoints('vanguard', 'speed') === 30 && act.collectAttr('vanguard', 'speed').why === 'max' && va.speed === 30;
     ok('G Obergrenze gilt für Drops und Käufe; mehr Punkte aus alten Spielständen bleiben und wirken', g1 && g2);
     const small = function (n) { const D = range(1); for (let i = 0; i < n; i++) { D.S.smallT = 0; G.sys.kill(D.spawnEnemy('drone', 200, 200)); } const r = { a: D.S.pickups.filter(function (u) { return SP.PICKUPS[u.type].attr; }), w: D.S.pickups.filter(function (u) { return SP.PICKUPS[u.type].item; }).length, c: D.S.coins.length }; G.stop(); return r; };
-    SP.ATTRS.forEach(function (a) { va[a.id] = cap5; }); va.hull = 0;
+    SP.ATTRS.forEach(function (a) { va[a.id] = Math.max(cap5, SP.attrMax('vanguard', a.id) * SP.ATTR_PTS); }); va.hull = 0;
     const g3 = small(20), g4 = g3.a.length === Math.ceil(cap5 / SP.DROP_PTS) && g3.a.every(function (u) { return u.type === 'hull'; });
     va.hull = cap5; const g5 = small(20);
-    ok('G volle Attribute fallen nicht mehr, was schon im Bild liegt, zählt mit; ist alles voll, fallen Münzen oder Waffen-Upgrades', g4 && g5.a.length === 0 && g5.w + g5.c > 20);
+    va.energy = cap5; const gE1 = small(20), gE2 = gE1.a.length === Math.ceil(SP.ATTR_PTS / SP.DROP_PTS) && gE1.a.every(function (u) { return u.type === 'energy'; });   // Energie fällt noch eine Stufe länger
+    ok('G volle Attribute fallen nicht mehr, was schon im Bild liegt, zählt mit; Energie reicht eine Stufe weiter; ist alles voll, fallen Münzen oder Waffen-Upgrades', g4 && gE2 && g5.a.length === 0 && g5.w + g5.c > 20);
     va.hull = 0; const HD = range(0), h0 = HD.S.p.hull; G.sys.applyPickup('hull');
     ok('G Hüllen-Upgrade wirkt sofort im Flug', HD.S.p.hull > h0 && near(HD.S.p.hull, HD.S.st.hull)); G.stop();
     /* I: Trefferwirkungen (js/game/impact.js) */
@@ -774,7 +784,7 @@
     q = im(); G.sys.hurt(5, { hit: { stun: 0.4 } }, 0, 1); q.go(1); q.p.inv = 0; G.sys.hurt(5, { hit: { stun: 0.4, push: 1.2 } }, 1, 0); const i5 = !(q.p.stunT > 0) && q.p.kvx * q.p.kt <= SP.IMPACT.jolt + 0.01; q.go(SP.IMPACT.immune); q.p.inv = 0; G.sys.hurt(5, { hit: { stun: 9 } }, 1, 0);
     ok('I nach einer Wirkung kurz unempfindlich, keine Ketten; Dauer begrenzt', i5 && q.p.stunT > 0 && q.p.stunT <= SP.IMPACT.stunMax); G.stop();
     ok('I kein Treffer ist aus voller Gesundheit tödlich', SP.IMPACT.cap < 1 && SP.LEVELS.every(function (l, i) { const x = im(i), full = x.p.hull + x.p.shield; G.sys.hurt(1e6, null, 0, 1); const r2 = !x.p.dead && x.p.hull + x.p.shield >= full * 0.5; G.stop(); return r2; }));
-    ok('I leichte Kugeln ohne Wirkung, schwere, Minen und Rammen mit', !SP.ENEMIES.jaeger.fire.hit && SP.ENEMIES.panzer.fire.hit.push > 0 && SP.ENEMIES.mine.blast.hit.stun > 0 && SP.ENEMIES.mine.hit.stun > 0 && SP.IMPACT.ramHit.min > 0 && SP.ENEMIES.panzer.fire.dmg > (SP.ENEMIES.jaeger.fire.dmg || 10));
+    ok('I leichte Kugeln ohne Wirkung, schwere, Minen und Rammen mit', !SP.ENEMIES.jaeger.fire.hit && SP.ENEMIES.panzer.fire.hit.push > 0 && G.sys.wirkArt(SP.ENEMIES.mine.blast.hit) === 'stun' && SP.ENEMIES.mine.hit.stun > 0 && SP.IMPACT.ramHit.min > 0 && SP.ENEMIES.panzer.fire.dmg > (SP.ENEMIES.jaeger.fire.dmg || 10));
     Object.assign(va, keepA); s.credits = 0;
     }
     /* J: Waffen der Gegner, ihre Beute, Gestalt und Angriffe der Bosse */
@@ -815,7 +825,7 @@
       for (let k = 0; k < 1500; k++) {
         S.p.inv = 1; e.hp = e.maxhp * (k < 800 ? 0.95 : 0.1); D.update(1 / 60);
         if (e.y > 100) { rx = Math.max(rx, Math.abs(e.x - W2)); e.hits.forEach(function (h) { ry = Math.max(ry, Math.abs(h[1])); if (!isFinite(h[0] + h[1] + h[2])) bad.push(id + ' Trefferfläche'); }); }
-        S.eb.concat(S.ebeams).forEach(function (b) { if (seen.has(b)) return; seen.add(b); sg[(b.style || '') + (b.arm || b.w ? (b.arm || b.w).id : b.look || '') + (b.style ? '' : b.color)] = 1; if (b.hit && (b.hit.stun > 0.6 || b.hit.root > 0.8 || !(b.hit.push || b.hit.stun || b.hit.root))) bad.push(id + ' Wirkung'); });
+        S.eb.concat(S.ebeams).forEach(function (b) { if (seen.has(b)) return; seen.add(b); sg[(b.style || '') + (b.arm || b.w ? (b.arm || b.w).id : b.look || '') + (b.style ? '' : b.color)] = 1; if (b.hit && (b.hit.stun > 0.6 || b.hit.root > 0.8 || !(b.hit.push || b.hit.stun || b.hit.root || G.sys.wirkArt(b.hit)))) bad.push(id + ' Wirkung'); });
       }
       look[e.hits.length + '|' + Math.round(e.hr)] = 1; sign[Object.keys(sg).sort().join()] = 1; cols[SP.BOSSES[id].color] = 1;
       if (e.phase < 3 || Object.keys(sg).length < 3 || typeof SP.gfx.art.boss[id] !== 'function') bad.push(id + ' ' + e.phase + ' ' + Object.keys(sg).join('+'));
@@ -846,7 +856,7 @@
       [['weapon', { id: 'laser', lvl: 2 }], ['rate'], ['crit'], ['hull'], ['wing']].forEach(function (x) { G.sys.applyPickup(x[0], x[1]); });
       D().credits = 500;
       exit(); SP.load();
-      const a = state(), m = more || 0, sum = SP.START_CREDITS + 500 + (m ? 70 + SP.LEVELS[0].reward + SP.LEVELS[0].first : 0);
+      const a = state(), m = more || 0, sum = SP.START_CREDITS + 500 + (m ? 70 + SP.LEVELS[0].reward + SP.LEVELS[0].first : 0) + (name === 'Niederlage' ? 500 * SP.RUN.salvage[0] : 0);   // Bergung
       if (!(a.w === 1 + m && a.r === 1 + m && a.k === 1 && a.h === SP.DROP_PTS * (1 + m) && a.g === 1 + m && a.c === sum && a.d === !!m)) bad.push(name + ' ' + JSON.stringify(a));
     };
     const left = function () {   // Boss besiegt, vier Fundstücke und eine Münze noch im Bild
@@ -876,8 +886,8 @@
       SP.save = s;
     }
     ok('F Gefundenes bleibt erhalten: ' + bad.join(' / '), !bad.length);
-    ok('F Abrechnung nennt alles Gefundene', [boxWin, boxLose].every(function (t) { return ['Laser 2', 'Feuerrate-Upgrade', 'Krit-Upgrade', 'Hülle +', 'Wingman', 'Bleibt alles erhalten'].every(function (x) { return t.indexOf(x) >= 0; }); }) &&
-      boxWin.indexOf('Wingman ×2') >= 0 && boxWin.indexOf('Hülle +' + 2 * SP.DROP_PTS + ' Punkte') >= 0);
+    ok('F Abrechnung nennt alles Gefundene', [boxWin, boxLose].every(function (t) { return ['Laser 2', 'Fire Rate Upgrade', 'Crit Upgrade', 'Hull +', 'Wingman', 'You keep all of it'].every(function (x) { return t.indexOf(x) >= 0; }); }) &&
+      boxWin.indexOf('Wingman ×2') >= 0 && boxWin.indexOf('Hull +' + 2 * SP.DROP_PTS + ' points') >= 0);
     }
     /* Platzregel: leichte Fassungen (Ausleger der Aegis = Einträge 3 und 4) tragen keine aufladende Waffe */
     if (!s.ships.aegis) SP.newShip('aegis');
@@ -894,20 +904,20 @@
     clear({ 'lader:1': 1, 'blase:1': 1 }, 'aegis'); s.slots[0] = 'blase:1';
     SP.ui.show('werkstatt'); SP.ui.wsDrag('w|lader:1');
     const lu = document.querySelectorAll('.dock-bay .sock.nofit'), lwhy = dq('.dock-bay .dock-why.on');
-    const l11 = lu.length === 2 && [].every.call(lu, function (el) { return el.classList.contains('leicht') && /Leichte Fassung/.test(el.dataset.why); }) && !!lwhy && /keine aufladende Waffe/.test(lwhy.textContent) && document.querySelectorAll('.dock-bay .sock.leicht .tag.l').length === 2;
+    const l11 = lu.length === 2 && [].every.call(lu, function (el) { return el.classList.contains('leicht') && /Light mount/.test(el.dataset.why); }) && !!lwhy && /no charging weapon/.test(lwhy.textContent) && document.querySelectorAll('.dock-bay .sock.leicht .tag.l').length === 2;
     SP.ui.wsDrag('w|blase:1'); const l12 = !dq('.dock-bay .sock.nofit') && !dq('.dock-why.on'); SP.ui.wsDrag('');
     const l13 = tap('.tile[data-act="selW"][data-arg="lader:1"]') && document.querySelectorAll('.dock-bay.arm .sock.nofit').length === 2 && tap('.sock[data-drop="s|4"]') && s.slots[4] === null && tap('.sock[data-drop="s|1"]') && s.slots[1] === 'lader:1';
     ok('M Dock: gesperrte Fassungen beim Ziehen und beim Tipp-Tipp abgedunkelt, mit Grund; Etikett „leicht"', l11 && l12 && l13 && !document.body.classList.contains('dragging'));
     clear({ 'blase:1': 2 }, 'corsair'); s.slots[3] = 'blase:1'; SP.ui.render();
     const lh = dq('.dock-bay .sock.a-heck');
-    ok('M Dock: der Heckstand zeigt „×1,5" und nennt Richtung und Bonus', !!lh && lh.querySelector('.tag.b').textContent === '×1,5' && /feuert nach hinten/.test(lh.getAttribute('aria-label')) && /Schaden ×1,5/.test(lh.getAttribute('aria-label')) &&
+    ok('M Dock: der Heckstand zeigt „×1,5" und nennt Richtung und Bonus', !!lh && lh.querySelector('.tag.b').textContent === '×1.5' && /fires backward/.test(lh.getAttribute('aria-label')) && /damage ×1.5/.test(lh.getAttribute('aria-label')) &&
       lh.textContent.indexOf('DPS ' + Math.round(SP.buildWeapon('blase:1', SP.shipStats('corsair')).dps * 1.5) + ' ') >= 0);
     SP.ui.show('menu');
     /* Alte Spielstände (eine gemeinsame Liste): aufladende Waffe in leichter Fassung zieht um oder bleibt im Lager; jedes andere Schiff bekommt eine Kopie */
     const mi1 = SP.importSave(JSON.stringify({ v: 3, eco: 1, ship: 'aegis', ships: { vanguard: {}, aegis: {} }, inv: { 'pistole:1': 3, 'lader:1': 1, 'laser:1': 1 }, slots: ['pistole:1', null, 'pistole:1', 'lader:1', 'laser:1', null] }));
-    s = SP.save; const mi2 = s.slots.join() === 'blase:1,lader:1,blase:1,,laser:1,' && s.ships.vanguard.slots.join() === 'blase:1,,,,,' && s.ships.aegis.slots === undefined && s.v === 4;
+    s = SP.save; const mi2 = s.slots.join() === 'blase:1,lader:1,blase:1,,laser:1,,,' && s.ships.vanguard.slots.join() === 'blase:1,,,,,,,' && s.ships.aegis.slots === undefined && s.v === 4;
     const mi3 = SP.importSave(JSON.stringify({ v: 3, eco: 1, ship: 'aegis', ships: { vanguard: {}, aegis: {} }, inv: { 'pistole:1': 3, 'lader:1': 1 }, slots: ['pistole:1', 'pistole:1', 'pistole:1', null, 'lader:1', null] }));
-    s = SP.save; const mi4 = s.slots.join() === 'blase:1,blase:1,blase:1,,,' && n('lader:1') === 1;
+    s = SP.save; const mi4 = s.slots.join() === 'blase:1,blase:1,blase:1,,,,,' && n('lader:1') === 1;
     ok('M alter Spielstand: aufladende Waffe aus der leichten Fassung auf einen passenden Platz, sonst ins Lager; nichts geht verloren', mi1 && mi2 && mi3 && mi4);
     const mi5 = SP.importSave('{"v":3,"eco":1,"inv":{"pistole:1":1},"slots":["pistole:1"]}'); s = SP.save;
     const mlo = SP.shipLoadout(SP.shipStats('vanguard'));
@@ -974,7 +984,7 @@
         a2ok = SP.brokenSave() === '{nix' && localStorage.getItem(LSB) === '{nix' && SP.save.credits === SP.START_CREDITS && SP.save.inv['blase:1'] === 1;
         localStorage.setItem(LS, '42'); SP.load();
         a2num = SP.brokenSave() === '42' && SP.save.credits === SP.START_CREDITS;
-        SP.dropBrokenSave(); a2num = a2num && SP.brokenSave() === null;
+        SP.dropBrokenSave(); a2num = a2num && SP.brokenSave() === '{nix'; SP.dropBrokenSave(); a2num = a2num && SP.brokenSave() === null;
         localStorage.setItem(LS, '{"v":3,"eco":1,"credits":77}'); SP.load();
         a2num = a2num && SP.brokenSave() === null && SP.save.credits === 77;
         /* E: Spielstand aus der Zeit vor der Umstellung (ohne eco): Credits × 25, genau einmal – auch über Speichern und erneutes Laden */
@@ -1005,7 +1015,7 @@
       clean.credits = 500; v.attrs.hull = 6; v.eq = { boost: 1 }; v.eqLvl = {}; v.wcool = [1];
       try {
         g.neu = put(null, null) === SP.START_CREDITS && !SP.refunded && SP.refundText() === '' && again() === SP.START_CREDITS;
-        g.alt = put(gOld, null) === 100 + gSum + gCool && SP.refunded.items.length === 4 && SP.refundText().indexOf('Erstattet: ') === 0 && SP.save.ships.vanguard.fit.boost[0] === 'schub:1' &&
+        g.alt = put(gOld, null) === 100 + gSum + gCool && SP.refunded.items.length === 4 && SP.refundText().indexOf('Refunded: ') === 0 && SP.save.ships.vanguard.fit.boost[0] === 'schub:1' &&
           SP.save.ships.vanguard.fit.wcool[0] === 'wkuehler:1' && again() === 100 + gSum + gCool && !SP.refunded;
         g.alterSchluessel = put(null, gOld) === 100 + gSum + gCool && again() === 100 + gSum + gCool && !SP.refunded;
         g.beide = put(gOld, gOld) === 100 + gSum + gCool && again() === 100 + gSum + gCool;
@@ -1028,10 +1038,10 @@
       W_c5 = SP.combine('strahl:10', 'strahl:10'), W_c6 = SP.combine('eis:1', 'flamme:1'), W_c7 = SP.combine('strahl:1', 'strahl:2');
     ok('W Ergebnisabfrage: Stufe, unbekannte Fusion', W_c1.ok && W_c1.kind === 'level' && W_c1.key === 'strahl:2' && W_c1.known && W_c2.ok && W_c2.kind === 'fusion' && W_c2.id === 'zielstrahl' && W_c2.key === 'zielstrahl:1' && !W_c2.known);
     ok('W Ergebnisabfrage: ungültig – der Grund bleibt intern, gemeldet wird nur „Kombination nicht möglich"', W_c3.ok && W_c3.uneven && W_c3.key === 'zielstrahl:2' && W_c4.why === 'nofusion' && W_c5.why === 'max' && W_c6.why === 'nofusion' && W_c7.uneven && W_c7.key === 'strahl:3' &&
-      [W_c4, W_c5, W_c6, SP.combine('strahl:2', 'impuls:1')].every(function (c) { return !c.ok && c.text === 'Kombination nicht möglich'; }));
+      [W_c4, W_c5, W_c6, SP.combine('strahl:2', 'impuls:1')].every(function (c) { return !c.ok && c.text === 'Combination not possible'; }));
     bench.set('strahl:1', 'impuls:1'); SP.ui.show('werkstatt'); SP.ui.wsTab('werkbank'); SP.ui.actions.benchTry(); const W_mBank = (document.querySelector('.b-msg') || {}).textContent;
     bench.set(null, null); SP.ui.wsTab('lager'); bench.quick('strahl:1', 'impuls:1'); SP.ui.show('menu'); const W_mLager = document.getElementById('toast').textContent;
-    ok('W Werkbank und Ziehen im Lager melden bei Ungültigem nur diesen Satz', W_mBank === 'Kombination nicht möglich' && W_mLager === W_mBank);
+    ok('W Werkbank und Ziehen im Lager melden bei Ungültigem nur diesen Satz', W_mBank === 'Combination not possible' && W_mLager === W_mBank);
     s.credits = 0; was = snap(); r = act.craft('strahl:1', 'impuls:1');
     ok('W ungültige Kombination verbraucht nichts', !r.ok && r.why === 'nofusion' && !!r.text && snap() === was && act.craft('kanone:1', 'strahl:1').why === 'none' && snap() === was);
     r = act.craft('strahl:1', 'gewehr:1');
@@ -1166,7 +1176,7 @@ s.recipes = {}; s.offer = []; SP.recipeList().filter(function (id) { return !SP.
     SP.ui.halle.stop(); const W_u3 = tap('.b-act [data-act="benchGo"]'); SP.ui.halle.stop();
     ok('W Werkbank: Tipp-Tipp probiert, Antippen legt zurück, Ungültiges ist begründet, dann bauen', W_u0 && W_u1 && W_u1b && W_u2 && W_u3 && n('zielstrahl:1') === 1 && all$('.fit.gross') === 1);
     s.completed = { 0: 1 }; SP.ui.wsTab('meine');
-    const W_k0 = tap('.recs.built [data-act="pickRecipe"][data-arg="zielstrahl"]') && bench.state().shop === 'meine' && all$('.recs.built .tile') === 1 && all$('[data-act="devRecipe"]') === 0 && document.querySelector('.b-count').textContent.indexOf('1 von ' + SP.recipeList().length) === 0;
+    const W_k0 = tap('.recs.built [data-act="pickRecipe"][data-arg="zielstrahl"]') && bench.state().shop === 'meine' && all$('.recs.built .tile') === 1 && all$('[data-act="devRecipe"]') === 0 && document.querySelector('.b-count').textContent.indexOf('1 of ' + SP.recipeList().length) === 0;
     s.credits = 9000; s.completed = { 0: 1 }; SP.ui.render();
     const W_k1 = all$('.b-pick') === 1 && document.querySelector('.recs.built .t-price').textContent.indexOf(String(MD.strahl.price + MD.gewehr.price).slice(0, 1)) >= 0 && tap('[data-act="pickLvl"][data-arg="1"]') && bench.state().pick.lvl === 2 && tap('[data-act="pickLvl"][data-arg="-1"]');
     const W_k2 = tap('[data-act="pickBuild"]') && n('zielstrahl:1') === 2 && s.credits === 9000 - MD.strahl.price - MD.gewehr.price;
@@ -1186,8 +1196,9 @@ s.recipes = {}; s.offer = []; SP.recipeList().filter(function (id) { return !SP.
     bench.shop('waffen'); SP.ui.wsTab('lager'); SP.ui.show('menu');
 
     SP.resetSave();
-    ok('E neuer Spielstand: Startkapital 3 000, ohne Umrechnung', SP.save.credits === 3000 && SP.START_CREDITS === 3000 && SP.save.eco === SP.ECO.v && (SP.resetSave(), SP.save.credits === 3000));
+    ok('E neuer Spielstand: ohne Geld, ohne Umrechnung', SP.save.credits === 0 && SP.START_CREDITS === 0 && SP.save.eco === SP.ECO.v && (SP.resetSave(), SP.save.credits === 0));
     s = SP.save;
+    if (fassung !== 1) { SP.kampagneAufstellen(fassung); SP.resetSave(); }
     bloecke();   // Prüfungen aus js/tests/*
 
     SP.fx.deaths.check(ok);

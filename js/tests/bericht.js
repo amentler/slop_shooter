@@ -25,10 +25,10 @@
     SP.saveReadonly = false; B.loeschen();
     let S = flug(0), p = S.p; const g0 = SP.save.credits, strom = SP.energieBilanz(S.st, S.weapons);
     S.queue.length = 0; S.qi = 0; S.bossSpawned = true; S.t = 61; p.shield = 5; p.inv = 0; G.sys.hurt(8, { def: { name: 'Jäger' } }, 0, 1); p.inv = 0; G.sys.hurt(2, { wer: 'Glut' }, 0, 1);
-    p.overheat = true; p.heat = 100; p.energy = 0; G.sys.berichtSchritt(0.5); G.sys.berichtSchritt(0.5); p.overheat = false; G.sys.berichtSchritt(0.5);
+    p.overheat = true; p.heat = 100; p.energy = 0; p.aus = 1; G.sys.berichtSchritt(0.5); G.sys.berichtSchritt(0.5); p.overheat = false; G.sys.berichtSchritt(0.5);
     S.credits = 40; G.stop(); let v = letzter();
     ok('R Abbruch: Mission, Schaden nach Hülle und Schild, Verursacher, Hitze, Energie und Geld stimmen', v && v.aus === 'abbruch' && v.m === 1 && v.e === 1 && v.von === 1 && v.t === 61 && v.treffer === 2 && v.schild === 5 && v.huelle === 5 &&
-      v.wer.join('|') === 'Jäger,1,8|Glut,1,2' && v.minuten.join() === '0,10' && v.heiss.join() === '1,1' && v.energie.join() === '1.5,1.5,0' && v.max.join() === '70,50' && v.strom.length === SP.STROM.length + 1 && Math.abs(v.strom.slice(1).reduce(function (a, x) { return a + x; }, 0) - strom.hoechst) < 0.5 && Math.abs(v.strom[0] - strom.ertrag) < 0.06 && v.tun.join() === '0,33' && v.skill === 0 && !v.wdh && !v.kauf && v.geld.join() === g0 + ',' + (g0 + 40) && !v.durch && v.schiff === 'vanguard' && v.waffen[0] === SP.save.slots[0]);
+      v.wer.join('|') === 'Jäger,1,8|Glut,1,2' && v.minuten.join() === '0,10' && v.heiss.join() === '1,1' && v.energie.join() === '1.5,1.5,0' && v.max.join() === '70,50' && v.strom.length === SP.STROM.length + 1 && Math.abs(v.strom.slice(1).reduce(function (a, x) { return a + x; }, 0) - strom.hoechst) < 0.5 && Math.abs(v.strom[0] - strom.ertrag) < 0.06 && v.tun.join() === '0,0' && v.skill === 0 && !v.wdh && !v.kauf && v.geld.join() === g0 + ',' + (g0 + 40) && !v.durch && v.schiff === 'vanguard' && v.waffen[0] === SP.save.slots[0]);
     flug(0); G.stop();
     ok('R Abbruch in den ersten Sekunden zählt nicht', B.alle().length === 1);
 
@@ -38,11 +38,11 @@
 
     S = flug(1, 0); S.over = 'win'; S.overT = 0.1; laufe(1); G.stop(); const w1 = letzter().aus;
     S = flug(0); const e = G.dev().spawnEnemy('jaeger', 100, 100); S.boss = e; e.maxhp = 100; e.hp = 100; G.sys.berichtSchritt(2); S.boss = null; S.over = 'win'; S.overT = 9; G.stop(); v = letzter();
-    ok('R Etappe und Sieg, auch wenn nach dem Boss sofort verlassen wird', w1 === 'etappe' && v.aus === 'sieg' && v.boss.join() === 'Jäger,2,0' && B.alle().length === 4);
+    ok('R Etappe und Sieg, auch wenn nach dem Boss sofort verlassen wird', w1 === 'etappe' && v.aus === 'sieg' && v.boss.join() === 'Fighter,2,0' && B.alle().length === 4);
 
     SP.resetSave(); SP.save.credits = 1e6; const k1 = SP.act.buyWeapon('streu'), k2 = SP.act.buyAttr('hull'); SP.act.buyAttr('nix'); SP.save.completed[SP.LEVELS[0].id] = true;
     G.start(0); G.S.ber.treffer = 1; G.stop(); v = B.alle().pop(); G.start(0); G.S.ber.treffer = 1; G.stop();
-    ok('R Einkäufe seit dem letzten Flug stehen genau einmal im Bericht, Wiederholungen sind vermerkt', k1.ok && k2.ok && v.kauf[0] === k1.cost + k2.cost && v.kauf[1] === SP.MODULES.streu.name + ', Hülle' && v.wdh === 1 && !B.alle().pop().kauf);
+    ok('R Einkäufe seit dem letzten Flug stehen genau einmal im Bericht, Wiederholungen sind vermerkt', k1.ok && k2.ok && v.kauf[0] === k1.cost + k2.cost && v.kauf[1] === SP.MODULES.streu.name + ', Hull' && v.wdh === 1 && !B.alle().pop().kauf);
     B.loeschen(); for (let i = 0; i < 4; i++) B.neu({ t: i });
 
     /* Exporttext, Import, Deckel, Unlesbares */
