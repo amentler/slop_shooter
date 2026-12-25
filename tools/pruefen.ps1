@@ -42,7 +42,7 @@ $spielname = [regex]::Match([IO.File]::ReadAllText((Join-Path $root "js\data\met
 
 # Prüfungen: Name, Adresse hinter der Basis, Fenster, Erwartung (selftest | echt | win | laeuft | audio | ansicht), Basis (leer = Vorgabe)
 $aegis = "ship=aegis&mods=supernova,photonenfaecher,napalm,kugelhagel,breit"
-$strom = "eq=cooler:2,gen:2,shield:1,armor:1&eqlvl=2&wcool=1"   # ab Mission 5: ohne Generatoren liefe die Aegis dauernd leer
+$strom = "eq=cooler:2,gen:2,shield:1,armor:1&eqlvl=2&wcool=1"   # ab Stufe 5: ohne Generatoren liefe die Aegis dauernd leer
 $liste = @(
   @("selbsttest",         "?selftest=ohne:ansage,welten,blatt", "900,900", "selftest", ""),   # die drei langsamen Blöcke einzeln, damit kein Teil lange rechnet; zusammen dieselben Prüfungen wie ?selftest=1
   @("selbsttest-ansage",  "?selftest=nur:ansage", "900,900", "selftest", ""),
@@ -50,21 +50,25 @@ $liste = @(
   @("selbsttest-blatt",   "?selftest=nur:blatt", "900,900", "selftest", ""),
   @("sim-truemmer",         "?test=truemmer&sim=300&pilot=2&seed=2", "520,900", "win", ""),   # ohne god: Dieser Pilot gewinnt 10 von 14 Reihen; seed=1 kippte am 25.12.2026 zufällig (BALANCE.md 27)
   @("sim-nebel",            "?test=nebel&ship=corsair&mods=welle_drohne,gewehr_laser_drohne,kanone_welle,streu_lader&co=rail&eq=boost:2,gen:2,cooler:1&wcool=2&sim=400&god=1&seed=1", "520,900", "win", ""),
+  @("sim-schleich",         "?test=schleich&ship=falke&mods=licht&sim=300&god=1&seed=1", "520,900", "win", ""),   # still: Der Pilot feuert nie, das Licht macht den Riesen Platz
   @("sim-zitadelle",        "?test=zitadelle&$aegis&sim=400&god=1&seed=1", "520,900", "win", ""),
+  @("sim-ez-morgenstern",   "?test=ez-morgenstern&sim=400&god=1&seed=1", "520,900", "win", ""),   # fliegt die Leihmaschine
   @("sim-guertel",          "?test=guertel&$aegis&sim=700&god=1&seed=1", "520,900", "win", ""),
-  @("sim-traeger",          "?test=traeger&$aegis&$strom&sim=600&god=1&seed=1", "520,900", "win", ""),
+  @("sim-kernschmelze",     "?test=kernschmelze&ship=aegis&mods=supernova:4,photonenfaecher:4,napalm:4,kugelhagel:4,breit:4&eq=cooler:2,gen:2,shield:1,armor:1&eqlvl=3&wcool=3&sim=500&god=1&seed=1", "520,900", "win", ""),
   @("sim-schlund",          "?test=schlund&ship=aegis&mods=supernova:3,photonenfaecher:3,napalm:3,kugelhagel:3,breit:3&eq=cooler:2,gen:2,shield:1,armor:1&eqlvl=3&wcool=3&sim=700&god=1&seed=1", "520,900", "win", ""),
+  @("sim-spiegelbild",      "?test=spiegelbild&ship=aegis&mods=supernova:6,photonenfaecher:6,gauss:6,plasmasturm:6&eq=cooler:2,gen:2,shield:1,armor:1&eqlvl=3&wcool=3&sim=600&god=1&seed=1", "520,900", "win", ""),
+  @("sim-echo",             "?test=echo&ship=aegis&mods=supernova:7,photonenfaecher:7,gauss:7,plasmasturm:7&eq=cooler:2,gen:2,shield:1,armor:1&eqlvl=3&wcool=3&sim=900&god=1&seed=1", "520,900", "win", ""),
+  @("sim-herzwerk",         "?test=herzwerk&ship=aegis&mods=supernova:8,photonenfaecher:8,gauss:8,plasmasturm:8&eq=cooler:2,gen:2,shield:1,armor:1&eqlvl=3&wcool=3&sim=800&god=1&seed=1", "520,900", "win", ""),
+  @("sim-traeger",          "?test=traeger&$aegis&$strom&sim=600&god=1&seed=1", "520,900", "win", ""),
   @("sim-spiegelmeer",      "?test=spiegelmeer&ship=aegis&mods=supernova:5,photonenfaecher:5,gauss:5&$strom&sim=700&god=1&seed=1", "520,900", "win", ""),
   @("sim-zwielicht",        "?test=zwielicht&ship=aegis&mods=supernova:5,photonenfaecher:5,gauss:5&$strom&sim=900&god=1&seed=1", "520,900", "win", ""),
   @("sim-treibjagd",        "?test=treibjagd&ship=aegis&mods=supernova:7,photonenfaecher:7,gauss:7,plasmasturm:7&eq=cooler:2,gen:2,shield:1,armor:1&eqlvl=3&wcool=3&sim=700&god=1&seed=1", "520,900", "win", ""),
-  @("sim-herzwerk",         "?test=herzwerk&ship=aegis&mods=supernova:8,photonenfaecher:8,gauss:8,plasmasturm:8&eq=cooler:2,gen:2,shield:1,armor:1&eqlvl=3&wcool=3&sim=800&god=1&seed=1", "520,900", "win", ""),
   @("sim-testgelaende", "?test=test&mods=prisma,flamme,blase_drohne&sim=20&seed=1", "900,900", "laeuft", ""),
   @("echtstart",        "", "390,844", "echt", ""),
   @("audiotest",        "?audiotest=1", "900,900", "audio", ""),
   @("hangar",           "?view=hangar&credits=9999", "900,1400", "ansicht", ""),
   @("werkstatt",        "?view=werkstatt&mods=laser,streu:2,welle_drohne&ups=3&credits=5000&sel=w%7Claser:1", "900,1400", "ansicht", ""),
-  @("kampagne",         "?view=kampagne", "520,900", "ansicht", ""),
-  @("kampagne-2",       "?kampagne=2&view=kampagne&done=11", "520,900", "ansicht", ""),
+  @("kampagne",         "?view=kampagne&done=11", "520,900", "ansicht", ""),
   @("spielstand",       "?view=spielstand", "520,900", "ansicht", ""),
   @("startseite",       "", "520,900", "ansicht", "")
 )
