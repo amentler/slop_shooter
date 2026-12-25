@@ -6,6 +6,7 @@
                     szenarien-pilot.json, der Vergleich für tools\bericht.ps1: szenarien.ps1 -query "?m=szpilot" -ziel tools\balance\szenarien-pilot.json
                     (&text=1: statt der Mittel jeden Durchgang als kopierbaren Bericht)
      ?m=sztempo     Tempo, Wendigkeit und Flugzeit je Schiff
+     ?m=wendig      Nutzen gekaufter Wendigkeit bei verschiedenen Grenzen SP.ZIEHEN (&grenzen=2.5,2,1.8)
      ?m=zug         Wischer eines Daumens (ruckfrei beschleunigt) bei verschiedenen Grenzen: Spitze des Schiffs, größter Rückstand auf den Finger, Nachlauf; &grenzen=2.5,2,1.8 (SP.ZIEHEN) &finger=1.25,1 (SP.FINGER)
      ?m=spiegel     Einsatz „Spiegelbild“ mit eigener Ausrüstung: Schiff aus &von=m9-passend (mehrere möglich), davon die ersten 1, 2, 3 … Waffen (&waffen=0,1,3,9; 0 = Startwaffe); mit dem Bericht des Auftraggebers vergleichbar: &von=m10-stark&waffen=9&pilot=6
      ?m=szwerte     nur rechnen: Schaden, Hitze, Leben und Neupreis jeder Ausrüstung
@@ -68,6 +69,26 @@
     return 'sztempo';
   };
 
+  /* ?m=wendig: Was bringt gekaufte Wendigkeit bei welcher Grenze? Sprung über 120 Einheiten, Zeit bis 90 % in ms (zwischen den Bildern gemittelt), ohne und mit voller Wendigkeit;
+     dazu der Weg eines Sprungs über 50 Einheiten nach 6 Bildern gegen den ohne Grenze. &grenzen=… */
+  M.wendig = function (T) {
+    const SP = T.SP, P = SP.pruefstand, z = [['Schiff', 'Tempo', 'Grenze ×', 'Höchsttempo', 'ohne ms', 'voll ms', 'spart ms', 'spart %', 'Sprung 50 % vom freien']], alt = SP.ZIEHEN;
+    oeffnen(SP);
+    ['vanguard', 'aegis', 'phantom'].forEach(function (id) {
+      P.setze(P.schnell(P.norm({ schiff: id }), 'leer'), true); const at = SP.save.ships[id].attrs;
+      const flug = function (pts, g, weg, n) {
+        SP.ZIEHEN = g; at.agile = pts; SP.game.start('test'); const D = SP.game.dev(), p = D.S.p; p.x = 50; p.keyMode = false; let t = 0;
+        for (let i = 0; i < n; i++) { p.inv = 9; D.S.enemies.length = 0; const x = p.x; p.tx = 50 + weg; p.ty = p.y; D.update(1 / 60); if (!t && p.x >= 50 + weg * 0.9) t = (i + (50 + weg * 0.9 - x) / (p.x - x)) / 60 * 1000; }
+        const r = { t: t, x: p.x - 50, v: D.S.st.speed }; SP.game.stop(); return r;
+      };
+      T.list('grenzen', '2.5,2.3,2.2,2.1,2,1.8').map(Number).forEach(function (g) {
+        const a = flug(0, g, 120, 90), b = flug(SP.ATTR_MAX * SP.ATTR_PTS, g, 120, 90), k = flug(0, g, 50, 6).x / flug(0, 99, 50, 6).x;
+        z.push([SP.SHIPS[id].name, f0(a.v), String(g).replace('.', ','), f0(a.v * g), f0(a.t), f0(b.t), f0(a.t - b.t), f0((1 - b.t / a.t) * 100), f0(k * 100)]);
+      });
+      at.agile = 0;
+    });
+    SP.ZIEHEN = alt; tabelle(T, z); return 'wendig';
+  };
   /* ?m=zug: Der Daumen legt weg CSS-Einheiten in sek Sekunden zurück (Weg u³(10 − 15u + 6u²)); das Schiffsziel wandert SP.FINGER-mal so weit. */
   M.zug = function (T) {
     const SP = T.SP, P = SP.pruefstand, z = [['Schiff', 'Tempo', 'Finger ×', 'Grenze ×', 'Wischer', 'Spitze /s', '× Tempo', 'Rückstand', 'Nachlauf s']], alt = [SP.FINGER, SP.ZIEHEN], f2 = function (x) { return x.toFixed(2).replace('.', ','); };

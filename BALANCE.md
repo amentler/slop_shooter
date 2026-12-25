@@ -1282,8 +1282,16 @@ Der alte Schildtreffer lag zu 98 % zwischen 1 und 3 kHz, der neue zu 55 bis 69 %
 
 Der Fingerweg allein senkt die Spitze nicht. Ein Wischer über 40 Einheiten in 0,16 s bleibt mit und ohne Grenze gleich.
 
-Preis: Plötzliche Sprünge spüren die Grenze früher (Vanguard ab etwa 40 statt 56 Einheiten). Volle Wendigkeit spart auf 120 Einheiten weiter rund 3 Bilder, im Verhältnis aber weniger, weil der Weg insgesamt länger
-dauert. Zwei Grenzen im Selbsttest sind deshalb gelockert: kleine Wege 50 → 35 Einheiten, Zeitgewinn durch Wendigkeit 25 → 15 %.
+Preis: Plötzliche Sprünge spüren die Grenze früher. Ein Sprung über 50 Einheiten kommt in 6 Bildern noch 94 % (Vanguard), 91 % (Aegis) und 100 % (Phantom) so weit wie ohne Grenze. Weite Sprünge dauern länger; gekaufte Wendigkeit
+behält ihren Nutzen fast ganz (`?m=wendig`, Sprung über 120 Einheiten, Zeit bis 90 % ohne → mit voller Wendigkeit):
+
+| Schiff ohne Ausbau | ZIEHEN 2,5 | ZIEHEN 1,8 |
+|---|---|---|
+| Vanguard | 224 → 171 ms (spart 53) | 270 → 223 ms (spart 47) |
+| Aegis | 291 → 227 ms (spart 64) | 350 → 293 ms (spart 57) |
+| Phantom | 221 → 158 ms (spart 62) | 255 → 197 ms (spart 58) |
+
+Zwei Prüfungen im Selbsttest waren auf 2,5 zugeschnitten und sind geändert: kleine Wege ohne Grenze 50 → 35 Einheiten; Wendigkeit mindestens 25 % weniger Bilder → mindestens 40 ms früher am Ziel (ganze Bilder waren zu grob).
 
 ### 23.3 Messung
 

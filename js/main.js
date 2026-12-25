@@ -463,7 +463,7 @@
       const D = SP.game.dev(), p = D.S.p, x0 = p.x, goal = x0 + 120;
       let t90 = 0, bad = false;
       p.keyMode = false; p.tx = goal; p.ty = p.y;
-      for (let i = 0; i < 90; i++) { D.update(1 / 60); if (p.x > goal + 0.01 || p.vx < -0.01) bad = true; if (!t90 && p.x >= x0 + 108) t90 = i + 1; }
+      for (let i = 0; i < 90; i++) { const x = p.x; D.update(1 / 60); if (p.x > goal + 0.01 || p.vx < -0.01) bad = true; if (!t90 && p.x >= x0 + 108) t90 = (i + (x0 + 108 - x) / (p.x - x)) / 60 * 1000; }   // ms, zwischen den Bildern gemittelt
       SP.game.stop();
       return { t: t90, bad: bad, a: D.S.st.agility };
     };
@@ -479,7 +479,7 @@
       ok('W Schaden an normalen Gegnern: Faktor der Mission, nicht für Bosse und Wächter', vor && near(n0, 100) && near(n1, 150) && near(b1, 100) && near(w1, 100)); }
     const f0 = flight(0), f30 = flight(SP.ATTR_MAX * SP.ATTR_PTS);
     V.attrs.agile = 0;
-    ok('W Flug: wendiger heißt deutlich früher am Ziel, ohne Überschießen (' + f0.t + ' → ' + f30.t + ' Bilder)', f0.t > 0 && f30.t > 0 && f30.t <= f0.t * 0.85 && !f0.bad && !f30.bad && near(f30.a, flach(1.3, 1.5)));
+    ok('W Flug: wendiger heißt deutlich früher am Ziel, ohne Überschießen (' + Math.round(f0.t) + ' → ' + Math.round(f30.t) + ' ms)', f0.t > 0 && f30.t > 0 && f0.t - f30.t >= 40 && !f0.bad && !f30.bad && near(f30.a, flach(1.3, 1.5)));
     const oldSave = JSON.parse(SP.exportSave()); delete oldSave.ships.vanguard.attrs.agile; oldSave.ships.vanguard.attrs.hull = 6;
     ok('W alter Spielstand ohne Wendigkeit lädt mit 0 Punkten', SP.importSave(JSON.stringify(oldSave)) && SP.save.ships.vanguard.attrs.agile === 0 && SP.save.ships.vanguard.attrs.hull === 6);
     s = SP.save;
