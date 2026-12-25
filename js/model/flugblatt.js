@@ -39,7 +39,7 @@
     s.slots.forEach(function (k, i) {
       if (!k || !(i < d.slots || (i === SP.CO_SLOT && SP.hasCopilot()))) return;
       const p = SP.parseKey(k), n = rest.findIndex(function (w) { return w.key === k; }), w = n >= 0 ? rest.splice(n, 1)[0] : { dps: 0, heat: 0 }, preis = F.preisWaffe(k); P.waffen += preis;
-      waffen.push([k, glatt(SP.MODULES[p.id].name), i === SP.CO_SLOT ? 'Kanzel' : i + 1, p.lvl, p.soll, p.rate, p.crit, wc[i] || 0, Math.round(w.dps), r1(w.heat), preis]);
+      waffen.push([k, glatt(SP.MODULES[p.id].name), i === SP.CO_SLOT ? 'Kanzel' : i + 1, p.lvl, p.soll, p.rate, p.crit, wc[i] || 0, Math.round(w.dps), r1(w.heat), preis, p.stell]);
       if (wc[i]) P.geraete += F.preisGeraet(SP.gearKey('wkuehler', wc[i]));
     });
     SP.EQ_KINDS.forEach(function (a) { if (a !== 'wcool') L(s.ships[id].fit[a]).forEach(function (k) { const p = k && SP.parseGear(k); if (!p) return; const preis = F.preisGeraet(k); P.geraete += preis; geraete.push([k, SP.ITEMS[p.id].name + ' ' + p.lvl, preis]); }); });
@@ -115,7 +115,7 @@
   F.URTEILE = { gegner: { leicht: 'too easy', richtig: 'just right', schwer: 'too hard' }, boss: { leicht: 'too easy', richtig: 'just right', schwer: 'too hard' }, geld: { wenig: 'too few', richtig: 'just right', viel: 'too many' } };
   F.FRAGEN = { gegner: 'Enemies en route', boss: 'Boss' };
   F.EINZEL = Object.assign({}, F.FRAGEN, { geld: 'Credits' });   // auch die frühere Frage nach dem Geld: wird nicht mehr gestellt, alte Berichte zeigen sie weiter
-  F.waffe = function (k) { const p = k.indexOf(':') > 0 && SP.parseKey(k); return p ? glatt(SP.MODULES[p.id].name) + ' ' + p.lvl : k; };
+  F.waffe = function (k) { const p = k.indexOf(':') > 0 && SP.parseKey(k); return p ? glatt(SP.MODULES[p.id].name) + SP.stufenName({ lvl: p.lvl, stell: p.stell }, true) : k; };
   const sorte = function (o, i) { return Object.keys(o).sort(function (a, b) { return o[b][i] - o[a][i]; }); };
   const ORT = ['top left', 'top center', 'top right', 'middle left', 'center', 'middle right', 'bottom left', 'bottom center', 'bottom right'];
   F.ort = function (X) { let m = 0; X.ort.forEach(function (n, i) { if (n > X.ort[m]) m = i; }); const s = X.ort.reduce(function (a, b) { return a + b; }, 0); return ORT[m] + ' (' + Math.round(100 * X.ort[m] / (s || 1)) + '%)'; };
@@ -145,7 +145,7 @@
     if (B) {
       const n = B.werte, P = B.preis;
       plus('Ship', B.name + ': hull ' + n.huelle + ', shield ' + n.schild + ' (+' + komma(n.aufladung) + '/s), speed ' + n.tempo + ', damage/s ' + zahl(n.dps) + ', heat ' + komma(n.hitze) + ' against cooling ' + komma(n.kuehlung) + ' · attributes ' + (B.attr.filter(function (a) { return a[1]; }).map(function (a) { return a[0] + ' ' + a[1]; }).join(', ') || 'none'));
-      plus('Weapons', B.waffen.map(function (a) { return a[1] + ' ' + a[3] + (a[5] ? ' F' + a[5] + (a[4] < a[5] ? ' (set to ' + a[4] + ')' : '') : '') + (a[6] ? ' C' + a[6] : '') + (a[7] ? ' cooler ' + a[7] : '') + (a[2] === 'Kanzel' ? ' (cockpit)' : '') + ' ' + zahl(a[10]); }).join(', ') || 'none');
+      plus('Weapons', B.waffen.map(function (a) { return a[1] + ' ' + a[3] + (a[11] < a[3] ? ' (set to level ' + a[11] + ')' : '') + (a[5] ? ' F' + a[5] + (a[4] < a[5] ? ' (set to ' + a[4] + ')' : '') : '') + (a[6] ? ' C' + a[6] : '') + (a[7] ? ' cooler ' + a[7] : '') + (a[2] === 'Kanzel' ? ' (cockpit)' : '') + ' ' + zahl(a[10]); }).join(', ') || 'none');
       plus('Gear', (B.geraete.map(function (a) { return a[1] + ' ' + zahl(a[2]); }).join(', ') || 'none') + (B.wing ? ', wingmen ' + B.wing : ''));
       plus('Price new', zahl(P.summe) + ' (ship ' + zahl(P.schiff) + ', weapons ' + zahl(P.waffen) + ', gear ' + zahl(P.geraete) + ', attributes ' + zahl(P.attr) + ')');
     }

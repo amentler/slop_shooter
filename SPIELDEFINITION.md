@@ -372,7 +372,7 @@ Gebaut sind zwölf Schiffe. [V] Alle Werte sind Vorschläge. „Frei nach“ nen
 | Stilett | Scharfschütze | 12 000 | – | 1 | 65 | 50 | 340 | ×1,25 | 12 | ×2,0 | ×1,1 | 10 % | Zielerfassung (16 s) |
 | Elster | Sammler | 20 000 | – | 2 | 80 | 60 | 315 | ×1,25 | 15 | ×1,2 | ×1,05 | 5 % | Magnetpuls (20 s) |
 | Igel | kleiner Panzer | 24 000 | – | 2 | 105 | 40 | 245 | ×1,0 | 16 | ×1,1 | ×1,0 | 5 % | Schutzimpuls (18 s) |
-| Phantom | schneller Abfangjäger | 25 000 | – | 3 (1 hinten) | 100 | 75 | 360 | ×1,15 | 17 | ×1,35 | ×1,25 | 12 % | Phasenmodus (12 s) |
+| Phantom | schneller Abfangjäger | 25 000 | – | 3 (1 hinten) | 100 | 75 | 360 | ×1,15 | 20 | ×1,35 | ×1,25 | 12 % | Phasenmodus (12 s) |
 | Falke | Krit-Jäger | 56 000 | 3 | 3 | 105 | 65 | 335 | ×1,2 | 14 | ×1,35 | ×1,1 | 25 % | Zielerfassung (16 s) |
 | Tandem | Zweisitzer | 66 000 | 3 | 2 | 105 | 65 | 300 | ×1,2 | 17 | ×1,3 | ×1,05 | 6 % | Doppelschlag (14 s) |
 | Salamander | Hitzespezialist | 74 000 | 3 | 3 | 115 | 60 | 280 | ×1,15 | 26 | ×1,2 | ×1,25 | 5 % | Überladung (16 s) |
@@ -715,8 +715,8 @@ Gebaut ist eine erste Fassung mit Rohstoffen, Trägern und Formgebern (oben). Mi
 - [A] Auch für die Kühlung gibt es Upgrades.
 - [V] Hitze je Geschoss: Geschoss 2,1, Energieblase 3,5, Flamme 0,75, Strahl 3,75, jeweils mal dem Hitzefaktor der Waffe.
 - [A] Die eingebaute Feuerrate lässt sich je Waffe in der Werkstatt drosseln, auch an der Zwischenstation. [V] Kostenlos und jederzeit, von 0 bis zur eingebauten Stufe und zurück. Schaden, Hitze und Schussfolge folgen der gestellten Stufe; eingebaut, Besitz und Verkaufswert bleiben. [A] Der Knopf Feuerrate ist geteilt: oben Plus, unten Minus, einen eigenen Regler gibt es nicht. [V] Dazwischen zehn Felder: genutzte Stufen gefüllt, gedrosselte umrandet. Plus nimmt zuerst die Drosselung zurück („auf 5“, kostenlos) und kauft erst danach; ein Preis steht nur da, wenn der Tipp Geld kostet. Nach einem kostenlosen Tipp ruht das Kaufen 0,7 s, damit ein Doppeltipp nichts kauft.
-- [A] Auch die Waffenstufe lässt sich sehr einfach senken und wieder anheben, genau wie die Feuerrate (25.12.2026, noch nicht gebaut). Grund: Auf kleinen Schiffen begrenzt oft die Energiezufuhr, nicht der Preis. Das ist gewollt und soll so bleiben. [V] Kostenlos und jederzeit, auch an der Zwischenstation; Besitz und Verkaufswert bleiben.
-- [A] Die Phantom (25.000) soll ihre Hitze etwas besser abführen, sodass man mit drei Waffen einigermaßen klarkommt (25.12.2026, noch nicht gebaut).
+- [A] Auch die Waffenstufe lässt sich sehr einfach senken und wieder anheben, genau wie die Feuerrate (25.12.2026, gebaut). Grund: Auf kleinen Schiffen begrenzt oft die Energiezufuhr, nicht der Preis. Das ist gewollt und soll so bleiben. [V] Kostenlos und jederzeit, auch an der Zwischenstation; Besitz und Verkaufswert bleiben.
+- [A] Die Phantom (25.000) soll ihre Hitze etwas besser abführen, sodass man mit drei Waffen einigermaßen klarkommt (25.12.2026, gebaut: Kühlung 17 → 20, `BALANCE.md` 24).
 - [A] Die Werkstatt warnt, wenn die Bewaffnung kein Dauerfeuer erlaubt, und rot, wenn sie zu schnell überhitzt. [V] Kein Hinweis bei Dauerfeuer, gelb mit einem Ausrufezeichen über 20 s, rot mit zwei bis 20 s, immer mit Sekunden und ohne Aufklappen. Der Knopf Feuerrate zeigt die Marke schon vor dem Kauf, wenn der Ausbau die Stufe verschlechtert. Ein Tipp auf die Marke erklärt sie und bietet „Passend drosseln“: Alle Waffen werden kostenlos so gestellt, dass Dauerfeuer durchhält, danach geht „Rückgängig“. Reicht das nicht, heißt der Knopf „So weit wie möglich drosseln“ und nennt Kühler als Ausweg. Spielstände von vor der stärkeren Hitze bekommen in Werkstatt oder Zwischenstation einmal einen Hinweis mit demselben Knopf, wenn das Schiff rot warnt.
 - [V] Bei 100 ist die gesamte Bewaffnung gesperrt, bis die Hitze auf 70 gefallen ist. Superwaffen heizen erst beim Auslösen.
 
@@ -771,7 +771,7 @@ Aufteilung für Handy, Tablet und PC sowie die weitere Bedienung: `WERKSTATT.md`
 
 ### Hangar
 
-- [A] Schiffe kauft man in der Phase zwischen den Runden, direkt aus der Werkstatt heraus, ohne Umweg über das Hauptmenü. Der Schiffskauf ist ein fester Bestandteil des Spiels und muss von Anfang an sichtbar sein, nicht erst mit dem zweiten Schiff (25.12.2026, noch nicht gebaut). [V] Beim Händler gibt es dafür eine Abteilung „Schiffe“, die Schiffsleiste der Werkstatt ist immer da; nach Kauf oder Zurück landet man wieder in der Werkstatt.
+- [A] Schiffe kauft man in der Phase zwischen den Runden, direkt aus der Werkstatt heraus, ohne Umweg über das Hauptmenü. Der Schiffskauf ist ein fester Bestandteil des Spiels und muss von Anfang an sichtbar sein, nicht erst mit dem zweiten Schiff (25.12.2026, gebaut). [V] Beim Händler gibt es dafür eine Abteilung „Schiffe“, die Schiffsleiste der Werkstatt ist immer da; nach Kauf oder Zurück landet man wieder in der Werkstatt.
 
 - [V] Entworfen: Der Hangar dient nur noch dem Vergleichen, Kaufen und Wählen von Schiffen. Gebaut: Reiter „Schiffe“ mit Klassen, Vergleich zum aktiven Schiff, Kauf (mit Rückfrage bei mehr als der Hälfte der Credits) und Wechsel; Reiter „Ausbau“ mit den Attributen. Gesperrte Schiffe nennen die Mission, ab der es sie gibt. Die Ausrüstung liegt in der Werkstatt.
 
