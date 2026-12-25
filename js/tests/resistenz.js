@@ -66,7 +66,7 @@
 
     /* Missionsvorschau */
     G.stop(); SP.resetSave(); SP.save.unlocked = SP.LEVELS.length;
-    const v0 = X.vorschau(0), v9 = X.vorschau(9), root = document.createElement('div'); root.innerHTML = SP.ui.views.kampagne(); SP.ui.views.kampagne.after(root); const hin = root.querySelector('.ka-daten .ka-res');
+    const v0 = X.vorschau(0), v9 = X.vorschau(9), root = document.createElement('div'); root.innerHTML = SP.ui.views.kampagne(); SP.ui.views.kampagne.after(root); const hin = root.querySelector('.ka-b > .ka-res');
     ok('RS Missionsvorschau: Hinweis ab Stufe ' + R.abStufe + ' mit dem Stoff des eingebauten Waffensatzes [' + (hin ? hin.textContent : '') + ']', v0 === null && X.vorschau(1) === null && v9 && v9.stoff === 'energie' && hin && hin.textContent === 'BOSS RESISTS ENERGY −40 %');
     SP.resetSave();
   });
