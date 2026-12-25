@@ -2,6 +2,32 @@
 
 Für alle, die gleichzeitig an diesem Repo arbeiten. Wer etwas beginnt oder abschließt, passt die Liste an.
 
+## Übergabe Laptop B an Laptop A, 25.12.2026, 01:35 Uhr
+
+Laptop B ist über Nacht aus, Laptop A läuft weiter und **darf alles hier übernehmen**, auch die Missionen 7 bis 11. Das geht den Zuständigkeiten weiter unten vor. Bitte hier eintragen, was ihr angefangen oder fertig habt; Laptop B holt
+morgen zuerst `main` und liest diesen Abschnitt.
+
+`main` (d1af56a) ist voll geprüft. Die folgenden Zweige sind **unfertig**, nicht ungeprüft auf `main` nehmen. Reihenfolge:
+
+1. **`laptop-b-einbau`** (2a6ce80): `main` plus Fehlerpaket 2 und Zusammenstoß mit Abprall bis 2a44b48. Konflikte gelöst, erst 3 von 23 Prüfungen gelaufen (OK).
+   Dann **`laptop-b-zusammenstoss`** (5b84933) aufnehmen: Vorwarnung 0,8 s für Gegner von der Seite, Rammen von oben erst nach 0,6 s, kein Feststecken zwischen Riesen. Konflikt in `js/gfx/einfluege.js`: zwei Arbeiten an den
+   Einflug-Pfeilen (Lesbarkeit über dem eigenen Feuer, neue Vorwarnung), beides behalten. Volle Prüfung, `tools/soll.txt` neu messen (Abweichungen sind gewollt), dann `main`.
+2. **`laptop-b-energie`** (9a34ad3, enthält 2a44b48): Überhitzung sperrt bis 50, Energie 0 legt das Schiff 2 s lahm (`js/game/strom.js`, `SP.AUSFALL`, `BALANCE.md` 22). Nur Selbsttest gelaufen (1173 OK). Konflikt in `js/gfx/shapes.js`:
+   Lackierungen und durchscheinende Schiffe behalten. Fehlt: volle Prüfung, `soll.txt`, Bilder vom Ausfall bei 390×844, Leihflugzeug und Echo.
+   Offen: Im normalen Flug fällt die Energie nie aus, bei Dauerfeuer nur in Mission 10 (passende Ausrüstung) oder in Mission 7 bis 10 (starke Ausrüstung). Der Auftraggeber will, dass man auf die Energie achten muss.
+   Vorschlag `SP.ENERGY.gen` 10 → 8, nur gerechnet; bitte messen.
+3. **`laptop-b-kampagne`** (93044f9): Kampagne mit elf Missionen, noch nicht eingeschaltet. Gebaut: Umbau der Missionen 1, 2, 4, 6 und 8, Belohnungen, Zusatzeinsätze, Spiegelbild mit schwererem Weg und Auftritt gegenüber dem eigenen
+   Schiff. Konflikt in `index.html` (Skriptliste). Volle Prüfung abgebrochen; Selbsttest in Fassung 2: 1 Fehler von 1098, vermutlich behoben, nicht nachgeprüft.
+   Fehlt: volle Prüfung; Selbsttest-Blöcke `ansage`, `welten`, `blatt` in Fassung 2; Test für Auftritt und Waffenreihe; Werte (Leihflug, Echo und Kernschmelze zu leicht, Schlund und Spiegelbild für den Messpiloten zu schwer, Boss der
+   Zitadelle mit 30 s zu kurz) erst nach Punkt 1, 2 und der neuen Aegis messen. Dann einschalten, vom Auftraggeber freigegeben. Vorher muss die Umrechnung der Spielstände überall laufen, sonst kann eine ältere Fassung im
+   Zwischenspeicher Fortschritt verwerfen.
+4. **Achievements, nicht begonnen:** Der Auftraggeber hat zum Geld für Achievements nichts gesagt. Die kleinen Beträge aus ad6b5dd (zusammen 205 901) wieder einsetzen (`js/data/achievements.js`, `js/ui/achievements.js`, Tests), die Titel behalten,
+   nichts nachzahlen. In `SPIELDEFINITION.md` „Kein Geld als Belohnung“ als seine Vorgabe streichen, ebenso `ARCHITEKTUR.md`.
+5. **Zu melden an euch:** Das Szenario „Auf Armlänge“ ist mit dem neuen Zusammenstoß vermutlich zu hart (4 von 4 Testreihen nicht geschafft), „Der Schwarm“ etwas schwerer. Im Spiegelmeer kann eine schräge Platte das Schiff am unteren
+   Rand etwa 0,3 s überdecken (schon vorher so).
+
+Der alte Zweig `laptop-b` ist überholt, sein Inhalt steckt in `main`.
+
 ## Gerade in Arbeit
 
 | Thema | Betroffene Dateien |
@@ -35,11 +61,13 @@ Direkt an Laptop B gesagt, hier vollständig hinterlegt, damit beide Rechner sie
     11 Herzwerk (`KAMPAGNE.md`). Spiegelmeer, Zwielicht und Treibjagd werden Zusatzeinsätze, ihre Feinabstimmung lohnt nicht mehr. Messungen erst nach den Punkten 1 bis 4. Gibt es bei Laptop A noch nicht hochgeladene Werte für
     Mission 7 bis 10, bitte hochladen oder hier nennen, wir übernehmen sie.
 
-Die genannten Zweige liegen nur auf Laptop B, bis sie geprüft sind.
+Die Zweige liegen inzwischen auf GitHub, siehe Übergabe oben.
 
 ## Zuletzt dazugekommen
 
 - Achievements, Medaillen und Lackierungen: `js/data/achievements.js` (Katalog, Grenzen, Farben) und die gleichnamigen Dateien in `js/model`, `js/game`, `js/ui`. **Für Laptop A:** Das Ergebnisfenster ist unberührt; `SP.erfolge.letzterFlug()` liefert, was der Flug brachte (`ARCHITEKTUR.md`). Die Texte sind schon englisch
+- Lesbarkeit, zweiter Teil: Warnungen pulsen zwischen Rot und Hell, Raketen und Einflug-Pfeile liegen über dem eigenen Feuer; bei Phasenwechsel und Tod eines Bosses zerspringen die Gegnergeschosse an einem Ring, beim Tod dazu kurze Zeitlupe (`js/gfx/bosswelle.js`, nach `deaths.js` laden)
+- Fehlersuche, Paket 1 (Beweise in `js/tests/fehler.js`): zwei Tabs überschreiben sich nicht mehr still, voller oder gesperrter Speicher wird gemeldet, unlesbare Stände bleiben aufgehoben (`js/model/save.js`, `js/ui/speicher.js`). Wer in den Spielstand schreibt, nimmt `SP.persist` und prüft bei Bedarf `SP.gespeichert`; bei Platznot weichen erst die Flugberichte, dann die Sicherungen. Schalter für reduzierte Blitze (`FX.blitzK()` für alles nehmen, was das ganze Bild aufhellt), gemerkte Qualitätsstufe, Ton der Münzen, Prämie bei „Etappe neu starten“ nur einmal
 - Kampagne nach Listen: `js/data/kampagne.js` (Reihenfolge, Zusatzeinsätze, Vorrat des Endlosmodus) und `js/model/kampagne.js` (Umrechnung der Spielstände in jede Richtung). Aktiv ist weiter Fassung 1, für den Spieler ändert sich nichts. **Fassung 2 darf erst aktiv werden (`SP.KAMPAGNE.aktiv`), wenn dieser Stand überall läuft: auf beiden Rechnern, auf der privaten Seite und auf der Seite bei GitHub.** Ein älteres Spiel wirft beim Laden den Fortschritt in den Konzeptmissionen weg. Vorher noch zu lösen: Ist der Browserspeicher bis auf wenige Kilobyte voll, belegt die Sicherung den Rest, und danach lässt sich nichts mehr speichern
 - Echo als Probe: `js/data/echo.js`, `js/game/echo.js`. Kleine Berührungspunkte: `sys.strahl` (Strahl für fremde Schützen, `combat.js`), `w.traeger` (`fronts.js`), `S.weltTempo` (`welt.js`), `L.probe` (`flugblatt.js`)
 - Schleichflug umgebaut (`SONDEREINSAETZE.md` 1): Finsternis mit Lichtausschnitt (`gfx.dunkelheit` in `js/gfx/koloss.js`), rund 1 Minute, Hast und Rempler stören, Friede bringt mehr als Schießen (`friede` in `SP.SCHLEICH`)

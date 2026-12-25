@@ -46,8 +46,8 @@
     if (b.hitze > K.mitte) for (let i = von; i <= bis; i += 4) { const s = i * 46 + 20, q = sys.kernAn(b, s), k = (t * 0.8 + i * 0.37) % 1, l = i % 8 === 0, x = l ? q[0] + 26 * k : q[1] - 26 * k; c.globalAlpha = (1 - k) * 0.45 * (b.hitze - K.mitte) / (1 - K.mitte); c.fillStyle = art.mix('#ffd9b8', col, 0.4); c.beginPath(); c.arc(x, Y(b, s) - 14 * k, 4 + 11 * k, 0, TAU); c.fill(); }
     if (b.flucht >= 0 && S.over !== 'win') { c.globalCompositeOperation = 'lighter'; for (let i = 0; i < 5; i++) glow(c, 40 + 80 * i, V.H + 10 + 14 * Math.sin(t * 6 + i * 2), 110, i % 2 ? '#ff8a3d' : '#ff4d2e', 0.55); c.globalCompositeOperation = 'source-over'; }   // die Glut steigt nach
     for (const q of b.truemmer) if (q.t >= 0) { c.save(); c.translate(q.x, q.y); c.rotate(q.w + t * 4); const p = []; for (let i = 0; i < 6; i++) { const r = q.r * (i % 2 ? 0.8 : 1.15); p.push(Math.cos(i / 6 * TAU) * r, Math.sin(i / 6 * TAU) * r); } art.path(c, p); c.globalAlpha = 1; c.fillStyle = '#1a1210'; c.fill(); c.strokeStyle = '#ffb03d'; c.lineWidth = 2; c.stroke(); c.restore(); }
-    if (b.blitz > 0) { c.globalAlpha = 0.4 * b.blitz; c.fillStyle = '#ff9a4d'; c.fillRect(0, 0, W, V.H); }
-    else if (b.alarm > 0) { c.globalAlpha = 0.1 + 0.1 * Math.sin(t * 20); c.fillStyle = '#ff3b3b'; c.fillRect(0, 0, W, V.H); }
+    if (b.blitz > 0) { c.globalAlpha = 0.4 * b.blitz * SP.fx.blitzK(); c.fillStyle = '#ff9a4d'; c.fillRect(0, 0, W, V.H); }
+    else if (b.alarm > 0) { c.globalAlpha = 0.1 + 0.1 * SP.fx.blitzK() * Math.sin(t * 20); c.fillStyle = '#ff3b3b'; c.fillRect(0, 0, W, V.H); }
     c.globalAlpha = 1;
   };
   /* Rohre am Rand der Gänge: heiß = gezackt, rot, mit eilenden Marken · kühl = gerade Doppellinie, blau, mit ruhigen Marken */

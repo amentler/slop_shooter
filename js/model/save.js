@@ -58,6 +58,7 @@
       dev: false,                // Entwicklermodus (SP.dev): zeigt alle Rezepte und das Testgelände
       hilfe: true,               // Verstärkung nach mehreren Niederlagen (js/model/run.js)
       shake: true, vibe: true,   // Bildwackeln, Vibration am Handy (js/game/impact.js)
+      blitze: true,              // false = Blitze über das ganze Bild stark gedämpft (fx.blitzK, js/gfx/fx.js)
       bloom: true, grafik: 'auto',   // Grafik: auto | hoch | spar (js/gfx/quality.js)
       hand: 'rechts',            // mit welcher Hand man steuert; die Knöpfe im Flug liegen zusammen auf der anderen Seite. Das frühere wbSide wird nicht übernommen
       heiz: 1,                   // Merker: Hinweis auf die stärkere Hitze der Feuerrate ist erledigt (fehlt in älteren Ständen: dann erscheint er einmal, js/ui/hitze.js)
@@ -168,7 +169,7 @@
       s.ups[u] = Math.min(9999, Math.max(0, n));
     });
     s.wing = Math.min(SP.WING_MAX, Math.max(0, Math.floor(+o.wing || 0)));
-    s.hilfe = o.hilfe !== false; s.shake = o.shake !== false; s.vibe = o.vibe !== false; s.balken = o.balken ? 1 : 0; s.heiz = o.heiz ? 1 : 0; s.bloom = o.bloom !== false; s.hand = o.hand === 'links' ? 'links' : 'rechts';
+    s.hilfe = o.hilfe !== false; s.shake = o.shake !== false; s.vibe = o.vibe !== false; s.blitze = o.blitze !== false; s.balken = o.balken ? 1 : 0; s.heiz = o.heiz ? 1 : 0; s.bloom = o.bloom !== false; s.hand = o.hand === 'links' ? 'links' : 'rechts';
     s.grafik = o.grafik === 'hoch' || o.grafik === 'spar' ? o.grafik : 'auto';
     ['volFx', 'volMu'].forEach(function (k) { const v = Math.floor(+o[k]); s[k] = o[k] != null && v >= 0 && v <= 3 ? v : 2; });   // fehlt in alten Spielständen: mittel
     SP.refundLost(s, o, old);
@@ -214,10 +215,26 @@
     return null;
   }
 
+  /* Was dieser Tab zuletzt unter KEY gelesen oder geschrieben hat (undefined = noch nichts). Steht dort etwas anderes, hat ein zweiter Tab
+     gespeichert: Dann wird nichts überschrieben, sondern das Ereignis speicher ('fremd') gemeldet (js/ui/speicher.js). */
+  let zuletzt;
+  function nehmen() { try { zuletzt = localStorage.getItem(KEY); } catch (e) { /* gesperrt */ } }
+
   /* Ist der Speicherinhalt unlesbar, wird sein Rohtext unter einem zweiten Schlüssel aufgehoben, bevor ein neuer
-     Spielstand entsteht; das Menü „Spielstand" weist darauf hin. */
+     Spielstand entsteht; das Menü „Spielstand" weist darauf hin. Frühere Funde rücken nach hinten (KEY_ALT). Gelingt das Aufheben
+     nicht, steht der Text in roh und wird unter KEY nicht überschrieben, bis es gelingt oder der Spieler ihn verwirft. */
+  const KEY_ALT = [KEY_BROKEN, KEY_BROKEN + '-2', KEY_BROKEN + '-3'];
+  let roh = null;
+  function aufheben(text) {
+    try {
+      const a = KEY_ALT.map(function (k) { return localStorage.getItem(k); }), setze = SP.kampagneSpeichern;
+      if (a[0] === text) return true;
+      if (a[0] !== null && a[2] === null) { if (a[1] !== null && !setze(KEY_ALT[2], a[1])) return false; if (!setze(KEY_ALT[1], a[0])) return false; }
+      return setze(KEY_BROKEN, text);
+    } catch (e) { return false; }
+  }
   SP.load = function () {
-    let text = null, raw = null, old = null;
+    let text = null, raw = null, old = null; roh = null; nehmen();
     try {   // frühere Schlüssel werden nur gelesen, solange unter dem aktuellen nichts liegt
       text = localStorage.getItem(KEY);
       if (text !== null) old = oldSave();
@@ -227,21 +244,34 @@
       try { raw = JSON.parse(text); } catch (e) { raw = null; }
       if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
         raw = null;
-        try { localStorage.setItem(KEY_BROKEN, text); } catch (e) { /* Speicher voll oder gesperrt */ }
+        if (!aufheben(text) && zuletzt === text) roh = text;
       }
     }
     if (raw) SP.kampagneSichern(text, raw);
     normalize(raw, raw && old);
   };
   /* Rohtext eines aufgehobenen, unlesbaren Spielstands (null = keiner). */
-  SP.brokenSave = function () { try { return localStorage.getItem(KEY_BROKEN); } catch (e) { return null; } };
-  SP.dropBrokenSave = function () { try { localStorage.removeItem(KEY_BROKEN); } catch (e) { /* nichts zu tun */ } };
+  SP.brokenSave = function () { if (roh !== null) return roh; try { return localStorage.getItem(KEY_BROKEN); } catch (e) { return null; } };
+  SP.dropBrokenSave = function () {   // verwirft den jüngsten; der davor rückt nach
+    if (roh !== null) { roh = null; return; }
+    try { KEY_ALT.forEach(function (k, i) { const n = i < 2 ? localStorage.getItem(KEY_ALT[i + 1]) : null; if (n === null) localStorage.removeItem(k); else localStorage.setItem(k, n); }); } catch (e) { /* nichts zu tun */ }
+  };
   /* Schreibt den Kampagnenstand (SP.root, samt ruhender Läufe) in den Speicher. Mit SP.saveReadonly (Entwicklerparameter) wird nichts geschrieben. */
   SP.persist = function () {
-    abgleich();
+    abgleich(); SP.gespeichert = true;
     if (SP.saveReadonly) return true;
-    return SP.kampagneSpeichern(KEY, JSON.stringify(SP.root));   // braucht er Platz, weichen die Sicherungen (js/model/kampagne.js)
+    let da; try { da = localStorage.getItem(KEY); } catch (e) { /* gesperrt: das Schreiben scheitert dann auch */ }
+    if (roh !== null) { if (da === roh && !aufheben(roh)) return melden('voll'); roh = null; }
+    else if (da && zuletzt !== undefined && da !== zuletzt) return melden('fremd');
+    const text = JSON.stringify(SP.root);
+    if (!SP.kampagneSpeichern(KEY, text)) return melden('voll');   // braucht er Platz, weichen Flugberichte und Sicherungen (js/model/kampagne.js)
+    zuletzt = text; return true;
   };
+  /* Nichts gespeichert: SP.gespeichert bleibt false, bis es wieder gelingt */
+  function melden(art) { SP.gespeichert = false; SP.emit('speicher', art); return false; }
+  SP.fremderStand = function (text) { return !SP.saveReadonly && zuletzt !== undefined && !!text && text !== zuletzt; };
+  /* Der Spieler will den Stand dieses Tabs behalten: den fremden überschreiben */
+  SP.eigenerStand = function () { nehmen(); return SP.persist(); };
   SP.exportSave = function () { abgleich(); return JSON.stringify(SP.root, null, 1); };
   /* Bringt fremde Daten in die Form eines Spielstands und gibt ihn zurück, ohne SP.save zu setzen (null = neuer Stand). */
   SP.normSave = function (o) { return normalize(o, null, true); };
@@ -251,10 +281,10 @@
     if (!o || typeof o !== 'object' || [1, 2, 3, 4].indexOf(o.v) < 0) return false;
     SP.kampagneSichern(text, o);
     normalize(o);
-    SP.persist();
+    SP.eigenerStand();   // ob es im Speicher steht, sagt SP.gespeichert
     return true;
   };
-  SP.resetSave = function () { normalize(null); SP.persist(); };
+  SP.resetSave = function () { normalize(null); SP.eigenerStand(); };
   /* Abgeschlossene Missionen; im Lauf von null zählen stattdessen seine geschafften Etappen (SP.endlosMissionen, js/model/endlos.js). */
   SP.completedCount = function () { const n = SP.endlosMissionen ? SP.endlosMissionen() : null; return n === null ? Object.keys(SP.save.completed).length : n; };
 

@@ -68,9 +68,9 @@
     { id: 'end_ship_1', g: 'endless', n: 'Just One More', d: 'Clear a stage of an endless run with your own ship.', z: 'unendlich', stand: 'endlosSchiff', ziel: 1 },
     { id: 'end_ship_5', g: 'endless', n: 'Okay, One More', d: 'Clear 5 stages of an endless run with your own ship.', z: 'unendlich', stand: 'endlosSchiff', ziel: 5 },
     { id: 'end_ship_15', g: 'endless', n: 'What Day Is It?', d: 'Clear 15 stages of an endless run with your own ship.', z: 'unendlich', stand: 'endlosSchiff', ziel: 15 },
-    { id: 'end_zero_5', g: 'endless', n: 'Rags', d: 'Clear 5 stages of a run from zero.', z: 'null', stand: 'endlosNeu', ziel: 5 },
-    { id: 'end_zero_10', g: 'endless', n: 'Rags to Rockets', d: 'Clear 10 stages of a run from zero.', z: 'null', stand: 'endlosNeu', ziel: 10 },
-    { id: 'end_zero_20', g: 'endless', n: 'Self-Made', d: 'Clear 20 stages of a run from zero.', z: 'null', stand: 'endlosNeu', ziel: 20 },
+    { id: 'end_zero_5', g: 'endless', n: 'Rags', d: 'Clear 5 stages of a run from scratch.', z: 'null', stand: 'endlosNeu', ziel: 5 },
+    { id: 'end_zero_10', g: 'endless', n: 'Rags to Rockets', d: 'Clear 10 stages of a run from scratch.', z: 'null', stand: 'endlosNeu', ziel: 10 },
+    { id: 'end_zero_20', g: 'endless', n: 'Self-Made', d: 'Clear 20 stages of a run from scratch.', z: 'null', stand: 'endlosNeu', ziel: 20 },
     /* Verrücktes */
     { id: 'hot_win', g: 'crazy', n: 'Too Hot to Handle', d: 'Win a mission while your weapons are overheated.', z: 'flamme', flug: 'mission', wo: [['endeHeiss', '>=', 1]] },
     { id: 'thread', g: 'crazy', n: 'Hanging by a Thread', d: 'Win a boss fight after dropping below 5% health in it.', z: 'herz', flug: 'mission', wo: [['bossTief', '<', 5]] },
@@ -81,7 +81,7 @@
     { id: 'comeback', g: 'crazy', n: 'Stubborn', d: 'Win a mission after losing it at least 3 times.', z: 'faust', flug: 'mission', wo: [['niederlagen', '>=', 3]], titel: 'stubborn' },
     /* Konzepte: vorbereitet, gibt es erst mit ihrer Mission in der Kampagne */
     { id: 'c_sleep', g: 'concepts', n: 'Shhh', d: 'Pass the giants without waking a single one.', z: 'mond', m: 'schleich', flug: 'mission', wo: [['m', '=', 'schleich'], ['geweckt', '<=', 0]] },
-    { id: 'c_loan', g: 'concepts', n: 'Borrowed Wings', d: 'Defeat {boss} in a plane that is not yours. Try to bring it back.', z: 'schiff', m: 'ez-morgenstern', stand: 'mission', ziel: 1 },
+    { id: 'c_loan', g: 'concepts', n: 'Borrowed Wings', d: 'Defeat {boss} in a ship that is not yours. Try to bring it back.', z: 'schiff', m: 'ez-morgenstern', stand: 'mission', ziel: 1 },
     { id: 'c_core', g: 'concepts', n: 'Room Temperature', d: 'Win Meltdown without a single heat wave.', z: 'eis', m: 'kernschmelze', flug: 'mission', wo: [['m', '=', 'kernschmelze'], ['hitzewellen', '<=', 0]] },
     { id: 'c_mirror', g: 'concepts', n: 'Self-Care', d: 'Beat your mirror image with only one weapon on board.', z: 'spiegel', m: 'spiegelbild', flug: 'mission', wo: [['m', '=', 'spiegelbild'], ['eine', '>=', 1]] },
     { id: 'c_echo', g: 'concepts', n: 'I Heard You the First Time', d: 'Win Echo without repeating a loop.', z: 'echo', m: 'echo', flug: 'mission', wo: [['m', '=', 'echo'], ['wiederholt', '<=', 0]] },
@@ -89,7 +89,7 @@
     { id: 's_peace', g: 'secret', n: 'Peace Talks', d: 'Hold your fire for 15 seconds in front of the enemy and stay unhurt.', z: 'taube', live: 'friede', ziel: 15 },
     { id: 's_statue', g: 'secret', n: 'Lawn Ornament', d: 'Do not move for 12 seconds under attack and stay unhurt.', z: 'uhr', live: 'starr', ziel: 12 },
     { id: 's_oops', g: 'secret', n: 'Speedrun, Wrong Way', d: 'Get destroyed within 30 seconds of takeoff.', z: 'knall', flug: 'verloren', wo: [['t', '<=', 30]] },
-    { id: 's_naked', g: 'secret', n: 'Forgot Something?', d: 'Clear a stage with every weapon mount empty.', z: 'leer', flug: 'etappe', wo: [['ohneWaffen', '>=', 1]] },
+    { id: 's_naked', g: 'secret', n: 'Forgot Something?', d: 'Clear a stage with every weapon slot empty.', z: 'leer', flug: 'etappe', wo: [['ohneWaffen', '>=', 1]] },
     { id: 's_hoard', g: 'secret', n: 'Dragon\u2019s Hoard', d: 'Sit on 1,000,000 credits at once.', z: 'muenze', stand: 'credits', ziel: 1000000, cr: 1 }
   ];
 

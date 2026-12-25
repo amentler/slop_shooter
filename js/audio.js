@@ -150,6 +150,7 @@
     energyEmpty:[2, 600, function (t) { tone(t, 'triangle', 340, 80, 0.42, 0.2, 0.01); tone(t + 0.05, 'square', 170, 40, 0.38, 0.05, 0.01); }],
     /* Einsammeln */
     pickUp:     [2, 120, function (t) { notes(t, 'triangle', [76, 83], 0.07, 0.2, 0.16); }],
+    muenze:     [1, 120, function (t, o) { const k = o.k || 1; tone(t, 'triangle', hz(76) * k, 0, 0.2, 0.16, 0.006); tone(t + 0.07, 'triangle', hz(83) * k, 0, 0.2, 0.16, 0.006); }],   // eigene Sperre: verschluckt kein Upgrade
     pickWeapon: [2, 120, function (t) { notes(t, 'square', [69, 76, 81], 0.065, 0.16, 0.06); notes(t, 'triangle', [69, 76, 81], 0.065, 0.24, 0.12); }],
     pickWing:   [2, 120, function (t) { notes(t, 'triangle', [72, 76, 79, 84], 0.075, 0.3, 0.14); notes(t + 0.02, 'sine', [84, 88, 91, 96], 0.075, 0.3, 0.05); }],
     /* Skill, Boss, Missionsende */
@@ -163,6 +164,7 @@
     unruhe:     [1, 250, function (t, o) { const k = o.k || 1; tone(t, 'sine', 62 * k, 96 * k, 0.7, 0.3, 0.12); tone(t + 0.05, 'triangle', 124 * k, 186 * k, 0.6, 0.08, 0.15); noise(t, 'lowpass', 180, 420 * k, 0.7, 0.1, 0.2); }],   // Schleichflug: ein Riese regt sich
     seufzer:    [1, 600, function (t) { tone(t, 'sine', 92, 54, 1.1, 0.2, 0.2); noise(t, 'lowpass', 420, 140, 1.1, 0.09, 0.25); }],   // und schläft weiter
     bossWarn:   [2, 1500, function (t) { for (let i = 0; i < 3; i++) { tone(t + i * 0.5, 'sawtooth', 233, 196, 0.42, 0.11, 0.04); tone(t + i * 0.5, 'square', 116.5, 98, 0.42, 0.06, 0.04); } }],
+    vorwarnung: [1, 1500, function (t) { SND.bossWarn[2](t); }],   // leiser Hinweis auf Randgeschütze und Verfolger: senkt die Musik nicht und sperrt keine echte Warnung
     win:        [2, 2000, function (t) {
       notes(t, 'triangle', [74, 78, 81, 83], 0.14, 0.3, 0.16);
       [74, 78, 81, 86].forEach(function (m) { pad(t + 0.6, 'triangle', hz(m), 1.2, 0.09, 0.02, 0.9); });
@@ -401,6 +403,15 @@
   A.renderFx = function (ctx, names, rate, secs, vol) {
     const X = build(ctx); X.fx.gain.value = FX_VOL[vol];
     for (let i = 0; i < secs * rate; i++) emit(X, names[i % names.length], 0.05 + i / rate, NO);
+  };
+  /* Für die Selbsttests: führt fn mit einer stillen, frischen Klangkette aus und liefert, welche Klänge durch alle Begrenzungen kamen
+     und ob dabei die Musik abgesenkt wurde; null ohne Web Audio. */
+  A.probe = function (fn) {
+    const OC = window.OfflineAudioContext || window.webkitOfflineAudioContext, alt = [E, muted, forceReady, duckT, duckTo], r = { klaenge: [], leiser: false };
+    if (!OC || dead) return null;
+    try { E = build(new OC(1, 22050, 22050)); E.vf = E.vm = 2; muted = false; forceReady = true; duckT = -1; fn(); r.klaenge = Object.keys(E.last); r.leiser = duckT >= 0; }
+    finally { E = alt[0]; muted = alt[1]; forceReady = alt[2]; duckT = alt[3]; duckTo = alt[4]; }
+    return r;
   };
   A.selftest = function (done) {
     const liveE = E;

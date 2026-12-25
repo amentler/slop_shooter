@@ -7,7 +7,7 @@
 (function () {
   'use strict';
   const SP = window.SP, has = SP.has, CO = SP.CO_SLOT, ALT = 8, lager = SP.ablage('-pruefstand');
-  const EINSTELLUNGEN = ['shake', 'vibe', 'bloom', 'grafik', 'hand', 'balken', 'volFx', 'volMu'];
+  const EINSTELLUNGEN = ['shake', 'vibe', 'blitze', 'bloom', 'grafik', 'hand', 'balken', 'volFx', 'volMu'];
   const FUELL = ['kanone', 'laser', 'streu', 'blase', 'gewehr', 'rail'];   // für leere Plätze bei „Mittel" und „Voll"
   const P = SP.pruefstand = { ALT: ALT };
   let echt = null, ro = false, jetzt = null, texte = null;

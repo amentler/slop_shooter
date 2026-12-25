@@ -37,20 +37,24 @@
   /* Kopie neben dem Spielstand */
   const kopie = SP.ablage('-erfolge'), persist = SP.persist, load = SP.load; let zuletzt = '';
   SP.persist = function () {
-    const ok = persist();
-    if (!SP.saveReadonly) try { const t = JSON.stringify({ n: SP.root.bilanz.fluege, e: stand() }); if (t !== zuletzt) { kopie.schreiben(t); zuletzt = t; } } catch (e) { /* Speicher voll oder gesperrt: Der Spielstand selbst hat alles */ }
+    const ok = persist();   // nicht gespeichert: auch keine Kopie, sonst weiß sie mehr als der Stand
+    if (ok && !SP.saveReadonly) try { const t = JSON.stringify({ n: SP.root.bilanz.fluege, e: stand() }); if (t !== zuletzt) { kopie.schreiben(t); zuletzt = t; } } catch (e) { /* Speicher voll oder gesperrt: Der Spielstand selbst hat alles */ }
     return ok;
   };
   SP.load = function () {
     load(); zuletzt = '';
     try {
-      const o = objekt(JSON.parse(kopie.lesen())), k = lesen(o.e), s = stand(); if (!(+o.n <= SP.root.bilanz.fluege)) return;
-      ['da', 'flotte', 'fremd'].forEach(function (f) { Object.assign(s[f], k[f]); });
-      ['lack', 'lauf'].forEach(function (f) { s[f] = Object.assign({}, k[f], s[f]); });
-      s.titel = s.titel || k.titel;
-      Object.keys(k.med).forEach(function (m) { s.med[m] = Math.max(s.med[m] || 0, k.med[m]); });
-      Object.keys(k.rate).forEach(function (m) { s.rate[m] = has(s.rate, m) ? Math.min(s.rate[m], k.rate[m]) : k.rate[m]; });
+      const o = objekt(JSON.parse(kopie.lesen())); if (+o.n <= SP.root.bilanz.fluege) E.dazu(o.e);
     } catch (e) { /* keine oder unlesbare Kopie */ }
+  };
+  /* Ergänzt den Stand um das Errungene aus o, ohne etwas auszuzahlen; das Bessere gilt. Auch beim Zurückholen einer Sicherung (js/model/kampagne.js). */
+  E.dazu = function (o) {
+    const k = lesen(o), s = stand();
+    ['da', 'flotte', 'fremd'].forEach(function (f) { Object.assign(s[f], k[f]); });
+    ['lack', 'lauf'].forEach(function (f) { s[f] = Object.assign({}, k[f], s[f]); });
+    s.titel = s.titel || k.titel;
+    Object.keys(k.med).forEach(function (m) { s.med[m] = Math.max(s.med[m] || 0, k.med[m]); });
+    Object.keys(k.rate).forEach(function (m) { s.rate[m] = has(s.rate, m) ? Math.min(s.rate[m], k.rate[m]) : k.rate[m]; });
   };
   E.kopie = kopie;   // für den Selbsttest
 

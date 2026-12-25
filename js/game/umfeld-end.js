@@ -14,7 +14,7 @@
   /* o: { halten: Sekunden vor dem Schiff nach dem Wenden (js/game/einfluege.js), ruhig: der übrige Druck wartet, zahm(e): stellt den Gegner ein } */
   sys.spur = function (x, type, von, o) {
     const b = put({ kind: 'spur', x: x, t: 0, type: type, von: von || null, warn: sys.ansage(von || null, R.warn, 'voll'), o: o || {} });
-    if (von) sys.ansageTon(b.warn, 0.25); else SP.audio.play('bossWarn', { vol: 0.18 });
+    if (von) sys.ansageTon(b.warn, 0.25); else SP.audio.play('vorwarnung', { vol: 0.18 });
   };
   function spalte(d, i) {
     const S = G.S; let x = d.x;

@@ -246,15 +246,19 @@
 
   /* ---------- Waffe ---------- */
   /* Übernimmt geänderte Schiffswerte (eingesammelte Upgrades, Testwaffen) in die laufende Mission. */
+  const LAUFEND = ['fireT', 'on', 'ready', 'flashT', 'flashA', 'salvoN', 'salvoT', 'burstT', 'sogT', 'sogD', 'sogX', 'sogY'];   // auch begonnene Entladungen
   function refreshStats() {
     const S = G.S;
     const p = S.p, old = S.weapons;
     S.st = SP.verstaerkt(SP.mitLeihe(S.L, function () { return SP.shipStats(S.shipId, S.test ? S.extra : null); }), S.hilfe, S.idx);
     S.weapons = S.test ? SP.loadout(sys.testKeys(), S.st, sys.testCoKey(), null, S.shipId, true) : SP.mitLeihe(S.L, function () { return SP.shipLoadout(S.st); });
-    S.weapons.forEach(function (w) {
-      const o = old.filter(function (x) { return x.key === w.key && !x.aim === !w.aim; })[0];
-      if (o) { w.fireT = o.fireT; w.on = o.on; }
-    });
+    /* Zustand mitnehmen: jedes alte Exemplar genau einmal, zuerst das vom selben Platz */
+    const frei = old.slice(), nimm = function (w, platz) {
+      const i = frei.findIndex(function (x) { return x.key === w.key && !x.aim === !w.aim && (!platz || x.mi === w.mi); });
+      if (i >= 0) { const o = frei.splice(i, 1)[0]; LAUFEND.forEach(function (k) { if (o[k] !== undefined) w[k] = o[k]; }); }
+      return i >= 0;
+    };
+    S.weapons.filter(function (w) { return !nimm(w, true); }).forEach(function (w) { nimm(w, false); });
     S.crit = S.st.crit; S.maxShield = S.st.shield; p.cdMax = S.st.cd; p.cd = Math.min(p.cd, p.cdMax);
     S.beams.length = 0; sys.weaponButtons();
   }
@@ -395,7 +399,10 @@
       if (!sys.wildHat(w, 'lade')) fireCharge(w, over);
       else if (sys.sog(w, dt)) { w.sogT = 0; fireCharge(w, over); w.fireT = Math.max(0.05, w.fireT - w.sogD); }
     }
-    w.trig = false;
+    w.trig = false; entladen(w, dt);
+  }
+  /* Was ausgelöst ist, feuert zu Ende, auch wenn die Ladung das Schiff überhitzt hat */
+  function entladen(w, dt) {
     if (w.salvoN > 0) { w.salvoT -= dt; while (w.salvoN > 0 && w.salvoT <= 0) { shoot(w); w.salvoN--; w.salvoT += SP.TRAITS.base.lader.gap; } }
     if (w.burstT > 0) {
       const d = Math.min(dt, w.burstT);
@@ -691,6 +698,7 @@
         }
         if (p.heat >= 100) { p.heat = 100; p.overheat = true; S.beams.length = 0; FX.text(p.x, p.y - 34, 'OVERHEATED', '#ff5566', true); }
       }
+      else if (!S.over && !(p.stunT > 0) && !(p.flingT > 0)) for (const w of S.weapons) if (w.charge) entladen(w, dt);   // überhitzt: nur Begonnenes
     } else S.beams.length = 0;
     if (!S.over) SP.audio.flags(p.overheat, p.pf < 1 && !p.dead, !!S.ship.skill && p.cd <= 0);
     SP.audio.action(S);
@@ -734,7 +742,7 @@
       if (pull) { p.zieht = true; const d = Math.sqrt(d2) || 1, v = S.over === 'win' ? 620 : Math.min(SP.COIN_MAGNET.max, SP.COIN_MAGNET.pull + reach); m.x += dx / d * v * dt; m.y += dy / d * v * dt; m.vx = m.vy = 0; }
       else { m.vx *= Math.pow(0.05, dt); m.vy += (60 - m.vy) * Math.min(1, dt * 3); m.x += m.vx * dt; m.y += m.vy * dt; }
       m.x = sys.freeX(m.x, m.y, SP.COINS.margin);   // Gangwände schieben Münzen vor sich her: sie bleiben erreichbar
-      if (!p.dead && d2 < 24 * 24) { m.dead = true; S.credits += m.v; SP.audio.play('pickUp', { vol: 0.35, k: 1.7 }); }
+      if (!p.dead && d2 < 24 * 24) { m.dead = true; S.credits += m.v; SP.audio.play('muenze', { vol: 0.35, k: 1.7 }); }
       else if (m.y > V.H + 20) { m.dead = true; if (S.ber) sys.mWeg(m); }
     }
     S.coins = S.coins.filter(sys.alive);
