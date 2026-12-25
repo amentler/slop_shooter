@@ -59,6 +59,30 @@ Messung nachgestellt. Die Zeilen der übrigen Schiffe in Abschnitt 1 sind weiter
   Bollwerk 195 s, zum Vergleich Corsair 183 s, Aegis 167 s. Der schwache Pilot gewinnt M5 mit der Mittelklasse in 0 bis 1 von
   8 Flügen, mit der Corsair in 2, mit der Aegis in 8. Feinabstimmung nach dem Balancing.
 
+### 0.1 Oberklasse und Überschiff (25.12.2026)
+
+Vier weitere Schiffe füllen die Preisreihe hinter der Corsair; Messung und Begründung in `BALANCE.md` 25. Richtwert für den
+Preis sind 40 bis 50 % des Budgets „Passend" der Mission, für die das Schiff gedacht ist (`GELDKURVE.md`). Zugleich geändert:
+Corsair 120 000 → 180 000, Aegis 750 000 → 900 000 und schwächer (Hülle 170 → 115, Schild 90 → 55, Aufladung 11 → 9,
+Kühlung 28 → 17, Schaden 1,3 → 1,2).
+
+| Schiff (Kennung) | Preis | frei nach | gedacht ab | Waffen | attrMax | hull | shield | regen | speed | agile | cool | dmg | rate | crit | Fähigkeit |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Sentinel (`posten`) | 280 000 | 5 Missionen | M6 | 4: zwei Bug, zwei Drehtürme (×0,85) | 8 | 140 | 60 | 9 | 255 | 1,05 | 20 | 1,25 | 1,05 | 0,06 | Schutzimpuls, 15 s |
+| Banshee (`banshee`) | 450 000 | 6 Missionen | M7 | 5 voraus, die äußeren leicht | 8 | 100 | 75 | 10 | 330 | 1,25 | 18 | 1,5 | 1,15 | 0,10 | Phasenmodus, 11 s |
+| Seraph (`seraph`) | 1 700 000 | 8 Missionen | M10 | 4 voraus, kein Co-Pilot | 10 | 105 | 80 | 13 | 340 | 1,3 | 22 | 1,6 | 1,1 | 0,15 | Zielerfassung, 13 s |
+| Juggernaut (`juggernaut`) | 7 500 000 | Start | Endlosmodus | 7: Bug, vier Flügel (äußere leicht), zwei Drehtürme (×0,9) | 10 | 230 | 140 | 13 | 250 | 1,1 | 38 | 1,8 | 1,1 | 0,08 | Volle Salve, 20 s |
+
+- **Sentinel:** Die Türme zielen selbst, der Pilot muss nur ausweichen. Zäh, langsam, weniger Schaden als die Corsair.
+- **Banshee:** fünf Waffen und der höchste Schaden ihrer Preisklasse, aber kaum mehr Leben als ein Falke und nur mit Drosseln kühl.
+- **Seraph:** das Gegenstück zur Aegis – schnell, wendig, härtester Treffer je Waffe, dafür ein Drittel weniger Leben.
+- **Juggernaut:** sieben Waffen (dafür `SP.MAX_SLOTS` 5 → 7, die Kanzel liegt in Eintrag 7 der Belegung; alte Spielstände
+  mit sechs Einträgen je Liste werden beim Laden umgerückt, `SP.plaetzeAlt`), mehr Leben, Kühlung und Strom (`strom` 60) als jedes andere Schiff, kein Co-Pilot:
+  sieben Waffenknöpfe und die Fähigkeit ergeben zwei Reihen zu vier. **Volle Salve** (`vollsalve`): fünf Sekunden Überladung,
+  der Schild ist sofort voll, Geschosse im Umkreis von 150 verglühen. Der Preis liegt über dem, was die Kampagne bis
+  Mission 11 an Budget vorsieht (6,1 Mio) – ein Ziel für Wiederholungen der letzten Missionen und den Endlosmodus.
+- **Hangar:** Klasse „High" reicht jetzt bis 1 000 000 (Sentinel, Banshee, Aegis), „Endgame" darüber (Seraph, Juggernaut).
+
 ## 1. Die 20 Schiffe
 
 ### 1.1 Felder

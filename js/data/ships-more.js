@@ -1,4 +1,5 @@
 /* Weitere Schiffe (SCHIFFE.md): Stilett, Elster, Igel – Einstieg; Falke, Tandem, Salamander, Dynamo, Bollwerk – Mittelklasse.
+   Sentinel (posten), Banshee, Seraph – Oberklasse; Juggernaut – Überschiff mit sieben Waffen.
    Felder wie in ships.js, dazu:
      unlock  = so viele Missionen müssen geschafft sein, bevor es das Schiff zu kaufen gibt (fehlt: von Anfang an)
      satz    = die Rolle in einem Satz (Hangar, nach „role: “)
@@ -83,6 +84,42 @@
       mounts: [{ x: -19, y: -5, dir: -90, art: 'seite', name: 'Left Broadside' }, { x: 0, y: -13, dir: 0, art: 'bug', haupt: true }, { x: 19, y: -5, dir: 90, art: 'seite', name: 'Right Broadside' }],
       co: { x: 0, y: -2 }, treff: 6, duesen: [[-5, 12], [5, 12]],
       skill: skill('schild', 'Protective Pulse', 14, schild)
+    },
+    /* ---------- Oberklasse: füllt die Preisreihe zwischen Corsair und Aegis und darüber (GELDKURVE.md, BALANCE.md 25) ---------- */
+    posten: {
+      name: 'Sentinel', role: 'Turret platform', satz: 'two turrets that aim by themselves', plus: 'Just fly and dodge – the turrets keep firing at whatever is closest',
+      price: 280000, unlock: 5, color: '#d6a15c', slots: 4, xBoost: 1, xShield: 1, xGen: 2, xArmor: 2, xCopilot: 0, xCooler: 2, xRepair: 1, xTractor: 0,
+      attrMax: 8, hull: 140, shield: 60, speed: 255, agile: 1.05, regen: 9, cool: 20, dmg: 1.25, rate: 1.05, crit: 0.06,
+      mounts: [{ x: -15, y: 3, dir: 0, art: 'turm', dmg: 0.85, name: 'Left Turret' }, { x: -5, y: -15, dir: 0, art: 'bug', haupt: true }, { x: 5, y: -15, dir: 0, art: 'bug' }, { x: 15, y: 3, dir: 0, art: 'turm', dmg: 0.85, name: 'Right Turret' }],
+      treff: 7, duesen: [[-5, 13], [5, 13]],
+      skill: skill('schild', 'Protective Pulse', 15, schild)
+    },
+    banshee: {
+      name: 'Banshee', role: 'Glass battery', satz: 'five guns ahead, almost nothing behind them', plus: 'Most firepower for the money – runs hot and breaks easily',
+      price: 450000, unlock: 6, color: '#ff4fd0', slots: 5, xBoost: 2, xShield: 1, xGen: 2, xArmor: 0, xCopilot: 0, xCooler: 2, xRepair: 0, xTractor: 1,
+      attrMax: 8, hull: 100, shield: 75, speed: 330, agile: 1.25, regen: 10, cool: 18, dmg: 1.5, rate: 1.15, crit: 0.10,
+      mounts: [{ x: -20, y: -6, dir: 3, art: 'fluegel', leicht: true }, { x: -10, y: -13, dir: 0, art: 'fluegel' }, { x: 0, y: -22, dir: 0, art: 'bug', haupt: true },
+        { x: 10, y: -13, dir: 0, art: 'fluegel' }, { x: 20, y: -6, dir: -3, art: 'fluegel', leicht: true }],
+      treff: 4.5, duesen: [[-5, 13], [5, 13]],
+      skill: skill('phase', 'Phase Mode', 11, 'Untouchable for four seconds, faster and with a higher rate of fire – weapons heat up accordingly.')
+    },
+    seraph: {
+      name: 'Seraph', role: 'Elite fighter', satz: 'the hardest hit per weapon, fast and agile', plus: 'Damage ×1.6 and many crits – four weapons, no co-pilot, thin armor',
+      price: 1700000, unlock: 8, color: '#fff3b0', slots: 4, xBoost: 2, xShield: 1, xGen: 2, xArmor: 1, xCopilot: 0, xCooler: 2, xRepair: 1, xTractor: 1,
+      attrMax: 10, hull: 105, shield: 80, speed: 340, agile: 1.3, regen: 13, cool: 22, dmg: 1.6, rate: 1.1, crit: 0.15,
+      mounts: [{ x: -18, y: -7, dir: 2, art: 'fluegel' }, { x: -4, y: -20, dir: 0, art: 'bug', haupt: true }, { x: 4, y: -20, dir: 0, art: 'bug' }, { x: 18, y: -7, dir: -2, art: 'fluegel' }],
+      treff: 4.5, duesen: [[-6, 12], [6, 12]],
+      skill: skill('fokus', 'Target Lock', 13, fokus)
+    },
+    /* ---------- Überschiff: sieben Waffen, Fernziel für den Endlosmodus (BALANCE.md 25) ---------- */
+    juggernaut: {
+      name: 'Juggernaut', role: 'Dreadnought', satz: 'seven weapons, two of them turrets – completely over the top', plus: 'More guns, armor and cooling than any other ship; no room for a co-pilot',
+      price: 7500000, color: '#ff3048', slots: 7, xBoost: 1, xShield: 2, xGen: 2, xArmor: 2, xCopilot: 0, xCooler: 2, xRepair: 1, xTractor: 1,
+      attrMax: 10, hull: 230, shield: 140, speed: 250, agile: 1.1, regen: 13, cool: 38, dmg: 1.8, rate: 1.1, crit: 0.08, strom: 60,
+      mounts: [{ x: -27, y: 5, dir: 3, art: 'fluegel', leicht: true }, { x: -17, y: -2, dir: 0, art: 'turm', dmg: 0.9, name: 'Left Turret' }, { x: -8, y: -16, dir: 0, art: 'fluegel' },
+        { x: 0, y: -24, dir: 0, art: 'bug', haupt: true, name: 'Main Gun' },
+        { x: 8, y: -16, dir: 0, art: 'fluegel' }, { x: 17, y: -2, dir: 0, art: 'turm', dmg: 0.9, name: 'Right Turret' }, { x: 27, y: 5, dir: -3, art: 'fluegel', leicht: true }],
+      treff: 7, duesen: [[-9, 19], [0, 21], [9, 19]],
+      skill: skill('vollsalve', 'Full Salvo', 20, 'For five seconds no heat builds up and all weapons fire faster; the shield is full at once and nearby shots burn up.')
     }
-  });
-})();
+  });})();

@@ -1,5 +1,5 @@
-/* Schiffsfähigkeiten der neuen Schiffe: Zielerfassung (fokus), Magnetpuls (magnet), Doppelschlag (doppel) und Entladung
-   (entladung). Sie hängen sich an sys.useSkill, sys.updatePlayer und sys.updateDrops; die übrigen Fähigkeiten (schild,
+/* Schiffsfähigkeiten der neuen Schiffe: Zielerfassung (fokus), Magnetpuls (magnet), Doppelschlag (doppel), Entladung
+   (entladung) und Volle Salve (vollsalve). Sie hängen sich an sys.useSkill, sys.updatePlayer und sys.updateDrops; die übrigen Fähigkeiten (schild,
    phase, overcharge) stehen in combat.js. Gezeichnet wird in js/gfx/skills.js. Kein Zufall außer in vorhandenen Aufrufen. */
 (function () {
   'use strict';
@@ -9,6 +9,7 @@
     fokus: { time: 4 },
     magnet: { time: 3, push: 170, reach: 2000 },
     doppel: { time: 3, every: 0.25, dmg: 2, min: 12, homing: 7, speed: 520 },   // dmg: Schaden je Sekunde als Vielfaches des Schadens aller Waffen
+    vollsalve: { time: 5, clear: 150 },   // Überladung der Juggernaut: dazu voller Schild, Geschosse im Umkreis clear verglühen
     entladung: { n: 8, range: 330, dmg: 1.5, min: 30, clear: 26, cost: 0.4, show: 0.35 }   // dmg: je Ziel, in Sekunden Dauerfeuer aller Waffen; cost: Anteil des Speichers
   };
 
@@ -32,7 +33,13 @@
       }
     },
     doppel: function (p) { p.skill = 'doppel'; p.skillT = K.doppel.time; p.volley = 0; FX.ring(p.x, p.y, 70, G.S.ship.color, 0.35); },
-    entladung: function (p) {
+    /* Volle Salve: läuft als Überladung (combat.js: keine Hitze, schnellere Schussfolge), füllt den Schild und räumt die Geschosse um das Schiff ab */
+    vollsalve: function (p) {
+      const S = G.S, Q = K.vollsalve;
+      p.skill = 'overcharge'; p.skillT = Q.time; p.heat = 0; p.overheat = false; p.shield = S.maxShield;
+      S.eb = S.eb.filter(function (b) { const dx = b.x - p.x, dy = b.y - p.y, weg = dx * dx + dy * dy < Q.clear * Q.clear; if (weg) FX.pop(b.x, b.y, b.color); return !weg; });
+      FX.ring(p.x, p.y, Q.clear, S.ship.color, 0.5); FX.ring(p.x, p.y, 110, '#ffffff', 0.35); S.shake = Math.max(S.shake, 5);
+    },    entladung: function (p) {
       const S = G.S, Q = K.entladung, full = S.st.energyCap > 0 ? Math.min(1, (p.energy + SP.ENERGY.skill) / S.st.energyCap) : 1,   // Stand vor dem Auslösen
         dmg = Math.max(Q.min, punch() * Q.dmg) * (0.5 + 0.5 * full);
       const list = nearest(p.x, p.y, Q.range, Q.n), path = [[p.x, p.y]];

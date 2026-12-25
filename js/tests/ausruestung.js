@@ -62,9 +62,9 @@
     /* Dritter Waffenplatz der Vanguard entfällt: Waffe samt Stufe und Upgrades und ihr Kühler liegen frei im Lager, der Hinweis kommt einmal */
     const v4 = { v: 4, eco: 1, arch: 1, refunded: 1, credits: 7, ship: 'vanguard', inv: { 'laser:3:2:1': 1, 'blase:2': 1, 'streu:2': 1 }, slots: ['blase:2', 'streu:2', 'laser:3:2:1', null, null, null],
       gear: { 'wkuehler:3': 1, 'wkuehler:1': 1 }, run: { live: 'nebel', at: { nebel: { st: 1, pz: 1, fails: 0 } } }, ships: { vanguard: { fit: { wcool: ['wkuehler:1', null, 'wkuehler:3', null, null, null] } } } };
-    const wieV4 = function () { const s = SP.save; return s.slots.join() === 'blase:2,streu:2,,,,' && s.inv['laser:3:2:1'] === 1 && SP.freeCount('laser:3:2:1') === 1 && s.gear['wkuehler:3'] === 1 && SP.gearSpare('wkuehler:3') === 1 && s.ships.vanguard.fit.wcool.join() === 'wkuehler:1,,,,,' && SP.runLive() === 1; };
+    const wieV4 = function () { const s = SP.save; return s.slots.join() === 'blase:2,streu:2,,,,,,' && s.inv['laser:3:2:1'] === 1 && SP.freeCount('laser:3:2:1') === 1 && s.gear['wkuehler:3'] === 1 && SP.gearSpare('wkuehler:3') === 1 && s.ships.vanguard.fit.wcool.join() === 'wkuehler:1,,,,,,,' && SP.runLive() === 1; };
     const p1 = SP.importSave(JSON.stringify(v4)) && wieV4() && SP.moved === 1 && SP.movedText() !== '', p2 = SP.importSave(SP.exportSave()) && wieV4() && SP.moved === 0 && SP.movedText() === '';
-    v4.ship = 'phantom'; v4.ships.phantom = {}; v4.ships.vanguard.slots = v4.slots; const p3 = SP.importSave(JSON.stringify(v4)) && SP.save.slots[2] === 'laser:3:2:1' && SP.save.ships.vanguard.slots.join() === 'blase:2,streu:2,,,,' && SP.moved === 1;
+    v4.ship = 'phantom'; v4.ships.phantom = {}; v4.ships.vanguard.slots = v4.slots; const p3 = SP.importSave(JSON.stringify(v4)) && SP.save.slots[2] === 'laser:3:2:1' && SP.save.ships.vanguard.slots.join() === 'blase:2,streu:2,,,,,,' && SP.moved === 1;
     ok('A Vanguard mit zwei Waffenplätzen: dritte Waffe und Kühler wandern ins Lager, auch mitten im Einsatz und geparkt, Hinweis nur einmal', p1 && p2 && p3);
 
     /* Formel */

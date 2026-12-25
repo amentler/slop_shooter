@@ -10,7 +10,7 @@
      Schaden ist kein Attribut: er steigt nur über die Stufe der Waffe.                                 */
   SP.ATTR_MAX = 10;
   SP.ATTR_PTS = 3;
-  SP.MAX_SLOTS = 5;   // höchste Zahl an Waffenplätzen; jedes Schiff legt seine eigene Zahl fest (slots)
+  SP.MAX_SLOTS = 7;   // höchste Zahl an Waffenplätzen; jedes Schiff legt seine eigene Zahl fest (slots)
   SP.CO_SLOT = SP.MAX_SLOTS;   // Index des Co-Pilot-Waffenplatzes in save.slots (hinter den Waffenplätzen)
   SP.ATTRS = [
     { id: 'hull',   name: 'Hull',              per: 0.08, unit: '+8% hull points' },

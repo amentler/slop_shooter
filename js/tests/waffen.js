@@ -26,8 +26,8 @@
         ships: { corsair: { eq: { copilot: 1 } }, vanguard: { slots: [null, p, null, null, null, null] }, aegis: { eq: { copilot: 1 }, slots: [p, null, p, null, b, p] } } };
       const right = function () {
         const s = SP.save;
-        return s.inv[b] === 5 && s.inv['laser:1'] === 1 && Object.keys(s.inv).length === 2 && s.slots.join() === [b, b, '', 'laser:1', '', b].join() &&
-          s.ships.vanguard.slots.join() === ['', b, '', '', '', ''].join() && s.ships.aegis.slots.join() === [b, '', b, '', b, b].join();
+        return s.inv[b] === 5 && s.inv['laser:1'] === 1 && Object.keys(s.inv).length === 2 && s.slots.join() === [b, b, '', 'laser:1', '', '', '', b].join() &&   // sechs Einträge = alte Liste: die Kanzel zieht von Eintrag 5 in Eintrag 7 (SP.plaetzeAlt)
+          s.ships.vanguard.slots.join() === ['', b, '', '', '', '', '', ''].join() && s.ships.aegis.slots.join() === [b, '', b, '', b, '', '', b].join();
       };
       if (!load(o) || !right()) { bad.push(p); return; }
       const one = SP.exportSave(); SP.importSave(one);

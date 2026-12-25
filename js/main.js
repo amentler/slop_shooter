@@ -26,7 +26,7 @@
          ?credits=9999      ?view=werkstatt   ?grant=wing,cool   ?sim=60&god=1 (Zeitraffer)
          ?ups=5             legt je 5 Feuerrate- und Krit-Upgrades ins Inventar (noch auf keiner Waffe)
          ?sel=w|laser:1     wählt in der Werkstatt aus, als wäre es angetippt: w|<Waffe> = Kachel im Inventar,
-                            s|<Platz> = Waffe in diesem Platz (0 = Platz 1, 5 = Co-Pilot), u|rate bzw. u|crit = Upgrade,
+                            s|<Platz> = Waffe in diesem Platz (0 = Platz 1, 7 = Co-Pilot), u|rate bzw. u|crit = Upgrade,
                             f|shield|0 = Fassung für ein Gerät, g|kapgen:1 = Gerät im Lager (beide mit ?tab=geraete), k|kapgen = Angebot.
                             Braucht ?view=werkstatt. Die Platznummer ist der Eintrag der Liste save.slots, nicht die Nummer der
                             Fassung am Schiff (Eintrag 0 = Hauptfassung, siehe SP.mountOrder).
@@ -905,9 +905,9 @@
     SP.ui.show('menu');
     /* Alte Spielstände (eine gemeinsame Liste): aufladende Waffe in leichter Fassung zieht um oder bleibt im Lager; jedes andere Schiff bekommt eine Kopie */
     const mi1 = SP.importSave(JSON.stringify({ v: 3, eco: 1, ship: 'aegis', ships: { vanguard: {}, aegis: {} }, inv: { 'pistole:1': 3, 'lader:1': 1, 'laser:1': 1 }, slots: ['pistole:1', null, 'pistole:1', 'lader:1', 'laser:1', null] }));
-    s = SP.save; const mi2 = s.slots.join() === 'blase:1,lader:1,blase:1,,laser:1,' && s.ships.vanguard.slots.join() === 'blase:1,,,,,' && s.ships.aegis.slots === undefined && s.v === 4;
+    s = SP.save; const mi2 = s.slots.join() === 'blase:1,lader:1,blase:1,,laser:1,,,' && s.ships.vanguard.slots.join() === 'blase:1,,,,,,,' && s.ships.aegis.slots === undefined && s.v === 4;
     const mi3 = SP.importSave(JSON.stringify({ v: 3, eco: 1, ship: 'aegis', ships: { vanguard: {}, aegis: {} }, inv: { 'pistole:1': 3, 'lader:1': 1 }, slots: ['pistole:1', 'pistole:1', 'pistole:1', null, 'lader:1', null] }));
-    s = SP.save; const mi4 = s.slots.join() === 'blase:1,blase:1,blase:1,,,' && n('lader:1') === 1;
+    s = SP.save; const mi4 = s.slots.join() === 'blase:1,blase:1,blase:1,,,,,' && n('lader:1') === 1;
     ok('M alter Spielstand: aufladende Waffe aus der leichten Fassung auf einen passenden Platz, sonst ins Lager; nichts geht verloren', mi1 && mi2 && mi3 && mi4);
     const mi5 = SP.importSave('{"v":3,"eco":1,"inv":{"pistole:1":1},"slots":["pistole:1"]}'); s = SP.save;
     const mlo = SP.shipLoadout(SP.shipStats('vanguard'));
