@@ -261,20 +261,20 @@
     c.textAlign = 'center'; c.textBaseline = 'middle';
     const kd = Math.max(KD, K.min.drop / V.cssScale / 24);
     for (const u of S.pickups) {
-      const wd = u.type === 'weapon', d = wd ? null : SP.PICKUPS[u.type];
-      gfx.drawPickup(c, u, kd);   // Waffen als Raute, Upgrades als Sechseck, beide in Gold gefasst (beute.js)
-      c.fillStyle = '#ffffff'; c.font = '700 ' + type(12 * kd); c.fillText(wd ? (u.w.lvl > 1 ? '+' + u.w.lvl : '+') : d.sym, u.x, u.y + 0.5);
+      const wd = u.type === 'weapon';
+      gfx.drawPickup(c, u, kd);   // Waffen als Raute, Upgrades als Sechseck mit ihrem Zeichen, beide in Gold gefasst (beute.js)
+      if (wd) { c.fillStyle = '#ffffff'; c.font = '700 ' + type(12 * kd); c.fillText(u.w.lvl > 1 ? '+' + u.w.lvl : '+', u.x, u.y + 0.5); }
     }
     c.textBaseline = 'alphabetic';
-    /* gesammelte Upgrades über dem Knopfblock, auf seiner Seite */
-    const rechts = SP.save.hand === 'links'; let ux = 12;
+    /* gesammelte Upgrades über dem Knopfblock, auf seiner Seite: Zeichen in der Farbe des Upgrades, dahinter die Anzahl */
+    const rechts = SP.save.hand === 'links', ZB = 13, anz = function (key) { const n = key === 'reflekt' ? (p.reflectT > 0 ? Math.ceil(p.reflectT) + 's' : 0) : S.up[key]; return n ? '' + n : ''; }; let ux = 12;
     c.textAlign = 'left'; c.font = '700 ' + type(11);
-    if (rechts) { let b = -9; for (const key in S.up) { const n = key === 'reflekt' ? (p.reflectT > 0 ? Math.ceil(p.reflectT) + 's' : 0) : S.up[key]; if (n) b += c.measureText(SP.PICKUPS[key].sym + n).width + 9; } ux = W - 12 - Math.max(0, b); }
+    if (rechts) { let b = -9; for (const key in S.up) { const n = anz(key); if (n) b += ZB + c.measureText(n).width + 9; } ux = W - 12 - Math.max(0, b); }
     for (const key in S.up) {
-      const n = key === 'reflekt' ? (p.reflectT > 0 ? Math.ceil(p.reflectT) + 's' : 0) : S.up[key];
+      const n = anz(key);
       if (!n) continue;
-      const s = SP.PICKUPS[key].sym + n;
-      c.fillStyle = SP.PICKUPS[key].color; c.fillText(s, ux, V.H - V.beute - 4); ux += c.measureText(s).width + 9;
+      gfx.art.put(c, gfx.beuteBild(key, true), ux + 5.5, V.H - V.beute - 8, 0, 0.7, 0.7, 0);
+      c.fillStyle = SP.PICKUPS[key].color; c.fillText(n, ux + ZB, V.H - V.beute - 4); ux += ZB + c.measureText(n).width + 9;
     }
     drawTexts(c, t);   // unter Schüssen und Gegnergeschossen: Zahlen verdecken nichts, was man treffen oder meiden muss
 
