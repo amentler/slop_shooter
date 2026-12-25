@@ -356,6 +356,9 @@ Zwischengegner sind nicht gebaut.
 - [A] Der Endlosmodus steht im Hauptmenü, nicht in der Kampagne. [V] Vor Mission 3 ist der Knopf gesperrt und sagt es, ein ruhender Lauf heißt dort „Lauf fortsetzen“ mit der Etappe. Zurück und das Ende eines Laufs führen ins Hauptmenü. Das Hauptmenü passt am Handy ohne Rollen, auch im Querformat.
 - [A] Er besteht immer aus Etappen; dazwischen kann man das Schiff in der Werkstatt pflegen.
 - [A] Waffen und Geräte lassen sich im Endlosmodus endlos aufwerten. Die Gegner werden im gleichen Maße immer stärker.
+- [A] Je weiter man kommt, desto krasser das Effektgewitter (25.12.2026, gebaut). [V] Ab Etappe 6 kommen Schwärme, mehr Elitegegner und Verschärfungen; Abschüsse lösen Kettenexplosionen in fünf Stufen aus, je nach Veredelung, mit Sprüngen bei Etappe 10, 20 und 30. Einzelne Treffer sind dafür leichter.
+- [V] Verstärkung: Jede Niederlage gibt +5 % Hülle, Schild und Schaden, bis die Etappe geschafft ist. Mit dem erspielten Geld ist man nach drei Niederlagen rund 20 % stärker, damit wenige Wiederholungen genügen.
+- [V] Veredeln geht einzeln, „×10“ oder „Max“, jeweils mit Preis am Knopf.
 - [V] Das geschieht durch Veredelung (+1, +2 …) neben der Stufe, bezahlt mit Credits in der Werkstatt eines Laufs. Sie bleibt am Gegenstand, wirkt aber nur im Endlosmodus, damit die Kampagne ausgewogen bleibt. Gegner folgen der Etappe, nicht der tatsächlichen Ausrüstung: Aufrüsten lohnt sich immer (`ENDLOS.md`, Abschnitt 10).
 - [V] Er öffnet nach dem Abschluss von Mission 3. Die Etappen dauern 60–90 s und entstehen aus Wellen, Gegnern, Gelände und Bossen der abgeschlossenen Missionen; jede fünfte endet mit einem Boss.
 - [V] „Mit meinem Schiff" nutzt Schiff, Waffen, Lager und Kasse der Kampagne. Alles Gefundene und Verdiente bleibt dauerhaft.
