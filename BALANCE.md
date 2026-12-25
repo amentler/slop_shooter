@@ -1326,3 +1326,17 @@ Vorher → nachher, Pilot 6, Reihen 1 bis 4 (tiefster Stand, geladen und Hülle 
   36 von 36 Etappen geschafft, tiefster Stand im Mittel 82 → 80 % (m3-knapp, mit Schiff), sonst gleich. Der Pilot wird dort kaum getroffen (0,3 bis 1,5 je Minute); die Etappe ist für ihn viel leichter als für den Auftraggeber.
 - Kernschmelze (Stufe 7): Der Prüfpilot des Selbsttests kommt über den kühlen Weg noch mit 17 % Rest am Kern an (vorher 33 bis 42 %), weil die Hitzewellen jeden treffen und der Schild dazwischen weniger nachlädt. Der Test
   „alles abschießen bringt mehrere Hitzewellen" zählt jetzt wie sein Nachbar auch den Tod vor dem Kern. Die Hitzewellen dort brauchen einen neuen Wert.
+
+### 22.2 Leviathan in Mission 3 schlägt härter zu
+
+Anlass: Mit der Phantom und ausgebauten, aber gewöhnlichen Waffen war der Endgegner von Mission 3 „etwas zu leicht“; mit der Vanguard fand der Auftraggeber die Mission „ganz in Ordnung“. `bossDmg` 0,38 → 0,42 (+ 10,5 %),
+Leben und Weg dorthin unverändert. Der Zuschlag liegt am unteren Rand des Richtwerts von 10 bis 15 %, weil der Schild aus 22.1 schon einen Teil bringt. Pilot 6, Reihen 1 bis 4, Versuche und tiefster Stand im Bosskampf:
+
+| Szenario | vor 22.1 | mit Schild aus 22.1 | dazu `bossDmg` 0,42 | geprobt: 0,44 |
+|---|---|---|---|---|
+| m3-knapp (Vanguard, 61 % Kampfkraft) | 4,3 und 5 % | 5,3 und 22 % | 5,5 und 17 % | >5,8 und 18 % |
+| m3-passend (Phantom) | 1,0 und 34 % | 1,3 und 37 % | 1,8 und 34 % | 1,8 und 31 % |
+| m3-stark (Igel) | 1,0 und 45 % | 1,0 und 37 % | 1,0 und 31 % | 1,0 und 27 % |
+
+Mit der Phantom verliert der Pilot jetzt in drei von vier Reihen einmal (Ziel 1 bis 2 Versuche). Die knappe Vanguard war schon vorher über dem Ziel von 2 bis 3 Versuchen und braucht die Verstärkung nach Niederlagen; mit 0,44
+schafft sie eine von vier Reihen nicht mehr, deshalb 0,42.

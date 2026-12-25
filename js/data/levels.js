@@ -66,7 +66,7 @@
     {
       id: 'zitadelle', name: 'Citadel', boss: 'leviathan', tint: '#d0348a',
       desc: 'The enemy\'s fortress. Leviathan waits at its core.',
-      hpMul: 1.7, dmgMul: 3.1, bossDmg: 0.38, creditMul: 10.4, reward: 10800, first: 13500, druck: { every: 4.3, boss: 4.3, art: ['flanke', 'jagd', 'zange'] },
+      hpMul: 1.7, dmgMul: 3.1, bossDmg: 0.42, creditMul: 10.4, reward: 10800, first: 13500, druck: { every: 4.3, boss: 4.3, art: ['flanke', 'jagd', 'zange'] },
       stages: [
         { name: 'Outworks', dmg: 1.7, guard: { type: 'bollwerk', name: 'Gate Guard', arm: 'ion:2', hp: 1300, zeit: 14, cr: 2700, way: 'kreuz', call: 'drone', every: 6 },
           einfluege: [[4, 'quer', 'jaeger', 5, 'l'], [12.5, 'heck', 'drone', 4, 'treppe'], [20, 'sturz', 'jaeger', 6, 'r'], [27, 'heck', 'jaeger', 2, 'rand'], [32, 'zange', 'drone', 6, 'b'], [36, 'keil', 'drone', 4, 0.5]] },
