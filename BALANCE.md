@@ -1932,3 +1932,74 @@ m5-knapp (Salamander, ohne Generatorfassung) weiter 17 % der Zeit.
 
 **Offen, nicht gebaut:** Vanguard und Salamander haben keine Generatorfassung und gewinnen nur 5 bis 6 %. Für die Vanguard wäre `gen` 2 → 2,5 (28 → 37 Energie/s
 voll ausgebaut, Bedarf 36,7) die kleinste Lösung.
+
+## 30. Waffen angeglichen, Stoffe mit eigenem Verhalten (25.12.2026)
+
+Gemessen im Schießstand mit allen 1563 Waffen: Stufe 1 und 7, je 12 s, fünf Aufbauten (Einzelziel fern und nah, Ziel zur Seite, 20 Ziele im Raster, 20 sterbliche
+Ziele). „Stärke“ = Einzelziel, Raster und Abschüsse zusammen, bezogen auf die Mitte aller Waffen mit gleich vielen Bausteinen. „Vorher“ = `main` vor diesem
+Zweig, beide Male ohne Hitzegrenze. Die Ziele stehen still: Suchende Waffen sehen hier schwächer aus als im Flug.
+
+### 30.1 Vorher und nachher (Stufe 1)
+
+| | vorher | jetzt |
+|---|---|---|
+| klar schwach (Stärke unter 0,5) | 214 (13,7 %) | 107 (6,8 %) |
+| klar zu stark (Stärke über 2) | 158 (10,1 %) | 49 (3,1 %) |
+| Fusion schwächer als eine eigene Zutat gleicher Form | 79 | 22, davon 14 suchende gegen die gerade Fassung (gewollt) |
+| echte Doppelgänger | 20 | 0 |
+| Stoff-Variante mit fast gleicher Farbe | 471 (30,1 %) | 298 (19,1 %) |
+| weder schwach noch übermächtig noch einem Zwilling unterlegen | 1114 (71,3 %) | 1300 (83,2 %) |
+| einem Flugbild-Zwilling klar unterlegen | 89 | 110 |
+
+Die letzte Zeile ist schlechter geworden: zum Beispiel Eis gegen Feuer (Eis bremst dafür) und Zwillinge, deren Partner angehoben wurde. Das Verhalten der Stoffe zählt die
+Auswertung nicht als Unterschied, die 940 Stoff-Varianten verhalten sich im Feld aber jetzt verschieden.
+
+| Mitte der Gruppe | Schaden Einzelziel | Schaden Raster | Abschüsse je s | Stärke |
+|---|---|---|---|---|
+| aufladende Stoßwellen (55) | 45 → 42 | 806 → 340 | 4,7 → 3,0 | 2,9 → 1,6 |
+| übrige Stoßwellen (167) | reichen nicht so weit | 261 → 224 | 2,8 → 2,3 | 1,8 → 1,3 |
+| Ringsalven (70) | 10 → 49 | 58 → 120 | 0,3 → 1,1 | 0,3 → 0,8 |
+| andere aufladende Geschosse (215) | 32 → 45 | 132 → 165 | 1,0 → 1,2 | 0,9 → 1,0 |
+| suchende (489) | 39 → 44 | 95 → 120 | 0,8 → 1,2 | 0,8 → 0,8 |
+
+Beute der Bosse: keine wurde merklich schwächer. Forge Blow Raster 411 → 436, Mirror Beam 177 → 180, Striking Hour 638 → 700, Twin Stars Einzelziel 66 → 88. Black Sun
+steht beim fernen Einzelziel mit 185 → 148 in der Messung; sie schießt in 12 s einmal, vorher war das ein kritischer Treffer (nah, beide ohne: 142 → 149).
+
+Stufe 7: Abschüsse je Sekunde in der Mitte 2,0 → 2,2.
+
+### 30.2 Werte
+
+| Wert | vorher → jetzt | Wirkung |
+|---|---|---|
+| `SP.STOSS.zehrt`, `lade` | neu: 0,17, 0,35 | der n-te weitere Getroffene einer Front bekommt 1 / (1 + zehrt · n); Beute der Bosse 0 |
+| `lader.nova.wende`, `raus`, `weite`, `schub` | neu: 0,26 s, 140 px, 620 px, 1,25 | Ringsalven stürzen auf den nächsten Gegner; ebenso Schwärme (0,3 s) und Pendelsalven (0,34 s) |
+| `lader.hail.dmg`, `swarm.such` | neu: 1,2, 1,4 | aufladender Hagel und aufladende suchende Salven |
+| `SP.TRAITS.boden` | neu: `plus` 1,04, `gummi` 0,93, `ziel` 0,9, `such` 0,75 | Mindestschaden je Sekunde jeder erzeugten Fusion, gemessen an ihrer stärksten vergleichbaren Zutat |
+| `SP.TRAITS.gummi.bund` | neu: 0,72 | Waffen aus mehreren knickenden Strahlen |
+| `lader.druck.roll`, `naeher`, `beben`, `reihe` | neu: 0,5, 0,88, 1,6, 62 px | aufladende Wellen mit Schnellfeuer rollen, mit Streulauf brechen sie nebeneinander |
+| `SP.STOFF` | neu | Brandfleck 22 %, Draht 20 % des Schadens je Sekunde; je Eissplitter 9 %, je Prismenstrahl 16 % davon als einzelner Treffer; Bosse und Wächter die Hälfte |
+
+Dazu zwei Fehler behoben: Aufladende Pendelwellen hatten durch das Erbe des Streulaufs nur 0,16 statt 3,0 Öffnung. Gerade Pendelschüsse flogen je nach Abstand
+regelmäßig am Ziel auf ihrer Mittellinie vorbei.
+
+### 30.3 Was bleibt
+
+`tools/waffen/bekannt.txt` nennt neun Befunde. Feuer, Eis oder Elektro nur auf einem Formgeber (`drohne_eis`, `lader_eis_blitz`, `welle_drohne_eis`) sind schwach, weil ihnen der
+Träger fehlt. `gewehr_welle_drohne_eis`, `kanone_welle_drohne`, `welle_drohne_strahl_stoss`, `blase_drohne_lader_strahl` zielen selbst und verlieren auf stehende Ziele. `schwarzesonne` ist
+Bossbeute. `streu_laser_flamme_gummi` (Bending Ember Curtain) ist mit 3,4 die stärkste Waffe der Messung; ihre Zutat Burning Mirror liegt schon bei 2,5.
+
+### 30.4 Schwierigkeit (Pilot 6, vier Reihen, Versuche knapp / passend / stark)
+
+Beide Spalten am selben Tag gemessen, `main` samt `wucht` und höherem Energieausbau:
+
+| Mission | `main` | dieser Zweig |
+|---|---|---|
+| 1 | >7,0 / 3,3 / 1,3 | >7,0 / 2,8 / 1,0 |
+| 2 | 4,0 / 1,5 / 1,8 | 4,5 / 1,8 / 1,5 |
+| 3 | 4,3 / 2,5 / 4,5 | 4,0 / 2,0 / 4,3 |
+| 4 | 4,5 / 3,0 / 2,8 | >5,0 / 3,0 / 2,0 |
+| 5 | 4,3 / 3,3 / 1,8 | 4,5 / 2,8 / 1,3 |
+| 6 | >7,0 / 3,0 / 1,8 | >6,8 / 1,8 / 1,5 |
+
+Die Waffen kippen die Schwierigkeit nicht; gut ausgerüstet wird es etwas leichter. **`main` selbst ist aber gegenüber 28.3 deutlich schwerer geworden:** Mission 1 mit knapper
+Ausrüstung schafft der Pilot in keiner von vier Reihen (28.3: 1,8 Versuche), auch passend braucht er 3,3 statt 1,0. Das kommt nicht aus diesem Zweig und ist offen.
