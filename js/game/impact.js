@@ -78,7 +78,7 @@
     p.ausW = l[Math.floor(SP.rng() * l.length)]; p.ausT = Q.dauer; p.ausRuhe = Q.dauer + Q.ruhe; S.beams.length = 0;
     FX.text(p.x, p.y + 44, 'WEAPON DOWN', COL.aus, true); SP.audio.play('waffeAus', { delay: 0.12 }); if (S.ber) sys.mWirkung(0, Q.dauer);
   }
-  function ausgefallen(w) { const S = G.S, p = S.p; return p.ausT > 0 && S.weapons[p.ausW] === w; }
+  function ausgefallen(w) { const S = G.S, p = S.p; return p.ausT > 0 && S.weapons[p.ausW] === w || sys.wirkt('jam'); }
 
   /* Wendet die Wirkung der Quelle src auf das Schiff an; dx, dy = Trefferrichtung (freiwillig), schwere = Anteil des Schadens an Hülle + Schild. Liefert true, wenn sie griff.
      Jeder andere Treffer mit Richtung gibt nur einen kurzen Ruck ohne Steuerverlust, höchstens alle joltGap Sekunden. */
@@ -87,6 +87,10 @@
     if (!src || p.dead || S.over) return false;
     if (dx === undefined) { const q = dirOf(src, p); dx = q[0]; dy = q[1]; }
     const l = Math.sqrt(dx * dx + dy * dy), hit = src.def ? ramHit(src) : src.hit || {};
+    if (hit.wk && sys.wirken(hit.wk, l > 0 ? dx / l : 0, l > 0 ? dy / l : 1)) {   // Angriff mit eigener Wirkung (wirkung.js); in ihrer Schutzzeit trifft er wie jeder andere
+      const ux = l > 0 ? dx / l : 0, uy = l > 0 ? dy / l : 0; if (hit.push && p.wk !== 'hook') shove(ux, uy, Math.min(I.pushMax, hit.push * I.push) / Math.sqrt(S.st.agility), I.tau);
+      feel(1, p.x - ux * 10, p.y - uy * 10, ux, uy); return true;
+    }
     const Z = wucht(src, schwere), root = Math.min(I.rootMax, hit.root || 0); let ux = l > 0 ? dx / l : 0, uy = l > 0 ? dy / l : 0;
     let stun = Math.min(I.stunMax, Math.max(hit.stun || 0, Z ? Z.stun : 0)), push = l > 0 ? Math.min(I.pushMax, Math.max((hit.push || 0) * I.push, Z ? Z.push : 0)) : 0;
     const x = src.def ? src.x + ux * src.r : p.x - ux * 10, y = src.def ? src.y + uy * src.r : p.y - uy * 10;
@@ -183,8 +187,10 @@
   /* Ein Schritt: Zeiten laufen ab, der Stoß verschiebt Schiff und Zielpunkt gemeinsam (kein Zurückfedern). Ein Stoß endet am
      Rand und an Gelände, ein geschleudertes Schiff prallt ab. Liefert true, solange das Schiff keine Steuerung annimmt. */
   function impactStep(dt) {
-    const p = G.S.p, held = p.stunT > 0 || p.rootT > 0 || p.flingT > 0;
+    const p = G.S.p, held = p.stunT > 0 || p.rootT > 0 || p.flingT > 0, echt = dt / sys.zeitK;   // in der Zeitlupe laufen Sperren in echter Zeit ab, sonst würden sie zäh
     for (const k of TIMES) if (p[k] > 0) p[k] -= dt;
+    for (const k of SPERREN) if (p[k] > 0) p[k] -= echt;
+    sys.wirkSchritt(echt, dt);
     if (!held && p.softT > 0) p.softT -= dt;
     p.rot = p.flingT > 0 && !reduced() ? p.spinTo * (1 - (p.flingT / p.flingMax) * (p.flingT / p.flingMax)) : 0;   // eine Drehung, läuft weich aus
     if (p.kvx || p.kvy) {
@@ -196,7 +202,7 @@
     }
     return held;
   }
-  const TIMES = ['effT', 'stunT', 'rootT', 'flingT', 'touchT', 'joltT', 'ausT', 'ausRuhe', 'ramT'];
+  const TIMES = ['effT', 'flingT', 'touchT', 'joltT', 'ausRuhe'], SPERREN = ['stunT', 'rootT', 'ausT', 'ramT'];
   /* Anteil der Wendigkeit, mit dem das Schiff nach einem schweren Stoß der Steuerung folgt: wächst bis 1 */
   function grip() { const p = G.S.p; return p.softT > 0 ? 1 - 0.8 * p.softT / p.softMax : 1; }
 
@@ -216,6 +222,7 @@
   function drawImpact(c, t) {
     const p = G.S.p, stun = p.stunT > 0, left = stun ? p.stunT : p.rootT;
     if (p.ausT > 0 && !p.dead) drawAusfall(c, t);
+    sys.drawWirkung(c, t);
     if (!(left > 0)) return;
     const q = reduced() ? 0 : t;
     c.strokeStyle = stun ? COL.stun : COL.root; c.lineWidth = 2; c.globalAlpha = 0.95; c.beginPath();
@@ -231,5 +238,5 @@
     c.globalAlpha = 1;
   }
 
-  Object.assign(sys, { impact: impact, impactStep: impactStep, drawImpact: drawImpact, stossFlug: fly, stossGefuehl: feel, bodyHit: bodyHit, sperren: sperren, stumm: stumm, werfen: werfen, grip: grip, ausgefallen: ausgefallen, shakeK: shakeK, calm: reduced });
+  Object.assign(sys, { impact: impact, impactStep: impactStep, drawImpact: drawImpact, stossFlug: fly, stossGefuehl: feel, stossen: shove, stossFrei: frei, buzz: buzz, bodyHit: bodyHit, sperren: sperren, stumm: stumm, werfen: werfen, grip: grip, ausgefallen: ausgefallen, shakeK: shakeK, calm: reduced });
 })();

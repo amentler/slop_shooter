@@ -15,6 +15,7 @@
      ge, di {Name: [zerstört, entkommen, vergangen, gerammt oder mit dem Boss aufgelöst, am Ende übrig, Geld der Entkommenen]} für Gegner und für Hindernisse, Minen, Randgeschütze
      gl Geld eingesammelt · mv [verpasste Münzen, Wert] · uv {verpasstes Fundstück: Anzahl} · ph [s je Phase des Bosses]
      wi [betäubt: wie oft, s; Waffe ausgefallen: wie oft, s] durch Treffer (impact.js), in älteren Berichten nicht enthalten
+     wk {"Name|stun, slow, jam, short oder hook": [wie oft, s]}: Angriffe mit eigener Wirkung (wirkung.js), zählen nicht in wi
    Am Flug, nur im Schleichflug: ko {Koloss: [erschienen, geweckt, getötet]}. Hier nur abgelesen an e.def.koloss, e.def.name, e.wach und e.gast
      (zieht nur im Schlussbild mit und zählt nicht); js/game/schleichflug.js braucht dafür nichts zu melden. */
 (function () {
@@ -26,7 +27,7 @@
 
   const teil = function (n, art, S) {
     return { n: n, art: art, t: 0, tr: 0, hu: 0, sc: 0, mx: [0, ''], gr: 0, wer: {}, nah: 0, str: 0, so: 0, ti: [100, 0, 100, 0, 100, 0], u: [0, 0], he: 0, la: 0, dm: 0, ds: 0, ue: 0, ab: 0, wa: {}, zi: 0,
-      hz: [0, 0, 0, 0], en: [0, 100, 0, 0], sk: 0, we: 0, ra: [0, 0], be: 0, fe: 0, ort: [0, 0, 0, 0, 0, 0, 0, 0, 0], ge: {}, di: {}, gl: 0, mv: [0, 0], uv: {}, ph: [], wi: [0, 0, 0, 0], g0: S.credits };
+      hz: [0, 0, 0, 0], en: [0, 100, 0, 0], sk: 0, we: 0, ra: [0, 0], be: 0, fe: 0, ort: [0, 0, 0, 0, 0, 0, 0, 0, 0], ge: {}, di: {}, gl: 0, mv: [0, 0], uv: {}, ph: [], wi: [0, 0, 0, 0], wk: {}, g0: S.credits };
   };
   const zeile = function (o, k, n) { return o[k] || (o[k] = new Array(n).fill(0)); };
   const messe = function () { const b = G.S && G.S.ber; return b && b.m; };
@@ -81,6 +82,9 @@
 
   /* Wirkung eines Treffers (impact.js): Sekunden betäubt, Sekunden Waffenausfall */
   sys.mWirkung = function (stun, aus) { const M = messe(); if (!M) return; const w = M.a.wi; if (stun) { w[0]++; w[1] += stun; } if (aus) { w[2]++; w[3] += aus; } };
+
+  /* Angriff mit eigener Wirkung (wirkung.js) */
+  sys.mWirk = function (art, sek) { const M = messe(); if (!M) return; const z = zeile(M.a.wk, (G.S.ber.durch || 'Environment') + '|' + art, 2); z[0]++; z[1] += sek; };
 
   /* ---------- Schaden an Gegnern ---------- */
   const wer = function (e) {

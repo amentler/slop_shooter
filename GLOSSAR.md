@@ -33,6 +33,12 @@ Das Spiel ist englisch (US-Schreibweise), Quelltext, Bezeichner und Dokumente bl
 | Wächter | Guardian |
 | Gefahr (Endlos) | Danger |
 | Verstärkung (Hilfe) | Reinforcement |
+| Angriff mit eigener Wirkung | Special attack |
+| betäubt | Stunned |
+| verlangsamt | Slowed |
+| Waffen ausgefallen | Weapons offline |
+| Schild kurzgeschlossen | Shield shorted |
+| am Haken | Hooked |
 
 ## Werkstatt und Handel
 | Deutsch | Englisch |

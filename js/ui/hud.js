@@ -81,15 +81,16 @@
     const wenig = !p.dead && schwelle('wenig', 100 * p.hull / S.st.hull, WENIG[0], WENIG[1]);
     klasse('l-warn', H_.bhull, 'warn', wenig); klasse('l-rand', H_.hud, 'wenig', wenig && !S.over);
     setz('l-ton', wenig, function (v) { if (v && !SP.game.sys.auto()) SP.audio.play('hullLow'); });
-    wort('hull', wenig ? 'Low hull' : '', 'Hull'); wort('shield', '', 'Shield');
+    wort('hull', wenig ? 'Low hull' : '', 'Hull'); const kurz = SP.game.sys.wirkt('short'); klasse('kurz', H_.bshield, 'kurz', kurz); wort('shield', kurz ? 'Shorted' : '', 'Shield');
     wort('heat', p.overheat ? 'Overheated' : heiss ? 'Hot' : '', 'Heat'); wort('energy', leer ? 'Out of energy' : knapp ? 'Low energy' : '', 'Energy');
     if (H_.shown !== S.credits) { H_.shown = S.credits; H_.credits.textContent = SP.util.fmt(S.credits); }
-    const alle = p.ramT > 0;   // nach einem Zusammenstoß schweigen alle (js/game/rammen.js)
-    if (S.ship.skill) { setz('cd', (p.cd / p.cdMax).toFixed(2), function (v) { H_.skill.style.setProperty('--cd', v); }); klasse('bereit', H_.skill, 'ready', p.cd <= 0 && !alle && SP.game.sys.stromReicht(SP.ENERGY.skill)); }
+    const lahm = SP.game.sys.wirkt('jam'), alle = p.ramT > 0 || lahm;   // nach einem Zusammenstoß (js/game/rammen.js) oder durch einen Angriff (js/game/wirkung.js) schweigen alle
+    klasse('lahm', H_.waffen, 'lahm', lahm);
+    if (S.ship.skill) { setz('cd', (p.cd / p.cdMax).toFixed(2), function (v) { H_.skill.style.setProperty('--cd', v); }); klasse('bereit', H_.skill, 'ready', p.cd <= 0 && !(p.ramT > 0) && SP.game.sys.stromReicht(SP.ENERGY.skill)); }
     const bl = SP.gfx.view.block; klasse('drunter', H_.block, 'drunter', p.y > bl[2] - 14 && p.x > bl[0] - 14 && p.x < bl[1] + 14);   // Schiff unter den Knöpfen: sie werden durchsichtig
     const wbs = document.getElementById('hud-weapons').children;
     setz('ausfall', alle ? 'alle' : p.ausT > 0 ? p.ausW : -1, function (v) { for (let i = 0; i < wbs.length; i++) wbs[i].classList.toggle('aus', v === 'alle' || i === v); });   // eine durch einen Treffer lahmgelegt (js/game/impact.js)
-    if (alle) setz('ausrest', (p.ramT / SP.RAMM.schutz.mittel).toFixed(2), function (v) { for (let i = 0; i < wbs.length; i++) wbs[i].style.setProperty('--aus', v); });
+    if (alle) setz('ausrest', Math.max(p.ramT / SP.RAMM.schutz.mittel, lahm ? p.wkT / p.wkMax : 0).toFixed(2), function (v) { for (let i = 0; i < wbs.length; i++) wbs[i].style.setProperty('--aus', v); });
     else if (p.ausT > 0 && wbs[p.ausW]) setz('ausrest', (p.ausT / SP.IMPACT.ausfall.dauer).toFixed(2), function (v) { wbs[p.ausW].style.setProperty('--aus', v); });
     for (let i = 0; i < S.weapons.length && i < wbs.length; i++) {
       const w = S.weapons[i];

@@ -229,7 +229,7 @@
     const p = S.p; sys.durchgang(src);   // Strahl und Welle zeigen ihren Einschlag auch ohne Schaden (einschlag.js)
     if (S.test || p.dead || p.inv > 0 || p.skill === 'schild' || p.skill === 'phase' || S.over) return;
     const grenze = SP.trefferGrenze(S.stufe, src) * (S.st.hull + S.maxShield); d = Math.min(d, grenze);   // nie tödlich aus voller Gesundheit
-    p.sDelay = S.st.sDelay; p.inv = p.hitT = 0.35; p.flash = 0.25; S.shake = Math.max(S.shake, 7); FX.stop(0.03);
+    p.sDelay = S.st.sDelay; p.inv = p.hitT = 0.35; p.flash = 0.25; FX.stop(0.03);
     SP.audio.play(p.shield >= d ? 'shieldHit' : 'hullHit', { s: d / (S.st.hull + S.maxShield) });
     let a = 0;
     const E = sys.eigenSchild(src), vorbei = d * E.huelle; d -= vorbei;   // Railgun geht teils vorbei, Strahlen zehren stärker am Schild (schild.js)
@@ -241,7 +241,10 @@
   function treffer(src, a, d, dx, dy, wer) {
     const S = G.S, p = S.p; if (S.ber) sys.berichtTreffer(src || { wer: wer, def: true }, a, Math.min(p.hull, d));
     p.hull -= d;
-    if (p.hull > 0) sys.impact(src, dx, dy, wer ? undefined : (a + d) / (S.st.hull + S.maxShield));   // Schwere: was Schild und Hülle zusammen verloren
+    if (p.hull > 0) {
+      const s = (a + d) / (S.st.hull + S.maxShield), T = p.wkRuhe;   // Schwere: was Schild und Hülle zusammen verloren
+      sys.impact(src, dx, dy, wer ? undefined : s); sys.moment(s, p.wkRuhe > T ? src.hit.wk : null);
+    }
     if (p.hull <= 0) {
       p.hull = 0; p.dead = true;
       SP.audio.play('playerBoom'); SP.audio.music('none');
@@ -635,7 +638,7 @@
       if (!p.overheat && !S.over) { const busy = S.enemies.length ? 1 : EN.idle; for (const w of S.weapons) if (w.on) demand += (w.draw + (w.co ? st.drawCo : 0)) * busy; }   // Waffen und ihre Kühler; ohne Gegner Sparbetrieb
       p.energy = Math.max(0, Math.min(st.energyCap, p.energy + (st.energyGen - demand) * dt));
       p.pf = p.energy > 0 ? 1 : Math.min(1, st.energyGen / demand);
-      const vmax = vfull * (EN.BOOST_MIN + (1 - EN.BOOST_MIN) * p.pf);
+      const vmax = vfull * (EN.BOOST_MIN + (1 - EN.BOOST_MIN) * p.pf) * sys.wirkTempo(), dz = dt / sys.zeitK;   // dz: In der Zeitlupe folgt das Schiff dem Finger in echter Zeit (moment.js)
       if (repairing) p.hull = Math.min(st.hull, p.hull + st.repair * p.pf * dt);
       /* Flug: leichte Beschleunigung und leichtes Abbremsen, aber kein Zurückfedern.
          Tasten: Schub in Richtung der Tasten; ohne Taste bremst das Schiff aus und bleibt stehen, wo es ausrollt.
@@ -654,16 +657,16 @@
         wx = 0; wy = 0; tau = 0.13 / agil;
       } else {
         const dx = p.tx - p.x, dy = p.ty - p.y;
-        const lead = Math.max(dt, 0.10 / agil);
+        const lead = Math.max(dz, 0.10 / agil);
         wx = dx / lead; wy = dy / lead;
         const wl = Math.sqrt(wx * wx + wy * wy), cap = vmax * SP.ZIEHEN;
         if (wl > cap) { wx *= cap / wl; wy *= cap / wl; }
         const braking = wx * wx + wy * wy < p.vx * p.vx + p.vy * p.vy;
         tau = (braking ? 0.03 : 0.08) / agil;
       }
-      const k = Math.min(1, dt / tau);
+      const k = Math.min(1, dz / tau);
       p.vx += (wx - p.vx) * k; p.vy += (wy - p.vy) * k;
-      p.x += p.vx * dt; p.y += p.vy * dt;
+      p.x += p.vx * dz; p.y += p.vy * dz;
       if (p.keyMode || held) { p.tx = p.x; p.ty = p.y; }
       if (p.x < 14) { p.x = 14; p.vx = 0; } else if (p.x > W - 14) { p.x = W - 14; p.vx = 0; }
       if (p.y < 50) { p.y = 50; p.vy = 0; } else if (p.y > V.H - V.bot) { p.y = V.H - V.bot; p.vy = 0; }

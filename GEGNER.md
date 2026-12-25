@@ -490,15 +490,46 @@ Signaturwaffen (`js/data/signatur.js`, Angriff `js/game/signatur.js`, Beute `js/
 
 ### 8.5 Wirkung von Treffern
 
-Das Feld `hit: { push, stun, root }` steht an Geschossen, Strahlen und Gegnern und wird mit dem Schaden weitergereicht (`sys.hurt(schaden, quelle)`). push = Stärke (1 = kräftig), stun und root in Sekunden. Was es bewirkt, legt `js/game/impact.js` fest: push 1 = `SP.IMPACT.push` Einheiten Weg.
+Das Feld `hit: { push, stun, root, wk }` steht an Geschossen, Strahlen und Gegnern und wird mit dem Schaden weitergereicht (`sys.hurt(schaden, quelle)`). push = Stärke (1 = kräftig), stun und root in Sekunden. Was es bewirkt, legt `js/game/impact.js` fest: push 1 = `SP.IMPACT.push` Einheiten Weg.
 
 Bossteile schleudern das Schiff (`bodyHit`): 43 bis 58 % der Feldbreite je nach Tempo und Masse des Teils, 0,38 bis 0,5 s ohne Steuerung, danach 0,9 s Berührungsschutz (Blinken), in dem Teile das Schiff nur beiseiteschieben. Normale Gegner stoßen nach ihrem Radius, jedes übrige Geschoss gibt einen kurzen Ruck ohne Steuerverlust. Bilder: Gegnerschau `m=wucht`; Selbsttest W (`js/tests/wucht.js`).
 
 | Angriff | Wirkung | Zeichen |
 |---|---|---|
 | Breitseite des Goliath, Kanonenschüsse, Rammen normaler Gegner | Stoß 0,5 bis 1,8 | weiße Doppelwinkel vor dem Geschoss |
-| Lichtbogen des Kopplers, Ionenlanze, Sonnenlanze des Erebos | Betäubung 0,35 bis 0,5 s | gelbe Blitzzacken |
 | Fäden der Arachne | Festhalten 0,6 s | hellblaue Kristalle auf der Warnlinie |
+
+**Angriffe mit eigener Wirkung** (`wk`, seit 25.12.2026). Werte und Zuordnung: `js/data/wirkung.js`, Regeln: `js/game/wirkung.js`, Selbsttest `js/tests/wirkung.js`, Messung: `BALANCE.md` 27. Das Zeichen läuft in der Farbe der Wirkung an Warnlinie und Geschoss mit.
+
+| Wirkung | Was sie tut | Zeichen am Angriff |
+|---|---|---|
+| Stunned | Steuerung und Waffen aus, so lange auch kein Schaden | violette Blitzzacken |
+| Slowed | Schiff fliegt 55 % seines Tempos, neue Ansagen dauern 1,3-mal so lang | hellblaue Eiskristalle |
+| Weapons offline | alle Waffen schweigen, die Fähigkeit bleibt | grünes Kreuz im Ring |
+| Shield shorted | 30 % des vorhandenen Schilds verpuffen, er lädt so lange nicht nach | blauer zerbrochener Ring |
+| Hooked | reißt das Schiff bis zu 95 Einheiten zum Angreifer, nie näher als 150 an ihn heran | weißer Widerhaken |
+
+| Wer | Angriff | Wirkung | Dauer |
+|---|---|---|---|
+| Goliath | Bugkanone ab Phase 2 (einzige Wirkung in Mission 1) | Stunned | 0,45 s |
+| Hydra | Atem des Kopfs mit der Thermal Lance, ab Phase 2 | Slowed | 1,8 s |
+| Leviathan | Strahl aus dem Maul | Weapons offline | 1,8 s |
+| Arachne | gezielter Einzelschuss | Hooked | 0,5 s |
+| Matriarchin | Suchschwarm | Shield shorted | 4 s |
+| Erebos | Sonnenlanze; Nova | Stunned; Shield shorted | 0,5 s; 4 s |
+| Narziss | Strahl | Weapons offline | 1,8 s |
+| Janus | Waffen mit Kälte | Slowed | 1,4 s |
+| Fenris, Kronos Phase 3 | Biss von unten | Stunned | 0,6 s |
+| Kronos | Zeiger | Slowed | 2 s |
+| Nyx | Precision Shot; Plasma Cannon | Weapons offline; Slowed | 1,6 s; 1,8 s |
+| Mine | Druckwelle | Stunned | 0,4 s |
+| Koppler | Lichtbogen | Weapons offline | 1,4 s |
+| Panzer ab Mission 2 | Energieblase | Slowed | 1,2 s |
+| jeder Träger einer Waffe mit Ionen | Treffer | Shield shorted | 3 s |
+| jeder Träger einer Waffe mit Kälte | Treffer | Slowed | 1,4 s |
+| Zwischengegner | jede zweite Salve, die Mündung zeigt es beim Laden | je nach Name, `waechter` in der Tabelle | 0,4 bis 3,5 s |
+
+Regeln: Es läuft höchstens eine Wirkung. Nach ihrem Ende greift 5 s lang keine weitere, der Treffer zählt dann wie jeder andere. Nach jeder Wirkung ist das Schiff mindestens 0,6 s unverwundbar. Schutzimpuls und Phasenmodus verhindern sie und beenden eine laufende (nicht die Betäubung, in der sich keine Fähigkeit auslösen lässt), Reflexion wirft das Geschoss zurück.
 
 ### 8.6 Offen
 

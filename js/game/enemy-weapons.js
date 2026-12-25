@@ -25,8 +25,8 @@
     return e;
   }
   function makeElite(e) { const E = A.elite; e.elite = true; e.r *= E.size; e.R *= E.size; e.z *= E.size; e.hp = e.maxhp = e.hp * E.hp; return e; }
-  /* Wirkung der Waffe w auf das Schiff (Feld hit: { push, stun, root }), nach Waffe oder Zutat; ohne Eintrag keine. */
-  function hitOf(w) { const H = A.hit; if (SP.has(H, w.id)) return H[w.id]; for (const b in w.tg) if (SP.has(H, b)) return H[b]; return undefined; }
+  /* Wirkung der Waffe w auf das Schiff (Feld hit: { push, stun, root, wk }), nach Waffe oder Zutat, Kälte immer; ohne Eintrag keine. wk = Angriff mit eigener Wirkung (js/data/wirkung.js) */
+  function hitOf(w) { const H = A.hit; if (SP.has(H, w.id)) return H[w.id]; for (const b in w.tg) if (SP.has(H, b)) return H[b]; return w.frost > 0 ? { wk: 'frost' } : undefined; }
   const dmgOf = function (w, kind) { return A.dmg[kind === 'aim' ? 'bullet' : kind] * (1 + A.perLvl * (w.lvl - 1)); };
 
   /* Eine Salve der Waffe w von (x, y) in Richtung a: Aussehen und Art wie beim Spieler, Zahl, Tempo und Schaden nach SP.ARMS.
@@ -124,10 +124,10 @@
     if (m.k === 0) {
       m.t -= dt; if (!p.dead) m.a = turn(m.a, aim, 3 * dt);
       if (m.t > 0 || e.block || S.test || p.dead || e.y < 14 || e.y > V.H * 0.62 || S.over || (S.endlos && sys.endlosDicht())) return;
-      m.k = 0.001;
+      m.k = 0.001; sys.wirkArm(e, m);   // Zeichen der Wirkung an Mündung und Geschoss (wirkung.js)
       const q = (e.def.solid ? 26 : 14) * e.z;   // Geschütz: Strahl beginnt außerhalb des Sockels
-      if (m.kind === 'beam') beams(e, m.w, function () { return [m.x + Math.cos(m.a) * q, m.y + Math.sin(m.a) * q, m.a]; }, { beam: { warn: T } });
-      if (m.kind === 'front') eFront({ w: m.w, src: e, x: m.x, y: m.y, a: m.a, warn: T, at: function (f) { f.x = m.x; f.y = m.y; if (f.t < f.warn * A.lock) f.a = m.a; } });
+      if (m.kind === 'beam') beams(e, m.w, function () { return [m.x + Math.cos(m.a) * q, m.y + Math.sin(m.a) * q, m.a]; }, { beam: { warn: T, hit: m.hit || null } });
+      if (m.kind === 'front') eFront({ w: m.w, src: e, x: m.x, y: m.y, a: m.a, warn: T, hit: m.hit || null, at: function (f) { f.x = m.x; f.y = m.y; if (f.t < f.warn * A.lock) f.a = m.a; } });
       return;
     }
     m.k = Math.min(1, m.k + dt / T);   // Ankündigung läuft: m.k = 0..1
@@ -139,7 +139,7 @@
     m.n = m.kind === 'flame' ? 9 : m.kind === 'charge' && m.w.salvo > 1 ? 4 : m.w.tg.kanone && m.w.count < 3 ? 3 : 1;
     if (m.kind === 'flame') { m.gap = 0.055; m.o = { n: Math.min(3, m.w.count) }; }
     if (m.kind === 'charge') m.o = { n: Math.min(8, m.w.count) };
-    m.o.lenkt = S.stufe >= A.lenk.ab && A.lenk.waffen.indexOf(m.w.id) >= 0;
+    m.o.hit = m.hit || null; m.o.lenkt = S.stufe >= A.lenk.ab && A.lenk.waffen.indexOf(m.w.id) >= 0;
   }
   function free(e) { if (e.def.solid) G.S.eb[G.S.eb.length - 1].free = 0.25; }   // Geschütz: kurz frei vom eigenen Sockel
   /* Besondere Flugbahnen der Gegnergeschosse (Wellenbahn, schwache Zielsuche, kurze Flammen) */
