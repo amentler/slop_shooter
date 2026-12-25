@@ -12,15 +12,15 @@
     /* Waffen in der Reihenfolge, in der sie dazukommen. x, y = Sitz am Schiff (Grundmaße, y nach vorn).
        leicht  feuert in Salven, Ansage und Schaden wie bei jedem Gegner (SP.ARMS). Dabei keine Strahlwaffe unter den ersten drei: Der Zwischengegner bliebe an ihr hängen (e.hold)
        schwer  lädt sichtbar auf, und Nyx steht dabei still: vor = Ansage (Grundzeit), rast = Anteil, ab dem die Richtung steht, dreh = so schnell zielt sie nach,
-               n, arc, sp, r = Salve (Tempo mal Mission wie bei jedem Geschoss), dmg = Schaden vor dem Faktor der Mission, linie = Ziellinie über das ganze Feld
+               n, arc, sp, r = Salve (Tempo mal Mission wie bei jedem Geschoss), dmg = Schaden vor dem Faktor der Mission, linie = Ziellinie über das ganze Feld, wk = Wirkung des Treffers (js/data/wirkung.js)
        sucht   die einzige suchende: Tempo und Drehung des Seeker Plasma Shot in Spielerhand (tempo = Waffe, nach der sie sich richtet; dreh wie w.homing in combat.js), zeit = so lange lenkt sie.
                Ausnahme von der Regel in SP.ARMS.lenk, vom Auftraggeber für diese eine Waffe verlangt; dafür der kleinste Schaden */
     waffen: [
       { id: 'gauss', x: -8, y: 9 },
       { id: 'schrot', x: 8, y: 9 },
-      { id: 'gewehr_lader', x: 0, y: 14, vor: 1.45, rast: 0.68, dreh: 2.6, n: 1, sp: 400, r: 7, dmg: 24, linie: true },
+      { id: 'gewehr_lader', x: 0, y: 14, vor: 1.45, rast: 0.68, dreh: 2.6, n: 1, sp: 400, r: 7, dmg: 24, linie: true, wk: 'nyxLader' },
       { id: 'rail', x: -16, y: 5 },
-      { id: 'blase_lader', x: 16, y: 5, vor: 1.6, rast: 0.6, dreh: 2.2, n: 1, sp: 150, r: 17, dmg: 27 },
+      { id: 'blase_lader', x: 16, y: 5, vor: 1.6, rast: 0.6, dreh: 2.2, n: 1, sp: 150, r: 17, dmg: 27, wk: 'nyxBlase' },
       { id: 'streu_blase_drohne_lader', x: 0, y: -3, vor: 1.7, rast: 0.9, dreh: 3, n: 3, arc: 1.5, sp: 180, r: 6, dmg: 5, sucht: { tempo: 'streu_blase_drohne', dreh: 4.2, zeit: 1.5 } }
     ],
     /* Ausweichen: sieht = so weit voraus (Sekunden) bemerkt er ein Geschoss, reakt = so lange braucht er dafür, dauer und mal = Satz zur Seite, breit = Abstand, den er hält.

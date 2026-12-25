@@ -774,7 +774,7 @@
     q = im(); G.sys.hurt(5, { hit: { stun: 0.4 } }, 0, 1); q.go(1); q.p.inv = 0; G.sys.hurt(5, { hit: { stun: 0.4, push: 1.2 } }, 1, 0); const i5 = !(q.p.stunT > 0) && q.p.kvx * q.p.kt <= SP.IMPACT.jolt + 0.01; q.go(SP.IMPACT.immune); q.p.inv = 0; G.sys.hurt(5, { hit: { stun: 9 } }, 1, 0);
     ok('I nach einer Wirkung kurz unempfindlich, keine Ketten; Dauer begrenzt', i5 && q.p.stunT > 0 && q.p.stunT <= SP.IMPACT.stunMax); G.stop();
     ok('I kein Treffer ist aus voller Gesundheit tödlich', SP.IMPACT.cap < 1 && SP.LEVELS.every(function (l, i) { const x = im(i), full = x.p.hull + x.p.shield; G.sys.hurt(1e6, null, 0, 1); const r2 = !x.p.dead && x.p.hull + x.p.shield >= full * 0.5; G.stop(); return r2; }));
-    ok('I leichte Kugeln ohne Wirkung, schwere, Minen und Rammen mit', !SP.ENEMIES.jaeger.fire.hit && SP.ENEMIES.panzer.fire.hit.push > 0 && SP.ENEMIES.mine.blast.hit.stun > 0 && SP.ENEMIES.mine.hit.stun > 0 && SP.IMPACT.ramHit.min > 0 && SP.ENEMIES.panzer.fire.dmg > (SP.ENEMIES.jaeger.fire.dmg || 10));
+    ok('I leichte Kugeln ohne Wirkung, schwere, Minen und Rammen mit', !SP.ENEMIES.jaeger.fire.hit && SP.ENEMIES.panzer.fire.hit.push > 0 && G.sys.wirkArt(SP.ENEMIES.mine.blast.hit) === 'stun' && SP.ENEMIES.mine.hit.stun > 0 && SP.IMPACT.ramHit.min > 0 && SP.ENEMIES.panzer.fire.dmg > (SP.ENEMIES.jaeger.fire.dmg || 10));
     Object.assign(va, keepA); s.credits = 0;
     }
     /* J: Waffen der Gegner, ihre Beute, Gestalt und Angriffe der Bosse */
@@ -815,7 +815,7 @@
       for (let k = 0; k < 1500; k++) {
         S.p.inv = 1; e.hp = e.maxhp * (k < 800 ? 0.95 : 0.1); D.update(1 / 60);
         if (e.y > 100) { rx = Math.max(rx, Math.abs(e.x - W2)); e.hits.forEach(function (h) { ry = Math.max(ry, Math.abs(h[1])); if (!isFinite(h[0] + h[1] + h[2])) bad.push(id + ' Trefferfläche'); }); }
-        S.eb.concat(S.ebeams).forEach(function (b) { if (seen.has(b)) return; seen.add(b); sg[(b.style || '') + (b.arm || b.w ? (b.arm || b.w).id : b.look || '') + (b.style ? '' : b.color)] = 1; if (b.hit && (b.hit.stun > 0.6 || b.hit.root > 0.8 || !(b.hit.push || b.hit.stun || b.hit.root))) bad.push(id + ' Wirkung'); });
+        S.eb.concat(S.ebeams).forEach(function (b) { if (seen.has(b)) return; seen.add(b); sg[(b.style || '') + (b.arm || b.w ? (b.arm || b.w).id : b.look || '') + (b.style ? '' : b.color)] = 1; if (b.hit && (b.hit.stun > 0.6 || b.hit.root > 0.8 || !(b.hit.push || b.hit.stun || b.hit.root || G.sys.wirkArt(b.hit)))) bad.push(id + ' Wirkung'); });
       }
       look[e.hits.length + '|' + Math.round(e.hr)] = 1; sign[Object.keys(sg).sort().join()] = 1; cols[SP.BOSSES[id].color] = 1;
       if (e.phase < 3 || Object.keys(sg).length < 3 || typeof SP.gfx.art.boss[id] !== 'function') bad.push(id + ' ' + e.phase + ' ' + Object.keys(sg).join('+'));

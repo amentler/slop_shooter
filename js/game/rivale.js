@@ -16,7 +16,7 @@
   function einrichten(e, stufe) {
     e.made = e.type; e.nyx = true; e.z = Z; e.R = B.r; e.r = B.r * Z;
     sys.setHits(e, B.hits.map(function (h) { return h.slice(); }));
-    e.alle = B.waffen.map(function (q) { const m = sys.armOf(q.id + ':' + stufe); m.q = q; m.schwer = !!q.vor; m.linie = !!q.linie; m.mx = q.x * Z; m.my = q.y * Z; if (q.sucht) m.hit = undefined; return m; });
+    e.alle = B.waffen.map(function (q) { const m = sys.armOf(q.id + ':' + stufe); m.q = q; m.schwer = !!q.vor; m.linie = !!q.linie; m.mx = q.x * Z; m.my = q.y * Z; if (q.sucht) m.hit = undefined; if (q.wk) m.hit = { wk: q.wk, push: 1 }; return m; });
     e.modus = 'jagd'; e.mt = 2; e.vx = 0; e.vy = 0; e.zx = W / 2; e.zy = 130; e.wegT = 0; e.dash = 0; e.ruheT = 1; e.sieht = 0; e.brennt = 0; e.spur = [{ m: null, gap: 0.6 }, { m: null, gap: 1.1 }]; e.dran = 0; e.schwerI = 0; e.seite = SP.rng() < 0.5 ? -1 : 1;
     sys.schildAn(e, { teil: B.schild, rate: 0, nach: 99, pause: 99, farbe: B.huelle, zart: 0.55, r: 33 * Z, bruch: function (e) { e.tarnRuhe = Math.min(e.tarnRuhe, B.tarn.bruch); } });   // Schild weg: bald sucht er die Tarnung
   }
@@ -95,7 +95,7 @@
   }
   function feuern(e, m) {
     const S = G.S, q = m.q, n0 = S.eb.length;
-    sys.salvo(m.w, m.x + Math.cos(m.a) * 14 * Z, m.y + Math.sin(m.a) * 14 * Z, m.a, { n: q.n, arc: q.arc || 0, sp: q.sp, r: q.r, hit: q.sucht ? null : undefined });
+    sys.salvo(m.w, m.x + Math.cos(m.a) * 14 * Z, m.y + Math.sin(m.a) * 14 * Z, m.a, { n: q.n, arc: q.arc || 0, sp: q.sp, r: q.r, hit: q.sucht ? null : m.hit });
     for (let i = n0; i < S.eb.length; i++) {
       const b = S.eb[i]; b.dmg = q.dmg * S.L.dmgMul;
       if (q.sucht) { const v = SP.buildWeapon(q.sucht.tempo + ':' + m.w.lvl, S.st).speed, a = Math.atan2(b.vy, b.vx); b.vx = Math.cos(a) * v; b.vy = Math.sin(a) * v; b.homing = q.sucht.dreh; b.lead = q.sucht.zeit; b.nah = 0; }

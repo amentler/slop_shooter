@@ -128,6 +128,8 @@ Reihenfolge = Ladereihenfolge in `index.html`. Eine Datei darf **beim Laden** nu
 | `js/game/skills.js` (U3, Tabelle mit U5) | Skills: `game.SKILLS`, `useSkill`. | Schiffe |
 | `js/game/drops.js` (U3) | Münzen, Drops, Einsammeln. | Balancing |
 | `js/game/impact.js` | Trefferwirkungen am Spielerschiff: Stoß, Schleudern durch Bosse, Betäubung, Festhalten; Wackeln, Randschein, Vibration. | Balancing |
+| `js/data/wirkung.js`, `js/game/wirkung.js`, `js/tests/wirkung.js` | Angriffe mit eigener Wirkung (`SP.WIRKUNG`, `hit: { wk: Name }`): betäubt, verlangsamt, Waffen aus, Schild kurzgeschlossen, Haken; Schutzzeit, Zwischengegner. | Balancing |
+| `js/game/moment.js` | Nach einem harten Treffer (`SP.MOMENT`): Wackeln des Bildes, Zeitlupe in `FX.frameDt`, dumpfer Ton (`A.schock` in `js/audio.js`). Nie im Zeitraffer. | Balancing |
 | `js/game/status.js` (C2) | Zustände und Reaktionen an Gegnern. | Waffen |
 | `js/game/rammen.js`, `js/tests/rammen.js` | Zusammenstoß mit Gegnern (Werte `SP.RAMM`): Klassen klein, mittel, Zwischengegner, Boss; Schaden, Abprall, Schutzzeit, kein Durchfliegen. Steuerung und Waffen sperrt nur `sys.sperren` (die längere Sperre gilt, nie die Summe), `sys.stumm()` sagt, ob gerade alles schweigt. | Gegner |
 | `js/game/strom.js`, `js/tests/ausfall.js` | Energieverbrauch je Bild, Vorwarnung, Totalausfall (`p.aus` = Restzeit, `sys.stromReicht`, `sys.stromZahle`); Werte `SP.AUSFALL`. | Balancing |
