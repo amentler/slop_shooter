@@ -73,7 +73,7 @@ Szenarien. Angegeben sind Schiff, Waffenstufen und Neupreis.
 | 11 | Aegis, St. 6–8 (4.044) | Seraph, St. 6–8 (4.424) | Aegis des Auftraggebers, von Hand gesetzt |
 
 In Klammern der Neupreis. Ab Mission 10 bleibt Geld übrig (Tight 0,6, Strong 1,5 Mio): Dann ist alles bis zur erlaubten Stufe gekauft, der
-Rest wartet auf den Seraph oder den Endlosmodus. Die Versuche stehen in `BALANCE.md`, Abschnitt 29.
+Rest wartet auf den Seraph oder den Endlosmodus. Die Versuche stehen in `BALANCE.md`, Abschnitt 30.
 
 **Pech und Glück** (halb so viele Waffenfunde und nichts gebaut / doppelte Funde und jede Fusion), Kampfkraft gegenüber der mittleren Reihe:
 Pech 89 bis 100 %, Glück 99 bis 117 %. Pech ist also keine Sackgasse, weil Geld den Ausfall ersetzt. Eine Wiederholung bringt in jedem Fall

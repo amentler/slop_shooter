@@ -82,7 +82,7 @@
   A.upItem = function (k, slot) {
     const p = SP.parseGear(k), into = slot >= 0;
     if (!p || (into ? !fitOk(p.d.art, slot) || SP.fitAt(SP.save.ship, p.d.art, slot) !== k : SP.gearFree(k) < 1)) return no('none');
-    if (p.lvl >= SP.EQ_MAX_LVL) return no('max');
+    if (p.lvl >= SP.gearMax(p.id)) return no('max');
     const r = { lvl: p.lvl + 1 };
     return buy(SP.itemUpCost(p.id, p.lvl), function () { r.key = SP.gearRaise(k, into ? { kind: p.d.art, slot: slot } : null); }, r);
   };
