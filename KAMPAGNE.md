@@ -153,7 +153,7 @@ So ist es gebaut und aktiv (`js/data/kampagne.js`, `js/model/kampagne.js`): Stat
 - **Szenarien.** 30, je drei zu jeder Mission außer der fünften: Dort fliegt man ein geliehenes Flugzeug, die eigene Ausrüstung zählt nicht. Sie heißen nach der Nummer ihrer Mission (`m7-passend` = Mission 7), die Ausrüstung kommt aus der Geldkurve. Urteile zu alten Szenarien gleicher Kennung gelten nicht weiter.
 ## 6. Bauplan
 
-**Stand:** Schritt 0 bis 6 sind fertig, Schritt 7 läuft. Bis Schritt 6 blieb die alte Kampagne in Kraft. Neue Missionen erscheinen vorher einzeln als freiwillige „Sondereinsätze“; die Proben aus dem Prüfstand ziehen mit Schritt 1b dorthin um. Jede Mechanik und jede neue Mission bekommt eigene Dateien, damit mehrere Agenten nebeneinander arbeiten können. `index.html`, `world.js` und die Vergleichswerte ändert nur, wer zusammenführt.
+**Stand:** Schritt 0 bis 7 sind fertig, die neue Kampagne ist eingeschaltet und gemessen (`BALANCE.md`, Abschnitt 30). Bis Schritt 6 blieb die alte Kampagne in Kraft. Neue Missionen erscheinen vorher einzeln als freiwillige „Sondereinsätze“; die Proben aus dem Prüfstand ziehen mit Schritt 1b dorthin um. Jede Mechanik und jede neue Mission bekommt eigene Dateien, damit mehrere Agenten nebeneinander arbeiten können. `index.html`, `world.js` und die Vergleichswerte ändert nur, wer zusammenführt.
 
 | Schritt | Inhalt | Dateien | Gleichzeitig |
 |---|---|---|---|

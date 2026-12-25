@@ -1949,7 +1949,7 @@ an ihre Regeln: Er schweigt bei den Riesen, macht Feuerpausen, wenn der Reaktor 
 | 6 Minengürtel | Arachne (Nyx als Zwischengegner) | 1,7 | 70 | 274 | 3,3 | 1,7 |
 | 7 Kernschmelze | Janus | 2,2 | 71 | 143 | 1,7 | 3,3 |
 | 8 Schlund | Erebos | 2,3 | 59 | 245 | über 6,3 | 2,7 |
-| 9 Spiegelbild | das eigene Schiff, dann Narziss | 2,0 | 70 | 130 | über 7 | über 4,0 |
+| 9 Spiegelbild | das eigene Schiff, dann Narziss | 2,5 | 68 | 132 | über 7 | über 4,0 |
 | 10 Echo | Matriarchin | 2,2 | 84 | 123 | 3,0 | 2,7 |
 | 11 Herzwerk | Kronos | 1,8 | 52 | 214 | über 6,0 | über 4,3 |
 
