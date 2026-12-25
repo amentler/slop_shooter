@@ -354,6 +354,8 @@
     l.paid = 0; l.tf = 0; l.hier++;
     return done({ nr: l.nr, total: plus, zulage: zulage(a, u, r.zulage), hier: l.hier });
   };
+  /* Verstärkung (ENDLOS.md 5.6): Aufschlag auf Hülle, Schild und Schaden nach den Niederlagen an der anstehenden Etappe des Laufs l; 0 = keiner */
+  SP.endlosHilfe = function (l) { const V = SP.ENDLOS.verstaerkung; return l && l.hier > 0 ? Math.min(V.max, Math.round(V.je * l.hier * 100) / 100) : 0; };
   /* „Lauf beenden": art = Art, ohne Angabe der betretene Lauf. Meldet die Auswertung (siehe beenden). */
   A.endlosEnde = function (art) {
     if (art === undefined || art === null) art = aktiv();

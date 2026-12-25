@@ -1,6 +1,6 @@
 # Endlosmodus
 
-Stand: 25.12.2026. Gebaut sind END-1 bis END-4, END-8, Meilensteine und der Umbau „wirklich endlos" (1.3, 1.5, 5.5); offen sind END-5 bis END-7. Grundlage: `MISSIONEN.md`, `WIRTSCHAFT.md`, `GEGNER.md`, `SPIELSPASS.md`,
+Stand: 25.12.2026. Gebaut sind END-1 bis END-4, END-8, Meilensteine der Umbau „wirklich endlos" (1.3, 1.5, 5.5), das Gewitter mit Elite und Verschärfungen (3.4, 3.7) und die Verstärkung (5.6); offen sind END-5 bis END-7. Grundlage: `MISSIONEN.md`, `WIRTSCHAFT.md`, `GEGNER.md`, `SPIELSPASS.md`,
 `BALANCE.md` 13, `ARCHITEKTUR.md`.
 
 Zahlen sind gerechnete Startwerte [V], soweit nichts anderes dabeisteht; END-7 misst sie nach.
@@ -217,13 +217,13 @@ Zwischen ganzen Werten wird bei Leben geometrisch, sonst linear gerechnet.
 
 | Hebel | Formel | Obergrenze |
 |---|---|---|
-| Dichte (Budget) | 12 + 4 × (G − 1) | 34 je Sekunde, ab G 6,5 |
+| Dichte der Wellen (Budget) | 12 + 4 × (G − 1) | 34 je Sekunde, ab G 6,5; darüber wächst sie über die Schwärme (3.7) |
 | Tempo der Gegner | × (1 + 0,02 × (G − 1)) auf `ENEMY_SPEED` | ×1,2 |
 | Tempo der Geschosse | `shot` = 1 + 0,08 × (G − 1) auf `ENEMY_SHOT_SPEED` | ×1,6; kein Geschoss schneller als 340 px/s |
 | Schussabstand | ÷ (1 + 0,03 × (G − 1)) | ÷1,3; Vorwarnzeiten bleiben immer gleich |
-| Anteil Elitegegner (`SPIELSPASS.md`) | 0 bis G 2, dann +3 % je G | 25 %, höchstens drei gleichzeitig |
+| Anteil Elitegegner (`SPIELSPASS.md`) | nach der Etappe (3.7): 4 / 8 / 12 / 16 % ab Etappe 6 / 10 / 20 / 30 | mindestens 4 s Abstand; nur der erste je Etappe lässt seine Waffe so sicher fallen wie in der Kampagne |
 | Waffenträger je Etappe | 1, ab G 4 2, ab G 7 3 | 3 und der Abschluss |
-| Verschärfungen (3.4) | ab G 6 eine, ab G 9 zwei | 2 |
+| Verschärfungen (3.4) | nach der Etappe: ab 11 eine, ab 21 zwei, ab 31 drei je Sektor | 3 |
 
 Stand nach END-8. Leben und Schaden sind die Spalten der Kampagne vom 24.12.2026 (Schaden geglättet, damit er nie fällt); ändern sie sich dort, werden sie hier nachgezogen.
 Auf alle drei Zeilen kommt der Faktor der Veredelung (10.3). Die Boss-Leben zielen auf 30–45 s (2.2). Im Bot-Flug dauern Bosse ab Etappe 10 meist noch länger (10.4).
@@ -240,31 +240,33 @@ Vorgabe des Auftraggebers: Gegner benutzen Waffen, die auch der Spieler hat, und
 
 ### 3.4 Verschärfungen
 
-Ab etwa G 6 ist die Dichte ausgereizt; dann wechselt das Spiel seine Regeln, nicht nur seine Zahlen. Eine Verschärfung gilt für einen Sektor und steht auf jeder Karte.
+Mit den Etappen wechselt das Spiel seine Regeln, nicht nur seine Zahlen. Eine Verschärfung gilt für einen Sektor und steht mit einem Satz auf jeder Karte. Die Reihenfolge ist je Lauf gemischt;
+jeder Sektor nimmt die nächsten. Gebaut (`SP.ENDLOS.verschaerfungen`, eine Zeile je Verschärfung):
 
-| Name | Wirkung | schließt aus |
+| Name | Wirkung | entfällt |
 |---|---|---|
-| Rückenwind | Gelände und Gegner sinken 15 % schneller | Gang |
-| Splitterhülle | jeder fünfte Gegner zerfällt in zwei Scherben | Brutschiff |
-| Heiße Front | Kühlung −20 %, dafür doppelt so viele Kühlkapseln | – |
-| Schildwall | jede Schlusswelle hat zwei Bollwerke in der ersten Reihe | – |
-| Jagdstaffel | in der Atempause kreuzen vier Querläufer | Etappe 1 des Sektors |
+| Rückenwind (Tailwind) | Gegner sind 15 % schneller, das Gelände nicht | – |
+| Splitterhülle (Shard Shells) | jeder fünfte Gegner aus den Wellen zerfällt in zwei Scherben | – |
+| Heiße Front (Hot Front) | Waffen kühlen 20 % langsamer, dafür führt jeder Abschuss etwas Hitze ab | – |
+| Schildwall (Shield Wall) | zwei Bollwerke führen die letzte Welle an | im Gang; solange Bollwerke noch nicht vorkommen |
+| Jagdstaffel (Hunter Wing) | mitten in der Etappe kreuzen vier Querläufer | im Gang |
 
 ### 3.5 Grenzen für Handy und Lesbarkeit
 
 | Größe | Grenze | Wirkung an der Grenze |
 |---|---|---|
-| lebende Gegner ohne Minen und Scherben | 24 | die Wellenuhr wartet, nichts entfällt |
+| lebende Gegner ohne Minen, Scherben und Schwarm | 24 | die Wellenuhr wartet, nichts entfällt |
+| Schwarmgegner (3.7) | 14 / 28 / 40 / 50 ab Etappe 6 / 10 / 20 / 30 | der nächste Schwarm wird kleiner oder fällt aus |
+| Kettenknalle (3.7) | 6 bis 20 je Sekunde, 24 wartend | weitere Abschüsse platzen gewöhnlich |
 | Minen und Scherben | 14 | Leger und Brut setzen aus |
-| Gegnergeschosse | 90 | normale Gegner verschieben den Schuss, Abschlussgegner nie |
+| Gegnergeschosse | 90, ab Etappe 10 / 20 / 30: 100 / 120 / 140 | normale Gegner verschieben den Schuss, Abschlussgegner nie |
 | gleichzeitige Angriffsarten | 3, mit Boss 2 | prüft der Generator |
 | freie Bahn | mindestens 70 px, Vorwarnung mindestens 0,55 s | wie `MISSIONEN.md` 3.2 |
 | Meteoriten | 10 | Abstand der Brocken wächst |
 
 Rechenzeit: Die schwerste erzeugte Etappe darf höchstens 15 % mehr je Bild kosten als Mission 3, die dichteste der Kampagne.
 
-**Was die Dichte bremst** (Code und Bot-Flüge vom 25.12.2026, Aegis, C = 10: 176 Abschüsse in Etappe 9, 103 in 19, 100 in 29; nie mehr als 49 der 90 Geschosse): Das Budget endet bei 34 je Sekunde, also ab G 6,5. Danach wachsen nur Leben, Schaden und Tempo, bis auch das Tempo bei G 11
-endet. Mehr Gegner auf dem Schirm gibt es ab da nicht; Elite, Waffenträger und Verschärfungen (END-6), die das Bild dichter machen sollen, fehlen noch.
+**Was die Dichte bremste** (Bot-Flüge vom 25.12.2026, Aegis, C = 10: 176 Abschüsse in Etappe 9, 103 in 19, 100 in 29): Das Budget der Wellen endet bei G 6,5, danach wuchsen nur Leben, Schaden und Tempo. Deshalb kommt ab Etappe 6 das Gewitter dazu (3.7).
 
 ### 3.6 Zielwerte
 
@@ -277,6 +279,53 @@ Ein Lauf hat kein Ziel, an dem er enden soll. Gemessen wird, wie oft man an eine
 | längste Serie an einer Etappe | höchstens 6 | höchstens 3 |
 
 Bis Etappe 10 dauert ein Lauf rund 12 min reine Flugzeit, bis Etappe 30 mit Wiederholungen etwa eine Stunde.
+
+---
+
+### 3.7 Gewitter
+
+Vorgabe: Am Ende soll es „ein krasses Effektgewitter" werden. Ab Etappe 6 wird es mit jeder Etappe voller, mit deutlichen Sprüngen bei 10, 20 und 30. Etappe 1 bis 5 bleiben unberührt.
+Viele schwache Gegner, die in Mengen platzen, statt weniger zäher. Zahlen in `SP.ENDLOS.sturm`, Programm in `js/game/sturm.js`.
+
+| ab Etappe | Schwarm | alle | im Bild | Elite | letzte Schüsse | Verschärfungen |
+|---|---|---|---|---|---|---|
+| 6 | 5 +0,5 je Etappe | 5 s | 14 | 4 % | – | – |
+| 10 | 13 +0,4 | 3,8 s | 28 | 8 % | 25 % der Abschüsse je 1 Geschoss | 1 (ab 11) |
+| 20 | 20 +0,4 | 3,4 s | 40 | 12 % | 40 % je 2 | 2 (ab 21) |
+| 30 | 26 +0,2, höchstens 34 | 2,9 s | 50 | 16 % | 50 % je 3 | 3 (ab 31) |
+
+- **Mehr Treffer, dafür leichtere:** Jeder Treffer am Schiff kostet ab Etappe 6 / 10 / 20 / 30 noch 95 / 85 / 75 / 70 % und höchstens 90 / 75 / 60 / 50 % dessen, was er sonst dürfte. So bleibt das Gedränge zu
+  überstehen. Die Werte der Gegner aus 3.2 und 10.3 bleiben unangetastet.
+- **Schwärme** fliegen neben den Wellen des Plans und während des ganzen Bosskampfs, in fünf Formationen, jede mit einer freien Bahn von 80 px. Schwarmgegner haben 30 % des Lebens ihres Typs,
+  sind kleiner und halten die Wellenuhr nicht auf. Ein Zusammenstoß kostet so viel wie ein Geschoss, nicht den ganzen Schild, und nie einen Flügelmann.
+- **Lohn:** 20 % der Münzen einer Etappe liegen bei den Schwärmen, in höchstens rund 25 Stücken. Die Summe der Etappe bleibt gleich.
+- **Letzter Schuss:** Ein Teil der Abgeschossenen gibt langsame Schüsse grob in Richtung Schiff ab, nie aus der Nähe und von höchstens 4 / 6 / 8 Abgeschossenen je Sekunde. So wachsen die Geschosse mit den eigenen Abschüssen.
+- **Kettenknall:** Die Veredelung einer Waffe entscheidet, wie ihre Abschüsse platzen; das Waffenblatt nennt die nächste Schwelle. Er wirkt erst ab Etappe 6.
+
+| Veredelung ab | +3 | +8 | +16 | +28 | +45 |
+|---|---|---|---|---|---|
+| Radius (px) | 44 | 54 | 64 | 74 | 86 |
+| Glieder der Kette | 1 | 2 | 3 | 4 | 5 |
+| Blitze zu weiteren Gegnern | 0 | 1 | 2 | 3 | 4 |
+| dazu | – | weißer Kernring | Nachglühen, Nachbarn brennen | Entladung nach 45 Abschüssen | Entladung nach 32 |
+
+  Schwarmgegner im Radius platzen immer, andere verlieren 20 % vom Leben des Abgeschossenen. Jeder Knall kostet den Boss 0,2 % seines Lebens, eine Entladung 2 %: Schwärme zu zerlegen verkürzt den Bosskampf.
+  Die Entladung zerreißt den ganzen Schwarm im Bild. Ihr Bildblitz folgt dem Schalter gegen Blitze; bei „Bewegung reduzieren" bleibt von ihr ein dünner Ring.
+- **Lesbarkeit:** Schiff und Gegnergeschosse liegen in der Zeichenreihenfolge über allen Effekten. Dicht beieinander liegende Knalle zeigen nur noch Ringe, damit nichts weiß ausbrennt.
+
+Gemessen am 25.12.2026 mit dem Bot (Aegis, C = 10, Referenz-Veredelung, unverwundbar, ein Startwert); vorher → nachher:
+
+| Etappe | 5 | 10 | 11 | 20 | 21 | 30 | 31 |
+|---|---|---|---|---|---|---|---|
+| Abschüsse | 93 → 93 | 64 → 395 | 116 → 289 | 68 → 585 | 103 → 357 | 97 → 744 | 81 → 508 |
+| Abschüsse je Sekunde | 0,8 → 0,8 | 0,5 → 3,6 | 1,8 → 4,6 | 0,6 → 5,4 | 1,5 → 5,6 | 0,8 → 8,8 | 1,5 → 9,2 |
+| Gegnergeschosse, höchstens | 51 → 51 | 16 → 19 | 22 → 27 | 51 → 64 | 23 → 41 | 16 → 71 | 18 → 65 |
+| Bosskampf (s) | 84 → 84 | 93 → 78 | – | 88 → 72 | – | 97 → 53 | – |
+
+Corsair, C = 3: 19 → 351 Abschüsse in Etappe 10, 15 → 490 in 20, höchstens 2 → 584 in 30.
+
+Bildzeit (Edge ohne Grafikkarte, 378 × 654, 1500 Bilder, Mittel in ms; die Läufe schwanken um rund 3 ms): Etappe 5: 8 → 9, Etappe 10: 10 → 11, Etappe 20: 10 → 11, Etappe 30: 7 → 14. Die
+Partikelgrenze wurde nachher nie erreicht. Auf einem echten Handy ist es noch zu prüfen (9.4).
 
 ---
 
@@ -393,7 +442,17 @@ halb in Waffen und halb in Geräte geht und das Schiff vorher 80 % der Gegnerst�
 | Von null, vorher | 59 · +18 % | 547 · +25 % | 2 265 · +8 % | 5 528 · +1 % |
 | Von null, jetzt | 59 · +18 % | 547 · +25 % | 2 497 · +10 % | 18 664 · +6 % |
 
-Gerechnet als ganzer Lauf bis Etappe 55 mit einem Spieler, der gleich stark wie die Gegner sein muss: höchstens 1,2 Niederlagen je Etappe im Mittel jedes Zehnerblocks, vorher bei C = 3 ab Etappe 21 über 100 je Etappe.
+Dazu kommt seit dem zweiten Schritt die Verstärkung (5.6): Nach drei Niederlagen sind es auf jeder Etappe zusammen mindestens 20 %.
+
+Gerechnet (ohne Verstärkung) als ganzer Lauf bis Etappe 55 mit einem Spieler, der gleich stark wie die Gegner sein muss: höchstens 1,2 Niederlagen je Etappe im Mittel jedes Zehnerblocks, vorher bei C = 3 ab Etappe 21 über 100 je Etappe.
+
+### 5.6 Verstärkung
+
+Das Geld allein bringt spät im Lauf nur 5 bis 6 % nach drei Niederlagen. Mehr Zulage würde Siege genauso erhöhen und den Spieler dauerhaft davonziehen lassen. Deshalb hebt jede Niederlage an
+einer Etappe zusätzlich **Hülle, Schild und Schaden um 5 %**, höchstens 100 % (`SP.ENDLOS.verstaerkung`, `SP.endlosHilfe`). Sie gilt bis zum Sieg über diese Etappe und verfällt dann. Name und Anzeige sind
+die der Kampagne („Reinforcement +15%"): in der Station nach der Niederlage und beim Start. Sie bringt nichts, was man behält; absichtliches Sterben lohnt sich also nicht.
+
+**Mehrere Schritte auf einmal:** Unter „Refine +n" stehen „×10" und „Max" mit dem Preis vor dem Kauf; „Max" nennt die Zahl der Schritte, die das Geld aus Veredelungskasse und Credits hergibt.
 
 ---
 
@@ -544,6 +603,8 @@ Reichweite ist deshalb eine Obergrenze; für echte gute Spieler zählt ein Probe
 5. Die Gefahr startet bei „Mit meinem Schiff" am Kampagnenstand, nicht an der Stärke des Schiffs. Aufrüsten macht den Lauf also leichter und länger.
 6. C bleibt für einen Lauf fest; wer zwischendurch eine Mission gewinnt, profitiert ab dem nächsten.
 7. Keine Bestenliste gegen andere Spieler; dafür bräuchte es einen Server.
+8. Sprünge und Schwärme hängen an der Etappe, nicht an der Gefahr, damit jeder Lauf bei 10, 20 und 30 denselben Moment hat (3.7).
+9. Wiederholen lohnt sich über eine Verstärkung statt über mehr Geld, weil Geld auch die Siege überbezahlen würde (5.6).
 
 ### 9.2 Abweichungen von anderen Konzepten
 
@@ -591,7 +652,7 @@ sollten auch immer stärker werden im gleichen maße." Geht den Obergrenzen in 3
 
 - Schritt n → n + 1 kostet `p0 × (n + 1)` Credits, p0 = 5 000.
 - Wirkung wächst linear: Faktor `1 + 0,2 × n`. Linear statt mit Zins, damit gleichmäßiges Verteilen nie schlechter ist als alles auf eine Waffe und keine Zahl ausufert.
-- **Waffen:** Schaden samt Brand. Hitze, Energie, Geschosszahl und Reichweite bleiben.
+- **Waffen:** Schaden samt Brand, dazu ab +3 der Kettenknall in fünf Stufen (3.7). Hitze, Energie, Geschosszahl und Reichweite bleiben.
 - **Geräte ohne Grenze:** Panzerplatte (Hülle), Kapazitätsgenerator (Schild), Schnelllader (Aufladung), Reparaturmodul, Co-Pilot-Sitz, Kühler, Energiegenerator.
   Bei Hülle, Schild und Aufladung wirkt der Faktor auf den ganzen Schiffswert, sonst hielte er mit dem Gegnerschaden nicht Schritt.
 - **Kanzel:** Die Veredelung von Co-Pilot-Sitz und Co-Waffe zählt zusammen (`1 + 0,2 × (a + b)`). Malgenommen wüchse der Schaden im Quadrat.

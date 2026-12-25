@@ -50,26 +50,29 @@
   };
 
   /* ---------- Kaufen ---------- */
-  /* Was kostet der nächste Schritt? art 'w' = Waffe, 'g' = Gerät; slot = Fassung, deren Exemplar gemeint ist (ohne: eines aus dem Lager;
-     bei Waffen, wenn alle eingebaut sind, das erste). Liefert { ok, why, price, fonds: davon aus der Veredelungskasse, v: heute, key: Schlüssel danach }.
+  /* Was kosten die nächsten n Schritte (Vorgabe 1)? n = 'max': so viele, wie das Geld hergibt, mindestens einer. art 'w' = Waffe, 'g' = Gerät; slot = Fassung, deren Exemplar gemeint ist (ohne: eines aus dem Lager;
+     bei Waffen, wenn alle eingebaut sind, das erste). Liefert { ok, why, price, fonds: davon aus der Veredelungskasse, v: heute, n: Schritte, key: Schlüssel danach }.
      why: 'none' · 'aus' kein Lauf betreten · 'closed' Händler zu · 'max' · 'credits' */
-  SP.vAngebot = function (art, k, slot) {
-    const w = art === 'w', p = w ? SP.parseKey(k) : SP.parseGear(k), into = slot >= 0, q = { ok: false, why: 'none', price: 0, fonds: 0, v: p ? p.v : 0, key: null };
+  SP.vAngebot = function (art, k, slot, n) {
+    const w = art === 'w', p = w ? SP.parseKey(k) : SP.parseGear(k), into = slot >= 0, q = { ok: false, why: 'none', price: 0, fonds: 0, v: p ? p.v : 0, n: 1, key: null };
     if (!p || (w ? SP.invCount(k) < 1 || (into && SP.save.slots[slot] !== k)
       : into ? !SP.fitThere(SP.save.ship, p.d.art, slot) || SP.fitAt(SP.save.ship, p.d.art, slot) !== k : SP.gearFree(k) < 1)) return q;
-    q.price = SP.vPreis(p.v); q.fonds = Math.min(q.price, SP.fonds()); q.key = w ? SP.keyOf(Object.assign({}, p, { v: p.v + 1 })) : SP.gearKey(p.id, p.lvl, p.v + 1);
+    const geld = SP.save.credits + SP.fonds(), kostet = function (n) { return SP.vWert(p.v + n) - SP.vWert(p.v); };
+    if (n === 'max') { n = Math.floor(SP.vFuer(SP.vWert(p.v) + geld) - p.v) + 1; while (n > 1 && kostet(n) > geld) n--; }   // vFuer rundet: von oben her genau
+    q.n = n = Math.max(1, Math.min(Math.max(1, E.max - p.v), Math.floor(+n || 1)));
+    q.price = kostet(n); q.fonds = Math.min(q.price, SP.fonds()); q.key = w ? SP.keyOf(Object.assign({}, p, { v: p.v + n })) : SP.gearKey(p.id, p.lvl, p.v + n);
     q.why = !SP.endlosAktiv() ? 'aus' : !SP.shopOpen() ? 'closed' : p.v >= E.max ? 'max' : SP.save.credits < q.price - q.fonds ? 'credits' : '';
     q.ok = !q.why;
     return q;
   };
   /* Bezahlen und Ändern sind eine Handlung. Liefern { key: neuer Schlüssel, v, cost } */
-  function kauf(art, k, slot, tausch) {
-    const q = SP.vAngebot(art, k, slot);
+  function kauf(art, k, slot, tausch, n) {
+    const q = SP.vAngebot(art, k, slot, n);
     if (!q.ok) return { ok: false, why: q.why, price: q.price };
     SP.save.credits -= q.price - q.fonds; if (q.fonds) SP.fondsAendern(-q.fonds, q.fonds);
     tausch(q.key);
     SP.commit();
-    return { ok: true, key: q.key, v: q.v + 1, cost: q.price };
+    return { ok: true, key: q.key, v: q.v + q.n, cost: q.price };
   }
   /* So viele Veredelungen an dem, was gerade am Schiff sitzt, gibt das Geld her (die billigsten zuerst, höchstens bis) */
   SP.vMoeglich = function (bis) {
@@ -79,6 +82,7 @@
     while (v.length && n < bis) { const i = v.indexOf(Math.min.apply(null, v)), p = SP.vPreis(v[i]); if (p > geld) break; geld -= p; v[i]++; n++; }
     return n;
   };
-  A.veredelWaffe = function (k, slot) { return kauf('w', k, slot, function (nk) { SP.invTausch(k, nk, slot); }); };
-  A.veredelGeraet = function (k, slot) { return kauf('g', k, slot, function (nk) { SP.gearTausch(k, nk, slot >= 0 ? { kind: SP.parseGear(k).d.art, slot: slot } : null); }); };
+  /* n = Schritte auf einmal (Zahl oder 'max'), Vorgabe 1 */
+  A.veredelWaffe = function (k, slot, n) { return kauf('w', k, slot, function (nk) { SP.invTausch(k, nk, slot); }, n); };
+  A.veredelGeraet = function (k, slot, n) { return kauf('g', k, slot, function (nk) { SP.gearTausch(k, nk, slot >= 0 ? { kind: SP.parseGear(k).d.art, slot: slot } : null); }, n); };
 })();
