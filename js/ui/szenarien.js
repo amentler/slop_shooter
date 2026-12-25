@@ -9,7 +9,7 @@
 
   const waffe = function (k) { const p = SP.parseKey(k); return name(p.id) + ' ' + p.lvl + (p.rate || p.crit ? ' (F' + p.rate + ' C' + p.crit + ')' : ''); };
   function blatt(s) {
-    const L = SP.LEVELS[s.m], z = s.ziel, d = SP.SHIPS[s.schiff], von = function (a, k) { return num(a[0], k) + ' to ' + num(a[1], k); };
+    const L = SP.missionVon(s.m), z = s.ziel, d = SP.SHIPS[s.schiff], von = function (a, k) { return num(a[0], k) + ' to ' + num(a[1], k); };
     const geraete = s.geraete.map(function (k) { const p = SP.parseGear(k); return SP.ITEMS[p.id].name + ' ' + p.lvl; }).join(', ') || 'none';
     return '<div class="sz-b"><p class="sz-n">' + esc(s.name) + '</p><p><b>' + d.name + '</b> · Attributes ' + (Array.isArray(s.attr) ? s.attr.join(' / ') : 'each ' + s.attr) + '</p><p>' + s.waffen.filter(Boolean).map(waffe).join(', ') + (s.co ? '<br>Co-pilot: ' + waffe(s.co) : '') + '</p>' +
       '<p>Gear: ' + geraete + (s.kuehler ? '<br>Weapon coolers ' + (Array.isArray(s.kuehler) ? s.kuehler.join(' / ') : s.kuehler) : '') + '</p>' +
@@ -27,7 +27,7 @@
     if (da) h += '<div class="sz-f">' + btn('szAlle', '', 'Copy all reports (' + da + ')', 'fb-kopie') + '</div>';
     stufen().forEach(function (g) {
       const auf = g.sz.filter(function (s) { return s.id === offen; })[0];
-      h += '<section class="sz-l' + (auf ? ' on' : '') + '"><h4>Level ' + SP.stufe(g.m) + ' · ' + SP.LEVELS[g.m].name + '</h4><div class="sz-v">' + g.sz.map(function (s) {
+      h += '<section class="sz-l' + (auf ? ' on' : '') + '"><h4>Level ' + SP.stufe(g.m) + ' · ' + SP.missionVon(g.m).name + '</h4><div class="sz-v">' + g.sz.map(function (s) {
         const u = Z.urteil(s.id), an = s === auf;
         return '<button class="sz-a' + (an ? ' on' : '') + '" data-act="szOffen" data-arg="' + s.id + '" aria-expanded="' + an + '"><b>' + ART[s.art] + '</b><small>' + SP.SHIPS[s.schiff].name + '</small>' + (u ? '<i class="' + u + '">' + KURZ[u] + '</i>' : '') + '</button>';
       }).join('') + '</div>' + (auf ? blatt(auf) : '') + '</section>';

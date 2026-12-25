@@ -159,7 +159,7 @@
     return t.join(' · ');
   };
   const titel = function (D) {
-    const l = D.fluege[D.fluege.length - 1], K = D.kopf || {}, m = (l.sonder ? 'Trial ' : 'Mission ' + l.m + ' ') + ((l.welt || {}).mission || SP.LEVELS[l.m - 1].name);
+    const l = D.fluege[D.fluege.length - 1], K = D.kopf || {}, m = (l.sonder ? 'Trial ' : 'Mission ' + l.m + ' ') + ((l.welt || {}).mission || SP.missionVon(l.m - 1).name);
     return (D.sz ? 'Scenario ' + D.sz.id + ' “' + D.sz.name + '” (' + m + ', ' + (D.sz.teil === 'boss' ? 'boss only' : 'whole mission') + ')' : m + (l.pruefstand ? ' (Test Bench)' : ' (Campaign)')) + '\nVersion ' + (K.stand || 'checksum only') + ', game values ' + (K.daten || '–') + (K.alles ? '-' + K.alles : '') + (D.sz ? ', scenario ' + D.sz.summe : '') + ', flown ' + (K.zeit || '–');
   };
   /* Nur, was zählt: ausführlich der letzte Flug je Etappe, frühere Versuche in Kurzform. Ausrüstung steht im Kopf. */

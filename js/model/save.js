@@ -240,7 +240,7 @@
   SP.persist = function () {
     abgleich();
     if (SP.saveReadonly) return true;
-    try { localStorage.setItem(KEY, JSON.stringify(SP.root)); return true; } catch (e) { return false; }
+    return SP.kampagneSpeichern(KEY, JSON.stringify(SP.root));   // braucht er Platz, weichen die Sicherungen (js/model/kampagne.js)
   };
   SP.exportSave = function () { abgleich(); return JSON.stringify(SP.root, null, 1); };
   /* Bringt fremde Daten in die Form eines Spielstands und gibt ihn zurück, ohne SP.save zu setzen (null = neuer Stand). */
