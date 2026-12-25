@@ -191,7 +191,7 @@
       if (at >= 0 && !(id === 'schnell' && !at)) acts.push({ n: 'Gerät ' + id, c: SP.itemPrice(id), f: function () { SP.setFit(kind, at, SP.gearAdd(id, 1)); } });
       ship.fit[kind].forEach(function (k, i) {
         const p = SP.parseGear(k);
-        if (p && p.id === id && p.lvl < SP.EQ_MAX_LVL) acts.push({ n: 'Gerät ' + id + ' Stufe ' + (p.lvl + 1), c: SP.itemUpCost(id, p.lvl), f: function () { SP.gearRaise(k, { kind: kind, slot: i }); } });
+        if (p && p.id === id && p.lvl < SP.gearMax(id)) acts.push({ n: 'Gerät ' + id + ' Stufe ' + (p.lvl + 1), c: SP.itemUpCost(id, p.lvl), f: function () { SP.gearRaise(k, { kind: kind, slot: i }); } });
       });
     });
     for (let i = 0; i < d.slots; i++) if (!ship.fit.wcool[i]) acts.push({ n: 'Waffenkühler ' + (i + 1), c: SP.itemPrice('wkuehler'), f: function () { SP.setFit('wcool', i, SP.gearAdd('wkuehler', 1)); } });

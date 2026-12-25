@@ -79,7 +79,7 @@
       if (SP.has(SP.EQUIP, p[0])) devEq[p[0]] = +p[1] || 1;
     });
     if (q.get('co')) devEq.copilot = 1;
-    SP.devFit(s.ship, devEq, Math.min(SP.EQ_MAX_LVL, +q.get('eqlvl') || 1), q.get('wcool') ? Math.min(SP.EQ_MAX_LVL, +q.get('wcool') || 1) : undefined);
+    SP.devFit(s.ship, devEq, +q.get('eqlvl') || 1, q.get('wcool') ? Math.min(SP.EQ_MAX_LVL, +q.get('wcool') || 1) : undefined);
     if (q.get('gear')) q.get('gear').split(',').forEach(function (t) { const p = SP.parseGear(t.indexOf(':') < 0 ? t + ':1' : t); if (p) SP.gearAdd(p.id, p.lvl, 1, p.v); });
     if (q.get('mods')) {
       const keys = q.get('mods').split(',').map(key).filter(Boolean);
@@ -152,9 +152,9 @@
       SP.ATTRS.forEach(function (a) { ship.attrs[a.id] = 4; });
       return [id, SP.shipStats(id)];
     });
-    const costs = []; for (let i = 0; i < 10; i++) costs.push(SP.attrCost(i));
+    const costs = []; for (let i = 0; i < 11; i++) costs.push(SP.attrCost(i));
     /* Die Stufe einer Mission zählt nur mit, wenn sie von ihrem Platz abweicht (js/data/stufen.js) */
-    const text = JSON.stringify([ids, weapons, plain, full, costs, SP.ENEMIES, SP.BOSSES, SP.TERRAIN, SP.LEVELS, SP.ARMS, SP.ENEMY_SPEED, SP.ENEMY_SHOT_SPEED, SP.SMALL_DROP, SP.DROP_PTS, shipIds.map(function (id) { return SP.attrMax(id); }), SP.STREU, SP.AIM, SP.TRAITS.base.lader, SP.IMPACT, SP.RAMM, SP.DEALER, SP.ITEMS, SP.MOUNT, shipIds.map(function (id) { return [SP.SHIPS[id].mounts, SP.SHIPS[id].co || null]; })], function (k, v) { if (k === 'stufe' && SP.LEVELS[v - 1] === this) return undefined; return typeof v === 'number' ? Math.round(v * 1e9) / 1e9 : v; });
+    const text = JSON.stringify([ids, weapons, plain, full, costs, SP.ENEMIES, SP.BOSSES, SP.TERRAIN, SP.LEVELS, SP.ARMS, SP.ENEMY_SPEED, SP.ENEMY_SHOT_SPEED, SP.SMALL_DROP, SP.DROP_PTS, shipIds.map(function (id) { return [SP.attrMax(id), SP.attrMax(id, 'energy')]; }), SP.STREU, SP.AIM, SP.TRAITS.base.lader, SP.IMPACT, SP.RAMM, SP.DEALER, SP.ITEMS, SP.MOUNT, shipIds.map(function (id) { return [SP.SHIPS[id].mounts, SP.SHIPS[id].co || null]; })], function (k, v) { if (k === 'stufe' && SP.LEVELS[v - 1] === this) return undefined; return typeof v === 'number' ? Math.round(v * 1e9) / 1e9 : v; });
     SP.resetSave();
     let h = 0x811c9dc5;
     for (let i = 0; i < text.length; i++) {   // je Zeichen zwei Bytes (UTF-16), niederwertiges zuerst
@@ -751,10 +751,11 @@
     va.speed = 30; const g2 = SP.attrPoints('vanguard', 'speed') === 30 && act.collectAttr('vanguard', 'speed').why === 'max' && va.speed === 30;
     ok('G Obergrenze gilt für Drops und Käufe; mehr Punkte aus alten Spielständen bleiben und wirken', g1 && g2);
     const small = function (n) { const D = range(1); for (let i = 0; i < n; i++) { D.S.smallT = 0; G.sys.kill(D.spawnEnemy('drone', 200, 200)); } const r = { a: D.S.pickups.filter(function (u) { return SP.PICKUPS[u.type].attr; }), w: D.S.pickups.filter(function (u) { return SP.PICKUPS[u.type].item; }).length, c: D.S.coins.length }; G.stop(); return r; };
-    SP.ATTRS.forEach(function (a) { va[a.id] = cap5; }); va.hull = 0;
+    SP.ATTRS.forEach(function (a) { va[a.id] = Math.max(cap5, SP.attrMax('vanguard', a.id) * SP.ATTR_PTS); }); va.hull = 0;
     const g3 = small(20), g4 = g3.a.length === Math.ceil(cap5 / SP.DROP_PTS) && g3.a.every(function (u) { return u.type === 'hull'; });
     va.hull = cap5; const g5 = small(20);
-    ok('G volle Attribute fallen nicht mehr, was schon im Bild liegt, zählt mit; ist alles voll, fallen Münzen oder Waffen-Upgrades', g4 && g5.a.length === 0 && g5.w + g5.c > 20);
+    va.energy = cap5; const gE1 = small(20), gE2 = gE1.a.length === Math.ceil(SP.ATTR_PTS / SP.DROP_PTS) && gE1.a.every(function (u) { return u.type === 'energy'; });   // Energie fällt noch eine Stufe länger
+    ok('G volle Attribute fallen nicht mehr, was schon im Bild liegt, zählt mit; Energie reicht eine Stufe weiter; ist alles voll, fallen Münzen oder Waffen-Upgrades', g4 && gE2 && g5.a.length === 0 && g5.w + g5.c > 20);
     va.hull = 0; const HD = range(0), h0 = HD.S.p.hull; G.sys.applyPickup('hull');
     ok('G Hüllen-Upgrade wirkt sofort im Flug', HD.S.p.hull > h0 && near(HD.S.p.hull, HD.S.st.hull)); G.stop();
     /* I: Trefferwirkungen (js/game/impact.js) */
