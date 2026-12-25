@@ -371,6 +371,7 @@ Zwischengegner sind nicht gebaut.
 - [V] Nach jeder Etappe sind Werkstatt und Händler offen, abweichend von den Etappen der Kampagne. Man wählt zwischen zwei nächsten Etappen mit unterschiedlicher Gefahr und Beute.
 - [V] Gebaut: Nach einer Niederlage steht man mit allem Besitz in der Station und fliegt dieselbe Etappe noch einmal. Rettungskapseln gibt es nicht mehr, alte werden einmalig zu Credits. Bestwerte je Art sind reine Flugzeit und Wiederholungen bis Etappe 10, 20, 30 und so weiter. „Mit meinem Schiff“ geht der Zuschlag für hohe Etappen in eine Veredelungskasse, aus der nie Credits werden; das schützt die Kampagne.
 - [V] Ein Lauf lässt sich unterbrechen und später fortsetzen, auch nach dem Schließen der Seite.
+- [V] Bosskämpfe sind kurz und dicht: Bosse haben hier 20 % weniger Leben, greifen 1,2-mal so schnell an und brennen ab 45 s von selbst aus (Ziel 30 bis 45 s, `ENDLOS.md`).
 - [V] Die Steigerung kommt aus Dichte, Tempo, Elitegegnern, Waffenstufen und Verschärfungen, nicht nur aus Lebenspunkten. Regeln, Zahlen und Zielwerte stehen in `ENDLOS.md`.
 
 ## 5. Schiffe
