@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="css/werkstatt.css">
 <link rel="stylesheet" href="css/abschluss.css">
 <link rel="stylesheet" href="css/kacheln.css">
+<link rel="stylesheet" href="css/rezeptblatt.css">
 <link rel="stylesheet" href="css/titel.css">
 <link rel="stylesheet" href="css/ambiente.css">
 <link rel="stylesheet" href="css/pruefstand.css">
@@ -17,6 +18,7 @@
 <link rel="stylesheet" href="css/einsatz.css">
 <link rel="stylesheet" href="css/endlos.css">
 <link rel="stylesheet" href="css/kampagne.css">
+<link rel="stylesheet" href="css/achievements.css">
 </head>
 <body>
 <div id="app" data-ort="menu">
@@ -28,8 +30,10 @@
       <button class="btn pri big" id="menu-run" data-act="nav" data-arg="station" hidden></button>
       <button class="btn pri big" data-act="nav" data-arg="kampagne">Campaign</button>
       <button class="btn big" id="menu-endlos" data-act="endlosMenu">Endless</button>
+      <button class="btn big" data-act="nav" data-arg="szenarien">Scenarios</button>
       <button class="btn big" data-act="nav" data-arg="hangar">Hangar</button>
       <button class="btn big" data-act="nav" data-arg="werkstatt">Workshop</button>
+      <button class="btn big" id="menu-erfolge" data-act="nav" data-arg="erfolge">Achievements</button>
       <button class="btn big devonly" data-act="start" data-arg="test">Proving Ground</button>
       <button class="btn big devonly" data-act="nav" data-arg="pruefstand">Test Bench</button>
       <button class="btn big" data-act="nav" data-arg="spielstand">Options</button>
@@ -58,6 +62,7 @@
         </div>
         <div class="top-right"><span class="cr">◈ <b id="hud-credits">0</b></span><button class="btn" data-act="pause" aria-label="Pause">II</button></div>
         <div id="hud-boss"><span id="hud-bossname"></span><div class="bar boss sch"><i id="hud-bosssch"></i></div><div class="bar boss"><i id="hud-bossbar"></i></div></div>
+        <div id="hud-steuer" role="status"></div>
         <div id="hud-block"><div id="hud-weapons"></div><button id="hud-skill" data-act="skill"></button></div>
         <button class="btn" id="hud-test" data-act="testPanel">Weapons</button>
       </div>
@@ -68,6 +73,7 @@
 
 </div>
 <div id="toast"></div>
+<button id="erfolg" data-act="nav" data-arg="erfolge" tabindex="-1" aria-live="polite"></button>
 <div id="err"></div>
 <script src="js/core.js"></script>
 <script src="js/data/meta.js"></script>
@@ -96,9 +102,12 @@
 <script src="js/data/mechaniken.js"></script>
 <script src="js/data/echo.js"></script>
 <script src="js/data/endlos.js"></script>
+<script src="js/data/geldkurve.js"></script>
 <script src="js/data/szenarien.js"></script>
 <script src="js/data/einsaetze.js"></script>
 <script src="js/data/spiegelbild.js"></script>
+<script src="js/data/achievements.js"></script>
+<script src="js/data/aufstellung.js"></script>
 <script src="js/model/catalog.js"></script>
 <script src="js/model/veredelung.js"></script>
 <script src="js/model/signatur.js"></script>
@@ -119,6 +128,7 @@
 <script src="js/audio/lage.js"></script>
 <script src="js/audio/musik.js"></script>
 <script src="js/model/einbau.js"></script>
+<script src="js/model/rezeptblatt.js"></script>
 <script src="js/model/ship-traits.js"></script>
 <script src="js/model/run.js"></script>
 <script src="js/model/kampagne.js"></script>
@@ -128,8 +138,10 @@
 <script src="js/model/flugblatt.js"></script>
 <script src="js/model/szenarien.js"></script>
 <script src="js/model/einsatz.js"></script>
+<script src="js/model/geldkurve.js"></script>
 <script src="js/model/endlos.js"></script>
 <script src="js/model/endlosplan.js"></script>
+<script src="js/model/achievements.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/gfx/shapes.js"></script>
 <script src="js/gfx/textures.js"></script>
@@ -168,6 +180,7 @@
 <script src="js/gfx/beute.js"></script>
 <script src="js/gfx/render.js"></script>
 <script src="js/gfx/deaths.js"></script>
+<script src="js/gfx/bosswelle.js"></script>
 <script src="js/gfx/mech-mauer.js"></script>
 <script src="js/gfx/mech-schott.js"></script>
 <script src="js/gfx/mech-tank.js"></script>
@@ -175,6 +188,7 @@
 <script src="js/gfx/ship-art.js"></script>
 <script src="js/gfx/skills.js"></script>
 <script src="js/gfx/spiegelbild.js"></script>
+<script src="js/gfx/abzeichen.js"></script>
 <script src="js/game/core.js"></script>
 <script src="js/game/schild.js"></script>
 <script src="js/game/combat.js"></script>
@@ -184,6 +198,7 @@
 <script src="js/game/wild.js"></script>
 <script src="js/game/enemy-weapons.js"></script>
 <script src="js/game/impact.js"></script>
+<script src="js/game/rammen.js"></script>
 <script src="js/game/einschlag.js"></script>
 <script src="js/game/enemies.js"></script>
 <script src="js/game/ansage.js"></script>
@@ -209,6 +224,7 @@
 <script src="js/game/bericht.js"></script>
 <script src="js/game/metrik.js"></script>
 <script src="js/game/endlos.js"></script>
+<script src="js/game/achievements.js"></script>
 <script src="js/game/spiegelbild.js"></script>
 <script src="js/game/mech.js"></script>
 <script src="js/game/mech-mauer.js"></script>
@@ -226,6 +242,7 @@
 <script src="js/ui/workshop.js"></script>
 <script src="js/ui/hitze.js"></script>
 <script src="js/ui/bench.js"></script>
+<script src="js/ui/rezeptblatt.js"></script>
 <script src="js/ui/verkauf.js"></script>
 <script src="js/ui/testpanel.js"></script>
 <script src="js/ui/deathtest.js"></script>
@@ -248,6 +265,7 @@
 <script src="js/tests/anzeige.js"></script>
 <script src="js/tests/labor.js"></script>
 <script src="js/tests/verkauf.js"></script>
+<script src="js/tests/haendler.js"></script>
 <script src="js/ui/range.js"></script>
 <script src="js/ui/halle.js"></script>
 <script src="js/ui/ambiente.js"></script>
@@ -256,6 +274,7 @@
 <script src="js/tests/korona.js"></script>
 <script src="js/tests/zeichen.js"></script>
 <script src="js/tests/lesbar.js"></script>
+<script src="js/tests/bosswelle.js"></script>
 <script src="js/tests/arachne.js"></script>
 <script src="js/tests/stift.js"></script>
 <script src="js/tests/strahlen.js"></script>
@@ -267,11 +286,15 @@
 <script src="js/tests/blatt.js"></script>
 <script src="js/tests/hitze.js"></script>
 <script src="js/tests/lager.js"></script>
+<script src="js/tests/ziehen.js"></script>
+<script src="js/tests/meldung.js"></script>
 <script src="js/tests/strom.js"></script>
 <script src="js/tests/welten.js"></script>
 <script src="js/ui/station.js"></script>
 <script src="js/ui/abschluss.js"></script>
 <script src="js/ui/langdruck.js"></script>
+<script src="js/ui/steuerhinweis.js"></script>
+<script src="js/ui/speicher.js"></script>
 <script src="js/ui/pruefstand.js"></script>
 <script src="js/ui/flugblatt.js"></script>
 <script src="js/ui/szenarien.js"></script>
@@ -282,6 +305,9 @@
 <script src="js/ui/schleichflug.js"></script>
 <script src="js/ui/endlos.js"></script>
 <script src="js/ui/kampagne.js"></script>
+<script src="js/ui/achievements.js"></script>
+<script src="js/ui/zurueck.js"></script>
+<script src="js/ui/sicherung.js"></script>
 <script src="js/tests/etappen.js"></script>
 <script src="js/tests/titel.js"></script>
 <script src="js/tests/missionen78.js"></script>
@@ -295,11 +321,15 @@
 <script src="js/tests/bericht.js"></script>
 <script src="js/tests/pruefstand.js"></script>
 <script src="js/tests/kampagne.js"></script>
+<script src="js/tests/achievements.js"></script>
 <script src="js/tests/stufen.js"></script>
 <script src="js/tests/umstellung.js"></script>
+<script src="js/tests/fassung2.js"></script>
 <script src="js/tests/szenarien.js"></script>
+<script src="js/tests/geldkurve.js"></script>
 <script src="js/tests/einsatz.js"></script>
 <script src="js/tests/langdruck.js"></script>
+<script src="js/tests/bedienung.js"></script>
 <script src="js/tests/spiegelbild.js"></script>
 <script src="js/tests/schleichflug.js"></script>
 <script src="js/tests/kern.js"></script>
@@ -310,10 +340,14 @@
 <script src="js/tests/endlosneu.js"></script>
 <script src="js/tests/endlosplan.js"></script>
 <script src="js/tests/veredelung.js"></script>
+<script src="js/tests/schiffskauf.js"></script>
+<script src="js/tests/stufe-senken.js"></script>
 <script src="js/tests/mech-mauer.js"></script>
 <script src="js/tests/mech-schott.js"></script>
 <script src="js/tests/mech-tank.js"></script>
 <script src="js/tests/mech-wand.js"></script>
+<script src="js/tests/fehler.js"></script>
+<script src="js/tests/rammen.js"></script>
 <script src="js/dev.js"></script>
 <script src="js/main.js"></script>
 </body>

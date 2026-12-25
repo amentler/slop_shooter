@@ -7,7 +7,7 @@
     if (d) { d.style.display = 'block'; d.textContent = 'Error: ' + e.message + ' (' + String(e.filename).split('/').pop() + ':' + e.lineno + ')'; }
   });
   window.addEventListener('DOMContentLoaded', function () {
-    SP.load();
+    SP.load(); SP.gfx.quality.neu();
     SP.game.init();
     SP.ui.init();
     SP.syncDev();   // Entwicklermodus aus dem geladenen Spielstand (js/dev.js)
@@ -60,7 +60,7 @@
     if (!dev) { if (q.get('view')) SP.ui.show(q.get('view')); return; }
     SP.saveReadonly = true;
     const s = SP.save;
-    const key = function (t) { const p = t.split(':'), q2 = SP.parseKey(p[0] + ':' + (p[1] || 1) + ':' + (p[2] || 0) + ':' + (p[3] || 0) + (p[4] || p[5] ? ':' + (p[4] || '') : '') + (p[5] ? ':' + p[5] : '')); return q2 ? SP.keyOf(q2) : null; };
+    const key = function (t) { const p = t.split(':'), q2 = SP.parseKey(p[0] + ':' + (p[1] || 1) + ':' + (p[2] || 0) + ':' + (p[3] || 0) + ':' + (p[4] || '') + ':' + (p[5] || '') + ':' + (p[6] || '')); return q2 ? SP.keyOf(q2) : null; };
 
     if (q.get('selftest')) { document.title = 'SELFTEST ' + selftest(q.get('selftest')) + ' · FP ' + fingerprint(); return; }
     if (q.get('audiotest') && q.get('test') === null) { audiotest(); return; }
@@ -83,14 +83,14 @@
     if (q.get('gear')) q.get('gear').split(',').forEach(function (t) { const p = SP.parseGear(t.indexOf(':') < 0 ? t + ':1' : t); if (p) SP.gearAdd(p.id, p.lvl, 1, p.v); });
     if (q.get('mods')) {
       const keys = q.get('mods').split(',').map(key).filter(Boolean);
-      keys.forEach(function (k) { const p = SP.parseKey(k); SP.invAdd(p.id, p.lvl, 1, p.rate, p.crit, p.soll, p.v); });
+      keys.forEach(function (k) { const p = SP.parseKey(k); SP.invAdd(p.id, p.lvl, 1, p.rate, p.crit, p.soll, p.v, p.stell); });
       for (let i = 0; i < SP.MAX_SLOTS; i++) s.slots[i] = keys[i] || null;
       SP.game.setTestMods(keys.map(function (k) { return SP.parseKey(k).id; }));
       if (keys[0]) { SP.game.testLvl(SP.parseKey(keys[0]).lvl); SP.game.testUp('rate', SP.parseKey(keys[0]).rate); SP.game.testUp('crit', SP.parseKey(keys[0]).crit); }
     }
     if (q.get('co') && key(q.get('co'))) {
       const p = SP.parseKey(key(q.get('co')));
-      s.slots[SP.CO_SLOT] = SP.invAdd(p.id, p.lvl, 1, p.rate, p.crit, p.soll, p.v);
+      s.slots[SP.CO_SLOT] = SP.invAdd(p.id, p.lvl, 1, p.rate, p.crit, p.soll, p.v, p.stell);
     }
     SP.fixSlots(); SP.fitSlots();
     if (q.get('view')) SP.ui.show(q.get('view'));
@@ -154,7 +154,7 @@
     });
     const costs = []; for (let i = 0; i < 10; i++) costs.push(SP.attrCost(i));
     /* Die Stufe einer Mission zählt nur mit, wenn sie von ihrem Platz abweicht (js/data/stufen.js) */
-    const text = JSON.stringify([ids, weapons, plain, full, costs, SP.ENEMIES, SP.BOSSES, SP.TERRAIN, SP.LEVELS, SP.ARMS, SP.ENEMY_SPEED, SP.ENEMY_SHOT_SPEED, SP.SMALL_DROP, SP.DROP_PTS, shipIds.map(function (id) { return SP.attrMax(id); }), SP.STREU, SP.AIM, SP.TRAITS.base.lader, SP.IMPACT, SP.DEALER, SP.ITEMS, SP.MOUNT, shipIds.map(function (id) { return [SP.SHIPS[id].mounts, SP.SHIPS[id].co || null]; })], function (k, v) { if (k === 'stufe' && SP.LEVELS[v - 1] === this) return undefined; return typeof v === 'number' ? Math.round(v * 1e9) / 1e9 : v; });
+    const text = JSON.stringify([ids, weapons, plain, full, costs, SP.ENEMIES, SP.BOSSES, SP.TERRAIN, SP.LEVELS, SP.ARMS, SP.ENEMY_SPEED, SP.ENEMY_SHOT_SPEED, SP.SMALL_DROP, SP.DROP_PTS, shipIds.map(function (id) { return SP.attrMax(id); }), SP.STREU, SP.AIM, SP.TRAITS.base.lader, SP.IMPACT, SP.RAMM, SP.DEALER, SP.ITEMS, SP.MOUNT, shipIds.map(function (id) { return [SP.SHIPS[id].mounts, SP.SHIPS[id].co || null]; })], function (k, v) { if (k === 'stufe' && SP.LEVELS[v - 1] === this) return undefined; return typeof v === 'number' ? Math.round(v * 1e9) / 1e9 : v; });
     SP.resetSave();
     let h = 0x811c9dc5;
     for (let i = 0; i < text.length; i++) {   // je Zeichen zwei Bytes (UTF-16), niederwertiges zuerst
@@ -413,7 +413,7 @@
     ok('E Erstbonus nur beim ersten Abschluss einer Mission, eine Niederlage verbraucht ihn nicht', e1 && e2 && e3.first === 0 && e3.bonus === 0 && e4.first === SP.LEVELS[1].first && e5.first === 0 &&
       s.credits === 21 + 2 * SP.LEVELS[1].reward + SP.LEVELS[1].first && act.missionEnd({ idx: 'test', win: true, credits: 3 }).bonus === 0);
     const LV = SP.LEVELS, col = function (f) { return LV.map(function (l) { return l[f]; }).join(); };
-    ok('E Missionen: Prämie, Erstbonus und Boss-Credits nach WIRTSCHAFT.md', col('reward') === '4000,6600,10800,18000,30000,49000,80000,132000,218000,360000' && col('first') === '5000,8300,13500,22500,37500,61000,100000,165000,273000,450000' &&
+    ok('E Missionen: Prämie, Erstbonus und Boss-Credits nach GELDKURVE.md', col('reward') === '9000,9500,17000,30000,50000,85000,80000,132000,218000,360000' && col('first') === '2500,2500,4500,7500,12500,21000,100000,165000,273000,450000' &&
       LV.map(function (l) { return SP.BOSSES[l.boss].credits; }).join() === '2700,4500,7200,12150,20250,33300,60000,99000,164000,270000' && LV.every(function (l) { return l.creditMul >= 10; }));
     const eBase = Object.keys(SP.MODULES).filter(function (id) { return !SP.MODULES[id].from; }), attrSum = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(SP.attrCost).reduce(function (a, b) { return a + b; }, 0);
     ok('E Preise: Waffen, Schiffe, Attribute', eBase.map(function (id) { return SP.MODULES[id].price; }).sort(function (a, b) { return a - b; }).join() === '500,500,500,500,500,1200,1200,1200,1500,1500,1500,1500,2000,2000' &&
@@ -463,7 +463,7 @@
       const D = SP.game.dev(), p = D.S.p, x0 = p.x, goal = x0 + 120;
       let t90 = 0, bad = false;
       p.keyMode = false; p.tx = goal; p.ty = p.y;
-      for (let i = 0; i < 90; i++) { D.update(1 / 60); if (p.x > goal + 0.01 || p.vx < -0.01) bad = true; if (!t90 && p.x >= x0 + 108) t90 = i + 1; }
+      for (let i = 0; i < 90; i++) { const x = p.x; D.update(1 / 60); if (p.x > goal + 0.01 || p.vx < -0.01) bad = true; if (!t90 && p.x >= x0 + 108) t90 = (i + (x0 + 108 - x) / (p.x - x)) / 60 * 1000; }   // ms, zwischen den Bildern gemittelt
       SP.game.stop();
       return { t: t90, bad: bad, a: D.S.st.agility };
     };
@@ -473,13 +473,13 @@
       for (let i = 0; i < n; i++) { p.tx = 60 + weg; p.ty = p.y; D.update(1 / 60); v = Math.max(v, p.vx); }
       const r = { x: p.x - 60, v: v / D.S.st.speed }; SP.game.stop(); SP.ZIEHEN = alt; return r;
     };
-    ok('W Finger: kleine Wege sind mit und ohne Grenze gleich schnell, weite höchstens SP.ZIEHEN-mal so schnell wie das Schiff', near(zug(50, 6, SP.ZIEHEN).x, zug(50, 6, 99).x) && zug(50, 20, SP.ZIEHEN).x > 45 && zug(350, 30, SP.ZIEHEN).v <= SP.ZIEHEN + 1e-9 && zug(350, 30, SP.ZIEHEN).v > SP.ZIEHEN * 0.9 && zug(350, 10, SP.ZIEHEN).x < zug(350, 10, 99).x);
+    ok('W Finger: kleine Wege sind mit und ohne Grenze gleich schnell, weite höchstens SP.ZIEHEN-mal so schnell wie das Schiff', near(zug(35, 6, SP.ZIEHEN).x, zug(35, 6, 99).x) && zug(35, 20, SP.ZIEHEN).x > 31.5 && zug(350, 30, SP.ZIEHEN).v <= SP.ZIEHEN + 1e-9 && zug(350, 30, SP.ZIEHEN).v > SP.ZIEHEN * 0.9 && zug(350, 10, SP.ZIEHEN).x < zug(350, 10, 99).x);
     { const alt = SP.SCHADEN_NORMAL, D = (SP.game.start(0), SP.game.dev()), nimmt = function (idx, was) { D.S.stufe = idx + 1; const e = D.spawnEnemy('panzer', 200, 200) || D.S.enemies[D.S.enemies.length - 1]; e.hp = e.maxhp = 1e4; if (was) e[was] = true; SP.game.sys.damage(e, 100); const r = 1e4 - e.hp; e.dead = true; return r; };
       const vor = alt.every(function (x) { return x > 0; }) && alt.length === SP.STUFE_MAX; SP.SCHADEN_NORMAL = [1, 1.5]; const n0 = nimmt(0), n1 = nimmt(1), b1 = nimmt(1, 'boss'), w1 = nimmt(1, 'guard'); D.S.stufe = 1; SP.SCHADEN_NORMAL = alt; SP.game.stop();
       ok('W Schaden an normalen Gegnern: Faktor der Mission, nicht für Bosse und Wächter', vor && near(n0, 100) && near(n1, 150) && near(b1, 100) && near(w1, 100)); }
     const f0 = flight(0), f30 = flight(SP.ATTR_MAX * SP.ATTR_PTS);
     V.attrs.agile = 0;
-    ok('W Flug: wendiger heißt deutlich früher am Ziel, ohne Überschießen', f0.t > 0 && f30.t > 0 && f30.t <= f0.t * 0.75 && !f0.bad && !f30.bad && near(f30.a, flach(1.3, 1.5)));
+    ok('W Flug: wendiger heißt deutlich früher am Ziel, ohne Überschießen (' + Math.round(f0.t) + ' → ' + Math.round(f30.t) + ' ms)', f0.t > 0 && f30.t > 0 && f0.t - f30.t >= 40 && !f0.bad && !f30.bad && near(f30.a, flach(1.3, 1.5)));
     const oldSave = JSON.parse(SP.exportSave()); delete oldSave.ships.vanguard.attrs.agile; oldSave.ships.vanguard.attrs.hull = 6;
     ok('W alter Spielstand ohne Wendigkeit lädt mit 0 Punkten', SP.importSave(JSON.stringify(oldSave)) && SP.save.ships.vanguard.attrs.agile === 0 && SP.save.ships.vanguard.attrs.hull === 6);
     s = SP.save;
@@ -656,17 +656,17 @@
     };
     const hn = heatStep(null), hph = heatStep('phase');
     ok('R Phasenmodus: Feuerrate ×1,5 erzeugt ×1,5 Hitze', hn > 0 && near(hph, hn * 1.5));
-    const ram = function (inv, hitT, boss) {   // ein Panzer (oder der Boss) auf dem Schiff; liefert, ob er zerstört wurde und wie viel das Schiff verlor
+    const ram = function (inv, hitT, boss) {   // ein Panzer (oder der Boss) auf dem Schiff; liefert, ob er zerstört wurde und wie viel das Schiff verlor (Regeln: js/tests/rammen.js)
       s.ship = 'vanguard'; SP.game.start(0);
       const D = SP.game.dev(), p = D.S.p, was0 = p.hull + p.shield;
       D.S.enemies.length = 0; p.inv = inv; p.hitT = hitT; if (boss) SP.game.sys.spawnBoss(); else D.spawnEnemy('panzer', p.x, p.y);
       const e = D.S.enemies[0]; e.x = p.x; e.y = p.y;
       D.update(1 / 60);
-      const r = { dead: !!e.dead, lost: was0 - p.hull - p.shield, hitT: p.hitT }; land();
+      const r = { dead: !!e.dead, lost: was0 - p.hull - p.shield }; land();
       return r;
     };
     const rm1 = ram(0, 0), rm2 = ram(0.35, 0.35), rm3 = ram(1, 0), rm4 = ram(0.35, 0.35, true);
-    ok('R Zusammenstoß: zerstört den Gegner auch in den 0,35 s nach einem Treffer, dann ohne Schaden; Boss und god=1 unberührt', rm1.dead && rm1.lost > 0 && near(rm1.hitT, 0.35) && rm2.dead && near(rm2.lost, 0) && !rm3.dead && near(rm3.lost, 0) && !rm4.dead && near(rm4.lost, 0));
+    ok('R Zusammenstoß mit einem Panzer oder Boss kostet auch in den 0,35 s nach einem Treffer und zerstört ihn nicht; god=1 unberührt', !rm1.dead && rm1.lost > 0 && !rm2.dead && near(rm2.lost, rm1.lost) && !rm3.dead && near(rm3.lost, 0) && !rm4.dead && rm4.lost > rm1.lost);
     clear({ 'blase:1': 1 }); s.completed = {}; s.credits = SP.MODULES.lader.price;
     ok('R Kanone ist ohne abgeschlossene Mission kaufbar', SP.MODULES.lader.unlock === 0 && act.buyWeapon('lader').ok && n('lader:1') === 1 && s.credits === 0);
     /* R: Credits aus dem Flug bleiben bei Abbruch, Neustart und Verlassen der Seite, jeweils genau einmal */
@@ -688,11 +688,11 @@
       document.dispatchEvent(new Event('visibilitychange')); delete document.hidden; document.dispatchEvent(new Event('visibilitychange'));
       const c4 = s.credits === 690 && G.isPaused(); G.setPaused(false);
       S0().credits = 60; S0().over = 'lose'; S0().overT = 0; G.dev().update(1 / 60);
-      const c5 = s.credits === 700 && S0().ended; hide(); G.stop();
-      ok('R Seite verlassen im Flug: sofort gesichert, Weiterspielen und Missionsende zählen nichts doppelt', c3 && c4 && c5 && s.credits === 700);
+      const ende = 700 + Math.round(60 * SP.RUN.salvage[0] / SP.COINS.round) * SP.COINS.round, c5 = s.credits === ende && S0().ended;   // dazu die Bergung hide(); G.stop();
+      ok('R Seite verlassen im Flug: sofort gesichert, Weiterspielen und Missionsende zählen nichts doppelt', c3 && c4 && c5 && s.credits === ende);
       G.start('test'); S0().credits = 9; hide(); G.stop();
       SP.saveReadonly = true; G.start(0); S0().credits = 9; hide(); G.stop();
-      ok('R Testgelände und Entwicklerläufe schreiben nichts gut', s.credits === 700);
+      ok('R Testgelände und Entwicklerläufe schreiben nichts gut', s.credits === ende);
     } finally { SP.saveReadonly = keepRo; SP.persist = keepPersist; document.getElementById('overlay').className = ''; document.getElementById('overlay').innerHTML = ''; }
     }
     /* G: Gegner – der Tempofaktor wirkt auf jede Geschossquelle; jeder Abschuss hinterlässt etwas Erreichbares; kleine Upgrades */
@@ -846,7 +846,7 @@
       [['weapon', { id: 'laser', lvl: 2 }], ['rate'], ['crit'], ['hull'], ['wing']].forEach(function (x) { G.sys.applyPickup(x[0], x[1]); });
       D().credits = 500;
       exit(); SP.load();
-      const a = state(), m = more || 0, sum = SP.START_CREDITS + 500 + (m ? 70 + SP.LEVELS[0].reward + SP.LEVELS[0].first : 0);
+      const a = state(), m = more || 0, sum = SP.START_CREDITS + 500 + (m ? 70 + SP.LEVELS[0].reward + SP.LEVELS[0].first : 0) + (name === 'Niederlage' ? 500 * SP.RUN.salvage[0] : 0);   // Bergung
       if (!(a.w === 1 + m && a.r === 1 + m && a.k === 1 && a.h === SP.DROP_PTS * (1 + m) && a.g === 1 + m && a.c === sum && a.d === !!m)) bad.push(name + ' ' + JSON.stringify(a));
     };
     const left = function () {   // Boss besiegt, vier Fundstücke und eine Münze noch im Bild
@@ -974,7 +974,7 @@
         a2ok = SP.brokenSave() === '{nix' && localStorage.getItem(LSB) === '{nix' && SP.save.credits === SP.START_CREDITS && SP.save.inv['blase:1'] === 1;
         localStorage.setItem(LS, '42'); SP.load();
         a2num = SP.brokenSave() === '42' && SP.save.credits === SP.START_CREDITS;
-        SP.dropBrokenSave(); a2num = a2num && SP.brokenSave() === null;
+        SP.dropBrokenSave(); a2num = a2num && SP.brokenSave() === '{nix'; SP.dropBrokenSave(); a2num = a2num && SP.brokenSave() === null;
         localStorage.setItem(LS, '{"v":3,"eco":1,"credits":77}'); SP.load();
         a2num = a2num && SP.brokenSave() === null && SP.save.credits === 77;
         /* E: Spielstand aus der Zeit vor der Umstellung (ohne eco): Credits × 25, genau einmal – auch über Speichern und erneutes Laden */
@@ -1186,7 +1186,7 @@ s.recipes = {}; s.offer = []; SP.recipeList().filter(function (id) { return !SP.
     bench.shop('waffen'); SP.ui.wsTab('lager'); SP.ui.show('menu');
 
     SP.resetSave();
-    ok('E neuer Spielstand: Startkapital 3 000, ohne Umrechnung', SP.save.credits === 3000 && SP.START_CREDITS === 3000 && SP.save.eco === SP.ECO.v && (SP.resetSave(), SP.save.credits === 3000));
+    ok('E neuer Spielstand: ohne Geld, ohne Umrechnung', SP.save.credits === 0 && SP.START_CREDITS === 0 && SP.save.eco === SP.ECO.v && (SP.resetSave(), SP.save.credits === 0));
     s = SP.save;
     bloecke();   // Prüfungen aus js/tests/*
 

@@ -9,7 +9,7 @@
     const k = 'sb-glas-' + id;
     if (!seen[k]) { seen[k] = 1; art.part(k, 46, 46, function (c) {
       const leer = function () { const n = document.createElement('canvas'); n.width = c.canvas.width; n.height = c.canvas.height; return n; }, a = leer(), b = leer(), x = a.getContext('2d'), y = b.getContext('2d'), s = c.canvas.width / 92;
-      x.scale(s, s); x.translate(46, 46); gfx.drawShip(x, id, 0, 0, 1.45, 0, 0);
+      x.scale(s, s); x.translate(46, 46); gfx.werksfarbe = true; gfx.drawShip(x, id, 0, 0, 1.45, 0, 0); gfx.werksfarbe = false;
       y.drawImage(a, 0, 0); y.globalCompositeOperation = 'difference'; y.fillStyle = '#ffffff'; y.fillRect(0, 0, b.width, b.height);
       y.globalCompositeOperation = 'multiply'; y.fillStyle = '#74b4cc'; y.fillRect(0, 0, b.width, b.height);
       y.globalCompositeOperation = 'destination-in'; y.drawImage(a, 0, 0);

@@ -42,8 +42,8 @@
       if (i || !S || paused) return;
       const p = S.p;
       p.keyMode = false;
-      p.tx += dx / V.cssScale * 1.25;
-      p.ty += dy / V.cssScale * 1.25;
+      p.tx += dx / V.cssScale * SP.FINGER;
+      p.ty += dy / V.cssScale * SP.FINGER;
       clampTarget(p);
       e.preventDefault();
     });
@@ -54,12 +54,14 @@
     window.addEventListener('keydown', function (e) {
       if (!S || /^(TEXTAREA|INPUT)$/.test(e.target.tagName)) return;   // Notiz zum Flug
       keys[e.code] = true;
+      if (e.repeat) { if (e.code === 'Space' || e.code.indexOf('Arrow') === 0) e.preventDefault(); return; }   // gehalten: schaltet nicht noch einmal
       if (e.code === 'Space') { G.skill(); e.preventDefault(); }
       else if (e.code === 'Escape' || e.code === 'KeyP') { if (!S.ended) G.setPaused(!paused); }
       else if (/^Digit[1-6]$/.test(e.code)) G.toggleWeapon(e.code === 'Digit6' && S.weapons.length && S.weapons[S.weapons.length - 1].co ? S.weapons.length - 1 : +e.code.slice(5) - 1);   // 6 = Waffe des Co-Piloten (immer der letzte Knopf)
       else if (e.code.indexOf('Arrow') === 0) e.preventDefault();
     });
     window.addEventListener('keyup', function (e) { keys[e.code] = false; });
+    window.addEventListener('blur', function () { for (const k in keys) keys[k] = false; });   // das Loslassen kommt dann nicht mehr an
     document.addEventListener('visibilitychange', function () {
       if (document.hidden) { fing.length = 0; bank(true); if (S && !S.ended && !paused) G.setPaused(true); }
     });
@@ -69,13 +71,14 @@
   /* Schreibt die im laufenden Flug eingesammelten Credits gut, ohne Prämie: bei Abbruch, Neustart und wenn die Seite
      verlassen oder verdeckt wird. S.paid hält fest, was schon auf dem Konto ist – Weiterspielen, wiederholtes Sichern und
      das Missionsende (finish) zählen nichts doppelt. Testgelände und Entwicklerläufe (SP.saveReadonly) bleiben außen vor.
-     Ist der Boss schon besiegt, zählt der Flug als Sieg und wird ganz abgerechnet; zeigen = auch das Ergebnisfenster öffnen. */
+     Ist der Flug schon entschieden (Boss besiegt oder Schiff zerstört), wird er ganz abgerechnet, auch die Niederlage: Wer in den
+     Sekunden nach der Zerstörung neu startet, abbricht oder die Seite verlässt, entgeht ihr nicht. zeigen = auch das Ergebnisfenster öffnen. */
   const BANK_EVERY = 5;   // Sekunden: so oft wird auch während des Flugs gesichert, falls der Browser ohne Ankündigung endet
   function bank(zeigen) {
     if (!S || S.test || S.ended || SP.saveReadonly) return;
-    if (S.over === 'win') { finish(!zeigen); return; }
+    if (S.over) { finish(!zeigen); return; }   // gilt auch im Endlosmodus: js/game/endlos.js bucht Sieg wie Niederlage
+    if (S.endlos) { sys.endlosBank(); return; }   // Etappe des Endlosmodus: sichert Münzen und Flugzeit im Laufstand (js/game/endlos.js)
     if (S.credits <= S.paid) return;
-    if (S.endlos) { sys.endlosBank(); return; }   // Etappe des Endlosmodus: sichert im Laufstand (js/game/endlos.js)
     const n = S.credits - S.paid;
     S.paid = S.credits;
     SP.act.bankCredits(n);
@@ -116,7 +119,7 @@
   G.toggleWeapon = function (i) {
     if (!S || !S.weapons[i] || S.ended) return;
     const w = S.weapons[i];
-    if (w.charge) { if (w.ready && !S.p.overheat && !S.p.dead && !paused) return w.trig = true; return; }
+    if (w.charge) { if (w.ready && !S.p.overheat && !S.p.dead && !paused && !sys.ausgefallen(w) && !sys.stumm()) return w.trig = true; return; }
     w.on = !w.on; S.beams.length = 0; sys.weaponButtons();
   };
   sys.testUp = testUp; sys.testKeys = testKeys; sys.testCoKey = testCoKey;
@@ -129,7 +132,7 @@
     const st = o.st;
     return {
       blasts: [],   // geplante Nachexplosionen der Superwaffen: { t, x, y, r, dmg, color, burn }
-      idx: o.idx, stufe: o.stufe, L: o.L, stage: o.stage || 0, stages: o.stages || 1, guard: null, sum: o.sum || null, st: st, ship: SP.SHIPS[o.shipId], shipId: o.shipId,
+      idx: o.idx, stufe: o.stufe, L: o.L, stage: o.stage || 0, stages: o.stages || 1, guard: null, sum: o.sum || null, st: st, ship: SP.SHIPS[o.shipId], shipId: o.shipId, halter: o.halter || o.shipId,   // halter: das eigene Schiff, das gefundene Attributpunkte bekommt (ein Leihflugzeug behält nichts)
       test: o.test, endlos: o.endlos || null, weapons: o.weapons, extra: {}, loot: [], queue: o.queue, qi: 0, t: 0,
       enemies: [], pb: [], fronts: [], eb: [], ebeams: [], efronts: [], thin: 0, texts: [], beams: [],
       boss: null, bossSpawned: false, credits: 0, paid: 0, bankT: BANK_EVERY, found: {}, kills: 0,   // credits = im Flug eingesammelt, paid = davon schon gutgeschrieben (bank)
@@ -137,27 +140,28 @@
       up: Object.keys(SP.PICKUPS).reduce(function (a, k) { a[k] = 0; return a; }, {}),
       pickups: [], coins: [], wings: [], wingT: 0, dropT: rand(6, 10), smallT: rand(2, 4), maxShield: st.shield, crit: st.crit, spT: 1, spK: 0,
       p: { x: W / 2, y: V.H - V.bot - 82, tx: W / 2, ty: V.H - V.bot - 82, vx: 0, vy: 0, bank: 0, hull: st.hull, shield: st.shield,
-           sDelay: 0, inv: 0, hitT: 0, cd: 0, cdMax: st.cd, heat: 0, overheat: false, kuehl: 0, zieht: false, energy: st.energyCap, pf: 1, reflectT: 0, kvx: 0, kvy: 0, kt: 0.13, effT: 0, stunT: 0, rootT: 0, flingT: 0, touchT: 0, softT: 0, joltT: 0, rot: 0, skill: null, skillT: 0, dead: false, flash: 0 }
+           sDelay: 0, inv: 0, hitT: 0, cd: 0, cdMax: st.cd, heat: 0, overheat: false, kuehl: 0, zieht: false, energy: st.energyCap, pf: 1, reflectT: 0, kvx: 0, kvy: 0, kt: 0.13, effT: 0, stunT: 0, rootT: 0, flingT: 0, touchT: 0, softT: 0, joltT: 0, ausT: 0, ausRuhe: 0, ausW: -1, ramT: 0, rot: 0, skill: null, skillT: 0, dead: false, flash: 0 }
     };
   };
   /* st = Etappe (0 = erste); sum = was frühere Etappen desselben Zeitraffers ergaben (G.simulate);
-     el = { L, id }: eine fertige Etappe des Endlosmodus statt SP.LEVELS[idx] (G.endlosStart in js/game/endlos.js), idx ist dann ihre Stufe */
+     el = { L, id }: eine fertige Etappe des Endlosmodus statt der Mission idx (G.endlosStart in js/game/endlos.js), idx ist dann ihre Stufe */
   G.start = function (idx, st0, sum, el) {
     bank(); sys.berichtEnde('abbruch');   // Neustart aus der Pause: der alte Flug endet hier
     const test = idx === 'test', plan = el ? el.L : null, sonder = G.sonder; G.sonder = null;   // sonder: Level außerhalb von SP.LEVELS (js/game/schleichflug.js)
-    const save = SP.save, stage = test || plan || sonder ? 0 : st0 || 0, L = sonder || (test ? TESTLVL : plan || SP.stageLevel(SP.karte(idx), stage)), hilfe = test || plan || sonder || stage !== SP.runStage(idx) ? 0 : SP.hilfe(idx), st = SP.verstaerkt(SP.shipStats(save.ship), hilfe, idx);
+    const save = SP.save, stage = test || plan || sonder ? 0 : st0 || 0, L = sonder || (test ? TESTLVL : plan || SP.stageLevel(SP.karte(idx), stage)), hilfe = test || plan || sonder || stage !== SP.runStage(idx) ? 0 : SP.hilfe(idx);
+    const schiff = SP.mitLeihe(L, function () { return SP.save.ship; }), st = SP.verstaerkt(SP.mitLeihe(L, function () { return SP.shipStats(schiff); }), hilfe, idx);
     const saat = !test && !plan && !sonder && SP.szenario.an() ? Math.floor(SP.rng() * 4294967295) + 1 : 0;   // Szenario: Startwert der Aufstellung, steht im Bericht
     const queue = plan ? SP.withRng(plan.endlos.seed, function () { return sys.buildQueue(L); }) : saat ? SP.withRng(saat, function () { return sys.buildQueue(L); }) : sys.buildQueue(L);   // Endlos: auch die Zufallsspalten der Wellen folgen dem Startwert des Plans
     gfx.quality.neu();
     resize();
-    S = G.S = G.makeState({ idx: idx, stufe: plan ? idx + 1 : L.stufe || SP.stufe(idx), L: L, st: st, shipId: save.ship, test: test, queue: queue, stage: stage, stages: test || plan || sonder ? 1 : SP.stagesOf(SP.karte(idx)).length, sum: sum, endlos: plan ? sys.endlosFlug(el) : null,
-      weapons: test ? SP.loadout(testKeys(), st, testCoKey(), null, save.ship, true) : sys.leer(L) ? [] : SP.shipLoadout(st) });
+    S = G.S = G.makeState({ idx: idx, stufe: plan ? idx + 1 : L.stufe || SP.stufe(idx), L: L, st: st, shipId: schiff, halter: save.ship, test: test, queue: queue, stage: stage, stages: test || plan || sonder ? 1 : SP.stagesOf(SP.karte(idx)).length, sum: sum, endlos: plan ? sys.endlosFlug(el) : null,
+      weapons: test ? SP.loadout(testKeys(), st, testCoKey(), null, save.ship, true) : sys.leer(L) ? [] : SP.mitLeihe(L, function () { return SP.shipLoadout(st); }) });
     if (saat) S.saat = saat;
     S.hilfe = hilfe;   // Verstärkung: Aufschlag auf Hülle, Schild und bis Mission 6 Schaden (js/model/run.js)
     S.banner = plan ? sys.endlosBanner(L) : sys.stageBanner(L, stage);
     FX.reset(S, W, V.H); gfx.vorrat.mission(S);
     SP.audio.begin(plan ? plan.endlos.mission : S.stufe - 1);
-    sys.initTerrain(); sys.berichtStart(); sys.schleichStart(S);
+    sys.initTerrain(); SP.mitLeihe(L, sys.berichtStart); sys.schleichStart(S);
     paused = false;
     for (const k in keys) keys[k] = false;
     cancelAnimationFrame(raf);
@@ -170,7 +174,7 @@
   };
   G.stop = function () { bank(); sys.berichtEnde('abbruch'); cancelAnimationFrame(raf); S = G.S = null; paused = false; SP.audio.pause(false); SP.audio.music('menu'); };
   G.setPaused = function (v) {
-    if (!S || S.ended) return;
+    if (!S || S.ended || (v && S.over === 'lose')) return;   // nach der Zerstörung gibt es keine Pause mehr: gleich folgt das Ergebnis
     paused = v;
     for (const k in keys) keys[k] = false;
     last = performance.now();
@@ -207,7 +211,7 @@
     SP.audio.play(win ? 'win' : 'lose'); SP.audio.music('menu');
     /* earned = im Flug eingesammelt; reward = Prämie, first = Bonus für den ersten Abschluss (0, wenn schon abgeschlossen),
        bonus = beides zusammen (für Anzeigen, die nur eine Zeile kennen) */
-    SP.ui.onMissionEnd({ win: win, earned: S.credits, bonus: end.bonus, reward: end.reward, first: end.first, salvage: end.salvage, kills: S.kills, idx: S.idx, found: foundList() });
+    SP.ui.onMissionEnd({ win: win, earned: S.credits, bonus: end.bonus, reward: end.reward, first: end.first, salvage: end.salvage, vorbei: end.vorbei, kills: S.kills, idx: S.idx, found: foundList() });
   }
   function gift(w) { S.found.gift = { name: SP.MODULES[w.id].name.replace(/\u00AD/g, ''), n: 1, pts: false, key: SP.key(w.id, w.lvl), type: 'weapon' }; }   // Partnerwaffe zum Kombinieren (actions.js)
   function foundList() { return Object.keys(S.found).map(function (k) { return S.found[k]; }); }

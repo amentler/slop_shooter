@@ -9,7 +9,7 @@
   const A = UI.actions;
   let view = 'menu', lastIdx = 0, toastT = 0, swallow = false;
   const $ = function (id) { return document.getElementById(id); };
-  const TITLES = { kampagne: 'Campaign', hangar: 'Hangar', werkstatt: 'Workshop', spielstand: 'Options', station: 'Station', pruefstand: 'Test Bench', szenarien: 'Scenarios', endlos: 'Endless' };   // Kennungen bleiben, auch in Adressen (?view=)
+  const TITLES = { kampagne: 'Campaign', hangar: 'Hangar', werkstatt: 'Workshop', spielstand: 'Options', station: 'Station', pruefstand: 'Test Bench', szenarien: 'Scenarios', endlos: 'Endless', erfolge: 'Achievements' };   // Kennungen bleiben, auch in Adressen (?view=)
   const ZAHNRAD = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 2.5h3.4l.5 2.7 1.9.8 2.3-1.6 2.4 2.4-1.6 2.3.8 1.9 2.7.5v3l-2.7.5-.8 1.9 1.6 2.3-2.4 2.4-2.3-1.6-1.9.8-.5 2.7h-3.4l-.5-2.7-1.9-.8-2.3 1.6-2.4-2.4 1.6-2.3-.8-1.9-2.7-.5v-3l2.7-.5.8-1.9-1.6-2.3 2.4-2.4 2.3 1.6 1.9-.8z"/><circle cx="12" cy="12" r="3.4"/></svg>';
 
   function screen(id) {
@@ -46,9 +46,16 @@
     else if (r.why === 'closed') { SP.audio.play('error'); toast('Trader reopens after the mission'); }
     return r.ok;
   }
+  /* Rückfrage am Knopf selbst: Der erste Tipp fragt (html), erst ein zweiter mit etwas Abstand bestätigt – ein Doppeltipp nicht.
+     ruhig = ohne die Warnfarbe. Liefert true, wenn bestätigt ist (oder es keinen Knopf gibt). */
+  function sicher(el, html, ruhig) {
+    const now = Date.now(), t = el ? +el.dataset.sure || 0 : 1;
+    if (el && !t) { el.dataset.sure = now; if (!ruhig) el.classList.add('danger'); el.innerHTML = html; return false; }
+    return !el || now - t > 400;
+  }
   /* Helfer für die anderen Dateien der Oberfläche */
   UI.toast = toast;
-  UI.h = { $: $, btn: btn, cr: cr, plural: plural, pct: pct, num: num, esc: esc, bought: bought, screen: screen, vonNull: vonNull, wann: wann };
+  UI.h = { $: $, btn: btn, cr: cr, plural: plural, pct: pct, num: num, esc: esc, bought: bought, screen: screen, vonNull: vonNull, wann: wann, sicher: sicher };
   UI.kasse = kasse;
   /* Name der gezeigten Ansicht ('menu', 'kampagne', 'hangar', 'werkstatt', 'spielstand') */
   UI.view = function () { return view; };
@@ -85,7 +92,8 @@
     if (!TITLES[view]) return;
     if (zuletzt === true) dirty = false;
     const v = UI.views[view], body = $('panel-body'), top = body.scrollTop;
-    $('panel-credits').innerHTML = (kasse() ? '<small>Run fund</small>' : view === 'endlos' ? '<small>Campaign</small>' : '') + cr(SP.save.credits);   // im Endlosmodus steht dabei, wessen Geld es ist
+    $('panel-credits').innerHTML = (kasse() ? '<small>Run fund</small>' : view === 'endlos' ? '<small>Campaign</small>' : '') + cr(SP.save.credits) +
+      (SP.fonds() && SP.endlosAktiv() ? '<small class="v-fonds">Refine ' + cr(SP.fonds()) + '</small>' : '');   // im Endlosmodus steht dabei, wessen Geld es ist, dazu die Veredelungskasse
     const R = UI.raster; let html; R.zeichnet = true; try { html = SP.amStueck(v); } finally { R.zeichnet = false; }
     if (!(v.ort && R.angleichen(body, html, v.ort()))) body.innerHTML = html;   // Ansichten mit .ort behalten ihre Elemente, soweit sie gleich bleiben
     SP.amStueck(function () { R.nach(body); });
@@ -99,6 +107,7 @@
     back: function () { UI.show('menu'); },
     start: function (i) {
       lastIdx = i === 'test' ? 'test' : +i;
+      if (SP.game.S) SP.game.stop();   // erst den laufenden Flug abrechnen: Ein Sieg verschiebt die Etappe, die gleich gelesen wird
       $('overlay').className = ''; $('overlay').innerHTML = '';
       document.body.classList.toggle('testing', lastIdx === 'test');
       $('testpanel').classList.remove('open');
@@ -136,20 +145,48 @@
     o.innerHTML = '<div class="box"><h2>Pause</h2>' + btn('resume', '', 'Resume', 'pri') + btn('options', '', ZAHNRAD + 'Options') + btn('retry', '', st ? 'Restart stage' : 'Restart') + btn('quit', '', lastIdx === 'test' ? 'Leave the Proving Ground' : SP.runLive() === lastIdx ? 'To the way station' : 'Abort mission') +
       UI.zeichen.legende() + '<p class="dim">Controls: drag or WASD/arrow keys · Ability: button or Space · Toggle weapons: 1–6 · Pause: P/Esc</p></div>';
   };
+  /* Niederlage in ein bis zwei Zeilen: wodurch das Schiff fiel und wie knapp es war. v = der Versuch aus dem Flugbericht (S.letzter,
+     js/game/bericht.js): durch = Urheber des letzten Treffers, art = sein Angriff, boss = [Name, Sekunden, Restleben in %], welle =
+     [erschienene, alle Gegner der Etappe], e und von = Etappe und ihre Zahl. Ohne Bericht (Entwicklerlauf) oder ohne Niederlage: nichts. */
+  const ANGRIFF = { Ramming: 'collision', Shot: 'shot', Beam: 'beam', Arc: 'arc', Wave: 'shockwave' }, KNAPP = 20;
+  UI.ursache = function (v) {
+    if (!v || v.aus !== 'verloren') return '';
+    const z = [], wer = v.durch && v.durch !== 'Environment' ? v.durch : '', wie = ANGRIFF[v.art], rest = v.boss ? v.boss[2] : 0, w = v.welle || [0, 0];
+    if (wer) z.push('Final hit: <b>' + esc(wer) + '</b>' + (wie ? ' · ' + wie : ''));
+    else if (v.durch) z.push('Final hit: <b>a hazard in the field</b>');
+    if (rest > 0) z.push('<span class="' + (rest <= KNAPP ? 'knapp' : '') + '">' + (rest <= KNAPP ? 'So close: ' : '') + '<b>' + esc(v.boss[0]) + '</b> had ' + (rest <= KNAPP ? 'only ' : '') + '<b>' + rest + '%</b> health left</span>');
+    else if (!v.boss && w[1] > 0) z.push('<b>' + Math.min(99, Math.round(100 * w[0] / w[1])) + '%</b> of the way to the ' + (v.e < v.von ? 'guardian' : 'boss'));
+    return z.length ? '<p class="ursache">' + z.join('<br>') + '</p>' : '';
+  };
+  /* Funde eines Flugs als Kacheln (list wie r.found in onMissionEnd): Waffen mit ihrem Bild, Upgrades mit ihrem Zeichen aus dem Flug.
+     Der beste Fund steht vorn und ist hervorgehoben: die Waffe der höchsten Stufe, sonst ein Ausrüstungsfund, ein Flügelmann, ein Upgrade. */
+  const FUND = 'M32 6L39 24L58 26L44 39L48 58L32 48L16 58L20 39L6 26L25 24Z';   // Stern: Fund ohne eigenes Zeichen
+  const fundWert = function (f) { return f.type === 'weapon' ? 100 + (f.key ? SP.parseKey(f.key).lvl : 1) : !f.type ? 60 : f.type === 'wing' ? 50 : f.pts ? 10 : 30; };
+  UI.funde = function (list) {
+    if (!list || !list.length) return '';
+    let best = list[0]; list.forEach(function (f) { if (fundWert(f) > fundWert(best)) best = f; });
+    return '<div class="funde" role="list" aria-label="Found">' + [best].concat(list.filter(function (f) { return f !== best; })).map(function (f) {
+      const bild = f.type === 'weapon' && f.key ? '<canvas class="wicon" data-k="' + esc(f.key) + '" width="96" height="96"></canvas>' : SP.PICKUPS[f.type] ? SP.gfx.beuteSvg(f.type) : '<svg class="bz" viewBox="0 0 64 64" aria-hidden="true"><path d="' + FUND + '"/></svg>';
+      return '<span class="fund' + (f === best ? ' best' : '') + '" role="listitem">' + bild + '<b>' + esc(f.name) + (f.pts ? ' +' + f.n + (f.n === 1 ? ' point' : ' points') : f.n > 1 ? ' ×' + f.n : '') + '</b>' + (f === best && list.length > 1 ? '<i>Best find</i>' : '') + '</span>';
+    }).join('') + '</div>';
+  };
+  /* Knöpfe unter dem Ergebnis: Der nächste Schritt steht allein und hervorgehoben. Gibt es eine nächste Mission, teilen sich
+     Wiederholen und Werkstatt eine Zeile – so bleiben es drei Zeilen, und die Knöpfe bleiben neben den Funden im Bild. */
+  function knoepfe(more, wieder, werkstatt) { return more ? btn('next', '', 'Next mission', 'pri') + '<div class="paar">' + wieder + werkstatt + '</div>' : wieder + werkstatt; }
   UI.onMissionEnd = function (r) {
-    const o = $('overlay'), more = r.win && r.idx + 1 < SP.LEVELS.length, st = SP.runStage(r.idx);
+    const o = $('overlay'), more = r.win && r.idx + 1 < SP.LEVELS.length, st = SP.runStage(r.idx), S = SP.game.S;
     o.className = 'on';
-    const hilfe = r.win ? 0 : SP.hilfe(r.idx), neu = r.win ? null : SP.bessereWahl();
-    o.innerHTML = '<div class="box ' + (r.win ? 'win' : 'lose') + '"><h2>' + (r.win ? 'Mission complete' : 'Ship destroyed') + '</h2>' +
+    const hilfe = r.win ? 0 : SP.hilfe(r.idx), neu = r.win ? null : SP.bessereWahl(), teile = SP.save.neu ? SP.save.neu.length : 0;
+    o.innerHTML = '<div class="box ' + (r.win ? 'win' : 'lose') + '"><h2>' + (r.win ? 'Mission complete' : 'Ship destroyed') + '</h2>' + (r.win ? '' : UI.ursache(S && S.letzter)) +
+      (UI.erfolgFenster ? UI.erfolgFenster() : '') +   // neue Achievements und Medaille dieses Flugs (js/ui/achievements.js); ohne sie bleibt der Platz leer
       '<p class="bericht">Kills: ' + r.kills + '<br>Collected: ' + cr(r.earned, true) + (r.reward ? '<br>Mission reward: ' + cr(r.reward, true) : '') +
       (r.first ? '<br>First-clear bonus: ' + cr(r.first, true) : '') + (r.salvage ? '<br>Salvage: ' + cr(r.salvage, true) : '') + (r.bonus || r.salvage ? '<br>Total: ' + cr(r.earned + r.bonus + (r.salvage || 0), true) : '') +
-      '<br>Balance: ' + cr(SP.save.credits, true) +
-      (r.found && r.found.length ? '<br>Found: ' + r.found.map(function (f) { return f.name + (f.pts ? ' +' + f.n + (f.n === 1 ? ' point' : ' points') : f.n > 1 ? ' ×' + f.n : ''); }).join(', ') : '') + '</p>' +
+      '<br>Balance: ' + cr(SP.save.credits, true) + '</p>' + UI.funde(r.found) +
       '<p class="dim">' + 'You keep all of it.' + (st ? ' Continue from stage ' + (st + 1) + '.' : '') + '</p>' +
       (hilfe ? '<p class="ok">Reinforcement: +' + Math.round(hilfe * 100) + '% ' + (SP.hilfeRegel(r.idx).mission ? 'hull, shield and damage until the mission' : 'hull and shield until the stage') + ' is cleared.</p>' : '') +
       (neu ? '<p class="ok">You can afford a stronger ship: ' + SP.SHIPS[neu].name + ' for ' + cr(SP.SHIPS[neu].price, true) + '</p>' + btn('zumSchiff', neu, 'View ship') : '') +
-      (more ? btn('next', '', 'Next mission', 'pri') : '') + btn('retry', '', r.win ? 'Play again' : st ? 'Stage ' + (st + 1) + ' again' : 'Try again', more ? '' : 'pri') +
-      btn('werkstatt', '', 'Workshop') + btn('quit', '', 'Campaign') + '</div>';
+      knoepfe(more, btn('retry', '', r.win ? 'Play again' : st ? 'Stage ' + (st + 1) + ' again' : 'Try again', more ? '' : 'pri'), btn('werkstatt', '', 'Workshop' + (teile ? ' <em class="st-neu">' + teile + ' new</em>' : ''))) + btn('quit', '', 'Campaign') + '</div>';
+    if (UI.lager) UI.lager.icons(o);
   };
 
   /* ---------- Knöpfe im Flug ----------
@@ -194,8 +231,10 @@
   /* Eine aufgeladene Waffe hat ausgelöst: kurzer Lichtstoß am Knopf und, wo es das gibt, ein kurzes Vibrieren. */
   function fired(el) {
     if (el && el.animate) el.animate([{ transform: 'scale(1.22)', filter: 'brightness(2.2)' }, { transform: 'scale(1)', filter: 'brightness(1)' }], { duration: 260, easing: 'ease-out' });
-    try { if (navigator.vibrate) navigator.vibrate(25); } catch (err) { /* nicht erlaubt: ohne */ }
+    UI.vibriere(25);
   }
+  /* Vibration der Bedienung; schweigt, wenn sie in den Einstellungen aus ist */
+  UI.vibriere = function (ms) { if (SP.save.vibe !== false && navigator.vibrate) { try { navigator.vibrate(ms); } catch (err) { /* nicht erlaubt: ohne */ } } };
 
   UI.init = function () {
     document.querySelector('.menu [data-arg="spielstand"]').insertAdjacentHTML('afterbegin', ZAHNRAD);

@@ -78,12 +78,13 @@
     hit: function (b, x, y, r) { const q = local(b, x, y); return Math.abs(q[0]) < b.w / 2 + r && Math.abs(q[1]) < b.h / 2 + r; },
     push: function (b, p) {
       const q = local(b, p.x, p.y), hw = b.w / 2 + 8, hh = b.h / 2 + 11;
-      if (Math.abs(q[0]) >= hw || Math.abs(q[1]) >= hh) return false;
+      const S = G.S; if (Math.abs(q[0]) >= hw || Math.abs(q[1]) >= hh) { b.pT = S.t; return false; }
       if (hw - Math.abs(q[0]) < hh - Math.abs(q[1])) q[0] = q[0] < 0 ? -hw : hw;
       else q[1] = q[1] < 0 ? -hh : hh;
       const cs = Math.cos(b.a), sn = Math.sin(b.a);
       p.x = b.x + q[0] * cs - q[1] * sn; p.y = b.y + q[0] * sn + q[1] * cs;
-      if (p.y > V.H - V.bot) { p.y = V.H - V.bot; p.x += (p.x < b.x ? -4 : 4); }   // am unteren Rand zur Seite, nie eingeklemmt
+      if (p.y > V.H - V.bot) { p.y = V.H - V.bot; const d = Math.max(0, Math.min(0.05, S.t - (b.pT || S.t - 1 / 60))); p.x += (p.x < b.x ? -240 : 240) * d; }   // am unteren Rand zur Seite, nie eingeklemmt
+      b.pT = S.t;
       return true;
     }
   };

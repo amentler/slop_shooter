@@ -1,15 +1,21 @@
 /* Laufstand des Endlosmodus (ENDLOS.md 1, 5, 6): Lauf beginnen, betreten, Etappe buchen, unterbrechen, beenden – für beide
    Arten ('schiff' = mit dem Schiff der Kampagne, 'neu' = von null), ohne Oberfläche und ohne Etappenplan.
+   Eine Niederlage beendet den Lauf nie: Dieselbe Etappe steht wieder an, alles Gesammelte bleibt. Nur der Spieler beendet ihn.
    Spielstand root.endlos = { v: 1,
      best: { schiff, neu: { et: weiteste geschaffte Etappe, gef: höchste geschaffte Gefahr (beides Höchstwerte über alle Läufe),
-                            pkt, t, schiff, slots: Punkte, Flugzeit, Schiff und Waffen des bisher besten Laufs, n: Zahl der Läufe } },
+                            pkt, t, schiff, slots: Punkte, Flugzeit, Schiff und Waffen des bisher besten Laufs, n: Zahl der Läufe,
+                            ziel: { 10, 20, 30 …: { t: kürzeste reine Flugzeit in Sekunden, w: wenigste Wiederholungen bis dorthin } } (jeder Wert für sich),
+                            rein: weiteste Etappe ohne Niederlage, trotz: meiste Niederlagen an einer Etappe, die danach geschafft wurde } },
      meil: { schiff, neu: höchster schon bezahlter Meilenstein },
      lauf: { schiff, neu: null = kein offener Lauf, sonst
        { id, seed, c: abgeschlossene Missionen beim Start, nr: nächste Etappe, wahl: gewählte Karte 0 | 1 | null,
          weg: letzte Einträge des Etappenplans (höchstens ZAHLEN.wegMax; den Inhalt bestimmt der Generator),
-         kapsel: Rettungskapseln, paid: aus der laufenden Etappe schon gutgeschriebene Münzen,
+         paid: aus der laufenden Etappe schon gutgeschriebene Münzen, tf: Flugzeit des laufenden, noch nicht abgerechneten Versuchs,
+         hier: Niederlagen an der anstehenden Etappe, teil: true = Lauf aus einer Fassung, die Niederlagen nicht zählte (ohne Bestzeiten),
+         pod: Gutschrift für eine Rettungskapsel aus dieser Fassung, bis zum nächsten Abflug angezeigt,
          zu: true = beendet, das Andenken ist noch offen (nur neu),
-         sum: { cr, kills, pkt, t, bosse, funde, et: geschaffte Etappen, gef: höchste geschaffte Gefahr, sold,
+         sum: { cr, kills, pkt, t: reine Flugzeit samt gescheiterter und abgebrochener Versuche, tode: Niederlagen = Wiederholungen,
+                zul: Zulagen (js/model/endlosplan.js; mit Schiff in der Veredelungskasse), bosse, funde, et: geschaffte Etappen, gef: höchste geschaffte Gefahr, sold,
                 meil: Prämien aus Meilensteinen, rez: im Lauf dazugelernte Rezepte (bei schiff nur die aus Meilensteinen) },
          stand: nur neu – ein vollständiger eigener Spielstand (Laufkasse, Schiffe, Lager, Händler) } } }
    SP.root ist immer die Kampagne, SP.save der aktive Stand (js/model/save.js). Während eines Laufs von null schreiben nur
@@ -24,7 +30,8 @@
     arten: ['schiff', 'neu'],
     ab: 3,                              // freigeschaltet ab so vielen abgeschlossenen Missionen
     startkasse: 5000,                   // Laufkasse von null
-    kapsel: 1,                          // Rettungskapseln zu Beginn und höchstens
+    ziel: 10,                           // Bestzeiten und Wiederholungen stehen je so vielen Etappen
+    pod: 0.05,                          // Gutschrift für eine Rettungskapsel alter Läufe: Anteil von W(Gefahr der Etappe, höchstens C + 1)
     w: { start: 20000, mal: 1.65, bis: 10 },   // W(G) = start × mal^(G − 1), wächst ab G = bis nicht weiter
     sold: 0.015, soldMax: 25,           // Sold je geschaffter Etappe von null als Anteil von W(C); höchstens so viele Etappen je Lauf
     meil: [5, 10, 15, 20, 25, 30],      // Meilensteine: geschaffte Etappen, je Art einmalig
@@ -34,7 +41,7 @@
     jeMission: 2,                       // von null: so viele geschaffte Etappen zählen wie eine abgeschlossene Mission
     drops: { schiff: null, neu: [8, 12] },   // Sekunden zwischen zwei großen Drops (5.3); null = wie in der Kampagne (SP.DROP_EVERY)
     wegMax: 8,
-    einstellungen: ['dev', 'hilfe', 'shake', 'vibe', 'bloom', 'grafik', 'hand', 'balken', 'volFx', 'volMu']   // gelten in beiden Ständen
+    einstellungen: ['dev', 'hilfe', 'shake', 'vibe', 'blitze', 'bloom', 'grafik', 'hand', 'balken', 'volFx', 'volMu']   // gelten in beiden Ständen
   };
   const KEY_LAUF = SP.META.saveKey + SP.META.brokenSuffix + '-lauf';   // hier wird ein beschädigter Lauf aufgehoben
   const SEED_MAX = 2147483648;
@@ -45,9 +52,12 @@
   function E() { return SP.root.endlos; }
   function lauf(art) { const e = E(); return e && has(e.lauf, art) ? e.lauf[art] : null; }
   function missionen() { return Object.keys(SP.root.completed).length; }
+  /* Bosse, die in den Etappen dieses Laufs vorkommen dürfen: denen man schon begegnet ist. Steht im Lauf und ändert sich nur mit einer geschafften Etappe,
+     sonst sähe die angekündigte Etappe nach einem Kampagnenflug anders aus. In Fassung 1 der Kampagne unnötig (null): Dort trifft man sie der Reihe nach. */
+  function bosse() { return SP.KAMPAGNE.aktiv < 2 ? null : SP.ENDLOS_REIHE.map(function (l) { return l.boss; }).filter(function (b, i) { return !i || SP.root.bossw[b] || SP.bossBesiegt(b); }); }
   function gutschrift(stand, n) { stand.credits = Math.min(SP.ECO.cap, stand.credits + Math.max(0, Math.floor(n))); }
-  function frischBest() { return { et: 0, gef: 0, pkt: 0, t: 0, n: 0, schiff: '', slots: [] }; }
-  function frischSum() { return { cr: 0, kills: 0, pkt: 0, t: 0, bosse: 0, funde: 0, et: 0, gef: 0, sold: 0, meil: 0, rez: 0 }; }
+  function frischBest() { return { et: 0, gef: 0, pkt: 0, t: 0, n: 0, schiff: '', slots: [], ziel: {}, rein: 0, trotz: 0 }; }
+  function frischSum() { return { cr: 0, kills: 0, pkt: 0, t: 0, tode: 0, zul: 0, bosse: 0, funde: 0, et: 0, gef: 0, sold: 0, meil: 0, rez: 0 }; }
   /* Rezeptwissen gilt in beide Richtungen: was einer der beiden Stände kennt, kennen danach beide. */
   function rezepte(a, b) {
     Object.keys(a.recipes).forEach(function (id) { if (a.recipes[id]) b.recipes[id] = 1; });
@@ -101,6 +111,8 @@
   /* Laufstand der Art (null = kein offener Lauf) und Bestwerte: nur lesen; geändert wird über SP.act.endlos… */
   SP.endlosLauf = function (art) { return lauf(art); };
   SP.endlosBest = function (art) { const e = E(); return e && has(e.best, art) ? e.best[art] : null; };
+  /* Bestwerte bis zur Etappe et (Vielfaches von ZAHLEN.ziel): { t, w } oder null */
+  SP.endlosZiel = function (art, et) { const b = SP.endlosBest(art); return b && has(b.ziel, et) ? b.ziel[et] : null; };
   /* Offene Läufe als [{ art, nr, zu }] (Hauptmenü, Hinweis vor dem Import) */
   SP.endlosOffen = function () { return Z.arten.filter(lauf).map(function (art) { const l = lauf(art); return { art: art, nr: l.nr, zu: l.zu }; }); };
   /* Nächster noch nicht bezahlter Meilenstein der Art, null = alle bezahlt */
@@ -116,7 +128,7 @@
     const cap = SP.dropMaxLvl(l.c + 1), inv = l.stand.inv;
     return Object.keys(inv).filter(function (k) { return inv[k] > 0 && SP.parseKey(k); }).map(function (k) {
       const p = SP.parseKey(k);
-      return { key: k, als: SP.key(p.id, Math.min(cap, p.lvl), p.rate, p.crit, p.soll) };
+      return { key: k, als: SP.key(p.id, Math.min(cap, p.lvl), p.rate, p.crit, p.soll, 0, p.stell) };
     });
   };
   /* Rohtext eines aufgehobenen, beschädigten Laufs (null = keiner) */
@@ -130,6 +142,10 @@
   function liesBest(b) {
     const out = frischBest();
     out.et = int(b.et, 99999); out.gef = zahl(b.gef, 999); out.pkt = int(b.pkt); out.t = zahl(b.t); out.n = int(b.n);
+    out.rein = int(b.rein, out.et); out.trotz = int(b.trotz, 9999);
+    if (b.ziel && typeof b.ziel === 'object') Object.keys(b.ziel).slice(0, 500).forEach(function (k) {
+      const z = b.ziel[k], n = int(k, 99999); if (String(n) === k && n > 0 && n % Z.ziel === 0 && n <= out.et && z && zahl(z.t) > 0) out.ziel[n] = { t: zahl(z.t), w: int(z.w) };
+    });
     out.schiff = typeof b.schiff === 'string' && has(SP.SHIPS, b.schiff) ? b.schiff : '';
     if (Array.isArray(b.slots)) out.slots = b.slots.slice(0, SP.CO_SLOT + 1).map(function (k) { const p = typeof k === 'string' ? SP.parseKey(SP.migrateKey(k)) : null; return p ? SP.keyOf(p) : null; });
     return out;
@@ -143,11 +159,20 @@
     const u = r.sum && typeof r.sum === 'object' ? r.sum : {}, nr = int(r.nr, 99999);
     const l = {
       id: r.id, seed: int(r.seed, SEED_MAX - 1), c: Math.min(SP.STUFE_MAX, Math.max(Z.ab, int(r.c))), nr: nr,
-      wahl: r.wahl === 0 || r.wahl === 1 ? r.wahl : null, weg: [], kapsel: int(r.kapsel, Z.kapsel), paid: int(r.paid), zu: art === 'neu' && r.zu === true,
-      sum: { cr: int(u.cr), kills: int(u.kills), pkt: int(u.pkt), t: zahl(u.t), bosse: int(u.bosse), funde: int(u.funde), et: int(u.et, nr - 1), gef: zahl(u.gef, 999), sold: int(u.sold), meil: int(u.meil), rez: int(u.rez, 9999) }
+      wahl: r.wahl === 0 || r.wahl === 1 ? r.wahl : null, weg: [], paid: int(r.paid), tf: zahl(r.tf), hier: int(r.hier, 9999), zu: art === 'neu' && r.zu === true,
+      sum: { cr: int(u.cr), kills: int(u.kills), pkt: int(u.pkt), t: zahl(u.t), tode: int(u.tode), zul: int(u.zul), bosse: int(u.bosse), funde: int(u.funde), et: int(u.et, nr - 1), gef: zahl(u.gef, 999), sold: int(u.sold), meil: int(u.meil), rez: int(u.rez, 9999) }
     };
     if (Array.isArray(r.weg)) r.weg.slice(-Z.wegMax).forEach(function (x) { const t = JSON.stringify(x); if (x !== null && t !== undefined && t.length <= 2000) l.weg.push(JSON.parse(t)); });
+    if (Array.isArray(r.bosse)) l.bosse = r.bosse.filter(function (b) { return typeof b === 'string' && has(SP.BOSSES, b); }).slice(0, 30);
     if (art === 'neu') l.stand = SP.normSave(r.stand);
+    if (r.teil === true) l.teil = true;
+    if (int(r.pod)) l.pod = int(r.pod);
+    /* Älterer Lauf: Er hatte eine Rettungskapsel und zählte Niederlagen nicht. Nur wer vor dem ersten Boss noch die erste Kapsel hat, war sicher
+       ohne Niederlage; sonst bleibt der Lauf ohne Bestzeiten. Eine Kapsel im Vorrat wird einmal in Credits getauscht. */
+    if (r.kapsel !== undefined && !l.zu) {
+      if (!(int(r.kapsel) && nr <= SP.ENDLOS.sektor)) l.teil = true;
+      if (int(r.kapsel)) l.pod = rund(Z.pod * SP.endlosW(Math.min(l.c + 1, SP.endlosGefahr(art, l.c, nr))));
+    }
     return l;
   }
   SP.savePart('endlos', {
@@ -170,6 +195,7 @@
         try { l = liesLauf(art, roh); } catch (err) { l = null; }
         if (!l) { defekt[art] = roh; return; }
         e.lauf[art] = l;
+        if (l.pod && roh.kapsel !== undefined) gutschrift(l.stand || s, l.pod);
         if (l.stand) rezepte(s, l.stand);
       });
       if (Object.keys(defekt).length) aufheben(defekt);
@@ -189,6 +215,13 @@
     if (!a) return 'aus';
     const l = lauf(a);
     return r && r.id === l.id && r.nr === l.nr ? '' : 'nr';
+  }
+  /* Zulage gutschreiben: mit Schiff in die Veredelungskasse (js/model/veredeln.js), damit die Kampagne nichts davon hat, von null in die Laufkasse */
+  function zulage(art, u, n) {
+    n = int(n);
+    if (art === 'neu') { gutschrift(SP.save, n); u.cr += n; } else if (n) SP.fondsAendern(n, 0);
+    u.zul += n;
+    return n;
   }
   function ergebnis(art, l) { const u = l.sum; return { art: art, id: l.id, et: u.et, gef: u.gef, sum: Object.assign({}, u), best: Object.assign({}, E().best[art]), andenken: art === 'neu' && u.et >= Z.andenkenAb, meil: SP.endlosMeilNaechster(art) }; }
   /* Auswertung des beendeten Laufs, der noch auf sein Andenken wartet (auch nach dem Neuladen), sonst null */
@@ -221,7 +254,8 @@
     verlassen();
     const e = E(), seed = Math.floor(SP.rng() * SEED_MAX), b = e.best[art];
     b.n++;
-    const l = e.lauf[art] = { id: art + '-' + b.n + '-' + seed.toString(36), seed: seed, c: Math.min(SP.STUFE_MAX, missionen()), nr: 1, wahl: null, weg: [], kapsel: Z.kapsel, paid: 0, zu: false, sum: frischSum() };
+    const l = e.lauf[art] = { id: art + '-' + b.n + '-' + seed.toString(36), seed: seed, c: Math.min(SP.STUFE_MAX, missionen()), nr: 1, wahl: null, weg: [], paid: 0, tf: 0, hier: 0, zu: false, sum: frischSum() };
+    if (bosse()) l.bosse = bosse();
     if (art === 'neu') { l.stand = SP.normSave(null); l.stand.credits = Z.startkasse; }
     betreten(art);
     return done({ art: art, id: l.id, nr: l.nr, vorher: vorher });
@@ -244,33 +278,42 @@
     lauf(a).wahl = k;
     return done({ wahl: k });
   };
-  /* Münzen aus dem laufenden Flug sichern (alle 5 s, Abbruch, Schließen der Seite). r = { id, nr, cr: in diesem Flug bisher
-     eingesammelt }. Gutgeschrieben wird nur, was über das aus dieser Etappe schon Gutgeschriebene hinausgeht. */
+  /* Beginn eines Versuchs, r = { id, nr }: Die Zeit eines abgebrochenen Versuchs davor zählt zur Flugzeit. */
+  A.endlosAbflug = function (r) {
+    const why = passt(r);
+    if (why) return no(why);
+    const l = lauf(aktiv()); l.sum.t += l.tf; l.tf = 0; delete l.pod;
+    return { ok: true };
+  };
+  /* Münzen und Flugzeit aus dem laufenden Flug sichern (alle 5 s, Abbruch, Schließen der Seite). r = { id, nr, cr: in diesem Flug bisher
+     eingesammelt, t: seine Sekunden }. Gutgeschrieben wird nur, was über das aus dieser Etappe schon Gutgeschriebene hinausgeht. */
   A.endlosBank = function (r) {
     const why = passt(r);
     if (why) return no(why);
-    const l = lauf(aktiv()), cr = int(r.cr), plus = Math.max(0, cr - l.paid);
-    if (!plus) return { ok: true, total: 0 };
+    const l = lauf(aktiv()), cr = int(r.cr), plus = Math.max(0, cr - l.paid), t = zahl(r.t);
+    if (!plus && !(t > l.tf)) return { ok: true, total: 0 };
+    l.tf = Math.max(l.tf, t);
+    if (!plus) return done({ total: 0 });
     gutschrift(SP.save, plus); l.paid = cr; l.sum.cr += plus;
     return done({ total: plus });
   };
   /* Etappe geschafft. r = { id, nr, cr: in diesem Flug eingesammelte Münzen, praemie: Abschluss und Etappenprämie,
-       gef: Gefahr der Etappe, kills, pkt, t, funde, boss: ein Boss ist besiegt, kapsel: die Beute füllt die Kapsel, weg: Eintrag des Plans }.
+       zulage: siehe SP.endlosZulage, gef: Gefahr der Etappe, kills, pkt, t, funde, boss: ein Boss ist besiegt, weg: Eintrag des Plans }.
      Bucht nur, wenn id und nr zum Laufstand passen, und erhöht nr im selben Schritt: Eine Etappe zählt nie doppelt.
-     Meldet { art, et: geschaffte Etappe, nr: nächste, kasse: der Kasse des Laufs gutgeschrieben, sold, meil: [{ m, rezept, cr }],
-       best: neuer Bestwert, vorher: { et, gef } davor, kapsel }. */
+     Meldet { art, et: geschaffte Etappe, nr: nächste, kasse: der Kasse des Laufs gutgeschrieben, zulage, sold, meil: [{ m, rezept, cr }],
+       best: neuer Bestwert, vorher: { et, gef } davor, ziel: null oder an jeder zehnten Etappe { et, t, w: dieser Lauf, vor: { t, w } bisher oder null } }. */
   A.endlosEtappe = function (r) {
     const why = passt(r);
     if (why) return no(why);
     abgleich();
     const a = aktiv(), l = lauf(a), e = E(), w = SP.root, s = SP.save, u = l.sum, et = l.nr;
-    const out = { art: a, et: et, nr: et + 1, kasse: Math.max(0, int(r.cr) - l.paid) + int(r.praemie), sold: 0, meil: [], best: false, vorher: { et: e.best[a].et, gef: e.best[a].gef } };
-    gutschrift(s, out.kasse);
+    const out = { art: a, et: et, nr: et + 1, kasse: Math.max(0, int(r.cr) - l.paid) + int(r.praemie), zulage: 0, ziel: null, sold: 0, meil: [], best: false, vorher: { et: e.best[a].et, gef: e.best[a].gef } };
+    gutschrift(s, out.kasse); out.zulage = zulage(a, u, r.zulage);
     u.cr += out.kasse; u.kills += int(r.kills); u.pkt += int(r.pkt); u.t += zahl(r.t); u.funde += int(r.funde); u.et++; u.gef = Math.max(u.gef, zahl(r.gef, 999));
     if (r.boss) u.bosse++;
-    if (r.boss || r.kapsel) l.kapsel = Z.kapsel;
     if (r.weg !== undefined && r.weg !== null) { l.weg.push(r.weg); l.weg = l.weg.slice(-Z.wegMax); }
-    l.nr = out.nr; l.paid = 0; l.wahl = null;
+    const hier = l.hier; l.nr = out.nr; l.paid = 0; l.tf = 0; l.hier = 0; l.wahl = null;
+    if (l.bosse && bosse()) l.bosse = bosse();
     /* Sold: was die Kampagne von einer Etappe von null hat */
     if (a === 'neu' && u.et <= Z.soldMax) { out.sold = SP.endlosSold(l.c); gutschrift(w, out.sold); u.sold += out.sold; }
     /* Meilensteine: ein unbekanntes Rezept und eine Prämie für die Kampagne; auch übersprungene, sobald die Etappe darüber geschafft ist */
@@ -288,21 +331,28 @@
       b.pkt = u.pkt; b.t = u.t; b.schiff = s.ship; b.slots = s.slots.slice(); out.best = true;
     }
     b.et = Math.max(b.et, et); b.gef = Math.max(b.gef, u.gef);
+    b.trotz = Math.max(b.trotz, hier);
+    if (!l.teil && u.et === et) {   // nur Läufe, die von Etappe 1 an vollständig gezählt sind
+      if (!u.tode) b.rein = Math.max(b.rein, et);
+      if (et % Z.ziel === 0) {
+        const v = SP.endlosZiel(a, et); out.ziel = { et: et, t: u.t, w: u.tode, vor: v ? { t: v.t, w: v.w } : null };
+        b.ziel[et] = v ? { t: Math.min(v.t, u.t), w: Math.min(v.w, u.tode) } : { t: u.t, w: u.tode };
+      }
+    }
     SP.rollOffer();   // nach jeder Etappe bietet der Händler andere Rezepte an
-    out.kapsel = l.kapsel;
     return done(out);
   };
-  /* Schiff zerstört. r = { id, nr, cr, kills, pkt, t } dieses Flugs. Mit Rettungskapsel: Kapsel verbraucht, dieselbe Etappe
-     steht wieder an und ihre Münzen zählen noch einmal voll ({ kapsel: true }). Ohne: Der Lauf endet ({ kapsel: false, ende: Auswertung }). */
+  /* Schiff zerstört. r = { id, nr, cr, zulage, kills, pkt, t } dieses Flugs. Der Lauf geht weiter: Dieselbe Etappe steht wieder an, alles Eingesammelte
+     bleibt, und ihre Münzen zählen im nächsten Versuch noch einmal voll. Abschluss, Prämie, Sold und Meilensteine gibt es nur für die geschaffte Etappe.
+     Meldet { nr, total: jetzt gutgeschriebene Münzen, zulage, hier: Niederlagen an dieser Etappe }. */
   A.endlosNiederlage = function (r) {
     const why = passt(r);
     if (why) return no(why);
     const a = aktiv(), l = lauf(a), u = l.sum, plus = Math.max(0, int(r.cr) - l.paid);
     gutschrift(SP.save, plus);
-    u.cr += plus; u.kills += int(r.kills); u.pkt += int(r.pkt); u.t += zahl(r.t);
-    l.paid = 0;
-    if (l.kapsel > 0) { l.kapsel--; return done({ kapsel: true, nr: l.nr, total: plus }); }
-    return done({ kapsel: false, total: plus, ende: beenden(a) });
+    u.cr += plus; u.kills += int(r.kills); u.pkt += int(r.pkt); u.t += zahl(r.t); u.tode++;
+    l.paid = 0; l.tf = 0; l.hier++;
+    return done({ nr: l.nr, total: plus, zulage: zulage(a, u, r.zulage), hier: l.hier });
   };
   /* „Lauf beenden": art = Art, ohne Angabe der betretene Lauf. Meldet die Auswertung (siehe beenden). */
   A.endlosEnde = function (art) {
@@ -320,7 +370,7 @@
     const x = SP.endlosAndenken().filter(function (y) { return y.key === key; })[0];
     if (!x) return no('none');
     if (SP.save !== SP.root) return no('aus');
-    const p = SP.parseKey(x.als), k = SP.invAdd(p.id, p.lvl, 1, p.rate, p.crit, p.soll), sig = SP.signaturVon(p.id);
+    const p = SP.parseKey(x.als), k = SP.invAdd(p.id, p.lvl, 1, p.rate, p.crit, p.soll, 0, p.stell), sig = SP.signaturVon(p.id);
     SP.markNew(k);
     if (sig) SP.bossMerken(sig, 2);
     E().lauf.neu = null;

@@ -1,4 +1,4 @@
-/* Selbsttest der Szenarien (?selftest=1): gültige Daten, Liste nur im Entwicklermodus, der eigene Spielstand bleibt in jedem Ausgang unberührt
+/* Selbsttest der Szenarien (?selftest=1): gültige Daten, Liste nach Stufe und ohne Entwicklermodus, der eigene Spielstand bleibt in jedem Ausgang unberührt
    (Sieg, Niederlage, Abbruch, Neuladen), Urteile und Flugberichte, Exporttext. Ablagen liegen im Selbsttest nur im Arbeitsspeicher. */
 (function () {
   'use strict';
@@ -14,7 +14,7 @@
       return s.m === Math.floor(i / 3) && s.art === arten[i % 3] && s.id === 'm' + (s.m + 1) + '-' + s.art && s.name && ['versuche', 'treffer', 'verlust', 'boss', 'waechter', 'heiss'].every(function (k) { const z = s.ziel[k]; return z.length === 2 && z[0] < z[1]; });
     }));
     const fehlt = L.filter(function (s) {   // P.norm wirft weg, was das Schiff nicht trägt oder nicht kennt
-      const c = Z.bau(s), n = s.waffen.length + (s.co ? 1 : 0), g = []; SP.EQ_KINDS.forEach(function (k) { c.geraete[k].forEach(function (x) { if (x) g.push(x); }); });
+      const c = Z.bau(s), n = s.waffen.filter(Boolean).length + (s.co ? 1 : 0), g = []; SP.EQ_KINDS.forEach(function (k) { c.geraete[k].forEach(function (x) { if (x) g.push(x); }); });
       return s.waffen.length !== SP.SHIPS[s.schiff].slots || c.waffen.filter(Boolean).length !== n || !!s.co !== g.some(function (x) { return SP.parseGear(x).id === 'copilot'; }) || g.slice().sort().join() !== s.geraete.slice().sort().join() || c.punkte.some(function (p, i) { return p !== (Array.isArray(s.attr) ? s.attr[i] : s.attr) * SP.ATTR_PTS; });
     }).map(function (s) { return s.id; });
     ok('Z jedes Szenario passt vollständig auf sein Schiff' + (fehlt.length ? ': ' + fehlt.join(', ') : ''), !fehlt.length);
@@ -22,11 +22,20 @@
 
     /* Zugang */
     SP.saveReadonly = false; SP.resetSave(); SP.save.credits = 777; SP.save.dev = false; SP.bericht.loeschen(); SP.persist();
-    UI.show('szenarien'); ok('Z ohne Entwicklermodus gibt es keine Szenarien', !P.an() && UI.view() === 'spielstand');
+    /* Ohne Entwicklermodus: Zugang über das Hauptmenü, ein Sieg mit Beute ändert weder den Stand noch sonst etwas im Speicher des Browsers */
+    const speicher = function () { const o = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); o.push(k + '=' + localStorage.getItem(k)); } return o.sort().join('\n'); };
+    UI.show('menu'); SP.syncDev(); const f0 = SP.save, fs = SP.exportSave(), fd = speicher(), sicht = function (s) { const e = q(s); return !!e && e.offsetHeight > 0; };
+    const o1 = sicht('#scr-menu [data-arg="szenarien"]') && tap('#scr-menu [data-arg="szenarien"]') && UI.view() === 'szenarien' && P.an() && !SP.dev() && !sicht('#panel-body [data-arg="pruefstand"]');
+    const karten = Array.from(document.querySelectorAll('.sz-l')), o2 = karten.length === 10 && karten.every(function (k, i) { return k.querySelector('h4').textContent.indexOf('Level ' + (i + 1) + ' ') === 0 && Array.from(k.querySelectorAll('.sz-a')).map(function (b) { return Z.von(b.dataset.arg).art; }).join() === arten.join() && k.querySelectorAll('.sz-a')[0].dataset.arg === 'm' + (i + 1) + '-knapp'; });
+    const o3 = !!q('.ez') && !!(karten[9].compareDocumentPosition(q('.ez')) & Node.DOCUMENT_POSITION_FOLLOWING) && !document.querySelectorAll('.ez .sz-l').length;
+    ok('Z ohne Entwicklermodus über das Hauptmenü: Stufe 1 bis 10 mit je drei Ausrüstungen, die Proben stehen am Ende', o1 && o2 && o3);
+    A.szStart('m1-stark|mission'); G.S.credits = 5000; G.sys.applyPickup('rate'); G.S.p.inv = 1e9; laufe(12); siege(); SP.persist(); const o4 = !!q('#overlay .win') && speicher() === fd; A.quit(); const o5 = UI.view() === 'szenarien' && !SP.dev(); UI.show('menu');
+    ok('Z ohne Entwicklermodus: Nach einem Sieg mit Beute sind Geld, Funde, Fortschritt und Speicher unverändert', o4 && o5 && SP.save === f0 && !SP.saveReadonly && SP.exportSave() === fs && speicher() === fd && SP.save.credits === 777 && !Object.keys(SP.save.completed).length && SP.bericht.alle().length === 0);
+    UI.show('szenarien'); UI.show('pruefstand'); ok('Z der Prüfstand bleibt dem Entwicklermodus vorbehalten, auch von den Szenarien aus', !P.an() && UI.view() === 'spielstand' && SP.save === f0); Z.roh(null);
     SP.save.dev = true; SP.persist(); const echt = SP.save, stand = SP.exportSave(), disk = localStorage.getItem(KEY);
     const heil = function () { return SP.save === echt && !SP.saveReadonly && !P.an() && !Z.an() && SP.exportSave() === stand && localStorage.getItem(KEY) === disk; };
     UI.show('pruefstand'); P.setze(P.norm({ schiff: 'igel', waffen: ['streu:2'] })); UI.render(); const eigen = JSON.stringify(P.jetzt());
-    const z1 = tap('[data-act="nav"][data-arg="szenarien"]') && UI.view() === 'szenarien' && document.querySelectorAll('.sz-z').length === 31 + SP.PROBEN.length + SP.EINSAETZE.length && tap('[data-act="szOffen"][data-arg="m10-stark"]'), hoch = Array.from(document.querySelectorAll('.sz button')).every(function (b) { return b.offsetHeight >= 44; });
+    const z1 = tap('[data-act="nav"][data-arg="szenarien"]') && UI.view() === 'szenarien' && document.querySelectorAll('.sz-a').length === 30 && document.querySelectorAll('.sz-z').length === 1 + SP.PROBEN.length + SP.EINSAETZE.length && tap('[data-act="szOffen"][data-arg="m10-stark"]'), hoch = Array.from(document.querySelectorAll('.sz button')).every(function (b) { return b.offsetHeight >= 44; });
     ok('Z Liste über den Prüfstand, alle Tippflächen mindestens 44 px', z1 && hoch);
 
     /* Flug: geliehene Ausrüstung, gedrosselt; ganze Mission mit Sieg, Etappe, Niederlage und Urteil */
@@ -44,7 +53,7 @@
     ok('Z Szenarioflüge stehen nicht unter den gewöhnlichen Versuchen', SP.bericht.alle().length === 0);
     const w = Z.naechstes('m10-stark'), w1 = w.id === 'm1-knapp' && tap('#overlay [data-act="szNaechstes"]') && Z.jetzt().s.id === 'm1-knapp' && G.S.idx === 0 && G.S.shipId === 'vanguard' && Z.alle().length === 1;
     ok('Z nach dem Urteil startet ein Tipp das nächste Szenario ohne Urteil', w1); G.S.t = 9; G.stop(); Z.roh(JSON.stringify(Z.alle().slice(0, 1)));
-    UI.show('szenarien'); const h1 = UI.view() === 'szenarien' && P.an() && !G.S && !!q('.sz-z i.leicht'); UI.show('menu');
+    UI.show('szenarien'); const h1 = UI.view() === 'szenarien' && P.an() && !G.S && !!q('.sz-a i.leicht'); UI.show('menu');
     ok('Z danach ist der Spielstand unverändert', h1 && heil()); ok('Z mitten im Flug steht im Speicher der unveränderte Spielstand (Absturz, Neuladen)', mitten);
 
     /* Neuladen mitten im Flug: der Browser liest nur, was im Speicher liegt */

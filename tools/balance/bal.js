@@ -128,6 +128,18 @@
     /* Drosseln wie ein Spieler, der vor dem Flug auf die Hitzewarnung hört („Passend drosseln") */
     SP.drosselVorschlag().raten.forEach(function (r, i) { if (r !== null) SP.setRate(s.slots[i], r, i); });
   }
+  /* Was nach dem Einkauf übrig ist, geht in Krit und Feuerrate, die nächste Stufe zuerst dort, wo sie am billigsten ist (&ups=0: nicht). Feuerrate nur, wo sie nicht gedrosselt ist. */
+  function kaufeUps(waste) {
+    const s = SP.save, n = SP.SHIPS[s.ship].slots, da = [];
+    for (let guard = 0; guard < 60 && q.get('ups') !== '0' && isFinite(waste); guard++) {
+      let best = null;
+      s.slots.slice(0, n).forEach(function (k, i) { const p = k && SP.parseKey(k); if (p) ['rate', 'crit'].forEach(function (a) { if (p[a] >= SP.WUP_MAX || (a === 'rate' && p.soll < p.rate)) return; const x = SP.quote({ up: a, key: k, slot: i }); if (x.ok && x.price * waste <= s.credits && (!best || x.price < best.x.price)) best = { t: { up: a, key: k, slot: i }, x: x }; }); });
+      if (!best) break;
+      SP.fulfil(best.t, best.x); s.credits -= Math.round(best.x.price * (waste - 1)); da.push(best.t.up);
+      const r = SP.drosselVorschlag().raten; r.forEach(function (v, i) { if (v !== null) SP.setRate(s.slots[i], v, i); });
+    }
+    return da.length ? ['Upgrades ' + da.length] : [];
+  }
 
   /* ---------- Kaufstrategie: immer die Aktion mit dem größten Nutzen je Credit ---------- */
   function settle() {   // kostenloses Verschmelzen, solange es nützt
@@ -208,7 +220,7 @@
       l.sort(function (x, y) { return y.g - x.g; }); log('   offen (Aufschlag ' + f1(waste) + ', Kasse ' + SP.save.credits + '): ' + l.slice(0, 7).map(function (x) { return x.n + ' ' + x.c + ' +' + Math.round(100 * x.g) + '%'; }).join('; '));
     }
     const b = equipBest(); applyUps();
-    return { bought: bought, st: b.st };
+    return { bought: bought.concat(kaufeUps(waste)), st: b.st };
   }
 
   /* ---------- ein Flug ---------- */

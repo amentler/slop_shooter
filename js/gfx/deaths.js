@@ -138,7 +138,7 @@
     return { id: 'boss' + (++snaps), p: p, g: F, cells: cells, parts: parts, x0: x0, x1: x1, y0: y0, y1: y1, r: e.def.r, img: t, dark: d, H: H, draw: gl ? draw : null, tot: mix(col, '#0a0a12', 0.85), dx: cs, dy: sn };
   }
   function mix(a, b, k) {   // Farbe zwischen a und b
-    const key = a + b + k; if (MIX[key]) return MIX[key];
+    k = Math.round(k * 32) / 32; const key = a + b + k; if (MIX[key]) return MIX[key];
     let s = '#';
     for (let i = 1; i < 7; i += 2) { const u = parseInt(a.substr(i, 2), 16), v = parseInt(b.substr(i, 2), 16); s += ('0' + Math.round(u + (v - u) * k).toString(16)).slice(-2); }
     return (MIX[key] = s);
@@ -399,7 +399,8 @@
       },
       draw: function (c, b, u) {
         const j = calm ? 0 : (0.5 + 1.8 * u) * (b.src.boss ? 1.6 : 1), x = b.x, y = b.y;
-        b.x += Math.sin(b.t * 91) * j; b.y += Math.cos(b.t * 77) * j; b.hit = Math.max(0, b.hit - 0.12);
+        const n = 60 * Math.max(0, Math.min(0.1, b.t - (b.zT || 0))); b.zT = b.t;   // Bilder zu 1/60 s seit dem letzten Zeichnen
+        b.x += Math.sin(b.t * 91) * j * n; b.y += Math.cos(b.t * 77) * j * n; b.hit = Math.max(0, b.hit - 0.12 * n);
         c.globalCompositeOperation = 'lighter'; FX.glow(c, b.x, b.y, b.r * (1.3 + 0.5 * u), '#ff6a1e', 0.12 + 0.3 * u); c.globalCompositeOperation = 'source-over';
         c.lineJoin = 'round';   // dunkler, toter Rumpf ohne Neonkante
         if (b.g.draw && c.stift) {   // Boss in der WebGL-Schicht: seine Gestalt, zum Dunklen gefärbt; das Aufflackern nimmt die Färbung kurz zurück
@@ -522,6 +523,7 @@
   };
 
   FX.deaths = {
+    farbe: mix, farben: function () { return Object.keys(MIX).length; },   // für den Selbsttest
     KINDS: Object.keys(KINDS).filter(function (k) { return !KINDS[k].intern; }), MAP: MAP,
     kindOf: function (type, r) { return entry(type, r).art; },
     count: function () { return list.length; },

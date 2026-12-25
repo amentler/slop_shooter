@@ -1,6 +1,7 @@
 /* Hangar: Schiffe ansehen, vergleichen, kaufen und wechseln. Ersetzt die Ansicht aus views.js; deren unterer Teil (Werte,
    Fähigkeit, Attribute des aktiven Schiffs) erscheint unverändert im Reiter „Ausbau". Antippen einer Kachel zeigt ein Schiff
-   nur an, gekauft und gewechselt wird mit dem Knopf unten. Die Klassen halten die Kachelreihe kurz: Platz für 20 Schiffe. */
+   nur an, gekauft und gewechselt wird mit dem Knopf unten. Die Klassen halten die Kachelreihe kurz: Platz für 20 Schiffe.
+   Dieselbe Ansicht steht beim Händler unter „Ships" (SP.ui.schiffe, eingebunden in bench.js); dorthin führt die Schiffsleiste der Werkstatt. */
 (function () {
   'use strict';
   const SP = window.SP, UI = SP.ui, H = UI.h, esc = H.esc, btn = H.btn, old = UI.views.hangar;
@@ -42,7 +43,7 @@
   }
   function buyBar(id) {
     const s = SP.save, d = SP.SHIPS[id];
-    if (id === s.ship) return btn('nav', 'werkstatt', 'Active ship · to the dock', 'hg-go');
+    if (id === s.ship) return btn(UI.view() === 'werkstatt' ? 'back' : 'nav', 'werkstatt', 'Active ship · to the dock', 'hg-go');   // beim Händler: Zurück führt ins Dock
     if (SP.has(s.ships, id)) return btn('selectShip', id, 'Fly the ' + d.name + '', 'pri hg-go');
     if (SP.shipLock(id) > 0) return '<button class="btn hg-go" disabled>Available ' + lockText(id) + ' · ' + H.cr(d.price) + '</button>';
     const a = SP.startStufen(id), l = Object.keys(a).map(function (k) { return a[k]; }).filter(function (n) { return n > 0; }), von = Math.min.apply(null, l), bis = Math.max.apply(null, l);
@@ -50,6 +51,8 @@
     return start + btn('buyShip', id, s.credits < d.price ? H.cr(d.price) + ' · short by ' + H.cr(d.price - s.credits) : 'Buy for ' + H.cr(d.price), 'pri hg-go', s.credits < d.price);
   }
   function ships() {
+    if (!look || !SP.has(SP.SHIPS, look) || seen !== SP.save.ship) look = SP.save.ship;   // nach Kauf, Wechsel oder neuem Spielstand wieder das aktive Schiff
+    seen = SP.save.ship;
     const s = SP.save, cur = s.ship, id = look, d = SP.SHIPS[id], n = classOf(id), own = SP.has(s.ships, id), lock = SP.shipLock(id);
     return '<div class="hg-classes" role="tablist">' + CLASSES.map(function (k, i) {
       const l = shipsOf(i), have = l.filter(function (x) { return SP.has(s.ships, x); }).length;
@@ -75,16 +78,22 @@
     '<div class="hg-bar">' + buyBar(id) + '</div>';
   }
 
+  /* Schiffe zum Vergleichen und Kaufen, für Hangar und Händler */
+  const X = UI.schiffe = { html: ships };
+  /* Womit der Händler öffnet, wenn kein Schiff genannt ist: das beste, das die Kasse hergibt, sonst das nächstteurere, auf das man spart */
+  function naechstes() {
+    const s = SP.save, mehr = sorted().filter(function (id) { return !SP.has(s.ships, id) && SP.SHIPS[id].price > SP.SHIPS[s.ship].price && !(SP.shipLock(id) > 0); });
+    return SP.bessereWahl() || mehr.sort(function (a, b) { return SP.SHIPS[a].price - SP.SHIPS[b].price; })[0] || s.ship;
+  }
+
   UI.views.hangar = function () {
     const html = old(), cur = SP.save.ship;
-    if (!look || !SP.has(SP.SHIPS, look) || seen !== cur) look = cur;   // nach Kauf, Wechsel oder neuem Spielstand wieder das aktive Schiff
-    seen = cur;
     const pane = function (id, body) { return '<section class="hg-pane ' + id + (tab === id ? ' on' : '') + '"' + (tab === id ? '' : ' hidden') + '>' + body + '</section>'; };
     return '<div class="hg"><div class="hg-tabs" role="tablist">' + [['schiffe', 'Ships'], ['ausbau', 'Upgrades · ' + SP.SHIPS[cur].name]].map(function (t) {
       return '<button role="tab" class="hg-tab' + (tab === t[0] ? ' on' : '') + '" aria-selected="' + (tab === t[0]) + '" data-act="hgTab" data-arg="' + t[0] + '">' + t[1] + '</button>';
-    }).join('') + '</div>' + pane('schiffe', ships()) + pane('ausbau', html.slice(html.indexOf('<div class="card">'))) + '</div>';   // ohne die Schiffskarten aus views.js
+    }).join('') + '</div>' + pane('schiffe', X.html()) + pane('ausbau', html.slice(html.indexOf('<div class="card">'))) + '</div>';   // ohne die Schiffskarten aus views.js
   };
-  UI.views.hangar.after = function (root) {
+  UI.views.hangar.after = X.nach = function (root) {
     root.querySelectorAll('canvas.hg-cv').forEach(function (c) {
       const x = c.getContext('2d'), k = 2;   // doppelte Auflösung für scharfe Kanten
       x.clearRect(0, 0, c.width, c.height); x.save(); x.scale(k, k);
@@ -109,12 +118,30 @@
     if (Math.abs(dx) > 50) UI.run(UI.actions.hgStep, dx < 0 ? 1 : -1);
   });
 
+  /* ---------- Weg zurück ----------
+     Wer aus der Werkstatt zu den Schiffen kam, landet mit „Back" und nach Kauf oder Wechsel wieder im Dock. */
+  let her = false;   // der Hangar wurde aus der Werkstatt geöffnet (Zwischenstation, solange der Händler zu ist)
+  function imLaden() { return UI.view() === 'werkstatt' && UI.ws.tab() === 'haendler' && UI.bench.state().shop === 'schiffe'; }
+  X.offen = function () { return imLaden() || (her && UI.view() === 'hangar'); };
+  function insDock() { UI.bench.shop('waffen'); UI.wsTab('lager'); }
+  /* Ziel des Zurück-Knopfs in der Kopfzeile; station.js und endlos.js ergänzen ihre Station */
+  UI.zurueckName = function () { return X.offen() ? 'Workshop' : 'Menu'; };
+  UI.zurueckKnopf = function () { H.$('scr-panel').querySelector('[data-act="back"]').textContent = '‹ ' + UI.zurueckName(); };
+  const show = UI.show, back = UI.actions.back, wechsel = UI.actions.selectShip;
+  UI.show = function (v) { her = v === 'hangar' && (UI.view() === 'werkstatt' || (her && UI.view() === 'hangar')); show(v); };
+  UI.actions.back = function () { if (imLaden()) insDock(); else if (X.offen()) UI.show('werkstatt'); else back(); };
+  UI.actions.schiffe = function (id) {   // Schiffsleiste und Hinweis der Werkstatt: die Schiffe beim Händler, mit diesem Schiff im Bild
+    look = SP.has(SP.SHIPS, id) ? id : naechstes(); seen = SP.save.ship;
+    UI.wsTab('schiffe');
+  };
+  UI.actions.selectShip = function (id, el) { const laden = imLaden(); wechsel(id, el); if (laden && SP.save.ship === id) insDock(); };
+
   /* Kauf mit Rückfrage, wenn er mehr als die Hälfte der Credits kostet: Schiffe lassen sich nicht zurückgeben. */
   const buy = UI.actions.buyShip;
   UI.actions.buyShip = function (id, el) {
-    if (el && el.classList.contains('hg-go') && !el.dataset.sure && SP.SHIPS[id].price > SP.save.credits / 2) {
-      el.dataset.sure = '1'; el.innerHTML = 'Really buy? ' + H.cr(SP.SHIPS[id].price); return;
-    }
+    if (el && el.classList.contains('hg-go') && SP.SHIPS[id].price > SP.save.credits / 2 && !H.sicher(el, 'Really buy? ' + H.cr(SP.SHIPS[id].price), true)) return;
+    const laden = imLaden();
     buy(id, el);
+    if (laden && SP.save.ship === id) insDock();
   };
 })();

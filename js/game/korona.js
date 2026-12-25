@@ -16,7 +16,7 @@
     if (!e.kor) {   // Auftritt beendet: Sie zündet sichtbar
       e.kor = { ph: e.phase, bruch: 0, tip: 0 };
       auf(e, e.def.schild.teil);
-      if (!S.test && !gezeigt && SP.save.unlocked <= K.mission) e.kor.tip = S.t + 0.6;
+      if (!S.test && !gezeigt && !SP.save.completed[K.mission]) e.kor.tip = S.t + 0.6;
     }
     const k = e.kor;
     if (k.tip && S.t > k.tip && !(S.banner && S.banner.warn)) { k.tip = 0; gezeigt = true; S.banner = { txt: 'Shield: lasers break it,', zwei: 'railguns pierce it', life: 3.6, px: 19, y: 0.5 }; }   // unter dem Boss, sonst läge die Schrift auf der hellen Korona

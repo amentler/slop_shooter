@@ -58,6 +58,9 @@
       ]
     },
     takt: 4,   // Sekunden zwischen zwei Wellen eines Abschnitts
+    /* Entlastung einzelner Etappen: Etappe → Anteil der Gegner, der wegfällt. Zuerst Flankenwellen in den Abschnitten aus, wo sie auf den
+       Randdruck (Strahlen von oben, Randgeschütze) und den Fernkampf treffen, dann andere Wellen dort. Budget, Einnahmen und Randdruck bleiben. */
+    entlasten: { etappen: { 3: 0.035 }, aus: ['druck', 'schluss'] },
     /* Budget je Abschnitt = Dauer × B(G) × druck × dichte, bezahlt mit den Grund-Credits der Typen. B(G) = start + je × (G − 1), höchstens max.
        ueber = so viel darf ein Abschnitt sein Budget überziehen · Anzahl einer Karte: von- bis bis-fach, Abstand mindestens abstand s */
     budget: { start: 12, je: 4, max: 34, ueber: 0.15, von: 0.6, bis: 1.5, abstand: 0.1 },
@@ -130,6 +133,13 @@
        schiff rechnet höchstens mit G = C + vorgriff; sind alle Missionen abgeschlossen, gilt diese Grenze nicht.
        teil = [Münzen, Abschluss, Etappenprämie] · quote = Anteil der Münzen, der eingesammelt wird */
     einnahme: { w0: 20000, basis: 1.65, gMax: 10, mehr: 0.25, grund: { schiff: 0.3, neu: 0.6 }, vorgriff: 1, teil: { welle: [0.6, 0.15, 0.25], gruppe: [0.6, 0.15, 0.25], boss: [0.45, 0.3, 0.25] }, quote: 0.9 },
+    /* Zulage (5.5): hebt die Einnahme, sobald die Gegner schneller wachsen als das Geld, damit ein bis drei Wiederholungen immer eine spürbare
+       Veredelung bezahlen. Maßstab ist der Bedarf: was vier Waffen und vier Geräte an Veredelung kosten, um mit den Gegnern der Etappe gleichzuziehen.
+       Etappe samt Zulage bringt mindestens je = Anteil am Zuwachs des Bedarfs je Etappe (gemittelt von zurueck bis vor) und mindestens spuerbar =
+       Anteil am ganzen Bedarf. niederlage = so viel davon bringt ein gescheiterter Versuch höchstens, anteilig nach den eingesammelten Münzen oder der
+       Flugzeit gemessen an dauer Sekunden, je nachdem, was mehr ist: Wer noch zu schwach zum Abschießen ist, kommt so auch voran. Unter 1, damit ein Sieg immer mehr bringt. Mit Schiff geht die Zulage in die Veredelungskasse (js/model/veredeln.js), von null in die Laufkasse.
+       Die Referenz der Gegner kennt die Zulage nicht: Sie macht den Spieler stärker, nicht die Gegner. */
+    zulage: { je: 0.6, spuerbar: 0.06, zurueck: 2, vor: 3, niederlage: 0.9, dauer: 70 },
 
     /* ---------- Veredelung (10): endlose Aufwertung neben der Stufe ----------
        Schritt n → n + 1 kostet p0 × (n + 1). Wirkung (js/model/veredelung.js): Faktor 1 + je × n auf den Schaden der Waffe, auf die Endwerte

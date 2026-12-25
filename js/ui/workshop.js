@@ -22,9 +22,6 @@
     const w = window.innerWidth, h = window.innerHeight;
     return w >= 1100 && h >= 560 ? 'wide' : w >= 700 || h < 560 ? 'mid' : 'narrow';
   }
-  /* Belegte Waffenplätze – zum Melden, wenn eine Aktion einen Platz leert. */
-  function filled() { return SP.save.slots.filter(Boolean).length; }
-  function emptied(before) { return filled() < before ? ' – a mount is now empty' : ''; }
   function wname(k) { const p = SP.parseKey(k); return SP.MODULES[p.id].name + SP.stufenName(p); }
   function slotKey(i) { return i === SP.CO_SLOT ? SP.coSlot() : SP.activeSlots()[i] || null; }
   /* Name auf einer Kachel; lange Namen (ein Wort, das nicht umbricht) etwas kleiner. */
@@ -38,8 +35,15 @@
      enthalten dann den Bonus des Co-Pilot-Sitzes (wie in SP.loadout). mf = Schadensfaktor ihres Waffenplatzes (Heck). */
   function weaponLine(k, st, co, mf) {
     st = st || SP.shipStats(SP.save.ship);
-    const w = SP.buildWeapon(k, st), fx = [], cm = (co ? SP.coFaktor(st, k) : 1) * (mf || 1);
+    const w = SP.buildWeapon(k, st), cm = (co ? SP.coFaktor(st, k) : 1) * (mf || 1);
     w.dmg *= cm; w.burn *= cm; w.dps *= cm;
+    const fx = wirkung(w);
+    return (w.rail ? 'Single shot across the whole lane' : FORMS[w.form]) + ' · Damage ' + num(w.dmg, 1) + ' · ' + num(w.rate, 1) + '/s' + (w.count > 1 ? ' · ' + w.count + (w.form === 'front' ? ' waves' : ' projectiles') : '') +
+      ' · DPS ' + num(w.dps) + ' · Heat ' + num(w.heat, 1) + '/s' + (fx.length ? ' · ' + fx.join(' · ') : '') + (w.art ? '<br><b>' + SP.ART[w.art].text + '</b>' : '');
+  }
+  /* Besonderheiten der fertigen Waffe w als Liste kurzer Wortgruppen (Waffenzeile, Blatt eines Rezepts) */
+  function wirkung(w) {
+    const fx = [];
     if (w.pierce > 0) fx.push(w.pierce > 50 ? 'pierces everything' : 'Pierce ' + w.pierce);
     if (w.burn > 0) fx.push('Burn ' + num(w.burn) + '/s');
     if (w.prall) fx.push(w.form === 'front' ? (w.prall > 1 ? 'turns back ' + w.prall + ' times' : 'turns back once') : (w.form === 'beam' ? 'bends ' : 'bounces ') + (w.prall > 1 ? 'up to ' + w.prall + ' times' : 'once'));
@@ -56,9 +60,9 @@
     if (w.homing || (w.aim && !/^Co: /.test(w.name))) fx.push('homing');
     if (w.aimR) fx.push('aims itself within radius ' + w.aimR + ' (cone ±' + SP.MOUNT.cone + '° around the mount\'s direction)');
     if (w.charge) fx.push('charges for ' + num(1 / w.rate, 1) + ' s, triggered by hand' + (w.salvo > 1 ? ' · salvo of ' + w.salvo : '') + (w.burst ? ' · beam ' + num(w.burst, 1) + ' s' : '') + (w.after ? ' · ' + w.after + ' follow-up blasts' : ''));
-    return (w.rail ? 'Single shot across the whole lane' : FORMS[w.form]) + ' · Damage ' + num(w.dmg, 1) + ' · ' + num(w.rate, 1) + '/s' + (w.count > 1 ? ' · ' + w.count + (w.form === 'front' ? ' waves' : ' projectiles') : '') +
-      ' · DPS ' + num(w.dps) + ' · Heat ' + num(w.heat, 1) + '/s' + (fx.length ? ' · ' + fx.join(' · ') : '') + (w.art ? '<br><b>' + SP.ART[w.art].text + '</b>' : '');
+    return fx;
   }
+  H.wirkung = function (k) { return wirkung(SP.buildWeapon(k, SP.shipStats(SP.save.ship))); };
   function heatText(ws, st) {
     const h = SP.heatInfo(ws, st);
     return 'Heat ' + num(h.gen, 1) + '/s with cooling ' + num(h.cool, 1) + '/s – ' +
@@ -147,7 +151,7 @@
       const amSchiff = selSlot >= 0, raus = amSchiff ? '<button class="raus" data-act="' + (inCo ? 'clearCo' : 'clearSlot') + '" data-arg="' + selSlot + '" aria-label="Remove: put weapon into storage" title="Remove"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11M7 9.5l5 5 5-5M4 15v5h16v-5"/></svg><small>Store</small></button>' : '';
       return open(d.color, ' waffe') + raus + '<div class="w-top">' + H.peek(k) + '<div class="grow"><h3' + (d.name.length + (p.v ? String(p.v).length + 2 : 0) > 16 ? ' class="lang"' : '') + '>' + shy(d.name) + (p.lvl > 1 || p.v ? ' <span class="lv"><i>Level </i>' + H.stufe(p) + '</span>' : '') + (n > 1 ? ' <span class="cnt">×' + n + '</span>' : '') + '</h3>' + H.bars(k, sitz, true) + '</div></div>' +
         UI.fit.undoRow(selSlot) +
-        '<div class="nodes waffe">' + H.node({ ecke: H.folgeEcke({ slot: qr.key ? sitz : -1, k: qr.key }), act: 'raiseW', arg: k, tint: 'var(--c-ok)', icon: '▲', name: p.lvl < SP.WEAPON_MAX_LVL ? 'Level ' + (p.lvl + 1) : 'Level', fill: p.lvl / SP.WEAPON_MAX_LVL, q: qr, ist: ist, vor: qr.key ? H.fuell(qr.key, sitz) : null, zeigt: 'wucht' }) + upNode('crit') + UI.gear.wcoolNode(sitz, k) + rateNode(k, p, sitz) +
+        '<div class="nodes waffe">' + stufeNode(k, p, sitz, qr) + upNode('crit') + UI.gear.wcoolNode(sitz, k) + rateNode(k, p, sitz) +
         '<div class="btns top">' + (selSlot < 0 && free > 0 ? btn('equipW', k, 'Install', 'pri') : '') + btn('combine', k, 'Combine', selSlot < 0 && free > 0 ? '' : 'pri') + '</div>' + (SP.endlosAktiv() ? vKnoten(k, st, sitz) + '</div>' : '</div>' + vKnoten(k, st, sitz)) + H.gewinn(k) + H.wild(k) +
         (selSlot < 0 && free > 0 ? H.folgeZeile({ slot: SP.fitDefault(k), k: k }) : '') +
         (selSlot < 0 && SP.spareCount(k) < free ? '<p class="dim small">Also installed in ' + esc(SP.otherShips(k).join(', ')) + '.</p>' : '') +
@@ -166,25 +170,37 @@
     const nk = SP.vAngebot('w', k).key, dps = function (x) { return SP.buildWeapon(x, st).dps * (sitz === SP.CO_SLOT ? SP.coFaktor(st, x) : 1); };
     return H.vKnoten('w', k, selSlot >= 0 ? selSlot : undefined, '+' + pct(dps(nk) / dps(k) - 1) + '% damage', H.fuell(nk, sitz));
   }
-  /* Knopf „Feuerrate": oben Plus, unten Minus, dazwischen je eingebauter Stufe ein Feld (gedrosselte nur umrandet). Minus drosselt,
-     Plus nimmt zuerst die Drosselung zurück (beides kostenlos: „auf 5"), erst danach baut es die nächste Stufe ein (Preis oder
-     „aus Lager"). Nach jedem kostenlosen Tipp ruht das Kaufen kurz, damit ein Doppeltipp nicht hineinrutscht. */
-  let rateZeit = 0;
-  const RATE_RUHE = 700;   // ms; dieselbe Dauer wie die Einblendung .rn-h.ruht (css/werkstatt.css)
-  function rateNode(k, p, sitz) {
-    const zu = p.soll < p.rate, q = SP.quote({ up: 'rate', key: k, slot: selSlot }), X = SP.WUP.rate, stell = function (n) { return SP.keyOf(Object.assign({}, p, { soll: n })); };
+  /* Geteilter Knopf für Waffenstufe und Feuerrate: oben Plus, unten Minus, dazwischen je eingebauter Stufe ein Feld (gesenkte nur
+     umrandet). Minus stellt herunter, Plus nimmt das zuerst zurück (beides kostenlos: „auf 5"), erst danach baut es die nächste Stufe
+     ein (Preis oder „aus Lager"). Nach jedem kostenlosen Tipp ruht das Kaufen kurz, damit ein Doppeltipp nicht hineinrutscht.
+     o = { cls, name, sagt, tint, ein: Feld der eingebauten, ist: Feld der gestellten Stufe, min, max, setz: Aktion zum Stellen, kauf: [Aktion, Argument], q: Angebot } */
+  let stellZeit = 0;
+  const STELL_RUHE = 700;   // ms; dieselbe Dauer wie die Einblendung .rn-h.ruht (css/werkstatt.css)
+  function ruht() { const d = Date.now() - stellZeit; return d >= 0 && d < STELL_RUHE; }
+  function stellNode(k, p, sitz, o) {
+    const ein = p[o.ein], ist = p[o.ist], zu = ist < ein, tief = ist > o.min, q = o.q, stell = function (n) { const x = Object.assign({}, p); x[o.ist] = n; return SP.keyOf(x); };
     const halb = function (cls, zeichen, act, arg, an, nk, text, say) {
       const dann = { slot: nk ? sitz : -1, k: nk }, vor = nk ? H.fuell(nk, sitz) : null;
       return '<button class="rn-h ' + cls + '" data-act="' + act + '" data-arg="' + esc(arg) + '"' + (an ? '' : ' disabled') + (vor ? ' data-vor="' + ['wucht', 'tempo', 'hitze'].map(function (x) { return vor[x].toFixed(4); }) + '"' : '') +
         ' aria-label="' + esc(say + H.folgeSatz(dann)) + '">' + H.folgeEcke(dann) + '<span><b>' + zeichen + '</b>' + text + '</span>';
     };
-    const plus = zu ? halb('frei', '+', 'rateSet', (p.soll + 1) + '|' + k, true, stell(p.soll + 1), 'to ' + (p.soll + 1), 'Raise fire rate back to ' + (p.soll + 1) + ', free') + '</button>'
-      : halb('kauf' + (Date.now() - rateZeit < RATE_RUHE ? ' ruht' : ''), '+', 'upAdd', 'rate|' + k, q.ok, q.key && p.rate < SP.WUP_MAX ? q.key : null, q.ok || q.why === 'credits' ? q.price ? cr(q.price) : '<i class="ok">stored</i>' : '',
-        'Install next fire rate level' + (q.ok ? q.price ? ' for ' + q.price + ' credits' : ' from storage' : '')) + (q.ok ? '' : '<small>' + H.warum(q) + '</small>') + '</button>';
-    let felder = ''; for (let i = 0; i < SP.WUP_MAX; i++) felder += '<i' + (i < p.soll ? ' class="an"' : i < p.rate ? ' class="zu"' : '') + '></i>';
-    return '<div class="node rn" style="--tint:' + esc(X.color) + '" role="group" aria-label="Fire rate">' + plus +
-      '<span class="rn-m" role="status" aria-label="' + p.soll + ' of ' + p.rate + ' installed levels in use, at most ' + SP.WUP_MAX + '"><b>Fire Rate</b><span class="rn-b">' + felder + '</span></span>' +
-      halb('frei', '−', 'rateSet', (p.soll - 1) + '|' + k, p.soll > 0, p.soll > 0 ? stell(p.soll - 1) : null, p.soll > 0 ? 'to ' + (p.soll - 1) : '', 'Throttle fire rate' + (p.soll > 0 ? ' to ' + (p.soll - 1) + ', free' : '')) + '</button></div>';
+    const plus = zu ? halb('frei', '+', o.setz, (ist + 1) + '|' + k, true, stell(ist + 1), 'to ' + (ist + 1), 'Raise ' + o.sagt + ' back to ' + (ist + 1) + ', free') + '</button>'
+      : halb('kauf' + (ruht() ? ' ruht' : ''), '+', o.kauf[0], o.kauf[1], q.ok, q.key && ein < o.max ? q.key : null, q.ok || q.why === 'credits' ? q.price ? cr(q.price) : '<i class="ok">stored</i>' : '',
+        'Install next ' + o.sagt + (o.ein === 'lvl' ? '' : ' level') + (q.ok ? q.price ? ' for ' + q.price + ' credits' : ' from storage' : '')) + (q.ok ? '' : '<small>' + H.warum(q) + '</small>') + '</button>';
+    let felder = ''; for (let i = 0; i < o.max; i++) felder += '<i' + (i < ist ? ' class="an"' : i < ein ? ' class="zu"' : '') + '></i>';
+    return '<div class="node rn ' + o.cls + '" style="--tint:' + esc(o.tint) + '" role="group" aria-label="' + o.sagt + '">' + plus +
+      '<span class="rn-m" role="status" aria-label="' + ist + ' of ' + ein + ' installed levels in use, at most ' + o.max + '"><b>' + o.name + '</b><span class="rn-b">' + felder + '</span></span>' +
+      halb('frei', '−', o.setz, (ist - 1) + '|' + k, tief, tief ? stell(ist - 1) : null, tief ? 'to ' + (ist - 1) : '', (o.ein === 'lvl' ? 'Lower ' : 'Throttle ') + o.sagt + (tief ? ' to ' + (ist - 1) + ', free' : '')) + '</button></div>';
+  }
+  function rateNode(k, p, sitz) {
+    return stellNode(k, p, sitz, { cls: 'rate', name: 'Fire Rate', sagt: 'fire rate', tint: SP.WUP.rate.color, ein: 'rate', ist: 'soll', min: 0, max: SP.WUP_MAX, setz: 'rateSet', kauf: ['upAdd', 'rate|' + k], q: SP.quote({ up: 'rate', key: k, slot: selSlot }) });
+  }
+  function stufeNode(k, p, sitz, q) {
+    return stellNode(k, p, sitz, { cls: 'stufe', name: 'Level ' + (p.stell < p.lvl ? p.stell + ' / ' : '') + p.lvl, sagt: 'weapon level', tint: 'var(--c-ok)', ein: 'lvl', ist: 'stell', min: 1, max: SP.WEAPON_MAX_LVL, setz: 'levelSet', kauf: ['raiseW', k], q: q });
+  }
+  function stellen(akt, arg) {
+    const i = arg.indexOf('|'), k = arg.slice(i + 1), hit = selSlot >= 0 && SP.save.slots[selSlot] === k, r = SP.act[akt](k, +arg.slice(0, i), selSlot);
+    if (r.ok) { stellZeit = Date.now(); sel = 'w|' + r.key; selSlot = hit ? selSlot : -1; }
   }
   /* Warnmarke in der Kopfzeile: Symbol, Ausrufezeichen (gelb eines, rot zwei), Text – die Farbe ist nur Zugabe. id = Vorrat
      (UI.zeichen: heat, energy), stufe 0…2; Stufe 0 zeigt nichts. Mehrere Marken stehen nebeneinander. */
@@ -293,16 +309,24 @@
   UI.views.werkstatt.ort = paneId;
   UI.views.werkstatt.after = function (root) {
     UI.lager.icons(root);
-    D.layout(root);
+    D.layout(root); meldeOrt(root);
     markSockets(armed() ? sel : '');
     const dt = document.getElementById('ws-detail');
     if (kept && kept.pane === paneId()) panes(root).forEach(function (g, i) { if (!g) return; g.scrollTop = kept.tops[i]; if (!i) verankern(g, kept.anker); });
     shownPane = paneId();
     if (kept && selId() === kept.sel) { if (dt) dt.scrollTop = kept.detail; } else show(root);
     shownSel = selId();
-    UI.shipIcons(root); UI.halle.nach(); UI.range.scan();
-    H.$('panel-title').textContent = 'Dock · ' + SP.SHIPS[SP.save.ship].name;
+    UI.shipIcons(root); UI.schiffe.nach(root); UI.halle.nach(); UI.range.scan(); UI.zurueckKnopf();
+    H.$('panel-title').textContent = UI.schiffe.offen() ? 'Ships' : 'Dock · ' + SP.SHIPS[SP.save.ship].name;
   };
+  /* Ort der Meldungen (#toast, css/style.css): unten in der Schiffsbucht; ist sie verdeckt oder nicht da, über dem Blatt bzw. den Knöpfen,
+     notfalls über den Reitern. So verdecken sie nie die Anzeigen für Hitze, Energie und Geld am oberen Rand. */
+  function meldeOrt(root) {
+    const ort = function (x) { const el = root.querySelector(x); return el && el.offsetHeight ? el.getBoundingClientRect() : null; };
+    const oben = ort('.dock-top') || ort('.dock'), b = ort('.dock-bay'), s = document.body.style; if (!oben) return;
+    const z = ort('.fit .fit-a') || (b ? { top: b.bottom, left: b.left, width: b.width } : ['.dock-pane.on .b-pick', '.detail:not(.none)', '.dock-pane.on .b-act'].map(ort).filter(function (r) { return r && r.top > oben.bottom + 90; })[0] || ort('.dock-tabs'));
+    s.setProperty('--meld-u', Math.round(window.innerHeight - z.top + 8) + 'px'); s.setProperty('--meld-x', Math.round(z.left + z.width / 2) + 'px'); s.setProperty('--meld-b', Math.round(z.width - 16) + 'px');
+  }
   UI.shipIcons = function (root) {
     root.querySelectorAll('canvas.shipicon').forEach(function (c) { const x = c.getContext('2d'); x.clearRect(0, 0, c.width, c.height); SP.drawShip(x, c.dataset.ship, c.width / 2, c.height / 2 + 2, 1.5, 0.03); });
   };
@@ -320,23 +344,26 @@
     markSockets(armed() ? sel : '');
     old.outerHTML = detailHtml();
     UI.lager.icons(document.getElementById('ws-detail'));
-    D.layout(body);          // am Handy macht die Bucht dem Blatt einer Waffe Platz
+    D.layout(body); meldeOrt(body);   // am Handy macht die Bucht dem Blatt einer Waffe Platz
     show(body); shownSel = selId();
     UI.range.scan();   // Probeschuss der gewählten Waffe
   }
   /* Das Blatt nimmt dem Raster Platz: die gewählte Kachel im Blick halten */
   function show(root) { const t = root.querySelector('.dock-pane.on .tile.sel'); if (t && t.scrollIntoView) t.scrollIntoView({ block: 'nearest' }); }
-  /* Leiste der besessenen Schiffe in der Bucht: ein Tipp wechselt das Schiff – jedes behält seine eigene Bewaffnung.
-     Gekauft wird im Hangar. Der Knopf dazu erscheint, sobald man mehr als ein Schiff besitzt. */
+  /* Leiste der besessenen Schiffe in der Bucht: ein Tipp wechselt das Schiff – jedes behält seine eigene Bewaffnung. Die letzte Kachel
+     führt zu den Schiffen beim Händler (hangar.js). Reicht das Geld für ein besseres Schiff, steht das links daneben, bis es gekauft ist.
+     Solange der Händler zu ist (Zwischenstation), geht es in den Hangar zum Ansehen, und die Leiste lohnt erst ab zwei Schiffen. */
   function shipsHtml() {
     const s = SP.save, own = Object.keys(SP.SHIPS).filter(function (id) { return SP.has(s.ships, id); });
-    if (own.length < 2) return '';
-    return '<button class="dock-shipbtn" data-act="wsShips" aria-expanded="' + shipsOpen + '" aria-label="Switch ship">Ships ' + (shipsOpen ? '▴' : '▾') + '</button>' +
+    const auf = SP.shopOpen(), neu = auf ? SP.bessereWahl() : null;
+    if (!auf && own.length < 2) return '';
+    return (neu ? '<button class="dock-neu" data-act="schiffe" data-arg="' + esc(neu) + '"><span>You can afford the <b>' + SP.SHIPS[neu].name + '</b></span> ›</button>' : '') +
+      '<button class="dock-shipbtn' + (neu ? ' punkt' : '') + '" data-act="wsShips" aria-expanded="' + shipsOpen + '" aria-label="' + (auf ? 'Switch or buy ship' : 'Switch ship') + '">Ships ' + (shipsOpen ? '▴' : '▾') + '</button>' +
       (shipsOpen ? '<div class="dock-ships">' + own.map(function (id) {
         const d = SP.SHIPS[id];
         return '<button class="dock-ship' + (id === s.ship ? ' on' : '') + '" style="--tint:' + esc(d.color) + '" data-act="dockShip" data-arg="' + esc(id) + '" aria-pressed="' + (id === s.ship) + '">' +
           '<canvas class="shipicon" data-ship="' + esc(id) + '" width="84" height="66"></canvas><span>' + d.name + '</span></button>';
-      }).join('') + '<button class="dock-ship more" data-act="nav" data-arg="hangar"><span>Hangar</span></button></div>' : '');
+      }).join('') + (auf ? '<button class="dock-ship more kauf" data-act="schiffe"><b aria-hidden="true">+</b><span>New ship</span></button>' : '<button class="dock-ship more" data-act="nav" data-arg="hangar"><span>Hangar</span></button>') + '</div>' : '');
   }
   UI.wsShips = function (v) { shipsOpen = !!v; if (UI.view() === 'werkstatt') UI.render(); };
   /* Meldet nach einem Schiffswechsel, welche Waffen des bisherigen Schiffs im neuen keinen Platz fanden. */
@@ -379,7 +406,7 @@
   /* Reiter öffnen (auch über den Entwicklerparameter ?tab=). „lager" zeigt Waffen, „geraete" die Geräte – beides samt den
      passenden Fassungen am Schiff. */
   UI.wsTab = function (t) {
-    const part = { werkbank: 'bank', bank: 'bank', kaufen: 'waffen', waffen: 'waffen', meine: 'meine', buch: 'meine', regal: 'rezepte', rezepte: 'rezepte', verkauf: 'verkauf' }[t];
+    const part = { werkbank: 'bank', bank: 'bank', kaufen: 'waffen', waffen: 'waffen', meine: 'meine', buch: 'meine', regal: 'rezepte', rezepte: 'rezepte', verkauf: 'verkauf', schiffe: 'schiffe' }[t];
     if (part) { UI.bench.shop(part); t = 'haendler'; }
     else if (t === 'haendler' && layer === 'geraete' && tab !== t && UI.bench.state().shop === 'waffen') UI.bench.shop('geraete');   // von den Geräten kommend: gleich ihr Regal
     if (!SP.has(TABS, t)) return;
@@ -389,7 +416,7 @@
       if (l !== layer || tab === 'haendler') { sel = null; selSlot = -1; }
       layer = l; t = 'lager';
     } else if (sel && sel.charAt(0) === 'f') sel = null;
-    tab = t; UI.bench.shelf();
+    tab = t; UI.bench.shelf(); if (t === 'haendler') shipsOpen = false;
     if (UI.view() === 'werkstatt') UI.render();
   };
   /* Für bench.js, lager.js und drag.js: Auswahl lesen und setzen, offener Reiter, Aufteilung. */
@@ -413,19 +440,19 @@
   };
   window.addEventListener('resize', function () {
     if (UI.view() !== 'werkstatt' || !H.$('scr-panel').classList.contains('on')) return;
-    if (mode() !== shownMode) UI.render(); else D.layout(H.$('panel-body'));
+    if (mode() !== shownMode) UI.render(); else { D.layout(H.$('panel-body')); meldeOrt(H.$('panel-body')); }
   });
 
 
   /* ---------- Aktionen ----------
-     Geändert wird der Spielstand nur über die Handlungen (SP.act); hier stehen Auswahl, Hinweistext und Klang dazu. */
-  /* Steckt ein verbrauchtes Exemplar in einer Fassung, setzt das Modell das Ergebnis dorthin; reicht das Ergebnis nicht für
-     alle frei gewordenen Fassungen (oder wird zerlegt), sagt es die Meldung. b = bestimmtes zweites Exemplar (Ziehen und Ablegen). */
+     Geändert wird der Spielstand nur über die Handlungen (SP.act); hier stehen Auswahl, Hinweistext und Klang dazu. Gemeldet (toast) wird
+     nur, warum etwas nicht geht: Gelungenes sieht und hört man. */
+  /* Steckt ein verbrauchtes Exemplar in einer Fassung, setzt das Modell das Ergebnis dorthin. b = bestimmtes zweites Exemplar (Ziehen und Ablegen). */
   function mergeKeys(a, b) {
-    const p = SP.parseKey(a), f = filled(), r = SP.act.merge(a, b);
+    const r = SP.act.merge(a, b);
     if (!r.ok) { toast('This takes two identical weapons of the same level'); SP.audio.play('error'); return; }
     SP.audio.play('merge');
-    sel = 'w|' + r.key; toast(SP.MODULES[p.id].name + ' level ' + (p.lvl + 1) + ' created' + emptied(f));
+    sel = 'w|' + r.key;
   }
   /* Upgrade u in ein Exemplar der Waffe k einbauen; slot = Fassung, deren Exemplar gemeint ist, −1 = ein freies Exemplar.
      Liegt keines im Lager, wird es dabei gekauft (SP.quote) – buy = false verlangt eines aus dem Lager (Ziehen). */
@@ -434,12 +461,12 @@
     if (!SP.save.ups[u] && !buy) { toast('No ' + SP.WUP[u].name + ' in storage'); SP.audio.play('error'); return; }
     if (p && p[u] >= SP.WUP_MAX) { toast('This weapon already has ' + SP.WUP_MAX + ' of those'); SP.audio.play('error'); return; }
     const hit = slot >= 0 && SP.save.slots[slot] === k, r = SP.act.build({ up: u, key: k, slot: slot });
-    if (r.ok) { sel = 'w|' + r.key; selSlot = hit ? slot : -1; toast(SP.WUP[u].short + (r.price ? ' bought and' : '') + ' installed in ' + wname(k) + '' + (r.price ? ' (−◈ ' + fmt(r.price) + ')' : '')); SP.audio.play(r.price ? 'buy' : 'install'); }
+    if (r.ok) { sel = 'w|' + r.key; selSlot = hit ? slot : -1; SP.audio.play(r.price ? 'buy' : 'install'); }
     else { toast(r.why === 'credits' ? 'Not enough credits' : r.why === 'closed' ? 'Trader reopens after the mission' : 'That isn\'t possible right now'); SP.audio.play('error'); }
   }
   Object.assign(A, {
     wsTab: function (t) { UI.wsTab(t); },
-    buyW: function (id) { if (bought(SP.act.buyWeapon(id))) toast(SP.MODULES[id].name + ' purchased'); },
+    buyW: function (id) { bought(SP.act.buyWeapon(id)); },
     /* Kombinieren: der Knopf merkt die gewählte Waffe als erste Zutat vor, der nächste Tipp auf eine Waffe – Kachel oder
        Fassung – baut. Steckte eine Zutat im Schiff, sitzt das Ergebnis danach in deren Fassung. */
     combine: function (k) { UI.ws.combine(k, selSlot); },
@@ -482,37 +509,34 @@
     merge: function (k) { mergeKeys(k); },
     /* Detailblatt „Stufe n+1 · Preis": hebt das gewählte Exemplar; es bleibt in seiner Fassung und behält seine Upgrades */
     raiseW: function (k) {
-      const p = SP.parseKey(k), hit = selSlot >= 0 && SP.save.slots[selSlot] === k, r = SP.act.build({ raise: k, slot: selSlot });
+      if (ruht()) return;
+      const hit = selSlot >= 0 && SP.save.slots[selSlot] === k, r = SP.act.build({ raise: k, slot: selSlot });
       if (!r.ok) { toast(r.why === 'credits' ? 'Not enough credits' : UI.bench.dealerText(r.why) ? UI.bench.dealerText(r.why) : r.why === 'locked' ? 'The trader doesn\'t sell the base weapon for this yet' : 'That isn\'t possible right now'); SP.audio.play('error'); return; }
-      const gain = SP.levelGain(k).map(function (g) { return ', ' + g[1] + ' ' + g[0]; }).join('');
       sel = 'w|' + r.key; selSlot = hit ? selSlot : -1;
       SP.audio.play('merge');
-      toast(SP.MODULES[p.id].name + ' now level ' + (p.lvl + 1) + gain + (r.price ? ' (−◈ ' + fmt(r.price) + ')' : ' – from storage'));
     },
     /* „Veredeln +n": gemeint ist dasselbe Exemplar wie bei raiseW */
     veredelW: function (k) {
       const hit = selSlot >= 0 && SP.save.slots[selSlot] === k, r = SP.act.veredelWaffe(k, hit ? selSlot : undefined);
       if (!r.ok) { toast(r.why === 'credits' ? 'Not enough credits' : r.why === 'closed' ? 'Trader reopens after the stage' : r.why === 'aus' ? 'Refining only works during a run' : 'That isn\'t possible right now'); SP.audio.play('error'); return; }
       sel = 'w|' + r.key; selSlot = hit ? selSlot : -1;
-      SP.audio.play('merge'); toast(wname(r.key)); UI.render();
+      SP.audio.play('merge'); UI.render();
     },
-    split: function (k) { const r = SP.act.split(k), v = SP.parseKey(k).v; if (r.ok) { sel = 'w|' + r.key; SP.audio.play('split'); if (v) toast(wname(k) + ' split' + H.vZurueck(v)); } },
-    unfuse: function (k) { const f = filled(); if (SP.act.unfuse(k).ok) { sel = null; toast(wname(k) + ' dismantled' + emptied(f) + H.vZurueck(SP.parseKey(k).v)); SP.audio.play('split'); } },
+    split: function (k) { const r = SP.act.split(k); if (r.ok) { sel = 'w|' + r.key; SP.audio.play('split'); } },
+    unfuse: function (k) { if (SP.act.unfuse(k).ok) { sel = null; SP.audio.play('split'); } },
     /* Knöpfe im Detailblatt ("upgrade|waffe"): gemeint ist das Exemplar in der gewählten Fassung, ohne gewählte Fassung ein freies. */
-    upAdd: function (arg) { const i = arg.indexOf('|'); if (arg.slice(0, i) === 'rate' && Date.now() - rateZeit < RATE_RUHE) return; addUp(arg.slice(0, i), arg.slice(i + 1), selSlot, true); },
+    upAdd: function (arg) { const i = arg.indexOf('|'); if (arg.slice(0, i) === 'rate' && ruht()) return; addUp(arg.slice(0, i), arg.slice(i + 1), selSlot, true); },
     upDel: function (arg) {
       const i = arg.indexOf('|'), k = arg.slice(i + 1), hit = selSlot >= 0 && SP.save.slots[selSlot] === k;
       const r = SP.act.removeUp(k, arg.slice(0, i), selSlot);
       if (r.ok) { sel = 'w|' + r.key; selSlot = hit ? selSlot : -1; SP.audio.play('remove'); }
     },
-    /* Feuerrate drosseln und zurücknehmen ("stufe|waffe"); gemeint ist dasselbe Exemplar wie bei upAdd */
-    rateSet: function (arg) {
-      const i = arg.indexOf('|'), k = arg.slice(i + 1), hit = selSlot >= 0 && SP.save.slots[selSlot] === k, r = SP.act.setRate(k, +arg.slice(0, i), selSlot);
-      if (r.ok) { rateZeit = Date.now(); sel = 'w|' + r.key; selSlot = hit ? selSlot : -1; }
-    },
+    /* Feuerrate und Waffenstufe senken und zurücknehmen ("stufe|waffe"); gemeint ist dasselbe Exemplar wie bei upAdd */
+    rateSet: function (arg) { stellen('setRate', arg); },
+    levelSet: function (arg) { stellen('setLevel', arg); },
     /* Detailblatt: Verkaufen in zwei Schritten (erst Rückfrage im Knopf); arg = Waffenschlüssel oder Upgrade-Art */
     sellW: function (arg, el) {
-      if (!el.dataset.sure) { el.dataset.sure = '1'; el.classList.add('danger'); el.innerHTML = (!SP.has(SP.WUP, arg) && SP.spareCount(arg) < 1 ? 'Installed in ' + esc(SP.otherShips(arg).join(', ')) + '. ' : '') + 'Really sell? ' + cr(SP.has(SP.WUP, arg) ? SP.UP_SELL : SP.sellValue(arg)); return; }
+      if (!UI.h.sicher(el, (!SP.has(SP.WUP, arg) && SP.spareCount(arg) < 1 ? 'Installed in ' + esc(SP.otherShips(arg).join(', ')) + '. ' : '') + 'Really sell? ' + cr(SP.has(SP.WUP, arg) ? SP.UP_SELL : SP.sellValue(arg)))) return;
       UI.bench.sell(arg);
     }
   });

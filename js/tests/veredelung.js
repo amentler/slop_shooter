@@ -28,8 +28,8 @@
       SP.fixSlots(); SP.fixFit(); return s;
     };
     const lauf = function (art) { return A.endlosStart(art || 'schiff', { ersetzen: true }).ok; };
-    /* Geld samt allem, was in Veredelungen steckt */
-    const summe = function () { const s = SP.save; let n = SP.geld(); Object.keys(s.inv).forEach(function (k) { n += s.inv[k] * SP.vWert(SP.parseKey(k).v); }); Object.keys(s.gear).forEach(function (k) { n += s.gear[k] * SP.vWert(SP.parseGear(k).v); }); return n; };
+    /* Geld und Veredelungskasse samt allem, was in Veredelungen steckt */
+    const summe = function () { const s = SP.save; let n = SP.geld() + SP.fonds(); Object.keys(s.inv).forEach(function (k) { n += s.inv[k] * SP.vWert(SP.parseKey(k).v); }); Object.keys(s.gear).forEach(function (k) { n += s.gear[k] * SP.vWert(SP.parseGear(k).v); }); return n; };
 
     /* ---------- Schlüssel ---------- */
     let schlecht = 0; const alt = function (id, l, r, c, so) { return id + ':' + l + (r || c ? ':' + (r || 0) + ':' + (c || 0) : '') + (so < r ? ':' + so : ''); };
@@ -101,7 +101,7 @@
     /* Zufällige Folgen: Geld samt Veredelungen ändert sich nur um Preise und Erlöse */
     const wild = SP.withRng(20261224, function () {
       s = stand(10, 4e8, { 'laser:2': 6, 'gewehr:2': 6, 'blase:1': 8, 'streu:3:2:1': 2, 'kanone:2': 4, 'rail:2': 2 }, ['laser:2', 'gewehr:2'], { 'kapgen:2': 2, 'panzer:1': 3, 'kuehler:2': 2, 'wkuehler:1': 3, 'schub:3': 2 });
-      SP.recipeList().forEach(SP.learn); SP.save.ups.rate = SP.save.ups.crit = 20; A.buyShip('corsair'); lauf(); const zieh = function (l) { return l[Math.floor(SP.rng() * l.length)]; }, nimm = [], zaehl = {};
+      SP.recipeList().forEach(SP.learn); SP.save.ups.rate = SP.save.ups.crit = 20; A.buyShip('corsair'); lauf(); SP.fondsAendern(3e5, 0); const topf = SP.fonds() + SP.fondsDrin(); const zieh = function (l) { return l[Math.floor(SP.rng() * l.length)]; }, nimm = [], zaehl = {};
       for (let i = 0; i < 3000; i++) {
         s = SP.save; if (!SP.endlosAktiv()) A.endlosBetreten('schiff');
         const ks = Object.keys(s.inv), gs = Object.keys(s.gear), k = zieh(ks), k2 = zieh(ks), g = zieh(gs), p = SP.parseKey(k), slot = SP.rng() < 0.5 ? s.slots.indexOf(k) : -1, w = zieh(['v', 'v', 'v', 'g', 'g', 'merge', 'split', 'fuse', 'unfuse', 'craft', 'lab', 'raise', 'upItem', 'buyW', 'buyG', 'sell', 'sellItem', 'sellAll', 'undo', 'undo', 'equip', 'unequip', 'fit', 'unfit', 'ship', 'laden', 'up', 'down', 'rate']);
@@ -133,6 +133,7 @@
         else r = A.setRate(k, zieh([0, 1, 2]), slot);
         if (r.ok) { zaehl[w] = (zaehl[w] || 0) + 1; if (op) nimm.push(summe() - a); }
         if (Math.abs(summe() - a - x) > 1e-6) return 'Schritt ' + i + ' ' + w + ' ' + k + ' ' + (g || '') + ': ' + (summe() - a - x);
+        if (SP.fonds() + SP.fondsDrin() !== topf || SP.fondsDrin() > summe() - SP.geld() - SP.fonds()) return 'Schritt ' + i + ' ' + w + ': Geld der Veredelungskasse ist gewandert';
         const l = SP.save, zu = [l.slots].concat(Object.keys(l.ships).map(function (id) { return l.ships[id].slots || []; })).some(function (li) { return li.some(function (y) { return y && (!l.inv[y] || li.filter(function (z) { return z === y; }).length > l.inv[y]); }); });
         if (zu || Object.keys(l.inv).some(function (y) { return SP.keyOf(SP.parseKey(y)) !== y || !(l.inv[y] > 0); }) || Object.keys(l.gear).some(function (y) { const e = SP.parseGear(y); return !e || SP.gearKey(e.id, e.lvl, e.v) !== y || !(l.gear[y] > 0); })) return 'Schritt ' + i + ' ' + w + ': Lager oder Belegung ungültig';
       }

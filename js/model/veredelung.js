@@ -12,7 +12,7 @@
   /* Zusatz zum Namen: „Laser 7" + SP.vName(12) = „Laser 7 +12" */
   SP.vName = function (v) { return v > 0 ? ' +' + v : ''; };
   /* Stufe und Veredelung hinter dem Namen einer Waffe oder eines Geräts p; Stufe 1 fehlt, wenn sie nichts sagt (immer = nie weglassen) */
-  SP.stufenName = function (p, immer) { return (immer || p.lvl > 1 || p.v ? ' ' + p.lvl : '') + SP.vName(p.v); };
+  SP.stufenName = function (p, immer) { return (immer || p.lvl > 1 || p.v ? ' ' + (p.stell < p.lvl ? p.stell + '/' : '') + p.lvl : '') + SP.vName(p.v); };
   /* Preis des Schritts v → v + 1 und Preis aller Schritte bis v */
   SP.vPreis = function (v) { return E.p0 * (v + 1); };
   SP.vWert = function (v) { return v > 0 ? E.p0 * v * (v + 1) / 2 : 0; };

@@ -24,6 +24,8 @@ Das Spiel ist englisch (US-Schreibweise), Quelltext, Bezeichner und Dokumente bl
 | Rückstoß | Knockback |
 | Abpraller | Bounce |
 | Reichweite | Range |
+| Hitzewelle | heat wave |
+| Blitze (Einstellung), reduziert | Flashes, reduced |
 | Fähigkeit | Ability |
 | Abklingzeit | Cooldown |
 | Eigenschaft | Trait |
@@ -52,6 +54,8 @@ Das Spiel ist englisch (US-Schreibweise), Quelltext, Bezeichner und Dokumente bl
 | Waffenplatz | weapon slot |
 | Fassung | Mount |
 | Kanzel | Cockpit |
+| Basiswaffe | basic weapon |
+| kombinierte Waffe | combined weapon |
 | Geräte | Gear |
 | Funde | Finds |
 | erstattet | refunded |
@@ -68,11 +72,19 @@ Das Spiel ist englisch (US-Schreibweise), Quelltext, Bezeichner und Dokumente bl
 | Sold | pay |
 | Meilenstein | milestone |
 | Andenken | keepsake |
-| Rettungskapsel | Escape pod |
+| Wiederholung (nach einer Niederlage) | Retry, retries |
+| Veredelungskasse | Refinement fund |
 | Von null | From scratch |
 | Rückblick | Look Back |
 | Probe | Trial |
 | Sondereinsatz | special mission |
+| Zusatzeinsatz | Extra mission |
+| Leihflugzeug | borrowed ship |
+| Achievement, errungen | Achievement, unlocked |
+| Medaille: Bronze, Silber, Gold | Medal: Bronze, Silver, Gold |
+| Lackierung, Werksfarbe | Paint, Factory |
+| Titel (Belohnung) | Title |
+| Sicherung, zurückholen | Backup, restore |
 | Szenario | Scenario |
 | Optionen, Spielstand | Options, Save data |
 | Flugbericht | Flight report |

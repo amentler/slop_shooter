@@ -243,7 +243,7 @@
   G.fit = function (k, slot) {
     const r = SP.act.fitItem(k, slot);
     if (!r.ok) { fail(r.why); return false; }
-    SP.audio.play('equip'); toast(name(k) + ' installed'); stay(r.kind, r.slot);
+    SP.audio.play('equip'); stay(r.kind, r.slot);
     return true;
   };
   /* Ablegen beim Ziehen: Gerät auf Fassung, Fassung auf Fassung (Tausch) oder zurück ins Lager */
@@ -269,31 +269,29 @@
     gearBuy: function (arg) {
       const p = part(arg), r = SP.act.buyItem(p.k, p.slot >= 0 ? p.slot : undefined);
       if (!bought(r)) { if (r.why !== 'credits') fail(r.why); return; }
-      toast(SP.ITEMS[p.k].name + (r.slot >= 0 ? ' purchased and installed' : ' purchased – it\'s in storage'));
       if (r.slot >= 0 && UI.ws.layer() === 'geraete' && UI.ws.tab() === 'lager') stay(r.kind, r.slot);
     },
     gearUp: function (arg) {
       const p = part(arg), art = SP.parseGear(p.k).d.art, r = SP.act.upItem(p.k, p.slot >= 0 ? p.slot : undefined);
       if (!bought(r)) { if (r.why !== 'credits') fail(r.why); return; }
-      toast(SP.parseGear(r.key).d.name + ' now level ' + r.lvl);
       if (p.slot < 0) W.select('g|' + r.key); else stay(art, p.slot);
     },
     veredelG: function (arg) {
       const p = part(arg), art = SP.parseGear(p.k).d.art, r = SP.act.veredelGeraet(p.k, p.slot >= 0 ? p.slot : undefined);
       if (!r.ok) { if (r.why === 'aus') { toast('Refining only works during a run'); SP.audio.play('error'); } else fail(r.why); return; }
-      SP.audio.play('merge'); toast(name(r.key));
+      SP.audio.play('merge');
       if (p.slot < 0) W.select('g|' + r.key); else stay(art, p.slot);
     },
     gearOut: function (arg) {
       const a = arg.split('|'), r = SP.act.unfitItem(a[0], +a[1]);
       if (!r.ok) { fail(r.why); return; }
-      SP.audio.play('remove'); toast(name(r.key) + ' removed – it\'s in storage');
+      SP.audio.play('remove');
     },
     gearSell: function (k, el) {   // zwei Schritte wie bei Waffen
-      if (!el.dataset.sure) { el.dataset.sure = '1'; el.classList.add('danger'); el.innerHTML = (SP.gearSpare(k) < 1 ? 'Installed in ' + esc(SP.otherShips(k, true).join(', ')) + '. ' : '') + 'Really sell? ' + cr(SP.itemSell(k)); return; }
+      if (!UI.h.sicher(el, (SP.gearSpare(k) < 1 ? 'Installed in ' + esc(SP.otherShips(k, true).join(', ')) + '. ' : '') + 'Really sell? ' + cr(SP.itemSell(k)))) return;
       const r = SP.act.sellItem(k);
       if (!r.ok) { fail(r.why); return; }
-      SP.audio.play('buy'); toast(name(k) + ' sold: +◈ ' + SP.util.fmt(r.gain));
+      SP.audio.play('buy');
     }
   });
 })();

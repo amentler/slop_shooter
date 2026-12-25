@@ -13,7 +13,10 @@
 
   /* Startet die Etappe L (Ergebnis von SP.endlosPlan). lauf = Laufstand, in dem sie gebucht wird; ohne lauf ein freier Flug,
      der nichts bucht (Entwicklerparameter, Messung). */
-  G.endlosStart = function (L, lauf) { G.start(L.endlos.stufe, 0, null, { L: L, id: lauf ? lauf.id : null }); };
+  G.endlosStart = function (L, lauf) {
+    G.start(L.endlos.stufe, 0, null, { L: L, id: lauf ? lauf.id : null });
+    if (lauf) SP.act.endlosAbflug({ id: lauf.id, nr: L.endlos.nr });
+  };
 
   /* Zustand des Etappenflugs (S.endlos), angelegt in G.start. max = Höchstwerte dieses Flugs (Messung). */
   sys.endlosFlug = function (o) {
@@ -21,6 +24,7 @@
     return { id: o.id, frei: !o.id, nr: e.nr, g: e.g, platz: e.platz, boss: boss, dropZeile: e.dropZeile, tempo: e.tempo, schussMax: e.schussMax, bossHp: e.bossHp,
       drops: SP.ENDLOS_LAUF.drops[e.art] || null,   // eigener Takt der großen Drops (von null dichter); null = SP.DROP_EVERY
       grenzen: e.grenzen, brennt: e.brennt, bossCr: e.einnahme.abschluss, praemie: e.einnahme.praemie + (boss ? 0 : e.einnahme.abschluss),   // Abschlussanteil: beim Boss als seine Münzen, sonst mit der Prämie
+      zulage: e.einnahme.zulage, muenzen: e.einnahme.muenzen,
       kampf: 0, zuEnde: false, max: { gegner: 0, klein: 0, geschosse: 0 } };
   };
   /* Sekunden bis zum nächsten großen Drop (combat.js, enemy-weapons.js), im Etappenflug nach seiner Art */
@@ -80,12 +84,12 @@
   };
 
   /* ---------- Buchen ---------- */
-  /* Münzen aus dem laufenden Flug sichern (bank in core.js): gemeldet wird alles bisher Eingesammelte, der Laufstand
+  /* Münzen und Flugzeit aus dem laufenden Flug sichern (bank in core.js): gemeldet wird alles bisher Eingesammelte, der Laufstand
      schreibt nur gut, was über das schon Gutgeschriebene hinausgeht. */
   sys.endlosBank = function () {
     const S = G.S, E = S.endlos;
     if (E.frei) return;
-    SP.act.endlosBank({ id: E.id, nr: E.nr, cr: S.credits });
+    SP.act.endlosBank({ id: E.id, nr: E.nr, cr: S.credits, t: S.t });
     S.paid = S.credits;
   };
   /* Ende des Flugs (finish in core.js). leise: ohne Klang und ohne Oberfläche (Zeitraffer, Abbruch nach dem Sieg). */
@@ -94,11 +98,14 @@
     E.aus = { win: win, t: S.t, kills: S.kills, pkt: PUNKTE * S.kills, cr: S.credits };
     if (E.frei) return;
     const m = { id: E.id, nr: E.nr, cr: S.credits, kills: S.kills, pkt: PUNKTE * S.kills, t: S.t };
+    /* Zulage: für die geschaffte Etappe ganz, sonst anteilig danach, wie weit man kam (SP.ENDLOS.zulage) */
+    const Z = SP.ENDLOS.zulage, weit = win ? 1 : Z.niederlage * Math.min(1, Math.max(S.credits / Math.max(1, E.muenzen), S.t / Z.dauer));
+    m.zulage = Math.round(E.zulage * weit / SP.COINS.round) * SP.COINS.round;
     const r = win ? SP.act.endlosEtappe(Object.assign(m, { praemie: E.praemie, gef: E.g, funde: found.reduce(function (a, f) { return a + (f.pts ? 1 : f.n); }, 0), boss: E.boss, weg: SP.endlosWeg(S.L) }))
       : SP.act.endlosNiederlage(m);
     S.paid = S.credits;
     if (leise) return;
     SP.audio.play(win ? 'win' : 'lose'); SP.audio.music('menu');
-    SP.ui.onEndlosEnde({ win: win, r: r, nr: E.nr, g: E.g, earned: S.credits, praemie: win ? E.praemie : 0, kills: S.kills, found: found });
+    SP.ui.onEndlosEnde({ win: win, r: r, nr: E.nr, g: E.g, earned: S.credits, zulage: m.zulage, praemie: win ? E.praemie : 0, kills: S.kills, found: found });
   };
 })();

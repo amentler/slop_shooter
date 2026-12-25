@@ -58,11 +58,12 @@
     const q = SP.COINS.round, base = (e.brood ? Math.min(SP.COINS.brood, e.def.credits) : e.def.credits) * (e.elite ? SP.ARMS.elite.credits : 1);
     const c = S.test ? 0 : e.boss ? base : Math.max(q, Math.round(base * S.L.creditMul / q) * q);   // Boss: fester Betrag ohne Missionsfaktor; jeder andere Abschuss mindestens eine kleine Münze (im Testgelände nichts)
     const thin = !S.test && !e.boss && !e.elite && !e.brood && base < SP.COINS.thinMax && ++S.thin % SP.COINS.thin === 0;   // jeder thin-te kleine Abschuss: nur ein Kleinstbetrag
-    dropCoins(e.x, e.y, thin ? q : c, thin ? 1 : base, e.boss); if (!e.def.rand && !e.def.mech) S.kills++; if (S.ber) sys.mTot(e);
+    const karg = thin || e.gerammt; dropCoins(e.x, e.y, karg ? q : c, karg ? 1 : base, e.boss);   // Rammen lohnt sich nicht: nur ein Kleinstbetrag (rammen.js)
+    if (!e.def.rand && !e.def.mech) S.kills++; if (S.ber) sys.mTot(e);
 
     const armed = sys.armLoot(e);   // Waffenträger: genau seine Waffe (js/game/enemy-weapons.js)
     if (e.loot) S.pickups.push({ type: e.loot.type, x: Math.max(20, Math.min(W - 20, e.x)), y: Math.max(20, e.y), t: 0 });   // Beute der Elster
-    if (armed) { /* der Drop ist gefallen */ }
+    if (armed || e.gerammt) { /* der Drop ist gefallen, oder es gibt keinen */ }
     else if (!e.boss && S.dropT <= 0 && e.y > 20 && e.y < V.H - 120) dropPickup(e.x, e.y, !!e.arm);
     else if (!e.boss && S.smallT <= 0 && e.y > 20 && e.y < V.H - 120) dropSmall(e.x, e.y);
     if (e.boss && !S.test) for (let i = 0; i < SP.SMALL_DROP.boss; i++) dropSmall(e.x + (i - 1) * 40, e.y);
@@ -108,7 +109,7 @@
     S.smallT = rand(D.every[0], D.every[1]);
     const open = Object.keys(SP.PICKUPS).filter(function (k) {
       const a = SP.PICKUPS[k].attr;
-      return a && SP.attrPoints(S.shipId, a, S.extra) + SP.DROP_PTS * S.pickups.filter(function (u) { return u.type === k; }).length < SP.attrMax(S.shipId, a) * SP.ATTR_PTS;
+      return a && SP.attrPoints(S.halter, a, S.extra) + SP.DROP_PTS * S.pickups.filter(function (u) { return u.type === k; }).length < SP.attrMax(S.halter, a) * SP.ATTR_PTS;
     });
     if (open.length) S.pickups.push({ type: pickKind(open), x: x, y: y, t: 0 });
     else if (SP.rng() < D.up) S.pickups.push({ type: pickKind(['rate', 'crit']), x: x, y: y, t: 0 });
@@ -123,8 +124,8 @@
     if (type === 'weapon') { name = weaponLabel(wpn); r = SP.act.collectWeapon(wpn.id, wpn.lvl); }
     else if (d.item) r = SP.act.collectUp(d.item);
     else if (d.attr) {
-      const pts = function () { return SP.save.ships[S.shipId].attrs[d.attr]; }, was = pts();
-      r = SP.act.collectAttr(S.shipId, d.attr); n = pts() - was; name = name.replace(/ [+−]$/, '');
+      const pts = function () { return SP.save.ships[S.halter].attrs[d.attr]; }, was = pts();
+      r = SP.act.collectAttr(S.halter, d.attr); n = pts() - was; name = name.replace(/ [+−]$/, '');
     } else if (type === 'wing') r = SP.act.collectWing();
     if (r.ok) { const f = S.found[name] || (S.found[name] = { name: name, n: 0, pts: !!(d && d.attr), key: r.key, type: type }); f.n += n; }
     return r;
@@ -227,15 +228,20 @@
     const S = G.S;
     const p = S.p; sys.durchgang(src);   // Strahl und Welle zeigen ihren Einschlag auch ohne Schaden (einschlag.js)
     if (S.test || p.dead || p.inv > 0 || p.skill === 'schild' || p.skill === 'phase' || S.over) return;
-    d = Math.min(d, SP.IMPACT.cap * (S.st.hull + S.maxShield));   // nie tödlich aus voller Gesundheit
+    const grenze = SP.trefferGrenze(S.stufe) * (S.st.hull + S.maxShield); d = Math.min(d, grenze);   // nie tödlich aus voller Gesundheit
     p.sDelay = S.st.sDelay; p.inv = p.hitT = 0.35; p.flash = 0.25; S.shake = Math.max(S.shake, 7); FX.stop(0.03);
-    SP.audio.play(p.shield >= d ? 'shieldHit' : 'hullHit');
+    SP.audio.play(p.shield >= d ? 'shieldHit' : 'hullHit', { s: d / (S.st.hull + S.maxShield) });
     let a = 0;
     const E = sys.eigenSchild(src), vorbei = d * E.huelle; d -= vorbei;   // Railgun geht teils vorbei, Strahlen zehren stärker am Schild (schild.js)
-    if (p.shield > 0) { a = Math.min(p.shield, d * E.schild); p.shield -= a; d -= a / E.schild; }
-    d += vorbei; if (S.ber) sys.berichtTreffer(src, a, Math.min(p.hull, d));
+    if (p.shield > 0) { a = Math.min(p.shield, d * E.schild); d -= a / E.schild; const zuviel = Math.max(0, a + d + vorbei - grenze), h = Math.min(d, zuviel); d -= h; a -= zuviel - h; p.shield -= a; }   // die Grenze gilt auch mit Schildfaktor
+    treffer(src, a, d + vorbei, dx, dy);
+  }
+  /* Bucht einen Treffer: a vom Schild (schon abgezogen), d von der Hülle, dann Wirkung oder Untergang. wer = Gegner eines Zusammenstoßes (rammen.js):
+     Der hat schon den ganzen Schild gekostet, dazu kommen weder Betäubung noch Waffenausfall nach Schwere. */
+  function treffer(src, a, d, dx, dy, wer) {
+    const S = G.S, p = S.p; if (S.ber) sys.berichtTreffer(src || { wer: wer, def: true }, a, Math.min(p.hull, d));
     p.hull -= d;
-    if (p.hull > 0) sys.impact(src, dx, dy);
+    if (p.hull > 0) sys.impact(src, dx, dy, wer ? undefined : (a + d) / (S.st.hull + S.maxShield));   // Schwere: was Schild und Hülle zusammen verloren
     if (p.hull <= 0) {
       p.hull = 0; p.dead = true;
       SP.audio.play('playerBoom'); SP.audio.music('none');
@@ -246,15 +252,19 @@
 
   /* ---------- Waffe ---------- */
   /* Übernimmt geänderte Schiffswerte (eingesammelte Upgrades, Testwaffen) in die laufende Mission. */
+  const LAUFEND = ['fireT', 'on', 'ready', 'flashT', 'flashA', 'salvoN', 'salvoT', 'burstT', 'sogT', 'sogD', 'sogX', 'sogY'];   // auch begonnene Entladungen
   function refreshStats() {
     const S = G.S;
     const p = S.p, old = S.weapons;
-    S.st = SP.verstaerkt(SP.shipStats(S.shipId, S.test ? S.extra : null), S.hilfe, S.idx);
-    S.weapons = S.test ? SP.loadout(sys.testKeys(), S.st, sys.testCoKey(), null, S.shipId, true) : SP.shipLoadout(S.st);
-    S.weapons.forEach(function (w) {
-      const o = old.filter(function (x) { return x.key === w.key && !x.aim === !w.aim; })[0];
-      if (o) { w.fireT = o.fireT; w.on = o.on; }
-    });
+    S.st = SP.verstaerkt(SP.mitLeihe(S.L, function () { return SP.shipStats(S.shipId, S.test ? S.extra : null); }), S.hilfe, S.idx);
+    S.weapons = S.test ? SP.loadout(sys.testKeys(), S.st, sys.testCoKey(), null, S.shipId, true) : SP.mitLeihe(S.L, function () { return SP.shipLoadout(S.st); });
+    /* Zustand mitnehmen: jedes alte Exemplar genau einmal, zuerst das vom selben Platz */
+    const frei = old.slice(), nimm = function (w, platz) {
+      const i = frei.findIndex(function (x) { return x.key === w.key && !x.aim === !w.aim && (!platz || x.mi === w.mi); });
+      if (i >= 0) { const o = frei.splice(i, 1)[0]; LAUFEND.forEach(function (k) { if (o[k] !== undefined) w[k] = o[k]; }); }
+      return i >= 0;
+    };
+    S.weapons.filter(function (w) { return !nimm(w, true); }).forEach(function (w) { nimm(w, false); });
     S.crit = S.st.crit; S.maxShield = S.st.shield; p.cdMax = S.st.cd; p.cd = Math.min(p.cd, p.cdMax);
     S.beams.length = 0; sys.weaponButtons();
   }
@@ -395,7 +405,10 @@
       if (!sys.wildHat(w, 'lade')) fireCharge(w, over);
       else if (sys.sog(w, dt)) { w.sogT = 0; fireCharge(w, over); w.fireT = Math.max(0.05, w.fireT - w.sogD); }
     }
-    w.trig = false;
+    w.trig = false; entladen(w, dt);
+  }
+  /* Was ausgelöst ist, feuert zu Ende, auch wenn die Ladung das Schiff überhitzt hat */
+  function entladen(w, dt) {
     if (w.salvoN > 0) { w.salvoT -= dt; while (w.salvoN > 0 && w.salvoT <= 0) { shoot(w); w.salvoN--; w.salvoT += SP.TRAITS.base.lader.gap; } }
     if (w.burstT > 0) {
       const d = Math.min(dt, w.burstT);
@@ -534,11 +547,14 @@
     FX.ring(x, y, w.explode, w.color, 0.25);
     for (const o of S.enemies) if (o !== h.e && !o.dead && o.y > -o.r && sys.near(o, x, y, w.explode)) dot(o, dps * T * 0.5);
   }
+  /* Energie auf einmal ausgeben (Fähigkeiten): nur, wenn danach noch etwas übrig ist */
+  function stromReicht(kosten) { const p = G.S.p; return !(p.aus > 0) && p.energy > kosten; }
+  function stromZahle(kosten) { const p = G.S.p; p.energy = Math.max(0, p.energy - kosten); }
   function useSkill() {
     const S = G.S;
     const p = S.p;
-    if (!S.ship.skill || p.cd > 0 || p.dead || S.over || p.stunT > 0 || p.flingT > 0) return;
-    p.cd = p.cdMax; if (S.ber) S.ber.skill++;
+    if (!S.ship.skill || p.cd > 0 || p.dead || S.over || sys.stumm() || !sys.stromReicht(SP.ENERGY.skill)) return;
+    p.cd = p.cdMax; sys.stromZahle(SP.ENERGY.skill); if (S.ber) S.ber.skill++;
     const id = S.ship.skill.id, col = S.ship.color;
     SP.audio.play('skill', { id: id });
     if (id === 'nova') {
@@ -676,9 +692,11 @@
       if (dt > 0) p.kuehl = Math.min(1, p.heat / (st.cool * (S.kuehl || 1) * dt));   // so viel ihrer Leistung braucht die Kühlung in diesem Bild
       p.heat = Math.max(0, p.heat - st.cool * (S.kuehl || 1) * dt);   // kuehl: Hitze oder Kälte des Umfelds (umfeld.js)
       if (p.overheat && p.heat <= SP.HEAT_RESUME) p.overheat = false;
-      if (!S.over && !p.overheat && !(p.stunT > 0) && !(p.flingT > 0)) {   // betäubt oder geschleudert: die Waffen schweigen
+      const stumm = sys.stumm();
+      if (!S.over && !p.overheat && !stumm) {   // betäubt, geschleudert oder nach einem Zusammenstoß: die Waffen schweigen
         const over = p.skill === 'overcharge', boost = (phase ? 1.5 : over ? 1.3 : 1) * (SP.ENERGY.WEAPON_MIN + (1 - SP.ENERGY.WEAPON_MIN) * p.pf);   // ohne Strom feuern die Waffen langsamer
         for (const w of S.weapons) {
+          if (sys.ausgefallen(w)) continue;   // nach einem schweren Treffer (impact.js)
           if (w.charge) { chargeStep(dt, boost, w, over); continue; }   // aufladende Waffen: laden immer, feuern auf Knopfdruck
           if (!w.on) continue;
           if (S.kern) sys.kernHeizt(w, dt * boost);
@@ -691,6 +709,7 @@
         }
         if (p.heat >= 100) { p.heat = 100; p.overheat = true; S.beams.length = 0; FX.text(p.x, p.y - 34, 'OVERHEATED', '#ff5566', true); }
       }
+      else if (!S.over && !stumm) for (const w of S.weapons) if (w.charge) entladen(w, dt);   // überhitzt: nur Begonnenes
     } else S.beams.length = 0;
     if (!S.over) SP.audio.flags(p.overheat, p.pf < 1 && !p.dead, !!S.ship.skill && p.cd <= 0);
     SP.audio.action(S);
@@ -734,7 +753,7 @@
       if (pull) { p.zieht = true; const d = Math.sqrt(d2) || 1, v = S.over === 'win' ? 620 : Math.min(SP.COIN_MAGNET.max, SP.COIN_MAGNET.pull + reach); m.x += dx / d * v * dt; m.y += dy / d * v * dt; m.vx = m.vy = 0; }
       else { m.vx *= Math.pow(0.05, dt); m.vy += (60 - m.vy) * Math.min(1, dt * 3); m.x += m.vx * dt; m.y += m.vy * dt; }
       m.x = sys.freeX(m.x, m.y, SP.COINS.margin);   // Gangwände schieben Münzen vor sich her: sie bleiben erreichbar
-      if (!p.dead && d2 < 24 * 24) { m.dead = true; S.credits += m.v; SP.audio.play('pickUp', { vol: 0.35, k: 1.7 }); }
+      if (!p.dead && d2 < 24 * 24) { m.dead = true; S.credits += m.v; SP.audio.play('muenze', { vol: 0.35, k: 1.7 }); }
       else if (m.y > V.H + 20) { m.dead = true; if (S.ber) sys.mWeg(m); }
     }
     S.coins = S.coins.filter(sys.alive);
@@ -755,6 +774,6 @@
   }
 
   Object.assign(sys, { railTrail: railTrail, dot: dot, flushDmg: flushDmg, damage: damage, kill: kill, hurt: hurt, dropPickup: dropPickup, dropSmall: dropSmall, applyPickup: applyPickup, keepPickup: keepPickup,
-    refreshStats: refreshStats, shoot: shoot, strahl: updateBeam, fireAngle: fireAngle, useSkill: useSkill, updateBlasts: updateBlasts,
+    refreshStats: refreshStats, shoot: shoot, strahl: updateBeam, fireAngle: fireAngle, useSkill: useSkill, stromReicht: stromReicht, stromZahle: stromZahle, treffer: treffer, updateBlasts: updateBlasts,
     updateDropTimer: updateDropTimer, updatePlayer: updatePlayer, updateShots: updateShots, updateDrops: updateDrops });
 })();

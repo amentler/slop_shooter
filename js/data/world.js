@@ -9,7 +9,7 @@
        gun   – eigene Schussfolge der KI (every s, speed)        lay  – legt Gegner des Typs type ab (every s, höchstens max)
        guard – Schild: up s undurchdringlich, dann down s offen   split – zerfällt beim Abschuss in n Gegner des Typs type
        bay   – stößt je Start zwei Gegner des Typs type aus       fuse/blast – Mine: Zündzeit s, dann n Geschosse im Kreis
-       ram   – Schaden beim Zusammenstoß (ohne Angabe SP.IMPACT.ram)   hit – Wirkung auf das Schiff { push, stun, root }: am Gegner
+       hit – Wirkung auf das Schiff { push, stun, root }: am Gegner
                beim Zusammenstoß, in fire, gun und blast beim Treffer; dort auch dmg (ohne Angabe 10) und r (4,5)
        solid – wird als gefüllte Fläche gezeichnet (Meteorit, Geschütz) statt als Vektorlinie                       */
   SP.ENEMIES = {
@@ -32,7 +32,7 @@
     /* Brutschiff: hält oben an und stößt in festen Abständen Drohnenpaare aus; die Schächte leuchten vorher auf. */
     brutschiff:  { name: 'Brood Ship', hp: 150, r: 24, speed: 55, ai: 'carrier', credits: 60, color: '#e05aff', bay: { type: 'drone', every: 3.2, max: 4 } },
     /* Stachel: richtet sich oben auf den Spieler aus (Ziellinie), rastet ein und stürzt dann senkrecht herab. */
-    stachel:     { name: 'Stinger',    hp: 10, r: 11, speed: 140, ai: 'lance',   credits: 12, color: '#ff3d3d', ram: 30, hit: { push: 1.4 } },
+    stachel:     { name: 'Stinger',    hp: 10, r: 11, speed: 140, ai: 'lance',   credits: 12, color: '#ff3d3d', hit: { push: 1.4 } },
     /* Gelände-Gegner: zerstörbarer Meteorit (Größe und Leben setzt das Meteoritenfeld) und stationäres Geschütz
        (sitzt auf einer Gangwand oder Waffenplattform, dreht das Rohr zum Spieler und feuert in Rohrrichtung). */
     meteor:      { name: 'Meteor',   hp: 26, r: 20, speed: 70,  ai: 'rock',    credits: 2,  color: '#ffa45a', solid: 'rock' },
@@ -65,7 +65,7 @@
   };
   /* Korona des Erebos (js/game/korona.js): wieder = Vorrat als Anteil des Lebens beim Beginn der Phase, wund = Sekunden angeschlagen nach dem
      Bruch, mal = Schaden in dieser Zeit, pause = so lange beginnt kein neuer Angriff, mission = Index, bis zu dem der Hinweis erscheint */
-  SP.KORONA = { wieder: { 2: 0.12, 4: 0.1 }, wund: 5, mal: 1.4, pause: 1.2, mission: 6 };
+  SP.KORONA = { wieder: { 2: 0.12, 4: 0.1 }, wund: 5, mal: 1.4, pause: 1.2, mission: 'schlund' };
 
   /* ---------- Gelände ----------
      Feste, gefüllte Flächen, die nach unten durchs Bild ziehen und den Flugraum einengen. Je Mission als Liste

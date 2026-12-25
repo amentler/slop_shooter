@@ -249,7 +249,7 @@ Fusion erhalten; einzige Ausnahme ist das Mischen von Feuer und Eis (2.7).
 |---|---|---|---|---|---|
 | 1 | Kanone (`lader`) | Aufladen 1 | Größe 2 | nicht erlaubt | nicht erlaubt |
 | 2 | Marker (`marker`) | Markieren 2 | Tempo 1 | Markieren, Tempo | markieren 3 s |
-| 3 | Suchdrohnen (`drohne`) | Zielsuche 2 | Explosion 1 | Zielsuche, Explosion | suchen ihr Ziel (×0,55) |
+| 3 | Suchdrohnen (`drohne`) | Zielsuche 2 | Explosion 1 | Zielsuche, Explosion | suchen ihr Ziel (×0,55, dazu `SP.SUCH_SCHADEN` 0,85 für jede Waffe mit lenkenden Geschossen) |
 | 4 | Scharfschützengewehr (`gewehr`) | Selbstzielen 2 | Durchschlag 1, Tempo 1 | Selbstzielen, Durchschlag | zielen beim Entstehen (Umkreis 120, ×0,7) |
 | 5 | Streulauf (`streu`) | Streuung 2 (steigt mit der Schusszahl, 2.6.1) | Splitter 1 | Splitter +2, dazu 2 Schüsse | +4 Splitter, gleicher Gesamtschaden |
 | 6 | Pendellauf (`welle`) | Pendeln 2 | Durchschlag 1 | Pendeln, Durchschlag | fliegen in Spiralen |
