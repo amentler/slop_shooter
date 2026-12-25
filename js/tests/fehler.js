@@ -326,8 +326,10 @@
     const cv = document.createElement('canvas'); cv.width = cv.height = 120; const c = cv.getContext('2d'), satt = function (id, al) { c.clearRect(0, 0, 120, 120); c.globalAlpha = al; SP.gfx.drawShip(c, id, 60, 60, 1.5, 0, 0); const nach = c.globalAlpha; c.globalAlpha = 1; const d = c.getImageData(0, 0, 120, 120).data; let n = 0; for (let i = 3; i < d.length; i += 4) n += d[i]; return [n, nach]; };
     const fehl = Object.keys(SP.SHIPS).filter(function (id) { const a = satt(id, 1)[0], b = satt(id, 0.3); return !(a > 0 && b[0] < a * 0.45) || Math.abs(b[1] - 0.3) > 0.01; });
     t.ok('T jedes Schiff wird beim Blinken durchscheinend: ' + fehl.join(), !fehl.length);
+    const keep = SP.exportSave(), ro = SP.saveReadonly; SP.saveReadonly = true; SP.resetSave(); const lack = Object.keys(SP.LACKE)[0]; SP.save.erfolge.da[SP.erfolge.lackVon(lack).id] = 1;
+    const matt = Object.keys(SP.SHIPS).filter(function (id) { SP.save.erfolge.lack[id] = lack; const a = satt(id, 1)[0], b = satt(id, 0.3); return SP.gfx.schiffFarbe(id).c !== SP.LACKE[lack].c || !(a > 0 && b[0] < a * 0.45) || Math.abs(b[1] - 0.3) > 0.01; });
+    SP.importSave(keep); SP.saveReadonly = ro; t.ok('T auch lackierte Schiffe werden beim Blinken durchscheinend: ' + matt.join(), !matt.length);
   });
-
 
   T.push(function bossmusik(t) {
     const M = SP.music; if (!M || !M.ok || !(window.OfflineAudioContext || window.webkitOfflineAudioContext)) return;
