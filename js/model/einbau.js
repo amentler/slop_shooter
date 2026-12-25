@@ -24,7 +24,7 @@
   /* ---------- Rücknahme ----------
      Vor jedem Vorgang wird festgehalten, was er ändern kann: Waffen, lose Upgrades und alle Belegungen. Zurücknehmen geht nur,
      solange sich daran seither nichts anderes geändert hat. geld = was der Vorgang der Kasse gebracht hat (Erlös, erstattete Veredelung
-     abzüglich Zukäufe): Es wird mit zurückgenommen, muss also noch da sein. Ein entdecktes Rezept bleibt bekannt. s = Spielstand des
+     abzüglich Zukäufe): Es wird mit zurückgenommen, muss also noch da sein, ebenso was in die Veredelungskasse zurückging (fonds). Ein entdecktes Rezept bleibt bekannt. s = Spielstand des
      Vorgangs: Kampagne und Lauf von null nehmen einander nichts zurück. */
   let steps = [];
   function state() {
@@ -33,23 +33,24 @@
     return JSON.stringify([s.ship, s.inv, s.ups, s.slots, parked]);
   }
   function fits() { const o = {}; Object.keys(SP.save.ships).forEach(function (id) { o[id] = SP.save.ships[id].fit; }); return JSON.stringify(o); }
-  function remember(kind, before, geld, q) {
+  const kassen = function () { return { geld: SP.geld(), f: SP.fonds(), z: SP.fondsDrin() }; };
+  function remember(kind, before, geld, q, k0) {   // k0 = kassen() vor dem Vorgang
     const l = steps[steps.length - 1];
     if (l && (l.after !== before || l.s !== SP.save)) steps = [];
-    steps.push({ kind: kind, s: SP.save, before: before, after: state(), geld: geld, q: q && q.price ? q : null });
+    steps.push({ kind: kind, s: SP.save, before: before, after: state(), geld: geld, q: q && q.price ? q : null, f: k0 ? SP.fonds() - k0.f : 0, z: k0 ? SP.fondsDrin() - k0.z : 0 });
     if (steps.length > UNDO_MAX) steps.shift();
   }
   /* Was ließe sich gerade zurücknehmen? 'craft' | 'install' | 'sell' | 'drossel' | '' */
   SP.undoKind = function () {
     const x = steps[steps.length - 1];
-    if (!x || x.s !== SP.save || x.after !== state() || SP.geld() < x.geld) return '';
+    if (!x || x.s !== SP.save || x.after !== state() || SP.geld() < x.geld || SP.fonds() < x.f) return '';
     return x.kind === 'sell' && (x.gearAfter !== JSON.stringify(SP.save.gear) || x.fitAfter !== fits()) ? '' : x.kind;
   };
   A.undo = function () {
     const kind = SP.undoKind();
     if (!kind) return { ok: false, why: 'none' };
     const x = steps.pop(), o = JSON.parse(x.before), s = SP.save;
-    SP.geldAendern(-x.geld);
+    SP.geldAendern(-x.geld); if (x.f || x.z) SP.fondsAendern(-x.f, -x.z);
     if (x.q) x.q.buys.forEach(function (b) { SP.noteBought(b.id, -b.n); });
     if (x.kind === 'sell') { s.gear = JSON.parse(x.gear); const f = JSON.parse(x.fit); Object.keys(f).forEach(function (id) { s.ships[id].fit = f[id]; }); }
     s.inv = o[1]; s.ups = o[2]; s.slots = o[3];
@@ -84,7 +85,7 @@
     });
     if (why) return no(why);
     if (weg && Object.keys(s.inv).reduce(function (n, k) { return n + s.inv[k]; }, 0) - weg < 1) return no('last');
-    const before = state(), gear = JSON.stringify(s.gear), fit = fits(), c0 = SP.geld();
+    const before = state(), gear = JSON.stringify(s.gear), fit = fits(), c0 = kassen();
     s.credits = Math.min(SP.ECO.cap, s.credits + gain);
     l.forEach(function (v) {
       const k = v.slice(2), n = list[v];
@@ -93,11 +94,11 @@
       else for (let i = 0; i < n; i++) SP.gearWeg(k);
     });
     SP.fixFit();
-    const geld = SP.geld() - c0;
-    remember('sell', before, geld);
+    const geld = SP.geld() - c0.geld;
+    remember('sell', before, geld, null, c0);
     Object.assign(steps[steps.length - 1], { gear: gear, gearAfter: JSON.stringify(s.gear), fit: fit, fitAfter: fits() });
     SP.commit();
-    return { ok: true, gain: geld };
+    return { ok: true, gain: geld, fonds: SP.fonds() - c0.f };   // fonds = Erstattung, die in die Veredelungskasse ging
   };
 
   /* ---------- Kombinieren ---------- */
@@ -145,7 +146,7 @@
   /* Kern beider Wege: verbraucht, bezahlt, setzt das Ergebnis in die Fassung und merkt sich den Schritt für die Rücknahme.
      q = Angebot mit Verbrauch und Zukäufen (null: make erledigt den Verbrauch selbst) */
   function made(c, q, fresh, slot, a, b, make) {
-    const s = SP.save, snap = state(), c0 = SP.geld(), old = s.slots.slice(), parked = JSON.parse(snap)[4], keys = [];
+    const s = SP.save, snap = state(), c0 = kassen(), old = s.slots.slice(), parked = JSON.parse(snap)[4], keys = [];
     if (q) {
       q.uses.forEach(function (u) { for (let i = 0; i < u.n; i++) keys.push(u.key); });
       s.credits -= q.price; q.buys.forEach(function (x) { SP.noteBought(x.id, x.n); });
@@ -166,7 +167,7 @@
       return { ship: id, slots: parked[id].map(function (k, i) { return k && !now[i] ? i : -1; }).filter(function (i) { return i >= 0; }) };
     }).filter(function (x) { return x.slots.length; });
     if (at < 0) SP.markNew(nk);
-    remember('craft', snap, SP.geld() - c0, q);
+    remember('craft', snap, SP.geld() - c0.geld, q, c0);
     SP.commit();
     return { ok: true, key: nk, id: c.id, lvl: c.lvl, kind: c.kind, fresh: fresh, slot: at, was: at < 0 ? null : old[at], leer: leer, fremd: fremd, price: q ? q.price : 0, uses: keys };
   }

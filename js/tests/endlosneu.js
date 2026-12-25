@@ -28,7 +28,7 @@
       /* Karte: sagt vor dem Start, was endet und was bleibt; ein Kampagnen-Einsatz sperrt nicht */
       let w = frei(4); w.credits = 60000; w.run.at[LV[1].id] = { st: 1, pz: 1, fails: 0, hier: 0 }; w.run.live = LV[1].id;
       UI.show('endlos'); const k = body.querySelector('[data-art="neu"]'), kt = k.textContent;
-      const a1 = !!k.querySelector('[data-act="endlosNeu"]') && kt.indexOf('Ship, weapons and run fund end with the run') >= 0 && kt.indexOf('recipes, pay per stage, milestones') >= 0 && kt.indexOf('keepsake') >= 0 && kt.indexOf('No best yet') >= 0;
+      const a1 = !!k.querySelector('[data-act="endlosNeu"]') && kt.indexOf('Ship, weapons and run fund belong to the run and end when you end it') >= 0 && kt.indexOf('recipes, pay per stage, milestones') >= 0 && kt.indexOf('keepsake') >= 0 && kt.indexOf('No best yet') >= 0;
       ok('EN Karte „Von null": Los, dazu vor dem Start, was mit dem Lauf endet und was der Kampagne bleibt; Kopfzeile nennt die Kasse der Kampagne', a1 && kopf() === 'Campaign◈ ' + SP.util.fmt(60000) && !app.classList.contains('laufkasse'));
       w.run.live = null; w.run.at = {}; SP.commit();
 
@@ -100,7 +100,7 @@
       const p0 = P && P.betreten ? (P.betreten(), P.verlassen(), SP.save === SP.root && SP.save === w && SP.endlosAktiv() === null) : false; act.setDev(false); act.endlosVerlassen();
       ok('EN Prüfstand aus dem Lauf heraus: danach gilt wieder die Kampagne', p0);
 
-      /* Meilenstein, Kapsel, Ende mit Andenken */
+      /* Meilenstein, Niederlage, Ende mit Andenken */
       act.endlosBetreten('neu'); etappe({ gef: 2 }); etappe({ gef: 2 }); etappe({ gef: 2 }); SP.invAdd('laser', SP.WEAPON_MAX_LVL, 1, 1); SP.invAdd(basis, 1, 1);
       /* Veredelung und Überlauf der Kasse (js/model/veredeln.js) gehören dem Lauf */
       const roh = SP.key('laser', SP.WEAPON_MAX_LVL, 1), v0 = w.credits; SP.save.credits = SP.ECO.cap;
@@ -111,10 +111,10 @@
       UI.show('endlos'); tu('endlosLos'); const cm = w.credits; ende('win', 0);
       const mp = w.credits - cm - sold;
       ok('EN Meilenstein nach Etappe 5: Prämie und Rezept gehen an die Kampagne und stehen in der Station', mp > 0 && L().sum.meil === mp && hat('Milestone stage 5 for the campaign: ◈ ' + SP.util.fmt(mp)));
-      tu('endlosLos'); ende('lose', 5); const kap = hat('in the run fund') && L().kapsel === 0;
-      tu('endlosLos'); ende('lose', 5);
+      tu('endlosLos'); ende('lose', 5); const kap = hat('in the run fund') && L().sum.tode === 1;
+      tu('endlosLos'); ende('lose', 5); const kap2 = L().sum.tode === 2 && !L().zu && SP.save !== w, be = knopf('endlosEnde'); be.dataset.sure = 1; tu('endlosEnde', '', be);
       const cap = SP.dropMaxLvl(L().c + 1), and = SP.endlosAndenken();
-      const s1 = kap && hat('Yours to keep') && hat('Choose keepsake') && hat('becomes level ' + cap) && L().zu && SP.save === w && !knopf('endlosNeu') && body.querySelector('[data-act="endlosMit"]').disabled && !app.classList.contains('laufkasse');
+      const s1 = kap && kap2 && hat('Yours to keep') && hat('Choose keepsake') && hat('becomes level ' + cap) && L().zu && SP.save === w && !knopf('endlosNeu') && body.querySelector('[data-act="endlosMit"]').disabled && !app.classList.contains('laufkasse');
       SP.importSave(SP.exportSave()); w = SP.save; UI.show('menu'); const s2 = $('menu-endlos').textContent === 'EndlessKeepsake waiting';
       tu('endlosMenu'); const s3 = hat('Run ended') && hat('Choose keepsake');
       tu('endlosSpaeter'); UI.show('endlos'); const s4 = !!knopf('endlosAuf') && !knopf('endlosNeu', 'neu') && !!knopf('endlosFort', 'schiff'); tu('endlosAuf');

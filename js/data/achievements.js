@@ -71,6 +71,9 @@
     { id: 'end_zero_5', g: 'endless', n: 'Rags', d: 'Clear 5 stages of a run from scratch.', z: 'null', stand: 'endlosNeu', ziel: 5 },
     { id: 'end_zero_10', g: 'endless', n: 'Rags to Rockets', d: 'Clear 10 stages of a run from scratch.', z: 'null', stand: 'endlosNeu', ziel: 10 },
     { id: 'end_zero_20', g: 'endless', n: 'Self-Made', d: 'Clear 20 stages of a run from scratch.', z: 'null', stand: 'endlosNeu', ziel: 20 },
+    { id: 'end_pure_10', g: 'endless', n: 'Not Even Once', d: 'Clear the first 10 stages of an endless run without being destroyed.', z: 'schild', stand: 'endlosRein', ziel: 10 },
+    { id: 'end_again_3', g: 'endless', n: 'Fourth Time\u2019s the Charm', d: 'Clear an endless stage that destroyed you 3 times before.', z: 'faust', stand: 'endlosTrotz', ziel: 3 },
+    { id: 'end_far_30', g: 'endless', n: 'Fireworks Permit', d: 'Clear 30 stages of an endless run, with any ship.', z: 'stern', stand: 'endlosWeit', ziel: 30 },
     /* Verrücktes */
     { id: 'hot_win', g: 'crazy', n: 'Too Hot to Handle', d: 'Win a mission while your weapons are overheated.', z: 'flamme', flug: 'mission', wo: [['endeHeiss', '>=', 1]] },
     { id: 'thread', g: 'crazy', n: 'Hanging by a Thread', d: 'Win a boss fight after dropping below 5% health in it.', z: 'herz', flug: 'mission', wo: [['bossTief', '<', 5]] },

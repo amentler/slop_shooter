@@ -1,4 +1,4 @@
-/* Veredeln (ENDLOS.md 10): Kasse mit Überlauf, Erstattung und Kauf. Preis und Wirkung: js/model/veredelung.js. Lädt nach items.js und vor
+/* Veredeln (ENDLOS.md 10): Kasse mit Überlauf, Veredelungskasse, Erstattung und Kauf. Preis und Wirkung: js/model/veredelung.js. Lädt nach items.js und vor
    bericht.js, das die Handlungen mitschreibt. */
 (function () {
   'use strict';
@@ -25,18 +25,40 @@
     else if (d < 0) { const u = Math.min(s.ueber || 0, -d); if (u) s.ueber -= u; s.credits = Math.max(0, s.credits + d + u); }
     fuellen();
   };
-  SP.vErstatten = function (v) { if (v > 0) SP.geldAendern(SP.vWert(v)); };
+
+  /* ---------- Veredelungskasse (5.5) ----------
+     Die Zulage der Läufe mit dem eigenen Schiff. Sie bezahlt nur Veredelungen, und die wirken nur im Endlosmodus: So hebt sie die Kampagne nicht aus.
+     save.fonds = { f: verfügbar, z: steckt gerade in Veredelungen }, fehlt, wenn beides 0 ist; im Stand eines Laufs von null gibt es sie nie.
+     Ein Kauf nimmt zuerst aus ihr, eine Erstattung geht zuerst in sie zurück, höchstens bis z: Aus ihr werden nie Credits, und wer mit Credits bezahlt hat,
+     bekommt Credits wieder, sobald z leer ist. */
+  SP.savePart('fonds', { fresh: function (s) { delete s.fonds; }, read: function (s, o) {
+    const r = o.fonds && typeof o.fonds === 'object' ? o.fonds : {}, n = function (v) { v = Math.floor(+v); return v > 0 ? Math.min(UEBER_MAX, v) : 0; };
+    if (n(r.f) || n(r.z)) s.fonds = { f: n(r.f), z: n(r.z) };
+  } });
+  SP.fonds = function () { return SP.save.fonds ? SP.save.fonds.f : 0; };
+  SP.fondsDrin = function () { return SP.save.fonds ? SP.save.fonds.z : 0; };
+  /* Ändert Guthaben und Gebundenes; nur hier, in js/model/endlos.js (Zulage) und in der Rücknahme (einbau.js) */
+  SP.fondsAendern = function (df, dz) {
+    const s = SP.save, q = { f: Math.min(UEBER_MAX, Math.max(0, SP.fonds() + df)), z: Math.max(0, SP.fondsDrin() + (dz || 0)) };
+    if (q.f || q.z) s.fonds = q; else delete s.fonds;
+  };
+  SP.vErstatten = function (v) {
+    if (!(v > 0)) return;
+    const n = SP.vWert(v), x = Math.min(n, SP.fondsDrin());
+    if (x) SP.fondsAendern(x, -x);
+    if (n > x) SP.geldAendern(n - x);
+  };
 
   /* ---------- Kaufen ---------- */
   /* Was kostet der nächste Schritt? art 'w' = Waffe, 'g' = Gerät; slot = Fassung, deren Exemplar gemeint ist (ohne: eines aus dem Lager;
-     bei Waffen, wenn alle eingebaut sind, das erste). Liefert { ok, why, price, v: heute, key: Schlüssel danach }.
+     bei Waffen, wenn alle eingebaut sind, das erste). Liefert { ok, why, price, fonds: davon aus der Veredelungskasse, v: heute, key: Schlüssel danach }.
      why: 'none' · 'aus' kein Lauf betreten · 'closed' Händler zu · 'max' · 'credits' */
   SP.vAngebot = function (art, k, slot) {
-    const w = art === 'w', p = w ? SP.parseKey(k) : SP.parseGear(k), into = slot >= 0, q = { ok: false, why: 'none', price: 0, v: p ? p.v : 0, key: null };
+    const w = art === 'w', p = w ? SP.parseKey(k) : SP.parseGear(k), into = slot >= 0, q = { ok: false, why: 'none', price: 0, fonds: 0, v: p ? p.v : 0, key: null };
     if (!p || (w ? SP.invCount(k) < 1 || (into && SP.save.slots[slot] !== k)
       : into ? !SP.fitThere(SP.save.ship, p.d.art, slot) || SP.fitAt(SP.save.ship, p.d.art, slot) !== k : SP.gearFree(k) < 1)) return q;
-    q.price = SP.vPreis(p.v); q.key = w ? SP.keyOf(Object.assign({}, p, { v: p.v + 1 })) : SP.gearKey(p.id, p.lvl, p.v + 1);
-    q.why = !SP.endlosAktiv() ? 'aus' : !SP.shopOpen() ? 'closed' : p.v >= E.max ? 'max' : SP.save.credits < q.price ? 'credits' : '';
+    q.price = SP.vPreis(p.v); q.fonds = Math.min(q.price, SP.fonds()); q.key = w ? SP.keyOf(Object.assign({}, p, { v: p.v + 1 })) : SP.gearKey(p.id, p.lvl, p.v + 1);
+    q.why = !SP.endlosAktiv() ? 'aus' : !SP.shopOpen() ? 'closed' : p.v >= E.max ? 'max' : SP.save.credits < q.price - q.fonds ? 'credits' : '';
     q.ok = !q.why;
     return q;
   };
@@ -44,10 +66,19 @@
   function kauf(art, k, slot, tausch) {
     const q = SP.vAngebot(art, k, slot);
     if (!q.ok) return { ok: false, why: q.why, price: q.price };
-    SP.save.credits -= q.price; tausch(q.key);
+    SP.save.credits -= q.price - q.fonds; if (q.fonds) SP.fondsAendern(-q.fonds, q.fonds);
+    tausch(q.key);
     SP.commit();
     return { ok: true, key: q.key, v: q.v + 1, cost: q.price };
   }
+  /* So viele Veredelungen an dem, was gerade am Schiff sitzt, gibt das Geld her (die billigsten zuerst, höchstens bis) */
+  SP.vMoeglich = function (bis) {
+    const s = SP.save, fit = s.ships[s.ship].fit, l = s.slots.map(function (k) { return k ? SP.parseKey(k) : null; });
+    Object.keys(fit).forEach(function (art) { [].concat(fit[art]).forEach(function (k) { if (k) l.push(SP.parseGear(k)); }); });
+    const v = l.filter(Boolean).map(function (p) { return p.v; }); let geld = s.credits + SP.fonds(), n = 0;
+    while (v.length && n < bis) { const i = v.indexOf(Math.min.apply(null, v)), p = SP.vPreis(v[i]); if (p > geld) break; geld -= p; v[i]++; n++; }
+    return n;
+  };
   A.veredelWaffe = function (k, slot) { return kauf('w', k, slot, function (nk) { SP.invTausch(k, nk, slot); }); };
   A.veredelGeraet = function (k, slot) { return kauf('g', k, slot, function (nk) { SP.gearTausch(k, nk, slot >= 0 ? { kind: SP.parseGear(k).d.art, slot: slot } : null); }); };
 })();

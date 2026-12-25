@@ -85,7 +85,8 @@
     if (!TITLES[view]) return;
     if (zuletzt === true) dirty = false;
     const v = UI.views[view], body = $('panel-body'), top = body.scrollTop;
-    $('panel-credits').innerHTML = (kasse() ? '<small>Run fund</small>' : view === 'endlos' ? '<small>Campaign</small>' : '') + cr(SP.save.credits);   // im Endlosmodus steht dabei, wessen Geld es ist
+    $('panel-credits').innerHTML = (kasse() ? '<small>Run fund</small>' : view === 'endlos' ? '<small>Campaign</small>' : '') + cr(SP.save.credits) +
+      (SP.fonds() && SP.endlosAktiv() ? '<small class="v-fonds">Refine ' + cr(SP.fonds()) + '</small>' : '');   // im Endlosmodus steht dabei, wessen Geld es ist, dazu die Veredelungskasse
     const R = UI.raster; let html; R.zeichnet = true; try { html = SP.amStueck(v); } finally { R.zeichnet = false; }
     if (!(v.ort && R.angleichen(body, html, v.ort()))) body.innerHTML = html;   // Ansichten mit .ort behalten ihre Elemente, soweit sie gleich bleiben
     SP.amStueck(function () { R.nach(body); });
