@@ -160,8 +160,8 @@
   }
   /* Veredeln: der wirkliche Zuwachs an Schaden dort, wo die Waffe sitzt (in der Kanzel zählt der Sitz mit) */
   function vKnoten(k, st, sitz) {
-    const nk = SP.vAngebot('w', k).key, dps = function (x) { return SP.buildWeapon(x, st).dps * (sitz === SP.CO_SLOT ? SP.coFaktor(st, x) : 1); };
-    return H.vKnoten('w', k, selSlot >= 0 ? selSlot : undefined, '+' + pct(dps(nk) / dps(k) - 1) + '% damage', H.fuell(nk, sitz));
+    const q = SP.vAngebot('w', k), nk = q.key, knall = SP.ENDLOS.sturm.knall.ab, st0 = SP.vKnall(q.v), dps = function (x) { return SP.buildWeapon(x, st).dps * (sitz === SP.CO_SLOT ? SP.coFaktor(st, x) : 1); };
+    return H.vKnoten('w', k, selSlot >= 0 ? selSlot : undefined, '+' + pct(dps(nk) / dps(k) - 1) + '% damage' + (st0 < knall.length ? '<span class="v-k"> · ' + (st0 ? 'bigger ' : '') + 'chain blasts at +' + knall[st0] + '</span>' : ''), H.fuell(nk, sitz));
   }
   /* Geteilter Knopf für Waffenstufe und Feuerrate: oben Plus, unten Minus, dazwischen je eingebauter Stufe ein Feld (gesenkte nur
      umrandet). Minus stellt herunter, Plus nimmt das zuerst zurück (beides kostenlos: „auf 5"), erst danach baut es die nächste Stufe
@@ -509,8 +509,8 @@
       SP.audio.play('merge');
     },
     /* „Veredeln +n": gemeint ist dasselbe Exemplar wie bei raiseW */
-    veredelW: function (k) {
-      const hit = selSlot >= 0 && SP.save.slots[selSlot] === k, r = SP.act.veredelWaffe(k, hit ? selSlot : undefined);
+    veredelW: function (arg) {
+      const x = H.vTeil(arg), k = x.arg, hit = selSlot >= 0 && SP.save.slots[selSlot] === k, r = SP.act.veredelWaffe(k, hit ? selSlot : undefined, x.n);
       if (!r.ok) { toast(r.why === 'credits' ? 'Not enough credits' : r.why === 'closed' ? 'Trader reopens after the stage' : r.why === 'aus' ? 'Refining only works during a run' : 'That isn\'t possible right now'); SP.audio.play('error'); return; }
       sel = 'w|' + r.key; selSlot = hit ? selSlot : -1;
       SP.audio.play('merge'); UI.render();

@@ -277,7 +277,7 @@
       if (p.slot < 0) W.select('g|' + r.key); else stay(art, p.slot);
     },
     veredelG: function (arg) {
-      const p = part(arg), art = SP.parseGear(p.k).d.art, r = SP.act.veredelGeraet(p.k, p.slot >= 0 ? p.slot : undefined);
+      const x = H.vTeil(arg), p = part(x.arg), art = SP.parseGear(p.k).d.art, r = SP.act.veredelGeraet(p.k, p.slot >= 0 ? p.slot : undefined, x.n);
       if (!r.ok) { if (r.why === 'aus') { toast('Refining only works during a run'); SP.audio.play('error'); } else fail(r.why); return; }
       SP.audio.play('merge');
       if (p.slot < 0) W.select('g|' + r.key); else stay(art, p.slot);

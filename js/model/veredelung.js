@@ -19,6 +19,8 @@
   /* Umkehrung: So viele Schritte (auch gebrochen) sind für den Betrag x zu haben. Die Gegner wachsen damit (js/model/endlosplan.js). */
   SP.vFuer = function (x) { return x > 0 ? (Math.sqrt(1 + 8 * x / E.p0) - 1) / 2 : 0; };
   SP.vFaktor = function (v) { return 1 + E.je * v; };
+  /* Kettenknall (SP.ENDLOS.sturm.knall): Stufe 0 bis 5, mit der die Abschüsse einer Waffe mit der Veredelung v platzen */
+  SP.vKnall = function (v) { const l = SP.ENDLOS.sturm.knall.ab; let n = 0; while (n < l.length && v >= l[n]) n++; return n; };
   /* Wirkt eine Veredelung v gerade? */
   SP.vWirkt = function (v) { return v > 0 && !!SP.endlosAktiv && !!SP.endlosAktiv(); };
   /* Annäherung an einen Höchstwert: 0 bei v = 0, 0,5 bei halb, nie 1 */

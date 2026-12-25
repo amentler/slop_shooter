@@ -98,7 +98,8 @@ ist es seit dem 25.12.2026 gebaut (`ENDLOS.md` 1.3 und 5.5). Für das Geld heiß
 - **Lauf mit dem eigenen Schiff:** Mit den Credits allein entstünde eine Sackgasse. Nach sechs geschafften Missionen bleibt die Einnahme ab etwa Etappe 10 bei
   rund 180 stehen, die Gefahr steigt weiter. In Etappe 20 bringen drei Niederlagen nur 3 % mehr Schaden, in Etappe 40 noch 1,6 %.
   Deshalb gibt es eine Zulage, die mit dem Bedarf wächst. Sie liegt in einer eigenen Veredelungskasse und wird nie zu Credits, damit weite
-  Läufe die Kampagne nicht aushebeln. Faustregel: Drei Niederlagen sollen immer mindestens 5 % mehr Schaden bezahlen.
+  Läufe die Kampagne nicht aushebeln. Drei Niederlagen bezahlen immer mindestens 5 % mehr Schaden; dazu kommt
+  je Niederlage 5 % Verstärkung, bis die Etappe geschafft ist (`ENDLOS.md` 5.6). Zusammen sind es nach drei Niederlagen mindestens 20 %.
 - Meilensteine und Bestwerte dürfen nicht durch Wiederholen zu verdienen sein. Sonst wird absichtliches Sterben zur Geldquelle.
 
 ## 6. Wenn sich etwas ändert

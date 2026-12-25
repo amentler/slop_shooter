@@ -118,6 +118,7 @@
       return;
     }
     if (frisch && p.skill !== 'schild') return;
+    if (e.leicht && p.skill !== 'schild') { sys.schwarmRamm(e); return; }   // Schwarm des Endlosmodus (sturm.js)
     const k = klasse(e), sicher = schutz(p);
     if (k === 'klein') {
       if (p.skill === 'schild') { sys.kill(e); return; }

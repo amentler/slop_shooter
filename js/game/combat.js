@@ -58,7 +58,7 @@
     const q = SP.COINS.round, base = (e.brood ? Math.min(SP.COINS.brood, e.def.credits) : e.def.credits) * (e.elite ? SP.ARMS.elite.credits : 1);
     const c = S.test ? 0 : e.boss ? base : Math.max(q, Math.round(base * S.L.creditMul / q) * q);   // Boss: fester Betrag ohne Missionsfaktor; jeder andere Abschuss mindestens eine kleine Münze (im Testgelände nichts)
     const thin = !S.test && !e.boss && !e.elite && !e.brood && base < SP.COINS.thinMax && ++S.thin % SP.COINS.thin === 0;   // jeder thin-te kleine Abschuss: nur ein Kleinstbetrag
-    const karg = thin || e.gerammt; dropCoins(e.x, e.y, karg ? q : c, karg ? 1 : base, e.boss);   // Rammen lohnt sich nicht: nur ein Kleinstbetrag (rammen.js)
+    const karg = thin || e.gerammt; if (e.leicht) dropCoins(e.x, e.y, sys.schwarmMuenze(), 1); else dropCoins(e.x, e.y, karg ? q : c, karg ? 1 : base, e.boss);   // Rammen lohnt sich nicht: nur ein Kleinstbetrag (rammen.js)
     if (!e.def.rand && !e.def.mech) S.kills++; if (S.ber) sys.mTot(e);
 
     const armed = sys.armLoot(e);   // Waffenträger: genau seine Waffe (js/game/enemy-weapons.js)
@@ -78,6 +78,7 @@
       if (e.guard) sys.guardKill();
       if (e.def.split) sys.splitEnemy(e);
       if (e.def.rest) sys.rest(e);   // hinterlässt etwas (umfeld.js)
+      if (S.endlos) sys.sturmTod(e);   // Endlosmodus: Kettenknall, letzter Schuss (sturm.js)
       S.shake = Math.max(S.shake, 2);
     }
   }
@@ -256,7 +257,7 @@
   function refreshStats() {
     const S = G.S;
     const p = S.p, old = S.weapons;
-    S.st = SP.verstaerkt(SP.mitLeihe(S.L, function () { return SP.shipStats(S.shipId, S.test ? S.extra : null); }), S.hilfe, S.idx);
+    S.st = SP.verstaerkt(SP.mitLeihe(S.L, function () { return SP.shipStats(S.shipId, S.test ? S.extra : null); }), S.hilfe, S.endlos ? 'endlos' : S.idx);
     S.weapons = S.test ? SP.loadout(sys.testKeys(), S.st, sys.testCoKey(), null, S.shipId, true) : SP.mitLeihe(S.L, function () { return SP.shipLoadout(S.st); });
     /* Zustand mitnehmen: jedes alte Exemplar genau einmal, zuerst das vom selben Platz */
     const frei = old.slice(), nimm = function (w, platz) {
