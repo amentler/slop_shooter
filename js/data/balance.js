@@ -60,7 +60,11 @@
   SP.EQ_KINDS = ['boost', 'shield', 'gen', 'armor', 'cooler', 'repair', 'tractor', 'copilot'];
   SP.EQ_SLOT = { boost: 'xBoost', shield: 'xShield', gen: 'xGen', armor: 'xArmor', cooler: 'xCooler', repair: 'xRepair', tractor: 'xTractor', copilot: 'xCopilot' };
   SP.eqUpCost = function (kind, slot, lvl) { return SP.roundPrice(SP.EQUIP[kind].price[slot] * Math.pow(SP.EQ_UP, lvl - 1)); };
-  SP.SHIELD_DELAY = 2.6;   // Sekunden nach einem Treffer, bis der Schild wieder lädt (der Schnelllader verkürzt sie, js/data/items.js)
+  /* Schild des Spielers: ein Polster, das Fehler verzeiht, aber Treffer nicht folgenlos macht (BALANCE.md 22). Nach jedem Treffer lädt er SHIELD_DELAY Sekunden
+     nicht (jeder weitere Treffer beginnt die Pause neu; der Schnelllader verkürzt sie, js/data/items.js), danach mit der Aufladung des Schiffs:
+     regen aus SHIPS mal SHIELD_RATE (ein Faktor für alle Schiffe; Attribut und Geräte wirken darauf wie bisher). */
+  SP.SHIELD_DELAY = 4.2;
+  SP.SHIELD_RATE = 0.7;
   /* Energie: Generatoren erzeugen gen pro Sekunde in einen Speicher (cap; Energiegeneratoren vergrößern ihn, js/data/items.js).
      Jede Komponente zieht Strom, je nachdem, wie stark sie gerade gebraucht wird; ihr Höchstverbrauch wächst mit dem Ausbau:
        boostBase, shieldBase – eingebauter Antrieb (beim Bewegen) und eingebauter Schild (beim Laden)
@@ -205,9 +209,11 @@
   SP.HEAT = { bullet: 2.1, orb: 3.5, flame: 0.75, beam: 3.75, front: 13.75, aura: 0.5, fusion: 1, dreifach: 1 };
   SP.HEAT_STUFE = 0.035;
   /* Panzerung der Bosse gegen sehr hohen Schaden: Ein Boss nimmt je Sekunde höchstens 1/zeit seines Lebens voll (zeit je Boss in
-     world.js), buf Sekunden davon auf einmal; was darüber hinausgeht, zählt nur mit dem Anteil over (Wächter mit dem Feld zeit: wache). Passend ausgerüstete
-     Schiffe bleiben darunter; wer viel Geld in Waffen steckt, ist schneller fertig, aber nicht in Sekunden. */
-  SP.BOSS_PANZER = { buf: 2, over: 0.3, wache: 0.1 };
+     world.js), buf Sekunden davon auf einmal; was darüber hinausgeht, zählt nur mit dem Anteil over. Passend ausgerüstete
+     Schiffe bleiben darunter; wer viel Geld in Waffen steckt, ist schneller fertig, aber nicht in Sekunden.
+     Jeder Wächter ist gepanzert: zeit aus seinem Feld, sonst wacheZeit; darüber zählt bei ihm nur der Anteil wache. Mit dem 3- bis 30-Fachen des Schadens,
+     den er voll nimmt, fällt er so in 19 bis 13 s statt in Sekunden; mehr Leben hielte vor allem schwache Schiffe auf (BALANCE.md 22.3). */
+  SP.BOSS_PANZER = { buf: 2, over: 0.3, wache: 0.02, wacheZeit: 22 };
   /* Zustände der Gegner (js/game/states.js), Zeiten in Sekunden.
      kalt: slow = Tempo und Schussfolge, voll = Kälte bis zum Einfrieren (danach t gefroren, immun = so lange nicht wieder);
      halt: festgehalten durch Elektro. Bosse frieren nie ein; Festhalten bremst sie nur kurz (boss).
