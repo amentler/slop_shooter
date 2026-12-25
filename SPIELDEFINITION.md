@@ -769,6 +769,8 @@ Aufteilung für Handy, Tablet und PC sowie die weitere Bedienung: `WERKSTATT.md`
 
 ### Hangar
 
+- [A] Schiffe kauft man in der Phase zwischen den Runden, direkt aus der Werkstatt heraus, ohne Umweg über das Hauptmenü. Der Schiffskauf ist ein fester Bestandteil des Spiels und muss von Anfang an sichtbar sein, nicht erst mit dem zweiten Schiff (25.12.2026, noch nicht gebaut). [V] Beim Händler gibt es dafür eine Abteilung „Schiffe“, die Schiffsleiste der Werkstatt ist immer da; nach Kauf oder Zurück landet man wieder in der Werkstatt.
+
 - [V] Entworfen: Der Hangar dient nur noch dem Vergleichen, Kaufen und Wählen von Schiffen. Gebaut: Reiter „Schiffe“ mit Klassen, Vergleich zum aktiven Schiff, Kauf (mit Rückfrage bei mehr als der Hälfte der Credits) und Wechsel; Reiter „Ausbau“ mit den Attributen. Gesperrte Schiffe nennen die Mission, ab der es sie gibt. Die Ausrüstung liegt in der Werkstatt.
 
 ### Prüfstand (Entwicklermodus)
