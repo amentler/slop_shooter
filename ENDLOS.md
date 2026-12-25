@@ -256,7 +256,7 @@ jeder Sektor nimmt die nächsten. Gebaut (`SP.ENDLOS.verschaerfungen`, eine Zeil
 | Größe | Grenze | Wirkung an der Grenze |
 |---|---|---|
 | lebende Gegner ohne Minen, Scherben und Schwarm | 24 | die Wellenuhr wartet, nichts entfällt |
-| Schwarmgegner (3.7) | 14 / 24 / 34 / 46 ab Etappe 6 / 10 / 20 / 30 | der nächste Schwarm wird kleiner oder fällt aus |
+| Schwarmgegner (3.7) | 14 / 28 / 40 / 50 ab Etappe 6 / 10 / 20 / 30 | der nächste Schwarm wird kleiner oder fällt aus |
 | Kettenknalle (3.7) | 6 bis 20 je Sekunde, 24 wartend | weitere Abschüsse platzen gewöhnlich |
 | Minen und Scherben | 14 | Leger und Brut setzen aus |
 | Gegnergeschosse | 90, ab Etappe 10 / 20 / 30: 100 / 120 / 140 | normale Gegner verschieben den Schuss, Abschlussgegner nie |
@@ -290,9 +290,9 @@ Viele schwache Gegner, die in Mengen platzen, statt weniger zäher. Zahlen in `S
 | ab Etappe | Schwarm | alle | im Bild | Elite | letzte Schüsse | Verschärfungen |
 |---|---|---|---|---|---|---|
 | 6 | 5 +0,5 je Etappe | 5 s | 14 | 4 % | – | – |
-| 10 | 10 +0,4 | 4,2 s | 24 | 8 % | 25 % der Abschüsse je 1 Geschoss | 1 (ab 11) |
-| 20 | 16 +0,4 | 3,6 s | 34 | 12 % | 40 % je 2 | 2 (ab 21) |
-| 30 | 22 +0,2, höchstens 30 | 3 s | 46 | 16 % | 50 % je 3 | 3 (ab 31) |
+| 10 | 13 +0,4 | 3,8 s | 28 | 8 % | 25 % der Abschüsse je 1 Geschoss | 1 (ab 11) |
+| 20 | 20 +0,4 | 3,4 s | 40 | 12 % | 40 % je 2 | 2 (ab 21) |
+| 30 | 26 +0,2, höchstens 34 | 2,9 s | 50 | 16 % | 50 % je 3 | 3 (ab 31) |
 
 - **Mehr Treffer, dafür leichtere:** Jeder Treffer am Schiff kostet ab Etappe 6 / 10 / 20 / 30 noch 95 / 85 / 75 / 70 % und höchstens 90 / 75 / 60 / 50 % dessen, was er sonst dürfte. So bleibt das Gedränge zu
   überstehen. Die Werte der Gegner aus 3.2 und 10.3 bleiben unangetastet.
@@ -313,7 +313,19 @@ Viele schwache Gegner, die in Mengen platzen, statt weniger zäher. Zahlen in `S
   Die Entladung zerreißt den ganzen Schwarm im Bild. Ihr Bildblitz folgt dem Schalter gegen Blitze; bei „Bewegung reduzieren" bleibt von ihr ein dünner Ring.
 - **Lesbarkeit:** Schiff und Gegnergeschosse liegen in der Zeichenreihenfolge über allen Effekten. Dicht beieinander liegende Knalle zeigen nur noch Ringe, damit nichts weiß ausbrennt.
 
-@@MESSUNG@@
+Gemessen am 25.12.2026 mit dem Bot (Aegis, C = 10, Referenz-Veredelung, unverwundbar, ein Startwert); vorher → nachher:
+
+| Etappe | 5 | 10 | 11 | 20 | 21 | 30 | 31 |
+|---|---|---|---|---|---|---|---|
+| Abschüsse | 93 → 93 | 64 → 395 | 116 → 289 | 68 → 585 | 103 → 357 | 97 → 744 | 81 → 508 |
+| Abschüsse je Sekunde | 0,8 → 0,8 | 0,5 → 3,6 | 1,8 → 4,6 | 0,6 → 5,4 | 1,5 → 5,6 | 0,8 → 8,8 | 1,5 → 9,2 |
+| Gegnergeschosse, höchstens | 51 → 51 | 16 → 19 | 22 → 27 | 51 → 64 | 23 → 41 | 16 → 71 | 18 → 65 |
+| Bosskampf (s) | 84 → 84 | 93 → 78 | – | 88 → 72 | – | 97 → 53 | – |
+
+Corsair, C = 3: 19 → 351 Abschüsse in Etappe 10, 15 → 490 in 20, höchstens 2 → 584 in 30.
+
+Bildzeit (Edge ohne Grafikkarte, 378 × 654, 1500 Bilder, Mittel in ms; die Läufe schwanken um rund 3 ms): Etappe 5: 8 → 9, Etappe 10: 10 → 11, Etappe 20: 10 → 11, Etappe 30: 7 → 14. Die
+Partikelgrenze wurde nachher nie erreicht. Auf einem echten Handy ist es noch zu prüfen (9.4).
 
 ---
 

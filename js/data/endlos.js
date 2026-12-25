@@ -137,12 +137,12 @@
        typen = Zusammensetzung · leben = Anteil am Leben des Typs · groesse = Größe im Bild · ramm = Grundschaden eines Zusammenstoßes (nimmt nicht den ganzen Schild) ·
        lohn = Anteil der Münzen einer Etappe, der bei den Schwärmen liegt (stuecke Münzen); die Summe der Etappe bleibt gleich · luecke = freie Bahn in jeder Formation (px) */
     sturm: {
-      ab: 6, nMax: 30, eliteAbstand: 4, racheTempo: 95, racheSchaden: 4, racheStreu: 0.55,
+      ab: 6, nMax: 34, eliteAbstand: 4, racheTempo: 95, racheSchaden: 4, racheStreu: 0.55,
       stufen: [
         { ab: 6, haerte: [0.95, 0.9], n: 5, je: 0.5, takt: 5, feld: 14, elite: 0.04, rache: 0, racheJe: 0, racheZahl: 0, geschosse: 90, regeln: 0 },
-        { ab: 10, haerte: [0.85, 0.75], n: 10, je: 0.4, takt: 4.2, feld: 24, elite: 0.08, rache: 0.25, racheJe: 4, racheZahl: 1, geschosse: 100, regeln: 1 },
-        { ab: 20, haerte: [0.75, 0.6], n: 16, je: 0.4, takt: 3.6, feld: 34, elite: 0.12, rache: 0.4, racheJe: 6, racheZahl: 2, geschosse: 120, regeln: 2 },
-        { ab: 30, haerte: [0.7, 0.5], n: 22, je: 0.2, takt: 3, feld: 46, elite: 0.16, rache: 0.5, racheJe: 8, racheZahl: 3, geschosse: 140, regeln: 3 }
+        { ab: 10, haerte: [0.85, 0.75], n: 13, je: 0.4, takt: 3.8, feld: 28, elite: 0.08, rache: 0.25, racheJe: 4, racheZahl: 1, geschosse: 100, regeln: 1 },
+        { ab: 20, haerte: [0.75, 0.6], n: 20, je: 0.4, takt: 3.4, feld: 40, elite: 0.12, rache: 0.4, racheJe: 6, racheZahl: 2, geschosse: 120, regeln: 2 },
+        { ab: 30, haerte: [0.7, 0.5], n: 26, je: 0.2, takt: 2.9, feld: 50, elite: 0.16, rache: 0.5, racheJe: 8, racheZahl: 3, geschosse: 140, regeln: 3 }
       ],
       typen: ['drone', 'drone', 'jaeger', 'drone', 'kamikaze'], leben: 0.3, groesse: 0.85, ramm: 5, lohn: 0.2, stuecke: 25, luecke: 80,
       /* Kettenknall: Die Veredelung einer Waffe entscheidet, wie ihre Abschüsse platzen. ab = Veredelung, ab der die Stufe 1, 2 … gilt; je Stufe:
