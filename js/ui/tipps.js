@@ -62,7 +62,7 @@
       ziel: function () { return q('#ws-detail .node.stufe'); } },
     geraete: { text: 'Gear works on its own in flight: tap an empty mount to see what fits.', wann: function () { return UI.ws.layer() === 'geraete' && !!q('.gsock:not(.full)'); },
       ziel: function () { return q('.gsock:not(.full)'); } },
-    bank: { text: 'What you discover here stays in your recipes, even if you never build it.', wann: function () { return UI.ws.tab() === 'haendler' && UI.bench.state().shop === 'bank'; } }
+    bank: { text: 'Basic parts are always here, and every weapon you find adds the parts it is made of.', wann: function () { return UI.ws.tab() === 'haendler' && UI.bench.state().shop === 'bank'; } }
   };
   X.liste = TIPPS;
   /* Der Tipp, der jetzt steht: der laufende, solange er noch passt, sonst der nächste ungesehene. Gemerkt wird er beim Zeigen. */
