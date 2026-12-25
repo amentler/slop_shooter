@@ -169,7 +169,7 @@
      o = { cls, name, sagt, tint, ein: Feld der eingebauten, ist: Feld der gestellten Stufe, min, max, setz: Aktion zum Stellen, kauf: [Aktion, Argument], q: Angebot } */
   let stellZeit = 0;
   const STELL_RUHE = 700;   // ms; dieselbe Dauer wie die Einblendung .rn-h.ruht (css/werkstatt.css)
-  function ruht() { return Date.now() - stellZeit < STELL_RUHE; }
+  function ruht() { const d = Date.now() - stellZeit; return d >= 0 && d < STELL_RUHE; }
   function stellNode(k, p, sitz, o) {
     const ein = p[o.ein], ist = p[o.ist], zu = ist < ein, tief = ist > o.min, q = o.q, stell = function (n) { const x = Object.assign({}, p); x[o.ist] = n; return SP.keyOf(x); };
     const halb = function (cls, zeichen, act, arg, an, nk, text, say) {
