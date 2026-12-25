@@ -1,5 +1,5 @@
 ﻿# Bildaufnahme ohne Fenster in Edge, gesteuert über die Entwicklerschnittstelle (wie echtstart.ps1). Wird eingebunden (". aufnahme.ps1"):
-#   $b = Start-Aufnahme <Profilordner>                          startet einen Browser; er taugt für beliebig viele Bilder nacheinander
+#   $b = Start-Aufnahme <Profilordner> [Schalter]               startet einen Browser; er taugt für beliebig viele Bilder nacheinander
 #   $grund = Save-Aufnahme $b <Adresse> "520,900" <Datei.png> 1500   leer = Bild liegt vor, sonst der Grund; danach neuen Browser starten
 #   Stop-Aufnahme $b                                            beendet genau diesen Browser
 # Warum nicht --screenshot mit --virtual-time-budget (gemessen am 25.12.2026, Edge 159):
@@ -10,13 +10,39 @@
 # Hier läuft die Seite in echter Zeit, und ein Start reicht für alle Bilder. Aufgenommen wird erst, wenn die Seite nach dem Laden $budget ms
 # gelaufen ist und dabei wirklich Bilder geliefert hat.
 
-function Start-Aufnahme([string]$prof) {
+# Vorprüfung: Edge ohne Fenster bleibt nach manchem Start ohne Bilder stehen. Der erste Reiter liefert dann ein einziges Bild und nie wieder eines,
+# auch nach dem Neuladen; seine Skripte und Uhren laufen weiter. Gemessen am 25.12.2026 (Edge 159): 4 von 19 Starts mit einer leeren Seite oder
+# mit index.html ohne ein einziges Skript, das Spiel ist also nicht beteiligt. Deshalb muss der Reiter vor dem Laden der Seite 3 s lang laufend
+# Bilder liefern, sonst wird der Browser verworfen und ein frischer gestartet, höchstens drei. Was danach stehen bleibt, ist ein Fehler.
+# Mit Vorprüfung stand das Spiel in 0 von 40 Starts, und keiner wurde verworfen: Schon das Abwarten vor dem Seitenwechsel hilft.
+# $b.verworfen nennt je verworfenem Start den Grund; wer den Browser benutzt, gibt das aus.
+function Start-Aufnahme([string]$prof, [string[]]$schalter = @("--disable-gpu", "--disable-3d-apis", "--hide-scrollbars")) {
+  $weg = @()
+  for ($versuch = 1; $versuch -le 3; $versuch++) {
+    $b = Start-Browser $prof $schalter
+    if (-not $b.warum) {
+      try {
+        $b.halt = New-Object Threading.CancellationTokenSource 70000
+        $js = "new Promise(r => { let n = 0, erste = 0, letzte = 0; const ende = setTimeout(() => r('kein stetiger Bildlauf, ' + n + ' Bilder in 40 s'), 40000); (function z() { const t = performance.now(); if (!n || t - letzte > 1000) { n = 0; erste = t; } n++; letzte = t; if (n >= 30 && t - erste >= 3000) { clearTimeout(ende); r(''); } else requestAnimationFrame(z); })(); })"
+        $a = Send-Aufnahme $b 'Runtime.evaluate' @{ expression = $js; awaitPromise = $true; returnByValue = $true } | ConvertFrom-Json
+        $b.warum = [string]$a.result.result.value
+      } catch { $b.warum = "Vorprüfung ohne Antwort: " + $_.Exception.Message }
+    }
+    if (-not $b.warum) { break }
+    $weg += "Browserstart $versuch verworfen: $($b.warum)"
+    if ($versuch -lt 3) { Stop-Aufnahme $b }
+  }
+  $b.verworfen = $weg
+  return $b
+}
+
+function Start-Browser([string]$prof, [string[]]$schalter) {
   $edge = "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
-  $b = @{ prof = $prof; p = $null; ws = $null; halt = $null; nr = 0; warum = "" }
+  $b = @{ prof = $prof; p = $null; ws = $null; halt = $null; nr = 0; warum = ""; verworfen = @() }
   $datei = Join-Path $prof "DevToolsActivePort"   # Port 0: Edge sucht sich einen freien und schreibt ihn hierher
   if (Test-Path -LiteralPath $datei) { Remove-Item -LiteralPath $datei -Force -Confirm:$false }
   # --disable-3d-apis: Ohne Grafikkarte gibt es ohnehin kein WebGL; so sagt Edge das sofort, statt sekundenlang auf den Grafikprozess zu warten
-  $b.p = Start-Process -FilePath $edge -PassThru -ArgumentList @("--headless=new", "--disable-gpu", "--disable-3d-apis", "--mute-audio", "--hide-scrollbars", "--no-first-run", "--remote-debugging-port=0", "--user-data-dir=`"$prof`"", "--window-size=520,900", "about:blank")
+  $b.p = Start-Process -FilePath $edge -PassThru -ArgumentList (@("--headless=new", "--mute-audio", "--no-first-run", "--remote-debugging-port=0", "--user-data-dir=`"$prof`"", "--window-size=520,900") + $schalter + "about:blank")
   $seite = $null; $uhr = [Diagnostics.Stopwatch]::StartNew()
   while (-not $seite -and $uhr.Elapsed.TotalSeconds -lt 120) {   # üblich sind 5 s, auf einem ausgelasteten Rechner bis zu 60 s
     if ($b.p.HasExited) { $b.warum = "Browser beendete sich beim Start"; return $b }
