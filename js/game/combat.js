@@ -227,12 +227,12 @@
     const S = G.S;
     const p = S.p; sys.durchgang(src);   // Strahl und Welle zeigen ihren Einschlag auch ohne Schaden (einschlag.js)
     if (S.test || p.dead || p.inv > 0 || p.skill === 'schild' || p.skill === 'phase' || S.over) return;
-    d = Math.min(d, SP.IMPACT.cap * (S.st.hull + S.maxShield));   // nie tödlich aus voller Gesundheit
+    const grenze = SP.trefferGrenze(S.stufe) * (S.st.hull + S.maxShield); d = Math.min(d, grenze);   // nie tödlich aus voller Gesundheit
     p.sDelay = S.st.sDelay; p.inv = p.hitT = 0.35; p.flash = 0.25; S.shake = Math.max(S.shake, 7); FX.stop(0.03);
     SP.audio.play(p.shield >= d ? 'shieldHit' : 'hullHit');
     let a = 0;
     const E = sys.eigenSchild(src), vorbei = d * E.huelle; d -= vorbei;   // Railgun geht teils vorbei, Strahlen zehren stärker am Schild (schild.js)
-    if (p.shield > 0) { a = Math.min(p.shield, d * E.schild); p.shield -= a; d -= a / E.schild; }
+    if (p.shield > 0) { a = Math.min(p.shield, d * E.schild); d -= a / E.schild; const zuviel = Math.max(0, a + d + vorbei - grenze), h = Math.min(d, zuviel); d -= h; a -= zuviel - h; p.shield -= a; }   // die Grenze gilt auch mit Schildfaktor
     d += vorbei; if (S.ber) sys.berichtTreffer(src, a, Math.min(p.hull, d));
     p.hull -= d;
     if (p.hull > 0) sys.impact(src, dx, dy);

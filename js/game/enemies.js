@@ -40,6 +40,13 @@
     if (!q || G.S.p.y < y + 40 || SP.rng() >= q) return Math.PI / 2;
     return Math.PI / 2 + Math.max(-SP.FOE.schraeg, Math.min(SP.FOE.schraeg, leadFrom(x, y, sp) - Math.PI / 2));
   }
+  /* Umkehrung von eShot: Grundtempo, mit dem ein Geschoss wirklich v Einheiten je Sekunde fliegt (zwischen beiden Bereichen das nächste langsamere).
+     Gerechnet wird mit dem ausgelieferten Tempofaktor; wird er im Lauf verstellt, ändern sich auch diese Geschosse. */
+  const TEMPO = SP.ENEMY_SHOT_SPEED;
+  function grundTempo(v) {
+    const u = v / TEMPO, q = u / SP.foe('tempo', G.S.stufe), L = SP.FOE.langsam;
+    return q >= L ? q : u < L ? u : L - 0.01;
+  }
   /* Einzige Quelle aller Gegnergeschosse: hier wirkt der Tempofaktor SP.ENEMY_SHOT_SPEED. */
   function eShot(x, y, a, sp, o) {
     const S = G.S;
@@ -367,6 +374,6 @@
   }
 
   G.AI = enemyAI;
-  Object.assign(sys, { buildQueue: buildQueue, zielRang: zielRang, shotV: lvlV, aimFrom: aimFrom, leadFrom: leadFrom, eShot: eShot, fan: fan, spawnEnemy: spawnEnemy, spawnBrood: spawnBrood, clampX: clampX, countType: countType,
+  Object.assign(sys, { buildQueue: buildQueue, zielRang: zielRang, shotV: lvlV, aimFrom: aimFrom, leadFrom: leadFrom, eShot: eShot, grundTempo: grundTempo, fan: fan, spawnEnemy: spawnEnemy, spawnBrood: spawnBrood, clampX: clampX, countType: countType,
     splitEnemy: splitEnemy, updateWaves: updateWaves, updateEnemies: updateEnemies, updateEnemyShots: updateEnemyShots });
 })();
