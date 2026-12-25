@@ -10,8 +10,7 @@
      was das Abführen ihrer Hitze kostet (SP.ENERGY), ohne Waffenkühler. */
   SP.waffenZahlen = function (k) {
     const w = SP.buildWeapon(k, SP.shipStats(SP.save.ship)), E = SP.ENERGY, p = SP.parseKey(k);
-    w.draw = E.weapon + E.weaponLvl * (p.lvl - 1) + E.cool * w.heat;
-    return { dmg: w.dmg, count: w.count > 1 ? w.count : 1, rate: w.rate, lade: w.charge ? 1 / w.rate : 0, dauer: w.form === 'beam' && !w.charge && !w.rail, dps: w.dps, heat: w.heat, draw: w.draw || 0, form: w.form, rail: !!w.rail };
+    return { dmg: w.dmg, count: w.count > 1 ? w.count : 1, rate: w.rate, lade: w.charge ? 1 / w.rate : 0, dauer: w.form === 'beam' && !w.charge && !w.rail, dps: w.dps, heat: w.heat, draw: E.weapon + E.weaponLvl * (p.lvl - 1) + E.cool * w.heat, form: w.form, rail: !!w.rail };
   };
 
   /* Wofür taugt die Waffe id? Bis zu drei Kennungen aus ihren Eigenschaften (SP.traitsOf), das Wichtigste zuerst:

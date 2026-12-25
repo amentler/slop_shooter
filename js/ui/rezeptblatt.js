@@ -49,8 +49,8 @@
   /* ---------- Neu würfeln ---------- */
   /* Knopf neben „Mine | New": zeigt, wie viele Würfe bleiben. zeigen = false hält nur den Platz frei, damit die Reiter nicht springen. */
   R.wurfKnopf = function (zeigen) {
-    const why = SP.wurfWarum(), n = SP.wuerfeFrei(), aus = !!why;
-    if (why === 'closed') return '';
+    if (!SP.shopOpen()) return '';
+    const why = zeigen ? SP.wurfWarum() : '', n = SP.wuerfeFrei(), aus = !!why;   // der Platzhalter fragt das Angebot nicht ab: Es soll sich dadurch nicht auffüllen
     return '<button class="b-wurf' + (zeigen ? '' : ' weg') + '" data-act="rerollOffer"' + (aus || !zeigen ? ' disabled' : '') + (zeigen ? '' : ' aria-hidden="true" tabindex="-1"') +
       ' aria-label="' + (why === 'none' ? 'Reroll: no other recipes left' : 'Reroll the recipes on offer, free. ' + n + ' left until your next flight') + '">' +
       '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.5M20 4v4.5h-4.5M20 12a8 8 0 0 1-13.7 5.6L4 15.5M4 20v-4.5h4.5"/></svg>' +
