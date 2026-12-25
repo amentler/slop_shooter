@@ -254,6 +254,7 @@
   /* ---------- Simulations-Pilot: Ist der Knoten offen, zählt nur sein Kreis ---------- */
   const kosten = sys.umfeldCost, ziel = sys.umfeldZiel;
   function pilotOrt() { const b = G.S && G.S.echo; if (!b || b.modus !== 'flug' || b.t < auf(b) - 1.5 || b.t > b.E.auf[1]) return null; return knotenOrt(b, Math.max(0, b.voll.findIndex(function (v) { return v < 0; }))); }
+  sys.skriptOrt = pilotOrt;   // auch das Skriptschiff der Prüfläufe (G.simulate mit god)
   sys.umfeldCost = function (x, y, wach) { const o = pilotOrt(); let c = kosten(x, y, wach); if (o) { const d = Math.sqrt((x - o[0]) * (x - o[0]) + (y - o[1]) * (y - o[1])); if (d > 30) c += (d - 30) * 1.1; } return c; };
   sys.umfeldZiel = function (b, p, probe) { ziel(b, p, probe); if (b.kind === 'brut') { const o = pilotOrt(); if (o) probe(o[0], o[1]); } };
 })();

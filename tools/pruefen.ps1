@@ -53,9 +53,9 @@ $liste = @(
   @("sim-schleich",         "?test=schleich&ship=falke&mods=licht&sim=300&god=1&seed=1", "520,900", "win", ""),   # still: Der Pilot feuert nie, das Licht macht den Riesen Platz
   @("sim-zitadelle",        "?test=zitadelle&$aegis&sim=400&god=1&seed=1", "520,900", "win", ""),
   @("sim-ez-morgenstern",   "?test=ez-morgenstern&sim=400&god=1&seed=1", "520,900", "win", ""),   # fliegt die Leihmaschine
-  @("sim-guertel",          "?test=guertel&$aegis&sim=700&god=1&seed=1", "520,900", "win", ""),
+  @("sim-guertel",          "?test=guertel&ship=aegis&mods=supernova:3,photonenfaecher:3,napalm:3,kugelhagel:3,breit:3&$strom&sim=700&god=1&seed=1", "520,900", "win", ""),
   @("sim-kernschmelze",     "?test=kernschmelze&ship=aegis&mods=supernova:4,photonenfaecher:4,napalm:4,kugelhagel:4,breit:4&eq=cooler:2,gen:2,shield:1,armor:1&eqlvl=3&wcool=3&sim=500&god=1&seed=1", "520,900", "win", ""),
-  @("sim-schlund",          "?test=schlund&ship=aegis&mods=supernova:3,photonenfaecher:3,napalm:3,kugelhagel:3,breit:3&eq=cooler:2,gen:2,shield:1,armor:1&eqlvl=3&wcool=3&sim=700&god=1&seed=1", "520,900", "win", ""),
+  @("sim-schlund",          "?test=schlund&ship=aegis&mods=supernova:5,photonenfaecher:5,napalm:5,kugelhagel:5,breit:5&eq=cooler:2,gen:2,shield:1,armor:1&eqlvl=3&wcool=3&sim=700&god=1&seed=1", "520,900", "win", ""),
   @("sim-spiegelbild",      "?test=spiegelbild&ship=aegis&mods=supernova:6,photonenfaecher:6,gauss:6,plasmasturm:6&eq=cooler:2,gen:2,shield:1,armor:1&eqlvl=3&wcool=3&sim=600&god=1&seed=1", "520,900", "win", ""),
   @("sim-echo",             "?test=echo&ship=aegis&mods=supernova:7,photonenfaecher:7,gauss:7,plasmasturm:7&eq=cooler:2,gen:2,shield:1,armor:1&eqlvl=3&wcool=3&sim=900&god=1&seed=1", "520,900", "win", ""),
   @("sim-herzwerk",         "?test=herzwerk&ship=aegis&mods=supernova:8,photonenfaecher:8,gauss:8,plasmasturm:8&eq=cooler:2,gen:2,shield:1,armor:1&eqlvl=3&wcool=3&sim=800&god=1&seed=1", "520,900", "win", ""),
