@@ -14,7 +14,8 @@ $prof = Join-Path (Resolve-Path -LiteralPath $out).Path "profil-echt-$PID-$(Get-
 $titel = ""; $info = ""; $timeout = $false; $uhr = [Diagnostics.Stopwatch]::StartNew(); $stand = $null; $schritt = "Browser starten"
 function Get-Wert([string]$js, [int]$frist = 90000) {   # Wert eines Ausdrucks in der Seite; wirft, wenn sie so lange nicht antwortet
   $b.halt = New-Object Threading.CancellationTokenSource $frist
-  $a = Send-Aufnahme $b 'Runtime.evaluate' @{ expression = $js; returnByValue = $true } | ConvertFrom-Json
+  try { $a = Send-Aufnahme $b 'Runtime.evaluate' @{ expression = $js; returnByValue = $true } | ConvertFrom-Json }
+  catch { if ($b.halt.IsCancellationRequested) { throw "die Seite antwortet seit $($frist / 1000) s nicht (Endlosschleife?)" }; throw }
   if ($a.result.exceptionDetails) { throw "Skriptfehler: $($a.result.exceptionDetails.exception.description)" }
   return $a.result.result.value
 }

@@ -14,6 +14,7 @@
 # auch nach dem Neuladen; seine Skripte und Uhren laufen weiter. Gemessen am 25.12.2026 (Edge 159): 4 von 19 Starts mit einer leeren Seite oder
 # mit index.html ohne ein einziges Skript, das Spiel ist also nicht beteiligt. Deshalb muss der Reiter vor dem Laden der Seite 3 s lang laufend
 # Bilder liefern, sonst wird der Browser verworfen und ein frischer gestartet, höchstens drei. Was danach stehen bleibt, ist ein Fehler.
+# Mit Vorprüfung stand das Spiel in 0 von 40 Starts, und keiner wurde verworfen: Schon das Abwarten vor dem Seitenwechsel hilft.
 # $b.verworfen nennt je verworfenem Start den Grund; wer den Browser benutzt, gibt das aus.
 function Start-Aufnahme([string]$prof, [string[]]$schalter = @("--disable-gpu", "--disable-3d-apis", "--hide-scrollbars")) {
   $weg = @()
