@@ -297,8 +297,8 @@
     shownPane = paneId();
     if (kept && selId() === kept.sel) { if (dt) dt.scrollTop = kept.detail; } else show(root);
     shownSel = selId();
-    UI.shipIcons(root); UI.halle.nach(); UI.range.scan();
-    H.$('panel-title').textContent = 'Dock · ' + SP.SHIPS[SP.save.ship].name;
+    UI.shipIcons(root); UI.schiffe.nach(root); UI.halle.nach(); UI.range.scan(); UI.zurueckKnopf();
+    H.$('panel-title').textContent = UI.schiffe.offen() ? 'Ships' : 'Dock · ' + SP.SHIPS[SP.save.ship].name;
   };
   /* Ort der Meldungen (#toast, css/style.css): unten in der Schiffsbucht; ist sie verdeckt oder nicht da, über dem Blatt bzw. den Knöpfen,
      notfalls über den Reitern. So verdecken sie nie die Anzeigen für Hitze, Energie und Geld am oberen Rand. */
@@ -331,17 +331,20 @@
   }
   /* Das Blatt nimmt dem Raster Platz: die gewählte Kachel im Blick halten */
   function show(root) { const t = root.querySelector('.dock-pane.on .tile.sel'); if (t && t.scrollIntoView) t.scrollIntoView({ block: 'nearest' }); }
-  /* Leiste der besessenen Schiffe in der Bucht: ein Tipp wechselt das Schiff – jedes behält seine eigene Bewaffnung.
-     Gekauft wird im Hangar. Der Knopf dazu erscheint, sobald man mehr als ein Schiff besitzt. */
+  /* Leiste der besessenen Schiffe in der Bucht: ein Tipp wechselt das Schiff – jedes behält seine eigene Bewaffnung. Die letzte Kachel
+     führt zu den Schiffen beim Händler (hangar.js). Reicht das Geld für ein besseres Schiff, steht das links daneben, bis es gekauft ist.
+     Solange der Händler zu ist (Zwischenstation), geht es in den Hangar zum Ansehen, und die Leiste lohnt erst ab zwei Schiffen. */
   function shipsHtml() {
     const s = SP.save, own = Object.keys(SP.SHIPS).filter(function (id) { return SP.has(s.ships, id); });
-    if (own.length < 2) return '';
-    return '<button class="dock-shipbtn" data-act="wsShips" aria-expanded="' + shipsOpen + '" aria-label="Switch ship">Ships ' + (shipsOpen ? '▴' : '▾') + '</button>' +
+    const auf = SP.shopOpen(), neu = auf ? SP.bessereWahl() : null;
+    if (!auf && own.length < 2) return '';
+    return (neu ? '<button class="dock-neu" data-act="schiffe" data-arg="' + esc(neu) + '"><span>You can afford the <b>' + SP.SHIPS[neu].name + '</b></span> ›</button>' : '') +
+      '<button class="dock-shipbtn' + (neu ? ' punkt' : '') + '" data-act="wsShips" aria-expanded="' + shipsOpen + '" aria-label="' + (auf ? 'Switch or buy ship' : 'Switch ship') + '">Ships ' + (shipsOpen ? '▴' : '▾') + '</button>' +
       (shipsOpen ? '<div class="dock-ships">' + own.map(function (id) {
         const d = SP.SHIPS[id];
         return '<button class="dock-ship' + (id === s.ship ? ' on' : '') + '" style="--tint:' + esc(d.color) + '" data-act="dockShip" data-arg="' + esc(id) + '" aria-pressed="' + (id === s.ship) + '">' +
           '<canvas class="shipicon" data-ship="' + esc(id) + '" width="84" height="66"></canvas><span>' + d.name + '</span></button>';
-      }).join('') + '<button class="dock-ship more" data-act="nav" data-arg="hangar"><span>Hangar</span></button></div>' : '');
+      }).join('') + (auf ? '<button class="dock-ship more kauf" data-act="schiffe"><b aria-hidden="true">+</b><span>New ship</span></button>' : '<button class="dock-ship more" data-act="nav" data-arg="hangar"><span>Hangar</span></button>') + '</div>' : '');
   }
   UI.wsShips = function (v) { shipsOpen = !!v; if (UI.view() === 'werkstatt') UI.render(); };
   /* Meldet nach einem Schiffswechsel, welche Waffen des bisherigen Schiffs im neuen keinen Platz fanden. */
@@ -384,7 +387,7 @@
   /* Reiter öffnen (auch über den Entwicklerparameter ?tab=). „lager" zeigt Waffen, „geraete" die Geräte – beides samt den
      passenden Fassungen am Schiff. */
   UI.wsTab = function (t) {
-    const part = { werkbank: 'bank', bank: 'bank', kaufen: 'waffen', waffen: 'waffen', meine: 'meine', buch: 'meine', regal: 'rezepte', rezepte: 'rezepte', verkauf: 'verkauf' }[t];
+    const part = { werkbank: 'bank', bank: 'bank', kaufen: 'waffen', waffen: 'waffen', meine: 'meine', buch: 'meine', regal: 'rezepte', rezepte: 'rezepte', verkauf: 'verkauf', schiffe: 'schiffe' }[t];
     if (part) { UI.bench.shop(part); t = 'haendler'; }
     else if (t === 'haendler' && layer === 'geraete' && tab !== t && UI.bench.state().shop === 'waffen') UI.bench.shop('geraete');   // von den Geräten kommend: gleich ihr Regal
     if (!SP.has(TABS, t)) return;
@@ -394,7 +397,7 @@
       if (l !== layer || tab === 'haendler') { sel = null; selSlot = -1; }
       layer = l; t = 'lager';
     } else if (sel && sel.charAt(0) === 'f') sel = null;
-    tab = t; UI.bench.shelf();
+    tab = t; UI.bench.shelf(); if (t === 'haendler') shipsOpen = false;
     if (UI.view() === 'werkstatt') UI.render();
   };
   /* Für bench.js, lager.js und drag.js: Auswahl lesen und setzen, offener Reiter, Aufteilung. */
