@@ -54,7 +54,7 @@
   /* Gerätefund (SP.gearFind): order = Reihenfolge der Arten (der Co-Pilot-Sitz fehlt: er bleibt ein Kauf), min = so viel vom Lohn
      der Mission (reward) muss der Flug eingesammelt haben, cap = Höchststufe vor der ersten geschafften Mission (+1 je Mission). */
   SP.GEAR_FIND = { order: ['shield', 'armor', 'cooler', 'wcool', 'repair', 'gen', 'boost', 'tractor'], min: 0.12, cap: 1 };
-  SP.SHIELD_DELAY_MIN = 0.8;   // kürzer wird die Ladeverzögerung nicht, auch mit zwei Schnellladern
+  SP.SHIELD_DELAY_MIN = 2;   // kürzer wird die Ladeverzögerung nicht, auch mit zwei Schnellladern
   /* Umwandlung alter Spielstände: welcher Gegenstand steckte im 1. bzw. 2. Platz einer Art (bis dahin eq/eqLvl je Schiff)? */
   SP.ITEM_OF = { boost: ['schub', 'manoever'], shield: ['kapgen', 'schnell'], gen: ['energie', 'energie'], armor: ['panzer', 'panzer'], cooler: ['kuehler', 'kuehler'],
     repair: ['repair'], tractor: ['traktor'], copilot: ['copilot'] };

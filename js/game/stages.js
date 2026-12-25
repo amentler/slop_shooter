@@ -15,7 +15,7 @@
     const S = G.S, q = S.L.guard, base = SP.ENEMIES[q.type], z = SP.ARMS.elite.size;
     const e = sys.spawnEnemy(q.type, W / 2, -50);
     sys.arm(Object.assign(e, { elite: true, guard: true, r: base.r * z * SP.SIZE.guard, R: base.r * z, z: z * SP.SIZE.guard, hp: q.hp, maxhp: q.hp, callT: q.every || 0, w: 0, gx: 0, gy: 0 }), q.arm);
-    e.def = Object.assign({}, base, { name: q.name, ai: 'guard', zeit: q.zeit || 0, credits: q.cr / (S.L.creditMul * SP.ARMS.elite.credits), fire: null, split: null });
+    e.def = Object.assign({}, base, { name: q.name, ai: 'guard', zeit: q.zeit || SP.BOSS_PANZER.wacheZeit, credits: q.cr / (S.L.creditMul * SP.ARMS.elite.credits), fire: null, split: null });
     S.guard = e;
     S.banner = { txt: 'GUARDIAN · ' + q.name.toUpperCase(), life: 2.2, warn: true };
     SP.audio.play('bossWarn');

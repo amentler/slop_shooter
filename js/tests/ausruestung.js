@@ -75,9 +75,9 @@
     const f1 = near(S().shield, (50 + IT.kapgen.x) * (1 + 0.16 * (1 + IT.kapgen.y + IT.kapgen.yl))) && near(S().speed, SP.SHIPS.vanguard.speed * (1 + (function (r) { return r * SP.FLACH.speed / (SP.FLACH.speed + r); })(IT.schub.x / SP.SHIPS.vanguard.speed)));
     SP.devFit('aegis', { shield: 2, gen: 2, armor: 2, cooler: 2, repair: 1, copilot: 1 }, { repair: [3], copilot: [4] });
     s.ships.aegis.attrs.hull = 3 * SP.ATTR_PTS; let a = S('aegis');
-    const f2 = near(a.hull, (170 + 2 * IT.panzer.x) * (1 + 0.24 * (1 + 2 * IT.panzer.y))) && near(a.shield, 90 + IT.kapgen.x) && near(a.regen, 11 + IT.schnell.x) && near(a.sDelay, 1.7) && near(a.energyGen, SP.ENERGY.gen + SP.SHIPS.aegis.strom + 2 * IT.energie.x) && a.energyCap === 200 && near(a.cool, 28 + 2 * IT.kuehler.x) && near(a.repair, 2 + 2 * IT.repair.xl) && near(a.coDmg, 1.3) && near(a.drawShield, SP.ENERGY.shieldBase + 2 * Z.shield[0]) && near(a.drawRepair, Z.repair[0] + 2 * Z.repair[1]) && near(a.drawCo, Z.copilot[0] + 3 * Z.copilot[1]);
+    const f2 = near(a.hull, (170 + 2 * IT.panzer.x) * (1 + 0.24 * (1 + 2 * IT.panzer.y))) && near(a.shield, 90 + IT.kapgen.x) && near(a.regen, (11 + IT.schnell.x) * SP.SHIELD_RATE) && near(a.sDelay, SP.SHIELD_DELAY - 0.9) && near(a.energyGen, SP.ENERGY.gen + SP.SHIPS.aegis.strom + 2 * IT.energie.x) && a.energyCap === 200 && near(a.cool, 28 + 2 * IT.kuehler.x) && near(a.repair, 2 + 2 * IT.repair.xl) && near(a.coDmg, 1.3) && near(a.drawShield, SP.ENERGY.shieldBase + 2 * Z.shield[0]) && near(a.drawRepair, Z.repair[0] + 2 * Z.repair[1]) && near(a.drawCo, Z.copilot[0] + 3 * Z.copilot[1]);
     s.gear['schnell:1'] = 2; s.ships.aegis.fit.shield = ['schnell:1', 'schnell:1']; a = S('aegis');
-    ok('A Formel (Grundwert + Σ x) × (1 + Attribut × (1 + Σ y)), Zusatzeffekte, zwei gleiche Geräte, Mindestpause des Schilds', f1 && f2 && near(a.regen, 11 + 2 * IT.schnell.x) && near(a.sDelay, SP.SHIELD_DELAY_MIN) && near(a.shield, 90));
+    ok('A Formel (Grundwert + Σ x) × (1 + Attribut × (1 + Σ y)), Zusatzeffekte, zwei gleiche Geräte, Mindestpause des Schilds', f1 && f2 && near(a.regen, (11 + 2 * IT.schnell.x) * SP.SHIELD_RATE) && near(a.sDelay, Math.max(SP.SHIELD_DELAY_MIN, SP.SHIELD_DELAY - 1.8)) && near(a.shield, 90));
     { SP.devFit('vanguard', {}, 1); const st = S(), grund = function (n) { return SP.energieBilanz(st, SP.loadout(['blase:1', 'blase:1'].slice(0, n), st, null, [], 'vanguard')); };
       const frisch = Object.assign({}, st, { energyGen: SP.ENERGY.gen, drawBoost: SP.ENERGY.boostBase, drawShield: SP.ENERGY.shieldBase, cool: SP.SHIPS.vanguard.cool });
       SP.ATTRS.forEach(function (a) { V.attrs[a.id] = SP.attrMax('vanguard', a.id) * SP.ATTR_PTS; }); SP.save.ship = 'vanguard';
@@ -102,11 +102,11 @@
       SP.devFit(id, eq, l);
       const c = S(id), alt = {
         // Hülle und Schild fehlen hier: ihre Geräte sind absichtlich schwächer geworden (BALANCE.md 17), Tempo und Wendigkeit ebenso (BALANCE.md 19)
-        regen: d.regen * (1 + 0.8 * two(eq.shield)) * (1 + at.regen), cool: d.cool * (1 + 0.4 * eq.cooler * SP.fitScale(id, 'cooler')) * (1 + at.cool * (1 + y * eq.cooler * SP.fitScale(id, 'cooler'))),
+        regen: d.regen * SP.SHIELD_RATE * (1 + 0.8 * two(eq.shield)) * (1 + at.regen), cool: d.cool * (1 + 0.4 * eq.cooler * SP.fitScale(id, 'cooler')) * (1 + at.cool * (1 + y * eq.cooler * SP.fitScale(id, 'cooler'))),
         energyGen: 10 * (1 + eq.gen) * (1 + at.energy * (1 + y * eq.gen)), energyCap: (100 + 50 * eq.gen) * (d.speicher || 1), repair: eq.repair ? 2 * (1 + 0.25 * (l - 1)) : 0, reach: 110 * (eq.tractor ? 2 + l : 1), coDmg: eq.copilot ? 1 + 0.1 * (l - 1) : 1
       };
       Object.keys(alt).forEach(function (v) { if (!(c[v] >= alt[v] * 0.98 - 1e-9)) weak.push(id + ' ' + v + ' ' + cap + '×' + l); });
-      if (!near(c.drawBoost, SP.ENERGY.boostBase + eq.boost * (Z.boost[0] + Z.boost[1] * (l - 1))) || !near(c.drawShield, SP.ENERGY.shieldBase + eq.shield * (Z.shield[0] + Z.shield[1] * (l - 1))) || !near(c.sDelay, SP.SHIELD_DELAY - 0.9 * two(eq.shield))) weak.push(id + ' Bedarf oder Schildpause ' + cap + '×' + l);
+      if (!near(c.drawBoost, SP.ENERGY.boostBase + eq.boost * (Z.boost[0] + Z.boost[1] * (l - 1))) || !near(c.drawShield, SP.ENERGY.shieldBase + eq.shield * (Z.shield[0] + Z.shield[1] * (l - 1))) || !near(c.sDelay, Math.max(SP.SHIELD_DELAY_MIN, SP.SHIELD_DELAY - 0.9 * two(eq.shield)))) weak.push(id + ' Bedarf oder Schildpause ' + cap + '×' + l);
     }); }); });
     ok('A Kein Schiff ist mit denselben Geräten mehr als 2 % schwächer als vor der Umstellung (außer Hülle, Schild, Tempo und Wendigkeit)' + (weak.length ? ': ' + weak.slice(0, 4).join() : ''), !weak.length);
 

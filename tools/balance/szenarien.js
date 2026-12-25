@@ -10,6 +10,8 @@
      ?m=zug         Wischer eines Daumens (ruckfrei beschleunigt) bei verschiedenen Grenzen: Spitze des Schiffs, größter Rückstand auf den Finger, Nachlauf; &grenzen=2.5,2,1.8 (SP.ZIEHEN) &finger=1.25,1 (SP.FINGER)
      ?m=spiegel     Einsatz „Spiegelbild“ mit eigener Ausrüstung: Schiff aus &von=m9-passend (mehrere möglich), davon die ersten 1, 2, 3 … Waffen (&waffen=0,1,3,9; 0 = Startwaffe); mit dem Bericht des Auftraggebers vergleichbar: &von=m10-stark&waffen=9&pilot=6
      ?m=szwerte     nur rechnen: Schaden, Hitze, Leben und Neupreis jeder Ausrüstung
+     ?m=endlos      eine Etappe des Endlosmodus mit der Ausrüstung von Szenarien, frei geflogen (nichts wird gebucht): &von=m3-knapp,m3-passend · &nr=3 Etappe ·
+                    &art=schiff,neu · &c=3 geschaffte Missionen · &seeds · &pilot=6
    Geflogen wird wie in der Kampagne: nach einer Niederlage dieselbe Etappe noch einmal, mit der Verstärkung nach SP.RUN.hilfe. Jeder Flug
    zerstört % und Münzen: Anteil der abgeschossenen Gegner und Eingesammeltes, nur aus gewonnenen Flügen (Münzen ohne Prämie).
    beginnt mit der Ausrüstung des Szenarios (nichts Eingesammeltes bleibt). Der Zufall hängt nur an Szenario, Reihe und Flug: Ein Szenario ergibt
@@ -170,6 +172,24 @@
       z.push([id + ' × ' + n, SP.shipLoadout(w.st).map(function (x) { return x.id + (x.charge ? '*' : x.homing ? '~' : ''); }).join(' '), f0(w.dps), f0(w.hp), f1(mittel(R.v)), f0(mittel(R.tief)), f1(R.hits / R.n), f0(mittel(R.boss)), f0(R.t / R.n), f1(R.hot / R.n), f1(60 * R.a.wellen[0] / R.a.wellen[1]), f1(60 * R.a.boss[0] / R.a.boss[1]), f0(mittel(R.a.wellen[2])), f0(mittel(R.a.boss[2])), f1(60 * R.wi[0] / R.t), f1(60 * R.wi[1] / R.t), f0(100 * R.ra / R.t), R.tot.slice(0, 8).join(' ')]);
     }); });
     tabelle(T, z); return 'spiegel';
+  };
+  M.endlos = function (T) {
+    const SP = T.SP, q = T.q, seeds = T.list('seeds', '1,2,3,4').map(Number), nr = +(q.get('nr') || 3), c = +(q.get('c') || 3), pilot = +(q.get('pilot') || 6), z = [['Art', 'Ausrüstung', 'Etappe', 'Gefahr', 'Siege', 'tiefster Stand % (Siege)', 'Treffer/min', 'Flug s', 'je Reihe']];
+    oeffnen(SP); const X = mitlesen(T.win, SP);
+    T.list('art', 'schiff').forEach(function (art) { T.list('von', 'm3-knapp,m3-passend').forEach(function (id) {
+      const s = SP.szenario.von(id), R = { sieg: 0, t: 0, hits: 0, tief: [], je: [], g: 0 };
+      seeds.forEach(function (seed) {
+        SP.szenario.laden(s);
+        const lauf = { art: art, seed: seed, c: c, weg: [] }; for (let k = 1; k < nr; k++) lauf.weg = lauf.weg.concat([SP.endlosWeg(SP.endlosPlan(lauf, k, 0))]).slice(-SP.ENDLOS.wegMax);
+        const L = SP.endlosPlan(lauf, nr, 0), start = SP.game.start; R.g = L.endlos.g;
+        T.seedRandom(seed * 100003 + nr * 1009); X.tief = X.tiefB = 1;
+        SP.game.start = function () { SP.game.start = start; return SP.game.endlosStart(L, null); };   // T.fly startet so die Etappe statt einer Mission
+        const r = T.fly(L.endlos.stufe, pilot, true); SP.game.start = start;
+        R.t += r.t; R.hits += r.hits; if (r.win) { R.sieg++; R.tief.push(100 * X.tief); } R.je.push(r.win ? f0(100 * X.tief) : 'tot ' + f0(r.t) + ' s');
+      });
+      z.push([art, id, nr, f1(R.g), R.sieg + ' von ' + seeds.length, f0(mittel(R.tief)), f1(60 * R.hits / R.t), f0(R.t / seeds.length), R.je.join(' · ')]);
+    }); });
+    tabelle(T, z); return 'endlos';
   };
   /* Mittel der Berichtswerte über die Reihen, Siege bevorzugt */
   M.szpilot = function (T) {
