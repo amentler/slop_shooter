@@ -124,7 +124,7 @@
         m.arc = has('gewehr') ? D.eng : D.arc; m.range = (m.range || 1) * D.range / (0.5 + 0.5 * D.size);
         if (has('streu')) m.reihe = D.reihe;
       }
-      if (has('kanone')) { m.roll = D.roll; m.range = (m.range || 1) * D.naeher; }
+      if (has('kanone')) { if (!m.fern) m.roll = D.roll; m.range = (m.range || 1) * (m.fern ? D.beben : D.naeher); }
     }
     else if (m.form === 'beam') {
       m.burst = L.beam.burst; m.width = (m.width || 1) * L.beam.width; if (m.pierce) m.pierce = 99;   // der reine Energiestrahl endet auch aufgeladen am ersten Ziel
@@ -141,11 +141,11 @@
       m.salvo = L.hail.salvo; m.jitter = (m.jitter || 0) + L.hail.jitter;
       if (n < 2 && (has('welle') || has('drohne'))) { n = 2; m.salvo /= 2; m.arc = 0.2; }
     }
-    else if (has('drohne')) { n = L.swarm.count; m.arc = L.swarm.arc; }
-    else if (has('welle')) { n = L.front.count; m.arc = L.front.arc; }
+    else if (has('drohne')) { n = L.swarm.count; m.arc = L.swarm.arc; m.wende = L.swarm.wende; }
+    else if (has('welle')) { n = L.front.count; m.arc = L.front.arc; m.wende = L.front.wende; }
     else { m.size = (m.size || 1) * L.single.size; m.pierce = (m.pierce || 0) + L.single.pierce; if (m.explode) m.explode = Math.round(m.explode * L.single.blast); }
     m.count = n - 1; m.charge = 1; m.rate = 1 / (time * B.rate);
-    m.dmg = total * (m.homing && (m.form === 'bullet' || m.form === 'orb') ? L.swarm.such : 1) / (n * (m.salvo || 1));
+    m.dmg = total * (m.homing && (m.form === 'bullet' || m.form === 'orb') ? L.swarm.such : 1) * (m.salvo > 1 && has('kanone') && !has('streu') && (m.form === 'bullet' || m.form === 'orb') ? L.hail.dmg : 1) / (n * (m.salvo || 1));
     m.heat = heatSec / (m.rate * n * (m.salvo || 1));
     return m;
   };
@@ -179,7 +179,7 @@
     if (!core || core.m.form === 'aura') { coated(set); return; }   // nur Rohstoffe: Der Gummiball selbst trägt sie
     Object.keys(core.m).forEach(function (k) { m[k] = core.m[k]; });
     const art = Q.art[m.form] || Q.art.schuss;
-    m.prall = m.form === 'front' ? Q.front : Q.prall; m.dmg = (m.dmg || 1) * Q.dmg;
+    m.prall = m.form === 'front' ? Q.front : Q.prall; m.dmg = (m.dmg || 1) * Q.dmg * (m.form === 'beam' && m.count ? Q.bund : 1);
     enter(set, { name: art[0] + core.name, from: set.slice(), gen: true, color: Q.farbe[set.join('_')] || tint(core.color, ['gummi']), c2: M.gummi.color, c3: core.c3, desc: core.name + ': ' + art[1] + '.', m: m });
   };
   /* Gummi mit Elektro: Jeder Treffer lähmt, springt über und prallt ab, gleich was sonst noch darin steckt. */
@@ -236,12 +236,12 @@
   /* Boden (SP.TRAITS.boden): hebt den Schaden der erzeugten Fusion id auf den ihrer stärksten vergleichbaren Zutat. Aufgerufen, wenn das Erbe steht (traits.js). */
   SP.boden = function (id) {
     const d = M[id], F = SP.TRAITS.boden, kraft = function (m) { return power(m) * (m.salvo || 1); }, art = function (m) { return m.form || 'bullet'; };
-    if (!d.gen || d.from.length < 3 || d.from.length > 4) return;
+    if (!d.gen || d.from.length > 4) return;
     let soll = 0; const lenkt = d.m.homing && (art(d.m) === 'bullet' || art(d.m) === 'orb');
     d.from.forEach(function (b) {
       const t = ofSet(d.from.filter(function (x) { return x !== b; }));
-      if (!t || art(t.m) !== art(d.m) || !t.m.charge !== !d.m.charge || !t.m.fern !== !d.m.fern || (b === 'drohne' && lenkt)) return;
-      soll = Math.max(soll, kraft(t.m) * (b === 'gummi' ? F.gummi : b === 'drohne' ? F.ziel : F.plus));
+      if (!t || art(t.m) !== art(d.m) || !t.m.charge !== !d.m.charge || !t.m.fern !== !d.m.fern || t.m.form === 'aura') return;
+      soll = Math.max(soll, (d.m.prall && art(d.m) === 'beam' && d.m.count && !t.m.count ? SP.TRAITS.gummi.bund : 1) * kraft(t.m) * (b === 'gummi' ? F.gummi : b === 'drohne' ? (lenkt ? F.such : F.ziel) : F.plus));
     });
     if (soll > kraft(d.m)) d.m.dmg = (d.m.dmg || 1) * soll / kraft(d.m);
   };

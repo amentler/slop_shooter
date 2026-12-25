@@ -384,7 +384,7 @@
         pierce: flame ? 999 : w.pierce, hit: null, life: life, max: life,
         burn: w.burn, explode: flame ? 0 : w.explode, color: w.color, c2: w.c2, c3: w.c3, tg: w.tg, rb: w.rb, ph: rand(0, TAU), crit: w.crit,
         age: 0, wave: w.wave ? (w.form === 'flame' ? 12 : 24) * w.wave * ((w.flip = !w.flip) ? 1 : -1) : 0, homing: w.homing ? 4.2 * (n > 3 ? 1 - 0.45 * Math.abs(2 * i / (n - 1) - 1) : 1) : 0,   // äußere Geschosse eines Schwarms drehen träger ein: er kommt aus der Breite
-        wende: w.homing ? 0 : w.wende, takt: w.wave && !w.homing && !flame ? knoten(mx, my, a, sp) : 11,
+        wende: w.wende && Math.min(w.wende, SP.TRAITS.base.lader.nova.raus / sp), takt: w.wave && !w.homing && !flame ? knoten(mx, my, a, sp) : 11,
         frost: w.frost, chain: w.chain, hold: w.hold, tier: w.charge ? w.tier : 0, after: w.after, afterDmg: w.afterDmg,
         fed: S.pb.length > SP.GUMMI.viele ? Math.min(1, w.prall) : w.prall   // Abpraller, die noch übrig sind (gummi.js)
       });

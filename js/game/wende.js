@@ -15,5 +15,6 @@
     if (!best) return;
     const t = Math.sqrt((best.x - b.x) * (best.x - b.x) + (best.y - b.y) * (best.y - b.y)) / sp, dx = best.x + (best.mvx || 0) * t - b.x, dy = best.y + (best.mvy || 0) * t - b.y, l = Math.sqrt(dx * dx + dy * dy) || 1;   // hält vor
     b.vx = dx / l * sp; b.vy = dy / l * sp;
+    if (b.wave && !b.homing) { const f = l / sp; b.age = 0; b.takt = Math.max(1, Math.round(11 * f / Math.PI)) * Math.PI / f; }   // Pendler kreuzen ihre neue Mittellinie am Ziel
   };
 })();

@@ -76,7 +76,8 @@
       const d = M[id]; if (!d.gen || sig[id] || d.from.length < 3 || SP.EIGENHEIT[id]) return;
       SP.partsOf(id).forEach(function (z) {
         const q = M[z], f = function (x) { return x.m.form || 'bullet'; }; if (!q.from || q.from.length !== d.from.length - 1 || !q.from.every(function (b) { return d.from.indexOf(b) >= 0; }) || sig[z] || f(q) !== f(d) || !q.m.charge !== !d.m.charge || !q.m.fern !== !d.m.fern || (!q.m.homing && d.m.homing)) return;
-        paare++; if (kraft(id) < kraft(z) * B.gummi * 0.999) unter.push(id + ' < ' + z);
+        paare++; if (kraft(id) < kraft(z) * B.gummi * 0.999 * (d.m.prall && d.m.form === 'beam' && d.m.count ? SP.TRAITS.gummi.bund : 1))   // mehrere knickende Strahlen: jeder trifft eine Gruppe
+           unter.push(id + ' < ' + z);
       });
     });
     ok('S keine erzeugte Fusion macht je Sekunde weniger Schaden als eine Zutat gleicher Art (' + paare + ' Vergleiche)' + (unter.length ? ': ' + unter.length + ', ' + unter.slice(0, 4).join(' | ') : ''), paare > 800 && !unter.length);
