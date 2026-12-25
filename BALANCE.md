@@ -1536,3 +1536,63 @@ Falke 97), dauerhaft kühl 23 → 45 % der Gruppen (Falke 78), Dauerschaden/s 35
 - Mit 22 hielten die normalen drei Waffen ewig. 20 lässt Abstand dazu: Sie überhitzen selten, aber sie überhitzen.
 - Die kleine Kühlerfassung (25 %) bleibt. Hitze ist weiter die Schwäche der Phantom; heiße Fusionen verlangen Waffenkühler, eine gedrosselte
   Feuerrate oder eine gesenkte Waffenstufe.
+
+## 25. Nach der Zusammenstoß-Regel: Schaden je Mission, Kernschmelze (25.12.2026)
+
+Der Zusammenstoß leert jetzt den Schild (`SP.RAMM`, `js/game/rammen.js`), die Phantom kühlt mit 20. Beides zusammen mit Abschnitt 22 neu
+gemessen: `tools\balance\szenarien.ps1`, Pilot 6, vier Reihen je Szenario, die beiden Eichflüge acht. Hebel waren nur Schaden und Bosswerte
+je Mission; Schildnachladung (4,2 s, × 0,7), Wächter und die Zusammenstoß-Regel selbst sind unverändert.
+
+### 25.1 Werte
+
+| Mission | vorher | jetzt |
+|---|---|---|
+| 2 Ion Nebula | `dmgMul` 3,5, Etappe 1 `dmg` 1,25 | 3,1 und 1,1 |
+| 3 Zitadelle | `bossDmg` 0,40 | 0,29 (Wellen unverändert `dmgMul` 3,1) |
+| 4 Gürtel | `dmgMul` 4,8 | 5,3 |
+| 5 Träger | `dmgMul` 5,1 | 5,6 |
+| 6 Schlund | `dmgMul` 5,6, Etappe 1 `dmg` 1,4 | 5,2 und 1,25 |
+| Auf Armlänge | `dmgMul` 8,6 | 7 |
+| Kernschmelze | `dmgMul` 8, `bossDmg` 0,42 | 7 und 0,48 (Boss unverändert 3,36) |
+
+### 25.2 Versuche bis zum Sieg (knapp / passend / stark)
+
+| Mission | Abgabe Abschnitt 22 | zusammengeführt, alte Werte | jetzt |
+|---|---|---|---|
+| 1 | 1,8 / 1,0 / 1,0 | 2,0 / 1,0 / 1,0 | 2,0 / 1,0 / 1,0 |
+| 2 | 1,3 / 1,0 / 1,0 | 1,0 / 1,0 / 1,0 | 1,0 / 1,0 / 1,0 |
+| 3 | 3,8 / 1,3 / 3,3 | 4,0 / 1,0 / 3,5 | 3,3 / 1,0 / 1,3 (acht Reihen: 3,4 / 1,0 / 1,8) |
+| 4 | 2,0 / 1,0 / 1,0 | 1,8 / 1,0 / 1,0 | 1,5 / 1,5 / 1,0 |
+| 5 | 1,0 / 1,0 / 1,0 | 1,3 / 1,0 / 1,0 | 1,3 / 1,3 / 1,0 |
+| 6 | > 6,3 / 2,5 / 1,8 | > 7,0 / 2,3 / 2,5 | > 7,0 / 2,3 / 2,5 |
+| Fünf Schuss | 1,5 | 1,9 | 1,9 |
+| Auf Armlänge | > 4,0 | 2,1 | 1,8 |
+
+Mit dem schwächeren Piloten 4: Mission 2 knapp 4,5 → 3,7 Versuche (24 Reihen), Auf Armlänge 0 → 2 Siege in 6 Reihen.
+
+### 25.3 Was die Proben gezeigt haben
+
+- **Mission 3, Phantom (stark).** Über die Phantom entscheidet der Leviathan, nicht die Wellen: Sie hat im Szenario 259 Leben, seine Treffer
+  liegen oft am Deckel von 30 %. Wellen milder, Boss gleich (`dmgMul` 2,6 / 2,2 / 1,9) ließ sie bei 3,3 / 3,0 / 2,8 Versuchen; `bossDmg`
+  0,34 brachte 2,3, 0,31 brachte 2,5, 0,28 brachte 1,3. Gewählt 0,29. Das ist milder als vor Abschnitt 22 (0,38), weil der Schild jetzt
+  später und langsamer lädt.
+- **Mission 6 knapp bleibt ungeschafft.** Die Bulwark des Szenarios hat 125 Hülle und 479 Schild: Ein Zusammenstoß nimmt ihr 79 % des
+  Lebens, Strahlen treffen am Deckel. Sie fällt in Etappe 1. Probiert: `dmgMul` 4,9 (> 7 / 1,5 / 2,3), 4,6 mit Etappe 1 auf 1,15
+  (> 6 / 1,0 / 2,0), 5,0 mit Etappe 2 auf 0,95 (> 6 / 1,3 / 2,3). Jeder Wert, der ihr hilft, macht „passend“ zum Spaziergang. Das ist eine
+  Frage der knappen Ausrüstung, nicht des Missionsschadens.
+- **Mission 2 knapp, Pilot 4.** Schaden allein wirkt kaum (12 Reihen: 4,0 Versuche, mit `dmgMul` 3,1 / 2,8 / 2,4: 3,9 / 3,4 / 3,4), ein
+  Trefferdeckel von 22 % gar nicht (4,0), halber Hüllenschaden beim Zusammenstoß (`SP.RAMM.mild` 0,25) auch nicht (3,8). Die Vanguard hat
+  dort 87 Hülle und 120 Schild; es ist der geleerte Schild, der sie umbringt. Wirksam war allein, in Stufe 1 und 2 den halben Schild
+  stehen zu lassen: 4,5 → 3,5 Versuche (24 Reihen), mit dem milderen Schaden 3,3. Das ändert die Zusammenstoß-Regel und ist deshalb nicht
+  eingebaut; der Commit, der es wieder herausnimmt, lässt sich zurücknehmen.
+- **Auf Armlänge.** Mit Pilot 6 lag der Flug schon durch die Schutzzeit nach dem Zusammenstoß im Ziel (2,1). Pilot 4 gewann nie, mit und
+  ohne die neue Regel: Er wird 14-mal je Minute getroffen (Pilot 6: 8), Strahlen der Schützen am Deckel. Mit `dmgMul` 7 gewinnt er 2 von 6,
+  Pilot 6 bleibt bei 1,8. `SP.RAMM.mild` greift hier nicht, der Flug zählt als Stufe 3.
+- **Mission 4 und 5** sind um ein Zehntel härter, „passend“ braucht 1,5 und 1,3 statt 1,0 Versuche.
+
+### 25.4 Kernschmelze, der kühle Weg
+
+Gemessen mit `?selftest=nur:kern&kernflug=m7-passend:werfer:kalt:600:8:ganz` (acht ganze Flüge; ohne `ganz` nur bis zum Kern). Mit der
+Zusammenstoß-Regel und der neuen Ausrüstung des Szenarios: 7 von 8 Siegen, Rest 33 bis 38 %. Größte Posten: Raketen 0,69 bis 1,03 des
+Lebens, Rohre 0,68, Wand 0,13. Mit `dmgMul` 7 statt 8, Boss über `bossDmg` gleich gehalten: 8 von 8 Siegen, Rest 44 % (fünfmal), 28 %,
+21 % (zweimal).
