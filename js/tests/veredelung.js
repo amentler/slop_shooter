@@ -199,6 +199,11 @@
     ok('VE Waffenblatt: Knoten mit Preis und wirklichem Zuwachs nur im Lauf, sonst der Hinweis, wo sie wirkt', /Refinement \+12 only works in Endless mode/.test(z0) && !kn0 && !!kn1 && /Refine \+13/.test(z1) && /65.000/.test(z1) && /\+5\.9% damage/.test(z1) && kach === '7 +12');
     const c0 = SP.save.credits, tipp = tap('.v-kn'), neuK = SP.save.inv['laser:7:0:0::13'];
     ok('VE ein Tipp veredelt genau ein Exemplar, das Blatt bleibt darauf', tipp && neuK === 1 && SP.save.inv['laser:7:0:0::12'] === 1 && SP.save.credits === c0 - 65000 && /Refine \+14/.test(blatt()));
+    /* Mehrere Schritte auf einmal: Preis vorher, eine Buchung, „Max" bis zum letzten Credit */
+    const kM = 'laser:7:0:0::12', zehn = SP.vWert(22) - SP.vWert(12); UI.ws.select(null); UI.ws.pick('w|' + kM); const mz = q('.v-mehr').textContent, m0 = SP.save.credits; SP.save.credits = zehn + 5; UI.render();
+    const pz = SP.vAngebot('w', kM, undefined, 10), pm = SP.vAngebot('w', kM, undefined, 'max'); tap('.v-mehr [data-arg$="#10"]'); const n22 = SP.save.inv['laser:7:0:0::22'] === 1 && SP.save.credits === 5;
+    SP.save.credits = 1e6; const gm = SP.vAngebot('w', 'laser:7:0:0::22', undefined, 'max'), rm = A.veredelWaffe('laser:7:0:0::22', undefined, 'max'), rest = SP.save.credits, arm = A.veredelWaffe(rm.key, undefined, 10); SP.save.credits = m0;
+    ok('VE „×10" und „Max": Preis steht vorher da und wird genau so gebucht; Max nimmt, was das Geld hergibt, zu teuer geschieht nichts', /×10/.test(mz) && /Max/.test(mz) && pz.ok && pz.price === zehn && pm.n === 10 && n22 && rm.ok && rm.v === 22 + gm.n && rest === 1e6 - gm.price && rest < SP.vPreis(rm.v) && gm.price === SP.vWert(rm.v) - SP.vWert(22) && arm.why === 'credits');
     UI.wsTab('geraete'); UI.ws.pick('f|shield|0'); const zg = blatt(), kg = q('.v-kn'); tap('.v-kn');
     ok('VE Geräteblatt: Knoten mit dem Schiffswert davor und danach; Name mit Veredelung', !!kg && /Level 2\/4 \+3/.test(zg) && /Refine \+4/.test(zg) && /Shield \d+ → \d+/.test(zg) && SP.fitAt('vanguard', 'shield', 0) === 'kapgen:2:4');
     UI.wsTab('verkauf'); const kv = q('.sellgrid [data-arg="g|panzer:2:5"]'); ok('VE Verkauf: Kachel zeigt „2 +5" und den Erlös samt Erstattung', !!kv && kv.querySelector('.t-lv').textContent === '2 +5' && SP.itemSell('panzer:2:5') === SP.itemWert('panzer:2') + 75000);

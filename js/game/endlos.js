@@ -13,8 +13,9 @@
 
   /* Startet die Etappe L (Ergebnis von SP.endlosPlan). lauf = Laufstand, in dem sie gebucht wird; ohne lauf ein freier Flug,
      der nichts bucht (Entwicklerparameter, Messung). */
-  G.endlosStart = function (L, lauf) {
-    G.start(L.endlos.stufe, 0, null, { L: L, id: lauf ? lauf.id : null });
+  G.endlosStart = function (L, lauf) {   // sturm.js: Elitegegner und Schwärme ab Etappe 6
+    G.start(L.endlos.stufe, 0, null, { L: L, id: lauf ? lauf.id : null, hilfe: SP.endlosHilfe(lauf) });
+    sys.sturmElite(G.S);
     if (lauf) SP.act.endlosAbflug({ id: lauf.id, nr: L.endlos.nr });
   };
 
@@ -23,21 +24,22 @@
     const e = o.L.endlos, boss = e.abschluss === 'boss';
     return { id: o.id, frei: !o.id, nr: e.nr, g: e.g, platz: e.platz, boss: boss, dropZeile: e.dropZeile, tempo: e.tempo, schussMax: e.schussMax, bossHp: e.bossHp,
       drops: SP.ENDLOS_LAUF.drops[e.art] || null,   // eigener Takt der großen Drops (von null dichter); null = SP.DROP_EVERY
-      grenzen: e.grenzen, brennt: e.brennt, bossCr: e.einnahme.abschluss, praemie: e.einnahme.praemie + (boss ? 0 : e.einnahme.abschluss),   // Abschlussanteil: beim Boss als seine Münzen, sonst mit der Prämie
+      sturm: sys.sturmNeu(o.L), grenzen: e.grenzen, brennt: e.brennt, bossCr: e.einnahme.abschluss, praemie: e.einnahme.praemie + (boss ? 0 : e.einnahme.abschluss),   // Abschlussanteil: beim Boss als seine Münzen, sonst mit der Prämie
       zulage: e.einnahme.zulage, muenzen: e.einnahme.muenzen,
-      kampf: 0, zuEnde: false, max: { gegner: 0, klein: 0, geschosse: 0 } };
+      kampf: 0, zuEnde: false, max: { gegner: 0, klein: 0, geschosse: 0, schwarm: 0, summe: 0, n: 0 } };
   };
   /* Sekunden bis zum nächsten großen Drop (combat.js, enemy-weapons.js), im Etappenflug nach seiner Art */
   sys.dropTakt = function () { const E = G.S.endlos, d = E && E.drops || SP.DROP_EVERY; return SP.util.rand(d[0], d[1]); };
   /* Ansage beim Start */
   sys.endlosBanner = function (L) {
     const txt = ('STAGE ' + L.endlos.nr + ' · ' + L.name).toUpperCase();
-    return { txt: txt, zwei: 'DANGER ' + String(Math.round(L.endlos.g * 10) / 10), life: 2.4, px: Math.min(24, Math.floor(580 / txt.length)) };
+    const h = G.S.hilfe;
+    return { txt: txt, zwei: 'DANGER ' + String(Math.round(L.endlos.g * 10) / 10) + (h ? ' · REINFORCEMENT +' + Math.round(h * 100) + '%' : ''), life: 2.4, px: Math.min(24, Math.floor(580 / txt.length)) };
   };
 
   /* ---------- Grenzen (3.5) ---------- */
   function klein(e) { return KLEIN[e.def.ai] === true; }
-  function zaehlt(e) { return !e.def.solid && !e.def.rand; }   // Gelände und Randgeschütze sind keine Gegner im Sinn der Grenze
+  function zaehlt(e) { return !e.def.solid && !e.def.rand && !e.schwarm; }   // Gelände und Randgeschütze sind keine Gegner im Sinn der Grenze, Schwärme haben ihre eigene (sturm.js)
   /* Ist das Feld voll? Ohne typ: lebende Gegner (die Wellenuhr wartet). Mit typ: Nachwuchs dieser Art setzt aus – Minen und
      Scherben an ihrer eigenen Grenze, alles andere an der der Gegner. */
   sys.endlosVoll = function (typ) {
@@ -60,8 +62,11 @@
   /* ---------- Schritt der Simulation (update in core.js, nach dem Ausflug der Kampagnen-Etappen) ---------- */
   sys.endlosSchritt = function (dt) {
     const S = G.S, E = S.endlos, p = S.p, M = E.max;
-    let n = 0, k = 0;
-    for (const e of S.enemies) { if (e.dead) continue; if (klein(e)) k++; else if (zaehlt(e)) n++; }
+    let n = 0, k = 0, l = 0;
+    for (const e of S.enemies) { if (e.dead) continue; if (e.schwarm) l++; else if (klein(e)) k++; else if (zaehlt(e)) n++; }
+    if (l > M.schwarm) M.schwarm = l;
+    M.summe += S.eb.length; M.n++;
+    sys.sturmSchritt(dt);
     if (n > M.gegner) M.gegner = n;
     if (k > M.klein) M.klein = k;
     if (S.eb.length > M.geschosse) M.geschosse = S.eb.length;

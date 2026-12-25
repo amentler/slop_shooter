@@ -74,6 +74,8 @@ Das Spiel ist englisch (US-Schreibweise), Quelltext, Bezeichner und Dokumente bl
 | Andenken | keepsake |
 | Wiederholung (nach einer Niederlage) | Retry, retries |
 | Veredelungskasse | Refinement fund |
+| Kettenknall | Chain blasts |
+| Rückenwind · Splitterhülle · Heiße Front · Schildwall · Jagdstaffel | Tailwind · Shard Shells · Hot Front · Shield Wall · Hunter Wing |
 | Von null | From scratch |
 | Rückblick | Look Back |
 | Probe | Trial |

@@ -332,7 +332,7 @@
       else if (e.def.nah) e.def.nah(e, real);   // eigene Regel für Berührung (schleichflug.js, kern.js)
       else sys.rammen(e, real);
       /* Wingmen: ein Zusammenstoß zerstört den Wingman (für den Rest der Mission) und den Gegner */
-      if (!e.dead && !S.over && !e.def.rand && !e.def.nah) for (let wi = S.wings.length - 1; wi >= 0; wi--) {
+      if (!e.dead && !S.over && !e.def.rand && !e.def.nah && !e.schwarm) for (let wi = S.wings.length - 1; wi >= 0; wi--) {
         const w = S.wings[wi];
         if (sys.near(e, w.x, w.y, 6 * K.ship)) {
           S.wings.splice(wi, 1);

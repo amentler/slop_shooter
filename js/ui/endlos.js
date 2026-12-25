@@ -97,6 +97,10 @@
       karte('neu', '<p>Starter ship, one Energy Orb, ' + SP.util.fmt(SP.ENDLOS_LAUF.startkasse) + ' credits in the run fund. <b>Ship, weapons and run fund belong to the run and end when you end it.</b></p>' +
         '<p>The campaign keeps: recipes, pay per stage, milestones and, from ' + SP.ENDLOS_LAUF.andenkenAb + ' stages on, one weapon as a keepsake.</p>' + ENDLOS) + '</div>';
   }
+  /* Verschärfungen des Sektors: Name und was sie bedeuten */
+  function scharf(e) {
+    return e.regeln.length ? '<ul class="el-scharf">' + e.regeln.map(function (id) { const v = SP.ENDLOS.verschaerfungen.filter(function (x) { return x.id === id; })[0]; return '<li><b>' + esc(v.name) + '</b> ' + esc(v.text) + '</li>'; }).join('') + '</ul>' : '';
+  }
   function station() {
     const l = drin(), art = SP.endlosAktiv(), null0 = art === 'neu', L = plan(l), e = L.endlos, rep = letzte && letzte.id === l.id && letzte.nr === l.nr ? letzte : null, neu = SP.save.neu.length;
     const tot = rep && rep.art === 'tot', kopf = tot ? 'Ship destroyed' : l.nr > 1 ? 'Stage ' + (l.nr - 1) + ' cleared' : 'Ready to launch';
@@ -104,8 +108,8 @@
     for (let i = 0; i < SP.ENDLOS.sektor; i++) dots += '<i class="' + (i < e.platz - 1 ? 'ok' : i === e.platz - 1 ? 'on' : '') + '"></i>';
     let safe;
     if (tot) {
-      const n = SP.vMoeglich(VIELE);
-      safe = '<p>Ship, upgrades and credits are safe. Gear up and fly stage ' + l.nr + ' again.</p><p>' + cr(rep.earned + (null0 ? rep.zulage : 0)) + ' from this attempt stay ' + (null0 ? 'in the run fund' : 'yours') + '.</p>' + zulage(rep.zulage, null0) +
+      const n = SP.vMoeglich(VIELE), h = Math.round(100 * SP.endlosHilfe(l));
+      safe = '<p>Ship, upgrades and credits are safe. Gear up and fly stage ' + l.nr + ' again.</p>' + (h ? '<p class="ok"><b>Reinforcement +' + h + '%</b> hull, shield and damage until you clear it.</p>' : '') + '<p>' + cr(rep.earned + (null0 ? rep.zulage : 0)) + ' from this attempt stay ' + (null0 ? 'in the run fund' : 'yours') + '.</p>' + zulage(rep.zulage, null0) +
         (n ? '<p class="ok">Enough for ' + (n < VIELE ? H.plural(n, 'refinement', 'refinements') : VIELE + '+ refinements') + ' in the workshop.</p>' : '') + funde(rep.found);
     }
     else if (rep) safe = '<p>' + cr(rep.earned) + ' collected · ' + cr(rep.praemie + (null0 ? rep.zulage : 0)) + ' reward' + (null0 ? ' <small class="dim">Run fund</small>' : '') + '</p>' + zulage(rep.zulage, null0) + funde(rep.found) +
@@ -122,7 +126,7 @@
       (l.sum.t > 0 && !(rep && rep.ziel) ? '<p class="el-lage dim">Flight time <b>' + zeit(l.sum.t) + '</b>' + (l.teil ? '' : ' · <b>' + wdh(l.sum.tode) + '</b>') + '</p>' : '') + (rep && rep.ziel ? zielKarte(rep.ziel) : '') + '<div class="el-spalten">' +
       '<div class="card st-safe"><h3>Secured</h3>' + safe + '</div>' +
       '<div class="card st-next el-karte"><small class="el-vor">' + (tot ? 'Same stage' : 'Next stage') + ' · ' + esc(e.rolle) + '</small><h3>Stage ' + e.nr + ' · ' + L.name + '</h3>' +
-      '<p class="el-zeile">' + gefahr(e.g) + '</p>' +
+      '<p class="el-zeile">' + gefahr(e.g) + '</p>' + scharf(e) +
       '<dl class="el-daten"><div><dt>Terrain</dt><dd>' + (e.gelaende ? GELAENDE[e.gelaende] || esc(e.gelaende) : 'none') + '</dd></div><div><dt>Finale</dt><dd>' + ende + '</dd></div>' +
       '<div><dt>Loot</dt><dd>Weapon up to level ' + SP.dropMaxLvl(e.dropZeile) + '</dd></div><div><dt>Credits</dt><dd>about ' + cr(e.einnahme.gesamt + (null0 ? e.einnahme.zulage : 0)) + (e.einnahme.zulage && !null0 ? '<small>+ ' + cr(e.einnahme.zulage) + ' refinement</small>' : '') + '</dd></div></dl></div></div>' + H.rawWarn() + '</div>' +
       '<div class="st-foot">' + zwei(btn('nav', 'werkstatt', 'Workshop' + (neu ? '<em class="st-neu">' + neu + ' new</em>' : '')), btn('nav', 'hangar', 'Hangar')) +
@@ -372,7 +376,7 @@
         });
         const E = SP.game.S.endlos;
         rows.push({ nr: nr, g: E.g, thema: L.id, ende: E.boss ? L.boss : L.endlos.abschluss, over: res.over, t: rund(res.t), kills: res.kills, gegner: E.max.gegner, klein: E.max.klein, geschosse: E.max.geschosse,
-          kampf: E.boss ? rund(E.kampf) : undefined, hp: E.boss ? E.bossHp : undefined, cr: res.credits, soll: L.endlos.einnahme.muenzen, hull: res.hull, voll: Math.round(SP.game.S.st.hull), v: v });
+          kampf: E.boss ? rund(E.kampf) : undefined, hp: E.boss ? E.bossHp : undefined, schwarm: E.max.schwarm, gm: E.max.n ? rund(E.max.summe / E.max.n) : 0, elite: E.sturm ? E.sturm.elite : 0, knalle: E.sturm ? E.sturm.ketten : 0, regeln: L.endlos.regeln.join(), cr: res.credits, soll: L.endlos.einnahme.muenzen, hull: res.hull, voll: Math.round(SP.game.S.st.hull), v: v });
         lauf.weg = lauf.weg.concat([SP.endlosWeg(L)]).slice(-SP.ENDLOS.wegMax);
       }
       document.title = 'ENDLOS ' + JSON.stringify(rows);

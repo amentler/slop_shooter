@@ -171,8 +171,8 @@
       return u || true;
     }
     if (!e.arm || e.y < 14 || e.y > V.H - 100) return false;
-    const q = e.guard ? 1 : e.elite ? A.drop.elite : e.def.r >= A.big ? A.drop.gross : A.drop.klein;
-    if (S.t - (S.armT === undefined ? -99 : S.armT) < A.gap && !e.elite) return false;
+    const elite = e.elite && (e.guard || sys.sturmBeute()), q = e.guard ? 1 : elite ? A.drop.elite : e.def.r >= A.big ? A.drop.gross : A.drop.klein;
+    if (S.t - (S.armT === undefined ? -99 : S.armT) < A.gap && !elite) return false;
     if (SP.rng() >= (S.dropT <= 0 ? Math.max(q, 0.35) : q) || !dropArm(e.arm.key, e.x, e.y)) return false;
     S.armT = S.t; S.dropT = sys.dropTakt();
     return true;
