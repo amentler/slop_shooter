@@ -10,8 +10,7 @@
      7 Spiel/HUD            Bühne, Balken, Waffenschalter, Fähigkeit, Pause- und Ergebnisfenster
      8 Testgelände          Testleiste und ihr Knopf im HUD
 
-   Reihenfolge zählt: Regeln gleicher Gewichtung überschreiben sich von oben nach unten (z. B. .card → .ship, .btn → .tp-close,
-   .tile/.slot → .ghost). Deshalb Abschnitte nicht umsortieren.
+   Reihenfolge zählt: Regeln gleicher Gewichtung überschreiben sich von oben nach unten (z. B. .card → .ship, .btn → .tp-close). Deshalb Abschnitte nicht umsortieren.
 
    Umbruchbreiten (Fensterbreite; in @media sind keine Variablen möglich, deshalb stehen die Zahlen dort fest):
      759/760  Testgelände: ab 760 px steht die Testleiste (Breite --testbar-w) fest rechts neben dem Spielfeld, bis 759 px
@@ -312,7 +311,13 @@ textarea { width: 100%; height: 90px; margin-top: 10px; background: rgba(0,0,0,.
 
 /* Ziehen und Ablegen */
 .droptarget, .sock.droptarget { outline: 2px dashed #ffffff; outline-offset: 2px; box-shadow: 0 0 18px #ffffff88; }
-.ghost, .sock.ghost { position: fixed; z-index: 1000; pointer-events: none; opacity: .9; margin: 0; transform: scale(1.08); box-shadow: 0 8px 26px #000, 0 0 18px var(--tint, var(--c-main)); }
+.dock-bay .sock.passt { border-color: var(--c-text-hi); animation: sockarm .6s ease-in-out infinite alternate; } .dock-bay .droptarget { animation: none; }
+/* Zeichen des Gezogenen (js/ui/drag.js): left/top = seine Mitte; 72 px, siehe HALB dort */
+.ghost { position: fixed; z-index: 1000; width: 72px; height: 72px; margin: -36px 0 0 -36px; box-sizing: border-box; display: grid; place-items: center; pointer-events: none; border-radius: 50%; border: 3px solid var(--tint, var(--c-main));
+  background: radial-gradient(circle, color-mix(in srgb, var(--tint, var(--c-main)) 38%, var(--c-tile)), var(--c-tile) 78%); box-shadow: 0 8px 22px #000, 0 0 24px 3px var(--tint, var(--c-main)); animation: ghostauf .14s ease-out; }
+.ghost canvas { width: 52px; height: 52px; } .ghost.trifft { border-color: #fff; } .ghost.sperrt { border-color: var(--c-danger); }
+@keyframes ghostauf { from { transform: scale(.5); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .dock-bay .sock.passt { animation: none; box-shadow: 0 0 14px 2px rgba(255,255,255,.6); } .ghost { animation: none; } }
 body.dragging { cursor: grabbing; user-select: none; -webkit-user-select: none; }
 body.dragging [data-drop]:not([data-drop="inv"]) { border-style: dashed; }
 
@@ -472,7 +477,6 @@ button.b-out { cursor: pointer; } button.b-out:active { filter: brightness(1.3);
 .gsock.sel { border-color: var(--c-text-hi); box-shadow: 0 0 0 3px rgba(255,255,255,.85), 0 0 18px 2px var(--tint); }
 .gsock.passt { border-color: var(--c-text-hi); animation: sockarm .6s ease-in-out infinite alternate; }
 .gsock.nofit { opacity: .35; }
-.gsock.ghost { position: fixed; z-index: 1000; transform: scale(1.08); }
 @media (prefers-reduced-motion: reduce) { .gsock.passt { animation: none; box-shadow: 0 0 14px 2px rgba(255,255,255,.6); } }
 /* Blatt eines Geräts: am hohen Handy bleibt die Bucht stehen, am niedrigen gibt sie Platz ab */
 .dock.narrow .detail.geraet { max-height: calc(100% - 24px); }
