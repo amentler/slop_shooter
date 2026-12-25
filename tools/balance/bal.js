@@ -22,15 +22,15 @@
   let win, SP;
   /* Güteklassen: eng = Simulations-Pilot des Spiels (js/game/core.js), set = abweichende Pilotenwerte. 3 = mittlerer Spieler:
      Pilot 2 mit menschlicher Reaktionszeit, kürzerer Vorausschau und Unaufmerksamkeit (Begründung: BALANCE.md 14). */
-  const CLASS = { 1: { eng: 1, kauf: 'phantom,schildwall,aegis' }, 2: { eng: 2 }, 3: { eng: 2, set: { react: 0.4, look: 0.5, sight: 200, margin: 3, aimErr: 18, pick: 0.6, skill: 0.6, miss: 0.35, emiss: 0.1, wob: 14 } },
+  const CLASS = { 1: { eng: 1, kauf: 'phantom,schildwall,aegis' }, 2: { eng: 2 }, 3: { eng: 2, set: { react: 0.4, look: 0.5, sight: 200, margin: 3, aimErr: 18, pick: 0.6, skill: 0.6, miss: 0.35, emiss: 0.1, wob: 14, acht: 0.5 } },
     /* 4 = der Auftraggeber: sicherer als der mittlere Spieler, kennt die ersten beiden Missionen aber noch nicht (lern) und steigt auf
        größere Schiffe um (kauf). Scheitert er, gibt er Geld aus (auf): alles, was die Kasse hergibt, nach der zweiten Niederlage auch für ein größeres Schiff. Geeicht an seinem Verlauf bis Mission 6: etwa 1 / 2–3 / 1 / 1 / 1 / 1 Versuche (BALANCE.md 17). */
-    4: { eng: 2, auf: true, rate: 'blind', auch: 'energie', kauf: 'phantom,schildwall,aegis', set: { react: 0.45, look: 0.42, sight: 150, margin: 2, aimErr: 16, pick: 0.7, skill: 0.6, miss: 0.5, emiss: 0.12, wob: 14 },
+    4: { eng: 2, auf: true, rate: 'blind', auch: 'energie', kauf: 'phantom,schildwall,aegis', set: { react: 0.45, look: 0.42, sight: 150, margin: 2, aimErr: 16, pick: 0.7, skill: 0.6, miss: 0.5, emiss: 0.12, wob: 14, acht: 0.5 },
       lern: [{ react: 0.65, look: 0.28, sight: 100, miss: 0.75, emiss: 0.3 }, { react: 0.65, look: 0.28, sight: 100, miss: 0.75, emiss: 0.3 }] },
     /* 5 = der Auftraggeber am 24.12.2026, geeicht am Szenario m1-knapp: tiefster Stand 65 %, beim ersten Versuch geschafft (BALANCE.md 19.3). Ohne lern: Er kennt die ersten Missionen inzwischen. */
-    5: { eng: 2, auf: true, rate: 'blind', auch: 'energie', kauf: 'phantom,schildwall,aegis', set: { react: 0.3, look: 0.6, sight: 220, margin: 2, aimErr: 16, pick: 0.7, skill: 0.6, miss: 0.3, emiss: 0.05, wob: 14 } },
+    5: { eng: 2, auf: true, rate: 'blind', auch: 'energie', kauf: 'phantom,schildwall,aegis', set: { react: 0.3, look: 0.6, sight: 220, margin: 2, aimErr: 16, pick: 0.7, skill: 0.6, miss: 0.3, emiss: 0.05, wob: 14, acht: 0.5 } },
     /* 6 = geeicht an neun echten Flügen in Mission 7 bis 9 mit voll ausgebautem Schiff (Modus echt, BALANCE.md 21) */
-    6: { eng: 2, rate: 'blind', auch: 'energie', kauf: 'schildwall,aegis', set: { react: 0.3, look: 0.7, sight: 240, margin: 5, aimErr: 100, pick: 0.8, skill: 0.1, miss: 0.12, emiss: 0.05, wob: 14 } } };
+    6: { eng: 2, rate: 'blind', auch: 'energie', kauf: 'schildwall,aegis', set: { react: 0.3, look: 0.7, sight: 240, margin: 5, aimErr: 100, pick: 0.8, skill: 0.1, miss: 0.12, emiss: 0.05, wob: 14, acht: 0.5 } } };
   const SPEND = { 1: 0.5, 2: 1, 3: 0.7, 4: 0.7, 5: 0.7, 6: 0.9 };   // Anteil des Geldes, den die Güteklasse sinnvoll ausgibt (&spend1=, … überschreiben)
   const SHOP = { 1: 1, 2: 2, 3: 2, 4: 2, 5: 2, 6: 2 };        // Werkstatt: 0 = nie (fliegt mit dem, was eingebaut ist), 1 = baut nur Gefundenes ein, 2 = kauft auch, 3 = kauft erst nach einer Niederlage (&shop1=, …)
   let KLASSE = {};   // Güteklasse, die gerade einkauft (CLASS): auch = kauft auch dieses Gerät, rate = 'blind': steckt Feuerrate in die stärkste Waffe, auch wenn sie dann überhitzt (wie der Auftraggeber: Brandhagel mit Feuerrate 10)
@@ -48,8 +48,8 @@
     const ws = SP.loadout(keys, st, co || null, wcool, SP.save.ship);   // mit den Waffenplätzen des Schiffs (Heckbonus)
     let dps = 0, heat = 0;
     ws.forEach(function (w) { dps += w.dps * (FORM_EFF[w.form] || 1) * (w.charge ? LADE_EFF : 1) + (w.burn || 0) * 0.5; heat += w.heat; });
-    const E = SP.ENERGY, B = SP.energieBilanz(st, ws).teile, need = 0.55 * B.antrieb + 0.35 * B.schild + 0.3 * B.magnet + B.kuehlung + B.copilot + B.waffen, pf = Math.min(1, st.energyGen / need);   // üblicher Strombedarf im Gefecht
-    return { dps: dps, heat: heat, eff: dps * Math.min(1, st.cool / Math.max(0.01, heat)) * (E.WEAPON_MIN ? E.WEAPON_MIN + (1 - E.WEAPON_MIN) * pf : 1) };
+    const D = SP.dauerStrom(st, ws).bedarf - st.energyGen, W = SP.energieBilanz(st, ws).teile, wf = D > 0 ? Math.max(0.3, 1 - D / (W.waffen + W.copilot)) : 1;   // so viel seiner Waffen kann er anlassen, ohne auszufallen
+    return { dps: dps, heat: heat, eff: dps * Math.min(1, st.cool / Math.max(0.01, heat)) * wf };
   }
   const ONE = {};
   function single(k, st) {   // eine Waffe allein, gemerkt

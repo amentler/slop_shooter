@@ -51,7 +51,7 @@ $liste = @(
   @("sim-truemmer",         "?test=truemmer&sim=300&pilot=2&seed=1", "520,900", "win", ""),
   @("sim-nebel",            "?test=nebel&ship=corsair&mods=welle_drohne,gewehr_laser_drohne,kanone_welle,streu_lader&co=rail&eq=boost:2,gen:2,cooler:1&wcool=2&sim=400&god=1&seed=1", "520,900", "win", ""),
   @("sim-zitadelle",        "?test=zitadelle&$aegis&sim=400&god=1&seed=1", "520,900", "win", ""),
-  @("sim-guertel",          "?test=guertel&$aegis&sim=600&god=1&seed=1", "520,900", "win", ""),
+  @("sim-guertel",          "?test=guertel&$aegis&sim=700&god=1&seed=1", "520,900", "win", ""),
   @("sim-traeger",          "?test=traeger&$aegis&$strom&sim=600&god=1&seed=1", "520,900", "win", ""),
   @("sim-schlund",          "?test=schlund&ship=aegis&mods=supernova:3,photonenfaecher:3,napalm:3,kugelhagel:3,breit:3&eq=cooler:2,gen:2,shield:1,armor:1&eqlvl=3&wcool=3&sim=700&god=1&seed=1", "520,900", "win", ""),
   @("sim-spiegelmeer",      "?test=spiegelmeer&ship=aegis&mods=supernova:5,photonenfaecher:5,gauss:5&$strom&sim=700&god=1&seed=1", "520,900", "win", ""),

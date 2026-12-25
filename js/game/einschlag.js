@@ -36,7 +36,7 @@
     const x = b.x - p.x, y = b.y - p.y, ax = bx - p.x + weg[0], ay = by - p.y + weg[1], R = NAH * K + b.r;
     const d2 = nah2(ax, ay, x, y), rr = b.r + (S.ship.treff || 5);
     if (d2 > R * R) return;
-    const schild = p.shield > S.maxShield * 0.08;   // ein eben erst nachladender Rest zählt im Bild als Hülle
+    const schild = !(p.aus > 0) && p.shield > S.maxShield * 0.08;   // ein eben erst nachladender Rest zählt im Bild als Hülle
     if (d2 < rr * rr) {
       const weh = p.inv <= 0 && !S.over;
       if (p.inv <= 0) sys.hurt(b.dmg, b); else if (S.ber) sys.mStreif(b, true);
