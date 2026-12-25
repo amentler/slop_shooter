@@ -117,10 +117,10 @@
       const P5 = planVon(L()), roh = SP.BOSSES[P5.boss].hp, rohCr = SP.BOSSES[P5.boss].credits;
       UI.show('endlos'); const v5 = body.querySelector('.el-karte').textContent.indexOf('Boss: ' + SP.BOSSES[P5.boss].name) >= 0;
       tu('endlosLos'); S = D(); S.qi = S.queue.length; S.enemies.length = 0; sys.spawnBoss();
-      const B = S.boss, h1 = B.hp === Math.round(P5.endlos.bossHp * (B.def.mitSchild || 1)) && B.maxhp === B.hp && B.def.credits === P5.endlos.einnahme.abschluss && SP.BOSSES[P5.boss].hp === roh && SP.BOSSES[P5.boss].credits === rohCr;
-      S.endlos.kampf = 59; sys.endlosSchritt(0.5); const h2 = B.hp === B.maxhp; S.endlos.kampf = 61; sys.endlosSchritt(1); const h3 = t.near(B.hp, B.maxhp * 0.98);
+      const B = S.boss, h1 = B.hp === Math.round(P5.endlos.bossHp * (B.def.mitSchild || 1)) && B.maxhp === B.hp && B.hast === SP.ENDLOS.boss.hast && B.hast > 1 && B.def.credits === P5.endlos.einnahme.abschluss && SP.BOSSES[P5.boss].hp === roh && SP.BOSSES[P5.boss].credits === rohCr;
+      const Br = SP.ENDLOS.brennt; S.endlos.kampf = Br.ab - 1; sys.endlosSchritt(0.5); const h2 = B.hp === B.maxhp; S.endlos.kampf = Br.ab + 1; sys.endlosSchritt(1); const h3 = t.near(B.hp, B.maxhp * (1 - Br.je));
       const c5 = SP.save.credits; sys.kill(B); S.overT = 0; schritt(); G.stop();
-      ok('EF Boss-Etappe: Leben nach der Gefahr, seine Münzen sind der Abschlussanteil, ab 60 s Kampf verliert er 2 % je Sekunde; sein Ende zahlt Prämie und Meilenstein',
+      ok('EF Boss-Etappe: Leben nach der Gefahr, seine Uhr läuft schneller, seine Münzen sind der Abschlussanteil, ab ' + Br.ab + ' s Kampf verliert er ' + Math.round(Br.je * 100) + ' % je Sekunde; sein Ende zahlt Prämie und Meilenstein',
         v5 && h1 && h2 && h3 && L().nr === 6 && L().sum.bosse === 1 && SP.save.credits === c5 + S.credits + P5.endlos.einnahme.praemie + SP.endlosMeilPraemie(6));   // dazu der Meilenstein der fünften Etappe (js/model/endlos.js)
 
       /* Etappe 10: Vergleich mit dem eigenen Besten; Zulage in die Veredelungskasse */

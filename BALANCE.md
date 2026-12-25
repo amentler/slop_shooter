@@ -2139,6 +2139,79 @@ Missionen sind unverändert, dort gilt die Regel nicht.
 
 ### 33.3 Nicht gemessen
 
-Zusatzeinsätze und Endlosmodus haben die Resistenz, sind aber nicht nachgemessen. Der Messpilot wechselt die Waffen nicht; wie viel ein Spieler mit anderem Stoff
+Zusatzeinsätze und Endlosmodus haben die Resistenz; nachgemessen sind sie in Abschnitt 34. Der Messpilot wechselt die Waffen nicht; wie viel ein Spieler mit anderem Stoff
 gewinnt, ist geschätzt: Der Bosskampf wird um den abgehaltenen Anteil kürzer (7 bis 23 %). Ob die Zeichen im Gefecht am Handy auffallen, ist nur an Bildern mit 390
 und 320 Breite geprüft.
+
+## 34. Endlosmodus: Bosskämpfe gekürzt, Zusatzeinsätze nachgemessen (25.12.2026)
+
+Auftrag: Die Bosskämpfe des Endlosmodus dauerten 53 bis 78 s (`ENDLOS.md` 3.7), Ziel sind 30 bis 45 s; kürzen, ohne dass der Modus leichter wird. Dazu Etappe 3, die
+Resistenz bei steigender Veredelung und die vier Zusatzeinsätze.
+
+### 34.1 Bosskampf im Endlosmodus
+
+**Messung:** `?m=endlos` misst jetzt mehrere Etappen (`&nr=5,10`), die Dauer des Bosskampfs, das Boss-Leben und den Stoff der Resistenz; mit `&ref=1` trägt das Schiff die
+Veredelung der Referenz für die Etappe (`ENDLOS.md` 10.3). Pilot 6, vier Reihen, je Reihe ein Versuch. Geflogen wird mit den Szenarien, die zur Zahl der geschafften Missionen passen:
+C = 3 mit `m3-passend`, `m4-knapp`, `m4-passend`; C = 6 mit `m7-…`; C = 10 mit `m11-…`.
+
+**Stand vorher:** Mit passender Ausrüstung lagen die Kämpfe bei 33 bis 54 s, mit der Aegis des Auftraggebers (`m11-stark`, zur Hälfte Feuer, dagegen ist der Boss resistent) bei
+59 bis 69 s, mit C = 3 in Etappe 10 bei 47 bis 89 s. Die beiden Ausrüstungen der früheren Messung (`ENDLOS.md` 3.7 und 10.4, Pilot 2, unverwundbar) brauchten mit der Resistenz
+66 bis 101 s statt 53 bis 84 s. Sie nehmen dem Boss nur 0,2 bis 0,4 % je Sekunde, ein Viertel dessen, was das schwächste Szenario ihrer Stufe schafft; ihr Kampf endete
+immer durch das Ausbrennen.
+
+**Geändert** (`SP.ENDLOS` in `js/data/endlos.js`):
+
+- Boss-Leben um ein Fünftel gesenkt (`steig.boss`, `bossMehr`): bei G 10 sind es 56 000 statt 70 000, darüber +2 800 je G.
+- Dichtere Angriffe: Die Uhr des Bosses läuft 1,2-mal so schnell (`boss.hast`). Bewegung, Ankündigung und Abstand der Angriffe rücken zusammen, seine Geschosse fliegen wie sonst.
+- Ausbrennen ab 45 s mit 3 % je Sekunde statt ab 60 s mit 2 % (`brennt`): Länger als 78 s dauert kein Kampf.
+
+Bosskampf in Sekunden (Mittel der Siege), vorher → nachher:
+
+| C | Ausrüstung | Etappe 5 | Etappe 10 | Etappe 20 | Etappe 30 | Siege |
+|---|---|---|---|---|---|---|
+| 3 | m3-passend | 63 → 50 | 89 → 65 | – | – | 6 → 7 von 8 |
+| 3 | m4-knapp | 43 → 38 | 47 → 42 | – | – | 7 → 7 von 8 |
+| 3 | m4-passend | 42 → 27 | 63 → 51 | – | – | 6 → 5 von 8 |
+| 6 | m7-knapp | 39 → 35 | 42 → 38 | – | – | 7 → 8 von 8 |
+| 6 | m7-passend | 36 → 33 | 40 → 36 | – | – | 8 → 8 von 8 |
+| 10 | m11-knapp | 54 → 45 | 40 → 35 | 38 → 35 | 39 → 35 | 15 → 13 von 16 |
+| 10 | m11-passend | 47 → 41 | 33 → 29 | 35 → 33 | 33 → 29 | 13 → 13 von 16 |
+| 10 | m11-stark | 69 → 54 | 61 → 49 | 61 → 50 | 59 → 50 | 13 → 13 von 16 |
+
+- **Nicht leichter:** Siege zusammen 75 → 74 von 88. Tiefster Stand von Hülle und Schild im Mittel der Siege: C = 3 von 50 auf 43 %, C = 6 von 57 auf 47 %, C = 10 von 50 auf 54 %.
+  Treffer je Minute über den ganzen Flug: C = 3 von 8,3 auf 9,3, C = 6 von 7,0 auf 9,2, C = 10 unverändert 6,0.
+- Ohne Veredelung, sechs Reihen, Etappe 5 bei C = 3 (`m3-knapp`, `m3-passend`, `m4-passend`): mit Schiff 67 / 64 / 42 → 49 / 50 / 32 s, von null 44 / 45 / 24 → 35 / 42 / 22 s;
+  Siege zusammen 31 → 29 von 36. Für einen Lauf von null sind diese Ausrüstungen zu stark, die Zahlen zeigen dort nur die Richtung.
+- Frühere Vergleichsausrüstungen (Pilot 2, unverwundbar, Etappe 5 / 10 / 15 / 20 / 30): Aegis, C = 10, Waffen der Stufe 8, drei Reihen: 95 / 82 / 82 / 76 / 69 → 71 / 62 / 63 / 59 / 56 s.
+  Corsair, C = 3, zwei Reihen: 81 / 95 / 101 / 92 / 94 → 62 / 68 / 73 / 69 / 69 s. Beide bleiben über dem Ziel, weil sie den Boss kaum beschädigen; kürzer ginge es für sie nur
+  mit Kämpfen unter 25 s für passend ausgerüstete Schiffe.
+- **Über dem Ziel bleiben:** die Feuer-Aegis (rund 50 s, die Resistenz trifft ihre halbe Kampfkraft) und Schiffe mit C = 3 ab Etappe 10 (42 bis 65 s): Dort wachsen die Gegner
+  schneller als die Einnahmen (`ENDLOS.md` 10.4), die Zulage gleicht das im Spiel aus, in der Messung nicht.
+
+### 34.2 Etappe 3 und Resistenz
+
+- **Etappe 3** (früher zu schwer): mit `m3-knapp`, `m3-passend`, `m4-passend` 6 von 6 Siegen, mit Schiff (Gefahr 3,0, tiefster Stand im Mittel 69 bis 78 %) wie von null
+  (Gefahr 1,7, 84 bis 94 %). C = 6: 4 von 4 (92 bis 95 %). C = 10, Etappen 3, 8 und 13: `m11-knapp` je 3 von 4, `m11-passend` je 4 von 4. Nichts geändert.
+- **Resistenz bei steigender Veredelung:** In allen Reihen mit Boss galt die Resistenz (Licht, Feuer, Elektro oder Energie). Von Etappe 5 bis 30 (Veredelung +6 bis +30) wird
+  der Kampf nicht länger (Tabelle oben). Das Boss-Leben wächst mit der Referenz, der Abzug bleibt ein fester Anteil.
+- Geschätzt, nicht gemessen: Wer die ganze Veredelung in Waffen eines Stoffs steckt, verliert am Boss höchstens 40 %; verteilt er sie so, dass kein Stoff 35 % erreicht, verliert
+  er nichts. Der Messpilot wechselt die Waffen nicht.
+
+### 34.3 Zusatzeinsätze (`?m=k2`, Pilot 6, `m11-passend`, höchstens sieben Niederlagen)
+
+`?m=k2` fliegt jetzt auch Zusatzeinsätze (`flug=traeger:m11-passend`); im Prüfstand gelten ihre starken Werte nach dem Finale.
+
+| Einsatz | Versuche, Reihen 1–6 | Reihen 7–12 | zwölf Reihen | Bosskampf s | abgehalten % |
+|---|---|---|---|---|---|
+| Trägerschiff | 1,8 | 2,5 | 2,2 | 69 / 67 | 22 |
+| Spiegelmeer | 3,7 | 3,5 | 3,6 | 65 / 64 | 16 |
+| Zwielicht | 2,0 | 2,5 | 2,3 | 76 / 74 | 23 |
+| Treibjagd | 4,0 | 2,3 | 3,2 | 81 / 79 | 20 |
+
+Kein Einsatz liegt über 4 Versuchen oder über 90 s Bosskampf, deshalb ist nichts geändert. Am schwersten ist das Spiegelmeer (verloren wird in der ersten Etappe und beim Boss
+etwa gleich oft). Die Treibjagd streut am stärksten: 4,0 in den ersten sechs Reihen, 2,3 in den nächsten.
+
+### 34.4 Vergleichswerte des Piloten
+
+`tools/balance/szenarien-pilot.json` ist mit diesem Stand neu gemessen (`?m=szpilot`, drei Reihen, 30 Szenarien): Die Datei enthielt noch Szenarien der alten Mission 5 und keine
+für Mission 11.
