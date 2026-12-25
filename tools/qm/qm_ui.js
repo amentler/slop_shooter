@@ -18,7 +18,7 @@
   const pe = function (type, target, p, ptype) { target.dispatchEvent(new W.PointerEvent(type, { bubbles: true, cancelable: true, clientX: p.x, clientY: p.y, pointerId: 7, button: 0, pointerType: ptype || 'mouse', isPrimary: true })); };
   const drag = async function (src, dst, ptype) {   // dst: Element oder Punkt
     if (!src) return 'QUELLE FEHLT'; if (!dst) return 'ZIEL FEHLT';
-    const a = ctr(src), b = dst.x !== undefined ? dst : ctr(dst);
+    const a = ctr(src), b = dst.x !== undefined ? { x: dst.x, y: dst.y } : ctr(dst); if (ptype === 'touch') b.y += SP.ui.dragHub;   // beim Finger zählt das Zeichen über ihm
     pe('pointerdown', src, a, ptype);
     if (ptype === 'touch') await sleep(300);
     pe('pointermove', D, { x: a.x + 12, y: a.y + 12 }, ptype);

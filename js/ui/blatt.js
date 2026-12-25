@@ -94,8 +94,6 @@
       (vor ? ' data-vor="' + ['wucht', 'tempo', 'hitze'].map(function (x) { return vor[x].toFixed(4); }) + '"' : '') + '><i class="n-i">◆</i><span class="v-t"><b>Refine' + SP.vName(q.v + 1) + '</b><small class="v-g">' + gewinn + '</small></span>' +
       '<span class="v-p"><small>' + H.cr(q.price) + '</small>' + (w ? '<small class="n-w">' + w + '</small>' : '') + '</span></button>';
   };
-  /* Was beim Verbrauch eines veredelten Stücks zurückkam, als Zusatz zur Meldung */
-  H.vZurueck = function (v) { return v > 0 ? ' · Refinement refunded: +◈ ' + SP.util.fmt(SP.vWert(v)) : ''; };
 
   /* ---------- Ausbauknoten ---------- */
   /* Leuchtender Knoten zum Aufwerten direkt an der Waffe. o: act, arg, icon (HTML), name, q (Angebot von SP.quote), fill = Ausbaustand 0…1 ·
