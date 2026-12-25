@@ -476,6 +476,7 @@ Geräte liegen als Gegenstände im Lager und stecken in Fassungen am Schiff. Ein
 
 - [V] Rechnung: (Grundwert + Summe der x) × (1 + Attributbonus × (1 + Summe der y)). Jede Stufe eines Geräts bringt y = 0,5 für das passende Attribut.
 - [V] Mehrere gleiche Geräte sind möglich; das erste Exemplar kostet den ersten Preis, jedes weitere den zweiten.
+- [A] Der Energieausbau reicht weiter als bisher, damit ein Schiff länger brauchbar bleibt: Das Attribut Energie geht je Schiff eine Stufe höher, den Energiegenerator gibt es auch in Stufe 5 und 6, und die sind relativ teuer (25.12.2026, in Arbeit).
 - [V] Aufwerten gegen Credits bis Stufe 4 bleibt vorerst: Stufe n auf n+1 kostet erster Preis × 1,7^(n−1). Freie Geräte lassen sich für 50 % verkaufen.
 - [V] Ein Gerät darf in mehreren Schiffen eingetragen sein, weil immer nur eines fliegt. Beim ersten Flug mit einem neuen Schiff ziehen die passenden Geräte mit um.
 - [V] Die festen Zuschläge sind so bemessen, dass kein Schiff mit denselben Geräten mehr als 2 % schwächer dasteht als vor der Umstellung.
