@@ -264,6 +264,31 @@
   mengen(2).forEach(combine); mengen(3).forEach(combine); mengen(4).forEach(vierer);
   mengen(1).map(mitGummi).forEach(combine); mengen(2).map(mitGummi).forEach(combine); mengen(3).map(mitGummi).forEach(vierer);
 
+  /* Stoffe färben kräftig (SP.STOFF.farbe): Jede erzeugte Waffe mit Feuer, Eis, Elektro oder Licht nimmt den Ton eines ihrer Stoffe, der sich von ihren Zutaten und
+     ihren Geschwistern (ein Baustein getauscht) am meisten abhebt; ein zweiter Stoff färbt den Kern, der Ton selbst die Spur. Von Hand gebaute behalten ihre Farben. */
+  (function () {
+    const F = SP.STOFF.farbe, STOFFE = Object.keys(F), hart = function (d) { const f = d.m.form || 'bullet'; return f === 'beam' || f === 'flame' ? 'strahl' : 'schuss'; };
+    const rgb = function (h) { return [1, 3, 5].map(function (i) { return parseInt(h.slice(i, i + 2), 16); }); }, weit = function (a, b) { return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); };
+    const mische = function (a, b, k) { const v = rgb(b); return '#' + rgb(a).map(function (x, i) { return ('0' + Math.round(x + (v[i] - x) * k).toString(16)).slice(-2); }).join(''); };
+    const fertig = {}, ids = Object.keys(M).filter(function (id) { const d = M[id]; return d.from && !d.einzel; }).sort(function (a, b) { return M[a].from.length - M[b].from.length; });
+    ids.forEach(function (id) {
+      const d = M[id], s = STOFFE.filter(function (x) { return d.from.indexOf(x) >= 0; }), art = hart(d), feuer = s.indexOf('flamme') >= 0;
+      if (!d.gen || !s.length) return;
+      const nah = [], voll = setKey(d.from), farbe = function (z) { if (z && z !== id && M[z]) nah.push(rgb(M[z].color)); };
+      d.from.forEach(function (b) {
+        const rest = voll & ~BIT[b]; farbe(SETS[rest]);
+        BASES.forEach(function (x) { const z = !(rest & BIT[x]) && x !== b && SETS[rest | BIT[x]]; if (z && fertig[z]) farbe(z); });
+      });
+      let best = null, bd = -1, von = '';
+      s.forEach(function (x) { F[x][art].forEach(function (t) {
+        let c = mische(t, d.color, SP.STOFF.kern); if (art === 'schuss') c = SP.shotColor(c, feuer);
+        const v = rgb(c), a = nah.reduce(function (m, n) { return Math.min(m, weit(v, n)); }, 999);
+        if (a > bd) { bd = a; best = c; von = x; }
+      }); });
+      const zwei = s.filter(function (x) { return x !== von; })[0];
+      d.color = best; d.c3 = F[von][art][0]; d.c2 = zwei ? F[zwei][art][1] : F[von].hell; fertig[id] = true;
+    });
+  })();
   Object.keys(M).forEach(function (id) {   // Projektile: Farben für Symbol, Knopf, Schuss und Spur zugleich
     const d = M[id], f = d.m.form || 'bullet';
     if (f === 'bullet' || f === 'orb' || f === 'front') { d.color = SP.shotColor(d.color, (d.from || []).indexOf('flamme') >= 0); d.c2 = SP.shotColor(d.c2); d.c3 = SP.shotColor(d.c3); }

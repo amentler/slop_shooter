@@ -128,6 +128,7 @@
       if (w.frost || (w.hold && !f.ring)) sys.strike({ frost: f.ring ? w.frost * 0.5 : w.frost, hold: f.ring ? 0 : w.hold, w: w }, e, d);
       if (f.echo === undefined) stoss(e, l < 6 ? 0 : ux, l < 6 ? -1 : uy, w.stoss, d);   // ein Echo (gummi.js) triebe die Gegner aufs Schiff zu
     }
+    if (!f.ring) sys.stoffTreffer(w, e, e.x - ux * e.r * 0.5, e.y - uy * e.r * 0.5, ux, uy);
     if (w.explode && !f.ring && f.hit.length <= 4) {   // geerbte Explosion: die ersten Getroffenen reißen ihre Nachbarn mit
       FX.blast(e.x, e.y, w.explode, f);
       for (const o of S.enemies) if (o !== e && !o.dead && o.y > -o.r && sys.near(o, e.x, e.y, w.explode)) { sys.damage(o, d * 0.3, false); if (o.dead) sys.nachknall(w, o, d * 0.3, 1); }

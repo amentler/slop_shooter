@@ -179,6 +179,7 @@
     if (SP.vWirkt(p.v)) { const q = SP.vFaktor(p.v); w.dmg *= q; w.burn *= q; }   // Veredelung: nur Schaden und Brand; Hitze, Energie und Zahl der Geschosse stehen schon fest
     w.dps = w.dmg * w.rate * w.count * w.salvo * (1 + w.crit);
     w.wild = SP.wildFuer(w);   // ab Stufe 7 (js/model/wild.js)
+    w.stoff = SP.stoffFuer(w);   // was der Treffer im Feld zurücklässt (js/model/stoffe.js)
     return w;
   };
 

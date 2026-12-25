@@ -331,6 +331,7 @@
         if (w.ring && !j) sys.ringWave(w, x, y, d, e);
         if (w.burn && !e.dead) { e.burn = Math.max(e.burn, w.burn); e.burnT = 3; }
         if (w.frost || w.hold || (w.chain && !j)) sys.strike({ frost: w.frost, hold: w.hold, chain: j ? 0 : kette, color: w.color, w: w }, e, d);   // der Funke springt nur vom ersten Ziel
+        if (!j) sys.stoffTreffer(w, e, x, y, dx, dy);
         if (j < 5) FX.hit({ x: x, y: y, vx: dx * 600, vy: dy * 600, r: 3, form: 'bullet', color: w.color, c2: w.c2, c3: w.c3 }, e, false, d);
       };
       hits.forEach(function (h, j) { treffer(h.e, h, j, ox, oy, dx, dy, d, w.chain); });
@@ -464,7 +465,7 @@
     return true;
   }
   function hitEnemy(b, e) {
-    const S = G.S; sys.woher = b.w; sys.wo = b; if (S.ber) sys.mTreffer(b);
+    const S = G.S; sys.woher = b.w || b.von; sys.wo = b; if (S.ber) sys.mTreffer(b);
     let d = b.dmg, crit = false;
     if (b.rueck && e.boss) d *= SP.WILD.boss;
     if (b.war && b.war.indexOf(e) >= 0) d *= SP.GUMMI.wieder;   // abgeprallt und zurück beim selben Gegner
@@ -487,6 +488,7 @@
     if (b.w && b.w.ring) sys.ringWave(b.w, b.x, b.y, d, e);
     if (show || crit) FX.hit(b, e, crit, d);
     if (b.tier > 1 && b.form !== 'flame') superHit(b, d, show);
+    if (b.w && b.w.stoff && !b.splitter) sys.stoffTreffer(b.w, e, b.x, b.y, b.vx, b.vy);   // was der Stoff im Feld zurücklässt (stoffe.js)
     sys.woher = sys.wo = null;
   }
   /* Pendelausschlag eines Strahls: 0,24 im Bogenmaß; richtet er sich selbst aus, nur so weit, dass er knapp über beide Ränder seines Ziels hinausstreicht */
@@ -517,7 +519,7 @@
         dot(e, d); traf = true;
         if (w.burn && !e.dead) { e.burn = Math.max(e.burn, w.burn); e.burnT = 3; }
         if (w.frost) sys.chill(e, w.frost * dt, w);
-        FX.beamTouch(e, x, y, dx, dy, w, dt, S.t);
+        FX.beamTouch(e, x, y, dx, dy, w, dt, S.t); sys.stoffTreffer(w, e, x, y, dx, dy);
       };
       for (const h of hits) {
         treffer(h.e, dps * zeit, bx + dx * h.d, oy + dy * h.d, dx, dy);
@@ -732,7 +734,7 @@
   }
   function updateShots(dt) {
     const S = G.S;
-    sys.updateFronts(dt);
+    sys.updateFronts(dt); sys.updateFelder(dt);
     /* Spielergeschosse */
     for (const b of S.pb) {
       if (b.homing || b.wave) steerShot(b, dt);
