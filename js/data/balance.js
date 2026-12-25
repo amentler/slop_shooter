@@ -28,7 +28,7 @@
   /* Tempo und Wendigkeit wachsen immer flacher: Aus dem Zuwachs r von Geräten und Attribut zusammen (0,5 = + 50 %) wird r × m / (m + r).
      Die ersten Stufen bleiben fast voll erhalten, mehr als + m erreicht kein Schiff (BALANCE.md 19). 0 = ohne Abflachung. */
   SP.FLACH = { speed: 0.85, agile: 1.8 };
-  /* Ziehen mit dem Finger: Das Schiff fliegt höchstens so viel Mal sein Tempo (Tasten: 1,4). Kleine Wege, bis rund 50 Einheiten, erreichen diese Grenze nie und
+  /* Ziehen mit dem Finger: Das Schiff fliegt höchstens so viel Mal sein Tempo (Tasten: 1,4). Kleine Sprünge, je nach Schiff bis rund 30 bis 40 Einheiten, erreichen diese Grenze nie und
      bleiben gleich direkt; nur weite, schnelle Sprünge dauern bei kleinerem Wert länger. Hier nachstellen, wenn sich das Schiff zu schnell oder zu träge anfühlt. */
   SP.ZIEHEN = 1.8;   // mit SP.FINGER = 1 hängt das Schiff nicht weiter zurück als früher mit 2,5 und 1,25 (BALANCE.md 23.2)
   /* So weit wandert das Schiff je Einheit Fingerweg (js/game/core.js, js/game/range.js): 1 = es bleibt genau unter dem Finger. Über 1 macht ein kurzer Wisch das Schiff schneller als den Daumen. */
