@@ -99,7 +99,7 @@
     const u3 = tap('#scr-panel [data-act="back"]') && UI.view() === 'station';
     ok('T Zwischenstation: sagt, was geschafft ist und was kommt; Werkstatt und zurück; der Händler erklärt sich', u1 && u2 && u3);
     UI.show('kampagne');
-    ok('T Kampagne: Weiter ab Etappe 2, Von vorn fragt nach und setzt zurück', txt('.st-btns .pri').indexOf('Stage 2') > 0 && tap('.st-btns [data-act="runQuit"]') && SP.runStage(1) === 1 && tap('.st-btns [data-act="runQuit"]') && SP.runStage(1) === 0 && SP.shopOpen() && !document.querySelector('.st-btns'));
+    ok('T Kampagne: Weiter ab Etappe 2, Von vorn fragt nach und setzt zurück', txt('.st-btns .pri').indexOf('Stage 2') > 0 && tap('.st-btns [data-act="runQuit"]') && SP.runStage(1) === 1 && !!(document.querySelector('.st-btns [data-act="runQuit"]').dataset.sure = 1) && tap('.st-btns [data-act="runQuit"]') && SP.runStage(1) === 0 && SP.shopOpen() && !document.querySelector('.st-btns'));
 
     /* Spielstände */
     const o = JSON.parse(SP.exportSave()); delete o.run;

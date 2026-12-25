@@ -27,7 +27,7 @@
   const FX_VOL = [0, 0.3, 0.6, 1], MU_VOL = [0, 0.17, 0.35, 0.62];
   const MAX_VOICES = 18, LOW_VOICES = 11, BUDGET = 26;
   /* Absenkung der Musik: Klang -> [Pegel, Haltezeit in s] */
-  const DUCK = { boomBig: [0.6, 0.12], bossBoom: [0.3, 0.9], playerBoom: [0.3, 0.6], hullHit: [0.4, 0.18], slam: [0.4, 0.2], overheat: [0.45, 0.35], energyEmpty: [0.55, 0.25], bossWarn: [0.4, 1.2], shieldHit: [0.45, 0.15], pickWeapon: [0.7, 0.15], pickWing: [0.7, 0.2], skill: [0.6, 0.25] };
+  const DUCK = { boomBig: [0.6, 0.12], bossBoom: [0.3, 0.9], playerBoom: [0.3, 0.6], hullHit: [0.4, 0.18], overheat: [0.45, 0.35], energyEmpty: [0.55, 0.25], bossWarn: [0.4, 1.2], shieldHit: [0.45, 0.15], pickWeapon: [0.7, 0.15], pickWing: [0.7, 0.2], skill: [0.6, 0.25] };
   const EIGEN = { shieldHit: 1, hullHit: 1, waffeAus: 1 };
   /* laut = Verstärkung der Treffer gegenüber den übrigen Effekten. Absenkung der übrigen Effekte bei einem Treffer: Pegel [leicht, schwer], Haltezeit in s [leicht, schwer]; dicht = ab so vielen ms Abstand klingt der nächste Treffer wieder voll */
   const SCHLAG = { laut: 1.4, pegel: [0.5, 0.25], halt: [0.08, 0.24], dicht: 900 };
@@ -151,7 +151,6 @@
       noise(t + 0.7, 'bandpass', 2400, 500, 1.1, 0.1, 0.2, 0.6);
     }],
     playerBoom: [2, 500, function (t) { noise(t, 'lowpass', 2200, 140, 0.9, 0.42); tone(t, 'sawtooth', 420, 40, 0.9, 0.16, 0.01); tone(t, 'sine', 110, 30, 1.0, 0.4); }],
-    slam:       [2, 200, function (t, o) { const k = o.k || 1; tone(t, 'sine', 120 * k, 30, 0.34, 0.5, 0.002); tone(t, 'triangle', 210 * k, 55, 0.12, 0.22, 0.002); noise(t, 'lowpass', 620, 90, 0.2, 0.42, 0.002); }],   // dumpfer Schlag
     /* Eigenes Schiff, nach Schwere (o.s): tiefer Schlag, dazu Mitten für Handylautsprecher, die unter 300 Hz kaum etwas abgeben. Schild = Einschlag mit
        elektrischem Knistern, Hülle = Metall und Explosion; schwere Treffer hallen nach. Kein heller Ton: Der klang nach Piepen. */
     shieldHit:  [2, 110, function (t, o) {

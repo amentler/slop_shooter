@@ -139,9 +139,7 @@
   /* Kauf mit Rückfrage, wenn er mehr als die Hälfte der Credits kostet: Schiffe lassen sich nicht zurückgeben. */
   const buy = UI.actions.buyShip;
   UI.actions.buyShip = function (id, el) {
-    if (el && el.classList.contains('hg-go') && !el.dataset.sure && SP.SHIPS[id].price > SP.save.credits / 2) {
-      el.dataset.sure = '1'; el.innerHTML = 'Really buy? ' + H.cr(SP.SHIPS[id].price); return;
-    }
+    if (el && el.classList.contains('hg-go') && SP.SHIPS[id].price > SP.save.credits / 2 && !H.sicher(el, 'Really buy? ' + H.cr(SP.SHIPS[id].price), true)) return;
     const laden = imLaden();
     buy(id, el);
     if (laden && SP.save.ship === id) insDock();
