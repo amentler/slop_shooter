@@ -4,11 +4,11 @@
      neu     [Kennung] noch nicht auf der Seite angesehen
      med     { Mission: 1 Bronze | 2 Silber | 3 Gold }, rate { Mission: wenigste Treffer je Minute } nach Kennung der Mission, auch gerade unbekannter
      lauf    { Mission: laufender Durchgang { tr Treffer, t Sekunden, tot Zerstörungen, hz Überhitzungen, e geschaffte Etappen, start, eins: nur Startwaffe, nur eine Waffe } }
-     flotte  { Schiff: 1 } Missionen damit gewonnen · lack { Schiff: Lackierung } · fremd { Waffe: 1 } vom Entwicklermodus geschenkt, zählt nicht }
+     flotte  { Schiff: 1 } Missionen damit gewonnen · lack { Schiff: Lackierung } · titel gewählter Titel oder '' · fremd { Waffe: 1 } vom Entwicklermodus geschenkt, zählt nicht }
    Ältere Spielfassungen kennen das Feld nicht und lassen es beim Speichern weg. Deshalb liegt eine Kopie daneben (SP.ablage('-erfolge')): Fehlt beim Laden
    etwas, kommt es von dort zurück. Nach Zurücksetzen oder Import gehört die Kopie zum neuen Stand; hat eine ältere Fassung zurückgesetzt, verrät es die Zahl der Flüge.
    Gezählt wird nur im echten Spiel: nie mit SP.saveReadonly, im Prüfstand, in Szenarien oder im Selbsttest (dort nur mit E.zwang).
-   Ausgezahlt wird genau einmal, in dem Augenblick, in dem eine Kennung in da eingetragen wird. Danach meldet SP.emit('erfolg', { neu: [Achievement], cr, medaille }). */
+   Belohnt wird genau einmal, in dem Augenblick, in dem eine Kennung in da eingetragen wird. Danach meldet SP.emit('erfolg', { neu: [Achievement], cr, medaille }). */
 (function () {
   'use strict';
   const SP = window.SP, has = SP.has, E = SP.erfolge = { zwang: false }, PROBE = /[?&]selftest=/.test(location.search), KENNUNG = /^[a-z][\w-]{0,39}$/i, MAX = 400;
@@ -17,7 +17,7 @@
   const NR = {}; SP.ERFOLGE.forEach(function (a) { NR[a.id] = a; });
 
   /* ---------- Spielstand ---------- */
-  const frisch = function () { return { v: 1, da: {}, neu: [], med: {}, rate: {}, lauf: {}, flotte: {}, lack: {}, fremd: {} }; };
+  const frisch = function () { return { v: 1, da: {}, neu: [], med: {}, rate: {}, lauf: {}, flotte: {}, lack: {}, fremd: {}, titel: '' }; };
   function lesen(o) {
     const r = frisch(); o = objekt(o);
     const karte = function (feld, wert) { const q = objekt(o[feld]); Object.keys(q).filter(function (k) { return KENNUNG.test(k); }).slice(0, MAX).forEach(function (k) { const v = wert(q[k]); if (v !== null) r[feld][k] = v; }); };
@@ -26,6 +26,7 @@
     karte('med', function (v) { return ganz(v, 3) || null; }); karte('rate', function (v) { return typeof v === 'number' ? zahl(v, 999) : null; });
     karte('lack', function (v) { return typeof v === 'string' && KENNUNG.test(v) ? v : null; });
     karte('lauf', function (v) { if (!v || typeof v !== 'object') return null; return { tr: ganz(v.tr, 1e6), t: zahl(v.t, 1e6), tot: ganz(v.tot, 999), hz: ganz(v.hz, 1e6), e: ganz(v.e, 99), start: v.start ? 1 : 0, eins: v.eins ? 1 : 0 }; });
+    if (typeof o.titel === 'string' && KENNUNG.test(o.titel)) r.titel = o.titel;
     if (Array.isArray(o.neu)) r.neu = o.neu.filter(function (id, i, l) { return typeof id === 'string' && r.da[id] && l.indexOf(id) === i; }).slice(0, MAX);
     return r;
   }
@@ -36,7 +37,7 @@
   /* Kopie neben dem Spielstand */
   const kopie = SP.ablage('-erfolge'), persist = SP.persist, load = SP.load; let zuletzt = '';
   SP.persist = function () {
-    const ok = persist();   // nicht gespeichert: auch keine Kopie, sonst wäre etwas errungen, dessen Belohnung fehlt
+    const ok = persist();   // nicht gespeichert: auch keine Kopie, sonst weiß sie mehr als der Stand
     if (ok && !SP.saveReadonly) try { const t = JSON.stringify({ n: SP.root.bilanz.fluege, e: stand() }); if (t !== zuletzt) { kopie.schreiben(t); zuletzt = t; } } catch (e) { /* Speicher voll oder gesperrt: Der Spielstand selbst hat alles */ }
     return ok;
   };
@@ -51,6 +52,7 @@
     const k = lesen(o), s = stand();
     ['da', 'flotte', 'fremd'].forEach(function (f) { Object.assign(s[f], k[f]); });
     ['lack', 'lauf'].forEach(function (f) { s[f] = Object.assign({}, k[f], s[f]); });
+    s.titel = s.titel || k.titel;
     Object.keys(k.med).forEach(function (m) { s.med[m] = Math.max(s.med[m] || 0, k.med[m]); });
     Object.keys(k.rate).forEach(function (m) { s.rate[m] = has(s.rate, m) ? Math.min(s.rate[m], k.rate[m]) : k.rate[m]; });
   };
@@ -101,7 +103,7 @@
   function gib(l, medaille) {
     const s = stand(), neu = l.filter(function (a) { return !s.da[a.id] && E.gilt(a); });
     if (!neu.length && !medaille) return neu;
-    let cr = 0; neu.forEach(function (a) { s.da[a.id] = 1; s.neu.push(a.id); cr += a.cr; });
+    let cr = 0; neu.forEach(function (a) { s.da[a.id] = 1; s.neu.push(a.id); cr += a.cr || 0; });
     SP.root.credits = Math.min(SP.ECO.cap, SP.root.credits + cr);
     if (flug && !flug.zu) { flug.neu = flug.neu.concat(neu); if (medaille) flug.medaille = medaille; }
     SP.persist(); grenzen();
@@ -166,7 +168,7 @@
   };
   E.flugZu = function () { if (flug) flug.zu = true; };   // was ab jetzt dazukommt, gehört nicht mehr zum Flug
   /* Was der letzte Flug brachte, für das Ergebnisfenster: { m, neu: [Achievement], cr, medaille: { m, name, art 1–3, rate, neu } oder null }; ohne Flug null */
-  E.letzterFlug = function () { return flug && { m: flug.m, neu: flug.neu.slice(), cr: flug.neu.reduce(function (n, a) { return n + a.cr; }, 0), medaille: flug.medaille }; };
+  E.letzterFlug = function () { return flug && { m: flug.m, neu: flug.neu.slice(), cr: flug.neu.reduce(function (n, a) { return n + (a.cr || 0); }, 0), medaille: flug.medaille }; };
 
   /* ---------- Medaillen, Lackierungen, Marke ---------- */
   /* 0 keine, 1 Bronze, 2 Silber, 3 Gold; jede geschaffte Mission hat mindestens Bronze */
@@ -185,6 +187,10 @@
     if (l) stand().lack[schiff] = l; else delete stand().lack[schiff];
     SP.commit(); return { ok: true };
   };
+  /* Titel: frei mit seinem Achievement; der gewählte steht auf der Seite. setzeTitel('') nimmt ihn ab */
+  E.titelFrei = function () { return Object.keys(SP.TITEL).filter(function (t) { return SP.ERFOLGE.some(function (a) { return a.titel === t && E.hat(a.id); }); }); };
+  E.titel = function () { const t = stand().titel; return E.titelFrei().indexOf(t) >= 0 ? t : ''; };
+  SP.act.setzeTitel = function (t) { if (t && E.titelFrei().indexOf(t) < 0) return { ok: false, why: 'locked' }; stand().titel = t || ''; SP.commit(); return { ok: true }; };
   E.ungesehen = function () { const s = stand(); return s.neu.filter(function (id) { return has(NR, id); }); };
   E.gesehen = function () { const s = stand(); if (!s.neu.length) return; s.neu = []; SP.persist(); };
   E.nach = function (id) { return NR[id]; };

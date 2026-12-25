@@ -12,8 +12,9 @@
     /* ---------- Daten ---------- */
     const ids = L.map(function (a) { return a.id; }), arten = L.filter(function (a) { return (a.stand ? 1 : 0) + (a.flug ? 1 : 0) + (a.live ? 1 : 0) !== 1 || (a.flug ? !a.wo.length : a.ziel !== 'alle' && !(a.ziel >= 1)); });
     ok('A Kennungen eindeutig und wohlgeformt, Namen eindeutig (' + L.length + ')', new Set(ids).size === L.length && new Set(L.map(function (a) { return a.n; })).size === L.length && ids.every(function (id) { return /^[a-z][a-z0-9_]*$/.test(id); }));
-    ok('A jedes hat Gruppe, Zeichen, Text, Belohnung und genau eine Bedingung', !arten.length && L.every(function (a) { return SP.ERFOLG_GRUPPEN.some(function (g) { return g.id === a.g; }) && SP.gfx.abzeichenDa(a.z) && a.n && a.d && a.cr >= 1; }));
-    const geld = L.reduce(function (n, a) { return n + a.cr; }, 0); ok('A Geld zusammen höchstens 5 % der Kampagne: ' + geld, geld <= 225000);
+    ok('A jedes hat Gruppe, Zeichen, Text und genau eine Bedingung', !arten.length && L.every(function (a) { return SP.ERFOLG_GRUPPEN.some(function (g) { return g.id === a.g; }) && SP.gfx.abzeichenDa(a.z) && a.n && a.d; }));
+    ok('A kein Geld als Belohnung, nur der eine Credit im Scherz', L.filter(function (a) { return 'cr' in a; }).map(function (a) { return a.id + a.cr; }).join() === 's_hoard1');
+    ok('A Titel: jeder genau einmal als Belohnung', Object.keys(SP.TITEL).every(function (x) { return L.filter(function (a) { return a.titel === x; }).length === 1; }) && L.every(function (a) { return !a.titel || SP.TITEL[a.titel] && !a.lack; }));
     const farbton = function (h) { const c = [1, 3, 5].map(function (i) { return parseInt(h.slice(i, i + 2), 16) / 255; }), a = Math.max.apply(null, c), b = Math.min.apply(null, c), d = a - b; return [d < 0.001 ? 0 : (60 * (a === c[0] ? (c[1] - c[2]) / d : a === c[1] ? 2 + (c[2] - c[0]) / d : 4 + (c[0] - c[1]) / d) + 360) % 360, a ? d / a : 0]; };
     ok('A Lackierungen: jede genau einmal als Belohnung, kein Rot und kein Magenta', Object.keys(SP.LACKE).every(function (l) { return L.filter(function (a) { return a.lack === l; }).length === 1 && [SP.LACKE[l].c, SP.LACKE[l].g].every(function (c) { const f = farbton(c); return f[1] < 0.15 || (f[0] > 35 && f[0] < 275); }); }) && L.every(function (a) { return !a.lack || SP.LACKE[a.lack]; }));
     const spaeter = L.filter(function (a) { return !E.gilt(a); });
@@ -34,7 +35,7 @@
     S0.forEach(function (a) {
       let s = neu(); const ziel = E.fortschritt(a)[1];
       setze[a.stand](s, ziel - 1, a); E.pruefen(); const vor = da(a.id), f = E.fortschritt(a);
-      s = neu(); setze[a.stand](s, ziel, a); const c0 = s.credits, r = E.pruefen(), sum = r.reduce(function (n, x) { return n + x.cr; }, 0), c1 = s.credits; E.pruefen(); E.pruefen();
+      s = neu(); setze[a.stand](s, ziel, a); const c0 = s.credits, r = E.pruefen(), sum = r.reduce(function (n, x) { return n + (x.cr || 0); }, 0), c1 = s.credits; E.pruefen(); E.pruefen();
       if (vor || f[0] >= f[1] || !da(a.id) || c1 !== c0 + sum || s.credits !== c1 && a.stand !== 'credits') falsch.push(a.id);
     });
     ok('A jede Bedingung am Spielstand: darunter nicht, genau am Ziel ja, ausgezahlt genau einmal (' + S0.length + ') ' + falsch.join(), !falsch.length);
@@ -76,7 +77,7 @@
     /* ---------- Rückgutschrift, alte und fremde Stände ---------- */
     { let s = neu(); E.zwang = false; ['truemmer', 'nebel', 'zitadelle', 'guertel'].forEach(function (id) { s.completed[id] = true; }); zutat.slice(0, 12).forEach(function (id) { s.had[id] = 1; }); const o = JSON.parse(SP.exportSave()); delete o.erfolge; const alt = JSON.stringify(o), c = s.credits;
       SP.importSave(alt); E.zwang = true; meldungen = []; UI.erfolgTakt(true); const r = E.pruefen(), n = r.length; s = SP.save;
-      ok('A alter Stand: Belegbares wird einmal gutgeschrieben, in einer Meldung (' + n + ')', n >= 7 && meldungen.length === 1 && da('first_stage') && da('m_guertel') && !da('m_traeger') && da('craft_10') && !da('clean_stage') && s.credits === c + r.reduce(function (x, a) { return x + a.cr; }, 0) && E.pruefen().length === 0 && E.medaille('guertel') === 1);
+      ok('A alter Stand: Belegbares wird einmal gutgeschrieben, in einer Meldung (' + n + ')', n >= 7 && meldungen.length === 1 && da('first_stage') && da('m_guertel') && !da('m_traeger') && da('craft_10') && !da('clean_stage') && s.credits === c && E.pruefen().length === 0 && E.medaille('guertel') === 1);
       UI.erfolgTakt(); const el = q('#erfolg'); ok('A Rückgutschrift erscheint als eine gesammelte Einblendung', el.classList.contains('on') && el.textContent.indexOf(n + ' unlocked') >= 0 && !UI.erfolgWarte().length);
       const exp = SP.exportSave(), c2 = s.credits; SP.importSave(exp); ok('A Export und Import nehmen alles mit, nichts wird doppelt bezahlt', SP.exportSave() === exp && E.pruefen().length === 0 && SP.save.credits === c2 && da('craft_10'));
       const kaputt = JSON.parse(exp); kaputt.erfolge = { da: { craft_1: 1, zukunft_x: 1, 'böse kennung': 1 }, neu: 'x', med: { schleich: 3, a: 'x' }, lauf: { b: 5, truemmer: { tr: -4, t: 'x' } }, lack: { vanguard: 7, aegis: 'gibtsnicht' }, rate: [] };
@@ -103,7 +104,7 @@
       S.weapons.forEach(function (x) { x.on = false; }); S.erf.friede = 0; S.queue.length = 0; S.qi = 0; S.enemies.length = 0; S.bossSpawned = true; const e = D.spawnEnemy('drone', 200, 200); for (let i = 0; i < 16 * 60; i++) { S.p.inv = 1; e.hp = 1e9; e.x = 200; e.y = 200; e.dead = false; S.eb.length = 0; if (S.enemies.indexOf(e) < 0) S.enemies.push(e); D.update(1 / 60); }
       ok('A Flug: Feuerpause vor dem Gegner und Stillstand werden erkannt, vier Vergleiche je Schritt', kosten && da('s_peace') && da('s_statue'));
       S.p.inv = 0; G.sys.hurt(3, { wer: 'x' }, 0, 1); D.update(1 / 60); ok('A Flug: ein Treffer setzt die Zähler zurück', S.erf.ruhe < 0.1 && S.erf.starr < 0.1);
-      S.enemies.length = 0; S.over = 'lose'; S.overT = 0; D.update(1 / 60); const r = E.letzterFlug(); ok('A letzterFlug nennt, was der Flug brachte', r.m === LV[0].id && r.neu.map(function (a) { return a.id; }).sort().join() === 's_oops,s_peace,s_statue,volley_5' && r.cr === r.neu.reduce(function (n, a) { return n + a.cr; }, 0) && r.medaille === null && SP.save.erfolge.lauf[LV[0].id].tot === 1);
+      S.enemies.length = 0; S.over = 'lose'; S.overT = 0; D.update(1 / 60); const r = E.letzterFlug(); ok('A letzterFlug nennt, was der Flug brachte', r.m === LV[0].id && r.neu.map(function (a) { return a.id; }).sort().join() === 's_oops,s_peace,s_statue,volley_5' && r.cr === 0 && r.medaille === null && SP.save.erfolge.lauf[LV[0].id].tot === 1);
       G.stop(); q('#overlay').className = ''; q('#overlay').innerHTML = '';
       echt(); SP.save.slots = SP.save.slots.map(function () { return null; }); G.start(0, 0); laufe(2); const T = G.S, von = T.stages; T.queue.length = T.enemies.length = 0; T.stage = von - 1; T.erf.fertig = false; T.over = 'win'; T.overT = 0.01; laufe(1);
       ok('A Flug: Sieg ohne Waffen in den Fassungen bringt Mission, Etappe und das Geheime', da('m_truemmer') && da('first_stage') && da('s_naked') && E.medaille(LV[0].id) === (von > 1 ? 1 : 3)); G.stop(); UI.show('menu'); q('#overlay').className = ''; q('#overlay').innerHTML = '';
@@ -120,13 +121,15 @@
     } finally { SP.persist = persist; SP.rng = rng; SP.runForce = null; SP.saveReadonly = true; E.zwang = true; }
 
     /* ---------- Oberfläche ---------- */
-    { neu(); G.start(0, 0); G.S.boss = { def: { name: 'x' }, hp: 1, maxhp: 1 }; E.pruefen(); SP.emit('erfolg', { neu: [nach('volley_5')], cr: 1000, medaille: null }); UI.erfolgTakt(); const zu = !q('#erfolg').classList.contains('on') && UI.erfolgWarte().length === 1;
+    { neu(); G.start(0, 0); G.S.boss = { def: { name: 'x' }, hp: 1, maxhp: 1 }; E.pruefen(); SP.emit('erfolg', { neu: [nach('volley_5')], cr: 0, medaille: null }); UI.erfolgTakt(); const zu = !q('#erfolg').classList.contains('on') && UI.erfolgWarte().length === 1;
       G.S.boss = null; UI.erfolgTakt(); ok('A Einblendung wartet den Bosskampf ab', zu && q('#erfolg').classList.contains('on') && /Bowling Night/.test(q('#erfolg').textContent)); G.stop(); UI.erfolgTakt(true); }
     { const s = neu(); s.completed[LV[0].id] = true; s.erfolge.med[LV[0].id] = 2; s.unlocked = 2; E.pruefen(); UI.show('menu'); const b = q('#menu-erfolge'), m = /new/.test(b.textContent); b.click(); const v = UI.view() === 'erfolge', neuM = all('.erf-k.neu') > 0;
       let zeilen = 0, eng = 0; const tabs = [].map.call(document.querySelectorAll('.erf-g button'), function (x) { return x.dataset.arg; }); tabs.forEach(function (g) { tap('.erf-g [data-arg="' + g + '"]'); zeilen += all('.erf-k'); [].forEach.call(document.querySelectorAll('.erf-g button'), function (x) { if (x.offsetHeight < 44) eng++; }); });
       tap('.erf-g [data-arg="secret"]'); const geheim = q('.erf-l1').textContent, sec = L.filter(function (a) { return a.g === 'secret'; }).every(function (a) { return geheim.indexOf(a.n) < 0 && geheim.indexOf(a.d) < 0; });
       UI.show('menu'); ok('A Seite: Knopf mit Marke, alle Einträge, Geheimes verdeckt, danach gesehen', m && v && neuM && zeilen === E.liste().length && !eng && sec && !/new/.test(q('#menu-erfolge').textContent));
       UI.show('kampagne'); ok('A Medaille steht auf der Tafel der Mission', all('.ka-med') === 1 && /Silver medal/.test(q('.ka-t').getAttribute('aria-label'))); }
+    { const s = neu(); UI.show('erfolge'); const ohne = !all('.erf-t') && SP.act.setzeTitel('ghost').why === 'locked'; s.erfolge.da.near_25 = 1; s.credits = 5000; UI.render(); const hoch = q('.erf-t').offsetHeight >= 44; tap('.erf-t'); const an = E.titel() === 'shave' && /Close Shave/.test(q('.erf-t').textContent), exp = SP.exportSave(); tap('.erf-t'); const ab = E.titel() === ''; SP.importSave(exp);
+      ok('A Titel: erst frei, dann wählbar, gespeichert, wieder abnehmbar; schon gutgeschriebenes Geld bleibt', ohne && hoch && an && ab && E.titel() === 'shave' && SP.save.credits === 5000 && !E.pruefen().length && SP.save.credits === 5000); }
     { const s = neu(); UI.show('hangar'); UI.actions.hgLook('vanguard'); const f0 = SP.gfx.schiffFarbe('vanguard').c, zu = all('.lk.zu') === Object.keys(SP.LACKE).length && SP.act.lackieren('vanguard', 'gold').why === 'locked'; s.erfolge.da[E.lackVon('gold').id] = 1; UI.render();
       const an = tap('.lk[data-arg="vanguard|gold"]') && SP.gfx.schiffFarbe('vanguard').c === SP.LACKE.gold.c && all('.lk.on') === 1; SP.gfx.werksfarbe = true; const gegner = SP.gfx.schiffFarbe('vanguard').c === f0; SP.gfx.werksfarbe = false; const gr = [].every.call(document.querySelectorAll('.lk'), function (x) { return x.offsetHeight >= 44 && x.offsetWidth >= 44; });
       const exp = JSON.parse(SP.exportSave()).erfolge.lack.vanguard === 'gold'; tap('.lk[data-arg="vanguard|"]'); ok('A Lackierung: gesperrt, dann wählbar, gespeichert, Werksfarbe zurück; Nachbilder behalten die Werksfarbe', zu && an && gegner && gr && exp && SP.gfx.schiffFarbe('vanguard').c === f0); }

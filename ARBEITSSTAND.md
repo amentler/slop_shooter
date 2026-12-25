@@ -25,7 +25,7 @@ Direkt an Laptop B gesagt, hier vollständig hinterlegt, damit beide Rechner sie
 4. **Energie auf 0** (gehört zu 3): Das Schiff steht 2 s still und ist aus, ohne Schild, ohne Waffen, ohne alles. Das soll schlimmer sein als überhitzte Waffen, damit man wirklich darauf achtet und etwas abschaltet.
    Start: danach 30 % Energie, Vorwarnung bei 25 und 10 %.
 5. **Kampagne mit elf Missionen** (in Arbeit, Zweig `sicherung-platz`): Fertig einbauen und einschalten. Er sieht sie sich erst danach an, fast alles sei abgestimmt; auf sein Urteil zu den Konzeptmissionen wird nicht mehr gewartet.
-6. **Achievements** (fertig, auf `main`). Rund 60 Stück, Medaillen je Mission, Belohnung Lackierungen und wenig Geld, nie Waffen.
+6. **Achievements** (fertig, auf `main`). Rund 60 Stück, Medaillen je Mission, Belohnung Lackierungen und Titel, kein Geld, nie Waffen.
 7. **Fehlersuche** im ganzen Code unter `js/` (gelesen; Paket 1 behoben und geprüft, wird eingebaut; Paket 2 in Arbeit): jeder Fund mit Selbsttest bewiesen, klein behoben, einzeln eingecheckt.
 8. **Wuchtigere Treffer am Spieler**: Die Wirkung gegnerischer Treffer soll stärker zu spüren sein, wie ein echter Aufprall. Liegt laut Auftraggeber bei Laptop A.
 9. **Waffen** (Laptop A): am Ende 1000 Kombinationen, aber nur sinnvolle; fehlende Grundarten dürfen dazukommen. Ideen in `IDEEN.md`.
