@@ -16,7 +16,6 @@ Die Vorgaben weiter unten sind der Wortlaut vom Morgen; ihre Angaben „in Arbei
 | Thema | Betroffene Dateien |
 |---|---|
 | **Laptop A:** Nacharbeit an der Kampagne: Mission 9 mit schwachem Schiff, 8 und 11 mit knapper Ausrüstung, Boss in 10 kürzer, alte Fassung entfernen (Zweig `kampagne11`) | `js/data/levels*.js`, `js/data/balance.js`, `ARCHITEKTUR.md` |
-| **Laptop A:** Waffen angleichen, Stoffe mit eigenem Verhalten (Zweig `waffen-angleichen`) | `js/data/weapons*`, Waffenverhalten |
 | **Wartet auf die Kampagne:** Resistenzen der Bosse (Zweig `resistenz`), danach Aufräumen der Grundlagen (Zweig `fundament`) | `js/game/resistenz.js` |
 An diesen Dateien bitte nichts Größeres umbauen, ohne sich vorher abzustimmen.
 
