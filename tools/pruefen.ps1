@@ -18,7 +18,7 @@
 #                  am Stück am Ende: jede Aufnahme hält den Bildschirm wach, die Prüfungen davor nicht (siehe shot.ps1)
 #   -out           Ausgabeordner für Bilder und Protokolle; Vorgabe tools\out (steht in .gitignore)
 #   -teile         verteilt dieselben Prüfungen auf so viele Prozesse gleichzeitig (z. B. 6), jeder mit eigenem Server, Ausgabeordner und
-#                  Browserprofil; nicht zusammen mit -merken, -vergleichen, -file
+#                  Browserprofil; nicht zusammen mit -merken, -vergleichen, -file. echtstart läuft danach allein (misst in echter Zeit)
 #   -nur           nur diese Prüfungen, durch Komma getrennt (z. B. "selbsttest,sim-spiegelmeer")
 #                  Zeitraffer heißen nach der Kennung ihrer Mission (sim-herzwerk), damit eine neue Reihenfolge keine Vergleichswerte vertauscht
 # Verglichen wird immer gegen tools\soll.txt (eingecheckt): Fingerabdruck und Titel der Zeitraffer-Läufe.
@@ -62,6 +62,7 @@ $liste = @(
   @("hangar",           "?view=hangar&credits=9999", "900,1400", "ansicht", ""),
   @("werkstatt",        "?view=werkstatt&mods=laser,streu:2,welle_drohne&ups=3&credits=5000&sel=w%7Claser:1", "900,1400", "ansicht", ""),
   @("kampagne",         "?view=kampagne", "520,900", "ansicht", ""),
+  @("kampagne-2",       "?kampagne=2&view=kampagne&done=11", "520,900", "ansicht", ""),
   @("spielstand",       "?view=spielstand", "520,900", "ansicht", ""),
   @("startseite",       "", "520,900", "ansicht", "")
 )
@@ -89,17 +90,22 @@ function Write-Soll($titel) {
 if ($teile -gt 1) {
   if ($merken -or $vergleichen -or $file) { throw "-teile geht nicht zusammen mit -merken, -vergleichen oder -file (dort werden Prüfungen miteinander verglichen)." }
   # Reihum verteilt; je Teil ein eigener Portbereich, damit kein Teil den Server eines anderen benutzt und mit ihm verliert.
-  $teile = [Math]::Min($teile, $liste.Count); $laeufe = @()
-  for ($i = 0; $i -lt $teile; $i++) {
-    $namen = @(for ($j = $i; $j -lt $liste.Count; $j += $teile) { $liste[$j][0] })
+  # Prüfungen mit echter Bildschleife (echt) messen in echter Zeit und laufen deshalb allein, nachdem alle anderen Teile fertig sind:
+  # Neben sieben rechnenden Browsern liefert der Browser beim ersten Start sekundenlang keine Bilder (gemessen mit -teile 8).
+  $allein = @($liste | Where-Object { $_[3] -eq "echt" }); $rest = @($liste | Where-Object { $_[3] -ne "echt" })
+  function Start-Teil([int]$i, $namen) {
     $o = Join-Path $out "teil$i"; New-Item -ItemType Directory -Force $o | Out-Null
     $a = @("-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", "[Console]::OutputEncoding = [Text.Encoding]::UTF8; & '$PSCommandPath' -port $($port + 100 + 30 * $i) -out '$o' -nur '$($namen -join ',')' $(if ($base) { "-base '$base'" }) $(if ($bilder) { '-bilder' }); exit `$LASTEXITCODE")
     $q = Start-Process powershell -ArgumentList $a -WindowStyle Hidden -PassThru -RedirectStandardOutput (Join-Path $o "lauf.txt") -RedirectStandardError (Join-Path $o "fehler.txt")
     $null = $q.Handle   # sonst fehlt später der Rückgabewert
-    $laeufe += , @($q, $o, $namen)
+    return , @($q, $o, $namen)
   }
+  $teile = [Math]::Min($teile, $rest.Count); $laeufe = @()
+  for ($i = 0; $i -lt $teile; $i++) { $laeufe += , (Start-Teil $i @(for ($j = $i; $j -lt $rest.Count; $j += $teile) { $rest[$j][0] })) }
+  if ($allein.Count) { $laeufe += , @($null, $teile, @($allein | ForEach-Object { $_[0] })) }   # wird erst gestartet, wenn die anderen fertig sind
   $schlecht = 0; $anders = 0; $gelaufen = 0; $gelesen = @{}
   foreach ($l in $laeufe) {
+    if (-not $l[0]) { $l = Start-Teil $l[1] $l[2] }
     $l[0].WaitForExit()
     $z = @([IO.File]::ReadAllLines((Join-Path $l[1] "lauf.txt"), $utf8) | Where-Object { $_ -match '^(OK|ABWEICHUNG|FEHLER) ' }); $z
     foreach ($q in $z) { $f = [regex]::Match($q, '^(?:OK|ABWEICHUNG)\s+(\S+)\s+\[(.*?)\](?:  <- .*)?$'); if ($f.Success) { $gelesen[$f.Groups[1].Value] = $f.Groups[2].Value } }

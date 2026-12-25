@@ -6,7 +6,9 @@
                     szenarien-pilot.json, der Vergleich für tools\bericht.ps1: szenarien.ps1 -query "?m=szpilot" -ziel tools\balance\szenarien-pilot.json
                     (&text=1: statt der Mittel jeden Durchgang als kopierbaren Bericht)
      ?m=sztempo     Tempo, Wendigkeit und Flugzeit je Schiff
-     ?m=spiegel     Einsatz „Spiegelbild“ mit eigener Ausrüstung: Schiff aus &von=m9-passend (mehrere möglich), davon die ersten 1, 2, 3 … Waffen (&waffen=0,1,3,9; 0 = Startwaffe)
+     ?m=wendig      Nutzen gekaufter Wendigkeit bei verschiedenen Grenzen SP.ZIEHEN (&grenzen=2.5,2,1.8)
+     ?m=zug         Wischer eines Daumens (ruckfrei beschleunigt) bei verschiedenen Grenzen: Spitze des Schiffs, größter Rückstand auf den Finger, Nachlauf; &grenzen=2.5,2,1.8 (SP.ZIEHEN) &finger=1.25,1 (SP.FINGER)
+     ?m=spiegel     Einsatz „Spiegelbild“ mit eigener Ausrüstung: Schiff aus &von=m9-passend (mehrere möglich), davon die ersten 1, 2, 3 … Waffen (&waffen=0,1,3,9; 0 = Startwaffe); mit dem Bericht des Auftraggebers vergleichbar: &von=m10-stark&waffen=9&pilot=6
      ?m=szwerte     nur rechnen: Schaden, Hitze, Leben und Neupreis jeder Ausrüstung
    Geflogen wird wie in der Kampagne: nach einer Niederlage dieselbe Etappe noch einmal, mit der Verstärkung nach SP.RUN.hilfe. Jeder Flug
    zerstört % und Münzen: Anteil der abgeschossenen Gegner und Eingesammeltes, nur aus gewonnenen Flügen (Münzen ohne Prämie).
@@ -27,7 +29,7 @@
     z.forEach(function (r) { T.log(r.map(function (c, i) { return String(c).padEnd(b[i]); }).join(' | ').replace(/\s+$/, '')); });
   }
   /* Kampfkraft = Wurzel aus Dauerschaden mal (Hülle + Schild), gemessen in der Kampagne beim ersten Start jeder Mission (BALANCE.md 18.1).
-     Regel für die Ausrüstungen: knapp 55 bis 75 % davon, passend 80 bis 100 %, stark 105 bis 130 %, auf 2 Punkte genau. Ausnahmen: Startausrüstung und Aegis des Auftraggebers. */
+     Regel für die Ausrüstungen ab Mission 7 (davor: Geldkurve, ausruestung.js): knapp 55 bis 75 % davon, passend 80 bis 100 %, stark 105 bis 130 %, auf 2 Punkte genau. Ausnahmen: Startausrüstung und Aegis des Auftraggebers. */
   const KRAFT = [114, 220, 372, 506, 597, 942, 1210, 1356, 2047, 2397], BAND = { knapp: [55, 75], passend: [80, 100], stark: [105, 130] };
   const oeffnen = function (SP) { SP.devForce = true; if (!SP.pruefstand.betreten()) throw new Error('Prüfstand geht nicht auf'); };
   function werte(SP) {
@@ -65,6 +67,43 @@
     });
     tabelle(T, z); T.log('Geschosstempo je Mission: ' + SP.LEVELS.map(function (l) { return f0(185 * SP.ENEMY_SHOT_SPEED * SP.foe('tempo', l.stufe)); }).join(' '));
     return 'sztempo';
+  };
+
+  /* ?m=wendig: Was bringt gekaufte Wendigkeit bei welcher Grenze? Sprung über 120 Einheiten, Zeit bis 90 % in ms (zwischen den Bildern gemittelt), ohne und mit voller Wendigkeit;
+     dazu der Weg eines Sprungs über 50 Einheiten nach 6 Bildern gegen den ohne Grenze. &grenzen=… */
+  M.wendig = function (T) {
+    const SP = T.SP, P = SP.pruefstand, z = [['Schiff', 'Tempo', 'Grenze ×', 'Höchsttempo', 'ohne ms', 'voll ms', 'spart ms', 'spart %', 'Sprung 50 % vom freien']], alt = SP.ZIEHEN;
+    oeffnen(SP);
+    ['vanguard', 'aegis', 'phantom'].forEach(function (id) {
+      P.setze(P.schnell(P.norm({ schiff: id }), 'leer'), true); const at = SP.save.ships[id].attrs;
+      const flug = function (pts, g, weg, n) {
+        SP.ZIEHEN = g; at.agile = pts; SP.game.start('test'); const D = SP.game.dev(), p = D.S.p; p.x = 50; p.keyMode = false; let t = 0;
+        for (let i = 0; i < n; i++) { p.inv = 9; D.S.enemies.length = 0; const x = p.x; p.tx = 50 + weg; p.ty = p.y; D.update(1 / 60); if (!t && p.x >= 50 + weg * 0.9) t = (i + (50 + weg * 0.9 - x) / (p.x - x)) / 60 * 1000; }
+        const r = { t: t, x: p.x - 50, v: D.S.st.speed }; SP.game.stop(); return r;
+      };
+      T.list('grenzen', '2.5,2.3,2.2,2.1,2,1.8').map(Number).forEach(function (g) {
+        const a = flug(0, g, 120, 90), b = flug(SP.ATTR_MAX * SP.ATTR_PTS, g, 120, 90), k = flug(0, g, 50, 6).x / flug(0, 99, 50, 6).x;
+        z.push([SP.SHIPS[id].name, f0(a.v), String(g).replace('.', ','), f0(a.v * g), f0(a.t), f0(b.t), f0(a.t - b.t), f0((1 - b.t / a.t) * 100), f0(k * 100)]);
+      });
+      at.agile = 0;
+    });
+    SP.ZIEHEN = alt; tabelle(T, z); return 'wendig';
+  };
+  /* ?m=zug: Der Daumen legt weg CSS-Einheiten in sek Sekunden zurück (Weg u³(10 − 15u + 6u²)); das Schiffsziel wandert SP.FINGER-mal so weit. */
+  M.zug = function (T) {
+    const SP = T.SP, P = SP.pruefstand, z = [['Schiff', 'Tempo', 'Finger ×', 'Grenze ×', 'Wischer', 'Spitze /s', '× Tempo', 'Rückstand', 'Nachlauf s']], alt = [SP.FINGER, SP.ZIEHEN], f2 = function (x) { return x.toFixed(2).replace('.', ','); };
+    oeffnen(SP);
+    [['igel', 'leer'], ['aegis', 'leer'], ['aegis', 'voll'], ['phantom', 'voll']].forEach(function (s) { P.setze(P.schnell(P.norm({ schiff: s[0] }), s[1]), true);
+      T.list('finger', '1.25,1').map(Number).forEach(function (fi) { T.list('grenzen', '2.5,2,1.8').map(Number).forEach(function (gr) { [[40, 0.16], [100, 0.24], [200, 0.34], [260, 0.42]].forEach(function (w) {
+        SP.FINGER = fi; SP.ZIEHEN = gr; SP.game.start('test'); const D = SP.game.dev(), p = D.S.p; p.x = p.tx = 50; p.keyMode = false; let v = 0, r = 0, n = 0;
+        for (let i = 1; i < 240; i++) {
+          const u = Math.min(1, i / 60 / w[1]), ziel = 50 + w[0] * fi * u * u * u * (10 - 15 * u + 6 * u * u); p.inv = 9; D.S.enemies.length = 0; p.tx = ziel; const x = p.x; D.update(1 / 60);
+          v = Math.max(v, (p.x - x) * 60); r = Math.max(r, ziel - p.x); if (Math.abs(50 + w[0] * fi - p.x) > 4) n = i / 60 - w[1];
+        }
+        const st = D.S.st.speed; SP.game.stop(); z.push([SP.SHIPS[s[0]].name + ' ' + s[1], f0(st), f2(fi), f2(gr), w[0] + ' in ' + f2(w[1]), f0(v), f2(v / st), f0(r), f2(Math.max(0, n))]);
+      }); }); });
+    });
+    SP.FINGER = alt[0]; SP.ZIEHEN = alt[1]; tabelle(T, z); return 'zug';
   };
 
   /* Zusätzliche Messwerte eines Flugs: Dauer von Wächter und Boss, tiefster Stand von Hülle + Schild. Liest nur mit. */
@@ -111,22 +150,24 @@
     return R;
   }
   M.spiegel = function (T) {
-    const SP = T.SP, P = SP.pruefstand, Q = SP.szenario, q = T.q, seeds = T.list('seeds', '1,2,3').map(Number), max = +(q.get('max') || 5), pilot = +(q.get('pilot') || 5), z = [['Ausrüstung', 'Waffen', 'Schaden/s', 'Gesundheit', 'Versuche', 'Einbruch %', 'Treffer/Flug', 'Boss s', 'Flug s', 'heiß s', 'gestorben bei']];
+    const SP = T.SP, P = SP.pruefstand, Q = SP.szenario, q = T.q, seeds = T.list('seeds', '1,2,3').map(Number), max = +(q.get('max') || 5), pilot = +(q.get('pilot') || 5), z = [['Ausrüstung', 'Waffen', 'Schaden/s', 'Gesundheit', 'Versuche', 'Einbruch %', 'Treffer/Flug', 'Boss s', 'Flug s', 'heiß s', 'Treffer/min Wellen', 'Boss', 'tief % Wellen', 'Boss', 'betäubt/min', 'Ausfall/min', 'schneller als Schiff %', 'gestorben bei']];
     const X = mitlesen(T.win, SP); SP.devForce = true;
     T.list('von', 'm9-knapp,m9-passend,m9-stark').forEach(function (id) { T.list('waffen', '0,1,3,9').map(Number).forEach(function (n) {
       const s = Object.assign({}, Q.von(id)); s.waffen = n ? s.waffen.filter(Boolean).slice(0, n) : ['blase:1']; if (n < 9) s.co = null;
       oeffnen(SP); Q.laden(s); const text = JSON.stringify(SP.save); P.verlassen(); SP.importSave(text);
-      const w = werte(SP), R = { v: [], tief: [], hits: 0, boss: [], t: 0, hot: 0, n: 0, tot: [] };
+      const w = werte(SP), R = { v: [], tief: [], hits: 0, boss: [], t: 0, hot: 0, n: 0, tot: [], a: { wellen: [0, 0, []], boss: [0, 0, []] }, wi: [0, 0], ra: 0 };
       seeds.forEach(function (seed) {
         let tot = 0, sieg = false;
         while (!sieg && tot < max) {
           oeffnen(SP); Q.beginne('spiegelbild'); T.seedRandom(seed * 100003 + tot * 7 + 11); X.boss = 0; X.tief = X.tiefB = 1;
-          const r = T.fly(8, pilot, true); R.n++; R.t += r.t; R.hits += r.hits; R.hot += r.hot; Q.ende(); P.verlassen();
+          const r = T.fly(8, pilot, true); R.n++; R.t += r.t; R.hits += r.hits; R.hot += r.hot;
+          ((X.flug && X.flug.mess && X.flug.mess.teile) || []).forEach(function (a) { const q = R.a[a.art]; if (!q) return; q[0] += a.tr || 0; q[1] += a.t; q[2].push(a.ti[4]); if (a.wi) { R.wi[0] += a.wi[0]; R.wi[1] += a.wi[2]; } if (a.ra) R.ra += a.ra[0]; });   // aus dem Flugbericht: Wellen und Boss getrennt
+          Q.ende(); P.verlassen();
           if (r.win) { sieg = true; R.boss.push(X.boss); R.tief.push(100 * (1 - X.tief)); } else { tot++; R.tot.push(X.boss ? 'D' + Math.round(X.boss) : 'W' + Math.round(r.t)); }
         }
         R.v.push(tot + (sieg ? 1 : 2));
       });
-      z.push([id + ' × ' + n, SP.shipLoadout(w.st).map(function (x) { return x.id + (x.charge ? '*' : x.homing ? '~' : ''); }).join(' '), f0(w.dps), f0(w.hp), f1(mittel(R.v)), f0(mittel(R.tief)), f1(R.hits / R.n), f0(mittel(R.boss)), f0(R.t / R.n), f1(R.hot / R.n), R.tot.slice(0, 8).join(' ')]);
+      z.push([id + ' × ' + n, SP.shipLoadout(w.st).map(function (x) { return x.id + (x.charge ? '*' : x.homing ? '~' : ''); }).join(' '), f0(w.dps), f0(w.hp), f1(mittel(R.v)), f0(mittel(R.tief)), f1(R.hits / R.n), f0(mittel(R.boss)), f0(R.t / R.n), f1(R.hot / R.n), f1(60 * R.a.wellen[0] / R.a.wellen[1]), f1(60 * R.a.boss[0] / R.a.boss[1]), f0(mittel(R.a.wellen[2])), f0(mittel(R.a.boss[2])), f1(60 * R.wi[0] / R.t), f1(60 * R.wi[1] / R.t), f0(100 * R.ra / R.t), R.tot.slice(0, 8).join(' ')]);
     }); });
     tabelle(T, z); return 'spiegel';
   };

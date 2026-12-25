@@ -65,7 +65,7 @@
   };
   /* Korona des Erebos (js/game/korona.js): wieder = Vorrat als Anteil des Lebens beim Beginn der Phase, wund = Sekunden angeschlagen nach dem
      Bruch, mal = Schaden in dieser Zeit, pause = so lange beginnt kein neuer Angriff, mission = Index, bis zu dem der Hinweis erscheint */
-  SP.KORONA = { wieder: { 2: 0.12, 4: 0.1 }, wund: 5, mal: 1.4, pause: 1.2, mission: 6 };
+  SP.KORONA = { wieder: { 2: 0.12, 4: 0.1 }, wund: 5, mal: 1.4, pause: 1.2, mission: 'schlund' };
 
   /* ---------- Gelände ----------
      Feste, gefüllte Flächen, die nach unten durchs Bild ziehen und den Flugraum einengen. Je Mission als Liste

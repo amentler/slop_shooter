@@ -1236,10 +1236,139 @@ Mission 7 mit weniger Bossschaden, passend / stark: 0,28 → Pilot 4 >5,5 / >4,8
 
 Vor Paket 3 und den kürzeren Vorwarnzeiten, mit dichterem Druck, acht Reihen, voll ausgebaute Aegis: `dmgMul` M7 10 → 12,5: 1,4 → 2,3 Versuche; M8 12,4 → 20: 1,0 → 1,5, → 24: 2,3; M9 21 → 24: 1,3 → 1,4.
 
-### 21.5 Offen
+### 21.5 Treffergrenze und Schaden, zweiter Schritt (25.12.2026)
 
-- Schaden je Treffer und `SP.IMPACT.cap` für Mission 7 bis 10, dazu Herzwerk und Kronos.
+Ausgangswerte aus 21.2, dazu Mission 7 mit `bossDmg` 0,28 statt 0,34. Eingebaut sind nur die allgemeinen Teile. Die Feinabstimmung der damaligen Missionen 7 bis 10 wurde abgebrochen, weil die Kampagne umgebaut wird; die Messreihen stehen hier als Anhalt.
+
+| Wert | alt → neu | Grund |
+|---|---|---|
+| Treffergrenze | gilt für den ganzen Verlust, auch mit dem Schildfaktor der Strahlen | vorher nahm ein Strahl bis 45 % statt 30 % |
+| `SP.IMPACT.capSpaet` (neu), Stufe 7 / 8 / 9 / ab 10 | überall 0,30, Wirkung wie `cap` | Stellschraube für die neue Kampagne; höchstens 0,45 (Selbsttest) |
+| `reihe()` in `js/game/bosses-end.js` | fester Faktor 1,65 → wirkliches Tempo (`sys.grundTempo`) | Reihen kamen ab Mission 8 rund 20 % früher an als angegeben |
+
+Schaden und Bosswerte bleiben. Proben, Versuche knapp / passend / stark, acht Reihen:
+
+| Stand | M9 Pilot 4 | M9 Pilot 6 | M10 Pilot 4 | M10 Pilot 6 |
+|---|---|---|---|---|
+| vorher | >3,6 / 3,4 / 1,9 | 2,1 / 2,9 / 1,3 | >5,0 / 2,6 / >4,5 | >4,9 / 2,1 / 3,1 |
+| Grenze nach dem Schildfaktor, überall 0,3 | >2,9 / 2,8 / 1,3 | 1,8 / 2,5 / 1,3 | >4,6 / 2,6 / 3,4 | >4,9 / 2,1 / 3,1 |
+| Grenze 0,35 / 0,4 | >5,3 / 3,0 / 2,0 | 2,1 / 2,8 / 1,3 | >5,1 / 2,6 / >4,5 | >4,8 / 2,1 / 3,0 |
+| Grenze 0,4 / 0,45 | >5,8 / 3,5 / 2,3 | 3,0 / 3,0 / 1,4 | >5,3 / 2,6 / >4,5 | >5,4 / 2,1 / 3,0 |
+| dazu `dmgMul` 24 / 26 | >6,3 / >4,1 / 2,3 | 3,0 / 3,0 / 1,5 | >5,8 / 2,8 / >5,0 | >6,4 / 2,4 / >3,8 |
+| dazu `dmgMul` 27 / 26, Kronos `bossDmg` 0,32 | >6,5 / >4,8 / 2,4 | 3,0 / 3,3 / 1,5 | >5,8 / 2,9 / >5,1 | >6,8 / 3,0 / >4,9 |
+| Grenze 0,4, Kronos `bossDmg` 0,30 | | | >5,3 / 2,6 / >4,5 | >5,9 / 2,1 / 3,5 |
+| Grenze 0,4, Kronos-Strahl 36 statt 24 | | | >5,3 / 2,6 / >4,5 | >6,6 / 2,3 / >3,6 |
+| Grenze 0,33 / 0,4, Kronos-Strahl 30 | >3,3 / 2,9 / 1,4 | 2,1 / 2,8 / 1,3 | >5,3 / 2,6 / >4,5 | >5,6 / 2,1 / 3,0 |
+
+Mehr Schaden trifft vor allem schwach ausgerüstete Schiffe, das gut ausgerüstete kaum. Die Umstellung der Reihen allein änderte nichts Messbares (höchstens 0,2 Versuche).
+Mission 8, Grenze 0,3: Pilot 4 >7 / >7 / 3,0 → >7 / >6,8 / 2,5, Pilot 6 >4,8 / 2,4 / 1,3 → >4,6 / 2,0 / 1,0. Mit 0,35 wurde sie nicht leichter und nicht nennenswert schwerer; sie bleibt bei 0,30.
+
+### 21.6 Offen
+
+- Mission 8 passend: geeichter Pilot im Ziel, Pilot 4 fast nie. `bossDmg` 0,45 statt 0,55 brachte ihm nur >6,1 (Stand aus 21.3).
 - Kernschmelze (Stufe 7, + 10 % Tempo), Prüfpilot über den kühlen Weg, acht Flüge: weiter 8 von 8 Siege, Rest am Kern 52 bis 55 % → 33 bis 42 %; über den heißen Weg unverändert 84 %.
-- `SP.IMPACT.cap` gilt vor dem Zuschlag aus `eigenSchild` (`js/game/schild.js`): Strahlen zehren den Schild bis 1,5-mal so stark, ein Treffer kostet dann bis 45 % von Hülle + Schild statt 30 %.
-- Endlosmodus: Geschosse des Grundtempos 185 kommen jetzt ab Stufe 3 über die Grenze `steig.schuss.pxMax` 340 (rechnerisch 354, ab Stufe 8 387; vorher höchstens 336) und werden dort gekappt. Wer das höhere Tempo auch dort will, hebt sie an.
-- `reihe()` in `js/game/bosses-end.js` rechnet mit dem festen Faktor 1,65 statt mit dem wirklichen Tempo; schnelle Geschosse kommen ab Mission 8 deshalb rund 20 % früher an als dort angegeben (vorher 9 %). Der Selbsttest zum Ausweichen besteht.
+- Endlosmodus: Geschosse des Grundtempos 185 kommen ab Stufe 3 über die Grenze `steig.schuss.pxMax` 340 und werden dort gekappt; das ist so gewollt. Die Treffergrenze richtet sich auch dort nach der Stufe.
+
+## 23. Spürbare Treffer und Daumentempo (25.12.2026)
+
+Anlass: Treffer am eigenen Schiff waren kaum zu bemerken, und das Schiff flog mit dem Finger schneller als sein Tempo. Schaden je Treffer und `SP.IMPACT.cap` sind hier unverändert.
+
+### 23.1 Treffer
+
+Schwere = verlorener Schild und verlorene Hülle, geteilt durch Hülle + voller Schild. Alle Werte in `SP.IMPACT.treffer` und `SP.IMPACT.ausfall` (`js/data/balance.js`), Ablauf in `js/game/impact.js`.
+
+| Wirkung | ab Schwere | Stärke |
+|---|---|---|
+| Stoß weg vom Geschoss | 2,5 % | 30 bis 115 Einheiten, voll bei 14 %; nie in ein Hindernis |
+| Betäubung | 5 % | 0,15 bis 0,42 s, danach 0,2 s Schutz |
+| Waffenausfall | 4,5 % | mit 25 bis 65 % Wahrscheinlichkeit fällt eine Waffe 2 s aus, frühestens alle 7 s |
+
+Stufe 1 und 2 sind milder (Faktor 0,2 und 0,7). Eine Betäubung unter 0,1 s entfällt, in Stufe 1 also jede. Betäubung und andere Sperren laufen über `sys.sperren(Sekunden)`: Es gilt die längste Restzeit, nie die Summe.
+
+Ton, gemessen mit `tools\musik.ps1 -query "treffer=1"` über Dauerfeuer von 20 Schüssen je Sekunde, nur der Bereich ab 350 Hz (Handylautsprecher), 180 ms ab dem Treffer, Schwere 2 / 7 / 14 %. Die Absenkung der übrigen Effekte ist nicht eingerechnet:
+
+| Klang | Abstand zum Feuer alt | neu |
+|---|---|---|
+| Hülle | −1,2 / −0,9 / −1,5 dB | 4,4 / 7,8 / 10,7 dB |
+| Schild | 5,3 / 5,3 / 5,5 dB | 4,8 / 8,0 / 9,3 dB |
+
+Der alte Schildtreffer lag zu 98 % zwischen 1 und 3 kHz, der neue zu 55 bis 69 % zwischen 100 und 300 Hz. Angehört hat ihn dabei niemand.
+
+### 23.2 Daumentempo
+
+`SP.FINGER` 1,25 → 1 (vorher fest im Code), `SP.ZIEHEN` 2,5 → 1,8. Wischer über 200 Einheiten in 0,34 s (`tools/balance/szenarien.ps1 -query "?m=zug"`), Aegis:
+
+| FINGER / ZIEHEN | voll ausgebaut: Spitze, Rückstand, Nachlauf | ohne Ausbau |
+|---|---|---|
+| 1,25 / 2,5 (alt) | 731/s, 108, 0,14 s | 573/s, 158, 0,33 s |
+| 1 / 2,5 | 731/s, 70, 0,08 s | |
+| 1 / 2,0 | 585/s, 86, 0,13 s | |
+| 1 / 1,8 (neu) | 527/s, 94, 0,16 s | 413/s, 131, 0,34 s |
+
+Der Fingerweg allein senkt die Spitze nicht. Ein Wischer über 40 Einheiten in 0,16 s bleibt mit und ohne Grenze gleich.
+
+Preis: Plötzliche Sprünge spüren die Grenze früher. Ein Sprung über 50 Einheiten kommt in 6 Bildern noch 94 % (Vanguard), 91 % (Aegis) und 100 % (Phantom) so weit wie ohne Grenze. Weite Sprünge dauern länger; gekaufte Wendigkeit
+behält ihren Nutzen fast ganz (`?m=wendig`, Sprung über 120 Einheiten, Zeit bis 90 % ohne → mit voller Wendigkeit):
+
+| Schiff ohne Ausbau | ZIEHEN 2,5 | ZIEHEN 1,8 |
+|---|---|---|
+| Vanguard | 224 → 171 ms (spart 53) | 270 → 223 ms (spart 47) |
+| Aegis | 291 → 227 ms (spart 64) | 350 → 293 ms (spart 57) |
+| Phantom | 221 → 158 ms (spart 62) | 255 → 197 ms (spart 58) |
+
+Zwei Prüfungen im Selbsttest waren auf 2,5 zugeschnitten und sind geändert: kleine Wege ohne Grenze 50 → 35 Einheiten; Wendigkeit mindestens 25 % weniger Bilder → mindestens 40 ms früher am Ziel (ganze Bilder waren zu grob).
+
+### 23.3 Messung
+
+Alt = `&set=IMPACT.treffer.ab:9,ZIEHEN:2.5`. Der Fingerweg wirkt auf den Piloten nicht. Passende Ausrüstung, Pilot 4, acht Reihen, noch mit Faktor 0,45 in Stufe 1:
+
+| Mission | Versuche | Treffer/min | tiefster Stand im Bosskampf |
+|---|---|---|---|
+| 1 | 3,6 → 3,8 | 11,0 → 11,1 | 36 → 32 % |
+| 2 | 2,1 → 2,5 | 10,9 → 11,3 | 35 → 42 % |
+| 3 | 1,6 → 1,4 | 9,0 → 9,6 | 26 → 20 % |
+| 5 | 1,1 → 1,0 | 8,5 → 8,3 | 43 → 37 % |
+
+Spiegelbild, voll ausgebaute Aegis (`m10-stark`), Pilot 6, zwölf Reihen: Versuche 2,2 → 2,2; Treffer/min in den Wellen 1,5 → 1,2, am Boss 14,5 → 14,1; tiefster Stand 66 → 71 % und 8 → 14 %; dabei 4,6 Betäubungen und
+1,7 Waffenausfälle je Minute. Diese Unterschiede liegen in der Streuung.
+
+Mission 1 und 2 deshalb noch einmal mit 24 Reihen, Versuche passend / stark. Hier zeigte sich, dass acht Reihen zu wenige waren: Mit Faktor 0,45 stand ein Anfänger in Mission 1 klar schlechter da.
+
+| | M1 Pilot 1 | M1 Pilot 4 | M2 Pilot 1 | M2 Pilot 4 |
+|---|---|---|---|---|
+| alt | 2,0 / 1,3 | 3,1 / 1,8 | 3,0 / 1,9 | 2,3 / 1,2 |
+| nur ZIEHEN 1,8, keine Wirkungen | 2,5 / 1,2 | 3,1 / 1,7 | 2,8 / 1,8 | 2,2 / 1,3 |
+| nur Wirkungen (Stufe 1: 0,45) | 2,7 / 1,1 | 3,6 / 1,5 | 3,7 / 1,7 | 2,3 / 1,3 |
+| beides, Stufe 1: 0,45 | 3,0 / 1,3 | 3,8 / 2,5 | 3,2 / 1,9 | 2,2 / 1,2 |
+| beides, Stufe 1: 0,2 ohne Betäubung (gültig) | 2,6 / 1,1 | 3,4 / 1,7 | 3,2 / 1,9 | 2,2 / 1,2 |
+
+Mission 1 im Mittel der vier Fälle: 2,05 → 2,65 → jetzt 2,2 Versuche. Ob ein Mensch die Treffer deutlich genug spürt, zeigt erst der Flug am Handy.
+
+### 23.4 Offen
+
+- Mission 1 bleibt mit passender Ausrüstung zu schwer (Soll 1 bis 2 Versuche), Mission 5 zu leicht (Soll 2 bis 3). Beides war schon vorher so.
+- Der Pilot flog am Spiegelbild 34 % der Zeit schneller als das Schiffstempo, jetzt 38 %. Gesenkt ist also die Spitze, nicht dieser Anteil.
+
+## 24. Phantom: Kühlung 17 → 20 (25.12.2026)
+
+Vorgabe: Mit drei Waffen soll man „einigermaßen klarkommen", nicht dauerhaft hitzefrei sein. Verglichen mit der Vanguard (Startschiff) und dem
+nächstteureren Falken (56 000).
+
+Im Flug: Zeitrafferpilot 2, volle Feuerrate, je zwei Etappen von Mission 2 und 3, sechs Zufallsreihen. Attribute 3, je ein Generator und Kühler
+Stufe 1, wo eine Fassung da ist, Waffenkühler 1. Normal = Laser 3, Streulauf 3, Napalmwerfer 2; heiß = Schmiedeschlag 3, Energieblase 3,
+Plasmaschrot 2 (je Feuerrate 2, Krit 1). Die Vanguard trägt nur die ersten beiden.
+
+| Schiff, Kühlung | normal: Hitze/s zu Kühlung, heiß nach | überhitzt M2 / M3 | heiß: Hitze/s zu Kühlung, heiß nach | überhitzt M2 / M3 |
+|---|---|---|---|---|
+| Vanguard 15 | 17,9 : 19,5, nie | 0 / 0 % | 22,4 : 19,5, 35 s | 1 / 0 % |
+| Phantom 17 (vorher) | 32,8 : 26,3, 16 s | 13 / 11 % | 50,8 : 26,3, 4 s | 43 / 42 % |
+| **Phantom 20 (jetzt)** | 32,8 : 30,4, 42 s | 4 / 3 % | 50,8 : 30,4, 5 s | 35 / 36 % |
+| Phantom 22 | 32,8 : 33,0, nie | 1 / 1 % | 50,8 : 33,0, 6 s | 31 / 28 % |
+| Falke 14, volle Kühlerfassung | 28,8 : 36,0, nie | 0 / 0 % | 44,7 : 36,0, 11 s | 10 / 10 % |
+
+Gerechnet über 60 zufällige Dreiergruppen aus Zweier-Fusionen der Stufe 2 mit derselben Ausstattung: Anteil Feuerzeit 81 → 88 % (Vanguard 94,
+Falke 97), dauerhaft kühl 23 → 45 % der Gruppen (Falke 78), Dauerschaden/s 353 → 387. Ohne jeden Kühler 43 → 51 %.
+
+- Mit 22 hielten die normalen drei Waffen ewig. 20 lässt Abstand dazu: Sie überhitzen selten, aber sie überhitzen.
+- Die kleine Kühlerfassung (25 %) bleibt. Hitze ist weiter die Schwäche der Phantom; heiße Fusionen verlangen Waffenkühler, eine gedrosselte
+  Feuerrate oder eine gesenkte Waffenstufe.

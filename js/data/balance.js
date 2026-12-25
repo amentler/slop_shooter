@@ -28,9 +28,11 @@
   /* Tempo und Wendigkeit wachsen immer flacher: Aus dem Zuwachs r von Geräten und Attribut zusammen (0,5 = + 50 %) wird r × m / (m + r).
      Die ersten Stufen bleiben fast voll erhalten, mehr als + m erreicht kein Schiff (BALANCE.md 19). 0 = ohne Abflachung. */
   SP.FLACH = { speed: 0.85, agile: 1.8 };
-  /* Ziehen mit dem Finger: Das Schiff fliegt höchstens so viel Mal sein Tempo (Tasten: 1,4). Kleine Wege, bis rund 50 Einheiten, erreichen diese Grenze nie und
+  /* Ziehen mit dem Finger: Das Schiff fliegt höchstens so viel Mal sein Tempo (Tasten: 1,4). Kleine Sprünge, je nach Schiff bis rund 30 bis 40 Einheiten, erreichen diese Grenze nie und
      bleiben gleich direkt; nur weite, schnelle Sprünge dauern bei kleinerem Wert länger. Hier nachstellen, wenn sich das Schiff zu schnell oder zu träge anfühlt. */
-  SP.ZIEHEN = 2.5;
+  SP.ZIEHEN = 1.8;   // mit SP.FINGER = 1 hängt das Schiff nicht weiter zurück als früher mit 2,5 und 1,25 (BALANCE.md 23.2)
+  /* So weit wandert das Schiff je Einheit Fingerweg (js/game/core.js, js/game/range.js): 1 = es bleibt genau unter dem Finger. Über 1 macht ein kurzer Wisch das Schiff schneller als den Daumen. */
+  SP.FINGER = 1;
   SP.attrCost = function (lvl) { return [500, 900, 1500, 2500, 4200, 7000, 12000, 20000, 35000, 60000][lvl]; };   // 500 × 1,7^Stufe, gerundet (WIRTSCHAFT.md 2.5)
   /* Rundung berechneter Preise: unter 10 000 auf 100, unter 100 000 auf 1 000, unter 1 Mio auf 5 000, darüber auf 50 000. */
   SP.roundPrice = function (n) { const s = n < 1e4 ? 100 : n < 1e5 ? 1000 : n < 1e6 ? 5000 : 50000; return Math.round(n / s + 1e-9) * s; };
@@ -91,7 +93,7 @@
   SP.MOUNT = { dmg: { heck: 1.5, seite: 1.5 }, rundum: 5, cone: 35 };
   /* Credits: Startkapital eines neuen Spielstands. ECO: Stand der Wirtschaft (v) und Umrechnung älterer Spielstände –
      ihre Credits × mul, mindestens min (WIRTSCHAFT.md 7); cap = höchster Kontostand, den ein Spielstand führen kann. */
-  SP.START_CREDITS = 3000;
+  SP.START_CREDITS = 0;
   SP.ECO = { v: 1, mul: 25, min: 3000, cap: 999999999 };
   /* Rezepte beim Händler: Festpreis je Rezept (WIRTSCHAFT.md 2.3) und das Angebot: size Rezepte; buildable = so viele davon
      sollen, wenn möglich, mit dem aktuellen Besitz baubar sein; pairs = so viele Zweier-Fusionen, solange welche fehlen. */
@@ -154,6 +156,10 @@
        tau    – Abklingzeit des Stoßes in s
        cap    – ein einzelner Treffer kostet höchstens diesen Anteil von Hülle + Schild (nie tödlich aus voller Gesundheit)
        soft   – Sekunden, in denen die Steuerung nach einem schweren Stoß weich zurückkehrt
+       treffer – was jeder Angriff (Geschoss, Strahl, Welle, Rammen) nach seiner Schwere bewirkt, auch wenn er kein hit trägt. Schwere = verlorener Schild und
+                verlorene Hülle, geteilt durch Hülle + Schild. Unter ab bleibt es beim Ruck, ab voll wirkt der höchste Wert: push Weg in Einheiten, stun Sekunden
+                (erst ab stunAb); schutz = Sekunden Unverwundbarkeit über die Betäubung hinaus; mild = Faktor in Stufe 1, 2, ab 3 (Stufe 1: BALANCE.md 23.3; eine Betäubung unter 0,1 s entfällt)
+       ausfall – ab dieser Schwere fällt mit chance [knapp, schwer] eine Waffe für dauer Sekunden aus, nie die letzte feuernde; danach ruhe Sekunden Pause
        jolt, joltGap – Ruck jedes übrigen Treffers in Einheiten Weg, höchstens alle joltGap Sekunden
        ram, ramBoss – Schaden (× dmgMul) beim Rammen, wenn der Gegner nichts Eigenes nennt
        wall   – Stoß von Wand, Felsen oder Plattform weg
@@ -162,7 +168,12 @@
                 mass Faktor je Boss, along Anteil der Bewegungsrichtung des Teils, tau Abklingzeit, hold Kontrollverlust in s
                 (stehendes … schnelles Teil), touch Berührungsschutz danach in s, soft weiche Rückkehr der Steuerung in s,
                 back Rückprall am Rand, block Tempo, mit dem ein Teil das geschützte Schiff beiseiteschiebt */
-  SP.IMPACT = { immune: 2, stunMax: 0.6, rootMax: 0.8, push: 64, pushMax: 115, tau: 0.13, soft: 0.25, jolt: 9, joltGap: 0.6, cap: 0.3, ram: 24, ramBoss: 34, wall: 0.7,
+  /* cap = so viel Anteil von Hülle + Schild nimmt ein Treffer höchstens, auch mit den Zuschlägen aus sys.eigenSchild (js/game/schild.js);
+       capSpaet = dasselbe für Stufe 7, 8, 9 und ab 10 (SP.trefferGrenze) */
+  SP.trefferGrenze = function (stufe) { const I = SP.IMPACT; return stufe >= 7 ? I.capSpaet[Math.min(I.capSpaet.length - 1, stufe - 7)] : I.cap; };
+  SP.IMPACT = { immune: 2, stunMax: 0.6, rootMax: 0.8, push: 64, pushMax: 115, tau: 0.13, soft: 0.25, jolt: 9, joltGap: 0.6, cap: 0.3, capSpaet: [0.3, 0.3, 0.3, 0.3], ram: 24, ramBoss: 34, wall: 0.7,
+    treffer: { ab: 0.025, voll: 0.14, push: [30, 115], stunAb: 0.05, stun: [0.15, 0.42], schutz: 0.2, mild: [0.2, 0.7, 1] },
+    ausfall: { ab: 0.045, chance: [0.25, 0.65], dauer: 2, ruhe: 7 },
     ramHit: { min: 0.5, max: 1.8, r0: 10, r1: 26 },
     fling: { min: 0.43, max: 0.58, speed: 500, mass: { goliath: 1.15, leviathan: 1.1 }, along: 0.9, tau: 0.2, hold: [0.38, 0.5], touch: 0.9, soft: 0.45, back: 0.75, block: 700 } };
 

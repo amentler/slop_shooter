@@ -100,17 +100,12 @@
     S = bleibt() && S && S.kind !== 'wahl' ? Object.assign({}, S, { slot: r.slot, was: r.was, leer: [], fremd: [] }) : null;
     SP.audio.play('equip');
     if (!bleibt()) UI.ws.pickSlot(r.slot);
-    else if (!S) toast('Installed in ' + place(r.slot) + (r.was ? ' – ' + name(r.was) + ' is in storage' : ''));
   };
 
   Object.assign(A, {
     fitInto: function (i) { if (S) F.install(S.key, +i); },
     fitDone: function () { const i = S ? S.slot : -1; S = null; if (!bleibt()) UI.ws.pickSlot(i); UI.render(); },
-    fitStore: function () {
-      const s = S; S = null;
-      if (s && s.slot < 0 && s.kind !== 'wahl') toast(name(s.key) + ' is at the front of your storage');
-      UI.render();
-    },
+    fitStore: function () { S = null; UI.render(); },
     /* Weiter kombinieren: an der Werkbank liegt das Ergebnis als erste Zutat auf, im Lager wartet es auf die zweite. */
     fitMore: function () {
       const s = S; S = null;
@@ -125,11 +120,9 @@
       SP.audio.play('remove');
       last = null;
       if (kind === 'install' && l) {
-        toast('Installation undone');
         S = l.sheet && SP.freeCount(l.sheet.key) > 0 && l.sheet.slot < 0 ? l.sheet : null;
         UI.ws.select(S ? null : 'w|' + l.key);
       } else {
-        toast('Undone – both ingredients are back');
         S = null;
         if (s && s.parts && s.from === 'bank') UI.bench.set(s.parts[0], s.parts[1]);
         else if (s && s.parts) UI.ws.select('w|' + s.parts[0]);

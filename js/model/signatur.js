@@ -16,7 +16,7 @@
   const trag = function (key) { FREMD[idOf(key)] = 1; };
   SP.ARMS.carry.forEach(function (row) { Object.keys(row).forEach(function (t) { row[t].slice(1).forEach(trag); }); });
   Object.keys(SP.ARMS.boss).forEach(function (b) { SP.ARMS.boss[b].forEach(trag); });
-  SP.LEVELS.forEach(function (L) { [L].concat(L.stages || []).forEach(function (s) { if (s.guard && s.guard.arm) trag(s.guard.arm); }); });
+  SP.LEVELS.concat(SP.ZUSATZ).forEach(function (L) { [L].concat(L.stages || []).forEach(function (s) { if (s.guard && s.guard.arm) trag(s.guard.arm); }); });
 
   /* Fusion, die man nur im Kampf findet oder selbst entdeckt: Der Händler bietet ihr Rezept nie an. Das gilt auch
      für Laser und Flammenwerfer. */
@@ -33,10 +33,12 @@
     return r;
   };
   SP.bossStand = function (b) { return (SP.save.bossw && SP.save.bossw[b]) || 0; };
+  /* Ist der Boss b in einer geschafften Mission besiegt? */
+  SP.bossBesiegt = function (b) { return SP.missionen().some(function (l) { return (l.bossVon || l.boss) === b && SP.save.completed[l.id]; }); };
   SP.bossMerken = function (b, n) { const s = SP.save; if (!s.bossw) s.bossw = {}; s.bossw[b] = Math.max(s.bossw[b] || 0, n); };
-  /* Zustand aller zehn für die Rezeptliste, in der Reihenfolge der Missionen: { boss, id, stand } */
+  /* Zustand aller zehn für die Rezeptliste, in der Reihenfolge der alten zehn Missionen: { boss, id, stand } */
   SP.bossWaffen = function () {
-    return SP.LEVELS.map(function (L) { const id = idOf(Q[L.boss].key), da = (SP.save.had && SP.save.had[id]) || SP.knows(id); return { boss: L.boss, id: id, stand: da ? 2 : Math.min(1, SP.bossStand(L.boss)) }; });
+    return SP.ENDLOS_REIHE.map(function (L) { const id = idOf(Q[L.boss].key), da = (SP.save.had && SP.save.had[id]) || SP.knows(id); return { boss: L.boss, id: id, stand: da ? 2 : Math.min(1, SP.bossStand(L.boss)) }; });
   };
 
   /* Beute des Bosses b in Mission nr: { sig: Waffe oder null, rest: Schlüssel seiner übrigen Waffen }. Beim ersten Mal sicher und

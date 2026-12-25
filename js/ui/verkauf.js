@@ -18,7 +18,7 @@
     if (art(v) === 'u') { const d = SP.WUP[k]; return d && { name: d.short, lvl: 0, color: d.color, gain: SP.UP_SELL, frei: SP.save.ups[k] || 0, da: SP.save.ups[k] || 0, bild: '<canvas class="uicon" data-u="' + esc(k) + '" width="96" height="96"></canvas>' }; }
     if (art(v) === 'g') { const p = SP.parseGear(k); return p && { id: p.id, name: p.d.name, lvl: p.lvl, v: p.v, color: p.d.color, gain: SP.itemSell(k), frei: SP.gearFree(k), lose: SP.gearSpare(k), da: SP.gearCount(k), bild: '<canvas class="gicon" data-g="' + p.d.zeigt + '" data-c="' + p.d.color + '" width="96" height="96"></canvas>' }; }
     const p = SP.parseKey(k), d = p && SP.MODULES[p.id];
-    return d && { id: p.id, name: d.name, lvl: p.lvl, v: p.v, up: p.rate + p.crit, color: d.color, gain: SP.sellValue(k), frei: SP.freeCount(k), lose: SP.spareCount(k), da: SP.invCount(k), bild: '<canvas class="wicon" data-k="' + esc(k) + '" width="96" height="96"></canvas>' };
+    return d && { id: p.id, name: d.name, lvl: p.lvl, stell: p.stell, v: p.v, up: p.rate + p.crit, color: d.color, gain: SP.sellValue(k), frei: SP.freeCount(k), lose: SP.spareCount(k), da: SP.invCount(k), bild: '<canvas class="wicon" data-k="' + esc(k) + '" width="96" height="96"></canvas>' };
   }
   function im(v) { return korb[v] || 0; }
   function stuecke() { return Object.keys(korb); }
@@ -145,7 +145,7 @@
     },
     sellUndo: function () {
       if (SP.undoKind() !== 'sell' || !SP.act.undo().ok) { toast('This can no longer be undone'); SP.audio.play('error'); }
-      else { SP.audio.play('remove'); toast('Sale undone'); }
+      else SP.audio.play('remove');
       fertig = 0; UI.render();
     },
     sellInfoOff: function () { blatt = null; UI.render(); }

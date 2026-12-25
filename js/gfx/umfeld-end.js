@@ -47,7 +47,7 @@
     const H = V.H, f = 1 - b.t / b.per, w = W * f / 2, h = H * f / 2, bl = Math.max(0, 1 - b.seit * 2.5);
     c.fillStyle = b.t < zeigen() ? '#ffffff' : '#5fd0c4'; c.globalAlpha = 0.35 + 0.5 * f;
     c.fillRect(0, 0, 2.5, h); c.fillRect(0, H - h, 2.5, h); c.fillRect(W - 2.5, 0, 2.5, h); c.fillRect(W - 2.5, H - h, 2.5, h); c.fillRect(0, H - 2.5, w, 2.5); c.fillRect(W - w, H - 2.5, w, 2.5);
-    if (bl > 0) { c.globalAlpha = 0.7 * bl; c.fillStyle = '#c8fff6'; c.fillRect(0, 0, 7, H); c.fillRect(W - 7, 0, 7, H); c.fillRect(0, H - 7, W, 7); }
+    if (bl > 0) { c.globalAlpha = 0.7 * bl * SP.fx.blitzK(); c.fillStyle = '#c8fff6'; c.fillRect(0, 0, 7, H); c.fillRect(W - 7, 0, 7, H); c.fillRect(0, H - 7, W, 7); }
     /* springende Plattformen: 0,9 s vorher Pfeil und Umriss am Ziel */
     if (b.t < zeigen()) for (const q of SP.game.S.ter) if (q.hub && q.y > -30) {
       const x = q.x0 + (b.n % 2 ? 0 : q.hub), s = x > q.x ? 1 : -1; c.globalAlpha = 0.8; c.strokeStyle = '#ffffff'; c.lineWidth = 1.6; c.setLineDash([7, 6]); c.strokeRect(x - q.w / 2, q.y - q.h / 2, q.w, q.h); c.setLineDash([]);
