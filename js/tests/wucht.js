@@ -97,11 +97,11 @@
         const w = p.ausT > 0 ? S.weapons[p.ausW] : null, f = w && w.fireT; if (p.ausT > 0) { r.dauer += 1 / 60; if (S.weapons.filter(function (x) { return x.on && !SP.game.sys.ausgefallen(x); }).length < keys.length - 1) r.letzte++; }
         S.pb.length = 0; D.update(1 / 60); if (w && p.ausT > 0 && w.fireT !== f) r.schuss++;
       }
-      return r;
+      r.gezaehlt = S.ber && S.ber.m ? S.ber.m.teile.reduce(function (n, a) { return n + a.wi[2]; }, 0) : r.n; return r;
     }); };
     const a1 = ausfall(7, ['blase:1', 'kanone:1', 'gewehr:1'], 0.12), a2 = ausfall(7, ['blase:1', 'kanone:1', 'gewehr:1'], 0.12), a3 = ausfall(7, ['blase:1'], 0.12), a4 = ausfall(7, ['blase:1', 'kanone:1'], 0.02);
     t.ok('W Waffenausfall: genau eine Waffe schweigt rund 2 s, danach Pause, nie die letzte, leichte Treffer nie, wiederholbar (' + a1.n + '× in 40 s)',
-      a1.n >= 2 && a1.n <= 5 && Math.abs(a1.dauer / a1.n - I.ausfall.dauer) < 0.1 && a1.schuss === 0 && a1.letzte === 0 && a1.log === a2.log && a3.n === 0 && a4.n === 0);
+      a1.n >= 2 && a1.n <= 5 && Math.abs(a1.dauer / a1.n - I.ausfall.dauer) < 0.1 && a1.schuss === 0 && a1.letzte === 0 && a1.log === a2.log && a1.gezaehlt === a1.n && a3.n === 0 && a4.n === 0);
     /* Zwischen Felsen: Der Stoß sucht freien Raum, sonst bleibt es beim Ruck und die Steuerung bleibt */
     const enge = field(0, 3, function (D, S) {
       const p = S.p, sys = SP.game.sys, echt = sys.terrainHit, r = {}; S.stufe = 9; p.x = p.tx = 200; p.y = p.ty = 400; S.ter.push({ kind: 'nichts', x: 0, y: 0, w: 0, h: 0, r: 0, t: 0 });

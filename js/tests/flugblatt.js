@@ -17,6 +17,9 @@
     ok('F Zeiten, Abschüsse und Geld je Abschnitt ergeben die Werte des Flugs', nah(w.t, T, 1.2) && !tot && nah(w.geld, C, 1) && w.listen && nah(sum(w.listen.ge, 0) + sum(w.listen.di, 0) - (w.listen.di['Wandgeschütz'] || [0])[0], K, 3) && K > 0);
     ok('F Schaden je Waffe ergibt den gesamten Schaden, Schüsse und Treffer sind gezählt', w.schaden > 100 && nah(sum(w.listen.wa, 0), w.schaden, 3) && w.quote > 0 && w.quote <= 100 && Object.keys(w.listen.wa).some(function (k) { return k.indexOf(':') > 0; }));
     ok('F Treffer: Verursacher mit Angriff, Hülle und Schild getrennt, tiefster Stand', weg > 0 && w.listen.wer['Prüfer|Geschoss'] && nah(w.listen.wer['Prüfer|Geschoss'][1] + w.listen.wer['Prüfer|Geschoss'][2], weg, 0.3) && nah(w.huelle + w.schild, v.huelle + v.schild, 2) && w.tief < 100 && v.mess.teile[0].ti[5] >= 0);
+    { const neu = JSON.parse(JSON.stringify(v)), alt = JSON.parse(JSON.stringify(v)); neu.mess.teile[0].wi = [2, 0.6, 1, 2]; alt.mess.teile.forEach(function (a) { delete a.wi; });
+      const n = F.werte({ fluege: [neu] }), a = F.werte({ fluege: [alt] }), z = function (x) { return F.zeilen({ fluege: [x] }).filter(function (q) { return q[0] === 'Hit effects'; }).map(function (q) { return q[1]; }).join(); };
+      ok('F Betäubung und Waffenausfall stehen im Bericht; ältere Berichte ohne sie bleiben lesbar [' + z(neu) + ']', n.betaeubt === 2 && n.betaeubtS === 0.6 && n.ausfall === 1 && n.ausfallS === 2 && a.betaeubt === 0 && a.ausfall === 0 && a.treffer === n.treffer && z(neu).indexOf('weapon down 1×') > 0 && z(alt) === ''); }
     ok('F Verlauf in Schritten von 5 s mit sechs Reihen gleicher Länge', m.verlauf.w.length === 6 && m.verlauf.w.every(function (r) { return r.length === m.verlauf.w[0].length; }) && nah(m.verlauf.w[0].length, T / 5, 1.5));
 
     /* Fenster: Kennzahlen, Kopieren ohne Urteil, Urteile, Notiz */
