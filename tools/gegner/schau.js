@@ -191,10 +191,10 @@
     S.queue.length = 0; S.qi = 0; S.terQ = []; S.ter = []; S.dropT = S.smallT = 1e9; S.bossSpawned = true; sys.spawnBoss(); const e = S.boss; let n = 0;
     const hat = function (b) { return b.hit && b.hit.wk === wk; };
     for (let i = 0; i < 60 * 60 && !S.ended; i++) {
-      p.inv = p.hitT = 1; p.heat = 0; p.tx = 200 + Math.sin(S.t * 0.8) * 90; e.hp = e.maxhp * hp; D.update(1 / 60);
+      p.inv = p.hitT = 1; p.heat = 0; p.tx = 200 + Math.sin(S.t * 0.8) * 90; e.hp = e.maxhp * hp; SP.fx.mute(!n); D.update(1 / 60);
       if (!S.ebeams.concat(S.efronts, S.eb).some(hat)) { n = 0; continue; } if (++n > 24) break;   // Zeichen gut zu sehen
     }
-    if (nach) { S.eb.length = 0; p.inv = p.hitT = p.wkRuhe = p.effT = 0; p.shield = S.maxShield; sys.hurt(0.08 * (S.st.hull + S.maxShield), { vx: 20, vy: 200, hit: { wk: wk }, wer: e.def.name }, 0, 1); for (let i = 0; i < (+q.get('ab') || 0.3) * 60; i++) D.update(1 / 60); }
+    SP.fx.mute(false); if (nach) { S.eb.length = 0; p.inv = p.hitT = p.wkRuhe = p.effT = 0; p.shield = S.maxShield; sys.hurt(0.08 * (S.st.hull + S.maxShield), { vx: 20, vy: 200, hit: { wk: wk }, wer: e.def.name }, 0, 1); for (let i = 0; i < (+q.get('ab') || 0.3) * 60; i++) D.update(1 / 60); }
     fertig(); return 'wirkung ' + wk + ' ' + p.wk + ' ' + p.wkT.toFixed(2) + ' Zeit ' + S.t.toFixed(1) + ' Zeichen ' + n;
   }
   function run() {

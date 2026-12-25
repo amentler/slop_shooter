@@ -6,13 +6,13 @@
   const SP = window.SP;
   SP.WIRKUNG = {
     schutz: 5,      // Sekunden nach dem Ende einer Wirkung, in denen keine weitere greift, gleich welcher Art und von wem
-    ansage: 1.3,    // solange das Schiff verlangsamt ist, dauern neue Ansagen so viel länger: Ausweichen bleibt möglich
+    ansage: 1.5,    // solange das Schiff verlangsamt ist, dauern neue Ansagen so viel länger: Es entkommt ihnen dann so gut wie sonst (nachgerechnet in js/tests/wirkung.js)
     inv: 0.6,       // nach jeder Wirkung mindestens so lange kein weiterer Schaden (Betäubung: ihre Dauer und SP.IMPACT.treffer.schutz)
     /* wort = steht kurz am Schiff · farbe = Zeichen am Angriff und am Schiff · tempo = Anteil des Schiffstempos, aus = Sekunden, in denen es am Ende zurückkehrt ·
        verlust = Anteil des noch vorhandenen Schilds, der verpufft (danach lädt er erst nach Ablauf wieder) · weg, tau = Zug zum Angreifer, abstand = nie näher als so viel */
     arten: {
       stun:  { wort: 'STUNNED', farbe: '#c9a6ff', ton: 'wkStun' },
-      slow:  { wort: 'SLOWED', farbe: '#7fe9ff', ton: 'wkSlow', tempo: 0.55, aus: 0.35 },
+      slow:  { wort: 'SLOWED', farbe: '#7fe9ff', ton: 'wkSlow', tempo: 0.6, aus: 0.35 },
       jam:   { wort: 'WEAPONS OFFLINE', farbe: '#8dff9a', ton: 'wkJam' },
       short: { wort: 'SHIELD SHORTED', farbe: '#7d9bff', ton: 'wkShort', verlust: 0.3 },
       hook:  { wort: 'HOOKED', farbe: '#ffffff', ton: 'wkHook', weg: 95, tau: 0.16, abstand: 150 }

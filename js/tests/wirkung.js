@@ -32,7 +32,9 @@
       frei(p); S.boss = { x: 200, y: 380, dead: false, def: { name: 'x' } }; p.x = p.tx = 200; p.y = p.ty = 500; treffer(sys, p, 'arachneSchuss'); for (let i = 0; i < 40; i++) sys.impactStep(1 / 60); o.nah = p.y - 380; S.boss = null;
       return o;
     });
-    t.ok('WK verlangsamt: etwa halbes Tempo, Steuerung bleibt, neue Ansagen dauern länger, danach alles wie vorher (' + (r.v1 / r.v0).toFixed(2) + ')', r.langsam && r.lenkt && r.v1 / r.v0 > 0.5 && r.v1 / r.v0 < 0.62 && Math.abs(r.v2 / r.v0 - 1) < 0.02 && Math.abs(r.an - Q.ansage) < 0.01 && r.nach);
+    const eng = [0.4, 0.6, 0.8, 1, 1.2, 1.4].filter(function (T) { return Q.arten.slow.tempo * SP.ZIEHEN * (Q.ansage * T - 0.25) < 1.4 * (T - 0.25); });   // 1,4-faches Tempo und 0,25 s Reaktion verlangt der Selbsttest der Ansagen (js/tests/ansage.js) von jedem Angriff
+    t.ok('WK verlangsamt entkommt das Schiff jeder neuen Ansage mindestens so gut, wie es der Selbsttest der Ansagen verlangt' + (eng.length ? ': zu knapp bei ' + eng.join(', ') : ''), !eng.length);
+    t.ok('WK verlangsamt: rund 60 % des Tempos, Steuerung bleibt, neue Ansagen dauern länger, danach alles wie vorher (' + (r.v1 / r.v0).toFixed(2) + ')', r.langsam && r.lenkt && Math.abs(r.v1 / r.v0 - Q.arten.slow.tempo) < 0.03 && Math.abs(r.v2 / r.v0 - 1) < 0.02 && Math.abs(r.an - Q.ansage) < 0.01 && r.nach);
     t.ok('WK betäubt: Steuerung und Waffen aus, bis dahin unverwundbar, danach sofort wieder frei', r.stun && r.stunAus);
     t.ok('WK Schild kurzgeschlossen: ein Teil verpufft, lädt nicht nach, danach wieder', r.kurz && r.kurzHaelt && r.kurzAus);
     t.ok('WK Haken: reißt das Schiff zum Angreifer, aber nie in ihn hinein (' + r.zug.toFixed(0) + ', Abstand ' + r.nah.toFixed(0) + ')', r.zug > 50 && r.zug < 110 && r.nah > Q.arten.hook.abstand * 0.75);
@@ -101,7 +103,7 @@
     const m1 = feld(0, function (D, S, p, sys) { sys.moment(0.3); const a = sys.momentStand().rest; sys.moment(0.1, 'goliathKanone'); return [a, sys.momentStand().rest]; });
     t.ok('WK Mission 1: Zeitlupe nur beim schweren Bossangriff', m1[0] === 0 && (ruhig || m1[1] > 0));
     /* Finger in echter Zeit: In der Zeitlupe kommt das Schiff in derselben echten Zeit so weit wie sonst */
-    const f = [1, 0.5].map(function (k) { return feld(3, function (D, S, p, sys) { p.x = p.tx = 60; p.keyMode = false; for (let i = 0; i < 12; i++) { p.tx = 300; sys.zeitK = k; D.update(k / 60); } sys.zeitK = 1; return p.x - 60; }); });
+    const f = [1, 0.5].map(function (k) { return feld(3, function (D, S, p, sys) { p.x = p.tx = 60; p.keyMode = false; for (let i = 0; i < 24; i++) { p.tx += 4 * SP.FINGER; sys.zeitK = k; D.update(k / 60); } /* Daumen zieht 240 je Sekunde */ sys.zeitK = 1; return p.x - 60; }); });
     t.ok('WK in der Zeitlupe folgt das Schiff dem Finger in echter Zeit', Math.abs(f[0] - f[1]) < 0.5);
 
     const A = SP.audio, st = {};
