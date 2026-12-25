@@ -8,8 +8,8 @@
 
   /* ---------- Waffeninventar ---------- */
   SP.invCount = function (k) { return SP.save.inv[k] || 0; };
-  SP.invAdd = function (id, lvl, n, rate, crit, soll, v) {
-    const k = SP.key(id, lvl, rate, crit, soll, v);
+  SP.invAdd = function (id, lvl, n, rate, crit, soll, v, stell) {
+    const k = SP.key(id, lvl, rate, crit, soll, v, stell);
     SP.save.inv[k] = (SP.save.inv[k] || 0) + (n || 1);
     if (!SP.save.had) SP.save.had = {};
     SP.save.had[id] = 1;
@@ -257,7 +257,7 @@
   SP.raise = function (k, slot) {
     const p = SP.parseKey(k);
     if (!p || p.lvl >= SP.WEAPON_MAX_LVL || SP.invCount(k) < 1) return false;
-    p.lvl++;
+    p.lvl++; p.stell++;   // auch eine gesenkte Waffe wird durch den Ausbau um eine Stufe stärker
     return rekey(k, SP.keyOf(p), slot);
   };
   /* Exemplare von k, die in keinem Schiff stecken – weder im aktuellen noch in einem geparkten. Gezählt werden nur
@@ -302,6 +302,14 @@
     const p = SP.parseKey(k);
     if (!p || p.rate < 1 || SP.invCount(k) < 1 || !(n >= 0 && n <= p.rate)) return false;
     p.soll = Math.floor(n);
+    const nk = SP.keyOf(p);
+    return nk === k ? k : rekey(k, nk, slot);
+  };
+  /* Stellt die Waffenstufe eines Exemplars auf n (1 bis zur eingebauten Stufe). Eingebaut bleibt alles. */
+  SP.setLevel = function (k, n, slot) {
+    const p = SP.parseKey(k);
+    if (!p || SP.invCount(k) < 1 || !(n >= 1 && n <= p.lvl)) return false;
+    p.stell = Math.floor(n);
     const nk = SP.keyOf(p);
     return nk === k ? k : rekey(k, nk, slot);
   };

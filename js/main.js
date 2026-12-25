@@ -60,7 +60,7 @@
     if (!dev) { if (q.get('view')) SP.ui.show(q.get('view')); return; }
     SP.saveReadonly = true;
     const s = SP.save;
-    const key = function (t) { const p = t.split(':'), q2 = SP.parseKey(p[0] + ':' + (p[1] || 1) + ':' + (p[2] || 0) + ':' + (p[3] || 0) + (p[4] || p[5] ? ':' + (p[4] || '') : '') + (p[5] ? ':' + p[5] : '')); return q2 ? SP.keyOf(q2) : null; };
+    const key = function (t) { const p = t.split(':'), q2 = SP.parseKey(p[0] + ':' + (p[1] || 1) + ':' + (p[2] || 0) + ':' + (p[3] || 0) + ':' + (p[4] || '') + ':' + (p[5] || '') + ':' + (p[6] || '')); return q2 ? SP.keyOf(q2) : null; };
 
     if (q.get('selftest')) { document.title = 'SELFTEST ' + selftest(q.get('selftest')) + ' · FP ' + fingerprint(); return; }
     if (q.get('audiotest') && q.get('test') === null) { audiotest(); return; }
@@ -83,14 +83,14 @@
     if (q.get('gear')) q.get('gear').split(',').forEach(function (t) { const p = SP.parseGear(t.indexOf(':') < 0 ? t + ':1' : t); if (p) SP.gearAdd(p.id, p.lvl, 1, p.v); });
     if (q.get('mods')) {
       const keys = q.get('mods').split(',').map(key).filter(Boolean);
-      keys.forEach(function (k) { const p = SP.parseKey(k); SP.invAdd(p.id, p.lvl, 1, p.rate, p.crit, p.soll, p.v); });
+      keys.forEach(function (k) { const p = SP.parseKey(k); SP.invAdd(p.id, p.lvl, 1, p.rate, p.crit, p.soll, p.v, p.stell); });
       for (let i = 0; i < SP.MAX_SLOTS; i++) s.slots[i] = keys[i] || null;
       SP.game.setTestMods(keys.map(function (k) { return SP.parseKey(k).id; }));
       if (keys[0]) { SP.game.testLvl(SP.parseKey(keys[0]).lvl); SP.game.testUp('rate', SP.parseKey(keys[0]).rate); SP.game.testUp('crit', SP.parseKey(keys[0]).crit); }
     }
     if (q.get('co') && key(q.get('co'))) {
       const p = SP.parseKey(key(q.get('co')));
-      s.slots[SP.CO_SLOT] = SP.invAdd(p.id, p.lvl, 1, p.rate, p.crit, p.soll, p.v);
+      s.slots[SP.CO_SLOT] = SP.invAdd(p.id, p.lvl, 1, p.rate, p.crit, p.soll, p.v, p.stell);
     }
     SP.fixSlots(); SP.fitSlots();
     if (q.get('view')) SP.ui.show(q.get('view'));
