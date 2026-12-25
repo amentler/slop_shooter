@@ -17,7 +17,7 @@
      ?done=2            so viele Missionen gelten als geschafft (schaltet Basiswaffen beim Händler frei)
      ?lauf=schiff|neu   beginnt einen Lauf des Endlosmodus (mit mindestens drei geschafften Missionen, sonst ?done=) und betritt ihn:
                         In der Werkstatt lässt sich dann veredeln. Bei neu gilt danach dessen eigener Spielstand.
-     ?abschluss=1       zeigt das Ende der Kampagne mit Beispielzahlen, 2 ohne Einblendung (zusammen mit ?done=10)
+     ?abschluss=1       zeigt das Ende der Kampagne mit Beispielzahlen, 2 ohne Einblendung (zusammen mit ?done=11)
      ?mech=mauer:2      Probeflug mit genau diesem Spielbaustein (SP.MECH, js/data/mechaniken.js), mehrere mit Komma. Dazu wie bei ?test=: ship, mods, eq …,
                         seed, pilot, god, sim=<Sekunden> (Seitentitel SIM {…}); stark=<index> = Stärke dieser Mission
      ?pick=rail:2       öffnet beim Händler unter „Meine Rezepte" das Blatt zu diesem Rezept (":2" = Stufe) */

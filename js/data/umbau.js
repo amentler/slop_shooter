@@ -68,7 +68,7 @@
     /* 4: Schließtore. Erst eins mit offener Gasse, dann Tore im Takt in einem Gang, dann beides eng hintereinander. Leviathans Rippen öffnen und schließen genauso. */
     zitadelle: bau('zitadelle', {
       desc: 'The enemy fortress shuts its gates in your face. Rush through or take the green lane. The Leviathan waits inside.',
-      stufe: 4, hpMul: 3, dmgMul: 4.2, bossDmg: 0.55, bossEndlos: 0.42, bossHp: 1.6, bossGeld: 12000, creditMul: 27, reward: 38000, first: 9000, druck: { every: 4.6, boss: 4.6, art: ['flanke', 'jagd', 'zange'] },
+      stufe: 4, hpMul: 3, dmgMul: 4.2, bossDmg: 0.46, bossEndlos: 0.42, bossHp: 1.6, bossGeld: 12000, creditMul: 27, reward: 38000, first: 9000, druck: { every: 4.6, boss: 4.6, art: ['flanke', 'jagd', 'zange'] },
       stages: [
         { name: alt('zitadelle').stages[0].name, dmg: 1.3, guard: wache('zitadelle', 0, { arm: 'ion:3', hp: 1700, cr: 4500 }),
           einfluege: [[7, 'quer', 'jaeger', 4, 'l'], [18, 'heck', 'drone', 3, 'treppe'], [27, 'sturz', 'jaeger', 5, 'r'], [40, 'heck', 'jaeger', 2, 'rand'], [45, 'zange', 'drone', 6, 'b']],
@@ -113,7 +113,7 @@
        Erebos trägt die Korona. */
     schlund: bau('schlund', {
       desc: 'Everything falls into the hole. The guards wear shields: lasers break them, falling rocks smash them.',
-      stufe: 8, hpMul: 7, dmgMul: 9.8, bossDmg: 0.37, bossHp: 2, bossGeld: 99000, creditMul: 74, reward: 360000, first: 58000, druck: { every: 5, boss: 6, art: ['flanke', 'jagd', 'zange', 'peilung'] },
+      stufe: 8, hpMul: 7.5, dmgMul: 12.5, bossDmg: 0.5, bossEndlos: 0.37, bossHp: 2, bossGeld: 99000, creditMul: 74, reward: 360000, first: 58000, druck: { every: 5, boss: 6, art: ['flanke', 'jagd', 'zange', 'peilung'] },
       schilde: [{ panzer: 1 }, { panzer: 1, schuetze: 2, bollwerk: 1, guard: 1 }, { panzer: 1, schuetze: 2, jaeger: 3, spalter: 2, bollwerk: 2 }],
       stages: [
         { name: alt('schlund').stages[0].name, dmg: 1.1, druck: { every: 7, boss: 6, art: ['flanke', 'jagd'] }, guard: wache('schlund', 0, { arm: 'gauss:7', hp: 6500, zeit: 17, cr: 15000 }),
@@ -141,7 +141,7 @@
 
   /* Endgegner der Mission 8 (SP.KAMPAGNE.schlundBoss in js/data/kampagne.js): 'erebos' oder 'nyx'. Nyx kommt mit Waffen der Beutestufe dieser Mission und Leben für
      denselben Platz; Erebos gilt mit dem Sieg trotzdem als besiegt (bossVon), damit der Endlosmodus ihn kennt. Sein Black Sun gäbe es dann nur dort. */
-  const BOSS8 = { erebos: { boss: 'erebos', bossVon: undefined, bossHp: 2, bossDmg: 0.37, nyxStufe: undefined, desc: SP.UMBAU.schlund.desc },
+  const BOSS8 = { erebos: { boss: 'erebos', bossVon: undefined, bossHp: 2, bossDmg: 0.5, nyxStufe: undefined, desc: SP.UMBAU.schlund.desc },
     nyx: { boss: 'nyx', bossVon: 'erebos', bossHp: 3.2, bossDmg: 1.2, nyxStufe: 7, desc: 'Everything falls into the hole. The guards wear shields: lasers break them, falling rocks smash them. And Nyx is back.' } };
   SP.schlundBoss = function (id) { Object.assign(SP.UMBAU.schlund, BOSS8[id] || BOSS8.erebos); };
   SP.schlundBoss(SP.KAMPAGNE.schlundBoss);
