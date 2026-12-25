@@ -54,7 +54,7 @@
     const M = L1.herde || L1.anlage || L1.probe ? L1 : SP.karte(idx), all = SP.stagesOf(M), n = {}, g = L1.guard, b = L1.boss && SP.BOSSES[L1.boss]; let leben = 0;
     L(L1.waves).forEach(function (w) { const d = SP.ENEMIES[w[1]]; n[d.name] = (n[d.name] || 0) + w[2]; leben += d.hp * L1.hpMul * w[2]; });
     L(L1.einfluege).forEach(function (q) { const d = SP.ENEMIES[q[2]]; n[d.name] = (n[d.name] || 0) + q[3]; leben += d.hp * L1.hpMul * q[3]; });
-    const o = { mission: M.name, etappe: all[st].name, hpMul: r1(L1.hpMul * 100) / 100, dmgMul: Math.round(L1.dmgMul * 100) / 100, creditMul: L1.creditMul, deckel: SP.IMPACT.cap, praemie: SP.stageShare(M, st), gegner: n, leben: Math.round(leben),
+    const o = { mission: M.name, etappe: all[st].name, hpMul: r1(L1.hpMul * 100) / 100, dmgMul: Math.round(L1.dmgMul * 100) / 100, creditMul: L1.creditMul, deckel: SP.trefferGrenze(L1.stufe), praemie: SP.stageShare(M, st), gegner: n, leben: Math.round(leben),
       jeEtappe: all.map(function (s) { return s.waves.reduce(function (a, w) { return a + w[2]; }, 0) + s.einfluege.reduce(function (a, q) { return a + q[3]; }, 0); }) };
     if (b) { o.boss = [b.name, Math.round(b.hp * (L1.bossHp || 1)), b.zeit || 0]; o.bossDmg = L1.bossDmg || 1; } if (g) o.waechter = [g.name, g.hp, g.zeit || 0];
     if (L1.druck) o.druck = L1.druck; if (hilfe) o.hilfe = hilfe;
@@ -160,7 +160,7 @@
     return t.join(' · ');
   };
   const titel = function (D) {
-    const l = D.fluege[D.fluege.length - 1], K = D.kopf || {}, m = (l.sonder ? 'Trial ' : 'Mission ' + l.m + ' ') + ((l.welt || {}).mission || SP.LEVELS[l.m - 1].name);
+    const l = D.fluege[D.fluege.length - 1], K = D.kopf || {}, m = (l.sonder ? 'Trial ' : 'Mission ' + l.m + ' ') + ((l.welt || {}).mission || SP.missionVon(l.m - 1).name);
     return (D.sz ? 'Scenario ' + D.sz.id + ' “' + D.sz.name + '” (' + m + ', ' + (D.sz.teil === 'boss' ? 'boss only' : 'whole mission') + ')' : m + (l.pruefstand ? ' (Test Bench)' : ' (Campaign)')) + '\nVersion ' + (K.stand || 'checksum only') + ', game values ' + (K.daten || '–') + (K.alles ? '-' + K.alles : '') + (D.sz ? ', scenario ' + D.sz.summe : '') + ', flown ' + (K.zeit || '–');
   };
   /* Nur, was zählt: ausführlich der letzte Flug je Etappe, frühere Versuche in Kurzform. Ausrüstung steht im Kopf. */

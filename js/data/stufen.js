@@ -13,8 +13,10 @@
   const mission = function (id) { return SP.MISSION && SP.MISSION[id] || SP.LEVELS.filter(function (l) { return l.id === id; })[0]; };
   SP.ZUSATZ = SP.KAMPAGNE.zusatz[SP.KAMPAGNE.aktiv].map(mission);
   SP.ENDLOS_REIHE = SP.KAMPAGNE.endlos.map(mission);
+  /* Mission mit dem Index idx: erst die Kampagne, dahinter die Zusatzeinsätze. Sonst undefined. */
+  SP.missionVon = function (idx) { return SP.LEVELS[idx] || SP.ZUSATZ[idx - SP.LEVELS.length]; };
   /* Stufe der Mission mit dem Index idx; ohne Mission (Testgelände) NaN: Damit gilt überall der schwächste Wert, und kein Gegner trägt eine Waffe. */
-  SP.stufe = function (idx) { const L = SP.LEVELS[idx]; return L ? L.stufe : NaN; };
+  SP.stufe = function (idx) { const L = SP.missionVon(idx); return L ? L.stufe : NaN; };
   /* Index einer Mission nach Kennung; alles andere (Index, 'test') kommt unverändert zurück. */
-  SP.missionIdx = function (id) { const i = SP.LEVELS.findIndex(function (l) { return l.id === id; }); return i < 0 ? id : i; };
+  SP.missionIdx = function (id) { const i = SP.LEVELS.concat(SP.ZUSATZ).findIndex(function (l) { return l.id === id; }); return i < 0 ? id : i; };
 })();

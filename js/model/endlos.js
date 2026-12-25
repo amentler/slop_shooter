@@ -34,7 +34,7 @@
     jeMission: 2,                       // von null: so viele geschaffte Etappen zählen wie eine abgeschlossene Mission
     drops: { schiff: null, neu: [8, 12] },   // Sekunden zwischen zwei großen Drops (5.3); null = wie in der Kampagne (SP.DROP_EVERY)
     wegMax: 8,
-    einstellungen: ['dev', 'hilfe', 'shake', 'vibe', 'bloom', 'grafik', 'hand', 'balken', 'volFx', 'volMu']   // gelten in beiden Ständen
+    einstellungen: ['dev', 'hilfe', 'shake', 'vibe', 'blitze', 'bloom', 'grafik', 'hand', 'balken', 'volFx', 'volMu']   // gelten in beiden Ständen
   };
   const KEY_LAUF = SP.META.saveKey + SP.META.brokenSuffix + '-lauf';   // hier wird ein beschädigter Lauf aufgehoben
   const SEED_MAX = 2147483648;
@@ -45,6 +45,9 @@
   function E() { return SP.root.endlos; }
   function lauf(art) { const e = E(); return e && has(e.lauf, art) ? e.lauf[art] : null; }
   function missionen() { return Object.keys(SP.root.completed).length; }
+  /* Bosse, die in den Etappen dieses Laufs vorkommen dürfen: denen man schon begegnet ist. Steht im Lauf und ändert sich nur mit einer geschafften Etappe,
+     sonst sähe die angekündigte Etappe nach einem Kampagnenflug anders aus. In Fassung 1 der Kampagne unnötig (null): Dort trifft man sie der Reihe nach. */
+  function bosse() { return SP.KAMPAGNE.aktiv < 2 ? null : SP.ENDLOS_REIHE.map(function (l) { return l.boss; }).filter(function (b, i) { return !i || SP.root.bossw[b] || SP.bossBesiegt(b); }); }
   function gutschrift(stand, n) { stand.credits = Math.min(SP.ECO.cap, stand.credits + Math.max(0, Math.floor(n))); }
   function frischBest() { return { et: 0, gef: 0, pkt: 0, t: 0, n: 0, schiff: '', slots: [] }; }
   function frischSum() { return { cr: 0, kills: 0, pkt: 0, t: 0, bosse: 0, funde: 0, et: 0, gef: 0, sold: 0, meil: 0, rez: 0 }; }
@@ -147,6 +150,7 @@
       sum: { cr: int(u.cr), kills: int(u.kills), pkt: int(u.pkt), t: zahl(u.t), bosse: int(u.bosse), funde: int(u.funde), et: int(u.et, nr - 1), gef: zahl(u.gef, 999), sold: int(u.sold), meil: int(u.meil), rez: int(u.rez, 9999) }
     };
     if (Array.isArray(r.weg)) r.weg.slice(-Z.wegMax).forEach(function (x) { const t = JSON.stringify(x); if (x !== null && t !== undefined && t.length <= 2000) l.weg.push(JSON.parse(t)); });
+    if (Array.isArray(r.bosse)) l.bosse = r.bosse.filter(function (b) { return typeof b === 'string' && has(SP.BOSSES, b); }).slice(0, 30);
     if (art === 'neu') l.stand = SP.normSave(r.stand);
     return l;
   }
@@ -222,6 +226,7 @@
     const e = E(), seed = Math.floor(SP.rng() * SEED_MAX), b = e.best[art];
     b.n++;
     const l = e.lauf[art] = { id: art + '-' + b.n + '-' + seed.toString(36), seed: seed, c: Math.min(SP.STUFE_MAX, missionen()), nr: 1, wahl: null, weg: [], kapsel: Z.kapsel, paid: 0, zu: false, sum: frischSum() };
+    if (bosse()) l.bosse = bosse();
     if (art === 'neu') { l.stand = SP.normSave(null); l.stand.credits = Z.startkasse; }
     betreten(art);
     return done({ art: art, id: l.id, nr: l.nr, vorher: vorher });
@@ -271,6 +276,7 @@
     if (r.boss || r.kapsel) l.kapsel = Z.kapsel;
     if (r.weg !== undefined && r.weg !== null) { l.weg.push(r.weg); l.weg = l.weg.slice(-Z.wegMax); }
     l.nr = out.nr; l.paid = 0; l.wahl = null;
+    if (l.bosse && bosse()) l.bosse = bosse();
     /* Sold: was die Kampagne von einer Etappe von null hat */
     if (a === 'neu' && u.et <= Z.soldMax) { out.sold = SP.endlosSold(l.c); gutschrift(w, out.sold); u.sold += out.sold; }
     /* Meilensteine: ein unbekanntes Rezept und eine Prämie für die Kampagne; auch übersprungene, sobald die Etappe darüber geschafft ist */
