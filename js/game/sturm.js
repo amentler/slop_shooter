@@ -1,6 +1,6 @@
 /* Gewitter des Endlosmodus im Flug (ENDLOS.md 3.7, Werte: SP.ENDLOS.sturm und verschaerfungen): Schwärme aus vielen schwachen Gegnern, Elitegegner,
    letzte Schüsse, Verschärfungen des Sektors und der Kettenknall veredelter Waffen. Alles hängt an S.endlos.sturm; bis Etappe 5 und in der
-   Kampagne ist es null, dann tut keine Funktion hier etwas. Schwarmgegner tragen e.leicht: Sie zählen nicht zur Gegnergrenze der Wellenuhr.
+   Kampagne ist es null, dann tut keine Funktion hier etwas. Schwarmgegner tragen e.schwarm: Sie zählen nicht zur Gegnergrenze der Wellenuhr.
    Jede Menge ist gedeckelt: Schwarm im Bild (feld), Knalle je Sekunde (jeSek) und wartende Knalle (warten), letzte Schüsse je Sekunde (racheJe). */
 (function () {
   'use strict';
@@ -45,10 +45,10 @@
     function (i, n) { const a = i * 2.4, r = 0.32 * Math.sqrt((i + 0.5) / n); return [0.5 + r * Math.cos(a), 2.5 + 7 * r * Math.sin(a)]; }                 // Pulk
   ];
   function leicht(e) {
-    e.leicht = true; e.brood = true; e.r *= Q.groesse; e.R *= Q.groesse; e.z *= Q.groesse; e.hp = e.maxhp = e.hp * Q.leben;
+    e.schwarm = true; e.brood = true; e.r *= Q.groesse; e.R *= Q.groesse; e.z *= Q.groesse; e.hp = e.maxhp = e.hp * Q.leben;
     return e;
   }
-  function imFeld() { let n = 0; for (const e of G.S.enemies) if (e.leicht && !e.dead) n++; return n; }
+  function imFeld() { let n = 0; for (const e of G.S.enemies) if (e.schwarm && !e.dead) n++; return n; }
   function schwarm() {
     const S = G.S, X = S.endlos.sturm, eng = X.gang && S.t > X.gang[0] - 1 && S.t < X.gang[1], n = Math.min(X.z.n, X.z.feld - imFeld());
     if (n < 3) return;
@@ -85,7 +85,7 @@
     const S = G.S, X = S.endlos.sturm;
     if (X.vorrat < 1 || X.knalle.length >= N.warten) return;
     X.vorrat--;
-    X.knalle.push({ t: S.t + 0.07, x: e.x, y: e.y, st: st, glied: glied, r: N.radius[st - 1], dmg: e.leicht ? 0 : e.maxhp * N.schaden, color: w && w.color || S.ship.color, w: w });
+    X.knalle.push({ t: S.t + 0.07, x: e.x, y: e.y, st: st, glied: glied, r: N.radius[st - 1], dmg: e.schwarm ? 0 : e.maxhp * N.schaden, color: w && w.color || S.ship.color, w: w });
   }
   /* Aufruf aus kill (combat.js) für jeden Abschuss */
   sys.sturmTod = function (e) {
@@ -104,7 +104,7 @@
     if (st >= N.entladung.ab && ++X.voll >= N.entladung.je[Math.min(N.entladung.je.length - 1, st - N.entladung.ab)]) { X.voll = 0; entladung(e, st, w); }
   };
   function treffen(o, q) {   // o vom Knall q getroffen
-    if (o.leicht) { o.glied = q.glied; o.knallS = q.st; o.knallW = q.w; sys.damage(o, o.hp + 1, false, true); return; }
+    if (o.schwarm) { o.glied = q.glied; o.knallS = q.st; o.knallW = q.w; sys.damage(o, o.hp + 1, false, true); return; }
     if (q.dmg) sys.damage(o, q.dmg, false);
     if (q.st >= N.glut && !o.dead && q.w) { o.burn = Math.max(o.burn, q.w.dps ? q.w.dps * 0.1 : 0); o.burnT = 2; }
   }
@@ -118,7 +118,7 @@
     let n = q.glied === 1 ? N.funken[q.st - 1] : 0;
     if (n) for (const o of S.enemies) {
       if (!n) break;
-      if (o.dead || !o.leicht || o.y < 0) continue;
+      if (o.dead || !o.schwarm || o.y < 0) continue;
       const dx = o.x - q.x, dy = o.y - q.y; if (dx * dx + dy * dy > 170 * 170) continue;
       n--; sys.bogen(q.x, q.y, o.x, o.y, q.color, 0); o.glied = 9; o.knallS = q.st; o.knallW = q.w; sys.damage(o, o.hp + 1, false, true);
     }
@@ -130,7 +130,7 @@
   function entladung(e, st, w) {
     const S = G.S, X = S.endlos.sturm, col = w && w.color || S.ship.color;
     FX.sturm(e.x, e.y, 260, 6, col); SP.audio.play('boomBig');
-    for (const o of S.enemies) if (o.leicht && !o.dead && o !== e && o.y > -o.r) { const dx = o.x - e.x, dy = o.y - e.y; X.knalle.push({ t: S.t + 0.05 + Math.sqrt(dx * dx + dy * dy) / 700, x: o.x, y: o.y, st: st, nur: o, color: col, w: w }); }
+    for (const o of S.enemies) if (o.schwarm && !o.dead && o !== e && o.y > -o.r) { const dx = o.x - e.x, dy = o.y - e.y; X.knalle.push({ t: S.t + 0.05 + Math.sqrt(dx * dx + dy * dy) / 700, x: o.x, y: o.y, st: st, nur: o, color: col, w: w }); }
     if (S.boss && !S.boss.dead) sys.damage(S.boss, S.boss.maxhp * N.entladung.boss, false, true);
   }
 

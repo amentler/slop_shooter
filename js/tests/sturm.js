@@ -34,7 +34,7 @@
       let S = auf(5); const f5 = S.endlos.sturm === null; sys.sturmSchritt(1); const f5b = S.enemies.length === 0;
       S = auf(30); let X = S.endlos.sturm; sys.sturmDev.schwarm(); const n1 = S.enemies.length; sys.sturmDev.schwarm(); sys.sturmDev.schwarm(); sys.sturmDev.schwarm();
       const voll = S.enemies.length <= X.z.feld && S.enemies.length > X.z.feld - 3, roh = SP.ENEMIES.drone, d = S.enemies.filter(function (e) { return e.type === 'drone'; })[0];
-      ok('ST Schwarm: so viele Gegner wie geplant (' + n1 + '), schwach und kleiner, höchstens ' + X.z.feld + ' im Bild; er hält die Wellenuhr nicht auf, vor Etappe 6 gibt es keinen', f5 && f5b && n1 === X.z.n && voll && S.enemies.every(function (e) { return e.leicht && e.x > 0 && e.x < SP.gfx.view.W && e.y < 0; }) && t.near(d.hp, roh.hp * S.L.hpMul * Q.leben) && !sys.endlosVoll());
+      ok('ST Schwarm: so viele Gegner wie geplant (' + n1 + '), schwach und kleiner, höchstens ' + X.z.feld + ' im Bild; er hält die Wellenuhr nicht auf, vor Etappe 6 gibt es keinen', f5 && f5b && n1 === X.z.n && voll && S.enemies.every(function (e) { return e.schwarm && e.x > 0 && e.x < SP.gfx.view.W && e.y < 0; }) && t.near(d.hp, roh.hp * S.L.hpMul * Q.leben) && !sys.endlosVoll());
 
       /* Eine freie Bahn in jeder Formation */
       let eng = 0; for (let i = 0; i < 10; i++) { S.enemies.length = 0; X.z = Object.assign({}, X.z, { feld: 99 }); sys.sturmDev.schwarm(); const xs = S.enemies.map(function (e) { return e.x; }).concat([0, SP.gfx.view.W]).sort(function (a, b) { return a - b; }); let g = 0; for (let j = 1; j < xs.length; j++) g = Math.max(g, xs[j] - xs[j - 1]); if (g < Q.luecke * 0.9) eng++; }
@@ -58,7 +58,7 @@
       ok('ST Lohn: 5000 Schwarmgegner bringen genau ihren Anteil der Etappe in höchstens ' + (Q.stuecke + 2) + ' Münzen (' + summe + ' von ' + topf + ')', summe <= topf && summe >= topf * 0.97 && stueck <= Q.stuecke + 2);
 
       /* Zusammenstoß: kostet wie ein Geschoss, nicht den ganzen Schild */
-      S.p.inv = 0; S.p.shield = S.maxShield = 1e6; S.st.hull = S.p.hull = 1e6; const e = sys.spawnEnemy('drone', S.p.x, S.p.y); e.leicht = true; sys.schwarmRamm(e);
+      S.p.inv = 0; S.p.shield = S.maxShield = 1e6; S.st.hull = S.p.hull = 1e6; const e = sys.spawnEnemy('drone', S.p.x, S.p.y); e.schwarm = true; sys.schwarmRamm(e);
       ok('ST Zusammenstoß: Der Schwarmgegner zerplatzt, der Schild verliert so viel wie bei einem Geschoss', e.dead && S.p.shield < 1e6 && S.p.shield > 1e6 - 3 * Q.ramm * S.L.dmgMul);
 
       /* Mehr Treffer, dafür leichtere */

@@ -39,7 +39,7 @@
 
   /* ---------- Grenzen (3.5) ---------- */
   function klein(e) { return KLEIN[e.def.ai] === true; }
-  function zaehlt(e) { return !e.def.solid && !e.def.rand && !e.leicht; }   // Gelände und Randgeschütze sind keine Gegner im Sinn der Grenze, Schwärme haben ihre eigene (sturm.js)
+  function zaehlt(e) { return !e.def.solid && !e.def.rand && !e.schwarm; }   // Gelände und Randgeschütze sind keine Gegner im Sinn der Grenze, Schwärme haben ihre eigene (sturm.js)
   /* Ist das Feld voll? Ohne typ: lebende Gegner (die Wellenuhr wartet). Mit typ: Nachwuchs dieser Art setzt aus – Minen und
      Scherben an ihrer eigenen Grenze, alles andere an der der Gegner. */
   sys.endlosVoll = function (typ) {
@@ -63,7 +63,7 @@
   sys.endlosSchritt = function (dt) {
     const S = G.S, E = S.endlos, p = S.p, M = E.max;
     let n = 0, k = 0, l = 0;
-    for (const e of S.enemies) { if (e.dead) continue; if (e.leicht) l++; else if (klein(e)) k++; else if (zaehlt(e)) n++; }
+    for (const e of S.enemies) { if (e.dead) continue; if (e.schwarm) l++; else if (klein(e)) k++; else if (zaehlt(e)) n++; }
     if (l > M.schwarm) M.schwarm = l;
     M.summe += S.eb.length; M.n++;
     sys.sturmSchritt(dt);
