@@ -215,8 +215,8 @@
     const mild = Q.licht ? K.mild : 1;
     if (!e.wach && rand > -K.nah) { const v = Math.sqrt(p.vx * p.vx + p.vy * p.vy); if (v > K.leise) reizen(e, K.hektik * mild * dt * Math.min(1.5, v / K.leise - 1) * Math.min(1, 1 + rand / K.nah)); }   // Hast dicht daneben
     if (!(tief > 0)) return;
-    if (e.wach) { if (p.inv <= 0 && !(p.touchT > 0)) { sys.hurt(K.ram * S.L.dmgMul, { hit: K.stoss, wer: e.def.name }, nx, ny); p.touchT = 0.9; } }
-    else if (e.rempT <= 0) { e.rempT = K.rempelTakt; FX.ring(p.x - nx * 8, p.y - ny * 8, 18, K.farbe.unruhig, 0.3); reizen(e, K.rempler * mild); }
+    if (e.wach) { sys.rammen(e, dt); return; }   // wie jeder mittlere Gegner: Abprall (rammen.js)
+    if (e.rempT <= 0) { e.rempT = K.rempelTakt; FX.ring(p.x - nx * 8, p.y - ny * 8, 18, K.farbe.unruhig, 0.3); reizen(e, K.rempler * mild); }
     /* Ruhige schieben sanft beiseite: kein Schaden. Am unteren Rand geht es zur Seite, damit niemand festhängt. */
     if (ny > 0 && p.y >= V.H - V.bot - 1) { ny = 0; nx = nx < 0 ? -1 : 1; if (p.x < 40) nx = 1; else if (p.x > W - 40) nx = -1; }
     const m = Math.min(tief, K.stups * dt), x = cap(p.x + nx * m, 14, W - 14), y = cap(p.y + ny * m, 50, V.H - V.bot);

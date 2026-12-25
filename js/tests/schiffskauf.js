@@ -9,6 +9,7 @@
     const ort = function () { return UI.view() + ' ' + UI.ws.tab() + ' ' + UI.bench.state().shop; }, dock = function () { return UI.view() === 'werkstatt' && UI.ws.tab() === 'lager' && !UI.schiffe.offen(); };
     const meldung = function () { return q('#toast').classList.contains('on') ? q('#toast').textContent : ''; }, stumm = function () { q('#toast').classList.remove('on'); };
     const neu = function (geld, n) { SP.resetSave(); const s = SP.save; s.credits = geld; for (let i = 0; i < (n || 0); i++) s.completed[SP.LEVELS[i].id] = true; UI.show('menu'); UI.wsTab('lager'); UI.wsShips(false); UI.show('werkstatt'); return s; };
+    const spaeter = function () { return !!(q('.hg-go').dataset.sure = 1); };   // die Rückfrage liegt schon länger zurück: ein Doppeltipp kauft nicht
     const breit = window.innerWidth >= 1100;   // am PC ist der Händler immer offen: dort zeigt „Zurück" nur wieder sein erstes Regal
 
     let s = neu(0);
@@ -22,7 +23,7 @@
     const h = q('.dock-neu'), c1 = !!h && h.textContent.indexOf('Stiletto') >= 0 && h.scrollWidth <= h.clientWidth && !!q('.dock-shipbtn.punkt') && !meldung();
     UI.show('menu'); UI.show('werkstatt'); const c2 = !!q('.dock-neu') && !meldung(); UI.wsTab('waffen'); const c3 = !!q('.b-seg.punkt[data-arg="schiffe"]');
     ok('SK Reicht das Geld, nennt die Werkstatt das Schiff dauerhaft und ohne Meldung; der Händler trägt den Punkt', c1 && c2 && c3);
-    UI.wsTab('lager'); const d1 = tap('.dock-neu') && !!q('.hg-tile.on[data-arg="stilett"]') && tap('.hg-go') && s.ship === 'vanguard' && ort() === 'werkstatt haendler schiffe' && tap('.hg-go');
+    UI.wsTab('lager'); const d1 = tap('.dock-neu') && !!q('.hg-tile.on[data-arg="stilett"]') && tap('.hg-go') && s.ship === 'vanguard' && ort() === 'werkstatt haendler schiffe' && spaeter() && tap('.hg-go');
     ok('SK Kauf in der Werkstatt: einmal nachgefragt, danach steht man mit dem neuen Schiff im Dock, ohne Meldung und ohne Hinweis', d1 && s.ship === 'stilett' && s.credits === 0 && !UI.schiffe.offen() && (breit || dock()) && q('.dock-bay').dataset.ship === 'stilett' && !q('.dock-neu') && !q('.punkt') && !meldung());
     UI.wsTab('schiffe'); const e1 = tap('.hg-tile[data-arg="vanguard"]') && tap('.hg-go[data-act="selectShip"]') && s.ship === 'vanguard' && !UI.schiffe.offen();
     UI.wsTab('schiffe'); const e2 = tap('.hg-tile[data-arg="vanguard"]') && tap('.hg-go') && !UI.schiffe.offen() && UI.view() === 'werkstatt';
@@ -44,7 +45,7 @@
       s = neu(0, 4); SP.importSave(SP.exportSave()); act.endlosStart('neu', { ersetzen: true }); UI.wsTab('lager'); UI.show('werkstatt');
       const l = SP.save, i0 = zurueck() === '‹ Station'; l.credits = 12000; UI.render();
       const i1 = !!q('.dock-neu') && tap('.dock-neu') && zurueck() === '‹ Workshop' && tap(ZU) && UI.view() === 'werkstatt' && zurueck() === '‹ Station' && SP.endlosAktiv() === 'neu';
-      const i2 = tap('.dock-neu') && tap('.hg-go') && tap('.hg-go') && l.ship === 'stilett' && l.credits === 0 && UI.view() === 'werkstatt' && !UI.schiffe.offen() && tap(ZU) && UI.view() === 'endlos';
+      const i2 = tap('.dock-neu') && tap('.hg-go') && spaeter() && tap('.hg-go') && l.ship === 'stilett' && l.credits === 0 && UI.view() === 'werkstatt' && !UI.schiffe.offen() && tap(ZU) && UI.view() === 'endlos';
       ok('SK Endlosmodus: Hinweis, Kauf aus der Laufkasse und Rückweg über das Dock zur Station', i0 && i1 && i2 && !SP.has(SP.root.ships, 'stilett'));
       act.endlosEnde();
     } finally { SP.persist = persist; }

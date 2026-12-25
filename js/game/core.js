@@ -54,12 +54,14 @@
     window.addEventListener('keydown', function (e) {
       if (!S || /^(TEXTAREA|INPUT)$/.test(e.target.tagName)) return;   // Notiz zum Flug
       keys[e.code] = true;
+      if (e.repeat) { if (e.code === 'Space' || e.code.indexOf('Arrow') === 0) e.preventDefault(); return; }   // gehalten: schaltet nicht noch einmal
       if (e.code === 'Space') { G.skill(); e.preventDefault(); }
       else if (e.code === 'Escape' || e.code === 'KeyP') { if (!S.ended) G.setPaused(!paused); }
       else if (/^Digit[1-6]$/.test(e.code)) G.toggleWeapon(e.code === 'Digit6' && S.weapons.length && S.weapons[S.weapons.length - 1].co ? S.weapons.length - 1 : +e.code.slice(5) - 1);   // 6 = Waffe des Co-Piloten (immer der letzte Knopf)
       else if (e.code.indexOf('Arrow') === 0) e.preventDefault();
     });
     window.addEventListener('keyup', function (e) { keys[e.code] = false; });
+    window.addEventListener('blur', function () { for (const k in keys) keys[k] = false; });   // das Loslassen kommt dann nicht mehr an
     document.addEventListener('visibilitychange', function () {
       if (document.hidden) { fing.length = 0; bank(true); if (S && !S.ended && !paused) G.setPaused(true); }
     });
@@ -116,7 +118,7 @@
   G.toggleWeapon = function (i) {
     if (!S || !S.weapons[i] || S.ended) return;
     const w = S.weapons[i];
-    if (w.charge) { if (w.ready && !S.p.overheat && !S.p.dead && !paused && !sys.ausgefallen(w)) return w.trig = true; return; }
+    if (w.charge) { if (w.ready && !S.p.overheat && !S.p.dead && !paused && !sys.ausgefallen(w) && !sys.stumm()) return w.trig = true; return; }
     w.on = !w.on; S.beams.length = 0; sys.weaponButtons();
   };
   sys.testUp = testUp; sys.testKeys = testKeys; sys.testCoKey = testCoKey;
@@ -137,7 +139,7 @@
       up: Object.keys(SP.PICKUPS).reduce(function (a, k) { a[k] = 0; return a; }, {}),
       pickups: [], coins: [], wings: [], wingT: 0, dropT: rand(6, 10), smallT: rand(2, 4), maxShield: st.shield, crit: st.crit, spT: 1, spK: 0,
       p: { x: W / 2, y: V.H - V.bot - 82, tx: W / 2, ty: V.H - V.bot - 82, vx: 0, vy: 0, bank: 0, hull: st.hull, shield: st.shield,
-           sDelay: 0, inv: 0, hitT: 0, cd: 0, cdMax: st.cd, heat: 0, overheat: false, kuehl: 0, zieht: false, energy: st.energyCap, pf: 1, reflectT: 0, kvx: 0, kvy: 0, kt: 0.13, effT: 0, stunT: 0, rootT: 0, flingT: 0, touchT: 0, softT: 0, joltT: 0, ausT: 0, ausRuhe: 0, ausW: -1, rot: 0, skill: null, skillT: 0, dead: false, flash: 0 }
+           sDelay: 0, inv: 0, hitT: 0, cd: 0, cdMax: st.cd, heat: 0, overheat: false, kuehl: 0, zieht: false, energy: st.energyCap, pf: 1, reflectT: 0, kvx: 0, kvy: 0, kt: 0.13, effT: 0, stunT: 0, rootT: 0, flingT: 0, touchT: 0, softT: 0, joltT: 0, ausT: 0, ausRuhe: 0, ausW: -1, ramT: 0, rot: 0, skill: null, skillT: 0, dead: false, flash: 0 }
     };
   };
   /* st = Etappe (0 = erste); sum = was frühere Etappen desselben Zeitraffers ergaben (G.simulate);
