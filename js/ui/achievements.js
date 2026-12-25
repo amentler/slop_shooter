@@ -9,9 +9,16 @@
   const lohn = function (a) { return a.lack ? '<span class="erf-l" style="--c:' + SP.LACKE[a.lack].c + ';--g:' + SP.LACKE[a.lack].g + '"><i></i>Paint: ' + SP.LACKE[a.lack].n + '</span>' : a.titel ? 'Title: ' + SP.TITEL[a.titel] : a.cr ? '+' + H.cr(a.cr) : ''; };
 
   /* ---------- Einblendung ----------
-     Klein, oben in der Mitte unter den Balken; im Kampf gegen Boss oder Wächter wartet sie bis danach. Mehr als zwei auf einmal werden eine Meldung. */
-  const ZEIT = 2800, warte = []; let uhr = 0, frei = 0;
-  const gehalten = function () { const S = SP.game.S; return !!S && !S.ended && !S.over && !!(S.boss || S.guard || SP.game.isPaused()); };
+     Klein, oben in der Mitte unter den Balken; im Kampf gegen Boss oder Wächter wartet sie bis danach. Mehr als zwei auf einmal werden eine Meldung.
+     Zwischen den Flügen erscheint sie nur im Hauptmenü und auf der Seite der Achievements (ORTE): In Werkstatt, Hangar, Zwischenstation
+     und über einem offenen Fenster läge sie auf Hitze, Energie oder Kontostand. Dort wartet sie; was ein Flug brachte, steht im Ergebnisfenster. */
+  const ZEIT = 2800, ORTE = ['menu', 'erfolge'], warte = []; let uhr = 0, frei = 0;
+  const gehalten = function () {
+    const S = SP.game.S;
+    if (S && !S.ended) return !S.over && !!(S.boss || S.guard || SP.game.isPaused());
+    return $('scr-game').classList.contains('on') || ORTE.indexOf(UI.view()) < 0;   // Flugschirm ohne laufenden Flug: Das Ergebnisfenster ist offen
+  };
+  UI.erfolgHalt = gehalten;   // für den Selbsttest
   function karte(k) {
     return gfx.abzeichen(k.z, k.c, true) + '<span><small>' + k.kopf + '</small><b>' + k.n + '</b>' + (k.unten ? '<small class="u">' + k.unten + '</small>' : '') + '</span>';
   }
@@ -26,15 +33,28 @@
       for (let i = warte.length - 1; i >= 0; i--) if (warte[i].a) warte.splice(i, 1);
       k = { z: 'pokal', c: '#ffe066', kopf: 'Achievements', n: l.length + ' unlocked', unten: l.slice(0, 2).map(function (x) { return x.n; }).join(', ') + ' and ' + (l.length - 2) + ' more' };
     }
-    el.classList.toggle('flug', $('scr-game').classList.contains('on')); el.classList.toggle('rand', $('overlay').classList.contains('on')); el.innerHTML = karte(k); el.classList.add('on'); frei = jetzt + ZEIT;
+    el.classList.toggle('flug', $('scr-game').classList.contains('on')); el.classList.remove('rand'); el.innerHTML = karte(k); el.classList.add('on'); frei = jetzt + ZEIT;
     SP.audio.play('erfolg');
   }
+  /* d = { neu: [Achievement], medaille } -> Karten für Einblendung und Ergebnisfenster */
+  function karten(d) {
+    const l = d.neu.map(function (a) { return { a: a, z: zeichen(a), c: FARBE[a.g], kopf: 'Achievement', n: a.n, unten: lohn(a) }; });
+    const m = d.medaille; if (m && m.neu) l.push({ z: 'medaille', c: SP.MEDAILLEN.farbe[m.art], kopf: 'Medal', n: SP.MEDAILLEN.name[m.art] + ' · ' + m.name, unten: m.rate === null ? '' : m.rate.toFixed(1) + ' hits per minute' });
+    return l;
+  }
   SP.on('erfolg', function (d) {
-    d.neu.forEach(function (a) { warte.push({ a: a, z: zeichen(a), c: FARBE[a.g], kopf: 'Achievement', n: a.n, unten: lohn(a) }); });
-    const m = d.medaille; if (m && m.neu) warte.push({ z: 'medaille', c: SP.MEDAILLEN.farbe[m.art], kopf: 'Medal', n: SP.MEDAILLEN.name[m.art] + ' · ' + m.name, unten: m.rate === null ? '' : m.rate.toFixed(1) + ' hits per minute' });
+    warte.push.apply(warte, karten(d));
     if (warte.length && !uhr) { uhr = window.setInterval(naechste, 250); }
     marke();
   });
+  /* Für das Ergebnisfenster (shell.js): was der letzte Flug brachte, höchstens MEHR Karten und der Rest als Zahl; leer ohne Neues.
+     Was dort steht, wird nicht noch einmal eingeblendet. */
+  const MEHR = 2;
+  UI.erfolgFenster = function () {
+    const d = E.letzterFlug(), l = d ? karten(d) : []; if (!l.length) return '';
+    UI.erfolgTakt(true);
+    return '<div class="erf-flug">' + l.slice(0, MEHR).map(function (k) { return '<div class="erf-z">' + karte(k) + '</div>'; }).join('') + (l.length > MEHR ? '<p class="dim">and ' + (l.length - MEHR) + ' more on the Achievements page</p>' : '') + '</div>';
+  };
   window.addEventListener('load', function () { window.setTimeout(function () { if (E.pruefen().length) SP.emit('save'); marke(); }, 0); });   // rückwirkend: was der geladene Stand belegt
   UI.erfolgWarte = function () { return warte.slice(); };   // für den Selbsttest
   UI.erfolgTakt = function (leeren) { if (leeren) { warte.length = 0; } frei = 0; naechste(); };

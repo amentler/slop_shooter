@@ -677,10 +677,24 @@ button.b-out { cursor: pointer; } button.b-out:active { filter: brightness(1.3);
 /* Niederlage: wodurch und wie knapp (UI.ursache in js/ui/shell.js) */
 .box .ursache { margin: -2px 0 0; padding: 7px 8px; font-size: 14px; line-height: 1.4; color: var(--c-text); border-radius: var(--r-m); background: rgba(255,77,109,.1); } .box .ursache b { color: var(--c-text-hi); }
 .box .ursache .knapp, .box .ursache .knapp b { color: var(--c-credits); }
-/* lange Fundliste: nur der Bericht rollt, Überschrift und Knöpfe bleiben im Bild (im Querformat notfalls das ganze Fenster) */
-.box, .box .bericht { scrollbar-width: thin; scrollbar-color: var(--c-main) transparent; }
+/* Funde im Ergebnisfenster: Kacheln mit Bild (Waffe) oder Zeichen (Upgrade, wie im Flug); der beste Fund vorn, über die ganze Breite und in Gold */
+.funde { display: flex; flex-wrap: wrap; justify-content: center; align-content: flex-start; gap: 5px; padding: 1px; }
+.fund { display: flex; align-items: center; gap: 3px; min-height: 30px; padding: 1px 8px 1px 3px; border: 1px solid rgba(var(--c-line-rgb),.25); border-radius: var(--r-m); background: var(--c-tile); font-size: 12.5px; line-height: 1.2; text-align: left; }
+.fund b { font-weight: 600; color: var(--c-text-hi); } .fund canvas { width: 26px; height: 26px; flex: none; }
+.bz { width: 18px; height: 18px; flex: none; margin: 0 3px; fill: var(--tint, var(--c-credits)); filter: drop-shadow(0 0 3px var(--tint, var(--c-credits))); }
+.fund.best { flex: 1 0 100%; justify-content: center; gap: 6px; min-height: 48px; border-color: var(--c-credits); box-shadow: 0 0 12px -3px var(--c-credits); font-size: 15px; }
+.fund.best canvas { width: 40px; height: 40px; } .fund.best .bz { width: 26px; height: 26px; }
+.fund.best i { flex: none; margin-left: 4px; padding: 1px 8px; font-style: normal; font-size: 11px; font-weight: 600; color: var(--c-ink); background: var(--c-credits); border-radius: 9px; }
+/* Ergebnis eines Flugs: Titel in einer Zeile, zwei Knöpfe nebeneinander */
+.box.win h2, .box.lose h2 { font-size: 20px; letter-spacing: .08em; }
+.box .paar { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .box .paar .btn { padding-left: 6px; padding-right: 6px; }
+/* viele Funde: nur ihre Liste rollt (der beste bleibt oben stehen), Überschrift, Abrechnung und Knöpfe bleiben im Bild; reicht auch das
+   nicht, rollt das ganze Fenster. Andere Fenster mit langem Bericht: dort rollt der Bericht. */
+.box, .box .bericht, .funde { scrollbar-width: thin; scrollbar-color: var(--c-main) transparent; }
 .box { max-height: calc(100% - 24px); overflow-y: auto; touch-action: pan-y; } .box > * { flex: none; } .box .btn { min-height: 44px; }
 .box .bericht { flex: 0 1 auto; min-height: 84px; overflow-y: auto; touch-action: pan-y; overscroll-behavior: contain; }
+.box.win .bericht, .box.lose .bericht { flex: none; min-height: 0; overflow: visible; }
+.box .funde { flex: 0 1 auto; min-height: 52px; overflow-y: auto; touch-action: pan-y; overscroll-behavior: contain; }
 
 
 /* ===== 8 Testgelände ===== */
