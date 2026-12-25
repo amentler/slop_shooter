@@ -673,6 +673,7 @@ Gebaut ist eine erste Fassung mit Rohstoffen, Trägern und Formgebern (oben). Mi
 - [A] Die Werkbank ist Teil des Händlers. Ein entdecktes Rezept steht dort mit seinem Preis und lässt sich direkt bauen.
 - [A] Rezepte sind unsichtbar, bis man sie von Hand gefunden oder gekauft hat.
 - [A] Der Händler führt immer zehn unbekannte Rezepte, alle zum gleichen niedrigen Preis.
+- [A] Die Rezeptliste lässt sich pro Runde zweimal neu würfeln, und die Werte eines Rezepts (Basisschaden und so weiter) sieht man vor dem Kauf. [V] Gebaut: Würfeln ist kostenlos, zweimal je Flug, und übersteht das Neuladen. Das Rezeptblatt nennt Schaden, Schussfolge, Hitze, Strom und Verhalten; die Zutaten bleiben bis zum Kauf verdeckt.
 - [A] Rezepte von Waffen, die ein Gegner oder Boss trägt, führt er nie: Man findet sie im Kampf oder entdeckt sie an der Werkbank. Grundwaffen bleiben kaufbar.
 - [V] Unter „Meine Rezepte“ stehen die Signaturwaffen der Bosse, denen man begegnet ist, unbekannte als Schattenriss mit „trägt: Hydra“.
 - [A] Alle Rezepte sind nur in einem abschaltbaren Entwicklermodus sichtbar.

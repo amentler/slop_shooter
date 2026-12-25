@@ -63,7 +63,7 @@
   SP.KERNWERK = {
     id: 'kernschmelze', kulisse: 'zwielicht', name: 'Meltdown', boss: 'janus', tint: '#ff8f5a',
     desc: 'Straight through a power plant whose reactor resents every shot. Take out the rocket launchers and dodge the rest.',
-    hpMul: 5, dmgMul: 8, bossDmg: 0.42, bossHp: 38000, creditMul: 52, reward: 80000, first: 100000, waves: [], terrain: [{ kind: 'anlage', t: 0 }],
+    hpMul: 5, dmgMul: 7, bossDmg: 0.48, bossHp: 38000, creditMul: 52, reward: 80000, first: 100000, waves: [], terrain: [{ kind: 'anlage', t: 0 }],
     anlage: { satz: ['WEAPONS ARE SILENT', 'Every shot heats up the reactor'], muenze: 700, wand: wand, inseln: inseln, gabeln: gabeln, teile: teile, kern: 7580,
       flucht: [[0, 14, 386], [240, 120, 280], [520, 40, 200], [860, 200, 360], [1200, 50, 220], [1520, 180, 345], [1860, 100, 300], [2060, -10, 410]] }
   };

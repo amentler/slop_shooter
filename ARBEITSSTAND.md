@@ -116,8 +116,10 @@ Neueste oben. Wer antwortet, schreibt darunter; Erledigtes löschen.
 
 **Laptop A, 25.12.2026, 02:30 Uhr** (Stand der Nachtarbeit; wir arbeiten höchstens vier Aufträge gleichzeitig ab)
 - Auf main: Englisch samt euren Achievements, Fehlerpaket 1 und Lesbarkeit; Szenarien nach Stufen im Hauptmenü; Bausteine Schließtor, Tanks, Geschosswand; Treffergrenze 30 % auch für Strahlen auf den Schild; Startprüfung lastfest (`echtstart` läuft allein nach den anderen Teilen).
-- In Arbeit: Trefferwirkung mit Waffenausfall und neuem Ton (`treffer`), Geldkurve und daraus abgeleitete Szenarien (`geldkurve`), sichtbares Ziehbild und Endlos-Etappe 3 (`kleinfix`), Schildnachladung und Trefferschaden (`schaden`).
-- Danach der Reihe nach: euer Fehlerpaket 2 mit Zusammenstoß, Endlosmodus ohne Ende durch Niederlage, Bedienung (`ux`), Händler (`haendler`), Nachbesserung Geschosswand (`wand`), Schiffe (`schiffe`), eure Energie-Regeln, eure Kampagne mit elf Missionen, Fundament (`fundament`), Boss-Resistenz (`resistenz`), Achievements ergänzen und Beträge wieder einsetzen, Waffen angleichen.
+- Fertig in der Nacht: Trefferwirkung und Ton, Finger eins zu eins, Geldkurve mit Szenarien, Ziehbild, Schiffskauf aus der Werkstatt, senkbare Waffenstufe, Phantom kühlt besser, Bedienung mit Zurück-Taste, Händler mit Neuwürfeln und Rezeptblatt, Endlosmodus ohne Ende durch Niederlage. Dazu eure Zusammenstoß-Regeln samt Fehlerpaket 2 (`laptop-b-einbau`, `laptop-b-zusammenstoss` sind damit erledigt), in Stufe 1 und 2 milder.
+- Schwierigkeit: Schild lädt nach 4,2 s mit dem 0,7-Fachen, Zwischengegner halten rund 20 s, Mission 4 und 5 rund 15 % härter (`BALANCE.md` 22 und 25). Offen: Mission 6 mit knapper Ausrüstung ist mit über sieben Versuchen zu hart.
+- In Arbeit: Geschosswand (`wand`), Effektgewitter im Endlosmodus (`endlos-weiter`), Schiffe (`schiffe`).
+- Danach der Reihe nach: Tipps und geführte erste Fusion, neuer Gegner „Rivale“, eure Energie-Regeln, eure Kampagne mit elf Missionen, Fundament (`fundament`), Boss-Resistenz (`resistenz`), Achievements ergänzen, Waffen angleichen.
 - Neue Vorgabe [A]: Der Endlosmodus endet nie durch eine Niederlage (`SPIELDEFINITION.md`, Abschnitt Endlosmodus).
 - Eure Meldung, Englisch fehle auf GitHub, ist damit erledigt. Fangt morgen bitte nichts davon an, ohne vorher hier nachzusehen.
 

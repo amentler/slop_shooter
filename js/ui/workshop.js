@@ -35,8 +35,15 @@
      enthalten dann den Bonus des Co-Pilot-Sitzes (wie in SP.loadout). mf = Schadensfaktor ihres Waffenplatzes (Heck). */
   function weaponLine(k, st, co, mf) {
     st = st || SP.shipStats(SP.save.ship);
-    const w = SP.buildWeapon(k, st), fx = [], cm = (co ? SP.coFaktor(st, k) : 1) * (mf || 1);
+    const w = SP.buildWeapon(k, st), cm = (co ? SP.coFaktor(st, k) : 1) * (mf || 1);
     w.dmg *= cm; w.burn *= cm; w.dps *= cm;
+    const fx = wirkung(w);
+    return (w.rail ? 'Single shot across the whole lane' : FORMS[w.form]) + ' · Damage ' + num(w.dmg, 1) + ' · ' + num(w.rate, 1) + '/s' + (w.count > 1 ? ' · ' + w.count + (w.form === 'front' ? ' waves' : ' projectiles') : '') +
+      ' · DPS ' + num(w.dps) + ' · Heat ' + num(w.heat, 1) + '/s' + (fx.length ? ' · ' + fx.join(' · ') : '') + (w.art ? '<br><b>' + SP.ART[w.art].text + '</b>' : '');
+  }
+  /* Besonderheiten der fertigen Waffe w als Liste kurzer Wortgruppen (Waffenzeile, Blatt eines Rezepts) */
+  function wirkung(w) {
+    const fx = [];
     if (w.pierce > 0) fx.push(w.pierce > 50 ? 'pierces everything' : 'Pierce ' + w.pierce);
     if (w.burn > 0) fx.push('Burn ' + num(w.burn) + '/s');
     if (w.prall) fx.push(w.form === 'front' ? (w.prall > 1 ? 'turns back ' + w.prall + ' times' : 'turns back once') : (w.form === 'beam' ? 'bends ' : 'bounces ') + (w.prall > 1 ? 'up to ' + w.prall + ' times' : 'once'));
@@ -53,9 +60,9 @@
     if (w.homing || (w.aim && !/^Co: /.test(w.name))) fx.push('homing');
     if (w.aimR) fx.push('aims itself within radius ' + w.aimR + ' (cone ±' + SP.MOUNT.cone + '° around the mount\'s direction)');
     if (w.charge) fx.push('charges for ' + num(1 / w.rate, 1) + ' s, triggered by hand' + (w.salvo > 1 ? ' · salvo of ' + w.salvo : '') + (w.burst ? ' · beam ' + num(w.burst, 1) + ' s' : '') + (w.after ? ' · ' + w.after + ' follow-up blasts' : ''));
-    return (w.rail ? 'Single shot across the whole lane' : FORMS[w.form]) + ' · Damage ' + num(w.dmg, 1) + ' · ' + num(w.rate, 1) + '/s' + (w.count > 1 ? ' · ' + w.count + (w.form === 'front' ? ' waves' : ' projectiles') : '') +
-      ' · DPS ' + num(w.dps) + ' · Heat ' + num(w.heat, 1) + '/s' + (fx.length ? ' · ' + fx.join(' · ') : '') + (w.art ? '<br><b>' + SP.ART[w.art].text + '</b>' : '');
+    return fx;
   }
+  H.wirkung = function (k) { return wirkung(SP.buildWeapon(k, SP.shipStats(SP.save.ship))); };
   function heatText(ws, st) {
     const h = SP.heatInfo(ws, st);
     return 'Heat ' + num(h.gen, 1) + '/s with cooling ' + num(h.cool, 1) + '/s – ' +
