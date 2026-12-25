@@ -1348,3 +1348,27 @@ Mission 1 im Mittel der vier Fälle: 2,05 → 2,65 → jetzt 2,2 Versuche. Ob ei
 
 - Mission 1 bleibt mit passender Ausrüstung zu schwer (Soll 1 bis 2 Versuche), Mission 5 zu leicht (Soll 2 bis 3). Beides war schon vorher so.
 - Der Pilot flog am Spiegelbild 34 % der Zeit schneller als das Schiffstempo, jetzt 38 %. Gesenkt ist also die Spitze, nicht dieser Anteil.
+
+## 24. Phantom: Kühlung 17 → 20 (25.12.2026)
+
+Vorgabe: Mit drei Waffen soll man „einigermaßen klarkommen", nicht dauerhaft hitzefrei sein. Verglichen mit der Vanguard (Startschiff) und dem
+nächstteureren Falken (56 000).
+
+Im Flug: Zeitrafferpilot 2, volle Feuerrate, je zwei Etappen von Mission 2 und 3, sechs Zufallsreihen. Attribute 3, je ein Generator und Kühler
+Stufe 1, wo eine Fassung da ist, Waffenkühler 1. Normal = Laser 3, Streulauf 3, Napalmwerfer 2; heiß = Schmiedeschlag 3, Energieblase 3,
+Plasmaschrot 2 (je Feuerrate 2, Krit 1). Die Vanguard trägt nur die ersten beiden.
+
+| Schiff, Kühlung | normal: Hitze/s zu Kühlung, heiß nach | überhitzt M2 / M3 | heiß: Hitze/s zu Kühlung, heiß nach | überhitzt M2 / M3 |
+|---|---|---|---|---|
+| Vanguard 15 | 17,9 : 19,5, nie | 0 / 0 % | 22,4 : 19,5, 35 s | 1 / 0 % |
+| Phantom 17 (vorher) | 32,8 : 26,3, 16 s | 13 / 11 % | 50,8 : 26,3, 4 s | 43 / 42 % |
+| **Phantom 20 (jetzt)** | 32,8 : 30,4, 42 s | 4 / 3 % | 50,8 : 30,4, 5 s | 35 / 36 % |
+| Phantom 22 | 32,8 : 33,0, nie | 1 / 1 % | 50,8 : 33,0, 6 s | 31 / 28 % |
+| Falke 14, volle Kühlerfassung | 28,8 : 36,0, nie | 0 / 0 % | 44,7 : 36,0, 11 s | 10 / 10 % |
+
+Gerechnet über 60 zufällige Dreiergruppen aus Zweier-Fusionen der Stufe 2 mit derselben Ausstattung: Anteil Feuerzeit 81 → 88 % (Vanguard 94,
+Falke 97), dauerhaft kühl 23 → 45 % der Gruppen (Falke 78), Dauerschaden/s 353 → 387. Ohne jeden Kühler 43 → 51 %.
+
+- Mit 22 hielten die normalen drei Waffen ewig. 20 lässt Abstand dazu: Sie überhitzen selten, aber sie überhitzen.
+- Die kleine Kühlerfassung (25 %) bleibt. Hitze ist weiter die Schwäche der Phantom; heiße Fusionen verlangen Waffenkühler, eine gedrosselte
+  Feuerrate oder eine gesenkte Waffenstufe.

@@ -36,7 +36,7 @@
   function platz(c, i) {
     const k = c.waffen[i], p = SP.parseKey(k), offen = E.platz === i, m = i === CO ? null : SP.mountAt(c.schiff, i), ort = i === CO ? 'Cockpit' : { bug: 'Bow', fluegel: 'Wing', heck: 'Stern', seite: 'Side' }[m && m.art] || 'Slot';
     return '<div class="ps-p' + (offen ? ' on' : '') + '"><button class="ps-k" data-act="psPlatz" data-arg="' + i + '" aria-expanded="' + offen + '">' + (p ? '<canvas class="wicon" data-k="' + esc(k) + '" width="96" height="96"></canvas>' : '<i class="ps-leer">+</i>') +
-      '<span><small>' + (i === CO ? '' : (i + 1) + ' · ') + ort + (m && m.leicht ? ' · light' : '') + '</small><b>' + (p ? name(p.id) : 'empty') + '</b></span>' + (p ? '<em>Lv. ' + p.lvl + (p.rate || p.crit ? ' · F' + (p.soll < p.rate ? p.soll + '/' : '') + p.rate + ' C' + p.crit : '') + '</em>' : '') + '</button>' +
+      '<span><small>' + (i === CO ? '' : (i + 1) + ' · ') + ort + (m && m.leicht ? ' · light' : '') + '</small><b>' + (p ? name(p.id) : 'empty') + '</b></span>' + (p ? '<em>Lv. ' + H.stufe(p) + (p.rate || p.crit ? ' · F' + (p.soll < p.rate ? p.soll + '/' : '') + p.rate + ' C' + p.crit : '') + '</em>' : '') + '</button>' +
       (offen ? '<div class="ps-e">' + (p ? '<div class="ps-g vier">' + wahl('lvl:' + i, p.lvl, stufen(1, SP.WEAPON_MAX_LVL), 'Level') + wahl('rate:' + i, p.rate, stufen(0, SP.WUP_MAX), 'Fire Rate') + wahl('crit:' + i, p.crit, stufen(0, SP.WUP_MAX), 'Crit') +
         wahl('kuehl:' + i, c.kuehler[i], stufen(0, SP.EQ_MAX_LVL), 'Cooler') + '</div>' : '') + '<div class="ps-s"><input id="ps-such" type="search" placeholder="Find weapon" aria-label="Find weapon" autocomplete="off" value="' + esc(E.such) + '">' +
         (p ? btn('psWaffe', '', 'Clear') : '') + '</div><div id="ps-liste">' + kacheln(c) + '</div></div>' : '') + '</div>';
@@ -79,7 +79,7 @@
     setz(function (c) {
       if (q[0] === 'schiff') { c.schiff = v; E.platz = -1; } else if (q[0] === 'm') { c.m = +v; c.e = 0; c.boss = false; } else if (q[0] === 'ziel') { c.e = +v.split(':')[0]; c.boss = v.split(':')[1] === '1'; }
       else if (q[0] === 'wing') c.wing = +v; else if (q[0] === 'attr') c.punkte[+q[1]] = +v * SP.ATTR_PTS; else if (q[0] === 'geraet') c.geraete[q[1]][+q[2]] = v || null; else if (q[0] === 'kuehl') c.kuehler[+q[1]] = +v;
-      else { const p = SP.parseKey(c.waffen[+q[1]]); p[q[0]] = +v; if (q[0] === 'rate') p.soll = p.rate; c.waffen[+q[1]] = SP.keyOf(p); }
+      else { const p = SP.parseKey(c.waffen[+q[1]]); p[q[0]] = +v; if (q[0] === 'rate') p.soll = p.rate; if (q[0] === 'lvl') p.stell = p.lvl; c.waffen[+q[1]] = SP.keyOf(p); }
     });
   });
   function filtern() { $('ps-liste').innerHTML = kacheln(P.jetzt()); UI.lager.icons($('ps-liste')); }

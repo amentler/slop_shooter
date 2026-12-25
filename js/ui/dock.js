@@ -260,7 +260,14 @@
     if (!bay) return;
     const w = bay.clientWidth, h = bay.clientHeight, id = bay.dataset.ship, cv = bay.querySelector('.dock-cv');
     if (w < 60 || h < 60) return;
-    const dpr = Math.min(2, window.devicePixelRatio || 1), gear = bay.classList.contains('geraete'), P = gear ? null : D.plan(id, w, h, !!bay.querySelector('.sock.co'));
+    const dpr = Math.min(2, window.devicePixelRatio || 1), gear = bay.classList.contains('geraete'), co = !!bay.querySelector('.sock.co');
+    let P = gear ? null : D.plan(id, w, h, co);
+    /* Käme eine Fassung samt Etikett unter die Knöpfe am unteren Rand (Schiffsleiste, Hinweis), rückt alles darüber */
+    const unten = [].filter.call(bay.querySelectorAll('.dock-neu, .dock-shipbtn'), function (e) { return e.offsetHeight > 0; });
+    if (P && P.items.concat(P.co ? [P.co] : []).some(function (q) {
+      const x = P.cx + q.x, y = P.cy + q.y + q.r + 3 + (q.m && q.m.leicht ? 16 : 0) + (q.m && SP.mountDmg(q.m) !== 1 ? 16 : 0);
+      return unten.some(function (e) { return x + q.r > e.offsetLeft && x - q.r < e.offsetLeft + e.offsetWidth && y > e.offsetTop; });
+    })) P = D.plan(id, w, h - 34, co);
     bay.querySelectorAll('.sock').forEach(function (el) {
       const q = el.dataset.m === 'co' ? P.co : P.items[+el.dataset.m];
       if (!q) return;

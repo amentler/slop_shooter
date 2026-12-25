@@ -71,10 +71,11 @@
     b.hidden = !r; b.nextElementSibling.classList.toggle('pri', !r);
     if (r) b.innerHTML = 'Continue<small>' + r.L.name + ' · Stage ' + (r.st + 1) + '</small>';
   }
-  const show = UI.show, back = A.back;
+  const show = UI.show, back = A.back, ziel = UI.zurueckName;
+  UI.zurueckName = function () { return UI.view() === 'werkstatt' && run() ? 'Station' : ziel(); };
   UI.show = function (v) {
     show(v); menu();
-    document.querySelector('#scr-panel [data-act="back"]').textContent = v === 'werkstatt' && run() ? '‹ Station' : '‹ Menu';
+    UI.zurueckKnopf();
   };
   SP.on('save', menu);
   A.back = function () { if (UI.view() === 'werkstatt' && run()) UI.show('station'); else back(); };

@@ -30,11 +30,11 @@
           if (nr > 3) lauf += q('#ws-detail .v-kn') ? 1 : 0;
           d.getElementById('app').innerHTML = q('#scr-panel').outerHTML;
           const b = d.getElementById('ws-detail'), r = function (x) { return b.querySelector(x).getBoundingClientRect(); }, B = b.getBoundingClientRect(), name = r('h3');
-          if (b.scrollHeight > b.clientHeight + 1 || r('.btns.top').bottom > B.bottom || r('.rn-h:last-child').bottom > B.bottom) rollt.push(id + z + ' ' + b.scrollHeight + '/' + b.clientHeight);
+          if (b.scrollHeight > b.clientHeight + 1 || r('.btns.top').bottom > B.bottom || r('.rate .rn-h:last-child').bottom > B.bottom || r('.stufe .rn-h:last-child').bottom > B.bottom) rollt.push(id + z + ' ' + b.scrollHeight + '/' + b.clientHeight);
           const wi = b.querySelector('.wild'); if (wi && wi.offsetHeight) { wild++; if (wi.scrollWidth > wi.clientWidth || wi.getBoundingClientRect().bottom > B.bottom + 1) eng.push(id + z + ' Zeile ab Stufe 7'); }
           if (b.querySelector('h3').scrollWidth > name.width + 1 || [].some.call(b.querySelectorAll('.w-eig > *'), function (e) { return e.getBoundingClientRect().right > name.right + 1 || Math.abs(e.getBoundingClientRect().top - r('.w-eig > *').top) > 12; })) eng.push(id + z);
           const v = b.querySelector('.v-kn'); if (v && (v.getBoundingClientRect().bottom > B.bottom || v.scrollWidth > v.clientWidth + 1)) eng.push(id + z + ' Veredeln');
-          if (['.raus', '.rn-h:first-child', '.rn-h:last-child', '[data-act="combine"]'].some(function (x) { const e = r(x); return e.width < 44 || e.height < 44; })) klein.push(id + z);
+          if (['.raus', '.stufe .rn-h:first-child', '.stufe .rn-h:last-child', '.rate .rn-h:first-child', '.rate .rn-h:last-child', '[data-act="combine"]'].some(function (x) { const e = r(x); return e.width < 44 || e.height < 44; })) klein.push(id + z);
         });
       });
       ok('B Waffenblatt ' + g.join('×') + ': kein Rollen, Name und Eigenschaften passen, Knöpfe ab 44 px (' + ids.length + ' ungünstigste Waffen) ' + [rollt.length, eng.length, klein.length].join('/') + ' ' + rollt.concat(eng, klein).slice(0, 3).join(', '), !rollt.length && !eng.length && !klein.length);

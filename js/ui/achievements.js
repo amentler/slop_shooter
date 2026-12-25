@@ -93,19 +93,18 @@
   };
   Object.assign(UI.views.kampagne, kampagne); UI.views.kampagne.after = kaNach;
 
-  /* ---------- Lackierungen im Hangar: unter dem großen Bild jedes eigenen Schiffs ---------- */
-  const hangar = UI.views.hangar, hgNach = hangar.after;
+  /* ---------- Lackierungen im Hangar und bei den Schiffen des Händlers: unter dem großen Bild jedes eigenen Schiffs ---------- */
+  const schiffe = UI.schiffe.html;
   function lacke(id) {
     const an = E.lackId(id), d = SP.SHIPS[id], feld = function (k, n, c, g, frei) {
       return '<button class="lk' + (an === k ? ' on' : '') + (frei ? '' : ' zu') + '" style="--c:' + c + ';--g:' + g + '" data-act="lack" data-arg="' + esc(id + '|' + k) + '" aria-pressed="' + (an === k) + '" aria-label="' + esc(n + (frei ? '' : ', locked')) + '"><i></i></button>';
     };
     return '<div class="lk-r" role="group" aria-label="Paint"><p>Paint: <b>' + (an ? SP.LACKE[an].n : 'Factory') + '</b></p><div>' + feld('', 'Factory', d.color, d.color, true) + Object.keys(SP.LACKE).map(function (k) { const l = SP.LACKE[k]; return feld(k, l.n, l.c, l.g, E.lackFrei(k)); }).join('') + '</div></div>';
   }
-  UI.views.hangar = function () {
-    const h = hangar(), m = /hg-big" data-ship="([^"]+)"/.exec(h); if (!m || !SP.has(SP.root.ships, m[1])) return h;
+  UI.schiffe.html = function () {
+    const h = schiffe(), m = /hg-big" data-ship="([^"]+)"/.exec(h); if (!m || !SP.has(SP.root.ships, m[1])) return h;
     return h.replace('<p class="hg-role">', function (t) { return lacke(m[1]) + t; });
   };
-  Object.assign(UI.views.hangar, hangar); UI.views.hangar.after = hgNach;
   A.lack = function (arg) {
     const p = arg.split('|'), a = p[1] && E.lackVon(p[1]);
     if (p[1] && !E.lackFrei(p[1])) { SP.audio.play('error'); UI.toast(SP.LACKE[p[1]].n + ': unlock “' + a.n + '”'); return; }

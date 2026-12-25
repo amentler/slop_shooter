@@ -119,7 +119,7 @@
     const cap = SP.dropMaxLvl(l.c + 1), inv = l.stand.inv;
     return Object.keys(inv).filter(function (k) { return inv[k] > 0 && SP.parseKey(k); }).map(function (k) {
       const p = SP.parseKey(k);
-      return { key: k, als: SP.key(p.id, Math.min(cap, p.lvl), p.rate, p.crit, p.soll) };
+      return { key: k, als: SP.key(p.id, Math.min(cap, p.lvl), p.rate, p.crit, p.soll, 0, p.stell) };
     });
   };
   /* Rohtext eines aufgehobenen, beschädigten Laufs (null = keiner) */
@@ -326,7 +326,7 @@
     const x = SP.endlosAndenken().filter(function (y) { return y.key === key; })[0];
     if (!x) return no('none');
     if (SP.save !== SP.root) return no('aus');
-    const p = SP.parseKey(x.als), k = SP.invAdd(p.id, p.lvl, 1, p.rate, p.crit, p.soll), sig = SP.signaturVon(p.id);
+    const p = SP.parseKey(x.als), k = SP.invAdd(p.id, p.lvl, 1, p.rate, p.crit, p.soll, 0, p.stell), sig = SP.signaturVon(p.id);
     SP.markNew(k);
     if (sig) SP.bossMerken(sig, 2);
     E().lauf.neu = null;

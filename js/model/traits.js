@@ -31,9 +31,9 @@
   /* Was hat die Waffe key, das from noch nicht hatte? Liste { id, von, zu } der neuen und stärkeren Eigenschaften; from = ein
      Schlüssel oder eine Liste (dann zählt die stärkste Zutat). schuesse = Schüsse je Salve vorher und nachher. */
   SP.traitDiff = function (from, key) {
-    const p = SP.parseKey(key), b = SP.traitsOf(p.id, p.lvl), olds = [].concat(from).map(SP.parseKey).filter(Boolean).map(function (q) { return SP.traitsOf(q.id, q.lvl); });
+    const p = SP.parseKey(key), b = SP.traitsOf(p.id, p.stell), olds = [].concat(from).map(SP.parseKey).filter(Boolean).map(function (q) { return SP.traitsOf(q.id, q.lvl); });
     const most = function (f) { return Math.max.apply(null, [0].concat(olds.map(f))); };
-    const out = SP.traitOrder(p.id, p.lvl).map(function (t) { return { id: t, von: most(function (o) { return o.v[t] || 0; }), zu: b.v[t] }; }).filter(function (d) { return d.zu > d.von; });
+    const out = SP.traitOrder(p.id, p.stell).map(function (t) { return { id: t, von: most(function (o) { return o.v[t] || 0; }), zu: b.v[t] }; }).filter(function (d) { return d.zu > d.von; });
     out.schuesse = [Math.max(1, most(function (o) { return o.n; })), b.n];
     return out;
   };
