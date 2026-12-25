@@ -76,10 +76,10 @@
     let best = null; for (let i = 0; i < M.n; i++) if (!steht(b.pl[i])) { const m = (i + 0.5) * BREIT; if (best === null || Math.abs(m - x) < Math.abs(best - x)) best = m; }
     return best === null ? (b.riss + 0.5) * BREIT : best;
   }
-  sys.umfeldCost = function (x, y, wach) {
+  G.huelle('umfeldCost', function (x, y, wach) {
     let c = kosten(x, y, wach);
     for (const b of G.S.ter) if (b.pl && y > b.y - 30) { const nah = y - b.y < (wach ? 230 : 130), d = Math.abs(x - lueckeX(b, G.S.p.x)); c += d * (nah ? 0.5 : 0.06); if (nah && d > 26) c += 25; }
     return c;
-  };
-  sys.umfeldZiel = function (b, p, probe) { if (b.pl) probe(lueckeX(b, p.x), p.y); else ziel(b, p, probe); };
+  });
+  G.huelle('umfeldZiel', function (b, p, probe) { if (b.pl) probe(lueckeX(b, p.x), p.y); else ziel(b, p, probe); });
 })();

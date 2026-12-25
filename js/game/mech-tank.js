@@ -52,12 +52,12 @@
 
   /* ---------- Simulations-Pilot: nicht anstoßen, aus dem Kreis eines blinkenden Tanks heraus ---------- */
   const kosten = sys.umfeldCost, ziel = sys.umfeldZiel;
-  sys.umfeldCost = function (x, y, wach) {
+  G.huelle('umfeldCost', function (x, y, wach) {
     let c = kosten(x, y, wach);
     for (const b of G.S.ter) if (b.kind === 'tank') for (const e of b.l) {
       if (e.dead) continue; const dx = x - e.x, dy = y - e.y - 20, d = Math.sqrt(dx * dx + dy * dy), r = e.lunte > 0 ? M.radius + 12 : 44; if (d < r) c += 30 + (r - d) * 0.6;
     }
     return c;
-  };
-  sys.umfeldZiel = function (b, p, probe) { if (b.kind !== 'tank') { ziel(b, p, probe); return; } for (const e of b.l) if (!e.dead && e.lunte > 0) { probe(e.x - M.radius - 20, p.y); probe(e.x + M.radius + 20, p.y); } };
+  });
+  G.huelle('umfeldZiel', function (b, p, probe) { if (b.kind !== 'tank') { ziel(b, p, probe); return; } for (const e of b.l) if (!e.dead && e.lunte > 0) { probe(e.x - M.radius - 20, p.y); probe(e.x + M.radius + 20, p.y); } });
 })();

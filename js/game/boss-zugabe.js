@@ -89,10 +89,9 @@
   });
 
   /* Simulations-Pilot: aus der Bahn des Bisses und weg vom Kopf */
-  const kosten = sys.umfeldCost;
-  sys.umfeldCost = function (x, y, wach) {
+  const kosten = G.huelle('umfeldCost', function (x, y, wach) {
     let c = kosten(x, y, wach); const b = G.S.boss && G.S.boss.unten;
     if (b && b.t > (wach ? 0.2 : 0.5) && !(b.o && b.o.traf)) { const d = Math.abs(x - b.x); if (d < 42) c += 40 + (42 - d); }
     return c;
-  };
+  });
 })();

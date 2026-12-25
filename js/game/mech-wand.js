@@ -155,6 +155,6 @@
   /* ---------- Simulations-Pilot: vor den Riss, mit der Lücke ---------- */
   const kosten = sys.umfeldCost, ziel = sys.umfeldZiel;
   const wegX = function (b, y) { if (b.kind !== 'wand' || b.aus) return null; if (!b.felder) return b.luecke && b.y < y + 10 ? b.luecke.x : null; for (const f of b.felder) if (f.y < y + 40) return f.cx; return null; };
-  sys.umfeldCost = function (x, y, wach) { let c = kosten(x, y, wach); for (const b of G.S.ter) { const m = wegX(b, G.S.p.y); if (m !== null) { const d = Math.abs(x - m), nah = G.S.p.y - b.y < (wach ? 260 : 140); c += d * (nah ? 0.5 : 0.08) + (nah && d > 30 ? 25 : 0); } } return c; };
-  sys.umfeldZiel = function (b, p, probe) { if (b.kind !== 'wand') { ziel(b, p, probe); return; } const m = wegX(b, p.y); if (m !== null) probe(m, p.y); };
+  G.huelle('umfeldCost', function (x, y, wach) { let c = kosten(x, y, wach); for (const b of G.S.ter) { const m = wegX(b, G.S.p.y); if (m !== null) { const d = Math.abs(x - m), nah = G.S.p.y - b.y < (wach ? 260 : 140); c += d * (nah ? 0.5 : 0.08) + (nah && d > 30 ? 25 : 0); } } return c; });
+  G.huelle('umfeldZiel', function (b, p, probe) { if (b.kind !== 'wand') { ziel(b, p, probe); return; } const m = wegX(b, p.y); if (m !== null) probe(m, p.y); });
 })();
