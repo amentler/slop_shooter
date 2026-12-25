@@ -14,29 +14,26 @@ Man startet ohne Geld im Vanguard ohne Ausbau. Mission 1 ist damit gerade so zu 
 Jede Zahl ist alles bis dahin Verdiente, ob ausgegeben oder nicht. Angenommen ist der übliche Weg: Mission 1 im ersten Anlauf, jede
 weitere im zweiten.
 
-| Mission | Sieg Soll | gerechnet | gemessen | Wiederholung | nach Scheitern | Tight | Fitting | Strong |
-|---|---|---|---|---|---|---|---|---|
-| 1 | 25 | 25 | 23 | 22 | +11 | 0 | 11 | 22 |
-| 2 | 41 | 41 | 40 | 38 | +29 | 25 | 50 | 75 |
-| 3 | 66 | 65 | 66 | 60 | +44 | 80 | 121 | 162 |
-| 4 | 107 | 103 | 122 | 96 | +67 | 164 | 227 | 291 |
-| 5 | 172 | 161 | 168 | 149 | +104 | 287 | 387 | 487 |
-| 6 | 278 | 251 | 285 | 230 | +156 | 459 | 612 | 765 |
-| 7 | 450 | 384 | – | 284 | +186 | 755 | 990 | 1.230 |
-| 8 | 720 | 665 | – | 500 | +339 | 1.250 | 1.650 | 2.050 |
-| 9 | 1.100 | 970 | – | 697 | +427 | 2.050 | 2.650 | 3.300 |
-| 10 | 1.500 | 1.490 | – | 1.040 | +594 | 3.250 | 4.150 | 5.050 |
-| 11 | 2.000 | – | – | – | – | 4.900 | 6.100 | 7.350 |
+| Mission | Sieg Soll | gerechnet | Wiederholung | nach Scheitern | Tight | Fitting | Strong |
+|---|---|---|---|---|---|---|---|
+| 1 | 25 | 24 | 22 | +10 | 0 | 10 | 21 |
+| 2 | 41 | 40 | 38 | +26 | 24 | 48 | 72 |
+| 3 | 66 | 66 | 60 | +36 | 76 | 113 | 150 |
+| 4 | 107 | 106 | 97 | +64 | 178 | 240 | 301 |
+| 5 | 172 | 172 | 158 | +69 | – | – | – |
+| 6 | 278 | 278 | 256 | +157 | 550 | 707 | 865 |
+| 7 | 450 | 449 | 413 | +78 | 856 | 1.023 | 1.189 |
+| 8 | 720 | 716 | 658 | +383 | 1.383 | 1.781 | 2.179 |
+| 9 | 1.100 | 1.096 | 1.006 | +244 | 2.175 | 2.626 | 3.077 |
+| 10 | 1.500 | 1.499 | 1.379 | +283 | 3.514 | 4.158 | 4.803 |
+| 11 | 2.000 | 1.988 | 1.828 | +1.023 | 5.296 | 6.497 | – |
 
 „Nach Scheitern" = alles seit dem Antritt, wenn man bis zur letzten Etappe kommt und dort verliert, samt Etappenprämien und Bergung.
-Bis Mission 6 ist die Kurve eingestellt. **Mission 7 bis 11 sind Vorgaben** für den Umbau der Kampagne; dort zahlt eine Wiederholung heute
-nur 70 bis 75 % des ersten Siegs. Ziel wären wie in Mission 1 bis 6 rund 90 %, also ein kleiner Erstbonus und eine größere Prämie.
+Die Kurve gilt seit dem Umbau auf elf Missionen durchgehend. Jede Mission zahlt 96 bis 100 % des Solls, eine Wiederholung 90 bis 94 % des
+ersten Siegs. Mission 5 fliegt man mit einem Leihflugzeug, deshalb hat sie keine Ausrüstung; ihr Geld zählt mit. In den Missionen mit nur
+einer Etappe (1, 3, 5, 7, 9, 10) gibt es keine Etappenprämie, dort bringt ein Scheitern im Verhältnis weniger.
 
-Gemessen: `camp`, Pilot 6 (auf den Auftraggeber geeicht), vier Reihen, vor dem Einarbeiten der letzten Änderungen aus `main`. Dieser Pilot
-kauft und baut fast perfekt. Versuche je Mission: 1,5 / 1,0 / 1,3 / 1,0 / 1,0 / 3,0. Eingesammelt je Niederlage, ohne Bergung: Mission 1 5,4,
-Mission 3 20, Mission 6 18.
-
-Gegenprobe mit einem echten Durchlauf, noch mit den alten Beträgen: rund 260 vor Mission 5 bei nur einer verlorenen Etappe. Die Kurve ergibt
+Gegenprobe mit einem echten Durchlauf, noch mit der alten Kampagne und den alten Beträgen: rund 260 vor Mission 5 bei nur einer verlorenen Etappe. Die Kurve ergibt
 für denselben Weg rund 250. „Tight" liegt mit 287 höher, weil dort jede Mission ab der zweiten einmal scheitert. Auch die Käufe passen:
 Phantom vor Mission 3, Dynamo vor Mission 5. Das Geld fühlte sich leicht knapp an, aber nicht zu wenig. So ist es gedacht.
 
@@ -59,22 +56,24 @@ Doppelten des Budgets. Maßstab ist jetzt das Budget, nicht der Neupreis.
 ## 3. Was man sich davon leistet
 
 Gerechnet mit `tools/balance/ausruestung.js`: Ein durchschnittlicher Spieler bekommt genau dieses Geld, findet das Übliche, baut nur einfache
-Fusionen und kauft mit den echten Preisen, aber nicht perfekt. Von neun Zufallsreihen gilt die mittlere. Das sind auch die Ausrüstungen der
-Szenarien. Angegeben sind Schiff, Waffenstufen und Neupreis, dahinter die gemessenen Versuche (Pilot 6, vier Reihen).
+Fusionen und kauft mit den echten Preisen, aber nicht perfekt. Von fünf bis neun Zufallsreihen gilt die mittlere. Das sind auch die Ausrüstungen der
+Szenarien. Angegeben sind Schiff, Waffenstufen und Neupreis.
 
 | Mission | Tight | Fitting | Strong |
 |---|---|---|---|
-| 1 | Vanguard, eine Waffe St. 1 (0,6) · **1,3** | Vanguard, St. 2 (23) · **1,0** | Stiletto, St. 2 (36) · **1,0** |
-| 2 | Vanguard, St. 3 (56) · **1,0** | Magpie, St. 2–3 (99) · **1,0** | Phantom, St. 2–3 (149) · **1,0** |
-| 3 | Phantom, St. 3 (205) · **3,0** | Hedgehog, St. 3 (318) · **1,0** | Phantom, St. 3, Feuerrate +4–5 (390) · **2,0** |
-| 4 | Falcon, St. 3 (234) · **1,3** | Tandem, St. 3–4 (396) · **1,0** | Dynamo, St. 3–4 (489) · **1,0** |
-| 5 | Salamander, St. 3–4 (606) · **1,0** | Dynamo, St. 4 (712) · **1,0** | Corsair, St. 4 (1.105) · **1,0** |
-| 6 | Bulwark, St. 4–5 (876) · **5,0** | Corsair, St. 3–5 (1.382) · **1,5** | Corsair, St. 3–5 (1.378) · **1,0** |
+| 1 | Vanguard, eine Waffe St. 1 (0,6) | Vanguard, St. 2 (22) | Stiletto, St. 2 (40) |
+| 2 | Vanguard, St. 3 (56) | Magpie, St. 2 (88) | Phantom, St. 2–3 (127) |
+| 3 | Phantom, St. 3 (211) | Hedgehog, St. 3 (306) | Phantom, St. 3 (320) |
+| 4 | Falcon, St. 2–3 (203) | Tandem, St. 3–4 (368) | Dynamo, St. 3–4 (458) |
+| 6 | Bulwark, St. 3–5 (795) | Corsair, St. 3–5 (1.254) | Sentinel, St. 3–5 (1.378) |
+| 7 | Sentinel, St. 3–5 (1.051) | Sentinel, St. 4–5 (1.224) | Corsair, St. 4–5 (1.837) |
+| 8 | Sentinel, St. 4–6 (1.631) | Corsair, St. 5–6 (1.644) | Aegis, St. 4–7 (2.250) |
+| 9 | Banshee, St. 4–6 (1.871) | Aegis, St. 4–7 (2.788) | Aegis, St. 4–7 (3.508) |
+| 10 | Aegis, St. 5–7 (3.598) | Seraph, St. 5–7 (3.162) | Aegis, St. 6–8 (3.783) |
+| 11 | Aegis, St. 6–8 (4.044) | Seraph, St. 6–8 (4.424) | Aegis des Auftraggebers, von Hand gesetzt |
 
-**Ehrliches Bild:** Das Geld stimmt, die Schwierigkeit erst zum Teil. In Mission 3 und 6 scheitert Tight wie gewünscht. **Mission 2, 4 und 5
-sind mit Tight noch zu leicht**, Mission 1 etwas. Das ist über Geld nicht zu lösen, ohne dem Spieler etwas wegzunehmen: Schon die Funde
-machen ihn stark genug. Der Hebel sind Leben und Schaden der Gegner. Ich habe ihn nicht angefasst, weil parallel der Schild umgebaut wird
-und das voraussichtlich 0,5 bis 1 Versuch je Mission kostet. Danach mit denselben 18 Szenarien neu messen und erst dann nachstellen.
+In Klammern der Neupreis. Ab Mission 10 bleibt Geld übrig (Tight 0,6, Strong 1,5 Mio): Dann ist alles bis zur erlaubten Stufe gekauft, der
+Rest wartet auf den Seraph oder den Endlosmodus. Die Versuche stehen in `BALANCE.md`, Abschnitt 29.
 
 **Pech und Glück** (halb so viele Waffenfunde und nichts gebaut / doppelte Funde und jede Fusion), Kampfkraft gegenüber der mittleren Reihe:
 Pech 89 bis 100 %, Glück 99 bis 117 %. Pech ist also keine Sackgasse, weil Geld den Ausfall ersetzt. Eine Wiederholung bringt in jedem Fall
@@ -105,5 +104,5 @@ ist es seit dem 25.12.2026 gebaut (`ENDLOS.md` 1.3 und 5.5). Für das Geld heiß
 ## 6. Wenn sich etwas ändert
 
 Der Selbsttest meldet, wenn eine Mission mehr als 12 % neben dem Soll zahlt oder eine Ausrüstung mehr als 8 % teurer oder billiger wird.
-Dann: Soll prüfen, `creditMul`, `reward` und `first` der Mission nachstellen, `node tools\balance\ausruestung.js -schreiben` (rund eine halbe
-Stunde, ohne Browser), Szenarien neu messen, Tabellen hier erneuern.
+Dann: Soll prüfen, `creditMul`, `reward` und `first` der Mission nachstellen, `node tools\balance\ausruestung.js -schreiben` oder ohne Node im
+Browser `szenarien.ps1 -query "?m=ausr&nur=m7-knapp"` (rund eine halbe Stunde für alle), Szenarien neu messen, Tabellen hier erneuern.
