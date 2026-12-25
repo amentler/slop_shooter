@@ -1799,4 +1799,5 @@ Pilot 6, passende Ausrüstung, sechs Reihen, `SP.ZIEHEN` 1,5. „Tiefster Stand�
 - Mission 2 bleibt unter dem Ziel von 1,5 Versuchen. Mehr Bossschaden hilft dort nicht (0,56: 1,0 Versuche, tiefster Stand 36 %), und mehr Schaden
   in den Wellen hatte schwächere Spieler zuletzt zu oft gestoppt (Abschnitt 25). Der Kampf ist jetzt aber knapp statt bequem.
 - Der Endlosmodus behält den alten Bossschaden (`bossEndlos`); die Wirkungen gelten dort auch.
-- Der Zeitraffer weicht bei `sim-truemmer` und `sim-spiegelmeer` schon durch das neue Tempo von `tools/soll.txt` ab, weitere Läufe durch 27.2 und 27.4.
+- Von den Zeitrafferläufen weicht nur `sim-truemmer` von `tools/soll.txt` ab (gewonnen, 185,1 → 183,8 s), dazu der Fingerabdruck, weil Missionen und Gegner
+  neue Werte tragen.
