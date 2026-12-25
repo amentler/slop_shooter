@@ -17,9 +17,19 @@
     ok('SB das Missionsblatt zeigt das Spiegelschiff und die eigenen Waffen', !!q('.sb canvas[data-sb="' + echt.ship + '"]') && document.querySelectorAll('.sb-w canvas').length === an.length);
     tap('.sb [data-act="sbStart"]'); let S = G.S;
     ok('SB es startet mit dem eigenen Schiff und seinen Waffen', !!S && S.L.spiegel && S.shipId === echt.ship && S.weapons.map(function (w) { return w.key; }).join() === an.join() && S.stages === 1);
-    ok('SB gespiegelt wird genau, was an Bord ist', S.sb.waffen.join() === an.join() && S.sb.plan.length === Math.max(3, an.length));
+    ok('SB gespiegelt wird genau, was an Bord ist', S.sb.waffen.join() === an.join() && S.sb.plan.length === Math.max(B.bilderMin, an.length));
+    ok('SB auf dem Weg kommt erst ein Ebenbild allein, danach immer zwei zugleich, je eines auf jeder Seite', S.sb.plan[0].t < S.sb.plan[1].t && S.sb.plan.slice(1).every(function (x, i, l) { return i % 2 || !l[i + 1] || (l[i + 1].t === x.t && l[i + 1].slot === -x.slot); }));
     laufe(8); const b1 = S.enemies.filter(function (e) { return e.type === 'spiegelflug'; })[0];
     ok('SB das erste Ebenbild trägt eine eigene Waffe', !!b1 && b1.arm.key === an[0]);
+    /* Auftritt: dasselbe Schiff in seinen Farben, es macht alles nach; danach Waffen am echten Platz und die Reihe unter dem Bossbalken */
+    S.queue.length = 0; S.terQ = []; S.enemies.length = 0; S.sb.i = 99; S.L = Object.assign({}, S.L, { druck: null }); S.bossSpawned = true; sys.spawnBoss(); const d1 = S.boss; for (let i = 0; i < 600 && !(d1.spiel && d1.spiel.t > 0.6); i++) laufe(1 / 60);
+    const um0 = d1.um, gesperrt = d1.block; let gegenlauf = 0, schuesse = 0; S.eb.length = 0; S.p.tx = 90; laufe(1); gegenlauf += d1.x > W / 2 + 40 ? 1 : 0; schuesse += S.eb.length; S.p.tx = 310; laufe(1.1); gegenlauf += d1.x < W / 2 - 40 ? 1 : 0; schuesse += S.eb.length;
+    ok('SB Auftritt: erst ganz in den eigenen Farben, macht jede Bewegung spiegelverkehrt nach, ist unverwundbar und schießt nicht', um0 === 0 && gesperrt && gegenlauf === 2 && !schuesse && d1.um === 1);
+    const M = SP.SHIPS[echt.ship].mounts, z1 = SP.SIZE.boss * 1.45, sitz = d1.mehr.every(function (m) { return M.some(function (o) { return Math.abs(o.x * z1 - m.mx) < 0.01 && Math.abs(-o.y * z1 - m.my) < 0.01; }); });
+    ok('SB jede Waffe sitzt am Bild an ihrem echten Platz, alle von Anfang an', d1.mehr.length === an.length && sitz);
+    let namen = 0, marke = 0, einzeln = true, stoss = 0; const rb = document.getElementById('sb-reihe'); laufe(9, function () { sys.hud(); const l = d1.mehr.filter(function (m) { return m.k > 0 || m.n > 0; }); if (l.length > 1) einzeln = false; stoss = Math.max(stoss, l.length ? l[0].n : 0); if (l.length === 1) { marke++; if (rb.querySelectorAll('canvas.an').length === 1 && rb.lastChild.textContent === 'Your ' + SP.MODULES[SP.parseKey(l[0].key).id].name) namen++; } });
+    ok('SB die Waffenreihe zeigt alle Waffen, hebt die ladende hervor und nennt sie beim Namen; in Phase 1 lädt immer nur eine, dann folgt ein Feuerstoß', !rb.hidden && rb.querySelectorAll('canvas').length === an.length && marke > 60 && namen === marke && einzeln && d1.phase < 2 && stoss >= 1);
+    let gemalt = true; try { SP.gfx.render(); } catch (x) { gemalt = false; } ok('SB Bild, Waffen und Waffenknopf lassen sich zeichnen', gemalt);
     G.setPaused(true); const pk = q('#overlay [data-act="sbWerkstatt"]'); G.setPaused(false);
     S.over = 'lose'; S.p.dead = true; S.overT = 0.05; laufe(1);
     ok('SB nach der Niederlage: Umrüsten mit einem Tipp, Urteil und Bericht wie bei den Szenarien', !!pk && !!q('#overlay [data-act="szUrteil"]') && !!q('#overlay [data-act="retry"]') && tap('#overlay [data-act="sbWerkstatt"]') && UI.view() === 'werkstatt' && heil());
@@ -36,7 +46,7 @@
     laufe(20, function (S) { if (!S.boss || !S.boss.arr) return; dicht = Math.max(dicht, S.eb.length); laden = Math.max(laden, S.boss.mehr.filter(function (m) { return m.k > 0; }).length); if (S.t > 10) { n++; if (S.boss.x > W / 2 + 40) mitte++; } });
     ok('SB das Bild fliegt spiegelverkehrt', n > 60 && mitte / n > 0.8);
     const e = S.boss; e.hp = e.maxhp * 0.6; laufe(18, function (S) { dicht = Math.max(dicht, S.eb.length); laden = Math.max(laden, S.boss.mehr ? S.boss.mehr.filter(function (m) { return m.k > 0; }).length : 0); });
-    ok('SB Phase 1 zwei Waffen, Phase 2 alle; nie mehr als zwei laden zugleich, auch mit Stufe 10 bleibt es unter 75 Geschossen (' + dicht + ')', e.phase === 2 && e.mehr.length === WILD.length && laden <= B.zugleich && dicht < 75);
+    ok('SB alle Waffen an Bord; nie mehr als zwei laden zugleich, auch mit Stufe 10 bleibt es unter 75 Geschossen (' + dicht + ')', e.phase === 2 && e.mehr.length === WILD.length && laden <= B.zugleich[1] && dicht < 75);
     /* Lenken gegen den Zapfen: das Schiff steht an der Spiegelstelle */
     e.sch = e.schMax || 0; let starr = false; e.zt = 0; laufe(9, function (S) { const z = S.ter.filter(function (b) { return b.kind === 'zapfen'; })[0]; if (z) S.p.tx = S.p.x = 2 * S.sb.ax - z.x; starr = starr || S.t < e.starr; });
     ok('SB ein Eiszapfen in der Bahn zerschlägt den Schild und lähmt das Bild', starr && !(e.sch > 0));

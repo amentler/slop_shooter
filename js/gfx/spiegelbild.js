@@ -1,33 +1,56 @@
-/* Gestalt des Spiegelbilds: das eigene Schiff als Spiegelglas, Farben umgekehrt, Bug nach unten; dazu Achse, Eiszapfen und Schimmer (Regeln: js/game/spiegelbild.js) */
+/* Gestalt des Spiegelbilds: das eigene Schiff in seinen echten Farben mit kaltem Rand, Bug nach unten, seine Waffen groß an ihren echten Plätzen, daneben der Waffenknopf der
+   ladenden Waffe; dazu Achse, Eiszapfen und Schimmer (Regeln: js/game/spiegelbild.js) */
 (function () {
   'use strict';
   const SP = window.SP, gfx = SP.gfx, art = gfx.art, V = gfx.view, W = V.W, TAU = Math.PI * 2, B = SP.SPIEGEL, seen = {};
   gfx.welt.maler.spiegelbild = gfx.welt.maler.spiegelmeer;
 
-  /* Gegenfarbe der Schiffsfarbe; fast graue Schiffe spiegeln sich in der Farbe der Gegner */
-  function gegenfarbe(f) {
-    const q = [1, 3, 5].map(function (i) { return parseInt(f.substr(i, 2), 16); }), hi = Math.max.apply(null, q), lo = Math.min.apply(null, q); if (!(hi - lo > 60)) return '#ff4d7a';
-    return 'rgb(' + q.map(function (v) { return Math.round(40 + 215 * (hi - v) / (hi - lo)); }).join() + ')';
-  }
-  /* Einmal gerechnet: das eigene Schiff samt Lackierung, Zeichnung und Helligkeit wie im Original, nur in der Gegenfarbe; dazu eine helle Kante. echt = in den eigenen Farben */
-  function glas(id, echt) {
-    const F = gfx.schiffFarbe(id).c, k = 'sb-glas-' + id + F + (echt ? 'e' : '');
+  /* Einmal gerechnet: das eigene Schiff samt Lackierung und Zeichnung genau wie im Original; rand = dazu der kalte Rand und ein Glanz wie auf Glas */
+  function glas(id, rand) {
+    const F = gfx.schiffFarbe(id).c, k = 'sb-glas-' + id + F + (rand ? 'r' : '');
     if (!seen[k]) { seen[k] = 1; art.part(k, 46, 46, function (c) {
-      const leer = function () { const n = document.createElement('canvas'); n.width = c.canvas.width; n.height = c.canvas.height; return n; }, a = leer(), b = leer(), x = a.getContext('2d'), y = b.getContext('2d'), s = c.canvas.width / 92;
+      const leer = function () { const n = document.createElement('canvas'); n.width = c.canvas.width; n.height = c.canvas.height; return n; }, a = leer(), x = a.getContext('2d'), s = c.canvas.width / 92;
       x.scale(s, s); x.translate(46, 46); gfx.drawShip(x, id, 0, 0, 1.45, 0, 0);
-      y.drawImage(a, 0, 0); if (echt) { c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(b, 0, 0); c.restore(); return; }
-      y.globalCompositeOperation = 'color'; y.fillStyle = gegenfarbe(F); y.fillRect(0, 0, b.width, b.height);
-      y.globalCompositeOperation = 'destination-in'; y.drawImage(a, 0, 0);
-      y.globalCompositeOperation = 'source-atop'; const g = y.createLinearGradient(0, 0, b.width, b.height); [[0, 0.1], [0.42, 0], [0.48, 0.22], [0.54, 0], [0.62, 0.12], [0.66, 0], [1, 0]].forEach(function (q) { g.addColorStop(q[0], 'rgba(255,255,255,' + q[1] + ')'); }); y.fillStyle = g; y.fillRect(0, 0, b.width, b.height);
-      c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.shadowColor = '#e8fbff'; c.shadowBlur = 1.2 * s; c.drawImage(b, 0, 0); c.restore();
+      c.save(); c.setTransform(1, 0, 0, 1, 0, 0);
+      if (rand) {
+        const b = leer(), y = b.getContext('2d'); y.drawImage(a, 0, 0); y.globalCompositeOperation = 'source-atop';
+        const g = y.createLinearGradient(0, 0, b.width, b.height); [[0, 0.1], [0.42, 0], [0.48, 0.2], [0.54, 0], [0.62, 0.1], [0.66, 0], [1, 0]].forEach(function (q) { g.addColorStop(q[0], 'rgba(255,255,255,' + q[1] + ')'); }); y.fillStyle = g; y.fillRect(0, 0, b.width, b.height);
+        c.shadowColor = B.farbe; c.shadowBlur = 2.6 * s; for (let i = 0; i < 3; i++) c.drawImage(a, 0, 0); c.shadowBlur = 0; c.drawImage(b, 0, 0);
+      } else c.drawImage(a, 0, 0);
+      c.restore();
     }); }
     return k;
+  }
+  /* Waffenknopf wie in der Hand des Spielers: rund, in der Farbe der Waffe, mit Symbol und Ziffer */
+  function knopf(m) {
+    const k = 'sb-knopf-' + m.key + '-' + m.nr;
+    if (!seen[k]) { seen[k] = 1; art.part(k, 19, 19, function (c) {
+      const n = document.createElement('canvas'); n.width = n.height = 128; gfx.drawWeaponIcon(n.getContext('2d'), m.key, 128);
+      c.fillStyle = '#0a1020'; c.strokeStyle = m.w.color; c.lineWidth = 2; c.beginPath(); c.arc(0, 0, 17, 0, TAU); c.fill(); c.stroke();
+      c.save(); c.beginPath(); c.arc(0, 0, 16, 0, TAU); c.clip(); c.drawImage(n, -14, -14, 28, 28); c.restore();
+      c.font = 'bold 10px system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = 3; c.strokeStyle = '#0a1020'; c.strokeText(m.nr + 1, 11, 11); c.fillStyle = '#ffffff'; c.fillText(m.nr + 1, 11, 11);
+    }); }
+    return k;
+  }
+  /* Die Waffen sitzen groß an ihren Plätzen; lädt oder feuert eine, steht ihr Knopf mit Ladering neben dem Schiff, außen auf ihrer Seite */
+  function waffen(c, e, t) {
+    const z = B.waffe * SP.SIZE.foe, voll = SP.game.S.t < e.starr ? 0.45 : 1; let links = 0, rechts = 0;
+    for (const m of e.mehr) { c.globalAlpha = voll; art.put(c, gfx.gunPart(m.w), e.x + m.mx, e.y + m.my, m.a, z, z, m.k > 0 ? 0.35 * m.k : 0); }
+    for (const m of e.mehr) {
+      if (!(m.k > 0 || m.n > 0)) continue;
+      let s = m.mx < 0 || (m.mx === 0 && e.x > W / 2) ? -1 : 1; if (e.x + s * 86 < 22 || e.x + s * 86 > W - 22) s = -s;
+      const x = e.x + s * 70, y = e.y - 12 + 42 * (s < 0 ? links++ : rechts++), k = m.k > 0 ? m.k : 1;
+      c.globalAlpha = 0.95; art.put(c, knopf(m), x, y, 0, 1, 1, 0);
+      c.globalAlpha = 1; c.strokeStyle = '#ffffff'; c.lineWidth = 3; c.beginPath(); c.arc(x, y, 19.5, -TAU / 4, -TAU / 4 + TAU * k); c.stroke();
+      c.globalAlpha = 0.5; c.strokeStyle = m.w.color; c.lineWidth = 1.4; c.beginPath(); c.moveTo(x - s * 21, y); c.lineTo(e.x + m.mx, e.y + m.my); c.stroke();
+    }
+    c.globalAlpha = 1;
   }
   function schiff(c, k, e, t, fl, deckt, um) {
     const S = SP.game.S, a = c.globalAlpha; if (!S) return;
     fl *= 0.35; c.globalAlpha = 0.6 * a; c.fillStyle = '#04080f'; c.beginPath(); c.arc(0, 0, 30 * k, 0, TAU); c.fill();   // dunkler Grund: Die Zeichnung des Schiffs bleibt lesbar
-    c.globalAlpha = a * deckt; if (um < 1) art.put(c, glas(S.shipId, true), 0, 0, 0, k, -k, fl);
-    if (um > 0) { c.globalAlpha = a * deckt * um; art.put(c, glas(S.shipId), 0, 0, 0, k, -k, fl); }
+    c.globalAlpha = a * deckt; if (um < 1) art.put(c, glas(S.shipId), 0, 0, 0, k, -k, fl);
+    if (um > 0) { c.globalAlpha = a * deckt * um; art.put(c, glas(S.shipId, true), 0, 0, 0, k, -k, fl); }
     c.globalAlpha = a * (0.35 + 0.2 * Math.sin(t * 3)); c.strokeStyle = B.farbe; c.lineWidth = 1.2; c.beginPath(); c.arc(0, 0, 33 * k, t * 0.7, t * 0.7 + 2); c.stroke(); c.beginPath(); c.arc(0, 0, 33 * k, t * 0.7 + Math.PI, t * 0.7 + 5.1); c.stroke(); c.globalAlpha = a;
   }
   art.enemy.spiegelflug = function (c, e, t, fl) { schiff(c, 0.72, e, t, fl, 0.9, 1); };
@@ -46,7 +69,7 @@
   const malen = gfx.drawEnemy;
   gfx.drawEnemy = function (c, e, t) {
     malen(c, e, t);
-    if (e.mehr && e.boss && !e.nyx) { for (const m of e.mehr) { e.arm = m; gfx.drawArm(c, e, t); } e.arm = null; }
+    if (e.mehr && e.boss && !e.nyx) waffen(c, e, t);
   };
   /* Die Achse zeigt, worum gespiegelt wird: ein feiner Lichtsaum im Eis */
   gfx.TER.achse = function (c, b, t) {
@@ -62,5 +85,5 @@
     /* Schimmer auf dem Eis: dort steht das Schiff, wenn das Bild den Zapfen trifft */
     c.globalAlpha = (0.16 + 0.16 * puls) * k; c.strokeStyle = '#8ff0ff'; c.lineWidth = 1.4; nadel(c, x, y, b.r, -b.r * 2.1); c.stroke(); c.beginPath(); c.ellipse(x, y + 34, 24, 6, 0, 0, TAU); c.stroke(); c.globalAlpha = 1;
   };
-  gfx.spiegelGlas = function (c, id, x, y, k) { c.save(); c.translate(x, y); c.imageSmoothingEnabled = true; art.put(c, glas(id), 0, 0, 0, k, -k, 0); c.restore(); };
+  gfx.spiegelGlas = function (c, id, x, y, k) { c.save(); c.translate(x, y); c.imageSmoothingEnabled = true; art.put(c, glas(id, true), 0, 0, 0, k, -k, 0); c.restore(); };
 })();
