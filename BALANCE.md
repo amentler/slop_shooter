@@ -2083,3 +2083,62 @@ Sechzehn Reihen, Versuche und Einbruch (tiefster Stand von Hülle und Schild, 10
 
 Einzeln, acht Reihen, Pilot 4 knapp / passend: vorher >5,6 / 3,1; erste Hilfe mit +35 % >4,3 / 2,9, mit +50 % >4,1 / 2,4, mit +70 % 3,3 / 2,4; nur längere Ankündigungen
 4,3 / 2,1. Mission 2 braucht mit Pilot 4 3,1 / 2,0 Versuche und bleibt unverändert.
+
+## 33. Resistenz der Bosse (25.12.2026)
+
+Ein Boss hält den Stoff besser aus, mit dem die eingebauten Waffen zusammen den meisten Schaden je Sekunde anrichten könnten: −40 % (`SP.RESISTENZ.minus`), wenn
+dieser Stoff mindestens 35 % des möglichen Schadens stellt (`anteil`). Wer gemischt rüstet, trifft auf keine Resistenz. Regeln: `js/game/resistenz.js`, Werte:
+`js/data/resistenz.js`. Stoffe: Feuer, Elektro, Licht, Eis; ohne Rohstoff zählt der Träger (Energie, Stoßwelle), sonst Kugel. Eine Fusion aus zwei Rohstoffen ist je zur
+Hälfte betroffen.
+
+- **Wo:** ab Stufe 3 mit Boss. In der Kampagne sind das Zitadelle (4), Minengürtel (6), Schlund (8) und Herzwerk (11), dazu die Zusatzeinsätze und der Endlosmodus.
+  Ausgenommen: Mission 1 und 2, Schleichflug (kein Boss), Leihflug (Bewaffnung vorgegeben), Kernschmelze und Echo (eigene Trefferregel, festes Leben), Spiegelbild
+  (das Bild trägt schon die eigenen Waffen), Wächter und normale Gegner.
+- **Keine doppelte Strafe:** Brandfleck, Draht, Prisma und Eissplitter treffen Bosse schon nur halb (`SP.STOFF.boss`) und bleiben frei. Solange der Schild eines Bosses
+  steht (Korona des Erebos), gilt nur dessen Regel für die Stoffe. Die Resistenz rechnet nach der Panzerung gegen sehr hohen Schaden.
+- **Gezeigt:** in der Missionsvorschau („BOSS RESISTS FIRE −40% · MIX WEAPONS“ oder „MIXED WEAPONS: NO BOSS RESISTANCE“), beim Auftritt als zweite Zeile der Warnung,
+  dauerhaft als Zeichen unter der Lebensleiste, bei jedem abgeschwächten Treffer als Platten am Boss, Wort „RESIST“ und Klang.
+- **Flugbericht:** Zeile „Resistance“ mit Stoff, Anteil und abgehaltenem Schaden (Felder `rs` je Abschnitt, `res` am Flug).
+
+### 33.1 Welches Szenario trifft welche Resistenz (`?m=res`)
+
+| Mission | knapp | passend | stark |
+|---|---|---|---|
+| 4 Zitadelle | Feuer 77 % | Energie 66 % | Feuer 75 % |
+| 6 Minengürtel | Elektro 47 % | gemischt (34 %) | Elektro 45 % |
+| 8 Schlund | Elektro 43 % | Licht 43 % | Elektro 45 % |
+| 11 Herzwerk | Licht 43 % | Licht 55 % | Feuer 50 % |
+
+Vom Schaden, der den Boss erreichen sollte, hält die Resistenz im Flug 7 bis 23 % ab: weniger als 40 % des Anteils, weil Fusionen nur anteilig zählen, Felder und
+Schild frei bleiben und nicht jede Waffe den Boss erreicht. Im Minengürtel knapp sind es 0 %: Deep Echo stellt dort 47 % des möglichen Schadens, reicht aber kaum
+bis zu Arachne.
+
+### 33.2 Schwierigkeit (`?m=k2`, Pilot 6, sechs Reihen, höchstens sieben Niederlagen; Versuche knapp / passend / stark)
+
+| Mission | ohne Resistenz (Abschnitt 30) | Bosskampf s | mit Resistenz | Bosskampf s | zwölf Reihen |
+|---|---|---|---|---|---|
+| 4 Zitadelle | 1,5 / 1,5 / 1,0 | – / 38 / – | 2,0 / 1,8 / 1,0 | 35 / 43 / 29 | 1,9 / 2,1 / 1,0 |
+| 6 Minengürtel | 3,5 / 2,5 / 1,5 | – / 60 / – | 3,5 / 2,5 / 1,2 | 86 / 60 / 60 | – |
+| 8 Schlund | 4,2 / 1,3 / 1,8 | 66 / 55 / 60 | 4,3 / 2,2 / 1,2 | 79 / 59 / 69 | 4,4 / 1,8 / 1,3 |
+| 11 Herzwerk | 2,8 / 1,3 / 2,0 | 52 / 48 / 65 | 2,8 / 2,0 / 2,5 | 59 / 57 / 72 | 3,3 / 2,0 / 3,3 |
+
+Die Spalte „ohne“ ist für Schlund und Herzwerk am selben Tag mit `&set=RESISTENZ.minus:0` nachgemessen und stimmt mit Abschnitt 30 überein. Die übrigen sieben
+Missionen sind unverändert, dort gilt die Regel nicht.
+
+- **Zitadelle:** Mit der Resistenz allein brauchte die passende Ausrüstung 3,2 Versuche (zwölf Reihen, fast immer genau drei: erst die Verstärkung half). Leviathan hat
+  deshalb 1,52 statt 1,6 Leben; mit 1,45 waren es 1,6 / 2,4 / 1,0.
+- **Minengürtel:** unverändert. Die passende Ausrüstung ist mit 34 % knapp gemischt, die knappe verliert nichts (siehe 33.1).
+- **Schlund:** Werte unverändert, die Resistenz allein hebt die passende Ausrüstung von 1,3 auf etwa 2. Mehr Bossschaden (0,54 und 0,55 statt 0,5, auch mit milderer
+  zweiter Etappe) trieb nur die knappe über 4,8 und ließ die passende bei 1,7; weniger Leben (1,85) machte beide leichter (3,5 / 1,5). Der Bosskampf der knappen
+  Ausrüstung dauert 79 statt 66 s. Mit Leben 1,85 blieb er bei 78 s (zwölf Reihen); vermutlich bestimmt dort die Panzerung gegen sehr hohen Schaden die Dauer.
+- **Herzwerk:** Die Resistenz allein ergab 2,8 / 1,5 / 2,0 bei 61 / 60 / 79 s Bosskampf. Jetzt: Kronos mit Leben 0,7 statt 0,78 und Bossschaden 0,3 statt 0,25,
+  Schaden der Mission 23 statt 21,5. Mit Bossschaden 0,34 ohne mehr Schaden der Mission: 3,7 / 2,0 / 3,3 (zwölf Reihen).
+- **Aegis des Auftraggebers** (`m11-stark`, zur Hälfte Feuer): 2,5 statt 2,0 Versuche, Bosskampf 72 statt 65 s. Sie ist mit 2939 Schaden/s die schwächste der drei
+  Ausrüstungen; mit anderem Stoff statt Feuer entfällt der Abzug.
+- Sechs Reihen streuen um einen halben bis ganzen Versuch; die Spalte mit zwölf Reihen zeigt das.
+
+### 33.3 Nicht gemessen
+
+Zusatzeinsätze und Endlosmodus haben die Resistenz, sind aber nicht nachgemessen. Der Messpilot wechselt die Waffen nicht; wie viel ein Spieler mit anderem Stoff
+gewinnt, ist geschätzt: Der Bosskampf wird um den abgehaltenen Anteil kürzer (7 bis 23 %). Ob die Zeichen im Gefecht am Handy auffallen, ist nur an Bildern mit 390
+und 320 Breite geprüft.

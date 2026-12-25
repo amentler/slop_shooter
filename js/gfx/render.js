@@ -326,8 +326,8 @@
       c.font = bf;
       mitSaum(c, b.txt, W / 2, V.H * (b.y || 0.36));
     }
-    if (b && b.zwei && gfx.leucht.schriftBereit('700 19px system-ui, sans-serif', b.zwei, 5)) {   // zweite Zeile, z. B. Verstärkung
-      c.globalAlpha = Math.min(1, b.life * 2); c.fillStyle = '#5dffb0'; c.font = '700 19px system-ui, sans-serif'; mitSaum(c, b.zwei, W / 2, V.H * (b.y || 0.36) + 30);
+    if (b && b.zwei && gfx.leucht.schriftBereit('700 19px system-ui, sans-serif', b.zwei, 5)) {   // zweite Zeile, z. B. Verstärkung; zweiF = eigene Farbe (Resistenz des Bosses)
+      c.globalAlpha = Math.min(1, b.life * 2); c.fillStyle = b.zweiF || '#5dffb0'; c.font = '700 19px system-ui, sans-serif'; mitSaum(c, b.zwei, W / 2, V.H * (b.y || 0.36) + 30);
     }
     c.globalAlpha = 1;
 
