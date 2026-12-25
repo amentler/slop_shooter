@@ -48,14 +48,17 @@
     ok('D am eigenen Schiff: Geschoss 10 am Schild, Railgun 40 % auf die Hülle, Laser 1,5-fach am Schild: ' + r.join(' | '), r.join('|') === '0,100|40,60|0,150');
     p.inv = 0; p.hull = S.st.hull; p.shield = S.maxShield; sys.hurt(1e6, { style: 'beam', rail: true, w: railW, a: 0, x: 0, y: 0 });
     ok('D auch die stärkste Railgun tötet nicht aus voller Gesundheit', !p.dead && p.hull > 0);
-    /* Ladepause und Aufladung (SP.SHIELD_DELAY, SP.SHIELD_RATE): der Schild verzeiht, macht einen Treffer aber nicht folgenlos */
-    const warte = function (s) { for (let i = 0; i < Math.round(s * 60); i++) { S.eb.length = 0; S.enemies.length = 0; D.update(1 / 60); } }, st = S.st;
-    p.dead = false; S.over = null; p.skill = null; p.hull = st.hull; p.shield = S.maxShield; p.energy = st.energyCap; p.inv = 0; sys.hurt(0.2 * S.maxShield, { x: 0, y: 0 }); p.inv = 1e9; const s0 = p.shield;
-    warte(st.sDelay - 0.2); const s1 = p.shield; warte(1.2); const s2 = p.shield;
-    p.inv = 0; sys.hurt(0.1 * S.maxShield, { x: 0, y: 0 }); p.inv = 1e9; const s3 = p.shield; warte(st.sDelay - 0.2); const s4 = p.shield; warte(0.7); const s5 = p.shield;
-    ok('D eigener Schild: lädt nach einem Treffer die ganze Ladepause nicht, danach mit der Aufladung des Schiffs; jeder weitere Treffer beginnt die Pause neu', nah(s1, s0) && s2 > s0 && Math.abs(s2 - s0 - st.regen) < 0.1 * st.regen && nah(s4, s3) && s5 > s3);
+    G.stop(); SP.resetSave();
+    /* Ladepause und Aufladung (SP.SHIELD_DELAY, SP.SHIELD_RATE): der Schild verzeiht, macht einen Treffer aber nicht folgenlos. Eigener Flug ohne Gegner. */
+    {
+      G.start(0); const D = G.dev(), S = D.S, p = S.p, st = S.st; S.queue.length = 0; S.queue.push({ t: 1e9, type: 'drone', x: 0 }); S.qi = 0; S.terQ = []; S.ter = []; S.weapons = []; S.wings = []; S.dropT = S.smallT = 1e9; S.L = Object.assign({}, S.L, { druck: null });
+      const warte = function (s) { for (let i = 0; i < Math.round(s * 60); i++) { S.eb.length = 0; S.enemies.length = 0; p.inv = 1e9; D.update(1 / 60); } }, treffer = function (d) { p.inv = 0; sys.hurt(d, { x: 0, y: 0 }); p.inv = 1e9; return p.shield; };
+      warte(0.5); const s0 = treffer(0.2 * S.maxShield); warte(st.sDelay - 0.2); const s1 = p.shield; warte(1.2); const s2 = p.shield;
+      const s3 = treffer(0.1 * S.maxShield); warte(st.sDelay - 0.2); const s4 = p.shield; warte(0.7); const s5 = p.shield;
+      ok('D eigener Schild: lädt nach einem Treffer die ganze Ladepause nicht, danach mit der Aufladung des Schiffs; jeder weitere Treffer beginnt die Pause neu: ' + [s0, s1, s2, s3, s4, s5].map(function (x) { return x.toFixed(1); }).join(' '), s0 < S.maxShield && nah(s1, s0) && s2 > s0 && Math.abs(s2 - s0 - st.regen) < 0.1 * st.regen && s3 < s2 && nah(s4, s3) && s5 > s3);
+      G.stop(); SP.resetSave();
+    }
     const flink = Object.keys(SP.SHIPS).filter(function (id) { const d = SP.SHIPS[id]; return SP.SHIELD_DELAY + 0.3 * d.shield / (d.regen * SP.SHIELD_RATE) < 5.5 || SP.SHIELD_DELAY + d.shield / (d.regen * SP.SHIELD_RATE) < 10; });
     ok('D kein Schiff gleicht ohne Geräte einen Treffer von 30 % des Schilds in unter 5,5 s aus oder lädt den leeren Schild in unter 10 s; auch mit zwei Schnellladern bleibt eine Pause von 2 s' + (flink.length ? ': ' + flink.join(', ') : ''), !flink.length && SP.SHIELD_DELAY_MIN >= 2 && SP.SHIELD_DELAY > SP.SHIELD_DELAY_MIN);
-    G.stop(); SP.resetSave();
   });
 })();

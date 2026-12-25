@@ -1268,3 +1268,61 @@ Mission 8, Grenze 0,3: Pilot 4 >7 / >7 / 3,0 → >7 / >6,8 / 2,5, Pilot 6 >4,8 /
 - Mission 8 passend: geeichter Pilot im Ziel, Pilot 4 fast nie. `bossDmg` 0,45 statt 0,55 brachte ihm nur >6,1 (Stand aus 21.3).
 - Kernschmelze (Stufe 7, + 10 % Tempo), Prüfpilot über den kühlen Weg, acht Flüge: weiter 8 von 8 Siege, Rest am Kern 52 bis 55 % → 33 bis 42 %; über den heißen Weg unverändert 84 %.
 - Endlosmodus: Geschosse des Grundtempos 185 kommen ab Stufe 3 über die Grenze `steig.schuss.pxMax` 340 und werden dort gekappt; das ist so gewollt. Die Treffergrenze richtet sich auch dort nach der Stufe.
+
+## 22. Treffer mit Folgen: Schild, Bossschaden, Wächter (25.12.2026)
+
+Anlass: zwei Flüge des Auftraggebers in den Sondereinsätzen „Auf Armlänge" und „Fünf Schuss", beide im ersten Versuch gewonnen, Urteil „zu leicht", Treffer „nicht wirklich gemerkt". Die Trefferzahl lag im Ziel
+(6,3 und 7,4 je Minute), der tiefste Stand nicht (56 und 67 % statt 5 bis 40 %): Der Schild lud im Flug 94 % dessen nach, was er verlor (1 098 von 1 162 und 1 069 von 1 139, später gegen Arachne 379 von 406).
+Zwischen zwei Treffern lagen im Mittel 8 bis 9,5 s; ein mittlerer Treffer (54 und 98) war nach 2,6 s Pause in 3,5 bis 4,5 s wieder geladen.
+
+Gemessen mit `tools/balance/szenarien.ps1 -query "?m=szpilot&pilot=6&seeds=1,2,3,4&…"` (Pilot 6, vier Reihen, Stufe 1 bis 6 und die drei Sondereinsätze). Vier Reihen streuen um etwa einen halben Versuch. Der Pilot
+wird gebündelter getroffen als der Auftraggeber: Bei ihm ist der Schild fast nie voll, deshalb sinkt sein nachgeladener Anteil weniger, als die Zahlen des Auftraggebers erwarten lassen.
+
+### 22.1 Schild: Ladepause und Aufladung
+
+| Wert | alt → neu |
+|---|---|
+| `SP.SHIELD_DELAY` (Pause nach jedem Treffer, jeder weitere beginnt sie neu) | 2,6 → 4,2 s |
+| `SP.SHIELD_RATE` (neu: Faktor auf die Aufladung aller Schiffe, wirkt in `SP.shipStats`, Anzeige stimmt) | 1 → 0,7 |
+| `SP.SHIELD_DELAY_MIN` (kürzeste Pause, auch mit zwei Schnellladern) | 0,8 → 2 s |
+
+Die Regel selbst ist unverändert: Ein Treffer setzt die Pause, danach lädt der Schild gleichmäßig, solange Energie da ist. Schnelllader (− 0,9 s, + 8,5/s vor dem Faktor) und das Attribut wirken wie bisher. Ein Treffer
+von 30 % des Schilds ist ohne Geräte jetzt nach 6,3 bis 8,5 s ausgeglichen (vorher 4,1 bis 5,6 s), ein leerer Schild nach 11 bis 19 s (vorher 8 bis 13 s); ein Selbsttest hält beides fest.
+
+Einzeln geprobt am kleinen Satz (zwölf Szenarien: passend 1 bis 6, stark 3 bis 5, drei Einsätze), Mittel der Versuche und des tiefsten Stands: Ausgang 1,36 und 35 % · nur Pause 4,5 s: 1,56 und 31 % · nur Aufladung × 0,6:
+1,46 und 32 % · Pause 4 s und × 0,7: 1,60 und 31 %. Am halben Satz: Pause 5 s und × 0,6 1,38 statt 1,00 Versuche, tiefster Stand 31 statt 39 %; Pause 3,5 s, × 0,75 und 3 s Zuschlag, wenn der Schild bricht: 1,22 und 35 %
+(kein Vorteil gegenüber der einfachen Regel, verworfen). Gewählt ist die vorsichtige Mitte, weil die neue Zusammenstoß-Regel noch dazukommt.
+
+Vorher → nachher, Pilot 6, Reihen 1 bis 4 (tiefster Stand, geladen und Hülle aus dem siegreichen Durchgang):
+
+| Szenario | Versuche | tiefster Stand % | Schild geladen je Flug | davon am verlorenen Schild % | Hülle verloren |
+|---|---|---|---|---|---|
+| m1-knapp | 1,3 → 1,3 | 71 → 49 | 298 → 261 | 100 → 91 | 0 → 14 |
+| m1-passend | 1,0 → 1,5 | 35 → 36 | 238 → 171 | 87 → 87 | 30 → 29 |
+| m1-stark | 1,0 → 1,0 | 60 → 53 | 167 → 139 | 92 → 81 | 3 → 13 |
+| m2-knapp | 1,3 → 2,0 | 32 → 31 | 443 → 369 | 101 → 94 | 46 → 76 |
+| m2-passend | 1,0 → 1,0 | 34 → 17 | 459 → 405 | 94 → 90 | 43 → 79 |
+| m2-stark | 1,0 → 1,0 | 71 → 69 | 221 → 202 | 98 → 90 | 0 → 0 |
+| m3-knapp | 4,3 → 5,3 | 5 → 22 | 464 → 300 | 66 → 48 | 152 → 102 |
+| m3-passend | 1,0 → 1,3 | 34 → 37 | 361 → 308 | 81 → 74 | 62 → 57 |
+| m3-stark | 1,0 → 1,0 | 45 → 37 | 338 → 279 | 81 → 76 | 130 → 167 |
+| m4-knapp | 2,3 → 4,5 | 8 → 25 | 1 422 → 986 | 94 → 83 | 233 → 236 |
+| m4-passend | 1,0 → 1,8 | 25 → 24 | 699 → 611 | 83 → 78 | 77 → 96 |
+| m4-stark | 1,0 → 1,0 | 63 → 54 | 620 → 497 | 85 → 71 | 4 → 23 |
+| m5-knapp | 3,8 → 4,0 | 25 → 20 | 1 260 → 1 066 | 95 → 93 | 421 → 471 |
+| m5-passend | 1,3 → 1,3 | 28 → 22 | 932 → 794 | 86 → 80 | 176 → 254 |
+| m5-stark | 1,0 → 1,5 | 36 → 33 | 1 073 → 977 | 96 → 89 | 143 → 190 |
+| m6-knapp | 4,8 → 4,8 | 26 → 19 | 3 230 → 2 893 | 84 → 77 | 114 → 173 |
+| m6-passend | 3,0 → 3,3 | 21 → 20 | 1 218 → 1 000 | 78 → 67 | 511 → 515 |
+| m6-stark | 3,0 → 3,3 | 22 → 21 | 1 034 → 623 | 68 → 53 | 293 → 360 |
+| Fünf Schuss | 2,5 → 2,5 | 41 → 32 | 484 → 438 | 81 → 77 | 56 → 80 |
+| Der Schwarm | 1,0 → 1,0 | 24 → 13 | 321 → 282 | 92 → 86 | 59 → 79 |
+| Auf Armlänge | 1,5 → 2,0 | 41 → 37 | 1 445 → 1 234 | 94 → 88 | 200 → 262 |
+
+- Im Mittel 1,86 → 2,21 Versuche. Passend ausgerüstet liegt der tiefste Stand überall im Ziel (17 bis 37 %), stark ausgerüstet in Mission 1, 2 und 4 noch darüber (53 bis 69 %).
+- Mission 1 bis 3 passend: 1,0 / 1,0 / 1,0 → 1,5 / 1,0 / 1,3 Versuche (Ziel 1 bis 2). Am meisten trifft es knappe Ausrüstungen: Mission 4 von 2,3 auf 4,5 (Ziel 3 bis 5), Mission 3 von 4,3 auf 5,3 (Ziel 2 bis 3, schon vorher darüber).
+- Mission 4 und 5 passend bleiben mit 1,8 und 1,3 unter dem Ziel von 2 bis 3; Mission 6 liegt mit 3,3 darüber. Das sind Werte der einzelnen Missionen und der Ausrüstungen, kein allgemeiner Regler gleicht beides aus.
+- Endlosmodus, Etappe 3 (`?m=endlos`, neu: fliegt eine Etappe frei mit der Ausrüstung eines Szenarios), sechs Reihen, m3-knapp, m3-passend und m4-passend, „mit Schiff" (Gefahr 3,0) und „von null" (Gefahr 1,7): vorher und nachher
+  36 von 36 Etappen geschafft, tiefster Stand im Mittel 82 → 80 % (m3-knapp, mit Schiff), sonst gleich. Der Pilot wird dort kaum getroffen (0,3 bis 1,5 je Minute); die Etappe ist für ihn viel leichter als für den Auftraggeber.
+- Kernschmelze (Stufe 7): Der Prüfpilot des Selbsttests kommt über den kühlen Weg noch mit 17 % Rest am Kern an (vorher 33 bis 42 %), weil die Hitzewellen jeden treffen und der Schild dazwischen weniger nachlädt. Der Test
+  „alles abschießen bringt mehrere Hitzewellen" zählt jetzt wie sein Nachbar auch den Tod vor dem Kern. Die Hitzewellen dort brauchen einen neuen Wert.

@@ -115,7 +115,7 @@
     const bester = function (weg, h) { let r; for (let i = 0; i < 3 && !(r && r.win); i++) r = flug('m7-passend', 'werfer', weg, h); return r; };   // der Prüfpilot fliegt nicht jedes Mal gleich gut
     const f1 = bester('heiss'), f2 = bester('kalt', 600), f3 = flug('m7-passend', 'alles', 'kalt', 0, true), f4 = flug('m7-passend', 'still', 'kalt', 0, true);
     ok('Z nur die Raketenwerfer: gelingt über den heißen und den kühlen Weg mit höchstens drei Hitzewellen (' + zeig(f1) + ' / ' + zeig(f2) + ')', f1.win && f2.win && f1.wellen <= 3 && f2.wellen <= 3 && f1.tB < f2.tB);
-    ok('Z alles abschießen bringt mehrere Hitzewellen (' + zeig(f3) + '; kühler Weg: Rest im Werk ' + f2.anlage.toFixed(2) + ')', f3.wA >= 3 && f3.anlage < f2.anlage - 0.2);
+    ok('Z alles abschießen bringt mehrere Hitzewellen (' + zeig(f3) + '; kühler Weg: Rest im Werk ' + f2.anlage.toFixed(2) + ')', f3.wA >= 3 && (!f3.tB || f3.anlage < f2.anlage - 0.2));   // vor dem Kern gestorben zählt auch
     ok('Z gar nicht schießen kommt nicht gut durch (' + zeig(f4) + ')', !f4.tB || f4.anlage < f2.anlage - 0.2);   // vor dem Kern gestorben zählt auch
 
     /* ---------- Zeichnen ohne Zufall des Spiels ---------- */
