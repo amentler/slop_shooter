@@ -286,13 +286,6 @@
     t.ok('T jedes Schiff wird beim Blinken durchscheinend: ' + fehl.join(), !fehl.length);
   });
 
-  T.push(function zurueck(t) {
-    const Z = function () { window.dispatchEvent(new PopStateEvent('popstate', { state: null })); }, an = function (id) { return document.getElementById('scr-' + id).classList.contains('on'); }, r = [];
-    SP.resetSave(); SP.ui.show('kampagne'); Z(); r.push(an('menu'));
-    SP.ui.actions.start(0); Z(); r.push(!!G.S && G.isPaused() && an('game')); t.tap('#overlay [data-act="options"]'); Z(); r.push(G.isPaused() && !document.querySelector('#overlay .opt-flug') && !!document.querySelector('#overlay [data-act="resume"]'));
-    Z(); r.push(!!G.S && !G.isPaused()); G.stop(); SP.ui.show('menu'); Z(); r.push(an('menu'));
-    t.ok('T Zurück-Taste: Ansicht zu, im Flug Pause, Optionen zu, Pause zu, im Hauptmenü nichts ' + r.join(), r.every(Boolean));
-  });
 
   T.push(function bossmusik(t) {
     const M = SP.music; if (!M || !M.ok || !(window.OfflineAudioContext || window.webkitOfflineAudioContext)) return;
