@@ -1,6 +1,7 @@
 /* Messung der Kampagne mit der Ausrüstung der Szenarien. Läuft als Modus der Messseite; ?m=geld rechnet nur die Einnahmen aller Missionen aus:
      szenarien.ps1 -query "?m=k2&flug=zitadelle:m4-knapp,zitadelle:m4-passend"
-   flug = Kennung der Mission : Szenario, dessen Ausrüstung gilt (m4-… = Stufe 4 usw.). Dazu &seeds=1,2,3 · &max=6 · &pilot=4 wie in szenarien.js.
+   flug = Kennung der Mission : Szenario, dessen Ausrüstung gilt (m4-… = Stufe 4 usw.). Dazu &seeds=1,2,3 · &max=6 · &pilot=4 wie in szenarien.js (das sind die Vorgaben).
+   Pilot 6 ist geeicht am Auftraggeber (BALANCE.md 21) und gilt für die Richtwerte; Pilot 4 fliegt Mission 1 und 2 als Neuling (Feld lern in bal.js). Einbruch = tiefster Stand von Hülle und Schild, 100 = zerstört.
    Versuche = Flüge bis zum Sieg, mit der Verstärkung nach Niederlagen wie im Spiel. Etappen = Niederlagen je Etappe. ez-morgenstern fliegt immer die Leihmaschine (Szenario beliebig).
    Die Regel des Echos kennt der Messpilot selbst (js/game/echo.js), die von Schleichflug und Kernschmelze lernt er hier. */
 (function () {
@@ -19,7 +20,7 @@
       { const l = Object.keys(wer).sort(function (a, b) { return wer[b] - wer[a]; }), g = l.reduce(function (a, k) { return a + wer[k]; }, 0); T.log(q + ': ' + l.slice(0, 9).map(function (k) { return k + ' ' + f0(100 * wer[k] / g); }).join(' · ')); }
       z.push([p[0], p[1], f0(Math.sqrt(w.dps * w.hp)), f0(w.dps), f0(w.hp), (R.offen ? '>' : '') + f1(Z.mittel(R.versuche)), R.versuche.join(' '), R.etappen.map(function (E) { return E.tot + '/' + E.n; }).join(' '), f0(Z.mittel(R.verlust)), f1(60 * R.hits / R.t), f0(Z.mittel(R.boss)), f0(Z.mittel(R.waechter)), f0(sieg), f1(Z.mittel(R.geld) / 1000), f0(100 * R.hot / R.t), f0(100 * R.leer / R.t)]);
     });
-    T.log(''); Z.tabelle(T, z); return 'k2';
+    T.log(''); T.log('Pilot ' + (+(T.q.get('pilot') || 4)) + (T.q.get('pilot') ? '' : ' (Vorgabe, weil &pilot fehlt; die Tabellen in BALANCE.md 30 gelten für Pilot 6)') + ' · Reihen ' + T.list('seeds', '1,2,3').join(' ') + ' · höchstens ' + (+(T.q.get('max') || 6)) + ' Niederlagen'); Z.tabelle(T, z); return 'k2';
   };
   /* ?m=geld: Einnahmen je Mission nach der Geldkurve (js/model/geldkurve.js), nur gerechnet, in Tsd */
   window.BALMODI.geld = function (T) {

@@ -1982,3 +1982,104 @@ In Mission 8 knapp blieb eine von acht Reihen nach acht Versuchen offen.
 - **Szenarien:** Die Ausrüstungen für alle Missionen sind neu gerechnet, der Corsair-Preis (180 000) ist damit berichtigt. Sentinel, Banshee
   und Seraph kommen vor, der Juggernaut ist in der Kampagne nicht bezahlbar. Der Salamander fehlt, der Rechner kaufte ihn nie. Mission 5 hat
   keine Ausrüstung (Leihflugzeug).
+
+## 31. Waffen angeglichen, Stoffe mit eigenem Verhalten (25.12.2026)
+
+Gemessen im Schießstand mit allen 1563 Waffen: Stufe 1 und 7, je 12 s, fünf Aufbauten (Einzelziel fern und nah, Ziel zur Seite, 20 Ziele im Raster, 20 sterbliche
+Ziele). „Stärke“ = Einzelziel, Raster und Abschüsse zusammen, bezogen auf die Mitte aller Waffen mit gleich vielen Bausteinen. „Vorher“ = `main` vor diesem
+Zweig, beide Male ohne Hitzegrenze. Die Ziele stehen still: Suchende Waffen sehen hier schwächer aus als im Flug.
+
+### 31.1 Vorher und nachher (Stufe 1)
+
+| | vorher | jetzt |
+|---|---|---|
+| klar schwach (Stärke unter 0,5) | 214 (13,7 %) | 107 (6,8 %) |
+| klar zu stark (Stärke über 2) | 158 (10,1 %) | 49 (3,1 %) |
+| Fusion schwächer als eine eigene Zutat gleicher Form | 79 | 22, davon 14 suchende gegen die gerade Fassung (gewollt) |
+| echte Doppelgänger | 20 | 0 |
+| Stoff-Variante mit fast gleicher Farbe | 471 (30,1 %) | 298 (19,1 %) |
+| weder schwach noch übermächtig noch einem Zwilling unterlegen | 1114 (71,3 %) | 1300 (83,2 %) |
+| einem Flugbild-Zwilling klar unterlegen | 89 | 110 |
+
+Die letzte Zeile ist schlechter geworden: zum Beispiel Eis gegen Feuer (Eis bremst dafür) und Zwillinge, deren Partner angehoben wurde. Das Verhalten der Stoffe zählt die
+Auswertung nicht als Unterschied, die 940 Stoff-Varianten verhalten sich im Feld aber jetzt verschieden.
+
+| Mitte der Gruppe | Schaden Einzelziel | Schaden Raster | Abschüsse je s | Stärke |
+|---|---|---|---|---|
+| aufladende Stoßwellen (55) | 45 → 42 | 806 → 340 | 4,7 → 3,0 | 2,9 → 1,6 |
+| übrige Stoßwellen (167) | reichen nicht so weit | 261 → 224 | 2,8 → 2,3 | 1,8 → 1,3 |
+| Ringsalven (70) | 10 → 49 | 58 → 120 | 0,3 → 1,1 | 0,3 → 0,8 |
+| andere aufladende Geschosse (215) | 32 → 45 | 132 → 165 | 1,0 → 1,2 | 0,9 → 1,0 |
+| suchende (489) | 39 → 44 | 95 → 120 | 0,8 → 1,2 | 0,8 → 0,8 |
+
+Beute der Bosse: keine wurde merklich schwächer. Forge Blow Raster 411 → 436, Mirror Beam 177 → 180, Striking Hour 638 → 700, Twin Stars Einzelziel 66 → 88. Black Sun
+steht beim fernen Einzelziel mit 185 → 148 in der Messung; sie schießt in 12 s einmal, vorher war das ein kritischer Treffer (nah, beide ohne: 142 → 149).
+
+Stufe 7: Abschüsse je Sekunde in der Mitte 2,0 → 2,2.
+
+### 31.2 Werte
+
+| Wert | vorher → jetzt | Wirkung |
+|---|---|---|
+| `SP.STOSS.zehrt`, `lade` | neu: 0,17, 0,35 | der n-te weitere Getroffene einer Front bekommt 1 / (1 + zehrt · n); Beute der Bosse 0 |
+| `lader.nova.wende`, `raus`, `weite`, `schub` | neu: 0,26 s, 140 px, 620 px, 1,25 | Ringsalven stürzen auf den nächsten Gegner; ebenso Schwärme (0,3 s) und Pendelsalven (0,34 s) |
+| `lader.hail.dmg`, `swarm.such` | neu: 1,2, 1,4 | aufladender Hagel und aufladende suchende Salven |
+| `SP.TRAITS.boden` | neu: `plus` 1,04, `gummi` 0,93, `ziel` 0,9, `such` 0,75 | Mindestschaden je Sekunde jeder erzeugten Fusion, gemessen an ihrer stärksten vergleichbaren Zutat |
+| `SP.TRAITS.gummi.bund` | neu: 0,72 | Waffen aus mehreren knickenden Strahlen |
+| `lader.druck.roll`, `naeher`, `beben`, `reihe` | neu: 0,5, 0,88, 1,6, 62 px | aufladende Wellen mit Schnellfeuer rollen, mit Streulauf brechen sie nebeneinander |
+| `SP.STOFF` | neu | Brandfleck 22 %, Draht 20 % des Schadens je Sekunde; je Eissplitter 9 %, je Prismenstrahl 16 % davon als einzelner Treffer; Bosse und Wächter die Hälfte |
+
+Dazu zwei Fehler behoben: Aufladende Pendelwellen hatten durch das Erbe des Streulaufs nur 0,16 statt 3,0 Öffnung. Gerade Pendelschüsse flogen je nach Abstand
+regelmäßig am Ziel auf ihrer Mittellinie vorbei.
+
+### 31.3 Was bleibt
+
+`tools/waffen/bekannt.txt` nennt neun Befunde. Feuer, Eis oder Elektro nur auf einem Formgeber (`drohne_eis`, `lader_eis_blitz`, `welle_drohne_eis`) sind schwach, weil ihnen der
+Träger fehlt. `gewehr_welle_drohne_eis`, `kanone_welle_drohne`, `welle_drohne_strahl_stoss`, `blase_drohne_lader_strahl` zielen selbst und verlieren auf stehende Ziele. `schwarzesonne` ist
+Bossbeute. `streu_laser_flamme_gummi` (Bending Ember Curtain) ist mit 3,4 die stärkste Waffe der Messung; ihre Zutat Burning Mirror liegt schon bei 2,5.
+
+### 31.4 Schwierigkeit (`?m=k2`, Pilot 4, sechs Reihen, Versuche knapp / passend / stark)
+
+Der Aufruf lief ohne `&pilot=6`, also mit der Vorgabe Pilot 4, der Mission 1 und 2 als Neuling fliegt. Beide Spalten sind untereinander vergleichbar, aber nicht mit
+Abschnitt 30 (Pilot 6). Nacheinander gemessen; `main` ist der Stand mit elf Missionen, Energieausbau und `wucht`.
+
+| Mission | `main` | dieser Zweig |
+|---|---|---|
+| 1 Trümmerfeld | >5,7 / 2,8 / 1,0 | >6,0 / 2,8 / 1,0 |
+| 2 Ionennebel | 4,2 / 2,3 / 1,0 | 3,2 / 1,8 / 1,0 |
+| 3 Schlafende Riesen | – / 1,0 / – | – / 1,0 / – |
+| 4 Zitadelle | 2,2 / 2,5 / 1,2 | 2,8 / 2,7 / 1,0 |
+| 5 Leihflug | – / 1,3 / – | – / 1,3 / – |
+| 6 Minengürtel | 5,0 / 2,5 / 2,8 | 5,0 / 2,3 / 1,7 |
+
+Die Waffen kippen die Schwierigkeit nicht; die Unterschiede liegen in der Streuung, stark ausgerüstet wird der Minengürtel etwas leichter. Dass Mission 1
+hier so viel schwerer aussieht als in Abschnitt 30, liegt am Piloten (Abschnitt 32).
+
+### 31.5 Kosten je Bild
+
+Sieben Stoffwaffen auf Stufe 9, am Entwicklungsrechner ohne Handy gemessen: Rechnen 0,20 → 0,28 ms je Bild, dazu 0,9 ms für das Zeichnen von 11 Flächen am Ende des
+Laufs. Wie flüssig das auf einem Handy läuft, ist nicht gemessen.
+
+## 32. Mission 1 für Neulinge (25.12.2026)
+
+Ein Lauf mit `?m=k2` ergab für Mission 1 knapp über 5,7 und passend 2,8 Versuche statt je 1,0. Ursache war der Pilot, nicht das Spiel: Ohne `&pilot` fliegt Pilot 4,
+in Mission 1 und 2 mit den Werten eines Neulings. `k2` schreibt den Piloten jetzt in die Ausgabe. Vor der Kampagne (a3c60d5) hing dieser Neuling noch fester: knapp über 7,0,
+passend 3,3 (sechs Reihen, Messwerkzeug von cde9413, andere passende Ausrüstung).
+
+Der Auftraggeber (Pilot 6) soll Goliath nicht leichter finden. Schaden und Leben bleiben deshalb gleich, geholfen wird nur dem, der scheitert:
+
+- **Verstärkung in Mission 1** (`SP.RUN.hilfe.frueh`) schon ab der ersten Niederlage: +70 %, dann +105 %, höchstens +140 %. Ab Mission 2 wie bisher.
+- **Ankündigungen Goliaths** in Mission 1 mit voller Grundzeit statt 80 % (`SP.ANSAGE.neuling`), die Breitseite also 1,3 statt 1,04 s. Lichtbahnen unter den geladenen
+  Stückpforten zeigen, wo sie fliegt; die Lücke bleibt dunkel. Den Nutzen der Bahnen kann kein Pilot messen.
+
+Sechzehn Reihen, Versuche und Einbruch (tiefster Stand von Hülle und Schild, 100 = zerstört):
+
+| Mission 1 | vorher: Versuche | Einbruch | jetzt: Versuche | Einbruch |
+|---|---|---|---|---|
+| Pilot 4 knapp | >5,1 | 75 % | 3,3 | 74 % |
+| Pilot 4 passend | 2,7 | 78 % | 1,9 | 76 % |
+| Pilot 6 knapp | 1,0 | 62 % | 1,1 | 64 % |
+| Pilot 6 passend | 1,0 | 69 % | 1,0 | 69 % |
+
+Einzeln, acht Reihen, Pilot 4 knapp / passend: vorher >5,6 / 3,1; erste Hilfe mit +35 % >4,3 / 2,9, mit +50 % >4,1 / 2,4, mit +70 % 3,3 / 2,4; nur längere Ankündigungen
+4,3 / 2,1. Mission 2 braucht mit Pilot 4 3,1 / 2,0 Versuche und bleibt unverändert.

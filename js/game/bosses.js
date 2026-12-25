@@ -130,6 +130,7 @@
       });
       if (e.t2 <= 0 && e.gap === undefined) { e.gap = Math.floor(SP.rng() * 9); e.ports = 0.001; }
       if (e.ports > 0) {   // Breitseite: Pforten glühen auf, Lücke = zwei dunkle Pforten
+        e.bahnen = sys.neuling();   // in Mission 1 zeigen Lichtbahnen, wo die Geschosse fliegen (boss-art.js)
         e.ports += dt / an(e, 1.3, 'voll');
         if (e.ports >= 1) {
           for (let r = 0; r < 2; r++) for (let i = 0; i < 10; i++) {

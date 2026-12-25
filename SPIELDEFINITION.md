@@ -613,6 +613,9 @@ Geräte liegen als Gegenstände im Lager und stecken in Fassungen am Schiff. Ein
 - [A] Flammen auf Stufe 10 sind eine geschlossene, breite Feuerwand; Gegnergeschosse bleiben davor sichtbar.
 - [A] Selbst zielende Strahlen wechseln das Ziel mit einer ganz kurzen Übergangszeit. [V] 0,13 s; am Ziel bleiben sie, bis es fällt.
 - [A] Die Stoßwelle deckt einen ganzen Bereich ab, ist recht stark und reicht nur begrenzt weit. [V] Reichweite gut ein Drittel des Bildes, jeder Gegner wird je Welle einmal getroffen, kleine werden zurückgeworfen. Mit Feuer, Eis, Elektro und Licht entstehen Feuerwalze, Frost-, Impuls- und Blendwelle; mit der Kanone eine bildschirmbreite Schockwelle; mit Energieblase und Energiestrahl lösen Treffer Ringwellen aus.
+- [V] Eine Stoßwelle verliert mit jedem weiteren Getroffenen Kraft, die Beute der Bosse nicht. Aufladende Wellen rollen nacheinander (Schnellfeuer) oder brechen nebeneinander (Streulauf).
+- [V] Jeder Stoff verhält sich eigen: Feuer hinterlässt Brandflecken, Eis zerspringt in kühlende Splitter, Elektro spannt Drähte zwischen Gegnern, Licht setzt blendende Prismen. Auf Bosse wirken diese Flächen halb. Ringsalven (Nova) öffnen sich und stürzen auf den nächsten Gegner.
+- [V] Eine Fusion ist nie deutlich schwächer als ihre stärkste Zutat; suchende dürfen etwas darunter liegen. `tools/waffen.ps1` prüft das und findet Doppelgänger.
 - [V] Der Pendellauf hieß früher Wellenlauf; so ist er nicht mit der Stoßwelle zu verwechseln.
 - [A] Elektro + Energieblase ergibt einen Elektroschuss, der sofort auf einen weiteren Gegner überspringt und sein Ziel kurz festhält. [V] 0,6 s; Bosse bremst er nur 0,25 s, dann 5 s nicht wieder.
 - [A] Feuer + Energiestrahl ergibt den Flammenwerfer, Feuer + Energieblase eine ungesteuerte Rakete (Brandrakete) mit Explosion und Brand. [V] Raketen sind keine Basiswaffe.

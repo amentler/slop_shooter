@@ -313,7 +313,11 @@
     gewehr_drohne_lader_strahl: { width: 3 },      // breiter als die gleiche Waffe mit Laser
     kanone_laser_drohne_lader: { speed: 1.9 },     // schneller als mit Energiestrahl
     kanone_lader_strahl: { size: 1.8 },            // dickere Impulse als mit Laser
-    kanone_streu_blase_lader: { explode: 36 }      // die Energieblase bringt die stärkere Explosion
+    kanone_streu_blase_lader: { explode: 36 },     // die Energieblase bringt die stärkere Explosion
+    kanone_laser_drohne: { arc: 0.7 },             // Zange: beide Bolzen gehen weit auseinander und schließen sich um das Ziel
+    kanone_gewehr_laser_drohne: { arc: 0.1, speed: 2.3 },   // dagegen ein enges, schnelles Paar
+    gewehr_flamme_lader: { arc: 0.16, range: 2.6 },         // Lanze: ein schmaler, langer Feuerstoß
+    gewehr_streu_flamme_lader: { arc: 1.3 }        // Fächer: breit und kürzer
   };
 
   /* Reihenfolge der Basiswaffen in den IDs erzeugter Fusionen (kanone_welle, gewehr_laser_drohne, …). Diese IDs stehen in
@@ -340,6 +344,8 @@
      einmal. reach = Reichweite in Spieleinheiten (× m.range), rand = Anteil des Schadens, der am Ende der Reichweite bleibt, folge =
      Abstand mehrerer Wellen in Sekunden, wellen = so viele Fronts je Salve laufen höchstens (sonst Bündel), pendel = Schwenk der Dünung (Bogenmaß), glut = Sekunden, die der Weg einer Feuerwalze nachbrennt,
      fern = so weit sucht ein Fernbeben sein Ziel, max = Fronts zugleich.
+     zehrt: Jeder Getroffene nimmt der Front Kraft, der n-te danach bekommt noch 1 / (1 + zehrt · n) des Schadens; lade = bei aufladenden. Ein einzelner Gegner
+     bekommt alles, die zwanzig hinter ihm nicht mehr jeder das Volle. m.zehrt an der Waffe geht vor (Beute der Bosse: 0).
      stoss: Rückstoß. px = so weit fliegt ein kleiner Gegner (Radius bis klein) auf Stufe 1, je Stufe um stufe mehr, bei aufladenden × lade
      (je Ausbaustufe), bei Ringwellen × ring, höchstens max. mittel, gross = Anteil bei mittleren (bis Radius mitte) und Elite, bei großen.
      rate = je Sekunde ausgeglittener Anteil; muede = jeder Stoß macht den nächsten schwächer, das lässt je Sekunde um erholt nach;
@@ -355,7 +361,7 @@
   SP.FLAMME = { takt: 6, breit: [0.08, 0.62], eng: 0.25, je: 58, max: 7 };
   SP.FLAMME_BREMSE = 1.6;   // je Sekunde verliert eine Flamme diesen Anteil ihres Tempos
   SP.WUCHS = { flamme: 1.8, front: 1.4, deckel: 540, kette: 8, ketteMax: 9 };
-  SP.STOSS = { reach: 270, rand: 0.6, folge: 0.13, wellen: 5, pendel: 0.5, glut: 0.9, fern: 430, max: 40,
+  SP.STOSS = { reach: 270, rand: 0.6, folge: 0.13, wellen: 5, pendel: 0.5, glut: 0.9, fern: 430, max: 40, zehrt: 0.17, lade: 0.35,
     stoss: { px: 80, stufe: 0.09, lade: [1.4, 1.6, 1.8], ring: 0.6, max: 240, klein: 16, mitte: 18, mittel: 0.5, gross: 0.14, rate: 7, muede: 1.1, erholt: 0.7, prall: 0.3, schuss: 6 },
     ring: { dmg: 0.5, takt: 0.22, strahl: 0.45, speed: 330 } };
   /* Grundsatz: Je mehr die Waffe selbst zielt, desto schwächer der einzelne Treffer – reine Geschickwaffen (Energieblase,
@@ -385,7 +391,7 @@
 
   SP.TRAITS = {
     base: {
-      welle:  { pre: 'Weaving ', dmg: 1.15, such: 2,   // such = so viel weiter schlagen zielsuchende Geschosse aus
+      welle:  { pre: 'Weaving ', dmg: 1.15, such: 2,   // such = so viel weiter schlagen zielsuchende Geschosse aus; gerade Pendler schneiden ihre Mittellinie genau am vordersten Gegner darauf (combat.js)
          tip: 'flies in winding lines', tipBeam: 'the beam swings back and forth', tipRail: 'the line of fire swings back and forth' },
       drohne: { pre: 'Seeker ', dmg: SP.HOMING_DMG, dmgAim: SP.AIMING_DMG, explode: 0.75, speed: 0.75, tip: 'finds its own target', tipAim: 'aims itself at the nearest target',
         zwei: { arc: 0.16, dmg: 0.55, heat: 0.5, width: 0.7 }, tipZwei: 'splits in two and aims itself at the nearest target' },
@@ -399,12 +405,15 @@
            beam     – Strahl: burst Sekunden lang, width-mal so breit; durchdringt alles, wenn schon die Automatik-Waffe durchdringt;
                       mit Streulauf streu Strahlen im Fächer arc
            flame    – Feuerstoß: salvo Stöße kurz nacheinander mit count zusätzlichen Flammen, größer und weiter
-           nova     – mit Streulauf: count Geschosse rundum; mit Schnellfeuer dazu zwei Ringe kurz nacheinander, jeder mit so vielen Geschossen wie im Feld zwei
-           hail     – mit Schnellfeuer: salvo Schüsse kurz nacheinander; mit Pendellauf oder Suchdrohnen dazu halb so viele Doppelschüsse
-           swarm    – mit Suchdrohnen: count Geschosse im Fächer arc
+           nova     – mit Streulauf: count Geschosse rundum; mit Schnellfeuer dazu zwei Ringe kurz nacheinander, jeder mit so vielen Geschossen wie im Feld zwei;
+                      nach wende Sekunden, höchstens nach raus px, knickt jedes auf seinen nächsten Gegner in weite px ein und fliegt schub-mal so schnell weiter (js/game/wende.js)
+           hail     – mit Schnellfeuer: salvo Schüsse kurz nacheinander; mit Pendellauf oder Suchdrohnen dazu halb so viele Doppelschüsse; dmg = Zuschlag, weil die kleinen Schüsse weder so groß sind noch so weit durchschlagen wie ein einzelner
+           swarm    – mit Suchdrohnen: count Geschosse im Fächer arc; nach wende Sekunden stürzen sie sich auf ihr Ziel; such = Faktor auf den Schaden jeder aufgeladenen Salve aus lenkenden Geschossen
            druck    – Stoßwelle: bildschirmbreite Front mit Öffnung arc (mit Scharfschützengewehr eng), Reichweite × range; Schnellfeuer,
-                      Streulauf und Suchdrohnen geben so viele Wellen dazu. ring = Faktor auf den Radius von Ringwellen
-           front    – mit Pendellauf: count Geschosse im Fächer arc
+                      Streulauf und Suchdrohnen geben so viele Wellen dazu. ring = Faktor auf den Radius von Ringwellen.
+                      Mit Schnellfeuer rollt die Salve: Die erste Welle bricht nach dem Anteil 1 − roll ihres Wegs, jede weitere später; ihr Weg ist naeher-mal so lang. Als Fernbeben ist sie stattdessen beben-mal so weit.
+                      Mit Streulauf bricht sie in einer Reihe: Wellen nebeneinander, reihe px auseinander, fast zugleich
+           front    – mit Pendellauf: count Geschosse im Fächer arc, nach wende Sekunden knicken sie wie die Nova ein
            single   – sonst ein einzelner großer Schuss: size-mal so groß, pierce zusätzliche Durchschläge, Explosionsradius × blast
            gap      – Abstand der Schüsse einer Salve in Sekunden
            tiers    – Ausbaustufen ab Waffenstufe from: size (Größe/Breite), more (Faktor auf Geschosszahl bzw. Salve),
@@ -412,10 +421,11 @@
                       time und heat (Ladezeit und Hitze wachsen mit), after (Nachexplosionen je Treffer, je afterDmg des
                       Treffers), burn (Brand je Sekunde als Anteil des Trefferschadens) */
       lader: { pre: 'Super ', tip: 'charges up and unleashes many times the effect at the push of a button',
+        tipRoll: ' Every wave rolls farther than the last.', tipReihe: ' The waves break side by side in a broad rank.',
         time: 3, timeMin: 2.4, timeMax: 6, bonus: 1.25, heat: 0.8, gap: 0.05,
         beam: { burst: 1, width: 1.8, streu: 3, arc: 0.3 }, flame: { salvo: 8, count: 4, size: 1.6, range: 1.4, arc: 0.5 },
-        nova: { count: 24, zwei: 16 }, hail: { salvo: 12, jitter: 0.08 }, swarm: { count: 8, arc: 1.6 }, front: { count: 7, arc: 0.9 },
-        druck: { arc: 3, range: 2.4, eng: 0.75, speed: 1.4, size: 1.8, kanone: 3, streu: 2, drohne: 5, ring: 1.6 },
+        nova: { count: 24, zwei: 16, wende: 0.26, raus: 140, weite: 620, schub: 1.25 }, hail: { salvo: 12, jitter: 0.08, dmg: 1.2 }, swarm: { count: 8, arc: 1.6, such: 1.4, wende: 0.3 }, front: { count: 7, arc: 0.9, wende: 0.34 },
+        druck: { arc: 3, range: 2.4, eng: 0.75, speed: 1.4, size: 1.8, kanone: 3, streu: 2, drohne: 5, ring: 1.6, roll: 0.5, naeher: 0.88, beben: 1.6, reihe: 62 },
         single: { size: 1.8, pierce: 3, blast: 1.6 },
         tiers: [
           { from: 4, size: 1.25, more: 1.5, blast: 1.35, blastMin: 40, burst: 1.3, time: 1.15, heat: 1.15, after: 0, afterDmg: 0, burn: 0 },
@@ -426,6 +436,10 @@
        zielsuchenden, plus = so viel stärker als ihre stärkste Zutat ist jede andere mindestens */
     tint: 0.4,   // so weit verschieben die hinzugekommenen Zutaten zusammen die Farbe einer erzeugten Fusion zu ihrer eigenen
     vierer: { such: 1.4, plus: 1.1 },
+    /* Boden: Keine erzeugte Fusion macht weniger Schaden je Sekunde als ihre stärkste Zutat mit einem Baustein weniger, gleicher Geschossart und gleichem Aufladen
+       (nach dem Erbe, js/model/traits.js). plus = so viel mehr mindestens; gummi, ziel = Anteil, der reicht, wenn der fehlende Baustein das Gummigeschoss ist
+       oder Suchdrohnen auf Strahl und Flamme; such = dasselbe für zielsuchende Geschosse, die etwas schwächer bleiben sollen (dazu SP.SUCH_SCHADEN). */
+    boden: { plus: 1.04, gummi: 0.93, ziel: 0.9, such: 0.75 },
     /* Formgeber auf einer fertigen Fusion (Vierer ohne Welle, Zielsuche und Aufladen, dazu Fusionen mit Energiestrahl, Eis und Elektro; js/model/catalog.js): Faktoren auf ihr
        Profil, plus = Zuschläge */
     formen: {
@@ -449,9 +463,9 @@
       kanone: { name: 'Drum Wave', pre: 'Rapid ', color: '#6aa8ff', tip: 'smaller waves at twice the rate', dmg: 0.6, rate: 2, heat: 0.6, range: 0.85 }
     },
     /* Gummigeschoss auf jeder anderen Waffe (wo kein Handeintrag steht): Sie behält ihr Profil und prallt ab. prall = Abpraller auf Stufe 1, dmg =
-       Schadensfaktor, plus und such = Zuschlag der Vierer (wie vierer), je Geschossart Vorsatz und Halbsatz. schock = Mindestwerte jeder Fusion, in der
+       Schadensfaktor, bund = noch einmal bei Waffen aus mehreren Strahlen (jeder knickt und trifft eine ganze Gruppe), plus und such = Zuschlag der Vierer (wie vierer), je Geschossart Vorsatz und Halbsatz. schock = Mindestwerte jeder Fusion, in der
        Gummi und Elektro stecken: Sie lähmt, springt über und prallt ab. */
-    gummi: { prall: 2, front: 1, dmg: 0.88, such: 1.25, schock: { chain: 1, hold: 0.25 }, farbe: { kanone_streu_flamme_gummi: '#ff8a4a' },   // farbe: sonst gliche sie einer Zutat
+    gummi: { prall: 2, front: 1, dmg: 0.88, bund: 0.72, such: 1.25, schock: { chain: 1, hold: 0.25 }, farbe: { kanone_streu_flamme_gummi: '#ff8a4a' },   // farbe: sonst gliche sie einer Zutat
       art: { schuss: ['Bouncing ', 'bounces off enemies, walls and the screen edge'], beam: ['Bending ', 'bends at the last target and at the edge and runs on to the next enemy'],
         flame: ['Bouncing ', 'the flames lash back from enemies and walls'], front: ['Echo ', 'turns around at the end of its path and hits once more'] } },
     /* Eis oder Elektro auf einer fertigen Waffe (wo kein Handeintrag und kein Formgeber greift). frost = Kälte je Sekunde bei der Schussfolge

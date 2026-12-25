@@ -228,6 +228,7 @@
     if (!welt) gfx.drawBg(c, t);   // einfache Kulisse für Missionen ohne eigene Welt (js/gfx/welt.js)
     gfx.drawTerrain(c);
     gfx.drawRails(c, S, t);    // Spuren der Railgun, unter allen Schiffen
+    gfx.drawFelder(c, S, t);   // Brandflecken, Kristalle, Drähte und Prismen der Stoffe (js/gfx/stoffe.js)
     FX.drawBodies(c);          // Hüllen zerstörter Gegner (js/gfx/deaths.js), unter allem Lebenden
     gfx.drawEnemies(c, t);
     if (S.schl) gfx.dunkelheit(c, S, t);   // Schleichflug: Finsternis mit Lichtausschnitt (js/gfx/koloss.js)

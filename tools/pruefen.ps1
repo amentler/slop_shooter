@@ -114,6 +114,7 @@ if ($teile -gt 1) {
     if (-not $l[0]) { $l = Start-Teil $l[1] $l[2] }
     $l[0].WaitForExit()
     $z = @([IO.File]::ReadAllLines((Join-Path $l[1] "lauf.txt"), $utf8) | Where-Object { $_ -match '^(OK|ABWEICHUNG|FEHLER) ' }); $z
+    [IO.File]::ReadAllLines((Join-Path $l[1] "lauf.txt"), $utf8) | Where-Object { $_ -match '^Hinweis: (Bild|echtstart)' }
     foreach ($q in $z) { $f = [regex]::Match($q, '^(?:OK|ABWEICHUNG)\s+(\S+)\s+\[(.*?)\](?:  <- .*)?$'); if ($f.Success) { $gelesen[$f.Groups[1].Value] = $f.Groups[2].Value } }
     $gelaufen += @($z | ForEach-Object { ($_ -split '\s+')[1] } | Select-Object -Unique).Count; $anders += @($z | Where-Object { $_ -match '^ABWEICHUNG' }).Count
     if ($l[0].ExitCode -ne 0) { $schlecht++; "Teil mit $($l[2] -join ', ') endete mit Fehler. $([IO.File]::ReadAllText((Join-Path $l[1] 'fehler.txt')))" }
@@ -198,6 +199,7 @@ try {
     $name = $c[0]; $art = $c[3]
     $b = $(if ($c[4]) { $c[4] } else { $base })
     $r = $(if ($art -eq "echt") { & $echt -base $b -out $out -objekt } else { & $shot -name $name -query $c[1] -size $c[2] -base $b -out $out -profilBehalten -objekt -ohneBild })
+    if ($r.info) { "Hinweis: echtstart, $($r.info)" }
     $warum = @(); $anders = @()
     if ($r.timeout) { $warum += "Zeitüberschreitung" }
     if ($r.err) { $warum += "Fehlerleiste: $($r.err)" }
@@ -236,7 +238,7 @@ try {
     if (-not ($bilder -or $merken) -and $c[3] -ne "ansicht") { continue }
     $png = Join-Path $out ($c[0] + ".png"); if (Test-Path -LiteralPath $png) { Remove-Item -LiteralPath $png -Force -Confirm:$false }
     for ($versuch = 1; $versuch -le 3; $versuch++) {   # Fehlschläge sind die Ausnahme (Messung in aufnahme.ps1) und stehen mit Grund im Protokoll
-      if (-not $browser) { $browser = Start-Aufnahme (Join-Path $out "profil") }
+      if (-not $browser) { $browser = Start-Aufnahme (Join-Path $out "profil"); $browser.verworfen | ForEach-Object { "Hinweis: Bilder, $_" } }
       $grund = Save-Aufnahme $browser ($(if ($c[4]) { $c[4] } else { $base }) + $c[1]) $c[2] $png
       if (-not $grund) { break }
       Stop-Aufnahme $browser; $browser = $null

@@ -2,43 +2,21 @@
 
 Für alle, die gleichzeitig an diesem Repo arbeiten. Wer etwas beginnt oder abschließt, passt die Liste an.
 
-## Übergabe Laptop B an Laptop A, 25.12.2026, 01:35 Uhr
+## Stand vom 25.12.2026, 19 Uhr
 
-Laptop B ist über Nacht aus, Laptop A läuft weiter und **darf alles hier übernehmen**, auch die Missionen 7 bis 11. Das geht den Zuständigkeiten weiter unten vor. Bitte hier eintragen, was ihr angefangen oder fertig habt; Laptop B holt
-morgen zuerst `main` und liest diesen Abschnitt.
+Die Übergabe von Laptop B aus der Nacht ist abgearbeitet (nachlesbar in der Git-Geschichte). Auf `main` und geprüft: Zusammenstoß, Energieausfall und Überhitzung, Angriffe mit Wirkung, höherer Energieausbau, die neue Kampagne mit elf
+Missionen. Die volle Prüfung umfasst jetzt 27 Prüfungen. Die Zweige `laptop-b*` sind überholt.
 
-`main` (d1af56a) ist voll geprüft. Die folgenden Zweige sind **unfertig**, nicht ungeprüft auf `main` nehmen. Reihenfolge:
+Nicht übernommen: Geld für Achievements. Der Auftraggeber hat dazu nichts gesagt, es bleibt vorerst bei Abzeichen ohne Geld.
 
-1. **`laptop-b-einbau`** (2a6ce80): `main` plus Fehlerpaket 2 und Zusammenstoß mit Abprall bis 2a44b48. Konflikte gelöst, erst 3 von 23 Prüfungen gelaufen (OK).
-   Dann **`laptop-b-zusammenstoss`** (5b84933) aufnehmen: Vorwarnung 0,8 s für Gegner von der Seite, Rammen von oben erst nach 0,6 s, kein Feststecken zwischen Riesen. Konflikt in `js/gfx/einfluege.js`: zwei Arbeiten an den
-   Einflug-Pfeilen (Lesbarkeit über dem eigenen Feuer, neue Vorwarnung), beides behalten. Volle Prüfung, `tools/soll.txt` neu messen (Abweichungen sind gewollt), dann `main`.
-2. **`laptop-b-energie`** (9a34ad3, enthält 2a44b48): Überhitzung sperrt bis 50, Energie 0 legt das Schiff 2 s lahm (`js/game/strom.js`, `SP.AUSFALL`, `BALANCE.md` 22). Nur Selbsttest gelaufen (1173 OK). Konflikt in `js/gfx/shapes.js`:
-   Lackierungen und durchscheinende Schiffe behalten. Fehlt: volle Prüfung, `soll.txt`, Bilder vom Ausfall bei 390×844, Leihflugzeug und Echo.
-   Offen: Im normalen Flug fällt die Energie nie aus, bei Dauerfeuer nur in Mission 10 (passende Ausrüstung) oder in Mission 7 bis 10 (starke Ausrüstung). Der Auftraggeber will, dass man auf die Energie achten muss.
-   Vorschlag `SP.ENERGY.gen` 10 → 8, nur gerechnet; bitte messen.
-3. **`laptop-b-kampagne`** (93044f9): Kampagne mit elf Missionen, noch nicht eingeschaltet. Gebaut: Umbau der Missionen 1, 2, 4, 6 und 8, Belohnungen, Zusatzeinsätze, Spiegelbild mit schwererem Weg und Auftritt gegenüber dem eigenen
-   Schiff. Konflikt in `index.html` (Skriptliste). Volle Prüfung abgebrochen; Selbsttest in Fassung 2: 1 Fehler von 1098, vermutlich behoben, nicht nachgeprüft.
-   Fehlt: volle Prüfung; Selbsttest-Blöcke `ansage`, `welten`, `blatt` in Fassung 2; Test für Auftritt und Waffenreihe; Werte (Leihflug, Echo und Kernschmelze zu leicht, Schlund und Spiegelbild für den Messpiloten zu schwer, Boss der
-   Zitadelle mit 30 s zu kurz) erst nach Punkt 1, 2 und der neuen Aegis messen. Dann einschalten, vom Auftraggeber freigegeben. Vorher muss die Umrechnung der Spielstände überall laufen, sonst kann eine ältere Fassung im
-   Zwischenspeicher Fortschritt verwerfen.
-4. **Achievements, nicht begonnen:** Der Auftraggeber hat zum Geld für Achievements nichts gesagt. Die kleinen Beträge aus ad6b5dd (zusammen 205 901) wieder einsetzen (`js/data/achievements.js`, `js/ui/achievements.js`, Tests), die Titel behalten,
-   nichts nachzahlen. In `SPIELDEFINITION.md` „Kein Geld als Belohnung“ als seine Vorgabe streichen, ebenso `ARCHITEKTUR.md`.
-5. **Zu melden an euch:** Das Szenario „Auf Armlänge“ ist mit dem neuen Zusammenstoß vermutlich zu hart (4 von 4 Testreihen nicht geschafft), „Der Schwarm“ etwas schwerer. Im Spiegelmeer kann eine schräge Platte das Schiff am unteren
-   Rand etwa 0,3 s überdecken (schon vorher so).
-
-Der alte Zweig `laptop-b` ist überholt, sein Inhalt steckt in `main`.
+Die Vorgaben weiter unten sind der Wortlaut vom Morgen; ihre Angaben „in Arbeit“ gelten nicht mehr. Was gebaut ist, steht in `SPIELDEFINITION.md`.
 
 ## Gerade in Arbeit
 
 | Thema | Betroffene Dateien |
 |---|---|
-| **Laptop A:** Trefferwirkung (Stoß, Betäubung, Waffenausfall), Fingerfaktor in `pointermove` auf 1,0, Spiegelbild (Zweig `treffer`) | `js/game/impact.js`, `SP.IMPACT`, `js/game/core.js` (nur Fingerfaktor), `js/*/spiegelbild.js` |
-| **Laptop A:** Szenarien nach Stufen, je drei Konfigurationen, für alle Spieler offen (Zweig `szenarien`) | `js/model/szenarien.js`, `js/ui/szenarien.js` |
-| **Laptop A:** kleine Verbesserungen der Bedienung (Zweig `ux`): Warnung bei wenig Leben, Steuerhinweis im ersten Flug, Siegfenster, Zurück-Taste, Beute-Kürzel, Vibration trotz „aus“ | `js/ui/shell.js`, `js/ui/views.js`, `js/ui/langdruck.js`, `css` |
-| **Laptop A:** Schaden der Gegner samt `SP.IMPACT.cap` (Mission 7 bis 11 jetzt bei Laptop B, siehe Vorgaben Punkt 10) (Geschosstempo ist fertig) | `BALANCE.md`, `tools/balance/bal.js`; nur einzelne Zahlen in `js/data/balance.js`, `levels-more.js`, `levels-end.js`, `world.js` |
-| **Laptop A:** Bausteine Treibstofftanks, Mauer, Schließtor und Geschosswand (`KAMPAGNE.md` Schritt 2), prüfbar mit `?mech=`; danach Resistenzen der Bosse (`js/game/resistenz.js`) | neu `js/game/mech-*.js`, `js/gfx/mech-*.js`, `js/tests/mech-*.js` |
-| **Laptop B:** Kampagne mit elf Missionen fertig bauen und einschalten, alle Missionen samt 7 bis 11 (`KAMPAGNE.md`) | `js/data/levels*.js`, Spielstand |
-
+| **Laptop A:** Nacharbeit an der Kampagne: Mission 9 mit schwachem Schiff, 8 und 11 mit knapper Ausrüstung, Boss in 10 kürzer, alte Fassung entfernen (Zweig `kampagne11`) | `js/data/levels*.js`, `js/data/balance.js`, `ARCHITEKTUR.md` |
+| **Wartet auf die Kampagne:** Resistenzen der Bosse (Zweig `resistenz`), danach Aufräumen der Grundlagen (Zweig `fundament`) | `js/game/resistenz.js` |
 An diesen Dateien bitte nichts Größeres umbauen, ohne sich vorher abzustimmen.
 
 ## Vorgaben des Auftraggebers vom 25.12.2026

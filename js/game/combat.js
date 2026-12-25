@@ -304,7 +304,7 @@
       const d = Math.sin(11 * (b.age + dt)) * b.wave * SP.TRAITS.base.welle.such * b.amp;
       b.ox = -b.vy / sp * d; b.oy = b.vx / sp * d; b.x += b.ox; b.y += b.oy;
     } else if (b.wave) {   // seitlicher Versatz als Differenz zweier Sinuswerte, damit die Grundrichtung erhalten bleibt
-      const f = 11, d = (Math.sin(f * (b.age + dt)) - Math.sin(f * b.age)) * b.wave;
+      const f = b.takt || 11, d = (Math.sin(f * (b.age + dt)) - Math.sin(f * b.age)) * b.wave;
       b.x += -b.vy / sp * d; b.y += b.vx / sp * d;
     }
     b.age += dt;
@@ -334,6 +334,7 @@
         if (w.ring && !j) sys.ringWave(w, x, y, d, e);
         if (w.burn && !e.dead) { e.burn = Math.max(e.burn, w.burn); e.burnT = 3; }
         if (w.frost || w.hold || (w.chain && !j)) sys.strike({ frost: w.frost, hold: w.hold, chain: j ? 0 : kette, color: w.color, w: w }, e, d);   // der Funke springt nur vom ersten Ziel
+        if (!j) sys.stoffTreffer(w, e, x, y, dx, dy);
         if (j < 5) FX.hit({ x: x, y: y, vx: dx * 600, vy: dy * 600, r: 3, form: 'bullet', color: w.color, c2: w.c2, c3: w.c3 }, e, false, d);
       };
       hits.forEach(function (h, j) { treffer(h.e, h, j, ox, oy, dx, dy, d, w.chain); });
@@ -350,6 +351,17 @@
     for (let k = 0; k < R.length - Q.max; k++) R[k].life = Math.min(R[k].life, S.t - R[k].t0 + Q.fade);
     if (R.length > Q.max * 2) R.splice(0, R.length - Q.max * 2);
     S.rails = R;
+  }
+  /* Pendeln ohne Zielsuche: Liegt ein Gegner auf der Mittellinie, schwingt der Schuss so, dass er sie genau dort kreuzt. Liefert die Kreisfrequenz (üblich 11). */
+  function knoten(x, y, a, sp) {
+    const ux = Math.cos(a), uy = Math.sin(a); let vorn = 1e9;
+    for (const e of G.S.enemies) {
+      if (e.dead || e.zu || e.y < -e.r) continue;
+      const h = sys.ray(e, x, y, ux, uy, 0);
+      if (h && h.d < vorn && h.d > 40) vorn = h.d;
+    }
+    if (vorn > V.H + 200) return 11;
+    const t = vorn / sp; return Math.max(1, Math.round(11 * t / Math.PI)) * Math.PI / t;
   }
   function shoot(w) {
     if (w.rail) { railShot(w); return; }
@@ -375,6 +387,7 @@
         pierce: flame ? 999 : w.pierce, hit: null, life: life, max: life,
         burn: w.burn, explode: flame ? 0 : w.explode, color: w.color, c2: w.c2, c3: w.c3, tg: w.tg, rb: w.rb, ph: rand(0, TAU), crit: w.crit,
         age: 0, wave: w.wave ? (w.form === 'flame' ? 12 : 24) * w.wave * ((w.flip = !w.flip) ? 1 : -1) : 0, homing: w.homing ? 4.2 * (n > 3 ? 1 - 0.45 * Math.abs(2 * i / (n - 1) - 1) : 1) : 0,   // äußere Geschosse eines Schwarms drehen träger ein: er kommt aus der Breite
+        wende: w.wende && Math.min(w.wende, SP.TRAITS.base.lader.nova.raus / sp), takt: w.wave && !w.homing && !flame ? knoten(mx, my, a, sp) : 11,
         frost: w.frost, chain: w.chain, hold: w.hold, tier: w.charge ? w.tier : 0, after: w.after, afterDmg: w.afterDmg,
         fed: S.pb.length > SP.GUMMI.viele ? Math.min(1, w.prall) : w.prall   // Abpraller, die noch übrig sind (gummi.js)
       });
@@ -455,7 +468,7 @@
     return true;
   }
   function hitEnemy(b, e) {
-    const S = G.S; sys.woher = b.w; sys.wo = b; if (S.ber) sys.mTreffer(b);
+    const S = G.S; sys.woher = b.w || b.von; sys.wo = b; if (S.ber) sys.mTreffer(b);
     let d = b.dmg, crit = false;
     if (b.rueck && e.boss) d *= SP.WILD.boss;
     if (b.war && b.war.indexOf(e) >= 0) d *= SP.GUMMI.wieder;   // abgeprallt und zurück beim selben Gegner
@@ -478,8 +491,11 @@
     if (b.w && b.w.ring) sys.ringWave(b.w, b.x, b.y, d, e);
     if (show || crit) FX.hit(b, e, crit, d);
     if (b.tier > 1 && b.form !== 'flame') superHit(b, d, show);
+    if (b.w && b.w.stoff && !b.splitter) sys.stoffTreffer(b.w, e, b.x, b.y, b.vx, b.vy);   // was der Stoff im Feld zurücklässt (stoffe.js)
     sys.woher = sys.wo = null;
   }
+  /* Pendelausschlag eines Strahls: 0,24 im Bogenmaß; richtet er sich selbst aus, nur so weit, dass er knapp über beide Ränder seines Ziels hinausstreicht */
+  function schwung(w, x, y) { const e = w.aim && w.ziel; return e ? Math.min(0.24, 1.9 * (e.r + 3 * w.width) / Math.max(60, Math.hypot(e.x - x, e.y - y))) : 0.24; }
   function updateBeam(dt, boost, w) {
     const S = G.S; sys.woher = w;
     const p = S.p, n = w.shown, oy = p.y + w.my * K.ship, bx = p.x + w.mx * K.ship, vor = w.strahlA, a0 = w.aim ? schwenkAngle(w, bx, oy, dt) : fireAngle(w, bx, oy);   // Strahl ab der Mündung des Platzes
@@ -487,10 +503,11 @@
     const plus = w.aim && !w.sw ? w.nach || 0 : 0, zeit = dt + plus;
     if (plus) w.nach = 0;
     let traf = false;
+    const aus = w.wave ? schwung(w, bx, oy) : 0;
     const one = w.dmg * w.rate * boost * (1 + w.crit);
     SP.audio.beam(w);
     for (let i = 0; i < n; i++) {
-      const a = a0 + (n > 1 ? (i / (n - 1) - 0.5) * w.arc : 0) + (w.wave ? 0.24 * Math.sin(S.t * 3.4 + i * 1.3) : 0);
+      const a = a0 + (n > 1 ? (i / (n - 1) - 0.5) * w.arc : 0) + (w.wave ? aus * Math.sin(S.t * 3.4 + i * 1.3) : 0);
       const dx = Math.cos(a), dy = Math.sin(a), half = 3 * w.width, hits = [], load = bundle(i, n, w.count), dps = one * load;
       for (const e of S.enemies) {
         if (e.dead || e.y < -e.r) continue;
@@ -505,7 +522,7 @@
         dot(e, d); traf = true;
         if (w.burn && !e.dead) { e.burn = Math.max(e.burn, w.burn); e.burnT = 3; }
         if (w.frost) sys.chill(e, w.frost * dt, w);
-        FX.beamTouch(e, x, y, dx, dy, w, dt, S.t);
+        FX.beamTouch(e, x, y, dx, dy, w, dt, S.t); sys.stoffTreffer(w, e, x, y, dx, dy);
       };
       for (const h of hits) {
         treffer(h.e, dps * zeit, bx + dx * h.d, oy + dy * h.d, dx, dy);
@@ -721,10 +738,11 @@
   }
   function updateShots(dt) {
     const S = G.S;
-    sys.updateFronts(dt);
+    sys.updateFronts(dt); sys.updateFelder(dt);
     /* Spielergeschosse */
     for (const b of S.pb) {
       if (b.homing || b.wave) steerShot(b, dt);
+      if (b.wende > 0 && (b.wende -= dt) <= 0) sys.wenden(b);   // Nova: der Ring stürzt nach innen (wende.js)
       b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt;
       if (b.form === 'flame') { b.vx *= 1 - SP.FLAMME_BREMSE * dt; b.vy *= 1 - SP.FLAMME_BREMSE * dt; FX.flameShot(b, dt); }
       if (b.wave) sys.umkehren(b);

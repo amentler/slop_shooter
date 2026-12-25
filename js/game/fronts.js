@@ -18,18 +18,19 @@
     if (w.charge) { w.flashT = 0.22; w.flashA = a; S.shake = Math.max(S.shake, 5); }
     for (let i = 0; i < n; i++) {
       const load = Math.floor((i + 1) * w.count / n + 0.5) - Math.floor(i * w.count / n + 0.5);
-      put(w, w.dmg * load, w.fern && w.charge ? i * 0.05 : i * Q.folge, i, load);
+      put(w, w.dmg * load, !w.roll && (w.reihe || (w.fern && w.charge)) ? i * 0.05 : i * Q.folge, i, load);
       for (let j = 0; j < w.after; j++) put(w, w.dmg * load * w.afterDmg, 0.3 * (j + 1) + i * Q.folge, i, 1);   // höchste Ausbaustufe: Nachbeben
     }
   }
   function put(w, dmg, wait, i, load) {
     if (G.S.fronts.length >= Q.max) return;
-    G.S.fronts.push({ w: w, dmg: dmg, wait: wait, i: i, n: load, r: 0, R: w.reach, sp: w.speed, arc: w.arc, hit: [], out: 0, color: w.color, c2: w.c2, c3: w.c3, tg: w.tg, tier: w.charge ? w.tier : 0, ph: SP.rng() * TAU });
+    G.S.fronts.push({ w: w, dmg: dmg, wait: wait, i: i, n: load, r: 0, R: w.reach * (w.roll ? 1 - w.roll * (1 - (i + 1) / w.shown) : 1), sp: w.speed, arc: w.arc, hit: [], out: 0, color: w.color, c2: w.c2, c3: w.c3, tg: w.tg, tier: w.charge ? w.tier : 0, ph: SP.rng() * TAU });
   }
   function burst(f) {
     const S = G.S, w = f.w, q = mouth(w);
     f.wait = 0; f.on = true; f.x = q[0]; f.y = q[1]; f.a = sys.fireAngle(w, f.x, f.y);
     if (f.i === 0 || !w.charge) { SP.audio.shot(w); FX.muzzle(w, f.x, f.y, f.a, S.t); }
+    if (w.reihe && w.shown > 1) f.x = Math.max(6, Math.min(W - 6, f.x + (f.i - (w.shown - 1) / 2) * w.reihe));   // nebeneinander statt hintereinander
     if (w.wave) { w.flip = !w.flip; f.sway = w.flip ? 1 : -1; }
     if (w.fern) {   // Fernbeben: am i-t-nächsten Gegner; ohne Ziel ein Stück voraus
       const l = [];
@@ -118,7 +119,7 @@
   }
   function strike(f, e, at) {
     const S = G.S, w = f.w, dx = e.x - f.x, dy = e.y - f.y, l = Math.sqrt(dx * dx + dy * dy) || 1, ux = dx / l, uy = dy / l;
-    let d = f.dmg * (1 - (1 - Q.rand) * Math.min(1, at / f.R)), crit = false;
+    let d = f.dmg * (1 - (1 - Q.rand) * Math.min(1, at / f.R)) / (1 + (f.ring ? 0 : w.zehrt || 0) * (f.hit.length - 1 + (f.satt || 0))), crit = false;   // jeder Getroffene zehrt an der Front
     if (SP.rng() < w.crit) { d *= 2; crit = true; }
     if (e.block) { sys.damage(e, d, crit); return; }   // Schild zu: die Welle bricht sich daran
     sys.damage(e, d, crit);
@@ -128,6 +129,7 @@
       if (w.frost || (w.hold && !f.ring)) sys.strike({ frost: f.ring ? w.frost * 0.5 : w.frost, hold: f.ring ? 0 : w.hold, w: w }, e, d);
       if (f.echo === undefined) stoss(e, l < 6 ? 0 : ux, l < 6 ? -1 : uy, w.stoss, d);   // ein Echo (gummi.js) triebe die Gegner aufs Schiff zu
     }
+    if (!f.ring) sys.stoffTreffer(w, e, e.x - ux * e.r * 0.5, e.y - uy * e.r * 0.5, ux, uy);
     if (w.explode && !f.ring && f.hit.length <= 4) {   // geerbte Explosion: die ersten Getroffenen reißen ihre Nachbarn mit
       FX.blast(e.x, e.y, w.explode, f);
       for (const o of S.enemies) if (o !== e && !o.dead && o.y > -o.r && sys.near(o, e.x, e.y, w.explode)) { sys.damage(o, d * 0.3, false); if (o.dead) sys.nachknall(w, o, d * 0.3, 1); }

@@ -120,7 +120,11 @@
       const D = L.druck;
       n = n0 + (has('kanone') ? D.kanone : 0) + (has('streu') ? D.streu : 0) + (m.fern ? D.drohne : 0);
       m.size = D.size; m.speed = (m.speed || 1) * D.speed;
-      if (!m.fern) { m.arc = has('gewehr') ? D.eng : D.arc; m.range = (m.range || 1) * D.range / (0.5 + 0.5 * D.size); }
+      if (!m.fern) {
+        m.arc = has('gewehr') ? D.eng : D.arc; m.range = (m.range || 1) * D.range / (0.5 + 0.5 * D.size);
+        if (has('streu')) m.reihe = D.reihe;
+      }
+      if (has('kanone')) { if (!m.fern) m.roll = D.roll; m.range = (m.range || 1) * (m.fern ? D.beben : D.naeher); }
     }
     else if (m.form === 'beam') {
       m.burst = L.beam.burst; m.width = (m.width || 1) * L.beam.width; if (m.pierce) m.pierce = 99;   // der reine Energiestrahl endet auch aufgeladen am ersten Ziel
@@ -131,17 +135,17 @@
       n = n0 + L.flame.count + (has('streu') ? 2 : 0); m.salvo = L.flame.salvo; m.size = (m.size || 1) * L.flame.size; m.range = (m.range || 1) * L.flame.range; m.arc = Math.max(m.arc || 0, L.flame.arc);
     } else if (has('streu')) {
       const ring = has('kanone') ? L.nova.zwei : L.nova.count;   // mit Schnellfeuer: zwei Ringe kurz nacheinander
-      n = ring; m.arc = 2 * Math.PI * (n - 1) / n; m.pierce = (m.pierce || 0) + 2; if (has('kanone')) m.salvo = 2;
+      n = ring; m.arc = 2 * Math.PI * (n - 1) / n; m.pierce = (m.pierce || 0) + 2; if (has('kanone')) m.salvo = 2; m.wende = L.nova.wende;
     }
     else if (has('kanone')) {
       m.salvo = L.hail.salvo; m.jitter = (m.jitter || 0) + L.hail.jitter;
       if (n < 2 && (has('welle') || has('drohne'))) { n = 2; m.salvo /= 2; m.arc = 0.2; }
     }
-    else if (has('drohne')) { n = L.swarm.count; m.arc = L.swarm.arc; }
-    else if (has('welle')) { n = L.front.count; m.arc = L.front.arc; }
+    else if (has('drohne')) { n = L.swarm.count; m.arc = L.swarm.arc; m.wende = L.swarm.wende; }
+    else if (has('welle')) { n = L.front.count; m.arc = L.front.arc; m.wende = L.front.wende; }
     else { m.size = (m.size || 1) * L.single.size; m.pierce = (m.pierce || 0) + L.single.pierce; if (m.explode) m.explode = Math.round(m.explode * L.single.blast); }
     m.count = n - 1; m.charge = 1; m.rate = 1 / (time * B.rate);
-    m.dmg = total / (n * (m.salvo || 1));
+    m.dmg = total * (m.homing && (m.form === 'bullet' || m.form === 'orb') ? L.swarm.such : 1) * (m.salvo > 1 && has('kanone') && !has('streu') && (m.form === 'bullet' || m.form === 'orb') ? L.hail.dmg : 1) / (n * (m.salvo || 1));
     m.heat = heatSec / (m.rate * n * (m.salvo || 1));
     return m;
   };
@@ -175,7 +179,7 @@
     if (!core || core.m.form === 'aura') { coated(set); return; }   // nur Rohstoffe: Der Gummiball selbst trägt sie
     Object.keys(core.m).forEach(function (k) { m[k] = core.m[k]; });
     const art = Q.art[m.form] || Q.art.schuss;
-    m.prall = m.form === 'front' ? Q.front : Q.prall; m.dmg = (m.dmg || 1) * Q.dmg;
+    m.prall = m.form === 'front' ? Q.front : Q.prall; m.dmg = (m.dmg || 1) * Q.dmg * (m.form === 'beam' && m.count ? Q.bund : 1);
     enter(set, { name: art[0] + core.name, from: set.slice(), gen: true, color: Q.farbe[set.join('_')] || tint(core.color, ['gummi']), c2: M.gummi.color, c3: core.c3, desc: core.name + ': ' + art[1] + '.', m: m });
   };
   /* Gummi mit Elektro: Jeder Treffer lähmt, springt über und prallt ab, gleich was sonst noch darin steckt. */
@@ -186,8 +190,9 @@
       const rest = set.filter(function (b) { return b !== 'lader'; });
       const src = ofSet(rest);
       if (!src || src.m.form === 'aura') { coated(set); return; }
+      const m = superOf(src, set);
       enter(set, { name: T.lader.pre + src.name, from: set.slice(), gen: true, color: tint(src.color, ['lader']), c2: src.c2, c3: src.c3,
-        desc: src.name + ': ' + T.lader.tip + '.', m: superOf(src, set) });
+        desc: src.name + ': ' + T.lader.tip + '.' + (m.roll ? T.lader.tipRoll : '') + (m.reihe ? T.lader.tipReihe : ''), m: m });
       return;
     }
     if (set.indexOf('gummi') >= 0) { federnd(set); return; }
@@ -228,6 +233,18 @@
     });
   };
   const power = function (m) { return (m.dmg || 1) * (m.rate || 1) * (1 + (m.count || 0)); };
+  /* Boden (SP.TRAITS.boden): hebt den Schaden der erzeugten Fusion id auf den ihrer stärksten vergleichbaren Zutat. Aufgerufen, wenn das Erbe steht (traits.js). */
+  SP.boden = function (id) {
+    const d = M[id], F = SP.TRAITS.boden, kraft = function (m) { return power(m) * (m.salvo || 1); }, art = function (m) { return m.form || 'bullet'; };
+    if (!d.gen || d.from.length > 4) return;
+    let soll = 0; const lenkt = d.m.homing && (art(d.m) === 'bullet' || art(d.m) === 'orb');
+    d.from.forEach(function (b) {
+      const t = ofSet(d.from.filter(function (x) { return x !== b; }));
+      if (!t || art(t.m) !== art(d.m) || !t.m.charge !== !d.m.charge || !t.m.fern !== !d.m.fern || t.m.form === 'aura') return;
+      soll = Math.max(soll, (d.m.prall && art(d.m) === 'beam' && d.m.count && !t.m.count ? SP.TRAITS.gummi.bund : 1) * kraft(t.m) * (b === 'gummi' ? F.gummi : b === 'drohne' ? (lenkt ? F.such : F.ziel) : F.plus));
+    });
+    if (soll > kraft(d.m)) d.m.dmg = (d.m.dmg || 1) * soll / kraft(d.m);
+  };
   const combine = function (set) { if (allowed(set)) { make(set); if (idOf(set) && inSet(set)('gummi') && inSet(set)('blitz')) schock(M[idOf(set)]); } };
   const vierer = function (set) {
     combine(set);
@@ -252,6 +269,31 @@
   mengen(2).forEach(combine); mengen(3).forEach(combine); mengen(4).forEach(vierer);
   mengen(1).map(mitGummi).forEach(combine); mengen(2).map(mitGummi).forEach(combine); mengen(3).map(mitGummi).forEach(vierer);
 
+  /* Stoffe färben kräftig (SP.STOFF.farbe): Jede erzeugte Waffe mit Feuer, Eis, Elektro oder Licht nimmt den Ton eines ihrer Stoffe, der sich von ihren Zutaten und
+     ihren Geschwistern (ein Baustein getauscht) am meisten abhebt; ein zweiter Stoff färbt den Kern, der Ton selbst die Spur. Von Hand gebaute behalten ihre Farben. */
+  (function () {
+    const F = SP.STOFF.farbe, STOFFE = Object.keys(F), hart = function (d) { const f = d.m.form || 'bullet'; return f === 'beam' || f === 'flame' ? 'strahl' : 'schuss'; };
+    const rgb = function (h) { return [1, 3, 5].map(function (i) { return parseInt(h.slice(i, i + 2), 16); }); }, weit = function (a, b) { return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); };
+    const mische = function (a, b, k) { const v = rgb(b); return '#' + rgb(a).map(function (x, i) { return ('0' + Math.round(x + (v[i] - x) * k).toString(16)).slice(-2); }).join(''); };
+    const fertig = {}, ids = Object.keys(M).filter(function (id) { const d = M[id]; return d.from && !d.einzel; }).sort(function (a, b) { return M[a].from.length - M[b].from.length; });
+    ids.forEach(function (id) {
+      const d = M[id], s = STOFFE.filter(function (x) { return d.from.indexOf(x) >= 0; }), art = hart(d), feuer = s.indexOf('flamme') >= 0;
+      if (!d.gen || !s.length) return;
+      const nah = [], voll = setKey(d.from), farbe = function (z) { if (z && z !== id && M[z]) nah.push(rgb(M[z].color)); };
+      d.from.forEach(function (b) {
+        const rest = voll & ~BIT[b]; farbe(SETS[rest]);
+        BASES.forEach(function (x) { const z = !(rest & BIT[x]) && x !== b && SETS[rest | BIT[x]]; if (z && fertig[z]) farbe(z); });
+      });
+      let best = null, bd = -1, von = '';
+      s.forEach(function (x) { F[x][art].forEach(function (t) {
+        let c = mische(t, d.color, SP.STOFF.kern); if (art === 'schuss') c = SP.shotColor(c, feuer);
+        const v = rgb(c), a = nah.reduce(function (m, n) { return Math.min(m, weit(v, n)); }, 999);
+        if (a > bd) { bd = a; best = c; von = x; }
+      }); });
+      const zwei = s.filter(function (x) { return x !== von; })[0];
+      d.color = best; d.c3 = F[von][art][0]; d.c2 = zwei ? F[zwei][art][1] : F[von].hell; fertig[id] = true;
+    });
+  })();
   Object.keys(M).forEach(function (id) {   // Projektile: Farben für Symbol, Knopf, Schuss und Spur zugleich
     const d = M[id], f = d.m.form || 'bullet';
     if (f === 'bullet' || f === 'orb' || f === 'front') { d.color = SP.shotColor(d.color, (d.from || []).indexOf('flamme') >= 0); d.c2 = SP.shotColor(d.c2); d.c3 = SP.shotColor(d.c3); }

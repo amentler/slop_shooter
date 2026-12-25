@@ -127,7 +127,7 @@
   function echo(f) {
     const S = G.S, w = f.w, n = f.echo === undefined ? w.prall : f.echo;
     if (!(n > 0) || f.ring || S.fronts.length >= SP.STOSS.max) return null;
-    const q = Object.assign({}, f, { hit: [], out: 0, r: 0, dmg: f.dmg * Q.schaden, sprung: false, last: null, echo: n - 1, lim: undefined, dead: false });
+    const q = Object.assign({}, f, { hit: [], satt: (f.satt || 0) + f.hit.length * 0.5, out: 0, r: 0, dmg: f.dmg * Q.schaden, sprung: false, last: null, echo: n - 1, lim: undefined, dead: false });
     if (!w.fern) {
       let weg = f.R; if (f.lim) weg = Math.max(20, Math.min(weg, f.lim[f.lim.length >> 1] - 14));
       const a = sys.frontDir(f), x = f.x + Math.cos(a) * weg, y = f.y + Math.sin(a) * weg;
