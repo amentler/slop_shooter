@@ -4,7 +4,7 @@
      sieg    Soll je Platz: Münzen, Prämie und Erstbonus des ersten Siegs. Das ist das X der jeweiligen Mission.
      bis     so viele Plätze sind so eingestellt; dahinter ist die Reihe eine Vorgabe für den Umbau der Kampagne
      spiel   erlaubte Abweichung der gerechneten Einnahmen vom Soll
-     quote   Anteil der Münzen aus den Wellen, den ein durchschnittlicher Spieler einsammelt, je Platz (gemessen, BALANCE.md 22)
+     quote   Anteil der Münzen aus den Wellen, den ein durchschnittlicher Spieler einsammelt, je Platz (gemessen, GELDKURVE.md)
      fehl    so weit kommt ein gescheiterter Flug im Mittel in seiner letzten Etappe (Anteil ihrer Münzen)
      wieder  Anteil des ersten Siegs, den eine Wiederholung mindestens bringen muss
      neben   Achievements bis einschließlich Platz 6, zusammen [von, bis]; nicht eingerechnet, sie heben die Kurve um wenige Prozent */
