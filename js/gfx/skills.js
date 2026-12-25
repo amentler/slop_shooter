@@ -9,7 +9,7 @@
     c.save(); c.globalCompositeOperation = 'lighter'; c.lineCap = 'round'; c.strokeStyle = col;
     if (p.skill === 'fokus') {
       const end = Math.min(1, p.skillT / 0.6);
-      S.enemies.filter(function (e) { return !e.dead && e.y > 0; }).slice(0, 14).forEach(function (e) {
+      S.enemies.filter(function (e) { return !e.dead && !e.tarn && e.y > 0; }).slice(0, 14).forEach(function (e) {
         const r = Math.min(e.r, 46) + 7, a = t * 1.6; c.globalAlpha = 0.75 * end; c.lineWidth = 1.6; c.beginPath();
         for (let i = 0; i < 4; i++) { const b = a + i * TAU / 4; c.moveTo(e.x + Math.cos(b) * r, e.y + Math.sin(b) * r); c.arc(e.x, e.y, r, b, b + 0.7); }
         c.stroke();

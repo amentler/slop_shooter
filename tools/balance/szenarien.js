@@ -1,5 +1,6 @@
 /* Messung der 30 Szenarien (js/data/szenarien.js) mit dem Messpiloten aus bal.js. Läuft als Modus der Messseite, Aufruf: szenarien.ps1.
      ?m=szenarien   misst; &teil=2/6 nur ein Teil (reihum verteilt) · &nur=m10-stark,m9-knapp · &mis=7,10 (ab 1) · &art=stark
+                    &nur=pr-nyx2 auch Einsätze und Proben mit geliehener Ausrüstung · &waffen=drohne:4,… ersetzt die Waffen (mit nur)
                     &seeds=1,2,3 Zufallsreihen (Vorgabe, Schnellmodus: je Sechstel rund eine Minute; für Entscheidungen 1 bis 8) · &max=6 höchstens so viele Versuche je Mission · &pilot=4 Güteklasse
                     &voll=1 ohne Drosselung der Feuerrate · &etappen=1 zusätzlich eine Zeile je Etappe · &set=… wie in bal.js (Regler ausprobieren)
      ?m=szpilot    dieselben Flüge, Ausgabe: die Werte des Flugberichts (js/model/flugblatt.js) im Mittel je Szenario als JSON; so entsteht
@@ -22,8 +23,9 @@
   const f1 = function (x) { return x === null || isNaN(x) ? '–' : (Math.round(x * 10) / 10).toFixed(1).replace('.', ','); }, f0 = function (x) { return x === null || isNaN(x) ? '–' : String(Math.round(x)); };
   const mittel = function (l) { return l.length ? l.reduce(function (a, b) { return a + b; }, 0) / l.length : null; };
   const wahl = function (T) {
+    const ers = T.list('waffen', ''), mit = function (s) { return ers.length ? Object.assign({}, s, { waffen: ers, co: null }) : s; };
     const q = T.q, teil = (q.get('teil') || '').split('/').map(Number), nur = T.list('nur', ''), mis = T.list('mis', '').map(Number), art = T.list('art', '');
-    return T.SP.SZENARIEN.concat(nur.length ? T.SP.EINSAETZE : []).filter(function (s) { return (!nur.length || nur.indexOf(s.id) >= 0) && (!mis.length || mis.indexOf(s.m + 1) >= 0) && (!art.length || art.indexOf(s.art) >= 0); })
+    return T.SP.SZENARIEN.concat(nur.length ? T.SP.EINSAETZE.concat(T.SP.PROBEN.filter(function (s) { return !s.eigen; })) : []).map(mit).filter(function (s) { return (!nur.length || nur.indexOf(s.id) >= 0) && (!mis.length || mis.indexOf(s.m + 1) >= 0) && (!art.length || art.indexOf(s.art) >= 0); })
       .filter(function (s, i) { return teil.length < 2 || i % teil[1] === teil[0] - 1; });
   };
   function tabelle(T, z) {
@@ -133,8 +135,9 @@
         if (q.get('voll') === '1') SP.pruefstand.setze(SP.szenario.bau(s, e), true); else SP.szenario.laden(s, e);
         if (at && !s.karte) SP.save.run.at[L.id] = at;   // im Sondereinsatz gibt es keine Verstärkung
         const hp = werte(SP).hp * (1 + SP.hilfe(s.m));
-        T.seedRandom(seed * 100003 + (s.m + 1) * 1009 + { knapp: 1, passend: 2, stark: 3, einsatz: 4 }[s.art] * 101 + flug);
+        T.seedRandom(seed * 100003 + (s.m + 1) * 1009 + { knapp: 1, passend: 2, stark: 3, einsatz: 4, probe: 5 }[s.art] * 101 + flug);
         X.boss = X.wache = X.voll = X.eb = 0; X.alle.clear(); X.tief = X.tiefB = 1; X.flug = null;
+        if (s.sonder) SP.game.sonder = s.karte;   // Probe: eigenes Level (SP.PROBEN)
         const r = T.fly(s.m, pilot, true), E = R.etappen[e], v = 100 * r.dmg / hp;
         if (X.flug) D.fluege.push(X.flug);
         R.voll = Math.max(R.voll, X.voll); R.eb = Math.max(R.eb, X.eb);
@@ -143,8 +146,8 @@
         if (r.win) {
           weg += v; tief = Math.min(tief, X.tief); E.weg.push(v); E.tief.push(100 * X.tief);
           if (e === n - 1) { R.boss.push(X.boss); R.bossTief.push(100 * X.tiefB); sieg = true; } else R.waechter.push(X.wache);
-          at = SP.save.run.at[L.id] ? JSON.parse(JSON.stringify(SP.save.run.at[L.id])) : null;
-        } else { tot++; E.tot++; at = JSON.parse(JSON.stringify(SP.save.run.at[L.id])); }
+          at = !s.sonder && SP.save.run.at[L.id] ? JSON.parse(JSON.stringify(SP.save.run.at[L.id])) : null;
+        } else { tot++; E.tot++; at = s.sonder ? null : JSON.parse(JSON.stringify(SP.save.run.at[L.id])); }
       }
       D.sieg = sieg; R.durchgaenge.push(D);
       R.versuche.push(tot + 1); if (!sieg) R.offen++; else { R.verlust.push(100 * (1 - tief)); R.geld.push(geld); R.summe.push(weg); }
