@@ -787,6 +787,30 @@ Kaufen) · **Werkbank** · **Verkauf**.
 - Ab neun Rezepten steht oben die Auswahl „Baustein" (nur Rezepte mit dieser Basiswaffe, mit Anzahl).
 - Nach einer Entdeckung steht im Ergebnisblatt „Rezept entdeckt, ab jetzt beim Händler" mit „Zum Rezept".
 
+### 6.1c Neue Rezepte: ansehen und neu würfeln (umgesetzt)
+
+Code: `js/model/recipes.js` (Würfeln), `js/model/rezeptblatt.js`, `js/ui/rezeptblatt.js`, `css/rezeptblatt.css`; Prüfungen in
+`js/tests/haendler.js`.
+
+- **Blatt vor dem Kauf.** Unter dem Probefenster und den Balken stehen fünf Zahlen für Stufe 1 im aktuellen Schiff: Schaden je
+  Treffer (mit „×n" bei mehreren Geschossen), Schussfolge (bei aufladenden Waffen die Ladezeit, bei Dauerstrahlen „steady"),
+  Schaden je Sekunde, Hitze je Sekunde und Strom je Sekunde. Strom meint die Waffe samt dem, was das Abführen ihrer Hitze kostet.
+- Darunter eine Zeile zu den Bausteinen: wie viele es sind, wie viele man besitzt und was das Bauen gleich nach dem Kauf kostet
+  („ready to build from storage" oder der Preis der fehlenden Basiswaffen). **Welche** Bausteine es sind, steht erst nach dem
+  Kauf da („Made from A + B"): Man kauft die Zutatenliste (6.3).
+- „Details" steht neben dem Kaufknopf und zeigt: was die Waffe tut, in einem Satz; wofür sie taugt (aus ihren Eigenschaften:
+  Schilde brechen, Gruppen, einzelne zähe Ziele, bewegliche Ziele, Gegner aufhalten); den Vergleich mit der Waffe der
+  Hauptfassung, beide auf deren Stufe, in Prozent für Schaden je Sekunde, Hitze und Strom; dazu die Eigenschaften mit ihren Sätzen.
+- Am Handy bleibt immer eine Reihe Kacheln sichtbar. Reicht der Platz nicht, rollt das Blatt in sich, der Kaufknopf bleibt stehen.
+- **Neu würfeln.** Rechts neben „Mine | New" steht „Reroll · 2 left". Ein Tipp ersetzt das ganze Angebot, kostenlos, zweimal je
+  Runde (`SP.RECIPE_OFFER.wuerfe`). Eine Runde reicht von einem Flug bis zum nächsten, im Endlosmodus von Etappe zu Etappe; das
+  Testgelände zählt nicht. Was in der Runde schon im Angebot stand, kommt erst wieder, wenn nichts anderes übrig ist: Mit zwei
+  Würfen sieht man bis zu 30 verschiedene Rezepte. Die Mischung des Angebots (Zweier, Baubares) gilt auch gewürfelt.
+- Der Zähler steht im Spielstand (`wurf`), jeder Stand hat seinen eigenen (Kampagne, Lauf von null). Neuladen, Reiterwechsel und
+  Verlassen der Werkstatt bringen keinen Wurf zurück und ändern das Angebot nicht. Ist der Händler zu, wird nicht gewürfelt.
+- Kostenlos, weil ein Wurf nichts schenkt: Er zeigt nur andere Rezepte zum selben Festpreis. Der Preis eines Rezepts (400) bleibt;
+  nach `GELDKURVE.md` sind das unter 2 % der Einnahmen aus Mission 1.
+
 ### 6.2 Rezeptbuch
 
 ```
