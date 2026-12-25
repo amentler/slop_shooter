@@ -137,6 +137,7 @@ Das Aussehen der Waffen steht in Abschnitt 8.
 
 - [A] Die Kampagne hat elf Missionen mit steigender Schwierigkeit (gebaut am 25.12.2026). Sie werden der Reihe nach freigeschaltet und sind wiederholbar.
 - [A] In Mission 1 muss es möglich sein, alle Gegner beim ersten Vorbeiflug abzuschießen. Dafür kommen weniger Gegner, die aber alle sporadisch feuern, außer den Kamikazefliegern (26.12.2026, in Arbeit).
+- [A] Die Gegner sollen insgesamt mehr schießen, und die Startwaffe („Blaster“) soll deutlich schneller feuern (26.12.2026, in Arbeit).
 - [V] Reihenfolge und Endgegner: 1 Trümmerfeld (Goliath), 2 Ionennebel (Hydra), 3 Schlafende Riesen (Schleichflug, ohne Boss), 4 Zitadelle (Leviathan), 5 Leihflug „Five Shots“ (Fenris), 6 Minengürtel (Nyx als Zwischengegner, Arachne), 7 Kernschmelze (Janus), 8 Schlund (Erebos, umschaltbar auf Nyx), 9 Spiegelbild (Narziss), 10 Echo (Matriarchin), 11 Herzwerk (Kronos). Trägerschiff, Spiegelmeer, Zwielicht und Treibjagd sind Zusatzeinsätze.
 - [V] Sentinel gibt es ab Mission 5, Banshee ab 6, Seraph ab 8. Alte Spielstände werden umgerechnet: Besitz und Geld bleiben, übersprungene neue Missionen sind offen und als „New“ markiert.
 - [V] Im Auftritt des Spiegelbilds schweigen die eigenen Waffen.
