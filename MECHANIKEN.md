@@ -355,3 +355,30 @@ Spürer → Missionen 3 und 4, Schotts → Mission 10. Jeder Schritt verlangt ne
 
 **Unsicher:** ob das Treibnetz und der Nachläufer unter dem Finger lesbar sind; ob die Mauer als Deckung verstanden wird oder nur aufhält; ob der Simulations-Pilot Mauer und Tor gut genug fliegt,
 um brauchbare Messwerte zu liefern; ob mehrere Sperren hintereinander den Fluss des Scrollens bremsen.
+
+## 8. Fertige Bausteine
+
+Stand 24.12.2026: Mauer (3.1), Schließtor (3.2), Treibstofftanks und Geschosswand sind gebaut. Keine Mission benutzt sie bisher. Werte in `SP.MECH` (`js/data/mechaniken.js`), je Baustein eigene Dateien
+`js/game/mech-*.js`, `js/gfx/mech-*.js`, `js/tests/mech-*.js`; Gerüst in `js/game/mech.js`.
+
+**Setzen.** Eine Zeile in `terrain: [...]` einer Mission, einer Etappe oder eines Sondereinsatzes genügt; Ansage, Schrift, Bilder, Simulations-Pilot und das Warten des Bosses folgen von selbst.
+
+| Zeile | Wirkung |
+|---|---|
+| `{ kind: 'mauer', t: 20, stufe: 2 }` | ab Sekunde 20 |
+| `{ kind: 'schott', boss: 12, wieder: 30 }` | im Bosskampf: 12 s nach seinem Auftritt, danach alle 30 s. Die Zeile hält den Boss nicht auf. |
+| `{ kind: 'mauer', t: 20, stufe: 1, x: 0.7, tempo: 40 }` | `x` = Ort als Anteil der Feldbreite (Mauer: Rissplatte, Tor: Seite der Gasse, Tanks: Mitte der Gruppe), jeder Wert der Stufe lässt sich überschreiben |
+| `sys.baustein({ kind: 'tank', stufe: 1 })` | sofort, aus dem Code eines Bosses heraus |
+
+| Baustein | Stufen | Kurz | Dauer im Bild (Feld 700) |
+|---|---|---|---|
+| `mauer` | 1 leicht, 2 mittel | Fünf Platten; Rissplatte 45, dicke 130 Leben (mal `hpMul`). Die Rissplatte fällt von selbst, bevor die Mauer das Schiff erreicht. Rammen kostet je Mauer einmal 8 × `dmgMul`. | 16 s, 20 s |
+| `schott` | 1 Einmaltor, 2 Takttor, 3 Doppeltor | Gasse 76 bleibt offen (Takttor: Öffnung 120 im Takt). Berührung kostet je Tor einmal 8 × `dmgMul`, dann ist es durchlässig. | 13 s, 13 s, 19 s |
+| `tank` | 1 einzelne, 2 Kette | Treffer oder Berührung zündet, nach 0,6 s Explosion im gezeichneten Kreis (Radius 90): 42 × `hpMul` an Gegnern, Platten zerbrechen, höchstens 6 Tanks je Kette. Das Schiff zahlt je Aufstellung höchstens einmal 6 × `dmgMul`. | 19 s, 16 s |
+| `wand` | 1 | Lückenlose Geschossreihe. Nur eine aufgeladene Welle (Schockwelle und Verwandte) reißt eine Lücke; sonst genau ein Treffer von 17 % der Gesundheit. Kommt nur, wenn eine solche Waffe an Bord ist. | 7 s |
+
+**Nicht zusammen** im selben Zeitraum: Mauer, Schließtor, Geschosswand, `sturm`, `tor`, `biss`. Tanks vertragen sich mit der Mauer (sie reißen sie auf) und mit Wellen.
+
+**Ausprobieren.** `?mech=mauer:2` fliegt genau diesen Baustein, mehrere mit Komma; dazu `sim`, `seed`, `pilot`, `god`, `ship`, `mods`, `stark=<Mission ab 0>`. Im Prüfstand stehen alle Stufen unter „Proben".
+
+**Eigene Regel für Berührung und Treffer** haben Platte und Tank über `def.nah` und `def.treffer`; `def.mech` nimmt sie aus der Abschusszahl. Eigener Schaden setzt `sys.woher` auf den Namen, danach `null`.

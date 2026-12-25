@@ -47,7 +47,7 @@ try {
 }
 # Kopierte Berichte: Commit zu den Prüfsummen suchen, je Stand eine Zeile vor der Auswertung
 $da = @{}; $kopf = @()
-foreach ($m in [regex]::Matches($text, 'Spielwerte ([0-9a-f]{8})(?:-([0-9a-f]{8}))?.*?geflogen (\d{4}-\d\d-\d\d \d\d:\d\d)')) {
+foreach ($m in [regex]::Matches($text, '(?:Spielwerte|game values) ([0-9a-f]{8})(?:-([0-9a-f]{8}))?.*?(?:geflogen|flown) (\d{4}-\d\d-\d\d \d\d:\d\d)')) {
   $s = $m.Groups[1].Value + $m.Groups[2].Value + $m.Groups[3].Value; if ($da[$s]) { continue }; $da[$s] = 1
   try { $kopf += "Stand beim Flug vom " + $m.Groups[3].Value + ": " + (Find-Stand $m.Groups[1].Value $m.Groups[2].Value $m.Groups[3].Value $root $edge) } catch { $kopf += "Stand nicht bestimmt: " + $_.Exception.Message }
 }

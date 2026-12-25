@@ -15,24 +15,24 @@
         return '<button class="chip' + (mods.indexOf(id) >= 0 ? ' on' : '') + '" style="--tint:' + esc(d.color) + '" data-act="testMod" data-arg="' + esc(id) + '" title="' + esc(d.desc) + '">' + d.name + '</button>';
       }).join('') + '</div>';
     };
-    $('testpanel').innerHTML = '<div class="tp-head"><h3>Testgelände</h3>' + btn('testPanel', '', 'Schließen', 'tp-close') + btn('quit', '', 'Beenden') + '</div>' +
-      '<p class="dim">Bis zu ' + SP.MAX_SLOTS + ' Waffen antippen. Sie verteilen sich der Reihe nach auf die Waffenplätze des Schiffs (Hauptfassung zuerst) und feuern von dort; mehr Waffen als Plätze teilen sich einen Platz. Nichts wird gespeichert, Gegner sind harmlos.</p>' +
+    $('testpanel').innerHTML = '<div class="tp-head"><h3>Proving Ground</h3>' + btn('testPanel', '', 'Close', 'tp-close') + btn('quit', '', 'Exit') + '</div>' +
+      '<p class="dim">Tap up to ' + SP.MAX_SLOTS + ' weapons. They are spread in order across the ship\'s weapon slots (main mount first) and fire from there; if there are more weapons than slots, they share. Nothing is saved, enemies are harmless.</p>' +
       '<div class="card weapon">' + ws.map(function (w) {
         return '<p style="color:' + esc(w.color) + '"><b>' + w.name + '</b></p><p class="dim">' + H.weaponLine(w.key, st, /^Co: /.test(w.name), w.mf) + '</p>';
-      }).join('') + '<p class="dim"><b>Gesamt-DPS ' + num(dps) + '</b> · ' + H.heatText(ws, st) + '</p>' +
-      (mods.length ? btn('testClear', '', 'Alle ablegen') : '') + '</div>' +
-      '<h4>Waffenstufe</h4><div class="chips">' + lv + '</div>' +
+      }).join('') + '<p class="dim"><b>Total DPS ' + num(dps) + '</b> · ' + H.heatText(ws, st) + '</p>' +
+      (mods.length ? btn('testClear', '', 'Remove all') : '') + '</div>' +
+      '<h4>Weapon level</h4><div class="chips">' + lv + '</div>' +
       Object.keys(SP.WUP).map(function (u) {
         let ch = '';
         for (let i = 0; i <= SP.WUP_MAX; i++) ch += '<button class="chip num' + (G.testUp(u) === i ? ' on' : '') + '" style="--tint:' + esc(SP.WUP[u].color) + '" data-act="testUp" data-arg="' + esc(u) + '|' + i + '">' + i + '</button>';
-        return '<h4>' + SP.WUP[u].name + 's je Waffe: ' + G.testUp(u) + '</h4><div class="chips">' + ch + '</div>';
+        return '<h4>' + SP.WUP[u].name + 's per weapon: ' + G.testUp(u) + '</h4><div class="chips">' + ch + '</div>';
       }).join('') +
-      '<h4>Co-Pilot</h4><div class="chips"><button class="chip' + (G.testCo() ? ' on' : '') + '" data-act="testCo"' + (mods.length < 2 ? ' disabled' : '') + '>Zuletzt gewählte Waffe zielt selbst</button></div>' +
-      group('Basiswaffen', function (d) { return !d.from; }) +
+      '<h4>Co-pilot</h4><div class="chips"><button class="chip' + (G.testCo() ? ' on' : '') + '" data-act="testCo"' + (mods.length < 2 ? ' disabled' : '') + '>Last weapon picked aims itself</button></div>' +
+      group('Base weapons', function (d) { return !d.from; }) +
       group('Fusion', function (d) { return d.from && d.from.length === 2; }) +
-      group('Dreifach-Fusion', function (d) { return d.from && d.from.length === 3; }) +
-      group('Eigene Funde (vier Zutaten)', function (d) { return d.from && d.from.length === 4; }) +
-      '<h4>Drops auslösen</h4><div class="chips">' + Object.keys(SP.PICKUPS).map(function (k) {
+      group('Triple fusion', function (d) { return d.from && d.from.length === 3; }) +
+      group('Your own finds (four ingredients)', function (d) { return d.from && d.from.length === 4; }) +
+      '<h4>Trigger drops</h4><div class="chips">' + Object.keys(SP.PICKUPS).map(function (k) {
         const d = SP.PICKUPS[k];
         return '<button class="chip" style="--tint:' + esc(d.color) + '" data-act="testGrant" data-arg="' + esc(k) + '">' + d.sym + ' · ' + d.name + '</button>';
       }).join('') + '</div>' + UI.testExtra();

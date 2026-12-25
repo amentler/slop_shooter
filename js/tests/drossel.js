@@ -62,11 +62,11 @@
     { s = setz({ 'streu:1:3:0:1': 1, 'blase:1': 1 }, ['streu:1:3:0:1']); s.credits = 50000; UI.render(); tap('.dock-bay .sock[data-arg="0"]');
       const uhr = Date.now; let jetzt = uhr() + 5000; Date.now = function () { return jetzt; };
       const P = '.rn-h:first-child', f = function (c) { return document.querySelectorAll('.rn-b .' + c).length; }, text = function () { return q(P).textContent; };
-      const p1 = f('an') === 1 && f('zu') === 2 && /auf 2/.test(text()) && !/◈/.test(text()) && tap(P) && tap(P) && s.slots[0] === 'streu:1:3:0' && s.credits === 50000;
+      const p1 = f('an') === 1 && f('zu') === 2 && /to 2/.test(text()) && !/◈/.test(text()) && tap(P) && tap(P) && s.slots[0] === 'streu:1:3:0' && s.credits === 50000;
       const p2 = f('an') === 3 && !f('zu') && /◈/.test(text()) && !!q(P + '.kauf.ruht') && tap(P) && s.slots[0] === 'streu:1:3:0' && s.credits === 50000;
       jetzt += 800; const p3 = tap(P) && s.slots[0] === 'streu:1:4:0' && s.credits < 50000; Date.now = uhr;
       ok('R Plus nimmt erst die Drosselung zurück, ohne Preis und ohne Kosten; Kaufen geht erst nach kurzer Ruhe', p1 && p2 && p3);
-      SP.shopOpen = function () { return false; }; UI.render(); const p4 = q(P).disabled && /Händler zu/.test(text()) && tap('.rn-h:last-child') && s.slots[0] === 'streu:1:4:0:3' && !q(P).disabled; SP.shopOpen = offen; UI.render();
+      SP.shopOpen = function () { return false; }; UI.render(); const p4 = q(P).disabled && /Trader closed/.test(text()) && tap('.rn-h:last-child') && s.slots[0] === 'streu:1:4:0:3' && !q(P).disabled; SP.shopOpen = offen; UI.render();
       ok('R Händler zu: Kaufen nennt den Grund, Drosseln und Zurücknehmen gehen', p4); }
     s = setz({ 'flammenwerfer:3:4:2': 1, 'blase:1': 1 }, ['flammenwerfer:3:4:2', 'blase:1']); UI.render(); tap('.dock-bay .sock[data-arg="0"]'); const bl = q('#ws-detail');
     ok('R Waffe am Schiff: weder „Details" noch „Mehr", Ausbauen als Symbol, nichts zu rollen [' + bl.scrollHeight + '/' + bl.clientHeight + ']', !q('#ws-detail .s-foot') && !q('#ws-detail [data-act="sellW"]') && hoch('.raus') && bl.scrollHeight <= bl.clientHeight + 1);

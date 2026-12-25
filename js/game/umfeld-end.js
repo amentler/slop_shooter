@@ -14,7 +14,7 @@
   /* o: { halten: Sekunden vor dem Schiff nach dem Wenden (js/game/einfluege.js), ruhig: der übrige Druck wartet, zahm(e): stellt den Gegner ein } */
   sys.spur = function (x, type, von, o) {
     const b = put({ kind: 'spur', x: x, t: 0, type: type, von: von || null, warn: sys.ansage(von || null, R.warn, 'voll'), o: o || {} });
-    if (von) sys.ansageTon(b.warn, 0.25); else SP.audio.play('bossWarn', { vol: 0.18 });
+    if (von) sys.ansageTon(b.warn, 0.25); else SP.audio.play('vorwarnung', { vol: 0.18 });
   };
   function spalte(d, i) {
     const S = G.S; let x = d.x;
@@ -59,7 +59,7 @@
       if (b.t < b.warn) return;
       if (!b.zu) { b.zu = true; S.shake = Math.max(S.shake, 8); SP.audio.play('boomBig', { vol: 0.6 }); }
       if (b.t > b.warn + T.biss.dur) { if (b.t > b.warn + T.biss.dur + 0.5) b.dead = true; return; }
-      if (!b.traf && S.p.y > b.y + 6) { b.traf = true; S.wer = 'Biss'; sys.hurt(T.biss.dmg * S.L.dmgMul); }
+      if (!b.traf && S.p.y > b.y + 6) { b.traf = true; S.wer = 'Bite'; sys.hurt(T.biss.dmg * S.L.dmgMul); }
     }
   };
 

@@ -41,16 +41,16 @@
         const m = d.getElementById('scr-menu'); if (m.scrollHeight > m.clientHeight + 1 || m.scrollWidth > m.clientWidth + 1) weg.push(g.join('×') + ' ' + m.scrollHeight + '/' + m.clientHeight);
         [].forEach.call(d.querySelectorAll('.menu .btn'), function (b) { const r = b.getBoundingClientRect(); if (r.height && (r.height < 44 || r.top < 0 || r.bottom > g[1] || b.scrollWidth > b.clientWidth + 1)) weg.push(g.join('×') + ' ' + b.textContent); }); f.remove();
       });
-      ok('K Hauptmenü rollt in keiner Handygröße, ein ruhender Lauf heißt „Lauf fortsetzen" ' + weg.slice(0, 4).join(', '), !weg.length && !q('#menu-run').hidden && !e.disabled && /Lauf fortsetzen · Etappe 1/.test(e.textContent));
+      ok('K Hauptmenü rollt in keiner Handygröße, ein ruhender Lauf heißt „Lauf fortsetzen" ' + weg.slice(0, 4).join(', '), !weg.length && !q('#menu-run').hidden && !e.disabled && /Continue run · stage 1/.test(e.textContent));
       SP.act.endlosEnde('neu'); if (SP.endlosWartet()) SP.act.endlosAndenken(null); }
     /* Auswahl und Start */
     stand(3); const a1 = an() === 3 && !!q('.ka-t.dran.sel') && !!q('.ka-b [data-act="start"][data-arg="3"]') && document.querySelectorAll('.ka-b [data-act="start"]').length === 1;
-    const a2 = tap('.ka-t[data-arg="0"]') && an() === 0 && !!q('.ka-b [data-act="start"][data-arg="0"]') && q('.ka-b h3').textContent === LV[0].name, a3 = tap('.ka-t[data-arg="7"]') && an() === 7 && !q('.ka-b [data-act="start"]') && /Erst Mission 7/.test(q('.ka-start').textContent);
+    const a2 = tap('.ka-t[data-arg="0"]') && an() === 0 && !!q('.ka-b [data-act="start"][data-arg="0"]') && q('.ka-b h3').textContent === LV[0].name, a3 = tap('.ka-t[data-arg="7"]') && an() === 7 && !q('.ka-b [data-act="start"]') && /Clear mission 7 first/.test(q('.ka-start').textContent);
     UI.show('menu'); UI.show('kampagne'); const a4 = an() === 3;
     ok('K Die nächste offene Mission ist gewählt, ein Tipp auf Start genügt; Antippen wechselt, Gesperrtes startet nicht', a1 && a2 && a3 && a4);
     const start = UI.actions.start; let flog = ''; UI.actions.start = function (i) { flog = i; }; tap('.ka-b [data-act="start"]'); UI.actions.start = start;
     ok('K Startknopf fliegt die gewählte Mission; Zeichen für geschafft, gesperrt und Bosswaffe stimmen', flog === '3' && document.querySelectorAll('.ka-t .ka-ok').length === 3 && document.querySelectorAll('.ka-t[data-arg] .ka-zu').length === LV.length - 4 && document.querySelectorAll('.ka-t .wicon').length === 3);
-    stand(5, true); const h = q('.ka-b').textContent, e1 = an() === 5 && /Etappe 2/.test(q('.st-btns .pri').textContent) && !!q('[data-act="runQuit"]') && /Verstärkung/.test(h) === SP.hilfe(5) > 0 && SP.hilfe(5) > 0 && !!q('.ka-t.dran .ka-et');
+    stand(5, true); const h = q('.ka-b').textContent, e1 = an() === 5 && /stage 2/i.test(q('.st-btns .pri').textContent) && !!q('[data-act="runQuit"]') && /Reinforcement/.test(h) === SP.hilfe(5) > 0 && SP.hilfe(5) > 0 && !!q('.ka-t.dran .ka-et');
     const schiff = SP.bessereWahl(), e2 = !!schiff && tap('[data-act="zumSchiff"]') && UI.view() === 'hangar';
     ok('K Laufender Einsatz: gewählt, Weiter und Von vorn, Verstärkung; der Hinweis auf ein stärkeres Schiff führt in den Hangar', e1 && e2);
     stand(LV.length); const f1 = tap('[data-act="rueckblick"]'); if (UI.actions.abEnde) UI.actions.abEnde('kampagne'); stand(1);

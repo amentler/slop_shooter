@@ -225,7 +225,7 @@
     if (f.blitzT <= 0) { f.bn++; const z = M.zufall(f.bn * 977 + 13); f.blitzT = 4.5 + 4.5 * z() - 2 * f.weg; f.bx = 60 + 280 * z(); f.by = V.H * (0.15 + 0.5 * z()); f.blitzN = 0; }
     f.blitzN += dt;
     const u = f.blitzN; f.blitz = u < 0.09 ? u / 0.09 : u < 0.2 ? 1 - 0.55 * (u - 0.09) / 0.11 : u < 0.28 ? 0.45 + 0.5 * (u - 0.2) / 0.08 : 0.95 * Math.exp(-(u - 0.28) * 2.6);
-    if (ruhig && ruhig.matches) f.blitz *= 0.3;
+    f.blitz *= Math.min(ruhig && ruhig.matches ? 0.3 : 1, SP.fx.blitzK());
     const b = f.boss, dunkel = b <= 0 || b >= 1 ? 0 : b < 0.4 ? glatt(b / 0.4) : 1 - glatt((b - 0.4) / 0.6);
     return { t: f.t, weg: f.weg, boss: glatt((b - 0.3) / 0.7), bossRoh: b, hell: (1 - 0.6 * dunkel) * (1 + 0.15 * f.sieg), sieg: f.sieg, puls: f.puls, gang: f.gang, grenze: f.grenze, phase: f.phase, px: f.px, py: f.py, H: V.H, W: W, blitz: f.blitz, blitzNr: f.bn, bx: f.bx, by: f.by,
       sparsam: gfx.quality.level() === 0, uhr: uhr(), sofort: !!Welt.sofort, w: f.w, f: f };
@@ -391,7 +391,7 @@
 
   /* Im Menü die Welt der nächsten offenen Mission vorrechnen: kurze Häppchen, solange nicht geflogen wird. Alle anderen Missionen beginnen
      mit dem groben Sofortbild. */
-  function naechste() { const s = SP.root, n = Math.min(SP.LEVELS.length, Math.max(1, (s && s.unlocked) || 1)); return SP.LEVELS[n - 1].id; }
+  function naechste() { return wid(SP.save ? SP.LEVELS[SP.save === SP.root ? SP.naechste() : Math.min(SP.LEVELS.length, SP.root.unlocked) - 1] : SP.LEVELS[0]); }
   let wecker = 0, standT = 0, seit = 0;   // steht die Flugzeit seit einer halben Sekunde, ist Pause
   function haeppchen() {
     const S = SP.game && SP.game.S;

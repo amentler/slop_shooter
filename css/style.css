@@ -715,3 +715,7 @@ body.testing #testpanel { display: block; width: var(--testbar-w); height: 100%;
 #hud-echo[hidden] { display: none; } #hud-echo.boss { top: calc(88px + max(10px, env(safe-area-inset-top))); } #hud-echo.spul { color: #8ff2ea; }
 #hud-echo .bar { position: relative; height: 7px; margin: 2px 0 0; border-radius: 4px; overflow: hidden; background: rgba(16,8,13,.75); border: 1px solid currentColor; }
 #hud-echo .bar i { position: absolute; left: 0; top: 0; height: 100%; background: currentColor; opacity: .8; } #hud-echo .bar b { position: absolute; top: 0; height: 100%; background: #8ff2ea; opacity: .55; }
+/* Reduzierte Blitze (Einstellungen): kein Aufblitzen des ganzen Rückblicks */
+body.blitze-aus .ab-blitz { display: none !important; }
+#speicher { position: fixed; inset: 0; z-index: 95; display: none; align-items: center; justify-content: center; background: rgba(var(--c-bg-rgb),.82); }
+#speicher.on { display: flex; }

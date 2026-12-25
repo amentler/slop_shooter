@@ -101,7 +101,7 @@
     if (stun) { p.inv = Math.max(p.inv, stun + I.treffer.schutz); if (S.ber) sys.mWirkung(stun, 0); }   // kein Folgetreffer, bevor man wieder lenkt
     if (stun || root) {
       p.flash = 0.35;
-      FX.text(p.x, p.y - 34, stun ? 'BETÄUBT' : 'FESTGEHALTEN', stun ? COL.stun : COL.root, true);
+      FX.text(p.x, p.y - 34, stun ? 'STUNNED' : 'HELD', stun ? COL.stun : COL.root, true);
       FX.ring(p.x, p.y, 40, stun ? COL.stun : COL.root, 0.3);
       if (!stun) SP.audio.play('split');
     }
@@ -206,10 +206,10 @@
   /* Ausgefallene Waffe: an ihrer Mündung ein gelbes Kreuz auf dunklem Grund, der Ring darum läuft mit der Restzeit ab; Funken nur bei vollen Effekten. */
   function drawAusfall(c, t) {
     const p = G.S.p, w = G.S.weapons[p.ausW]; if (!w) return;
-    const x = p.x + (w.mx || 0) * SP.SIZE.ship, y = p.y + (w.my || 0) * SP.SIZE.ship, r = 8;
-    c.globalAlpha = 0.75; c.fillStyle = '#0b0d16'; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill();
-    c.globalAlpha = 1; c.strokeStyle = COL.aus; c.lineWidth = 2.2; c.beginPath(); c.moveTo(x - 3.4, y - 3.4); c.lineTo(x + 3.4, y + 3.4); c.moveTo(x + 3.4, y - 3.4); c.lineTo(x - 3.4, y + 3.4); c.stroke();
-    c.lineWidth = 2; c.beginPath(); c.arc(x, y, r, -TAU / 4, -TAU / 4 + TAU * Math.min(1, p.ausT / I.ausfall.dauer)); c.stroke();
+    const x = p.x + (w.mx || 0) * SP.SIZE.ship, y = p.y + (w.my || 0) * SP.SIZE.ship, r = 10;
+    c.globalAlpha = 0.9; c.fillStyle = '#0b0d16'; c.beginPath(); c.arc(x, y, r + 2, 0, TAU); c.fill();
+    c.globalAlpha = 1; c.strokeStyle = COL.aus; c.lineWidth = 3; c.beginPath(); c.moveTo(x - 4.2, y - 4.2); c.lineTo(x + 4.2, y + 4.2); c.moveTo(x + 4.2, y - 4.2); c.lineTo(x - 4.2, y + 4.2); c.stroke();
+    c.lineWidth = 2.6; c.beginPath(); c.arc(x, y, r, -TAU / 4, -TAU / 4 + TAU * Math.min(1, p.ausT / I.ausfall.dauer)); c.stroke();
     if (reduced()) return;
     c.lineWidth = 1.2; c.globalAlpha = 0.8; c.beginPath();
     for (let i = 0; i < 3; i++) { const a = i * 2.1 + Math.floor(t * 12) * 1.7; c.moveTo(x + Math.cos(a) * (r + 1), y + Math.sin(a) * (r + 1)); c.lineTo(x + Math.cos(a + 0.35) * (r + 5), y + Math.sin(a + 0.35) * (r + 5)); c.lineTo(x + Math.cos(a) * (r + 9), y + Math.sin(a) * (r + 9)); }

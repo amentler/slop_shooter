@@ -14,12 +14,12 @@
     const jetzt = sekunden();
     const zeile = function (cls, satz, knopf, klein) { return '<div class="btns heiz"><p class="' + cls + '">' + satz + '</p>' + knopf + '</div>' + (klein ? '<p class="dim small heiz-k">' + klein + '</p>' : ''); };
     if (SP.undoKind() === 'drossel') {
-      return zeile(jetzt === Infinity ? 'ok' : 'warn', jetzt === Infinity ? '✓ Gedrosselt, Dauerfeuer hält durch.' : 'Gedrosselt, heiß nach ' + sek(jetzt) + '.', H.btn('drosselUndo', '', 'Rückgängig'), jetzt === Infinity ? '' : 'Mehr schaffen nur Kühler.');
+      return zeile(jetzt === Infinity ? 'ok' : 'warn', jetzt === Infinity ? '✓ Throttled, sustained fire holds.' : 'Throttled, hot after ' + sek(jetzt) + '.', H.btn('drosselUndo', '', 'Undo'), jetzt === Infinity ? '' : 'Only coolers can do more.');
     }
     if (jetzt === Infinity && stromLeer() === Infinity) return '';
     const v = SP.drosselVorschlag();
-    if (jetzt === Infinity) return v.grund === 'strom' && v.aendert && v.strom ? zeile('warn', 'Zu wenig Strom für Dauerfeuer.', H.btn('drosselAlle', '', 'Passend drosseln', 'pri'), 'Die Kühlung braucht mehr, als der Generator liefert. Langsamer feuern spart Strom.') : '';
-    return zeile('warn', v.haelt || !v.aendert ? 'Zu heiß für Dauerfeuer.' : 'Zu heiß.', v.aendert ? H.btn('drosselAlle', '', v.haelt ? 'Passend drosseln' : 'So weit wie möglich drosseln', 'pri') : '', v.haelt ? (v.grund === 'strom' ? 'Auch der Strom ist knapp: Langsamer feuern schont Kühlung und Generator.' : '') : v.aendert ? 'Reicht nicht ganz: dann heiß nach ' + sek(v.secs) + '. Kühler helfen.' : 'Schon ganz gedrosselt. Kühler helfen.');
+    if (jetzt === Infinity) return v.grund === 'strom' && v.aendert && v.strom ? zeile('warn', 'Not enough power for sustained fire.', H.btn('drosselAlle', '', 'Throttle to fit', 'pri'), 'Cooling needs more than the generator supplies. Firing slower saves power.') : '';
+    return zeile('warn', v.haelt || !v.aendert ? 'Too hot for sustained fire.' : 'Too hot.', v.aendert ? H.btn('drosselAlle', '', v.haelt ? 'Throttle to fit' : 'Throttle as far as possible', 'pri') : '', v.haelt ? (v.grund === 'strom' ? 'Power is short too: firing slower spares cooling and generator.' : '') : v.aendert ? 'Not quite enough: hot after ' + sek(v.secs) + '. Coolers help.' : 'Already fully throttled. Coolers help.');
   };
   /* Einmal nach der Umstellung: warnt das Schiff beim ersten Öffnen rot, erscheint der Hinweis. Er geht mit ✕ oder beim Verlassen der Ansicht. */
   X.hinweis = function () {
@@ -29,9 +29,9 @@
       s.heiz = 1; SP.persist();
       if (SP.heatStufe(sekunden()) > 1 && SP.drosselVorschlag().aendert) ort = hier;
     }
-    return ort ? '<h3>Hohe Feuerrate heizt jetzt stärker</h3>' + X.knopf() : '';
+    return ort ? '<h3>High fire rate now builds more heat</h3>' + X.knopf() : '';
   };
-  const ZU = '<button class="x" data-act="heizZu" aria-label="Schließen">✕</button>';
+  const ZU = '<button class="x" data-act="heizZu" aria-label="Close">✕</button>';
   X.blatt = function () { const h = X.hinweis(); return h && '<div class="card detail werte heiz" id="ws-detail" style="--tint:var(--c-heat)">' + ZU + h + '</div>'; };   // Werkstatt: an der Stelle des Detailblatts
   X.karte = function () { const h = X.hinweis(); return h && '<div class="card st-heiz">' + ZU + h + '</div>'; };                                                              // Zwischenstation
   Object.assign(A, {

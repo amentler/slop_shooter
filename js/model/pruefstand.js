@@ -1,4 +1,4 @@
-/* Prüfstand des Entwicklermodus: frei zusammengestellte Schiffe in jeder Mission fliegen, streng getrennt vom Spielstand.
+/* Prüfstand (Ansicht nur im Entwicklermodus) und Wegwerf-Stand der Szenarien (für alle): frei zusammengestellte Schiffe in jeder Mission fliegen, streng getrennt vom Spielstand.
    Solange er offen ist, steht in SP.save ein Wegwerf-Stand und SP.saveReadonly verbietet das Schreiben; im Speicher des Browsers
    liegt unverändert der echte Stand. Absturz, Neuladen oder Schließen mitten im Flug können deshalb nichts übertragen. Beim
    Verlassen kommt der echte Stand zurück, übernommen werden nur geänderte Einstellungen (Ton, Grafik, Steuerung).
@@ -7,7 +7,7 @@
 (function () {
   'use strict';
   const SP = window.SP, has = SP.has, CO = SP.CO_SLOT, ALT = 8, lager = SP.ablage('-pruefstand');
-  const EINSTELLUNGEN = ['shake', 'vibe', 'bloom', 'grafik', 'hand', 'balken', 'volFx', 'volMu'];
+  const EINSTELLUNGEN = ['shake', 'vibe', 'blitze', 'bloom', 'grafik', 'hand', 'balken', 'volFx', 'volMu'];
   const FUELL = ['kanone', 'laser', 'streu', 'blase', 'gewehr', 'rail'];   // für leere Plätze bei „Mittel" und „Voll"
   const P = SP.pruefstand = { ALT: ALT };
   let echt = null, ro = false, jetzt = null, texte = null;
@@ -26,7 +26,7 @@
       c.waffen.push(k && (i === CO || !SP.mountWhy(id, i, k)) ? k : null); c.kuehler.push(da ? ganz(liste(o.kuehler)[i], 0, SP.EQ_MAX_LVL) : 0);
     }
     c.punkte = SP.ATTRS.map(function (a, i) { return ganz(liste(o.punkte)[i], 0, SP.attrMax(id, a.id) * SP.ATTR_PTS); });
-    c.wing = ganz(o.wing, 0, SP.WING_MAX); c.m = ganz(o.m, 0, SP.LEVELS.length - 1); c.e = ganz(o.e, 0, SP.stagesOf(SP.LEVELS[c.m]).length - 1); c.boss = o.boss === true;
+    c.wing = ganz(o.wing, 0, SP.WING_MAX); c.m = ganz(o.m, 0, SP.missionen().length - 1); c.e = ganz(o.e, 0, SP.stagesOf(SP.missionVon(c.m)).length - 1); c.boss = o.boss === true;
     return c;
   };
   /* Gibt es den Waffenplatz i in dieser Zusammenstellung? Die Kanzel nur mit Co-Pilot-Sitz. */
@@ -53,7 +53,7 @@
   P.an = function () { return !!echt; };
   P.schreibt = function () { return !!echt && !ro; };   // darf der Flug in den Bericht? Nicht bei Entwicklerparametern
   P.betreten = function () {
-    if (echt || !SP.dev()) return !!echt;
+    if (echt) return true;
     if (SP.save !== SP.root) SP.act.endlosVerlassen();   // sonst käme beim Verlassen der Stand eines Laufs von null als Kampagne zurück
     echt = SP.save; ro = SP.saveReadonly; texte = [SP.refunded, SP.moved, SP.gifted]; SP.saveReadonly = true;
     P.zurueck();
@@ -70,18 +70,23 @@
   /* Gilt ab jetzt: Zusammenstellung merken und den Wegwerf-Stand daraus neu bauen (auch nach jedem Flug: was er brachte, fällt weg). */
   P.setze = function (o, geliehen) {   // geliehen: Szenario (js/model/szenarien.js) – die eigene Zusammenstellung bleibt gemerkt
     if (!echt) return null;
-    const c = jetzt = P.norm(o), inv = {}, gear = {}, attrs = {}, fit = {}, alt = SP.save, zaehl = function (l, k) { if (k) l[k] = (l[k] || 0) + 1; };
-    c.waffen.forEach(function (k) { zaehl(inv, k); });
-    SP.EQ_KINDS.forEach(function (k) { fit[k] = c.geraete[k]; c.geraete[k].forEach(function (x) { zaehl(gear, x); }); });
-    fit.wcool = c.kuehler.map(function (l) { const k = l ? SP.gearKey('wkuehler', l) : null; zaehl(gear, k); return k; });
-    SP.ATTRS.forEach(function (a, i) { attrs[a.id] = c.punkte[i]; });
-    const s = { v: 4, eco: SP.ECO.v, arch: 1, fass: 1, refunded: 1, credits: 0, unlocked: SP.LEVELS.length, completed: {}, ship: c.schiff, ships: {}, gear: gear, inv: inv, slots: c.waffen, wing: c.wing, dev: true };
-    SP.LEVELS.forEach(function (l) { s.completed[l.id] = true; });
-    s.ships[c.schiff] = { attrs: attrs, fit: fit };
+    const c = jetzt = P.norm(o), s = P.stand(c), alt = SP.save;
     EINSTELLUNGEN.forEach(function (k) { s[k] = alt[k]; });
     SP.importSave(JSON.stringify(s));   // schreibt nichts: SP.saveReadonly
     if (!geliehen) { const d = ablage(); d.jetzt = c; sichern(d); }
     return c;
+  };
+  /* Roher Spielstand mit genau dieser Zusammenstellung an Bord und im Lager */
+  P.stand = function (c) {
+    const inv = {}, gear = {}, attrs = {}, fit = {}, zaehl = function (l, k) { if (k) l[k] = (l[k] || 0) + 1; };
+    c.waffen.forEach(function (k) { zaehl(inv, k); });
+    SP.EQ_KINDS.forEach(function (k) { fit[k] = c.geraete[k]; c.geraete[k].forEach(function (x) { zaehl(gear, x); }); });
+    fit.wcool = c.kuehler.map(function (l) { const k = l ? SP.gearKey('wkuehler', l) : null; zaehl(gear, k); return k; });
+    SP.ATTRS.forEach(function (a, i) { attrs[a.id] = c.punkte[i]; });
+    const s = { v: 4, eco: SP.ECO.v, arch: 1, fass: 1, refunded: 1, credits: 0, unlocked: SP.LEVELS.length, completed: {}, ship: c.schiff, ships: {}, gear: gear, inv: inv, slots: c.waffen, wing: c.wing, dev: (echt || SP.save).dev };   // ohne Prüfstand (SP.mitLeihe) gibt es kein echt
+    SP.missionen().forEach(function (l) { s.completed[l.id] = true; });
+    s.ships[c.schiff] = { attrs: attrs, fit: fit };
+    return s;
   };
   /* Das eigene Schiff, wie es in der Werkstatt steht, als Kopie im Wegwerf-Stand (Schleichflug): samt Veredelung und ganzem Lager. */
   P.eigen = function () { return !!echt && SP.importSave(JSON.stringify(echt)); };

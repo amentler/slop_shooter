@@ -12,5 +12,5 @@
     brokenSuffix: '-defekt',                // unter saveKey + brokenSuffix wird ein unlesbarer Inhalt aufgehoben
     exportFile: ''                          // Name der Exportdatei, unten aus name gebildet; der Import liest jede Datei, gleich wie sie heißt
   };
-  SP.META.exportFile = SP.META.name.toLowerCase().replace(/\s+/g, '-') + '-spielstand.json';
+  SP.META.exportFile = SP.META.name.toLowerCase().replace(/\s+/g, '-') + '-save.json';
 })();

@@ -18,18 +18,19 @@
   /* ---------- Probeflug ---------- */
   /* Level mit dem Baustein aus text. o = { idx: Stärke wie in dieser Mission, mal, takt, wellen }, ohne o genau einmal und ohne Begleitung */
   SP.mechLevel = function (text, o) {
-    o = o || {}; const l = String(text).split(',').map(SP.mechAus).filter(Boolean), idx = o.idx === undefined ? Q.idx : o.idx, B = SP.LEVELS[idx], ter = []; let t = 1.2;
+    o = o || {}; const l = String(text).split(',').map(SP.mechAus).filter(Boolean), idx = o.idx === undefined ? Q.idx : o.idx, B = SP.missionVon(idx), ter = []; let t = 1.2;
     if (!l.length || !B) return null;
     for (let i = 0; i < (o.mal || 1); i++) l.forEach(function (m) { ter.push({ kind: m.art, t: t, stufe: m.stufe }); t += o.takt || 16; });
     return { id: 'mech', mech: l.map(function (m) { return m.art + ':' + m.stufe; }).join(), name: l[0].d.name + ' ' + l[0].s.name, idx: idx, kulisse: B.id, tint: B.tint, hpMul: B.hpMul, dmgMul: B.dmgMul, creditMul: B.creditMul, reward: 0, first: 0, boss: null, druck: null, waves: o.wellen || [], terrain: ter };
   };
   G.mech = function (text, o) { const L = SP.mechLevel(text, o); if (!L) return false; G.sonder = L; G.start(L.idx); return true; };   // G.start liest G.sonder genau einmal
-  /* Im Prüfstand unter „Proben“ (js/ui/kern.js zeigt die Liste): je Stufe eine Zeile, mit eigenem Schiff, Urteil und Bericht */
+  /* Im Prüfstand unter „Proben“ (js/ui/kern.js zeigt die Liste): je Stufe eine Zeile, mit eigenem Schiff (leih: mit dem eines Sondereinsatzes), Urteil und Bericht */
   Object.keys(M).forEach(function (art) {
-    const q = Q[art]; if (!q || q.leih) return;
+    const q = Q[art], z = q && q.leih && SP.szenario.von(q.leih); if (!q) return;
     Object.keys(M[art].stufen).forEach(function (n, i) {
       const L = SP.mechLevel(art + ':' + n, { mal: q.mal, takt: q.takt[i], wellen: q.wellen });
-      SP.PROBEN.push({ id: 'pr-' + art + n, art: 'probe', name: L.name, eigen: true, m: Q.idx, karte: L });
+      if (z) Object.assign(L, { hpMul: z.karte.hpMul, dmgMul: z.karte.dmgMul });   // Stärke des Einsatzes, aus dem das Flugzeug kommt
+      SP.PROBEN.push(Object.assign({}, z, { id: 'pr-' + art + n, art: 'probe', name: L.name, eigen: !z, sonder: true, m: z ? z.m : Q.idx, karte: L }));
     });
   });
   const pruefen = sys.stageCheck;

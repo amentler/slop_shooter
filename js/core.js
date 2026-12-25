@@ -43,14 +43,14 @@
   SP.util = {
     clamp: function (v, lo, hi) { return Math.max(lo, Math.min(hi, v)); },
     rand: function (a, b) { return a + SP.rng() * (b - a); },   // Zufallszahl in [a, b) aus dem Zufall der Simulation
-    /* Credits und andere große Zahlen als Text: Tausender mit schmalem, nicht umbrechendem Leerzeichen („12 450“); ab
-       1 Mio kurz mit zwei Nachkommastellen, abgeschnitten statt gerundet („1,23 Mio“) – mit voll = true ausgeschrieben
-       („1 234 567“, für Abrechnung und Detailblatt). Brüche werden abgeschnitten. */
+    /* Credits und andere große Zahlen als Text: Tausender mit Komma („12,450“); ab
+       1 Mio kurz mit zwei Nachkommastellen, abgeschnitten statt gerundet („1.23M“) – mit voll = true ausgeschrieben
+       („1,234,567“, für Abrechnung und Detailblatt). Brüche werden abgeschnitten. */
     fmt: function (n, voll) {
       n = Math.trunc(+n || 0);
       const a = Math.abs(n), neg = n < 0 ? '\u2212' : '';
-      if (a >= 1e6 && !voll) return neg + (Math.floor(a / 1e4) / 100).toFixed(2).replace('.', ',') + '\u00A0Mio';
-      return neg + String(a).replace(/\B(?=(\d{3})+$)/g, '\u202F');
+      if (a >= 1e6 && !voll) return neg + (Math.floor(a / 1e4) / 100).toFixed(2) + 'M';
+      return neg + String(a).replace(/\B(?=(\d{3})+$)/g, ',');
     }
   };
 

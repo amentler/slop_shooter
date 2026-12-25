@@ -51,7 +51,7 @@
     const M = SP.MODULES, R = SP.ERBE, cut = {};   // cut = Schadensabzug einer Automatik-Waffe; ihre Superwaffe trägt denselben
     const give = function (id, t) {
       const m = M[id].m, form = m.form || 'bullet', r = R[t === 'dauer' ? 'tempo' : t];
-      if (!r) throw new Error('Kein Erbe für ' + t + ' in ' + id);
+      if (!r) throw new Error('No heritage for ' + t + ' in ' + id);
       const least = function (k, d) { m[k] = Math.max(m[k] || d, r[k]); };
       if (r.pierce) least('pierce', 0);
       if (r.explode) least('explode', 0);

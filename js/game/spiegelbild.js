@@ -32,7 +32,7 @@
   function bild(key, slot, sek, von) {
     const S = G.S, w = SP.buildWeapon(key), e = sys.spawnEnemy('spiegelflug', W / 2 + slot, von ? von.y : -40);
     e.hp = e.maxhp = S.sb.kraft * sek; e.slot = slot; e.von = von || null; sys.arm(e, key); e.arm.t = 1.1;
-    S.texts.push({ x: W / 2, y: 250, txt: 'DEINE WAFFE: ' + glatt(w.name).toUpperCase(), color: B.farbe, big: true, life: 2.2, t0: S.t });
+    S.texts.push({ x: W / 2, y: 250, txt: 'YOUR WEAPON: ' + glatt(w.name).toUpperCase(), color: B.farbe, big: true, life: 2.2, t0: S.t });
     return e;
   }
   const gegen = function (x) { return 2 * G.S.sb.ax - x; };
@@ -99,7 +99,7 @@
   function treffer(e, b) {
     const S = G.S, K = B.zapfen; e.starr = S.t + K.starr; e.wund = { bis: e.starr, x: K.wund }; e.kunst = null; e.block = false; e.t3 = Math.max(e.t3, K.starr + 1);
     sys.schildAus(e); e.mehr.forEach(function (m) { m.k = 0; m.n = 0; m.t = K.starr + 0.4 + 0.3 * SP.rng(); }); S.ebeams.forEach(function (q) { if (q.src === e) q.dead = true; }); S.efronts.forEach(function (q) { if (q.src === e) q.dead = true; });
-    FX.boom(b.x, b.y, '#e8fbff', 2, 26, { extra: 14 }); FX.ring(e.x, e.y, 90, '#ffffff', 0.45); SP.audio.play('schildBruch'); S.shake = Math.max(S.shake, 7); zeile(e, 'GETROFFEN', '#ffffff');
+    FX.boom(b.x, b.y, '#e8fbff', 2, 26, { extra: 14 }); FX.ring(e.x, e.y, 90, '#ffffff', 0.45); SP.audio.play('schildBruch'); S.shake = Math.max(S.shake, 7); zeile(e, 'HIT', '#ffffff');
     sys.damage(e, e.maxhp * K.schaden, false);
   }
   const achse = function (aw) { return W / 2 + Math.sin(aw * B.achse.tempo) * B.achse.weit; };
@@ -144,7 +144,7 @@
     const S = G.S, s = S.sb, a = e.sb.waffen;
     FX.boom(e.x, e.y, '#c8f4ff', 3, 40, { extra: 22 }); sys.schildAus(e); S.ter.forEach(function (b) { if (b.kind === 'zapfen') b.dead = true; });
     e.type = 'narziss'; e.def = Object.assign({}, SP.BOSSES.narziss, { zeit: SP.BOSSES.spiegelbild.zeit, credits: e.def.credits }); e.r = e.def.r * Z; e.R = e.def.r; e.mehr = null; e.arm = null; e.wund = null; e.starr = 0; s.duell = false; s.ax = W / 2; e.zx = undefined;
-    e.made = ''; S.banner = { txt: 'NARZISS', life: 1.8, warn: true };
+    e.made = ''; S.banner = { txt: 'NARCISSUS', life: 1.8, warn: true };
     for (let i = 0; i < Math.min(2, a.length); i++) bild(a[a.length - 1 - i], i ? 105 : -105, B.teil, e).brood = true;
   }
 })();

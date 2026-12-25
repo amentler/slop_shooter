@@ -17,6 +17,7 @@
   G.schleichFehl = function (v) { if (v !== undefined) fehl = v; return fehl; };
   sys.schleichStart = function (S) {
     if (!S.L.herde) return;
+    if (S.L.konzept) { const e = SP.save.run.at[S.L.id]; fehl = e ? e.fails : 0; }   // in der Kampagne zählt der Spielstand
     S.schl = { i: 0, licht: false, laut: false, lampen: [], fin: -1, weite: K.hof, schein: 0, geweckt: false, herde: S.L.herde.slice().sort(function (a, b) { return a[0] - b[0]; }) };
     S.dropT = S.smallT = 1e9; S.bossSpawned = true;   // keine Zufallsbeute, kein Boss
     S.ter.push({ kind: 'schein', x: 0, y: 0, frei: true });
@@ -160,7 +161,7 @@
   /* Schluss: Die Alte hebt sich und gibt den Weg frei, die Herde steigt mit dem Schiff auf. */
   function finale(dt) {
     const S = G.S, Q = S.schl, p = S.p; Q.fin += dt; Q.licht = S.weapons.some(function (w) { return w.on && w.id === 'licht'; }); Q.lampen.length = 0;
-    if (Q.fin > 1.6 && !Q.text) { Q.text = 1; S.banner = { txt: 'DU BIST HINDURCH', life: 3, zwei: Q.friede ? 'Niemand ist erwacht · +' + SP.flugblatt.zahl(Q.friede) : '' }; }
+    if (Q.fin > 1.6 && !Q.text) { Q.text = 1; S.banner = { txt: 'YOU MADE IT THROUGH', life: 3, zwei: Q.friede ? 'Nobody woke up · +' + SP.flugblatt.zahl(Q.friede) : '' }; }
     for (const e of S.enemies) if (e.def.koloss && e.art === 'alte') e.y -= 74 * dt * Math.min(1, Q.fin);
     if (S.overT < 1.3 && !p.dead) { Q.v = (Q.v || 40) + 1500 * dt; Q.y = (Q.y === undefined ? p.y : Q.y) - Q.v * dt; p.y = p.ty = Q.y; }   // Ausflug wie nach einer Etappe
   }

@@ -79,7 +79,7 @@
     for (let i = 0; i < 900; i++) { S.p.inv = 1; G.dev().update(1 / 60); if (g.dead) break; jump = Math.max(jump, Math.hypot(g.x - lx, g.y - ly)); lx = g.x; ly = g.y; }
     ok('T Wächter: kommt mit seiner Waffe, bleibt im Bild und bewegt sich ohne Sprung', g1 && g.x > 20 && g.x < SP.gfx.view.W - 20 && g.y > 40 && g.y < 260 && jump < 9);
     S.credits = 50; S.eb.push({}); G.sys.kill(g); c = SP.save.credits;
-    const o1 = S.over === 'win' && !S.eb.length && !S.guard && S.banner.txt === 'ETAPPE 1 GESCHAFFT';
+    const o1 = S.over === 'win' && !S.eb.length && !S.guard && S.banner.txt === 'STAGE 1 CLEARED';
     const paid = S.paid; G.stop();
     ok('T Wächter fällt: die Etappe ist geschafft und auch bei sofortigem Verlassen abgerechnet', o1 && SP.runStage(1) === 1 && SP.save.credits >= c + 50 - paid + SP.stageShare(LV[1], 0) && !SP.save.completed[LV[1].id]);
 
@@ -94,12 +94,12 @@
 
     /* Oberfläche */
     UI.show('station');
-    const u1 = txt('.st-h') === 'Etappe 1 geschafft' && txt('.st-next h3').indexOf('Etappe 2 von 2') === 0 && !document.getElementById('menu-run').hidden;
-    const u2 = tap('.st-foot [data-arg="werkstatt"]') && UI.view() === 'werkstatt' && txt('.dock-go').indexOf('Etappe 2') > 0 && (UI.wsTab('haendler'), !!document.querySelector('.st-closed'));
+    const u1 = txt('.st-h') === 'Stage 1 cleared' && txt('.st-next h3').indexOf('Stage 2 of 2') === 0 && !document.getElementById('menu-run').hidden;
+    const u2 = tap('.st-foot [data-arg="werkstatt"]') && UI.view() === 'werkstatt' && txt('.dock-go').indexOf('Stage 2') > 0 && (UI.wsTab('haendler'), !!document.querySelector('.st-closed'));
     const u3 = tap('#scr-panel [data-act="back"]') && UI.view() === 'station';
     ok('T Zwischenstation: sagt, was geschafft ist und was kommt; Werkstatt und zurück; der Händler erklärt sich', u1 && u2 && u3);
     UI.show('kampagne');
-    ok('T Kampagne: Weiter ab Etappe 2, Von vorn fragt nach und setzt zurück', txt('.st-btns .pri').indexOf('Etappe 2') > 0 && tap('.st-btns [data-act="runQuit"]') && SP.runStage(1) === 1 && tap('.st-btns [data-act="runQuit"]') && SP.runStage(1) === 0 && SP.shopOpen() && !document.querySelector('.st-btns'));
+    ok('T Kampagne: Weiter ab Etappe 2, Von vorn fragt nach und setzt zurück', txt('.st-btns .pri').indexOf('Stage 2') > 0 && tap('.st-btns [data-act="runQuit"]') && SP.runStage(1) === 1 && tap('.st-btns [data-act="runQuit"]') && SP.runStage(1) === 0 && SP.shopOpen() && !document.querySelector('.st-btns'));
 
     /* Spielstände */
     const o = JSON.parse(SP.exportSave()); delete o.run;

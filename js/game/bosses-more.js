@@ -27,7 +27,7 @@
   function abbild(e) {
     const o = sys.spawnEnemy('spiegler', W - e.x, e.y);
     Object.assign(o, { type: 'ebenbild', r: e.r, R: e.def.r, z: e.z || 1, hp: 1e9, maxhp: 1e9, arm: null, brood: true, von: e, hit: null, made: 'narziss' });
-    o.def = { name: 'Ebenbild', hp: 1, r: e.def.r, speed: 0, ai: 'abbild', credits: 0, color: e.def.color };
+    o.def = { name: 'Likeness', hp: 1, r: e.def.r, speed: 0, ai: 'abbild', credits: 0, color: e.def.color };
     FX.ring(e.x, e.y, 90, '#ffffff', 0.4); return o;
   }
   /* Der Doppelgänger steht immer gespiegelt zum Boss; was ihn trifft, zählt beim Boss zum Teil (def.bild). */

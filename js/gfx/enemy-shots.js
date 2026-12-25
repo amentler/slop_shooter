@@ -50,6 +50,7 @@
     c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
     for (const b of S.eb) {
       if (b.arm) continue;
+      if (b.wand) { gfx.wandSchuss(c, b, t); continue; }
       const look = b.look || (b.color === '#ff3d6e' ? 'kugel' : 'pfeil'), k = Math.max(least, b.r / 4.5) * (1 + 0.07 * Math.sin(t * 11 + b.x * 0.1));   // pulsiert
       art.put(c, shotPart(look, GEFAHR[look]), b.x, b.y, look === 'schwer' ? t * 5 + b.x * 0.05 : look === 'ring' ? 0 : Math.atan2(b.vy, b.vx), k, k, 0);
     }

@@ -81,7 +81,7 @@
 
     /* ---------- Anzeige ---------- */
     const g = function (id, l) { return SP.levelGain(id + ':' + l).map(function (x) { return x[1] + ' ' + x[0]; }).join(); }, bl = kett.filter(function (id) { return !M[id].m.charge && M[id].m.chain === 1; })[0];
-    ok('W beim Aufwerten steht, was wächst (' + g('flammenwerfer', 1) + '; ' + g(bl, 1) + '; ' + g('stoss', 1) + ')', /% Reichweite/.test(g('flammenwerfer', 1)) && /\+1 Sprung/.test(g(bl, 1)) && /Reichweite.*Rückstoß/.test(g('stoss', 1)) && !SP.levelGain('stoss:10').length && /gewinn/.test(SP.ui.h.gewinn('stoss:1')));
+    ok('W beim Aufwerten steht, was wächst (' + g('flammenwerfer', 1) + '; ' + g(bl, 1) + '; ' + g('stoss', 1) + ')', /% Range/.test(g('flammenwerfer', 1)) && /\+1 Jump/.test(g(bl, 1)) && /Range.*Knockback/.test(g('stoss', 1)) && !SP.levelGain('stoss:10').length && /gewinn/.test(SP.ui.h.gewinn('stoss:1')));
     G.setTestMods([]); G.testLvl(1); SP.resetSave();
   });
 })();

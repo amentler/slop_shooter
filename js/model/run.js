@@ -44,12 +44,12 @@
     return r;
   };
   /* Index der Mission, deren Einsatz zwischen zwei Etappen steht, sonst −1. */
-  SP.runLive = function () { const id = SP.save && SP.save.run ? SP.save.run.live : null; return id ? SP.LEVELS.findIndex(function (l) { return l.id === id; }) : -1; };
+  SP.runLive = function () { const id = SP.save && SP.save.run ? SP.save.run.live : null; return id ? SP.missionen().findIndex(function (l) { return l.id === id; }) : -1; };
   SP.shopOpen = function () { return SP.runLive() < 0; };
   /* Etappe, ab der die Mission idx weitergeht. SP.runForce: Entwicklerparameter ?etappe= (js/dev.js). */
   SP.runForce = null;
   SP.runStage = function (idx) {
-    const L = SP.LEVELS[idx];
+    const L = SP.missionVon(idx);
     if (!L) return 0;
     if (SP.runForce !== null) return Math.min(SP.stagesOf(L).length - 1, SP.runForce);
     return has(SP.save.run.at, L.id) ? SP.save.run.at[L.id].st : 0;
@@ -57,7 +57,7 @@
   /* Verstärkung (SP.RUN.hilfe): Anteil, um den Hülle, Schild und (bis Mission 6) Schaden beim nächsten Versuch der Mission idx wachsen; 0 = keine.
      Zählt bis Mission 6 die Niederlagen in der Mission und verfällt mit ihrem Sieg, danach die in der Etappe am Wegpunkt; abschaltbar (save.hilfe). */
   SP.hilfe = function (idx) {
-    const L = SP.LEVELS[idx], e = L && has(SP.save.run.at, L.id) && SP.save.run.at[L.id], H = SP.hilfeRegel(idx), n = e ? (H.mission ? e.fails : e.hier) : 0;
+    const L = SP.missionVon(idx), e = L && has(SP.save.run.at, L.id) && SP.save.run.at[L.id], H = SP.hilfeRegel(idx), n = e ? (H.mission ? e.fails : e.hier) : 0;
     if (!e || !SP.save.hilfe || n < H.von) return 0;
     return Math.min(H.max, Math.round((H.start + H.je * (n - H.von)) * 100) / 100);
   };
@@ -78,7 +78,7 @@
   function add(n) { SP.save.credits = Math.min(SP.ECO.cap, SP.save.credits + n); }
   /* Etappe st der Mission idx geschafft (nicht die letzte): Eingesammeltes, Etappenprämie, neuer Wegpunkt. */
   A.stageEnd = function (r) {
-    const L = SP.LEVELS[r.idx], e = entry(L.id), prize = r.st >= e.pz ? share(L, r.st) : 0;
+    const L = SP.missionVon(r.idx), e = entry(L.id), prize = r.st >= e.pz ? share(L, r.st) : 0;
     add(r.credits + prize);
     e.pz = Math.max(e.pz, r.st + 1); e.st = r.st + 1; e.hier = 0; SP.save.run.live = L.id;
     const gift = SP.partner([1, 1, 1]);   // auch in der Zwischenstation gibt es etwas zu kombinieren (wie in missionEnd)

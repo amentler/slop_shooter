@@ -30,7 +30,7 @@
     ok('F sie suchen ihr Ziel und bleiben in Art und Stärke nah an der Waffe ohne Suche' + (mild.length ? ': ' + mild.slice(0, 4).join(', ') : ''), !mild.length);
     const names = {}, dop = SP.weaponIds().filter(function (id) { const n = M[id].name.replace(/\u00AD/g, ''); if (names[n]) return true; names[n] = 1; return false; });
     const tw = SP.twins(SP.weaponIds(), 1).filter(function (p) { return F5.indexOf(p[0]) >= 0 || F5.indexOf(p[1]) >= 0; });
-    ok('F eigene Namen, keine Zwillinge', !dop.length && !tw.length && M[Q].name.indexOf('Such-') === 0);
+    ok('F eigene Namen, keine Zwillinge', !dop.length && !tw.length && M[Q].name.indexOf('Seeker ') === 0);
     ok('F erst bei Bedarf gebaut: nicht in der Aufzählung, aber auffindbar', Object.keys(M).every(function (id) { return !M[id].from || M[id].einzel || M[id].from.length < 5; }) && SP.has(M, Q) && !!SP.parseKey(Q + ':3') && SP.weaponIds().indexOf(Q) >= 0);
     /* bauen, Buch, Zutat, Lager, Speichern, Zerlegen */
     SP.save.inv = {}; SP.save.inv[FROST + ':2'] = 1; SP.save.inv['drohne:2'] = 1;
