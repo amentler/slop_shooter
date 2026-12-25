@@ -68,5 +68,5 @@
       if (w.frost && !e.dead && !solid(e)) e.coldT = Z.kalt.t;
     }
   }
-  Object.assign(sys, { hold: hold, chill: chill, flow: flow, jump: jump, strike: strike, aura: aura });
+  Object.assign(sys, { bogen: arc, hold: hold, chill: chill, flow: flow, jump: jump, strike: strike, aura: aura });
 })();

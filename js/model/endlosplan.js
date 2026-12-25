@@ -205,7 +205,7 @@
           if (ro === 'stuetze' && zahl.stuetze >= R.stuetze) continue;
           if (imGang(t) && !Vr.gangTyp[typ]) continue;
           for (const k of Vr.nachTyp[typ]) {
-            if (k.m >= o.c || (k.elite && !E.elite.aktiv) || benutzt[k.id] || tabu.indexOf(k.id) >= 0) continue;
+            if (k.m >= o.c || k.elite || benutzt[k.id] || tabu.indexOf(k.id) >= 0) continue;
             if (imGang(t) && k.x !== 0.5) continue;
             kand.push(k);
           }
@@ -263,6 +263,19 @@
       z.w[2]--; z.ab.kosten -= SP.ENEMIES[z.w[1]].credits;
     }
   }
+  /* ---------- Gewitter (3.7): Stufe der Etappe nr aus SP.ENDLOS.sturm, null = noch keines ---------- */
+  SP.endlosSturm = function (nr) {
+    const S = E.sturm; let z = null;
+    for (const s of S.stufen) if (nr >= s.ab) z = s;
+    return z && nr >= S.ab ? Object.assign({}, z, { stufe: S.stufen.indexOf(z) + 1, n: Math.min(S.nMax, Math.floor(z.n + z.je * (nr - z.ab) + 1e-9)) }) : null;
+  };
+  /* Verschärfungen des Sektors (3.4): Reihenfolge je Lauf gemischt, jeder Sektor nimmt die nächsten – so wechseln sie, bevor sich eine wiederholt */
+  function verschaerft(seed, nr) {
+    const erste = Math.floor((nr - 1) / E.sektor) * E.sektor + 1, z = SP.endlosSturm(erste), l = E.verschaerfungen, k = Math.min(l.length, z ? z.regeln : 0);
+    if (!k) return [];
+    const folge = SP.withRng(mische(seed, 0, 11), function () { return mischen(l.map(function (x, i) { return i; })); }), von = Math.floor((nr - 1) / E.sektor) * k;
+    return Array.from({ length: k }, function (x, i) { return l[folge[(von + i) % l.length]]; });
+  }
   /* Ersatzgruppe am Ende von Platz 3: eigene Wellen aus SP.ENDLOS.abschluss, kein Teil des Vorrats */
   function gruppe(darf) {
     const Q = E.abschluss.gruppe;
@@ -302,27 +315,35 @@
     })();
     const ende = P.abschluss === 'gruppe' ? gruppe(darf) : [];
     if (!plan.ersatz) entlasten(plan.w, nr, ende.reduce(function (a, w) { return a + w[2]; }, 0));
-    const waves = plan.w.waves.concat(ende);
+    /* Verschärfungen: Passt die Welle einer nicht (Typ noch zu früh, Gang im Weg), entfällt sie in dieser Etappe ganz und steht auch nicht auf der Karte */
+    const sturm = SP.endlosSturm(nr), gang = plan.gel.gang, dazu = [], regeln = verschaerft(seed, nr).filter(function (v) {
+      const q = v.welle, t = q && q.t[P.bau];
+      if (q && (!darf(q.typ) || gang && t < gang[1] && t + q.n * q.gap >= gang[0])) return false;
+      if (q) dazu.push([t, q.typ, q.n, q.gap, q.x]);
+      return true;
+    });
+    const waves = plan.w.waves.concat(ende, dazu);
     const bossId = boss ? (plan.ersatz ? E.ersatz.endboss : L.boss) : undefined, S = E.steig, N = E.einnahme;
     /* Einnahmen (5.1): die Karte hebt den Betrag, nicht die Gefahr, mit der W gerechnet wird. gesamt = Münzen, Abschluss und Prämie; die Zulage (5.5) kommt dazu */
     const rund = function (v) { return Math.round(v / SP.COINS.round) * SP.COINS.round; };
-    const gesamt = einnahme(art, c, nr, g0) * K.cr, teil = N.teil[P.abschluss], ref = SP.endlosReferenz(art, c, nr);
+    const gesamt = einnahme(art, c, nr, g0) * K.cr, teil = N.teil[P.abschluss], lohn = sturm ? E.sturm.lohn : 0, ref = SP.endlosReferenz(art, c, nr);
     const summe = waves.reduce(function (a, w) { return a + w[2] * SP.ENEMY_MORE * SP.ENEMIES[w[1]].credits; }, 0);
     const letzte = waves.reduce(function (a, w) { return Math.max(a, w[0]); }, 0);
     return {
       id: L.id, name: L.name, desc: L.desc, tint: L.tint, muenzrand: L.muenzrand, druck: L.druck, stageName: L.name, welt: plan.welt,
       hpMul: r3(wert(S.leben, g, true, S.lebenMehr) * ref.waffen.f), dmgMul: r3(wert(S.schaden, g, false, S.schadenMehr) * ref.geraete.f), bossDmg: boss ? L.bossEndlos || L.bossDmg : undefined,
-      creditMul: r3(gesamt * teil[0] / (summe * N.quote)), reward: rund(gesamt * teil[2]), first: 0,
+      creditMul: r3(gesamt * teil[0] * (1 - lohn) / (summe * N.quote)), reward: rund(gesamt * teil[2]), first: 0,
       boss: bossId, guard: null, waves: waves, terrain: plan.gel.terrain,
       endlos: {
         v: 1, art: art, nr: nr, karte: karte, c: c, sektor: Math.floor((nr - 1) / E.sektor) + 1, platz: platz + 1, rolle: P.rolle, abschluss: P.abschluss,
         thema: L.id, mission: m, g: g, g0: g0, stufe: Math.max(0, Math.min(SP.STUFE_MAX - 1, Math.round(g) - 1)),
         dropZeile: Math.max(1, Math.round(art === 'schiff' ? Math.min(g, c + N.vorgriff) : g)),
-        tempo: hebel(S.tempo, g), schuss: hebel(S.schuss, g), schussMax: S.schuss.pxMax, takt: hebel(S.takt, g),
+        sturm: sturm, regeln: regeln.map(function (v) { return v.id; }), zusatz: dazu.length,
+        tempo: r3(regeln.reduce(function (a, v) { return a * (v.tempo || 1); }, hebel(S.tempo, g))), schuss: hebel(S.schuss, g), schussMax: S.schuss.pxMax, takt: hebel(S.takt, g),
         bossHp: boss ? Math.round(wert(S.boss, g, true, S.bossMehr) * ref.waffen.f / 10) * 10 : 0,
         referenz: { waffen: r3(ref.waffen.f), geraete: r3(ref.geraete.f) },   // in hpMul, bossHp und dmgMul schon enthalten
-        einnahme: { gesamt: rund(gesamt), muenzen: rund(gesamt * teil[0]), abschluss: rund(gesamt * teil[1]), praemie: rund(gesamt * teil[2]), zulage: rund(SP.endlosZulage(art, c, nr) * K.cr) }, summe: r2(summe),
-        grenzen: E.grenzen, brennt: E.brennt, gelaende: plan.gel.art, gelaendeVon: plan.gel.von, gang: plan.gel.gang,
+        einnahme: { gesamt: rund(gesamt), muenzen: rund(gesamt * teil[0]), abschluss: rund(gesamt * teil[1]), praemie: rund(gesamt * teil[2]), schwarm: rund(gesamt * teil[0] * lohn), zulage: rund(SP.endlosZulage(art, c, nr) * K.cr) }, summe: r2(summe),
+        grenzen: sturm ? Object.assign({}, E.grenzen, { geschosse: sturm.geschosse }) : E.grenzen, brennt: E.brennt, gelaende: plan.gel.art, gelaendeVon: plan.gel.von, gang: plan.gel.gang,
         abschnitte: plan.w.abschnitte, letzte: letzte, seed: saat, versuche: plan.versuche, locker: plan.locker, ersatz: plan.ersatz
       }
     };
