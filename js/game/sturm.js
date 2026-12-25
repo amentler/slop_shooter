@@ -94,7 +94,10 @@
     if (X.an.luft) S.p.heat = Math.max(0, S.p.heat - X.an.luft);
     if (X.an.split && !e.brood && ++X.zerfall % X.an.split === 0 && !e.def.split && !sys.endlosVoll('scherbe')) for (let i = -1; i <= 1; i += 2) { const o = sys.spawnBrood('scherbe', e.x + 9 * i, e.y); o.vx = 105 * i; }
     /* letzter Schuss: langsam, auf das Schiff, nie aus der Nähe */
-    if (X.z.rache && X.rache >= 1 && e.y > 20 && e.y < V.H * 0.5 && !S.p.dead && S.p.y - e.y > 160 && !sys.endlosDicht() && SP.rng() < X.z.rache) { X.rache--; sys.eShot(e.x, e.y, sys.aimFrom(e.x, e.y) + rand(-Q.racheStreu, Q.racheStreu), Q.racheTempo, { dmg: Q.racheSchaden, r: 4, color: '#ff7ad9' }); }
+    if (X.z.rache && X.rache >= 1 && e.y > 8 && e.y < V.H * 0.5 && !S.p.dead && S.p.y - e.y > 160 && !sys.endlosDicht() && SP.rng() < X.z.rache) {
+      X.rache--; const a = sys.aimFrom(e.x, e.y) + rand(-Q.racheStreu, Q.racheStreu), z = X.z.racheZahl;
+      for (let i = 0; i < z; i++) sys.eShot(e.x, e.y, a + (i - (z - 1) / 2) * 0.42, Q.racheTempo, { dmg: Q.racheSchaden, r: 4, color: '#ff7ad9' });
+    }
     const w = e.knallW || sys.woher || sys.mVon || null, st = e.knallS || stufeVon(w), glied = (e.glied || 0) + 1;
     if (!st || e.y < -e.r) return;
     if (glied <= N.glieder[st - 1]) platzt(e, st, glied, w);

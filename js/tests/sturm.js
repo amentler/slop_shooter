@@ -61,6 +61,10 @@
       S.p.inv = 0; S.p.shield = S.maxShield = 1e6; S.st.hull = S.p.hull = 1e6; const e = sys.spawnEnemy('drone', S.p.x, S.p.y); e.leicht = true; sys.schwarmRamm(e);
       ok('ST Zusammenstoß: Der Schwarmgegner zerplatzt, der Schild verliert so viel wie bei einem Geschoss', e.dead && S.p.shield < 1e6 && S.p.shield > 1e6 - 3 * Q.ramm * S.L.dmgMul);
 
+      /* Mehr Treffer, dafür leichtere */
+      const nimm = function (nr, d) { G.endlosStart(plan(nr), null); const S = G.S, p = S.p; p.inv = 0; p.shield = 0; p.hull = S.st.hull = 1000; S.maxShield = 0; sys.hurt(d, null); return 1000 - p.hull; };
+      ok('ST Treffer: ab Etappe 6 kostet jeder weniger und auch der schwerste nicht mehr als den kleineren Anteil; bis Etappe 5 unverändert', t.near(nimm(5, 100), 100) && t.near(nimm(30, 100), 70) && t.near(nimm(30, 1e6), nimm(5, 1e6) * 0.5));
+
       /* Elite: gleiche Auswahl bei jedem Versuch, Abstand gewahrt */
       const elite = function () { G.endlosStart(plan(31), null); return G.S.queue.filter(function (q) { return q.elite; }).map(function (q) { return q.t; }); }, a = elite(), b = elite();
       ok('ST Elite: einzelne Gegner der Wellen, mindestens ' + Q.eliteAbstand + ' s auseinander, bei jedem Versuch dieselben (' + a.length + ')', a.length > 0 && js(a) === js(b) && a.every(function (x, i) { return !i || x - a[i - 1] >= Q.eliteAbstand; }));

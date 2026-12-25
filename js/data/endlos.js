@@ -132,18 +132,19 @@
        Neben den Wellen des Plans fliegen Schwärme aus vielen schwachen Gegnern, auch während des Bosskampfs. Programm: js/game/sturm.js.
        stufen: ab = Etappe · n + je je weiterer Etappe = Gegner je Schwarm (höchstens nMax) · takt = Sekunden zwischen zwei Schwärmen · feld = so viele
        Schwarmgegner höchstens zugleich im Bild · elite = Anteil der Wellengegner, die Elite sind (Abstand mindestens eliteAbstand s) · rache = Anteil der
-       Abgeschossenen, die einen letzten, langsamen Schuss grob auf das Schiff abgeben (höchstens racheJe je Sekunde, bis racheStreu daneben) · geschosse = Grenze der Gegnergeschosse · regeln = Zahl der Verschärfungen.
+       Abgeschossenen, die racheZahl letzte, langsame Schüsse grob auf das Schiff abgeben (höchstens racheJe Abgeschossene je Sekunde, bis racheStreu daneben) · geschosse = Grenze der Gegnergeschosse · regeln = Zahl der Verschärfungen.
+       haerte = [Schaden, Obergrenze] jedes Treffers am Schiff als Faktor: mehr Treffer, dafür leichtere ·
        typen = Zusammensetzung · leben = Anteil am Leben des Typs · groesse = Größe im Bild · ramm = Grundschaden eines Zusammenstoßes (nimmt nicht den ganzen Schild) ·
        lohn = Anteil der Münzen einer Etappe, der bei den Schwärmen liegt (stuecke Münzen); die Summe der Etappe bleibt gleich · luecke = freie Bahn in jeder Formation (px) */
     sturm: {
-      ab: 6, nMax: 30, eliteAbstand: 4, racheTempo: 95, racheSchaden: 7, racheStreu: 0.55,
+      ab: 6, nMax: 30, eliteAbstand: 4, racheTempo: 95, racheSchaden: 4, racheStreu: 0.55,
       stufen: [
-        { ab: 6, n: 5, je: 0.5, takt: 5, feld: 14, elite: 0.04, rache: 0, racheJe: 0, geschosse: 90, regeln: 0 },
-        { ab: 10, n: 10, je: 0.4, takt: 4.2, feld: 24, elite: 0.08, rache: 0.25, racheJe: 4, geschosse: 100, regeln: 1 },
-        { ab: 20, n: 16, je: 0.4, takt: 3.6, feld: 34, elite: 0.12, rache: 0.4, racheJe: 7, geschosse: 120, regeln: 2 },
-        { ab: 30, n: 22, je: 0.2, takt: 3, feld: 46, elite: 0.16, rache: 0.5, racheJe: 10, geschosse: 140, regeln: 3 }
+        { ab: 6, haerte: [0.95, 0.9], n: 5, je: 0.5, takt: 5, feld: 14, elite: 0.04, rache: 0, racheJe: 0, racheZahl: 0, geschosse: 90, regeln: 0 },
+        { ab: 10, haerte: [0.85, 0.75], n: 10, je: 0.4, takt: 4.2, feld: 24, elite: 0.08, rache: 0.25, racheJe: 4, racheZahl: 1, geschosse: 100, regeln: 1 },
+        { ab: 20, haerte: [0.75, 0.6], n: 16, je: 0.4, takt: 3.6, feld: 34, elite: 0.12, rache: 0.4, racheJe: 6, racheZahl: 2, geschosse: 120, regeln: 2 },
+        { ab: 30, haerte: [0.7, 0.5], n: 22, je: 0.2, takt: 3, feld: 46, elite: 0.16, rache: 0.5, racheJe: 8, racheZahl: 3, geschosse: 140, regeln: 3 }
       ],
-      typen: ['drone', 'drone', 'jaeger', 'drone', 'kamikaze'], leben: 0.3, groesse: 0.85, ramm: 8, lohn: 0.2, stuecke: 25, luecke: 80,
+      typen: ['drone', 'drone', 'jaeger', 'drone', 'kamikaze'], leben: 0.3, groesse: 0.85, ramm: 5, lohn: 0.2, stuecke: 25, luecke: 80,
       /* Kettenknall: Die Veredelung einer Waffe entscheidet, wie ihre Abschüsse platzen. ab = Veredelung, ab der die Stufe 1, 2 … gilt; je Stufe:
          radius des Knalls, glieder = so weit läuft die Kette durch einen Schwarm, funken = Blitze zu weiteren Gegnern, jeSek = höchstens so viele Knalle je Sekunde.
          schaden = Anteil vom Leben des Abgeschossenen, der Nachbarn trifft (Schwarmgegner platzen immer) · boss = Anteil vom Leben des Bosses je Knall ·

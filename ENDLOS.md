@@ -290,14 +290,16 @@ Viele schwache Gegner, die in Mengen platzen, statt weniger zäher. Zahlen in `S
 | ab Etappe | Schwarm | alle | im Bild | Elite | letzte Schüsse | Verschärfungen |
 |---|---|---|---|---|---|---|
 | 6 | 5 +0,5 je Etappe | 5 s | 14 | 4 % | – | – |
-| 10 | 10 +0,4 | 4,2 s | 24 | 8 % | 25 % der Abschüsse, 4 je s | 1 (ab 11) |
-| 20 | 16 +0,4 | 3,6 s | 34 | 12 % | 40 %, 7 je s | 2 (ab 21) |
-| 30 | 22 +0,2, höchstens 30 | 3 s | 46 | 16 % | 50 %, 10 je s | 3 (ab 31) |
+| 10 | 10 +0,4 | 4,2 s | 24 | 8 % | 25 % der Abschüsse je 1 Geschoss | 1 (ab 11) |
+| 20 | 16 +0,4 | 3,6 s | 34 | 12 % | 40 % je 2 | 2 (ab 21) |
+| 30 | 22 +0,2, höchstens 30 | 3 s | 46 | 16 % | 50 % je 3 | 3 (ab 31) |
 
+- **Mehr Treffer, dafür leichtere:** Jeder Treffer am Schiff kostet ab Etappe 6 / 10 / 20 / 30 noch 95 / 85 / 75 / 70 % und höchstens 90 / 75 / 60 / 50 % dessen, was er sonst dürfte. So bleibt das Gedränge zu
+  überstehen. Die Werte der Gegner aus 3.2 und 10.3 bleiben unangetastet.
 - **Schwärme** fliegen neben den Wellen des Plans und während des ganzen Bosskampfs, in fünf Formationen, jede mit einer freien Bahn von 80 px. Schwarmgegner haben 30 % des Lebens ihres Typs,
   sind kleiner und halten die Wellenuhr nicht auf. Ein Zusammenstoß kostet so viel wie ein Geschoss, nicht den ganzen Schild, und nie einen Flügelmann.
 - **Lohn:** 20 % der Münzen einer Etappe liegen bei den Schwärmen, in höchstens rund 25 Stücken. Die Summe der Etappe bleibt gleich.
-- **Letzter Schuss:** Ein Teil der Abgeschossenen gibt einen langsamen Schuss grob in Richtung Schiff ab, nie aus der Nähe. So wachsen die Geschosse mit den eigenen Abschüssen.
+- **Letzter Schuss:** Ein Teil der Abgeschossenen gibt langsame Schüsse grob in Richtung Schiff ab, nie aus der Nähe und von höchstens 4 / 6 / 8 Abgeschossenen je Sekunde. So wachsen die Geschosse mit den eigenen Abschüssen.
 - **Kettenknall:** Die Veredelung einer Waffe entscheidet, wie ihre Abschüsse platzen; das Waffenblatt nennt die nächste Schwelle. Er wirkt erst ab Etappe 6.
 
 | Veredelung ab | +3 | +8 | +16 | +28 | +45 |

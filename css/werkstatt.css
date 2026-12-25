@@ -118,7 +118,7 @@
 .v-kn .n-i { width: 34px; height: 34px; } .v-t { flex: 1 1 0; min-width: 0; display: grid; gap: 1px; } .v-p { flex: none; display: grid; justify-items: end; }
 .v-t b { font-size: 14px; line-height: 1.2; white-space: nowrap; } .v-t .v-g { font-size: 12px; line-height: 1.2; color: var(--c-ok); overflow-wrap: anywhere; } .v-p small { font-size: 13px; line-height: 1.2; white-space: nowrap; } .v-p .n-w { font-size: 11px; color: var(--c-warn); } .v-p .v-aus { font-size: 11px; color: var(--c-dim); }
 .v-mehr { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 6px 0 2px; } .nodes.waffe > .v-mehr { grid-column: 1 / -1; grid-row: 4; margin: 0; }
-.dock .detail .v-mehr .btn { min-width: 0; min-height: 44px; padding: 3px 10px; display: flex; align-items: center; justify-content: space-between; gap: 6px; white-space: nowrap; font-size: 14px; border-color: color-mix(in srgb, var(--c-credits) 45%, transparent); } .v-mehr i { font-style: normal; font-weight: 400; } .v-mehr small { font-size: 12px; font-weight: 400; }
+.dock .detail .v-mehr .btn { min-width: 0; min-height: 44px; padding: 3px 9px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 4px; line-height: 1.15; white-space: nowrap; font-size: 14px; border-color: color-mix(in srgb, var(--c-credits) 45%, transparent); } .v-mehr i { font-style: normal; font-weight: 400; } .v-mehr small { font-size: 12px; font-weight: 400; }
 .v-ruht { margin: 8px 0 0; } .v-m { white-space: nowrap; }
 
 /* ----- Schiffsbucht: nur zeigen, was zählt ----- */
