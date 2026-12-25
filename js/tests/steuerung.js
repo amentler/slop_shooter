@@ -15,7 +15,7 @@
 
     SP.resetSave();
     let D = fly(['blase', 'lader']);
-    const S = D.S, k = 1.25 / SP.gfx.view.cssScale, wb = $('hud-weapons').children, iw = S.weapons.findIndex(function (w) { return !w.charge; }), il = 1 - iw;
+    const S = D.S, k = SP.FINGER / SP.gfx.view.cssScale, wb = $('hud-weapons').children, iw = S.weapons.findIndex(function (w) { return !w.charge; }), il = 1 - iw;
     const w = S.weapons[iw], l = S.weapons[il], b = wb[iw];
     let x0 = S.p.tx;
     pe('pointerdown', cv, 1, 200, 300); pe('pointermove', cv, 1, 220, 300);

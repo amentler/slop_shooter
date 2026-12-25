@@ -22,7 +22,7 @@
     const frei = !p.overheat && !(p.stunT > 0) && !(p.flingT > 0) && !p.dead && !S.over;
     r.w.forEach(function (w, i) {
       if (w.charge) { if (w.fireT > r.ladung[i] + 0.001) r.ev.push([a, i, 2]); r.ladung[i] = w.fireT; return; }
-      const an = frei && w.on; if (an !== r.an[i]) { r.an[i] = an; r.ev.push([a, i, an ? 1 : 0]); }
+      const an = frei && w.on && !sys.ausgefallen(w); if (an !== r.an[i]) { r.an[i] = an; r.ev.push([a, i, an ? 1 : 0]); }
     });
   }
   /* Fester Plan: schuss = [[Zeit, Waffe, Startwert], …], strahl = [[von, bis, Waffe], …], drin = Knoten je Rasterpunkt */
