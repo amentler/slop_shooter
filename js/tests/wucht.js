@@ -102,6 +102,8 @@
     const a1 = ausfall(7, ['blase:1', 'kanone:1', 'gewehr:1'], 0.12), a2 = ausfall(7, ['blase:1', 'kanone:1', 'gewehr:1'], 0.12), a3 = ausfall(7, ['blase:1'], 0.12), a4 = ausfall(7, ['blase:1', 'kanone:1'], 0.02);
     t.ok('W Waffenausfall: genau eine Waffe schweigt rund 2 s, danach Pause, nie die letzte, leichte Treffer nie, wiederholbar (' + a1.n + '× in 40 s)',
       a1.n >= 2 && a1.n <= 5 && Math.abs(a1.dauer / a1.n - I.ausfall.dauer) < 0.1 && a1.schuss === 0 && a1.letzte === 0 && a1.log === a2.log && a1.gezaehlt === a1.n && a3.n === 0 && a4.n === 0);
+    const sperre = field(0, 3, function (D, S) { const p = S.p, sys = SP.game.sys; S.stufe = 9; sys.sperren(2); treffer(S, 0.14); const lang = p.stunT; p.stunT = 0; p.effT = 0; treffer(S, 0.14); const kurz = p.stunT; sys.sperren(2); const beide = p.stunT; for (let i = 0; i < 123; i++) D.update(1 / 60); return [lang, kurz, beide, p.stunT]; });
+    t.ok('W Betäubung und andere Sperren zugleich: es zählt die längere, nie die Summe (' + sperre.map(function (x) { return x.toFixed(2); }).join(' / ') + ')', sperre[0] === 2 && sperre[1] > 0.2 && sperre[1] < 0.6 && sperre[2] === 2 && !(sperre[3] > 0));
     /* Zwischen Felsen: Der Stoß sucht freien Raum, sonst bleibt es beim Ruck und die Steuerung bleibt */
     const enge = field(0, 3, function (D, S) {
       const p = S.p, sys = SP.game.sys, echt = sys.terrainHit, r = {}; S.stufe = 9; p.x = p.tx = 200; p.y = p.ty = 400; S.ter.push({ kind: 'nichts', x: 0, y: 0, w: 0, h: 0, r: 0, t: 0 });

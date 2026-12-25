@@ -165,8 +165,21 @@
       await log(p[0] + ' ' + rd(t.end) + ' s, LUFS ' + rd(l.i) + ', Spitze ' + r.spitze + ', Speicher ' + rd(M.bytes(p[1]) / 1e6) + ' MB, Klicks ' + JSON.stringify(spruenge(cut, t)) + ' je Stufe ' + JSON.stringify(by) + ' ' + JSON.stringify(on));
     }
   }
+  /* ?treffer=1  Klang der Treffer am eigenen Schiff über Dauerfeuer (20 Schüsse je s): Pegel in dB, ganz und nur ab 350 Hz (so viel gibt ein Handylautsprecher etwa wieder), 30 ms bis 180 ms nach dem
+     Treffer, dazu Anteil der Bänder und Abstand zum Feuer davor. Reihe = zehn schwere Treffer im Abstand von 0,35 s. */
+  async function treffer() {
+    const hoch = async function (b, f) { const c = new OfflineAudioContext(1, b.length, SR), s = c.createBufferSource(); s.buffer = b; let n = s; if (f) for (let i = 0; i < 2; i++) { const h = c.createBiquadFilter(); h.type = 'highpass'; h.frequency.value = f; n.connect(h); n = h; } n.connect(c.destination); s.start(); return (await c.startRendering()).getChannelData(0); };
+    const pegel = function (d, a, e) { let s = 0; for (let i = Math.floor(a * SR); i < e * SR; i++) s += d[i] * d[i]; return db(Math.sqrt(s / ((e - a) * SR))); }, spitze = function (d) { let m = 0; for (const x of d) m = Math.max(m, Math.abs(x)); return rd(m, 2); };
+    for (const n of ['shieldHit', 'hullHit']) for (const s of [0.02, 0.07, 0.14]) {
+      const c = new OfflineAudioContext(1, 3 * SR, SR); A.renderTreffer(c, [[2, n, s]], 20, 3, 2); const b = await c.startRendering(), o = [];
+      const e = new OfflineAudioContext(1, 3 * SR, SR); A.renderTreffer(e, [[2, n, s]], 0, 3, 2); const nur = await e.startRendering(), an = analyse(nur, { end: 3 });
+      for (const f of [0, 350]) { const d = await hoch(b, f), q = await hoch(nur, f), vor = pegel(d, 1, 1.9); o.push((f ? 'ab 350 Hz ' : 'ganz ') + 'Treffer allein ' + rd(pegel(q, 2, 2.18)) + ' dB, Feuer ' + rd(vor) + ' dB, Abstand ' + rd(pegel(q, 2, 2.18) - vor) + ' dB, Summe ' + rd(pegel(d, 2, 2.18)) + ' dB'); }
+      await log(n + ' Schwere ' + s + ': ' + o.join(' | ') + ' | Spitze ' + spitze(b.getChannelData(0)) + ' | Bänder % ' + JSON.stringify(an.baenderProzent));
+    }
+  }
   (async function () {
     try {
+      if (q.get('treffer')) { await treffer(); post('ende', '1'); return; }
       if (q.get('probe')) { await warnungen(); await probe(); post('ende', '1'); return; }
       if (q.get('gitarre') !== '0') await log('gitarre ' + JSON.stringify(await gitarre()));
       if (q.get('effekte')) for (const f of [['Schüsse 10/s', ['shotBullet', 'shotRifle', 'shotLaser', 'shotCannon', 'shotSpread'], 10], ['Treffer 12/s', ['hit'], 12], ['Explosionen 3/s', ['boom'], 3], ['große Explosion 1/s', ['boomBig'], 1], ['Hülle 1/s', ['hullHit'], 1], ['Schild 1/s', ['shieldHit'], 1], ['Einsammeln 1/s', ['pickUp', 'pickWeapon'], 1], ['Überhitzung 1/s', ['overheat'], 1], ['Bosswarnung', ['bossWarn'], 0.6]]) {

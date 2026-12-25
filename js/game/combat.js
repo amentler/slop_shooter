@@ -229,7 +229,7 @@
     if (S.test || p.dead || p.inv > 0 || p.skill === 'schild' || p.skill === 'phase' || S.over) return;
     d = Math.min(d, SP.IMPACT.cap * (S.st.hull + S.maxShield));   // nie tödlich aus voller Gesundheit
     p.sDelay = S.st.sDelay; p.inv = p.hitT = 0.35; p.flash = 0.25; S.shake = Math.max(S.shake, 7); FX.stop(0.03);
-    SP.audio.play(p.shield >= d ? 'shieldHit' : 'hullHit');
+    SP.audio.play(p.shield >= d ? 'shieldHit' : 'hullHit', { s: d / (S.st.hull + S.maxShield) });
     let a = 0;
     const E = sys.eigenSchild(src), vorbei = d * E.huelle; d -= vorbei;   // Railgun geht teils vorbei, Strahlen zehren stärker am Schild (schild.js)
     if (p.shield > 0) { a = Math.min(p.shield, d * E.schild); p.shield -= a; d -= a / E.schild; }

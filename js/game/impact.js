@@ -24,7 +24,7 @@
     S.kick = { x: dx, y: dy, a: q.kick, t: S.t }; S.edge = { x: -dx, y: -dy, a: q.edge, t: S.t };
     buzz(q.buzz);
     if (!k) return;
-    FX.stop(q.stop); FX.impact(x, y, dx, dy, k); SP.audio.play('slam', { k: k > 1 ? 0.8 : 1.1, vol: k > 1 ? 1 : 0.7 });
+    FX.stop(q.stop); FX.impact(x, y, dx, dy, k); if (k > 1) SP.audio.play('slam', { k: 0.8 });   // sonst klingt schon der Treffer selbst (hurt)
   }
 
   /* Trefferrichtung aus der Quelle: Gegner = von ihm weg, Strahl = quer zu ihm, Geschoss = Flugrichtung. */
@@ -38,6 +38,9 @@
     const Q = I.ramHit, h = e.def.hit || {}, k = Math.max(0, Math.min(1, (e.r / (SP.SIZE.foe || 1) - Q.r0) / (Q.r1 - Q.r0)));
     return { push: Math.max(h.push || 0, Q.min + (Q.max - Q.min) * k), stun: h.stun, root: h.root };
   }
+  /* Einzige Stelle, die Steuerung und Waffen sperrt (außer beim Schleudern): p.stunT = Restzeit bis „wieder frei“. Mehrere Ursachen zugleich (Treffer,
+     Energieausfall …) verlängern sich nicht: Es gilt die längste Restzeit, nie die Summe, und eine kürzere hebt eine längere nie auf. Liefert die Restzeit. */
+  function sperren(sek) { const p = G.S.p; if (sek > p.stunT) { p.stunT = sek; p.effMax = sek; } return p.stunT; }
   /* Stößt das Schiff den Weg way in Richtung (ux, uy); tau = Abklingzeit. */
   function shove(ux, uy, way, tau) { const p = G.S.p; p.kvx = ux * way / tau; p.kvy = uy * way / tau; p.kt = tau; p.fling = false; }
 
@@ -68,7 +71,7 @@
     S.weapons.forEach(function (w, i) { if ((w.charge || feuert(w)) && S.weapons.some(function (x) { return x !== w && feuert(x); })) l.push(i); });
     if (!l.length || SP.rng() >= zwischen(Q.chance, k) * mild()) return;
     p.ausW = l[Math.floor(SP.rng() * l.length)]; p.ausT = Q.dauer; p.ausRuhe = Q.dauer + Q.ruhe; S.beams.length = 0;
-    FX.text(p.x, p.y + 44, 'WEAPON DOWN', COL.aus, true); SP.audio.play('energyEmpty'); if (S.ber) sys.mWirkung(0, Q.dauer);
+    FX.text(p.x, p.y + 44, 'WEAPON DOWN', COL.aus, true); SP.audio.play('waffeAus', { delay: 0.12 }); if (S.ber) sys.mWirkung(0, Q.dauer);
   }
   function ausgefallen(w) { const S = G.S, p = S.p; return p.ausT > 0 && S.weapons[p.ausW] === w; }
 
@@ -89,7 +92,7 @@
     }
     const rx = ux, ry = uy;
     if (Z && push) { const f = frei(ux, uy, push / Math.sqrt(S.st.agility), I.tau); if (f) { ux = f[0]; uy = f[1]; } else { push = Math.min(push, I.jolt); stun = Math.min(stun, hit.stun || 0); } }   // kein Platz: nur ein Ruck, die Steuerung bleibt
-    p.stunT = stun; p.rootT = root; p.effMax = Math.max(stun, root);
+    sperren(stun); p.rootT = Math.max(p.rootT, root); p.effMax = Math.max(p.stunT, p.rootT);
     p.effT = p.effMax + I.immune;
     if (push) {   // Anfangstempo so, dass der Weg push ergibt; ein wendiges Schiff fängt sich schneller
       shove(ux, uy, push / Math.sqrt(S.st.agility), I.tau);
@@ -100,7 +103,7 @@
       p.flash = 0.35;
       FX.text(p.x, p.y - 34, stun ? 'BETÄUBT' : 'FESTGEHALTEN', stun ? COL.stun : COL.root, true);
       FX.ring(p.x, p.y, 40, stun ? COL.stun : COL.root, 0.3);
-      SP.audio.play(stun ? 'remove' : 'split');
+      if (!stun) SP.audio.play('split');
     }
     feel(stun || root || push >= I.push * 0.6 ? 1 : 0, x, y, rx, ry);
     if (stun) buzz([40, 40, 40]);
@@ -231,5 +234,5 @@
     c.globalAlpha = 1;
   }
 
-  Object.assign(sys, { impact: impact, impactStep: impactStep, drawImpact: drawImpact, bodyHit: bodyHit, grip: grip, ausgefallen: ausgefallen, shakeK: shakeK, calm: reduced });
+  Object.assign(sys, { impact: impact, impactStep: impactStep, drawImpact: drawImpact, bodyHit: bodyHit, sperren: sperren, grip: grip, ausgefallen: ausgefallen, shakeK: shakeK, calm: reduced });
 })();
