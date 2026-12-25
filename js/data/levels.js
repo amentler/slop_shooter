@@ -66,7 +66,7 @@
     {
       id: 'zitadelle', name: 'Citadel', boss: 'leviathan', tint: '#d0348a',
       desc: 'The enemy\'s fortress. Leviathan waits at its core.',
-      hpMul: 1.7, dmgMul: 3.1, bossDmg: 0.4, creditMul: 11, reward: 17000, first: 4500, druck: { every: 4.3, boss: 4.3, art: ['flanke', 'jagd', 'zange'] },
+      hpMul: 1.7, dmgMul: 3.1, bossDmg: 0.31, creditMul: 11, reward: 17000, first: 4500, druck: { every: 4.3, boss: 4.3, art: ['flanke', 'jagd', 'zange'] },
       stages: [
         { name: 'Outworks', dmg: 1.7, guard: { type: 'bollwerk', name: 'Gate Guard', arm: 'ion:2', hp: 1500, zeit: 22, cr: 2700, way: 'kreuz', call: 'drone', every: 6 },
           einfluege: [[4, 'quer', 'jaeger', 5, 'l'], [12.5, 'heck', 'drone', 4, 'treppe'], [20, 'sturz', 'jaeger', 6, 'r'], [27, 'heck', 'jaeger', 2, 'rand'], [32, 'zange', 'drone', 6, 'b'], [36, 'keil', 'drone', 4, 0.5]] },
@@ -91,7 +91,7 @@
          Bollwerk allein, dann im Verbund – dichtes Meteoritenfeld mit Minen – Arachne. */
       id: 'guertel', name: 'Mine Belt', boss: 'arachne', tint: '#e08a1a',
       desc: 'A mined meteor field with weapon platforms. The mine weaver Arachne spins her web here.',
-      hpMul: 3, dmgMul: 4.8, bossDmg: 0.48, creditMul: 32, reward: 30000, first: 7500, druck: { every: 4.5, boss: 4.3, art: ['jagd', 'flanke', 'zange'] },
+      hpMul: 3, dmgMul: 5.3, bossDmg: 0.48, creditMul: 32, reward: 30000, first: 7500, druck: { every: 4.5, boss: 4.3, art: ['jagd', 'flanke', 'zange'] },
       stages: [
         { name: 'Boulder Field', dmg: 1.5, guard: { type: 'minenleger', name: 'Mine Master', arm: 'schrot:3', hp: 2200, zeit: 22, cr: 4500, way: 'acht', call: 'mine', every: 3.5 },
           einfluege: [[7, 'quer', 'jaeger', 4, 'r'], [16, 'heck', 'drone', 3, 'treppe'], [29, 'schraeg', 'jaeger', 5, 'l'], [39, 'heck', 'jaeger', 3, 'schiff'], [51, 'schwenk', 'schuetze', 3, 'r'], [57, 'heck', 'jaeger', 2, 'rand']] },
@@ -121,7 +121,7 @@
          Atempause im Freien – zweiter, engerer Gang mit Bollwerken – Matriarchin im Kern. */
       id: 'traeger', name: 'Swarm Carrier', boss: 'matriarchin', tint: '#7a4dff',
       desc: 'Straight through the hull of a brood carrier: narrow corridors, wall guns, drone swarms. The Matriarch keeps watch at the core.',
-      hpMul: 4, dmgMul: 5.1, bossDmg: 0.3, creditMul: 38, reward: 50000, first: 12500, druck: { every: 5, boss: 5, art: ['flanke', 'peilung', 'jagd', 'zange'] },
+      hpMul: 4, dmgMul: 5.6, bossDmg: 0.3, creditMul: 38, reward: 50000, first: 12500, druck: { every: 5, boss: 5, art: ['flanke', 'peilung', 'jagd', 'zange'] },
       stages: [
         { name: 'Airlock Gate', dmg: 1.4, guard: { type: 'schuetze', name: 'Lock Keeper', arm: 'photon:4', hp: 2600, zeit: 22, cr: 3750, way: 'acht' },
           einfluege: [[3.5, 'welle', 'drone', 6, 'r'], [8, 'heck', 'jaeger', 3, 'treppe'], [14, 'aufstieg', 'jaeger', 4, 'b'], [19, 'heck', 'drone', 2, 'rand'], [38, 'heck', 'drone', 2, 'mitte']] },
@@ -154,9 +154,9 @@
          letzte Atempause, Schlussansturm im Meteoritenfeld – Erebos mit vier Phasen. */
       id: 'schlund', name: 'The Maw', boss: 'erebos', tint: '#e0302a',
       desc: 'The last way in: boulders, platforms and the fortress gateway. Erebos waits beyond.',
-      hpMul: 4.2, dmgMul: 5.6, bossDmg: 0.3, creditMul: 40, reward: 85000, first: 21000, druck: { every: 5, boss: 5.5, art: ['flanke', 'jagd', 'zange', 'peilung'] },
+      hpMul: 4.2, dmgMul: 5.2, bossDmg: 0.3, creditMul: 40, reward: 85000, first: 21000, druck: { every: 5, boss: 5.5, art: ['flanke', 'jagd', 'zange', 'peilung'] },
       stages: [
-        { name: 'Approach', dmg: 1.4, guard: { type: 'bollwerk', name: 'Outpost', arm: 'gauss:5', hp: 3000, zeit: 22, cr: 6100, way: 'kreuz', call: 'kamikaze', every: 5 },
+        { name: 'Approach', dmg: 1.25, guard: { type: 'bollwerk', name: 'Outpost', arm: 'gauss:5', hp: 3000, zeit: 22, cr: 6100, way: 'kreuz', call: 'kamikaze', every: 5 },
           einfluege: [[3, 'quer', 'jaeger', 4, 'l'], [9.5, 'heck', 'jaeger', 3, 'treppe'], [16.5, 'schraeg', 'jaeger', 3, 'r'], [29, 'heck', 'jaeger', 2, 'rand'], [38, 'zange', 'drone', 4, 'b']] },
         { name: 'Gateway', dmg: 1.1, von: 45, guard: { type: 'panzer', name: 'Gatebreaker', arm: 'breit:5', hp: 3400, zeit: 22, cr: 6100, way: 'pendel', call: 'stachel', every: 6 },
           einfluege: [[14, 'heck', 'drone', 2, 'mitte'], [33, 'quer', 'jaeger', 4, 'r'], [37, 'heck', 'jaeger', 2, 'schiff'], [40, 'bogen', 'drone', 4, 'l']] },
