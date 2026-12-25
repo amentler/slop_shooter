@@ -330,26 +330,62 @@
     for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(SP.rng() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; }
     return a;
   }
-  function fill(offer) {
+  /* meiden = Rezepte, die in dieser Runde schon im Angebot standen (Neuwürfeln): Sie kommen erst dran, wenn alles andere verteilt ist.
+     Ohne meiden wird genau so gezogen wie immer: derselbe Zufall, dieselbe Reihenfolge. */
+  function fill(offer, meiden) {
     if (offer.length >= SP.RECIPE_OFFER.size) return offer;   // voll: kein Zufall verbraucht
     const O = SP.RECIPE_OFFER, pool = shuffle(LIST.filter(function (id) { return !SP.knows(id) && !SP.nurBeute(id) && offer.indexOf(id) < 0; }));
-    const open = pool.filter(unlocked), can = {}, pair = function (id) { return M[id].from.length === 2; };
-    open.concat(offer).forEach(function (id) { can[id] = owned(id); });
+    const can = {}, pair = function (id) { return M[id].from.length === 2; };
     const count = function (f) { return offer.filter(f).length; };
     const add = function (list, f, until) {
       for (let i = 0; i < list.length && offer.length < O.size && until(); i++)
         if (offer.indexOf(list[i]) < 0 && f(list[i])) offer.push(list[i]);
     };
     const yes = function () { return true; }, isCan = function (id) { return !!can[id]; };
-    add(open, function (id) { return pair(id) && can[id]; }, function () { return count(pair) < O.pairs; });   // Zweier, sofort baubar
-    add(open, pair, function () { return count(pair) < O.pairs; });                                            // weitere Zweier
-    add(open, isCan, function () { return count(isCan) < O.buildable; });                                      // baubare auffüllen
-    add(open, yes, yes);                                                                                       // Rest: freigeschaltete
-    add(pool, yes, yes);                                                                                       // zuletzt auch noch gesperrte
+    const aus = function (pool) {
+      const open = pool.filter(unlocked);
+      open.concat(offer).forEach(function (id) { can[id] = owned(id); });
+      add(open, function (id) { return pair(id) && can[id]; }, function () { return count(pair) < O.pairs; });   // Zweier, sofort baubar
+      add(open, pair, function () { return count(pair) < O.pairs; });                                            // weitere Zweier
+      add(open, isCan, function () { return count(isCan) < O.buildable; });                                      // baubare auffüllen
+      add(open, yes, yes);                                                                                       // Rest: freigeschaltete
+      add(pool, yes, yes);                                                                                       // zuletzt auch noch gesperrte
+    };
+    if (!meiden || !meiden.length) aus(pool);
+    else { aus(pool.filter(function (id) { return meiden.indexOf(id) < 0; })); aus(pool.filter(function (id) { return meiden.indexOf(id) >= 0; })); }
     return offer;
   }
-  /* Zieht das Angebot neu (nach jedem Flug). */
-  SP.rollOffer = function () { SP.save.offer = fill([]); return SP.save.offer.slice(); };
+  /* Zieht das Angebot neu (nach jedem Flug): Damit beginnt eine neue Runde beim Händler, die Würfe sind wieder frei. */
+  SP.rollOffer = function () { SP.save.offer = fill([]); SP.save.wurf = { n: 0, weg: [] }; return SP.save.offer.slice(); };
+  /* ---------- Neu würfeln ----------
+     Eine Runde beim Händler reicht von einem Flug bis zum nächsten (im Endlosmodus von Etappe zu Etappe). Je Runde lässt sich das
+     Angebot SP.RECIPE_OFFER.wuerfe mal kostenlos neu ziehen. save.wurf = { n: verbrauchte Würfe, weg: in dieser Runde schon gezeigte
+     Rezepte }: Sie kommen erst wieder, wenn nichts anderes mehr übrig ist. Gezogen wird über SP.rng wie beim Angebot selbst; wer
+     nicht würfelt, verbraucht keinen Zufall. */
+  function wurf() { const w = SP.save.wurf; return w && typeof w === 'object' && Array.isArray(w.weg) ? w : (SP.save.wurf = { n: 0, weg: [] }); }
+  SP.wuerfeFrei = function () { return Math.max(0, SP.RECIPE_OFFER.wuerfe - wurf().n); };
+  /* Kann gewürfelt werden? '' = ja, sonst 'closed' Händler zu · 'max' Würfe verbraucht · 'none' es gibt kein anderes unbekanntes Rezept */
+  SP.wurfWarum = function () {
+    if (!SP.shopOpen()) return 'closed';
+    if (SP.wuerfeFrei() < 1) return 'max';
+    const o = SP.offer();
+    return LIST.some(function (id) { return !SP.knows(id) && !SP.nurBeute(id) && o.indexOf(id) < 0; }) ? '' : 'none';
+  };
+  /* Würfelt (ohne Prüfung und ohne Speichern – das macht SP.act.rerollOffer). Liefert das neue Angebot. */
+  SP.rerollOffer = function () {
+    const w = wurf(), alt = SP.offer();
+    alt.forEach(function (id) { if (w.weg.indexOf(id) < 0) w.weg.push(id); });
+    w.n++; SP.save.offer = fill([], w.weg);
+    return SP.save.offer.slice();
+  };
+  SP.savePart('wurf', {
+    fresh: function (s) { s.wurf = { n: 0, weg: [] }; },
+    read: function (s, o) {
+      const w = o.wurf; if (!w || typeof w !== 'object') return;
+      s.wurf.n = Math.min(SP.RECIPE_OFFER.wuerfe, Math.max(0, Math.floor(+w.n || 0)));
+      if (Array.isArray(w.weg)) w.weg.forEach(function (id) { if (typeof id === 'string' && SP.recipeOf(id) && s.wurf.weg.indexOf(id) < 0 && s.wurf.weg.length < LIST.length) s.wurf.weg.push(id); });
+    }
+  });
   /* Das aktuelle Angebot: Bekanntes fällt heraus, Lücken rücken sofort nach. */
   SP.offer = function () {
     const s = SP.save;

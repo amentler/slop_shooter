@@ -190,6 +190,13 @@
     if (SP.offer().indexOf(rid) < 0) return no('nooffer');
     return buy(SP.RECIPE_PRICE, function () { SP.learn(rid); SP.offer(); }, { id: rid });
   };
+  /* Würfelt das Angebot des Händlers neu: kostenlos, SP.RECIPE_OFFER.wuerfe mal zwischen zwei Flügen.
+     why: 'closed' · 'max' – Würfe verbraucht · 'none' – es gibt kein anderes unbekanntes Rezept. Liefert left = Würfe, die bleiben. */
+  A.rerollOffer = function () {
+    const why = SP.wurfWarum();
+    if (why) return no(why);
+    return done({ offer: SP.rerollOffer(), left: SP.wuerfeFrei() });
+  };
   /* Trägt ein Rezept als bekannt ein (Fund, Entwicklerhilfe). */
   A.learn = function (rid) {
     if (!SP.recipeOf(rid)) return no('none');
