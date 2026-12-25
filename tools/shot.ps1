@@ -37,6 +37,7 @@ $timeout = $false; $bild = ""
 if (-not $ohneBild) {
   . (Join-Path $PSScriptRoot "aufnahme.ps1")
   $b = Start-Aufnahme $prof
+  if (-not $objekt) { $b.verworfen | ForEach-Object { "Hinweis: $_" } }
   try { $bild = Save-Aufnahme $b $url $size $png $budget } finally { Stop-Aufnahme $b }
 }
 if (-not $nurBild) {
