@@ -30,7 +30,7 @@
   SP.FLACH = { speed: 0.85, agile: 1.8 };
   /* Ziehen mit dem Finger: Das Schiff fliegt höchstens so viel Mal sein Tempo (Tasten: 1,4). Kleine Sprünge, je nach Schiff bis rund 30 bis 40 Einheiten, erreichen diese Grenze nie und
      bleiben gleich direkt; nur weite, schnelle Sprünge dauern bei kleinerem Wert länger. Hier nachstellen, wenn sich das Schiff zu schnell oder zu träge anfühlt. */
-  SP.ZIEHEN = 1.8;   // mit SP.FINGER = 1 hängt das Schiff nicht weiter zurück als früher mit 2,5 und 1,25 (BALANCE.md 23.2)
+  SP.ZIEHEN = 1.5;   // 1,8 war dem Auftraggeber noch zu schnell (BALANCE.md 27.1)
   /* So weit wandert das Schiff je Einheit Fingerweg (js/game/core.js, js/game/range.js): 1 = es bleibt genau unter dem Finger. Über 1 macht ein kurzer Wisch das Schiff schneller als den Daumen. */
   SP.FINGER = 1;
   SP.attrCost = function (lvl) { return [500, 900, 1500, 2500, 4200, 7000, 12000, 20000, 35000, 60000][lvl]; };   // 500 × 1,7^Stufe, gerundet (WIRTSCHAFT.md 2.5)
