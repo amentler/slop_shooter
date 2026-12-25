@@ -225,6 +225,25 @@
     }
     return { waves: waves, abschnitte: abschnitte };
   }
+  /* Entlastung (SP.ENDLOS.entlasten): nimmt dem fertigen Wellenplan w der Etappe nr einzelne Gegner, immer der größten Welle, die noch über
+     ihrer Untergrenze (budget.von) liegt; Flanken zuerst. dazu = Gegner außerhalb von w (Ersatzgruppe), sie zählen für den Anteil mit. */
+  function entlasten(w, nr, dazu) {
+    const X = E.entlasten, Vr = vorrat(), l = [];
+    if (!has(X.etappen, nr)) return;
+    let weg = Math.round((dazu + w.waves.reduce(function (a, x) { return a + x[2]; }, 0)) * X.etappen[nr]);
+    w.abschnitte.forEach(function (ab) {
+      if (X.aus.indexOf(ab.id) >= 0) ab.wellen.forEach(function (wi, i) {
+        const k = Vr.karten[ab.karten[i]];
+        if (E.regeln.starr.indexOf(k.rolle) < 0) l.push({ ab: ab, w: w.waves[wi], min: Math.max(1, Math.ceil(k.n * E.budget.von - 1e-9)), flanke: k.rolle === 'flanke' });
+      });
+    });
+    for (; weg > 0; weg--) {
+      let z = null;
+      for (const x of l) if (x.w[2] > x.min && (!z || (x.flanke !== z.flanke ? x.flanke : x.w[2] > z.w[2]))) z = x;
+      if (!z) return;
+      z.w[2]--; z.ab.kosten -= SP.ENEMIES[z.w[1]].credits;
+    }
+  }
   /* Ersatzgruppe am Ende von Platz 3: eigene Wellen aus SP.ENDLOS.abschluss, kein Teil des Vorrats */
   function gruppe(darf) {
     const Q = E.abschluss.gruppe;
@@ -262,7 +281,9 @@
           return ab;
         }) } };
     })();
-    const waves = plan.w.waves.concat(P.abschluss === 'gruppe' ? gruppe(darf) : []);
+    const ende = P.abschluss === 'gruppe' ? gruppe(darf) : [];
+    if (!plan.ersatz) entlasten(plan.w, nr, ende.reduce(function (a, w) { return a + w[2]; }, 0));
+    const waves = plan.w.waves.concat(ende);
     const bossId = boss ? (plan.ersatz ? E.ersatz.endboss : L.boss) : undefined, S = E.steig, N = E.einnahme;
     /* Einnahmen (5.1): die Karte hebt den Betrag, nicht die Gefahr, mit der W gerechnet wird */
     const rund = function (v) { return Math.round(v / SP.COINS.round) * SP.COINS.round; };
