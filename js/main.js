@@ -413,7 +413,7 @@
     ok('E Erstbonus nur beim ersten Abschluss einer Mission, eine Niederlage verbraucht ihn nicht', e1 && e2 && e3.first === 0 && e3.bonus === 0 && e4.first === SP.LEVELS[1].first && e5.first === 0 &&
       s.credits === 21 + 2 * SP.LEVELS[1].reward + SP.LEVELS[1].first && act.missionEnd({ idx: 'test', win: true, credits: 3 }).bonus === 0);
     const LV = SP.LEVELS, col = function (f) { return LV.map(function (l) { return l[f]; }).join(); };
-    ok('E Missionen: Prämie, Erstbonus und Boss-Credits nach WIRTSCHAFT.md', col('reward') === '4000,6600,10800,18000,30000,49000,80000,132000,218000,360000' && col('first') === '5000,8300,13500,22500,37500,61000,100000,165000,273000,450000' &&
+    ok('E Missionen: Prämie, Erstbonus und Boss-Credits nach GELDKURVE.md', col('reward') === '9000,9500,17000,30000,50000,85000,80000,132000,218000,360000' && col('first') === '2500,2500,4500,7500,12500,21000,100000,165000,273000,450000' &&
       LV.map(function (l) { return SP.BOSSES[l.boss].credits; }).join() === '2700,4500,7200,12150,20250,33300,60000,99000,164000,270000' && LV.every(function (l) { return l.creditMul >= 10; }));
     const eBase = Object.keys(SP.MODULES).filter(function (id) { return !SP.MODULES[id].from; }), attrSum = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(SP.attrCost).reduce(function (a, b) { return a + b; }, 0);
     ok('E Preise: Waffen, Schiffe, Attribute', eBase.map(function (id) { return SP.MODULES[id].price; }).sort(function (a, b) { return a - b; }).join() === '500,500,500,500,500,1200,1200,1200,1500,1500,1500,1500,2000,2000' &&
@@ -463,7 +463,7 @@
       const D = SP.game.dev(), p = D.S.p, x0 = p.x, goal = x0 + 120;
       let t90 = 0, bad = false;
       p.keyMode = false; p.tx = goal; p.ty = p.y;
-      for (let i = 0; i < 90; i++) { D.update(1 / 60); if (p.x > goal + 0.01 || p.vx < -0.01) bad = true; if (!t90 && p.x >= x0 + 108) t90 = i + 1; }
+      for (let i = 0; i < 90; i++) { const x = p.x; D.update(1 / 60); if (p.x > goal + 0.01 || p.vx < -0.01) bad = true; if (!t90 && p.x >= x0 + 108) t90 = (i + (x0 + 108 - x) / (p.x - x)) / 60 * 1000; }   // ms, zwischen den Bildern gemittelt
       SP.game.stop();
       return { t: t90, bad: bad, a: D.S.st.agility };
     };
@@ -473,13 +473,13 @@
       for (let i = 0; i < n; i++) { p.tx = 60 + weg; p.ty = p.y; D.update(1 / 60); v = Math.max(v, p.vx); }
       const r = { x: p.x - 60, v: v / D.S.st.speed }; SP.game.stop(); SP.ZIEHEN = alt; return r;
     };
-    ok('W Finger: kleine Wege sind mit und ohne Grenze gleich schnell, weite höchstens SP.ZIEHEN-mal so schnell wie das Schiff', near(zug(50, 6, SP.ZIEHEN).x, zug(50, 6, 99).x) && zug(50, 20, SP.ZIEHEN).x > 45 && zug(350, 30, SP.ZIEHEN).v <= SP.ZIEHEN + 1e-9 && zug(350, 30, SP.ZIEHEN).v > SP.ZIEHEN * 0.9 && zug(350, 10, SP.ZIEHEN).x < zug(350, 10, 99).x);
+    ok('W Finger: kleine Wege sind mit und ohne Grenze gleich schnell, weite höchstens SP.ZIEHEN-mal so schnell wie das Schiff', near(zug(35, 6, SP.ZIEHEN).x, zug(35, 6, 99).x) && zug(35, 20, SP.ZIEHEN).x > 31.5 && zug(350, 30, SP.ZIEHEN).v <= SP.ZIEHEN + 1e-9 && zug(350, 30, SP.ZIEHEN).v > SP.ZIEHEN * 0.9 && zug(350, 10, SP.ZIEHEN).x < zug(350, 10, 99).x);
     { const alt = SP.SCHADEN_NORMAL, D = (SP.game.start(0), SP.game.dev()), nimmt = function (idx, was) { D.S.stufe = idx + 1; const e = D.spawnEnemy('panzer', 200, 200) || D.S.enemies[D.S.enemies.length - 1]; e.hp = e.maxhp = 1e4; if (was) e[was] = true; SP.game.sys.damage(e, 100); const r = 1e4 - e.hp; e.dead = true; return r; };
       const vor = alt.every(function (x) { return x > 0; }) && alt.length === SP.STUFE_MAX; SP.SCHADEN_NORMAL = [1, 1.5]; const n0 = nimmt(0), n1 = nimmt(1), b1 = nimmt(1, 'boss'), w1 = nimmt(1, 'guard'); D.S.stufe = 1; SP.SCHADEN_NORMAL = alt; SP.game.stop();
       ok('W Schaden an normalen Gegnern: Faktor der Mission, nicht für Bosse und Wächter', vor && near(n0, 100) && near(n1, 150) && near(b1, 100) && near(w1, 100)); }
     const f0 = flight(0), f30 = flight(SP.ATTR_MAX * SP.ATTR_PTS);
     V.attrs.agile = 0;
-    ok('W Flug: wendiger heißt deutlich früher am Ziel, ohne Überschießen', f0.t > 0 && f30.t > 0 && f30.t <= f0.t * 0.75 && !f0.bad && !f30.bad && near(f30.a, flach(1.3, 1.5)));
+    ok('W Flug: wendiger heißt deutlich früher am Ziel, ohne Überschießen (' + Math.round(f0.t) + ' → ' + Math.round(f30.t) + ' ms)', f0.t > 0 && f30.t > 0 && f0.t - f30.t >= 40 && !f0.bad && !f30.bad && near(f30.a, flach(1.3, 1.5)));
     const oldSave = JSON.parse(SP.exportSave()); delete oldSave.ships.vanguard.attrs.agile; oldSave.ships.vanguard.attrs.hull = 6;
     ok('W alter Spielstand ohne Wendigkeit lädt mit 0 Punkten', SP.importSave(JSON.stringify(oldSave)) && SP.save.ships.vanguard.attrs.agile === 0 && SP.save.ships.vanguard.attrs.hull === 6);
     s = SP.save;
@@ -688,11 +688,11 @@
       document.dispatchEvent(new Event('visibilitychange')); delete document.hidden; document.dispatchEvent(new Event('visibilitychange'));
       const c4 = s.credits === 690 && G.isPaused(); G.setPaused(false);
       S0().credits = 60; S0().over = 'lose'; S0().overT = 0; G.dev().update(1 / 60);
-      const c5 = s.credits === 700 && S0().ended; hide(); G.stop();
-      ok('R Seite verlassen im Flug: sofort gesichert, Weiterspielen und Missionsende zählen nichts doppelt', c3 && c4 && c5 && s.credits === 700);
+      const ende = 700 + Math.round(60 * SP.RUN.salvage[0] / SP.COINS.round) * SP.COINS.round, c5 = s.credits === ende && S0().ended;   // dazu die Bergung hide(); G.stop();
+      ok('R Seite verlassen im Flug: sofort gesichert, Weiterspielen und Missionsende zählen nichts doppelt', c3 && c4 && c5 && s.credits === ende);
       G.start('test'); S0().credits = 9; hide(); G.stop();
       SP.saveReadonly = true; G.start(0); S0().credits = 9; hide(); G.stop();
-      ok('R Testgelände und Entwicklerläufe schreiben nichts gut', s.credits === 700);
+      ok('R Testgelände und Entwicklerläufe schreiben nichts gut', s.credits === ende);
     } finally { SP.saveReadonly = keepRo; SP.persist = keepPersist; document.getElementById('overlay').className = ''; document.getElementById('overlay').innerHTML = ''; }
     }
     /* G: Gegner – der Tempofaktor wirkt auf jede Geschossquelle; jeder Abschuss hinterlässt etwas Erreichbares; kleine Upgrades */
@@ -846,7 +846,7 @@
       [['weapon', { id: 'laser', lvl: 2 }], ['rate'], ['crit'], ['hull'], ['wing']].forEach(function (x) { G.sys.applyPickup(x[0], x[1]); });
       D().credits = 500;
       exit(); SP.load();
-      const a = state(), m = more || 0, sum = SP.START_CREDITS + 500 + (m ? 70 + SP.LEVELS[0].reward + SP.LEVELS[0].first : 0);
+      const a = state(), m = more || 0, sum = SP.START_CREDITS + 500 + (m ? 70 + SP.LEVELS[0].reward + SP.LEVELS[0].first : 0) + (name === 'Niederlage' ? 500 * SP.RUN.salvage[0] : 0);   // Bergung
       if (!(a.w === 1 + m && a.r === 1 + m && a.k === 1 && a.h === SP.DROP_PTS * (1 + m) && a.g === 1 + m && a.c === sum && a.d === !!m)) bad.push(name + ' ' + JSON.stringify(a));
     };
     const left = function () {   // Boss besiegt, vier Fundstücke und eine Münze noch im Bild
@@ -1186,7 +1186,7 @@ s.recipes = {}; s.offer = []; SP.recipeList().filter(function (id) { return !SP.
     bench.shop('waffen'); SP.ui.wsTab('lager'); SP.ui.show('menu');
 
     SP.resetSave();
-    ok('E neuer Spielstand: Startkapital 3 000, ohne Umrechnung', SP.save.credits === 3000 && SP.START_CREDITS === 3000 && SP.save.eco === SP.ECO.v && (SP.resetSave(), SP.save.credits === 3000));
+    ok('E neuer Spielstand: ohne Geld, ohne Umrechnung', SP.save.credits === 0 && SP.START_CREDITS === 0 && SP.save.eco === SP.ECO.v && (SP.resetSave(), SP.save.credits === 0));
     s = SP.save;
     bloecke();   // Prüfungen aus js/tests/*
 

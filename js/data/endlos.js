@@ -58,6 +58,9 @@
       ]
     },
     takt: 4,   // Sekunden zwischen zwei Wellen eines Abschnitts
+    /* Entlastung einzelner Etappen: Etappe → Anteil der Gegner, der wegfällt. Zuerst Flankenwellen in den Abschnitten aus, wo sie auf den
+       Randdruck (Strahlen von oben, Randgeschütze) und den Fernkampf treffen, dann andere Wellen dort. Budget, Einnahmen und Randdruck bleiben. */
+    entlasten: { etappen: { 3: 0.035 }, aus: ['druck', 'schluss'] },
     /* Budget je Abschnitt = Dauer × B(G) × druck × dichte, bezahlt mit den Grund-Credits der Typen. B(G) = start + je × (G − 1), höchstens max.
        ueber = so viel darf ein Abschnitt sein Budget überziehen · Anzahl einer Karte: von- bis bis-fach, Abstand mindestens abstand s */
     budget: { start: 12, je: 4, max: 34, ueber: 0.15, von: 0.6, bis: 1.5, abstand: 0.1 },

@@ -8,6 +8,8 @@
      bahn   schnellste Bewegung je Boss und Bauteil in Pixel je Sekunde (SP.bossBahn)
      strahl Mitschrift aller Strahlen eines Bosskampfs (SP.strahlProbe)  &was=erebos|traeger  &seed=1  &hz=60
      wucht  Zusammenstoß mit einem Hydrakopf (SP.hydraBiss): &ab=0.1 (Sekunden nach der Berührung) &seed=1 &mods=…
+     treffer  schwerer Treffer mit der Ausrüstung aus einem Szenario: &von=m10-stark &ab=0.15 (Sekunden danach) &anteil=0.14 (Schwere)
+     spiegel  Einsatz „Spiegelbild“ mit der Ausrüstung aus &von=m10-stark: &hp=0.9|0.5|0.2 (Phase des Duells) &sim=8 (Sekunden seit dem Auftritt); &wellen=20 = stattdessen dieser Zeitpunkt der Wellen
      mess   Bildzeiten: &mis=2&ab=60&bilder=600&mods=…  (Zeitraffer bis ab, dann Bilder rechnen und zeichnen)
    Der Seitentitel nennt am Ende „SCHAU OK …“. */
 (function () {
@@ -153,10 +155,27 @@
     S.banner = null; SP.gfx.render(); SP.game.sys.hud(true); SP.game.setPaused(true); win.document.getElementById('overlay').style.display = 'none';
     return 'wucht ' + ok + ' ab ' + ab + ' von ' + [x, y].map(Math.round) + ' nach ' + [S.p.x, S.p.y].map(Math.round);
   }
+  /* Flug mit der Ausrüstung eines Szenarios (SP.szenario), ohne Stand zu speichern */
+  function ausgeruestet() { SP.devForce = true; SP.pruefstand.betreten(); SP.szenario.laden(SP.szenario.von(q.get('von') || 'm10-stark')); }
+  function fertig() { SP.game.S.banner = null; SP.gfx.render(); SP.game.sys.hud(true); SP.game.sys.hud(); SP.game.setPaused(true); win.document.getElementById('overlay').style.display = 'none'; }
+  function trefferBild() {
+    seed(+q.get('seed') || 1); ausgeruestet(); SP.ui.h.screen('game'); SP.game.start(8); const D = SP.game.dev(), S = D.S, p = S.p; S.queue.length = 0; S.terQ = []; S.ter = []; S.bossSpawned = true; S.L = Object.assign({}, S.L, { druck: null });
+    for (let i = 0; i < 90; i++) { p.inv = 1; S.eb.length = 0; D.update(1 / 60); }
+    for (let i = 0; i < 40 && !(p.ausT > 0); i++) { p.inv = p.effT = p.ausRuhe = 0; p.shield = S.maxShield; SP.game.sys.hurt((+q.get('anteil') || 0.14) * (S.st.hull + S.maxShield), { vx: 90, vy: 60 }); }
+    for (let i = 0; i < (+q.get('ab') || 0.15) * 60; i++) D.update(1 / 60);
+    fertig(); return 'treffer betäubt ' + p.stunT.toFixed(2) + ' Ausfall Platz ' + p.ausW + ' ' + p.ausT.toFixed(2);
+  }
+  function spiegelBild() {
+    seed(+q.get('seed') || 1); const s = SP.PROBEN.filter(function (x) { return x.id === 'spiegelbild'; })[0]; SP.devForce = true;
+    ausgeruestet(); const text = JSON.stringify(SP.save); SP.pruefstand.verlassen(); SP.importSave(text); SP.pruefstand.betreten(); SP.szenario.beginne(s.id); SP.ui.h.screen('game'); if (!SP.game.S) SP.game.start(8);
+    const D = SP.game.dev(), S = D.S, p = S.p, w = +q.get('wellen'), hp = +q.get('hp') || 0.9, sec = +q.get('sim') || 8; if (!w) { S.queue.length = 0; S.qi = 0; S.sb.i = 99; S.bossSpawned = true; SP.game.sys.spawnBoss(); }
+    for (let i = 0; i < (w || sec) * 60 && !S.ended; i++) { p.inv = 1; p.heat = 0; p.tx = 200 + Math.sin(S.t * 0.8) * 90; if (!w) S.boss.hp = S.boss.maxhp * hp; SP.fx.mute(i < (w || sec) * 60 - 150); D.update(1 / 60); }
+    p.inv = 0; fertig(); return 'spiegel Phase ' + (S.boss ? S.boss.phase : '-') + ' Waffen ' + S.sb.waffen.join() + ' Geschosse ' + S.eb.length + ' Gegner ' + S.enemies.length;
+  }
   function run() {
     win = fr.contentWindow; SP = win.SP;
     let t;
-    try { t = 'OK ' + (m === 'riss' ? sheet(true) : m === 'flug' ? flight() : m === 'reihe' ? strip() : m === 'mess' ? measure() : m === 'wucht' ? wucht() : m === 'strahl' ? strahlen() : m === 'bahn' ? track() : sheet(false)); } catch (e) { t = 'FEHLER ' + e.message + ' ' + (e.stack || ''); }
+    try { t = 'OK ' + (m === 'riss' ? sheet(true) : m === 'flug' ? flight() : m === 'reihe' ? strip() : m === 'mess' ? measure() : m === 'wucht' ? wucht() : m === 'treffer' ? trefferBild() : m === 'spiegel' ? spiegelBild() : m === 'strahl' ? strahlen() : m === 'bahn' ? track() : sheet(false)); } catch (e) { t = 'FEHLER ' + e.message + ' ' + (e.stack || ''); }
     document.title = 'SCHAU ' + t;
   }
   if (fr.contentWindow && fr.contentWindow.SP && fr.contentDocument.readyState === 'complete') run(); else fr.addEventListener('load', run);

@@ -2,7 +2,7 @@
    stehen darin ausgeschrieben, damit er auch nach einer Änderung am Szenario noch stimmt. Keine Namen, kein Spielstand, nichts wird gesendet.
    Text = kurze Übersicht auf Englisch, dahinter eine Zeile „DATEN {…}" zum Auswerten (tools\bericht.ps1). Messwerte: js/game/metrik.js.
    Durchgang D: { v: Fassung, sz Szenario (F.szenario) oder fehlt, kopf (F.kopf), fluege [Versuch wie in js/model/bericht.js, dazu welt (F.welt) und mess],
-     urteil, einzel { gegner, boss, geld }, notiz, teil, mehr }. Mehrere Versuche derselben Etappe: Ausführlich bleibt der letzte. */
+     urteil, einzel { gegner, boss; früher auch geld }, notiz, teil, mehr }. Mehrere Versuche derselben Etappe: Ausführlich bleibt der letzte. */
 (function () {
   'use strict';
   const SP = window.SP, F = SP.flugblatt = { V: 1 };
@@ -75,7 +75,7 @@
   /* Alle Zahlen eines Durchgangs in einer flachen Tabelle; zusätzlich Listen je Waffe (wa), Angriff (wer), Gegner (ge, di). Teile: nur diese Abschnitte */
   F.werte = function (D, art) {
     const Fl = F.zuletzt(D).filter(function (v) { return v.mess; }), o = { t: 0, bis: 0, boss: 0, waechter: 0, schaden: 0, schildSchaden: 0, bossSchaden: 0, ueber: 0, abprall: 0, zielzeit: 0, raus: 0, rausGeld: 0, festGeld: 0, offen: 0, liegen: 0, geld: 0, praemie: 0, treffer: 0, huelle: 0, schild: 0, streif: 0, nah: 0,
-      deckel: 0, tief: 100, tiefBoss: 100, tiefHuelle: 100, tiefSchild: 100, unter50: 0, unter25: 0, geheilt: 0, geladen: 0, hitze: 0, spitze: 0, heiss: 0, heissN: 0, energie: 0, energieTief: 100, leer: 0, skill: 0, strecke: 0, bewegt: 0, feuer: 0, groesster: 0 };
+      deckel: 0, tief: 100, tiefBoss: 100, tiefHuelle: 100, tiefSchild: 100, unter50: 0, unter25: 0, geheilt: 0, geladen: 0, hitze: 0, spitze: 0, heiss: 0, heissN: 0, energie: 0, energieTief: 100, leer: 0, skill: 0, strecke: 0, bewegt: 0, feuer: 0, groesster: 0, betaeubt: 0, betaeubtS: 0, ausfall: 0, ausfallS: 0 };
     const X = { wa: {}, wer: {}, ge: {}, di: {}, uv: {}, funde: {}, ort: [0, 0, 0, 0, 0, 0, 0, 0, 0], groesster: '', wo: '', hp: 0 }; let dps = 0;
     Fl.forEach(function (v) {
       const letzt = v.e === v.von, hp = L(v.max)[0] + L(v.max)[1]; X.hp = hp; let eigen = 0;
@@ -83,7 +83,7 @@
         if (art && a.art !== art) return;
         eigen += a.t; o.t += a.t; if (a.art === 'boss') o.boss += a.t; else if (a.art === 'waechter') o.waechter += a.t; else if (letzt) o.bis += a.t;
         o.schaden += a.dm || 0; o.schildSchaden += a.ds || 0; if (a.art === 'boss') o.bossSchaden += (a.dm || 0) + (a.ds || 0); o.ueber += a.ue || 0; o.abprall += a.ab || 0; o.zielzeit += a.zi || 0;
-        o.treffer += a.tr || 0; o.huelle += a.hu || 0; o.schild += a.sc || 0; o.streif += a.str || 0; o.nah += a.nah || 0; o.deckel += a.gr || 0;
+        o.treffer += a.tr || 0; o.huelle += a.hu || 0; o.schild += a.sc || 0; o.streif += a.str || 0; o.nah += a.nah || 0; o.deckel += a.gr || 0; const wi = L(a.wi); o.betaeubt += wi[0] || 0; o.betaeubtS += wi[1] || 0; o.ausfall += wi[2] || 0; o.ausfallS += wi[3] || 0;
         if (a.mx && a.mx[0] > o.groesster) { o.groesster = a.mx[0]; X.groesster = a.mx[1]; }
         const ti = L(a.ti); if (ti.length) { if (ti[4] < o.tief) { o.tief = ti[4]; X.wo = a.n + ', ' + Math.round(ti[5]) + ' s'; } o.tiefHuelle = Math.min(o.tiefHuelle, ti[0]); o.tiefSchild = Math.min(o.tiefSchild, ti[2]); if (a.art === 'boss') o.tiefBoss = Math.min(o.tiefBoss, ti[4]); }
         o.unter50 += L(a.u)[0] || 0; o.unter25 += L(a.u)[1] || 0; o.geheilt += a.he || 0; o.geladen += a.la || 0;
@@ -113,7 +113,8 @@
   /* ---------- Text ---------- */
   const AUS = F.AUS = { sieg: 'Victory', etappe: 'Stage cleared', verloren: 'destroyed', abbruch: 'aborted' };
   F.URTEILE = { gegner: { leicht: 'too easy', richtig: 'just right', schwer: 'too hard' }, boss: { leicht: 'too easy', richtig: 'just right', schwer: 'too hard' }, geld: { wenig: 'too few', richtig: 'just right', viel: 'too many' } };
-  F.FRAGEN = { gegner: 'Enemies en route', boss: 'Boss', geld: 'Credits' };
+  F.FRAGEN = { gegner: 'Enemies en route', boss: 'Boss' };
+  F.EINZEL = Object.assign({}, F.FRAGEN, { geld: 'Credits' });   // auch die frühere Frage nach dem Geld: wird nicht mehr gestellt, alte Berichte zeigen sie weiter
   F.waffe = function (k) { const p = k.indexOf(':') > 0 && SP.parseKey(k); return p ? glatt(SP.MODULES[p.id].name) + ' ' + p.lvl : k; };
   const sorte = function (o, i) { return Object.keys(o).sort(function (a, b) { return o[b][i] - o[a][i]; }); };
   const ORT = ['top left', 'top center', 'top right', 'middle left', 'center', 'middle right', 'bottom left', 'bottom center', 'bottom right'];
@@ -133,6 +134,7 @@
     plus('Per weapon', sorte(X.wa, 0).filter(function (k) { return X.wa[k][0] + X.wa[k][3] >= 1; }).map(function (k) { const q = X.wa[k]; return F.waffe(k) + ' ' + zahl(q[0] + q[3]) + ' (' + Math.round(100 * (q[0] + q[3]) / (ges || 1)) + '%)'; }).join(', ') || 'no damage');
     plus('Taken', w.treffer + ' hits (' + komma(w.trefferMin) + ' per minute), hull −' + zahl(w.huelle) + ', shield −' + zahl(w.schild) + (w.groesster ? ', biggest ' + zahl(w.groesster) + ' from ' + X.groesster : '') + ' · grazes ' + w.streif + ', near misses ' + w.nah);
     if (w.treffer) plus('From', Object.keys(X.wer).sort(function (a, c) { return X.wer[c][1] + X.wer[c][2] - X.wer[a][1] - X.wer[a][2]; }).slice(0, 6).map(function (k) { const q = X.wer[k], n = k.split('|'); return n[0] + ' ' + n[1] + ' ' + zahl(q[1] + q[2]) + ' (' + q[0] + '×)'; }).join(', '));
+    if (w.betaeubt || w.ausfall) plus('Hit effects', 'stunned ' + w.betaeubt + '× (' + komma(w.betaeubtS) + ' s), weapon down ' + w.ausfall + '× (' + komma(w.ausfallS) + ' s)');
     plus('Lowest point', Math.round(w.tief) + '% of health' + (X.wo ? ' (' + X.wo + ')' : '') + ', hull ' + Math.round(w.tiefHuelle) + '%, shield ' + Math.round(w.tiefSchild) + '% · below 50%: ' + komma(w.unter50) + ' s, below 25%: ' + komma(w.unter25) + ' s · shield recharged ' + zahl(w.geladen) + (w.geheilt ? ', repaired ' + zahl(w.geheilt) : ''));
     plus('Heat, energy', 'Average heat ' + Math.round(w.hitze) + '%, peak ' + Math.round(w.spitze) + '%, overheated ' + komma(w.heiss) + ' s (' + w.heissN + '×) · average energy ' + Math.round(w.energie) + '%, lowest ' + Math.round(w.energieTief) + '%, empty ' + komma(w.leer) + ' s');
     plus('Controls', 'Ability ' + w.skill + '×, moving ' + Math.round(w.bewegt) + '%, mostly ' + F.ort(X) + (l.mess && l.mess.tasten ? ', ' + l.mess.tasten : ''));
@@ -155,7 +157,7 @@
   };
   const urteil = function (D) {
     const E = D.einzel || {}, t = []; if (D.urteil) t.push('overall ' + F.URTEILE.boss[D.urteil]);
-    Object.keys(F.FRAGEN).forEach(function (k) { if (E[k]) t.push(F.FRAGEN[k] + ' ' + F.URTEILE[k][E[k]]); });
+    Object.keys(F.EINZEL).forEach(function (k) { if (E[k]) t.push(F.EINZEL[k] + ' ' + F.URTEILE[k][E[k]]); });
     return t.join(' · ');
   };
   const titel = function (D) {

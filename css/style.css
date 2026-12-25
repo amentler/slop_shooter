@@ -10,8 +10,7 @@
      7 Spiel/HUD            Bühne, Balken, Waffenschalter, Fähigkeit, Pause- und Ergebnisfenster
      8 Testgelände          Testleiste und ihr Knopf im HUD
 
-   Reihenfolge zählt: Regeln gleicher Gewichtung überschreiben sich von oben nach unten (z. B. .card → .ship, .btn → .tp-close,
-   .tile/.slot → .ghost). Deshalb Abschnitte nicht umsortieren.
+   Reihenfolge zählt: Regeln gleicher Gewichtung überschreiben sich von oben nach unten (z. B. .card → .ship, .btn → .tp-close). Deshalb Abschnitte nicht umsortieren.
 
    Umbruchbreiten (Fensterbreite; in @media sind keine Variablen möglich, deshalb stehen die Zahlen dort fest):
      759/760  Testgelände: ab 760 px steht die Testleiste (Breite --testbar-w) fest rechts neben dem Spielfeld, bis 759 px
@@ -312,7 +311,13 @@ textarea { width: 100%; height: 90px; margin-top: 10px; background: rgba(0,0,0,.
 
 /* Ziehen und Ablegen */
 .droptarget, .sock.droptarget { outline: 2px dashed #ffffff; outline-offset: 2px; box-shadow: 0 0 18px #ffffff88; }
-.ghost, .sock.ghost { position: fixed; z-index: 1000; pointer-events: none; opacity: .9; margin: 0; transform: scale(1.08); box-shadow: 0 8px 26px #000, 0 0 18px var(--tint, var(--c-main)); }
+.dock-bay .sock.passt { border-color: var(--c-text-hi); animation: sockarm .6s ease-in-out infinite alternate; } .dock-bay .droptarget { animation: none; }
+/* Zeichen des Gezogenen (js/ui/drag.js): left/top = seine Mitte; 72 px, siehe HALB dort */
+.ghost { position: fixed; z-index: 1000; width: 72px; height: 72px; margin: -36px 0 0 -36px; box-sizing: border-box; display: grid; place-items: center; pointer-events: none; border-radius: 50%; border: 3px solid var(--tint, var(--c-main));
+  background: radial-gradient(circle, color-mix(in srgb, var(--tint, var(--c-main)) 38%, var(--c-tile)), var(--c-tile) 78%); box-shadow: 0 8px 22px #000, 0 0 24px 3px var(--tint, var(--c-main)); animation: ghostauf .14s ease-out; }
+.ghost canvas { width: 52px; height: 52px; } .ghost.trifft { border-color: #fff; } .ghost.sperrt { border-color: var(--c-danger); }
+@keyframes ghostauf { from { transform: scale(.5); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .dock-bay .sock.passt { animation: none; box-shadow: 0 0 14px 2px rgba(255,255,255,.6); } .ghost { animation: none; } }
 body.dragging { cursor: grabbing; user-select: none; -webkit-user-select: none; }
 body.dragging [data-drop]:not([data-drop="inv"]) { border-style: dashed; }
 
@@ -351,7 +356,7 @@ body.dragging .dock.narrow .detail, body.dragging .dock.short .detail { display:
    Der Reiter „Werkbank" rollt nicht als Ganzes: oben Umschalter und Werkbank, in der Mitte rollt das Raster bzw. das
    Rezeptbuch, unten steht fest der Hauptknopf. Schrift hier nie unter 12 px, Ziele mindestens 44 px. */
 body:not(.devmode) .devonly { display: none; }
-body:has(#scr-panel.on[data-view="werkstatt"]) #toast { bottom: auto; top: calc(58px + env(safe-area-inset-top)); }
+body:has(#scr-panel.on[data-view="werkstatt"]) #toast { left: var(--meld-x, 50%); bottom: var(--meld-u, 28px); width: max-content; max-width: min(var(--meld-b, 90vw), 460px); box-sizing: border-box; transition: opacity .2s, transform .2s; }   /* Ort: meldeOrt in js/ui/workshop.js */
 .dock.narrow .dock-tabs { order: 9; border-bottom: 0; border-top: 1px solid rgba(var(--c-main-rgb),.3); padding-bottom: env(safe-area-inset-bottom); }
 .dock.narrow .dock-tab { min-height: 50px; border-bottom: 0; border-top: 2px solid transparent; }
 .dock.narrow .dock-tab.on { border-top-color: var(--c-main); }
@@ -472,7 +477,6 @@ button.b-out { cursor: pointer; } button.b-out:active { filter: brightness(1.3);
 .gsock.sel { border-color: var(--c-text-hi); box-shadow: 0 0 0 3px rgba(255,255,255,.85), 0 0 18px 2px var(--tint); }
 .gsock.passt { border-color: var(--c-text-hi); animation: sockarm .6s ease-in-out infinite alternate; }
 .gsock.nofit { opacity: .35; }
-.gsock.ghost { position: fixed; z-index: 1000; transform: scale(1.08); }
 @media (prefers-reduced-motion: reduce) { .gsock.passt { animation: none; box-shadow: 0 0 14px 2px rgba(255,255,255,.6); } }
 /* Blatt eines Geräts: am hohen Handy bleibt die Bucht stehen, am niedrigen gibt sie Platz ab */
 .dock.narrow .detail.geraet { max-height: calc(100% - 24px); }
@@ -619,6 +623,11 @@ button.b-out { cursor: pointer; } button.b-out:active { filter: brightness(1.3);
 #hud-weapons.pause .wb.on canvas, #hud-weapons.pause .wb.charge canvas { opacity: .22; }
 #hud-weapons.pause .wb.on::after, #hud-weapons.pause .wb.charge::after { content: ''; position: absolute; left: 28%; top: 26%; width: 44%; height: 44%; border: 0; transform: none; pointer-events: none;
   background: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%23ff9a3d' d='M35 5C37 18 52 25 52 41A20 19 0 0 1 12 41C12 31 20 27 21 16C27 20 29 25 29 30C34 24 37 15 35 5Z'/%3E%3C/svg%3E"); }
+/* Durch einen Treffer lahmgelegt (js/game/impact.js): gelber Ring läuft mit der Restzeit (--aus) ab, Kreuz über dem Bild */
+#hud-weapons .wb.aus { --aus: 1; opacity: 1; border-color: transparent; box-shadow: 0 0 12px -2px #ffd23d; animation: none;
+  background: radial-gradient(closest-side, rgba(var(--c-bg-rgb),.94) 80%, transparent 83%), conic-gradient(#ffd23d calc(var(--aus) * 360deg), rgba(var(--c-line-rgb),.25) 0); }
+#hud-weapons .wb.aus canvas { opacity: .25; }
+#hud-weapons .wb.aus::after { content: '✕'; position: absolute; inset: 0; border: 0; transform: none; display: grid; place-items: center; font-size: calc(var(--wb, 58px) * .5); line-height: 1; font-weight: 700; color: #ffd23d; pointer-events: none; }
 @keyframes wbready { from { transform: scale(1); } to { transform: scale(1.08); } }
 
 /* Fähigkeit. Auch hier war „font: 700 10px/1.15 inherit" ungültig und hat nie gewirkt. */

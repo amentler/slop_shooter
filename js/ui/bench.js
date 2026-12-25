@@ -24,7 +24,6 @@
   function icon(k) { return '<canvas class="wicon" data-k="' + esc(k) + '" width="96" height="96"></canvas>'; }
   function tname(n) { return H.tname(n); }
   function shy(n) { return H.shy(n); }
-  function filled() { return SP.save.slots.filter(Boolean).length; }
   function redraw() { UI.render(true); }   // immer das Letzte einer Handlung; die Rollhöhe der Raster hält workshop.js
   function wsSel() { const v = UI.ws.sel(); return v && (v.charAt(0) === 'w' || v.charAt(0) === 'u') ? v : null; }
 
@@ -327,10 +326,9 @@
   };
   /* Verkauft ein Exemplar; arg = Waffenschlüssel oder Upgrade-Art. */
   B.sell = function (arg) {
-    const up = SP.has(SP.WUP, arg), name = up ? SP.WUP[arg].name : wname(arg), f = filled(), r = SP.act.sell(arg, 1);
+    const r = SP.act.sell(arg, 1);
     if (!r.ok) { toast(r.why === 'closed' ? 'Trader reopens after the mission' : r.why === 'last' ? 'The last weapon stays on board' : 'This can\'t be sold'); SP.audio.play('error'); return false; }
     SP.audio.play('buy');
-    toast(name + ' sold: +◈ ' + SP.util.fmt(r.gain) + (filled() < f ? ' – a mount is now empty' : ''));
     return true;
   };
 
@@ -359,7 +357,7 @@
   function find(a, b) {
     const c = SP.combine(a, b);
     if (!c.ok || c.known || !SP.act.learn(c.id).ok) return;
-    SP.audio.play('fuse', { delay: 0.1 }); toast('New recipe: ' + plain(SP.MODULES[c.id].name));
+    SP.audio.play('fuse', { delay: 0.1 });
     UI.halle.fusion({ parts: [a, b], key: c.key, fresh: true, orte: UI.halle.wo([a, b]) });
   }
   /* Baut, was auf der Werkbank liegt, auf der gewählten Stufe. Die Zutaten bleiben aufgelegt. */
@@ -386,7 +384,6 @@
     const r = SP.act.build({ make: k });
     if (!r.ok) { toast(r.why === 'credits' ? 'Not enough credits' : B.dealerText(r.why) || 'This can\'t be built right now'); SP.audio.play('error'); return; }
     SP.audio.play(r.price ? 'buy' : 'equip'); SP.audio.play('fuse', { delay: 0.1 });
-    if (r.price) toast(wname(k) + ' built (−◈ ' + SP.util.fmt(r.price) + ')');
     S.pick = null;
     UI.fit.show({ key: r.key, kind: 'build', from: 'haendler' });
     UI.render();
@@ -426,12 +423,11 @@
     pickBuild: function () { if (S.pick) B.make(SP.key(S.pick.id, S.pick.lvl)); },
     devRecipe: function (id) {
       if (!SP.dev()) return;
-      if (SP.act.devGive(id).ok) { SP.audio.play('pickUp'); toast(plain(SP.MODULES[id].name) + ' put into storage (developer)'); }
+      if (SP.act.devGive(id).ok) SP.audio.play('pickUp');
     },
     buyRecipe: function (id) {
       const r = SP.act.buyRecipe(id);
       if (!H.bought(r)) return;
-      toast('Recipe purchased: ' + plain(SP.MODULES[id].name));
       if (S.shop === 'rezepte') S.kauf = S.kauf.concat(id);   // der Bereich bleibt offen, ein Knopf führt zum Bauen
     },
     showRecipe: function (id) { B.showRecipe(id);

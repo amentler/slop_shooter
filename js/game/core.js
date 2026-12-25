@@ -42,8 +42,8 @@
       if (i || !S || paused) return;
       const p = S.p;
       p.keyMode = false;
-      p.tx += dx / V.cssScale * 1.25;
-      p.ty += dy / V.cssScale * 1.25;
+      p.tx += dx / V.cssScale * SP.FINGER;
+      p.ty += dy / V.cssScale * SP.FINGER;
       clampTarget(p);
       e.preventDefault();
     });
@@ -116,7 +116,7 @@
   G.toggleWeapon = function (i) {
     if (!S || !S.weapons[i] || S.ended) return;
     const w = S.weapons[i];
-    if (w.charge) { if (w.ready && !S.p.overheat && !S.p.dead && !paused) return w.trig = true; return; }
+    if (w.charge) { if (w.ready && !S.p.overheat && !S.p.dead && !paused && !sys.ausgefallen(w)) return w.trig = true; return; }
     w.on = !w.on; S.beams.length = 0; sys.weaponButtons();
   };
   sys.testUp = testUp; sys.testKeys = testKeys; sys.testCoKey = testCoKey;
@@ -137,7 +137,7 @@
       up: Object.keys(SP.PICKUPS).reduce(function (a, k) { a[k] = 0; return a; }, {}),
       pickups: [], coins: [], wings: [], wingT: 0, dropT: rand(6, 10), smallT: rand(2, 4), maxShield: st.shield, crit: st.crit, spT: 1, spK: 0,
       p: { x: W / 2, y: V.H - V.bot - 82, tx: W / 2, ty: V.H - V.bot - 82, vx: 0, vy: 0, bank: 0, hull: st.hull, shield: st.shield,
-           sDelay: 0, inv: 0, hitT: 0, cd: 0, cdMax: st.cd, heat: 0, overheat: false, kuehl: 0, zieht: false, energy: st.energyCap, pf: 1, reflectT: 0, kvx: 0, kvy: 0, kt: 0.13, effT: 0, stunT: 0, rootT: 0, flingT: 0, touchT: 0, softT: 0, joltT: 0, rot: 0, skill: null, skillT: 0, dead: false, flash: 0 }
+           sDelay: 0, inv: 0, hitT: 0, cd: 0, cdMax: st.cd, heat: 0, overheat: false, kuehl: 0, zieht: false, energy: st.energyCap, pf: 1, reflectT: 0, kvx: 0, kvy: 0, kt: 0.13, effT: 0, stunT: 0, rootT: 0, flingT: 0, touchT: 0, softT: 0, joltT: 0, ausT: 0, ausRuhe: 0, ausW: -1, rot: 0, skill: null, skillT: 0, dead: false, flash: 0 }
     };
   };
   /* st = Etappe (0 = erste); sum = was frühere Etappen desselben Zeitraffers ergaben (G.simulate);
