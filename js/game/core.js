@@ -77,6 +77,7 @@
   function bank(zeigen) {
     if (!S || S.test || S.ended || SP.saveReadonly) return;
     if (S.over) { finish(!zeigen); return; }   // gilt auch im Endlosmodus: js/game/endlos.js bucht Sieg wie Niederlage
+    if (S.endlos) { sys.endlosBank(); return; }   // Etappe des Endlosmodus: sichert Münzen und Flugzeit im Laufstand (js/game/endlos.js)
     if (S.credits <= S.paid) return;
     const n = S.credits - S.paid;
     S.paid = S.credits;
