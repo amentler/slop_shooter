@@ -173,8 +173,8 @@
                 (stehendes … schnelles Teil), soft weiche Rückkehr der Steuerung in s,
                 back Rückprall am Rand, block Tempo, mit dem ein Teil das geschützte Schiff beiseiteschiebt */
   /* cap = so viel Anteil von Hülle + Schild nimmt ein Treffer höchstens, auch mit den Zuschlägen aus sys.eigenSchild (js/game/schild.js);
-       capSpaet = dasselbe für Stufe 7, 8, 9 und ab 10 (SP.trefferGrenze) */
-  SP.trefferGrenze = function (stufe) { const I = SP.IMPACT; return stufe >= 7 ? I.capSpaet[Math.min(I.capSpaet.length - 1, stufe - 7)] : I.cap; };
+       capSpaet = dasselbe für Stufe 7, 8, 9 und ab 10 (SP.trefferGrenze). Trägt der Angriff ein eigenes Feld grenze (Geschosswand: SP.MECH.wand), gilt das. */
+  SP.trefferGrenze = function (stufe, src) { if (src && src.grenze) return src.grenze; const I = SP.IMPACT; return stufe >= 7 ? I.capSpaet[Math.min(I.capSpaet.length - 1, stufe - 7)] : I.cap; };
   SP.IMPACT = { immune: 2, stunMax: 0.6, rootMax: 0.8, push: 64, pushMax: 115, tau: 0.13, soft: 0.25, jolt: 9, joltGap: 0.6, cap: 0.3, capSpaet: [0.3, 0.3, 0.3, 0.3], ram: 24, wall: 0.7,
     treffer: { ab: 0.025, voll: 0.14, push: [30, 115], stunAb: 0.05, stun: [0.15, 0.42], schutz: 0.2, mild: [0.2, 0.7, 1] },
     ausfall: { ab: 0.045, chance: [0.25, 0.65], dauer: 2, ruhe: 7 },
