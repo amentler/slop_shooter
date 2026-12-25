@@ -155,7 +155,7 @@
         '<div class="btns top">' + (selSlot < 0 && free > 0 ? btn('equipW', k, 'Install', 'pri') : '') + btn('combine', k, 'Combine', selSlot < 0 && free > 0 ? '' : 'pri') + '</div>' + (SP.endlosAktiv() ? vKnoten(k, st, sitz) + '</div>' : '</div>' + vKnoten(k, st, sitz)) + H.gewinn(k) + H.wild(k) +
         (selSlot < 0 && free > 0 ? H.folgeZeile({ slot: SP.fitDefault(k), k: k }) : '') +
         (selSlot < 0 && SP.spareCount(k) < free ? '<p class="dim small">Also installed in ' + esc(SP.otherShips(k).join(', ')) + '.</p>' : '') +
-        H.traitAll(k) + (amSchiff ? '</div>' : '<div class="d-only">' + H.traitList(k) + H.wildListe(k) + '<p>' + d.desc + '</p>' + (place || r || UI.bench.dealerText(qr.why) ? '<p class="dim">' + [place ? '<b class="where">' + place + '</b>' : '', UI.bench.dealerText(qr.why), r ? 'Dismantling yields: ' + SP.MODULES[r[0]].name + ' + ' + SP.MODULES[r[1]].name : ''].filter(Boolean).join('<br>') + '</p>' : '') + '</div>' +
+        H.traitAll(k) + (amSchiff ? '</div>' : '<div class="d-only">' + H.traitList(k) + H.stoffListe(k) + H.wildListe(k) + '<p>' + d.desc + '</p>' + (place || r || UI.bench.dealerText(qr.why) ? '<p class="dim">' + [place ? '<b class="where">' + place + '</b>' : '', UI.bench.dealerText(qr.why), r ? 'Dismantling yields: ' + SP.MODULES[r[0]].name + ' + ' + SP.MODULES[r[1]].name : ''].filter(Boolean).join('<br>') + '</p>' : '') + '</div>' +
         '<div class="m-only"><div class="btns">' + acts + '</div></div>' + Q.foot() + '</div>');
     }
     if (selSlot >= 0) {

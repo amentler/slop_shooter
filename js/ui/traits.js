@@ -26,7 +26,7 @@
     return n ? '<button class="w-eig" data-act="eigAlle" aria-label="' + (n > 1 ? 'All ' + n + ' traits' : 'Trait') + ': explain">' + art + UI.traits(k, m) + (n > m ? '<i class="eig mehr">+' + (n - m) + '</i>' : '') + '</button>' : '<span class="w-eig">' + art + '</span>';
   };
   H.traitAll = function (k) {
-    return '<div class="eig-alle" data-act="eigAlle"><b>Traits</b>' + H.traitList(k, true) + H.wildListe(k) + '<p class="dim">' + SP.MODULES[SP.parseKey(k).id].desc + '</p></div>';
+    return '<div class="eig-alle" data-act="eigAlle"><b>Traits</b>' + H.traitList(k, true) + H.stoffListe(k) + H.wildListe(k) + '<p class="dim">' + SP.MODULES[SP.parseKey(k).id].desc + '</p></div>';
   };
   UI.actions.eigAlle = function (x, el) { el.closest('.detail').classList.toggle('eig-auf'); };
   /* Namen und Sätze, für „Details" */
@@ -45,6 +45,9 @@
     if (!l.length) return '';
     return '<p class="dim small gewinn wild"><b>' + (lvl < Q.ab ? 'From level ' + Q.ab : lvl < Q.voll ? 'Since level ' + Q.ab : 'Fully unleashed') + ':</b> ' + (l.length > 3 ? l.slice(0, 2).concat('+' + (l.length - 2)) : l).join(' · ') + '</p>';
   };
+  /* Was die Stoffe der Waffe im Feld zurücklassen: ein Satz je Stoff */
+  const STOFFNAME = { flamme: 'Fire', eis: 'Ice', blitz: 'Electro', licht: 'Light' };
+  H.stoffListe = function (k) { const l = SP.buildWeapon(k).stoff || []; return l.length ? '<p class="small">' + l.map(function (s) { return '<b>' + STOFFNAME[s] + '</b> ' + SP.STOFF.text[s]; }).join('<br>') + '</p>' : ''; };
   H.wildListe = function (k) { const l = SP.wildText(k); return l.length ? '<p class="small"><b>From level ' + SP.WILD.ab + ', stronger up to level ' + SP.WILD.voll + ':</b> ' + l.join(' · ') + '</p>' : ''; };
   /* Was die Waffe key gegenüber ihren Zutaten dazubekommen hat: „+ Durchschlag ●●", „+ mehr Schüsse" */
   H.traitNews = function (from, key) {
