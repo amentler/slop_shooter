@@ -1283,7 +1283,7 @@ Schwere = verlorener Schild und verlorene Hülle, geteilt durch Hülle + voller 
 | Betäubung | 5 % | 0,15 bis 0,42 s, danach 0,2 s Schutz |
 | Waffenausfall | 4,5 % | mit 25 bis 65 % Wahrscheinlichkeit fällt eine Waffe 2 s aus, frühestens alle 7 s |
 
-Stufe 1 und 2 sind milder (Faktor 0,45 und 0,7). Betäubung und andere Sperren laufen über `sys.sperren(Sekunden)`: Es gilt die längste Restzeit, nie die Summe.
+Stufe 1 und 2 sind milder (Faktor 0,2 und 0,7). Eine Betäubung unter 0,1 s entfällt, in Stufe 1 also jede. Betäubung und andere Sperren laufen über `sys.sperren(Sekunden)`: Es gilt die längste Restzeit, nie die Summe.
 
 Ton, gemessen mit `tools\musik.ps1 -query "treffer=1"` über Dauerfeuer von 20 Schüssen je Sekunde, nur der Bereich ab 350 Hz (Handylautsprecher), 180 ms ab dem Treffer, Schwere 2 / 7 / 14 %. Die Absenkung der übrigen Effekte ist nicht eingerechnet:
 
@@ -1320,7 +1320,7 @@ Zwei Prüfungen im Selbsttest waren auf 2,5 zugeschnitten und sind geändert: kl
 
 ### 23.3 Messung
 
-Alt = `&set=IMPACT.treffer.ab:9,ZIEHEN:2.5`. Der Fingerweg wirkt auf den Piloten nicht. Passende Ausrüstung, Pilot 4, acht Reihen:
+Alt = `&set=IMPACT.treffer.ab:9,ZIEHEN:2.5`. Der Fingerweg wirkt auf den Piloten nicht. Passende Ausrüstung, Pilot 4, acht Reihen, noch mit Faktor 0,45 in Stufe 1:
 
 | Mission | Versuche | Treffer/min | tiefster Stand im Bosskampf |
 |---|---|---|---|
@@ -1330,7 +1330,19 @@ Alt = `&set=IMPACT.treffer.ab:9,ZIEHEN:2.5`. Der Fingerweg wirkt auf den Piloten
 | 5 | 1,1 → 1,0 | 8,5 → 8,3 | 43 → 37 % |
 
 Spiegelbild, voll ausgebaute Aegis (`m10-stark`), Pilot 6, zwölf Reihen: Versuche 2,2 → 2,2; Treffer/min in den Wellen 1,5 → 1,2, am Boss 14,5 → 14,1; tiefster Stand 66 → 71 % und 8 → 14 %; dabei 4,6 Betäubungen und
-1,7 Waffenausfälle je Minute. Die Unterschiede liegen in der Streuung: Die neuen Wirkungen machen das Spiel für den Piloten nicht messbar schwerer. Ob ein Mensch sie deutlich genug spürt, zeigt erst der Flug am Handy.
+1,7 Waffenausfälle je Minute. Diese Unterschiede liegen in der Streuung.
+
+Mission 1 und 2 deshalb noch einmal mit 24 Reihen, Versuche passend / stark. Hier zeigte sich, dass acht Reihen zu wenige waren: Mit Faktor 0,45 stand ein Anfänger in Mission 1 klar schlechter da.
+
+| | M1 Pilot 1 | M1 Pilot 4 | M2 Pilot 1 | M2 Pilot 4 |
+|---|---|---|---|---|
+| alt | 2,0 / 1,3 | 3,1 / 1,8 | 3,0 / 1,9 | 2,3 / 1,2 |
+| nur ZIEHEN 1,8, keine Wirkungen | 2,5 / 1,2 | 3,1 / 1,7 | 2,8 / 1,8 | 2,2 / 1,3 |
+| nur Wirkungen (Stufe 1: 0,45) | 2,7 / 1,1 | 3,6 / 1,5 | 3,7 / 1,7 | 2,3 / 1,3 |
+| beides, Stufe 1: 0,45 | 3,0 / 1,3 | 3,8 / 2,5 | 3,2 / 1,9 | 2,2 / 1,2 |
+| beides, Stufe 1: 0,2 ohne Betäubung (gültig) | 2,6 / 1,1 | 3,4 / 1,7 | 3,2 / 1,9 | 2,2 / 1,2 |
+
+Mission 1 im Mittel der vier Fälle: 2,05 → 2,65 → jetzt 2,2 Versuche. Ob ein Mensch sie deutlich genug spürt, zeigt erst der Flug am Handy.
 
 ### 23.4 Offen
 

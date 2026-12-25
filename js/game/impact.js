@@ -51,8 +51,8 @@
   /* Weg und Betäubung nach der Schwere s (Anteil an Hülle + Schild), dazu k = 0 … 1 */
   function wucht(src, s) {
     const Q = I.treffer; if (!(s >= Q.ab) || !angriff(src)) return null;
-    const k = Math.min(1, (s - Q.ab) / (Q.voll - Q.ab)), m = mild();
-    return { k: k, push: zwischen(Q.push, k) * m, stun: s < Q.stunAb ? 0 : zwischen(Q.stun, k) * m };
+    const k = Math.min(1, (s - Q.ab) / (Q.voll - Q.ab)), m = mild(), stun = s < Q.stunAb ? 0 : zwischen(Q.stun, k) * m;
+    return { k: k, push: zwischen(Q.push, k) * m, stun: stun < 0.1 ? 0 : stun };   // kürzer merkt es niemand: in Stufe 1 also keine Betäubung
   }
   /* Richtung eines Stoßes, die nicht an oder unter ein Hindernis führt; null, wenn es keine gibt. Ohne Hindernisse bleibt sie, wie sie ist. */
   function frei(ux, uy, way, tau) {

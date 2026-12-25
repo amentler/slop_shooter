@@ -158,7 +158,7 @@
        soft   – Sekunden, in denen die Steuerung nach einem schweren Stoß weich zurückkehrt
        treffer – was jeder Angriff (Geschoss, Strahl, Welle, Rammen) nach seiner Schwere bewirkt, auch wenn er kein hit trägt. Schwere = verlorener Schild und
                 verlorene Hülle, geteilt durch Hülle + Schild. Unter ab bleibt es beim Ruck, ab voll wirkt der höchste Wert: push Weg in Einheiten, stun Sekunden
-                (erst ab stunAb); schutz = Sekunden Unverwundbarkeit über die Betäubung hinaus; mild = Faktor in Stufe 1, 2, ab 3
+                (erst ab stunAb); schutz = Sekunden Unverwundbarkeit über die Betäubung hinaus; mild = Faktor in Stufe 1, 2, ab 3 (Stufe 1: BALANCE.md 23.3; eine Betäubung unter 0,1 s entfällt)
        ausfall – ab dieser Schwere fällt mit chance [knapp, schwer] eine Waffe für dauer Sekunden aus, nie die letzte feuernde; danach ruhe Sekunden Pause
        jolt, joltGap – Ruck jedes übrigen Treffers in Einheiten Weg, höchstens alle joltGap Sekunden
        ram, ramBoss – Schaden (× dmgMul) beim Rammen, wenn der Gegner nichts Eigenes nennt
@@ -172,7 +172,7 @@
        capSpaet = dasselbe für Stufe 7, 8, 9 und ab 10 (SP.trefferGrenze) */
   SP.trefferGrenze = function (stufe) { const I = SP.IMPACT; return stufe >= 7 ? I.capSpaet[Math.min(I.capSpaet.length - 1, stufe - 7)] : I.cap; };
   SP.IMPACT = { immune: 2, stunMax: 0.6, rootMax: 0.8, push: 64, pushMax: 115, tau: 0.13, soft: 0.25, jolt: 9, joltGap: 0.6, cap: 0.3, capSpaet: [0.3, 0.3, 0.3, 0.3], ram: 24, ramBoss: 34, wall: 0.7,
-    treffer: { ab: 0.025, voll: 0.14, push: [30, 115], stunAb: 0.05, stun: [0.15, 0.42], schutz: 0.2, mild: [0.45, 0.7, 1] },
+    treffer: { ab: 0.025, voll: 0.14, push: [30, 115], stunAb: 0.05, stun: [0.15, 0.42], schutz: 0.2, mild: [0.2, 0.7, 1] },
     ausfall: { ab: 0.045, chance: [0.25, 0.65], dauer: 2, ruhe: 7 },
     ramHit: { min: 0.5, max: 1.8, r0: 10, r1: 26 },
     fling: { min: 0.43, max: 0.58, speed: 500, mass: { goliath: 1.15, leviathan: 1.1 }, along: 0.9, tau: 0.2, hold: [0.38, 0.5], touch: 0.9, soft: 0.45, back: 0.75, block: 700 } };
