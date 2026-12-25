@@ -100,18 +100,23 @@ if (Test-Path -LiteralPath (Join-Path $root $qm)) {
   }
 }
 
-# sys-mehrfach: Besitzer eines Namens ist die erste Datei der Skriptliste, die ihn zuweist; jede weitere ist ein Fund
-$zuweisung = New-Object regex('\bsys\.([A-Za-z_$][\w$]*)\s*=(?![=>])')
+# sys-mehrfach: Besitzer eines Namens ist die erste Datei der Skriptliste, die ihn bereitstellt (sys.name = … oder Object.assign(sys, { name: … })).
+# Ein Fund ist jede spätere Datei, die ihm eine neue Funktion zuweist (sys.name = function …), statt ihn über G.huelle zu erweitern.
+# Merker wie sys.woher (kein function auf der rechten Seite) zählen nicht.
+$zuweisung = New-Object regex('\bsys\.([A-Za-z_$][\w$]*)\s*=(?![=>])(\s*function\b)?')
+$block = New-Object regex('Object\.assign\(\s*(?:G\.|SP\.game\.)?sys\s*,\s*\{([^}]*)\}')
+$feld = New-Object regex('([A-Za-z_$][\w$]*)\s*:')
 $wer = @{}
 foreach ($d in @($folge) + @($js.Keys | Where-Object { -not $gesehen.ContainsKey($_) })) {
   if (-not $js.Contains($d) -or (& $test $d)) { continue }
   $hier = @{}
   foreach ($m in $zuweisung.Matches($js[$d].code)) {
-    $n = $m.Groups[1].Value; if ($hier.ContainsKey($n)) { continue }; $hier[$n] = 1
-    if (-not $wer.ContainsKey($n)) { $wer[$n] = $d } elseif ($wer[$n] -ne $d) { Fund "sys-mehrfach" $d (Zeile $js[$d].code $m.Index) "sys.$n wird neu zugewiesen (bereitgestellt von $($wer[$n]))" }
+    $n = $m.Groups[1].Value; if ($hier.ContainsKey($n)) { continue }
+    if ($wer.ContainsKey($n) -and $wer[$n] -ne $d -and $m.Groups[2].Success) { $hier[$n] = 1; Fund "sys-mehrfach" $d (Zeile $js[$d].code $m.Index) "sys.$n bekommt eine neue Funktion (bereitgestellt von $($wer[$n])): G.huelle nehmen" }
+    elseif (-not $wer.ContainsKey($n)) { $wer[$n] = $d }
   }
+  foreach ($b in $block.Matches($js[$d].code)) { foreach ($m in $feld.Matches($b.Groups[1].Value)) { if (-not $wer.ContainsKey($m.Groups[1].Value)) { $wer[$m.Groups[1].Value] = $d } } }
 }
-
 Suche "document" '\bdocument\b' { param($d) ($d -like "js/data/*" -or $d -like "js/model/*" -or $d -like "js/game/*") -and $d -ne "js/game/core.js" }
 Suche "ui-liest-S" '\b(?:SP\.game|G)\.S\b' { param($d) $d -like "js/ui/*" -and $d -ne "js/ui/hud.js" }
 Suche "game-kennt-ui" '\bSP\.ui\b' { param($d) $d -like "js/game/*" }
@@ -147,7 +152,7 @@ if (Test-Path -LiteralPath $standDatei) {
 $heute = [ordered]@{}
 foreach ($r in $regeln) { foreach ($g in ($funde[$r[0]] | Group-Object { $_[0] } | Sort-Object Name)) { $heute[$r[0] + "`t" + $g.Name] = $g.Count } }
 
-$zeilen = New-Object Collections.ArrayList; $mehr = 0; $weniger = 0; $alt = 0
+$zeilen = New-Object Collections.ArrayList; $mehr = 0; $weniger = 0; $alt = 0; $wo = @()
 foreach ($r in $regeln) {
   $id = $r[0]; $n = $funde[$id].Count; $alt += $n; $schlecht = @(); $besser = @()
   foreach ($k in @($heute.Keys | Where-Object { $_.StartsWith($id + "`t") })) {
@@ -157,7 +162,7 @@ foreach ($r in $regeln) {
   foreach ($k in @($grenze.Keys | Where-Object { $_.StartsWith($id + "`t") -and -not $heute.Contains($_) })) { $besser += "$($k.Split("`t")[1]) 0 statt $($grenze[$k])" }
   $weniger += $besser.Count
   if ($schlecht.Count) {
-    $mehr += $schlecht.Count
+    $mehr += $schlecht.Count; $wo += @($schlecht | ForEach-Object { $_[0] })
     [void]$zeilen.Add(("FEHLER   {0,-14} {1}: {2}" -f $id, $r[1], $r[2]))
     foreach ($s in $schlecht) {
       [void]$zeilen.Add(("           {0}: {1} Funde, erlaubt {2}" -f $s[0], $s[1], $s[2]))
@@ -183,8 +188,8 @@ if ($neu -or $senken) {
   [void]$zeilen.Add("tools\regeln-stand.txt geschrieben ($(if ($neu) { 'neuer Stand' } else { 'Grenzen gesenkt' })).")
   if ($neu) { $mehr = 0 }
 }
-$titel = $(if ($mehr) { "REGELN FEHLER ($mehr Dateien mit neuen Verstößen)" } else { "REGELN OK ($($regeln.Count) Regeln, $alt Altfälle" + $(if ($weniger -and -not ($neu -or $senken)) { ", $weniger Grenzen können sinken" }) + ")" })
-if ($objekt) { return [pscustomobject]@{ title = $titel; err = ""; console = $(if ($mehr) { (@($zeilen | Where-Object { $_ -notmatch '^OK ' }) -join " | ") } else { "" }); timeout = $false; png = "" } }
+$titel = $(if ($mehr) { "REGELN FEHLER (neue Verstöße in $mehr Fällen: $((@($wo | Select-Object -Unique -First 5) -join ', ')))" } else { "REGELN OK ($($regeln.Count) Regeln, $alt Altfälle" + $(if ($weniger -and -not ($neu -or $senken)) { ", $weniger Grenzen können sinken" }) + ")" })
+if ($objekt) { return [pscustomobject]@{ title = $titel; err = ""; console = ""; timeout = $false; png = "" } }
 $zeilen
 "$titel  [$([Math]::Round($uhr.Elapsed.TotalSeconds, 1)) s]"
 if ($mehr) { exit 1 } else { exit 0 }
