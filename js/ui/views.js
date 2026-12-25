@@ -123,8 +123,7 @@
     importNein: function () { wartend = ''; $('save-frage').innerHTML = ''; },
     showBroken: function () { const t = $('save-text'), b = SP.brokenSave(); if (b !== null) { t.value = b; t.select(); toast('Old contents are in the text field'); } },
     dropBroken: function (arg, el) {
-      if (el.dataset.sure) { SP.act.dropBrokenSave(); toast('Old contents discarded'); return; }
-      el.dataset.sure = '1'; el.textContent = 'Really discard? Tap again';
+      if (UI.h.sicher(el, 'Really discard? Tap again')) { SP.act.dropBrokenSave(); toast('Old contents discarded'); }
     },
     /* Die Handlung schreibt die Lautstärke in den Spielstand, der Ton wendet sie von dort an. */
     vol: function (arg) { const p = arg.split(':'); SP.act.setVolume(p[0], +p[1]); SP.audio.setVolume(); SP.audio.play(p[0] === 'fx' ? 'pickUp' : 'click'); },
@@ -164,5 +163,6 @@
     const fr = new FileReader();
     fr.onload = function () { doImport(String(fr.result)); };
     fr.readAsText(e.target.files[0]);
+    e.target.value = '';   // sonst meldet der Browser dieselbe Datei kein zweites Mal
   });
 })();

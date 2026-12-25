@@ -59,8 +59,8 @@
     });
     ok('Y Bahnen: alle da, ohne Sprung, mindestens 1,6 s im Bild, bleiben oben und enden sauber, auch bei niedrigem und hohem Feld' + (bahn.length ? ': ' + bahn.join(', ') : ''), !bahn.length);
     /* Jede Bahn trifft höchstens das obere Feld; wer von schräg unten kommt, ist am Rand vorher angezeigt */
-    const wz = []; [0, 2, 9].forEach(function (i) { G.start(i); wz.push(sys.ansage(null, E.vor, 'voll'), sys.ansage(null, R.warn, 'voll')); G.stop(); });
-    ok('Y Marken: am Rand und auf der Bahn von hinten mindestens 0,55 und 0,8 s vorher (' + wz.map(function (w) { return w.toFixed(2); }).join(', ') + ')', wz.every(function (w, i) { return w >= (i % 2 ? 0.8 : 0.55) && w <= 1.1; }));
+    const wz = []; [0, 2, 9].forEach(function (i) { G.start(i); wz.push(E.vor, sys.ansage(null, R.warn, 'voll')); G.stop(); });
+    ok('Y Marken: am Rand und auf der Bahn von hinten mindestens 0,8 s vorher (' + wz.map(function (w) { return w.toFixed(2); }).join(', ') + ')', wz.every(function (w, i) { return w >= 0.8 && w <= 1.1; }));
 
     /* ---------- jede Etappe mit ihrem Gelände: nichts fliegt durch Wände, taucht am Schiff auf oder wartet lange ---------- */
     const zu = []; let n = 0;

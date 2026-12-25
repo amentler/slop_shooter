@@ -46,9 +46,16 @@
     else if (r.why === 'closed') { SP.audio.play('error'); toast('Trader reopens after the mission'); }
     return r.ok;
   }
+  /* Rückfrage am Knopf selbst: Der erste Tipp fragt (html), erst ein zweiter mit etwas Abstand bestätigt – ein Doppeltipp nicht.
+     ruhig = ohne die Warnfarbe. Liefert true, wenn bestätigt ist (oder es keinen Knopf gibt). */
+  function sicher(el, html, ruhig) {
+    const now = Date.now(), t = el ? +el.dataset.sure || 0 : 1;
+    if (el && !t) { el.dataset.sure = now; if (!ruhig) el.classList.add('danger'); el.innerHTML = html; return false; }
+    return !el || now - t > 400;
+  }
   /* Helfer für die anderen Dateien der Oberfläche */
   UI.toast = toast;
-  UI.h = { $: $, btn: btn, cr: cr, plural: plural, pct: pct, num: num, esc: esc, bought: bought, screen: screen, vonNull: vonNull, wann: wann };
+  UI.h = { $: $, btn: btn, cr: cr, plural: plural, pct: pct, num: num, esc: esc, bought: bought, screen: screen, vonNull: vonNull, wann: wann, sicher: sicher };
   UI.kasse = kasse;
   /* Name der gezeigten Ansicht ('menu', 'kampagne', 'hangar', 'werkstatt', 'spielstand') */
   UI.view = function () { return view; };

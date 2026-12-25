@@ -154,7 +154,7 @@
     });
     const costs = []; for (let i = 0; i < 10; i++) costs.push(SP.attrCost(i));
     /* Die Stufe einer Mission zählt nur mit, wenn sie von ihrem Platz abweicht (js/data/stufen.js) */
-    const text = JSON.stringify([ids, weapons, plain, full, costs, SP.ENEMIES, SP.BOSSES, SP.TERRAIN, SP.LEVELS, SP.ARMS, SP.ENEMY_SPEED, SP.ENEMY_SHOT_SPEED, SP.SMALL_DROP, SP.DROP_PTS, shipIds.map(function (id) { return SP.attrMax(id); }), SP.STREU, SP.AIM, SP.TRAITS.base.lader, SP.IMPACT, SP.DEALER, SP.ITEMS, SP.MOUNT, shipIds.map(function (id) { return [SP.SHIPS[id].mounts, SP.SHIPS[id].co || null]; })], function (k, v) { if (k === 'stufe' && SP.LEVELS[v - 1] === this) return undefined; return typeof v === 'number' ? Math.round(v * 1e9) / 1e9 : v; });
+    const text = JSON.stringify([ids, weapons, plain, full, costs, SP.ENEMIES, SP.BOSSES, SP.TERRAIN, SP.LEVELS, SP.ARMS, SP.ENEMY_SPEED, SP.ENEMY_SHOT_SPEED, SP.SMALL_DROP, SP.DROP_PTS, shipIds.map(function (id) { return SP.attrMax(id); }), SP.STREU, SP.AIM, SP.TRAITS.base.lader, SP.IMPACT, SP.RAMM, SP.DEALER, SP.ITEMS, SP.MOUNT, shipIds.map(function (id) { return [SP.SHIPS[id].mounts, SP.SHIPS[id].co || null]; })], function (k, v) { if (k === 'stufe' && SP.LEVELS[v - 1] === this) return undefined; return typeof v === 'number' ? Math.round(v * 1e9) / 1e9 : v; });
     SP.resetSave();
     let h = 0x811c9dc5;
     for (let i = 0; i < text.length; i++) {   // je Zeichen zwei Bytes (UTF-16), niederwertiges zuerst
@@ -656,17 +656,17 @@
     };
     const hn = heatStep(null), hph = heatStep('phase');
     ok('R Phasenmodus: Feuerrate ×1,5 erzeugt ×1,5 Hitze', hn > 0 && near(hph, hn * 1.5));
-    const ram = function (inv, hitT, boss) {   // ein Panzer (oder der Boss) auf dem Schiff; liefert, ob er zerstört wurde und wie viel das Schiff verlor
+    const ram = function (inv, hitT, boss) {   // ein Panzer (oder der Boss) auf dem Schiff; liefert, ob er zerstört wurde und wie viel das Schiff verlor (Regeln: js/tests/rammen.js)
       s.ship = 'vanguard'; SP.game.start(0);
       const D = SP.game.dev(), p = D.S.p, was0 = p.hull + p.shield;
       D.S.enemies.length = 0; p.inv = inv; p.hitT = hitT; if (boss) SP.game.sys.spawnBoss(); else D.spawnEnemy('panzer', p.x, p.y);
       const e = D.S.enemies[0]; e.x = p.x; e.y = p.y;
       D.update(1 / 60);
-      const r = { dead: !!e.dead, lost: was0 - p.hull - p.shield, hitT: p.hitT }; land();
+      const r = { dead: !!e.dead, lost: was0 - p.hull - p.shield }; land();
       return r;
     };
     const rm1 = ram(0, 0), rm2 = ram(0.35, 0.35), rm3 = ram(1, 0), rm4 = ram(0.35, 0.35, true);
-    ok('R Zusammenstoß: zerstört den Gegner auch in den 0,35 s nach einem Treffer, dann ohne Schaden; Boss und god=1 unberührt', rm1.dead && rm1.lost > 0 && near(rm1.hitT, 0.35) && rm2.dead && near(rm2.lost, 0) && !rm3.dead && near(rm3.lost, 0) && !rm4.dead && near(rm4.lost, 0));
+    ok('R Zusammenstoß mit einem Panzer oder Boss kostet auch in den 0,35 s nach einem Treffer und zerstört ihn nicht; god=1 unberührt', !rm1.dead && rm1.lost > 0 && !rm2.dead && near(rm2.lost, rm1.lost) && !rm3.dead && near(rm3.lost, 0) && !rm4.dead && rm4.lost > rm1.lost);
     clear({ 'blase:1': 1 }); s.completed = {}; s.credits = SP.MODULES.lader.price;
     ok('R Kanone ist ohne abgeschlossene Mission kaufbar', SP.MODULES.lader.unlock === 0 && act.buyWeapon('lader').ok && n('lader:1') === 1 && s.credits === 0);
     /* R: Credits aus dem Flug bleiben bei Abbruch, Neustart und Verlassen der Seite, jeweils genau einmal */

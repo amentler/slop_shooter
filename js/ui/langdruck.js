@@ -41,7 +41,7 @@
   }, true);
   document.addEventListener('pointerup', function (e) { const q = spaet; if (q && q.id !== e.pointerId) return; spaet = null; los(); if (q) UI.actions.toggleWeapon(q.el.dataset.arg, q.el); }, true);
   document.addEventListener('pointercancel', function () { spaet = null; los(); }, true);
-  window.addEventListener('keydown', function (e) { if (e.code === 'Digit0' && G.S && !G.isPaused() && !/^(TEXTAREA|INPUT)$/.test(e.target.tagName)) G.alleWaffen(); });
+  window.addEventListener('keydown', function (e) { if (e.code === 'Digit0' && !e.repeat && G.S && !G.isPaused() && !/^(TEXTAREA|INPUT)$/.test(e.target.tagName)) G.alleWaffen(); });
 
   const hud = sys.hud;
   sys.hud = function (neu) {

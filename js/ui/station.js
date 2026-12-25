@@ -79,7 +79,7 @@
   SP.on('save', menu);
   A.back = function () { if (UI.view() === 'werkstatt' && run()) UI.show('station'); else back(); };
   A.runQuit = function (id, el) {
-    if (!el.dataset.sure) { el.dataset.sure = '1'; el.classList.add('danger'); el.textContent = 'Back to stage 1? Tap again'; return; }
+    if (!H.sicher(el, 'Back to stage 1? Tap again')) return;
     if (SP.act.runQuit(id).ok) { last = null; UI.toast('Mission starts over at stage 1'); UI.show(UI.view()); }
   };
 })();

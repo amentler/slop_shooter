@@ -356,10 +356,12 @@
   /* Verschiedene Stufen: das Rezept steht sofort im Buch; Stufe und Preis wählt der Spieler danach (B.mixHtml) */
   function find(a, b) {
     const c = SP.combine(a, b);
-    if (!c.ok || c.known || !SP.act.learn(c.id).ok) return;
-    SP.audio.play('fuse', { delay: 0.1 });
+    if (!c.ok || c.known) return;
+    const r = SP.act.entdecken(c.id); if (!r.ok) return;
+    SP.audio.play('fuse', { delay: 0.1 }); if (r.lohn) toast('Newly discovered · +◈ ' + SP.util.fmt(r.lohn));
     UI.halle.fusion({ parts: [a, b], key: c.key, fresh: true, orte: UI.halle.wo([a, b]) });
   }
+  B.find = find;
   /* Baut, was auf der Werkbank liegt, auf der gewählten Stufe. Die Zutaten bleiben aufgelegt. */
   function labBuild() {
     if (!result()) return;

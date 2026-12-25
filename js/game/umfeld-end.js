@@ -40,7 +40,7 @@
       b.t += dt; if (b.t < b.warn || b.los) { if (b.t > b.warn + 0.5) b.dead = true; return; }
       b.los = true; if (G.S.p.dead || G.S.over) return;
       const e = sys.spawnEnemy(b.type, b.x, V.H + 36), d = e.def;
-      e.nach = d; e.def = REN[b.type] || (REN[b.type] = Object.assign({}, d, { ai: 'renner', fire: null })); e.rot = Math.PI; if (b.von) { e.brood = true; } if (b.o.zahm) b.o.zahm(e); e.halten = b.o.halten;
+      e.nach = d; e.def = REN[b.type] || (REN[b.type] = Object.assign({}, d, { ai: 'renner', fire: null })); e.rot = Math.PI; e.angesagt = true; if (b.von) { e.brood = true; } if (b.o.zahm) b.o.zahm(e); e.halten = b.o.halten;
       SP.audio.play('skillReady', { vol: 0.25 });
     }
   };
@@ -68,7 +68,7 @@
   /* Der Taktgeber dieses Flugs oder null: { t bis zum nächsten Schlag, per, n Zahl der Schläge } */
   sys.takt = function () { for (const b of G.S.ter) if (b.kind === 'takt') return b; return null; };
   K.takt = {
-    start: function (d) { G.S.banner = null; put({ kind: 'takt', per: (d && d.per) || Q.per, t: (d && d.per) || Q.per, n: 0, seit: 9, frei: true }); },
+    start: function (d) { put({ kind: 'takt', per: (d && d.per) || Q.per, t: (d && d.per) || Q.per, n: 0, seit: 9, frei: true }); },
     step: function (b, dt) {
       const S = G.S; b.t -= dt; b.seit += dt;
       if (b.t <= 0) { b.t += b.per; b.n++; b.seit = 0; if (!S.over) SP.audio.play('hit', { vol: 0.5, k: 0.5 }); }

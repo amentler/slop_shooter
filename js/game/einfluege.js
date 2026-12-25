@@ -91,7 +91,7 @@
 
   /* ---------- Ablauf ---------- */
   K.einflug = {
-    start: function (d) { G.S.ter.push({ kind: 'einflug', d: d, t: 0, warte: 0, i: 0, liste: null, heck: d.bahn === 'heck', warn: E.bahn[d.bahn].von === 'oben' ? 0 : sys.ansage(null, E.vor, 'voll') }); },
+    start: function (d) { G.S.ter.push({ kind: 'einflug', d: d, t: 0, warte: 0, i: 0, liste: null, heck: d.bahn === 'heck', warn: E.bahn[d.bahn].von === 'oben' ? 0 : E.vor }); },
     step: function (b, dt) {
       const S = G.S, d = b.d;
       if (S.over || S.p.dead) { b.dead = true; return; }
@@ -118,7 +118,7 @@
   function flieg(d, q) {
     const e = zahm(sys.spawnEnemy(d.typ, q.x, q.y)), k = d.typ + (E.bahn[d.bahn].stumm ? ' stumm' : '');
     e.flug = { bahn: d.bahn, q: q, d: 0 }; e.nach = e.def; e.def = FLUG[k] || (FLUG[k] = Object.assign({}, e.def, { ai: 'flug' }, E.bahn[d.bahn].stumm ? { fire: null } : null));
-    e.rot = q.s > 0 ? -PI / 2 : PI / 2; if (E.bahn[d.bahn].von === 'oben') e.rot = 0;
+    e.rot = q.s > 0 ? -PI / 2 : PI / 2; if (E.bahn[d.bahn].von === 'oben') e.rot = 0; else e.angesagt = true;
   }
   G.AI.flug = function (e, dt) {
     const f = e.flug, a = BAHN[f.bahn](f.d, f.q), v = E.v * dt;

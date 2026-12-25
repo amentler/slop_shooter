@@ -18,7 +18,7 @@
     ok('MD Nach dem Kauf einer Waffe erscheint keine Meldung, auch nicht über der Hitzeanzeige', k && SP.invCount('kanone:1') === n0 + 1 && s.credits < c0);
     s = setz(); const w = [tu('equipW', 'blase:1') && s.slots.indexOf('blase:1') > 0, tu('raiseW', 'blase:1') && SP.invCount('blase:2') === 1, tu('merge', 'streu:1') && SP.invCount('streu:2') === 1, tu('clearSlot', 0) && !s.slots[0], tu('upAdd', 'rate|streu:2') && s.ups.rate === 1];
     ok('MD Waffen einbauen, aufwerten, verschmelzen, ausbauen, Feuerrate: keine Meldung (' + w.map(Number).join('') + ')', w.every(Boolean));
-    const el = document.createElement('button'), v = tu('sellW', 'streu:1', el) && tu('sellW', 'streu:1', el) && !SP.invCount('streu:1');
+    const el = document.createElement('button'), v = tu('sellW', 'streu:1', el) && !!(el.dataset.sure = 1) && tu('sellW', 'streu:1', el) && !SP.invCount('streu:1');
     s = setz('verkauf'); const k1 = tu('sellTile', 'w|streu:1') && tu('sellGo') && (SP.invCount('streu:1') === 2 || tu('sellGo')) && SP.invCount('streu:1') === 2;
     ok('MD Verkaufen und Zurücknehmen: keine Meldung', v && k1 && SP.undoKind() === 'sell' && tu('sellUndo') && SP.invCount('streu:1') === 3);
     s = setz('geraete'); const F = function () { return s.ships[s.ship].fit.shield[0]; };
