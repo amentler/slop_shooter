@@ -1243,3 +1243,15 @@ Vor Paket 3 und den kürzeren Vorwarnzeiten, mit dichterem Druck, acht Reihen, v
 - `SP.IMPACT.cap` gilt vor dem Zuschlag aus `eigenSchild` (`js/game/schild.js`): Strahlen zehren den Schild bis 1,5-mal so stark, ein Treffer kostet dann bis 45 % von Hülle + Schild statt 30 %.
 - Endlosmodus: Geschosse des Grundtempos 185 kommen jetzt ab Stufe 3 über die Grenze `steig.schuss.pxMax` 340 (rechnerisch 354, ab Stufe 8 387; vorher höchstens 336) und werden dort gekappt. Wer das höhere Tempo auch dort will, hebt sie an.
 - `reihe()` in `js/game/bosses-end.js` rechnet mit dem festen Faktor 1,65 statt mit dem wirklichen Tempo; schnelle Geschosse kommen ab Mission 8 deshalb rund 20 % früher an als dort angegeben (vorher 9 %). Der Selbsttest zum Ausweichen besteht.
+
+## 22. Überhitzung bis 50 und Totalausfall (25.12.2026, Zwischenstand)
+
+Regeln: `SPIELDEFINITION.md` „Energie“ und „Hitze“, Werte `SP.HEAT_RESUME`, `SP.AUSFALL`, Code `js/game/strom.js`. Pilot 5 schaltet jetzt Waffen ab (`acht`), `&p5=acht:0` = Dauerfeuer,
+`&voll=1` = ungedrosselte Feuerrate, `?m=szstrom` = Bedarf gegen Ertrag.
+
+Passende Ausrüstung, Reihen 11–16, Versuche M1 bis M10: vorher (2a44b48) 2,3 / 2,8 / 1,0 / 1,3 / 1,0 / 3,0 / 4,2 / >6,5 / 1,8 / 4,0; nachher 1,5 / 3,5 / 1,0 / 1,8 / 1,2 / 1,8 / 3,7 / >5,0 / 2,5 / 2,2.
+Überhitzt höchstens 0,1 % der Zeit, Ausfall nie: Gedrosselt reicht der Strom überall.
+
+Gieriges Dauerfeuer (Reihen 11–13), Anteil der Zeit im Ausfall: M1 bis M6 passend 0 %, M7 passend 0,3 %, M7 knapp 0,6 %, M7 stark 0,4 %, M8 passend 0 %, M9 passend 0 %, M10 passend 5,2 %, stark M8 / M9 / M10 7,1 / 6,4 / 20,2 %.
+Wer dabei Waffen abschaltet: M8 stark 1,2 %, sonst 0 %. In Mission 1 bis 6 droht der Ausfall also nicht; dort überhitzen die Waffen vorher.
+Vorschlag, noch nicht geflogen: `SP.ENERGY.gen` 10 → 8. Rechnerisch hält gedrosseltes Feuer dann bis auf M2 stark (143 s), M3 passend (44 s) und M4 passend (33 s) weiter durch.
