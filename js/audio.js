@@ -4,7 +4,7 @@
                                Treffer am eigenen Schiff (shieldHit, hullHit): s = Schwere, Anteil an Hülle + Schild
      shot(waffe)               Schussklang passend zur Waffe (Projektil, Energieblase, Flamme, Rakete, Drohne)
      beam(waffe)               Dauerton des Strahls; in jedem Schritt aufrufen, solange der Strahl feuert – verstummt von selbst
-     flags(ueberhitzt, energieLeer, skillBereit)   jeden Schritt aufrufen; Klänge entstehen nur beim Wechsel
+     flags(ueberhitzt, skillBereit)   jeden Schritt aufrufen; Klänge entstehen nur beim Wechsel
      music(stimmung)           'menu' | 'mission' | 'boss' | 'none' – wechselt im Takt (Spieler: js/audio/musik.js, Noten: js/audio/stuecke.js)
      begin(nr)                 Missionsstart: Zustände zurücksetzen, Musik der Stufe nr (ab 0; sonst das erste Stück)
      action(S)                 jeden Schritt aufrufen: liest aus dem Missionszustand, wie heftig es ist (js/audio/lage.js); daraus folgt die
@@ -29,7 +29,7 @@
   const FX_VOL = [0, 0.3, 0.6, 1], MU_VOL = [0, 0.17, 0.35, 0.62];
   const MAX_VOICES = 18, LOW_VOICES = 11, BUDGET = 26;
   /* Absenkung der Musik: Klang -> [Pegel, Haltezeit in s] */
-  const DUCK = { boomBig: [0.6, 0.12], bossBoom: [0.3, 0.9], playerBoom: [0.3, 0.6], hullHit: [0.4, 0.18], overheat: [0.45, 0.35], energyEmpty: [0.55, 0.25], bossWarn: [0.4, 1.2], shieldHit: [0.45, 0.15], pickWeapon: [0.7, 0.15], pickWing: [0.7, 0.2], skill: [0.6, 0.25] };
+  const DUCK = { boomBig: [0.6, 0.12], bossBoom: [0.3, 0.9], playerBoom: [0.3, 0.6], hullHit: [0.4, 0.18], overheat: [0.45, 0.35], energyEmpty: [0.55, 0.25], powerDown: [0.25, 1.4], bossWarn: [0.4, 1.2], shieldHit: [0.45, 0.15], pickWeapon: [0.7, 0.15], pickWing: [0.7, 0.2], skill: [0.6, 0.25] };
   const EIGEN = { shieldHit: 1, hullHit: 1, waffeAus: 1, bumm: 1, wkStun: 1, wkSlow: 1, wkJam: 1, wkShort: 1, wkHook: 1 };
   /* Nach einem harten Treffer (js/game/moment.js), Zeiten in s: hz = Tiefpass, rest = Pegel der Umgebung, halt = so lange, auf = danach weich zurück.
      kurz: dumpfer Augenblick, höchstens etwa 1 s. voll: Schlag, fast Stille, dann leises Pfeifen im Ohr, das ausklingt, während die Umgebung zurückkommt; zusammen unter 2 s.
@@ -46,7 +46,7 @@
   let dead = !AC, unlocked = false, muted = false, paused = false, hidden = !!document.hidden, testMode = false, forceReady = false;
   let wantMood = 'menu', mission = 0, duckT = -1, duckTo = 1, timer = 0;
   let bm = null, beamUntil = 0;
-  const fl = { o: false, e: false, r: true, eT: -1e9 };
+  const fl = { o: false, r: true };
   const stat = { calls: 0, played: 0, dropped: 0, maxVoices: 0, errors: 0, lastError: '', by: {} };
 
   function fail(err) {
@@ -183,6 +183,10 @@
     waffeAus:   [2, 400, function (t) { tone(t, 'sawtooth', 310, 70, 0.34, 0.13, 0.004); noise(t, 'bandpass', 1500, 500, 0.07, 0.3, 0.002, 1.2); for (let i = 0; i < 3; i++) noise(t + 0.1 + i * 0.075, 'bandpass', 2600 - i * 500, 1200, 0.03, 0.26 - i * 0.05, 0.001, 2); }],   // läuft stotternd aus
     overheat:   [2, 600, function (t) { for (let i = 0; i < 3; i++) tone(t + i * 0.13, 'square', 640, 430, 0.1, 0.17); noise(t, 'highpass', 3500, 0, 0.5, 0.08, 0.05); }],
     cooled:     [2, 600, function (t) { tone(t, 'sine', 440, 880, 0.16, 0.14, 0.02); noise(t, 'bandpass', 5000, 1500, 0.3, 0.06, 0.02, 0.8); }],
+    /* Energie: leise Warnung (Doppelton), dringende Warnung, Ausfall (alles läuft herunter), Hochfahren */
+    powerLow:   [2, 2500, function (t) { tone(t, 'triangle', 392, 370, 0.12, 0.16, 0.01); tone(t + 0.17, 'triangle', 294, 277, 0.16, 0.16, 0.01); }],
+    powerDown:  [2, 600, function (t) { tone(t, 'sawtooth', 420, 28, 1.15, 0.2, 0.005); tone(t, 'sine', 210, 30, 1.3, 0.34, 0.005); noise(t, 'lowpass', 2400, 90, 0.7, 0.18, 0.005); tone(t + 0.02, 'square', 70, 40, 0.1, 0.2); }],
+    powerUp:    [2, 600, function (t) { tone(t, 'sine', 90, 520, 0.55, 0.24, 0.04); tone(t, 'sawtooth', 60, 340, 0.55, 0.07, 0.05); notes(t + 0.5, 'triangle', [72, 79], 0.08, 0.2, 0.16); }],
     energyEmpty:[2, 600, function (t) { tone(t, 'triangle', 340, 80, 0.42, 0.2, 0.01); tone(t + 0.05, 'square', 170, 40, 0.38, 0.05, 0.01); }],
     hullLow:    [2, 2500, function (t) { tone(t, 'sine', 392, 392, 0.13, 0.15, 0.01); tone(t + 0.19, 'sine', 311, 311, 0.2, 0.15, 0.01); }],   // wenig Leben: leiser Doppelton, einmal beim Unterschreiten (js/ui/hud.js)
     /* Einsammeln */
@@ -419,16 +423,15 @@
       if (!bm) { bm = beamStart(E, E.ctx.currentTime, w ? pitchOf(w) : 1); if (E.voices.length + 1 > stat.maxVoices) stat.maxVoices = E.voices.length + 1; }
     } catch (err) { fail(err); }
   };
-  A.flags = function (over, empty, rdy) {
+  A.flags = function (over, rdy) {
     if (muted) return;
-    over = !!over; empty = !!empty; rdy = !!rdy;
+    over = !!over; rdy = !!rdy;
     if (over !== fl.o) { fl.o = over; A.play(over ? 'overheat' : 'cooled'); }
-    if (empty !== fl.e) { fl.e = empty; if (empty && performance.now() - fl.eT > 3000) { fl.eT = performance.now(); A.play('energyEmpty'); } }
     if (rdy !== fl.r) { fl.r = rdy; if (rdy) A.play('skillReady'); }
   };
   A.music = function (m) { count('music'); if (m !== 'mission' && m !== 'boss') A.klar(); wantMood = m === 'menu' || m === 'mission' || m === 'boss' ? m : null; };
   A.action = function (S) { if (!muted && LAGE && S && !S.test) try { LAGE.step(S); } catch (err) { fail(err); } };
-  A.begin = function (nr) { count('begin'); mission = nr >= 0 ? nr | 0 : 0; if (LAGE) LAGE.reset(); fl.o = false; fl.e = false; fl.r = true; A.pause(false); wantMood = 'mission'; };
+  A.begin = function (nr) { count('begin'); mission = nr >= 0 ? nr | 0 : 0; if (LAGE) LAGE.reset(); fl.o = false; fl.r = true; A.pause(false); wantMood = 'mission'; };
   A.pause = function (v) {
     count('pause');
     paused = !!v; A.klar();
@@ -466,9 +469,9 @@
     NAMES.forEach(function (n) { A.play(n); A.play(n, { k: 1.2, vol: 0.5, id: 'nova' }); });
     A.play('gibt-es-nicht'); A.play(); A.play(null, null);
     ws.forEach(function (w) { A.shot(w); });
-    A.flags(true, true, false); A.flags(false, false, true); A.flags(); A.schock(true); A.schock(false, 0.5); A.schock(); A.klar();
+    A.flags(true, false); A.flags(false, true); A.flags(); A.schock(true); A.schock(false, 0.5); A.schock(); A.klar();
     A.music('boss'); A.music('quatsch'); A.music(); A.music('menu'); A.music('none');
-    A.pause(true); A.pause(false); A.sim(true); A.play('click'); A.shot(ws[0]); A.beam(ws[0]); A.flags(true, true, true); A.sim(false); A.begin(); A.begin('test'); A.begin(4); A.action({ t: 1, enemies: [], eb: [] }); A.action(); A.music('none');
+    A.pause(true); A.pause(false); A.sim(true); A.play('click'); A.shot(ws[0]); A.beam(ws[0]); A.flags(true, true); A.sim(false); A.begin(); A.begin('test'); A.begin(4); A.action({ t: 1, enemies: [], eb: [] }); A.action(); A.music('none');
     A.getVolume('fx'); A.getVolume('music'); A.getVolume(); A.stats();
   }
   A.duckOf = function (n) { return DUCK[n] ? DUCK[n][0] : 1; };

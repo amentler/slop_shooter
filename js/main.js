@@ -650,8 +650,8 @@
     if (!s.ships.phantom) SP.newShip('phantom');
     const heatStep = function (skill) {
       const D = fleet('phantom', ['blase', 'laser']), p = D.S.p;
-      p.heat = 20; p.skill = skill; p.skillT = 4; D.update(1 / 60);
-      const h = p.heat - 20 + D.S.st.cool / 60; land();
+      p.heat = 60; p.skill = skill; p.skillT = 4; D.update(1 / 60);
+      const h = p.heat - 60 + D.S.st.cool / 60; land();
       return h;
     };
     const hn = heatStep(null), hph = heatStep('phase');

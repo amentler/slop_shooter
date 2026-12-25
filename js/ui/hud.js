@@ -54,6 +54,13 @@
   function schwelle(k, v, ein, aus) { an[k] = an[k] ? (ein > aus ? v > aus : v < aus) : (ein > aus ? v >= ein : v <= ein); return an[k]; }
   let lernt = false;
   function wort(k, w, name) { setz('wort-' + k, w || (lernt ? name : ''), function (v) { H_['w' + k].textContent = v; }); }
+  /* Meldung zur Energie unter dem Bossbalken: im Ausfall die Restzeit, davor einmal je Flug und nach jedem Ausfall der Hinweis */
+  function ausfall(S, p) {
+    const el = H_.ausfall, tot = p.aus > 0, tipp = !tot && S.stromTip > S.t && (p.warn > 0 || S.ausfaelle > 0) && !S.over;
+    setz('strom', tot ? 'tot' : tipp ? 'tipp' : '', function (v) { el.className = v; el.hidden = !v; });
+    if (tot) { setz('strom-t', 'POWER FAILURE ' + p.aus.toFixed(1) + ' s', function (v) { el.firstElementChild.textContent = v; }); breite('ausfallbar', 100 * (1 - p.aus / SP.AUSFALL.dauer)); }
+    else if (tipp) setz('strom-t', 'Low energy: switch a weapon off', function (v) { el.firstElementChild.textContent = v; });
+  }
   function hud(reset) {
     const S = SP.game.S;
     if (reset || !H_.hull) {
@@ -64,29 +71,30 @@
       });
       H_.block = document.getElementById('hud-block'); H_.waffen = document.getElementById('hud-weapons'); H_.hud = document.getElementById('hud');
       lernt = !S.test && !SP.save.balken;
-      ['hull', 'shield', 'heat', 'energy', 'credits', 'boss', 'bossbar', 'bosssch', 'bossname', 'skill'].forEach(function (k) { H_[k] = document.getElementById('hud-' + k); });
+      ['hull', 'shield', 'heat', 'energy', 'credits', 'boss', 'bossbar', 'bosssch', 'bossname', 'skill', 'ausfall', 'ausfallbar'].forEach(function (k) { H_[k] = document.getElementById('hud-' + k); });
       H_.skill.textContent = S.ship.skill ? S.ship.skill.name : ''; H_.skill.style.display = S.ship.skill ? '' : 'none';   // Schiffe ohne Fähigkeit haben keinen Knopf
+      H_.bheat.style.setProperty('--marke', SP.HEAT_RESUME + '%');   // ab hier feuern die Waffen nach dem Überhitzen wieder
       SP.gfx.knopfblock();
     }
     const p = S.p;
     breite('hull', 100 * p.hull / S.st.hull);
     breite('shield', 100 * p.shield / S.maxShield);
     if (lernt && S.t > LERNEN) { lernt = false; SP.save.balken = 1; SP.persist(); }
-    const en = 100 * p.energy / S.st.energyCap, leer = p.pf < 1, heiss = schwelle('heiss', p.heat, 80, 74), knapp = schwelle('knapp', en, 20, 25);
-    breite('heat', p.heat); breite('energy', en);
+    const en = 100 * p.energy / S.st.energyCap, leer = p.aus > 0, heiss = schwelle('heiss', p.heat, 80, 74), knapp = p.warn > 0;   // Schwellen der Energie: SP.AUSFALL
+    breite('heat', p.heat); breite('energy', leer ? 0 : en);
     klasse('h-warn', H_.bheat, 'warn', heiss || p.overheat); klasse('h-over', H_.bheat, 'over', p.overheat); klasse('pause', H_.waffen, 'pause', p.overheat);
-    klasse('e-warn', H_.benergy, 'warn', knapp || leer); klasse('e-over', H_.benergy, 'over', leer); klasse('e-ruhig', H_.benergy, 'ruhig', !lernt && !schwelle('mittel', en, 60, 64));
+    klasse('e-warn', H_.benergy, 'warn', knapp || leer); klasse('e-over', H_.benergy, 'over', leer || p.warn > 1); klasse('e-aus', H_.benergy, 'aus', leer); klasse('w-aus', H_.block, 'aus', leer); ausfall(S, p); klasse('e-ruhig', H_.benergy, 'ruhig', !lernt && !schwelle('mittel', en, 60, 64));
     /* Wenig Leben: Wort und Pulsen am Balken wie bei Hitze und Energie, dazu ein ruhiger roter Schein am Bildrand (css: #hud.wenig) und
        einmal beim Unterschreiten ein leiser Doppelton. Der Schild zählt nicht mit: er lädt von selbst nach. */
     const wenig = !p.dead && schwelle('wenig', 100 * p.hull / S.st.hull, WENIG[0], WENIG[1]);
     klasse('l-warn', H_.bhull, 'warn', wenig); klasse('l-rand', H_.hud, 'wenig', wenig && !S.over);
     setz('l-ton', wenig, function (v) { if (v && !SP.game.sys.auto()) SP.audio.play('hullLow'); });
     wort('hull', wenig ? 'Low hull' : '', 'Hull'); const kurz = SP.game.sys.wirkt('short'); klasse('kurz', H_.bshield, 'kurz', kurz); wort('shield', kurz ? 'Shorted' : '', 'Shield');
-    wort('heat', p.overheat ? 'Overheated' : heiss ? 'Hot' : '', 'Heat'); wort('energy', leer ? 'Out of energy' : knapp ? 'Low energy' : '', 'Energy');
+    wort('heat', p.overheat ? 'Overheated' : heiss ? 'Hot' : '', 'Heat'); wort('energy', leer ? 'No energy' : p.warn > 1 ? 'Energy critical' : knapp ? 'Low energy' : '', 'Energy');
     if (H_.shown !== S.credits) { H_.shown = S.credits; H_.credits.textContent = SP.util.fmt(S.credits); }
     const lahm = SP.game.sys.wirkt('jam'), alle = p.ramT > 0 || lahm;   // nach einem Zusammenstoß (js/game/rammen.js) oder durch einen Angriff (js/game/wirkung.js) schweigen alle
     klasse('lahm', H_.waffen, 'lahm', lahm);
-    if (S.ship.skill) { setz('cd', (p.cd / p.cdMax).toFixed(2), function (v) { H_.skill.style.setProperty('--cd', v); }); klasse('bereit', H_.skill, 'ready', p.cd <= 0 && !(p.ramT > 0) && SP.game.sys.stromReicht(SP.ENERGY.skill)); }
+    if (S.ship.skill) { setz('cd', (p.cd / p.cdMax).toFixed(2), function (v) { H_.skill.style.setProperty('--cd', v); }); const kraft = SP.game.sys.stromReicht(SP.ENERGY.skill); klasse('bereit', H_.skill, 'ready', p.cd <= 0 && !(p.ramT > 0) && kraft); klasse('kraftlos', H_.skill, 'kraftlos', p.cd <= 0 && !kraft); }
     const bl = SP.gfx.view.block; klasse('drunter', H_.block, 'drunter', p.y > bl[2] - 14 && p.x > bl[0] - 14 && p.x < bl[1] + 14);   // Schiff unter den Knöpfen: sie werden durchsichtig
     const wbs = document.getElementById('hud-weapons').children;
     setz('ausfall', alle ? 'alle' : p.ausT > 0 ? p.ausW : -1, function (v) { for (let i = 0; i < wbs.length; i++) wbs[i].classList.toggle('aus', v === 'alle' || i === v); });   // eine durch einen Treffer lahmgelegt (js/game/impact.js)
@@ -96,7 +104,7 @@
       const w = S.weapons[i];
       if (!w.charge) continue;
       wbs[i].style.setProperty('--k', Math.max(0, Math.min(1, 1 - w.fireT * w.rate)).toFixed(3));
-      wbs[i].classList.toggle('ready', !!w.ready && !p.overheat);
+      wbs[i].classList.toggle('ready', !!w.ready && !p.overheat && !leer);
     }
     const B = S.boss || S.guard;   // Boss oder Wächter am Ende einer Etappe
     if (B) {

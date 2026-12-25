@@ -21,7 +21,7 @@
     if (s < Q.leicht && !z) return;
     if (hart) wackeln(teil(Q.weit.hart, (s - Q.hart) / (Q.voll - Q.hart)), Q.ruhig.hart); else wackeln(teil(Q.weit.leicht, (s - Q.leicht) / (Q.hart - Q.leicht)), Q.ruhig.leicht);
     if (!hart) return;
-    const gross = (z && z.gross || S.stufe > 1 && s >= Q.gross.ab) && uhr - letzte >= Q.gross.alle && !(S.boss && (S.momente || 0) >= Q.gross.jeBoss);
+    const gross = !(S.p.aus > 0) && (z && z.gross || S.stufe > 1 && s >= Q.gross.ab) && uhr - letzte >= Q.gross.alle && !(S.boss && (S.momente || 0) >= Q.gross.jeBoss);
     if (gross) {
       letzte = uhr; if (S.boss) S.momente = (S.momente || 0) + 1;
       if (sys.shakeK() === 1) rest = Q.lupe.dauer;

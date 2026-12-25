@@ -21,7 +21,7 @@
   sys.wandBrecher = function () { return G.S.weapons.filter(function (w) { return w.dmg > 0 && w.form !== 'aura' && !w.co && Math.abs(w.dir || 0) < 30; }); };
   /* Sekunden Ansage: nie unter warn; dazu zählt, was die Wand von der Höhe y0 bis kurz vor den Startplatz des Schiffs fliegt */
   sys.wandAnsage = function (l, tempo, y0) {
-    const kraft = SP.ENERGY.WEAPON_MIN + (1 - SP.ENERGY.WEAPON_MIN) * Math.min(1, G.S.p.pf === undefined ? 1 : G.S.p.pf), lade = l.reduce(function (n, w) { return Math.max(n, 1 / w.rate); }, 0) / kraft;
+    const lade = l.reduce(function (n, w) { return Math.max(n, 1 / w.rate); }, 0);
     return Math.max(M.stufen[1].warn, lade + M.reserve - (V.H - V.bot - 82 - M.vor - (y0 || 0)) / tempo);
   };
 

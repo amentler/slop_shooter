@@ -196,10 +196,15 @@
 
   /* Hitzebilanz einer Bewaffnung: Erzeugung und Kühlung pro Sekunde, Sekunden bis zur Überhitzung
      (Infinity = Dauerfeuer möglich). */
+  SP.heatSecs = function (gen, cool) {   // die ersten voll Hitze gehen schneller, weil die Kühlung noch nicht ganz arbeitet (SP.KUEHLUNG)
+    if (!(gen > cool)) return Infinity;
+    const K = SP.KUEHLUNG, d = cool * (1 - K.kalt);
+    return (d > 0 ? K.voll / d * Math.log((gen - cool * K.kalt) / (gen - cool)) : K.voll / gen) + (100 - K.voll) / (gen - cool);
+  };
   SP.heatInfo = function (weapons, st) {
     let gen = 0;
     weapons.forEach(function (w) { if (w.on) gen += w.heat; });
-    return { gen: gen, cool: st.cool, secs: gen > st.cool ? 100 / (gen - st.cool) : Infinity };
+    return { gen: gen, cool: st.cool, secs: SP.heatSecs(gen, st.cool) };
   };
 
   /* Energiebilanz eines Schiffs im Maximalbetrieb: alle Komponenten laufen gleichzeitig unter voller Last, die Kühlung so
@@ -339,7 +344,7 @@
       raten[bi]++;
     }
     const heat = sum('heat');
-    return { raten: raten, aendert: raten.some(function (r, i) { return r !== null && r !== P[i].soll; }), grund: heatVoll <= grenze ? '' : grenze < st.cool ? 'strom' : 'hitze', strom: SP.dauerStrom(st, waffen()).reicht, haelt: heat <= st.cool, secs: heat > st.cool ? 100 / (heat - st.cool) : Infinity, dps: sum('dps'), dpsVoll: voll };
+    return { raten: raten, aendert: raten.some(function (r, i) { return r !== null && r !== P[i].soll; }), grund: heatVoll <= grenze ? '' : grenze < st.cool ? 'strom' : 'hitze', strom: SP.dauerStrom(st, waffen()).reicht, haelt: heat <= st.cool, secs: SP.heatSecs(heat, st.cool), dps: sum('dps'), dpsVoll: voll };
   };
 
   /* ---------- Waffenplätze am Rumpf ---------- */

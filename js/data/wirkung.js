@@ -6,6 +6,7 @@
   const SP = window.SP;
   SP.WIRKUNG = {
     schutz: 5,      // Sekunden nach dem Ende einer Wirkung, in denen keine weitere greift, gleich welcher Art und von wem
+    starr: 1,       // so lange nach einer Betäubung oder einem Wurf beginnt kein Totalausfall (js/game/strom.js): nie zwei Sperren hintereinander
     ansage: 1.5,    // solange das Schiff verlangsamt ist, dauern neue Ansagen so viel länger: Es entkommt ihnen dann so gut wie sonst (nachgerechnet in js/tests/wirkung.js)
     inv: 0.6,       // nach jeder Wirkung mindestens so lange kein weiterer Schaden (Betäubung: ihre Dauer und SP.IMPACT.treffer.schutz)
     /* wort = steht kurz am Schiff · farbe = Zeichen am Angriff und am Schiff · tempo = Anteil des Schiffstempos, aus = Sekunden, in denen es am Ende zurückkehrt ·

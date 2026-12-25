@@ -23,7 +23,7 @@
       schuss = Math.max(schuss, S.pb.length + S.beams.length); hitze = Math.max(hitze, S.p.heat);
     }
     zaehlt = false;
-    const p = S.p, zahl = { Hitze: p.heat, Energie: p.energy, Leistung: p.pf, Hülle: p.hull, Schild: p.shield, Ort: p.x + p.y };
+    const p = S.p, zahl = { Hitze: p.heat, Energie: p.energy, Ausfall: p.aus, Hülle: p.hull, Schild: p.shield, Ort: p.x + p.y };
     S.weapons.forEach(function (w, i) { zahl['Schusszeit ' + (i + 1)] = w.fireT; });
     Object.keys(zahl).forEach(function (k) { if (!isFinite(zahl[k])) was.push(k + ' ungültig'); });
     if (!schuss) was.push('kein Schuss');

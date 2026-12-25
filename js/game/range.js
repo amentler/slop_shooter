@@ -83,7 +83,7 @@
     S = O = null; cv = null; bg = null;
     if (!G.S) FX.clear();   // sonst gehört das Effektsystem schon dem neuen Flug
     FX.quality(oldQ);
-    SP.audio.flags(false, false, true);
+    SP.audio.flags(false, true);
   };
   R.active = function () { return !!S; };
   R.state = function () { return S; };

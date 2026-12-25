@@ -59,6 +59,22 @@
     t.ok('WK Dauerbeschuss: nie zwei Wirkungen zugleich, mindestens ' + Q.schutz + ' s Schutz dazwischen (' + u.folge.toFixed(1) + '), höchstens die halbe Zeit gestört (' + u.zeit.toFixed(0) + ' von 40 s)', !u.doppelt && u.folge >= Q.schutz - 0.05 && u.zeit < 20);
     t.ok('WK Schutzimpuls verhindert und beendet sie, Reflexion wirft das Geschoss zurück', u.schutz && u.bricht && u.reflex);
 
+    /* ---------- Zusammen mit dem Totalausfall (js/game/strom.js) ---------- */
+    const e = feld(2, function (D, S, p, sys, G) {
+      const o = {}, A = SP.AUSFALL, ruhe = function () { p.inv = p.hitT = 0; }; S.weapons = SP.loadout(['kanone:1'], S.st, null, null, S.shipId, true); S.L = Object.assign({}, S.L, { druck: null }); S.st = Object.assign({}, S.st, { hull: 1e6 }); p.hull = 1e6;
+      const ziel = D.spawnEnemy('panzer', 60, 120) || S.enemies[0]; ziel.def = Object.assign(Object.create(ziel.def), { ai: '', speed: 0, fire: null }); ziel.hp = ziel.maxhp = 1e9;
+      const zieht = function (n) { S.weapons.forEach(function (w) { w.draw = n; }); }; lauf(D, 0.3);
+      treffer(sys, p, 'hydraAtem'); const an = p.wk === 'slow'; zieht(300); p.energy = 1; D.update(1 / 60); o.beendet = an && p.aus > 0 && !p.wk && !sys.wirkt('slow'); zieht(1);
+      let griff = 0, starr = 0, max = 0, wort = 0; lauf(D, A.dauer + 0.7, function (i) { if (p.aus > 0) { ruhe(); sys.hurt(5, { vx: 0, vy: 200, hit: { wk: wahl[i % wahl.length] } }, 0, 1); sys.hud(); if (!document.getElementById('hud-ausfall').hidden && p.wk) wort++; } if (p.wk) griff++; starr = p.stunT > 0 || p.aus > 0 ? starr + 1 / 60 : 0; max = Math.max(max, starr); });
+      o.keine = griff === 0 && wort === 0; o.lang = max; o.frei = !(p.aus > 0) && !(p.stunT > 0) && p.inv > 0 && p.energy > 0;
+      /* Betäubung mit fast leerem Speicher: nicht nahtlos in den Ausfall */
+      lauf(D, 9, function () { p.inv = 1; p.energy = S.st.energyCap; }); frei(p); p.aus = p.anlauf = p.starr = 0; treffer(sys, p, 'mine'); o.betaeubt = p.stunT > 0; zieht(300); p.energy = 1; let da = 0, los = -1, war = -1; for (let i = 0; i < 180 && los < 0; i++) { D.update(1 / 60); if (!(p.stunT > 0) && war < 0) war = i; if (p.aus > 0) los = i; } o.pause = war >= 0 && los >= 0 ? (los - war) / 60 : -1; void da;
+      /* Waffen aus: ziehen nichts */
+      lauf(D, 3.5, function () { zieht(1); p.inv = 1; }); lauf(D, 7, function () { p.inv = 1; p.energy = S.st.energyCap; }); frei(p); p.anlauf = p.starr = 0; treffer(sys, p, 'leviathanStrahl'); zieht(300); p.energy = 5; let aus = 0; lauf(D, 1.5, function () { if (p.aus > 0) aus++; }); o.jam = aus === 0; return o;
+    });
+    t.ok('WK Totalausfall beendet eine laufende Wirkung; in ihm und im Schutz danach greift keine, er wird durch Treffer nicht länger (' + e.lang.toFixed(2) + ' s), danach ist das Schiff frei', e.beendet && e.keine && Math.abs(e.lang - SP.AUSFALL.dauer) < 0.06 && e.frei);
+    t.ok('WK nach einer Betäubung beginnt der Ausfall frühestens nach ' + Q.starr + ' s (' + e.pause.toFixed(2) + '), und schweigende Waffen lösen keinen aus', e.betaeubt && e.pause >= Q.starr - 0.05 && e.jam);
+
     /* ---------- Die Angriffe tragen sie ---------- */
     const soll = { goliath: ['goliathKanone', 0.5], hydra: ['hydraAtem', 0.6], leviathan: ['leviathanStrahl', 0.5], arachne: ['arachneSchuss', 0.99], matriarchin: ['matriarchinSchwarm', 0.4], erebos: ['erebosLanze', 0.99], narziss: ['narzissStrahl', 0.2], janus: ['frost', 0.5], fenris: ['fenrisBiss', 0.99], kronos: ['kronosZeiger', 0.99] }, fehlt = [], kurz = [];
     SP.LEVELS.forEach(function (l, i) {
@@ -109,6 +125,8 @@
     const A = SP.audio, st = {};
     const pr = A.probe(function () { A.schock(false); st.kurz = A.schockStand(); A.klar(); st.klar = A.schockStand(); A.schock(true); st.voll = A.schockStand(); A.pause(true); st.pause = A.schockStand(); A.pause(false); A.schock(true); A.music('none'); st.tod = A.schockStand(); A.schock(true); A.begin(0); st.neu = A.schockStand(); });
     const aus = function (x) { return x && !x.dumpf && !x.piep; };
+    const ae = feld(3, function (D, S, p, sys) { const o = {}; A.probe(function () { sys.moment(0.3); o.vor = A.schockStand(); o.lupe = sys.momentStand().rest; p.aus = 2; sys.wirkAusfall(2.8); o.nach = A.schockStand(); o.rest = sys.momentStand().rest; uhr(31); sys.moment(0.3); o.imAusfall = A.schockStand(); o.rest2 = sys.momentStand().rest; }); return o; });
+    t.ok('WK der Totalausfall beendet Stille, Pfeifen und Zeitlupe, sein eigener Ton bleibt klar; in ihm kommt kein großer Moment', !ae.vor || (ae.rest === 0 && ae.rest2 === 0 && aus(ae.nach) && !ae.imAusfall.piep && (ruhig || ae.lupe > 0)));
     t.ok('WK Ton: ein harter Treffer macht kurz dumpf ohne Pfeifen, nur der große Moment pfeift; Pause, Tod und Neustart beenden beides', !pr || (st.kurz.dumpf && !st.kurz.piep && aus(st.klar) && st.voll.dumpf && st.voll.piep && aus(st.pause) && aus(st.tod) && aus(st.neu) && pr.klaenge.indexOf('bumm') >= 0));
     A.music('menu'); SP.resetSave();
   });

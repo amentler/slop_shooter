@@ -4,6 +4,7 @@
      hook   reißt das Schiff zum Angreifer
    Zustand am Schiff: p.wk Art, p.wkT Restzeit, p.wkMax Dauer, p.wkRuhe Zeit, bis wieder eine greifen kann. Es läuft immer höchstens eine Wirkung,
    nie zwei zusammen und nie neben einer Betäubung nach Schwere (impact.js). Schutzimpuls und Phasenmodus verhindern sie und beenden eine laufende.
+   Der Totalausfall beendet jede (sys.wirkAusfall), in ihm greift keine; p.starr = Zeit nach einer Betäubung, in der er nicht beginnt.
    Einstieg: impact() ruft sys.wirken, wenn die Quelle hit.wk trägt. Kein Zufall: Zeitraffer bleiben wiederholbar. */
 (function () {
   'use strict';
@@ -13,7 +14,7 @@
   /* Angriff id trifft in Richtung (ux, uy). Liefert true, wenn die Wirkung griff */
   sys.wirken = function (id, ux, uy) {
     const S = G.S, p = S.p, z = Q.angriffe[id], A = z && Q.arten[z.art];
-    if (!A || p.dead || S.over || p.wkRuhe > 0 || p.stunT > 0 || p.rootT > 0 || p.flingT > 0) return false;
+    if (!A || p.dead || S.over || p.aus > 0 || p.wkRuhe > 0 || p.stunT > 0 || p.rootT > 0 || p.flingT > 0) return false;
     p.wk = z.art; p.wkT = p.wkMax = z.sek; p.wkRuhe = z.sek + Q.schutz; p.wkX = ux; p.wkY = uy;
     p.effT = Math.max(p.effT, z.sek + I.immune); p.ausRuhe = Math.max(p.ausRuhe, z.sek + I.immune);   // weder Betäubung noch Waffenausfall nach Schwere obendrauf
     p.inv = Math.max(p.inv, z.art === 'stun' ? z.sek + I.treffer.schutz : Q.inv); p.flash = 0.35;
@@ -36,10 +37,15 @@
   sys.wirkSchritt = function (dt, spiel) {
     const S = G.S, p = S.p; if (S.over) sys.momentAus();
     if (p.wkRuhe > 0) p.wkRuhe -= spiel;
+    if (p.stunT > 0 || p.flingT > 0) p.starr = Q.starr; else if (p.starr > 0) p.starr -= spiel;
     if (!(p.wkT > 0)) return;
     p.wkT -= dt;
     if (p.wk !== 'stun' && (p.skill === 'schild' || p.skill === 'phase')) { p.wkT = 0; if (p.wk === 'short') p.sDelay = 0; }
     if (p.wkT <= 0) p.wk = null;
+  };
+  /* Totalausfall (strom.js) für sek Sekunden samt Schutz danach: Er beendet eine laufende Wirkung und den Moment; bis zu seinem Ende greift keine neue, auch keine nach Schwere */
+  sys.wirkAusfall = function (sek) {
+    const p = G.S.p; p.wk = null; p.wkT = 0; p.wkRuhe = Math.max(p.wkRuhe, sek); p.effT = Math.max(p.effT, sek); p.ausRuhe = Math.max(p.ausRuhe, sek); sys.momentAus();
   };
   const laeuft = function (art) { const S = G.S; return !!S && S.p.wk === art && S.p.wkT > 0; };
   sys.wirkt = laeuft;

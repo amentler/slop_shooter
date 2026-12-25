@@ -229,12 +229,13 @@
     const S = G.S;
     const p = S.p; sys.durchgang(src);   // Strahl und Welle zeigen ihren Einschlag auch ohne Schaden (einschlag.js)
     if (S.test || p.dead || p.inv > 0 || p.skill === 'schild' || p.skill === 'phase' || S.over) return;
-    const mild = S.endlos && S.endlos.sturm ? S.endlos.sturm.z.haerte : null, grenze = SP.trefferGrenze(S.stufe, src) * (S.st.hull + S.maxShield) * (mild ? mild[1] : 1); d = Math.min(mild ? d * mild[0] : d, grenze);   // nie tödlich aus voller Gesundheit
-    p.sDelay = S.st.sDelay; p.inv = p.hitT = 0.35; p.flash = 0.25; FX.stop(0.03);
-    SP.audio.play(p.shield >= d ? 'shieldHit' : 'hullHit', { s: d / (S.st.hull + S.maxShield) });
+    const aus = p.aus > 0, schutz = aus ? 0 : p.shield;   // im Totalausfall hält der Schild nichts ab
+    const mild = S.endlos && S.endlos.sturm ? S.endlos.sturm.z.haerte : null, grenze = SP.trefferGrenze(S.stufe, src) * (S.st.hull + (aus ? 0 : S.maxShield)) * (mild ? mild[1] : 1); d = Math.min(mild ? d * mild[0] : d, grenze);   // nie tödlich aus voller Gesundheit
+    p.sDelay = S.st.sDelay; p.inv = p.hitT = aus ? SP.AUSFALL.treffer : 0.35; p.flash = 0.25; FX.stop(0.03);
+    SP.audio.play(schutz >= d ? 'shieldHit' : 'hullHit', { s: d / (S.st.hull + S.maxShield) });
     let a = 0;
     const E = sys.eigenSchild(src), vorbei = d * E.huelle; d -= vorbei;   // Railgun geht teils vorbei, Strahlen zehren stärker am Schild (schild.js)
-    if (p.shield > 0) { a = Math.min(p.shield, d * E.schild); d -= a / E.schild; const zuviel = Math.max(0, a + d + vorbei - grenze), h = Math.min(d, zuviel); d -= h; a -= zuviel - h; p.shield -= a; }   // die Grenze gilt auch mit Schildfaktor
+    if (schutz > 0) { a = Math.min(schutz, d * E.schild); d -= a / E.schild; const zuviel = Math.max(0, a + d + vorbei - grenze), h = Math.min(d, zuviel); d -= h; a -= zuviel - h; p.shield -= a; }   // die Grenze gilt auch mit Schildfaktor
     treffer(src, a, d + vorbei, dx, dy);
   }
   /* Bucht einen Treffer: a vom Schild (schon abgezogen), d von der Hülle, dann Wirkung oder Untergang. wer = Gegner eines Zusammenstoßes (rammen.js):
@@ -390,7 +391,7 @@
   function fireCharge(w, over) {
     const S = G.S;
     const p = S.p;
-    if (!over) p.heat += w.heatBase / w.rate * (1 - w.cut * p.pf);
+    if (!over) p.heat += w.heatBase / w.rate * (1 - w.cut);
     if (S.kern) sys.kernHeizt(w, 1 / w.rate);   // Kernschmelze: jeder eigene Schuss heizt den Reaktor (js/game/kern.js)
     w.fireT = 1 / w.rate; w.ready = false; w.flashT = 0.22; S.shake = Math.max(S.shake, 2 + 2 * w.tier);
     const mx = p.x + w.mx * K.ship, my = p.y + w.my * K.ship;
@@ -405,7 +406,7 @@
   function chargeStep(dt, boost, w, over) {
     if (w.fireT > 0) { w.fireT -= dt * boost; if (w.fireT <= 0) { w.fireT = 0; w.ready = true; SP.audio.play('skillReady'); } }
     else w.ready = true;
-    if (w.ready && (w.sogT > 0 || w.trig || ((sys.auto() || (w.co && !sys.stille())) && enemyInView()))) {
+    if (w.ready && (w.sogT > 0 || w.trig || (((sys.auto() && !G.S.spar) || (w.co && !sys.stille())) && enemyInView()))) {
       if (!sys.wildHat(w, 'lade')) fireCharge(w, over);
       else if (sys.sog(w, dt)) { w.sogT = 0; fireCharge(w, over); w.fireT = Math.max(0.05, w.fireT - w.sogD); }
     }
@@ -552,8 +553,6 @@
     for (const o of S.enemies) if (o !== h.e && !o.dead && o.y > -o.r && sys.near(o, x, y, w.explode)) dot(o, dps * T * 0.5);
   }
   /* Energie auf einmal ausgeben (Fähigkeiten): nur, wenn danach noch etwas übrig ist */
-  function stromReicht(kosten) { const p = G.S.p; return !(p.aus > 0) && p.energy > kosten; }
-  function stromZahle(kosten) { const p = G.S.p; p.energy = Math.max(0, p.energy - kosten); }
   function useSkill() {
     const S = G.S;
     const p = S.p;
@@ -601,7 +600,7 @@
   }
   /* Rettungsnetz: Ein Wert, der keine endliche Zahl ist, steckt sonst alle folgenden an und bliebe bis zum Ende des Flugs. Ein solcher
      Wert ist immer ein Fehler im Spiel; S.geheilt zählt die Fälle, die Prüfungen verlangen 0. */
-  const RUHE = { heat: 0, kuehl: 0, pf: 1, vx: 0, vy: 0, bank: 0, sDelay: 0, cd: 0, skillT: 0, inv: 0, hitT: 0 };
+  const RUHE = { heat: 0, kuehl: 0, vx: 0, vy: 0, bank: 0, sDelay: 0, cd: 0, skillT: 0, inv: 0, hitT: 0 };
   function heile() {
     const S = G.S, p = S.p; let summe = p.energy + p.hull + p.shield + p.x + p.y + p.tx + p.ty;
     for (const k in RUHE) summe += p[k];
@@ -611,7 +610,7 @@
     for (const k in soll) if (!isFinite(p[k])) p[k] = soll[k];
     if (!isFinite(p.tx + p.ty)) { p.tx = p.x; p.ty = p.y; }
     for (const w of S.weapons) if (!isFinite(w.fireT)) w.fireT = w.charge ? 1 / w.rate : 0;
-    for (const e of S.enemies) if (!isFinite(e.hp)) e.hp = e.maxhp;   // Dauerstrahlen rechnen ihren Schaden mit p.pf
+    for (const e of S.enemies) if (!isFinite(e.hp)) e.hp = e.maxhp;   // Dauerstrahlen rechnen ihren Schaden je Bild
     S.geheilt = (S.geheilt || 0) + 1;
   }
   function updatePlayer(dt) {
@@ -624,23 +623,21 @@
       if (p.inv > 0) p.inv -= dt;
       if (p.hitT > 0) p.hitT -= dt;   // Schutz nach einem echten Treffer – nur in ihm rammt das Schiff weiter (nicht bei god=1)
       if (p.flash > 0) p.flash -= dt;
-      const held = sys.impactStep(dt);   // Trefferwirkungen: Stoß, Betäubung, Festhalten – held = das Schiff nimmt keine Steuerung an
+      const tot = p.aus > 0; if (tot) sys.ausfallSchritt(dt);
+      const held = sys.impactStep(dt) || tot;   // Trefferwirkungen: Stoß, Betäubung, Festhalten – held = das Schiff nimmt keine Steuerung an
       const phase = p.skill === 'phase';
       let kx = (keys.ArrowRight || keys.KeyD ? 1 : 0) - (keys.ArrowLeft || keys.KeyA ? 1 : 0);
       let ky = (keys.ArrowDown || keys.KeyS ? 1 : 0) - (keys.ArrowUp || keys.KeyW ? 1 : 0);
       /* Flug mit leichter Trägheit: die Geschwindigkeit nähert sich dem Sollwert an, statt sofort zu springen. */
       /* Energie: jede Komponente zieht nach Nutzung (SP.ENERGY) – Antrieb beim Bewegen, Schild beim Laden, Kühlung nach Auslastung
-         (p.kuehl, 0 bis 1), Traktorstrahl beim Anziehen (p.zieht), Waffen beim Feuern. Leerer Speicher: p.pf dämpft. */
-      const EN = SP.ENERGY, charging = p.sDelay <= 0 && p.shield < S.maxShield;
+         (p.kuehl, 0 bis 1), Traktorstrahl beim Anziehen (p.zieht), Waffen beim Feuern (js/game/strom.js). Im Ausfall (p.aus) steht das Schiff still. */
+      const EN = SP.ENERGY, charging = !tot && p.sDelay <= 0 && p.shield < S.maxShield;
       const vfull = st.speed * (phase ? 1.4 : 1);
       const thrust = Math.min(1, Math.sqrt(p.vx * p.vx + p.vy * p.vy) / vfull);
-      const repairing = st.repair > 0 && p.hull < st.hull;
-      let demand = st.drawBoost * (0.15 + 0.85 * thrust) + (charging ? st.drawShield : 0) + (repairing ? st.drawRepair : 0) + (p.zieht ? st.drawMagnet : 0) + EN.cool * st.cool * p.kuehl;
-      if (!p.overheat && !S.over) { const busy = S.enemies.length ? 1 : EN.idle; for (const w of S.weapons) if (w.on) demand += (w.draw + (w.co ? st.drawCo : 0)) * busy; }   // Waffen und ihre Kühler; ohne Gegner Sparbetrieb
-      p.energy = Math.max(0, Math.min(st.energyCap, p.energy + (st.energyGen - demand) * dt));
-      p.pf = p.energy > 0 ? 1 : Math.min(1, st.energyGen / demand);
-      const vmax = vfull * (EN.BOOST_MIN + (1 - EN.BOOST_MIN) * p.pf) * sys.wirkTempo(), dz = dt / sys.zeitK;   // dz: In der Zeitlupe folgt das Schiff dem Finger in echter Zeit (moment.js)
-      if (repairing) p.hull = Math.min(st.hull, p.hull + st.repair * p.pf * dt);
+      const repairing = !tot && st.repair > 0 && p.hull < st.hull;
+      const strom = tot ? 0 : sys.stromSchritt(dt, st.drawBoost * (0.15 + 0.85 * thrust), (charging ? st.drawShield : 0) + (repairing ? st.drawRepair : 0) + (p.zieht ? st.drawMagnet : 0), EN.cool * st.cool * p.kuehl);
+      const vmax = vfull * sys.wirkTempo(), dz = dt / sys.zeitK;   // dz: In der Zeitlupe folgt das Schiff dem Finger in echter Zeit (moment.js)
+      if (repairing) p.hull = Math.min(st.hull, p.hull + st.repair * strom * dt);
       /* Flug: leichte Beschleunigung und leichtes Abbremsen, aber kein Zurückfedern.
          Tasten: Schub in Richtung der Tasten; ohne Taste bremst das Schiff aus und bleibt stehen, wo es ausrollt.
          Ziehen: das Schiff fliegt zum Zielpunkt und bremst davor rechtzeitig ab (Bremsen greift schneller als
@@ -649,7 +646,7 @@
          Verhältnis von Bremsen zu Vorhalten bleibt also gleich. Die Geschwindigkeit nähert sich dem Sollwert höchstens
          ganz an (k ≤ 1) und der Sollwert reicht je Bild nie über den Zielpunkt hinaus: das Schiff wird nie zurückgezogen. */
       let wx, wy, tau; const agil = st.agility * sys.grip();   // nach einem schweren Stoß greift die Steuerung erst weich wieder
-      if (held) { wx = 0; wy = 0; tau = 0.05; p.tx = p.x; p.ty = p.y; }
+      if (held) { wx = 0; wy = 0; tau = tot ? 0.2 : 0.05; p.tx = p.x; p.ty = p.y; }
       else if (kx || ky) {
         const l = Math.sqrt(kx * kx + ky * ky);
         wx = kx / l * vmax * 1.4; wy = ky / l * vmax * 1.4; tau = 0.10 / agil;
@@ -674,14 +671,14 @@
       sys.terrainPush(p);
       p.bank += (Math.max(-1, Math.min(1, p.vx / (vmax * 1.2))) - p.bank) * Math.min(1, dt / 0.12);
       if (p.reflectT > 0) p.reflectT -= dt;
-      if (p.sDelay > 0) p.sDelay -= dt; else if (charging) p.shield = Math.min(S.maxShield, p.shield + st.regen * p.pf * dt);
+      if (p.sDelay > 0) p.sDelay -= dt; else if (charging) p.shield = Math.min(S.maxShield, p.shield + st.regen * strom * dt);
 
       /* Wingmen folgen versetzt und feuern Standardgeschosse */
       for (let i = 0; i < S.wings.length; i++) {
         const w = S.wings[i], side = i % 2 ? 1 : -1, rank = (i >> 1) + 1, f = Math.min(1, dt / 0.16);
         w.x += (p.x + side * 28 * K.ship * rank - w.x) * f; w.y += (p.y + 12 * K.ship * rank - w.y) * f;
       }
-      if (S.wings.length && !S.over && !sys.wingStill()) {
+      if (S.wings.length && !S.over && !(p.aus > 0) && !sys.wingStill()) {
         S.wingT -= dt;
         if (S.wingT <= 0) {
           S.wingT = 0.45;
@@ -693,18 +690,19 @@
 
       /* Hitze: aktive Waffen heizen auf, die Kühlung führt ab; bei 100 ist die Bewaffnung gesperrt. */
       S.beams.length = 0;
-      if (dt > 0) p.kuehl = Math.min(1, p.heat / (st.cool * (S.kuehl || 1) * dt));   // so viel ihrer Leistung braucht die Kühlung in diesem Bild
-      p.heat = Math.max(0, p.heat - st.cool * (S.kuehl || 1) * dt);   // kuehl: Hitze oder Kälte des Umfelds (umfeld.js)
+      const kv = st.cool * (S.kuehl || 1) * dt, KQ = SP.KUEHLUNG, weg = Math.min(p.heat, kv * (KQ.kalt + (1 - KQ.kalt) * Math.min(1, p.heat / KQ.voll)));   // S.kuehl: Hitze oder Kälte des Umfelds (umfeld.js)
+      if (dt > 0) p.kuehl = Math.min(1, weg / kv);   // so viel ihrer Leistung braucht die Kühlung in diesem Bild
+      p.heat -= weg;
       if (p.overheat && p.heat <= SP.HEAT_RESUME) p.overheat = false;
       const stumm = sys.stumm();
-      if (!S.over && !p.overheat && !stumm) {   // betäubt, geschleudert oder nach einem Zusammenstoß: die Waffen schweigen
-        const over = p.skill === 'overcharge', boost = (phase ? 1.5 : over ? 1.3 : 1) * (SP.ENERGY.WEAPON_MIN + (1 - SP.ENERGY.WEAPON_MIN) * p.pf);   // ohne Strom feuern die Waffen langsamer
+      if (!S.over && !p.overheat && !stumm) {   // betäubt, geschleudert, nach einem Zusammenstoß oder ohne Strom (strom.js): die Waffen schweigen
+        const over = p.skill === 'overcharge', boost = phase ? 1.5 : over ? 1.3 : 1;
         for (const w of S.weapons) {
           if (sys.ausgefallen(w)) continue;   // nach einem schweren Treffer (impact.js)
           if (w.charge) { chargeStep(dt, boost, w, over); continue; }   // aufladende Waffen: laden immer, feuern auf Knopfdruck
           if (!w.on) continue;
           if (S.kern) sys.kernHeizt(w, dt * boost);
-          if (!over) p.heat += w.heatBase * (1 - w.cut * p.pf) * boost * dt;   // höhere Feuerrate (Phasenmodus) heizt entsprechend mehr; ohne Strom kühlt der Waffenkühler nicht
+          if (!over) p.heat += w.heatBase * (1 - w.cut) * boost * dt;   // höhere Feuerrate (Phasenmodus) heizt entsprechend mehr
           if (w.form === 'beam' && !w.rail) { updateBeam(dt, boost, w); continue; }
           w.fireT -= dt * boost;
           if (w.form === 'aura') { if (w.fireT <= 0) { w.fireT = 1 / w.rate; sys.aura(w); } continue; }   // Rohstoff: nur am Schiff
@@ -715,7 +713,7 @@
       }
       else if (!S.over && !stumm) for (const w of S.weapons) if (w.charge) entladen(w, dt);   // überhitzt: nur Begonnenes
     } else S.beams.length = 0;
-    if (!S.over) SP.audio.flags(p.overheat, p.pf < 1 && !p.dead, !!S.ship.skill && p.cd <= 0);
+    if (!S.over) SP.audio.flags(p.overheat, !!S.ship.skill && p.cd <= 0 && sys.stromReicht(SP.ENERGY.skill));
     SP.audio.action(S);
 
     for (const w of S.weapons) if (w.aimFx > 0) w.aimFx -= dt;   // Zielanzeige des Scharfschützengewehrs verblasst
@@ -753,7 +751,7 @@
     /* Münzen: fallen aus zerstörten Gegnern, werden angezogen und zählen erst beim Einsammeln */
     for (const m of S.coins) {
       m.t += dt;
-      const dx = p.x - m.x, dy = p.y - m.y, d2 = dx * dx + dy * dy, reach = st.coinReach, pull = S.over === 'win' || (!p.dead && d2 < reach * reach);
+      const dx = p.x - m.x, dy = p.y - m.y, d2 = dx * dx + dy * dy, reach = st.coinReach, pull = S.over === 'win' || (!p.dead && !(p.aus > 0) && d2 < reach * reach);
       if (pull) { p.zieht = true; const d = Math.sqrt(d2) || 1, v = S.over === 'win' ? 620 : Math.min(SP.COIN_MAGNET.max, SP.COIN_MAGNET.pull + reach); m.x += dx / d * v * dt; m.y += dy / d * v * dt; m.vx = m.vy = 0; }
       else { m.vx *= Math.pow(0.05, dt); m.vy += (60 - m.vy) * Math.min(1, dt * 3); m.x += m.vx * dt; m.y += m.vy * dt; }
       m.x = sys.freeX(m.x, m.y, SP.COINS.margin);   // Gangwände schieben Münzen vor sich her: sie bleiben erreichbar
@@ -769,7 +767,7 @@
       u.t += dt;
       const dx = p.x - u.x, dy = p.y - u.y, d2 = dx * dx + dy * dy;
       const won = S.over === 'win';   // nach dem Sieg geht auch kein Upgrade verloren
-      if (!p.dead && (won || d2 < st.reach * st.reach)) { p.zieht = true; const d = Math.sqrt(d2) || 1, v = won ? 620 : 260; u.x += dx / d * v * dt; u.y += dy / d * v * dt; }
+      if (!p.dead && (won || (!(p.aus > 0) && d2 < st.reach * st.reach))) { p.zieht = true; const d = Math.sqrt(d2) || 1, v = won ? 620 : 260; u.x += dx / d * v * dt; u.y += dy / d * v * dt; }
       else { u.y += 65 * dt; u.x = sys.freeX(u.x, u.y, 14); }
       if (!p.dead && d2 < 26 * 26) { u.dead = true; applyPickup(u.type, u.w); }
       else if (u.y > V.H + 30 && S.over !== 'win') { u.dead = true; if (S.ber) sys.mWeg(u); }   // nach dem Sieg geht kein Fundstück mehr verloren (finish)
@@ -778,6 +776,6 @@
   }
 
   Object.assign(sys, { railTrail: railTrail, dot: dot, flushDmg: flushDmg, damage: damage, kill: kill, hurt: hurt, dropCoins: dropCoins, dropPickup: dropPickup, dropSmall: dropSmall, applyPickup: applyPickup, keepPickup: keepPickup,
-    refreshStats: refreshStats, shoot: shoot, strahl: updateBeam, fireAngle: fireAngle, useSkill: useSkill, stromReicht: stromReicht, stromZahle: stromZahle, treffer: treffer, updateBlasts: updateBlasts,
+    refreshStats: refreshStats, shoot: shoot, strahl: updateBeam, fireAngle: fireAngle, useSkill: useSkill, treffer: treffer, updateBlasts: updateBlasts,
     updateDropTimer: updateDropTimer, updatePlayer: updatePlayer, updateShots: updateShots, updateDrops: updateDrops });
 })();
