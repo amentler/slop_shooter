@@ -37,21 +37,33 @@
         2: { name: 'chain', satz: 'five tanks close together set each other off', tempo: 55, liste: [[0, 0.24], [0.6, 0.4], [1.2, 0.24], [1.2, 0.56], [1.8, 0.4]] }
       }
     },
-    /* Geschosswand: abstand = Weg zwischen zwei Geschossen, r = ihr Radius (vor dem Faktor 0,9 aus eShot; klein genug für die Schockwelle, SP.STOSS.stoss.schuss),
-       warn = Ansage mindestens, reserve = so lange ist die Welle spätestens vor dem Aufprall wieder geladen, vor = Abstand zum Startplatz, bei dem gerechnet wird,
-       reicht = so weit muss eine Welle reichen, schaden = Anteil von Hülle und Schild, einmal je Wand */
+    /* Geschosswand: Stufe 1 aus Geschossen, Stufe 2 aus Felsbrocken. schaden = Anteil von Hülle und Schild, einmal je Wand; grenze = eigene Treffergrenze statt SP.IMPACT.cap,
+       schutz = Sekunden unverwundbar danach, warn = Ansage mindestens, wer = Urheber im Bericht, txt und hinweis = Ansage.
+         Geschosse: abstand = Weg zwischen zweien, r = Radius (vor dem Faktor 0,9 aus eShot), drift = seitliches Tempo der Wand: Mit ihr wandert die Lücke. weit = nur so nah vor der
+         Mündung reißt eine Welle die Wand auf, luecke = so breit; reicht = so weit muss eine Welle überhaupt reichen; reserve = so lange ist sie spätestens vor dem Aufprall wieder
+         geladen, vor = Abstand zum Startplatz, bei dem gerechnet wird; form = so lange breitet sich die Wand eines Bosses von ihm aus, platz = mindestens so weit vor dem Schiff
+         Brocken: reihen, weg = Abstand der Reihen, stein = Breite eines Brockens, riss = Breite des einen, der zerbricht, hp = sein Leben mal hpMul, versatz = [von, bis] Weg zum Riss der nächsten Reihe */
     wand: {
-      name: 'Bullet Wall', typ: 'wand', hinweis: 'Your shockwave tears a gap', abstand: 13, r: 5.6, warn: 1.2, reserve: 1.2, vor: 60, reicht: 100,
-      stufen: { 1: { name: 'closed', satz: 'no way around: tear a gap with a charged wave', tempo: 95, schaden: 0.17 } }
+      name: 'Bullet Wall', typ: 'wand', abstand: 13, r: 5.6, reserve: 1.2, vor: 60, reicht: 100, weit: 85, luecke: 104, grenze: 0.45, schutz: 1, form: 0.5, platz: 230,
+      stufen: {
+        1: { name: 'closed', satz: 'no way around: tear a gap with a charged wave', wer: 'Bullet Wall', txt: 'BULLET WALL', hinweis: 'Shockwave up close, then slip through', warn: 1.2, tempo: 95, drift: 42, schaden: 0.4 },
+        2: { name: 'asteroids', satz: 'two rows of rock: shoot the cracked boulder in each', wer: 'Asteroid Wall', txt: 'ASTEROID WALL', hinweis: 'Shoot the cracked boulder', warn: 1.6, tempo: 62, schaden: 0.36, reihen: 2, weg: 165, stein: 46, riss: 100, hp: 60, versatz: [120, 190] }
+      }
     }
   };
-  /* Proben im Prüfstand (SP.PROBEN, js/game/mech.js) und ?mech=: Stärke wie in Mission idx (ab 0). mal = so oft kommt der Baustein, takt = Sekunden dazwischen je Stufe; wellen = Begleitung */
+  /* Proben im Prüfstand (SP.PROBEN, js/game/mech.js) und ?mech=: Stärke wie in Mission idx (ab 0). mal = so oft kommt der Baustein, takt = Sekunden dazwischen je Stufe; wellen = Begleitung;
+     leih = fliegt mit dem Flugzeug dieses Sondereinsatzes und in seiner Stärke; alle = eine einzige Probe, in der sich diese Bausteine abwechseln;
+     boss = Zeilen für den Kampf gegen den Boss des Sondereinsatzes am Ende (mit dessen Leben und Schaden) */
   SP.MECH_PROBE = {
     idx: 6,
     mauer: { mal: 3, takt: [20, 26], wellen: [[7, 'drone', 4, 0.5, 's'], [14, 'jaeger', 3, 0.5, 's'], [28, 'schuetze', 2, 0.5, 'v'], [36, 'drone', 6, 0.35, 's'], [50, 'jaeger', 4, 0.4, 'r']] },
     schott: { mal: 4, takt: [15, 15, 20], wellen: [[8, 'drone', 4, 0.5, 's'], [23, 'jaeger', 3, 0.5, 's'], [38, 'schuetze', 2, 0.5, 'v'], [52, 'drone', 6, 0.35, 's']] },
     tank: { mal: 3, takt: [18, 16], wellen: [[2, 'drone', 8, 0.4, 's'], [6, 'jaeger', 4, 0.5, 's'], [18, 'schuetze', 3, 0.6, 's'], [22, 'drone', 10, 0.3, 's'], [36, 'panzer', 2, 0.6, 'v'], [40, 'jaeger', 6, 0.4, 's']] },
-    wand: { mal: 3, takt: [18], leih: 'ez-morgenstern', wellen: [[4, 'drone', 6, 0.3, 's'], [13, 'jaeger', 4, 0.4, 's'], [22, 'drone', 8, 0.3, 's'], [31, 'kamikaze', 6, 0.2, 's']] }   // leih: fliegt mit dem Flugzeug dieses Sondereinsatzes
+    wand: {
+      mal: 2, takt: [17], leih: 'ez-morgenstern', alle: 'wand:1,wand:2', name: 'Bullet Wall',
+      wellen: [[4, 'drone', 6, 0.3, 's'], [12, 'jaeger', 5, 0.35, 's'], [20, 'jaeger', 4, 0.4, 'r'], [31, 'schuetze', 3, 0.5, 'v'], [37, 'drone', 8, 0.3, 's'], [46, 'kamikaze', 7, 0.2, 's'], [55, 'jaeger', 4, 0.4, 'r']],
+      boss: [{ kind: 'wand', stufe: 1, boss: 8, wieder: 30 }, { kind: 'wand', stufe: 2, reihen: 1, boss: 23, wieder: 30 }]
+    }
   };
 
   /* Gelände-Gegner der Bausteine (Felder wie in js/data/world.js). mech: zählt nicht als Abschuss und steht bei selbstzielenden Waffen hinten an;
