@@ -67,7 +67,6 @@ text-satz	js/model/refund.js	1
 text-satz	js/model/save.js	4
 text-satz	js/model/traits.js	1
 text-satz	js/model/wild.js	7
-doku-pfad	ARCHITEKTUR.md	30
 bom	serve.ps1	1
 bom	tools/balance/balrun.ps1	1
 bom	tools/gegner/schau.ps1	1
