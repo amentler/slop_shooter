@@ -40,7 +40,7 @@
   const malen = gfx.drawEnemy;
   gfx.drawEnemy = function (c, e, t) {
     malen(c, e, t);
-    if (e.mehr && e.boss) { for (const m of e.mehr) { e.arm = m; gfx.drawArm(c, e, t); } e.arm = null; }
+    if (e.mehr && e.boss && !e.nyx) { for (const m of e.mehr) { e.arm = m; gfx.drawArm(c, e, t); } e.arm = null; }
   };
   /* Die Achse zeigt, worum gespiegelt wird: ein feiner Lichtsaum im Eis */
   gfx.TER.achse = function (c, b, t) {
