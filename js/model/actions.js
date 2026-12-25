@@ -82,7 +82,7 @@
   A.upItem = function (k, slot) {
     const p = SP.parseGear(k), into = slot >= 0;
     if (!p || (into ? !fitOk(p.d.art, slot) || SP.fitAt(SP.save.ship, p.d.art, slot) !== k : SP.gearFree(k) < 1)) return no('none');
-    if (p.lvl >= SP.EQ_MAX_LVL) return no('max');
+    if (p.lvl >= SP.gearMax(p.id)) return no('max');
     const r = { lvl: p.lvl + 1 };
     return buy(SP.itemUpCost(p.id, p.lvl), function () { r.key = SP.gearRaise(k, into ? { kind: p.d.art, slot: slot } : null); }, r);
   };
@@ -190,10 +190,22 @@
     if (SP.offer().indexOf(rid) < 0) return no('nooffer');
     return buy(SP.RECIPE_PRICE, function () { SP.learn(rid); SP.offer(); }, { id: rid });
   };
+  /* Würfelt das Angebot des Händlers neu: kostenlos, SP.RECIPE_OFFER.wuerfe mal zwischen zwei Flügen.
+     why: 'closed' · 'max' – Würfe verbraucht · 'none' – es gibt kein anderes unbekanntes Rezept. Liefert left = Würfe, die bleiben. */
+  A.rerollOffer = function () {
+    const why = SP.wurfWarum();
+    if (why) return no(why);
+    return done({ offer: SP.rerollOffer(), left: SP.wuerfeFrei() });
+  };
   /* Trägt ein Rezept als bekannt ein (Fund, Entwicklerhilfe). */
   A.learn = function (rid) {
     if (!SP.recipeOf(rid)) return no('none');
     return SP.learn(rid) ? done({ id: rid }) : no('known');
+  };
+  /* Der Spieler hat das Rezept selbst gefunden, ohne zu bauen: dazu der Entdeckerlohn. */
+  A.entdecken = function (rid) {
+    if (!SP.recipeOf(rid)) return no('none');
+    return SP.knows(rid) ? no('known') : done({ id: rid, lohn: SP.selbstEntdeckt(rid) });
   };
   /* Entwicklermodus ein- oder ausschalten (SP.dev). */
   A.setDev = function (v) { SP.save.dev = !!v; return done(); };
@@ -247,11 +259,17 @@
     const nk = SP.setRate(k, n, slot);
     return nk ? done({ key: nk }) : no('none');
   };
+  /* Waffenstufe senken oder wieder anheben, höchstens bis zur eingebauten: ebenso kostenlos und jederzeit. */
+  A.setLevel = function (k, n, slot) {
+    const nk = SP.setLevel(k, n, slot);
+    return nk ? done({ key: nk }) : no('none');
+  };
 
   /* ---------- Einstellungen und Spielstand ---------- */
   A.setBloom = function (v) { SP.save.bloom = !!v; return done(); };
   A.setHilfe = function (v) { SP.save.hilfe = !!v; return done(); };
   A.setShake = function (v) { SP.save.shake = !!v; return done(); };
+  A.setBlitze = function (v) { SP.save.blitze = !!v; return done(); };
   A.setVibe = function (v) { SP.save.vibe = !!v; return done(); };
   /* Grafik: 'auto' (Stufe nach Bildrate), 'hoch' oder 'spar'; anderes zählt als auto. */
   A.setGrafik = function (v) { SP.save.grafik = v === 'hoch' || v === 'spar' ? v : 'auto'; return done(); };
@@ -266,7 +284,7 @@
   A.importSave = function (text) {
     if (!SP.importSave(text)) return no('none');
     SP.emit('save');
-    return { ok: true };
+    return { ok: true, gespeichert: SP.gespeichert };
   };
   A.resetSave = function () { SP.resetSave(); SP.bericht.loeschen(); SP.emit('save'); return { ok: true }; };
   A.dropBrokenSave = function () { SP.dropBrokenSave(); SP.emit('save'); return { ok: true }; };
@@ -303,25 +321,28 @@
   };
   /* Missionsende: die eingesammelten Credits bleiben immer; ein Sieg bringt dazu die Prämie des Levels (reward) und beim
      ersten Abschluss dieser Mission einmalig den Erstbonus (first), schließt es ab und schaltet das nächste frei.
-     idx = Index in SP.LEVELS (im Testgelände gibt es kein Level: nur die Credits zählen).
+     idx = Index der Mission, SP.missionVon (im Testgelände gibt es kein Level: nur die Credits zählen).
      Schon ausgezahlte Etappenprämien gehen von reward ab; nach einer Zerstörung kommt die Bergung dazu (salvage, aus earned =
      in dieser Etappe eingesammelt; js/model/run.js).
      Meldet reward und first einzeln, bonus = beides zusammen, total = alles, was dieser Flug gutgeschrieben hat. */
   A.missionEnd = function (r) {
-    const s = SP.save, L = SP.LEVELS[r.idx], win = !!(r.win && L);
+    const s = SP.save, L = SP.missionVon(r.idx), win = !!(r.win && L);
     const run = L ? SP.runEnd(L, win, r.earned) : { reward: 0, salvage: 0 };
     const reward = run.reward, first = win && !s.completed[L.id] ? L.first || 0 : 0;
     s.credits = Math.min(SP.ECO.cap, s.credits + r.credits + reward + first + run.salvage);
     if (win) {
       s.completed[L.id] = true;
-      s.unlocked = Math.min(SP.LEVELS.length, Math.max(s.unlocked, r.idx + 2));
+      if (r.idx < SP.LEVELS.length) s.unlocked = Math.min(SP.LEVELS.length, Math.max(s.unlocked, r.idx + 2));   // Zusatzeinsätze schalten nichts frei
     }
+    /* Eine Mission mit frei öffnet die nächste auch nach so vielen Niederlagen */
+    const vorbei = !win && !!L && SP.missionVorbei(L) && s.unlocked === r.idx + 1 && r.idx + 1 < SP.LEVELS.length;
+    if (vorbei) s.unlocked++;
     /* Nach jedem Flug gibt es etwas zu kombinieren – auch nach einem gescheiterten: fehlt ein Paar, liegt ein Partner bei. */
     const gift = L && SP.partner([1, 1, 1]);
-    if (gift) SP.invAdd(gift.id, gift.lvl, 1);
+    if (gift) SP.markNew(SP.invAdd(gift.id, gift.lvl, 1));   // liegt als neu im Lager: Das Ergebnisfenster zählt es am Knopf zur Werkstatt mit
     const fund = L ? SP.gearFind(r.earned === undefined ? r.credits : r.earned, L.reward) : null;   // gefundenes Gerät: gleich eingebaut (js/model/items.js)
     if (L) SP.rollOffer();   // nach jedem Flug bietet der Händler andere Rezepte an (nicht nach dem Testgelände)
-    return done({ bonus: reward + first, reward: reward, first: first, salvage: run.salvage, total: r.credits + reward + first + run.salvage, gift: gift || null, fund: fund });
+    return done({ bonus: reward + first, reward: reward, first: first, salvage: run.salvage, total: r.credits + reward + first + run.salvage, gift: gift || null, fund: fund, vorbei: vorbei });
   };
 
 })();

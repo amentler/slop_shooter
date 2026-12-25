@@ -28,7 +28,7 @@
   L.erzwingen = true; L.webgl(q.get('gl') !== '0');
   if (q.get('grafik')) SP.save.grafik = q.get('grafik'); else gfx.quality.halten();
   SP.save.bloom = q.get('bloom') !== '0'; SP.devForce = true; if (!P.an() && !P.betreten()) throw new Error('Prüfstand geht nicht auf'); SP.save.bloom = q.get('bloom') !== '0';
-  (q.get('fall') || 'm7-stark,m8-stark,m9-stark,m10-stark,wild1,wild2,wild3').split(',').forEach(function (id) {
+  (q.get('fall') || 'm7-stark,m8-stark,m9-stark,m11-stark,wild1,wild2,wild3').split(',').forEach(function (id) {
     const probe = id === 'schleich' ? { karte: SP.SCHLEICH, m: SP.SCHLEICH.idx } : SP.PROBEN.filter(function (x) { return x.id === id; })[0], s = WILD[id] || SP.szenario.von(probe ? 'm9-stark' : id); P.setze(SP.szenario.bau(s), true); SP.save.bloom = q.get('bloom') !== '0';
     z = 5; SP.rng = rng; w0.Math.random = rng;
     if (probe) { G.sonder = probe.karte; G.start(probe.m, 0); } else G.start(s.m, 0); const D = G.dev(); G.pilot(2);

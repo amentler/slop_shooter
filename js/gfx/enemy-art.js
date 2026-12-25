@@ -238,7 +238,7 @@
     c.fillStyle = '#0a1020'; c.fillRect(-2.4, 4, 4.8, 10); c.strokeStyle = '#dfeaff'; c.lineWidth = 1; c.strokeRect(-2.4, 4, 4.8, 10);
   });
   E.bollwerk = function (c, e, t, fl) {
-    const w = e.block ? 0 : 1; e.op = e.op === undefined ? w : e.op + (w - e.op) * 0.16;
+    const w = e.block ? 0 : 1, d = Math.max(0, Math.min(0.1, t - (e.opT === undefined ? t : e.opT))); e.opT = t; e.op = e.op === undefined ? w : e.op + (w - e.op) * (1 - Math.pow(0.84, d * 60));   // je Zeit, nicht je Bild
     const o = e.op, S = SP.game.S;
     flame(c, 'bollwerk', 0, -12, 0.8, 0.8, t); art.put(c, 'bollwerk-b', 0, 0, 0, 1, 1, fl);
     glow(c, 0, 0, 4 + 5 * o, o > 0.5 ? '#ffffff' : C.bollwerk, 0.9);
@@ -358,7 +358,7 @@
       const o = e.loot ? 0 : 0.35 + 0.2 * Math.sin(e.t * 6);
       flame(c, 'elster', -8, -5, 0.5, 0.9, t); flame(c, 'elster', 8, -5, 0.5, 0.9, t);
       art.put(c, 'elster-g', 5, 12, -o, 1, 1, fl); art.put(c, 'elster-g', -5, 12, o, -1, 1, fl); art.bank(c, 'elster', b, fl);
-      if (e.loot) { const d = SP.PICKUPS[e.loot.type]; c.beginPath(); for (let i = 0; i < 6; i++) c.lineTo(Math.cos(i * TAU / 6) * 8, 17 + Math.sin(i * TAU / 6) * 8); c.closePath(); gfx.neon(c, d.color, 1.6, 0.35); c.fillStyle = '#ffffff'; c.font = '700 9px system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(d.sym, 0, 17.5); c.textBaseline = 'alphabetic'; }
+      if (e.loot) { const d = SP.PICKUPS[e.loot.type]; c.beginPath(); for (let i = 0; i < 6; i++) c.lineTo(Math.cos(i * TAU / 6) * 8, 17 + Math.sin(i * TAU / 6) * 8); c.closePath(); gfx.neon(c, d.color, 1.6, 0.35); art.put(c, gfx.beuteBild(e.loot.type), 0, 17, 0, 0.62, 0.62, 0); }
     };
   }
   /* Hüter: Ring mit drei Speichen um einen ruhigen Kern; Lichtfäden zu den Geschützten zeichnet gfx/enemies.js */

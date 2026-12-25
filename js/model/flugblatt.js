@@ -2,7 +2,7 @@
    stehen darin ausgeschrieben, damit er auch nach einer Änderung am Szenario noch stimmt. Keine Namen, kein Spielstand, nichts wird gesendet.
    Text = kurze Übersicht auf Englisch, dahinter eine Zeile „DATEN {…}" zum Auswerten (tools\bericht.ps1). Messwerte: js/game/metrik.js.
    Durchgang D: { v: Fassung, sz Szenario (F.szenario) oder fehlt, kopf (F.kopf), fluege [Versuch wie in js/model/bericht.js, dazu welt (F.welt) und mess],
-     urteil, einzel { gegner, boss, geld }, notiz, teil, mehr }. Mehrere Versuche derselben Etappe: Ausführlich bleibt der letzte. */
+     urteil, einzel { gegner, boss; früher auch geld }, notiz, teil, mehr }. Mehrere Versuche derselben Etappe: Ausführlich bleibt der letzte. */
 (function () {
   'use strict';
   const SP = window.SP, F = SP.flugblatt = { V: 1 };
@@ -23,7 +23,7 @@
   /* Prüfsumme (FNV-1a) über beliebige Daten */
   F.summe = function (o) { const t = JSON.stringify(o); let h = 2166136261; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619); return ('0000000' + (h >>> 0).toString(16)).slice(-8); };
   let daten = '';   // Prüfsumme aller Spielwerte: gleiche Summe = gleiche Welt
-  F.daten = function () { return daten || (daten = F.summe([SP.LEVELS, SP.RUN, SP.ENEMIES, SP.BOSSES, SP.ARMS, SP.SHIPS, SP.MODULES, SP.ITEMS, SP.IMPACT, SP.FOE, SP.HEAT, SP.ENERGY, SP.COINS, SP.PICKUPS, SP.WEAPON_BASE, SP.LVL_DMG, SP.ANSAGE])); };
+  F.daten = function () { return daten || (daten = F.summe([SP.LEVELS, SP.RUN, SP.ENEMIES, SP.BOSSES, SP.ARMS, SP.SHIPS, SP.MODULES, SP.ITEMS, SP.IMPACT, SP.RAMM, SP.FOE, SP.HEAT, SP.ENERGY, SP.COINS, SP.PICKUPS, SP.WEAPON_BASE, SP.LVL_DMG, SP.ANSAGE])); };
   /* Prüfsumme über alle Werte in Großbuchstaben (auch Proben, Schilde, Szenarien): enger als F.daten. Mit beiden findet tools\bericht.ps1 den Commit;
      dafür braucht es weder Netz noch einen Server, der ein Datum mitschickt. Nur Daten und Regeln zählen (alles, was hier schon geladen ist). */
   const NAMEN = Object.keys(SP).filter(function (k) { return /^[A-Z][A-Z0-9_]*$/.test(k); }).sort();
@@ -39,7 +39,7 @@
     s.slots.forEach(function (k, i) {
       if (!k || !(i < d.slots || (i === SP.CO_SLOT && SP.hasCopilot()))) return;
       const p = SP.parseKey(k), n = rest.findIndex(function (w) { return w.key === k; }), w = n >= 0 ? rest.splice(n, 1)[0] : { dps: 0, heat: 0 }, preis = F.preisWaffe(k); P.waffen += preis;
-      waffen.push([k, glatt(SP.MODULES[p.id].name), i === SP.CO_SLOT ? 'Kanzel' : i + 1, p.lvl, p.soll, p.rate, p.crit, wc[i] || 0, Math.round(w.dps), r1(w.heat), preis]);
+      waffen.push([k, glatt(SP.MODULES[p.id].name), i === SP.CO_SLOT ? 'Kanzel' : i + 1, p.lvl, p.soll, p.rate, p.crit, wc[i] || 0, Math.round(w.dps), r1(w.heat), preis, p.stell]);
       if (wc[i]) P.geraete += F.preisGeraet(SP.gearKey('wkuehler', wc[i]));
     });
     SP.EQ_KINDS.forEach(function (a) { if (a !== 'wcool') L(s.ships[id].fit[a]).forEach(function (k) { const p = k && SP.parseGear(k); if (!p) return; const preis = F.preisGeraet(k); P.geraete += preis; geraete.push([k, SP.ITEMS[p.id].name + ' ' + p.lvl, preis]); }); });
@@ -54,7 +54,7 @@
     const M = L1.herde || L1.anlage || L1.probe ? L1 : SP.karte(idx), all = SP.stagesOf(M), n = {}, g = L1.guard, b = L1.boss && SP.BOSSES[L1.boss]; let leben = 0;
     L(L1.waves).forEach(function (w) { const d = SP.ENEMIES[w[1]]; n[d.name] = (n[d.name] || 0) + w[2]; leben += d.hp * L1.hpMul * w[2]; });
     L(L1.einfluege).forEach(function (q) { const d = SP.ENEMIES[q[2]]; n[d.name] = (n[d.name] || 0) + q[3]; leben += d.hp * L1.hpMul * q[3]; });
-    const o = { mission: M.name, etappe: all[st].name, hpMul: r1(L1.hpMul * 100) / 100, dmgMul: Math.round(L1.dmgMul * 100) / 100, creditMul: L1.creditMul, deckel: SP.IMPACT.cap, praemie: SP.stageShare(M, st), gegner: n, leben: Math.round(leben),
+    const o = { mission: M.name, etappe: all[st].name, hpMul: r1(L1.hpMul * 100) / 100, dmgMul: Math.round(L1.dmgMul * 100) / 100, creditMul: L1.creditMul, deckel: SP.trefferGrenze(L1.stufe), praemie: SP.stageShare(M, st), gegner: n, leben: Math.round(leben),
       jeEtappe: all.map(function (s) { return s.waves.reduce(function (a, w) { return a + w[2]; }, 0) + s.einfluege.reduce(function (a, q) { return a + q[3]; }, 0); }) };
     if (b) { o.boss = [b.name, Math.round(b.hp * (L1.bossHp || 1)), b.zeit || 0]; o.bossDmg = L1.bossDmg || 1; } if (g) o.waechter = [g.name, g.hp, g.zeit || 0];
     if (L1.druck) o.druck = L1.druck; if (hilfe) o.hilfe = hilfe;
@@ -75,22 +75,23 @@
   /* Alle Zahlen eines Durchgangs in einer flachen Tabelle; zusätzlich Listen je Waffe (wa), Angriff (wer), Gegner (ge, di). Teile: nur diese Abschnitte */
   F.werte = function (D, art) {
     const Fl = F.zuletzt(D).filter(function (v) { return v.mess; }), o = { t: 0, bis: 0, boss: 0, waechter: 0, schaden: 0, schildSchaden: 0, bossSchaden: 0, ueber: 0, abprall: 0, zielzeit: 0, raus: 0, rausGeld: 0, festGeld: 0, offen: 0, liegen: 0, geld: 0, praemie: 0, treffer: 0, huelle: 0, schild: 0, streif: 0, nah: 0,
-      deckel: 0, tief: 100, tiefBoss: 100, tiefHuelle: 100, tiefSchild: 100, unter50: 0, unter25: 0, geheilt: 0, geladen: 0, hitze: 0, spitze: 0, heiss: 0, heissN: 0, energie: 0, energieTief: 100, leer: 0, skill: 0, strecke: 0, bewegt: 0, feuer: 0, groesster: 0 };
-    const X = { wa: {}, wer: {}, ge: {}, di: {}, uv: {}, funde: {}, ort: [0, 0, 0, 0, 0, 0, 0, 0, 0], groesster: '', wo: '', hp: 0 }; let dps = 0;
+      deckel: 0, tief: 100, tiefBoss: 100, tiefHuelle: 100, tiefSchild: 100, unter50: 0, unter25: 0, geheilt: 0, geladen: 0, hitze: 0, spitze: 0, heiss: 0, heissN: 0, energie: 0, energieTief: 100, leer: 0, skill: 0, strecke: 0, bewegt: 0, feuer: 0, groesster: 0, betaeubt: 0, betaeubtS: 0, ausfall: 0, ausfallS: 0, resist: 0 };
+    const X = { wk: {}, wa: {}, wer: {}, ge: {}, di: {}, uv: {}, funde: {}, ort: [0, 0, 0, 0, 0, 0, 0, 0, 0], groesster: '', wo: '', hp: 0 }; let dps = 0;
     Fl.forEach(function (v) {
       const letzt = v.e === v.von, hp = L(v.max)[0] + L(v.max)[1]; X.hp = hp; let eigen = 0;
       v.mess.teile.forEach(function (a) {
         if (art && a.art !== art) return;
         eigen += a.t; o.t += a.t; if (a.art === 'boss') o.boss += a.t; else if (a.art === 'waechter') o.waechter += a.t; else if (letzt) o.bis += a.t;
         o.schaden += a.dm || 0; o.schildSchaden += a.ds || 0; if (a.art === 'boss') o.bossSchaden += (a.dm || 0) + (a.ds || 0); o.ueber += a.ue || 0; o.abprall += a.ab || 0; o.zielzeit += a.zi || 0;
-        o.treffer += a.tr || 0; o.huelle += a.hu || 0; o.schild += a.sc || 0; o.streif += a.str || 0; o.nah += a.nah || 0; o.deckel += a.gr || 0;
+        o.resist += a.rs || 0;   // von der Resistenz des Bosses abgehalten (fehlt in älteren Berichten)
+        o.treffer += a.tr || 0; o.huelle += a.hu || 0; o.schild += a.sc || 0; o.streif += a.str || 0; o.nah += a.nah || 0; o.deckel += a.gr || 0; const wi = L(a.wi); o.betaeubt += wi[0] || 0; o.betaeubtS += wi[1] || 0; o.ausfall += wi[2] || 0; o.ausfallS += wi[3] || 0;
         if (a.mx && a.mx[0] > o.groesster) { o.groesster = a.mx[0]; X.groesster = a.mx[1]; }
         const ti = L(a.ti); if (ti.length) { if (ti[4] < o.tief) { o.tief = ti[4]; X.wo = a.n + ', ' + Math.round(ti[5]) + ' s'; } o.tiefHuelle = Math.min(o.tiefHuelle, ti[0]); o.tiefSchild = Math.min(o.tiefSchild, ti[2]); if (a.art === 'boss') o.tiefBoss = Math.min(o.tiefBoss, ti[4]); }
         o.unter50 += L(a.u)[0] || 0; o.unter25 += L(a.u)[1] || 0; o.geheilt += a.he || 0; o.geladen += a.la || 0;
         const h = L(a.hz), e = L(a.en); o.hitze += (h[0] || 0) * a.t; o.spitze = Math.max(o.spitze, h[1] || 0); o.heiss += h[2] || 0; o.heissN += h[3] || 0; o.energie += (e[0] || 0) * a.t; o.energieTief = Math.min(o.energieTief, e.length ? e[1] : 100); o.leer += e[2] || 0;
         o.skill += a.sk || 0; o.strecke += a.we || 0; o.bewegt += a.be || 0; o.feuer += a.fe || 0; o.geld += a.gl || 0; o.liegen += L(a.mv)[1] || 0;
         L(a.ort).forEach(function (n, i) { X.ort[i] += n; });
-        add(X.wa, a.wa); add(X.wer, a.wer); add(X.ge, a.ge); add(X.di, a.di); Object.keys(a.uv || {}).forEach(function (k) { X.uv[k] = (X.uv[k] || 0) + a.uv[k]; });
+        add(X.wk, a.wk); add(X.wa, a.wa); add(X.wer, a.wer); add(X.ge, a.ge); add(X.di, a.di); Object.keys(a.uv || {}).forEach(function (k) { X.uv[k] = (X.uv[k] || 0) + a.uv[k]; });
       });
       dps += (v.mess.dps || 0) * eigen;
       if (!art) { const g = v.mess.geld || {}; o.praemie += g.praemie || 0; o.offen += v.mess.offen || 0; L(v.mess.funde).forEach(function (f) { X.funde[f[0]] = (X.funde[f[0]] || 0) + f[1]; }); }
@@ -101,6 +102,7 @@
     const t = o.t || 1; ['hitze', 'energie'].forEach(function (k) { o[k] /= t; }); o.bewegt = 100 * o.bewegt / t; o.feuer = 100 * o.feuer / t;
     o.erschienen = o.zerstoert + o.raus + o.rest; o.zerstoertProzent = 100 * o.zerstoert / (o.erschienen + o.offen || 1); o.dps = (o.schaden + o.schildSchaden) / (o.zielzeit || t); o.dpsSoll = dps / t;
     o.verpasst = o.rausGeld + o.liegen; o.geldProzent = 100 * o.geld / (o.geld + o.verpasst || 1); o.trefferMin = 60 * o.treffer / t; o.verlust = 100 * (o.huelle + o.schild) / (X.hp || 1); o.funde = Object.keys(X.funde).reduce(function (n, k) { return n + X.funde[k]; }, 0);
+    X.res = Fl.map(function (v) { return v.e === v.von && Array.isArray(v.mess.res) ? v.mess.res : null; }).filter(Boolean)[0] || null;   // Resistenz des Bosses: [Stoff, Anteil %, Abzug %]
     const Ko = Fl.map(function (v) { return v.mess.ko; }).filter(Boolean)[0]; X.ko = Ko || null; o.riesen = o.geweckt = o.getoetet = 0;   // Schleichflug
     if (Ko) Object.keys(X.ko).forEach(function (k) { const q = X.ko[k]; o.riesen += q[0]; o.geweckt += q[1]; o.getoetet += q[2]; });
     let sch = 0, an = 0; Object.keys(X.wa).forEach(function (k) { if (k.indexOf(':') > 0) { sch += X.wa[k][1]; an += X.wa[k][2]; } }); o.quote = sch ? 100 * an / sch : 0;
@@ -113,11 +115,13 @@
   /* ---------- Text ---------- */
   const AUS = F.AUS = { sieg: 'Victory', etappe: 'Stage cleared', verloren: 'destroyed', abbruch: 'aborted' };
   F.URTEILE = { gegner: { leicht: 'too easy', richtig: 'just right', schwer: 'too hard' }, boss: { leicht: 'too easy', richtig: 'just right', schwer: 'too hard' }, geld: { wenig: 'too few', richtig: 'just right', viel: 'too many' } };
-  F.FRAGEN = { gegner: 'Enemies en route', boss: 'Boss', geld: 'Credits' };
-  F.waffe = function (k) { const p = k.indexOf(':') > 0 && SP.parseKey(k); return p ? glatt(SP.MODULES[p.id].name) + ' ' + p.lvl : k; };
+  F.FRAGEN = { gegner: 'Enemies en route', boss: 'Boss' };
+  F.EINZEL = Object.assign({}, F.FRAGEN, { geld: 'Credits' });   // auch die frühere Frage nach dem Geld: wird nicht mehr gestellt, alte Berichte zeigen sie weiter
+  F.waffe = function (k) { const p = k.indexOf(':') > 0 && SP.parseKey(k); return p ? glatt(SP.MODULES[p.id].name) + SP.stufenName({ lvl: p.lvl, stell: p.stell }, true) : k; };
   const sorte = function (o, i) { return Object.keys(o).sort(function (a, b) { return o[b][i] - o[a][i]; }); };
   const ORT = ['top left', 'top center', 'top right', 'middle left', 'center', 'middle right', 'bottom left', 'bottom center', 'bottom right'];
   F.ort = function (X) { let m = 0; X.ort.forEach(function (n, i) { if (n > X.ort[m]) m = i; }); const s = X.ort.reduce(function (a, b) { return a + b; }, 0); return ORT[m] + ' (' + Math.round(100 * X.ort[m] / (s || 1)) + '%)'; };
+  const WK = { stun: 'stunned', slow: 'slowed', jam: 'weapons offline', short: 'shield shorted', hook: 'hooked' };   // Angriffe mit eigener Wirkung (js/data/wirkung.js)
   /* Ausführliche Zeilen [Überschrift, Text], Grundlage für das Fenster nach dem Flug und den kopierten Text */
   F.zeilen = function (D) {
     const w = F.werte(D), X = w.listen, l = D.fluege[D.fluege.length - 1], K = D.kopf || {}, B = K.bau, z = [], letzte = F.zuletzt(D), b = letzte.map(function (v) { return v.boss && v.e === v.von ? v.boss : null; }).filter(Boolean)[0];
@@ -125,6 +129,7 @@
     plus('Result', AUS[l.aus] + (l.von > 1 ? ' (stage ' + l.e + ' of ' + l.von + ')' : '') + ', attempt ' + (w.versuche - (l.aus === 'verloren' ? 1 : 0)) + ', duration ' + komma(w.t) + ' s' + (w.boss ? ', to the boss ' + komma(w.bis) + ' s' : '') + (l.aus === 'verloren' && l.durch ? ', destroyed by ' + l.durch + (l.art ? ' (' + l.art + ')' : '') : ''));
     if (b || w.waechter) plus('Boss', (b ? b[0] + ' ' + komma(w.boss) + ' s' + (b[2] ? ', ' + b[2] + '% health left' : ', defeated') + ', lowest point during it ' + Math.round(w.tiefBoss) + '%' : '') + (w.waechter ? (b ? ' · ' : '') + 'Guardian ' + komma(w.waechter) + ' s' : '') +
       letzte.map(function (v) { const p = v.mess && v.mess.teile.filter(function (a) { return a.ph; })[0]; return p && p.ph.length > 1 ? ' · per phase ' + p.ph.map(komma).join(' / ') + ' s' : ''; }).join(''));
+    if (X.res) { const st = SP.RESISTENZ.stoffe.filter(function (s) { return s.id === X.res[0]; })[0]; plus('Resistance', 'Boss against ' + (st ? st.name.toLowerCase() : X.res[0]) + ' (' + X.res[1] + '% of the possible damage per second), −' + X.res[2] + '%, held off ' + zahl(w.resist) + ' damage'); }
     if (X.ko) plus('Giants', w.geweckt + ' of ' + w.riesen + ' awakened, ' + w.getoetet + ' killed (' + Object.keys(X.ko).map(function (k) { const q = X.ko[k]; return k + ' ' + q.join('/'); }).join(', ') + ' – present/awakened/killed)');
     else plus('Enemies', w.zerstoert + ' of ' + (w.erschienen + w.offen) + ' destroyed (' + Math.round(w.zerstoertProzent) + '%), ' + w.raus + ' escaped' + (w.raus ? ': ' + sorte(X.ge, 1).filter(function (k) { return X.ge[k][1]; }).map(function (k) { return k + ' ' + X.ge[k][1]; }).join(', ') : '') + (w.gerammt ? ', ' + w.gerammt + ' rammed' : '') + (w.offen ? ', ' + w.offen + ' never appeared' : ''));
     plus('Credits', zahl(w.geld) + ' collected' + (w.praemie ? ' + ' + zahl(w.praemie) + ' bonus' : '') + ' · missed ' + zahl(w.verpasst) + ' (escaped enemies ' + zahl(w.rausGeld - w.festGeld) + (w.festGeld ? ', leftover guns and obstacles ' + zahl(w.festGeld) : '') + ', left lying ' + zahl(w.liegen) + ')');
@@ -133,6 +138,8 @@
     plus('Per weapon', sorte(X.wa, 0).filter(function (k) { return X.wa[k][0] + X.wa[k][3] >= 1; }).map(function (k) { const q = X.wa[k]; return F.waffe(k) + ' ' + zahl(q[0] + q[3]) + ' (' + Math.round(100 * (q[0] + q[3]) / (ges || 1)) + '%)'; }).join(', ') || 'no damage');
     plus('Taken', w.treffer + ' hits (' + komma(w.trefferMin) + ' per minute), hull −' + zahl(w.huelle) + ', shield −' + zahl(w.schild) + (w.groesster ? ', biggest ' + zahl(w.groesster) + ' from ' + X.groesster : '') + ' · grazes ' + w.streif + ', near misses ' + w.nah);
     if (w.treffer) plus('From', Object.keys(X.wer).sort(function (a, c) { return X.wer[c][1] + X.wer[c][2] - X.wer[a][1] - X.wer[a][2]; }).slice(0, 6).map(function (k) { const q = X.wer[k], n = k.split('|'); return n[0] + ' ' + n[1] + ' ' + zahl(q[1] + q[2]) + ' (' + q[0] + '×)'; }).join(', '));
+    if (w.betaeubt || w.ausfall) plus('Hit effects', 'stunned ' + w.betaeubt + '× (' + komma(w.betaeubtS) + ' s), weapon down ' + w.ausfall + '× (' + komma(w.ausfallS) + ' s)');
+    const wk = Object.keys(X.wk); if (wk.length) plus('Special attacks', wk.map(function (k) { const n = k.split('|'), q = X.wk[k]; return (WK[n[1]] || n[1]) + ' by ' + n[0] + ' ' + q[0] + '× (' + komma(q[1]) + ' s)'; }).join(', '));
     plus('Lowest point', Math.round(w.tief) + '% of health' + (X.wo ? ' (' + X.wo + ')' : '') + ', hull ' + Math.round(w.tiefHuelle) + '%, shield ' + Math.round(w.tiefSchild) + '% · below 50%: ' + komma(w.unter50) + ' s, below 25%: ' + komma(w.unter25) + ' s · shield recharged ' + zahl(w.geladen) + (w.geheilt ? ', repaired ' + zahl(w.geheilt) : ''));
     plus('Heat, energy', 'Average heat ' + Math.round(w.hitze) + '%, peak ' + Math.round(w.spitze) + '%, overheated ' + komma(w.heiss) + ' s (' + w.heissN + '×) · average energy ' + Math.round(w.energie) + '%, lowest ' + Math.round(w.energieTief) + '%, empty ' + komma(w.leer) + ' s');
     plus('Controls', 'Ability ' + w.skill + '×, moving ' + Math.round(w.bewegt) + '%, mostly ' + F.ort(X) + (l.mess && l.mess.tasten ? ', ' + l.mess.tasten : ''));
@@ -143,7 +150,7 @@
     if (B) {
       const n = B.werte, P = B.preis;
       plus('Ship', B.name + ': hull ' + n.huelle + ', shield ' + n.schild + ' (+' + komma(n.aufladung) + '/s), speed ' + n.tempo + ', damage/s ' + zahl(n.dps) + ', heat ' + komma(n.hitze) + ' against cooling ' + komma(n.kuehlung) + ' · attributes ' + (B.attr.filter(function (a) { return a[1]; }).map(function (a) { return a[0] + ' ' + a[1]; }).join(', ') || 'none'));
-      plus('Weapons', B.waffen.map(function (a) { return a[1] + ' ' + a[3] + (a[5] ? ' F' + a[5] + (a[4] < a[5] ? ' (set to ' + a[4] + ')' : '') : '') + (a[6] ? ' C' + a[6] : '') + (a[7] ? ' cooler ' + a[7] : '') + (a[2] === 'Kanzel' ? ' (cockpit)' : '') + ' ' + zahl(a[10]); }).join(', ') || 'none');
+      plus('Weapons', B.waffen.map(function (a) { return a[1] + ' ' + a[3] + (a[11] < a[3] ? ' (set to level ' + a[11] + ')' : '') + (a[5] ? ' F' + a[5] + (a[4] < a[5] ? ' (set to ' + a[4] + ')' : '') : '') + (a[6] ? ' C' + a[6] : '') + (a[7] ? ' cooler ' + a[7] : '') + (a[2] === 'Kanzel' ? ' (cockpit)' : '') + ' ' + zahl(a[10]); }).join(', ') || 'none');
       plus('Gear', (B.geraete.map(function (a) { return a[1] + ' ' + zahl(a[2]); }).join(', ') || 'none') + (B.wing ? ', wingmen ' + B.wing : ''));
       plus('Price new', zahl(P.summe) + ' (ship ' + zahl(P.schiff) + ', weapons ' + zahl(P.waffen) + ', gear ' + zahl(P.geraete) + ', attributes ' + zahl(P.attr) + ')');
     }
@@ -155,11 +162,11 @@
   };
   const urteil = function (D) {
     const E = D.einzel || {}, t = []; if (D.urteil) t.push('overall ' + F.URTEILE.boss[D.urteil]);
-    Object.keys(F.FRAGEN).forEach(function (k) { if (E[k]) t.push(F.FRAGEN[k] + ' ' + F.URTEILE[k][E[k]]); });
+    Object.keys(F.EINZEL).forEach(function (k) { if (E[k]) t.push(F.EINZEL[k] + ' ' + F.URTEILE[k][E[k]]); });
     return t.join(' · ');
   };
   const titel = function (D) {
-    const l = D.fluege[D.fluege.length - 1], K = D.kopf || {}, m = (l.sonder ? 'Trial ' : 'Mission ' + l.m + ' ') + ((l.welt || {}).mission || SP.LEVELS[l.m - 1].name);
+    const l = D.fluege[D.fluege.length - 1], K = D.kopf || {}, m = (l.sonder ? 'Trial ' : 'Mission ' + l.m + ' ') + ((l.welt || {}).mission || SP.missionVon(l.m - 1).name);
     return (D.sz ? 'Scenario ' + D.sz.id + ' “' + D.sz.name + '” (' + m + ', ' + (D.sz.teil === 'boss' ? 'boss only' : 'whole mission') + ')' : m + (l.pruefstand ? ' (Test Bench)' : ' (Campaign)')) + '\nVersion ' + (K.stand || 'checksum only') + ', game values ' + (K.daten || '–') + (K.alles ? '-' + K.alles : '') + (D.sz ? ', scenario ' + D.sz.summe : '') + ', flown ' + (K.zeit || '–');
   };
   /* Nur, was zählt: ausführlich der letzte Flug je Etappe, frühere Versuche in Kurzform. Ausrüstung steht im Kopf. */

@@ -1,12 +1,16 @@
 # Endlosmodus
 
-Stand: 23.12.2026, Leveldesign. Nur Konzept, kein Code. Grundlage: `MISSIONEN.md`, `WIRTSCHAFT.md`, `GEGNER.md`, `SPIELSPASS.md`,
-`BALANCE.md` 13, `ARCHITEKTUR.md` und der Code auf `main` (`da42a87`).
+Stand: 25.12.2026. Gebaut sind END-1 bis END-4, END-8, Meilensteine der Umbau „wirklich endlos" (1.3, 1.5, 5.5), das Gewitter mit Elite und Verschärfungen (3.4, 3.7) und die Verstärkung (5.6); offen sind END-5 bis END-7. Grundlage: `MISSIONEN.md`, `WIRTSCHAFT.md`, `GEGNER.md`, `SPIELSPASS.md`,
+`BALANCE.md` 13, `ARCHITEKTUR.md`.
 
-**Nichts davon wurde gespielt oder simuliert.** Alle Zahlen sind gerechnete Startwerte [V]; END-7 misst sie nach.
+Zahlen sind gerechnete Startwerte [V], soweit nichts anderes dabeisteht; END-7 misst sie nach.
 
 Vorgabe, wörtlich: „es soll dann noch einen endlos modus geben, in dem man mit seinem erspielten schiff spielen kann oder auch von
 0 beginnen kann. immer mit etappen, in denen man das schiff in der werkstatt pflegen kann."
+
+**Vorgabe vom 25.12.2026, geht allem Älteren vor:** „Der Endlos-Modus soll wirklich endlos sein. Man soll nicht einfach abbrechen. Wenn ich was nicht
+schaffe, dann wiederhole ich es eben, bis ich genug Geld habe für eine Aufrüstung, dass ich es dann doch easy schaffe." – „Das soll vor allem Spaß machen und am
+Ende ein krasses Effektgewitter werden. Aber da kommen die Leute halt nie hin, wenn sie immer wieder von vorne beginnen müssen. Das soll kein Roguelike sein."
 
 | Zeichen | Bedeutung |
 |---|---|
@@ -43,26 +47,27 @@ Freigeschaltet, sobald Mission 3 abgeschlossen ist. Je Art gibt es höchstens ei
    Werkstatt oder unterbricht.
 4. **Werkstatt.** Alles offen: Lager, Werkbank, Rezeptbuch, Hangar, Attribute **und der Händler**. Er zieht nach jeder Etappe neue Rezepte.
    Die Kampagnenregel „kaufen nur zwischen Missionen" bleibt dort unverändert.
-5. Zurück zu 2, bis das Schiff ohne Rettungskapsel zerstört wird oder der Spieler den Lauf beendet.
+5. Zurück zu 2, so lange der Spieler will. Nur er beendet den Lauf (1.3).
 
 Die Station hat keinen Zeitdruck. Wer sie nicht braucht, ist mit zwei Tipps weiter: Karte, „Los".
 
 ### 1.3 Niederlage
 
-**Rettungskapsel:** Jeder Lauf beginnt mit einer. Ein besiegter Boss füllt sie wieder auf; mehr als eine gibt es nie.
+**[A] Eine Niederlage beendet den Lauf nie.** Man landet in der Station, Schiff, Ausbau, Geld und Funde bleiben, und dieselbe Etappe steht wieder an, so oft es sein muss.
 
 | Fall | Folge |
 |---|---|
-| zerstört, Kapsel da | Kapsel verbraucht, zurück in die Station, Händler offen. Danach dieselbe Etappennummer mit denselben zwei Karten; man darf umwählen. |
-| zerstört, keine Kapsel | Lauf endet, Auswertung |
+| zerstört | zurück in die Station, Händler offen, dieselbe Etappe steht an. Eingesammelte Münzen und ein Anteil der Zulage (5.5) bleiben. Eine Wiederholung mehr. |
 | „Lauf beenden" in Station oder Pause | Lauf endet, Auswertung, gleicher Ertrag; Rückfrage |
+| „Neuer Lauf" bei offenem Lauf | der alte endet und wird ausgewertet; Rückfrage |
 | „Unterbrechen" | Lauf ruht. Aus der Pause heraus beginnt die Etappe später neu. |
-| Seite im Flug geschlossen | wie Unterbrechen: Funde und Münzen sind da, die Etappe beginnt neu, die Kapsel bleibt |
+| Seite im Flug geschlossen | wie Unterbrechen: Funde und Münzen sind da, die Etappe beginnt neu, keine Wiederholung |
 
-- Grund für die Kapsel: Ein einzelner Fehler beendet nie eine halbe Stunde, und der Einkauf nach der Niederlage ist sofort zu spüren.
-- **Münzen einer erneut geflogenen Etappe:** Nach einer Zerstörung zählen sie wieder voll (höchstens einmal je Kapsel). Nach einem Abbruch oder
-  Neuladen zählt nur, was über das schon Gutgeschriebene hinausgeht. So lässt sich eine Etappe nicht durch Neuladen melken.
-- Wer die Seite kurz vor der Zerstörung schließt, entgeht der Niederlage. Das ist hingenommen: Ein Anruf soll keinen Lauf kosten.
+- **Münzen einer erneut geflogenen Etappe:** Nach einer Zerstörung zählen sie wieder voll. Nach einem Abbruch oder Neuladen zählt nur, was über das schon
+  Gutgeschriebene hinausgeht. So lässt sich eine Etappe nicht durch Neuladen melken.
+- Abschluss, Etappenprämie, Sold, Meilensteine und Bestwerte gibt es nur für die geschaffte Etappe. Ein Sieg bringt immer mehr als eine Niederlage; absichtliches Sterben lohnt nie.
+- Wer den Versuch vor der Zerstörung unterbricht, zählt keine Wiederholung, seine Flugzeit läuft aber mit. Nach der Zerstörung hilft Unterbrechen nicht mehr.
+- **Alte Läufe mit Rettungskapsel** (bis 25.12.2026) laden weiter. Eine Kapsel im Vorrat wird einmal in 5 % von W getauscht (höchstens das von Mission C + 1), in die Kasse des Laufs.
 
 ### 1.4 Was man danach in der Hand hat
 
@@ -73,15 +78,20 @@ Die Station hat keinen Zeitdruck. Wer sie nicht braucht, ist mit zwei Tipps weit
 | Rezepte | alle | alle |
 | Meilensteine | einmalig (5.4) | einmalig (5.4) |
 
-„Nichts Gefundenes geht verloren" gilt bei `schiff` ohne Ausnahme. Bei `neu` ist der Neubeginn der Sinn der Sache; das steht auf der
-Startkarte, bevor man losfliegt. Was dauerhaft bleibt, wird sofort gebucht und hängt nicht am Laufende.
+„Nichts Gefundenes geht verloren" gilt bei `schiff` ohne Ausnahme. Bei `neu` gehört alles dem Lauf, der so lange dauert, wie der Spieler will;
+das steht auf der Startkarte, bevor man losfliegt. Was dauerhaft bleibt, wird sofort gebucht und hängt nicht am Laufende.
 
 ### 1.5 Auswertung und Bestwerte
 
-- Oben: „Etappe 9 erreicht · Gefahr 4", bei Bestwert mit Vergleich („vorher 7"). Darunter Punkte, Abschüsse, Flugzeit, besiegte Bosse.
+- Oben: „Etappe 9 erreicht · Gefahr 4", bei Bestwert mit Vergleich („vorher 7"). Darunter Punkte, Abschüsse, Flugzeit, Wiederholungen.
 - Dann „Das bleibt dir": Credits oder Sold, Rezepte, Funde, Andenken, neuer Meilenstein.
 - Zuletzt „Noch 1 Etappe bis zum Meilenstein 10" als Anreiz.
 - Je Art gespeichert: weiteste **geschaffte** Etappe, höchste geschaffte Gefahr, Punkte, Flugzeit, Zahl der Läufe, Schiff und Waffen des besten Laufs.
+- **Bestwerte bis Etappe 10, 20, 30 und weiter in Zehnerschritten**, je Art: kürzeste reine Flugzeit und wenigste Wiederholungen, jeder Wert für sich. Reine Flugzeit ist die Zeit im
+  Flug ohne Werkstatt und Pause; gescheiterte und unterbrochene Versuche zählen mit. Gezählt werden nur Läufe, die seit Etappe 1 mitgezählt haben. Beim Erreichen der Etappe
+  steht der Vergleich mit dem eigenen Besten in der Station, im Endlos-Menü stehen die drei weitesten Marken.
+- Ton: Es gibt nur Neues zu holen, nie etwas zu verlieren. Verglichen wird mit „your best", eine schlechtere Zeit wird nicht getadelt.
+- Auszeichnungen: die ersten zehn Etappen ohne Niederlage; eine Etappe nach drei Niederlagen doch geschafft; 30 Etappen in einem Lauf.
 - Punkte nach `SPIELSPASS.md`. Bis es die Combo gibt: 100 je Abschuss. Punkte sind nie Geld.
 
 ---
@@ -133,6 +143,9 @@ an das Budget an (0,6- bis 1,5-fach, Abstand mindestens 0,1 s). Neue Missionen u
 
 **Budget** je Abschnitt = Dauer × B(G) × Druck, bezahlt mit den Grund-Credits der Typen (Drohne 5 … Brutschiff 60).
 B(G) = 12 + 4 × (G − 1), höchstens 34 je Sekunde. Zum Vergleich gerechnet aus `levels.js`: Mission 1 hat 12, Mission 2 23, Mission 3 als dichteste 34.
+
+**Entlastung:** Etappe 3 des Laufs hat 3,5 % weniger Gegner, als das Budget ergibt (`SP.ENDLOS.entlasten`). Sie fehlen in Druck und Schluss, Flanken zuerst: Dort trafen
+Angriffe von der Seite auf die Strahlen von oben, und die Ersatzgruppe folgt ohne Pause. Randdruck, Einnahmen und alle anderen Etappen bleiben unverändert.
 
 | Rolle | Typen | Regel |
 |---|---|---|
@@ -204,13 +217,13 @@ Zwischen ganzen Werten wird bei Leben geometrisch, sonst linear gerechnet.
 
 | Hebel | Formel | Obergrenze |
 |---|---|---|
-| Dichte (Budget) | 12 + 4 × (G − 1) | 34 je Sekunde, ab G 6,5 |
+| Dichte der Wellen (Budget) | 12 + 4 × (G − 1) | 34 je Sekunde, ab G 6,5; darüber wächst sie über die Schwärme (3.7) |
 | Tempo der Gegner | × (1 + 0,02 × (G − 1)) auf `ENEMY_SPEED` | ×1,2 |
 | Tempo der Geschosse | `shot` = 1 + 0,08 × (G − 1) auf `ENEMY_SHOT_SPEED` | ×1,6; kein Geschoss schneller als 340 px/s |
 | Schussabstand | ÷ (1 + 0,03 × (G − 1)) | ÷1,3; Vorwarnzeiten bleiben immer gleich |
-| Anteil Elitegegner (`SPIELSPASS.md`) | 0 bis G 2, dann +3 % je G | 25 %, höchstens drei gleichzeitig |
+| Anteil Elitegegner (`SPIELSPASS.md`) | nach der Etappe (3.7): 4 / 8 / 12 / 16 % ab Etappe 6 / 10 / 20 / 30 | mindestens 4 s Abstand; nur der erste je Etappe lässt seine Waffe so sicher fallen wie in der Kampagne |
 | Waffenträger je Etappe | 1, ab G 4 2, ab G 7 3 | 3 und der Abschluss |
-| Verschärfungen (3.4) | ab G 6 eine, ab G 9 zwei | 2 |
+| Verschärfungen (3.4) | nach der Etappe: ab 11 eine, ab 21 zwei, ab 31 drei je Sektor | 3 |
 
 Stand nach END-8. Leben und Schaden sind die Spalten der Kampagne vom 24.12.2026 (Schaden geglättet, damit er nie fällt); ändern sie sich dort, werden sie hier nachgezogen.
 Auf alle drei Zeilen kommt der Faktor der Veredelung (10.3). Die Boss-Leben zielen auf 30–45 s (2.2). Im Bot-Flug dauern Bosse ab Etappe 10 meist noch länger (10.4).
@@ -227,41 +240,92 @@ Vorgabe des Auftraggebers: Gegner benutzen Waffen, die auch der Spieler hat, und
 
 ### 3.4 Verschärfungen
 
-Ab etwa G 6 ist die Dichte ausgereizt; dann wechselt das Spiel seine Regeln, nicht nur seine Zahlen. Eine Verschärfung gilt für einen Sektor und steht auf jeder Karte.
+Mit den Etappen wechselt das Spiel seine Regeln, nicht nur seine Zahlen. Eine Verschärfung gilt für einen Sektor und steht mit einem Satz auf jeder Karte. Die Reihenfolge ist je Lauf gemischt;
+jeder Sektor nimmt die nächsten. Gebaut (`SP.ENDLOS.verschaerfungen`, eine Zeile je Verschärfung):
 
-| Name | Wirkung | schließt aus |
+| Name | Wirkung | entfällt |
 |---|---|---|
-| Rückenwind | Gelände und Gegner sinken 15 % schneller | Gang |
-| Splitterhülle | jeder fünfte Gegner zerfällt in zwei Scherben | Brutschiff |
-| Heiße Front | Kühlung −20 %, dafür doppelt so viele Kühlkapseln | – |
-| Schildwall | jede Schlusswelle hat zwei Bollwerke in der ersten Reihe | – |
-| Jagdstaffel | in der Atempause kreuzen vier Querläufer | Etappe 1 des Sektors |
+| Rückenwind (Tailwind) | Gegner sind 15 % schneller, das Gelände nicht | – |
+| Splitterhülle (Shard Shells) | jeder fünfte Gegner aus den Wellen zerfällt in zwei Scherben | – |
+| Heiße Front (Hot Front) | Waffen kühlen 20 % langsamer, dafür führt jeder Abschuss etwas Hitze ab | – |
+| Schildwall (Shield Wall) | zwei Bollwerke führen die letzte Welle an | im Gang; solange Bollwerke noch nicht vorkommen |
+| Jagdstaffel (Hunter Wing) | mitten in der Etappe kreuzen vier Querläufer | im Gang |
 
 ### 3.5 Grenzen für Handy und Lesbarkeit
 
 | Größe | Grenze | Wirkung an der Grenze |
 |---|---|---|
-| lebende Gegner ohne Minen und Scherben | 24 | die Wellenuhr wartet, nichts entfällt |
+| lebende Gegner ohne Minen, Scherben und Schwarm | 24 | die Wellenuhr wartet, nichts entfällt |
+| Schwarmgegner (3.7) | 14 / 28 / 40 / 50 ab Etappe 6 / 10 / 20 / 30 | der nächste Schwarm wird kleiner oder fällt aus |
+| Kettenknalle (3.7) | 6 bis 20 je Sekunde, 24 wartend | weitere Abschüsse platzen gewöhnlich |
 | Minen und Scherben | 14 | Leger und Brut setzen aus |
-| Gegnergeschosse | 90 | normale Gegner verschieben den Schuss, Abschlussgegner nie |
+| Gegnergeschosse | 90, ab Etappe 10 / 20 / 30: 100 / 120 / 140 | normale Gegner verschieben den Schuss, Abschlussgegner nie |
 | gleichzeitige Angriffsarten | 3, mit Boss 2 | prüft der Generator |
 | freie Bahn | mindestens 70 px, Vorwarnung mindestens 0,55 s | wie `MISSIONEN.md` 3.2 |
 | Meteoriten | 10 | Abstand der Brocken wächst |
 
 Rechenzeit: Die schwerste erzeugte Etappe darf höchstens 15 % mehr je Bild kosten als Mission 3, die dichteste der Kampagne.
 
+**Was die Dichte bremste** (Bot-Flüge vom 25.12.2026, Aegis, C = 10: 176 Abschüsse in Etappe 9, 103 in 19, 100 in 29): Das Budget der Wellen endet bei G 6,5, danach wuchsen nur Leben, Schaden und Tempo. Deshalb kommt ab Etappe 6 das Gewitter dazu (3.7).
+
 ### 3.6 Zielwerte
 
-| | Mit meinem Schiff | | Von null | |
-|---|---|---|---|---|
-| | schwach | gut | schwach | gut |
-| geschaffte Etappen (Median) | 5–7 | 12–16 | 7–9 | 18–22 |
-| Gefahr am Ende | C + 0,5 bis C + 1 | C + 2,6 bis C + 4 | 3,1–3,8 | 7,7–9,5 |
-| reine Flugzeit | 8–10 min | 16–22 min | 10–12 min | 24–30 min |
-| Lauf mit Werkstatt | 11–14 min | 23–32 min | 15–18 min | 35–45 min |
+Ein Lauf hat kein Ziel, an dem er enden soll. Gemessen wird, wie oft man an einer Etappe scheitert, bis es reicht:
 
-Mit C = 10 und voll ausgebautem Schiff wächst der Spieler kaum noch; dort sind 8–12 Etappen für gute Spieler das Ziel. „Von null" folgt rechnerisch der Kampagne eines guten Spielers:
-Sie bringt Mission 7 in rund 20 Flugminuten, der Lauf G 7,65 in rund 24.
+| | schwach | gut |
+|---|---|---|
+| Wiederholungen je Etappe, Etappe 1–10 | 0–2 | 0–0,5 |
+| Wiederholungen je Etappe, ab Etappe 11 | 1–3 | 0–1,5 |
+| längste Serie an einer Etappe | höchstens 6 | höchstens 3 |
+
+Bis Etappe 10 dauert ein Lauf rund 12 min reine Flugzeit, bis Etappe 30 mit Wiederholungen etwa eine Stunde.
+
+---
+
+### 3.7 Gewitter
+
+Vorgabe: Am Ende soll es „ein krasses Effektgewitter" werden. Ab Etappe 6 wird es mit jeder Etappe voller, mit deutlichen Sprüngen bei 10, 20 und 30. Etappe 1 bis 5 bleiben unberührt.
+Viele schwache Gegner, die in Mengen platzen, statt weniger zäher. Zahlen in `SP.ENDLOS.sturm`, Programm in `js/game/sturm.js`.
+
+| ab Etappe | Schwarm | alle | im Bild | Elite | letzte Schüsse | Verschärfungen |
+|---|---|---|---|---|---|---|
+| 6 | 5 +0,5 je Etappe | 5 s | 14 | 4 % | – | – |
+| 10 | 13 +0,4 | 3,8 s | 28 | 8 % | 25 % der Abschüsse je 1 Geschoss | 1 (ab 11) |
+| 20 | 20 +0,4 | 3,4 s | 40 | 12 % | 40 % je 2 | 2 (ab 21) |
+| 30 | 26 +0,2, höchstens 34 | 2,9 s | 50 | 16 % | 50 % je 3 | 3 (ab 31) |
+
+- **Mehr Treffer, dafür leichtere:** Jeder Treffer am Schiff kostet ab Etappe 6 / 10 / 20 / 30 noch 95 / 85 / 75 / 70 % und höchstens 90 / 75 / 60 / 50 % dessen, was er sonst dürfte. So bleibt das Gedränge zu
+  überstehen. Die Werte der Gegner aus 3.2 und 10.3 bleiben unangetastet.
+- **Schwärme** fliegen neben den Wellen des Plans und während des ganzen Bosskampfs, in fünf Formationen, jede mit einer freien Bahn von 80 px. Schwarmgegner haben 30 % des Lebens ihres Typs,
+  sind kleiner und halten die Wellenuhr nicht auf. Ein Zusammenstoß kostet so viel wie ein Geschoss, nicht den ganzen Schild, und nie einen Flügelmann.
+- **Lohn:** 20 % der Münzen einer Etappe liegen bei den Schwärmen, in höchstens rund 25 Stücken. Die Summe der Etappe bleibt gleich.
+- **Letzter Schuss:** Ein Teil der Abgeschossenen gibt langsame Schüsse grob in Richtung Schiff ab, nie aus der Nähe und von höchstens 4 / 6 / 8 Abgeschossenen je Sekunde. So wachsen die Geschosse mit den eigenen Abschüssen.
+- **Kettenknall:** Die Veredelung einer Waffe entscheidet, wie ihre Abschüsse platzen; das Waffenblatt nennt die nächste Schwelle. Er wirkt erst ab Etappe 6.
+
+| Veredelung ab | +3 | +8 | +16 | +28 | +45 |
+|---|---|---|---|---|---|
+| Radius (px) | 44 | 54 | 64 | 74 | 86 |
+| Glieder der Kette | 1 | 2 | 3 | 4 | 5 |
+| Blitze zu weiteren Gegnern | 0 | 1 | 2 | 3 | 4 |
+| dazu | – | weißer Kernring | Nachglühen, Nachbarn brennen | Entladung nach 45 Abschüssen | Entladung nach 32 |
+
+  Schwarmgegner im Radius platzen immer, andere verlieren 20 % vom Leben des Abgeschossenen. Jeder Knall kostet den Boss 0,2 % seines Lebens, eine Entladung 2 %: Schwärme zu zerlegen verkürzt den Bosskampf.
+  Die Entladung zerreißt den ganzen Schwarm im Bild. Ihr Bildblitz folgt dem Schalter gegen Blitze; bei „Bewegung reduzieren" bleibt von ihr ein dünner Ring.
+- **Lesbarkeit:** Schiff und Gegnergeschosse liegen in der Zeichenreihenfolge über allen Effekten. Dicht beieinander liegende Knalle zeigen nur noch Ringe, damit nichts weiß ausbrennt.
+
+Gemessen am 25.12.2026 mit dem Bot (Aegis, C = 10, Referenz-Veredelung, unverwundbar, ein Startwert); vorher → nachher:
+
+| Etappe | 5 | 10 | 11 | 20 | 21 | 30 | 31 |
+|---|---|---|---|---|---|---|---|
+| Abschüsse | 93 → 93 | 64 → 395 | 116 → 289 | 68 → 585 | 103 → 357 | 97 → 744 | 81 → 508 |
+| Abschüsse je Sekunde | 0,8 → 0,8 | 0,5 → 3,6 | 1,8 → 4,6 | 0,6 → 5,4 | 1,5 → 5,6 | 0,8 → 8,8 | 1,5 → 9,2 |
+| Gegnergeschosse, höchstens | 51 → 51 | 16 → 19 | 22 → 27 | 51 → 64 | 23 → 41 | 16 → 71 | 18 → 65 |
+| Bosskampf (s) | 84 → 84 | 93 → 78 | – | 88 → 72 | – | 97 → 53 | – |
+
+Corsair, C = 3: 19 → 351 Abschüsse in Etappe 10, 15 → 490 in 20, höchstens 2 → 584 in 30.
+
+Bildzeit (Edge ohne Grafikkarte, 378 × 654, 1500 Bilder, Mittel in ms; die Läufe schwanken um rund 3 ms): Etappe 5: 8 → 9, Etappe 10: 10 → 11, Etappe 20: 10 → 11, Etappe 30: 7 → 14. Die
+Partikelgrenze wurde nachher nie erreicht. Auf einem echten Handy ist es noch zu prüfen (9.4).
 
 ---
 
@@ -282,7 +346,6 @@ Nach jeder Etappe liegen **zwei Karten** aus. Ausnahme ist nur Etappe 1.
 | Aufrüstung | drei Waffen-Upgrades, Art sichtbar |
 | Ausbau | sechs kleine Upgrades in der Etappe; ist das Schiff voll, wird daraus „Aufrüstung" |
 | Bauplan | ein unbekanntes Rezept, höchstens eines je Sektor |
-| Kapsel | füllt die Rettungskapsel; nur angeboten, wenn sie fehlt, nur auf B |
 
 - Jede Karte zeigt Thema, Gefahr, Gelände, Abschluss und Beute **vor** der Wahl. Es gibt keine verdeckten Strafen.
 - In Platz 5 stehen zwei verschiedene **Bosse** mit ihrer Waffe zur Wahl. So kann man auf eine Waffe hin spielen.
@@ -305,6 +368,7 @@ Starke Spieler fliegen sonst Minuten durch leere Etappen.
 | mal Karte B | ×1,3 | ×1,3 |
 | Aufteilung | 60 % Münzen, 15 % Abschluss, 25 % Etappenprämie; Boss-Etappe 45 / 30 / 25 | ebenso |
 | Kasse | Kampagne | Laufkasse |
+| Zulage (5.5) | Veredelungskasse | Laufkasse |
 
 `creditMul` der Etappe = Münzanteil ÷ (Summe der Grund-Credits des Plans × 0,9 Sammelquote). Die Einnahme hängt also nicht daran, welche Wellen gezogen wurden.
 Nachwuchs zählt wie heute fast nichts.
@@ -319,7 +383,8 @@ Nachwuchs zählt wie heute fast nichts.
 
 - Ein schwacher Lauf über sechs Etappen bringt rund 1,9 W(C), ein guter über 14 rund 5,7 W(C). Für C = 3 sind das 105 000 und 313 000, für C = 6 472 000 und 1,4 Mio (ohne Karte B).
 - Eine neue Mission bringt je Minute mehr als das Doppelte von Karte A, auch mit lauter Umwegen (Karte B, höchstens 0,48) noch das 1,7-Fache, und schaltet Besseres frei. Endlos schlägt dafür das Wiederholen; wer in der Kampagne feststeckt, hat hier den angenehmeren Weg.
-- Sperren gegen Vorgriff: Einnahmen und Drop-Stufen enden bei Mission C + 1; Erstboni und Missionsfortschritt gibt es nicht.
+- Sperren gegen Vorgriff: Einnahmen in Credits und Drop-Stufen enden bei Mission C + 1; Erstboni und Missionsfortschritt gibt es nicht. Was ein weiter Lauf darüber hinaus braucht, kommt in die Veredelungskasse (5.5).
+- Eine Etappe absichtlich zu verlieren bringt höchstens 60 % ihrer Credits; Weiterfliegen und Missionen bringen je Minute mehr.
 - Das Ziel „1–2 Stunden Kampagne" bleibt, weil niemand den Modus braucht. END-7 prüft, dass ein guter Lauf bei C = 3 Mission 5 und 6 nicht entwertet.
 
 ### 5.3 Von null: schneller Aufbau
@@ -348,6 +413,47 @@ Nur ein sehr langer erster Lauf mit mehreren neuen Meilensteinen kann einmalig m
 Bei 5, 10, 15, 20, 25, 30 geschafften Etappen: ein unbekanntes Rezept und 0,1 × W(C) für die Kampagne. Sind alle Rezepte bekannt, 0,12 × W(C). Mit dem tieferen Einstieg
 übersprungene Meilensteine zählen, sobald die Etappe darüber geschafft ist.
 
+### 5.5 Zulage und Veredelungskasse
+
+Vorgabe: Nach ein bis drei Wiederholungen soll eine spürbare Aufrüstung drin sein, auch bei Etappe 50. Die Einnahmen aus 5.1 reichen dafür nicht: Mit eigenem Schiff enden sie bei
+Mission C + 1, der Preis der Veredelung wächst aber mit dem Quadrat der nötigen Wirkung.
+
+- **Bedarf** einer Etappe = was vier Waffen und vier Geräte an Veredelung kosten, um mit ihren Gegnern gleichzuziehen (dieselben Tabellen und Preise wie in 10.3).
+- Eine Etappe soll mindestens 60 % des Zuwachses dieses Bedarfs je Etappe und mindestens 6 % des ganzen Bedarfs bringen, mal Anteil des Platzes. Was die Einnahme aus 5.1 davon nicht deckt, ist die **Zulage**
+  (`SP.endlosZulage`, Zahlen in `SP.ENDLOS.zulage`). Am Anfang eines Laufs ist sie 0.
+- Der Sieg bringt sie ganz, die Niederlage höchstens zu 90 %, anteilig nach den eingesammelten Münzen oder nach der Flugzeit (70 s = alles), je nachdem, was mehr ist. So kommt auch
+  voran, wer noch zu schwach zum Abschießen ist; sofort zu sterben bringt nichts. Unterbrechen bringt keine.
+- **Von null** geht sie in die Laufkasse. **Mit eigenem Schiff** geht sie in die **Veredelungskasse** (`save.fonds`): Diese bezahlt nur Veredelungen, und die wirken nur im Endlosmodus. Ein Kauf
+  nimmt zuerst aus ihr. Eine Erstattung geht zuerst in sie zurück, bis alles, was aus ihr stammt, wieder darin ist. Aus der Kasse werden also nie Credits, und die Kampagne merkt nichts von ihr.
+  Sie überdauert den Lauf und gilt auch im nächsten.
+- Die Gegner rechnen weiter ohne Zulage (10.3): Sie macht nur den Spieler stärker.
+
+Gerechnet, Einnahme je geschaffter Etappe im Mittel um die genannte Etappe, in Tausend; dahinter, was drei Niederlagen (je 70 % der Münzen) an Schaden **und** Haltbarkeit bezahlen, wenn das Geld
+halb in Waffen und halb in Geräte geht und das Schiff vorher 80 % der Gegnerstärke hat:
+
+| | Etappe 10 | 20 | 30 | 50 |
+|---|---|---|---|---|
+| Schiff, C = 3, vorher | 27 · +4 % | 27 · +0,2 % | 27 · 0 % | 27 · 0 % |
+| Schiff, C = 3, jetzt | 64 · +12 % | 1 790 · +23 % | 2 501 · +6 % | 9 871 · +5 % |
+| Schiff, C = 6, vorher | 121 · +6 % | 121 · +0,4 % | 121 · +0,1 % | 121 · 0 % |
+| Schiff, C = 6, jetzt | 355 · +22 % | 1 318 · +6 % | 2 809 · +5 % | 10 979 · +5 % |
+| Schiff, C = 10, vorher | 793 · +12 % | 1 324 · +4 % | 2 004 · +2 % | 3 364 · +0,6 % |
+| Schiff, C = 10, jetzt | 793 · +12 % | 1 852 · +7 % | 4 517 · +5 % | 22 159 · +5 % |
+| Von null, vorher | 59 · +18 % | 547 · +25 % | 2 265 · +8 % | 5 528 · +1 % |
+| Von null, jetzt | 59 · +18 % | 547 · +25 % | 2 497 · +10 % | 18 664 · +6 % |
+
+Dazu kommt seit dem zweiten Schritt die Verstärkung (5.6): Nach drei Niederlagen sind es auf jeder Etappe zusammen mindestens 20 %.
+
+Gerechnet (ohne Verstärkung) als ganzer Lauf bis Etappe 55 mit einem Spieler, der gleich stark wie die Gegner sein muss: höchstens 1,2 Niederlagen je Etappe im Mittel jedes Zehnerblocks, vorher bei C = 3 ab Etappe 21 über 100 je Etappe.
+
+### 5.6 Verstärkung
+
+Das Geld allein bringt spät im Lauf nur 5 bis 6 % nach drei Niederlagen. Mehr Zulage würde Siege genauso erhöhen und den Spieler dauerhaft davonziehen lassen. Deshalb hebt jede Niederlage an
+einer Etappe zusätzlich **Hülle, Schild und Schaden um 5 %**, höchstens 100 % (`SP.ENDLOS.verstaerkung`, `SP.endlosHilfe`). Sie gilt bis zum Sieg über diese Etappe und verfällt dann. Name und Anzeige sind
+die der Kampagne („Reinforcement +15%"): in der Station nach der Niederlage und beim Start. Sie bringt nichts, was man behält; absichtliches Sterben lohnt sich also nicht.
+
+**Mehrere Schritte auf einmal:** Unter „Refine +n" stehen „×10" und „Max" mit dem Preis vor dem Kauf; „Max" nennt die Zahl der Schritte, die das Geld aus Veredelungskasse und Credits hergibt.
+
 ---
 
 ## 6. Spielstand
@@ -359,18 +465,22 @@ Ein neuer Abschnitt `endlos` im vorhandenen Spielstand (`SP.savePart`, ARCHITEKT
 ```js
 endlos: {
   v: 1,
-  best: { schiff: { et, gef, pkt, t, n, schiff, slots }, neu: { … } },
+  best: { schiff: { et, gef, pkt, t, n, schiff, slots,
+                    ziel: { 10: { t, w }, 20: … },   // kürzeste Flugzeit und wenigste Wiederholungen bis dorthin
+                    rein, trotz }, neu: { … } },     // weiteste Etappe ohne Niederlage; meiste Niederlagen an einer dann geschafften
   meil: { schiff: 0, neu: 0 },          // höchster schon bezahlter Meilenstein
   lauf: { schiff: null, neu: {          // null = kein offener Lauf
     id, seed, c, nr,                    // nr = nächste Etappe
     wahl: null,                         // 0 | 1 = gewählte Karte
     weg: [ … ],                         // letzte Wahlen für 2.5, höchstens 8 Einträge
-    kapsel: 1, paid: 0,                 // paid = aus dieser Etappe schon gutgeschriebene Münzen
+    paid: 0, tf: 0,                     // aus dieser Etappe schon gutgeschriebene Münzen, Flugzeit des laufenden Versuchs
+    hier: 0, teil: true, pod: 1650,     // Niederlagen an der anstehenden Etappe; nur bei alten Läufen: ohne Bestzeiten, Gutschrift der Kapsel
     zu: false,                          // true = beendet, Andenken noch offen
-    sum: { cr, kills, pkt, t, bosse, funde },
+    sum: { cr, kills, pkt, t, tode, zul, bosse, funde … },
     stand: { … }                        // nur neu: vollständiger eigener Stand (credits, ships, inv, slots, ups, wing, offer …)
   } }
 }
+fonds: { f, z }                         // Veredelungskasse (5.5): verfügbar, in Veredelungen gebunden; fehlt, wenn beides 0 ist
 ```
 
 **Warum ein Speichereintrag statt eines zweiten Schlüssels:** Etappe, Sold, Bestwert und Kasse werden mit *einem* `setItem` geschrieben. Es gibt keinen Zustand, in dem nur die Hälfte
@@ -412,7 +522,7 @@ Entworfen für 390 × 844, alles Wichtige in der unteren Hälfte, Knöpfe mindes
 ```
 ┌ ‹ Menü        ENDLOS ┐   ┌ ETAPPE 6 GESCHAFFT ───┐   ┌ LAUF BEENDET ─────────┐
 │ MIT MEINEM SCHIFF     │   │ VON NULL  ◈ 48 200    │   │ Etappe 9  · Gefahr 3  │
-│ [Corsair]  Gefahr 5   │   │ Sektor 2  ●○○○○  ⛨ 1  │   │ NEUER BESTWERT (7)    │
+│ [Corsair]  Gefahr 5   │   │ Sektor 2  ●○○○○       │   │ NEUER BESTWERT (7)    │
 │ Alles bleibt für immer│   │ Funde: ▣ ▣ ▲ +3       │   │ Punkte 41 200 · 13 min│
 │ Bestwert: Etappe 12   │   ├───────────┬───────────┤   │ DAS BLEIBT DIR        │
 │ [ Fortsetzen: Et. 7 ] │   │ Nebel     │ Minen  !! │   │ Sold ◈ 29 200         │
@@ -429,8 +539,10 @@ Entworfen für 390 × 844, alles Wichtige in der unteren Hälfte, Knöpfe mindes
 
 - **Zwischenstation:** Karte antippen wählt, „Los" startet. Karte A ist vorgewählt. Die Gefahr steht als Zahl und als Zeichen, nie nur als Farbe. Statt der Skizzenzeichen dienen eigene Icons.
 - **Werkstatt im Lauf:** Kopfleiste „‹ Station" statt „‹ Menü". Bei `neu` tragen Kopfleiste und Credits eine eigene Farbe und das Wort **„Laufkasse"**. Damit ist jederzeit klar, welches Geld man ausgibt.
-- **Nach einer Kapsel:** dieselbe Station mit der Zeile „Rettungskapsel verbraucht – rüste auf und versuch es noch einmal".
-- **Im Flug:** oben klein „Etappe 7 · Gefahr 3", Kapselzeichen neben der Hülle. Sonst unverändert.
+- **Nach einer Niederlage:** dieselbe Station: Schiff, Ausbau und Credits sind sicher, dazu was dieser Versuch brachte und für wie viele Veredelungen es reicht. Der große Knopf heißt „Noch einmal: Etappe 7".
+- **An Etappe 10, 20, 30 …:** Karte mit Flugzeit und Wiederholungen neben dem eigenen Besten (1.5).
+- **Mit eigenem Schiff** steht im Kopf unter den Credits die Veredelungskasse, sobald etwas darin ist.
+- **Im Flug:** oben klein „Etappe 7 · Gefahr 3". Sonst unverändert.
 - **Pause:** Weiter · Unterbrechen · Lauf beenden (Rückfrage).
 - **PC und Tablet:** dieselben Blöcke, bei der Wahl der Art und auf der Station nebeneinander, höchstens 720 px breit.
 
@@ -456,7 +568,7 @@ END-6 darf in Teilen kommen: Jeder Teil ergänzt Zeilen in `SP.ENDLOS`, der Abla
 
 ### 8.1 Kleinste spielbare Fassung: END-1 bis END-3
 
-Enthalten: „Mit meinem Schiff", unbegrenzte Etappen aus den vorhandenen sechs Missionen und elf Gegnertypen, Ersatzgruppe in Platz 3, Boss in Platz 5, Werkstatt mit Händler nach jeder Etappe, Rettungskapsel, Unterbrechen und
+Enthalten: „Mit meinem Schiff", unbegrenzte Etappen aus den vorhandenen sechs Missionen und elf Gegnertypen, Ersatzgruppe in Platz 3, Boss in Platz 5, Werkstatt mit Händler nach jeder Etappe, Wiederholen nach einer Niederlage, Unterbrechen und
 Fortsetzen, Auswertung mit Bestwert. Statt zweier Karten gibt es eine Vorschau der nächsten Etappe; Beute ist ein sicherer Waffen-Drop.
 
 Nicht enthalten: Von null, Wahl, Elite, Verschärfungen, Meilensteine. „Von null" steht als gesperrte Karte „kommt bald" da. Ausgeliefert als „Endlosmodus fertig" wird erst mit END-4, weil der Auftrag beide Arten verlangt.
@@ -469,13 +581,13 @@ Nicht enthalten: Von null, Wahl, Elite, Verschärfungen, Meilensteine. „Von nu
 | END-2 | 500 Startwerte × 40 Etappen × 2 Karten × beide Arten ohne Verstoß gegen 2.3–2.5 und 3.5. Gleicher Startwert = gleicher Plan, auch nach Neuladen. Danach ist `SP.rng` das alte. Letzte Welle bei 40–56 s, in Platz 5 bei höchstens 25 s. Keine Mission außerhalb von C im Plan. Ersatzetappe in weniger als 0,1 % der Fälle. Ein Plan entsteht in unter 20 ms. |
 | END-3 | Neuer Parameter `?endlos=schiff:<nr>:<seed>` mit `sim`, `god=1`: Etappen 1–15 enden ohne Fehler, zweimal mit gleichem Titel; Dauer je Etappe 60–90 s mit `pilot=2`, Dauer und Abschüsse im Bericht. Nie mehr als 24 lebende Gegner und 90 Geschosse. `fxBench` der dichtesten Etappe höchstens 15 % über Mission 3. Mit `qm_ui.js`: Etappe schaffen, kaufen, unterbrechen, Seite neu laden, fortsetzen; Kampagne danach unverändert spielbar. |
 | END-4 | wie END-3 mit `neu`; Käufe ändern nur die Laufkasse; Rezept im Lauf gelernt steht in der Kampagne; Andenken höchstens in erlaubter Stufe; beide Läufe ruhen nebeneinander. Standbilder: Kopfleiste „Laufkasse". |
-| END-5 | A und B unterscheiden sich in Thema und Beute; die angezeigte Beute kommt sicher an, auch wenn die Etappe erst nach einer Kapsel geschafft wird, und nur einmal; jeder Meilenstein wird je Art einmal bezahlt. |
+| END-5 | A und B unterscheiden sich in Thema und Beute; die angezeigte Beute kommt sicher an, auch wenn die Etappe erst nach einer Niederlage geschafft wird, und nur einmal; jeder Meilenstein wird je Art einmal bezahlt. |
 | END-6 | Prüfungen aus END-2 mit allen neuen Teilen; jede Verschärfung einzeln im Zeitraffer; kein Zwischengegner im Gang. |
-| END-7 | 50 Läufe je Art und Pilot; die Messseite kauft nach jeder Etappe wie in `m=camp`. Mediane im Bereich von 3.6, kein Lauf des guten Piloten über 40 Etappen, kein Tod des schwachen vor Etappe 3 in mehr als 10 % der Läufe. Einnahmen ± 15 % von 5.1. `schiff` je Flugminute im Mittel über dem Wiederholen und höchstens 60 % einer neuen Mission. |
+| END-7 | 50 Läufe je Art und Pilot; die Messseite kauft nach jeder Etappe wie in `m=camp`. Jeder Lauf geht bis Etappe 40, die Wiederholungen liegen im Bereich von 3.6, kein Tod des schwachen vor Etappe 3 in mehr als 10 % der Läufe. Einnahmen ± 15 % von 5.1. `schiff` je Flugminute im Mittel über dem Wiederholen und höchstens 60 % einer neuen Mission. |
 
 Standbilder jeder Ansicht mit `tools\shot.ps1 … -size "520,900"`; Station und Wahl der Art ohne Rollen.
 
-Stellschrauben für END-7, in dieser Reihenfolge: Zuwachs der Gefahr (Länge des Laufs), Dichte, Schaden, zuletzt Leben. Der gute Pilot reagiert in 0,12 s und verliert laut `BALANCE.md` 13 kaum Hülle. Seine
+Stellschrauben für END-7, in dieser Reihenfolge: Zulage (Zahl der Wiederholungen), Zuwachs der Gefahr, Dichte, Schaden, zuletzt Leben. Der gute Pilot reagiert in 0,12 s und verliert laut `BALANCE.md` 13 kaum Hülle. Seine
 Reichweite ist deshalb eine Obergrenze; für echte gute Spieler zählt ein Probelauf.
 
 ---
@@ -484,20 +596,22 @@ Reichweite ist deshalb eine Obergrenze; für echte gute Spieler zählt ein Probe
 
 ### 9.1 Selbst entschieden
 
-1. Rettungskapsel: eine Niederlage ist frei, ein Boss füllt sie auf.
+1. Die Zulage für das eigene Schiff liegt in einer eigenen Kasse nur für Veredelungen, damit weite Läufe die Kampagne nicht mit Credits überschwemmen (5.5).
 2. Rezeptwissen gilt in beide Richtungen; alles andere ist zwischen Kampagne und „Von null" getrennt.
 3. Von null bringt der Kampagne Rezepte, Sold, Meilensteine und eine Waffe als Andenken; der übrige Besitz endet mit dem Lauf.
 4. Bosse und Kulissen erscheinen erst, wenn ihre Mission abgeschlossen ist, auch im Lauf von null.
 5. Die Gefahr startet bei „Mit meinem Schiff" am Kampagnenstand, nicht an der Stärke des Schiffs. Aufrüsten macht den Lauf also leichter und länger.
 6. C bleibt für einen Lauf fest; wer zwischendurch eine Mission gewinnt, profitiert ab dem nächsten.
 7. Keine Bestenliste gegen andere Spieler; dafür bräuchte es einen Server.
+8. Sprünge und Schwärme hängen an der Etappe, nicht an der Gefahr, damit jeder Lauf bei 10, 20 und 30 denselben Moment hat (3.7).
+9. Wiederholen lohnt sich über eine Verstärkung statt über mehr Geld, weil Geld auch die Siege überbezahlen würde (5.6).
 
 ### 9.2 Abweichungen von anderen Konzepten
 
 | Stelle | dort | hier |
 |---|---|---|
 | `MISSIONEN.md` 1.2 | Händler zwischen Etappen zu | im Endlosmodus offen, weil es kein „zwischen Missionen" gibt |
-| `MISSIONEN.md` 1.6 | Bergung bei Zerstörung | entfällt; die Kapsel übernimmt den Ausgleich |
+| `MISSIONEN.md` 1.6 | Bergung bei Zerstörung | entfällt; alles Eingesammelte bleibt, dazu ein Anteil der Zulage |
 | `MISSIONEN.md` 4.2 | neue Abfrage `SP.canShop` | vorhandenes `SP.shopOpen` für beide benutzen |
 | `SPIELSPASS.md` | ein Schatzträger je Runde | einer je Sektor von fünf Etappen |
 | `WIRTSCHAFT.md` 1.1 | Münzen 55, Zwischengegner 10, Boss 15, Prämie 20 % | eigene Aufteilung je Etappe (5.1) |
@@ -513,7 +627,7 @@ Reichweite ist deshalb eine Obergrenze; für echte gute Spieler zählt ein Probe
 - Ob 60–90 s Flug und die Station danach einen guten Takt ergeben oder die Werkstatt zu oft unterbricht.
 - Ob die erzeugten Etappen gestaltet wirken oder beliebig, und ab welcher Etappe man sich wiederholt fühlt.
 - Ob Etappen ab Gefahr 6 auf einem echten Handy noch lesbar und ausweichbar sind.
-- Ob das Ende eines Laufs von null trotz Andenken und Sold als Verlust empfunden wird.
+- Ob eine Niederlage wie eine Einladung zum Aufrüsten wirkt oder doch wie eine Strafe, und ob ein bis drei Wiederholungen sich richtig anfühlen.
 - Ob man jederzeit weiß, welche Kasse man gerade ausgibt.
 
 ---
@@ -527,7 +641,7 @@ sollten auch immer stärker werden im gleichen maße." Geht den Obergrenzen in 3
 
 - Jede Waffe und jedes Gerät hat neben der Stufe eine **Veredelung** +0, +1, +2 … ohne Obergrenze, angezeigt als „Laser 7 +12". Sie geht ab jeder Stufe, nicht erst ab der höchsten.
 - Stufen über 10 (Waffen) bzw. 4 (Geräte) gibt es nicht: Jede Waffenstufe verdoppelt die Bausteine und lässt Streuwaffen mehr Geschosse schießen; Kühler kämen über 100 %.
-- Bezahlt wird mit Credits, der einzigen Währung. Kaufen kann man nur in der Werkstatt eines Laufs.
+- Bezahlt wird mit Credits, mit eigenem Schiff zuerst aus der Veredelungskasse (5.5). Kaufen kann man nur in der Werkstatt eines Laufs.
 - Die Veredelung bleibt am Gegenstand, auch nach dem Lauf, **wirkt aber nur im Endlosmodus**. So bleibt die Kampagne, wie sie abgestimmt ist. Bei `neu` endet sie mit dem Lauf;
   ein Andenken kommt ohne Veredelung und ohne Erstattung.
 - Wird die Stufe des Gegenstands erhöht, bleibt seine Veredelung. Beim Verschmelzen bleibt die höhere Veredelung. Geht ein Stück in etwas anderem auf (zweites Stück
@@ -538,7 +652,7 @@ sollten auch immer stärker werden im gleichen maße." Geht den Obergrenzen in 3
 
 - Schritt n → n + 1 kostet `p0 × (n + 1)` Credits, p0 = 5 000.
 - Wirkung wächst linear: Faktor `1 + 0,2 × n`. Linear statt mit Zins, damit gleichmäßiges Verteilen nie schlechter ist als alles auf eine Waffe und keine Zahl ausufert.
-- **Waffen:** Schaden samt Brand. Hitze, Energie, Geschosszahl und Reichweite bleiben.
+- **Waffen:** Schaden samt Brand, dazu ab +3 der Kettenknall in fünf Stufen (3.7). Hitze, Energie, Geschosszahl und Reichweite bleiben.
 - **Geräte ohne Grenze:** Panzerplatte (Hülle), Kapazitätsgenerator (Schild), Schnelllader (Aufladung), Reparaturmodul, Co-Pilot-Sitz, Kühler, Energiegenerator.
   Bei Hülle, Schild und Aufladung wirkt der Faktor auf den ganzen Schiffswert, sonst hielte er mit dem Gegnerschaden nicht Schritt.
 - **Kanzel:** Die Veredelung von Co-Pilot-Sitz und Co-Waffe zählt zusammen (`1 + 0,2 × (a + b)`). Malgenommen wüchse der Schaden im Quadrat.
@@ -552,8 +666,8 @@ sollten auch immer stärker werden im gleichen maße." Geht den Obergrenzen in 3
 - Referenz: je 30 % der Einnahmen in vier Waffen und in vier Geräte. Ein Gerät zählt dabei 1,5-fach, weil sich zwei gleiche Fassungen addieren.
 - Maßstab ist die Etappe im Lauf, nicht die tatsächliche Ausrüstung. Zögen die Gegner mit dem eigenen Schiff mit, wäre Aufrüsten wirkungslos.
 - Der Faktor kommt zu den Tabellen aus 3.2 hinzu. Über G 10 wachsen diese nur noch schwach weiter; die Obergrenze des Schadens entfällt.
-- Ein kleiner Überschuss je Etappe bleibt, damit jeder Lauf einmal endet. Wer aus früheren Läufen veredelt startet, kommt weiter.
-- Einnahmen: Bei `neu` und bei `schiff` mit C = 10 wächst W über G 10 linear weiter, damit die Veredelung nicht stockt. Darunter bleibt die Grenze C + 1 (5.2).
+- Ein kleiner Überschuss der Gegner je Etappe bleibt, damit Aufrüsten immer etwas bedeutet. Aufholen lässt er sich durch Wiederholen: Die Zulage (5.5) zählt in dieser Referenz nicht mit.
+- Einnahmen: Bei `neu` und bei `schiff` mit C = 10 wächst W über G 10 linear weiter, damit die Veredelung nicht stockt. Darunter bleibt die Grenze C + 1 (5.2), den Rest trägt die Zulage.
 
 ### 10.4 Messung und Offenes (24.12.2026)
 
@@ -565,6 +679,6 @@ Bot-Flüge der Etappen 1 bis 15, `pilot=2`, drei Zufallsreihen je Etappe; „mit
 | Corsair, C = 3 | 6 von 15 | 10 von 15 | 34 / 47 / 70 s |
 
 - Für END-7: Bosskämpfe liegen über dem Ziel. Weniger Leben half zuletzt kaum, vermutlich bestimmen Phasen und Bewegung der Bosse die Dauer.
-- Für END-7: Bei `schiff` mit kleinem C werden die Gegner deutlich schneller stärker als der Spieler, weil die Einnahmen an C + 1 enden, die Tabellen aus 3.2 aber weiterwachsen.
+- Für END-7: Bei `schiff` mit kleinem C werden die Gegner deutlich schneller stärker als der Spieler, weil die Credits an C + 1 enden, die Tabellen aus 3.2 aber weiterwachsen. Das gleicht seit dem 25.12.2026 die Zulage aus (5.5); die Zahlen hier sind ohne sie.
   Berechnet für C = 3: Kampfkraft der Referenz zu Gegnerleben 0,78 in Etappe 10 und 0,32 in Etappe 20; bei C = 10 sind es 0,84 und 0,63.
 - Fähigkeiten mit festem Schaden und Flügelmänner wachsen nicht mit.

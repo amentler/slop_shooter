@@ -4,12 +4,13 @@
    Gefahrenton: Jedes Gegnerprojektil ist pink bis magenta (GEFAHR, je Form ein Ton; Abstand zu den glutorangen Feuergeschossen des Spielers), nie golden, gelb oder orange – das ist Beute
    (beute.js). Geschosse aus Spielerwaffen behalten Form und Bewegung, bekommen aber den Gefahrenton und den feindlichen Rand;
    nur Flammen, Strahlen und Blitze behalten ihre Farbe. Prüfung: js/tests/zeichen.js.
-   Angriffe mit Wirkung (Feld hit) tragen ein Zeichen in eigener Farbe (EFFECT): stoßend · betäubend · festhaltend. */
+   Angriffe mit Wirkung (Feld hit) tragen ein Zeichen in eigener Farbe (EFFECT): stoßend · betäubend · festhaltend · verlangsamend · Waffen aus ·
+   Schild kurzgeschlossen · heranziehend (die letzten vier und einzelne Betäubungen: js/data/wirkung.js). */
 (function () {
   'use strict';
   const SP = window.SP, gfx = SP.gfx, art = gfx.art, V = gfx.view, TAU = Math.PI * 2, FOE = '#ff2e86', DARK = '#03040b';
-  const EFFECT = gfx.EFFECT = { push: '#ffffff', stun: '#c9a6ff', root: '#7fe9ff' };
-  const effectOf = function (h) { return !h ? null : h.root ? 'root' : h.stun ? 'stun' : h.push ? 'push' : null; };
+  const EFFECT = gfx.EFFECT = { push: '#ffffff', stun: '#c9a6ff', root: '#7fe9ff' }, WK = SP.WIRKUNG.arten; Object.keys(WK).forEach(function (k) { EFFECT[k] = WK[k].farbe; });
+  const effectOf = function (h) { return !h ? null : h.wk ? SP.game.sys.wirkArt(h) : h.root ? 'root' : h.stun ? 'stun' : h.push ? 'push' : null; };
 
   /* ---------- Zwischenbilder der Geschosse (Farbe + Form), Spitze nach rechts, Grundradius 4,5 ---------- */
   const FORM = {
@@ -35,11 +36,14 @@
     }
     return key;
   }
-  /* Zeichen der Wirkung um (x, y): push = Doppelwinkel voraus, stun = Blitzzacken, root = Eiskristall */
+  /* Zeichen der Wirkung um (x, y): push = Doppelwinkel voraus, stun = Blitzzacken, root und slow = Eiskristall, jam = Kreuz im Ring, short = zerbrochener Ring, hook = Widerhaken nach hinten */
   function mark(c, kind, x, y, r, a, t) {
     c.strokeStyle = EFFECT[kind]; c.lineWidth = 1.8; c.globalAlpha = 0.95; c.beginPath();
     if (kind === 'push') for (let i = 0; i < 2; i++) { const d = r + 3 + i * 4.5, q = 0.62; c.moveTo(x + Math.cos(a - q) * d, y + Math.sin(a - q) * d); c.lineTo(x + Math.cos(a) * (d + 3), y + Math.sin(a) * (d + 3)); c.lineTo(x + Math.cos(a + q) * d, y + Math.sin(a + q) * d); }
     else if (kind === 'stun') { const n = 14, s = Math.floor(t * 18); for (let i = 0; i <= n; i++) { const w = i / n * TAU, d = r + (i % 2 ? 7 : 2.5) + (i + s) % 3; c.lineTo(x + Math.cos(w) * d, y + Math.sin(w) * d); } }
+    else if (kind === 'jam') { const d = r + 6; for (let i = 0; i < 4; i++) { const w = TAU / 8 + i * TAU / 4; c.moveTo(x + Math.cos(w) * (r + 1), y + Math.sin(w) * (r + 1)); c.lineTo(x + Math.cos(w) * (d + 3), y + Math.sin(w) * (d + 3)); c.moveTo(x + Math.cos(w + 0.35) * d, y + Math.sin(w + 0.35) * d); c.arc(x, y, d, w + 0.35, w + TAU / 4 - 0.35); } }
+    else if (kind === 'short') for (let i = 0; i < 3; i++) { const w = i * TAU / 3 + t * 2.2, d = r + 5; c.moveTo(x + Math.cos(w) * d, y + Math.sin(w) * d); c.arc(x, y, d, w, w + 1.35); c.lineTo(x + Math.cos(w + 1.5) * (d + 5), y + Math.sin(w + 1.5) * (d + 5)); c.lineTo(x + Math.cos(w + 1.65) * (d - 2), y + Math.sin(w + 1.65) * (d - 2)); }
+    else if (kind === 'hook') for (let q = -1; q <= 1; q += 2) { const d = r + 9; c.moveTo(x + Math.cos(a) * d, y + Math.sin(a) * d); c.lineTo(x + Math.cos(a + q * 1.15) * (d - 1), y + Math.sin(a + q * 1.15) * (d - 1)); c.lineTo(x + Math.cos(a + q * 1.0) * (r + 2), y + Math.sin(a + q * 1.0) * (r + 2)); }
     else for (let i = 0; i < 6; i++) { const w = i * TAU / 6 + t * 0.8, d = r + 7; c.moveTo(x + Math.cos(w) * r, y + Math.sin(w) * r); c.lineTo(x + Math.cos(w) * d, y + Math.sin(w) * d); c.moveTo(x + Math.cos(w - 0.28) * (d + 1), y + Math.sin(w - 0.28) * (d + 1)); c.lineTo(x + Math.cos(w) * (d - 3), y + Math.sin(w) * (d - 3)); c.lineTo(x + Math.cos(w + 0.28) * (d + 1), y + Math.sin(w + 0.28) * (d + 1)); }
     c.stroke(); c.globalAlpha = 1;
   }
@@ -171,7 +175,7 @@
   gfx.drawArmTells = function (c, t) {
     c = gfx.leucht.stift(c);
     c.globalCompositeOperation = 'source-over'; c.lineCap = 'butt';
-    for (const e of SP.game.S.enemies) { const m = e.boss ? e.sig : e.arm; if (m && m.k > 0 && e.y > -140) tell(c, e, t, m); if (e.mehr) for (const q of e.mehr) if (q.k > 0) tell(c, e, t, q); }   // mehr: Spiegelbild
+    for (const e of SP.game.S.enemies) { const m = e.boss ? e.sig : e.arm; if (m && m.k > 0 && e.y > -140) tell(c, e, t, m); if (e.mehr) for (const q of e.mehr) if (q.k > 0) tell(c, e, t, q); }   // mehr: Spiegelbild, Nyx
     c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
   };
   function tell(c, e, t, m) {
@@ -183,10 +187,10 @@
     c.globalAlpha = 1;
     if (m.kind === 'aim' || m.kind === 'flame' || m.kind === 'charge') {   // Richtung ansagen: Linie bzw. Flammenkegel
       const lock = k > SP.ARMS.lock; c.strokeStyle = lock ? '#ffffff' : col; c.globalAlpha = lock ? 0.85 : 0.45; c.lineWidth = lock ? 1.8 : 1.2; if (!lock) c.setLineDash([7, 7]);
-      const s = m.kind === 'flame' ? 0.3 : 0, L = m.kind === 'flame' ? 150 : m.kind === 'aim' ? 900 : 130; c.beginPath();
+      const s = m.kind === 'flame' ? 0.3 : 0, L = m.kind === 'flame' ? 150 : m.kind === 'aim' || m.linie ? 900 : 130; c.beginPath();
       for (let q = -1; q <= 1; q += 2) { c.moveTo(mx, my); c.lineTo(mx + Math.cos(m.a + s * q) * L, my + Math.sin(m.a + s * q) * L); }
       c.stroke(); c.setLineDash([]); c.globalAlpha = 1;
     }
   }
-  gfx.drawEffectMark = mark; gfx.FOE = FOE;
+  gfx.gunPart = gunPart; gfx.drawEffectMark = mark; gfx.FOE = FOE;
 })();

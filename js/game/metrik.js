@@ -1,7 +1,7 @@
 /* Messwerte eines Flugs für den Flugbericht: Schaden je Waffe, Gegner je Art, Geld, Treffer je Angriff, Hitze, Energie, Bewegung, Bildrate.
    Hängt an S.ber (js/game/bericht.js) und tut ohne S.ber nichts. Liest nur mit: kein Zufall, nichts am Zustand, was die Simulation liest.
    Gezählt wird je Abschnitt des Flugs (Wellen, danach Wächter oder Boss); Summen und Texte: js/model/flugblatt.js.
-   Meldestellen im Spiel: mSchaden, mTot, mTreffer, mSchuss, mStrahl (combat.js, fronts.js), mSchild (schild.js), mStreif (einschlag.js),
+   Meldestellen im Spiel: mSchaden, mTot, mTreffer, mSchuss, mStrahl (combat.js, fronts.js), mSchild (schild.js), mResist (resistenz.js), mStreif (einschlag.js),
      mWeg (combat.js: Münze oder Fundstück unten hinaus), mRaus (core.js: vor dem Aussortieren der Gegner).
    sys.mVon = Urheber eines Schadens ohne sys.woher (Waffe oder Name), z. B. bei späten Explosionen.
    Abschnitt im Bericht (Nullen und leere Listen fehlen; Zeiten in s):
@@ -14,6 +14,10 @@
      be s in Bewegung · fe s Dauerfeuer (Anteil der eingeschalteten Waffen) · ort s je Neuntel des Felds, zeilenweise von oben links
      ge, di {Name: [zerstört, entkommen, vergangen, gerammt oder mit dem Boss aufgelöst, am Ende übrig, Geld der Entkommenen]} für Gegner und für Hindernisse, Minen, Randgeschütze
      gl Geld eingesammelt · mv [verpasste Münzen, Wert] · uv {verpasstes Fundstück: Anzahl} · ph [s je Phase des Bosses]
+     rs Schaden, den die Resistenz des Bosses abgehalten hat (js/game/resistenz.js)
+   Am Flug, nur mit Resistenz: res [Stoff, sein Anteil am möglichen Dauerschaden in %, Abzug in %]. Ältere Berichte haben weder rs noch res.
+     wi [betäubt: wie oft, s; Waffe ausgefallen: wie oft, s] durch Treffer (impact.js), in älteren Berichten nicht enthalten
+     wk {"Name|stun, slow, jam, short oder hook": [wie oft, s]}: Angriffe mit eigener Wirkung (wirkung.js), zählen nicht in wi
    Am Flug, nur im Schleichflug: ko {Koloss: [erschienen, geweckt, getötet]}. Hier nur abgelesen an e.def.koloss, e.def.name, e.wach und e.gast
      (zieht nur im Schlussbild mit und zählt nicht); js/game/schleichflug.js braucht dafür nichts zu melden. */
 (function () {
@@ -25,7 +29,7 @@
 
   const teil = function (n, art, S) {
     return { n: n, art: art, t: 0, tr: 0, hu: 0, sc: 0, mx: [0, ''], gr: 0, wer: {}, nah: 0, str: 0, so: 0, ti: [100, 0, 100, 0, 100, 0], u: [0, 0], he: 0, la: 0, dm: 0, ds: 0, ue: 0, ab: 0, wa: {}, zi: 0,
-      hz: [0, 0, 0, 0], en: [0, 100, 0, 0], sk: 0, we: 0, ra: [0, 0], be: 0, fe: 0, ort: [0, 0, 0, 0, 0, 0, 0, 0, 0], ge: {}, di: {}, gl: 0, mv: [0, 0], uv: {}, ph: [], g0: S.credits };
+      hz: [0, 0, 0, 0], en: [0, 100, 0, 0], sk: 0, we: 0, ra: [0, 0], be: 0, fe: 0, ort: [0, 0, 0, 0, 0, 0, 0, 0, 0], ge: {}, di: {}, gl: 0, mv: [0, 0], uv: {}, ph: [], wi: [0, 0, 0, 0], wk: {}, g0: S.credits };
   };
   const zeile = function (o, k, n) { return o[k] || (o[k] = new Array(n).fill(0)); };
   const messe = function () { const b = G.S && G.S.ber; return b && b.m; };
@@ -52,12 +56,12 @@
     const dh = p.hull - M.hp + M.weg, ds = p.shield - M.sh + M.wegS; if (dh > 1e-6) a.he += dh; if (ds > 1e-6) a.la += ds;
     M.hp = p.hull; M.sh = p.shield; M.weg = M.wegS = 0;
     a.hz[0] += p.heat * dt; a.hz[1] = Math.max(a.hz[1], p.heat); if (p.overheat) { a.hz[2] += dt; if (!M.heiss) a.hz[3]++; } M.heiss = p.overheat;
-    a.en[0] += e * dt; a.en[1] = Math.min(a.en[1], e); if (p.energy <= 0) a.en[2] += dt; if (e < 30) a.en[3] += dt;
+    a.en[0] += e * dt; a.en[1] = Math.min(a.en[1], e); if (p.aus > 0) a.en[2] += dt; if (e < 30) a.en[3] += dt;
     const dx = p.x - M.x, dy = p.y - M.y, l = Math.sqrt(dx * dx + dy * dy); M.x = p.x; M.y = p.y; a.we += l; if (l > S.st.speed * 0.15 * dt) a.be += dt; if (l > S.st.speed * dt * 1.001) a.ra[0] += dt;
     M.zugL += l; M.zugT += dt; if (M.zugT > 0.0999) { a.ra[1] = Math.max(a.ra[1], M.zugL / M.zugT); M.zugL = M.zugT = 0; }
     a.ort[Math.min(2, Math.max(0, Math.floor(3 * p.y / V.H))) * 3 + Math.min(2, Math.max(0, Math.floor(3 * p.x / W)))] += dt;
     if (p.keyMode) M.taste += dt;
-    let an = 0, ziel = false; for (const w of S.weapons) if (w.on) an++; if (!p.overheat) a.fe += dt * an / (S.weapons.length || 1);
+    let an = 0, ziel = false; for (const w of S.weapons) if (w.on) an++; if (!p.overheat && !(p.aus > 0)) a.fe += dt * an / (S.weapons.length || 1);
     for (const x of S.enemies) if (!x.dead && x.y > 0 && x.y < V.H) { ziel = true; break; } if (ziel) a.zi += dt;
     const R = (S.ship.treff || 5) + NAH; for (const q of S.eb) if (!q.mN) { const r = R + q.r, x = q.x - p.x, y = q.y - p.y; if (x < r && x > -r && y < r && y > -r && x * x + y * y < r * r) { q.mN = 1; a.nah++; } }
     if (S.schl) for (const x of S.enemies) if (x.def.koloss && !x.gast) koloss(M, x);
@@ -72,11 +76,17 @@
     const S = G.S, M = messe(); if (!M) return;
     const a = M.a, q = S.ber.durch, d = schild + huelle, w = zeile(a.wer, q + '|' + angriff(src), 4);
     w[0]++; w[1] += schild; w[2] += huelle; w[3] = Math.max(w[3], d); a.tr++; a.sc += schild; a.hu += huelle; M.weg += huelle; M.wegS += schild; S.ber.art = angriff(src);
-    if (d > a.mx[0]) a.mx = [d, q]; if (d >= 0.98 * SP.IMPACT.cap * (S.st.hull + S.maxShield)) a.gr++;
+    if (d > a.mx[0]) a.mx = [d, q]; if (d >= 0.98 * SP.trefferGrenze(S.stufe, src) * (S.st.hull + S.maxShield)) a.gr++;
     if (src && src.mN) { a.nah--; src.mN = 2; }
     if (S.p.hull - huelle <= 0) { a.ti[0] = a.ti[4] = 0; a.ti[1] = a.ti[5] = S.t; }
   };
   sys.mStreif = function (b, kern) { const M = messe(); if (!M) return; M.a[kern ? 'so' : 'str']++; if (b.mN === 1) { M.a.nah--; b.mN = 2; } };
+
+  /* Wirkung eines Treffers (impact.js): Sekunden betäubt, Sekunden Waffenausfall */
+  sys.mWirkung = function (stun, aus) { const M = messe(); if (!M) return; const w = M.a.wi; if (stun) { w[0]++; w[1] += stun; } if (aus) { w[2]++; w[3] += aus; } };
+
+  /* Angriff mit eigener Wirkung (wirkung.js) */
+  sys.mWirk = function (art, sek) { const M = messe(); if (!M) return; const z = zeile(M.a.wk, (G.S.ber.durch || 'Environment') + '|' + art, 2); z[0]++; z[1] += sek; };
 
   /* ---------- Schaden an Gegnern ---------- */
   const wer = function (e) {
@@ -91,6 +101,7 @@
   };
   sys.mSchild = function (e, d) { const M = messe(); if (M) { M.a.ds += d; spalte(M.a, wer(e))[3] += d; } };
   sys.mAbprall = function () { const M = messe(); if (M) M.a.ab++; };
+  sys.mResist = function (d) { const M = messe(); if (M) M.a.rs = (M.a.rs || 0) + d; };
   sys.mSchuss = function (w, n, treffer) { const M = messe(); if (M) { const z = spalte(M.a, w); z[1] += n; z[2] += treffer || 0; } };
   sys.mTreffer = function (b) { if (b.mT || !b.w || b.splitter) return; b.mT = 1; const M = messe(); if (M) spalte(M.a, b.w)[2]++; };
   sys.mStrahl = function (w, dt, traf) { const M = messe(); if (M) { const z = spalte(M.a, w); z[1] += dt; if (traf) z[2] += dt; } };
@@ -149,6 +160,7 @@
     const v = { v: 2, teile: M.teile.map(knapp), dps: Math.round(M.dps), geld: { gesammelt: S.credits, praemie: L.reward || 0, erst: L.first || 0, bergung: L.salvage || 0 }, funde: f, offen: S.queue.length - S.qi,
       wing: S.wings.length, tasten: M.taste > dt / 2 ? 'Keys' : { touch: 'Touch', mouse: 'Mouse', pen: 'Pen' }[finger] || 'none', verlauf: { alle: TAKT, w: M.verlauf } };
     if (S.schl) v.ko = M.ko;
+    const res = sys.resStand(); if (res && res.stoff) v.res = [res.stoff, Math.round(100 * res.anteil), Math.round(100 * SP.RESISTENZ.minus)];
     const b = bildrate(M.bilder); if (b) v.bild = b; if (SP.gfx.quality) v.grafik = SP.gfx.quality.stufe().name;
     return v;
   };

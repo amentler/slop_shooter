@@ -1236,10 +1236,909 @@ Mission 7 mit weniger Bossschaden, passend / stark: 0,28 → Pilot 4 >5,5 / >4,8
 
 Vor Paket 3 und den kürzeren Vorwarnzeiten, mit dichterem Druck, acht Reihen, voll ausgebaute Aegis: `dmgMul` M7 10 → 12,5: 1,4 → 2,3 Versuche; M8 12,4 → 20: 1,0 → 1,5, → 24: 2,3; M9 21 → 24: 1,3 → 1,4.
 
-### 21.5 Offen
+### 21.5 Treffergrenze und Schaden, zweiter Schritt (25.12.2026)
 
-- Schaden je Treffer und `SP.IMPACT.cap` für Mission 7 bis 10, dazu Herzwerk und Kronos.
+Ausgangswerte aus 21.2, dazu Mission 7 mit `bossDmg` 0,28 statt 0,34. Eingebaut sind nur die allgemeinen Teile. Die Feinabstimmung der damaligen Missionen 7 bis 10 wurde abgebrochen, weil die Kampagne umgebaut wird; die Messreihen stehen hier als Anhalt.
+
+| Wert | alt → neu | Grund |
+|---|---|---|
+| Treffergrenze | gilt für den ganzen Verlust, auch mit dem Schildfaktor der Strahlen | vorher nahm ein Strahl bis 45 % statt 30 % |
+| `SP.IMPACT.capSpaet` (neu), Stufe 7 / 8 / 9 / ab 10 | überall 0,30, Wirkung wie `cap` | Stellschraube für die neue Kampagne; höchstens 0,45 (Selbsttest) |
+| `reihe()` in `js/game/bosses-end.js` | fester Faktor 1,65 → wirkliches Tempo (`sys.grundTempo`) | Reihen kamen ab Mission 8 rund 20 % früher an als angegeben |
+
+Schaden und Bosswerte bleiben. Proben, Versuche knapp / passend / stark, acht Reihen:
+
+| Stand | M9 Pilot 4 | M9 Pilot 6 | M10 Pilot 4 | M10 Pilot 6 |
+|---|---|---|---|---|
+| vorher | >3,6 / 3,4 / 1,9 | 2,1 / 2,9 / 1,3 | >5,0 / 2,6 / >4,5 | >4,9 / 2,1 / 3,1 |
+| Grenze nach dem Schildfaktor, überall 0,3 | >2,9 / 2,8 / 1,3 | 1,8 / 2,5 / 1,3 | >4,6 / 2,6 / 3,4 | >4,9 / 2,1 / 3,1 |
+| Grenze 0,35 / 0,4 | >5,3 / 3,0 / 2,0 | 2,1 / 2,8 / 1,3 | >5,1 / 2,6 / >4,5 | >4,8 / 2,1 / 3,0 |
+| Grenze 0,4 / 0,45 | >5,8 / 3,5 / 2,3 | 3,0 / 3,0 / 1,4 | >5,3 / 2,6 / >4,5 | >5,4 / 2,1 / 3,0 |
+| dazu `dmgMul` 24 / 26 | >6,3 / >4,1 / 2,3 | 3,0 / 3,0 / 1,5 | >5,8 / 2,8 / >5,0 | >6,4 / 2,4 / >3,8 |
+| dazu `dmgMul` 27 / 26, Kronos `bossDmg` 0,32 | >6,5 / >4,8 / 2,4 | 3,0 / 3,3 / 1,5 | >5,8 / 2,9 / >5,1 | >6,8 / 3,0 / >4,9 |
+| Grenze 0,4, Kronos `bossDmg` 0,30 | | | >5,3 / 2,6 / >4,5 | >5,9 / 2,1 / 3,5 |
+| Grenze 0,4, Kronos-Strahl 36 statt 24 | | | >5,3 / 2,6 / >4,5 | >6,6 / 2,3 / >3,6 |
+| Grenze 0,33 / 0,4, Kronos-Strahl 30 | >3,3 / 2,9 / 1,4 | 2,1 / 2,8 / 1,3 | >5,3 / 2,6 / >4,5 | >5,6 / 2,1 / 3,0 |
+
+Mehr Schaden trifft vor allem schwach ausgerüstete Schiffe, das gut ausgerüstete kaum. Die Umstellung der Reihen allein änderte nichts Messbares (höchstens 0,2 Versuche).
+Mission 8, Grenze 0,3: Pilot 4 >7 / >7 / 3,0 → >7 / >6,8 / 2,5, Pilot 6 >4,8 / 2,4 / 1,3 → >4,6 / 2,0 / 1,0. Mit 0,35 wurde sie nicht leichter und nicht nennenswert schwerer; sie bleibt bei 0,30.
+
+### 21.6 Offen
+
+- Mission 8 passend: geeichter Pilot im Ziel, Pilot 4 fast nie. `bossDmg` 0,45 statt 0,55 brachte ihm nur >6,1 (Stand aus 21.3).
 - Kernschmelze (Stufe 7, + 10 % Tempo), Prüfpilot über den kühlen Weg, acht Flüge: weiter 8 von 8 Siege, Rest am Kern 52 bis 55 % → 33 bis 42 %; über den heißen Weg unverändert 84 %.
-- `SP.IMPACT.cap` gilt vor dem Zuschlag aus `eigenSchild` (`js/game/schild.js`): Strahlen zehren den Schild bis 1,5-mal so stark, ein Treffer kostet dann bis 45 % von Hülle + Schild statt 30 %.
-- Endlosmodus: Geschosse des Grundtempos 185 kommen jetzt ab Stufe 3 über die Grenze `steig.schuss.pxMax` 340 (rechnerisch 354, ab Stufe 8 387; vorher höchstens 336) und werden dort gekappt. Wer das höhere Tempo auch dort will, hebt sie an.
-- `reihe()` in `js/game/bosses-end.js` rechnet mit dem festen Faktor 1,65 statt mit dem wirklichen Tempo; schnelle Geschosse kommen ab Mission 8 deshalb rund 20 % früher an als dort angegeben (vorher 9 %). Der Selbsttest zum Ausweichen besteht.
+- Endlosmodus: Geschosse des Grundtempos 185 kommen ab Stufe 3 über die Grenze `steig.schuss.pxMax` 340 und werden dort gekappt; das ist so gewollt. Die Treffergrenze richtet sich auch dort nach der Stufe.
+
+## 22. Treffer mit Folgen: Schild, Bossschaden, Wächter (25.12.2026)
+
+Anlass: zwei Flüge des Auftraggebers in den Sondereinsätzen „Auf Armlänge" und „Fünf Schuss", beide im ersten Versuch gewonnen, Urteil „zu leicht", Treffer „nicht wirklich gemerkt". Die Trefferzahl lag im Ziel
+(6,3 und 7,4 je Minute), der tiefste Stand nicht (56 und 67 % statt 5 bis 40 %): Der Schild lud im Flug 94 % dessen nach, was er verlor (1 098 von 1 162 und 1 069 von 1 139, später gegen Arachne 379 von 406).
+Zwischen zwei Treffern lagen im Mittel 8 bis 9,5 s; ein mittlerer Treffer (54 und 98) war nach 2,6 s Pause in 3,5 bis 4,5 s wieder geladen.
+
+Gemessen mit `tools/balance/szenarien.ps1 -query "?m=szpilot&pilot=6&seeds=1,2,3,4&…"` (Pilot 6, vier Reihen, Stufe 1 bis 6 und die drei Sondereinsätze). Vier Reihen streuen um etwa einen halben Versuch. Der Pilot
+wird gebündelter getroffen als der Auftraggeber: Bei ihm ist der Schild fast nie voll, deshalb sinkt sein nachgeladener Anteil weniger, als die Zahlen des Auftraggebers erwarten lassen.
+
+### 22.1 Schild: Ladepause und Aufladung
+
+| Wert | alt → neu |
+|---|---|
+| `SP.SHIELD_DELAY` (Pause nach jedem Treffer, jeder weitere beginnt sie neu) | 2,6 → 4,2 s |
+| `SP.SHIELD_RATE` (neu: Faktor auf die Aufladung aller Schiffe, wirkt in `SP.shipStats`, Anzeige stimmt) | 1 → 0,7 |
+| `SP.SHIELD_DELAY_MIN` (kürzeste Pause, auch mit zwei Schnellladern) | 0,8 → 2 s |
+
+Die Regel selbst ist unverändert: Ein Treffer setzt die Pause, danach lädt der Schild gleichmäßig, solange Energie da ist. Schnelllader (− 0,9 s, + 8,5/s vor dem Faktor) und das Attribut wirken wie bisher. Ein Treffer
+von 30 % des Schilds ist ohne Geräte jetzt nach 6,3 bis 8,5 s ausgeglichen (vorher 4,1 bis 5,6 s), ein leerer Schild nach 11 bis 19 s (vorher 8 bis 13 s); ein Selbsttest hält beides fest.
+
+Einzeln geprobt am kleinen Satz (zwölf Szenarien: passend 1 bis 6, stark 3 bis 5, drei Einsätze), Mittel der Versuche und des tiefsten Stands: Ausgang 1,36 und 35 % · nur Pause 4,5 s: 1,56 und 31 % · nur Aufladung × 0,6:
+1,46 und 32 % · Pause 4 s und × 0,7: 1,60 und 31 %. Am halben Satz: Pause 5 s und × 0,6 1,38 statt 1,00 Versuche, tiefster Stand 31 statt 39 %; Pause 3,5 s, × 0,75 und 3 s Zuschlag, wenn der Schild bricht: 1,22 und 35 %
+(kein Vorteil gegenüber der einfachen Regel, verworfen). Gewählt ist die vorsichtige Mitte, weil die neue Zusammenstoß-Regel noch dazukommt.
+
+Vorher → nachher mit den alten Szenario-Ausrüstungen (vor `GELDKURVE.md` und den Trefferwirkungen aus 23; das Bild mit den neuen steht in 22.6), Pilot 6, Reihen 1 bis 4
+(tiefster Stand, geladen und Hülle aus dem siegreichen Durchgang):
+
+| Szenario | Versuche | tiefster Stand % | Schild geladen je Flug | davon am verlorenen Schild % | Hülle verloren |
+|---|---|---|---|---|---|
+| m1-knapp | 1,3 → 1,3 | 71 → 49 | 298 → 261 | 100 → 91 | 0 → 14 |
+| m1-passend | 1,0 → 1,5 | 35 → 36 | 238 → 171 | 87 → 87 | 30 → 29 |
+| m1-stark | 1,0 → 1,0 | 60 → 53 | 167 → 139 | 92 → 81 | 3 → 13 |
+| m2-knapp | 1,3 → 2,0 | 32 → 31 | 443 → 369 | 101 → 94 | 46 → 76 |
+| m2-passend | 1,0 → 1,0 | 34 → 17 | 459 → 405 | 94 → 90 | 43 → 79 |
+| m2-stark | 1,0 → 1,0 | 71 → 69 | 221 → 202 | 98 → 90 | 0 → 0 |
+| m3-knapp | 4,3 → 5,3 | 5 → 22 | 464 → 300 | 66 → 48 | 152 → 102 |
+| m3-passend | 1,0 → 1,3 | 34 → 37 | 361 → 308 | 81 → 74 | 62 → 57 |
+| m3-stark | 1,0 → 1,0 | 45 → 37 | 338 → 279 | 81 → 76 | 130 → 167 |
+| m4-knapp | 2,3 → 4,5 | 8 → 25 | 1 422 → 986 | 94 → 83 | 233 → 236 |
+| m4-passend | 1,0 → 1,8 | 25 → 24 | 699 → 611 | 83 → 78 | 77 → 96 |
+| m4-stark | 1,0 → 1,0 | 63 → 54 | 620 → 497 | 85 → 71 | 4 → 23 |
+| m5-knapp | 3,8 → 4,0 | 25 → 20 | 1 260 → 1 066 | 95 → 93 | 421 → 471 |
+| m5-passend | 1,3 → 1,3 | 28 → 22 | 932 → 794 | 86 → 80 | 176 → 254 |
+| m5-stark | 1,0 → 1,5 | 36 → 33 | 1 073 → 977 | 96 → 89 | 143 → 190 |
+| m6-knapp | 4,8 → 4,8 | 26 → 19 | 3 230 → 2 893 | 84 → 77 | 114 → 173 |
+| m6-passend | 3,0 → 3,3 | 21 → 20 | 1 218 → 1 000 | 78 → 67 | 511 → 515 |
+| m6-stark | 3,0 → 3,3 | 22 → 21 | 1 034 → 623 | 68 → 53 | 293 → 360 |
+| Fünf Schuss | 2,5 → 2,5 | 41 → 32 | 484 → 438 | 81 → 77 | 56 → 80 |
+| Der Schwarm | 1,0 → 1,0 | 24 → 13 | 321 → 282 | 92 → 86 | 59 → 79 |
+| Auf Armlänge | 1,5 → 2,0 | 41 → 37 | 1 445 → 1 234 | 94 → 88 | 200 → 262 |
+
+- Im Mittel 1,86 → 2,21 Versuche. Passend ausgerüstet liegt der tiefste Stand überall im Ziel (17 bis 37 %), stark ausgerüstet in Mission 1, 2 und 4 noch darüber (53 bis 69 %).
+- Mission 1 bis 3 passend: 1,0 / 1,0 / 1,0 → 1,5 / 1,0 / 1,3 Versuche (Ziel 1 bis 2). Am meisten trifft es knappe Ausrüstungen: Mission 4 von 2,3 auf 4,5 (Ziel 3 bis 5), Mission 3 von 4,3 auf 5,3 (Ziel 2 bis 3, schon vorher darüber).
+- Mission 4 und 5 passend bleiben mit 1,8 und 1,3 unter dem Ziel von 2 bis 3; Mission 6 liegt mit 3,3 darüber. Das sind Werte der einzelnen Missionen und der Ausrüstungen, kein allgemeiner Regler gleicht beides aus.
+- Endlosmodus, Etappe 3 (`?m=endlos`, neu: fliegt eine Etappe frei mit der Ausrüstung eines Szenarios), sechs Reihen, m3-knapp, m3-passend und m4-passend, „mit Schiff" (Gefahr 3,0) und „von null" (Gefahr 1,7): vorher und nachher
+  36 von 36 Etappen geschafft, tiefster Stand im Mittel 82 → 80 % (m3-knapp, mit Schiff), sonst gleich. Der Pilot wird dort kaum getroffen (0,3 bis 1,5 je Minute); die Etappe ist für ihn viel leichter als für den Auftraggeber.
+- Kernschmelze (Stufe 7): Der Prüfpilot des Selbsttests kommt über den kühlen Weg noch mit 17 % Rest am Kern an (vorher 33 bis 42 %), weil die Hitzewellen jeden treffen und der Schild dazwischen weniger nachlädt. Der Test
+  „alles abschießen bringt mehrere Hitzewellen" zählt jetzt wie sein Nachbar auch den Tod vor dem Kern. Die Hitzewellen dort brauchen einen neuen Wert.
+
+### 22.2 Leviathan in Mission 3 schlägt etwas härter zu
+
+Anlass: Mit der Phantom und ausgebauten, aber gewöhnlichen Waffen war der Endgegner von Mission 3 „etwas zu leicht“; mit der Vanguard war die Mission „ganz in Ordnung“. `bossDmg` 0,38 → 0,40 (+ 5 %), Leben und Weg
+dorthin unverändert. Der Richtwert war 10 bis 15 %; die Hälfte davon bringt schon der Schild: Die Phantom lädt im Flug 35 bis 40 % weniger nach (562 → 352 und 640 → 412) und braucht allein dadurch einen Versuch mehr.
+Pilot 6, Reihen 1 bis 4, neue Ausrüstungen, Versuche und tiefster Stand im Bosskampf:
+
+| Szenario | alter Schild, 0,38 | neuer Schild, 0,38 | dazu 0,40 (gültig) | geprobt: 0,42 |
+|---|---|---|---|---|
+| m3-knapp (Phantom, Stufe 3) | 2,8 und 39 % | 3,8 und 27 % | 3,8 und 12 % | 3,8 und 30 % |
+| m3-passend (Hedgehog) | 1,0 und 39 % | 1,0 und 40 % | 1,3 und 19 % | 1,0 und 12 % |
+| m3-stark (Phantom, Feuerrate + 4 bis 5) | 1,5 und 24 % | 2,8 und 25 % | 3,3 und 16 % | 2,5 und 14 % |
+
+Zwischen 0,38 und 0,42 ändern sich die Versuche nicht messbar (vier Reihen streuen um einen halben Versuch), der Kampf wird aber enger. Mit den alten Ausrüstungen brauchte die knappe Vanguard 4,3 Versuche, mit dem neuen
+Schild 5,3, mit 0,42 dazu 5,5 und schaffte mit 0,44 eine von vier Reihen nicht mehr. Eine Vanguard gibt es in den neuen Szenarien für Mission 3 nicht; deshalb der kleine Schritt.
+
+### 22.3 Wächter halten länger
+
+Anlass: Im Flug des Auftraggebers durch Mission 5 fielen die Wächter in 5,8 und 3,7 s, in Mission 4 in 10,5 s (Bosse 41 bis 88 s).
+
+Warum die Panzerung (`zeit: 17`) kaum bremste: Ein Wächter nimmt je Sekunde ein Siebzehntel seines Lebens voll (88 und 106 je Sekunde), vom Rest zählte ein Zehntel. Aus den Kampfzeiten gerechnet kamen im Flug rund 1 500
+und 3 300 Schaden je Sekunde an. Ein Zehntel davon ist mehr als der voll gezählte Teil; die Panzerung streckte den Kampf nur von unter einer Sekunde auf vier bis sechs. Mission 7 bis 10 hatten gar keine.
+
+| Wert | alt → neu |
+|---|---|
+| `SP.BOSS_PANZER.wache` (Anteil des überschüssigen Schadens) | 0,1 → 0,02 |
+| `SP.BOSS_PANZER.wacheZeit` (neu: gilt für jeden Wächter ohne eigenes `zeit`, also Mission 7 bis 10) | keine Panzerung → 22 s |
+| `zeit` der Wächter in Mission 3 bis 6 | 14 und 17 → 22 s |
+| Leben: Gate Guard · Mine Master · Lock Keeper · Brood Mother · Outpost · Gatebreaker | 1 300 → 1 500 · 1 800 → 2 200 · 1 500 → 2 600 · 1 800 → 3 000 · 2 200 → 3 000 · 2 600 → 3 400 |
+
+Wer das 3-, 10- oder 30-Fache dessen anrichtet, was der Wächter voll nimmt, braucht 19, 17 oder 13 s (vorher mit `zeit` 17: 12,5 · 7,9 · 3,8 s). Mehr Leben allein hält vor allem schwache Schiffe auf (schon in 18. so
+gemessen): Ein erster Versuch mit dem 1,3- bis 2,5-fachen Leben, Anteil 0,03 und 20 s brachte m6-knapp auf 87 s für beide Wächter. Deshalb trägt die Panzerung die Dauer und das Leben wächst nur mäßig.
+
+Dauer je Wächter, Pilot 6 (Mission 5 und 6: Mittel der beiden): Mission 3 passend 11,9 → 20,2 s, knapp 20 → 27,5 s · Mission 4 11,3 → 20,1 s · Mission 5 passend 10,4 → 19,2 s, knapp 12,5 → 20,4 s ·
+Mission 6 passend 12,9 → 19,4 s, knapp 21 → 30 s · Mission 7 bis 10 passend (zwei Reihen) 4,8 bis 8,8 → 19 bis 20 s. Für den Flug des Auftraggebers gerechnet: Lock Keeper 5,8 → etwa 16 s, Brood Mother 3,7 → etwa 14 s.
+Der Pilot bringt an Wächtern viel weniger Schaden an als der Auftraggeber (rund 160 statt 1 500 je Sekunde), deshalb liegt er am oberen Rand. In der Zeit ruft der Wächter weiter Verstärkung und schießt.
+Mission 2 (Fog Warden, 900, `zeit` 14) ist unverändert: Dort dauerte der Kampf im Flug 22 s.
+
+### 22.4 Gegnerschaden in Mission 4 und 5
+
+Mit den Ausrüstungen aus `GELDKURVE.md` und dem neuen Schild blieben Mission 4 und 5 bei 1,0 Versuchen und einem tiefsten Stand von 42 bis 69 %. `dmgMul` Mission 4 4,2 → 4,8, Mission 5 4,4 → 5,1 (je + 15 %);
+die Reihe 3,1 · 4,2 · 4,4 · 5,6 hatte dort ohnehin eine Delle. Wirkung allein (Wächter und Schild schon neu): tiefster Stand m4 passend / stark 69 / 56 → 44 / 43 %, m5 knapp / passend / stark 45 / 42 / 56 → 30 / 24 / 53 %,
+Versuche nur m4-knapp 1,5 → 2,0. Ein allgemeiner Faktor je Stufe war geplant, passt aber nicht: Mission 3 und 6 liegen im Ziel oder darüber, Mission 1 bis 3 sollen mit passender Ausrüstung kaum schwerer werden.
+Kein Einzeltreffer wird unfair: `SP.IMPACT.cap` begrenzt jeden auf 30 % von Hülle und Schild.
+
+### 22.5 Zielsuchende Waffen
+
+Frage: Bringen sie bei gleichem Aufwand schon etwas weniger Schaden ans Ziel als gerade Waffen? Nein. Nennschaden auf Stufe 1 (Mittel aller Waffen ohne Aufladen): zwei Bausteine 20,9 gegen 48,1, drei 25,5 gegen 52,3,
+vier 42,4 gegen 64,7. Zielsuchende treffen aber zu 64 bis 73 %, gerade Waffen beim Piloten zu 10 bis 28 %, beim Auftraggeber zu 29 %. Am Ziel kommt damit bei zwei und drei Bausteinen etwa gleich viel an, bei
+vieren die Hälfte mehr. Im Szenario m3-passend machte Hydra Bite 3 bei gleichem Nennschaden 83 % des Schadens, Forge Blow 3 daneben 15 %.
+
+Neu: `SP.SUCH_SCHADEN` 0,85, ein Faktor für jede Waffe mit lenkenden Geschossen (490 Waffen, alle genau − 15 %; `SP.HOMING_DMG` hätte 55 von Hand gebaute wie Hydra Bite nicht erreicht). Strahlen und Flammen, die
+sich nur ausrichten, sind unverändert. Wirkung, Pilot 6, vier Reihen: m3-passend Schaden je Sekunde am Ziel 197 → 192, Leviathan 56 → 62 s, Versuche 1,3 → 1,0 (Streuung); „Der Schwarm“ 257 → 242, Boss 34 → 40 s,
+tiefster Stand 38 → 13 %, Versuche 2,0 → 2,0. Ein kleiner Schritt: Vierer mit Zielsuche bringen weiter mehr ans Ziel als gerade Vierer (ihr Zuschlag `SP.TRAITS.vierer.such` 1,4 wäre der nächste Regler).
+
+### 22.6 Gesamtbild mit den neuen Ausrüstungen
+
+Pilot 6, Reihen 1 bis 4, Ausrüstungen aus `GELDKURVE.md`, mit den Trefferwirkungen aus 23. Drei Stände: alles alt → nur der neue Schild → dazu Leviathan, Wächter und Gegnerschaden (ohne 22.5; das betrifft nur m3-passend
+und den Schwarm). Geladen, Anteil und Wächter: alt → Endstand.
+
+| Szenario | Versuche | tiefster Stand % | Schild geladen je Flug | davon am verlorenen Schild % | beide Wächter s |
+|---|---|---|---|---|---|
+| m1-knapp | 1,3 → 1,8 → 1,8 | 45 → 37 → 37 | 441 → 390 | 97 → 92 | – |
+| m1-passend | 1,0 → 1,0 → 1,0 | 83 → 70 → 70 | 90 → 54 | 78 → 47 | – |
+| m1-stark | 1,0 → 1,0 → 1,0 | 84 → 80 → 80 | 73 → 60 | 98 → 81 | – |
+| m2-knapp | 1,0 → 1,3 → 1,3 | 47 → 34 → 34 | 532 → 457 | 95 → 86 | 19,0 → 19,1 |
+| m2-passend | 1,0 → 1,0 → 1,0 | 50 → 50 → 50 | 303 → 263 | 92 → 75 | 15,8 → 16,2 |
+| m2-stark | 1,0 → 1,0 → 1,0 | 57 → 56 → 56 | 270 → 241 | 93 → 84 | 12,7 → 13,6 |
+| m3-knapp | 2,8 → 3,8 → 3,8 | 39 → 24 → 12 | 562 → 352 | 81 → 68 | 20,0 → 27,5 |
+| m3-passend | 1,0 → 1,0 → 1,3 | 39 → 40 → 19 | 348 → 264 | 69 → 63 | 11,9 → 20,2 |
+| m3-stark | 1,5 → 2,8 → 3,3 | 21 → 22 → 16 | 640 → 412 | 88 → 71 | 16,1 → 23,6 |
+| m4-knapp | 1,0 → 1,0 → 2,0 | 30 → 19 → 27 | 508 → 511 | 75 → 78 | 11,4 → 19,7 |
+| m4-passend | 1,0 → 1,0 → 1,0 | 69 → 69 → 44 | 592 → 645 | 99 → 78 | 11,3 → 20,1 |
+| m4-stark | 1,0 → 1,0 → 1,0 | 67 → 56 → 43 | 418 → 373 | 75 → 61 | 11,6 → 20,3 |
+| m5-knapp | 1,0 → 1,0 → 1,0 | 61 → 54 → 30 | 685 → 639 | 82 → 64 | 25,0 → 40,7 |
+| m5-passend | 1,0 → 1,0 → 1,0 | 49 → 42 → 24 | 727 → 779 | 77 → 65 | 20,8 → 38,3 |
+| m5-stark | 1,0 → 1,0 → 1,0 | 57 → 57 → 53 | 575 → 578 | 78 → 71 | 22,5 → 38,4 |
+| m6-knapp | >5,3 → >6,3 → >6,3 | 13 → 38 → 15 | 2 806 → 2 006 | 70 → 54 | 41,9 → 59,3 |
+| m6-passend | 1,5 → 2,0 → 2,5 | 26 → 23 → 12 | 1 090 → 658 | 75 → 51 | 25,7 → 38,8 |
+| m6-stark | 1,3 → 1,3 → 1,8 | 29 → 27 → 16 | 687 → 635 | 65 → 58 | 22,8 → 38,1 |
+
+- Im Mittel 1,43 → 1,68 → 1,84 Versuche, tiefster Stand 48 → 44 → 35 %.
+- Sondereinsätze, acht Reihen, alter → neuer Schild: „Fünf Schuss“ 1,4 → 2,0 Versuche (Ziel 2 bis 3), tiefster Stand 23 → 23 %. „Auf Armlänge“ 1,5 → >3,6 (eine von acht Reihen scheitert endgültig), tiefster Stand
+  20 → 29 %: Die Glutfaust lebt von ihrer Aufladung (16 je Sekunde) und wird acht- bis neunmal je Minute getroffen. Der Pilot fliegt sie schlechter als der Auftraggeber (vorher 1,5 Versuche, im Flug gewonnen mit
+  56 % Rest). Die Werte dieses Einsatzes bleiben stehen, bis die Zusammenstoß-Regel da ist; dann neu messen.
+- Endlosmodus, Etappe 3, nach dem Einarbeiten (3,5 % weniger Gegner, Trefferwirkungen), sechs Reihen je Ausrüstung: 36 von 36 Etappen geschafft, tiefster Stand im Mittel 62 bis 98 %. Für den Piloten ist die Etappe
+  viel leichter als für den Auftraggeber; ob sie für ihn schaffbar bleibt, zeigt nur sein Flug.
+
+### 22.7 Was ein Kauf bringt
+
+Gerechnet aus den Preisen, gemessen mit den alten Ausrüstungen; das Geld selbst steht in `GELDKURVE.md`. An den Preisen ist hier nichts geändert.
+
+- Waffenstufe: + 20 % Schaden dieser Waffe (`SP.LVL_DMG` 1,2, unverändert). Preis in Grundpreisen der Waffe: 1→2 das 1-Fache, 2→3 das 4-Fache, 3→4 das 17-Fache, 4→5 das 76-Fache, 5→6 das 350-Fache.
+- Krit-Schritt: + 4 Punkte für 1 600 × 1,3^n. Die ersten fünf kosten zusammen rund 14 500 und bringen etwa 19 % auf einer Waffe, ohne Hitze: der billigste Schaden je Credit.
+- Feuerraten-Schritt: + 15 % für 3 000 × 1,3^n, begrenzt durch Hitze und Energie. Attribute: 500 bis 60 000 je Stufe, die frühen fast geschenkt.
+- Zwischen „4 bis 5 Versuche“ und „1 bis 2 Versuche“ lagen in Mission 3 bis 5 Ausrüstungen im Wert von 52 000, 58 000 und 105 000, also das 0,7- bis 1,0-Fache der Einnahmen eines gewonnenen Flugs (Mission 6: das 1,4-Fache).
+  35 bis 50 % mehr Kampfkraft machen aus etwa vier Versuchen einen. Die These stimmt: Ein bis zwei verlorene Versuche bezahlen den Sprung. Der Hebel liegt bei Krit, Feuerrate und frühen Attributen, nicht bei `SP.LVL_DMG`.
+
+### 22.8 Offen
+
+- Mission 1, 2, 4 und 5 bleiben mit den neuen Ausrüstungen bei 1,0 bis 2,0 Versuchen (Soll passend 1,5 bis 3 und 2 bis 3). Der tiefste Stand liegt jetzt meist im Ziel; mehr Versuche brauchen mehr Gegnerschaden
+  oder knappere Ausrüstungen. Mission 1 bis 3 sind mit Absicht kaum angefasst.
+- m3-stark (Phantom) liegt mit 3,3 Versuchen über dem Soll von 1 bis 2, m6-knapp wird nicht geschafft; beide waren es schon vor dem Schild (1,5 und >5,3). Die Phantom trifft der Schild am stärksten.
+- Mission 7 bis 10: Die Wächter dauern jetzt 19 bis 20 s statt 5 bis 9 s. Diese Missionen schafft der Pilot mit passender Ausrüstung in zwei Reihen ohnehin nicht (>2 bis >5,5 Versuche, vorher wie nachher).
+- Die Zusammenstoß-Regel fehlt noch. Danach Stufe 1 bis 6 neu messen, dazu „Auf Armlänge“ und „Der Schwarm“.
+
+## 23. Spürbare Treffer und Daumentempo (25.12.2026)
+
+Anlass: Treffer am eigenen Schiff waren kaum zu bemerken, und das Schiff flog mit dem Finger schneller als sein Tempo. Schaden je Treffer und `SP.IMPACT.cap` sind hier unverändert.
+
+### 23.1 Treffer
+
+Schwere = verlorener Schild und verlorene Hülle, geteilt durch Hülle + voller Schild. Alle Werte in `SP.IMPACT.treffer` und `SP.IMPACT.ausfall` (`js/data/balance.js`), Ablauf in `js/game/impact.js`.
+
+| Wirkung | ab Schwere | Stärke |
+|---|---|---|
+| Stoß weg vom Geschoss | 2,5 % | 30 bis 115 Einheiten, voll bei 14 %; nie in ein Hindernis |
+| Betäubung | 5 % | 0,15 bis 0,42 s, danach 0,2 s Schutz |
+| Waffenausfall | 4,5 % | mit 25 bis 65 % Wahrscheinlichkeit fällt eine Waffe 2 s aus, frühestens alle 7 s |
+
+Stufe 1 und 2 sind milder (Faktor 0,2 und 0,7). Eine Betäubung unter 0,1 s entfällt, in Stufe 1 also jede. Betäubung und andere Sperren laufen über `sys.sperren(Sekunden)`: Es gilt die längste Restzeit, nie die Summe.
+
+Ton, gemessen mit `tools\musik.ps1 -query "treffer=1"` über Dauerfeuer von 20 Schüssen je Sekunde, nur der Bereich ab 350 Hz (Handylautsprecher), 180 ms ab dem Treffer, Schwere 2 / 7 / 14 %. Die Absenkung der übrigen Effekte ist nicht eingerechnet:
+
+| Klang | Abstand zum Feuer alt | neu |
+|---|---|---|
+| Hülle | −1,2 / −0,9 / −1,5 dB | 4,4 / 7,8 / 10,7 dB |
+| Schild | 5,3 / 5,3 / 5,5 dB | 4,8 / 8,0 / 9,3 dB |
+
+Der alte Schildtreffer lag zu 98 % zwischen 1 und 3 kHz, der neue zu 55 bis 69 % zwischen 100 und 300 Hz. Angehört hat ihn dabei niemand.
+
+### 23.2 Daumentempo
+
+`SP.FINGER` 1,25 → 1 (vorher fest im Code), `SP.ZIEHEN` 2,5 → 1,8. Wischer über 200 Einheiten in 0,34 s (`tools/balance/szenarien.ps1 -query "?m=zug"`), Aegis:
+
+| FINGER / ZIEHEN | voll ausgebaut: Spitze, Rückstand, Nachlauf | ohne Ausbau |
+|---|---|---|
+| 1,25 / 2,5 (alt) | 731/s, 108, 0,14 s | 573/s, 158, 0,33 s |
+| 1 / 2,5 | 731/s, 70, 0,08 s | |
+| 1 / 2,0 | 585/s, 86, 0,13 s | |
+| 1 / 1,8 (neu) | 527/s, 94, 0,16 s | 413/s, 131, 0,34 s |
+
+Der Fingerweg allein senkt die Spitze nicht. Ein Wischer über 40 Einheiten in 0,16 s bleibt mit und ohne Grenze gleich.
+
+Preis: Plötzliche Sprünge spüren die Grenze früher. Ein Sprung über 50 Einheiten kommt in 6 Bildern noch 94 % (Vanguard), 91 % (Aegis) und 100 % (Phantom) so weit wie ohne Grenze. Weite Sprünge dauern länger; gekaufte Wendigkeit
+behält ihren Nutzen fast ganz (`?m=wendig`, Sprung über 120 Einheiten, Zeit bis 90 % ohne → mit voller Wendigkeit):
+
+| Schiff ohne Ausbau | ZIEHEN 2,5 | ZIEHEN 1,8 |
+|---|---|---|
+| Vanguard | 224 → 171 ms (spart 53) | 270 → 223 ms (spart 47) |
+| Aegis | 291 → 227 ms (spart 64) | 350 → 293 ms (spart 57) |
+| Phantom | 221 → 158 ms (spart 62) | 255 → 197 ms (spart 58) |
+
+Zwei Prüfungen im Selbsttest waren auf 2,5 zugeschnitten und sind geändert: kleine Wege ohne Grenze 50 → 35 Einheiten; Wendigkeit mindestens 25 % weniger Bilder → mindestens 40 ms früher am Ziel (ganze Bilder waren zu grob).
+
+### 23.3 Messung
+
+Alt = `&set=IMPACT.treffer.ab:9,ZIEHEN:2.5`. Der Fingerweg wirkt auf den Piloten nicht. Passende Ausrüstung, Pilot 4, acht Reihen, noch mit Faktor 0,45 in Stufe 1:
+
+| Mission | Versuche | Treffer/min | tiefster Stand im Bosskampf |
+|---|---|---|---|
+| 1 | 3,6 → 3,8 | 11,0 → 11,1 | 36 → 32 % |
+| 2 | 2,1 → 2,5 | 10,9 → 11,3 | 35 → 42 % |
+| 3 | 1,6 → 1,4 | 9,0 → 9,6 | 26 → 20 % |
+| 5 | 1,1 → 1,0 | 8,5 → 8,3 | 43 → 37 % |
+
+Spiegelbild, voll ausgebaute Aegis (`m10-stark`), Pilot 6, zwölf Reihen: Versuche 2,2 → 2,2; Treffer/min in den Wellen 1,5 → 1,2, am Boss 14,5 → 14,1; tiefster Stand 66 → 71 % und 8 → 14 %; dabei 4,6 Betäubungen und
+1,7 Waffenausfälle je Minute. Diese Unterschiede liegen in der Streuung.
+
+Mission 1 und 2 deshalb noch einmal mit 24 Reihen, Versuche passend / stark. Hier zeigte sich, dass acht Reihen zu wenige waren: Mit Faktor 0,45 stand ein Anfänger in Mission 1 klar schlechter da.
+
+| | M1 Pilot 1 | M1 Pilot 4 | M2 Pilot 1 | M2 Pilot 4 |
+|---|---|---|---|---|
+| alt | 2,0 / 1,3 | 3,1 / 1,8 | 3,0 / 1,9 | 2,3 / 1,2 |
+| nur ZIEHEN 1,8, keine Wirkungen | 2,5 / 1,2 | 3,1 / 1,7 | 2,8 / 1,8 | 2,2 / 1,3 |
+| nur Wirkungen (Stufe 1: 0,45) | 2,7 / 1,1 | 3,6 / 1,5 | 3,7 / 1,7 | 2,3 / 1,3 |
+| beides, Stufe 1: 0,45 | 3,0 / 1,3 | 3,8 / 2,5 | 3,2 / 1,9 | 2,2 / 1,2 |
+| beides, Stufe 1: 0,2 ohne Betäubung (gültig) | 2,6 / 1,1 | 3,4 / 1,7 | 3,2 / 1,9 | 2,2 / 1,2 |
+
+Mission 1 im Mittel der vier Fälle: 2,05 → 2,65 → jetzt 2,2 Versuche. Ob ein Mensch die Treffer deutlich genug spürt, zeigt erst der Flug am Handy.
+
+### 23.4 Offen
+
+- Mission 1 bleibt mit passender Ausrüstung zu schwer (Soll 1 bis 2 Versuche), Mission 5 zu leicht (Soll 2 bis 3). Beides war schon vorher so.
+- Der Pilot flog am Spiegelbild 34 % der Zeit schneller als das Schiffstempo, jetzt 38 %. Gesenkt ist also die Spitze, nicht dieser Anteil.
+
+## 24. Phantom: Kühlung 17 → 20 (25.12.2026)
+
+Vorgabe: Mit drei Waffen soll man „einigermaßen klarkommen", nicht dauerhaft hitzefrei sein. Verglichen mit der Vanguard (Startschiff) und dem
+nächstteureren Falken (56 000).
+
+Im Flug: Zeitrafferpilot 2, volle Feuerrate, je zwei Etappen von Mission 2 und 3, sechs Zufallsreihen. Attribute 3, je ein Generator und Kühler
+Stufe 1, wo eine Fassung da ist, Waffenkühler 1. Normal = Laser 3, Streulauf 3, Napalmwerfer 2; heiß = Schmiedeschlag 3, Energieblase 3,
+Plasmaschrot 2 (je Feuerrate 2, Krit 1). Die Vanguard trägt nur die ersten beiden.
+
+| Schiff, Kühlung | normal: Hitze/s zu Kühlung, heiß nach | überhitzt M2 / M3 | heiß: Hitze/s zu Kühlung, heiß nach | überhitzt M2 / M3 |
+|---|---|---|---|---|
+| Vanguard 15 | 17,9 : 19,5, nie | 0 / 0 % | 22,4 : 19,5, 35 s | 1 / 0 % |
+| Phantom 17 (vorher) | 32,8 : 26,3, 16 s | 13 / 11 % | 50,8 : 26,3, 4 s | 43 / 42 % |
+| **Phantom 20 (jetzt)** | 32,8 : 30,4, 42 s | 4 / 3 % | 50,8 : 30,4, 5 s | 35 / 36 % |
+| Phantom 22 | 32,8 : 33,0, nie | 1 / 1 % | 50,8 : 33,0, 6 s | 31 / 28 % |
+| Falke 14, volle Kühlerfassung | 28,8 : 36,0, nie | 0 / 0 % | 44,7 : 36,0, 11 s | 10 / 10 % |
+
+Gerechnet über 60 zufällige Dreiergruppen aus Zweier-Fusionen der Stufe 2 mit derselben Ausstattung: Anteil Feuerzeit 81 → 88 % (Vanguard 94,
+Falke 97), dauerhaft kühl 23 → 45 % der Gruppen (Falke 78), Dauerschaden/s 353 → 387. Ohne jeden Kühler 43 → 51 %.
+
+- Mit 22 hielten die normalen drei Waffen ewig. 20 lässt Abstand dazu: Sie überhitzen selten, aber sie überhitzen.
+- Die kleine Kühlerfassung (25 %) bleibt. Hitze ist weiter die Schwäche der Phantom; heiße Fusionen verlangen Waffenkühler, eine gedrosselte
+  Feuerrate oder eine gesenkte Waffenstufe.
+
+## 25. Nach der Zusammenstoß-Regel: Schaden je Mission, Kernschmelze (25.12.2026)
+
+Der Zusammenstoß leert jetzt den Schild (`SP.RAMM`, `js/game/rammen.js`), die Phantom kühlt mit 20. Beides zusammen mit Abschnitt 22 neu
+gemessen: `tools\balance\szenarien.ps1`, Pilot 6, vier Reihen je Szenario, die beiden Eichflüge acht. Hebel waren nur Schaden und Bosswerte
+je Mission; Schildnachladung (4,2 s, × 0,7), Wächter und die Zusammenstoß-Regel selbst sind unverändert.
+
+### 25.1 Werte
+
+| Mission | vorher | jetzt |
+|---|---|---|
+| 2 Ion Nebula | `dmgMul` 3,5, Etappe 1 `dmg` 1,25 | 3,1 und 1,1 |
+| 3 Zitadelle | `bossDmg` 0,40 | 0,29 (Wellen unverändert `dmgMul` 3,1) |
+| 4 Gürtel | `dmgMul` 4,8 | 5,3 |
+| 5 Träger | `dmgMul` 5,1 | 5,6 |
+| 6 Schlund | `dmgMul` 5,6, Etappe 1 `dmg` 1,4 | 5,2 und 1,25 |
+| Auf Armlänge | `dmgMul` 8,6 | 7 |
+| Kernschmelze | `dmgMul` 8, `bossDmg` 0,42 | 7 und 0,48 (Boss unverändert 3,36) |
+
+### 25.2 Versuche bis zum Sieg (knapp / passend / stark)
+
+| Mission | Abgabe Abschnitt 22 | zusammengeführt, alte Werte | jetzt |
+|---|---|---|---|
+| 1 | 1,8 / 1,0 / 1,0 | 2,0 / 1,0 / 1,0 | 2,0 / 1,0 / 1,0 |
+| 2 | 1,3 / 1,0 / 1,0 | 1,0 / 1,0 / 1,0 | 1,0 / 1,0 / 1,0 |
+| 3 | 3,8 / 1,3 / 3,3 | 4,0 / 1,0 / 3,5 | 3,3 / 1,0 / 1,3 (acht Reihen: 3,4 / 1,0 / 1,8) |
+| 4 | 2,0 / 1,0 / 1,0 | 1,8 / 1,0 / 1,0 | 1,5 / 1,5 / 1,0 |
+| 5 | 1,0 / 1,0 / 1,0 | 1,3 / 1,0 / 1,0 | 1,3 / 1,3 / 1,0 |
+| 6 | > 6,3 / 2,5 / 1,8 | > 7,0 / 2,3 / 2,5 | > 7,0 / 2,3 / 2,5 |
+| Fünf Schuss | 1,5 | 1,9 | 1,9 |
+| Auf Armlänge | > 4,0 | 2,1 | 1,8 |
+
+Mit dem schwächeren Piloten 4: Mission 2 knapp 4,5 → 3,7 Versuche (24 Reihen), Auf Armlänge 0 → 2 Siege in 6 Reihen.
+
+### 25.3 Was die Proben gezeigt haben
+
+- **Mission 3, Phantom (stark).** Über die Phantom entscheidet der Leviathan, nicht die Wellen: Sie hat im Szenario 259 Leben, seine Treffer
+  liegen oft am Deckel von 30 %. Wellen milder, Boss gleich (`dmgMul` 2,6 / 2,2 / 1,9) ließ sie bei 3,3 / 3,0 / 2,8 Versuchen; `bossDmg`
+  0,34 brachte 2,3, 0,31 brachte 2,5, 0,28 brachte 1,3. Gewählt 0,29. Das ist milder als vor Abschnitt 22 (0,38), weil der Schild jetzt
+  später und langsamer lädt.
+- **Mission 6 knapp bleibt ungeschafft.** Die Bulwark des Szenarios hat 125 Hülle und 479 Schild: Ein Zusammenstoß nimmt ihr 79 % des
+  Lebens, Strahlen treffen am Deckel. Sie fällt in Etappe 1. Probiert: `dmgMul` 4,9 (> 7 / 1,5 / 2,3), 4,6 mit Etappe 1 auf 1,15
+  (> 6 / 1,0 / 2,0), 5,0 mit Etappe 2 auf 0,95 (> 6 / 1,3 / 2,3). Jeder Wert, der ihr hilft, macht „passend“ zum Spaziergang. Das ist eine
+  Frage der knappen Ausrüstung, nicht des Missionsschadens.
+- **Mission 2 knapp, Pilot 4.** Schaden allein wirkt kaum (12 Reihen: 4,0 Versuche, mit `dmgMul` 3,1 / 2,8 / 2,4: 3,9 / 3,4 / 3,4), ein
+  Trefferdeckel von 22 % gar nicht (4,0), halber Hüllenschaden beim Zusammenstoß (`SP.RAMM.mild` 0,25) auch nicht (3,8). Die Vanguard hat
+  dort 87 Hülle und 120 Schild; es ist der geleerte Schild, der sie umbringt. Wirksam war allein, in Stufe 1 und 2 den halben Schild
+  stehen zu lassen: 4,5 → 3,5 Versuche (24 Reihen), mit dem milderen Schaden 3,3. Das ändert die Zusammenstoß-Regel und ist deshalb nicht
+  eingebaut; der Commit, der es wieder herausnimmt, lässt sich zurücknehmen.
+- **Auf Armlänge.** Mit Pilot 6 lag der Flug schon durch die Schutzzeit nach dem Zusammenstoß im Ziel (2,1). Pilot 4 gewann nie, mit und
+  ohne die neue Regel: Er wird 14-mal je Minute getroffen (Pilot 6: 8), Strahlen der Schützen am Deckel. Mit `dmgMul` 7 gewinnt er 2 von 6,
+  Pilot 6 bleibt bei 1,8. `SP.RAMM.mild` greift hier nicht, der Flug zählt als Stufe 3.
+- **Mission 4 und 5** sind um ein Zehntel härter, „passend“ braucht 1,5 und 1,3 statt 1,0 Versuche.
+
+### 25.4 Kernschmelze, der kühle Weg
+
+Gemessen mit `?selftest=nur:kern&kernflug=m7-passend:werfer:kalt:600:8:ganz` (acht ganze Flüge; ohne `ganz` nur bis zum Kern). Mit der
+Zusammenstoß-Regel und der neuen Ausrüstung des Szenarios: 7 von 8 Siegen, Rest 33 bis 38 %. Größte Posten: Raketen 0,69 bis 1,03 des
+Lebens, Rohre 0,68, Wand 0,13. Mit `dmgMul` 7 statt 8, Boss über `bossDmg` gleich gehalten: 8 von 8 Siegen, Rest 44 % (fünfmal), 28 %,
+21 % (zweimal).
+
+## 26. Schiffsreihe: Aegis entschärft, vier neue Schiffe, Juggernaut mit sieben Waffen (25.12.2026)
+
+Auftrag: Die Aegis ist zu stark und zu schnell voll ausgebaut; die Preisreihe hat Lücken; darüber soll ein völlig
+übertriebenes Schiff mit sechs oder sieben Waffen stehen, das nur als Fernziel bezahlbar ist. Gemessen mit dem neuen Modus
+`reihe` (`tools/balance/bal.html?m=reihe`): Jedes Schiff fliegt die Mission mit dem geeichten Piloten 6 (Abschnitt 21), bis sie
+geschafft ist – wie im Spiel beginnt ein neuer Versuch in der Etappe, in der der letzte endete. `art=voll`: Attribute am
+Höchstwert des Schiffs, jede Fassung mit einem Gerät der Stufe 4, je Platz eine Waffe aus einer festen Liste (Stufe 3, 5 oder
+8 nach Mission), Feuerrate gedrosselt wie in den Szenarien. `art=geld`: Der Einkäufer aus dem Modus `schiffe` gibt eine feste
+Summe aus, der Schiffspreis geht davon ab. Höchstens sechs Versuche, 7,0 = nicht geschafft. Verlust = verlorene Punkte je
+Minute in % von Hülle + Schild.
+
+### 26.1 Vorher
+
+Voller Ausbau, Stand vor den Regeln aus Abschnitt 22 bis 25 (6e07c4d), drei Reihen, Versuche:
+
+| Schiff | M3 | M6 | M9 |
+|---|---|---|---|
+| Vanguard | 3,7 | 6,7 | 7,0 |
+| Stiletto | 1,3 | 6,7 | 7,0 |
+| Magpie | 1,3 | 5,0 | 2,7 |
+| Hedgehog | 1,0 | 2,3 | 6,3 |
+| Phantom | 1,0 | 3,0 | 5,3 |
+| Falcon | 1,0 | 2,7 | 3,3 |
+| Tandem | 1,0 | 3,3 | 7,0 |
+| Salamander | 1,0 | 2,0 | 7,0 |
+| Dynamo | 1,0 | 2,0 | 3,7 |
+| Bulwark | 1,0 | 1,0 | 2,7 |
+| Corsair | 1,0 | 2,3 | 2,7 |
+| **Aegis** | **1,0** | **1,0** | **1,0** |
+
+Die Aegis gewann jede Mission im ersten Anlauf, mit halb so viel Verlust wie die Corsair (M9: 83 zu 140 % je Minute) bei
+doppeltem Leben (1181 zu 545) und als einziges Schiff mit mehr Kühlung als Hitze (298 zu 287). Gleiches Geld, derselbe
+Stand: M3 mit 70 000 – Falcon 1,0, Hedgehog und Phantom 1,3, Stiletto 1,7, Magpie 2,7, Tandem 3,3, Vanguard 4,0; M6 mit
+300 000 – Corsair 2,7, Salamander 3,0, Hedgehog und Tandem 3,7, Falcon und Stiletto 4,3, Phantom und Dynamo 5,0, Bulwark 5,3,
+Vanguard 6,3, Magpie 7,0. Bei gleichem Geld schlägt kein Schiff alle anderen in jeder Mission. In M9 lässt der Einkäufer
+den größten Teil des Geldes liegen und fast alle scheitern: Für späte Missionen taugt dieser Vergleich nicht.
+
+Mit den härteren Treffern aus Abschnitt 22 bis 25 (Stand b81740c), voller Ausbau:
+
+| Schiff | M3 | M6 | M9 | M10 |
+|---|---|---|---|---|
+| Vanguard / Stiletto / Magpie / Hedgehog / Phantom / Falcon | 4,7 / 2,0 / 3,3 / 1,7 / 2,3 / 1,0 | | | |
+| Dynamo | | 1,3 | 4,0 | |
+| Bulwark | | 2,3 | 5,7 | |
+| Corsair | | 2,3 | 3,1 | 7,0 |
+| **Aegis** (170 / 90, Kühlung 28, Schaden 1,3) | | 1,0 | 1,7 | 2,4 |
+
+M9 und M10 der Aegis und M9 der Corsair über neun Reihen, sonst drei. Die neuen Schadensregeln haben der Aegis schon viel
+von ihrem Vorsprung genommen: In Mission 9 und 10 liegt sie voll ausgebaut im Zielbereich „stark" (1 bis 2 Versuche) oder
+knapp darüber. Gleiches Geld in M6 (612 000, Budget „Passend"): Falcon 4,0, Tandem, Salamander und Corsair 4,3, Dynamo 5,3,
+Bulwark 5,7, Phantom 6,0.
+
+### 26.2 Änderungen
+
+| | vorher | jetzt |
+|---|---|---|
+| Aegis | Hülle 170, Schild 90, Aufladung 11, Kühlung 28, Schaden 1,3, Preis 750 000 | Hülle 115, Schild 55, Aufladung 9, Kühlung 17, Schaden 1,2, Preis 900 000 |
+| Aegis voll ausgebaut | Leben 1181, Kühlung 298 : Hitze 287, Dauerschaden der Messwaffen 5219 | Leben 905, Kühlung 232 : Hitze 287, Dauerschaden 3883 |
+| Corsair | 120 000 | 180 000 |
+| Hangar, Klasse „High" | bis 350 000 (leer) | bis 1 000 000: Sentinel, Banshee, Aegis |
+| Waffenplätze | höchstens 5, Kanzel in Eintrag 5 der Belegung | höchstens 7, Kanzel in Eintrag 7; alte Listen mit sechs Einträgen rücken beim Laden um |
+
+Fassungen und Attributgrenze der Aegis bleiben (zwei Schild-, Panzer-, Energie- und Kühlfassungen, Attribute bis 10): Die
+Szenarien für Mission 8 bis 10 stecken sie voll, und der lange Ausbau ist ihr Reiz. Schwächer wird, was sie ab Werk mitbringt.
+Spielstände laden unverändert; eine vorhandene Aegis ist ab sofort schwächer.
+
+Preisreihe nach `GELDKURVE.md` (Richtwert 40 bis 50 % des Budgets „Passend" der Mission, für die das Schiff gedacht ist):
+
+| Schiff | Preis | Rolle | Waffen | gedacht ab | Leben / Dauerschaden voll ausgebaut |
+|---|---|---|---|---|---|
+| Stiletto | 12 000 | Scharfschütze | 1 | M1 | 256 |
+| Magpie, Hedgehog, Phantom | 20 000 bis 25 000 | Sammler, kleiner Panzer, Abfangjäger | 2 / 2 / 3 | M2 | 296 / 525 / 259 |
+| Falcon, Tandem, Salamander, Dynamo, Bulwark | 56 000 bis 98 000 | Mittelklasse | 3 oder 2 bis 3 + Co | M4 | 363 bis 666 |
+| Corsair | 180 000 | schweres Kanonenboot, alle Fassungen | 4 + Co | M5 | 545 / 3564 |
+| **Sentinel** | 280 000 | Turmplattform: zwei Drehtürme zielen selbst | 4 | M6 | 726 / 2888 |
+| **Banshee** | 450 000 | Glasbatterie: fünf Waffen voraus, kaum Leben | 5 | M7 | 395 / 3550 |
+| Aegis | 900 000 | Panzerkreuzer | 5 + Co | M8 bis M9 | 905 / 3883 |
+| **Seraph** | 1 700 000 | Elitejäger: schnell, härtester Treffer je Waffe | 4 | M10 | 819 / 5612 |
+| **Juggernaut** | 7 500 000 | Überschiff: sieben Waffen, zwei davon Drehtürme | 7 | Endlosmodus | 1861 / 9447 |
+
+Die Juggernaut kostet mehr als alle anderen Schiffe zusammen (3,97 Mio) und mehr, als die Geldkurve bis vor Mission 11 an
+Budget vorsieht (6,1 Mio, davon ist das meiste Ausrüstung). Erreichbar ist sie mit vier bis fünf Wiederholungen der letzten
+Missionen (erster Sieg 1,5 bis 2 Mio, Wiederholung mindestens 85 % davon) oder im Endlosmodus: Ab Stufe 10 bringt eine Etappe
+mit eigenem Schiff 0,3 × 1,81 Mio, also etwa 14 Etappen. Sieben Waffen trägt sie mit eigener Erzeugung (`strom` 60: Ertrag
+210 bei üblichem Bedarf 211 mit sieben Waffenkühlern der Stufe 4) und der höchsten Kühlung (358 zu 348 Hitze).
+
+### 26.3 Nachher
+
+Voller Ausbau, Versuche (Treffer je Minute; Verlust in % je Minute):
+
+| Schiff | M6 (3 Reihen) | M9 | M10 |
+|---|---|---|---|
+| Corsair | 2,3 (7,2; 119) | 3,1 (9 Reihen) | 7,0 |
+| Sentinel | 1,0 (6,8; 85) | 2,5 (6 Reihen; 4,4; 114) | |
+| Banshee | 3,7 (5,3; 131) | 2,3 (9 Reihen; 3,9; 110) | |
+| Aegis | 1,0 (6,3; 68) | 1,7 (9 Reihen; 3,7; 90) | 2,9 (9 Reihen; 8,7; 172) |
+| Seraph | | 1,5 (6 Reihen; 4,0; 104) | 1,8 (6 Reihen; 7,0; 143) |
+| Juggernaut | | 1,2 (6 Reihen; 3,9; 76) | 1,0 (6 Reihen; 5,4; 58) |
+
+- **Aegis vorher → nachher:** M6 1,0 → 1,0 (Verlust 59 → 68 %), M9 1,7 → 1,7 (Treffer 4,2 → 3,7 je Minute, Verlust 93 → 90 %),
+  M10 2,4 → 2,9 (Treffer 8,8 → 8,7, Verlust 138 → 172 %). Die Entschärfung zeigt sich erst in Mission 10; in Mission 9 trägt
+  der Pilot den Unterschied weg. Stärker gekürzt habe ich nicht, weil Mission 7 bis 10 noch härter werden sollen (Sollwerte
+  der Geldkurve) und die Aegis sonst für ihre eigenen Missionen nicht mehr reicht.
+- **Juggernaut:** Mission 10 in sechs von sechs Flügen im ersten Anlauf, in 240 s statt 356 s (Aegis). Eine Mission 11 gibt es
+  im Spiel noch nicht.
+- **Seraph** brauchte mit den ersten Werten (eine Schildfassung, Schaden 1,6) vier Versuche in Mission 10 und war nicht besser
+  als die Banshee; mit der zweiten Schildfassung 1,8.
+- **Gleiches Geld, M6 mit 612 000:** Sentinel 1,7, Corsair 3,3, Banshee 3,7 (vorher lag das beste Schiff bei 4,0). Die Sentinel
+  ist das Schiff für Mission 6, dafür ist sie gedacht; ab Mission 9 liegt sie voll ausgebaut hinter Banshee und Aegis.
+- Die Reihen streuen stark (dieselbe Aegis: 1 bis 3 Versuche in M9). Unterschiede unter einem halben Versuch sind Rauschen.
+
+### 26.4 Offen
+
+- **Szenarien** (erledigt, siehe Abschnitt 30): Die Corsair-Szenarien m5-stark, m6-passend und m6-stark rechnen noch mit 120 000 (Neupreis 4 bis 5 % höher, der
+  Selbsttest meldet erst ab 8 %); beim nächsten Lauf von `tools\balance\ausruestung.js -schreiben` stimmt es wieder. Die Szenarien
+  für Mission 8 bis 10 fliegen die Aegis jetzt mit den schwächeren Werten: neu messen. Die vier neuen Schiffe haben noch kein
+  Szenario; die Prüfung „alle Schiffe kommen vor" nimmt sie aus.
+- **Fingerabdruck** des Selbsttests und Zeitraffer mit der Aegis ändern sich (`tools/soll.txt` nicht angefasst).
+- **Dock:** Schiffe mit mehr als fünf Fassungen bekommen 44 px große Fassungen statt 54 (alle gleich groß, auch die leichten),
+  sonst passen sieben am Handy nicht nebeneinander; die Prüfung der Platzierung verlangt bei ihnen 44 statt 48 px. Zwillingsrohre dicht an der Mittelachse (Sentinel, Seraph) rücken jetzt beide gleich weit nach außen; vorher
+  rutschte die rechte Fassung nach hinten.
+
+## 27. Tempo, Wirkungen und Wucht (25.12.2026)
+
+Anlass: fünf Flüge des Auftraggebers (Mission 1 bis 3, alle im ersten Versuch) und seine Sätze „Ich fliege etwas zu schnell“ und „Manche
+Bossangriffe und Gegner sollten mehr Impact machen“. Spitzentempo in seinen Flügen: 553 bis 617/s (Vanguard), 787 bis 815/s (Phantom).
+
+### 27.1 Tempo beim Ziehen
+
+Nachtrag vom selben Tag: `SP.FINGER` 1 → 1,3 auf Wunsch des Auftraggebers (kürzere Daumenwege). Die Tabellen unten sind noch mit 1 gemessen; das Höchsttempo hängt nur an `SP.ZIEHEN` und bleibt gleich.
+
+`SP.ZIEHEN` 1,8 → 1,5; der Fingerweg (`SP.FINGER` 1) und die Schiffswerte bleiben. Gemessen mit `?m=wendig` und `?m=zug`:
+
+| Schiff ohne Ausbau | Spitze | Sprung 120 bis 90 %, ohne → volle Wendigkeit | Sprung 50 in 6 Bildern, Anteil vom freien Weg |
+|---|---|---|---|
+| Vanguard | 531 → 443/s | 270 → 223 ms, jetzt 305 → 262 ms | 94 → 84 % |
+| Aegis | 414 → 345/s | 350 → 293 ms, jetzt 396 → 343 ms | 91 → 78 % |
+| Phantom | 648 → 540/s | 255 → 197 ms, jetzt 281 → 227 ms | 100 → 99 % |
+
+| Wischer 200 in 0,34 s | Rückstand | Nachlauf |
+|---|---|---|
+| Aegis ohne Ausbau | 131 → 139 | 0,34 → 0,43 s |
+| Aegis voll ausgebaut | 94 → 107 | 0,16 → 0,23 s |
+| Hedgehog ohne Ausbau | 128 → 137 | 0,33 → 0,39 s |
+| Phantom voll ausgebaut | 34 → 48 | 0,00 → 0,01 s |
+
+Ein Wischer über 40 Einheiten in 0,16 s ist mit 1,8 und 1,5 gleich. Gerechnet, nicht am Gerät geprüft: Das langsamste Schiff (Aegis)
+schafft in 0,15 s nach der Reaktion rund 28 Einheiten, die kürzeste Strahlansage verlangt 19; Geschosswand (Drift 42/s, Lücke 104) und
+Felswand (120 bis 190 Einheiten in 2,7 s) liegen weit unter dem Schiffstempo.
+
+Die Prüfung „kleine Wege ohne Grenze“ im Selbsttest war auf 1,8 zugeschnitten und schlug an. Sie prüft jetzt 28 statt 35 Einheiten: Ein
+Sprung von 35 Einheiten in einem einzigen Bild spürt die Grenze seitdem.
+
+Mit `SP.FINGER` 1,3 nachgemessen (`?m=zug&grenzen=1.5,0.825&finger=1,1.3`, Wischer 200 in 0,34 s, zu lesen als 1 → 1,3): Die Spitze bleibt
+bei 1,5 (Aegis voll ausgebaut 439/s), der Rückstand auf den Daumen wächst: Aegis voll 107 → 162 Einheiten, Nachlauf 0,23 → 0,36 s; Phantom voll
+48 → 93, 0,01 → 0,08 s. Der Daumen verlangt jetzt mehr Weg, als das Schiff im selben Augenblick fliegen darf.
+
+### 27.2 Angriffe mit eigener Wirkung
+
+Werte `js/data/wirkung.js`, welcher Angriff welche Wirkung trägt: `GEGNER.md` 8.5. Überlegungen dahinter:
+
+- **Bestimmte statt alle:** Betäubung und Waffenausfall nach Schwere gibt es seit Abschnitt 20 bei jedem harten Treffer. Neu ist, dass einzelne
+  Angriffe ihre Wirkung immer haben und vorher zeigen. Sie sitzen fast alle auf vorhandenen Angriffen.
+- **Selten genug:** nie zwei zugleich, 5 s Schutz danach, mindestens 0,6 s unverwundbar. Bei Dauerbeschuss mit allen Angriffen reihum ist das
+  Schiff im Selbsttest weniger als die Hälfte der Zeit gestört.
+- **Verlangsamt heißt nicht wehrlos:** 60 % Tempo, dafür dauern neue Ansagen 1,5-mal so lang. Damit entkommt das Schiff einer neuen Ansage so gut,
+  wie es der Selbsttest der Ansagen verlangt (1,4-faches Tempo, 0,25 s Reaktion); mit 55 % und 1,3 wäre es bei kurzen Ansagen knapp geworden.
+- **Zwischengegner** laden nur jede zweite Salve auf, damit man den Unterschied sieht.
+
+### 27.3 Der Moment nach einem harten Treffer
+
+Werte `SP.MOMENT` (`js/data/wirkung.js`), Ton `SCHOCK` (`js/audio.js`). Schwere = Anteil des Treffers an Hülle und Schild zusammen.
+
+| Schwere | Bild | Ton |
+|---|---|---|
+| ab 3 % | leichtes Wackeln, 2,5 bis 5,5 Einheiten, nach 0,4 s vorbei, beliebig oft | nur der Trefferton |
+| ab 12 % oder Angriff mit eigener Wirkung | starkes Wackeln, 7 bis 13 Einheiten | tiefer Schlag, 0,25 s dumpf (bei Betäubung so lange wie sie), in 0,5 s zurück |
+| ab 20 % oder schwerer Bossangriff, höchstens alle 30 s und zweimal je Bosskampf | dazu 1,5 s Zeitlupe, tiefstes Tempo 50 % | Schlag, 0,5 s fast Stille, Pfeifen bei 4,7 kHz ab 0,4 s, nach 1,9 s aus |
+
+In Mission 1 löst nur die Bugkanone des Goliath den großen Moment aus. Die Zeitlupe sitzt in `FX.frameDt`, also nur in der Bildschleife: Zeitraffer
+und Messungen kennen sie nicht. Das Schiff folgt dem Finger auch darin in echter Zeit, und Wirkungen laufen in echter Zeit ab. Einstellung
+`shake` aus: weder Wackeln noch Zeitlupe, der Ton bleibt. „Bewegung reduzieren“ im System: schwaches Wackeln, keine Zeitlupe.
+Der alte Ausschlag nach Treffern (`S.shake` 7, wirksam 3,5 Einheiten für 0,3 s) ist entfallen; auf dem Handy war er nicht zu sehen.
+
+### 27.4 Schwierigkeit
+
+Pilot 6, passende Ausrüstung, sechs Reihen, `SP.ZIEHEN` 1,5. „Tiefster Stand“ = Hülle und Schild im Bosskampf.
+
+| Mission | `bossDmg` | Versuche | Treffer je Minute | tiefster Stand |
+|---|---|---|---|---|
+| 1 Trümmerfeld | 1,2 bleibt | 1,0 → 1,0 | 4,7 → 4,7 | 61 → 61 % |
+| 2 Ionennebel | 0,30 → 0,50 | 1,0 → 1,0 | 4,1 → 4,6 | 48 → 19 % |
+| 3 Zitadelle | 0,29 → 0,38 | 1,0 → 1,8 | 9,3 → 11,7 | 46 → 24 % |
+| 4 Minengürtel | 0,48 → 0,72 | 1,2 → 1,7 | 6,4 → 5,7 | 45 → 48 % |
+| 5 Schwarmträger | 0,30 → 0,42 | 1,0 → 1,8 | 4,6 → 5,4 | 58 → 47 % |
+| 6 Schlund | bleibt | 2,3 → 2,3 | 6,2 → 6,0 | 58 → 59 % |
+
+- Die Wirkungen allein machten es nicht schwerer (Versuche 1,0 in Mission 1 bis 5): Der Messpilot weicht den angesagten Angriffen meist aus, je
+  Mission trafen ihn 0 bis 5 (am häufigsten der Strahl des Leviathan). Ein Mensch wird öfter getroffen. Deshalb kommt die Härte aus `bossDmg`.
+- Mission 2 bleibt unter dem Ziel von 1,5 Versuchen. Mehr Bossschaden hilft dort nicht (0,56: 1,0 Versuche, tiefster Stand 36 %), und mehr Schaden
+  in den Wellen hatte schwächere Spieler zuletzt zu oft gestoppt (Abschnitt 25). Der Kampf ist jetzt aber knapp statt bequem.
+- Der Endlosmodus behält den alten Bossschaden (`bossEndlos`); die Wirkungen gelten dort auch.
+
+**Zusammen mit den Energie-Regeln (Abschnitt 28)**, gleiche Messung, Versuche und tiefster Stand im Bosskampf:
+
+| Mission | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|
+| Versuche | 1,0 | 1,5 | 1,3 | 1,7 | 1,0 | 2,0 |
+| tiefster Stand | 54 % | 59 % | 17 % | 29 % | 43 % | 47 % |
+
+Keine Mission wurde deutlich schwerer, `bossDmg` bleibt deshalb. Sechs Reihen streuen stark: Mission 5 fiel von 1,8 auf 1,0, Mission 2 stieg von 1,0 auf 1,5.
+
+- **Totalausfall und Wirkungen schließen einander aus:** Der Ausfall beendet eine laufende Wirkung und den großen Moment, in ihm und im Schutz danach
+  greift keine neue. Nach einer Betäubung beginnt er frühestens nach 1 s, lahmgelegte Waffen ziehen keinen Strom. Längste Sperre am Stück: 2 s.
+- **Mission 1 mit schwachem Pilot (2) und Startausrüstung:** `sim-truemmer` (Reihe 1) verliert jetzt knapp. Über 14 Reihen gewinnt er mit und ohne
+  Wirkungen je 10-mal; Reihe 1 kippt also zufällig. Die Bugkanone betäubt trotzdem nur noch 0,35 statt 0,45 s, und nach jeder solchen Betäubung
+  ist das Schiff 0,6 s ab ihrem Ende geschützt.
+
+## 28. Energie und Hitze werden spürbar (25.12.2026)
+
+Anlass: Überhitzte Waffen schweigen bis Hitze 50 (vorher 70), und bei Energie 0 fällt das ganze Schiff 2 s aus (`SP.AUSFALL`, `js/game/strom.js`).
+In fünf Flügen des Auftraggebers durch Mission 1 bis 3 war davon nichts zu merken: Hitze im Mittel 0,3 bis 3,5, Spitze 9,6; Energie nie unter 80 %.
+
+### 28.1 Werte
+
+| Wert | vorher → jetzt | Wirkung |
+|---|---|---|
+| `SP.HEAT_RESUME` | 70 → 50 | längere Sperre nach dem Überhitzen |
+| `SP.KUEHLUNG` | neu: `kalt` 0,6, `voll` 40 | Kühlung arbeitet kalt mit 60 %, ab Hitze 40 voll. Auslastung 80 % pendelt sich bei Hitze 20 ein, bis 60 % bleibt es bei 0. Was auf Dauer überhitzt, ist unverändert |
+| `SP.WCOOL.draw`, `drawPer` | 3,1 → 3,2, 0,8 → 0,9 | Waffenkühler kosten etwas mehr Strom |
+| `SP.ENERGY.weaponLvl` | 0,15 → 0,3 | Senken der Waffenstufe spart spürbar Strom |
+| `SP.AUSFALL.treffer`, `schutz` | neu: 0,7 s, 0,8 s | höchstens drei Treffer zu je 30 % der Hülle im Ausfall, danach kurz unverwundbar |
+
+Verworfen: `draw` 3,6 mit `drawPer` 1,2 (m3-stark lief schon nach 15 s leer, auch gedrosselt) und `draw` 3,4, `drawPer` 1, `weaponLvl` 0,35
+(m3-stark 3,5 statt 2,5 Versuche bei vier Reihen).
+
+### 28.2 Bedarf bei Dauerfeuer (`?m=szstrom`)
+
+Zeit, bis der volle Speicher leer ist, mit gesenkter Feuerrate und mit voller:
+
+| Ausrüstung | gesenkt | voll |
+|---|---|---|
+| m1 (alle), m2-knapp, m2-passend, m3-knapp | nie | nie |
+| m2-stark Phantom | 31 s | 31 s |
+| m3-passend Hedgehog, m3-stark Phantom | nie | 28 s, 21 s |
+| m4-knapp Falcon, m4-passend Tandem | nie | 22 s, 15 s |
+| m5-knapp Salamander, m5-stark Corsair | nie | 13 s, 19 s |
+| m6-passend, m6-stark Corsair | nie | 9 s, 12 s |
+
+### 28.3 Schwierigkeit (Pilot 6, vier Reihen, Versuche knapp / passend / stark)
+
+| Mission | `main` | jetzt |
+|---|---|---|
+| 1 | 2,5 / 1,0 / 1,0 | 1,8 / 1,0 / 1,0 |
+| 2 | 1,8 / 1,0 / 1,0 | 1,8 / 1,0 / 1,0 |
+| 3 | 2,8 / 1,0 / 2,5 | 3,5 / 1,0 / 3,3 |
+| 4 | 2,8 / 1,0 / 1,5 | 2,3 / 1,0 / 1,0 |
+| 5 | 1,5 / 1,0 / 1,0 | 1,8 / 1,0 / 1,0 |
+| 6 | >7,0 / 2,3 / 1,0 | >7,0 / 2,3 / 2,0 |
+
+m3-stark mit acht Reihen: 2,4 → 2,6. Der Pilot schaltet Waffen ab, sobald die Vorwarnung kommt; dann fällt das Schiff in keiner Mission aus.
+Mission 6 knapp liegt nicht an Energie oder Hitze (Bulwark: beides 0 % der Zeit) und ist mit diesen Werten nicht zu beheben.
+
+### 28.4 Wer die Warnung missachtet (`&p6=acht:0&voll=1`, zwei Reihen)
+
+Anteil der Zeit ohne Strom und Versuche, daneben mit denselben Waffen, aber beachteter Warnung (`&voll=1`):
+
+| Ausrüstung | missachtet | beachtet |
+|---|---|---|
+| m3-stark | 12,6 %, 3,5 | 0 %, 4,0 |
+| m4-passend | 11,7 %, 2,5 | 0 %, 1,5 |
+| m5-knapp | 20,9 %, 4,5 | 0 %, 1,0 |
+| m6-passend | 25,3 %, >6,5 | 0 %, 3,0 |
+
+### 28.5 Leihflugzeuge, Nyx, Endlosmodus
+
+Die drei Leihflugzeuge fallen nie aus, auch nicht bei missachteter Warnung (gemessen mit den etwas teureren verworfenen Werten 3,4/1/0,35);
+sie überhitzen dann 15 bis 23 % der Zeit. „Der Schwarm“ (Hornet), acht Reihen: `main` >4,5, jetzt >4,8 Versuche, also schon vorher über dem Ziel 2 bis 3.
+Nyx, ebenfalls mit den verworfenen Werten: beachtet 0 % ohne Strom; missachtet 2,5 % (erste Begegnung) und 20,7 % (zweite, dann nicht zu schaffen).
+Endlosmodus Etappe 8 mit den jetzigen Werten: m3-passend und m4-passend je 3 von 3 Siegen; der Anteil ohne Strom wird dort nicht ausgegeben.
+
+`sim-guertel` (Aegis mit fünf Waffen ohne Kühler, feuert ohne Rücksicht) siegt nach 623 statt 559 s; die Zeitgrenze der Prüfung steht deshalb auf 700 s.
+
+## 29. Höherer Energieausbau (25.12.2026)
+
+Anlass: Der Auftraggeber hatte an der Phantom nach Mission 3 schon alles ausgereizt (Attribut Energie 6 von 6, Energiegenerator 4 von 4). Ein Schiff
+soll länger brauchbar bleiben, das weitere Aufrüsten aber relativ teuer sein.
+
+- **Attribut Energie:** auf jedem Schiff eine Stufe mehr als die anderen Attribute (`SP.ATTR_PLUS`), zum Einsammeln und Kaufen. Vanguard 6, Phantom 7,
+  Corsair 9, Aegis 11. Die elfte Stufe kostet 100.000 (Reihe × 1,7 fortgesetzt).
+- **Energiegenerator:** Stufe 5 und 6 (`teuer` in `SP.ITEMS`, Höchststufe `SP.gearMax`). Alle anderen Geräte und der Waffenkühler enden bei 4.
+- **Funde** heben den Generator höchstens auf Stufe 4. Sonst bekäme man die teuren Stufen ab Mission 5 geschenkt.
+
+| Aufwertung | 1 → 2 | 2 → 3 | 3 → 4 | 4 → 5 | 5 → 6 |
+|---|---|---|---|---|---|
+| Preis | 2.500 | 4.300 | 7.200 | **16.000** | **36.000** |
+| mit Faktor 1,7 wären es | | | | 12.300 | 20.900 |
+
+Beide Stufen zusammen kosten 52.000, knapp weniger als das nächste Schiff nach der Phantom (Falcon 56.000), und sind rund 80 % eines ersten Siegs
+in Mission 3 (`GELDKURVE.md`: 65.000).
+
+### 29.1 Ertrag und Bedarf
+
+| Schiff voll ausgebaut | Energie/s vorher → jetzt | Speicher leer nach (Dauerfeuer, volle Feuerrate) |
+|---|---|---|
+| Vanguard (ohne Generatorfassung) | 28,0 → 29,6 | 17 → 21 s |
+| Phantom | 48,8 → 64,8 | 16 s → nie |
+| Falcon | 53,6 → 71,2 | 7 → 46 s |
+| Tandem | 53,6 → 71,2 | 6 → 26 s |
+| Salamander (ohne Generatorfassung) | 49,9 → 52,5 | 4 → 4 s |
+| Corsair | 126,0 → 181,2 | 8 s → nie |
+
+Wer nicht ausbaut, lernt die Warnung weiter kennen: Die Szenarien aus 28.2 sind unverändert (m3-stark leer nach 21 s, m5-knapp nach 13 s, m6-passend nach 9 s).
+Große Schiffe mit zwei Generatorfassungen sind mit zweimal Stufe 6 (104.000) bei Energie auf der sicheren Seite. Das ist der gekaufte Vorteil.
+
+### 29.2 Schwierigkeit (Pilot 6, vier Reihen, vor dem Einarbeiten von `wucht`)
+
+Dieselben Szenarien, nur Energie geändert. Versuche knapp / passend / stark:
+
+| Mission | wie bisher | Generatoren 4, Attribut voll nach alter Grenze | Generatoren 6, Attribut eine Stufe höher |
+|---|---|---|---|
+| 3 | 3,5 / 1,0 / 3,3 | 2,8 / 1,0 / 1,8 | 3,3 / 1,0 / 2,3 |
+| 4 | 2,3 / 1,0 / 1,0 | 1,8 / 1,0 / 1,3 | 1,0 / 1,3 / 1,5 |
+| 5 | 1,8 / 1,0 / 1,0 | 1,3 / 1,0 / 1,0 | 1,8 / 1,0 / 1,0 |
+| 6 | >7,0 / 2,3 / 2,0 | >7,0 / 2,8 / 2,0 | >7,0 / 2,3 / 1,8 |
+
+Der Unterschied zwischen Stufe 4 und 6 liegt in der Streuung: In diesen Ausrüstungen reicht Stufe 4 schon fast. Stufe 5 und 6 zahlen sich erst aus,
+wenn Waffenstufe, Feuerrate und Waffenkühler weiter steigen, also genau dann, wenn man auf dem kleinen Schiff bleibt.
+Missachtete Warnung (`&p6=acht:0&voll=1`, zwei Reihen) mit Generatoren 6: m3-stark, m4-passend und m6-passend fallen nicht mehr aus (vorher 12 bis 25 % der Zeit),
+m5-knapp (Salamander, ohne Generatorfassung) weiter 17 % der Zeit.
+
+**Versucht und verworfen:** Vanguard `gen` 2 → 2,5. Drei Selbsttests halten fest, dass sie mit Geräten und Waffenkühlern auf Stufe 4 an ihre Energiegrenze stößt; das soll so bleiben.
+
+**Offen, nicht gebaut:** Vanguard und Salamander haben keine Generatorfassung und gewinnen nur 5 bis 6 %. Für die Vanguard wäre `gen` 2 → 2,5 (28 → 37 Energie/s
+voll ausgebaut, Bedarf 36,7) die kleinste Lösung.
+
+## 30. Die Kampagne mit elf Missionen (25.12.2026)
+
+Gemessen mit `?m=k2` (`tools/balance/kampagne2.js`), Pilot 6, Ausrüstung der Szenarien, sechs Reihen, höchstens sieben Niederlagen, mit den Regeln
+für Energie, Hitze und Wirkungen (Abschnitte 27 und 28). Schleichflug, Kernschmelze und Echo beherrschte der Pilot nicht; jetzt hält er sich
+an ihre Regeln: Er schweigt bei den Riesen, macht Feuerpausen, wenn der Reaktor heiß wird, und fliegt im Echo auf seinen Knoten.
+
+| Mission | Boss | passend: Versuche | Boss s | Sieg s | knapp | stark |
+|---|---|---|---|---|---|---|
+| 1 Trümmerfeld | Goliath | 1,0 | 43 | 115 | 1,0 | 1,0 |
+| 2 Ionennebel | Hydra | 1,0 | 37 | 144 | 1,2 | 1,2 |
+| 3 Schlafende Riesen | – | 1,0 | – | 66 | – | – |
+| 4 Zitadelle | Leviathan | 1,5 | 38 | 198 | 1,5 | 1,0 |
+| 5 Leihflug | Fenris | 1,0 | 61 | 156 | – | – |
+| 6 Minengürtel | Arachne (Nyx als Zwischengegner) | 2,5 | 60 | 264 | 3,5 | 1,5 |
+| 7 Kernschmelze | Janus | 1,7 | 69 | 183 | 1,8 | 2,2 |
+| 8 Schlund | Erebos | 1,3 | 55 | 244 | 4,2 | 1,8 |
+| 9 Spiegelbild | das eigene Schiff, dann Narziss | 2,2 | 60 | 150 | 3,5 | 3,2 |
+| 10 Echo | Matriarchin | 1,8 | 67 | 128 | 2,5 | 2,0 |
+| 11 Herzwerk | Kronos | 1,3 | 48 | 233 | 2,8 | 2,0 |
+
+Alle Werte vom selben Stand, nach dem Angleichen der Waffen (Abschnitt 31) und mit den Änderungen aus Abschnitt 32. Mission 8 und 11 sind mit passender
+Ausrüstung jetzt eher leicht; vor den neuen Waffen brauchten sie je 2,1 Versuche. Die einzelnen Zahlen in den Punkten unten stammen aus der Zeit davor.
+
+- **Bossschaden:** Die Anhebung aus 27.4 ist in die umgebauten Missionen übernommen: Zitadelle 0,42 → 0,46, Minengürtel 0,42 → 0,68, Schlund
+  0,37 → 0,5. Mit dem vollen Faktor 1,31 brauchte die Zitadelle 3,3 Versuche. Der Endlosmodus behält die alten Werte (`bossEndlos`).
+- **Leihflug** bleibt bei 1,0, auch mit Bossschaden 1,35 (vorher 0,6) und einem Drittel mehr Schaden (5,6 statt 4,2): Der Pilot trifft mit den
+  Aufladewaffen fast perfekt und wird nur zweimal je Minute getroffen. Mit 7,2 änderte sich daran nichts. Ein Mensch wird in der fremden Maschine
+  öfter getroffen, deshalb bleibt es bei 5,6 (Schätzung).
+- **Verstärkung ab Mission 7:** schon ab der zweiten statt der dritten Niederlage in derselben Etappe, je +20 %, höchstens +100 %, auch auf den
+  Schaden (`SP.RUN.hilfe.spaet`). Sie hilft gezielt schwachen Schiffen; wer passend ausgerüstet ist, braucht sie selten.
+- **Spiegelbild, Ursache der Niederlagen:** Das Leben des Bilds und aller Wellen folgte dem eigenen Dauerschaden, der erlittene Schaden aber nicht
+  der eigenen Hülle. Die Banshee (5673 Schaden/s, 395 Leben) traf also auf zähere Gegner als die Aegis (4689, 900) und verlor 28 von 28 Flügen,
+  fast alle schon auf dem Weg. Die Verstärkung hob sich beim Schaden selbst auf, weil auch sie die Gegner zäher machte. Jetzt gilt: Das Bild ist
+  so zäh wie das eigene Schiff (`SP.SPIEGEL.zaeh`), und die Verstärkung zählt nicht mit. Gegenprobe mit anderen Schiffen: Sentinel aus Mission 8
+  4,5, Corsair 2,5, Seraph 3,3 Versuche.
+- **Gelände streifen** kostete spät so viel wie ein Treffer des Bosses und war in Mission 9 und 11 bis zu ein Drittel des Schadens. Dort zählt es
+  jetzt zu 60 % (Feld `wand`).
+- **Schlund:** Der Sentinel ist langsam und groß und wird fast doppelt so oft getroffen wie die Corsair (5,8 statt 3,6 je Minute). Etappe 2 und 3
+  sind milder (0,72 und 0,95 statt 0,82 und 1,1), der Gatebreaker hat 5000 statt 7000 Leben, eine schwächere Waffe und ruft seltener.
+- **Echo:** Der Durchgang beim Boss dauert 19 statt 25 s, der Boss hat 52 000 statt 64 000 Leben: 68 statt 84 s. Zwei Durchgänge und die Rückblenden
+  sind fest, darunter geht es nur mit noch kürzeren Durchgängen.
+- **Eigene Aegis des Auftraggebers** (`m11-stark`): 4,0 Versuche, Bosskampf 87 statt 98 s (Kronos mit Leben 0,78). Ihre Drohnenwaffen kommen auf
+  2713 Schaden/s, die passende Ausrüstung auf 9422; mit passender dauert derselbe Kampf 48 s.
+- **Nyx in Mission 8** (Schalter `schlundBoss: 'nyx'`): 3,3 Versuche, Bosskampf 63 s, mit Leben 2,6 und Bossschaden 0,6 (vor den milderen Etappen gemessen). Mit den ersten Werten
+  (3,2 und 1,2) war er nicht zu schaffen.
+- Sechs Reihen streuen um einen halben bis ganzen Versuch. Unterschiede darunter sind Rauschen.
+- **Szenarien:** Die Ausrüstungen für alle Missionen sind neu gerechnet, der Corsair-Preis (180 000) ist damit berichtigt. Sentinel, Banshee
+  und Seraph kommen vor, der Juggernaut ist in der Kampagne nicht bezahlbar. Der Salamander fehlt, der Rechner kaufte ihn nie. Mission 5 hat
+  keine Ausrüstung (Leihflugzeug).
+
+## 31. Waffen angeglichen, Stoffe mit eigenem Verhalten (25.12.2026)
+
+Gemessen im Schießstand mit allen 1563 Waffen: Stufe 1 und 7, je 12 s, fünf Aufbauten (Einzelziel fern und nah, Ziel zur Seite, 20 Ziele im Raster, 20 sterbliche
+Ziele). „Stärke“ = Einzelziel, Raster und Abschüsse zusammen, bezogen auf die Mitte aller Waffen mit gleich vielen Bausteinen. „Vorher“ = `main` vor diesem
+Zweig, beide Male ohne Hitzegrenze. Die Ziele stehen still: Suchende Waffen sehen hier schwächer aus als im Flug.
+
+### 31.1 Vorher und nachher (Stufe 1)
+
+| | vorher | jetzt |
+|---|---|---|
+| klar schwach (Stärke unter 0,5) | 214 (13,7 %) | 107 (6,8 %) |
+| klar zu stark (Stärke über 2) | 158 (10,1 %) | 49 (3,1 %) |
+| Fusion schwächer als eine eigene Zutat gleicher Form | 79 | 22, davon 14 suchende gegen die gerade Fassung (gewollt) |
+| echte Doppelgänger | 20 | 0 |
+| Stoff-Variante mit fast gleicher Farbe | 471 (30,1 %) | 298 (19,1 %) |
+| weder schwach noch übermächtig noch einem Zwilling unterlegen | 1114 (71,3 %) | 1300 (83,2 %) |
+| einem Flugbild-Zwilling klar unterlegen | 89 | 110 |
+
+Die letzte Zeile ist schlechter geworden: zum Beispiel Eis gegen Feuer (Eis bremst dafür) und Zwillinge, deren Partner angehoben wurde. Das Verhalten der Stoffe zählt die
+Auswertung nicht als Unterschied, die 940 Stoff-Varianten verhalten sich im Feld aber jetzt verschieden.
+
+| Mitte der Gruppe | Schaden Einzelziel | Schaden Raster | Abschüsse je s | Stärke |
+|---|---|---|---|---|
+| aufladende Stoßwellen (55) | 45 → 42 | 806 → 340 | 4,7 → 3,0 | 2,9 → 1,6 |
+| übrige Stoßwellen (167) | reichen nicht so weit | 261 → 224 | 2,8 → 2,3 | 1,8 → 1,3 |
+| Ringsalven (70) | 10 → 49 | 58 → 120 | 0,3 → 1,1 | 0,3 → 0,8 |
+| andere aufladende Geschosse (215) | 32 → 45 | 132 → 165 | 1,0 → 1,2 | 0,9 → 1,0 |
+| suchende (489) | 39 → 44 | 95 → 120 | 0,8 → 1,2 | 0,8 → 0,8 |
+
+Beute der Bosse: keine wurde merklich schwächer. Forge Blow Raster 411 → 436, Mirror Beam 177 → 180, Striking Hour 638 → 700, Twin Stars Einzelziel 66 → 88. Black Sun
+steht beim fernen Einzelziel mit 185 → 148 in der Messung; sie schießt in 12 s einmal, vorher war das ein kritischer Treffer (nah, beide ohne: 142 → 149).
+
+Stufe 7: Abschüsse je Sekunde in der Mitte 2,0 → 2,2.
+
+### 31.2 Werte
+
+| Wert | vorher → jetzt | Wirkung |
+|---|---|---|
+| `SP.STOSS.zehrt`, `lade` | neu: 0,17, 0,35 | der n-te weitere Getroffene einer Front bekommt 1 / (1 + zehrt · n); Beute der Bosse 0 |
+| `lader.nova.wende`, `raus`, `weite`, `schub` | neu: 0,26 s, 140 px, 620 px, 1,25 | Ringsalven stürzen auf den nächsten Gegner; ebenso Schwärme (0,3 s) und Pendelsalven (0,34 s) |
+| `lader.hail.dmg`, `swarm.such` | neu: 1,2, 1,4 | aufladender Hagel und aufladende suchende Salven |
+| `SP.TRAITS.boden` | neu: `plus` 1,04, `gummi` 0,93, `ziel` 0,9, `such` 0,75 | Mindestschaden je Sekunde jeder erzeugten Fusion, gemessen an ihrer stärksten vergleichbaren Zutat |
+| `SP.TRAITS.gummi.bund` | neu: 0,72 | Waffen aus mehreren knickenden Strahlen |
+| `lader.druck.roll`, `naeher`, `beben`, `reihe` | neu: 0,5, 0,88, 1,6, 62 px | aufladende Wellen mit Schnellfeuer rollen, mit Streulauf brechen sie nebeneinander |
+| `SP.STOFF` | neu | Brandfleck 22 %, Draht 20 % des Schadens je Sekunde; je Eissplitter 9 %, je Prismenstrahl 16 % davon als einzelner Treffer; Bosse und Wächter die Hälfte |
+
+Dazu zwei Fehler behoben: Aufladende Pendelwellen hatten durch das Erbe des Streulaufs nur 0,16 statt 3,0 Öffnung. Gerade Pendelschüsse flogen je nach Abstand
+regelmäßig am Ziel auf ihrer Mittellinie vorbei.
+
+### 31.3 Was bleibt
+
+`tools/waffen/bekannt.txt` nennt neun Befunde. Feuer, Eis oder Elektro nur auf einem Formgeber (`drohne_eis`, `lader_eis_blitz`, `welle_drohne_eis`) sind schwach, weil ihnen der
+Träger fehlt. `gewehr_welle_drohne_eis`, `kanone_welle_drohne`, `welle_drohne_strahl_stoss`, `blase_drohne_lader_strahl` zielen selbst und verlieren auf stehende Ziele. `schwarzesonne` ist
+Bossbeute. `streu_laser_flamme_gummi` (Bending Ember Curtain) ist mit 3,4 die stärkste Waffe der Messung; ihre Zutat Burning Mirror liegt schon bei 2,5.
+
+### 31.4 Schwierigkeit (`?m=k2`, Pilot 4, sechs Reihen, Versuche knapp / passend / stark)
+
+Der Aufruf lief ohne `&pilot=6`, also mit der Vorgabe Pilot 4, der Mission 1 und 2 als Neuling fliegt. Beide Spalten sind untereinander vergleichbar, aber nicht mit
+Abschnitt 30 (Pilot 6). Nacheinander gemessen; `main` ist der Stand mit elf Missionen, Energieausbau und `wucht`.
+
+| Mission | `main` | dieser Zweig |
+|---|---|---|
+| 1 Trümmerfeld | >5,7 / 2,8 / 1,0 | >6,0 / 2,8 / 1,0 |
+| 2 Ionennebel | 4,2 / 2,3 / 1,0 | 3,2 / 1,8 / 1,0 |
+| 3 Schlafende Riesen | – / 1,0 / – | – / 1,0 / – |
+| 4 Zitadelle | 2,2 / 2,5 / 1,2 | 2,8 / 2,7 / 1,0 |
+| 5 Leihflug | – / 1,3 / – | – / 1,3 / – |
+| 6 Minengürtel | 5,0 / 2,5 / 2,8 | 5,0 / 2,3 / 1,7 |
+
+Die Waffen kippen die Schwierigkeit nicht; die Unterschiede liegen in der Streuung, stark ausgerüstet wird der Minengürtel etwas leichter. Dass Mission 1
+hier so viel schwerer aussieht als in Abschnitt 30, liegt am Piloten (Abschnitt 32).
+
+### 31.5 Kosten je Bild
+
+Sieben Stoffwaffen auf Stufe 9, am Entwicklungsrechner ohne Handy gemessen: Rechnen 0,20 → 0,28 ms je Bild, dazu 0,9 ms für das Zeichnen von 11 Flächen am Ende des
+Laufs. Wie flüssig das auf einem Handy läuft, ist nicht gemessen.
+
+## 32. Mission 1 für Neulinge (25.12.2026)
+
+Ein Lauf mit `?m=k2` ergab für Mission 1 knapp über 5,7 und passend 2,8 Versuche statt je 1,0. Ursache war der Pilot, nicht das Spiel: Ohne `&pilot` fliegt Pilot 4,
+in Mission 1 und 2 mit den Werten eines Neulings. `k2` schreibt den Piloten jetzt in die Ausgabe. Vor der Kampagne (a3c60d5) hing dieser Neuling noch fester: knapp über 7,0,
+passend 3,3 (sechs Reihen, Messwerkzeug von cde9413, andere passende Ausrüstung).
+
+Der Auftraggeber (Pilot 6) soll Goliath nicht leichter finden. Schaden und Leben bleiben deshalb gleich, geholfen wird nur dem, der scheitert:
+
+- **Verstärkung in Mission 1** (`SP.RUN.hilfe.frueh`) schon ab der ersten Niederlage: +70 %, dann +105 %, höchstens +140 %. Ab Mission 2 wie bisher.
+- **Ankündigungen Goliaths** in Mission 1 mit voller Grundzeit statt 80 % (`SP.ANSAGE.neuling`), die Breitseite also 1,3 statt 1,04 s. Lichtbahnen unter den geladenen
+  Stückpforten zeigen, wo sie fliegt; die Lücke bleibt dunkel. Den Nutzen der Bahnen kann kein Pilot messen.
+
+Sechzehn Reihen, Versuche und Einbruch (tiefster Stand von Hülle und Schild, 100 = zerstört):
+
+| Mission 1 | vorher: Versuche | Einbruch | jetzt: Versuche | Einbruch |
+|---|---|---|---|---|
+| Pilot 4 knapp | >5,1 | 75 % | 3,3 | 74 % |
+| Pilot 4 passend | 2,7 | 78 % | 1,9 | 76 % |
+| Pilot 6 knapp | 1,0 | 62 % | 1,1 | 64 % |
+| Pilot 6 passend | 1,0 | 69 % | 1,0 | 69 % |
+
+Einzeln, acht Reihen, Pilot 4 knapp / passend: vorher >5,6 / 3,1; erste Hilfe mit +35 % >4,3 / 2,9, mit +50 % >4,1 / 2,4, mit +70 % 3,3 / 2,4; nur längere Ankündigungen
+4,3 / 2,1. Mission 2 braucht mit Pilot 4 3,1 / 2,0 Versuche und bleibt unverändert.
+
+## 33. Resistenz der Bosse (25.12.2026)
+
+Ein Boss hält den Stoff besser aus, mit dem die eingebauten Waffen zusammen den meisten Schaden je Sekunde anrichten könnten: −40 % (`SP.RESISTENZ.minus`), wenn
+dieser Stoff mindestens 35 % des möglichen Schadens stellt (`anteil`). Wer gemischt rüstet, trifft auf keine Resistenz. Regeln: `js/game/resistenz.js`, Werte:
+`js/data/resistenz.js`. Stoffe: Feuer, Elektro, Licht, Eis; ohne Rohstoff zählt der Träger (Energie, Stoßwelle), sonst Kugel. Eine Fusion aus zwei Rohstoffen ist je zur
+Hälfte betroffen.
+
+- **Wo:** ab Stufe 3 mit Boss. In der Kampagne sind das Zitadelle (4), Minengürtel (6), Schlund (8) und Herzwerk (11), dazu die Zusatzeinsätze und der Endlosmodus.
+  Ausgenommen: Mission 1 und 2, Schleichflug (kein Boss), Leihflug (Bewaffnung vorgegeben), Kernschmelze und Echo (eigene Trefferregel, festes Leben), Spiegelbild
+  (das Bild trägt schon die eigenen Waffen), Wächter und normale Gegner.
+- **Keine doppelte Strafe:** Brandfleck, Draht, Prisma und Eissplitter treffen Bosse schon nur halb (`SP.STOFF.boss`) und bleiben frei. Solange der Schild eines Bosses
+  steht (Korona des Erebos), gilt nur dessen Regel für die Stoffe. Die Resistenz rechnet nach der Panzerung gegen sehr hohen Schaden.
+- **Gezeigt:** in der Missionsvorschau („BOSS RESISTS FIRE −40% · MIX WEAPONS“ oder „MIXED WEAPONS: NO BOSS RESISTANCE“), beim Auftritt als zweite Zeile der Warnung,
+  dauerhaft als Zeichen unter der Lebensleiste, bei jedem abgeschwächten Treffer als Platten am Boss, Wort „RESIST“ und Klang.
+- **Flugbericht:** Zeile „Resistance“ mit Stoff, Anteil und abgehaltenem Schaden (Felder `rs` je Abschnitt, `res` am Flug).
+
+### 33.1 Welches Szenario trifft welche Resistenz (`?m=res`)
+
+| Mission | knapp | passend | stark |
+|---|---|---|---|
+| 4 Zitadelle | Feuer 77 % | Energie 66 % | Feuer 75 % |
+| 6 Minengürtel | Elektro 47 % | gemischt (34 %) | Elektro 45 % |
+| 8 Schlund | Elektro 43 % | Licht 43 % | Elektro 45 % |
+| 11 Herzwerk | Licht 43 % | Licht 55 % | Feuer 50 % |
+
+Vom Schaden, der den Boss erreichen sollte, hält die Resistenz im Flug 7 bis 23 % ab: weniger als 40 % des Anteils, weil Fusionen nur anteilig zählen, Felder und
+Schild frei bleiben und nicht jede Waffe den Boss erreicht. Im Minengürtel knapp sind es 0 %: Deep Echo stellt dort 47 % des möglichen Schadens, reicht aber kaum
+bis zu Arachne.
+
+### 33.2 Schwierigkeit (`?m=k2`, Pilot 6, sechs Reihen, höchstens sieben Niederlagen; Versuche knapp / passend / stark)
+
+| Mission | ohne Resistenz (Abschnitt 30) | Bosskampf s | mit Resistenz | Bosskampf s | zwölf Reihen |
+|---|---|---|---|---|---|
+| 4 Zitadelle | 1,5 / 1,5 / 1,0 | – / 38 / – | 2,0 / 1,8 / 1,0 | 35 / 43 / 29 | 1,9 / 2,1 / 1,0 |
+| 6 Minengürtel | 3,5 / 2,5 / 1,5 | – / 60 / – | 3,5 / 2,5 / 1,2 | 86 / 60 / 60 | – |
+| 8 Schlund | 4,2 / 1,3 / 1,8 | 66 / 55 / 60 | 4,3 / 2,2 / 1,2 | 79 / 59 / 69 | 4,4 / 1,8 / 1,3 |
+| 11 Herzwerk | 2,8 / 1,3 / 2,0 | 52 / 48 / 65 | 2,8 / 2,0 / 2,5 | 59 / 57 / 72 | 3,3 / 2,0 / 3,3 |
+
+Die Spalte „ohne“ ist für Schlund und Herzwerk am selben Tag mit `&set=RESISTENZ.minus:0` nachgemessen und stimmt mit Abschnitt 30 überein. Die übrigen sieben
+Missionen sind unverändert, dort gilt die Regel nicht.
+
+- **Zitadelle:** Mit der Resistenz allein brauchte die passende Ausrüstung 3,2 Versuche (zwölf Reihen, fast immer genau drei: erst die Verstärkung half). Leviathan hat
+  deshalb 1,52 statt 1,6 Leben; mit 1,45 waren es 1,6 / 2,4 / 1,0.
+- **Minengürtel:** unverändert. Die passende Ausrüstung ist mit 34 % knapp gemischt, die knappe verliert nichts (siehe 33.1).
+- **Schlund:** Werte unverändert, die Resistenz allein hebt die passende Ausrüstung von 1,3 auf etwa 2. Mehr Bossschaden (0,54 und 0,55 statt 0,5, auch mit milderer
+  zweiter Etappe) trieb nur die knappe über 4,8 und ließ die passende bei 1,7; weniger Leben (1,85) machte beide leichter (3,5 / 1,5). Der Bosskampf der knappen
+  Ausrüstung dauert 79 statt 66 s. Mit Leben 1,85 blieb er bei 78 s (zwölf Reihen); vermutlich bestimmt dort die Panzerung gegen sehr hohen Schaden die Dauer.
+- **Herzwerk:** Die Resistenz allein ergab 2,8 / 1,5 / 2,0 bei 61 / 60 / 79 s Bosskampf. Jetzt: Kronos mit Leben 0,7 statt 0,78 und Bossschaden 0,3 statt 0,25,
+  Schaden der Mission 23 statt 21,5. Mit Bossschaden 0,34 ohne mehr Schaden der Mission: 3,7 / 2,0 / 3,3 (zwölf Reihen).
+- **Aegis des Auftraggebers** (`m11-stark`, zur Hälfte Feuer): 2,5 statt 2,0 Versuche, Bosskampf 72 statt 65 s. Sie ist mit 2939 Schaden/s die schwächste der drei
+  Ausrüstungen; mit anderem Stoff statt Feuer entfällt der Abzug.
+- Sechs Reihen streuen um einen halben bis ganzen Versuch; die Spalte mit zwölf Reihen zeigt das.
+
+### 33.3 Nicht gemessen
+
+Zusatzeinsätze und Endlosmodus haben die Resistenz, sind aber nicht nachgemessen. Der Messpilot wechselt die Waffen nicht; wie viel ein Spieler mit anderem Stoff
+gewinnt, ist geschätzt: Der Bosskampf wird um den abgehaltenen Anteil kürzer (7 bis 23 %). Ob die Zeichen im Gefecht am Handy auffallen, ist nur an Bildern mit 390
+und 320 Breite geprüft.

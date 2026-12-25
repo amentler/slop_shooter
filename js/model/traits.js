@@ -31,9 +31,9 @@
   /* Was hat die Waffe key, das from noch nicht hatte? Liste { id, von, zu } der neuen und stärkeren Eigenschaften; from = ein
      Schlüssel oder eine Liste (dann zählt die stärkste Zutat). schuesse = Schüsse je Salve vorher und nachher. */
   SP.traitDiff = function (from, key) {
-    const p = SP.parseKey(key), b = SP.traitsOf(p.id, p.lvl), olds = [].concat(from).map(SP.parseKey).filter(Boolean).map(function (q) { return SP.traitsOf(q.id, q.lvl); });
+    const p = SP.parseKey(key), b = SP.traitsOf(p.id, p.stell), olds = [].concat(from).map(SP.parseKey).filter(Boolean).map(function (q) { return SP.traitsOf(q.id, q.lvl); });
     const most = function (f) { return Math.max.apply(null, [0].concat(olds.map(f))); };
-    const out = SP.traitOrder(p.id, p.lvl).map(function (t) { return { id: t, von: most(function (o) { return o.v[t] || 0; }), zu: b.v[t] }; }).filter(function (d) { return d.zu > d.von; });
+    const out = SP.traitOrder(p.id, p.stell).map(function (t) { return { id: t, von: most(function (o) { return o.v[t] || 0; }), zu: b.v[t] }; }).filter(function (d) { return d.zu > d.von; });
     out.schuesse = [Math.max(1, most(function (o) { return o.n; })), b.n];
     return out;
   };
@@ -58,7 +58,7 @@
       if (r.size) least(form === 'beam' ? 'width' : 'size', 1);
       ['hold', 'frost', 'chain', 'blend', 'prall'].forEach(function (k) { if (r[k]) least(k, 0); });
       if (r.speed) least(form === 'flame' ? 'range' : 'speed', 1);
-      if (r.count) { m.count = r.count; m.arc = r.arc; m.dmg = (m.dmg || 1) / 2; m.heat = (m.heat || 1) / 2; }
+      if (r.count) { m.count = r.count; m.arc = Math.max(m.arc || 0, r.arc); m.dmg = (m.dmg || 1) / 2; m.heat = (m.heat || 1) / 2; }
       if (r.dmg && form !== 'flame' && form !== 'front' && !m.charge) { m.dmg = (m.dmg || 1) * r.dmg; cut[id] = (cut[id] || 1) * r.dmg; }
       for (let l = 1; l <= SP.WEAPON_MAX_LVL; l++) delete memo[id + ':' + l];
     };
@@ -69,7 +69,7 @@
       for (const z of parts) if (!done[z]) inherit(z);
       const own = M[id].m.charge && routes.filter(function (r) { return r.indexOf('lader') >= 0; })[0];
       if (own) M[id].m.dmg *= cut[own[own[0] === 'lader' ? 1 : 0]] || 1;
-      fehlt(id, parts);
+      fehlt(id, parts); SP.boden(id);
     };
     const fehlt = function (id, parts) {
       const seen = {};   // jede Eigenschaft nur einmal prüfen: Was die Waffe hat oder bekommt, verliert sie nicht wieder

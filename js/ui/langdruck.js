@@ -36,12 +36,12 @@
     uhr = setTimeout(function () {
       uhr = 0; spaet = null; if (G.S !== S || G.isPaused()) return;
       const still = G.alleWaffen(vor); if (still === null) return;
-      SP.audio.play('click'); try { if (navigator.vibrate) navigator.vibrate(still ? 40 : [15, 40, 15]); } catch (err) { /* ohne */ }
+      SP.audio.play('click'); UI.vibriere(still ? 40 : [15, 40, 15]);
     }, HALTEN);
   }, true);
   document.addEventListener('pointerup', function (e) { const q = spaet; if (q && q.id !== e.pointerId) return; spaet = null; los(); if (q) UI.actions.toggleWeapon(q.el.dataset.arg, q.el); }, true);
   document.addEventListener('pointercancel', function () { spaet = null; los(); }, true);
-  window.addEventListener('keydown', function (e) { if (e.code === 'Digit0' && G.S && !G.isPaused() && !/^(TEXTAREA|INPUT)$/.test(e.target.tagName)) G.alleWaffen(); });
+  window.addEventListener('keydown', function (e) { if (e.code === 'Digit0' && !e.repeat && G.S && !G.isPaused() && !/^(TEXTAREA|INPUT)$/.test(e.target.tagName)) G.alleWaffen(); });
 
   const hud = sys.hud;
   sys.hud = function (neu) {

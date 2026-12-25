@@ -4,6 +4,10 @@
      Lädt das echte Spiel in einen Rahmen (mit Entwicklerparameter, also ohne Speichern) und steuert es von außen. -->
 <pre id="out"></pre>
 <iframe id="g" src="../../index.html?credits=300" width="400" height="700" style="border:0"></iframe>
+<script>{ const v = new URLSearchParams(location.search).get("kampagne"); if (v) document.getElementById("g").src += "&kampagne=" + v; }</script>
 <script src="szenarien.js"></script>
+<script src="kampagne2.js"></script>
+<script src="resistenz.js"></script>
+<script src="ausruestung.js"></script>
 <script src="bal.js"></script>
 </body></html>

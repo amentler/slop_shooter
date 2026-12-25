@@ -53,6 +53,33 @@
     });
     return key;
   }
+  /* Zeichen der Upgrades statt eines Buchstabens: Umrisse im Feld 64 × 64 wie in js/ui/zeichen.js. Leben, Schild und Energie
+     tragen dasselbe Zeichen wie ihr Balken im Flug; die übrigen: Feuerrate = zwei Geschosse, Krit = Einschlag, Tempo = Doppelpfeil
+     nach vorn, Wendigkeit = Pfeil nach beiden Seiten, Abklingzeit = Uhr, Schildaufladung = Schild mit Plus, Kühlung = Eiskristall,
+     Flügelmann = Begleitschiff, Reflexschild = umkehrender Pfeil. Im Flug als fertige Bilder (weiß auf dem Fund, farbig in der Zeile
+     der gesammelten Upgrades), in Fenstern als SVG. */
+  const ZEICHEN = {
+    rate: 'M9 55V27Q9 15 19 6Q29 15 29 27V55ZM35 55V27Q35 15 45 6Q55 15 55 27V55Z',
+    crit: 'M32 3L37 22L50 14L42 27L61 32L42 37L50 50L37 42L32 61L27 42L14 50L22 37L3 32L22 27L14 14L27 22Z',
+    speed: 'M32 6L56 30H42L32 20L22 30H8ZM32 30L56 54H42L32 44L22 54H8Z',
+    agile: 'M4 32L20 16V26H44V16L60 32L44 48V38H20V48Z',
+    cd: 'M32 6A26 26 0 1 1 31.99 6ZM32 14A18 18 0 1 0 32.01 14ZM29 18H35V30L44 39L40 43L29 33Z',
+    regen: 'M32 8L53 15V32C53 43 43 51 32 57C21 51 11 43 11 32V15ZM28 19V27H20V35H28V43H36V35H44V27H36V19Z',
+    cool: 'M29 4H35V60H29ZM54.7 48.6L6.3 20.6L9.3 15.4L57.7 43.4ZM9.3 48.6L6.3 43.4L54.7 15.4L57.7 20.6Z',
+    wing: 'M32 6L40 30L58 46V52L38 46L36 56H28L26 46L6 52V46L24 30Z',
+    reflekt: 'M12 8H22V34A10 10 0 0 0 42 34V26H32L47 8L62 26H52V34A20 20 0 0 1 12 34Z'
+  };
+  const umriss = function (type) { return ZEICHEN[type] || SP.ui.zeichen.pfad[type] || ''; };   // hull, shield, energy: die Zeichen der Balken
+  gfx.beuteZeichen = umriss;
+  gfx.beuteSvg = function (type) { const d = SP.PICKUPS[type]; return d ? '<svg class="bz" viewBox="0 0 64 64" aria-hidden="true" style="--tint:' + d.color + '"><path d="' + umriss(type) + '"/></svg>' : ''; };
+  /* Bild des Zeichens: Halbmaß 8; bunt = in der Farbe des Upgrades statt weiß */
+  gfx.beuteBild = function (type, bunt) { return 'beute-' + (bunt ? 'y' : 'z') + '-' + type; };
+  Object.keys(SP.PICKUPS).forEach(function (type) {
+    [false, true].forEach(function (bunt) {
+      art.part(gfx.beuteBild(type, bunt), 8, 8, function (c) { c.scale(0.25, 0.25); c.translate(-32, -32); c.fillStyle = bunt ? SP.PICKUPS[type].color : '#ffffff'; c.fill(new Path2D(umriss(type))); });
+    });
+  });
+
   /* Signaturwaffe eines Bosses: langsam drehender Strahlenkranz in ihrer Farbe */
   function strahlen(c, u, col, k) {
     art.glow(c, u.x, u.y, 58 * k, col, 0.55);
@@ -60,12 +87,13 @@
     for (let i = 0; i < 8; i++) { const a = u.t * 0.9 + i * Math.PI / 4, r = (i % 2 ? 34 : 46) * k; c.moveTo(u.x + Math.cos(a) * 21 * k, u.y + Math.sin(a) * 21 * k); c.lineTo(u.x + Math.cos(a) * r, u.y + Math.sin(a) * r); }
     c.stroke(); c.globalAlpha = 1;
   }
-  /* u = Eintrag in S.pickups, k = Größenfaktor; das Zeichen darauf setzt render.js. */
+  /* u = Eintrag in S.pickups, k = Größenfaktor. Ein Upgrade trägt sein Zeichen; die Stufe einer Waffe setzt render.js. */
   gfx.drawPickup = function (c, u, k) {
     const wd = u.type === 'weapon', d = wd ? SP.MODULES[u.w.id] : SP.PICKUPS[u.type], z = k * (1 + 0.04 * Math.sin(u.t * 2.6));
     if (u.sig) strahlen(c, u, d.color, k);
     art.glow(c, u.x, u.y, 23 * k, GOLD, 0.2 + 0.06 * Math.sin(u.t * 2.6)); c.globalCompositeOperation = 'source-over';
     art.put(c, frame(wd, d.color), u.x, u.y, wd ? 0 : Math.sin(u.t * 1.3) * 0.2, z, z, 0);
+    if (!wd) art.put(c, gfx.beuteBild(u.type), u.x, u.y, 0, k, k, 0);
   };
   /* sofort anmelden: gfx.vorrat zeichnet sie vor dem Flug */
   SP.COINS.kinds.forEach(function (d, k) { coin(k); }); Object.keys(SP.PICKUPS).forEach(function (k) { frame(false, SP.PICKUPS[k].color); });

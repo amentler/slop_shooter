@@ -52,7 +52,7 @@
     R.close();
     if (G.S || !o.canvas) return false;
     const lauf = SP.endlosMissionen(),   // im Lauf von null zählen seine Etappen
-      id = SP.save.ship, st = SP.shipStats(id), next = SP.LEVELS[Math.min(lauf === null ? SP.save.unlocked : lauf + 1, SP.LEVELS.length) - 1] || {}, dpr = Math.min(gfx.quality.stufe().dichte, window.devicePixelRatio || 1);   // Qualitätsstufe „Sparsam": weniger Bildpunkte und Teilchen
+      id = SP.save.ship, st = SP.shipStats(id), next = (lauf === null ? SP.LEVELS[Math.min(SP.save.unlocked, SP.LEVELS.length) - 1] : SP.ENDLOS_REIHE[Math.min(lauf + 1, SP.ENDLOS_REIHE.length) - 1]) || {}, dpr = Math.min(gfx.quality.stufe().dichte, window.devicePixelRatio || 1);   // Qualitätsstufe „Sparsam": weniger Bildpunkte und Teilchen
     O = { w: o.w, h: o.h, zoom: o.zoom, grow: o.grow || 1, auto: o.auto || 0, done: o.done, target: o.target || 'ziel', weapon: o.weapon || null, wait: 0, still: true,
       H: o.h / o.zoom, bot: 24 * (o.grow || 1) + (o.foot || 0) / o.zoom, px: o.zoom * dpr };
     cv = o.canvas; cv.width = Math.round(o.w * dpr); cv.height = Math.round(o.h * dpr);
@@ -83,7 +83,7 @@
     S = O = null; cv = null; bg = null;
     if (!G.S) FX.clear();   // sonst gehört das Effektsystem schon dem neuen Flug
     FX.quality(oldQ);
-    SP.audio.flags(false, false, true);
+    SP.audio.flags(false, true);
   };
   R.active = function () { return !!S; };
   R.state = function () { return S; };
@@ -100,7 +100,7 @@
   R.setWeapon = function (k) {
     if (!S) return;
     O.weapon = k || null;
-    inside(function () { S.weapons = arms(S.st, S.shipId); S.pb = []; S.beams = []; S.fronts = []; S.rails = []; S.blasts = []; S.p.heat = 0; S.p.overheat = false; S.enemies = []; setTargets(); });
+    inside(function () { S.weapons = arms(S.st, S.shipId); S.pb = []; S.beams = []; S.fronts = []; S.felder = []; S.rails = []; S.blasts = []; S.p.heat = 0; S.p.overheat = false; S.enemies = []; setTargets(); });
   };
   /* Knopf einer Waffe: Superwaffe auslösen, andere an- und ausschalten – wie im Flug */
   R.press = function (i) {
@@ -112,8 +112,8 @@
   R.drag = function (dx, dy) {
     if (!S) return;
     const p = S.p, half = Math.min(W / 2 - 14, O.w / O.zoom / 2 - 20);
-    p.tx = SP.util.clamp(p.tx + dx / O.zoom * 1.25, W / 2 - half, W / 2 + half);
-    p.ty = SP.util.clamp(p.ty + dy / O.zoom * 1.25, O.H * 0.5, O.H - O.bot);
+    p.tx = SP.util.clamp(p.tx + dx / O.zoom * SP.FINGER, W / 2 - half, W / 2 + half);
+    p.ty = SP.util.clamp(p.ty + dy / O.zoom * SP.FINGER, O.H * 0.5, O.H - O.bot);
   };
 
   /* ---------- Ablauf ---------- */
@@ -188,7 +188,7 @@
     u.setTransform(z, 0, 0, z, ox, 0);
     const c = gfx.leucht.stift(u);   // Zeichenstift der WebGL-Schicht, sonst u selbst
     FX.drawBodies(c);
-    gfx.drawRails(c, S, t);
+    gfx.drawRails(c, S, t); gfx.drawFelder(c, S, t);
     gfx.drawEnemies(c, t);
     gfx.drawAim(c); gfx.drawCharge(c, t);
     gfx.drawStoffe(c, S, t);

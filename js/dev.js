@@ -2,7 +2,7 @@
    Parameter liegen bis zur Umstellung der Schnittstelle in main.js.)
      ?dev=1|0           schaltet den Entwicklermodus für diesen Aufruf ein bzw. aus (SP.dev, js/core.js), ohne den Schalter im
                         Spielstand zu ändern; gespeichert wird dadurch nichts.
-     ?tab=werkbank      öffnet in der Werkstatt lager | haendler bzw. dort gleich waffen | meine | rezepte | werkbank | verkauf
+     ?tab=werkbank      öffnet in der Werkstatt lager | haendler bzw. dort gleich waffen | schiffe | meine | rezepte | werkbank | verkauf
                         (meine = entdeckte Rezepte, rezepte = neue zum Kaufen). Ändert
                         den Spielstand nicht und zählt deshalb nicht zu den Parametern, die das Speichern abschalten.
      ?etappe=2          zusammen mit ?test=<index>: startet die Mission bei dieser Etappe (ohne Angabe bei der ersten)
@@ -17,7 +17,7 @@
      ?done=2            so viele Missionen gelten als geschafft (schaltet Basiswaffen beim Händler frei)
      ?lauf=schiff|neu   beginnt einen Lauf des Endlosmodus (mit mindestens drei geschafften Missionen, sonst ?done=) und betritt ihn:
                         In der Werkstatt lässt sich dann veredeln. Bei neu gilt danach dessen eigener Spielstand.
-     ?abschluss=1       zeigt das Ende der Kampagne mit Beispielzahlen, 2 ohne Einblendung (zusammen mit ?done=10)
+     ?abschluss=1       zeigt das Ende der Kampagne mit Beispielzahlen, 2 ohne Einblendung (zusammen mit ?done=11)
      ?mech=mauer:2      Probeflug mit genau diesem Spielbaustein (SP.MECH, js/data/mechaniken.js), mehrere mit Komma. Dazu wie bei ?test=: ship, mods, eq …,
                         seed, pilot, god, sim=<Sekunden> (Seitentitel SIM {…}); stark=<index> = Stärke dieser Mission
      ?pick=rail:2       öffnet beim Händler unter „Meine Rezepte" das Blatt zu diesem Rezept (":2" = Stufe) */

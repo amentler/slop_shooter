@@ -19,10 +19,10 @@
     while (r.n * T <= z + 1e-9 && r.n * T <= b.E.dauer + 1e-9) { const f = z > a ? cap((r.n * T - a) / (z - a), 0, 1) : 1; r.x.push(r.px + (p.x - r.px) * f); r.y.push(r.py + (y - r.py) * f); r.n++; }
     r.px = p.x; r.py = y;
     if (r.w !== S.weapons && S.weapons.length === r.an.length) r.w = S.weapons;   // eingesammelte Aufwertung: dieselben Plätze, neue Werte
-    const frei = !p.overheat && !(p.stunT > 0) && !(p.flingT > 0) && !p.dead && !S.over;
+    const frei = !p.overheat && !sys.stumm() && !p.dead && !S.over;
     r.w.forEach(function (w, i) {
       if (w.charge) { if (w.fireT > r.ladung[i] + 0.001) r.ev.push([a, i, 2]); r.ladung[i] = w.fireT; return; }
-      const an = frei && w.on; if (an !== r.an[i]) { r.an[i] = an; r.ev.push([a, i, an ? 1 : 0]); }
+      const an = frei && w.on && !sys.ausgefallen(w); if (an !== r.an[i]) { r.an[i] = an; r.ev.push([a, i, an ? 1 : 0]); }
     });
   }
   /* Fester Plan: schuss = [[Zeit, Waffe, Startwert], …], strahl = [[von, bis, Waffe], …], drin = Knoten je Rasterpunkt */
@@ -99,7 +99,7 @@
     if (b.E.boss) { sys.spawnBoss(); const e = S.boss; e.imEcho = true; e.def = Object.assign({}, e.def, { zeit: Q.boss.zeit, treffer: treffer }); e.hp = e.maxhp = Q.boss.hp; e.x = W / 2; }
   }
   function modus(b, m) { b.modus = m; b.m = 0; }
-  function erholen() { const S = G.S, p = S.p; p.shield = S.maxShield; p.energy = S.st.energyCap; p.heat = 0; p.overheat = false; p.sDelay = 0; S.weapons.forEach(function (w) { w.salvoN = 0; w.burstT = 0; w.sogT = 0; }); }
+  function erholen() { const S = G.S, p = S.p; p.shield = S.maxShield; p.energy = S.st.energyCap; p.aus = p.warn = 0; p.heat = 0; p.overheat = false; p.sDelay = 0; S.weapons.forEach(function (w) { w.salvoN = 0; w.burstT = 0; w.sogT = 0; }); }
   /* Alles auf Anfang des Durchgangs: gleiche Gegner an gleichen Stellen, dazu die neuen Gruppen aller bisherigen Durchgänge */
   function beginn(b) {
     const S = G.S, E = b.E; b.t = b.z = 0; b.haelt = E.knoten.map(function () { return 0; }); b.voll = E.knoten.map(function (k, i) { return halter(b, i); }); b.film = []; b.kelch = false; b.klang = -1; b.kelchT = 0;
@@ -250,4 +250,11 @@
     const e = S.boss, spiele = SP.audio.play; e.y = V.H * 0.3; FX.mute(true); SP.audio.play = function () {}; merk.et = 0; try { sys.kill(e); } finally { SP.audio.play = spiele; FX.mute(false); }
     S.shake = 0; b.frei = true; S.overT = 3; S.banner = { txt: 'MISSION COMPLETE', zwei: S.L.lohn, life: 3, px: 24 };
   }
+
+  /* ---------- Simulations-Pilot: Ist der Knoten offen, zählt nur sein Kreis ---------- */
+  const kosten = sys.umfeldCost, ziel = sys.umfeldZiel;
+  function pilotOrt() { const b = G.S && G.S.echo; if (!b || b.modus !== 'flug' || b.t < auf(b) - 1.5 || b.t > b.E.auf[1]) return null; return knotenOrt(b, Math.max(0, b.voll.findIndex(function (v) { return v < 0; }))); }
+  sys.skriptOrt = pilotOrt;   // auch das Skriptschiff der Prüfläufe (G.simulate mit god)
+  sys.umfeldCost = function (x, y, wach) { const o = pilotOrt(); let c = kosten(x, y, wach); if (o) { const d = Math.sqrt((x - o[0]) * (x - o[0]) + (y - o[1]) * (y - o[1])); if (d > 30) c += (d - 30) * 1.1; } return c; };
+  sys.umfeldZiel = function (b, p, probe) { ziel(b, p, probe); if (b.kind === 'brut') { const o = pilotOrt(); if (o) probe(o[0], o[1]); } };
 })();

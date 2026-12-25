@@ -17,7 +17,6 @@
   SP.KOLOSS = {
     laerm: 0.34, rempler: 0.6, rempelTakt: 1.2, nah: 60, leise: 190, hektik: 1.5, mild: 0.6, nachbar: 230, schreck: 0.45, still: 4, abklingen: 0.2,
     licht: 80, weg: 40, weit: 45, sicht: 150, hof: 58, dunkel: 0.975, stups: 300, alteLicht: 0.26, alteDunkel: 0.13, wrack: 2, ende: 6.5,
-    ram: 26, stoss: { push: 2, stun: 0.25 },
     arten: {
       schlaefer: { name: 'Sleeper', r: 56, hp: 3400, credits: 260, speed: 0 },
       zieher:    { name: 'Drifter',   r: 34, hp: 3000, credits: 240, speed: 0 },

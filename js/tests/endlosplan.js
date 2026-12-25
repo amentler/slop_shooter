@@ -90,7 +90,7 @@
       if (Object.keys(rollen).length > (platz === 4 ? 2 : 3)) no('zu viele Angriffsarten');
       if (kosten !== ab.kosten || (kosten > budget * 1.15 + 1e-9 && ab.wellen.length > 1)) no('Budget ' + A[0] + ' ' + kosten + '/' + budget);
     });
-    if (n + gruppe.length !== W.length) no('Welle ohne Abschnitt');
+    if (n + gruppe.length + e.zusatz !== W.length) no('Welle ohne Abschnitt');
     fern.forEach(function (a) { let s = 0; fern.forEach(function (b) { if (b[0] >= a[0] && b[0] - a[0] < 8) s += b[2]; }); if (s > 6) no('mehr als sechs Fernkämpfer'); });
     if (brut > 2) no('mehr als zwei Brutschiffe');
     if (stuetze > 1) no('mehr als eine Stütze');
@@ -114,7 +114,7 @@
     /* Einnahmen (5.1) */
     const wG = lauf.art === 'schiff' && c < 10 ? Math.min(e.g0, c + 1) : e.g0, soll = (lauf.art === 'schiff' ? 0.3 : 0.6) * 20000 * Math.pow(1.65, Math.min(10, wG) - 1) * (1 + 0.25 * Math.max(0, wG - 10)) * ANTEIL[platz] * (karte ? 1.3 : 1);
     const summe = W.reduce(function (a, w) { return a + w[2] * SP.ENEMY_MORE * SP.ENEMIES[w[1]].credits; }, 0), muenz = soll * (platz === 4 ? 0.45 : 0.6);
-    if (Math.abs(e.einnahme.gesamt - soll) > 3 || Math.abs(L.creditMul * summe * 0.9 / muenz - 1) > 0.01 || Math.abs(L.reward - soll * 0.25) > 3) no('Einnahme');
+    if (Math.abs(e.einnahme.gesamt - soll) > 3 || Math.abs(L.creditMul * summe * 0.9 / (muenz - e.einnahme.schwarm) - 1) > 0.01 || (e.einnahme.schwarm > 0) !== (nr > 5) || Math.abs(L.reward - soll * 0.25) > 3 || !(e.einnahme.zulage >= 0)) no('Einnahme');
     return f;
   }
 
@@ -178,8 +178,34 @@
     const hoch = plan(lauf('neu', 7, 10), 40, 0), tief = plan(lauf('neu', 7, 10), 1, 0), ganz = plan(lauf('schiff', 7, 4), 3, 0);
     const ref = SP.endlosReferenz('schiff', 4, 3), rh = SP.endlosReferenz('neu', 10, 40), r3 = function (v) { return Math.round(v * 1000) / 1000; };
     ok('EP Steigerung: Leben und Schaden wachsen mit der Gefahr, auf ganzen Werten stehen die Tabellenzeilen mal Faktor der Referenz, über G 10 geht es gleichmäßig weiter; Tempo-Hebel enden an ihren Obergrenzen', tief.hpMul === 1 && tief.dmgMul === E.steig.schaden[0] && ganz.endlos.g === 4 && ganz.hpMul === r3(E.steig.leben[3] * ref.waffen.f) && ganz.dmgMul === r3(E.steig.schaden[3] * ref.geraete.f) &&
-      hoch.hpMul === r3((14 + E.steig.lebenMehr * (hoch.endlos.g - 10)) * rh.waffen.f) && hoch.dmgMul === r3((18 + E.steig.schadenMehr * (hoch.endlos.g - 10)) * rh.geraete.f) && hoch.endlos.tempo === 1.2 && hoch.endlos.schuss === 1.6 && hoch.endlos.takt === 1.3 && tief.endlos.tempo === 1 && plan(lauf('neu', 7, 10), 5, 0).endlos.bossHp < plan(lauf('neu', 7, 10), 10, 0).endlos.bossHp);
+      hoch.hpMul === r3((14 + E.steig.lebenMehr * (hoch.endlos.g - 10)) * rh.waffen.f) && hoch.dmgMul === r3((18 + E.steig.schadenMehr * (hoch.endlos.g - 10)) * rh.geraete.f) && hoch.endlos.tempo === r3(1.2 * (hoch.endlos.regeln.indexOf('rueckenwind') >= 0 ? 1.15 : 1)) && hoch.endlos.schuss === 1.6 && hoch.endlos.takt === 1.3 && tief.endlos.tempo === 1 && plan(lauf('neu', 7, 10), 5, 0).endlos.bossHp < plan(lauf('neu', 7, 10), 10, 0).endlos.bossHp);
     ok('EP Vorgriff: mit Schiff enden Einnahme und Drop-Zeile bei Mission C + 1', (function () { const x = plan(lauf('schiff', 3, 3), 31, 0), y = plan(lauf('schiff', 3, 3), 36, 0); return x.endlos.g > 6 && x.endlos.dropZeile === 4 && Math.abs(y.endlos.einnahme.gesamt / x.endlos.einnahme.gesamt - 1) < 0.01; })());
+    /* Zulage (5.5): Drei gescheiterte Versuche bezahlen immer eine spürbare Veredelung. Gerechnet mit 70 % der Münzen je Versuch und dem, was in vier
+       Waffen steckt, wenn der Spieler gerade noch 80 % der Kampfkraft der Gegner hat. */
+    { const schwach = [], S = E.steig, V = E.veredelung;
+      [['schiff', 3], ['schiff', 6], ['schiff', 8], ['schiff', 10], ['neu', 10]].forEach(function (a) { [11, 21, 31, 51, 101].forEach(function (nr) {
+        const L = plan(lauf(a[0], 7, a[1]), nr, 0), n = L.endlos.einnahme, k = Math.min(L.endlos.g, 10, a[0] === 'schiff' && a[1] < 10 ? a[1] + 1 : 10), i = Math.floor(k) - 1, basis = S.leben[i] * Math.pow(S.leben[Math.min(9, i + 1)] / S.leben[i], k - 1 - i);
+        const drin = SP.vWert(Math.max(0, (0.8 * L.hpMul / basis - 1) / V.je)), geld = 3 * 0.7 * (n.muenzen + n.zulage * E.zulage.niederlage) / 2, plus = SP.vFaktor(SP.vFuer(drin + geld / 4)) / SP.vFaktor(SP.vFuer(drin)) - 1;   // die andere Hälfte geht in Geräte
+        const ganz = (1 + plus) * (1 + SP.endlosHilfe({ hier: 3 })) - 1;   // dazu die Verstärkung nach drei Niederlagen
+        if (!(plus >= 0.03 && ganz >= 0.18)) schwach.push(a.join(' ') + ' Etappe ' + nr + ': ' + (100 * plus).toFixed(1) + ' %, zusammen ' + (100 * ganz).toFixed(1) + ' %');
+      }); });
+      ok('EP Zulage: Drei Niederlagen bezahlen auch bei Etappe 10, 20, 30, 50 und 100 mindestens 3 % mehr Schaden und ebenso viel Haltbarkeit, mit der Verstärkung zusammen mindestens 18 %' + (schwach.length ? ' – ' + schwach.join('; ') : ''), !schwach.length);
+      ok('EP Zulage: am Anfang keine, sie ändert weder Credits noch Gegner', [3, 10].every(function (c) { return SP.endlosZulage('schiff', c, 3) === 0 && SP.endlosZulage('neu', c, 5) === 0; }) && SP.endlosZulage('schiff', 3, 20) > 0 && E.zulage.niederlage < 1); }
+
+    /* Entlastung der Etappe 3 */
+    const X = E.entlasten, voll = X.etappen, zahl = function (P) { return P.waves.reduce(function (n, w) { return n + w[2]; }, 0); };
+    let mit = 0, ganzeZahl = 0, nurDort = true, sonstGleich = true, dieselben = true;
+    try {
+      for (let i = 1; i <= 40; i++) {
+        const l = lauf(i % 2 ? 'schiff' : 'neu', i * 7919, 3 + i % 8); X.etappen = voll; const u = plan(l, 3, 0), v = [2, 4, 8].map(function (n) { return js(plan(l, n, 0)); });
+        X.etappen = {}; const o = plan(l, 3, 0); mit += zahl(u); ganzeZahl += zahl(o);
+        o.waves.forEach(function (w, j) { const x = u.waves[j]; if (x[0] !== w[0] || x[1] !== w[1] || x[2] > w[2]) dieselben = false; if (x[2] !== w[2] && (w[0] < 30 || w[0] >= 54)) nurDort = false; });
+        if (js(u.druck) !== js(o.druck) || js(u.terrain) !== js(o.terrain) || u.endlos.einnahme.gesamt !== o.endlos.einnahme.gesamt || js(SP.endlosWeg(u)) !== js(SP.endlosWeg(o))) dieselben = false;
+        if (js([2, 4, 8].map(function (n) { return js(plan(l, n, 0)); })) !== js(v)) sonstGleich = false;
+      }
+    } finally { X.etappen = voll; }
+    const we = 100 * (1 - mit / ganzeZahl);
+    ok('EP Etappe 3 hat 3 bis 4 % weniger Gegner (' + we.toFixed(1) + ' %), nur zwischen 30 und 54 s; Wellen, Randdruck, Gelände, Einnahme und Verlauf bleiben, ebenso die Etappen 2, 4 und 8', we >= 3 && we <= 4 && nurDort && dieselben && sonstGleich);
 
     /* Wegeintrag und Ersatzetappe */
     const w = SP.endlosWeg(p), vorher = js(p);

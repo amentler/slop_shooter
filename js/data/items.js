@@ -11,6 +11,7 @@
            attr  – Attribut, dessen Punkte y verstärkt (fehlt: y wirkt auf den Wert selbst)
            x, xl – Zuwachs auf Stufe 1 und je weiterer Stufe     y, yl – dasselbe für den Faktor
            price – [erstes Exemplar, jedes weitere]; Aufwertung von Stufe n auf n+1: price[0] × EQ_UP^(n−1) (SP.itemUpCost)
+           teuer – Preise der Stufen über EQ_MAX_LVL, je Eintrag eine Stufe mehr (SP.gearMax); fehlt bei Geräten, die dort enden
            fx    – Zusatzeffekte { Name: Betrag je Exemplar }: cap = Energiespeicher, sDelay = Ladeverzögerung des Schilds in
                    Sekunden. Neue Geräte mit Zusatzeffekt: Eintrag hier, Wirkung dort, wo SP.gearSum(id).fx gelesen wird.
            unit  – Einheit hinter dem Wert von x (Anzeige)   zeigt – Sinnbild auf der Kachel (js/ui/gear.js)
@@ -30,7 +31,7 @@
       desc: 'Bigger shield; every Shield point counts for more.' },
     schnell:  { art: 'shield',  name: 'Fast Charger',        wert: 'regen',  attr: 'shield', x: 8.5,  xl: 0,   y: 0.5, yl: 0.5, price: [6000, 6000], color: '#8fb8ff', unit: 'Recharge/s', zeigt: 'schnell', fx: { sDelay: -0.9 },
       desc: 'The shield charges faster and kicks in 0.9 s sooner after a hit.' },
-    energie:  { art: 'gen',     name: 'Energy Generator',    wert: 'energy', attr: 'energy', x: 10,   xl: 0,   y: 0.5, yl: 0.5, price: [2500, 5000], color: '#b98cff', unit: 'Energy/s', zeigt: 'blitz', fx: { cap: 50 },
+    energie:  { art: 'gen',     name: 'Energy Generator',    wert: 'energy', attr: 'energy', x: 10,   xl: 0,   y: 0.5, yl: 0.5, price: [2500, 5000], teuer: [16000, 36000], color: '#b98cff', unit: 'Energy/s', zeigt: 'blitz', fx: { cap: 50 },
       desc: 'Produces more energy and adds 50 to the storage.' },
     panzer:   { art: 'armor',   name: 'Armor Plate',        wert: 'hull',   attr: 'hull',   x: 45,   xl: 0,   y: 0.2, yl: 0.1, price: [3000, 6000], color: '#5dff9a', unit: 'Hull', zeigt: 'platte',
       desc: 'More hull points; every Hull point counts for more.' },
@@ -52,9 +53,10 @@
     tractor: { kurz: 'Tractor', name: 'Tractor mount' }, copilot: { kurz: 'Cockpit', name: 'Cockpit' }, wcool: { kurz: 'Cooler', name: 'Weapon cooler mount' }
   };
   /* Gerätefund (SP.gearFind): order = Reihenfolge der Arten (der Co-Pilot-Sitz fehlt: er bleibt ein Kauf), min = so viel vom Lohn
-     der Mission (reward) muss der Flug eingesammelt haben, cap = Höchststufe vor der ersten geschafften Mission (+1 je Mission). */
+     der Mission (reward) muss der Flug eingesammelt haben, cap = Höchststufe vor der ersten geschafften Mission (+1 je Mission),
+     nie über EQ_MAX_LVL: Die teuren Stufen darüber gibt es nur gegen Credits. */
   SP.GEAR_FIND = { order: ['shield', 'armor', 'cooler', 'wcool', 'repair', 'gen', 'boost', 'tractor'], min: 0.12, cap: 1 };
-  SP.SHIELD_DELAY_MIN = 0.8;   // kürzer wird die Ladeverzögerung nicht, auch mit zwei Schnellladern
+  SP.SHIELD_DELAY_MIN = 2;   // kürzer wird die Ladeverzögerung nicht, auch mit zwei Schnellladern
   /* Umwandlung alter Spielstände: welcher Gegenstand steckte im 1. bzw. 2. Platz einer Art (bis dahin eq/eqLvl je Schiff)? */
   SP.ITEM_OF = { boost: ['schub', 'manoever'], shield: ['kapgen', 'schnell'], gen: ['energie', 'energie'], armor: ['panzer', 'panzer'], cooler: ['kuehler', 'kuehler'],
     repair: ['repair'], tractor: ['traktor'], copilot: ['copilot'] };

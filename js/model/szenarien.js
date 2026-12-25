@@ -2,7 +2,7 @@
    Geflogen wird im Wegwerf-Stand des Prüfstands (js/model/pruefstand.js): SP.saveReadonly verbietet solange jedes Schreiben, im Speicher des
    Browsers liegt unverändert der echte Stand. Auch die Zusammenstellung, an der im Prüfstand gebaut wurde, bleibt, wie sie war.
    Wer das Szenario fliegt, startet wie der Messpilot mit gedrosselter Feuerrate (SP.drosselVorschlag), damit sich beide vergleichen lassen.
-   Eigener Eintrag im Speicher, ältester zuerst: { sz: Kennung, urteil: 'leicht' | 'richtig' | 'schwer' | null, einzel: { gegner, boss, geld },
+   Eigener Eintrag im Speicher, ältester zuerst: { sz: Kennung, urteil: 'leicht' | 'richtig' | 'schwer' | null, einzel: { gegner, boss; früher auch geld },
      notiz, teil: 'mission' | 'boss', info: das Szenario, wie es beim Flug war, kopf: Ausrüstung, Preise, Gerät (js/model/flugblatt.js),
      fluege: [Versuch wie in js/model/bericht.js mit welt und mess, ohne Ausrüstung] }. Der Flug steht dort, sobald er endet; Urteil und Notiz
    kommen später dazu und lassen sich ändern. Wird der Text zu lang, verlieren zuerst die älteren Durchgänge desselben Szenarios ihre Messwerte.
@@ -53,13 +53,13 @@
   };
   /* Neuer Durchgang: teil 'mission' beginnt vorn, 'boss' mit der letzten Etappe; hat die Mission nur eine, geht es ohne Wellen zum Boss. */
   Z.beginne = function (id, teil) {
-    const s = Z.von(id), n = s && (s.karte ? 1 : SP.stagesOf(SP.LEVELS[s.m]).length);   // karte: Sondereinsatz (js/data/einsaetze.js)
+    const s = Z.von(id), n = s && (s.karte ? 1 : SP.stagesOf(SP.missionVon(s.m)).length);   // karte: Sondereinsatz (js/data/einsaetze.js)
     if (!s || !P.an()) return null;
     jetzt = { s: s, e: teil === 'boss' ? n - 1 : 0, teil: teil === 'boss' ? 'boss' : 'mission', boss: teil === 'boss' && n < 2, neu: true };
     return Z.bereit();
   };
   Z.bereit = function () { return jetzt && Z.laden(jetzt.s, jetzt.e, jetzt.boss); };   // vor jedem Flug: frischer Stand, nichts aus dem letzten bleibt
-  Z.weiter = function () { jetzt.e = Math.min(SP.stagesOf(SP.LEVELS[jetzt.s.m]).length - 1, jetzt.e + 1); return Z.bereit(); };
+  Z.weiter = function () { jetzt.e = Math.min(SP.stagesOf(SP.missionVon(jetzt.s.m)).length - 1, jetzt.e + 1); return Z.bereit(); };
   Z.ende = function () { jetzt = null; };
 
   /* ---------- Einträge ---------- */
@@ -105,14 +105,15 @@
     return true;
   }
   Z.urteile = function (u) { return SP.has(Z.URTEILE, u) && aendern(function (x) { x.urteil = u; }); };   // Gesamturteil; ein neues ersetzt das alte
-  Z.einzeln = function (k, u) { return SP.has(F.URTEILE, k) && SP.has(F.URTEILE[k], u) && aendern(function (x) { const e = x.einzel || (x.einzel = {}); if (e[k] === u) delete e[k]; else e[k] = u; }); };   // freiwillig; noch einmal dasselbe nimmt es zurück
+  Z.einzeln = function (k, u) { return SP.has(F.FRAGEN, k) && SP.has(F.URTEILE[k], u) && aendern(function (x) { const e = x.einzel || (x.einzel = {}); if (e[k] === u) delete e[k]; else e[k] = u; }); };   // freiwillig; noch einmal dasselbe nimmt es zurück
   Z.notiz = function (t) { return aendern(function (x) { x.notiz = String(t).slice(0, Z.NOTIZ); if (!x.notiz.trim()) delete x.notiz; }); };
   Z.eintrag = function () { const l = Z.alle(), x = l[l.length - 1]; return Z.an() && !jetzt.neu && x && x.sz === jetzt.s.id ? x : null; };
   /* Durchgang für den kopierten Bericht (js/model/flugblatt.js); Einträge älterer Fassungen ohne Messwerte: null */
   Z.blatt = function (x) { return x && x.kopf && x.fluege.some(function (v) { return v.mess; }) ? { v: F.V, sz: x.info, kopf: x.kopf, urteil: x.urteil, einzel: x.einzel, notiz: x.notiz, mehr: x.mehr, fluege: x.fluege } : null; };
-  Z.letzter = function (id) { const l = Z.alle().filter(function (x) { return x.sz === id && Z.blatt(x); }); return l.length ? Z.blatt(l[l.length - 1]) : null; };
+  const passt = function (x, id) { const s = x.sz === id && Z.von(id); return !!s && (!x.info || x.info.name === s.name); };   // Kennungen wandern mit dem Umbau der Kampagne: Ein Eintrag gilt nur für das Szenario, das damals so hieß
+  Z.letzter = function (id) { const l = Z.alle().filter(function (x) { return passt(x, id) && Z.blatt(x); }); return l.length ? Z.blatt(l[l.length - 1]) : null; };
   Z.blaetter = function () { return SP.SZENARIEN.concat(SP.EINSAETZE, SP.PROBEN).map(function (s) { return Z.letzter(s.id); }).filter(Boolean); };
-  Z.urteil = function (id) { const l = Z.alle().filter(function (x) { return x.sz === id && x.urteil; }); return l.length ? l[l.length - 1].urteil : null; };   // das letzte zu diesem Szenario
+  Z.urteil = function (id) { const l = Z.alle().filter(function (x) { return passt(x, id) && x.urteil; }); return l.length ? l[l.length - 1].urteil : null; };   // das letzte zu diesem Szenario
 
   const text = SP.exportText, weg = B.loeschen;
   SP.exportText = function () { const l = Z.alle(), t = text(); return l.length ? JSON.stringify(Object.assign(JSON.parse(t), { szenarien: { v: 1, eintraege: l.map(function (x) { const y = Object.assign({}, x, { fluege: x.fluege.map(function (v) { const f = Object.assign({}, v); delete f.mess; delete f.welt; return f; }) }); delete y.kopf; delete y.info; return y; }) } })) : t; };

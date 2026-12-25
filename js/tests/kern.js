@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   const SP = window.SP;
-  (SP.selftests = SP.selftests || []).push(function (t) {
+  (SP.selftests = SP.selftests || []).push(function kern(t) {
     const ok = t.ok, tap = t.tap, G = SP.game, sys = G.sys, K = SP.KERN, V = SP.gfx.view, W = V.W, UI = SP.ui, P = SP.pruefstand, Z = SP.szenario, L0 = SP.KERNWERK, A0 = L0.anlage, keep = SP.exportSave(), ro = SP.saveReadonly, H0 = V.H;
     /* wer = Liste von Waffen (Titan ohne Geräte) oder Name eines Szenarios */
     const start = function (wer, L) {
@@ -50,8 +50,12 @@
       sys.hurt = hurt; r.t = S.t; r.win = S.over === 'win'; stop(); return r;
     };
     const zeig = function (r) { return r.art + ' ' + r.weg + ': ' + (r.win ? 'Sieg' : r.tB ? 'Kern' : 'tot') + ' ' + r.t.toFixed(0) + ' s, Kern ' + (r.tB || 0).toFixed(0) + ', Flucht ' + (r.tF || 0).toFixed(0) + ', Wellen ' + r.wA + '/' + r.wellen + ', Rest im Werk ' + r.anlage.toFixed(2) + ', am Ende ' + r.min.toFixed(2) + ', ' + r.treffer + ' Treffer'; };
+    /* Messen statt prüfen: ?selftest=nur:kern&kernflug=m7-passend:werfer:kalt:600:8 fliegt diesen Weg achtmal bis zum Kern (ein sechstes Feld „ganz“: bis zum Ende).
+       Jeder Flug steht als Zeile im Titel und zählt dafür als Fehler. */
+    const mess = (new URLSearchParams(location.search).get('kernflug') || '').split(':');
+    if (mess[0] && !window.KERN_NUR) { window.KERN_NUR = []; for (let i = 0; i < (+mess[4] || 1); i++) window.KERN_NUR.push([mess[0], mess[1], mess[2], +mess[3] || 0, mess[5] !== 'ganz']); }
     if (window.KERN_NUR) {
-      window.KERN_NUR.forEach(function (q) { const r = flug.apply(null, q); ok(r.wer + ' (dps ' + r.dps + ', Leben ' + r.voll + ') s=' + r.s + ' ' + zeig(r) + ' ' + Object.keys(r.weg0).sort(function (a, b) { return r.weg0[b] - r.weg0[a]; }).map(function (k) { return k + ' ' + r.weg0[k].toFixed(2); }).join(', '), r.win); });
+      window.KERN_NUR.forEach(function (q) { const r = flug.apply(null, q); ok(r.wer + ' (dps ' + r.dps + ', Leben ' + r.voll + ') s=' + r.s + ' ' + zeig(r) + ' ' + Object.keys(r.weg0).sort(function (a, b) { return r.weg0[b] - r.weg0[a]; }).map(function (k) { return k + ' ' + r.weg0[k].toFixed(2); }).join(', '), r.win && !mess[0]); });
       SP.importSave(keep); return;
     }
 
@@ -115,7 +119,7 @@
     const bester = function (weg, h) { let r; for (let i = 0; i < 3 && !(r && r.win); i++) r = flug('m7-passend', 'werfer', weg, h); return r; };   // der Prüfpilot fliegt nicht jedes Mal gleich gut
     const f1 = bester('heiss'), f2 = bester('kalt', 600), f3 = flug('m7-passend', 'alles', 'kalt', 0, true), f4 = flug('m7-passend', 'still', 'kalt', 0, true);
     ok('Z nur die Raketenwerfer: gelingt über den heißen und den kühlen Weg mit höchstens drei Hitzewellen (' + zeig(f1) + ' / ' + zeig(f2) + ')', f1.win && f2.win && f1.wellen <= 3 && f2.wellen <= 3 && f1.tB < f2.tB);
-    ok('Z alles abschießen bringt mehrere Hitzewellen (' + zeig(f3) + ')', f3.wA >= 3 && f3.anlage < f2.anlage - 0.2);
+    ok('Z alles abschießen bringt mehrere Hitzewellen (' + zeig(f3) + '; kühler Weg: Rest im Werk ' + f2.anlage.toFixed(2) + ')', f3.wA >= 3 && (!f3.tB || f3.anlage < f2.anlage - 0.2));   // vor dem Kern gestorben zählt auch
     ok('Z gar nicht schießen kommt nicht gut durch (' + zeig(f4) + ')', !f4.tB || f4.anlage < f2.anlage - 0.2);   // vor dem Kern gestorben zählt auch
 
     /* ---------- Zeichnen ohne Zufall des Spiels ---------- */

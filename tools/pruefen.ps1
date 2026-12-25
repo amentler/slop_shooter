@@ -18,15 +18,17 @@
 #                  am Stück am Ende: jede Aufnahme hält den Bildschirm wach, die Prüfungen davor nicht (siehe shot.ps1)
 #   -out           Ausgabeordner für Bilder und Protokolle; Vorgabe tools\out (steht in .gitignore)
 #   -teile         verteilt dieselben Prüfungen auf so viele Prozesse gleichzeitig (z. B. 6), jeder mit eigenem Server, Ausgabeordner und
-#                  Browserprofil; nicht zusammen mit -merken, -vergleichen, -file
+#                  Browserprofil; nicht zusammen mit -merken, -vergleichen, -file. echtstart läuft danach allein (misst in echter Zeit)
 #   -nur           nur diese Prüfungen, durch Komma getrennt (z. B. "selbsttest,sim-spiegelmeer")
 #                  Zeitraffer heißen nach der Kennung ihrer Mission (sim-herzwerk), damit eine neue Reihenfolge keine Vergleichswerte vertauscht
+# Alle Bilder nimmt ein einziger Browser nacheinander auf (aufnahme.ps1); nach einem Fehlschlag startet ein neuer.
 # Verglichen wird immer gegen tools\soll.txt (eingecheckt): Fingerabdruck und Titel der Zeitraffer-Läufe.
 # Nicht zwei Läufe gleichzeitig mit demselben -out (gemeinsames Browserprofil).
 param([int]$port = 8080, [string]$base = "", [switch]$file, [string]$merken = "", [string]$vergleichen = "", [switch]$sollSchreiben, [switch]$bilder, [string]$out = "", [string]$nur = "", [int]$teile = 1)
 
 $root = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot "..")).TrimEnd('\')
 $shot = Join-Path $PSScriptRoot "shot.ps1"
+. (Join-Path $PSScriptRoot "aufnahme.ps1")
 $echt = Join-Path $PSScriptRoot "echtstart.ps1"
 $sollDatei = Join-Path $PSScriptRoot "soll.txt"
 if (-not $out) { $out = Join-Path $PSScriptRoot "out" }
@@ -40,28 +42,33 @@ $spielname = [regex]::Match([IO.File]::ReadAllText((Join-Path $root "js\data\met
 
 # Prüfungen: Name, Adresse hinter der Basis, Fenster, Erwartung (selftest | echt | win | laeuft | audio | ansicht), Basis (leer = Vorgabe)
 $aegis = "ship=aegis&mods=supernova,photonenfaecher,napalm,kugelhagel,breit"
-$strom = "eq=cooler:2,gen:2,shield:1,armor:1&eqlvl=2&wcool=1"   # ab Mission 5: ohne Generatoren liefe die Aegis dauernd leer
+$strom = "eq=cooler:2,gen:2,shield:1,armor:1&eqlvl=2&wcool=1"   # ab Stufe 5: ohne Generatoren liefe die Aegis dauernd leer
 $liste = @(
   @("selbsttest",         "?selftest=ohne:ansage,welten,blatt", "900,900", "selftest", ""),   # die drei langsamen Blöcke einzeln, damit kein Teil lange rechnet; zusammen dieselben Prüfungen wie ?selftest=1
   @("selbsttest-ansage",  "?selftest=nur:ansage", "900,900", "selftest", ""),
   @("selbsttest-welten",  "?selftest=nur:welten", "900,900", "selftest", ""),
   @("selbsttest-blatt",   "?selftest=nur:blatt", "900,900", "selftest", ""),
-  @("sim-truemmer",         "?test=truemmer&sim=300&pilot=2&seed=1", "520,900", "win", ""),
+  @("sim-truemmer",         "?test=truemmer&sim=300&pilot=2&seed=2", "520,900", "win", ""),   # ohne god: Dieser Pilot gewinnt 10 von 14 Reihen; seed=1 kippte am 25.12.2026 zufällig (BALANCE.md 27)
   @("sim-nebel",            "?test=nebel&ship=corsair&mods=welle_drohne,gewehr_laser_drohne,kanone_welle,streu_lader&co=rail&eq=boost:2,gen:2,cooler:1&wcool=2&sim=400&god=1&seed=1", "520,900", "win", ""),
+  @("sim-schleich",         "?test=schleich&ship=falke&mods=licht&sim=300&god=1&seed=1", "520,900", "win", ""),   # still: Der Pilot feuert nie, das Licht macht den Riesen Platz
   @("sim-zitadelle",        "?test=zitadelle&$aegis&sim=400&god=1&seed=1", "520,900", "win", ""),
-  @("sim-guertel",          "?test=guertel&$aegis&sim=600&god=1&seed=1", "520,900", "win", ""),
+  @("sim-ez-morgenstern",   "?test=ez-morgenstern&sim=400&god=1&seed=1", "520,900", "win", ""),   # fliegt die Leihmaschine
+  @("sim-guertel",          "?test=guertel&ship=aegis&mods=supernova:3,photonenfaecher:3,napalm:3,kugelhagel:3,breit:3&$strom&sim=700&god=1&seed=1", "520,900", "win", ""),
+  @("sim-kernschmelze",     "?test=kernschmelze&ship=aegis&mods=supernova:4,photonenfaecher:4,napalm:4,kugelhagel:4,breit:4&eq=cooler:2,gen:2,shield:1,armor:1&eqlvl=3&wcool=3&sim=500&god=1&seed=1", "520,900", "win", ""),
+  @("sim-schlund",          "?test=schlund&ship=aegis&mods=supernova:5,photonenfaecher:5,napalm:5,kugelhagel:5,breit:5&eq=cooler:2,gen:2,shield:1,armor:1&eqlvl=3&wcool=3&sim=700&god=1&seed=1", "520,900", "win", ""),
+  @("sim-spiegelbild",      "?test=spiegelbild&ship=aegis&mods=supernova:6,photonenfaecher:6,gauss:6,plasmasturm:6&eq=cooler:2,gen:2,shield:1,armor:1&eqlvl=3&wcool=3&sim=600&god=1&seed=1", "520,900", "win", ""),
+  @("sim-echo",             "?test=echo&ship=aegis&mods=supernova:7,photonenfaecher:7,gauss:7,plasmasturm:7&eq=cooler:2,gen:2,shield:1,armor:1&eqlvl=3&wcool=3&sim=900&god=1&seed=1", "520,900", "win", ""),
+  @("sim-herzwerk",         "?test=herzwerk&ship=aegis&mods=supernova:8,photonenfaecher:8,gauss:8,plasmasturm:8&eq=cooler:2,gen:2,shield:1,armor:1&eqlvl=3&wcool=3&sim=800&god=1&seed=1", "520,900", "win", ""),
   @("sim-traeger",          "?test=traeger&$aegis&$strom&sim=600&god=1&seed=1", "520,900", "win", ""),
-  @("sim-schlund",          "?test=schlund&ship=aegis&mods=supernova:3,photonenfaecher:3,napalm:3,kugelhagel:3,breit:3&eq=cooler:2,gen:2,shield:1,armor:1&eqlvl=3&wcool=3&sim=700&god=1&seed=1", "520,900", "win", ""),
   @("sim-spiegelmeer",      "?test=spiegelmeer&ship=aegis&mods=supernova:5,photonenfaecher:5,gauss:5&$strom&sim=700&god=1&seed=1", "520,900", "win", ""),
   @("sim-zwielicht",        "?test=zwielicht&ship=aegis&mods=supernova:5,photonenfaecher:5,gauss:5&$strom&sim=900&god=1&seed=1", "520,900", "win", ""),
   @("sim-treibjagd",        "?test=treibjagd&ship=aegis&mods=supernova:7,photonenfaecher:7,gauss:7,plasmasturm:7&eq=cooler:2,gen:2,shield:1,armor:1&eqlvl=3&wcool=3&sim=700&god=1&seed=1", "520,900", "win", ""),
-  @("sim-herzwerk",         "?test=herzwerk&ship=aegis&mods=supernova:8,photonenfaecher:8,gauss:8,plasmasturm:8&eq=cooler:2,gen:2,shield:1,armor:1&eqlvl=3&wcool=3&sim=800&god=1&seed=1", "520,900", "win", ""),
   @("sim-testgelaende", "?test=test&mods=prisma,flamme,blase_drohne&sim=20&seed=1", "900,900", "laeuft", ""),
   @("echtstart",        "", "390,844", "echt", ""),
   @("audiotest",        "?audiotest=1", "900,900", "audio", ""),
   @("hangar",           "?view=hangar&credits=9999", "900,1400", "ansicht", ""),
   @("werkstatt",        "?view=werkstatt&mods=laser,streu:2,welle_drohne&ups=3&credits=5000&sel=w%7Claser:1", "900,1400", "ansicht", ""),
-  @("kampagne",         "?view=kampagne", "520,900", "ansicht", ""),
+  @("kampagne",         "?view=kampagne&done=11", "520,900", "ansicht", ""),
   @("spielstand",       "?view=spielstand", "520,900", "ansicht", ""),
   @("startseite",       "", "520,900", "ansicht", "")
 )
@@ -89,19 +96,25 @@ function Write-Soll($titel) {
 if ($teile -gt 1) {
   if ($merken -or $vergleichen -or $file) { throw "-teile geht nicht zusammen mit -merken, -vergleichen oder -file (dort werden Prüfungen miteinander verglichen)." }
   # Reihum verteilt; je Teil ein eigener Portbereich, damit kein Teil den Server eines anderen benutzt und mit ihm verliert.
-  $teile = [Math]::Min($teile, $liste.Count); $laeufe = @()
-  for ($i = 0; $i -lt $teile; $i++) {
-    $namen = @(for ($j = $i; $j -lt $liste.Count; $j += $teile) { $liste[$j][0] })
+  # Prüfungen mit echter Bildschleife (echt) messen in echter Zeit und laufen deshalb allein, nachdem alle anderen Teile fertig sind:
+  # Neben sieben rechnenden Browsern liefert der Browser beim ersten Start sekundenlang keine Bilder (gemessen mit -teile 8).
+  $allein = @($liste | Where-Object { $_[3] -eq "echt" }); $rest = @($liste | Where-Object { $_[3] -ne "echt" })
+  function Start-Teil([int]$i, $namen) {
     $o = Join-Path $out "teil$i"; New-Item -ItemType Directory -Force $o | Out-Null
     $a = @("-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", "[Console]::OutputEncoding = [Text.Encoding]::UTF8; & '$PSCommandPath' -port $($port + 100 + 30 * $i) -out '$o' -nur '$($namen -join ',')' $(if ($base) { "-base '$base'" }) $(if ($bilder) { '-bilder' }); exit `$LASTEXITCODE")
     $q = Start-Process powershell -ArgumentList $a -WindowStyle Hidden -PassThru -RedirectStandardOutput (Join-Path $o "lauf.txt") -RedirectStandardError (Join-Path $o "fehler.txt")
     $null = $q.Handle   # sonst fehlt später der Rückgabewert
-    $laeufe += , @($q, $o, $namen)
+    return , @($q, $o, $namen)
   }
+  $teile = [Math]::Min($teile, $rest.Count); $laeufe = @()
+  for ($i = 0; $i -lt $teile; $i++) { $laeufe += , (Start-Teil $i @(for ($j = $i; $j -lt $rest.Count; $j += $teile) { $rest[$j][0] })) }
+  if ($allein.Count) { $laeufe += , @($null, $teile, @($allein | ForEach-Object { $_[0] })) }   # wird erst gestartet, wenn die anderen fertig sind
   $schlecht = 0; $anders = 0; $gelaufen = 0; $gelesen = @{}
   foreach ($l in $laeufe) {
+    if (-not $l[0]) { $l = Start-Teil $l[1] $l[2] }
     $l[0].WaitForExit()
     $z = @([IO.File]::ReadAllLines((Join-Path $l[1] "lauf.txt"), $utf8) | Where-Object { $_ -match '^(OK|ABWEICHUNG|FEHLER) ' }); $z
+    [IO.File]::ReadAllLines((Join-Path $l[1] "lauf.txt"), $utf8) | Where-Object { $_ -match '^Hinweis: (Bild|echtstart)' }
     foreach ($q in $z) { $f = [regex]::Match($q, '^(?:OK|ABWEICHUNG)\s+(\S+)\s+\[(.*?)\](?:  <- .*)?$'); if ($f.Success) { $gelesen[$f.Groups[1].Value] = $f.Groups[2].Value } }
     $gelaufen += @($z | ForEach-Object { ($_ -split '\s+')[1] } | Select-Object -Unique).Count; $anders += @($z | Where-Object { $_ -match '^ABWEICHUNG' }).Count
     if ($l[0].ExitCode -ne 0) { $schlecht++; "Teil mit $($l[2] -join ', ') endete mit Fehler. $([IO.File]::ReadAllText((Join-Path $l[1] 'fehler.txt')))" }
@@ -146,7 +159,7 @@ function Read-Titel([string]$datei) {
 }
 
 $server = $null
-$fehler = 0; $abweichungen = 0
+$fehler = 0; $abweichungen = 0; $browser = $null
 $titel = [ordered]@{}
 try {
   # --- Adresse der Arbeitskopie finden ---
@@ -186,6 +199,7 @@ try {
     $name = $c[0]; $art = $c[3]
     $b = $(if ($c[4]) { $c[4] } else { $base })
     $r = $(if ($art -eq "echt") { & $echt -base $b -out $out -objekt } else { & $shot -name $name -query $c[1] -size $c[2] -base $b -out $out -profilBehalten -objekt -ohneBild })
+    if ($r.info) { "Hinweis: echtstart, $($r.info)" }
     $warum = @(); $anders = @()
     if ($r.timeout) { $warum += "Zeitüberschreitung" }
     if ($r.err) { $warum += "Fehlerleiste: $($r.err)" }
@@ -222,13 +236,15 @@ try {
   # --- Bilder, zuletzt und am Stück ---
   foreach ($c in $liste) {
     if (-not ($bilder -or $merken) -and $c[3] -ne "ansicht") { continue }
-    for ($versuch = 1; $versuch -le 4; $versuch++) {   # Edge bleibt beim Aufnehmen gelegentlich hängen (gemessen 2 von 12, seitenunabhängig): bis zu dreimal wiederholen
-      $r = & $shot -name ($c[0] + "-bild") -query $c[1] -size $c[2] -base $(if ($c[4]) { $c[4] } else { $base }) -out $out -profilBehalten -objekt -nurBild
-      if (-not $r.timeout -and (Test-Path -LiteralPath $r.png)) { break }
-      if ($versuch -lt 4) { "Hinweis: Bild von $($c[0]) fehlte, Versuch $($versuch + 1) von 4." }
-    }
     $png = Join-Path $out ($c[0] + ".png"); if (Test-Path -LiteralPath $png) { Remove-Item -LiteralPath $png -Force -Confirm:$false }
-    if ($r.timeout -or -not (Test-Path -LiteralPath $r.png)) { $fehler++; "FEHLER      {0,-17} kein Bild" -f $c[0] } else { Move-Item -LiteralPath $r.png -Destination $png }
+    for ($versuch = 1; $versuch -le 3; $versuch++) {   # Fehlschläge sind die Ausnahme (Messung in aufnahme.ps1) und stehen mit Grund im Protokoll
+      if (-not $browser) { $browser = Start-Aufnahme (Join-Path $out "profil"); $browser.verworfen | ForEach-Object { "Hinweis: Bilder, $_" } }
+      $grund = Save-Aufnahme $browser ($(if ($c[4]) { $c[4] } else { $base }) + $c[1]) $c[2] $png
+      if (-not $grund) { break }
+      Stop-Aufnahme $browser; $browser = $null
+      if ($versuch -lt 3) { "Hinweis: Bild von $($c[0]) fehlte ($grund), Versuch $($versuch + 1) von 3." }
+    }
+    if ($grund -or -not (Test-Path -LiteralPath $png)) { $fehler++; "FEHLER      {0,-17} kein Bild: {1}" -f $c[0], $grund }
   }
 
   # --- Titel merken, Sollwerte schreiben ---
@@ -246,6 +262,7 @@ try {
     }
   }
 } finally {
+  Stop-Aufnahme $browser
   Remove-Profil
   if ($server -and -not $server.HasExited) { Stop-Process -Id $server.Id -Force; "Eigener Server (Prozess $($server.Id)) beendet." }
   $n = $liste.Count

@@ -25,8 +25,8 @@
     return e;
   }
   function makeElite(e) { const E = A.elite; e.elite = true; e.r *= E.size; e.R *= E.size; e.z *= E.size; e.hp = e.maxhp = e.hp * E.hp; return e; }
-  /* Wirkung der Waffe w auf das Schiff (Feld hit: { push, stun, root }), nach Waffe oder Zutat; ohne Eintrag keine. */
-  function hitOf(w) { const H = A.hit; if (SP.has(H, w.id)) return H[w.id]; for (const b in w.tg) if (SP.has(H, b)) return H[b]; return undefined; }
+  /* Wirkung der Waffe w auf das Schiff (Feld hit: { push, stun, root, wk }), nach Waffe oder Zutat, Kälte immer; ohne Eintrag keine. wk = Angriff mit eigener Wirkung (js/data/wirkung.js) */
+  function hitOf(w) { const H = A.hit; if (SP.has(H, w.id)) return H[w.id]; for (const b in w.tg) if (SP.has(H, b)) return H[b]; return w.frost > 0 ? { wk: 'frost' } : undefined; }
   const dmgOf = function (w, kind) { return A.dmg[kind === 'aim' ? 'bullet' : kind] * (1 + A.perLvl * (w.lvl - 1)); };
 
   /* Eine Salve der Waffe w von (x, y) in Richtung a: Aussehen und Art wie beim Spieler, Zahl, Tempo und Schaden nach SP.ARMS.
@@ -124,10 +124,10 @@
     if (m.k === 0) {
       m.t -= dt; if (!p.dead) m.a = turn(m.a, aim, 3 * dt);
       if (m.t > 0 || e.block || S.test || p.dead || e.y < 14 || e.y > V.H * 0.62 || S.over || (S.endlos && sys.endlosDicht())) return;
-      m.k = 0.001;
+      m.k = 0.001; sys.wirkArm(e, m);   // Zeichen der Wirkung an Mündung und Geschoss (wirkung.js)
       const q = (e.def.solid ? 26 : 14) * e.z;   // Geschütz: Strahl beginnt außerhalb des Sockels
-      if (m.kind === 'beam') beams(e, m.w, function () { return [m.x + Math.cos(m.a) * q, m.y + Math.sin(m.a) * q, m.a]; }, { beam: { warn: T } });
-      if (m.kind === 'front') eFront({ w: m.w, src: e, x: m.x, y: m.y, a: m.a, warn: T, at: function (f) { f.x = m.x; f.y = m.y; if (f.t < f.warn * A.lock) f.a = m.a; } });
+      if (m.kind === 'beam') beams(e, m.w, function () { return [m.x + Math.cos(m.a) * q, m.y + Math.sin(m.a) * q, m.a]; }, { beam: { warn: T, hit: m.hit || null } });
+      if (m.kind === 'front') eFront({ w: m.w, src: e, x: m.x, y: m.y, a: m.a, warn: T, hit: m.hit || null, at: function (f) { f.x = m.x; f.y = m.y; if (f.t < f.warn * A.lock) f.a = m.a; } });
       return;
     }
     m.k = Math.min(1, m.k + dt / T);   // Ankündigung läuft: m.k = 0..1
@@ -139,13 +139,13 @@
     m.n = m.kind === 'flame' ? 9 : m.kind === 'charge' && m.w.salvo > 1 ? 4 : m.w.tg.kanone && m.w.count < 3 ? 3 : 1;
     if (m.kind === 'flame') { m.gap = 0.055; m.o = { n: Math.min(3, m.w.count) }; }
     if (m.kind === 'charge') m.o = { n: Math.min(8, m.w.count) };
-    m.o.lenkt = S.stufe >= A.lenk.ab && A.lenk.waffen.indexOf(m.w.id) >= 0;
+    m.o.hit = m.hit || null; m.o.lenkt = S.stufe >= A.lenk.ab && A.lenk.waffen.indexOf(m.w.id) >= 0;
   }
   function free(e) { if (e.def.solid) G.S.eb[G.S.eb.length - 1].free = 0.25; }   // Geschütz: kurz frei vom eigenen Sockel
   /* Besondere Flugbahnen der Gegnergeschosse (Wellenbahn, schwache Zielsuche, kurze Flammen) */
   function steer(b, dt) {
     const p = G.S.p, sp = Math.sqrt(b.vx * b.vx + b.vy * b.vy) || 1;
-    if (b.homing) { const dx = p.x - b.x, dy = p.y - b.y; if (dx * dx + dy * dy < A.lenk.nah * A.lenk.nah || b.vx * dx + b.vy * dy < 0) b.lead = 0; }   // nah dran oder vorbei: Kurs steht
+    if (b.homing) { const dx = p.x - b.x, dy = p.y - b.y, nah = b.nah === undefined ? A.lenk.nah : b.nah; if (dx * dx + dy * dy < nah * nah || b.vx * dx + b.vy * dy < 0) b.lead = 0; }   // nah dran oder vorbei: Kurs steht
     if (b.homing && b.age < b.lead && !p.dead) { const a = turn(Math.atan2(b.vy, b.vx), Math.atan2(p.y - b.y, p.x - b.x), b.homing * dt); b.vx = Math.cos(a) * sp; b.vy = Math.sin(a) * sp; }
     if (b.wave) { const d = (Math.sin(6 * (b.age + dt)) - Math.sin(6 * b.age)) * b.wave; b.x += -b.vy / sp * d; b.y += b.vx / sp * d; }
     b.age += dt;
@@ -154,7 +154,7 @@
 
   /* ---------- Beute ---------- */
   function dropArm(key, x, y) {
-    const S = G.S, w = SP.gegnerDrop(key, S.endlos ? S.endlos.dropZeile : S.stufe);
+    const S = G.S, w = SP.gegnerDrop(key, S.endlos ? S.endlos.dropZeile : SP.fundZeile(S.stufe));
     if (!w) return false;
     S.pickups.push({ type: 'weapon', w: w, x: Math.max(20, Math.min(W - 20, x)), y: Math.max(20, y), t: 0 });
     return true;
@@ -164,20 +164,20 @@
     const S = G.S;
     if (S.test) return false;
     if (e.boss) {
-      const q = SP.signaturBeute(e.type, S.endlos ? S.endlos.dropZeile : S.stufe), ks = q.rest, y = Math.max(20, Math.min(V.H - V.bot - 40, e.y + 30)), at = function (i) { return e.x + (i - (A.bossMost - 1) / 2) * 60; };
+      const q = SP.signaturBeute(e.type, S.endlos ? S.endlos.dropZeile : SP.fundZeile(S.stufe)), ks = q.rest, y = Math.max(20, Math.min(V.H - V.bot - 40, e.y + 30)), at = function (i) { return e.x + (i - (A.bossMost - 1) / 2) * 60; };
       const u = q.sig && { type: 'weapon', w: q.sig, x: Math.max(20, Math.min(W - 20, at(0))), y: y, t: 0 };   // Signaturwaffe (js/model/signatur.js)
       if (u) S.pickups.push(u);
       for (let i = u ? 1 : 0; i < A.bossMost && ks.length; i++) dropArm(ks.splice(i ? Math.floor(SP.rng() * ks.length) : 0, 1)[0], at(i), y);
       return u || true;
     }
     if (!e.arm || e.y < 14 || e.y > V.H - 100) return false;
-    const q = e.guard ? 1 : e.elite ? A.drop.elite : e.def.r >= A.big ? A.drop.gross : A.drop.klein;
-    if (S.t - (S.armT === undefined ? -99 : S.armT) < A.gap && !e.elite) return false;
+    const elite = e.elite && (e.guard || sys.sturmBeute()), q = e.guard ? 1 : elite ? A.drop.elite : e.def.r >= A.big ? A.drop.gross : A.drop.klein;
+    if (S.t - (S.armT === undefined ? -99 : S.armT) < A.gap && !elite) return false;
     if (SP.rng() >= (S.dropT <= 0 ? Math.max(q, 0.35) : q) || !dropArm(e.arm.key, e.x, e.y)) return false;
     S.armT = S.t; S.dropT = sys.dropTakt();
     return true;
   }
 
   Object.assign(sys, { arm: arm, armOf: armOf, armRoll: armRoll, armKind: kindOf, updateArm: updateArm, salvo: salvo, eBeam: eBeam, eFront: eFront, inFront: inFront, beams: beams, beamHot: hot, onBeam: onBeam,
-    updateBeams: updateBeams, steerEnemyShot: steer, armLoot: armLoot, hitOf: hitOf, turn: turn, wrapA: wrap });
+    updateBeams: updateBeams, steerEnemyShot: steer, armLoot: armLoot, dropArm: dropArm, hitOf: hitOf, turn: turn, wrapA: wrap });
 })();

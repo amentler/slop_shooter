@@ -14,7 +14,7 @@
     SP.EQ_KINDS.forEach(function (k) { (ship.fit[k] || []).forEach(function (x) { if (x) geraete.push(x); }); });
     S.ber = { geld: SP.save.credits, waffen: SP.save.slots.map(function (k, i) { return i < SP.SHIPS[id].slots || (i === SP.CO_SLOT && SP.hasCopilot()) ? k || null : null; }), kuehler: SP.wcoolOf(id),
       stufen: SP.ATTRS.map(function (a) { return Math.floor(SP.attrPoints(id, a.id) / SP.ATTR_PTS); }), geraete: geraete,
-      wdh: SP.save.completed[SP.LEVELS[S.idx].id] ? 1 : 0, max: [Math.round(S.st.hull), Math.round(S.st.shield)], strom: [e.ertrag].concat(SP.STROM.map(function (k) { return e.teile[k] || 0; })).map(rund),
+      wdh: SP.save.completed[SP.missionVon(S.idx).id] ? 1 : 0, max: [Math.round(S.st.hull), Math.round(S.st.shield)], strom: [e.ertrag].concat(SP.STROM.map(function (k) { return e.teile[k] || 0; })).map(rund),
       treffer: 0, huelle: 0, schild: 0, wer: {}, durch: '', minuten: [], heiss: 0, heissN: 0, warHeiss: false, tief: 0, leer: 0, unten: 1, rest: 1, boss: null, bossT: 0,
       zeit: 0, weg: 0, feuer: 0, skill: 0, bilder: 0, bildMs: 0, fensterN: 0, fensterMs: 0, bildTief: 0 };
   };
@@ -35,8 +35,8 @@
     if (q < b.unten) b.unten = q;
     b.rest = Math.min(b.rest, (p.hull + p.shield) / (S.st.hull + S.maxShield));
     b.zeit += dt; if (p.vx * p.vx + p.vy * p.vy > v * v) b.weg += dt;
-    if (!p.overheat) { for (const w of S.weapons) if (w.on) an++; if (an) b.feuer += dt * an / S.weapons.length; }
-    if (q < 0.3) { b.tief += dt; if (p.energy <= 0) b.leer += dt; }
+    if (!p.overheat && !(p.aus > 0)) { for (const w of S.weapons) if (w.on) an++; if (an) b.feuer += dt * an / S.weapons.length; }
+    if (q < 0.3) { b.tief += dt; if (p.aus > 0) b.leer += dt; }
     if (boss) { b.boss = boss; b.bossT += dt; }
   };
   /* Bild der Bildschleife: abstand = ms seit dem letzten. Tiefstwert über Fenster von einer Sekunde, damit ein einzelner Ruckler nicht zählt. */
@@ -68,7 +68,7 @@
     if (P.an()) { v.pruefstand = 1; if (P.jetzt().boss) v.direkt = 1; delete v.geld; }
     else { const k = SP.bericht.kaeufe(true); if (k) v.kauf = k; }
     S.letzter = v;   // für das Ergebnisfenster des Prüfstands
-    if (S.schl) { v.sonder = 1; return; }   // Schleichflug: nur zum Kopieren, zählt nicht zu den Versuchen einer Mission
+    if (S.schl && !S.L.konzept) { v.sonder = 1; return; }   // Schleichflug als Probe: nur zum Kopieren, zählt nicht zu den Versuchen einer Mission
     if (sys.auto()) return;   // Messpilot: liest S.letzter
     if (SP.szenario.flug(v)) return;   // geliehenes Szenario: eigener Eintrag samt Urteil (js/model/szenarien.js)
     if (!P.an() || P.schreibt()) SP.bericht.neu(v);

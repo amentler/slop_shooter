@@ -10,8 +10,7 @@
      7 Spiel/HUD            Bühne, Balken, Waffenschalter, Fähigkeit, Pause- und Ergebnisfenster
      8 Testgelände          Testleiste und ihr Knopf im HUD
 
-   Reihenfolge zählt: Regeln gleicher Gewichtung überschreiben sich von oben nach unten (z. B. .card → .ship, .btn → .tp-close,
-   .tile/.slot → .ghost). Deshalb Abschnitte nicht umsortieren.
+   Reihenfolge zählt: Regeln gleicher Gewichtung überschreiben sich von oben nach unten (z. B. .card → .ship, .btn → .tp-close). Deshalb Abschnitte nicht umsortieren.
 
    Umbruchbreiten (Fensterbreite; in @media sind keine Variablen möglich, deshalb stehen die Zahlen dort fest):
      759/760  Testgelände: ab 760 px steht die Testleiste (Breite --testbar-w) fest rechts neben dem Spielfeld, bis 759 px
@@ -168,12 +167,12 @@ textarea { width: 100%; height: 90px; margin-top: 10px; background: rgba(0,0,0,.
 .hg-pane { padding-top: 6px; } .hg-pane.ausbau { padding: 12px 0 24px; }
 .hg-class { flex: 1 1 auto; font-size: 14px; font-weight: 600; border: 1px solid rgba(var(--c-line-rgb),.2); border-radius: var(--r-m); background: rgba(var(--c-card-rgb),.7); }
 .hg-class small { opacity: .75; } .hg-class.on { color: var(--c-text-hi); border-color: var(--c-main); background: rgba(var(--c-main-rgb),.16); }
-.hg-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(58px, 1fr)); gap: 4px; margin: 6px 0; }
+.hg-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(56px, 1fr)); gap: 4px; margin: 6px 0; }
 .hg-tile { --tint: var(--c-main); min-width: 0; padding: 3px 1px 4px; font: inherit; color: var(--c-text-tile); background: rgba(var(--c-card-rgb),.6); border: 1px solid rgba(var(--c-line-rgb),.18); border-radius: var(--r-m);
   display: flex; flex-direction: column; align-items: center; cursor: pointer; line-height: 1.2; }
 .hg-tile canvas { width: 100%; max-width: 66px; height: auto; }
 .hg-tile b { font-size: 11px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; } .hg-tile small { font-size: 10px; color: var(--c-dim); white-space: nowrap; }
-.hg-tile b.long { font-size: 9.5px; overflow: visible; }
+.hg-tile b.long { font-size: 9.5px; overflow: visible; } @media (max-width: 340px) { .hg-tile b { font-size: 9.5px; } }
 .hg-tile small .cr { font-weight: 600; } .hg-tile small.ok { color: var(--c-ok); } .hg-tile.shut b { color: var(--c-dim); }
 .hg-tile.on { border-color: var(--tint); box-shadow: inset 0 0 14px -4px var(--tint); background: rgba(var(--c-main-rgb),.1); }
 .hg-card { border-top: 1px solid color-mix(in srgb, var(--tint) 45%, transparent); padding-bottom: 8px; }
@@ -287,6 +286,12 @@ textarea { width: 100%; height: 90px; margin-top: 10px; background: rgba(0,0,0,.
 .dock-ship canvas { width: 56px; height: 44px; pointer-events: none; }
 .dock-ship.on { border-color: var(--tint); box-shadow: 0 0 12px -2px var(--tint), inset 0 0 10px -4px var(--tint); }
 .dock-ship.more { max-width: 110px; color: var(--c-dim); border-style: dashed; }
+.dock-ship.kauf { color: var(--c-text-hi); border-color: var(--c-main); } .dock-ship.kauf b { height: 44px; font-size: 32px; font-weight: 400; line-height: 40px; color: var(--c-main); }
+/* Ruhiger Hinweis auf ein bezahlbares Schiff, unten links in der Bucht; dazu ein Punkt an den Knöpfen, die dorthin führen */
+.dock-neu { position: absolute; left: 6px; bottom: 4px; z-index: 4; min-height: 30px; max-width: calc(100% - 96px); padding: 3px 9px; font: inherit; font-size: 12px; text-align: left; color: var(--c-dim); cursor: pointer; border-radius: 8px;
+  background: rgba(var(--c-bg-rgb),.85); border: 1px solid color-mix(in srgb, var(--c-credits) 45%, transparent); }
+.dock-neu b { color: var(--c-credits); } .dock.narrow:has(.detail:not(.none)) .dock-neu { display: none; }   /* über dem Blatt ist die Bucht flach: dort bleibt der Punkt am Knopf */
+.punkt::after { content: ''; display: inline-block; width: 7px; height: 7px; margin-left: 5px; border-radius: 50%; vertical-align: 1px; background: var(--c-credits); }
 .dock.short .dock-shipbtn { bottom: 2px; }
 /* Text nur für Vorleseprogramme (und Prüfwerkzeuge) */
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -312,7 +317,13 @@ textarea { width: 100%; height: 90px; margin-top: 10px; background: rgba(0,0,0,.
 
 /* Ziehen und Ablegen */
 .droptarget, .sock.droptarget { outline: 2px dashed #ffffff; outline-offset: 2px; box-shadow: 0 0 18px #ffffff88; }
-.ghost, .sock.ghost { position: fixed; z-index: 1000; pointer-events: none; opacity: .9; margin: 0; transform: scale(1.08); box-shadow: 0 8px 26px #000, 0 0 18px var(--tint, var(--c-main)); }
+.dock-bay .sock.passt { border-color: var(--c-text-hi); animation: sockarm .6s ease-in-out infinite alternate; } .dock-bay .droptarget { animation: none; }
+/* Zeichen des Gezogenen (js/ui/drag.js): left/top = seine Mitte; 72 px, siehe HALB dort */
+.ghost { position: fixed; z-index: 1000; width: 72px; height: 72px; margin: -36px 0 0 -36px; box-sizing: border-box; display: grid; place-items: center; pointer-events: none; border-radius: 50%; border: 3px solid var(--tint, var(--c-main));
+  background: radial-gradient(circle, color-mix(in srgb, var(--tint, var(--c-main)) 38%, var(--c-tile)), var(--c-tile) 78%); box-shadow: 0 8px 22px #000, 0 0 24px 3px var(--tint, var(--c-main)); animation: ghostauf .14s ease-out; }
+.ghost canvas { width: 52px; height: 52px; } .ghost.trifft { border-color: #fff; } .ghost.sperrt { border-color: var(--c-danger); }
+@keyframes ghostauf { from { transform: scale(.5); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .dock-bay .sock.passt { animation: none; box-shadow: 0 0 14px 2px rgba(255,255,255,.6); } .ghost { animation: none; } }
 body.dragging { cursor: grabbing; user-select: none; -webkit-user-select: none; }
 body.dragging [data-drop]:not([data-drop="inv"]) { border-style: dashed; }
 
@@ -351,7 +362,7 @@ body.dragging .dock.narrow .detail, body.dragging .dock.short .detail { display:
    Der Reiter „Werkbank" rollt nicht als Ganzes: oben Umschalter und Werkbank, in der Mitte rollt das Raster bzw. das
    Rezeptbuch, unten steht fest der Hauptknopf. Schrift hier nie unter 12 px, Ziele mindestens 44 px. */
 body:not(.devmode) .devonly { display: none; }
-body:has(#scr-panel.on[data-view="werkstatt"]) #toast { bottom: auto; top: calc(58px + env(safe-area-inset-top)); }
+body:has(#scr-panel.on[data-view="werkstatt"]) #toast { left: var(--meld-x, 50%); bottom: var(--meld-u, 28px); width: max-content; max-width: min(var(--meld-b, 90vw), 460px); box-sizing: border-box; transition: opacity .2s, transform .2s; }   /* Ort: meldeOrt in js/ui/workshop.js */
 .dock.narrow .dock-tabs { order: 9; border-bottom: 0; border-top: 1px solid rgba(var(--c-main-rgb),.3); padding-bottom: env(safe-area-inset-bottom); }
 .dock.narrow .dock-tab { min-height: 50px; border-bottom: 0; border-top: 2px solid transparent; }
 .dock.narrow .dock-tab.on { border-top-color: var(--c-main); }
@@ -447,6 +458,7 @@ button.b-out { cursor: pointer; } button.b-out:active { filter: brightness(1.3);
 .b-mit select { min-width: 0; flex: 1 1 auto; max-width: 150px; height: 44px; padding: 0 8px; font: inherit; font-size: 16px; color: var(--c-text-hi); background: rgb(var(--c-card-rgb)); border: 1px solid rgba(var(--c-main-rgb),.5); border-radius: var(--r-m); }
 .b-top .b-count { flex: none; white-space: nowrap; } .b-mit { flex: 0 1 auto; }
 @media (max-width: 380px) { .dock.narrow .b-seg { font-size: 12px; } }
+.b-segs.fuenf .b-seg { flex: 1 1 auto; } .b-scroll.hg { padding-top: 8px; padding-bottom: 0; }
 /* Detailblatt: Vorschau zum Knopf „Stufe n+1" */
 .detail .raise { margin: 2px 0 6px; padding: 6px 8px; font-size: 12.5px; line-height: 1.35; border-left: 2px solid var(--c-ok); background: rgba(var(--c-card-rgb),.55); border-radius: 0 var(--r-m) var(--r-m) 0; }
 .detail .raise b { color: var(--c-text-hi); } .detail .raise .warn { color: var(--c-warn); }
@@ -472,7 +484,6 @@ button.b-out { cursor: pointer; } button.b-out:active { filter: brightness(1.3);
 .gsock.sel { border-color: var(--c-text-hi); box-shadow: 0 0 0 3px rgba(255,255,255,.85), 0 0 18px 2px var(--tint); }
 .gsock.passt { border-color: var(--c-text-hi); animation: sockarm .6s ease-in-out infinite alternate; }
 .gsock.nofit { opacity: .35; }
-.gsock.ghost { position: fixed; z-index: 1000; transform: scale(1.08); }
 @media (prefers-reduced-motion: reduce) { .gsock.passt { animation: none; box-shadow: 0 0 14px 2px rgba(255,255,255,.6); } }
 /* Blatt eines Geräts: am hohen Handy bleibt die Bucht stehen, am niedrigen gibt sie Platz ab */
 .dock.narrow .detail.geraet { max-height: calc(100% - 24px); }
@@ -574,8 +585,24 @@ button.b-out { cursor: pointer; } button.b-out:active { filter: brightness(1.3);
    Block 48 px hoch; der Bossbalken (#hud-boss) beginnt deshalb bei 50 px */
 .hb.warn { height: 12px; animation: hbwarn 1s ease-in-out infinite alternate; } .hb.warn .bar { height: 8px; border-color: var(--c-text-hi); } .hb.warn .zei { transform: scale(1.25); }
 .hb.over .bar { border-color: var(--c-danger); } .hb.over .bar i { background: var(--c-danger); } .hb.over .zei, .hb.over .hb-w { color: #ff8a9c; }
+/* Überhitzt: Strich an der Marke, ab der die Waffen wieder feuern. Ausfall: Balken dunkel */
+.hb.heat .bar { position: relative; } .hb.heat.over .bar::after { content: ''; position: absolute; left: var(--marke, 50%); top: 0; bottom: 0; width: 2px; margin-left: -1px; background: #fff; box-shadow: 0 0 0 1px #000; }
+.hb.energy.aus .bar { background: #05070d; } .hb.energy.aus { animation: none; }
+/* Meldung zur Energie: unter Boss- und Missionsbalken, weit über dem Schiff */
+#hud-ausfall { position: absolute; left: 0; right: 0; margin: auto; width: max-content; max-width: 90%; top: calc(122px + max(10px, env(safe-area-inset-top))); text-align: center; font-size: 13px; font-weight: 700; color: #ffd9a0; }
+#hud-ausfall[hidden] { display: none; } #hud-ausfall span { white-space: nowrap; padding: 2px 10px; border-radius: 9px; background: rgba(8,12,22,.72); }
+#hud-ausfall .bar { display: none; } #hud-ausfall.tot { font-size: 17px; letter-spacing: .08em; color: #ff8a9c; }
+#hud-ausfall.tot .bar { display: block; height: 6px; margin: 5px 10px 0; } #hud-ausfall .bar i { width: 0; background: var(--c-energy); }
+#hud-block.aus { opacity: .35; filter: grayscale(1); } #hud-skill.kraftlos { border: 2px dashed var(--c-energy); opacity: .55; }
 @keyframes hbwarn { to { opacity: .55; } }
 @media (prefers-reduced-motion: reduce) { .hb.warn { height: 12px; animation: none; } }
+/* Wenig Leben (js/ui/hud.js): der Balken warnt wie die anderen, das Wort in Rot; dazu ein roter Schein nur am Bildrand, der langsam
+   atmet (kein Blitzen) und nichts im Feld verdeckt. Mit „Bewegung reduzieren" steht er still. */
+.hb.hull.warn .bar { height: 9px; border-color: #ff8a9c; } .hb.hull.warn .hb-w { color: #ff8a9c; font-weight: 700; }
+#hud::after { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .5s; box-shadow: inset 0 0 50px 4px rgba(255,77,109,.62); }
+#hud.wenig::after { opacity: 1; animation: wenig 1.4s ease-in-out infinite alternate; }
+@keyframes wenig { from { opacity: .4; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { #hud.wenig::after { animation: none; opacity: .8; } }
 .bar.boss i { background: var(--c-danger); box-shadow: 0 0 12px var(--c-danger); }
 .bar.boss.sch { display: none; height: 5px; margin-bottom: 2px; } .bar.boss.sch i { background: #86a8ff; box-shadow: none; } #hud-boss.schild .bar.boss.sch { display: block; }
 /* Erklärung in der Pause */
@@ -583,6 +610,19 @@ button.b-out { cursor: pointer; } button.b-out:active { filter: brightness(1.3);
 .legende > div { display: grid; grid-template-columns: 18px 56px 1fr; gap: 6px; align-items: start; } .legende .zei { width: 16px; height: 16px; } .legende dt { font-weight: 700; color: var(--c-text-hi); } .legende dd { margin: 0; color: var(--c-text); }
 @keyframes blink { to { opacity: .45; } }
 #hud-boss { display: none; position: absolute; left: 10%; right: 10%; top: calc(50px + max(10px, env(safe-area-inset-top))); text-align: center; font-size: 11px; letter-spacing: .3em; text-transform: uppercase; color: #ff9aa8; }
+/* Resistenz des Bosses (js/ui/resistenz.js): Platte in der Farbe des Stoffs und sein Name, unter der Lebensleiste */
+#hud-bossres { display: inline-block; margin-top: 3px; padding: 1px 8px 1px 6px; border-radius: 999px; background: rgba(8,12,22,.78); font-size: 10.5px; font-weight: 700; letter-spacing: .12em; color: var(--f, #fff); text-shadow: 0 0 3px #000, 0 1px 2px #000; } #hud-bossres[hidden] { display: none; }
+#hud-bossres::before { content: ''; display: inline-block; width: 9px; height: 10px; margin-right: 5px; vertical-align: -1px; background: var(--f, #fff); clip-path: polygon(50% 0, 100% 22%, 100% 62%, 50% 100%, 0 62%, 0 22%); }
+
+/* Steuerhinweis im ersten Flug (js/ui/steuerhinweis.js): im freien Feld über dem Schiff, fängt keine Berührung ab und blendet nach der
+   ersten Bewegung aus. Der Fingerpunkt wandert langsam hin und her; mit „Bewegung reduzieren" steht er. */
+#hud-steuer { position: absolute; left: 8%; right: 8%; top: 54%; display: grid; justify-items: center; gap: 4px; text-align: center; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .45s, visibility 0s .45s; }
+#hud-steuer.an { opacity: 1; visibility: visible; transition: opacity .45s; }
+#hud-steuer svg { width: 96px; height: 40px; overflow: visible; fill: none; stroke: var(--c-text-hi); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 3px #000); }
+#hud-steuer .pf { opacity: .7; } #hud-steuer .fi { animation: steuer 1.8s ease-in-out infinite alternate; } #hud-steuer .fi .k { fill: var(--c-text-hi); stroke: none; }
+#hud-steuer b { font-size: 15px; line-height: 1.25; letter-spacing: .04em; color: var(--c-text-hi); padding: 4px 10px; border-radius: 999px; background: rgba(8,12,22,.72); }
+@keyframes steuer { from { transform: translateX(-16px); } to { transform: translateX(16px); } }
+@media (prefers-reduced-motion: reduce) { #hud-steuer .fi { animation: none; } }
 
 /* Credits und Pause */
 .top-right { position: absolute; right: max(10px, env(safe-area-inset-right)); top: max(6px, env(safe-area-inset-top)); display: flex; align-items: center; gap: 10px; pointer-events: auto; }
@@ -619,6 +659,13 @@ button.b-out { cursor: pointer; } button.b-out:active { filter: brightness(1.3);
 #hud-weapons.pause .wb.on canvas, #hud-weapons.pause .wb.charge canvas { opacity: .22; }
 #hud-weapons.pause .wb.on::after, #hud-weapons.pause .wb.charge::after { content: ''; position: absolute; left: 28%; top: 26%; width: 44%; height: 44%; border: 0; transform: none; pointer-events: none;
   background: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%23ff9a3d' d='M35 5C37 18 52 25 52 41A20 19 0 0 1 12 41C12 31 20 27 21 16C27 20 29 25 29 30C34 24 37 15 35 5Z'/%3E%3C/svg%3E"); }
+/* Durch einen Treffer lahmgelegt (js/game/impact.js): gelber Ring läuft mit der Restzeit (--aus) ab, Kreuz über dem Bild */
+#hud-weapons .wb.aus { --aus: 1; opacity: 1; border-color: transparent; box-shadow: 0 0 12px -2px #ffd23d; animation: none;
+  background: radial-gradient(closest-side, rgba(var(--c-bg-rgb),.94) 80%, transparent 83%), conic-gradient(#ffd23d calc(var(--aus) * 360deg), rgba(var(--c-line-rgb),.25) 0); }
+#hud-weapons .wb.aus canvas { opacity: .25; }
+#hud-weapons.lahm .wb.aus { box-shadow: 0 0 12px -2px #8dff9a; background: radial-gradient(closest-side, rgba(var(--c-bg-rgb),.94) 80%, transparent 83%), conic-gradient(#8dff9a calc(var(--aus) * 360deg), rgba(var(--c-line-rgb),.25) 0); } #hud-weapons.lahm .wb.aus::after { color: #8dff9a; }
+.hb.shield.kurz .bar { border-color: #7d9bff; opacity: .55; } .hb.shield.kurz .hb-w { color: #a9bcff; font-weight: 700; }
+#hud-weapons .wb.aus::after { content: '✕'; position: absolute; inset: 0; border: 0; transform: none; display: grid; place-items: center; font-size: calc(var(--wb, 58px) * .5); line-height: 1; font-weight: 700; color: #ffd23d; pointer-events: none; }
 @keyframes wbready { from { transform: scale(1); } to { transform: scale(1.08); } }
 
 /* Fähigkeit. Auch hier war „font: 700 10px/1.15 inherit" ungültig und hat nie gewirkt. */
@@ -641,10 +688,27 @@ button.b-out { cursor: pointer; } button.b-out:active { filter: brightness(1.3);
 .box h2 { letter-spacing: .14em; text-transform: uppercase; color: var(--c-text-hi); text-shadow: 0 0 12px var(--c-main); }
 .box.win { border-color: var(--c-hull); } .box.win h2 { text-shadow: 0 0 12px var(--c-hull); }
 .box.lose { border-color: var(--c-danger); } .box.lose h2 { text-shadow: 0 0 12px var(--c-danger); }
-/* lange Fundliste: nur der Bericht rollt, Überschrift und Knöpfe bleiben im Bild (im Querformat notfalls das ganze Fenster) */
-.box, .box .bericht { scrollbar-width: thin; scrollbar-color: var(--c-main) transparent; }
+/* Niederlage: wodurch und wie knapp (UI.ursache in js/ui/shell.js) */
+.box .ursache { margin: -2px 0 0; padding: 7px 8px; font-size: 14px; line-height: 1.4; color: var(--c-text); border-radius: var(--r-m); background: rgba(255,77,109,.1); } .box .ursache b { color: var(--c-text-hi); }
+.box .ursache .knapp, .box .ursache .knapp b { color: var(--c-credits); }
+/* Funde im Ergebnisfenster: Kacheln mit Bild (Waffe) oder Zeichen (Upgrade, wie im Flug); der beste Fund vorn, über die ganze Breite und in Gold */
+.funde { display: flex; flex-wrap: wrap; justify-content: center; align-content: flex-start; gap: 5px; padding: 1px; }
+.fund { display: flex; align-items: center; gap: 3px; min-height: 30px; padding: 1px 8px 1px 3px; border: 1px solid rgba(var(--c-line-rgb),.25); border-radius: var(--r-m); background: var(--c-tile); font-size: 12.5px; line-height: 1.2; text-align: left; }
+.fund b { font-weight: 600; color: var(--c-text-hi); } .fund canvas { width: 26px; height: 26px; flex: none; }
+.bz { width: 18px; height: 18px; flex: none; margin: 0 3px; fill: var(--tint, var(--c-credits)); filter: drop-shadow(0 0 3px var(--tint, var(--c-credits))); }
+.fund.best { flex: 1 0 100%; justify-content: center; gap: 6px; min-height: 48px; border-color: var(--c-credits); box-shadow: 0 0 12px -3px var(--c-credits); font-size: 15px; }
+.fund.best canvas { width: 40px; height: 40px; } .fund.best .bz { width: 26px; height: 26px; }
+.fund.best i { flex: none; margin-left: 4px; padding: 1px 8px; font-style: normal; font-size: 11px; font-weight: 600; color: var(--c-ink); background: var(--c-credits); border-radius: 9px; }
+/* Ergebnis eines Flugs: Titel in einer Zeile, zwei Knöpfe nebeneinander */
+.box.win h2, .box.lose h2 { font-size: 20px; letter-spacing: .08em; }
+.box .paar { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .box .paar .btn { padding-left: 6px; padding-right: 6px; }
+/* viele Funde: nur ihre Liste rollt (der beste bleibt oben stehen), Überschrift, Abrechnung und Knöpfe bleiben im Bild; reicht auch das
+   nicht, rollt das ganze Fenster. Andere Fenster mit langem Bericht: dort rollt der Bericht. */
+.box, .box .bericht, .funde { scrollbar-width: thin; scrollbar-color: var(--c-main) transparent; }
 .box { max-height: calc(100% - 24px); overflow-y: auto; touch-action: pan-y; } .box > * { flex: none; } .box .btn { min-height: 44px; }
 .box .bericht { flex: 0 1 auto; min-height: 84px; overflow-y: auto; touch-action: pan-y; overscroll-behavior: contain; }
+.box.win .bericht, .box.lose .bericht { flex: none; min-height: 0; overflow: visible; }
+.box .funde { flex: 0 1 auto; min-height: 52px; overflow-y: auto; touch-action: pan-y; overscroll-behavior: contain; }
 
 
 /* ===== 8 Testgelände ===== */
@@ -710,3 +774,7 @@ body.testing #testpanel { display: block; width: var(--testbar-w); height: 100%;
 #hud-echo[hidden] { display: none; } #hud-echo.boss { top: calc(88px + max(10px, env(safe-area-inset-top))); } #hud-echo.spul { color: #8ff2ea; }
 #hud-echo .bar { position: relative; height: 7px; margin: 2px 0 0; border-radius: 4px; overflow: hidden; background: rgba(16,8,13,.75); border: 1px solid currentColor; }
 #hud-echo .bar i { position: absolute; left: 0; top: 0; height: 100%; background: currentColor; opacity: .8; } #hud-echo .bar b { position: absolute; top: 0; height: 100%; background: #8ff2ea; opacity: .55; }
+/* Reduzierte Blitze (Einstellungen): kein Aufblitzen des ganzen Rückblicks */
+body.blitze-aus .ab-blitz { display: none !important; }
+#speicher { position: fixed; inset: 0; z-index: 95; display: none; align-items: center; justify-content: center; background: rgba(var(--c-bg-rgb),.82); }
+#speicher.on { display: flex; }

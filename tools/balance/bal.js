@@ -6,6 +6,7 @@
                        &pilot=1,2  Güteklassen   &seeds=1,2,3  Zufallsreihen   &max=6  Versuche je Mission   &ship=vanguard
                        &fusion=0: verschmilzt und fusioniert nie (Vergleich: was bringt kostenloses Kombinieren)
      schiffe           jedes Schiff mit demselben Vermögen in einer Mission (Parameter an der Funktion ships)
+     reihe             alle Schiffe im Vergleich, Versuche und Treffer je Minute: &art=geld (gleiches Vermögen) oder &art=voll (voller Ausbau), Parameter an der Funktion reihe
      hitze             lohnt der letzte Waffenplatz bei Dauerfeuer? (Parameter an der Funktion heatTab)
      echt              neun aufgezeichnete Flüge eines Spielers mit voller Ausrüstung (M7-M9) gegen die Messung: &pilot=6&seeds=1,2,3 (Eichung, BALANCE.md 21)
      stand             Versuche je Mission mit genau dieser Ausrüstung, Neustart an der Etappe, ohne Einkauf: &mis=6,7,8,9&pilot=6&max=8
@@ -21,15 +22,15 @@
   let win, SP;
   /* Güteklassen: eng = Simulations-Pilot des Spiels (js/game/core.js), set = abweichende Pilotenwerte. 3 = mittlerer Spieler:
      Pilot 2 mit menschlicher Reaktionszeit, kürzerer Vorausschau und Unaufmerksamkeit (Begründung: BALANCE.md 14). */
-  const CLASS = { 1: { eng: 1, kauf: 'phantom,schildwall,aegis' }, 2: { eng: 2 }, 3: { eng: 2, set: { react: 0.4, look: 0.5, sight: 200, margin: 3, aimErr: 18, pick: 0.6, skill: 0.6, miss: 0.35, emiss: 0.1, wob: 14 } },
+  const CLASS = { 1: { eng: 1, kauf: 'phantom,schildwall,aegis' }, 2: { eng: 2 }, 3: { eng: 2, set: { react: 0.4, look: 0.5, sight: 200, margin: 3, aimErr: 18, pick: 0.6, skill: 0.6, miss: 0.35, emiss: 0.1, wob: 14, acht: 0.5 } },
     /* 4 = der Auftraggeber: sicherer als der mittlere Spieler, kennt die ersten beiden Missionen aber noch nicht (lern) und steigt auf
        größere Schiffe um (kauf). Scheitert er, gibt er Geld aus (auf): alles, was die Kasse hergibt, nach der zweiten Niederlage auch für ein größeres Schiff. Geeicht an seinem Verlauf bis Mission 6: etwa 1 / 2–3 / 1 / 1 / 1 / 1 Versuche (BALANCE.md 17). */
-    4: { eng: 2, auf: true, rate: 'blind', auch: 'energie', kauf: 'phantom,schildwall,aegis', set: { react: 0.45, look: 0.42, sight: 150, margin: 2, aimErr: 16, pick: 0.7, skill: 0.6, miss: 0.5, emiss: 0.12, wob: 14 },
+    4: { eng: 2, auf: true, rate: 'blind', auch: 'energie', kauf: 'phantom,schildwall,aegis', set: { react: 0.45, look: 0.42, sight: 150, margin: 2, aimErr: 16, pick: 0.7, skill: 0.6, miss: 0.5, emiss: 0.12, wob: 14, acht: 0.5 },
       lern: [{ react: 0.65, look: 0.28, sight: 100, miss: 0.75, emiss: 0.3 }, { react: 0.65, look: 0.28, sight: 100, miss: 0.75, emiss: 0.3 }] },
     /* 5 = der Auftraggeber am 24.12.2026, geeicht am Szenario m1-knapp: tiefster Stand 65 %, beim ersten Versuch geschafft (BALANCE.md 19.3). Ohne lern: Er kennt die ersten Missionen inzwischen. */
-    5: { eng: 2, auf: true, rate: 'blind', auch: 'energie', kauf: 'phantom,schildwall,aegis', set: { react: 0.3, look: 0.6, sight: 220, margin: 2, aimErr: 16, pick: 0.7, skill: 0.6, miss: 0.3, emiss: 0.05, wob: 14 } },
+    5: { eng: 2, auf: true, rate: 'blind', auch: 'energie', kauf: 'phantom,schildwall,aegis', set: { react: 0.3, look: 0.6, sight: 220, margin: 2, aimErr: 16, pick: 0.7, skill: 0.6, miss: 0.3, emiss: 0.05, wob: 14, acht: 0.5 } },
     /* 6 = geeicht an neun echten Flügen in Mission 7 bis 9 mit voll ausgebautem Schiff (Modus echt, BALANCE.md 21) */
-    6: { eng: 2, rate: 'blind', auch: 'energie', kauf: 'schildwall,aegis', set: { react: 0.3, look: 0.7, sight: 240, margin: 5, aimErr: 100, pick: 0.8, skill: 0.1, miss: 0.12, emiss: 0.05, wob: 14 } } };
+    6: { eng: 2, rate: 'blind', auch: 'energie', kauf: 'schildwall,aegis', set: { react: 0.3, look: 0.7, sight: 240, margin: 5, aimErr: 100, pick: 0.8, skill: 0.1, miss: 0.12, emiss: 0.05, wob: 14, acht: 0.5 } } };
   const SPEND = { 1: 0.5, 2: 1, 3: 0.7, 4: 0.7, 5: 0.7, 6: 0.9 };   // Anteil des Geldes, den die Güteklasse sinnvoll ausgibt (&spend1=, … überschreiben)
   const SHOP = { 1: 1, 2: 2, 3: 2, 4: 2, 5: 2, 6: 2 };        // Werkstatt: 0 = nie (fliegt mit dem, was eingebaut ist), 1 = baut nur Gefundenes ein, 2 = kauft auch, 3 = kauft erst nach einer Niederlage (&shop1=, …)
   let KLASSE = {};   // Güteklasse, die gerade einkauft (CLASS): auch = kauft auch dieses Gerät, rate = 'blind': steckt Feuerrate in die stärkste Waffe, auch wenn sie dann überhitzt (wie der Auftraggeber: Brandhagel mit Feuerrate 10)
@@ -47,8 +48,8 @@
     const ws = SP.loadout(keys, st, co || null, wcool, SP.save.ship);   // mit den Waffenplätzen des Schiffs (Heckbonus)
     let dps = 0, heat = 0;
     ws.forEach(function (w) { dps += w.dps * (FORM_EFF[w.form] || 1) * (w.charge ? LADE_EFF : 1) + (w.burn || 0) * 0.5; heat += w.heat; });
-    const E = SP.ENERGY, B = SP.energieBilanz(st, ws).teile, need = 0.55 * B.antrieb + 0.35 * B.schild + 0.3 * B.magnet + B.kuehlung + B.copilot + B.waffen, pf = Math.min(1, st.energyGen / need);   // üblicher Strombedarf im Gefecht
-    return { dps: dps, heat: heat, eff: dps * Math.min(1, st.cool / Math.max(0.01, heat)) * (E.WEAPON_MIN ? E.WEAPON_MIN + (1 - E.WEAPON_MIN) * pf : 1) };
+    const D = SP.dauerStrom(st, ws).bedarf - st.energyGen, W = SP.energieBilanz(st, ws).teile, wf = D > 0 ? Math.max(0.3, 1 - D / (W.waffen + W.copilot)) : 1;   // so viel seiner Waffen kann er anlassen, ohne auszufallen
+    return { dps: dps, heat: heat, eff: dps * Math.min(1, st.cool / Math.max(0.01, heat)) * wf };
   }
   const ONE = {};
   function single(k, st) {   // eine Waffe allein, gemerkt
@@ -127,6 +128,18 @@
     /* Drosseln wie ein Spieler, der vor dem Flug auf die Hitzewarnung hört („Passend drosseln") */
     SP.drosselVorschlag().raten.forEach(function (r, i) { if (r !== null) SP.setRate(s.slots[i], r, i); });
   }
+  /* Was nach dem Einkauf übrig ist, geht in Krit und Feuerrate, die nächste Stufe zuerst dort, wo sie am billigsten ist (&ups=0: nicht). Feuerrate nur, wo sie nicht gedrosselt ist. */
+  function kaufeUps(waste) {
+    const s = SP.save, n = SP.SHIPS[s.ship].slots, da = [];
+    for (let guard = 0; guard < 60 && q.get('ups') !== '0' && isFinite(waste); guard++) {
+      let best = null;
+      s.slots.slice(0, n).forEach(function (k, i) { const p = k && SP.parseKey(k); if (p) ['rate', 'crit'].forEach(function (a) { if (p[a] >= SP.WUP_MAX || (a === 'rate' && p.soll < p.rate)) return; const x = SP.quote({ up: a, key: k, slot: i }); if (x.ok && x.price * waste <= s.credits && (!best || x.price < best.x.price)) best = { t: { up: a, key: k, slot: i }, x: x }; }); });
+      if (!best) break;
+      SP.fulfil(best.t, best.x); s.credits -= Math.round(best.x.price * (waste - 1)); da.push(best.t.up);
+      const r = SP.drosselVorschlag().raten; r.forEach(function (v, i) { if (v !== null) SP.setRate(s.slots[i], v, i); });
+    }
+    return da.length ? ['Upgrades ' + da.length] : [];
+  }
 
   /* ---------- Kaufstrategie: immer die Aktion mit dem größten Nutzen je Credit ---------- */
   function settle() {   // kostenloses Verschmelzen, solange es nützt
@@ -178,7 +191,7 @@
       if (at >= 0 && !(id === 'schnell' && !at)) acts.push({ n: 'Gerät ' + id, c: SP.itemPrice(id), f: function () { SP.setFit(kind, at, SP.gearAdd(id, 1)); } });
       ship.fit[kind].forEach(function (k, i) {
         const p = SP.parseGear(k);
-        if (p && p.id === id && p.lvl < SP.EQ_MAX_LVL) acts.push({ n: 'Gerät ' + id + ' Stufe ' + (p.lvl + 1), c: SP.itemUpCost(id, p.lvl), f: function () { SP.gearRaise(k, { kind: kind, slot: i }); } });
+        if (p && p.id === id && p.lvl < SP.gearMax(id)) acts.push({ n: 'Gerät ' + id + ' Stufe ' + (p.lvl + 1), c: SP.itemUpCost(id, p.lvl), f: function () { SP.gearRaise(k, { kind: kind, slot: i }); } });
       });
     });
     for (let i = 0; i < d.slots; i++) if (!ship.fit.wcool[i]) acts.push({ n: 'Waffenkühler ' + (i + 1), c: SP.itemPrice('wkuehler'), f: function () { SP.setFit('wcool', i, SP.gearAdd('wkuehler', 1)); } });
@@ -207,7 +220,7 @@
       l.sort(function (x, y) { return y.g - x.g; }); log('   offen (Aufschlag ' + f1(waste) + ', Kasse ' + SP.save.credits + '): ' + l.slice(0, 7).map(function (x) { return x.n + ' ' + x.c + ' +' + Math.round(100 * x.g) + '%'; }).join('; '));
     }
     const b = equipBest(); applyUps();
-    return { bought: bought, st: b.st };
+    return { bought: bought.concat(kaufeUps(waste)), st: b.st };
   }
 
   /* ---------- ein Flug ---------- */
@@ -501,6 +514,58 @@
     return 'schiffe';
   }
 
+  /* ---------- Modus: Schiffsreihe ---------- alle Schiffe im Vergleich (BALANCE.md 22): &mis=2,5,8 (ab 0) &ship=… &pilot=6 &seeds=1,2,3,4 &max=8
+       &art=geld  gleiches Vermögen je Mission &geld=70000,300000,1200000 (samt Schiffspreis): Funde und Attribute wie im Modus schiffe, kauft ein wie in der Kampagne
+       &art=voll  voller Ausbau: Attribute am Anschlag, alle Fassungen und Waffenkühler auf Stufe 4, je Platz eine Waffe aus VOLLW (die stärkste in der Hauptfassung)
+     Versuche wie im Modus stand: Eine Niederlage kostet einen Versuch, weiter geht es an derselben Etappe samt Hilfe nach Niederlagen; gekauft wird dazwischen nichts. */
+  const VOLLW = { 2: 'kanone_streu_flamme_stoss:3:3:2 blase_welle_drohne_blitz:3:3 elektroschuss:3 explosiv:3 laser:3 frostkugel:3 stoss:3 schrot:3',
+    5: 'gewehr_streu_laser_blitz:5:9:7 sonnenlanze:5:5:5 gewehr_streu_laser_flamme:5:5:4 blase_flamme_drohne_stoss:4:4:3 prisma:4:3 lichtbogen:4 explosiv:4 frostkugel:4',
+    8: 'prisma:8:10:10 zwillingsgestirn:8:9:8 streu_laser_eis:7:4 napalm:7:6:4 drohne:7:5 kaleidoskop:7:5 brandhagel:6:6:4 funkenhagel:6:3' };
+  function reihe() {
+    const pilots = list('pilot', '6').map(Number), seeds = list('seeds', '1,2,3,4').map(Number), max = +q.get('max') || 8, art = q.get('art') || 'voll', geld = list('geld', '70000,300000,1200000').map(Number), CO = SP.CO_SLOT;
+    log('Mission | Schiff | Güte | Versuche | je Reihe | Treffer/min | Verlust/min in % von Hülle + Schild | Boss s | Flugzeit s | Leben | Dauerleistung | Hitze : Kühlung | Rest-Credits | Waffen');
+    list('mis', '2,5,8').map(Number).forEach(function (idx, mi) {
+      list('ship', Object.keys(SP.SHIPS).join()).forEach(function (id) {
+        const d = SP.SHIPS[id], money = geld[Math.min(mi, geld.length - 1)], n = SP.stagesOf(SP.LEVELS[idx]).length;
+        if (art === 'geld' && d.price > money) { log('M' + (idx + 1) + ' | ' + d.name + ' | zu teuer (' + d.price + ' > ' + money + ')'); return; }
+        pilots.forEach(function (pl) {
+          KLASSE = CLASS[pl]; const V = [], tr = [], v = [], boss = [], zeit = [], rest = []; let lo = null;
+          seeds.forEach(function (seed) {
+            seedRandom(seed * 1000 + 7); SP.resetSave(); const s = SP.save;
+            for (let i = 0; i < idx; i++) s.completed[SP.LEVELS[i].id] = true;
+            s.unlocked = idx + 1;
+            if (id !== 'vanguard') { SP.newShip(id); s.ship = id; }
+            if (art === 'geld') {
+              for (let i = 0; i < idx * 5; i++) { const x = SP.rollWeaponDrop(SP.stufe(i % Math.max(1, idx))); SP.invAdd(x.id, x.lvl, 1); }
+              s.ups.rate = s.ups.crit = idx * 2;
+              SP.ATTRS.forEach(function (t) { s.ships[id].attrs[t.id] = Math.min(SP.attrMax(id, t.id), Math.max(1, 2 * idx - 1)) * SP.ATTR_PTS; });
+              s.credits = money - d.price; shop(1 / (SPEND[pl] || 1));
+            } else {
+              SP.ATTRS.forEach(function (t) { s.ships[id].attrs[t.id] = SP.attrMax(id, t.id) * SP.ATTR_PTS; });
+              const e = {}; SP.EQ_KINDS.forEach(function (k) { e[k] = d[SP.EQ_SLOT[k]]; }); SP.devFit(id, e, 4, 4);
+              const ws = (q.get('waffen') || VOLLW[idx] || VOLLW[8]).split(/[ ,]/); let j = 0; s.inv = {}; s.slots = s.slots.map(function () { return null; });
+              const setz = function (i) { for (let t = 0; t < ws.length; t++) { const p = SP.parseKey(ws[(j + t) % ws.length]); if (i === CO || !SP.mountWhy(id, i, SP.keyOf(p))) { j += t + 1; s.slots[i] = SP.invAdd(p.id, p.lvl, 1, p.rate, p.crit); return; } } };
+              for (let i = 0; i < d.slots; i++) setz(i);
+              if (d.xCopilot) setz(CO);
+              SP.drosselVorschlag().raten.forEach(function (r, i) { if (r !== null) SP.setRate(s.slots[i], r, i); });
+            }
+            lo = loadoutText(); rest.push(SP.save.credits);
+            const snap = JSON.stringify(SP.save); let tot = 0, st = 0, run = null, t = 0;
+            while (st < n && tot < max) {
+              SP.save = JSON.parse(snap); if (run) SP.save.run = run;
+              const r = fly(idx, pl, true), m = r.m, min = Math.max(1, m.zeit) / 60; run = SP.save.run; t += r.t;
+              tr.push(m.treffer / min); v.push(100 * (m.huelle + m.schild) / min / (lo.hull + lo.shield)); if (m.kampfT && r.win) boss.push(m.kampfT);
+              if (r.win) st++; else tot++;
+            }
+            V.push(st < n ? max + 1 : tot + 1); zeit.push(t);
+          });
+          log('M' + (idx + 1) + ' | ' + d.name + ' | P' + pl + ' | ' + f1(mitte(V)) + ' | ' + V.join(' ') + ' | ' + f1(mitte(tr)) + ' | ' + Math.round(mitte(v)) + ' | ' + Math.round(mitte(boss)) + ' | ' + Math.round(mitte(zeit)) + ' | ' + (lo.hull + lo.shield) + ' | ' + lo.eff + ' | ' + lo.heat + ' : ' + lo.cool + ' | ' + Math.round(mitte(rest)) + ' | ' + lo.w);
+        });
+      });
+    });
+    return 'reihe ' + art;
+  }
+
   /* ---------- Modus: Hitze ---------- lohnt sich der letzte Waffenplatz? Je Schiff zufällige Bewaffnungen aus Zweiern und Dreiern der
      Stufe &stufe=3 unter Dauerfeuer. &attr=4 (Stufen Kühlung), &geraet=0,1,2 (Stufe der Kühler, 0 = keine), &wk=1 (Stufe der
      Waffenkühler). Ausgabe je Kühlerstufe: Hitze/s : Kühlung, Anteil der Zeit überhitzt, Dauerschaden aller Waffen gegen die
@@ -722,7 +787,7 @@
     let title;
     try {
       const m = q.get('m') || 'tables';
-      title = (window.BALMODI || {})[m] ? window.BALMODI[m]({ win: win, SP: SP, q: q, log: log, list: list, seedRandom: seedRandom, fly: fly }) : m === 'echt' ? echt() : m === 'stand' ? stand() : m === 'rate' ? rateTab() : m === 'frisch' ? frisch() : m === 'beute' ? beute() : m === 'energie' ? energieTab() : m === 'flug' ? fallFlug() : m === 'hitze' ? heatTab() : m === 'stufen' ? stages() : m === 'schiffe' ? ships() : m === 'camp' ? campaign() : m === 'fix' ? fixed() : m === 'suggest' ? suggest() : tables();
+      title = (window.BALMODI || {})[m] ? window.BALMODI[m]({ win: win, SP: SP, q: q, log: log, list: list, seedRandom: seedRandom, fly: fly }) : m === 'echt' ? echt() : m === 'stand' ? stand() : m === 'rate' ? rateTab() : m === 'frisch' ? frisch() : m === 'beute' ? beute() : m === 'energie' ? energieTab() : m === 'flug' ? fallFlug() : m === 'hitze' ? heatTab() : m === 'stufen' ? stages() : m === 'schiffe' ? ships() : m === 'reihe' ? reihe() : m === 'camp' ? campaign() : m === 'fix' ? fixed() : m === 'suggest' ? suggest() : tables();
     } catch (e) { log('FEHLER ' + e.message + ' ' + (e.stack || '')); title = 'FEHLER ' + e.message; }
     document.getElementById('out').textContent = out.join('\n');
     document.title = 'BAL ' + title;

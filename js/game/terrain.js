@@ -182,7 +182,7 @@
     p.x = Math.max(14, Math.min(W - 14, p.x)); p.y = Math.max(50, Math.min(V.H - V.bot, p.y));
     p.vx *= 0.5; p.vy *= 0.5;
     if (p.keyMode) { p.tx = p.x; p.ty = p.y; }
-    sys.hurt(SP.TERRAIN.touch * S.L.dmgMul, { hit: { push: SP.IMPACT.wall }, wer: 'Wall or rock' }, p.x - x0, p.y - y0);   // stößt vom Hindernis weg
+    sys.hurt(SP.TERRAIN.touch * S.L.dmgMul * (S.L.wand || 1), { hit: { push: SP.IMPACT.wall }, wer: 'Wall or rock' }, p.x - x0, p.y - y0);   // stößt vom Hindernis weg
   }
 
   G.ROCK_HIT = ROCK_HIT;

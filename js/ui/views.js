@@ -69,13 +69,19 @@
     const say = function (t) { return flug ? '' : '<p class="dim">' + t + '</p>'; };
     return '<div class="card"><h3>Sound</h3>' + volRow('fx', 'Effects') + volRow('music', 'Music') + '</div>' +
       '<div class="card"><h3>Graphics</h3><p>Quality</p><div class="chips">' + [['auto', 'Automatic'], ['hoch', 'High'], ['spar', 'Saver']].map(function (g) { return chip('grafik', g[0], g[1], s.grafik === g[0]); }).join('') + '</div>' +
-      '<p>Glow</p><div class="chips">' + chip('bloom', 'an', 'on', !!s.bloom) + chip('bloom', 'aus', 'off', !s.bloom) + '</div>' + say('Automatic lowers sharpness and particle count only if the picture would stutter otherwise. Saver spares the battery and slow devices.') + '</div>' +
+      '<p>Glow</p><div class="chips">' + chip('bloom', 'an', 'on', !!s.bloom) + chip('bloom', 'aus', 'off', !s.bloom) + '</div>' +
+      '<p>Flashes</p><div class="chips">' + chip('blitze', 'an', 'on', s.blitze !== false) + chip('blitze', 'aus', 'reduced', s.blitze === false) + '</div>' + say('Reduced dims everything that lights up the whole screen: explosions, alarms, lightning.') + say('Automatic lowers sharpness and particle count only if the picture would stutter otherwise. Saver spares the battery and slow devices.') + '</div>' +
       '<div class="card"><h3>Hits</h3><p>Screen shake</p><div class="chips">' + chip('shake', 'an', 'on', s.shake !== false) + chip('shake', 'aus', 'off', s.shake === false) + '</div>' +
       '<p>Vibration</p><div class="chips">' + chip('vibe', 'an', 'on', s.vibe !== false) + chip('vibe', 'aus', 'off', s.vibe === false) + '</div>' + say('Vibration only works on devices and browsers that support it.') + '</div>' +
-      (flug ? '' : '<div class="card"><h3>Reinforcement</h3><div class="chips">' + chip('hilfe', 'an', 'on', s.hilfe !== false) + chip('hilfe', 'aus', 'off', s.hilfe === false) + '</div>' + say('After two defeats in a mission your ship gets more hull, shield and damage, and more with each further one, until you clear it. From mission 7, three defeats in the same stage give you more hull and shield.') + '</div>') +
+      (flug ? '' : '<div class="card"><h3>Reinforcement</h3><div class="chips">' + chip('hilfe', 'an', 'on', s.hilfe !== false) + chip('hilfe', 'aus', 'off', s.hilfe === false) + '</div>' + say('After one defeat in mission 1, or two in a later mission, your ship gets more hull, shield and damage, and more with each further one, until you clear it. From mission 7, only defeats in the same stage count.') + '</div>') +
+      (flug ? '' : '<div class="card"><h3>Tips</h3><div class="chips">' + chip('tipps', 'an', 'on', SP.root.tipps.an) + chip('tipps', 'aus', 'off', !SP.root.tipps.an) + '</div>' + say('A guided first fusion and a few short hints in the workshop. Each one appears once, never in flight.') + '</div>') +
       '<div class="card"><h3>Controls</h3><p>I steer with my</p><div class="chips">' + ['rechts', 'links'].map(function (v) { return chip('hand', v, v === 'links' ? 'left hand' : 'right hand',s.hand === v, ' wbside'); }).join('') + '</div>' +
       say('All buttons sit together at the bottom on the other side: one thumb drags the ship, the other fires.') + '</div>';
   };
+
+  /* Schalter „Flashes“ auch für das, was die Stilvorlagen zeichnen (body.blitze-aus) */
+  const blitzKlasse = function () { document.body.classList.toggle('blitze-aus', SP.save.blitze === false); };
+  SP.on('save', blitzKlasse); window.addEventListener('load', blitzKlasse);
 
   /* Lautstärke in Stufen (aus / leise / mittel / laut) für Effekte ('fx') oder Musik ('music'). */
   function volRow(kind, label) {
@@ -97,13 +103,12 @@
     /* Hangar */
     /* Jedes Schiff merkt sich seine Bewaffnung; beim ersten Wechsel übernimmt es die des bisherigen, soweit sie passt. */
     selectShip: function (id) { const r = SP.act.selectShip(id); if (r.ok) UI.leftover(id, r.left); else if (r.why === 'closed') toast('You can switch ships after the mission'); },
-    buyShip: function (id) { const r = SP.act.buyShip(id); if (bought(r)) { toast(SP.SHIPS[id].name + ' purchased'); UI.leftover(id, r.left); } },
+    buyShip: function (id) { const r = SP.act.buyShip(id); if (bought(r)) { if (UI.view() !== 'werkstatt') toast(SP.SHIPS[id].name + ' purchased'); UI.leftover(id, r.left); } },
     upAttr: function (id) { bought(SP.act.buyAttr(id)); },   // kauft eine ganze Stufe (ATTR_PTS Punkte)
 
     /* Spielstand */
     'export': function () {
-      const text = $('save-text').value = SP.exportText();
-      const a = document.createElement('a');
+      const text = SP.exportText(), feld = $('save-text'), a = document.createElement('a'); if (feld) feld.value = text;
       a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
       a.download = SP.META.exportFile;
       document.body.appendChild(a); a.click(); a.remove();
@@ -119,14 +124,14 @@
     importNein: function () { wartend = ''; $('save-frage').innerHTML = ''; },
     showBroken: function () { const t = $('save-text'), b = SP.brokenSave(); if (b !== null) { t.value = b; t.select(); toast('Old contents are in the text field'); } },
     dropBroken: function (arg, el) {
-      if (el.dataset.sure) { SP.act.dropBrokenSave(); toast('Old contents discarded'); return; }
-      el.dataset.sure = '1'; el.textContent = 'Really discard? Tap again';
+      if (UI.h.sicher(el, 'Really discard? Tap again')) { SP.act.dropBrokenSave(); toast('Old contents discarded'); }
     },
     /* Die Handlung schreibt die Lautstärke in den Spielstand, der Ton wendet sie von dort an. */
     vol: function (arg) { const p = arg.split(':'); SP.act.setVolume(p[0], +p[1]); SP.audio.setVolume(); SP.audio.play(p[0] === 'fx' ? 'pickUp' : 'click'); },
     hand: function (v) { SP.act.setHand(v); $('stage').classList.toggle('hand-links', SP.save.hand === 'links'); SP.gfx.knopfblock(); },
     bloom: function (v) { SP.act.setBloom(v ? v === 'an' : !SP.save.bloom); },
     hilfe: function (v) { SP.act.setHilfe(v === 'an'); },
+    blitze: function (v) { SP.act.setBlitze(v === 'an'); },
     shake: function (v) { SP.act.setShake(v === 'an'); },
     vibe: function (v) { SP.act.setVibe(v === 'an'); if (v === 'an' && navigator.vibrate) navigator.vibrate(40); },
     grafik: function (v) { SP.act.setGrafik(v); SP.gfx.quality.neu(); },
@@ -150,7 +155,8 @@
       frage.scrollIntoView({ block: 'nearest' });
       return;
     }
-    if (SP.act.importSave(text).ok) toast('Save imported');
+    const r = SP.act.importSave(text);
+    if (r.ok) toast(r.gespeichert ? 'Save imported' : 'Imported, but this browser cannot save it');
     else { toast('Invalid save'); SP.audio.play('error'); }
   }
   document.addEventListener('change', function (e) {
@@ -158,5 +164,6 @@
     const fr = new FileReader();
     fr.onload = function () { doImport(String(fr.result)); };
     fr.readAsText(e.target.files[0]);
+    e.target.value = '';   // sonst meldet der Browser dieselbe Datei kein zweites Mal
   });
 })();

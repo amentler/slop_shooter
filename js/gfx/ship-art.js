@@ -7,7 +7,8 @@
      r = Rohr [x, y vorn, y hinten, Breite], q = Rohr quer [x innen, y, x außen, Breite]
      o = Ring [x, y, Radius], Wert = Breite     d = Drehturm [x, y, Radius]
    Punkte in Einheiten der Silhouette (y negativ = vorn). Vorgabe: rechte Hälfte von der Mittelachse zur Mittelachse, wird
-   gespiegelt; Teile neben der Mittelachse mit + (z. B. 'p+') sind ein geschlossener Linienzug und erscheinen auf beiden Seiten. */
+   gespiegelt; Teile neben der Mittelachse mit + (z. B. 'p+') sind ein geschlossener Linienzug und erscheinen auf beiden Seiten
+   (Rohr, Ring und Drehturm mit +: dasselbe Teil noch einmal bei −x). */
 (function () {
   'use strict';
   const SP = window.SP, gfx = SP.gfx, poly = gfx.poly, TAU = Math.PI * 2, base = gfx.drawShip;
@@ -23,6 +24,10 @@
     salamander: [0, -17, 4.2, -12, 5.2, -8, 11, -12, 15.5, -9, 14, -4, 7, -2, 6.5, 3, 15, 5, 17, 11, 12, 12, 6, 8.5, 5, 14, 0, 12],
     dynamo: [0, -16, 4.8, -9, 5.6, -3.5, 14, -3.5, 14, -9, 22, -9, 22, 6, 14, 6, 14, 1.5, 6.6, 2.5, 6.6, 9, 3, 11, 0, 9],
     schildwall: [0, -12, 7, -15, 16, -12.5, 21, -6, 19.5, 2, 15.5, 4, 14, -2, 7.5, 0, 7.5, 12.5, 3, 13.5, 0, 11],
+    posten: [0, -12, 3, -15, 7.5, -15, 9, -8, 12, -5, 15, -3.5, 20.5, -1, 22, 4, 20, 9, 15, 10.5, 10, 8.5, 8, 13, 3, 12, 0, 14],
+    banshee: [0, -22, 2, -18, 3, -9, 9, -14, 11.5, -13, 11, -6, 19, -6, 21.5, -5, 22, 1, 14, 3, 7, 4, 9, 11, 5, 14, 2.4, 9, 0, 12],
+    seraph: [0, -20, 3, -21, 5.5, -19, 6, -10, 9, -6, 17, -8, 19, -7, 23, 4, 21, 9, 15, 3, 9, 4, 8, 9, 10.5, 14, 4, 12, 0, 14],
+    juggernaut: [0, -24, 3, -22, 5, -15, 10, -17, 12, -10, 20, -9, 24, -3, 25, 3, 29, 4, 29.5, 10, 23, 12, 21, 17, 13, 15, 11, 20, 4, 18, 0, 21],
     /* Leihflugzeuge der Sondereinsätze (js/data/einsaetze.js) */
     morgenstern: [0, -19, 3.4, -15, 5, -7, 10.5, -13, 14.5, -13, 14.5, -5, 19, -6, 23, -5, 21, 3, 13, 4, 11, 12, 6.5, 9, 4, 13, 0, 11],
     hornisse: [0, -14, 2.8, -16, 5, -9, 4.6, -4, 9, -7, 19, -13, 22, -11, 15, -2, 18, 7, 14, 9, 8, 3, 7, 9, 4, 10, 2, 17, 0, 19],
@@ -79,7 +84,32 @@
       ['p+', [3.6, 2, 6.2, 1.4, 6.2, 11.2, 3.6, 11.8], 0.4], ['l+', [0, -12, 7, -15, 16, -12.5, 21, -6, 19.5, 2]], ['g+', [1.6, -11.6, 7, -14, 15.4, -11.8, 15, -11, 7, -13, 1.6, -10.6], 0.85],
       ['d', [0, -2, 3.9]], ['k', [0, 4, 1.7, 5.4, 1.3, 8.6, 0, 9.4]]
     ],
-    morgenstern: [
+    posten: [
+      ['r+', [5, -17.5, -10, 1.7]], ['h'],
+      ['p', [0, -10.5, 2.6, -13, 3.6, -6, 3, 3, 0, 5], 0.75], ['p+', [4.4, -13.6, 7, -13.6, 8, -8, 5.2, -5], 0.5], ['p+', [9.6, -5.4, 12, -3.6, 11, 7.4, 8.4, 6.4, 7.6, -2], 0.4],
+      ['p+', [3.4, 7, 6.6, 8.4, 6.8, 11.6, 3.4, 10.8], 0.3], ['l+', [9, -8, 15, -3.5, 20.5, -1, 22, 4, 20, 9]], ['g+', [9.4, 8.2, 14.6, 10, 14.4, 10.8, 9.6, 9.2], 0.8],
+      ['d+', [15, 3, 4.6]], ['k', [0, -4.6, 1.8, -3, 1.4, 0.6, 0, 1.6]]
+    ],
+    banshee: [
+      ['r', [0, -24, -15, 1.3]], ['r+', [10, -16, -8, 1.3]], ['r+', [20, -8.5, -2, 1.3]], ['h'],
+      ['p', [0, -17, 1.6, -15, 2.4, -8, 2, 2, 0, 6], 0.8], ['p+', [3.6, -7.6, 8.8, -12, 10.4, -11.4, 10, -5, 4.4, -3], 0.55], ['p+', [11.6, -4.8, 19, -4.8, 20.8, -3.8, 21, 0.2, 13.6, 1.8, 11, 0], 0.35],
+      ['g+', [5.4, 5.6, 7.4, 6, 8.2, 10, 6, 11.6], 0.85], ['l+', [3, -9, 9, -14, 11.5, -13]], ['l+', [11, -6, 19, -6, 21.5, -5, 22, 1]],
+      ['k', [0, -13, 1.4, -10.6, 1.2, -6.4, 0, -5.2]]
+    ],
+    seraph: [
+      ['r+', [4, -23.5, -14, 1.4]], ['r+', [18, -10.5, -3, 1.4]], ['h'],
+      ['p', [0, -17, 2.2, -18, 4.2, -16.6, 4.6, -9, 3, 0, 0, 3], 0.8], ['p+', [7, -4.6, 9.6, -4.4, 16.6, -6.2, 18, -5.4, 20.6, 2, 15.4, 1.2, 8.6, 2], 0.55],
+      ['p+', [4.6, 5.4, 6.6, 5, 7, 9, 8.6, 12, 4.6, 10.8], 0.4], ['g+', [9.6, -1.4, 19.6, 0.2, 19.8, 1, 9.6, -0.4], 0.9],
+      ['l+', [6, -10, 9, -6, 17, -8, 19, -7, 23, 4, 21, 9]], ['o', [0, 6.5, 3], 0.9], ['k', [0, -12, 1.7, -9.4, 1.4, -5, 0, -4]]
+    ],
+    juggernaut: [
+      ['r', [0, -29, -14, 2.4]], ['r+', [8, -16.5, -8, 1.8]], ['r+', [27, 1.5, 8, 1.8]], ['h'],
+      ['p', [0, -20, 2.4, -19, 4, -13, 4.6, -4, 3, 6, 0, 8], 0.8], ['p+', [5.6, -13, 9.4, -14.6, 11, -8.6, 6.4, -6.4], 0.6], ['p+', [12.6, -8, 19.4, -7.4, 22.6, -2.6, 23.4, 2, 12, 4, 10.6, -2], 0.45],
+      ['p+', [24.6, 5, 28, 5.4, 28.2, 9, 23.4, 10.4], 0.35], ['p+', [5, 8.6, 11.6, 6.4, 19.6, 13, 13.6, 13.4, 10.4, 17.4, 5, 16], 0.3],
+      ['g+', [5.6, -4.6, 10, -5.4, 10.2, -4.2, 5.8, -3.4], 0.95], ['g+', [5.8, -1.4, 10.2, -2.2, 10.4, -1, 6, -0.2], 0.8], ['g+', [6, 1.8, 10.4, 1, 10.6, 2.2, 6.2, 3], 0.65],
+      ['l+', [12, -10, 20, -9, 24, -3, 25, 3, 29, 4, 29.5, 10]], ['l+', [5, -15, 10, -17, 12, -10]],
+      ['d+', [19, -2, 4.2]], ['o', [0, 12, 3.6], 1], ['k', [0, -11, 2, -8.4, 1.6, -3.6, 0, -2.4]]
+    ],    morgenstern: [
       ['r', [0, -23, -12, 2.2]], ['r+', [12.5, -16.5, -8, 1.8]], ['r+', [21, -9, -2, 1.6]], ['h'],
       ['p', [0, -14, 2.6, -11, 4, -4, 3.4, 6, 0, 8], 0.8], ['p+', [6.4, -6.4, 10.8, -11, 13.2, -10.6, 13, -1, 7, 2.4], 0.6], ['p+', [15, -3, 20.6, -3.6, 19.4, 1.6, 14.4, 2.4], 0.4], ['p+', [5.6, 5, 10.8, 5, 10, 10, 6.6, 7.6], 0.35],
       ['l+', [5, -7, 10.5, -13, 14.5, -13, 14.5, -5, 23, -5]], ['g+', [6.6, 3.2, 12, 2.2, 12, 3.4, 6.6, 4.4], 0.9], ['o', [0, 1, 3.6], 0.9], ['k', [0, -10, 1.7, -7.4, 1.3, -3.4, 0, -2.6]]
@@ -99,13 +129,15 @@
   Object.keys(HULL).forEach(function (id) { gfx.SHAPES[id] = mirror(HULL[id]); });
 
   /* Farbtöne je Schiff: dunkler Rumpf mit einem Hauch der Schiffsfarbe, Platten nach Helligkeit, helle Kante. */
+  /* Farben des Schiffs: Lackierung (js/model/achievements.js) oder Werksfarbe { c Rumpf, g Flammen und Leuchtflächen }. gfx.werksfarbe = true: Nachbilder des Spielers als Gegner */
+  gfx.schiffFarbe = function (id) { const l = !gfx.werksfarbe && SP.erfolge && SP.erfolge.lack(id), f = SP.SHIPS[id].color; return l || { c: f, g: f }; };
   const TONES = {};
   function rgb(h) { return [1, 3, 5].map(function (i) { return parseInt(h.slice(i, i + 2), 16); }); }
   function mix(a, b, k) { return 'rgb(' + a.map(function (v, i) { return Math.round(v + (b[i] - v) * k); }).join() + ')'; }
   function tones(id) {
-    if (TONES[id]) return TONES[id];
-    const col = rgb(SP.SHIPS[id].color), ink = [7, 11, 26];
-    return TONES[id] = { deep: mix(ink, col, 0.13), edge: mix(col, [255, 255, 255], 0.45), lit: mix(col, [255, 255, 255], 0.72),
+    const f = gfx.schiffFarbe(id).c, key = id + f; if (TONES[key]) return TONES[key];
+    const col = rgb(f), ink = [7, 11, 26];
+    return TONES[key] = { deep: mix(ink, col, 0.13), edge: mix(col, [255, 255, 255], 0.45), lit: mix(col, [255, 255, 255], 0.72),
       plate: function (k) { return mix(ink, col, 0.16 + 0.42 * k); }, top: function (k) { return mix(ink, col, 0.3 + 0.5 * k); } };
   }
 
@@ -113,7 +145,7 @@
   let teil = 0;   // 0 = ganzes Schiff, 1 = nur Rumpf, 2 = nur Flammen
   const BILDER = {};
   gfx.schiffBild = function (id, s, k) {
-    const z = Math.min(3, Math.max(1, Math.ceil(gfx.view.scale * 4) / 4)), key = id + '|' + s + '|' + z + '|' + k;
+    const z = Math.min(3, Math.max(1, Math.ceil(gfx.view.scale * 4) / 4)), f = gfx.schiffFarbe(id), key = id + '|' + s + '|' + z + '|' + k + f.c + f.g;
     if (BILDER[key]) return BILDER[key];
     const h = 32 * s, n = document.createElement('canvas'); n.width = n.height = Math.ceil(h * 2 * z);
     const c = n.getContext('2d'); c.scale(z, z); c.translate(h, h);
@@ -127,11 +159,12 @@
       c.save(); c.translate(x, y); c.rotate(bank * 0.16); c.scale(1 - 0.2 * Math.abs(bank), 1);
       gfx.drawShip(c, id, 0, 0, s, t, 0); c.restore(); return;
     }
+    if (gfx.dunkel && !teil) { teil = 1; gfx.drawShip(c, id, x, y, s, 0, 0); teil = 0; return; }   // Totalausfall: ohne Flammen
     if (c.stift && !teil) {
       teil = 2; gfx.drawShip(c, id, x, y, s, t, 0); teil = 0;
       c.teil(gfx.schiffBild(id, s, Math.floor((t || 0) * 5 / TAU * 8) & 7), x, y, 0, 1, 1, 0); return;
     }
-    const d = SP.SHIPS[id], col = d.color, T = tones(id), A = c.globalAlpha, big = s >= 4, small = s < 1.6, hull = gfx.SHAPES[id];
+    const d = SP.SHIPS[id], F = gfx.schiffFarbe(id), col = F.c, glut = F.g, T = tones(id), A = c.globalAlpha, big = s >= 4, small = s < 1.6, hull = gfx.SHAPES[id];
     const lw = big ? 1.2 + s * 0.16 : small ? 1.3 : 1.8, f = 0.7 + 0.3 * Math.sin((t || 0) * 40);
     const X = function (u) { return x + u * s; }, Y = function (v) { return y + v * s; };
     const a = function (v) { c.globalAlpha = A * v; };
@@ -142,7 +175,7 @@
     c.globalCompositeOperation = 'lighter';
     const dz = d.duesen, fw = dz.length > 1 ? 2.2 : 3.2, fl = (dz.length > 1 ? 9 : 12) + 7 * f;
     if (teil !== 1) dz.forEach(function (n) {
-      [[fw, fl, col, 0.55], [fw * 0.5, fl * 0.55, '#ffffff', 0.8]].forEach(function (z) {
+      [[fw, fl, glut, 0.55], [fw * 0.5, fl * 0.55, '#ffffff', 0.8]].forEach(function (z) {
         if (big) { const g = c.createLinearGradient(0, Y(n[1]), 0, Y(n[1] + z[1])); g.addColorStop(0, z[2]); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; } else c.fillStyle = z[2];
         a(z[3]); c.beginPath(); c.moveTo(X(n[0] - z[0]), Y(n[1])); c.lineTo(X(n[0]), Y(n[1] + z[1])); c.lineTo(X(n[0] + z[0]), Y(n[1])); c.fill();
       });
@@ -166,7 +199,7 @@
       } else if (kind === 'g') {
         poly(c, both ? h : mirror(h), x, y, s, 0); c.globalCompositeOperation = 'lighter';
         const beat = (small ? 0.4 : 0.8) + 0.2 * Math.sin((t || 0) * 5 + h[1]);
-        a(v * beat); c.fillStyle = col; if (big) { c.shadowColor = col; c.shadowBlur = s * 1.5; } c.fill(); c.shadowBlur = 0; a(v * 0.45 * beat); c.fillStyle = '#ffffff'; c.fill();
+        a(v * beat); c.fillStyle = glut; if (big) { c.shadowColor = glut; c.shadowBlur = s * 1.5; } c.fill(); c.shadowBlur = 0; a(v * 0.45 * beat); c.fillStyle = '#ffffff'; c.fill();
         c.globalCompositeOperation = 'source-over';
       } else if (kind === 'l') {
         c.globalCompositeOperation = 'lighter'; c.strokeStyle = col; if (!small) { a(0.35); c.lineWidth = lw * 2.4; line(h); } c.strokeStyle = small ? col : T.lit; a(small ? 0.45 : 0.95); c.lineWidth = lw * 0.75; line(h); c.globalCompositeOperation = 'source-over';
@@ -191,7 +224,7 @@
     parts.forEach(function (p) {
       const both = p[0].length > 1, k = p[0].charAt(0);
       one(k, p[1], p[2], both);
-      if (both) one(k, k === 'r' ? [-p[1][0]].concat(p[1].slice(1)) : k === 'q' ? [-p[1][0], p[1][1], -p[1][2], p[1][3]] : flip(p[1]), p[2], true);
+      if (both) one(k, k === 'r' || k === 'd' || k === 'o' ? [-p[1][0]].concat(p[1].slice(1)) : k === 'q' ? [-p[1][0], p[1][1], -p[1][2], p[1][3]] : flip(p[1]), p[2], true);
     });
 
     /* Mündungen: heller Punkt an jedem Waffenplatz */

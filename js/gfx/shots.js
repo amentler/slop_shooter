@@ -24,12 +24,12 @@
   }
   /* Wellenbahn: Schweif entlang des Wegs, den das Geschoss wirklich geflogen ist */
   function drawWave(c, b, ux, uy, sp, c2) {
-    const A = b.homing ? b.wave * SP.TRAITS.base.welle.such * (b.amp === undefined ? 1 : b.amp) : b.wave, o0 = A * Math.sin(11 * b.age), n = Math.min(9, b.age / 0.022 | 0);
+    const A = b.homing ? b.wave * SP.TRAITS.base.welle.such * (b.amp === undefined ? 1 : b.amp) : b.wave, f = b.takt || 11, o0 = A * Math.sin(f * b.age), n = Math.min(9, b.age / 0.022 | 0);
     if (n < 2) return;
     c.strokeStyle = c2; c.lineCap = 'round';
     for (let s = 0; s < 2; s++) {   // vorn kräftig, hinten dünn
       c.globalAlpha = s ? 0.28 : 0.65; c.lineWidth = Math.max(1.2, b.r * (s ? 0.45 : 0.8)); c.beginPath();
-      for (let i = s ? n >> 1 : 0; i <= (s ? n : n >> 1); i++) { const q = i * 0.022, d = q * sp, o = A * Math.sin(11 * (b.age - q)) - o0, x = b.x - ux * d - uy * o, y = b.y - uy * d + ux * o; if (i === (s ? n >> 1 : 0)) c.moveTo(x, y); else c.lineTo(x, y); }
+      for (let i = s ? n >> 1 : 0; i <= (s ? n : n >> 1); i++) { const q = i * 0.022, d = q * sp, o = A * Math.sin(f * (b.age - q)) - o0, x = b.x - ux * d - uy * o, y = b.y - uy * d + ux * o; if (i === (s ? n >> 1 : 0)) c.moveTo(x, y); else c.lineTo(x, y); }
       c.stroke();
     }
   }
@@ -39,14 +39,24 @@
   function drawTail(c, b, g, t, ux, uy) {
     const x = b.x, y = b.y, r = Math.min(6, b.r), z = b.z || 1;
     if (g.eis) {
+      c.globalAlpha = 0.3; c.strokeStyle = '#38c8ff'; c.lineWidth = 5 * z; c.beginPath(); c.moveTo(x, y); c.lineTo(x - ux * (18 * z + r * 3), y - uy * (18 * z + r * 3)); c.stroke();   // kalter Dunst
       c.globalAlpha = 0.85; c.fillStyle = '#bff2ff'; c.beginPath();
-      for (let i = 1; i <= 3; i++) { const o = (i % 2 ? 1 : -1) * (2 * z + r * 0.9), d = r + i * (4 * z + r * 0.8); shard(c, x - ux * d - uy * o, y - uy * d + ux * o, (3.3 - i * 0.55) * z, t * 3 + i * 2); }
+      for (let i = 1; i <= 3; i++) { const o = (i % 2 ? 1 : -1) * (2 * z + r * 0.9), d = r + i * (4 * z + r * 0.8); shard(c, x - ux * d - uy * o, y - uy * d + ux * o, (3.8 - i * 0.55) * z, t * 3 + i * 2); }
       c.fill();
     }
     if (g.blitz) {
       const k = (t * 24 | 0) + (b.ph || 0); c.globalAlpha = 0.9; c.strokeStyle = '#d9b3ff'; c.lineWidth = 1.5 * z; c.beginPath(); c.moveTo(x, y);
       for (let i = 1; i <= 5; i++) { const o = (i % 2 ? 1 : -1) * (3 + 4 * Math.abs(Math.sin(i * 2.7 + k))) * z, d = i * (3 * z + r); c.lineTo(x - ux * d - uy * o, y - uy * d + ux * o); }
-      c.stroke();
+      c.stroke(); c.globalAlpha = 0.35; c.strokeStyle = '#8f3dff'; c.lineWidth = 4.5 * z; c.stroke();
+    }
+    if (g.laser) {   // Licht zerfällt hinter dem Geschoss in seine Farben
+      const P = SP.STOFF.prisma, L = 20 * z + r * 3; c.lineWidth = Math.max(1.4 * z, r * 0.45);
+      for (let i = 0; i < 3; i++) { const o = (i - 1) * (3.4 * z + r * 0.7); c.globalAlpha = 0.7; c.strokeStyle = P[i]; c.beginPath(); c.moveTo(x - ux * r, y - uy * r); c.lineTo(x - ux * L - uy * o, y - uy * L + ux * o); c.stroke(); }
+    }
+    if (g.flamme) {   // Glut stiebt nach hinten weg
+      c.fillStyle = '#ff8a3a'; c.globalAlpha = 0.8; c.beginPath();
+      for (let i = 0; i < 4; i++) { const q = (t * 3.2 + i * 0.25 + (b.ph || 0) * 0.13) % 1, d = r * 2 + q * 24 * z, o = Math.sin(i * 2.4 + (b.ph || 0)) * (2 + 6 * q) * z, s = 1.9 * z * (1 - q) + 0.5; c.moveTo(x - ux * d - uy * o + s, y - uy * d + ux * o); c.arc(x - ux * d - uy * o, y - uy * d + ux * o, s, 0, TAU); }
+      c.fill();
     }
   }
   /* Feuerzunge: zwei vorgezeichnete Bilder je Waffenfarbe, heiß (heller Kern) und ausbrennend; die Spitze zeigt nach oben */
@@ -99,6 +109,9 @@
     c.globalAlpha = 0.6; c.fillStyle = c2; c.beginPath(); c.arc(x - r * 0.42, y - r * 0.45, r * 0.16, 0, TAU); c.fill();
   }
   function drawShot(c, b, t) {
+    if (b.scherbe) {   // Splitter eines Eiskristalls (js/game/stoffe.js)
+      c.globalAlpha = 0.95; c.fillStyle = b.color; c.beginPath(); shard(c, b.x, b.y, b.r * 1.5, Math.atan2(b.vy, b.vx)); c.fill(); c.globalAlpha = 0.9; c.fillStyle = '#ffffff'; c.beginPath(); shard(c, b.x, b.y, b.r * 0.7, Math.atan2(b.vy, b.vx)); c.fill(); return;
+    }
     if (b.n > 1 && b.form !== 'flame' && !b.solo) { b.solo = true; drawBundle(c, b, t); b.solo = false; return; }
     const g = b.tg || NOTAG, col = b.rb ? rainbow(t, b.ph) : b.color, c2 = b.c2 || '#ffffff', c3 = b.c3 || '#ff3d2e', ph = b.ph || 0, z = b.z || 1;
     if (b.form === 'flame' && b.w && !b.arm) {
@@ -127,7 +140,7 @@
     const sp = Math.sqrt(b.vx * b.vx + b.vy * b.vy) || 1, ux = b.vx / sp, uy = b.vy / sp, r = b.r, x = b.x, y = b.y;
     const bahn = b.wave && b.age !== undefined && b.dmg !== undefined;   // im Icon stehen drei Punkte für die Welle
     if (bahn) drawWave(c, b, ux, uy, sp, c2);
-    if (g.eis || g.blitz) { drawTail(c, b, g, t, ux, uy); gfx.shotElement(c, b, t); }
+    if (g.eis || g.blitz || g.laser || g.flamme) { drawTail(c, b, g, t, ux, uy); if (g.eis || g.blitz) gfx.shotElement(c, b, t); }
     if (g.lader) drawChargeShot(c, b, t, col, c2, ux, uy);   // Kanone: Leuchtschweif und Stoßring
     if (g.flamme) {   // Glutschweif hinter dem Geschoss
       const L = r * (3.2 + 1.6 * Math.sin(t * 40 + ph)), w = r * 0.9;

@@ -58,6 +58,15 @@
     if (ph < 2) art.put(c, 'gol-platte', -86, 5, 0, -1, 1, fl); else { wound(c, -90, 6, 13, t); wound(c, -78, 20, 7, t); crack(c, [-104, -2, -92, -12, -80, -10, -72, -20], t); }
     if (ph < 3) art.put(c, 'gol-platte', 86, 5, 0, 1, 1, fl); else { wound(c, 92, 2, 12, t); crack(c, [20, 34, 28, 18, 24, 4, 36, -10, 34, -30], t); crack(c, [-30, 26, -40, 10, -34, -4], t); }
     const P = e.ports || 0;
+    if (P > 0 && e.bahnen) {   // Mission 1: Lichtbahnen unter den geladenen Pforten, die Lücke bleibt auch darunter dunkel
+      c.save(); c.fillStyle = P > 0.85 ? '#fff0d0' : '#ffb03d'; c.globalAlpha = 0.08 + 0.16 * P;
+      for (let i = 0; i < 12; i++) {   // 10 und 11 = die beiden Geschosse in der Mitte
+        if (e.gap !== undefined && (i < 10 ? i === e.gap || i === e.gap + 1 : e.gap === 4)) continue;
+        const k = i < 5 ? i - 5 : i - 4, x = i > 9 ? (i > 10 ? 11 : -11) : (k < 0 ? -1 : 1) * (29 + (Math.abs(k) - 1) * 14), l = 60 + 420 * P;
+        c.beginPath(); c.moveTo(x - 3.5, 30); c.lineTo(x + 3.5, 30); c.lineTo(x + x * 0.0022 * l + 5, 30 + l); c.lineTo(x + x * 0.0022 * l - 5, 30 + l); c.fill();
+      }
+      c.restore();
+    }
     if (P > 0) for (let i = 0; i < 10; i++) {   // geladene Pforten leuchten von außen nach innen auf, die Lücke bleibt dunkel
       const k = i < 5 ? i - 5 : i - 4, x = (k < 0 ? -1 : 1) * (29 + (Math.abs(k) - 1) * 14);
       if (e.gap !== undefined && (i === e.gap || i === e.gap + 1)) continue;
@@ -108,7 +117,7 @@
         const u = (k + 0.4) / 8, v = 1 - u, x = v * v * bx + 2 * u * v * mx + u * u * h.x, y = v * v * by + 2 * u * v * my + u * u * h.y;
         const dx = 2 * v * (mx - bx) + 2 * u * (h.x - mx), dy = 2 * v * (my - by) + 2 * u * (h.y - my), z = 1.15 - 0.4 * u;
         art.put(c, 'hyd-hals', x, y, Math.atan2(dy, dx) - Math.PI / 2, z, z, fl);
-        if (h.dead && k === n - 1) { wound(c, x, y + 5, 9, t); }
+        if (h.dead && !h.weg && k === n - 1) { wound(c, x, y + 5, 9, t); }
       }
       if (h.dead) return;
       const o = h.open;

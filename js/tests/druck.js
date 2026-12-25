@@ -80,7 +80,7 @@
       r.leer = !S.enemies.some(function (e) { return e.def.rand && !e.dead && e.enge; }); return r;
     }); };
     let l0 = {}; const schlecht = []; let gaenge = 0;
-    LV.forEach(function (L, idx) { SP.stagesOf(L).forEach(function (s) { (s.terrain || []).forEach(function (d) {
+    SP.missionen().forEach(function (L, idx) { SP.stagesOf(L).forEach(function (s) { (s.terrain || []).forEach(function (d) {
       if (d.kind !== 'gang') return; gaenge++; const r = enge(idx, d, ''), q = enge(idx, d, 'tot'), x = enge(idx, d, 'eis');
       if (r.paar !== 2 || r.max !== 2 || !r.oben || !r.wand || r.sprung || r.zugleich || !r.lagen || !r.weich || r.prall || r.fremd || !r.leer) schlecht.push(L.id + ' ' + JSON.stringify(r));
       if (q.spaet) schlecht.push(L.id + ' schießt nach dem Abschuss'); if (!x.wand || !x.leer) schlecht.push(L.id + ' eingefroren');
@@ -95,7 +95,7 @@
     }));
     /* Wandgeschütze: die Wand darunter ragt nicht weiter in den Gang als ihr Sockel (Spiegelgassen: dort treffen Abpraller) */
     const zu = [];
-    LV.forEach(function (L) { SP.stagesOf(L).forEach(function (s) { (s.terrain || []).forEach(function (d) {
+    SP.missionen().forEach(function (L) { SP.stagesOf(L).forEach(function (s) { (s.terrain || []).forEach(function (d) {
       if (d.kind === 'gang' && !d.spiegel) (d.guns || []).forEach(function (g) { const k = g[1] === 'l' ? 0 : 1; if (g[0] > 0 && d.walls[g[0] - 1][k] > d.walls[g[0]][k] + 0.03) zu.push(L.id + ' ' + g.join('')); });
     }); }); });
     ok('X kein Wandgeschütz steht in einer Nische, in die kein Schuss von unten kommt' + (zu.length ? ': ' + zu.join(', ') : ''), !zu.length);
@@ -118,6 +118,15 @@
     } });
     ok('X lenkende Gegnergeschosse: rechtzeitiges Ausweichen schüttelt sie ab, auch mit dem trägsten Schiff' + (zaeh.length ? ': ' + zaeh.join(', ') : ''), !zaeh.length);
     ok('X lenkende Gegnergeschosse treffen, wer stehen bleibt; ohne Lenken ginge der Schuss vorbei' + (lasch.length ? ': ' + lasch.join(', ') : ''), !lasch.length && schuss(6, 'frostkugel', 0, false, 60));
+    /* Treffergrenze (SP.trefferGrenze): gilt für den ganzen Verlust, auch wenn ein Strahl den Schild stärker zehrt oder die Railgun an ihm vorbeigeht */
+    const ueber = [], traege = [];
+    LV.forEach(function (L, i) { [null, { style: 'laser' }, { rail: true, style: 'rail' }].forEach(function (src, k) {
+      SP.resetSave(); SP.save.unlocked = LV.length; G.start(i); const D = G.dev(), S = D.S, p = S.p; D.update(1 / 60); p.inv = 0; const voll = p.hull + p.shield; sys.hurt(1e6, src, 0, 1);
+      const weg = (voll - p.hull - p.shield) / (S.st.hull + S.maxShield); if (weg > SP.trefferGrenze(S.stufe) + 0.001 || weg < 0.9 * SP.trefferGrenze(S.stufe) || p.dead) ueber.push(L.id + ' ' + k + ' ' + weg.toFixed(2));
+      if (!k) [150, 200, 260, 320].forEach(function (v) { const b = sys.eShot(100, 100, 0, sys.grundTempo(v), {}); if (b.vx > v + 0.5 || b.vx < v * 0.75) traege.push(L.id + ' ' + v + ' ' + b.vx.toFixed(0)); }); G.stop();
+    }); });
+    ok('X kein Treffer nimmt mehr als die Treffergrenze seiner Stufe, auch Strahl und Railgun nicht; sie liegt höchstens bei 45 %' + (ueber.length ? ': ' + ueber.join(', ') : ''), !ueber.length && SP.LEVELS.every(function (L) { return SP.trefferGrenze(L.stufe) <= 0.45; }));
+    ok('X Geschossreihen der Bosse kommen nie früher an als angegeben' + (traege.length ? ': ' + traege.join(', ') : ''), !traege.length);
     const vorher = [1, 1.07, 1.09, 1.1, 1.12, 1.14, 1.14, 1.14, 1.14, 1.14], mehr = [1.05, 1.05, 1.1, 1.1, 1.1, 1.1, 1.1, 1.15, 1.15, 1.15];
     ok('X Geschosstempo gegenüber früher: +5 % in M1 und M2, +10 % in M3 bis M7, +15 % ab M8', mehr.every(function (m, i) { return Math.abs(SP.ENEMY_SHOT_SPEED * SP.foe('tempo', i + 1) / (1.595 * vorher[i]) - m) < 0.005; }));
     ok('X lenkende Waffen feuern höchstens zwei Geschosse je Salve und werden im Lauf der Kampagne getragen', A.lenk.waffen.every(function (id) { return SP.buildWeapon(id + ':9').count <= 2; }) && [4, 5, 6, 7, 8, 9].every(function (i) { return Object.keys(A.carry[i]).some(function (t) { return A.carry[i][t].slice(1).some(function (k) { return A.lenk.waffen.indexOf(k.split(':')[0]) >= 0; }); }); }));

@@ -26,8 +26,8 @@
       skill: null   // keine Fähigkeit mehr: die Nova-Salve ist jetzt die Superwaffe aus Kanone und Streulauf
     },
     aegis: {
-      name: 'Aegis', role: 'Armored cruiser', price: 750000, color: '#5dff9a', slots: 5, xBoost: 0, xShield: 2, xGen: 2, xArmor: 2, xCopilot: 1, xCooler: 2, xRepair: 1, xTractor: 0,
-      attrMax: 10, hull: 170, shield: 90, speed: 230, regen: 11, cool: 28, dmg: 1.3, rate: 1, crit: 0.05, strom: 4,
+      name: 'Aegis', role: 'Armored cruiser', price: 900000, color: '#5dff9a', slots: 5, xBoost: 0, xShield: 2, xGen: 2, xArmor: 2, xCopilot: 1, xCooler: 2, xRepair: 1, xTractor: 0,
+      attrMax: 10, hull: 115, shield: 55, speed: 230, regen: 9, cool: 17, dmg: 1.2, rate: 1, crit: 0.05, strom: 4,
       mounts: [{ x: -26, y: 6, dir: 4, art: 'fluegel', leicht: true }, { x: -12, y: -4, dir: 0, art: 'fluegel' }, { x: 0, y: -15, dir: 0, art: 'bug', haupt: true },
         { x: 12, y: -4, dir: 0, art: 'fluegel' }, { x: 26, y: 6, dir: -4, art: 'fluegel', leicht: true }],
       co: { x: 0, y: -3 },
@@ -35,12 +35,12 @@
     },
     phantom: {
       name: 'Phantom', role: 'Fast interceptor', price: 25000, color: '#c77dff', slots: 3, xBoost: 2, xShield: 0, xGen: 1, xArmor: 0, xCopilot: 0, xCooler: 1, klein: { cooler: 0.25 }, xRepair: 0, xTractor: 1,
-      attrMax: 6, hull: 100, shield: 75, speed: 360, agile: 1.15, regen: 13, cool: 17, dmg: 1.35, rate: 1.25, crit: 0.12,
+      attrMax: 6, hull: 100, shield: 75, speed: 360, agile: 1.15, regen: 13, cool: 20, dmg: 1.35, rate: 1.25, crit: 0.12,
       mounts: [{ x: -8, y: 0, dir: 0, art: 'fluegel', haupt: true }, { x: 0, y: 12, dir: 180, art: 'heck', name: 'Tail Gun' }, { x: 8, y: 0, dir: 0, art: 'fluegel' }],
       skill: { id: 'phase', name: 'Phase Mode', cd: 12, desc: 'Untouchable for four seconds, faster and with a higher rate of fire – weapons heat up accordingly.' }
     },
     corsair: {
-      name: 'Corsair', role: 'Heavy gunboat', price: 120000, color: '#ff9f43', slots: 4, xBoost: 2, xShield: 1, xGen: 2, xArmor: 1, xCopilot: 1, xCooler: 2, xRepair: 1, xTractor: 1,
+      name: 'Corsair', role: 'Heavy gunboat', price: 180000, color: '#ff9f43', slots: 4, xBoost: 2, xShield: 1, xGen: 2, xArmor: 1, xCopilot: 1, xCooler: 2, xRepair: 1, xTractor: 1,
       attrMax: 8, hull: 130, shield: 60, speed: 265, regen: 9, cool: 19, dmg: 1.4, rate: 1, crit: 0.07,
       mounts: [{ x: -17, y: 2, dir: 0, art: 'fluegel' }, { x: 0, y: -18, dir: 0, art: 'bug', haupt: true }, { x: 0, y: 11, dir: 180, art: 'heck' }, { x: 17, y: 2, dir: 0, art: 'fluegel' }],
       co: { x: 0, y: -3 }, duesen: [[-4, 14], [4, 14]],

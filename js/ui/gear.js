@@ -140,7 +140,7 @@
   }
   function raise(k, slot) {   // Aufwerten: Knopf und Vorschau
     const p = SP.parseGear(k), nk = SP.gearKey(p.id, p.lvl + 1, p.v);
-    if (p.lvl >= SP.EQ_MAX_LVL) return { btn: '<span class="ok">Top level</span>', text: '' };
+    if (p.lvl >= SP.gearMax(p.id)) return { btn: '<span class="ok">Top level</span>', text: '' };
     const c = SP.itemUpCost(p.id, p.lvl), now = slot >= 0 ? join([G.diff(p.d.art, slot, nk), attrNote(p.id, p.lvl, p.lvl + 1)]) : p.d.attr ? 'Attribute ' + attrName(p.d.attr) + ' <b>×' + n1(1 + SP.gearY(p.id, p.lvl)) + ' → ×' + n1(1 + SP.gearY(p.id, p.lvl + 1)) + '</b>' : effect(p.id, p.lvl, p.v) + ' → <b>' + effect(p.id, p.lvl + 1, p.v) + '</b>';
     return { btn: btn('gearUp', k + '|' + (slot >= 0 ? slot : ''), 'Level ' + (p.lvl + 1) + ' · ' + cr(c), 'pri', broke(c)), text: (slot >= 0 ? '<p class="arrs">' + G.hint(p.d.art, slot, nk) + H.folgeZeile({ kind: p.d.art, slot: slot, k: nk }) + '</p>' : '') + '<p class="dim raise d-only"><b>Level ' + (p.lvl + 1) + ':</b> ' + now + '</p>' };
   }
@@ -179,12 +179,12 @@
       const kind = a[1], slot = +a[2], K = SP.GEAR_KINDS[kind], k = SP.fitAt(SP.save.ship, kind, slot);
       if (!k) return open('#7f93c4', ' geraet') + '<h3>' + K.name + ' <span class="lv">empty</span></h3>' + klein(kind) + options(kind, slot, null) + UI.sheet.foot(false) + '</div>';
       const p = SP.parseGear(k), r = raise(k, slot), more = options(kind, slot, k);
-      return open(p.d.color, ' geraet') + '<h3>' + p.d.name + ' <span class="lv">Level ' + p.lvl + '/' + SP.EQ_MAX_LVL + SP.vName(p.v) + '</span></h3><div class="btns">' + r.btn + '</div>' + vKnoten(k, slot) + klein(kind) + r.text +
+      return open(p.d.color, ' geraet') + '<h3>' + p.d.name + ' <span class="lv">Level ' + p.lvl + '/' + SP.gearMax(p.id) + SP.vName(p.v) + '</span></h3><div class="btns">' + r.btn + '</div>' + vKnoten(k, slot) + klein(kind) + r.text +
         '<p class="dim d-only"><b class="where">' + K.name + '</b> · ' + effect(p.id, p.lvl, p.v) + '<br>' + p.d.desc + '</p><div class="m-only"><div class="btns">' + btn('gearOut', kind + '|' + slot, 'Remove') + '</div>' + more + '</div>' + UI.sheet.foot() + '</div>';
     }
     if (a[0] === 'g') {
       const k = a[1], p = SP.parseGear(k), n = SP.gearCount(k), free = SP.gearFree(k), r = raise(k, -1), at = SP.fitOpen(p.d.art), none = !ship().fit[p.d.art].length;
-      return open(p.d.color, ' geraet') + '<h3>' + p.d.name + ' <span class="lv">Level ' + p.lvl + '/' + SP.EQ_MAX_LVL + SP.vName(p.v) + '</span> ' + (free > 1 ? '<span class="cnt">× ' + free + '</span>' : '') + '</h3><p>' + p.d.desc + '</p>' + (SP.gearSpare(k) < free ? '<p class="dim">Also installed in ' + esc(SP.otherShips(k, true).join(', ')) + '.</p>' : '') + '<p class="dim d-only">' + (free < n ? (n - free) + ' installed · ' : '') + effect(p.id, p.lvl, p.v) + '</p>' +
+      return open(p.d.color, ' geraet') + '<h3>' + p.d.name + ' <span class="lv">Level ' + p.lvl + '/' + SP.gearMax(p.id) + SP.vName(p.v) + '</span> ' + (free > 1 ? '<span class="cnt">× ' + free + '</span>' : '') + '</h3><p>' + p.d.desc + '</p>' + (SP.gearSpare(k) < free ? '<p class="dim">Also installed in ' + esc(SP.otherShips(k, true).join(', ')) + '.</p>' : '') + '<p class="dim d-only">' + (free < n ? (n - free) + ' installed · ' : '') + effect(p.id, p.lvl, p.v) + '</p>' +
         '<div class="btns">' + (free > 0 && at >= 0 && p.d.art !== 'wcool' ? btn('gearFit', k + '|' + at, 'Install', 'pri') : '') + (free > 0 ? r.btn + btn('gearSell', k, 'Sell ' + cr(SP.itemSell(k)), '', !SP.shopOpen()) : '') + '</div>' + (free > 0 ? vKnoten(k, -1) : '') +
         (none ? '<p class="warn">The ' + shipName() + ' has no ' + SP.GEAR_KINDS[p.d.art].name + '.</p>' : '') + (free > 0 ? (at >= 0 && p.d.art !== 'wcool' ? H.folgeZeile({ kind: p.d.art, slot: at, k: k }) : '') + r.text : '<p class="dim">Installed – tap the mount on the ship.</p>') + (free > 0 ? targets(k) : '') + UI.sheet.foot(false) + '</div>';
     }
@@ -199,12 +199,12 @@
   G.wcoolNode = function (i, k) {
     const o = { tint: 'var(--c-cool)', icon: '<canvas class="gicon" data-g="wcool" data-c="#7fe8ff" width="96" height="96"></canvas>', name: 'Cooler', act: 'gearUp', arg: '', q: { ok: false }, zeigt: 'hitze', say: 'Weapon cooler' };
     if (!SP.fitThere(SP.save.ship, 'wcool', i)) { o.note = i < 0 ? 'install first' : 'no slot'; return H.node(o); }
-    const in_ = SP.fitAt(SP.save.ship, 'wcool', i), p = in_ && SP.parseGear(in_), fein = p && p.lvl >= SP.EQ_MAX_LVL && SP.endlosAktiv(), own = keys().filter(function (x) { return SP.parseGear(x).d.art === 'wcool' && SP.gearFree(x) > 0; })[0];
+    const in_ = SP.fitAt(SP.save.ship, 'wcool', i), p = in_ && SP.parseGear(in_), fein = p && p.lvl >= SP.gearMax(p.id) && SP.endlosAktiv(), own = keys().filter(function (x) { return SP.parseGear(x).d.art === 'wcool' && SP.gearFree(x) > 0; })[0];
     let neu = SP.gearKey('wkuehler', 1);   // der Kühler nach dem Tipp
     if (p) {
-      o.fill = p.lvl / SP.EQ_MAX_LVL; o.say = 'Weapon cooler, level ' + p.lvl + ' of ' + SP.EQ_MAX_LVL + SP.vName(p.v); neu = SP.gearKey(p.id, p.lvl + 1, p.v); if (p.v) o.name += SP.vName(p.v);
+      o.fill = p.lvl / SP.gearMax(p.id); o.say = 'Weapon cooler, level ' + p.lvl + ' of ' + SP.gearMax(p.id) + SP.vName(p.v); neu = SP.gearKey(p.id, p.lvl + 1, p.v); if (p.v) o.name += SP.vName(p.v);
       if (fein) { neu = SP.gearKey(p.id, p.lvl, p.v + 1); o.name = 'Cooler' + SP.vName(p.v + 1); o.say = 'Refine weapon cooler' + SP.vName(p.v + 1); o.act = 'veredelG'; o.arg = in_ + '|' + i; o.q = SP.vAngebot('g', in_, i); }   // auf der höchsten Stufe geht es im Lauf mit der Veredelung weiter
-      else if (p.lvl >= SP.EQ_MAX_LVL) o.q = { ok: false, why: 'max' };
+      else if (p.lvl >= SP.gearMax(p.id)) o.q = { ok: false, why: 'max' };
       else { const c = SP.itemUpCost(p.id, p.lvl); o.arg = in_ + '|' + i; o.q = kauf(c); }
     } else if (own) { neu = own; o.act = 'gearFit'; o.arg = own + '|' + i; o.q = { ok: true, price: 0 }; }
     else { const c = SP.itemPrice('wkuehler'); o.act = 'gearBuy'; o.arg = 'wkuehler|' + i; o.q = kauf(c); }
@@ -243,7 +243,7 @@
   G.fit = function (k, slot) {
     const r = SP.act.fitItem(k, slot);
     if (!r.ok) { fail(r.why); return false; }
-    SP.audio.play('equip'); toast(name(k) + ' installed'); stay(r.kind, r.slot);
+    SP.audio.play('equip'); stay(r.kind, r.slot);
     return true;
   };
   /* Ablegen beim Ziehen: Gerät auf Fassung, Fassung auf Fassung (Tausch) oder zurück ins Lager */
@@ -269,31 +269,29 @@
     gearBuy: function (arg) {
       const p = part(arg), r = SP.act.buyItem(p.k, p.slot >= 0 ? p.slot : undefined);
       if (!bought(r)) { if (r.why !== 'credits') fail(r.why); return; }
-      toast(SP.ITEMS[p.k].name + (r.slot >= 0 ? ' purchased and installed' : ' purchased – it\'s in storage'));
       if (r.slot >= 0 && UI.ws.layer() === 'geraete' && UI.ws.tab() === 'lager') stay(r.kind, r.slot);
     },
     gearUp: function (arg) {
       const p = part(arg), art = SP.parseGear(p.k).d.art, r = SP.act.upItem(p.k, p.slot >= 0 ? p.slot : undefined);
       if (!bought(r)) { if (r.why !== 'credits') fail(r.why); return; }
-      toast(SP.parseGear(r.key).d.name + ' now level ' + r.lvl);
       if (p.slot < 0) W.select('g|' + r.key); else stay(art, p.slot);
     },
     veredelG: function (arg) {
-      const p = part(arg), art = SP.parseGear(p.k).d.art, r = SP.act.veredelGeraet(p.k, p.slot >= 0 ? p.slot : undefined);
+      const x = H.vTeil(arg), p = part(x.arg), art = SP.parseGear(p.k).d.art, r = SP.act.veredelGeraet(p.k, p.slot >= 0 ? p.slot : undefined, x.n);
       if (!r.ok) { if (r.why === 'aus') { toast('Refining only works during a run'); SP.audio.play('error'); } else fail(r.why); return; }
-      SP.audio.play('merge'); toast(name(r.key));
+      SP.audio.play('merge');
       if (p.slot < 0) W.select('g|' + r.key); else stay(art, p.slot);
     },
     gearOut: function (arg) {
       const a = arg.split('|'), r = SP.act.unfitItem(a[0], +a[1]);
       if (!r.ok) { fail(r.why); return; }
-      SP.audio.play('remove'); toast(name(r.key) + ' removed – it\'s in storage');
+      SP.audio.play('remove');
     },
     gearSell: function (k, el) {   // zwei Schritte wie bei Waffen
-      if (!el.dataset.sure) { el.dataset.sure = '1'; el.classList.add('danger'); el.innerHTML = (SP.gearSpare(k) < 1 ? 'Installed in ' + esc(SP.otherShips(k, true).join(', ')) + '. ' : '') + 'Really sell? ' + cr(SP.itemSell(k)); return; }
+      if (!UI.h.sicher(el, (SP.gearSpare(k) < 1 ? 'Installed in ' + esc(SP.otherShips(k, true).join(', ')) + '. ' : '') + 'Really sell? ' + cr(SP.itemSell(k)))) return;
       const r = SP.act.sellItem(k);
       if (!r.ok) { fail(r.why); return; }
-      SP.audio.play('buy'); toast(name(k) + ' sold: +◈ ' + SP.util.fmt(r.gain));
+      SP.audio.play('buy');
     }
   });
 })();

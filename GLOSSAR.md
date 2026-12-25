@@ -24,6 +24,8 @@ Das Spiel ist englisch (US-Schreibweise), Quelltext, Bezeichner und Dokumente bl
 | Rückstoß | Knockback |
 | Abpraller | Bounce |
 | Reichweite | Range |
+| Hitzewelle | heat wave |
+| Blitze (Einstellung), reduziert | Flashes, reduced |
 | Fähigkeit | Ability |
 | Abklingzeit | Cooldown |
 | Eigenschaft | Trait |
@@ -31,6 +33,12 @@ Das Spiel ist englisch (US-Schreibweise), Quelltext, Bezeichner und Dokumente bl
 | Wächter | Guardian |
 | Gefahr (Endlos) | Danger |
 | Verstärkung (Hilfe) | Reinforcement |
+| Angriff mit eigener Wirkung | Special attack |
+| betäubt | Stunned |
+| verlangsamt | Slowed |
+| Waffen ausgefallen | Weapons offline |
+| Schild kurzgeschlossen | Shield shorted |
+| am Haken | Hooked |
 
 ## Werkstatt und Handel
 | Deutsch | Englisch |
@@ -52,6 +60,8 @@ Das Spiel ist englisch (US-Schreibweise), Quelltext, Bezeichner und Dokumente bl
 | Waffenplatz | weapon slot |
 | Fassung | Mount |
 | Kanzel | Cockpit |
+| Basiswaffe | basic weapon |
+| kombinierte Waffe | combined weapon |
 | Geräte | Gear |
 | Funde | Finds |
 | erstattet | refunded |
@@ -68,11 +78,21 @@ Das Spiel ist englisch (US-Schreibweise), Quelltext, Bezeichner und Dokumente bl
 | Sold | pay |
 | Meilenstein | milestone |
 | Andenken | keepsake |
-| Rettungskapsel | Escape pod |
+| Wiederholung (nach einer Niederlage) | Retry, retries |
+| Veredelungskasse | Refinement fund |
+| Kettenknall | Chain blasts |
+| Rückenwind · Splitterhülle · Heiße Front · Schildwall · Jagdstaffel | Tailwind · Shard Shells · Hot Front · Shield Wall · Hunter Wing |
 | Von null | From scratch |
 | Rückblick | Look Back |
 | Probe | Trial |
 | Sondereinsatz | special mission |
+| Zusatzeinsatz | Extra mission |
+| Leihflugzeug | borrowed ship |
+| Achievement, errungen | Achievement, unlocked |
+| Medaille: Bronze, Silber, Gold | Medal: Bronze, Silver, Gold |
+| Lackierung, Werksfarbe | Paint, Factory |
+| Titel (Belohnung) | Title |
+| Sicherung, zurückholen | Backup, restore |
 | Szenario | Scenario |
 | Optionen, Spielstand | Options, Save data |
 | Flugbericht | Flight report |
@@ -109,4 +129,4 @@ Weitere Vorsilben: Super- = Super, Fern- = Remote, Knick- = Bending, Echo- = Ech
 
 **Missionen:** Debris Field (Trümmerfeld), Ion Nebula (Ionennebel), Citadel (Zitadelle), Mine Belt (Minengürtel), Swarm Carrier (Schwarmträger), The Maw (Der Schlund), Mirror Sea (Spiegelmeer), Twilight (Zwielicht), The Hunt (Treibjagd), Heartworks (Herzwerk).
 
-**Einsätze und Proben:** Five Shots (Fünf Schuss), The Swarm (Der Schwarm), Arm's Length (Auf Armlänge), Stealth Flight (Schleichflug), Mirror Image (Spiegelbild), Meltdown (Kernschmelze), Sleeping Giants (Schlafende Riesen), Echo, Wall (Mauer).
+**Einsätze und Proben:** Five Shots (Fünf Schuss), The Swarm (Der Schwarm), Arm's Length (Auf Armlänge), Stealth Flight (Schleichflug), Mirror Image (Spiegelbild), Meltdown (Kernschmelze), Sleeping Giants (Schlafende Riesen), Echo, Wall (Mauer), Bullet Wall (Geschosswand), Asteroid Wall (Felswand).

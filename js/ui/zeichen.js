@@ -15,8 +15,8 @@
   Z.liste = [
     { id: 'hull', name: 'Hull', satz: 'Empty means: ship destroyed.' },
     { id: 'shield', name: 'Shield', satz: 'Absorbs hits and recharges while you aren\'t being hit.' },
-    { id: 'heat', name: 'Heat', satz: 'Rises as you fire. Full means: weapons pause until it cools down.' },
-    { id: 'energy', name: 'Energy', satz: 'Feeds shield, drive and coolers. Empty means: all of them get weak.' }
+    { id: 'heat', name: 'Heat', satz: 'Rises as you fire. Full means: weapons pause until it has dropped to half.' },
+    { id: 'energy', name: 'Energy', satz: 'Powers weapons, shield, drive and cooling. At zero the whole ship shuts down for 2 seconds. Running low? Switch a weapon off.' }
   ];
   Z.svg = function (id) { return '<svg class="zei ' + id + '" viewBox="0 0 64 64" aria-hidden="true"><path d="' + Z.pfad[id] + '"/></svg>'; };
   /* Erklärung aller vier Balken (Pause) */
