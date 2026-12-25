@@ -293,4 +293,11 @@
     Z(); r.push(!!G.S && !G.isPaused()); G.stop(); SP.ui.show('menu'); Z(); r.push(an('menu'));
     t.ok('T Zurück-Taste: Ansicht zu, im Flug Pause, Optionen zu, Pause zu, im Hauptmenü nichts ' + r.join(), r.every(Boolean));
   });
+
+  T.push(function bossmusik(t) {
+    const M = SP.music; if (!M || !M.ok || !(window.OfflineAudioContext || window.webkitOfflineAudioContext)) return;
+    const OC = window.OfflineAudioContext || window.webkitOfflineAudioContext, ctx = new OC(1, 22050, 22050), p = SP.songs.play[0], A = M.make(ctx, ctx.createGain()), q = SP.songs.play.map(function (x) { return x.boss; }).filter(Boolean);
+    const a0 = A.stats().jobs; A.want(p.song, true); const a = A.stats().jobs; A.want(p.song, false, q[0]); const b = A.stats().jobs; A.want(p.song, false, q[0]);
+    t.ok('T Bossstück und Fanfaren werden auch vorgemerkt, wenn das Missionsstück schon lief: ' + [a0, a, b, A.stats().jobs].join(), b > a && A.stats().jobs === b);
+  });
 })();
