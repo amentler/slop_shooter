@@ -1342,7 +1342,7 @@ Mission 1 und 2 deshalb noch einmal mit 24 Reihen, Versuche passend / stark. Hie
 | beides, Stufe 1: 0,45 | 3,0 / 1,3 | 3,8 / 2,5 | 3,2 / 1,9 | 2,2 / 1,2 |
 | beides, Stufe 1: 0,2 ohne Betäubung (gültig) | 2,6 / 1,1 | 3,4 / 1,7 | 3,2 / 1,9 | 2,2 / 1,2 |
 
-Mission 1 im Mittel der vier Fälle: 2,05 → 2,65 → jetzt 2,2 Versuche. Ob ein Mensch sie deutlich genug spürt, zeigt erst der Flug am Handy.
+Mission 1 im Mittel der vier Fälle: 2,05 → 2,65 → jetzt 2,2 Versuche. Ob ein Mensch die Treffer deutlich genug spürt, zeigt erst der Flug am Handy.
 
 ### 23.4 Offen
 
