@@ -1596,3 +1596,32 @@ Gemessen mit `?selftest=nur:kern&kernflug=m7-passend:werfer:kalt:600:8:ganz` (ac
 Zusammenstoß-Regel und der neuen Ausrüstung des Szenarios: 7 von 8 Siegen, Rest 33 bis 38 %. Größte Posten: Raketen 0,69 bis 1,03 des
 Lebens, Rohre 0,68, Wand 0,13. Mit `dmgMul` 7 statt 8, Boss über `bossDmg` gleich gehalten: 8 von 8 Siegen, Rest 44 % (fünfmal), 28 %,
 21 % (zweimal).
+
+## 26. Tempo, Wirkungen und Wucht (25.12.2026)
+
+Anlass: fünf Flüge des Auftraggebers (Mission 1 bis 3, alle im ersten Versuch) und seine Sätze „Ich fliege etwas zu schnell“ und „Manche
+Bossangriffe und Gegner sollten mehr Impact machen“. Spitzentempo in seinen Flügen: 553 bis 617/s (Vanguard), 787 bis 815/s (Phantom).
+
+### 26.1 Tempo beim Ziehen
+
+`SP.ZIEHEN` 1,8 → 1,5; der Fingerweg (`SP.FINGER` 1) und die Schiffswerte bleiben. Gemessen mit `?m=wendig` und `?m=zug`:
+
+| Schiff ohne Ausbau | Spitze | Sprung 120 bis 90 %, ohne → volle Wendigkeit | Sprung 50 in 6 Bildern, Anteil vom freien Weg |
+|---|---|---|---|
+| Vanguard | 531 → 443/s | 270 → 223 ms, jetzt 305 → 262 ms | 94 → 84 % |
+| Aegis | 414 → 345/s | 350 → 293 ms, jetzt 396 → 343 ms | 91 → 78 % |
+| Phantom | 648 → 540/s | 255 → 197 ms, jetzt 281 → 227 ms | 100 → 99 % |
+
+| Wischer 200 in 0,34 s | Rückstand | Nachlauf |
+|---|---|---|
+| Aegis ohne Ausbau | 131 → 139 | 0,34 → 0,43 s |
+| Aegis voll ausgebaut | 94 → 107 | 0,16 → 0,23 s |
+| Hedgehog ohne Ausbau | 128 → 137 | 0,33 → 0,39 s |
+| Phantom voll ausgebaut | 34 → 48 | 0,00 → 0,01 s |
+
+Ein Wischer über 40 Einheiten in 0,16 s ist mit 1,8 und 1,5 gleich. Gerechnet, nicht am Gerät geprüft: Das langsamste Schiff (Aegis)
+schafft in 0,15 s nach der Reaktion rund 28 Einheiten, die kürzeste Strahlansage verlangt 19; Geschosswand (Drift 42/s, Lücke 104) und
+Felswand (120 bis 190 Einheiten in 2,7 s) liegen weit unter dem Schiffstempo.
+
+Die Prüfung „kleine Wege ohne Grenze“ im Selbsttest war auf 1,8 zugeschnitten und schlug an. Sie prüft jetzt 28 statt 35 Einheiten: Ein
+Sprung von 35 Einheiten in einem einzigen Bild spürt die Grenze seitdem.
