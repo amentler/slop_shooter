@@ -85,6 +85,24 @@
     return { summe: summe, waffen: teil(R.waffen, R.nWaffen, 1), geraete: teil(R.geraete, R.nGeraete, R.paar) };
   };
 
+  /* ---------- Zulage (5.5) ----------
+     Bedarf: was die Veredelung der Referenzstücke kostet, bis Kampfkraft und Haltbarkeit den Gegnern der Etappe nr gleichkommen. Aus Stufen und
+     Schiffen kommt höchstens die Kraft, die zu G 10 gehört, mit Schiff und C unter 10 die von Mission C + 1. */
+  function bedarf(art, c, nr) {
+    const S = E.steig, N = E.einnahme, V = E.veredelung, Q = V.referenz, g = SP.endlosGefahr(art, c, nr), R = SP.endlosReferenz(art, c, nr);
+    const eigen = Math.min(g, N.gMax, art === 'schiff' && c < SP.STUFE_MAX ? c + N.vorgriff : N.gMax);
+    const kosten = function (gegner, selbst, stueck, paar) { return stueck * SP.vWert(Math.max(0, (gegner / selbst - 1) / (V.je * paar))); };
+    return kosten(wert(S.leben, g, true, S.lebenMehr) * R.waffen.f, wert(S.leben, eigen, true, 0), Q.nWaffen, 1) +
+      kosten(wert(S.schaden, g, false, S.schadenMehr) * R.geraete.f, wert(S.schaden, eigen, false, 0), Q.nGeraete, Q.paar);
+  }
+  /* Zulage der Etappe nr zu ihrer Einnahme (Karte A), 0 = das Geld reicht auch so. Hängt nur von Art, C und Etappe ab. */
+  SP.endlosZulage = function (art, c, nr) {
+    art = art === 'neu' ? 'neu' : 'schiff'; c = klemmC(c);
+    const Z = E.zulage, anteil = E.plaetze[(nr - 1) % E.sektor].anteil, a = Math.max(1, nr - Z.zurueck), b = nr + Z.vor;
+    const soll = Math.max(Z.je * (bedarf(art, c, b) - bedarf(art, c, a)) / (b - a), Z.spuerbar * bedarf(art, c, nr));
+    return Math.min(SP.ECO.cap, Math.max(0, soll * anteil - einnahme(art, c, nr, SP.endlosGefahr(art, c, nr))));
+  };
+
   /* ---------- Startwerte und Verlauf ---------- */
   function mische(seed, nr, karte) {
     let h = (seed >>> 0) ^ 0x9E3779B9;
@@ -286,7 +304,7 @@
     if (!plan.ersatz) entlasten(plan.w, nr, ende.reduce(function (a, w) { return a + w[2]; }, 0));
     const waves = plan.w.waves.concat(ende);
     const bossId = boss ? (plan.ersatz ? E.ersatz.endboss : L.boss) : undefined, S = E.steig, N = E.einnahme;
-    /* Einnahmen (5.1): die Karte hebt den Betrag, nicht die Gefahr, mit der W gerechnet wird */
+    /* Einnahmen (5.1): die Karte hebt den Betrag, nicht die Gefahr, mit der W gerechnet wird. gesamt = Münzen, Abschluss und Prämie; die Zulage (5.5) kommt dazu */
     const rund = function (v) { return Math.round(v / SP.COINS.round) * SP.COINS.round; };
     const gesamt = einnahme(art, c, nr, g0) * K.cr, teil = N.teil[P.abschluss], ref = SP.endlosReferenz(art, c, nr);
     const summe = waves.reduce(function (a, w) { return a + w[2] * SP.ENEMY_MORE * SP.ENEMIES[w[1]].credits; }, 0);
@@ -303,7 +321,7 @@
         tempo: hebel(S.tempo, g), schuss: hebel(S.schuss, g), schussMax: S.schuss.pxMax, takt: hebel(S.takt, g),
         bossHp: boss ? Math.round(wert(S.boss, g, true, S.bossMehr) * ref.waffen.f / 10) * 10 : 0,
         referenz: { waffen: r3(ref.waffen.f), geraete: r3(ref.geraete.f) },   // in hpMul, bossHp und dmgMul schon enthalten
-        einnahme: { gesamt: rund(gesamt), muenzen: rund(gesamt * teil[0]), abschluss: rund(gesamt * teil[1]), praemie: rund(gesamt * teil[2]) }, summe: r2(summe),
+        einnahme: { gesamt: rund(gesamt), muenzen: rund(gesamt * teil[0]), abschluss: rund(gesamt * teil[1]), praemie: rund(gesamt * teil[2]), zulage: rund(SP.endlosZulage(art, c, nr) * K.cr) }, summe: r2(summe),
         grenzen: E.grenzen, brennt: E.brennt, gelaende: plan.gel.art, gelaendeVon: plan.gel.von, gang: plan.gel.gang,
         abschnitte: plan.w.abschnitte, letzte: letzte, seed: saat, versuche: plan.versuche, locker: plan.locker, ersatz: plan.ersatz
       }

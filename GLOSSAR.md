@@ -72,7 +72,8 @@ Das Spiel ist englisch (US-Schreibweise), Quelltext, Bezeichner und Dokumente bl
 | Sold | pay |
 | Meilenstein | milestone |
 | Andenken | keepsake |
-| Rettungskapsel | Escape pod |
+| Wiederholung (nach einer Niederlage) | Retry, retries |
+| Veredelungskasse | Refinement fund |
 | Von null | From scratch |
 | Rückblick | Look Back |
 | Probe | Trial |
