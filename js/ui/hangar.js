@@ -6,7 +6,7 @@
   'use strict';
   const SP = window.SP, UI = SP.ui, H = UI.h, esc = H.esc, btn = H.btn, old = UI.views.hangar;
   /* Klassen nach Preis (bis einschließlich) */
-  const CLASSES = [['Entry', 30000], ['Mid', 200000], ['High', 350000], ['Endgame', Infinity]];
+  const CLASSES = [['Entry', 30000], ['Mid', 200000], ['High', 1000000], ['Endgame', Infinity]];
   let tab = 'schiffe', look = null, seen = '';   // look = angesehenes Schiff; seen = aktives Schiff beim letzten Zeichnen
 
   const classOf = UI.shipClass = function (id) { return CLASSES.findIndex(function (k) { return SP.SHIPS[id].price <= k[1]; }); };
