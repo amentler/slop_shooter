@@ -21,12 +21,14 @@
 #                  Browserprofil; nicht zusammen mit -merken, -vergleichen, -file. echtstart läuft danach allein (misst in echter Zeit)
 #   -nur           nur diese Prüfungen, durch Komma getrennt (z. B. "selbsttest,sim-spiegelmeer")
 #                  Zeitraffer heißen nach der Kennung ihrer Mission (sim-herzwerk), damit eine neue Reihenfolge keine Vergleichswerte vertauscht
+# Alle Bilder nimmt ein einziger Browser nacheinander auf (aufnahme.ps1); nach einem Fehlschlag startet ein neuer.
 # Verglichen wird immer gegen tools\soll.txt (eingecheckt): Fingerabdruck und Titel der Zeitraffer-Läufe.
 # Nicht zwei Läufe gleichzeitig mit demselben -out (gemeinsames Browserprofil).
 param([int]$port = 8080, [string]$base = "", [switch]$file, [string]$merken = "", [string]$vergleichen = "", [switch]$sollSchreiben, [switch]$bilder, [string]$out = "", [string]$nur = "", [int]$teile = 1)
 
 $root = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot "..")).TrimEnd('\')
 $shot = Join-Path $PSScriptRoot "shot.ps1"
+. (Join-Path $PSScriptRoot "aufnahme.ps1")
 $echt = Join-Path $PSScriptRoot "echtstart.ps1"
 $sollDatei = Join-Path $PSScriptRoot "soll.txt"
 if (-not $out) { $out = Join-Path $PSScriptRoot "out" }
@@ -152,7 +154,7 @@ function Read-Titel([string]$datei) {
 }
 
 $server = $null
-$fehler = 0; $abweichungen = 0
+$fehler = 0; $abweichungen = 0; $browser = $null
 $titel = [ordered]@{}
 try {
   # --- Adresse der Arbeitskopie finden ---
@@ -228,13 +230,15 @@ try {
   # --- Bilder, zuletzt und am Stück ---
   foreach ($c in $liste) {
     if (-not ($bilder -or $merken) -and $c[3] -ne "ansicht") { continue }
-    for ($versuch = 1; $versuch -le 4; $versuch++) {   # Edge bleibt beim Aufnehmen gelegentlich hängen (gemessen 2 von 12, seitenunabhängig): bis zu dreimal wiederholen
-      $r = & $shot -name ($c[0] + "-bild") -query $c[1] -size $c[2] -base $(if ($c[4]) { $c[4] } else { $base }) -out $out -profilBehalten -objekt -nurBild
-      if (-not $r.timeout -and (Test-Path -LiteralPath $r.png)) { break }
-      if ($versuch -lt 4) { "Hinweis: Bild von $($c[0]) fehlte, Versuch $($versuch + 1) von 4." }
-    }
     $png = Join-Path $out ($c[0] + ".png"); if (Test-Path -LiteralPath $png) { Remove-Item -LiteralPath $png -Force -Confirm:$false }
-    if ($r.timeout -or -not (Test-Path -LiteralPath $r.png)) { $fehler++; "FEHLER      {0,-17} kein Bild" -f $c[0] } else { Move-Item -LiteralPath $r.png -Destination $png }
+    for ($versuch = 1; $versuch -le 3; $versuch++) {   # Fehlschläge sind die Ausnahme (Messung in aufnahme.ps1) und stehen mit Grund im Protokoll
+      if (-not $browser) { $browser = Start-Aufnahme (Join-Path $out "profil") }
+      $grund = Save-Aufnahme $browser ($(if ($c[4]) { $c[4] } else { $base }) + $c[1]) $c[2] $png
+      if (-not $grund) { break }
+      Stop-Aufnahme $browser; $browser = $null
+      if ($versuch -lt 3) { "Hinweis: Bild von $($c[0]) fehlte ($grund), Versuch $($versuch + 1) von 3." }
+    }
+    if ($grund -or -not (Test-Path -LiteralPath $png)) { $fehler++; "FEHLER      {0,-17} kein Bild: {1}" -f $c[0], $grund }
   }
 
   # --- Titel merken, Sollwerte schreiben ---
@@ -252,6 +256,7 @@ try {
     }
   }
 } finally {
+  Stop-Aufnahme $browser
   Remove-Profil
   if ($server -and -not $server.HasExited) { Stop-Process -Id $server.Id -Force; "Eigener Server (Prozess $($server.Id)) beendet." }
   $n = $liste.Count
