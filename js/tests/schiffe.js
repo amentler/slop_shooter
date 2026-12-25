@@ -49,7 +49,7 @@
     const turm = L('igel', ['laser:1', 'kanone:1']).filter(function (w) { return w.art === 'turm'; })[0], seite = L('schildwall', ['blase:1', 'blase:1', 'blase:1']);
     ok('S Drehturm des Igels zielt selbst; Bollwerk feuert zu beiden Seiten, Tandem nach hinten', !!turm && turm.aim === true && !turm.co && near(turm.mf, 0.8) && !L('igel', ['laser:1'])[0].aim && seite.map(function (w) { return w.dir; }).join() === '-90,0,90' && L('tandem', ['blase:1', 'blase:1'])[1].dir === 180);
 
-    /* Oberklasse (BALANCE.md 25): Preisreihe, Drehtürme der Sentinel, die Aegis ist kein doppeltes Schiff mehr */
+    /* Oberklasse (BALANCE.md 26): Preisreihe, Drehtürme der Sentinel, die Aegis ist kein doppeltes Schiff mehr */
     const voll = function (id) { wipe(); SP.newShip(id); SP.ATTRS.forEach(function (a) { SP.save.ships[id].attrs[a.id] = SP.attrMax(id, a.id) * SP.ATTR_PTS; }); const e = {}; SP.EQ_KINDS.forEach(function (k) { e[k] = D[id][SP.EQ_SLOT[k]]; }); SP.devFit(id, e, 4, 4); const v = SP.shipStats(id); return v.hull + v.shield; };
     const reihe = ['corsair', 'posten', 'banshee', 'aegis', 'seraph'], lc = voll('corsair'), la = voll('aegis'), lb = voll('banshee');
     ok('S Oberklasse: jedes Schiff kostet mindestens das Anderthalbfache des vorigen, die neuen werden nacheinander frei, die Juggernaut kostet mehr als alle anderen zusammen', reihe.every(function (id, i) { return !i || D[id].price >= 1.5 * D[reihe[i - 1]].price; }) &&

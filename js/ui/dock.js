@@ -84,10 +84,13 @@
       for (let i = 0; i < it.length; i++) for (let j = i + 1; j < it.length; j++) {
         const a = it[i], b = it[j], need = a.r + b.r + GAP, dx = a.x - b.x, dy = a.y - b.y;
         if (dx * dx + dy * dy >= need * need - 0.01) continue;
-        const q = Math.abs(a.x) > Math.abs(b.x) || (Math.abs(a.x) === Math.abs(b.x) && a.y > b.y) ? a : b, o = q === a ? b : a;
-        if (Math.abs(q.x) > Math.abs(o.x)) {
+        if (a.ax && Math.abs(a.ax + b.ax) < 0.01 && Math.abs(a.ay - b.ay) < 0.01) {   // Spiegelpaar dicht an der Mittelachse (Zwillingsrohre im Bug): beide gleich weit nach außen
+          const halb = Math.sqrt(Math.max(0, need * need - dy * dy)) / 2; a.x = a.ax > 0 ? halb : -halb; b.x = -a.x; moved = true; continue;
+        }
+        const q = Math.abs(a.ax) > Math.abs(b.ax) || (Math.abs(a.ax) === Math.abs(b.ax) && a.y > b.y) ? a : b, o = q === a ? b : a;   // außen ist, wer am Rumpf weiter außen sitzt: So überholt keine Fassung die andere, links und rechts bleiben gleich
+        if (Math.abs(q.ax) > Math.abs(o.ax)) {
           const ddy = q.y - o.y;
-          q.x = o.x + (q.x > o.x ? 1 : -1) * Math.sqrt(Math.max(0, need * need - ddy * ddy));
+          q.x = o.x + (q.ax > o.ax ? 1 : -1) * Math.sqrt(Math.max(0, need * need - ddy * ddy));
         } else q.y = o.y + need;
         moved = true;
       }
@@ -104,10 +107,10 @@
     let sx = 0, top = 0, bot = 0;
     for (let i = 0; i < pts.length; i += 2) { sx = Math.max(sx, Math.abs(pts[i])); top = Math.min(top, pts[i + 1]); bot = Math.max(bot, pts[i + 1]); }
     dz.forEach(function (n) { bot = Math.max(bot, n[1] + 10); });   // Flamme im Leerlauf
-    const eng = h < 230, sMin = eng ? 1.5 : S_MIN, dMin = eng ? 44 : 54, cone = eng ? 8 : CONE;   // flache Bucht (über dem Blatt einer Waffe am Handy): kleinere Fassungen, kürzere Kegel
+    const eng = h < 230, klein = eng || (ship.mounts || []).length > 5, sMin = eng ? 1.5 : S_MIN, dMin = klein ? 44 : 54, cone = eng ? 8 : CONE;   // flache Bucht (über dem Blatt einer Waffe am Handy): kleinere Fassungen, kürzere Kegel; sechs und mehr Fassungen (Juggernaut): ebenfalls 44 px, sonst passen sie am Handy nicht nebeneinander
     for (let s = S_MAX; ; s -= 0.25) {
       const d = Math.max(dMin, Math.min(68, Math.round(s * 6.2)));
-      const items = (ship.mounts || []).map(function (m) { return { ax: m.x * s, ay: m.y * s, x: m.x * s, y: m.y * s, r: Math.max(eng ? 44 : 0, d + (m.haupt ? 8 : m.leicht ? -6 : 0)) / 2, m: m }; });
+      const items = (ship.mounts || []).map(function (m) { return { ax: m.x * s, ay: m.y * s, x: m.x * s, y: m.y * s, r: Math.max(klein ? 44 : 0, d + (m.haupt ? 8 : m.leicht ? -6 : 0)) / 2, m: m }; });
       const co = withCo && ship.co ? { ax: ship.co.x * s, ay: ship.co.y * s, x: ship.co.x * s, y: ship.co.y * s, r: Math.max(eng ? 22 : 24, (d - 8) / 2), co: true } : null;
       relax(co ? items.concat([co]) : items);
       let ex = sx * s, t = top * s, b = bot * s;

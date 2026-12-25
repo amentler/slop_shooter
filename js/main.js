@@ -584,7 +584,7 @@
       return [[390, 320], [520, 342], [460, 660], [380, 300]].every(function (b) {
         const P = SP.ui.dock.plan(id, b[0], b[1], SP.SHIPS[id].xCopilot > 0), all = P.items.concat(P.co ? [P.co] : []);
         return P.s >= 3 && all.length === SP.SHIPS[id].slots + (P.co ? 1 : 0) && all.every(function (a, i) {
-          return a.r >= 24 && P.cx + a.x - a.r >= 0 && P.cx + a.x + a.r <= b[0] && P.cy + a.y - a.r >= 0 && P.cy + a.y + a.r <= b[1] &&
+          return a.r >= (SP.SHIPS[id].mounts.length > 5 ? 22 : 24) && P.cx + a.x - a.r >= 0 && P.cx + a.x + a.r <= b[0] && P.cy + a.y - a.r >= 0 && P.cy + a.y + a.r <= b[1] &&
             all.every(function (c, j) { return j <= i || Math.sqrt((a.x - c.x) * (a.x - c.x) + (a.y - c.y) * (a.y - c.y)) >= a.r + c.r; });
         });
       });

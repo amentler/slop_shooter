@@ -61,7 +61,7 @@ Messung nachgestellt. Die Zeilen der übrigen Schiffe in Abschnitt 1 sind weiter
 
 ### 0.1 Oberklasse und Überschiff (25.12.2026)
 
-Vier weitere Schiffe füllen die Preisreihe hinter der Corsair; Messung und Begründung in `BALANCE.md` 25. Richtwert für den
+Vier weitere Schiffe füllen die Preisreihe hinter der Corsair; Messung und Begründung in `BALANCE.md` 26. Richtwert für den
 Preis sind 40 bis 50 % des Budgets „Passend" der Mission, für die das Schiff gedacht ist (`GELDKURVE.md`). Zugleich geändert:
 Corsair 120 000 → 180 000, Aegis 750 000 → 900 000 und schwächer (Hülle 170 → 115, Schild 90 → 55, Aufladung 11 → 9,
 Kühlung 28 → 17, Schaden 1,3 → 1,2).
@@ -82,6 +82,9 @@ Kühlung 28 → 17, Schaden 1,3 → 1,2).
   der Schild ist sofort voll, Geschosse im Umkreis von 150 verglühen. Der Preis liegt über dem, was die Kampagne bis
   Mission 11 an Budget vorsieht (6,1 Mio) – ein Ziel für Wiederholungen der letzten Missionen und den Endlosmodus.
 - **Hangar:** Klasse „High" reicht jetzt bis 1 000 000 (Sentinel, Banshee, Aegis), „Endgame" darüber (Seraph, Juggernaut).
+- **Dock:** Schiffe mit mehr als fünf Fassungen (Juggernaut) bekommen Fassungen von 44 px statt 54, alle gleich groß; so
+  stehen sieben bei 378 und 320 px Breite nebeneinander. Zwillingsrohre dicht an der Mittelachse (Sentinel, Seraph) rücken
+  beide gleich weit nach außen, statt dass die rechte nach hinten rutscht.
 
 ## 1. Die 20 Schiffe
 
