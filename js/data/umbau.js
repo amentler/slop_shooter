@@ -142,7 +142,7 @@
   /* Endgegner der Mission 8 (SP.KAMPAGNE.schlundBoss in js/data/kampagne.js): 'erebos' oder 'nyx'. Nyx kommt mit Waffen der Beutestufe dieser Mission und Leben für
      denselben Platz; Erebos gilt mit dem Sieg trotzdem als besiegt (bossVon), damit der Endlosmodus ihn kennt. Sein Black Sun gäbe es dann nur dort. */
   const BOSS8 = { erebos: { boss: 'erebos', bossVon: undefined, bossHp: 2, bossDmg: 0.5, nyxStufe: undefined, desc: SP.UMBAU.schlund.desc },
-    nyx: { boss: 'nyx', bossVon: 'erebos', bossHp: 3.2, bossDmg: 1.2, nyxStufe: 7, desc: 'Everything falls into the hole. The guards wear shields: lasers break them, falling rocks smash them. And Nyx is back.' } };
+    nyx: { boss: 'nyx', bossVon: 'erebos', bossHp: 2.6, bossDmg: 0.6, nyxStufe: 7, desc: 'Everything falls into the hole. The guards wear shields: lasers break them, falling rocks smash them. And Nyx is back.' } };
   SP.schlundBoss = function (id) { Object.assign(SP.UMBAU.schlund, BOSS8[id] || BOSS8.erebos); };
   SP.schlundBoss(SP.KAMPAGNE.schlundBoss);
 })();
