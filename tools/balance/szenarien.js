@@ -47,6 +47,20 @@
     return 'szwerte';
   };
 
+  /* ?m=szstrom: Wem droht der Totalausfall? Bedarf im Gefecht (SP.dauerStrom, schon überhitzte Zeit nicht abgezogen) und Höchstbedarf gegen den Ertrag,
+     je Szenario gedrosselt und mit voller Feuerrate, danach jedes Schiff voll ausgebaut (Schnellwahl „voll“). */
+  M.szstrom = function (T) {
+    const SP = T.SP, P = SP.pruefstand, z = [['Ausrüstung', 'Ertrag', 'Bedarf gedrosselt', 'leer nach s', 'Bedarf voll', 'leer nach s', 'Höchstbedarf voll', 'leer nach s', 'Hitze:Kühlung voll']], leer = function (x) { return x === Infinity ? 'nie' : f0(x); };
+    oeffnen(SP);
+    const zeile = function (name, art) {
+      art(false); let w = werte(SP); const g = SP.dauerStrom(w.st, SP.shipLoadout(w.st)); art(true); w = werte(SP); const v = SP.dauerStrom(w.st, SP.shipLoadout(w.st));
+      z.push([name, f1(w.st.energyGen), f1(g.bedarf), leer(g.leerNach), f1(v.bedarf), leer(v.leerNach), f1(w.E.hoechst), leer(w.E.leerNach), f1(w.H.gen) + ' : ' + f1(w.H.cool)]);
+    };
+    wahl(T).forEach(function (s) { zeile(s.id + ' ' + SP.SHIPS[s.schiff].name, function (voll) { if (voll) P.setze(SP.szenario.bau(s), true); else SP.szenario.laden(s); }); });
+    Object.keys(SP.SHIPS).forEach(function (id) { zeile('voll ' + SP.SHIPS[id].name, function () { P.setze(P.schnell(P.norm({ schiff: id }), 'voll'), true); }); });
+    tabelle(T, z); return 'szstrom';
+  };
+
   /* ?m=sztempo: Tempo, Wendigkeit und Zeit für eine halbe Feldbreite je Schiff, frisch, halb und voll ausgebaut (Schnellwahl des Prüfstands), im Flug gemessen;
      &weg=360 anderer Weg in Einheiten; ziehen = der Finger springt um diesen Weg, Taste = gehaltene Pfeiltaste. Dazu das Tempo der Geschosse je Mission (Grundtempo 185). */
   M.sztempo = function (T) {

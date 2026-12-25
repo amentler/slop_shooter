@@ -14,7 +14,7 @@
   };
   /* Sekunden Ansage: nie unter M.warn; dazu zählt, was die Wand vom Rand bis kurz vor den Startplatz des Schiffs fliegt */
   sys.wandAnsage = function (l, tempo) {
-    const kraft = SP.ENERGY.WEAPON_MIN + (1 - SP.ENERGY.WEAPON_MIN) * Math.min(1, G.S.p.pf === undefined ? 1 : G.S.p.pf), lade = l.reduce(function (n, w) { return Math.max(n, 1 / w.rate); }, 0) / kraft;
+    const lade = l.reduce(function (n, w) { return Math.max(n, 1 / w.rate); }, 0);
     return Math.max(M.warn, lade + M.reserve - (V.H - V.bot - 82 - M.vor) / tempo);
   };
   G.TER.wand = {

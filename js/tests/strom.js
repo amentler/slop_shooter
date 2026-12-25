@@ -47,12 +47,12 @@
     });
     ok('E Angebote für leere Fassungen warnen vor dem Kauf genau dann, wenn der Strom danach nicht reicht', treffer > 0 && !falsch);
     /* Bild ohne Dauer und das Rettungsnetz: Hitze, Energie und Schusszeit bleiben gültige Zahlen */
-    { const G = SP.game, gut = function (S) { return [S.p.heat, S.p.energy, S.p.pf, S.p.kuehl, S.p.hull, S.p.shield, S.p.x, S.p.y].concat(S.weapons.map(function (w) { return w.fireT; })).every(isFinite); };
+    { const G = SP.game, gut = function (S) { return [S.p.heat, S.p.energy, S.p.kuehl, S.p.hull, S.p.shield, S.p.x, S.p.y].concat(S.weapons.map(function (w) { return w.fireT; })).every(isFinite); };
     SP.resetSave(); G.start(0); let D = G.dev(), S = D.S, schuss = 0; const lauf = function (n) { for (let i = 0; i < n; i++) { D.update(1 / 60); schuss = Math.max(schuss, S.pb.length); } };
     D.update(0); lauf(60);
     ok('E Ein erstes Bild von 0 ms verdirbt weder Hitze noch Energie, die Waffen feuern', gut(S) && S.t > 0.99 && S.t < 1.01 && S.p.heat > 0 && schuss > 0 && !S.geheilt);
     G.start(0); D = G.dev(); S = D.S; G.sys.updatePlayer(0); const c1 = gut(S); schuss = 0;
-    ['heat', 'energy', 'pf', 'shield'].forEach(function (k) { S.p[k] = NaN; }); S.weapons[0].fireT = NaN; const x = D.spawnEnemy('panzer', 200, 200); x.hp = NaN; lauf(60);
+    ['heat', 'energy', 'shield'].forEach(function (k) { S.p[k] = NaN; }); S.weapons[0].fireT = NaN; const x = D.spawnEnemy('panzer', 200, 200); x.hp = NaN; lauf(60);
     ok('E Rettungsnetz: ungültige Werte werden ersetzt, der Flug geht weiter und schießt', c1 && gut(S) && S.geheilt === 1 && schuss > 0 && isFinite(x.hp)); G.stop(); }
     UI.ws.select(null); UI.show('menu'); SP.importSave(keep);
   });

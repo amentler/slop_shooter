@@ -35,8 +35,8 @@
     if (q < b.unten) b.unten = q;
     b.rest = Math.min(b.rest, (p.hull + p.shield) / (S.st.hull + S.maxShield));
     b.zeit += dt; if (p.vx * p.vx + p.vy * p.vy > v * v) b.weg += dt;
-    if (!p.overheat) { for (const w of S.weapons) if (w.on) an++; if (an) b.feuer += dt * an / S.weapons.length; }
-    if (q < 0.3) { b.tief += dt; if (p.energy <= 0) b.leer += dt; }
+    if (!p.overheat && !(p.aus > 0)) { for (const w of S.weapons) if (w.on) an++; if (an) b.feuer += dt * an / S.weapons.length; }
+    if (q < 0.3) { b.tief += dt; if (p.aus > 0) b.leer += dt; }
     if (boss) { b.boss = boss; b.bossT += dt; }
   };
   /* Bild der Bildschleife: abstand = ms seit dem letzten. Tiefstwert über Fenster von einer Sekunde, damit ein einzelner Ruckler nicht zählt. */

@@ -19,7 +19,7 @@
     while (r.n * T <= z + 1e-9 && r.n * T <= b.E.dauer + 1e-9) { const f = z > a ? cap((r.n * T - a) / (z - a), 0, 1) : 1; r.x.push(r.px + (p.x - r.px) * f); r.y.push(r.py + (y - r.py) * f); r.n++; }
     r.px = p.x; r.py = y;
     if (r.w !== S.weapons && S.weapons.length === r.an.length) r.w = S.weapons;   // eingesammelte Aufwertung: dieselben Plätze, neue Werte
-    const frei = !p.overheat && !(p.stunT > 0) && !(p.flingT > 0) && !p.dead && !S.over;
+    const frei = !p.overheat && !(p.aus > 0) && !(p.stunT > 0) && !(p.flingT > 0) && !p.dead && !S.over;
     r.w.forEach(function (w, i) {
       if (w.charge) { if (w.fireT > r.ladung[i] + 0.001) r.ev.push([a, i, 2]); r.ladung[i] = w.fireT; return; }
       const an = frei && w.on; if (an !== r.an[i]) { r.an[i] = an; r.ev.push([a, i, an ? 1 : 0]); }
@@ -99,7 +99,7 @@
     if (b.E.boss) { sys.spawnBoss(); const e = S.boss; e.imEcho = true; e.def = Object.assign({}, e.def, { zeit: Q.boss.zeit, treffer: treffer }); e.hp = e.maxhp = Q.boss.hp; e.x = W / 2; }
   }
   function modus(b, m) { b.modus = m; b.m = 0; }
-  function erholen() { const S = G.S, p = S.p; p.shield = S.maxShield; p.energy = S.st.energyCap; p.heat = 0; p.overheat = false; p.sDelay = 0; S.weapons.forEach(function (w) { w.salvoN = 0; w.burstT = 0; w.sogT = 0; }); }
+  function erholen() { const S = G.S, p = S.p; p.shield = S.maxShield; p.energy = S.st.energyCap; p.aus = p.warn = 0; p.heat = 0; p.overheat = false; p.sDelay = 0; S.weapons.forEach(function (w) { w.salvoN = 0; w.burstT = 0; w.sogT = 0; }); }
   /* Alles auf Anfang des Durchgangs: gleiche Gegner an gleichen Stellen, dazu die neuen Gruppen aller bisherigen Durchgänge */
   function beginn(b) {
     const S = G.S, E = b.E; b.t = b.z = 0; b.haelt = E.knoten.map(function () { return 0; }); b.voll = E.knoten.map(function (k, i) { return halter(b, i); }); b.film = []; b.kelch = false; b.klang = -1; b.kelchT = 0;

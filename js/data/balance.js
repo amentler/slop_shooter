@@ -66,12 +66,16 @@
                 Anziehen), Sitz des Co-Piloten (während seine Waffe feuert)
        cool   – Kühlung: Strom je abgeführter Hitzeeinheit, von 0 bis cool × Kühlung des Schiffs bei voller Auslastung
        weapon, weaponLvl – jede eingeschaltete Waffe und je weitere Stufe; Waffenkühler: SP.WCOOL. Ohne Gegner im Feld nur idle davon
-     Ist der Speicher leer, arbeiten Antrieb, Schild, Reparatur und Waffen nur noch im Verhältnis Erzeugung/Bedarf, nie unter
-     BOOST_MIN des Tempos und WEAPON_MIN der Feuerrate (die Hitze sinkt mit); die Kühlung selbst fällt nie aus.
+     Ist der Speicher leer, fällt das Schiff ganz aus (SP.AUSFALL, js/game/strom.js); die Kühlung selbst arbeitet weiter.
      ueblich = Anteil der Zeit, in dem diese Komponenten im Gefecht laufen (für SP.dauerStrom; so gewählt, dass gedrosselte Szenarien kaum noch leer laufen, BALANCE.md 18.5).
      skill = Energie je Einsatz der Schiffsfähigkeit. Rechnung für Anzeige und Auswerter: SP.energieBilanz (js/model/stats.js). */
-  SP.ENERGY = { cap: 100, gen: 10, boostBase: 1.2, shieldBase: 1.5, cool: 0.42, weapon: 0.9, weaponLvl: 0.15, idle: 0.25, BOOST_MIN: 0.55, WEAPON_MIN: 0.55, skill: 20, ueblich: { antrieb: 0.4, schild: 0.3, reparatur: 0.3, magnet: 0.1 },
+  SP.ENERGY = { cap: 100, gen: 10, boostBase: 1.2, shieldBase: 1.5, cool: 0.42, weapon: 0.9, weaponLvl: 0.15, idle: 0.25, skill: 20, ueblich: { antrieb: 0.4, schild: 0.3, reparatur: 0.3, magnet: 0.1 },
     geraet: { boost: [8.8, 1.2], shield: [4.8, 1], repair: [4, 1], tractor: [2, 1], copilot: [2, 0.5] } };
+  /* Totalausfall bei Energie 0: dauer = Sekunden ohne Waffen, Schild, Fähigkeit und Antrieb, start = Anteil des Speichers nach dem
+     Hochfahren, anlauf = Sekunden danach, in denen kein neuer Ausfall beginnt. warnung und dringend = Anteile, ab denen das Schiff warnt,
+     abstand = so weit muss es darüber steigen, bis die Warnung endet, tipp = Sekunden, die der Hinweis steht. reserve: darunter
+     leeren nur noch feuernde Waffen samt ihrer Kühlung den Speicher, Schild, Reparatur und Magnet bekommen, was der Generator übrig hat. */
+  SP.AUSFALL = { dauer: 2, start: 0.3, anlauf: 1, warnung: 0.25, dringend: 0.1, abstand: 0.04, tipp: 3, reserve: 0.12 };
   /* Waffenkühler: jeder Waffenplatz (auch der des Co-Piloten) hat einen eigenen Kühlplatz. Ein eingebauter Kühler
      senkt die Hitze dieser Waffe um cut, zieht aber draw Energie pro Sekunde, solange die Waffe feuert. */
   SP.WCOOL = { price: 2000, cut: 0.4, cutPer: 0.1, draw: 3.1, drawPer: 0.8 };   // cut und draw bei Stufe 1, +cutPer und +drawPer je weiterer Stufe (bis EQ_MAX_LVL)
@@ -214,7 +218,7 @@
     rate: { name: 'Feuerrate-Upgrade', short: 'Feuerrate', per: 0.15, heat: 0.05, heat3: 0.0034, color: '#ffe066', sym: 'F', desc: '+15 % Schussfrequenz für eine Waffe – und noch deutlich mehr Hitze.' },
     crit: { name: 'Krit-Upgrade', short: 'Krit', per: 0.04, color: '#ff6ad5', sym: 'K', desc: '+4 % Chance auf kritische Treffer (doppelter Schaden) für eine Waffe.' }
   };
-  SP.HEAT_RESUME = 70;
+  SP.HEAT_RESUME = 50;   // [A] nach dem Überhitzen feuern die Waffen erst wieder, wenn die Hitze auf die Hälfte gefallen ist
   SP.HEAT_LADUNG = 90;   // höchste Hitze einer einzelnen Ladung (Superwaffen)
 
   /* ---------- Drops während einer Mission ----------

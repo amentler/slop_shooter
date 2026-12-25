@@ -53,6 +53,13 @@
   function schwelle(k, v, ein, aus) { an[k] = an[k] ? (ein > aus ? v > aus : v < aus) : (ein > aus ? v >= ein : v <= ein); return an[k]; }
   let lernt = false;
   function wort(k, w, name) { setz('wort-' + k, w || (lernt ? name : ''), function (v) { H_['w' + k].textContent = v; }); }
+  /* Meldung zur Energie unter dem Bossbalken: im Ausfall die Restzeit, davor einmal je Flug der Hinweis */
+  function ausfall(S, p) {
+    const el = H_.ausfall, tot = p.aus > 0, tipp = !tot && S.stromTip > S.t && p.warn > 0 && !S.over;
+    setz('ausfall', tot ? 'tot' : tipp ? 'tipp' : '', function (v) { el.className = v; el.hidden = !v; });
+    if (tot) { setz('ausfall-t', 'POWER FAILURE ' + p.aus.toFixed(1) + ' s', function (v) { el.firstElementChild.textContent = v; }); breite('ausfallbar', 100 * (1 - p.aus / SP.AUSFALL.dauer)); }
+    else if (tipp) setz('ausfall-t', 'Low power: switch a weapon off', function (v) { el.firstElementChild.textContent = v; });
+  }
   function hud(reset) {
     const S = SP.game.S;
     if (reset || !H_.hull) {
@@ -63,29 +70,30 @@
       });
       H_.block = document.getElementById('hud-block'); H_.waffen = document.getElementById('hud-weapons');
       lernt = !S.test && !SP.save.balken;
-      ['hull', 'shield', 'heat', 'energy', 'credits', 'boss', 'bossbar', 'bosssch', 'bossname', 'skill'].forEach(function (k) { H_[k] = document.getElementById('hud-' + k); });
+      ['hull', 'shield', 'heat', 'energy', 'credits', 'boss', 'bossbar', 'bosssch', 'bossname', 'skill', 'ausfall', 'ausfallbar'].forEach(function (k) { H_[k] = document.getElementById('hud-' + k); });
       H_.skill.textContent = S.ship.skill ? S.ship.skill.name : ''; H_.skill.style.display = S.ship.skill ? '' : 'none';   // Schiffe ohne Fähigkeit haben keinen Knopf
+      H_.bheat.style.setProperty('--marke', SP.HEAT_RESUME + '%');   // ab hier feuern die Waffen nach dem Überhitzen wieder
       SP.gfx.knopfblock();
     }
     const p = S.p;
     breite('hull', 100 * p.hull / S.st.hull);
     breite('shield', 100 * p.shield / S.maxShield);
     if (lernt && S.t > LERNEN) { lernt = false; SP.save.balken = 1; SP.persist(); }
-    const en = 100 * p.energy / S.st.energyCap, leer = p.pf < 1, heiss = schwelle('heiss', p.heat, 80, 74), knapp = schwelle('knapp', en, 20, 25);
-    breite('heat', p.heat); breite('energy', en);
+    const en = 100 * p.energy / S.st.energyCap, leer = p.aus > 0, heiss = schwelle('heiss', p.heat, 80, 74), knapp = p.warn > 0;   // Schwellen der Energie: SP.AUSFALL
+    breite('heat', p.heat); breite('energy', leer ? 0 : en);
     klasse('h-warn', H_.bheat, 'warn', heiss || p.overheat); klasse('h-over', H_.bheat, 'over', p.overheat); klasse('pause', H_.waffen, 'pause', p.overheat);
-    klasse('e-warn', H_.benergy, 'warn', knapp || leer); klasse('e-over', H_.benergy, 'over', leer); klasse('e-ruhig', H_.benergy, 'ruhig', !lernt && !schwelle('mittel', en, 60, 64));
+    klasse('e-warn', H_.benergy, 'warn', knapp || leer); klasse('e-over', H_.benergy, 'over', leer || p.warn > 1); klasse('e-aus', H_.benergy, 'aus', leer); klasse('w-aus', H_.block, 'aus', leer); ausfall(S, p); klasse('e-ruhig', H_.benergy, 'ruhig', !lernt && !schwelle('mittel', en, 60, 64));
     wort('hull', '', 'Leben'); wort('shield', '', 'Schild');
-    wort('heat', p.overheat ? 'Überhitzt' : heiss ? 'Heiß' : '', 'Hitze'); wort('energy', leer ? 'Energie leer' : knapp ? 'Energie knapp' : '', 'Energie');
+    wort('heat', p.overheat ? 'Überhitzt' : heiss ? 'Heiß' : '', 'Hitze'); wort('energy', leer ? 'No power' : p.warn > 1 ? 'Power critical' : knapp ? 'Low power' : '', 'Energie');
     if (H_.shown !== S.credits) { H_.shown = S.credits; H_.credits.textContent = SP.util.fmt(S.credits); }
-    if (S.ship.skill) { setz('cd', (p.cd / p.cdMax).toFixed(2), function (v) { H_.skill.style.setProperty('--cd', v); }); klasse('bereit', H_.skill, 'ready', p.cd <= 0); }
+    if (S.ship.skill) { setz('cd', (p.cd / p.cdMax).toFixed(2), function (v) { H_.skill.style.setProperty('--cd', v); }); const kraft = SP.game.sys.stromReicht(SP.ENERGY.skill); klasse('bereit', H_.skill, 'ready', p.cd <= 0 && kraft); klasse('kraftlos', H_.skill, 'kraftlos', p.cd <= 0 && !kraft); }
     const bl = SP.gfx.view.block; klasse('drunter', H_.block, 'drunter', p.y > bl[2] - 14 && p.x > bl[0] - 14 && p.x < bl[1] + 14);   // Schiff unter den Knöpfen: sie werden durchsichtig
     const wbs = document.getElementById('hud-weapons').children;
     for (let i = 0; i < S.weapons.length && i < wbs.length; i++) {
       const w = S.weapons[i];
       if (!w.charge) continue;
       wbs[i].style.setProperty('--k', Math.max(0, Math.min(1, 1 - w.fireT * w.rate)).toFixed(3));
-      wbs[i].classList.toggle('ready', !!w.ready && !p.overheat);
+      wbs[i].classList.toggle('ready', !!w.ready && !p.overheat && !leer);
     }
     const B = S.boss || S.guard;   // Boss oder Wächter am Ende einer Etappe
     if (B) {

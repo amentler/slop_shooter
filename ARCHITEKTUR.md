@@ -129,6 +129,7 @@ Reihenfolge = Ladereihenfolge in `index.html`. Eine Datei darf **beim Laden** nu
 | `js/game/drops.js` (U3) | Münzen, Drops, Einsammeln. | Balancing |
 | `js/game/impact.js` | Trefferwirkungen am Spielerschiff: Stoß, Schleudern durch Bosse, Betäubung, Festhalten; Wackeln, Randschein, Vibration. | Balancing |
 | `js/game/status.js` (C2) | Zustände und Reaktionen an Gegnern. | Waffen |
+| `js/game/strom.js`, `js/tests/ausfall.js` | Energieverbrauch je Bild, Vorwarnung, Totalausfall (`p.aus` = Restzeit, `sys.stromReicht`, `sys.stromZahle`); Werte `SP.AUSFALL`. | Balancing |
 | `js/game/einschlag.js`, `js/gfx/einschlag.js`, `js/tests/einschlag.js` | Gegnergeschosse enden am eigenen Schiff (Trefferkreis, Umriss, Schonzeit), Einschlag je Art, Durchgang von Strahl und Welle. | Gegner |
 | `js/model/schild.js`, `js/game/schild.js`, `js/gfx/schild.js`, `js/tests/schild.js` | Schilde der Gegner: `def.schild = { teil, nach, rate, pause, farbe, r, bruch }`, `sys.schildAn(e, o)`, `sys.schildAus(e)`, `e.sch`, `e.schMax`, `e.schBruch`; `e.wund = { bis, x }` = nimmt auf Zeit mehr Schaden; `sys.woher` = Waffe des laufenden Treffers. Waffeneigenschaften Durchdringen und Brechen. | Gegner |
 | `js/game/korona.js`, `js/gfx/korona.js`, `js/tests/korona.js` | Schild des Erebos als Teil des Kampfs: Aufbau je Phase, Bruch, Hinweis; Flammen und offener Kern. | Gegner |

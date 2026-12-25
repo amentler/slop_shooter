@@ -351,7 +351,7 @@
       if (p.dead) continue;
       const dx = b.x - p.x, dy = b.y - p.y;
       if (p.skill === 'schild') { if (dx * dx + dy * dy < 32 * 32) { b.dead = true; FX.einschlag(b, true, false); } continue; }
-      if (p.reflectT > 0 && p.skill !== 'phase') { // Reflexionsschild wirft Geschosse als eigene zurück
+      if (p.reflectT > 0 && !(p.aus > 0) && p.skill !== 'phase') { // Reflexionsschild wirft Geschosse als eigene zurück
         if (dx * dx + dy * dy < 30 * 30) {
           b.dead = true;
           S.pb.push({ x: b.x, y: b.y, vx: -b.vx * 1.6, vy: -b.vy * 1.6, form: 'orb', dmg: b.dmg * 2 + 10, r: 4.5 * K.shot, z: K.shot,
