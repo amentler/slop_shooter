@@ -15,7 +15,7 @@ Die Vorgaben weiter unten sind der Wortlaut vom Morgen; ihre Angaben „in Arbei
 
 | Thema | Betroffene Dateien |
 |---|---|
-| **Laptop A:** Resistenzen der Bosse, dabei Mission 8 und 11 wieder fordernder (Zweig `resistenz`); danach Aufräumen der Grundlagen (Zweig `fundament`) | `js/game/resistenz.js`, `js/data/balance.js` |
+| **Laptop A:** Aufräumen der Grundlagen, Regelprüfung (Zweig `fundament`) | `tools/regeln.ps1`, danach einzelne große Dateien unter `js/` |
 An diesen Dateien bitte nichts Größeres umbauen, ohne sich vorher abzustimmen.
 
 ## Vorgaben des Auftraggebers vom 25.12.2026
