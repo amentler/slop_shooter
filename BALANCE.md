@@ -1269,6 +1269,170 @@ Mission 8, Grenze 0,3: Pilot 4 >7 / >7 / 3,0 → >7 / >6,8 / 2,5, Pilot 6 >4,8 /
 - Kernschmelze (Stufe 7, + 10 % Tempo), Prüfpilot über den kühlen Weg, acht Flüge: weiter 8 von 8 Siege, Rest am Kern 52 bis 55 % → 33 bis 42 %; über den heißen Weg unverändert 84 %.
 - Endlosmodus: Geschosse des Grundtempos 185 kommen ab Stufe 3 über die Grenze `steig.schuss.pxMax` 340 und werden dort gekappt; das ist so gewollt. Die Treffergrenze richtet sich auch dort nach der Stufe.
 
+## 22. Treffer mit Folgen: Schild, Bossschaden, Wächter (25.12.2026)
+
+Anlass: zwei Flüge des Auftraggebers in den Sondereinsätzen „Auf Armlänge" und „Fünf Schuss", beide im ersten Versuch gewonnen, Urteil „zu leicht", Treffer „nicht wirklich gemerkt". Die Trefferzahl lag im Ziel
+(6,3 und 7,4 je Minute), der tiefste Stand nicht (56 und 67 % statt 5 bis 40 %): Der Schild lud im Flug 94 % dessen nach, was er verlor (1 098 von 1 162 und 1 069 von 1 139, später gegen Arachne 379 von 406).
+Zwischen zwei Treffern lagen im Mittel 8 bis 9,5 s; ein mittlerer Treffer (54 und 98) war nach 2,6 s Pause in 3,5 bis 4,5 s wieder geladen.
+
+Gemessen mit `tools/balance/szenarien.ps1 -query "?m=szpilot&pilot=6&seeds=1,2,3,4&…"` (Pilot 6, vier Reihen, Stufe 1 bis 6 und die drei Sondereinsätze). Vier Reihen streuen um etwa einen halben Versuch. Der Pilot
+wird gebündelter getroffen als der Auftraggeber: Bei ihm ist der Schild fast nie voll, deshalb sinkt sein nachgeladener Anteil weniger, als die Zahlen des Auftraggebers erwarten lassen.
+
+### 22.1 Schild: Ladepause und Aufladung
+
+| Wert | alt → neu |
+|---|---|
+| `SP.SHIELD_DELAY` (Pause nach jedem Treffer, jeder weitere beginnt sie neu) | 2,6 → 4,2 s |
+| `SP.SHIELD_RATE` (neu: Faktor auf die Aufladung aller Schiffe, wirkt in `SP.shipStats`, Anzeige stimmt) | 1 → 0,7 |
+| `SP.SHIELD_DELAY_MIN` (kürzeste Pause, auch mit zwei Schnellladern) | 0,8 → 2 s |
+
+Die Regel selbst ist unverändert: Ein Treffer setzt die Pause, danach lädt der Schild gleichmäßig, solange Energie da ist. Schnelllader (− 0,9 s, + 8,5/s vor dem Faktor) und das Attribut wirken wie bisher. Ein Treffer
+von 30 % des Schilds ist ohne Geräte jetzt nach 6,3 bis 8,5 s ausgeglichen (vorher 4,1 bis 5,6 s), ein leerer Schild nach 11 bis 19 s (vorher 8 bis 13 s); ein Selbsttest hält beides fest.
+
+Einzeln geprobt am kleinen Satz (zwölf Szenarien: passend 1 bis 6, stark 3 bis 5, drei Einsätze), Mittel der Versuche und des tiefsten Stands: Ausgang 1,36 und 35 % · nur Pause 4,5 s: 1,56 und 31 % · nur Aufladung × 0,6:
+1,46 und 32 % · Pause 4 s und × 0,7: 1,60 und 31 %. Am halben Satz: Pause 5 s und × 0,6 1,38 statt 1,00 Versuche, tiefster Stand 31 statt 39 %; Pause 3,5 s, × 0,75 und 3 s Zuschlag, wenn der Schild bricht: 1,22 und 35 %
+(kein Vorteil gegenüber der einfachen Regel, verworfen). Gewählt ist die vorsichtige Mitte, weil die neue Zusammenstoß-Regel noch dazukommt.
+
+Vorher → nachher mit den alten Szenario-Ausrüstungen (vor `GELDKURVE.md` und den Trefferwirkungen aus 23; das Bild mit den neuen steht in 22.6), Pilot 6, Reihen 1 bis 4
+(tiefster Stand, geladen und Hülle aus dem siegreichen Durchgang):
+
+| Szenario | Versuche | tiefster Stand % | Schild geladen je Flug | davon am verlorenen Schild % | Hülle verloren |
+|---|---|---|---|---|---|
+| m1-knapp | 1,3 → 1,3 | 71 → 49 | 298 → 261 | 100 → 91 | 0 → 14 |
+| m1-passend | 1,0 → 1,5 | 35 → 36 | 238 → 171 | 87 → 87 | 30 → 29 |
+| m1-stark | 1,0 → 1,0 | 60 → 53 | 167 → 139 | 92 → 81 | 3 → 13 |
+| m2-knapp | 1,3 → 2,0 | 32 → 31 | 443 → 369 | 101 → 94 | 46 → 76 |
+| m2-passend | 1,0 → 1,0 | 34 → 17 | 459 → 405 | 94 → 90 | 43 → 79 |
+| m2-stark | 1,0 → 1,0 | 71 → 69 | 221 → 202 | 98 → 90 | 0 → 0 |
+| m3-knapp | 4,3 → 5,3 | 5 → 22 | 464 → 300 | 66 → 48 | 152 → 102 |
+| m3-passend | 1,0 → 1,3 | 34 → 37 | 361 → 308 | 81 → 74 | 62 → 57 |
+| m3-stark | 1,0 → 1,0 | 45 → 37 | 338 → 279 | 81 → 76 | 130 → 167 |
+| m4-knapp | 2,3 → 4,5 | 8 → 25 | 1 422 → 986 | 94 → 83 | 233 → 236 |
+| m4-passend | 1,0 → 1,8 | 25 → 24 | 699 → 611 | 83 → 78 | 77 → 96 |
+| m4-stark | 1,0 → 1,0 | 63 → 54 | 620 → 497 | 85 → 71 | 4 → 23 |
+| m5-knapp | 3,8 → 4,0 | 25 → 20 | 1 260 → 1 066 | 95 → 93 | 421 → 471 |
+| m5-passend | 1,3 → 1,3 | 28 → 22 | 932 → 794 | 86 → 80 | 176 → 254 |
+| m5-stark | 1,0 → 1,5 | 36 → 33 | 1 073 → 977 | 96 → 89 | 143 → 190 |
+| m6-knapp | 4,8 → 4,8 | 26 → 19 | 3 230 → 2 893 | 84 → 77 | 114 → 173 |
+| m6-passend | 3,0 → 3,3 | 21 → 20 | 1 218 → 1 000 | 78 → 67 | 511 → 515 |
+| m6-stark | 3,0 → 3,3 | 22 → 21 | 1 034 → 623 | 68 → 53 | 293 → 360 |
+| Fünf Schuss | 2,5 → 2,5 | 41 → 32 | 484 → 438 | 81 → 77 | 56 → 80 |
+| Der Schwarm | 1,0 → 1,0 | 24 → 13 | 321 → 282 | 92 → 86 | 59 → 79 |
+| Auf Armlänge | 1,5 → 2,0 | 41 → 37 | 1 445 → 1 234 | 94 → 88 | 200 → 262 |
+
+- Im Mittel 1,86 → 2,21 Versuche. Passend ausgerüstet liegt der tiefste Stand überall im Ziel (17 bis 37 %), stark ausgerüstet in Mission 1, 2 und 4 noch darüber (53 bis 69 %).
+- Mission 1 bis 3 passend: 1,0 / 1,0 / 1,0 → 1,5 / 1,0 / 1,3 Versuche (Ziel 1 bis 2). Am meisten trifft es knappe Ausrüstungen: Mission 4 von 2,3 auf 4,5 (Ziel 3 bis 5), Mission 3 von 4,3 auf 5,3 (Ziel 2 bis 3, schon vorher darüber).
+- Mission 4 und 5 passend bleiben mit 1,8 und 1,3 unter dem Ziel von 2 bis 3; Mission 6 liegt mit 3,3 darüber. Das sind Werte der einzelnen Missionen und der Ausrüstungen, kein allgemeiner Regler gleicht beides aus.
+- Endlosmodus, Etappe 3 (`?m=endlos`, neu: fliegt eine Etappe frei mit der Ausrüstung eines Szenarios), sechs Reihen, m3-knapp, m3-passend und m4-passend, „mit Schiff" (Gefahr 3,0) und „von null" (Gefahr 1,7): vorher und nachher
+  36 von 36 Etappen geschafft, tiefster Stand im Mittel 82 → 80 % (m3-knapp, mit Schiff), sonst gleich. Der Pilot wird dort kaum getroffen (0,3 bis 1,5 je Minute); die Etappe ist für ihn viel leichter als für den Auftraggeber.
+- Kernschmelze (Stufe 7): Der Prüfpilot des Selbsttests kommt über den kühlen Weg noch mit 17 % Rest am Kern an (vorher 33 bis 42 %), weil die Hitzewellen jeden treffen und der Schild dazwischen weniger nachlädt. Der Test
+  „alles abschießen bringt mehrere Hitzewellen" zählt jetzt wie sein Nachbar auch den Tod vor dem Kern. Die Hitzewellen dort brauchen einen neuen Wert.
+
+### 22.2 Leviathan in Mission 3 schlägt etwas härter zu
+
+Anlass: Mit der Phantom und ausgebauten, aber gewöhnlichen Waffen war der Endgegner von Mission 3 „etwas zu leicht“; mit der Vanguard war die Mission „ganz in Ordnung“. `bossDmg` 0,38 → 0,40 (+ 5 %), Leben und Weg
+dorthin unverändert. Der Richtwert war 10 bis 15 %; die Hälfte davon bringt schon der Schild: Die Phantom lädt im Flug 35 bis 40 % weniger nach (562 → 352 und 640 → 412) und braucht allein dadurch einen Versuch mehr.
+Pilot 6, Reihen 1 bis 4, neue Ausrüstungen, Versuche und tiefster Stand im Bosskampf:
+
+| Szenario | alter Schild, 0,38 | neuer Schild, 0,38 | dazu 0,40 (gültig) | geprobt: 0,42 |
+|---|---|---|---|---|
+| m3-knapp (Phantom, Stufe 3) | 2,8 und 39 % | 3,8 und 27 % | 3,8 und 12 % | 3,8 und 30 % |
+| m3-passend (Hedgehog) | 1,0 und 39 % | 1,0 und 40 % | 1,3 und 19 % | 1,0 und 12 % |
+| m3-stark (Phantom, Feuerrate + 4 bis 5) | 1,5 und 24 % | 2,8 und 25 % | 3,3 und 16 % | 2,5 und 14 % |
+
+Zwischen 0,38 und 0,42 ändern sich die Versuche nicht messbar (vier Reihen streuen um einen halben Versuch), der Kampf wird aber enger. Mit den alten Ausrüstungen brauchte die knappe Vanguard 4,3 Versuche, mit dem neuen
+Schild 5,3, mit 0,42 dazu 5,5 und schaffte mit 0,44 eine von vier Reihen nicht mehr. Eine Vanguard gibt es in den neuen Szenarien für Mission 3 nicht; deshalb der kleine Schritt.
+
+### 22.3 Wächter halten länger
+
+Anlass: Im Flug des Auftraggebers durch Mission 5 fielen die Wächter in 5,8 und 3,7 s, in Mission 4 in 10,5 s (Bosse 41 bis 88 s).
+
+Warum die Panzerung (`zeit: 17`) kaum bremste: Ein Wächter nimmt je Sekunde ein Siebzehntel seines Lebens voll (88 und 106 je Sekunde), vom Rest zählte ein Zehntel. Aus den Kampfzeiten gerechnet kamen im Flug rund 1 500
+und 3 300 Schaden je Sekunde an. Ein Zehntel davon ist mehr als der voll gezählte Teil; die Panzerung streckte den Kampf nur von unter einer Sekunde auf vier bis sechs. Mission 7 bis 10 hatten gar keine.
+
+| Wert | alt → neu |
+|---|---|
+| `SP.BOSS_PANZER.wache` (Anteil des überschüssigen Schadens) | 0,1 → 0,02 |
+| `SP.BOSS_PANZER.wacheZeit` (neu: gilt für jeden Wächter ohne eigenes `zeit`, also Mission 7 bis 10) | keine Panzerung → 22 s |
+| `zeit` der Wächter in Mission 3 bis 6 | 14 und 17 → 22 s |
+| Leben: Gate Guard · Mine Master · Lock Keeper · Brood Mother · Outpost · Gatebreaker | 1 300 → 1 500 · 1 800 → 2 200 · 1 500 → 2 600 · 1 800 → 3 000 · 2 200 → 3 000 · 2 600 → 3 400 |
+
+Wer das 3-, 10- oder 30-Fache dessen anrichtet, was der Wächter voll nimmt, braucht 19, 17 oder 13 s (vorher mit `zeit` 17: 12,5 · 7,9 · 3,8 s). Mehr Leben allein hält vor allem schwache Schiffe auf (schon in 18. so
+gemessen): Ein erster Versuch mit dem 1,3- bis 2,5-fachen Leben, Anteil 0,03 und 20 s brachte m6-knapp auf 87 s für beide Wächter. Deshalb trägt die Panzerung die Dauer und das Leben wächst nur mäßig.
+
+Dauer je Wächter, Pilot 6 (Mission 5 und 6: Mittel der beiden): Mission 3 passend 11,9 → 20,2 s, knapp 20 → 27,5 s · Mission 4 11,3 → 20,1 s · Mission 5 passend 10,4 → 19,2 s, knapp 12,5 → 20,4 s ·
+Mission 6 passend 12,9 → 19,4 s, knapp 21 → 30 s · Mission 7 bis 10 passend (zwei Reihen) 4,8 bis 8,8 → 19 bis 20 s. Für den Flug des Auftraggebers gerechnet: Lock Keeper 5,8 → etwa 16 s, Brood Mother 3,7 → etwa 14 s.
+Der Pilot bringt an Wächtern viel weniger Schaden an als der Auftraggeber (rund 160 statt 1 500 je Sekunde), deshalb liegt er am oberen Rand. In der Zeit ruft der Wächter weiter Verstärkung und schießt.
+Mission 2 (Fog Warden, 900, `zeit` 14) ist unverändert: Dort dauerte der Kampf im Flug 22 s.
+
+### 22.4 Gegnerschaden in Mission 4 und 5
+
+Mit den Ausrüstungen aus `GELDKURVE.md` und dem neuen Schild blieben Mission 4 und 5 bei 1,0 Versuchen und einem tiefsten Stand von 42 bis 69 %. `dmgMul` Mission 4 4,2 → 4,8, Mission 5 4,4 → 5,1 (je + 15 %);
+die Reihe 3,1 · 4,2 · 4,4 · 5,6 hatte dort ohnehin eine Delle. Wirkung allein (Wächter und Schild schon neu): tiefster Stand m4 passend / stark 69 / 56 → 44 / 43 %, m5 knapp / passend / stark 45 / 42 / 56 → 30 / 24 / 53 %,
+Versuche nur m4-knapp 1,5 → 2,0. Ein allgemeiner Faktor je Stufe war geplant, passt aber nicht: Mission 3 und 6 liegen im Ziel oder darüber, Mission 1 bis 3 sollen mit passender Ausrüstung kaum schwerer werden.
+Kein Einzeltreffer wird unfair: `SP.IMPACT.cap` begrenzt jeden auf 30 % von Hülle und Schild.
+
+### 22.5 Zielsuchende Waffen
+
+Frage: Bringen sie bei gleichem Aufwand schon etwas weniger Schaden ans Ziel als gerade Waffen? Nein. Nennschaden auf Stufe 1 (Mittel aller Waffen ohne Aufladen): zwei Bausteine 20,9 gegen 48,1, drei 25,5 gegen 52,3,
+vier 42,4 gegen 64,7. Zielsuchende treffen aber zu 64 bis 73 %, gerade Waffen beim Piloten zu 10 bis 28 %, beim Auftraggeber zu 29 %. Am Ziel kommt damit bei zwei und drei Bausteinen etwa gleich viel an, bei
+vieren die Hälfte mehr. Im Szenario m3-passend machte Hydra Bite 3 bei gleichem Nennschaden 83 % des Schadens, Forge Blow 3 daneben 15 %.
+
+Neu: `SP.SUCH_SCHADEN` 0,85, ein Faktor für jede Waffe mit lenkenden Geschossen (490 Waffen, alle genau − 15 %; `SP.HOMING_DMG` hätte 55 von Hand gebaute wie Hydra Bite nicht erreicht). Strahlen und Flammen, die
+sich nur ausrichten, sind unverändert. Wirkung, Pilot 6, vier Reihen: m3-passend Schaden je Sekunde am Ziel 197 → 192, Leviathan 56 → 62 s, Versuche 1,3 → 1,0 (Streuung); „Der Schwarm“ 257 → 242, Boss 34 → 40 s,
+tiefster Stand 38 → 13 %, Versuche 2,0 → 2,0. Ein kleiner Schritt: Vierer mit Zielsuche bringen weiter mehr ans Ziel als gerade Vierer (ihr Zuschlag `SP.TRAITS.vierer.such` 1,4 wäre der nächste Regler).
+
+### 22.6 Gesamtbild mit den neuen Ausrüstungen
+
+Pilot 6, Reihen 1 bis 4, Ausrüstungen aus `GELDKURVE.md`, mit den Trefferwirkungen aus 23. Drei Stände: alles alt → nur der neue Schild → dazu Leviathan, Wächter und Gegnerschaden (ohne 22.5; das betrifft nur m3-passend
+und den Schwarm). Geladen, Anteil und Wächter: alt → Endstand.
+
+| Szenario | Versuche | tiefster Stand % | Schild geladen je Flug | davon am verlorenen Schild % | beide Wächter s |
+|---|---|---|---|---|---|
+| m1-knapp | 1,3 → 1,8 → 1,8 | 45 → 37 → 37 | 441 → 390 | 97 → 92 | – |
+| m1-passend | 1,0 → 1,0 → 1,0 | 83 → 70 → 70 | 90 → 54 | 78 → 47 | – |
+| m1-stark | 1,0 → 1,0 → 1,0 | 84 → 80 → 80 | 73 → 60 | 98 → 81 | – |
+| m2-knapp | 1,0 → 1,3 → 1,3 | 47 → 34 → 34 | 532 → 457 | 95 → 86 | 19,0 → 19,1 |
+| m2-passend | 1,0 → 1,0 → 1,0 | 50 → 50 → 50 | 303 → 263 | 92 → 75 | 15,8 → 16,2 |
+| m2-stark | 1,0 → 1,0 → 1,0 | 57 → 56 → 56 | 270 → 241 | 93 → 84 | 12,7 → 13,6 |
+| m3-knapp | 2,8 → 3,8 → 3,8 | 39 → 24 → 12 | 562 → 352 | 81 → 68 | 20,0 → 27,5 |
+| m3-passend | 1,0 → 1,0 → 1,3 | 39 → 40 → 19 | 348 → 264 | 69 → 63 | 11,9 → 20,2 |
+| m3-stark | 1,5 → 2,8 → 3,3 | 21 → 22 → 16 | 640 → 412 | 88 → 71 | 16,1 → 23,6 |
+| m4-knapp | 1,0 → 1,0 → 2,0 | 30 → 19 → 27 | 508 → 511 | 75 → 78 | 11,4 → 19,7 |
+| m4-passend | 1,0 → 1,0 → 1,0 | 69 → 69 → 44 | 592 → 645 | 99 → 78 | 11,3 → 20,1 |
+| m4-stark | 1,0 → 1,0 → 1,0 | 67 → 56 → 43 | 418 → 373 | 75 → 61 | 11,6 → 20,3 |
+| m5-knapp | 1,0 → 1,0 → 1,0 | 61 → 54 → 30 | 685 → 639 | 82 → 64 | 25,0 → 40,7 |
+| m5-passend | 1,0 → 1,0 → 1,0 | 49 → 42 → 24 | 727 → 779 | 77 → 65 | 20,8 → 38,3 |
+| m5-stark | 1,0 → 1,0 → 1,0 | 57 → 57 → 53 | 575 → 578 | 78 → 71 | 22,5 → 38,4 |
+| m6-knapp | >5,3 → >6,3 → >6,3 | 13 → 38 → 15 | 2 806 → 2 006 | 70 → 54 | 41,9 → 59,3 |
+| m6-passend | 1,5 → 2,0 → 2,5 | 26 → 23 → 12 | 1 090 → 658 | 75 → 51 | 25,7 → 38,8 |
+| m6-stark | 1,3 → 1,3 → 1,8 | 29 → 27 → 16 | 687 → 635 | 65 → 58 | 22,8 → 38,1 |
+
+- Im Mittel 1,43 → 1,68 → 1,84 Versuche, tiefster Stand 48 → 44 → 35 %.
+- Sondereinsätze, acht Reihen, alter → neuer Schild: „Fünf Schuss“ 1,4 → 2,0 Versuche (Ziel 2 bis 3), tiefster Stand 23 → 23 %. „Auf Armlänge“ 1,5 → >3,6 (eine von acht Reihen scheitert endgültig), tiefster Stand
+  20 → 29 %: Die Glutfaust lebt von ihrer Aufladung (16 je Sekunde) und wird acht- bis neunmal je Minute getroffen. Der Pilot fliegt sie schlechter als der Auftraggeber (vorher 1,5 Versuche, im Flug gewonnen mit
+  56 % Rest). Die Werte dieses Einsatzes bleiben stehen, bis die Zusammenstoß-Regel da ist; dann neu messen.
+- Endlosmodus, Etappe 3, nach dem Einarbeiten (3,5 % weniger Gegner, Trefferwirkungen), sechs Reihen je Ausrüstung: 36 von 36 Etappen geschafft, tiefster Stand im Mittel 62 bis 98 %. Für den Piloten ist die Etappe
+  viel leichter als für den Auftraggeber; ob sie für ihn schaffbar bleibt, zeigt nur sein Flug.
+
+### 22.7 Was ein Kauf bringt
+
+Gerechnet aus den Preisen, gemessen mit den alten Ausrüstungen; das Geld selbst steht in `GELDKURVE.md`. An den Preisen ist hier nichts geändert.
+
+- Waffenstufe: + 20 % Schaden dieser Waffe (`SP.LVL_DMG` 1,2, unverändert). Preis in Grundpreisen der Waffe: 1→2 das 1-Fache, 2→3 das 4-Fache, 3→4 das 17-Fache, 4→5 das 76-Fache, 5→6 das 350-Fache.
+- Krit-Schritt: + 4 Punkte für 1 600 × 1,3^n. Die ersten fünf kosten zusammen rund 14 500 und bringen etwa 19 % auf einer Waffe, ohne Hitze: der billigste Schaden je Credit.
+- Feuerraten-Schritt: + 15 % für 3 000 × 1,3^n, begrenzt durch Hitze und Energie. Attribute: 500 bis 60 000 je Stufe, die frühen fast geschenkt.
+- Zwischen „4 bis 5 Versuche“ und „1 bis 2 Versuche“ lagen in Mission 3 bis 5 Ausrüstungen im Wert von 52 000, 58 000 und 105 000, also das 0,7- bis 1,0-Fache der Einnahmen eines gewonnenen Flugs (Mission 6: das 1,4-Fache).
+  35 bis 50 % mehr Kampfkraft machen aus etwa vier Versuchen einen. Die These stimmt: Ein bis zwei verlorene Versuche bezahlen den Sprung. Der Hebel liegt bei Krit, Feuerrate und frühen Attributen, nicht bei `SP.LVL_DMG`.
+
+### 22.8 Offen
+
+- Mission 1, 2, 4 und 5 bleiben mit den neuen Ausrüstungen bei 1,0 bis 2,0 Versuchen (Soll passend 1,5 bis 3 und 2 bis 3). Der tiefste Stand liegt jetzt meist im Ziel; mehr Versuche brauchen mehr Gegnerschaden
+  oder knappere Ausrüstungen. Mission 1 bis 3 sind mit Absicht kaum angefasst.
+- m3-stark (Phantom) liegt mit 3,3 Versuchen über dem Soll von 1 bis 2, m6-knapp wird nicht geschafft; beide waren es schon vor dem Schild (1,5 und >5,3). Die Phantom trifft der Schild am stärksten.
+- Mission 7 bis 10: Die Wächter dauern jetzt 19 bis 20 s statt 5 bis 9 s. Diese Missionen schafft der Pilot mit passender Ausrüstung in zwei Reihen ohnehin nicht (>2 bis >5,5 Versuche, vorher wie nachher).
+- Die Zusammenstoß-Regel fehlt noch. Danach Stufe 1 bis 6 neu messen, dazu „Auf Armlänge“ und „Der Schwarm“.
+
 ## 23. Spürbare Treffer und Daumentempo (25.12.2026)
 
 Anlass: Treffer am eigenen Schiff waren kaum zu bemerken, und das Schiff flog mit dem Finger schneller als sein Tempo. Schaden je Treffer und `SP.IMPACT.cap` sind hier unverändert.
