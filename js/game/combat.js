@@ -191,7 +191,7 @@
      begann, w.swT = Zeitpunkt, w.sw = Schwenk läuft; w.strahlT = zuletzt an (nach einer Pause springt er direkt aufs Ziel). */
   function schwenkAngle(w, mx, my, dt) {
     const S = G.S, z = w.ziel, an = S.t - (w.strahlT === undefined ? -9 : w.strahlT) < dt + 0.05;
-    const e = z && !z.dead && z.y >= 0 && S.enemies.indexOf(z) >= 0 ? z : aimTarget(mx, my), to = e ? Math.atan2(e.y - my, e.x - mx) : w.dirA;
+    const e = z && !z.dead && !z.tarn && z.y >= 0 && S.enemies.indexOf(z) >= 0 ? z : aimTarget(mx, my), to = e ? Math.atan2(e.y - my, e.x - mx) : w.dirA;
     if (!an) { w.sw = false; w.nach = 0; } else if (e !== z) { w.sw = true; w.swA = w.strahlA; w.swT = S.t - dt; }
     w.ziel = e; w.strahlT = S.t;
     if (w.sw) {
@@ -774,7 +774,7 @@
     S.pickups = S.pickups.filter(sys.alive);
   }
 
-  Object.assign(sys, { railTrail: railTrail, dot: dot, flushDmg: flushDmg, damage: damage, kill: kill, hurt: hurt, dropPickup: dropPickup, dropSmall: dropSmall, applyPickup: applyPickup, keepPickup: keepPickup,
+  Object.assign(sys, { railTrail: railTrail, dot: dot, flushDmg: flushDmg, damage: damage, kill: kill, hurt: hurt, dropCoins: dropCoins, dropPickup: dropPickup, dropSmall: dropSmall, applyPickup: applyPickup, keepPickup: keepPickup,
     refreshStats: refreshStats, shoot: shoot, strahl: updateBeam, fireAngle: fireAngle, useSkill: useSkill, stromReicht: stromReicht, stromZahle: stromZahle, treffer: treffer, updateBlasts: updateBlasts,
     updateDropTimer: updateDropTimer, updatePlayer: updatePlayer, updateShots: updateShots, updateDrops: updateDrops });
 })();

@@ -16,7 +16,7 @@
   function punch() { let d = 0; G.S.weapons.forEach(function (w) { d += w.dps; }); return d; }
   /* Die n nächsten sichtbaren Gegner im Umkreis r um den Punkt. */
   function nearest(x, y, r, n) {
-    return G.S.enemies.filter(function (e) { return !e.dead && e.y > -e.r && e.y < V.H + e.r; })
+    return G.S.enemies.filter(function (e) { return !e.dead && !e.tarn && e.y > -e.r && e.y < V.H + e.r; })
       .map(function (e) { return { e: e, d: Math.sqrt((e.x - x) * (e.x - x) + (e.y - y) * (e.y - y)) - e.r }; })
       .filter(function (o) { return o.d < r; }).sort(function (a, b) { return !!a.e.def.rand - !!b.e.def.rand || a.d - b.d; }).slice(0, n).map(function (o) { return o.e; });
   }
