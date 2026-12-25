@@ -35,7 +35,7 @@
   art.part('nar-zacke', 10, 7, function (c) { body(c, [9, 0, -7, 5, -4, 0, -7, -5], NA, [[[9, 0, -7, 5, -4, 0], 0.4], [[9, 0, -7, -5, -4, 0], 0.8]], null, { mirror: false, lw: 1.2 }); });
   const seen = {};
   function schiff(id) {   // Schiff des Spielers als vorab gerechnetes Bild
-    const k = 'nar-schiff-' + id; if (!seen[k]) { seen[k] = 1; art.part(k, 42, 42, function (c) { gfx.drawShip(c, id, 0, 0, 1.15, 0, 0); }); } return k;
+    const k = 'nar-schiff-' + id; if (!seen[k]) { seen[k] = 1; art.part(k, 42, 42, function (c) { gfx.werksfarbe = true; gfx.drawShip(c, id, 0, 0, 1.15, 0, 0); gfx.werksfarbe = false; }); } return k;
   }
   B.narziss = function (c, e, t, fl) {
     const S = SP.game.S, bild = e.type === 'ebenbild', ph = bild ? 2 : e.phase || 1, k = bild ? 0 : e.kern === undefined ? 1 : e.kern, lade = e.lade || 0, w = 1 - 0.13 * Math.abs(Math.sin(e.t * 0.9));

@@ -39,6 +39,7 @@
     const S = G.S, f = e.hp / e.maxhp;
     let ph = 1; for (const a of at) if (f <= a) ph++;
     if (ph === e.phase) return false;
+    FX.welle(e.x, e.y, e.def.color, S.eb);   // die Geschosse zerspringen am Ring (js/gfx/bosswelle.js)
     e.phase = ph; S.eb.length = 0; S.ebeams.length = S.efronts.length = 0; e.t1 = 1.4; e.t2 = 2; e.t3 = 2.5; e.burst = 0;
     FX.ring(e.x, e.y, 260, e.def.color, 0.7); S.shake = 10;
     FX.boom(e.x + (bx || 0) * Z, e.y + (by || 0) * Z, e.def.color, 3, 24); SP.audio.play('boomBig');

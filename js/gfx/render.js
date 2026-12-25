@@ -108,6 +108,15 @@
 
   /* Schadenszahlen (klein, halb durchsichtig) und Meldungen. Fundmeldungen stehen als Zeilen über dem Knopfblock und den
      gesammelten Upgrades statt am Schiff; die neueste unten, höchstens vier. */
+  /* Krit-Zahlen, die sich decken: Die neueste steht voll da, die darunter schwach und ohne Kontur, alle weiteren fehlen – sonst
+     ergeben die Konturen einen dunklen Fleck. x.lage = Zahl der neueren darüber, nur Anzeige. */
+  function stapel(liste) {
+    for (let i = liste.length - 1; i >= 0; i--) {
+      const x = liste[i]; x.lage = 0; if (x.big !== 2) continue;
+      const w = 4.2 * x.txt.length;
+      for (let j = liste.length - 1; j > i; j--) { const y = liste[j]; if (y.big === 2 && y.lage < 2 && Math.abs(y.y - x.y) < 13 && Math.abs(y.x - x.x) < w + 4.2 * y.txt.length) x.lage++; }
+    }
+  }
   function drawTexts(c, t, gross) {   // gross = nur die großen Zahlen; sie kommen nach den eigenen Effekten, damit Feuer sie nicht überdeckt
     const S = SP.game.S; let row = 0; const re = SP.save.hand === 'links';
     c.globalCompositeOperation = 'source-over';
@@ -117,15 +126,15 @@
       if (x.big !== 'fund') continue;
       c.globalAlpha = 0.85 * Math.min(1, x.life * 3); c.fillStyle = x.color; c.fillText(x.txt, re ? W - 12 : 12, V.H - V.beute - 20 - 14 * row++);
     }
-    c.textAlign = 'center';
+    c.textAlign = 'center'; if (gross) stapel(S.texts);
     for (const x of S.texts) {
       if (x.big === 'fund' || !x.big === !!gross) continue;
-      const a = Math.min(1, x.life * 3);
+      const a = Math.min(1, x.life * 3) * (x.big === 2 && x.lage ? 0.4 : 1); if (x.big === 2 && x.lage > 1) continue;
       c.fillStyle = x.color;
       if (x.big === 2) {   // Krit: springt auf und schrumpft, dunkle Kontur
         const k = 1 + 0.5 * Math.max(0, 1 - (t - x.t0) / 0.12);
         c.globalAlpha = 0.9 * a; c.font = '700 ' + type(13 * k);
-        c.lineWidth = 2.5; c.lineJoin = 'round'; c.strokeStyle = '#201400'; c.strokeText(x.txt, x.x, x.y);
+        if (!x.lage) { c.lineWidth = 2.5; c.lineJoin = 'round'; c.strokeStyle = '#201400'; c.strokeText(x.txt, x.x, x.y); }
       } else { c.globalAlpha = (x.big ? 1 : 0.7) * a; c.font = (x.big ? '700 ' : '600 ') + type(x.big ? 14 : 9.5); }
       c.fillText(x.txt, x.x, x.y);
     }
@@ -189,9 +198,9 @@
 
   /* Einblendung mit dunklem Saum: aus denselben Zeichenbildern, die Kontur müsste erst angelegt werden */
   function mitSaum(c, txt, x, y) {
-    const f = c.fillStyle; c.fillStyle = '#03040b';
+    const f = c.fillStyle, a = c.globalAlpha; c.fillStyle = '#03040b'; c.globalAlpha = a * a * a;   // vier Lagen: verblasst schneller als die Schrift, sonst bliebe zuletzt nur Schwarz
     for (let i = 0; i < 4; i++) c.fillText(txt, x + (i & 1 ? 1.6 : -1.6), y + (i & 2 ? 1.6 : -1.6));
-    c.fillStyle = f; c.fillText(txt, x, y);
+    c.fillStyle = f; c.globalAlpha = a; c.fillText(txt, x, y);
   }
 
   /* ---------- Rendering ---------- */
@@ -293,6 +302,9 @@
     if (p.dead) gfx.leucht.vorn(); else clearHull(c, t);   // ab hier liegt nichts Eigenes mehr über dem Schiff
     gfx.drawEinschlaege(c, S);   // Gegnergeschosse zerplatzen am Schiff (einschlag.js)
     drawTexts(c, t, true);
+    gfx.drawWelle(c);   // Boss: Ring, an dem die Gegnergeschosse zerspringen (bosswelle.js)
+    gfx.drawEinfluege(c, S, t);
+    gfx.drawRaketen(c, S, t);   // Raketen der Kernschmelze sind Gegner, aber so gefährlich wie Geschosse (kern.js)
     gfx.drawArmTells(c, t);   // Ankündigungen der Gegnerwaffen über allen Effekten
     /* Gegnergeschosse zuoberst und immer lesbar: Form und Farbe in enemy-shots.js */
     gfx.drawEnemyBeams(c, t);
@@ -302,8 +314,8 @@
     c.textAlign = 'center';
     const b = S.banner, bf = b && '700 ' + (b.px || 24) + 'px system-ui, sans-serif';
     if (b && gfx.leucht.schriftBereit(bf, b.txt, 5)) {
-      c.globalAlpha = Math.min(1, b.life * 2) * (b.warn ? 0.6 + 0.4 * Math.sin(t * 14) : 1);
-      c.fillStyle = b.warn ? '#ff5566' : '#bfeaff';
+      c.globalAlpha = Math.min(1, b.life * 2);
+      c.fillStyle = b.warn ? gfx.art.mix('#ff5566', '#ffc0c6', Math.round(4 + 4 * Math.sin(t * 14)) / 8) : '#bfeaff';   // Warnung pulst zwischen Rot und Hell, nie ins Dunkle
       c.font = bf;
       mitSaum(c, b.txt, W / 2, V.H * (b.y || 0.36));
     }
