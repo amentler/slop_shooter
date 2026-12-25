@@ -148,8 +148,8 @@
   G.start = function (idx, st0, sum, el) {
     bank(); sys.berichtEnde('abbruch');   // Neustart aus der Pause: der alte Flug endet hier
     const test = idx === 'test', plan = el ? el.L : null, sonder = G.sonder; G.sonder = null;   // sonder: Level außerhalb von SP.LEVELS (js/game/schleichflug.js)
-    const save = SP.save, stage = test || plan || sonder ? 0 : st0 || 0, L = sonder || (test ? TESTLVL : plan || SP.stageLevel(SP.karte(idx), stage)), hilfe = test || plan || sonder || stage !== SP.runStage(idx) ? 0 : SP.hilfe(idx);
-    const schiff = SP.mitLeihe(L, function () { return SP.save.ship; }), st = SP.verstaerkt(SP.mitLeihe(L, function () { return SP.shipStats(schiff); }), hilfe, idx);
+    const save = SP.save, stage = test || plan || sonder ? 0 : st0 || 0, L = sonder || (test ? TESTLVL : plan || SP.stageLevel(SP.karte(idx), stage)), hilfe = plan ? el.hilfe || 0 : test || sonder || stage !== SP.runStage(idx) ? 0 : SP.hilfe(idx);
+    const schiff = SP.mitLeihe(L, function () { return SP.save.ship; }), st = SP.verstaerkt(SP.mitLeihe(L, function () { return SP.shipStats(schiff); }), hilfe, plan ? 'endlos' : idx);
     const saat = !test && !plan && !sonder && SP.szenario.an() ? Math.floor(SP.rng() * 4294967295) + 1 : 0;   // Szenario: Startwert der Aufstellung, steht im Bericht
     const queue = plan ? SP.withRng(plan.endlos.seed, function () { return sys.buildQueue(L); }) : saat ? SP.withRng(saat, function () { return sys.buildQueue(L); }) : sys.buildQueue(L);   // Endlos: auch die Zufallsspalten der Wellen folgen dem Startwert des Plans
     gfx.quality.neu();
@@ -157,7 +157,7 @@
     S = G.S = G.makeState({ idx: idx, stufe: plan ? idx + 1 : L.stufe || SP.stufe(idx), L: L, st: st, shipId: schiff, halter: save.ship, test: test, queue: queue, stage: stage, stages: test || plan || sonder ? 1 : SP.stagesOf(SP.karte(idx)).length, sum: sum, endlos: plan ? sys.endlosFlug(el) : null,
       weapons: test ? SP.loadout(testKeys(), st, testCoKey(), null, save.ship, true) : sys.leer(L) ? [] : SP.mitLeihe(L, function () { return SP.shipLoadout(st); }) });
     if (saat) S.saat = saat;
-    S.hilfe = hilfe;   // Verstärkung: Aufschlag auf Hülle, Schild und bis Mission 6 Schaden (js/model/run.js)
+    S.hilfe = hilfe;   // Verstärkung: Aufschlag auf Hülle, Schild und bis Mission 6 und im Endlosmodus Schaden (js/model/run.js)
     S.banner = plan ? sys.endlosBanner(L) : sys.stageBanner(L, stage);
     FX.reset(S, W, V.H); gfx.vorrat.mission(S);
     SP.audio.begin(plan ? plan.endlos.mission : S.stufe - 1);
