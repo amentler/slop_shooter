@@ -43,9 +43,9 @@
     {
       id: 'nebel', name: 'Ion Nebula', boss: 'hydra', tint: '#19c9a0',
       desc: 'Electrically charged clouds jam the sensors. Commander Hydra hunts here.',
-      hpMul: 1.4, dmgMul: 3.5, bossDmg: 0.3, creditMul: 12.2, reward: 9500, first: 2500, druck: { every: 5, boss: 4.5, art: ['flanke', 'jagd'] },
+      hpMul: 1.4, dmgMul: 3.1, bossDmg: 0.3, creditMul: 12.2, reward: 9500, first: 2500, druck: { every: 5, boss: 4.5, art: ['flanke', 'jagd'] },
       stages: [
-        { name: 'Fog Bank', dmg: 1.25, guard: { type: 'panzer', name: 'Fog Warden', arm: 'streu:2', hp: 900, zeit: 14, cr: 1650, way: 'pendel', call: 'kamikaze', every: 5 },
+        { name: 'Fog Bank', dmg: 1.1, guard: { type: 'panzer', name: 'Fog Warden', arm: 'streu:2', hp: 900, zeit: 14, cr: 1650, way: 'pendel', call: 'kamikaze', every: 5 },
           einfluege: [[7, 'quer', 'drone', 5, 'r'], [15.5, 'heck', 'drone', 2, 'rand'], [23, 'schraeg', 'jaeger', 4, 'l'], [28, 'heck', 'drone', 3, 'treppe'], [31, 'keil', 'drone', 5, 0.5]] },
         { name: 'Storm Core', von: 33, ab: 32,
           einfluege: [[6, 'bogen', 'drone', 6, 'r'], [13, 'heck', 'drone', 3, 'treppe'], [20, 'zange', 'jaeger', 6, 'b'], [27, 'heck', 'drone', 2, 'schiff'], [31, 'welle', 'drone', 6, 'l'], [35.5, 'heck', 'jaeger', 2, 'rand']] }
@@ -66,7 +66,7 @@
     {
       id: 'zitadelle', name: 'Citadel', boss: 'leviathan', tint: '#d0348a',
       desc: 'The enemy\'s fortress. Leviathan waits at its core.',
-      hpMul: 1.7, dmgMul: 3.1, bossDmg: 0.31, creditMul: 11, reward: 17000, first: 4500, druck: { every: 4.3, boss: 4.3, art: ['flanke', 'jagd', 'zange'] },
+      hpMul: 1.7, dmgMul: 3.1, bossDmg: 0.29, creditMul: 11, reward: 17000, first: 4500, druck: { every: 4.3, boss: 4.3, art: ['flanke', 'jagd', 'zange'] },
       stages: [
         { name: 'Outworks', dmg: 1.7, guard: { type: 'bollwerk', name: 'Gate Guard', arm: 'ion:2', hp: 1500, zeit: 22, cr: 2700, way: 'kreuz', call: 'drone', every: 6 },
           einfluege: [[4, 'quer', 'jaeger', 5, 'l'], [12.5, 'heck', 'drone', 4, 'treppe'], [20, 'sturz', 'jaeger', 6, 'r'], [27, 'heck', 'jaeger', 2, 'rand'], [32, 'zange', 'drone', 6, 'b'], [36, 'keil', 'drone', 4, 0.5]] },
@@ -154,11 +154,11 @@
          letzte Atempause, Schlussansturm im Meteoritenfeld – Erebos mit vier Phasen. */
       id: 'schlund', name: 'The Maw', boss: 'erebos', tint: '#e0302a',
       desc: 'The last way in: boulders, platforms and the fortress gateway. Erebos waits beyond.',
-      hpMul: 4.2, dmgMul: 5.2, bossDmg: 0.3, creditMul: 40, reward: 85000, first: 21000, druck: { every: 5, boss: 5.5, art: ['flanke', 'jagd', 'zange', 'peilung'] },
+      hpMul: 4.2, dmgMul: 5.1, bossDmg: 0.3, creditMul: 40, reward: 85000, first: 21000, druck: { every: 5, boss: 5.5, art: ['flanke', 'jagd', 'zange', 'peilung'] },
       stages: [
         { name: 'Approach', dmg: 1.25, guard: { type: 'bollwerk', name: 'Outpost', arm: 'gauss:5', hp: 3000, zeit: 22, cr: 6100, way: 'kreuz', call: 'kamikaze', every: 5 },
           einfluege: [[3, 'quer', 'jaeger', 4, 'l'], [9.5, 'heck', 'jaeger', 3, 'treppe'], [16.5, 'schraeg', 'jaeger', 3, 'r'], [29, 'heck', 'jaeger', 2, 'rand'], [38, 'zange', 'drone', 4, 'b']] },
-        { name: 'Gateway', dmg: 1.1, von: 45, guard: { type: 'panzer', name: 'Gatebreaker', arm: 'breit:5', hp: 3400, zeit: 22, cr: 6100, way: 'pendel', call: 'stachel', every: 6 },
+        { name: 'Gateway', dmg: 1, von: 45, guard: { type: 'panzer', name: 'Gatebreaker', arm: 'breit:5', hp: 3400, zeit: 22, cr: 6100, way: 'pendel', call: 'stachel', every: 6 },
           einfluege: [[14, 'heck', 'drone', 2, 'mitte'], [33, 'quer', 'jaeger', 4, 'r'], [37, 'heck', 'jaeger', 2, 'schiff'], [40, 'bogen', 'drone', 4, 'l']] },
         { name: 'Final Assault', dmg: 1.4, von: 85,
           einfluege: [[3, 'aufstieg', 'jaeger', 4, 'b'], [10, 'heck', 'jaeger', 3, 'treppe'], [18, 'welle', 'drone', 5, 'l'], [24.5, 'heck', 'jaeger', 2, 'rand']] }

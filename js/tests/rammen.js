@@ -20,16 +20,17 @@
     });
   };
   (SP.selftests = SP.selftests || []).push(function rammen(t) {
-    const ok = t.ok, J = JSON.stringify, soll = function (r, h, tot, schutz, ramT) { return r.s === 0 && Math.abs(r.h - h) < 0.011 && r.tot === tot && r.schutz === schutz && r.ramT === ramT && r.muenzen <= (tot ? SP.COINS.round : 0); };
+    let R = 0; const ok = t.ok, J = JSON.stringify, soll = function (r, h, tot, schutz, ramT, s0) { return Math.abs(r.s - (s0 || 0) * R) < 1e-6 && Math.abs(r.h - h) < 0.011 && r.tot === tot && r.schutz === schutz && r.ramT === ramT && r.muenzen <= (tot ? SP.COINS.round : 0); };
     [0, SP.LEVELS.length - 1].forEach(function (idx) {
-      const M = Q.mild[Math.min(Q.mild.length, SP.stufe(idx)) - 1];
+      const M = Q.mild[Math.min(Q.mild.length, SP.stufe(idx)) - 1]; R = Q.schild[Math.min(Q.schild.length, SP.stufe(idx)) - 1];
       const a = stoss('drone', true, idx), b = stoss('drone', false, idx), c = stoss('panzer', true, idx), d = stoss('panzer', false, idx), e = stoss('waechter', true, idx), f = stoss('boss', true, idx), g = stoss('panzer', true, idx, function (p) { p.aus = 1; });
-      ok('Z Zusammenstoß in Mission ' + (idx + 1) + ': jeder leert auch den größten Schild; Hülle klein 0/25, mittel 15/25, Zwischengegner 30, Boss 40 %, mal ' + M + '; nur Kleine zerplatzen, für höchstens eine kleine Münze ' + J([a, b, c, d, e, f, g]),
-        soll(a, 0, true, 0.8, 0) && soll(b, 0.25 * M, true, 0.8, 0) && soll(c, 0.15 * M, false, 2, 2) && c.hp && soll(d, 0.25 * M, false, 2, 2) && soll(e, 0.3 * M, false, 2, 2) && e.hp && soll(f, 0.4 * M, false, 2, 2) && soll(g, 0.25 * M, false, 2, 2));
+      ok('Z Zusammenstoß in Mission ' + (idx + 1) + ': jeder leert auch den größten Schild (hier bleibt der Anteil ' + R + '); Hülle klein 0/25, mittel 15/25, Zwischengegner 30, Boss 40 %, mal ' + M + '; nur Kleine zerplatzen, für höchstens eine kleine Münze ' + J([a, b, c, d, e, f, g]),
+        soll(a, 0, true, 0.8, 0, 5000) && soll(b, 0.25 * M, true, 0.8, 0) && soll(c, 0.15 * M, false, 2, 2, 5000) && c.hp && soll(d, 0.25 * M, false, 2, 2) && soll(e, 0.3 * M, false, 2, 2, 5000) && e.hp && soll(f, 0.4 * M, false, 2, 2, 5000) && soll(g, 0.25 * M, false, 2, 2, 5000));
     });
+    ok('Z in Stufe 1 und 2 bleibt nach einem Zusammenstoß ein Teil des Schilds, ab Stufe 3 keiner ' + J(Q.schild), Q.schild[0] > 0 && Q.schild[0] <= 0.5 && Q.schild[1] > 0 && Q.schild[1] <= 0.5 && Q.schild[Q.schild.length - 1] === 0);
     const schuss = stoss('drone', true, 0, function (p) { p.inv = p.hitT = 0.35; }), schild = stoss('panzer', true, 0, function (p) { p.skill = 'schild'; p.skillT = 9; }), klein = stoss('drone', true, 0, function (p) { p.skill = 'schild'; p.skillT = 9; }),
       phase = stoss('panzer', true, 0, function (p) { p.skill = 'phase'; p.skillT = 9; }), inv = stoss('panzer', true, 0, function (p) { p.inv = 5; });
-    ok('Z auch kurz nach einem Geschoss zählt er; Schutzimpuls, Phase und Unverwundbarkeit schützen ' + J([schuss, schild, klein, phase, inv]), schuss.s === 0 && [schild, phase, inv].every(function (r) { return r.s === 5000 && !r.h && !r.tot; }) && klein.s === 5000 && klein.tot);
+    ok('Z auch kurz nach einem Geschoss zählt er; Schutzimpuls, Phase und Unverwundbarkeit schützen ' + J([schuss, schild, klein, phase, inv]), schuss.s === 5000 * Q.schild[0] && [schild, phase, inv].every(function (r) { return r.s === 5000 && !r.h && !r.tot; }) && klein.s === 5000 && klein.tot);
 
     const schwarm = feld(9, function (D, S, p) { p.shield = S.maxShield; let n = 0, vor = p.hull + p.shield; setz(p, 200, 400); for (let i = 0; i < 14; i++) da(D, 'drone', 194 + i % 4 * 4, 396 + i % 3 * 4); for (let i = 0; i < 40; i++) { D.update(1 / 60); const v = p.hull + p.shield; if (v < vor - 1e-6) n++; vor = v; } return [n, p.hull === S.st.hull, S.enemies.length].join(); });
     ok('Z Schwarm: vierzehn auf einmal kosten nur den Schild ' + schwarm, schwarm === '1,true,0');
@@ -47,7 +48,7 @@
     ok('Z Dauerberührung: ein Schaden je Zusammenstoß, dazwischen 2 s Schutz und kein Schuss, kein Eindringen über einen Schritt von 4 hinaus, keine Sprünge ' + J(dauer), dauer.n >= 2 && dauer.n <= 4 && dauer.abst >= 1.98 && dauer.tief < 4 && dauer.sprung < 20 && !dauer.feuer);
 
     /* Schneller Finger: das Schiff springt in einem Bild über den Gegner hinweg */
-    const durch = ['drone', 'panzer', 'bollwerk'].map(function (type) { return feld(0, function (D, S, p) { const e = da(D, type, 200, 300); p.shield = S.maxShield; setz(p, 200, 350); D.update(1 / 60); const v0 = p.shield; p.y = p.ty = 245; D.update(1 / 60); return [v0 > 0 && p.shield === 0, !!e.dead, e.dead || p.y > e.y].join(); }); });
+    const durch = ['drone', 'panzer', 'bollwerk'].map(function (type) { return feld(0, function (D, S, p) { const e = da(D, type, 200, 300); p.shield = S.maxShield; setz(p, 200, 350); D.update(1 / 60); const v0 = p.shield; p.y = p.ty = 245; D.update(1 / 60); return [v0 > 0 && p.shield <= v0 * Q.schild[0] + 1e-6, !!e.dead, e.dead || p.y > e.y].join(); }); });
     ok('Z schneller Finger: niemand springt zwischen zwei Bildern durch einen Gegner ' + durch.join(' '), durch.join(' ') === 'true,true,true true,false,true true,false,true');
 
     /* Zwischen Gegner und Ecke: das Schiff rutscht heraus, statt im Gegner zu stecken */
