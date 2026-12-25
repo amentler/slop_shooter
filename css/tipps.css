@@ -12,6 +12,5 @@
 @keyframes fuehr { from { outline-color: rgba(255, 255, 255, .25); } to { outline-color: var(--c-credits); } }
 @media (prefers-reduced-motion: reduce) { [data-fuehr] { animation: none; } }
 .box .tp-weg { margin: 10px 0 0; } .station .tp-weg { flex: none; margin: 0; padding: 6px 12px 0; text-align: center; }
-/* Niedrige Geräte: Steht die Zeile über dem Blatt einer Waffe, gibt die Bucht ihren Platz her, nicht das Blatt */
-@media (max-height: 740px) { .dock.narrow:has(.tipp:not([hidden])):has(.detail.waffe) .dock-bay { flex-basis: 126px; } }
-@media (max-height: 600px) { .dock.narrow:has(.tipp:not([hidden])):has(.detail.waffe) .dock-bay { flex-basis: 84px !important; } }
+/* Niedrige Geräte: Steht die Zeile über dem Blatt einer Waffe, macht das Blatt Platz wie nach dem Einbauen (.fit-u, css/werkstatt.css) */
+@media (max-height: 740px) { .dock.narrow:has(.tipp:not([hidden])) .detail.waffe :is(.w-eig, .gewinn) { display: none; } .dock.narrow:has(.tipp:not([hidden])) .detail.waffe .peek { height: 80px; } }
