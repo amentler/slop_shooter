@@ -143,6 +143,8 @@
     zapfen(e, dt); if (e.phase > 1) skill(e, dt);
     if (!e.dead) feuer(e, dt, e.kunst && e.kunst.an && e.kunst.art === 'sturm' ? B.skill.eile : 1);
   };
+  const stumm = sys.stumm;   // im Auftritt schweigen auch die eigenen Waffen: Sonst verdeckt ihr Feuer das Bild, bevor man sein Schiff darin erkennt
+  sys.stumm = function () { const e = G.S.boss; return stumm() || !!(e && e.sb && !e.dead && (!e.spiel || e.spiel.t < B.auftritt.dauer) && e.type === 'spiegelbild'); };
   /* Auftritt: Das Bild steht dem Schiff gegenüber, erst in dessen Farben, und macht jede Bewegung nach, auch vor und zurück. Bis das Duell beginnt, schießt es nicht und ist unverwundbar. */
   function auftritt(e, dt) {
     const S = G.S, p = S.p, q = e.spiel, K = B.auftritt, vor = q.t; q.t += dt; e.block = q.t < K.dauer; e.um = cap((q.t - K.um) / 0.5, 0, 1);
