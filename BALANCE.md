@@ -1243,3 +1243,64 @@ Vor Paket 3 und den kürzeren Vorwarnzeiten, mit dichterem Druck, acht Reihen, v
 - `SP.IMPACT.cap` gilt vor dem Zuschlag aus `eigenSchild` (`js/game/schild.js`): Strahlen zehren den Schild bis 1,5-mal so stark, ein Treffer kostet dann bis 45 % von Hülle + Schild statt 30 %.
 - Endlosmodus: Geschosse des Grundtempos 185 kommen jetzt ab Stufe 3 über die Grenze `steig.schuss.pxMax` 340 (rechnerisch 354, ab Stufe 8 387; vorher höchstens 336) und werden dort gekappt. Wer das höhere Tempo auch dort will, hebt sie an.
 - `reihe()` in `js/game/bosses-end.js` rechnet mit dem festen Faktor 1,65 statt mit dem wirklichen Tempo; schnelle Geschosse kommen ab Mission 8 deshalb rund 20 % früher an als dort angegeben (vorher 9 %). Der Selbsttest zum Ausweichen besteht.
+
+## 23. Spürbare Treffer und Daumentempo (25.12.2026)
+
+Anlass: Treffer am eigenen Schiff waren kaum zu bemerken, und das Schiff flog mit dem Finger schneller als sein Tempo. Schaden je Treffer und `SP.IMPACT.cap` sind hier unverändert.
+
+### 23.1 Treffer
+
+Schwere = verlorener Schild und verlorene Hülle, geteilt durch Hülle + voller Schild. Alle Werte in `SP.IMPACT.treffer` und `SP.IMPACT.ausfall` (`js/data/balance.js`), Ablauf in `js/game/impact.js`.
+
+| Wirkung | ab Schwere | Stärke |
+|---|---|---|
+| Stoß weg vom Geschoss | 2,5 % | 30 bis 115 Einheiten, voll bei 14 %; nie in ein Hindernis |
+| Betäubung | 5 % | 0,15 bis 0,42 s, danach 0,2 s Schutz |
+| Waffenausfall | 4,5 % | mit 25 bis 65 % Wahrscheinlichkeit fällt eine Waffe 2 s aus, frühestens alle 7 s |
+
+Stufe 1 und 2 sind milder (Faktor 0,45 und 0,7). Betäubung und andere Sperren laufen über `sys.sperren(Sekunden)`: Es gilt die längste Restzeit, nie die Summe.
+
+Ton, gemessen mit `tools\musik.ps1 -query "treffer=1"` über Dauerfeuer von 20 Schüssen je Sekunde, nur der Bereich ab 350 Hz (Handylautsprecher), 180 ms ab dem Treffer, Schwere 2 / 7 / 14 %. Die Absenkung der übrigen Effekte ist nicht eingerechnet:
+
+| Klang | Abstand zum Feuer alt | neu |
+|---|---|---|
+| Hülle | −1,2 / −0,9 / −1,5 dB | 4,4 / 7,8 / 10,7 dB |
+| Schild | 5,3 / 5,3 / 5,5 dB | 4,8 / 8,0 / 9,3 dB |
+
+Der alte Schildtreffer lag zu 98 % zwischen 1 und 3 kHz, der neue zu 55 bis 69 % zwischen 100 und 300 Hz. Angehört hat ihn dabei niemand.
+
+### 23.2 Daumentempo
+
+`SP.FINGER` 1,25 → 1 (vorher fest im Code), `SP.ZIEHEN` 2,5 → 1,8. Wischer über 200 Einheiten in 0,34 s (`tools/balance/szenarien.ps1 -query "?m=zug"`), Aegis:
+
+| FINGER / ZIEHEN | voll ausgebaut: Spitze, Rückstand, Nachlauf | ohne Ausbau |
+|---|---|---|
+| 1,25 / 2,5 (alt) | 731/s, 108, 0,14 s | 573/s, 158, 0,33 s |
+| 1 / 2,5 | 731/s, 70, 0,08 s | |
+| 1 / 2,0 | 585/s, 86, 0,13 s | |
+| 1 / 1,8 (neu) | 527/s, 94, 0,16 s | 413/s, 131, 0,34 s |
+
+Der Fingerweg allein senkt die Spitze nicht. Ein Wischer über 40 Einheiten in 0,16 s bleibt mit und ohne Grenze gleich.
+
+Preis: Plötzliche Sprünge spüren die Grenze früher (Vanguard ab etwa 40 statt 56 Einheiten). Volle Wendigkeit spart auf 120 Einheiten weiter rund 3 Bilder, im Verhältnis aber weniger, weil der Weg insgesamt länger
+dauert. Zwei Grenzen im Selbsttest sind deshalb gelockert: kleine Wege 50 → 35 Einheiten, Zeitgewinn durch Wendigkeit 25 → 15 %.
+
+### 23.3 Messung
+
+Alt = `&set=IMPACT.treffer.ab:9,ZIEHEN:2.5`. Der Fingerweg wirkt auf den Piloten nicht. Passende Ausrüstung, Pilot 4, acht Reihen:
+
+| Mission | Versuche | Treffer/min | tiefster Stand im Bosskampf |
+|---|---|---|---|
+| 1 | 3,6 → 3,8 | 11,0 → 11,1 | 36 → 32 % |
+| 2 | 2,1 → 2,5 | 10,9 → 11,3 | 35 → 42 % |
+| 3 | 1,6 → 1,4 | 9,0 → 9,6 | 26 → 20 % |
+| 5 | 1,1 → 1,0 | 8,5 → 8,3 | 43 → 37 % |
+
+Spiegelbild, voll ausgebaute Aegis (`m10-stark`), Pilot 6, zwölf Reihen: Versuche 2,2 → 2,2; Treffer/min in den Wellen 1,5 → 1,2, am Boss 14,5 → 14,1; tiefster Stand 66 → 71 % und 8 → 14 %; dabei 4,6 Betäubungen und
+1,7 Waffenausfälle je Minute. Die Unterschiede liegen in der Streuung: Die neuen Wirkungen machen das Spiel für den Piloten nicht messbar schwerer. Ob ein Mensch sie deutlich genug spürt, zeigt erst der Flug am Handy.
+
+### 23.4 Offen
+
+- Mission 1 bleibt mit passender Ausrüstung zu schwer (Soll 1 bis 2 Versuche), Mission 5 zu leicht (Soll 2 bis 3). Beides war schon vorher so.
+- Der Pilot flog am Spiegelbild 34 % der Zeit schneller als das Schiffstempo, jetzt 38 %. Gesenkt ist also die Spitze, nicht dieser Anteil.
+- Das Zeichen für den Waffenausfall ist am Waffenknopf gut zu sehen, am Schiff im Mündungsfeuer nur schwach.
