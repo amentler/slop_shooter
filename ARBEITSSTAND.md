@@ -5,7 +5,7 @@ Für alle, die gleichzeitig an diesem Repo arbeiten. Wer etwas beginnt oder absc
 ## Stand vom 25.12.2026, 19 Uhr
 
 Die Übergabe von Laptop B aus der Nacht ist abgearbeitet (nachlesbar in der Git-Geschichte). Auf `main` und geprüft: Zusammenstoß, Energieausfall und Überhitzung, Angriffe mit Wirkung, höherer Energieausbau, die neue Kampagne mit elf
-Missionen. Die volle Prüfung umfasst jetzt 27 Prüfungen. Die Zweige `laptop-b*` sind überholt.
+Missionen. Die volle Prüfung umfasst jetzt 28 Prüfungen. Die Zweige `laptop-b*` sind überholt.
 
 Nicht übernommen: Geld für Achievements. Der Auftraggeber hat dazu nichts gesagt, es bleibt vorerst bei Abzeichen ohne Geld.
 
@@ -15,7 +15,7 @@ Die Vorgaben weiter unten sind der Wortlaut vom Morgen; ihre Angaben „in Arbei
 
 | Thema | Betroffene Dateien |
 |---|---|
-| **Laptop A:** Aufräumen der Grundlagen, Regelprüfung (Zweig `fundament`) | `tools/regeln.ps1`, danach einzelne große Dateien unter `js/` |
+| **Laptop A:** Endlosmodus (kürzere Bosskämpfe) und Zusatzeinsätze nachmessen (Zweig `resistenz`) | `js/data/balance.js`, Endlosmodus |
 An diesen Dateien bitte nichts Größeres umbauen, ohne sich vorher abzustimmen.
 
 ## Vorgaben des Auftraggebers vom 25.12.2026
