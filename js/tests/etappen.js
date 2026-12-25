@@ -110,4 +110,5 @@
       })());
     SP.resetSave(); UI.show('menu');
   });
+  SP.selftests[SP.selftests.length - 1].fassung = 1;   // rechnet mit den zehn alten Missionen (js/main.js, selftest)
 })();

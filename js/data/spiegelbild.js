@@ -17,6 +17,7 @@
     schild: { mal: 0.3, max: 0.14 },
     achse: { ab: 2, weit: 62, tempo: 0.34 },   // die Spiegelachse wandert ab Phase 2
     tempo: 300, rand: 44, oben: 128, tief: 78,
+    auftritt: { dauer: 3.6, um: 1.8, tief: 130 },   // Sekunden Nachahmen vor dem Duell; ab um schlagen die Farben um
     /* Eiszapfen: Wer das Bild hineinlenkt, zerschlägt den Schild; es steht starr und nimmt mal wund Schaden. nah = Sekunden, in denen er am Bild vorbeikommt;
        so lange bleibt die Spiegelstelle mindestens platz vom Rand des Felds weg */
     zapfen: { erst: 5, alle: 10, v: 24, r: 15, weg: [70, 135], nah: [1.5, 7], platz: 30, bis: 235, starr: 3.4, wund: 1.5, schaden: 0.04 },
@@ -36,11 +37,12 @@
     karte: {
       id: 'spiegelbild', name: 'Mirror Image', boss: 'spiegelbild', tint: '#8ff0d0', spiegel: true, stages: undefined, muenzrand: false,
       desc: 'Someone is waiting on the ice, armed exactly like you.',
-      hpMul: 10, dmgMul: 13, bossDmg: 0.4, creditMul: 124, reward: 218000, first: 273000, druck: null, terrain: [],
+      hpMul: 10, dmgMul: 13, bossDmg: 0.4, creditMul: 124, reward: 218000, first: 200000, druck: { every: 5, boss: 999, art: ['flanke', 'jagd', 'zange'] }, terrain: [],
+      einfluege: [[14, 'quer', 'jaeger', 4, 'l'], [30, 'heck', 'jaeger', 3, 'treppe'], [44, 'schraeg', 'jaeger', 5, 'r'], [58, 'zange', 'jaeger', 6, 'b'], [72, 'heck', 'jaeger', 3, 'schiff'], [84, 'schwenk', 'schuetze', 3, 'l']],
       bilder: [5, 86],   // von bis: Darin erscheinen die Ebenbilder, je Waffe eines, mindestens drei
       waves: [
-        [1, 'drone', 12, 0.16, 's'], [11, 'drone', 14, 0.14, 'r'], [18, 'kamikaze', 7, 0.3, 'v'], [26, 'spiegler', 2, 0.6, 'v'], [33, 'drone', 16, 0.12, 'z'],
-        [40, 'kamikaze', 9, 0.25, 'r'], [47, 'spiegler', 2, 0.6, 'v'], [54, 'drone', 18, 0.11, 's'], [61, 'kamikaze', 10, 0.22, 'r'], [68, 'spiegler', 3, 0.5, 's'],
+        [1, 'drone', 12, 0.16, 's'], [11, 'drone', 14, 0.14, 'r'], [18, 'kamikaze', 7, 0.3, 'v'], [22, 'schuetze', 3, 0.6, 's'], [26, 'spiegler', 2, 0.6, 'v'], [33, 'drone', 16, 0.12, 'z'],
+        [37, 'panzer', 2, 0.8, 'v'], [40, 'kamikaze', 9, 0.25, 'r'], [47, 'spiegler', 2, 0.6, 'v'], [51, 'schuetze', 4, 0.5, 'v'], [54, 'drone', 18, 0.11, 's'], [61, 'kamikaze', 10, 0.22, 'r'], [65, 'panzer', 2, 0.8, 's'], [68, 'spiegler', 3, 0.5, 's'], [79, 'schuetze', 4, 0.4, 's'],
         [75, 'drone', 20, 0.1, 'r'], [82, 'kamikaze', 11, 0.2, 'v'], [88, 'drone', 14, 0.12, 'z']
       ]
     }

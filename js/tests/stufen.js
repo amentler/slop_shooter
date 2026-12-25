@@ -38,4 +38,5 @@
     } finally { SP.audio.begin = begin; SP.rng = rng; LV.splice(LV.indexOf(probe), 1); G.stop(); UI.show('menu'); SP.importSave(keep); }
     ok('S danach ist die Kampagne wieder die alte', LV.length === n0 && LV.map(function (l) { return l.id; }).join() === alt.join());
   });
+  SP.selftests[SP.selftests.length - 1].fassung = 1;   // rechnet mit den zehn alten Missionen (js/main.js, selftest)
 })();

@@ -121,4 +121,5 @@
     ok('U neue Bosse: jede Bahn mindestens 0,55 s vorher gezeigt, höchstens 90 Geschosse und 24 Gegner (' + viel + ', ' + meng + ')', kurz >= SP.ANSAGE.min.voll - 1e-9 && viel <= 90 && meng <= 24);
     G.stop(); SP.resetSave();
   });
+  SP.selftests[SP.selftests.length - 1].fassung = 1;   // rechnet mit den zehn alten Missionen (js/main.js, selftest)
 })();

@@ -197,10 +197,19 @@
     const near = function (a, b) { return Math.abs(a - b) < 1e-9; };
     const tap = function (q) { const b = document.querySelector(q), frei = !!b && !b.disabled; if (frei) b.click(); return frei; };   // vorher lesen: der Knopf bleibt beim Neuzeichnen stehen und kann danach gesperrt sein
     const ergebnis = function () { return fails.length ? 'FEHLER (' + fails.length + ' von ' + count + '): ' + fails.join(' | ') : 'OK (' + count + ' Prüfungen)'; };
-    const bloecke = function () { (SP.selftests || []).forEach(function (t) { if (!wahl || (namen.indexOf(t.name) >= 0) === (wahl[1] === 'nur')) t({ ok: ok, near: near, tap: tap, lohn: LOHN }); }); };
+    const bloecke = function () { (SP.selftests || []).forEach(function (t) {
+      if (wahl && (namen.indexOf(t.name) >= 0) !== (wahl[1] === 'nur')) return; const alt = t.fassung && t.fassung !== fassung;
+      if (alt) { SP.kampagneAufstellen(t.fassung); SP.resetSave(); }
+      try { t({ ok: ok, near: near, tap: tap, lohn: LOHN }); } catch (e) { fails.push('Block ' + (t.name || '?') + ' abgebrochen: ' + e.message + ' ' + String(e.stack).split('\n').slice(1, 3).join(' ').replace(/https?:\S*\/js/g, 'js')); }
+      if (alt) { SP.kampagneAufstellen(fassung); SP.resetSave(); }
+    }); };
+    /* Blöcke mit t.fassung = 1 und die Prüfungen in dieser Datei rechnen mit den zehn alten Missionen auf ihren alten Plätzen (es gibt sie weiter: Zusatzeinsätze, Endlosmodus, ältere
+       Stände); alles andere läuft in der gültigen Fassung der Kampagne. */
+    const fassung = SP.KAMPAGNE.aktiv;
     const fremd = namen.filter(function (x) { return !(SP.selftests || []).some(function (t) { return t.name === x; }); });
     if (fremd.length) return 'FEHLER: unbekannter Block ' + fremd.join(', ');
     if (wahl && wahl[1] === 'nur') { bloecke(); return ergebnis(); }
+    if (fassung !== 1) { SP.kampagneAufstellen(1); SP.resetSave(); s = SP.save; }
     const n = function (k) { return SP.invCount(k); };
     s.inv = {}; s.slots = s.slots.map(function () { return null; });
     SP.invAdd('gewehr', 1, 8);
@@ -1188,6 +1197,7 @@ s.recipes = {}; s.offer = []; SP.recipeList().filter(function (id) { return !SP.
     SP.resetSave();
     ok('E neuer Spielstand: ohne Geld, ohne Umrechnung', SP.save.credits === 0 && SP.START_CREDITS === 0 && SP.save.eco === SP.ECO.v && (SP.resetSave(), SP.save.credits === 0));
     s = SP.save;
+    if (fassung !== 1) { SP.kampagneAufstellen(fassung); SP.resetSave(); }
     bloecke();   // Prüfungen aus js/tests/*
 
     SP.fx.deaths.check(ok);

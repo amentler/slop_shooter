@@ -11,7 +11,7 @@
     /* Daten */
     const arten = ['knapp', 'passend', 'stark'], ids = {}; L.forEach(function (s) { ids[s.id] = 1; });
     ok('Z 30 Szenarien, je Mission knapp, passend und stark, alle mit Namen und Zielwerten', L.length === 30 && Object.keys(ids).length === 30 && L.every(function (s, i) {
-      return s.m === Math.floor(i / 3) && s.art === arten[i % 3] && s.id === 'm' + (s.m + 1) + '-' + s.art && s.name && ['versuche', 'treffer', 'verlust', 'boss', 'waechter', 'heiss'].every(function (k) { const z = s.ziel[k]; return z.length === 2 && z[0] < z[1]; });
+      const nr = Math.floor(i / 3); return SP.missionVon(s.m).id === SP.KAMPAGNE.endlos[nr] && s.art === arten[i % 3] && s.id === 'm' + (nr + 1) + '-' + s.art && s.name && ['versuche', 'treffer', 'verlust', 'boss', 'waechter', 'heiss'].every(function (k) { const z = s.ziel[k]; return z.length === 2 && z[0] < z[1]; });
     }));
     const fehlt = L.filter(function (s) {   // P.norm wirft weg, was das Schiff nicht trägt oder nicht kennt
       const c = Z.bau(s), n = s.waffen.filter(Boolean).length + (s.co ? 1 : 0), g = []; SP.EQ_KINDS.forEach(function (k) { c.geraete[k].forEach(function (x) { if (x) g.push(x); }); });
@@ -64,7 +64,7 @@
 
     /* Bossetappe: letzte Etappe, bei Mission 1 gleich der Boss. Alle Szenarien starten. */
     UI.show('szenarien'); const bad = [];
-    L.forEach(function (x) { const n = SP.stagesOf(SP.LEVELS[x.m]).length; A.szStart(x.id + '|boss'); S = G.S; if (S.idx !== x.m || S.stage !== n - 1 || S.shipId !== x.schiff || (n < 2) !== !S.queue.length) bad.push(x.id); G.stop(); A.szStart(x.id + '|mission'); if (G.S.stage !== 0 || !G.S.queue.length) bad.push(x.id); G.stop(); });
+    L.forEach(function (x) { const n = SP.stagesOf(SP.missionVon(x.m)).length; A.szStart(x.id + '|boss'); S = G.S; if (S.idx !== x.m || S.stage !== n - 1 || S.shipId !== x.schiff || (n < 2) !== !S.queue.length) bad.push(x.id); G.stop(); A.szStart(x.id + '|mission'); if (G.S.stage !== 0 || !G.S.queue.length) bad.push(x.id); G.stop(); });
     ok('Z jedes Szenario startet als ganze Mission und an der Bossetappe' + (bad.length ? ': ' + bad.join(', ') : ''), !bad.length); UI.show('menu');
 
     /* Export, Import, Deckel, Unlesbares, Löschen */

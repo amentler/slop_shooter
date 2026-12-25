@@ -108,4 +108,5 @@
     }
     ok('U danach gilt wieder Fassung 1', K.aktiv === 1 && LV.length === 10 && !SP.ZUSATZ.length && !SP.save.offen);
   });
+  SP.selftests[SP.selftests.length - 1].fassung = 1;   // rechnet mit den zehn alten Missionen (js/main.js, selftest)
 })();

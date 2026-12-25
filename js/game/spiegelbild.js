@@ -124,7 +124,9 @@
       e.mehr = e.alle.slice(0, B.zwei); s.duell = true; schild(e);
     }
     sys.setHits(e, [[0, 0, 26], [0, 12, 18]]);
-    if (Q.enter(e, dt, 90, B.oben)) return;
+    if (Q.enter(e, dt, 90, B.oben)) { e.x = Q.toward(e.x, cap(gegen(p.x), B.rand, W - B.rand), B.tempo * dt); return; }
+    if (!e.spiel) e.spiel = { t: 0 };
+    if (e.spiel.t < B.auftritt.dauer) { auftritt(e, dt); return; }
     if (Q.phase(e, B.phasen, 0, 0)) {
       e.kunst = null; e.block = false;
       if (e.phase === 2) { e.mehr = e.alle; e.mehr.forEach(function (m, i) { m.k = m.n = 0; m.t = 1.2 + 0.35 * i; }); schild(e); e.t3 = B.skill.erst; }
@@ -139,6 +141,15 @@
     zapfen(e, dt); if (e.phase > 1) skill(e, dt);
     if (!e.dead) feuer(e, dt, e.kunst && e.kunst.an && e.kunst.art === 'sturm' ? B.skill.eile : 1);
   };
+  /* Auftritt: Das Bild steht dem Schiff gegenüber, erst in dessen Farben, und macht jede Bewegung nach, auch vor und zurück. Bis es umschlägt, schießt es nicht und ist unverwundbar. */
+  function auftritt(e, dt) {
+    const S = G.S, p = S.p, q = e.spiel, K = B.auftritt, vor = q.t; q.t += dt; e.block = q.t < K.dauer; e.um = cap((q.t - K.um) / 0.5, 0, 1);
+    const tief = 1 - cap((p.y - 50) / (V.H - V.bot - 50), 0, 1); e.gvx = e.gvy = 0;
+    if (!p.dead) { e.x = Q.toward(e.x, cap(gegen(p.x), B.rand, W - B.rand), 420 * dt); e.y = Q.toward(e.y, B.oben + K.tief * tief, 300 * dt); }
+    if (!vor) { S.banner = { txt: 'YOUR OWN SHIP', life: 1.9, warn: true }; FX.ring(e.x, e.y, 70, '#ffffff', 0.5); FX.ring(p.x, p.y, 70, '#ffffff', 0.5); }
+    if (vor < K.um && q.t >= K.um) { FX.ring(e.x, e.y, 90, B.farbe, 0.5); FX.boom(e.x, e.y, B.farbe, 1, 14, { quiet: true }); SP.audio.play('reflect'); zeile(e, 'SAME SHIP, SAME WEAPONS'); }
+    if (!e.block) { e.zx = e.x; e.zy = e.y; schild(e); }
+  }
   /* Phase 3: Das Bild zerbricht. Dahinter steht Narziss (js/game/bosses-more.js) in seiner letzten Phase, dazu zwei Teilbilder mit je einer Waffe. */
   function zerspringen(e) {
     const S = G.S, s = S.sb, a = e.sb.waffen;
