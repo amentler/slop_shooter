@@ -63,13 +63,13 @@
     const s = Math.max(0, (y - b.y) / (b.w.tempo + 60)), fl = b.t0 > 0 ? b.fl - s * (W - M.kante) / b.w.fahrt : b.fl, u = fl - M.kante > 90 ? (M.kante + fl) / 2 : M.gasse / 2;
     return b.seite > 0 ? u : W - u;
   }
-  sys.umfeldCost = function (x, y, wach) {
+  G.huelle('umfeldCost', function (x, y, wach) {
     let c = kosten(x, y, wach);
     for (const b of G.S.ter) if (b.kind === 'schott' && !b.frei && y > b.y - 24) {
       const nah = y - b.y < (wach ? 230 : 130), d = Math.abs(x - wegX(b, G.S.p.y)); c += d * (nah ? 0.5 : 0.06); if (nah && d > 24) c += 25;
       if (b.takt && (b.zu || b.warnt) && y - b.y < 80) c += 80 - (y - b.y);
     }
     return c;
-  };
-  sys.umfeldZiel = function (b, p, probe) { if (b.kind !== 'schott') { ziel(b, p, probe); return; } probe(wegX(b, p.y), p.y); if (b.takt && b.zu) probe(W / 2, p.y + 60); };
+  });
+  G.huelle('umfeldZiel', function (b, p, probe) { if (b.kind !== 'schott') { ziel(b, p, probe); return; } probe(wegX(b, p.y), p.y); if (b.takt && b.zu) probe(W / 2, p.y + 60); });
 })();

@@ -43,12 +43,11 @@
   document.addEventListener('pointercancel', function () { spaet = null; los(); }, true);
   window.addEventListener('keydown', function (e) { if (e.code === 'Digit0' && !e.repeat && G.S && !G.isPaused() && !/^(TEXTAREA|INPUT)$/.test(e.target.tagName)) G.alleWaffen(); });
 
-  const hud = sys.hud;
-  sys.hud = function (neu) {
+  const hud = G.huelle('hud', function (neu) {
     hud(neu); const S = G.S;
     if (gezeigt || !S || S.t < (S.kern ? 4.5 : 12) || S.t > 60 || S.banner || S.boss || S.guard || S.over || S.test || sys.auto() || (SP.saveReadonly && !SP.pruefstand.an()) || S.weapons.filter(normal).length < 2) return;
     let k = null; try { k = lager.lesen(); } catch (e) { /* gesperrt */ }
     if (k) { gezeigt = 'kennt'; return; }
     S.banner = { txt: 'Hold a weapon button:', zwei: 'all weapons off or on', life: 4, px: 17 }; merken();
-  };
+  });
 })();
