@@ -26,6 +26,7 @@
       const Z = SP.BOSS_PANZER, r = e.maxhp / e.def.zeit; e.last = Math.max(0, (e.last || 0) - r * (S.t - (e.lastT || 0))); e.lastT = S.t;
       const frei = Math.min(d, Math.max(0, r * Z.buf - e.last)); e.last += frei; d = frei + (d - frei) * (e.guard ? Z.wache : Z.over);
     }
+    if (e.boss) d = sys.resistenz(e, d);   // hält den stärksten Stoff des Spielers besser aus (resistenz.js)
     if (e.wund && S.t < e.wund.bis) d *= e.wund.x;   // angeschlagen, z. B. nach dem Bruch des Schilds
     if (e.schMax && !(d = sys.schildNimmt(e, d))) return;
     if (S.ber) sys.mSchaden(e, d);

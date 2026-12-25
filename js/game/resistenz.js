@@ -1,0 +1,91 @@
+/* Resistenz der Bosse (Werte und Ausnahmen: js/data/resistenz.js): Der Boss hält den Stoff besser aus, mit dem die eingebauten Waffen zusammen den
+   meisten Dauerschaden anrichten könnten. Wer gemischt rüstet, sodass kein Stoff klar vorn liegt, trifft auf keine Resistenz.
+   Immer offen: Ansage beim Auftritt (zweite Zeile der Warnung), Zeichen an der Lebensleiste (js/ui/resistenz.js), Platten und Wort am Boss bei jedem
+   abgeschwächten Treffer (js/gfx/resistenz.js), Hinweis in der Missionsvorschau.
+   S.res = { stoff: Kennung oder '' (keine Resistenz), anteil: Anteil dieses Stoffs am möglichen Dauerschaden, je: { Stoff: Dauerschaden }, ab: abgehaltener Schaden }
+     entsteht beim ersten Bedarf aus S.weapons und bleibt für den Flug. Am Boss: e.resT = Spielzeit des letzten abgeschwächten Treffers.
+   Einziger Eingriff in den Schaden: sys.resistenz in damage (combat.js). Kein Zufall, nichts am Zustand, was die Wellen lesen: Zeitraffer bleiben wiederholbar. */
+(function () {
+  'use strict';
+  const SP = window.SP, G = SP.game, sys = G.sys, FX = SP.fx, R = SP.RESISTENZ, Z = R.zeigen, VON = {}, MERK = new WeakMap();
+  R.stoffe.forEach(function (s) { VON[s.id] = s; });
+  const SONST = R.stoffe[R.stoffe.length - 1].id, kennung = function (s) { return s.id; };
+
+  /* Stoffe einer Waffe nach ihren Bausteinen tg: alle Rohstoffe darin, sonst ihr Träger, sonst Kugel */
+  function stoffe(tg) {
+    const hat = function (s) { return s.aus.some(function (b) { return tg && tg[b]; }); };
+    const roh = R.stoffe.filter(function (s) { return s.roh && hat(s); });
+    if (roh.length) return roh.map(kennung);
+    const t = R.stoffe.filter(function (s) { return !s.roh && hat(s); })[0];
+    return [t ? t.id : SONST];
+  }
+  const derWaffe = function (w) { let s = MERK.get(w); if (!s) MERK.set(w, s = stoffe(w.tg)); return s; };
+  /* Lage einer Bewaffnung (Liste wie S.weapons): möglicher Dauerschaden je Stoff, auch der ausgeschalteten Waffen. Der stärkste Brand zählt dazu.
+     stoff = der resistente Stoff oder '', vorn = der stärkste, auch wenn er unter der Schwelle bleibt */
+  function lage(ws) {
+    const je = {}; let summe = 0, brand = 0, vorn = '';
+    (ws || []).forEach(function (w) {
+      if (!(w.dps > 0)) return;
+      const s = derWaffe(w); s.forEach(function (k) { je[k] = (je[k] || 0) + w.dps / s.length; });
+      summe += w.dps; brand = Math.max(brand, w.burn || 0);
+    });
+    if (brand > 0) { je[R.brand] = (je[R.brand] || 0) + brand; summe += brand; }
+    R.stoffe.forEach(function (s) { if (je[s.id] > (vorn ? je[vorn] : 0)) vorn = s.id; });
+    const anteil = vorn ? je[vorn] / summe : 0;
+    return { stoff: anteil >= R.anteil ? vorn : '', vorn: vorn, anteil: anteil, je: je, summe: summe };
+  }
+  /* Gilt die Regel auf dieser Karte, auf dieser Stufe, mit diesem Schiff? */
+  function gilt(L, stufe, schiff) { return stufe >= R.abStufe && !!L && !!L.boss && !R.ohne.some(function (k) { return L[k]; }) && !(schiff && schiff.leih); }
+  function einrichten(S) {
+    const l = !S.test && gilt(S.L, S.stufe, S.ship) ? lage(S.weapons) : { stoff: '', anteil: 0, je: {} };
+    return S.res = { stoff: l.stoff, anteil: l.anteil, je: l.je, ab: 0 };
+  }
+  const stand = function (S) { return S.res || einrichten(S); };
+  const prozent = function () { return '−' + Math.round(100 * R.minus) + ' %'; };
+
+  SP.resistenz = {
+    stoffe: stoffe, lage: lage, gilt: gilt, von: VON,
+    /* Texte im Spiel: Ansage, Zeichen an der Lebensleiste, Missionsvorschau */
+    ansage: function (id) { return 'RESISTS ' + VON[id].name + ' ' + prozent(); },
+    zeichen: function (id) { return VON[id].name + ' ' + prozent(); },
+    /* Vor dem Flug: Lage für Mission idx mit dem Schiff, wie es in der Werkstatt steht; null = dort gilt die Regel nicht */
+    vorschau: function (idx) {
+      const L = SP.LEVELS[idx], id = SP.save.ship;
+      return L && gilt(L, SP.stufe(idx), SP.SHIPS[id]) ? lage(SP.shipLoadout(SP.shipStats(id))) : null;
+    }
+  };
+
+  /* Stand des laufenden Flugs (für Anzeige und Flugbericht) */
+  sys.resStand = function () { return G.S ? stand(G.S) : null; };
+  /* Aus damage: Schaden d am Boss e; zurück kommt, was nach der Resistenz bleibt. Die Waffe steht in sys.woher (späte Explosionen: sys.mVon);
+     Brand kommt ohne Urheber. Eine Fusion aus mehreren Rohstoffen ist nur mit ihrem Anteil betroffen. Bosse mit eigener Trefferregel bleiben frei. */
+  sys.resistenz = function (e, d) {
+    const S = G.S, r = stand(S);
+    if (!r.stoff || e.def.treffer) return d;
+    const w = sys.woher || sys.mVon; let n = 0;
+    if (w && w.tg) { const s = derWaffe(w); if (s.indexOf(r.stoff) >= 0) n = s.length; }
+    else if (!w && !sys.wo && e.burnT > 0 && r.stoff === R.brand) n = 1;
+    if (!n) return d;
+    const ab = d * R.minus / n;
+    r.ab += ab; e.resT = S.t; if (S.ber) sys.mResist(ab);
+    return d - ab;
+  };
+
+  /* Je Bild, gleich nach dem Auftritt des Bosses (bossCheck): Ansage einmal, danach Wort und Klang zu abgeschwächten Treffern, beides mit Abstand */
+  const check = sys.bossCheck;
+  sys.bossCheck = function () {
+    check();
+    const S = G.S, e = S.boss; if (!e) return;
+    const r = stand(S); if (!r.stoff || e.def.treffer) return;
+    const farbe = VON[r.stoff].farbe;
+    if (!e.resAn) {
+      e.resAn = true;
+      if (S.banner && S.banner.warn) { S.banner.zwei = SP.resistenz.ansage(r.stoff); S.banner.zweiF = farbe; S.banner.life = Math.max(S.banner.life, Z.ansage); }
+      else S.banner = { txt: SP.resistenz.ansage(r.stoff), life: Z.ansage };
+    }
+    if (e.resT === undefined || e.resT === e.resAlt) return;
+    e.resAlt = e.resT;
+    if (S.t >= (e.resW || 0)) { e.resW = S.t + Z.wort; FX.text(e.x, e.y - e.r - 20, 'RESIST', farbe, true); }
+    if (S.t >= (e.resK || 0)) { e.resK = S.t + Z.klang; SP.audio.play('prallSchild'); }
+  };
+})();

@@ -75,7 +75,7 @@
   /* Alle Zahlen eines Durchgangs in einer flachen Tabelle; zusätzlich Listen je Waffe (wa), Angriff (wer), Gegner (ge, di). Teile: nur diese Abschnitte */
   F.werte = function (D, art) {
     const Fl = F.zuletzt(D).filter(function (v) { return v.mess; }), o = { t: 0, bis: 0, boss: 0, waechter: 0, schaden: 0, schildSchaden: 0, bossSchaden: 0, ueber: 0, abprall: 0, zielzeit: 0, raus: 0, rausGeld: 0, festGeld: 0, offen: 0, liegen: 0, geld: 0, praemie: 0, treffer: 0, huelle: 0, schild: 0, streif: 0, nah: 0,
-      deckel: 0, tief: 100, tiefBoss: 100, tiefHuelle: 100, tiefSchild: 100, unter50: 0, unter25: 0, geheilt: 0, geladen: 0, hitze: 0, spitze: 0, heiss: 0, heissN: 0, energie: 0, energieTief: 100, leer: 0, skill: 0, strecke: 0, bewegt: 0, feuer: 0, groesster: 0 };
+      deckel: 0, tief: 100, tiefBoss: 100, tiefHuelle: 100, tiefSchild: 100, unter50: 0, unter25: 0, geheilt: 0, geladen: 0, hitze: 0, spitze: 0, heiss: 0, heissN: 0, energie: 0, energieTief: 100, leer: 0, skill: 0, strecke: 0, bewegt: 0, feuer: 0, groesster: 0, resist: 0 };
     const X = { wa: {}, wer: {}, ge: {}, di: {}, uv: {}, funde: {}, ort: [0, 0, 0, 0, 0, 0, 0, 0, 0], groesster: '', wo: '', hp: 0 }; let dps = 0;
     Fl.forEach(function (v) {
       const letzt = v.e === v.von, hp = L(v.max)[0] + L(v.max)[1]; X.hp = hp; let eigen = 0;
@@ -83,6 +83,7 @@
         if (art && a.art !== art) return;
         eigen += a.t; o.t += a.t; if (a.art === 'boss') o.boss += a.t; else if (a.art === 'waechter') o.waechter += a.t; else if (letzt) o.bis += a.t;
         o.schaden += a.dm || 0; o.schildSchaden += a.ds || 0; if (a.art === 'boss') o.bossSchaden += (a.dm || 0) + (a.ds || 0); o.ueber += a.ue || 0; o.abprall += a.ab || 0; o.zielzeit += a.zi || 0;
+        o.resist += a.rs || 0;   // von der Resistenz des Bosses abgehalten (fehlt in älteren Berichten)
         o.treffer += a.tr || 0; o.huelle += a.hu || 0; o.schild += a.sc || 0; o.streif += a.str || 0; o.nah += a.nah || 0; o.deckel += a.gr || 0;
         if (a.mx && a.mx[0] > o.groesster) { o.groesster = a.mx[0]; X.groesster = a.mx[1]; }
         const ti = L(a.ti); if (ti.length) { if (ti[4] < o.tief) { o.tief = ti[4]; X.wo = a.n + ', ' + Math.round(ti[5]) + ' s'; } o.tiefHuelle = Math.min(o.tiefHuelle, ti[0]); o.tiefSchild = Math.min(o.tiefSchild, ti[2]); if (a.art === 'boss') o.tiefBoss = Math.min(o.tiefBoss, ti[4]); }
@@ -101,6 +102,7 @@
     const t = o.t || 1; ['hitze', 'energie'].forEach(function (k) { o[k] /= t; }); o.bewegt = 100 * o.bewegt / t; o.feuer = 100 * o.feuer / t;
     o.erschienen = o.zerstoert + o.raus + o.rest; o.zerstoertProzent = 100 * o.zerstoert / (o.erschienen + o.offen || 1); o.dps = (o.schaden + o.schildSchaden) / (o.zielzeit || t); o.dpsSoll = dps / t;
     o.verpasst = o.rausGeld + o.liegen; o.geldProzent = 100 * o.geld / (o.geld + o.verpasst || 1); o.trefferMin = 60 * o.treffer / t; o.verlust = 100 * (o.huelle + o.schild) / (X.hp || 1); o.funde = Object.keys(X.funde).reduce(function (n, k) { return n + X.funde[k]; }, 0);
+    X.res = Fl.map(function (v) { return v.e === v.von && Array.isArray(v.mess.res) ? v.mess.res : null; }).filter(Boolean)[0] || null;   // Resistenz des Bosses: [Stoff, Anteil %, Abzug %]
     const Ko = Fl.map(function (v) { return v.mess.ko; }).filter(Boolean)[0]; X.ko = Ko || null; o.riesen = o.geweckt = o.getoetet = 0;   // Schleichflug
     if (Ko) Object.keys(X.ko).forEach(function (k) { const q = X.ko[k]; o.riesen += q[0]; o.geweckt += q[1]; o.getoetet += q[2]; });
     let sch = 0, an = 0; Object.keys(X.wa).forEach(function (k) { if (k.indexOf(':') > 0) { sch += X.wa[k][1]; an += X.wa[k][2]; } }); o.quote = sch ? 100 * an / sch : 0;
@@ -125,7 +127,8 @@
     plus('Ergebnis', AUS[l.aus] + (l.von > 1 ? ' (Etappe ' + l.e + ' von ' + l.von + ')' : '') + ', ' + (w.versuche - (l.aus === 'verloren' ? 1 : 0)) + '. Versuch, Dauer ' + komma(w.t) + ' s' + (w.boss ? ', bis zum Boss ' + komma(w.bis) + ' s' : '') + (l.aus === 'verloren' && l.durch ? ', zerstört durch ' + l.durch + (l.art ? ' (' + l.art + ')' : '') : ''));
     if (b || w.waechter) plus('Boss', (b ? b[0] + ' ' + komma(w.boss) + ' s' + (b[2] ? ', noch ' + b[2] + ' % Leben' : ', besiegt') + ', tiefster Stand dabei ' + Math.round(w.tiefBoss) + ' %' : '') + (w.waechter ? (b ? ' · ' : '') + 'Wächter ' + komma(w.waechter) + ' s' : '') +
       letzte.map(function (v) { const p = v.mess && v.mess.teile.filter(function (a) { return a.ph; })[0]; return p && p.ph.length > 1 ? ' · je Phase ' + p.ph.map(komma).join(' / ') + ' s' : ''; }).join(''));
-    if (X.ko) plus('Kolosse', w.geweckt + ' von ' + w.riesen + ' geweckt, ' + w.getoetet + ' getötet (' + Object.keys(X.ko).map(function (k) { const q = X.ko[k]; return k + ' ' + q.join('/'); }).join(', ') + ' – da/geweckt/getötet)');
+    if (X.res) { const st = SP.RESISTENZ.stoffe.filter(function (s) { return s.id === X.res[0]; })[0]; plus('Resistenz', 'Boss gegen ' + (st ? st.wort : X.res[0]) + ' (' + X.res[1] + ' % des möglichen Dauerschadens), −' + X.res[2] + ' %, abgehalten ' + zahl(w.resist) + ' Schaden'); }
+    if (X.ko) plus('Kolosse',w.geweckt + ' von ' + w.riesen + ' geweckt, ' + w.getoetet + ' getötet (' + Object.keys(X.ko).map(function (k) { const q = X.ko[k]; return k + ' ' + q.join('/'); }).join(', ') + ' – da/geweckt/getötet)');
     else plus('Gegner', w.zerstoert + ' von ' + (w.erschienen + w.offen) + ' zerstört (' + Math.round(w.zerstoertProzent) + ' %), ' + w.raus + ' entkommen' + (w.raus ? ': ' + sorte(X.ge, 1).filter(function (k) { return X.ge[k][1]; }).map(function (k) { return k + ' ' + X.ge[k][1]; }).join(', ') : '') + (w.gerammt ? ', ' + w.gerammt + ' gerammt' : '') + (w.offen ? ', ' + w.offen + ' nicht mehr erschienen' : ''));
     plus('Geld', zahl(w.geld) + ' eingesammelt' + (w.praemie ? ' + ' + zahl(w.praemie) + ' Prämie' : '') + ' · verpasst ' + zahl(w.verpasst) + ' (Entkommene ' + zahl(w.rausGeld - w.festGeld) + (w.festGeld ? ', übrig gelassene Geschütze und Hindernisse ' + zahl(w.festGeld) : '') + ', liegen gelassen ' + zahl(w.liegen) + ')');
     const fu = Object.keys(X.funde), uv = Object.keys(X.uv); plus('Funde', (fu.map(function (k) { return k + (X.funde[k] > 1 ? ' ×' + X.funde[k] : ''); }).join(', ') || 'keine') + (uv.length ? ' · verpasst: ' + uv.map(function (k) { return k + (X.uv[k] > 1 ? ' ×' + X.uv[k] : ''); }).join(', ') : ''));

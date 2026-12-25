@@ -1,7 +1,7 @@
 /* Messwerte eines Flugs für den Flugbericht: Schaden je Waffe, Gegner je Art, Geld, Treffer je Angriff, Hitze, Energie, Bewegung, Bildrate.
    Hängt an S.ber (js/game/bericht.js) und tut ohne S.ber nichts. Liest nur mit: kein Zufall, nichts am Zustand, was die Simulation liest.
    Gezählt wird je Abschnitt des Flugs (Wellen, danach Wächter oder Boss); Summen und Texte: js/model/flugblatt.js.
-   Meldestellen im Spiel: mSchaden, mTot, mTreffer, mSchuss, mStrahl (combat.js, fronts.js), mSchild (schild.js), mStreif (einschlag.js),
+   Meldestellen im Spiel: mSchaden, mTot, mTreffer, mSchuss, mStrahl (combat.js, fronts.js), mSchild (schild.js), mResist (resistenz.js), mStreif (einschlag.js),
      mWeg (combat.js: Münze oder Fundstück unten hinaus), mRaus (core.js: vor dem Aussortieren der Gegner).
    sys.mVon = Urheber eines Schadens ohne sys.woher (Waffe oder Name), z. B. bei späten Explosionen.
    Abschnitt im Bericht (Nullen und leere Listen fehlen; Zeiten in s):
@@ -14,6 +14,8 @@
      be s in Bewegung · fe s Dauerfeuer (Anteil der eingeschalteten Waffen) · ort s je Neuntel des Felds, zeilenweise von oben links
      ge, di {Name: [zerstört, entkommen, vergangen, gerammt oder mit dem Boss aufgelöst, am Ende übrig, Geld der Entkommenen]} für Gegner und für Hindernisse, Minen, Randgeschütze
      gl Geld eingesammelt · mv [verpasste Münzen, Wert] · uv {verpasstes Fundstück: Anzahl} · ph [s je Phase des Bosses]
+     rs Schaden, den die Resistenz des Bosses abgehalten hat (js/game/resistenz.js)
+   Am Flug, nur mit Resistenz: res [Stoff, sein Anteil am möglichen Dauerschaden in %, Abzug in %]. Ältere Berichte haben weder rs noch res.
    Am Flug, nur im Schleichflug: ko {Koloss: [erschienen, geweckt, getötet]}. Hier nur abgelesen an e.def.koloss, e.def.name, e.wach und e.gast
      (zieht nur im Schlussbild mit und zählt nicht); js/game/schleichflug.js braucht dafür nichts zu melden. */
 (function () {
@@ -91,6 +93,7 @@
   };
   sys.mSchild = function (e, d) { const M = messe(); if (M) { M.a.ds += d; spalte(M.a, wer(e))[3] += d; } };
   sys.mAbprall = function () { const M = messe(); if (M) M.a.ab++; };
+  sys.mResist = function (d) { const M = messe(); if (M) M.a.rs = (M.a.rs || 0) + d; };
   sys.mSchuss = function (w, n, treffer) { const M = messe(); if (M) { const z = spalte(M.a, w); z[1] += n; z[2] += treffer || 0; } };
   sys.mTreffer = function (b) { if (b.mT || !b.w || b.splitter) return; b.mT = 1; const M = messe(); if (M) spalte(M.a, b.w)[2]++; };
   sys.mStrahl = function (w, dt, traf) { const M = messe(); if (M) { const z = spalte(M.a, w); z[1] += dt; if (traf) z[2] += dt; } };
@@ -149,6 +152,7 @@
     const v = { v: 2, teile: M.teile.map(knapp), dps: Math.round(M.dps), geld: { gesammelt: S.credits, praemie: L.reward || 0, erst: L.first || 0, bergung: L.salvage || 0 }, funde: f, offen: S.queue.length - S.qi,
       wing: S.wings.length, tasten: M.taste > dt / 2 ? 'Tasten' : { touch: 'Finger', mouse: 'Maus', pen: 'Stift' }[finger] || 'keine', verlauf: { alle: TAKT, w: M.verlauf } };
     if (S.schl) v.ko = M.ko;
+    const res = sys.resStand(); if (res && res.stoff) v.res = [res.stoff, Math.round(100 * res.anteil), Math.round(100 * SP.RESISTENZ.minus)];
     const b = bildrate(M.bilder); if (b) v.bild = b; if (SP.gfx.quality) v.grafik = SP.gfx.quality.stufe().name;
     return v;
   };
