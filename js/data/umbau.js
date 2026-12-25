@@ -3,6 +3,7 @@
    Was hier nicht steht (Name, Kulisse, Boss), kommt aus der alten Mission; diese bleibt für Fassung 1 und den Vorrat des Endlosmodus.
    Dazu kommt:
      zugabe   true: der Boss beherrscht die Regel der Mission selbst (js/game/boss-zugabe.js, Werte: SP.ZUGABE)
+     wand     Faktor auf den Schaden, wenn man Gelände streift (SP.TERRAIN.touch): spät in der Kampagne kostete ein Streifer sonst so viel wie ein Treffer des Bosses
      schilde  je Etappe { Gegnertyp: n }: jeder n-te dieses Typs trägt einen Schild, 'guard' den Wächter (Werte: SP.SCHILDTRAEGER)
    Die Stärke richtet sich nach dem Platz in der neuen Reihenfolge: hpMul und dmgMul sind die der alten Mission mit dieser Nummer. */
 (function () {
@@ -121,7 +122,7 @@
           /* die ersten zwanzig Sekunden: nur Geröll, das vorbeizieht, und ein einzelner Schildträger am Ende */
           terrain: [{ kind: 'meteore', t: 3, dur: 15, every: 1.7, size: [14, 32], fest: 0.3, speed: [45, 65] }, { kind: 'brocken', t: 25, n: 1, every: 3 }, { kind: 'brocken', t: 37, n: 2, every: 2.6 }, { kind: 'brocken', t: 49, n: 2, every: 2.2 }],
           waves: [[13, 'jaeger', 4, 0.6, 's'], [21, 'panzer', 1, 0, 0.5], [28, 'querlaeufer', 6, 0.42, 'v'], [32, 'panzer', 2, 1.2, 'v'], [38, 'schuetze', 4, 0.5, 's'], [43, 'spalter', 3, 0.7, 's'], [46, 'panzer', 2, 0.8, 'v'], [51, 'kamikaze', 9, 0.25, 'r']] },
-        { name: alt('schlund').stages[1].name, dmg: 0.82, guard: wache('schlund', 1, { arm: 'breit:7', hp: 7000, zeit: 18, cr: 15000 }),
+        { name: alt('schlund').stages[1].name, dmg: 0.72, guard: wache('schlund', 1, { arm: 'breit:5', hp: 5000, zeit: 14, cr: 15000, every: 8.5 }),
           einfluege: [[8, 'schraeg', 'jaeger', 4, 'r'], [38, 'quer', 'jaeger', 4, 'r'], [46, 'heck', 'jaeger', 2, 'schiff']],
           terrain: [
             { kind: 'brocken', t: 8, n: 3, every: 2 },
@@ -129,14 +130,14 @@
             { kind: 'brocken', t: 40, n: 4, every: 1.8 }
           ],
           waves: [[1, 'schuetze', 4, 0.5, 's'], [6, 'panzer', 3, 0.7, 's'], [11, 'bollwerk', 2, 0.8, 'v'], [20, 'drone', 10, 0.25, 0.5], [25, 'stachel', 4, 0.7, 0.5], [30, 'kamikaze', 7, 0.3, 0.5], [36, 'panzer', 3, 0.6, 's'], [40, 'schuetze', 4, 0.4, 'v'], [44, 'spalter', 4, 0.5, 's'], [49, 'panzer', 2, 0.6, 'v']] },
-        { name: alt('schlund').stages[2].name, dmg: 1.1,
+        { name: alt('schlund').stages[2].name, dmg: 0.95,
           einfluege: [[5, 'aufstieg', 'jaeger', 4, 'b'], [17, 'heck', 'jaeger', 3, 'treppe'], [33, 'welle', 'drone', 5, 'l']],
           terrain: [{ kind: 'brocken', t: 6, n: 3, every: 1.8 }, { kind: 'brocken', t: 20, n: 4, every: 1.5 }, { kind: 'brocken', t: 35, n: 5, every: 1.3 }, { kind: 'brocken', boss: 12, wieder: 21, n: 2, every: 2.2 }],
           waves: [[1, 'jaeger', 9, 0.28, 's'], [5, 'panzer', 3, 0.6, 's'], [10, 'schuetze', 5, 0.4, 'v'], [14, 'brutschiff', 1, 0, 0.5], [19, 'spalter', 5, 0.5, 's'], [22, 'bollwerk', 3, 0.6, 's'], [27, 'querlaeufer', 7, 0.38, 'v'], [31, 'panzer', 4, 0.5, 's'], [36, 'schuetze', 6, 0.35, 's'], [40, 'stachel', 5, 0.5, 'r'], [43, 'jaeger', 10, 0.22, 'z']] }
       ]
     }),
     /* 11: das Finale der alten Kampagne mit dem Lohn dieses Platzes (GELDKURVE.md), etwas weniger Schaden seit die Aegis schwächer ist (BALANCE.md 30) */
-    herzwerk: Object.assign({}, alt('herzwerk'), { dmgMul: 21.5, creditMul: 200, reward: 1080000, first: 160000 })
+    herzwerk: Object.assign({}, alt('herzwerk'), { dmgMul: 21.5, wand: 0.6, bossHp: 0.78, creditMul: 200, reward: 1080000, first: 160000 })
   };
 
   /* Endgegner der Mission 8 (SP.KAMPAGNE.schlundBoss in js/data/kampagne.js): 'erebos' oder 'nyx'. Nyx kommt mit Waffen der Beutestufe dieser Mission und Leben für

@@ -7,16 +7,16 @@
   const SP = window.SP, G = SP.game, sys = G.sys, FX = SP.fx, V = SP.gfx.view, W = V.W, Q = G.bossKit, B = SP.SPIEGEL, Z = SP.SIZE.boss, DOWN = Math.PI / 2;
   const cap = Q.cap, glatt = function (s) { return String(s).replace(/\u00AD/g, ''); };
 
-  /* Dauerschaden, der ankommt: alle Waffen zusammen, gebremst durch die Kühlung */
-  sys.spiegelKraft = function (ws, st) {
-    const T = B.trifft; let d = 0, h = 0;
+  /* Dauerschaden, der ankommt: alle Waffen zusammen, gebremst durch die Kühlung, mal Zähigkeit des Schiffs; hilfe = Verstärkung, die nicht mitzählt */
+  sys.spiegelKraft = function (ws, st, hilfe) {
+    const T = B.trifft, m = 1 + (hilfe || 0), z = cap((st.hull + st.shield) / m / B.zaeh.ref, B.zaeh.min, B.zaeh.max); let d = 0, h = 0;
     ws.forEach(function (w) { h += w.heat; d += w.dps * (w.homing ? T.sucht : w.form === 'beam' ? T.strahl : w.form === 'front' || w.form === 'flame' || w.count > 2 ? T.breit : T.gerade); });
-    return Math.max(B.boden, B.ref * Math.pow(d * Math.min(1, st.cool / Math.max(0.01, h)) / B.ref, B.hoch));
+    return Math.max(B.boden, B.ref * Math.pow(d / m * Math.min(1, st.cool / Math.max(0.01, h)) / B.ref, B.hoch) * z);
   };
   /* Richtet den Flug ein; ws = Waffen, die gespiegelt werden (Vorgabe: die des Schiffs) */
   sys.spiegelStart = function (S, ws) {
     ws = ws || S.weapons;   // platz: ihr echter Sitz am Rumpf (SP.loadout), nur nach unten gewendet, im Maßstab der Gestalt (1,45, js/gfx/spiegelbild.js)
-    const an = ws.filter(function (x) { return x.form !== 'aura'; }), w = an.map(function (x) { return x.key; }), kraft = sys.spiegelKraft(ws, S.st), n = w.length && Math.max(B.bilderMin, w.length), b = S.L.bilder || [0, 0], plan = [], P = B.paare, runden = 1 + Math.ceil((n - P[0]) / P[1]);
+    const an = ws.filter(function (x) { return x.form !== 'aura'; }), w = an.map(function (x) { return x.key; }), kraft = sys.spiegelKraft(ws, S.st, S.hilfe), n = w.length && Math.max(B.bilderMin, w.length), b = S.L.bilder || [0, 0], plan = [], P = B.paare, runden = 1 + Math.ceil((n - P[0]) / P[1]);
     for (let i = 0; i < n; i++) { const r = i < P[0] ? 0 : 1 + Math.floor((i - P[0]) / P[1]), k = r ? (i - P[0]) % P[1] : 0; plan.push({ t: b[0] + r * (b[1] - b[0]) / runden, key: w[i % w.length], slot: r ? (k ? B.seite : -B.seite) : 0 }); }
     S.L = Object.assign({}, S.L, { hpMul: kraft * B.welle });
     S.sb = { waffen: w, platz: an.map(function (x) { return [(x.mx || 0) * 1.45, -(x.my || 0) * 1.45]; }), kraft: kraft, plan: plan, i: 0, ax: W / 2, duell: false };
