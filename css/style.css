@@ -587,6 +587,13 @@ button.b-out { cursor: pointer; } button.b-out:active { filter: brightness(1.3);
 .hb.over .bar { border-color: var(--c-danger); } .hb.over .bar i { background: var(--c-danger); } .hb.over .zei, .hb.over .hb-w { color: #ff8a9c; }
 @keyframes hbwarn { to { opacity: .55; } }
 @media (prefers-reduced-motion: reduce) { .hb.warn { height: 12px; animation: none; } }
+/* Wenig Leben (js/ui/hud.js): der Balken warnt wie die anderen, das Wort in Rot; dazu ein roter Schein nur am Bildrand, der langsam
+   atmet (kein Blitzen) und nichts im Feld verdeckt. Mit „Bewegung reduzieren" steht er still. */
+.hb.hull.warn .bar { height: 9px; border-color: #ff8a9c; } .hb.hull.warn .hb-w { color: #ff8a9c; font-weight: 700; }
+#hud::after { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .5s; box-shadow: inset 0 0 50px 4px rgba(255,77,109,.62); }
+#hud.wenig::after { opacity: 1; animation: wenig 1.4s ease-in-out infinite alternate; }
+@keyframes wenig { from { opacity: .4; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { #hud.wenig::after { animation: none; opacity: .8; } }
 .bar.boss i { background: var(--c-danger); box-shadow: 0 0 12px var(--c-danger); }
 .bar.boss.sch { display: none; height: 5px; margin-bottom: 2px; } .bar.boss.sch i { background: #86a8ff; box-shadow: none; } #hud-boss.schild .bar.boss.sch { display: block; }
 /* Erklärung in der Pause */
@@ -594,6 +601,16 @@ button.b-out { cursor: pointer; } button.b-out:active { filter: brightness(1.3);
 .legende > div { display: grid; grid-template-columns: 18px 56px 1fr; gap: 6px; align-items: start; } .legende .zei { width: 16px; height: 16px; } .legende dt { font-weight: 700; color: var(--c-text-hi); } .legende dd { margin: 0; color: var(--c-text); }
 @keyframes blink { to { opacity: .45; } }
 #hud-boss { display: none; position: absolute; left: 10%; right: 10%; top: calc(50px + max(10px, env(safe-area-inset-top))); text-align: center; font-size: 11px; letter-spacing: .3em; text-transform: uppercase; color: #ff9aa8; }
+
+/* Steuerhinweis im ersten Flug (js/ui/steuerhinweis.js): im freien Feld über dem Schiff, fängt keine Berührung ab und blendet nach der
+   ersten Bewegung aus. Der Fingerpunkt wandert langsam hin und her; mit „Bewegung reduzieren" steht er. */
+#hud-steuer { position: absolute; left: 8%; right: 8%; top: 54%; display: grid; justify-items: center; gap: 4px; text-align: center; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .45s, visibility 0s .45s; }
+#hud-steuer.an { opacity: 1; visibility: visible; transition: opacity .45s; }
+#hud-steuer svg { width: 96px; height: 40px; overflow: visible; fill: none; stroke: var(--c-text-hi); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 3px #000); }
+#hud-steuer .pf { opacity: .7; } #hud-steuer .fi { animation: steuer 1.8s ease-in-out infinite alternate; } #hud-steuer .fi .k { fill: var(--c-text-hi); stroke: none; }
+#hud-steuer b { font-size: 15px; line-height: 1.25; letter-spacing: .04em; color: var(--c-text-hi); padding: 4px 10px; border-radius: 999px; background: rgba(8,12,22,.72); }
+@keyframes steuer { from { transform: translateX(-16px); } to { transform: translateX(16px); } }
+@media (prefers-reduced-motion: reduce) { #hud-steuer .fi { animation: none; } }
 
 /* Credits und Pause */
 .top-right { position: absolute; right: max(10px, env(safe-area-inset-right)); top: max(6px, env(safe-area-inset-top)); display: flex; align-items: center; gap: 10px; pointer-events: auto; }
@@ -657,10 +674,27 @@ button.b-out { cursor: pointer; } button.b-out:active { filter: brightness(1.3);
 .box h2 { letter-spacing: .14em; text-transform: uppercase; color: var(--c-text-hi); text-shadow: 0 0 12px var(--c-main); }
 .box.win { border-color: var(--c-hull); } .box.win h2 { text-shadow: 0 0 12px var(--c-hull); }
 .box.lose { border-color: var(--c-danger); } .box.lose h2 { text-shadow: 0 0 12px var(--c-danger); }
-/* lange Fundliste: nur der Bericht rollt, Überschrift und Knöpfe bleiben im Bild (im Querformat notfalls das ganze Fenster) */
-.box, .box .bericht { scrollbar-width: thin; scrollbar-color: var(--c-main) transparent; }
+/* Niederlage: wodurch und wie knapp (UI.ursache in js/ui/shell.js) */
+.box .ursache { margin: -2px 0 0; padding: 7px 8px; font-size: 14px; line-height: 1.4; color: var(--c-text); border-radius: var(--r-m); background: rgba(255,77,109,.1); } .box .ursache b { color: var(--c-text-hi); }
+.box .ursache .knapp, .box .ursache .knapp b { color: var(--c-credits); }
+/* Funde im Ergebnisfenster: Kacheln mit Bild (Waffe) oder Zeichen (Upgrade, wie im Flug); der beste Fund vorn, über die ganze Breite und in Gold */
+.funde { display: flex; flex-wrap: wrap; justify-content: center; align-content: flex-start; gap: 5px; padding: 1px; }
+.fund { display: flex; align-items: center; gap: 3px; min-height: 30px; padding: 1px 8px 1px 3px; border: 1px solid rgba(var(--c-line-rgb),.25); border-radius: var(--r-m); background: var(--c-tile); font-size: 12.5px; line-height: 1.2; text-align: left; }
+.fund b { font-weight: 600; color: var(--c-text-hi); } .fund canvas { width: 26px; height: 26px; flex: none; }
+.bz { width: 18px; height: 18px; flex: none; margin: 0 3px; fill: var(--tint, var(--c-credits)); filter: drop-shadow(0 0 3px var(--tint, var(--c-credits))); }
+.fund.best { flex: 1 0 100%; justify-content: center; gap: 6px; min-height: 48px; border-color: var(--c-credits); box-shadow: 0 0 12px -3px var(--c-credits); font-size: 15px; }
+.fund.best canvas { width: 40px; height: 40px; } .fund.best .bz { width: 26px; height: 26px; }
+.fund.best i { flex: none; margin-left: 4px; padding: 1px 8px; font-style: normal; font-size: 11px; font-weight: 600; color: var(--c-ink); background: var(--c-credits); border-radius: 9px; }
+/* Ergebnis eines Flugs: Titel in einer Zeile, zwei Knöpfe nebeneinander */
+.box.win h2, .box.lose h2 { font-size: 20px; letter-spacing: .08em; }
+.box .paar { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .box .paar .btn { padding-left: 6px; padding-right: 6px; }
+/* viele Funde: nur ihre Liste rollt (der beste bleibt oben stehen), Überschrift, Abrechnung und Knöpfe bleiben im Bild; reicht auch das
+   nicht, rollt das ganze Fenster. Andere Fenster mit langem Bericht: dort rollt der Bericht. */
+.box, .box .bericht, .funde { scrollbar-width: thin; scrollbar-color: var(--c-main) transparent; }
 .box { max-height: calc(100% - 24px); overflow-y: auto; touch-action: pan-y; } .box > * { flex: none; } .box .btn { min-height: 44px; }
 .box .bericht { flex: 0 1 auto; min-height: 84px; overflow-y: auto; touch-action: pan-y; overscroll-behavior: contain; }
+.box.win .bericht, .box.lose .bericht { flex: none; min-height: 0; overflow: visible; }
+.box .funde { flex: 0 1 auto; min-height: 52px; overflow-y: auto; touch-action: pan-y; overscroll-behavior: contain; }
 
 
 /* ===== 8 Testgelände ===== */

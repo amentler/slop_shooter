@@ -358,7 +358,7 @@
       const o = e.loot ? 0 : 0.35 + 0.2 * Math.sin(e.t * 6);
       flame(c, 'elster', -8, -5, 0.5, 0.9, t); flame(c, 'elster', 8, -5, 0.5, 0.9, t);
       art.put(c, 'elster-g', 5, 12, -o, 1, 1, fl); art.put(c, 'elster-g', -5, 12, o, -1, 1, fl); art.bank(c, 'elster', b, fl);
-      if (e.loot) { const d = SP.PICKUPS[e.loot.type]; c.beginPath(); for (let i = 0; i < 6; i++) c.lineTo(Math.cos(i * TAU / 6) * 8, 17 + Math.sin(i * TAU / 6) * 8); c.closePath(); gfx.neon(c, d.color, 1.6, 0.35); c.fillStyle = '#ffffff'; c.font = '700 9px system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(d.sym, 0, 17.5); c.textBaseline = 'alphabetic'; }
+      if (e.loot) { const d = SP.PICKUPS[e.loot.type]; c.beginPath(); for (let i = 0; i < 6; i++) c.lineTo(Math.cos(i * TAU / 6) * 8, 17 + Math.sin(i * TAU / 6) * 8); c.closePath(); gfx.neon(c, d.color, 1.6, 0.35); art.put(c, gfx.beuteBild(e.loot.type), 0, 17, 0, 0.62, 0.62, 0); }
     };
   }
   /* Hüter: Ring mit drei Speichen um einen ruhigen Kern; Lichtfäden zu den Geschützten zeichnet gfx/enemies.js */

@@ -8,7 +8,10 @@
 #erfolg.on { opacity: 1; transform: none; pointer-events: auto; } #erfolg.flug { pointer-events: none; background: rgba(var(--c-box-rgb),.72); } #erfolg .abz { width: 36px; height: 36px; }
 #erfolg span { min-width: 0; } #erfolg b, #erfolg small { display: block; line-height: 1.2; } #erfolg b { font-size: 14px; } #erfolg small { font-size: 11px; color: var(--c-main-soft); } #erfolg .u { color: var(--c-text); } #erfolg .u span, #erfolg b span { display: inline; }
 #erfolg.flug .u { display: none; }
-#erfolg.rand { top: calc(1px + env(safe-area-inset-top)); }   /* über einem offenen Fenster: am oberen Rand, der Titel bleibt lesbar */
+/* Im Ergebnisfenster: was der Flug brachte, als Zeilen im Fenster statt als Einblendung darüber */
+.erf-flug { display: flex; flex-direction: column; gap: 5px; } .erf-flug .dim { margin: 0; font-size: 12px; }
+.erf-z { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 1px 10px 1px 5px; text-align: left; color: var(--c-text-hi); border: 1px solid var(--c-credits); border-radius: 10px; background: rgba(var(--c-card-rgb),.6); }
+.erf-z .abz { width: 36px; height: 36px; } .erf-z > span { min-width: 0; } .erf-z b, .erf-z small { display: block; line-height: 1.2; } .erf-z b { font-size: 14px; } .erf-z small { font-size: 11px; color: var(--c-main-soft); } .erf-z .u { color: var(--c-text); }
 /* Seite */
 #scr-panel[data-view="erfolge"] #panel-body { padding: 0 10px 18px; } #menu-erfolge em { margin-left: 8px; }
 .erf-neu { font-style: normal; font-size: 12px; font-weight: 700; padding: 2px 7px; border-radius: 9px; color: var(--c-ink); background: var(--c-credits); letter-spacing: 0; text-transform: none; vertical-align: middle; }

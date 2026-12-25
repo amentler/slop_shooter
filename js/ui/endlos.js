@@ -3,6 +3,7 @@
    „Von null" (neu) mit einem eigenen Stand und der Laufkasse. Die Ansicht 'endlos' zeigt je nach Lage die Wahl der Art (kein Lauf
    betreten), die Station (Lauf betreten) oder die Auswertung (Lauf eben beendet, oder ein Andenken ist noch zu wählen). Sie liest
    nur den Laufstand (js/model/endlos.js) und geht deshalb auch nach dem Neuladen.
+   Eine Niederlage führt in die Station zurück; beendet wird ein Lauf nur mit „End run" oder „New run", beide mit Rückfrage.
    Beträge: cr() = die Kasse, aus der gerade bezahlt wird (von null die Laufkasse), kamp() = immer die Kampagne.
    Am Ende der Datei: Entwicklerparameter ?endlos=… */
 (function () {
@@ -13,9 +14,9 @@
   const GELAENDE = { meteore: 'Meteors', plattform: 'Weapon platform', gang: 'Corridor', spiegel: 'Mirrors', sturm: 'Solar storm', nacht: 'Night', grenze: 'Twilight border', renner: 'Overtakers', biss: 'Bite from the edge', tor: 'Gates' };
   const ABSCHLUSS = { welle: 'Final wave', gruppe: 'Tanks and bulwarks' };
   const WARUM = { locked: 'Still locked', einsatz: 'Finish the campaign mission first', none: 'This run no longer exists', andenken: 'Choose your keepsake first' };
-  const KAPSEL = '<svg class="el-kap" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c3.6 2.6 5.5 6 5.5 10.2v4.6L12 21.5l-5.5-4.2v-4.6C6.5 8.5 8.4 5.1 12 2.5z"/><circle cx="12" cy="11.5" r="2.4"/></svg>';
+  const VIELE = 99;    // mehr mögliche Veredelungen nennt die Station nicht einzeln
 
-  let letzte = null;   // Bericht des letzten Flugs: { id, nr: Etappe, die jetzt ansteht, art: 'etappe' | 'kapsel', earned, praemie, found, meil }; null nach dem Neuladen
+  let letzte = null;   // Bericht des letzten Flugs: { id, nr: Etappe, die jetzt ansteht, art: 'etappe' | 'tot', earned, zulage, praemie, found, meil, ziel }; null nach dem Neuladen
   let aus = null;      // Auswertung eines eben beendeten Laufs (SP.act.endlosEnde), solange die Ansicht sie zeigt
   let rekord = null;   // in dieser Sitzung aufgestellter Bestwert: { id: Lauf, vorher: { et, gef } }
   let spaeter = false; // Andenkenwahl für jetzt verschoben: die Ansicht zeigt wieder die Wahl der Art
@@ -37,7 +38,23 @@
     for (let i = 0; i < 10; i++) h += '<i class="' + (i < n ? 'on' : '') + '"></i>';
     return 'Danger <b>' + gef(g) + '</b> ' + h + '</span>';
   }
-  function kapsel(n) { return '<span class="el-kapsel' + (n > 0 ? '' : ' leer') + '">' + KAPSEL + (n > 0 ? 'Escape pod ready' : 'Escape pod used') + '</span>'; }
+  /* Flugzeit genau, für Bestzeiten: 12:05, ab einer Stunde 1:02:05 */
+  function zeit(s) { s = Math.round(s); const m = Math.floor(s / 60), z = function (n) { return (n < 10 ? '0' : '') + n; }; return m < 60 ? m + ':' + z(s % 60) : Math.floor(m / 60) + ':' + z(m % 60) + ':' + z(s % 60); }
+  function wdh(n) { return n ? H.plural(n, 'retry', 'retries') : 'no retries'; }
+  /* Bestwerte bis Etappe 10, 20, 30 …: die drei weitesten */
+  function zielListe(art) {
+    const b = SP.endlosBest(art), l = Object.keys(b ? b.ziel : {}).map(Number).sort(function (x, y) { return x - y; }).slice(-3);
+    return l.length ? '<dl class="el-ziele" aria-label="Your best to each mark">' + l.map(function (n) { return '<div><dt>To stage ' + n + '</dt><dd>' + zeit(b.ziel[n].t) + '<small>' + wdh(b.ziel[n].w) + '</small></dd></div>'; }).join('') + '</dl>' : '';
+  }
+  /* Etappe 10, 20, 30 … eben erreicht: dieser Lauf neben dem eigenen Besten. z = Meldung von SP.act.endlosEtappe */
+  function zielKarte(z) {
+    const v = z.vor, zeile = function (name, jetzt, alt, besser) { return '<div><dt>' + name + '</dt><dd>' + jetzt + '<small' + (besser ? ' class="ok"' : '') + '>' + (!v ? 'your first mark' : besser ? 'new best, was ' + alt : 'best ' + alt) + '</small></dd></div>'; };
+    const t = !!v && Math.round(z.t) < Math.round(v.t), w = !!v && z.w < v.w;
+    return '<div class="card el-ziel"><h3>Stage ' + z.et + ' reached</h3><dl class="el-ziele">' + zeile('Flight time', zeit(z.t), v && zeit(v.t), t) + zeile('Retries', z.w, v && v.w, w) + '</dl>' +
+      '<p class="dim">' + (!v ? 'Something to beat next time.' : t && w ? 'Your best run so far.' : t ? 'Your fastest run so far.' : w ? 'Your cleanest run so far.' : 'Your best still stands. Next mark: stage ' + (z.et + SP.ENDLOS_LAUF.ziel) + '.') + '</p></div>';
+  }
+  /* Was die Veredelungskasse bekommen hat (nur mit Schiff) */
+  function zulage(n, null0) { return n > 0 && !null0 ? '<p class="el-kurz"><b>' + cr(n) + '</b> for the refinement fund</p>' : ''; }
   function dauer(s) { const m = Math.floor(s / 60); return m ? m + ' min' : Math.floor(s) + ' s'; }
   function zwei(a, b) { return '<div class="el-zwei">' + a + b + '</div>'; }
   function plan(l) {   // Etappe, die im Lauf l ansteht (der Plan hängt nur vom Laufstand ab; hier nur gemerkt, um nicht bei jedem Zeichnen zu rechnen)
@@ -70,37 +87,44 @@
     return '<div class="card el-art" data-art="' + art + '" style="--tint:' + esc(d.color) + '">' +
       '<div class="el-kopf"><canvas class="el-schiff" data-schiff="' + esc(schiff) + '" width="120" height="100"></canvas><div class="grow"><h3>' + NAME[art] + '</h3>' +
       '<p><b>' + d.name + '</b> · ' + (l && l.zu ? 'Run ended' : l ? 'Stage ' + l.nr + ' awaits' : 'Starts at danger ' + gef(SP.endlosGefahr(art, c, 1))) + '</p></div></div>' + text +
-      '<p class="dim">' + (b && b.et ? 'Best: ' + rang(art, b.et, b.gef, b.pkt) : 'No best yet') + ' · one escape pod per run</p>' +
+      '<p class="dim">' + (b && b.et ? 'Best: ' + rang(art, b.et, b.gef, b.pkt) : 'No best yet') + '</p>' + zielListe(art) +
       '<div class="el-knoepfe">' + k + '</div></div>';
   }
+  const ENDLOS = '<p>Destroyed? Fly the stage again, as often as you like. The run only ends when you end it.</p>';
   function wahl() {
     return '<div class="endlos el-wahl">' +
-      karte('schiff', '<p>You fly with your campaign ship, weapons and credits. Everything you find is yours forever.</p>') +
-      karte('neu', '<p>Starter ship, one Energy Orb, ' + SP.util.fmt(SP.ENDLOS_LAUF.startkasse) + ' credits in the run fund. <b>Ship, weapons and run fund end with the run.</b></p>' +
-        '<p>The campaign keeps: recipes, pay per stage, milestones and, from ' + SP.ENDLOS_LAUF.andenkenAb + ' stages on, one weapon as a keepsake.</p>') + '</div>';
+      karte('schiff', '<p>You fly with your campaign ship, weapons and credits. Everything you find is yours forever.</p>' + ENDLOS) +
+      karte('neu', '<p>Starter ship, one Energy Orb, ' + SP.util.fmt(SP.ENDLOS_LAUF.startkasse) + ' credits in the run fund. <b>Ship, weapons and run fund belong to the run and end when you end it.</b></p>' +
+        '<p>The campaign keeps: recipes, pay per stage, milestones and, from ' + SP.ENDLOS_LAUF.andenkenAb + ' stages on, one weapon as a keepsake.</p>' + ENDLOS) + '</div>';
   }
   function station() {
     const l = drin(), art = SP.endlosAktiv(), null0 = art === 'neu', L = plan(l), e = L.endlos, rep = letzte && letzte.id === l.id && letzte.nr === l.nr ? letzte : null, neu = SP.save.neu.length;
-    const tot = rep && rep.art === 'kapsel', kopf = tot ? 'Ship destroyed' : l.nr > 1 ? 'Stage ' + (l.nr - 1) + ' cleared' : 'Ready to launch';
+    const tot = rep && rep.art === 'tot', kopf = tot ? 'Ship destroyed' : l.nr > 1 ? 'Stage ' + (l.nr - 1) + ' cleared' : 'Ready to launch';
     let dots = '<span class="st-dots" role="img" aria-label="Stage ' + e.platz + ' of ' + SP.ENDLOS.sektor + ' in this sector">';
     for (let i = 0; i < SP.ENDLOS.sektor; i++) dots += '<i class="' + (i < e.platz - 1 ? 'ok' : i === e.platz - 1 ? 'on' : '') + '"></i>';
     let safe;
-    if (tot) safe = '<p class="warn">The escape pod got you out. Gear up and try again.</p><p>' + cr(rep.earned) + ' collected; they stay ' + (null0 ? 'in the run fund' : 'yours') + '.</p>' + funde(rep.found);
-    else if (rep) safe = '<p>' + cr(rep.earned) + ' collected · ' + cr(rep.praemie) + ' reward' + (null0 ? ' <small class="dim">Run fund</small>' : '') + '</p>' + funde(rep.found) +
+    if (tot) {
+      const n = SP.vMoeglich(VIELE);
+      safe = '<p>Ship, upgrades and credits are safe. Gear up and fly stage ' + l.nr + ' again.</p><p>' + cr(rep.earned + (null0 ? rep.zulage : 0)) + ' from this attempt stay ' + (null0 ? 'in the run fund' : 'yours') + '.</p>' + zulage(rep.zulage, null0) +
+        (n ? '<p class="ok">Enough for ' + (n < VIELE ? H.plural(n, 'refinement', 'refinements') : VIELE + '+ refinements') + ' in the workshop.</p>' : '') + funde(rep.found);
+    }
+    else if (rep) safe = '<p>' + cr(rep.earned) + ' collected · ' + cr(rep.praemie + (null0 ? rep.zulage : 0)) + ' reward' + (null0 ? ' <small class="dim">Run fund</small>' : '') + '</p>' + zulage(rep.zulage, null0) + funde(rep.found) +
       (null0 ? '<p class="el-fuer"><b>For the campaign:</b> ' + (rep.sold ? kamp(rep.sold) + ' pay' : 'no more pay, it is only paid for ' + SP.ENDLOS_LAUF.soldMax + ' stages') + '</p>' : '') +
       rep.meil.map(function (m) { return '<p class="ok el-kurz">Milestone stage ' + m.m + (null0 ? ' for the campaign' : '') + ': ' + kamp(m.cr) + (m.rezept ? ' and the recipe ' + esc(SP.MODULES[m.rezept].name.replace(/\u00ad/g, '')) : '') + '</p>'; }).join('');
     else if (null0) safe = '<p>What you earn and find here belongs to the run.' + (l.sum.et ? ' So far: ' + cr(l.sum.cr) + ' · ' + l.sum.kills + ' kills.' : '') + '</p>' +
       '<p class="el-fuer"><b>For the campaign:</b> ' + (l.sum.et ? kamp(l.sum.sold) + ' pay' + (l.sum.meil ? ' · ' + kamp(l.sum.meil) + ' milestones' : '') : kamp(SP.endlosSold(l.c)) + ' pay per stage') + '</p>';
     else safe = '<p>All credits and finds are yours.' + (l.sum.et ? ' So far in this run: ' + cr(l.sum.cr) + ' · ' + l.sum.kills + ' kills.' : '') + '</p>';
+    if (l.pod) safe += '<p class="dim">Escape pods are gone, you no longer need them. Yours was exchanged for ' + cr(l.pod) + '.</p>';
+    if (l.teil) safe += '<p class="dim">This run began before retries were counted. Best times start with your next run.</p>';
     const ende = e.abschluss === 'boss' ? 'Boss: ' + SP.BOSSES[L.boss].name : ABSCHLUSS[e.abschluss] || e.abschluss;
     return '<div class="station el-station" style="--tint:' + esc(L.tint) + '"><div class="st-body">' + UI.hitze.karte() +
       '<p class="st-mission">' + NAME[art] + ' · Sector ' + e.sektor + ' ' + dots + '</span></p><h3 class="st-h' + (tot ? ' el-tot' : '') + '">' + kopf + '</h3>' +
-      '<p class="el-lage">' + kapsel(l.kapsel) + '</p><div class="el-spalten">' +
+      (l.sum.t > 0 && !(rep && rep.ziel) ? '<p class="el-lage dim">Flight time <b>' + zeit(l.sum.t) + '</b>' + (l.teil ? '' : ' · <b>' + wdh(l.sum.tode) + '</b>') + '</p>' : '') + (rep && rep.ziel ? zielKarte(rep.ziel) : '') + '<div class="el-spalten">' +
       '<div class="card st-safe"><h3>Secured</h3>' + safe + '</div>' +
-      '<div class="card st-next el-karte"><small class="el-vor">Next stage · ' + esc(e.rolle) + '</small><h3>Stage ' + e.nr + ' · ' + L.name + '</h3>' +
+      '<div class="card st-next el-karte"><small class="el-vor">' + (tot ? 'Same stage' : 'Next stage') + ' · ' + esc(e.rolle) + '</small><h3>Stage ' + e.nr + ' · ' + L.name + '</h3>' +
       '<p class="el-zeile">' + gefahr(e.g) + '</p>' +
       '<dl class="el-daten"><div><dt>Terrain</dt><dd>' + (e.gelaende ? GELAENDE[e.gelaende] || esc(e.gelaende) : 'none') + '</dd></div><div><dt>Finale</dt><dd>' + ende + '</dd></div>' +
-      '<div><dt>Loot</dt><dd>Weapon up to level ' + SP.dropMaxLvl(e.dropZeile) + '</dd></div><div><dt>Credits</dt><dd>about ' + cr(e.einnahme.gesamt) + '</dd></div></dl></div></div>' + H.rawWarn() + '</div>' +
+      '<div><dt>Loot</dt><dd>Weapon up to level ' + SP.dropMaxLvl(e.dropZeile) + '</dd></div><div><dt>Credits</dt><dd>about ' + cr(e.einnahme.gesamt + (null0 ? e.einnahme.zulage : 0)) + (e.einnahme.zulage && !null0 ? '<small>+ ' + cr(e.einnahme.zulage) + ' refinement</small>' : '') + '</dd></div></dl></div></div>' + H.rawWarn() + '</div>' +
       '<div class="st-foot">' + zwei(btn('nav', 'werkstatt', 'Workshop' + (neu ? '<em class="st-neu">' + neu + ' new</em>' : '')), btn('nav', 'hangar', 'Hangar')) +
       btn('endlosLos', '', (tot ? 'Once more: stage ' : 'Go: stage ') + e.nr + ' ▸', 'pri big') +
       zwei('<button class="st-later" data-act="endlosStop">Pause run</button>', '<button class="st-later" data-act="endlosEnde">End run</button>') + '</div></div>';
@@ -113,7 +137,7 @@
       (aus.et ? '<p class="el-lage">' + gefahr(aus.gef) + '</p>' : '') +
       (neu ? '<p class="ok el-best">New best' + (v && v.et ? ' – previously stage ' + v.et + (null0 ? '' : ' · danger ' + gef(v.gef)) : '') + '</p>'
            : b.et ? '<p class="dim el-best">Best: ' + rang(aus.art, b.et, b.gef, b.pkt) + '</p>' : '') +
-      '<dl class="el-zahlen">' + zahl('Points', SP.util.fmt(u.pkt)) + zahl('Kills', SP.util.fmt(u.kills)) + zahl('Flight time', dauer(u.t)) + zahl('Bosses', u.bosse) + '</dl>' +
+      '<dl class="el-zahlen">' + zahl('Points', SP.util.fmt(u.pkt)) + zahl('Kills', SP.util.fmt(u.kills)) + zahl('Flight time', dauer(u.t)) + zahl('Retries', u.tode) + '</dl>' + zielListe(aus.art) +
       (null0 ? bleibt(u, wartet) : '<div class="card st-safe"><h3>Yours to keep</h3><p>' + cr(u.cr, true) + ' credits' + (u.funde ? ' · ' + H.plural(u.funde, 'find', 'finds') : '') + '</p>' +
       '<p class="dim">Weapons, upgrades, attributes and credits are already in your campaign.</p></div>') + '</div><div class="st-foot">' + (wartet
         ? '<button class="btn pri big" data-act="endlosMit"' + (wunsch ? '' : ' disabled') + '>' + (wunsch ? 'Take keepsake' : 'Tap a keepsake first') + '</button>' +
@@ -161,16 +185,14 @@
   SP.on('save', menu);
 
   /* ---------- Flug ---------- */
-  /* Kopfzeile im Flug: oben klein Etappe und Gefahr, das Kapselzeichen neben der Hülle. Die Elemente entstehen beim ersten Flug. */
+  /* Kopfzeile im Flug: oben klein Etappe und Gefahr. Das Element entsteht beim ersten Flug. */
   function kopf(l, L) {
     const stage = $('stage');
     stage.classList.toggle('endlos', !!l);
     if (!l) return;
-    let t = $('hud-endlos'), k = $('hud-kapsel');
+    let t = $('hud-endlos');
     if (!t) { t = document.createElement('div'); t.id = 'hud-endlos'; $('hud').appendChild(t); }
-    if (!k) { k = document.createElement('b'); k.id = 'hud-kapsel'; k.innerHTML = KAPSEL; document.querySelector('#hud .hb.hull').appendChild(k); }
     t.textContent = 'Stage ' + L.endlos.nr + ' · Danger ' + gef(L.endlos.g);
-    k.classList.toggle('leer', !(l.kapsel > 0)); k.title = l.kapsel > 0 ? 'Escape pod ready' : 'Escape pod used';
   }
   /* Fliegt die anstehende Etappe des betretenen Laufs. */
   function flug() {
@@ -190,9 +212,8 @@
   UI.onEndlosEnde = function (o) {
     const S = SP.game.S, r = o.r, l = drin();
     if (r.ok && r.best && l && !(rekord && rekord.id === l.id)) rekord = { id: l.id, vorher: r.vorher };
-    if (r.ok && o.win) letzte = { id: l.id, nr: l.nr, art: 'etappe', earned: o.earned, praemie: o.praemie, found: o.found, meil: r.meil, sold: r.sold };
-    else if (r.ok && r.kapsel) letzte = { id: l.id, nr: l.nr, art: 'kapsel', earned: o.earned, found: o.found };
-    else { letzte = null; aus = r.ok ? r.ende : null; spaeter = false; wunsch = null; }
+    if (r.ok && o.win) letzte = { id: l.id, nr: l.nr, art: 'etappe', earned: o.earned, zulage: o.zulage, praemie: o.praemie, found: o.found, meil: r.meil, sold: r.sold, ziel: r.ziel };
+    else letzte = r.ok ? { id: l.id, nr: l.nr, art: 'tot', earned: o.earned, zulage: o.zulage, found: o.found } : null;
     kopf(null); UI.show('endlos');
     setTimeout(function () { if (S && SP.game.S === S) SP.game.stop(); }, 0);   // erst nach dem laufenden Bild
   };
@@ -308,7 +329,7 @@
         „ENDLOS [ { nr, g, thema, ende, over, t, kills, gegner, klein, geschosse, kampf, hp, cr, soll, hull }, … ]":
         gegner, klein, geschosse = Höchstwerte lebender Gegner, Kleinteile und Gegnergeschosse; kampf = Sekunden Bosskampf, hp = Leben des Bosses;
         cr = eingesammelt, soll = Münzanteil laut Plan; hull, voll = Hülle am Ende und am Anfang; v = Veredelung je Waffe und je Gerät (?ref=1). Mit ?bench=600:8 danach die Messung wie bei ?test=…
-        Ohne ?sim ein Standbild, <was> = wahl (Lauf ruht) | station (Vorgabe) | kapsel | flug | pause | ende | werkstatt | haendler | hangar
+        Ohne ?sim ein Standbild, <was> = wahl (Lauf ruht) | station (Vorgabe) | tot (Schiff zerstört) | flug | pause | ende | werkstatt | haendler | hangar
      ?endlos=menu     nur das Hauptmenü mit dem Stand aus ?done=…      ?endlos=wahl   Wahl der Art ohne offenen Lauf */
   const q = new URLSearchParams(location.search), P = q.get('endlos');
   function wegBis(lauf, bis) { for (let n = 1; n < bis; n++) lauf.weg = lauf.weg.concat([SP.endlosWeg(SP.endlosPlan(lauf, n, 0))]).slice(-SP.ENDLOS.wegMax); return lauf; }
@@ -362,15 +383,18 @@
     if (ART === 'neu' ? !neuStand() : !SP.act.endlosStart(ART, { ersetzen: true }).ok) { UI.show('endlos'); return; }
     const l = SP.endlosLauf(ART), n = von - 1, fund = [{ name: 'Laser 3', n: 1, pts: false, key: SP.key('laser', 3), type: 'weapon' }, { name: 'Fire Rate Upgrade', n: 2, pts: false }, { name: 'Hull', n: 2, pts: true }];
     l.seed = seed; l.nr = von; l.weg = wegBis({ art: ART, seed: seed, c: l.c, weg: [] }, von).weg;
-    Object.assign(l.sum, { et: n, gef: n ? SP.endlosGefahr(ART, l.c, n) : 0, kills: 61 * n, pkt: 6100 * n, t: 74 * n, cr: 8200 * n, bosse: Math.floor(n / SP.ENDLOS.sektor), funde: 3 * n });
+    Object.assign(l.sum, { et: n, gef: n ? SP.endlosGefahr(ART, l.c, n) : 0, kills: 61 * n, pkt: 6100 * n, t: 74 * n, tode: Math.floor(n / 4), cr: 8200 * n, bosse: Math.floor(n / SP.ENDLOS.sektor), funde: 3 * n });
     if (ART === 'neu') {
       if (n >= 5) SP.root.endlos.meil.neu = 5;
       l.sum.sold = Math.min(n, SP.ENDLOS_LAUF.soldMax) * SP.endlosSold(l.c); l.sum.meil = n >= 5 ? SP.endlosMeilPraemie(l.c) : 0; l.sum.rez = Math.min(n, 3);
       if (!eigene) { SP.save.credits += 4200 * n; if (n) { SP.invAdd('laser', 3, 1); SP.invAdd('laser', Math.min(SP.WEAPON_MAX_LVL, n + 1), 1, 2, 1, undefined, 4); SP.invAdd('blase', 2, 1); } }
     }
-    letzte = n ? { id: l.id, nr: von, art: 'etappe', earned: 6150, praemie: 3400, found: fund, meil: n === 5 && ART === 'neu' ? [{ m: 5, cr: SP.endlosMeilPraemie(l.c), rezept: SP.recipeList()[0] }] : [], sold: SP.endlosSold(l.c) } : null;
+    const Zi = SP.ENDLOS_LAUF.ziel, zu = SP.endlosZulage(ART, l.c, Math.max(1, n));
+    if (ART === 'schiff') SP.fondsAendern(zu, 0);
+    for (let i = Zi; i <= n; i += Zi) SP.endlosBest(ART).ziel[i] = { t: 71 * i, w: Math.floor(i / 5) };   // damit die Bestwerte zu sehen sind
+    letzte = n ? { id: l.id, nr: von, art: 'etappe', earned: 6150, zulage: zu, praemie: 3400, found: fund, ziel: n % Zi ? null : { et: n, t: 69.4 * n, w: Math.floor(n / 4), vor: n > Zi ? { t: 71 * n, w: Math.floor(n / 5) } : null }, meil: n === 5 && ART === 'neu' ? [{ m: 5, cr: SP.endlosMeilPraemie(l.c), rezept: SP.recipeList()[0] }] : [], sold: SP.endlosSold(l.c) } : null;
     if (was === 'wahl') { SP.act.endlosVerlassen(); UI.show('endlos'); }
-    else if (was === 'kapsel') { l.kapsel = 0; letzte = { id: l.id, nr: von, art: 'kapsel', earned: 2350, found: fund.slice(1) }; UI.show('endlos'); }
+    else if (was === 'tot') { l.sum.tode++; l.hier = 1; letzte = { id: l.id, nr: von, art: 'tot', earned: 2350, zulage: Math.round(zu / 2), found: fund.slice(1) }; UI.show('endlos'); }
     else if (was === 'flug' || was === 'pause') { flug(); SP.game.simulate(+q.get('sim') || 14, 1); if (was === 'pause') SP.game.setPaused(true); }
     else if (was === 'ende') { rekord = { id: l.id, vorher: { et: Math.max(0, n - 2), gef: n > 2 ? SP.endlosGefahr(ART, l.c, n - 2) : 0 } }; aus = SP.act.endlosEnde(ART); if (aus.andenken) wunsch = SP.endlosAndenken().filter(function (x) { return x.als !== x.key; }).map(function (x) { return x.key; })[0] || null; UI.show('endlos'); }
     else if (was === 'werkstatt' || was === 'hangar') UI.show(was);

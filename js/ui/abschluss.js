@@ -6,14 +6,16 @@
   const SP = window.SP, UI = SP.ui, H = UI.h, A = UI.actions, btn = H.btn, cr = H.cr, esc = H.esc;
 
   /* ---------- Bildnisse der Bosse: aus ihrer echten Gestalt, je eines einmal gezeichnet ----------
-     Dafür läuft die KI jedes Bosses kurz in einem stummen Probeflug. Nur aufrufen, wenn kein Flug mehr läuft (er wird beendet). */
+     Dafür läuft die KI jedes Bosses kurz in einem stummen Probeflug. Nur aufrufen, wenn kein Flug mehr läuft (er wird beendet).
+     Der Probeflug gilt wie ein Entwicklerlauf (SP.saveReadonly): Er schreibt keinen Flugbericht, zählt für kein Achievement und bucht nichts.
+     Sonst stünde er als abgebrochener Flug in Mission 1 in den Berichten, und „Copy report" lieferte den falschen Flug. */
   const bilder = {}, GROSS = 150;
-  function bildnisse(ids, fertig) {
+  function bildnisse(ids, fertig, frisch) {   // frisch: auch schon gezeichnete neu zeichnen (Selbsttest)
     const G = SP.game, au = SP.audio, play = au.play, music = au.music, nichts = function () {};
-    const offen = ids.filter(function (id) { return !bilder[id]; });
+    const offen = ids.filter(function (id) { return frisch || !bilder[id]; });
     if (!offen.length) { fertig(); return; }
-    const rng = SP.rng; let n = 7; SP.rng = function () { n = (Math.imul(n, 1664525) + 1013904223) >>> 0; return n / 4294967296; };
-    au.play = au.music = nichts;
+    const rng = SP.rng, nurLesen = SP.saveReadonly; let n = 7; SP.rng = function () { n = (Math.imul(n, 1664525) + 1013904223) >>> 0; return n / 4294967296; };
+    au.play = au.music = nichts; SP.saveReadonly = true;
     try {
       G.start(0); const S = G.dev().S; S.queue.length = 0; S.weapons = []; S.wings = [];
       offen.forEach(function (id) {
@@ -26,9 +28,10 @@
           c.translate(GROSS / 2, GROSS / 2 + (id === 'leviathan' ? 14 : 0)); c.scale(k, k); c.lineCap = c.lineJoin = 'round'; SP.gfx.art.boss[id](c, e, 2.3, 0);
         } catch (err) { /* ohne Bildnis bleibt die Fassung leer */ }
       });
-    } finally { G.stop(); SP.rng = rng; au.play = play; au.music = music; }
+    } finally { G.stop(); SP.saveReadonly = nurLesen; SP.rng = rng; au.play = play; au.music = music; }
     fertig();
   }
+  UI.bildnisse = bildnisse;   // für den Selbsttest
 
   function dauer(s) { const m = Math.floor(s / 60), h = Math.floor(m / 60); return h ? h + ' h ' + (m % 60) + ' min' : m ? m + ' min' : Math.floor(s) + ' s'; }
   function html(r) {

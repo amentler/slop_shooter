@@ -344,7 +344,7 @@ Zwischengegner sind nicht gebaut.
 
 - [V] Selbst zielende und zielsuchende Waffen zielen auch auf zerstörbare Meteoriten und Geschütze.
 
-### Endlosmodus (entworfen)
+### Endlosmodus
 
 - [A] Es gibt einen Endlosmodus. Man spielt ihn mit seinem erspielten Schiff oder beginnt von null.
 - [A] Entscheidung vom 25.12.2026: Der Endlosmodus ist wirklich endlos und kein Roguelike. Eine Niederlage beendet ihn nie. Man wiederholt die Etappe, bis das Geld für eine Aufrüstung reicht, mit der man sie schafft; niemand muss von vorn beginnen. Das gilt für das ganze Spiel.
@@ -358,7 +358,7 @@ Zwischengegner sind nicht gebaut.
 - [V] „Mit meinem Schiff" nutzt Schiff, Waffen, Lager und Kasse der Kampagne. Alles Gefundene und Verdiente bleibt dauerhaft.
 - [V] „Von null" beginnt mit Startschiff und Energieblase und hat Lager und Kasse nur für diesen Lauf; vom Besitz der Kampagne fließt nichts hinein. Die Kampagne bekommt davon entdeckte Rezepte, einen Sold je Etappe, einmalige Meilensteine und eine Waffe als Andenken. Der übrige Besitz endet mit dem Lauf.
 - [V] Nach jeder Etappe sind Werkstatt und Händler offen, abweichend von den Etappen der Kampagne. Man wählt zwischen zwei nächsten Etappen mit unterschiedlicher Gefahr und Beute.
-- [V] Eine Rettungskapsel fängt die erste Zerstörung ab; ein besiegter Boss füllt sie auf. Danach endet der Lauf mit Auswertung und Bestwert je Art.
+- [V] Gebaut: Nach einer Niederlage steht man mit allem Besitz in der Station und fliegt dieselbe Etappe noch einmal. Rettungskapseln gibt es nicht mehr, alte werden einmalig zu Credits. Bestwerte je Art sind reine Flugzeit und Wiederholungen bis Etappe 10, 20, 30 und so weiter. „Mit meinem Schiff“ geht der Zuschlag für hohe Etappen in eine Veredelungskasse, aus der nie Credits werden; das schützt die Kampagne.
 - [V] Ein Lauf lässt sich unterbrechen und später fortsetzen, auch nach dem Schließen der Seite.
 - [V] Die Steigerung kommt aus Dichte, Tempo, Elitegegnern, Waffenstufen und Verschärfungen, nicht nur aus Lebenspunkten. Regeln, Zahlen und Zielwerte stehen in `ENDLOS.md`.
 

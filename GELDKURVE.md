@@ -89,16 +89,16 @@ Pech 89 bis 100 %, Glück 99 bis 117 %. Pech ist also keine Sackgasse, weil Geld
 
 ## 5. Endlosmodus
 
-Vorgabe des Auftraggebers: Eine Niederlage beendet den Lauf nie. Man wiederholt die Etappe, bis das Geld für eine Aufrüstung reicht. Heute
-endet der Lauf nach der Rettungskapsel; umgebaut ist hier noch nichts. Für das Geld heißt das:
+Vorgabe des Auftraggebers: Eine Niederlage beendet den Lauf nie. Man wiederholt die Etappe, bis das Geld für eine Aufrüstung reicht. So
+ist es seit dem 25.12.2026 gebaut (`ENDLOS.md` 1.3 und 5.5). Für das Geld heißt das:
 
 - Eine verlorene Etappe bringt bei gut halbem Weg etwa 35 % eines Siegs: nur die Münzen, keine Prämie. Die Gegner werden durch
   Wiederholen nicht stärker. Jede Niederlage bringt einen also näher heran.
 - **Lauf von null:** Die Einnahmen wachsen mit. Drei Niederlagen bringen, in Waffen gesteckt, 5 bis 12 % mehr Schaden. Das reicht.
-- **Lauf mit dem eigenen Schiff:** Hier entstünde eine Sackgasse. Nach sechs geschafften Missionen bleibt die Einnahme ab etwa Etappe 10 bei
+- **Lauf mit dem eigenen Schiff:** Mit den Credits allein entstünde eine Sackgasse. Nach sechs geschafften Missionen bleibt die Einnahme ab etwa Etappe 10 bei
   rund 180 stehen, die Gefahr steigt weiter. In Etappe 20 bringen drei Niederlagen nur 3 % mehr Schaden, in Etappe 40 noch 1,6 %.
-  Beim Umbau muss die Einnahme deshalb mit der Gefahr mitwachsen (`einnahme.vorgriff`), oder das Eingesammelte wird bei jeder weiteren
-  Niederlage in derselben Etappe besser bezahlt. Faustregel: Drei Niederlagen sollen immer mindestens 5 % mehr Schaden bezahlen.
+  Deshalb gibt es eine Zulage, die mit dem Bedarf wächst. Sie liegt in einer eigenen Veredelungskasse und wird nie zu Credits, damit weite
+  Läufe die Kampagne nicht aushebeln. Faustregel: Drei Niederlagen sollen immer mindestens 5 % mehr Schaden bezahlen.
 - Meilensteine und Bestwerte dürfen nicht durch Wiederholen zu verdienen sein. Sonst wird absichtliches Sterben zur Geldquelle.
 
 ## 6. Wenn sich etwas ändert

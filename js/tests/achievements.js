@@ -29,7 +29,7 @@
       teile: function (s, n) { zutat.filter(function (id) { return SP.MODULES[id].from.length === n; }).slice(0, 1).forEach(function (id) { s.had[id] = 1; }); },
       stufe: function (s, n) { if (n > 1) SP.invAdd(SP.START_WEAPON, n, 1); }, beute: function (s, n) { Object.keys(SP.SIGNATUR).forEach(function (b, i) { s.bossw[b] = i < n ? 2 : 1; }); },
       schiffe: function (s, n) { schiffe.slice(0, n).forEach(function (id) { if (!s.ships[id]) SP.newShip(id); }); }, siegschiffe: function (s, n) { schiffe.slice(0, n).forEach(function (id) { s.erfolge.flotte[id] = 1; }); },
-      staffel: function (s, n) { s.wing = n; }, endlosSchiff: function (s, n) { s.endlos.best.schiff.et = n; }, endlosNeu: function (s, n) { s.endlos.best.neu.et = n; }, credits: function (s, n) { s.credits = n; }
+      staffel: function (s, n) { s.wing = n; }, endlosSchiff: function (s, n) { s.endlos.best.schiff.et = n; }, endlosNeu: function (s, n) { s.endlos.best.neu.et = n; }, endlosWeit: function (s, n) { s.endlos.best.neu.et = n; }, endlosRein: function (s, n) { s.endlos.best.schiff.rein = n; }, endlosTrotz: function (s, n) { s.endlos.best.neu.trotz = n; }, credits: function (s, n) { s.credits = n; }
     };
     const falsch = [], S0 = L.filter(function (a) { return a.stand && E.gilt(a); });
     S0.forEach(function (a) {

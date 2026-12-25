@@ -20,6 +20,7 @@
     const p = SP.parseKey(k), d = p && SP.MODULES[p.id];
     return d && { id: p.id, name: d.name, lvl: p.lvl, stell: p.stell, v: p.v, up: p.rate + p.crit, color: d.color, gain: SP.sellValue(k), frei: SP.freeCount(k), lose: SP.spareCount(k), da: SP.invCount(k), bild: '<canvas class="wicon" data-k="' + esc(k) + '" width="96" height="96"></canvas>' };
   }
+  function bar(i) { return i.gain - Math.min(SP.vWert(i.v || 0), SP.fondsDrin()); }   // Erlös eines Stücks in Credits
   function im(v) { return korb[v] || 0; }
   function stuecke() { return Object.keys(korb); }
   /* Exemplare derselben Waffe bzw. desselben Geräts über alle Stufen: nach dem Verkauf noch da? */
@@ -35,10 +36,14 @@
     if (letztes(v, i)) l.push('last copy');
     if (i.lvl >= HOCH) l.push('Level ' + i.lvl);
     if (i.up) l.push('with upgrades');
-    if (i.v) l.push('refined' + SP.vName(i.v) + ' (refunded)');
+    if (i.v) l.push('refined' + SP.vName(i.v) + ' (refunded' + (SP.fondsDrin() ? ' to the refinement fund' : '') + ')');
     return l.join(', ');
   }
-  V.summe = function () { return stuecke().reduce(function (o, v) { o.n += korb[v]; o.gain += korb[v] * info(v).gain; return o; }, { n: 0, gain: 0 }); };
+  /* Erlös in Credits. Was an Veredelung aus der Veredelungskasse bezahlt ist, geht dorthin zurück und zählt nicht mit (SP.vErstatten). */
+  V.summe = function () {
+    let edel = 0; const s = stuecke().reduce(function (o, v) { const i = info(v); o.n += korb[v]; o.gain += korb[v] * i.gain; edel += korb[v] * SP.vWert(i.v || 0); return o; }, { n: 0, gain: 0 });
+    s.gain -= Math.min(edel, SP.fondsDrin()); return s;
+  };
   V.korb = function () { return Object.assign({}, korb); };
   V.leeren = function () { korb = {}; sicher = false; blatt = null; fertig = 0; };
   /* Was nicht mehr frei im Lager liegt, fällt aus dem Korb. */
@@ -76,7 +81,7 @@
     const i = info(v), rest = i.frei - im(v), fremd = i.lose < i.frei ? SP.otherShips(key(v), art(v) === 'g').join(', ') : '';
     return '<button class="tile shop' + (rest < 1 ? ' none' : '') + '" style="--tint:' + esc(i.color) + '" data-act="sellTile" data-arg="' + esc(v) + '" data-info="' + esc(v) + '"' + (rest > 0 ? ' data-drag="' + esc(v) + '"' : '') + ' title="' + esc(plain(i.name)) + (fremd ? ' – installed in ' + esc(fremd) : '') + '">' +
       i.bild + (i.lvl ? '<span class="t-lv' + (i.lvl > 1 || i.v ? '' : ' eins') + '">' + H.stufe(i) + '</span>' : '') + (i.up ? '<span class="t-up">' + SP.ui.dock.upBadge(SP.parseKey(key(v))) + '</span>' : '') + (rest > 1 ? '<span class="t-n">×' + rest + '</span>' : '') + (fremd ? '<span class="t-eq">●</span>' : '') +
-      H.tname(i.name) + '<span class="t-price">' + (rest < 1 ? 'in basket' : cr(i.gain)) + '</span></button>';
+      H.tname(i.name) + '<span class="t-price">' + (rest < 1 ? 'in basket' : cr(bar(i))) + '</span></button>';
   }
   function liste() {
     const g = Object.keys(SP.ITEMS), l = Object.keys(SP.save.inv).filter(function (k) { return SP.parseKey(k); }).map(function (k) { return 'w|' + k; })
@@ -86,7 +91,7 @@
   }
   function blattHtml() {
     if (!blatt) return '';
-    const i = info(blatt), k = key(blatt), w = art(blatt) === 'w', act = btn('sellTile', blatt, im(blatt) >= i.frei ? i.frei ? 'In the basket' : 'On the ship – not for sale' : 'Put up for sale · ' + cr(i.gain), 'pri', im(blatt) >= i.frei);
+    const i = info(blatt), k = key(blatt), w = art(blatt) === 'w', act = btn('sellTile', blatt, im(blatt) >= i.frei ? i.frei ? 'In the basket' : 'On the ship – not for sale' : 'Put up for sale · ' + cr(bar(i)), 'pri', im(blatt) >= i.frei);
     return '<div class="b-pick k-blatt" style="--tint:' + esc(i.color) + '"><button class="x" data-act="sellInfoOff" aria-label="Close">✕</button><div class="w-top">' + (w ? H.peek(k) : '') + '<div class="grow"><h3>' + plain(i.name) + (i.lvl > 1 || i.v ? ' <span class="lv">Level ' + H.stufe(i) + '</span>' : '') + '</h3>' +
       (w ? H.bars(k) : '<p>' + (art(blatt) === 'g' ? SP.parseGear(k).d.desc : SP.WUP[k].name) + '</p>') + '</div></div>' + (w ? H.traitList(k) : '') + '<div class="b-act">' + act + '</div></div>';
   }
