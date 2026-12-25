@@ -10,7 +10,7 @@
      felder: Reihen aus Fels [{ y, cx: Mitte des Risses, l: [{ x, dy, r, v }], e: der große Brocken }] }; am Geschoss: wand = b, neben, linker = Nachbarn, daT = zuletzt gesehen */
 (function () {
   'use strict';
-  const SP = window.SP, G = SP.game, sys = G.sys, FX = SP.fx, V = SP.gfx.view, W = V.W, M = SP.MECH.wand, K = SP.SIZE.ship, N = Math.ceil(W / M.abstand) + 2, SCHRITT = W / (N - 2), RING = N * SCHRITT, GRUEN = '#8dffc0';
+  const SP = window.SP, G = SP.game, sys = G.sys, FX = SP.fx, V = SP.gfx.view, W = V.W, M = SP.MECH.wand, K = SP.SIZE.ship, N = Math.ceil(W / M.abstand) + 2, SCHRITT = W / (N - 2), RING = N * SCHRITT;
   const cap = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
 
   /* ---------- Waffen, die sie öffnen ---------- */

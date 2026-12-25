@@ -349,7 +349,7 @@
 
   T.push(function wandkante(t) {
     /* Lücke in der Geschosswand: beide Kanten leuchten grün; der Rand des Felds nicht */
-    const W = V.W, cv = document.createElement('canvas'), c = cv.getContext('2d'), fuell = c.fillRect; let x = []; c.fillRect = function (a, b, w, h) { if (h === 28) x.push(Math.round(a + w / 2)); return fuell.apply(c, arguments); };
+    const W = V.W, cv = document.createElement('canvas'), c = cv.getContext('2d'), fuell = c.fillRect; let x = []; c.fillRect = function (a, b, w, h) { if (h === 38) x.push(Math.round(a + w / 2)); return fuell.apply(c, arguments); };
     const r = feld(0, function (D, S) {
       S.L = Object.assign({}, S.L); const w = SP.MECH.wand, b = { kind: 'wand', w: sys.mechWerte({ kind: 'wand' }), t: 0, warn: 0, y: -8, da: false, aus: false }; S.ter.push(b); D.update(1 / 60);
       const l = S.eb.filter(function (q) { return q.wand === b; }), mal = function () { x = []; l.forEach(function (q) { if (!q.dead) SP.gfx.wandSchuss(c, q, 0); }); return x.length; }; mal(); const heil = mal();
