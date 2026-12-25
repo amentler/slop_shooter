@@ -2027,18 +2027,18 @@ regelmäßig am Ziel auf ihrer Mittellinie vorbei.
 Träger fehlt. `gewehr_welle_drohne_eis`, `kanone_welle_drohne`, `welle_drohne_strahl_stoss`, `blase_drohne_lader_strahl` zielen selbst und verlieren auf stehende Ziele. `schwarzesonne` ist
 Bossbeute. `streu_laser_flamme_gummi` (Bending Ember Curtain) ist mit 3,4 die stärkste Waffe der Messung; ihre Zutat Burning Mirror liegt schon bei 2,5.
 
-### 31.4 Schwierigkeit (Pilot 6, vier Reihen, Versuche knapp / passend / stark)
+### 31.4 Schwierigkeit (`?m=k2`, Pilot 6, sechs Reihen, Versuche knapp / passend / stark)
 
-Beide Spalten am selben Tag gemessen, `main` samt `wucht` und höherem Energieausbau:
+Beide Spalten nacheinander gemessen; `main` ist der Stand mit elf Missionen, Energieausbau und `wucht`.
 
 | Mission | `main` | dieser Zweig |
 |---|---|---|
-| 1 | >7,0 / 3,3 / 1,3 | >7,0 / 2,8 / 1,0 |
-| 2 | 4,0 / 1,5 / 1,8 | 4,5 / 1,8 / 1,5 |
-| 3 | 4,3 / 2,5 / 4,5 | 4,0 / 2,0 / 4,3 |
-| 4 | 4,5 / 3,0 / 2,8 | >5,0 / 3,0 / 2,0 |
-| 5 | 4,3 / 3,3 / 1,8 | 4,5 / 2,8 / 1,3 |
-| 6 | >7,0 / 3,0 / 1,8 | >6,8 / 1,8 / 1,5 |
+| 1 Trümmerfeld | >5,7 / 2,8 / 1,0 | >6,0 / 2,8 / 1,0 |
+| 2 Ionennebel | 4,2 / 2,3 / 1,0 | 3,2 / 1,8 / 1,0 |
+| 3 Schlafende Riesen | – / 1,0 / – | – / 1,0 / – |
+| 4 Zitadelle | 2,2 / 2,5 / 1,2 | 2,8 / 2,7 / 1,0 |
+| 5 Leihflug | – / 1,3 / – | – / 1,3 / – |
+| 6 Minengürtel | 5,0 / 2,5 / 2,8 | 5,0 / 2,3 / 1,7 |
 
-Die Waffen kippen die Schwierigkeit nicht; gut ausgerüstet wird es etwas leichter. **`main` selbst ist aber gegenüber 28.3 deutlich schwerer geworden:** Mission 1 mit knapper
-Ausrüstung schafft der Pilot in keiner von vier Reihen (28.3: 1,8 Versuche), auch passend braucht er 3,3 statt 1,0. Das kommt nicht aus diesem Zweig und ist offen.
+Die Waffen kippen die Schwierigkeit nicht; die Unterschiede liegen in der Streuung, stark ausgerüstet wird der Minengürtel etwas leichter. **`main` selbst liegt aber über der Tabelle
+in Abschnitt 30:** Mission 1 braucht knapp >5,7 statt 1,0 und passend 2,8 statt 1,0 Versuche, Goliath macht dort zwei Drittel des Schadens. Das kommt nicht aus diesem Zweig und ist offen.
