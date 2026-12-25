@@ -8,7 +8,7 @@
     schutz: 5,      // Sekunden nach dem Ende einer Wirkung, in denen keine weitere greift, gleich welcher Art und von wem
     starr: 1,       // so lange nach einer Betäubung oder einem Wurf beginnt kein Totalausfall (js/game/strom.js): nie zwei Sperren hintereinander
     ansage: 1.5,    // solange das Schiff verlangsamt ist, dauern neue Ansagen so viel länger: Es entkommt ihnen dann so gut wie sonst (nachgerechnet in js/tests/wirkung.js)
-    inv: 0.6,       // nach jeder Wirkung mindestens so lange kein weiterer Schaden (Betäubung: ihre Dauer und SP.IMPACT.treffer.schutz)
+    inv: 0.6,       // nach jeder Wirkung mindestens so lange kein weiterer Schaden (nach einer Betäubung so lange ab ihrem Ende: Zeit, sich zu fangen)
     /* wort = steht kurz am Schiff · farbe = Zeichen am Angriff und am Schiff · tempo = Anteil des Schiffstempos, aus = Sekunden, in denen es am Ende zurückkehrt ·
        verlust = Anteil des noch vorhandenen Schilds, der verpufft (danach lädt er erst nach Ablauf wieder) · weg, tau = Zug zum Angreifer, abstand = nie näher als so viel */
     arten: {
@@ -20,7 +20,7 @@
     },
     /* art, sek = Dauer; gross = darf den großen Moment auslösen (Zeitlupe, js/game/moment.js) */
     angriffe: {
-      goliathKanone:      { art: 'stun', sek: 0.45, gross: true },   // Bugkanone ab Phase 2, in Mission 1 die einzige Wirkung
+      goliathKanone:      { art: 'stun', sek: 0.35, gross: true },   // Bugkanone ab Phase 2, in Mission 1 die einzige Wirkung
       hydraAtem:          { art: 'slow', sek: 1.8 },    // der Kopf mit der Thermal Lance, ab Phase 2 (vorher beißt er nur)
       leviathanStrahl:    { art: 'jam', sek: 1.8, gross: true },
       arachneSchuss:      { art: 'hook', sek: 0.5 },

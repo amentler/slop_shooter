@@ -511,7 +511,7 @@ Bossteile schleudern das Schiff (`bodyHit`): 43 bis 58 % der Feldbreite je nach 
 
 | Wer | Angriff | Wirkung | Dauer |
 |---|---|---|---|
-| Goliath | Bugkanone ab Phase 2 (einzige Wirkung in Mission 1) | Stunned | 0,45 s |
+| Goliath | Bugkanone ab Phase 2 (einzige Wirkung in Mission 1) | Stunned | 0,35 s |
 | Hydra | Atem des Kopfs mit der Thermal Lance, ab Phase 2 | Slowed | 1,8 s |
 | Leviathan | Strahl aus dem Maul | Weapons offline | 1,8 s |
 | Arachne | gezielter Einzelschuss | Hooked | 0,5 s |
@@ -529,7 +529,7 @@ Bossteile schleudern das Schiff (`bodyHit`): 43 bis 58 % der Feldbreite je nach 
 | jeder Träger einer Waffe mit Kälte | Treffer | Slowed | 1,4 s |
 | Zwischengegner | jede zweite Salve, die Mündung zeigt es beim Laden | je nach Name, `waechter` in der Tabelle | 0,4 bis 3,5 s |
 
-Regeln: Es läuft höchstens eine Wirkung. Nach ihrem Ende greift 5 s lang keine weitere, der Treffer zählt dann wie jeder andere. Nach jeder Wirkung ist das Schiff mindestens 0,6 s unverwundbar. Schutzimpuls und Phasenmodus verhindern sie und beenden eine laufende (nicht die Betäubung, in der sich keine Fähigkeit auslösen lässt), Reflexion wirft das Geschoss zurück. Der Totalausfall (Energie 0) beendet eine laufende Wirkung und den großen Moment; in ihm und in den 0,8 s Schutz danach greift keine. Nach einer Betäubung beginnt er frühestens nach 1 s, und solange die Waffen lahmliegen, gar nicht.
+Regeln: Es läuft höchstens eine Wirkung. Nach ihrem Ende greift 5 s lang keine weitere, der Treffer zählt dann wie jeder andere. Nach jedem solchen Treffer ist das Schiff mindestens 0,6 s unverwundbar, nach einer Betäubung 0,6 s ab ihrem Ende. Schutzimpuls und Phasenmodus verhindern sie und beenden eine laufende (nicht die Betäubung, in der sich keine Fähigkeit auslösen lässt), Reflexion wirft das Geschoss zurück. Der Totalausfall (Energie 0) beendet eine laufende Wirkung und den großen Moment; in ihm und in den 0,8 s Schutz danach greift keine. Nach einer Betäubung beginnt er frühestens nach 1 s, und solange die Waffen lahmliegen, gar nicht.
 
 ### 8.6 Offen
 

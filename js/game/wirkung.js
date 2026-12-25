@@ -17,7 +17,7 @@
     if (!A || p.dead || S.over || p.aus > 0 || p.wkRuhe > 0 || p.stunT > 0 || p.rootT > 0 || p.flingT > 0) return false;
     p.wk = z.art; p.wkT = p.wkMax = z.sek; p.wkRuhe = z.sek + Q.schutz; p.wkX = ux; p.wkY = uy;
     p.effT = Math.max(p.effT, z.sek + I.immune); p.ausRuhe = Math.max(p.ausRuhe, z.sek + I.immune);   // weder Betäubung noch Waffenausfall nach Schwere obendrauf
-    p.inv = Math.max(p.inv, z.art === 'stun' ? z.sek + I.treffer.schutz : Q.inv); p.flash = 0.35;
+    p.inv = Math.max(p.inv, z.art === 'stun' ? z.sek + Q.inv : Q.inv); p.flash = 0.35;
     if (z.art === 'stun') sys.sperren(z.sek);
     if (z.art === 'jam') S.beams.length = 0;
     if (z.art === 'short') { p.shield *= 1 - A.verlust; p.sDelay = Math.max(p.sDelay, z.sek); }

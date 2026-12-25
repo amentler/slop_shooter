@@ -26,7 +26,7 @@
     const r = feld(2, function (D, S, p, sys) {
       const o = {}, tempo = function () { p.x = p.tx = 60; p.y = p.ty = 400; p.vx = p.vy = 0; p.keyMode = false; let v = 0; for (let i = 0; i < 20; i++) { p.tx = 380; D.update(1 / 60); v = Math.max(v, p.vx); } return v; };
       o.v0 = tempo(); frei(p); treffer(sys, p, 'hydraAtem'); o.langsam = sys.wirkt('slow'); lauf(D, 0.1); o.v1 = tempo(); const an = sys.ansage(null, 1.4, 'voll'); o.lenkt = !(p.stunT > 0); lauf(D, 2); o.v2 = tempo(); o.an = an / sys.ansage(null, 1.4, 'voll'); o.nach = !sys.wirkt('slow') && p.wk === null;
-      frei(p); treffer(sys, p, 'goliathKanone'); o.stun = p.stunT > 0.4 && sys.stumm() && p.inv > p.stunT; lauf(D, 0.5); o.stunAus = !(p.stunT > 0) && !sys.stumm();
+      frei(p); treffer(sys, p, 'goliathKanone'); o.stun = p.stunT > 0.3 && sys.stumm() && p.inv > p.stunT; lauf(D, 0.5); o.stunAus = !(p.stunT > 0) && !sys.stumm();
       frei(p); p.shield = S.maxShield; treffer(sys, p, 'erebosNova'); const s0 = p.shield; o.kurz = s0 < S.maxShield * (1 - Q.arten.short.verlust) + 0.01; lauf(D, 3.5, function () { p.inv = 1; }); o.kurzHaelt = p.shield === s0; lauf(D, 3, function () { p.inv = 1; }); o.kurzAus = p.shield > s0;
       frei(p); p.x = p.tx = 200; p.y = p.ty = 500; treffer(sys, p, 'arachneSchuss'); lauf(D, 0.6); o.zug = 500 - p.y;
       frei(p); S.boss = { x: 200, y: 380, dead: false, def: { name: 'x' } }; p.x = p.tx = 200; p.y = p.ty = 500; treffer(sys, p, 'arachneSchuss'); for (let i = 0; i < 40; i++) sys.impactStep(1 / 60); o.nah = p.y - 380; S.boss = null;
