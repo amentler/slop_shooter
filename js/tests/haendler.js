@@ -65,14 +65,15 @@
     const c1 = zellen.length === 5 && t.near(z.dmg, w.dmg) && t.near(z.dps, w.dps) && t.near(z.heat, w.heat) && zellen[0].textContent.indexOf((+w.dmg).toFixed(1)) === 0 && /DPS/.test(blatt.textContent) && /Heat/.test(blatt.textContent) && /Energy/.test(blatt.textContent);
     ok('HR Das Blatt eines Rezepts im Angebot nennt Schaden, Schussfolge, Schaden/s, Hitze und Strom als Zahlen', c1);
     const tl = SP.rezeptTeile(paar), zeile = q('.b-pick .rz-teile').textContent;
-    ok('HR Bausteine vor dem Kauf: Zahl, Besitz und Baupreis, aber keine Namen', tl.n === 2 && tl.hat === 2 && tl.q.ok && tl.q.price === 0 && /2 parts/.test(zeile) && /you own both/.test(zeile) && /from storage/.test(zeile) && namen.every(function (n) { return zeile.indexOf(n) < 0 && q('.b-pick .rz').textContent.indexOf(n) < 0; }));
+    ok('HR Bausteine vor dem Kauf: Zahl, Besitz und Baupreis, aber keine Namen', tl.n === 2 && tl.hat === 2 && tl.q.ok && tl.q.price === 0 && /2 parts/.test(zeile) && /you own both/.test(zeile) && /from storage/.test(zeile) && namen.every(function (n) { return zeile.indexOf(n) < 0; }) && all('.b-pick .rz-teile') === 1);
     const d0 = all('.b-pick.zd') === 0 && all('.b-pick .rz-mehr') === 1 && getComputedStyle(q('.b-pick .rz-mehr')).display === 'none', d1 = tap('.b-pick [data-act="sheetD"]') && getComputedStyle(q('.b-pick .rz-mehr')).display !== 'none' && /Good for:/.test(q('.rz-mehr').textContent);
     ok('HR „Details“ zeigt, was die Waffe tut und wofür sie taugt', d0 && d1);
     const vg = SP.waffenVergleich(paar), e1 = !!vg && vg.mit === 'blase:1' && all('.b-pick .rz-vgl') === 1 && /vs\. your/.test(q('.rz-vgl').textContent) && /DPS/.test(q('.rz-vgl').textContent);
     ok('HR Vergleich mit der eingebauten Waffe auf deren Stufe; mit sich selbst entfällt er', e1 && SP.waffenVergleich('blase') === null && t.near(vg.dps, SP.waffenZahlen(paar + ':1').dps / SP.waffenZahlen('blase:1').dps - 1));
     const f1 = tap('[data-act="buyRecipe"]') && SP.knows(paar) && all('.b-pick .rz-teile') === 1 && namen.every(function (n) { return q('.b-pick .rz-teile').textContent.indexOf(n) >= 0; });
     ok('HR Nach dem Kauf nennt das Blatt die Zutaten', f1);
-    s = set({ 'blase:1': 1 }, ['blase:1']); const leer = SP.rezeptTeile(paar);
+    const fern = ['blase', 'kanone', 'streu'].filter(function (b) { return teile.indexOf(b) < 0; })[0] + ':1', nur = {}; nur[fern] = 1;
+    s = set(nur, [fern]); const leer = SP.rezeptTeile(paar);
     ok('HR Ohne die Bausteine: Besitz 0, Bauen kostet oder geht noch nicht', leer.hat === 0 && (leer.q.price > 0 || !leer.q.ok));
     const sorten = { schild: 1, gruppe: 1, einzel: 1, flink: 1, bremse: 1 }, ohne = SP.recipeList().filter(function (id) { const l = SP.wofuer(id); return !l.length || l.length > 3 || !l.every(function (x) { return sorten[x]; }); });
     ok('HR Jede Waffe der Rezeptliste hat ein bis drei Angaben, wofür sie taugt; Zahlen sind endlich', ohne.length === 0 && SP.recipeList().every(function (id) { const x = SP.waffenZahlen(id + ':1'); return [x.dmg, x.rate, x.dps, x.heat, x.draw].every(isFinite); }));

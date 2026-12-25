@@ -9,8 +9,11 @@
 .rz-teile, .rz-vgl { margin: 6px 0 0; font-size: 12px; line-height: 1.3; color: var(--c-dim); } .rz-teile b { color: var(--c-text-hi); } .rz-teile .cr { white-space: nowrap; }
 .rz-mehr p { margin: 6px 0 0; font-size: 12px; line-height: 1.35; } .rz-vgl .arr { margin-left: 4px; }
 .rz-ende { margin: 8px 10px; }
-/* Mit offenen Details darf das Blatt nicht die Liste verdrängen: Es rollt in sich */
-.b-pick.zd { max-height: 72%; overflow-y: auto; overscroll-behavior: contain; }
+.b-pick .b-act .s-foot { flex: none; margin: 0; } .b-pick .b-act .s-more { min-width: 0; padding: 0 6px 0 10px; }
+/* Das Blatt darf die Liste nie verdrängen: Eine Reihe Kacheln bleibt stehen, das Blatt rollt in sich, der Kaufknopf bleibt unten sichtbar */
+.p-haendler .b-scroll:has(+ .b-pick.angebot) { flex: 1 0 104px; }
+.b-pick.angebot { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; padding-bottom: 0; } .b-pick.angebot::-webkit-scrollbar { display: none; }
+.b-pick.angebot .b-act { position: sticky; bottom: 0; z-index: 2; margin: 0 -12px; padding: 8px 12px; background: rgb(var(--c-box-rgb)); }
 
 /* Neu würfeln: rechts neben „Mine | New" */
 .b-segs.zwei.mw { justify-content: flex-start; align-items: stretch; }
@@ -22,3 +25,5 @@
 .b-wurf.weg { visibility: hidden; }
 .b-wurf:active:not(:disabled) svg { transform: rotate(180deg); transition: transform .25s; }
 @media (max-width: 350px) { .b-wurf { padding: 0 8px; gap: 4px; font-size: 12px; } .b-segs.zwei.mw .b-seg.klein { flex-basis: 84px; } .rz-z b { font-size: 13px; } .rz-z small { font-size: 9px; letter-spacing: 0; } }
+/* Niedrige Bildschirme: Die Zeichen der Eigenschaften stehen dort nur unter „Details“, damit die Zahlen ohne Rollen zu sehen sind */
+@media (max-height: 620px) { .dock.narrow .b-pick.angebot .w-eig { display: none; } .dock.narrow .b-pick.angebot .rz { margin-top: 6px; } }

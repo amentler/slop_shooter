@@ -36,7 +36,7 @@
   R.teile = function (id, gekauft) {
     const t = SP.rezeptTeile(id), q = t.q, w = SP.fusionRoutes(id)[0];
     if (gekauft) return w ? '<p class="rz-teile">Made from <b>' + esc(plain(w[0])) + ' + ' + esc(plain(w[1])) + '</b></p>' : '';
-    const bau = !q ? '' : q.ok || q.why === 'credits' ? (q.price ? 'building it costs ' + H.cr(q.price) + ' more' : '<span class="ok">build it right away from storage</span>') : q.why === 'locked' ? 'a part isn\'t sold yet' : 'parts not available right now';
+    const bau = !q ? '' : q.ok || q.why === 'credits' ? (q.price ? 'building costs ' + H.cr(q.price) : '<span class="ok">ready to build from storage</span>') : q.why === 'locked' ? 'a part isn\'t sold yet' : 'parts not available right now';
     return '<p class="rz-teile"><b>' + H.plural(t.n, 'part', 'parts') + '</b> · you own ' + (t.hat >= t.n ? (t.n === 2 ? 'both' : 'all') : t.hat ? t.hat : 'none') + (bau ? ' · ' + bau : '') + '</p>';
   };
   /* Zusatz zum Blatt unter dem Bild: Zahlen und Bausteine immer, der Rest unter „Details" */

@@ -276,11 +276,11 @@
       }).join('') + '</div>';
   }
   /* Blatt unter dem Regal: Probefenster, Name, Balken, Hauptknopf. extra = Zeile darunter, acts = Knöpfe */
-  function pickSheet(k, close, extra, acts) {
+  function pickSheet(k, close, extra, acts, fussInZeile) {   // fussInZeile: „Details“ steht neben dem Hauptknopf statt in einer eigenen Zeile (spart am Handy eine Zeile für die Liste)
     const d = SP.MODULES[SP.parseKey(k).id];
     UI.sheet.at('pick|' + k);
-    return '<div class="b-pick' + UI.sheet.cls() + '" style="--tint:' + esc(d.color) + '">' + (close ? '<button class="x" data-act="' + close + '" aria-label="Close">✕</button>' : '') + '<div class="w-top">' + H.peek(k) +
-      '<div class="grow"><h3>' + plain(d.name) + '</h3>' + H.bars(k) + '</div></div>' + extra + H.traitList(k) + '<p class="dim d-only">' + d.desc + '</p><div class="b-act">' + acts + '</div>' + UI.sheet.foot(false) + '</div>';
+    return '<div class="b-pick' + (fussInZeile ? ' angebot' : '') + UI.sheet.cls() + '" style="--tint:' + esc(d.color) + '">' + (close ? '<button class="x" data-act="' + close + '" aria-label="Close">✕</button>' : '') + '<div class="w-top">' + H.peek(k) +
+      '<div class="grow"><h3>' + plain(d.name) + '</h3>' + H.bars(k) + '</div></div>' + extra + H.traitList(k) + '<p class="dim d-only">' + d.desc + '</p><div class="b-act">' + acts + (fussInZeile ? UI.sheet.foot(false) : '') + '</div>' + (fussInZeile ? '' : UI.sheet.foot(false)) + '</div>';
   }
   /* Rezept gewählt: Stufe wählen und bauen lassen; was dafür aus dem Lager kommt und was gekauft wird, steht unter „Details". */
   function pickHtml() {
@@ -322,7 +322,7 @@
     if (S.shop === 'rezepte') return h + (offer.length ? '<div class="inv recs">' + offer.map(function (id) {
         const d = SP.MODULES[id], da = S.kauf.indexOf(id) >= 0;
         return '<button class="tile rcp' + (da ? ' da' : '') + (S.offer === id ? ' sel' : '') + '" style="--tint:' + esc(d.color) + '" data-act="pickOffer" data-arg="' + esc(id) + '" title="' + esc(plain(d.name)) + '">' + icon(id + ':1') + (da ? '<span class="t-da" aria-label="purchased">✓</span>' : '') + tname(d.name) + '</button>';
-      }).join('') + '</div>' + UI.rezeptblatt.wurfHinweis() + '</div>' + pickSheet(S.offer + ':1', '', UI.rezeptblatt.html(S.offer, got), got ? '<span class="b-da ok" role="status">✓ Purchased</span>' + btn('showRecipe', S.offer, 'Build ▸') : btn('buyRecipe', S.offer, 'Buy recipe ' + cr(price), 'pri', s.credits < price))
+      }).join('') + '</div>' + UI.rezeptblatt.wurfHinweis() + '</div>' + pickSheet(S.offer + ':1', '', UI.rezeptblatt.html(S.offer, got), got ? '<span class="b-da ok" role="status">✓ Purchased</span>' + btn('showRecipe', S.offer, 'Build ▸') : btn('buyRecipe', S.offer, 'Buy recipe ' + cr(price), 'pri', s.credits < price), true)
       : '<p class="dim hint">' + (SP.recipeList().length > SP.knownRecipes().length ? 'New ones arrive after the next flight.' : 'You know all of the trader\'s recipes.') + '</p></div>');
   };
   /* Das Angebot wurde neu gewürfelt: Reihenfolge und Haken gelten nicht mehr, die Liste beginnt oben, das erste Rezept ist gewählt */

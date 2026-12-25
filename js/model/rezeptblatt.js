@@ -6,9 +6,11 @@
   const SP = window.SP, M = SP.MODULES;
 
   /* Zahlen der Waffe k im aktuellen Schiff: Schaden je Treffer, Geschosse je Schuss, Schüsse je Sekunde (lade = Ladezeit einer
-     aufladenden Waffe in s, dauer = Strahl ohne Pause), Schaden, Hitze und Strom je Sekunde. */
+     aufladenden Waffe in s, dauer = Strahl ohne Pause), Schaden, Hitze und Strom je Sekunde. Strom = was die Waffe selbst zieht und
+     was das Abführen ihrer Hitze kostet (SP.ENERGY), ohne Waffenkühler. */
   SP.waffenZahlen = function (k) {
-    const w = SP.buildWeapon(k, SP.shipStats(SP.save.ship));
+    const w = SP.buildWeapon(k, SP.shipStats(SP.save.ship)), E = SP.ENERGY, p = SP.parseKey(k);
+    w.draw = E.weapon + E.weaponLvl * (p.lvl - 1) + E.cool * w.heat;
     return { dmg: w.dmg, count: w.count > 1 ? w.count : 1, rate: w.rate, lade: w.charge ? 1 / w.rate : 0, dauer: w.form === 'beam' && !w.charge && !w.rail, dps: w.dps, heat: w.heat, draw: w.draw || 0, form: w.form, rail: !!w.rail };
   };
 
