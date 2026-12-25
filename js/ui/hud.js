@@ -78,7 +78,7 @@
     wort('hull', '', 'Leben'); wort('shield', '', 'Schild');
     wort('heat', p.overheat ? 'Überhitzt' : heiss ? 'Heiß' : '', 'Hitze'); wort('energy', leer ? 'Energie leer' : knapp ? 'Energie knapp' : '', 'Energie');
     if (H_.shown !== S.credits) { H_.shown = S.credits; H_.credits.textContent = SP.util.fmt(S.credits); }
-    if (S.ship.skill) { setz('cd', (p.cd / p.cdMax).toFixed(2), function (v) { H_.skill.style.setProperty('--cd', v); }); klasse('bereit', H_.skill, 'ready', p.cd <= 0); }
+    if (S.ship.skill) { setz('cd', (p.cd / p.cdMax).toFixed(2), function (v) { H_.skill.style.setProperty('--cd', v); }); klasse('bereit', H_.skill, 'ready', p.cd <= 0 && SP.game.sys.stromReicht(SP.ENERGY.skill)); }
     const bl = SP.gfx.view.block; klasse('drunter', H_.block, 'drunter', p.y > bl[2] - 14 && p.x > bl[0] - 14 && p.x < bl[1] + 14);   // Schiff unter den Knöpfen: sie werden durchsichtig
     const wbs = document.getElementById('hud-weapons').children;
     for (let i = 0; i < S.weapons.length && i < wbs.length; i++) {

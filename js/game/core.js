@@ -54,12 +54,14 @@
     window.addEventListener('keydown', function (e) {
       if (!S || /^(TEXTAREA|INPUT)$/.test(e.target.tagName)) return;   // Notiz zum Flug
       keys[e.code] = true;
+      if (e.repeat) { if (e.code === 'Space' || e.code.indexOf('Arrow') === 0) e.preventDefault(); return; }   // gehalten: schaltet nicht noch einmal
       if (e.code === 'Space') { G.skill(); e.preventDefault(); }
       else if (e.code === 'Escape' || e.code === 'KeyP') { if (!S.ended) G.setPaused(!paused); }
       else if (/^Digit[1-6]$/.test(e.code)) G.toggleWeapon(e.code === 'Digit6' && S.weapons.length && S.weapons[S.weapons.length - 1].co ? S.weapons.length - 1 : +e.code.slice(5) - 1);   // 6 = Waffe des Co-Piloten (immer der letzte Knopf)
       else if (e.code.indexOf('Arrow') === 0) e.preventDefault();
     });
     window.addEventListener('keyup', function (e) { keys[e.code] = false; });
+    window.addEventListener('blur', function () { for (const k in keys) keys[k] = false; });   // das Loslassen kommt dann nicht mehr an
     document.addEventListener('visibilitychange', function () {
       if (document.hidden) { fing.length = 0; bank(true); if (S && !S.ended && !paused) G.setPaused(true); }
     });

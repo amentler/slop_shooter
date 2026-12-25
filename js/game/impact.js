@@ -73,8 +73,7 @@
 
   /* ---------- Zusammenstoß mit Bosskörpern (Werte: SP.IMPACT.fling) ----------
      Niemand fliegt durch einen Boss: Das berührte Teil schleudert das Schiff von sich weg, um so weiter, je schneller und
-     schwerer es ist. Danach ist das Schiff touch Sekunden vor Berührung geschützt (p.touchT, es blinkt); Bossteile schieben es
-     in dieser Zeit nur beiseite. */
+     schwerer es ist. Schaden und Schutz danach: rammen.js; Bossteile schieben das Schiff in dieser Zeit nur beiseite. */
   /* Ein Schritt des Flugs, auch zur Vorausschau: o = { x, y, kvx, kvy }. Am Rand und an Gelände prallt es ab. */
   function fly(o, dt, tau, back) {
     const S = G.S, f = Math.exp(-dt / tau), way = tau * (1 - f), B = V.H - V.bot; let x = o.x + o.kvx * way, y = o.y + o.kvy * way, n = 0;   // genau abgeklungener Weg, unabhängig von der Bildrate
@@ -111,6 +110,7 @@
   function bodyHit(e, dt) {
     const S = G.S, p = S.p, H = e.all || e.hits, F = I.fling;   // e.all: samt Gliedern, die nur das Schiff berühren (hits.js)
     if (!H || !(dt > 0)) return;
+    if (!p.dead && !S.over && p.skill !== 'phase' && !(p.flingT > 0)) sys.rammWeg(e);   // nicht zwischen zwei Bildern hindurch
     const old = e.partAt, same = old && old.length === H.length * 2, at = same ? old : (e.partAt = new Array(H.length * 2)), r = 9 * SP.SIZE.ship;
     let deep = 0, cx = 0, cy = 0, vx = 0, vy = 0;
     for (let i = 0; i < H.length; i++) {
@@ -121,15 +121,8 @@
     if (!(deep > 0) || p.dead || S.over || p.skill === 'phase') return;
     let nx = p.x - cx, ny = p.y - cy; const l = Math.sqrt(nx * nx + ny * ny);
     if (l > 1) { nx /= l; ny /= l; } else { nx = 0; ny = 1; }
-    if (p.touchT > 0 || p.skill === 'schild') {   // geschützt: das Teil schiebt nur
-      const m = Math.min(deep, F.block * dt), x = Math.max(14, Math.min(W - 14, p.x + nx * m)), y = Math.max(50, Math.min(V.H - V.bot, p.y + ny * m));
-      if (!(S.ter.length && sys.terrainHit(x, y, 10))) { p.x = x; p.y = y; }
-      const v = p.vx * nx + p.vy * ny, u = p.kvx * nx + p.kvy * ny;
-      if (v < 0) { p.vx -= v * nx; p.vy -= v * ny; }
-      if (u < 0) { p.kvx -= 1.6 * u * nx; p.kvy -= 1.6 * u * ny; }
-      return;
-    }
-    if (p.inv <= 0) { sys.hurt(I.ramBoss * S.L.dmgMul, null); if (p.dead) return; }
+    if (sys.rammSchutz(p)) { sys.rammHalten(e, dt); return; }
+    if (!sys.rammSchaden(e, 'boss')) return;
     const sp = Math.sqrt(vx * vx + vy * vy), k = Math.min(1, sp / F.speed), mass = F.mass[e.type] || 1;
     let dx = nx, dy = ny;
     if (sp > 1) { dx += vx / sp * k * F.along; dy += vy / sp * k * F.along; }
@@ -137,8 +130,8 @@
     const way = W * Math.min(F.max, (F.min + (F.max - F.min) * k) * mass), a = aimFling(e, dx, dy, way);
     dx = Math.cos(a); dy = Math.sin(a);
     shove(dx, dy, way, F.tau); p.fling = true;
-    p.stunT = p.rootT = 0; p.flingT = p.flingMax = F.hold[0] + (F.hold[1] - F.hold[0]) * k; p.touchT = p.flingT + F.touch;
-    p.effT = p.flingT + I.immune; p.inv = Math.max(p.inv, 0.7); p.vx = p.vy = 0;
+    p.stunT = p.rootT = 0; p.flingT = p.flingMax = F.hold[0] + (F.hold[1] - F.hold[0]) * k;
+    p.effT = p.flingT + I.immune; p.vx = p.vy = 0;
     p.softT = p.softMax = F.soft; p.spinTo = (dx < 0 ? -1 : 1) * TAU; p.flash = 0.3;
     feel(2, cx + nx * (l + deep - r), cy + ny * (l + deep - r), dx, dy);
   }
@@ -159,7 +152,7 @@
     }
     return held;
   }
-  const TIMES = ['effT', 'stunT', 'rootT', 'flingT', 'touchT', 'joltT'];
+  const TIMES = ['effT', 'stunT', 'rootT', 'flingT', 'touchT', 'joltT', 'ramT'];
   /* Anteil der Wendigkeit, mit dem das Schiff nach einem schweren Stoß der Steuerung folgt: wächst bis 1 */
   function grip() { const p = G.S.p; return p.softT > 0 ? 1 - 0.8 * p.softT / p.softMax : 1; }
 
@@ -181,5 +174,5 @@
     c.globalAlpha = 1;
   }
 
-  Object.assign(sys, { impact: impact, impactStep: impactStep, drawImpact: drawImpact, bodyHit: bodyHit, grip: grip, shakeK: shakeK, calm: reduced });
+  Object.assign(sys, { impact: impact, impactStep: impactStep, drawImpact: drawImpact, stossFlug: fly, stossGefuehl: feel, bodyHit: bodyHit, grip: grip, shakeK: shakeK, calm: reduced });
 })();

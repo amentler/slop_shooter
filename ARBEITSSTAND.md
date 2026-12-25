@@ -26,7 +26,7 @@ Direkt an Laptop B gesagt, hier vollständig hinterlegt, damit beide Rechner sie
    Start: danach 30 % Energie, Vorwarnung bei 25 und 10 %.
 5. **Kampagne mit elf Missionen** (in Arbeit, Zweig `sicherung-platz`): Fertig einbauen und einschalten. Er sieht sie sich erst danach an, fast alles sei abgestimmt; auf sein Urteil zu den Konzeptmissionen wird nicht mehr gewartet.
 6. **Achievements** (fertig, auf `main`). Rund 60 Stück, Medaillen je Mission, Belohnung Lackierungen und Titel, kein Geld, nie Waffen.
-7. **Fehlersuche** im ganzen Code unter `js/` (gelesen; Paket 1 behoben und geprüft, wird eingebaut; Paket 2 in Arbeit): jeder Fund mit Selbsttest bewiesen, klein behoben, einzeln eingecheckt.
+7. **Fehlersuche** im ganzen Code unter `js/` (gelesen; Paket 1 und 2 sind eingebaut, kleine Nachträge können folgen): jeder Fund mit Selbsttest bewiesen, klein behoben, einzeln eingecheckt.
 8. **Wuchtigere Treffer am Spieler**: Die Wirkung gegnerischer Treffer soll stärker zu spüren sein, wie ein echter Aufprall. Liegt laut Auftraggeber bei Laptop A.
 9. **Waffen** (Laptop A): am Ende 1000 Kombinationen, aber nur sinnvolle; fehlende Grundarten dürfen dazukommen. Ideen in `IDEEN.md`.
 10. **Mission 7 bis 11 liegen bei Laptop B** (Ansage des Auftraggebers, wir haben dort den neueren Stand): Laptop A arbeitet bitte nicht weiter an Mission 7 bis 10. Neu sind 7 Kernschmelze, 8 Schlund, 9 Spiegelbild, 10 Echo,
@@ -37,6 +37,7 @@ Die genannten Zweige liegen nur auf Laptop B, bis sie geprüft sind.
 
 ## Zuletzt dazugekommen
 
+- Fehlersuche, Paket 2: **Zusammenstoß mit Abprall** (`js/game/rammen.js`, Werte `SP.RAMM` in `js/data/balance.js`): Jeder Zusammenstoß leert den Schild; kleine Gegner zerplatzen ohne nennenswerte Beute, alle anderen lassen das Schiff abprallen, danach 2 s unverwundbar ohne Feuer. Das eigene Feld `ram` bei Gegnern gibt es nicht mehr. **Fähigkeiten kosten Energie** (`SP.ENERGY.skill`). Dazu kleine Behebungen, Beweise in `js/tests/fehler.js` und `js/tests/rammen.js`. Wer Schiffe zeichnet, nimmt die Deckkraft des Aufrufers mit (`c.globalAlpha` beim Eintritt), sonst blinken sie nicht
 - Achievements, Medaillen und Lackierungen: `js/data/achievements.js` (Katalog, Grenzen, Farben) und die gleichnamigen Dateien in `js/model`, `js/game`, `js/ui`. **Für Laptop A:** Das Ergebnisfenster ist unberührt; `SP.erfolge.letzterFlug()` liefert, was der Flug brachte (`ARCHITEKTUR.md`). Die Texte sind schon englisch
 - Lesbarkeit, zweiter Teil: Warnungen pulsen zwischen Rot und Hell, Raketen und Einflug-Pfeile liegen über dem eigenen Feuer; bei Phasenwechsel und Tod eines Bosses zerspringen die Gegnergeschosse an einem Ring, beim Tod dazu kurze Zeitlupe (`js/gfx/bosswelle.js`, nach `deaths.js` laden)
 - Fehlersuche, Paket 1 (Beweise in `js/tests/fehler.js`): zwei Tabs überschreiben sich nicht mehr still, voller oder gesperrter Speicher wird gemeldet, unlesbare Stände bleiben aufgehoben (`js/model/save.js`, `js/ui/speicher.js`). Wer in den Spielstand schreibt, nimmt `SP.persist` und prüft bei Bedarf `SP.gespeichert`; bei Platznot weichen erst die Flugberichte, dann die Sicherungen. Schalter für reduzierte Blitze (`FX.blitzK()` für alles nehmen, was das ganze Bild aufhellt), gemerkte Qualitätsstufe, Ton der Münzen, Prämie bei „Etappe neu starten“ nur einmal
