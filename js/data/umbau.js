@@ -46,6 +46,7 @@
     }),
     /* 2: Verfolger auf markierten Bahnen, erst einer, dann Paare, dann Staffeln. Ein Kopf der Hydra beißt auf solcher Bahn zu. */
     nebel: bau('nebel', {
+      creditMul: 14.5, reward: 12500,
       desc: 'Charged clouds blind your sensors, and something is catching up from behind. Watch the marked lanes.',
       stages: [
         { name: alt('nebel').stages[0].name, dmg: 1.2, guard: wache('nebel', 0),
@@ -67,7 +68,7 @@
     /* 4: Schließtore. Erst eins mit offener Gasse, dann Tore im Takt in einem Gang, dann beides eng hintereinander. Leviathans Rippen öffnen und schließen genauso. */
     zitadelle: bau('zitadelle', {
       desc: 'The enemy fortress shuts its gates in your face. Rush through or take the green lane. The Leviathan waits inside.',
-      stufe: 4, hpMul: 3, dmgMul: 4.2, bossDmg: 0.42, bossHp: 1.6, bossGeld: 12000, creditMul: 27, reward: 18000, first: 40000, druck: { every: 4.6, boss: 4.6, art: ['flanke', 'jagd', 'zange'] },
+      stufe: 4, hpMul: 3, dmgMul: 4.2, bossDmg: 0.42, bossHp: 1.6, bossGeld: 12000, creditMul: 27, reward: 38000, first: 9000, druck: { every: 4.6, boss: 4.6, art: ['flanke', 'jagd', 'zange'] },
       stages: [
         { name: alt('zitadelle').stages[0].name, dmg: 1.3, guard: wache('zitadelle', 0, { arm: 'ion:3', hp: 1700, cr: 4500 }),
           einfluege: [[7, 'quer', 'jaeger', 4, 'l'], [18, 'heck', 'drone', 3, 'treppe'], [27, 'sturz', 'jaeger', 5, 'r'], [40, 'heck', 'jaeger', 2, 'rand'], [45, 'zange', 'drone', 6, 'b']],
@@ -89,16 +90,16 @@
           ] }
       ]
     }),
-    /* 6: Mauern. Geröll, dann eine einzelne Mauer, der Wall mit Geschütz, zuletzt Mauern zwischen Minen. Arachne spinnt sie zwischen sich und das Schiff. */
+    /* 6: Mauern. Geröll, dann eine einzelne Mauer, der Wall mit Geschütz und an seinem Ende Nyx, der Rivale (js/data/rivale.js), zuletzt Mauern zwischen Minen. Arachne spinnt sie zwischen sich und das Schiff. */
     guertel: bau('guertel', {
-      desc: 'A mined asteroid belt, sealed off by walls. Break the cracked plate, or a thick one for loot. Arachne spins her web here.',
-      stufe: 6, hpMul: 4.2, dmgMul: 5.6, bossDmg: 0.42, bossHp: 3, bossGeld: 33000, creditMul: 33, reward: 49000, first: 66000, druck: { every: 5, boss: 5, art: ['jagd', 'flanke', 'zange', 'peilung'] },
+      desc: 'A mined asteroid belt, sealed off by walls. Break the cracked plates. And keep moving: someone very fast is hunting here.',
+      stufe: 6, hpMul: 4.2, dmgMul: 5.6, bossDmg: 0.42, bossHp: 3, bossGeld: 33000, creditMul: 42, reward: 135000, first: 22000, druck: { every: 5, boss: 5, art: ['jagd', 'flanke', 'zange', 'peilung'] },
       stages: [
         { name: alt('guertel').stages[0].name, dmg: 1.4, guard: wache('guertel', 0, { arm: 'schrot:5', hp: 3000, zeit: 15, cr: 6100 }),
           einfluege: [[7, 'quer', 'jaeger', 4, 'r'], [18, 'heck', 'drone', 3, 'treppe'], [32, 'schraeg', 'jaeger', 4, 'l'], [41, 'heck', 'jaeger', 2, 'schiff']],
           terrain: [{ kind: 'meteore', t: 9, dur: 13, every: 1.1, size: [14, 28], fest: 0.25, speed: [55, 85] }, { kind: 'mauer', t: 27, stufe: 1 }, { kind: 'plattform', t: 38, x: 0.26, w: 100, h: 44, speed: 62, color: '#ffb84d', guns: [[-27, 20], [27, 20]] }],
           waves: [[1, 'jaeger', 8, 0.28, 's'], [5, 'querlaeufer', 4, 0.5, 'v'], [13, 'minenleger', 1, 0, 0.5], [17, 'drone', 14, 0.15, 'r'], [23, 'schuetze', 4, 0.45, 's'], [30, 'drone', 6, 0.3, 's'], [35, 'minenleger', 2, 1, 'v'], [40, 'kamikaze', 9, 0.25, 'r'], [44, 'jaeger', 6, 0.3, 'z']] },
-        { name: 'The Bulwark', dmg: 1.2, guard: { type: 'bollwerk', name: 'Gatekeeper', arm: 'gauss:5', hp: 3000, zeit: 15, cr: 6100, way: 'kreuz', call: 'kamikaze', every: 5 },
+        { name: 'The Bulwark', dmg: 1.2, guard: { type: 'nyx', name: 'Nyx', stufe: 5, hp: 4600, zeit: 18, cr: 9000 },   // der Rivale zum ersten Mal: Er flieht und lässt eine Waffe fallen
           einfluege: [[6, 'zange', 'jaeger', 4, 'b'], [30, 'heck', 'jaeger', 3, 'treppe'], [39, 'bogen', 'drone', 5, 'l']],
           terrain: [{ kind: 'mauer', t: 9, stufe: 1 }, { kind: 'mauer', t: 21, stufe: 2 }, { kind: 'mauer', t: 43, stufe: 2, tempo: 60 }],
           waves: [[1, 'querlaeufer', 6, 0.4, 'v'], [4, 'spalter', 3, 0.7, 's'], [14, 'schuetze', 4, 0.5, 's'], [17, 'bollwerk', 1, 0, 0.5], [27, 'drone', 14, 0.15, 'r'], [33, 'panzer', 2, 0.9, 'v'], [37, 'kamikaze', 9, 0.24, 'r'], [46, 'jaeger', 6, 0.35, 's'], [52, 'schuetze', 4, 0.4, 'v']] },
@@ -112,7 +113,7 @@
        Erebos trägt die Korona. */
     schlund: bau('schlund', {
       desc: 'Everything falls into the hole. The guards wear shields: lasers break them, falling rocks smash them.',
-      stufe: 8, hpMul: 7, dmgMul: 9.8, bossDmg: 0.37, bossHp: 2, bossGeld: 99000, creditMul: 74, reward: 160000, first: 230000, druck: { every: 5, boss: 6, art: ['flanke', 'jagd', 'zange', 'peilung'] },
+      stufe: 8, hpMul: 7, dmgMul: 9.8, bossDmg: 0.37, bossHp: 2, bossGeld: 99000, creditMul: 74, reward: 360000, first: 58000, druck: { every: 5, boss: 6, art: ['flanke', 'jagd', 'zange', 'peilung'] },
       schilde: [{ panzer: 1 }, { panzer: 1, schuetze: 2, bollwerk: 1, guard: 1 }, { panzer: 1, schuetze: 2, jaeger: 3, spalter: 2, bollwerk: 2 }],
       stages: [
         { name: alt('schlund').stages[0].name, dmg: 1.1, druck: { every: 7, boss: 6, art: ['flanke', 'jagd'] }, guard: wache('schlund', 0, { arm: 'gauss:7', hp: 6500, zeit: 17, cr: 15000 }),
@@ -133,6 +134,15 @@
           terrain: [{ kind: 'brocken', t: 6, n: 3, every: 1.8 }, { kind: 'brocken', t: 20, n: 4, every: 1.5 }, { kind: 'brocken', t: 35, n: 5, every: 1.3 }, { kind: 'brocken', boss: 12, wieder: 21, n: 2, every: 2.2 }],
           waves: [[1, 'jaeger', 9, 0.28, 's'], [5, 'panzer', 3, 0.6, 's'], [10, 'schuetze', 5, 0.4, 'v'], [14, 'brutschiff', 1, 0, 0.5], [19, 'spalter', 5, 0.5, 's'], [22, 'bollwerk', 3, 0.6, 's'], [27, 'querlaeufer', 7, 0.38, 'v'], [31, 'panzer', 4, 0.5, 's'], [36, 'schuetze', 6, 0.35, 's'], [40, 'stachel', 5, 0.5, 'r'], [43, 'jaeger', 10, 0.22, 'z']] }
       ]
-    })
+    }),
+    /* 11: das Finale der alten Kampagne, nur mit dem Lohn dieses Platzes (GELDKURVE.md) */
+    herzwerk: Object.assign({}, alt('herzwerk'), { creditMul: 200, reward: 1080000, first: 160000 })
   };
+
+  /* Endgegner der Mission 8 (SP.KAMPAGNE.schlundBoss in js/data/kampagne.js): 'erebos' oder 'nyx'. Nyx kommt mit Waffen der Beutestufe dieser Mission und Leben für
+     denselben Platz; Erebos gilt mit dem Sieg trotzdem als besiegt (bossVon), damit der Endlosmodus ihn kennt. Sein Black Sun gäbe es dann nur dort. */
+  const BOSS8 = { erebos: { boss: 'erebos', bossVon: undefined, bossHp: 2, bossDmg: 0.37, nyxStufe: undefined, desc: SP.UMBAU.schlund.desc },
+    nyx: { boss: 'nyx', bossVon: 'erebos', bossHp: 3.2, bossDmg: 1.2, nyxStufe: 7, desc: 'Everything falls into the hole. The guards wear shields: lasers break them, falling rocks smash them. And Nyx is back.' } };
+  SP.schlundBoss = function (id) { Object.assign(SP.UMBAU.schlund, BOSS8[id] || BOSS8.erebos); };
+  SP.schlundBoss(SP.KAMPAGNE.schlundBoss);
 })();
