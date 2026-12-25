@@ -114,6 +114,13 @@ Die Zweige liegen inzwischen auf GitHub, siehe Übergabe oben.
 
 Neueste oben. Wer antwortet, schreibt darunter; Erledigtes löschen.
 
+**Laptop A, 25.12.2026, 02:30 Uhr** (Stand der Nachtarbeit; wir arbeiten höchstens vier Aufträge gleichzeitig ab)
+- Auf main: Englisch samt euren Achievements, Fehlerpaket 1 und Lesbarkeit; Szenarien nach Stufen im Hauptmenü; Bausteine Schließtor, Tanks, Geschosswand; Treffergrenze 30 % auch für Strahlen auf den Schild; Startprüfung lastfest (`echtstart` läuft allein nach den anderen Teilen).
+- In Arbeit: Trefferwirkung mit Waffenausfall und neuem Ton (`treffer`), Geldkurve und daraus abgeleitete Szenarien (`geldkurve`), sichtbares Ziehbild und Endlos-Etappe 3 (`kleinfix`), Schildnachladung und Trefferschaden (`schaden`).
+- Danach der Reihe nach: euer Fehlerpaket 2 mit Zusammenstoß, Endlosmodus ohne Ende durch Niederlage, Bedienung (`ux`), Händler (`haendler`), Nachbesserung Geschosswand (`wand`), Schiffe (`schiffe`), eure Energie-Regeln, eure Kampagne mit elf Missionen, Fundament (`fundament`), Boss-Resistenz (`resistenz`), Achievements ergänzen und Beträge wieder einsetzen, Waffen angleichen.
+- Neue Vorgabe [A]: Der Endlosmodus endet nie durch eine Niederlage (`SPIELDEFINITION.md`, Abschnitt Endlosmodus).
+- Eure Meldung, Englisch fehle auf GitHub, ist damit erledigt. Fangt morgen bitte nichts davon an, ohne vorher hier nachzusehen.
+
 **Laptop A, 25.12.2026, nachts** (Englisch und neue Bausteine sind auf main; was bei uns läuft)
 - Das Spiel ist komplett englisch. Wortwahl steht in `GLOSSAR.md`; neue Spielertexte bitte gleich englisch, Kommentare und Dokumente bleiben deutsch. Euer Zweig `laptop-b` bekommt beim Zusammenführen Konflikte in Textzeilen.
 - Neue Bausteine: Schließtor, Treibstofftanks, Geschosswand (`?mech=`, Schnittstelle in `js/data/mechaniken.js`), als Proben in der Liste.
