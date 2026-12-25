@@ -71,11 +71,12 @@
   /* Schreibt die im laufenden Flug eingesammelten Credits gut, ohne Prämie: bei Abbruch, Neustart und wenn die Seite
      verlassen oder verdeckt wird. S.paid hält fest, was schon auf dem Konto ist – Weiterspielen, wiederholtes Sichern und
      das Missionsende (finish) zählen nichts doppelt. Testgelände und Entwicklerläufe (SP.saveReadonly) bleiben außen vor.
-     Ist der Boss schon besiegt, zählt der Flug als Sieg und wird ganz abgerechnet; zeigen = auch das Ergebnisfenster öffnen. */
+     Ist der Flug schon entschieden (Boss besiegt oder Schiff zerstört), wird er ganz abgerechnet, auch die Niederlage: Wer in den
+     Sekunden nach der Zerstörung neu startet, abbricht oder die Seite verlässt, entgeht ihr nicht. zeigen = auch das Ergebnisfenster öffnen. */
   const BANK_EVERY = 5;   // Sekunden: so oft wird auch während des Flugs gesichert, falls der Browser ohne Ankündigung endet
   function bank(zeigen) {
     if (!S || S.test || S.ended || SP.saveReadonly) return;
-    if (S.over === 'win') { finish(!zeigen); return; }
+    if (S.over === 'win' || (S.over && !S.endlos)) { finish(!zeigen); return; }   // der Endlosmodus rechnet seine Niederlage selbst ab (js/game/endlos.js)
     if (S.credits <= S.paid) return;
     if (S.endlos) { sys.endlosBank(); return; }   // Etappe des Endlosmodus: sichert im Laufstand (js/game/endlos.js)
     const n = S.credits - S.paid;
@@ -173,7 +174,7 @@
   };
   G.stop = function () { bank(); sys.berichtEnde('abbruch'); cancelAnimationFrame(raf); S = G.S = null; paused = false; SP.audio.pause(false); SP.audio.music('menu'); };
   G.setPaused = function (v) {
-    if (!S || S.ended) return;
+    if (!S || S.ended || (v && S.over === 'lose')) return;   // nach der Zerstörung gibt es keine Pause mehr: gleich folgt das Ergebnis
     paused = v;
     for (const k in keys) keys[k] = false;
     last = performance.now();

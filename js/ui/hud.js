@@ -49,6 +49,7 @@
   /* Vier Balken oben links: Zeichen, Balken und ein kurzes Wort nur, wenn es etwas sagt – eine Warnung oder, einmal beim ersten
      Flug, der Name. Schwellen mit Abstand zwischen An und Aus, damit nichts flattert. */
   const LERNEN = 9;   // Sekunden, in denen der erste Flug die Namen zeigt
+  const WENIG = [30, 36];   // Leben in %: Warnung an bei höchstens 30, aus erst über 36
   const an = {};
   function schwelle(k, v, ein, aus) { an[k] = an[k] ? (ein > aus ? v > aus : v < aus) : (ein > aus ? v >= ein : v <= ein); return an[k]; }
   let lernt = false;
@@ -61,7 +62,7 @@
         const b = document.querySelector('#hud .hb.' + z.id); H_['b' + z.id] = b; H_['w' + z.id] = b.querySelector('.hb-w');
         if (!b.querySelector('svg')) b.insertAdjacentHTML('afterbegin', SP.ui.zeichen.svg(z.id));
       });
-      H_.block = document.getElementById('hud-block'); H_.waffen = document.getElementById('hud-weapons');
+      H_.block = document.getElementById('hud-block'); H_.waffen = document.getElementById('hud-weapons'); H_.hud = document.getElementById('hud');
       lernt = !S.test && !SP.save.balken;
       ['hull', 'shield', 'heat', 'energy', 'credits', 'boss', 'bossbar', 'bosssch', 'bossname', 'skill'].forEach(function (k) { H_[k] = document.getElementById('hud-' + k); });
       H_.skill.textContent = S.ship.skill ? S.ship.skill.name : ''; H_.skill.style.display = S.ship.skill ? '' : 'none';   // Schiffe ohne Fähigkeit haben keinen Knopf
@@ -75,7 +76,12 @@
     breite('heat', p.heat); breite('energy', en);
     klasse('h-warn', H_.bheat, 'warn', heiss || p.overheat); klasse('h-over', H_.bheat, 'over', p.overheat); klasse('pause', H_.waffen, 'pause', p.overheat);
     klasse('e-warn', H_.benergy, 'warn', knapp || leer); klasse('e-over', H_.benergy, 'over', leer); klasse('e-ruhig', H_.benergy, 'ruhig', !lernt && !schwelle('mittel', en, 60, 64));
-    wort('hull', '', 'Hull'); wort('shield', '', 'Shield');
+    /* Wenig Leben: Wort und Pulsen am Balken wie bei Hitze und Energie, dazu ein ruhiger roter Schein am Bildrand (css: #hud.wenig) und
+       einmal beim Unterschreiten ein leiser Doppelton. Der Schild zählt nicht mit: er lädt von selbst nach. */
+    const wenig = !p.dead && schwelle('wenig', 100 * p.hull / S.st.hull, WENIG[0], WENIG[1]);
+    klasse('l-warn', H_.bhull, 'warn', wenig); klasse('l-rand', H_.hud, 'wenig', wenig && !S.over);
+    setz('l-ton', wenig, function (v) { if (v && !SP.game.sys.auto()) SP.audio.play('hullLow'); });
+    wort('hull', wenig ? 'Low hull' : '', 'Hull'); wort('shield', '', 'Shield');
     wort('heat', p.overheat ? 'Overheated' : heiss ? 'Hot' : '', 'Heat'); wort('energy', leer ? 'Out of energy' : knapp ? 'Low energy' : '', 'Energy');
     if (H_.shown !== S.credits) { H_.shown = S.credits; H_.credits.textContent = SP.util.fmt(S.credits); }
     const alle = p.ramT > 0;   // nach einem Zusammenstoß schweigen alle (js/game/rammen.js)
