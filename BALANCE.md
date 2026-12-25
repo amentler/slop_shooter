@@ -1799,8 +1799,21 @@ Pilot 6, passende Ausrüstung, sechs Reihen, `SP.ZIEHEN` 1,5. „Tiefster Stand�
 - Mission 2 bleibt unter dem Ziel von 1,5 Versuchen. Mehr Bossschaden hilft dort nicht (0,56: 1,0 Versuche, tiefster Stand 36 %), und mehr Schaden
   in den Wellen hatte schwächere Spieler zuletzt zu oft gestoppt (Abschnitt 25). Der Kampf ist jetzt aber knapp statt bequem.
 - Der Endlosmodus behält den alten Bossschaden (`bossEndlos`); die Wirkungen gelten dort auch.
-- Von den Zeitrafferläufen weicht nur `sim-truemmer` von `tools/soll.txt` ab (gewonnen, 185,1 → 183,8 s), dazu der Fingerabdruck, weil Missionen und Gegner
-  neue Werte tragen.
+
+**Zusammen mit den Energie-Regeln (Abschnitt 28)**, gleiche Messung, Versuche und tiefster Stand im Bosskampf:
+
+| Mission | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|
+| Versuche | 1,0 | 1,5 | 1,3 | 1,7 | 1,0 | 2,0 |
+| tiefster Stand | 54 % | 59 % | 17 % | 29 % | 43 % | 47 % |
+
+Keine Mission wurde deutlich schwerer, `bossDmg` bleibt deshalb. Sechs Reihen streuen stark: Mission 5 fiel von 1,8 auf 1,0, Mission 2 stieg von 1,0 auf 1,5.
+
+- **Totalausfall und Wirkungen schließen einander aus:** Der Ausfall beendet eine laufende Wirkung und den großen Moment, in ihm und im Schutz danach
+  greift keine neue. Nach einer Betäubung beginnt er frühestens nach 1 s, lahmgelegte Waffen ziehen keinen Strom. Längste Sperre am Stück: 2 s.
+- **Mission 1 mit schwachem Pilot (2) und Startausrüstung:** `sim-truemmer` (Reihe 1) verliert jetzt knapp. Über 14 Reihen gewinnt er mit und ohne
+  Wirkungen je 10-mal; Reihe 1 kippt also zufällig. Die Bugkanone betäubt trotzdem nur noch 0,35 statt 0,45 s, und nach jeder solchen Betäubung
+  ist das Schiff 0,6 s ab ihrem Ende geschützt.
 
 ## 28. Energie und Hitze werden spürbar (25.12.2026)
 
