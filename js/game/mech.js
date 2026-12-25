@@ -27,9 +27,10 @@
   /* Im Prüfstand unter „Proben“ (js/ui/kern.js zeigt die Liste): je Stufe eine Zeile, mit eigenem Schiff (leih: mit dem eines Sondereinsatzes), Urteil und Bericht */
   Object.keys(M).forEach(function (art) {
     const q = Q[art], z = q && q.leih && SP.szenario.von(q.leih); if (!q) return;
-    Object.keys(M[art].stufen).forEach(function (n, i) {
-      const L = SP.mechLevel(art + ':' + n, { mal: q.mal, takt: q.takt[i], wellen: q.wellen });
+    (q.alle ? ['1'] : Object.keys(M[art].stufen)).forEach(function (n, i) {
+      const L = SP.mechLevel(q.alle || art + ':' + n, { mal: q.mal, takt: q.takt[i], wellen: q.wellen }); if (q.name) L.name = q.name;
       if (z) Object.assign(L, { hpMul: z.karte.hpMul, dmgMul: z.karte.dmgMul });   // Stärke des Einsatzes, aus dem das Flugzeug kommt
+      if (z && q.boss) Object.assign(L, { boss: z.karte.boss, bossHp: z.karte.bossHp, bossDmg: z.karte.bossDmg, terrain: L.terrain.concat(q.boss) });
       SP.PROBEN.push(Object.assign({}, z, { id: 'pr-' + art + n, art: 'probe', name: L.name, eigen: !z, sonder: true, m: z ? z.m : Q.idx, karte: L }));
     });
   });

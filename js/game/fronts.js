@@ -153,12 +153,12 @@
         for (const e of S.enemies) {
           if (e.dead || f.hit.indexOf(e) >= 0) continue;
           const at = touch(f, a, e, r0);
-          if (at < 0) continue;
+          if (at < 0 || (e.fels && at > SP.MECH.wand.weit)) continue;   // Riss der Felswand: auch eine Welle wirkt nur aus der Nähe
           if (S.ber && !f.hit.length && !f.ring && !f.i) sys.mSchuss(w, 0, 1);
           f.hit.push(e); f.last = e; f.lastD = f.dmg; sys.woher = w; strike(f, e, at); sys.woher = null;
         }
         if (f.hit.length > vor && !f.ring) SP.audio.play('hit');
-        if (f.tier) loeschen(f, a, r0);
+        if (f.tier) { loeschen(f, a, r0); sys.wandRiss(f); }
       } else if (w.burn && !f.ring && f.out < Q.glut) {
         for (const e of S.enemies) if (!e.dead && f.hit.indexOf(e) < 0 && touch(f, a, e, 0) >= 0) { e.burn = Math.max(e.burn, w.burn); e.burnT = 3; }
       }
@@ -172,11 +172,11 @@
     S.fronts = S.fronts.filter(sys.alive);
     if (neu) S.fronts = S.fronts.concat(neu).slice(0, Q.max);
   }
-  /* Schockwelle (Superwaffe): ihre Front löscht kleine Gegnergeschosse aus */
+  /* Schockwelle (Superwaffe): ihre Front löscht kleine Gegnergeschosse aus; für die der Geschosswand gilt sys.wandRiss (mech-wand.js) */
   function loeschen(f, a, r0) {
     const S = G.S; let n = 0;
     S.eb = S.eb.filter(function (b) {
-      if (b.r > X.schuss * K.foeShot || reaches(f, a, b.x, b.y, b.r, r0) < 0) return true;
+      if (b.wand || b.r > X.schuss * K.foeShot || reaches(f, a, b.x, b.y, b.r, r0) < 0) return true;
       if (n++ < 10) FX.pop(b.x, b.y, b.color);
       return false;
     });

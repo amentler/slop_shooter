@@ -375,7 +375,18 @@ Stand 24.12.2026: Mauer (3.1), Schließtor (3.2), Treibstofftanks und Geschosswa
 | `mauer` | 1 leicht, 2 mittel | Fünf Platten; Rissplatte 45, dicke 130 Leben (mal `hpMul`). Die Rissplatte fällt von selbst, bevor die Mauer das Schiff erreicht. Rammen kostet je Mauer einmal 8 × `dmgMul`. | 16 s, 20 s |
 | `schott` | 1 Einmaltor, 2 Takttor, 3 Doppeltor | Gasse 76 bleibt offen (Takttor: Öffnung 120 im Takt). Berührung kostet je Tor einmal 8 × `dmgMul`, dann ist es durchlässig. | 13 s, 13 s, 19 s |
 | `tank` | 1 einzelne, 2 Kette | Treffer oder Berührung zündet, nach 0,6 s Explosion im gezeichneten Kreis (Radius 90): 42 × `hpMul` an Gegnern, Platten zerbrechen, höchstens 6 Tanks je Kette. Das Schiff zahlt je Aufstellung höchstens einmal 6 × `dmgMul`. | 19 s, 16 s |
-| `wand` | 1 | Lückenlose Geschossreihe. Nur eine aufgeladene Welle (Schockwelle und Verwandte) reißt eine Lücke; sonst genau ein Treffer von 17 % der Gesundheit. Kommt nur, wenn eine solche Waffe an Bord ist. | 7 s |
+| `wand` | 1 Geschosse, 2 Fels | Lückenlose Wand, siehe unten. Ein Treffer von 40 % (Fels 36 %) der Gesundheit je Wand. Kommt nur, wenn eine Waffe an Bord ist, die sie öffnet. | 8 s, 14 s |
+
+**Geschosswand** (`js/game/mech-wand.js`, Werte in `SP.MECH.wand`):
+
+- **Stufe 1, Geschosse.** Nur eine aufgeladene Welle öffnet sie, und nur, wenn die Wand höchstens `weit` = 85 vor der Mündung ist. Sie reißt eine Lücke von `luecke` = 104 (gemessen 106 bis 119) dort, wo das Schiff beim Auslösen flog. Zu früh ausgelöst verpufft sie („TOO EARLY"). Gegen Gegner und andere Geschosse wirkt die Waffe unverändert.
+- **Rahmen auf der Wand.** Er zeigt, wo die Lücke entstünde, und wird grün, sobald die Welle reicht (`sys.wandNah`). Von da an bleiben rund 0,8 s.
+- **Drift.** Die Wand treibt mit 42 je Sekunde zur Mitte, die Lücke mit ihr. Wer früh auslöst, muss mitsteuern; wer spät auslöst, kommt gerade hindurch.
+- **Stufe 2, Fels.** Zwei Reihen, 165 auseinander, langsamer (62 statt 95 je Sekunde). In jeder hat ein großer Brocken glühende Risse und 60 Leben (mal `hpMul`); zerschossen lässt er eine Lücke von gut 90. Der zweite liegt mindestens 100 weiter auf der anderen Seite. Feste Brocken halten Schüsse beider Seiten auf. Es öffnet jede Waffe, die nach vorn Schaden macht; auch hier wirkt eine Welle nur aus der Nähe.
+- **Treffer.** 40 % oder 36 % von Hülle und Schild, einmal je Wand, der Rest löst sich auf. Dafür gilt die eigene Treffergrenze `grenze` = 45 % statt `SP.IMPACT.cap` (Feld `grenze` am Angriff, `SP.trefferGrenze`). Der Stoß wirkt immer voll, danach 1 s Schutz. Die kurze Schonzeit nach einem gewöhnlichen Treffer hilft nicht hindurch, der Schutz nach einem Zusammenstoß schon.
+- **Im Bosskampf** (Zeile mit `boss:`) breitet sich Stufe 1 vom Boss nach beiden Seiten aus, mindestens 200 vor dem Schiff. Er wartet dafür, bis sein laufender Angriff vorbei ist, und beginnt keinen neuen, solange sie fliegt. Fels fällt wie sonst von oben.
+- **Probe „Bullet Wall".** Eine einzige Probe, in der sich beide abwechseln (`alle` in `SP.MECH_PROBE.wand`), am Ende Leviathan mit den Werten aus „Five Shots" und beiden Wänden (`boss`). `?mech=wand:2` fliegt nur den Fels.
+- **Für „Five Shots" vorbereitet, dort nicht eingesetzt:** `{ kind: 'wand', t: 62, stufe: 1 }` in die Lücke von 60 bis 67 s; `druck` wartet, solange eine Wand im Bild ist.
 
 **Nicht zusammen** im selben Zeitraum: Mauer, Schließtor, Geschosswand, `sturm`, `tor`, `biss`. Tanks vertragen sich mit der Mauer (sie reißen sie auf) und mit Wellen.
 
