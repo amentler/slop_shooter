@@ -110,6 +110,7 @@
     });
     return R;
   }
+  window.SZTEILE = { mitlesen: mitlesen, messen: messen, tabelle: tabelle, werte: werte, oeffnen: oeffnen, mittel: mittel, f0: f0, f1: f1 };   // für kampagne2.js
   M.spiegel = function (T) {
     const SP = T.SP, P = SP.pruefstand, Q = SP.szenario, q = T.q, seeds = T.list('seeds', '1,2,3').map(Number), max = +(q.get('max') || 5), pilot = +(q.get('pilot') || 5), z = [['Ausrüstung', 'Waffen', 'Schaden/s', 'Gesundheit', 'Versuche', 'Einbruch %', 'Treffer/Flug', 'Boss s', 'Flug s', 'heiß s', 'gestorben bei']];
     const X = mitlesen(T.win, SP); SP.devForce = true;

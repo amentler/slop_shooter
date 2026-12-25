@@ -1,0 +1,27 @@
+/* Messung der Kampagne in Fassung 2 mit der Ausrüstung der Szenarien. Läuft als Modus der Messseite, immer mit &kampagne=2:
+     szenarien.ps1 -query "?m=k2&kampagne=2&flug=zitadelle:m4-knapp,zitadelle:m4-passend"
+   flug = Kennung der Mission : Szenario, dessen Ausrüstung gilt (m4-… = Stufe 4 usw.). Dazu &seeds=1,2,3 · &max=6 · &pilot=4 wie in szenarien.js.
+   Versuche = Flüge bis zum Sieg, mit der Verstärkung nach Niederlagen wie im Spiel. Etappen = Niederlagen je Etappe. ez-morgenstern fliegt immer die Leihmaschine (Szenario beliebig).
+   Echo: Der Pilot fliegt wie sonst und hält in der offenen Zeit auf seinen Knoten zu. */
+(function () {
+  'use strict';
+  window.BALMODI.k2 = function (T) {
+    const SP = T.SP, Z = window.SZTEILE, f0 = Z.f0, f1 = Z.f1, z = [['Mission', 'Ausrüstung', 'Kraft', 'Versuche', 'je Reihe', 'verloren je Etappe', 'Einbruch %', 'Treffer/min', 'Boss s', 'Wächter s', 'Sieg s', 'Münzen Tsd', 'heiß %']];
+    Z.oeffnen(SP); const X = Z.mitlesen(T.win, SP);
+    const fall = SP.EINSAETZE.filter(function (e) { return e.id === 'ez-morgenstern'; })[0]; fall.karte = Object.assign({}, SP.MISSION['ez-morgenstern'], { leih: undefined, stages: undefined });
+    T.list('flug', 'zitadelle:m4-passend').forEach(function (q) {
+      const p = q.split(':'), echo = p[0] === 'echo', s = p[0] === 'ez-morgenstern' ? Object.assign({}, fall, { m: SP.missionIdx(p[0]) }) : Object.assign({}, SP.szenario.von(p[1]), { m: SP.missionIdx(p[0]) });
+      if (echo) lenkung(SP);
+      const R = Z.messen(T, s, X); SP.szenario.laden(s); const w = Z.werte(SP), sieg = R.etappen.map(function (E) { return E.t / Math.max(1, E.n); }).reduce(function (a, b) { return a + b; }, 0);
+      z.push([p[0], p[1], f0(Math.sqrt(w.dps * w.hp)), (R.offen ? '>' : '') + f1(Z.mittel(R.versuche)), R.versuche.join(' '), R.etappen.map(function (E) { return E.tot + '/' + E.n; }).join(' '), f0(Z.mittel(R.verlust)), f1(60 * R.hits / R.t), f0(Z.mittel(R.boss)), f0(Z.mittel(R.waechter)), f0(sieg), f1(Z.mittel(R.geld) / 1000), f0(100 * R.hot / R.t)]);
+    });
+    T.log(''); Z.tabelle(T, z); return 'k2';
+  };
+  /* Echo: Ist der Knoten offen, zählt für den Piloten nur sein Kreis */
+  function lenkung(SP) {
+    const sys = SP.game.sys, V = SP.gfx.view, kosten = sys.umfeldCost, ziel = sys.umfeldZiel; if (sys.k2lenkt) return; sys.k2lenkt = true;
+    const ort = function () { const b = SP.game.S && SP.game.S.echo; if (!b || b.modus !== 'flug' || b.t < sys.echoAuf(b) - 1.5 || b.t > b.E.auf[1]) return null; const k = b.voll.findIndex(function (v) { return v < 0; }); return sys.echoKnoten(b, Math.max(0, k)); };
+    sys.umfeldCost = function (x, y, wach) { const o = ort(); let c = kosten(x, y, wach); if (o) { const d = Math.sqrt((x - o[0]) * (x - o[0]) + (y - o[1]) * (y - o[1])); if (d > 30) c += (d - 30) * 1.1; } return c; };
+    sys.umfeldZiel = function (b, p, probe) { ziel(b, p, probe); if (b.kind === 'brut') { const o = ort(); if (o) probe(o[0], o[1]); } };
+  }
+})();

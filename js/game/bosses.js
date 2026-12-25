@@ -9,7 +9,7 @@
 
   function spawnBoss() {
     const S = G.S;
-    const id = S.L.boss || SP.missionVon(S.idx).boss, d = SP.BOSSES[id], hp = d.hp * (S.L.bossHp || 1);   // bossHp: nur Sondereinsätze (js/data/einsaetze.js)
+    const id = S.L.boss || SP.missionVon(S.idx).boss, d = S.L.bossGeld ? Object.assign({}, SP.BOSSES[id], { credits: S.L.bossGeld }) : SP.BOSSES[id], hp = d.hp * (S.L.bossHp || 1);   // bossHp, bossGeld: Sondereinsätze (js/data/einsaetze.js) und Fassung 2 (js/data/umbau.js)
     const e = { type: id, def: d, boss: true, x: W / 2, y: -80, hp: hp, maxhp: hp, r: d.r * SP.SIZE.boss, R: d.r, z: SP.SIZE.boss, hit: d.hit, t: 0,
       burn: 0, burnT: 0, flash: 0, acc: 0, accT: 0, accCrit: false, rot: 0,
       phase: 1, a: 0, t1: 2, t2: 4, t3: 5, burst: 0, bt: 0 };

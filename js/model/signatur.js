@@ -45,6 +45,6 @@
      in der höchsten Stufe der Mission, danach mit dem Anteil SP.SIG.wieder und in gewöhnlicher Stufe. */
   SP.signaturBeute = function (b, nr) {
     const ks = SP.ARMS.boss[b], key = ks[0], erst = SP.bossStand(b) < 2, da = erst || SP.rng() < SP.SIG.wieder;
-    return { sig: !da ? null : erst ? { id: idOf(key), lvl: Math.min(SP.dropMaxLvl(nr), SP.parseKey(key).lvl) } : SP.gegnerDrop(key, nr), rest: ks.slice(1) };
+    return { sig: !da ? null : erst ? { id: idOf(key), lvl: nr > SP.WEAPON_DROP.ZEILE ? SP.dropMaxLvl(nr) : Math.min(SP.dropMaxLvl(nr), SP.parseKey(key).lvl) } : SP.gegnerDrop(key, nr), rest: ks.slice(1) };
   };
 })();

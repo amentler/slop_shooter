@@ -418,9 +418,10 @@
     const id = ids[Math.floor(Math.random() * ids.length)];
     let r = Math.random() * row.reduce(function (a, b) { return a + b; }, 0), lvl = 1;
     for (let i = 0; i < row.length; i++) { r -= row[i]; if (r < 0) { lvl = i + 1; break; } }
-    return { id: id, lvl: Math.min(SP.WEAPON_MAX_LVL - 1, lvl) };   // die höchste Stufe entsteht nur durch Verschmelzen
+    return { id: id, lvl: Math.min(SP.WEAPON_MAX_LVL - (missionNr > SP.WEAPON_DROP.ZEILE ? 0 : 1), lvl) };   // die höchste Stufe entsteht nur durch Verschmelzen
   };
   /* Stufenverteilung der Waffen-Drops einer Mission (Gewichte für Stufe 1, 2, …; SP.WEAPON_DROP.lvl) und die höchste Stufe darin. */
-  SP.dropLevels = function (missionNr) { const t = SP.WEAPON_DROP.lvl; return t[Math.max(0, Math.min(t.length, missionNr) - 1)]; };
+  SP.fundZeile = function (stufe) { return SP.KAMPAGNE.aktiv > 1 ? SP.WEAPON_DROP.ZEILE + stufe : stufe; };   // Zeile der Kampagne für eine Mission dieser Stufe
+  SP.dropLevels = function (missionNr) { const Z = SP.WEAPON_DROP.ZEILE, t = missionNr > Z ? SP.WEAPON_DROP.kampagne : SP.WEAPON_DROP.lvl; if (missionNr > Z) missionNr -= Z; return t[Math.max(0, Math.min(t.length, missionNr) - 1)]; };
   SP.dropMaxLvl = function (missionNr) { let m = 1; SP.dropLevels(missionNr).forEach(function (w, i) { if (w > 0) m = i + 1; }); return m; };
 })();
