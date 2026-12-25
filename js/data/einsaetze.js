@@ -87,7 +87,7 @@
       }),
       waffen: ['drachenfaecher:4:1:1', 'eis_stoss:4:1:1', 'kanone_stoss:4:1:1', 'flamme_lader:4:1:1'], kuehler: 1, geraete: ['energie:3', 'energie:3', 'panzer:3', 'panzer:3', 'kapgen:3'], attr: 4, m: 3,
       karte: {
-        name: 'Arm\'s Length', boss: 'goliath', bossHp: 1.9, hpMul: 3.6, dmgMul: 8.6, bossDmg: 0.8, druck: { every: 6, boss: 6, art: ['jagd', 'flanke'] },
+        name: 'Arm\'s Length', boss: 'goliath', bossHp: 1.9, hpMul: 3.6, dmgMul: 7, bossDmg: 0.8, druck: { every: 6, boss: 6, art: ['jagd', 'flanke'] },
         terrain: [{ kind: 'meteore', t: 40, dur: 14, every: 1.1, size: [14, 30], fest: 0.2, speed: [55, 85] }],
         waves: [
           /* Was herankommt, verbrennt: Jäger und Drohnen, dann die ersten Verfolger */
