@@ -35,7 +35,7 @@
       const z = Q.zaehl(WER, function () { q.l.forEach(function (e, i) { if (i === 0) sys.damage(e, 1, false); }); lauf(D, 4, function (S) { S.p.inv = 0; S.p.touchT = 0; if (skill) { S.p.skill = skill; S.p.skillT = 1; } S.p.x = S.p.tx = x; S.p.y = S.p.ty = 400; }); }); const r = { n: z.n, d: z.d, voll: vor, alle: q.l.every(function (e) { return e.dead; }) }; stop(); return r;
     };
     const drei = [[160, 340], [200, 330], [240, 340]], e1 = eigen(drei, 200), e2 = eigen([[200, 400 - M.radius - 3]], 200), e3 = eigen([[200, 400 - M.radius + 5]], 200), e4 = eigen(drei, 200, 'phase'), e5 = eigen(drei, 200, 'schild');
-    ok('M das Schiff zahlt im Kreis ' + M.eigen + ' × dmgMul, auch bei einer Kette nur einmal, knapp außerhalb nichts, mit Phase und Schild nichts ' + [e1.n, e2.n, e3.n, e4.n, e5.n], e1.n === 1 && e1.alle && Math.abs(e1.d - M.eigen * SP.LEVELS[2].dmgMul) < 1e-6 && e2.n === 0 && e3.n === 1 && e4.n === 0 && e5.n === 0);
+    ok('M das Schiff zahlt im Kreis ' + M.eigen + ' × dmgMul, auch bei einer Kette nur einmal, knapp außerhalb nichts, mit Phase und Schild nichts ' + [e1.n, e2.n, e3.n, e4.n, e5.n], e1.n === 1 && e1.alle && Math.abs(e1.d - M.eigen * SP.LEVELS[SP.missionIdx('zitadelle')].dmgMul) < 1e-6 && e2.n === 0 && e3.n === 1 && e4.n === 0 && e5.n === 0);
     D = Q.start('mauer:1', { hoch: 700, x: 200, y: 400 }); S = D.S; S.ter = []; S.terI = 1; b = stell(S, [[200, 395]]); const r0 = Q.zaehl('Rammstoß', function () { D.update(1 / 60); }); ok('M Berührung zündet nur, sie rammt nicht', b.l[0].lunte > 0 && r0.n === 0 && S.p.hull === S.st.hull); stop();
 
     /* ---------- Freie Bahn ---------- */

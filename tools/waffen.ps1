@@ -32,7 +32,7 @@ try {
   if ($o.fehler) { throw $o.fehler }
   $da = @{}; foreach ($f in $o.funde) { $da[$f[0] + "`t" + $f[1]] = $f[2] }
   if ($schreiben -and -not $nur) {
-    $kopf = @("# Bekannte Befunde von tools\waffen.ps1: Art, Tabulator, Kennung. Die Liste soll nur kürzer werden; warum etwas bleibt, steht in BALANCE.md 30.")
+    $kopf = @("# Bekannte Befunde von tools\waffen.ps1: Art, Tabulator, Kennung. Die Liste soll nur kürzer werden; warum etwas bleibt, steht in BALANCE.md 31.")
     [IO.File]::WriteAllText($liste, (($kopf + @($da.Keys | Sort-Object)) -join "`r`n") + "`r`n", $utf8)
   }
   $kennt = @{}; if (Test-Path -LiteralPath $liste) { foreach ($z in [IO.File]::ReadAllLines($liste, $utf8)) { if ($z -and -not $z.StartsWith("#")) { $kennt[$z] = $true } } }

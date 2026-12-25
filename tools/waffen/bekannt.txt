@@ -1,4 +1,4 @@
-# Bekannte Befunde von tools\waffen.ps1: Art, Tabulator, Kennung. Die Liste soll nur kürzer werden; warum etwas bleibt, steht in BALANCE.md 30.
+# Bekannte Befunde von tools\waffen.ps1: Art, Tabulator, Kennung. Die Liste soll nur kürzer werden; warum etwas bleibt, steht in BALANCE.md 31.
 ausreisser	drohne_eis
 ausreisser	gewehr_welle_drohne_eis
 ausreisser	kanone_welle_drohne

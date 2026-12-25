@@ -1,4 +1,4 @@
-/* Prüft alle Waffen im Schießstand (Stufe 1, ohne Bild, ohne Speichern) und meldet drei Dinge. Aufruf: tools\waffen.ps1, Grundlage: BALANCE.md 30.
+/* Prüft alle Waffen im Schießstand (Stufe 1, ohne Bild, ohne Speichern) und meldet drei Dinge. Aufruf: tools\waffen.ps1, Grundlage: BALANCE.md 31.
      doppel     zwei Waffen mit derselben Mechanik (Geschossart und Eigenschaften), denen auch Zahl, Folge, Weite, Größe und Öffnung bis auf 30 % gleichen und die
                 dieselben Ziele treffen
      unter      eine Fusion ist gegen Einzelziel, Gruppe und beim Räumen um mehr als ein Viertel schwächer als eine ihrer Zutaten mit einem Baustein weniger, gleicher

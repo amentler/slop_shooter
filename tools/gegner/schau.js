@@ -8,9 +8,9 @@
      bahn   schnellste Bewegung je Boss und Bauteil in Pixel je Sekunde (SP.bossBahn)
      strahl Mitschrift aller Strahlen eines Bosskampfs (SP.strahlProbe)  &was=erebos|traeger  &seed=1  &hz=60
      wucht  Zusammenstoß mit einem Hydrakopf (SP.hydraBiss): &ab=0.1 (Sekunden nach der Berührung) &seed=1 &mods=…
-     treffer  schwerer Treffer mit der Ausrüstung aus einem Szenario: &von=m10-stark &ab=0.15 (Sekunden danach) &anteil=0.14 (Schwere)
-     spiegel  Einsatz „Spiegelbild“ mit der Ausrüstung aus &von=m10-stark: &hp=0.9|0.5|0.2 (Phase des Duells) &sim=8 (Sekunden seit dem Auftritt); &wellen=20 = stattdessen dieser Zeitpunkt der Wellen
-     nyx    Nyx, der Rivale: &von=pr-nyx1|pr-nyx2 &lage=jagd|salve|tarn|laden|offen|flucht &waffe=gewehr_lader (beim Laden) &hp=0.9|0.5|0.2 (Phase) &sim=6 (frühestens, Sekunden) &stumm=1 (ohne eigenes Feuer)
+     treffer  schwerer Treffer mit der Ausrüstung aus einem Szenario: &von=m11-stark &ab=0.15 (Sekunden danach) &anteil=0.14 (Schwere)
+     spiegel  Einsatz „Spiegelbild“ mit der Ausrüstung aus &von=m11-stark: &hp=0.9|0.5|0.2 (Phase des Duells) &sim=8 (Sekunden seit dem Auftritt); &wellen=20 = stattdessen dieser Zeitpunkt der Wellen
+     nyx    Nyx, der Rivale: &von=pr-nyx1|pr-nyx2 &lage=jagd|salve|tarn|laden|offen|flucht &waffe=gewehr_lader (beim Laden) &hp=0.9|0.5|0.2 (Phase) &sim=6 (frühestens, Sekunden) &stumm=1 (ohne eigenes Feuer); in einer Mission: &von=m6-passend&mission=guertel&etappe=2
      wirkung  Angriff mit eigener Wirkung im echten Bosskampf (js/data/wirkung.js): &von=m3-passend (Mission und Ausrüstung) &wk=leviathanStrahl &hp=0.6; ohne &ab= der Augenblick der Ansage bzw. des Schusses, mit &ab=0.3 so lange nach dem Treffer
      mess   Bildzeiten: &mis=2&ab=60&bilder=600&mods=…  (Zeitraffer bis ab, dann Bilder rechnen und zeichnen)
    Überall: &rahmen=378x676 = andere Bildgröße als 390 × 844.
@@ -160,7 +160,7 @@
     return 'wucht ' + ok + ' ab ' + ab + ' von ' + [x, y].map(Math.round) + ' nach ' + [S.p.x, S.p.y].map(Math.round);
   }
   /* Flug mit der Ausrüstung eines Szenarios (SP.szenario), ohne Stand zu speichern */
-  function ausgeruestet() { SP.devForce = true; SP.pruefstand.betreten(); SP.szenario.laden(SP.szenario.von(q.get('von') || 'm10-stark')); }
+  function ausgeruestet() { SP.devForce = true; SP.pruefstand.betreten(); SP.szenario.laden(SP.szenario.von(q.get('von') || 'm11-stark')); }
   function fertig() { SP.game.S.banner = null; SP.gfx.render(); SP.game.sys.hud(true); SP.game.sys.hud(); SP.game.setPaused(true); win.document.getElementById('overlay').style.display = 'none'; }
   function trefferBild() {
     seed(+q.get('seed') || 1); ausgeruestet(); SP.ui.h.screen('game'); SP.game.start(8); const D = SP.game.dev(), S = D.S, p = S.p; S.queue.length = 0; S.terQ = []; S.ter = []; S.bossSpawned = true; S.L = Object.assign({}, S.L, { druck: null });
@@ -178,8 +178,8 @@
   }
   function nyxBild() {
     seed(+q.get('seed') || 1); SP.devForce = true; const id = q.get('von') || 'pr-nyx2'; SP.pruefstand.betreten(); SP.szenario.beginne(id); SP.ui.h.screen('game'); if (SP.game.S) SP.game.stop();
-    const s = SP.szenario.von(id); SP.game.sonder = Object.assign({}, s.karte, { waves: [] }); SP.game.start(s.m); const D = SP.game.dev(), S = D.S, p = S.p, lage = q.get('lage') || 'jagd', hp = +q.get('hp') || 0.9, ab = +q.get('sim') || 6; let e = null, n = 0; if (q.get('stumm')) { S.weapons = []; S.wings = []; }
-    for (let i = 0; i < 60 * 60 && !S.ended; i++) {
+    const s = SP.szenario.von(id), mission = q.get('mission'); if (!mission) SP.game.sonder = Object.assign({}, s.karte, { waves: [] }); if (mission) SP.game.start(SP.missionIdx(mission), Math.max(0, (+q.get('etappe') || 1) - 1)); else SP.game.start(s.m); const D = SP.game.dev(), S = D.S, p = S.p, lage = q.get('lage') || 'jagd', hp = +q.get('hp') || 0.9, ab = +q.get('sim') || 6; let e = null, n = 0; if (q.get('stumm')) { S.weapons = []; S.wings = []; }
+    for (let i = 0; i < (mission ? 200 : 60) * 60 && !S.ended; i++) {
       p.inv = 1; p.heat = 0; p.tx = 200 + Math.sin(S.t * 0.8) * 90; e = S.boss || S.guard; if (e && e.modus !== 'flucht') e.hp = lage === 'flucht' && S.t > ab ? e.maxhp * 0.1 : e.maxhp * hp; D.update(1 / 60); if (!e || !e.arr || S.t < ab) continue;
       const m = e.schwer, da = lage === 'tarn' ? e.tarn && e.tarnT < 3.2 : lage === 'laden' ? m && m.k > 0.6 && (!q.get('waffe') || m.q.id === q.get('waffe')) : lage === 'salve' ? S.eb.length > 5 && !e.tarn && e.modus === 'jagd' : lage === 'offen' ? e.modus === 'offen' : lage === 'flucht' ? e.modus === 'flucht' && e.mt > 0.6 : e.modus === 'jagd' && !e.dash;
       if (da && ++n > 2) break;
@@ -187,7 +187,7 @@
     p.inv = 0; fertig(); return 'nyx ' + lage + ' ' + e.modus + ' Phase ' + (e.phase || '-') + ' Zeit ' + S.t.toFixed(1) + ' Geschosse ' + S.eb.length;
   }
   function wirkungBild() {
-    seed(+q.get('seed') || 1); ausgeruestet(); SP.ui.h.screen('game'); SP.game.start(SP.szenario.von(q.get('von') || 'm10-stark').m); const D = SP.game.dev(), S = D.S, p = S.p, sys = SP.game.sys, wk = q.get('wk'), hp = +q.get('hp') || 0.6, nach = q.get('ab') !== null;
+    seed(+q.get('seed') || 1); ausgeruestet(); SP.ui.h.screen('game'); SP.game.start(SP.szenario.von(q.get('von') || 'm11-stark').m); const D = SP.game.dev(), S = D.S, p = S.p, sys = SP.game.sys, wk = q.get('wk'), hp = +q.get('hp') || 0.6, nach = q.get('ab') !== null;
     S.queue.length = 0; S.qi = 0; S.terQ = []; S.ter = []; S.dropT = S.smallT = 1e9; S.bossSpawned = true; sys.spawnBoss(); const e = S.boss; let n = 0;
     const hat = function (b) { return b.hit && b.hit.wk === wk; };
     for (let i = 0; i < 60 * 60 && !S.ended; i++) {

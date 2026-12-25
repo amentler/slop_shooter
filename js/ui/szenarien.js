@@ -1,10 +1,10 @@
-/* Ansicht „Szenarien" (Hauptmenü, für alle): je Stufe drei feste Ausrüstungen selbst fliegen und beurteilen; die Proben hängen sich an die Marke <!--proben--> am Ende.
+/* Ansicht „Szenarien" (Hauptmenü, für alle): je Mission drei feste Ausrüstungen selbst fliegen und beurteilen; die Proben hängen sich an die Marke <!--proben--> am Ende.
    Ausrüstung, Trennung vom Spielstand und Einträge: js/model/szenarien.js. Muss nach pruefstand.js laden: legt sich um dessen Fenster. */
 (function () {
   'use strict';
   const SP = window.SP, UI = SP.ui, H = UI.h, A = UI.actions, P = SP.pruefstand, Z = SP.szenario, F = SP.flugblatt, FB = UI.flugblatt, $ = H.$, btn = H.btn, esc = H.esc, num = H.num;
   const ART = { knapp: 'Tight', passend: 'Fitting', stark: 'Strong' }, KURZ = { leicht: 'easy', richtig: 'right', schwer: 'hard' };
-  const WOHER = { knapp: ['first launch', 'first try at this level'], passend: ['after one failed run', 'after one failed run or replay'], stark: ['after two failed runs', 'after two failed runs or replays'] };   // Herkunft des Budgets: in Stufe 1, danach (js/model/geldkurve.js)
+  const WOHER = { knapp: ['first launch', 'first try at this mission'], passend: ['after one failed run', 'after one failed run or replay'], stark: ['after two failed runs', 'after two failed runs or replays'] };   // Herkunft des Budgets: in Stufe 1, danach (js/model/geldkurve.js)
   const name = function (id) { return SP.MODULES[id].name.replace(/\u00AD/g, ''); };
   let offen = null;   // aufgeklapptes Szenario
 
@@ -17,10 +17,10 @@
       '<p class="dim">Target: ' + von(z.versuche, 1) + ' attempts, ' + 'missing at the worst moment: ' + von(z.verlust, 0) + '% of health. Fire rate is throttled so that sustained fire holds.</p>' +
       '<div class="sz-k">' + btn('szStart', s.id + '|mission', 'Whole mission', 'pri') + btn('szStart', s.id + '|boss', SP.stagesOf(L).length > 1 ? 'Boss stage' : 'Boss only') + '</div>' + (Z.letzter(s.id) ? '<div class="sz-f">' + btn('szKopieVon', s.id, 'Copy latest report') + '</div>' : '') + '</div>';
   }
-  /* Stufen in aufsteigender Folge, je mit ihren Szenarien */
+  /* Missionen in der Reihenfolge der Kampagne, je mit ihren Szenarien */
   const stufen = function () {
     const l = []; SP.SZENARIEN.forEach(function (s) { let g = l.filter(function (x) { return x.m === s.m; })[0]; if (!g) l.push(g = { m: s.m, sz: [] }); g.sz.push(s); });
-    return l.sort(function (a, b) { return SP.stufe(a.m) - SP.stufe(b.m); });
+    return l.sort(function (a, b) { return a.m - b.m; });
   };
   UI.views.szenarien = function () {
     if (!P.an()) return '';
@@ -28,7 +28,7 @@
     if (da) h += '<div class="sz-f">' + btn('szAlle', '', 'Copy all reports (' + da + ')', 'fb-kopie') + '</div>';
     stufen().forEach(function (g) {
       const auf = g.sz.filter(function (s) { return s.id === offen; })[0];
-      h += '<section class="sz-l' + (auf ? ' on' : '') + '"><h4>Level ' + SP.stufe(g.m) + ' · ' + SP.missionVon(g.m).name + '</h4><div class="sz-v">' + g.sz.map(function (s) {
+      h += '<section class="sz-l' + (auf ? ' on' : '') + '"><h4>Mission ' + (g.m + 1) + ' · ' + SP.missionVon(g.m).name + '</h4><div class="sz-v">' + g.sz.map(function (s) {
         const u = Z.urteil(s.id), an = s === auf;
         return '<button class="sz-a' + (an ? ' on' : '') + '" data-act="szOffen" data-arg="' + s.id + '" aria-expanded="' + an + '"><b>' + ART[s.art] + '</b><small>' + SP.SHIPS[s.schiff].name + '</small>' + (u ? '<i class="' + u + '">' + KURZ[u] + '</i>' : '') + '</button>';
       }).join('') + '</div>' + (auf ? blatt(auf) : '') + '</section>';
@@ -74,7 +74,7 @@
       '<p class="sz-frage">How was it overall?</p><div class="sz-u">' + Object.keys(Z.URTEILE).map(function (u) { return knopf('szUrteil', u, Z.URTEILE[u], x.urteil === u, u); }).join('') + '</div><p class="dim" id="sz-dank" role="status"></p>' +
       Object.keys(F.FRAGEN).map(function (k) { return '<div class="sz-t"><span>' + F.FRAGEN[k] + '</span>' + Object.keys(F.URTEILE[k]).map(function (u) { return knopf('szEinzel', k + '|' + u, F.URTEILE[k][u], E[k] === u, ''); }).join('') + '</div>'; }).join('') +
       '<textarea id="sz-notiz" maxlength="' + Z.NOTIZ + '" placeholder="Note (type or dictate)" aria-label="Note about the flight">' + esc(x.notiz || '') + '</textarea>' + (D ? FB.knoepfe('szKopie', 'szTeilen') + FB.mehr(D) : '') +
-      (weiter ? btn('szWeiter', '', 'Next stage', 'pri') : '') + (n ? '<button class="btn" id="sz-next" data-act="szNaechstes">Next: ' + (n.karte ? esc(n.name) : 'Level ' + SP.stufe(n.m) + ' · ' + ART[n.art]) + '</button>' : '') + btn('retry', '', 'Once more', weiter ? '' : 'pri') + btn('quit', '', 'To the list') + '</div>';
+      (weiter ? btn('szWeiter', '', 'Next stage', 'pri') : '') + (n ? '<button class="btn" id="sz-next" data-act="szNaechstes">Next: ' + (n.karte ? esc(n.name) : 'Mission ' + (n.m + 1) + ' · ' + ART[n.art]) + '</button>' : '') + btn('retry', '', 'Once more', weiter ? '' : 'pri') + btn('quit', '', 'To the list') + '</div>';
     const f = $('sz-notiz');
     f.addEventListener('input', function () { f.dataset.neu = 1; clearTimeout(notizT); notizT = setTimeout(notieren, 600); });
     f.addEventListener('change', notieren); f.addEventListener('contextmenu', function (e) { e.stopPropagation(); });   // das Spiel sperrt sonst das Menü zum Einfügen

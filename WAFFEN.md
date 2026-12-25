@@ -105,7 +105,7 @@ Bis der Bauplan (Abschnitt 1) kommt, gilt `js/model/catalog.js`:
     also auch unter Gegnerschüssen und Ansagen.
   - Farbe: Jede erzeugte Waffe mit einem Stoff nimmt aus dessen drei Tönen (`SP.STOFF.farbe`) den, der sich von ihren Zutaten und Geschwistern am meisten abhebt; ein zweiter Stoff
     färbt den Kern. Dazu die Spur: Glut, kalter Dunst mit Kristallen, gezackter Funke, drei Farbstreifen.
-- **Angleichung** (Messung: `BALANCE.md` 30), alles Regeln, keine Einzelwerte:
+- **Angleichung** (Messung: `BALANCE.md` 31), alles Regeln, keine Einzelwerte:
   - Fronten ermüden: Der n-te weitere Getroffene bekommt 1 / (1 + `zehrt` · n) des Schadens (`SP.STOSS.zehrt`, aufladend `lade`). Ein einzelnes Ziel bekommt alles, die Beute der Bosse ist ausgenommen.
   - Ringsalven (`w.wende`, `js/game/wende.js`) öffnen sich rundum und knicken nach 0,26 s einmal auf den nächsten Gegner ein. Sie lenken nicht: Wer ausweicht, entkommt.
   - Gerade Pendelschüsse wählen ihre Schwingung so, dass sie die Mittellinie am vordersten Gegner darauf kreuzen; selbstzielende Pendelstrahlen streichen nur knapp über ihr Ziel hinaus.

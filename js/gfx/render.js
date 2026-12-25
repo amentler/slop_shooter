@@ -240,6 +240,7 @@
       gfx.drawStoffe(c, S, t);
       hull(c, t);
       for (const w of S.wings) {
+        if (w === S.wings[0] && SP.gabeDa('ebenbild')) { gfx.drawShip(c, S.halter, w.x, w.y, 0.52 * KS, t, 0); continue; }   // Belohnung aus Mission 9 (js/model/gaben.js)
         poly(c, SHAPES.phantom, w.x, w.y, 0.5 * KS, 0); neon(c, p.aus > 0 ? '#4a5266' : S.ship.color, 1.5, p.aus > 0 ? 0.05 : 0.3);
       }
       c.globalAlpha = 1;

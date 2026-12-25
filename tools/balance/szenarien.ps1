@@ -4,7 +4,7 @@
 # Nicht zwei Läufe gleichzeitig starten. Modi und Parameter: Kopf von szenarien.js (und bal.js). Beispiele:
 #   powershell -NoProfile -ExecutionPolicy Bypass -File tools\balance\szenarien.ps1                                 alle 30, Schnellmodus
 #   powershell -NoProfile -ExecutionPolicy Bypass -File tools\balance\szenarien.ps1 -query "?m=szenarien&teil=2/6"  zweiter von sechs Teilen
-#   powershell -NoProfile -ExecutionPolicy Bypass -File tools\balance\szenarien.ps1 -query "?m=szenarien&nur=m10-stark&seeds=1,2,3,4,5,6"
+#   powershell -NoProfile -ExecutionPolicy Bypass -File tools\balance\szenarien.ps1 -query "?m=szenarien&nur=m11-stark&seeds=1,2,3,4,5,6"
 #   -ziel   schreibt das Ergebnis in diese Datei (UTF-8) statt auf den Bildschirm
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 $edge = "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"

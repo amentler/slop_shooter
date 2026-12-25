@@ -45,7 +45,7 @@
     if (w) h += '<div class="ab-waffe"><canvas class="wicon" data-k="' + esc(w[0] + ':1') + '" width="96" height="96"></canvas><p><small>Favorite weapon</small><b>' + SP.MODULES[w[0]].name + '</b><small>' + dauer(w[1]) + ' on board</small></p></div>';
     if (b.teil) h += '<p class="ab-klein">Time and kills only count from when this recap was added.</p>';
     if (r) h += '<p class="ab-lohn">' + cr(r.earned + r.bonus, true) + ' for this flight</p>';
-    h += '<div class="ab-weiter"><b>The clock keeps ticking</b><p>Ships, weapons and recipes stay yours. You can fly all ten missions again – with everything you\'ve built.</p><p class="ab-bald">Up next: <b>Endless mode</b>. Stage after stage, until something stops you.</p></div></div>' +
+    h += '<div class="ab-weiter"><b>The clock keeps ticking</b><p>Ships, weapons and recipes stay yours. You can fly every mission again – with everything you\'ve built.</p><p class="ab-bald">Up next: <b>Endless mode</b>. Stage after stage, until something stops you.</p></div></div>' +
       '<div class="ab-fuss">' + btn('abEnde', 'werkstatt', 'Workshop') + btn('abEnde', 'kampagne', 'Keep flying', 'pri') + '</div></div>';
     return h;
   }

@@ -89,4 +89,5 @@
     ok('V Kampagne zeigt nach dem Ende den Rückblick und alle zehn Missionen', SP.ui.views.kampagne().indexOf('data-act="rueckblick"') > 0 && LV.every(function (l) { return SP.ui.views.kampagne().indexOf(l.name) > 0; }));
     G.stop(); SP.resetSave();
   });
+  SP.selftests[SP.selftests.length - 1].fassung = 1;   // rechnet mit den zehn alten Missionen (js/main.js, selftest)
 })();
