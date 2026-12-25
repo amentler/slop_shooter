@@ -242,7 +242,6 @@
         c.globalAlpha = big ? 0.9 : 0.12 + 0.3 * (p.shield / S.maxShield) * (p.flash > 0 ? 2 : 0.6);
         c.beginPath(); c.arc(p.x, p.y, (big ? 30 + Math.sin(t * 20) * 2 : 24) * KS, 0, TAU); c.stroke(); c.globalAlpha = 1;
       }
-      SP.game.sys.drawImpact(c, t);   // Betäubung und Festhalten am Schiff (js/game/impact.js)
       if (p.reflectT > 0) { // Reflexionsschild: rotierendes Sechseck, blinkt kurz vor Ablauf
         c.globalAlpha = p.reflectT < 2 ? 0.4 + 0.5 * Math.abs(Math.sin(t * 12)) : 0.9;
         c.strokeStyle = '#9dffea'; c.lineWidth = 2; c.beginPath();
@@ -299,6 +298,7 @@
     c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
     if (c === ctx && SP.save.bloom) { bloom(); ctx.setTransform(V.scale, 0, 0, V.scale, sx * V.scale, sy * V.scale); c.globalCompositeOperation = 'lighter'; }   // ohne WebGL schon hier: was folgt, überstrahlt er nicht
     if (p.dead) gfx.leucht.vorn(); else clearHull(c, t);   // ab hier liegt nichts Eigenes mehr über dem Schiff
+    if (!p.dead) { c.globalCompositeOperation = 'source-over'; SP.game.sys.drawImpact(c, t); c.globalCompositeOperation = 'lighter'; }   // Betäubung, Festhalten, ausgefallene Waffe (js/game/impact.js): über dem eigenen Feuer
     gfx.drawEinschlaege(c, S);   // Gegnergeschosse zerplatzen am Schiff (einschlag.js)
     drawTexts(c, t, true);
     gfx.drawWelle(c);   // Boss: Ring, an dem die Gegnergeschosse zerspringen (bosswelle.js)

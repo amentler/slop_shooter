@@ -112,8 +112,8 @@
   R.drag = function (dx, dy) {
     if (!S) return;
     const p = S.p, half = Math.min(W / 2 - 14, O.w / O.zoom / 2 - 20);
-    p.tx = SP.util.clamp(p.tx + dx / O.zoom * 1.25, W / 2 - half, W / 2 + half);
-    p.ty = SP.util.clamp(p.ty + dy / O.zoom * 1.25, O.H * 0.5, O.H - O.bot);
+    p.tx = SP.util.clamp(p.tx + dx / O.zoom * SP.FINGER, W / 2 - half, W / 2 + half);
+    p.ty = SP.util.clamp(p.ty + dy / O.zoom * SP.FINGER, O.H * 0.5, O.H - O.bot);
   };
 
   /* ---------- Ablauf ---------- */

@@ -229,13 +229,13 @@
     if (S.test || p.dead || p.inv > 0 || p.skill === 'schild' || p.skill === 'phase' || S.over) return;
     const grenze = SP.trefferGrenze(S.stufe) * (S.st.hull + S.maxShield); d = Math.min(d, grenze);   // nie tödlich aus voller Gesundheit
     p.sDelay = S.st.sDelay; p.inv = p.hitT = 0.35; p.flash = 0.25; S.shake = Math.max(S.shake, 7); FX.stop(0.03);
-    SP.audio.play(p.shield >= d ? 'shieldHit' : 'hullHit');
+    SP.audio.play(p.shield >= d ? 'shieldHit' : 'hullHit', { s: d / (S.st.hull + S.maxShield) });
     let a = 0;
     const E = sys.eigenSchild(src), vorbei = d * E.huelle; d -= vorbei;   // Railgun geht teils vorbei, Strahlen zehren stärker am Schild (schild.js)
     if (p.shield > 0) { a = Math.min(p.shield, d * E.schild); d -= a / E.schild; const zuviel = Math.max(0, a + d + vorbei - grenze), h = Math.min(d, zuviel); d -= h; a -= zuviel - h; p.shield -= a; }   // die Grenze gilt auch mit Schildfaktor
     d += vorbei; if (S.ber) sys.berichtTreffer(src, a, Math.min(p.hull, d));
     p.hull -= d;
-    if (p.hull > 0) sys.impact(src, dx, dy);
+    if (p.hull > 0) sys.impact(src, dx, dy, (a + d) / (S.st.hull + S.maxShield));   // Schwere: was Schild und Hülle zusammen verloren
     if (p.hull <= 0) {
       p.hull = 0; p.dead = true;
       SP.audio.play('playerBoom'); SP.audio.music('none');
@@ -686,6 +686,7 @@
       if (!S.over && !p.overheat && !(p.stunT > 0) && !(p.flingT > 0)) {   // betäubt oder geschleudert: die Waffen schweigen
         const over = p.skill === 'overcharge', boost = (phase ? 1.5 : over ? 1.3 : 1) * (SP.ENERGY.WEAPON_MIN + (1 - SP.ENERGY.WEAPON_MIN) * p.pf);   // ohne Strom feuern die Waffen langsamer
         for (const w of S.weapons) {
+          if (sys.ausgefallen(w)) continue;   // nach einem schweren Treffer (impact.js)
           if (w.charge) { chargeStep(dt, boost, w, over); continue; }   // aufladende Waffen: laden immer, feuern auf Knopfdruck
           if (!w.on) continue;
           if (S.kern) sys.kernHeizt(w, dt * boost);

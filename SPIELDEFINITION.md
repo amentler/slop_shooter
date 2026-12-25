@@ -111,7 +111,9 @@ Das Aussehen der Waffen steht in Abschnitt 8.
 - [V] Knöpfe im Flug lösen beim Aufsetzen aus, genau einmal je Berührung, und leuchten dabei auf. Das Auslösen einer aufgeladenen Waffe vibriert kurz, wo das Gerät es kann.
 - [A] Alle Knöpfe im Flug (Waffen, Co-Pilot, Skill) liegen zusammen als ein bündiger Block in einer unteren Ecke, üblich links; die andere Hand steuert. Unter Optionen, auch in der Pause, tauscht „Ich steuere mit: rechts / links“ die Seite. Keine Einstellung teilt den Block. [V] Der Skill ist der größte Knopf und sitzt in der Ecke. Bis vier Knöpfe stehen in einer Reihe, mehr in zwei; die Zahlen laufen immer von links nach rechts. Fliegt das Schiff darunter, wird der Block durchsichtiger. Fundmeldungen stehen über dem Block. Bestehende Spielstände beginnen einmalig mit „rechts“, danach gilt die eigene Wahl.
 - [A] Flugverhalten leicht träge, „minimal wie ein echtes Flugzeug": leichte Beschleunigung, leichtes Abbremsen, dezente Schräglage in der Kurve.
-- [V] Beim Ziehen fliegt das Schiff höchstens 2,5-mal so schnell wie sein Tempo (`SP.ZIEHEN`). Kleine Bewegungen folgen dem Finger unverändert direkt, nur weite, schnelle Sprünge dauern etwas länger.
+- [A] Treffer am eigenen Schiff sollen spürbar sein: wegstoßen, kurz betäuben, ab und zu eine Waffe 2 s ausfallen lassen, dazu ein wuchtiger Ton statt „Piep“. [V] Gebaut, gestaffelt nach Schwere: Stoß ab 2,5 %, Betäubung 0,15 bis 0,42 s ab 5 %, Waffenausfall frühestens alle 7 s; Stufe 1 ohne Betäubung, Stufe 2 milder. Mehrere Sperren zählen nie zusammen, es gilt die längere (`SP.IMPACT`, `BALANCE.md` 23).
+- [V] Das Schiff folgt dem Finger eins zu eins (`SP.FINGER` 1, vorher 1,25).
+- [V] Beim Ziehen fliegt das Schiff höchstens 1,8-mal so schnell wie sein Tempo (`SP.ZIEHEN`). Kleine Bewegungen folgen dem Finger unverändert direkt, nur weite, schnelle Sprünge dauern etwas länger.
 - [A] Kein Gummiband: Beim Abbremsen wird das Schiff nie zurückgezogen. Es rollt aus und bleibt stehen, wo es zum Stillstand kommt.
 - [V] Tasten: Leertaste = Skill, 1–5 = Waffenknöpfe von links nach rechts, 6 = Waffe des Co-Piloten, P oder Esc = Pause.
 
