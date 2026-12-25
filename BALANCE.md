@@ -1935,7 +1935,7 @@ voll ausgebaut, Bedarf 36,7) die kleinste Lösung.
 
 ## 30. Die Kampagne mit elf Missionen (25.12.2026)
 
-Gemessen mit `?m=k2` (`tools/balance/kampagne2.js`), Pilot 6, Ausrüstung der Szenarien, sechs Reihen (knapp und stark: drei), mit den Regeln
+Gemessen mit `?m=k2` (`tools/balance/kampagne2.js`), Pilot 6, Ausrüstung der Szenarien, vier bis acht Reihen (Mission 1 bis 6 knapp und stark: drei), mit den Regeln
 für Energie, Hitze und Wirkungen (Abschnitte 27 und 28). Schleichflug, Kernschmelze und Echo beherrschte der Pilot nicht; jetzt hält er sich
 an ihre Regeln: Er schweigt bei den Riesen, macht Feuerpausen, wenn der Reaktor heiß wird, und fliegt im Echo auf seinen Knoten.
 
@@ -1945,27 +1945,38 @@ an ihre Regeln: Er schweigt bei den Riesen, macht Feuerpausen, wenn der Reaktor 
 | 2 Ionennebel | Hydra | 1,5 | 40 | 143 | 1,7 | 1,0 |
 | 3 Schlafende Riesen | – | 1,0 | – | 66 | – | – |
 | 4 Zitadelle | Leviathan | 1,5 | 39 | 202 | 1,3 | 1,0 |
-| 5 Leihflug | Fenris | 1,0 | 68 | 162 | – | – |
+| 5 Leihflug | Fenris | 1,0 | 66 | 160 | – | – |
 | 6 Minengürtel | Arachne (Nyx als Zwischengegner) | 1,7 | 70 | 274 | 3,3 | 1,7 |
-| 7 Kernschmelze | Janus | 2,2 | 71 | 143 | 1,7 | 3,3 |
-| 8 Schlund | Erebos | 2,3 | 59 | 245 | über 6,3 | 2,7 |
-| 9 Spiegelbild | das eigene Schiff, dann Narziss | 2,5 | 68 | 132 | über 7 | über 4,0 |
-| 10 Echo | Matriarchin | 2,2 | 84 | 123 | 3,0 | 2,7 |
-| 11 Herzwerk | Kronos | 1,8 | 52 | 214 | über 6,0 | über 4,3 |
+| 7 Kernschmelze | Janus | 2,2 | 71 | 143 | 3,0 | 3,3 |
+| 8 Schlund | Erebos | 2,1 | 57 | 240 | 5,1 | 2,1 |
+| 9 Spiegelbild | das eigene Schiff, dann Narziss | 3,2 | 58 | 137 | 4,3 | 2,5 |
+| 10 Echo | Matriarchin | 2,2 | 68 | 111 | 3,5 | 2,7 |
+| 11 Herzwerk | Kronos | 2,1 | 48 | 206 | 3,7 | 4,0 |
 
-Nicht nach der letzten Änderung wiederholt: Mission 7 und 10 knapp und stark sowie 8 stark (vor der neuen Verstärkung gemessen).
+Nicht nach der letzten Änderung wiederholt: Mission 1 bis 4 und 6, Mission 7 passend und Mission 10 stark; Mission 11 knapp mit etwas längerem Boss.
+In Mission 8 knapp blieb eine von acht Reihen nach acht Versuchen offen.
 
 - **Bossschaden:** Die Anhebung aus 27.4 ist in die umgebauten Missionen übernommen: Zitadelle 0,42 → 0,46, Minengürtel 0,42 → 0,68, Schlund
   0,37 → 0,5. Mit dem vollen Faktor 1,31 brauchte die Zitadelle 3,3 Versuche. Der Endlosmodus behält die alten Werte (`bossEndlos`).
-- **Leihflug** bleibt mit Bossschaden 1,35 (vorher 0,6) bei 1,0: Der Pilot trifft mit den Aufladewaffen fast perfekt. Der tiefste Stand ist
-  jetzt spürbar (54 % Einbruch), mehr wäre für einen Menschen in der fremden Maschine unfair.
-- **Verstärkung ab Mission 7:** schon ab der zweiten statt der dritten Niederlage in derselben Etappe, je +15 %, und auch auf den Schaden
-  (`SP.RUN.hilfe.spaet`). Vorher blieb der Sentinel im Schlund in allen drei Reihen hängen; jetzt kam eine von dreien durch.
-- **Spiegelbild:** Das Bild wächst mit der eigenen Bewaffnung. „Stark“ ist deshalb nicht leichter als „passend“, eher umgekehrt.
-- **Schwache Stelle:** Die Banshee (Mission 9 knapp) kommt in keinem Flug durch, auch nicht mit Verstärkung. Sie hat bei gleichem Geld wenig
-  Leben; ein Drittel ihres Schadens nimmt der Pilot an den Eisschollen, denen ein Mensch eher ausweicht.
-- **Eigene Aegis des Auftraggebers** (`m11-stark`): über 4,3 Versuche, Bosskampf 112 s. Ihre Drohnenwaffen kommen auf wenig Dauerschaden.
-- **Nyx in Mission 8** (Schalter `schlundBoss: 'nyx'`): 3,3 Versuche, Bosskampf 63 s, mit Leben 2,6 und Bossschaden 0,6. Mit den ersten Werten
+- **Leihflug** bleibt bei 1,0, auch mit Bossschaden 1,35 (vorher 0,6) und einem Drittel mehr Schaden (5,6 statt 4,2): Der Pilot trifft mit den
+  Aufladewaffen fast perfekt und wird nur zweimal je Minute getroffen. Mit 7,2 änderte sich daran nichts. Ein Mensch wird in der fremden Maschine
+  öfter getroffen, deshalb bleibt es bei 5,6 (Schätzung).
+- **Verstärkung ab Mission 7:** schon ab der zweiten statt der dritten Niederlage in derselben Etappe, je +20 %, höchstens +100 %, auch auf den
+  Schaden (`SP.RUN.hilfe.spaet`). Sie hilft gezielt schwachen Schiffen; wer passend ausgerüstet ist, braucht sie selten.
+- **Spiegelbild, Ursache der Niederlagen:** Das Leben des Bilds und aller Wellen folgte dem eigenen Dauerschaden, der erlittene Schaden aber nicht
+  der eigenen Hülle. Die Banshee (5673 Schaden/s, 395 Leben) traf also auf zähere Gegner als die Aegis (4689, 900) und verlor 28 von 28 Flügen,
+  fast alle schon auf dem Weg. Die Verstärkung hob sich beim Schaden selbst auf, weil auch sie die Gegner zäher machte. Jetzt gilt: Das Bild ist
+  so zäh wie das eigene Schiff (`SP.SPIEGEL.zaeh`), und die Verstärkung zählt nicht mit. Gegenprobe mit anderen Schiffen: Sentinel aus Mission 8
+  4,5, Corsair 2,5, Seraph 3,3 Versuche.
+- **Gelände streifen** kostete spät so viel wie ein Treffer des Bosses und war in Mission 9 und 11 bis zu ein Drittel des Schadens. Dort zählt es
+  jetzt zu 60 % (Feld `wand`).
+- **Schlund:** Der Sentinel ist langsam und groß und wird fast doppelt so oft getroffen wie die Corsair (5,8 statt 3,6 je Minute). Etappe 2 und 3
+  sind milder (0,72 und 0,95 statt 0,82 und 1,1), der Gatebreaker hat 5000 statt 7000 Leben, eine schwächere Waffe und ruft seltener.
+- **Echo:** Der Durchgang beim Boss dauert 19 statt 25 s, der Boss hat 52 000 statt 64 000 Leben: 68 statt 84 s. Zwei Durchgänge und die Rückblenden
+  sind fest, darunter geht es nur mit noch kürzeren Durchgängen.
+- **Eigene Aegis des Auftraggebers** (`m11-stark`): 4,0 Versuche, Bosskampf 87 statt 98 s (Kronos mit Leben 0,78). Ihre Drohnenwaffen kommen auf
+  2713 Schaden/s, die passende Ausrüstung auf 9422; mit passender dauert derselbe Kampf 48 s.
+- **Nyx in Mission 8** (Schalter `schlundBoss: 'nyx'`): 3,3 Versuche, Bosskampf 63 s, mit Leben 2,6 und Bossschaden 0,6 (vor den milderen Etappen gemessen). Mit den ersten Werten
   (3,2 und 1,2) war er nicht zu schaffen.
 - Sechs Reihen streuen um einen halben bis ganzen Versuch. Unterschiede darunter sind Rauschen.
 - **Szenarien:** Die Ausrüstungen für alle Missionen sind neu gerechnet, der Corsair-Preis (180 000) ist damit berichtigt. Sentinel, Banshee

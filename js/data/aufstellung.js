@@ -6,7 +6,7 @@
                   gabe = besondere Belohnung beim ersten Sieg (js/model/gaben.js)
      SP.UMBAU     die umgebauten Missionen der Fassung 2 (js/data/umbau.js); sie gehen den alten gleicher Kennung vor
    Zusatzeinsätze haben für alle, die das Finale geschafft haben, Stärke und Beute der Stufe 10, sonst ihre alten Werte (Umsteiger, die sie schon offen hatten).
-   In Fassung 1 ändert die Datei nichts. ?kampagne=1 zeigt sie noch, ohne etwas zu speichern (js/data/kampagne.js). */
+   Fassung 1 stellen nur noch Selbsttests auf (SP.kampagneAufstellen). */
 (function () {
   'use strict';
   const SP = window.SP, K = SP.KAMPAGNE, ALT = SP.LEVELS.slice();
