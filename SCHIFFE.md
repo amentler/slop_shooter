@@ -70,12 +70,12 @@ Kühlung 28 → 17, Schaden 1,3 → 1,2).
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | Sentinel (`posten`) | 280 000 | 5 Missionen | M6 | 4: zwei Bug, zwei Drehtürme (×0,85) | 8 | 140 | 60 | 9 | 255 | 1,05 | 20 | 1,25 | 1,05 | 0,06 | Schutzimpuls, 15 s |
 | Banshee (`banshee`) | 450 000 | 6 Missionen | M7 | 5 voraus, die äußeren leicht | 8 | 100 | 75 | 10 | 330 | 1,25 | 18 | 1,5 | 1,15 | 0,10 | Phasenmodus, 11 s |
-| Seraph (`seraph`) | 1 700 000 | 8 Missionen | M10 | 4 voraus, kein Co-Pilot | 10 | 105 | 80 | 13 | 340 | 1,3 | 22 | 1,6 | 1,1 | 0,15 | Zielerfassung, 13 s |
-| Juggernaut (`juggernaut`) | 7 500 000 | Start | Endlosmodus | 7: Bug, vier Flügel (äußere leicht), zwei Drehtürme (×0,9) | 10 | 230 | 140 | 13 | 250 | 1,1 | 38 | 1,8 | 1,1 | 0,08 | Volle Salve, 20 s |
+| Seraph (`seraph`) | 1 700 000 | 8 Missionen | M10 | 4 voraus, kein Co-Pilot | 10 | 115 | 80 | 15 | 340 | 1,3 | 22 | 1,75 | 1,1 | 0,15 | Zielerfassung, 13 s |
+| Juggernaut (`juggernaut`) | 7 500 000 | Start | Endlosmodus | 7: Bug, vier Flügel (äußere leicht), zwei Drehtürme (×0,9) | 10 | 300 | 180 | 24 | 250 | 1,1 | 38 | 2 | 1,1 | 0,08 | Volle Salve, 16 s |
 
 - **Sentinel:** Die Türme zielen selbst, der Pilot muss nur ausweichen. Zäh, langsam, weniger Schaden als die Corsair.
 - **Banshee:** fünf Waffen und der höchste Schaden ihrer Preisklasse, aber kaum mehr Leben als ein Falke und nur mit Drosseln kühl.
-- **Seraph:** das Gegenstück zur Aegis – schnell, wendig, härtester Treffer je Waffe, dafür ein Drittel weniger Leben.
+- **Seraph:** das Gegenstück zur Aegis – schnell, wendig, härtester Treffer je Waffe, zwei Schildfassungen, aber nur eine Panzerfassung und etwas weniger Leben.
 - **Juggernaut:** sieben Waffen (dafür `SP.MAX_SLOTS` 5 → 7, die Kanzel liegt in Eintrag 7 der Belegung; alte Spielstände
   mit sechs Einträgen je Liste werden beim Laden umgerückt, `SP.plaetzeAlt`), mehr Leben, Kühlung und Strom (`strom` 60) als jedes andere Schiff, kein Co-Pilot:
   sieben Waffenknöpfe und die Fähigkeit ergeben zwei Reihen zu vier. **Volle Salve** (`vollsalve`): fünf Sekunden Überladung,

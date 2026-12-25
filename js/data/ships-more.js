@@ -104,22 +104,22 @@
       skill: skill('phase', 'Phase Mode', 11, 'Untouchable for four seconds, faster and with a higher rate of fire – weapons heat up accordingly.')
     },
     seraph: {
-      name: 'Seraph', role: 'Elite fighter', satz: 'the hardest hit per weapon, fast and agile', plus: 'Damage ×1.6 and many crits – four weapons, no co-pilot, thin armor',
-      price: 1700000, unlock: 8, color: '#fff3b0', slots: 4, xBoost: 2, xShield: 1, xGen: 2, xArmor: 1, xCopilot: 0, xCooler: 2, xRepair: 1, xTractor: 1,
-      attrMax: 10, hull: 105, shield: 80, speed: 340, agile: 1.3, regen: 13, cool: 22, dmg: 1.6, rate: 1.1, crit: 0.15,
+      name: 'Seraph', role: 'Elite fighter', satz: 'the hardest hit per weapon, fast and agile', plus: 'Damage ×1.75 and many crits – four weapons, no co-pilot, less armor than the Aegis',
+      price: 1700000, unlock: 8, color: '#fff3b0', slots: 4, xBoost: 2, xShield: 2, xGen: 2, xArmor: 1, xCopilot: 0, xCooler: 2, xRepair: 1, xTractor: 1,
+      attrMax: 10, hull: 115, shield: 80, speed: 340, agile: 1.3, regen: 15, cool: 22, dmg: 1.75, rate: 1.1, crit: 0.15,
       mounts: [{ x: -18, y: -7, dir: 2, art: 'fluegel' }, { x: -4, y: -20, dir: 0, art: 'bug', haupt: true }, { x: 4, y: -20, dir: 0, art: 'bug' }, { x: 18, y: -7, dir: -2, art: 'fluegel' }],
-      treff: 4.5, duesen: [[-6, 12], [6, 12]],
+      treff: 4, duesen: [[-6, 12], [6, 12]],
       skill: skill('fokus', 'Target Lock', 13, fokus)
     },
     /* ---------- Überschiff: sieben Waffen, Fernziel für den Endlosmodus (BALANCE.md 25) ---------- */
     juggernaut: {
       name: 'Juggernaut', role: 'Dreadnought', satz: 'seven weapons, two of them turrets – completely over the top', plus: 'More guns, armor and cooling than any other ship; no room for a co-pilot',
       price: 7500000, color: '#ff3048', slots: 7, xBoost: 1, xShield: 2, xGen: 2, xArmor: 2, xCopilot: 0, xCooler: 2, xRepair: 1, xTractor: 1,
-      attrMax: 10, hull: 230, shield: 140, speed: 250, agile: 1.1, regen: 13, cool: 38, dmg: 1.8, rate: 1.1, crit: 0.08, strom: 60,
+      attrMax: 10, hull: 300, shield: 180, speed: 250, agile: 1.1, regen: 24, cool: 38, dmg: 2, rate: 1.1, crit: 0.08, strom: 60,
       mounts: [{ x: -27, y: 5, dir: 3, art: 'fluegel', leicht: true }, { x: -17, y: -2, dir: 0, art: 'turm', dmg: 0.9, name: 'Left Turret' }, { x: -8, y: -16, dir: 0, art: 'fluegel' },
         { x: 0, y: -24, dir: 0, art: 'bug', haupt: true, name: 'Main Gun' },
         { x: 8, y: -16, dir: 0, art: 'fluegel' }, { x: 17, y: -2, dir: 0, art: 'turm', dmg: 0.9, name: 'Right Turret' }, { x: 27, y: 5, dir: -3, art: 'fluegel', leicht: true }],
-      treff: 7, duesen: [[-9, 19], [0, 21], [9, 19]],
-      skill: skill('vollsalve', 'Full Salvo', 20, 'For five seconds no heat builds up and all weapons fire faster; the shield is full at once and nearby shots burn up.')
+      treff: 6, duesen: [[-9, 19], [0, 21], [9, 19]],
+      skill: skill('vollsalve', 'Full Salvo', 16, 'For five seconds no heat builds up and all weapons fire faster; the shield is full at once and nearby shots burn up.')
     }
   });})();
