@@ -1,0 +1,24 @@
+/* Blatt eines Rezepts beim Händler (js/ui/rezeptblatt.js) und Knopf zum Neuwürfeln. Nach werkstatt.css und kacheln.css geladen. */
+.rz { margin-top: 8px; }
+.rz-zahlen { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+.rz-z { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; padding: 5px 2px 4px; border-radius: 8px; background: rgba(var(--c-main-rgb),.08); border: 1px solid rgba(var(--c-line-rgb),.25); }
+.rz-z b { font-size: 15px; line-height: 1.1; color: var(--c-text-hi); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.rz-z b i { font-style: normal; font-size: 11px; font-weight: 600; color: var(--c-dim); margin-left: 2px; }
+.rz-z small { margin-top: 2px; font-size: 10px; line-height: 1; letter-spacing: .04em; text-transform: uppercase; color: var(--c-dim); white-space: nowrap; }
+.rz-z.wucht b { color: var(--c-ok); } .rz-z.hitze b { color: var(--c-heat); } .rz-z.energie b { color: var(--c-main); }
+.rz-teile, .rz-vgl { margin: 6px 0 0; font-size: 12px; line-height: 1.3; color: var(--c-dim); } .rz-teile b { color: var(--c-text-hi); } .rz-teile .cr { white-space: nowrap; }
+.rz-mehr p { margin: 6px 0 0; font-size: 12px; line-height: 1.35; } .rz-vgl .arr { margin-left: 4px; }
+.rz-ende { margin: 8px 10px; }
+/* Mit offenen Details darf das Blatt nicht die Liste verdrängen: Es rollt in sich */
+.b-pick.zd { max-height: 72%; overflow-y: auto; overscroll-behavior: contain; }
+
+/* Neu würfeln: rechts neben „Mine | New" */
+.b-segs.zwei.mw { justify-content: flex-start; align-items: stretch; }
+.b-wurf { margin-left: auto; flex: 0 0 auto; display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px 0 10px; font: inherit; font-size: 13px; font-weight: 600; color: var(--c-text-hi); cursor: pointer;
+  background: rgba(var(--c-main-rgb),.12); border: 1px solid var(--c-main); border-radius: 22px; }
+.b-wurf svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.b-wurf b { font-size: 12px; font-weight: 700; color: var(--c-ok); white-space: nowrap; }
+.b-wurf:disabled { cursor: default; color: var(--c-dim); border-color: rgba(var(--c-line-rgb),.4); background: none; } .b-wurf:disabled b { color: var(--c-dim); }
+.b-wurf.weg { visibility: hidden; }
+.b-wurf:active:not(:disabled) svg { transform: rotate(180deg); transition: transform .25s; }
+@media (max-width: 350px) { .b-wurf { padding: 0 8px; gap: 4px; font-size: 12px; } .b-segs.zwei.mw .b-seg.klein { flex-basis: 84px; } .rz-z b { font-size: 13px; } .rz-z small { font-size: 9px; letter-spacing: 0; } }

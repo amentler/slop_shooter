@@ -309,7 +309,7 @@
       return shut + '<div class="b-segs">' + seg('bank', 'Workbench', S.shop === 'bank') + seg('meine', 'Recipes', S.shop === 'meine') + '</div>' + (S.shop === 'bank' ? bankHtml(mode) : '<div class="b-scroll shop">' + builtHtml() + '</div>' + pickHtml());
     }
     let h = '<div class="b-segs fuenf">' + seg('waffen', 'Buy', S.shop === 'waffen') + seg('schiffe', 'Ships', S.shop === 'schiffe', SP.bessereWahl() ? ' punkt' : '') + seg('meine', 'Recipes', rec) + seg('bank', 'Workbench', S.shop === 'bank') + seg('verkauf', 'Sell', S.shop === 'verkauf') + '</div>';
-    if (rec) h += '<div class="b-segs zwei">' + seg('meine', 'Mine', S.shop === 'meine', ' klein') + seg('rezepte', 'New', S.shop === 'rezepte', ' klein') + '</div>';
+    if (rec) h += '<div class="b-segs zwei mw">' + seg('meine', 'Mine', S.shop === 'meine', ' klein') + seg('rezepte', 'New', S.shop === 'rezepte', ' klein') + UI.rezeptblatt.wurfKnopf(S.shop === 'rezepte') + '</div>';
     if (S.shop === 'bank') return h + bankHtml();
     if (S.shop === 'verkauf') return h + UI.verkauf.html();
     if (S.shop === 'schiffe') return h + '<div class="b-scroll hg">' + UI.schiffe.html() + '</div>';
@@ -322,9 +322,11 @@
     if (S.shop === 'rezepte') return h + (offer.length ? '<div class="inv recs">' + offer.map(function (id) {
         const d = SP.MODULES[id], da = S.kauf.indexOf(id) >= 0;
         return '<button class="tile rcp' + (da ? ' da' : '') + (S.offer === id ? ' sel' : '') + '" style="--tint:' + esc(d.color) + '" data-act="pickOffer" data-arg="' + esc(id) + '" title="' + esc(plain(d.name)) + '">' + icon(id + ':1') + (da ? '<span class="t-da" aria-label="purchased">✓</span>' : '') + tname(d.name) + '</button>';
-      }).join('') + '</div></div>' + pickSheet(S.offer + ':1', '', '', got ? '<span class="b-da ok" role="status">✓ Purchased</span>' + btn('showRecipe', S.offer, 'Build ▸') : btn('buyRecipe', S.offer, 'Buy recipe ' + cr(price), 'pri', s.credits < price))
+      }).join('') + '</div>' + UI.rezeptblatt.wurfHinweis() + '</div>' + pickSheet(S.offer + ':1', '', UI.rezeptblatt.html(S.offer, got), got ? '<span class="b-da ok" role="status">✓ Purchased</span>' + btn('showRecipe', S.offer, 'Build ▸') : btn('buyRecipe', S.offer, 'Buy recipe ' + cr(price), 'pri', s.credits < price))
       : '<p class="dim hint">' + (SP.recipeList().length > SP.knownRecipes().length ? 'New ones arrive after the next flight.' : 'You know all of the trader\'s recipes.') + '</p></div>');
   };
+  /* Das Angebot wurde neu gewürfelt: Reihenfolge und Haken gelten nicht mehr, die Liste beginnt oben, das erste Rezept ist gewählt */
+  B.neuesAngebot = function () { S.reihe = []; S.kauf = []; S.offer = SP.offer()[0] || null; redraw(); const z = document.querySelector('.p-haendler .b-scroll'); if (z) z.scrollTop = 0; };
   /* Verkauft ein Exemplar; arg = Waffenschlüssel oder Upgrade-Art. */
   B.sell = function (arg) {
     const r = SP.act.sell(arg, 1);
