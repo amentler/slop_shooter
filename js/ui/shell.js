@@ -136,11 +136,24 @@
     o.innerHTML = '<div class="box"><h2>Pause</h2>' + btn('resume', '', 'Resume', 'pri') + btn('options', '', ZAHNRAD + 'Options') + btn('retry', '', st ? 'Restart stage' : 'Restart') + btn('quit', '', lastIdx === 'test' ? 'Leave the Proving Ground' : SP.runLive() === lastIdx ? 'To the way station' : 'Abort mission') +
       UI.zeichen.legende() + '<p class="dim">Controls: drag or WASD/arrow keys · Ability: button or Space · Toggle weapons: 1–6 · Pause: P/Esc</p></div>';
   };
+  /* Niederlage in ein bis zwei Zeilen: wodurch das Schiff fiel und wie knapp es war. v = der Versuch aus dem Flugbericht (S.letzter,
+     js/game/bericht.js): durch = Urheber des letzten Treffers, art = sein Angriff, boss = [Name, Sekunden, Restleben in %], welle =
+     [erschienene, alle Gegner der Etappe], e und von = Etappe und ihre Zahl. Ohne Bericht (Entwicklerlauf) oder ohne Niederlage: nichts. */
+  const ANGRIFF = { Ramming: 'collision', Shot: 'shot', Beam: 'beam', Arc: 'arc', Wave: 'shockwave' }, KNAPP = 20;
+  UI.ursache = function (v) {
+    if (!v || v.aus !== 'verloren') return '';
+    const z = [], wer = v.durch && v.durch !== 'Environment' ? v.durch : '', wie = ANGRIFF[v.art], rest = v.boss ? v.boss[2] : 0, w = v.welle || [0, 0];
+    if (wer) z.push('Final hit: <b>' + esc(wer) + '</b>' + (wie ? ' · ' + wie : ''));
+    else if (v.durch) z.push('Final hit: <b>a hazard in the field</b>');
+    if (rest > 0) z.push('<span class="' + (rest <= KNAPP ? 'knapp' : '') + '">' + (rest <= KNAPP ? 'So close: ' : '') + '<b>' + esc(v.boss[0]) + '</b> had ' + (rest <= KNAPP ? 'only ' : '') + '<b>' + rest + '%</b> health left</span>');
+    else if (!v.boss && w[1] > 0) z.push('<b>' + Math.min(99, Math.round(100 * w[0] / w[1])) + '%</b> of the way to the ' + (v.e < v.von ? 'guardian' : 'boss'));
+    return z.length ? '<p class="ursache">' + z.join('<br>') + '</p>' : '';
+  };
   UI.onMissionEnd = function (r) {
-    const o = $('overlay'), more = r.win && r.idx + 1 < SP.LEVELS.length, st = SP.runStage(r.idx);
+    const o = $('overlay'), more = r.win && r.idx + 1 < SP.LEVELS.length, st = SP.runStage(r.idx), S = SP.game.S;
     o.className = 'on';
     const hilfe = r.win ? 0 : SP.hilfe(r.idx), neu = r.win ? null : SP.bessereWahl();
-    o.innerHTML = '<div class="box ' + (r.win ? 'win' : 'lose') + '"><h2>' + (r.win ? 'Mission complete' : 'Ship destroyed') + '</h2>' +
+    o.innerHTML = '<div class="box ' + (r.win ? 'win' : 'lose') + '"><h2>' + (r.win ? 'Mission complete' : 'Ship destroyed') + '</h2>' + (r.win ? '' : UI.ursache(S && S.letzter)) +
       '<p class="bericht">Kills: ' + r.kills + '<br>Collected: ' + cr(r.earned, true) + (r.reward ? '<br>Mission reward: ' + cr(r.reward, true) : '') +
       (r.first ? '<br>First-clear bonus: ' + cr(r.first, true) : '') + (r.salvage ? '<br>Salvage: ' + cr(r.salvage, true) : '') + (r.bonus || r.salvage ? '<br>Total: ' + cr(r.earned + r.bonus + (r.salvage || 0), true) : '') +
       '<br>Balance: ' + cr(SP.save.credits, true) +

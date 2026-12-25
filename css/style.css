@@ -658,6 +658,9 @@ button.b-out { cursor: pointer; } button.b-out:active { filter: brightness(1.3);
 .box h2 { letter-spacing: .14em; text-transform: uppercase; color: var(--c-text-hi); text-shadow: 0 0 12px var(--c-main); }
 .box.win { border-color: var(--c-hull); } .box.win h2 { text-shadow: 0 0 12px var(--c-hull); }
 .box.lose { border-color: var(--c-danger); } .box.lose h2 { text-shadow: 0 0 12px var(--c-danger); }
+/* Niederlage: wodurch und wie knapp (UI.ursache in js/ui/shell.js) */
+.box .ursache { margin: -2px 0 0; padding: 7px 8px; font-size: 14px; line-height: 1.4; color: var(--c-text); border-radius: var(--r-m); background: rgba(255,77,109,.1); } .box .ursache b { color: var(--c-text-hi); }
+.box .ursache .knapp, .box .ursache .knapp b { color: var(--c-credits); }
 /* lange Fundliste: nur der Bericht rollt, Überschrift und Knöpfe bleiben im Bild (im Querformat notfalls das ganze Fenster) */
 .box, .box .bericht { scrollbar-width: thin; scrollbar-color: var(--c-main) transparent; }
 .box { max-height: calc(100% - 24px); overflow-y: auto; touch-action: pan-y; } .box > * { flex: none; } .box .btn { min-height: 44px; }
