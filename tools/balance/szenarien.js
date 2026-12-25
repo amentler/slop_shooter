@@ -1,5 +1,5 @@
 /* Messung der 30 Szenarien (js/data/szenarien.js) mit dem Messpiloten aus bal.js. Läuft als Modus der Messseite, Aufruf: szenarien.ps1.
-     ?m=szenarien   misst; &teil=2/6 nur ein Teil (reihum verteilt) · &nur=m10-stark,m9-knapp · &mis=7,10 (ab 1) · &art=stark
+     ?m=szenarien   misst; &teil=2/6 nur ein Teil (reihum verteilt) · &nur=m11-stark,m9-knapp · &mis=7,10 (ab 1) · &art=stark
                     &nur=pr-nyx2 auch Einsätze und Proben mit geliehener Ausrüstung · &waffen=drohne:4,… ersetzt die Waffen (mit nur)
                     &seeds=1,2,3 Zufallsreihen (Vorgabe, Schnellmodus: je Sechstel rund eine Minute; für Entscheidungen 1 bis 8) · &max=6 höchstens so viele Versuche je Mission · &pilot=4 Güteklasse
                     &voll=1 ohne Drosselung der Feuerrate · &etappen=1 zusätzlich eine Zeile je Etappe · &set=… wie in bal.js (Regler ausprobieren)
@@ -9,7 +9,7 @@
      ?m=sztempo     Tempo, Wendigkeit und Flugzeit je Schiff
      ?m=wendig      Nutzen gekaufter Wendigkeit bei verschiedenen Grenzen SP.ZIEHEN (&grenzen=2.5,2,1.8)
      ?m=zug         Wischer eines Daumens (ruckfrei beschleunigt) bei verschiedenen Grenzen: Spitze des Schiffs, größter Rückstand auf den Finger, Nachlauf; &grenzen=2.5,2,1.8 (SP.ZIEHEN) &finger=1.25,1 (SP.FINGER)
-     ?m=spiegel     Einsatz „Spiegelbild“ mit eigener Ausrüstung: Schiff aus &von=m9-passend (mehrere möglich), davon die ersten 1, 2, 3 … Waffen (&waffen=0,1,3,9; 0 = Startwaffe); mit dem Bericht des Auftraggebers vergleichbar: &von=m10-stark&waffen=9&pilot=6
+     ?m=spiegel     Einsatz „Spiegelbild“ mit eigener Ausrüstung: Schiff aus &von=m9-passend (mehrere möglich), davon die ersten 1, 2, 3 … Waffen (&waffen=0,1,3,9; 0 = Startwaffe); mit dem Bericht des Auftraggebers vergleichbar: &von=m11-stark&waffen=9&pilot=6
      ?m=szwerte     nur rechnen: Schaden, Hitze, Leben und Neupreis jeder Ausrüstung
      ?m=endlos      eine Etappe des Endlosmodus mit der Ausrüstung von Szenarien, frei geflogen (nichts wird gebucht): &von=m3-knapp,m3-passend · &nr=3 Etappe ·
                     &art=schiff,neu · &c=3 geschaffte Missionen · &seeds · &pilot=6
@@ -32,9 +32,7 @@
     const b = z[0].map(function (x, i) { return Math.max.apply(null, z.map(function (r) { return String(r[i]).length; })); });
     z.forEach(function (r) { T.log(r.map(function (c, i) { return String(c).padEnd(b[i]); }).join(' | ').replace(/\s+$/, '')); });
   }
-  /* Kampfkraft = Wurzel aus Dauerschaden mal (Hülle + Schild), gemessen in der Kampagne beim ersten Start jeder Mission (BALANCE.md 18.1).
-     Regel für die Ausrüstungen ab Mission 7 (davor: Geldkurve, ausruestung.js): knapp 55 bis 75 % davon, passend 80 bis 100 %, stark 105 bis 130 %, auf 2 Punkte genau. Ausnahmen: Startausrüstung und Aegis des Auftraggebers. */
-  const KRAFT = [114, 220, 372, 506, 597, 942, 1210, 1356, 2047, 2397], BAND = { knapp: [55, 75], passend: [80, 100], stark: [105, 130] };
+  /* Kampfkraft = Wurzel aus Dauerschaden mal (Hülle + Schild). Die Ausrüstungen selbst stammen aus der Geldkurve (ausruestung.js) */
   const oeffnen = function (SP) { SP.devForce = true; if (!SP.pruefstand.betreten()) throw new Error('Prüfstand geht nicht auf'); };
   function werte(SP) {
     const st = SP.shipStats(SP.save.ship), ws = SP.shipLoadout(st), H = SP.heatInfo(ws, st), E = SP.energieBilanz(st, ws);
@@ -42,12 +40,12 @@
   }
 
   M.szwerte = function (T) {
-    const SP = T.SP, z = [['Szenario', 'Schiff', 'Schaden/s', 'Kampfkraft %', 'Hitze : Kühlung', 'Energie', 'Hülle/Schild', 'Neupreis Tsd', 'Feuerraten gestellt']];
+    const SP = T.SP, z = [['Szenario', 'Schiff', 'Schaden/s', 'Kampfkraft', 'Hitze : Kühlung', 'Energie', 'Hülle/Schild', 'Neupreis Tsd', 'Feuerraten gestellt']];
     oeffnen(SP);
     wahl(T).forEach(function (s) {
-      const c = SP.szenario.laden(s), w = werte(SP), p = SP.szenario.wert(s), k = 100 * Math.sqrt(w.dps * w.hp) / KRAFT[s.m];
+      const c = SP.szenario.laden(s), w = werte(SP), p = SP.szenario.wert(s), k = Math.sqrt(w.dps * w.hp);
       const fehlt = s.waffen.concat(s.co || []).filter(Boolean).length - c.waffen.filter(Boolean).length;
-      z.push([s.id, SP.SHIPS[s.schiff].name, f0(w.dps), f0(k) + (!BAND[s.art] ? '' : k < BAND[s.art][0] - 2 ? ' zu wenig' : k > BAND[s.art][1] + 2 ? ' zu viel' : ''), f1(w.H.gen) + ' : ' + f1(w.H.cool), w.E.leerNach === Infinity ? 'reicht' : 'leer ' + f0(w.E.leerNach) + ' s', f0(w.st.hull) + '/' + f0(w.st.shield), f0(p.summe / 1000), c.waffen.filter(Boolean).map(function (k) { const x = SP.parseKey(k); return x.soll + '/' + x.rate; }).join(' ') + (fehlt ? ' FEHLT ' + fehlt : '')]);
+      z.push([s.id, SP.SHIPS[s.schiff].name, f0(w.dps), f0(k), f1(w.H.gen) + ' : ' + f1(w.H.cool), w.E.leerNach === Infinity ? 'reicht' : 'leer ' + f0(w.E.leerNach) + ' s', f0(w.st.hull) + '/' + f0(w.st.shield), f0(p.summe / 1000), c.waffen.filter(Boolean).map(function (k) { const x = SP.parseKey(k); return x.soll + '/' + x.rate; }).join(' ') + (fehlt ? ' FEHLT ' + fehlt : '')]);
     });
     tabelle(T, z);
     return 'szwerte';

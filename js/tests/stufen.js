@@ -20,8 +20,8 @@
       const r = JSON.stringify([S.stufe, S.L.id, S.L.boss, S.L.hpMul, S.queue, lied, waffen, SP.game.sys.gegnerTempo(), SP.game.sys.ansage(null, 1), SP.hilfeRegel(S.idx), SP.dropLevels(SP.stufe(S.idx)), ['vorhalt', 'zielt', 'faecher', 'tempo', 'takt', 'flug'].map(function (k) { return SP.foe(k, S.stufe); })]);
       G.stop(); return r;
     };
-    const vorher = LV.map(function (l) { return flug(l.id); }), alt = LV.map(function (l) { return l.id; }), szen = SP.SZENARIEN.every(function (s) { return LV[s.m] && s.id.indexOf('m' + LV[s.m].stufe + '-') === 0; });
-    ok('S Szenarien zeigen auf die Mission ihrer Stufe', szen);
+    const vorher = LV.map(function (l) { return flug(l.id); }), alt = LV.map(function (l) { return l.id; }), szen = SP.SZENARIEN.every(function (s) { return LV[s.m] && (LV[s.m].id === s.mis || LV[s.m].stufe === SP.MISSION[s.mis].stufe); });
+    ok('S Szenarien zeigen auf ihre Mission; gibt es sie in dieser Fassung nicht, auf die derselben Stufe', szen);
 
     const probe = Object.assign({}, LV[n0 - 2], { id: 'probe-elf', name: 'Probe', first: 1000 });
     LV.splice(n0 - 1, 0, probe);

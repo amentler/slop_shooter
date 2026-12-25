@@ -35,11 +35,11 @@ const WEG = {
   'm3-knapp': ['phantom'], 'm3-passend': ['igel'], 'm3-stark': ['phantom'],
   'm4-knapp': ['phantom', 'falke'], 'm4-passend': ['phantom', 'tandem'], 'm4-stark': ['phantom', 'dynamo'],
   'm6-knapp': ['phantom', 'schildwall'], 'm6-passend': ['phantom', 'corsair'], 'm6-stark': ['phantom', 'posten'],
-  'm7-knapp': ['phantom', 'corsair'], 'm7-passend': ['phantom', 'posten'], 'm7-stark': ['phantom', 'banshee'],
-  'm8-knapp': ['phantom', 'posten'], 'm8-passend': ['phantom', 'banshee'], 'm8-stark': ['phantom', 'corsair', 'aegis'],
-  'm9-knapp': ['phantom', 'corsair', 'banshee'], 'm9-passend': ['phantom', 'corsair', 'aegis'], 'm9-stark': ['phantom', 'corsair', 'seraph'],
-  'm10-knapp': ['phantom', 'corsair', 'aegis'], 'm10-passend': ['phantom', 'corsair', 'seraph'], 'm10-stark': ['phantom', 'corsair', 'aegis', 'seraph'],
-  'm11-knapp': ['phantom', 'corsair', 'aegis'], 'm11-passend': ['phantom', 'corsair', 'aegis', 'seraph']
+  'm7-knapp': ['phantom', 'posten'], 'm7-passend': ['phantom', 'posten'], 'm7-stark': ['phantom', 'corsair'],
+  'm8-knapp': ['phantom', 'posten'], 'm8-passend': ['phantom', 'corsair'], 'm8-stark': ['phantom', 'corsair', 'aegis'],
+  'm9-knapp': ['phantom', 'corsair', 'banshee'], 'm9-passend': ['phantom', 'corsair', 'aegis'], 'm9-stark': ['phantom', 'corsair', 'aegis'],
+  'm10-knapp': ['phantom', 'corsair', 'aegis'], 'm10-passend': ['phantom', 'corsair', 'seraph'], 'm10-stark': ['phantom', 'corsair', 'aegis'],
+  'm11-knapp': ['phantom', 'corsair', 'aegis'], 'm11-passend': ['phantom', 'corsair', 'seraph']
 };
 /* Funde je Sieg: Waffen je Platz, Sekunden im Flug. In den Wellenmissionen gemessen (camp, Pilot 6), in den Konzeptmissionen nach ihrer Dauer geschätzt. Ein gescheiterter Flug bringt den Anteil TEIL davon. */
 const WAFFEN = [5, 8, 2, 9, 5, 11, 2, 11, 6, 6, 11], ZEIT = [112, 149, 58, 170, 120, 290, 100, 300, 150, 200, 320], TEIL = 0.6, SAMMELT = 0.8, RAUSCH = 1.1, KASSE = 0.93;
@@ -158,7 +158,7 @@ return { SP: SP, WEG: WEG, rechne: rechne };
 if (!NODE) {
   window.BALMODI.ausr = function (T) {
     const SP = T.SP; SP.zufall = T.win.Math; const R = rechner(SP), nur = T.list('nur', '');
-    SP.SZENARIEN.filter(function (s) { return R.WEG[s.id] && nur.indexOf(s.id) >= 0; }).forEach(function (s) { const t0 = Date.now(), x = R.rechne(s, +(T.q.get('reihen') || 5), true); T.log(x.text + ' | ' + Math.round((Date.now() - t0) / 1000) + ' s'); T.log('ZEILE ' + s.id + ' ' + x.werte); });
+    SP.SZENARIEN.filter(function (s) { return R.WEG[s.id] && nur.indexOf(s.id) >= 0; }).forEach(function (s) { const t0 = Date.now(); let x; try { x = R.rechne(s, +(T.q.get('reihen') || 5), true); } catch (e) { T.log(e.message); return; } T.log(x.text + ' | ' + Math.round((Date.now() - t0) / 1000) + ' s'); T.log('ZEILE ' + s.id + ' ' + x.werte); });
     return 'ausr';
   };
   return;

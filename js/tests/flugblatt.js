@@ -60,7 +60,7 @@
     ok('F ohne Datum vom Server nennt der Bericht den Stand als Prüfsumme', kt.indexOf('Version checksum only, game values ' + F.daten() + '-' + F.alles()) > 0 && F.lesen(kt)[0].kopf.alles === F.alles());
 
     /* Deckel: 60 volle Einträge */
-    const viel = []; for (let i = 0; i < 60; i++) viel.push(Object.assign(JSON.parse(JSON.stringify(e2)), { sz: SP.SZENARIEN[i % 30].id })); Z.roh(JSON.stringify(viel)); UI.show('szenarien'); UI.actions.szStart('m1-knapp|boss'); laufe(6); G.stop();
+    const viel = []; for (let i = 0; i < 60; i++) { const s = SP.SZENARIEN[i % 30], x = Object.assign(JSON.parse(JSON.stringify(e2)), { sz: s.id }); if (x.info) x.info.name = s.name; viel.push(x); } Z.roh(JSON.stringify(viel)); UI.show('szenarien'); UI.actions.szStart('m1-knapp|boss'); laufe(6); G.stop();
     const l = Z.alle(), len = JSON.stringify(l).length; ok('F der Speicher der Szenarien bleibt unter ' + Z.ZEICHEN + ' Zeichen, jedes Szenario behält einen Bericht (' + len + ')', len <= Z.ZEICHEN && l.length === 60 && Z.blaetter().length === 30 && l[59].fluege[0].mess.verlauf); UI.show('menu'); B.loeschen();
 
     /* Kampagne: gleiche Werte, Verlauf nur beim letzten Flug, Knopf nur im Entwicklermodus */
