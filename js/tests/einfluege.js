@@ -101,4 +101,5 @@
     ok('Y Verfolger fallen auch mit Waffen nach vorn und geben Münzen; mit Heckwaffe fallen sie schon hinter dem Schiff', vor.hinten === false && !vor.gone && vor.geld > 0 && mitHeck.hinten === true && mitHeck.geld > 0);
     SP.resetSave();
   });
+  SP.selftests[SP.selftests.length - 1].fassung = 1;   // rechnet mit den zehn alten Missionen (js/main.js, selftest)
 })();

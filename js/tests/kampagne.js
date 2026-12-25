@@ -49,11 +49,11 @@
     UI.show('menu'); UI.show('kampagne'); const a4 = an() === 3;
     ok('K Die nächste offene Mission ist gewählt, ein Tipp auf Start genügt; Antippen wechselt, Gesperrtes startet nicht', a1 && a2 && a3 && a4);
     const start = UI.actions.start; let flog = ''; UI.actions.start = function (i) { flog = i; }; tap('.ka-b [data-act="start"]'); UI.actions.start = start;
-    ok('K Startknopf fliegt die gewählte Mission; Zeichen für geschafft, gesperrt und Bosswaffe stimmen', flog === '3' && document.querySelectorAll('.ka-t .ka-ok').length === 3 && document.querySelectorAll('.ka-t[data-arg] .ka-zu').length === LV.length - 4 && document.querySelectorAll('.ka-t .wicon').length === 3);
+    ok('K Startknopf fliegt die gewählte Mission; Zeichen für geschafft, gesperrt und Bosswaffe stimmen', flog === '3' && document.querySelectorAll('.ka-t .ka-ok').length === 3 && document.querySelectorAll('.ka-t[data-arg] .ka-zu').length === LV.length - 4 && document.querySelectorAll('.ka-t .wicon').length === LV.slice(0, 3).filter(function (l) { return l.boss; }).length);
     stand(5, true); const h = q('.ka-b').textContent, e1 = an() === 5 && /Etappe 2/.test(q('.st-btns .pri').textContent) && !!q('[data-act="runQuit"]') && /Verstärkung/.test(h) === SP.hilfe(5) > 0 && SP.hilfe(5) > 0 && !!q('.ka-t.dran .ka-et');
     const schiff = SP.bessereWahl(), e2 = !!schiff && tap('[data-act="zumSchiff"]') && UI.view() === 'hangar';
     ok('K Laufender Einsatz: gewählt, Weiter und Von vorn, Verstärkung; der Hinweis auf ein stärkeres Schiff führt in den Hangar', e1 && e2);
-    stand(LV.length); const f1 = tap('[data-act="rueckblick"]'); if (UI.actions.abEnde) UI.actions.abEnde('kampagne'); stand(1);
+    stand(LV.length); tap('[data-act="kaExtra"]'); const f1 = tap('[data-act="rueckblick"]'); if (UI.actions.abEnde) UI.actions.abEnde('kampagne'); stand(1);
     ok('K Rückblick nur nach dem Ende; kein Eintrag für den Endlosmodus', f1 && !q('[data-act="rueckblick"]') && !q('.ka [data-act="endlosMenu"]') && document.querySelectorAll('.ka-t').length === LV.length);
     UI.show('menu'); SP.importSave(keep);
   });

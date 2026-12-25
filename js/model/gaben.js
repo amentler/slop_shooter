@@ -8,12 +8,12 @@
   const SP = window.SP, A = SP.act, rein = function (t) { return t.replace(/\u00AD/g, ''); };
   const waffe = function (k, max) { const p = SP.parseKey(k), l = Math.min(max, p.lvl); SP.invAdd(p.id, l, 1); return rein(SP.MODULES[p.id].name); };
   SP.GABEN = {
-    glimmer: { mission: 'schleich', zeile: 'Glimmer, a companion that gathers coins', gib: function () { return 'Glimmer, your new companion'; } },
-    leihwaffe: { mission: 'ez-morgenstern', zeile: 'One of the five borrowed weapons', gib: function (L) {
+    glimmer: { mission: 'schleich', zeile: 'Glimmer, a coin-gathering friend', gib: function () { return 'Glimmer, your new companion'; } },
+    leihwaffe: { mission: 'ez-morgenstern', zeile: 'A borrowed weapon', gib: function (L) {
       const l = SP.EINSAETZE.filter(function (e) { return e.id === L.leih; })[0].waffen, neu = l.filter(function (k) { return !SP.knows(SP.parseKey(k).id); }), w = neu.length ? neu : l; return waffe(w[Math.floor(SP.rng() * w.length)], 4); } },
     kuehler: { mission: 'kernschmelze', zeile: 'Weapon Cooler, level 4', gib: function () { SP.gearAdd('wkuehler', 4); return 'Weapon Cooler, level 4'; } },
     ebenbild: { mission: 'spiegelbild', zeile: 'A wingman shaped like your ship', gib: function () { SP.save.wing = Math.min(SP.WING_MAX, SP.save.wing + 1); return 'Wingman in the shape of your ship'; } },
-    doppel: { mission: 'echo', zeile: 'Your main weapon a second time', gib: function () {
+    doppel: { mission: 'echo', zeile: 'Twin of your main weapon', gib: function () {
       const s = SP.save, k = s.slots.filter(function (x) { return x && SP.parseKey(x); })[0] || Object.keys(s.inv).filter(function (x) { return SP.parseKey(x); }).sort(function (a, b) { return SP.parseKey(b).lvl - SP.parseKey(a).lvl; })[0];
       return k ? waffe(k, 8) : null; } }
   };

@@ -28,3 +28,5 @@
     leib(c, e, t, fl); if (!e.herz) return; const s = e.seg[1]; c.save(); c.translate(s.x, s.y); herz(c, e.herz, t, fl); c.restore();
   };
 })();
+/* Todesarten wie die der Bosse, zu denen sie gehören */
+Object.assign(window.SP.fx.deaths.MAP, { bosskopf: 'ausbrennen', bossherz: 'dematerialisieren' });

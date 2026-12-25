@@ -80,7 +80,7 @@
       r.leer = !S.enemies.some(function (e) { return e.def.rand && !e.dead && e.enge; }); return r;
     }); };
     let l0 = {}; const schlecht = []; let gaenge = 0;
-    LV.forEach(function (L, idx) { SP.stagesOf(L).forEach(function (s) { (s.terrain || []).forEach(function (d) {
+    SP.missionen().forEach(function (L, idx) { SP.stagesOf(L).forEach(function (s) { (s.terrain || []).forEach(function (d) {
       if (d.kind !== 'gang') return; gaenge++; const r = enge(idx, d, ''), q = enge(idx, d, 'tot'), x = enge(idx, d, 'eis');
       if (r.paar !== 2 || r.max !== 2 || !r.oben || !r.wand || r.sprung || r.zugleich || !r.lagen || !r.weich || r.prall || r.fremd || !r.leer) schlecht.push(L.id + ' ' + JSON.stringify(r));
       if (q.spaet) schlecht.push(L.id + ' schießt nach dem Abschuss'); if (!x.wand || !x.leer) schlecht.push(L.id + ' eingefroren');
@@ -95,7 +95,7 @@
     }));
     /* Wandgeschütze: die Wand darunter ragt nicht weiter in den Gang als ihr Sockel (Spiegelgassen: dort treffen Abpraller) */
     const zu = [];
-    LV.forEach(function (L) { SP.stagesOf(L).forEach(function (s) { (s.terrain || []).forEach(function (d) {
+    SP.missionen().forEach(function (L) { SP.stagesOf(L).forEach(function (s) { (s.terrain || []).forEach(function (d) {
       if (d.kind === 'gang' && !d.spiegel) (d.guns || []).forEach(function (g) { const k = g[1] === 'l' ? 0 : 1; if (g[0] > 0 && d.walls[g[0] - 1][k] > d.walls[g[0]][k] + 0.03) zu.push(L.id + ' ' + g.join('')); });
     }); }); });
     ok('X kein Wandgeschütz steht in einer Nische, in die kein Schuss von unten kommt' + (zu.length ? ': ' + zu.join(', ') : ''), !zu.length);

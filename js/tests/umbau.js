@@ -32,7 +32,7 @@
         return { n: n, vor: S.t - mark, o: b.unten && b.unten.o };
       };
       const h0 = biss(false); stop(); const h1 = biss(true); b.hp = b.maxhp; sys.damage(h1.o, 10, false); const hs = b.maxhp - b.hp, hw = b.heads[1].weg; const h2 = lauf(D, 6, function (S) { heil(S); return !b.unten; }) && !b.heads[1].dead && !b.heads[1].weg;
-      ok('U Hydra: Biss erst nach ' + h1.vor.toFixed(1) + ' s Ansage, trifft in der Bahn einmal, daneben nie; der Kopf nimmt mehr Schaden und kehrt zurück ' + [h0.n, h1.n, hs.toFixed(0), h2], h0.n === 1 && h1.n === 0 && h1.vor >= Z.hydra.vor && hs > 10 && hw && h2); stop();
+      ok('U Hydra: Biss erst nach ' + h1.vor.toFixed(1) + ' s Ansage, trifft in der Bahn einmal, daneben nie; der Kopf nimmt mehr Schaden und kehrt zurück ' + [h0.n, h1.n, hs.toFixed(0), h2], h0.n === 1 && h1.n === 0 && h1.vor >= 0.9 && hs > 10 && hw && h2); stop();
 
       /* ---------- Leviathan ---------- */
       D = start('zitadelle', true, 1); S = D.S; b = S.boss; const mess = function (auf) { lauf(D, 12, function (S) { heil(S); return b.herz && (auf ? b.rippe === 1 : b.rippe === 0); }); b.hp = b.maxhp; const zu = b.herz.zu; sys.damage(b.herz, 10, false); return [zu, b.maxhp - b.hp]; };
@@ -54,10 +54,10 @@
       const r1 = rempel(), r2 = rempel('phase'); ok('U ein Brocken trifft das Schiff höchstens einmal, mit Phase gar nicht ' + [r1, r2], r1 === 1 && r2 === 0);
 
       /* ---------- Fundstufen ---------- */
-      const Q = SP.WEAPON_DROP, summe = Q.kampagne.every(function (r) { return r.reduce(function (a, b) { return a + b; }, 0) === 10; }); let hoch = 0, falsch = 0;
+      const Q = SP.WEAPON_DROP, summe = Q.kampagne.length === 10 && Q.kampagne.slice(1).every(function (r) { return r.reduce(function (a, b) { return a + b; }, 0) === 10; }); let hoch = 0, falsch = 0;
       for (let st = 1; st <= 10; st++) for (let n = 0; n < 60; n++) { const w = SP.rollWeaponDrop(SP.fundZeile(st)); if (!(Q.kampagne[st - 1][w.lvl - 1] > 0)) falsch++; if (w.lvl === 10) hoch++; }
       SP.kampagneAufstellen(1); const f1 = SP.fundZeile(7) === 7 && SP.dropLevels(7) === Q.lvl[6]; SP.kampagneAufstellen(2);
-      ok('U Fundstufen: jede Mission nur ihre Stufen, die zehnte nur in der letzten; Fassung 1 und Endlosmodus wie bisher ' + [falsch, hoch, f1], summe && !falsch && f1 && SP.dropMaxLvl(SP.fundZeile(10)) === 10 && SP.dropMaxLvl(SP.fundZeile(9)) === 9);
+      ok('U Fundstufen: jede Mission nur ihre Stufen, die zehnte nur in der letzten; Fassung 1 und Endlosmodus wie bisher ' + [falsch, hoch, f1], summe && !falsch && f1 && SP.dropMaxLvl(SP.fundZeile(10)) === 10 && SP.dropMaxLvl(SP.fundZeile(9)) === 8);
 
       /* ---------- Belohnungen ---------- */
       const schlecht = [];

@@ -21,7 +21,7 @@
     id: 'echo', probe: true, name: 'Echo', boss: 'matriarchin', tint: '#ffb08a',
     desc: 'Im Leib eines Wesens, das sich jede Bewegung merkt. Wo du schon warst, fliegt dein Licht noch einmal: Sei diesmal woanders.',
     lohn: 'Später: deine Hauptwaffe ein zweites Mal',
-    hpMul: 13, dmgMul: 21, bossDmg: 0.44, creditMul: 130, reward: 240000, first: 300000, waves: [], terrain: [{ kind: 'brut', t: 0 }],
+    hpMul: 13, dmgMul: 21, bossDmg: 0.44, creditMul: 62, reward: 360000, first: 180000, waves: [], terrain: [{ kind: 'brut', t: 0 }],
     echo: [
       { name: 'Zwei Knoten', dauer: 20, auf: [17.6, 20], halt: 1.5, knoten: [[86, 0.42], [314, 0.42]],
         samen: [[[5.5, 'vorhang', 0.3], [8.5, 'r', 0.3], [11.5, 'vorhang', 0.7], [14, 'l', 0.35], [16.4, 'r', 0.25]], [[3.5, 'l', 0.3], [7, 'l', 0.2], [10, 'r', 0.4], [13, 'vorhang', 0.45], [15.2, 'r', 0.2], [17.8, 'l', 0.15]]],

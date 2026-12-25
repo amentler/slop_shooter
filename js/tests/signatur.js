@@ -131,4 +131,5 @@
     ok('Y jeder Boss führt seine Signaturwaffe: Vorform in Phase 1, ab Phase 2 ganz, angekündigt, höchstens fünf Geschosse je Salve (' + zahl.join(' ') + ')' + (fehl.length ? ': ' + fehl.join(', ') : ''), !fehl.length);
     SP.rng = keep; SP.resetSave();
   });
+  SP.selftests[SP.selftests.length - 1].fassung = 1;   // rechnet mit den zehn alten Missionen (js/main.js, selftest)
 })();

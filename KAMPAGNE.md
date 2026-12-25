@@ -1,6 +1,6 @@
 # Kampagne: elf Missionen, sechs davon Ausbau, fünf Konzept
 
-Stand 24.12.2026, Entwurf, nichts davon gebaut oder gemessen, wo es nicht dabeisteht. Vorgabe im Wortlaut: `SPIELDEFINITION.md`, Abschnitt 4. Alles hier ist [V].
+Stand 25.12.2026. Gebaut sind alle elf Missionen (Abschnitt 5); Zahlen in Abschnitt 4 sind Ziele, gemessen wird mit `?m=k2` (`tools/balance/kampagne2.js`). Vorgabe im Wortlaut: `SPIELDEFINITION.md`, Abschnitt 4. Alles hier ist [V].
 **Grundsatz:** Die Stärke steckt in einer **Stufe von 1 bis 10**, nicht mehr in der Missionsnummer. Mission 1 bis 9 haben die Stufe ihrer Nummer, Echo hat wie Mission 9 die Stufe 9, das Herzwerk die Stufe 10. Jede Stufe behält die erwartete Kampfkraft der heutigen Mission mit dieser Nummer. So bleibt das Austarierte brauchbar, und eine Mission mehr verschiebt keine Tabelle.
 
 ## 1. Reihenfolge
@@ -64,7 +64,7 @@ Vom Schleichflug unterscheidet sie sich klar: Dort ist gar nicht zu schießen di
 - **Ablauf.** Etappe 1: Ebenbilder tragen je eine der eigenen Waffen, eine nach der anderen; so lernt man, wie sie von vorn aussehen. Etappe 2: das Duell. Narziss ist der Spiegel: In Phase 1 zeigt er das Schiff mit zwei Waffen, in Phase 2 mit allen und dem Skill, in Phase 3 zerbricht das Bild, und er kämpft selbst.
 - **Der Kniff.** Das Bild fliegt immer spiegelverkehrt zum eigenen Schiff. Man lenkt es also mit: Wer es gegen einen Eiszapfen führt, zerschlägt seinen Schild und hat einige Sekunden freie Bahn.
 - **Gerecht mit jeder Ausrüstung.** Das Leben des Bildes richtet sich nach dem eigenen Dauerschaden, der Kampf dauert also immer etwa gleich lang. Seine Angriffe folgen den Regeln für Gegnerwaffen: angekündigt, höchstens fünf Geschosse je Salve, Schaden der Mission statt des eigenen.
-- **Hochformat.** Das Bild steht oben, hat die eigene Form in blassem Eislicht und ist nie mit dem eigenen Schiff zu verwechseln. Vor dem Start zeigt das Missionsblatt „Dein Gegner“ mit den eigenen Waffen.
+- **Hochformat.** Das Bild steht oben, hat die eigene Form in der Gegenfarbe. Beim Auftritt steht es dem Schiff erst in dessen eigenen Farben gegenüber und macht jede Bewegung nach; dann schlagen die Farben um. Unter dem Bossbalken stehen seine Waffen („Your …“). Vor dem Start zeigt das Missionsblatt „Dein Gegner“ mit den eigenen Waffen.
 - **Fehler** kosten Treffer wie sonst. Nach einer Niederlage ist die Werkstatt offen: Umbauen ist hier die eigentliche Antwort.
 - **Warum es Spaß macht.** Man bekommt vorgeführt, was man gebaut hat, und überlistet sich selbst.
 
@@ -134,7 +134,7 @@ Fortschritt ist nach Kennung gespeichert (`completed`, `run.at`), nur die Freiga
 
 Gebaut und noch nicht aktiv (`js/data/kampagne.js`, `js/model/kampagne.js`): Statt eines bloßen Merkers trägt jeder Stand die Fassung seiner Freigabe und die Kennungen von allem, was je offen war. Er lässt sich damit in jede Richtung und beliebig oft umrechnen; die Reihenfolge steht nur in einer Liste. Vor der ersten Umrechnung bleibt der alte Stand als Sicherung im Browser. Reicht der Speicher nicht für beides, geht der laufende Spielstand vor.
 
-Ebenso gebaut und nicht aktiv (`js/data/aufstellung.js`, `js/ui/sicherung.js`), anzusehen mit `?kampagne=2`, ohne dass etwas gespeichert wird: Konzeptmissionen in der Liste, Leihflugzeug in Mission 5, Start und Tafel der Zusatzeinsätze, Marke „New“, Vorauswahl, Überspringen des Schleichflugs nach drei Niederlagen, nur bekannte Bosse in neuen Endlosläufen, Zurückholen der Sicherung. Für die Umstellung fehlen noch die umgebauten Missionen 1, 2, 4, 6 und 8, Prämien, Beute und Fundstufen der Konzeptmissionen, Stärke 10 der Zusatzeinsätze nach dem Ende, die besonderen Belohnungen (Begleiter Glimmer, zweite Hauptwaffe) und die neuen Szenarien. Die Stufen der Konzeptmissionen sind vorerst die ihrer Proben (3, 3, 7, 9, 9).
+Ebenso gebaut und nicht aktiv (`js/data/aufstellung.js`, `js/ui/sicherung.js`), anzusehen mit `?kampagne=2`, ohne dass etwas gespeichert wird: Konzeptmissionen in der Liste, Leihflugzeug in Mission 5, Start und Tafel der Zusatzeinsätze, Marke „New“, Vorauswahl, Überspringen des Schleichflugs nach drei Niederlagen, nur bekannte Bosse in neuen Endlosläufen, Zurückholen der Sicherung. Dazu gekommen sind die umgebauten Missionen 1, 2, 4, 6 und 8 (`js/data/umbau.js`), Fundstufen, Prämien und besondere Belohnungen (`js/model/gaben.js`) und Stärke 10 der Zusatzeinsätze nach dem Ende. Die alten Missionen gleicher Kennung bleiben für den Endlosmodus und Fassung 1. Stufen der Konzeptmissionen: 3, 5, 7, 9, 9. Glimmer und die Gestalt des Wingman haben kein eigenes Feld im Spielstand, sie folgen aus der geschafften Mission. Es fehlen die neuen Szenarien; die 30 vorhandenen zeigen weiter auf die alten Kennungen.
 
 **Regel:** Offen ist künftig alles bis zum höchsten dieser Plätze: der Platz nach jeder geschafften alten Mission und der Platz der Mission, die zuletzt offen war. Zusatzeinsätze, die offen oder geschafft waren, bleiben offen, bis zum Ende der Kampagne mit ihren alten Werten.
 

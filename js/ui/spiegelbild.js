@@ -25,6 +25,21 @@
   A.sbStart = function () { if (SP.game.S) SP.game.stop(); probe = true; knopf.hidden = true; if (P.betreten()) A.szStart(E.id + '|mission'); };
   A.sbWerkstatt = function () { probe = true; UI.show('werkstatt'); };
   function werkstatt() { const q = eigen() && $('overlay').querySelector('[data-act="quit"]'); if (q) q.insertAdjacentHTML('beforebegin', btn('sbWerkstatt', '', 'Umrüsten')); }
+  /* Unter dem Bossbalken: die eigenen Waffen, die das Bild gerade trägt; die ladende leuchtet und steht mit Namen da */
+  const reihe = document.createElement('div'); reihe.id = 'sb-reihe'; reihe.hidden = true; document.getElementById('hud-boss').appendChild(reihe);
+  const hud = SP.game.sys.hud, name = function (k) { return esc(SP.MODULES[SP.parseKey(k).id].name); }; let zeigt = '', dran = '';
+  SP.game.sys.hud = function () {
+    hud.apply(this, arguments); const S = SP.game.S, e = S && S.sb && S.boss, m = e && e.type === 'spiegelbild' && e.mehr || [], z = m.map(function (x) { return x.key; }).join();
+    if (z !== zeigt) {
+      zeigt = z; dran = ''; reihe.hidden = !z; reihe.innerHTML = z && m.map(function (x) { return '<canvas width="64" height="64"></canvas>'; }).join('') + '<b></b>';
+      m.forEach(function (x, i) { SP.drawWeaponIcon(reihe.children[i].getContext('2d'), x.key, 64); });
+    }
+    if (!z) return;
+    let i = -1; m.forEach(function (x, k) { if ((x.k > 0 || x.n > 0) && (i < 0 || x.k > m[i].k)) i = k; });
+    const d = i < 0 && dran ? dran : String(i); if (d === dran) return; dran = d;
+    for (let k = 0; k < m.length; k++) reihe.children[k].classList.toggle('an', k === i); reihe.lastChild.innerHTML = i < 0 ? 'Your weapons' : 'Your ' + name(m[i].key);
+  };
+
   const pause = UI.onPause, ende = UI.onMissionEnd, zeig = UI.show;
   UI.onPause = function (v) { pause(v); if (v) werkstatt(); };
   UI.onMissionEnd = function (r) { ende(r); werkstatt(); };

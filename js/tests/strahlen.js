@@ -38,7 +38,7 @@
   /* Ganzer Bosskampf: 14 s je Phase, um seed versetzt; am Ende die letzte Zerstörungsstufe */
   SP.strahlProbe = function (id, seed, hz) {
     let e; const at = [1, 0.62, 0.45, 0.2], long = 14 + seed * 0.37;
-    return watch(SP.LEVELS.findIndex(function (l) { return l.boss === id; }), seed, hz, 4 * long + 4, function () { SP.game.sys.spawnBoss(); e = SP.game.S.boss; },
+    return watch(SP.missionen().findIndex(function (l) { return l.boss === id; }), seed, hz, 4 * long + 4, function () { SP.game.sys.spawnBoss(); e = SP.game.S.boss; },
       function (t) { e.hp = e.maxhp * at[Math.min(3, Math.floor(t / long))]; });
   };
   /* Ein normaler Gegner type mit der Strahlwaffe key: 20 s in Mission idx */
@@ -49,7 +49,7 @@
   /* Alle [Mission, Gegner, Waffe] mit Strahlwaffe aus SP.ARMS.carry */
   SP.strahlKeys = function () {
     const L = [];
-    SP.LEVELS.forEach(function (l, i) { const row = SP.ARMS.carry[l.stufe - 1]; Object.keys(row).forEach(function (type) { row[type].slice(1).forEach(function (key) { if (SP.game.sys.armKind(SP.buildWeapon(key)) === 'beam') L.push([i, type, key]); }); }); });
+    SP.missionen().forEach(function (l, i) { if (l.konzept) return; const row = SP.ARMS.carry[l.stufe - 1]; Object.keys(row).forEach(function (type) { row[type].slice(1).forEach(function (key) { if (SP.game.sys.armKind(SP.buildWeapon(key)) === 'beam') L.push([i, type, key]); }); }); });
     return L;
   };
   /* Fehler einer Mitschrift. most(Zeile) = erlaubte Strahlen je Angriff, reach = größter Abstand der Mündung vom Träger,

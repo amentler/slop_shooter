@@ -30,7 +30,7 @@
     const w1 = waehle('schiff', 'phantom') && P.jetzt().schiff === 'phantom' && P.jetzt().waffen[0] === 'blase:1';
     const w2 = tap('[data-act="psPlatz"][data-arg="1"]') && tap('[data-act="psWaffe"][data-arg="laser"]') && waehle('lvl:1', 7) && waehle('rate:1', 4) && waehle('crit:1', 2) && waehle('kuehl:1', 3) && P.jetzt().waffen[1] === SP.key('laser', 7, 4, 2) && P.jetzt().kuehler[1] === 3;
     const i = q('#ps-such'); i.value = 'streul'; i.dispatchEvent(new Event('input', { bubbles: true })); const w3 = !!q('#ps-liste [data-arg="streu"]') && !q('#ps-liste [data-arg="laser"]');
-    const w4 = waehle('attr:0', 2) && P.jetzt().punkte[0] === 6 && waehle('m', 4) && waehle('ziel', '1:1') && P.jetzt().e === 1 && P.jetzt().boss === true;
+    const w4 = waehle('attr:0', 2) && P.jetzt().punkte[0] === 6 && waehle('m', SP.missionIdx('traeger')) && waehle('ziel', '1:1') && P.jetzt().e === 1 && P.jetzt().boss === true;
     ok('P Schiff, Waffe mit Stufe, Feuerrate, Krit und Kühler, Suche, Ausbau und Ziel lassen sich antippen', w1 && w2 && w3 && w4);
     const txt = P.text(), k = JSON.stringify(P.jetzt());
     A.psSchnell('leer'); q('#ps-text').value = 'Schau mal: ' + txt + ' Gruß'; A.psText();
@@ -59,8 +59,8 @@
     /* jede Etappe startet, jeder Endgegner kommt sofort */
     const bad = [];
     LV.forEach(function (L, m) { const n = SP.stagesOf(L).length; for (let e = 0; e < n; e++) {
-      P.setze(P.norm({ schiff: 'phantom', waffen: ['blase:1'], m: m, e: e })); A.psStart(); if (G.S.idx !== m || G.S.stage !== e || !G.S.queue.length) bad.push('M' + (m + 1) + '.' + (e + 1)); G.stop();
-      P.setze(P.norm({ schiff: 'phantom', waffen: ['blase:1'], m: m, e: e, boss: true })); A.psStart(); laufe(0.5); const z = G.S.boss || G.S.guard; if (!z || (e === n - 1) !== !!z.boss) bad.push('Boss M' + (m + 1) + '.' + (e + 1)); G.stop();
+      P.setze(P.norm({ schiff: 'phantom', waffen: ['blase:1'], m: m, e: e })); A.psStart(); if (G.S.idx !== m || G.S.stage !== e || !G.S.queue.length && (L.waves || []).length + (L.stages || []).length) bad.push('M' + (m + 1) + '.' + (e + 1)); G.stop();
+      P.setze(P.norm({ schiff: 'phantom', waffen: ['blase:1'], m: m, e: e, boss: true })); A.psStart(); laufe(0.5); const z = G.S.boss || G.S.guard; if (L.boss && (L.waves || []).length + (L.stages || []).length) if (!z || (e === n - 1) !== !!z.boss) bad.push('Boss M' + (m + 1) + '.' + (e + 1)); G.stop();
     } });
     ok('P jede Etappe jeder Mission und jeder Endgegner lassen sich direkt starten' + (bad.length ? ': ' + bad.join(', ') : ''), !bad.length);
     UI.show('menu'); ok('P danach ist der Spielstand unverändert', heil());

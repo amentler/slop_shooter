@@ -15,12 +15,12 @@
   const karte = function (e, mehr) { const B = ALT[e.m]; return Object.assign({}, B, { stages: undefined, terrain: [], einfluege: [], tempo: 1, kulisse: B.id, stufe: e.m + 1 }, e.karte, mehr); };
   const satz = einsatz(SP.EINSAETZE, 'ez-morgenstern'), bild = einsatz(SP.PROBEN, 'spiegelbild');
   SP.MISSION = {
-    schleich: Object.assign({}, SP.SCHLEICH, { stufe: 3, konzept: true, frei: 3, gabe: 'glimmer' }),
-    'ez-morgenstern': karte(satz, { id: 'ez-morgenstern', desc: 'Five borrowed weapons, and every one has to be charged. Wait for the right moment: Fenris holds still for a second after each charge.',
-      leih: 'ez-morgenstern', konzept: true, stufe: 5, boss: 'fenris', bossHp: 0.17, bossDmg: 0.6, bossGeld: 20000, creditMul: 37, reward: 30000, first: 90000, gabe: 'leihwaffe' }),
-    kernschmelze: Object.assign({}, SP.KERNWERK, { stufe: 7, konzept: true, gabe: 'kuehler' }),
+    schleich: Object.assign({}, SP.SCHLEICH, { stufe: 3, konzept: true, frei: 3, first: 32500, gabe: 'glimmer' }),
+    'ez-morgenstern': karte(satz, { id: 'ez-morgenstern', desc: 'Five borrowed weapons, all to be charged. Fenris pauses after each attack.',
+      leih: 'ez-morgenstern', konzept: true, stufe: 5, boss: 'fenris', bossHp: 0.17, bossDmg: 0.6, bossGeld: 20000, creditMul: 37, reward: 30000, first: 57000, gabe: 'leihwaffe' }),
+    kernschmelze: Object.assign({}, SP.KERNWERK, { stufe: 7, konzept: true, first: 180000, gabe: 'kuehler', desc: 'Every shot heats the reactor. Take out the missile launchers, dodge the rest.' }),
     spiegelbild: karte(bild, { kulisse: undefined, konzept: true, stufe: 9, bossVon: 'narziss', gabe: 'ebenbild' }),
-    echo: Object.assign({}, SP.ECHO_LEVEL, { stufe: 9, probe: false, konzept: true, gabe: 'doppel' })
+    echo: Object.assign({}, SP.ECHO_LEVEL, { stufe: 9, probe: false, konzept: true, gabe: 'doppel', lohn: '', desc: 'It remembers every move. Your light flies again where you have been: be elsewhere.' })
   };
   /* Zusatzeinsatz mit zwei Gesichtern: Jedes Feld liest sich nach dem Spielstand aus der alten oder der starken Mission */
   const STARK = { traeger: [6.2, 0.26], spiegelmeer: [2.4, 0.25], zwielicht: [1.6, 0.29], treibjagd: [2, 0.3] };   // Leben des Bosses, bossDmg
@@ -35,11 +35,9 @@
   const mission = function (id) { return (K.aktiv > 1 && (SP.UMBAU[id] || extra[id])) || ALT.filter(function (l) { return l.id === id; })[0] || SP.MISSION[id]; };
   const setze = function (l, ids) { l.splice.apply(l, [0, l.length].concat(ids.map(mission))); };
   /* Schaltet auf die Fassung v um (die Listen bleiben dieselben Objekte). Im Spiel nur einmal beim Laden, sonst nur in Selbsttests. */
-  SP.kampagneAufstellen = function (v) { K.aktiv = v; setze(SP.LEVELS, K.plan[v]); setze(SP.ZUSATZ, K.zusatz[v]); };
-  if (K.aktiv === 1) return;
-  SP.kampagneAufstellen(K.aktiv);
-  /* Szenarien, Einsätze und Proben nennen ihre Mission als Platz in Fassung 1 */
-  const platz = function (m) { return SP.missionIdx(ALT[m].id); };
-  [SP.SZENARIEN, SP.EINSAETZE, SP.PROBEN].forEach(function (l) { l.forEach(function (s) { s.m = platz(s.m); }); });
-  SP.SCHLEICH.idx = platz(SP.SCHLEICH.idx); SP.MECH_PROBE.idx = platz(SP.MECH_PROBE.idx);
+  SP.kampagneAufstellen = function (v) { K.aktiv = v; setze(SP.LEVELS, K.plan[v]); setze(SP.ZUSATZ, K.zusatz[v]); plaetze.forEach(function (q) { q[0][q[1]] = SP.missionIdx(q[2]); }); };
+  /* Szenarien, Einsätze und Proben nennen ihre Mission als Platz in Fassung 1; ihr Platz wandert mit der Aufstellung */
+  const plaetze = [], merk = function (o, k) { plaetze.push([o, k, ALT[o[k]].id]); };
+  [SP.SZENARIEN, SP.EINSAETZE, SP.PROBEN].forEach(function (l) { l.forEach(function (s) { merk(s, 'm'); }); }); merk(SP.SCHLEICH, 'idx'); merk(SP.MECH_PROBE, 'idx');
+  if (K.aktiv !== 1) SP.kampagneAufstellen(K.aktiv);
 })();

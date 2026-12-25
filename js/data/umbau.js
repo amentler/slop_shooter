@@ -24,7 +24,7 @@
     arachne: { ab: 9, alle: 24 }
   };
   /* Schild normaler Gegner und Wächter (Felder: js/game/schild.js) */
-  SP.SCHILDTRAEGER = { normal: { teil: 0.9, nach: 4, rate: 0.15, pause: 6, farbe: '#7fd8ff' }, guard: { teil: 0.35, nach: 6, rate: 0.12, pause: 10, farbe: '#7fd8ff' } };
+  SP.SCHILDTRAEGER = { normal: { teil: 0.6, nach: 5, rate: 0.15, pause: 6, farbe: '#7fd8ff' }, guard: { teil: 0.35, nach: 6, rate: 0.12, pause: 10, farbe: '#7fd8ff' } };
   /* Brocken, die ins Loch stürzen (js/game/mech-brocken.js): vor = Ansage der Bahn, flug = Sekunden bis ins Loch, r = Radius, schaden = an Gegnern ohne Schild (mal hpMul),
      korona = Anteil, den ein Brocken vom Schild eines Bosses oder Wächters nimmt, eigen = am Schiff (mal dmgMul), loch = Ort des Lochs (Anteile des Felds) */
   SP.BROCKEN = { name: 'Falling Rock', vor: 1.3, flug: 1.5, r: 24, schaden: 60, korona: 0.4, eigen: 5, loch: [0.5, 0.17] };
@@ -33,6 +33,7 @@
   SP.UMBAU = {
     /* 1: Treibstofftanks. Erst einzeln neben Drohnen, dann eine Kette mitten in Schützen; Goliath schleppt sie neben seinen Türmen. */
     truemmer: bau('truemmer', {
+      bossDmg: 0.95,
       desc: 'Wreckage of an old fleet, and its fuel still drifts between the hulls. Shoot a tank and it takes everyone nearby with it.',
       terrain: [{ kind: 'tank', t: 7, stufe: 1, liste: [[0, 0.3], [2.6, 0.68]] }, { kind: 'tank', t: 21, stufe: 1 }, { kind: 'tank', t: 34, stufe: 2 }, { kind: 'tank', t: 47, stufe: 1, tempo: 60 }, { kind: 'tank', t: 56, stufe: 2 }],
       waves: [
@@ -66,7 +67,7 @@
     /* 4: Schließtore. Erst eins mit offener Gasse, dann Tore im Takt in einem Gang, dann beides eng hintereinander. Leviathans Rippen öffnen und schließen genauso. */
     zitadelle: bau('zitadelle', {
       desc: 'The enemy fortress shuts its gates in your face. Rush through or take the green lane. The Leviathan waits inside.',
-      stufe: 4, hpMul: 3, dmgMul: 4.2, bossDmg: 0.42, bossHp: 1.2, bossGeld: 12000, creditMul: 27, reward: 18000, first: 40000, druck: { every: 4.6, boss: 4.6, art: ['flanke', 'jagd', 'zange'] },
+      stufe: 4, hpMul: 3, dmgMul: 4.2, bossDmg: 0.42, bossHp: 1.6, bossGeld: 12000, creditMul: 27, reward: 18000, first: 40000, druck: { every: 4.6, boss: 4.6, art: ['flanke', 'jagd', 'zange'] },
       stages: [
         { name: alt('zitadelle').stages[0].name, dmg: 1.3, guard: wache('zitadelle', 0, { arm: 'ion:3', hp: 1700, cr: 4500 }),
           einfluege: [[7, 'quer', 'jaeger', 4, 'l'], [18, 'heck', 'drone', 3, 'treppe'], [27, 'sturz', 'jaeger', 5, 'r'], [40, 'heck', 'jaeger', 2, 'rand'], [45, 'zange', 'drone', 6, 'b']],
@@ -78,7 +79,7 @@
         { name: alt('zitadelle').stages[1].name, dmg: 1.05,
           einfluege: [[5, 'schraeg', 'jaeger', 4, 'r'], [36, 'schleife', 'drone', 6, 'l'], [44, 'heck', 'jaeger', 3, 'schiff'], [61, 'aufstieg', 'jaeger', 4, 'b']],
           terrain: [
-            { kind: 'gang', t: 9, speed: 60, step: 120, color: '#ff9ac4', walls: [[0.08, 0.08], [0.14, 0.1], [0.1, 0.16], [0.14, 0.14], [0.16, 0.1], [0.1, 0.14], [0.14, 0.14], [0.08, 0.08]], guns: [[2, 'l'], [4, 'r'], [6, 'l']] },
+            { kind: 'gang', t: 9, speed: 60, step: 120, color: '#ff9ac4', walls: [[0.08, 0.08], [0.14, 0.1], [0.1, 0.16], [0.14, 0.14], [0.16, 0.1], [0.1, 0.14], [0.14, 0.14], [0.08, 0.08]], guns: [[1, 'l'], [5, 'r'], [6, 'l']] },
             { kind: 'schott', t: 13, stufe: 2 }, { kind: 'schott', t: 19, stufe: 2 }, { kind: 'schott', t: 25, stufe: 2 },
             { kind: 'schott', t: 48, stufe: 3, abstand: 260 }
           ],
@@ -91,7 +92,7 @@
     /* 6: Mauern. Geröll, dann eine einzelne Mauer, der Wall mit Geschütz, zuletzt Mauern zwischen Minen. Arachne spinnt sie zwischen sich und das Schiff. */
     guertel: bau('guertel', {
       desc: 'A mined asteroid belt, sealed off by walls. Break the cracked plate, or a thick one for loot. Arachne spins her web here.',
-      stufe: 6, hpMul: 4.2, dmgMul: 5.6, bossDmg: 0.42, bossHp: 3, bossGeld: 33000, creditMul: 33, reward: 49000, first: 95000, druck: { every: 5, boss: 5, art: ['jagd', 'flanke', 'zange', 'peilung'] },
+      stufe: 6, hpMul: 4.2, dmgMul: 5.6, bossDmg: 0.42, bossHp: 3, bossGeld: 33000, creditMul: 33, reward: 49000, first: 66000, druck: { every: 5, boss: 5, art: ['jagd', 'flanke', 'zange', 'peilung'] },
       stages: [
         { name: alt('guertel').stages[0].name, dmg: 1.4, guard: wache('guertel', 0, { arm: 'schrot:5', hp: 3000, zeit: 15, cr: 6100 }),
           einfluege: [[7, 'quer', 'jaeger', 4, 'r'], [18, 'heck', 'drone', 3, 'treppe'], [32, 'schraeg', 'jaeger', 4, 'l'], [41, 'heck', 'jaeger', 2, 'schiff']],
@@ -110,8 +111,8 @@
     /* 8: Schilde. Stiller Anflug, dann einzelne Träger, dann Gruppen, dann ein Wächter mit Schild. Brocken stürzen auf gezeigter Bahn ins Loch und zerschlagen jeden Schild, durch den sie fliegen.
        Erebos trägt die Korona. */
     schlund: bau('schlund', {
-      desc: 'Everything falls into the hole, slowly at first. The guards wear shields: lasers break them, railguns ignore them, falling rocks smash them.',
-      stufe: 8, hpMul: 7, dmgMul: 12.4, bossDmg: 0.36, bossHp: 2, bossGeld: 99000, creditMul: 74, reward: 160000, first: 230000, druck: { every: 5, boss: 6, art: ['flanke', 'jagd', 'zange', 'peilung'] },
+      desc: 'Everything falls into the hole. The guards wear shields: lasers break them, falling rocks smash them.',
+      stufe: 8, hpMul: 7, dmgMul: 9.8, bossDmg: 0.37, bossHp: 2, bossGeld: 99000, creditMul: 74, reward: 160000, first: 230000, druck: { every: 5, boss: 6, art: ['flanke', 'jagd', 'zange', 'peilung'] },
       schilde: [{ panzer: 1 }, { panzer: 1, schuetze: 2, bollwerk: 1, guard: 1 }, { panzer: 1, schuetze: 2, jaeger: 3, spalter: 2, bollwerk: 2 }],
       stages: [
         { name: alt('schlund').stages[0].name, dmg: 1.1, druck: { every: 7, boss: 6, art: ['flanke', 'jagd'] }, guard: wache('schlund', 0, { arm: 'gauss:7', hp: 6500, zeit: 17, cr: 15000 }),
@@ -119,11 +120,11 @@
           /* die ersten zwanzig Sekunden: nur Geröll, das vorbeizieht, und ein einzelner Schildträger am Ende */
           terrain: [{ kind: 'meteore', t: 3, dur: 15, every: 1.7, size: [14, 32], fest: 0.3, speed: [45, 65] }, { kind: 'brocken', t: 25, n: 1, every: 3 }, { kind: 'brocken', t: 37, n: 2, every: 2.6 }, { kind: 'brocken', t: 49, n: 2, every: 2.2 }],
           waves: [[13, 'jaeger', 4, 0.6, 's'], [21, 'panzer', 1, 0, 0.5], [28, 'querlaeufer', 6, 0.42, 'v'], [32, 'panzer', 2, 1.2, 'v'], [38, 'schuetze', 4, 0.5, 's'], [43, 'spalter', 3, 0.7, 's'], [46, 'panzer', 2, 0.8, 'v'], [51, 'kamikaze', 9, 0.25, 'r']] },
-        { name: alt('schlund').stages[1].name, dmg: 1.05, guard: wache('schlund', 1, { arm: 'breit:7', hp: 7000, zeit: 18, cr: 15000 }),
+        { name: alt('schlund').stages[1].name, dmg: 0.95, guard: wache('schlund', 1, { arm: 'breit:7', hp: 7000, zeit: 18, cr: 15000 }),
           einfluege: [[8, 'schraeg', 'jaeger', 4, 'r'], [38, 'quer', 'jaeger', 4, 'r'], [46, 'heck', 'jaeger', 2, 'schiff']],
           terrain: [
             { kind: 'brocken', t: 8, n: 3, every: 2 },
-            { kind: 'gang', t: 17, speed: 80, step: 110, color: '#ff7a5a', walls: [[0.1, 0.1], [0.26, 0.12], [0.3, 0.26], [0.14, 0.32], [0.28, 0.3], [0.32, 0.14], [0.14, 0.14]], guns: [[1, 'l'], [2, 'r'], [4, 'l'], [5, 'r']] },
+            { kind: 'gang', t: 17, speed: 80, step: 110, color: '#ff7a5a', walls: [[0.1, 0.1], [0.26, 0.12], [0.3, 0.26], [0.14, 0.32], [0.28, 0.3], [0.32, 0.14], [0.14, 0.14]], guns: [[1, 'l'], [2, 'r'], [3, 'r'], [4, 'l']] },
             { kind: 'brocken', t: 40, n: 4, every: 1.8 }
           ],
           waves: [[1, 'schuetze', 4, 0.5, 's'], [6, 'panzer', 3, 0.7, 's'], [11, 'bollwerk', 2, 0.8, 'v'], [20, 'drone', 10, 0.25, 0.5], [25, 'stachel', 4, 0.7, 0.5], [30, 'kamikaze', 7, 0.3, 0.5], [36, 'panzer', 3, 0.6, 's'], [40, 'schuetze', 4, 0.4, 'v'], [44, 'spalter', 4, 0.5, 's'], [49, 'panzer', 2, 0.6, 'v']] },
