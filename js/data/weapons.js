@@ -313,7 +313,11 @@
     gewehr_drohne_lader_strahl: { width: 3 },      // breiter als die gleiche Waffe mit Laser
     kanone_laser_drohne_lader: { speed: 1.9 },     // schneller als mit Energiestrahl
     kanone_lader_strahl: { size: 1.8 },            // dickere Impulse als mit Laser
-    kanone_streu_blase_lader: { explode: 36 }      // die Energieblase bringt die stärkere Explosion
+    kanone_streu_blase_lader: { explode: 36 },     // die Energieblase bringt die stärkere Explosion
+    kanone_laser_drohne: { arc: 1.3 },             // Zange: beide Bolzen gehen weit auseinander und schließen sich um das Ziel
+    kanone_gewehr_laser_drohne: { arc: 0.1, speed: 2.3 },   // dagegen ein enges, schnelles Paar
+    gewehr_flamme_lader: { arc: 0.16, range: 2.6 },         // Lanze: ein schmaler, langer Feuerstoß
+    gewehr_streu_flamme_lader: { arc: 1.3 }        // Fächer: breit und kürzer
   };
 
   /* Reihenfolge der Basiswaffen in den IDs erzeugter Fusionen (kanone_welle, gewehr_laser_drohne, …). Diese IDs stehen in
@@ -406,7 +410,9 @@
            hail     – mit Schnellfeuer: salvo Schüsse kurz nacheinander; mit Pendellauf oder Suchdrohnen dazu halb so viele Doppelschüsse
            swarm    – mit Suchdrohnen: count Geschosse im Fächer arc; such = Faktor auf den Schaden jeder aufgeladenen Salve aus lenkenden Geschossen
            druck    – Stoßwelle: bildschirmbreite Front mit Öffnung arc (mit Scharfschützengewehr eng), Reichweite × range; Schnellfeuer,
-                      Streulauf und Suchdrohnen geben so viele Wellen dazu. ring = Faktor auf den Radius von Ringwellen
+                      Streulauf und Suchdrohnen geben so viele Wellen dazu. ring = Faktor auf den Radius von Ringwellen.
+                      Mit Schnellfeuer rollt die Salve: Die erste Welle bricht nach dem Anteil 1 − roll ihres Wegs, jede weitere später; ihr Weg ist naeher-mal so lang.
+                      Mit Streulauf bricht sie in einer Reihe: Wellen nebeneinander, reihe px auseinander, fast zugleich
            front    – mit Pendellauf: count Geschosse im Fächer arc
            single   – sonst ein einzelner großer Schuss: size-mal so groß, pierce zusätzliche Durchschläge, Explosionsradius × blast
            gap      – Abstand der Schüsse einer Salve in Sekunden
@@ -415,10 +421,11 @@
                       time und heat (Ladezeit und Hitze wachsen mit), after (Nachexplosionen je Treffer, je afterDmg des
                       Treffers), burn (Brand je Sekunde als Anteil des Trefferschadens) */
       lader: { pre: 'Super ', tip: 'charges up and unleashes many times the effect at the push of a button',
+        tipRoll: ' Every wave rolls farther than the last.', tipReihe: ' The waves break side by side in a broad rank.',
         time: 3, timeMin: 2.4, timeMax: 6, bonus: 1.25, heat: 0.8, gap: 0.05,
         beam: { burst: 1, width: 1.8, streu: 3, arc: 0.3 }, flame: { salvo: 8, count: 4, size: 1.6, range: 1.4, arc: 0.5 },
         nova: { count: 24, zwei: 16, wende: 0.26, weite: 620, schub: 1.25 }, hail: { salvo: 12, jitter: 0.08 }, swarm: { count: 8, arc: 1.6, such: 1.4 }, front: { count: 7, arc: 0.9 },
-        druck: { arc: 3, range: 2.4, eng: 0.75, speed: 1.4, size: 1.8, kanone: 3, streu: 2, drohne: 5, ring: 1.6 },
+        druck: { arc: 3, range: 2.4, eng: 0.75, speed: 1.4, size: 1.8, kanone: 3, streu: 2, drohne: 5, ring: 1.6, roll: 0.5, naeher: 0.88, reihe: 62 },
         single: { size: 1.8, pierce: 3, blast: 1.6 },
         tiers: [
           { from: 4, size: 1.25, more: 1.5, blast: 1.35, blastMin: 40, burst: 1.3, time: 1.15, heat: 1.15, after: 0, afterDmg: 0, burn: 0 },

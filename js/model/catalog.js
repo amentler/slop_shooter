@@ -120,7 +120,11 @@
       const D = L.druck;
       n = n0 + (has('kanone') ? D.kanone : 0) + (has('streu') ? D.streu : 0) + (m.fern ? D.drohne : 0);
       m.size = D.size; m.speed = (m.speed || 1) * D.speed;
-      if (!m.fern) { m.arc = has('gewehr') ? D.eng : D.arc; m.range = (m.range || 1) * D.range / (0.5 + 0.5 * D.size); }
+      if (!m.fern) {
+        m.arc = has('gewehr') ? D.eng : D.arc; m.range = (m.range || 1) * D.range / (0.5 + 0.5 * D.size);
+        if (has('streu')) m.reihe = D.reihe;
+      }
+      if (has('kanone')) { m.roll = D.roll; m.range = (m.range || 1) * D.naeher; }
     }
     else if (m.form === 'beam') {
       m.burst = L.beam.burst; m.width = (m.width || 1) * L.beam.width; if (m.pierce) m.pierce = 99;   // der reine Energiestrahl endet auch aufgeladen am ersten Ziel
@@ -186,8 +190,9 @@
       const rest = set.filter(function (b) { return b !== 'lader'; });
       const src = ofSet(rest);
       if (!src || src.m.form === 'aura') { coated(set); return; }
+      const m = superOf(src, set);
       enter(set, { name: T.lader.pre + src.name, from: set.slice(), gen: true, color: tint(src.color, ['lader']), c2: src.c2, c3: src.c3,
-        desc: src.name + ': ' + T.lader.tip + '.', m: superOf(src, set) });
+        desc: src.name + ': ' + T.lader.tip + '.' + (m.roll ? T.lader.tipRoll : '') + (m.reihe ? T.lader.tipReihe : ''), m: m });
       return;
     }
     if (set.indexOf('gummi') >= 0) { federnd(set); return; }

@@ -102,7 +102,7 @@
     };
     (d.from && !d.grund ? d.from : [p.id]).forEach(function (b) { w.tg[b] = true; });   // enthaltene Basiswaffen bestimmen die Form der Geschosse
     w.art = d.art || ''; w.frost = m.frost || 0; w.chain = m.chain || 0; w.hold = m.hold || 0;
-    w.ring = m.ring || 0; w.blend = m.blend || 0; w.fern = form === 'front' && !!m.fern; w.wende = m.wende || 0;
+    w.ring = m.ring || 0; w.blend = m.blend || 0; w.fern = form === 'front' && !!m.fern; w.wende = m.wende || 0; w.roll = m.roll || 0; w.reihe = m.reihe || 0;
     w.zehrt = form !== 'front' ? 0 : m.zehrt !== undefined ? m.zehrt : m.charge ? SP.STOSS.lade : SP.STOSS.zehrt;
     if (form === 'front') { w.reach = SP.STOSS.reach * w.range * (0.5 + 0.5 * w.size); if (w.fern) w.arc = 2 * Math.PI; }
     /* Reichweite und Kettensprünge wachsen mit der Stufe (SP.WUCHS) */

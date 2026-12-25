@@ -63,6 +63,12 @@
     const f1 = front('stoss'), f2 = front('lader_stoss'), z = SP.STOSS;
     ok('S jeder Getroffene nimmt einer Front Kraft, einer aufladenden mehr; der erste bekommt alles, die Beute der Bosse zehrt nicht', f1[0] > 0 && f1[1] < f1[0] && f2[3] / f2[0] < f1[3] / f1[0] && w('stoss').zehrt === z.zehrt && w('lader_stoss').zehrt === z.lade && w('kanone_streu_flamme_stoss').zehrt === 0 && w('stundenschlag').zehrt === 0);
 
+    /* ---------- eigene Züge aufladender Wellen ---------- */
+    const wellen = function (id) { return probe(id, 1, function (D, S, g) { g.dirA = -Math.PI / 2; D.shoot(g); lauf(D, 0.6); return S.fronts.map(function (f) { return [f.R, f.x]; }); }); };
+    const rollt = wellen('kanone_lader_stoss'), reiht = wellen('streu_lader_stoss');
+    ok('S mit Schnellfeuer rollt jede Welle weiter als die vorige, mit Streulauf brechen sie nebeneinander', rollt.length > 2 && rollt.every(function (f, i) { return !i || f[0] > rollt[i - 1][0]; }) && rollt.every(function (f) { return f[1] === rollt[0][1]; }) &&
+      reiht.length > 2 && reiht.every(function (f, i) { return !i || (f[1] > reiht[i - 1][1] && f[0] === reiht[0][0]); }) && /rolls farther/.test(M.kanone_lader_stoss.desc));
+
     /* ---------- Boden ---------- */
     const kraft = function (id) { const m = M[id].m; return (m.dmg || 1) * (m.rate || 1) * (1 + (m.count || 0)) * (m.salvo || 1); }, B = SP.TRAITS.boden, sig = {}; Object.keys(SP.SIGNATUR).forEach(function (b) { sig[SP.SIGNATUR[b].key.split(':')[0]] = 1; });
     const unter = []; let paare = 0;
