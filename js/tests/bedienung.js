@@ -1,4 +1,5 @@
-/* Selbsttest der Bedienhilfen (?selftest=1): Warnung bei wenig Leben (js/ui/hud.js). t = { ok, near, tap }. */
+/* Selbsttest der Bedienhilfen (?selftest=1): Warnung bei wenig Leben (js/ui/hud.js), Steuerhinweis im ersten Flug (js/ui/steuerhinweis.js).
+   t = { ok, near, tap }. */
 (function () {
   'use strict';
   const SP = window.SP;
@@ -17,6 +18,27 @@
       const k = getComputedStyle($('hud'), '::after');
       ok('B wenig Leben: der Schein liegt nur am Rand und fängt keine Berührung ab', k.pointerEvents === 'none' && /inset/.test(k.boxShadow) && k.backgroundColor === 'rgba(0, 0, 0, 0)');
     }
-    G.stop(); UI.show('menu'); SP.importSave(keep);
+    G.stop();
+
+    /* S: Steuerhinweis – nur im ersten echten Flug, weg nach der ersten Bewegung, kommt danach nicht wieder */
+    {
+      const H = UI.steuerhinweis, el = $('hud-steuer'), ro = SP.saveReadonly, persist = SP.persist, zeigt = function () { return H.an() && el.classList.contains('an'); };
+      SP.persist = function () { return true; };   // der echte Speicher bleibt unberührt
+      try {
+        SP.resetSave(); H.vergiss(); UI.actions.start(0); const s0 = !zeigt();   // Entwicklerlauf: kein Hinweis
+        SP.saveReadonly = false; UI.actions.start(0);
+        const s1 = zeigt() && /^Drag anywhere/.test(el.textContent) && getComputedStyle(el).pointerEvents === 'none';
+        G.S.p.x += 10; G.sys.hud(); const s2 = zeigt(); G.S.p.x += 30; G.sys.hud(); const s3 = !zeigt() && !el.classList.contains('an');
+        UI.actions.start(0); const s4 = !zeigt();
+        H.vergiss(); SP.save.completed[SP.LEVELS[0].id] = true; UI.actions.start(0); const s5 = !zeigt(); SP.save.completed = {};
+        UI.actions.start('test'); const s6 = !zeigt(); UI.actions.quit();
+        UI.actions.start(0); const s7 = zeigt(); G.S.over = 'lose'; G.sys.hud(); const s8 = !zeigt(); G.S.over = null;
+        UI.actions.start(0); const s9 = zeigt();   // nie bewegt: der nächste Flug zeigt ihn wieder
+        ok('S Steuerhinweis: im ersten echten Flug, nicht im Entwicklerlauf, im Testgelände oder nach einer geschafften Mission', s0 && s1 && s5 && s6 && s7);
+        ok('S Steuerhinweis: bleibt bei kleinem Ruck, verschwindet nach der ersten Bewegung und kommt nicht wieder; ohne Bewegung beim nächsten Flug erneut', s2 && s3 && s4 && s8 && s9);
+        UI.actions.quit();
+      } finally { SP.saveReadonly = ro; SP.persist = persist; H.vergiss(); }
+    }
+    UI.show('menu'); SP.importSave(keep);
   });
 })();
