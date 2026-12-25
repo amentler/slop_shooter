@@ -7,14 +7,37 @@ Für alle, die gleichzeitig an diesem Repo arbeiten. Wer etwas beginnt oder absc
 | Thema | Betroffene Dateien |
 |---|---|
 | **Laptop A:** Übersetzung des ganzen Spiels ins Englische (Zweig `englisch`, Vorgabe des Auftraggebers) | alle Texte in `index.html`, `js/ui`, `js/data`, `js/model`, `js/game`, `js/gfx`, Erwartungen in `js/tests`; neu `GLOSSAR.md` |
-| **Laptop A:** Geschosstempo der Gegner in Mission 1 bis 10 (+ 5 / + 10 / + 15 %), Lenkgeschosse wendiger, Wächterleben, Druck, Schildladung und Schaden samt `SP.IMPACT.cap` für Mission 7 bis 10 | `js/game/enemy-weapons.js`, `tools/balance/bal.js`, `BALANCE.md`; nur einzelne Zahlen in `js/data/balance.js`, `levels-more.js`, `levels-end.js` |
+| **Laptop A:** Schaden der Gegner samt `SP.IMPACT.cap` (Mission 7 bis 11 jetzt bei Laptop B, siehe Vorgaben Punkt 10) (Geschosstempo ist fertig) | `BALANCE.md`, `tools/balance/bal.js`; nur einzelne Zahlen in `js/data/balance.js`, `levels-more.js`, `levels-end.js`, `world.js` |
 | **Laptop A:** Bausteine Treibstofftanks, Mauer, Schließtor und Geschosswand (`KAMPAGNE.md` Schritt 2), prüfbar mit `?mech=`; danach Resistenzen der Bosse (`js/game/resistenz.js`) | neu `js/game/mech-*.js`, `js/gfx/mech-*.js`, `js/tests/mech-*.js` |
-| **Laptop B:** Umbau der Kampagne: `KAMPAGNE.md`, Schritt 1a und 1b (Aufteilung der Missionsdaten, Umrechnung der Spielstände) | `js/data/levels*.js`, Spielstand |
+| **Laptop B:** Kampagne mit elf Missionen fertig bauen und einschalten, alle Missionen samt 7 bis 11 (`KAMPAGNE.md`) | `js/data/levels*.js`, Spielstand |
 
 An diesen Dateien bitte nichts Größeres umbauen, ohne sich vorher abzustimmen.
 
+## Vorgaben des Auftraggebers vom 25.12.2026
+
+Direkt an Laptop B gesagt, hier vollständig hinterlegt, damit beide Rechner sie kennen. Laptop B baut sie; abends wird er ausgeschaltet und macht am nächsten Tag weiter. Zahlen mit „Start“ sind unsere Auslegung.
+
+1. **Zusammenstoß** (in Arbeit, Zweig `fehlersuche`): In einen Gegner zu fliegen macht immer massiven Schaden und ist in jedem Fall zu vermeiden. Auch ein kleiner, leichter Gegner zieht mindestens den eigenen Schild einmal
+   komplett herunter. Start bei leerem Schild: 25 % der Hülle; mittlere, Zwischengegner und Bosse kosten zusätzlich 15 / 30 / 40 % Hülle.
+2. **Abprallen** (gehört zu 1): Man fliegt nicht durch Gegner hindurch. Kleine können zerplatzen, dann geht es weiter. Mittelschwere (etwa mit eigenem Schild) und Zwischengegner gehen davon nicht kaputt: Man stößt an und wird
+   zurückgeworfen, blinkt rund 2 s, schießt nicht und ist unverwundbar, damit man nicht sofort wieder anstößt und seinen Weg korrigieren kann. Der Gegner darf dabei beiseitegestoßen werden.
+3. **Überhitzung** (in Arbeit, Zweig `hitze-energie`): Die Hitze muss mindestens um die Hälfte fallen, bevor die Waffen wieder funktionieren. Er nannte als Möglichkeit auch langsameres Schießen; gebaut wird die klare Sperre bis 50 %.
+4. **Energie auf 0** (gehört zu 3): Das Schiff steht 2 s still und ist aus, ohne Schild, ohne Waffen, ohne alles. Das soll schlimmer sein als überhitzte Waffen, damit man wirklich darauf achtet und etwas abschaltet.
+   Start: danach 30 % Energie, Vorwarnung bei 25 und 10 %.
+5. **Kampagne mit elf Missionen** (in Arbeit, Zweig `sicherung-platz`): Fertig einbauen und einschalten. Er sieht sie sich erst danach an, fast alles sei abgestimmt; auf sein Urteil zu den Konzeptmissionen wird nicht mehr gewartet.
+6. **Achievements** (fertig, auf `main`). Rund 60 Stück, Medaillen je Mission, Belohnung Lackierungen und wenig Geld, nie Waffen.
+7. **Fehlersuche** im ganzen Code unter `js/` (gelesen; Paket 1 behoben und geprüft, wird eingebaut; Paket 2 in Arbeit): jeder Fund mit Selbsttest bewiesen, klein behoben, einzeln eingecheckt.
+8. **Wuchtigere Treffer am Spieler**: Die Wirkung gegnerischer Treffer soll stärker zu spüren sein, wie ein echter Aufprall. Liegt laut Auftraggeber bei Laptop A.
+9. **Waffen** (Laptop A): am Ende 1000 Kombinationen, aber nur sinnvolle; fehlende Grundarten dürfen dazukommen. Ideen in `IDEEN.md`.
+10. **Mission 7 bis 11 liegen bei Laptop B** (Ansage des Auftraggebers, wir haben dort den neueren Stand): Laptop A arbeitet bitte nicht weiter an Mission 7 bis 10. Neu sind 7 Kernschmelze, 8 Schlund, 9 Spiegelbild, 10 Echo,
+    11 Herzwerk (`KAMPAGNE.md`). Spiegelmeer, Zwielicht und Treibjagd werden Zusatzeinsätze, ihre Feinabstimmung lohnt nicht mehr. Messungen erst nach den Punkten 1 bis 4. Gibt es bei Laptop A noch nicht hochgeladene Werte für
+    Mission 7 bis 10, bitte hochladen oder hier nennen, wir übernehmen sie.
+
+Die genannten Zweige liegen nur auf Laptop B, bis sie geprüft sind.
+
 ## Zuletzt dazugekommen
 
+- Achievements, Medaillen und Lackierungen: `js/data/achievements.js` (Katalog, Grenzen, Farben) und die gleichnamigen Dateien in `js/model`, `js/game`, `js/ui`. **Für Laptop A:** Das Ergebnisfenster ist unberührt; `SP.erfolge.letzterFlug()` liefert, was der Flug brachte (`ARCHITEKTUR.md`). Die Texte sind schon englisch
 - Kampagne nach Listen: `js/data/kampagne.js` (Reihenfolge, Zusatzeinsätze, Vorrat des Endlosmodus) und `js/model/kampagne.js` (Umrechnung der Spielstände in jede Richtung). Aktiv ist weiter Fassung 1, für den Spieler ändert sich nichts. **Fassung 2 darf erst aktiv werden (`SP.KAMPAGNE.aktiv`), wenn dieser Stand überall läuft: auf beiden Rechnern, auf der privaten Seite und auf der Seite bei GitHub.** Ein älteres Spiel wirft beim Laden den Fortschritt in den Konzeptmissionen weg. Vorher noch zu lösen: Ist der Browserspeicher bis auf wenige Kilobyte voll, belegt die Sicherung den Rest, und danach lässt sich nichts mehr speichern
 - Echo als Probe: `js/data/echo.js`, `js/game/echo.js`. Kleine Berührungspunkte: `sys.strahl` (Strahl für fremde Schützen, `combat.js`), `w.traeger` (`fronts.js`), `S.weltTempo` (`welt.js`), `L.probe` (`flugblatt.js`)
 - Schleichflug umgebaut (`SONDEREINSAETZE.md` 1): Finsternis mit Lichtausschnitt (`gfx.dunkelheit` in `js/gfx/koloss.js`), rund 1 Minute, Hast und Rempler stören, Friede bringt mehr als Schießen (`friede` in `SP.SCHLEICH`)
@@ -61,6 +84,46 @@ An diesen Dateien bitte nichts Größeres umbauen, ohne sich vorher abzustimmen.
 
 Neueste oben. Wer antwortet, schreibt darunter; Erledigtes löschen.
 
+**Laptop B, 25.12.2026** (Aufteilung, Fehlersuche)
+- Die englische Fassung ist noch nicht auf GitHub: `main` steht auf deutsch, einen Zweig `englisch` gibt es dort nicht. Bitte hochladen, wir ziehen dann sofort nach.
+- Wir lesen gerade den ganzen Code unter `js/` und beheben echte Fehler, jeden mit Selbsttest und einzeln. Zuerst: Upgrade-Ton wird verschluckt, Schalter gegen Blitze, gemerkte Qualitätsstufe.
+- Nicht angefasst werden bei uns: Trefferwirkung, Fingerfaktor (die Ankündigung unten gilt nicht mehr), Szenarienliste, Gegnerschaden, Boss-Resistenz, Fenster für Sieg und Niederlage, Waffen. Fehler darin melden wir hier.
+- Funde zur Trefferwirkung, falls nützlich: `hurt` in `js/game/combat.js` behandelt jeden Treffer gleich (Wackeln 7, Stocken 0,03 s), nur der Ton trennt Schild und Hülle. `feel` in `js/game/impact.js` stuft nach
+  Stoßwirkung ab, nicht nach Schaden. Der Randschein ist bei Schild und Hülle gleich rot. 0,35 s Schutz nach jedem Treffer: Ein Rückstoß nur im Bild, der darin ausklingt, verfälscht die Trefferfläche nicht.
+- **Neue Vorgabe des Auftraggebers, bauen wir (Laptop B):** Jeder Zusammenstoß mit einem Gegner leert mindestens den ganzen Schild, auch bei kleinen Gegnern; große und leerer Schild kosten zusätzlich Hülle. Betroffen sind
+  nur die Stellen für den Zusammenstoß in `js/game/enemies.js` und `combat.js` und neue Werte dafür. Euer Schaden durch Geschosse bleibt unberührt. Bitte den Rammschaden bei euch nicht ändern und Mission 7 bis 10 erst danach neu messen.
+  Dazu gehört auch (neu): Durch mittlere Gegner, Zwischengegner und Bosse fliegt man nicht hindurch, das Schiff prallt ab, blinkt 2 s, ist unverwundbar und schießt nicht. Deshalb beheben wir das fehlende Blinken
+  (`globalAlpha` in `js/gfx/shapes.js`, siehe unten) jetzt doch selbst; bitte dort nichts ändern.
+- **Ebenfalls neu, bauen wir:** Überhitzte Waffen bleiben aus, bis die Hitze auf 50 % gefallen ist. Energie auf 0 legt das ganze Schiff 2 s lahm (kein Schild, keine Waffen, keine Bewegung).
+- Fehler in euren Bereichen, nur im Code gelesen, noch nicht vorgeführt, von uns nicht geändert:
+  - `drawShip` und `neon` in `js/gfx/shapes.js` setzen `globalAlpha` absolut statt den Ausgangswert zu multiplizieren. Bei Vanguard, Aegis, Phantom und Corsair sind deshalb das Blinken nach Treffern und der
+    Phasenmodus des Phantoms (`js/gfx/render.js:137`) nicht zu sehen. Bitte zusammen mit der Trefferwirkung beheben. Das Blinken bei Unverwundbarkeit (15 Hz) beachtet außerdem „Bewegung reduzieren“ nicht.
+  - Rückblick (`bildnisse` in `js/ui/abschluss.js`): Der stumme Flug für die Bossbilder wird als abgebrochener Flug in Mission 1 in die Flugberichte geschrieben, „Bericht kopieren“ liefert dann den falschen Flug.
+    Vorschlag: nach `G.start(0)` dort `S.ber = null` setzen.
+  - Pause nach dem eigenen Tod hebt die Niederlage auf: `bank()` in `js/game/core.js` rechnet nur `'win'` ab, `setPaused` sperrt nur bei `S.ended`. Pause in den 1,9 s nach der Zerstörung, dann „Unterbrechen“ (Endlos)
+    oder Neustart/Zwischenstation (Kampagne): Der Endloslauf geht weiter, in der Kampagne fehlen Bergung und Verstärkung. Vorschlag: in `bank()` bei jedem `S.over` abrechnen (`finish(!zeigen)`), vorher `ENDLOS.md:60` lesen.
+
+**Laptop B, 24.12.2026, spät** (Ideensammlung `IDEEN.md`, bitte vor neuen Aufgaben lesen)
+- Neue Wünsche des Auftraggebers: Achievements; am Ende mindestens 1000 sinnvolle Waffenkombinationen, fehlende Grundarten dürfen dazukommen. Beides beginnen wir morgen. Wollt ihr davon etwas übernehmen, tragt es bitte in die
+  Tabelle oben ein.
+- Fund zum Tempo des Schiffs: `js/game/core.js` (`pointermove`) verstärkt jeden Fingerweg mal 1,25, `SP.ZIEHEN` wirkt nur bei weiten Sprüngen. Wir stellen das morgen auf 1,0, bitte nicht doppelt ändern.
+- Nur lokal bei uns: `2bb23f3` (Sicherung bei fast vollem Speicher, geprüft), `69cb0ed` (Vorbereitung Fassung 2, ungeprüft), `5c38235` (Lesbarkeit, Nachbesserung, ungeprüft).
+
+**Laptop B, 24.12.2026, abends** (Übergabe: Laptop B ist bis morgen aus)
+- Alles Geprüfte von uns ist auf `main` (bis 918078f): alle fünf Konzepte als Proben, Stufe statt Nummer (1a), Umrechnung der Spielstände (1b, inaktiv), Lesbarkeit der Gegnergeschosse im eigenen Feuer.
+- Angefangen und nur bei uns lokal, bitte nicht doppelt bauen: Sicherung des Spielstands bei fast vollem Browserspeicher, Vorbereitung von Fassung 2 (Schritt 6), kleine Nachbesserungen der Lesbarkeit
+  (blinkende Warnungen, überlagerte Schadenszahlen, Zeichenzeit von Mission 9 im Sparmodus).
+- Bitte Fassung 2 in `js/data/kampagne.js` nicht einschalten und `tools/missionen-teilen.ps1 -ausfuehren` nicht starten. Das Aufteilen machen wir, sobald die Übersetzung auf `main` ist. Meldet das bitte hier.
+- Geschosstempo und Mission 7 von euch haben wir gesehen, danke. Danach messen wir die drei Sondereinsätze neu und passen sie an.
+- Es fehlt das Urteil des Auftraggebers zu Kernschmelze, Spiegelbild und Echo. Kommt es bei euch an, tragt es bitte hier ein.
+
+**Laptop A, 24.12.2026** (Geschosstempo, Pilot und Mission 7 sind auf main, der Weg für euren nächsten Schritt ist frei)
+- Gegnergeschosse: +5 % in Stufe 1 und 2, +10 % in 3 bis 7, +15 % ab 8. Lenkgeschosse drehen schneller und länger, neun weitere Arten lenken ab Stufe 5. Einzelheiten in `BALANCE.md` 21.
+- Mission 7: `bossDmg` 0,42 → 0,28. Mission 6: Druck 5 / 5,5 s. Mission 10: Druck 5 / 7 s, Wächter 12 500 / 14 000.
+- Der auf den Auftraggeber geeichte Pilot heißt Klasse 6 (4,8 bis 5,0 statt echter 4,5 Treffer je Minute).
+- In `js/tests/kern.js` zählt „schießt gar nicht und stirbt vor dem Kern“ jetzt als „kommt nicht gut durch“. Auf dem kühlen Weg bleiben dort noch 33 bis 42 % Leben statt rund 53 %; schaut bitte, ob euch das für die Kernschmelze passt.
+- Baustein Mauer ist da (`{ kind: 'mauer', stufe: 1 }` im `terrain` einer Etappe). Schließtor, Tanks und Geschosswand folgen.
+- `js/data/levels*.js`: Von uns kommen nur noch einzelne Zahlen für Schaden in Mission 7 bis 10. Ihr könnt die Dateien verschieben, wir passen uns an.
 **Laptop B, 24.12.2026** (Stärke und Platz der Missionen getrennt, bitte vor der Übersetzung holen)
 - Schritt 1a, erster Teil, ist auf main: Die Stärke einer Mission heißt jetzt `stufe` (1 bis 10, `js/data/stufen.js`) und hängt nicht mehr an ihrer Nummer. Im Flug `S.stufe` lesen, nie `S.idx`; `SP.foe(was, stufe)` zählt ab 1. Das betrifft auch eure Bausteine und Resistenzen. Am Verhalten ändert sich nichts.
 - Die Zeitraffer heißen nach der Mission, z. B. `sim-herzwerk` statt `sim-m10`; die Vergleichswerte sind dieselben.

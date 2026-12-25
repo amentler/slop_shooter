@@ -102,13 +102,14 @@
   /* ---------- Thema und Boss (2.4, 2.5) ----------
      Beide Karten ziehen aus derselben gemischten Liste ohne Zurücklegen: Karte A das erste, Karte B das zweite Thema. Die Liste hängt
      nur von Startwert, Nummer und Verlauf ab und rechnet mit der Gefahr ohne Aufschlag. In Platz 5 ist das Thema die Mission des Bosses. */
-  function themaWahl(seed, nr, karte, c, g0, platz, weg) {
+  function themaWahl(seed, nr, karte, c, g0, platz, weg, bekannt) {   // bekannt: Bosse, denen man begegnet ist; fehlt es (ältere Läufe), sind es alle
     const vor = weg.filter(function (e) { return e.nr === nr - 1; })[0], bosse = weg.filter(function (e) { return e.boss; });
     const letzterBoss = bosse.length ? bosse[bosse.length - 1].boss : null, alle = [], bossPlatz = E.plaetze[platz].abschluss === 'boss';
     let kand = [];
     for (let m = 0; m < c; m++) alle.push(m);
     if (bossPlatz) {
-      kand = alle.filter(function (m) { return SP.ENDLOS_REIHE[m].boss && g0 >= m + 1 - E.boss.vor; });
+      kand = alle.filter(function (m) { return SP.ENDLOS_REIHE[m].boss && g0 >= m + 1 - E.boss.vor && (!bekannt || bekannt.indexOf(SP.ENDLOS_REIHE[m].boss) >= 0); });
+      if (!kand.length && bekannt) kand = alle.filter(function (m) { return bekannt.indexOf(SP.ENDLOS_REIHE[m].boss) >= 0; });
       if (!kand.length) kand = [0];
     } else kand = alle;
     if (vor) { const ohne = kand.filter(function (m) { return SP.ENDLOS_REIHE[m].id !== vor.th; }); if (kand.length >= 3 && ohne.length >= 2) kand = ohne; }
@@ -242,7 +243,7 @@
     const vor = weg.filter(function (e) { return e.nr === nr - 1; })[0] || null, boss = P.abschluss === 'boss';
     const darf = function (typ) { return has(Vr.erst, typ) && Vr.erst[typ] <= c && g >= Vr.erst[typ] - E.typAb; };
     const saat = mische(seed, nr, karte);
-    let m = themaWahl(seed, nr, karte, c, g0, platz, weg), L = SP.ENDLOS_REIHE[m], T = E.themen[L.id] || { leit: [] };
+    let m = themaWahl(seed, nr, karte, c, g0, platz, weg, lauf.bosse), L = SP.ENDLOS_REIHE[m], T = E.themen[L.id] || { leit: [] };
     const plan = SP.withRng(saat, function () {
       const welt = int(SP.stagesOf(L).length);
       for (let v = 0; v < E.versuche && !opt.ersatz; v++) {

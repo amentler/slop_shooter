@@ -1193,7 +1193,7 @@ Szenario geeichter Spieler. `bal.html?m=stand` misst Versuche je Mission mit der
 | `SP.ARMS.lenk` | Drehung 0,75 → 1,1 rad/s, Dauer 1,5 → 1,9 s, Kurs steht ab 170 Einheiten Abstand (neu) | wendiger, aber auch vom trägsten Schiff abzuschütteln |
 | lenkende Waffen ab M5 (`SP.ARMS.lenk.waffen`) | neu: explosiv, photon, napalm, supernova, photonenbombe, frostkugel, elektroschuss, funkenhagel, thermopuls | nur Waffen mit ein oder zwei Geschossen je Salve |
 | M6 `druck` | 4,5 / 4,8 → 5 / 5,5 s | Ausgleich für das Tempo |
-| M7 `bossDmg` | 0,42 → 0,34 | Mission 7 war zu schwer |
+| M7 `bossDmg` | 0,42 → 0,28 (zuerst 0,34) | Mission 7 war zu schwer; mit 0,34 schafft Pilot 4 sie passend ausgerüstet in 6 von 8 Reihen nicht. Werte mit 0,28 am Ende von 21 |
 | M10 `druck`, Etappe 1 | 5,5 / 8 → 5 / 7 s, 8 → 7 s | Mission 10 war zu leicht |
 | M10 Wächter | 11 000 / 12 500 → 12 500 / 14 000 | fielen zu schnell |
 

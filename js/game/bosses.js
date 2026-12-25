@@ -9,7 +9,7 @@
 
   function spawnBoss() {
     const S = G.S;
-    const id = S.L.boss || SP.LEVELS[S.idx].boss, d = SP.BOSSES[id], hp = d.hp * (S.L.bossHp || 1);   // bossHp: nur Sondereinsätze (js/data/einsaetze.js)
+    const id = S.L.boss || SP.missionVon(S.idx).boss, d = SP.BOSSES[id], hp = d.hp * (S.L.bossHp || 1);   // bossHp: nur Sondereinsätze (js/data/einsaetze.js)
     const e = { type: id, def: d, boss: true, x: W / 2, y: -80, hp: hp, maxhp: hp, r: d.r * SP.SIZE.boss, R: d.r, z: SP.SIZE.boss, hit: d.hit, t: 0,
       burn: 0, burnT: 0, flash: 0, acc: 0, accT: 0, accCrit: false, rot: 0,
       phase: 1, a: 0, t1: 2, t2: 4, t3: 5, burst: 0, bt: 0 };
@@ -39,6 +39,7 @@
     const S = G.S, f = e.hp / e.maxhp;
     let ph = 1; for (const a of at) if (f <= a) ph++;
     if (ph === e.phase) return false;
+    FX.welle(e.x, e.y, e.def.color, S.eb);   // die Geschosse zerspringen am Ring (js/gfx/bosswelle.js)
     e.phase = ph; S.eb.length = 0; S.ebeams.length = S.efronts.length = 0; e.t1 = 1.4; e.t2 = 2; e.t3 = 2.5; e.burst = 0;
     FX.ring(e.x, e.y, 260, e.def.color, 0.7); S.shake = 10;
     FX.boom(e.x + (bx || 0) * Z, e.y + (by || 0) * Z, e.def.color, 3, 24); SP.audio.play('boomBig');
