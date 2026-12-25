@@ -285,4 +285,12 @@
     const fehl = Object.keys(SP.SHIPS).filter(function (id) { const a = satt(id, 1)[0], b = satt(id, 0.3); return !(a > 0 && b[0] < a * 0.45) || Math.abs(b[1] - 0.3) > 0.01; });
     t.ok('T jedes Schiff wird beim Blinken durchscheinend: ' + fehl.join(), !fehl.length);
   });
+
+  T.push(function zurueck(t) {
+    const Z = function () { window.dispatchEvent(new PopStateEvent('popstate', { state: null })); }, an = function (id) { return document.getElementById('scr-' + id).classList.contains('on'); }, r = [];
+    SP.resetSave(); SP.ui.show('kampagne'); Z(); r.push(an('menu'));
+    SP.ui.actions.start(0); Z(); r.push(!!G.S && G.isPaused() && an('game')); t.tap('#overlay [data-act="options"]'); Z(); r.push(G.isPaused() && !document.querySelector('#overlay .opt-flug') && !!document.querySelector('#overlay [data-act="resume"]'));
+    Z(); r.push(!!G.S && !G.isPaused()); G.stop(); SP.ui.show('menu'); Z(); r.push(an('menu'));
+    t.ok('T Zurück-Taste: Ansicht zu, im Flug Pause, Optionen zu, Pause zu, im Hauptmenü nichts ' + r.join(), r.every(Boolean));
+  });
 })();
