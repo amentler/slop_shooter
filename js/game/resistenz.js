@@ -60,13 +60,15 @@
   sys.resStand = function () { return G.S ? stand(G.S) : null; };
   /* Aus damage: Schaden d am Boss e; zurück kommt, was nach der Resistenz bleibt. Die Waffe steht in sys.woher (späte Explosionen: sys.mVon);
      Brand kommt ohne Urheber. Eine Fusion aus mehreren Rohstoffen ist nur mit ihrem Anteil betroffen. Bosse mit eigener Trefferregel bleiben frei,
-     ebenso alles, was aus dem Feld kommt: Brandfleck, Draht und Prisma (feld) und die Splitter eines Eiskristalls (scherbe). */
+     ebenso alles, was aus dem Feld kommt: Brandfleck, Draht und Prisma (feld) und die Splitter eines Eiskristalls (scherbe).
+     Solange der Schild des Bosses steht, gilt dessen eigene Regel für die Stoffe (js/model/schild.js): Die Resistenz trifft nur, was auf das Leben geht. */
   let feld = 0;
   ['stoffTreffer', 'updateFelder'].forEach(function (k) { const alt = sys[k]; sys[k] = function () { feld++; try { return alt.apply(this, arguments); } finally { feld--; } }; });
   sys.resistenz = function (e, d) {
     const S = G.S, r = stand(S);
     if (!r.stoff || e.def.treffer || feld || (sys.wo && sys.wo.scherbe)) return d;
     const w = sys.woher || sys.mVon; let n = 0;
+    if (e.sch > 0 && !(w && w.tg && SP.schildArt(w.tg).dring)) return d;
     if (w && w.tg) { const s = derWaffe(w); if (s.indexOf(r.stoff) >= 0) n = s.length; }
     else if (!w && !sys.wo && e.burnT > 0 && r.stoff === R.brand) n = 1;
     if (!n) return d;

@@ -44,6 +44,9 @@
     const fleck = h1 - fq.hp, soll = fw.dps * SP.STOFF.flamme.anteil * 0.1 * SP.STOFF.boss; sys.wo = { scherbe: true }; const sch = hau(fq, 'brandhagel', 100); sys.wo = null;
     ok('RS Brandfleck und Splitter bleiben frei: keine doppelte Strafe [' + Math.round(fleck * 100) / 100 + ' von ' + Math.round(soll * 100) / 100 + ', Splitter ' + sch + ']', soll > 0 && nah(fleck, soll) && sch === 100 && S.res.ab === ab1 && hau(fq, 'brandhagel', 100) === 60);
 
+    const sq = ziel(S, 'boss'); sys.schildAn(sq, { teil: 0.5, rate: 0 }); const A = SP.schildArt(SP.buildWeapon('brandhagel:1').tg), s0 = sq.sch, ab2 = S.res.ab, hs = hau(sq, 'brandhagel', 100);
+    ok('RS solange der Schild des Bosses steht, gilt nur dessen Regel [Schild −' + Math.round(s0 - sq.sch) + ']', !A.dring && hs === 0 && nah(s0 - sq.sch, 100 * A.brech) && S.res.ab === ab2);
+
     /* Flugbericht: Stoff, Anteil, Abzug und abgehaltener Schaden; alte Berichte ohne diese Felder bleiben lesbar */
     const rs = S.ber && S.ber.m ? S.ber.m.a.rs : -1, mess = S.ber ? sys.mEnde(S.ber, {}) : null, D = { fluege: [{ e: 1, von: 1, aus: 'sieg', max: [100, 50], boss: ['Hydra', 100, 0], mess: mess }] }, D0 = { fluege: [{ e: 1, von: 1, aus: 'sieg', max: [100, 50], mess: { teile: [{ n: 'Hydra', art: 'boss', t: 5, dm: 100 }] } }] };
     let zeile = '', alt = 'x'; try { zeile = (F.zeilen(D).filter(function (z) { return z[0] === 'Resistance'; })[0] || [])[1] || ''; alt = (F.zeilen(D0).filter(function (z) { return z[0] === 'Resistance'; })[0] || [])[1] || ''; } catch (err) { zeile = 'Fehler: ' + err.message; }
@@ -74,7 +77,7 @@
     /* Missionsvorschau */
     G.stop(); SP.resetSave(); SP.save.unlocked = SP.LEVELS.length; SP.LEVELS.slice(0, 3).forEach(function (l) { SP.save.completed[l.id] = true; });   // gewählt ist dann die Zitadelle
     const v0 = X.vorschau(0), v9 = X.vorschau(SP.LEVELS.length - 1), aus = ['schleich', 'ez-morgenstern', 'kernschmelze', 'spiegelbild', 'echo'].every(function (id) { return X.vorschau(SP.missionIdx(id)) === null; }), root = document.createElement('div'); root.innerHTML = SP.ui.views.kampagne(); SP.ui.views.kampagne.after(root); const hin = root.querySelector('.ka-b > .ka-res');
-    ok('RS Missionsvorschau: Hinweis ab Stufe ' + R.abStufe + ' mit dem Stoff des eingebauten Waffensatzes [' + (hin ? hin.textContent : '') + ']', v0 === null && X.vorschau(1) === null && aus && v9 && v9.stoff === 'energie' && hin && hin.textContent === 'BOSS RESISTS ENERGY −40%' && !!X.vorschau(SP.LEVELS.length));
+    ok('RS Missionsvorschau: Hinweis ab Stufe ' + R.abStufe + ' mit dem Stoff des eingebauten Waffensatzes [' + (hin ? hin.textContent : '') + ']', v0 === null && X.vorschau(1) === null && aus && v9 && v9.stoff === 'energie' && hin && hin.textContent === 'BOSS RESISTS ENERGY −40% · MIX WEAPONS' && !!X.vorschau(SP.LEVELS.length));
     SP.resetSave();
   });
 })();

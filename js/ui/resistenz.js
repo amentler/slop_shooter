@@ -11,14 +11,14 @@
     alt = id; el.hidden = !id;
     if (id) { el.textContent = X.zeichen(id); el.style.setProperty('--f', X.von[id].farbe); }
   };
-  /* Missionsvorschau: eine Zeile unter den Daten der gewählten Mission. Was in <i> steht, fällt weg, wo der Platz knapp ist (css/kampagne.css) */
+  /* Missionsvorschau: eine Zeile unter den Daten der gewählten Mission, mit dem Rat, was dagegen hilft. Was in <i> steht, fällt weg, wo der Platz knapp ist (css/kampagne.css) */
   const nach = UI.views.kampagne.after;
   UI.views.kampagne.after = function (root) {
     if (nach) nach(root);
     const t = root.querySelector('.ka-t.sel'), p = root.querySelector('.ka-daten'), l = t && p ? X.vorschau(+t.dataset.arg) : null;
     if (!l) return;
     const s = document.createElement('p'); s.className = 'ka-res';
-    if (l.stoff) { s.style.setProperty('--f', X.von[l.stoff].farbe); s.innerHTML = '<i>BOSS RESISTS </i>' + X.zeichen(l.stoff); } else s.innerHTML = '<i>MIXED WEAPONS: </i>NO <i>BOSS </i>RESISTANCE';
+    if (l.stoff) { s.style.setProperty('--f', X.von[l.stoff].farbe); s.innerHTML = '<i>BOSS RESISTS </i>' + X.zeichen(l.stoff) + '<i class="rat"> · MIX WEAPONS</i>'; } else s.innerHTML = '<i>MIXED WEAPONS: </i>NO <i>BOSS </i>RESISTANCE';
     p.insertAdjacentElement('afterend', s);
   };
 })();

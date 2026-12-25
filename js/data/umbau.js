@@ -66,10 +66,11 @@
           ] }
       ]
     }),
-    /* 4: Schließtore. Erst eins mit offener Gasse, dann Tore im Takt in einem Gang, dann beides eng hintereinander. Leviathans Rippen öffnen und schließen genauso. */
+    /* 4: Schließtore. Erst eins mit offener Gasse, dann Tore im Takt in einem Gang, dann beides eng hintereinander. Leviathans Rippen öffnen und schließen genauso.
+       Hier hält ein Boss zum ersten Mal den stärksten Stoff besser aus; dafür hat Leviathan etwas weniger Leben (1,52 statt 1,6, BALANCE.md 33). */
     zitadelle: bau('zitadelle', {
       desc: 'The enemy fortress shuts its gates in your face. Rush through or take the green lane. The Leviathan waits inside.',
-      stufe: 4, hpMul: 3, dmgMul: 4.2, bossDmg: 0.46, bossEndlos: 0.42, bossHp: 1.6, bossGeld: 12000, creditMul: 27, reward: 38000, first: 9000, druck: { every: 4.6, boss: 4.6, art: ['flanke', 'jagd', 'zange'] },
+      stufe: 4, hpMul: 3, dmgMul: 4.2, bossDmg: 0.46, bossEndlos: 0.42, bossHp: 1.52, bossGeld: 12000, creditMul: 27, reward: 38000, first: 9000, druck: { every: 4.6, boss: 4.6, art: ['flanke', 'jagd', 'zange'] },
       stages: [
         { name: alt('zitadelle').stages[0].name, dmg: 1.3, guard: wache('zitadelle', 0, { arm: 'ion:3', hp: 1700, cr: 4500 }),
           einfluege: [[7, 'quer', 'jaeger', 4, 'l'], [18, 'heck', 'drone', 3, 'treppe'], [27, 'sturz', 'jaeger', 5, 'r'], [40, 'heck', 'jaeger', 2, 'rand'], [45, 'zange', 'drone', 6, 'b']],
@@ -136,8 +137,9 @@
           waves: [[1, 'jaeger', 9, 0.28, 's'], [5, 'panzer', 3, 0.6, 's'], [10, 'schuetze', 5, 0.4, 'v'], [14, 'brutschiff', 1, 0, 0.5], [19, 'spalter', 5, 0.5, 's'], [22, 'bollwerk', 3, 0.6, 's'], [27, 'querlaeufer', 7, 0.38, 'v'], [31, 'panzer', 4, 0.5, 's'], [36, 'schuetze', 6, 0.35, 's'], [40, 'stachel', 5, 0.5, 'r'], [43, 'jaeger', 10, 0.22, 'z']] }
       ]
     }),
-    /* 11: das Finale der alten Kampagne mit dem Lohn dieses Platzes (GELDKURVE.md), etwas weniger Schaden seit die Aegis schwächer ist (BALANCE.md 30) */
-    herzwerk: Object.assign({}, alt('herzwerk'), { dmgMul: 21.5, wand: 0.6, bossHp: 0.78, creditMul: 200, reward: 1080000, first: 160000 })
+    /* 11: das Finale der alten Kampagne mit dem Lohn dieses Platzes (GELDKURVE.md), etwas weniger Schaden seit die Aegis schwächer ist (BALANCE.md 30).
+       Seit Kronos den stärksten Stoff besser aushält, hat er weniger Leben und trifft härter: Der Kampf bleibt unter 70 s, wird aber nicht leichter (BALANCE.md 33). */
+    herzwerk: Object.assign({}, alt('herzwerk'), { dmgMul: 23, wand: 0.6, bossHp: 0.7, bossDmg: 0.3, creditMul: 200, reward: 1080000, first: 160000 })
   };
 
   /* Endgegner der Mission 8 (SP.KAMPAGNE.schlundBoss in js/data/kampagne.js): 'erebos' oder 'nyx'. Nyx kommt mit Waffen der Beutestufe dieser Mission und Leben für
