@@ -75,7 +75,7 @@
      Ist der Speicher leer, fällt das Schiff ganz aus (SP.AUSFALL, js/game/strom.js); die Kühlung selbst arbeitet weiter.
      ueblich = Anteil der Zeit, in dem diese Komponenten im Gefecht laufen (für SP.dauerStrom; so gewählt, dass gedrosselte Szenarien kaum noch leer laufen, BALANCE.md 18.5).
      skill = Energie je Einsatz der Schiffsfähigkeit. Rechnung für Anzeige und Auswerter: SP.energieBilanz (js/model/stats.js). */
-  SP.ENERGY = { cap: 100, gen: 10, boostBase: 1.2, shieldBase: 1.5, cool: 0.42, weapon: 0.9, weaponLvl: 0.15, idle: 0.25, skill: 20, ueblich: { antrieb: 0.4, schild: 0.3, reparatur: 0.3, magnet: 0.1 },
+  SP.ENERGY = { cap: 100, gen: 10, boostBase: 1.2, shieldBase: 1.5, cool: 0.42, weapon: 0.9, weaponLvl: 0.3, idle: 0.25, skill: 20, ueblich: { antrieb: 0.4, schild: 0.3, reparatur: 0.3, magnet: 0.1 },
     geraet: { boost: [8.8, 1.2], shield: [4.8, 1], repair: [4, 1], tractor: [2, 1], copilot: [2, 0.5] } };
   /* Totalausfall bei Energie 0: dauer = Sekunden ohne Waffen, Schild, Fähigkeit und Antrieb, start = Anteil des Speichers nach dem
      Hochfahren, anlauf = Sekunden danach, in denen kein neuer Ausfall beginnt, schutz = Sekunden danach, in denen das Schiff nichts trifft.
@@ -85,7 +85,7 @@
   SP.AUSFALL = { dauer: 2, start: 0.3, anlauf: 1, schutz: 0.8, treffer: 0.7, warnung: 0.25, dringend: 0.1, abstand: 0.04, tipp: 3, reserve: 0.12 };
   /* Waffenkühler: jeder Waffenplatz (auch der des Co-Piloten) hat einen eigenen Kühlplatz. Ein eingebauter Kühler
      senkt die Hitze dieser Waffe um cut, zieht aber draw Energie pro Sekunde, solange die Waffe feuert. */
-  SP.WCOOL = { price: 2000, cut: 0.4, cutPer: 0.1, draw: 3.1, drawPer: 0.8 };   // cut und draw bei Stufe 1, +cutPer und +drawPer je weiterer Stufe (bis EQ_MAX_LVL)
+  SP.WCOOL = { price: 2000, cut: 0.4, cutPer: 0.1, draw: 3.2, drawPer: 0.9 };   // cut und draw bei Stufe 1, +cutPer und +drawPer je weiterer Stufe (bis EQ_MAX_LVL)
   SP.wcoolCut = function (lvl) { return lvl > 0 ? SP.WCOOL.cut + SP.WCOOL.cutPer * (lvl - 1) : 0; };
   SP.wcoolUpCost = function (lvl) { return SP.roundPrice(SP.WCOOL.price * Math.pow(SP.EQ_UP, lvl - 1)); };
   SP.PICKUP_REACH = 110;   // Entfernung, ab der Fundstücke (Waffen, Upgrades) zum Schiff gezogen werden

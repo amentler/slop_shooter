@@ -48,7 +48,7 @@
     if (p.aus > 0) return;
     p.aus = 0; p.anlauf = Q.anlauf; p.inv = Math.max(p.inv, Q.schutz); p.energy = Math.max(p.energy, Q.start * S.st.energyCap);   // was im Ausfall aufgesammelt wurde, bleibt
     p.warn = p.energy > Q.warnung * S.st.energyCap ? 0 : 1;
-    if (!S.over) { SP.audio.play('powerUp'); FX.ring(p.x, p.y, 60, S.ship.color, 0.4); }
+    if (!S.over) { S.stromTip = S.t + Q.tipp; SP.audio.play('powerUp'); FX.ring(p.x, p.y, 60, S.ship.color, 0.4); }
   };
   /* p.warn: 0 = genug, 1 = knapp, 2 = dringend; erst mit Abstand über der Schwelle wieder ruhig */
   function warnen(S, p, q) {
@@ -56,7 +56,7 @@
     if (n > p.warn) {
       p.warn = n; if (S.L.id === 'range') return;
       SP.audio.play(n > 1 ? 'energyEmpty' : 'powerLow');
-      if (!S.stromTip) S.stromTip = S.t + Q.tipp;   // einmal je Flug
+      if (!S.stromTip) S.stromTip = S.t + Q.tipp;   // einmal je Flug, dazu nach jedem Ausfall
     } else if (p.warn > 1 && q > Q.dringend + Q.abstand) p.warn = 1;
     else if (p.warn === 1 && q > Q.warnung + Q.abstand) p.warn = 0;
   }

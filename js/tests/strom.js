@@ -35,8 +35,9 @@
     const st = bilanz().leerNach === Infinity && !marke(); tap('.dock-stats'); const re = /enough power/.test(q('#ws-detail').textContent);
     ok('E Startschiff ohne Marke, das Blatt sagt, dass der Strom reicht', st && re);
     /* Geräte: jede Kombination aus Angebot und leerer Fassung zeigt die Marke genau dann, wenn die Rechnung es sagt */
-    s = setz('vanguard', { boost: 1 }, 4, { hull: 0, shield: 0, speed: 0, regen: 0, agile: 0, cool: 0, cd: 0, energy: 0 }, ['blase:1', 'blase:1']);   // ein Gerät fehlt noch bis zum Mangel
     let treffer = 0, falsch = 0;
+    for (let wk = 1; wk <= 4; wk++) {   // je größer die Waffenkühler, desto näher am Mangel; bei einem davon gibt ein Gerät den Ausschlag
+    s = setz('vanguard', { boost: 1 }, wk, { hull: 0, shield: 0, speed: 0, regen: 0, agile: 0, cool: 0, cd: 0, energy: 0 }, ['blase:1', 'blase:1']);
     UI.wsTab('geraete');
     [].forEach.call(document.querySelectorAll('.dock-bay .gsock:not(.full)'), function (e) {
       const kind = e.dataset.kind, i = +e.dataset.slot; UI.ws.select(null); UI.render(); tap('.gsock[data-kind="' + kind + '"][data-slot="' + i + '"]');
@@ -45,7 +46,8 @@
         const m = b.closest('.gopt').querySelector('.hz.energy'); if (n > a) treffer++; if (!!m !== n > a) falsch++;
       });
     });
-    ok('E Angebote für leere Fassungen warnen vor dem Kauf genau dann, wenn der Strom danach nicht reicht', treffer > 0 && !falsch);
+    }
+    ok('E Angebote für leere Fassungen warnen vor dem Kauf genau dann, wenn der Strom danach nicht reicht (' + treffer + ', falsch ' + falsch + ')', treffer > 0 && !falsch);
     /* Bild ohne Dauer und das Rettungsnetz: Hitze, Energie und Schusszeit bleiben gültige Zahlen */
     { const G = SP.game, gut = function (S) { return [S.p.heat, S.p.energy, S.p.kuehl, S.p.hull, S.p.shield, S.p.x, S.p.y].concat(S.weapons.map(function (w) { return w.fireT; })).every(isFinite); };
     SP.resetSave(); G.start(0); let D = G.dev(), S = D.S, schuss = 0; const lauf = function (n) { for (let i = 0; i < n; i++) { D.update(1 / 60); schuss = Math.max(schuss, S.pb.length); } };

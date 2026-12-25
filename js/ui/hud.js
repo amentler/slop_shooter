@@ -54,9 +54,9 @@
   function schwelle(k, v, ein, aus) { an[k] = an[k] ? (ein > aus ? v > aus : v < aus) : (ein > aus ? v >= ein : v <= ein); return an[k]; }
   let lernt = false;
   function wort(k, w, name) { setz('wort-' + k, w || (lernt ? name : ''), function (v) { H_['w' + k].textContent = v; }); }
-  /* Meldung zur Energie unter dem Bossbalken: im Ausfall die Restzeit, davor einmal je Flug der Hinweis */
+  /* Meldung zur Energie unter dem Bossbalken: im Ausfall die Restzeit, davor einmal je Flug und nach jedem Ausfall der Hinweis */
   function ausfall(S, p) {
-    const el = H_.ausfall, tot = p.aus > 0, tipp = !tot && S.stromTip > S.t && p.warn > 0 && !S.over;
+    const el = H_.ausfall, tot = p.aus > 0, tipp = !tot && S.stromTip > S.t && (p.warn > 0 || S.ausfaelle > 0) && !S.over;
     setz('strom', tot ? 'tot' : tipp ? 'tipp' : '', function (v) { el.className = v; el.hidden = !v; });
     if (tot) { setz('strom-t', 'POWER FAILURE ' + p.aus.toFixed(1) + ' s', function (v) { el.firstElementChild.textContent = v; }); breite('ausfallbar', 100 * (1 - p.aus / SP.AUSFALL.dauer)); }
     else if (tipp) setz('strom-t', 'Low energy: switch a weapon off', function (v) { el.firstElementChild.textContent = v; });
