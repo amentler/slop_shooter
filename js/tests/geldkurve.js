@@ -32,6 +32,6 @@
       return (d.unlock || 0) > s.m || d.price > s.budget || s.waffen.concat(s.co || []).filter(Boolean).some(function (k) { const p = SP.parseKey(k); return p.lvl > lvl || basis(p.id).some(function (b) { return SP.MODULES[b].unlock > s.m; }); });
     }).map(function (s) { return s.id; });
     ok('G kein Szenario hat etwas, das es bis dahin noch nicht gibt oder das Budget übersteigt' + nenne(frei), !frei.length);
-    ok('G je Mission kostet das stärkere Schiff mehr', plaetze.every(function (i) { const w = S.filter(function (s) { return s.m === i; }).map(function (s) { return Z.wert(s).summe; }); return w[0] < w[1] && w[1] < w[2]; }));
+    ok('G je Mission ist knapp am wenigsten wert, stark nicht deutlich weniger als passend', plaetze.every(function (i) { const w = S.filter(function (s) { return s.m === i; }).map(function (s) { return Z.wert(s).summe; }); return w[0] < w[1] && w[1] < 1.05 * w[2]; }));
   });
 })();

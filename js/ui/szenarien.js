@@ -13,7 +13,7 @@
     const L = SP.missionVon(s.m), z = s.ziel, d = SP.SHIPS[s.schiff], von = function (a, k) { return num(a[0], k) + ' to ' + num(a[1], k); };
     const geraete = s.geraete.map(function (k) { const p = SP.parseGear(k); return SP.ITEMS[p.id].name + ' ' + p.lvl; }).join(', ') || 'none';
     return '<div class="sz-b"><p class="sz-n">' + esc(s.name) + '</p>' + (s.budget >= 0 ? '<p class="sz-geld">Budget: ' + SP.util.fmt(s.budget) + ' credits <span class="dim">(' + WOHER[s.art][s.m ? 1 : 0] + ')</span></p>' : '') + '<p><b>' + d.name + '</b> · Attributes ' + (Array.isArray(s.attr) ? s.attr.join(' / ') : 'each ' + s.attr) + '</p><p>' + s.waffen.filter(Boolean).map(waffe).join(', ') + (s.co ? '<br>Co-pilot: ' + waffe(s.co) : '') + '</p>' +
-      '<p>Gear: ' + geraete + (s.kuehler ? '<br>Weapon coolers ' + (Array.isArray(s.kuehler) ? s.kuehler.join(' / ') : s.kuehler) : '') + '</p>' +
+      '<p>Gear: ' + geraete + (s.kuehler ? '<br>Weapon coolers ' + (Array.isArray(s.kuehler) ? s.kuehler.slice(0, s.kuehler[s.kuehler.length - 1] ? undefined : d.slots).join(' / ') : s.kuehler) : '') + '</p>' +
       '<p class="dim">Target: ' + von(z.versuche, 1) + ' attempts, ' + 'missing at the worst moment: ' + von(z.verlust, 0) + '% of health. Fire rate is throttled so that sustained fire holds.</p>' +
       '<div class="sz-k">' + btn('szStart', s.id + '|mission', 'Whole mission', 'pri') + btn('szStart', s.id + '|boss', SP.stagesOf(L).length > 1 ? 'Boss stage' : 'Boss only') + '</div>' + (Z.letzter(s.id) ? '<div class="sz-f">' + btn('szKopieVon', s.id, 'Copy latest report') + '</div>' : '') + '</div>';
   }
