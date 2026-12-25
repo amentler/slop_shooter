@@ -1935,26 +1935,26 @@ voll ausgebaut, Bedarf 36,7) die kleinste Lösung.
 
 ## 30. Die Kampagne mit elf Missionen (25.12.2026)
 
-Gemessen mit `?m=k2` (`tools/balance/kampagne2.js`), Pilot 6, Ausrüstung der Szenarien, vier bis acht Reihen (Mission 1 bis 6 knapp und stark: drei), mit den Regeln
+Gemessen mit `?m=k2` (`tools/balance/kampagne2.js`), Pilot 6, Ausrüstung der Szenarien, sechs Reihen, höchstens sieben Niederlagen, mit den Regeln
 für Energie, Hitze und Wirkungen (Abschnitte 27 und 28). Schleichflug, Kernschmelze und Echo beherrschte der Pilot nicht; jetzt hält er sich
 an ihre Regeln: Er schweigt bei den Riesen, macht Feuerpausen, wenn der Reaktor heiß wird, und fliegt im Echo auf seinen Knoten.
 
 | Mission | Boss | passend: Versuche | Boss s | Sieg s | knapp | stark |
 |---|---|---|---|---|---|---|
-| 1 Trümmerfeld | Goliath | 1,0 | 42 | 114 | 1,0 | – |
-| 2 Ionennebel | Hydra | 1,5 | 40 | 143 | 1,7 | 1,0 |
+| 1 Trümmerfeld | Goliath | 1,0 | 43 | 115 | 1,0 | 1,0 |
+| 2 Ionennebel | Hydra | 1,0 | 37 | 144 | 1,2 | 1,2 |
 | 3 Schlafende Riesen | – | 1,0 | – | 66 | – | – |
-| 4 Zitadelle | Leviathan | 1,5 | 39 | 202 | 1,3 | 1,0 |
-| 5 Leihflug | Fenris | 1,0 | 66 | 160 | – | – |
-| 6 Minengürtel | Arachne (Nyx als Zwischengegner) | 1,7 | 70 | 274 | 3,3 | 1,7 |
-| 7 Kernschmelze | Janus | 2,2 | 71 | 143 | 3,0 | 3,3 |
-| 8 Schlund | Erebos | 2,1 | 57 | 240 | 5,1 | 2,1 |
-| 9 Spiegelbild | das eigene Schiff, dann Narziss | 3,2 | 58 | 137 | 4,3 | 2,5 |
-| 10 Echo | Matriarchin | 2,2 | 68 | 111 | 3,5 | 2,7 |
-| 11 Herzwerk | Kronos | 2,1 | 48 | 206 | 3,7 | 4,0 |
+| 4 Zitadelle | Leviathan | 1,5 | 38 | 198 | 1,5 | 1,0 |
+| 5 Leihflug | Fenris | 1,0 | 61 | 156 | – | – |
+| 6 Minengürtel | Arachne (Nyx als Zwischengegner) | 2,5 | 60 | 264 | 3,5 | 1,5 |
+| 7 Kernschmelze | Janus | 1,7 | 69 | 183 | 1,8 | 2,2 |
+| 8 Schlund | Erebos | 1,3 | 55 | 244 | 4,2 | 1,8 |
+| 9 Spiegelbild | das eigene Schiff, dann Narziss | 2,2 | 60 | 150 | 3,5 | 3,2 |
+| 10 Echo | Matriarchin | 1,8 | 67 | 128 | 2,5 | 2,0 |
+| 11 Herzwerk | Kronos | 1,3 | 48 | 233 | 2,8 | 2,0 |
 
-Nicht nach der letzten Änderung wiederholt: Mission 1 bis 4 und 6, Mission 7 passend und Mission 10 stark; Mission 11 knapp mit etwas längerem Boss.
-In Mission 8 knapp blieb eine von acht Reihen nach acht Versuchen offen.
+Alle Werte vom selben Stand, nach dem Angleichen der Waffen (Abschnitt 31) und mit den Änderungen aus Abschnitt 32. Mission 8 und 11 sind mit passender
+Ausrüstung jetzt eher leicht; vor den neuen Waffen brauchten sie je 2,1 Versuche. Die einzelnen Zahlen in den Punkten unten stammen aus der Zeit davor.
 
 - **Bossschaden:** Die Anhebung aus 27.4 ist in die umgebauten Missionen übernommen: Zitadelle 0,42 → 0,46, Minengürtel 0,42 → 0,68, Schlund
   0,37 → 0,5. Mit dem vollen Faktor 1,31 brauchte die Zitadelle 3,3 Versuche. Der Endlosmodus behält die alten Werte (`bossEndlos`).
