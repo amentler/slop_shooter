@@ -18,6 +18,10 @@
 .ka-t:not(.ok) .ka-et { top: 10px; } .ka-t.zu { border-color: rgba(var(--c-line-rgb),.3); } .ka-t.zu .ka-bild { opacity: .22; filter: grayscale(.8); } .ka-t.zu .ka-nr, .ka-t.zu .ka-n { color: var(--c-text); text-shadow: none; }
 .ka-t.dran { border-color: var(--c-main); box-shadow: 0 0 14px -2px var(--c-main); } .ka-t.sel { border-color: var(--c-text-hi); box-shadow: 0 0 0 1px var(--c-text-hi), 0 0 18px var(--tint); } .ka-t:active .ka-bild { opacity: 1; }
 .ka-stern { position: absolute; left: 0; right: 0; top: 0; bottom: 14px; display: grid; place-content: center; z-index: 1; font-style: normal; font-size: 30px; color: var(--tint); text-shadow: 0 0 14px var(--tint); }
+/* Zusatzeinsätze: eigene Tafel; Marke der bei der Umstellung dazugekommenen Missionen */
+.ka-g.zus { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(44px, 1fr)); } .ka-g.zus > .ka-t:last-child:nth-child(odd) { grid-column: span 2; }
+.ka-n.lang { white-space: normal; }
+.ka-neu { padding: 0 6px; font-style: normal; font-size: 11px; font-weight: 800; line-height: 18px; color: var(--c-ink); background: var(--c-credits); border-radius: 9px; }
 /* Blatt der gewählten Mission */
 .ka-b { position: relative; flex: none; min-height: 206px; overflow: hidden; display: flex; flex-direction: column; padding: 9px 12px 10px; border: 1px solid var(--tint); border-radius: 12px; box-shadow: 0 0 22px -8px var(--tint); background: radial-gradient(80% 120% at 85% 10%, color-mix(in srgb, var(--a) 40%, #070b1c), #070b1c 75%); }
 .ka-b > .ka-bild { left: auto; width: 62%; height: 100%; opacity: .3; -webkit-mask: linear-gradient(90deg, transparent, #000 60%); mask: linear-gradient(90deg, transparent, #000 60%); } .ka-b > :not(.ka-bild) { position: relative; }
@@ -34,5 +38,7 @@
 /* Hauptmenü ohne Rollen: niedrig (Browserleiste) enger, quer zweispaltig unter dem Schriftzug */
 @media (max-height: 660px) { .menu { gap: 8px; } .menu .btn.big { min-height: 50px; padding: 6px 12px; line-height: 1.2; } .menu #titel { width: min(95vw, 44vh); margin-bottom: 8px; } }
 @media (min-width: 600px) and (max-height: 460px) { .menu { display: grid; grid-template-columns: 1fr 1fr; width: min(620px, 92vw); } .menu #titel { grid-column: 1 / -1; justify-self: center; width: min(95vw, 60vh); margin: 0; } #menu-note { grid-column: 1 / -1; } }
+/* Schmal und niedrig (360 × 560): Hangar und Werkstatt teilen sich eine Zeile, sonst passen Szenarien und Achievements nicht mit hinein */
+@media (max-width: 599px) and (max-height: 620px) { .menu { display: grid; grid-template-columns: 1fr 1fr; } .menu > * { grid-column: 1 / -1; } .menu > [data-arg="hangar"], .menu > [data-arg="werkstatt"] { grid-column: auto; } .menu #titel { justify-self: center; } }
 /* Hauptmenü im niedrigen Querformat: vier Zeilen seit dem Knopf der Szenarien */
 @media (min-width: 600px) and (max-height: 340px) { .menu { gap: 6px 8px; } .menu .btn.big { min-height: 44px; padding: 2px 12px; } .menu #titel { width: min(95vw, 44vh); } }

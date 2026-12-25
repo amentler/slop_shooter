@@ -1,0 +1,39 @@
+/* Achievements (js/ui/achievements.js, js/gfx/abzeichen.js): Einblendung, Seite, Medaillen auf den Tafeln, Lackierungen. Handy zuerst, Tippflächen ab 44 px */
+.abz { width: 44px; height: 44px; flex: none; } .abz path { fill: none; stroke: #5d6d90; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; } .abz .abz-i { stroke-width: .8; opacity: .5; } .abz .abz-z { stroke-width: 2; } .abz text { font: 800 19px system-ui, sans-serif; fill: #5d6d90; }
+.abz.an { filter: drop-shadow(0 0 5px color-mix(in srgb, var(--f) 60%, transparent)); } .abz.an path { stroke: var(--f); } .abz.an .abz-r { fill: color-mix(in srgb, var(--f) 16%, #050817); } .abz.an .abz-z { stroke: color-mix(in srgb, var(--f) 45%, #fff); } .abz.an text { fill: color-mix(in srgb, var(--f) 45%, #fff); }
+.med { width: 15px; height: 18px; display: block; }
+/* Einblendung: unter den Balken, über Boss- und Bannerbereich, nie anfassbar im Flug */
+#erfolg { position: fixed; z-index: 8; left: 0; right: 0; width: max-content; margin: 0 auto; top: calc(62px + env(safe-area-inset-top)); transform: translateY(-14px); display: flex; align-items: center; gap: 8px; max-width: min(300px, 82vw); min-height: 44px; padding: 3px 14px 3px 6px; font: inherit; text-align: left; color: var(--c-text-hi);
+  background: rgba(var(--c-box-rgb),.9); border: 1px solid rgba(var(--c-main-rgb),.55); border-radius: 23px; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; cursor: pointer; }
+#erfolg.on { opacity: 1; transform: none; pointer-events: auto; } #erfolg.flug { pointer-events: none; background: rgba(var(--c-box-rgb),.72); } #erfolg .abz { width: 36px; height: 36px; }
+#erfolg span { min-width: 0; } #erfolg b, #erfolg small { display: block; line-height: 1.2; } #erfolg b { font-size: 14px; } #erfolg small { font-size: 11px; color: var(--c-main-soft); } #erfolg .u { color: var(--c-text); } #erfolg .u span, #erfolg b span { display: inline; }
+#erfolg.flug .u { display: none; }
+#erfolg.rand { top: calc(1px + env(safe-area-inset-top)); }   /* über einem offenen Fenster: am oberen Rand, der Titel bleibt lesbar */
+/* Seite */
+#scr-panel[data-view="erfolge"] #panel-body { padding: 0 10px 18px; } #menu-erfolge em { margin-left: 8px; }
+.erf-neu { font-style: normal; font-size: 12px; font-weight: 700; padding: 2px 7px; border-radius: 9px; color: var(--c-ink); background: var(--c-credits); letter-spacing: 0; text-transform: none; vertical-align: middle; }
+.erf-kopf { display: flex; align-items: center; gap: 10px; padding: 10px 2px 8px; font-size: 15px; } .erf-kopf .erf-b { flex: 1; height: 8px; margin: 0; }
+.erf-b { height: 6px; margin: 4px 0 2px; border-radius: 4px; background: rgba(var(--c-line-rgb),.18); overflow: hidden; } .erf-b i { display: block; height: 100%; border-radius: 4px; background: var(--c-main); }
+.erf-t { display: flex; align-items: center; gap: 6px; width: 100%; min-height: 44px; margin-bottom: 4px; padding: 0 12px; font: inherit; font-size: 14px; color: var(--c-text); background: rgba(var(--c-card-rgb),.6); border: 1px solid rgba(var(--c-line-rgb),.25); border-radius: 9px; cursor: pointer; } .erf-t b { color: var(--c-credits); } .erf-t small { margin-left: auto; font-size: 12px; color: var(--c-dim); }
+.erf-k small:empty { display: none; }
+.erf-g { position: sticky; top: 0; z-index: 2; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 4px 0 8px; background: var(--c-bg); }
+.erf-g button { min-height: 46px; padding: 3px 4px; font: inherit; font-size: 13.5px; font-weight: 700; line-height: 1.2; color: var(--c-text-tile); background: rgba(var(--c-card-rgb),.7); border: 1px solid rgba(var(--c-line-rgb),.25); border-radius: 9px; cursor: pointer; }
+.erf-g button.on { color: var(--c-text-hi); border-color: var(--f); background: color-mix(in srgb, var(--f) 16%, #050817); } .erf-g small { display: block; font-weight: 500; font-size: 12px; color: var(--c-dim); } .erf-g em { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--c-credits); }
+.erf ul { list-style: none; margin: 0; padding: 0; } .erf-l1 { display: grid; gap: 6px; }
+.erf-k { position: relative; display: flex; align-items: flex-start; gap: 10px; padding: 8px 30px 8px 8px; border: 1px solid rgba(var(--c-line-rgb),.2); border-radius: 10px; background: rgba(var(--c-card-rgb),.6); }
+.erf-k > div { flex: 1; min-width: 0; } .erf-k b { font-size: 15px; line-height: 1.2; color: var(--c-text-tile); } .erf-k p { margin: 2px 0 3px; font-size: 13.5px; line-height: 1.3; color: var(--c-text); } .erf-k small { font-size: 12.5px; color: var(--c-dim); }
+.erf-k.da { border-color: rgba(var(--c-main-rgb),.45); } .erf-k.da b { color: var(--c-text-hi); } .erf-k.neu { border-color: var(--c-credits); } .erf-k b em { font-style: normal; font-size: 11px; padding: 1px 6px; border-radius: 7px; color: var(--c-ink); background: var(--c-credits); }
+.erf-ok { position: absolute; right: 8px; top: 10px; width: 18px; height: 18px; font-style: normal; font-size: 12px; font-weight: 800; line-height: 18px; text-align: center; color: var(--c-ink); background: var(--c-ok); border-radius: 50%; }
+.erf-l { white-space: nowrap; } .erf-l i { display: inline-block; width: 10px; height: 10px; margin-right: 4px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 2px var(--g) inset; vertical-align: -1px; }
+.erf-m h3 { margin: 16px 0 2px; } .erf-m p { font-size: 13px; } .erf-m ul { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 8px; }
+.erf-m li { display: flex; flex-direction: column; align-items: center; padding: 5px 2px; border: 1px solid rgba(var(--c-line-rgb),.2); border-radius: 9px; background: rgba(var(--c-card-rgb),.6); font-size: 14px; line-height: 1.25; } .erf-m li b { font-size: 12px; color: var(--c-dim); } .erf-m .med { width: 24px; height: 28px; margin: 2px 0; } .erf-m li small { font-size: 11.5px; color: var(--c-dim); } .erf-m .zu { opacity: .6; }
+/* Tafel der Mission: neben der Nummer */
+.ka-med { position: absolute; z-index: 1; left: 31px; top: 5px; }
+/* Lackierungen im Hangar */
+.lk-r { margin: 4px 0 8px; } .lk-r p { margin: 0 0 2px; font-size: 13px; } .lk-r > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 4px; }
+.lk { height: 44px; padding: 0; display: grid; place-content: center; background: none; border: 1px solid transparent; border-radius: 10px; cursor: pointer; } .lk.on { border-color: var(--c-text-hi); background: rgba(var(--c-main-rgb),.14); }
+.lk i { width: 28px; height: 28px; border-radius: 50%; background: radial-gradient(circle, var(--g) 28%, var(--c) 34%); box-shadow: 0 0 9px -2px var(--c); } .lk.zu i { opacity: .3; box-shadow: none; } .lk.zu { background: center / 14px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23fff' d='M4 7V5a4 4 0 0 1 8 0v2h1v7H3V7zm2 0h4V5a2 2 0 0 0-4 0z'/%3E%3C/svg%3E"); }
+@media (min-width: 600px) { .erf-g { grid-template-columns: repeat(6, 1fr); } .erf-l1 { grid-template-columns: 1fr 1fr; } .erf-m ul { grid-template-columns: repeat(10, 1fr); } }
+@media (min-width: 600px) and (max-height: 460px) { #erfolg { top: calc(8px + env(safe-area-inset-top)); } }
+/* Hauptmenü auf sehr niedrigen Handys quer: drei Spalten, damit nichts rollt */
+@media (min-width: 600px) and (max-height: 350px) { .menu { grid-template-columns: repeat(3, 1fr); } }

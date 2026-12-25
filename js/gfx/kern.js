@@ -46,8 +46,8 @@
     if (b.hitze > K.mitte) for (let i = von; i <= bis; i += 4) { const s = i * 46 + 20, q = sys.kernAn(b, s), k = (t * 0.8 + i * 0.37) % 1, l = i % 8 === 0, x = l ? q[0] + 26 * k : q[1] - 26 * k; c.globalAlpha = (1 - k) * 0.45 * (b.hitze - K.mitte) / (1 - K.mitte); c.fillStyle = art.mix('#ffd9b8', col, 0.4); c.beginPath(); c.arc(x, Y(b, s) - 14 * k, 4 + 11 * k, 0, TAU); c.fill(); }
     if (b.flucht >= 0 && S.over !== 'win') { c.globalCompositeOperation = 'lighter'; for (let i = 0; i < 5; i++) glow(c, 40 + 80 * i, V.H + 10 + 14 * Math.sin(t * 6 + i * 2), 110, i % 2 ? '#ff8a3d' : '#ff4d2e', 0.55); c.globalCompositeOperation = 'source-over'; }   // die Glut steigt nach
     for (const q of b.truemmer) if (q.t >= 0) { c.save(); c.translate(q.x, q.y); c.rotate(q.w + t * 4); const p = []; for (let i = 0; i < 6; i++) { const r = q.r * (i % 2 ? 0.8 : 1.15); p.push(Math.cos(i / 6 * TAU) * r, Math.sin(i / 6 * TAU) * r); } art.path(c, p); c.globalAlpha = 1; c.fillStyle = '#1a1210'; c.fill(); c.strokeStyle = '#ffb03d'; c.lineWidth = 2; c.stroke(); c.restore(); }
-    if (b.blitz > 0) { c.globalAlpha = 0.4 * b.blitz; c.fillStyle = '#ff9a4d'; c.fillRect(0, 0, W, V.H); }
-    else if (b.alarm > 0) { c.globalAlpha = 0.1 + 0.1 * Math.sin(t * 20); c.fillStyle = '#ff3b3b'; c.fillRect(0, 0, W, V.H); }
+    if (b.blitz > 0) { c.globalAlpha = 0.4 * b.blitz * SP.fx.blitzK(); c.fillStyle = '#ff9a4d'; c.fillRect(0, 0, W, V.H); }
+    else if (b.alarm > 0) { c.globalAlpha = 0.1 + 0.1 * SP.fx.blitzK() * Math.sin(t * 20); c.fillStyle = '#ff3b3b'; c.fillRect(0, 0, W, V.H); }
     c.globalAlpha = 1;
   };
   /* Rohre am Rand der Gänge: heiß = gezackt, rot, mit eilenden Marken · kühl = gerade Doppellinie, blau, mit ruhigen Marken */
@@ -106,6 +106,12 @@
     c.save(); for (let i = 0; i < e.spur.length; i += 2) { const k = i / e.spur.length; c.globalAlpha = 0.5 * k; c.fillStyle = '#ffc9a0'; c.beginPath(); c.arc(e.spur[i] - e.x, e.spur[i + 1] - e.y, 1.5 + 3 * k, 0, TAU); c.fill(); }
     glow(c, 0, 0, 18, '#ff4d4d', 0.7); c.rotate(e.ang); glow(c, -10, 0, 9 + 3 * Math.sin(t * 40), '#ffd27a', 0.9); c.globalAlpha = 1; c.fillStyle = '#fff3ea'; c.strokeStyle = '#ff4d4d'; c.lineWidth = 1.6;
     c.beginPath(); c.moveTo(11, 0); c.lineTo(4, 4); c.lineTo(-6, 4); c.lineTo(-10, 8); c.lineTo(-10, -8); c.lineTo(-6, -4); c.lineTo(4, -4); c.closePath(); c.fill(); c.stroke(); c.restore(); blitz(c, 6, fl);
+  };
+  /* Noch einmal über dem eigenen Feuer, auf dunklem Hof: Raketen muss man sehen, um sie abzuschießen oder ihnen auszuweichen */
+  gfx.drawRaketen = function (c, S, t) {
+    if (!S.kern) return; const op = c.globalCompositeOperation; c.globalCompositeOperation = 'source-over';
+    for (const e of S.enemies) if (e.type === 'w_rakete' && !e.dead) { c.globalAlpha = 1; glow(c, e.x, e.y, 27, '#03040b', 0.95); c.globalAlpha = 1; gfx.drawEnemy(c, e, t); }
+    c.globalAlpha = 1; c.globalCompositeOperation = op; c.lineCap = 'round';
   };
   E.w_tor = function (c, e, t, fl) {   // Schloss; die Riegel zeichnet das Gelände
     const col = e.def.color, k = 1 - e.hp / e.maxhp; glow(c, 0, 0, 34, col, 0.5 + 0.2 * Math.sin(t * 5)); c.globalAlpha = 1; c.fillStyle = '#2a2418'; c.strokeStyle = col; c.lineWidth = 2.6; c.beginPath(); for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; if (i) c.lineTo(Math.cos(a) * 18, Math.sin(a) * 18); else c.moveTo(18, 0); } c.closePath(); c.fill(); c.stroke();

@@ -42,7 +42,7 @@
         (p ? btn('psWaffe', '', 'Clear') : '') + '</div><div id="ps-liste">' + kacheln(c) + '</div></div>' : '') + '</div>';
   }
   function ziele(c) {
-    const L = SP.LEVELS[c.m], l = [];
+    const L = SP.missionVon(c.m), l = [];
     SP.stagesOf(L).forEach(function (s, i, a) {
       const ende = i === a.length - 1, wer = ende ? SP.BOSSES[L.boss].name : s.guard ? s.guard.name : '';
       l.push([i + ':0', a.length > 1 ? 'Stage ' + (i + 1) + ' · ' + s.name : 'From the start']); if (wer) l.push([i + ':1', (ende ? 'Boss · ' : 'Guardian · ') + wer]);
@@ -67,7 +67,7 @@
       (alt.length ? '<h4>Recently flown</h4>' + alt.map(function (o, i) { return btn('psAlt', i, '<b>' + SP.SHIPS[o.schiff].name + '</b> ' + (o.waffen.filter(Boolean).map(function (k) { const p = SP.parseKey(k); return name(p.id) + ' ' + p.lvl; }).join(', ') || 'no weapons'), 'ps-alt'); }).join('') : '') +
       '<h4>As text</h4><textarea id="ps-text" spellcheck="false" placeholder="Paste loadout here …"></textarea><div class="btns">' + btn('psKopie', '', 'Copy text') + btn('psText', '', 'Apply text') + '</div>' +
       '<p class="dim">The Test Bench never touches your save: no credits, no loot, no progress.</p>' +
-      '<div class="ps-fuss">' + wahl('m', c.m, SP.LEVELS.map(function (l, i) { return [i, (i + 1) + ' · ' + l.name]; }), 'Mission') + wahl('ziel', c.e + ':' + (c.boss ? 1 : 0), ziele(c), 'From') + btn('psStart', '', 'Start ▸', 'pri') + '</div></div>';
+      '<div class="ps-fuss">' + wahl('m', c.m, SP.missionen().map(function (l, i) { return [i, (i + 1) + ' · ' + l.name]; }), 'Mission') + wahl('ziel', c.e + ':' + (c.boss ? 1 : 0), ziele(c), 'From') + btn('psStart', '', 'Start ▸', 'pri') + '</div></div>';
   };
   UI.views.pruefstand.after = function (root) { UI.lager.icons(root); };
 
@@ -119,7 +119,7 @@
   function fenster(titel, cls, weiter) {
     const v = SP.game.S.letzter || {}, o = $('overlay'), h = v.heiss || [0, 0], en = v.energie || [0, 0];
     o.className = 'on';
-    o.innerHTML = '<div class="box ' + cls + '"><h2>' + titel + '</h2><p class="bericht">Test Bench · ' + SP.LEVELS[SP.game.S.idx].name + (v.von > 1 ? ' · Stage ' + v.e : '') + '<br>Time: ' + num(v.t || 0) + ' s · Kills: ' + (v.kills || 0) +
+    o.innerHTML = '<div class="box ' + cls + '"><h2>' + titel + '</h2><p class="bericht">Test Bench · ' + SP.missionVon(SP.game.S.idx).name + (v.von > 1 ? ' · Stage ' + v.e : '') + '<br>Time: ' + num(v.t || 0) + ' s · Kills: ' + (v.kills || 0) +
       (v.boss ? '<br>' + esc(v.boss[0]) + ': ' + v.boss[1] + ' s' + (v.boss[2] ? ', ' + v.boss[2] + '% health left' : '') : '') + '<br>Hits: ' + (v.treffer || 0) + ' · Hull −' + (v.huelle || 0) + ' · Shield −' + (v.schild || 0) +
       (v.wer && v.wer.length ? '<br>Mainly: ' + v.wer.map(function (w) { return esc(w[0]) + ' ' + w[2]; }).join(', ') : '') + '<br>Overheated: ' + num(h[0], 1) + ' s (' + h[1] + '×)<br>Energy below 30%: ' + num(en[0], 1) + ' s, empty: ' + num(en[1], 1) + ' s</p>' +
       '<p class="dim">Your save stays as it was.</p>' + (weiter ? btn('psWeiter', '', 'Next stage', 'pri') : '') + btn('retry', '', 'Once more', weiter ? '' : 'pri') + btn('quit', '', 'To the Test Bench') + '</div>';

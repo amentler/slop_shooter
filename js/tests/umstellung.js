@@ -88,6 +88,20 @@
       ok('U Sicherung: der erste Rohtext bleibt für immer, jeder spätere daneben; ohne Umrechnung keine; sie lässt sich wieder einlesen ' + [s0, s1, s2, s3, s4, s5, s6, s7].map(Number).join(''), s0 && s1 && s2 && s3 && s4 && s5 && s6 && s7);
       raeume(); fassung(2); localStorage.setItem(KEY, a); const set = Storage.prototype.setItem; let voll = false; try { Storage.prototype.setItem = function () { throw new Error('voll'); }; SP.load(); voll = !SP.persist() && !gleich(lies(a), SP.save).length && localStorage.getItem(KEY) === a; } finally { Storage.prototype.setItem = set; }
       ok('U voller Speicher: umgerechnet wird trotzdem ohne Verlust, der alte Text bleibt stehen', voll);
+
+      /* Knapper Speicher: nachgestellte Grenze über alle Schlüssel, wie sie der Browser setzt */
+      { const grenze = function (frei) { let summe = 0; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); summe += k.length + localStorage.getItem(k).length; } const max = summe + frei;
+          Storage.prototype.setItem = function (k, v) { let n = 0; for (let i = 0; i < this.length; i++) { const x = this.key(i); if (x !== k) n += x.length + this.getItem(x).length; } if (n + k.length + String(v).length > max) throw new Error('voll'); return set.call(this, k, v); }; };
+        const da = function () { return [S().erste !== null, S().letzte !== null].map(Number).join(''); }, platz = function () { return localStorage.getItem(ERSTE + '-platz') === null; };
+        const start = function (frei) { Storage.prototype.setItem = set; raeume(); fassung(2); localStorage.setItem(KEY, a); grenze(frei); SP.load(); };
+        try {
+          start(a.length + 200); const k1 = da() === '00' && platz() && SP.persist() && lies(localStorage.getItem(KEY)).kampagne === 2; SP.save.credits = 12345; const k2 = SP.persist() && lies(localStorage.getItem(KEY)).credits === 12345;
+          start(4 * a.length + 60000); const k3 = da() === '10' && platz() && SP.persist(); Storage.prototype.setItem = set; localStorage.setItem(LETZTE, b); SP.persist(); grenze(10); SP.save.neu = []; SP.save.offen['x'.repeat(30)] = 1; const k4 = SP.persist() && da() === '10' && S().erste === a;
+          grenze(10); for (let i = 0; i < 60; i++) SP.save.offen['y' + i + 'z'.repeat(20)] = 1; const k5 = SP.persist() && da() === '00' && localStorage.getItem(KEY) === JSON.stringify(SP.root);
+          start(4 * a.length + 60000); SP.persist(); Storage.prototype.setItem = set; localStorage.setItem(LETZTE, b); const alt1 = localStorage.getItem(KEY); Storage.prototype.setItem = function (k, v) { if (k === KEY) throw new Error('gesperrt'); return set.call(this, k, v); }; const k6 = !SP.persist() && da() === '11' && S().erste === a && S().letzte === b && localStorage.getItem(KEY) === alt1;
+          Storage.prototype.setItem = set; grenze(100); SP.importSave(dateien[3 * 2]); const k7 = S().letzte === b && S().erste === a && platz() && lies(localStorage.getItem(KEY)).completed.nebel === true;
+          ok('U knapper Speicher: Der Spielstand geht vor – keine Sicherung ohne Reserve, bei Platzmangel weicht erst die letzte, dann die erste, bei gesperrtem Speicher keine ' + [k1, k2, k3, k4, k5, k6, k7].map(Number).join(''), k1 && k2 && k3 && k4 && k5 && k6 && k7);
+        } finally { Storage.prototype.setItem = set; localStorage.removeItem(ERSTE + '-platz'); } }
     } finally {
       K.aktiv = altA; stell(LV, alt); stell(SP.ZUSATZ, altZ); SP.rng = rng; KEYS.forEach(function (k, i) { if (kept[i] === null) localStorage.removeItem(k); else localStorage.setItem(k, kept[i]); });
       SP.saveReadonly = true; SP.importSave(keep); SP.saveReadonly = ro;
