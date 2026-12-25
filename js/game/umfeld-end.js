@@ -40,7 +40,7 @@
       b.t += dt; if (b.t < b.warn || b.los) { if (b.t > b.warn + 0.5) b.dead = true; return; }
       b.los = true; if (G.S.p.dead || G.S.over) return;
       const e = sys.spawnEnemy(b.type, b.x, V.H + 36), d = e.def;
-      e.nach = d; e.def = REN[b.type] || (REN[b.type] = Object.assign({}, d, { ai: 'renner', fire: null })); e.rot = Math.PI; if (b.von) { e.brood = true; } if (b.o.zahm) b.o.zahm(e); e.halten = b.o.halten;
+      e.nach = d; e.def = REN[b.type] || (REN[b.type] = Object.assign({}, d, { ai: 'renner', fire: null })); e.rot = Math.PI; e.angesagt = true; if (b.von) { e.brood = true; } if (b.o.zahm) b.o.zahm(e); e.halten = b.o.halten;
       SP.audio.play('skillReady', { vol: 0.25 });
     }
   };

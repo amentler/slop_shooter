@@ -98,15 +98,22 @@
     if (q.t >= K.hin + K.zurueck) e.stoss = null;
   }
 
+  /* Neu im Bild: Wer von oben kommt oder als Nachwuchs entsteht, rammt erst nach Q.neu Sekunden Sichtbarkeit. Von der Seite und von unten kündigt ein Pfeil an. */
+  function neu(e, dt) {
+    if (e.neuT === undefined) e.neuT = (e.brood || e.y < 0 || e.x < 0 || e.x > W || e.y > V.H) && !e.angesagt && (e.brood || !sys.vonAussen(e.type, e.x0)) ? Q.neu : 0;
+    if (e.neuT > 0 && e.y > -e.r && e.y < V.H + e.r && e.x > -e.r && e.x < W + e.r) e.neuT -= dt;
+    return e.neuT > 0;
+  }
   /* Ein Gegner ohne eigene Berührungsregel, je Bild */
   function rammen(e, dt) {
-    const S = G.S, p = S.p, d = e.def; if (p.dead || S.over || p.skill === 'phase') return;
+    const S = G.S, p = S.p, d = e.def, frisch = neu(e, dt); if (p.dead || S.over || p.skill === 'phase') return;
     if (d.rand) { if (p.skill === 'schild' && sys.near(e, p.x, p.y, radius())) sys.kill(e); return; }   // Randgeschütze rammen nicht: das Schiff darf dicht heran
     weg(e); if (!tiefste(e, e.x, e.y, p.x, p.y)) return;
     if (d.solid === 'rock') {   // Meteorit: Gelände, kein Gegner
       if (p.skill === 'schild') sys.kill(e); else if (p.inv <= 0 && !(p.touchT > 0)) { sys.hurt(I.ram * S.L.dmgMul, e); sys.kill(e); } else if (p.hitT > 0 || p.touchT > 0) sys.kill(e);
       return;
     }
+    if (frisch && p.skill !== 'schild') return;
     const k = klasse(e), sicher = schutz(p);
     if (k === 'klein') {
       if (p.skill === 'schild') { sys.kill(e); return; }

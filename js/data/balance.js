@@ -173,9 +173,11 @@
        schutz  – Sekunden unverwundbar danach (blinkt); außer bei kleinen Gegnern schweigen so lange Waffen und Fähigkeit
        mittel  – ab diesem Radius oder diesem Leben (Grunddaten), mit eigenem Schild immer: zerplatzt nicht, das Schiff prallt ab
        abprall – Weg des Schiffs, Dauer ohne Steuerung, Abklingzeit   kick – Weg des Gegners (mittel.r = volle Wucht, größere weniger),
-                 Zwischengegner nur waechter; hin und zurueck in s   sprung – weitere Wege in einem Bild sind Versetzungen   blink – Wechsel je Sekunde */
+                 Zwischengegner nur waechter; hin und zurueck in s   sprung – weitere Wege in einem Bild sind Versetzungen   blink – Wechsel je Sekunde
+       vor     – so lange zeigt ein Pfeil am Rand, wo gleich ein Gegner von der Seite oder von unten kommt
+       neu     – Sekunden im Bild, bevor ein Gegner von oben oder Nachwuchs das Schiff rammen kann */
   SP.RAMM = { huelle: { klein: 0, mittel: 0.15, waechter: 0.3, boss: 0.4 }, leer: 0.25, rest: 0.1, schutz: { klein: 0.8, mittel: 2, waechter: 2, boss: 2 }, mittel: { r: 17, hp: 55 },
-    abprall: { weg: 80, zeit: 0.25, tau: 0.08 }, kick: { weg: 52, waechter: 8, hin: 0.12, zurueck: 1.3 }, sprung: 120, blink: 5 };
+    abprall: { weg: 80, zeit: 0.25, tau: 0.08 }, kick: { weg: 52, waechter: 8, hin: 0.12, zurueck: 1.3 }, sprung: 120, blink: 5, vor: 0.8, neu: 0.6 };
 
   /* ---------- Waffenstufen, Hitze, Waffen-Upgrades ----------
      Stufen: zwei gleiche Waffen gleicher Stufe ergeben eine der nächsten Stufe (bis WEAPON_MAX_LVL),

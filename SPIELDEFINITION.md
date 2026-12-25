@@ -270,6 +270,7 @@ Gebaut sind heute diese Typen. [V] Das Leben ist der Grundwert vor dem Faktor de
 | Abprall | rund 80 Einheiten in 0,25 s vom Gegner weg, dorthin, wo Platz ist, solange ohne Steuerung; Bosse schleudern weiter. Mittlere Gegner weichen bis zu 52 Einheiten und kehren weich auf ihre Bahn zurück, Zwischengegner zucken, Bosse und ortsfeste stehen |
 | Schutz danach | 2 s unverwundbar ohne Waffen und Fähigkeit, bei kleinen Gegnern 0,8 s ohne Feuerstopp. Wer weiter drückt, bleibt am Rand des Gegners stehen; hält die Berührung danach an, zählt ein neuer Zusammenstoß |
 | Blinken | höchstens 5 Wechsel je Sekunde; bei „Bewegung reduzieren“ gleichmäßig durchscheinend |
+| Vorwarnung | Wer von der Seite oder von unten kommt, wird mindestens 0,8 s vorher am Rand gezeigt. Wer von oben kommt oder als Nachwuchs entsteht, rammt erst, wenn er 0,6 s im Bild ist |
 | Beute | ein gerammter Gegner hinterlässt höchstens eine kleine Münze |
 | Wingman | Der Zusammenstoß mit einem Gegner zerstört Wingman und Gegner. Gegnerische Geschosse und Gelände treffen Wingmen nicht. |
 | Skills | Im Schutzimpuls zerstört die Berührung kleine Gegner und stößt mittlere ab, ohne Schaden am Schiff. Im Phasenmodus gibt es keinen Zusammenstoß. |

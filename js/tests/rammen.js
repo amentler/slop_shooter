@@ -64,4 +64,18 @@
 
     SP.resetSave();
   });
+
+  /* Faire Vorwarnung: wer von der Seite oder von unten kommt, wird mindestens 0,8 s vorher gezeigt; von oben rammt niemand sofort */
+  (SP.selftests = SP.selftests || []).push(function vorwarnung(t) {
+    const ok = t.ok, oben = ['drone', 'kamikaze', 'panzer', 'stachel'].map(function (type) { return feld(0, function (D, S, p) {
+      const e = D.spawnEnemy(type, 200); let seit = -1; for (let i = 0; i < 400; i++) { setz(p, e.x, 50); if (e.y > -e.r && seit < 0) seit = S.t; D.update(1 / 60); if (p.touchT > 0) return r1(S.t - seit); if (e.dead) break; } return 9; }); });
+    ok('Z von oben rammt niemand, der noch keine 0,6 s im Bild ist, auch am oberen Rand: ' + oben.join(), oben.every(function (s) { return s >= 0.57; }) && oben.some(function (s) { return s < 9; }));
+    const brut = feld(0, function (D, S, p) { setz(p, 200, 400); sys.spawnBrood('scherbe', 200, 395); let n = 0; for (let i = 0; i < 30; i++) { D.update(1 / 60); if (p.touchT > 0) n++; } return n; }); ok('Z Nachwuchs rammt nicht im Augenblick seines Entstehens', brut === 0);
+    const seite = ['querlaeufer', 'hetzer'].map(function (type) { return [0.1, 0.9].map(function (fx) { return feld(0, function (D, S) {
+      S.queue.push({ t: S.t + 2, type: type, x: fx * W }); let an = -1, o = null; for (let i = 0; i < 200; i++) { const l = SP.gfx.kommende(S); if (l.length && an < 0) { an = S.t; o = l[0]; SP.gfx.render(); } D.update(1 / 60); const e = S.enemies.filter(function (e) { return e.type === type; })[0]; if (e) return an < 0 ? 0 : S.t - an >= 0.79 && Math.abs(e.y - o.y) < 40 && Math.abs(e.x - o.x) < 40 ? 1 : 0; } return -1; }); }).join(''); }).join();
+    ok('Z Querläufer und Hetzer zeigen sich 0,8 s vorher mit einem Pfeil an ihrer Stelle ' + seite, seite === '11,11');
+    const E = SP.EINFLUG; let vor = 9; [0, 4, 9].forEach(function (i) { feld(i, function (D, S) { Object.keys(E.bahn).forEach(function (k) { if (E.bahn[k].von === 'oben' || k === 'heck') return; S.ter.length = 0; G.TER.einflug.start({ bahn: k, typ: 'drone', n: 1 }); vor = Math.min(vor, S.ter[0].warn); }); S.ter.length = 0; vor = Math.min(vor, sys.ansage(null, SP.TERRAIN.renner.warn, 'voll')); }); });
+    ok('Z auch Gruppen von der Seite und Bahnen von hinten warnen in jeder Mission mindestens 0,8 s: ' + r1(vor), vor >= 0.8);
+    SP.resetSave();
+  });
 })();

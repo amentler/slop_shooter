@@ -66,6 +66,12 @@
     return e;
   }
 
+  /* Wo ein Gegner der Welle von der Seite oder von unten ins Bild kommt: { x, y, a: Winkel hinein } oder null (von oben). Den Pfeil dorthin zeichnet js/gfx/einfluege.js. */
+  sys.vonAussen = function (type, x0) {
+    const ai = SP.ENEMIES[type] && SP.ENEMIES[type].ai, links = x0 < W / 2;
+    if (ai === 'cross') return { x: links ? 0 : W, y: 70 + 190 * (links ? x0 : W - x0) / (W / 2), a: links ? 0 : Math.PI };
+    return ai === 'hetz' ? { x: links ? 22 : W - 22, y: V.H, a: -Math.PI / 2 } : null;
+  };
   /* Nachwuchs: von einem Gegner oder Boss erzeugt, beim Abschuss nur einen Kleinstbetrag wert (SP.COINS.brood). */
   function spawnBrood(type, x, y) { const e = spawnEnemy(type, x, y); e.brood = true; return e; }
 
@@ -100,7 +106,7 @@
       if (!e.init) {
         const left = e.x0 < W / 2;
         e.init = 1; e.dir = left ? 1 : -1; e.rot = -e.dir * 1.25; e.fireT = 0.45;
-        e.y = 70 + 190 * (left ? e.x0 : W - e.x0) / (W / 2); e.x = left ? -25 : W + 25;
+        e.y = sys.vonAussen(e.type, e.x0).y; e.x = left ? -25 : W + 25;
       }
       e.x += e.dir * d.speed * dt; e.y += 20 * dt;
       e.fireT -= dt;

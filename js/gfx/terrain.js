@@ -55,7 +55,7 @@
     c.globalAlpha = 1;
   }
   function drawAnsagen(c) {
-    const S = SP.game.S;
+    const S = SP.game.S; gfx.pfeile(c, S);
     if (!S.ter || !S.ter.length) return;
     c.lineCap = 'butt';
     for (const b of S.ter) if (ANSAGE[b.kind]) gfx.TER[b.kind](c, b, S.t);
