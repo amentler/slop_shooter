@@ -42,7 +42,7 @@
         const o = { id: id, name: d.name.replace(/\u00AD/g, ''), from: d.from || [id], einzel: !!d.einzel, form: w.form, lenkt: w.homing, lade: w.charge, heat: w.heat, best: Math.max(sum(m.fern), sum(m.nah)), seite: sum(m.seite), gruppe: sum(m.raster), raeumt: m.raeum, bild: m.raster };
         ['charge', 'rail', 'fern', 'homing', 'aim', 'wave', 'chain', 'frost', 'hold', 'burn', 'ring', 'blend', 'wende', 'roll', 'reihe'].forEach(function (k) { if (w[k]) fl.push(k); });
         if (w.aimR && !w.homing && !w.aim) fl.push('nahziel'); if (w.shown > 1) fl.push('faecher'); if (w.explode && w.form !== 'flame') fl.push('knall');
-        fl.push('p' + (w.form === 'flame' || w.form === 'front' ? 0 : w.pierce >= 50 ? 3 : Math.min(2, w.pierce)), 'a' + w.prall, 'k' + w.chain, o.seite > 0.3 * Math.max(1, o.best) ? 'seitlich' : '', sum(m.fern) < 0.15 * sum(m.nah) ? 'nurnah' : '');
+        fl.push('p' + (w.form === 'flame' || w.form === 'front' ? 0 : w.pierce >= 50 ? 2 : Math.min(1, w.pierce)), 'a' + w.prall, 'k' + w.chain, o.seite > 0.3 * Math.max(1, o.best) ? 'seitlich' : '', sum(m.fern) < 0.15 * sum(m.nah) ? 'nurnah' : '');
         o.art = w.form + '|' + (w.stoff || []).join('+') + '|' + fl.join('+');
         o.mass = [w.shown, w.form === 'beam' && !w.rail && !w.charge || w.form === 'flame' && !w.charge ? 1 : w.rate * w.salvo, w.form === 'flame' ? SP.flameReach(w) : w.form === 'front' ? w.reach : w.form === 'beam' ? 1 : w.speed, w.form === 'beam' ? w.width : w.size, w.form === 'flame' ? 0 : w.explode]; o.arc = w.arc;
         return o;
