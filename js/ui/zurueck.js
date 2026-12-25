@@ -1,9 +1,10 @@
 /* Zurück-Taste (Android, Browser, spätere WebView-App): Im Flug pausiert sie, in einem Fenster schließt sie das Fenster, in einer
    Ansicht führt sie zurück wie der Knopf „‹ Menu“, im Hauptmenü gehört sie dem System (Seite oder App verlassen).
    Technik: Solange das Spiel nicht im Hauptmenü steht, liegen eigene Einträge im Verlauf des Browsers (die Wache, TIEFE Stück).
-   Die Taste nimmt einen weg (popstate), das Spiel führt dafür seinen Schritt aus. Nachgelegt wird nur bei einer Berührung: Chrome
-   überspringt Einträge, die eine Seite ohne Zutun des Spielers anlegt, und die Taste verließe dann die Seite. TIEFE Drucke
-   hintereinander ohne Berührung dazwischen sind damit gedeckt. Im Hauptmenü liegt keine Wache: Der nächste Druck verlässt die Seite.
+   Die Taste nimmt einen weg (popstate), das Spiel führt dafür seinen Schritt aus. Nachgelegt wird bei der nächsten Berührung oder dem
+   nächsten Wechsel der Ansicht, nicht während die Taste verarbeitet wird: Chrome kann Einträge überspringen, die eine Seite ohne Zutun
+   des Spielers anlegt, und die Taste verließe dann die Seite (am Gerät nicht geprüft). TIEFE Drucke hintereinander ohne Berührung
+   dazwischen sind so gedeckt. Im Hauptmenü liegt keine Wache: Der nächste Druck verlässt die Seite.
    Eine WebView-App braucht dafür nur das Übliche – bei „zurück“ webView.goBack(), solange canGoBack() gilt, sonst die App schließen.
    Im Selbsttest bleibt der Verlauf unberührt (Z.verlauf setzt dort einen nachgebauten ein). */
 (function () {
