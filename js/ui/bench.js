@@ -10,13 +10,13 @@
   const btn = H.btn, cr = H.cr, num = H.num, esc = H.esc, toast = UI.toast;
   const B = UI.bench = {};
   /* Zustand der Werkbank: a, b = Zutaten (Kennungen) · lvl = gewählte Stufe (0 = Vorschlag) · auch = ausgerüstete Waffen dürfen
-     verbraucht werden · neu = eben entdeckt (zeigt den Probeschuss) · frisch = seit dem Öffnen entdeckt · liste = Reihenfolge der Kacheln, solange sie offen ist · art, such = Filter ·
+     verbraucht werden · neu = eben entdeckt (zeigt den Probeschuss) · frisch = seit dem Öffnen entdeckt · teile = seit dem Öffnen neu dazugekommene Bausteine · liste = Reihenfolge der Kacheln, solange sie offen ist · art, such = Filter ·
      Übrige:
      shop = Bereich des Händlers: 'waffen' (Basiswaffen, Geräte) | 'meine' (entdeckte Rezepte) | 'rezepte' (neue Rezepte) | 'bank' (Werkbank) | 'verkauf' | 'schiffe' (hangar.js) ·
      pick = unter „Meine Rezepte" gewähltes Rezept { id, lvl } · mit = Filter dort: nur Rezepte mit dieser Basiswaffe ('' = alle) ·
      base = angetippte Basiswaffe, offer = angetipptes neues Rezept: das Blatt darunter zeigt den Probeschuss und den Kaufknopf ·
      reihe = Reihenfolge der neuen Rezepte, solange dieser Bereich offen ist · kauf = dort eben gekaufte: sie bleiben mit Haken an ihrem Platz stehen */
-  const S = { a: null, b: null, lvl: 0, ziel: 0, wege: [], auch: false, neu: null, frisch: [], liste: null, art: '', such: '', shop: 'waffen', pick: null, mit: '', base: null, offer: null, regal: 'waffen', reihe: [], kauf: [] };
+  const S = { a: null, b: null, lvl: 0, ziel: 0, wege: [], auch: false, neu: null, frisch: [], teile: {}, liste: null, art: '', such: '', shop: 'waffen', pick: null, mit: '', base: null, offer: null, regal: 'waffen', reihe: [], kauf: [] };
 
   function M(k) { return SP.MODULES[SP.parseKey(k).id]; }
   function wname(k) { const p = SP.parseKey(k); return SP.MODULES[p.id].name.replace(/\u00ad/g, '') + SP.stufenName(p, true); }
@@ -44,7 +44,7 @@
     if (v === 'waffen' || v === 'meine' || v === 'bank' || v === 'rezepte' || v === 'verkauf' || v === 'schiffe') S.shop = v;
   };
   /* Bereich verlassen: beim nächsten Öffnen wird neu geordnet, der Filter der Werkbank ist weg */
-  function fort() { UI.verkauf.leeren(); S.reihe = S.kauf = []; S.liste = null; S.frisch = []; S.neu = null; S.art = S.such = ''; }
+  function fort() { UI.verkauf.leeren(); S.reihe = S.kauf = []; S.liste = null; S.frisch = []; S.teile = {}; S.neu = null; S.art = S.such = ''; }
   B.shelf = function () { S.base = null; fort(); };   // Reiter gewechselt: die angetippte Basiswaffe ist abgelegt
   /* Angetipptes im Händler: ändert es sich, rückt die Kachel ins Bild, sonst bleibt die Rollhöhe */
   B.mark = function () { return [S.shop, S.base, S.offer, S.pick && S.pick.id].join(); };
@@ -59,7 +59,7 @@
   B.set = function (a, b) { S.a = idOf(a); S.b = idOf(b); loose(); if (S.shop !== 'bank') { fort(); S.shop = 'bank'; } B.tidy(); };
 
   /* ---------- Werkbank ----------
-     Zutaten sind Waffenarten ohne Stufe (SP.parts): alles je Besessene und jedes bekannte Rezept. Zwei aufgelegt heißt probiert
+     Zutaten sind Waffenarten ohne Stufe (SP.parts): die Grundzutaten, alles je Besessene samt seinen Bausteinen und jedes bekannte Rezept. Zwei aufgelegt heißt probiert
      (SP.act.research, kostenlos); gebaut wird danach auf der gewählten Stufe (SP.labQuote, SP.act.labBuild). */
   function idOf(x) { const id = x ? String(x).split(':')[0] : ''; return SP.has(SP.MODULES, id) ? id : null; }
   function nm(id) { return plain(SP.MODULES[id].name); }
@@ -151,10 +151,11 @@
         btn('mixGo', o.lvl, 'Build' + (o.q.price ? ' ' + cr(o.q.price) : ''), i ? '' : 'pri', !o.q.ok) + '</span>';
     }).join('') + '</span>';
   };
-  /* Zutaten in Anzeigereihenfolge: eben Entdecktes, zuletzt Benutztes, im Lager Vorhandenes, der Rest. Sie steht fest, solange
+  /* Zutaten in Anzeigereihenfolge: eben Entdecktes, neue Bausteine, zuletzt Benutztes, im Lager Vorhandenes, der Rest. Sie steht fest, solange
      die Werkbank offen ist (S.liste) – beim Durchprobieren rückt keine Kachel unter dem Finger weg. */
   function parts() {
-    const all = SP.parts(), used = SP.save.used || [], own = stock(), da = {}, alt = {}, rank = function (id) { const u = used.indexOf(id); return u >= 0 ? u : own[id] ? 50 : 99; };
+    const dazu = SP.neueTeile(); dazu.forEach(function (id) { S.teile[id] = 1; }); SP.teileGesehen(dazu);
+    const all = SP.parts(), used = SP.save.used || [], own = stock(), da = {}, alt = {}, rank = function (id) { const u = used.indexOf(id); return S.teile[id] ? -1 : u >= 0 ? u : own[id] ? 50 : 99; };
     if (!S.liste) S.liste = all.map(function (id, i) { return { id: id, r: rank(id), i: i }; }).sort(function (x, y) { return x.r - y.r || x.i - y.i; }).map(function (x) { return x.id; });
     all.forEach(function (id) { da[id] = 1; }); S.liste = S.liste.filter(function (id) { return da[id]; });
     S.liste.forEach(function (id) { alt[id] = 1; });
@@ -165,8 +166,9 @@
   function stock() { lose = {}; Object.keys(SP.save.inv).forEach(function (k) { const p = SP.parseKey(k); if (p) lose[p.id] = (lose[p.id] || 0) + SP.freeCount(k); }); const o = {}; Object.keys(SP.save.inv).forEach(function (k) { const p = SP.parseKey(k); if (p) o[p.id] = (o[p.id] || 0) + SP.invCount(k); }); return o; }
   const ARTEN = [['', 'All'], ['traeger', 'Cores'], ['roh', 'Elements'], ['form', 'Shapers'], ['rezept', 'Recipes']];
   function passt(id) { return (!S.art || (SP.recipeOf(id) ? 'rezept' : SP.MODULES[id].art) === S.art) && (!S.such || nm(id).toLowerCase().indexOf(S.such.trim().toLowerCase()) >= 0); }
+  const BANK_FILTER_AB = 15;   // mehr als alle Grundwaffen und Rohstoffe zusammen: am Anfang bleibt der Platz den Kacheln
   function filterBar(list) {
-    if (list.length < FILTER_AB) { S.art = S.such = ''; return ''; }
+    if (list.length < BANK_FILTER_AB) { S.art = S.such = ''; return ''; }
     return '<div class="b-fil"><input id="b-such" type="search" placeholder="Search" aria-label="Find ingredient" autocomplete="off" value="' + esc(S.such) + '">' + ARTEN.filter(function (a) { return !a[0] || list.some(function (id) { return (SP.recipeOf(id) ? 'rezept' : SP.MODULES[id].art) === a[0]; }); }).map(function (a) {
       return '<button class="b-chip' + (S.art === a[0] ? ' on' : '') + '" data-act="benchArt" data-arg="' + a[0] + '" aria-pressed="' + (S.art === a[0]) + '">' + a[1] + '</button>';
     }).join('') + '</div>';
@@ -181,7 +183,7 @@
     const d = SP.MODULES[id], w = S.a ? SP.pairState(S.a, id) : '', on = S.a === id || S.b === id;
     const kennt = w === 'known', nix = w === 'nix', da = lose[id] || 0;
     return '<button class="tile shop' + (nix ? ' nix' : '') + (on ? ' sel' : '') + '" style="--tint:' + esc(d.color) + '" data-act="benchTile" data-arg="' + id + '" data-drag="z|' + id + '" title="' + esc(nm(id)) + (da ? ', ' + da + ' in storage' : '') + (own[id] > da ? ', ' + (own[id] - da) + ' installed' : '') + (kennt ? ', makes ' + esc(nm(SP.fusionOf(S.a, id))) : nix ? ', doesn\'t work' : '') + '">' +
-      icon(id + ':1') + (kennt || nix ? '<span class="t-lv t-weiss' + (nix ? ' x' : '') + '">' + (nix ? '✕' : '✓') + '</span>' : '') + (da ? '<span class="t-n">×' + da + '</span>' : own[id] ? '<span class="t-n t-ein">installed</span>' : '') + (S.frisch.indexOf(id) >= 0 ? '<span class="t-neu">New</span>' : '') + H.traitTag(id + ':1') + tname(d.name) + '</button>';
+      icon(id + ':1') + (kennt || nix ? '<span class="t-lv t-weiss' + (nix ? ' x' : '') + '">' + (nix ? '✕' : '✓') + '</span>' : '') + (da ? '<span class="t-n">×' + da + '</span>' : own[id] ? '<span class="t-n t-ein">installed</span>' : '') + (S.frisch.indexOf(id) >= 0 || S.teile[id] ? '<span class="t-neu">New</span>' : '') + H.traitTag(id + ':1') + tname(d.name) + '</button>';
   }
   /* Nur das Raster neu (Suche) – das Suchfeld behält Eingabe und Tastatur */
   function gridNeu() { const z = document.querySelector('.b-scroll.zutaten'), R = UI.raster; if (!z) return; R.zeichnet = true; try { z.innerHTML = grid(parts()); } finally { R.zeichnet = false; } R.nach(z); z.scrollTop = 0; }

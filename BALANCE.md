@@ -1726,6 +1726,8 @@ Bossangriffe und Gegner sollten mehr Impact machen“. Spitzentempo in seinen Fl
 
 ### 27.1 Tempo beim Ziehen
 
+Nachtrag vom selben Tag: `SP.FINGER` 1 → 1,3 auf Wunsch des Auftraggebers (kürzere Daumenwege). Die Tabellen unten sind noch mit 1 gemessen; das Höchsttempo hängt nur an `SP.ZIEHEN` und bleibt gleich.
+
 `SP.ZIEHEN` 1,8 → 1,5; der Fingerweg (`SP.FINGER` 1) und die Schiffswerte bleiben. Gemessen mit `?m=wendig` und `?m=zug`:
 
 | Schiff ohne Ausbau | Spitze | Sprung 120 bis 90 %, ohne → volle Wendigkeit | Sprung 50 in 6 Bildern, Anteil vom freien Weg |
@@ -1747,3 +1749,68 @@ Felswand (120 bis 190 Einheiten in 2,7 s) liegen weit unter dem Schiffstempo.
 
 Die Prüfung „kleine Wege ohne Grenze“ im Selbsttest war auf 1,8 zugeschnitten und schlug an. Sie prüft jetzt 28 statt 35 Einheiten: Ein
 Sprung von 35 Einheiten in einem einzigen Bild spürt die Grenze seitdem.
+
+## 28. Energie und Hitze werden spürbar (25.12.2026)
+
+Anlass: Überhitzte Waffen schweigen bis Hitze 50 (vorher 70), und bei Energie 0 fällt das ganze Schiff 2 s aus (`SP.AUSFALL`, `js/game/strom.js`).
+In fünf Flügen des Auftraggebers durch Mission 1 bis 3 war davon nichts zu merken: Hitze im Mittel 0,3 bis 3,5, Spitze 9,6; Energie nie unter 80 %.
+
+### 28.1 Werte
+
+| Wert | vorher → jetzt | Wirkung |
+|---|---|---|
+| `SP.HEAT_RESUME` | 70 → 50 | längere Sperre nach dem Überhitzen |
+| `SP.KUEHLUNG` | neu: `kalt` 0,6, `voll` 40 | Kühlung arbeitet kalt mit 60 %, ab Hitze 40 voll. Auslastung 80 % pendelt sich bei Hitze 20 ein, bis 60 % bleibt es bei 0. Was auf Dauer überhitzt, ist unverändert |
+| `SP.WCOOL.draw`, `drawPer` | 3,1 → 3,2, 0,8 → 0,9 | Waffenkühler kosten etwas mehr Strom |
+| `SP.ENERGY.weaponLvl` | 0,15 → 0,3 | Senken der Waffenstufe spart spürbar Strom |
+| `SP.AUSFALL.treffer`, `schutz` | neu: 0,7 s, 0,8 s | höchstens drei Treffer zu je 30 % der Hülle im Ausfall, danach kurz unverwundbar |
+
+Verworfen: `draw` 3,6 mit `drawPer` 1,2 (m3-stark lief schon nach 15 s leer, auch gedrosselt) und `draw` 3,4, `drawPer` 1, `weaponLvl` 0,35
+(m3-stark 3,5 statt 2,5 Versuche bei vier Reihen).
+
+### 28.2 Bedarf bei Dauerfeuer (`?m=szstrom`)
+
+Zeit, bis der volle Speicher leer ist, mit gesenkter Feuerrate und mit voller:
+
+| Ausrüstung | gesenkt | voll |
+|---|---|---|
+| m1 (alle), m2-knapp, m2-passend, m3-knapp | nie | nie |
+| m2-stark Phantom | 31 s | 31 s |
+| m3-passend Hedgehog, m3-stark Phantom | nie | 28 s, 21 s |
+| m4-knapp Falcon, m4-passend Tandem | nie | 22 s, 15 s |
+| m5-knapp Salamander, m5-stark Corsair | nie | 13 s, 19 s |
+| m6-passend, m6-stark Corsair | nie | 9 s, 12 s |
+
+### 28.3 Schwierigkeit (Pilot 6, vier Reihen, Versuche knapp / passend / stark)
+
+| Mission | `main` | jetzt |
+|---|---|---|
+| 1 | 2,5 / 1,0 / 1,0 | 1,8 / 1,0 / 1,0 |
+| 2 | 1,8 / 1,0 / 1,0 | 1,8 / 1,0 / 1,0 |
+| 3 | 2,8 / 1,0 / 2,5 | 3,5 / 1,0 / 3,3 |
+| 4 | 2,8 / 1,0 / 1,5 | 2,3 / 1,0 / 1,0 |
+| 5 | 1,5 / 1,0 / 1,0 | 1,8 / 1,0 / 1,0 |
+| 6 | >7,0 / 2,3 / 1,0 | >7,0 / 2,3 / 2,0 |
+
+m3-stark mit acht Reihen: 2,4 → 2,6. Der Pilot schaltet Waffen ab, sobald die Vorwarnung kommt; dann fällt das Schiff in keiner Mission aus.
+Mission 6 knapp liegt nicht an Energie oder Hitze (Bulwark: beides 0 % der Zeit) und ist mit diesen Werten nicht zu beheben.
+
+### 28.4 Wer die Warnung missachtet (`&p6=acht:0&voll=1`, zwei Reihen)
+
+Anteil der Zeit ohne Strom und Versuche, daneben mit denselben Waffen, aber beachteter Warnung (`&voll=1`):
+
+| Ausrüstung | missachtet | beachtet |
+|---|---|---|
+| m3-stark | 12,6 %, 3,5 | 0 %, 4,0 |
+| m4-passend | 11,7 %, 2,5 | 0 %, 1,5 |
+| m5-knapp | 20,9 %, 4,5 | 0 %, 1,0 |
+| m6-passend | 25,3 %, >6,5 | 0 %, 3,0 |
+
+### 28.5 Leihflugzeuge, Nyx, Endlosmodus
+
+Die drei Leihflugzeuge fallen nie aus, auch nicht bei missachteter Warnung (gemessen mit den etwas teureren verworfenen Werten 3,4/1/0,35);
+sie überhitzen dann 15 bis 23 % der Zeit. „Der Schwarm“ (Hornet), acht Reihen: `main` >4,5, jetzt >4,8 Versuche, also schon vorher über dem Ziel 2 bis 3.
+Nyx, ebenfalls mit den verworfenen Werten: beachtet 0 % ohne Strom; missachtet 2,5 % (erste Begegnung) und 20,7 % (zweite, dann nicht zu schaffen).
+Endlosmodus Etappe 8 mit den jetzigen Werten: m3-passend und m4-passend je 3 von 3 Siegen; der Anteil ohne Strom wird dort nicht ausgegeben.
+
+`sim-guertel` (Aegis mit fünf Waffen ohne Kühler, feuert ohne Rücksicht) siegt nach 623 statt 559 s; die Zeitgrenze der Prüfung steht deshalb auf 700 s.

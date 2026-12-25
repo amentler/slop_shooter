@@ -18,7 +18,7 @@
     }
     if (jetzt === Infinity && stromLeer() === Infinity) return '';
     const v = SP.drosselVorschlag();
-    if (jetzt === Infinity) return v.grund === 'strom' && v.aendert && v.strom ? zeile('warn', 'Not enough power for sustained fire.', H.btn('drosselAlle', '', 'Throttle to fit', 'pri'), 'Cooling needs more than the generator supplies. Firing slower saves power.') : '';
+    if (jetzt === Infinity) return v.grund === 'strom' && v.aendert && v.strom ? zeile('warn', 'Not enough power for sustained fire.', H.btn('drosselAlle', '', 'Throttle to fit', 'pri'), 'Cooling needs more than the generator supplies. Firing slower saves power.') : zeile('warn', 'Not enough power for sustained fire.', '', 'Throttling is not enough here. Fit an energy generator, use smaller weapon coolers or switch a weapon off in flight.');
     return zeile('warn', v.haelt || !v.aendert ? 'Too hot for sustained fire.' : 'Too hot.', v.aendert ? H.btn('drosselAlle', '', v.haelt ? 'Throttle to fit' : 'Throttle as far as possible', 'pri') : '', v.haelt ? (v.grund === 'strom' ? 'Power is short too: firing slower spares cooling and generator.' : '') : v.aendert ? 'Not quite enough: hot after ' + sek(v.secs) + '. Coolers help.' : 'Already fully throttled. Coolers help.');
   };
   /* Einmal nach der Umstellung: warnt das Schiff beim ersten Öffnen rot, erscheint der Hinweis. Er geht mit ✕ oder beim Verlassen der Ansicht. */

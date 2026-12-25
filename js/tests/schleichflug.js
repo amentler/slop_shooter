@@ -81,7 +81,7 @@
     SP.rng = function () { griff++; return 0.5; }; SP.gfx.render(); S.schl.fin = 1; SP.gfx.render(); SP.rng = rng; ok('Y alle Zustände lassen sich zeichnen, ohne den Zufall des Spiels zu berühren', griff === 0); G.stop();
 
     /* Probe: eigenes Schiff, Rückweg, unveränderter Spielstand */
-    const KEY = SP.META.saveKey, kept = localStorage.getItem(KEY); SP.saveReadonly = false; SP.resetSave(); SP.save.dev = true; SP.save.credits = 4321; SP.invAdd('licht', 1, 1); SP.invAdd('kanone', 1, 1); waffen(['kanone:1']); SP.persist();
+    const KEY = SP.META.saveKey, kept = localStorage.getItem(KEY); SP.saveReadonly = false; SP.resetSave(); SP.save.dev = true; SP.save.tipps.an = false /* die Führung vermerkt sich im Stand */; SP.save.credits = 4321; SP.invAdd('licht', 1, 1); SP.invAdd('kanone', 1, 1); waffen(['kanone:1']); SP.persist();
     const echt = SP.save, stand = SP.exportSave(), disk = localStorage.getItem(KEY), heil = function () { return SP.save === echt && !P.an() && SP.exportSave() === stand && localStorage.getItem(KEY) === disk; };
     UI.show('szenarien'); const p1 = tap('.sz [data-act="sfStart"]') && G.S && G.S.L === L0 && P.an() && G.S.weapons.length === 1 && G.S.weapons[0].id === 'kanone' && G.S.stages === 1 && G.S.over === null;
     const vorher = SP.bericht.alle().length;

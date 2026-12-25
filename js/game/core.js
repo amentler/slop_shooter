@@ -140,7 +140,7 @@
       up: Object.keys(SP.PICKUPS).reduce(function (a, k) { a[k] = 0; return a; }, {}),
       pickups: [], coins: [], wings: [], wingT: 0, dropT: rand(6, 10), smallT: rand(2, 4), maxShield: st.shield, crit: st.crit, spT: 1, spK: 0,
       p: { x: W / 2, y: V.H - V.bot - 82, tx: W / 2, ty: V.H - V.bot - 82, vx: 0, vy: 0, bank: 0, hull: st.hull, shield: st.shield,
-           sDelay: 0, inv: 0, hitT: 0, cd: 0, cdMax: st.cd, heat: 0, overheat: false, kuehl: 0, zieht: false, energy: st.energyCap, pf: 1, reflectT: 0, kvx: 0, kvy: 0, kt: 0.13, effT: 0, stunT: 0, rootT: 0, flingT: 0, touchT: 0, softT: 0, joltT: 0, ausT: 0, ausRuhe: 0, ausW: -1, ramT: 0, rot: 0, skill: null, skillT: 0, dead: false, flash: 0 }
+           sDelay: 0, inv: 0, hitT: 0, cd: 0, cdMax: st.cd, heat: 0, overheat: false, kuehl: 0, zieht: false, energy: st.energyCap, aus: 0, anlauf: 0, warn: 0, reflectT: 0, kvx: 0, kvy: 0, kt: 0.13, effT: 0, stunT: 0, rootT: 0, flingT: 0, touchT: 0, softT: 0, joltT: 0, ausT: 0, ausRuhe: 0, ausW: -1, ramT: 0, rot: 0, skill: null, skillT: 0, dead: false, flash: 0 }
     };
   };
   /* st = Etappe (0 = erste); sum = was frühere Etappen desselben Zeitraffers ergaben (G.simulate);
@@ -269,11 +269,12 @@
      Gelände aus, stellt sich unter ein Ziel, sammelt Drops und löst den Skill bei Gefahr aus.
        1 = schwacher Spieler: reagiert träge, sieht nur das Nahe, zielt ungenau, nutzt den Skill selten
        2 = guter Spieler: reagiert schnell, plant knapp eine Sekunde voraus, hält Abstand, zielt genau
+     acht = Aufmerksamkeit für Hitze und Energie: Wahrscheinlichkeit je Entscheidung, die Waffen danach zu schalten (0 = Dauerfeuer)
      Messverfahren und Kalibrierung: BALANCE.md, Messseite tools/balance/bal.html.
      ==================================================================================================== */
   const PILOTS = {
-    1: { react: 0.5, look: 0.3, sight: 90, margin: 0, aimErr: 36, pick: 0.3, lane: false, skill: 0.35, miss: 0.8, emiss: 0, wob: 28, steps: [45, 110] },
-    2: { react: 0.12, look: 0.85, sight: 300, margin: 6, aimErr: 6, pick: 0.8, lane: true, skill: 1, miss: 0.08, emiss: 0, wob: 5, steps: [30, 75, 150] }
+    1: { react: 0.5, look: 0.3, sight: 90, margin: 0, aimErr: 36, pick: 0.3, lane: false, skill: 0.35, miss: 0.8, emiss: 0, wob: 28, acht: 0.25, steps: [45, 110] },
+    2: { react: 0.12, look: 0.85, sight: 300, margin: 6, aimErr: 6, pick: 0.8, lane: true, skill: 1, miss: 0.08, emiss: 0, wob: 5, acht: 1, steps: [30, 75, 150] }
   };
   let pilot = PILOTS[new URLSearchParams(location.search).get('pilot')] && new URLSearchParams(location.search).get('test') !== null ? +new URLSearchParams(location.search).get('pilot') : 0;
   let PS = null;
@@ -323,6 +324,16 @@
     if (tg.c) { const dx = cx - tg.c.x, dy = cy - tg.c.y; cost += P.pick * 5 * Math.max(0, Math.sqrt(dx * dx + dy * dy) - 0.35 * S.st.coinReach) / 100; }   // Münzen: nur so nah, dass der Magnet sie holt
     return cost;
   }
+  /* Schaltet Waffen wie ein Mensch, der auf die Balken achtet: ab 85 Hitze oder 25 % Energie geht die ungünstigste aus, unter 45 und über
+     60 % kommt sie wieder. Mindestens eine bleibt an, außer die Energie ist dringend knapp (dann ruhen auch die Superwaffen: S.spar). */
+  function schalten(p) {
+    const q = p.energy / S.st.energyCap, l = S.weapons.filter(function (w) { return !w.charge && w.form !== 'aura'; }), an = l.filter(function (w) { return w.on; });
+    S.spar = q <= 0.12 || (S.spar && q < 0.4);
+    const heiss = p.heat > 85 && !p.overheat, last = heiss ? 'heat' : 'draw';
+    if ((heiss || q <= 0.25) && an.length > (q <= 0.12 ? 0 : 1)) {
+      an.sort(function (a, b) { return a.dps / (a[last] || 0.01) - b.dps / (b[last] || 0.01); })[0].on = false; S.beams.length = 0;
+    } else if (p.heat < 45 && q > 0.6) { const w = l.filter(function (x) { return !x.on; }).sort(function (a, b) { return b.dps - a.dps; })[0]; if (w) w.on = true; }
+  }
   let PX = 0, PY = 0;
   function pilotStep(dt) {
     const p = S.p, P = PILOTS[pilot];
@@ -332,7 +343,7 @@
     if (hp < PS.hp - 0.5) PS.hits++;
     PS.hp = hp;
     if (p.overheat) PS.hot += dt;
-    if (p.energy <= 0) PS.leer += dt;
+    if (p.aus > 0) PS.leer += dt;
     { const q = p.energy / S.st.energyCap; if (q < 0.3) PS.eTief += dt; if (q < PS.eMin) PS.eMin = q; }
     if (S.boss && PS.bossT === null) { PS.bossT = Math.round(S.t); PS.bossHull = Math.round(p.hull); }
     for (const e of S.enemies) {   // Geschwindigkeit der Gegner aus der letzten Bewegung schätzen
@@ -345,6 +356,7 @@
     PS.t = P.react * rand(0.8, 1.2);
     PS.err = rand(-P.aimErr, P.aimErr);
     PS.n++;
+    if (P.acht && !sys.leer(S.L) && !S.L.still && SP.rng() < P.acht) schalten(p);
     PS.blind = SP.rng() < (P.emiss || 0);   // übersieht bei dieser Entscheidung die Gegner als Hindernis
     for (const b of S.eb) if (SP.rng() < P.miss) b.pm = PS.n;   // diese Geschosse übersieht der Pilot bei dieser Entscheidung
     /* Ziel: der Gegner, der am ehesten vor die Mündung passt (nah in x, tief im Bild); geschlossene Schilde zählen nicht */

@@ -94,7 +94,7 @@
     const many = dz.length > 1, fw = many ? 2.8 : 4, fl = (6 + 10 * f) * (many ? 0.8 : 1);
     c.globalCompositeOperation = 'lighter';
     c.fillStyle = glut; c.globalAlpha = al * 0.55;
-    dz.forEach(function (n) {
+    if (!gfx.dunkel) dz.forEach(function (n) {
       if (fine) { const g = c.createLinearGradient(0, Y(n[1]), 0, Y(n[1] + fl)); g.addColorStop(0, '#ffffff'); g.addColorStop(0.25, glut); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; }
       c.beginPath(); c.moveTo(X(n[0] - fw), Y(n[1])); c.lineTo(X(n[0]), Y(n[1] + fl)); c.lineTo(X(n[0] + fw), Y(n[1])); c.fill();
     });

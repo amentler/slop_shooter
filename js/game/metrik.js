@@ -53,12 +53,12 @@
     const dh = p.hull - M.hp + M.weg, ds = p.shield - M.sh + M.wegS; if (dh > 1e-6) a.he += dh; if (ds > 1e-6) a.la += ds;
     M.hp = p.hull; M.sh = p.shield; M.weg = M.wegS = 0;
     a.hz[0] += p.heat * dt; a.hz[1] = Math.max(a.hz[1], p.heat); if (p.overheat) { a.hz[2] += dt; if (!M.heiss) a.hz[3]++; } M.heiss = p.overheat;
-    a.en[0] += e * dt; a.en[1] = Math.min(a.en[1], e); if (p.energy <= 0) a.en[2] += dt; if (e < 30) a.en[3] += dt;
+    a.en[0] += e * dt; a.en[1] = Math.min(a.en[1], e); if (p.aus > 0) a.en[2] += dt; if (e < 30) a.en[3] += dt;
     const dx = p.x - M.x, dy = p.y - M.y, l = Math.sqrt(dx * dx + dy * dy); M.x = p.x; M.y = p.y; a.we += l; if (l > S.st.speed * 0.15 * dt) a.be += dt; if (l > S.st.speed * dt * 1.001) a.ra[0] += dt;
     M.zugL += l; M.zugT += dt; if (M.zugT > 0.0999) { a.ra[1] = Math.max(a.ra[1], M.zugL / M.zugT); M.zugL = M.zugT = 0; }
     a.ort[Math.min(2, Math.max(0, Math.floor(3 * p.y / V.H))) * 3 + Math.min(2, Math.max(0, Math.floor(3 * p.x / W)))] += dt;
     if (p.keyMode) M.taste += dt;
-    let an = 0, ziel = false; for (const w of S.weapons) if (w.on) an++; if (!p.overheat) a.fe += dt * an / (S.weapons.length || 1);
+    let an = 0, ziel = false; for (const w of S.weapons) if (w.on) an++; if (!p.overheat && !(p.aus > 0)) a.fe += dt * an / (S.weapons.length || 1);
     for (const x of S.enemies) if (!x.dead && x.y > 0 && x.y < V.H) { ziel = true; break; } if (ziel) a.zi += dt;
     const R = (S.ship.treff || 5) + NAH; for (const q of S.eb) if (!q.mN) { const r = R + q.r, x = q.x - p.x, y = q.y - p.y; if (x < r && x > -r && y < r && y > -r && x * x + y * y < r * r) { q.mN = 1; a.nah++; } }
     if (S.schl) for (const x of S.enemies) if (x.def.koloss && !x.gast) koloss(M, x);

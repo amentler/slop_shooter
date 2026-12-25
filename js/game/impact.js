@@ -216,7 +216,7 @@
   function drawImpact(c, t) {
     const p = G.S.p, stun = p.stunT > 0, left = stun ? p.stunT : p.rootT;
     if (p.ausT > 0 && !p.dead) drawAusfall(c, t);
-    if (!(left > 0)) return;
+    if (!(left > 0) || p.aus > 0) return;   // ohne Strom zeigt das Schiff den Ausfall (render.js, hud.js)
     const q = reduced() ? 0 : t;
     c.strokeStyle = stun ? COL.stun : COL.root; c.lineWidth = 2; c.globalAlpha = 0.95; c.beginPath();
     if (stun) for (let i = 0; i < 4; i++) {

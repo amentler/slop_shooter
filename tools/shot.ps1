@@ -7,11 +7,11 @@
 #   -base      Adresse der Seite, z. B. "file:///C:/…/index.html" oder "http://localhost:8080/.claude/worktrees/<name>/index.html"
 #              (serve.ps1 liefert index.html nur im Wurzelordner von selbst); Vorgabe http://localhost:<port>/
 #   -out       Ausgabeordner; Vorgabe tools\out (steht in .gitignore)
-#   -budget    virtuelle Zeit in ms, die die Seite nach dem Laden weiterläuft
+#   -budget    Zeit in ms, die die Seite nach dem Laden weiterläuft: beim Bild echte Zeit (aufnahme.ps1), bei Titel und Fehlern virtuelle
 #   -ohneBild  nur Titel und Fehler, kein Bild (halbe Laufzeit)
-#   -nurBild   nur das Bild, kein Titel und keine Fehler (Gegenstück zu -ohneBild, siehe pruefen.ps1)
+#   -nurBild   nur das Bild, kein Titel und keine Fehler (Gegenstück zu -ohneBild)
 #   -profilBehalten  das Browserprofil am Ende nicht löschen (für mehrere Aufrufe hintereinander, siehe pruefen.ps1)
-#   -objekt    Ergebnis als Objekt (name, url, title, err, console, timeout, png) statt als Textzeile
+#   -objekt    Ergebnis als Objekt (name, url, title, err, console, timeout, bild, png) statt als Textzeile; bild = Grund, warum das Bild fehlt
 # Jedes Bildschirmfoto hält den Bildschirm des Rechners für einen Moment wach (Edge fordert ihn während der Aufnahme an) und setzt
 # damit die Frist bis zum Ausschalten zurück; --dump-dom und Ton tun das nicht. Bilder deshalb sparsam und am Stück aufnehmen.
 # Alle Aufrufe teilen sich ein Browserprofil (<out>\profil). Deshalb nicht zwei Aufrufe gleichzeitig mit demselben -out.
@@ -33,11 +33,11 @@ $url = $base + $query
 foreach ($f in @($png, $log, $domf)) { if (Test-Path -LiteralPath $f) { Remove-Item -LiteralPath $f -Force -Confirm:$false } }
 
 $common = @("--headless=new", "--disable-gpu", "--no-first-run", "--user-data-dir=`"$prof`"", "--window-size=$size", "--virtual-time-budget=$budget")
-$timeout = $false
+$timeout = $false; $bild = ""
 if (-not $ohneBild) {
-  $p = Start-Process -FilePath $edge -ArgumentList ($common + @("--screenshot=`"$png`"", "`"$url`"")) -PassThru
-  # Üblich sind 5 bis 20 s. Bleibt Edge hängen, hilft nur ein neuer Versuch (pruefen.ps1 wiederholt)
-  if (-not $p.WaitForExit(45000)) { Stop-Process -Id $p.Id -Force; $timeout = $true }
+  . (Join-Path $PSScriptRoot "aufnahme.ps1")
+  $b = Start-Aufnahme $prof
+  try { $bild = Save-Aufnahme $b $url $size $png $budget } finally { Stop-Aufnahme $b }
 }
 if (-not $nurBild) {
   $p = Start-Process -FilePath $edge -ArgumentList ($common + @("--enable-logging=stderr", "--dump-dom", "`"$url`"")) -RedirectStandardError $log -RedirectStandardOutput $domf -PassThru
@@ -62,7 +62,7 @@ if (-not $profilBehalten -and (Test-Path -LiteralPath $prof)) {
 }
 
 if ($objekt) {
-  [pscustomobject]@{ name = $name; url = $url; title = $title; err = $err; console = $con; timeout = $timeout; png = $(if ($ohneBild) { "" } else { $png }) }
+  [pscustomobject]@{ name = $name; url = $url; title = $title; err = $err; console = $con; timeout = $timeout; bild = $bild; png = $(if ($ohneBild) { "" } else { $png }) }
 } else {
-  "${name}: title=[$title] err=[$err] console=[$con]" + $(if ($timeout) { " TIMEOUT" } else { "" })
+  "${name}: title=[$title] err=[$err] console=[$con]" + $(if ($timeout) { " TIMEOUT" } else { "" }) + $(if ($bild) { " KEIN BILD: $bild" } else { "" })
 }
