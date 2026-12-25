@@ -49,6 +49,8 @@ Die Station hat keinen Zeitdruck. Wer sie nicht braucht, ist mit zwei Tipps weit
 
 ### 1.3 Niederlage
 
+**[A] Neue Entscheidung vom 25.12.2026, noch nicht gebaut, geht allem in diesem Dokument vor:** Eine Niederlage beendet den Lauf nie. Die Etappe wird wiederholt, Schiff, Ausbau und Geld bleiben. Kapseln als Schutz vor dem Ende des Laufs entfallen damit. Bestwerte sind reine Flugzeit und Zahl der Wiederholungen bis Etappe 10, 20, 30; „ohne zu sterben“ ist eine Auszeichnung. Wortlaut in `SPIELDEFINITION.md`, Abschnitt Endlosmodus.
+
 **Rettungskapsel:** Jeder Lauf beginnt mit einer. Ein besiegter Boss füllt sie wieder auf; mehr als eine gibt es nie.
 
 | Fall | Folge |

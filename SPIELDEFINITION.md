@@ -329,6 +329,9 @@ Zwischengegner sind nicht gebaut.
 ### Endlosmodus (entworfen)
 
 - [A] Es gibt einen Endlosmodus. Man spielt ihn mit seinem erspielten Schiff oder beginnt von null.
+- [A] Entscheidung vom 25.12.2026: Der Endlosmodus ist wirklich endlos und kein Roguelike. Eine Niederlage beendet ihn nie. Man wiederholt die Etappe, bis das Geld für eine Aufrüstung reicht, mit der man sie schafft; niemand muss von vorn beginnen. Das gilt für das ganze Spiel.
+- [A] Er soll vor allem Spaß machen und am Ende ein krasses Effektgewitter werden, das die Spieler auch wirklich erreichen.
+- [A] Anspruch entsteht über Auszeichnungen und den eigenen Vergleich: Achievements etwa für „bis Etappe 10, ohne zu sterben“. Idee: reine Flugzeit bis Etappe 10, 20, 30, dazu möglichst wenige Wiederholungen, damit man den eigenen Versuch verbessern kann.
 - [A] Der Endlosmodus steht im Hauptmenü, nicht in der Kampagne. [V] Vor Mission 3 ist der Knopf gesperrt und sagt es, ein ruhender Lauf heißt dort „Lauf fortsetzen“ mit der Etappe. Zurück und das Ende eines Laufs führen ins Hauptmenü. Das Hauptmenü passt am Handy ohne Rollen, auch im Querformat.
 - [A] Er besteht immer aus Etappen; dazwischen kann man das Schiff in der Werkstatt pflegen.
 - [A] Waffen und Geräte lassen sich im Endlosmodus endlos aufwerten. Die Gegner werden im gleichen Maße immer stärker.
