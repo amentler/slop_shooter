@@ -23,7 +23,7 @@
   /* Prüfsumme (FNV-1a) über beliebige Daten */
   F.summe = function (o) { const t = JSON.stringify(o); let h = 2166136261; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619); return ('0000000' + (h >>> 0).toString(16)).slice(-8); };
   let daten = '';   // Prüfsumme aller Spielwerte: gleiche Summe = gleiche Welt
-  F.daten = function () { return daten || (daten = F.summe([SP.LEVELS, SP.RUN, SP.ENEMIES, SP.BOSSES, SP.ARMS, SP.SHIPS, SP.MODULES, SP.ITEMS, SP.IMPACT, SP.FOE, SP.HEAT, SP.ENERGY, SP.COINS, SP.PICKUPS, SP.WEAPON_BASE, SP.LVL_DMG, SP.ANSAGE])); };
+  F.daten = function () { return daten || (daten = F.summe([SP.LEVELS, SP.RUN, SP.ENEMIES, SP.BOSSES, SP.ARMS, SP.SHIPS, SP.MODULES, SP.ITEMS, SP.IMPACT, SP.RAMM, SP.FOE, SP.HEAT, SP.ENERGY, SP.COINS, SP.PICKUPS, SP.WEAPON_BASE, SP.LVL_DMG, SP.ANSAGE])); };
   /* Prüfsumme über alle Werte in Großbuchstaben (auch Proben, Schilde, Szenarien): enger als F.daten. Mit beiden findet tools\bericht.ps1 den Commit;
      dafür braucht es weder Netz noch einen Server, der ein Datum mitschickt. Nur Daten und Regeln zählen (alles, was hier schon geladen ist). */
   const NAMEN = Object.keys(SP).filter(function (k) { return /^[A-Z][A-Z0-9_]*$/.test(k); }).sort();

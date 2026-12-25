@@ -195,6 +195,11 @@
     if (!SP.recipeOf(rid)) return no('none');
     return SP.learn(rid) ? done({ id: rid }) : no('known');
   };
+  /* Der Spieler hat das Rezept selbst gefunden, ohne zu bauen: dazu der Entdeckerlohn. */
+  A.entdecken = function (rid) {
+    if (!SP.recipeOf(rid)) return no('none');
+    return SP.knows(rid) ? no('known') : done({ id: rid, lohn: SP.selbstEntdeckt(rid) });
+  };
   /* Entwicklermodus ein- oder ausschalten (SP.dev). */
   A.setDev = function (v) { SP.save.dev = !!v; return done(); };
   /* Nur im Entwicklermodus: legt die Waffe id (Stufe 1) ohne Zutaten ins Lager. */

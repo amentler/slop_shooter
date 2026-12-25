@@ -268,18 +268,25 @@ Gebaut sind heute diese Typen. [V] Das Leben ist der Grundwert vor dem Faktor de
 
 ### Zusammenstoß
 
-- [A] Stößt das Schiff gegen einen Gegner, nimmt es Schaden und der Gegner wird zerstört.
+- [A] Gegner sind in jedem Fall zu vermeiden: Jeder Zusammenstoß, auch mit einem kleinen, leichten Gegner, leert mindestens den ganzen Schild.
+- [A] Durch Gegner kann man nicht hindurchfliegen. Kleine, leichte Gegner gehen dabei kaputt, das Schiff fliegt weiter. Mittelschwere (etwa mit eigenem Schild), Zwischengegner und Bosse gehen nicht kaputt: Das Schiff stößt an und prallt zurück.
+- [A] Nach dem Anstoßen blinkt das Schiff rund 2 Sekunden, schießt nicht und ist unverwundbar, damit man seinen Weg korrigieren kann. Der Gegner darf beiseitegestoßen werden.
 - [A] Ein getroffener Wingman wird zerstört.
 - [V] Einzelheiten:
 
 | Thema | Regel [V] |
 |---|---|
-| Schaden am Schiff | 24 × Schadensfaktor der Mission (Stachel 30), bei einem Boss 34 × Schadensfaktor, höchstens 34 % von Hülle und Schild; erst Schild, dann Hülle |
-| Bosse und Zwischengegner | werden durch den Zusammenstoß nicht zerstört |
+| Schaden am Schiff | Schild leer, dazu Hülle in Anteilen der höchsten Hülle: klein 0 %, mittel 15 %, Zwischengegner 30 %, Boss 40 %; war der Schild leer (höchstens 10 % gefüllt) oder aus, mindestens 25 %. Unabhängig von Mission, Ausbau und dem Höchstschaden je Treffer |
+| Anfang | in Stufe 1 und 2 nur der halbe Hüllenschaden (`SP.RAMM.mild`) |
+| Klassen | mittel: Radius ab 17, Leben ab 55 (Grundwerte) oder eigener Schild; alles darunter ist klein. Meteoriten, Wände und Tanks sind Gelände, Randgeschütze rammen nicht |
+| Abprall | rund 80 Einheiten in 0,25 s vom Gegner weg, dorthin, wo Platz ist, solange ohne Steuerung; Bosse schleudern weiter. Mittlere Gegner weichen bis zu 52 Einheiten und kehren weich auf ihre Bahn zurück, Zwischengegner zucken, Bosse und ortsfeste stehen |
+| Schutz danach | 2 s unverwundbar ohne Waffen und Fähigkeit, bei kleinen Gegnern 0,8 s ohne Feuerstopp. Wer weiter drückt, bleibt am Rand des Gegners stehen; hält die Berührung danach an, zählt ein neuer Zusammenstoß |
+| Blinken | höchstens 5 Wechsel je Sekunde; bei „Bewegung reduzieren“ gleichmäßig durchscheinend |
+| Beute | ein gerammter Gegner hinterlässt höchstens eine kleine Münze |
 | Wingman | Der Zusammenstoß mit einem Gegner zerstört Wingman und Gegner. Gegnerische Geschosse und Gelände treffen Wingmen nicht. |
-| Skills | Im Schutzimpuls zerstört die Berührung jeden normalen Gegner ohne Schaden am Schiff. Im Phasenmodus gibt es keinen Zusammenstoß. |
+| Skills | Im Schutzimpuls zerstört die Berührung kleine Gegner und stößt mittlere ab, ohne Schaden am Schiff. Im Phasenmodus gibt es keinen Zusammenstoß. |
 
-- Gebaut: Auch in den 0,35 s Unverwundbarkeit nach einem Treffer zerstört der Zusammenstoß den Gegner, dann ohne Schaden am Schiff.
+- Gebaut: Die 0,35 s Unverwundbarkeit nach einem Geschoss schützen nicht vor einem Zusammenstoß.
 
 ### Trefferwirkungen
 

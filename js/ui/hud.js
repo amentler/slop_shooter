@@ -84,11 +84,13 @@
     wort('hull', wenig ? 'Low hull' : '', 'Hull'); wort('shield', '', 'Shield');
     wort('heat', p.overheat ? 'Overheated' : heiss ? 'Hot' : '', 'Heat'); wort('energy', leer ? 'Out of energy' : knapp ? 'Low energy' : '', 'Energy');
     if (H_.shown !== S.credits) { H_.shown = S.credits; H_.credits.textContent = SP.util.fmt(S.credits); }
-    if (S.ship.skill) { setz('cd', (p.cd / p.cdMax).toFixed(2), function (v) { H_.skill.style.setProperty('--cd', v); }); klasse('bereit', H_.skill, 'ready', p.cd <= 0); }
+    const alle = p.ramT > 0;   // nach einem Zusammenstoß schweigen alle (js/game/rammen.js)
+    if (S.ship.skill) { setz('cd', (p.cd / p.cdMax).toFixed(2), function (v) { H_.skill.style.setProperty('--cd', v); }); klasse('bereit', H_.skill, 'ready', p.cd <= 0 && !alle && SP.game.sys.stromReicht(SP.ENERGY.skill)); }
     const bl = SP.gfx.view.block; klasse('drunter', H_.block, 'drunter', p.y > bl[2] - 14 && p.x > bl[0] - 14 && p.x < bl[1] + 14);   // Schiff unter den Knöpfen: sie werden durchsichtig
     const wbs = document.getElementById('hud-weapons').children;
-    setz('ausfall', p.ausT > 0 ? p.ausW : -1, function (v) { for (let i = 0; i < wbs.length; i++) wbs[i].classList.toggle('aus', i === v); });   // durch einen Treffer lahmgelegt (js/game/impact.js)
-    if (p.ausT > 0 && wbs[p.ausW]) setz('ausrest', (p.ausT / SP.IMPACT.ausfall.dauer).toFixed(2), function (v) { wbs[p.ausW].style.setProperty('--aus', v); });
+    setz('ausfall', alle ? 'alle' : p.ausT > 0 ? p.ausW : -1, function (v) { for (let i = 0; i < wbs.length; i++) wbs[i].classList.toggle('aus', v === 'alle' || i === v); });   // eine durch einen Treffer lahmgelegt (js/game/impact.js)
+    if (alle) setz('ausrest', (p.ramT / SP.RAMM.schutz.mittel).toFixed(2), function (v) { for (let i = 0; i < wbs.length; i++) wbs[i].style.setProperty('--aus', v); });
+    else if (p.ausT > 0 && wbs[p.ausW]) setz('ausrest', (p.ausT / SP.IMPACT.ausfall.dauer).toFixed(2), function (v) { wbs[p.ausW].style.setProperty('--aus', v); });
     for (let i = 0; i < S.weapons.length && i < wbs.length; i++) {
       const w = S.weapons[i];
       if (!w.charge) continue;

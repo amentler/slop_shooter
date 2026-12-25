@@ -238,7 +238,7 @@
     c.fillStyle = '#0a1020'; c.fillRect(-2.4, 4, 4.8, 10); c.strokeStyle = '#dfeaff'; c.lineWidth = 1; c.strokeRect(-2.4, 4, 4.8, 10);
   });
   E.bollwerk = function (c, e, t, fl) {
-    const w = e.block ? 0 : 1; e.op = e.op === undefined ? w : e.op + (w - e.op) * 0.16;
+    const w = e.block ? 0 : 1, d = Math.max(0, Math.min(0.1, t - (e.opT === undefined ? t : e.opT))); e.opT = t; e.op = e.op === undefined ? w : e.op + (w - e.op) * (1 - Math.pow(0.84, d * 60));   // je Zeit, nicht je Bild
     const o = e.op, S = SP.game.S;
     flame(c, 'bollwerk', 0, -12, 0.8, 0.8, t); art.put(c, 'bollwerk-b', 0, 0, 0, 1, 1, fl);
     glow(c, 0, 0, 4 + 5 * o, o > 0.5 ? '#ffffff' : C.bollwerk, 0.9);

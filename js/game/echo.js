@@ -19,7 +19,7 @@
     while (r.n * T <= z + 1e-9 && r.n * T <= b.E.dauer + 1e-9) { const f = z > a ? cap((r.n * T - a) / (z - a), 0, 1) : 1; r.x.push(r.px + (p.x - r.px) * f); r.y.push(r.py + (y - r.py) * f); r.n++; }
     r.px = p.x; r.py = y;
     if (r.w !== S.weapons && S.weapons.length === r.an.length) r.w = S.weapons;   // eingesammelte Aufwertung: dieselben Plätze, neue Werte
-    const frei = !p.overheat && !(p.stunT > 0) && !(p.flingT > 0) && !p.dead && !S.over;
+    const frei = !p.overheat && !sys.stumm() && !p.dead && !S.over;
     r.w.forEach(function (w, i) {
       if (w.charge) { if (w.fireT > r.ladung[i] + 0.001) r.ev.push([a, i, 2]); r.ladung[i] = w.fireT; return; }
       const an = frei && w.on && !sys.ausgefallen(w); if (an !== r.an[i]) { r.an[i] = an; r.ev.push([a, i, an ? 1 : 0]); }
