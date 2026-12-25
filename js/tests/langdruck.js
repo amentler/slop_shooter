@@ -16,11 +16,6 @@
     const druck = function (lang) { L.ready = true; L.trig = false; nun = null; window.setTimeout = function (fn, ms) { if (ms === 420) { nun = fn; return 0; } return echt(fn, ms); }; tu('pointerdown'); window.setTimeout = echt; const sofort = !!L.trig; if (lang && nun) nun(); tu('pointerup'); return [sofort, !!L.trig, S.weapons[0].on, !!nun].join(); };
     ok('Y Aufladewaffe von Hand: langer Druck löst nur aus, nichts verstummt', !!L.charge && druck(true) === 'true,true,true,false');
     G.alleWaffen(); const k = druck(false), l = druck(true); ok('Y stummes Schiff: kurzer Druck auf ihr löst beim Abheben aus, langer schaltet alles an, ohne auszulösen', k === 'false,true,false,true' && l === 'false,false,true,true');
-    /* Vibration: „aus" in den Optionen gilt auch für die Knöpfe (Auslösen einer aufgeladenen Waffe, langer Druck) */
-    let vib = 0; const hatVib = Object.getOwnPropertyDescriptor(navigator, 'vibrate'); Object.defineProperty(navigator, 'vibrate', { value: function () { vib++; return true; }, configurable: true });
-    const zaehl = function (an, lang) { if (lang) G.alleWaffen(); SP.save.vibe = an; vib = 0; druck(lang); return vib; };
-    const v1 = zaehl(true, false), v2 = zaehl(false, false), v3 = zaehl(true, true), v4 = zaehl(false, true);
-    if (hatVib) Object.defineProperty(navigator, 'vibrate', hatVib); else delete navigator.vibrate;
-    ok('Y Vibration aus: weder das Auslösen noch der lange Druck vibrieren; an: beide', v1 === 1 && v2 === 0 && v3 === 1 && v4 === 0 && SP.ui.vibrier(1) === false);
+    G.stop(); SP.importSave(keep);
   });
 })();

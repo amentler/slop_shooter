@@ -194,14 +194,8 @@
   /* Eine aufgeladene Waffe hat ausgelöst: kurzer Lichtstoß am Knopf und, wo es das gibt, ein kurzes Vibrieren. */
   function fired(el) {
     if (el && el.animate) el.animate([{ transform: 'scale(1.22)', filter: 'brightness(2.2)' }, { transform: 'scale(1)', filter: 'brightness(1)' }], { duration: 260, easing: 'ease-out' });
-    UI.vibrier(25);
+    try { if (navigator.vibrate) navigator.vibrate(25); } catch (err) { /* nicht erlaubt: ohne */ }
   }
-  /* Kurzes Vibrieren aus der Oberfläche: nur wo es das gibt und nur, solange es in den Optionen an ist (SP.save.vibe, wie js/game/impact.js).
-     m = Millisekunden oder Muster. Liefert, ob vibriert wurde. */
-  UI.vibrier = function (m) {
-    if (SP.save.vibe === false || !navigator.vibrate) return false;
-    try { navigator.vibrate(m); return true; } catch (err) { return false; /* nicht erlaubt: ohne */ }
-  };
 
   UI.init = function () {
     document.querySelector('.menu [data-arg="spielstand"]').insertAdjacentHTML('afterbegin', ZAHNRAD);
