@@ -4,8 +4,9 @@
   'use strict';
   const SP = window.SP, UI = SP.ui, H = UI.h, A = UI.actions, E = SP.erfolge, gfx = SP.gfx, esc = H.esc, $ = H.$;
   const FARBE = {}; SP.ERFOLG_GRUPPEN.forEach(function (g) { FARBE[g.id] = g.c; });
-  const zahl = function (n) { return H.num(n); }, geld = function (n) { return H.cr(n); };
-  const lohn = function (a) { return '+' + geld(a.cr) + (a.lack ? ' · <span class="erf-l" style="--c:' + SP.LACKE[a.lack].c + ';--g:' + SP.LACKE[a.lack].g + '"><i></i>Paint: ' + SP.LACKE[a.lack].n + '</span>' : ''); };
+  const zahl = function (n) { return H.num(n); };
+  /* Belohnung als Text, leer ohne */
+  const lohn = function (a) { return a.lack ? '<span class="erf-l" style="--c:' + SP.LACKE[a.lack].c + ';--g:' + SP.LACKE[a.lack].g + '"><i></i>Paint: ' + SP.LACKE[a.lack].n + '</span>' : a.titel ? 'Title: ' + SP.TITEL[a.titel] : a.cr ? '+' + H.cr(a.cr) : ''; };
 
   /* ---------- Einblendung ----------
      Klein, oben in der Mitte unter den Balken; im Kampf gegen Boss oder Wächter wartet sie bis danach. Mehr als zwei auf einmal werden eine Meldung. */
@@ -23,7 +24,7 @@
     let k = warte.shift();
     if (k.a && l.length > 2) {
       for (let i = warte.length - 1; i >= 0; i--) if (warte[i].a) warte.splice(i, 1);
-      k = { z: 'pokal', c: '#ffe066', kopf: 'Achievements', n: l.length + ' unlocked · +' + geld(l.reduce(function (n, x) { return n + x.a.cr; }, 0)), unten: l.slice(0, 2).map(function (x) { return x.n; }).join(', ') + ' and ' + (l.length - 2) + ' more' };
+      k = { z: 'pokal', c: '#ffe066', kopf: 'Achievements', n: l.length + ' unlocked', unten: l.slice(0, 2).map(function (x) { return x.n; }).join(', ') + ' and ' + (l.length - 2) + ' more' };
     }
     el.classList.toggle('flug', $('scr-game').classList.contains('on')); el.classList.toggle('rand', $('overlay').classList.contains('on')); el.innerHTML = karte(k); el.classList.add('on'); frei = jetzt + ZEIT;
     SP.audio.play('erfolg');
@@ -50,7 +51,7 @@
     const hat = E.hat(a.id), zu = a.g === 'secret' && !hat, f = E.fortschritt(a), teil = !hat && !zu && f[1] > 1;
     return '<li class="erf-k' + (hat ? ' da' : '') + (frisch.indexOf(a.id) >= 0 ? ' neu' : '') + '">' + gfx.abzeichen(zu ? 'frage' : zeichen(a), FARBE[a.g], hat) + '<div><b>' + (zu ? '???' : a.n) + (frisch.indexOf(a.id) >= 0 ? ' <em>New</em>' : '') + '</b><p>' + (zu ? 'A secret. You will know it when you do it.' : esc(E.text(a))) + '</p>' +
       (teil ? '<div class="erf-b" role="img" aria-label="' + zahl(f[0]) + ' of ' + zahl(f[1]) + '"><i style="width:' + (100 * f[0] / f[1]).toFixed(1) + '%"></i></div>' : '') +
-      '<small>' + (teil ? zahl(f[0]) + ' / ' + zahl(f[1]) + ' · ' : '') + (zu ? 'Reward: ???' : lohn(a)) + '</small></div>' + (hat ? '<i class="erf-ok" role="img" aria-label="unlocked">✓</i>' : '') + '</li>';
+      '<small>' + [teil ? zahl(f[0]) + ' / ' + zahl(f[1]) : '', zu ? '' : lohn(a)].filter(Boolean).join(' · ') + '</small></div>' + (hat ? '<i class="erf-ok" role="img" aria-label="unlocked">✓</i>' : '') + '</li>';
   }
   /* Medaillen aller Missionen mit Bestwert und Grenze für Gold */
   function medaillen() {
@@ -60,10 +61,14 @@
       return '<li' + (art ? '' : ' class="zu"') + '><b>' + nummer(i) + '</b>' + gfx.medaille(art) + '<span>' + (r === null ? '–' : r.toFixed(1)) + '</span><small>' + (art === 3 ? 'gold' : art === 2 ? '≤ ' + M.gold[s] : '≤ ' + M.silber[s]) + '</small></li>';
     }).join('') + '</ul></section>';
   }
+  /* Titel: ein Knopf, jeder Tipp nimmt den nächsten freien (auch keinen) */
+  const titel = function () { const t = E.titel(); return E.titelFrei().length ? '<button class="erf-t" data-act="erfTitel">Title: <b>' + (t ? SP.TITEL[t] : 'none') + '</b><small>tap to change</small></button>' : ''; };
+  A.erfTitel = function () { const l = [''].concat(E.titelFrei()); SP.act.setzeTitel(l[(l.indexOf(E.titel()) + 1) % l.length]); SP.audio.play('equip'); };
   UI.views.erfolge = function () {
     const alle = E.liste(), G = SP.ERFOLG_GRUPPEN.map(function (g) { return { g: g, l: alle.filter(function (a) { return a.g === g.id; }) }; }).filter(function (x) { return x.l.length; });
     const jetzt = G.filter(function (x) { return x.g.id === gruppe; })[0] || G[0], n = da(alle);
     return '<div class="erf"><div class="erf-kopf"><b>' + n + ' / ' + alle.length + '</b><div class="erf-b"><i style="width:' + (100 * n / alle.length).toFixed(1) + '%"></i></div></div>' +
+      titel() +
       '<div class="erf-g" role="tablist">' + G.map(function (x) {
         const neu = x.l.some(function (a) { return frisch.indexOf(a.id) >= 0; });
         return '<button role="tab" class="' + (x === jetzt ? 'on' : '') + '" style="--f:' + x.g.c + '" aria-selected="' + (x === jetzt) + '" data-act="erfGruppe" data-arg="' + x.g.id + '">' + x.g.n + '<small>' + da(x.l) + '/' + x.l.length + (neu ? ' <em></em>' : '') + '</small></button>';

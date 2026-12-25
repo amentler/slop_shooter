@@ -219,7 +219,8 @@ Gebaut für die Missionen 1 bis 6: Mission 1 hat eine Etappe, die Missionen 2 bi
 - [A] Es gibt Achievements.
 - [V] 65 Stück in sieben Gruppen (Campaign, Skill, Discovery, Endless, Crazy, Secret, Special Ops). Kein Schinden, nichts dauerhaft Verpassbares, keine Rezepttipps, keine Bedingung mit einer bestimmten Fusion. Geheime zeigen bis dahin nur „???“. Die der Konzepte erscheinen erst, wenn deren Mission in der Kampagne ist.
 - [V] Gezählt wird nur im echten Spiel, nie in Szenarien, Proben, Testgelände, Messläufen oder mit Entwicklerhilfen. Was ein älterer Spielstand belegt, wird beim ersten Laden gutgeschrieben, mit einer gesammelten Meldung.
-- [V] Belohnung: einmalig Credits, zusammen höchstens rund 5 % der Kampagneneinnahmen, und neun Lackierungen für alle Schiffe, im Hangar wählbar, nie Rot oder Magenta. Nachbilder und Spiegelgegner behalten die Werksfarbe.
+- [A] Kein Geld als Belohnung für Achievements oder Medaillen. Bereits Gutgeschriebenes bleibt. [V] Einzige Ausnahme als Scherz: 1 Credit bei „Dragon’s Hoard“.
+- [V] Belohnung ohne Wirkung im Spiel: neun Lackierungen für alle Schiffe, im Hangar wählbar, nie Rot oder Magenta, und fünf Titel, wählbar auf der Achievements-Seite. Nachbilder und Spiegelgegner behalten die Werksfarbe.
 - [V] Medaillen je Mission: Bronze für den Sieg, Silber und Gold nach Treffern je Minute über alle Etappen (`SP.MEDAILLEN`), Gold nur ohne Zerstörung in diesem Durchgang. Die beste bleibt; sie steht auf der Tafel der Mission.
 - [V] Einblendung klein oben in der Mitte, im Kampf gegen Boss oder Wächter erst danach.
 - [A] Schleichflug „Schlafende Riesen“: so dunkel, dass man ohne Licht fast nichts sieht; mit Licht sieht man nur einen Teil des Bildschirms. Der Flug ist recht kurz, und man muss wirklich hoffen, die Riesen nicht zu wecken. Ein für diese Stelle viel zu starkes Schiff wie die Aegis darf sie töten. Umgebaut am 24.12.2026.
