@@ -78,4 +78,18 @@
     ok('Z auch Gruppen von der Seite und Bahnen von hinten warnen in jeder Mission mindestens 0,8 s: ' + r1(vor), vor >= 0.8);
     SP.resetSave();
   });
+
+  /* Dicht stehende Gegner schieben das Schiff nicht einander zu: viele zufällige Gruppen aus drei wachen Riesen, der Finger zeigt irgendwohin */
+  (SP.selftests = SP.selftests || []).push(function gedraenge(t) {
+    let n = 7; const z = function (a, b) { n = (Math.imul(n, 1664525) + 1013904223) >>> 0; return a + (b - a) * n / 4294967296; };
+    SP.resetSave(); G.sonder = SP.SCHLEICH; G.start(SP.SCHLEICH.idx); const D = G.dev(), S = D.S, p = S.p; D.update(1 / 60); S.schl.i = 1e9; let schlimm = 0, wo = '', lang = 0;
+    for (let k = 0; k < 60; k++) {
+      S.enemies.length = 0; const m = [0, 1, 2].map(function () { return [z(130, 270), z(230, 300), z(-40, 40)]; }), es = m.map(function (q) { return sys.kolossRein('schlaefer', q[0], q[1], 0, 0); }), fx = z(20, 380), fy = z(100, 500); let am = 0, max = 0;
+      setz(p, z(130, 270), z(230, 340)); p.vx = p.vy = 0; p.ramT = 0;
+      for (let i = 0; i < 90; i++) { es.forEach(function (e, j) { e.wach = true; e.reiz = 1; e.x = m[j][0] + m[j][2] * i / 60; e.y = m[j][1]; }); S.enemies = es.slice(); S.eb.length = S.ebeams.length = 0; p.touchT = p.inv = 2; p.hull = S.st.hull; p.tx = fx; p.ty = fy; D.update(1 / 60); am = es.some(function (e) { return tief(e, p) > 4; }) ? am + 1 : 0; max = Math.max(max, am); }
+      if (max >= 8) lang++; if (max > schlimm) { schlimm = max; wo = k; }
+    }
+    G.stop(); t.ok('Z zwischen dicht stehenden Riesen kommt das Schiff gleich heraus (längstens ' + schlimm + ' Bilder in Gruppe ' + wo + ', zu lang: ' + lang + ' von 60)', schlimm < 8);
+    SP.resetSave();
+  });
 })();

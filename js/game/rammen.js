@@ -33,15 +33,19 @@
   }
   function merken() { const S = G.S, p = S.p; S.rammL = [p.x, p.y]; for (const e of S.enemies) { e.rx = e.x; e.ry = e.y; } }
 
+  /* Lässt dieser Gegner niemanden durch? (schlafende Riesen schieben selbst, Bauteile haben eigene Regeln) */
+  function fest(o) { return !o.dead && !(o.neuT > 0) && !o.def.rand && o.def.solid !== 'rock' && (o.def.koloss ? !!o.wach : !o.def.nah) && klasse(o) !== 'klein'; }
   /* Festes Hindernis: Das Schiff bleibt am Rand stehen. Ist dort Bildrand oder Gelände, rutscht es am Gegner entlang ins Freie. */
   function halten(e, dt) {
     const S = G.S, p = S.p; let lim = I.fling.block * dt + 2; if (S.rammL) { const x = p.x - S.rammL[0], y = p.y - S.rammL[1]; lim += Math.min(60, Math.sqrt(x * x + y * y)); }
+    if (!tiefste(e, e.x, e.y, p.x, p.y)) return;
+    const andere = S.enemies.filter(function (o) { return o !== e && fest(o); }), belegt = function (x, y) { for (const o of andere) { const q = tiefste(o, o.x, o.y, x, y); if (q && q.d > 1) return true; } return false; };
     for (let n = 0; n < 3; n++) {
       const b = tiefste(e, e.x, e.y, p.x, p.y); if (!b) return;
       const a0 = Math.abs(p.x - b.cx) + Math.abs(p.y - b.cy) > 0.5 ? Math.atan2(p.y - b.cy, p.x - b.cx) : Math.PI / 2; let x = p.x, y = p.y, ok = false;
-      for (let i = 0; i < 32 && !ok; i++) {
-        const a = a0 + (i % 2 ? 1 : -1) * (i + 1 >> 1) * 0.2; x = b.cx + Math.cos(a) * (b.R + 0.1); y = b.cy + Math.sin(a) * (b.R + 0.1);
-        if (frei(x, y)) { const o = tiefste(e, e.x, e.y, x, y); ok = !o || o.d < 1 || n < 2 && !i; }
+      for (let j = andere.length ? 0 : 32; j < 64 && !ok; j++) {   // zuerst ein Platz, den auch kein anderer Gegner einnimmt, sonst irgendeiner
+        const i = j % 32, a = a0 + (i % 2 ? 1 : -1) * (i + 1 >> 1) * 0.2; x = b.cx + Math.cos(a) * (b.R + 0.1); y = b.cy + Math.sin(a) * (b.R + 0.1);
+        if (frei(x, y)) { const o = tiefste(e, e.x, e.y, x, y); ok = (!o || o.d < 1 || n < 2 && !i) && (j > 31 || !belegt(x, y)); }
       }
       if (!ok) return;
       let dx = x - p.x, dy = y - p.y; const l = Math.sqrt(dx * dx + dy * dy) || 1, k = Math.min(1, lim / l); lim -= l * k;
@@ -70,7 +74,7 @@
   function abprall(e) {
     const S = G.S, p = S.p, A = Q.abprall, b = tiefste(e, e.x, e.y, p.x, p.y); if (!b) return;
     let nx = p.x - b.cx, ny = p.y - b.cy; const l = Math.sqrt(nx * nx + ny * ny); if (l > 0.5) { nx /= l; ny /= l; } else { nx = 0; ny = 1; }
-    const a0 = Math.atan2(ny, nx), andere = S.enemies.filter(function (o) { return o !== e && !o.dead && !o.def.rand && !o.def.nah && klasse(o) !== 'klein'; }); let best = a0, bc = 1e9;
+    const a0 = Math.atan2(ny, nx), andere = S.enemies.filter(function (o) { return o !== e && fest(o); }); let best = a0, bc = 1e9;
     for (let i = 0; i < 21; i++) {
       const off = (i % 2 ? 1 : -1) * (i + 1 >> 1) * 0.2, a = a0 + off, o = { x: p.x, y: p.y, kvx: Math.cos(a) * A.weg / A.tau, kvy: Math.sin(a) * A.weg / A.tau }; let c = Math.abs(off) * 30;
       for (let q = 0; q < 12; q++) c += 14 * sys.stossFlug(o, A.zeit / 12, A.tau, I.fling.back);
