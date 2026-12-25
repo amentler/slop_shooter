@@ -44,7 +44,7 @@
   /* Ist o die Fortsetzung von old? Missionen, Schiffe, Attribute und Geräte gehen im Spiel nie verloren; fehlt etwas davon,
      wurde inzwischen neu begonnen oder ein fremder Stand importiert – dann steht aus old nichts zu. */
   function follows(o, old) {
-    const pts = function (d, s, a) { return Math.min(SP.ATTR_MAX * SP.ATTR_PTS, int(s.src.attrs && s.src.attrs[a.id]) * (d.v === 1 ? 6 : 1)); };
+    const pts = function (d, s, a) { return Math.min(SP.attrCap(a.id), int(s.src.attrs && s.src.attrs[a.id]) * (d.v === 1 ? 6 : 1)); };
     const now = {};
     shipsOf(o).forEach(function (s) { now[s.id] = s; });
     return SP.missionen().every(function (l) { return !(old.completed && old.completed[l.id]) || !!(o.completed && o.completed[l.id]); }) &&
