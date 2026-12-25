@@ -29,7 +29,7 @@
   SP.normBossw = function (o, completed) {
     const r = {};
     SP.missionen().forEach(function (L) { if (!L.boss) return; const v = o && typeof o === 'object' ? Math.min(2, Math.max(0, Math.floor(+o[L.boss]) || 0)) : 0, n = Math.max(v, completed[L.id] ? 1 : 0); if (n) r[L.boss] = Math.max(r[L.boss] || 0, n); });
-    if (o && typeof o === 'object') Object.keys(Q).forEach(function (b) { const v = Math.min(2, Math.max(0, Math.floor(+o[b]) || 0)); if (v && !r[b]) r[b] = v; });   // Boss ohne Mission in dieser Fassung: Beute bleibt vermerkt
+    if (o && typeof o === 'object') Object.keys(Q).concat('nyx').forEach(function (b) { const v = Math.min(2, Math.max(0, Math.floor(+o[b]) || 0)); if (v && !r[b]) r[b] = v; });   // Boss ohne Mission in dieser Fassung: Beute bleibt vermerkt; nyx: js/data/rivale.js
     return r;
   };
   SP.bossStand = function (b) { return (SP.save.bossw && SP.save.bossw[b]) || 0; };

@@ -80,11 +80,11 @@
       return false;
     }
     if (b.kreist) {   // Sturz
-      if (!w.sturz || w.sturz.dead || w.sturz.y < 0) w.sturz = ziel;
+      if (!w.sturz || w.sturz.dead || w.sturz.tarn || w.sturz.y < 0) w.sturz = ziel;
       const dx = w.sturz.x - b.x, dy = w.sturz.y - b.y, l = Math.sqrt(dx * dx + dy * dy) || 1;
       b.kreist = false; b.sturz = w.sturz; b.homing = 9; b.vx = dx / l * b.tempo; b.vy = dy / l * b.tempo;
     }
-    return b.sturz && !b.sturz.dead ? b.sturz : ziel;
+    return b.sturz && !b.sturz.dead && !b.sturz.tarn ? b.sturz : ziel;
   }
 
   /* Pendel: kehrt oben um und schwingt weit zurück; trifft dabei jeden noch einmal */

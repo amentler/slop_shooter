@@ -171,7 +171,7 @@
   gfx.drawArmTells = function (c, t) {
     c = gfx.leucht.stift(c);
     c.globalCompositeOperation = 'source-over'; c.lineCap = 'butt';
-    for (const e of SP.game.S.enemies) { const m = e.boss ? e.sig : e.arm; if (m && m.k > 0 && e.y > -140) tell(c, e, t, m); if (e.mehr) for (const q of e.mehr) if (q.k > 0) tell(c, e, t, q); }   // mehr: Spiegelbild
+    for (const e of SP.game.S.enemies) { const m = e.boss ? e.sig : e.arm; if (m && m.k > 0 && e.y > -140) tell(c, e, t, m); if (e.mehr) for (const q of e.mehr) if (q.k > 0) tell(c, e, t, q); }   // mehr: Spiegelbild, Nyx
     c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
   };
   function tell(c, e, t, m) {
@@ -183,10 +183,10 @@
     c.globalAlpha = 1;
     if (m.kind === 'aim' || m.kind === 'flame' || m.kind === 'charge') {   // Richtung ansagen: Linie bzw. Flammenkegel
       const lock = k > SP.ARMS.lock; c.strokeStyle = lock ? '#ffffff' : col; c.globalAlpha = lock ? 0.85 : 0.45; c.lineWidth = lock ? 1.8 : 1.2; if (!lock) c.setLineDash([7, 7]);
-      const s = m.kind === 'flame' ? 0.3 : 0, L = m.kind === 'flame' ? 150 : m.kind === 'aim' ? 900 : 130; c.beginPath();
+      const s = m.kind === 'flame' ? 0.3 : 0, L = m.kind === 'flame' ? 150 : m.kind === 'aim' || m.linie ? 900 : 130; c.beginPath();
       for (let q = -1; q <= 1; q += 2) { c.moveTo(mx, my); c.lineTo(mx + Math.cos(m.a + s * q) * L, my + Math.sin(m.a + s * q) * L); }
       c.stroke(); c.setLineDash([]); c.globalAlpha = 1;
     }
   }
-  gfx.drawEffectMark = mark; gfx.FOE = FOE;
+  gfx.gunPart = gunPart; gfx.drawEffectMark = mark; gfx.FOE = FOE;
 })();
