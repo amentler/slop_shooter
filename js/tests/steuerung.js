@@ -74,8 +74,8 @@
       const folge = l.every(function (e, i) { const a = r[i], b = r[i + 1]; return i + 1 >= l.length || b.left > a.left || b.top > a.top; }), rand = rechts ? st.right - R : L - st.left, ecke = sk.style.display === 'none' || (Math.abs((rechts ? st.right - r[l.length].right : r[l.length].left - st.left) - rand) < 5 && r[l.length].width >= Math.max.apply(null, r.map(function (x) { return x.width; })) - 0.5);
       return frei && folge && ecke && rand < 14 && st.bottom - U < 14 && Object.keys(zeilen).length <= 2 && (R - L) / parseFloat($('stage').style.getPropertyValue('--wb')) < 4.6;
     };
-    const flieg = function (id) { UI.actions.quit(); if (!SP.save.ships[id]) SP.newShip(id); SP.save.ship = id; if (id === 'aegis') SP.devFit(id, { copilot: 1 }, 1); if (id === 'aegis') { SP.save.inv = { 'blase:1': 6 }; SP.save.slots = SP.save.slots.map(function (x, i) { return i < 5 || i === SP.CO_SLOT ? 'blase:1' : null; }); SP.fixSlots(); UI.actions.start('0'); D = G.dev(); D.S.enemies.length = 0; } else D = fly(['blase', 'lader']); return D.S.weapons.length; };
-    [['vanguard', 2], ['aegis', 6]].forEach(function (x) {
+    const flieg = function (id) { UI.actions.quit(); if (!SP.save.ships[id]) SP.newShip(id); SP.save.ship = id; if (id === 'aegis') SP.devFit(id, { copilot: 1 }, 1); if (id !== 'vanguard') { SP.save.inv = { 'blase:1': 8 }; SP.save.slots = SP.save.slots.map(function (x, i) { return i < SP.SHIPS[id].slots || (id === 'aegis' && i === SP.CO_SLOT) ? 'blase:1' : null; }); SP.fixSlots(); UI.actions.start('0'); D = G.dev(); D.S.enemies.length = 0; } else D = fly(['blase', 'lader']); return D.S.weapons.length; };
+    [['vanguard', 2], ['aegis', 6], ['juggernaut', 7]].forEach(function (x) {
       const n = flieg(x[0]), a = block(false); UI.actions.hand('links'); const b = block(true); UI.actions.hand('rechts');
       ok('Z Knopfblock ' + SP.SHIPS[x[0]].name + ': bündig in einer Ecke, höchstens zwei Reihen, Reihenfolge und 44 px bleiben, gespiegelt ebenso [' + n + ']', n === x[1] && a && b && block(false));
     });

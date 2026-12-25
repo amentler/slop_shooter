@@ -1596,3 +1596,125 @@ Gemessen mit `?selftest=nur:kern&kernflug=m7-passend:werfer:kalt:600:8:ganz` (ac
 Zusammenstoß-Regel und der neuen Ausrüstung des Szenarios: 7 von 8 Siegen, Rest 33 bis 38 %. Größte Posten: Raketen 0,69 bis 1,03 des
 Lebens, Rohre 0,68, Wand 0,13. Mit `dmgMul` 7 statt 8, Boss über `bossDmg` gleich gehalten: 8 von 8 Siegen, Rest 44 % (fünfmal), 28 %,
 21 % (zweimal).
+
+## 26. Schiffsreihe: Aegis entschärft, vier neue Schiffe, Juggernaut mit sieben Waffen (25.12.2026)
+
+Auftrag: Die Aegis ist zu stark und zu schnell voll ausgebaut; die Preisreihe hat Lücken; darüber soll ein völlig
+übertriebenes Schiff mit sechs oder sieben Waffen stehen, das nur als Fernziel bezahlbar ist. Gemessen mit dem neuen Modus
+`reihe` (`tools/balance/bal.html?m=reihe`): Jedes Schiff fliegt die Mission mit dem geeichten Piloten 6 (Abschnitt 21), bis sie
+geschafft ist – wie im Spiel beginnt ein neuer Versuch in der Etappe, in der der letzte endete. `art=voll`: Attribute am
+Höchstwert des Schiffs, jede Fassung mit einem Gerät der Stufe 4, je Platz eine Waffe aus einer festen Liste (Stufe 3, 5 oder
+8 nach Mission), Feuerrate gedrosselt wie in den Szenarien. `art=geld`: Der Einkäufer aus dem Modus `schiffe` gibt eine feste
+Summe aus, der Schiffspreis geht davon ab. Höchstens sechs Versuche, 7,0 = nicht geschafft. Verlust = verlorene Punkte je
+Minute in % von Hülle + Schild.
+
+### 26.1 Vorher
+
+Voller Ausbau, Stand vor den Regeln aus Abschnitt 22 bis 25 (6e07c4d), drei Reihen, Versuche:
+
+| Schiff | M3 | M6 | M9 |
+|---|---|---|---|
+| Vanguard | 3,7 | 6,7 | 7,0 |
+| Stiletto | 1,3 | 6,7 | 7,0 |
+| Magpie | 1,3 | 5,0 | 2,7 |
+| Hedgehog | 1,0 | 2,3 | 6,3 |
+| Phantom | 1,0 | 3,0 | 5,3 |
+| Falcon | 1,0 | 2,7 | 3,3 |
+| Tandem | 1,0 | 3,3 | 7,0 |
+| Salamander | 1,0 | 2,0 | 7,0 |
+| Dynamo | 1,0 | 2,0 | 3,7 |
+| Bulwark | 1,0 | 1,0 | 2,7 |
+| Corsair | 1,0 | 2,3 | 2,7 |
+| **Aegis** | **1,0** | **1,0** | **1,0** |
+
+Die Aegis gewann jede Mission im ersten Anlauf, mit halb so viel Verlust wie die Corsair (M9: 83 zu 140 % je Minute) bei
+doppeltem Leben (1181 zu 545) und als einziges Schiff mit mehr Kühlung als Hitze (298 zu 287). Gleiches Geld, derselbe
+Stand: M3 mit 70 000 – Falcon 1,0, Hedgehog und Phantom 1,3, Stiletto 1,7, Magpie 2,7, Tandem 3,3, Vanguard 4,0; M6 mit
+300 000 – Corsair 2,7, Salamander 3,0, Hedgehog und Tandem 3,7, Falcon und Stiletto 4,3, Phantom und Dynamo 5,0, Bulwark 5,3,
+Vanguard 6,3, Magpie 7,0. Bei gleichem Geld schlägt kein Schiff alle anderen in jeder Mission. In M9 lässt der Einkäufer
+den größten Teil des Geldes liegen und fast alle scheitern: Für späte Missionen taugt dieser Vergleich nicht.
+
+Mit den härteren Treffern aus Abschnitt 22 bis 25 (Stand b81740c), voller Ausbau:
+
+| Schiff | M3 | M6 | M9 | M10 |
+|---|---|---|---|---|
+| Vanguard / Stiletto / Magpie / Hedgehog / Phantom / Falcon | 4,7 / 2,0 / 3,3 / 1,7 / 2,3 / 1,0 | | | |
+| Dynamo | | 1,3 | 4,0 | |
+| Bulwark | | 2,3 | 5,7 | |
+| Corsair | | 2,3 | 3,1 | 7,0 |
+| **Aegis** (170 / 90, Kühlung 28, Schaden 1,3) | | 1,0 | 1,7 | 2,4 |
+
+M9 und M10 der Aegis und M9 der Corsair über neun Reihen, sonst drei. Die neuen Schadensregeln haben der Aegis schon viel
+von ihrem Vorsprung genommen: In Mission 9 und 10 liegt sie voll ausgebaut im Zielbereich „stark" (1 bis 2 Versuche) oder
+knapp darüber. Gleiches Geld in M6 (612 000, Budget „Passend"): Falcon 4,0, Tandem, Salamander und Corsair 4,3, Dynamo 5,3,
+Bulwark 5,7, Phantom 6,0.
+
+### 26.2 Änderungen
+
+| | vorher | jetzt |
+|---|---|---|
+| Aegis | Hülle 170, Schild 90, Aufladung 11, Kühlung 28, Schaden 1,3, Preis 750 000 | Hülle 115, Schild 55, Aufladung 9, Kühlung 17, Schaden 1,2, Preis 900 000 |
+| Aegis voll ausgebaut | Leben 1181, Kühlung 298 : Hitze 287, Dauerschaden der Messwaffen 5219 | Leben 905, Kühlung 232 : Hitze 287, Dauerschaden 3883 |
+| Corsair | 120 000 | 180 000 |
+| Hangar, Klasse „High" | bis 350 000 (leer) | bis 1 000 000: Sentinel, Banshee, Aegis |
+| Waffenplätze | höchstens 5, Kanzel in Eintrag 5 der Belegung | höchstens 7, Kanzel in Eintrag 7; alte Listen mit sechs Einträgen rücken beim Laden um |
+
+Fassungen und Attributgrenze der Aegis bleiben (zwei Schild-, Panzer-, Energie- und Kühlfassungen, Attribute bis 10): Die
+Szenarien für Mission 8 bis 10 stecken sie voll, und der lange Ausbau ist ihr Reiz. Schwächer wird, was sie ab Werk mitbringt.
+Spielstände laden unverändert; eine vorhandene Aegis ist ab sofort schwächer.
+
+Preisreihe nach `GELDKURVE.md` (Richtwert 40 bis 50 % des Budgets „Passend" der Mission, für die das Schiff gedacht ist):
+
+| Schiff | Preis | Rolle | Waffen | gedacht ab | Leben / Dauerschaden voll ausgebaut |
+|---|---|---|---|---|---|
+| Stiletto | 12 000 | Scharfschütze | 1 | M1 | 256 |
+| Magpie, Hedgehog, Phantom | 20 000 bis 25 000 | Sammler, kleiner Panzer, Abfangjäger | 2 / 2 / 3 | M2 | 296 / 525 / 259 |
+| Falcon, Tandem, Salamander, Dynamo, Bulwark | 56 000 bis 98 000 | Mittelklasse | 3 oder 2 bis 3 + Co | M4 | 363 bis 666 |
+| Corsair | 180 000 | schweres Kanonenboot, alle Fassungen | 4 + Co | M5 | 545 / 3564 |
+| **Sentinel** | 280 000 | Turmplattform: zwei Drehtürme zielen selbst | 4 | M6 | 726 / 2888 |
+| **Banshee** | 450 000 | Glasbatterie: fünf Waffen voraus, kaum Leben | 5 | M7 | 395 / 3550 |
+| Aegis | 900 000 | Panzerkreuzer | 5 + Co | M8 bis M9 | 905 / 3883 |
+| **Seraph** | 1 700 000 | Elitejäger: schnell, härtester Treffer je Waffe | 4 | M10 | 819 / 5612 |
+| **Juggernaut** | 7 500 000 | Überschiff: sieben Waffen, zwei davon Drehtürme | 7 | Endlosmodus | 1861 / 9447 |
+
+Die Juggernaut kostet mehr als alle anderen Schiffe zusammen (3,97 Mio) und mehr, als die Geldkurve bis vor Mission 11 an
+Budget vorsieht (6,1 Mio, davon ist das meiste Ausrüstung). Erreichbar ist sie mit vier bis fünf Wiederholungen der letzten
+Missionen (erster Sieg 1,5 bis 2 Mio, Wiederholung mindestens 85 % davon) oder im Endlosmodus: Ab Stufe 10 bringt eine Etappe
+mit eigenem Schiff 0,3 × 1,81 Mio, also etwa 14 Etappen. Sieben Waffen trägt sie mit eigener Erzeugung (`strom` 60: Ertrag
+210 bei üblichem Bedarf 211 mit sieben Waffenkühlern der Stufe 4) und der höchsten Kühlung (358 zu 348 Hitze).
+
+### 26.3 Nachher
+
+Voller Ausbau, Versuche (Treffer je Minute; Verlust in % je Minute):
+
+| Schiff | M6 (3 Reihen) | M9 | M10 |
+|---|---|---|---|
+| Corsair | 2,3 (7,2; 119) | 3,1 (9 Reihen) | 7,0 |
+| Sentinel | 1,0 (6,8; 85) | 2,5 (6 Reihen; 4,4; 114) | |
+| Banshee | 3,7 (5,3; 131) | 2,3 (9 Reihen; 3,9; 110) | |
+| Aegis | 1,0 (6,3; 68) | 1,7 (9 Reihen; 3,7; 90) | 2,9 (9 Reihen; 8,7; 172) |
+| Seraph | | 1,5 (6 Reihen; 4,0; 104) | 1,8 (6 Reihen; 7,0; 143) |
+| Juggernaut | | 1,2 (6 Reihen; 3,9; 76) | 1,0 (6 Reihen; 5,4; 58) |
+
+- **Aegis vorher → nachher:** M6 1,0 → 1,0 (Verlust 59 → 68 %), M9 1,7 → 1,7 (Treffer 4,2 → 3,7 je Minute, Verlust 93 → 90 %),
+  M10 2,4 → 2,9 (Treffer 8,8 → 8,7, Verlust 138 → 172 %). Die Entschärfung zeigt sich erst in Mission 10; in Mission 9 trägt
+  der Pilot den Unterschied weg. Stärker gekürzt habe ich nicht, weil Mission 7 bis 10 noch härter werden sollen (Sollwerte
+  der Geldkurve) und die Aegis sonst für ihre eigenen Missionen nicht mehr reicht.
+- **Juggernaut:** Mission 10 in sechs von sechs Flügen im ersten Anlauf, in 240 s statt 356 s (Aegis). Eine Mission 11 gibt es
+  im Spiel noch nicht.
+- **Seraph** brauchte mit den ersten Werten (eine Schildfassung, Schaden 1,6) vier Versuche in Mission 10 und war nicht besser
+  als die Banshee; mit der zweiten Schildfassung 1,8.
+- **Gleiches Geld, M6 mit 612 000:** Sentinel 1,7, Corsair 3,3, Banshee 3,7 (vorher lag das beste Schiff bei 4,0). Die Sentinel
+  ist das Schiff für Mission 6, dafür ist sie gedacht; ab Mission 9 liegt sie voll ausgebaut hinter Banshee und Aegis.
+- Die Reihen streuen stark (dieselbe Aegis: 1 bis 3 Versuche in M9). Unterschiede unter einem halben Versuch sind Rauschen.
+
+### 26.4 Offen
+
+- **Szenarien:** Die Corsair-Szenarien m5-stark, m6-passend und m6-stark rechnen noch mit 120 000 (Neupreis 4 bis 5 % höher, der
+  Selbsttest meldet erst ab 8 %); beim nächsten Lauf von `tools\balance\ausruestung.js -schreiben` stimmt es wieder. Die Szenarien
+  für Mission 8 bis 10 fliegen die Aegis jetzt mit den schwächeren Werten: neu messen. Die vier neuen Schiffe haben noch kein
+  Szenario; die Prüfung „alle Schiffe kommen vor" nimmt sie aus.
+- **Fingerabdruck** des Selbsttests und Zeitraffer mit der Aegis ändern sich (`tools/soll.txt` nicht angefasst).
+- **Dock:** Schiffe mit mehr als fünf Fassungen bekommen 44 px große Fassungen statt 54 (alle gleich groß, auch die leichten),
+  sonst passen sieben am Handy nicht nebeneinander; die Prüfung der Platzierung verlangt bei ihnen 44 statt 48 px. Zwillingsrohre dicht an der Mittelachse (Sentinel, Seraph) rücken jetzt beide gleich weit nach außen; vorher
+  rutschte die rechte Fassung nach hinten.
