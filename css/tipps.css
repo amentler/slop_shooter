@@ -1,0 +1,17 @@
+/* Tipps und geführte erste Fusion (js/ui/tipps.js): eine Zeile zwischen Schiffsbucht und Lager und ein heller Rahmen am Ort */
+.tipp { flex: none; display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 2px 0 2px 10px; font-size: 13.5px; line-height: 1.25; color: var(--c-text-hi);
+  background: rgba(var(--c-card-rgb), .92); border-top: 1px solid rgba(var(--c-main-rgb), .3); border-bottom: 1px solid rgba(var(--c-main-rgb), .3); }
+.tipp[hidden], .fit .tipp:empty { display: none; }
+.tipp > span { flex: 1; min-width: 0; }
+.tipp .tp-n { flex: none; font-style: normal; font-size: 12px; font-weight: 700; color: var(--c-ink); background: var(--c-credits); border-radius: 9px; padding: 1px 7px; }
+.tipp button { flex: none; min-width: 48px; min-height: 44px; padding: 0 10px; font: inherit; font-size: 13px; color: var(--c-dim); background: none; border: 0; cursor: pointer; }
+.fit .tipp { margin: 8px -10px 0; }
+/* Rahmen um das, worum es geht: ein Umriss, damit nichts verrutscht */
+[data-fuehr] { outline: 2px solid var(--c-credits); outline-offset: 2px; animation: fuehr 1s ease-in-out infinite alternate; }
+.tile[data-fuehr], .dock-tab[data-fuehr], .fit-s[data-fuehr] { outline-offset: -2px; }
+@keyframes fuehr { from { outline-color: rgba(255, 255, 255, .25); } to { outline-color: var(--c-credits); } }
+@media (prefers-reduced-motion: reduce) { [data-fuehr] { animation: none; } }
+.box .tp-weg { margin: 10px 0 0; } .station .tp-weg { flex: none; margin: 0; padding: 6px 12px 0; text-align: center; }
+/* Niedrige Geräte: Steht die Zeile über dem Blatt einer Waffe, gibt die Bucht ihren Platz her, nicht das Blatt */
+@media (max-height: 740px) { .dock.narrow:has(.tipp:not([hidden])):has(.detail.waffe) .dock-bay { flex-basis: 126px; } }
+@media (max-height: 600px) { .dock.narrow:has(.tipp:not([hidden])):has(.detail.waffe) .dock-bay { flex-basis: 84px !important; } }

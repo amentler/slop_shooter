@@ -74,6 +74,7 @@
       '<div class="card"><h3>Hits</h3><p>Screen shake</p><div class="chips">' + chip('shake', 'an', 'on', s.shake !== false) + chip('shake', 'aus', 'off', s.shake === false) + '</div>' +
       '<p>Vibration</p><div class="chips">' + chip('vibe', 'an', 'on', s.vibe !== false) + chip('vibe', 'aus', 'off', s.vibe === false) + '</div>' + say('Vibration only works on devices and browsers that support it.') + '</div>' +
       (flug ? '' : '<div class="card"><h3>Reinforcement</h3><div class="chips">' + chip('hilfe', 'an', 'on', s.hilfe !== false) + chip('hilfe', 'aus', 'off', s.hilfe === false) + '</div>' + say('After two defeats in a mission your ship gets more hull, shield and damage, and more with each further one, until you clear it. From mission 7, three defeats in the same stage give you more hull and shield.') + '</div>') +
+      (flug ? '' : '<div class="card"><h3>Tips</h3><div class="chips">' + chip('tipps', 'an', 'on', SP.root.tipps.an) + chip('tipps', 'aus', 'off', !SP.root.tipps.an) + '</div>' + say('A guided first fusion and a few short hints in the workshop. Each one appears once, never in flight.') + '</div>') +
       '<div class="card"><h3>Controls</h3><p>I steer with my</p><div class="chips">' + ['rechts', 'links'].map(function (v) { return chip('hand', v, v === 'links' ? 'left hand' : 'right hand',s.hand === v, ' wbside'); }).join('') + '</div>' +
       say('All buttons sit together at the bottom on the other side: one thumb drags the ship, the other fires.') + '</div>';
   };
