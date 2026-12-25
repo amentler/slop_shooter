@@ -145,7 +145,7 @@
   /* Besondere Flugbahnen der Gegnergeschosse (Wellenbahn, schwache Zielsuche, kurze Flammen) */
   function steer(b, dt) {
     const p = G.S.p, sp = Math.sqrt(b.vx * b.vx + b.vy * b.vy) || 1;
-    if (b.homing) { const dx = p.x - b.x, dy = p.y - b.y; if (dx * dx + dy * dy < A.lenk.nah * A.lenk.nah || b.vx * dx + b.vy * dy < 0) b.lead = 0; }   // nah dran oder vorbei: Kurs steht
+    if (b.homing) { const dx = p.x - b.x, dy = p.y - b.y, nah = b.nah === undefined ? A.lenk.nah : b.nah; if (dx * dx + dy * dy < nah * nah || b.vx * dx + b.vy * dy < 0) b.lead = 0; }   // nah dran oder vorbei: Kurs steht
     if (b.homing && b.age < b.lead && !p.dead) { const a = turn(Math.atan2(b.vy, b.vx), Math.atan2(p.y - b.y, p.x - b.x), b.homing * dt); b.vx = Math.cos(a) * sp; b.vy = Math.sin(a) * sp; }
     if (b.wave) { const d = (Math.sin(6 * (b.age + dt)) - Math.sin(6 * b.age)) * b.wave; b.x += -b.vy / sp * d; b.y += b.vx / sp * d; }
     b.age += dt;
@@ -179,5 +179,5 @@
   }
 
   Object.assign(sys, { arm: arm, armOf: armOf, armRoll: armRoll, armKind: kindOf, updateArm: updateArm, salvo: salvo, eBeam: eBeam, eFront: eFront, inFront: inFront, beams: beams, beamHot: hot, onBeam: onBeam,
-    updateBeams: updateBeams, steerEnemyShot: steer, armLoot: armLoot, hitOf: hitOf, turn: turn, wrapA: wrap });
+    updateBeams: updateBeams, steerEnemyShot: steer, armLoot: armLoot, dropArm: dropArm, hitOf: hitOf, turn: turn, wrapA: wrap });
 })();

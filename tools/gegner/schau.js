@@ -10,11 +10,14 @@
      wucht  Zusammenstoß mit einem Hydrakopf (SP.hydraBiss): &ab=0.1 (Sekunden nach der Berührung) &seed=1 &mods=…
      treffer  schwerer Treffer mit der Ausrüstung aus einem Szenario: &von=m10-stark &ab=0.15 (Sekunden danach) &anteil=0.14 (Schwere)
      spiegel  Einsatz „Spiegelbild“ mit der Ausrüstung aus &von=m10-stark: &hp=0.9|0.5|0.2 (Phase des Duells) &sim=8 (Sekunden seit dem Auftritt); &wellen=20 = stattdessen dieser Zeitpunkt der Wellen
+     nyx    Nyx, der Rivale: &von=pr-nyx1|pr-nyx2 &lage=jagd|salve|tarn|laden|offen|flucht &waffe=gewehr_lader (beim Laden) &hp=0.9|0.5|0.2 (Phase) &sim=6 (frühestens, Sekunden) &stumm=1 (ohne eigenes Feuer)
      mess   Bildzeiten: &mis=2&ab=60&bilder=600&mods=…  (Zeitraffer bis ab, dann Bilder rechnen und zeichnen)
+   Überall: &rahmen=378x676 = andere Bildgröße als 390 × 844.
    Der Seitentitel nennt am Ende „SCHAU OK …“. */
 (function () {
   'use strict';
   const q = new URLSearchParams(location.search), fr = document.getElementById('g'), m = q.get('m') || 'blatt';
+  if (q.get('rahmen')) { const g = q.get('rahmen').split('x'); fr.width = g[0]; fr.height = g[1]; }
   let win, SP;
   function seed(n) {
     let a = n >>> 0;
@@ -172,10 +175,20 @@
     for (let i = 0; i < (w || sec) * 60 && !S.ended; i++) { p.inv = 1; p.heat = 0; p.tx = 200 + Math.sin(S.t * 0.8) * 90; if (!w) S.boss.hp = S.boss.maxhp * hp; SP.fx.mute(i < (w || sec) * 60 - 150); D.update(1 / 60); }
     p.inv = 0; fertig(); return 'spiegel Phase ' + (S.boss ? S.boss.phase : '-') + ' Waffen ' + S.sb.waffen.join() + ' Geschosse ' + S.eb.length + ' Gegner ' + S.enemies.length;
   }
+  function nyxBild() {
+    seed(+q.get('seed') || 1); SP.devForce = true; const id = q.get('von') || 'pr-nyx2'; SP.pruefstand.betreten(); SP.szenario.beginne(id); SP.ui.h.screen('game'); if (SP.game.S) SP.game.stop();
+    const s = SP.szenario.von(id); SP.game.sonder = Object.assign({}, s.karte, { waves: [] }); SP.game.start(s.m); const D = SP.game.dev(), S = D.S, p = S.p, lage = q.get('lage') || 'jagd', hp = +q.get('hp') || 0.9, ab = +q.get('sim') || 6; let e = null, n = 0; if (q.get('stumm')) { S.weapons = []; S.wings = []; }
+    for (let i = 0; i < 60 * 60 && !S.ended; i++) {
+      p.inv = 1; p.heat = 0; p.tx = 200 + Math.sin(S.t * 0.8) * 90; e = S.boss || S.guard; if (e && e.modus !== 'flucht') e.hp = lage === 'flucht' && S.t > ab ? e.maxhp * 0.1 : e.maxhp * hp; D.update(1 / 60); if (!e || !e.arr || S.t < ab) continue;
+      const m = e.schwer, da = lage === 'tarn' ? e.tarn && e.tarnT < 3.2 : lage === 'laden' ? m && m.k > 0.6 && (!q.get('waffe') || m.q.id === q.get('waffe')) : lage === 'salve' ? S.eb.length > 5 && !e.tarn && e.modus === 'jagd' : lage === 'offen' ? e.modus === 'offen' : lage === 'flucht' ? e.modus === 'flucht' && e.mt > 0.6 : e.modus === 'jagd' && !e.dash;
+      if (da && ++n > 2) break;
+    }
+    p.inv = 0; fertig(); return 'nyx ' + lage + ' ' + e.modus + ' Phase ' + (e.phase || '-') + ' Zeit ' + S.t.toFixed(1) + ' Geschosse ' + S.eb.length;
+  }
   function run() {
     win = fr.contentWindow; SP = win.SP;
     let t;
-    try { t = 'OK ' + (m === 'riss' ? sheet(true) : m === 'flug' ? flight() : m === 'reihe' ? strip() : m === 'mess' ? measure() : m === 'wucht' ? wucht() : m === 'treffer' ? trefferBild() : m === 'spiegel' ? spiegelBild() : m === 'strahl' ? strahlen() : m === 'bahn' ? track() : sheet(false)); } catch (e) { t = 'FEHLER ' + e.message + ' ' + (e.stack || ''); }
+    try { t = 'OK ' + (m === 'riss' ? sheet(true) : m === 'flug' ? flight() : m === 'reihe' ? strip() : m === 'mess' ? measure() : m === 'wucht' ? wucht() : m === 'treffer' ? trefferBild() : m === 'spiegel' ? spiegelBild() : m === 'nyx' ? nyxBild() : m === 'strahl' ? strahlen() : m === 'bahn' ? track() : sheet(false)); } catch (e) { t = 'FEHLER ' + e.message + ' ' + (e.stack || ''); }
     document.title = 'SCHAU ' + t;
   }
   if (fr.contentWindow && fr.contentWindow.SP && fr.contentDocument.readyState === 'complete') run(); else fr.addEventListener('load', run);
