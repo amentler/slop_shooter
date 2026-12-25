@@ -14,7 +14,7 @@
       return s.m === Math.floor(i / 3) && s.art === arten[i % 3] && s.id === 'm' + (s.m + 1) + '-' + s.art && s.name && ['versuche', 'treffer', 'verlust', 'boss', 'waechter', 'heiss'].every(function (k) { const z = s.ziel[k]; return z.length === 2 && z[0] < z[1]; });
     }));
     const fehlt = L.filter(function (s) {   // P.norm wirft weg, was das Schiff nicht trägt oder nicht kennt
-      const c = Z.bau(s), n = s.waffen.length + (s.co ? 1 : 0), g = []; SP.EQ_KINDS.forEach(function (k) { c.geraete[k].forEach(function (x) { if (x) g.push(x); }); });
+      const c = Z.bau(s), n = s.waffen.filter(Boolean).length + (s.co ? 1 : 0), g = []; SP.EQ_KINDS.forEach(function (k) { c.geraete[k].forEach(function (x) { if (x) g.push(x); }); });
       return s.waffen.length !== SP.SHIPS[s.schiff].slots || c.waffen.filter(Boolean).length !== n || !!s.co !== g.some(function (x) { return SP.parseGear(x).id === 'copilot'; }) || g.slice().sort().join() !== s.geraete.slice().sort().join() || c.punkte.some(function (p, i) { return p !== (Array.isArray(s.attr) ? s.attr[i] : s.attr) * SP.ATTR_PTS; });
     }).map(function (s) { return s.id; });
     ok('Z jedes Szenario passt vollständig auf sein Schiff' + (fehlt.length ? ': ' + fehlt.join(', ') : ''), !fehlt.length);

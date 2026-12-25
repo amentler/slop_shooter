@@ -2,7 +2,7 @@
    stehen darin ausgeschrieben, damit er auch nach einer Änderung am Szenario noch stimmt. Keine Namen, kein Spielstand, nichts wird gesendet.
    Text = kurze Übersicht auf Englisch, dahinter eine Zeile „DATEN {…}" zum Auswerten (tools\bericht.ps1). Messwerte: js/game/metrik.js.
    Durchgang D: { v: Fassung, sz Szenario (F.szenario) oder fehlt, kopf (F.kopf), fluege [Versuch wie in js/model/bericht.js, dazu welt (F.welt) und mess],
-     urteil, einzel { gegner, boss, geld }, notiz, teil, mehr }. Mehrere Versuche derselben Etappe: Ausführlich bleibt der letzte. */
+     urteil, einzel { gegner, boss; früher auch geld }, notiz, teil, mehr }. Mehrere Versuche derselben Etappe: Ausführlich bleibt der letzte. */
 (function () {
   'use strict';
   const SP = window.SP, F = SP.flugblatt = { V: 1 };
@@ -113,7 +113,8 @@
   /* ---------- Text ---------- */
   const AUS = F.AUS = { sieg: 'Victory', etappe: 'Stage cleared', verloren: 'destroyed', abbruch: 'aborted' };
   F.URTEILE = { gegner: { leicht: 'too easy', richtig: 'just right', schwer: 'too hard' }, boss: { leicht: 'too easy', richtig: 'just right', schwer: 'too hard' }, geld: { wenig: 'too few', richtig: 'just right', viel: 'too many' } };
-  F.FRAGEN = { gegner: 'Enemies en route', boss: 'Boss', geld: 'Credits' };
+  F.FRAGEN = { gegner: 'Enemies en route', boss: 'Boss' };
+  F.EINZEL = Object.assign({}, F.FRAGEN, { geld: 'Credits' });   // auch die frühere Frage nach dem Geld: wird nicht mehr gestellt, alte Berichte zeigen sie weiter
   F.waffe = function (k) { const p = k.indexOf(':') > 0 && SP.parseKey(k); return p ? glatt(SP.MODULES[p.id].name) + ' ' + p.lvl : k; };
   const sorte = function (o, i) { return Object.keys(o).sort(function (a, b) { return o[b][i] - o[a][i]; }); };
   const ORT = ['top left', 'top center', 'top right', 'middle left', 'center', 'middle right', 'bottom left', 'bottom center', 'bottom right'];
@@ -155,7 +156,7 @@
   };
   const urteil = function (D) {
     const E = D.einzel || {}, t = []; if (D.urteil) t.push('overall ' + F.URTEILE.boss[D.urteil]);
-    Object.keys(F.FRAGEN).forEach(function (k) { if (E[k]) t.push(F.FRAGEN[k] + ' ' + F.URTEILE[k][E[k]]); });
+    Object.keys(F.EINZEL).forEach(function (k) { if (E[k]) t.push(F.EINZEL[k] + ' ' + F.URTEILE[k][E[k]]); });
     return t.join(' · ');
   };
   const titel = function (D) {

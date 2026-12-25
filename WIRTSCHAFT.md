@@ -1,5 +1,7 @@
 # Wirtschaft – Einnahmen, Preise, Kaufkraft
 
+**Einnahmen und Budgets je Mission: überholt durch `GELDKURVE.md` (25.12.2026).** Die Preise hier gelten weiter.
+
 Stand: 23.12.2026, Balancing-Agent. Nur Konzept, kein Code, keine Datei geändert. Grundlage: `BALANCE.md`, `SCHIFFE.md`,
 `WAFFEN.md`, `CRAFTING.md`, `GEGNER.md`, `SPIELDEFINITION.md`, `js/data/*` (Stand main `40e58d0`) und eine eigene
 Kampagnenmessung (Abschnitt 0). Bausteine nach `CRAFTING.md`, Gegenstandsmodell und Fassungen nach `WERKSTATT.md`; Abweichungen davon sind in 2.6 und 2.8 benannt.

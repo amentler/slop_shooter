@@ -91,7 +91,7 @@
   SP.MOUNT = { dmg: { heck: 1.5, seite: 1.5 }, rundum: 5, cone: 35 };
   /* Credits: Startkapital eines neuen Spielstands. ECO: Stand der Wirtschaft (v) und Umrechnung älterer Spielstände –
      ihre Credits × mul, mindestens min (WIRTSCHAFT.md 7); cap = höchster Kontostand, den ein Spielstand führen kann. */
-  SP.START_CREDITS = 3000;
+  SP.START_CREDITS = 0;
   SP.ECO = { v: 1, mul: 25, min: 3000, cap: 999999999 };
   /* Rezepte beim Händler: Festpreis je Rezept (WIRTSCHAFT.md 2.3) und das Angebot: size Rezepte; buildable = so viele davon
      sollen, wenn möglich, mit dem aktuellen Besitz baubar sein; pairs = so viele Zweier-Fusionen, solange welche fehlen. */

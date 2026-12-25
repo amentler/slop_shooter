@@ -2,7 +2,7 @@
    Geflogen wird im Wegwerf-Stand des Prüfstands (js/model/pruefstand.js): SP.saveReadonly verbietet solange jedes Schreiben, im Speicher des
    Browsers liegt unverändert der echte Stand. Auch die Zusammenstellung, an der im Prüfstand gebaut wurde, bleibt, wie sie war.
    Wer das Szenario fliegt, startet wie der Messpilot mit gedrosselter Feuerrate (SP.drosselVorschlag), damit sich beide vergleichen lassen.
-   Eigener Eintrag im Speicher, ältester zuerst: { sz: Kennung, urteil: 'leicht' | 'richtig' | 'schwer' | null, einzel: { gegner, boss, geld },
+   Eigener Eintrag im Speicher, ältester zuerst: { sz: Kennung, urteil: 'leicht' | 'richtig' | 'schwer' | null, einzel: { gegner, boss; früher auch geld },
      notiz, teil: 'mission' | 'boss', info: das Szenario, wie es beim Flug war, kopf: Ausrüstung, Preise, Gerät (js/model/flugblatt.js),
      fluege: [Versuch wie in js/model/bericht.js mit welt und mess, ohne Ausrüstung] }. Der Flug steht dort, sobald er endet; Urteil und Notiz
    kommen später dazu und lassen sich ändern. Wird der Text zu lang, verlieren zuerst die älteren Durchgänge desselben Szenarios ihre Messwerte.
@@ -105,7 +105,7 @@
     return true;
   }
   Z.urteile = function (u) { return SP.has(Z.URTEILE, u) && aendern(function (x) { x.urteil = u; }); };   // Gesamturteil; ein neues ersetzt das alte
-  Z.einzeln = function (k, u) { return SP.has(F.URTEILE, k) && SP.has(F.URTEILE[k], u) && aendern(function (x) { const e = x.einzel || (x.einzel = {}); if (e[k] === u) delete e[k]; else e[k] = u; }); };   // freiwillig; noch einmal dasselbe nimmt es zurück
+  Z.einzeln = function (k, u) { return SP.has(F.FRAGEN, k) && SP.has(F.URTEILE[k], u) && aendern(function (x) { const e = x.einzel || (x.einzel = {}); if (e[k] === u) delete e[k]; else e[k] = u; }); };   // freiwillig; noch einmal dasselbe nimmt es zurück
   Z.notiz = function (t) { return aendern(function (x) { x.notiz = String(t).slice(0, Z.NOTIZ); if (!x.notiz.trim()) delete x.notiz; }); };
   Z.eintrag = function () { const l = Z.alle(), x = l[l.length - 1]; return Z.an() && !jetzt.neu && x && x.sz === jetzt.s.id ? x : null; };
   /* Durchgang für den kopierten Bericht (js/model/flugblatt.js); Einträge älterer Fassungen ohne Messwerte: null */

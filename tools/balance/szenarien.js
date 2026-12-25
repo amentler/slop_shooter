@@ -27,7 +27,7 @@
     z.forEach(function (r) { T.log(r.map(function (c, i) { return String(c).padEnd(b[i]); }).join(' | ').replace(/\s+$/, '')); });
   }
   /* Kampfkraft = Wurzel aus Dauerschaden mal (Hülle + Schild), gemessen in der Kampagne beim ersten Start jeder Mission (BALANCE.md 18.1).
-     Regel für die Ausrüstungen: knapp 55 bis 75 % davon, passend 80 bis 100 %, stark 105 bis 130 %, auf 2 Punkte genau. Ausnahmen: Startausrüstung und Aegis des Auftraggebers. */
+     Regel für die Ausrüstungen ab Mission 7 (davor: Geldkurve, ausruestung.js): knapp 55 bis 75 % davon, passend 80 bis 100 %, stark 105 bis 130 %, auf 2 Punkte genau. Ausnahmen: Startausrüstung und Aegis des Auftraggebers. */
   const KRAFT = [114, 220, 372, 506, 597, 942, 1210, 1356, 2047, 2397], BAND = { knapp: [55, 75], passend: [80, 100], stark: [105, 130] };
   const oeffnen = function (SP) { SP.devForce = true; if (!SP.pruefstand.betreten()) throw new Error('Prüfstand geht nicht auf'); };
   function werte(SP) {
