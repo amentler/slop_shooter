@@ -2042,3 +2042,8 @@ Beide Spalten nacheinander gemessen; `main` ist der Stand mit elf Missionen, Ene
 
 Die Waffen kippen die Schwierigkeit nicht; die Unterschiede liegen in der Streuung, stark ausgerüstet wird der Minengürtel etwas leichter. **`main` selbst liegt aber über der Tabelle
 in Abschnitt 30:** Mission 1 braucht knapp >5,7 statt 1,0 und passend 2,8 statt 1,0 Versuche, Goliath macht dort zwei Drittel des Schadens. Das kommt nicht aus diesem Zweig und ist offen.
+
+### 31.5 Kosten je Bild
+
+Sieben Stoffwaffen auf Stufe 9, am Entwicklungsrechner ohne Handy gemessen: Rechnen 0,20 → 0,28 ms je Bild, dazu 0,9 ms für das Zeichnen von 11 Flächen am Ende des
+Laufs. Wie flüssig das auf einem Handy läuft, ist nicht gemessen.
