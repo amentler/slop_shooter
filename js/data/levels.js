@@ -21,10 +21,10 @@
      share = Anteile der Missionsprämie je Etappe (Zeile = Zahl der Etappen) · salvage = Bergung nach einer Zerstörung: Anteil
      des in dieser Etappe Eingesammelten zusätzlich, höchstens salvageMax-mal je Mission · hp = Faktor auf hpMul je Etappe ·
      bossDmg = Faktor auf dmgMul, solange der Boss lebt (Bosskämpfe dauern 45 bis 100 s); bossEndlos = derselbe Faktor im Endlosmodus, wo er abweicht
-     hilfe = Verstärkung: ab der Niederlage von +start auf Hülle und Schild, je weitere +je, höchstens max; schaden = Anteil davon auch auf den Schaden; mission = zählt alle Niederlagen
+     hilfe = Verstärkung: ab der Niederlage von +start auf Hülle und Schild, je weitere +je, höchstens max; schaden = Anteil davon auch auf den Schaden; frueh = bis Mission bis: schon ab der ersten Niederlage, für Neulinge (BALANCE.md 32); mission = zählt alle Niederlagen
      der Mission (sonst nur die in derselben Etappe). Ab Mission spaet.ab (gezählt ab 0) gelten stattdessen die Werte in spaet
      guardTime, guardLoss = ab so vielen Sekunden verliert der Wächter je Sekunde diesen Anteil seines Lebens */
-  SP.RUN = { share: [[1], [0.4, 0.6], [0.25, 0.25, 0.5]], salvage: [0.4, 0.4, 0.4], salvageMax: 3, hp: [1, 1.15, 1.3], hilfe: { von: 2, start: 0.35, je: 0.35, max: 1.4, schaden: 1, mission: true, spaet: { ab: 6, von: 2, start: 0.15, je: 0.15, max: 1, schaden: 1, mission: false } }, guardTime: 60, guardLoss: 0.02 };
+  SP.RUN = { share: [[1], [0.4, 0.6], [0.25, 0.25, 0.5]], salvage: [0.4, 0.4, 0.4], salvageMax: 3, hp: [1, 1.15, 1.3], hilfe: { von: 2, start: 0.35, je: 0.35, max: 1.4, schaden: 1, mission: true, frueh: { bis: 1, von: 1, start: 0.7, je: 0.35, max: 1.4, schaden: 1, mission: true }, spaet: { ab: 6, von: 2, start: 0.15, je: 0.15, max: 1, schaden: 1, mission: false } }, guardTime: 60, guardLoss: 0.02 };
 
   SP.LEVELS = [
     {
