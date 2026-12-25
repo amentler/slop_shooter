@@ -2027,9 +2027,10 @@ regelmäßig am Ziel auf ihrer Mittellinie vorbei.
 Träger fehlt. `gewehr_welle_drohne_eis`, `kanone_welle_drohne`, `welle_drohne_strahl_stoss`, `blase_drohne_lader_strahl` zielen selbst und verlieren auf stehende Ziele. `schwarzesonne` ist
 Bossbeute. `streu_laser_flamme_gummi` (Bending Ember Curtain) ist mit 3,4 die stärkste Waffe der Messung; ihre Zutat Burning Mirror liegt schon bei 2,5.
 
-### 31.4 Schwierigkeit (`?m=k2`, Pilot 6, sechs Reihen, Versuche knapp / passend / stark)
+### 31.4 Schwierigkeit (`?m=k2`, Pilot 4, sechs Reihen, Versuche knapp / passend / stark)
 
-Beide Spalten nacheinander gemessen; `main` ist der Stand mit elf Missionen, Energieausbau und `wucht`.
+Der Aufruf lief ohne `&pilot=6`, also mit der Vorgabe Pilot 4, der Mission 1 und 2 als Neuling fliegt. Beide Spalten sind untereinander vergleichbar, aber nicht mit
+Abschnitt 30 (Pilot 6). Nacheinander gemessen; `main` ist der Stand mit elf Missionen, Energieausbau und `wucht`.
 
 | Mission | `main` | dieser Zweig |
 |---|---|---|
@@ -2040,10 +2041,34 @@ Beide Spalten nacheinander gemessen; `main` ist der Stand mit elf Missionen, Ene
 | 5 Leihflug | – / 1,3 / – | – / 1,3 / – |
 | 6 Minengürtel | 5,0 / 2,5 / 2,8 | 5,0 / 2,3 / 1,7 |
 
-Die Waffen kippen die Schwierigkeit nicht; die Unterschiede liegen in der Streuung, stark ausgerüstet wird der Minengürtel etwas leichter. **`main` selbst liegt aber über der Tabelle
-in Abschnitt 30:** Mission 1 braucht knapp >5,7 statt 1,0 und passend 2,8 statt 1,0 Versuche, Goliath macht dort zwei Drittel des Schadens. Das kommt nicht aus diesem Zweig und ist offen.
+Die Waffen kippen die Schwierigkeit nicht; die Unterschiede liegen in der Streuung, stark ausgerüstet wird der Minengürtel etwas leichter. Dass Mission 1
+hier so viel schwerer aussieht als in Abschnitt 30, liegt am Piloten (Abschnitt 32).
 
 ### 31.5 Kosten je Bild
 
 Sieben Stoffwaffen auf Stufe 9, am Entwicklungsrechner ohne Handy gemessen: Rechnen 0,20 → 0,28 ms je Bild, dazu 0,9 ms für das Zeichnen von 11 Flächen am Ende des
 Laufs. Wie flüssig das auf einem Handy läuft, ist nicht gemessen.
+
+## 32. Mission 1 für Neulinge (25.12.2026)
+
+Ein Lauf mit `?m=k2` ergab für Mission 1 knapp über 5,7 und passend 2,8 Versuche statt je 1,0. Ursache war der Pilot, nicht das Spiel: Ohne `&pilot` fliegt Pilot 4,
+in Mission 1 und 2 mit den Werten eines Neulings. `k2` schreibt den Piloten jetzt in die Ausgabe. Vor der Kampagne (a3c60d5) hing dieser Neuling noch fester: knapp über 7,0,
+passend 3,3 (sechs Reihen, Messwerkzeug von cde9413, andere passende Ausrüstung).
+
+Der Auftraggeber (Pilot 6) soll Goliath nicht leichter finden. Schaden und Leben bleiben deshalb gleich, geholfen wird nur dem, der scheitert:
+
+- **Verstärkung in Mission 1** (`SP.RUN.hilfe.frueh`) schon ab der ersten Niederlage: +70 %, dann +105 %, höchstens +140 %. Ab Mission 2 wie bisher.
+- **Ankündigungen Goliaths** in Mission 1 mit voller Grundzeit statt 80 % (`SP.ANSAGE.neuling`), die Breitseite also 1,3 statt 1,04 s. Lichtbahnen unter den geladenen
+  Stückpforten zeigen, wo sie fliegt; die Lücke bleibt dunkel. Den Nutzen der Bahnen kann kein Pilot messen.
+
+Sechzehn Reihen, Versuche und Einbruch (tiefster Stand von Hülle und Schild, 100 = zerstört):
+
+| Mission 1 | vorher: Versuche | Einbruch | jetzt: Versuche | Einbruch |
+|---|---|---|---|---|
+| Pilot 4 knapp | >5,1 | 75 % | 3,3 | 74 % |
+| Pilot 4 passend | 2,7 | 78 % | 1,9 | 76 % |
+| Pilot 6 knapp | 1,0 | 62 % | 1,1 | 64 % |
+| Pilot 6 passend | 1,0 | 69 % | 1,0 | 69 % |
+
+Einzeln, acht Reihen, Pilot 4 knapp / passend: vorher >5,6 / 3,1; erste Hilfe mit +35 % >4,3 / 2,9, mit +50 % >4,1 / 2,4, mit +70 % 3,3 / 2,4; nur längere Ankündigungen
+4,3 / 2,1. Mission 2 braucht mit Pilot 4 3,1 / 2,0 Versuche und bleibt unverändert.
