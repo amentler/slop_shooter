@@ -1,0 +1,10 @@
+# Bekannte Befunde von tools\waffen.ps1: Art, Tabulator, Kennung. Die Liste soll nur kürzer werden; warum etwas bleibt, steht in BALANCE.md 30.
+ausreisser	drohne_eis
+ausreisser	gewehr_welle_drohne_eis
+ausreisser	kanone_welle_drohne
+ausreisser	lader_eis_blitz
+ausreisser	schwarzesonne
+ausreisser	streu_laser_flamme_gummi
+ausreisser	welle_drohne_eis
+ausreisser	welle_drohne_strahl_stoss
+unter	blase_drohne_lader_strahl
