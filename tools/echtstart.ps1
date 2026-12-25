@@ -21,7 +21,7 @@ try {
   }
   if (-not $seite) { throw "Browser antwortet nicht" }
   $ws = New-Object Net.WebSockets.ClientWebSocket
-  $halt = New-Object Threading.CancellationTokenSource 150000
+  $halt = New-Object Threading.CancellationTokenSource 330000   # echtstart.js gibt sich für alle Flüge höchstens 240 s; davor Laden bis 60 s
   $ws.ConnectAsync([Uri]$seite.webSocketDebuggerUrl, $halt.Token).Wait()
   $script:nr = 0; $puffer = New-Object byte[] 65536
   function Send-Befehl([string]$methode, $werte) {
