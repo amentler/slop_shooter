@@ -86,7 +86,7 @@
   /* Rohe Stoffe am eigenen Schiff: vor dem Schiff aufrufen, damit sie dahinter liegen. S.wuchs = Größe des Schiffs gegenüber dem Flug (Schießstand) */
   gfx.drawStoffe = function (c, S, t) {
     const p = S.p;
-    if (p.dead || p.overheat) return;
+    if (p.dead || p.overheat || p.aus > 0) return;
     c.globalCompositeOperation = 'lighter';
     for (const el of RAW) if (S.weapons.some(function (w) { return w.on && w.form === 'aura' && w.id === el; })) element(c, el, p.x, p.y, (S.wuchs || 1) * SP.SIZE.ship, t);
     c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';

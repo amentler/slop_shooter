@@ -88,7 +88,7 @@
         for (let i = 0; i < 8; i++) { const a = i * TAU / 8 + 0.4; c.moveTo(x + Math.cos(a) * R * 0.55, y + Math.sin(a) * R * 0.55); c.lineTo(x + Math.cos(a) * R * 1.15, y + Math.sin(a) * R * 1.15); }
         c.stroke();
       }
-      if (p.overheat || w.burstT > 0) continue;
+      if (p.overheat || p.aus > 0 || w.burstT > 0) continue;
       const k = Math.max(0, Math.min(1, 1 - w.fireT * w.rate)), full = k > 0.85 ? (k - 0.85) / 0.15 : 0;
       if (k <= 0.02) continue;
       const r = (1.5 + 6 * k) * big, pulse = 1 + 0.12 * Math.sin(t * (10 + 26 * k));
@@ -144,9 +144,15 @@
   function hull(c, t, m) {   // m = Größe, Vorgabe die des Flugs
     const S = SP.game.S, p = S.p;
     c.globalAlpha = p.skill === 'phase' ? 0.4 : p.touchT > 0 ? (SP.game.sys.calm() ? 0.65 : (t * SP.RAMM.blink | 0) % 2 ? 0.3 : 1) : p.inv > 0 && (t * 30 | 0) % 2 ? 0.5 : 1;   // Berührungsschutz blinkt langsam
+    const aus = gfx.dunkel = p.aus > 0;   // Totalausfall: keine Flammen, der Rumpf liegt im Dunkeln
     if (p.rot) { c.save(); c.translate(p.x, p.y); c.rotate(p.rot); gfx.drawShip(c, S.shipId, 0, 0, m || KS, t, 0); c.restore(); }   // geschleudert (js/game/impact.js)
     else gfx.drawShip(c, S.shipId, p.x, p.y, m || KS, t, p.bank);
-    c.globalAlpha = 1;
+    c.globalAlpha = 1; gfx.dunkel = false;
+    if (aus && !p.rot) {   // in der letzten halben Sekunde flackern die Lichter an, bei ruhiger Darstellung hellen sie gleichmäßig auf
+      const rest = Math.min(1, p.aus / 0.5), ruhig = SP.game.sys.calm() || SP.save.blitze === false;
+      c.globalAlpha = rest >= 1 ? 0.62 : ruhig ? 0.62 * rest : (p.aus * 12 | 0) % 2 ? 0.62 : 0.2;
+      poly(c, SHAPES[S.shipId], p.x, p.y, (m || KS) * 1.05, 0); c.fillStyle = '#03040b'; c.fill(); c.globalAlpha = 1;
+    }
   }
   /* Das eigene Schiff vor allen Effekten (SP.GLANZ): Licht über seinem Umriss wird abgedunkelt und es selbst noch einmal
      gezeichnet; der Bloom ist dort schwächer. Beim Auslösen einer Superwaffe darf es kurz überstrahlen. */
@@ -233,16 +239,16 @@
       gfx.drawStoffe(c, S, t);
       hull(c, t);
       for (const w of S.wings) {
-        poly(c, SHAPES.phantom, w.x, w.y, 0.5 * KS, 0); neon(c, S.ship.color, 1.5, 0.3);
+        poly(c, SHAPES.phantom, w.x, w.y, 0.5 * KS, 0); neon(c, p.aus > 0 ? '#4a5266' : S.ship.color, 1.5, p.aus > 0 ? 0.05 : 0.3);
       }
       c.globalAlpha = 1;
-      if (p.shield > 0 || p.skill === 'schild') {
+      if ((p.shield > 0 && !(p.aus > 0)) || p.skill === 'schild') {
         const big = p.skill === 'schild';
         c.strokeStyle = big ? '#ffffff' : '#6fd8ff'; c.lineWidth = big ? 3 : 1.5;
         c.globalAlpha = big ? 0.9 : 0.12 + 0.3 * (p.shield / S.maxShield) * (p.flash > 0 ? 2 : 0.6);
         c.beginPath(); c.arc(p.x, p.y, (big ? 30 + Math.sin(t * 20) * 2 : 24) * KS, 0, TAU); c.stroke(); c.globalAlpha = 1;
       }
-      if (p.reflectT > 0) { // Reflexionsschild: rotierendes Sechseck, blinkt kurz vor Ablauf
+      if (p.reflectT > 0 && !(p.aus > 0)) { // Reflexionsschild: rotierendes Sechseck, blinkt kurz vor Ablauf
         c.globalAlpha = p.reflectT < 2 ? 0.4 + 0.5 * Math.abs(Math.sin(t * 12)) : 0.9;
         c.strokeStyle = '#9dffea'; c.lineWidth = 2; c.beginPath();
         for (let i = 0; i <= 6; i++) { const a = t * 1.5 + i * TAU / 6; c.lineTo(p.x + Math.cos(a) * 30 * KS, p.y + Math.sin(a) * 30 * KS); }

@@ -129,6 +129,7 @@
       c.save(); c.translate(x, y); c.rotate(bank * 0.16); c.scale(1 - 0.2 * Math.abs(bank), 1);
       gfx.drawShip(c, id, 0, 0, s, t, 0); c.restore(); return;
     }
+    if (gfx.dunkel && !teil) { teil = 1; gfx.drawShip(c, id, x, y, s, 0, 0); teil = 0; return; }   // Totalausfall: ohne Flammen
     if (c.stift && !teil) {
       teil = 2; gfx.drawShip(c, id, x, y, s, t, 0); teil = 0;
       c.teil(gfx.schiffBild(id, s, Math.floor((t || 0) * 5 / TAU * 8) & 7), x, y, 0, 1, 1, 0); return;
