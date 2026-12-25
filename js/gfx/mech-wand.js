@@ -11,7 +11,7 @@
     const n = q.neben, da = n && !n.dead && n.daT === q.daT, k = 1 + 0.08 * Math.sin(t * 10 + q.x * 0.08);
     if (da) { c.strokeStyle = PINK; c.globalAlpha = 0.5; c.lineWidth = 7; c.beginPath(); c.moveTo(q.x, q.y); c.lineTo(n.x, n.y); c.stroke(); c.strokeStyle = '#ffd6f6'; c.globalAlpha = 0.95; c.lineWidth = 2; c.beginPath(); c.moveTo(q.x, q.y); c.lineTo(n.x, n.y); c.stroke(); c.globalAlpha = 1; }
     art.put(c, 'wand-raute', q.x, q.y, 0, k, k, 0);
-    if (n && !da) kante(c, q.x + 8, q.y); if (!q.links && q.x > 1) kante(c, q.x - 8, q.y); if (n) n.links = da;
+    const l = q.linker; if (n && !da) kante(c, q.x + 8, q.y); if (l && (l.dead || l.daT !== q.daT)) kante(c, q.x - 8, q.y);
   };
   function kante(c, x, y) { c.fillStyle = KANTE; c.globalAlpha = 0.95; c.fillRect(x - 1.5, y - 14, 3, 28); c.globalAlpha = 1; }
   gfx.TER.wand = function (c, b, t) {

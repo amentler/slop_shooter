@@ -300,4 +300,15 @@
     const a0 = A.stats().jobs; A.want(p.song, true); const a = A.stats().jobs; A.want(p.song, false, q[0]); const b = A.stats().jobs; A.want(p.song, false, q[0]);
     t.ok('T Bossstück und Fanfaren werden auch vorgemerkt, wenn das Missionsstück schon lief: ' + [a0, a, b, A.stats().jobs].join(), b > a && A.stats().jobs === b);
   });
+
+  T.push(function wandkante(t) {
+    /* Lücke in der Geschosswand: beide Kanten leuchten grün; der Rand des Felds nicht */
+    const W = V.W, cv = document.createElement('canvas'), c = cv.getContext('2d'), fuell = c.fillRect; let x = []; c.fillRect = function (a, b, w, h) { if (h === 28) x.push(Math.round(a + w / 2)); return fuell.apply(c, arguments); };
+    const r = feld(0, function (D, S) {
+      S.L = Object.assign({}, S.L); const w = SP.MECH.wand, b = { kind: 'wand', w: sys.mechWerte({ kind: 'wand' }), t: 0, warn: 0, y: -8, da: false, aus: false }; S.ter.push(b); D.update(1 / 60);
+      const l = S.eb.filter(function (q) { return q.wand === b; }), mal = function () { x = []; l.forEach(function (q) { if (!q.dead) SP.gfx.wandSchuss(c, q, 0); }); return x.length; }; mal(); const heil = mal();
+      l[5].dead = l[6].dead = true; mal(); mal(); return [l.length > 9, heil, x.length, x[0] < l[5].x, x[1] > l[6].x, w ? 1 : 0].join();
+    });
+    t.ok('T Geschosswand: beide Kanten der Lücke leuchten ' + r, r === 'true,0,2,true,true,1');
+  });
 })();
