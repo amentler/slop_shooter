@@ -102,7 +102,7 @@
     SP.save.inv['zielstrahl:1'] = 2; const h4 = act.craft('zielstrahl:1', 'zielstrahl:1').ok && n('zielstrahl:1') === 0 && act.sell('zielstrahl:2', 1).ok && n('zielstrahl:2') === 0 && has('zielstrahl');
     const h5 = SP.importSave(SP.exportSave()) && Object.keys(SP.save.inv).join() === 'blase:1' && has('zielstrahl') && first() === 'zielstrahl' && SP.offer().indexOf('zielstrahl') < 0;
     ok('B einmal entdeckt bleibt beim Händler: nach Zerlegen, Verkauf, Verbrauch und Neuladen', h2 && h3 && h4 && h5);
-    s = SP.save; s.completed = {}; s.credits = 90000; UI.render();
+    s = SP.save; s.completed = {}; s.credits = 90000; s.had = { blase: 1 }; UI.render();   // nur das Rezept, nie eine Waffe daraus
     const price = function () { return txt('.recs.built .tile[data-arg="zielstrahl"] .t-price'); }, i1 = price() === 'from mission ' + (Math.max(SP.MODULES.strahl.unlock, SP.MODULES.gewehr.unlock) + 1) && all('.recs.built .tile.none[data-arg="zielstrahl"]') === 1;
     /* Höchststufe und Vorrat des Händlers gelten hier ebenso; die Kachel bleibt sichtbar */
     s.completed = { 0: 1, 1: 1 }; s.bought = {}; UI.bench.showRecipe('zielstrahl'); for (let j = 0; j < SP.dealerCap(); j++) tap('[data-act="pickLvl"][data-arg="1"]');

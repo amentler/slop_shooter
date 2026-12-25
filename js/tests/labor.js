@@ -20,7 +20,7 @@
 
     /* Zutaten: je Waffe eine Kachel, auch Verkauftes, Verbrauchtes und nie Gebautes */
     let s = set({ 'blase:1': 1, 'gewehr:2': 1, 'gewehr:1': 2 }, ['blase:1'], ['laser']); SP.learn('photon'); UI.render();
-    ok('L Zutaten sind alles je Besessene und jedes bekannte Rezept, je Waffe eine Kachel ohne Stufe; Vorhandenes trägt die Anzahl', SP.parts().sort().join() === 'blase,gewehr,laser,photon' && all('.b-grid .tile') === 4 && all('.b-grid .t-lv') === 0 && q('.b-grid [data-arg="gewehr"] .t-n').textContent === '×3' && !q('.b-grid [data-arg="laser"] .t-n'));
+    ok('L Zutaten sind Grundzutaten, alles je Besessene samt Bausteinen und jedes bekannte Rezept, je Waffe eine Kachel ohne Stufe; Vorhandenes trägt die Anzahl', SP.parts().sort().join() === SP.grundzutaten().concat(['laser', 'photon', 'strahl']).sort().join() && all('.b-grid .tile') === SP.parts().length && all('.b-grid .t-lv') === 0 && q('.b-grid [data-arg="gewehr"] .t-n').textContent === '×3' && !q('.b-grid [data-arg="laser"] .t-n'));
     SP.invAdd('streu', 1, 1); act.sell('streu:1', 1); const weg = !n('streu:1') && SP.isPart('streu');
     const alt = JSON.parse(SP.exportSave()), innen = alt.save || alt; innen.inv = { 'blase:1': 1, 'puls:3': 1 }; delete innen.had; delete innen.tried; delete innen.used;
     ok('L Verkauftes bleibt Zutat; ein alter Spielstand füllt sich aus Lager und Rezeptbuch', weg && SP.importSave(JSON.stringify(alt)) && ['blase', 'puls', 'photon'].every(SP.isPart));
@@ -89,7 +89,7 @@
     ok('L Station: Forschen geht, Bauen nur aus dem Lager', st1 && st2);
     ok('L Gesperrte Knöpfe im Waffenblatt: „Händler zu", „zu wenig Geld", „erst einbauen" [' + [st3, st4, st5].join(' | ') + ']', st3 === 'Trader closed,Trader closed,Trader closed,Trader closed' && st4 === 'can\'t afford,can\'t afford,can\'t afford,can\'t afford' && /install first/.test(st5));
 
-    s = set({ 'blase:1': 1 }, ['blase:1'], ['laser', 'gewehr']); s.completed = {}; tile('laser'); tile('gewehr');
+    s = set({ 'blase:1': 1 }, ['blase:1'], []); SP.learn('laser'); s.completed = {}; UI.render(); tile('laser'); tile('gewehr');
     ok('L Gesperrtes nennt die Zutat, die fehlt, und ihre Mission', new RegExp(M.strahl.name + ' is sold by the trader from mission ' + (M.strahl.unlock + 1)).test(q('.b-msg').textContent));
 
     bench.set(null, null); bench.shop('waffen'); UI.ws.select(null); UI.wsTab('lager'); SP.importSave(keep); UI.show('menu');
