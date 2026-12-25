@@ -1726,6 +1726,8 @@ Bossangriffe und Gegner sollten mehr Impact machen“. Spitzentempo in seinen Fl
 
 ### 27.1 Tempo beim Ziehen
 
+Nachtrag vom selben Tag: `SP.FINGER` 1 → 1,3 auf Wunsch des Auftraggebers (kürzere Daumenwege). Die Tabellen unten sind noch mit 1 gemessen; das Höchsttempo hängt nur an `SP.ZIEHEN` und bleibt gleich.
+
 `SP.ZIEHEN` 1,8 → 1,5; der Fingerweg (`SP.FINGER` 1) und die Schiffswerte bleiben. Gemessen mit `?m=wendig` und `?m=zug`:
 
 | Schiff ohne Ausbau | Spitze | Sprung 120 bis 90 %, ohne → volle Wendigkeit | Sprung 50 in 6 Bildern, Anteil vom freien Weg |
