@@ -278,7 +278,7 @@
     for (const e of S.enemies) {
       if (e.dead) continue;
       S.wer = e.def.name;   // Urheber für den Bericht (bericht.js)
-      const dt = sys.flow(e, real);   // Kälte und Festhalten: für den Gegner vergeht weniger oder keine Zeit
+      const dt = sys.flow(e, real) * (e.hast || 1);   // Kälte und Festhalten: für den Gegner vergeht weniger oder keine Zeit; hast: Boss im Endlosmodus (endlos.js)
       const still = e.hold > S.t;     // Schütze mit eingerastetem Strahl: er bleibt stehen, damit der Strahl nicht wandert
       if (!still) e.t += dt;
       if (e.stoss) sys.rammKick(e, real);   // weggestoßen (rammen.js)

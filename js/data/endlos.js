@@ -38,7 +38,9 @@
       gruppe: { name: 'Substitute group', waves: [[54, 'panzer', 2, 1.5, 'v'], [55, 'bollwerk', 2, 1, 'v'], [56, 'jaeger', 6, 0.4, 's']], statt: 'jaeger', mal: 2 }
     },
     zwischengegner: [],   // END-6: { id, ab: G, … }
-    boss: { vor: 2 },     // ein Boss kommt frühestens, wenn G ≥ seine Mission − vor
+    /* vor: ein Boss kommt frühestens, wenn G ≥ seine Mission − vor · hast: so viel schneller läuft seine Uhr (Bewegung, Ankündigung, Abstand der Angriffe;
+       seine Geschosse fliegen wie sonst). Der Kampf ist kürzer als in der Kampagne (Ziel 30–45 s, 2.2), dafür dichter (BALANCE.md 34). */
+    boss: { vor: 2, hast: 1.2 },
 
     /* ---------- Bauplan einer Etappe (2.3) ----------
        Abschnitt: von–bis in Sekunden, druck = Faktor auf das Budget (0 = Pause, keine Wellen), zieht = woher die Wellen kommen:
@@ -113,7 +115,7 @@
     steig: {
       leben: [1, 1.4, 1.7, 3, 4, 4.2, 5, 7, 10, 14], lebenMehr: 1.4,
       schaden: [1.3, 3.3, 3.3, 4.2, 4.4, 5.6, 10, 12.4, 13, 18], schadenMehr: 0.8,
-      boss: [3800, 5500, 7800, 10500, 15000, 22000, 29000, 39000, 52000, 70000], bossMehr: 3500,   // ab G 5 rund ein Drittel der Kampagne (dort 60–85 s Kampf), darunter weniger Abzug: Ziel 30–45 s (2.2)
+      boss: [3000, 4400, 6200, 8400, 12000, 17600, 23200, 31200, 41600, 56000], bossMehr: 2800,   // ab G 5 rund ein Viertel der Kampagne (dort 60–85 s Kampf), darunter weniger Abzug: Ziel 30–45 s (2.2); am 25.12.2026 um ein Fünftel gesenkt (BALANCE.md 34)
       tempo: { je: 0.02, max: 1.2 }, schuss: { je: 0.08, max: 1.6, pxMax: 340 }, takt: { je: 0.03, max: 1.3 },
       traeger: [[1, 1], [4, 2], [7, 3]]    // END-6: Waffenträger je Etappe ab G
     },
@@ -159,7 +161,7 @@
        arten = gleichzeitige Angriffsarten (Rollen je Abschnitt), mit Boss artenBoss · meteore = Brocken zugleich */
     grenzen: { gegner: 24, klein: 14, geschosse: 90, arten: 3, artenBoss: 2, meteore: 10, bahn: 70, warn: 0.55 },
     /* Abschlusskampf gegen Festhängen (2.2): ab so vielen Sekunden verliert der Abschlussgegner je Sekunde diesen Anteil seines Lebens */
-    brennt: { ab: 60, je: 0.02 },
+    brennt: { ab: 45, je: 0.03 },
 
     /* ---------- Einnahmen (5.1) ----------
        W(G) = w0 × basis^(G − 1) bis gMax, darüber je G um den Anteil mehr von W(gMax) weiter (gleichmäßig). grund = Anteil von W je Etappe;

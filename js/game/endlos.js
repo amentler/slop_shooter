@@ -57,6 +57,7 @@
     const E = G.S.endlos;
     if (E.bossHp > 0) e.hp = e.maxhp = Math.round(E.bossHp * (e.def.mitSchild || 1));   // sein Schild kommt dazu
     e.def = Object.assign({}, e.def, { credits: E.bossCr });
+    e.hast = SP.ENDLOS.boss.hast;   // seine Uhr läuft schneller: dichtere Angriffe im kürzeren Kampf (enemies.js)
   };
 
   /* ---------- Schritt der Simulation (update in core.js, nach dem Ausflug der Kampagnen-Etappen) ---------- */

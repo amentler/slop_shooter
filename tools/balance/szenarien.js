@@ -11,8 +11,8 @@
      ?m=zug         Wischer eines Daumens (ruckfrei beschleunigt) bei verschiedenen Grenzen: Spitze des Schiffs, größter Rückstand auf den Finger, Nachlauf; &grenzen=2.5,2,1.8 (SP.ZIEHEN) &finger=1.25,1 (SP.FINGER)
      ?m=spiegel     Einsatz „Spiegelbild“ mit eigener Ausrüstung: Schiff aus &von=m9-passend (mehrere möglich), davon die ersten 1, 2, 3 … Waffen (&waffen=0,1,3,9; 0 = Startwaffe); mit dem Bericht des Auftraggebers vergleichbar: &von=m11-stark&waffen=9&pilot=6
      ?m=szwerte     nur rechnen: Schaden, Hitze, Leben und Neupreis jeder Ausrüstung
-     ?m=endlos      eine Etappe des Endlosmodus mit der Ausrüstung von Szenarien, frei geflogen (nichts wird gebucht): &von=m3-knapp,m3-passend · &nr=3 Etappe ·
-                    &art=schiff,neu · &c=3 geschaffte Missionen · &seeds · &pilot=6
+     ?m=endlos      eine Etappe des Endlosmodus mit der Ausrüstung von Szenarien, frei geflogen (nichts wird gebucht): &von=m3-knapp,m3-passend · &nr=3,5 Etappen ·
+                    &art=schiff,neu · &c=3 geschaffte Missionen · &seeds · &pilot=6 · &ref=1 mit Schiff: trägt die Veredelung der Referenz (Waffen/Geräte), sonst ohne Veredelung
    Geflogen wird wie in der Kampagne: nach einer Niederlage dieselbe Etappe noch einmal, mit der Verstärkung nach SP.RUN.hilfe. Jeder Flug
    zerstört % und Münzen: Anteil der abgeschossenen Gegner und Eingesammeltes, nur aus gewonnenen Flügen (Münzen ohne Prämie).
    beginnt mit der Ausrüstung des Szenarios (nichts Eingesammeltes bleibt). Der Zufall hängt nur an Szenario, Reihe und Flug: Ein Szenario ergibt
@@ -137,7 +137,7 @@
     return X;
   }
   function messen(T, s, X) {
-    const SP = T.SP, q = T.q, seeds = T.list('seeds', '1,2,3').map(Number), max = +(q.get('max') || 6), pilot = +(q.get('pilot') || 4), L = SP.LEVELS[s.m], n = s.karte ? 1 : SP.stagesOf(L).length;
+    const SP = T.SP, q = T.q, seeds = T.list('seeds', '1,2,3').map(Number), max = +(q.get('max') || 6), pilot = +(q.get('pilot') || 4), L = SP.missionVon(s.m), n = s.karte ? 1 : SP.stagesOf(L).length;
     const R = { versuche: [], verlust: [], boss: [], waechter: [], summe: [], bossTief: [], da: 0, weg: 0, geld: [], voll: 0, eb: 0, t: 0, hits: 0, hot: 0, leer: 0, offen: 0, etappen: [], durchgaenge: [] };
     for (let e = 0; e < n; e++) R.etappen.push({ n: 0, tot: 0, t: 0, hits: 0, weg: [], tief: [] });
     seeds.forEach(function (seed) {
@@ -190,21 +190,31 @@
     tabelle(T, z); return 'spiegel';
   };
   M.endlos = function (T) {
-    const SP = T.SP, q = T.q, seeds = T.list('seeds', '1,2,3,4').map(Number), nr = +(q.get('nr') || 3), c = +(q.get('c') || 3), pilot = +(q.get('pilot') || 6), z = [['Art', 'Ausrüstung', 'Etappe', 'Gefahr', 'Siege', 'tiefster Stand % (Siege)', 'Treffer/min', 'Flug s', 'je Reihe']];
-    oeffnen(SP); const X = mitlesen(T.win, SP);
-    T.list('art', 'schiff').forEach(function (art) { T.list('von', 'm3-knapp,m3-passend').forEach(function (id) {
-      const s = SP.szenario.von(id), R = { sieg: 0, t: 0, hits: 0, tief: [], je: [], g: 0 };
+    const SP = T.SP, q = T.q, seeds = T.list('seeds', '1,2,3,4').map(Number), c = +(q.get('c') || 3), pilot = +(q.get('pilot') || 6), z = [['Art', 'Ausrüstung', 'Etappe', 'Gefahr', 'Siege', 'tiefster Stand % (Siege)', 'Treffer/min', 'Flug s', 'Boss s (Siege)', 'Boss-Leben', 'Bosse', 'Resistenz', 'je Reihe']];
+    oeffnen(SP); const X = mitlesen(T.win, SP), ref = q.get('ref') === '1';
+    /* &ref=1: Das Schiff trägt die Veredelung der Referenz für die Etappe (wie ?endlos=…&ref=1, js/ui/endlos.js); dazu wird ein Lauf betreten, sonst wirkt sie nicht */
+    const tragen = function (art, nr) {
+      const Rf = SP.endlosReferenz(art, c, nr), N = SP.ENDLOS.veredelung.referenz, sv = SP.save, f = sv.ships[sv.ship].fit, vw = Math.floor(Rf.waffen.n), vg = Math.floor(Rf.geraete.n), l = []; let n = 0;
+      sv.slots = sv.slots.map(function (k) { if (!k || n++ >= N.nWaffen) return k; const p = SP.parseKey(k), nk = SP.key(p.id, p.lvl, p.rate, p.crit, p.soll, vw, p.stell); sv.inv[nk] = 9; return nk; });
+      ['armor', 'shield', 'cooler', 'gen'].forEach(function (a) { f[a].forEach(function (k, i) { if (k) l.push([a, i]); }); });
+      l.slice(0, N.nGeraete).forEach(function (x) { const p = SP.parseGear(f[x[0]][x[1]]), nk = SP.gearKey(p.id, p.lvl, vg); sv.gear[nk] = 9; f[x[0]][x[1]] = nk; });
+      return vw + '/' + vg;
+    };
+    T.list('art', 'schiff').forEach(function (art) { T.list('von', 'm3-knapp,m3-passend').forEach(function (id) { T.list('nr', '3').map(Number).forEach(function (nr) {
+      const s = SP.szenario.von(id), R = { sieg: 0, t: 0, hits: 0, tief: [], je: [], g: 0, boss: [], hp: [], wer: {}, res: {} };
       seeds.forEach(function (seed) {
         SP.szenario.laden(s);
+        if (ref && art === 'schiff') { if (!SP.act.endlosStart(art, { ersetzen: true }).ok) throw new Error('Lauf beginnt nicht'); R.v = tragen(art, nr); R.dps = werte(SP).dps; }
         const lauf = { art: art, seed: seed, c: c, weg: [] }; for (let k = 1; k < nr; k++) lauf.weg = lauf.weg.concat([SP.endlosWeg(SP.endlosPlan(lauf, k, 0))]).slice(-SP.ENDLOS.wegMax);
         const L = SP.endlosPlan(lauf, nr, 0), start = SP.game.start; R.g = L.endlos.g;
-        T.seedRandom(seed * 100003 + nr * 1009); X.tief = X.tiefB = 1;
-        SP.game.start = function () { SP.game.start = start; return SP.game.endlosStart(L, null); };   // T.fly startet so die Etappe statt einer Mission
-        const r = T.fly(L.endlos.stufe, pilot, true); SP.game.start = start;
-        R.t += r.t; R.hits += r.hits; if (r.win) { R.sieg++; R.tief.push(100 * X.tief); } R.je.push(r.win ? f0(100 * X.tief) : 'tot ' + f0(r.t) + ' s');
+        T.seedRandom(seed * 100003 + nr * 1009); X.tief = X.tiefB = 1; X.boss = 0; let St = null;
+        SP.game.start = function () { SP.game.start = start; const a = SP.game.endlosStart(L, null); St = SP.game.S; return a; };   // T.fly startet so die Etappe statt einer Mission
+        const r = T.fly(L.endlos.stufe, pilot, true); SP.game.start = start; if (ref && art === 'schiff') SP.act.endlosVerlassen();
+        if (L.boss) { R.hp.push(L.endlos.bossHp); R.wer[L.boss] = 1; const st = St && St.res && St.res.stoff; R.res[st || '–'] = (R.res[st || '–'] || 0) + 1; }
+        R.t += r.t; R.hits += r.hits; if (r.win) { R.sieg++; R.tief.push(100 * X.tief); if (L.boss) R.boss.push(X.boss); } R.je.push(r.win ? f0(100 * X.tief) + (L.boss ? '/' + f0(X.boss) + ' s' : '') : 'tot ' + f0(r.t) + ' s' + (X.boss ? ' (Boss ' + f0(X.boss) + ' s)' : ''));
       });
-      z.push([art, id, nr, f1(R.g), R.sieg + ' von ' + seeds.length, f0(mittel(R.tief)), f1(60 * R.hits / R.t), f0(R.t / seeds.length), R.je.join(' · ')]);
-    }); });
+      z.push([art, id + (R.v ? ' +' + R.v + ' (' + f0(R.dps) + '/s)' : ''), nr, f1(R.g), R.sieg + ' von ' + seeds.length, f0(mittel(R.tief)), f1(60 * R.hits / R.t), f0(R.t / seeds.length), R.boss.length ? f0(mittel(R.boss)) : '–', R.hp.length ? f0(mittel(R.hp)) : '–', Object.keys(R.wer).join(' ') || '–', Object.keys(R.res).map(function (k) { return k + ' ' + R.res[k]; }).join(' ') || '–', R.je.join(' · ')]);
+    }); }); });
     tabelle(T, z); return 'endlos';
   };
   /* Mittel der Berichtswerte über die Reihen, Siege bevorzugt */
