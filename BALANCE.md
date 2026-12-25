@@ -1238,16 +1238,15 @@ Vor Paket 3 und den kürzeren Vorwarnzeiten, mit dichterem Druck, acht Reihen, v
 
 ### 21.5 Treffergrenze und Schaden, zweiter Schritt (25.12.2026)
 
-Ausgangswerte aus 21.2, dazu Mission 7 mit `bossDmg` 0,28 statt 0,34.
+Ausgangswerte aus 21.2, dazu Mission 7 mit `bossDmg` 0,28 statt 0,34. Eingebaut sind nur die allgemeinen Teile. Die Feinabstimmung der damaligen Missionen 7 bis 10 wurde abgebrochen, weil die Kampagne umgebaut wird; die Messreihen stehen hier als Anhalt.
 
 | Wert | alt → neu | Grund |
 |---|---|---|
 | Treffergrenze | gilt für den ganzen Verlust, auch mit dem Schildfaktor der Strahlen | vorher nahm ein Strahl bis 45 % statt 30 % |
-| `SP.IMPACT.capSpaet` (neu), Stufe 7 / 8 / 9 / ab 10 | 0,30 überall → 0,30 / 0,30 / 0,33 / 0,40 | schwere Treffer in Mission 9 und 10; höchstens 0,45 (Selbsttest) |
-| Kronos, wandernder Strahl | 24 → 30 | angekündigt und auszuweichen; nimmt der Aegis rund 16 % an der Hülle, 23 % am Schild |
+| `SP.IMPACT.capSpaet` (neu), Stufe 7 / 8 / 9 / ab 10 | überall 0,30, Wirkung wie `cap` | Stellschraube für die neue Kampagne; höchstens 0,45 (Selbsttest) |
 | `reihe()` in `js/game/bosses-end.js` | fester Faktor 1,65 → wirkliches Tempo (`sys.grundTempo`) | Reihen kamen ab Mission 8 rund 20 % früher an als angegeben |
 
-`dmgMul` und `bossDmg` in Mission 8 bis 10 bleiben. Versuche knapp / passend / stark, acht Reihen:
+Schaden und Bosswerte bleiben. Proben, Versuche knapp / passend / stark, acht Reihen:
 
 | Stand | M9 Pilot 4 | M9 Pilot 6 | M10 Pilot 4 | M10 Pilot 6 |
 |---|---|---|---|---|
@@ -1258,7 +1257,8 @@ Ausgangswerte aus 21.2, dazu Mission 7 mit `bossDmg` 0,28 statt 0,34.
 | dazu `dmgMul` 24 / 26 | >6,3 / >4,1 / 2,3 | 3,0 / 3,0 / 1,5 | >5,8 / 2,8 / >5,0 | >6,4 / 2,4 / >3,8 |
 | dazu `dmgMul` 27 / 26, Kronos `bossDmg` 0,32 | >6,5 / >4,8 / 2,4 | 3,0 / 3,3 / 1,5 | >5,8 / 2,9 / >5,1 | >6,8 / 3,0 / >4,9 |
 | Grenze 0,4, Kronos `bossDmg` 0,30 | | | >5,3 / 2,6 / >4,5 | >5,9 / 2,1 / 3,5 |
-| Grenze 0,4, Kronos-Strahl 36 | | | >5,3 / 2,6 / >4,5 | >6,6 / 2,3 / >3,6 |
+| Grenze 0,4, Kronos-Strahl 36 statt 24 | | | >5,3 / 2,6 / >4,5 | >6,6 / 2,3 / >3,6 |
+| Grenze 0,33 / 0,4, Kronos-Strahl 30 | >3,3 / 2,9 / 1,4 | 2,1 / 2,8 / 1,3 | >5,3 / 2,6 / >4,5 | >5,6 / 2,1 / 3,0 |
 
 Mehr Schaden trifft vor allem schwach ausgerüstete Schiffe, das gut ausgerüstete kaum. Die Umstellung der Reihen allein änderte nichts Messbares (höchstens 0,2 Versuche).
 Mission 8, Grenze 0,3: Pilot 4 >7 / >7 / 3,0 → >7 / >6,8 / 2,5, Pilot 6 >4,8 / 2,4 / 1,3 → >4,6 / 2,0 / 1,0. Mit 0,35 wurde sie nicht leichter und nicht nennenswert schwerer; sie bleibt bei 0,30.
