@@ -113,7 +113,9 @@ Das Aussehen der Waffen steht in Abschnitt 8.
 - [A] Flugverhalten leicht träge, „minimal wie ein echtes Flugzeug": leichte Beschleunigung, leichtes Abbremsen, dezente Schräglage in der Kurve.
 - [A] Treffer am eigenen Schiff sollen spürbar sein: wegstoßen, kurz betäuben, ab und zu eine Waffe 2 s ausfallen lassen, dazu ein wuchtiger Ton statt „Piep“. [V] Gebaut, gestaffelt nach Schwere: Stoß ab 2,5 %, Betäubung 0,15 bis 0,42 s ab 5 %, Waffenausfall frühestens alle 7 s; Stufe 1 ohne Betäubung, Stufe 2 milder. Mehrere Sperren zählen nie zusammen, es gilt die längere (`SP.IMPACT`, `BALANCE.md` 23).
 - [V] Das Schiff folgt dem Finger eins zu eins (`SP.FINGER` 1, vorher 1,25).
-- [V] Beim Ziehen fliegt das Schiff höchstens 1,8-mal so schnell wie sein Tempo (`SP.ZIEHEN`). Kleine Bewegungen folgen dem Finger unverändert direkt, nur weite, schnelle Sprünge dauern etwas länger.
+- [A] Rückmeldung nach fünf Flügen in Mission 1 bis 3 (25.12.2026): „Fühlte sich aber gut an, auch wenn ich durchmarschiert bin.“ Das Schiff fliegt noch etwas zu schnell (gesenkt, siehe unten).
+- [A] Manche Bossangriffe und Gegner sollen deutlich mehr Wirkung haben als bloßen Schaden: Betäubung, Waffen fallen kurz aus, das Schiff wird langsamer und Ähnliches (25.12.2026, in Arbeit). Der Bildschirm wackelt bei Treffern leicht, das darf häufiger vorkommen, bei harten stärker. Ein harter Treffer klingt nacheinander nach: „Bumm“, kurz nichts, dann ein Piepen wie bei einem Tinnitus. Danach läuft alles 1 bis 2 Sekunden etwas langsamer, wie in Zeitlupe, höchstens alle 30 Sekunden und höchstens zweimal je Bosskampf.
+- [V] Beim Ziehen fliegt das Schiff höchstens 1,5-mal so schnell wie sein Tempo (`SP.ZIEHEN`, vorher 1,8). Kleine Bewegungen folgen dem Finger unverändert direkt, nur weite, schnelle Sprünge dauern etwas länger.
 - [A] Kein Gummiband: Beim Abbremsen wird das Schiff nie zurückgezogen. Es rollt aus und bleibt stehen, wo es zum Stillstand kommt.
 - [V] Tasten: Leertaste = Skill, 1–5 = Waffenknöpfe von links nach rechts, 6 = Waffe des Co-Piloten, P oder Esc = Pause.
 
@@ -372,7 +374,7 @@ Zwischengegner sind nicht gebaut.
 
 ### Gebaute Schiffe
 
-Gebaut sind zwölf Schiffe. [V] Alle Werte sind Vorschläge. „Frei nach“ nennt, wie viele Missionen geschafft sein müssen, bevor es das Schiff zu kaufen gibt.
+Gebaut sind sechzehn Schiffe. [V] Alle Werte sind Vorschläge. „Frei nach“ nennt, wie viele Missionen geschafft sein müssen, bevor es das Schiff zu kaufen gibt.
 
 | Schiff | Rolle | Preis | Frei nach | Waffenplätze | Hülle | Schild | Tempo | Wendigkeit | Kühlung | Schaden | Feuerrate | Krit | Skill (Abklingzeit) |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -386,15 +388,20 @@ Gebaut sind zwölf Schiffe. [V] Alle Werte sind Vorschläge. „Frei nach“ nen
 | Salamander | Hitzespezialist | 74 000 | 3 | 3 | 115 | 60 | 280 | ×1,15 | 26 | ×1,2 | ×1,25 | 5 % | Überladung (16 s) |
 | Dynamo | Kraftwerk | 88 000 | 3 | 3 | 100 | 65 | 300 | ×1,2 | 16 | ×1,35 | ×1,1 | 6 % | Entladung (12 s) |
 | Bollwerk | Schildschiff | 98 000 | 3 | 3 | 80 | 140 | 265 | ×1,05 | 18 | ×1,35 | ×1,1 | 5 % | Schutzimpuls (14 s) |
-| Corsair | schweres Kanonenboot | 120 000 | – | 4 | 130 | 60 | 265 | ×1,0 | 19 | ×1,4 | ×1,0 | 7 % | Überladung (18 s) |
-| Aegis | gepanzerter Kreuzer | 750 000 | – | 5 | 170 | 90 | 230 | ×1,0 | 28 | ×1,3 | ×1,0 | 5 % | Schutzimpuls (16 s) |
+| Corsair | schweres Kanonenboot | 180 000 | – | 4 | 130 | 60 | 265 | ×1,0 | 19 | ×1,4 | ×1,0 | 7 % | Überladung (18 s) |
+| Sentinel | Geschützplattform | 280 000 | 5 | 4 (2 Drehtürme) | 140 | 60 | 255 | ×1,05 | 20 | ×1,25 | ×1,05 | 6 % | Schutzimpuls (15 s) |
+| Banshee | Glasbatterie | 450 000 | 6 | 5 | 100 | 75 | 330 | ×1,25 | 18 | ×1,5 | ×1,15 | 10 % | Phasenmodus (11 s) |
+| Aegis | gepanzerter Kreuzer | 900 000 | – | 5 | 115 | 55 | 230 | ×1,0 | 17 | ×1,2 | ×1,0 | 5 % | Schutzimpuls (16 s) |
+| Seraph | Elitejäger | 1 700 000 | 8 | 4 | 115 | 80 | 340 | ×1,3 | 22 | ×1,75 | ×1,1 | 15 % | Zielerfassung (13 s) |
+| Juggernaut | Überschiff für den Endlosmodus | 7 500 000 | – | 7 (2 Drehtürme) | 300 | 180 | 250 | ×1,1 | 38 | ×2,0 | ×1,1 | 8 % | Full Salvo (16 s) |
 
 - [V] Besonderheiten: Die Elster sammelt 1,6-mal so weit; beim Tandem trifft die Waffe des Co-Piloten doppelt; der Dynamo erzeugt 1,6-mal so viel Energie, Vanguard (2-mal, Speicher 150) und Salamander (3,2-mal, Speicher 200) gleichen damit ihre fehlende Generatorfassung aus; der Drehturm des Igels zielt selbst. Schmale Schiffe haben einen kleineren Trefferkreis (4 bis 7 statt einheitlich 5).
 - [A] Mittlere Schiffe sind rund 30 % billiger als zuerst, damit das dritte Schiff früher kommt. Der große Sprung vom zweiten zum dritten Schiff ist gewollt.
 - [V] Das Phantom hat eine kleine Kühlerfassung: Ein Kühler wirkt dort nur zu 25 %. Damit lohnen sich der zweite und dritte Waffenplatz, Hitze bleibt aber seine Schwäche.
 - [V] Fassungen je Schiff stehen in `SCHIFFE.md`, Abschnitt 0.
 - [V] Die Schiffe Elster und Bollwerk heißen wie zwei Gegner; im Code tragen sie eigene Kennungen.
-- [V] Die Aegis kostet 750 000: Mission 8 fliegt man noch mit einem mittleren Schiff, zu Mission 9 kommt die Aegis, voll ausgebaut ist sie zu Mission 10. Leicht wird Mission 10 dadurch nicht (Abschnitt „Gegner“, Rückmeldung zu Mission 10).
+- [A] Die Aegis war zu stark und ist entschärft, dazu gibt es neue Schiffe und ein Überschiff mit sechs bis sieben Waffen als Fernziel für den Endlosmodus (25.12.2026, gebaut, `BALANCE.md` 26).
+- [V] Die Aegis kostet 900 000: Mission 8 fliegt man noch mit einem mittleren Schiff, zu Mission 9 kommt die Aegis, voll ausgebaut ist sie zu Mission 10. Leicht wird Mission 10 dadurch nicht (Abschnitt „Gegner“, Rückmeldung zu Mission 10).
 - [V] Die leichte Panzerung der Vanguard steckt heute nur in ihrem Hüllenwert, nicht in einem sichtbaren Gerät.
 - [A] Das erste kaufbare Schiff kostet rund 25 000 Credits, damit man es sich spätestens nach der zweiten Mission samt einigen Upgrades leisten kann (Vorgabe des Auftraggebers). Heute sind das Phantom, Igel, Elster und das günstigere Stilett.
 
@@ -867,7 +874,7 @@ Entworfen [V]:
 
 - [A] Am Ende der Kampagne soll man das höchste Schiff mit fünf Waffenplätzen haben, die meisten Waffen darauf auf Stufe 9 oder 10 und viele Attribute auf einem sehr hohen Wert.
 - [A] Das soll in 1–2 Stunden aufgehen; der frühere Richtwert von zwei bis drei Durchgängen je Mission ist damit überholt. [V] Gerechnet wird mit 1,5 Versuchen je Mission, zusammen rund 80 Minuten (`WIRTSCHAFT.md`, Abschnitt 1.4).
-- [V] Das höchste Schiff ist die Aegis. Ein guter Spieler, der jede Mission im ersten Versuch schafft, erreicht rund 90 % der Maximalausstattung und den Rest durch freiwilliges Wiederholen (`WIRTSCHAFT.md`, Abschnitt 2.9).
+- [V] Das höchste Schiff der Kampagne ist der Seraph, das teuerste überhaupt der Juggernaut. Gerechnet ist mit der Aegis: Ein guter Spieler, der jede Mission im ersten Versuch schafft, erreicht rund 90 % der Maximalausstattung und den Rest durch freiwilliges Wiederholen (`WIRTSCHAFT.md`, Abschnitt 2.9).
 
 ## 11. Später
 

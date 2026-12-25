@@ -8,7 +8,7 @@
   'use strict';
   const SP = window.SP, has = SP.has, CO = SP.CO_SLOT, ALT = 8, lager = SP.ablage('-pruefstand');
   const EINSTELLUNGEN = ['shake', 'vibe', 'blitze', 'bloom', 'grafik', 'hand', 'balken', 'volFx', 'volMu'];
-  const FUELL = ['kanone', 'laser', 'streu', 'blase', 'gewehr', 'rail'];   // für leere Plätze bei „Mittel" und „Voll"
+  const FUELL = ['kanone', 'laser', 'streu', 'blase', 'gewehr', 'rail', 'puls', 'repet'];   // für leere Plätze bei „Mittel" und „Voll"
   const P = SP.pruefstand = { ALT: ALT };
   let echt = null, ro = false, jetzt = null, texte = null;
 
@@ -16,6 +16,7 @@
   /* Bringt beliebige Daten in eine gültige Zusammenstellung: nur Fassungen, Waffen, Geräte und Stufen, die das Schiff kennt. */
   P.norm = function (o) {
     o = o && typeof o === 'object' ? o : {};
+    o = Object.assign({}, o, { waffen: SP.plaetzeAlt(o.waffen), kuehler: SP.plaetzeAlt(o.kuehler) });   // gemerkt, als die Kanzel noch Eintrag 5 war
     const id = has(SP.SHIPS, o.schiff) ? o.schiff : 'vanguard', d = SP.SHIPS[id], g = o.geraete && typeof o.geraete === 'object' ? o.geraete : {}, c = { schiff: id, waffen: [], kuehler: [], geraete: {} };
     SP.EQ_KINDS.forEach(function (kind) {
       const l = liste(g[kind]); c.geraete[kind] = [];

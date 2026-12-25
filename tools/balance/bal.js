@@ -6,6 +6,7 @@
                        &pilot=1,2  Güteklassen   &seeds=1,2,3  Zufallsreihen   &max=6  Versuche je Mission   &ship=vanguard
                        &fusion=0: verschmilzt und fusioniert nie (Vergleich: was bringt kostenloses Kombinieren)
      schiffe           jedes Schiff mit demselben Vermögen in einer Mission (Parameter an der Funktion ships)
+     reihe             alle Schiffe im Vergleich, Versuche und Treffer je Minute: &art=geld (gleiches Vermögen) oder &art=voll (voller Ausbau), Parameter an der Funktion reihe
      hitze             lohnt der letzte Waffenplatz bei Dauerfeuer? (Parameter an der Funktion heatTab)
      echt              neun aufgezeichnete Flüge eines Spielers mit voller Ausrüstung (M7-M9) gegen die Messung: &pilot=6&seeds=1,2,3 (Eichung, BALANCE.md 21)
      stand             Versuche je Mission mit genau dieser Ausrüstung, Neustart an der Etappe, ohne Einkauf: &mis=6,7,8,9&pilot=6&max=8
@@ -513,6 +514,58 @@
     return 'schiffe';
   }
 
+  /* ---------- Modus: Schiffsreihe ---------- alle Schiffe im Vergleich (BALANCE.md 22): &mis=2,5,8 (ab 0) &ship=… &pilot=6 &seeds=1,2,3,4 &max=8
+       &art=geld  gleiches Vermögen je Mission &geld=70000,300000,1200000 (samt Schiffspreis): Funde und Attribute wie im Modus schiffe, kauft ein wie in der Kampagne
+       &art=voll  voller Ausbau: Attribute am Anschlag, alle Fassungen und Waffenkühler auf Stufe 4, je Platz eine Waffe aus VOLLW (die stärkste in der Hauptfassung)
+     Versuche wie im Modus stand: Eine Niederlage kostet einen Versuch, weiter geht es an derselben Etappe samt Hilfe nach Niederlagen; gekauft wird dazwischen nichts. */
+  const VOLLW = { 2: 'kanone_streu_flamme_stoss:3:3:2 blase_welle_drohne_blitz:3:3 elektroschuss:3 explosiv:3 laser:3 frostkugel:3 stoss:3 schrot:3',
+    5: 'gewehr_streu_laser_blitz:5:9:7 sonnenlanze:5:5:5 gewehr_streu_laser_flamme:5:5:4 blase_flamme_drohne_stoss:4:4:3 prisma:4:3 lichtbogen:4 explosiv:4 frostkugel:4',
+    8: 'prisma:8:10:10 zwillingsgestirn:8:9:8 streu_laser_eis:7:4 napalm:7:6:4 drohne:7:5 kaleidoskop:7:5 brandhagel:6:6:4 funkenhagel:6:3' };
+  function reihe() {
+    const pilots = list('pilot', '6').map(Number), seeds = list('seeds', '1,2,3,4').map(Number), max = +q.get('max') || 8, art = q.get('art') || 'voll', geld = list('geld', '70000,300000,1200000').map(Number), CO = SP.CO_SLOT;
+    log('Mission | Schiff | Güte | Versuche | je Reihe | Treffer/min | Verlust/min in % von Hülle + Schild | Boss s | Flugzeit s | Leben | Dauerleistung | Hitze : Kühlung | Rest-Credits | Waffen');
+    list('mis', '2,5,8').map(Number).forEach(function (idx, mi) {
+      list('ship', Object.keys(SP.SHIPS).join()).forEach(function (id) {
+        const d = SP.SHIPS[id], money = geld[Math.min(mi, geld.length - 1)], n = SP.stagesOf(SP.LEVELS[idx]).length;
+        if (art === 'geld' && d.price > money) { log('M' + (idx + 1) + ' | ' + d.name + ' | zu teuer (' + d.price + ' > ' + money + ')'); return; }
+        pilots.forEach(function (pl) {
+          KLASSE = CLASS[pl]; const V = [], tr = [], v = [], boss = [], zeit = [], rest = []; let lo = null;
+          seeds.forEach(function (seed) {
+            seedRandom(seed * 1000 + 7); SP.resetSave(); const s = SP.save;
+            for (let i = 0; i < idx; i++) s.completed[SP.LEVELS[i].id] = true;
+            s.unlocked = idx + 1;
+            if (id !== 'vanguard') { SP.newShip(id); s.ship = id; }
+            if (art === 'geld') {
+              for (let i = 0; i < idx * 5; i++) { const x = SP.rollWeaponDrop(SP.stufe(i % Math.max(1, idx))); SP.invAdd(x.id, x.lvl, 1); }
+              s.ups.rate = s.ups.crit = idx * 2;
+              SP.ATTRS.forEach(function (t) { s.ships[id].attrs[t.id] = Math.min(SP.attrMax(id, t.id), Math.max(1, 2 * idx - 1)) * SP.ATTR_PTS; });
+              s.credits = money - d.price; shop(1 / (SPEND[pl] || 1));
+            } else {
+              SP.ATTRS.forEach(function (t) { s.ships[id].attrs[t.id] = SP.attrMax(id, t.id) * SP.ATTR_PTS; });
+              const e = {}; SP.EQ_KINDS.forEach(function (k) { e[k] = d[SP.EQ_SLOT[k]]; }); SP.devFit(id, e, 4, 4);
+              const ws = (q.get('waffen') || VOLLW[idx] || VOLLW[8]).split(/[ ,]/); let j = 0; s.inv = {}; s.slots = s.slots.map(function () { return null; });
+              const setz = function (i) { for (let t = 0; t < ws.length; t++) { const p = SP.parseKey(ws[(j + t) % ws.length]); if (i === CO || !SP.mountWhy(id, i, SP.keyOf(p))) { j += t + 1; s.slots[i] = SP.invAdd(p.id, p.lvl, 1, p.rate, p.crit); return; } } };
+              for (let i = 0; i < d.slots; i++) setz(i);
+              if (d.xCopilot) setz(CO);
+              SP.drosselVorschlag().raten.forEach(function (r, i) { if (r !== null) SP.setRate(s.slots[i], r, i); });
+            }
+            lo = loadoutText(); rest.push(SP.save.credits);
+            const snap = JSON.stringify(SP.save); let tot = 0, st = 0, run = null, t = 0;
+            while (st < n && tot < max) {
+              SP.save = JSON.parse(snap); if (run) SP.save.run = run;
+              const r = fly(idx, pl, true), m = r.m, min = Math.max(1, m.zeit) / 60; run = SP.save.run; t += r.t;
+              tr.push(m.treffer / min); v.push(100 * (m.huelle + m.schild) / min / (lo.hull + lo.shield)); if (m.kampfT && r.win) boss.push(m.kampfT);
+              if (r.win) st++; else tot++;
+            }
+            V.push(st < n ? max + 1 : tot + 1); zeit.push(t);
+          });
+          log('M' + (idx + 1) + ' | ' + d.name + ' | P' + pl + ' | ' + f1(mitte(V)) + ' | ' + V.join(' ') + ' | ' + f1(mitte(tr)) + ' | ' + Math.round(mitte(v)) + ' | ' + Math.round(mitte(boss)) + ' | ' + Math.round(mitte(zeit)) + ' | ' + (lo.hull + lo.shield) + ' | ' + lo.eff + ' | ' + lo.heat + ' : ' + lo.cool + ' | ' + Math.round(mitte(rest)) + ' | ' + lo.w);
+        });
+      });
+    });
+    return 'reihe ' + art;
+  }
+
   /* ---------- Modus: Hitze ---------- lohnt sich der letzte Waffenplatz? Je Schiff zufällige Bewaffnungen aus Zweiern und Dreiern der
      Stufe &stufe=3 unter Dauerfeuer. &attr=4 (Stufen Kühlung), &geraet=0,1,2 (Stufe der Kühler, 0 = keine), &wk=1 (Stufe der
      Waffenkühler). Ausgabe je Kühlerstufe: Hitze/s : Kühlung, Anteil der Zeit überhitzt, Dauerschaden aller Waffen gegen die
@@ -734,7 +787,7 @@
     let title;
     try {
       const m = q.get('m') || 'tables';
-      title = (window.BALMODI || {})[m] ? window.BALMODI[m]({ win: win, SP: SP, q: q, log: log, list: list, seedRandom: seedRandom, fly: fly }) : m === 'echt' ? echt() : m === 'stand' ? stand() : m === 'rate' ? rateTab() : m === 'frisch' ? frisch() : m === 'beute' ? beute() : m === 'energie' ? energieTab() : m === 'flug' ? fallFlug() : m === 'hitze' ? heatTab() : m === 'stufen' ? stages() : m === 'schiffe' ? ships() : m === 'camp' ? campaign() : m === 'fix' ? fixed() : m === 'suggest' ? suggest() : tables();
+      title = (window.BALMODI || {})[m] ? window.BALMODI[m]({ win: win, SP: SP, q: q, log: log, list: list, seedRandom: seedRandom, fly: fly }) : m === 'echt' ? echt() : m === 'stand' ? stand() : m === 'rate' ? rateTab() : m === 'frisch' ? frisch() : m === 'beute' ? beute() : m === 'energie' ? energieTab() : m === 'flug' ? fallFlug() : m === 'hitze' ? heatTab() : m === 'stufen' ? stages() : m === 'schiffe' ? ships() : m === 'reihe' ? reihe() : m === 'camp' ? campaign() : m === 'fix' ? fixed() : m === 'suggest' ? suggest() : tables();
     } catch (e) { log('FEHLER ' + e.message + ' ' + (e.stack || '')); title = 'FEHLER ' + e.message; }
     document.getElementById('out').textContent = out.join('\n');
     document.title = 'BAL ' + title;
