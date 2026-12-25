@@ -122,7 +122,7 @@ das steht auf der Startkarte, bevor man losfliegt. Was dauerhaft bleibt, wird so
 Bis es Zwischengegner gibt (GEGNER G4, G5), steht dort eine **Ersatzgruppe**: zwei Panzer, zwei Bollwerke, sechs Jäger. Kommt G4 später dazu,
 ändert sich nur eine Tabellenzeile.
 
-Kampf gegen Festhängen: ab 60 s Abschlusskampf verlieren Zwischengegner **und** Bosse 2 % ihres Lebens je Sekunde.
+Kampf gegen Festhängen: ab 45 s Abschlusskampf verlieren Zwischengegner **und** Bosse 3 % ihres Lebens je Sekunde (bis 25.12.2026: ab 60 s 2 %).
 
 ### 2.3 Bauplan einer Etappe
 
@@ -213,7 +213,7 @@ Zwischen ganzen Werten wird bei Leben geometrisch, sonst linear gerechnet.
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | Leben normaler Gegner × | 1 | 1,4 | 1,7 | 3 | 4 | 4,2 | 5 | 7 | 10 | 14 | +1,4 |
 | Schaden × | 1,3 | 3,3 | 3,3 | 4,2 | 4,4 | 5,6 | 10 | 12,4 | 13 | 18 | +0,8 |
-| Boss-Leben (Tausend) | 3,8 | 5,5 | 7,8 | 10,5 | 15 | 22 | 29 | 39 | 52 | 70 | +3,5 |
+| Boss-Leben (Tausend) | 3,0 | 4,4 | 6,2 | 8,4 | 12 | 17,6 | 23,2 | 31,2 | 41,6 | 56 | +2,8 |
 
 | Hebel | Formel | Obergrenze |
 |---|---|---|
@@ -226,7 +226,9 @@ Zwischen ganzen Werten wird bei Leben geometrisch, sonst linear gerechnet.
 | Verschärfungen (3.4) | nach der Etappe: ab 11 eine, ab 21 zwei, ab 31 drei je Sektor | 3 |
 
 Stand nach END-8. Leben und Schaden sind die Spalten der Kampagne vom 24.12.2026 (Schaden geglättet, damit er nie fällt); ändern sie sich dort, werden sie hier nachgezogen.
-Auf alle drei Zeilen kommt der Faktor der Veredelung (10.3). Die Boss-Leben zielen auf 30–45 s (2.2). Im Bot-Flug dauern Bosse ab Etappe 10 meist noch länger (10.4).
+Auf alle drei Zeilen kommt der Faktor der Veredelung (10.3). Die Boss-Leben zielen auf 30–45 s (2.2). Seit dem 25.12.2026 sind sie
+ein Fünftel niedriger als zuvor, dafür läuft die Uhr eines Bosses im Endlosmodus 1,2-mal so schnell (`SP.ENDLOS.boss.hast`): Er bewegt sich, kündigt an und greift dichter an, seine
+Geschosse fliegen wie sonst. Mit zur Kampagne passender Ausrüstung dauern die Kämpfe 27 bis 54 s, mit deutlich schwächerer 54 bis 75 s (`BALANCE.md` 34).
 ### 3.3 Waffen in Gegnerhand
 
 Vorgabe des Auftraggebers: Gegner benutzen Waffen, die auch der Spieler hat, und lassen genau diese fallen, auch in niedrigerer Stufe.
@@ -679,6 +681,8 @@ Bot-Flüge der Etappen 1 bis 15, `pilot=2`, drei Zufallsreihen je Etappe; „mit
 | Corsair, C = 3 | 6 von 15 | 10 von 15 | 34 / 47 / 70 s |
 
 - Für END-7: Bosskämpfe liegen über dem Ziel. Weniger Leben half zuletzt kaum, vermutlich bestimmen Phasen und Bewegung der Bosse die Dauer.
+  Nachgemessen und gekürzt am 25.12.2026 (`BALANCE.md` 34): Die beiden Ausrüstungen dieser Messung sind viel schwächer als die Szenarien ihrer Stufe, ihre Kämpfe endeten
+  durch das Ausbrennen.
 - Für END-7: Bei `schiff` mit kleinem C werden die Gegner deutlich schneller stärker als der Spieler, weil die Credits an C + 1 enden, die Tabellen aus 3.2 aber weiterwachsen. Das gleicht seit dem 25.12.2026 die Zulage aus (5.5); die Zahlen hier sind ohne sie.
   Berechnet für C = 3: Kampfkraft der Referenz zu Gegnerleben 0,78 in Etappe 10 und 0,32 in Etappe 20; bei C = 10 sind es 0,84 und 0,63.
 - Fähigkeiten mit festem Schaden und Flügelmänner wachsen nicht mit.
