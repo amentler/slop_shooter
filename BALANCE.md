@@ -1710,7 +1710,7 @@ Voller Ausbau, Versuche (Treffer je Minute; Verlust in % je Minute):
 
 ### 26.4 Offen
 
-- **Szenarien:** Die Corsair-Szenarien m5-stark, m6-passend und m6-stark rechnen noch mit 120 000 (Neupreis 4 bis 5 % höher, der
+- **Szenarien** (erledigt, siehe Abschnitt 30): Die Corsair-Szenarien m5-stark, m6-passend und m6-stark rechnen noch mit 120 000 (Neupreis 4 bis 5 % höher, der
   Selbsttest meldet erst ab 8 %); beim nächsten Lauf von `tools\balance\ausruestung.js -schreiben` stimmt es wieder. Die Szenarien
   für Mission 8 bis 10 fliegen die Aegis jetzt mit den schwächeren Werten: neu messen. Die vier neuen Schiffe haben noch kein
   Szenario; die Prüfung „alle Schiffe kommen vor" nimmt sie aus.
@@ -1932,3 +1932,42 @@ m5-knapp (Salamander, ohne Generatorfassung) weiter 17 % der Zeit.
 
 **Offen, nicht gebaut:** Vanguard und Salamander haben keine Generatorfassung und gewinnen nur 5 bis 6 %. Für die Vanguard wäre `gen` 2 → 2,5 (28 → 37 Energie/s
 voll ausgebaut, Bedarf 36,7) die kleinste Lösung.
+
+## 30. Die Kampagne mit elf Missionen (25.12.2026)
+
+Gemessen mit `?m=k2` (`tools/balance/kampagne2.js`), Pilot 6, Ausrüstung der Szenarien, sechs Reihen (knapp und stark: drei), mit den Regeln
+für Energie, Hitze und Wirkungen (Abschnitte 27 und 28). Schleichflug, Kernschmelze und Echo beherrschte der Pilot nicht; jetzt hält er sich
+an ihre Regeln: Er schweigt bei den Riesen, macht Feuerpausen, wenn der Reaktor heiß wird, und fliegt im Echo auf seinen Knoten.
+
+| Mission | Boss | passend: Versuche | Boss s | Sieg s | knapp | stark |
+|---|---|---|---|---|---|---|
+| 1 Trümmerfeld | Goliath | 1,0 | 42 | 114 | 1,0 | – |
+| 2 Ionennebel | Hydra | 1,5 | 40 | 143 | 1,7 | 1,0 |
+| 3 Schlafende Riesen | – | 1,0 | – | 66 | – | – |
+| 4 Zitadelle | Leviathan | 1,5 | 39 | 202 | 1,3 | 1,0 |
+| 5 Leihflug | Fenris | 1,0 | 68 | 162 | – | – |
+| 6 Minengürtel | Arachne (Nyx als Zwischengegner) | 1,7 | 70 | 274 | 3,3 | 1,7 |
+| 7 Kernschmelze | Janus | 2,2 | 71 | 143 | 1,7 | 3,3 |
+| 8 Schlund | Erebos | 2,3 | 59 | 245 | über 6,3 | 2,7 |
+| 9 Spiegelbild | das eigene Schiff, dann Narziss | 2,5 | 68 | 132 | über 7 | über 4,0 |
+| 10 Echo | Matriarchin | 2,2 | 84 | 123 | 3,0 | 2,7 |
+| 11 Herzwerk | Kronos | 1,8 | 52 | 214 | über 6,0 | über 4,3 |
+
+Nicht nach der letzten Änderung wiederholt: Mission 7 und 10 knapp und stark sowie 8 stark (vor der neuen Verstärkung gemessen).
+
+- **Bossschaden:** Die Anhebung aus 27.4 ist in die umgebauten Missionen übernommen: Zitadelle 0,42 → 0,46, Minengürtel 0,42 → 0,68, Schlund
+  0,37 → 0,5. Mit dem vollen Faktor 1,31 brauchte die Zitadelle 3,3 Versuche. Der Endlosmodus behält die alten Werte (`bossEndlos`).
+- **Leihflug** bleibt mit Bossschaden 1,35 (vorher 0,6) bei 1,0: Der Pilot trifft mit den Aufladewaffen fast perfekt. Der tiefste Stand ist
+  jetzt spürbar (54 % Einbruch), mehr wäre für einen Menschen in der fremden Maschine unfair.
+- **Verstärkung ab Mission 7:** schon ab der zweiten statt der dritten Niederlage in derselben Etappe, je +15 %, und auch auf den Schaden
+  (`SP.RUN.hilfe.spaet`). Vorher blieb der Sentinel im Schlund in allen drei Reihen hängen; jetzt kam eine von dreien durch.
+- **Spiegelbild:** Das Bild wächst mit der eigenen Bewaffnung. „Stark“ ist deshalb nicht leichter als „passend“, eher umgekehrt.
+- **Schwache Stelle:** Die Banshee (Mission 9 knapp) kommt in keinem Flug durch, auch nicht mit Verstärkung. Sie hat bei gleichem Geld wenig
+  Leben; ein Drittel ihres Schadens nimmt der Pilot an den Eisschollen, denen ein Mensch eher ausweicht.
+- **Eigene Aegis des Auftraggebers** (`m11-stark`): über 4,3 Versuche, Bosskampf 112 s. Ihre Drohnenwaffen kommen auf wenig Dauerschaden.
+- **Nyx in Mission 8** (Schalter `schlundBoss: 'nyx'`): 3,3 Versuche, Bosskampf 63 s, mit Leben 2,6 und Bossschaden 0,6. Mit den ersten Werten
+  (3,2 und 1,2) war er nicht zu schaffen.
+- Sechs Reihen streuen um einen halben bis ganzen Versuch. Unterschiede darunter sind Rauschen.
+- **Szenarien:** Die Ausrüstungen für alle Missionen sind neu gerechnet, der Corsair-Preis (180 000) ist damit berichtigt. Sentinel, Banshee
+  und Seraph kommen vor, der Juggernaut ist in der Kampagne nicht bezahlbar. Der Salamander fehlt, der Rechner kaufte ihn nie. Mission 5 hat
+  keine Ausrüstung (Leihflugzeug).

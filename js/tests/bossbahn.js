@@ -35,7 +35,7 @@
   SP.bossBahn = function (id, seed, hz) {
     const G = SP.game, keep = SP.rng, dt = 1 / hz, r = { early: [0], body: [0], part: [0], kick: [0], phases: 0, stand: 0 };
     let n = seed >>> 0; SP.rng = function () { n = (Math.imul(n, 1664525) + 1013904223) >>> 0; return n / 4294967296; };
-    G.start(SP.LEVELS.findIndex(function (l) { return l.boss === id; }));
+    G.start(SP.missionen().findIndex(function (l) { return l.boss === id; }));
     const D = G.dev(), S = D.S; S.queue.length = 0; S.qi = 0; S.terQ = []; S.weapons = []; S.wings = []; S.dropT = S.smallT = 1e9; S.bossSpawned = true;
     G.sys.spawnBoss();
     const e = S.boss, at = [1, 0.62, 0.45, 0.2], long = 9 + seed * 0.37, max = function (q, v, name) { if (v > q[0]) { q[0] = v; q[1] = +e.t.toFixed(2); q[2] = name; } };

@@ -7,7 +7,7 @@
   SP.mechProbe = {
     HOCH: [600, 700, 860], langsam: function () { return Math.min.apply(null, Object.keys(SP.SHIPS).map(function (k) { return SP.SHIPS[k].speed; })); },
     start: function (text, o) {
-      const G = SP.game, V = SP.gfx.view; o = o || {}; G.mech(text, { idx: 2 }); const D = G.dev(), S = D.S, p = S.p; if (o.hoch) V.H = o.hoch;
+      const G = SP.game, V = SP.gfx.view; o = o || {}; G.mech(text, { idx: SP.missionIdx('zitadelle') }); const D = G.dev(), S = D.S, p = S.p; if (o.hoch) V.H = o.hoch;
       if (!o.waffen) S.weapons = []; S.wings = []; S.dropT = S.smallT = 1e9; if (o.tempo) S.st = Object.assign({}, S.st, { speed: o.tempo });
       p.keyMode = false; p.x = p.tx = o.x || 200; p.y = p.ty = o.y || V.H - V.bot - 82; return D;
     },
@@ -41,7 +41,7 @@
     lauf(D, 14, function (S, z) { S.p.inv = 1; S.p.hull = S.st.hull; const n = S.ter.filter(function (b) { return b.kind === 'mauer'; }).length; if (!S.boss) { vor += n; if (z > 1 && !S.bossSpawned) { S.bossSpawned = true; sys.spawnBoss(); } } else { if (n > war) nach++; war = n; } });
     ok('M im Bosskampf: Zeile mit boss: hält den Boss nicht auf, beginnt erst mit ihm und kommt wieder (' + nach + ')', frei && vor === 0 && nach >= 2); stop();
 
-    /* ---------- Freie Bahn ---------- */
+    /* ---------- Freie Bahn (ohne das Geschütz: sein Schuss stößt und betäubt, hier zählt nur die Mauer) ---------- */
     const v = Q.langsam(), schlecht = [], riss = {}; let fluege = 0, ruhe = 0, spaet = 0;
     Q.HOCH.forEach(function (h) {
       for (let i = 0; i < 13; i++) {
@@ -50,7 +50,7 @@
           const D = Q.start('mauer:' + (i % 2 + 1), { hoch: h, tempo: v, x: x0 }), S = D.S; let seit = -1; fluege++;
           const z = Q.zaehl('Wall', function () {
             lauf(D, 50, function (S) {
-              S.eb.length = 0; if (S.over) return true; const b = S.ter.filter(function (b) { return b.pl && b.y < S.p.y + 20; }).sort(function (a, c) { return c.y - a.y; })[0]; if (!b) { seit = -1; return; }
+              S.eb.length = 0; S.enemies.forEach(function (e) { if (e.type === 'geschuetz') e.dead = e.gone = true; }); if (S.over) return true; const b = S.ter.filter(function (b) { return b.pl && b.y < S.p.y + 20; }).sort(function (a, c) { return c.y - a.y; })[0]; if (!b) { seit = -1; return; }
               if (seit < 0) { seit = S.t; riss[Math.abs(b.riss - Math.min(4, Math.floor(S.p.x / 80)))] = 1; } if (lenkt && S.t - seit > 0.4) S.p.tx = (b.riss + 0.5) * 80;
               if (!lenkt && !b.pl[b.riss].dead && b.y > S.p.y - 40) spaet++;
             });
@@ -93,8 +93,8 @@
     l1 = fern(sx); l2 = fern(rx);
     ok('M Schüsse und Strahlen der Gegner enden an stehenden Platten und gehen durch die Lücke ' + [e1, Math.round(l1), Math.round(l2)], e1 && l1 < 120 && l2 > 300);
     const k = b.pl[b.kiste], pick = S.pickups.length, geld = S.coins.length, kills = S.kills; sys.kill(k); ok('M die Beuteplatte lässt eine Kiste fallen, Platten zählen nicht als Abschuss', k.def.rest === 'kiste' && b.kiste !== b.riss && S.pickups.length === pick + 1 && S.coins.length > geld && S.kills === kills); stop();
-    D = Q.start('mauer:2', { hoch: 700 }); S = D.S; let zwei = 0, rohr = false, schuss = false; lauf(D, 30, function (S) { S.p.inv = 1; zwei = Math.max(zwei, S.ter.filter(function (b) { return b.kind === 'mauer'; }).length); S.enemies.forEach(function (e) { if (e.type === 'geschuetz') rohr = e.host.platte !== 'riss'; }); if (S.eb.length) schuss = true; });
-    ok('M Stufe 2: zwei Mauern nacheinander, die zweite mit Geschütz auf einer dicken Platte', zwei === 2 && rohr && schuss && S.over === 'win'); stop();
+    D = Q.start('mauer:2', { hoch: 700 }); S = D.S; let zwei = 0, rohr = false, schuss = false; lauf(D, 30, function (S) { S.p.inv = 1; zwei = Math.max(zwei, S.ter.filter(function (b) { return b.kind === 'mauer'; }).length); S.enemies.forEach(function (e) { if (e.type === 'geschuetz') rohr = e.host.platte !== 'riss'; }); if (S.eb.length || S.ebeams.length) schuss = true; });
+    ok('M Stufe 2: zwei Mauern nacheinander, die zweite mit Geschütz auf einer dicken Platte ' + [zwei, rohr, schuss, S.over, S.t.toFixed(1)], zwei === 2 && rohr && schuss && S.over === 'win'); stop();
 
     /* ---------- Zeichnen, Pilot, Proben ---------- */
     D = Q.start('mauer:2', { hoch: 700 }); S = D.S; const rng = SP.rng; let griff = 0;

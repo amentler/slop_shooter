@@ -54,7 +54,7 @@
     if (SP.runForce !== null) return Math.min(SP.stagesOf(L).length - 1, SP.runForce);
     return has(SP.save.run.at, L.id) ? SP.save.run.at[L.id].st : 0;
   };
-  /* Verstärkung (SP.RUN.hilfe): Anteil, um den Hülle, Schild und (bis Mission 6) Schaden beim nächsten Versuch der Mission idx wachsen; 0 = keine.
+  /* Verstärkung (SP.RUN.hilfe): Anteil, um den Hülle, Schild und Schaden beim nächsten Versuch der Mission idx wachsen; 0 = keine.
      Zählt bis Mission 6 die Niederlagen in der Mission und verfällt mit ihrem Sieg, danach die in der Etappe am Wegpunkt; abschaltbar (save.hilfe). */
   SP.hilfe = function (idx) {
     const L = SP.missionVon(idx), e = L && has(SP.save.run.at, L.id) && SP.save.run.at[L.id], H = SP.hilfeRegel(idx), n = e ? (H.mission ? e.fails : e.hier) : 0;

@@ -13,7 +13,7 @@
   SP.ausweichProbe = function (o) {
     const G = SP.game, sys = G.sys, V = SP.gfx.view, W = V.W, keep = SP.rng, bild = [], treffer = [], seen = new Set(), min = {}, v0 = SP.ENEMY_SHOT_SPEED, hv = V.H; SP.rng = saat(o.saat || 7); SP.ENEMY_SHOT_SPEED = v0 * (o.tempo || 1);
     const pop = sys.einschlag; sys.einschlag = function () {};   // Geschosse sollen hier durchfliegen, sonst fehlen sie im Bild des Treffers
-    G.start(o.auf ? o.mission : SP.LEVELS.findIndex(function (l) { return l.boss === o.id; }));
+    G.start(o.auf ? o.mission : SP.missionen().findIndex(function (l) { return l.boss === o.id; }));
     V.H = o.hoch || hv;   // erst nach dem Start: er misst das Fenster neu
     const D = G.dev(), S = D.S, R = S.ship.treff || 5; S.queue.length = 0; S.qi = 0; S.terQ = []; S.weapons = []; S.wings = []; S.dropT = S.smallT = 1e9; S.bossSpawned = true; S.L = Object.assign({}, S.L, { druck: null });
     if (o.auf) o.auf(sys, S, D); else { S.L.boss = o.id; sys.spawnBoss(); }
@@ -168,9 +168,9 @@
     SP.game.start(0); const f0 = an(null, 1); SP.game.stop(); SP.game.start(2); const f2 = an(null, 1), f3 = an({ type: 'panzer' }, 1); SP.game.stop();
     t.ok('Z Gegner und Gelände: M1 und M2 höchstens 15 % kürzer, ab M3 rund 30 %', nah(f0, 0.85) && nah(f2, 0.7) && nah(f3, 0.7) && an(null, 0.4) === 0.35);
 
-    /* Wächter: Aufladung und Zielschuss */
+    /* Wächter: Aufladung und Zielschuss (Nyx hat seine eigenen Ansagen: js/tests/rivale.js) */
     const zeit = {}, gd = [];
-    SP.LEVELS.forEach(function (L, i) { SP.stagesOf(L).forEach(function (s) { if (s.guard) gd.push([i, s.guard.type, s.guard.arm]); }); });
+    SP.LEVELS.forEach(function (L, i) { SP.stagesOf(L).forEach(function (s) { if (s.guard && s.guard.arm) gd.push([i, s.guard.type, s.guard.arm]); }); });
     gd.forEach(function (q) {
       const G = SP.game; G.start(q[0]); const D = G.dev(), S = D.S; S.queue.length = 0; S.terQ = []; S.weapons = []; S.bossSpawned = true;
       const e = G.sys.arm(D.spawnEnemy(q[1], 200, 120), q[2]); e.guard = true; let k = 0;

@@ -162,7 +162,7 @@
 
   /* ---------- Endgegner ---------- */
   G.BOSS_AI.nyx = function (e, dt) {
-    if (e.made !== e.type) { einrichten(e, B.stufe); phase(e, B.phasen[0]); }
+    if (e.made !== e.type) { einrichten(e, G.S.L.nyxStufe || B.stufe); phase(e, B.phasen[0]); }
     if (einflug(e, dt)) return;
     if (Q.phase(e, B.ab, 0, 0)) { phase(e, B.phasen[e.phase - 1]); if (e.tarn) still(e); else tarnen(e); }   // jede neue Phase beginnt er getarnt
     kampf(e, dt);
@@ -172,7 +172,7 @@
   function kommt(q) {
     const S = G.S, e = sys.spawnEnemy('nyx', W / 2, -50);
     e.guard = true; e.hp = e.maxhp = q.hp; e.def = Object.assign({}, SP.ENEMIES.nyx, { name: q.name, zeit: q.zeit || SP.BOSS_PANZER.wacheZeit, credits: 0 });
-    einrichten(e, B.wache.stufe); phase(e, B.wache); S.guard = e;
+    einrichten(e, q.stufe || B.wache.stufe); phase(e, B.wache); S.guard = e;
     S.banner = { txt: 'RIVAL · ' + q.name.toUpperCase(), life: 2.2, warn: true }; SP.audio.play('bossWarn');
   }
   const pruefen = sys.stageCheck;

@@ -9,7 +9,7 @@
 
   function spawnBoss() {
     const S = G.S;
-    const id = S.L.boss || SP.missionVon(S.idx).boss, d = SP.BOSSES[id], hp = d.hp * (S.L.bossHp || 1);   // bossHp: nur Sondereinsätze (js/data/einsaetze.js)
+    const id = S.L.boss || SP.missionVon(S.idx).boss, d = S.L.bossGeld ? Object.assign({}, SP.BOSSES[id], { credits: S.L.bossGeld }) : SP.BOSSES[id], hp = d.hp * (S.L.bossHp || 1);   // bossHp, bossGeld: Sondereinsätze (js/data/einsaetze.js) und Fassung 2 (js/data/umbau.js)
     const e = { type: id, def: d, boss: true, x: W / 2, y: -80, hp: hp, maxhp: hp, r: d.r * SP.SIZE.boss, R: d.r, z: SP.SIZE.boss, hit: d.hit, t: 0,
       burn: 0, burnT: 0, flash: 0, acc: 0, accT: 0, accCrit: false, rot: 0,
       phase: 1, a: 0, t1: 2, t2: 4, t3: 5, burst: 0, bt: 0 };
@@ -283,7 +283,7 @@
       e.run = Math.min(420, e.run + 2400 * dt);   // Anlauf, vor dem Ziel wieder langsamer
       const v = 420, dx = e.tx - e.x, dy = e.ty - e.y, l = Math.sqrt(dx * dx + dy * dy);
       if (l > 1) { const s = Math.min(l, Math.min(e.run, v * Math.min(1, 0.06 + l / 70)) * dt); e.x += dx / l * s; e.y += dy / l * s; }
-      else if (e.hop) { e.hop = false; if (ph > 1) for (let i = 0; i < 6; i++) sys.eShot(e.x, e.y + 24 * Z, DOWN + (i - 2.5) * 0.3, 180, { color: '#ffd27a', look: 'tropfen' }); }
+      else if (e.hop) { e.hop = false; if (ph > 1) { e.t1 = Math.max(e.t1, 0.4); for (let i = 0; i < 6; i++) sys.eShot(e.x, e.y + 24 * Z, DOWN + (i - 2.5) * 0.3, 180, { color: '#ffd27a', look: 'tropfen' }); } }   // der Zielschuss wartet, bis der Fächer aufgeht: Sonst sperrt dieser in der Ecke den Fluchtweg
       if (e.t3 <= 0) {   // Netz: Hinterleib glüht, dann fliegen die Knoten auf ihre Plätze
         e.spin += dt / an(e, 0.7);
         if (e.spin >= 1) {

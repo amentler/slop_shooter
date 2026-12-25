@@ -43,4 +43,5 @@
     const en = kampf('kanone', dps * 40000 / 52000, Math.round(40000 * B.mitSchild)); t.ok('K Endlosmodus: Kampf gleich lang (' + en.zeit.toFixed(1) + ' s)', Math.abs(en.zeit - a.zeit) < 1.5);
     SP.resetSave();
   });
+  SP.selftests[SP.selftests.length - 1].fassung = 1;   // rechnet mit den zehn alten Missionen (js/main.js, selftest)
 })();

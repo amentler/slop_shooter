@@ -321,5 +321,8 @@
     [0, 0, 0, 0, 2, 5, 3],            //  8: Stufe 5–7
     [0, 0, 0, 0, 0, 0, 8, 9, 3],      //  9: Stufe 7–9
     [0, 0, 0, 0, 0, 0, 0, 5, 5]       // 10: Stufe 8–9
-  ] };
+  ],
+  /* Dasselbe für die Kampagne ab Fassung 2 (KAMPAGNE.md 4), Zeile = Stufe der Mission: 1 · 1–2 · 1–2 · 2–4 · 2–4 · 4–6 · 4–6 · 6–8 · 6–8 · 8–10. Zusatzeinsätze ebenso;
+     der Endlosmodus bleibt bei lvl. Als missionNr heißen sie ZEILE + Stufe (SP.fundZeile). */
+  ZEILE: 100, kampagne: [[1], [7, 3], [5, 5], [0, 4, 4, 2], [0, 2, 5, 3], [0, 0, 0, 4, 4, 2], [0, 0, 0, 2, 5, 3], [0, 0, 0, 0, 0, 4, 4, 2], [0, 0, 0, 0, 0, 2, 5, 3], [0, 0, 0, 0, 0, 0, 0, 5, 4, 1]] };
 })();

@@ -1,8 +1,10 @@
 /* Nyx, der Rivale: ein Jäger, so klein und so wendig wie das eigene Schiff, mit Schild, Tarnung und sechs Waffen, die auch der Spieler haben kann.
    Nur Werte; Regeln: js/game/rivale.js, Gestalt: js/gfx/rivale.js, Beschreibung: GEGNER.md 8.7.
    Zwei Fassungen aus denselben Bausteinen:
-     Zwischengegner  guard: { type: 'nyx', … } am Level: drei Waffen, zieht sich mit einem Rest Leben zurück, eine Waffe fällt
-     Endgegner       boss: 'nyx': drei Phasen mit drei, fünf und sechs Waffen
+     Zwischengegner  guard: { type: 'nyx', name, hp, zeit, cr, stufe = Stufe seiner Waffen } am Level: drei Waffen, zieht sich mit einem Rest Leben zurück, eine Waffe fällt.
+                     In der Kampagne: Mission 6, Ende der zweiten Etappe (js/data/umbau.js)
+     Endgegner       boss: 'nyx': drei Phasen mit drei, fünf und sechs Waffen; nyxStufe am Level = Stufe seiner Waffen. In der Kampagne vorbereitet für Mission 8: ein Schalter,
+                     SP.KAMPAGNE.schlundBoss (js/data/kampagne.js)
    Vor aufstellung.js laden (sie rechnet die Mission der Proben um), nach szenarien.js (von dort kommt die Ausrüstung). */
 (function () {
   'use strict';
@@ -43,7 +45,7 @@
     ab: [0.68, 0.34], stufe: 4,   // Schwellen der Phasen · Stufe seiner Waffen als Endgegner: So bringen alle sechs beim Verkauf höchstens etwa die Hälfte der Prämie (GELDKURVE.md)
     beute: { erst: 6, wieder: 2 }   // Waffen, die der Endgegner beim ersten Sieg und bei Wiederholungen fallen lässt
   };
-  /* Nicht aufzählbar wie das Spiegelbild: Keine Liste (Begegnungen, Händler, Endlosmodus) führt ihn, solange er nur eine Probe ist */
+  /* Nicht aufzählbar wie das Spiegelbild: Keine Liste (Begegnungen, Händler, Endlosmodus) führt ihn; Missionen nennen ihn selbst */
   const stumm = function (o, k, v) { Object.defineProperty(o, k, { value: v, enumerable: false }); }, B = SP.NYX;
   stumm(SP.ENEMIES, 'nyx', { name: 'Nyx', hp: 700, r: B.r, speed: 270, ai: 'nyx', credits: 60, color: B.farbe });
   stumm(SP.BOSSES, 'nyx', { name: 'Nyx', hp: 19000, zeit: 40, r: B.r, credits: 33300, color: B.farbe, hit: { push: 0.6 } });

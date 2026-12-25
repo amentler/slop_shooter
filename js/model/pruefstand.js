@@ -84,7 +84,7 @@
     SP.EQ_KINDS.forEach(function (k) { fit[k] = c.geraete[k]; c.geraete[k].forEach(function (x) { zaehl(gear, x); }); });
     fit.wcool = c.kuehler.map(function (l) { const k = l ? SP.gearKey('wkuehler', l) : null; zaehl(gear, k); return k; });
     SP.ATTRS.forEach(function (a, i) { attrs[a.id] = c.punkte[i]; });
-    const s = { v: 4, eco: SP.ECO.v, arch: 1, fass: 1, refunded: 1, credits: 0, unlocked: SP.LEVELS.length, completed: {}, ship: c.schiff, ships: {}, gear: gear, inv: inv, slots: c.waffen, wing: c.wing, dev: (echt || SP.save).dev };   // ohne Prüfstand (SP.mitLeihe) gibt es kein echt
+    const s = { v: 4, eco: SP.ECO.v, arch: 1, fass: 1, kampagne: SP.KAMPAGNE.aktiv, refunded: 1, credits: 0, unlocked: SP.LEVELS.length, completed: {}, ship: c.schiff, ships: {}, gear: gear, inv: inv, slots: c.waffen, wing: c.wing, dev: (echt || SP.save).dev };   // ohne Prüfstand (SP.mitLeihe) gibt es kein echt
     SP.missionen().forEach(function (l) { s.completed[l.id] = true; });
     s.ships[c.schiff] = { attrs: attrs, fit: fit };
     return s;

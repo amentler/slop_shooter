@@ -1,5 +1,5 @@
 /* Selbsttest „Umstellung der Kampagne" (?selftest=1): js/model/kampagne.js rechnet Spielstände zwischen den Fassungen um, ohne etwas zu verlieren.
-   Fassung 2 ist noch nicht aktiv; hier wird sie nur für die Dauer der Prüfung eingeschaltet, mit Platzhaltern für die Konzeptmissionen.
+   Beide Fassungen werden hier nur für die Dauer der Prüfung eingeschaltet, mit Platzhaltern für die Konzeptmissionen.
    Alle Stände sind erzeugt. t = { ok, near, tap }. */
 (function () {
   'use strict';
@@ -70,6 +70,10 @@
       const f3 = Object.assign(lies(n1), { kampagne: 3, unlocked: 2, offen: { 'truemmer': 1, schlund: 1, traeger: 1, zukunft: 1 } }); f3.completed.zukunft = true; const f4 = lies(holt(holt(j(f3))));
       ok('U Stand einer noch unbekannten Fassung: Freigabe nach Kennung, Unbekanntes bleibt aufgehoben', f4.unlocked === V2.indexOf('schlund') + 1 && SP.zusatzOffen('traeger') && !SP.zusatzOffen('zwielicht') && f4.kampRest.completed.zukunft === true && f4.offen.zukunft === 1);
 
+      /* Fassung stimmt, die Zahl nicht (z. B. nach gemischten Dateien im Zwischenspeicher): Offenes und die Mission nach jeder geschafften bleiben offen */
+      const f5 = lies(holt(j(Object.assign(lies(n1), { unlocked: 1 })))), f6 = Object.assign(lies(n1), { unlocked: 'x' }); delete f6.offen; const f7 = lies(holt(j(f6)));
+      ok('U eine falsche Zahl im Stand derselben Fassung sperrt nichts', f5.unlocked === N1.unlocked && f7.unlocked === Math.max.apply(null, Object.keys(N1.completed).map(function (id) { return V2.indexOf(id) + 2; })) && !fehlt(N1, f5).length);
+
       /* Andere Reihenfolge der Konzepte: Es genügt, die Liste zu ändern */
       const P2 = K.plan[2]; K.plan[2] = ['truemmer', 'nebel', 'zitadelle', 'kernschmelze', 'guertel', 'schleich', 'schlund', 'echo', 'herzwerk']; fassung(2); const u = [0, 3, 6, 10].map(function (n) { holt(dateien[3 * n]); return SP.save.unlocked; }); K.plan[2] = P2;
       ok('U eine geänderte Reihenfolge rechnet ohne weitere Tabelle um', u.join() === '1,5,8,9');
@@ -108,4 +112,5 @@
     }
     ok('U danach gilt wieder Fassung 1', K.aktiv === 1 && LV.length === 10 && !SP.ZUSATZ.length && !SP.save.offen);
   });
+  SP.selftests[SP.selftests.length - 1].fassung = 1;   // rechnet mit den zehn alten Missionen (js/main.js, selftest)
 })();
