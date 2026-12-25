@@ -9,7 +9,7 @@
   const A = UI.actions;
   let view = 'menu', lastIdx = 0, toastT = 0, swallow = false;
   const $ = function (id) { return document.getElementById(id); };
-  const TITLES = { kampagne: 'Campaign', hangar: 'Hangar', werkstatt: 'Workshop', spielstand: 'Options', station: 'Station', pruefstand: 'Test Bench', szenarien: 'Scenarios', endlos: 'Endless' };   // Kennungen bleiben, auch in Adressen (?view=)
+  const TITLES = { kampagne: 'Campaign', hangar: 'Hangar', werkstatt: 'Workshop', spielstand: 'Options', station: 'Station', pruefstand: 'Test Bench', szenarien: 'Scenarios', endlos: 'Endless', erfolge: 'Achievements' };   // Kennungen bleiben, auch in Adressen (?view=)
   const ZAHNRAD = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 2.5h3.4l.5 2.7 1.9.8 2.3-1.6 2.4 2.4-1.6 2.3.8 1.9 2.7.5v3l-2.7.5-.8 1.9 1.6 2.3-2.4 2.4-2.3-1.6-1.9.8-.5 2.7h-3.4l-.5-2.7-1.9-.8-2.3 1.6-2.4-2.4 1.6-2.3-.8-1.9-2.7-.5v-3l2.7-.5.8-1.9-1.6-2.3 2.4-2.4 2.3 1.6 1.9-.8z"/><circle cx="12" cy="12" r="3.4"/></svg>';
 
   function screen(id) {
@@ -46,9 +46,16 @@
     else if (r.why === 'closed') { SP.audio.play('error'); toast('Trader reopens after the mission'); }
     return r.ok;
   }
+  /* Rückfrage am Knopf selbst: Der erste Tipp fragt (html), erst ein zweiter mit etwas Abstand bestätigt – ein Doppeltipp nicht.
+     ruhig = ohne die Warnfarbe. Liefert true, wenn bestätigt ist (oder es keinen Knopf gibt). */
+  function sicher(el, html, ruhig) {
+    const now = Date.now(), t = el ? +el.dataset.sure || 0 : 1;
+    if (el && !t) { el.dataset.sure = now; if (!ruhig) el.classList.add('danger'); el.innerHTML = html; return false; }
+    return !el || now - t > 400;
+  }
   /* Helfer für die anderen Dateien der Oberfläche */
   UI.toast = toast;
-  UI.h = { $: $, btn: btn, cr: cr, plural: plural, pct: pct, num: num, esc: esc, bought: bought, screen: screen, vonNull: vonNull, wann: wann };
+  UI.h = { $: $, btn: btn, cr: cr, plural: plural, pct: pct, num: num, esc: esc, bought: bought, screen: screen, vonNull: vonNull, wann: wann, sicher: sicher };
   UI.kasse = kasse;
   /* Name der gezeigten Ansicht ('menu', 'kampagne', 'hangar', 'werkstatt', 'spielstand') */
   UI.view = function () { return view; };
@@ -99,6 +106,7 @@
     back: function () { UI.show('menu'); },
     start: function (i) {
       lastIdx = i === 'test' ? 'test' : +i;
+      if (SP.game.S) SP.game.stop();   // erst den laufenden Flug abrechnen: Ein Sieg verschiebt die Etappe, die gleich gelesen wird
       $('overlay').className = ''; $('overlay').innerHTML = '';
       document.body.classList.toggle('testing', lastIdx === 'test');
       $('testpanel').classList.remove('open');
@@ -194,8 +202,10 @@
   /* Eine aufgeladene Waffe hat ausgelöst: kurzer Lichtstoß am Knopf und, wo es das gibt, ein kurzes Vibrieren. */
   function fired(el) {
     if (el && el.animate) el.animate([{ transform: 'scale(1.22)', filter: 'brightness(2.2)' }, { transform: 'scale(1)', filter: 'brightness(1)' }], { duration: 260, easing: 'ease-out' });
-    try { if (navigator.vibrate) navigator.vibrate(25); } catch (err) { /* nicht erlaubt: ohne */ }
+    UI.vibriere(25);
   }
+  /* Vibration der Bedienung; schweigt, wenn sie in den Einstellungen aus ist */
+  UI.vibriere = function (ms) { if (SP.save.vibe !== false && navigator.vibrate) { try { navigator.vibrate(ms); } catch (err) { /* nicht erlaubt: ohne */ } } };
 
   UI.init = function () {
     document.querySelector('.menu [data-arg="spielstand"]').insertAdjacentHTML('afterbegin', ZAHNRAD);

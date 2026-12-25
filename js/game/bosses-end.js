@@ -16,7 +16,7 @@
   function reihe(w, x, y, zx, zy, gasse, sek, rb) {
     const step = 34;
     for (let s = -1; s <= 1; s += 2) for (let q = zx + s * gasse / 2; q > -10 && q < W + 10; q += s * step) {
-      const dx = q - x, dy = zy - y, l = Math.sqrt(dx * dx + dy * dy); sys.salvo(w, x, y, Math.atan2(dy, dx), { n: 1, sp: l / sek / 1.65, r: rb || 5 });
+      const dx = q - x, dy = zy - y, l = Math.sqrt(dx * dx + dy * dy); sys.salvo(w, x, y, Math.atan2(dy, dx), { n: 1, sp: sys.grundTempo(l / sek), r: rb || 5 });
     }
   }
   /* Lichtspalt: zwei Linien von der Mündung zu den Rändern der Gasse */

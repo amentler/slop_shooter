@@ -237,26 +237,27 @@
     if (raise ? p.lvl >= SP.WEAPON_MAX_LVL : p.lvl > SP.WEAPON_MAX_LVL) return out(false, 'max');
     const mix = t.mix, pre = {}, post = {}, count = {};
     if (!raise && !mix && M[p.id].from && !SP.knows(p.id) && !SP.dev()) return out(false, 'unknown');
-    const st = {}, nur = mix ? Object.assign({}, wege(mix[0]), wege(mix[1])) : wege(p.id), art = nachArt();
+    const tief = [], st = {}, nur = mix ? Object.assign({}, wege(mix[0]), wege(mix[1])) : wege(p.id), art = nachArt();
     Object.keys(nur).forEach(function (id) { (art.get(id) || []).forEach(function (k) {
       const x = SP.parseKey(k);
       if (!x || x.rate || x.crit || x.v || (M[x.id].from && !M[x.id].zutat && x.id !== p.id && !(mix && mix.indexOf(x.id) >= 0))) return;
       const n = SP.spareCount(k);
-      if (n > 0) st[k] = n;
+      if (n > 0) { if (x.stell === x.lvl) st[k] = n; else tief.push(k); }
     }); });
     /* Zutaten der Werkbank mit Upgrades oder am Schiff: gerechnet wird ohne Upgrades (Schlüssel plain), verbraucht wird das
        wirkliche Exemplar – gewählte zuerst, dann freie, dann solche mit Upgrades, dann ausgerüstete, zuletzt veredelte. */
-    if (mix) {
-      Object.keys(st).forEach(function (k) { count[k] = st[k]; });
+    Object.keys(st).forEach(function (k) { count[k] = st[k]; });
+    {
       const more = function (list, k, n) { const x = SP.parseKey(k), plain = SP.key(x.id, x.lvl); for (let i = 0; i < n; i++) { st[plain] = (st[plain] || 0) + 1; (list[plain] = list[plain] || []).push(k); } };
-      (t.take || []).forEach(function (k) { if (!(count[k] > 0)) more(pre, k, 1); });
-      const extra = mix.filter(function (id, i) { return mix.indexOf(id) === i; }).reduce(function (l, id) { return l.concat(art.get(id) || []); }, []).filter(function (k) { const x = SP.parseKey(k); return x && (t.take || []).indexOf(k) < 0 && !(ohneV && x.v); });
+      if (!mix) tief.forEach(function (k) { more(post, k, SP.spareCount(k) - (k === t.raise && s.slots[t.slot] !== k ? 1 : 0)); });   // in der Stufe gesenkte Exemplare zählen als Zutat mit ihrer eingebauten Stufe
+      if (mix) (t.take || []).forEach(function (k) { if (!(count[k] > 0)) more(pre, k, 1); });
+      const extra = !mix ? [] : mix.filter(function (id, i) { return mix.indexOf(id) === i; }).reduce(function (l, id) { return l.concat(art.get(id) || []); }, []).filter(function (k) { const x = SP.parseKey(k); return x && (t.take || []).indexOf(k) < 0 && !(ohneV && x.v); });
       extra.forEach(function (k) { if (!(count[k] > 0)) more(post, k, SP.spareCount(k)); });
       if (t.auch) extra.forEach(function (k) { more(post, k, SP.invCount(k) - SP.spareCount(k)); });
       Object.keys(post).forEach(function (k) { post[k].sort(function (a, b) { return SP.parseKey(a).v - SP.parseKey(b).v; }); });
     }
     /* das Exemplar, das aufsteigt, ist nicht seine eigene Zutat */
-    if (raise && st[t.raise] > 0 && !(t.slot >= 0 && s.slots[t.slot] === t.raise)) st[t.raise]--;
+    if (raise && st[t.raise] > 0 && !(t.slot >= 0 && s.slots[t.slot] === t.raise)) { st[t.raise]--; count[t.raise]--; }
     const lower = function (id, lvl, c) { for (let l = lvl - 1; l >= 1; l--) if (c.st[SP.key(id, l)] > 0) return true; return false; };
     const copy = function (c) { return { st: Object.assign({}, c.st), uses: Object.assign({}, c.uses), buys: Object.assign({}, c.buys), price: c.price, why: '' }; };
     const get = function (id, lvl, c) {
@@ -282,10 +283,10 @@
       return true;
     };
     const c = { st: st, uses: {}, buys: {}, price: 0, why: '' };
-    const key = raise ? SP.key(p.id, p.lvl + 1, p.rate, p.crit, p.soll, p.v) : SP.key(p.id, p.lvl);
+    const key = raise ? SP.key(p.id, p.lvl + 1, p.rate, p.crit, p.soll, p.v, p.stell + 1) : SP.key(p.id, p.lvl);
     if (!raise) delete c.st[key];   // gebaut wird ein neues Exemplar – ein vorhandenes ist keine Zutat
     const part = mix && mix[0] === mix[1] ? p.lvl - 1 : p.lvl, got = mix ? get(mix[0], part, c) && get(mix[1], part, c) : get(p.id, p.lvl, c);
-    if (mix) Object.keys(c.uses).forEach(function (k) {
+    Object.keys(c.uses).forEach(function (k) {
       if (!pre[k] && !post[k]) return;
       const n = c.uses[k], all = (pre[k] || []).slice();
       for (let i = 0; i < (count[k] || 0); i++) all.push(k);

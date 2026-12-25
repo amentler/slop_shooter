@@ -181,8 +181,11 @@
     }
   }
   function shake(v) { if (host && !mute && host.shake < v) host.shake = v; }
+  /* Reduzierte Blitze (Einstellungen, SP.save.blitze === false): Faktor für alles, was das ganze Bild kurz aufhellt, auch außerhalb dieser Datei */
+  fx.blitzK = function () { return SP.save && SP.save.blitze === false ? 0.15 : 1; };
   function screenFlash(a, dur) {
     if (mute || flashGap < 0.35) return;
+    a *= fx.blitzK();
     flashA = Math.max(flashA, a); flashD = a / (dur || 0.18); flashGap = 0;
   }
   /* Treffer-Stopp: hält die Simulation für s Sekunden fast an (nur in frame, nie im Zeitraffer). */

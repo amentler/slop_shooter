@@ -40,6 +40,13 @@
     if (!q || G.S.p.y < y + 40 || SP.rng() >= q) return Math.PI / 2;
     return Math.PI / 2 + Math.max(-SP.FOE.schraeg, Math.min(SP.FOE.schraeg, leadFrom(x, y, sp) - Math.PI / 2));
   }
+  /* Umkehrung von eShot: Grundtempo, mit dem ein Geschoss wirklich v Einheiten je Sekunde fliegt (zwischen beiden Bereichen das nächste langsamere).
+     Gerechnet wird mit dem ausgelieferten Tempofaktor; wird er im Lauf verstellt, ändern sich auch diese Geschosse. */
+  const TEMPO = SP.ENEMY_SHOT_SPEED;
+  function grundTempo(v) {
+    const u = v / TEMPO, q = u / SP.foe('tempo', G.S.stufe), L = SP.FOE.langsam;
+    return q >= L ? q : u < L ? u : L - 0.01;
+  }
   /* Einzige Quelle aller Gegnergeschosse: hier wirkt der Tempofaktor SP.ENEMY_SHOT_SPEED. */
   function eShot(x, y, a, sp, o) {
     const S = G.S;
@@ -66,6 +73,12 @@
     return e;
   }
 
+  /* Wo ein Gegner der Welle von der Seite oder von unten ins Bild kommt: { x, y, a: Winkel hinein } oder null (von oben). Den Pfeil dorthin zeichnet js/gfx/einfluege.js. */
+  sys.vonAussen = function (type, x0) {
+    const ai = SP.ENEMIES[type] && SP.ENEMIES[type].ai, links = x0 < W / 2;
+    if (ai === 'cross') return { x: links ? 0 : W, y: 70 + 190 * (links ? x0 : W - x0) / (W / 2), a: links ? 0 : Math.PI };
+    return ai === 'hetz' ? { x: links ? 22 : W - 22, y: V.H, a: -Math.PI / 2 } : null;
+  };
   /* Nachwuchs: von einem Gegner oder Boss erzeugt, beim Abschuss nur einen Kleinstbetrag wert (SP.COINS.brood). */
   function spawnBrood(type, x, y) { const e = spawnEnemy(type, x, y); e.brood = true; return e; }
 
@@ -100,7 +113,7 @@
       if (!e.init) {
         const left = e.x0 < W / 2;
         e.init = 1; e.dir = left ? 1 : -1; e.rot = -e.dir * 1.25; e.fireT = 0.45;
-        e.y = 70 + 190 * (left ? e.x0 : W - e.x0) / (W / 2); e.x = left ? -25 : W + 25;
+        e.y = sys.vonAussen(e.type, e.x0).y; e.x = left ? -25 : W + 25;
       }
       e.x += e.dir * d.speed * dt; e.y += 20 * dt;
       e.fireT -= dt;
@@ -268,6 +281,7 @@
       const dt = sys.flow(e, real);   // Kälte und Festhalten: für den Gegner vergeht weniger oder keine Zeit
       const still = e.hold > S.t;     // Schütze mit eingerastetem Strahl: er bleibt stehen, damit der Strahl nicht wandert
       if (!still) e.t += dt;
+      if (e.stoss) sys.rammKick(e, real);   // weggestoßen (rammen.js)
       if (e.flash > 0) e.flash -= real;
       if (dt === 0) { e.mvx = e.mvy = 0; }
       else if (still) { e.mvx = e.mvy = 0; sys.updateArm(e, dt); }
@@ -316,14 +330,7 @@
       if (e.acc > 0 && e.accT <= 0) sys.flushDmg(e);
       if (e.boss) sys.bodyHit(e, real);
       else if (e.def.nah) e.def.nah(e, real);   // eigene Regel für Berührung (schleichflug.js, kern.js)
-      else if (!p.dead && p.skill !== 'phase' && (!e.def.rand || p.skill === 'schild')) {   // Randgeschütze rammen nicht: das Schiff darf dicht heran
-        if (sys.near(e, p.x, p.y, 9 * K.ship)) {
-          const d = e.def;
-          if (p.skill === 'schild') sys.kill(e);
-          else if (p.inv <= 0 && !(p.touchT > 0)) { sys.hurt((d.ram || SP.IMPACT.ram) * S.L.dmgMul, e); sys.kill(e); }
-          else if (p.hitT > 0) sys.kill(e);   // kurz nach einem Treffer: kein Schaden am Schiff, der Gegner zerschellt trotzdem
-        }
-      }
+      else sys.rammen(e, real);
       /* Wingmen: ein Zusammenstoß zerstört den Wingman (für den Rest der Mission) und den Gegner */
       if (!e.dead && !S.over && !e.def.rand && !e.def.nah) for (let wi = S.wings.length - 1; wi >= 0; wi--) {
         const w = S.wings[wi];
@@ -331,10 +338,11 @@
           S.wings.splice(wi, 1);
           FX.boom(w.x, w.y, S.ship.color, 1, 10, { extra: 6, shake: 5 }); FX.ring(w.x, w.y, 40, '#ff5566', 0.25); SP.audio.play('boom');
           S.texts.push({ x: w.x, y: w.y - 10, txt: 'WINGMAN LOST', color: '#ff5566', big: 'fund', life: 1.6, t0: S.t });
-          if (!e.boss) { sys.kill(e); break; }
+          if (!e.boss && !e.guard) { sys.kill(e); break; }
         }
       }
     }
+    sys.rammMerken();
   }
   function updateEnemyShots(dt) {
     const S = G.S, p = S.p, real = dt;
@@ -367,6 +375,6 @@
   }
 
   G.AI = enemyAI;
-  Object.assign(sys, { buildQueue: buildQueue, zielRang: zielRang, shotV: lvlV, aimFrom: aimFrom, leadFrom: leadFrom, eShot: eShot, fan: fan, spawnEnemy: spawnEnemy, spawnBrood: spawnBrood, clampX: clampX, countType: countType,
+  Object.assign(sys, { buildQueue: buildQueue, zielRang: zielRang, shotV: lvlV, aimFrom: aimFrom, leadFrom: leadFrom, eShot: eShot, grundTempo: grundTempo, fan: fan, spawnEnemy: spawnEnemy, spawnBrood: spawnBrood, clampX: clampX, countType: countType,
     splitEnemy: splitEnemy, updateWaves: updateWaves, updateEnemies: updateEnemies, updateEnemyShots: updateEnemyShots });
 })();

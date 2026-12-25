@@ -2,7 +2,7 @@
    Parameter liegen bis zur Umstellung der Schnittstelle in main.js.)
      ?dev=1|0           schaltet den Entwicklermodus für diesen Aufruf ein bzw. aus (SP.dev, js/core.js), ohne den Schalter im
                         Spielstand zu ändern; gespeichert wird dadurch nichts.
-     ?tab=werkbank      öffnet in der Werkstatt lager | haendler bzw. dort gleich waffen | meine | rezepte | werkbank | verkauf
+     ?tab=werkbank      öffnet in der Werkstatt lager | haendler bzw. dort gleich waffen | schiffe | meine | rezepte | werkbank | verkauf
                         (meine = entdeckte Rezepte, rezepte = neue zum Kaufen). Ändert
                         den Spielstand nicht und zählt deshalb nicht zu den Parametern, die das Speichern abschalten.
      ?etappe=2          zusammen mit ?test=<index>: startet die Mission bei dieser Etappe (ohne Angabe bei der ersten)

@@ -111,7 +111,9 @@ Das Aussehen der Waffen steht in Abschnitt 8.
 - [V] Knöpfe im Flug lösen beim Aufsetzen aus, genau einmal je Berührung, und leuchten dabei auf. Das Auslösen einer aufgeladenen Waffe vibriert kurz, wo das Gerät es kann.
 - [A] Alle Knöpfe im Flug (Waffen, Co-Pilot, Skill) liegen zusammen als ein bündiger Block in einer unteren Ecke, üblich links; die andere Hand steuert. Unter Optionen, auch in der Pause, tauscht „Ich steuere mit: rechts / links“ die Seite. Keine Einstellung teilt den Block. [V] Der Skill ist der größte Knopf und sitzt in der Ecke. Bis vier Knöpfe stehen in einer Reihe, mehr in zwei; die Zahlen laufen immer von links nach rechts. Fliegt das Schiff darunter, wird der Block durchsichtiger. Fundmeldungen stehen über dem Block. Bestehende Spielstände beginnen einmalig mit „rechts“, danach gilt die eigene Wahl.
 - [A] Flugverhalten leicht träge, „minimal wie ein echtes Flugzeug": leichte Beschleunigung, leichtes Abbremsen, dezente Schräglage in der Kurve.
-- [V] Beim Ziehen fliegt das Schiff höchstens 2,5-mal so schnell wie sein Tempo (`SP.ZIEHEN`). Kleine Bewegungen folgen dem Finger unverändert direkt, nur weite, schnelle Sprünge dauern etwas länger.
+- [A] Treffer am eigenen Schiff sollen spürbar sein: wegstoßen, kurz betäuben, ab und zu eine Waffe 2 s ausfallen lassen, dazu ein wuchtiger Ton statt „Piep“. [V] Gebaut, gestaffelt nach Schwere: Stoß ab 2,5 %, Betäubung 0,15 bis 0,42 s ab 5 %, Waffenausfall frühestens alle 7 s; Stufe 1 ohne Betäubung, Stufe 2 milder. Mehrere Sperren zählen nie zusammen, es gilt die längere (`SP.IMPACT`, `BALANCE.md` 23).
+- [V] Das Schiff folgt dem Finger eins zu eins (`SP.FINGER` 1, vorher 1,25).
+- [V] Beim Ziehen fliegt das Schiff höchstens 1,8-mal so schnell wie sein Tempo (`SP.ZIEHEN`). Kleine Bewegungen folgen dem Finger unverändert direkt, nur weite, schnelle Sprünge dauern etwas länger.
 - [A] Kein Gummiband: Beim Abbremsen wird das Schiff nie zurückgezogen. Es rollt aus und bleibt stehen, wo es zum Stillstand kommt.
 - [V] Tasten: Leertaste = Skill, 1–5 = Waffenknöpfe von links nach rechts, 6 = Waffe des Co-Piloten, P oder Esc = Pause.
 
@@ -137,6 +139,9 @@ Das Aussehen der Waffen steht in Abschnitt 8.
 - [A] Kernschmelze, Ergänzung vom 24.12.2026: „Kann schon jeder Schuss sehr aufheizen. Ich meinte, dass es dadurch nicht sinnvoll ist, alle Geschütze zu killen, sondern nur wenige. Z. B. gibt's welche, die Projektile schießen, und andere zielsuchende Raketen. Die muss man abschießen, die anderen kann man ignorieren und ausweichen.“ [V] Die Hitze richtet sich nach dem möglichen Schaden eines Schusses, damit alle Waffenarten vergleichbar heizen (`KAMPAGNE.md`, Abschnitt 2).
 - [A] Die Kampagne passt am Handy auf eine Seite, ohne zu rollen. [V] Eine Tafel je Mission (heute zehn, nach dem Umbau elf) mit Nummer, Name und Bild der Welt, dazu nach dem Ende eine für den Rückblick. Zeichen: Haken = geschafft, Schloss = gesperrt, Balken = Etappen eines laufenden Einsatzes, Waffe = Bosswaffe erbeutet. Ein Tipp zeigt im Blatt daneben oder darunter Beschreibung, Boss, Prämie, Etappen und den Startknopf. Gewählt ist beim Öffnen der laufende Einsatz, sonst die nächste offene Mission. Im Blatt stehen auch eine wartende Verstärkung und ein bezahlbares stärkeres Schiff.
 - Gebaut sind zehn Missionen in der alten Reihenfolge; auch die Nummern in den folgenden Punkten sind die alten: Trümmerfeld, Ionen-Nebel und Zitadelle sind [A], Minengürtel, Schwarmträger, Schlund, Spiegelmeer, Zwielicht, Treibjagd und Herzwerk hat das Leveldesign ergänzt [V].
+- [A] Neuer Gegner „Rivale“ (Arbeitsname), 25.12.2026, noch nicht gebaut: in einer Mission Zwischengegner, in einer späteren Endgegner. So klein und so wendig wie das eigene Schiff, dadurch schwer zu treffen. Er hat einen Schild und einen Tarnmodus: Währenddessen verlieren zielsuchende Waffen ihn für eine Weile, und sein Schild lädt nach.
+- [A] Der Rivale benutzt ausschließlich Waffen, die es auch für den Spieler gibt, und lässt sie fallen: sechs Waffen, davon zwei oder drei zum Aufladen, der Rest dauerhaft feuernd. Die dauerhaft feuernden schießen bei ihm in Salven oder machen nur sehr wenig Schaden. Fast alle sind Waffen, bei denen man zielen muss; höchstens eine der aufladbaren sucht ihr Ziel. Sie ist so schnell und agil wie Suchplasma-Schrot, man kann ihr kaum ausweichen, dafür macht sie weniger Schaden.
+- [V] Abgrenzung zum Spiegelbild: Das Spiegelbild trägt die Ausrüstung des Spielers, der Rivale hat ein eigenes Schiff und eine eigene, feste Ausrüstung. Zuerst wird er als Szenario fliegbar, danach kommt er in die Kampagne.
 - [V] Mission 7 Spiegelmeer: Spiegelplatten und die Wände der Spiegelgasse werfen Geschosse beider Seiten genau einmal zurück; abgeprallte Gegnergeschosse sind langsamer, hell umrandet und fliegen nie nach oben. Neuer Gegner Ebenbild (fliegt spiegelbildlich zum Schiff). Boss Narziss mit Photonenfächer und Prismen-Railgun.
 - [V] Mission 8 Zwielicht: Das Umfeld wirkt aufs Schiff – Sonnenstürme, vor denen nur der Schatten einer Schildplatte schützt, eine Nachtseite mit besserer Kühlung und schlechter Sicht, eine wandernde Grenze zwischen heiß und kalt. Neuer Gegner Glutling (hinterlässt einen Glutfleck). Boss Janus mit Supernova und Frosthagel.
 - [A] Ab Mission 7 braucht der Auftraggeber 2,5 bis 3,5 Versuche; man muss sich ständig bewegen. [V] Dafür laufen neben den Wellen angekündigte Angriffe: Randgeschütze, Kreuzfeuer in Bahnen, Peilstrahlen und Schüsse mit Vorhalt (`MISSIONEN.md`, Abschnitt 3.8).
@@ -216,7 +221,13 @@ Gebaut für die Missionen 1 bis 6: Mission 1 hat eine Etappe, die Missionen 2 bi
 - [A] Bosse können gegen den stärksten Waffentyp des Spielers widerstandsfähig sein, zum Beispiel gegen Blitz, Feuer oder Licht. [V] Betroffen ist nur der Stoff mit dem größten Anteil am Schaden der eingebauten Waffen, er richtet 40 % weniger an; alle anderen wirken voll, und das Spiel zeigt die Resistenz beim Auftritt offen an. Noch nicht gebaut.
 - [A] Das Spiel ist komplett auf Englisch, ohne Sprachumschalter. Kommentare und Dokumente bleiben deutsch.
 - [A] Das Spiel soll als Android-App im Play Store erscheinen.
-- [A] Es gibt Achievements. Ausgestaltung offen, Vorschlag in `IDEEN.md`. Noch nicht gebaut.
+- [A] Es gibt Achievements.
+- [V] 65 Stück in sieben Gruppen (Campaign, Skill, Discovery, Endless, Crazy, Secret, Special Ops). Kein Schinden, nichts dauerhaft Verpassbares, keine Rezepttipps, keine Bedingung mit einer bestimmten Fusion. Geheime zeigen bis dahin nur „???“. Die der Konzepte erscheinen erst, wenn deren Mission in der Kampagne ist.
+- [V] Gezählt wird nur im echten Spiel, nie in Szenarien, Proben, Testgelände, Messläufen oder mit Entwicklerhilfen. Was ein älterer Spielstand belegt, wird beim ersten Laden gutgeschrieben, mit einer gesammelten Meldung.
+- [A] Kein Geld als Belohnung für Achievements oder Medaillen. Bereits Gutgeschriebenes bleibt. [V] Einzige Ausnahme als Scherz: 1 Credit bei „Dragon’s Hoard“.
+- [V] Belohnung ohne Wirkung im Spiel: neun Lackierungen für alle Schiffe, im Hangar wählbar, nie Rot oder Magenta, und fünf Titel, wählbar auf der Achievements-Seite. Nachbilder und Spiegelgegner behalten die Werksfarbe.
+- [V] Medaillen je Mission: Bronze für den Sieg, Silber und Gold nach Treffern je Minute über alle Etappen (`SP.MEDAILLEN`), Gold nur ohne Zerstörung in diesem Durchgang. Die beste bleibt; sie steht auf der Tafel der Mission.
+- [V] Einblendung klein oben in der Mitte, im Kampf gegen Boss oder Wächter erst danach.
 - [A] Schleichflug „Schlafende Riesen“: so dunkel, dass man ohne Licht fast nichts sieht; mit Licht sieht man nur einen Teil des Bildschirms. Der Flug ist recht kurz, und man muss wirklich hoffen, die Riesen nicht zu wecken. Ein für diese Stelle viel zu starkes Schiff wie die Aegis darf sie töten. Umgebaut am 24.12.2026.
 - [A] Bosse dürfen einen Angriff haben, dem man nicht ausweichen kann und für den man die Schockwelle braucht, um ohne Schaden vorbeizukommen. Baustein „Geschosswand“ in Arbeit.
 - [A] Der Flugbericht misst die zurückgelegte Strecke, getrennt nach Fläche und Boss. Mit dem Daumen am Handy ist das Schiff vermutlich noch zu schnell; das wird nach den Messwerten entschieden.
@@ -257,18 +268,25 @@ Gebaut sind heute diese Typen. [V] Das Leben ist der Grundwert vor dem Faktor de
 
 ### Zusammenstoß
 
-- [A] Stößt das Schiff gegen einen Gegner, nimmt es Schaden und der Gegner wird zerstört.
+- [A] Gegner sind in jedem Fall zu vermeiden: Jeder Zusammenstoß, auch mit einem kleinen, leichten Gegner, leert mindestens den ganzen Schild.
+- [A] Durch Gegner kann man nicht hindurchfliegen. Kleine, leichte Gegner gehen dabei kaputt, das Schiff fliegt weiter. Mittelschwere (etwa mit eigenem Schild), Zwischengegner und Bosse gehen nicht kaputt: Das Schiff stößt an und prallt zurück.
+- [A] Nach dem Anstoßen blinkt das Schiff rund 2 Sekunden, schießt nicht und ist unverwundbar, damit man seinen Weg korrigieren kann. Der Gegner darf beiseitegestoßen werden.
 - [A] Ein getroffener Wingman wird zerstört.
 - [V] Einzelheiten:
 
 | Thema | Regel [V] |
 |---|---|
-| Schaden am Schiff | 24 × Schadensfaktor der Mission (Stachel 30), bei einem Boss 34 × Schadensfaktor, höchstens 34 % von Hülle und Schild; erst Schild, dann Hülle |
-| Bosse und Zwischengegner | werden durch den Zusammenstoß nicht zerstört |
+| Schaden am Schiff | Schild leer, dazu Hülle in Anteilen der höchsten Hülle: klein 0 %, mittel 15 %, Zwischengegner 30 %, Boss 40 %; war der Schild leer (höchstens 10 % gefüllt) oder aus, mindestens 25 %. Unabhängig von Mission, Ausbau und dem Höchstschaden je Treffer |
+| Anfang | in Stufe 1 und 2 nur der halbe Hüllenschaden (`SP.RAMM.mild`) |
+| Klassen | mittel: Radius ab 17, Leben ab 55 (Grundwerte) oder eigener Schild; alles darunter ist klein. Meteoriten, Wände und Tanks sind Gelände, Randgeschütze rammen nicht |
+| Abprall | rund 80 Einheiten in 0,25 s vom Gegner weg, dorthin, wo Platz ist, solange ohne Steuerung; Bosse schleudern weiter. Mittlere Gegner weichen bis zu 52 Einheiten und kehren weich auf ihre Bahn zurück, Zwischengegner zucken, Bosse und ortsfeste stehen |
+| Schutz danach | 2 s unverwundbar ohne Waffen und Fähigkeit, bei kleinen Gegnern 0,8 s ohne Feuerstopp. Wer weiter drückt, bleibt am Rand des Gegners stehen; hält die Berührung danach an, zählt ein neuer Zusammenstoß |
+| Blinken | höchstens 5 Wechsel je Sekunde; bei „Bewegung reduzieren“ gleichmäßig durchscheinend |
+| Beute | ein gerammter Gegner hinterlässt höchstens eine kleine Münze |
 | Wingman | Der Zusammenstoß mit einem Gegner zerstört Wingman und Gegner. Gegnerische Geschosse und Gelände treffen Wingmen nicht. |
-| Skills | Im Schutzimpuls zerstört die Berührung jeden normalen Gegner ohne Schaden am Schiff. Im Phasenmodus gibt es keinen Zusammenstoß. |
+| Skills | Im Schutzimpuls zerstört die Berührung kleine Gegner und stößt mittlere ab, ohne Schaden am Schiff. Im Phasenmodus gibt es keinen Zusammenstoß. |
 
-- Gebaut: Auch in den 0,35 s Unverwundbarkeit nach einem Treffer zerstört der Zusammenstoß den Gegner, dann ohne Schaden am Schiff.
+- Gebaut: Die 0,35 s Unverwundbarkeit nach einem Geschoss schützen nicht vor einem Zusammenstoß.
 
 ### Trefferwirkungen
 
@@ -329,6 +347,9 @@ Zwischengegner sind nicht gebaut.
 ### Endlosmodus (entworfen)
 
 - [A] Es gibt einen Endlosmodus. Man spielt ihn mit seinem erspielten Schiff oder beginnt von null.
+- [A] Entscheidung vom 25.12.2026: Der Endlosmodus ist wirklich endlos und kein Roguelike. Eine Niederlage beendet ihn nie. Man wiederholt die Etappe, bis das Geld für eine Aufrüstung reicht, mit der man sie schafft; niemand muss von vorn beginnen. Das gilt für das ganze Spiel.
+- [A] Er soll vor allem Spaß machen und am Ende ein krasses Effektgewitter werden, das die Spieler auch wirklich erreichen.
+- [A] Anspruch entsteht über Auszeichnungen und den eigenen Vergleich: Achievements etwa für „bis Etappe 10, ohne zu sterben“. Idee: reine Flugzeit bis Etappe 10, 20, 30, dazu möglichst wenige Wiederholungen, damit man den eigenen Versuch verbessern kann.
 - [A] Der Endlosmodus steht im Hauptmenü, nicht in der Kampagne. [V] Vor Mission 3 ist der Knopf gesperrt und sagt es, ein ruhender Lauf heißt dort „Lauf fortsetzen“ mit der Etappe. Zurück und das Ende eines Laufs führen ins Hauptmenü. Das Hauptmenü passt am Handy ohne Rollen, auch im Querformat.
 - [A] Er besteht immer aus Etappen; dazwischen kann man das Schiff in der Werkstatt pflegen.
 - [A] Waffen und Geräte lassen sich im Endlosmodus endlos aufwerten. Die Gegner werden im gleichen Maße immer stärker.
@@ -358,7 +379,7 @@ Gebaut sind zwölf Schiffe. [V] Alle Werte sind Vorschläge. „Frei nach“ nen
 | Stilett | Scharfschütze | 12 000 | – | 1 | 65 | 50 | 340 | ×1,25 | 12 | ×2,0 | ×1,1 | 10 % | Zielerfassung (16 s) |
 | Elster | Sammler | 20 000 | – | 2 | 80 | 60 | 315 | ×1,25 | 15 | ×1,2 | ×1,05 | 5 % | Magnetpuls (20 s) |
 | Igel | kleiner Panzer | 24 000 | – | 2 | 105 | 40 | 245 | ×1,0 | 16 | ×1,1 | ×1,0 | 5 % | Schutzimpuls (18 s) |
-| Phantom | schneller Abfangjäger | 25 000 | – | 3 (1 hinten) | 100 | 75 | 360 | ×1,15 | 17 | ×1,35 | ×1,25 | 12 % | Phasenmodus (12 s) |
+| Phantom | schneller Abfangjäger | 25 000 | – | 3 (1 hinten) | 100 | 75 | 360 | ×1,15 | 20 | ×1,35 | ×1,25 | 12 % | Phasenmodus (12 s) |
 | Falke | Krit-Jäger | 56 000 | 3 | 3 | 105 | 65 | 335 | ×1,2 | 14 | ×1,35 | ×1,1 | 25 % | Zielerfassung (16 s) |
 | Tandem | Zweisitzer | 66 000 | 3 | 2 | 105 | 65 | 300 | ×1,2 | 17 | ×1,3 | ×1,05 | 6 % | Doppelschlag (14 s) |
 | Salamander | Hitzespezialist | 74 000 | 3 | 3 | 115 | 60 | 280 | ×1,15 | 26 | ×1,2 | ×1,25 | 5 % | Überladung (16 s) |
@@ -701,6 +722,8 @@ Gebaut ist eine erste Fassung mit Rohstoffen, Trägern und Formgebern (oben). Mi
 - [A] Auch für die Kühlung gibt es Upgrades.
 - [V] Hitze je Geschoss: Geschoss 2,1, Energieblase 3,5, Flamme 0,75, Strahl 3,75, jeweils mal dem Hitzefaktor der Waffe.
 - [A] Die eingebaute Feuerrate lässt sich je Waffe in der Werkstatt drosseln, auch an der Zwischenstation. [V] Kostenlos und jederzeit, von 0 bis zur eingebauten Stufe und zurück. Schaden, Hitze und Schussfolge folgen der gestellten Stufe; eingebaut, Besitz und Verkaufswert bleiben. [A] Der Knopf Feuerrate ist geteilt: oben Plus, unten Minus, einen eigenen Regler gibt es nicht. [V] Dazwischen zehn Felder: genutzte Stufen gefüllt, gedrosselte umrandet. Plus nimmt zuerst die Drosselung zurück („auf 5“, kostenlos) und kauft erst danach; ein Preis steht nur da, wenn der Tipp Geld kostet. Nach einem kostenlosen Tipp ruht das Kaufen 0,7 s, damit ein Doppeltipp nichts kauft.
+- [A] Auch die Waffenstufe lässt sich sehr einfach senken und wieder anheben, genau wie die Feuerrate (25.12.2026, gebaut). Grund: Auf kleinen Schiffen begrenzt oft die Energiezufuhr, nicht der Preis. Das ist gewollt und soll so bleiben. [V] Kostenlos und jederzeit, auch an der Zwischenstation; Besitz und Verkaufswert bleiben.
+- [A] Die Phantom (25.000) soll ihre Hitze etwas besser abführen, sodass man mit drei Waffen einigermaßen klarkommt (25.12.2026, gebaut: Kühlung 17 → 20, `BALANCE.md` 24).
 - [A] Die Werkstatt warnt, wenn die Bewaffnung kein Dauerfeuer erlaubt, und rot, wenn sie zu schnell überhitzt. [V] Kein Hinweis bei Dauerfeuer, gelb mit einem Ausrufezeichen über 20 s, rot mit zwei bis 20 s, immer mit Sekunden und ohne Aufklappen. Der Knopf Feuerrate zeigt die Marke schon vor dem Kauf, wenn der Ausbau die Stufe verschlechtert. Ein Tipp auf die Marke erklärt sie und bietet „Passend drosseln“: Alle Waffen werden kostenlos so gestellt, dass Dauerfeuer durchhält, danach geht „Rückgängig“. Reicht das nicht, heißt der Knopf „So weit wie möglich drosseln“ und nennt Kühler als Ausweg. Spielstände von vor der stärkeren Hitze bekommen in Werkstatt oder Zwischenstation einmal einen Hinweis mit demselben Knopf, wenn das Schiff rot warnt.
 - [V] Bei 100 ist die gesamte Bewaffnung gesperrt, bis die Hitze auf 70 gefallen ist. Superwaffen heizen erst beim Auslösen.
 
@@ -755,6 +778,8 @@ Aufteilung für Handy, Tablet und PC sowie die weitere Bedienung: `WERKSTATT.md`
 
 ### Hangar
 
+- [A] Schiffe kauft man in der Phase zwischen den Runden, direkt aus der Werkstatt heraus, ohne Umweg über das Hauptmenü. Der Schiffskauf ist ein fester Bestandteil des Spiels und muss von Anfang an sichtbar sein, nicht erst mit dem zweiten Schiff (25.12.2026, gebaut). [V] Beim Händler gibt es dafür eine Abteilung „Schiffe“, die Schiffsleiste der Werkstatt ist immer da; nach Kauf oder Zurück landet man wieder in der Werkstatt.
+
 - [V] Entworfen: Der Hangar dient nur noch dem Vergleichen, Kaufen und Wählen von Schiffen. Gebaut: Reiter „Schiffe“ mit Klassen, Vergleich zum aktiven Schiff, Kauf (mit Rückfrage bei mehr als der Hälfte der Credits) und Wechsel; Reiter „Ausbau“ mit den Attributen. Gesperrte Schiffe nennen die Mission, ab der es sie gibt. Die Ausrüstung liegt in der Werkstatt.
 
 ### Prüfstand (Entwicklermodus)
@@ -762,6 +787,7 @@ Aufteilung für Handy, Tablet und PC sowie die weitere Bedienung: `WERKSTATT.md`
 - [A] Ein Schiff frei zusammenstellen und damit in eine beliebige Mission starten. [V] Wählbar sind Schiff, Waffen je Platz mit Stufe, Feuerrate, Krit und Kühler, Geräte, Ausbau, Wingmen; Schnellwahl „Alles leer", „Mittel", „Voll" und „Mein Schiff". Hitze gegen Kühlung und Energie stehen immer im Bild.
 - [V] Start in jeder Etappe jeder Mission oder direkt beim Wächter bzw. Boss. Danach zurück in den Prüfstand; die letzten acht Zusammenstellungen bleiben, jede lässt sich als Text weitergeben.
 - [V] Streng getrennt vom Spielstand: kein Geld, keine Beute, kein Fortschritt, auch nicht bei Absturz oder Neuladen. Im Bericht sind solche Flüge als Prüfstand vermerkt.
+- [A] Szenarien stehen für alle im Hauptmenü, nach Leveln geordnet, mit je drei Ausrüstungen. [A] Was sie kosten dürfen, folgt aus dem Geld, das man bis dahin verdient hat: „Tight“ hat die Vormission gerade geschafft, „Fitting“ hat dazu einmal wiederholt, „Strong“ noch einmal. [V] Beträge und Herleitung stehen in `GELDKURVE.md`; Mission 7 bis 11 sind bisher Sollwerte. [A] Die Frage nach dem Geld im Fragebogen entfällt. Der Weg über den Prüfstand in der nächsten Zeile ist überholt.
 - [V] Szenarien: Über den Prüfstand sind die 30 Prüfszenarien erreichbar, als ganze Mission oder nur die Bossetappe. Nach jedem Flug stehen oben zehn Kennzahlen, darunter ein Gesamturteil („zu leicht“, „genau richtig“, „zu schwer“), freiwillig einzelne Urteile zu Gegnern, Boss und Geld, ein Notizfeld und aufklappbar alle Messwerte; ein Tipp führt zum nächsten Szenario. Die Liste zeigt die eigenen Urteile; sie stehen auch im Exporttext.
 - [V] Spiegelbild (Probe im Prüfstand, Vorstufe von Mission 9 in `KAMPAGNE.md`): Der Gegner ist das eigene Schiff mit genau den eingebauten Waffen, spiegelverkehrt gesteuert. Zuerst erscheinen Ebenbilder mit je einer dieser Waffen, dann das Duell: Phase 1 mit zwei Waffen, Phase 2 mit allen und der nachgeahmten Schiffsfähigkeit, zuletzt zerbricht das Bild in zwei Teilbilder und Narziss. Wer das Bild in einen Eiszapfen lenkt, zerschlägt seinen Schild und lähmt es kurz. Sein Leben folgt dem eigenen Schaden, seine Angriffe den Regeln für Gegnerwaffen (angekündigt, begrenzt). Umrüsten geht nach jedem Versuch mit einem Tipp; der Spielstand bleibt unberührt.
 - [A] Flugbericht, 24.12.2026: „Da müssten mehr Metriken drinstehen. Es fehlt eine Möglichkeit, dir die Metriken rüberzukopieren. Dauer, gesamter verursachter Schaden, gesammeltes Geld, gesammelte Upgrades, zerstörte Gegner, Dauer für Endgegner. Und weitere Metriken. Werde kreativ. Lieber zu viele Daten sammeln. Alles dokumentieren, auch Waffen, Schiff. Falls das Szenario mal geändert wird. Parameter des Szenarios, der Welt und Ausstattung, Preis der Ausstattung.“ [V] „Bericht kopieren“ (und „Teilen“, wo das Gerät es kann) nach jedem Szenario, „Alle Berichte kopieren“ in der Liste, je Szenario der letzte Flug. Der Text enthält Szenario mit Prüfsumme, Welt, Ausrüstung samt heutigen Neupreisen, Gerät, Messwerte je Abschnitt (Wellen, Wächter, Boss), Urteile und Notiz, sonst nichts über die Person. Nach Flügen der Kampagne gibt es den Knopf nur im Entwicklermodus. Gespeichert werden dort die letzten 20 Flüge, Verlauf und Ausrüstung im Einzelnen nur beim letzten. Das Mitschreiben ändert am Flug nichts.
@@ -822,7 +848,7 @@ Gebaut [V]:
 
 | Thema | Regel |
 |---|---|
-| Startkapital | 3 000 |
+| Startkapital | 0 (`GELDKURVE.md`) |
 | Einnahmen je Sieg, ohne Erstbonus | rund 17 000 / 34 000 / 52 000 / 95 000 / 138 000 / 202 000 / 317 000 / 560 000 / 765 000 / 1 160 000 in Mission 1 bis 10, samt Prämie (`BALANCE.md` 17.7) |
 | Münzen | sechs Aussehen nach Wert, von der kleinen Münze bis zum Sternkern; zählen erst beim Einsammeln, nach einem Sieg automatisch |
 | Prämie und Erstbonus | nur bei einem Sieg; der Erstbonus einmal je Mission |

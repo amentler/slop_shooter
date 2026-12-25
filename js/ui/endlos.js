@@ -53,12 +53,7 @@
     if (dinge.length > 3) zeig.push('<span class="st-find"><b>+' + (dinge.length - 3) + '</b></span>');
     return (zeig.length ? '<div class="st-finds">' + zeig.join('') + '</div>' : '') + (pts.length ? '<p class="dim el-kurz">Ship improved: ' + esc(pts.join(', ')) + '</p>' : '');
   }
-  /* Rückfrage am Knopf selbst: der erste Tipp fragt, der zweite (nicht im selben Atemzug) bestätigt */
-  function sicher(el, text) {
-    const now = Date.now(), t = el ? +el.dataset.sure || 0 : 1;
-    if (el && !t) { el.dataset.sure = now; el.classList.add('danger'); el.textContent = text; return false; }
-    return !el || now - t > 400;
-  }
+  const sicher = SP.ui.h.sicher;
 
   /* ---------- Ansicht ---------- */
   function rang(art, et, g, pkt) { return 'Stage ' + et + ' · ' + (art === 'neu' ? SP.util.fmt(pkt) + ' points' : 'Danger ' + gef(g)); }   // schiff misst sich an der Gefahr, neu an Etappe und Punkten
@@ -268,13 +263,14 @@
   });
 
   /* ---------- Einhängen in die übrigen Ansichten ---------- */
-  const show = UI.show, back = A.back, go = UI.goButton, start = A.start;
-  function imLauf(v) { return !!SP.endlosAktiv() && (v === 'werkstatt' || v === 'hangar'); }
+  const ziel = UI.zurueckName, show = UI.show, back = A.back, go = UI.goButton, start = A.start;
+  function imLauf(v) { return !!SP.endlosAktiv() && (v === 'werkstatt' || v === 'hangar') && !UI.schiffe.offen(); }   // aus der Schiffsansicht der Werkstatt geht es erst ins Dock
+  UI.zurueckName = function () { return imLauf(UI.view()) ? 'Station' : ziel(); };
   UI.show = function (v) {
     if (v !== 'endlos') aus = null;
     if (SP.root && SP.endlosAktiv() && DRIN.indexOf(v) < 0) SP.act.endlosVerlassen();   // Menü, Kampagne, Optionen: der Lauf ruht
     show(v); menu();
-    if (imLauf(v)) document.querySelector('#scr-panel [data-act="back"]').textContent = '‹ Station';
+    UI.zurueckKnopf();
   };
   A.back = function () { if (imLauf(UI.view())) UI.show('endlos'); else back(); };
   /* Startknopf im Dock der Werkstatt: im Lauf die nächste Etappe statt der nächsten Mission */
@@ -320,7 +316,7 @@
   function tragen(art, c, nr) {
     const R = SP.endlosReferenz(art, c, nr), N = SP.ENDLOS.veredelung.referenz, s = SP.save, f = s.ships[s.ship].fit, vw = Math.floor(R.waffen.n), vg = Math.floor(R.geraete.n), l = [];
     let n = 0;
-    s.slots = s.slots.map(function (k) { if (!k || n++ >= N.nWaffen) return k; const p = SP.parseKey(k), nk = SP.key(p.id, p.lvl, p.rate, p.crit, p.soll, vw); s.inv[nk] = 9; return nk; });
+    s.slots = s.slots.map(function (k) { if (!k || n++ >= N.nWaffen) return k; const p = SP.parseKey(k), nk = SP.key(p.id, p.lvl, p.rate, p.crit, p.soll, vw, p.stell); s.inv[nk] = 9; return nk; });
     ['armor', 'shield', 'cooler', 'gen'].forEach(function (art) { f[art].forEach(function (k, i) { if (k) l.push([art, i]); }); });
     l.slice(0, N.nGeraete).forEach(function (x) { const p = SP.parseGear(f[x[0]][x[1]]), nk = SP.gearKey(p.id, p.lvl, vg); s.gear[nk] = 9; f[x[0]][x[1]] = nk; });
     return [vw, vg];

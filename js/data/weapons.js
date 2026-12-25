@@ -371,6 +371,9 @@
      einmal ab; zeigen = so viele Abpraller je Zehntelsekunde bekommen einen Ring; kette = höchstens so weit springt ein Blitz nach dem Abprall */
   SP.GUMMI = { schaden: 0.75, wieder: 0.3, weite: 260, eng: -0.35, stufen: 3, max: { bullet: 5, orb: 5, flame: 3, beam: 3, front: 2 }, flamme: 0.12, viele: 130, zeigen: 3, kette: 1 };
   SP.HOMING_DMG = 0.55;   // Schadensfaktor zielsuchender Geschosse
+  /* Dazu für jede Waffe mit lenkenden Geschossen, auch die von Hand gebauten (SP.buildWeapon): Sie treffen fast immer, gerade Waffen im Flug nur
+     zu 20 bis 30 %. Wer selbst zielt, soll bei gleichem Aufwand etwas mehr Schaden ans Ziel bringen (BALANCE.md 22.5). */
+  SP.SUCH_SCHADEN = 0.85;
   SP.SCHWENK = 0.13;      // Sekunden, in denen ein Dauerstrahl, der sich selbst ausrichtet, zum nächsten Ziel schwenkt
   SP.AIMING_DMG = 0.7;    // Schadensfaktor von Strahlen und Flammen, die sich selbst ausrichten
   /* Farben eigener Projektile. Gold (Münzen) und Rot bis Magenta (Gegnerschüsse) sind tabu; Strahlen und Flammen sind frei. Jeder Eintrag:

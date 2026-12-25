@@ -181,6 +181,21 @@
       hoch.hpMul === r3((14 + E.steig.lebenMehr * (hoch.endlos.g - 10)) * rh.waffen.f) && hoch.dmgMul === r3((18 + E.steig.schadenMehr * (hoch.endlos.g - 10)) * rh.geraete.f) && hoch.endlos.tempo === 1.2 && hoch.endlos.schuss === 1.6 && hoch.endlos.takt === 1.3 && tief.endlos.tempo === 1 && plan(lauf('neu', 7, 10), 5, 0).endlos.bossHp < plan(lauf('neu', 7, 10), 10, 0).endlos.bossHp);
     ok('EP Vorgriff: mit Schiff enden Einnahme und Drop-Zeile bei Mission C + 1', (function () { const x = plan(lauf('schiff', 3, 3), 31, 0), y = plan(lauf('schiff', 3, 3), 36, 0); return x.endlos.g > 6 && x.endlos.dropZeile === 4 && Math.abs(y.endlos.einnahme.gesamt / x.endlos.einnahme.gesamt - 1) < 0.01; })());
 
+    /* Entlastung der Etappe 3 */
+    const X = E.entlasten, voll = X.etappen, zahl = function (P) { return P.waves.reduce(function (n, w) { return n + w[2]; }, 0); };
+    let mit = 0, ganzeZahl = 0, nurDort = true, sonstGleich = true, dieselben = true;
+    try {
+      for (let i = 1; i <= 40; i++) {
+        const l = lauf(i % 2 ? 'schiff' : 'neu', i * 7919, 3 + i % 8); X.etappen = voll; const u = plan(l, 3, 0), v = [2, 4, 8].map(function (n) { return js(plan(l, n, 0)); });
+        X.etappen = {}; const o = plan(l, 3, 0); mit += zahl(u); ganzeZahl += zahl(o);
+        o.waves.forEach(function (w, j) { const x = u.waves[j]; if (x[0] !== w[0] || x[1] !== w[1] || x[2] > w[2]) dieselben = false; if (x[2] !== w[2] && (w[0] < 30 || w[0] >= 54)) nurDort = false; });
+        if (js(u.druck) !== js(o.druck) || js(u.terrain) !== js(o.terrain) || u.endlos.einnahme.gesamt !== o.endlos.einnahme.gesamt || js(SP.endlosWeg(u)) !== js(SP.endlosWeg(o))) dieselben = false;
+        if (js([2, 4, 8].map(function (n) { return js(plan(l, n, 0)); })) !== js(v)) sonstGleich = false;
+      }
+    } finally { X.etappen = voll; }
+    const we = 100 * (1 - mit / ganzeZahl);
+    ok('EP Etappe 3 hat 3 bis 4 % weniger Gegner (' + we.toFixed(1) + ' %), nur zwischen 30 und 54 s; Wellen, Randdruck, Gelände, Einnahme und Verlauf bleiben, ebenso die Etappen 2, 4 und 8', we >= 3 && we <= 4 && nurDort && dieselben && sonstGleich);
+
     /* Wegeintrag und Ersatzetappe */
     const w = SP.endlosWeg(p), vorher = js(p);
     ok('EP Wegeintrag: reine Funktion; Nummer, Karte, Thema, Boss, Geländeart und die Wellenkarten je Abschnitt', js(p) === vorher && w.nr === 4 && w.karte === 0 && w.th === p.id && w.boss === null && w.gel === p.endlos.gelaende && w.w.length === 5 && w.w[2].length === 0 && w.w[0].length > 0 && js(JSON.parse(js(w))) === js(w) && SP.endlosWeg(plan(L1, 5, 0)).boss === plan(L1, 5, 0).boss);

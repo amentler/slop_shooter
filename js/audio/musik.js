@@ -268,13 +268,12 @@
       tm = setTimeout(function () { tm = 0; try { step(ctx, work); } catch (e) { busy = false; jobs.shift(); } }, GAP);
     }
     const A = {};
+    let vor = null;   // Missionsstück, zu dem Boss und Fanfaren schon vorgemerkt sind
     A.want = function (id, gentle, boss) {
-      soft = !!gentle;
-      if (id === wanted) return;
-      wanted = id;
-      if (id) need(id, true);
-      if (id && !soft && !B.list[id].heat) { need(boss || B.boss); need('sieg'); need('niederlage'); }   // Boss und Fanfaren im Hintergrund, lange bevor sie dran sind
-      if (soft) coda = false;
+      const neu = id !== wanted; soft = !!gentle; wanted = id;
+      if (neu) { vor = null; if (id) need(id, true); }
+      if (id && !soft && !B.list[id].heat && vor !== id) { vor = id; need(boss || B.boss); need('sieg'); need('niederlage'); }   // Boss und Fanfaren im Hintergrund, lange bevor sie dran sind
+      if (neu && soft) coda = false;
     };
     A.coda = function () { coda = true; };
     A.jingle = function (id) { if (held || !complete(id) || ctx.state !== 'running') return false; jing = id; return true; };

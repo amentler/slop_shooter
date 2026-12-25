@@ -44,7 +44,7 @@
     for (let s = 1; s <= 8; s++) {
       const hz = s % 3 ? 60 : 30, r = flight(s, hz), a = [];
       if (!(r.way >= 0.4 * W)) a.push('Weg ' + r.way.toFixed(0)); if (r.out) a.push('außerhalb'); if (r.touch !== 1) a.push(r.touch + ' Treffer');
-      if (!(r.held >= 0.35 && r.held <= 0.55)) a.push('Kontrollverlust ' + r.held.toFixed(2)); if (!(r.left >= 0.75 && r.left <= 1)) a.push('Schutz ' + r.left);
+      if (!(r.held >= 0.35 && r.held <= 0.55)) a.push('Kontrollverlust ' + r.held.toFixed(2)); if (!(r.left >= 1.4 && r.left <= 1.7)) a.push('Schutz ' + r.left);
       if (!r.back) a.push('Steuerung kommt nicht zurück'); if (r.jump > 260) a.push('Sprung beim Übernehmen ' + r.jump.toFixed(0));
       if (s < 3 && flight(s, hz).log !== r.log) a.push('nicht wiederholbar');
       if (a.length) bad.push(s + ': ' + a.join(', '));
@@ -76,6 +76,41 @@
     const a = ram('drone'), b = ram('panzer'), c = shot(), d = shot({ push: 0.8 });
     const rain = field(0, 3, function (D, S) { const p = S.p; let held = 0, far = 0; for (let i = 0; i < 300; i++) { p.hull = S.st.hull; if (i % 6 === 0) SP.game.sys.hurt(1, { vx: 100, vy: 0 }); p.tx = 200; D.update(1 / 60); if (p.stunT > 0 || p.flingT > 0) held++; far = Math.max(far, Math.abs(p.x - 200)); } return { held: held, far: far }; });
     t.ok('W Ruck und Stoß gestuft: Drohne ' + a.toFixed(0) + ' < Panzer ' + b.toFixed(0) + ', Kugel ' + c.toFixed(0) + ' < schwere Kugel ' + d.toFixed(0) + '; Dauerbeschuss lässt die Steuerung', a > 15 && b > a * 1.6 && b > 60 && c > 4 && c < 14 && d > 30 && rain.held === 0 && rain.far < 25 && I.cap < 1);
+
+    /* Schwere: auch Treffer, die der Schild ganz schluckt, stoßen, betäuben und legen manchmal eine Waffe lahm */
+    const treffer = function (S, anteil, o) { S.p.inv = 0; SP.game.sys.hurt(anteil * (S.st.hull + S.maxShield), Object.assign({ vx: 100, vy: 0 }, o)); };
+    const schwer = function (anteil, stufe, saat) { return field(0, saat || 3, function (D, S) {
+      const p = S.p, r = {}; S.stufe = stufe; S.maxShield = p.shield = 1000; S.st.hull = p.hull = 100; const x = p.x; treffer(S, anteil); r.huelle = p.hull; r.stun = p.stunT; r.inv = p.inv; for (let i = 0; i < 40; i++) D.update(1 / 60); r.weg = p.x - x; return r; }); };
+    const k1 = schwer(0.01, 5), k2 = schwer(0.06, 5), k3 = schwer(0.14, 5), m1 = schwer(0.14, 1), m2 = schwer(0.14, 2);
+    t.ok('W Treffer auf den Schild wirken nach Schwere: ' + [k1, k2, k3].map(function (q) { return q.weg.toFixed(0) + ' Weg, ' + q.stun.toFixed(2) + ' s'; }).join(' < ') + '; Stufe 1 und 2 milder',
+      k1.stun === 0 && k1.weg < 14 && k2.stun > 0.1 && k2.weg > 20 && k3.stun > k2.stun && k3.weg > k2.weg * 1.4 && k3.stun <= I.stunMax && k3.huelle === 100 && m1.weg < m2.weg && m2.weg < k3.weg && m1.stun < m2.stun && m2.stun < k3.stun);
+    const kette = field(0, 5, function (D, S) {   // schwere Treffer, so oft es geht: nie zweimal hintereinander betäubt, vor jedem nächsten Treffer wieder Steuerung
+      const p = S.p, r = { still: 0, n: 0, wehrlos: 0 }; S.stufe = 9; let was = 0;
+      for (let i = 0; i < 1200; i++) { p.hull = S.st.hull; p.shield = S.maxShield; const inv = p.inv; if (inv <= 0) { if (p.stunT > 0) r.wehrlos++; SP.game.sys.hurt(0.2 * (S.st.hull + S.maxShield), { vx: 0, vy: 100 }); } D.update(1 / 60); if (p.stunT > 0) r.still++; if (p.stunT > was) r.n++; was = p.stunT; }
+      return r;
+    });
+    t.ok('W Dauerfeuer schwerer Treffer: höchstens ein Fünftel der Zeit betäubt, nie getroffen, solange man nicht lenken kann (' + JSON.stringify(kette) + ')', kette.n > 4 && kette.still < 240 && kette.wehrlos === 0);
+    const ausfall = function (saat, keys, anteil) { return field(0, saat, function (D, S) {
+      const p = S.p, r = { n: 0, log: '', schuss: 0, letzte: 0, dauer: 0 }; S.stufe = 9; S.weapons = SP.loadout(keys, S.st); let was = 0;
+      for (let i = 0; i < 2400; i++) {
+        p.hull = S.st.hull; p.shield = S.maxShield; p.heat = 0; if (i % 60 === 0) treffer(S, anteil); if (p.ausT > was) { r.n++; r.log += i + ':' + p.ausW + ' '; } was = p.ausT;
+        const w = p.ausT > 0 ? S.weapons[p.ausW] : null, f = w && w.fireT; if (p.ausT > 0) { r.dauer += 1 / 60; if (S.weapons.filter(function (x) { return x.on && !SP.game.sys.ausgefallen(x); }).length < keys.length - 1) r.letzte++; }
+        S.pb.length = 0; D.update(1 / 60); if (w && p.ausT > 0 && w.fireT !== f) r.schuss++;
+      }
+      r.gezaehlt = S.ber && S.ber.m ? S.ber.m.teile.reduce(function (n, a) { return n + a.wi[2]; }, 0) : r.n; return r;
+    }); };
+    const a1 = ausfall(7, ['blase:1', 'kanone:1', 'gewehr:1'], 0.12), a2 = ausfall(7, ['blase:1', 'kanone:1', 'gewehr:1'], 0.12), a3 = ausfall(7, ['blase:1'], 0.12), a4 = ausfall(7, ['blase:1', 'kanone:1'], 0.02);
+    t.ok('W Waffenausfall: genau eine Waffe schweigt rund 2 s, danach Pause, nie die letzte, leichte Treffer nie, wiederholbar (' + a1.n + '× in 40 s)',
+      a1.n >= 2 && a1.n <= 5 && Math.abs(a1.dauer / a1.n - I.ausfall.dauer) < 0.1 && a1.schuss === 0 && a1.letzte === 0 && a1.log === a2.log && a1.gezaehlt === a1.n && a3.n === 0 && a4.n === 0);
+    const sperre = field(0, 3, function (D, S) { const p = S.p, sys = SP.game.sys; S.stufe = 9; sys.sperren(2); treffer(S, 0.14); const lang = p.stunT; p.stunT = 0; p.effT = 0; treffer(S, 0.14); const kurz = p.stunT; sys.sperren(2); const beide = p.stunT; for (let i = 0; i < 123; i++) D.update(1 / 60); return [lang, kurz, beide, p.stunT]; });
+    t.ok('W Betäubung und andere Sperren zugleich: es zählt die längere, nie die Summe (' + sperre.map(function (x) { return x.toFixed(2); }).join(' / ') + ')', sperre[0] === 2 && sperre[1] > 0.2 && sperre[1] < 0.6 && sperre[2] === 2 && !(sperre[3] > 0));
+    /* Zwischen Felsen: Der Stoß sucht freien Raum, sonst bleibt es beim Ruck und die Steuerung bleibt */
+    const enge = field(0, 3, function (D, S) {
+      const p = S.p, sys = SP.game.sys, echt = sys.terrainHit, r = {}; S.stufe = 9; p.x = p.tx = 200; p.y = p.ty = 400; S.ter.push({ kind: 'nichts', x: 0, y: 0, w: 0, h: 0, r: 0, t: 0 });
+      sys.terrainHit = function (x, y, q) { return x + q > 240; }; treffer(S, 0.14); r.rechts = p.kvx * p.kt; r.stun = p.stunT;
+      p.kvx = p.kvy = p.effT = p.stunT = 0; sys.terrainHit = function () { return true; }; treffer(S, 0.14); r.zu = Math.hypot(p.kvx, p.kvy) * p.kt; r.zuStun = p.stunT; sys.terrainHit = echt; S.ter.length = 0; return r;
+    });
+    t.ok('W Stoß führt nicht an eine Wand; ohne freien Raum nur ein Ruck ohne Betäubung', enge.rechts < 26 && enge.stun > 0 && enge.zu <= I.jolt + 0.01 && enge.zuStun === 0);
     const s = SP.save, on = s.shake === true && s.vibe === true && SP.game.sys.shakeK() > 0;
     SP.act.setShake(false); SP.act.setVibe(false);
     t.ok('W Bildwackeln und Vibration lassen sich abschalten und stehen im Spielstand', on && SP.game.sys.shakeK() === 0 && s.vibe === false && JSON.parse(SP.exportSave()).shake === false && SP.importSave(SP.exportSave()) && SP.save.shake === false && SP.save.vibe === false);
