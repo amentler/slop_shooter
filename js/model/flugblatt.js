@@ -76,7 +76,7 @@
   F.werte = function (D, art) {
     const Fl = F.zuletzt(D).filter(function (v) { return v.mess; }), o = { t: 0, bis: 0, boss: 0, waechter: 0, schaden: 0, schildSchaden: 0, bossSchaden: 0, ueber: 0, abprall: 0, zielzeit: 0, raus: 0, rausGeld: 0, festGeld: 0, offen: 0, liegen: 0, geld: 0, praemie: 0, treffer: 0, huelle: 0, schild: 0, streif: 0, nah: 0,
       deckel: 0, tief: 100, tiefBoss: 100, tiefHuelle: 100, tiefSchild: 100, unter50: 0, unter25: 0, geheilt: 0, geladen: 0, hitze: 0, spitze: 0, heiss: 0, heissN: 0, energie: 0, energieTief: 100, leer: 0, skill: 0, strecke: 0, bewegt: 0, feuer: 0, groesster: 0, betaeubt: 0, betaeubtS: 0, ausfall: 0, ausfallS: 0 };
-    const X = { wa: {}, wer: {}, ge: {}, di: {}, uv: {}, funde: {}, ort: [0, 0, 0, 0, 0, 0, 0, 0, 0], groesster: '', wo: '', hp: 0 }; let dps = 0;
+    const X = { wk: {}, wa: {}, wer: {}, ge: {}, di: {}, uv: {}, funde: {}, ort: [0, 0, 0, 0, 0, 0, 0, 0, 0], groesster: '', wo: '', hp: 0 }; let dps = 0;
     Fl.forEach(function (v) {
       const letzt = v.e === v.von, hp = L(v.max)[0] + L(v.max)[1]; X.hp = hp; let eigen = 0;
       v.mess.teile.forEach(function (a) {
@@ -90,7 +90,7 @@
         const h = L(a.hz), e = L(a.en); o.hitze += (h[0] || 0) * a.t; o.spitze = Math.max(o.spitze, h[1] || 0); o.heiss += h[2] || 0; o.heissN += h[3] || 0; o.energie += (e[0] || 0) * a.t; o.energieTief = Math.min(o.energieTief, e.length ? e[1] : 100); o.leer += e[2] || 0;
         o.skill += a.sk || 0; o.strecke += a.we || 0; o.bewegt += a.be || 0; o.feuer += a.fe || 0; o.geld += a.gl || 0; o.liegen += L(a.mv)[1] || 0;
         L(a.ort).forEach(function (n, i) { X.ort[i] += n; });
-        add(X.wa, a.wa); add(X.wer, a.wer); add(X.ge, a.ge); add(X.di, a.di); Object.keys(a.uv || {}).forEach(function (k) { X.uv[k] = (X.uv[k] || 0) + a.uv[k]; });
+        add(X.wk, a.wk); add(X.wa, a.wa); add(X.wer, a.wer); add(X.ge, a.ge); add(X.di, a.di); Object.keys(a.uv || {}).forEach(function (k) { X.uv[k] = (X.uv[k] || 0) + a.uv[k]; });
       });
       dps += (v.mess.dps || 0) * eigen;
       if (!art) { const g = v.mess.geld || {}; o.praemie += g.praemie || 0; o.offen += v.mess.offen || 0; L(v.mess.funde).forEach(function (f) { X.funde[f[0]] = (X.funde[f[0]] || 0) + f[1]; }); }
@@ -119,6 +119,7 @@
   const sorte = function (o, i) { return Object.keys(o).sort(function (a, b) { return o[b][i] - o[a][i]; }); };
   const ORT = ['top left', 'top center', 'top right', 'middle left', 'center', 'middle right', 'bottom left', 'bottom center', 'bottom right'];
   F.ort = function (X) { let m = 0; X.ort.forEach(function (n, i) { if (n > X.ort[m]) m = i; }); const s = X.ort.reduce(function (a, b) { return a + b; }, 0); return ORT[m] + ' (' + Math.round(100 * X.ort[m] / (s || 1)) + '%)'; };
+  const WK = { stun: 'stunned', slow: 'slowed', jam: 'weapons offline', short: 'shield shorted', hook: 'hooked' };   // Angriffe mit eigener Wirkung (js/data/wirkung.js)
   /* Ausführliche Zeilen [Überschrift, Text], Grundlage für das Fenster nach dem Flug und den kopierten Text */
   F.zeilen = function (D) {
     const w = F.werte(D), X = w.listen, l = D.fluege[D.fluege.length - 1], K = D.kopf || {}, B = K.bau, z = [], letzte = F.zuletzt(D), b = letzte.map(function (v) { return v.boss && v.e === v.von ? v.boss : null; }).filter(Boolean)[0];
@@ -135,6 +136,7 @@
     plus('Taken', w.treffer + ' hits (' + komma(w.trefferMin) + ' per minute), hull −' + zahl(w.huelle) + ', shield −' + zahl(w.schild) + (w.groesster ? ', biggest ' + zahl(w.groesster) + ' from ' + X.groesster : '') + ' · grazes ' + w.streif + ', near misses ' + w.nah);
     if (w.treffer) plus('From', Object.keys(X.wer).sort(function (a, c) { return X.wer[c][1] + X.wer[c][2] - X.wer[a][1] - X.wer[a][2]; }).slice(0, 6).map(function (k) { const q = X.wer[k], n = k.split('|'); return n[0] + ' ' + n[1] + ' ' + zahl(q[1] + q[2]) + ' (' + q[0] + '×)'; }).join(', '));
     if (w.betaeubt || w.ausfall) plus('Hit effects', 'stunned ' + w.betaeubt + '× (' + komma(w.betaeubtS) + ' s), weapon down ' + w.ausfall + '× (' + komma(w.ausfallS) + ' s)');
+    const wk = Object.keys(X.wk); if (wk.length) plus('Special attacks', wk.map(function (k) { const n = k.split('|'), q = X.wk[k]; return (WK[n[1]] || n[1]) + ' by ' + n[0] + ' ' + q[0] + '× (' + komma(q[1]) + ' s)'; }).join(', '));
     plus('Lowest point', Math.round(w.tief) + '% of health' + (X.wo ? ' (' + X.wo + ')' : '') + ', hull ' + Math.round(w.tiefHuelle) + '%, shield ' + Math.round(w.tiefSchild) + '% · below 50%: ' + komma(w.unter50) + ' s, below 25%: ' + komma(w.unter25) + ' s · shield recharged ' + zahl(w.geladen) + (w.geheilt ? ', repaired ' + zahl(w.geheilt) : ''));
     plus('Heat, energy', 'Average heat ' + Math.round(w.hitze) + '%, peak ' + Math.round(w.spitze) + '%, overheated ' + komma(w.heiss) + ' s (' + w.heissN + '×) · average energy ' + Math.round(w.energie) + '%, lowest ' + Math.round(w.energieTief) + '%, empty ' + komma(w.leer) + ' s');
     plus('Controls', 'Ability ' + w.skill + '×, moving ' + Math.round(w.bewegt) + '%, mostly ' + F.ort(X) + (l.mess && l.mess.tasten ? ', ' + l.mess.tasten : ''));

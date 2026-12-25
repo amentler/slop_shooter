@@ -1750,6 +1750,71 @@ Felswand (120 bis 190 Einheiten in 2,7 s) liegen weit unter dem Schiffstempo.
 Die Prüfung „kleine Wege ohne Grenze“ im Selbsttest war auf 1,8 zugeschnitten und schlug an. Sie prüft jetzt 28 statt 35 Einheiten: Ein
 Sprung von 35 Einheiten in einem einzigen Bild spürt die Grenze seitdem.
 
+Mit `SP.FINGER` 1,3 nachgemessen (`?m=zug&grenzen=1.5,0.825&finger=1,1.3`, Wischer 200 in 0,34 s, zu lesen als 1 → 1,3): Die Spitze bleibt
+bei 1,5 (Aegis voll ausgebaut 439/s), der Rückstand auf den Daumen wächst: Aegis voll 107 → 162 Einheiten, Nachlauf 0,23 → 0,36 s; Phantom voll
+48 → 93, 0,01 → 0,08 s. Der Daumen verlangt jetzt mehr Weg, als das Schiff im selben Augenblick fliegen darf.
+
+### 27.2 Angriffe mit eigener Wirkung
+
+Werte `js/data/wirkung.js`, welcher Angriff welche Wirkung trägt: `GEGNER.md` 8.5. Überlegungen dahinter:
+
+- **Bestimmte statt alle:** Betäubung und Waffenausfall nach Schwere gibt es seit Abschnitt 20 bei jedem harten Treffer. Neu ist, dass einzelne
+  Angriffe ihre Wirkung immer haben und vorher zeigen. Sie sitzen fast alle auf vorhandenen Angriffen.
+- **Selten genug:** nie zwei zugleich, 5 s Schutz danach, mindestens 0,6 s unverwundbar. Bei Dauerbeschuss mit allen Angriffen reihum ist das
+  Schiff im Selbsttest weniger als die Hälfte der Zeit gestört.
+- **Verlangsamt heißt nicht wehrlos:** 60 % Tempo, dafür dauern neue Ansagen 1,5-mal so lang. Damit entkommt das Schiff einer neuen Ansage so gut,
+  wie es der Selbsttest der Ansagen verlangt (1,4-faches Tempo, 0,25 s Reaktion); mit 55 % und 1,3 wäre es bei kurzen Ansagen knapp geworden.
+- **Zwischengegner** laden nur jede zweite Salve auf, damit man den Unterschied sieht.
+
+### 27.3 Der Moment nach einem harten Treffer
+
+Werte `SP.MOMENT` (`js/data/wirkung.js`), Ton `SCHOCK` (`js/audio.js`). Schwere = Anteil des Treffers an Hülle und Schild zusammen.
+
+| Schwere | Bild | Ton |
+|---|---|---|
+| ab 3 % | leichtes Wackeln, 2,5 bis 5,5 Einheiten, nach 0,4 s vorbei, beliebig oft | nur der Trefferton |
+| ab 12 % oder Angriff mit eigener Wirkung | starkes Wackeln, 7 bis 13 Einheiten | tiefer Schlag, 0,25 s dumpf (bei Betäubung so lange wie sie), in 0,5 s zurück |
+| ab 20 % oder schwerer Bossangriff, höchstens alle 30 s und zweimal je Bosskampf | dazu 1,5 s Zeitlupe, tiefstes Tempo 50 % | Schlag, 0,5 s fast Stille, Pfeifen bei 4,7 kHz ab 0,4 s, nach 1,9 s aus |
+
+In Mission 1 löst nur die Bugkanone des Goliath den großen Moment aus. Die Zeitlupe sitzt in `FX.frameDt`, also nur in der Bildschleife: Zeitraffer
+und Messungen kennen sie nicht. Das Schiff folgt dem Finger auch darin in echter Zeit, und Wirkungen laufen in echter Zeit ab. Einstellung
+`shake` aus: weder Wackeln noch Zeitlupe, der Ton bleibt. „Bewegung reduzieren“ im System: schwaches Wackeln, keine Zeitlupe.
+Der alte Ausschlag nach Treffern (`S.shake` 7, wirksam 3,5 Einheiten für 0,3 s) ist entfallen; auf dem Handy war er nicht zu sehen.
+
+### 27.4 Schwierigkeit
+
+Pilot 6, passende Ausrüstung, sechs Reihen, `SP.ZIEHEN` 1,5. „Tiefster Stand“ = Hülle und Schild im Bosskampf.
+
+| Mission | `bossDmg` | Versuche | Treffer je Minute | tiefster Stand |
+|---|---|---|---|---|
+| 1 Trümmerfeld | 1,2 bleibt | 1,0 → 1,0 | 4,7 → 4,7 | 61 → 61 % |
+| 2 Ionennebel | 0,30 → 0,50 | 1,0 → 1,0 | 4,1 → 4,6 | 48 → 19 % |
+| 3 Zitadelle | 0,29 → 0,38 | 1,0 → 1,8 | 9,3 → 11,7 | 46 → 24 % |
+| 4 Minengürtel | 0,48 → 0,72 | 1,2 → 1,7 | 6,4 → 5,7 | 45 → 48 % |
+| 5 Schwarmträger | 0,30 → 0,42 | 1,0 → 1,8 | 4,6 → 5,4 | 58 → 47 % |
+| 6 Schlund | bleibt | 2,3 → 2,3 | 6,2 → 6,0 | 58 → 59 % |
+
+- Die Wirkungen allein machten es nicht schwerer (Versuche 1,0 in Mission 1 bis 5): Der Messpilot weicht den angesagten Angriffen meist aus, je
+  Mission trafen ihn 0 bis 5 (am häufigsten der Strahl des Leviathan). Ein Mensch wird öfter getroffen. Deshalb kommt die Härte aus `bossDmg`.
+- Mission 2 bleibt unter dem Ziel von 1,5 Versuchen. Mehr Bossschaden hilft dort nicht (0,56: 1,0 Versuche, tiefster Stand 36 %), und mehr Schaden
+  in den Wellen hatte schwächere Spieler zuletzt zu oft gestoppt (Abschnitt 25). Der Kampf ist jetzt aber knapp statt bequem.
+- Der Endlosmodus behält den alten Bossschaden (`bossEndlos`); die Wirkungen gelten dort auch.
+
+**Zusammen mit den Energie-Regeln (Abschnitt 28)**, gleiche Messung, Versuche und tiefster Stand im Bosskampf:
+
+| Mission | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|
+| Versuche | 1,0 | 1,5 | 1,3 | 1,7 | 1,0 | 2,0 |
+| tiefster Stand | 54 % | 59 % | 17 % | 29 % | 43 % | 47 % |
+
+Keine Mission wurde deutlich schwerer, `bossDmg` bleibt deshalb. Sechs Reihen streuen stark: Mission 5 fiel von 1,8 auf 1,0, Mission 2 stieg von 1,0 auf 1,5.
+
+- **Totalausfall und Wirkungen schließen einander aus:** Der Ausfall beendet eine laufende Wirkung und den großen Moment, in ihm und im Schutz danach
+  greift keine neue. Nach einer Betäubung beginnt er frühestens nach 1 s, lahmgelegte Waffen ziehen keinen Strom. Längste Sperre am Stück: 2 s.
+- **Mission 1 mit schwachem Pilot (2) und Startausrüstung:** `sim-truemmer` (Reihe 1) verliert jetzt knapp. Über 14 Reihen gewinnt er mit und ohne
+  Wirkungen je 10-mal; Reihe 1 kippt also zufällig. Die Bugkanone betäubt trotzdem nur noch 0,35 statt 0,45 s, und nach jeder solchen Betäubung
+  ist das Schiff 0,6 s ab ihrem Ende geschützt.
+
 ## 28. Energie und Hitze werden spürbar (25.12.2026)
 
 Anlass: Überhitzte Waffen schweigen bis Hitze 50 (vorher 70), und bei Energie 0 fällt das ganze Schiff 2 s aus (`SP.AUSFALL`, `js/game/strom.js`).
@@ -1814,3 +1879,56 @@ Nyx, ebenfalls mit den verworfenen Werten: beachtet 0 % ohne Strom; missachtet 2
 Endlosmodus Etappe 8 mit den jetzigen Werten: m3-passend und m4-passend je 3 von 3 Siegen; der Anteil ohne Strom wird dort nicht ausgegeben.
 
 `sim-guertel` (Aegis mit fünf Waffen ohne Kühler, feuert ohne Rücksicht) siegt nach 623 statt 559 s; die Zeitgrenze der Prüfung steht deshalb auf 700 s.
+
+## 29. Höherer Energieausbau (25.12.2026)
+
+Anlass: Der Auftraggeber hatte an der Phantom nach Mission 3 schon alles ausgereizt (Attribut Energie 6 von 6, Energiegenerator 4 von 4). Ein Schiff
+soll länger brauchbar bleiben, das weitere Aufrüsten aber relativ teuer sein.
+
+- **Attribut Energie:** auf jedem Schiff eine Stufe mehr als die anderen Attribute (`SP.ATTR_PLUS`), zum Einsammeln und Kaufen. Vanguard 6, Phantom 7,
+  Corsair 9, Aegis 11. Die elfte Stufe kostet 100.000 (Reihe × 1,7 fortgesetzt).
+- **Energiegenerator:** Stufe 5 und 6 (`teuer` in `SP.ITEMS`, Höchststufe `SP.gearMax`). Alle anderen Geräte und der Waffenkühler enden bei 4.
+- **Funde** heben den Generator höchstens auf Stufe 4. Sonst bekäme man die teuren Stufen ab Mission 5 geschenkt.
+
+| Aufwertung | 1 → 2 | 2 → 3 | 3 → 4 | 4 → 5 | 5 → 6 |
+|---|---|---|---|---|---|
+| Preis | 2.500 | 4.300 | 7.200 | **16.000** | **36.000** |
+| mit Faktor 1,7 wären es | | | | 12.300 | 20.900 |
+
+Beide Stufen zusammen kosten 52.000, knapp weniger als das nächste Schiff nach der Phantom (Falcon 56.000), und sind rund 80 % eines ersten Siegs
+in Mission 3 (`GELDKURVE.md`: 65.000).
+
+### 29.1 Ertrag und Bedarf
+
+| Schiff voll ausgebaut | Energie/s vorher → jetzt | Speicher leer nach (Dauerfeuer, volle Feuerrate) |
+|---|---|---|
+| Vanguard (ohne Generatorfassung) | 28,0 → 29,6 | 17 → 21 s |
+| Phantom | 48,8 → 64,8 | 16 s → nie |
+| Falcon | 53,6 → 71,2 | 7 → 46 s |
+| Tandem | 53,6 → 71,2 | 6 → 26 s |
+| Salamander (ohne Generatorfassung) | 49,9 → 52,5 | 4 → 4 s |
+| Corsair | 126,0 → 181,2 | 8 s → nie |
+
+Wer nicht ausbaut, lernt die Warnung weiter kennen: Die Szenarien aus 28.2 sind unverändert (m3-stark leer nach 21 s, m5-knapp nach 13 s, m6-passend nach 9 s).
+Große Schiffe mit zwei Generatorfassungen sind mit zweimal Stufe 6 (104.000) bei Energie auf der sicheren Seite. Das ist der gekaufte Vorteil.
+
+### 29.2 Schwierigkeit (Pilot 6, vier Reihen, vor dem Einarbeiten von `wucht`)
+
+Dieselben Szenarien, nur Energie geändert. Versuche knapp / passend / stark:
+
+| Mission | wie bisher | Generatoren 4, Attribut voll nach alter Grenze | Generatoren 6, Attribut eine Stufe höher |
+|---|---|---|---|
+| 3 | 3,5 / 1,0 / 3,3 | 2,8 / 1,0 / 1,8 | 3,3 / 1,0 / 2,3 |
+| 4 | 2,3 / 1,0 / 1,0 | 1,8 / 1,0 / 1,3 | 1,0 / 1,3 / 1,5 |
+| 5 | 1,8 / 1,0 / 1,0 | 1,3 / 1,0 / 1,0 | 1,8 / 1,0 / 1,0 |
+| 6 | >7,0 / 2,3 / 2,0 | >7,0 / 2,8 / 2,0 | >7,0 / 2,3 / 1,8 |
+
+Der Unterschied zwischen Stufe 4 und 6 liegt in der Streuung: In diesen Ausrüstungen reicht Stufe 4 schon fast. Stufe 5 und 6 zahlen sich erst aus,
+wenn Waffenstufe, Feuerrate und Waffenkühler weiter steigen, also genau dann, wenn man auf dem kleinen Schiff bleibt.
+Missachtete Warnung (`&p6=acht:0&voll=1`, zwei Reihen) mit Generatoren 6: m3-stark, m4-passend und m6-passend fallen nicht mehr aus (vorher 12 bis 25 % der Zeit),
+m5-knapp (Salamander, ohne Generatorfassung) weiter 17 % der Zeit.
+
+**Versucht und verworfen:** Vanguard `gen` 2 → 2,5. Drei Selbsttests halten fest, dass sie mit Geräten und Waffenkühlern auf Stufe 4 an ihre Energiegrenze stößt; das soll so bleiben.
+
+**Offen, nicht gebaut:** Vanguard und Salamander haben keine Generatorfassung und gewinnen nur 5 bis 6 %. Für die Vanguard wäre `gen` 2 → 2,5 (28 → 37 Energie/s
+voll ausgebaut, Bedarf 36,7) die kleinste Lösung.

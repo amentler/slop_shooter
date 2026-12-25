@@ -11,6 +11,7 @@
      treffer  schwerer Treffer mit der Ausrüstung aus einem Szenario: &von=m10-stark &ab=0.15 (Sekunden danach) &anteil=0.14 (Schwere)
      spiegel  Einsatz „Spiegelbild“ mit der Ausrüstung aus &von=m10-stark: &hp=0.9|0.5|0.2 (Phase des Duells) &sim=8 (Sekunden seit dem Auftritt); &wellen=20 = stattdessen dieser Zeitpunkt der Wellen
      nyx    Nyx, der Rivale: &von=pr-nyx1|pr-nyx2 &lage=jagd|salve|tarn|laden|offen|flucht &waffe=gewehr_lader (beim Laden) &hp=0.9|0.5|0.2 (Phase) &sim=6 (frühestens, Sekunden) &stumm=1 (ohne eigenes Feuer)
+     wirkung  Angriff mit eigener Wirkung im echten Bosskampf (js/data/wirkung.js): &von=m3-passend (Mission und Ausrüstung) &wk=leviathanStrahl &hp=0.6; ohne &ab= der Augenblick der Ansage bzw. des Schusses, mit &ab=0.3 so lange nach dem Treffer
      mess   Bildzeiten: &mis=2&ab=60&bilder=600&mods=…  (Zeitraffer bis ab, dann Bilder rechnen und zeichnen)
    Überall: &rahmen=378x676 = andere Bildgröße als 390 × 844.
    Der Seitentitel nennt am Ende „SCHAU OK …“. */
@@ -185,10 +186,21 @@
     }
     p.inv = 0; fertig(); return 'nyx ' + lage + ' ' + e.modus + ' Phase ' + (e.phase || '-') + ' Zeit ' + S.t.toFixed(1) + ' Geschosse ' + S.eb.length;
   }
+  function wirkungBild() {
+    seed(+q.get('seed') || 1); ausgeruestet(); SP.ui.h.screen('game'); SP.game.start(SP.szenario.von(q.get('von') || 'm10-stark').m); const D = SP.game.dev(), S = D.S, p = S.p, sys = SP.game.sys, wk = q.get('wk'), hp = +q.get('hp') || 0.6, nach = q.get('ab') !== null;
+    S.queue.length = 0; S.qi = 0; S.terQ = []; S.ter = []; S.dropT = S.smallT = 1e9; S.bossSpawned = true; sys.spawnBoss(); const e = S.boss; let n = 0;
+    const hat = function (b) { return b.hit && b.hit.wk === wk; };
+    for (let i = 0; i < 60 * 60 && !S.ended; i++) {
+      p.inv = p.hitT = 1; p.heat = 0; p.tx = 200 + Math.sin(S.t * 0.8) * 90; e.hp = e.maxhp * hp; SP.fx.mute(!n); D.update(1 / 60);
+      if (!S.ebeams.concat(S.efronts, S.eb).some(hat)) { n = 0; continue; } if (++n > 24) break;   // Zeichen gut zu sehen
+    }
+    SP.fx.mute(false); if (nach) { S.eb.length = 0; p.inv = p.hitT = p.wkRuhe = p.effT = 0; p.shield = S.maxShield; sys.hurt(0.08 * (S.st.hull + S.maxShield), { vx: 20, vy: 200, hit: { wk: wk }, wer: e.def.name }, 0, 1); for (let i = 0; i < (+q.get('ab') || 0.3) * 60; i++) D.update(1 / 60); }
+    fertig(); return 'wirkung ' + wk + ' ' + p.wk + ' ' + p.wkT.toFixed(2) + ' Zeit ' + S.t.toFixed(1) + ' Zeichen ' + n;
+  }
   function run() {
     win = fr.contentWindow; SP = win.SP;
     let t;
-    try { t = 'OK ' + (m === 'riss' ? sheet(true) : m === 'flug' ? flight() : m === 'reihe' ? strip() : m === 'mess' ? measure() : m === 'wucht' ? wucht() : m === 'treffer' ? trefferBild() : m === 'spiegel' ? spiegelBild() : m === 'nyx' ? nyxBild() : m === 'strahl' ? strahlen() : m === 'bahn' ? track() : sheet(false)); } catch (e) { t = 'FEHLER ' + e.message + ' ' + (e.stack || ''); }
+    try { t = 'OK ' + (m === 'riss' ? sheet(true) : m === 'flug' ? flight() : m === 'reihe' ? strip() : m === 'mess' ? measure() : m === 'wucht' ? wucht() : m === 'treffer' ? trefferBild() : m === 'spiegel' ? spiegelBild() : m === 'nyx' ? nyxBild() : m === 'wirkung' ? wirkungBild() : m === 'strahl' ? strahlen() : m === 'bahn' ? track() : sheet(false)); } catch (e) { t = 'FEHLER ' + e.message + ' ' + (e.stack || ''); }
     document.title = 'SCHAU ' + t;
   }
   if (fr.contentWindow && fr.contentWindow.SP && fr.contentDocument.readyState === 'complete') run(); else fr.addEventListener('load', run);

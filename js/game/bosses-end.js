@@ -113,7 +113,7 @@
   function zeiger(e, dauer, seite) {   // ein Strahl aus der Mitte: Ansage am Startwinkel (Grundzeit 1,15 s), dann schwenkt er langsam zur Mitte
     const D = e.def, a0 = DOWN - seite * 0.46, rate = 0.165, sek = an(e, 1.15, 'voll'); e.za = a0;
     e.strahl = { t: 0, sek: sek, a: a0, seite: seite, rate: rate, dauer: dauer };
-    sys.beams(e, e.arms[0].w, function (b) { const a = a0 + seite * rate * Math.max(0, (b ? b.t : 0) - sek); e.za = a; return [e.x, e.y, a]; }, { n: 1, sweep: true, beam: { warn: sek, fire: dauer, half: D.strahl, dmg: 24 } });
+    sys.beams(e, e.arms[0].w, function (b) { const a = a0 + seite * rate * Math.max(0, (b ? b.t : 0) - sek); e.za = a; return [e.x, e.y, a]; }, { n: 1, sweep: true, beam: { warn: sek, fire: dauer, half: D.strahl, dmg: 24, hit: { wk: 'kronosZeiger' } } });
     mark(e, { color: '#ffd0da', warn: sek + dauer, at: function (b) { b.x = e.x; b.y = e.y; b.a = a0 + seite * rate * dauer; } });   // bis hierhin läuft er
   }
   function kreis(e, n, sp) {

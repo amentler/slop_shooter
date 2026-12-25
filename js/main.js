@@ -79,7 +79,7 @@
       if (SP.has(SP.EQUIP, p[0])) devEq[p[0]] = +p[1] || 1;
     });
     if (q.get('co')) devEq.copilot = 1;
-    SP.devFit(s.ship, devEq, Math.min(SP.EQ_MAX_LVL, +q.get('eqlvl') || 1), q.get('wcool') ? Math.min(SP.EQ_MAX_LVL, +q.get('wcool') || 1) : undefined);
+    SP.devFit(s.ship, devEq, +q.get('eqlvl') || 1, q.get('wcool') ? Math.min(SP.EQ_MAX_LVL, +q.get('wcool') || 1) : undefined);
     if (q.get('gear')) q.get('gear').split(',').forEach(function (t) { const p = SP.parseGear(t.indexOf(':') < 0 ? t + ':1' : t); if (p) SP.gearAdd(p.id, p.lvl, 1, p.v); });
     if (q.get('mods')) {
       const keys = q.get('mods').split(',').map(key).filter(Boolean);
@@ -152,9 +152,9 @@
       SP.ATTRS.forEach(function (a) { ship.attrs[a.id] = 4; });
       return [id, SP.shipStats(id)];
     });
-    const costs = []; for (let i = 0; i < 10; i++) costs.push(SP.attrCost(i));
+    const costs = []; for (let i = 0; i < 11; i++) costs.push(SP.attrCost(i));
     /* Die Stufe einer Mission zählt nur mit, wenn sie von ihrem Platz abweicht (js/data/stufen.js) */
-    const text = JSON.stringify([ids, weapons, plain, full, costs, SP.ENEMIES, SP.BOSSES, SP.TERRAIN, SP.LEVELS, SP.ARMS, SP.ENEMY_SPEED, SP.ENEMY_SHOT_SPEED, SP.SMALL_DROP, SP.DROP_PTS, shipIds.map(function (id) { return SP.attrMax(id); }), SP.STREU, SP.AIM, SP.TRAITS.base.lader, SP.IMPACT, SP.RAMM, SP.DEALER, SP.ITEMS, SP.MOUNT, shipIds.map(function (id) { return [SP.SHIPS[id].mounts, SP.SHIPS[id].co || null]; })], function (k, v) { if (k === 'stufe' && SP.LEVELS[v - 1] === this) return undefined; return typeof v === 'number' ? Math.round(v * 1e9) / 1e9 : v; });
+    const text = JSON.stringify([ids, weapons, plain, full, costs, SP.ENEMIES, SP.BOSSES, SP.TERRAIN, SP.LEVELS, SP.ARMS, SP.ENEMY_SPEED, SP.ENEMY_SHOT_SPEED, SP.SMALL_DROP, SP.DROP_PTS, shipIds.map(function (id) { return [SP.attrMax(id), SP.attrMax(id, 'energy')]; }), SP.STREU, SP.AIM, SP.TRAITS.base.lader, SP.IMPACT, SP.RAMM, SP.DEALER, SP.ITEMS, SP.MOUNT, shipIds.map(function (id) { return [SP.SHIPS[id].mounts, SP.SHIPS[id].co || null]; })], function (k, v) { if (k === 'stufe' && SP.LEVELS[v - 1] === this) return undefined; return typeof v === 'number' ? Math.round(v * 1e9) / 1e9 : v; });
     SP.resetSave();
     let h = 0x811c9dc5;
     for (let i = 0; i < text.length; i++) {   // je Zeichen zwei Bytes (UTF-16), niederwertiges zuerst
@@ -751,10 +751,11 @@
     va.speed = 30; const g2 = SP.attrPoints('vanguard', 'speed') === 30 && act.collectAttr('vanguard', 'speed').why === 'max' && va.speed === 30;
     ok('G Obergrenze gilt für Drops und Käufe; mehr Punkte aus alten Spielständen bleiben und wirken', g1 && g2);
     const small = function (n) { const D = range(1); for (let i = 0; i < n; i++) { D.S.smallT = 0; G.sys.kill(D.spawnEnemy('drone', 200, 200)); } const r = { a: D.S.pickups.filter(function (u) { return SP.PICKUPS[u.type].attr; }), w: D.S.pickups.filter(function (u) { return SP.PICKUPS[u.type].item; }).length, c: D.S.coins.length }; G.stop(); return r; };
-    SP.ATTRS.forEach(function (a) { va[a.id] = cap5; }); va.hull = 0;
+    SP.ATTRS.forEach(function (a) { va[a.id] = Math.max(cap5, SP.attrMax('vanguard', a.id) * SP.ATTR_PTS); }); va.hull = 0;
     const g3 = small(20), g4 = g3.a.length === Math.ceil(cap5 / SP.DROP_PTS) && g3.a.every(function (u) { return u.type === 'hull'; });
     va.hull = cap5; const g5 = small(20);
-    ok('G volle Attribute fallen nicht mehr, was schon im Bild liegt, zählt mit; ist alles voll, fallen Münzen oder Waffen-Upgrades', g4 && g5.a.length === 0 && g5.w + g5.c > 20);
+    va.energy = cap5; const gE1 = small(20), gE2 = gE1.a.length === Math.ceil(SP.ATTR_PTS / SP.DROP_PTS) && gE1.a.every(function (u) { return u.type === 'energy'; });   // Energie fällt noch eine Stufe länger
+    ok('G volle Attribute fallen nicht mehr, was schon im Bild liegt, zählt mit; Energie reicht eine Stufe weiter; ist alles voll, fallen Münzen oder Waffen-Upgrades', g4 && gE2 && g5.a.length === 0 && g5.w + g5.c > 20);
     va.hull = 0; const HD = range(0), h0 = HD.S.p.hull; G.sys.applyPickup('hull');
     ok('G Hüllen-Upgrade wirkt sofort im Flug', HD.S.p.hull > h0 && near(HD.S.p.hull, HD.S.st.hull)); G.stop();
     /* I: Trefferwirkungen (js/game/impact.js) */
@@ -774,7 +775,7 @@
     q = im(); G.sys.hurt(5, { hit: { stun: 0.4 } }, 0, 1); q.go(1); q.p.inv = 0; G.sys.hurt(5, { hit: { stun: 0.4, push: 1.2 } }, 1, 0); const i5 = !(q.p.stunT > 0) && q.p.kvx * q.p.kt <= SP.IMPACT.jolt + 0.01; q.go(SP.IMPACT.immune); q.p.inv = 0; G.sys.hurt(5, { hit: { stun: 9 } }, 1, 0);
     ok('I nach einer Wirkung kurz unempfindlich, keine Ketten; Dauer begrenzt', i5 && q.p.stunT > 0 && q.p.stunT <= SP.IMPACT.stunMax); G.stop();
     ok('I kein Treffer ist aus voller Gesundheit tödlich', SP.IMPACT.cap < 1 && SP.LEVELS.every(function (l, i) { const x = im(i), full = x.p.hull + x.p.shield; G.sys.hurt(1e6, null, 0, 1); const r2 = !x.p.dead && x.p.hull + x.p.shield >= full * 0.5; G.stop(); return r2; }));
-    ok('I leichte Kugeln ohne Wirkung, schwere, Minen und Rammen mit', !SP.ENEMIES.jaeger.fire.hit && SP.ENEMIES.panzer.fire.hit.push > 0 && SP.ENEMIES.mine.blast.hit.stun > 0 && SP.ENEMIES.mine.hit.stun > 0 && SP.IMPACT.ramHit.min > 0 && SP.ENEMIES.panzer.fire.dmg > (SP.ENEMIES.jaeger.fire.dmg || 10));
+    ok('I leichte Kugeln ohne Wirkung, schwere, Minen und Rammen mit', !SP.ENEMIES.jaeger.fire.hit && SP.ENEMIES.panzer.fire.hit.push > 0 && G.sys.wirkArt(SP.ENEMIES.mine.blast.hit) === 'stun' && SP.ENEMIES.mine.hit.stun > 0 && SP.IMPACT.ramHit.min > 0 && SP.ENEMIES.panzer.fire.dmg > (SP.ENEMIES.jaeger.fire.dmg || 10));
     Object.assign(va, keepA); s.credits = 0;
     }
     /* J: Waffen der Gegner, ihre Beute, Gestalt und Angriffe der Bosse */
@@ -815,7 +816,7 @@
       for (let k = 0; k < 1500; k++) {
         S.p.inv = 1; e.hp = e.maxhp * (k < 800 ? 0.95 : 0.1); D.update(1 / 60);
         if (e.y > 100) { rx = Math.max(rx, Math.abs(e.x - W2)); e.hits.forEach(function (h) { ry = Math.max(ry, Math.abs(h[1])); if (!isFinite(h[0] + h[1] + h[2])) bad.push(id + ' Trefferfläche'); }); }
-        S.eb.concat(S.ebeams).forEach(function (b) { if (seen.has(b)) return; seen.add(b); sg[(b.style || '') + (b.arm || b.w ? (b.arm || b.w).id : b.look || '') + (b.style ? '' : b.color)] = 1; if (b.hit && (b.hit.stun > 0.6 || b.hit.root > 0.8 || !(b.hit.push || b.hit.stun || b.hit.root))) bad.push(id + ' Wirkung'); });
+        S.eb.concat(S.ebeams).forEach(function (b) { if (seen.has(b)) return; seen.add(b); sg[(b.style || '') + (b.arm || b.w ? (b.arm || b.w).id : b.look || '') + (b.style ? '' : b.color)] = 1; if (b.hit && (b.hit.stun > 0.6 || b.hit.root > 0.8 || !(b.hit.push || b.hit.stun || b.hit.root || G.sys.wirkArt(b.hit)))) bad.push(id + ' Wirkung'); });
       }
       look[e.hits.length + '|' + Math.round(e.hr)] = 1; sign[Object.keys(sg).sort().join()] = 1; cols[SP.BOSSES[id].color] = 1;
       if (e.phase < 3 || Object.keys(sg).length < 3 || typeof SP.gfx.art.boss[id] !== 'function') bad.push(id + ' ' + e.phase + ' ' + Object.keys(sg).join('+'));

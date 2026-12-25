@@ -210,7 +210,7 @@
       e.fireT -= dt;
       if (e.fireT <= 0 && e.y > 0 && !G.S.test) {
         e.fireT = sys.abstand(e, Q.on + Q.off, Q.off * 0.7, 'voll'); const m = e.mate;
-        sys.eBeam({ style: 'arc', color: d.color, half: 5, warn: sys.ansage(e, Q.off * 0.7, 'voll'), fire: Q.on, dmg: Q.dmg, hit: d.hit, src: e, at: function (b) { if (m.dead) return false; b.x = e.x; b.y = e.y; b.a = Math.atan2(m.y - e.y, m.x - e.x); b.len = Math.sqrt((m.x - e.x) * (m.x - e.x) + (m.y - e.y) * (m.y - e.y)); } });
+        sys.eBeam({ style: 'arc', color: d.color, half: 5, warn: sys.ansage(e, Q.off * 0.7, 'voll'), fire: Q.on, dmg: Q.dmg, hit: Q.hit || d.hit, src: e, at: function (b) { if (m.dead) return false; b.x = e.x; b.y = e.y; b.a = Math.atan2(m.y - e.y, m.x - e.x); b.len = Math.sqrt((m.x - e.x) * (m.x - e.x) + (m.y - e.y) * (m.y - e.y)); } });
       }
     },
     /* Hüter: bleibt im Hintergrund und legt Lichtfäden auf die nächsten Gegner (e.ward: sie nehmen weniger Schaden) */

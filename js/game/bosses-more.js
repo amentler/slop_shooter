@@ -85,7 +85,7 @@
       }
       if (e.t2 <= 0) {
         e.t2 = ab(e, 3.6, 1.1, 'voll'); e.la = toP(x, y);
-        sys.beams(e, e.arms[1].w, function () { return [e.x, e.y + 20 * Z, e.la]; }, { n: 1, beam: { warn: an(e, 1.1, 'voll'), fire: 0.5, half: 9, dmg: 24 } });
+        sys.beams(e, e.arms[1].w, function () { return [e.x, e.y + 20 * Z, e.la]; }, { n: 1, beam: { warn: an(e, 1.1, 'voll'), fire: 0.5, half: 9, dmg: 24, hit: { wk: 'narzissStrahl' } } });
       }
     }
   };

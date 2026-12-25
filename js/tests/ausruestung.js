@@ -171,6 +171,22 @@
     SP.game.start(0); SP.game.sys.applyPickup('wing'); const ban = SP.game.dev().S.banner; SP.game.stop();
     ok('A Neuer Wingman wird gemeldet und bleibt', !!ban && ban.txt === 'New wingman, yours for good' && SP.save.wing === 1);
 
+    /* Energie reicht weiter: Attribut eine Stufe über attrMax, Energiegenerator bis Stufe 6 gegen Credits, nie aus Funden */
+    SP.resetSave(); s = SP.save; SP.newShip('phantom'); s.ship = 'phantom'; s.credits = 60000; SP.gearAdd('energie', 4, 1); act.fitItem('energie:4');
+    const gen = function () { return SP.shipStats('phantom').energyGen; }, e4 = gen(), h5 = act.upItem('energie:4', 0), e5 = gen(), h6 = act.upItem('energie:5', 0), voll6 = act.upItem('energie:6', 0);
+    ok('A Energiegenerator: Stufe 5 für 16.000, Stufe 6 für 36.000, dann Schluss; andere Geräte und Waffenkühler enden bei 4', h5.ok && h6.ok && s.credits === 8000 && voll6.why === 'max' && SP.fitAt('phantom', 'gen', 0) === 'energie:6' && gen() >= e5 && e5 >= e4 &&
+      SP.parseGear('energie:7') === null && ids.every(function (id) { return SP.gearMax(id) === (id === 'energie' ? 6 : 4) && (id === 'energie' || SP.parseGear(id + ':5') === null); }));
+    const spitze = ['vanguard', 'phantom', 'corsair', 'aegis'].map(function (id) { return SP.attrMax(id, 'energy') + '/' + SP.attrMax(id, 'hull'); }).join();
+    s.ships.phantom.attrs.energy = 6 * SP.ATTR_PTS; s.credits = 12000; const e6 = gen(), k7 = act.buyAttr('energy'), k8 = act.buyAttr('energy');
+    ok('A Attribut Energie: eine Stufe mehr als die anderen (' + spitze + '), kaufbar und wirksam; auch die elfte Stufe hat einen Preis', spitze === '6/5,7/6,9/8,11/10' && k7.ok && s.credits === 0 && k8.why === 'max' && gen() > e6 && SP.attrCost(10) === 100000 && SP.attrMax('vanguard', 'cd') === 0);
+    SP.newShip('aegis'); s.ships.aegis.attrs.energy = 11 * SP.ATTR_PTS; s.ships.aegis.attrs.hull = 11 * SP.ATTR_PTS; const st1 = SP.exportSave();
+    const lad = SP.importSave(st1) && SP.fitAt('phantom', 'gen', 0) === 'energie:6' && SP.save.ships.phantom.attrs.energy === 21 && SP.save.ships.aegis.attrs.energy === 33 && SP.save.ships.aegis.attrs.hull === 30;
+    s = SP.save; SP.LEVELS.forEach(function (l) { s.completed[l.id] = true; }); SP.devFit('phantom', { boost: 2, gen: 1, cooler: 1, tractor: 1 }, 4, 4); const fund = SP.gearFind(1e6, 1);
+    ok('A Spielstand behält Stufe 6 und die höhere Energie; ein Fund hebt den Generator nie über Stufe 4', lad && fund === null && SP.fitAt('phantom', 'gen', 0) === 'energie:4');
+    s.credits = 1e6; SP.ui.show('werkstatt'); SP.ui.wsTab('geraete'); const zg =function () { return (q('#ws-detail') || {}).textContent || ''; }, G1 = '.gsock[data-kind="gen"]';
+    const o1 = tap(G1) && /Level 4\/6/.test(zg()) && /Level 5 · \D*16\D?000/.test(zg()) && tap('#ws-detail [data-act="gearUp"]') && /Level 5\/6/.test(zg()) && tap('#ws-detail [data-act="gearUp"]') && /Level 6\/6/.test(zg()) && /Top level/.test(zg());
+    ok('A Oberfläche: Blatt des Generators zeigt Stufe 5 und 6 mit Preis, danach „Top level“' + (o1 ? '' : ': ' + zg().slice(0, 200)), o1);
+
     /* Werkbank ohne Tipps: Unbekanntes und Unmögliches sehen gleich aus, Bekanntes darf man erkennen */
     SP.resetSave(); s = SP.save; s.inv = { 'laser:1': 2, 'gewehr:1': 1, 'blase:1': 1, 'puls:1': 1, 'streu:2': 1 }; s.slots = s.slots.map(function () { return null; }); s.recipes = { photon: 1 };
     SP.ui.show('werkstatt'); SP.ui.bench.set('laser:1', null); SP.ui.wsTab('werkbank');

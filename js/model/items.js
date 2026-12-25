@@ -11,11 +11,13 @@
   SP.GEAR_ALL = KINDS;
 
   /* ---------- Schlüssel und Lager ---------- */
+  /* Höchststufe eines Geräts */
+  SP.gearMax = function (id) { return SP.EQ_MAX_LVL + (SP.ITEMS[id].teuer || []).length; };
   SP.gearKey = function (id, lvl, v) { return id + ':' + (lvl || 1) + (v ? ':' + v : ''); };
   SP.parseGear = function (k) {
     if (typeof k !== 'string') return null;
     const p = k.split(':'), l = Math.floor(+p[1]);
-    return has(SP.ITEMS, p[0]) && (p.length === 2 || p.length === 3) && l >= 1 && l <= SP.EQ_MAX_LVL ? { id: p[0], lvl: l, v: SP.vLesen(p[2]), d: SP.ITEMS[p[0]] } : null;
+    return has(SP.ITEMS, p[0]) && (p.length === 2 || p.length === 3) && l >= 1 && l <= SP.gearMax(p[0]) ? { id: p[0], lvl: l, v: SP.vLesen(p[2]), d: SP.ITEMS[p[0]] } : null;
   };
   SP.gearCount = function (k) { return SP.save.gear[k] || 0; };
   /* Exemplare eines Geräts über alle Stufen (bestimmt den Preis des nächsten). */
@@ -146,11 +148,11 @@
     });
   };
   /* Rüstet ein Schiff mit Geräten nach alter Zählweise aus: eq = { Art: Anzahl }, lvl = Stufe oder { Art: [Stufe, Stufe] }, wcool
-     = Stufe je Waffenplatz oder eine für alle. Nur für Entwicklerparameter, Prüfungen und Messwerkzeuge. */
+     = Stufe je Waffenplatz oder eine für alle; über der Höchststufe eines Geräts gilt diese. Nur für Entwicklerparameter, Prüfungen und Messwerkzeuge. */
   SP.devFit = function (id, eq, lvl, wcool) {
     const fit = SP.save.ships[id].fit;
     Object.keys(eq || {}).forEach(function (kind) {
-      fit[kind] = fit[kind].map(function (x, i) { return i < eq[kind] ? SP.gearKey(SP.ITEM_OF[kind][i], (lvl && (lvl[kind] ? lvl[kind][i] : +lvl)) || 1) : null; });
+      fit[kind] = fit[kind].map(function (x, i) { const id = SP.ITEM_OF[kind][i]; return i < eq[kind] ? SP.gearKey(id, Math.min(SP.gearMax(id), (lvl && (lvl[kind] ? lvl[kind][i] : +lvl)) || 1)) : null; });
     });
     if (wcool !== undefined) fit.wcool = fit.wcool.map(function (x, i) { const l = Array.isArray(wcool) ? wcool[i] : wcool; return l && SP.fitThere(id, 'wcool', i) ? SP.gearKey('wkuehler', l) : null; });
     KINDS.forEach(function (kind) { fit[kind].forEach(function (k) { if (k && SP.gearCount(k) < uses(id, k)) SP.save.gear[k] = uses(id, k); }); });
@@ -189,7 +191,7 @@
   SP.itemPrice = function (id) { return SP.ITEMS[id].price[SP.gearOwned(id) ? 1 : 0]; };
   /* SP.itemSell ohne den Preis der Veredelung, der beim Verkauf voll zurückkommt (SP.vWert) */
   SP.itemWert = function (k) { return SP.itemSell(k) - SP.vWert(SP.parseGear(k).v); };
-  SP.itemUpCost = function (id, lvl) { return SP.roundPrice(SP.ITEMS[id].price[0] * Math.pow(SP.EQ_UP, lvl - 1)); };
+  SP.itemUpCost = function (id, lvl) { return lvl >= SP.EQ_MAX_LVL ? SP.ITEMS[id].teuer[lvl - SP.EQ_MAX_LVL] : SP.roundPrice(SP.ITEMS[id].price[0] * Math.pow(SP.EQ_UP, lvl - 1)); };
   SP.itemSell = function (k) {
     const p = SP.parseGear(k);
     let sum = p.d.price[0];
