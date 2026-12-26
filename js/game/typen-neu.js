@@ -52,7 +52,7 @@
   const FADEN = 9;   // Abstand der Trefferkreise auf dem Faden
   function abseilen(e, d) {
     const q = d.seil, l = V.H * (q.tief[0] + (q.tief[1] - q.tief[0]) * (e.ty - 90) / 150);   // ty: Zufall aus spawnEnemy
-    e.x = e.x0 = cap(e.x, 60, W - 60); e.seil = { ax: e.x, ay: -14, l: Math.max(4, e.y + 14), v: 0, soll: 20, ende: l, ruck: 0, w: 0, uhr: e.x < W / 2 ? 0 : 0.5, hoch: false, an: 0, spuck: 0, n: 0 };
+    e.x = e.x0 = cap(e.x, 60, W - 60); e.seil = { ax: e.x, ay: -14, l: Math.max(4, e.y + 14), v: 0, soll: 20, ende: l, ruck: 0.2, w: 0, uhr: e.x < W / 2 ? 0 : 0.5, hoch: false, an: 0, spuck: 0, n: 0 };
     const f = sys.spawnBrood('danglerfaden', e.x, 0); f.von = e; f.z = 1; f.r = f.R = 4; f.tarn = true; e.faden = f;
   }
   /* Der Faden liegt als Kette kleiner Kreise zwischen Aufhängung und Spinne */
@@ -86,7 +86,7 @@
     if (s.hoch) { s.l -= q.hoch * (0.55 + 0.45 * Math.sin(e.t * 16)) * dt; s.w *= 1 - 1.5 * dt; s.an = Math.max(0, s.an - 4 * dt); if (s.l < -10) { e.dead = e.gone = true; return; } }
     else {
       if (s.soll < s.ende && (s.ruck -= dt) <= 0) { s.ruck = q.takt; s.soll = Math.min(s.ende, s.soll + q.ruck); }
-      s.v += ((s.soll - s.l) * 150 - s.v * 13) * dt; s.l += s.v * dt;   // federt am Ende jedes Rucks
+      s.v += ((s.soll - s.l) * 70 - s.v * 10) * dt; s.l += s.v * dt;   // federt am Ende jedes Rucks
       const da = s.soll >= s.ende; s.auf = Math.min(1, (s.auf || 0) + dt * (da ? 0.7 : 0.12));
       const alt = s.uhr; s.uhr += dt / q.dauer; s.w = q.schwung * s.auf * Math.sin(s.uhr * TAU);
       /* Umkehrpunkte bei einem und bei drei Vierteln: Vorher zieht sie die Beine an, dort spuckt sie */

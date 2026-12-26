@@ -39,6 +39,10 @@
       sys.damage(f, 0.1, false); const los = !!e.sturz && f.dead && !e.dead; let heil = true; const voll = S.p.hull + S.p.shield; S.p.x = S.p.tx = e.x; S.p.y = S.p.ty = 560;
       for (let i = 0; i < 240 && !(e.dead && b2.dead); i++) { S.p.inv = S.p.touchT = 0; S.eb.length = 0; S.p.x = S.p.tx = e.x; D.update(1 / 60); if (S.p.hull + S.p.shield < voll - 0.01) heil = false; }
       ok('T Dangler: Der Faden ist ein eigenes Ziel, ohne ihn fällt sie harmlos durchs Bild, reißt Gegner und eine zweite Spinne mit und zählt als Abschuss ' + [trifft, los, heil, a.dead, !!b2.sturz, S.kills - k0], trifft && los && heil && a.dead && !!b2.sturz && S.kills - k0 === 3);
+
+      /* ---------- Alle ---------- */
+      const tempo = ['puffer', 'dangler', 'angler', 'parrot', 'cuckoo'].filter(function (k) { return SP.has(SP.ENEMIES, k); }).map(function (k) { return [k, Math.max.apply(null, [1, 2, 3, 4].map(function (n) { return SP.gegnerBahn(k, n, 60)[0]; })), Math.max(160, SP.ENEMIES[k].speed * 4)]; });
+      ok('T keiner springt: ' + tempo.map(function (q) { return q[0] + ' ' + q[1].toFixed(0) + ' von ' + q[2]; }).join(', '), tempo.every(function (q) { return q[1] <= q[2]; }));
     } finally { SP.rng = rng; V.H = hv; G.stop(); SP.importSave(keep); SP.saveReadonly = ro; }
   });
 })();
