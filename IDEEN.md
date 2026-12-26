@@ -1,4 +1,14 @@
-# Ideen (Stand 24.12.2026)
+# Ideen (Stand 26.12.2026)
+
+## Eigene Ideen des Auftraggebers (Sammlung ab 26.12.2026)
+
+Er sammelt hier; gebaut wird erst, wenn er es sagt.
+
+**Rezepte**
+- **Miniaturizer an Raketen:** Rakete + Miniaturizer ergibt immer dieselbe Rakete, nur kleiner und leichter. Beispiel: Photon Rocket + Miniaturizer = Mini-Photonenraketen.
+  Stand im Code (nur gelesen): Das Rezept gibt es, Name „Mini Photon Rocket“, 60 % Schaden, 35 % Hitze, 60 % Größe. Nicht „das Gleiche“ ist der Durchschlag: Die Photon Rocket geht durch alles, die kleine nur durch drei Ziele; ein kleiner Tank Buster verliert seinen Durchschlag ganz (`js/model/catalog.js`, Zeile mit `z === 'mini'`; `durch` in `SP.FORMER.mini`). Für die Idee müsste die Eigenschaft bei Raketen voll erhalten bleiben.
+
+## Vorschläge vom 24.12.2026
 
 Gesammelt am Abend des 24.12.2026: Vorschläge von 14 Prüfern und zehn Waffendesignern. Sie haben nur gelesen und gerechnet, nichts gespielt oder gemessen; alle Zahlen sind Startwerte.
 Vom Auftraggeber ausdrücklich gewünscht sind nur Achievements und die 1000 sinnvollen Waffenkombinationen. Alles andere sind Vorschläge, noch nicht entschieden. Verbindlich bleibt `SPIELDEFINITION.md`.
