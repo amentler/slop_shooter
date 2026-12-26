@@ -292,7 +292,7 @@
       if (e.stoss) sys.rammKick(e, real);   // weggestoßen (rammen.js)
       if (e.flash > 0) e.flash -= real;
       if (dt === 0) { e.mvx = e.mvy = 0; }
-      else if (still) { e.mvx = e.mvy = 0; sys.updateArm(e, dt); }
+      else if (still) { e.mvx = e.mvy = 0; if (e.arm) sys.updateArm(e, dt); }
       else if (e.boss) { bossAI[e.type](e, dt); sys.signatur(e, dt); }
       else {
         const d = e.def, sp = d.speed, mx = e.x, my = e.y;

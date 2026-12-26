@@ -204,6 +204,7 @@ Vorgabe des Auftraggebers (26.12.2026): Es ist langweilig, wenn immer die gleich
 |---|---|---|---|
 | 6 Mine Belt | Puffer, Gunner, Stinger, Dangler | Mine, Minelayer, Coupler, Magpie, wenige Drones von hinten | besetzt |
 | 8 The Maw | Emberling, Kamikaze, Tank, Bulwark, Angler | Guardian, Brood Ship, wenige Drones von hinten | `WYRMLING` |
+| 10 Echo | Splitter, Fighter, Parrot | Brood Ship | – |
 | 11 Heartworks | Toothling, Stinger, Cuckoo | Coupler, Bulwark | `WINDUP` |
 
 Die freien Plätze sind Konstanten über `SP.UMBAU` in `js/data/umbau.js`; bis der neue Typ da ist, steht dort ein vorhandener.
