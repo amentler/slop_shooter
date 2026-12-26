@@ -105,7 +105,7 @@
 
   /* Eigene Gegner je Mission (GEGNER.md 3.5), geprüft an der gültigen Kampagne: Ab Mission 6 tragen Drone, Fighter und Kamikaze die Mission nicht mehr, der Strafer fehlt, kein Typ stellt
      mehr als soviel, und höchstens ein Drittel der Gruppen kommt von der Seite. Ein Dangler hängt nie im Weg einer Mauer, Plattform oder eines Gangs. */
-  const EIGEN = { nebel: 0.45, zitadelle: 0.35, guertel: 0.3, schlund: 0.35, spiegelbild: 0.35, echo: 0.42, herzwerk: 0.4 }, ALT = { nebel: 0.8, zitadelle: 0.35, spiegelbild: 0.4, echo: 0.42 };   // höchster Anteil eines Typs; ALT: Drone, Fighter und Kamikaze zusammen, sonst 0,3
+  const EIGEN = { nebel: 0.45, zitadelle: 0.35, guertel: 0.3, schlund: 0.35, spiegelbild: 0.35, echo: 0.42, herzwerk: 0.4 }, ALT = { nebel: 0.8, zitadelle: 0.4, spiegelbild: 0.4, echo: 0.42 };   // höchster Anteil eines Typs; ALT: Drone, Fighter und Kamikaze zusammen, sonst 0,3
   SP.selftests.push(function (t) {
     const falsch = [], alt = ['drone', 'jaeger', 'kamikaze'];
     Object.keys(EIGEN).forEach(function (id) {

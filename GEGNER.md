@@ -203,7 +203,7 @@ Vorgabe des Auftraggebers (26.12.2026): Es ist langweilig, wenn immer die gleich
 | Mission | trägt die Mission | Begleiter | Platz für neue Typen |
 |---|---|---|---|
 | 2 Ion Nebula | Fighter, Kamikaze, Gunner, Drone | Splitter, Tank, Magpie | – |
-| 4 Citadel | Emberling, Drone, Stinger, Toothling | Tank, Bulwark, Guardian; alle fliegen durch das offene Tor | – |
+| 4 Citadel | Stinger, Drone, Emberling, Kamikaze | Toothling (nur nach dem letzten Tor, er hüpft sonst hinein), Tank, Bulwark, Guardian; alle fliegen durch das offene Tor | – |
 | 5 (Fenris) | Fighter, Gunner, Splitter, Kamikaze | Brood Ship | – |
 | 6 Mine Belt | Puffer, Gunner, Stinger, Dangler | Mine, Minelayer, Coupler, Magpie, wenige Drones von hinten | besetzt |
 | 8 The Maw | Emberling, Switchback, Kamikaze, Tank, Angler | Guardian, Brood Ship, wenige Drones von hinten | besetzt |

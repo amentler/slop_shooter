@@ -60,7 +60,7 @@
       desc: 'Charged clouds blind your sensors, and something is catching up from behind. Watch the marked lanes.',
       stages: [
         { name: alt('nebel').stages[0].name, dmg: 1.2, guard: wache('nebel', 0),
-          feuer: { drone: { every: 2.6, type: 'down', speed: 140, dmg: 8 }, jaeger: { every: 2, type: 'aim', speed: 165, dmg: 10 }, schuetze: { every: 1.9, type: 'aim', speed: 175, dmg: 12 } },
+          feuer: { drone: { every: 2.6, type: 'down', speed: 140, dmg: 8 }, jaeger: { every: 1.8, type: 'aim', speed: 165, dmg: 10 }, schuetze: { every: 1.7, type: 'aim', speed: 175, dmg: 12 } },
           einfluege: [[14, 'keil', 'jaeger', 5, 0.5], [24.5, 'schraeg', 'jaeger', 4, 'l'], [36, 'kette', 'jaeger', 4, 0.3]],
           terrain: [{ kind: 'renner', t: 5, type: 'drone', n: 1, every: 1, x: 0.3 }, { kind: 'renner', t: 13, type: 'drone', n: 2, every: 1.3, x: 0.72 }, { kind: 'renner', t: 21, type: 'drone', n: 3, every: 0.9, x: 'p' }, { kind: 'renner', t: 31, type: 'jaeger', n: 2, every: 1, x: 'v' }],
           waves: [
@@ -87,8 +87,8 @@
           einfluege: [[7, 'keil', 'glutling', 5, 0.5], [18, 'heck', 'drone', 3, 'treppe'], [27, 'kette', 'stachel', 4, 0.3], [40, 'heck', 'drone', 2, 'rand'], [45, 'quer', 'drone', 5, 'l']],
           terrain: [{ kind: 'schott', t: 10, stufe: 1, fahrt: 5 }, { kind: 'schott', t: 30, stufe: 1 }, { kind: 'schott', t: 48, stufe: 3 }],
           waves: [
-            [1, 'stachel', 5, 0.5, 's'], [4, 'drone', 6, 0.3, 'r'], [13, 'zahnling', 4, 0.4, 's'], [16, 'bollwerk', 2, 0.8, 'v'], [21, 'stachel', 5, 0.4, 'r'], [24, 'panzer', 3, 0.8, 's'], [25.5, 'hueter', 2, 1, 'v'],
-            [32, 'glutling', 7, 0.3, 'z'], [36, 'bollwerk', 2, 0.8, 'v'], [39, 'panzer', 2, 1, 'v'], [41, 'hueter', 2, 1, 'v'], [43, 'zahnling', 3, 0.5, 'z'], [52, 'stachel', 5, 0.35, 's'], [56, 'bollwerk', 2, 0.8, 'v']
+            [1, 'stachel', 5, 0.5, 's'], [4, 'drone', 6, 0.3, 'r'], [13, 'glutling', 6, 0.3, 's'], [16, 'bollwerk', 2, 0.8, 'v'], [21, 'stachel', 5, 0.4, 'r'], [24, 'panzer', 3, 0.8, 's'], [25.5, 'hueter', 2, 1, 'v'],
+            [32, 'kamikaze', 6, 0.3, 'z'], [36, 'bollwerk', 2, 0.8, 'v'], [39, 'panzer', 2, 1, 'v'], [41, 'hueter', 2, 1, 'v'], [43, 'kamikaze', 6, 0.3, 'z'], [52, 'stachel', 5, 0.35, 's'], [56, 'bollwerk', 2, 0.8, 'v']
           ] },
         { name: alt('zitadelle').stages[1].name, dmg: 1.05,
           einfluege: [[5, 'keil', 'glutling', 5, 0.5], [36, 'kette', 'stachel', 4, 0.7], [44, 'heck', 'drone', 3, 'schiff'], [61, 'keil', 'drone', 5, 0.4]],
