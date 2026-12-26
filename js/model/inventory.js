@@ -137,15 +137,13 @@
   SP.hasCopilot = function () { return SP.fitCount(SP.save.ship, 'copilot') > 0; };
   SP.coSlot = function () { return SP.hasCopilot() ? SP.save.slots[CO] : null; };
   SP.equipCo = function (k) {
-    if (!SP.hasCopilot() || !SP.invCount(k)) return false;
+    if (!SP.hasCopilot() || !SP.invCount(k) || !SP.waffe(k)) return false;
     if (SP.freeCount(k) + (SP.save.slots[CO] === k ? 1 : 0) < 1) return false;   // der Co-Platz gibt sein Exemplar frei
     return place(k, CO);
   };
   SP.clearCo = function () { SP.save.slots[CO] = null; };
   /* Legt ein freies Exemplar in einen Platz des aktuellen Schiffs (slot = bestimmter Platz, sonst der erste freie, in
-     den die Waffe passt). Eine leichte Fassung nimmt keine aufladende Waffe (SP.mountWhy). */
-  /* Schießt die Waffe id allein brauchbar? Träger, Fusionen und die Startwaffen ja; Rohstoffe und die übrigen Formgeber entfalten sich erst in einer Fusion. */
-  SP.brauchbar = function (id) { const d = SP.MODULES[id]; return !!d && (!!d.from || SP.START_GEAR.indexOf(id + ':1') >= 0 || d.art === 'traeger'); };
+     den die Waffe passt). Eine leichte Fassung nimmt keine aufladende Waffe, ein loser Baustein passt nirgends (SP.mountWhy). */
   SP.equip = function (k, slot) {
     const s = SP.save, n = SP.SHIPS[s.ship].slots;
     if (slot === CO) return SP.equipCo(k);

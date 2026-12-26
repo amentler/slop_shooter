@@ -1,6 +1,6 @@
 /* Langer Druck auf einen Waffenknopf: Alle Waffen schweigen; noch einmal, und dieselben feuern wieder (Tastatur: 0). Gilt in jeder Mission.
    Der Knopf schaltet schon beim Aufsetzen seine eigene Waffe (js/ui/shell.js); gezählt wird darum, was davor an war. Aufladende Waffen
-   schweigen ohnehin, bis man sie auslöst, und rohe Stoffe schießen nicht: Beide bleiben, wie sie sind. Mit verstummen die Wingmen und die
+   schweigen ohnehin, bis man sie auslöst: Sie bleiben, wie sie sind. Mit verstummen die Wingmen und die
    aufladende Waffe des Co-Piloten, die sonst von selbst feuert (S.stille), bis wieder eine Waffe an ist.
    Aufladende Waffen mit Handauslösung lösen auch bei langem Druck nur aus. Schweigt das Schiff, schaltet langer Druck auf ihnen alles wieder an, ohne
    sie auszulösen; ein kurzer löst sie dann beim Abheben aus.
@@ -8,9 +8,9 @@
 (function () {
   'use strict';
   const SP = window.SP, G = SP.game, sys = G.sys, UI = SP.ui, HALTEN = 420, lager = SP.ablage('-langdruck');
-  const normal = function (w) { return !w.charge && w.form !== 'aura'; };
+  const normal = function (w) { return !w.charge; };
   let uhr = 0, spaet = null, gezeigt = false;
-  const an = function (S, vor) { return S.weapons.some(function (w, i) { return normal(w) && (vor ? vor[i] : w.on); }); };
+  const an = function (S, vor) { return S.weapons.some(function (w, i) { return normal(w) && (vor ? vor[i] : w.on && !sys.leuchtet(w)); }); };   // die Taschenlampe im Schleichflug ist kein Lärm
   sys.stille = function () { const S = G.S; return !!S.stille && !an(S); };
   const wing = sys.wingStill; sys.wingStill = function () { return sys.stille() || wing(); };
   /* vor = an/aus aller Waffen vor dem Druck (Vorgabe: jetzt). Liefert true, wenn sie danach schweigen, null, wenn es nichts zu schalten gibt. */

@@ -28,10 +28,11 @@
         return '<h4>' + SP.WUP[u].name + 's per weapon: ' + G.testUp(u) + '</h4><div class="chips">' + ch + '</div>';
       }).join('') +
       '<h4>Co-pilot</h4><div class="chips"><button class="chip' + (G.testCo() ? ' on' : '') + '" data-act="testCo"' + (mods.length < 2 ? ' disabled' : '') + '>Last weapon picked aims itself</button></div>' +
-      group('Base weapons', function (d) { return !d.from; }) +
-      group('Fusion', function (d) { return d.from && d.from.length === 2; }) +
-      group('Triple fusion', function (d) { return d.from && d.from.length === 3; }) +
-      group('Your own finds (four ingredients)', function (d) { return d.from && d.from.length === 4; }) +
+      group('Cores', function (d) { return d.kern && !d.from; }) +
+      group('Core and element', function (d) { return !d.einzel && d.from && !d.zusatz.length; }) +
+      group('One shaper', function (d) { return !d.einzel && d.zusatz && d.zusatz.length === 1; }) +
+      group('Two shapers', function (d) { return !d.einzel && d.zusatz && d.zusatz.length === 2; }) +
+      group('Boss weapons', function (d) { return d.einzel; }) +
       '<h4>Trigger drops</h4><div class="chips">' + Object.keys(SP.PICKUPS).map(function (k) {
         const d = SP.PICKUPS[k];
         return '<button class="chip" style="--tint:' + esc(d.color) + '" data-act="testGrant" data-arg="' + esc(k) + '">' + d.sym + ' · ' + d.name + '</button>';

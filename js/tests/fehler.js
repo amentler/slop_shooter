@@ -64,7 +64,7 @@
     const keep = SP.exportSave(), eigen = Object.getOwnPropertyDescriptor(navigator, 'vibrate'), warte = window.setTimeout; let n = 0;
     Object.defineProperty(navigator, 'vibrate', { configurable: true, value: function () { n++; return true; } });
     const zaehle = function (an) {
-      SP.resetSave(); SP.save.vibe = an; SP.save.slots = ['kanone:1', 'kanone_lader:1'].concat(SP.save.slots.slice(2)); G.start(0);
+      SP.resetSave(); SP.save.vibe = an; SP.save.slots = ['blase_kanone:1', 'blase_kanone_lader:1'].concat(SP.save.slots.slice(2)); G.start(0);
       const S = G.S, r = []; let lang = null;
       const tu = function (i, typ) { document.querySelectorAll('#hud-weapons .wb')[i].dispatchEvent(new PointerEvent(typ, { bubbles: true, cancelable: true, pointerId: 78, button: 0 })); };
       S.weapons[1].ready = true; n = 0; tu(1, 'pointerdown'); tu(1, 'pointerup'); r.push(n);                                    // Aufladewaffe ausgelöst
@@ -212,7 +212,7 @@
   });
 
   T.push(function ladung(t) {
-    const flieg = function (f) { SP.resetSave(); SP.save.ship = 'vanguard'; G.setTestMods(['kanone_lader', 'kanone_lader', 'laser']); G.testLvl(5); G.start('test'); const D = G.dev(), S = D.S; S.enemies.length = 0; S.spT = 1e9; try { return f(D, S, S.p); } finally { G.stop(); G.testLvl(1); G.setTestMods([]); } };
+    const flieg = function (f) { SP.resetSave(); SP.save.ship = 'vanguard'; G.setTestMods(['blase_kanone_lader', 'blase_kanone_lader', 'laser']); G.testLvl(5); G.start('test'); const D = G.dev(), S = D.S; S.enemies.length = 0; S.spT = 1e9; try { return f(D, S, S.p); } finally { G.stop(); G.testLvl(1); G.setTestMods([]); } };
     /* Upgrade während der Entladung: Salve, Strahl und Schalter bleiben */
     const a = flieg(function (D, S) {
       const l = S.weapons.filter(function (w) { return w.charge; }); l[0].salvoN = 3; l[0].salvoT = 0.05; l[1].burstT = 0.4; l[0].on = true; l[1].on = false; l[0].fireT = 0.7; l[1].fireT = 0.2; G.sys.refreshStats();
@@ -283,7 +283,7 @@
   });
 
   T.push(function tasten(t) {
-    SP.resetSave(); SP.save.slots = ['kanone:1', 'laser:1'].concat(SP.save.slots.slice(2)); SP.save.inv = { 'kanone:1': 1, 'laser:1': 1 }; SP.ui.actions.start(0); const S = G.S, w = S.weapons[0];
+    SP.resetSave(); SP.save.slots = ['blase_kanone:1', 'laser:1'].concat(SP.save.slots.slice(2)); SP.save.inv = { 'blase_kanone:1': 1, 'laser:1': 1 }; SP.ui.actions.start(0); const S = G.S, w = S.weapons[0];
     const taste = function (code, rep) { window.dispatchEvent(new KeyboardEvent('keydown', { code: code, repeat: !!rep, bubbles: true })); }, los = function (code) { window.dispatchEvent(new KeyboardEvent('keyup', { code: code })); };
     document.body.focus(); const an = w.on; taste('Digit1'); taste('Digit1', true); los('Digit1'); const a = w.on === !an; if (!w.on) G.toggleWeapon(0);
     taste('Digit0'); const st = sys.stille(); taste('Digit0', true); const b = st && sys.stille(); los('Digit0'); if (sys.stille()) G.alleWaffen();

@@ -1,7 +1,7 @@
 /* Waffen gegen Schilde: Welche Waffe dringt durch, welche bricht? Folgt allein aus den enthaltenen Bausteinen (tg im Waffenprofil).
    Weil jede Fusion alle Bausteine ihrer Zutaten behält, vererbt sich beides von selbst. Ablauf im Flug: js/game/schild.js.
-     Durchdringt Schilde – Scharfschützengewehr mit Laser (Railgun), mit Licht, mit Aufladen oder mit Feuer und Energieblase (Panzerbrecher)
-     Schildbrecher      – alles mit Laser oder Licht doppelt, Elektro etwas; der Energiestrahl allein nicht */
+     Durchdringt Schilde – Sniper mit Licht (Railgun), mit Cannon oder an der Feuerrakete (Tank Buster)
+     Schildbrecher      – alles mit Licht doppelt, Elektro etwas; der Energiestrahl allein nicht */
 (function () {
   'use strict';
   const SP = window.SP;
@@ -16,7 +16,7 @@
   /* tg = Bausteine der Waffe; ohne: einfacher Schaden */
   SP.schildArt = function (tg) {
     if (!tg) return KEINE;
-    const dring = !!(tg.gewehr && (tg.laser || tg.licht || tg.lader || (tg.flamme && tg.blase)));
-    return { dring: dring, brech: tg.laser || tg.licht ? SP.SCHILD.brech : tg.blitz ? SP.SCHILD.elektro : 1 };
+    const dring = !!(tg.gewehr && (tg.licht || tg.lader || (tg.flamme && tg.blase)));
+    return { dring: dring, brech: tg.licht ? SP.SCHILD.brech : tg.blitz ? SP.SCHILD.elektro : 1 };
   };
 })();

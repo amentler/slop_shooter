@@ -1,4 +1,4 @@
-/* Der Händler der Werkstatt (SP.ui.bench): Basiswaffen, entdeckte Rezepte als fertige Waffen mit Gesamtpreis,
+/* Der Händler der Werkstatt (SP.ui.bench): Bausteine, entdeckte Rezepte als fertige Waffen mit Gesamtpreis,
    Werkbank zum Kombinieren von Hand, Regal der unentdeckten Rezepte und Verkaufsfläche. workshop.js bindet das in den
    Reiter „Händler" ein und reicht Ablegen und Auswahl hierher weiter.
    Hier stehen keine Waffenregeln: gefragt wird SP.combine(a, b), SP.breakdown(k) und SP.quote(ziel) (js/model/recipes.js).
@@ -127,26 +127,25 @@
     const row = [weg ? 'Uses up: <b>' + weg + '</b>' : '', dazu ? 'Also buys: ' + dazu : '', S.a !== S.b ? abschlag(out) : '', why ? '<span class="warn">' + why + '</span>' : ''].filter(Boolean).join('<br>');
     return '<span class="b-zeile">' + row + '</span><span class="b-chips">' + (S.neu === out ? '' : chip('tryOut" data-arg="' + SP.key(out, lvl), '▶ Test')) + (lvl > min ? chip('benchLow', 'Level ' + min) : '') + (nutzt || S.auch ? chip('benchAuch', 'From ship', S.auch) : '') + zurueckChip() + '</span>';
   }
-  /* ---------- Teile ---------- „3/4 parts“ auf der Kachel, „4/4 · Full“, wenn sich nichts mehr mit ihr verbindet */
-  function teile(id) { return SP.teileZahl(id) + '/' + SP.teileMax(id); }
-  /* Warum a und b nicht zusammengehen, soweit es an der Zahl der Teile liegt; '' = anderer Grund, der bleibt ungenannt */
-  B.grund = function (a, b) {
-    const v = a === b ? null : SP.voll(a) ? a : SP.voll(b) ? b : null, z = v || a === b ? null : SP.zuViele(a, b);
-    return v ? nm(v) + ' is full (' + teile(v) + ' parts)' : !z ? '' : 'Too many parts: ' + z.n + ' together. ' + (z.drohne ? 'Only Seeker Drones fit as the fifth.' : 'The limit is ' + z.max + '.');
-  };
-  /* Volle Waffe gewählt: was mit ihr noch geht (zweimal dieselbe ist die nächste Stufe; zerlegt wird im Lager) */
+  /* ---------- Teile ---------- „3/6 parts" auf der Kachel, „Fully developed", wenn nichts mehr hineinpasst */
+  function teile(id) { return SP.teileZahl(id) + '/' + SP.BAU.teile; }
+  /* Warum zwei Zutaten nicht zusammengehen: g = Grund aus SP.verbinde, wer = die fertig entwickelte Waffe */
+  const GRUND = { kern: 'This needs a core first: Energy Orb, Energy Beam or Shockwave.', platz: 'Four shapers are the most a weapon can hold.', nie: 'Cannon and Miniaturizer cancel each other out.', nichts: 'That adds nothing new to the weapon.' };
+  B.grund = function (g, wer) { return g === 'voll' ? nm(wer) + ' is fully developed.' : GRUND[g] || ''; };
+  /* Fertig entwickelte Waffe gewählt: was mit ihr noch geht (zweimal dieselbe ist die nächste Stufe; zerlegt wird im Lager) */
   B.vollText = function (id) {
     const da = SP.zerlegbar(id) && Object.keys(SP.save.inv).some(function (k) { return SP.parseKey(k).id === id; });
-    return '<b>Full (' + teile(id) + ' parts) – can\'t be combined.</b> Tap it again to upgrade' + (da ? ', or dismantle it in Storage.' : '.');
+    return '<b>Fully developed – can\'t be combined.</b> Tap it again to upgrade' + (da ? ', or dismantle it in Storage.' : '.');
   };
   /* Der Zustand der Werkbank als { out, msg, cls, acts } */
   function view() {
     const off = '';   // nichts zu bauen: die Knopfzeile entfällt, die Zutaten bekommen ihren Platz
     if (!S.a) return { out: outBox('idle', null, 'Result'), cls: '', msg: 'Tap two ingredients. Trying is free.', acts: off };
-    if (!S.b && SP.voll(S.a)) return { out: outBox('bad', null, 'Full'), cls: 'warn', msg: B.vollText(S.a), acts: off };
+    if (!S.b && SP.voll(S.a)) return { out: outBox('bad', null, 'Complete'), cls: 'warn', msg: B.vollText(S.a), acts: off };
     if (!S.b) return { out: outBox('idle', null, 'Result'), cls: '', msg: 'And the second?' + (SP.parts().some(function (x) { return x !== S.a && SP.pairState(S.a, x) === 'known'; }) ? ' <span class="dim"><b class="ok">✓</b> already known</span>' : ''), acts: off };
     const id = result();
-    if (!id) return SP.pairState(S.a, S.b) === 'nix' ? { out: outBox('bad', null, 'Result'), cls: 'warn', msg: esc(B.grund(S.a, S.b)) || 'Combination not possible', acts: off }
+    const v = SP.verbinde(S.a, S.b);
+    if (!id) return !v.id ? { out: outBox('bad', null, 'Result'), cls: 'warn', msg: B.grund(v.why, v.wer), acts: off }
       : { out: outBox('unknown', null, 'Result'), cls: '', msg: 'What will it be?', acts: btn('benchTry', '', 'Try it', 'pri') };
     const lvl = level(), k = SP.key(id, lvl), q = SP.labQuote(S.a, S.b, lvl, S.auch), f = H.fuell(k, -1), text = '<span class="wbars kurz">' + [['Power', 'wucht'], ['Speed', 'tempo'], ['Heat', 'hitze']].map(function (x) { return H.bar(x[0], f[x[1]], x[1]); }).join('') + '</span>' + buildText(id, lvl, q), min = S.a === S.b ? 2 : 1;
     return { out: outBox('known', k, SP.MODULES[id].name), cls: 'bau', msg: S.neu === id ? '<span class="b-neu">' + H.peek(k) + '<span class="grow"><b class="ok">Newly discovered' + (S.lohn ? ' · +' + cr(S.lohn) : '') + '</b><br>' + text + '</span></span>' : text,
@@ -186,17 +185,17 @@
       return '<button class="b-chip' + (S.art === a[0] ? ' on' : '') + '" data-act="benchArt" data-arg="' + a[0] + '" aria-pressed="' + (S.art === a[0]) + '">' + a[1] + '</button>';
     }).join('') + '</div>';
   }
-  /* Liegt A schon, trägt eine Kachel nur, was der Spieler schon weiß: ✓ Ergebnis bekannt, ✕ vergeblich probiert. Ihr Name bleibt stehen.
-     Unprobiertes bleibt ohne jeden Hinweis (keine Tipps); volle Waffen tragen das Kreuz immer. ×n = so viele liegen im Lager, auf welcher Stufe auch immer; „eingebaut“ = alle stecken im Schiff und werden nur mit „Vom Schiff“ verbraucht. */
+  /* Liegt A schon, trägt eine Kachel nur, was der Spieler schon weiß: ✓ Ergebnis bekannt, ✕ geht nicht (das folgt aus dem Aufbau der Waffen, der Grund steht im Titel). Ihr Name bleibt stehen.
+     Unprobiertes bleibt ohne jeden Hinweis (keine Tipps). Fertig entwickelte Waffen tragen ihre Marke immer. ×n = so viele liegen im Lager, auf welcher Stufe auch immer; „eingebaut“ = alle stecken im Schiff und werden nur mit „Vom Schiff“ verbraucht. */
   function grid(list) {
     const own = stock(), zeig = list.filter(passt);
     return (zeig.length ? UI.raster.html('bank', 'b-grid', zeig, function (id) { return zutat(id, own); }) : '<p class="dim small hint b-leer">Nothing found.</p>');
   }
   function zutat(id, own) {
     const d = SP.MODULES[id], w = S.a ? SP.pairState(S.a, id) : '', on = S.a === id || S.b === id;
-    const kennt = w === 'known', nix = w === 'nix', da = lose[id] || 0, voll = SP.voll(id);
-    return '<button class="tile shop' + (nix ? ' nix' : '') + (on ? ' sel' : '') + '" style="--tint:' + esc(d.color) + '" data-act="benchTile" data-arg="' + id + '" data-drag="z|' + id + '" title="' + esc(nm(id)) + ', ' + teile(id) + ' parts' + (voll ? ', full' : '') + (da ? ', ' + da + ' in storage' : '') + (own[id] > da ? ', ' + (own[id] - da) + ' installed' : '') + (kennt ? ', makes ' + esc(nm(SP.fusionOf(S.a, id))) : nix ? ', doesn\'t work' : '') + '">' +
-      icon(id + ':1') + (kennt || nix ? '<span class="t-lv t-weiss' + (nix ? ' x' : '') + '">' + (nix ? '✕' : '✓') + '</span>' : '') + (da ? '<span class="t-n">×' + da + '</span>' : own[id] ? '<span class="t-n t-ein">installed</span>' : '') + (S.frisch.indexOf(id) >= 0 || S.teile[id] ? '<span class="t-neu">New</span>' : '') + H.traitTag(id + ':1') + tname(d.name) + '<span class="t-price t-teile' + (voll ? ' voll' : '') + '">' + teile(id) + (voll ? ' · Full' : ' parts') + '</span></button>';
+    const kennt = w === 'known', nix = w === 'nix', da = lose[id] || 0, voll = SP.voll(id), waffe = SP.istWaffe(id), v = nix && SP.verbinde(S.a, id);
+    return '<button class="tile shop' + (nix ? ' nix' : '') + (on ? ' sel' : '') + '" style="--tint:' + esc(d.color) + '" data-act="benchTile" data-arg="' + id + '" data-drag="z|' + id + '" title="' + esc(nm(id)) + (waffe ? ', ' + (voll ? 'fully developed' : teile(id) + ' parts') : '') + (da ? ', ' + da + ' in storage' : '') + (own[id] > da ? ', ' + (own[id] - da) + ' installed' : '') + (kennt ? ', makes ' + esc(nm(SP.fusionOf(S.a, id))) : nix ? ', doesn\'t work: ' + esc(B.grund(v.why, v.wer)) : '') + '">' +
+      icon(id + ':1') + (kennt || nix ? '<span class="t-lv t-weiss' + (nix ? ' x' : '') + '">' + (nix ? '✕' : '✓') + '</span>' : '') + (da ? '<span class="t-n">×' + da + '</span>' : own[id] ? '<span class="t-n t-ein">installed</span>' : '') + (S.frisch.indexOf(id) >= 0 || S.teile[id] ? '<span class="t-neu">New</span>' : '') + H.traitTag(id + ':1') + tname(d.name) + '<span class="t-price t-teile' + (voll ? ' voll' : '') + '">' + (voll ? 'Fully developed' : waffe ? teile(id) + ' parts' : SP.ART[d.art].name) + '</span></button>';
   }
   /* Nur das Raster neu (Suche) – das Suchfeld behält Eingabe und Tastatur */
   function gridNeu() { const z = document.querySelector('.b-scroll.zutaten'), R = UI.raster; if (!z) return; R.zeichnet = true; try { z.innerHTML = grid(parts()); } finally { R.zeichnet = false; } R.nach(z); z.scrollTop = 0; }
@@ -214,14 +213,10 @@
     if (!q.ok && q.why !== 'credits') return q.why === 'locked' ? 'from ' + H.wann(opens(id).n) : H.warum(q);
     return q.price === 0 ? 'from storage' : cr(q.price);
   }
-  /* Ab welcher Mission der Händler alle Basiswaffen eines Rezepts führt (Mission n = n-1 geschafft) und welche zuletzt kommt:
-     auf dem Weg, der am frühesten offen ist. Was frei im Lager liegt, zählt nur mit, wenn sonst nichts fehlt. */
+  /* Ab welcher Mission der Händler alle Bausteine eines Rezepts führt (Mission n = n-1 geschafft) und welcher zuletzt kommt. Was frei im Lager liegt, zählt nur mit, wenn sonst nichts fehlt. */
   function opens(id) {
     const need = function (x, stock) {
-      if (stock && x !== id && SP.spareCount(x + ':1') > 0) return { n: 0, id: x };
-      if (SP.MODULES[x].einzel) return SP.MODULES[x].from.map(function (b) { return need(b, stock); }).reduce(function (o, q) { return q.n > o.n ? q : o; });
-      if (!SP.MODULES[x].from) return { n: (SP.MODULES[x].unlock || 0) + 1, id: x };
-      return SP.fusionRoutes(x).map(function (r) { const a = need(r[0], stock), b = need(r[1], stock); return b.n > a.n ? b : a; }).reduce(function (o, q) { return q.n < o.n ? q : o; });
+      return SP.bausteine(x).map(function (b) { return stock && SP.spareCount(b + ':1') > 0 ? { n: 0, id: b } : { n: (SP.MODULES[b].unlock || 0) + 1, id: b }; }).reduce(function (o, q) { return q.n > o.n ? q : o; });
     };
     const q = need(id, true);
     return q.n > SP.completedCount() + 1 ? q : need(id, false);
@@ -233,7 +228,7 @@
     return why === 'closed' ? 'Trader reopens after the mission' : why === 'stage' ? 'Trader sells up to level ' + SP.dealerCap() + (last ? ' – higher levels only as finds' : ' – more after further ' + einheit() + ' or as finds') : why === 'stock' ? 'Trader sold out' + (last ? '' : ' – restock after further ' + einheit()) : '';
   };
   function whyText(q, id) {
-    return q.ok ? '' : q.why === 'credits' ? 'You are short ' + cr(q.price - SP.save.credits) + '.' : q.why === 'locked' ? (id ? plain(SP.MODULES[opens(id).id].name) + ' is sold by the trader from ' + H.wann(opens(id).n) + '.' : 'The trader doesn\'t sell a base weapon for this yet.') :
+    return q.ok ? '' : q.why === 'credits' ? 'You are short ' + cr(q.price - SP.save.credits) + '.' : q.why === 'locked' ? (id ? plain(SP.MODULES[opens(id).id].name) + ' is sold by the trader from ' + H.wann(opens(id).n) + '.' : 'The trader doesn\'t sell a part for this yet.') :
       q.why === 'closed' ? 'You don\'t have enough in storage for this.' : B.dealerText(q.why) ? B.dealerText(q.why) + '.' : q.why === 'max' ? 'Top level reached.' : 'That isn\'t possible right now.';
   }
   /* Was ein Angebot verbraucht und kauft, als Satz. */
@@ -363,7 +358,7 @@
      bleibt dort. from = woher ('bank' | 'lager') – dorthin führt „Weiter kombinieren" zurück. */
   function craft(a, b, slot, from, lvl) {
     const orte = UI.halle.wo([a, b]), r = SP.act.craft(a, b, slot, lvl);
-    if (!r.ok) { toast(r.why === 'nofusion' && B.grund(idOf(a), idOf(b)) || r.text || 'There is only one copy of that in storage'); SP.audio.play('error'); return false; }
+    if (!r.ok) { toast(r.why === 'nofusion' ? B.grund(r.grund, r.wer) : r.why === 'max' ? 'Top level reached' : 'There is only one copy of that in storage'); SP.audio.play('error'); return false; }
     SP.audio.play(r.kind === 'level' ? 'merge' : 'fuse', r.kind === 'level' ? undefined : { delay: 0.1 });
     if (r.fresh) SP.audio.play('pickUp', { delay: 0.75 });
     UI.ws.select(null);

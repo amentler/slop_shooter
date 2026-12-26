@@ -70,7 +70,7 @@ Sie gelten für jede Aufgabe. Was sich als Textsuche prüfen lässt, prüft `too
 
 - `normalize` ist die einzige Stelle, die fremde Daten annimmt. Sie verwirft Schlüssel, die keine eigenen Einträge der Datentabellen sind (`SP.has`), und rechnet alte Stände um.
 - **Waffenschlüssel:** `"id:stufe"` oder `"id:stufe:feuerrate:krit"`, gedrosselt mit einem fünften Teil (`":gestellt"`, kleiner als feuerrate; `parseKey` liefert ihn als `soll`, umgeschrieben wird mit `SP.keyOf`). Der sechste Teil ist die Veredelung, der siebte die gestellte Waffenstufe (`stell`, nur wenn kleiner als stufe: `"laser:3:0:0:::2"`): Schuss, Hitze und Strom rechnen mit ihr, Besitz, Wert, Ausbau und Fusion mit `lvl`. Die Langform entsteht nur mit eingebautem Upgrade; gleiche Schlüssel stapeln sich. `parseKey` liefert `null` für unbekannte IDs. Kennungen aus alten Spielständen, die es nicht mehr gibt, wandelt `SP.migrateKey` beim Laden um.
-- **IDs erzeugter Fusionen** sind die Basis-IDs in der Reihenfolge `SP.BASE_ORDER`, mit `_` verbunden. Sie stehen in Spielständen: **Reihenfolge nie ändern, nur hinten ergänzen.**
+- **Kennungen der Waffen** sind Kern, Element und Zusätze in der Reihenfolge von `SP.BAU`, mit `_` verbunden (`blase_flamme_kanone`); Waffen mit Eigennamen behalten ihre kurze. Sie stehen in Spielständen: **Reihenfolge nie ändern, nur hinten ergänzen.** Frühere Kennungen übersetzt `js/model/altwaffen.js`.
 - **Reihenfolge von `MODULES`** ist bedeutungstragend (Sortierung, Kern beim Erzeugen, `fusionOf`, Zerlegen). Dasselbe gilt für `SHIPS` (Anzeige, Fingerabdruck) und `LEVELS` (Index = Mission).
 - **Abgeleitete Werte** (nie gespeichert): `shipStats(id, extra)`, `buildWeapon(k, st)`, `loadout(...)`, `mountOrder(id)`.
 
@@ -100,10 +100,10 @@ Eine Datei darf **beim Laden** nur benutzen, was in der Skriptliste von `index.h
 | `js/data/ships-more.js`, `js/model/ship-traits.js` | Acht weitere Schiffe; ihre Besonderheiten und die Freischaltung nach Missionen. | Schiffe |
 | `js/data/items.js` (DOCK-4a) | Ausrüstungsgegenstände und ihre Regeln (`SP.ITEMS`, Kategorien). | Dock |
 | `js/data/size.js` | Größen im Flug: ein Faktor je Gruppe (Schiff, Gegner, Boss, Schüsse, Beute, Effekte) und Mindestgrößen am Gerät (`SP.SIZE`). Radien und Mündungen in den übrigen Daten sind Maße vor diesem Faktor. | VFX |
-| `js/data/weapons.js` | Grundwerte, Bausteine, Handfusionen, `TRAITS`, `BASE_ORDER`; später `SP.PLAN`, `SP.REZEPTE`. | Waffen |
+| `js/data/weapons.js` | Bausteine und Aufbau (`SP.BAU`), feste Waffen aus Kern und Element, Wirkung der Zusätze (`SP.FORMER`), Eigennamen (`SP.WAFFEN`), Einzelwerte (`SP.EIGENHEIT`, `SP.BOMBEN`). | Waffen |
 | `js/data/world.js` | Gegner, Bosse, Gelände-Regeln. | Gegner |
 | `js/data/levels.js` | Missionen: Wellen und Gelände, Testgelände-Level. | Gegner |
-| `js/model/catalog.js` | Waffenschlüssel, Verzeichnis der Fusionswege, Startprüfung der Daten, Waffen-Drop-Würfel. | Waffen |
+| `js/model/catalog.js` | Waffenschlüssel, alle Waffen aus Kern, Element und Zusätzen, Verbinden (`SP.verbinde`), Startprüfung der Daten, Waffen-Drop-Würfel. | Waffen |
 | `js/model/recipes.js` (DOCK-7) | Rezepte, Händlerangebot. | Waffen |
 | `js/model/stats.js` | Waffenwerte ohne Seiteneffekte: `buildWeapon`, `loadout`, `shipLoadout`, `heatInfo`, `mountOrder`, `drosselVorschlag` (höchste Feuerrate je Waffe für Dauerfeuer, ändert nichts). | Waffen |
 | `js/model/save.js` | Spielstand: neu, umrechnen, laden, speichern, Export/Import, Abschnitte über `SP.savePart`. Fasst `localStorage` noch selbst an, ebenso `js/model/kampagne.js` und `js/model/endlos.js` (V7). | Kern |
@@ -271,7 +271,7 @@ core → data → model → audio, gfx → game → ui → dev, tests, main
 
 Grundsatz: **Ein einzelner neuer Eintrag ist eine Datenzeile am Ende seines Blocks. Eine neue Gruppe von Einträgen ist eine neue Datei, die sich in die Tabellen einträgt (2.11).** Bestehende Zeilen werden dabei nicht umsortiert.
 
-- **Neuer Waffenbaustein:** Eintrag in `data/weapons.js`, ID **hinten** an `BASE_ORDER`, bei kombinierbarer Eigenschaft ein Eintrag in `TRAITS`. Aussehen in `gfx/shots.js`, Flugverhalten in `game/combat.js`, Schussklang in `audio.shot`.
+- **Neuer Waffenbaustein:** Eintrag in `data/weapons.js`, Kennung **hinten** in `SP.BAU`; ein Zusatz braucht seine Wirkung in `SP.FORMER`, ein Element je Kern eine feste Waffe. Aussehen in `gfx/shots.js`, Flugverhalten in `game/combat.js`, Schussklang in `audio.shot`.
 - **Neuer Effekt:** eine Funktion an `SP.fx` in einer eigenen Datei unter `js/gfx/`, aufgerufen aus der Simulation mit einer Zeile; Obergrenze und Qualitätsstufe beachten.
 - **Neuer Klang:** beim Sound-Agenten bestellen (Bericht); Aufruf `SP.audio.play(name)`.
 - **Neues Schiff:** Eintrag in `data/ships.js` (Reihenfolge = Preis aufsteigend), Silhouette im Block Schiffe von `gfx/shapes.js`. Neuer Skill: Parameter am Schiff, Verhalten als Eintrag in `game.SKILLS`.
@@ -315,7 +315,7 @@ Strikter Modus, je Datei eine umschließende Funktion, Kommentare deutsch. Kopfk
 | Effekt, Todesart | `SP.fx.<name> = function …`; Todesarten je Gegnertyp in `FX.deaths` | `js/gfx/fx.js`, `js/gfx/deaths.js` |
 | Datentabellen | `SP.ENEMIES`, `SP.BOSSES`, `SP.SHIPS`, `SP.MODULES`, `SP.ITEMS`, … : neue Gruppe = neue Datei unter `js/data/`, die die Tabelle anlegt oder ergänzt | `js/data/*` |
 
-Reihenfolge-empfindlich sind `MODULES`, `BASE_ORDER`, `SHIPS` und `LEVELS` (Abschnitt 1): dort nur hinten ergänzen bzw. die Ladereihenfolge der Dateien beachten.
+Reihenfolge-empfindlich sind `MODULES`, `SP.BAU`, `SHIPS` und `LEVELS` (Abschnitt 1): dort nur hinten ergänzen bzw. die Ladereihenfolge der Dateien beachten.
 
 ### 2.12 Leistung
 

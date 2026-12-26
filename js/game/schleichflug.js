@@ -1,7 +1,7 @@
 /* Schleichflug: Kolosse, Glimmer, Nadeln und Ablauf der Mission SP.SCHLEICH (Werte: js/data/schleichflug.js).
    Kolosse greifen nie von sich aus an. e.reiz 0..1 = Unruhe: steigt, solange eigene Schüsse fliegen, bei jedem Rempler und wenn das Schiff
    dicht an ihnen vorbeirast; ein Treffer weckt sofort (e.wach), ein Erwachter schreckt seine Nachbarn auf. Stille besänftigt sie wieder.
-   Zufall entscheidet nie. Es ist stockdunkel: Licht (rohes „Licht“ an Bord, eingeschaltet) zeigt einen Ausschnitt um das Schiff, lässt die
+   Zufall entscheidet nie. Es ist stockdunkel: Licht (die Taschenlampe an Bord, eingeschaltet: sys.leuchtet) zeigt einen Ausschnitt um das Schiff, lässt die
    Riesen träge ausweichen und mildert Rempler und Hast. Gezeichnet wird die Finsternis in js/gfx/koloss.js.
    Am Anfang steht beim ersten Versuch der Vorspann (G.TER.vorspann), danach beginnt der Flug mit ausgeschalteten Waffen. Unterwegs versperren Mauern den Weg
    (js/game/mech-mauer.js, L.terrain).
@@ -39,10 +39,12 @@
   }
   /* Tipp ins Feld während des Vorspanns (js/ui/schleichflug.js): überspringt ihn */
   G.schleichTipp = function () { const Q = G.S && G.S.schl; if (!Q || !Q.vor || G.isPaused()) return false; Q.vor.dead = true; return true; };
+  /* Taschenlampe: Shockwave mit Licht, nicht aufladend. In einem stillen Level scheint sie dauernd und schießt nicht: kein Lärm, keine Hitze, kein Schaden. */
+  sys.leuchtet = function (w) { return !!G.S.schl && w.form === 'front' && !!w.tg.licht && !w.charge; };
   /* Ohne jede Waffe an Bord bleibt das Schiff in einem stillen Level leer; überall sonst feuert dann die Startwaffe (SP.loadout). */
   sys.leer = function (L) { return !!L.still && !SP.activeSlots().concat([SP.coSlot()]).some(function (k) { return k && SP.parseKey(k); }); };
   /* Wingmen halten sich in einem stillen Level an das Schiff: Schweigt es, schweigen sie. */
-  sys.wingStill = function () { const S = G.S; return !!S.L.still && !S.weapons.some(function (w) { return w.on && w.form !== 'aura' && !w.charge; }); };
+  sys.wingStill = function () { const S = G.S; return !!S.L.still && !S.weapons.some(function (w) { return w.on && !sys.leuchtet(w) && !w.charge; }); };
 
   /* ---------- Auftritte ---------- */
   sys.kolossRein = function (art, x, y, vx, vy) { const e = koloss(art, x, y, vx, vy); G.S.enemies.push(e); return e; };
@@ -74,9 +76,9 @@
     const S = G.S, Q = S.schl, p = S.p;
     if (Q.fin >= 0) { finale(dt); return; }
     if (Q.vor && (Q.vor.dead || sys.auto())) beginn();
-    if (!Q.auto && sys.auto()) { Q.auto = true; for (const w of S.weapons) if (w.id === 'licht') w.on = true; }   // Zeitraffer und Simulations-Pilot kennen keine Knöpfe: Sie fliegen mit Licht
+    if (!Q.auto && sys.auto()) { Q.auto = true; for (const w of S.weapons) if (sys.leuchtet(w)) w.on = true; }   // Zeitraffer und Simulations-Pilot kennen keine Knöpfe: Sie fliegen mit Licht
     while (!Q.vor && Q.i < Q.herde.length && Q.herde[Q.i][0] <= S.t - Q.ab) auftritt(Q.herde[Q.i++]);
-    Q.licht = !p.dead && S.weapons.some(function (w) { return w.on && w.id === 'licht'; });
+    Q.licht = !p.dead && S.weapons.some(function (w) { return w.on && sys.leuchtet(w); });
     const zu = Math.min(1, dt * 5); Q.weite += ((p.dead ? 0 : Q.licht ? K.sicht : K.hof) - Q.weite) * zu; Q.schein += ((Q.licht ? 1 : 0) - Q.schein) * zu;
     Q.laut = S.pb.length > 0 || S.beams.length > 0 || S.fronts.length > 0;
     Q.lampen.length = 0; if (Q.licht) Q.lampen.push(p);
@@ -176,8 +178,6 @@
   }
   /* Jeder Schaden (Aufruf aus damage in combat.js): weckt */
   sys.kolossTreffer = function (e, d) { if (!G.S.over) wecken(e); return d; };
-  /* Rohe Stoffe am Schiff (states.js): Licht stört nie, die anderen kitzeln nur */
-  sys.kolossAura = function (e, w) { if (w.id !== 'licht') reizen(e, 0.12); };
 
   /* ---------- Verhalten ---------- */
   G.AI.koloss = function (e, dt) {
@@ -224,7 +224,7 @@
   }
   /* Schluss: Die Alte hebt sich und gibt den Weg frei, die Herde steigt mit dem Schiff auf. */
   function finale(dt) {
-    const S = G.S, Q = S.schl, p = S.p; Q.fin += dt; Q.licht = S.weapons.some(function (w) { return w.on && w.id === 'licht'; }); Q.lampen.length = 0;
+    const S = G.S, Q = S.schl, p = S.p; Q.fin += dt; Q.licht = S.weapons.some(function (w) { return w.on && sys.leuchtet(w); }); Q.lampen.length = 0;
     if (Q.fin > 1.6 && !Q.text) { Q.text = 1; S.banner = { txt: 'YOU MADE IT THROUGH', life: 3, zwei: Q.friede ? 'Nobody woke up · +' + SP.flugblatt.zahl(Q.friede) : '' }; }
     for (const e of S.enemies) if (e.def.koloss && e.art === 'alte') e.y -= 74 * dt * Math.min(1, Q.fin);
     if (S.overT < 1.3 && !p.dead) { Q.v = (Q.v || 40) + 1500 * dt; Q.y = (Q.y === undefined ? p.y : Q.y) - Q.v * dt; p.y = p.ty = Q.y; }   // Ausflug wie nach einer Etappe

@@ -59,7 +59,7 @@
     /* Zusammenstoß und Trefferwirkung (impact.js) verdoppeln sich nicht: ein Ton, ein Stoß, die längere Sperre, kein Waffenausfall */
     const einmal = function (wer, vor) {
       return feld(8, function (D, S, p) {
-        const spiel = SP.audio.play, w0 = sys.werfen, r = { ton: 0, wurf: 0 }; SP.rng = function () { return 0; }; S.weapons = SP.loadout(['blase:1', 'kanone:1', 'gewehr:1'], S.st);
+        const spiel = SP.audio.play, w0 = sys.werfen, r = { ton: 0, wurf: 0 }; SP.rng = function () { return 0; }; S.weapons = SP.loadout(['blase:1', 'blase_kanone:1', 'blase_gewehr:1'], S.st);
         let e; if (wer === 'boss') { sys.spawnBoss(); e = S.boss; for (let i = 0; i < 200; i++) { p.inv = 1; S.eb.length = S.ebeams.length = 0; D.update(1 / 60); } } else e = da(D, wer, 200, 300);
         S.eb.length = S.ebeams.length = S.efronts.length = S.pb.length = 0; p.shield = S.maxShield; p.hull = S.st.hull; p.inv = p.hitT = p.touchT = p.flingT = p.ramT = p.effT = p.stunT = 0; if (vor) sys.sperren(vor);
         if (wer === 'boss') { const h = (e.all || e.hits)[0]; setz(p, e.x + h[0], e.y + h[1] + h[2] * 0.6); } else setz(p, 200, 300 + e.r);

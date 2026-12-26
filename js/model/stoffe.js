@@ -2,11 +2,9 @@
 (function () {
   'use strict';
   const SP = window.SP, ALLE = ['flamme', 'eis', 'blitz', 'licht'];
-  const hat = function (tg, s) { return !!tg[s] || (s === 'licht' && !!tg.laser); };   // im Laser steckt Licht
-  /* Fürs Waffenprofil: Liste der Stoffe oder null. Rohe Stoffe wirken nur am Schiff und lassen nichts zurück. */
+  /* Fürs Waffenprofil: Liste der Stoffe oder null */
   SP.stoffFuer = function (w) {
-    if (w.form === 'aura') return null;
-    const l = ALLE.filter(function (s) { return hat(w.tg, s); });
+    const l = ALLE.filter(function (s) { return w.tg[s]; });
     return l.length ? l : null;
   };
   /* Sätze fürs Waffenblatt */

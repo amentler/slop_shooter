@@ -14,8 +14,8 @@
      Auch der Schild eines Bosses (Korona des Erebos) hat schon seine Regel für die Stoffe: Die Resistenz gilt nur für Schaden am Leben.
      stoffe  – Einteilung der Waffen nach ihren Bausteinen (tg im Waffenprofil), in Rangfolge: Bei Gleichstand gewinnt der frühere.
                aus = Bausteine, die den Stoff tragen; roh = Rohstoff. Steckt ein Rohstoff in der Waffe, zählt nur er; mehrere Rohstoffe teilen sich ihren
-               Schaden zu gleichen Teilen (Hitzestrahl: halb Feuer, halb Licht). Ohne Rohstoff zählt der Träger (Energieblase, Energiestrahl, Stoßwelle),
-               sonst ist es eine Kugel. name = Wort im Spiel (GLOSSAR.md) und, klein geschrieben, im Flugbericht.
+               Schaden zu gleichen Teilen (nur bei der Beute der Bosse). Ohne Element zählt der Kern (Energy Orb, Energy Beam, Shockwave).
+               name = Wort im Spiel (GLOSSAR.md) und, klein geschrieben, im Flugbericht.
      brand   – Stoff, zu dem das Brennen zählt (der stärkste Brand kommt zum Dauerschaden dazu)
      zeigen  – Trefferrückmeldung in Sekunden: wort = Abstand der Einblendung am Boss, klang = Abstand des Klangs, nach = so lange leuchten die Platten nach;
                ansage = so lange steht die Ansage beim Auftritt mindestens */
@@ -28,11 +28,10 @@
     stoffe: [
       { id: 'feuer', name: 'FIRE', farbe: '#ff8a2e', aus: ['flamme'], roh: true },
       { id: 'blitz', name: 'ELECTRO', farbe: '#c79bff', aus: ['blitz'], roh: true },
-      { id: 'licht', name: 'LIGHT', farbe: '#fff0a0', aus: ['laser', 'licht'], roh: true },
+      { id: 'licht', name: 'LIGHT', farbe: '#fff0a0', aus: ['licht'], roh: true },
       { id: 'eis', name: 'ICE', farbe: '#9be8ff', aus: ['eis'], roh: true },
       { id: 'energie', name: 'ENERGY', farbe: '#4de4ff', aus: ['blase', 'strahl'] },
-      { id: 'druck', name: 'SHOCKWAVE', farbe: '#6cf5b8', aus: ['stoss'] },
-      { id: 'kugel', name: 'KINETIC', farbe: '#b9c6e2', aus: [] }
+      { id: 'druck', name: 'SHOCKWAVE', farbe: '#6cf5b8', aus: ['stoss'] }
     ],
     brand: 'feuer',
     zeigen: { wort: 1.2, klang: 0.4, nach: 0.45, ansage: 3.4 }

@@ -1,4 +1,4 @@
-/* Eis, Elektro, Feuer und Licht als vorgerenderte Bildchen: Stoffe am eigenen Schiff, Zustände der Gegner, Lichtbögen.
+/* Eis, Elektro, Feuer und Licht als vorgerenderte Bildchen: Zeichen der losen Stoffe, Zustände der Gegner, Lichtbögen.
    Jedes Bild entsteht einmal; im Flug wird nur noch kopiert (wenige drawImage je Bild, keine Teilchen). */
 (function () {
   'use strict';
@@ -74,7 +74,7 @@
   function turned(c, img, x, y, s, a) { c.save(); c.translate(x, y); c.rotate(a); c.drawImage(img, -s / 2, -s / 2, s, s); c.restore(); }
   const FL = [[-13, 10, 0], [13, 10, 2], [-7, -6, 4], [7, -6, 1], [0, 14, 3]];
 
-  /* Stoff el um (x, y), Größe k (1 = Schiff): am eigenen Schiff und als Icon. Erwartet additives Zeichnen. */
+  /* Stoff el um (x, y), Größe k: als Icon. Erwartet additives Zeichnen. */
   function element(c, el, x, y, k, t) {
     if (el === 'flamme') { const f = flame(); c.globalAlpha = 0.6; for (const q of FL) { const h = (22 + 7 * Math.sin(t * 13 + q[2] * 2)) * k; c.drawImage(f, x + q[0] * k - 7 * k, y + q[1] * k - h, 14 * k, h); } }
     else if (el === 'eis') { c.globalAlpha = 0.6 + 0.1 * Math.sin(t * 2); put(c, ice(), x, y, 62 * k); }
@@ -82,15 +82,6 @@
     else if (el === 'licht') { SP.fx.glow(c, x, y, (34 + 3 * Math.sin(t * 3)) * k, '#fff6c0', 0.35); SP.fx.glow(c, x, y, 14 * k, '#ffffff', 0.3); }
     c.globalAlpha = 1;
   }
-  const RAW = ['flamme', 'eis', 'blitz', 'licht'];
-  /* Rohe Stoffe am eigenen Schiff: vor dem Schiff aufrufen, damit sie dahinter liegen. S.wuchs = Größe des Schiffs gegenüber dem Flug (Schießstand) */
-  gfx.drawStoffe = function (c, S, t) {
-    const p = S.p;
-    if (p.dead || p.overheat || p.aus > 0) return;
-    c.globalCompositeOperation = 'lighter';
-    for (const el of RAW) if (S.weapons.some(function (w) { return w.on && w.form === 'aura' && w.id === el; })) element(c, el, p.x, p.y, (S.wuchs || 1) * SP.SIZE.ship, t);
-    c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
-  };
   gfx.drawElements = function (c, S, t) {   // Zustände der Gegner und Lichtbögen
     const licht = gfx.leucht.stift(c);
     for (const e of S.enemies) if (e.blind > S.t && !e.dead) gfx.drawBlind(licht, e, S.t);

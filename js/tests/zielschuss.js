@@ -22,7 +22,7 @@
         r.zeit = +r.zeit.toFixed(2); G.stop(); return r;
       });
     };
-    const w = flug('guard', true), g = flug('gewehr:3', true), mit = flug('guard', false);
+    const w = flug('guard', true), g = flug('blase_gewehr:3', true), mit = flug('guard', false);
     ok('Z Zielschuss Mission 4: Wächter und Schütze ohne Ziellinie, Rohr und Träger stehen vom Laden bis zum Schuss, vorher schwenkt das Rohr mit ' + JSON.stringify([w, g]), [w, g].every(function (r) { return r.daten && r.schuss > 3 && !r.linien && !r.dreht && !r.wandert && r.quer > 20 && r.zeit >= 0.3; }));
     ok('Z ohne das Kennzeichen bleibt die Linie, die Ansage ist gleich lang ' + JSON.stringify(mit), mit.linien > 0 && mit.dreht > 0 && Math.abs(mit.zeit - w.zeit) < 0.05);
     const rand = [0, 1].map(function (st) {   // ganze Etappe, in der zweiten samt 45 s Leviathan; ohne Waffen

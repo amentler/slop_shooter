@@ -76,8 +76,8 @@
 
     /* ---------- Hitze ---------- */
     const heiz = function (wer, sek, eig) { const D = start(wer, ohne), S = D.S, b = S.kern; S.weapons.forEach(function (w) { w.on = false; if (eig) Object.assign(w, eig); }); lauf(D, 1); b.hitze = 0; S.weapons.forEach(function (w) { w.on = true; }); lauf(D, sek, function (S) { S.p.heat = 0; S.weapons.forEach(function (w) { if (w.charge && w.ready) w.trig = true; }); }); const h = b.hitze / sek; stop(); return h; };
-    const h1 = heiz(['kanone:7', 'kanone:7', 'kanone:7'], 3), h2 = heiz(['laser:7', 'laser:7', 'laser:7'], 3), h3 = heiz(['drohne:7', 'drohne:7', 'drohne:7'], 3), hf = heiz(['kanone:7', 'kanone:7', 'kanone:7'], 3, { burn: 9 }), he = heiz(['kanone:7', 'kanone:7', 'kanone:7'], 3, { frost: 1 }), hv = heiz('m10-stark', 3);
-    const dps = function (l) { const D = start(l, ohne); let d = 0; D.S.weapons.forEach(function (w) { d += w.dps; }); stop(); return d; }, je = [h1 / dps(['kanone:7', 'kanone:7', 'kanone:7']), h2 / dps(['laser:7', 'laser:7', 'laser:7']), h3 / dps(['drohne:7', 'drohne:7', 'drohne:7'])];
+    const h1 = heiz(['blase_kanone:7', 'blase_kanone:7', 'blase_kanone:7'], 3), h2 = heiz(['laser:7', 'laser:7', 'laser:7'], 3), h3 = heiz(['blase_drohne:7', 'blase_drohne:7', 'blase_drohne:7'], 3), hf = heiz(['blase_kanone:7', 'blase_kanone:7', 'blase_kanone:7'], 3, { burn: 9 }), he = heiz(['blase_kanone:7', 'blase_kanone:7', 'blase_kanone:7'], 3, { frost: 1 }), hv = heiz('m10-stark', 3);
+    const dps = function (l) { const D = start(l, ohne); let d = 0; D.S.weapons.forEach(function (w) { d += w.dps; }); stop(); return d; }, je = [h1 / dps(['blase_kanone:7', 'blase_kanone:7', 'blase_kanone:7']), h2 / dps(['laser:7', 'laser:7', 'laser:7']), h3 / dps(['blase_drohne:7', 'blase_drohne:7', 'blase_drohne:7'])];
     ok('Z jeder Schuss heizt nach möglichem Schaden: Kanone, Strahl und Drohnen gleich viel je Schaden (' + [h1, h2, h3].map(function (x) { return x.toFixed(3); }).join(' / ') + ' je s)', Math.max.apply(null, je) / Math.min.apply(null, je) < 1.25);
     ok('Z Feuer heizt anderthalbmal, Eis halb so stark; auch die stärkste Ausrüstung füllt den Balken nie unter 5 s (' + hv.toFixed(3) + ')', Math.abs(hf / h1 - 1.5) < 0.05 && Math.abs(he / h1 - 0.5) < 0.05 && hv > 0.1 && hv <= 0.3);
     D = start([]); S = D.S; b = S.kern; const teil = function (type) { return b.teile.filter(function (e) { return e.type === type; })[0]; };
@@ -123,14 +123,14 @@
     ok('Z gar nicht schießen kommt nicht gut durch (' + zeig(f4) + ')', !f4.tB || f4.anlage < f2.anlage - 0.2);   // vor dem Kern gestorben zählt auch
 
     /* ---------- Zeichnen ohne Zufall des Spiels ---------- */
-    D = start(['kanone:1']); S = D.S; b = S.kern; const rng = SP.rng; let griff = 0;
+    D = start(['blase_kanone:1']); S = D.S; b = S.kern; const rng = SP.rng; let griff = 0;
     [300, 900, 2150, 3750].forEach(function (s) { S.p.inv = 9; S.p.hull = S.st.hull; while (b.s < s) { b.s += 40; D.update(1 / 60); } [0, 0.5, 1].forEach(function (h) { b.hitze = h; b.alarm = h === 1 ? 1 : 0; b.dampf.push({ x: 50, s: b.s - 200, t: 0.3, a: 1 }); b.truemmer.push({ x: 200, y: 200, t: 1, r: 13, w: 1 }); SP.rng = function () { griff++; return 0.5; }; SP.gfx.render(); sys.hud(); SP.rng = rng; }); });
     ok('Z das Kraftwerk lässt sich in allen Zuständen zeichnen, ohne den Zufall des Spiels zu berühren', griff === 0 && !document.getElementById('hud-kern').hidden); stop();
 
     /* ---------- Probe ---------- */
-    const KEY = SP.META.saveKey, kept = localStorage.getItem(KEY); SP.saveReadonly = false; SP.resetSave(); SP.save.dev = true; SP.save.credits = 4321; SP.invAdd('kanone', 1, 1); SP.save.slots[0] = 'kanone:1'; SP.save.slots[1] = null; SP.persist();
+    const KEY = SP.META.saveKey, kept = localStorage.getItem(KEY); SP.saveReadonly = false; SP.resetSave(); SP.save.dev = true; SP.save.credits = 4321; SP.invAdd('blase_kanone', 1, 1); SP.save.slots[0] = 'blase_kanone:1'; SP.save.slots[1] = null; SP.persist();
     const echt = SP.save, stand = SP.exportSave(), disk = localStorage.getItem(KEY);
-    UI.show('szenarien'); const p1 = tap('[data-act="prStart"][data-arg="pr-kern"]') && G.S.L.id === 'kernschmelze' && P.an() && G.S.weapons.length === 1 && G.S.weapons[0].id === 'kanone' && G.S.stages === 1;
+    UI.show('szenarien'); const p1 = tap('[data-act="prStart"][data-arg="pr-kern"]') && G.S.L.id === 'kernschmelze' && P.an() && G.S.weapons.length === 1 && G.S.weapons[0].id === 'blase_kanone' && G.S.stages === 1;
     lauf(G.dev(), 1); G.S.p.shield = 0; G.S.p.hull = 1; G.S.p.inv = 0; sys.hurt(99, null, 0, 1); lauf(G.dev(), 4); const p2 = !!document.querySelector('#overlay [data-act="szUrteil"]') && !!document.querySelector('#overlay [data-act="szKopie"]') && !!document.querySelector('#overlay [data-act="prWerkstatt"]');
     const p3 = tap('#overlay [data-act="quit"]') && UI.view() === 'szenarien'; UI.show('menu');
     ok('Z Probe: eigenes Schiff, danach Urteil und kopierbarer Bericht, Spielstand unverändert ' + [p1, p2, p3], p1 && p2 && p3 && SP.save === echt && !P.an() && SP.exportSave() === stand && localStorage.getItem(KEY) === disk);

@@ -61,7 +61,7 @@
 
     /* ---------- Zusammen mit dem Totalausfall (js/game/strom.js) ---------- */
     const e = feld(offen, function (D, S, p, sys, G) {
-      const o = {}, A = SP.AUSFALL, ruhe = function () { p.inv = p.hitT = 0; }; S.weapons = SP.loadout(['kanone:1'], S.st, null, null, S.shipId, true); S.L = Object.assign({}, S.L, { druck: null }); S.st = Object.assign({}, S.st, { hull: 1e6 }); p.hull = 1e6;
+      const o = {}, A = SP.AUSFALL, ruhe = function () { p.inv = p.hitT = 0; }; S.weapons = SP.loadout(['blase_kanone:1'], S.st, null, null, S.shipId, true); S.L = Object.assign({}, S.L, { druck: null }); S.st = Object.assign({}, S.st, { hull: 1e6 }); p.hull = 1e6;
       const ziel = D.spawnEnemy('panzer', 60, 120) || S.enemies[0]; ziel.def = Object.assign(Object.create(ziel.def), { ai: '', speed: 0, fire: null }); ziel.hp = ziel.maxhp = 1e9;
       const zieht = function (n) { S.weapons.forEach(function (w) { w.draw = n; }); }; lauf(D, 0.3);
       treffer(sys, p, 'hydraAtem'); const an = p.wk === 'slow'; zieht(300); p.energy = 1; D.update(1 / 60); o.beendet = an && p.aus > 0 && !p.wk && !sys.wirkt('slow'); zieht(1);
@@ -91,7 +91,7 @@
     });
     t.ok('WK jeder Boss setzt seinen Angriff mit Wirkung ein, Strahlen mit Ansage' + (fehlt.length ? ', fehlt: ' + fehlt.join(', ') : '') + (kurz.length ? ', zu kurz: ' + kurz.join(', ') : ''), !fehlt.length && !kurz.length);
     const w = feld(1, function (D, S, p, sys) {
-      const o = {}, L = S.L.guard ? S.L : null; const e = sys.arm(Object.assign(D.spawnEnemy('panzer', 200, 100) || S.enemies[S.enemies.length - 1], { guard: true }), 'streu:2'); e.def = Object.assign({}, e.def, { name: 'Fog Warden', fire: null }); e.hp = e.maxhp = 1e6; S.guard = e; let mit = 0, ohne = 0, zeichen = true, vorK = 0;
+      const o = {}, L = S.L.guard ? S.L : null; const e = sys.arm(Object.assign(D.spawnEnemy('panzer', 200, 100) || S.enemies[S.enemies.length - 1], { guard: true }), 'blase_streu:2'); e.def = Object.assign({}, e.def, { name: 'Fog Warden', fire: null }); e.hp = e.maxhp = 1e6; S.guard = e; let mit = 0, ohne = 0, zeichen = true, vorK = 0;
       for (let k = 0; k < 14 * 60; k++) { p.inv = 1; e.x = 200; e.y = 100; S.eb.length = 0; D.update(1 / 60); const m = e.arm; if (m.k > 0 && !vorK) o.laedt = m.hit && m.hit.wk; vorK = m.k; const q = S.eb.filter(function (b) { return b.arm; })[0]; if (q) { const wk = q.hit && q.hit.wk; if (wk) mit++; else ohne++; if ((wk || null) !== (o.laedt || null)) zeichen = false; } }
       o.mit = mit; o.ohne = ohne; o.zeichen = zeichen; return o;
     });

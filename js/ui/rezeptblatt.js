@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   const SP = window.SP, UI = SP.ui, H = UI.h, esc = H.esc, R = UI.rezeptblatt = {};
-  const FORM = { bullet: 'Fires projectiles', orb: 'Fires energy orbs', flame: 'Sprays flames', beam: 'Fires a beam', front: 'Sends out pressure fronts', aura: 'Works only at your own ship' };
+  const FORM = { bullet: 'Fires projectiles', orb: 'Fires energy orbs', flame: 'Sprays flames', beam: 'Fires a beam', front: 'Sends out pressure fronts' };
   const WOFUER = { schild: 'breaking shields', gruppe: 'groups', einzel: 'single tough targets', flink: 'moving targets', bremse: 'holding enemies back' };
 
   /* Zahl für das Blatt: bis 100 mit einer Nachkommastelle, darüber ganz und mit Tausendertrennung (1,234) */

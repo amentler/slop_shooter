@@ -8,7 +8,7 @@
   'use strict';
   const SP = window.SP, has = SP.has, CO = SP.CO_SLOT, ALT = 8, lager = SP.ablage('-pruefstand');
   const EINSTELLUNGEN = ['shake', 'vibe', 'blitze', 'bloom', 'grafik', 'hand', 'balken', 'volFx', 'volMu'];
-  const FUELL = ['kanone', 'laser', 'streu', 'blase', 'gewehr', 'rail', 'puls', 'repet'];   // für leere Plätze bei „Mittel" und „Voll"
+  const FUELL = ['blase_kanone', 'laser', 'blase_streu', 'blase', 'blase_gewehr', 'rail', 'puls', 'strahl_licht_streu'];   // für leere Plätze bei „Mittel" und „Voll"
   const P = SP.pruefstand = { ALT: ALT };
   let echt = null, ro = false, jetzt = null, texte = null;
 
@@ -23,7 +23,7 @@
       for (let i = 0; i < d[SP.EQ_SLOT[kind]]; i++) { const p = typeof l[i] === 'string' ? SP.parseGear(l[i]) : null; c.geraete[kind].push(p && p.d.art === kind ? SP.gearKey(p.id, p.lvl) : null); }
     });
     for (let i = 0; i <= CO; i++) {
-      const da = P.platz(c, i), p = da && typeof liste(o.waffen)[i] === 'string' ? SP.parseKey(o.waffen[i]) : null, k = p ? SP.key(p.id, p.lvl, p.rate, p.crit, p.soll, 0, p.stell) : null;   // ohne Veredelung: Sie wirkt hier nicht
+      const da = P.platz(c, i), p = da && typeof liste(o.waffen)[i] === 'string' ? SP.waffe(SP.alsWaffe(o.waffen[i])) : null, k = p ? SP.key(p.id, p.lvl, p.rate, p.crit, p.soll, 0, p.stell) : null;   // ohne Veredelung: Sie wirkt hier nicht
       c.waffen.push(k && (i === CO || !SP.mountWhy(id, i, k)) ? k : null); c.kuehler.push(da ? ganz(liste(o.kuehler)[i], 0, SP.EQ_MAX_LVL) : 0);
     }
     c.punkte = SP.ATTRS.map(function (a, i) { return ganz(liste(o.punkte)[i], 0, SP.attrMax(id, a.id) * SP.ATTR_PTS); });
@@ -56,7 +56,7 @@
   P.betreten = function () {
     if (echt) return true;
     if (SP.save !== SP.root) SP.act.endlosVerlassen();   // sonst käme beim Verlassen der Stand eines Laufs von null als Kampagne zurück
-    echt = SP.save; ro = SP.saveReadonly; texte = [SP.refunded, SP.moved, SP.gifted]; SP.saveReadonly = true;
+    echt = SP.save; ro = SP.saveReadonly; texte = [SP.refunded, SP.moved]; SP.saveReadonly = true;
     P.zurueck();
     return true;
   };
@@ -65,7 +65,7 @@
     if (!echt) return;
     if (SP.game && SP.game.S) SP.game.stop();
     const s = SP.save;
-    SP.save = echt; echt = null; SP.saveReadonly = ro; SP.refunded = texte[0]; SP.moved = texte[1]; SP.gifted = texte[2];
+    SP.save = echt; echt = null; SP.saveReadonly = ro; SP.refunded = texte[0]; SP.moved = texte[1];
     if (EINSTELLUNGEN.some(function (k) { return SP.save[k] !== s[k]; })) { EINSTELLUNGEN.forEach(function (k) { SP.save[k] = s[k]; }); SP.persist(); }
   };
   /* Gilt ab jetzt: Zusammenstellung merken und den Wegwerf-Stand daraus neu bauen (auch nach jedem Flug: was er brachte, fällt weg). */
@@ -84,7 +84,7 @@
     SP.EQ_KINDS.forEach(function (k) { fit[k] = c.geraete[k]; c.geraete[k].forEach(function (x) { zaehl(gear, x); }); });
     fit.wcool = c.kuehler.map(function (l) { const k = l ? SP.gearKey('wkuehler', l) : null; zaehl(gear, k); return k; });
     SP.ATTRS.forEach(function (a, i) { attrs[a.id] = c.punkte[i]; });
-    const s = { v: 4, eco: SP.ECO.v, arch: 1, fass: 1, kampagne: SP.KAMPAGNE.aktiv, refunded: 1, credits: 0, unlocked: SP.LEVELS.length, completed: {}, ship: c.schiff, ships: {}, gear: gear, inv: inv, slots: c.waffen, wing: c.wing, dev: (echt || SP.save).dev };   // ohne Prüfstand (SP.mitLeihe) gibt es kein echt
+    const s = { v: 4, eco: SP.ECO.v, arch: 1, fass: 1, bau: 1, start: 2, kampagne: SP.KAMPAGNE.aktiv, refunded: 1, credits: 0, unlocked: SP.LEVELS.length, completed: {}, ship: c.schiff, ships: {}, gear: gear, inv: inv, slots: c.waffen, wing: c.wing, dev: (echt || SP.save).dev };   // ohne Prüfstand (SP.mitLeihe) gibt es kein echt
     SP.missionen().forEach(function (l) { s.completed[l.id] = true; });
     s.ships[c.schiff] = { attrs: attrs, fit: fit };
     return s;

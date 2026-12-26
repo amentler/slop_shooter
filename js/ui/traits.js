@@ -14,10 +14,10 @@
     const p = SP.parseKey(k), t = SP.traitsOf(p.id, p.stell);
     return SP.traitOrder(p.id, p.stell).slice(0, max || 99).map(function (id) { return chip(id, t.v[id]); }).join('');
   };
-  /* Kachel: Zeichen der Rolle (Basiswaffen) und die Eigenschaften; Rohstoffe schießen nicht und haben keine */
+  /* Kachel: Zeichen der Rolle (Bausteine) und die Eigenschaften; lose Elemente und Zusätze schießen nicht und haben keine */
   H.traitTag = function (k) {
     const id = SP.parseKey(k).id;
-    return H.artTag(id) + (SP.MODULES[id].art === 'roh' ? '' : '<span class="t-eig">' + UI.traits(k, E.kachel) + '</span>');
+    return H.artTag(id) + (!SP.istWaffe(id) ? '' : '<span class="t-eig">' + UI.traits(k, E.kachel) + '</span>');
   };
   /* Waffenblatt: eine Zeile, mehr als sechs Eigenschaften enden auf „+3". Antippen legt alle mit Namen und Satz über das Blatt, noch ein Tipp schließt. */
   const ZEILE = 6;

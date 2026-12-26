@@ -10,15 +10,14 @@
   'use strict';
   const SP = window.SP, G = SP.game, sys = G.sys, FX = SP.fx, R = SP.RESISTENZ, Z = R.zeigen, VON = {}, MERK = new WeakMap();
   R.stoffe.forEach(function (s) { VON[s.id] = s; });
-  const SONST = R.stoffe[R.stoffe.length - 1].id, kennung = function (s) { return s.id; };
+  const kennung = function (s) { return s.id; };
 
-  /* Stoffe einer Waffe nach ihren Bausteinen tg: alle Rohstoffe darin, sonst ihr Träger, sonst Kugel */
+  /* Stoffe einer Waffe nach ihren Bausteinen tg: ihr Element, sonst ihr Kern */
   function stoffe(tg) {
     const hat = function (s) { return s.aus.some(function (b) { return tg && tg[b]; }); };
     const roh = R.stoffe.filter(function (s) { return s.roh && hat(s); });
     if (roh.length) return roh.map(kennung);
-    const t = R.stoffe.filter(function (s) { return !s.roh && hat(s); })[0];
-    return [t ? t.id : SONST];
+    return R.stoffe.filter(function (s) { return !s.roh && hat(s); }).slice(0, 1).map(kennung);
   }
   const derWaffe = function (w) { let s = MERK.get(w); if (!s) MERK.set(w, s = stoffe(w.tg)); return s; };
   /* Lage einer Bewaffnung (Liste wie S.weapons): möglicher Dauerschaden je Stoff, auch der ausgeschalteten Waffen. Der stärkste Brand zählt dazu.
@@ -60,8 +59,8 @@
 
   /* Stand des laufenden Flugs (für Anzeige und Flugbericht) */
   sys.resStand = function () { return G.S ? stand(G.S) : null; };
-  /* Gegenstück zur Resistenz, auf jeder Stufe: Die Waffe aus def.schwach trifft diesen Boss härter; die Schadenszahl erscheint groß wie bei einem kritischen Treffer */
-  function schwaeche(e, d) { const q = e.def.schwach, w = q && (sys.woher || sys.mVon); if (!w || w.id !== q.waffe) return d; e.accCrit = true; return d * (1 + q.plus); }
+  /* Gegenstück zur Resistenz, auf jeder Stufe: Eine Waffe mit dem Baustein aus def.schwach trifft diesen Boss härter; die Schadenszahl erscheint groß wie bei einem kritischen Treffer */
+  function schwaeche(e, d) { const q = e.def.schwach, w = q && (sys.woher || sys.mVon); if (!w || !w.tg || !w.tg[q.waffe]) return d; e.accCrit = true; return d * (1 + q.plus); }
   /* Aus damage: Schaden d am Boss e; zurück kommt, was nach der Resistenz bleibt. Die Waffe steht in sys.woher (späte Explosionen: sys.mVon);
      Brand kommt ohne Urheber. Eine Fusion aus mehreren Rohstoffen ist nur mit ihrem Anteil betroffen. Bosse mit eigener Trefferregel bleiben frei,
      ebenso alles, was aus dem Feld kommt: Brandfleck, Draht und Prisma (feld) und die Splitter eines Eiskristalls (scherbe).

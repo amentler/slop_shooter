@@ -15,10 +15,10 @@
 
   /* ---------- Waffen, die sie öffnen ---------- */
   /* Wellen nach vorn, die weit genug reichen und Geschosse löschen (nur aufgeladene tun das: f.tier in fronts.js) */
-  const oeffnet = function (w) { return w.charge && w.form === 'front' && w.tier > 0 && !w.fern && !w.co && w.reach >= M.reicht && Math.abs(w.dir || 0) < 30; };
+  const oeffnet = function (w) { return w.charge && w.form === 'front' && w.tier > 0 && !w.co && w.reach >= M.reicht && Math.abs(w.dir || 0) < 30; };
   sys.wandOeffner = function () { return G.S.weapons.filter(oeffnet); };
   /* Für die Felswand genügt alles, was nach vorn Schaden macht */
-  sys.wandBrecher = function () { return G.S.weapons.filter(function (w) { return w.dmg > 0 && w.form !== 'aura' && !w.co && Math.abs(w.dir || 0) < 30; }); };
+  sys.wandBrecher = function () { return G.S.weapons.filter(function (w) { return w.dmg > 0 && !w.co && Math.abs(w.dir || 0) < 30; }); };
   /* Sekunden Ansage: nie unter warn; dazu zählt, was die Wand von der Höhe y0 bis kurz vor den Startplatz des Schiffs fliegt */
   sys.wandAnsage = function (l, tempo, y0) {
     const lade = l.reduce(function (n, w) { return Math.max(n, 1 / w.rate); }, 0);

@@ -1,26 +1,22 @@
 /* Rezepte und Werkbank-Regeln: was ergeben zwei Waffen, was ergibt das Zerlegen, welche Rezepte sind bekannt, was lässt
    sich aus dem Lager bauen, was bietet der Händler an. Bausteine ohne Credits und ohne Speichern (die Handlungen dazu
    stehen in actions.js).
-   Die Werkbank fragt nur hier: SP.combine(a, b) und SP.breakdown(k). Kommt das Bauplan-Modell (WAFFEN.md), ändern sich
-   diese Abfragen – die Oberfläche (js/ui/bench.js) bleibt.
-   Rezept = eine Fusionswaffe; Rezeptkennung = ihre Kennung in SP.MODULES (rail, prisma, gewehr_laser_drohne …).
+   Die Werkbank fragt nur hier: SP.combine(a, b) und SP.breakdown(k). Die Regel selbst steht in catalog.js (SP.verbinde).
+   Rezept = eine Waffe aus mehreren Bausteinen; Rezeptkennung = ihre Kennung in SP.MODULES (rail, strahl_eis_streu …).
    Die Grundregeln (zwei gleiche → nächste Stufe, Teilen) sind keine Rezepte und immer bekannt. */
 (function () {
   'use strict';
   const SP = window.SP, has = SP.has, M = SP.MODULES;
 
   /* ---------- Rezeptliste und Wissen ---------- */
+  SP.isFind = function (id) { return has(M, id) && !!M[id].from && (!!M[id].einzel || M[id].from.length > 3); };
   const EVERY = Object.keys(M).filter(function (id) { return !!M[id].from; });
-  /* Rezepte des Händlers und des Zählers: Fusionen aus zwei oder drei Basiswaffen. Vierer (mit Suchdrohnen Fünfer, dazu die Signaturwaffen) sind „Eigene Funde": Man entdeckt sie
-     nur selbst; danach baut sie der Händler wie jedes andere bekannte Rezept. */
-  const LIST = EVERY.filter(function (id) { return M[id].from.length < 4; }), FINDS = EVERY.filter(function (id) { return M[id].from.length > 3; }).concat(SP.fuenfer());
-  /* Waffen, die in keinem Rezept Zutat sind (heute: keine) */
-  const USED = {};
-  EVERY.forEach(function (id) { SP.fusionRoutes(id).forEach(function (r) { USED[r[0]] = USED[r[1]] = true; }); });
+  /* Rezepte des Händlers und des Zählers: Waffen aus zwei oder drei Bausteinen. Größere und die Beute der Bosse sind „Eigene Funde": Man entdeckt sie
+     nur selbst; danach baut sie der Händler wie jedes andere bekannte Rezept – nur die Beute der Bosse nie. */
+  const LIST = EVERY.filter(function (id) { return !SP.isFind(id); }), FINDS = EVERY.filter(function (id) { return SP.isFind(id); });
 
   /* Rezeptkennungen in der Reihenfolge der Waffenliste (eine Kopie), ohne eigene Funde. */
   SP.recipeList = function () { return LIST.slice(); };
-  SP.isFind = function (id) { return has(M, id) && !!M[id].from && M[id].from.length > 3; };
   /* Rezeptkennung einer Waffe (null = Basiswaffe oder unbekannte Kennung). */
   SP.recipeOf = function (id) { return has(M, id) && M[id].from ? id : null; };
   SP.knows = function (rid) { return !!(SP.save.recipes && has(SP.save.recipes, rid) && SP.save.recipes[rid]); };
@@ -45,18 +41,6 @@
   SP.knownRecipes = function () { return LIST.filter(SP.knows); };
   SP.knownFinds = function () { return FINDS.filter(SP.knows); };
 
-  /* ---------- Bausteine ----------
-     Die Grundwaffen und Rohstoffe, aus denen eine Waffe letztlich besteht (Grundwaffe: sie selbst), jede einmal. Führt damit kein Weg zu
-     ihr (Feuer mit Elektro geht nur über den Flammenwerfer), kommt dazu, was ihr billigster Weg noch braucht: Nachbauen geht immer. */
-  const TEILE = {};
-  function geht(id, l) { return M[id].from ? SP.fusionRoutes(id).some(function (r) { return geht(r[0], l) && geht(r[1], l); }) : l.indexOf(id) >= 0; }
-  SP.bausteine = function (id) {
-    if (has(TEILE, id)) return TEILE[id];
-    const alle = function (l) { return [].concat.apply([], l.map(SP.bausteine)); };
-    let l = M[id].from ? alle(M[id].from) : [id];
-    if (!geht(id, l)) l = l.concat(alle(SP.fusionRoutes(id)[0]));
-    return (TEILE[id] = l.filter(function (x, i) { return l.indexOf(x) === i; }));
-  };
   /* Grundzutaten: was es ab der ersten Mission gibt, liegt von Anfang an auf der Werkbank, auch nie Besessenes. */
   const BASIS = Object.keys(M).filter(function (id) { return !M[id].from; }), GRUND = BASIS.filter(function (id) { return !M[id].unlock; });
   SP.grundzutaten = function () { return GRUND.slice(); };
@@ -90,16 +74,13 @@
   });
   SP.neueTeile = function () { const o = zutaten(), g = SP.save.teile || {}; return Object.keys(M).filter(function (id) { return !M[id].from && has(o, id) && !g[id] && GRUND.indexOf(id) < 0; }); };
   SP.teileGesehen = function (l) { const s = SP.save; if (!l.length) return; if (!s.teile) s.teile = {}; l.forEach(function (id) { s.teile[id] = 1; }); SP.persist(); };
-  function pairKey(a, b) { return a <= b ? a + '+' + b : b + '+' + a; }
-  /* Was weiß der Spieler über das Paar? 'level' zwei gleiche · 'known' Ergebnis bekannt · 'nix' schon probiert, geht nicht, oder
-     eine der beiden ist voll (SP.voll, das sieht man ihr an und zählt nicht als Versuch) · '' noch nicht probiert (die Oberfläche darf dann nichts verraten) */
+  /* Was weiß der Spieler über das Paar? 'level' zwei gleiche · 'known' Ergebnis bekannt · 'nix' geht nicht (warum, sagt SP.verbinde; das folgt aus der
+     Regel und ist nie ein Versuch) · '' ergibt etwas, das er noch nicht kennt (die Oberfläche darf dann nichts verraten) */
   SP.pairState = function (a, b) {
     if (a === b) return 'level';
-    if (SP.voll(a) || SP.voll(b)) return 'nix';
     const id = SP.fusionOf(a, b);
-    return id && SP.knows(id) ? 'known' : !id && SP.save.tried && SP.save.tried[pairKey(a, b)] ? 'nix' : '';
+    return !id ? 'nix' : SP.knows(id) ? 'known' : '';
   };
-  SP.noteTried = function (a, b) { if (!SP.save.tried) SP.save.tried = {}; SP.save.tried[pairKey(a, b)] = 1; };
   /* Angebot für das Ergebnis aus a und b auf Stufe lvl. auch = ausgerüstete Waffen dürfen mit verbraucht werden. */
   SP.labQuote = function (a, b, lvl, auch) {
     const id = a === b ? a : SP.fusionOf(a, b);
@@ -112,7 +93,7 @@
     if (uebersicht) return uebersicht;
     const o = new Map();
     Object.keys(SP.save.inv).forEach(function (k) {
-      const i = k.indexOf(':'), roh = i < 0 ? k : k.slice(0, i), id = has(SP.WEAPON_ALIAS, roh) ? SP.WEAPON_ALIAS[roh] : roh, l = o.get(id);
+      const i = k.indexOf(':'), roh = i < 0 ? k : k.slice(0, i), id = has(M, roh) ? roh : SP.migrateId(roh), l = o.get(id);
       if (l) l.push(k); else o.set(id, [k]);
     });
     if (tief) uebersicht = o;
@@ -144,13 +125,13 @@
        { ok: true,  kind: 'fusion', id, lvl, key, known }          gültige Fusion; known = Rezept steht im Buch
      Haben die beiden verschiedene Stufen, steht uneven: true dabei und key ist das Ergebnis auf der höheren Stufe; was es
      kostet und was sonst geht, sagt SP.mixOptions(a, b).
-       { ok: false, why, text }                                    geht nicht – text ist die Meldung für den Spieler, bewusst ohne Grund und Tipp
-     why: 'none' Schlüssel ungültig · 'count' dasselbe Exemplar zweimal · 'max' höchste Stufe ·
-          'solo' eine der Waffen lässt sich nie fusionieren · 'nofusion' diese beiden verbinden sich nicht
+       { ok: false, why }                                          geht nicht
+     why: 'none' Schlüssel ungültig · 'max' höchste Stufe · 'nofusion' diese beiden verbinden sich nicht (grund, wer aus SP.verbinde)
+     Bei zwei fertigen Waffen zählt die Reihenfolge: a bleibt die Grundwaffe (SP.verbinde).
      Geprüft wird nur die Regel, nicht der Bestand – ob die Exemplare im Lager liegen, prüft die Handlung. */
   SP.combine = function (a, b) {
     const pa = SP.parseKey(a), pb = SP.parseKey(b);
-    const no = function (why) { return { ok: false, why: why, text: 'Combination not possible' }; };
+    const no = function (why) { return { ok: false, why: why }; };
     if (!pa || !pb) return no('none');
     const hi = Math.max(pa.lvl, pb.lvl), lo = Math.min(pa.lvl, pb.lvl), out = function (kind, id, lvl, known) {
       const r = { ok: true, kind: kind, id: id, lvl: lvl, key: SP.key(id, lvl), known: known };
@@ -158,8 +139,8 @@
       return r;
     };
     if (pa.id === pb.id) return lo >= SP.WEAPON_MAX_LVL ? no('max') : out('level', pa.id, (hi < SP.WEAPON_MAX_LVL ? hi : lo) + 1, true);
-    const id = SP.fusionOf(pa.id, pb.id);
-    if (!id) return no(!USED[pa.id] || !USED[pb.id] ? 'solo' : 'nofusion');
+    const v = SP.verbinde(pa.id, pb.id), id = v.id;
+    if (!id) return Object.assign(no('nofusion'), { grund: v.why, wer: v.wer });
     return out('fusion', id, hi, SP.knows(id));
   };
   /* Auf welchen Stufen lässt sich aus a und b bauen, und was kostet es? Liste von { lvl, key, q = SP.quote }, die höhere zuerst.
@@ -199,7 +180,7 @@
   /* Fester Fund einer Mission (Feld funde): eine dieser Waffen, solange der Spieler außer der Startausrüstung keine hat, die allein schießt. null = der Zufall entscheidet. */
   SP.festerFund = function (liste) {
     const da = Object.keys(SP.save.inv).map(SP.parseKey).filter(Boolean);
-    if (da.some(function (p) { return SP.brauchbar(p.id) && SP.START_GEAR.indexOf(p.id + ':1') < 0; })) return null;
+    if (da.some(function (p) { return SP.istWaffe(p.id) && SP.START_GEAR.indexOf(p.id + ':1') < 0; })) return null;
     return { id: liste[Math.floor(SP.rng() * liste.length)], lvl: 1 };
   };
   /* ---------- Was ergibt das Auseinandernehmen von k? ----------
@@ -224,17 +205,17 @@
        mit auch: true zählen dabei ausgerüstete Exemplare der beiden Zutaten mit, sie gehen als letzte weg
      Antwort: { ok, why, price, uses: [{ key, n }] aus dem Lager, buys: [{ id, n, price }] vom Händler, key: Ergebnis }
        (beim Upgrade stehen in uses bzw. buys Einträge { up: Art, n, price }).
-     why: 'credits' · 'locked' eine Basiswaffe ist noch nicht freigeschaltet und kein eigener Baustein (SP.isPart) · 'closed' der Händler ist nicht erreichbar
+     why: 'credits' · 'locked' ein Baustein ist noch nicht freigeschaltet und kein eigener Baustein (SP.isPart) · 'closed' der Händler ist nicht erreichbar
           und das Lager reicht nicht · 'max' · 'unknown' Rezept nicht bekannt · 'stage' der Händler
-          liefert nur bis Stufe SP.dealerCap() · 'stock' eine Basiswaffe ist bis zur nächsten Mission ausverkauft · 'none' das Gemeinte gibt es nicht
-     Gesucht wird so: passende Waffe im Lager → sonst zwei der Stufe darunter verschmelzen → eine Fusion aus ihren
-     Zutaten derselben Stufe → Basiswaffen der Stufe 1 beim Händler kaufen (zum Preis von SP.unitPrice, 2^(Stufe−1) Stück je
+          liefert nur bis Stufe SP.dealerCap() · 'stock' ein Baustein ist bis zur nächsten Mission ausverkauft · 'none' das Gemeinte gibt es nicht
+     Gesucht wird so: passende Waffe im Lager → sonst zwei der Stufe darunter verschmelzen → aus ihren Bausteinen derselben
+     Stufe, wobei eine Waffe aus Kern und Element im Lager (Laser) beide ersetzt → Bausteine der Stufe 1 beim Händler kaufen (zum Preis von SP.unitPrice, 2^(Stufe−1) Stück je
      fehlender Waffe). Lager geht vor Kauf. Aus dem Lager kommen nur freie Exemplare ohne eingebaute Upgrades, die in
-     keinem Schiff stecken, und zwar Basiswaffen und niedrigere Stufen der Zielwaffe selbst – andere fertige Fusionen
-     bleiben unangetastet. Die Suche ist flach: wo das Lager nichts mehr hergibt, wird der Rest in einem Schritt
+     keinem Schiff stecken, und zwar Bausteine, Waffen aus Kern und Element und niedrigere Stufen der Zielwaffe selbst – andere fertige Waffen
+     bleiben unangetastet. Die Beute der Bosse lässt sich nicht bauen, nur aus zwei gleichen heben ('beute'). Die Suche ist flach: wo das Lager nichts mehr hergibt, wird der Rest in einem Schritt
      berechnet statt Stufe für Stufe (auch Stufe 10 kostet nur wenige Schritte). Veredelte Waffen gelten wie solche mit Upgrades:
      Beim Aufwerten und beim Händler bleiben sie unangetastet, auf der Werkbank gehen sie als letzte weg (und werden erstattet). */
-  /* Preis der nächsten n Stück der Basiswaffe id beim Händler (SP.DEALER: jedes weitere Stück wird teurer; plus = Stück,
+  /* Preis der nächsten n Stück des Bausteins id beim Händler (SP.DEALER: jedes weitere Stück wird teurer; plus = Stück,
      die im selben Einkauf schon vorgemerkt sind). null = so viele liefert er beim heutigen Missionsstand nicht mehr. */
   function boughtOf(id) { return (SP.save.bought && has(SP.save.bought, id) && SP.save.bought[id]) || 0; }
   SP.unitPrice = function (id, n, plus) {
@@ -248,11 +229,8 @@
   SP.shopOpen = function () { return true; };   // zwischen den Etappen einer Mission ist der Händler zu: ersetzt in run.js
   /* Alle Waffen, die beim Bauen von id auf irgendeinem Weg gebraucht werden können (samt id) – nur sie sieht sich SP.quote im
      Lager an; bei Hunderten Waffen spart das fast die ganze Rechnung. */
-  const WEGE = {};
-  function wege(id) {
-    if (!WEGE[id]) { const o = WEGE[id] = {}; o[id] = 1; SP.fusionRoutes(id).forEach(function (r) { r.forEach(function (x) { Object.assign(o, wege(x)); }); }); }
-    return WEGE[id];
-  }
+  function rohling(id) { const d = M[id]; return !d.einzel && d.element && d.zusatz.length ? SP.waffeAus([d.kern, d.element]) : null; }   // Waffe aus Kern und Element, die in id steckt
+  function wege(id) { const o = {}, r = rohling(id); o[id] = 1; if (r) o[r] = 1; if (!M[id].einzel) SP.bausteine(id).forEach(function (b) { o[b] = 1; }); return o; }
   SP.quote = function (t) {
     if (t && t.mix && SP.save && t.mix.some(function (id) { return (nachArt().get(id) || []).some(function (k) { const x = SP.parseKey(k); return x && x.v && (t.take || []).indexOf(k) < 0; }); })) {
       const q = angebot(t, true);   // reichen die unveredelten?
@@ -289,7 +267,7 @@
     const tief = [], st = {}, nur = mix ? Object.assign({}, wege(mix[0]), wege(mix[1])) : wege(p.id), art = nachArt();
     Object.keys(nur).forEach(function (id) { (art.get(id) || []).forEach(function (k) {
       const x = SP.parseKey(k);
-      if (!x || x.rate || x.crit || x.v || (M[x.id].from && !M[x.id].zutat && x.id !== p.id && !(mix && mix.indexOf(x.id) >= 0))) return;
+      if (!x || x.rate || x.crit || x.v || (M[x.id].from && (M[x.id].einzel || M[x.id].zusatz.length) && x.id !== p.id && !(mix && mix.indexOf(x.id) >= 0))) return;
       const n = SP.spareCount(k);
       if (n > 0) { if (x.stell === x.lvl) st[k] = n; else tief.push(k); }
     }); });
@@ -323,14 +301,16 @@
         c.buys[id] = (c.buys[id] || 0) + n; c.price += cost;
         return true;
       }
-      let best = null, why = '';
-      SP.fusionRoutes(id).slice(0, d.einzel ? 4 : undefined).forEach(function (r) {   // Signaturwaffen haben Dutzende gleich teurer Wege: Die vier billigsten genügen
+      if (d.einzel) { c.why = 'beute'; return false; }
+      const r = rohling(id), wahl = [d.from];
+      if (r && (c.st[SP.key(r, lvl)] > 0 || lower(r, lvl, c))) wahl.unshift([r].concat(d.zusatz));
+      let why = '';
+      for (const teile of wahl) {
         const x = copy(c);
-        if (get(r[0], lvl, x) && get(r[1], lvl, x)) { if (!best || x.price < best.price) best = x; } else why = why || x.why;
-      });
-      if (!best) { c.why = why || 'none'; return false; }
-      c.st = best.st; c.uses = best.uses; c.buys = best.buys; c.price = best.price;
-      return true;
+        if (teile.every(function (b) { return get(b, lvl, x); })) { c.st = x.st; c.uses = x.uses; c.buys = x.buys; c.price = x.price; return true; }
+        why = why || x.why;
+      }
+      c.why = why || 'none'; return false;
     };
     const c = { st: st, uses: {}, buys: {}, price: 0, why: '' };
     const key = raise ? SP.key(p.id, p.lvl + 1, p.rate, p.crit, p.soll, p.v, p.stell + 1) : SP.key(p.id, p.lvl);
@@ -364,18 +344,17 @@
 
   /* ---------- Angebot des Händlers ----------
      Immer SP.RECIPE_OFFER.size unbekannte Rezepte (weniger, wenn weniger übrig sind). Bevorzugt werden Rezepte, deren
-     Basiswaffen freigeschaltet sind; davon möglichst `buildable` Stück, deren Basiswaffen der Spieler alle besitzt, und
+     Bausteine freigeschaltet sind; davon möglichst `buildable` Stück, deren Bausteine der Spieler alle besitzt, und
      `pairs` Zweier-Fusionen, solange welche unbekannt sind. Gezogen wird über SP.rng (Zeitraffer bleiben wiederholbar). */
-  function unlocked(rid) {
-    const done = SP.completedCount(), can = function (id) { return M[id].from ? SP.fusionRoutes(id).some(function (r) { return can(r[0]) && can(r[1]); }) : M[id].unlock <= done; };
-    return can(rid);
-  }
-  /* Besitzt der Spieler jede Basiswaffe des Rezepts – einzeln oder als Teil einer Fusion, die auf dem Weg dorthin liegt? */
+  function unlocked(rid) { const done = SP.completedCount(); return SP.bausteine(rid).every(function (b) { return M[b].unlock <= done; }); }
+  /* Besitzt der Spieler jeden Baustein des Rezepts – einzeln oder in einer Waffe, die ganz in ihm steckt? */
   function owned(rid) {
-    const have = {};
-    Object.keys(SP.save.inv).forEach(function (k) { const p = SP.parseKey(k); if (p) have[p.id] = true; });
-    const got = function (id) { return !!have[id] || SP.fusionRoutes(id).some(function (r) { return got(r[0]) && got(r[1]); }); };
-    return SP.fusionRoutes(rid).some(function (r) { return got(r[0]) && got(r[1]); });
+    const teile = SP.bausteine(rid), have = {};
+    Object.keys(SP.save.inv).forEach(function (k) {
+      const p = SP.parseKey(k), l = p && p.id !== rid && !M[p.id].einzel ? SP.bausteine(p.id) : [];
+      if (l.every(function (b) { return teile.indexOf(b) >= 0; })) l.forEach(function (b) { have[b] = true; });
+    });
+    return teile.every(function (b) { return has(have, b); });
   }
   function shuffle(a) {
     for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(SP.rng() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; }
@@ -445,17 +424,11 @@
   };
 
   /* ---------- Verkaufswert ---------- */
-  /* Was die Bausteine von id beim Verkauf zählen: ihr Kaufpreis; Signaturwaffen mit Abschlag (SP.SIG.verkauf). Steckt so eine in einer größeren
-     Waffe, zählt sie dort mit demselben Abschlag, sonst brächte ein billiger Baustein mehr den vollen Preis zurück. */
-  const WERT = {};
-  function wert(id) {
-    if (has(WERT, id)) return WERT[id];
-    const V = SP.SIG.verkauf, f = M[id].from || [], c = SP.baseCost(id);
-    return (WERT[id] = has(V, id) ? V[id] * c : f.length < 5 ? c : c - Object.keys(V).reduce(function (m, x) { return M[x].from.every(function (b) { return f.indexOf(b) >= 0; }) ? Math.max(m, (1 - V[x]) * SP.baseCost(x)) : m; }, 0));
-  }
-  /* Zerlegen lässt sich nur, was zum vollen Preis zählt: Die Teile einer Waffe mit Abschlag wären zusammen mehr wert als sie. */
-  SP.zerlegbar = function (id) { return !!M[id].from && wert(id) === SP.baseCost(id); };
-  /* Erlös für ein Exemplar der Waffe k: SP.SELL × Wert der enthaltenen Basiswaffen × 2^(Stufe−1), dazu der volle Preis der Veredelung.
+  /* Was die Bausteine von id beim Verkauf zählen: ihr Kaufpreis; Beute der Bosse mit Abschlag (SP.SIG.verkauf). */
+  function wert(id) { const V = SP.SIG.verkauf; return (has(V, id) ? V[id] : 1) * SP.baseCost(id); }
+  /* Zerlegen lässt sich jede gebaute Waffe, die Beute der Bosse nicht: Ihre Teile wären zusammen mehr wert als sie. */
+  SP.zerlegbar = function (id) { return !!M[id].from && !M[id].einzel; };
+  /* Erlös für ein Exemplar der Waffe k: SP.SELL × Wert der enthaltenen Bausteine × 2^(Stufe−1), dazu der volle Preis der Veredelung.
      Den zweiten Teil bucht schon SP.invRemove; die Handlungen schreiben nur SP.sellWert gut. */
   SP.sellWert = function (k) { const p = SP.parseKey(k); return p ? SP.roundPrice(SP.SELL * wert(p.id) * Math.pow(2, p.lvl - 1)) : 0; };
   SP.sellValue = function (k) { const p = SP.parseKey(k); return p ? SP.sellWert(k) + SP.vWert(p.v) : 0; };

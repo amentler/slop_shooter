@@ -29,7 +29,7 @@
     P.setze(P.norm({ schiff: 'vanguard', waffen: ['blase:1'] })); UI.render();
     const w1 = waehle('schiff', 'phantom') && P.jetzt().schiff === 'phantom' && P.jetzt().waffen[0] === 'blase:1';
     const w2 = tap('[data-act="psPlatz"][data-arg="1"]') && tap('[data-act="psWaffe"][data-arg="laser"]') && waehle('lvl:1', 7) && waehle('rate:1', 4) && waehle('crit:1', 2) && waehle('kuehl:1', 3) && P.jetzt().waffen[1] === SP.key('laser', 7, 4, 2) && P.jetzt().kuehler[1] === 3;
-    const i = q('#ps-such'); i.value = 'scatterg'; i.dispatchEvent(new Event('input', { bubbles: true })); const w3 = !!q('#ps-liste [data-arg="streu"]') && !q('#ps-liste [data-arg="laser"]');
+    const i = q('#ps-such'); i.value = 'scatter o'; i.dispatchEvent(new Event('input', { bubbles: true })); const w3 = !!q('#ps-liste [data-arg="blase_streu"]') && !q('#ps-liste [data-arg="laser"]');
     const w4 = waehle('attr:0', 2) && P.jetzt().punkte[0] === 6 && waehle('m', SP.missionIdx('traeger')) && waehle('ziel', '1:1') && P.jetzt().e === 1 && P.jetzt().boss === true;
     ok('P Schiff, Waffe mit Stufe, Feuerrate, Krit und Kühler, Suche, Ausbau und Ziel lassen sich antippen', w1 && w2 && w3 && w4);
     const txt = P.text(), k = JSON.stringify(P.jetzt());
@@ -48,7 +48,7 @@
     ok('P mitten im Flug steht im Speicher des Browsers der unveränderte Spielstand (Absturz, Neuladen)', mitten);
     UI.show('pruefstand'); A.psStart(); SP.save.volFx = 0; laufe(2); UI.show('kampagne'); const e1 = SP.save === echt && echt.volFx === 0 && JSON.parse(localStorage.getItem(KEY)).volFx === 0 && !G.S; echt.volFx = 2; SP.persist();
     SP.act.setHand('links'); UI.show('pruefstand'); UI.show('kampagne'); const e2 = echt.hand === 'links'; echt.hand = 'rechts'; SP.persist();
-    const z = P.norm({ schiff: 'vanguard', waffen: ['streu:2:4:1:1'] }).waffen[0] === 'streu:2:4:1:1';
+    const z = P.norm({ schiff: 'vanguard', waffen: ['blase_streu:2:4:1:1'] }).waffen[0] === 'blase_streu:2:4:1:1';
     UI.show('pruefstand'); P.setze(P.schnell(P.norm({ schiff: 'phantom' }), 'mittel')); UI.render(); const x = SP.shipStats('phantom'), b = SP.energieBilanz(x, SP.shipLoadout(x)), em = q('.ps-strom .hz.energy');
     ok('P Energieanzeige rechnet wie die Werkstatt', !!em === (b.leerNach !== Infinity) && q('.ps-strom').textContent.indexOf(UI.h.num(b.hoechst, 1)) >= 0); UI.show('kampagne');
     ok('P Selbst gewählte Knopfseite und gestellte Feuerrate überstehen den Prüfstand', e2 && z);

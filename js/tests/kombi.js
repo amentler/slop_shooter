@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   const SP = window.SP;
-  (SP.selftests = SP.selftests || []).push(function (t) {
+  (SP.selftests = SP.selftests || []).push(function kombi(t) {
     const ok = t.ok, tap = t.tap, act = SP.act, UI = SP.ui, n = SP.invCount, keep = SP.exportSave(), M = SP.MODULES;
     const all = function (q) { return document.querySelectorAll(q).length; };
     const id = function (name) { return Object.keys(M).filter(function (x) { return M[x].name.replace(/\u00ad/g, '') === name; })[0]; };
@@ -12,7 +12,7 @@
       s.completed = { 0: 1, 1: 1, 2: 1 }; s.recipes = {}; SP.fixSlots(); UI.ws.select(null); UI.show('menu'); UI.show('werkstatt'); UI.wsTab('lager'); return s;
     };
     const snap = function () { return JSON.stringify([SP.save.inv, SP.save.ups, SP.save.slots, SP.save.credits, SP.save.bought]); };
-    [['Seeker Incendiary Rounds', 'Weaver'], ['Cannon', 'Weaver']].forEach(function (names) {
+    [['Seeker Fire Rocket', 'Weaver'], ['Orb Cannon', 'Weaver']].forEach(function (names) {
       const a = id(names[0]), b = id(names[1]), f = a && b && SP.fusionOf(a, b);
       [[1, 1], [1, 2], [2, 1]].forEach(function (l) {
         const ka = a + ':' + l[0], kb = b + ':' + l[1], inv = function () { const o = { 'blase:1': 1 }; o[ka] = 1; o[kb] = 1; return o; }, hi = Math.max(l[0], l[1]), oben = l[0] > l[1] ? ka : kb, unten = l[0] > l[1] ? kb : ka;
@@ -40,10 +40,10 @@
     const g1 = o.length === 2 && r.ok && r.key === 'laser:4' && r.price > 0 && !n('laser:1') && !n('laser:3');
     s = set({ 'blase:1': 1, 'laser:1': 1, 'laser:3': 1 }, 'blase:1'); r = act.craft('laser:3', 'laser:1', -1, 2);
     ok('U zwei gleiche Waffen verschiedener Stufe: höher ergänzen oder die niedrige verdoppeln, die höhere bleibt', g1 && r.ok && r.key === 'laser:2' && n('laser:3') === 1 && !n('laser:1'));
-    s = set({ 'blase:1': 1, 'lader:1:1:1': 1, 'welle:2:0:2': 1, 'welle:1': 1 }, 'lader:1:1:1'); o = SP.mixOptions('lader:1:1:1', 'welle:2:0:2'); r = act.craft('lader:1:1:1', 'welle:2:0:2');
-    ok('U Upgrades beider Zutaten kommen ins Lager, das Ergebnis sitzt in der Fassung, freie Zutaten ersetzen den Kauf', r.ok && s.ups.rate === 1 && s.ups.crit === 3 && s.slots[0] === 'welle_lader:2' && n('welle:1') === 1 && o[1].q.price === 0 && o[1].q.uses.length === 2);
+    s = set({ 'blase:1': 1, 'blase_lader:1:1:1': 1, 'welle:2:0:2': 1, 'welle:1': 1 }, 'blase_lader:1:1:1'); o = SP.mixOptions('blase_lader:1:1:1', 'welle:2:0:2'); r = act.craft('blase_lader:1:1:1', 'welle:2:0:2');
+    ok('U Upgrades beider Zutaten kommen ins Lager, das Ergebnis sitzt in der Fassung, freie Zutaten ersetzen den Kauf', r.ok && s.ups.rate === 1 && s.ups.crit === 3 && s.slots[0] === 'blase_welle_lader:2' && n('welle:1') === 1 && o[1].q.price === 0 && o[1].q.uses.length === 2);
     let gewinn = '';
-    [['lader', 'welle'], ['laser', 'gewehr'], ['strahl', 'gewehr'], ['blase', 'streu'], ['laser', 'laser']].forEach(function (p) {
+    [['blase_lader', 'welle'], ['laser', 'gewehr'], ['strahl', 'gewehr'], ['blase', 'streu'], ['laser', 'laser']].forEach(function (p) {
       [[1, 2], [2, 1], [1, 3], [3, 2]].forEach(function (l) {
         const a = p[0] + ':' + l[0], b = p[1] + ':' + l[1], inv = { 'blase:1': 9 }; inv[a] = 1; inv[b] = 1; set(inv, null, 1e6); const vor = {}; Object.keys(SP.save.inv).forEach(function (k) { vor[k] = SP.save.inv[k]; });
         SP.mixOptions(a, b).forEach(function (x) { if (!x.q.ok) return; const weg = x.q.uses.reduce(function (m, u) { return m + u.n * SP.sellValue(u.key); }, 0); if (SP.sellValue(x.key) > weg + x.q.price) gewinn = a + '+' + b; });

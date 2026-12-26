@@ -21,7 +21,7 @@
     /* Start aus der Liste, gewöhnliche Knöpfe, eigene Etappe mit Boss */
     SP.saveReadonly = false; SP.resetSave(); SP.save.credits = 777; SP.save.dev = true; SP.persist(); const echt = SP.save, stand = SP.exportSave(), disk = localStorage.getItem(KEY);
     const heil = function () { return SP.save === echt && !SP.saveReadonly && !P.an() && SP.exportSave() === stand && localStorage.getItem(KEY) === disk; };
-    UI.show('pruefstand'); P.setze(P.norm({ schiff: 'igel', waffen: ['streu:2'] })); const eigen = JSON.stringify(P.jetzt()); UI.show('szenarien');
+    UI.show('pruefstand'); P.setze(P.norm({ schiff: 'igel', waffen: ['blase_streu:2'] })); const eigen = JSON.stringify(P.jetzt()); UI.show('szenarien');
     if (!q('.ez-w')) tap('[data-act="ezOffen"]');
     ok('SE vor dem Start sind Flugzeug und fünf Waffen mit Namen zu sehen', document.querySelectorAll('.ez-w canvas').length === 5 && !!q('.ez-f') && Array.from(document.querySelectorAll('.ez .sz-z, .ez .btn')).every(function (b) { return b.offsetHeight >= 44; }));
     tap('.ez [data-act="szStart"]'); let S = G.S;

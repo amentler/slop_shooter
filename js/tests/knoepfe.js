@@ -5,8 +5,8 @@
   const SP = window.SP;
   (SP.selftests = SP.selftests || []).push(function knoepfe(t) {
     const ok = t.ok, G = SP.game, UI = SP.ui, V = SP.gfx.view, sys = G.sys, $ = function (id) { return document.getElementById(id); }, keep = SP.exportSave(), stage = $('stage');
-    const L = ['kanone', 'lader', 'lader_stoss', 'kanone_lader', 'gewehr_laser_lader'], A = ['laser', 'blase', 'gewehr'];
-    const LAGEN = { zwei: ['blase', 'kanone_lader'], vier: ['laser', 'kanone_lader', 'blase', 'lader_stoss'], morgenstern: ['gewehr_laser_lader', 'blase_flamme_lader', 'lader_stoss', 'kanone_lader', 'drohne_lader_blitz'], acht: L.slice(0, 3).concat(A, ['streu', 'welle']), achtHand: L.concat(L.slice(0, 3)), achtAuto: A.concat(A, ['streu', 'welle']) };
+    const L = ['blase_kanone', 'blase_lader', 'stoss_lader', 'blase_kanone_lader', 'strahl_licht_gewehr_lader'], A = ['laser', 'blase', 'blase_gewehr'];
+    const LAGEN = { zwei: ['blase', 'blase_kanone_lader'], vier: ['laser', 'blase_kanone_lader', 'blase', 'stoss_lader'], morgenstern: ['strahl_licht_gewehr_lader', 'blase_flamme_lader', 'stoss_lader', 'blase_kanone_lader', 'blase_blitz_drohne_lader'], acht: L.slice(0, 3).concat(A, ['blase_streu', 'blase_welle']), achtHand: L.concat(L.slice(0, 3)), achtAuto: A.concat(A, ['blase_streu', 'blase_welle']) };
     SP.resetSave(); UI.actions.quit(); G.setTestMods(['blase']); UI.actions.start('test'); const S = G.S, dreh = G.dev(), wahr = S.weapons, schiff = S.ship, w0 = V.knopf, css0 = stage.style.width;
     const st = SP.shipStats('vanguard'), bau = function (k) { const w = SP.buildWeapon(k + ':1', st); w.on = true; w.dir = 0; w.key = k + ':1'; return w; };
     const fehl = []; let kleinste = 999, zahl = 0;
@@ -38,7 +38,7 @@
     const bot = V.bot; stage.style.width = css0; V.knopf = w0; S.weapons = wahr; S.ship = schiff; SP.save.hand = 'rechts'; sys.hud(true); const z = parseFloat($('hud-block').style.getPropertyValue('--z')); V.knopf = 320; sys.hud(); const z2 = parseFloat($('hud-block').style.getPropertyValue('--z')); V.knopf = w0; sys.hud();
     ok('KN geänderte Bühnenbreite ordnet neu, die Flugfläche bleibt', z2 < z && parseFloat($('hud-block').style.getPropertyValue('--z')) === z && V.bot === bot && !!dreh);
     /* Benutzbar = 80 % sichtbar, auch geladen und mit dem Schiff darunter; durchsichtiger nur, was gerade nicht geht (hier: lädt noch) */
-    S.weapons = [bau('kanone'), bau('kanone_lader'), bau('kanone_lader')]; S.weapons[1].ready = true; S.weapons[2].ready = false; S.over = false; sys.weaponButtons(); const p = S.p, px = p.x, py = p.y, sicht = function () { sys.hud(true); return [].map.call($('hud-weapons').children, function (e) { return [e, e.querySelector('canvas'), $('hud-block')].reduce(function (z, x) { return z * +getComputedStyle(x).opacity; }, 1).toFixed(2); }).join(); };
+    S.weapons = [bau('blase_kanone'), bau('blase_lader'), bau('blase_lader')]; S.weapons[1].ready = true; S.weapons[2].ready = false; S.over = false; sys.weaponButtons(); const p = S.p, px = p.x, py = p.y, sicht = function () { sys.hud(true); return [].map.call($('hud-weapons').children, function (e) { return [e, e.querySelector('canvas'), $('hud-block')].reduce(function (z, x) { return z * +getComputedStyle(x).opacity; }, 1).toFixed(2); }).join(); };
     p.x = V.W - 40; p.y = V.H * 0.4; const fern = sicht(); p.x = (V.block[0] + V.block[1]) / 2; p.y = V.block[2] + 20; const nah = sicht(); p.x = px; p.y = py; S.weapons = wahr; sys.weaponButtons();
     ok('KN Benutzbare Waffenknöpfe sind zu 80 % sichtbar, auch geladen und mit dem Schiff darunter, nur Ladende sind blasser (' + fern + ' / ' + nah + ')', fern === '0.80,0.80,0.40' && nah === fern);
     G.setTestMods([]); UI.actions.quit(); SP.importSave(keep); UI.show('menu');

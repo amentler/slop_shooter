@@ -37,12 +37,12 @@
     janus: { name: 'Janus', hp: 120000, zeit: 68, r: 52, credits: 99000, color: '#ff8f5a', hit: { push: 1.2 },
       haelfte: 38, kreis: 65, luecke: 60, gang: 38 }
   });
-  A.boss.narziss = ['photonenfaecher:7', 'prisma:7'];
-  A.boss.janus = ['supernova:8', 'frosthagel:8'];
+  A.boss.narziss = ['blase_licht_streu:7', 'strahl_licht_gewehr_streu:7'];
+  A.boss.janus = ['explosiv:8', 'blase_eis_kanone:8'];
   A.mount.spiegler = [0, 6];
   A.carry.push(
-    { jaeger: [0.25, 'frosthagel:6'], schuetze: [0.5, 'rail:6', 'photonenlanze:6'], panzer: [1, 'photonenbombe:6', 'pulsfaecher:6'], bollwerk: [0.8, 'gauss:6'], brutschiff: [1, 'ionenfaecher:6'], minenleger: [0.8, 'frostkugel:6'], querlaeufer: [0.25, 'elektroschuss:6'], spalter: [0.3, 'splitter:6'], spiegler: [0.2, 'photon:6'], drone: [0.04, 'impuls:6'] },
-    { jaeger: [0.25, 'funkenhagel:7', 'brandhagel:7'], schuetze: [0.5, 'sonnenlanze:7', 'froststrahl:7'], panzer: [1, 'napalm:7', 'supernova:7'], bollwerk: [0.8, 'thermopuls:7', 'frosthagel:7'], brutschiff: [1, 'frostkugel:7'], minenleger: [0.8, 'streubomben:7'], querlaeufer: [0.25, 'drachen:7'], spalter: [0.3, 'plasmasturm:7'], geschuetz: [0.4, 'froststrahl:7'], drone: [0.04, 'funkenhagel:7'] }
+    { jaeger: [0.25, 'blase_eis_kanone:6'], schuetze: [0.5, 'rail:6', 'blase_licht_gewehr:6'], panzer: [1, 'blase_licht_kanone:6', 'strahl_licht_kanone_streu:6'], bollwerk: [0.8, 'blase_kanone_gewehr:6'], brutschiff: [1, 'blase_gewehr_streu:6'], minenleger: [0.8, 'frostkugel:6'], querlaeufer: [0.25, 'elektroschuss:6'], spalter: [0.3, 'blase_gewehr_streu:6'], spiegler: [0.2, 'photon:6'], drone: [0.04, 'strahl_kanone:6'] },
+    { jaeger: [0.25, 'blase_blitz_kanone:7', 'blase_flamme_kanone_streu:7'], schuetze: [0.5, 'rail:7', 'froststrahl:7'], panzer: [1, 'blase_flamme_kanone:7', 'explosiv:7'], bollwerk: [0.8, 'puls:7', 'blase_eis_kanone:7'], brutschiff: [1, 'frostkugel:7'], minenleger: [0.8, 'streubomben:7'], querlaeufer: [0.25, 'blase_flamme_kanone_gewehr:7'], spalter: [0.3, 'blase_kanone_streu:7'], geschuetz: [0.4, 'froststrahl:7'], drone: [0.04, 'blase_blitz_kanone:7'] }
   );
 
   /* ---------- Missionen ---------- */
@@ -56,7 +56,7 @@
       hpMul: 5, dmgMul: 10, bossDmg: 0.28, creditMul: 52, reward: 80000, first: 100000, druck: { every: 9, boss: 9, art: ['jagd'] },
       stages: [
         {
-          name: 'Drift Ice', welt: 0, druck: { every: 9, boss: 10, art: ['jagd'] }, guard: { type: 'schuetze', name: 'Ice Warden', arm: 'photonenlanze:6', hp: 2600, cr: 10000, way: 'acht', call: 'spiegler', every: 7 },
+          name: 'Drift Ice', welt: 0, druck: { every: 9, boss: 10, art: ['jagd'] }, guard: { type: 'schuetze', name: 'Ice Warden', arm: 'blase_licht_gewehr:6', hp: 2600, cr: 10000, way: 'acht', call: 'spiegler', every: 7 },
           terrain: [
             { kind: 'spiegel', t: 7, x: 0.5, w: 110, a: 50, speed: 60 },
             { kind: 'spiegel', t: 18, x: 0.25, w: 110, a: 50, speed: 60 }, { kind: 'spiegel', t: 18, x: 0.75, w: 110, a: -50, speed: 60 },
@@ -70,7 +70,7 @@
           ]
         },
         {
-          name: 'Mirror Lane', welt: 1, guard: { type: 'bollwerk', name: 'Grinder', arm: 'gauss:6', hp: 2900, cr: 10000, way: 'pendel', call: 'drone', every: 5 },
+          name: 'Mirror Lane', welt: 1, guard: { type: 'bollwerk', name: 'Grinder', arm: 'blase_kanone_gewehr:6', hp: 2900, cr: 10000, way: 'pendel', call: 'drone', every: 5 },
           terrain: [
             { kind: 'gang', t: 5, speed: 72, step: 120, color: EIS, spiegel: true,
               walls: [[0.12, 0.12], [0.28, 0.14], [0.14, 0.32], [0.30, 0.28], [0.12, 0.30], [0.32, 0.16], [0.24, 0.24], [0.12, 0.12]],
@@ -103,7 +103,7 @@
       hpMul: 7, dmgMul: 12.4, bossDmg: 0.55, creditMul: 81, reward: 132000, first: 165000, druck: { every: 9, boss: 9, art: ['jagd'] },
       stages: [
         {
-          name: 'Day Side', welt: 0, guard: { type: 'panzer', name: 'Sun Servant', arm: 'napalm:7', hp: 4200, cr: 16500, way: 'kreuz', call: 'glutling', every: 5 },
+          name: 'Day Side', welt: 0, guard: { type: 'panzer', name: 'Sun Servant', arm: 'blase_flamme_kanone:7', hp: 4200, cr: 16500, way: 'kreuz', call: 'glutling', every: 5 },
           terrain: [
             { kind: 'sturm', t: 12, warn: 2.4, dur: 1.4, schilde: [0.25, 0.75] },
             { kind: 'sturm', t: 28, warn: 2.2, dur: 1.6, schilde: [0.2, 0.7] },

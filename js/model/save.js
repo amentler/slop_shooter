@@ -43,11 +43,11 @@
       wing: 0,                   // dauerhafte Wingmen
       arch: 1,                   // Merker: Umwandlung auf Träger, Rohstoffe und Formgeber ist geschehen (fehlt in älteren Ständen, siehe normalize)
       fass: 1,                   // Merker: Waffen aus dem weggefallenen dritten Platz der Vanguard liegen im Lager (siehe normalize)
+      bau: 1,                    // Merker: Waffen auf Kern, Element und Zusätze umgestellt (js/model/altwaffen.js)
       start: 2,                  // Merker: hat die Startausrüstung aus zwei Waffen (fehlt in Ständen, die nur mit der Energieblase begannen, siehe normalize)
       refunded: 1,               // Merker: Geräte aus dem Stand unter dem früheren Schlüssel sind abgerechnet (refund.js)
       recipes: {},               // bekannte Rezepte: Rezeptkennung (= Kennung der Fusionswaffe) -> 1; neuer Spieler: keines
       had: zahl(START, true),   // je besessene Waffen (Kennungen): auf der Werkbank Zutaten für immer (SP.parts)
-      tried: {},                 // probierte Paarungen, die nichts ergeben: "id+id" (alphabetisch) -> 1
       used: [],                  // zuletzt auf der Werkbank benutzte Zutaten, neueste zuerst
       bought: {},                // beim Händler gekaufte Stück je Basiswaffe: bestimmt Preis und Vorrat (SP.DEALER)
       offer: [],                 // Rezept-Angebot des Händlers: bis zu SP.RECIPE_OFFER.size unbekannte Rezeptkennungen (js/model/recipes.js)
@@ -74,9 +74,9 @@
   function normalize(o, old, innen) {   // old: Stand unter einem früheren Schlüssel, nur für die Erstattung (SP.refundLost)
     /* innen: der Stand wird nur zurückgegeben (eigener Stand eines Laufs); SP.save und die Hinweise des Ladens bleiben, wie sie sind. */
     if (!innen) SP.standAktiv(null);   // Laden, Import und Zurücksetzen ersetzen die Kampagne: ein Lauf ist danach nicht mehr betreten
-    const vorher = SP.save, hinweise = [SP.moved, SP.gifted, SP.refunded];
+    const vorher = SP.save, hinweise = [SP.moved, SP.refunded];
     try { return bauen(o, old, innen); } finally {
-      if (innen) { SP.save = vorher; SP.moved = hinweise[0]; SP.gifted = hinweise[1]; SP.refunded = hinweise[2]; } else kampagne = null;
+      if (innen) { SP.save = vorher; SP.moved = hinweise[0]; SP.refunded = hinweise[1]; } else kampagne = null;
     }
   }
   /* Früher gab es höchstens fünf Waffenplätze, die Waffe des Co-Piloten lag in Eintrag 5 und jede Liste hatte sechs Einträge. Heute liegt sie in
@@ -97,7 +97,8 @@
     return n;
   }
   function bauen(o, old, innen) {
-    o = plaetze(o); old = plaetze(old);    const s = fresh(), lists = {};
+    o = SP.altStand(plaetze(o)); old = plaetze(old);
+    const s = fresh(), lists = {};
     if (!o || typeof o !== 'object') o = { v: 4, arch: 1, fass: 1, heiz: 1, eco: s.eco, credits: s.credits, inv: s.inv, slots: START, start: 2 };
     s.credits = Math.max(0, Math.floor(+o.credits || 0));
     /* Spielstände aus der Zeit vor den neuen Einnahmen und Preisen: Credits einmal umrechnen. Das Feld eco hält fest,
@@ -134,21 +135,12 @@
         const k = conv(k0), p = SP.parseKey(k), n = Math.floor(+o.inv[k0] || 0);   // migrateKey: Raketen-Waffen alter Spielstände
         if (p && n > 0) s.inv[norm(k)] = Math.min(9999, (s.inv[norm(k)] || 0) + n);
       });
-    const oldKey = function (id) {   // v1/v2: Waffen ohne Stufe im Schlüssel; entfallene Kennungen werden umgewandelt
-      const to = conv(id);
-      return has(SP.MODULES, to) && o.modules && has(o.modules, id) && o.modules[id] ? SP.key(to, Math.min(3, Math.max(1, Math.floor(+o.modules[id]) || 1))) : null;
-    };
-    if (o.modules && typeof o.modules === 'object')   // alte Spielstände: je besessene Waffe ein Exemplar
-      Object.keys(o.modules).forEach(function (id) { const k = oldKey(id); if (k) s.inv[k] = (s.inv[k] || 0) + 1; });
-    if (!Object.keys(s.inv).length) s.inv = zahl(START);
-
     const slotList = function (a) {
       const out = [];
       for (let i = 0; i <= CO; i++) {
         const k0 = Array.isArray(a) ? a[i] : null;
-        let k = typeof k0 === 'string' ? conv(k0) : k0;
-        if (k && !SP.parseKey(k)) k = oldKey(k0);
-        out.push(k ? norm(k) : null);
+        const k = typeof k0 === 'string' ? conv(k0) : null;
+        out.push(k && SP.parseKey(k) ? norm(k) : null);
       }
       return out;
     };
@@ -167,23 +159,11 @@
       const l = s.ship === 'vanguard' ? s.slots : s.ships.vanguard && s.ships.vanguard.slots;
       for (let i = SP.SHIPS.vanguard.slots; l && i < CO; i++) { if (l[i]) SP.moved++; l[i] = null; }
     }
-    /* Formgeber allein sind schwächer als früher: für jeden, der ausgerüstet ist, liegt einmalig eine Energieblase gleicher
-       Stufe im Lager. Dasselbe Exemplar in mehreren Schiffen zählt einmal. */
-    SP.gifted = 0;
-    if (alt) {
-      const best = {};
-      [s.slots].concat(Object.keys(s.ships).map(function (id) { return s.ships[id].slots || []; })).forEach(function (list) {
-        const now = {};
-        list.forEach(function (k) { const p = k && SP.parseKey(k); if (p && SP.MODULES[p.id].art === 'form') now[k] = Math.min(s.inv[k] || 0, (now[k] || 0) + 1); });
-        Object.keys(now).forEach(function (k) { best[k] = Math.max(best[k] || 0, now[k]); });
-      });
-      Object.keys(best).forEach(function (k) { const b = SP.key('blase', SP.parseKey(k).lvl); if (best[k]) { s.inv[b] = (s.inv[b] || 0) + best[k]; SP.gifted += best[k]; } });
-    }
     /* Bis zum 26.12.2026 begann man nur mit einer Energieblase. Wer mit der Vanguard noch nichts Besseres eingebaut hat, bekommt die neue
        Startausrüstung eingebaut; was darin steckte, liegt danach im Lager. */
     if (!(+o.start >= 2) && s.ship === 'vanguard') {
       const drin = s.slots.slice(0, START.length).filter(Boolean);
-      if (drin.indexOf('blase:1') >= 0 && drin.every(function (k) { const d = SP.MODULES[SP.parseKey(k).id]; return k === 'blase:1' || (!d.from && d.art !== 'traeger'); })) {
+      if (drin.indexOf('blase:1') >= 0 && drin.every(function (k) { return k === 'blase:1' || START.indexOf(k) >= 0; })) {
         START.forEach(function (k, i) { if (!s.inv[k]) s.inv[k] = 1; s.slots[i] = k; });
       }
     }
@@ -199,6 +179,7 @@
     ['volFx', 'volMu'].forEach(function (k) { const v = Math.floor(+o[k]); s[k] = o[k] != null && v >= 0 && v <= 3 ? v : 2; });   // fehlt in alten Spielständen: mittel
     SP.refundLost(s, o, old);
     SP.loadGear(s, o);   // nach der Erstattung: s trägt nur noch Geräte, für die es eine Fassung gibt
+    if (!Object.keys(s.inv).some(SP.waffe)) { const fuell = Object.keys(s.inv).length || !Array.isArray(o.slots); START.forEach(function (k, i) { s.inv[k] = 1; if (fuell && !s.slots[i]) s.slots[i] = k; }); }   // nur lose Bausteine: ohne Waffe steht niemand da
     SP.save = s; SP.fixFit(); SP.fixSlots(); SP.fitSlots();
     /* Rezepte: was im Spielstand steht, dazu alles, was im Inventar liegt („Besitz = bekannt") – so kennen Spielstände aus
        der Zeit vor dem Rezeptbuch die Rezepte ihrer Waffen (Plätze halten nur, was im Inventar liegt). Das Angebot des
@@ -210,7 +191,6 @@
     const known = function (id) { return typeof id === 'string' && has(SP.MODULES, id); };
     if (o.had && typeof o.had === 'object') Object.keys(o.had).forEach(function (id) { if (o.had[id] && known(id)) s.had[id] = 1; });
     Object.keys(s.inv).forEach(function (k) { const p = SP.parseKey(k); if (p) s.had[p.id] = 1; });   // Stände von früher: was da ist, war da
-    if (o.tried && typeof o.tried === 'object') Object.keys(o.tried).forEach(function (q) { const x = q.split('+'); if (o.tried[q] && x.length === 2 && x.every(known) && x[0] <= x[1]) s.tried[q] = 1; });
     if (Array.isArray(o.used)) o.used.forEach(function (id) { if (known(id) && s.used.indexOf(id) < 0 && s.used.length < 12) s.used.push(id); });
     if (alt && o.v) { s.recipes.laser = 1; s.recipes.flammenwerfer = 1; }   // beides war früher einzeln zu kaufen: jetzt baut es der Händler
     if (Array.isArray(o.offer))
@@ -230,8 +210,6 @@
 
   /* Hinweis auf den weggefallenen Waffenplatz, einmal nach dem Laden, sonst leer */
   SP.movedText = function () { return SP.moved ? 'New: the Vanguard has two weapon slots. The weapon from the third is in storage, cooler included.' : ''; };
-  /* Hinweis zur Gutschrift beim ersten Laden, sonst leer */
-  SP.giftText = function () { return SP.gifted ? 'New: shapers are weaker on their own but make fusions stronger. ' + (SP.gifted > 1 ? SP.gifted + ' energy orbs of the same level are' : 'An energy orb of the same level is') + ' in storage.' : ''; };
   /* Lesbarer Stand unter einem früheren Schlüssel oder null. */
   function oldSave() {
     for (let i = 0; i < SP.META.oldSaveKeys.length; i++) {

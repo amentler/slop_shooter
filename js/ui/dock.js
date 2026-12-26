@@ -20,7 +20,7 @@
   /* Marken der eingebauten Waffen-Upgrades (F = Feuerrate, gedrosselt „F3/7“, K = Krit) – auch für die Kacheln im Lager. */
   D.upBadge = function (p) { return (p.rate ? '<i class="uf">F' + (p.soll < p.rate ? p.soll + '/' : '') + p.rate + '</i>' : '') + (p.crit ? '<i class="uk">C' + p.crit + '</i>' : ''); };
   /* Warum eine Waffe nicht in eine Fassung passt (Kennungen von SP.mountWhy). */
-  D.WHY = { leicht: 'Light mount: no charging weapon' };
+  D.WHY = { leicht: 'Light mount: no charging weapon', teil: 'Not a weapon yet: combine it with a core' };
   /* Faktor als Text: 1.5 -> „×1,5". */
   D.mul = function (f) { return '×' + String(Math.round(f * 100) / 100); };
   /* Richtung eines Platzes in Worten (dir in Grad: 0 voraus, 180 achteraus). */

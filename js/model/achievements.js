@@ -80,7 +80,7 @@
     etappe: function (s) { return [Object.keys(s.completed).length || Object.keys(s.run.at).some(function (id) { return s.run.at[id].pz > 0 || s.run.at[id].st > 0; }) ? 1 : 0]; },
     mission: function (s, a) { return [s.completed[a.m] ? 1 : 0]; },
     gold: function (s, a) { return [(a.ziel === 'alle' ? SP.LEVELS : SP.missionen()).filter(function (l) { return E.medaille(l.id) === 3; }).length, SP.LEVELS.length]; },
-    waffen: function (s) { const b = basis(); return [besessen(s).filter(function (id) { return b.indexOf(id) < 0; }).length]; },
+    waffen: function (s) { const b = basis(); return [besessen(s).filter(function (id) { return b.indexOf(id) < 0 && SP.START_GEAR.indexOf(id + ':1') < 0; }).length]; },
     basis: function (s) { const b = basis(); return [besessen(s).filter(function (id) { return b.indexOf(id) >= 0; }).length, b.length]; },
     teile: function (s) { return [besessen(s).reduce(function (n, id) { const d = SP.MODULES[id]; return Math.max(n, d && d.from ? d.from.length : 1); }, 0)]; },
     stufe: function (s) { return [Object.keys(s.inv).reduce(function (n, k) { const p = SP.parseKey(k); return p && s.inv[k] > 0 && !s.erfolge.fremd[p.id] ? Math.max(n, p.lvl) : n; }, 0)]; },

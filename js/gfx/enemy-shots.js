@@ -155,7 +155,7 @@
       if (g.gewehr) { tube(3, 0, 18, 3); tube(17, 0, 4, 5, col); }
       if (g.kanone) { tube(3, -2.9, 12, 2.8); tube(3, 2.9, 12, 2.8); }
       if (g.streu) { c.fillStyle = D; c.strokeStyle = col; c.lineWidth = 1.3; c.beginPath(); c.moveTo(3, -2.5); c.lineTo(14, -7.5); c.lineTo(14, 7.5); c.lineTo(3, 2.5); c.closePath(); c.fill(); c.stroke(); c.beginPath(); c.moveTo(6, 0); c.lineTo(14, 0); c.stroke(); }
-      if (g.laser) { c.fillStyle = col; c.beginPath(); c.moveTo(3, -3.4); c.lineTo(16, -1.2); c.lineTo(16, 1.2); c.lineTo(3, 3.4); c.closePath(); c.fill(); c.fillStyle = '#ffffff'; c.fillRect(4, -0.8, 13, 1.6); }
+      if (g.licht) { c.fillStyle = col; c.beginPath(); c.moveTo(3, -3.4); c.lineTo(16, -1.2); c.lineTo(16, 1.2); c.lineTo(3, 3.4); c.closePath(); c.fill(); c.fillStyle = '#ffffff'; c.fillRect(4, -0.8, 13, 1.6); }
       if (g.flamme) { c.fillStyle = D; c.strokeStyle = w.c3; c.lineWidth = 1.5; c.beginPath(); c.moveTo(3, -3); c.lineTo(9, -3); c.lineTo(15, -6); c.lineTo(15, 6); c.lineTo(9, 3); c.lineTo(3, 3); c.closePath(); c.fill(); c.stroke(); }
       if (g.blase) { c.strokeStyle = col; c.lineWidth = 1.6; c.beginPath(); c.arc(12, 0, 5, 0, TAU); c.fillStyle = D; c.fill(); c.stroke(); art.lamp(c, 12, 0, 3.4, col); }
       if (g.welle) { c.strokeStyle = col; c.lineWidth = 2; c.beginPath(); c.arc(9, 0, 6.5, -1.3, 1.3); c.moveTo(16.2, -5.6); c.arc(8, 0, 10, -0.6, 0.6); c.stroke(); }

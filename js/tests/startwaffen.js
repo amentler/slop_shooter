@@ -1,4 +1,4 @@
-/* Selbsttest „Startwaffen" (?selftest=1): Startausrüstung Schnellfeuer und Kanone, dieselbe in den Prüfungen von Mission 1, alte Spielstände. t = { ok, near, tap }. */
+/* Selbsttest „Startwaffen" (?selftest=1): Startausrüstung Rapid Orb und Orb Cannon, dieselbe in den Prüfungen von Mission 1, alte Spielstände. t = { ok, near, tap }. */
 (function () {
   'use strict';
   const SP = window.SP;
@@ -10,15 +10,15 @@
     ok('SW Mission 1 wird mit genau dieser Ausrüstung geprüft: Szenarien knapp und passend, leerer Prüfstand', ['m1-knapp', 'm1-passend'].every(function (id) { const s = SP.szenario.von(id); return gleich(s.waffen) && s.schiff === 'vanguard' && !s.geraete.length && !s.co && s.attr.every(function (n) { return !n; }) && s.kuehler.every(function (n) { return !n; }); }) &&
       gleich(SP.pruefstand.schnell(SP.pruefstand.norm({ schiff: 'vanguard' }), 'leer').waffen));
     ok('SW Dauerfeuer mit mehr als drei Schüssen je Sekunde und eine Kanone, deren Schuss mehr als zehnmal so hart trifft; beide zusammen überhitzen nicht und der Strom reicht', feuer && kan && feuer.rate > 3 && kan.dmg > 10 * feuer.dmg && SP.heatInfo(ws, st).secs === Infinity && SP.dauerStrom(st, ws).reicht);
-    ok('SW Stufen der Startwaffen: jede bringt mindestens 10 % Schaden mehr; auf der Höchststufe ist der Zuschlag des Starts weg', SP.MODULES[SP.START_WEAPON].start > 1 && GEAR.every(function (k) {
+    ok('SW Stufen der Startwaffen: jede bringt mindestens 10 % Schaden mehr; auf der Höchststufe ist der Zuschlag des Starts weg', SP.MODULES[SP.START_WEAPON].start && GEAR.every(function (k) {
       const id = SP.parseKey(k).id, d = SP.MODULES[id], w = function (l) { return SP.buildWeapon(SP.key(id, l)).dps; }, ende = w(SP.WEAPON_MAX_LVL), mal = d.start || 1; let steigt = true;
       for (let l = 2; l <= SP.WEAPON_MAX_LVL; l++) if (w(l) < w(l - 1) * 1.1) steigt = false;
-      const eins = w(1); d.start = 1; const ohne = w(1), gleichViel = t.near(w(SP.WEAPON_MAX_LVL), ende); if (mal > 1) d.start = mal; else delete d.start; return steigt && gleichViel && t.near(eins, ohne * mal);
+      const eins = w(1); d.start = 1; const ohne = w(1), gleichViel = t.near(w(SP.WEAPON_MAX_LVL), ende); if (mal !== 1) d.start = mal; else delete d.start; return steigt && gleichViel && t.near(eins, ohne * mal);
     }));
     const alt = function (inv, slots) { const o = JSON.parse(JSON.stringify(SP.normSave(null))); delete o.start; o.inv = inv; o.slots = slots; SP.importSave(JSON.stringify(o)); return SP.save; };
     let q = alt({ 'blase:1': 1 }, ['blase:1']); const m1 = gleich(q.slots) && q.inv['blase:1'] === 1; q.slots[0] = 'blase:1'; const m2 = SP.importSave(SP.exportSave()) && SP.save.slots[0] === 'blase:1';   // nur einmal
-    q = alt({ 'blase:1': 2, 'flamme:1': 2 }, ['blase:1', 'flamme:1']); const m3 = gleich(q.slots) && q.inv['blase:1'] === 2 && q.inv['flamme:1'] === 2;
-    q = alt({ 'blase:1': 1, 'schrot:1': 1 }, ['blase:1', 'schrot:1']); const m4 = q.slots[0] === 'blase:1' && q.slots[1] === 'schrot:1' && !q.inv['kanone:1'];
+    q = alt({ 'blase:1': 2, 'flamme:1': 2 }, ['blase:1', 'blase:1']); const m3 = gleich(q.slots) && q.inv['blase:1'] === 2 && q.inv['flamme:1'] === 2;
+    q = alt({ 'blase:1': 1, 'blase_streu:1': 1 }, ['blase:1', 'blase_streu:1']); const m4 = q.slots[0] === 'blase:1' && q.slots[1] === 'blase_streu:1' && !q.inv['blase_kanone:1'];
     ok('SW Alte Stände: wer nur die Energieblase flog, bekommt die Startausrüstung einmal dazu und behält alles; wer schon Besseres eingebaut hat, bleibt unberührt', m1 && m2 && m3 && m4);
     SP.importSave(merk);
   });

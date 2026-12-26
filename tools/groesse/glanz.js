@@ -1,5 +1,5 @@
 /* Überstrahlt der eigene Abschuss das Schiff? Ein Ausdruck für tools\leistung\messen.ps1 -skript, firefox.ps1 -skript und glanz.html.
-   Je Basiswaffe fünf Stück auf hoher Stufe mit zehn Feuerraten-Upgrades an der Aegis, drei Sekunden Dauerfeuer ohne Gegner.
+   Je Grundwaffe und Zusatz fünf Stück auf hoher Stufe mit zehn Feuerraten-Upgrades an der Aegis, drei Sekunden Dauerfeuer ohne Gegner.
    Verglichen wird die Fläche des Schiffsumrisses (Spielfeld + Leuchtschicht) mit demselben Bild ohne jeden Effekt:
      hell = mittlere Helligkeit 0..255 (ohne Effekte in Klammern) · weiss = Anteil überstrahlter Bildpunkte in % ·
      bild = Ähnlichkeit mit dem unverdeckten Schiff (1 = vollständig erkennbar). glanz.html?w=blase zeigt ein Standbild. */
@@ -17,7 +17,7 @@
     return o;
   }
   const mean = function (a) { return a.reduce(function (x, y) { return x + y; }, 0) / a.length; };
-  (nur ? [nur] : SP.BASE_ORDER).forEach(function (id) {
+  (nur ? [nur] : ['blase', 'strahl', 'stoss', 'photon', 'explosiv', 'elektroschuss', 'frostkugel', 'blase_gummi', 'laser', 'flammenwerfer'].concat(SP.BAU.zusatz.map(function (z) { return 'blase_' + z; }))).forEach(function (id) {
     const s = SP.save; if (!s.ships.aegis) SP.newShip('aegis'); s.ship = 'aegis'; for (let i = 0; i < 5; i++) s.slots[i] = SP.invAdd(id, 10, 1); SP.fixSlots(); SP.fitSlots();
     let z = 7; SP.rng = function () { z = (z * 1103515245 + 12345) % 2147483648; return z / 2147483648; };
     SP.ui.actions.start(5); const D = G.dev(), S = D.S; for (let i = 0; i < 10; i++) G.grant('rate');

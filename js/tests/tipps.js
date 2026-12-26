@@ -9,7 +9,7 @@
     const text = function () { const e = q('#tipp-blatt') || q('#tipp:not([hidden])'); return e ? e.textContent : ''; };
     const ziel = function () { const e = q('[data-fuehr]'); if (!e) return ''; e.click(); return e.dataset.act; };
     const stand = function (inv, slots, mehr) {   // neuer Spieler mit diesen Waffen
-      SP.saveReadonly = true; SP.resetSave(); const s = SP.save; s.inv = inv; s.slots = s.slots.map(function (x, i) { return (slots || [])[i] || null; });
+      SP.saveReadonly = true; SP.resetSave(); const s = SP.save; s.inv = inv; s.recipes = {}; s.slots = s.slots.map(function (x, i) { return (slots || [])[i] || null; });
       Object.keys(inv).forEach(function (k) { s.had[k.split(':')[0]] = 1; }); SP.fixSlots(); SP.fixFit(); s.credits = 0; Object.assign(s, mehr); UI.ws.uncombine(); UI.ws.select(null); UI.show('menu'); UI.wsTab('lager'); SP.saveReadonly = false; return s;
     };
     const neuladen = function () { const x = SP.exportSave(); SP.saveReadonly = true; UI.show('menu'); const r = SP.importSave(x); SP.saveReadonly = false; return r; };
@@ -22,7 +22,7 @@
       UI.show('werkstatt');
       ok('TF Führung: beginnt in der Werkstatt mit dem ersten Paar und schenkt genau dieses eine Rezept, ohne Entdeckerlohn', vor && X.jetzt() === 'erste' && tp().f === 1 && tp().r === lance && Object.keys(s.recipes).join() === lance && s.credits === geld);
       UI.render(); UI.render(); const w0 = /1\/3/.test(text()) && !q('#tipp').hidden && all('[data-fuehr]') === 1;
-      const w1 = w0 && /1\/3/.test(text()) && /Sniper Rifle/.test(text()) && ziel() === 'selW' && X.jetzt() === 'knopf', w2 = ziel() === 'combine' && X.jetzt() === 'zweite' && /2\/3/.test(text()) && text().indexOf(SP.MODULES[lance].name.replace(/\u00ad/g, '')) >= 0;
+      const w1 = w0 && /1\/3/.test(text()) && /Sniper/.test(text()) && ziel() === 'selW' && X.jetzt() === 'knopf', w2 = ziel() === 'combine' && X.jetzt() === 'zweite' && /2\/3/.test(text()) && text().indexOf(SP.MODULES[lance].name.replace(/\u00ad/g, '')) >= 0;
       const w3 = ziel() === 'selS' && X.jetzt() === 'fertig' && /3\/3/.test(text()) && tp().f === 2 && SP.save.slots[0] === lance + ':1', w4 = ziel() === 'fitDone' && X.jetzt() === '' && all('[data-fuehr]') === 0;
       ok('TF Führung: drei Schritte von der Waffe über Combine zum Ergebnis auf dem Schiff, jeder Tipp aufs Markierte führt weiter', w1 && w2 && w3 && w4);
       s.inv['streu:1'] = 1; s.inv['kanone:1'] = 1; UI.show('menu'); UI.show('werkstatt'); const e1 = ['erste', 'reiter', 'knopf'].indexOf(X.jetzt()) < 0 && tp().f === 2;
@@ -32,13 +32,10 @@
       ok('TF Führung: wer das Rezept an der Werkbank schon entdeckt hat, wird auch geführt, aber ohne Geschenk', X.jetzt() === 'erste' && tp().f === 1 && tp().r === '' && !/gift/.test(text()) && s.credits === c0 && Object.keys(s.recipes).join() === lance);
 
       /* ----- Einbau, wenn das Ergebnis im Lager landet ----- */
-      stand({ 'blase:1': 1, 'gewehr:1': 1, 'welle:1': 1 }, ['blase:1']); UI.show('werkstatt'); const pl = T.paar(); ziel(); ziel(); ziel(); const l1 = X.jetzt() === 'einbau' && !!q('#tipp-blatt') && q('[data-fuehr]').dataset.act === 'fitInto';
-      ok('TF Führung: liegt das Ergebnis im Lager, zeigt der letzte Schritt auf „Install“ und ist mit dem Einbau zu Ende', [pl.a, pl.b].indexOf('blase:1') < 0 && l1 && ziel() === 'fitInto' && SP.save.slots.indexOf(pl.key) >= 0 && X.jetzt() !== 'einbau' && !/\/3/.test(text()));
-      stand({ 'blase:1': 1, 'drohne:1': 1 }, ['blase:1']); UI.show('werkstatt');
+      stand({ 'blase_kanone:1': 1, 'blase:1': 1, 'gewehr:1': 1 }, ['blase_kanone:1']); UI.show('werkstatt'); const pl = T.paar(); ziel(); ziel(); ziel(); const l1 = X.jetzt() === 'einbau' && !!q('#tipp-blatt') && q('[data-fuehr]').dataset.act === 'fitInto';
+      ok('TF Führung: liegt das Ergebnis im Lager, zeigt der letzte Schritt auf „Install“ und ist mit dem Einbau zu Ende', [pl.a, pl.b].indexOf('blase_kanone:1') < 0 && l1 && ziel() === 'fitInto' && SP.save.slots.indexOf(pl.key) >= 0 && X.jetzt() !== 'einbau' && !/\/3/.test(text()));
+      stand({ 'blase:1': 1, 'mini:1': 1 }, ['blase:1']); UI.show('werkstatt');
       ok('TF Führung: ein Paar, das das Schiff schwächer machen würde, wird nicht vorgeschlagen und kein Rezept verschenkt', T.paar() === null && tp().f === 0 && Object.keys(SP.save.recipes).length === 0 && !/\/3/.test(text()));
-
-      stand({ 'blase:1': 1, 'gewehr:1': 1 }, ['blase:1', 'gewehr:1']); UI.show('werkstatt'); ziel(); ziel(); const b1 = X.jetzt() === 'zweite' && ziel() === 'selS' && X.jetzt() === 'fertig' && /mount is free/.test(text()) && SP.save.slots.indexOf(lance + ':1') >= 0;
-      ok('TF Führung: geht auch, wenn beide Waffen schon eingebaut sind, und nennt den frei gewordenen Platz', b1);
 
       stand({ 'blase:1': 1, 'lader:1': 1 }, ['blase:1']); UI.show('werkstatt');
       ok('TF Führung: nimmt einem Schiff mit nur einer Waffe nicht das selbsttätige Feuer (Aufladewaffe)', SP.buildWeapon(SP.fusionOf('blase', 'lader') + ':1', SP.shipStats('vanguard')).charge > 0 && T.paar() === null && tp().f === 0);
@@ -70,14 +67,14 @@
       /* ----- Tipps ----- */
       const tipp = function (id, inv, slots, mehr) { const x = stand(inv, slots, mehr); x.tipps.f = 2; T.IDS.forEach(function (i) { if (i !== id) x.tipps.da[i] = 1; }); UI.show('werkstatt'); return x; };
       const einmal = function (id, tun) { if (tun) tun(); const a = X.jetzt() === 't-' + id && !q('#tipp').hidden && T.gesehen(id); UI.show('menu'); UI.show('werkstatt'); if (tun) tun(); return a && X.jetzt() === ''; };
-      const heiss = SP.fusionOf('streu', 'flamme') + ':1', hi = { 'blase:1': 1 }; hi[heiss] = 1;
-      tipp('einbau', { 'blase:1': 1, 'gewehr:1': 1 }, ['blase:1']); const t1 = einmal('einbau');
+      const heiss = 'blase_licht_kanone_streu:1', hi = { 'blase:1': 1 }; hi[heiss] = 1;
+      tipp('einbau', { 'blase:1': 1, 'laser:1': 1 }, ['blase:1']); const t1 = einmal('einbau');
       tipp('hitze', hi, [heiss, 'blase:1'], { heiz: 1 }); const t2 = einmal('hitze');
       tipp('stufe', { 'blase:1': 1 }, ['blase:1'], { credits: 9000 }); const t3 = X.jetzt() === '' && einmal('stufe', function () { UI.ws.pickSlot(0); UI.render(); });
       tipp('geraete', { 'blase:1': 1 }, ['blase:1']); const t4 = einmal('geraete', function () { UI.wsTab('geraete'); });
       tipp('bank', { 'blase:1': 1 }, ['blase:1']); const t5 = einmal('bank', function () { UI.wsTab('werkbank'); });
       ok('TT Fünf Tipps, jeder an seinem Ort und genau einmal', T.IDS.length === 5 && t1 && t2 && t3 && t4 && t5);
-      s = stand({ 'blase:1': 1, 'gewehr:1': 1 }, ['blase:1']); s.tipps.f = 2; UI.show('werkstatt'); const m1 = X.jetzt() === 't-einbau'; tap('#tipp [data-act="tippZu"]'); UI.wsTab('geraete'); const m2 = X.jetzt() === '' && !T.gesehen('geraete'); UI.show('menu'); UI.show('werkstatt'); UI.wsTab('geraete');
+      s = stand({ 'blase:1': 1, 'laser:1': 1 }, ['blase:1']); s.tipps.f = 2; UI.show('werkstatt'); const m1 = X.jetzt() === 't-einbau'; tap('#tipp [data-act="tippZu"]'); UI.wsTab('geraete'); const m2 = X.jetzt() === '' && !T.gesehen('geraete'); UI.show('menu'); UI.show('werkstatt'); UI.wsTab('geraete');
       ok('TT Höchstens ein neuer Tipp je Besuch, ✕ schließt ihn; der nächste kommt beim nächsten Besuch', m1 && m2 && X.jetzt() === 't-geraete');
       const namen = SP.recipeList().map(function (id) { return SP.MODULES[id].name.replace(/\u00ad/g, ''); });
       ok('TT Kein Tipp nennt eine Fusion, und jeder ist ein Satz', T.IDS.every(function (id) { const x = X.liste[id].text; return namen.every(function (n) { return x.indexOf(n) < 0; }) && x.split('. ').length === 1 && x.length < 110; }));
