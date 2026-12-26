@@ -36,14 +36,16 @@
      geändert werden; Neues kommt ans Ende seiner Gruppe.                                                        */
   SP.WEAPON_BASE = { dmg: 10, rate: 3, speed: 560, jitter: 0.012, crit: 0.05 };   // Grundschuss: Schaden, Schüsse/s, Geschosstempo, Streuung, Krit-Chance ohne Schiff
 
-  SP.START_WEAPON = 'blase';   // damit beginnt jeder neue Spielstand; sie feuert auch, wenn alle Fassungen leer sind
+  /* Startausrüstung jedes neuen Spielstands, Eintrag i sitzt in Fassung i der Vanguard: Dauerfeuer und ein Schuss, der von selbst lädt und über seinen Waffenknopf auslöst.
+     Mission 1 wird nur damit gemessen (js/tests/startwaffen.js). START_WEAPON feuert auch, wenn alle Fassungen leer sind. */
+  SP.START_WEAPON = 'kanone'; SP.START_GEAR = ['kanone:1', 'lader:1'];
   /* Kennungen, die es nicht mehr gibt: alt → neu, gleiche Stufe und Upgrades. Gilt überall, wo ein Waffenschlüssel gelesen
      wird (SP.parseKey, SP.migrateId), auch in alten Spielständen. */
   SP.WEAPON_ALIAS = { pistole: 'blase' };
   SP.MODULES = {
     /* Basis – Läufe */
     kanone: { name: 'Rapid Fire', art: 'traeger', price: 1200, unlock: 0, color: ['#4d8dff', '#dbe8ff'],
-      desc: 'Nearly double the rate of fire, but weaker single hits.',
+      desc: 'Starter weapon: nearly six shots per second, straight ahead. Weak single hits, but they never stop coming.',
       m: { rate: 1.9, dmg: 0.62, jitter: 0.04 } },
     gewehr: { art: 'form', name: 'Sniper Rifle', /* \u00AD = weiches Trennzeichen: bricht nur in schmalen Kacheln um */ price: 1200, unlock: 0, color: ['#66ff5a', '#eaffd0'],
       desc: 'Shaper: a slow, thin shot that aims itself at the nearest enemy close by and pierces one target. Weak on its own; in a fusion the whole weapon aims itself.',
@@ -185,8 +187,8 @@
        Ihre Eigenschaft „aufladend" lässt sich mit jeder anderen Waffe kombinieren: die Fusion ist deren Superwaffe
        (Regeln in SP.TRAITS.base.lader, Programm in js/model/catalog.js). */
     lader: { name: 'Cannon', art: 'form', price: 2000, unlock: 0, color: ['#9fd0ff', '#ffffff', '#3d7dff'],
-      desc: 'Shaper: visibly charges up and fires a small shot at the push of a button. Its value lies in fusion: it turns almost any weapon into its super weapon.',
-      m: { charge: 1, dmg: 3.6, rate: 0.13, speed: 0.9, size: 1.8, pierce: 1, heat: 4 } },
+      desc: 'Starter weapon and shaper: charges on its own; tap its button to fire one heavy, piercing shot. In a fusion it turns almost any weapon into its super weapon.',
+      m: { charge: 1, dmg: 10, rate: 0.13, speed: 1.15, size: 2.6, pierce: 1, heat: 3 }, kern: { charge: 1, dmg: 3.6, rate: 0.13, speed: 0.9, size: 1.8, pierce: 1, heat: 4 } },
 
     /* ---------- Energiestrahl, Rohstoffe und ihre Zweier ---------- */
     strahl: { name: 'Energy Beam', art: 'traeger', price: 1500, unlock: 1, color: ['#3de0ff', '#f0fdff'],

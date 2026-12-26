@@ -94,7 +94,7 @@
   function wahl() {
     return '<div class="endlos el-wahl">' +
       karte('schiff', '<p>You fly with your campaign ship, weapons and credits. Everything you find is yours forever.</p>' + ENDLOS) +
-      karte('neu', '<p>Starter ship, one Energy Orb, ' + SP.util.fmt(SP.ENDLOS_LAUF.startkasse) + ' credits in the run fund. <b>Ship, weapons and run fund belong to the run and end when you end it.</b></p>' +
+      karte('neu', '<p>Starter ship with Rapid Fire and Cannon, ' + SP.util.fmt(SP.ENDLOS_LAUF.startkasse) + ' credits in the run fund. <b>Ship, weapons and run fund belong to the run and end when you end it.</b></p>' +
         '<p>The campaign keeps: recipes, pay per stage, milestones and, from ' + SP.ENDLOS_LAUF.andenkenAb + ' stages on, one weapon as a keepsake.</p>' + ENDLOS) + '</div>';
   }
   /* Verschärfungen des Sektors: Name und was sie bedeuten */

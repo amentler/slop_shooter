@@ -29,7 +29,7 @@ Inhalt: 1 Lauf · 2 Etappengenerator · 3 Steigerung · 4 Entscheidungen · 5 Wi
 
 | | **Mit meinem Schiff** (`schiff`) | **Von null** (`neu`) |
 |---|---|---|
-| Start | Schiff, Waffen, Lager, Kasse der Kampagne | Vanguard ohne Attribute, eine Energieblase, leeres Lager, 5 000 Credits Laufkasse |
+| Start | Schiff, Waffen, Lager, Kasse der Kampagne | Vanguard ohne Attribute, Schnellfeuer und Kanone (Startausrüstung), leeres Lager, 5 000 Credits Laufkasse |
 | Gefahr zu Beginn | G = C − 0,5 | G = 1 |
 | Funde und Credits | gehören sofort und dauerhaft der Kampagne | gehören dem Lauf |
 | Rezeptwissen | das der Kampagne | ebenfalls das der Kampagne; neue Rezepte gelten sofort für beide |

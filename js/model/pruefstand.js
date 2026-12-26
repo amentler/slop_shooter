@@ -41,7 +41,7 @@
   /* Schnellwahl: 'leer' | 'mittel' | 'voll' für das gewählte Schiff; Waffen bleiben, wo schon welche sitzen. */
   P.schnell = function (c, art) {
     const v = art === 'voll', d = SP.SHIPS[c.schiff], o = { schiff: c.schiff, m: c.m, e: c.e, boss: c.boss, waffen: [], kuehler: [], geraete: {}, punkte: [], wing: 0 };
-    if (art === 'leer') { o.waffen = [SP.key(SP.START_WEAPON, 1)]; return P.norm(o); }
+    if (art === 'leer') { o.waffen = SP.START_GEAR.slice(); return P.norm(o); }
     const lvl = v ? SP.EQ_MAX_LVL : 2, st = function (id) { return SP.gearKey(id, v ? SP.gearMax(id) : lvl); };
     SP.EQ_KINDS.forEach(function (k) { o.geraete[k] = []; for (let i = 0; i < d[SP.EQ_SLOT[k]]; i++) o.geraete[k].push((c.geraete[k] || [])[i] ? st(SP.parseGear(c.geraete[k][i]).id) : st(SP.ITEM_OF[k][Math.min(i, SP.ITEM_OF[k].length - 1)])); });
     const w = [v ? SP.WEAPON_MAX_LVL : 4, v ? SP.WUP_MAX : 3, v ? SP.WUP_MAX : 3], frei = FUELL.filter(function (id) { return !c.waffen.some(function (k) { return k && SP.parseKey(k).id === id; }); });

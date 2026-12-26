@@ -8,7 +8,7 @@
     const zurueck = function () { return q('#scr-panel [data-act="back"]').textContent; }, ZU = '#scr-panel [data-act="back"]';
     const ort = function () { return UI.view() + ' ' + UI.ws.tab() + ' ' + UI.bench.state().shop; }, dock = function () { return UI.view() === 'werkstatt' && UI.ws.tab() === 'lager' && !UI.schiffe.offen(); };
     const meldung = function () { return q('#toast').classList.contains('on') ? q('#toast').textContent : ''; }, stumm = function () { q('#toast').classList.remove('on'); };
-    const neu = function (geld, n) { SP.resetSave(); const s = SP.save; s.credits = geld; for (let i = 0; i < (n || 0); i++) s.completed[SP.LEVELS[i].id] = true; UI.show('menu'); UI.wsTab('lager'); UI.wsShips(false); UI.show('werkstatt'); return s; };
+    const neu = function (geld, n) { SP.resetSave(); const s = SP.save; s.slots[1] = null; s.credits = geld; for (let i = 0; i < (n || 0); i++) s.completed[SP.LEVELS[i].id] = true; UI.show('menu'); UI.wsTab('lager'); UI.wsShips(false); UI.show('werkstatt'); return s; };
     const spaeter = function () { return !!(q('.hg-go').dataset.sure = 1); };   // die Rückfrage liegt schon länger zurück: ein Doppeltipp kauft nicht
     const breit = window.innerWidth >= 1100;   // am PC ist der Händler immer offen: dort zeigt „Zurück" nur wieder sein erstes Regal
 

@@ -544,7 +544,7 @@
     const kf = r.ok && r.key === 'streu_lader:1' && act.fusePair('streu_lader:1', 'laser:1').key === 'streu_laser_lader:1' && act.unfuse('streu_laser_lader:1').ok;
     ok('K Werkstatt: Kanone fusioniert, die Superwaffe lässt sich weiter fusionieren, zerlegen und verschmelzen', kf && act.fusePair('lader:1', 'gewehr:1').key === 'gewehr_lader:1' && act.merge('lader:1').why === 'none' && s.credits === 0);
     const kw = bwp('lader'), kp = bwp('blase'), kl = SP.loadout(['lader:1', 'blase:1'])[0];
-    ok('K Kanone: allein ein kleiner Schuss, sehr langsam, beginnt ungeladen', kw.charge && !kp.charge && kw.dmg <= kp.dmg && kw.rate <= 0.5 && near(kl.fireT, 1 / kw.rate));
+    ok('K Kanone: ein schwerer Schuss, sehr langsam, beginnt ungeladen', kw.charge && !kp.charge && kw.dmg > 2 * kp.dmg && kw.rate <= 0.5 && near(kl.fireT, 1 / kw.rate));
     /* Flug: laden, warten auf den Knopf, auslösen; zu frühes Drücken feuert nicht */
     const kfly = function (id, steps, press, noEnemy) {   // press = Bild, in dem der Knopf gedrückt wird (0 = nie)
       SP.game.setTestMods([id]); SP.game.testLvl(1); s.ship = 'vanguard'; SP.game.start('test');
@@ -921,7 +921,7 @@
     ok('M alter Spielstand: aufladende Waffe aus der leichten Fassung auf einen passenden Platz, sonst ins Lager; nichts geht verloren', mi1 && mi2 && mi3 && mi4);
     const mi5 = SP.importSave('{"v":3,"eco":1,"inv":{"pistole:1":1},"slots":["pistole:1"]}'); s = SP.save;
     const mlo = SP.shipLoadout(SP.shipStats('vanguard'));
-    ok('M alter Spielstand lädt mit der Startwaffe in der Hauptfassung', mi5 && s.slots[0] === 'blase:1' && mlo.length === 1 && mlo[0].haupt === true && mlo[0].mi === 0 && MO.vanguard.mounts[0].haupt === true);
+    ok('M alter Spielstand mit nur der alten Startwaffe lädt mit der neuen Startausrüstung', mi5 && s.slots[0] === 'kanone:1' && s.slots[1] === 'lader:1' && s.inv['blase:1'] === 1 && mlo.length === 2 && mlo[0].haupt === true && mlo[0].mi === 0 && MO.vanguard.mounts[0].haupt === true);
     /* Belegung je Schiff */
     ['corsair', 'phantom', 'aegis'].forEach(function (id) { SP.newShip(id); });
     s.inv = { 'laser:1': 1, 'kanone:1': 1, 'blase:1': 1, 'lader:1': 1 }; s.slots[0] = 'laser:1'; s.slots[1] = 'kanone:1'; s.slots[2] = 'blase:1';
@@ -966,7 +966,7 @@
     ok('A1 Import verwirft fremde Kennungen', SP.importSave(evil) && SP.save.ship === 'vanguard' && Object.keys(SP.save.inv).join() === 'laser:1' &&
       JSON.stringify(SP.save.slots.slice(0, 4)) === '[null,null,null,null]' && Object.keys(SP.save.ships).join() === 'vanguard');
     s = SP.save;
-    ok('A1 Schiff "__proto__" fällt auf die Vanguard zurück', SP.importSave('{"v":3,"ship":"__proto__","inv":{"constructor:1":1}}') && SP.save.ship === 'vanguard' && Object.keys(SP.save.inv).join() === 'blase:1');
+    ok('A1 Schiff "__proto__" fällt auf die Vanguard zurück', SP.importSave('{"v":3,"ship":"__proto__","inv":{"constructor:1":1}}') && SP.save.ship === 'vanguard' && Object.keys(SP.save.inv).join() === SP.START_GEAR.join());
     s = SP.save;
     let built = false;
     try { SP.ui.show('werkstatt'); built = document.getElementById('panel-body').innerHTML.length > 500; SP.ui.show('menu'); } catch (e) { built = false; }
@@ -981,7 +981,7 @@
       const keep = [localStorage.getItem(LS), localStorage.getItem(LSB)];
       try {
         localStorage.setItem(LS, '{nix'); localStorage.removeItem(LSB); SP.load();
-        a2ok = SP.brokenSave() === '{nix' && localStorage.getItem(LSB) === '{nix' && SP.save.credits === SP.START_CREDITS && SP.save.inv['blase:1'] === 1;
+        a2ok = SP.brokenSave() === '{nix' && localStorage.getItem(LSB) === '{nix' && SP.save.credits === SP.START_CREDITS && SP.save.inv[SP.START_GEAR[0]] === 1;
         localStorage.setItem(LS, '42'); SP.load();
         a2num = SP.brokenSave() === '42' && SP.save.credits === SP.START_CREDITS;
         SP.dropBrokenSave(); a2num = a2num && SP.brokenSave() === '{nix'; SP.dropBrokenSave(); a2num = a2num && SP.brokenSave() === null;

@@ -11,10 +11,10 @@
     /* ---------- Startwaffe ---------- */
     SP.resetSave();
     const w0 = SP.buildWeapon('blase:1');
-    ok('B neuer Spielstand: Energieblase in der Hauptfassung, keine Pistole im Katalog, beim Händler oder als Drop', SP.START_WEAPON === 'blase' && Object.keys(SP.save.inv).join() === 'blase:1' && SP.save.slots[0] === 'blase:1' &&
+    ok('B neuer Spielstand: Schnellfeuer in der Hauptfassung, Kanone daneben, keine Pistole im Katalog, beim Händler oder als Drop', SP.START_WEAPON === 'kanone' && Object.keys(SP.save.inv).join() === 'kanone:1,lader:1' && SP.save.slots[0] === 'kanone:1' && SP.save.slots[1] === 'lader:1' &&
       !SP.has(M, 'pistole') && act.buyWeapon('pistole').ok === false && M.blase.unlock === 0 && M.blase.price === 500);
     ok('B Energieblase hat Trefferprofil und Hitze der früheren Pistole', near(w0.dmg, B.dmg * 3.7) && near(w0.rate, B.rate * 0.37) && Math.abs(w0.heat - SP.HEAT.bullet * 2.7 * 1.11) < 0.1 && w0.explode > 0);
-    ok('B die Startwaffe lässt sich mit jeder anderen Basiswaffe fusionieren', bases.filter(function (b) { return b !== 'blase'; }).every(function (b) {
+    ok('B die Energieblase lässt sich mit jeder anderen Basiswaffe fusionieren', bases.filter(function (b) { return b !== 'blase'; }).every(function (b) {
       const c = SP.combine('blase:1', b + ':1'); return c.ok && c.kind === 'fusion' && SP.combine(b + ':1', 'blase:1').id === c.id;
     }));
     /* alte Pistolen: alle Stufen, mit Upgrades, im Lager, im aktiven Schiff, in geparkten Schiffen und beim Co-Piloten */
@@ -49,7 +49,7 @@
     let safe = true;
     try {
       const st = SP.shipStats('vanguard');
-      safe = SP.buildWeapon('pistole:3').id === 'blase' && SP.loadout(['pistole:2'], st)[0].key === 'blase:2' && SP.loadout([], st)[0].id === 'blase' && SP.combine('pistole:1', 'streu:1').id === 'schrot' && SP.sellValue('pistole:1') > 0 &&
+      safe = SP.buildWeapon('pistole:3').id === 'blase' && SP.loadout(['pistole:2'], st)[0].key === 'blase:2' && SP.loadout([], st)[0].id === SP.START_WEAPON && SP.combine('pistole:1', 'streu:1').id === 'schrot' && SP.sellValue('pistole:1') > 0 &&
         SP.quote({ make: 'pistole:1' }).key === 'blase:1' && !SP.equip('pistole:9') && SP.game.sys.armOf('pistole:2').w.id === 'blase' && SP.gegnerDrop('pistole:1', 1).id === 'blase' && act.sell('pistole:7').ok === false;
     } catch (e) { safe = false; }
     ok('B ein alter Verweis auf die Pistole stürzt nirgends ab', safe);
@@ -59,8 +59,8 @@
     const art = function (a) { return bases.filter(function (b) { return M[b].art === a; }).sort().join(); };
     ok('B jede Basiswaffe hat eine Art', art('roh') === RAW.slice().sort().join() && art('traeger') === CAR.slice().sort().join() && art('form') === FORM.slice().sort().join());
     const val = function (id) { const w = w1(id); return w.dps + w.burn; }, car = val('blase');
-    const weak = RAW.concat(FORM).filter(function (id) { return val(id) > car * (M[id].art === 'roh' ? 0.2 : 0.36); });
-    ok('B Rohstoffe sind allein nutzlos, Formgeber höchstens ein Drittel eines Trägers' + (weak.length ? ': ' + weak.map(function (i) { return i + ' ' + Math.round(val(i)); }).join() : ''), !weak.length);
+    const weak = RAW.concat(FORM).filter(function (id) { return id !== 'lader' && val(id) > car * (M[id].art === 'roh' ? 0.2 : 0.36); });
+    ok('B Rohstoffe sind allein nutzlos, Formgeber höchstens ein Drittel eines Trägers, außer der Kanone (Startwaffe)' + (weak.length ? ': ' + weak.map(function (i) { return i + ' ' + Math.round(val(i)); }).join() : ''), !weak.length);
     const lack = [];
     CAR.forEach(function (c) { RAW.concat(FORM).forEach(function (x) { const id = fo(c, x); if (!id) lack.push(c + '+' + x + ' fehlt'); else if (!M[id].m.charge && id !== 'flammenwerfer' && val(id) * Math.max(1, 1 + (M[id].m.chain || 0) * 0.6) < val(c) * 1.05 && !M[id].m.homing && !M[id].m.fern && !M[id].m.pierce) lack.push(id + ' ' + Math.round(val(id)) + ' < ' + Math.round(val(c))); }); });
     ok('B jeder Träger nimmt jeden Rohstoff und Formgeber und wird dabei stärker' + (lack.length ? ': ' + lack.join(', ') : ''), !lack.length);
@@ -95,7 +95,7 @@
 
     /* Einstieg: nach dem ersten, gescheiterten Flug ist etwas zu kombinieren */
     let first = true;
-    for (let i = 0; i < 20; i++) { SP.resetSave(); const r = act.missionEnd({ idx: 0, win: false, credits: 0 }); first = first && !!r.gift && SP.hasPair() && !act.missionEnd({ idx: 0, win: false, credits: 0 }).gift; }
+    for (let i = 0; i < 60; i++) { SP.resetSave(); const r = act.missionEnd({ idx: 0, win: false, credits: 0 }); first = first && !!r.gift && SP.hasPair() && !act.missionEnd({ idx: 0, win: false, credits: 0 }).gift; }
     ok('B nach dem ersten Flug, auch gescheitert, gibt es ein Paar zum Fusionieren', first);
 
     /* Flug: Elektro springt und hält fest, Eis friert ein, Bosse nur kurz, Rohstoffe reichen nicht über das Schiff hinaus */

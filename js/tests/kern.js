@@ -128,7 +128,7 @@
     ok('Z das Kraftwerk lässt sich in allen Zuständen zeichnen, ohne den Zufall des Spiels zu berühren', griff === 0 && !document.getElementById('hud-kern').hidden); stop();
 
     /* ---------- Probe ---------- */
-    const KEY = SP.META.saveKey, kept = localStorage.getItem(KEY); SP.saveReadonly = false; SP.resetSave(); SP.save.dev = true; SP.save.credits = 4321; SP.invAdd('kanone', 1, 1); SP.save.slots[0] = 'kanone:1'; SP.persist();
+    const KEY = SP.META.saveKey, kept = localStorage.getItem(KEY); SP.saveReadonly = false; SP.resetSave(); SP.save.dev = true; SP.save.credits = 4321; SP.invAdd('kanone', 1, 1); SP.save.slots[0] = 'kanone:1'; SP.save.slots[1] = null; SP.persist();
     const echt = SP.save, stand = SP.exportSave(), disk = localStorage.getItem(KEY);
     UI.show('szenarien'); const p1 = tap('[data-act="prStart"][data-arg="pr-kern"]') && G.S.L.id === 'kernschmelze' && P.an() && G.S.weapons.length === 1 && G.S.weapons[0].id === 'kanone' && G.S.stages === 1;
     lauf(G.dev(), 1); G.S.p.shield = 0; G.S.p.hull = 1; G.S.p.inv = 0; sys.hurt(99, null, 0, 1); lauf(G.dev(), 4); const p2 = !!document.querySelector('#overlay [data-act="szUrteil"]') && !!document.querySelector('#overlay [data-act="szKopie"]') && !!document.querySelector('#overlay [data-act="prWerkstatt"]');

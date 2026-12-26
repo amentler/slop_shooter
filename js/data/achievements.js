@@ -38,7 +38,7 @@
     { id: 'clean_stage', g: 'skill', n: 'Not a Scratch', d: 'Clear a stage without being hit.', z: 'schild', flug: 'etappe', wo: [['treffer', '<=', 0], ['t', '>=', 30]] },
     { id: 'clean_boss', g: 'skill', n: 'Untouchable', d: 'Defeat a boss without being hit during the fight.', z: 'schild', flug: 'mission', wo: [['bossTreffer', '<=', 0]], lack: 'ice' },
     { id: 'clean_late', g: 'skill', n: 'What Laser?', d: 'Do it again against a boss from mission {ab} or later.', z: 'schild', flug: 'mission', wo: [['bossTreffer', '<=', 0], ['stufe', '>=', 6]], titel: 'ghost' },
-    { id: 'start_weapon', g: 'skill', n: 'Old Faithful', d: 'Win a mission using nothing but the weapon type you started with.', z: 'stern', flug: 'mission', wo: [['nurStart', '>=', 1]] },
+    { id: 'start_weapon', g: 'skill', n: 'Old Faithful', d: 'Win a mission using nothing but the weapon types you started with.', z: 'stern', flug: 'mission', wo: [['nurStart', '>=', 1]] },
     { id: 'one_weapon', g: 'skill', n: 'One Is Plenty', d: 'Win mission {ab} or later with a single weapon on board.', z: 'ziel', flug: 'mission', wo: [['eine', '>=', 1], ['stufe', '>=', 4]] },
     { id: 'small_ship', g: 'skill', n: 'Against the Odds', d: 'Win mission {ab} or later in the ship you started with.', z: 'schiff', flug: 'mission', wo: [['startschiff', '>=', 1], ['stufe', '>=', 7]], lack: 'cobalt' },
     { id: 'volley_5', g: 'skill', n: 'Bowling Night', d: 'Destroy 5 enemies with a single shot.', z: 'kegel', live: 'salve', ziel: 5 },

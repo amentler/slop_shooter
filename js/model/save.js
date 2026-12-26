@@ -9,7 +9,7 @@
 
   function norm(k) { const p = SP.parseKey(k); return p ? SP.keyOf(p) : null; }
 
-  const START = SP.key(SP.START_WEAPON, 1);   // Startwaffe
+  const START = SP.START_GEAR, zahl = function (l, f) { return l.reduce(function (o, k) { o[f ? SP.parseKey(k).id : k] = 1; return o; }, {}); };   // Startausrüstung
 
   /* Abschnitte des Spielstands aus anderen Modell-Dateien (ARCHITEKTUR 2.11): SP.savePart(name, { fresh(s), read(s, roh), wurzel }).
      fresh setzt die Vorgabewerte, read übernimmt und prüft fremde Daten. wurzel: true = nur im Kampagnenstand, nicht im
@@ -36,16 +36,17 @@
                                  //   eq, eqLvl, wcool: Abschrift der Geräte aus der Zeit vor den Fassungen (nur Umwandlung und Erstattung lesen sie),
                                  //   slots: Belegung dieses Schiffs, solange es nicht fliegt (aufgebaut wie slots unten; fehlt beim aktiven Schiff und bei einem, das noch nie geflogen ist) }
       gear: {},                  // Geräte: "id:stufe" -> Anzahl (eingebaute zählen mit); fehlt das Feld, wird aus eq/eqLvl/wcool umgewandelt
-      inv: { [START]: 1 },       // Waffeninventar: Waffenschlüssel ("id:stufe" oder "id:stufe:feuerrate:krit", gedrosselt mit ":gestellt" dahinter, alle Teile: SP.key) -> Anzahl (ausgerüstete zählen mit)
+      inv: zahl(START),       // Waffeninventar: Waffenschlüssel ("id:stufe" oder "id:stufe:feuerrate:krit", gedrosselt mit ":gestellt" dahinter, alle Teile: SP.key) -> Anzahl (ausgerüstete zählen mit)
       ups: { rate: 0, crit: 0 }, // Waffen-Upgrades, die noch auf keiner Waffe sitzen
-      slots: [START],            // Belegung des aktiven Schiffs (Waffenschlüssel oder null): Eintrag i sitzt im Platz SP.mountOrder(ship)[i] – Eintrag 0 ist die Hauptfassung –, der letzte Eintrag (CO_SLOT) gehört dem Co-Piloten.
+      slots: START.slice(),            // Belegung des aktiven Schiffs (Waffenschlüssel oder null): Eintrag i sitzt im Platz SP.mountOrder(ship)[i] – Eintrag 0 ist die Hauptfassung –, der letzte Eintrag (CO_SLOT) gehört dem Co-Piloten.
                                  // Jedes Schiff merkt sich seine eigene Belegung (ships[id].slots, SP.setShip); ein Exemplar darf in mehreren Schiffen eingetragen sein.
       wing: 0,                   // dauerhafte Wingmen
       arch: 1,                   // Merker: Umwandlung auf Träger, Rohstoffe und Formgeber ist geschehen (fehlt in älteren Ständen, siehe normalize)
       fass: 1,                   // Merker: Waffen aus dem weggefallenen dritten Platz der Vanguard liegen im Lager (siehe normalize)
+      start: 2,                  // Merker: hat die Startausrüstung aus zwei Waffen (fehlt in Ständen, die nur mit der Energieblase begannen, siehe normalize)
       refunded: 1,               // Merker: Geräte aus dem Stand unter dem früheren Schlüssel sind abgerechnet (refund.js)
       recipes: {},               // bekannte Rezepte: Rezeptkennung (= Kennung der Fusionswaffe) -> 1; neuer Spieler: keines
-      had: { [SP.START_WEAPON]: 1 },   // je besessene Waffen (Kennungen): auf der Werkbank Zutaten für immer (SP.parts)
+      had: zahl(START, true),   // je besessene Waffen (Kennungen): auf der Werkbank Zutaten für immer (SP.parts)
       tried: {},                 // probierte Paarungen, die nichts ergeben: "id+id" (alphabetisch) -> 1
       used: [],                  // zuletzt auf der Werkbank benutzte Zutaten, neueste zuerst
       bought: {},                // beim Händler gekaufte Stück je Basiswaffe: bestimmt Preis und Vorrat (SP.DEALER)
@@ -97,7 +98,7 @@
   }
   function bauen(o, old, innen) {
     o = plaetze(o); old = plaetze(old);    const s = fresh(), lists = {};
-    if (!o || typeof o !== 'object') o = { v: 4, arch: 1, fass: 1, heiz: 1, eco: s.eco, credits: s.credits, inv: s.inv, slots: [START] };
+    if (!o || typeof o !== 'object') o = { v: 4, arch: 1, fass: 1, heiz: 1, eco: s.eco, credits: s.credits, inv: s.inv, slots: START, start: 2 };
     s.credits = Math.max(0, Math.floor(+o.credits || 0));
     /* Spielstände aus der Zeit vor den neuen Einnahmen und Preisen: Credits einmal umrechnen. Das Feld eco hält fest,
        dass es geschehen ist – ein zweites Laden oder ein Export und Import rechnet nicht noch einmal. */
@@ -139,7 +140,7 @@
     };
     if (o.modules && typeof o.modules === 'object')   // alte Spielstände: je besessene Waffe ein Exemplar
       Object.keys(o.modules).forEach(function (id) { const k = oldKey(id); if (k) s.inv[k] = (s.inv[k] || 0) + 1; });
-    if (!Object.keys(s.inv).length) s.inv[START] = 1;
+    if (!Object.keys(s.inv).length) s.inv = zahl(START);
 
     const slotList = function (a) {
       const out = [];
@@ -176,7 +177,15 @@
         list.forEach(function (k) { const p = k && SP.parseKey(k); if (p && SP.MODULES[p.id].art === 'form') now[k] = Math.min(s.inv[k] || 0, (now[k] || 0) + 1); });
         Object.keys(now).forEach(function (k) { best[k] = Math.max(best[k] || 0, now[k]); });
       });
-      Object.keys(best).forEach(function (k) { const b = SP.key(SP.START_WEAPON, SP.parseKey(k).lvl); if (best[k]) { s.inv[b] = (s.inv[b] || 0) + best[k]; SP.gifted += best[k]; } });
+      Object.keys(best).forEach(function (k) { const b = SP.key('blase', SP.parseKey(k).lvl); if (best[k]) { s.inv[b] = (s.inv[b] || 0) + best[k]; SP.gifted += best[k]; } });
+    }
+    /* Bis zum 26.12.2026 begann man nur mit einer Energieblase. Wer mit der Vanguard noch nichts Besseres eingebaut hat, bekommt die neue
+       Startausrüstung eingebaut; was darin steckte, liegt danach im Lager. */
+    if (!(+o.start >= 2) && s.ship === 'vanguard') {
+      const drin = s.slots.slice(0, START.length).filter(Boolean);
+      if (drin.indexOf('blase:1') >= 0 && drin.every(function (k) { const d = SP.MODULES[SP.parseKey(k).id]; return k === 'blase:1' || (!d.from && d.art !== 'traeger'); })) {
+        START.forEach(function (k, i) { if (!s.inv[k]) s.inv[k] = 1; s.slots[i] = k; });
+      }
     }
     /* Waffen-Upgrades; früher waren Feuerrate und Krit Attribute des Schiffs: deren Punkte werden zu Upgrades. */
     Object.keys(SP.WUP).forEach(function (u) {

@@ -29,9 +29,9 @@
     /* Start von null */
     { const w = frei(3); w.credits = 77777; SP.invAdd('laser', 2, 1);
       const r = act.endlosStart('neu'), s = SP.save, l = L('neu');
-      ok('EL von null: eigener Stand mit Vanguard ohne Attribute, einer Energieblase und 5 000 Credits; die Kampagne bleibt SP.root', r.ok && r.nr === 1 && SP.root === w && s !== w && s === l.stand && SP.endlosAktiv() === 'neu' &&
+      ok('EL von null: eigener Stand mit Vanguard ohne Attribute, der Startausrüstung und 5 000 Credits; die Kampagne bleibt SP.root', r.ok && r.nr === 1 && SP.root === w && s !== w && s === l.stand && SP.endlosAktiv() === 'neu' &&
         s.credits === 5000 && s.ship === 'vanguard' && Object.keys(s.ships).join() === 'vanguard' && SP.ATTRS.every(function (a) { return s.ships.vanguard.attrs[a.id] === 0; }) &&
-        JSON.stringify(s.inv) === JSON.stringify({ [SP.key(SP.START_WEAPON, 1)]: 1 }) && !s.endlos && !('kapsel' in l) && l.c === 3 && l.seed >= 0 && w.credits === 77777 && w.inv['laser:2'] === 1);
+        JSON.stringify(s.inv) === JSON.stringify(SP.START_GEAR.reduce(function (o, k) { o[k] = 1; return o; }, {})) && !s.endlos && !('kapsel' in l) && l.c === 3 && l.seed >= 0 && w.credits === 77777 && w.inv['laser:2'] === 1);
       ok('EL von null: abgeschlossene Missionen zählen als geschaffte Etappen ÷ 2', SP.completedCount() === 0 && etappe().ok && SP.completedCount() === 0 && etappe().ok && SP.completedCount() === 1 && act.endlosVerlassen().ok && SP.completedCount() === 3 && SP.save === w); }
 
     /* Ein ganzer Lauf von null lässt die Kampagne unberührt */

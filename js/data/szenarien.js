@@ -35,9 +35,10 @@
 
   SP.SZENARIEN = [
     /* Budget, Neupreis und Ausrüstung stammen aus tools/balance/ausruestung.js, nicht von Hand ändern */
-    /* 1 Trümmerfeld: ohne Geld, noch keine Funde */
-    sz(1, 'knapp', 'First launch', { budget: 0, wert: 600, schiff: 'vanguard', waffen: ['blase:1', null], kuehler: [0, 0], geraete: [], attr: [0, 0, 0, 0, 0, 0, 0, 0] }),
-    sz(1, 'passend', 'First coins spent', { budget: 10330, wert: 22000, schiff: 'vanguard', waffen: ['blase:2:1:0', 'blase:2:1:0'], kuehler: [0, 0], geraete: ['kapgen:1'], attr: [0, 4, 0, 2, 2, 0, 2, 2] }),
+    /* 1 Trümmerfeld: knapp und passend sind beide die Startausrüstung (SP.START_GEAR, js/tests/startwaffen.js wacht darüber); stark ist nur für die Rückkehr mit Geld
+       und taugt nicht zum Austarieren */
+    sz(1, 'knapp', 'First launch', { budget: 0, wert: 3200, schiff: 'vanguard', waffen: ['kanone:1', 'lader:1'], kuehler: [0, 0], geraete: [], attr: [0, 0, 0, 0, 0, 0, 0, 0] }),
+    sz(1, 'passend', 'First launch, second try', { budget: 10330, wert: 3200, schiff: 'vanguard', waffen: ['kanone:1', 'lader:1'], kuehler: [0, 0], geraete: [], attr: [0, 0, 0, 0, 0, 0, 0, 0] }),
     sz(1, 'stark', 'Stiletto with a fresh fusion', { budget: 20660, wert: 40100, schiff: 'stilett', waffen: ['kanone_gewehr_blitz:2:2:0'], kuehler: [1], geraete: ['kapgen:1'], attr: [2, 3, 2, 1, 2, 0, 2, 2] }),
     /* 2 Ionen-Nebel */
     sz(2, 'knapp', 'Vanguard with Forge Blow', { budget: 24040, wert: 55900, schiff: 'vanguard', waffen: ['kanone_streu_flamme_stoss:3:1:0', 'blase_welle:3'], kuehler: [1, 0], geraete: ['kapgen:1'], attr: [3, 3, 3, 2, 2, 0, 4, 4] }),
