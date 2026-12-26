@@ -2280,7 +2280,8 @@ gemessen in Mission 6 ohne Ausfall und nie unter 25 %. `knapp` = weniger als 6 %
 merklich früher leer ist, mit der Zeit vorher und nachher. `ueblich` gilt weiter für die Drosselung der Szenarien, ihre Werte ändern sich also nicht.
 
 **Vorwarnung.** Zu den Schwellen 25 und 10 % kommt die Restzeit beim Verbrauch der letzten 1,5 s: knapp ab 6 s, dringend ab 3 s, beides erst unter 60 % Speicher. Wartet der Schild nach
-einem Treffer noch aufs Laden, zählt sein Bedarf schon mit. Überhitzen meldet sich ab 3,5 s vorher (`SP.HEAT_WARN`). Beide Zeichen blinken 4 s, dann stehen sie blasser und ruhig.
+einem Treffer noch aufs Laden, zählt sein Bedarf schon mit. Nachgemessen mit dauernd ziehendem Daumen: vor dem ersten Ausfall 5,5 bis 6,8 s Vorlauf, vor
+jedem weiteren mindestens 3,0 s (Vanguard und Falcon aus m4-knapp, 26 Ausfälle). Überhitzen meldet sich ab 3,5 s vorher (`SP.HEAT_WARN`). Beide Zeichen blinken 4 s, dann stehen sie blasser und ruhig.
 
 **Vorschlag, nicht gebaut: Schiffe ohne Generatorfassung.** Nach der Werkstattrechnung, zwei Waffenkühler 4:
 

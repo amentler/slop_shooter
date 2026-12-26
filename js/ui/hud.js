@@ -62,7 +62,7 @@
     else if (tipp) setz('strom-t', 'Low energy: switch a weapon off', function (v) { el.firstElementChild.textContent = v; });
   }
   /* Halbdurchsichtige Zeichen im Blickfeld, bevor etwas ausgeht: OVERHEATING (p.hWarn) und LOW ENERGY (p.warn), nebeneinander mit festem Platz; im Ausfall steht dort NO ENERGY. Ein Zeichen
-     blinkt BLINK Sekunden lang, dann steht es ruhig und blasser; dieselbe Stufe blinkt frühestens nach WIEDER Sekunden erneut. Mit reduzierten Blitzen
+     blinkt BLINK Sekunden lang, dann steht es ruhig und blasser; dieselbe Stufe blinkt frühestens nach WIEDER Sekunden erneut, nach einem Ausfall sofort. Mit reduzierten Blitzen
      (Einstellung) oder reduzierter Bewegung steht es von Anfang an (css). */
   const BLINK = 4, WIEDER = 15, zeig = {};
   function zeichen(id, stufe, t) {
@@ -102,7 +102,7 @@
     wort('hull', wenig ? 'Low hull' : '', 'Hull'); const kurz = SP.game.sys.wirkt('short'); klasse('kurz', H_.bshield, 'kurz', kurz); wort('shield', kurz ? 'Shorted' : '', 'Shield');
     wort('heat', p.overheat ? 'Overheated' : heiss ? 'Hot' : '', 'Heat'); wort('energy', leer ? 'No energy' : p.warn > 1 ? 'Energy critical' : knapp ? 'Low energy' : '', 'Energy');
     const stumm = S.over || p.dead; zeichen('heat', p.hWarn && !p.overheat && !leer && !stumm ? 1 : 0, S.t); zeichen('energy', stumm ? 0 : leer ? 2 : p.warn, S.t);
-    setz('zw', leer, function (v) { H_.zenergy.lastElementChild.textContent = v ? 'NO ENERGY' : 'LOW ENERGY'; H_.zenergy.classList.toggle('leer', v); });   // im Ausfall steht an derselben Stelle die Ursache
+    setz('zw', leer, function (v) { H_.zenergy.lastElementChild.textContent = v ? 'NO ENERGY' : 'LOW ENERGY'; H_.zenergy.classList.toggle('leer', v); if (!v && zeig.energy) zeig.energy.frei = [0, 0]; });   // im Ausfall steht an derselben Stelle die Ursache
     if (H_.shown !== S.credits) { H_.shown = S.credits; H_.credits.textContent = SP.util.fmt(S.credits); }
     const lahm = SP.game.sys.wirkt('jam'), alle = p.ramT > 0 || lahm;   // nach einem Zusammenstoß (js/game/rammen.js) oder durch einen Angriff (js/game/wirkung.js) schweigen alle
     klasse('lahm', H_.waffen, 'lahm', lahm);
