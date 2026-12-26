@@ -18,7 +18,7 @@
     return Math.round(n);
   };
   F.preisGeraet = function (k) { const p = SP.parseGear(k); if (!p) return 0; let n = SP.ITEMS[p.id].price[0]; for (let l = 1; l < p.lvl; l++) n += SP.itemUpCost(p.id, l); return n; };
-  F.preisAttr = function (stufe) { let n = 0; for (let i = 0; i < stufe; i++) n += SP.attrCost(i); return n; };
+  F.preisAttr = function (stufe, schiff, attr) { let n = 0; for (let i = 0; i < stufe; i++) n += SP.attrCost(i, schiff, attr); return n; };
 
   /* Prüfsumme (FNV-1a) über beliebige Daten */
   F.summe = function (o) { const t = JSON.stringify(o); let h = 2166136261; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619); return ('0000000' + (h >>> 0).toString(16)).slice(-8); };
@@ -43,7 +43,7 @@
       if (wc[i]) P.geraete += F.preisGeraet(SP.gearKey('wkuehler', wc[i]));
     });
     SP.EQ_KINDS.forEach(function (a) { if (a !== 'wcool') L(s.ships[id].fit[a]).forEach(function (k) { const p = k && SP.parseGear(k); if (!p) return; const preis = F.preisGeraet(k); P.geraete += preis; geraete.push([k, SP.ITEMS[p.id].name + ' ' + p.lvl, preis]); }); });
-    const attr = SP.ATTRS.map(function (a) { const n = Math.floor(SP.attrPoints(id, a.id) / SP.ATTR_PTS); P.attr += F.preisAttr(n); return [a.name, n]; });
+    const attr = SP.ATTRS.map(function (a) { const n = Math.floor(SP.attrPoints(id, a.id) / SP.ATTR_PTS); P.attr += F.preisAttr(n, id, a.id); return [a.name, n]; });
     P.summe = P.schiff + P.waffen + P.geraete + P.attr;
     return { schiff: id, name: d.name, attr: attr, waffen: waffen, geraete: geraete, wing: s.wing || 0, preis: P,
       werte: { huelle: Math.round(st.hull), schild: Math.round(st.shield), aufladung: r1(st.regen), ladepause: r1(st.sDelay), reparatur: r1(st.repair), tempo: Math.round(st.speed), wendig: r1(st.agility), schaden: r1(st.dmg * 100) / 100, krit: r1(100 * st.crit), faehigkeit: r1(st.cd),

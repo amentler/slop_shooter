@@ -155,6 +155,7 @@ textarea { width: 100%; height: 90px; margin-top: 10px; background: rgba(0,0,0,.
 /* Ausrüstung und Attribute */
 .pips { display: inline-flex; flex-wrap: wrap; gap: 4px; margin-left: 10px; vertical-align: middle; }
 .pips i { position: relative; overflow: hidden; width: 14px; height: 6px; border-radius: 2px; background: rgba(var(--c-line-rgb),.2); }
+.pips.viele { gap: 3px; } .pips.viele i { width: 9px; }   /* mehr als elf Stufen: bleibt auf 378 Pixeln einzeilig */
 .pips i.on { background: var(--c-main); box-shadow: 0 0 8px var(--c-main); }
 .pips u { position: absolute; left: 0; top: 0; bottom: 0; background: var(--c-main); opacity: .7; }
 
