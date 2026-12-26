@@ -20,12 +20,12 @@
                  abschießen: schaden an Goliath (mal hpMul, nur solange es hängt), sein Turm steht lahm Sekunden still. Danach fällt es mit tempo auf die Stelle zu, an der das Schiff gerade ist,
                  seitlich höchstens mit quer; am Schiff kostet es eigen (mal dmgMul). warn = so lange blinkt es vor dem Fall
        hydra     alle = Sekunden zwischen zwei Bissen von unten, vor = Ansage der Bahn, hoch = so weit kommt der Kopf (Anteil der Feldhöhe), halt = so lange bleibt er offen, mal = Schaden darin
-       leviathan offen, zu = Sekunden der Rippen, mal = Schaden durch die Lücke ins Herz
+       leviathan offen, zu = Sekunden der Rippen, mal = Schaden durch die Lücke ins Herz, eile = um so viel kürzer sind die Pausen zwischen Sonarring und Maulstrahl (0,1: Uhr läuft 1,1-mal so schnell)
        arachne   ab, alle = Sekunden bis zur ersten und zwischen zwei gesponnenen Mauern */
   SP.ZUGABE = {
     goliath: { ab: 2.5, alle: 7.5, halt: 4, warn: 1, lahm: 6, schaden: 330, eigen: 10, tempo: 115, quer: 60 },
     hydra: { ab: 6, alle: 10, vor: 1.2, hoch: 0.52, halt: 2.2, mal: 2, dmg: 12 },
-    leviathan: { offen: 4.2, zu: 3.2, fahrt: 0.5, mal: 2.2 },
+    leviathan: { offen: 4.2, zu: 3.2, fahrt: 0.5, mal: 2.2, eile: 0.1 },
     arachne: { ab: 9, alle: 24 }
   };
   /* Schild normaler Gegner und Wächter (Felder: js/game/schild.js) */
@@ -76,11 +76,12 @@
           ] }
       ]
     }),
-    /* 4: Schließtore. Erst eins mit offener Gasse, dann Tore im Takt in einem Gang, dann beides eng hintereinander. Leviathans Rippen öffnen und schließen genauso.
+    /* 4: Schließtore. Etappe 1: Ist das Tor zu, ist es zu; wer gleich losfliegt, kommt durch. Etappe 2: Tore im Takt in einem Gang, dann zwei eng hintereinander, auch ohne zweiten Weg. Leviathans Rippen öffnen und schließen genauso.
        Hier hält ein Boss zum ersten Mal den stärksten Stoff besser aus; dafür hat Leviathan etwas weniger Leben (1,52 statt 1,6, BALANCE.md 33). */
     zitadelle: bau('zitadelle', {
-      desc: 'The enemy fortress shuts its gates in your face. Rush through or take the green lane. The Leviathan waits inside.',
-      stufe: 4, hpMul: 3, dmgMul: 4.2, bossDmg: 0.46, bossEndlos: 0.42, bossHp: 1.52, bossGeld: 12000, creditMul: 27, reward: 38000, first: 9000, druck: { every: 4.6, boss: 4.6, art: ['flanke', 'jagd', 'zange'] },
+      desc: 'The enemy fortress shuts its gates in your face. See one closing? Go now or hit steel. The Leviathan waits inside.',
+      ohneLinie: true,   // Zielschüsse der Gegner ohne gezeichnete Linie: Das Rohr bleibt kurz stehen, dann schießt es
+      stufe: 4, hpMul: 3, dmgMul: 4.2, bossDmg: 0.46, bossEndlos: 0.42, bossHp: 1.52, bossGeld: 12000, creditMul: 27, reward: 38000, first: 9000, druck: { every: 9.2, boss: 9.2, art: ['flanke', 'jagd', 'zange'] },
       stages: [
         { name: alt('zitadelle').stages[0].name, dmg: 1.3, guard: wache('zitadelle', 0, { arm: 'ion:3', hp: 1700, cr: 4500 }),
           einfluege: [[7, 'quer', 'jaeger', 4, 'l'], [18, 'heck', 'drone', 3, 'treppe'], [27, 'sturz', 'jaeger', 5, 'r'], [40, 'heck', 'jaeger', 2, 'rand'], [45, 'zange', 'drone', 6, 'b']],

@@ -43,7 +43,7 @@
     {
       id: 'nebel', name: 'Ion Nebula', boss: 'hydra', tint: '#19c9a0',
       desc: 'Electrically charged clouds jam the sensors. Commander Hydra hunts here.',
-      hpMul: 1.4, dmgMul: 3.1, bossDmg: 0.5, bossEndlos: 0.3, creditMul: 12.2, reward: 9500, first: 2500, druck: { every: 10, boss: 9, art: ['jagd'] },
+      hpMul: 1.4, dmgMul: 3.1, bossDmg: 0.5, bossEndlos: 0.3, creditMul: 12.2, reward: 9500, first: 2500, druck: { every: 10, boss: 9, art: ['flanke', 'jagd'] },
       stages: [
         { name: 'Fog Bank', dmg: 1.1, guard: { type: 'panzer', name: 'Fog Warden', arm: 'streu:2', hp: 900, zeit: 14, cr: 1650, way: 'pendel', call: 'kamikaze', every: 5 },
           einfluege: [[7, 'quer', 'drone', 5, 'r'], [15.5, 'heck', 'drone', 2, 'rand'], [23, 'schraeg', 'jaeger', 4, 'l'], [28, 'heck', 'drone', 3, 'treppe'], [31, 'keil', 'drone', 5, 0.5]] },
@@ -66,7 +66,7 @@
     {
       id: 'zitadelle', name: 'Citadel', boss: 'leviathan', tint: '#d0348a',
       desc: 'The enemy\'s fortress. Leviathan waits at its core.',
-      hpMul: 1.7, dmgMul: 3.1, bossDmg: 0.38, bossEndlos: 0.29, creditMul: 11, reward: 17000, first: 4500, druck: { every: 9, boss: 9, art: ['jagd'] },
+      hpMul: 1.7, dmgMul: 3.1, bossDmg: 0.38, bossEndlos: 0.29, creditMul: 11, reward: 17000, first: 4500, druck: { every: 9, boss: 9, art: ['flanke', 'jagd', 'zange'] },
       stages: [
         { name: 'Outworks', dmg: 1.7, guard: { type: 'bollwerk', name: 'Gate Guard', arm: 'ion:2', hp: 1500, zeit: 22, cr: 2700, way: 'kreuz', call: 'drone', every: 6 },
           einfluege: [[4, 'quer', 'jaeger', 5, 'l'], [12.5, 'heck', 'drone', 4, 'treppe'], [20, 'sturz', 'jaeger', 6, 'r'], [27, 'heck', 'jaeger', 2, 'rand'], [32, 'zange', 'drone', 6, 'b'], [36, 'keil', 'drone', 4, 0.5]] },
