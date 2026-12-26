@@ -52,7 +52,7 @@
          Verfolger im Gang – Hetzer von beiden Seiten – Fenris, der selbst überholt. */
       id: 'treibjagd', name: 'The Hunt', boss: 'fenris', tint: '#ffc46b', muenzrand: true,
       desc: 'With the key to the Heartworks on board, you are the prey. The pack comes from behind, and Fenris leads the chase.',
-      hpMul: 10, dmgMul: 21, bossDmg: 0.37, creditMul: 124, reward: 218000, first: 273000, druck: { every: 4.2, boss: 7, art: ['jagd', 'flanke', 'peilung'] },
+      hpMul: 10, dmgMul: 21, bossDmg: 0.37, creditMul: 124, reward: 218000, first: 273000, druck: { every: 9, boss: 14, art: ['jagd'] },
       stages: [
         {
           name: 'Departure', welt: 0, guard: { type: 'jaeger', name: 'Lead Hound', arm: 'drachen:8', hp: 6500, cr: 27000, way: 'acht', call: 'hetzer', every: 6 },
@@ -97,10 +97,10 @@
          Verfolger, Dämmerung, jede auf den Schlag – Kronos, der sie alle benutzt. */
       id: 'herzwerk', name: 'Heartworks', boss: 'kronos', tint: '#5fd0c4',
       desc: 'The works that builds every fleet. Deep inside beats a heart, and everything moves to its rhythm.',
-      hpMul: 14, dmgMul: 23.5, bossDmg: 0.25, creditMul: 165, reward: 360000, first: 450000, druck: { every: 5, boss: 7, art: ['flanke', 'peilung', 'jagd', 'zange'] },
+      hpMul: 14, dmgMul: 23.5, bossDmg: 0.25, creditMul: 165, reward: 360000, first: 450000, druck: { every: 10, boss: 14, art: ['jagd'] },
       stages: [
         {
-          name: 'Ring Shipyard', welt: 0, dmg: 0.8, druck: { every: 7, boss: 8, art: ['flanke', 'peilung', 'jagd'] }, guard: { type: 'bollwerk', name: 'Doorman', arm: 'photonenfaecher:9', hp: 12500, cr: 45000, way: 'kreuz', call: 'zahnling', every: 7 },
+          name: 'Ring Shipyard', welt: 0, dmg: 0.8, druck: { every: 14, boss: 16, art: ['jagd'] }, guard: { type: 'bollwerk', name: 'Doorman', arm: 'photonenfaecher:9', hp: 12500, cr: 45000, way: 'kreuz', call: 'zahnling', every: 7 },
           terrain: [
             { kind: 'takt', t: 0 },
             { kind: 'plattform', t: 5, x: 0.3, w: 100, h: 44, speed: 60, hub: 100, color: UHR, guns: [[-27, 20], [27, 20]] },
