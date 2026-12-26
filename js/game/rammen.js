@@ -60,7 +60,8 @@
 
   /* Bucht den Zusammenstoß; k = Klasse. Liefert false, wenn das Schiff dabei zerstört wurde. */
   function schaden(e, k) {
-    const S = G.S, p = S.p, voll = !(p.aus > 0) && p.shield > Q.rest * S.maxShield, mild = Q.mild[Math.max(0, Math.min(Q.mild.length, S.stufe) - 1)], h = (voll ? Q.huelle[k] : Math.max(Q.huelle[k], Q.leer)) * mild * S.st.hull, a = p.shield;
+    const S = G.S, p = S.p, voll = !(p.aus > 0) && p.shield > Q.rest * S.maxShield, st = Math.max(0, Math.min(Q.mild.length, S.stufe) - 1), a = p.shield;
+    const h = (voll ? Q.huelle[k] * Q.mild[st] + Q.durch[st] * Math.min(1, a / S.maxShield) : Math.max(Q.huelle[k], Q.leer) * Q.mild[st]) * S.st.hull;
     const lang = Q.schutz[k];
     SP.audio.play(h > 0 ? 'hullHit' : 'shieldHit', { s: (a + h) / (S.st.hull + S.maxShield) });   // der eine Ton des Zusammenstoßes
     if (!S.test) {

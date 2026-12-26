@@ -2283,7 +2283,7 @@ Sie können dafür anderes (einfrieren, Welle, abprallen). Als erstes Teil gesch
 | `bossDmg` in Mission 1 | 0,95 | 0,42 |
 | Fässer | an jedem Turm eins; es bleibt hängen, bis es getroffen wird, das nächste kommt 9 s später | alle 7,5 s eins, abwechselnd links und rechts, 4 s am Turm, dann fällt es |
 | Fass am Turm abgeschossen | Schaden wie ein gewöhnlicher Tank (42) | 330 |
-| Kanone gegen Goliath | | +20 % |
+| Kanone gegen Goliath | | +20 % (am 26.12.2026 wieder entfernt) |
 
 **An echten Flügen geeicht.** Der Auftraggeber flog Mission 1 mit beiden Startwaffen (Stand 35.1): 86 % Treffer mit dem Schnellfeuer, die Kanone löste er nur alle 5,8 s aus statt alle
 2,6 s, Goliath stand 88 s. `&kanone=0.45` bildet das nach, `&fass=0.5` lässt nur die Hälfte der Fässer am Turm zählen, `&waffen=` setzt außerhalb von Mission 1 eigene Waffen ein.
@@ -2448,3 +2448,17 @@ Rapid Orb und Orb Cannon haben dieselben Werte wie Rapid Fire und Cannon zuvor (
 | 6 „menschlich“, vier | 1,0 / 1,0 | 85 / 82 | 46 / 46 |
 
 Bei Pilot 4 ist das eine Niederlage in neun Flügen; das liegt in der Streuung.
+
+## 39. Mission 1 etwas schwerer (26.12.2026)
+
+Auftrag: etwas mehr Beschuss, etwas mehr Schaden, Zusammenstoß 30 bis 40 % teurer, Goliath ohne Schwäche gegen die Kanone, sechs Wellen statt einer, stärkere Bugkanone.
+
+| Wert | vorher | jetzt |
+|---|---|---|
+| Feuerpause Drohne, Jäger, Schütze, Panzer | 1,7 / 1,6 / 1,7 / 2,4 s | 1,55 / 1,45 / 1,55 / 2,2 s |
+| `dmgMul` | 1,3 | 1,45 |
+| Zusammenstoß der Vanguard mit vollem Schild: klein, mittel, Boss | 50 / 55 / 64 | 67 / 75 / 86 von 120 |
+| Goliath: Bugkanone | 1 | 1,35 (`bug.mal`) |
+| Goliath: Wellen in eine Richtung | 1 | 6 (`SP.SIG.schmiede.einzeln`) |
+
+Pilot mit der Startausrüstung, je sechs Reihen: m1-knapp 1,2 → 1,5 Versuche, m1-passend 1,2 → 1,7. Beide unter der Obergrenze des Ziels.
