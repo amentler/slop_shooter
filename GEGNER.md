@@ -38,7 +38,7 @@ Leben ist relativ zur Drohne angegeben (Drohne = 1 = 10 Punkte × `hpMul` der Mi
 | 3 | **Schütze** | bleibt | Fernkämpfer | Sechseck mit Ring-„Auge", magenta `#ff4dc4` | fliegt ein, pendelt oben, zieht nach 9 s ab; formationsfähig | Zielschuss | Auge → in Bewegung bleiben | 3,6 | 1 |
 | 4 | **Kamikaze** | **überarbeitet** | Selbstmord-Gegner | schmaler Keil, gelb `#ffe14d`; neu: Sprengkopf als weißer Punkt am Bug | lenkt begrenzt (1,8 rad/s) auf den Spieler | **Sprengladung**: unter 70 px Abstand zündet er – 0,45 s weißes Blinken, lenkt nicht mehr – und detoniert mit Radius 50 (22 × `dmgMul`). Die Explosion trifft auch Gegner (30 × `hpMul`). | Blinken + wachsender Ring → wegfliegen oder vorher abschießen (dann keine Explosion); in andere Gegner locken | 1 | 1 |
 | 5 | **Panzer** | **überarbeitet** | Bollwerk der Front | Achteck mit Ring, violett `#a97dff`; neu: kurzes Rohr | langsam gerade abwärts; formationsfähig (Spitze) | **Sprenggranate** statt Dreierfächer: große, langsame Kugel (95 px/s, r 7) auf den Punkt, an dem der Spieler beim Abschuss stand; platzt dort in 8 Splitter (120 px/s) | Zielkreis am Einschlagpunkt, Granate blinkt schneller → Punkt verlassen, nicht am Rand der Splitter stehen | 11 | 1 |
-| 6 | **Querläufer** | bleibt | Flankendruck | flacher Flügel, lachsrot `#ff7a5a` | kreuzt das Feld von der Seite | Fallgeschosse senkrecht | kommt sichtbar von der Seite → Spur meiden | 1,4 | 2 |
+| 6 | **Querläufer** | nicht mehr in der Kampagne (26.12.2026), nur noch in Zusatzeinsätzen und im Endlosmodus | Flankendruck | flacher Flügel, lachsrot `#ff7a5a` | kreuzt das Feld von der Seite | Fallgeschosse senkrecht | kommt sichtbar von der Seite → Spur meiden | 1,4 | 2 |
 | 7 | **Minenleger** | bleibt | Raumsperre | Rumpf mit Minenring, bernstein `#ffb84d` | pendelt langsam abwärts | Minen (Ableger **Mine**, 0,8): 4,5 s Zündzeit, dann 8 Geschosse im Kreis | Mine blinkt, Ring zieht sich zusammen → Mine abschießen oder Abstand | 5,5 | 4 |
 | 8 | **Bollwerk** | bleibt | Schildträger | gedrungener Schild, hellblau `#8fb4ff` | hält oben, pendelt; formationsfähig (Ring, Spitze) | Dreierfächer beim Öffnen des Schilds | Schildkreis zu = unverwundbar; weißer Ring beim Öffnen → dann schießen | 4,4 | 4 |
 | 9 | **Spalter** | bleibt | Zielteiler | Doppelkeil mit Naht, grün `#9dff5a` | Schlangenlinie | keine; zerfällt in 2 **Scherben** (Ableger, 0,8), die seitlich wegstieben | Naht sichtbar → nicht direkt davor abschießen | 4 | 3 |
@@ -202,8 +202,12 @@ Vorgabe des Auftraggebers (26.12.2026): Es ist langweilig, wenn immer die gleich
 
 | Mission | trägt die Mission | Begleiter | Platz für neue Typen |
 |---|---|---|---|
+| 2 Ion Nebula | Fighter, Kamikaze, Gunner, Drone | Splitter, Tank, Magpie | – |
+| 4 Citadel | Drone, Stinger | Tank, Bulwark, Guardian; alle fliegen durch das offene Tor | – |
+| 5 (Fenris) | Fighter, Gunner, Splitter, Kamikaze | Brood Ship | – |
 | 6 Mine Belt | Puffer, Gunner, Stinger, Dangler | Mine, Minelayer, Coupler, Magpie, wenige Drones von hinten | besetzt |
 | 8 The Maw | Emberling, Kamikaze, Tank, Bulwark, Angler | Guardian, Brood Ship, wenige Drones von hinten | `WYRMLING` |
+| 9 Mirror Image | Likeness, Drone, Stinger | Kamikaze, Gunner, Coupler, Guardian | *Parasol* |
 | 10 Echo | Splitter, Fighter, Parrot | Brood Ship | – |
 | 11 Heartworks | Toothling, Stinger, Cuckoo | Coupler, Bulwark | `WINDUP` |
 

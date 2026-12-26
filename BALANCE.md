@@ -2399,3 +2399,22 @@ Sonarring und Maulstrahl ab; die Ansagen bleiben gleich lang. Vorher = Geschütz
   käme sonst kein Geschütz ein zweites Mal, und keines fiele.
 - Sechs Reihen streuen um etwa einen halben Versuch; 0,1 und 0,15 sind damit kaum zu trennen, 0,35 ist schwerer als vorher.
 - Grenze: Der Pilot fliegt sofort los und trifft in Etappe 1 kein Tor. Wie oft ein Mensch zu spät ist, sagt die Messung nicht.
+
+## 38. Eigene Gegner je Mission (26.12.2026)
+
+Vorgabe und Verteilung stehen in GEGNER.md 3.5. Gemessen mit `?m=k2&pilot=6`, passende Ausrüstung, Versuche und Treffer/min vorher → nachher; Missionen 2, 4, 9 und 10 mit sechs Reihen, 6, 8 und 11 mit drei.
+Geschosse je Minute und Anteile je Typ misst `?m=gegner&flug=<Kennung,…>` (`tools/balance/gegner.js`).
+
+| Mission | Versuche | Treffer/min |
+|---|---|---|
+| 2 | 1,0 → 1,0 | 3,7 → 3,2 |
+| 4 | 1,7 → 1,8 | 5,9 → 6,2 |
+| 6 | 1,0 → 1,0 | 3,0 → 2,3 |
+| 8 | 1,0 → 1,3 | 2,0 → 1,8 |
+| 9 | 1,3 → 1,7 | 8,9 → 9,4 |
+| 10 | 1,8 → 1,2 | 4,7 → 4,0 |
+| 11 | 1,3 → 1,0 | 3,9 → 4,1 |
+
+- Mission 9 hat nach dieser Messung fünf Likeness weniger bekommen. Mission 10 hat danach zwei Fighter-Reihen gegen Splitter getauscht, auch in späteren Fassungen der Durchgänge.
+- Mission 5 ist nicht mit dem Piloten gemessen: Für sie gibt es kein Szenario, und Fenris wird neu gebaut.
+- Sechs Reihen streuen um etwa einen halben Versuch, drei um mehr. Kleinere Unterschiede sagen nichts.
