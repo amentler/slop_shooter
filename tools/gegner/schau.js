@@ -164,6 +164,18 @@
     fr.remove(); document.body.appendChild(cv); if (q.get('daten')) { const b = new Image(); b.id = 'daten'; b.src = cv.toDataURL('image/png'); document.body.appendChild(b); }
     return zeilen.length + ' Zeilen, Leinwand ' + V.W;
   }
+  /* Ganzes Feld eines Bosskampfs in Augenblicken nebeneinander */
+  function kampf() {
+    seed(+q.get('seed') || 1);
+    const D = empty(+q.get('mis') || 0), S = D.S, e = boss(D, q.get('was') || 'fenris'), hp = +q.get('hp') || 1, n = +q.get('n') || 12, sp = +q.get('spalten') || 6, K = +q.get('k') || 0.5, L = SP.gfx.leucht, V = SP.gfx.view, w = Math.round(V.W * K), h = Math.round(V.H * K), ab = +q.get('ab') || 3, alle = +q.get('alle') || 0.25;
+    const cv = document.createElement('canvas'), c = cv.getContext('2d'); cv.width = w * sp; cv.height = h * Math.ceil(n / sp); c.font = '11px system-ui'; if (L) { L.erzwingen = true; L.webgl(q.get('gl') !== '0'); }
+    for (let i = 0, k = 0; k < n && i < 9000; i++) {
+      const T = i / 60; S.p.inv = 1; if (e.arr) e.hp = e.maxhp * hp; S.p.tx = q.get('sx') ? +q.get('sx') : 200 + Math.sin(S.t * 0.8) * 120; D.update(1 / 60); S.banner = null; if (T < ab + k * alle) continue;
+      S.p.inv = 0; SP.gfx.render(); [win.document.getElementById('cv'), L && L.leinwand()].forEach(function (b) { if (b) c.drawImage(b, (k % sp) * w, Math.floor(k / sp) * h, w, h); });
+      c.fillStyle = '#fff'; c.fillText(T.toFixed(2) + ' P' + e.phase + (e.satz ? ' ' + (e.satz.art || '') + (e.satz.st === undefined ? '' : e.satz.st) : ''), (k % sp) * w + 4, Math.floor(k / sp) * h + h - 6); k++;
+    }
+    SP.game.stop(); fr.remove(); document.body.appendChild(cv); return S.eb.length + ' Geschosse';
+  }
   function measure() {
     seed(+q.get('seed') || 1); weapons();
     if (q.get('ship')) { if (!SP.save.ships[q.get('ship')]) SP.newShip(q.get('ship')); SP.save.ship = q.get('ship'); weapons(); }
@@ -238,7 +250,7 @@
   function run() {
     win = fr.contentWindow; SP = win.SP;
     let t;
-    try { t = 'OK ' + (m === 'riss' ? sheet(true) : m === 'flug' ? flight() : m === 'reihe' ? strip() : m === 'folge' ? folge() : m === 'tafel' ? tafel() : m === 'mess' ? measure() : m === 'wucht' ? wucht() : m === 'treffer' ? trefferBild() : m === 'spiegel' ? spiegelBild() : m === 'nyx' ? nyxBild() : m === 'wirkung' ? wirkungBild() : m === 'strahl' ? strahlen() : m === 'bahn' ? track() : sheet(false)); } catch (e) { t = 'FEHLER ' + e.message + ' ' + (e.stack || ''); }
+    try { t = 'OK ' + (m === 'riss' ? sheet(true) : m === 'flug' ? flight() : m === 'reihe' ? strip() : m === 'folge' ? folge() : m === 'kampf' ? kampf() : m === 'tafel' ? tafel() : m === 'mess' ? measure() : m === 'wucht' ? wucht() : m === 'treffer' ? trefferBild() : m === 'spiegel' ? spiegelBild() : m === 'nyx' ? nyxBild() : m === 'wirkung' ? wirkungBild() : m === 'strahl' ? strahlen() : m === 'bahn' ? track() : sheet(false)); } catch (e) { t = 'FEHLER ' + e.message + ' ' + (e.stack || ''); }
     document.title = 'SCHAU ' + t;
   }
   if (fr.contentWindow && fr.contentWindow.SP && fr.contentDocument.readyState === 'complete') run(); else fr.addEventListener('load', run);
