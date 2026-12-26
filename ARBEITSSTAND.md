@@ -17,6 +17,7 @@ Die Vorgaben weiter unten sind der Wortlaut vom Morgen; ihre Angaben „in Arbei
 |---|---|
 | **Laptop A:** Goliath (Fässer, Wellenkanone), Startwaffen, Mission 1 mit weniger Gegnern, die alle feuern (Zweig `kampagne11`) | `js/data/levels*.js`, `js/game/bosses.js`, `js/game/signatur.js`, Startwaffen |
 | **Laptop A:** Mission 3 länger, mit Vorspann und Mauer (Zweig `riesen`) | `js/*/schleichflug.js` |
+| **Laptop A:** Mission 4, Tore ohne zweiten Weg, Zielschuss ohne Linie (Zweig `zitadelle`) | `js/data/umbau.js`, Schließtor |
 | **Laptop A:** Prüfer, ob es durch das Gegnerfeuer eine Flugbahn gibt (Zweig `flugbahn`), misst nur | `tools/balance/` |
 An diesen Dateien bitte nichts Größeres umbauen, ohne sich vorher abzustimmen.
 
