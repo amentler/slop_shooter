@@ -6,7 +6,7 @@
   el.id = 'hud-kern'; el.hidden = true; el.innerHTML = '<span></span><div class="bar"><i></i></div>'; document.getElementById('hud').appendChild(el);
   const wort = el.firstChild, balken = el.querySelector('i'), waffen = document.getElementById('hud-weapons'), hud = sys.hud;
   G.huelle('hud', function (neu) {
-    hud(neu); const S = G.S, b = S && S.kern, k = b ? b.hitze : 0, stumm = !!b && !S.weapons.some(function (w) { return w.on && !w.charge && w.form !== 'aura'; });
+    hud(neu); const S = G.S, b = S && S.kern, k = b ? b.hitze : 0, stumm = !!b && !S.weapons.some(function (w) { return w.on && !w.charge; });
     const st = !b ? '' : b.flucht >= 0 ? 'flucht' : b.verloren ? 'frei' : b.alarm > 0 ? 'alarm' : k >= K.hoch ? 'heiss' : k >= K.mitte ? 'warm' : 'kuehl', sig = st + (S && S.boss ? '|b' : '') + (stumm ? '|s' : '');
     if (sig !== alt) {
       alt = sig; el.hidden = !b; el.className = st + (S && S.boss ? ' boss' : ''); waffen.classList.toggle('stumm', stumm && st !== 'flucht');

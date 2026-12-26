@@ -10,7 +10,7 @@
      hitze             lohnt der letzte Waffenplatz bei Dauerfeuer? (Parameter an der Funktion heatTab)
      echt              neun aufgezeichnete Flüge eines Spielers mit voller Ausrüstung (M7-M9) gegen die Messung: &pilot=6&seeds=1,2,3 (Eichung, BALANCE.md 21)
      stand             Versuche je Mission mit genau dieser Ausrüstung, Neustart an der Etappe, ohne Einkauf: &mis=6,7,8,9&pilot=6&max=8
-     fix               feste Bewaffnung: &mis=0&ship=vanguard&mods=blase|gewehr,gewehr&pilot=1,2&seeds=1,2&attr=6 (Punkte je Attribut)
+     fix               feste Bewaffnung: &mis=0&ship=vanguard&mods=blase|blase_gewehr,blase_gewehr&pilot=1,2&seeds=1,2&attr=6 (Punkte je Attribut)
      szenarien, szwerte  die 30 festen Aufgaben (szenarien.js, Aufruf szenarien.ps1)
    Ergebnis steht in <pre id="out"> und (gekürzt) im Seitentitel. */
 (function () {
@@ -354,15 +354,15 @@
      Sekunden, Treffer, Verlust an Hülle und Schild, Sekunden des Wächters oder Bosses, Anteil der Zeit in Bewegung in %. */
   const BW = { shield: 2, gen: 2, cooler: 1, boost: 1, copilot: 1 }, AE = { shield: 2, gen: 2, cooler: 2, armor: 2, repair: 1, copilot: 1 };
   const ECHT = [
-    [6, 0, 'schildwall', 'brandhagel:3:10:8 kanone_blase_drohne:2:8:3 streu_laser_drohne:2:3:6 - - streu_blase_eis:5:8:5', [7, 7, 7, 7, 7, 7, 7, 7], 58, 4, 0, 464, 3, 62],
-    [6, 1, 'schildwall', 'brandhagel:3:10:9 kanone_blase_drohne:2:10:3 streu_laser_drohne:2:4:7 - - streu_blase_eis:5:10:5', [7, 7, 7, 7, 7, 7, 7, 7], 59, 3, 0, 497, 5, 59],
-    [6, 2, 'schildwall', 'brandhagel:3:10:9 kanone_blase_drohne:2:10:3 streu_laser_drohne:2:6:8 - - streu_blase_eis:5:10:5', [7, 7, 7, 7, 7, 7, 7, 7], 133, 10, 0, 1124, 92, 58],
-    [7, 0, 'aegis', 'brandhagel:3:10:9 kanone_blase_drohne:2:10:10 streu_laser_drohne:2:10:9 - - streu_blase_eis:5:10:5', [7, 6, 6, 6, 5, 5, 10, 7], 65, 5, 101, 767, 5, 78],
-    [7, 1, 'aegis', 'brandhagel:3:10:9 kanone_blase_drohne:2:10:10 streu_laser_drohne:2:10:9 drohne:7:1:0 napalm:5 streu_blase_eis:5:10:5', [7, 7, 6, 8, 8, 7, 10, 7], 63, 2, 0, 362, 6, 79],
-    [7, 2, 'aegis', 'brandhagel:3:10:9 kanone_blase_drohne:2:10:10 streu_laser_drohne:2:10:9 drohne:7:1:0 napalm:5 streu_blase_eis:5:10:5', [7, 8, 8, 9, 10, 7, 10, 9], 175, 13, 0, 1192, 133, 70],
-    [8, 0, 'aegis', 'brandhagel:4:10:10 kanone_blase_drohne:4:10:10 streu_laser_drohne:4:10:10 drohne:7:10:10 napalm:6:10:10 streu_blase_eis:5:10:10', [10, 10, 10, 10, 10, 10, 10, 10], 62, 3, 0, 676, 7, 78],
-    [8, 1, 'aegis', 'brandhagel:4:10:10 kanone_blase_drohne:4:10:10 streu_laser_drohne:4:10:10 drohne:7:10:10 napalm:6:10:10 streu_blase_eis:5:10:10', [10, 10, 10, 10, 10, 10, 10, 10], 62, 5, 338, 715, 8, 61],
-    [8, 2, 'aegis', 'brandhagel:4:10:10 kanone_blase_drohne:4:10:10 streu_laser_drohne:4:10:10 drohne:7:10:10 napalm:6:10:10 streu_blase_eis:5:10:10', [10, 10, 10, 10, 10, 10, 10, 10], 138, 16, 253, 1254, 98, 38]
+    [6, 0, 'schildwall', 'blase_flamme_kanone_streu:3:10:8 blase_kanone_drohne:2:8:3 strahl_licht_streu_drohne:2:3:6 - - blase_eis_streu:5:8:5', [7, 7, 7, 7, 7, 7, 7, 7], 58, 4, 0, 464, 3, 62],
+    [6, 1, 'schildwall', 'blase_flamme_kanone_streu:3:10:9 blase_kanone_drohne:2:10:3 strahl_licht_streu_drohne:2:4:7 - - blase_eis_streu:5:10:5', [7, 7, 7, 7, 7, 7, 7, 7], 59, 3, 0, 497, 5, 59],
+    [6, 2, 'schildwall', 'blase_flamme_kanone_streu:3:10:9 blase_kanone_drohne:2:10:3 strahl_licht_streu_drohne:2:6:8 - - blase_eis_streu:5:10:5', [7, 7, 7, 7, 7, 7, 7, 7], 133, 10, 0, 1124, 92, 58],
+    [7, 0, 'aegis', 'blase_flamme_kanone_streu:3:10:9 blase_kanone_drohne:2:10:10 strahl_licht_streu_drohne:2:10:9 - - blase_eis_streu:5:10:5', [7, 6, 6, 6, 5, 5, 10, 7], 65, 5, 101, 767, 5, 78],
+    [7, 1, 'aegis', 'blase_flamme_kanone_streu:3:10:9 blase_kanone_drohne:2:10:10 strahl_licht_streu_drohne:2:10:9 blase_drohne:7:1:0 blase_flamme_kanone:5 blase_eis_streu:5:10:5', [7, 7, 6, 8, 8, 7, 10, 7], 63, 2, 0, 362, 6, 79],
+    [7, 2, 'aegis', 'blase_flamme_kanone_streu:3:10:9 blase_kanone_drohne:2:10:10 strahl_licht_streu_drohne:2:10:9 blase_drohne:7:1:0 blase_flamme_kanone:5 blase_eis_streu:5:10:5', [7, 8, 8, 9, 10, 7, 10, 9], 175, 13, 0, 1192, 133, 70],
+    [8, 0, 'aegis', 'blase_flamme_kanone_streu:4:10:10 blase_kanone_drohne:4:10:10 strahl_licht_streu_drohne:4:10:10 blase_drohne:7:10:10 blase_flamme_kanone:6:10:10 blase_eis_streu:5:10:10', [10, 10, 10, 10, 10, 10, 10, 10], 62, 3, 0, 676, 7, 78],
+    [8, 1, 'aegis', 'blase_flamme_kanone_streu:4:10:10 blase_kanone_drohne:4:10:10 strahl_licht_streu_drohne:4:10:10 blase_drohne:7:10:10 blase_flamme_kanone:6:10:10 blase_eis_streu:5:10:10', [10, 10, 10, 10, 10, 10, 10, 10], 62, 5, 338, 715, 8, 61],
+    [8, 2, 'aegis', 'blase_flamme_kanone_streu:4:10:10 blase_kanone_drohne:4:10:10 strahl_licht_streu_drohne:4:10:10 blase_drohne:7:10:10 blase_flamme_kanone:6:10:10 blase_eis_streu:5:10:10', [10, 10, 10, 10, 10, 10, 10, 10], 138, 16, 253, 1254, 98, 38]
   ];
   /* Stellt die Ausrüstung des Flugs E her. halten = Spielstand (Wegpunkt, Niederlagen) bleibt, sonst beginnt er neu */
   function ausstattenEcht(E, idx, halten) {
@@ -428,7 +428,7 @@
   /* ---------- Modus: Stufen ---------- kaufbare Stufe je Waffe nach jeder Mission, ohne Vorrat im Lager
      links nur mit den Einnahmen des letzten Siegs, rechts mit allem bis dahin Verdienten; darunter der Preis je Stufe */
   function stages() {
-    const W = [21000, 34500, 55500, 93000, 154000, 254000], ids = ['blase', 'gewehr', 'laser', 'rail', 'supernova', 'prisma'];
+    const W = [21000, 34500, 55500, 93000, 154000, 254000], ids = ['blase', 'blase_gewehr', 'laser', 'rail', 'explosiv', 'strahl_licht_gewehr_streu'];
     SP.resetSave();
     const s = SP.save, top = function (id) { let n = 0; for (let l = 1; l <= SP.WEAPON_MAX_LVL; l++) if (SP.quote({ make: id + ':' + l }).ok) n = l; return n; };
     ids.forEach(function (id) { SP.learn(id); }); s.inv = {}; s.slots = s.slots.map(function () { return null; });
@@ -463,7 +463,7 @@
             for (let i = 0; i < idx; i++) s.completed[SP.LEVELS[i].id] = true;
             SP.ATTRS.forEach(function (a) { s.ships[shipId].attrs[a.id] = attr; });
             (q.get('eq') || '').split(',').filter(Boolean).forEach(function (t) { const p = t.split(':'); const e = {}; e[p[0]] = +p[1] || 1; SP.devFit(shipId, e); });
-            set.split(',').forEach(function (t, i) { const p = t.split(':'); s.slots[i] = SP.invAdd(p[0], +p[1] || 1, 1, +p[2] || 0, +p[3] || 0); });
+            set.split(',').forEach(function (t, i) { const p = t.split(':'); s.slots[i] = SP.invAdd(SP.alsWaffe(p[0]), +p[1] || 1, 1, +p[2] || 0, +p[3] || 0); });
             const lo = loadoutText();
             if (q.get('etappe') === '1') SP.stagesOf(SP.LEVELS[idx]).forEach(function (x, st) { seedRandom(seed * 1000 + pl + idx * 77 + st); s.run.at[SP.LEVELS[idx].id] = { st: st, pz: st, fails: +q.get('fails') || 0, hier: +q.get('fails') || 0 }; const e = fly(idx, pl, true); rest.push('E' + (st + 1) + (e.win ? '+' : '-')); });
             const r = q.get('etappe') === '1' ? { win: false, dmg: 0, hot: 0, boss: null, t: 0 } : fly(idx, pl);
@@ -518,9 +518,9 @@
        &art=geld  gleiches Vermögen je Mission &geld=70000,300000,1200000 (samt Schiffspreis): Funde und Attribute wie im Modus schiffe, kauft ein wie in der Kampagne
        &art=voll  voller Ausbau: Attribute am Anschlag, alle Fassungen und Waffenkühler auf Stufe 4, je Platz eine Waffe aus VOLLW (die stärkste in der Hauptfassung)
      Versuche wie im Modus stand: Eine Niederlage kostet einen Versuch, weiter geht es an derselben Etappe samt Hilfe nach Niederlagen; gekauft wird dazwischen nichts. */
-  const VOLLW = { 2: 'kanone_streu_flamme_stoss:3:3:2 blase_welle_drohne_blitz:3:3 elektroschuss:3 explosiv:3 laser:3 frostkugel:3 stoss:3 schrot:3',
-    5: 'gewehr_streu_laser_blitz:5:9:7 sonnenlanze:5:5:5 gewehr_streu_laser_flamme:5:5:4 blase_flamme_drohne_stoss:4:4:3 prisma:4:3 lichtbogen:4 explosiv:4 frostkugel:4',
-    8: 'prisma:8:10:10 zwillingsgestirn:8:9:8 streu_laser_eis:7:4 napalm:7:6:4 drohne:7:5 kaleidoskop:7:5 brandhagel:6:6:4 funkenhagel:6:3' };
+  const VOLLW = { 2: 'schmiedeschlag:3:3:2 hydrabiss:3:3 elektroschuss:3 explosiv:3 laser:3 frostkugel:3 stoss:3 blase_streu:3',
+    5: 'spinnennetz:5:9:7 rail:5:5:5 strahl_licht_gewehr_streu:5:5:4 glutbrut:4:4:3 strahl_licht_gewehr_streu:4:3 lichtbogen:4 explosiv:4 frostkugel:4',
+    8: 'strahl_licht_gewehr_streu:8:10:10 zwillingsgestirn:8:9:8 strahl_licht_streu:7:4 blase_flamme_kanone:7:6:4 blase_drohne:7:5 kaleidoskop:7:5 blase_flamme_kanone_streu:6:6:4 blase_blitz_kanone:6:3' };
   function reihe() {
     const pilots = list('pilot', '6').map(Number), seeds = list('seeds', '1,2,3,4').map(Number), max = +q.get('max') || 8, art = q.get('art') || 'voll', geld = list('geld', '70000,300000,1200000').map(Number), CO = SP.CO_SLOT;
     log('Mission | Schiff | Güte | Versuche | je Reihe | Treffer/min | Verlust/min in % von Hülle + Schild | Boss s | Flugzeit s | Leben | Dauerleistung | Hitze : Kühlung | Rest-Credits | Waffen');
@@ -571,12 +571,12 @@
      Waffenkühler). Ausgabe je Kühlerstufe: Hitze/s : Kühlung, Anteil der Zeit überhitzt, Dauerschaden aller Waffen gegen die
      beste Auswahl mit einer Waffe weniger in %. Heckwaffen zählen voll. */
   const FALL = [
-    { id: 'phantom', wk: 4, fit: { gen: 4, boost: 1, tractor: 1 }, attrs: {}, waffen: ['brandhagel:3:10:7', 'schrot:2:0:10', 'laser:2'] },
-    { id: 'schildwall', wk: 4, fit: { gen: [1, 4], cooler: 4, boost: 1, shield: 1 }, attrs: { shield: 3, regen: 3 }, waffen: ['brandhagel:3:10:7', 'kanone_blase_drohne:2:3:3', 'streu_laser_drohne:2:3:3'] },
+    { id: 'phantom', wk: 4, fit: { gen: 4, boost: 1, tractor: 1 }, attrs: {}, waffen: ['blase_flamme_kanone_streu:3:10:7', 'blase_streu:2:0:10', 'laser:2'] },
+    { id: 'schildwall', wk: 4, fit: { gen: [1, 4], cooler: 4, boost: 1, shield: 1 }, attrs: { shield: 3, regen: 3 }, waffen: ['blase_flamme_kanone_streu:3:10:7', 'blase_kanone_drohne:2:3:3', 'strahl_licht_streu_drohne:2:3:3'] },
     { id: 'vanguard', wk: 1, fit: { boost: 1, shield: 1 }, attrs: { hull: 2, shield: 2, speed: 1, regen: 1, agile: 0, cool: 2, cd: 0, energy: 1 }, waffen: ['blase:2', 'laser:2'] },   // Startschiff vor dem ersten Kauf
-    { id: 'salamander', wk: 2, fit: { cooler: 2, boost: 2, shield: 2, armor: 2 }, attrs: {}, waffen: ['brandhagel:3:4:3', 'schrot:3:3:3', 'laser:3'] },   // ohne Generatorfassung
-    { id: 'schildwall', neu: true, wk: 4, fit: { gen: 4, boost: 1, cooler: 1 }, attrs: { hull: 3, shield: 3, speed: 3, regen: 3, agile: 3, cool: 3, cd: 3, energy: 3 }, waffen: ['brandhagel:3:10:7', 'schrot:2:0:10', 'laser:2'] }   // frisch gekauft: Waffen und Geräte des Phantoms ziehen um, Restgeld in einen Kühler, halbe Attribute
-    , { id: 'aegis', wk: 4, fit: { gen: 4, cooler: 4, shield: 4, armor: 4, repair: 4, copilot: 4 }, attrs: {}, waffen: ['brandhagel:4:10:10', 'kanone_blase_drohne:4:10:10', 'streu_laser_drohne:4:10:10', 'drohne:7:10:10', 'napalm:6:10:10'], co: 'streu_blase_eis:5:10:10' }   // voller Ausbau
+    { id: 'salamander', wk: 2, fit: { cooler: 2, boost: 2, shield: 2, armor: 2 }, attrs: {}, waffen: ['blase_flamme_kanone_streu:3:4:3', 'blase_streu:3:3:3', 'laser:3'] },   // ohne Generatorfassung
+    { id: 'schildwall', neu: true, wk: 4, fit: { gen: 4, boost: 1, cooler: 1 }, attrs: { hull: 3, shield: 3, speed: 3, regen: 3, agile: 3, cool: 3, cd: 3, energy: 3 }, waffen: ['blase_flamme_kanone_streu:3:10:7', 'blase_streu:2:0:10', 'laser:2'] }   // frisch gekauft: Waffen und Geräte des Phantoms ziehen um, Restgeld in einen Kühler, halbe Attribute
+    , { id: 'aegis', wk: 4, fit: { gen: 4, cooler: 4, shield: 4, armor: 4, repair: 4, copilot: 4 }, attrs: {}, waffen: ['blase_flamme_kanone_streu:4:10:10', 'blase_kanone_drohne:4:10:10', 'strahl_licht_streu_drohne:4:10:10', 'blase_drohne:7:10:10', 'blase_flamme_kanone:6:10:10'], co: 'blase_eis_streu:5:10:10' }   // voller Ausbau
   ];
   function ausstatten(F, l) {   // Spielstand mit Schiff, Geräten, Kühlerstufe l und Waffen des Prüffalls F
     SP.resetSave(); if (!SP.save.ships[F.id]) SP.newShip(F.id); SP.save.ship = F.id; const S = SP.save.ships[F.id];
@@ -635,7 +635,7 @@
     log('Schiff | Mission | Waffen | Bilanz Ertrag : Höchstverbrauch | leer nach | Siege Etappen | leer % der Zeit | unter 30 % | überhitzt %');
     list('ship', Object.keys(SP.SHIPS).join()).forEach(function (id) {
       const d = SP.SHIPS[id], m = q.get('mis') ? +q.get('mis') : SP.has(AB, id) ? AB[id] : d.unlock ? 3 : 1, lvl = Math.max(1, SP.dropMaxLvl(Math.max(1, m)));
-      const ws = (q.get('waffen') || (m < 2 ? 'kanone,streu,laser' : 'gewehr_lader,hitze,schrot,puls,feuersturm')).split(','), A = { n: 0, w: 0, t: 0, leer: 0, tief: 0, hot: 0, min: 0 }; let B = null, txt = '';
+      const ws = (q.get('waffen') || (m < 2 ? 'blase_kanone,blase_streu,laser' : 'blase_gewehr_lader,laser,blase_streu,puls,strahl_flamme_streu')).split(','), A = { n: 0, w: 0, t: 0, leer: 0, tief: 0, hot: 0, min: 0 }; let B = null, txt = '';
       seeds.forEach(function (seed) { SP.stagesOf(SP.LEVELS[m]).forEach(function (x, st) {
         SP.resetSave(); const s = SP.save; for (let i = 0; i < m; i++) s.completed[SP.LEVELS[i].id] = true; if (!s.ships[id]) SP.newShip(id); s.ship = id;
         SP.ATTRS.forEach(function (a) { s.ships[id].attrs[a.id] = Math.min(SP.attrMax(id, a.id), +(q.get('attr') || 0)) * SP.ATTR_PTS; });
@@ -660,7 +660,7 @@
     return 'beute';
   }
   function heatTab() {
-    const lvl = +(q.get('stufe') || 3), attr = +(q.get('attr') || 4), wk = +(q.get('wk') || 0), M = SP.MODULES, base = Object.keys(M).filter(function (id) { return M[id].from && M[id].from.length < 4 && !M[id].gen; });
+    const lvl = +(q.get('stufe') || 3), attr = +(q.get('attr') || 4), wk = +(q.get('wk') || 0), M = SP.MODULES, base = Object.keys(M).filter(function (id) { return SP.istWaffe(id) && SP.teileZahl(id) < 4; });
     log('Stufe ' + lvl + ', Kühlungsattribut ' + attr + ', Waffenkühler ' + wk + ' (' + base.length + ' Waffen)');
     log('Prüffälle (Ausrüstung des Auftraggebers nach M5) | Hitze/s : Kühlung | Dauerfeuer-Anteil | Schaden/s dauernd, je mit 1, 2, 3 Waffen | Energie: Ertrag gegen Volllast');
     FALL.forEach(function (F) {
@@ -698,7 +698,7 @@
     const cost = function (id) { return SP.baseCost(id); };
     log('## Waffen (Stufe 1, Vanguard, Kühlung ' + st.cool + ')');
     log('Waffe | Art | DPS | +Brand | Hitze/s | DPS je Hitze | Dauer | Kosten | beste Zutat (Dauer) | Fusion/Zutat');
-    const rows = Object.keys(M).map(function (id) {
+    const rows = SP.weaponIds().filter(SP.istWaffe).map(function (id) {
       const w = SP.buildWeapon(id + ':1', st), d = M[id];
       const dauer = function (x) { return x.dps * Math.min(1, st.cool / x.heat); };
       let bestIn = 0;
@@ -715,16 +715,16 @@
     log('Stärkste Dauerleistung: ' + byDauer.slice(0, 12).map(function (r) { return r.name + ' ' + f1(r.dauer); }).join(', '));
     log('Schwächste Dauerleistung: ' + byDauer.slice(-12).map(function (r) { return r.name + ' ' + f1(r.dauer); }).join(', '));
     log('');
-    log('## Waffen-Upgrades (' + SP.MODULES.gewehr.name + ' Stufe 1, Vanguard)');
-    [0, 5, 10].forEach(function (n) { const a = SP.buildWeapon('gewehr:1:' + n + ':0', st), b = SP.buildWeapon('gewehr:1:0:' + n, st); log(n + ' Upgrades | Feuerrate: DPS ' + f1(a.dps) + ' Hitze ' + f1(a.heat) + ' | Krit: DPS ' + f1(b.dps) + ' Hitze ' + f1(b.heat)); });
+    log('## Waffen-Upgrades (' + SP.MODULES.blase_gewehr.name + ' Stufe 1, Vanguard)');
+    [0, 5, 10].forEach(function (n) { const a = SP.buildWeapon('blase_gewehr:1:' + n + ':0', st), b = SP.buildWeapon('blase_gewehr:1:0:' + n, st); log(n + ' Upgrades | Feuerrate: DPS ' + f1(a.dps) + ' Hitze ' + f1(a.heat) + ' | Krit: DPS ' + f1(b.dps) + ' Hitze ' + f1(b.heat)); });
     log('');
-    log('## Schiffe (Grundzustand; volle Plätze mit Energieblase / mit ' + SP.MODULES.gewehr.name + ')');
+    log('## Schiffe (Grundzustand; volle Plätze mit Energieblase / mit ' + SP.MODULES.blase_gewehr.name + ')');
     log('Schiff | Preis | Plätze | Hülle | Schild | Regen | Tempo | Kühlung | Energieblasen: DPS, Hitze/s, s bis Überhitzung, Dauer-DPS | Gewehre: DPS, Hitze/s, s, Dauer-DPS | Energie +/s, Bedarf (Schub+Schild)');
     Object.keys(SP.SHIPS).forEach(function (id) {
       if (!SP.save.ships[id]) SP.newShip(id);
       const d = SP.SHIPS[id], s2 = SP.shipStats(id);
       const cell = function (wid) { const keys = []; for (let i = 0; i < d.slots; i++) keys.push(wid + ':1'); const ws = SP.loadout(keys, s2), h = SP.heatInfo(ws, s2), dps = ws.reduce(function (a, w) { return a + w.dps; }, 0); return Math.round(dps) + ', ' + f1(h.gen) + ', ' + (isFinite(h.secs) ? f1(h.secs) : '∞') + ', ' + Math.round(dps * Math.min(1, s2.cool / h.gen)); };
-      log(d.name + ' | ' + d.price + ' | ' + d.slots + ' | ' + s2.hull + ' | ' + s2.shield + ' | ' + s2.regen + ' | ' + s2.speed + ' | ' + s2.cool + ' | ' + cell('blase') + ' | ' + cell('gewehr') + ' | ' + s2.energyGen + ', ' + (s2.drawBoost + s2.drawShield));
+      log(d.name + ' | ' + d.price + ' | ' + d.slots + ' | ' + s2.hull + ' | ' + s2.shield + ' | ' + s2.regen + ' | ' + s2.speed + ' | ' + s2.cool + ' | ' + cell('blase') + ' | ' + cell('blase_gewehr') + ' | ' + s2.energyGen + ', ' + (s2.drawBoost + s2.drawShield));
     });
     log('');
     log('## Attribute und Geräte (Vanguard)');
@@ -742,7 +742,7 @@
     });
     log('');
     log('## Preise');
-    log('Basiswaffen: ' + Object.keys(M).filter(function (id) { return !M[id].from; }).map(function (id) { return M[id].name + ' ' + M[id].price + (M[id].unlock ? ' (ab ' + M[id].unlock + ')' : ''); }).join(', '));
+    log('Bausteine: ' + Object.keys(M).filter(function (id) { return !M[id].from; }).map(function (id) { return M[id].name + ' ' + M[id].price + (M[id].unlock ? ' (ab ' + M[id].unlock + ')' : ''); }).join(', '));
     log('Geräte: ' + Object.keys(SP.ITEMS).map(function (k) { return SP.ITEMS[k].name + ' ' + SP.ITEMS[k].price.join('/'); }).join(', ') + ', Waffenkühler ' + SP.WCOOL.price + ', Fusion kostenlos');
     log('Aufwertung Stufe 1→2 / 2→3 / 3→4: ' + Object.keys(SP.ITEMS).map(function (k) { return SP.ITEMS[k].name + ' ' + [1, 2, 3].map(function (l) { return SP.itemUpCost(k, l); }).join('/'); }).join(', ') + ', Waffenkühler ' + [1, 2, 3].map(SP.wcoolUpCost).join('/'));
     log('Attributstufen 1–10: ' + [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(SP.attrCost).join(' / ') + ' · Startkapital ' + SP.START_CREDITS);
@@ -758,7 +758,7 @@
     SP.resetSave();
     const M = SP.MODULES, st = SP.shipStats('vanguard'), COOL = 14, r2 = function (x) { return Math.round(x * 100) / 100; };
     const dauer = function (id) { const w = SP.buildWeapon(id + ':1', st); return w.dps * Math.min(1, COOL / w.heat); };
-    Object.keys(M).filter(function (id) { return !M[id].gen; }).sort(function (a, b) { return (M[a].from ? M[a].from.length : 1) - (M[b].from ? M[b].from.length : 1); }).forEach(function (id) {
+    SP.weaponIds().filter(SP.istWaffe).sort(function (a, b) { return (M[a].from ? M[a].from.length : 1) - (M[b].from ? M[b].from.length : 1); }).forEach(function (id) {
       const d = M[id], m = d.m, note = [];
       let w = SP.buildWeapon(id + ':1', st);
       if (d.from) {

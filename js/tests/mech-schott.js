@@ -58,7 +58,7 @@
     ok('M Takttor: ganz offen und ganz zu, Streifen mindestens 0,8 s, bevor es zu ist (' + (o2 - o1).toFixed(2) + ')', Math.max.apply(null, takt) === M.mitte / 2 && Math.min.apply(null, takt) === 0 && o2 - o1 >= 0.8); stop();
 
     /* ---------- Gummi, Zeichnen, Proben ---------- */
-    const gummi = Q.waffe('gummi', function (D, S, sys, w) {
+    const gummi = Q.waffe('blase_gummi', function (D, S, sys, w) {
       sys.baustein({ kind: 'schott', stufe: 1, tempo: 0, x: 0.1 }); const b = S.ter[0]; b.y = 300; D.shoot(w); S.weapons = []; S.pb.length = 1; const q = Object.assign(S.pb[0], { x: 130, y: 380, vx: 30, vy: -400 }); lauf(D, 0.3); return q.vy > 0 && S.pb.length === 1;
     });
     ok('M Gummigeschosse prallen am Tor ab', gummi);

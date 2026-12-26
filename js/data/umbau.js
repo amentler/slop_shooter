@@ -38,7 +38,7 @@
   SP.UMBAU = {
     /* 1: Treibstofftanks. Erst einzeln neben Drohnen, dann eine Kette mitten in Schützen; Goliath trägt sie neben seinen Türmen und lässt sie fallen. */
     truemmer: bau('truemmer', {
-      bossDmg: 0.42, funde: [['blase', 'schrot', 'explosiv']],
+      bossDmg: 0.42, funde: [['blase', 'blase_streu', 'explosiv']],
       feuer: { drone: { every: 1.7, type: 'down', speed: 130, dmg: 5 }, jaeger: { every: 1.6, type: 'aim', speed: 135, dmg: 6 }, schuetze: { every: 1.7, type: 'aim', speed: 150, dmg: 7 }, panzer: { every: 2.4, type: 'fan3', speed: 135, dmg: 12, r: 6.5, hit: { push: 0.8 } } },
       desc: 'Wreckage of an old fleet, and its fuel still drifts between the hulls. Shoot a tank and it takes everyone nearby with it.',
       terrain: [{ kind: 'tank', t: 7, stufe: 1, liste: [[0, 0.3], [2.6, 0.68]] }, { kind: 'tank', t: 21, stufe: 1 }, { kind: 'tank', t: 34, stufe: 2 }, { kind: 'tank', t: 47, stufe: 1, tempo: 60 }, { kind: 'tank', t: 56, stufe: 2 }],
@@ -78,7 +78,7 @@
       desc: 'The enemy fortress shuts its gates in your face. Rush through or take the green lane. The Leviathan waits inside.',
       stufe: 4, hpMul: 3, dmgMul: 4.2, bossDmg: 0.46, bossEndlos: 0.42, bossHp: 1.52, bossGeld: 12000, creditMul: 27, reward: 38000, first: 9000, druck: { every: 4.6, boss: 4.6, art: ['flanke', 'jagd', 'zange'] },
       stages: [
-        { name: alt('zitadelle').stages[0].name, dmg: 1.3, guard: wache('zitadelle', 0, { arm: 'ion:3', hp: 1700, cr: 4500 }),
+        { name: alt('zitadelle').stages[0].name, dmg: 1.3, guard: wache('zitadelle', 0, { arm: 'blase_gewehr:3', hp: 1700, cr: 4500 }),
           einfluege: [[7, 'quer', 'jaeger', 4, 'l'], [18, 'heck', 'drone', 3, 'treppe'], [27, 'sturz', 'jaeger', 5, 'r'], [40, 'heck', 'jaeger', 2, 'rand'], [45, 'zange', 'drone', 6, 'b']],
           terrain: [{ kind: 'schott', t: 10, stufe: 1, fahrt: 5 }, { kind: 'schott', t: 30, stufe: 1 }, { kind: 'schott', t: 48, stufe: 3 }],
           waves: [
@@ -103,7 +103,7 @@
       desc: 'A mined asteroid belt, sealed off by walls. Break the cracked plates. And keep moving: someone very fast is hunting here.',
       stufe: 6, hpMul: 4.2, dmgMul: 5.6, bossDmg: 0.68, bossEndlos: 0.42, bossHp: 3, bossGeld: 33000, creditMul: 42, reward: 135000, first: 22000, druck: { every: 10, boss: 10, art: ['jagd'] },
       stages: [
-        { name: alt('guertel').stages[0].name, dmg: 1.4, guard: wache('guertel', 0, { arm: 'schrot:5', hp: 3000, zeit: 15, cr: 6100 }),
+        { name: alt('guertel').stages[0].name, dmg: 1.4, guard: wache('guertel', 0, { arm: 'blase_streu:5', hp: 3000, zeit: 15, cr: 6100 }),
           einfluege: [[7, 'quer', 'jaeger', 4, 'r'], [18, 'heck', 'drone', 3, 'treppe'], [32, 'schraeg', 'jaeger', 4, 'l'], [41, 'heck', 'jaeger', 2, 'schiff']],
           terrain: [{ kind: 'meteore', t: 9, dur: 13, every: 1.1, size: [14, 28], fest: 0.25, speed: [55, 85] }, { kind: 'mauer', t: 27, stufe: 1 }, { kind: 'plattform', t: 38, x: 0.26, w: 100, h: 44, speed: 62, color: '#ffb84d', guns: [[-27, 20], [27, 20]] }],
           waves: [[1, 'jaeger', 8, 0.28, 's'], [5, 'querlaeufer', 4, 0.5, 'v'], [13, 'minenleger', 1, 0, 0.5], [17, 'drone', 14, 0.15, 'r'], [23, 'schuetze', 4, 0.45, 's'], [30, 'drone', 6, 0.3, 's'], [35, 'minenleger', 2, 1, 'v'], [40, 'kamikaze', 9, 0.25, 'r'], [44, 'jaeger', 6, 0.3, 'z']] },
@@ -124,12 +124,12 @@
       stufe: 8, hpMul: 7.5, dmgMul: 12.5, bossDmg: 0.5, bossEndlos: 0.37, bossHp: 2, bossGeld: 99000, creditMul: 74, reward: 360000, first: 58000, druck: { every: 10, boss: 12, art: ['jagd'] },
       schilde: [{ panzer: 1 }, { panzer: 1, schuetze: 2, bollwerk: 1, guard: 1 }, { panzer: 1, schuetze: 2, jaeger: 3, spalter: 2, bollwerk: 2 }],
       stages: [
-        { name: alt('schlund').stages[0].name, dmg: 1.1, druck: { every: 14, boss: 12, art: ['jagd'] }, guard: wache('schlund', 0, { arm: 'gauss:7', hp: 6500, zeit: 17, cr: 15000 }),
+        { name: alt('schlund').stages[0].name, dmg: 1.1, druck: { every: 14, boss: 12, art: ['jagd'] }, guard: wache('schlund', 0, { arm: 'blase_kanone_gewehr:7', hp: 6500, zeit: 17, cr: 15000 }),
           einfluege: [[24, 'quer', 'jaeger', 4, 'l'], [36, 'heck', 'jaeger', 2, 'rand'], [47, 'zange', 'drone', 4, 'b']],
           /* die ersten zwanzig Sekunden: nur Geröll, das vorbeizieht, und ein einzelner Schildträger am Ende */
           terrain: [{ kind: 'meteore', t: 3, dur: 15, every: 1.7, size: [14, 32], fest: 0.3, speed: [45, 65] }, { kind: 'brocken', t: 25, n: 1, every: 3 }, { kind: 'brocken', t: 37, n: 2, every: 2.6 }, { kind: 'brocken', t: 49, n: 2, every: 2.2 }],
           waves: [[13, 'jaeger', 4, 0.6, 's'], [21, 'panzer', 1, 0, 0.5], [28, 'querlaeufer', 6, 0.42, 'v'], [32, 'panzer', 2, 1.2, 'v'], [38, 'schuetze', 4, 0.5, 's'], [43, 'spalter', 3, 0.7, 's'], [46, 'panzer', 2, 0.8, 'v'], [51, 'kamikaze', 9, 0.25, 'r']] },
-        { name: alt('schlund').stages[1].name, dmg: 0.72, guard: wache('schlund', 1, { arm: 'breit:5', hp: 5000, zeit: 14, cr: 15000, every: 8.5 }),
+        { name: alt('schlund').stages[1].name, dmg: 0.72, guard: wache('schlund', 1, { arm: 'strahl_licht_streu:5', hp: 5000, zeit: 14, cr: 15000, every: 8.5 }),
           einfluege: [[8, 'schraeg', 'jaeger', 4, 'r'], [38, 'quer', 'jaeger', 4, 'r'], [46, 'heck', 'jaeger', 2, 'schiff']],
           terrain: [
             { kind: 'brocken', t: 8, n: 3, every: 2 },

@@ -72,7 +72,7 @@
     ok('HR Vergleich mit der eingebauten Waffe auf deren Stufe; mit sich selbst entfällt er', e1 && SP.waffenVergleich('blase') === null && t.near(vg.dps, SP.waffenZahlen(paar + ':1').dps / SP.waffenZahlen('blase:1').dps - 1));
     const f1 = tap('[data-act="buyRecipe"]') && SP.knows(paar) && all('.b-pick .rz-teile') === 1 && namen.every(function (n) { return q('.b-pick .rz-teile').textContent.indexOf(n) >= 0; });
     ok('HR Nach dem Kauf nennt das Blatt die Zutaten', f1);
-    const fern = ['blase', 'kanone', 'streu'].filter(function (b) { return teile.indexOf(b) < 0; })[0] + ':1', nur = {}; nur[fern] = 1;
+    const fern = ['blase', 'strahl', 'stoss'].filter(function (b) { return teile.indexOf(b) < 0; })[0] + ':1', nur = {}; nur[fern] = 1;
     s = set(nur, [fern]); const leer = SP.rezeptTeile(paar);
     ok('HR Ohne die Bausteine: Besitz 0, Bauen kostet oder geht noch nicht', leer.hat === 0 && (leer.q.price > 0 || !leer.q.ok));
     const sorten = { schild: 1, gruppe: 1, einzel: 1, flink: 1, bremse: 1 }, ohne = SP.recipeList().filter(function (id) { const l = SP.wofuer(id); return !l.length || l.length > 3 || !l.every(function (x) { return sorten[x]; }); });

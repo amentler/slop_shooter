@@ -10,11 +10,11 @@
 #   -q         zu -skript: andere Adresszeile, z. B. "?credits=9000" für die Menüs
 #   -geste     zu -skript: gilt als echte Berührung, der Ton darf anlaufen
 #   -skript    statt der Szenen diese JS-Datei (ein Ausdruck, auch ein Promise) in der geladenen Seite auswerten: für Einzelversuche
-#   -mods      Bewaffnung im Flug ("id:stufe,…"), z. B. "streu:10,streu:10,streu:10,streu:10,streu:10"
+#   -mods      Bewaffnung im Flug ("id:stufe,…"), z. B. "blase_streu:10,blase_streu:10,blase_streu:10,blase_streu:10,blase_streu:10"
 #   -software  ohne Grafikkarte: die Zeichenzeit enthält dann das Füllen aller Flächen (strenger als jedes Handy)
 # Ergebnis: Tabelle in der Ausgabe, Rohwerte und Standbilder unter tools\out\leistung\.
 param([string]$vorher = "main", [int]$runden = 3, [double]$drossel = 4, [double]$dichte = 3, [string]$groesse = "390,844", [int]$bilder = 300,
-      [string]$szenen = "", [string]$teile = "zahl,zeit,live,speicher", [switch]$software, [int]$port = 8260, [string]$skript = "", [string]$q = "", [switch]$geste, [string]$mods = "supernova:3,photonenfaecher:3,napalm:3,kugelhagel:3,breit:3", [string]$mission = "")
+      [string]$szenen = "", [string]$teile = "zahl,zeit,live,speicher", [switch]$software, [int]$port = 8260, [string]$skript = "", [string]$q = "", [switch]$geste, [string]$mods = "explosiv:3,blase_licht_streu:3,blase_flamme_kanone:3,blase_kanone_gewehr_streu:3,strahl_licht_streu:3", [string]$mission = "")
 $ErrorActionPreference = "Stop"
 [Console]::OutputEncoding = New-Object Text.UTF8Encoding($false)
 $root = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot "..\..")).TrimEnd('\')
@@ -72,7 +72,7 @@ function Invoke-Seite([string]$js) {
 }
 $szenenJs = [IO.File]::ReadAllText((Join-Path $PSScriptRoot "messung.js"), [Text.Encoding]::UTF8)
 $waffen = "?test=5&ship=aegis&mods=$mods&seed=1$(if ($mission) { "&mission=$mission" })"
-$menue = "?ship=aegis&ships=corsair,phantom&mods=supernova:3,photonenfaecher:3,napalm:3,laser,streu:2,welle_drohne&ups=3&credits=9000"
+$menue = "?ship=aegis&ships=corsair,phantom&mods=explosiv:3,blase_licht_streu:3,blase_flamme_kanone:3,laser,blase_streu:2,welle_drohne&ups=3&credits=9000"
 function Open-Seite([string]$pfad, [string]$q) {
   $null = Send-Cdp "Emulation.setCPUThrottlingRate" @{ rate = 1 }
   $null = Send-Cdp "Page.navigate" @{ url = "http://localhost:$port/$pfad$q" }

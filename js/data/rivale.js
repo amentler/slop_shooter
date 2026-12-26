@@ -18,12 +18,12 @@
        sucht   die einzige suchende: Tempo und Drehung des Seeker Plasma Shot in Spielerhand (tempo = Waffe, nach der sie sich richtet; dreh wie w.homing in combat.js), zeit = so lange lenkt sie.
                Ausnahme von der Regel in SP.ARMS.lenk, vom Auftraggeber für diese eine Waffe verlangt; dafür der kleinste Schaden */
     waffen: [
-      { id: 'gauss', x: -8, y: 9 },
-      { id: 'schrot', x: 8, y: 9 },
-      { id: 'gewehr_lader', x: 0, y: 14, vor: 1.45, rast: 0.68, dreh: 2.6, n: 1, sp: 400, r: 7, dmg: 24, linie: true, wk: 'nyxLader' },
+      { id: 'blase_kanone_gewehr', x: -8, y: 9 },
+      { id: 'blase_streu', x: 8, y: 9 },
+      { id: 'blase_gewehr_lader', x: 0, y: 14, vor: 1.45, rast: 0.68, dreh: 2.6, n: 1, sp: 400, r: 7, dmg: 24, linie: true, wk: 'nyxLader' },
       { id: 'rail', x: -16, y: 5 },
       { id: 'blase_lader', x: 16, y: 5, vor: 1.6, rast: 0.6, dreh: 2.2, n: 1, sp: 150, r: 17, dmg: 27, wk: 'nyxBlase' },
-      { id: 'streu_blase_drohne_lader', x: 0, y: -3, vor: 1.7, rast: 0.9, dreh: 3, n: 3, arc: 1.5, sp: 180, r: 6, dmg: 5, sucht: { tempo: 'streu_blase_drohne', dreh: 4.2, zeit: 1.5 } }
+      { id: 'blase_streu_drohne_lader', x: 0, y: -3, vor: 1.7, rast: 0.9, dreh: 3, n: 3, arc: 1.5, sp: 180, r: 6, dmg: 5, sucht: { tempo: 'blase_streu_drohne', dreh: 4.2, zeit: 1.5 } }
     ],
     /* Ausweichen: sieht = so weit voraus (Sekunden) bemerkt er ein Geschoss, reakt = so lange braucht er dafür, dauer und mal = Satz zur Seite, breit = Abstand, den er hält.
        Suchenden Geschossen weicht er nicht aus: dafür hat er die Tarnung */

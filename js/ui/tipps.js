@@ -50,8 +50,8 @@
   /* ---------- Tipps ----------
      wann() = hier und jetzt nützlich, ziel() = worauf der Rahmen zeigt (darf fehlen). Ein Satz, ohne ein Rezept zu verraten. */
   function lagerOffen() { return UI.ws.layer() === 'waffen' && (UI.ws.tab() === 'lager' || UI.ws.mode() === 'wide'); }
-  function lose() {   // freie Waffe, für die eine passende Fassung leer steht; Elemente schießen allein nicht
-    return UI.lager.keys().filter(function (k) { return SP.freeCount(k) > 0 && SP.MODULES[SP.parseKey(k).id].art !== 'roh' && SP.fitDefault(k) >= 0; })[0] || '';
+  function lose() {   // freie Waffe, für die eine passende Fassung leer steht; lose Bausteine passen nirgends
+    return UI.lager.keys().filter(function (k) { return SP.freeCount(k) > 0 && SP.fitDefault(k) >= 0; })[0] || '';
   }
   const TIPPS = {
     einbau: { text: 'Only installed weapons fire: tap one in storage, then <b>Install</b>.', wann: function () { return lagerOffen() && !UI.ws.comb() && !!lose(); },

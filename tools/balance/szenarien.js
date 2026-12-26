@@ -1,6 +1,6 @@
 /* Messung der 30 Szenarien (js/data/szenarien.js) mit dem Messpiloten aus bal.js. Läuft als Modus der Messseite, Aufruf: szenarien.ps1.
      ?m=szenarien   misst; &teil=2/6 nur ein Teil (reihum verteilt) · &nur=m11-stark,m9-knapp · &mis=7,10 (ab 1) · &art=stark
-                    &nur=pr-nyx2 auch Einsätze und Proben mit geliehener Ausrüstung · &waffen=drohne:4,… ersetzt die Waffen (mit nur)
+                    &nur=pr-nyx2 auch Einsätze und Proben mit geliehener Ausrüstung · &waffen=blase_drohne:4,… ersetzt die Waffen (mit nur)
                     &seeds=1,2,3 Zufallsreihen (Vorgabe, Schnellmodus: je Sechstel rund eine Minute; für Entscheidungen 1 bis 8) · &max=6 höchstens so viele Versuche je Mission · &pilot=4 Güteklasse
                     &voll=1 ohne Drosselung der Feuerrate · &etappen=1 zusätzlich eine Zeile je Etappe · &set=… wie in bal.js (Regler ausprobieren)
      ?m=szpilot    dieselben Flüge, Ausgabe: die Werte des Flugberichts (js/model/flugblatt.js) im Mittel je Szenario als JSON; so entsteht
@@ -69,7 +69,7 @@
   /* ?m=szverlauf: Wohin fließt die Energie im Bosskampf? Beginnt beim Endgegner der letzten Etappe von &mis=4 (Hülle endet nie, Etappe höchstens &sek=90) und
      zeigt je Zeile die Mittel des Kampfs (Verbraucher je Sekunde, Anteil der Zeit in Bewegung und mit ladendem Schild), die Ausfälle mit der Zeit davor ab 25 %
      und ab der Warnung im Balken (p.warn 1 und 2) und mit &zeilen=1 die letzten 12 s vor dem ersten Ausfall. Ausrüstung: &nur=m4-knapp,…, dazu eine eigene mit
-     &schiff=vanguard&waffe=kanone:3:4:10,…&kuehl=4,4&geraete=schub:4,kapgen:4 (Attribute voll oder &punkte=…). Pilot wie Güteklasse 6, unruhiger Daumen mit &react=0.15&wob=70, &hieb=12: alle 12 s kostet ein Treffer den halben Schild (danach lädt er), sonst trifft nichts, &seeds=1,2 */
+     &schiff=vanguard&waffe=blase_kanone:3:4:10,…&kuehl=4,4&geraete=schub:4,kapgen:4 (Attribute voll oder &punkte=…). Pilot wie Güteklasse 6, unruhiger Daumen mit &react=0.15&wob=70, &hieb=12: alle 12 s kostet ein Treffer den halben Schild (danach lädt er), sonst trifft nichts, &seeds=1,2 */
   M.szverlauf = function (T) {
     const SP = T.SP, q = T.q, P = SP.pruefstand, sys = SP.game.sys, G = SP.game, mis = +(q.get('mis') || 4) - 1, bis = +(q.get('sek') || 90), dt = 1 / 60, LV = SP.LEVELS[mis];
     oeffnen(SP); const bau = [];

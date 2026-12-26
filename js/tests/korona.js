@@ -22,7 +22,7 @@
       }
       r.bruch = e.kor.bruch; r.tot = e.dead; r.sch = e.sch; G.stop(); return r;
     };
-    const dps = 52000 / 67, a = kampf('kanone', dps), l = kampf('laser', dps), g = kampf('rail', dps);
+    const dps = 52000 / 67, a = kampf('blase_kanone', dps), l = kampf('laser', dps), g = kampf('rail', dps);
     const z = function (r) { return r.zeit.toFixed(1) + ' s, ' + r.bruch + ' Brüche'; };
     t.ok('K Korona: steht zu Beginn, kehrt genau zweimal zurück, jeder Bruch schlägt ' + K.wund + ' s an: ' + z(a), a.tot && a.steht && a.auf === 3 && a.voll && a.bruch === 3 && a.wund > 2.5 * K.wund - 5);
     t.ok('K Kampfdauer wie ohne Schild (67 s), Laser schneller, Railgun nie langsamer als heute: ' + z(a) + ' | Laser ' + z(l) + ' | Railgun ' + z(g), Math.abs(a.zeit - 67) < 5 && l.zeit < a.zeit - 3 && g.zeit <= 67);
@@ -40,7 +40,7 @@
     /* Endlosmodus: Leben samt Schild ergibt die Vorgabe der Etappe */
     const o = { def: B, hp: 1, maxhp: 1 }, keep = G.S; G.start(mi); G.S.endlos = { bossHp: 40000, bossCr: 100 }; sys.endlosBoss(o); G.S.endlos = null; G.stop(); void keep;
     t.ok('K Endlosmodus: weniger Leben, weil der Schild dazukommt; er hat dort denselben Schild', o.maxhp === Math.round(40000 * B.mitSchild) && o.hp === o.maxhp && o.def.schild === B.schild && o.def.credits === 100);
-    const en = kampf('kanone', dps * 40000 / 52000, Math.round(40000 * B.mitSchild)); t.ok('K Endlosmodus: Kampf gleich lang (' + en.zeit.toFixed(1) + ' s)', Math.abs(en.zeit - a.zeit) < 1.5);
+    const en = kampf('blase_kanone', dps * 40000 / 52000, Math.round(40000 * B.mitSchild)); t.ok('K Endlosmodus: Kampf gleich lang (' + en.zeit.toFixed(1) + ' s)', Math.abs(en.zeit - a.zeit) < 1.5);
     SP.resetSave();
   });
   SP.selftests[SP.selftests.length - 1].fassung = 1;   // rechnet mit den zehn alten Missionen (js/main.js, selftest)

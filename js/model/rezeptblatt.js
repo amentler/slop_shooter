@@ -18,7 +18,7 @@
      'flink' findet bewegliche Ziele selbst · 'bremse' hält Gegner auf. Keine Waffe bleibt ohne Angabe. */
   SP.wofuer = function (id) {
     const t = SP.traitsOf(id), v = t.v, f = t.traeger.split(' ')[0], out = [];
-    const gruppe = f === 'flame' || f === 'front' || f === 'aura' || v.streu || v.kette || v.expl || v.durch || v.druck;
+    const gruppe = f === 'flame' || f === 'front' || v.streu || v.kette || v.expl || v.durch || v.druck;
     if (v.dring || v.brech) out.push('schild');
     if (gruppe) out.push('gruppe');
     if (v.lade || v.takt >= 2 || (v.dauer && !v.streu) || !gruppe) out.push('einzel');
@@ -29,7 +29,7 @@
 
   /* Die eingebaute Waffe, mit der verglichen wird: die der Hauptfassung, sonst die erste, die schießt. null = keine. */
   SP.vergleichsWaffe = function () {
-    const l = SP.activeSlots().filter(function (k) { const p = k && SP.parseKey(k); return p && M[p.id].art !== 'roh'; });
+    const l = SP.activeSlots().filter(function (k) { const p = k && SP.parseKey(k); return p && SP.istWaffe(p.id); });
     return l[0] || null;
   };
   /* Vergleich der Waffe id mit der eingebauten, beide auf deren Stufe: { mit: Schlüssel, lvl, dps, heat, draw } als Verhältnis

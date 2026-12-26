@@ -21,7 +21,7 @@
       return s.position === 'fixed' && s.borderRadius === '50%' && Math.abs(parseFloat(s.left) - x) < 1 && Math.abs(parseFloat(s.top) - y) < 1 && x > 0 && x < innerWidth && y > 0 && y < innerHeight && g.offsetWidth >= 64 && mal;
     };
     const setz = function () {
-      SP.resetSave(); const s = SP.save; s.inv = { 'laser:1': 1, 'blase:1': 1, 'streu:1': 3 }; s.gear = { 'kapgen:2': 1 }; s.slots = s.slots.map(function (x, i) { return i ? null : 'laser:1'; }); SP.fixSlots(); SP.fixFit();
+      SP.resetSave(); const s = SP.save; s.inv = { 'laser:1': 1, 'blase:1': 1, 'blase_streu:1': 3 }; s.gear = { 'kapgen:2': 1 }; s.slots = s.slots.map(function (x, i) { return i ? null : 'laser:1'; }); SP.fixSlots(); SP.fixFit();
       UI.ws.select(null); UI.show('menu'); UI.show('werkstatt'); UI.wsTab('lager'); UI.lager.icons(q('#panel-body')); return s;
     };
     const kachel = function (v) { return q('.dock-pane.on [data-drag="' + v + '"]'); }, fass = function (i) { return q('.dock-bay .sock[data-drop="s|' + i + '"]'); }, ziel = function () { const z = q('.droptarget'); return z ? z.dataset.drop : ''; };
@@ -40,8 +40,8 @@
     /* Der Finger selbst zählt nicht: Er liegt auf der Fassung, das Zeichen darüber */
     let s = setz(), f = mitte(fass(1)); zieh(kachel('w|blase:1'), { x: f.x, y: f.y - HUB }, 'touch'); const d = ziel(); los({ x: f.x, y: f.y - HUB }, HUB, 'touch');
     ok('ZI Finger: nicht die Fassung unter dem Finger zählt, sondern die unter dem Zeichen', d !== 's|1' && s.slots[1] === null);
-    s = setz(); f = nimm(kachel('w|streu:1'), 'touch'); const h = !!q('.ghost'); los(f, 0, 'touch');
-    ok('ZI Finger: nur gehalten und losgelassen verschmilzt nichts', h && !q('.ghost') && s.inv['streu:1'] === 3);
+    s = setz(); f = nimm(kachel('w|blase_streu:1'), 'touch'); const h = !!q('.ghost'); los(f, 0, 'touch');
+    ok('ZI Finger: nur gehalten und losgelassen verschmilzt nichts', h && !q('.ghost') && s.inv['blase_streu:1'] === 3);
     UI.wsTab('geraete'); const zu = q('.gsock:not([data-kind="shield"]):not(.full)'), vor = JSON.stringify(s.ships[s.ship].fit); f = mitte(zu); zieh(kachel('g|kapgen:2'), f, 'touch'); const n = zu.classList.contains('nofit') && q('.ghost').classList.contains('sperrt') && !q('.dock-why.on'); los(f, HUB, 'touch');
     ok('ZI Gerät über einer unpassenden Fassung: Zeichen wird rot, nichts wird eingebaut', n && JSON.stringify(s.ships[s.ship].fit) === vor); UI.wsTab('lager');
     nimm(kachel('w|blase:1'), 'touch'); pe('pointercancel', document, f.x, f.y, 'touch'); ok('ZI Abbruch räumt das Zeichen weg', !q('.ghost') && !document.body.classList.contains('dragging'));

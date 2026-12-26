@@ -72,7 +72,7 @@
   /* Waffenausfall: genau eine Waffe schweigt (p.ausW = Platz, p.ausT = Restzeit). Mindestens eine andere muss dabei weiter von selbst feuern. */
   function ausfall(s, k) {
     const S = G.S, p = S.p, Q = I.ausfall, l = []; if (s < Q.ab || p.ausRuhe > 0) return;
-    const feuert = function (w) { return w.on && !w.charge && w.form !== 'aura'; };
+    const feuert = function (w) { return w.on && !w.charge; };
     S.weapons.forEach(function (w, i) { if ((w.charge || feuert(w)) && S.weapons.some(function (x) { return x !== w && feuert(x); })) l.push(i); });
     if (!l.length || SP.rng() >= zwischen(Q.chance, k) * mild()) return;
     p.ausW = l[Math.floor(SP.rng() * l.length)]; p.ausT = Q.dauer; p.ausRuhe = Q.dauer + Q.ruhe; S.beams.length = 0;

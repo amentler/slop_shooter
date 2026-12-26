@@ -37,10 +37,10 @@
       const k = SP.key('laser', l, r, c, so, v), p = SP.parseKey(k), so2 = Math.min(r, so);
       if (p.lvl !== l || p.rate !== r || p.crit !== c || p.soll !== so2 || p.v !== v || SP.keyOf(p) !== k || (!v && k !== alt('laser', l, r, c, so))) schlecht++;
     }); }); }); }); });
-    ok('VE Waffenschlüssel: hin und zurück gleich, ohne Veredelung zeichengleich wie bisher', !schlecht && SP.key('laser', 7, 0, 0, 0, 12) === 'laser:7:0:0::12' && SP.key('gewehr', 2, 3, 1, 0, 12) === 'gewehr:2:3:1:0:12');
+    ok('VE Waffenschlüssel: hin und zurück gleich, ohne Veredelung zeichengleich wie bisher', !schlecht && SP.key('laser', 7, 0, 0, 0, 12) === 'laser:7:0:0::12' && SP.key('blase_gewehr', 2, 3, 1, 0, 12) === 'blase_gewehr:2:3:1:0:12');
     ok('VE Geräteschlüssel: hin und zurück gleich; Unsinn in der Veredelung zählt als keine oder wird begrenzt', SP.gearKey('panzer', 4) === 'panzer:4' && SP.gearKey('panzer', 4, 7) === 'panzer:4:7' && SP.parseGear('panzer:4:7').v === 7 && SP.parseGear('panzer:4').v === 0 && !SP.parseGear('panzer:4:7:1') &&
       ['x', '-3', '', 'NaN', '0'].every(function (x) { return SP.parseKey('laser:7:0:0::' + x).v === 0 && SP.parseGear('panzer:4:' + x).v === 0; }) && SP.parseKey('laser:7:0:0::1.9').v === 1 && SP.parseKey('laser:7:0:0::1e99').v === V.max && isFinite(SP.vWert(V.max)));
-    let s = stand(5, 1234, { 'laser:7:2:1:0': 2, 'blase:1': 3, 'gewehr:2:3:1': 1 }, ['laser:7:2:1:0', 'gewehr:2:3:1'], { 'kapgen:2': 1, 'wkuehler:4': 2 });
+    let s = stand(5, 1234, { 'laser:7:2:1:0': 2, 'blase:1': 3, 'blase_gewehr:2:3:1': 1 }, ['laser:7:2:1:0', 'blase_gewehr:2:3:1'], { 'kapgen:2': 1, 'wkuehler:4': 2 });
     A.fitItem('kapgen:2', 0); SP.importSave(SP.exportSave()); const roh = SP.exportSave(); SP.importSave(roh);
     ok('VE Spielstand ohne Veredelung lädt zeichengleich', SP.exportSave() === roh && roh.indexOf('ueber') < 0);
 
@@ -51,7 +51,7 @@
     lauf(); s = SP.save; let r1 = A.veredelWaffe('laser:7', 0), r2 = A.veredelWaffe(r1.key, 0), r3 = A.veredelGeraet('kapgen:4', 0), r4 = A.veredelGeraet('panzer:2');
     ok('VE Schritt n auf n + 1 kostet 5 000 × (n + 1); die Waffe bleibt in ihrer Fassung, das Gerät am Schiff', r1.cost === 5000 && r2.cost === 10000 && r2.v === 2 && s.slots[0] === 'laser:7:0:0::2' && s.inv['laser:7:0:0::2'] === 1 && !s.inv['laser:7'] && r3.ok && SP.fitAt('vanguard', 'shield', 0) === 'kapgen:4:1' && r4.key === 'panzer:2:1' && s.credits === 1e6 - 25000 && SP.vWert(2) === 15000);
     const off = SP.shopOpen; SP.shopOpen = function () { return false; }; const zu = A.veredelWaffe('blase:1').why; SP.shopOpen = off; s.credits = 14999;
-    ok('VE Händler zu, zu wenig Geld, falsche Fassung oder nichts da: nichts geschieht', zu === 'closed' && A.veredelWaffe(r2.key, 0).why === 'credits' && A.veredelWaffe(r2.key, 1).why === 'none' && A.veredelWaffe('kanone:1').why === 'none' && A.veredelGeraet('kapgen:4:1').why === 'none' && s.credits === 14999);
+    ok('VE Händler zu, zu wenig Geld, falsche Fassung oder nichts da: nichts geschieht', zu === 'closed' && A.veredelWaffe(r2.key, 0).why === 'credits' && A.veredelWaffe(r2.key, 1).why === 'none' && A.veredelWaffe('blase_kanone:1').why === 'none' && A.veredelGeraet('kapgen:4:1').why === 'none' && s.credits === 14999);
     s.credits = 1e7; const g1 = A.build({ raise: 'laser:2:0:0::2', slot: -1 }), g2 = A.upItem('panzer:2:1'); s.ups.rate = 2; const g3 = A.applyUp(r2.key, 'rate', 0), g4 = A.setRate(g3.key, 0, 0), g5 = A.removeUp(g4.key, 'rate', 0);
     ok('VE Stufe heben, Upgrades ein- und ausbauen und Drosseln behalten die Veredelung', g1.key === 'laser:3:0:0::2' && g2.key === 'panzer:3:1' && g4.key === 'laser:7:1:0:0:2' && g5.key === r2.key && s.slots[0] === g5.key);
 
@@ -63,7 +63,7 @@
     const m1 = pruef('Verschmelzen', { 'laser:3:0:0::4': 1, 'laser:3:0:0::9': 1, 'blase:1': 1 }, [], function () { return A.merge('laser:3:0:0::4', 'laser:3:0:0::9'); });
     const m2 = pruef('Verschmelzen gleicher', { 'laser:3:0:0::4': 2, 'blase:1': 1 }, ['laser:3:0:0::4'], function () { return A.merge('laser:3:0:0::4'); }), m2s = SP.save.slots[0], m2c = SP.save.credits;
     pruef('Teilen', { 'laser:3:0:0::4': 1, 'blase:1': 1 }, ['laser:3:0:0::4'], function () { return A.split('laser:3:0:0::4'); }); const m3 = SP.save.credits;
-    pruef('Fusion', { 'gewehr:2:0:0::3': 1, 'laser:2:1:0::5': 1, 'blase:1': 1 }, [], function () { return A.fusePair('gewehr:2:0:0::3', 'laser:2:1:0::5'); }); const m4 = SP.save.credits;
+    pruef('Fusion', { 'blase_gewehr:2:0:0::3': 1, 'laser:2:1:0::5': 1, 'blase:1': 1 }, [], function () { return A.fusePair('blase_gewehr:2:0:0::3', 'laser:2:1:0::5'); }); const m4 = SP.save.credits;
     pruef('Zerlegen', { 'rail:2:0:0::6': 1, 'blase:1': 1 }, [], function () { return A.unfuse('rail:2:0:0::6'); }); const m5 = SP.save.credits;
     pruef('Verkauf', { 'laser:3:0:0::4': 2, 'blase:1': 1 }, [], function () { return A.sell('laser:3:0:0::4', 2); }, function () { return 2 * SP.sellWert('laser:3'); });
     pruef('Kombinieren', { 'laser:3:0:0::4': 1, 'laser:2:0:0::2': 1, 'blase:1': 1 }, [], function () { return A.craft('laser:3:0:0::4', 'laser:2:0:0::2', -1); }, function (r) { return -r.price; }); const m6 = Object.keys(SP.save.inv).join();
@@ -71,17 +71,17 @@
     const falsch = Object.keys(weg).filter(function (k) { return typeof weg[k] === 'string'; });
     ok('VE geht Veredeltes in etwas anderem auf, kommt der volle Preis genau einmal zurück (' + Object.keys(weg).join(', ') + ')' + (falsch.length ? ' – ' + falsch.map(function (k) { return k + ': ' + weg[k]; }).join('; ') : ''), !falsch.length && m2c === 1e6 + SP.vWert(4) && m3 === 1e6 + SP.vWert(4) && m4 === 1e6 + SP.vWert(3) + SP.vWert(5) && m5 === 1e6 + SP.vWert(6));
     ok('VE beim Verschmelzen bleibt die höhere Veredelung, auch über verschiedene Stufen', m1.key === 'laser:4:0:0::9' && m2.key === 'laser:4:0:0::4' && m2s === 'laser:4:0:0::4' && /laser:4:0:0::4/.test(m6));
-    s = stand(6, 1e6, { 'laser:2:0:0::1': 1, 'laser:2': 2, 'laser:2:0:1': 1, 'gewehr:2:0:0::1': 1, 'gewehr:2': 1, 'blase:1': 1 }, ['laser:2', 'laser:2']);
+    s = stand(6, 1e6, { 'laser:2:0:0::1': 1, 'laser:2': 2, 'laser:2:0:1': 1, 'blase_gewehr:2:0:0::1': 1, 'blase_gewehr:2': 1, 'blase:1': 1 }, ['laser:2', 'laser:2']);
     const nimmt = function (a, b, l, auch) { const x = SP.labQuote(a, b, l, auch); return x.ok + ' ' + x.uses.map(function (u) { return u.key; }).sort().join(' '); };
-    ok('VE die Zutatenwahl nimmt Unveredeltes zuerst, selbst wenn es am Schiff sitzt; Veredeltes nur, wenn sonst nichts da ist', SP.findKey('laser', 2) === 'laser:2:0:1' && SP.mergePartner('laser:2:0:1') === 'laser:2' && nimmt('gewehr', 'laser', 2) === 'true gewehr:2 laser:2:0:1' && nimmt('laser', 'laser', 3, true) === 'true laser:2 laser:2:0:1' && SP.quote({ raise: 'laser:2:0:1' }).uses.every(function (u) { return u.key.indexOf('::') < 0; }) &&
-      (function () { SP.save.inv = { 'gewehr:2:0:0::1': 1, 'laser:2:0:0::3': 1, 'laser:2:0:0::1': 1, 'blase:1': 1 }; SP.fixSlots(); return nimmt('gewehr', 'laser', 2) === 'true gewehr:2:0:0::1 laser:2:0:0::1' && SP.findKey('laser', 2) === 'laser:2:0:0::1'; })());
+    ok('VE die Zutatenwahl nimmt Unveredeltes zuerst, selbst wenn es am Schiff sitzt; Veredeltes nur, wenn sonst nichts da ist', SP.findKey('laser', 2) === 'laser:2:0:1' && SP.mergePartner('laser:2:0:1') === 'laser:2' && nimmt('blase_gewehr', 'laser', 2) === 'true blase_gewehr:2 laser:2:0:1' && nimmt('laser', 'laser', 3, true) === 'true laser:2 laser:2:0:1' && SP.quote({ raise: 'laser:2:0:1' }).uses.every(function (u) { return u.key.indexOf('::') < 0; }) &&
+      (function () { SP.save.inv = { 'blase_gewehr:2:0:0::1': 1, 'laser:2:0:0::3': 1, 'laser:2:0:0::1': 1, 'blase:1': 1 }; SP.fixSlots(); return nimmt('blase_gewehr', 'laser', 2) === 'true blase_gewehr:2:0:0::1 laser:2:0:0::1' && SP.findKey('laser', 2) === 'laser:2:0:0::1'; })());
 
     /* Verkaufsliste und Rücknahme */
     s = stand(6, 1e6, { 'laser:3:0:0::4': 2, 'blase:1': 1 }, ['blase:1'], { 'panzer:2:3': 2, 'panzer:2': 1 }); lauf(); let vor = SP.exportSave(), sa = A.sellAll({ 'w|laser:3:0:0::4': 1, 'g|panzer:2:3': 2 });
     const erl = SP.sellWert('laser:3') + 2 * SP.itemWert('panzer:2') + SP.vWert(4) + 2 * SP.vWert(3), sellOk = sa.ok && sa.gain === erl && SP.save.credits === 1e6 + erl && !SP.save.gear['panzer:2:3'] && SP.save.gear['panzer:2'] === 1, un1 = A.undo().ok && SP.exportSave() === vor;
     ok('VE Sammelverkauf: Erlös und Erstattung genau einmal; die Rücknahme nimmt beides zurück', sellOk && un1);
-    s = stand(6, 1e6, { 'gewehr:2:0:0::3': 1, 'laser:2:0:0::5': 1, 'blase:1': 1 }, []); SP.learn('rail'); lauf(); vor = SP.exportSave(); const inh = function () { return js([SP.save.inv, SP.save.credits, SP.save.slots, SP.save.ups]); }, v0 = inh(), c1 = A.craft('gewehr:2:0:0::3', 'laser:2:0:0::5', -1), un2 = c1.ok && SP.undoKind() === 'craft' && A.undo().ok && inh() === v0;
-    const c2 = A.craft('gewehr:2:0:0::3', 'laser:2:0:0::5', -1); SP.save.credits = 100;
+    s = stand(6, 1e6, { 'blase_gewehr:2:0:0::3': 1, 'laser:2:0:0::5': 1, 'blase:1': 1 }, []); SP.learn('rail'); lauf(); vor = SP.exportSave(); const inh = function () { return js([SP.save.inv, SP.save.credits, SP.save.slots, SP.save.ups]); }, v0 = inh(), c1 = A.craft('blase_gewehr:2:0:0::3', 'laser:2:0:0::5', -1), un2 = c1.ok && SP.undoKind() === 'craft' && A.undo().ok && inh() === v0;
+    const c2 = A.craft('blase_gewehr:2:0:0::3', 'laser:2:0:0::5', -1); SP.save.credits = 100;
     ok('VE Kombinieren zurücknehmen nimmt auch die Erstattung zurück – ist sie schon ausgegeben, geht es nicht mehr', un2 && c2.ok && SP.undoKind() === '');
     s = stand(6, 1e6, { 'laser:3:0:0::4': 1, 'blase:1': 2 }, []); A.sellAll({ 'w|laser:3:0:0::4': 1 }); const kIn = SP.undoKind(); lauf('neu');
     ok('VE was in der Kampagne geschah, nimmt ein Lauf von null nicht zurück', kIn === 'sell' && SP.undoKind() === ''); A.endlosEnde('neu');
@@ -100,7 +100,7 @@
 
     /* Zufällige Folgen: Geld samt Veredelungen ändert sich nur um Preise und Erlöse */
     const wild = SP.withRng(20261224, function () {
-      s = stand(10, 4e8, { 'laser:2': 6, 'gewehr:2': 6, 'blase:1': 8, 'streu:3:2:1': 2, 'kanone:2': 4, 'rail:2': 2 }, ['laser:2', 'gewehr:2'], { 'kapgen:2': 2, 'panzer:1': 3, 'kuehler:2': 2, 'wkuehler:1': 3, 'schub:3': 2 });
+      s = stand(10, 4e8, { 'laser:2': 6, 'blase_gewehr:2': 6, 'blase:1': 8, 'blase_streu:3:2:1': 2, 'blase_kanone:2': 4, 'rail:2': 2 }, ['laser:2', 'blase_gewehr:2'], { 'kapgen:2': 2, 'panzer:1': 3, 'kuehler:2': 2, 'wkuehler:1': 3, 'schub:3': 2 });
       SP.recipeList().forEach(SP.learn); SP.save.ups.rate = SP.save.ups.crit = 20; A.buyShip('corsair'); lauf(); SP.fondsAendern(3e5, 0); const topf = SP.fonds() + SP.fondsDrin(); const zieh = function (l) { return l[Math.floor(SP.rng() * l.length)]; }, nimm = [], zaehl = {};
       for (let i = 0; i < 3000; i++) {
         s = SP.save; if (!SP.endlosAktiv()) A.endlosBetreten('schiff');
@@ -116,7 +116,7 @@
         else if (w === 'lab') { r = A.labBuild(p.id, SP.parseKey(k2).id, p.lvl, SP.rng() < 0.5); x = r.ok ? -r.price : 0; op = 1; }
         else if (w === 'raise') { r = p.lvl < 6 ? A.build({ raise: k, slot: slot }) : { ok: false }; x = r.ok ? -r.price : 0; }
         else if (w === 'upItem') { r = g ? A.upItem(g) : { ok: false }; x = r.ok ? -r.cost : 0; }
-        else if (w === 'buyW') { r = A.buyWeapon(zieh(['laser', 'gewehr', 'blase', 'kanone', 'streu'])); x = r.ok ? -r.cost : 0; }
+        else if (w === 'buyW') { r = A.buyWeapon(zieh(['laser', 'blase_gewehr', 'blase', 'blase_kanone', 'blase_streu'])); x = r.ok ? -r.cost : 0; }
         else if (w === 'buyG') { r = A.buyItem(zieh(['kapgen', 'panzer', 'wkuehler', 'traktor'])); x = r.ok ? -r.cost : 0; }
         else if (w === 'sell') { r = A.sell(k, 1); x = r.ok ? SP.sellWert(k) : 0; }
         else if (w === 'sellItem') { r = g ? A.sellItem(g) : { ok: false }; x = r.ok ? SP.itemWert(g) : 0; }
@@ -148,14 +148,14 @@
     ok('VE von null: Das Andenken kommt ohne Veredelung und ohne Erstattung in die Kampagne', !!an && ak.ok && SP.parseKey(ak.key).v === 0 && SP.save.credits === 777 && Object.keys(SP.save.inv).every(function (k) { return !SP.parseKey(k).v; }));
 
     /* ---------- Wirkung ---------- */
-    s = stand(6, 1e7, { 'laser:7:2:1:0:12': 1, 'flammenwerfer:4:0:0::3': 1, 'streu:6:0:0::5': 1, 'supernova:3:0:0::4': 1, 'blase:1': 1 }, [], { 'panzer:2:5': 2, 'kapgen:3:4': 1, 'schnell:1:2': 1, 'kuehler:2:3': 1, 'energie:2:3': 1, 'repair:2:5': 1, 'schub:2:7': 1, 'traktor:4:9': 1, 'copilot:2:6': 1, 'wkuehler:4:10': 2 });
+    s = stand(6, 1e7, { 'laser:7:2:1:0:12': 1, 'flammenwerfer:4:0:0::3': 1, 'blase_streu:6:0:0::5': 1, 'explosiv:3:0:0::4': 1, 'blase:1': 1 }, [], { 'panzer:2:5': 2, 'kapgen:3:4': 1, 'schnell:1:2': 1, 'kuehler:2:3': 1, 'energie:2:3': 1, 'repair:2:5': 1, 'schub:2:7': 1, 'traktor:4:9': 1, 'copilot:2:6': 1, 'wkuehler:4:10': 2 });
     SP.newShip('aegis'); A.selectShip('aegis'); s = SP.save; const fit = s.ships.aegis.fit; [['armor', 0, 'panzer:2:5'], ['armor', 1, 'panzer:2:5'], ['shield', 0, 'kapgen:3:4'], ['shield', 1, 'schnell:1:2'], ['cooler', 0, 'kuehler:2:3'], ['gen', 0, 'energie:2:3'], ['repair', 0, 'repair:2:5'], ['copilot', 0, 'copilot:2:6'], ['wcool', 0, 'wkuehler:4:10'], ['wcool', CO, 'wkuehler:4:10']].forEach(function (x) { fit[x[0]][x[1]] = x[2]; }); SP.fixFit();
-    s.slots = s.slots.map(function (x, i) { return ['laser:7:2:1:0:12', 'flammenwerfer:4:0:0::3', 'streu:6:0:0::5', 'supernova:3:0:0::4'][i] || (i === CO ? 'blase:1' : null); }); SP.fixSlots();
+    s.slots = s.slots.map(function (x, i) { return ['laser:7:2:1:0:12', 'flammenwerfer:4:0:0::3', 'blase_streu:6:0:0::5', 'explosiv:3:0:0::4'][i] || (i === CO ? 'blase:1' : null); }); SP.fixSlots();
     const nackt = function (o) { return js(o, function (k, v) { return k === 'key' || k === 'name' ? undefined : v; }); }, werte = function () { const st = SP.shipStats(SP.save.ship); return { st: st, w: SP.shipLoadout(st) }; }, mitV = werte(), textV = nackt(mitV);
     const strip = SP.exportSave().replace(/(:\d+:\d+:\d*):\d+"/g, '$1"').replace(/(panzer|kapgen|schnell|kuehler|energie|repair|schub|traktor|copilot|wkuehler)(:\d):\d+"/g, '$1$2"'), voll2 = SP.exportSave(); SP.importSave(strip); const ohne = werte(); SP.importSave(voll2);
     ok('VE ohne betretenen Lauf rechnen Schiff und Waffen, als gäbe es keine Veredelung', mitV.w.length === 5 && mitV.w[0].name.indexOf('+') > 0 && nackt(ohne) === textV && !('coV' in mitV.st) && !('kuehlV' in mitV.st));
     lauf(); const L = werte(), st0 = ohne.st, st1 = L.st, gleich = ['rate', 'count', 'salvo', 'draw', 'speed', 'range', 'reach', 'pierce', 'explode', 'heatBase', 'heatShot', 'chain', 'crit', 'size', 'width', 'shown', 'stoss'];
-    const fak = { laser: 1 + 0.2 * 12, flammenwerfer: 1 + 0.2 * 3, streu: 2, supernova: 1.8, blase: 1 + 0.2 * 6 };
+    const fak = { laser: 1 + 0.2 * 12, flammenwerfer: 1 + 0.2 * 3, blase_streu: 2, explosiv: 1.8, blase: 1 + 0.2 * 6 };
     ok('VE im Lauf wächst nur der Schaden samt Brand um 1 + 0,2 × n; Hitze, Energie, Geschosszahl und Reichweite bleiben', L.w.every(function (w, i) { const o = ohne.w[i], f = fak[w.id]; return w.id === o.id && near(w.dmg, o.dmg * f) && near(w.burn, o.burn * f) && near(w.dps, o.dps * f) && gleich.every(function (k) { return js(w[k]) === js(o[k]); }); }));
     ok('VE Hülle, Schild und Aufladung wachsen als Ganzes (zwei Panzerplatten +5 zählen +10)', near(st1.hull, st0.hull * 3) && near(st1.shield, st0.shield * 1.8) && near(st1.regen, st0.regen * 1.4));
     ok('VE Kühler, Energiegenerator und Reparatur: der Beitrag des Geräts wächst um 1 + 0,2 × n, der Verbrauch bleibt', near(st1.repair, st0.repair * 2) && near(st1.cool - st0.cool, 10.8 * 0.6 * st0.cool / (SP.SHIPS.aegis.cool + 10.8)) && near(st1.energyGen - st0.energyGen, 10 * 0.6 * (st0.energyGen - (SP.SHIPS.aegis.strom || 0)) / (SP.ENERGY.gen + 10))   /* strom ist ein fester Zuschlag des Schiffs (ship-traits.js) */ && ['drawBoost', 'drawShield', 'drawRepair', 'drawMagnet', 'drawCo', 'energyCap', 'sDelay', 'rate', 'dmg', 'crit', 'cd'].every(function (k) { return st0[k] === st1[k]; }));
@@ -195,8 +195,8 @@
     s = stand(6, 1e6, { 'laser:7:0:0::12': 2, 'blase:1': 1 }, ['laser:7:0:0::12'], { 'panzer:2:5': 1, 'kapgen:2:3': 1 }); A.fitItem('kapgen:2:3', 0);
     const blatt = function () { const e = q('#ws-detail'); return e ? e.textContent.replace(/\u00ad/g, '') : ''; };
     UI.show('menu'); UI.show('werkstatt'); UI.wsTab('lager'); UI.ws.select(null); UI.ws.pick('w|laser:7:0:0::12');
-    const z0 = blatt(), kn0 = !!q('.v-kn'); lauf(); UI.show('werkstatt'); UI.ws.select(null); UI.ws.pick('w|laser:7:0:0::12'); const z1 = blatt(), kn1 = q('.v-kn'), kach = q('.inv .tile .t-lv').textContent;
-    ok('VE Waffenblatt: Knoten mit Preis und wirklichem Zuwachs nur im Lauf, sonst der Hinweis, wo sie wirkt', /Refinement \+12 only works in Endless mode/.test(z0) && !kn0 && !!kn1 && /Refine \+13/.test(z1) && /65.000/.test(z1) && /\+5\.9% damage/.test(z1) && kach === '7 +12');
+    const z0 = blatt(), kn0 = !!q('.v-kn'); lauf(); UI.show('werkstatt'); UI.ws.select(null); UI.ws.pick('w|laser:7:0:0::12'); const z1 = blatt(), kn1 = q('.v-kn'), kach = q('.inv [data-arg="laser:7:0:0::12"] .t-lv').textContent;
+    ok('VE Waffenblatt: Knoten mit Preis und wirklichem Zuwachs nur im Lauf, sonst der Hinweis, wo sie wirkt [' + (/Refine \+13.{0,60}/.exec(z1) || [''])[0] + '|' + kach + '|' + !kn0 + !!kn1 + ']', /Refinement \+12 only works in Endless mode/.test(z0) && !kn0 && !!kn1 && /Refine \+13/.test(z1) && /65.000/.test(z1) && /\+5\.9% damage/.test(z1) && kach === '7 +12');
     const c0 = SP.save.credits, tipp = tap('.v-kn'), neuK = SP.save.inv['laser:7:0:0::13'];
     ok('VE ein Tipp veredelt genau ein Exemplar, das Blatt bleibt darauf', tipp && neuK === 1 && SP.save.inv['laser:7:0:0::12'] === 1 && SP.save.credits === c0 - 65000 && /Refine \+14/.test(blatt()));
     /* Mehrere Schritte auf einmal: Preis vorher, eine Buchung, „Max" bis zum letzten Credit */

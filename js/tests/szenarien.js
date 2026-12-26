@@ -35,7 +35,7 @@
     UI.show('szenarien'); UI.show('pruefstand'); ok('Z der Prüfstand bleibt dem Entwicklermodus vorbehalten, auch von den Szenarien aus', !P.an() && UI.view() === 'spielstand' && SP.save === f0); Z.roh(null);
     SP.save.dev = true; SP.persist(); const echt = SP.save, stand = SP.exportSave(), disk = localStorage.getItem(KEY);
     const heil = function () { return SP.save === echt && !SP.saveReadonly && !P.an() && !Z.an() && SP.exportSave() === stand && localStorage.getItem(KEY) === disk; };
-    UI.show('pruefstand'); P.setze(P.norm({ schiff: 'igel', waffen: ['streu:2'] })); UI.render(); const eigen = JSON.stringify(P.jetzt());
+    UI.show('pruefstand'); P.setze(P.norm({ schiff: 'igel', waffen: ['blase_streu:2'] })); UI.render(); const eigen = JSON.stringify(P.jetzt());
     const z1 = tap('[data-act="nav"][data-arg="szenarien"]') && UI.view() === 'szenarien' && document.querySelectorAll('.sz-a').length === 30 && document.querySelectorAll('.sz-z').length === 1 + SP.PROBEN.length + SP.EINSAETZE.length && tap('[data-act="szOffen"][data-arg="m11-stark"]'), hoch = Array.from(document.querySelectorAll('.sz button')).every(function (b) { return b.offsetHeight >= 44; });
     ok('Z Liste über den Prüfstand, alle Tippflächen mindestens 44 px', z1 && hoch);
 

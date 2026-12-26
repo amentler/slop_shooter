@@ -5,8 +5,8 @@
   const SP = window.SP;
   (SP.selftests = SP.selftests || []).push(function knoepfe(t) {
     const ok = t.ok, G = SP.game, UI = SP.ui, V = SP.gfx.view, sys = G.sys, $ = function (id) { return document.getElementById(id); }, keep = SP.exportSave(), stage = $('stage');
-    const L = ['kanone', 'lader', 'lader_stoss', 'kanone_lader', 'gewehr_laser_lader'], A = ['laser', 'blase', 'gewehr'];
-    const LAGEN = { zwei: ['blase', 'kanone_lader'], vier: ['laser', 'kanone_lader', 'blase', 'lader_stoss'], morgenstern: ['gewehr_laser_lader', 'blase_flamme_lader', 'lader_stoss', 'kanone_lader', 'drohne_lader_blitz'], acht: L.slice(0, 3).concat(A, ['streu', 'welle']), achtHand: L.concat(L.slice(0, 3)), achtAuto: A.concat(A, ['streu', 'welle']) };
+    const L = ['blase_kanone', 'blase_lader', 'stoss_lader', 'blase_kanone_lader', 'strahl_licht_gewehr_lader'], A = ['laser', 'blase', 'blase_gewehr'];
+    const LAGEN = { zwei: ['blase', 'blase_kanone_lader'], vier: ['laser', 'blase_kanone_lader', 'blase', 'stoss_lader'], morgenstern: ['strahl_licht_gewehr_lader', 'blase_flamme_lader', 'stoss_lader', 'blase_kanone_lader', 'blase_blitz_drohne_lader'], acht: L.slice(0, 3).concat(A, ['blase_streu', 'blase_welle']), achtHand: L.concat(L.slice(0, 3)), achtAuto: A.concat(A, ['blase_streu', 'blase_welle']) };
     SP.resetSave(); UI.actions.quit(); G.setTestMods(['blase']); UI.actions.start('test'); const S = G.S, dreh = G.dev(), wahr = S.weapons, schiff = S.ship, w0 = V.knopf, css0 = stage.style.width;
     const st = SP.shipStats('vanguard'), bau = function (k) { const w = SP.buildWeapon(k + ':1', st); w.on = true; w.dir = 0; w.key = k + ':1'; return w; };
     const fehl = []; let kleinste = 999, zahl = 0;

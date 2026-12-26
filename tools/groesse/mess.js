@@ -21,7 +21,7 @@
     seed(+q.get('seed') || 1);
     const s = SP.save, G = SP.game, FX = SP.fx, gfx = SP.gfx, idx = +q.get('mis') || 0, bis = +q.get('bis') || 80, halt = +q.get('halt');
     if (q.get('ship')) { if (!s.ships[q.get('ship')]) SP.newShip(q.get('ship')); s.ship = q.get('ship'); }
-    (q.get('mods') || 'streu:2,kanone:2,flamme:2').split(',').forEach(function (t, i) { const p = t.split(':'); s.slots[i] = SP.invAdd(p[0], +p[1] || 1, 1); });
+    (q.get('mods') || 'blase_streu:2,blase_kanone:2,explosiv:2').split(',').forEach(function (t, i) { const p = t.split(':'); s.slots[i] = SP.invAdd(SP.alsWaffe(p[0]), +p[1] || 1, 1); });
     SP.fixSlots(); SP.fitSlots();
     if (q.get('bloom') === '0') s.bloom = false;
     const L = SP.gfx.leucht; if (L) { L.erzwingen = true; L.webgl(q.get('gl') !== '0'); }   // Leuchtschicht auch ohne Grafikkarte
@@ -39,7 +39,7 @@
       S.queue.length = 0; S.enemies = []; S.pickups = []; S.coins = []; S.bossSpawned = true; S.banner = null; S.p.x = S.p.tx = 200; S.p.y = S.p.ty = 560; S.p.inv = 1;
       const T = ['panzer', 'drone', 'jaeger', 'schuetze'], u = G.sys, w = SP.buildWeapon ? S.weapons[0] : null;
       for (let i = 0; i < 12; i++) { const e = D.spawnEnemy(T[i % 4], 50 + (i % 4) * 100, 130 + (i / 4 | 0) * 110); e.burnT = i % 2; u.kill(e); }
-      const a = u.arm(D.spawnEnemy('panzer', 200, 300), 'gewehr:1'); if (a && a.arm) { a.arm.k = 0.6; a.arm.kind = 'aim'; a.arm.a = Math.PI / 2; }
+      const a = u.arm(D.spawnEnemy('panzer', 200, 300), 'blase_gewehr:1'); if (a && a.arm) { a.arm.k = 0.6; a.arm.kind = 'aim'; a.arm.a = Math.PI / 2; }
       for (let i = 0; i < 12; i++) FX.update(1 / 60);
       for (let i = 0; i < 20; i++) u.eShot(40 + (i % 5) * 80, 110 + (i / 5 | 0) * 70, Math.PI / 2, 120, { look: ['kugel', 'tropfen', 'schwer', 'ring'][i / 5 | 0], color: '#ff3d6e' });
       u.eBeam({ w: w, src: S.p, x: 110, y: 60, a: Math.PI / 2, warn: 1, fire: 0.5, half: 12, dmg: 1, hit: { stun: 0.5 } });

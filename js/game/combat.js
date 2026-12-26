@@ -146,7 +146,7 @@
         if (keepPickup(type, wpn).equipped) { auto = true; refreshStats(); sys.weaponButtons(); } // freier Platz: sofort ausgerüstet
         S.loot.push(label);
       }
-      FX.text(p.x, p.y - 30, (auto ? 'Equipped: ' : 'Weapon: ') + label + (S.test || SP.brauchbar(wpn.id) ? '' : ' · combine it'), d.color, 'fund');   // allein taugt es nichts: gleich sagen, wofür es gut ist
+      FX.text(p.x, p.y - 30, (auto ? 'Equipped: ' : 'Weapon: ') + label + (S.test || SP.istWaffe(wpn.id) ? '' : ' · combine it'), d.color, 'fund');   // loser Baustein: gleich sagen, wofür er gut ist
       FX.ring(p.x, p.y, 34, d.color, 0.35);
       return;
     }
@@ -206,11 +206,11 @@
     return (w.strahlA = to);
   }
 
-  /* Scharfschützengewehr (w.aimR): Richtung auf den nächsten Gegner im Umkreis der Mündung, der im Zielkegel des Platzes
-     liegt (SP.MOUNT.cone Grad beiderseits der Platzrichtung) – sonst geradeaus in Platzrichtung. Geschosse halten vor
-     (Bewegung des Gegners im letzten Bild), Strahlen zielen direkt. Merkt sich Ziel und Zeitpunkt für die Zielanzeige
+  /* Sniper (w.aimR): Richtung auf den nächsten Gegner im Bild, der im Zielkegel des Platzes liegt (SP.AIM.cone Grad beiderseits der
+     Platzrichtung, höchstens SP.AIM.radius weit) – sonst geradeaus in Platzrichtung. Das Ziel wählt er wie der Co-Pilot (aimTarget). Geschosse halten vor
+     (Bewegung des Gegners im letzten Bild), Strahlen zielen direkt. Danach fliegt der Schuss gerade. Merkt sich Ziel und Zeitpunkt für die Zielanzeige
      (drawAim). */
-  const CONE = Math.cos(SP.MOUNT.cone * Math.PI / 180);
+  const CONE = Math.cos(SP.AIM.cone * Math.PI / 180);
   function snipeAngle(w, mx, my) {
     const R = w.aimR, ux = Math.cos(w.dirA), uy = Math.sin(w.dirA);
     let best = null, bd = 1e9;
@@ -305,7 +305,7 @@
     }
     if (b.wave && b.homing) {   // großer Ausschlag, der kurz vor dem Ziel zusammenläuft
       b.amp = b.amp === undefined || nah < b.amp ? nah : b.amp + (nah - b.amp) * Math.min(1, 8 * dt);
-      const d = Math.sin(11 * (b.age + dt)) * b.wave * SP.TRAITS.base.welle.such * b.amp;
+      const d = Math.sin(11 * (b.age + dt)) * b.wave * SP.FORMER.such * b.amp;
       b.ox = -b.vy / sp * d; b.oy = b.vx / sp * d; b.x += b.ox; b.y += b.oy;
     } else if (b.wave) {   // seitlicher Versatz als Differenz zweier Sinuswerte, damit die Grundrichtung erhalten bleibt
       const f = b.takt || 11, d = (Math.sin(f * (b.age + dt)) - Math.sin(f * b.age)) * b.wave;
@@ -391,7 +391,7 @@
         pierce: flame ? 999 : w.pierce, hit: null, life: life, max: life,
         burn: w.burn, explode: flame ? 0 : w.explode, color: w.color, c2: w.c2, c3: w.c3, tg: w.tg, rb: w.rb, ph: rand(0, TAU), crit: w.crit,
         age: 0, wave: w.wave ? (w.form === 'flame' ? 12 : 24) * w.wave * ((w.flip = !w.flip) ? 1 : -1) : 0, homing: w.homing ? 4.2 * (n > 3 ? 1 - 0.45 * Math.abs(2 * i / (n - 1) - 1) : 1) : 0,   // äußere Geschosse eines Schwarms drehen träger ein: er kommt aus der Breite
-        wende: w.wende && Math.min(w.wende, SP.TRAITS.base.lader.nova.raus / sp), takt: w.wave && !w.homing && !flame ? knoten(mx, my, a, sp) : 11,
+        wende: w.wende && Math.min(w.wende, SP.FORMER.lader.nova.raus / sp), takt: w.wave && !w.homing && !flame ? knoten(mx, my, a, sp) : 11,
         frost: w.frost, chain: w.chain, hold: w.hold, tier: w.charge ? w.tier : 0, after: w.after, afterDmg: w.afterDmg,
         fed: S.pb.length > SP.GUMMI.viele ? Math.min(1, w.prall) : w.prall   // Abpraller, die noch übrig sind (gummi.js)
       });
@@ -431,7 +431,7 @@
   }
   /* Was ausgelöst ist, feuert zu Ende, auch wenn die Ladung das Schiff überhitzt hat */
   function entladen(w, dt) {
-    if (w.salvoN > 0) { w.salvoT -= dt; while (w.salvoN > 0 && w.salvoT <= 0) { shoot(w); w.salvoN--; w.salvoT += SP.TRAITS.base.lader.gap; } }
+    if (w.salvoN > 0) { w.salvoT -= dt; while (w.salvoN > 0 && w.salvoT <= 0) { shoot(w); w.salvoN--; w.salvoT += SP.FORMER.lader.gap; } }
     if (w.burstT > 0) {
       const d = Math.min(dt, w.burstT);
       w.burstT -= d;
@@ -721,12 +721,11 @@
         for (const w of S.weapons) {
           if (sys.ausgefallen(w)) continue;   // nach einem schweren Treffer (impact.js)
           if (w.charge) { chargeStep(dt, boost, w, over); continue; }   // aufladende Waffen: laden immer, feuern auf Knopfdruck
-          if (!w.on) continue;
+          if (!w.on || sys.leuchtet(w)) continue;   // im Schleichflug scheint die Taschenlampe still (schleichflug.js)
           if (S.kern) sys.kernHeizt(w, dt * boost);
           if (!over) p.heat += w.heatBase * (1 - w.cut) * boost * dt;   // höhere Feuerrate (Phasenmodus) heizt entsprechend mehr
           if (w.form === 'beam' && !w.rail) { updateBeam(dt, boost, w); continue; }
           w.fireT -= dt * boost;
-          if (w.form === 'aura') { if (w.fireT <= 0) { w.fireT = 1 / w.rate; sys.aura(w); } continue; }   // Rohstoff: nur am Schiff
           let guard = 0;
           while (w.fireT <= 0 && guard++ < 6) { shoot(w); w.fireT += 1 / w.rate; }
         }

@@ -36,7 +36,7 @@
     if (ring && !bunt) { c.globalAlpha = 1; return; }
     const s = f.arc / 2, r = f.r;
     const an = function (u, d) { const w = a + u * s; return [f.x + Math.cos(w) * d, f.y + Math.sin(w) * d, Math.cos(w), Math.sin(w)]; };
-    if (g.laser && al > 0.01) {   // Lichtstrahlen, die der Front vorauseilen
+    if (g.licht && al > 0.01) {   // Lichtstrahlen, die der Front vorauseilen
       c.strokeStyle = '#ffffff'; c.globalAlpha = al * 0.55; c.lineWidth = 1.2 * z; c.beginPath();
       for (let i = 0; i < 9; i++) { const u = (i + 0.5) / 4.5 - 1, p = an(u * 0.9, r + 2 * z), L = (7 + 9 * Math.abs(Math.sin(i * 3.1 + ph + t * 30))) * z; c.moveTo(p[0], p[1]); c.lineTo(p[0] + p[2] * L, p[1] + p[3] * L); }
       c.stroke();

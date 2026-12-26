@@ -31,7 +31,7 @@
   R.TARGETS = ['ziel', 'schwarm', 'panzer', 'schild'];
   /* Stoßwellen reichen nicht weit: Trägt das Schiff nur solche, stehen die Ziele so nah, dass die Front über sie hinwegrollt. */
   function setTargets() {
-    const l = S.weapons, nah = l.length && l.every(function (w) { return w.form === 'front' && !w.fern; });
+    const l = S.weapons, nah = l.length && l.every(function (w) { return w.form === 'front'; });
     const list = nah && O.target === 'probe' ? TARGETS.nah : TARGETS[O.target], tief = Math.min.apply(null, list.map(function (q) { return q[2]; }));
     const ab = nah ? Math.max(0, O.H - O.bot - l[0].reach * 0.72 - tief * O.H) : 0;
     list.map(function (q) { return [q[0], q[1], q[2] + ab / O.H, q[3]]; }).forEach(function (q, i) {
@@ -100,7 +100,7 @@
   R.setWeapon = function (k) {
     if (!S) return;
     O.weapon = k || null;
-    inside(function () { S.weapons = arms(S.st, S.shipId); S.pb = []; S.beams = []; S.fronts = []; S.felder = []; S.rails = []; S.blasts = []; S.p.heat = 0; S.p.overheat = false; S.enemies = []; setTargets(); });
+    inside(function () { S.weapons = arms(S.st, S.shipId); S.pb = []; S.beams = []; S.fronts = []; S.felder = []; S.bomben = []; S.rails = []; S.blasts = []; S.p.heat = 0; S.p.overheat = false; S.enemies = []; setTargets(); });
   };
   /* Knopf einer Waffe: Superwaffe auslösen, andere an- und ausschalten – wie im Flug */
   R.press = function (i) {
@@ -191,7 +191,7 @@
     gfx.drawRails(c, S, t); gfx.drawFelder(c, S, t);
     gfx.drawEnemies(c, t);
     gfx.drawAim(c); gfx.drawCharge(c, t);
-    gfx.drawStoffe(c, S, t);
+    gfx.drawBomben(c, S);
     gfx.drawShip(c, S.shipId, p.x, p.y, O.grow * KS, t, p.bank);
     c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
     FX.drawSmoke(c);

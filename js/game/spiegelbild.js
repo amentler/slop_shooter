@@ -16,7 +16,7 @@
   /* Richtet den Flug ein; ws = Waffen, die gespiegelt werden (Vorgabe: die des Schiffs) */
   sys.spiegelStart = function (S, ws) {
     ws = ws || S.weapons;   // platz: ihr echter Sitz am Rumpf (SP.loadout), nur nach unten gewendet, im Maßstab der Gestalt (1,45, js/gfx/spiegelbild.js)
-    const an = ws.filter(function (x) { return x.form !== 'aura'; }), w = an.map(function (x) { return x.key; }), kraft = sys.spiegelKraft(ws, S.st, S.hilfe), n = w.length && Math.max(B.bilderMin, w.length), b = S.L.bilder || [0, 0], plan = [], P = B.paare, runden = 1 + Math.ceil((n - P[0]) / P[1]);
+    const an = ws, w = an.map(function (x) { return x.key; }), kraft = sys.spiegelKraft(ws, S.st, S.hilfe), n = w.length && Math.max(B.bilderMin, w.length), b = S.L.bilder || [0, 0], plan = [], P = B.paare, runden = 1 + Math.ceil((n - P[0]) / P[1]);
     for (let i = 0; i < n; i++) { const r = i < P[0] ? 0 : 1 + Math.floor((i - P[0]) / P[1]), k = r ? (i - P[0]) % P[1] : 0; plan.push({ t: b[0] + r * (b[1] - b[0]) / runden, key: w[i % w.length], slot: r ? (k ? B.seite : -B.seite) : 0 }); }
     S.L = Object.assign({}, S.L, { hpMul: kraft * B.welle });
     S.sb = { waffen: w, platz: an.map(function (x) { return [(x.mx || 0) * 1.45, -(x.my || 0) * 1.45]; }), kraft: kraft, plan: plan, i: 0, ax: W / 2, duell: false };

@@ -1,11 +1,11 @@
 /* Ringsalven (Nova, m.wende): Der Ring öffnet sich rundum, nach wende Sekunden knickt jeder Schuss einmal auf den Gegner ein, der ihm am nächsten ist,
    und fliegt von da an gerade weiter. So trifft eine Nova auch einen einzelnen Gegner, statt dreiundzwanzig von vierundzwanzig Schüssen zu verlieren.
-   Sie lenkt nicht: Wer ausweicht, entkommt. Ohne Gegner in weite px fliegt der Schuss geradeaus. Werte: SP.TRAITS.base.lader.nova. */
+   Sie lenkt nicht: Wer ausweicht, entkommt. Ohne Gegner in weite px fliegt der Schuss geradeaus. Werte: SP.FORMER.lader.nova. */
 (function () {
   'use strict';
   const SP = window.SP, G = SP.game, sys = G.sys;
   sys.wenden = function (b) {
-    const N = SP.TRAITS.base.lader.nova, sp = Math.sqrt(b.vx * b.vx + b.vy * b.vy) * N.schub; let best = null, bd = N.weite * N.weite;
+    const N = SP.FORMER.lader.nova, sp = Math.sqrt(b.vx * b.vx + b.vy * b.vy) * N.schub; let best = null, bd = N.weite * N.weite;
     b.wende = 0;
     for (const e of G.S.enemies) {
       if (e.dead || e.zu || e.y < 0 || (b.hit && b.hit.indexOf(e) >= 0)) continue;

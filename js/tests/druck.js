@@ -16,7 +16,7 @@
 
     /* Jede Waffenart trifft es, wenn das Schiff am Rand darunter steht; auch auf der rechten Seite */
     const fehl = [];
-    ['blase', 'kanone', 'strahl', 'flammenwerfer', 'laser', 'rail', 'stoss', 'gewehr_strahl', 'blase_drohne', 'blase_blitz', 'streu_stoss', 'drohne_stoss'].forEach(function (id) {
+    ['blase', 'blase_kanone', 'strahl', 'flammenwerfer', 'laser', 'rail', 'stoss', 'strahl_gewehr', 'blase_drohne', 'elektroschuss', 'stoss_streu', 'stoss_drohne'].forEach(function (id) {
       [16, W - 16].forEach(function (x) {
         SP.resetSave(); SP.save.ship = 'vanguard'; G.setTestMods([id]); G.testLvl(3); G.start('test');
         const D = G.dev(), S = D.S; S.enemies.length = 0; S.spT = 1e9;
@@ -119,7 +119,7 @@
       G.stop(); return voll;
     };
     const zaeh = [], lasch = [];
-    [['drohne', 1]].concat(A.lenk.waffen.map(function (id) { return [id, A.lenk.ab - 1]; })).forEach(function (q) { for (let idx = q[1]; idx < LV.length; idx++) {
+    [['blase_drohne', 1]].concat(A.lenk.waffen.map(function (id) { return [id, A.lenk.ab - 1]; })).forEach(function (q) { for (let idx = q[1]; idx < LV.length; idx++) {
       if (!schuss(idx, q[0], 0.65, true, 0)) zaeh.push(q[0] + ' M' + (idx + 1));
       if (schuss(idx, q[0], 0, true, 60)) lasch.push(q[0] + ' M' + (idx + 1));
     } });

@@ -53,7 +53,7 @@
       'Lead Hound': 'waechterHook', 'Drover': 'waechterStun', 'Doorman': 'waechterJam', 'Nurse': 'waechterShort'
     }
   };
-  SP.ARMS.hit.ion = { wk: 'ion' };
+  SP.ARMS.hit.blase_gewehr = { wk: 'ion' };
   SP.ENEMIES.mine.blast.hit = { wk: 'mine' };
   SP.ENEMIES.koppler.arc.hit = { wk: 'koppler' };
 

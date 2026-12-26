@@ -1,26 +1,19 @@
-/* Signaturwaffen der Bosse im Spielstand: Eigenwerte auf dem Katalogeintrag, Beute, Begegnungen und was der Händler deshalb
-   nicht als Rezept führt. Werte: SP.SIGNATUR, SP.SIG (js/data/signatur.js). */
+/* Signaturwaffen der Bosse im Spielstand: Beute, Begegnungen und was der Händler deshalb nicht als Rezept führt. Angelegt werden sie in catalog.js. Werte: SP.SIGNATUR, SP.SIG (js/data/signatur.js). */
 (function () {
   'use strict';
   const SP = window.SP, has = SP.has, M = SP.MODULES, Q = SP.SIGNATUR, BOSS = {}, FREMD = {};
   const idOf = function (key) { return key.split(':')[0]; };
 
-  Object.keys(Q).forEach(function (b) {
-    const q = Q[b], id = idOf(q.key), d = M[id], schuss = ['bullet', 'orb', 'front'].indexOf(d.m.form || 'bullet') >= 0, feuer = d.from.indexOf('flamme') >= 0;
-    const f = function (c) { return schuss ? SP.shotColor(c, feuer) : c; };
-    BOSS[id] = b;
-    d.name = q.name; d.desc = q.desc; d.color = f(q.color[0]); d.c2 = f(q.color[1]); d.c3 = f(q.color[2]);
-    Object.assign(d.m, q.m);
-  });
+  Object.keys(Q).forEach(function (b) { BOSS[idOf(Q[b].key)] = b; });
   /* Alles, was ein Gegner, Wächter oder Boss trägt */
   const trag = function (key) { FREMD[idOf(key)] = 1; };
   SP.ARMS.carry.forEach(function (row) { Object.keys(row).forEach(function (t) { row[t].slice(1).forEach(trag); }); });
   Object.keys(SP.ARMS.boss).forEach(function (b) { SP.ARMS.boss[b].forEach(trag); });
   SP.LEVELS.concat(SP.ZUSATZ).forEach(function (L) { [L].concat(L.stages || []).forEach(function (s) { if (s.guard && s.guard.arm) trag(s.guard.arm); }); });
 
-  /* Fusion, die man nur im Kampf findet oder selbst entdeckt: Der Händler bietet ihr Rezept nie an. Das gilt auch
-     für Laser und Flammenwerfer. */
-  SP.nurBeute = function (id) { return !!FREMD[id] && !!M[id].from; };
+  /* Waffe ab drei Teilen, die man nur im Kampf findet oder selbst entdeckt: Der Händler bietet ihr Rezept nie an. Die einfachen Waffen aus Kern und
+     einem Baustein trägt fast jeder Gegner; ihre Rezepte führt er. */
+  SP.nurBeute = function (id) { return !!FREMD[id] && !!M[id].from && (M[id].einzel || M[id].from.length > 2); };
   /* Boss, dessen Signaturwaffe id ist, oder '' */
   SP.signaturVon = function (id) { return has(BOSS, id) ? BOSS[id] : ''; };
 

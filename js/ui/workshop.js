@@ -13,7 +13,7 @@
   let comb = null;      // Kombinieren läuft: { k = erste Zutat, slot = ihre Fassung oder −1, b = zweite Zutat anderer Stufe: dann wartet die Wahl der Stufe } – der nächste Tipp auf eine Waffe ist die zweite
   let shipsOpen = false;   // Leiste der besessenen Schiffe in der Bucht ist aufgeklappt
   const TABS = { lager: 'Weapons', geraete: 'Gear', haendler: 'Trader' };
-  const FORMS = { bullet: 'Projectile', orb: 'Energy orb', flame: 'Flames', beam: 'Beam', front: 'Pressure front', aura: 'Only at your own ship' };
+  const FORMS = { bullet: 'Projectile', orb: 'Energy orb', flame: 'Flames', beam: 'Beam', front: 'Pressure front' };
   /* Credits und Preise: große Zahlen über SP.util.fmt, sobald es das gibt. */
   function fmt(n) { return SP.util && SP.util.fmt ? SP.util.fmt(n) : n; }
   function cr(n) { return '<span class="cr">◈ ' + fmt(n) + '</span>'; }
@@ -35,11 +35,12 @@
      enthalten dann den Bonus des Co-Pilot-Sitzes (wie in SP.loadout). mf = Schadensfaktor ihres Waffenplatzes (Heck). */
   function weaponLine(k, st, co, mf) {
     st = st || SP.shipStats(SP.save.ship);
+    if (!SP.waffe(k)) return SP.ART[SP.MODULES[SP.parseKey(k).id].art].text;
     const w = SP.buildWeapon(k, st), cm = (co ? SP.coFaktor(st, k) : 1) * (mf || 1);
     w.dmg *= cm; w.burn *= cm; w.dps *= cm;
     const fx = wirkung(w);
     return (w.rail ? 'Single shot across the whole lane' : FORMS[w.form]) + ' · Damage ' + num(w.dmg, 1) + ' · ' + num(w.rate, 1) + '/s' + (w.count > 1 ? ' · ' + w.count + (w.form === 'front' ? ' waves' : ' projectiles') : '') +
-      ' · DPS ' + num(w.dps) + ' · Heat ' + num(w.heat, 1) + '/s' + (fx.length ? ' · ' + fx.join(' · ') : '') + (w.art ? '<br><b>' + SP.ART[w.art].text + '</b>' : '');
+      ' · DPS ' + num(w.dps) + ' · Heat ' + num(w.heat, 1) + '/s' + (fx.length ? ' · ' + fx.join(' · ') : '');
   }
   /* Besonderheiten der fertigen Waffe w als Liste kurzer Wortgruppen (Waffenzeile, Blatt eines Rezepts) */
   function wirkung(w) {
@@ -49,16 +50,16 @@
     if (w.prall) fx.push(w.form === 'front' ? (w.prall > 1 ? 'turns back ' + w.prall + ' times' : 'turns back once') : (w.form === 'beam' ? 'bends ' : 'bounces ') + (w.prall > 1 ? 'up to ' + w.prall + ' times' : 'once'));
     if (w.chain) fx.push('jumps to ' + (w.chain > 1 ? w.chain + ' more enemies' : 'one more enemy'));
     if (w.hold) fx.push('holds the target for ' + num(w.hold, 1) + ' s');
-    if (w.frost) fx.push(w.form === 'aura' ? 'slows' : 'slows and freezes');
+    if (w.frost) fx.push('slows and freezes');
     if (w.explode > 0 && w.form !== 'flame') fx.push('Explosion ' + w.explode);
     if (w.form === 'flame') fx.push('Range ' + num(SP.flameReach(w)));
     if (w.stoss) fx.push('Knockback ' + num(w.stoss));
-    if (w.form === 'front') fx.push(w.fern ? 'erupts at the nearest enemy, radius ' + num(w.reach) : 'Range ' + num(w.reach) + ', hits everything ahead once');
+    if (w.form === 'front') fx.push('Range ' + num(w.reach) + ', hits everything ahead once');
     if (w.ring) fx.push('Shockwave on hit, radius ' + num(w.ring));
     if (w.blend) fx.push('blinds ' + num(w.blend, 1) + ' s');
     if (w.wave) fx.push(w.form === 'beam' || w.form === 'front' ? 'sways' : 'weaving path');
-    if (w.homing || (w.aim && !/^Co: /.test(w.name))) fx.push('homing');
-    if (w.aimR) fx.push('aims itself within radius ' + w.aimR + ' (cone ±' + SP.MOUNT.cone + '° around the mount\'s direction)');
+    if (w.homing || (w.aim && !/^Co: /.test(w.name))) fx.push('steers in flight');
+    if (w.aimR) fx.push('aims when it fires, doesn\'t steer');
     if (w.charge) fx.push('charges for ' + num(1 / w.rate, 1) + ' s, triggered by hand' + (w.salvo > 1 ? ' · salvo of ' + w.salvo : '') + (w.burst ? ' · beam ' + num(w.burst, 1) + ' s' : '') + (w.after ? ' · ' + w.after + ' follow-up blasts' : ''));
     return fx;
   }
@@ -74,16 +75,11 @@
       (e.leerNach === Infinity ? '<span class="ok">Supply is enough</span>' : '<span class="warn">empty after ' + num(e.leerNach) + ' s of full load</span>');
   }
 
-  /* Art einer Basiswaffe als kleines Schild auf der Kachel */
+  /* Art eines Bausteins als kleines Schild auf der Kachel */
   function artTag(id) { const a = SP.MODULES[id].art; return a ? '<span class="t-art ' + a + '">' + SP.ART[a].name + '</span>' : ''; }
-  /* Warnung, wenn im Schiff nur Rohstoffe stecken */
-  function rawWarn() {
-    const ks = SP.activeSlots().concat(SP.coSlot()).filter(Boolean);
-    return ks.length && ks.every(function (k) { return SP.MODULES[SP.parseKey(k).id].art === 'roh'; }) ? '<p class="warn small rawwarn">Only elements equipped: they don\'t shoot. Install a core, such as the Energy Orb.</p>' : '';
-  }
-  H.artTag = artTag; H.rawWarn = rawWarn;
-  /* Dieselbe Art unter den Balken jedes Waffenblatts, beim Rohstoff mit dem Hinweis, was ihm fehlt */
-  H.artRow = function (k) { const a = SP.MODULES[SP.parseKey(k).id].art; return a ? '<span class="e-art ' + a + '">' + (a === 'roh' ? SP.ART[a].text : SP.ART[a].name) + '</span>' : ''; };
+  H.artTag = artTag;
+  /* Dieselbe Art unter den Balken jedes Waffenblatts, beim losen Baustein mit dem Hinweis, was ihm fehlt */
+  H.artRow = function (k) { const a = SP.MODULES[SP.parseKey(k).id].art; return a ? '<span class="e-art ' + a + '">' + (a === 'traeger' ? SP.ART[a].name : SP.ART[a].text) + '</span>' : ''; };
   H.weaponLine = weaponLine; H.tname = tname; H.shy = shy; H.heatText = heatText; H.energyText = energyText;
 
   /* ---------- Ansicht ---------- */
@@ -136,8 +132,9 @@
       const k = sel.slice(2), p = SP.parseKey(k), d = SP.MODULES[p.id], n = s.inv[k], free = SP.freeCount(k), r = SP.zerlegbar(p.id) ? SP.fusionRoutes(p.id)[0] : null;
       /* sitz = Fassung, auf die sich Balken und Kühler beziehen: die gewählte, sonst bei ganz ausgerüsteten Waffen die erste */
       const inCo = selSlot === SP.CO_SLOT, sitz = selSlot >= 0 || free > 0 ? selSlot : s.slots.indexOf(k), ist = H.fuell(k, sitz), qr = SP.quote({ raise: k, slot: selSlot });
+      const waffe = SP.istWaffe(p.id);   // loser Baustein: nur kombinieren, heben, verkaufen
       let acts = '';
-      if (free > 0 && SP.hasCopilot()) acts += btn('equipCo', k, 'To cockpit');
+      if (free > 0 && waffe && SP.hasCopilot()) acts += btn('equipCo', k, 'To cockpit');
       if (p.lvl > 1) acts += btn('split', k, 'Split → 2× level ' + (p.lvl - 1));
       if (r) acts += btn('unfuse', k, 'Dismantle'); else if (d.from) acts += btn('unfuse', k, 'Dismantle: parts would be worth more', '', true);
       ['rate', 'crit'].forEach(function (u) { acts += btn('upDel', u + '|' + k, 'Remove ' + SP.WUP[u].short, p[u] ? '' : 'weg', p[u] < 1); });
@@ -151,8 +148,8 @@
       const amSchiff = selSlot >= 0, raus = amSchiff ? '<button class="raus" data-act="' + (inCo ? 'clearCo' : 'clearSlot') + '" data-arg="' + selSlot + '" aria-label="Remove: put weapon into storage" title="Remove"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11M7 9.5l5 5 5-5M4 15v5h16v-5"/></svg><small>Store</small></button>' : '';
       return open(d.color, ' waffe') + raus + '<div class="w-top">' + H.peek(k) + '<div class="grow"><h3' + (d.name.length + (p.v ? String(p.v).length + 2 : 0) > 16 ? ' class="lang"' : '') + '>' + shy(d.name) + (p.lvl > 1 || p.v ? ' <span class="lv"><i>Level </i>' + H.stufe(p) + '</span>' : '') + (n > 1 ? ' <span class="cnt">×' + n + '</span>' : '') + '</h3>' + H.bars(k, sitz, true) + '</div></div>' +
         UI.fit.undoRow(selSlot) +
-        '<div class="nodes waffe">' + stufeNode(k, p, sitz, qr) + upNode('crit') + UI.gear.wcoolNode(sitz, k) + rateNode(k, p, sitz) +
-        '<div class="btns top">' + (selSlot < 0 && free > 0 ? btn('equipW', k, 'Install', 'pri') : '') + btn('combine', k, 'Combine', selSlot < 0 && free > 0 ? '' : 'pri') + '</div>' + (SP.endlosAktiv() ? vKnoten(k, st, sitz) + '</div>' : '</div>' + vKnoten(k, st, sitz)) + H.gewinn(k) + H.wild(k) +
+        '<div class="nodes waffe">' + stufeNode(k, p, sitz, qr) + (waffe ? upNode('crit') + UI.gear.wcoolNode(sitz, k) + rateNode(k, p, sitz) : '') +
+        '<div class="btns top">' + (selSlot < 0 && free > 0 && waffe ? btn('equipW', k, 'Install', 'pri') : '') + btn('combine', k, 'Combine', selSlot < 0 && free > 0 && waffe ? '' : 'pri') + '</div>' + (SP.endlosAktiv() ? vKnoten(k, st, sitz) + '</div>' : '</div>' + vKnoten(k, st, sitz)) + H.gewinn(k) + H.wild(k) +
         (selSlot < 0 && free > 0 ? H.folgeZeile({ slot: SP.fitDefault(k), k: k }) : '') +
         (selSlot < 0 && SP.spareCount(k) < free ? '<p class="dim small">Also installed in ' + esc(SP.otherShips(k).join(', ')) + '.</p>' : '') +
         H.traitAll(k) + (amSchiff ? '</div>' : '<div class="d-only">' + H.traitList(k) + H.stoffListe(k) + H.wildListe(k) + '<p>' + d.desc + '</p>' + (place || r || UI.bench.dealerText(qr.why) ? '<p class="dim">' + [place ? '<b class="where">' + place + '</b>' : '', UI.bench.dealerText(qr.why), r ? 'Dismantling yields: ' + SP.MODULES[r[0]].name + ' + ' + SP.MODULES[r[1]].name : ''].filter(Boolean).join('<br>') + '</p>' : '') + '</div>' +
@@ -515,7 +512,7 @@
     raiseW: function (k) {
       if (ruht()) return;
       const hit = selSlot >= 0 && SP.save.slots[selSlot] === k, r = SP.act.build({ raise: k, slot: selSlot });
-      if (!r.ok) { toast(r.why === 'credits' ? 'Not enough credits' : UI.bench.dealerText(r.why) ? UI.bench.dealerText(r.why) : r.why === 'locked' ? 'The trader doesn\'t sell the base weapon for this yet' : 'That isn\'t possible right now'); SP.audio.play('error'); return; }
+      if (!r.ok) { toast(r.why === 'credits' ? 'Not enough credits' : UI.bench.dealerText(r.why) ? UI.bench.dealerText(r.why) : r.why === 'locked' ? 'The trader doesn\'t sell a part for this yet' : 'That isn\'t possible right now'); SP.audio.play('error'); return; }
       sel = 'w|' + r.key; selSlot = hit ? selSlot : -1;
       SP.audio.play('merge');
     },

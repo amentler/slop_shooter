@@ -10,10 +10,10 @@
   T.IDS = ['einbau', 'hitze', 'stufe', 'geraete', 'bank'];
   const ALLES = { an: true, f: 0, r: '' };
   const frisch = function (s) { s.tipps = Object.assign({ da: {} }, ALLES); };
-  /* Ältere Stände ohne Abschnitt: Wer schon eine Fusion kennt (die Signaturwaffen der Bosse zählen nicht), braucht keine Führung, wer zwei
+  /* Ältere Stände ohne Abschnitt: Wer schon eine Fusion kennt (Startwaffen und die Signaturwaffen der Bosse zählen nicht), braucht keine Führung, wer zwei
      Missionen geschafft hat, auch keine Tipps mehr. */
   const erfahren = function (s) { return Object.keys(s.completed).length > 1; };
-  const fusioniert = function (s) { return Object.keys(s.recipes || {}).some(function (id) { return SP.has(M, id) && !SP.signaturVon(id); }); };
+  const fusioniert = function (s) { return Object.keys(s.recipes || {}).some(function (id) { return SP.has(M, id) && !SP.signaturVon(id) && SP.START_GEAR.indexOf(id + ':1') < 0; }); };
   SP.savePart('tipps', {
     wurzel: true, fresh: frisch,
     read: function (s, roh) {
@@ -37,13 +37,13 @@
 
   /* ---------- Womit wird geführt? ---------- */
   const OPFER = 0.2;   // so viel Schaden darf das Schiff verlieren, wenn beide Zutaten eingebaut waren (ihr zweiter Platz wird dafür frei)
-  function schaden(k, st) { return SP.buildWeapon(k, st).dps; }
+  function schaden(k, st) { return SP.buildWeapon(k, st).dps; }   // loser Baustein: 0
   /* Das Paar der Führung: { a, b = Waffenschlüssel, id = Rezept, key = Ergebnis } oder null. Es kostet nichts (gleiche Stufe, beide im Besitz)
      und lohnt sich: Das Ergebnis ist stärker als jede der beiden Zutaten, und das Schiff verliert höchstens den Anteil OPFER. Vorn steht, was
      am meisten bringt; Aufladewaffen und was das Schiff rot heiß macht, kommen nur dran, wenn sonst nichts da ist.
      Läuft die Führung schon, zählen nur bekannte Rezepte, das geschenkte zuerst. */
   T.paar = function () {
-    const s = SP.save, t = stand(), st = SP.shipStats(s.ship), keys = Object.keys(s.inv).filter(function (k) { const p = SP.parseKey(k); return p && s.inv[k] > 0 && !M[p.id].from; });
+    const s = SP.save, t = stand(), st = SP.shipStats(s.ship), keys = Object.keys(s.inv).filter(function (k) { const p = SP.parseKey(k); return p && s.inv[k] > 0 && (!M[p.id].from || SP.START_GEAR.indexOf(SP.key(p.id, 1)) >= 0); });
     let best = null;
     keys.forEach(function (a, i) {
       keys.slice(i + 1).forEach(function (b) {

@@ -1,7 +1,7 @@
 /* Prüft alle Waffen im Schießstand (Stufe 1, ohne Bild, ohne Speichern) und meldet drei Dinge. Aufruf: tools\waffen.ps1, Grundlage: BALANCE.md 31.
      doppel     zwei Waffen mit derselben Mechanik (Geschossart und Eigenschaften), denen auch Zahl, Folge, Weite, Größe und Öffnung bis auf 30 % gleichen und die
                 dieselben Ziele treffen
-     unter      eine Fusion ist gegen Einzelziel, Gruppe und beim Räumen um mehr als ein Viertel schwächer als eine ihrer Zutaten mit einem Baustein weniger, gleicher
+     unter      eine Waffe ist gegen Einzelziel, Gruppe und beim Räumen um mehr als ein Viertel schwächer als eine ihrer Zutaten mit einem Baustein weniger, gleicher
                 Geschossart und gleichem Aufladen, und nicht kühler (zielsuchende Geschosse gegen gerade: such)
      ausreisser Stärke (Einzelziel, Gruppe, Räumen, geometrisch gemittelt) unter 0,3 oder über 3,3 der Mitte aller Waffen aus gleich vielen Bausteinen
    Einfache Ziele stehen still: Zielsuchende sehen hier schwächer aus als im Flug, darum die weiten Grenzen. */
@@ -14,7 +14,7 @@
     try {
       SP.saveReadonly = true;
       const nur = q.get('nur') ? q.get('nur').split(',') : null, H = 700, DT = 1 / 60, HP = 1e8, cv = document.createElement('canvas');
-      const ids = (nur || SP.weaponIds()).filter(function (id) { return SP.MODULES[id].m.form !== 'aura'; });
+      const ids = (nur || SP.weaponIds()).filter(function (id) { return SP.istWaffe(id); });
       if (!R.open({ canvas: cv, w: W, h: H, zoom: 1, weapon: ids[0] + ':1', target: 'ziel', quality: 0 })) throw new Error('Schießstand öffnet nicht');
       const inside = function (fn) { const S = R.state(), o = [G.S, V.H, V.bot, V.scale, SP.rng]; G.S = S; V.H = H; V.bot = 24; V.scale = 1; try { return fn(S); } finally { G.S = o[0]; V.H = o[1]; V.bot = o[2]; V.scale = o[3]; SP.rng = o[4]; } };
       const RASTER = []; [-160, -80, 0, 80, 160].forEach(function (x) { [0.84, 0.66, 0.45, 0.20].forEach(function (y) { RASTER.push(['drone', x, y]); }); });

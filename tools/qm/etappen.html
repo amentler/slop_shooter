@@ -9,7 +9,7 @@
   const ZEIG = {
     station: function (W, SP) { SP.act.collectWeapon('streu', 2); SP.act.collectWeapon('laser', 2);
       SP.act.stageEnd({ idx: 1, st: 0, credits: 6135 });
-      SP.ui.onStageEnd({ idx: 1, earned: 6135, reward: 2640, kills: 69, found: [{ name: 'Streulauf 2', n: 1, key: 'streu:2', type: 'weapon' }, { name: 'Laser 2', n: 2, key: 'laser:2', type: 'weapon' }, { name: 'Hülle', n: 4, pts: true, type: 'hull' }] }); },
+      SP.ui.onStageEnd({ idx: 1, earned: 6135, reward: 2640, kills: 69, found: [{ name: 'Streulauf 2', n: 1, key: 'blase_streu:2', type: 'weapon' }, { name: 'Laser 2', n: 2, key: 'laser:2', type: 'weapon' }, { name: 'Hülle', n: 4, pts: true, type: 'hull' }] }); },
     station3: function (W, SP) { SP.act.stageEnd({ idx: 4, st: 0, credits: 1 }); SP.act.stageEnd({ idx: 4, st: 1, credits: 1 }); SP.ui.show('station'); },
     werk: function (W, SP) { ZEIG.station(W, SP); SP.ui.show('werkstatt'); },
     haendler: function (W, SP) { ZEIG.station(W, SP); SP.ui.show('werkstatt'); SP.ui.wsTab('haendler'); },

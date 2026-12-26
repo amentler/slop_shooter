@@ -23,7 +23,6 @@
 .wb-r { --bc: var(--c-main); } .wb-r.wucht { --bc: #ff5d8f; } .wb-r.hitze { --bc: var(--c-heat); } .wb-r.energie { --bc: var(--c-energy); } .wb-r.zuviel { --bc: #ff4438; }
 .wbars.kurz { grid-auto-flow: column; grid-auto-columns: 1fr; gap: 12px; }
 .wbars.kurz .wb-r { grid-template-columns: 1fr; gap: 4px; } .wbars.kurz .wb-r small { font-size: 11px; line-height: 1; } .wbars.kurz .wb-b { height: 7px; }
-.dock-go small.nurroh { color: #ffb45e; }
 .e-art { font-size: 12px; } .e-art.traeger { color: var(--c-ok); } .e-art.roh { color: #ffb45e; } .e-art.form { color: #8fb8ff; }
 .w-eig { display: flex; flex-wrap: wrap; gap: 4px; min-height: 0; } .w-eig:not(:empty) { margin-top: 6px; }
 
@@ -205,7 +204,6 @@
 .regal.zu, .t-price.still, .b-tag, .b-lv.eins { display: none; }
 
 /* ===== Arten: Träger, Rohstoff, Formgeber – Zeichen auf der Kachel, Wort im Blatt ===== */
-.dock .rawwarn { margin: 0 0 4px; font-size: 13px; }
 @media (prefers-reduced-motion: reduce) { .dock-bay.an .dock-cv, .dock-bay.an .sock, .dock-bay.an .gsock, .sock.rein, .gsock.rein, .sock.rein .wicon, .gsock.rein canvas, .sock.besser, .gsock.besser { animation: none; } }
 .sock .slv { z-index: 2; }
 

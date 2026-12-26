@@ -37,11 +37,11 @@
     kronos: { name: 'Kronos', hp: 200000, zeit: 64, r: 56, credits: 270000, color: '#5fd0c4',
       gasse: 100, luecke: 58, strahl: 10, halt: 1 }
   });
-  A.boss.fenris = ['panzerbrecher:8', 'drachenfaecher:8'];   // eine Stufe unter der Mission: Mit 9 brächte der Verkauf je Sieg mehr als die Prämie
-  A.boss.kronos = ['sonnenlanze:8', 'plasmasturm:9'];
+  A.boss.fenris = ['panzerbrecher:8', 'strahl_flamme_gewehr_streu:8'];   // eine Stufe unter der Mission: Mit 9 brächte der Verkauf je Sieg mehr als die Prämie
+  A.boss.kronos = ['rail:8', 'blase_kanone_streu:9'];
   A.carry.push(
-    { jaeger: [0.25, 'drachen:8', 'splitter:8'], schuetze: [0.5, 'sonnenlanze:8', 'ion:8'], panzer: [1, 'streubomben:8', 'napalm:8'], bollwerk: [0.8, 'thermopuls:8', 'gauss:8'], brutschiff: [1, 'ionensturm:8'], minenleger: [0.8, 'glutvorhang:8'], querlaeufer: [0.25, 'kugelhagel:8'], spalter: [0.3, 'plasmasturm:8'], hetzer: [0.2, 'sturm:8'], drone: [0.04, 'zielstrahl:8'] },
-    { jaeger: [0.25, 'brandhagel:9', 'funkenhagel:9'], schuetze: [0.5, 'prisma:9', 'photonenlanze:9'], panzer: [1, 'supernova:9', 'photonenbombe:9'], bollwerk: [0.8, 'gauss:9', 'photonenfaecher:9'], brutschiff: [1, 'ionenfaecher:9'], minenleger: [0.8, 'frostkugel:9'], querlaeufer: [0.25, 'pulsfaecher:9'], spalter: [0.3, 'frosthagel:9'], zahnling: [0.2, 'ionensturm:9'], hetzer: [0.2, 'drachen:9'], drone: [0.04, 'strahlfaecher:9'] }
+    { jaeger: [0.25, 'blase_flamme_kanone_gewehr:8', 'blase_gewehr_streu:8'], schuetze: [0.5, 'rail:8', 'blase_gewehr:8'], panzer: [1, 'streubomben:8', 'blase_flamme_kanone:8'], bollwerk: [0.8, 'puls:8', 'blase_kanone_gewehr:8'], brutschiff: [1, 'blase_kanone_gewehr:8'], minenleger: [0.8, 'strahl_licht_streu:8'], querlaeufer: [0.25, 'blase_kanone_gewehr_streu:8'], spalter: [0.3, 'blase_kanone_streu:8'], hetzer: [0.2, 'blase_kanone_gewehr:8'], drone: [0.04, 'strahl_gewehr:8'] },
+    { jaeger: [0.25, 'blase_flamme_kanone_streu:9', 'blase_blitz_kanone:9'], schuetze: [0.5, 'strahl_licht_gewehr_streu:9', 'blase_licht_gewehr:9'], panzer: [1, 'explosiv:9', 'blase_licht_kanone:9'], bollwerk: [0.8, 'blase_kanone_gewehr:9', 'blase_licht_streu:9'], brutschiff: [1, 'blase_gewehr_streu:9'], minenleger: [0.8, 'frostkugel:9'], querlaeufer: [0.25, 'strahl_licht_kanone_streu:9'], spalter: [0.3, 'blase_eis_kanone:9'], zahnling: [0.2, 'blase_kanone_gewehr:9'], hetzer: [0.2, 'blase_flamme_kanone_gewehr:9'], drone: [0.04, 'strahl_streu:9'] }
   );
 
   /* ---------- Missionen ---------- */
@@ -55,7 +55,7 @@
       hpMul: 10, dmgMul: 21, bossDmg: 0.37, creditMul: 124, reward: 218000, first: 273000, druck: { every: 9, boss: 14, art: ['jagd'] },
       stages: [
         {
-          name: 'Departure', welt: 0, guard: { type: 'jaeger', name: 'Lead Hound', arm: 'drachen:8', hp: 6500, cr: 27000, way: 'acht', call: 'hetzer', every: 6 },
+          name: 'Departure', welt: 0, guard: { type: 'jaeger', name: 'Lead Hound', arm: 'blase_flamme_kanone_gewehr:8', hp: 6500, cr: 27000, way: 'acht', call: 'hetzer', every: 6 },
           terrain: [
             { kind: 'renner', t: 6, type: 'drone', n: 2, every: 1.6, x: 0.25 }, { kind: 'renner', t: 13, type: 'drone', n: 6, every: 0.75, x: 'p' },
             { kind: 'meteore', t: 20, dur: 12, every: 0.9, size: [14, 30], fest: 0.3, speed: [95, 125] },
@@ -100,7 +100,7 @@
       hpMul: 14, dmgMul: 23.5, bossDmg: 0.25, creditMul: 165, reward: 360000, first: 450000, druck: { every: 10, boss: 14, art: ['jagd'] },
       stages: [
         {
-          name: 'Ring Shipyard', welt: 0, dmg: 0.8, druck: { every: 14, boss: 16, art: ['jagd'] }, guard: { type: 'bollwerk', name: 'Doorman', arm: 'photonenfaecher:9', hp: 12500, cr: 45000, way: 'kreuz', call: 'zahnling', every: 7 },
+          name: 'Ring Shipyard', welt: 0, dmg: 0.8, druck: { every: 14, boss: 16, art: ['jagd'] }, guard: { type: 'bollwerk', name: 'Doorman', arm: 'blase_licht_streu:9', hp: 12500, cr: 45000, way: 'kreuz', call: 'zahnling', every: 7 },
           terrain: [
             { kind: 'takt', t: 0 },
             { kind: 'plattform', t: 5, x: 0.3, w: 100, h: 44, speed: 60, hub: 100, color: UHR, guns: [[-27, 20], [27, 20]] },
@@ -114,7 +114,7 @@
           ]
         },
         {
-          name: 'Rolling Mill', welt: 1, guard: { type: 'brutschiff', name: 'Nurse', arm: 'ionenfaecher:9', hp: 14000, cr: 45000, way: 'acht', call: 'drone', every: 5 },
+          name: 'Rolling Mill', welt: 1, guard: { type: 'brutschiff', name: 'Nurse', arm: 'blase_gewehr_streu:9', hp: 14000, cr: 45000, way: 'acht', call: 'drone', every: 5 },
           terrain: [
             { kind: 'takt', t: 0 },
             { kind: 'spiegel', t: 3, x: 0.28, w: 120, a: 50, speed: 66 }, { kind: 'spiegel', t: 3, x: 0.72, w: 120, a: -50, speed: 66 },

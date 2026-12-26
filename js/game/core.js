@@ -327,7 +327,7 @@
   /* Schaltet Waffen wie ein Mensch, der auf die Balken achtet: ab 85 Hitze oder 25 % Energie geht die ungünstigste aus, unter 45 und über
      60 % kommt sie wieder. Mindestens eine bleibt an, außer die Energie ist dringend knapp (dann ruhen auch die Superwaffen: S.spar). */
   function schalten(p) {
-    const q = p.energy / S.st.energyCap, l = S.weapons.filter(function (w) { return !w.charge && w.form !== 'aura'; }), an = l.filter(function (w) { return w.on; });
+    const q = p.energy / S.st.energyCap, l = S.weapons.filter(function (w) { return !w.charge; }), an = l.filter(function (w) { return w.on; });
     S.spar = q <= 0.12 || (S.spar && q < 0.4);
     const heiss = p.heat > 85 && !p.overheat, last = heiss ? 'heat' : 'draw';
     if ((heiss || q <= 0.25) && an.length > (q <= 0.12 ? 0 : 1)) {
@@ -369,7 +369,7 @@
     }
     const w0 = S.weapons.filter(function (w) { return w.haupt; })[0] || S.weapons.filter(function (w) { return !w.dir; })[0] || S.weapons[0];   // die Waffe, mit der er zielt: Hauptfassung, sonst eine nach vorn
     if (tg.e) tg.x = tg.e.x + (tg.e.pvx || 0) * (w0 && w0.form !== 'beam' ? Math.min(0.6, (p.y - tg.e.y) / w0.speed) : 0) + PS.err;
-    if (tg.e && S.weapons.every(function (w) { return w.form === 'front' && !w.fern; })) tg.home = Math.max(V.H * 0.45, Math.min(V.H - V.bot - 32, tg.e.y + S.weapons[0].reach * 0.6));   // Stoßwelle: nah heran
+    if (tg.e && S.weapons.every(function (w) { return w.form === 'front'; })) tg.home = Math.max(V.H * 0.45, Math.min(V.H - V.bot - 32, tg.e.y + S.weapons[0].reach * 0.6));   // Stoßwelle: nah heran
     if (tg.e && S.weapons.every(function (w) { return w.form === 'flame'; })) tg.home = Math.max(V.H * 0.45, Math.min(V.H - V.bot - 32, tg.e.y + 125));
     let ud = 1e9;
     for (const u of S.pickups) {

@@ -6,8 +6,8 @@
 
   /* ---------- Aussehen der Geschosse ----------
      Jede Waffe hat eine eigene Farbe (color), eine Kernfarbe (c2) und eine Form, die sich aus ihren Zutaten ergibt
-     (tg = enthaltene Basiswaffen): Gewehr = lange Nadel, Streulauf = Raute/Ring, Kanone = kurze Kapsel bzw. Außenring,
-     Laser = Funkelkreuz/Seitenlinien, Flammen = Glutschweif/Zackenkranz, Energieblase = Halo. */
+     (tg = ihre Bausteine): Sniper = lange Nadel, Scattergun = Raute/Ring, Rapid Fire = kurze Kapsel bzw. Außenring, Energiestrahl als Puls = kurzer
+     Lichtbolzen, Licht = Funkelkreuz und Prismenschweif, Feuer = Glutschweif/Zackenkranz, Energiekugel = Halo. */
   /* Feste Längen und Strichstärken gelten mal b.z (Größenfaktor SP.SIZE.shot; ohne Angabe 1: Icons, Gegner). */
   const NOTAG = {};
   function rainbow(t, ph) { return 'hsl(' + Math.floor((t * 260 + (ph || 0) * 57) % 360) + ',100%,62%)'; }
@@ -24,7 +24,7 @@
   }
   /* Wellenbahn: Schweif entlang des Wegs, den das Geschoss wirklich geflogen ist */
   function drawWave(c, b, ux, uy, sp, c2) {
-    const A = b.homing ? b.wave * SP.TRAITS.base.welle.such * (b.amp === undefined ? 1 : b.amp) : b.wave, f = b.takt || 11, o0 = A * Math.sin(f * b.age), n = Math.min(9, b.age / 0.022 | 0);
+    const A = b.homing ? b.wave * SP.FORMER.such * (b.amp === undefined ? 1 : b.amp) : b.wave, f = b.takt || 11, o0 = A * Math.sin(f * b.age), n = Math.min(9, b.age / 0.022 | 0);
     if (n < 2) return;
     c.strokeStyle = c2; c.lineCap = 'round';
     for (let s = 0; s < 2; s++) {   // vorn kräftig, hinten dünn
@@ -49,7 +49,7 @@
       for (let i = 1; i <= 5; i++) { const o = (i % 2 ? 1 : -1) * (3 + 4 * Math.abs(Math.sin(i * 2.7 + k))) * z, d = i * (3 * z + r); c.lineTo(x - ux * d - uy * o, y - uy * d + ux * o); }
       c.stroke(); c.globalAlpha = 0.35; c.strokeStyle = '#8f3dff'; c.lineWidth = 4.5 * z; c.stroke();
     }
-    if (g.laser) {   // Licht zerfällt hinter dem Geschoss in seine Farben
+    if (g.licht && !g.strahl) {   // Licht zerfällt hinter dem Geschoss in seine Farben; ein Laserpuls bleibt ein gerader Strich
       const P = SP.STOFF.prisma, L = 20 * z + r * 3; c.lineWidth = Math.max(1.4 * z, r * 0.45);
       for (let i = 0; i < 3; i++) { const o = (i - 1) * (3.4 * z + r * 0.7); c.globalAlpha = 0.7; c.strokeStyle = P[i]; c.beginPath(); c.moveTo(x - ux * r, y - uy * r); c.lineTo(x - ux * L - uy * o, y - uy * L + ux * o); c.stroke(); }
     }
@@ -140,7 +140,7 @@
     const sp = Math.sqrt(b.vx * b.vx + b.vy * b.vy) || 1, ux = b.vx / sp, uy = b.vy / sp, r = b.r, x = b.x, y = b.y;
     const bahn = b.wave && b.age !== undefined && b.dmg !== undefined;   // im Icon stehen drei Punkte für die Welle
     if (bahn) drawWave(c, b, ux, uy, sp, c2);
-    if (g.eis || g.blitz || g.laser || g.flamme) { drawTail(c, b, g, t, ux, uy); if (g.eis || g.blitz) gfx.shotElement(c, b, t); }
+    if (g.eis || g.blitz || g.licht || g.flamme) { drawTail(c, b, g, t, ux, uy); if (g.eis || g.blitz) gfx.shotElement(c, b, t); }
     if (g.lader) drawChargeShot(c, b, t, col, c2, ux, uy);   // Kanone: Leuchtschweif und Stoßring
     if (g.flamme) {   // Glutschweif hinter dem Geschoss
       const L = r * (3.2 + 1.6 * Math.sin(t * 40 + ph)), w = r * 0.9;
@@ -164,7 +164,7 @@
         c.globalAlpha = 1; c.fillStyle = c2; c.beginPath(); c.arc(x, y, r * 0.5, 0, TAU); c.fill();
       }
       if (g.kanone) { c.globalAlpha = 0.6; c.strokeStyle = col; c.lineWidth = 1.3 * z; c.beginPath(); c.arc(x, y, r * 1.75, 0, TAU); c.stroke(); }
-      if (g.laser) {            // rotierendes Funkelkreuz
+      if (g.licht) {            // rotierendes Funkelkreuz
         const a = t * 6 + ph, L = r * 2.2;
         c.globalAlpha = 0.9; c.strokeStyle = c2; c.lineWidth = 1.4 * z; c.beginPath();
         c.moveTo(x - Math.cos(a) * L, y - Math.sin(a) * L); c.lineTo(x + Math.cos(a) * L, y + Math.sin(a) * L);
@@ -192,6 +192,11 @@
       if (g.gewehr) { const L = Math.min(30, sp * 0.03) * z; c.globalAlpha = 0.6; c.strokeStyle = col; c.lineWidth = r * 0.8; c.beginPath(); c.moveTo(x, y); c.lineTo(x - ux * L, y - uy * L); c.stroke(); }
       if (g.kanone) { c.globalAlpha = 0.5; c.fillStyle = col; c.beginPath(); c.arc(x - ux * r * 2.3, y - uy * r * 2.3, r * 0.6, 0, TAU); c.fill(); }
       drawBall(c, b, t, r * 1.3, col, c2, Math.atan2(uy, ux), true);
+    } else if (g.strahl) {      // Puls eines Strahls: ein kurzer gerader Lichtbolzen
+      const L = 21 * z + r;
+      c.globalAlpha = 0.3; c.strokeStyle = col; c.lineWidth = r * 2.6; c.beginPath(); c.moveTo(x + ux * L * 0.3, y + uy * L * 0.3); c.lineTo(x - ux * L, y - uy * L); c.stroke();
+      c.globalAlpha = 0.95; c.lineWidth = r * 1.25; c.stroke();
+      c.globalAlpha = 1; c.strokeStyle = c2; c.lineWidth = r * 0.55; c.beginPath(); c.moveTo(x + ux * L * 0.25, y + uy * L * 0.25); c.lineTo(x - ux * L * 0.8, y - uy * L * 0.8); c.stroke();
     } else if (g.drohne && b.form !== 'orb' && !g.gewehr && !g.streu && !g.kanone) {   // kleine Dreiecksdrohne
       const a = r * 2.1, w = r * 1.5;
       c.globalAlpha = 0.95; c.strokeStyle = col; c.lineWidth = 1.8; c.beginPath();
@@ -213,12 +218,6 @@
     } else {                    // einfache Kugel (Wingmen, Skill)
       c.globalAlpha = 0.9; c.fillStyle = col; c.beginPath(); c.arc(x, y, r * 1.2, 0, TAU); c.fill();
       c.globalAlpha = 1; c.fillStyle = c2; c.beginPath(); c.arc(x, y, r * 0.55, 0, TAU); c.fill();
-    }
-    if (g.laser || g.strahl) {            // zwei Seitenlinien wie ein Energiebolzen
-      const L = 12 * z, w = r * 1.5;
-      c.globalAlpha = 0.8; c.strokeStyle = c2; c.lineWidth = 1.2 * z; c.beginPath();
-      c.moveTo(x - uy * w, y + ux * w); c.lineTo(x - uy * w - ux * L, y + ux * w - uy * L);
-      c.moveTo(x + uy * w, y - ux * w); c.lineTo(x + uy * w - ux * L, y - ux * w - uy * L); c.stroke();
     }
     if (g.blase) { c.globalAlpha = 0.55; c.strokeStyle = c2; c.lineWidth = 1.3 * z; c.beginPath(); c.arc(x, y, r * 1.9, 0, TAU); c.stroke(); }
   }
@@ -324,17 +323,32 @@
 
   /* ---------- Icons fürs Inventar ----------
      Das Icon einer Waffe zeigt ihre echten Geschosse (dieselben Zeichenroutinen wie im Flug), schräg nach rechts oben. */
+  /* Lose Bausteine ohne eigenen Schuss: die Stoffe, der Gummiball und der Miniaturizer (großer Kreis, vier Pfeile, kleiner Punkt) */
+  const stoff = function (c, w) { gfx.element(c, w.id, 32, w.id === 'licht' ? 32 : 26, w.id === 'licht' ? 0.5 : 0.85, 0.2); };
+  const LOSE = {
+    licht: stoff, flamme: stoff, blitz: stoff, eis: stoff,
+    gummi: function (c, w) { drawBall(c, { x: 32, y: 32, ph: 0.6 }, 0.3, 17, w.color, w.c2, 0, true); },
+    mini: function (c, w) {
+      c.strokeStyle = w.color; c.lineWidth = 2; c.globalAlpha = 0.45; c.setLineDash([5, 5]); c.beginPath(); c.arc(32, 32, 25, 0, TAU); c.stroke(); c.setLineDash([]);
+      c.globalAlpha = 0.95; c.lineWidth = 3; c.lineJoin = 'round'; c.beginPath();
+      for (let i = 0; i < 4; i++) { const a = TAU / 8 + i * TAU / 4, u = Math.cos(a), v = Math.sin(a), p = function (r, o) { return [32 + u * r - v * o, 32 + v * r + u * o]; }, s = p(26, 0), e = p(12, 0), l = p(18, -5), r = p(18, 5); c.moveTo(s[0], s[1]); c.lineTo(e[0], e[1]); c.moveTo(l[0], l[1]); c.lineTo(e[0], e[1]); c.lineTo(r[0], r[1]); }
+      c.stroke();
+      c.globalAlpha = 1; c.fillStyle = w.c2; c.beginPath(); c.arc(32, 32, 5, 0, TAU); c.fill();
+    }
+  };
   gfx.drawWeaponIcon = function (c, k, s) {
-    const w = SP.buildWeapon(k), n = Math.min(w.count, 3), A = -Math.PI / 4, ox = 13, oy = 51;
+    const w = SP.buildWeapon(k), A = -Math.PI / 4, ox = 13, oy = 51;
     c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, s, s);
     c.save(); c.scale(s / 64, s / 64); c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
-    if (w.form === 'aura') { gfx.element(c, w.id, 32, w.id === 'licht' ? 32 : 26, w.id === 'licht' ? 0.5 : 0.85, 0.2);  c.restore(); return; }
-    const base = { color: w.color, c2: w.c2, c3: w.c3, tg: w.tg, rb: false, ph: 0.6, form: w.form };
+    if (w.form === 'teil') {
+      if (LOSE[w.id]) { LOSE[w.id](c, w); c.restore(); c.globalAlpha = 1; return; }
+      Object.assign(w, { form: 'bullet', count: w.id === 'streu' ? 3 : 1, arc: 0.4, rate: w.id === 'kanone' ? 9 : 1, size: w.id === 'lader' ? 1.8 : 1 });   // loser Zusatz: sein Zeichen ist der Schuss, den er macht
+    }
+    const n = Math.min(w.count, 3), base = { color: w.color, c2: w.c2, c3: w.c3, tg: w.tg, rb: false, ph: 0.6, form: w.form };
     for (let i = 0; i < n; i++) {
       const a = A + (n > 1 ? (i / (n - 1) - 0.5) * Math.max(0.6, Math.min(1.1, w.arc * 2)) : 0), ux = Math.cos(a), uy = Math.sin(a);
       if (w.form === 'front') {   // Druckfront: läuft von unten links nach oben rechts, mehrere hintereinander
-        gfx.drawFront(c, Object.assign({}, base, w.fern ? { x: 32, y: 32, a: A, arc: Math.PI * 2, r: 23 - i * 8, R: 60 } : { x: ox - 2, y: oy + 2, a: A, arc: Math.min(1.5, Math.max(0.55, w.arc)), r: 46 - i * 12, R: 90 }, { z: 0.95, symbol: n > 1 ? 1 : 2, out: 0, tier: 0 }), 0.3, A + (w.wave ? 0.22 : 0), 1);
-        if (w.fern) { c.globalAlpha = 1; c.fillStyle = '#ffffff'; c.beginPath(); c.arc(32, 32, 3.2, 0, TAU); c.fill(); }
+        gfx.drawFront(c, Object.assign({}, base, { x: ox - 2, y: oy + 2, a: A, arc: Math.min(1.5, Math.max(0.55, w.arc)), r: 46 - i * 12, R: 90 }, { z: 0.95, symbol: n > 1 ? 1 : 2, out: 0, tier: 0 }), 0.3, A + (w.wave ? 0.22 : 0), 1);
       } else if (w.rail) {   // Spur und an ihrem Ende das Geschoss
         railLine(c, Object.assign({}, base, { x: ox, y: oy, a: a, len: 44, half: 5 + w.width, bright: 1.5 }), 0.2, 11);
         const x = ox + ux * 47, y = oy + uy * 47; c.globalAlpha = 1; c.fillStyle = '#ffffff';

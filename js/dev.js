@@ -56,7 +56,7 @@
       if (keys.length) { SP.ui.bench.set(keys[0], keys[1]); SP.ui.wsTab('werkbank'); }
       if (q.get('pick') && SP.recipeOf(q.get('pick').split(':')[0])) { SP.ui.actions.pickRecipe(q.get('pick').split(':')[0]); for (let i = 1; i < (+q.get('pick').split(':')[1] || 1); i++) SP.ui.actions.pickLvl(1); }
       if (SP.ui.view() !== 'menu') SP.ui.render();
-      if (q.get('abschluss')) { s.bilanz = { t: 6420, fluege: 41, abschuesse: 7312, waffen: { supernova: 2710, gauss: 1900 }, teil: false }; SP.ui.abschluss(q.get("abschluss") === "2" ? null : { earned: 640000, bonus: 810000 }); }
+      if (q.get('abschluss')) { s.bilanz = { t: 6420, fluege: 41, abschuesse: 7312, waffen: { explosiv: 2710, rail: 1900 }, teil: false }; SP.ui.abschluss(q.get("abschluss") === "2" ? null : { earned: 640000, bonus: 810000 }); }
       if (q.get('build')) { const b = document.querySelector('.b-act .btn.pri'); if (b) b.click(); }
     }, 0);
   });

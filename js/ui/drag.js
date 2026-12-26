@@ -33,7 +33,7 @@
     if (b[0] === 's') {                       // Waffe auf Fassung: ausrüsten bzw. Fassungen tauschen
       if (a[0] !== 's') { UI.fit.install(k, +b[1]); return; }
       const r = SP.act.swapSlots(+a[1], +b[1]);
-      if (r.why === 'leicht') W.refuse(r.why);
+      if (r.why === 'leicht' || r.why === 'teil') W.refuse(r.why);
     } else if (b[0] === 'inv' || a[0] === 's') {   // aus einer Fassung zurück ins Lager – auch wenn es auf einer Kachel landet
       if (a[0] === 's') SP.act.unequip(+a[1]);
     } else if (b[0] === 'w') {                // Waffe auf Waffe: Abkürzung mit den Regeln der Werkbank

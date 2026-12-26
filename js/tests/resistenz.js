@@ -7,13 +7,13 @@
     const st = function (id) { return X.stoffe(SP.buildWeapon(id + ':1').tg).join('+'); }, w = function (tg, dps, burn) { const g = {}; tg.split(',').forEach(function (b) { if (b) g[b] = true; }); return { tg: g, dps: dps, burn: burn || 0 }; };
 
     /* Einteilung */
-    const e1 = ['brandhagel', 'napalm', 'funkenhagel', 'laser', 'rail', 'frostkugel', 'blase', 'strahl', 'stoss', 'kanone', 'gewehr', 'hitze', 'supernova', 'flammenwerfer', 'blase_stoss'].map(st).join(' ');
-    ok('RS Einteilung nach Bausteinen: Rohstoffe vor Trägern, mehrere Rohstoffe zusammen, sonst Kugel [' + e1 + ']', e1 === 'feuer feuer blitz licht licht eis energie energie druck kugel kugel feuer+licht feuer+licht feuer energie' &&
-      Object.keys(SP.MODULES).every(function (id) { const s = X.stoffe(SP.buildWeapon(id + ':1').tg); return s.length > 0 && s.every(function (k) { return X.von[k]; }); }));
-    const a = X.lage([w('flamme', 100)]), b = X.lage([w('flamme', 100), w('eis', 100), w('kanone', 100)]), c = X.lage([w('eis', 100), w('flamme', 100)]), d = X.lage([w('kanone', 36), w('eis', 32), w('blitz', 32)]), e2 = X.lage([w('kanone', 34), w('eis', 33), w('blitz', 33)]),
-      f = X.lage([w('laser,flamme', 100), w('kanone', 100), w('eis', 100)]), g = X.lage([w('kanone,flamme', 20, 30), w('eis', 40), w('kanone', 40), w('blitz', 40)]), leer = X.lage([]);
-    ok('RS stärkster Stoff: einseitig 100 %, drei gleich starke keiner, Gleichstand nach Rangfolge, Schwelle ' + R.anteil, a.stoff === 'feuer' && nah(a.anteil, 1) && b.stoff === '' && b.vorn === 'feuer' && nah(b.anteil, 1 / 3) && c.stoff === 'feuer' && nah(c.anteil, 0.5) && d.stoff === 'kugel' && e2.stoff === '' && leer.stoff === '' && leer.anteil === 0);
-    ok('RS eine Fusion aus zwei Rohstoffen zählt je zur Hälfte, der stärkste Brand kommt zum Feuer', f.stoff === '' && nah(f.je.feuer, 50) && nah(f.je.licht, 50) && f.vorn === 'eis' && g.stoff === '' && nah(g.je.feuer, 50) && g.vorn === 'feuer' && nah(g.summe, 170) && X.lage([w('kanone,flamme', 20, 60), w('eis', 40), w('kanone', 40)]).stoff === 'feuer');
+    const e1 = ['blase_flamme_kanone', 'explosiv', 'blase_blitz_kanone', 'laser', 'rail', 'frostkugel', 'blase', 'strahl', 'stoss', 'blase_kanone', 'blase_gummi_gewehr', 'schwarzesonne', 'flammenwerfer', 'stoss_flamme'].map(st).join(' ');
+    ok('RS Einteilung nach Bausteinen: das Element vor dem Kern, die zwei Elemente der Beute zusammen [' + e1 + ']', e1 === 'feuer feuer blitz licht licht eis energie energie druck energie energie feuer+licht feuer feuer' &&
+      Object.keys(SP.MODULES).filter(SP.istWaffe).every(function (id) { const s = X.stoffe(SP.buildWeapon(id + ':1').tg); return s.length > 0 && s.every(function (k) { return X.von[k]; }); }));
+    const a = X.lage([w('flamme', 100)]), b = X.lage([w('flamme', 100), w('eis', 100), w('blase', 100)]), c = X.lage([w('eis', 100), w('flamme', 100)]), d = X.lage([w('blase', 36), w('eis', 32), w('blitz', 32)]), e2 = X.lage([w('blase', 34), w('eis', 33), w('blitz', 33)]),
+      f = X.lage([w('licht,flamme', 100), w('blase', 100), w('eis', 100)]), g = X.lage([w('blase,flamme', 20, 30), w('eis', 40), w('blase', 40), w('blitz', 40)]), leer = X.lage([]);
+    ok('RS stärkster Stoff: einseitig 100 %, drei gleich starke keiner, Gleichstand nach Rangfolge, Schwelle ' + R.anteil, a.stoff === 'feuer' && nah(a.anteil, 1) && b.stoff === '' && b.vorn === 'feuer' && nah(b.anteil, 1 / 3) && c.stoff === 'feuer' && nah(c.anteil, 0.5) && d.stoff === 'energie' && e2.stoff === '' && leer.stoff === '' && leer.anteil === 0);
+    ok('RS eine Waffe aus zwei Elementen zählt je zur Hälfte, der stärkste Brand kommt zum Feuer', f.stoff === '' && nah(f.je.feuer, 50) && nah(f.je.licht, 50) && f.vorn === 'eis' && g.stoff === '' && nah(g.je.feuer, 50) && g.vorn === 'feuer' && nah(g.summe, 170) && X.lage([w('blase,flamme', 20, 60), w('eis', 40), w('blase', 40)]).stoff === 'feuer');
 
     /* Wo sie gilt */
     const L = { boss: 'hydra' }, sonder = SP.EINSAETZE.concat(SP.PROBEN).filter(function (s) { return X.gilt(Object.assign({}, SP.LEVELS[s.m], s.karte), 9, s.eigen ? null : SP.SHIPS[s.schiff]); }).map(function (s) { return s.id; });
@@ -28,23 +28,23 @@
     const ziel = function (S, art) { S.enemies.length = 0; const q = sys.spawnEnemy('panzer', 200, 200); q.def = Object.assign(Object.create(q.def), { ai: '', speed: 0, fire: null, guard: null, split: null, schild: null }); q.hp = q.maxhp = 1e5; if (art) q[art] = true; return q; };
     const hau = function (q, id, n) { const h = q.hp; sys.woher = id ? SP.buildWeapon(id + ':1') : null; sys.damage(q, n, false); sys.woher = null; return Math.round((h - q.hp) * 1000) / 1000; };
     const ro = SP.saveReadonly, KEY = SP.META.saveKey, kept = localStorage.getItem(KEY); SP.saveReadonly = false;   // mit Flugschreiber (S.ber); der gespeicherte Stand bleibt, wie er war
-    let S = flug(M, ['brandhagel:3', 'napalm:2']), q = ziel(S, 'boss'); SP.saveReadonly = ro; if (kept === null) localStorage.removeItem(KEY); else localStorage.setItem(KEY, kept);
-    const r1 = [hau(q, 'brandhagel', 100), hau(q, 'kanone', 100), hau(q, 'hitze', 100), hau(q, 'frostkugel', 100)]; q.burn = 5; q.burnT = 3; r1.push(hau(q, null, 10)); q.burnT = 0; r1.push(hau(q, null, 10));
-    sys.mVon = SP.buildWeapon('napalm:1'); r1.push(hau(q, null, 50)); sys.mVon = 'Fähigkeit'; q.burnT = 3; r1.push(hau(q, null, 50)); sys.mVon = null; q.burnT = 0;
-    ok('RS am Boss: Feuer −40 %, Fusion mit Licht −20 %, Brand −40 %, späte Explosion der Feuerwaffe −40 %, alles andere voll [' + r1.join(' ') + ']', r1.join(' ') === '60 100 80 100 6 10 30 50' && S.res.stoff === 'feuer' && nah(S.res.ab, 40 + 20 + 4 + 20) && q.resT === S.t);
-    const n = ziel(S), wa = ziel(S, 'guard'), r2 = [hau(n, 'brandhagel', 100), hau(wa, 'brandhagel', 100)], ab = S.res.ab;
-    const eigen = ziel(S, 'boss'); eigen.def = Object.assign(Object.create(eigen.def), { treffer: function (x, v) { return v; } }); r2.push(hau(eigen, 'brandhagel', 100));
+    let S = flug(M, ['blase_flamme_kanone_streu:3', 'blase_flamme_kanone:2']), q = ziel(S, 'boss'); SP.saveReadonly = ro; if (kept === null) localStorage.removeItem(KEY); else localStorage.setItem(KEY, kept);
+    const r1 = [hau(q, 'blase_flamme_kanone_streu', 100), hau(q, 'blase_kanone', 100), hau(q, 'schwarzesonne', 100), hau(q, 'frostkugel', 100)]; q.burn = 5; q.burnT = 3; r1.push(hau(q, null, 10)); q.burnT = 0; r1.push(hau(q, null, 10));
+    sys.mVon = SP.buildWeapon('blase_flamme_kanone:1'); r1.push(hau(q, null, 50)); sys.mVon = 'Fähigkeit'; q.burnT = 3; r1.push(hau(q, null, 50)); sys.mVon = null; q.burnT = 0;
+    ok('RS am Boss: Feuer −40 %, Beute aus Feuer und Licht −20 %, Brand −40 %, späte Explosion der Feuerwaffe −40 %, alles andere voll [' + r1.join(' ') + ']', r1.join(' ') === '60 100 80 100 6 10 30 50' && S.res.stoff === 'feuer' && nah(S.res.ab, 40 + 20 + 4 + 20) && q.resT === S.t);
+    const n = ziel(S), wa = ziel(S, 'guard'), r2 = [hau(n, 'blase_flamme_kanone_streu', 100), hau(wa, 'blase_flamme_kanone_streu', 100)], ab = S.res.ab;
+    const eigen = ziel(S, 'boss'); eigen.def = Object.assign(Object.create(eigen.def), { treffer: function (x, v) { return v; } }); r2.push(hau(eigen, 'blase_flamme_kanone_streu', 100));
     ok('RS Wächter, normale Gegner und Bosse mit eigener Trefferregel bleiben frei [' + r2.join(' ') + ']', r2[1] === 100 && r2[2] === 100 && Math.abs(r2[0] - 100 * (SP.SCHADEN_NORMAL[S.stufe - 1] || 1)) < 0.01 && S.res.ab === ab);
     /* Panzerung des Bosses zuerst, dann die Resistenz: genau −40 % von dem, was sonst ankäme */
-    const pz = function (id) { const z = ziel(S, 'boss'); z.def = Object.assign(Object.create(z.def), { zeit: 50 }); z.hp = z.maxhp = 20000; return hau(z, id, 5000); }, voll = pz('kanone'), halb = pz('brandhagel');
+    const pz = function (id) { const z = ziel(S, 'boss'); z.def = Object.assign(Object.create(z.def), { zeit: 50 }); z.hp = z.maxhp = 20000; return hau(z, id, 5000); }, voll = pz('blase_kanone'), halb = pz('blase_flamme_kanone_streu');
     ok('RS nach der Panzerung: ' + halb + ' von ' + voll, voll < 5000 && nah(halb, voll * (1 - R.minus)));
 
     /* Was der Stoff im Feld zurücklässt, trifft den Boss nur halb und bleibt von der Resistenz frei: Brandfleck, Splitter */
-    const fw = SP.buildWeapon('brandhagel:3'), fq = ziel(S, 'boss'), ab1 = S.res.ab, h1 = fq.hp; S.felder = [{ k: 'flamme', w: fw, x: fq.x, y: fq.y, r: 40, t0: S.t, t1: S.t + 2, ph: 0 }]; sys.updateFelder(0.1); S.felder = [];
-    const fleck = h1 - fq.hp, soll = fw.dps * SP.STOFF.flamme.anteil * 0.1 * SP.STOFF.boss; sys.wo = { scherbe: true }; const sch = hau(fq, 'brandhagel', 100); sys.wo = null;
-    ok('RS Brandfleck und Splitter bleiben frei: keine doppelte Strafe [' + Math.round(fleck * 100) / 100 + ' von ' + Math.round(soll * 100) / 100 + ', Splitter ' + sch + ']', soll > 0 && nah(fleck, soll) && sch === 100 && S.res.ab === ab1 && hau(fq, 'brandhagel', 100) === 60);
+    const fw = SP.buildWeapon('blase_flamme_kanone_streu:3'), fq = ziel(S, 'boss'), ab1 = S.res.ab, h1 = fq.hp; S.felder = [{ k: 'flamme', w: fw, x: fq.x, y: fq.y, r: 40, t0: S.t, t1: S.t + 2, ph: 0 }]; sys.updateFelder(0.1); S.felder = [];
+    const fleck = h1 - fq.hp, soll = fw.dps * SP.STOFF.flamme.anteil * 0.1 * SP.STOFF.boss; sys.wo = { scherbe: true }; const sch = hau(fq, 'blase_flamme_kanone_streu', 100); sys.wo = null;
+    ok('RS Brandfleck und Splitter bleiben frei: keine doppelte Strafe [' + Math.round(fleck * 100) / 100 + ' von ' + Math.round(soll * 100) / 100 + ', Splitter ' + sch + ']', soll > 0 && nah(fleck, soll) && sch === 100 && S.res.ab === ab1 && hau(fq, 'blase_flamme_kanone_streu', 100) === 60);
 
-    const sq = ziel(S, 'boss'); sys.schildAn(sq, { teil: 0.5, rate: 0 }); const A = SP.schildArt(SP.buildWeapon('brandhagel:1').tg), s0 = sq.sch, ab2 = S.res.ab, hs = hau(sq, 'brandhagel', 100);
+    const sq = ziel(S, 'boss'); sys.schildAn(sq, { teil: 0.5, rate: 0 }); const A = SP.schildArt(SP.buildWeapon('blase_flamme_kanone_streu:1').tg), s0 = sq.sch, ab2 = S.res.ab, hs = hau(sq, 'blase_flamme_kanone_streu', 100);
     ok('RS solange der Schild des Bosses steht, gilt nur dessen Regel [Schild −' + Math.round(s0 - sq.sch) + ']', !A.dring && hs === 0 && nah(s0 - sq.sch, 100 * A.brech) && S.res.ab === ab2);
 
     /* Flugbericht: Stoff, Anteil, Abzug und abgehaltener Schaden; alte Berichte ohne diese Felder bleiben lesbar */
@@ -55,15 +55,15 @@
     ok('RS ein Bericht ohne die neuen Felder bleibt lesbar', w0.resist === 0 && w0.listen.res === null && alt === '' && w0.schaden === 100);
 
     /* Stufen und Ausnahmen im Flug (S.stufe, nicht S.idx) */
-    const je = SP.LEVELS.map(function (l, i) { flug(i, ['brandhagel:1']); return sys.resStand().stoff ? i + 1 : 0; }).filter(Boolean).join();
-    S = flug(M, ['brandhagel:1']); const an = sys.resStand().stoff; S.res = undefined; S.stufe = 2; const tief = sys.resStand().stoff; S.res = undefined; S.stufe = 6; S.L = Object.assign({}, S.L, { spiegel: true }); const sp = sys.resStand().stoff; S.res = undefined; S.L = Object.assign({}, S.L, { spiegel: false }); S.test = true; const tg = sys.resStand().stoff; S.test = false;
+    const je = SP.LEVELS.map(function (l, i) { flug(i, ['blase_flamme_kanone_streu:1']); return sys.resStand().stoff ? i + 1 : 0; }).filter(Boolean).join();
+    S = flug(M, ['blase_flamme_kanone_streu:1']); const an = sys.resStand().stoff; S.res = undefined; S.stufe = 2; const tief = sys.resStand().stoff; S.res = undefined; S.stufe = 6; S.L = Object.assign({}, S.L, { spiegel: true }); const sp = sys.resStand().stoff; S.res = undefined; S.L = Object.assign({}, S.L, { spiegel: false }); S.test = true; const tg = sys.resStand().stoff; S.test = false;
     S.res = undefined; S.ship = Object.assign({}, S.ship, { leih: true }); const leih = sys.resStand().stoff;
     ok('RS im Flug: in den elf Missionen nur in ' + je + ' (nicht in 1 und 2, im Schleichflug, im Leihflug, in Kernschmelze, Spiegelbild und Echo), nichts unter Stufe 3, im Testgelände und mit Leihflugzeug', je === '4,6,8,11' && an === 'feuer' && tief === '' && sp === '' && tg === '' && leih === '');
-    S = flug(M, ['brandhagel:1', 'frostkugel:1', 'kanone:1', 'funkenhagel:1', 'laser:1']); const mix = sys.resStand(); q = ziel(S, 'boss');
-    ok('RS gemischt gerüstet: kein Stoff klar vorn, keine Resistenz (stärkster Anteil ' + Math.round(100 * mix.anteil) + ' %)', mix.stoff === '' && mix.anteil < R.anteil && hau(q, 'brandhagel', 100) === 100 && q.resT === undefined);
+    S = flug(M, ['explosiv:1', 'frostkugel:1', 'blase_kanone:1', 'blase_blitz_kanone:1', 'laser:1']); const mix = sys.resStand(); q = ziel(S, 'boss');
+    ok('RS gemischt gerüstet: kein Stoff klar vorn, keine Resistenz (stärkster Anteil ' + Math.round(100 * mix.anteil) + ' %)', mix.stoff === '' && mix.anteil < R.anteil && hau(q, 'blase_flamme_kanone_streu', 100) === 100 && q.resT === undefined);
 
     /* Offen gezeigt: Ansage beim Auftritt, Zeichen an der Lebensleiste, Wort am Boss; der Zufall bleibt unberührt */
-    const zufall = SP.rng; let gezogen = 0; S = flug(M, ['brandhagel:3']); sys.spawnBoss(); const boss = S.boss, warn = S.banner && S.banner.txt;
+    const zufall = SP.rng; let gezogen = 0; S = flug(M, ['blase_flamme_kanone_streu:3']); sys.spawnBoss(); const boss = S.boss, warn = S.banner && S.banner.txt;
     SP.rng = function () { gezogen++; return zufall(); };
     sys.bossCheck(); const ban = S.banner || {}; sys.hud(); const zei = document.getElementById('hud-bossres'), z1 = zei && !zei.hidden ? zei.textContent : '';
     S.t += 1; const h = boss.hp; sys.woher = S.weapons[0]; sys.damage(boss, 10, false); sys.woher = null; sys.bossCheck(); const wort = S.texts.filter(function (x) { return x.txt === 'RESIST'; }).length;
@@ -71,13 +71,13 @@
     SP.rng = zufall;
     ok('RS Auftritt: Ansage als zweite Zeile der Warnung, Zeichen an der Lebensleiste [' + ban.zwei + ' | ' + z1 + ']', ban.txt === warn && ban.warn && ban.zwei === 'RESISTS FIRE −40%' && ban.zweiF === X.von.feuer.farbe && ban.life >= R.zeigen.ansage && z1 === 'FIRE −40%');
     ok('RS abgeschwächter Treffer: Wort am Boss, höchstens alle ' + R.zeigen.wort + ' s, ohne Zufall', wort === 1 && wort2 === 1 && boss.resT === S.t && nah(h - boss.hp, 20 * (1 - R.minus)) && gezogen === 0);
-    S = flug(M, ['brandhagel:1', 'frostkugel:1', 'kanone:1', 'funkenhagel:1', 'laser:1']); sys.spawnBoss(); sys.bossCheck(); sys.hud();
+    S = flug(M, ['explosiv:1', 'frostkugel:1', 'blase_kanone:1', 'blase_blitz_kanone:1', 'laser:1']); sys.spawnBoss(); sys.bossCheck(); sys.hud();
     ok('RS ohne Resistenz: keine Ansage, kein Zeichen', !S.banner.zwei && zei.hidden);
 
     /* Missionsvorschau */
     G.stop(); SP.resetSave(); SP.save.unlocked = SP.LEVELS.length; SP.LEVELS.slice(0, 3).forEach(function (l) { SP.save.completed[l.id] = true; });   // gewählt ist dann die Zitadelle
     const v0 = X.vorschau(0), v9 = X.vorschau(SP.LEVELS.length - 1), aus = ['schleich', 'ez-morgenstern', 'kernschmelze', 'spiegelbild', 'echo'].every(function (id) { return X.vorschau(SP.missionIdx(id)) === null; }), root = document.createElement('div'); root.innerHTML = SP.ui.views.kampagne(); SP.ui.views.kampagne.after(root); const hin = root.querySelector('.ka-b > .ka-res');
-    ok('RS Missionsvorschau: Hinweis ab Stufe ' + R.abStufe + ' mit dem Stoff des eingebauten Waffensatzes [' + (hin ? hin.textContent : '') + ']', v0 === null && X.vorschau(1) === null && aus && v9 && v9.stoff === 'kugel' && hin && hin.textContent === 'BOSS RESISTS KINETIC −40% · MIX WEAPONS' && !!X.vorschau(SP.LEVELS.length));
+    ok('RS Missionsvorschau: Hinweis ab Stufe ' + R.abStufe + ' mit dem Stoff des eingebauten Waffensatzes [' + (hin ? hin.textContent : '') + ']', v0 === null && X.vorschau(1) === null && aus && v9 && v9.stoff === 'energie' && hin && hin.textContent === 'BOSS RESISTS ENERGY −40% · MIX WEAPONS' && !!X.vorschau(SP.LEVELS.length));
     SP.resetSave();
   });
 })();

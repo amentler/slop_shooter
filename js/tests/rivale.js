@@ -23,7 +23,7 @@
     ok('N so klein wie das eigene Schiff', B.r * SP.SIZE.ship < 18 && B.hits.every(function (h) { return Math.abs(h[0]) + h[2] <= 23; }));
 
     /* Tarnung und Schild */
-    let e = kampf(p2), S = G.S; const schuss = function () { const b = { x: 200, y: V.H * 0.7, vx: 0, vy: -300, homing: 4.2, form: 'orb', dmg: 0, r: 3, z: 1, pierce: 0, hit: null, life: 9, max: 9, age: 0, burn: 0, explode: 0, color: '#fff', w: SP.buildWeapon('drohne:1') }; S.pb.push(b); return b; };
+    let e = kampf(p2), S = G.S; const schuss = function () { const b = { x: 200, y: V.H * 0.7, vx: 0, vy: -300, homing: 4.2, form: 'orb', dmg: 0, r: 3, z: 1, pierce: 0, hit: null, life: 9, max: 9, age: 0, burn: 0, explode: 0, color: '#fff', w: SP.buildWeapon('blase_drohne:1') }; S.pb.push(b); return b; };
     const ziel = function () { return [sys.fireAngle({ aim: true, dirA: -1.23 }, 200, V.H * 0.8), sys.fireAngle({ aimR: 900, dirA: -Math.PI / 2, speed: 900 }, e.x, V.H * 0.8)]; };
     const teil = B.phasen[0]; e.modus = 'jagd'; ok('N vor der Tarnung hat jede Zielsuche ihn im Visier', !e.tarn && sys.zielRang(e, 100) < Infinity && ziel()[0] !== -1.23);
     const getarnt = bis(25, function () { return e.tarn; }); S.pb.length = 0; e.sch = e.schMax * 0.2; const s0 = e.sch, a = ziel(), b = schuss();
@@ -35,7 +35,7 @@
     e.tarnT = 0.4; sys.damage(e, e.maxhp * 0.02); laufe(0.05); ok('N Treffer beenden sie vorzeitig: langes Fenster, mehr Schaden', !e.tarn && e.modus === 'auf' && e.mt > 2 && e.wund && e.wund.x > 1);
     S.pb.length = 0; const c = schuss(); c.x = e.x > 200 ? 60 : 340; laufe(0.3); ok('N danach findet ihn die Zielsuche wieder', sys.zielRang(e, 100) < Infinity && Math.abs(c.vx) > 20 && Math.sign(c.vx) === Math.sign(e.x - c.x) && ziel()[0] !== -1.23);
     let lud = false, vor = e.sch = e.schMax * 0.3; laufe(6, function () { if (e.tarn) return false; if (e.sch > vor + 1e-9) lud = true; vor = e.sch; }); ok('N außerhalb der Tarnung lädt der Schild nie', !lud);
-    const strahl = SP.buildWeapon('laser_drohne:1'), sm = { homing: 4, kreist: false, sturz: e, w: SP.buildWeapon('drohne:7') }; strahl.aim = true; strahl.ziel = e; e.tarn = true; ok('N auch ein gemerktes Ziel gibt die Zielsuche auf', sys.schwarm(sm, null, 0.016) !== e); e.tarn = false;
+    const strahl = SP.buildWeapon('strahl_licht_drohne:1'), sm = { homing: 4, kreist: false, sturz: e, w: SP.buildWeapon('blase_drohne:7') }; strahl.aim = true; strahl.ziel = e; e.tarn = true; ok('N auch ein gemerktes Ziel gibt die Zielsuche auf', sys.schwarm(sm, null, 0.016) !== e); e.tarn = false;
 
     e = kampf(p2, 7); S = G.S; e.tarnRuhe = 0; bis(9, function () { return e.tarn; }); const nt = bis(5, function () { return !e.tarn; }), jaeh = e.modus === 'laden' && e.jaeh === B.tarn.hiebe; let leicht = false; laufe(6, function () { if (e.modus !== 'laden') return false; leicht = leicht || e.leicht.some(function (m) { return m.k > 0 || m.n > 0; }); });
     ok('N läuft die Tarnung ungestört ab, folgt ein Überfall mit leichten und schweren Waffen, danach das Fenster', nt && jaeh && leicht && e.modus === 'offen' && !e.jaeh);
@@ -54,7 +54,7 @@
     ok('N drei, fünf, sechs Waffen; jede neue Phase beginnt getarnt', n1 === 3 && n2 === 5 && t2 && e.mehr.length === 6 && e.tarn);
     /* Die suchende Waffe: schnell und wendig, aber höchstens drei Geschosse und nur kurz */
     e.gestoert = true; e.tarnT = 0; laufe(0.1); e.modus = 'jagd'; e.mt = 0; e.tarnRuhe = 99; e.schwerI = 2; S.eb.length = 0; bis(6, function () { return S.eb.some(function (q) { return q.homing > 4; }); }); const su = S.eb.filter(function (q) { return q.homing > 0; });
-    ok('N die suchende Salve: höchstens drei Geschosse, Tempo und Drehung des Seeker Plasma Shot, ohne Stoß', su.length > 0 && su.length <= 3 && su.every(function (q) { return Math.abs(Math.hypot(q.vx, q.vy) - SP.buildWeapon('streu_blase_drohne:' + B.stufe, S.st).speed) < 1 && q.homing === 4.2 && !q.hit; }));
+    ok('N die suchende Salve: höchstens drei Geschosse, Tempo und Drehung des Seeker Plasma Shot, ohne Stoß', su.length > 0 && su.length <= 3 && su.every(function (q) { return Math.abs(Math.hypot(q.vx, q.vy) - SP.buildWeapon('blase_streu_drohne:' + B.stufe, S.st).speed) < 1 && q.homing === 4.2 && !q.hit; }));
 
     /* Beute des Endgegners */
     const waffen = function () { return S.pickups.filter(function (u) { return u.type === 'weapon'; }); }, darf = function (nr) { return waffen().every(function (u) { return ids.indexOf(u.w.id) >= 0 && u.w.lvl <= B.stufe && SP.dropLevels(nr)[u.w.lvl - 1] > 0; }); };
