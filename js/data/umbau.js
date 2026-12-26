@@ -60,19 +60,19 @@
       desc: 'Charged clouds blind your sensors, and something is catching up from behind. Watch the marked lanes.',
       stages: [
         { name: alt('nebel').stages[0].name, dmg: 1.2, guard: wache('nebel', 0),
-          feuer: { drone: { every: 2.6, type: 'down', speed: 140, dmg: 8 }, jaeger: { every: 2.3, type: 'aim', speed: 165, dmg: 10 }, schuetze: { every: 2, type: 'aim', speed: 175, dmg: 12 } },
-          einfluege: [[9.5, 'quer', 'drone', 5, 'r'], [24.5, 'schraeg', 'jaeger', 4, 'l'], [36, 'keil', 'drone', 5, 0.5]],
+          feuer: { drone: { every: 2.6, type: 'down', speed: 140, dmg: 8 }, jaeger: { every: 2, type: 'aim', speed: 165, dmg: 10 }, schuetze: { every: 1.9, type: 'aim', speed: 175, dmg: 12 } },
+          einfluege: [[14, 'keil', 'jaeger', 5, 0.5], [24.5, 'schraeg', 'jaeger', 4, 'l'], [36, 'kette', 'jaeger', 4, 0.3]],
           terrain: [{ kind: 'renner', t: 5, type: 'drone', n: 1, every: 1, x: 0.3 }, { kind: 'renner', t: 13, type: 'drone', n: 2, every: 1.3, x: 0.72 }, { kind: 'renner', t: 21, type: 'drone', n: 3, every: 0.9, x: 'p' }, { kind: 'renner', t: 31, type: 'jaeger', n: 2, every: 1, x: 'v' }],
           waves: [
-            [1, 'jaeger', 7, 0.32, 's'], [7, 'kamikaze', 6, 0.3, 'r'], [11, 'schuetze', 4, 0.6, 'v'], [16, 'drone', 14, 0.15, 'z'], [19, 'panzer', 1, 0, 0.3], [20.5, 'schuetze', 2, 0.8, 0.7],
-            [23, 'querlaeufer', 3, 0.7, 'v'], [27, 'jaeger', 8, 0.3, 'r'], [30, 'kamikaze', 7, 0.28, 'v'], [34, 'schuetze', 5, 0.5, 's'], [38, 'drone', 12, 0.16, 's']
+            [1, 'jaeger', 6, 0.35, 's'], [6, 'elster', 1, 0, 0.2], [7, 'kamikaze', 5, 0.3, 'r'], [11, 'schuetze', 4, 0.6, 'v'], [16, 'spalter', 3, 0.6, 's'], [20.5, 'schuetze', 2, 0.8, 0.7],
+            [23, 'jaeger', 5, 0.35, 'z'], [27, 'spalter', 3, 0.5, 'r'], [30, 'kamikaze', 5, 0.3, 'v'], [32, 'elster', 1, 0, 0.8], [34, 'schuetze', 5, 0.5, 's'], [38, 'jaeger', 6, 0.3, 's']
           ] },
         { name: alt('nebel').stages[1].name,
-          einfluege: [[6, 'bogen', 'drone', 6, 'r'], [22, 'zange', 'jaeger', 6, 'b'], [35, 'welle', 'drone', 6, 'l']],
+          einfluege: [[6, 'bogen', 'drone', 6, 'r'], [22, 'keil', 'jaeger', 6, 0.5], [35, 'kette', 'jaeger', 5, 0.7]],
           terrain: [{ kind: 'renner', t: 4, type: 'drone', n: 3, every: 0.5, x: 'p' }, { kind: 'renner', t: 14, type: 'jaeger', n: 3, every: 0.45, x: 'p' }, { kind: 'renner', t: 26, type: 'drone', n: 6, every: 0.4, x: 'p' }, { kind: 'renner', t: 37, type: 'jaeger', n: 4, every: 0.5, x: 'p' }],
           waves: [
-            [1, 'drone', 14, 0.14, 's'], [3, 'panzer', 2, 1, 'v'], [8, 'jaeger', 8, 0.28, 'z'], [12, 'kamikaze', 8, 0.25, 'r'], [17, 'querlaeufer', 5, 0.5, 'v'], [19, 'schuetze', 4, 0.5, 's'],
-            [24, 'panzer', 2, 0.8, 'v'], [28, 'jaeger', 8, 0.28, 'r'], [32, 'kamikaze', 8, 0.25, 's'], [34, 'schuetze', 3, 0.5, 'v'], [38, 'drone', 16, 0.12, 'z'], [41, 'jaeger', 8, 0.28, 's']
+            [1, 'drone', 14, 0.14, 's'], [3, 'panzer', 2, 1, 'v'], [8, 'jaeger', 8, 0.28, 'z'], [12, 'kamikaze', 8, 0.25, 'r'], [17, 'spalter', 3, 0.6, 's'], [19, 'schuetze', 6, 0.4, 's'],
+            [24, 'panzer', 2, 0.8, 'v'], [28, 'jaeger', 8, 0.28, 'r'], [32, 'kamikaze', 8, 0.25, 's'], [34, 'schuetze', 3, 0.5, 'v'], [37, 'elster', 1, 0, 0.5], [38, 'schuetze', 5, 0.4, 'z'], [41, 'jaeger', 8, 0.28, 's']
           ] }
       ]
     }),
@@ -84,22 +84,22 @@
       stufe: 4, hpMul: 3, dmgMul: 4.2, bossDmg: 0.46, bossEndlos: 0.42, bossHp: 1.52, bossGeld: 12000, creditMul: 27, reward: 38000, first: 9000, druck: { every: 9.2, boss: 9.2, art: ['flanke', 'jagd', 'zange'] },
       stages: [
         { name: alt('zitadelle').stages[0].name, dmg: 1.3, guard: wache('zitadelle', 0, { arm: 'ion:3', hp: 1700, cr: 4500 }),
-          einfluege: [[7, 'quer', 'jaeger', 4, 'l'], [18, 'heck', 'drone', 3, 'treppe'], [27, 'sturz', 'jaeger', 5, 'r'], [40, 'heck', 'jaeger', 2, 'rand'], [45, 'zange', 'drone', 6, 'b']],
+          einfluege: [[7, 'keil', 'drone', 5, 0.5], [18, 'heck', 'drone', 3, 'treppe'], [27, 'kette', 'stachel', 4, 0.3], [40, 'heck', 'drone', 2, 'rand'], [45, 'quer', 'drone', 5, 'l']],
           terrain: [{ kind: 'schott', t: 10, stufe: 1, fahrt: 5 }, { kind: 'schott', t: 30, stufe: 1 }, { kind: 'schott', t: 48, stufe: 3 }],
           waves: [
-            [1, 'schuetze', 4, 0.5, 's'], [4, 'jaeger', 6, 0.3, 'r'], [13, 'drone', 10, 0.2, 's'], [16, 'spalter', 2, 0.9, 'v'], [21, 'kamikaze', 8, 0.25, 'r'], [24, 'panzer', 2, 1, 'v'],
-            [32, 'jaeger', 6, 0.3, 'z'], [36, 'schuetze', 4, 0.5, 'v'], [39, 'spalter', 3, 0.7, 's'], [43, 'drone', 14, 0.15, 'z'], [52, 'jaeger', 6, 0.35, 's'], [56, 'kamikaze', 8, 0.25, 'r']
+            [1, 'stachel', 5, 0.5, 's'], [4, 'drone', 6, 0.3, 'r'], [13, 'drone', 9, 0.2, 's'], [16, 'bollwerk', 2, 0.8, 'v'], [21, 'stachel', 5, 0.4, 'r'], [24, 'panzer', 3, 0.8, 's'], [25.5, 'hueter', 2, 1, 'v'],
+            [32, 'drone', 8, 0.25, 'z'], [36, 'bollwerk', 2, 0.8, 'v'], [39, 'panzer', 2, 1, 'v'], [41, 'hueter', 2, 1, 'v'], [43, 'drone', 8, 0.2, 'z'], [52, 'stachel', 6, 0.35, 's'], [56, 'bollwerk', 2, 0.8, 'v']
           ] },
         { name: alt('zitadelle').stages[1].name, dmg: 1.05,
-          einfluege: [[5, 'schraeg', 'jaeger', 4, 'r'], [36, 'schleife', 'drone', 6, 'l'], [44, 'heck', 'jaeger', 3, 'schiff'], [61, 'aufstieg', 'jaeger', 4, 'b']],
+          einfluege: [[5, 'keil', 'drone', 5, 0.5], [36, 'kette', 'stachel', 4, 0.7], [44, 'heck', 'drone', 3, 'schiff'], [61, 'keil', 'drone', 5, 0.4]],
           terrain: [
             { kind: 'gang', t: 9, speed: 60, step: 120, color: '#ff9ac4', walls: [[0.08, 0.08], [0.14, 0.1], [0.1, 0.16], [0.14, 0.14], [0.16, 0.1], [0.1, 0.14], [0.14, 0.14], [0.08, 0.08]], guns: [[1, 'l'], [5, 'r'], [6, 'l']] },
             { kind: 'schott', t: 13, stufe: 2 }, { kind: 'schott', t: 19, stufe: 2 }, { kind: 'schott', t: 25, stufe: 2 },
             { kind: 'schott', t: 48, stufe: 3, abstand: 260 }
           ],
           waves: [
-            [1, 'jaeger', 8, 0.28, 's'], [4, 'panzer', 2, 0.8, 'v'], [15, 'drone', 6, 0.4, 0.5], [21, 'kamikaze', 5, 0.5, 0.5], [27, 'drone', 8, 0.3, 0.5],
-            [34, 'schuetze', 4, 0.5, 's'], [38, 'querlaeufer', 5, 0.5, 'v'], [42, 'spalter', 4, 0.6, 's'], [46, 'panzer', 3, 0.7, 'v'], [52, 'jaeger', 8, 0.28, 'z'], [57, 'kamikaze', 9, 0.22, 'r'], [62, 'drone', 16, 0.12, 's']
+            [1, 'stachel', 6, 0.35, 's'], [4, 'panzer', 2, 0.8, 'v'], [15, 'drone', 6, 0.4, 0.5], [21, 'stachel', 4, 0.6, 0.5], [27, 'drone', 7, 0.3, 0.5],
+            [34, 'bollwerk', 2, 0.8, 'v'], [38, 'hueter', 2, 1, 'v'], [40, 'drone', 6, 0.25, 'r'], [43, 'stachel', 4, 0.5, 'r'], [46, 'panzer', 2, 0.9, 'v'], [52, 'stachel', 5, 0.4, 'z'], [57, 'bollwerk', 2, 0.8, 'v'], [62, 'drone', 6, 0.25, 's']
           ] }
       ]
     }),
