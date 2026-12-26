@@ -560,3 +560,15 @@ Stand 25.12.2026, als zwei Proben unter „Scenarios“ zu fliegen (`pr-nyx1` Zw
 - **Endgegner:** `boss: 'nyx'`. Beim ersten Sieg fallen alle sechs Waffen, danach zwei. Getragen werden sie auf Stufe 4, damit alle zusammen beim Verkauf höchstens die halbe Prämie bringen; der Selbsttest rechnet es nach.
 - **Ausnahme:** Der Seeker lenkt anders als alle Gegnergeschosse bis zuletzt (`b.nah = 0`), so verlangt vom Auftraggeber für höchstens eine Waffe. Jedem anderen Angriff entkommt das langsamste Schiff (nachgerechnet wie in Selbsttest Z).
 - **Messung** (`tools\balance\szenarien.ps1`, `nur=pr-nyx1,pr-nyx2`, Pilot 6): Zwischengegner 18 s, 1 Versuch; Endgegner mit der Ausrüstung „Mission 6 passend“ (gezielte Waffen) 71 s, 2,2 Versuche. Nur mit suchenden Waffen (`&waffen=…`) dauert der Endkampf rund 140 s, der Rumpf sinkt noch tiefer; der Messpilot gewinnt trotzdem in 1,6 Versuchen, weil er ohne Zielen freier ausweicht. Die Zahl der Versuche hängt steil am Schaden (`bossDmg` 1,25 bis 1,45 heißt 1 bis 4).
+
+### 8.8 Gegner mit Charakter
+
+Stand 26.12.2026. Vorgabe des Auftraggebers: lustige Typen ab Stufe 6, die man wiedererkennt wie die Hydra. Gestalt und Mienenspiel tragen den Witz; was kommt, sieht man am Gegner selbst, nie an gezeichneten Linien. Werte `js/data/typen-neu.js`, Verhalten `js/game/typen-neu.js`, Bild `js/gfx/typen-neu.js`, Selbsttest T `js/tests/typen-neu.js`. Zu fliegen als Probe „New Foes“ (`pr-typen`) unter „Scenarios“; in die Missionen setzt sie die Kampagne ein. Bildfolgen: Gegnerschau `m=folge`, z. B. `?m=folge&was=puffer&schlag=0.9-1.5:0.8`.
+
+| Kennung | Name | gedacht ab | Leben, Radius, Credits | ersetzt am ehesten |
+|---|---|---|---|---|
+| `puffer` | Puffer | Stufe 6 | 24, 14 (prall 30), 12 | Kamikaze, Jäger |
+| `dangler` | Dangler | Stufe 6 | 16, 13, 13 | Drohne, Schütze |
+
+- **Puffer** (Kugelfisch): bläst sich nach dem erlittenen Schaden auf, nicht nach der Zahl der Treffer. Schnellfeuer und Einzelschuss wirken damit gleich. Je praller, desto größer, röter, langsamer und empörter. Eine Sekunde ohne Treffer, und er lässt die Luft ab, erleichtert und im Zickzack rückwärts. Beim Abschuss zerplatzt er in 4 bis 12 langsame Stacheln, senkrecht unter ihm bleibt eine Lücke. Die Stacheln verletzen auch andere Gegner und zünden Minen. Wer ihn mit einem Schlag oder eingefroren erledigt, bekommt nur vier. Er schießt nie.
+- **Dangler** (Spinne am Faden): seilt sich ruckweise vom oberen Rand ab, pendelt und klettert nach neun Sekunden wieder hoch. Am Umkehrpunkt zieht sie die Beine an und spuckt ein langsames Netz schräg zur Mitte (Slowed, 1,4 s). Der Faden ist ein eigenes Ziel (`danglerfaden`, nicht aufzählbar, für Zielsuche unsichtbar): Jeder Treffer trennt ihn. Dann fällt sie zappelnd und harmlos durchs Bild, reißt kleine Gegner mit und zerschellt an großen; bei einer anderen Spinne reißt dabei auch deren Faden. Der Absturz zählt als Abschuss, ihre Münzen liegen dann unten.
