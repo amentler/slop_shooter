@@ -9,6 +9,12 @@
   knopf.className = 'btn pri sf-zurueck'; knopf.id = 'sf-zurueck'; knopf.dataset.act = 'sfStart'; knopf.textContent = 'Stealth Flight ▸'; knopf.hidden = true;
   document.querySelector('#scr-panel header').after(knopf);
 
+  /* Vorspann überspringen: kurz ins Feld tippen oder Leertaste, Eingabe. Wer schon den Finger zum Steuern auflegt und zieht, überspringt nichts. */
+  let tipp = null; const feld = $('cv');
+  feld.addEventListener('pointerdown', function (e) { tipp = { x: e.clientX, y: e.clientY, t: e.timeStamp }; });
+  feld.addEventListener('pointerup', function (e) { const q = tipp; tipp = null; if (q && e.timeStamp - q.t < 350 && Math.abs(e.clientX - q.x) + Math.abs(e.clientY - q.y) < 12) G.schleichTipp(); });
+  window.addEventListener('keydown', function (e) { if ((e.code === 'Space' || e.code === 'Enter') && !e.repeat && G.schleichTipp()) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+
   const sz = UI.views.szenarien, nach = sz.after;   // erste der Proben (js/ui/einsatz.js)
   UI.views.szenarien = function () { return sz().replace('<!--schleichflug-->', '<div class="sz-s"><button class="sz-z" data-act="sfStart"><span><b>Stealth Flight</b><small>with your ship from the workshop</small></span><i class="los">Start ▸</i></button></div>'); };
   UI.views.szenarien.after = nach;

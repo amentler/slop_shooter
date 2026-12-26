@@ -3,39 +3,56 @@
    dicht an ihnen vorbeirast; ein Treffer weckt sofort (e.wach), ein Erwachter schreckt seine Nachbarn auf. Stille besänftigt sie wieder.
    Zufall entscheidet nie. Es ist stockdunkel: Licht (rohes „Licht“ an Bord, eingeschaltet) zeigt einen Ausschnitt um das Schiff, lässt die
    Riesen träge ausweichen und mildert Rempler und Hast. Gezeichnet wird die Finsternis in js/gfx/koloss.js.
-   S.schl = { i: nächster Auftritt, licht, laut, lampen: [{x, y}] (davor weichen sie), fin: Zeit seit dem Ende oder -1,
+   Am Anfang steht beim ersten Versuch der Vorspann (G.TER.vorspann), danach beginnt der Flug mit ausgeschalteten Waffen. Unterwegs versperren Mauern den Weg
+   (js/game/mech-mauer.js, L.terrain).
+   S.schl = { i: nächster Auftritt, ab: Flugzeit am Ende des Vorspanns, vor: laufender Vorspann oder null, licht, laut, lampen: [{x, y}] (davor weichen sie), fin: Zeit seit dem Ende oder -1,
               weite: Halbmesser des Ausschnitts, schein: 0..1 wie hell das Licht gerade brennt, geweckt: schon einer erwacht } */
 (function () {
   'use strict';
   const SP = window.SP, G = SP.game, sys = G.sys, FX = SP.fx, V = SP.gfx.view, W = V.W, K = SP.KOLOSS, TAU = Math.PI * 2;
   const cap = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
   let fehl = 0;   // Niederlagen in dieser Sitzung: danach werden die Hinweise deutlicher
+  let gesehen = /[?&]selftest=/.test(location.search);   // Den Vorspann gibt es einmal je Sitzung und nach einer Niederlage gar nicht mehr
 
   /* ---------- Start ---------- */
   /* Fliegt L (Vorgabe SP.SCHLEICH) mit dem Schiff des geladenen Spielstands. G.start liest G.sonder genau einmal. */
   G.schleich = function (L) { L = L || SP.SCHLEICH; G.sonder = L; G.start(L.idx); };
   G.schleichFehl = function (v) { if (v !== undefined) fehl = v; return fehl; };
+  G.schleichGesehen = function (v) { if (v !== undefined) gesehen = v; return gesehen; };
   sys.schleichStart = function (S) {
     if (!S.L.herde) return;
     if (S.L.konzept) { const e = SP.save.run.at[S.L.id]; fehl = e ? e.fails : 0; }   // in der Kampagne zählt der Spielstand
-    S.schl = { i: 0, licht: false, laut: false, lampen: [], fin: -1, weite: K.hof, schein: 0, geweckt: false, herde: S.L.herde.slice().sort(function (a, b) { return a[0] - b[0]; }) };
+    const Q = S.schl = { i: 0, ab: 0, vor: null, licht: false, laut: false, lampen: [], fin: -1, weite: K.hof, schein: 0, geweckt: false, herde: S.L.herde.slice().sort(function (a, b) { return a[0] - b[0]; }) };
     S.dropT = S.smallT = 1e9; S.bossSpawned = true;   // keine Zufallsbeute, kein Boss
     S.ter.push({ kind: 'schein', x: 0, y: 0, frei: true });
     SP.audio.music('menu');
+    /* Man startet mit ausgeschalteten Waffen, auch das Licht ist aus. Geschaltet wird über die Waffenknöpfe wie überall; S.stille lässt Wingmen und die
+       aufladende Waffe des Co-Piloten mitschweigen (js/ui/langdruck.js). w.on gilt nur für diesen Flug: Jeder Start baut die Waffen neu. */
+    for (const w of S.weapons) w.on = false;
+    if (S.weapons.length) { S.stille = true; if (S.L.satz && !S.banner.zwei) S.banner.zwei = S.L.satz; }
+    if (S.L.vorspann && !gesehen && !fehl) { gesehen = true; Q.banner = S.banner; S.banner = null; S.ter.push(Q.vor = vorspann(S.L.vorspann)); }
   };
+  /* Der Flug beginnt: Auftritte und Mauern zählen ab jetzt */
+  function beginn() {
+    const S = G.S, Q = S.schl; Q.vor.dead = true; Q.vor = null; Q.ab = S.t; S.banner = Q.banner;
+    S.terQ = S.terQ.map(function (d) { return Object.assign({}, d, { t: d.t + Q.ab }); });
+  }
+  /* Tipp ins Feld während des Vorspanns (js/ui/schleichflug.js): überspringt ihn */
+  G.schleichTipp = function () { const Q = G.S && G.S.schl; if (!Q || !Q.vor || G.isPaused()) return false; Q.vor.dead = true; return true; };
   /* Ohne jede Waffe an Bord bleibt das Schiff in einem stillen Level leer; überall sonst feuert dann die Startwaffe (SP.loadout). */
   sys.leer = function (L) { return !!L.still && !SP.activeSlots().concat([SP.coSlot()]).some(function (k) { return k && SP.parseKey(k); }); };
   /* Wingmen halten sich in einem stillen Level an das Schiff: Schweigt es, schweigen sie. */
   sys.wingStill = function () { const S = G.S; return !!S.L.still && !S.weapons.some(function (w) { return w.on && w.form !== 'aura' && !w.charge; }); };
 
   /* ---------- Auftritte ---------- */
-  sys.kolossRein = function (art, x, y, vx, vy) {
+  sys.kolossRein = function (art, x, y, vx, vy) { const e = koloss(art, x, y, vx, vy); G.S.enemies.push(e); return e; };
+  function koloss(art, x, y, vx, vy) {
     const S = G.S, d = K.arten[art], hp = d.hp * S.L.hpMul;
     const e = { type: 'k_' + art, art: art, def: Object.assign({ koloss: true, solid: 'koloss', treffer: sys.kolossTreffer, nah: sys.kolossNah, ai: 'koloss', color: K.farbe.ruhig }, d), x: x, y: y, x0: x, hp: hp, maxhp: hp, r: d.r, R: d.r, z: 1, t: 0, fireT: 0, burn: 0, burnT: 0,
       flash: 0, acc: 0, accT: 0, accCrit: false, ty: 0, vx: vx || 0, vy: vy || 0, ang: Math.PI / 2, rot: 0, dreh: vx ? Math.atan2(vy, vx) : 0, ph: S.enemies.length * 1.7,
       reiz: 0, wach: false, wut: 0, ruhe: 0, still: 0, aus: 0, rempT: 0, stufe: 0, at: 1.4, nr: 0, tell: null, jagd: 0 };
-    teile(e); S.enemies.push(e); return e;
-  };
+    teile(e); return e;
+  }
   /* Trefferflächen (Kreise um die Mitte) je Gestalt */
   function teile(e) {
     if (e.art === 'zieher') { const c = Math.cos(e.dreh), s = Math.sin(e.dreh); sys.setHits(e, [[-62, 13], [-24, 24], [22, 31], [62, 22]].map(function (q) { return [q[0] * c, q[0] * s, q[1]]; })); }
@@ -46,7 +63,7 @@
   function auftritt(q) {
     const S = G.S, art = q[1];
     if (art === 'nadel') S.ter.push({ kind: 'nadel', x: q[2] * W, y: -q[3] - 10, r: q[3], v: q[2] * 40, frei: true });
-    else if (art === 'glimmer') S.ter.push({ kind: 'glimmer', t: 0, weg: q[2], x: q[2][0][1] * W, y: q[2][0][2] * V.H, treu: false, frei: true });
+    else if (art === 'glimmer') S.ter.push({ kind: 'glimmer', t: 0, weg: q[2], zug: q[3] === 'zug', x: q[2][0][1] * W, y: V.H + 40, treu: false, frei: true });
     else if (art === 'wrack') { if (fehl >= K.wrack) S.ter.push({ kind: 'wrack', t: 0, x: W * 0.3, y: V.H + 30, frei: true }); }
     else if (art === 'beute') for (let i = 0; i < q[3]; i++) { const a = i / q[3] * TAU, x = cap(q[2] * W + Math.cos(a) * 17, 16, W - 16); S.coins.push({ x: x, y: -20 + Math.sin(a) * 17, vx: 0, vy: 50, v: S.L.muenze, k: SP.coinKind(S.L.muenze), t: 0 }); }
     else sys.kolossRein(art, q[2] * W, q[3], q[4], q[5]);
@@ -56,12 +73,15 @@
   sys.schleichSchritt = function (dt) {
     const S = G.S, Q = S.schl, p = S.p;
     if (Q.fin >= 0) { finale(dt); return; }
-    while (Q.i < Q.herde.length && Q.herde[Q.i][0] <= S.t) auftritt(Q.herde[Q.i++]);
+    if (Q.vor && (Q.vor.dead || sys.auto())) beginn();
+    if (!Q.auto && sys.auto()) { Q.auto = true; for (const w of S.weapons) if (w.id === 'licht') w.on = true; }   // Zeitraffer und Simulations-Pilot kennen keine Knöpfe: Sie fliegen mit Licht
+    while (!Q.vor && Q.i < Q.herde.length && Q.herde[Q.i][0] <= S.t - Q.ab) auftritt(Q.herde[Q.i++]);
     Q.licht = !p.dead && S.weapons.some(function (w) { return w.on && w.id === 'licht'; });
     const zu = Math.min(1, dt * 5); Q.weite += ((p.dead ? 0 : Q.licht ? K.sicht : K.hof) - Q.weite) * zu; Q.schein += ((Q.licht ? 1 : 0) - Q.schein) * zu;
     Q.laut = S.pb.length > 0 || S.beams.length > 0 || S.fronts.length > 0;
     Q.lampen.length = 0; if (Q.licht) Q.lampen.push(p);
     for (const b of S.ter) if (b.kind === 'glimmer' || b.kind === 'wrack') Q.lampen.push(b);
+    for (const b of S.ter) if (b.gerammt && !b.gehoert) { b.gehoert = true; for (const e of S.enemies) if (e.def.koloss && !e.dead && (e.x - p.x) * (e.x - p.x) + (e.y - p.y) * (e.y - p.y) < K.nachbar * K.nachbar) reizen(e, K.mauer); }   // brechender Fels ist laut
     const wach = S.enemies.some(function (e) { return e.wach; });
     if (wach !== !!Q.wach) { Q.wach = wach; SP.audio.music(wach ? 'boss' : 'menu'); }
     if (Q.alte && Q.alte.dead && !S.over) sieg();
@@ -76,33 +96,77 @@
       const d = Math.sqrt(dx * dx + dy * dy) || 1; p.x = b.x + dx / d * q; p.y = b.y + dy / d * q; return true;
     }
   };
-  /* Glimmer: ziehen ihren Weg; einem Licht, das ihnen nahe kommt, schließen sie sich an */
+  /* ---------- Vorspann ---------- */
+  /* Ein fremder Jäger fliegt feuernd ins Dunkel, trifft einen Schläfer, der erwacht und zerreißt ihn; dann ist wieder Stille. Alles nur Bild und Ton: Riese,
+     Schüsse und Trümmer liegen hier und nicht bei den Gegnern, das eigene Schiff wartet unten und kann sich bewegen. Gezeichnet in js/gfx/koloss.js. */
+  function vorspann(q) {
+    const e = koloss('schlaefer', q.x * W, q.y, 0, 0); e.ph = 0;
+    return { kind: 'vorspann', frei: true, t: 0, e: e, x: W * 0.2, y: V.H + 60, bank: 0, tot: false, nt: q.feuer, n: 0, schuss: [], teile: [], blitz: 0, krallen: 0, schiff: G.S.shipId === 'falke' ? 'phantom' : 'falke' };
+  }
+  G.TER.vorspann = {
+    step: function (b, dt) {
+      const S = G.S, q = S.L.vorspann, e = b.e, t0 = b.t, t = b.t += dt, da = function (k) { return t0 < q[k] && t >= q[k]; };
+      S.p.ty = Math.max(S.p.ty, V.H * 0.68); b.blitz = Math.max(0, b.blitz - 2.2 * dt); b.krallen = Math.max(0, b.krallen - dt);
+      if (da('feuer') && q.text) S.banner = { txt: q.text, life: q.ende - q.feuer, px: 15, y: (S.p.y - 54) / V.H };
+      if (!b.tot && t > q.flug) {
+        const u = cap((t - q.flug) / (q.schlag - q.flug), 0, 1), s = 1 - (1 - u) * (1 - u), flieht = cap((t - q.weckt) / (q.schlag - q.weckt), 0, 1), x = W * (0.2 + 0.2 * s + 0.02 * Math.sin(t * 5) + 0.24 * flieht * flieht);
+        b.bank += (cap((x - b.x) / dt / 160, -1, 1) - b.bank) * Math.min(1, dt * 10); b.x = x; b.y = V.H + 60 - (V.H * 0.44 + 60) * s;
+        while (b.nt <= t) {
+          b.nt += 0.085; const seite = b.n++ % 2 ? 7 : -7, a = Math.atan2(e.y - b.y, e.x - b.x) + 0.09 * Math.sin(b.n * 1.9);
+          b.schuss.push({ x: b.x + seite, y: b.y - 14, vx: Math.cos(a) * 720, vy: Math.sin(a) * 720 }); SP.audio.play('shotRifle', { vol: 0.7 });
+        }
+      }
+      for (const s of b.schuss) {
+        s.x += s.vx * dt; s.y += s.vy * dt; const dx = s.x - e.x, dy = s.y - e.y;
+        if (dx * dx + dy * dy < e.r * e.r * 0.8) { s.weg = true; b.blitz = 1; e.reiz = Math.min(0.95, e.reiz + 0.16); FX.ring(s.x, s.y, 14, '#ffd08a', 0.2); if (!b.wund) { b.wund = true; SP.audio.play('unruhe'); } SP.audio.play('hit'); } else if (s.y < -20) s.weg = true;
+      }
+      b.schuss = b.schuss.filter(function (s) { return !s.weg; });
+      if (da('weckt')) { e.wach = true; e.reiz = 1; aufschrei(e); }
+      if (da('tell')) e.tell = { t: 0, T: q.schlag - q.tell };
+      if (e.tell) e.tell.t += dt;
+      if (da('schlag')) {
+        b.tot = true; b.krallen = 0.4; e.tell = null; S.shake = Math.max(S.shake, 12); SP.audio.play('playerBoom'); FX.boom(b.x, b.y, '#ffb84d', 3, 18, { fire: true, extra: 14 });
+        for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + 0.4, v = 60 + 34 * (i % 3); b.teile.push({ i: i, x: b.x + Math.cos(a) * 6, y: b.y + Math.sin(a) * 6, vx: Math.cos(a) * v, vy: Math.sin(a) * v + 20, rot: 0, vr: (i % 2 ? 1 : -1) * (2.5 + i * 0.7), t: 0 }); }
+      }
+      if (da('still')) { e.wach = false; SP.audio.play('seufzer'); }
+      e.wut += ((e.wach ? 1 : 0) - e.wut) * Math.min(1, dt * (e.wach ? 7 : 3)); if (t > q.still) e.reiz = Math.max(0, e.reiz - 0.9 * dt);
+      for (const s of b.teile) { s.t += dt; s.x += s.vx * dt; s.y += s.vy * dt; s.rot += s.vr * dt; s.vx *= 1 - 0.8 * dt; s.vy += (45 - s.vy) * 0.8 * dt; }
+      if (t >= q.ende) b.dead = true;
+    }
+  };
+
+  /* Glimmer: ziehen ihren Weg; einem Licht, das ihnen nahe kommt, schließen sie sich an. Wer durch Mauern führt (zug), bleibt auf seinem Weg. */
   G.TER.glimmer = {
     step: function (b, dt) {
       const S = G.S, p = S.p, Q = S.schl, w = b.weg; b.t += dt;
-      if (!b.treu && Q && Q.licht && (b.x - p.x) * (b.x - p.x) + (b.y - p.y) * (b.y - p.y) < 105 * 105) b.treu = true;
+      if (!b.zug && !b.treu && Q && Q.licht && (b.x - p.x) * (b.x - p.x) + (b.y - p.y) * (b.y - p.y) < 105 * 105) b.treu = true;
       if (b.treu && Q && !Q.licht && Q.fin < 0) { b.dead = true; return; }
       if (b.treu) { const k = Math.min(1, dt * 3.5); b.x += (p.x - b.x) * k; b.y += (p.y - 8 - b.y) * k; return; }
       let i = 0; while (i < w.length - 2 && b.t > w[i + 1][0]) i++;
       const f = cap((b.t - w[i][0]) / (w[i + 1][0] - w[i][0]), 0, 1), s = f * f * (3 - 2 * f);
-      b.x = (w[i][1] + (w[i + 1][1] - w[i][1]) * s) * W; b.y = (w[i][2] + (w[i + 1][2] - w[i][2]) * s) * V.H;
+      const h = w[i][2] + (w[i + 1][2] - w[i][2]) * (b.zug ? f : s);
+      b.x = (w[i][1] + (w[i + 1][1] - w[i][1]) * s) * W; b.y = b.zug ? 45 * (S.t - Q.ab - h) - 70 : h * V.H;
       if (b.t > w[w.length - 1][0]) b.dead = true;
     }
   };
-  /* Wrack mit brennender Lampe: treibt ruhig voraus und umgeht die Riesen, die ihm Platz machen */
+  /* Wrack mit brennender Lampe: treibt ruhig voraus, umgeht die Riesen, die ihm Platz machen, und findet durch die Öffnungen der Mauern */
   G.TER.wrack = {
     step: function (b, dt) {
-      b.t += dt; const weg = b.t > 46, y = V.H * (0.5 + 0.05 * Math.sin(b.t * 0.5)), x = W * (0.5 + 0.22 * Math.sin(b.t * 0.23 - 1.1));
-      b.y += weg ? -60 * dt : cap(y - b.y, -48 * dt, 30 * dt); b.x += cap(x - b.x, -40 * dt, 40 * dt); if (b.y < -60) b.dead = true;
+      b.t += dt; const weg = b.t > K.treibt, y = V.H * (0.5 + 0.05 * Math.sin(b.t * 0.5)); let x = W * (0.5 + 0.22 * Math.sin(b.t * 0.23 - 1.1)), v = 40, hoch = 0, m = null;
+      for (const o of G.S.ter) if (o.pl && o.w.offen && o.y < b.y + 20 && o.y > b.y - 230 && (!m || o.y > m.y)) m = o;   // die nächste Mauer voraus
+      if (m) { x = (m.w.offen[0] + m.w.offen.length / 2) * W / m.pl.length; v = 90; if (Math.abs(x - b.x) > 30 && b.y - m.y < 60) hoch = 60; }
+      for (const e of G.S.enemies) if (e.def.koloss) { const dx = b.x - e.x, dy = b.y - e.y, d = Math.sqrt(dx * dx + dy * dy) || 1, q = e.r + 34 - d; if (q > 0) { b.x += dx / d * Math.min(q, 60 * dt); b.y += dy / d * Math.min(q, 60 * dt); } }
+      b.y += hoch ? hoch * dt : weg ? -60 * dt : cap(y - b.y, -48 * dt, 30 * dt); b.x += cap(x - b.x, -v * dt, v * dt); if (b.y < -60) b.dead = true;
     }
   };
 
   /* ---------- Reizen, wecken, beruhigen ---------- */
+  function aufschrei(e) { FX.ring(e.x, e.y, e.r * 2.6, K.farbe.wach, 0.55, { lw: 4 }); FX.ring(e.x, e.y, e.r * 1.5, '#ffffff', 0.3); G.S.shake = Math.max(G.S.shake, 9); SP.audio.play('bossWarn'); }
   function wecken(e) {
     const S = G.S;
     if (e.wach) { e.still = 0; return; }
     e.wach = true; e.still = 0; e.reiz = 1; e.at = 1.1; e.ruhe = 0; e.weckT = S.t; S.schl.geweckt = true;
-    FX.ring(e.x, e.y, e.r * 2.6, K.farbe.wach, 0.55, { lw: 4 }); FX.ring(e.x, e.y, e.r * 1.5, '#ffffff', 0.3); S.shake = Math.max(S.shake, 9); SP.audio.play('bossWarn');
+    aufschrei(e);
     for (const o of S.enemies) if (o !== e && o.def.koloss && !o.dead && !o.wach) { const dx = o.x - e.x, dy = o.y - e.y; if (dx * dx + dy * dy < K.nachbar * K.nachbar) reizen(o, K.schreck); }
   }
   function reizen(e, n) {

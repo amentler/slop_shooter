@@ -1,6 +1,8 @@
 /* Spielbausteine (MECHANIKEN.md 3 und 8): Werte von Mauer, Schließtor, Treibstofftanks und Geschosswand. Regeln: js/game/mech*.js.
    Gesetzt wird ein Baustein mit einer Zeile in terrain: [...] einer Mission oder eines Sondereinsatzes:
      { kind: 'mauer', t: 20, stufe: 2 }          ab Sekunde 20 des Flugs; x = Ort als Anteil der Feldbreite, ohne x wählt der Baustein selbst
+     { kind: 'mauer', t: 30, offen: [0, 1], look: 'fels' }   offen = diese Platten fehlen (0 links bis 4 rechts): Es gibt keine Rissplatte, man fliegt durch die Öffnung;
+                                                 look = andere Gestalt der Platten (gfx.art.enemy['platte_' + look])
      { kind: 'schott', boss: 12, wieder: 30 }    12 s nach dem Auftritt des Bosses, danach alle 30 s, solange er lebt
    Jeder Wert aus stufen lässt sich in der Zeile überschreiben, z. B. { kind: 'mauer', t: 20, stufe: 1, tempo: 40 }. */
 (function () {
