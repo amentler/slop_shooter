@@ -707,7 +707,7 @@
       }
 
       /* Hitze: aktive Waffen heizen auf, die Kühlung führt ab; bei 100 ist die Bewaffnung gesperrt. */
-      S.beams.length = 0;
+      S.beams.length = 0; const hitzeVor = p.heat;
       const kv = st.cool * (S.kuehl || 1) * dt, KQ = SP.KUEHLUNG, weg = Math.min(p.heat, kv * (KQ.kalt + (1 - KQ.kalt) * Math.min(1, p.heat / KQ.voll)));   // S.kuehl: Hitze oder Kälte des Umfelds (umfeld.js)
       if (dt > 0) p.kuehl = Math.min(1, weg / kv);   // so viel ihrer Leistung braucht die Kühlung in diesem Bild
       p.heat -= weg;
@@ -730,6 +730,7 @@
         if (p.heat >= 100) { p.heat = 100; p.overheat = true; S.beams.length = 0; FX.text(p.x, p.y - 34, 'OVERHEATED', '#ff5566', true); }
       }
       else if (!S.over && !stumm) for (const w of S.weapons) if (w.charge) entladen(w, dt);   // überhitzt: nur Begonnenes
+      sys.hitzeWarnen(dt, hitzeVor);
     } else S.beams.length = 0;
     if (!S.over) SP.audio.flags(p.overheat, !!S.ship.skill && p.cd <= 0 && sys.stromReicht(SP.ENERGY.skill));
     SP.audio.action(S);

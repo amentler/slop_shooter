@@ -51,6 +51,21 @@
     lauf(2.1); sys.hud(); const danach1 = /^Low energy: switch a weapon off/.test(a.textContent.trim()) && !a.hidden && p.inv > 0.5 && !q('#hud-block').classList.contains('aus'); lauf(3.2); sys.hud();
     ok('T Nach dem Hochfahren ist das Schiff kurz geschützt und die Abhilfe steht 3 s da, dann verschwindet die Meldung', danach1 && a.hidden && !q('#hud-block').classList.contains('aus'));
 
+    /* 3b Zeichen im Blickfeld */
+    const zE = q('#hud-warn .energy'), zH = q('#hud-warn .heat'), da = function (z) { return z.classList.contains('an'); }, blinkt = function (z) { return z.classList.contains('blinkt'); };
+    const vorlauf = function (draw, schild) {   // Sekunden vom Zeichen bis zum Ausfall; draw = Verbrauch der Waffe, schild = Verbrauch des ladenden Schilds nach einem Treffer
+      flug(['kanone:1']); lauf(0.2); sys.hud(true); S.st = Object.assign({}, S.st, { drawShield: schild, regen: 2 }); S.weapons[0].heatBase = 0; S.weapons[0].draw = draw; if (schild) { p.shield = 0; p.sDelay = 4; } let an = -1, aus = -1;
+      lauf(60, function (s) { p.inv = 1; sys.hud(); if (aus >= 0) return; if (p.aus > 0) aus = s; else if (!da(zE)) an = -1; else if (an < 0) an = s; }); return aus < 0 || an < 0 ? -1 : aus - an;
+    };
+    const g = function () { return S.st.energyGen; }; flug(['kanone:1']); const v = [vorlauf(g() + 8, 0), vorlauf(g() + 18, 0), vorlauf(g() + 6, 14)];
+    ok('T Das Zeichen LOW ENERGY steht mindestens 3 s vor dem Ausfall da, auch bei hohem Verbrauch und wenn erst der ladende Schild den Speicher leert (' + v.map(function (x) { return x.toFixed(1); }).join(', ') + ' s)', v.every(function (x) { return x >= 3; }));
+    flug(['kanone:1']); S.weapons[0].heatBase = 0; sys.hud(true); const nie = !da(zE) && !da(zH); let bl = 0, still = 0; lauf(11, function () { p.energy = 0.2 * S.st.energyCap; sys.hud(); if (blinkt(zE)) bl++; else if (da(zE)) still++; });
+    ok('T Bei dauerhaft niedriger Energie blinkt das Zeichen nur anfangs und steht dann ruhig (' + (bl / 60).toFixed(1) + ' s, ' + (still / 60).toFixed(1) + ' s)', nie && bl > 180 && bl < 260 && still > 380);
+    flug(['kanone:1']); sys.hud(true); S.weapons[0].heatBase = S.st.cool + 14; let hAn = -1, hAus = -1; lauf(20, function (s) { sys.hud(); if (hAus < 0 && p.overheat) hAus = s; if (hAus < 0 && hAn < 0 && da(zH)) hAn = s; });
+    ok('T OVERHEATING erscheint 2,5 bis 6 s vor dem Überhitzen (' + (hAus - hAn).toFixed(1) + ' s) und verschwindet, wenn die Waffen gesperrt sind', hAn > 0 && hAus - hAn >= 2.5 && hAus - hAn <= 6);
+    flug(['kanone:1']); sys.hud(true); S.weapons[0].heatBase = 0; p.energy = 0.2 * S.st.energyCap; p.warn = 1; p.hWarn = true; sys.hud(); const re = zE.getBoundingClientRect(), rh = zH.getBoundingClientRect(), fe = q('#stage').getBoundingClientRect(), st1 = getComputedStyle(zE).animationName, bKl = document.body.classList.contains('blitze-aus'); document.body.classList.add('blitze-aus'); const st2 = getComputedStyle(zE).animationName; document.body.classList.toggle('blitze-aus', bKl);
+    ok('T Beide Zeichen stehen nebeneinander in der oberen Hälfte, ohne sich zu überdecken; mit reduzierten Blitzen blinken sie nicht', da(zE) && da(zH) && rh.right <= re.left && rh.left >= fe.left && re.right <= fe.right && re.bottom < fe.top + fe.height / 2 && st1 !== 'none' && st2 === 'none');
+
     /* 4 Nur Waffen lösen aus */
     flug(['kanone:1']); S.weapons[0].on = false; S.st = Object.assign({}, S.st, { drawShield: 80, drawBoost: 60, drawRepair: 30, drawMagnet: 20, repair: 1 }); let aus = 0;
     lauf(20, function (s) { p.shield = 1; p.sDelay = 0; p.hull = 5; p.tx = Math.sin(s * 4) > 0 ? 40 : 380; if (p.aus > 0) aus++; });

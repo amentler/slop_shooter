@@ -123,7 +123,7 @@
     if (sel === 'x|stats') {
       const ws = SP.shipLoadout(st), l = lage(st, ws), e = SP.energieBilanz(st, ws);
       return open(ship.color, ' werte') + '<h3>' + ship.name + '</h3>' + warnZeile(l) + gauges(st, ws) + (UI.hitze.knopf() || '<p class="ok">All weapons can fire nonstop.</p>') + verbrauch(e) +
-        '<p class="' + (l.energy < Infinity ? 'warn">Sustained fire empties the storage in ' + sek(l.energy) + '. Then the whole ship shuts down for ' + num(SP.AUSFALL.dauer) + ' s. Switch a weapon off in time or lower its level or fire rate.' : e.leerNach === Infinity ? 'ok">There is enough power, even with everything running at full load.' : 'ok">There is enough power for sustained fire. Only with everything at full load would storage run empty in ' + sek(e.leerNach) + '. Rare in normal flight.') + '</p>' +
+        '<p class="' + (l.energy < Infinity ? 'warn">Firing and dodging nonstop empties the storage in ' + sek(l.energy) + ' of a boss fight. Then the whole ship shuts down for ' + num(SP.AUSFALL.dauer) + ' s. Switch a weapon off in time or lower its level or fire rate.' : l.knapp ? 'warn">Power is just enough for a boss fight, with nothing to spare. One more drive or shield level could empty the storage.' : e.leerNach === Infinity ? 'ok">There is enough power, even with everything running at full load.' : 'ok">There is enough power for a boss fight. Only with everything at full load would storage run empty in ' + sek(e.leerNach) + '. Rare in normal flight.') + '</p>' +
         '<div class="d-only"><p class="dim">' + heatText(ws, st) + '</p><p class="dim">' + energyText(st, ws) + '</p></div>' + Q.foot(false) + '</div>';
     }
     if (sel && sel.charAt(0) === 'u') {
@@ -207,26 +207,29 @@
   function marke(id, stufe, text, cls) { return stufe ? '<span class="hz ' + id + (stufe > 1 ? ' rot' : '') + (cls || '') + '">' + UI.zeichen.svg(id) + '<i>' + (stufe > 1 ? '!!' : '!') + '</i>' + text + '</span>' : ''; }
   function sek(s) { return Math.max(1, Math.round(s)) + ' s'; }
   H.warnMarke = function (id, secs) { return marke(id, SP.heatStufe(secs), sek(secs)); };   // einzelne Marke, z. B. für den Prüfstand
-  /* Sekunden Dauerfeuer, bis das Schiff überhitzt (heat) bzw. der Strom ausfällt (energy: SP.dauerStrom, üblicher Bedarf im Gefecht); Infinity = nie.
+  /* Sekunden Dauerfeuer, bis das Schiff überhitzt (heat) bzw. der Strom ausfällt (energy: SP.kampfStrom, Bedarf im Bosskampf); Infinity = nie.
      Beide Marken teilen sich die Stufen von SP.heatStufe: gelb über 20 s, rot bis 20 s. */
-  function lage(st, ws) { return { heat: SP.heatInfo(ws, st).secs, energy: SP.dauerStrom(st, ws).leerNach }; }
+  function lage(st, ws) { const k = SP.kampfStrom(st, ws), h = SP.heatInfo(ws, st).secs; return { heat: h, energy: k.leerNach, knapp: k.knapp, stufe: { heat: SP.heatStufe(h), energy: SP.stromStufe(k) } }; }
   function warnZeile(l) {
-    const h = SP.heatStufe(l.heat), e = SP.heatStufe(l.energy), zwei = h && e;   // am Handy passen beide nur kurz nebeneinander
-    return '<span class="hzn">' + marke('heat', h, (zwei ? 'Hot ' : 'Overheats in ') + sek(l.heat)) + marke('energy', e, (zwei ? 'Empty ' : 'Energy empty in ') + sek(l.energy)) + '</span>';
+    const h = l.stufe.heat, e = l.stufe.energy, zwei = h && e;   // am Handy passen beide nur kurz nebeneinander
+    return '<span class="hzn">' + marke('heat', h, (zwei ? 'Hot ' : 'Overheats in ') + sek(l.heat)) + marke('energy', e, l.knapp ? (zwei ? 'Tight' : 'Energy tight') : (zwei ? 'Empty ' : 'Energy empty in ') + sek(l.energy)) + '</span>';
   }
-  /* Was sich an den Warnstufen verschlechtert, wenn etwas anderes in einer Fassung steckte: o = { slot, k } für eine Waffe,
-     { kind, slot, k } für ein Gerät. Gerechnet wird am Spielstand, der danach wieder ist wie zuvor. Liefert [{ id, secs }]. */
+  /* Was sich an den Warnungen verschlechtert (nächste Stufe, bei der Energie auch dieselbe Stufe, sobald der Speicher merklich früher leer ist), wenn etwas anderes in einer Fassung steckte: o = { slot, k } für eine Waffe,
+     { kind, slot, k } für ein Gerät. Gerechnet wird am Spielstand, der danach wieder ist wie zuvor. Liefert [{ id, secs, stufe, vor, nach }], vor und nach = Lage davor und danach. */
   function folge(o) {
     if (!(o.slot >= 0)) return [];
     const s = SP.save, l = o.kind ? s.ships[s.ship].fit[o.kind] : s.slots, was = l[o.slot], jetzt = function () { const st = SP.shipStats(s.ship); return lage(st, SP.shipLoadout(st)); }, a = jetzt();
     let b; l[o.slot] = o.k; try { b = jetzt(); } finally { l[o.slot] = was; }
-    return ['heat', 'energy'].filter(function (id) { return SP.heatStufe(b[id]) > SP.heatStufe(a[id]); }).map(function (id) { return { id: id, secs: b[id] }; });
+    return ['heat', 'energy'].filter(function (id) { return b.stufe[id] > a.stufe[id] || (id === 'energy' && SP.stromFrueher(a[id], b[id])); }).map(function (id) { return { id: id, secs: b[id], stufe: b.stufe[id], vor: a, nach: b }; });
   }
-  const FOLGE = { heat: 'Then hot in ', energy: 'Then empty in ' }, SATZ = { heat: 'Then overheats in ', energy: 'Energy then empty in ' };
+  /* Energie vorher und nachher, etwa Power: empty in 23 s → 15 s oder Power: enough → tight; kurz an der Ecke 23→15 s */
+  const wort = function (l) { return l.energy < Infinity ? 'empty in ' + sek(l.energy) : l.knapp ? 'tight' : 'enough'; };
+  const stromFolge = function (x, pfeil) { const v = x.vor, n = x.nach; return 'Power: ' + wort(v) + pfeil + (v.energy < Infinity && n.energy < Infinity ? sek(n.energy) : wort(n)); };
+  const kurz = function (x) { return x.id === 'heat' ? sek(x.secs) : !(x.secs < Infinity) ? 'Tight' : (x.vor.energy < Infinity ? Math.round(x.vor.energy) + '→' : '') + sek(x.secs); };
   /* als Marken an der Ecke eines Ausbauknopfs, als Zeile unter einer Vorschau und als Satz zum Vorlesen */
-  H.folgeEcke = function (o) { const l = folge(o); return l.length ? '<span class="ecken">' + l.map(function (x) { return marke(x.id, SP.heatStufe(x.secs), sek(x.secs)); }).join('') + '</span>' : ''; };
-  H.folgeZeile = function (o) { const l = folge(o); return l.length ? '<span class="hzn folge">' + l.map(function (x) { return marke(x.id, SP.heatStufe(x.secs), FOLGE[x.id] + sek(x.secs)); }).join('') + '</span>' : ''; };
-  H.folgeSatz = function (o) { return folge(o).map(function (x) { return '. Caution: ' + SATZ[x.id] + sek(x.secs); }).join(''); };
+  H.folgeEcke = function (o) { const l = folge(o); return l.length ? '<span class="ecken">' + l.map(function (x) { return marke(x.id, x.stufe, kurz(x)); }).join('') + '</span>' : ''; };
+  H.folgeZeile = function (o) { const l = folge(o); return l.length ? '<span class="hzn folge">' + l.map(function (x) { return marke(x.id, x.stufe, x.id === 'heat' ? 'Then hot in ' + sek(x.secs) : stromFolge(x, ' → ')); }).join('') + '</span>' : ''; };
+  H.folgeSatz = function (o) { return folge(o).map(function (x) { return '. Caution: ' + (x.id === 'heat' ? 'Then overheats in ' + sek(x.secs) : stromFolge(x, ', then ')); }).join(''); };
   /* Strom je Komponente im Maximalbetrieb als kurze Balken, der größte Verbraucher zuerst; alle Balken im selben Maßstab wie die Erzeugung */
   const TEILE = { antrieb: 'Drive', schild: 'Shield', kuehlung: 'Cooling', magnet: 'Magnet', reparatur: 'Repair', copilot: 'Co-Pilot', waffen: 'Weapons' };
   function verbrauch(e) {
@@ -248,13 +251,13 @@
     const h = SP.heatInfo(ws, st), e = SP.energieBilanz(st, ws), c = SP.util.clamp;
     let dps = 0;
     ws.forEach(function (w) { dps += w.dps; });
-    const list = [['Power', c(Math.log(dps / 20) / Math.log(6000 / 20), 0.05, 1), 'wucht'], ['Heat', c(h.gen / h.cool / 2, 0.03, 1), 'hitze' + (h.secs === Infinity ? '' : ' zuviel')], ['Energy', c(e.ertrag / e.hoechst, 0.05, 1), 'energie' + (SP.dauerStrom(st, ws).leerNach === Infinity ? '' : ' zuviel')]];
+    const list = [['Power', c(Math.log(dps / 20) / Math.log(6000 / 20), 0.05, 1), 'wucht'], ['Heat', c(h.gen / h.cool / 2, 0.03, 1), 'hitze' + (h.secs === Infinity ? '' : ' zuviel')], ['Energy', c(e.ertrag / e.hoechst, 0.05, 1), 'energie' + (SP.kampfStrom(st, ws).leerNach === Infinity ? '' : ' zuviel')]];
     return '<span class="wbars' + (names ? '' : ' kurz') + '">' + list.map(function (x) { return H.bar(x[0], x[1], x[2]); }).join('') + '</span>';
   }
   /* Zeile über dem Schiff: Anzeigen (antippen erklärt sie) und der Weg in den Schießstand */
   function statsHtml(st, ws) {
     const l = lage(st, ws);
-    return '<div class="dock-top"><button class="dock-stats' + (sel === 'x|stats' ? ' sel' : '') + '" data-act="selX" data-arg="stats" aria-label="Ship stats: ' + (l.heat === Infinity ? 'sustained fire possible' : 'overheats after ' + num(l.heat) + ' seconds') + ', energy ' + (l.energy === Infinity ? 'sufficient' : 'empty after ' + num(l.energy) + ' seconds of sustained fire') + '">' + gauges(st, ws) + warnZeile(l) + '</button>' +
+    return '<div class="dock-top"><button class="dock-stats' + (sel === 'x|stats' ? ' sel' : '') + '" data-act="selX" data-arg="stats" aria-label="Ship stats: ' + (l.heat === Infinity ? 'sustained fire possible' : 'overheats after ' + num(l.heat) + ' seconds') + ', energy ' + (l.knapp ? 'just enough for a boss fight' : l.energy === Infinity ? 'sufficient' : 'empty after ' + num(l.energy) + ' seconds of a boss fight') + '">' + gauges(st, ws) + warnZeile(l) + '</button>' +
       '<button class="btn dock-test" data-act="rangeOpen">Range</button></div>';
   }
   UI.views.werkstatt = function () {
