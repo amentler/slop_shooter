@@ -3,7 +3,8 @@
      Dangler  seilt sich ab, pendelt und spuckt Netze; ist der Faden ab, fällt sie harmlos durchs Bild und reißt andere mit
      Angler   lauert im Dunkeln hinter einer falschen Münze und beißt zu, wenn jemand sie holen will
      Parrot   schluckt mit offenem Schnabel jeden Schuss und spuckt danach genau so viele zurück
-     Cuckoo   rückt im Takt vor, gepanzert; bei jedem vierten Schlag schnellt der Kuckuck an seiner Feder nach unten */
+     Cuckoo   rückt im Takt vor, gepanzert; bei jedem vierten Schlag schnellt der Kuckuck an seiner Feder nach unten
+     Switchback  fünf gekuppelte Rumpfglieder in Schlangenlinien; nur das vorderste feuert. Fehlt eines in der Mitte, fahren zwei Schiffe weiter */
 (function () {
   'use strict';
   const SP = window.SP, G = SP.game, sys = G.sys, FX = SP.fx, V = SP.gfx.view, W = V.W, TAU = Math.PI * 2;
@@ -183,5 +184,47 @@
     const y = e.y + (14 + U.lang * f.weit) * e.z, r = f.r * e.z + 9 * SP.SIZE.ship, x = p.x - e.x, oben = e.y + 20 * e.z;
     if (Math.abs(x) > r || p.y < oben || p.y > y + r || (p.y > y && x * x + (p.y - y) * (p.y - y) > r * r)) return;
     U.traf = true; sys.hurt(f.dmg * S.L.dmgMul, { wer: e.def.name, hit: f.hit }, x < 0 ? -0.5 : 0.5, 1);
+  };
+
+  /* ---------- Switchback ---------- */
+  /* Jedes Glied ist ein eigener Gegner: So treffen Strahl, Welle, Flamme und Suchgeschoss ohne Sonderregel. e.glied: vor, nach = Nachbarn an der Kupplung · nr = Platz · w = Fahrtrichtung ·
+     s = Stelle in der Schlinge (Bogenmaß) · auf = Bug offen 0..1 · t = Sekunden bis zum Schuss · glut = Rohr 0..1 · ruck = Rückstoß 1..0. Ein Glied ohne vor führt. */
+  const kuppel = function (e, d) {
+    const Z = d.zug; let v = e; e.glied = { vor: null, nach: null, nr: 0, w: Math.PI / 2, s: e.x0 < W / 2 ? Math.PI : 0, auf: 1, t: d.bug.takt * (0.4 + 0.5 * SP.rng()), glut: 0, ruck: 0 };
+    for (let i = 1; i < Z.glieder; i++) {
+      const o = sys.spawnEnemy(e.type, e.x, v.y - Z.abstand * e.z); o.hp = o.maxhp = e.maxhp; o.z = e.z; o.r = e.r; o.R = e.R;
+      o.glied = { vor: v, nach: null, nr: i, w: Math.PI / 2, s: 0, auf: 0, t: 9, glut: 0, ruck: 0 }; v.glied.nach = o; v = o;
+    }
+  };
+  /* Eis und Elektro an einem Glied bremsen den ganzen Zug: 0 = steht */
+  const bremse = function (e) {
+    const Q = SP.ZUSTAND.kalt.slow, eigen = e.coldT > 0 ? Q : 1; let k = 1;
+    for (let o = e; o && !o.dead; o = o.glied.nach) { if (o.haltT > 0) return 0; if (o.coldT > 0) k = Q; }
+    return k / eigen;   // die eigene Kälte steckt schon in dt
+  };
+  G.AI.switchback = function (e, dt, d) {
+    if (!e.glied) kuppel(e, d);
+    const S = G.S, Z = d.zug, B = d.bug, g = e.glied, tempo = sys.gegnerTempo(); if (g.nach && g.nach.dead) g.nach = null;
+    g.ruck = Math.max(0, g.ruck - dt / 0.18);
+    if (g.vor && g.vor.dead) {   // das Glied davor ist weg: dieses führt jetzt und dreht zur anderen Seite ab als der Rest vorn
+      let k = g.vor; const weg = k.gone; while (k.glied.vor && !k.glied.vor.dead) k = k.glied.vor;
+      const a = Math.asin(cap((g.w - Math.PI / 2) / Z.kurve, -1, 1)), links = k.dead ? e.x > W / 2 : Math.cos(k.glied.s) < 0;   // links: Fahrtrichtung wächst
+      g.s = weg ? k.glied.s : links ? a : Math.PI - a; g.vor = null; g.t = B.neu; if (!weg) FX.ring(e.x + Math.cos(g.w) * e.r, e.y + Math.sin(g.w) * e.r, 13, '#ffb066', 0.25);
+    }
+    if (g.vor) {   // gekuppelt: hängt am Glied davor
+      const v = g.vor, x = v.x - e.x, y = v.y - e.y, l = Math.sqrt(x * x + y * y) || 1, zug = Math.min(l - Z.abstand * e.z, 2.2 * d.speed * tempo * Math.max(dt, 1 / 120));
+      if (zug > 0) { e.x += x / l * zug / tempo; e.y += y / l * zug / tempo; }
+      g.w = Math.atan2(y, x); e.rot = g.w - Math.PI / 2 || 1e-4; return;
+    }
+    const f = dt * bremse(e); g.auf = Math.min(1, g.auf + f / 0.6); g.s += d.speed * tempo * f / Z.laenge * TAU;
+    const soll = Math.PI / 2 + Z.kurve * Math.sin(g.s) - cap((Z.rand - e.x) / Z.rand, 0, 1.3) * 1.5 + cap((e.x - W + Z.rand) / Z.rand, 0, 1.3) * 1.5;
+    g.w += cap(cap(soll, 0.15, Math.PI - 0.15) - g.w, -Z.dreh * f, Z.dreh * f);
+    e.x += Math.cos(g.w) * d.speed * f; e.y += Math.sin(g.w) * d.speed * f; e.rot = g.w - Math.PI / 2 || 1e-4;
+    /* Das Geschütz sitzt starr im Bug: Es feuert dorthin, wohin das Schiff zeigt */
+    if (!darf(e) || e.y < 10 || e.y > V.H * 0.72) { g.glut = Math.max(0, g.glut - dt * 3); return; }
+    g.t -= f; g.glut = cap(1 - g.t / B.vor, 0, 1);
+    if (g.t > 0 || g.auf < 1 || Math.abs(g.w - Math.PI / 2) > B.winkel) return;
+    g.t = B.takt * SP.foe('takt', S.stufe); g.glut = 0; g.ruck = 1;
+    const m = 21 * e.z, b = sys.eShot(e.x + Math.cos(g.w) * m, e.y + Math.sin(g.w) * m, g.w, B.speed * sys.shotV(), { dmg: B.dmg, r: B.r }); b.wer = d.name;
   };
 })();

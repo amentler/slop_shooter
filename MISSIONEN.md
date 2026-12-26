@@ -345,7 +345,8 @@ Daten: `js/data/levels-more.js`; Regeln: `js/game/umfeld.js`, `bosses-more.js`; 
 | 8 Zwielicht | Tagseite, Sonnenknecht (Napalmwerfer 7) · Nachtseite, Nachtmahr (Frostkugel 7) · Dämmerung | Janus (Supernova 8, Frosthagel 8) | 195 s | 1,5 / 3,2 |
 
 - **Druck** (`js/game/druck.js`, Werte `SP.DRUCK`, je Mission das Feld `druck`): Neben den Wellen zielt alle 9 bis 16 s ein Gegner im oberen Feld oder der
-  Boss mit Vorhalt auf das Schiff und feuert eine angekündigte Kette (`jagd`), auch im Bosskampf. Ansage 0,95 s (Grundzeit), die letzten 0,35 s steht die Linie still.
+  Boss mit Vorhalt auf das Schiff und feuert eine angekündigte Kette (`jagd`), auch im Bosskampf. Ansage 0,95 s (Grundzeit), ohne gezeichnete Linie: Die Mündung glüht
+  auf, die letzten 0,35 s weiß; ab da zielt er nicht mehr nach und steht still, bis die Kette heraus ist (ein Boss bleibt in Bewegung).
   Bis zum 26.12.2026 kamen alle 3 bis 7 s auch Geschütze vom Seitenrand (`flanke`, `zange`) und Strahlen von oben (`peilung`). Die Strahlen sind überall gestrichen.
   Seitengeschütze gibt es nur noch in den Missionen 2, 4 und 5, höchstens halb so oft wie früher; ab Mission 6 nirgends, auch nicht in den Zusatzeinsätzen und Etappen des
   Endlosmodus, die von dort stammen (Selbsttest). `flanke` = eins am näheren Rand mit Vorhalt, `zange` = drei Bahnen von links und rechts.

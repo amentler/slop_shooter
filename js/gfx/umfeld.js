@@ -118,10 +118,10 @@
     c.globalAlpha = 1;
   };
 
-  /* ---------- Kette von einem Gegner (druck.js): seine Mündung glüht bis zum Schuss auf ---------- */
+  /* ---------- Kette von einem Gegner (druck.js): keine Linie, seine Mündung glüht bis zum Schuss auf, eingerastet weiß ---------- */
   D.lauer = function (c, b, t) {
-    const k = Math.min(1, b.t / b.warn);
-    art.glow(c, b.x + Math.cos(b.a) * 12 * b.k, b.y + Math.sin(b.a) * 12 * b.k, 5 + 9 * k, '#ff5a78', b.k * (0.4 + 0.6 * k));
+    const k = Math.min(1, b.t / b.warn), fest = b.t >= b.warn - b.fest, x = b.x + Math.cos(b.a) * 12 * b.k, y = b.y + Math.sin(b.a) * 12 * b.k;
+    art.glow(c, x, y, 8 + 16 * k, '#ff5a78', b.k * (0.5 + 0.5 * k)); if (fest) art.glow(c, x, y, 11, '#ffffff', b.k);
   };
 
   /* ---------- Glutfleck ---------- */

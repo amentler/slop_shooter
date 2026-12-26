@@ -47,12 +47,13 @@
       hpMul: 10, dmgMul: 13, bossDmg: 0.4, creditMul: 124, reward: 218000, first: 200000, druck: { every: 10, boss: 999, art: ['jagd'] },
       /* Schollen, die jeden Schuss einmal zurückwerfen: erst eine, dann Paare, zwischen denen die Ebenbilder fliegen */
       terrain: [{ kind: 'spiegel', t: 13, x: 0.5, w: 110, a: 50, speed: 60 }, { kind: 'spiegel', t: 34, x: 0.24, w: 110, a: 50, speed: 60 }, { kind: 'spiegel', t: 34, x: 0.76, w: 110, a: -50, speed: 60 }, { kind: 'spiegel', t: 57, x: 0.35, w: 120, a: -55, speed: 62 }, { kind: 'spiegel', t: 61, x: 0.65, w: 120, a: 55, speed: 62 }, { kind: 'spiegel', t: 78, x: 0.5, w: 120, a: 0, speed: 66 }],
-      einfluege: [[14, 'quer', 'jaeger', 4, 'l'], [30, 'heck', 'jaeger', 3, 'treppe'], [44, 'schraeg', 'jaeger', 5, 'r'], [58, 'zange', 'jaeger', 6, 'b'], [72, 'heck', 'jaeger', 3, 'schiff'], [84, 'schwenk', 'schuetze', 3, 'l']],
+      /* Die Masse sind Ebenbilder: Sie fliegen gegengleich zum Schiff, also trifft man sie nur aus der Mitte oder auf dem Weg dorthin */
+      einfluege: [[14, 'keil', 'drone', 4, 0.5], [31, 'heck', 'drone', 3, 'treppe'], [45, 'schwenk', 'spiegler', 3, 'r'], [58, 'keil', 'drone', 4, 0.4], [72, 'heck', 'drone', 3, 'schiff'], [84, 'schwenk', 'schuetze', 3, 'l']],
       bilder: [5, 86],   // von bis: Darin erscheinen die Ebenbilder, je Waffe eines, mindestens SP.SPIEGEL.bilderMin
       waves: [
-        [1, 'drone', 12, 0.16, 's'], [11, 'drone', 14, 0.14, 'r'], [18, 'kamikaze', 7, 0.3, 'v'], [22, 'schuetze', 3, 0.6, 's'], [26, 'spiegler', 2, 0.6, 'v'], [33, 'drone', 16, 0.12, 'z'],
-        [37, 'panzer', 2, 0.8, 'v'], [40, 'kamikaze', 9, 0.25, 'r'], [47, 'spiegler', 2, 0.6, 'v'], [51, 'schuetze', 4, 0.5, 'v'], [54, 'drone', 18, 0.11, 's'], [61, 'kamikaze', 10, 0.22, 'r'], [65, 'panzer', 2, 0.8, 's'], [68, 'spiegler', 3, 0.5, 's'], [79, 'schuetze', 4, 0.4, 's'],
-        [75, 'drone', 20, 0.1, 'r'], [82, 'kamikaze', 11, 0.2, 'v'], [88, 'drone', 14, 0.12, 'z']
+        [1, 'drone', 8, 0.25, 's'], [6, 'spiegler', 2, 0.6, 'v'], [11, 'stachel', 5, 0.4, 'r'], [16, 'spiegler', 3, 0.6, 's'], [20, 'kamikaze', 5, 0.35, 'v'], [25, 'schuetze', 3, 0.6, 's'], [29, 'spiegler', 4, 0.5, 'z'], [34, 'stachel', 5, 0.4, 'z'],
+        [38, 'spiegler', 3, 0.6, 's'], [42, 'stachel', 5, 0.4, 'r'], [47, 'spiegler', 3, 0.5, 's'], [51, 'schuetze', 3, 0.5, 'v'], [55, 'koppler', 2, 1.4, 'v'], [59, 'spiegler', 4, 0.5, 'z'], [63, 'hueter', 2, 1, 'v'], [67, 'spiegler', 3, 0.5, 's'],
+        [71, 'koppler', 2, 1.4, 'v'], [75, 'stachel', 5, 0.4, 's'], [78, 'spiegler', 4, 0.5, 'z'], [82, 'kamikaze', 5, 0.3, 'v'], [86, 'spiegler', 3, 0.4, 's'], [89, 'drone', 7, 0.18, 'z']
       ]
     }
   });
