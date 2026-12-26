@@ -30,10 +30,16 @@
       sys.kill(p); const n0 = S.eb.length; lauf(D, 1.2); ok('T Puffer: seine Stacheln verletzen andere Gegner und zünden Minen ' + [n0, nah.maxhp - nah.hp, mine.dead], n0 === Q.von && nah.hp < nah.maxhp && mine.dead && S.eb.length > n0 - 2);
 
       /* ---------- Dangler ---------- */
-      D = start(); S = D.S; let e = stell(D, 'dangler', 150, -20), netz = null, an = 0, vorher = 0, tief = 0;
-      lauf(D, 8, function (S) { if (e.seil) { tief = Math.max(tief, e.y); if (e.seil.an > 0) an += 1 / 60; else if (!netz) { vorher = an || vorher; an = 0; } } S.eb.forEach(function (b) { if (b.hit && b.hit.wk === 'danglerNetz' && !netz) netz = { v: Math.sqrt(b.vx * b.vx + b.vy * b.vy), a: Math.atan2(b.vy, b.vx), vor: vorher }; }); });
-      const weg = lauf(D, 12, function () { return e.dead; });
-      ok('T Dangler: hängt ' + tief.toFixed(0) + ' tief, zieht ' + (netz ? netz.vor.toFixed(2) : '-') + ' s vorher die Beine an, spuckt ein Netz schräg nach unten (Tempo ' + (netz ? netz.v.toFixed(0) : '-') + ') und klettert wieder hoch', !!netz && netz.vor > 0.3 && netz.v < 220 && Math.abs(netz.a - Math.PI / 2) > 0.2 && Math.abs(netz.a - Math.PI / 2) < 0.7 && tief > 140 && tief < 380 && weg && e.gone);
+      let e, tief = 0, kurz = 9, netze = 0, weg = true, schief = true, flott = 0;   // zwölf Läufe: Die Ansage darf an keiner Stelle des Pendels kürzer ausfallen
+      for (let i = 0; i < 12; i++) {
+        D = start(); S = D.S; e = stell(D, 'dangler', 70 + 23 * i, -20); let an = 0; const seen = [];
+        weg = lauf(D, 20, function (S) {
+          if (e.dead) return true; const spuckt = e.seil && e.seil.spuck === 1;
+          if (e.seil) { tief = Math.max(tief, e.y); if (spuckt) { netze++; kurz = Math.min(kurz, an); an = 0; } else an = e.seil.an > 0 ? an + 1 / 60 : 0; }
+          S.eb.forEach(function (b) { if (b.hit && b.hit.wk === 'danglerNetz' && seen.indexOf(b) < 0) { seen.push(b); const w = Math.abs(Math.atan2(b.vy, b.vx) - Math.PI / 2); flott = Math.max(flott, Math.sqrt(b.vx * b.vx + b.vy * b.vy)); if (w < 0.2 || w > 0.7) schief = false; } });
+        }) && e.gone && weg;
+      }
+      ok('T Dangler: hängt bis ' + tief.toFixed(0) + ' tief, zieht mindestens ' + kurz.toFixed(2) + ' s vorher die Beine an, spuckt Netze schräg nach unten (' + netze + ' in zwölf Läufen, Tempo ' + flott.toFixed(0) + ') und klettert wieder hoch', netze >= 12 && kurz > 0.3 && flott < 220 && schief && tief > 140 && tief < 380 && weg);
       D = start(); S = D.S; e = stell(D, 'dangler', 150, 100); lauf(D, 1.5); const f = e.faden, mx = (e.seil.ax + e.x) / 2, my = (e.seil.ay + e.y) / 2, trifft = sys.near(f, mx, my, 2) && !sys.near(e, mx, my, 2) && !!sys.ray(f, mx, 700, 0, -1, 1) && sys.zielRang(f, 1) === Infinity;
       const a = sys.spawnEnemy('drone', e.x, e.y + 90), b2 = stell(D, 'dangler', e.x, 100); a.def = Object.assign({}, a.def, { speed: 0 }); b2.def = Object.assign({}, b2.def, { seil: Object.assign({}, b2.def.seil, { schwung: 0 }) }); lauf(D, 0.1); b2.x = b2.seil.ax = e.x; b2.seil.l = b2.seil.soll = b2.seil.ende = e.seil.l + 170; const k0 = S.kills;
       sys.damage(f, 0.1, false); const los = !!e.sturz && f.dead && !e.dead; let heil = true; const voll = S.p.hull + S.p.shield; S.p.x = S.p.tx = e.x; S.p.y = S.p.ty = 560;

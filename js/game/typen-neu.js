@@ -94,9 +94,10 @@
       const alt = s.uhr; s.uhr += dt / q.dauer; s.w = q.schwung * s.auf * Math.sin(s.uhr * TAU);
       /* Umkehrpunkte bei einem und bei drei Vierteln: Vorher zieht sie die Beine an, dort spuckt sie */
       const bis = (0.75 - (s.uhr + 0.25) % 0.5 - 0.25) * q.dauer, vor = Math.min(sys.ansage(e, n.vor), q.dauer * 0.4), will = da && s.auf > 0.6 && !e.arm && darf(e) && e.y > 30;
-      s.an = will && bis < vor ? 1 - bis / vor : Math.max(0, s.an - dt * 6);
-      if (will && Math.floor((alt + 0.25) * 2) !== Math.floor((s.uhr + 0.25) * 2)) {
-        s.spuck = 1; s.an = 0; s.v -= 90; const a = Math.PI / 2 + (e.x > s.ax ? 1 : -1) * n.schraeg;
+      if (!will) s.ziel = false; else if (!s.ziel && bis <= vor && bis > vor * 0.85) s.ziel = true;   // nur mit voller Ansage: Wer erst danach bereit ist, lässt diesen Umkehrpunkt aus
+      s.an = s.ziel ? cap(1 - bis / vor, 0, 1) : Math.max(0, s.an - dt * 6);
+      if (Math.floor((alt + 0.25) * 2) !== Math.floor((s.uhr + 0.25) * 2) && s.ziel) {
+        s.ziel = false; s.spuck = 1; s.an = 0; s.v -= 90; const a = Math.PI / 2 + (e.x > s.ax ? 1 : -1) * n.schraeg;
         const b = sys.eShot(e.x, e.y + e.r, a, n.speed, { dmg: n.dmg, r: n.r, hit: n.hit, look: 'ring' }); b.wer = d.name; SP.audio.play('shotOrb', { vol: 0.5, k: 0.7 });
       }
     }

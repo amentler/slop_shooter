@@ -37,7 +37,7 @@
   /* Der Faden ist ein eigenes Ziel, aber kein Gegner der Kampagne: nicht aufzählbar, zählt nicht als Abschuss */
   Object.defineProperty(SP.ENEMIES, 'danglerfaden', { enumerable: false, value: { name: 'Thread', hp: 1, r: 4, speed: 0, ai: 'danglerfaden', credits: 0, color: '#d8dcff', solid: 'teil', mech: true } });
 
-  const PROBE = { id: 'typen', probe: true, name: 'New Foes', desc: 'Meet the oddballs, one kind after another.', tint: '#8fd8a0', kulisse: 'guertel', boss: null, stages: undefined, stufe: 6,
+  const PROBE = { id: 'typen', probe: true, name: 'New Foes', desc: 'Unknown types on approach, one kind after another.', tint: '#8fd8a0', kulisse: 'guertel', boss: null, stages: undefined, stufe: 6,
     hpMul: 4.2, dmgMul: 5.6, creditMul: 42, reward: 0, first: 0, druck: null, terrain: [], einfluege: [],
     waves: [[1, 'puffer', 1, 0, 0.5], [6, 'puffer', 3, 0.9, 's'], [13, 'mine', 5, 0.3, 's'], [13.6, 'puffer', 3, 0.7, 'z'],
       [22, 'dangler', 1, 0, 0.35], [27, 'dangler', 3, 0.8, 's'], [31, 'drone', 8, 0.3, 's'], [36, 'dangler', 4, 0.5, 'z'], [38, 'puffer', 3, 0.8, 's'],

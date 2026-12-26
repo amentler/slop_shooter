@@ -14,7 +14,7 @@
      wirkung  Angriff mit eigener Wirkung im echten Bosskampf (js/data/wirkung.js): &von=m3-passend (Mission und Ausrüstung) &wk=leviathanStrahl &hp=0.6; ohne &ab= der Augenblick der Ansage bzw. des Schusses, mit &ab=0.3 so lange nach dem Treffer
      folge  ein Gegner in Augenblicken nebeneinander (fertiges Bild samt Leuchtschicht): &was=puffer &ab=0.5 &alle=0.25 &n=16 &spalten=8 &feld=120 (Ausschnitt um ihn herum) &x=200 &y=150
             &schlag=1-2.5:0.5,… (in dieser Zeit so viel Anteil seines Lebens Schaden je Sekunde) &mis=0 &teil=faden:3 (trifft bei 3 s dieses Teil von ihm) &hol=1 (das Schiff fliegt von unten auf ihn zu) &fest=1 (Ausschnitt bleibt stehen) &dazu=mine:260:300,… (weitere Gegner) &sx=200 (Platz des Schiffs) &daten=1 (legt das Blatt als Daten-Adresse in die Seite: mit --dump-dom ohne Aufnahme zu lesen)
-     mess   Bildzeiten: &mis=2&ab=60&bilder=600&mods=…  (Zeitraffer bis ab, dann Bilder rechnen und zeichnen)
+     mess   Bildzeiten: &mis=2&ab=60&bilder=600&mods=…  (Zeitraffer bis ab, dann Bilder rechnen und zeichnen); &was=parrot&n=8: nur so viele dieses Typs, ohne eigenes Feuer
    Überall: &rahmen=378x676 = andere Bildgröße als 390 × 844.
    Der Seitentitel nennt am Ende „SCHAU OK …“. */
 (function () {
@@ -151,7 +151,7 @@
   function measure() {
     seed(+q.get('seed') || 1); weapons();
     if (q.get('ship')) { if (!SP.save.ships[q.get('ship')]) SP.newShip(q.get('ship')); SP.save.ship = q.get('ship'); weapons(); }
-    SP.game.start(+q.get('mis') || 0);
+    if (q.get('was')) { const D = empty(+q.get('mis') || 0), n = +q.get('n') || 8; D.S.weapons = []; for (let i = 0; i < n; i++) D.spawnEnemy(q.get('was'), 40 + 320 * i / Math.max(1, n - 1)); } else SP.game.start(+q.get('mis') || 0);
     const S = SP.game.dev().S; if (q.get('ohne')) S.weapons = [];
     SP.game.simulate(+q.get('ab') || 60, 1);
     const r = SP.game.fxBench(+q.get('bilder') || 600, 0);
